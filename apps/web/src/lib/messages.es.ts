@@ -5178,6 +5178,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "gridfinity.compartmentLabelTooShortHint": "Esta repisa mide menos de 4 mm y se omite.",
   "gridfinity.labelTextTooSmallHint": "En esta repisa las mayúsculas medirían menos de 3 mm de alto, así que el texto se omite. Usa un texto más corto, o una repisa más ancha o más larga.",
   "gridfinity.labelSwapTextTooSmallHint": "En la etiqueta de esta repisa las mayúsculas medirían menos de 3 mm de alto, así que la etiqueta se hace sin el texto. Usa un texto más corto, o una repisa más larga o más ancha.",
+  "gridfinity.labelOwnTextHint": "El texto propio de esta etiqueta, en lugar del de su repisa. Se mantiene cuando la repisa cambia; deja el campo vacío para el texto de la repisa.",
   "gridfinity.labelColorSameHint": "Igual que la caja",
   "gridfinity.labelColorContrastHint": "Blanco sobre un color oscuro o intenso, casi negro sobre uno claro, para que las letras se vean sobre la etiqueta",
   "gridfinity.labelColorMixedHint": "En las etiquetas, blanco o casi negro, para que las letras se vean sobre ellas; en las repisas, el color de la caja",

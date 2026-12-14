@@ -35,7 +35,7 @@ import { hingePartScope, hingeWorldParts } from "@/lib/hingeParts";
 import { copyViaSelectionField, decodeClipboardPayload, encodeClipboardPayload, LOCAL_CLIPBOARD_LIMIT, newestClipboard, type ClipboardPayload } from "@/lib/clipboardPayload";
 import { bentTubeNaturalDimensions, normalizedBentTubeFields } from "@/lib/bentTubeGeometry";
 import { GRIDFINITY_SWALLOWTAIL_KEY_THICKNESS, MIN_GRIDFINITY_STRIP, gridfinityHasLabelText, gridfinityOutlineFit, gridfinityOutlineFromLoops, gridfinityOutlineToPlate, gridfinityPlan, gridfinityPlateFlat, gridfinityPlatePieceClips, gridfinityPlateSplitsWithClips, gridfinityPlateSplitsWithPuzzle, gridfinityPlatePieceKeys, gridfinityPaddingStripShapes, gridfinityPlatePieces, gridfinityPlateSplit, gridfinityPaddingStrips, gridfinityPlateToWorld, gridfinitySceneWithKeys, gridfinitySceneWithLabels, gridfinitySwapLabels, gridfinitySceneWithPieces, gridfinitySwallowtailKeyCount, gridfinitySwallowtailKeyProfile, gridfinitySwallowtailKeys, GRIDFINITY_CLIP_LENGTH, MAX_GRIDFINITY_CLIP_COUNT, gridfinityClipCount, gridfinityClipProfile, gridfinityClips, gridfinitySceneWithClips } from "@/lib/gridfinityGeometry";
-import { gridfinityLabelsToFollow, gridfinityLabelsTooLow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelPlates, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
+import { gridfinityLabelLayout, gridfinityLabelSlot, gridfinityLabelWithText, gridfinityLabelsToFollow, gridfinityLabelsTooLow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelPlateSizes, gridfinitySwapLabelPlates, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
 import { shellWallsSource } from "@/components/workplane/ShellWallsOverlay";
 import { forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
 import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadNaturalFootprint, threadSettings } from "@/lib/threadGeometry";
@@ -63,7 +63,7 @@ import { CABLE_DEFAULTS, cableChannelShapeFields, cableEndNear, cableGrid, findC
 import type { CableChannelEndName, CableChannelPanelResult } from "./workplane/CableChannelPanel";
 import type { CadLidRequest } from "@/lib/cadLid";
 import { cookieCutterFillets, cookieCutterProfiles, normalizeCookieCutterOptions, outlineFromCurves, outlineFromLoops, sampledCurveLoop, unitedFootprint, type CookieCutterOptions, type CurveLoop } from "@/lib/cookieCutter";
-import type { IconLayerPatch, IconTagControls, ReferenceImageControls, TextLayerPatch } from "@/components/workplane/ShapeInspector";
+import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, ReferenceImageControls, TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
 import { alignCoordinate, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
 import { effectiveMirrorAnchorId, mirroredShapesForSelection } from "@/lib/mirrorPivot";
@@ -1900,7 +1900,7 @@ async function footprintLoops(shapes: readonly WorkplaneShape[]) {
  * clip, a vase part, a texture fill, a support rib), where it has none of its own: otherwise "Add labels" no longer
  * finds the blank label left after its text was deleted and lays a second one on it (Antigravity round 32).
  */
-const SINGLE_PART_LINK_KEYS = ["gridfinityLabelOf", "gridfinityLabelShelf", "gridfinityKeyOf", "gridfinityClipOf", "vasePartOf", "surfaceFillOf", "supportRibFor"] as const;
+const SINGLE_PART_LINK_KEYS = ["gridfinityLabelOf", "gridfinityLabelShelf", "gridfinityLabelOwnText", "gridfinityKeyOf", "gridfinityClipOf", "vasePartOf", "surfaceFillOf", "supportRibFor"] as const;
 function withGroupLinksOnPart(part: WorkplaneShape, group: WorkplaneShape): WorkplaneShape {
   const carried: Partial<Pick<WorkplaneShape, (typeof SINGLE_PART_LINK_KEYS)[number]>> = {};
   for (const key of SINGLE_PART_LINK_KEYS) {
@@ -2991,7 +2991,7 @@ async function separateSketchBodyParts(baked: WorkplaneShape) {
   return parts;
 }
 const SEPARATED_PART_DROPPED_LINKS = {
-  lidFor: undefined, insertFor: undefined, moldOf: undefined, supportRibFor: undefined, gridfinityLabelOf: undefined, gridfinityLabelShelf: undefined,
+  lidFor: undefined, insertFor: undefined, moldOf: undefined, supportRibFor: undefined, gridfinityLabelOf: undefined, gridfinityLabelShelf: undefined, gridfinityLabelOwnText: undefined,
   gridfinityKeyOf: undefined, gridfinityClipOf: undefined, vasePartOf: undefined, surfaceFillOf: undefined,
 } satisfies Partial<WorkplaneShape>;
 
@@ -18386,7 +18386,8 @@ export function LayerlingEditor({
 
   /**
    * A bin's swappable labels (Discussion #2509), one for each slot, laid out in front of it on its level; the labels laid
-   * out for it before give way. The same code the MCP's gridfinityLabels uses.
+   * out for it before give way, but for those with a text of their own, in front of which the new ones go. The same code
+   * the MCP's gridfinityLabels uses.
    */
   const makeGridfinityLabels = useCallback(async (binId: string, amend = false) => {
     // Labels still following a change of the bin are made first, so laying them out does not find the design changed.
@@ -18400,15 +18401,15 @@ export function LayerlingEditor({
     if (!bin || slots.length === 0) return { ok: false as const, message: MCP_GRIDFINITY_LABELS_NEEDS };
     if (bin.locked) return fail(t("status.objectLocked"));
     if (historyViewStateRef.current) return fail(t("status.historyViewBlocksEdits"));
-    // The labels laid out before give way: a locked one is not taken away unasked (Antigravity round 32).
-    if (shapesRef.current.some((shape) => shape.gridfinityLabelOf === bin.id && bodyLocked(shape))) return fail(t("status.objectLocked"));
+    // The labels laid out before give way, but for those with a text of their own: a locked one is not taken away unasked (Antigravity round 32).
+    if (shapesRef.current.some((shape) => shape.gridfinityLabelOf === bin.id && shape.gridfinityLabelOwnText === undefined && bodyLocked(shape))) return fail(t("status.objectLocked"));
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     try {
       const plates = await gridfinitySwapLabelPlates(bin);
       if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return fail(t("status.gridfinityLabelsChanged"));
       if (historyViewStateRef.current) return fail(t("status.historyViewBlocksEdits"));
-      const labels = gridfinitySwapLabelShapes(bin, boundsForShapes([bin]), plates, t("gridfinity.swapLabel"), () => createLocalId("swap-label"));
+      const labels = gridfinitySwapLabelShapes(bin, gridfinityLabelLayout(shapesRef.current, bin), plates, t("gridfinity.swapLabel"), () => createLocalId("swap-label"));
       const made = t("status.gridfinityLabelsMade", { count: labels.length });
       commitShapes(gridfinitySceneWithLabels(shapesRef.current, bin.id, labels), labels.map((label) => label.id), made, undefined, amend);
       // Labels made without their text say how many, also with the step notices switched off, so none goes missing unnoticed.
@@ -18419,6 +18420,33 @@ export function LayerlingEditor({
     } catch (error) {
       return fail(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude"));
     }
+  }, [commitShapes]);
+
+  /**
+   * A swappable label's Text field (Discussion #2509): the label made again where it lies with a text of its own, or its
+   * shelf's again for an empty one, from its bin's label plates (gridfinitySwapLabelPlates). Typed into the field, it
+   * changes the scene as a drag does, and the step is written when the typing ends; a text typed and taken back gives the
+   * label as the typing found it, so no step is written. The label made, or null when it was not: locked,
+   * in the history view, its bin or slot gone, or parts added to it.
+   */
+  const retextGridfinityLabel = useCallback((labelId: string, text: string, plates: WorkplaneShape[]) => {
+    const label = shapesRef.current.find((shape) => shape.id === labelId);
+    const bin = label && shapesRef.current.find((shape) => shape.id === label.gridfinityLabelOf);
+    if (!label || !bin || bodyLocked(label) || historyViewStateRef.current) return null;
+    const typing = projectInteractionActiveRef.current;
+    const start = (typing && interactionStartShapesRef.current?.find((shape) => shape.id === label.id)) || label;
+    const next = gridfinityLabelWithText(label, bin, plates, text, () => createLocalId("swap-label"), start);
+    if (!next || next === label) return next;
+    const withNext = (shapes: WorkplaneShape[]) => shapes.map((shape) => (shape.id === label.id ? next : shape));
+    if (typing) {
+      setShapes((current) => {
+        const scene = withNext(current);
+        interactionHistoryChangedRef.current = true;
+        shapesRef.current = scene;
+        return scene;
+      });
+    } else commitShapes(withNext(shapesRef.current), [next.id]);
+    return next;
   }, [commitShapes]);
 
   /**
@@ -18781,6 +18809,41 @@ export function LayerlingEditor({
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? qrCodeOf(selectedShape) : null;
     return settings ? { settings, onRegenerate: regenerateSelectedQrCode } : null;
   }, [regenerateSelectedQrCode, selectedShape, selectedShapes.length]);
+
+  // The selected swappable label's slot, and its bin's label plates, built once a label of that bin is selected, so its
+  // Text field makes the label again as it is typed.
+  const selectedLabel = selectedShapes.length === 1 && selectedShape?.gridfinityLabelOf ? selectedShape : null;
+  const selectedLabelBin = selectedLabel ? shapes.find((shape) => shape.id === selectedLabel.gridfinityLabelOf && shape.kind === "gridfinity") : undefined;
+  const selectedLabelSlot = useMemo(() => (selectedLabel && selectedLabelBin ? gridfinityLabelSlot(selectedLabel, selectedLabelBin) : undefined), [selectedLabel, selectedLabelBin]);
+  const labelPlatesKey = useMemo(() => (selectedLabelBin ? gridfinitySwapLabelPlateSizes(selectedLabelBin).join(" ") : null), [selectedLabelBin]);
+  const [labelPlates, setLabelPlates] = useState<{ key: string; plates: WorkplaneShape[] } | null>(null);
+  const labelHasSlot = selectedLabelSlot !== undefined;
+  useEffect(() => {
+    if (!labelHasSlot || historyViewState || !labelPlatesKey || !selectedLabelBin || labelPlates?.key === labelPlatesKey) return;
+    let cancelled = false;
+    void gridfinitySwapLabelPlates(selectedLabelBin).then((plates) => {
+      if (!cancelled) setLabelPlates({ key: labelPlatesKey, plates });
+    }, (error: unknown) => {
+      // The field stays off without its plates: say why.
+      if (!cancelled) setNotice(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude"), true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [historyViewState, labelHasSlot, labelPlates?.key, labelPlatesKey, selectedLabelBin, setNotice]);
+  const gridfinityLabelTextControls = useMemo<GridfinityLabelTextControls | null>(() => {
+    if (!selectedLabel || !selectedLabelSlot) return null;
+    const plates = labelPlates?.key === labelPlatesKey ? labelPlates.plates : null;
+    return {
+      value: selectedLabelSlot.text,
+      // A label with a text but no letters had them left out as too small (gridfinityLabelWithText).
+      lettersLeftOut: Boolean(selectedLabelSlot.text) && !selectedLabel.groupedShapes?.length,
+      ready: plates !== null,
+      onChange: (text) => {
+        if (plates) retextGridfinityLabel(selectedLabel.id, text, plates);
+      },
+    };
+  }, [labelPlates, labelPlatesKey, retextGridfinityLabel, selectedLabel, selectedLabelSlot]);
 
   /** The SBC board from the library (#1098): the default board, standing on the workplane at the point, selected. */
   const placeSbcBoard = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
@@ -20202,6 +20265,23 @@ export function LayerlingEditor({
           const next = currentShapes().map((shape) => (shape.id === gefunden.id ? deformed.shape : shape));
           commitShapes(next, [gefunden.id], t("status.deformedKeepingZones", { count: deformed.zones }));
           return { zones: deformed.zones, object: mcpShapeSummary(deformed.shape) };
+        }
+        // A swappable label's own text (Discussion #2509), as its Text field takes it: a step of its own.
+        if (params.labelText !== undefined) {
+          const others = Object.keys(params).filter((key) => params[key] !== undefined && !["id", "editorNumber", "editorId", "timeoutMs", "labelText"].includes(key));
+          if (others.length) throw new Error(`Pass labelText on its own: not with ${others.join(", ")}`);
+          if (typeof params.labelText !== "string") throw new Error("labelText must be a text, or \"\" for the shelf's");
+          const bin = gefunden.gridfinityLabelOf ? findShape(gefunden.gridfinityLabelOf) : null;
+          if (!bin || !gridfinityLabelSlot(gefunden, bin)) throw new Error("labelText needs a swappable label as Add labels laid it out, without parts added, for a Gridfinity bin that still has the label's slot");
+          if (bodyLocked(gefunden)) throw new Error("Unlock the object before updating it");
+          const binFingerprint = projectShapesFingerprint([bin]);
+          const plates = await gridfinitySwapLabelPlates(bin);
+          const binNow = findShape(bin.id);
+          if (!binNow || projectShapesFingerprint([binNow]) !== binFingerprint) throw new Error(t("status.gridfinityLabelsChanged"));
+          const label = retextGridfinityLabel(gefunden.id, params.labelText, plates);
+          if (!label) throw new Error(historyViewStateRef.current ? t("status.historyViewBlocksEdits") : t("status.gridfinityLabelsChanged"));
+          const shown = gridfinityLabelSlot(label, binNow)?.text;
+          return { object: mcpShapeSummary(label), ...(shown && !label.groupedShapes?.length ? { notPossible: [t("gridfinity.labelSwapTextTooSmallHint")] } : {}) };
         }
         // Ein gedrehter Koerper ist ein Netz mit Gedaechtnis. Gedeutet werden
         // die Werte an seiner Urform - sonst kennt das Netz weder Durchmesser
@@ -24802,6 +24882,7 @@ export function LayerlingEditor({
     splitGridfinityPlate,
     makeGridfinityClips,
     makeGridfinityLabels,
+    retextGridfinityLabel,
     invertSelection,
     saveSelectionSet,
     selectSetIds,
@@ -28244,6 +28325,7 @@ export function LayerlingEditor({
           textLayerStack={selectedNameTag}
           iconTag={historyViewState ? null : iconTagControls}
           qrCode={historyViewState ? null : qrCodeControls}
+          gridfinityLabelText={historyViewState ? null : gridfinityLabelTextControls}
           sbcBoard={historyViewState ? null : sbcBoardControls}
           fan={historyViewState ? null : fanControls}
           foldingHandle={historyViewState ? null : foldingHandleControls}

@@ -84,11 +84,21 @@ describe("Gridfinity labels (11)", () => {
   });
 
   it("locked labels are not replaced unasked", () => {
-    expect(editor).toContain("shape.gridfinityLabelOf === bin.id && bodyLocked(shape)");
+    // Those with a text of their own are not replaced at all (Discussion #2509).
+    expect(editor).toContain("shape.gridfinityLabelOf === bin.id && shape.gridfinityLabelOwnText === undefined && bodyLocked(shape)");
+  });
+
+  it("keeps a label's Text field off a locked label and out of the history view, types as a drag does, and takes labelText on its own", () => {
+    // Discussion #2509: typed words are one step, and a text typed and taken back gives the label as the typing found it.
+    expect(editor).toContain("if (!label || !bin || bodyLocked(label) || historyViewStateRef.current) return null;");
+    expect(editor).toContain("const start = (typing && interactionStartShapesRef.current?.find((shape) => shape.id === label.id)) || label;");
+    expect(editor).toContain("    if (typing) {\n      setShapes((current) => {\n        const scene = withNext(current);\n        interactionHistoryChangedRef.current = true;");
+    expect(editor).toContain("gridfinityLabelText={historyViewState ? null : gridfinityLabelTextControls}");
+    expect(editor).toContain('if (others.length) throw new Error(`Pass labelText on its own: not with ${others.join(", ")}`);');
   });
 
   it("the part a group comes down to keeps the group's links", () => {
-    expect(editor).toContain('const SINGLE_PART_LINK_KEYS = ["gridfinityLabelOf", "gridfinityLabelShelf", "gridfinityKeyOf", "gridfinityClipOf", "vasePartOf", "surfaceFillOf", "supportRibFor"] as const;');
+    expect(editor).toContain('const SINGLE_PART_LINK_KEYS = ["gridfinityLabelOf", "gridfinityLabelShelf", "gridfinityLabelOwnText", "gridfinityKeyOf", "gridfinityClipOf", "vasePartOf", "surfaceFillOf", "supportRibFor"] as const;');
     expect(editor).toContain("withGroupLinksOnPart(rest[0], group)");
     expect(editor).toContain("withGroupLinksOnPart(byId.get(parts[0].id) ?? parts[0], original)");
   });

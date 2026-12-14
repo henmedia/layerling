@@ -5082,6 +5082,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "gridfinity.compartmentLabelTooShortHint": "Denne hyllen er kortere enn 4 mm og utelates.",
   "gridfinity.labelTextTooSmallHint": "På denne hyllen ville de store bokstavene blitt under 3 mm høye, så teksten utelates. Bruk en kortere tekst, eller en bredere eller lengre hylle.",
   "gridfinity.labelSwapTextTooSmallHint": "På etiketten til denne hyllen ville de store bokstavene blitt under 3 mm høye, så etiketten lages uten teksten. Bruk en kortere tekst, eller en lengre eller bredere hylle.",
+  "gridfinity.labelOwnTextHint": "Etikettens egen tekst i stedet for hyllens. Den blir værende når hyllen endres; la feltet stå tomt for hyllens tekst.",
   "gridfinity.labelColorSameHint": "Samme som boksen",
   "gridfinity.labelColorContrastHint": "Hvit på en mørk eller sterk farge, nesten svart på en lys, så bokstavene synes mot etiketten",
   "gridfinity.labelColorMixedHint": "På etikettene hvit eller nesten svart, så bokstavene synes mot dem; på hyllene boksens farge",

@@ -5099,6 +5099,7 @@ export const MESSAGES_EN = {
   "gridfinity.compartmentLabelTooShortHint": "This shelf is shorter than 4 mm and is left out.",
   "gridfinity.labelTextTooSmallHint": "On this shelf the capitals would be under 3 mm high, so the text is left out. Use a shorter text, or a wider or longer shelf.",
   "gridfinity.labelSwapTextTooSmallHint": "On this shelf's label the capitals would be under 3 mm high, so the label is made without the text. Use a shorter text, or a longer or wider shelf.",
+  "gridfinity.labelOwnTextHint": "This label's own text, in place of its shelf's. It stays when the shelf changes; leave the field empty for the shelf's text.",
   "gridfinity.labelColorSameHint": "Same as the bin",
   "gridfinity.labelColorContrastHint": "White on a dark or strong colour, near black on a light one, to show against the label",
   "gridfinity.labelColorMixedHint": "On the labels white or near black, to show against them; on the shelves the bin's colour",

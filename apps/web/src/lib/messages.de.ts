@@ -5098,6 +5098,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "gridfinity.compartmentLabelTooShortHint": "Diese Leiste ist kürzer als 4 mm und entfällt.",
   "gridfinity.labelTextTooSmallHint": "Auf dieser Leiste wären die Großbuchstaben unter 3 mm hoch, deshalb entfällt der Text. Nimm einen kürzeren Text oder eine breitere oder längere Leiste.",
   "gridfinity.labelSwapTextTooSmallHint": "Auf dem Etikett dieser Leiste wären die Großbuchstaben unter 3 mm hoch, deshalb wird das Etikett ohne den Text angelegt. Nimm einen kürzeren Text oder eine längere oder breitere Leiste.",
+  "gridfinity.labelOwnTextHint": "Der eigene Text dieses Etiketts statt des Textes seiner Leiste. Er bleibt, wenn sich die Leiste ändert; ein leeres Feld gibt dem Etikett wieder den Text der Leiste.",
   "gridfinity.labelColorSameHint": "Wie der Behälter",
   "gridfinity.labelColorContrastHint": "Weiß auf dunkler oder kräftiger Farbe, fast schwarz auf heller, damit sich die Buchstaben vom Etikett abheben",
   "gridfinity.labelColorMixedHint": "Auf den Etiketten weiß oder fast schwarz, damit sich die Buchstaben abheben; auf den Leisten in der Farbe des Behälters",

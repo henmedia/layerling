@@ -5148,6 +5148,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "gridfinity.compartmentLabelTooShortHint": "Ta półka jest krótsza niż 4 mm i zostaje pominięta.",
   "gridfinity.labelTextTooSmallHint": "Na tej półce wielkie litery miałyby mniej niż 3 mm wysokości, więc tekst zostaje pominięty. Skróć tekst albo poszerz lub wydłuż półkę.",
   "gridfinity.labelSwapTextTooSmallHint": "Na etykiecie tej półki wielkie litery miałyby mniej niż 3 mm wysokości, więc etykieta powstaje bez tekstu. Skróć tekst albo wydłuż lub poszerz półkę.",
+  "gridfinity.labelOwnTextHint": "Własny tekst tej etykiety zamiast tekstu jej półki. Zostaje, gdy półka się zmieni; zostaw pole puste, aby wziąć tekst półki.",
   "gridfinity.labelColorSameHint": "Jak pojemnik",
   "gridfinity.labelColorContrastHint": "Biały na ciemnym lub intensywnym kolorze, prawie czarny na jasnym, by litery były widoczne na etykiecie",
   "gridfinity.labelColorMixedHint": "Na etykietach biały lub prawie czarny, by litery były na nich widoczne; na półkach kolor pojemnika",

@@ -5082,6 +5082,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "gridfinity.compartmentLabelTooShortHint": "Tämä hylly on lyhyempi kuin 4 mm, joten se jätetään pois.",
   "gridfinity.labelTextTooSmallHint": "Tässä hyllyssä isot kirjaimet jäisivät alle 3 mm korkeiksi, joten teksti jätetään pois. Käytä lyhyempää tekstiä tai leveämpää tai pidempää hyllyä.",
   "gridfinity.labelSwapTextTooSmallHint": "Tämän hyllyn nimilapussa isot kirjaimet jäisivät alle 3 mm korkeiksi, joten nimilappu tehdään ilman tekstiä. Käytä lyhyempää tekstiä tai pidempää tai leveämpää hyllyä.",
+  "gridfinity.labelOwnTextHint": "Tämän nimilapun oma teksti hyllyn tekstin sijaan. Se säilyy, kun hylly muuttuu; jätä kenttä tyhjäksi, niin nimilapussa on hyllyn teksti.",
   "gridfinity.labelColorSameHint": "Sama kuin rasiassa",
   "gridfinity.labelColorContrastHint": "Valkoinen tummalla tai voimakkaalla värillä, lähes musta vaalealla, jotta kirjaimet näkyvät nimilappua vasten",
   "gridfinity.labelColorMixedHint": "Nimilapuissa valkoinen tai lähes musta, jotta kirjaimet näkyvät niitä vasten; hyllyillä rasian väri",

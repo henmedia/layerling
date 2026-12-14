@@ -5082,6 +5082,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "gridfinity.compartmentLabelTooShortHint": "ชั้นป้ายนี้สั้นกว่า 4 mm จึงถูกตัดออก",
   "gridfinity.labelTextTooSmallHint": "บนชั้นป้ายนี้ ตัวพิมพ์ใหญ่จะสูงไม่ถึง 3 mm จึงตัดข้อความออก ใช้ข้อความที่สั้นลง หรือชั้นป้ายที่กว้างหรือยาวขึ้น",
   "gridfinity.labelSwapTextTooSmallHint": "บนป้ายของชั้นป้ายนี้ ตัวพิมพ์ใหญ่จะสูงไม่ถึง 3 mm จึงทำป้ายโดยไม่มีข้อความ ใช้ข้อความที่สั้นลง หรือชั้นป้ายที่ยาวหรือกว้างขึ้น",
+  "gridfinity.labelOwnTextHint": "ข้อความของป้ายนี้เองแทนข้อความของชั้นป้าย จะคงอยู่เมื่อชั้นป้ายเปลี่ยน เว้นช่องนี้ว่างไว้เพื่อใช้ข้อความของชั้นป้าย",
   "gridfinity.labelColorSameHint": "เหมือนถาด",
   "gridfinity.labelColorContrastHint": "สีขาวบนสีเข้มหรือสีสด เกือบดำบนสีอ่อน เพื่อให้มองเห็นตัวอักษรบนป้าย",
   "gridfinity.labelColorMixedHint": "บนป้ายเป็นสีขาวหรือเกือบดำ เพื่อให้มองเห็นตัวอักษรบนป้าย บนชั้นป้ายเป็นสีของถาด",

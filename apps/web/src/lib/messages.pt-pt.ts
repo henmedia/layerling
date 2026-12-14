@@ -5082,6 +5082,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "gridfinity.compartmentLabelTooShortHint": "Este suporte tem menos de 4 mm de comprimento e não será criado.",
   "gridfinity.labelTextTooSmallHint": "Neste suporte as maiúsculas teriam menos de 3 mm de altura, por isso o texto não é criado. Usa um texto mais curto, ou um suporte mais largo ou mais comprido.",
   "gridfinity.labelSwapTextTooSmallHint": "Na etiqueta deste suporte as maiúsculas teriam menos de 3 mm de altura, por isso a etiqueta é criada sem o texto. Usa um texto mais curto, ou um suporte mais comprido ou mais largo.",
+  "gridfinity.labelOwnTextHint": "O texto próprio desta etiqueta, em vez do texto do seu suporte. Mantém-se quando o suporte muda; deixa o campo vazio para o texto do suporte.",
   "gridfinity.labelColorSameHint": "Igual à caixa",
   "gridfinity.labelColorContrastHint": "Branca sobre uma cor escura ou intensa, quase preta sobre uma clara, para as letras se verem na etiqueta",
   "gridfinity.labelColorMixedHint": "Nas etiquetas, branca ou quase preta, para as letras se verem nelas; nos suportes, a cor da caixa",

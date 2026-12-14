@@ -5085,6 +5085,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "gridfinity.compartmentLabelTooShortHint": "Cette tablette fait moins de 4 mm et est omise.",
   "gridfinity.labelTextTooSmallHint": "Sur cette tablette, les majuscules feraient moins de 3 mm de haut ; le texte est donc omis. Utilisez un texte plus court, ou une tablette plus large ou plus longue.",
   "gridfinity.labelSwapTextTooSmallHint": "Sur l'étiquette de cette tablette, les majuscules feraient moins de 3 mm de haut ; l'étiquette est donc faite sans le texte. Utilisez un texte plus court, ou une tablette plus longue ou plus large.",
+  "gridfinity.labelOwnTextHint": "Le texte propre à cette étiquette, à la place de celui de sa tablette. Il reste quand la tablette change ; laissez le champ vide pour le texte de la tablette.",
   "gridfinity.labelColorSameHint": "Comme le bac",
   "gridfinity.labelColorContrastHint": "Blanc sur une couleur sombre ou vive, presque noir sur une couleur claire, pour que les lettres se voient sur l'étiquette",
   "gridfinity.labelColorMixedHint": "Sur les étiquettes, blanc ou presque noir, pour que les lettres s'y voient ; sur les tablettes, la couleur du bac",

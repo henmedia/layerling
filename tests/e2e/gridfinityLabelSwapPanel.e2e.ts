@@ -2,7 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { ShapeInspector } from "@/components/workplane/ShapeInspector";
+import { type GridfinityLabelTextControls, ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { GRIDFINITY_LIP_HEIGHT } from "@/lib/gridfinityGeometry";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { loadTextFonts } from "@/lib/textFonts";
@@ -14,7 +14,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 /**
  * Swappable labels in a Gridfinity bin's settings (Discussion #2509): a switch below the shelves' settings, Add
  * labels with its hint once a shelf has a slot, a note where none could be cut, and the font row for the labels' letters;
- * Square shelf corners, and the notes under Units high and under a text too long for its label.
+ * Square shelf corners, and the notes under Units high and under a text too long for its label; a label's own Text field.
  */
 beforeAll(async () => {
   // jsdom lays nothing out; the panel only scrolls itself back to the top.
@@ -172,5 +172,41 @@ describe("what a Gridfinity bin's settings say about its label shelves (Discussi
     expect(hints(mount({ ...long, gridfinityLabelSwap: true })).some((note) => note.startsWith("On this shelf's label the capitals would be under 3 mm high"))).toBe(true);
     act(() => root?.unmount());
     expect(hints(mount(long)).some((note) => note.startsWith("On this shelf the capitals would be under 3 mm high"))).toBe(true);
+  });
+});
+
+describe("a swappable label's Text field (Discussion #2509)", () => {
+  // A shape without a shelf of its own, so the only Text row is the label's.
+  const plain: Partial<WorkplaneShape> = { gridfinityLabelBack: false };
+  const textRow = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLLabelElement>("label.text-property")].find((row) => row.querySelector("span")?.textContent?.startsWith("Text"));
+  const controls = (fields: Partial<GridfinityLabelTextControls> = {}): GridfinityLabelTextControls => ({ value: "M3", lettersLeftOut: false, ready: true, onChange: () => {}, ...fields });
+
+  function type(input: HTMLInputElement, text: string) {
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+
+  it("shows the label's text and hands what is typed on", () => {
+    const typed: string[] = [];
+    const panel = mount(plain, undefined, { gridfinityLabelText: controls({ onChange: (text) => typed.push(text) }) });
+    const input = textRow(panel)!.querySelector("input")!;
+    expect(input.value).toBe("M3");
+    expect(input.maxLength).toBe(24);
+    type(input, "Washers");
+    expect(typed).toEqual(["Washers"]);
+    // Its explanation sits behind the i until the letters are left out.
+    expect(hints(panel).some((note) => note.includes("This label's own text"))).toBe(true);
+  });
+
+  it("says so under the field when the letters are left out, and is off until the plates are built or on a locked label", () => {
+    expect(hints(mount(plain, undefined, { gridfinityLabelText: controls({ lettersLeftOut: true }) }))).toContainEqual(expect.stringContaining("capitals would be under 3 mm"));
+    act(() => root?.unmount());
+    expect(textRow(mount(plain, undefined, { gridfinityLabelText: controls({ ready: false }) }))!.querySelector("input")!.disabled).toBe(true);
+    act(() => root?.unmount());
+    expect(textRow(mount({ ...plain, locked: true }, undefined, { gridfinityLabelText: controls() }))!.querySelector("input")!.disabled).toBe(true);
+    act(() => root?.unmount());
+    expect(textRow(mount(plain))).toBeUndefined();
   });
 });

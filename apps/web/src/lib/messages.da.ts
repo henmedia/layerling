@@ -5507,6 +5507,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "gridfinity.compartmentLabelTooShortHint": "Denne liste er kortere end 4 mm og udelades.",
   "gridfinity.labelTextTooSmallHint": "På denne liste ville de store bogstaver blive under 3 mm høje, så teksten udelades. Brug en kortere tekst eller en bredere eller længere liste.",
   "gridfinity.labelSwapTextTooSmallHint": "På denne listes etiket ville de store bogstaver blive under 3 mm høje, så etiketten laves uden teksten. Brug en kortere tekst eller en længere eller bredere liste.",
+  "gridfinity.labelOwnTextHint": "Denne etikets egen tekst i stedet for listens. Den bliver, når listen ændres; lad feltet stå tomt for listens tekst.",
   "gridfinity.labelColorSameHint": "Som bakken",
   "gridfinity.labelColorContrastHint": "Hvid på en mørk eller stærk farve, næsten sort på en lys, så bogstaverne ses mod etiketten",
   "gridfinity.labelColorMixedHint": "På etiketterne hvid eller næsten sort, så bogstaverne ses mod dem; på listerne bakkens farve",

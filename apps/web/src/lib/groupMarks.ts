@@ -20,7 +20,7 @@ export function groupMarksOf(original: WorkplaneShape): Pick<WorkplaneShape, "la
 }
 
 type GroupLinkKey =
-  | "lidFor" | "insertFor" | "moldOf" | "supportRibFor" | "vasePartOf" | "surfaceFillOf" | "gridfinityKeyOf" | "gridfinityClipOf" | "gridfinityLabelOf" | "gridfinityLabelShelf"
+  | "lidFor" | "insertFor" | "moldOf" | "supportRibFor" | "vasePartOf" | "surfaceFillOf" | "gridfinityKeyOf" | "gridfinityClipOf" | "gridfinityLabelOf" | "gridfinityLabelShelf" | "gridfinityLabelOwnText"
   | "breakawayBase" | "stencilBridge" | "finish" | "surfaceTexture" | "surfaceTextureLayers" | "edgeTreatmentHistory";
 
 /**
@@ -45,6 +45,7 @@ export function groupLinksOf(original: WorkplaneShape, partCount: number): Pick<
     ...(original.gridfinityClipOf ? { gridfinityClipOf: original.gridfinityClipOf } : {}),
     ...(original.gridfinityLabelOf ? { gridfinityLabelOf: original.gridfinityLabelOf } : {}),
     ...(original.gridfinityLabelShelf ? { gridfinityLabelShelf: original.gridfinityLabelShelf } : {}),
+    ...(original.gridfinityLabelOwnText ? { gridfinityLabelOwnText: original.gridfinityLabelOwnText } : {}),
     ...(original.breakawayBase ? { breakawayBase: original.breakawayBase } : {}),
     ...(original.stencilBridge ? { stencilBridge: original.stencilBridge } : {}),
     ...(original.finish ? { finish: structuredClone(original.finish) } : {}),

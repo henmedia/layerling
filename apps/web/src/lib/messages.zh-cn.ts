@@ -5035,6 +5035,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "gridfinity.compartmentLabelTooShortHint": "此标签台短于 4 mm，将被略过。",
   "gridfinity.labelTextTooSmallHint": "在此标签台上，大写字母将低于 3 mm，因此略过文字。请缩短文字，或加宽、加长标签台。",
   "gridfinity.labelSwapTextTooSmallHint": "此标签台的标签上，大写字母将低于 3 mm，因此标签不带文字制作。请缩短文字，或加长、加宽标签台。",
+  "gridfinity.labelOwnTextHint": "此标签自己的文字，代替其标签台的文字。标签台改变时保留；留空则使用标签台的文字。",
   "gridfinity.labelColorSameHint": "与收纳盒相同",
   "gridfinity.labelColorContrastHint": "深色或鲜艳的颜色上为白色，浅色上为近黑色，以便文字在标签上看得清",
   "gridfinity.labelColorMixedHint": "标签上为白色或近黑色，以便文字看得清；标签台上为收纳盒的颜色",

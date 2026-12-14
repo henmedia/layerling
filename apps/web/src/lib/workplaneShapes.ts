@@ -130,7 +130,9 @@ export function cloneWorkplaneShapeTreeWithFreshIds(shape: WorkplaneShape, suffi
  * a surface fill, a Gridfinity key or clip and the parts of a mold copied with the body they belong to belong to the
  * copy of that body (a mold's parts to a mold of their own), and sizes pinned on several bodies are pinned on their
  * copies. Copied without that body, the copy belongs to nothing: it stays as it is when the original body is changed
- * or its lid, insert or mold is made again, and is not taken away with them.
+ * or its lid, insert or mold is made again, and is not taken away with them. A Gridfinity bin's swappable label copied
+ * without its bin by Duplicate, paste or an array (`copy`, `paste`) stays the bin's, in the same slot, so each copy can
+ * take a text of its own (Discussion #2509); one a tool copies, as an offset or a cut, does not.
  */
 export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape[], suffix: string): WorkplaneShape[] {
   const bases = new Map<string, string>();
@@ -186,7 +188,11 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
       if (owner) next[key] = owner;
       else delete next[key];
     }
-    if (next.gridfinityLabelOf === undefined) delete next.gridfinityLabelShelf;
+    if (next.gridfinityLabelOf === undefined && shape.gridfinityLabelShelf && (suffix === "copy" || suffix === "paste")) next.gridfinityLabelOf = shape.gridfinityLabelOf;
+    if (next.gridfinityLabelOf === undefined) {
+      delete next.gridfinityLabelShelf;
+      delete next.gridfinityLabelOwnText;
+    }
     if (shape.moldOf) {
       const master = ids.get(shape.moldOf.master);
       if (!master) delete next.moldOf;
@@ -1423,6 +1429,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityClipOf === b.gridfinityClipOf &&
     a.gridfinityLabelOf === b.gridfinityLabelOf &&
     a.gridfinityLabelShelf === b.gridfinityLabelShelf &&
+    a.gridfinityLabelOwnText === b.gridfinityLabelOwnText &&
     a.textRadius === b.textRadius &&
     a.textSize === b.textSize &&
     a.textInward === b.textInward &&

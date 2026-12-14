@@ -5099,6 +5099,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "gridfinity.compartmentLabelTooShortHint": "Deze plank is korter dan 4 mm en valt weg.",
   "gridfinity.labelTextTooSmallHint": "Op deze plank zouden de hoofdletters lager dan 3 mm worden, dus valt de tekst weg. Gebruik een kortere tekst, of een bredere of langere plank.",
   "gridfinity.labelSwapTextTooSmallHint": "Op het label van deze plank zouden de hoofdletters lager dan 3 mm worden, dus wordt het label zonder de tekst gemaakt. Gebruik een kortere tekst, of een langere of bredere plank.",
+  "gridfinity.labelOwnTextHint": "De eigen tekst van dit label, in plaats van die van zijn plank. Hij blijft als de plank verandert; laat het veld leeg voor de tekst van de plank.",
   "gridfinity.labelColorSameHint": "Zelfde als de bak",
   "gridfinity.labelColorContrastHint": "Wit op een donkere of felle kleur, bijna zwart op een lichte, zodat de letters afsteken tegen het label",
   "gridfinity.labelColorMixedHint": "Op de labels wit of bijna zwart, zodat de letters ertegen afsteken; op de planken de kleur van de bak",

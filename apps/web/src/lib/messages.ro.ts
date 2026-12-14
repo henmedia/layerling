@@ -5132,6 +5132,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "gridfinity.compartmentLabelTooShortHint": "Acest raft este mai scurt de 4 mm și este omis.",
   "gridfinity.labelTextTooSmallHint": "Pe acest raft majusculele ar fi sub 3 mm înălțime, deci textul este omis. Folosește un text mai scurt sau un raft mai lat sau mai lung.",
   "gridfinity.labelSwapTextTooSmallHint": "Pe eticheta acestui raft majusculele ar fi sub 3 mm înălțime, deci eticheta se face fără text. Folosește un text mai scurt sau un raft mai lung sau mai lat.",
+  "gridfinity.labelOwnTextHint": "Textul propriu al acestei etichete, în locul celui al raftului ei. Rămâne când raftul se schimbă; lasă câmpul gol pentru textul raftului.",
   "gridfinity.labelColorSameHint": "La fel ca caseta",
   "gridfinity.labelColorContrastHint": "Albă pe o culoare închisă sau intensă, aproape neagră pe una deschisă, ca literele să se vadă pe etichetă",
   "gridfinity.labelColorMixedHint": "Pe etichete albă sau aproape neagră, ca literele să se vadă pe ele; pe rafturi culoarea casetei",

@@ -5148,6 +5148,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "gridfinity.compartmentLabelTooShortHint": "המדף הזה קצר מ-4 מ״מ ומושמט.",
   "gridfinity.labelTextTooSmallHint": "במדף הזה האותיות הגדולות יהיו נמוכות מ-3 מ״מ, ולכן הטקסט מושמט. יש להשתמש בטקסט קצר יותר, או במדף רחב או ארוך יותר.",
   "gridfinity.labelSwapTextTooSmallHint": "בתווית של המדף הזה האותיות הגדולות יהיו נמוכות מ-3 מ״מ, ולכן התווית נוצרת בלי הטקסט. יש להשתמש בטקסט קצר יותר, או במדף ארוך או רחב יותר.",
+  "gridfinity.labelOwnTextHint": "הטקסט של התווית הזו עצמה, במקום הטקסט של המדף שלה. הוא נשאר כשהמדף משתנה; יש להשאיר את השדה ריק בשביל הטקסט של המדף.",
   "gridfinity.labelColorSameHint": "כמו התא",
   "gridfinity.labelColorContrastHint": "לבן על צבע כהה או חזק, כמעט שחור על צבע בהיר, כדי שהאותיות ייראו על התווית",
   "gridfinity.labelColorMixedHint": "על התוויות לבן או כמעט שחור, כדי שהאותיות ייראו עליהן; על המדפים צבע התא",

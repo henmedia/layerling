@@ -5082,6 +5082,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "gridfinity.compartmentLabelTooShortHint": "이 선반은 길이가 4 mm 미만이라 생략됩니다.",
   "gridfinity.labelTextTooSmallHint": "이 선반에서는 대문자 높이가 3 mm 미만이 되므로 텍스트가 생략됩니다. 더 짧은 텍스트를 입력하거나 선반을 더 넓거나 길게 만드세요.",
   "gridfinity.labelSwapTextTooSmallHint": "이 선반의 라벨에서는 대문자 높이가 3 mm 미만이 되므로 라벨이 텍스트 없이 만들어집니다. 더 짧은 텍스트를 입력하거나 선반을 더 길거나 넓게 만드세요.",
+  "gridfinity.labelOwnTextHint": "선반의 텍스트 대신 쓰는 이 라벨만의 텍스트입니다. 선반이 바뀌어도 유지됩니다. 선반의 텍스트를 쓰려면 칸을 비워 두세요.",
   "gridfinity.labelColorSameHint": "수납함과 동일",
   "gridfinity.labelColorContrastHint": "라벨 위에서 보이도록 어둡거나 선명한 색에는 흰색, 밝은 색에는 검정에 가까운 색",
   "gridfinity.labelColorMixedHint": "라벨 위에서는 보이도록 흰색 또는 검정에 가까운 색, 선반 위에서는 수납함 색상",

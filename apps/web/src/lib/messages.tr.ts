@@ -5082,6 +5082,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "gridfinity.compartmentLabelTooShortHint": "Bu raf 4 mm'den kısa olduğu için yapılmaz.",
   "gridfinity.labelTextTooSmallHint": "Bu rafta büyük harfler 3 mm'den kısa olacağı için metin yapılmaz. Daha kısa bir metin ya da daha geniş veya daha uzun bir raf kullan.",
   "gridfinity.labelSwapTextTooSmallHint": "Bu rafın etiketinde büyük harfler 3 mm'den kısa olacağı için etiket metinsiz yapılır. Daha kısa bir metin ya da daha uzun veya daha geniş bir raf kullan.",
+  "gridfinity.labelOwnTextHint": "Bu etiketin rafının metni yerine kendi metni. Raf değiştiğinde kalır; rafın metni için alanı boş bırak.",
   "gridfinity.labelColorSameHint": "Kutuyla aynı",
   "gridfinity.labelColorContrastHint": "Koyu ya da canlı renkte beyaz, açık renkte neredeyse siyah; harfler etikette görünsün diye",
   "gridfinity.labelColorMixedHint": "Etiketlerde, harfler üzerlerinde görünsün diye beyaz ya da neredeyse siyah; raflarda kutunun rengi",

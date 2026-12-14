@@ -3807,9 +3807,12 @@ export function gridfinitySwapLabelPlaces(box: { minX: number; maxZ: number }, l
   });
 }
 
-/** The scene with a bin's labels laid out: the labels laid out for it before give way, as a plate's keys do. */
+/**
+ * The scene with a bin's labels laid out: the labels laid out for it before give way, as a plate's keys do, except those
+ * given a text of their own, which are the user's (Discussion #2509).
+ */
 export function gridfinitySceneWithLabels(shapes: WorkplaneShape[], binId: string, labels: WorkplaneShape[]) {
-  return [...shapes.filter((shape) => shape.gridfinityLabelOf !== binId), ...labels];
+  return [...shapes.filter((shape) => shape.gridfinityLabelOf !== binId || shape.gridfinityLabelOwnText !== undefined), ...labels];
 }
 
 type GridfinityLabelTexts = Partial<Pick<GridfinityShapeFields, (typeof GRIDFINITY_LABEL_TEXT_KEYS)[GridfinityWall]>>;

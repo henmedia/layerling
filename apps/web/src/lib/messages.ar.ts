@@ -5306,6 +5306,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "gridfinity.compartmentLabelTooShortHint": "هذا الرف أقصر من 4 مم فيُترك.",
   "gridfinity.labelTextTooSmallHint": "على هذا الرف سيكون ارتفاع الأحرف الكبيرة أقل من 3 مم، لذا يُترك النص. استخدم نصًا أقصر، أو رفًا أعرض أو أطول.",
   "gridfinity.labelSwapTextTooSmallHint": "على ملصق هذا الرف سيكون ارتفاع الأحرف الكبيرة أقل من 3 مم، لذا يُصنع الملصق بلا نص. استخدم نصًا أقصر، أو رفًا أطول أو أعرض.",
+  "gridfinity.labelOwnTextHint": "النص الخاص بهذا الملصق بدلًا من نص رفه. يبقى عند تغيير الرف؛ اترك الحقل فارغًا لنص الرف.",
   "gridfinity.labelColorSameHint": "مثل العلبة",
   "gridfinity.labelColorContrastHint": "أبيض على لون داكن أو قوي، وشبه أسود على لون فاتح، لتظهر الحروف على الملصق",
   "gridfinity.labelColorMixedHint": "على الملصقات أبيض أو شبه أسود لتظهر الحروف عليها؛ وعلى الرفوف لون العلبة",

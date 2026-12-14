@@ -3778,6 +3778,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "gridfinity.compartmentLabelTooShortHint": "Ta polička je krajša od 4 mm in odpade.",
   "gridfinity.labelTextTooSmallHint": "Na tej polički bi bile velike črke nižje od 3 mm, zato besedilo odpade. Skrajšaj besedilo ali poličko razširi ali podaljšaj.",
   "gridfinity.labelSwapTextTooSmallHint": "Na nalepki te poličke bi bile velike črke nižje od 3 mm, zato je nalepka izdelana brez besedila. Skrajšaj besedilo ali poličko podaljšaj ali razširi.",
+  "gridfinity.labelOwnTextHint": "Lastno besedilo te nalepke namesto besedila njene poličke. Ostane, ko se polička spremeni; za besedilo poličke pusti polje prazno.",
   "gridfinity.labelColorSameHint": "Enaka kot posoda",
   "gridfinity.labelColorContrastHint": "Bela na temni ali živi barvi, skoraj črna na svetli, da se črke vidijo na nalepki",
   "gridfinity.labelColorMixedHint": "Na nalepkah bela ali skoraj črna, da se črke na njih vidijo; na poličkah barva posode",

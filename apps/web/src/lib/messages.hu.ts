@@ -5088,6 +5088,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "gridfinity.compartmentLabelTooShortHint": "Ez a polc 4 mm-nél rövidebb, ezért elmarad.",
   "gridfinity.labelTextTooSmallHint": "Ezen a polcon a nagybetűk 3 mm-nél alacsonyabbak lennének, ezért a szöveg elmarad. Rövidítsd a szöveget, vagy szélesítsd, illetve hosszabbítsd meg a polcot.",
   "gridfinity.labelSwapTextTooSmallHint": "Ennek a polcnak a címkéjén a nagybetűk 3 mm-nél alacsonyabbak lennének, ezért a címke szöveg nélkül készül. Rövidítsd a szöveget, vagy hosszabbítsd, illetve szélesítsd meg a polcot.",
+  "gridfinity.labelOwnTextHint": "Ennek a címkének a saját szövege a polca szövege helyett. Megmarad, ha a polc megváltozik; a polc szövegéhez hagyd üresen a mezőt.",
   "gridfinity.labelColorSameHint": "Mint a rekesz",
   "gridfinity.labelColorContrastHint": "Sötét vagy élénk színen fehér, világoson majdnem fekete, hogy a betűk látsszanak a címkén",
   "gridfinity.labelColorMixedHint": "A címkéken fehér vagy majdnem fekete, hogy a betűk látsszanak rajtuk; a polcokon a rekesz színe",

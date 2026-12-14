@@ -1913,6 +1913,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   // The slot a swap label was laid out for: a wall, or a compartment as "column,row".
   if (definition.gridfinityLabelShelf !== undefined && typeof definition.gridfinityLabelShelf !== "string") throw new Error(`${label}.gridfinityLabelShelf must be a name`);
+  // A swap label's own text, in place of its shelf's.
+  if (definition.gridfinityLabelOwnText !== undefined && (typeof definition.gridfinityLabelOwnText !== "string" || definition.gridfinityLabelOwnText.length > MAX_GRIDFINITY_LABEL_TEXT_LENGTH)) {
+    throw new Error(`${label}.gridfinityLabelOwnText must be a string of at most ${MAX_GRIDFINITY_LABEL_TEXT_LENGTH} characters`);
+  }
   // A Rounded box's own corner radii (Discussion #1470), also on a box frame made of one.
   if (definition.cornerFillets !== undefined) {
     const corners = definition.cornerFillets;
