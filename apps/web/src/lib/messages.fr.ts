@@ -4181,6 +4181,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.textEdgeBothSlow": "Des bords aux deux extrémités prennent environ deux fois plus de temps à calculer : sur un texte de plus de {max} caractères, cela peut durer une demi-minute ou plus.",
   "nameTag.letterEdgeTooLong": "Uniquement pour un texte de {max} caractères au plus : sur un texte plus long, le calcul prendrait plusieurs minutes.",
   "nameTag.keyring": "Trou pour porte-clés",
+  "nameTag.keyring2": "Deuxième porte-clés",
   "nameTag.keyringDiameter": "Diamètre du trou",
   "nameTag.keyringSide": "Côté",
   "nameTag.side.left": "Gauche",

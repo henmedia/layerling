@@ -4257,6 +4257,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textEdgeBothSlow": "Krawędzie na obu końcach liczą się mniej więcej dwa razy dłużej: przy tekście dłuższym niż {max} znaków może to potrwać pół minuty lub dłużej.",
   "nameTag.letterEdgeTooLong": "Tylko dla tekstu do {max} znaków: przy dłuższym obliczenia trwałyby minuty.",
   "nameTag.keyring": "Otwór na kółko do kluczy",
+  "nameTag.keyring2": "Drugie kółko do kluczy",
   "nameTag.keyringDiameter": "Średnica otworu",
   "nameTag.keyringSide": "Strona",
   "nameTag.side.left": "Lewa",

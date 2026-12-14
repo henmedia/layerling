@@ -4178,6 +4178,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.textEdgeBothSlow": "Her iki uçtaki kenarların hesaplanması yaklaşık iki kat sürer: {max} karakterden uzun bir metinde bu yarım dakika veya daha fazla sürebilir.",
   "nameTag.letterEdgeTooLong": "Yalnızca en fazla {max} karakterlik yazılar içindir: daha uzun yazılarda oluşturma dakikalar sürebilir.",
   "nameTag.keyring": "Anahtarlık deliği",
+  "nameTag.keyring2": "İkinci anahtarlık deliği",
   "nameTag.keyringDiameter": "Delik çapı",
   "nameTag.keyringSide": "Taraf",
   "nameTag.side.left": "Sol",

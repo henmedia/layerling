@@ -4266,6 +4266,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.textEdgeBothSlow": "Kanter i båda ändar tar ungefär dubbelt så lång tid att bygga: på en text över {max} tecken kan det ta en halv minut eller mer.",
   "nameTag.letterEdgeTooLong": "Endast för en text på upp till {max} tecken: på en längre skulle det ta minuter att bygga.",
   "nameTag.keyring": "Nyckelringshål",
+  "nameTag.keyring2": "Andra nyckelringshålet",
   "nameTag.keyringDiameter": "Håldiameter",
   "nameTag.keyringSide": "Sida",
   "nameTag.side.left": "Vänster",

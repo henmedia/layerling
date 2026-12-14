@@ -4426,6 +4426,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textEdgeBothSlow": "تستغرق الحواف في الطرفين نحو ضعف الوقت للحساب: في نص يتجاوز {max} حرفًا قد يستغرق ذلك نصف دقيقة أو أكثر.",
   "nameTag.letterEdgeTooLong": "فقط لنص حتى {max} حرفًا: في نص أطول يستغرق الحساب دقائق.",
   "nameTag.keyring": "ثقب حلقة المفاتيح",
+  "nameTag.keyring2": "حلقة مفاتيح ثانية",
   "nameTag.keyringDiameter": "قطر الثقب",
   "nameTag.keyringSide": "الجانب",
   "nameTag.side.left": "اليسار",

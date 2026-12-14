@@ -1436,6 +1436,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     (a.textLetterWidth ?? 100) === (b.textLetterWidth ?? 100) &&
     Boolean(a.textFullCircle) === Boolean(b.textFullCircle) &&
     JSON.stringify(a.textKeyring ?? null) === JSON.stringify(b.textKeyring ?? null) &&
+    JSON.stringify(a.textKeyring2 ?? null) === JSON.stringify(b.textKeyring2 ?? null) &&
     JSON.stringify(a.textEdge ?? null) === JSON.stringify(b.textEdge ?? null) &&
     JSON.stringify(a.textFlush ?? null) === JSON.stringify(b.textFlush ?? null) &&
     JSON.stringify(a.textBack ?? null) === JSON.stringify(b.textBack ?? null) &&

@@ -43,7 +43,7 @@ import { textOffsetAsFill } from "@/lib/textFillChoice";
 import { curvedTextCentredOn, curvedTextCircleCentre, curvedTextPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING } from "@/lib/textGeometry";
 import { isTextEdgeSide, normalizeTextEdge } from "@/lib/textEdge";
 import { tagBackArgument } from "@/lib/tagBack";
-import { DEFAULT_TEXT_LAYERS, layerTextKeyringArgument, placedKeyring, layerTextLayersError, normalizeTextLayers, tagFlushArgument, type NameTagKeyring, type TextLayer } from "@/lib/textLayers";
+import { DEFAULT_TEXT_LAYERS, layerTextKeyringArgument, placedKeyring, layerTextLayersError, normalizeTextLayers, resolveLayerTextKeyrings, tagFlushArgument, type NameTagKeyring, type TextLayer } from "@/lib/textLayers";
 import { limitedText } from "@/lib/textLength";
 import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize, textLetterSizePatch, textShrinkPatch, textSpacingPatch } from "@/lib/nameTag";
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
@@ -16413,7 +16413,7 @@ export function LayerlingEditor({
         if (!stack) return;
         const keyring = { side: stack.keyring?.side ?? "left", diameter: place.diameter, free: textFreeKeyring(stack.source, place) } as const;
         await keyringRuntimeReady(keyring);
-        commit(layeredTextShape(nameTagSource(stack.source, {}), stack.layers, stack.ids, tag.id, tag, stack.source.text, keyring, stack.flush, stack.back));
+        commit(layeredTextShape(nameTagSource(stack.source, {}), stack.layers, stack.ids, tag.id, tag, stack.source.text, keyring, stack.flush, stack.back, stack.keyring2));
         return;
       }
       const stack = iconLayerStack(tag);
@@ -18509,7 +18509,8 @@ export function LayerlingEditor({
     // The key ring hole (#215) follows the letters: it is laid out from them on every build.
     // "Free" (#598) takes it off the tag and puts a key ring tab of its own beside it.
     const keyring = patch.keyringTab ? null : patch.keyring !== undefined ? patch.keyring : stack.keyring;
-    await keyringRuntimeReady(keyring);
+    const keyring2 = patch.keyring2 !== undefined ? patch.keyring2 : stack.keyring2;
+    await keyringRuntimeReady(keyring ?? keyring2);
     // Laid in flush (#215) as the card sets it, else as the stack is.
     const flush = patch.flush !== undefined ? patch.flush : stack.flush;
     // Text on the back (tagBack.ts) as the card sets it, else as the stack has it; the 2D kernel says whether it fits.
@@ -18518,7 +18519,7 @@ export function LayerlingEditor({
     if ((back || source.textLogo) && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
     const liveTarget = shapesRef.current.find((shape) => shape.id === selectedShape.id);
     if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) return;
-    const next = layeredTextShape(source, layers, wasText ? [] : stack.ids, selectedShape.id, selectedShape, stack.source.text, keyring, flush, back);
+    const next = layeredTextShape(source, layers, wasText ? [] : stack.ids, selectedShape.id, selectedShape, stack.source.text, keyring, flush, back, keyring2);
     if (patch.keyringTab) {
       const bottom = layers[layers.length - 1];
       const floor = { color: bottom.color, height: bottom.height, elevation: stack.source.elevation ?? 0 };
@@ -18544,7 +18545,7 @@ export function LayerlingEditor({
     if (!stack) return;
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceFingerprint = projectShapesFingerprint([selectedShape]);
-    await keyringRuntimeReady(stack.keyring);
+    await keyringRuntimeReady(stack.keyring ?? stack.keyring2);
     const liveTarget = shapesRef.current.find((shape) => shape.id === selectedShape.id);
     if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) return;
     const tags = nameTagsFor(stack, names, gap, { id: selectedShape.id, ids: selectedShape.kind !== "text" ? stack.ids : [] }, selectedShape);
@@ -21849,14 +21850,14 @@ export function LayerlingEditor({
         const badCorner = layerTextLayersError(params.layers);
         if (badCorner) throw new Error(badCorner);
         const layers = requested ?? (wasText ? [...DEFAULT_TEXT_LAYERS] : stack.layers);
-        // The key ring hole (#215): left out it stays as the stack has it.
-        const keyringArgument = layerTextKeyringArgument(params.keyring);
-        if (keyringArgument && "error" in keyringArgument) throw new Error(keyringArgument.error);
+        // The key ring hole(s) (#215, Discussion #2690): left out they stay as the stack has them; turning keyring off clears keyring2 too.
+        const sourceBox = { width: shapeWidth(source), depth: shapeDepth(source) };
+        const resolvedKeyrings = resolveLayerTextKeyrings(params, stack, sourceBox);
+        if ("error" in resolvedKeyrings) throw new Error(resolvedKeyrings.error);
+        const { keyring, keyring2 } = resolvedKeyrings;
         const sourceProjectId = projectInfoRef.current.projectId;
         const sourceFingerprint = projectShapesFingerprint([target]);
-        // A free hole (#598) is placed from the middle of the letters.
-        const keyring = keyringArgument ? placedKeyring(keyringArgument.keyring, { width: shapeWidth(source), depth: shapeDepth(source) }) : stack.keyring;
-        await keyringRuntimeReady(keyring);
+        await keyringRuntimeReady(keyring ?? keyring2);
         // Laid in flush (#215): left out it stays as the stack has it.
         const flushArgument = tagFlushArgument(params.flush);
         if (flushArgument && "error" in flushArgument) throw new Error(flushArgument.error);
@@ -21878,13 +21879,13 @@ export function LayerlingEditor({
           const gap = typeof params.gap === "number" && Number.isFinite(params.gap) ? Math.max(0, params.gap) : 5;
           // As the card's name list: each tag as wide as its name at the letter size, the rows laid out by the widest
           // and deepest (Antigravity round 37; it measured the first name only).
-          const tags = nameTagsFor({ source, layers, keyring, flush, back }, names, gap, { id: target.id, ids: [] }, target);
+          const tags = nameTagsFor({ source, layers, keyring, keyring2, flush, back }, names, gap, { id: target.id, ids: [] }, target);
           commitShapes([...currentShapes().filter((shape) => shape.id !== target.id), ...tags], tags.map((tag) => tag.id), t("status.mcpTextTagsMade", { count: tags.length }));
           return { objects: tags.map(mcpShapeSummary) };
         }
-        const next = layeredTextShape(source, layers, wasText ? [] : stack.ids, target.id, target, stack.source.text, keyring, flush, back);
+        const next = layeredTextShape(source, layers, wasText ? [] : stack.ids, target.id, target, stack.source.text, keyring, flush, back, keyring2);
         commitShapes(currentShapes().map((shape) => (shape.id === target.id ? next : shape)), next.id, t("status.mcpTextLayered", { count: layers.length }));
-        return { object: mcpShapeSummary(next), layers, keyring, flush, back: textLayerStack(next)?.back ?? null };
+        return { object: mcpShapeSummary(next), layers, keyring, keyring2, flush, back: textLayerStack(next)?.back ?? null };
       }
 
       if (command.action === "sweep_sketch") {

@@ -4186,6 +4186,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.textEdgeBothSlow": "両端のエッジは計算に約2倍の時間がかかります。{max}文字を超えるテキストでは30秒以上かかることがあります。",
   "nameTag.letterEdgeTooLong": "{max}文字までのテキストだけです。それより長いと、作るのに何分もかかります。",
   "nameTag.keyring": "キーホルダー用の穴",
+  "nameTag.keyring2": "2つ目のキーホルダー用の穴",
   "nameTag.keyringDiameter": "穴の直径",
   "nameTag.keyringSide": "側",
   "nameTag.side.left": "左",

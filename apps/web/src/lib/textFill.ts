@@ -9,7 +9,7 @@ import { maxTextEdgeSize, normalizeTextEdge, textEdgeProfile, textEdgeSide, text
 import { loftedTextEdge } from "@/lib/textEdgeLoft";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { normalizeSketchStroke, strokeRegion, type Keep } from "@/lib/sketchStroke";
-import { createTextGeometry, freeKeyringStrip, keyringBandCenter, keyringEarRadius, textFillExtent, textGlyphShapes, textKeyringCenter, textKeyringOf, textLetterBox, textLetterOffset, textTakesPlate } from "@/lib/textGeometry";
+import { createTextGeometry, freeKeyringStrip, keyringBandCenter, keyringEarRadius, textFillExtent, textGlyphShapes, textKeyringCenters, textKeyringsOf, textLetterBox, textLetterOffset, textTakesPlate } from "@/lib/textGeometry";
 import { customFontRevision } from "@/lib/textFonts";
 import type { TextEdge, TextKeyringSide, WorkplaneShape } from "@/types/layerling";
 
@@ -26,7 +26,7 @@ export type TextFillComponent = { outer: OutlinePoint[]; holes: OutlinePoint[][]
 
 /** Whether this text is drawn through the fill path at all - a key ring hole (#215) is cut there too. */
 export function textHasFill(shape: WorkplaneShape) {
-  return shape.kind === "text" && (Boolean(normalizeSketchStroke(shape.textStroke)) || Boolean(shape.textSilhouette) || Boolean(textKeyringOf(shape)) || Boolean(shape.textFlush?.pocket) || Boolean(shape.textBack) || Boolean(shape.textLogo) || textTakesPlate(shape));
+  return shape.kind === "text" && (Boolean(normalizeSketchStroke(shape.textStroke)) || Boolean(shape.textSilhouette) || textKeyringsOf(shape).length > 0 || Boolean(shape.textFlush?.pocket) || Boolean(shape.textBack) || Boolean(shape.textLogo) || textTakesPlate(shape));
 }
 
 const signedArea = (points: OutlinePoint[]) => points.reduce((sum, point, index) => {
@@ -210,51 +210,54 @@ function keyringDisc(runtime: ManifoldToplevel, keep: Keep, center: { x: number;
   return keep(keep(runtime.CrossSection.circle(radius, 64)).translate([center.x, center.z]));
 }
 
-/** The key ring hole (#215) through the outline, on every layer that has one. */
+/** The key ring holes (#215, Discussion #2690) through the outline, on every layer that has them. */
 function withKeyringHole(runtime: ManifoldToplevel, keep: Keep, shape: WorkplaneShape, outline: CrossSection): CrossSection {
-  const keyring = textKeyringOf(shape);
-  const center = textKeyringCenter(shape);
-  if (!keyring || !center) return outline;
-  return keep(outline.subtract(keyringDisc(runtime, keep, center, keyring.diameter / 2)));
+  const rings = textKeyringCenters(shape);
+  if (!rings.length) return outline;
+  let result = outline;
+  for (const { keyring, center } of rings) {
+    result = keep(result.subtract(keyringDisc(runtime, keep, center, keyring.diameter / 2)));
+  }
+  return result;
 }
 
 /**
- * The ear of a key ring hole (#215), on the bottom layer: a straight-sided tab sticking straight
+ * The ear(s) of the key ring hole(s) (#215, Discussion #2690), on the bottom layer: a straight-sided tab sticking straight
  * out from the middle of its side (or where `along` moved it, #671), as wide as the hole and a 1.75 mm wall either side, its far
  * end a half circle round the hole. Inwards the tab runs on until it overlaps the outline by half its width, wherever the
  * letters end on that side, so the two are one piece; outside the plate it stays a clean tab.
  */
 function withKeyringEar(runtime: ManifoldToplevel, keep: Keep, shape: WorkplaneShape, filled: CrossSection): CrossSection {
-  const keyring = textKeyringOf(shape);
-  const center = textKeyringCenter(shape);
-  if (!keyring || !center) return filled;
-  const disc = (radius: number) => keyringDisc(runtime, keep, center, radius);
+  const rings = textKeyringCenters(shape);
+  if (!rings.length) return filled;
   let outline = filled;
-  if (keyring.ear && keyring.free) {
-    // A free ear (#598) is drawn as it was placed: the disc round the hole and the strip towards the tag.
-    const strip = keep(new runtime.CrossSection([freeKeyringStrip(center, keyring.diameter, keyring.free)], "Positive"));
-    return keep(keep(filled.add(strip)).add(disc(keyringEarRadius(keyring.diameter))));
-  }
-  if (keyring.ear && !filled.isEmpty()) {
-    const radius = keyringEarRadius(keyring.diameter);
-    const rectangle = (x0: number, z0: number, x1: number, z1: number) => keep(new runtime.CrossSection([[
-      [Math.min(x0, x1), Math.min(z0, z1)], [Math.max(x0, x1), Math.min(z0, z1)], [Math.max(x0, x1), Math.max(z0, z1)], [Math.min(x0, x1), Math.max(z0, z1)],
-    ]], "Positive"));
-    const { min, max } = filled.bounds();
-    const top = keyring.side === "top";
-    // The band the tab runs in, across the whole outline; where the outline reaches furthest
-    // towards the tab inside it, the tab starts half its width further in.
-    const band = top ? rectangle(center.x - radius, min[1], center.x + radius, max[1]) : rectangle(min[0], center.z - radius, max[0], center.z + radius);
-    const near = keep(filled.intersect(band));
-    const middle = textLetterOffset(shape);
-    let inner: number;
-    if (near.isEmpty()) inner = top ? middle.z : middle.x;
-    else {
-      const reach = near.bounds();
-      inner = keyring.side === "right" ? reach.max[0] - radius : keyring.side === "left" ? reach.min[0] + radius : reach.min[1] + radius;
+  const rectangle = (x0: number, z0: number, x1: number, z1: number) => keep(new runtime.CrossSection([[
+    [Math.min(x0, x1), Math.min(z0, z1)], [Math.max(x0, x1), Math.min(z0, z1)], [Math.max(x0, x1), Math.max(z0, z1)], [Math.min(x0, x1), Math.max(z0, z1)],
+  ]], "Positive"));
+  const middle = textLetterOffset(shape);
+  for (const { keyring, center } of rings) {
+    if (!keyring.ear) continue;
+    const disc = (radius: number) => keyringDisc(runtime, keep, center, radius);
+    if (keyring.free) {
+      // A free ear (#598) is drawn as it was placed: the disc round the hole and the strip towards the tag.
+      const strip = keep(new runtime.CrossSection([freeKeyringStrip(center, keyring.diameter, keyring.free)], "Positive"));
+      outline = keep(keep(outline.add(strip)).add(disc(keyringEarRadius(keyring.diameter))));
+    } else if (!filled.isEmpty()) {
+      const radius = keyringEarRadius(keyring.diameter);
+      const { min, max } = filled.bounds();
+      const top = keyring.side === "top";
+      // The band the tab runs in, across the whole plate outline (measured against `filled` so a second ear stays independent).
+      const band = top ? rectangle(center.x - radius, min[1], center.x + radius, max[1]) : rectangle(min[0], center.z - radius, max[0], center.z + radius);
+      const near = keep(filled.intersect(band));
+      let inner: number;
+      if (near.isEmpty()) inner = top ? middle.z : middle.x;
+      else {
+        const reach = near.bounds();
+        inner = keyring.side === "right" ? reach.max[0] - radius : keyring.side === "left" ? reach.min[0] + radius : reach.min[1] + radius;
+      }
+      const tab = top ? rectangle(center.x - radius, inner, center.x + radius, center.z) : rectangle(inner, center.z - radius, center.x, center.z + radius);
+      outline = keep(keep(outline.add(tab)).add(disc(radius)));
     }
-    const tab = top ? rectangle(center.x - radius, inner, center.x + radius, center.z) : rectangle(inner, center.z - radius, center.x, center.z + radius);
-    outline = keep(keep(filled.add(tab)).add(disc(radius)));
   }
   return outline;
 }
@@ -318,7 +321,7 @@ export function textFillClosedGeometry(runtime: ManifoldToplevel, shape: Workpla
  * (tagBack.ts), so no letter runs into the tab or round the hole. Null when nothing is left.
  */
 function textPlateRegion(runtime: ManifoldToplevel, keep: Keep, shape: WorkplaneShape): CrossSection | null {
-  const { textKeyring: _keyring, textFlush: _flush, textBack: _back, textBackFill: _fill, ...plain } = shape;
+  const { textKeyring: _keyring, textKeyring2: _keyring2, textFlush: _flush, textBack: _back, textBackFill: _fill, ...plain } = shape;
   const letters = textLetterBox(shape);
   const reach = textFillExtent(shape);
   const width = letters.width + 2 * reach;
@@ -352,7 +355,7 @@ function textBackInside(runtime: ManifoldToplevel, keep: Keep, shape: WorkplaneS
   const key = JSON.stringify({ ...outline, textBack: { text: back.text, size: back.size, font: back.font }, fonts: [customFontRevision(shape.font), customFontRevision(back.font)] });
   return cachedBackInside(runtime, keep, key, () => {
     // Without an ear the layer's own outline is the plate; with one, the plate is worked out without it.
-    const plate = shape.textKeyring ? textPlateRegion(runtime, keep, shape) : own ?? textPlateRegion(runtime, keep, shape);
+    const plate = shape.textKeyring || shape.textKeyring2 ? textPlateRegion(runtime, keep, shape) : own ?? textPlateRegion(runtime, keep, shape);
     return plate ? fittedBackInside(runtime, keep, back, textLetterOffset(shape), plate) : { region: null, clipped: false };
   });
 }
@@ -385,7 +388,7 @@ export function textBackFit(runtime: ManifoldToplevel, shape: WorkplaneShape): {
 function flushPocketRegion(runtime: ManifoldToplevel, keep: Keep, shape: WorkplaneShape): CrossSection | null {
   const pocket = shape.textFlush?.pocket;
   if (!pocket) return null;
-  const { textKeyring: _keyring, textStroke: _stroke, textSilhouette: _silhouette, textPlate: _plate, ...plain } = shape;
+  const { textKeyring: _keyring, textKeyring2: _keyring2, textStroke: _stroke, textSilhouette: _silhouette, textPlate: _plate, ...plain } = shape;
   const stroke = pocket.grow > 0 ? { width: pocket.grow, align: "grow" as const, join: pocket.join ?? "round", cap: "flat" as const } : undefined;
   // The letters are fitted into a text's box less its fill's reach and its ear: the layer above has a box of its own
   // round the same letters, and the letters stand where they stand in this layer (off its middle beside an ear).

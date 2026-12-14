@@ -4178,6 +4178,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.textEdgeBothSlow": "Reunat molemmissa päissä kestävät noin kaksi kertaa kauemmin luoda: yli {max} merkkiä pitkässä tekstissä siihen voi kulua puoli minuuttia tai enemmän.",
   "nameTag.letterEdgeTooLong": "Vain enintään {max} merkin tekstille: pidemmässä luominen kestäisi minuutteja.",
   "nameTag.keyring": "Avaimenperän reikä",
+  "nameTag.keyring2": "Toinen avaimenperän reikä",
   "nameTag.keyringDiameter": "Reiän halkaisija",
   "nameTag.keyringSide": "Puoli",
   "nameTag.side.left": "Vasen",

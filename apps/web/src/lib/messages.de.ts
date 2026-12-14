@@ -4194,6 +4194,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.textEdgeBothSlow": "Kanten an beiden Enden brauchen etwa doppelt so lange: Bei einem Text über {max} Zeichen kann das eine halbe Minute oder länger dauern.",
   "nameTag.letterEdgeTooLong": "Nur bei einem Text bis {max} Zeichen: bei einem längeren dauert das Berechnen Minuten.",
   "nameTag.keyring": "Loch für den Schlüsselring",
+  "nameTag.keyring2": "Zweiter Schlüsselring",
   "nameTag.keyringDiameter": "Lochdurchmesser",
   "nameTag.keyringSide": "Seite",
   "nameTag.side.left": "Links",

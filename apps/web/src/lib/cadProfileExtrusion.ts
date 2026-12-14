@@ -38,7 +38,7 @@ import { vaseExactSection } from "@/lib/vaseExact";
 import { finishingWasherMeasures } from "@/lib/finishingWasherGeometry";
 import { shapeBoxFrame } from "@/lib/boxFrame";
 import { DEFAULT_ROUNDED_BOX_CORNER_FILLET, DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, normalizeCornerFillet, normalizeCornerFillets, normalizeEndFillets, normalizeRoundedBoxQuality } from "@/lib/roundedBoxGeometry";
-import { textGlyphShapes, textKeyringOf } from "@/lib/textGeometry";
+import { textGlyphShapes, textKeyringsOf } from "@/lib/textGeometry";
 import { normalizeSketchStroke } from "@/lib/sketchStroke";
 import { textHasEdge } from "@/lib/textEdge";
 import { textFillComponents, textFillPieceGeometry, textHasFill } from "@/lib/textFill";
@@ -908,7 +908,7 @@ function pointInRing(ring: Point[], point: Point) {
 function widenedTextRegions(shape: WorkplaneShape, components: Array<{ outer: Point[]; holes: Point[][] }>) {
   const stroke = normalizeSketchStroke(shape.textStroke);
   const widened = stroke?.align === "grow" && stroke.join === "round";
-  if (textKeyringOf(shape) || (stroke ? !widened : !shape.textSilhouette)) return null;
+  if (textKeyringsOf(shape).length > 0 || (stroke ? !widened : !shape.textSilhouette)) return null;
   const letters = textGlyphShapes(shape);
   if (!letters) return null;
   const pieces = components.map(() => [] as Array<{ outer: CadModifierProfileLoop; holes: CadModifierProfileLoop[] }>);

@@ -2211,7 +2211,7 @@ export const tools = [
   },
   {
     name: "layerling_layer_text",
-    description: "Layered text for a multicolour print (#215): one text as a stack of bodies - the letters on top, under them the same letters a little wider in another colour, at the bottom a plate wider still, usually as a silhouette without the holes in the letters. Every layer is an ordinary text with a 'Wider' fill (so each has its own colour, height and edge treatments) and the stack is a bundle flagged as layered text, whose properties panel edits words, font and layers together. Pass the id of a text (it is replaced by the stack) or of such a bundle (it is built again); layers top to bottom, each with grow (mm wider than the letters, 0 for the letters), height, color and silhouette. Left out, the layers stay as they are, or a new stack takes the classic three: white letters, a red rim 1.5 mm wider, a dark plate 3 mm wider without holes. A layer may take join (round, bevel or miter): how it goes round the corners of the letters; left out it is round, as before. keyring { side, diameter, along } gives the bottom layer a tab with a round end and a key ring hole on the left, right or top, cut through every layer it reaches, along mm off the middle of that side (up on the left and right, to the right on top); the tab is the hole plus a 1.75 mm wall either side wide (6.5 mm for 3 mm) and the hole's edge 2 mm beyond the bottom layer's outline, so it sticks out 6.75 mm; it follows the words and the font, true puts a 3 mm hole on the left, false takes it off, and left out it stays as it is. With names, one stack per name is made instead, laid out in rows under the first, each as its own object - a list of name tags in one go. back puts text on the underside of the bottom layer, a phone number or an e-mail address (not on curved text).",
+    description: "Layered text for a multicolour print (#215): one text as a stack of bodies - the letters on top, under them the same letters a little wider in another colour, at the bottom a plate wider still, usually as a silhouette without the holes in the letters. Every layer is an ordinary text with a 'Wider' fill (so each has its own colour, height and edge treatments) and the stack is a bundle flagged as layered text, whose properties panel edits words, font and layers together. Pass the id of a text (it is replaced by the stack) or of such a bundle (it is built again); layers top to bottom, each with grow (mm wider than the letters, 0 for the letters), height, color and silhouette. Left out, the layers stay as they are, or a new stack takes the classic three: white letters, a red rim 1.5 mm wider, a dark plate 3 mm wider without holes. A layer may take join (round, bevel or miter): how it goes round the corners of the letters; left out it is round, as before. keyring { side, diameter, along } gives the bottom layer a tab with a round end and a key ring hole on the left, right or top, cut through every layer it reaches, along mm off the middle of that side (up on the left and right, to the right on top); the tab is the hole plus a 1.75 mm wall either side wide (6.5 mm for 3 mm) and the hole's edge 2 mm beyond the bottom layer's outline, so it sticks out 6.75 mm; it follows the words and the font, true puts a 3 mm hole on the left, false takes it off, and left out it stays as it is. keyring2 adds an optional second key ring hole with the same options (true puts a 3 mm hole on the opposite side of keyring; cannot share the same side or free spot as keyring). With names, one stack per name is made instead, laid out in rows under the first, each as its own object - a list of name tags in one go. back puts text on the underside of the bottom layer, a phone number or an e-mail address (not on curved text).",
     inputSchema: {
       ...editorTargetSchema,
       properties: {
@@ -2259,6 +2259,24 @@ export const tools = [
                 z: { type: "number", minimum: -1000, maximum: 1000, description: "With side free: the hole's middle in mm below (+) or above (-) the middle, seen from above, in the tag's own frame." },
                 angle: { type: "number", description: "With side free: the way the ear runs from the hole, in degrees (0 along +x, 90 along +z); left out, towards the middle." },
                 length: { type: "number", minimum: 0, maximum: 1000, description: "With side free: from the hole's middle to the ear's straight end in mm; left out, until it is half its width inside the box." },
+              },
+            },
+            { type: "boolean" },
+          ],
+        },
+        keyring2: {
+          description: "An optional second key ring hole (Discussion #2690) with the same shape as keyring: { side, diameter, along } or side free with x and z. true puts a 3 mm hole on the side opposite keyring (right when keyring is on left or top, left when keyring is on right); false takes it off; left out, it stays as it is. Cannot be on the same side or free spot as keyring. Requires keyring: turning keyring off also clears keyring2, and setting keyring2 while keyring is off is refused.",
+          anyOf: [
+            {
+              type: "object",
+              properties: {
+                side: { type: "string", enum: ["left", "right", "top", "free"], description: "Where the second ear sits, seen from above (default opposite keyring); free at x and z." },
+                diameter: { type: "number", minimum: 1, maximum: 20, description: "The second hole's diameter in mm (default 3); the tab grows with it." },
+                along: { type: "number", description: "How far the second tab sits off the middle of its side in mm: up on the left and right, to the right on top, negative the other way; 0 or left out is the middle." },
+                x: { type: "number", minimum: -1000, maximum: 1000, description: "With side free: the second hole's middle in mm to the right (+) or left (-) of the middle, in the tag's own frame." },
+                z: { type: "number", minimum: -1000, maximum: 1000, description: "With side free: the second hole's middle in mm below (+) or above (-) the middle, seen from above, in the tag's own frame." },
+                angle: { type: "number", description: "With side free: the way the second ear runs from the hole, in degrees (0 along +x, 90 along +z); left out, towards the middle." },
+                length: { type: "number", minimum: 0, maximum: 1000, description: "With side free: from the second hole's middle to the ear's straight end in mm; left out, until it is half its width inside the box." },
               },
             },
             { type: "boolean" },

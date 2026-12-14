@@ -4195,6 +4195,7 @@ export const MESSAGES_EN = {
   "prop.textEdgeBothSlow": "Edges on both ends take about twice as long to build: on a text over {max} characters that can be half a minute or more.",
   "nameTag.letterEdgeTooLong": "Only for a text of up to {max} characters: on a longer one it would take minutes to build.",
   "nameTag.keyring": "Key ring hole",
+  "nameTag.keyring2": "Second key ring",
   "nameTag.keyringDiameter": "Hole diameter",
   "nameTag.keyringSide": "Side",
   "nameTag.side.left": "Left",

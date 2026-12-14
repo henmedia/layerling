@@ -4243,6 +4243,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textEdgeBothSlow": "קצוות בשני הצדדים לוקחים בערך פי שניים זמן לבנייה: בטקסט של יותר מ-{max} תווים זה יכול להיות חצי דקה ויותר.",
   "nameTag.letterEdgeTooLong": "רק לטקסט של עד {max} תווים: בארוך יותר הבנייה תיקח דקות.",
   "nameTag.keyring": "חור למחזיק מפתחות",
+  "nameTag.keyring2": "מחזיק מפתחות שני",
   "nameTag.keyringDiameter": "קוטר החור",
   "nameTag.keyringSide": "צד",
   "nameTag.side.left": "שמאל",
