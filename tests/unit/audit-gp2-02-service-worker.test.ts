@@ -121,14 +121,19 @@ describe("audit gp2-02: service worker networkFirst timeout and clean static pag
     vi.useFakeTimers();
     try {
       harness.setMode("hang");
-      const wasmPromise = harness.request("/manifold.wasm");
+      let wasmDone = false;
+      void harness.request("/manifold.wasm").then(() => {
+        wasmDone = true;
+      });
       const themePromise = harness.request("/assets/theme/graphite-theme.css?v=1.201.0");
       const searchPromise = harness.request("/guide/search-index.json");
 
       await vi.advanceTimersByTimeAsync(4000);
-      expect(await wasmPromise).toEqual({ status: 200, body: "wasm-bytes" });
       expect(await themePromise).toEqual({ status: 200, body: "body{color:grey}" });
       expect(await searchPromise).toEqual({ status: 200, body: "[1,2]" });
+      // manifold.js and .wasm are a pair: a slow one waits for the server instead of taking a stored copy of another version.
+      await vi.advanceTimersByTimeAsync(60000);
+      expect(wasmDone).toBe(false);
     } finally {
       vi.useRealTimers();
     }
