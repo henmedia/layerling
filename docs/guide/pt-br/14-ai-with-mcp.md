@@ -79,7 +79,7 @@ As instruções detalhadas para cada cliente estão no [README no GitHub](https:
 
 Uma cópia hospedada por você pode permitir que um cliente de IA controle os editores abertos dela pela rede. Isso vem desligado por padrão, porque quem controla a ponte consegue ler e alterar os projetos abertos. No servidor, defina `LAYERLING_MCP_REMOTE` como `true` e `LAYERLING_MCP_TOKEN` como um segredo de pelo menos 16 caracteres (na imagem Docker, em `environment:` do arquivo compose; não precisa reconstruir a imagem). Abra uma aba do editor dessa cópia e mantenha-a aberta, e informe ao cliente MCP o endereço e o mesmo token: `LAYERLING_URL=http://nas:3000` e `LAYERLING_MCP_TOKEN=<o token>`.
 
-Só um cliente com o token consegue listar ou controlar os editores. As páginas do editor não precisam do token, mas só contam sob um endereço ou nome que apenas a sua própria rede consegue usar (um endereço IP, um nome sem ponto ou um que termine em `.local` ou `.lan`); um domínio real atrás de um proxy reverso vai em `LAYERLING_MCP_ALLOWED_HOSTS`. Use-o em uma rede em que você confia, e com HTTPS fora dela. O README traz os detalhes.
+Só um cliente com o token consegue listar ou controlar os editores. As páginas do editor não precisam do token, mas só contam sob um endereço ou nome que apenas a sua própria rede consegue usar (um endereço IP, um nome sem ponto ou um que termine em `.local`, `.lan`, `.home`, `.internal`, `.localdomain`, `.home.arpa` ou `.localhost`); um domínio real atrás de um proxy reverso vai em `LAYERLING_MCP_ALLOWED_HOSTS`. Use-o em uma rede em que você confia, e com HTTPS fora dela. O README traz os detalhes.
 
 ## O que a IA pode fazer
 
@@ -112,10 +112,10 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_magnet_pocket` | abre um alojamento para um ímã redondo (2 × 1 a 12 × 3 mm ou no seu próprio tamanho) com um poço de cola mais estreito abaixo dele em uma face plana ou na parede externa de um cilindro ou tubo, depois da mesma verificação, e o mesmo alojamento voltado para ele na peça que encontra a face ali; cada um fica como um buraco agrupado com a sua peça |
 | `layerling_sweep_sketch` | puxa uma seção transversal retangular ou redonda ao longo de um caminho de pontos como um único corpo exato; um caminho fechado forma um anel |
 | `layerling_push_face` | empurra uma face plana para fora ou abre um rebaixo nela, ou várias faces de um corpo de uma vez (`targetFaces`), com um recuo a partir da borda e um raio dos cantos; a nova parte é um sólido de esboço agrupado com o corpo, ou um corpo próprio solto com `separate` |
-| `layerling_paint` | pinta partes de um corpo em cores próprias para imprimir em várias cores (Pintar): preenche uma face até as arestas vivas, uma mancha redonda ou um laço desenhado numa vista plana; apaga, limpa; fica salvo com o corpo e gravado em um 3MF como faces pintadas |
+| `layerling_paint` | pinta partes de um corpo em cores próprias para imprimir em várias cores (Pintar): preenche uma face até as arestas vivas, uma mancha redonda, um traço de pincel ao longo de um caminho, uma faixa horizontal em uma altura, um laço desenhado numa vista plana, ou preenche pequenos espaços soltos; apaga, limpa; fica salvo com o corpo e gravado em um 3MF como faces pintadas |
 | `layerling_support_rib` | coloca uma nervura de suporte fina sob a face inferior de uma peça impressa inclinada sobre uma aresta, com pontes de uma camada de altura (Nervura de suporte) |
 | `layerling_stencil_bridges` | segura as partes de uma placa com texto vazado que cairiam, com pontes agrupadas com a placa, na largura e altura definidas (Pontes de estêncil) |
-| `layerling_mate_faces` | leva uma face de um objeto contra uma face de outro, face com face ou rente, ou coloca duas faces redondas no mesmo eixo |
+| `layerling_mate_faces` | leva uma face de um objeto contra uma face de outro, face com face ou rente, coloca duas faces redondas no mesmo eixo, ou move um ponto (ou até três pares de pontos) até pontos de destino |
 | `layerling_open_group` | abre um grupo de união para que as suas peças possam ser alteradas uma por uma, inclusive um grupo dentro de outro já aberto |
 | `layerling_close_group` | fecha-o de novo ("Concluído") ou cancela |
 | `layerling_add_to_group` | coloca objetos soltos dentro de um grupo sem abri-lo |
@@ -126,7 +126,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_intersect_objects` | mantém só o que os objetos têm em comum (Interseção) |
 | `layerling_hull_objects` | envolve os objetos em um único corpo convexo, como se fossem embalados a vácuo (Envoltória) |
 | `layerling_cookie_cutter` | faz um cortador de biscoito a partir dos objetos: uma parede com fio de corte e uma aba em volta do contorno espelhado (Cortador de biscoito) |
-| `layerling_flexi_joints` | corta um corpo plano em elos com articulações impressas no lugar que giram para os lados (Articulações flexi) |
+| `layerling_flexi_joints` | corta um corpo plano em elos com articulações impressas no lugar que giram para os lados ou dobram para cima e para baixo (Articulações flexi) |
 | `layerling_make_lid` | faz uma tampa para um corpo aberto em cima: encaixada por dentro, sobreposta por cima ou plana, com o ajuste que você escolher e ímãs se quiser (Tampa) |
 | `layerling_make_mold` | faz um molde ou um cunho e matriz a partir de um modelo mestre: um molde bipartido para fundir nele (também em quatro partes, despejado pela junta, com furo para pavio), uma caixa para silicone, um molde de pele de silicone com sua casca, um molde interno para um recipiente, duas caixas para despejar as metades de um molde, um molde aberto ou um cunho e matriz para chapa; responde informando o que misturar (Molde e matriz) |
 | `layerling_make_cable_channel` | passa um canal redondo para um cabo por dentro de um corpo, de uma entrada até uma saída, encontrando sozinho o caminho com curvas suaves (Canal para cabo) |

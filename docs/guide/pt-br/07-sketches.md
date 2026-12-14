@@ -74,7 +74,7 @@ Comece ou termine um traço numa ponta aberta para continuar aquela linha; assim
 > O traço não segue a grade de encaixe, para acompanhar a sua mão. Um ponto arrastado depois se encaixa nela, a menos que {{ui:inspector.snapGrid}} esteja desativada.
 :::
 
-> Os dígitos escolhem uma ferramenta enquanto nenhuma linha está sendo desenhada; enquanto uma estiver, eles definem o comprimento dela (veja abaixo). Com {{ui:sketch.select}} e linhas ou pontos selecionados, as mesmas teclas alteram a seleção: [[1]] deixa as linhas retas e os pontos como cantos, [[2]] transforma as linhas em curvas e [[3]] deixa os pontos suaves. Sem nada selecionado, elas escolhem a ferramenta como antes.
+> Enquanto nenhuma linha está sendo desenhada, [[1]] a [[5]] escolhem uma ferramenta de desenho e [[6]] a [[8]] ligam e desligam {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}}; enquanto uma linha está sendo desenhada, os dígitos definem o comprimento dela (veja abaixo). Com {{ui:sketch.select}} e linhas ou pontos selecionados, [[1]] a [[3]] alteram a seleção: [[1]] deixa as linhas retas e os pontos como cantos, [[2]] transforma as linhas em curvas e [[3]] deixa os pontos suaves. Sem nada selecionado, elas escolhem a ferramenta como antes.
 
 > Enquanto uma linha, curva ou arco está em andamento, as setas movem o próximo ponto um passo da grade ([[Shift]] para um passo maior, [[Alt]] para um passo fino), mostrando a prévia, o comprimento e o ângulo como de costume; [[Enter]] coloca o ponto ali, e mover o mouse novamente devolve o controle ao ponteiro.
 
@@ -201,8 +201,8 @@ Com nada selecionado, dê um clique duplo em um ponto vazio para levá-lo para o
 ::: Dimensões
 Clique em uma linha ou em um ponto.
 => O esboço mostra o comprimento da linha ou, para um ponto, os comprimentos das linhas que se encontram ali.
-O botão {{ui:sketch.showMeasurements}} na barra de ferramentas do esboço oculta e exibe essas medidas quando atrapalham, por exemplo ao modelar curvas. Com o ponteiro parado sobre um ponto, uma pequena etiqueta ao lado mostra o X e o Y do ponto, em mm a partir da origem do esboço, e acompanha o ponto enquanto ele é arrastado; o botão também oculta essa etiqueta.
-A {{ui:camera.tapeTools}} na barra de ferramentas do esboço mede a distância entre dois pontos; ela continua funcionando com as medidas ocultas.
+O botão {{ui:sketch.showMeasurements}} na barra de visualização à esquerda oculta e exibe essas medidas quando atrapalham, por exemplo ao modelar curvas. Com o ponteiro parado sobre um ponto, uma pequena etiqueta ao lado mostra o X e o Y do ponto, em mm a partir da origem do esboço, e acompanha o ponto enquanto ele é arrastado; o botão também oculta essa etiqueta.
+A {{ui:camera.tapeTools}} na barra de visualização à esquerda mede a distância entre dois pontos; ela continua funcionando com as medidas ocultas.
 :::
 
 ![Um contorno em L. No ponto de canto selecionado, no alto à esquerda, aparecem os comprimentos das duas linhas em milímetros e o ângulo entre elas em graus.](shot:sketch-outline)
@@ -241,7 +241,7 @@ Um ponto bloqueado fica onde está, e um valor digitado trabalha ao redor dele: 
 
 Mover um ponto altera três ângulos: no próprio ponto e nos dois cantos vizinhos, nas pontas distantes das linhas dele. Por isso o layerling mostra esses dois também, e cada um pode ser clicado e digitado. Assim você define, por exemplo, o canto inferior esquerdo em 75,5° enquanto o ponto superior esquerdo, que se move para isso, está selecionado. Aqui você também pode fazer contas, por exemplo "90-14,5".
 
-Um canto não mostra ângulo onde encontra uma curva, nem onde mais de duas linhas se juntam. O botão {{ui:sketch.showMeasurements}} na barra de ferramentas do esboço oculta o ângulo junto com os comprimentos.
+Um canto não mostra ângulo onde encontra uma curva, nem onde mais de duas linhas se juntam. O botão {{ui:sketch.showMeasurements}} na barra de visualização à esquerda oculta o ângulo junto com os comprimentos.
 
 ## Arredondando ou chanfrando cantos
 
@@ -380,6 +380,8 @@ A árvore ao lado de uma casa, uma figura diante de um fundo cheio de detalhes �
 | [[Shift]] | ao desenhar: travar a linha em passos de 15°; ao arrastar: manter o movimento em um eixo |
 | [[Alt]] | ao colocar ou arrastar um ponto: apenas na grade, sem encaixar em cantos e meios |
 | dígito, [[<]], [[Tab]], [[Enter]] | ao desenhar: digitar e definir o comprimento e o ângulo da próxima linha |
+| [[1]] a [[5]] | quando não estiver desenhando: escolher {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ou {{ui:sketch.freehand}}; com {{ui:sketch.select}} e uma seleção, [[1]]–[[3]] deixam reto/canto, curva ou suave |
+| [[6]], [[7]], [[8]] | quando não estiver desenhando: alternar {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}} |
 | [[R]] | girar o esboço fechado em 45° |
 | [[Ctrl]]+[[L]] | bloquear ou desbloquear o contorno selecionado, ou a imagem de modelo |
 | [[N]] | colocar uma anotação: o próximo clique a coloca no esboço |
