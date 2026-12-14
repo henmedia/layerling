@@ -285,6 +285,11 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
+      const state = threeRef.current;
+      if (state) {
+        const popupPixelRatio = viewPixelRatioFor(state, popup.devicePixelRatio || 1);
+        if (renderer.getPixelRatio() !== popupPixelRatio) renderer.setPixelRatio(popupPixelRatio);
+      }
       renderer.setSize(width, height);
       updateCameraViewport(rig.camera, width, height);
       rig.needsRender = true;
@@ -348,6 +353,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     // The window's own observer, as the box is on its page.
     const resizeObserver = new (popup as Window & typeof globalThis).ResizeObserver(resize);
     resizeObserver.observe(host);
+    popup.addEventListener("resize", resize);
     popup.addEventListener("keydown", handleKeyDown);
     resize();
 
@@ -406,6 +412,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       canvas.removeEventListener("contextmenu", preventContextMenu);
       canvas.removeEventListener("webglcontextrestored", requestRender);
       resizeObserver.disconnect();
+      popup.removeEventListener("resize", resize);
       popup.removeEventListener("keydown", handleKeyDown);
       controls.dispose();
       disposeCutPreviewResources(renderer);

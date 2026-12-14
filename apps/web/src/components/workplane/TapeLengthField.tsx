@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { tapeLengthFieldToApply, type TapeAxis, type TapeLengthFieldName } from "@/lib/tapeLengthEdit";
 
@@ -55,6 +56,7 @@ export function TapeLengthField({
       finish(tapeLengthFieldToApply(typedRef.current, name, "enter"));
     } else if (event.key === "Escape") {
       event.preventDefault();
+      markEscapeHandled(event.nativeEvent);
       finish(null);
     }
   };

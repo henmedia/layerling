@@ -44,7 +44,8 @@ describe("audit gp-07b: pointer button guards, capture targets, and blur cleanup
     const end = viewportSource.indexOf("const onVisibility = () => {", start);
     expect(start).toBeGreaterThan(-1);
     const body = viewportSource.slice(start, end);
-    expect(body).toContain("if (transformRef.current) {\n        cancelActiveDragRef.current();");
+    expect(body).toContain("cancelActiveDragRef.current();");
+    expect(body).not.toContain("if (transformRef.current)");
     expect(body).toContain("rulerDuplicateDragRef.current = null;");
     expect(body).toContain("setRulerDuplicatePreview(null);");
     expect(body).toContain("noteDragRef.current = null;");

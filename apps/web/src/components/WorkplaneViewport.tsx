@@ -2373,7 +2373,7 @@ export function WorkplaneViewport({
   const [protractorOpen, setProtractorOpen] = useState(false);
   const [protractorKind, setProtractorKind] = useState<ProtractorKind>("points");
   const [protractorOverlay, setProtractorOverlay] = useState<ProtractorOverlayState | null>(null);
-  const [rulerDimensionEditing, setRulerDimensionEditing] = useState<{ shapeId: string; field: RulerDimensionField; x: number; y: number; value: string; base: number } | null>(null);
+  const [rulerDimensionEditing, setRulerDimensionEditing] = useState<{ rulerId: string; shapeId: string; field: RulerDimensionField; x: number; y: number; value: string; base: number } | null>(null);
   const [rulerDuplicatePreview, setRulerDuplicatePreview] = useState<{ x: number; y: number; label: string } | null>(null);
   const [rulerDuplicateEditing, setRulerDuplicateEditing] = useState<{ rulerId: string; shapeId: string; baseAlong: number; x: number; y: number; value: string } | null>(null);
   const [rulerCoordinateEditing, setRulerCoordinateEditing] = useState<{ rulerId: string; shapeIds: string[]; axis: "x" | "z" | "elevation"; x: number; y: number; value: string } | null>(null);
@@ -7113,7 +7113,7 @@ export function WorkplaneViewport({
     // stay away (Antigravity, round 31).
     const shape = shapesRef.current.find((entry) => entry.id === item.shapeId);
     if (!shape || shape.locked || holdsShapeLock(shape) || hasFixedSize(shape)) return;
-    setRulerDimensionEditing({ shapeId: item.shapeId, field: item.field, x: item.labelX, y: item.labelY, value: formatMeasure(item.value, workspaceRef.current.accuracy), base: item.value });
+    setRulerDimensionEditing({ rulerId: item.rulerId, shapeId: item.shapeId, field: item.field, x: item.labelX, y: item.labelY, value: formatMeasure(item.value, workspaceRef.current.accuracy), base: item.value });
   }, []);
 
   const commitRulerDimensionEdit = useCallback(() => {
@@ -8055,11 +8055,17 @@ export function WorkplaneViewport({
   useEffect(() => {
     if (!rulerCoordinateEditing) return;
     const selected = new Set(selectedIds);
-    if (!rulerCoordinateEditing.shapeIds.every((id) => selected.has(id))) setRulerCoordinateEditing(null);
-  }, [rulerCoordinateEditing, selectedIds]);
+    if (!rulerCoordinateEditing.shapeIds.every((id) => selected.has(id)) || !cornerRulerModel.some((ruler) => ruler.id === rulerCoordinateEditing.rulerId)) {
+      setRulerCoordinateEditing(null);
+    }
+  }, [cornerRulerModel, rulerCoordinateEditing, selectedIds]);
 
   useEffect(() => {
-    if (rulerDimensionEditing && !shapes.some((shape) => shape.id === rulerDimensionEditing.shapeId && !shape.hidden)) {
+    if (
+      rulerDimensionEditing
+      && (!shapes.some((shape) => shape.id === rulerDimensionEditing.shapeId && !shape.hidden)
+        || !shapes.some((shape) => shape.id === rulerDimensionEditing.rulerId && !shape.hidden))
+    ) {
       setRulerDimensionEditing(null);
     }
     if (
@@ -8215,6 +8221,7 @@ export function WorkplaneViewport({
 
   /** Der Griff ist immer direkt ziehbar, ohne eigenen Verschieben-Modus - wie bei einer Notiz-Nadel, nicht wie beim Massband (das mehrere Punkte je Strecke verwaltet und deshalb einen Modus braucht). Ein Klick ohne Zug dreht die Instanz um 90 Grad - wie in similar tools. */
   const handleCornerRulerHandlePointerDown = useCallback((event: ReactPointerEvent<SVGCircleElement>, id: string) => {
+    if (event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
     cornerRulerDragRef.current = { id, pointerId: event.pointerId, moved: false };
@@ -8408,13 +8415,14 @@ export function WorkplaneViewport({
   // them all (#524). When the app leaves the foreground nothing is down any more.
   useEffect(() => {
     const clearTouches = () => {
+      cancelLongPress();
       touchPointersRef.current.clear();
       cameraTouchRef.current = false;
       touchEmptyTapRef.current = null;
       slicerEmptyPressRef.current = null;
-      if (transformRef.current) {
-        cancelActiveDragRef.current();
-      }
+      rightPressRef.current = null;
+      tapePointDragRef.current = null;
+      cancelActiveDragRef.current();
       if (rulerDuplicateDragRef.current) {
         rulerDuplicateDragRef.current = null;
         setRulerDuplicatePreview(null);
@@ -8422,17 +8430,6 @@ export function WorkplaneViewport({
       noteDragRef.current = null;
       cornerRulerDragRef.current = null;
       cornerRulerArmDragRef.current = null;
-      if (moldDragRef.current || splitDragRef.current) {
-        moldDragRef.current = null;
-        if (splitDragRef.current) {
-          splitDragRef.current = null;
-          setSplitDragReadout(null);
-          setSplitHandleState(null);
-        }
-        const state = threeRef.current;
-        if (state) state.controls.enabled = true;
-        onInteractionActiveChange?.(false);
-      }
     };
     const onVisibility = () => {
       if (document.visibilityState !== "visible") clearTouches();
@@ -11165,7 +11162,9 @@ export function WorkplaneViewport({
                           onKeyDown={(e) => {
                             if (e.key === "Enter") e.currentTarget.blur();
                             if (e.key === "Escape") {
+                              e.preventDefault();
                               e.stopPropagation();
+                              markEscapeHandled(e.nativeEvent);
                               sectionOffsetCancelRef.current = true;
                               e.currentTarget.blur();
                             }
@@ -11990,7 +11989,11 @@ export function WorkplaneViewport({
               onBlur={commitRulerDimensionEdit}
               onKeyDown={(event) => {
                 if (event.key === "Enter") commitRulerDimensionEdit();
-                if (event.key === "Escape") cancelRulerDimensionEdit();
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  markEscapeHandled(event.nativeEvent);
+                  cancelRulerDimensionEdit();
+                }
               }}
             />
           ) : null}
@@ -12007,7 +12010,11 @@ export function WorkplaneViewport({
               onBlur={commitRulerDuplicateEdit}
               onKeyDown={(event) => {
                 if (event.key === "Enter") commitRulerDuplicateEdit();
-                if (event.key === "Escape") cancelRulerDuplicateEdit();
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  markEscapeHandled(event.nativeEvent);
+                  cancelRulerDuplicateEdit();
+                }
               }}
             />
           ) : null}
@@ -12024,7 +12031,11 @@ export function WorkplaneViewport({
               onBlur={commitRulerCoordinateEdit}
               onKeyDown={(event) => {
                 if (event.key === "Enter") commitRulerCoordinateEdit();
-                if (event.key === "Escape") cancelRulerCoordinateEdit();
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  markEscapeHandled(event.nativeEvent);
+                  cancelRulerCoordinateEdit();
+                }
               }}
             />
           ) : null}

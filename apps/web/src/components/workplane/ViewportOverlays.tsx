@@ -15,6 +15,7 @@ import { currentLengthUnitLabel, displayToMillimeters, formatLengthMm, formatMea
 import { cornerRulerArmCursor, CORNER_RULER_DEFAULT_ARM_ELEVATION, computeCornerRulerRelativeCoordinates, cornerRulerArmsShown, cornerRulerAxisModes, cornerRulerElevationFieldBesideBody, cornerRulerDimensionMatchesFromCorner, cornerRulerFlatRotation, cornerRulerTicks, pointAlongRuler, rulerDimensionMatch, rulerLiesFlat, spreadCornerRulerFields, thinCornerRulerLabels, worldAxisNameOfDirection, type CornerRulerAxis, type CornerRulerAxisModes, type CornerRulerFrame, type CornerRulerMode, type RulerDimensionField, type RulerDimensionMatch, type RulerPose } from "@/lib/rulerDimensions";
 import { type PlacementPoint, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { capturePointer } from "@/lib/pointerCapture";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { displayY, insideZ } from "@/lib/displayAxes";
 import { extrudeTwistPivot, isNonSolidShape, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeOverallFootprintDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
@@ -1094,6 +1095,7 @@ function NoteText({
         } else if (event.key === "Escape") {
           event.preventDefault();
           event.stopPropagation();
+          markEscapeHandled(event.nativeEvent);
           if (shown !== originalRef.current) {
             setDraft(originalRef.current);
             onChange(originalRef.current);
@@ -1150,6 +1152,7 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
           } else if (event.key === "Escape") {
             event.preventDefault();
             event.stopPropagation();
+            markEscapeHandled(event.nativeEvent);
             cancelledRef.current = true;
             setDraft(null);
             event.currentTarget.blur();
@@ -1255,6 +1258,7 @@ export function NoteOverlay({
                   className="point-card-handle"
                   title={t("panel.moveHint")}
                   onPointerDown={(event) => {
+                    if (event.button !== 0) return;
                     capturePointer(event.currentTarget, event.pointerId);
                     pointCardDrag.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, origin: offset };
                   }}
@@ -1268,6 +1272,19 @@ export function NoteOverlay({
                     if (!drag || drag.pointerId !== event.pointerId) return;
                     pointCardDrag.current = null;
                     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+                    onPointCardOffsetChange(note.id, { x: drag.origin.x + event.clientX - drag.startX, y: drag.origin.y + event.clientY - drag.startY }, true);
+                  }}
+                  onPointerCancel={(event) => {
+                    const drag = pointCardDrag.current;
+                    if (!drag || drag.pointerId !== event.pointerId) return;
+                    pointCardDrag.current = null;
+                    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+                    onPointCardOffsetChange(note.id, { x: drag.origin.x + event.clientX - drag.startX, y: drag.origin.y + event.clientY - drag.startY }, true);
+                  }}
+                  onLostPointerCapture={(event) => {
+                    const drag = pointCardDrag.current;
+                    if (!drag || drag.pointerId !== event.pointerId) return;
+                    pointCardDrag.current = null;
                     onPointCardOffsetChange(note.id, { x: drag.origin.x + event.clientX - drag.startX, y: drag.origin.y + event.clientY - drag.startY }, true);
                   }}
                   onDoubleClick={() => onPointCardOffsetChange(note.id, { x: 0, y: 0 }, true)}

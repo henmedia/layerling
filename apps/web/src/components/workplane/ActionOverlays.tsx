@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget } from "@/types/layerling";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { currentLengthUnitLabel, parseLengthMm } from "@/lib/measurementUnits";
 
@@ -299,6 +300,7 @@ export function AlignOverlay({
                 event.stopPropagation();
                 if (event.key === "Escape") {
                   event.preventDefault();
+                  markEscapeHandled(event.nativeEvent);
                   closeGapField();
                 }
               }}

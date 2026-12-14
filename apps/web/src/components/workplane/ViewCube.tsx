@@ -53,15 +53,16 @@ export function ViewCube({ getRig, cubeRef }: ViewCubeProps) {
       dragRef.current = null;
       setDragging(false);
     };
-    window.addEventListener("pointerup", endWindowDrag);
-    window.addEventListener("pointercancel", endWindowDrag);
-    window.addEventListener("blur", clearOnBlur);
+    const ownWindow = cubeRef.current?.ownerDocument.defaultView ?? window;
+    ownWindow.addEventListener("pointerup", endWindowDrag);
+    ownWindow.addEventListener("pointercancel", endWindowDrag);
+    ownWindow.addEventListener("blur", clearOnBlur);
     return () => {
-      window.removeEventListener("pointerup", endWindowDrag);
-      window.removeEventListener("pointercancel", endWindowDrag);
-      window.removeEventListener("blur", clearOnBlur);
+      ownWindow.removeEventListener("pointerup", endWindowDrag);
+      ownWindow.removeEventListener("pointercancel", endWindowDrag);
+      ownWindow.removeEventListener("blur", clearOnBlur);
     };
-  }, []);
+  }, [cubeRef]);
 
   const lookFrom = useCallback((turn: (rig: CameraRig) => void) => {
     const rig = getRig();

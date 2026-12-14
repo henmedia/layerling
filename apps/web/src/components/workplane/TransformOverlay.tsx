@@ -46,6 +46,7 @@ export {
 import { sizeDimensionAxis } from "@/lib/dimensionAxisColors";
 import { pinShiftPx, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { selectWholeValue } from "@/lib/numberField";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { focusLinkedField, isHandleClick, linkedFieldsForHandle, linkedFieldsForMeasure, linkedFieldsForRotateHandle, setLinkedFields, type LinkedFieldId } from "@/lib/linkedInspectorFields";
 import { angleBadgePoint } from "@/lib/rotateArrowSpacing";
 import { touchModeShowsHandle } from "@/lib/touchHandleMode";
@@ -398,6 +399,8 @@ export function TransformOverlay({
               onCommitDimensionEdit(event.altKey, event.shiftKey);
             }
             if (event.key === "Escape") {
+              event.preventDefault();
+              markEscapeHandled(event.nativeEvent);
               onCancelDimensionEdit();
             }
             if (event.key === "Tab") {
@@ -428,7 +431,11 @@ export function TransformOverlay({
           }}
           onKeyDown={(event) => {
             if (event.key === "Enter") onCommitCornerEdit(event.altKey);
-            if (event.key === "Escape") onCancelCornerEdit();
+            if (event.key === "Escape") {
+              event.preventDefault();
+              markEscapeHandled(event.nativeEvent);
+              onCancelCornerEdit();
+            }
           }}
         />
       ))}
@@ -447,6 +454,8 @@ export function TransformOverlay({
                 onCommitRotationEdit();
               }
               if (event.key === "Escape") {
+                event.preventDefault();
+                markEscapeHandled(event.nativeEvent);
                 onCancelRotationEdit();
               }
             }}
