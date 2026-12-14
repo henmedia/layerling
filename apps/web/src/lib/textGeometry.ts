@@ -524,12 +524,6 @@ export function textKeyringCenterFor(shape: WorkplaneShape, keyring: TextKeyring
   return { x: middle.x + direction * (letters.width / 2 + keyring.offset), z: middle.z };
 }
 
-/** The middle of the first key ring hole in the shape's own frame, or null without one. */
-export function textKeyringCenter(shape: WorkplaneShape): { x: number; z: number } | null {
-  const keyring = textKeyringOf(shape);
-  return keyring ? textKeyringCenterFor(shape, keyring) : null;
-}
-
 /** Every key ring hole on the shape together with its middle in the shape's own frame. */
 export function textKeyringCenters(shape: WorkplaneShape): Array<{ keyring: TextKeyring; center: { x: number; z: number } }> {
   return textKeyringsOf(shape).map((keyring) => ({ keyring, center: textKeyringCenterFor(shape, keyring) }));
