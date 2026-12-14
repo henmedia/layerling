@@ -50,6 +50,7 @@ import {
   MIN_GEAR_RIM,
   gearAddendum,
   gearModuleOf,
+  minGearModule,
   gearSizeForModule,
   gearToothProfile,
   gearTypeIsModular,
@@ -59,6 +60,7 @@ import {
   MAX_GEAR_TEETH,
   MIN_GEAR_TEETH,
   normalizeGearRim,
+  normalizeGearTeeth,
   rackMinDepth,
   rackModule,
   rackToothHeight,
@@ -446,7 +448,7 @@ import { customFontList, textFontLabel } from "@/lib/textFonts";
 import { SURFACE_TEXT_FONTS } from "@/lib/surfaceTextOutline";
 import { MIN_SLOT_END_RATIO, normalizeSlotEndRatio, taperedSlotOutline } from "@/lib/slotGeometry";
 import { loftEffectiveLips, loftLipLimit, loftMeasures, loftMiddlesWithCount, MAX_LOFT_MIDDLES, normalizeLoftThrough, loftShapePatch, loftTiltLimit, loftWallLimits, MAX_LOFT_SEGMENTS, MIN_LOFT_TOP_WALL, MAX_LOFT_SIDES, MAX_LOFT_TWIST, MIN_LOFT_SEGMENTS, MIN_LOFT_SIDES, MIN_LOFT_SIZE, normalizeLoftOutline, type LoftMeasures } from "@/lib/loftGeometry";
-import { MAX_KNURL_ANGLE, MIN_KNURL_ANGLE, MIN_KNURL_COUNT, MIN_KNURL_DEPTH, knurlSettings, maxKnurlChamfer, maxKnurlCount, maxKnurlDepth, maxRoundKnurlDepth, normalizeKnurlAngle, normalizeKnurlChamfer, normalizeKnurlCount, normalizeKnurlDepth, normalizeKnurlPattern } from "@/lib/knurlGeometry";
+import { MAX_KNURL_ANGLE, MIN_KNURL_ANGLE, MIN_KNURL_COUNT, MIN_KNURL_DEPTH, MIN_KNURL_DIAMETER, MIN_KNURL_HEIGHT, knurlSettings, maxKnurlChamfer, maxKnurlCount, maxKnurlDepth, maxRoundKnurlDepth, normalizeKnurlAngle, normalizeKnurlChamfer, normalizeKnurlCount, normalizeKnurlDepth, normalizeKnurlPattern } from "@/lib/knurlGeometry";
 import {
   DEFAULT_GRIDFINITY_LABEL_CORNER,
   GRIDFINITY_BASEPLATE_RADIUS,
@@ -661,7 +663,7 @@ import {
 } from "@/lib/tubeProfile";
 import { WASHER_SIZE_ORDER, isTubeWasher, isWasherSize, washerSizeFor, washerTubeFields } from "@/lib/washerSizes";
 import { finishingWasherFields, finishingWasherSizeFor, finishingWasherSizes, isFinishingWasherSize, isScrewHoleSize, screwHoleFields, screwHoleSizeFor, screwHoleSizesFor } from "@/lib/screwHoleSizes";
-import { finishingWasherMeasures, finishingWasherSeatDepthFor } from "@/lib/finishingWasherGeometry";
+import { finishingWasherLimits, finishingWasherMeasures, finishingWasherSeatDepthFor } from "@/lib/finishingWasherGeometry";
 import { NUT_POCKET_SIZE_ORDER, isNutPocketSize, nutPocketFields, nutPocketSizeFor } from "@/lib/nutPocketSizes";
 import {
   DEFAULT_PULLEY_DIAMETER,
@@ -2348,8 +2350,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const sliced = shapeCylinderSlice(shape) !== undefined;
     return [
       ...(sliced ? [] : roundSideProperties(shape, width, depth, onUpdate)),
-      { id: "diameter", label: t("prop.diameter"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setCylinderDiameter },
-      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
+      { id: "diameter", label: t("prop.diameter"), value: width, min: MIN_KNURL_DIAMETER, max: 160, onChange: (value) => setCylinderDiameter(Math.max(MIN_KNURL_DIAMETER, value)) },
+      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_KNURL_HEIGHT, max: 160, onChange: (value) => setHeight(Math.max(MIN_KNURL_HEIGHT, value)) },
       {
         // How far it runs round, as on a clock: from twelve o'clock clockwise; 360 is the whole cylinder.
         id: "cylinderAngle",
@@ -2520,8 +2522,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         step: 0.05,
         onChange: (value) => onUpdate({ sectorEndRadius: normalizeSectorEndRadius(value, width, settings.innerDiameter, settings.angle) }),
       },
-      { id: "diameter", label: t("prop.diameter"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setCylinderDiameter },
-      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
+      { id: "diameter", label: t("prop.diameter"), value: width, min: MIN_KNURL_DIAMETER, max: 160, onChange: (value) => setCylinderDiameter(Math.max(MIN_KNURL_DIAMETER, value)) },
+      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_KNURL_HEIGHT, max: 160, onChange: (value) => setHeight(Math.max(MIN_KNURL_HEIGHT, value)) },
     ];
   }
 
@@ -3396,6 +3398,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
   if (shape.kind === "finishingWasher") {
     // A finishing washer (#1131): one screw size sets it all; the seat is typed as the head's diameter, kept as its depth.
     const measures = finishingWasherMeasures({ width, height: shape.height, screwHoleShaft: shape.screwHoleShaft, screwHoleHeadDepth: shape.screwHoleHeadDepth, screwHoleAngle: shape.screwHoleAngle });
+    const limits = finishingWasherLimits({ width, height: shape.height, screwHoleShaft: shape.screwHoleShaft, screwHoleAngle: shape.screwHoleAngle });
     const angle = normalizeScrewHoleAngle(shape.screwHoleAngle);
     const applySize = (value: string) => {
       if (!isFinishingWasherSize(value)) return;
@@ -3422,19 +3425,27 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         id: "screwHoleShaft",
         label: t("prop.centerHole"),
         value: measures.shaft * 2,
-        min: 0.1,
-        max: Math.max(0.2, width * 0.95),
+        min: limits.shaft.min,
+        max: limits.shaft.max,
         step: 0.1,
-        onChange: (value) => onUpdate({ screwHoleShaft: value, screwHoleHeadDepth: finishingWasherSeatDepthFor(measures.seat * 2, value, angle) }),
+        onChange: (value) => {
+          const nextShaft = clamp(value, limits.shaft.min, limits.shaft.max);
+          const nextLimits = finishingWasherLimits({ width, height: shape.height, screwHoleShaft: nextShaft, screwHoleAngle: angle });
+          const nextHead = clamp(measures.seat * 2, nextLimits.head.min, nextLimits.head.max);
+          onUpdate({ screwHoleShaft: nextShaft, screwHoleHeadDepth: finishingWasherSeatDepthFor(nextHead, nextShaft, angle) });
+        },
       },
       {
         id: "screwHoleHead",
         label: t("prop.screwHoleHead"),
         value: measures.seat * 2,
-        min: 0.1,
-        max: Math.max(0.2, width),
+        min: limits.head.min,
+        max: limits.head.max,
         step: 0.1,
-        onChange: (value) => onUpdate({ screwHoleHeadDepth: finishingWasherSeatDepthFor(value, measures.shaft * 2, angle) }),
+        onChange: (value) => {
+          const nextHead = clamp(value, limits.head.min, limits.head.max);
+          onUpdate({ screwHoleHeadDepth: finishingWasherSeatDepthFor(nextHead, measures.shaft * 2, angle) });
+        },
       },
       {
         id: "screwHoleAngle",
@@ -3444,7 +3455,12 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         max: MAX_SCREW_HOLE_ANGLE,
         step: 1,
         // The head's diameter stays; the seat gets as deep as the new angle needs.
-        onChange: (value) => onUpdate({ screwHoleAngle: normalizeScrewHoleAngle(value), screwHoleHeadDepth: finishingWasherSeatDepthFor(measures.seat * 2, measures.shaft * 2, value) }),
+        onChange: (value) => {
+          const nextAngle = normalizeScrewHoleAngle(value);
+          const nextLimits = finishingWasherLimits({ width, height: shape.height, screwHoleShaft: measures.shaft * 2, screwHoleAngle: nextAngle });
+          const nextHead = clamp(measures.seat * 2, nextLimits.head.min, nextLimits.head.max);
+          onUpdate({ screwHoleAngle: nextAngle, screwHoleHeadDepth: finishingWasherSeatDepthFor(nextHead, measures.shaft * 2, nextAngle) });
+        },
       },
       ...roundSideProperties(shape, width, depth, onUpdate),
     ];
@@ -3799,7 +3815,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     }
     if (hollow) {
       properties.push(potPart(choice("insertMode", pot ? "prop.vaseInnerPot" : "prop.vaseInsert", pot ? "vase.innerPotHint" : undefined)));
-      if (vase.insertMode === "pflanze" || vase.insertMode === "bewaesserung") properties.push(potPart(range("insertWall", "prop.vaseInsertWall", 0.1)), potPart(range("insertStandoff", "prop.vaseInsertStandoff", 0.5)));
+      if (vase.insertMode === "pflanze" || vase.insertMode === "bewaesserung") properties.push(potPart(range("insertWall", "prop.vaseInsertWall", 0.1)));
+      if (vase.insertMode === "pflanze") properties.push(potPart(range("insertStandoff", "prop.vaseInsertStandoff", 0.5)));
       if (vase.insertMode === "bewaesserung") properties.push(potPart(range("reservoirHeight", "prop.vaseReservoirHeight", 1)));
       if (vase.insertMode === "stecker") properties.push(potPart(range("frogHole", "prop.vaseFrogHole", 0.5)));
       if (vase.insertMode === "roehrchen") properties.push(potPart(range("tubeDiameter", "prop.vaseTubeDiameter", 0.5)));
@@ -3830,8 +3847,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       properties.push(yesNo("lidKnob", "prop.vaseLidKnob"));
     } else if (vase.lidMode !== "keiner") {
       properties.push(part(range("lidClearance", "prop.vaseLidClearance", 0.05)), part(range("lidThickness", "prop.vaseLidThickness", 0.1)), part(range("lidDepth", "prop.vaseLidDepth", 0.5)));
-      if (vase.lidMode === "schraube") properties.push(part(range("threadPitch", "prop.vaseThreadPitch", 0.1)));
-      properties.push(yesNo("lidGrip", "prop.vaseLidGrip"));
+      if (vase.lidMode === "schraube") properties.push(part(range("threadPitch", "prop.vaseThreadPitch", 0.1)), yesNo("lidGrip", "prop.vaseLidGrip"));
     }
     properties.push(part(range("fitClearance", "prop.vaseFitClearance", 0.05, "vase.fitHint")));
     // Printing (ids "vasePrint."): the material weighs it, the line width counts in the slicer's vase mode.
@@ -3859,8 +3875,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         hint: t(knurl.pattern === "diamond" ? "knurl.diamondHint" : knurl.pattern === "round" ? "knurl.roundHint" : "knurl.straightHint"),
         onChange: (value) => onUpdate({ knurlPattern: normalizeKnurlPattern(value) }),
       },
-      { id: "diameter", label: t("prop.diameter"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setCylinderDiameter },
-      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
+      { id: "diameter", label: t("prop.diameter"), value: width, min: MIN_KNURL_DIAMETER, max: 160, onChange: (value) => setCylinderDiameter(Math.max(MIN_KNURL_DIAMETER, value)) },
+      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_KNURL_HEIGHT, max: 160, onChange: (value) => setHeight(Math.max(MIN_KNURL_HEIGHT, value)) },
       { id: "knurlCount", label: t("prop.knurlCount"), value: knurl.count, min: MIN_KNURL_COUNT, max: maxKnurlCount(knurl.diameter), step: 1, onChange: (value) => onUpdate({ knurlCount: normalizeKnurlCount(value, knurl.diameter) }) },
       {
         id: "knurlDepth",
@@ -7048,6 +7064,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const involute = gearProfile !== "simple";
     const teeth = shape.teeth ?? DEFAULT_GEAR_TEETH;
     const module = gearModuleOf({ ...shape, width, depth });
+    const gearModuleMin = minGearModule({ ...shape, width, depth });
     const wormStarts = normalizeWormStarts(shape.wormStarts);
     const wormMinFactor = minWormDiameterFactor(wormStarts);
     const wormDiameterFactor = normalizeWormDiameterFactor(shape.wormDiameterFactor, wormStarts);
@@ -7142,7 +7159,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         max: MAX_GEAR_TEETH,
         step: 1,
         onChange: (value: number) => {
-          const nextTeeth = Math.round(value);
+          const nextTeeth = normalizeGearTeeth(value);
           if (involute) return setInvoluteSize(module, nextTeeth);
           onUpdate({
             teeth: nextTeeth,
@@ -7157,10 +7174,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           id: "gearModule",
           label: t("prop.gearModule"),
           value: module,
-          min: 0.3,
+          min: gearModuleMin,
           max: 10,
           step: 0.05,
-          onChange: (nextModule) => setInvoluteSize(nextModule),
+          onChange: (nextModule) => setInvoluteSize(Math.max(gearModuleMin, nextModule)),
         },
         ...(gearProfile === "involute" ? [{
           id: "gearPressureAngle",
@@ -7169,7 +7186,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           min: MIN_GEAR_PRESSURE_ANGLE,
           max: MAX_GEAR_PRESSURE_ANGLE,
           step: 0.5,
-          onChange: (gearPressureAngle: number) => onUpdate({ gearPressureAngle }),
+          onChange: (gearPressureAngle: number) => onUpdate({ gearPressureAngle: normalizeGearPressureAngle(gearPressureAngle) }),
         }] : []),
         {
           id: "gearBacklash",
@@ -7178,7 +7195,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           min: 0,
           max: Math.min(MAX_GEAR_BACKLASH, module * 0.5),
           step: 0.05,
-          onChange: (gearBacklash) => onUpdate({ gearBacklash }),
+          onChange: (gearBacklash) => onUpdate({ gearBacklash: normalizeGearBacklash(gearBacklash, module) }),
         },
       );
       // The ring gear's rim grows its outside; the module stays.
@@ -7189,7 +7206,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         min: MIN_GEAR_RIM,
         max: MAX_GEAR_RIM,
         step: 0.1,
-        onChange: (gearRim) => setInvoluteSize(module, teeth, { gearRim }),
+        onChange: (gearRim) => setInvoluteSize(module, teeth, { gearRim: normalizeGearRim(gearRim) }),
       });
       if (isWorm) {
         properties.push(
@@ -7260,10 +7277,13 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         min: 0.2,
         max: Math.max(0.2, Math.min(width, depth) * 0.22),
         step: 0.1,
-        onChange: (nextToothSize) => onUpdate({
-          toothSize: nextToothSize,
-          centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, nextToothSize, shape),
-        }),
+        onChange: (value) => {
+          const nextToothSize = normalizeGearToothSize(value, width, depth);
+          onUpdate({
+            toothSize: nextToothSize,
+            centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, nextToothSize, shape),
+          });
+        },
       },
       {
         id: "toothWidth",
@@ -7272,7 +7292,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         min: toothPitch * 0.12,
         max: toothPitch * 0.82,
         step: 0.1,
-        onChange: (toothWidth) => onUpdate({ toothWidth }),
+        onChange: (toothWidth) => onUpdate({ toothWidth: normalizeGearToothWidth(toothWidth, width, depth, teeth) }),
       },
     );
     if (gearTypeHasHelix(shape.gearType)) {
@@ -7283,7 +7303,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         min: MIN_GEAR_HELIX_ANGLE,
         max: MAX_GEAR_HELIX_ANGLE,
         step: 1,
-        onChange: (helixAngle) => onUpdate({ helixAngle }),
+        onChange: (helixAngle) => onUpdate({ helixAngle: normalizeGearHelixAngle(helixAngle) }),
       });
     }
     // A bevel gear's teeth can turn while they taper, a spiral bevel gear (Discussion #1299); 0 keeps them straight.
@@ -7295,7 +7315,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         min: MIN_GEAR_HELIX_ANGLE,
         max: MAX_GEAR_HELIX_ANGLE,
         step: 1,
-        onChange: (bevelHelixAngle) => onUpdate({ bevelHelixAngle: bevelHelixAngle || undefined }),
+        onChange: (bevelHelixAngle) => onUpdate({ bevelHelixAngle: normalizeBevelHelixAngle(bevelHelixAngle) || undefined }),
       });
     }
     // A ring gear's or a rack's teeth can run at a slant, to run with a helical or herringbone gear (Discussion #1627);
@@ -7309,7 +7329,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         max: MAX_GEAR_HELIX_ANGLE,
         step: 1,
         hint: t("inspector.ringRackHelixHint"),
-        onChange: (ringRackHelixAngle) => onUpdate({ ringRackHelixAngle: ringRackHelixAngle || undefined }),
+        onChange: (ringRackHelixAngle) => onUpdate({ ringRackHelixAngle: normalizeRingRackHelixAngle(ringRackHelixAngle) || undefined }),
       });
       if (ringRackIsHelical(shape)) properties.push({
         type: "toggle",
@@ -7328,7 +7348,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         min: MIN_GEAR_HELIX_QUALITY,
         max: MAX_GEAR_HELIX_QUALITY,
         step: 1,
-        onChange: (helixQuality) => onUpdate({ helixQuality: Math.round(helixQuality) }),
+        onChange: (helixQuality) => onUpdate({ helixQuality: normalizeGearHelixQuality(helixQuality) }),
       });
     }
     // A ring gear is a bore itself, a rack has none.
@@ -7341,7 +7361,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         min: centerHoleLimits.min,
         max: centerHoleLimits.max,
         step: 0.1,
-        onChange: (centerHoleSize) => onUpdate({ centerHoleSize }),
+        onChange: (centerHoleSize) => onUpdate({ centerHoleSize: normalizeGearCenterHoleSize(centerHoleSize, width, depth, toothSize, shape) }),
       }, ...shaftBoreProperties(shape, centerHoleSize, centerHoleLimits.max, (patch) => onUpdate(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: normalizeGearCenterHoleSize(patch.centerHoleSize, width, depth, toothSize, shape) })));
     }
     properties.push(

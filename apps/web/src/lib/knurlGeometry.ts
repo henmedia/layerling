@@ -23,6 +23,8 @@ export type KnurlPattern = "straight" | "diamond" | "round";
 
 export const DEFAULT_KNURL_DIAMETER = 20;
 export const DEFAULT_KNURL_HEIGHT = 15;
+export const MIN_KNURL_DIAMETER = 1;
+export const MIN_KNURL_HEIGHT = 0.1;
 export const DEFAULT_KNURL_PATTERN: KnurlPattern = "straight";
 export const DEFAULT_KNURL_COUNT = 30;
 export const DEFAULT_KNURL_DEPTH = 0.6;
@@ -129,18 +131,19 @@ export type KnurlShapeFields = {
 };
 
 export function knurlSettings(shape: KnurlShapeFields) {
-  const diameter = Math.max(1, shape.width);
+  const diameter = Math.max(MIN_KNURL_DIAMETER, shape.width);
+  const height = Math.max(MIN_KNURL_HEIGHT, shape.height);
   const pattern = normalizeKnurlPattern(shape.knurlPattern);
   const count = normalizeKnurlCount(shape.knurlCount, diameter);
   const depth = normalizeKnurlDepth(shape.knurlDepth, diameter);
   return {
     diameter,
-    height: Math.max(0.1, shape.height),
+    height,
     pattern,
     count,
     depth: pattern === "round" ? Math.min(depth, maxRoundKnurlDepth(diameter, count)) : depth,
     angle: normalizeKnurlAngle(shape.knurlAngle),
-    chamfer: normalizeKnurlChamfer(shape.knurlChamfer, diameter, Math.max(0.1, shape.height)),
+    chamfer: normalizeKnurlChamfer(shape.knurlChamfer, diameter, height),
   };
 }
 

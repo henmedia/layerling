@@ -28,6 +28,8 @@ export const MAX_GEAR_PRESSURE_ANGLE = 30;
 export const DEFAULT_GEAR_BACKLASH = 0.2;
 /** New involute gears start at this module. */
 export const DEFAULT_GEAR_MODULE = 2;
+/** Smallest module the generator builds without clamping up. */
+export const MIN_GEAR_MODULE = 0.001;
 export const MAX_GEAR_BACKLASH = 2;
 /** Ring gear (#201): the rim outside its teeth, in mm. */
 export const DEFAULT_GEAR_RIM = 3;
@@ -304,6 +306,11 @@ export function gearModuleOf(shape: GearModuleShape) {
     case "wormWheel": return wormWheelModule(shape.width, depth, shape.teeth, shape.wormThroated);
     default: return involuteGearModule(shape.width, depth, shape.teeth, profile);
   }
+}
+
+/** Smallest module this gear builds without clamping back up (both the 0.001 module floor and the 0.01 mm size floor). */
+export function minGearModule(shape: GearModuleShape) {
+  return Math.max(MIN_GEAR_MODULE, gearModuleOf({ ...shape, width: 0.01, depth: 0.01 }));
 }
 
 /**
