@@ -4770,27 +4770,33 @@ export default function Home() {
         />
       ) : null}
       {emptyProjectPrompt ? (
-        <SimpleModalDialog labelledBy="empty-project-title" onEscape={() => setEmptyProjectPromptId(null)}>
-          {/* Its own look (Discussion #1669): the question larger and centred, Keep in green beside the red Delete,
-              so the two answers tell themselves apart at a glance. */}
-          <div className="dashboard-confirm-dialog empty-project-dialog">
-            <header>
-              <strong id="empty-project-title">{t("confirm.emptyProjectTitle")}</strong>
-            </header>
-            <p>{t("confirm.emptyProjectBody", { name: emptyProjectPrompt.name })}</p>
-            <div className="dashboard-confirm-actions">
-              {/* The buttons say what they do: "No" to "Keep empty design?" was read in a hurry as "No, don't delete it"
-                  and took the design away (Discussion #1669). Delete in red, as the other deletes on the start page. */}
-              <button className="dashboard-confirm-delete" type="button" onClick={removeEmptyProject}>
-                {t("confirm.delete")}
-              </button>
-              {/* Focused, so Enter keeps the design. */}
-              <button className="dashboard-confirm-save" type="button" autoFocus onClick={() => setEmptyProjectPromptId(null)}>
-                {t("confirm.keep")}
-              </button>
-            </div>
-          </div>
-        </SimpleModalDialog>
+        <DashboardConfirmDialog
+          labelledBy="empty-project-title"
+          className="dashboard-confirm-dialog empty-project-dialog"
+          onEscape={() => setEmptyProjectPromptId(null)}
+        >
+          {(handleProps) => (
+            <>
+              {/* Its own look (Discussion #1669): the question larger and centred, Keep in green beside the red Delete,
+                  so the two answers tell themselves apart at a glance. */}
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="empty-project-title">{t("confirm.emptyProjectTitle")}</strong>
+              </header>
+              <p>{t("confirm.emptyProjectBody", { name: emptyProjectPrompt.name })}</p>
+              <div className="dashboard-confirm-actions">
+                {/* The buttons say what they do: "No" to "Keep empty design?" was read in a hurry as "No, don't delete it"
+                    and took the design away (Discussion #1669). Delete in red, as the other deletes on the start page. */}
+                <button className="dashboard-confirm-delete" type="button" onClick={removeEmptyProject}>
+                  {t("confirm.delete")}
+                </button>
+                {/* Focused, so Enter keeps the design. */}
+                <button className="dashboard-confirm-save" type="button" autoFocus onClick={() => setEmptyProjectPromptId(null)}>
+                  {t("confirm.keep")}
+                </button>
+              </div>
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
       {editorStarted && canRenderEditor ? (
         <SafeModeErrorBoundary
@@ -4858,49 +4864,45 @@ export default function Home() {
       {backupDiffersAsk ? <BackupDiffersDialog names={backupDiffersAsk.names} onAnswer={answerBackupDiffers} /> : null}
       {backupLostAsk ? <BackupLostDialog names={backupLostAsk.names} onAnswer={answerBackupLost} /> : null}
       {backupSettingsAsk ? (
-        <SimpleModalDialog labelledBy="backup-settings-title" onEscape={() => answerBackupSettings(null)}>
-          <div className="dashboard-confirm-dialog backup-settings-dialog">
-            <header>
-              <strong id="backup-settings-title">{t("dashboard.restoreBackup")}</strong>
-              <button type="button" aria-label={t("confirm.cancel")} onClick={() => answerBackupSettings(null)}>
-                <X size={18} />
-              </button>
-            </header>
-            <p>{t("backupSettings.body", { name: backupSettingsAsk.fileName })}</p>
-            <label className="backup-settings-take">
-              <input
-                type="checkbox"
-                checked={backupSettingsAsk.take}
-                onChange={(event) => {
-                  const take = event.currentTarget.checked;
-                  setBackupSettingsAsk((current) => (current ? { ...current, take } : current));
-                }}
-              />
-              <span>{t("backupSettings.take")}</span>
-            </label>
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={() => answerBackupSettings(null)}>
-                {t("confirm.cancel")}
-              </button>
-              <button className="dashboard-confirm-save" type="button" autoFocus onClick={() => answerBackupSettings(backupSettingsAsk.take)}>
-                {t("backupSettings.restore")}
-              </button>
-            </div>
-          </div>
-        </SimpleModalDialog>
+        <DashboardConfirmDialog
+          labelledBy="backup-settings-title"
+          className="dashboard-confirm-dialog backup-settings-dialog"
+          onEscape={() => answerBackupSettings(null)}
+        >
+          {(handleProps) => (
+            <>
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="backup-settings-title">{t("dashboard.restoreBackup")}</strong>
+                <button type="button" aria-label={t("confirm.cancel")} onClick={() => answerBackupSettings(null)}>
+                  <X size={18} />
+                </button>
+              </header>
+              <p>{t("backupSettings.body", { name: backupSettingsAsk.fileName })}</p>
+              <label className="backup-settings-take">
+                <input
+                  type="checkbox"
+                  checked={backupSettingsAsk.take}
+                  onChange={(event) => {
+                    const take = event.currentTarget.checked;
+                    setBackupSettingsAsk((current) => (current ? { ...current, take } : current));
+                  }}
+                />
+                <span>{t("backupSettings.take")}</span>
+              </label>
+              <div className="dashboard-confirm-actions">
+                <button className="dashboard-confirm-cancel" type="button" onClick={() => answerBackupSettings(null)}>
+                  {t("confirm.cancel")}
+                </button>
+                <button className="dashboard-confirm-save" type="button" autoFocus onClick={() => answerBackupSettings(backupSettingsAsk.take)}>
+                  {t("backupSettings.restore")}
+                </button>
+              </div>
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
       <TabPresenceNotice version={LYL_CREATED_WITH_VERSION} projectId={view === "editor" ? activeProjectId : null} />
     </>
-  );
-}
-
-function SimpleModalDialog({ labelledBy, onEscape, children }: { labelledBy: string; onEscape: () => void; children: ReactNode }) {
-  const dialogRef = useRef<HTMLElement>(null);
-  useModalDialog(dialogRef, { onEscape });
-  return (
-    <section ref={dialogRef} className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby={labelledBy}>
-      {children}
-    </section>
   );
 }
 

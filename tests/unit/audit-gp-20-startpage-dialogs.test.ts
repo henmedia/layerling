@@ -83,9 +83,11 @@ describe("Audit gp-20: start-page confirmation dialogs are movable and trap Tab"
     }
   });
 
-  it("wraps all 14 start-page confirmation dialogs in DashboardConfirmDialog", () => {
+  it("wraps all 16 start-page confirmation dialogs in DashboardConfirmDialog", () => {
     const source = readFileSync(resolve(process.cwd(), "apps/web/src/app/page.tsx"), "utf8");
     const expectedIds = [
+      "empty-project-title",
+      "backup-settings-title",
       "delete-designs-title",
       "history-cut-project-title",
       "delete-project-title",
@@ -104,8 +106,8 @@ describe("Audit gp-20: start-page confirmation dialogs are movable and trap Tab"
     for (const id of expectedIds) {
       expect(source).toContain(`labelledBy="${id}"`);
     }
-    // Only SimpleModalDialog and DashboardConfirmDialog themselves render the raw overlay section.
+    // Only DashboardConfirmDialog itself renders the raw overlay section.
     const rawOverlays = source.match(/<section[^>]*className="dashboard-confirm-overlay"/g) ?? [];
-    expect(rawOverlays).toHaveLength(2);
+    expect(rawOverlays).toHaveLength(1);
   });
 });
