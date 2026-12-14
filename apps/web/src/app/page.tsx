@@ -1438,12 +1438,16 @@ export default function Home() {
   // The backup folder (Chrome and Edge): with one the page may write to, all designs are backed up by themselves.
   const [backupFolder, setBackupFolder] = useState<BackupFolderState>(null);
   useEffect(() => {
+    let alive = true;
+    let seq = 0;
     let folderName: string | null | undefined;
     const read = (event?: Event) => {
+      const current = ++seq;
       // Told by the folder choice itself: a folder of the same name elsewhere is another folder all the same.
       const folderChanged = (event as CustomEvent<{ folderChanged?: boolean } | null> | undefined)?.detail?.folderChanged === true;
       void backupFolderState()
         .then((state) => {
+          if (!alive || current !== seq) return;
           setBackupFolder(state);
           // A folder chosen or forgotten in the editor's settings starts without a last backup: the next one is due
           // at once, not an hour after the last try into the old folder.
@@ -1457,7 +1461,10 @@ export default function Home() {
           folderName = name;
           setLastFolderBackup(readLastFolderBackup());
         })
-        .catch(() => setBackupFolder(null));
+        .catch(() => {
+          if (!alive || current !== seq) return;
+          setBackupFolder(null);
+        });
     };
     // Another tab wrote a backup, or chose another folder: this one follows.
     const otherTab = (event: StorageEvent) => {
@@ -1472,6 +1479,8 @@ export default function Home() {
     window.addEventListener(FILE_BACKUPS_CHANGED_EVENT, read);
     window.addEventListener("storage", otherTab);
     return () => {
+      alive = false;
+      seq += 1;
       window.removeEventListener(FILE_BACKUPS_CHANGED_EVENT, read);
       window.removeEventListener("storage", otherTab);
     };
@@ -2196,10 +2205,14 @@ export default function Home() {
 
     const elapsed = Date.now() - editorLoadingStartedAtRef.current;
     const remaining = Math.max(0, EDITOR_SKELETON_MIN_DURATION_MS - elapsed);
+    let rafId: number | null = null;
     const timer = window.setTimeout(() => {
-      window.requestAnimationFrame(() => setEditorLoading(false));
+      rafId = window.requestAnimationFrame(() => setEditorLoading(false));
     }, remaining);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, [activeProjectId, editorLoading, projectShapesById, projects, view]);
 
   const visibleProjects = useMemo(() => {
@@ -4598,7 +4611,7 @@ export default function Home() {
           headers: { "If-Match": `"${binding.revision}"` },
         });
         const payload = await response.json().catch(() => ({})) as { project?: SharedProject; error?: string };
-        if (!response.ok || !payload.project) throw new Error(payload.error ?? "Could not rename the shared project");
+        if (!response.ok || !payload.project) throw new Error(payload.error ?? t("notice.renameSharedFailed"));
         const renamed = payload.project;
         if (renamed.fileName !== binding.fileName) (renamedAwayRef.current[projectId] ??= new Set()).add(binding.fileName);
         renamedAwayRef.current[projectId]?.delete(renamed.fileName);
