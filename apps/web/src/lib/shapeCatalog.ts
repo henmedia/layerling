@@ -2417,7 +2417,11 @@ export function shapeKindLabel(shape: Pick<WorkplaneShape, "kind" | "washer" | "
   if (shape.kind === "polygon" && shape.polygonRoof) return t("shape.roof");
   if (shape.kind === "archPart") return t("shape.archPart");
   const key = Object.prototype.hasOwnProperty.call(SHAPE_LABEL_KEYS, shape.kind) ? SHAPE_LABEL_KEYS[shape.kind] : undefined;
-  return key ? t(key) : shape.kind;
+  if (key) return t(key);
+  // A kind with a sentence of its own but no catalogue card (an imported mesh): its name, as before.
+  const own = `shape.${shape.kind}`;
+  const text = t(own as MessageKey);
+  return text !== own ? text : shape.kind;
 }
 
 /** Names the editor itself hands out in English - a sketch, a group, anything made through MCP. */
