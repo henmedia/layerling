@@ -300,15 +300,6 @@ export function attachmentAcceptList(separator = ",") {
 // 4. Names
 // ---------------------------------------------------------------------------------------------
 
-/**
- * A name as it is kept in the design:
- *   - no folder in front ("C:\Users\me\notes.md" and "../notes.md" both become "notes.md"), so a name
- *     can never point anywhere when it is used as a file name in a download;
- *   - no control characters, and runs of white space become one space;
- *   - at most `ATTACHMENT_LIMITS.nameLength` characters, cut from the part before the extension so the
- *     extension - which decides the type - always survives.
- * Returns "" when nothing usable is left.
- */
 /** Prefix of `text` of at most `maxUnits` UTF-16 code units, never splitting a surrogate pair. */
 function sliceUtf16Safe(text: string, maxUnits: number) {
   let out = "";
@@ -319,6 +310,15 @@ function sliceUtf16Safe(text: string, maxUnits: number) {
   return out;
 }
 
+/**
+ * A name as it is kept in the design:
+ *   - no folder in front ("C:\Users\me\notes.md" and "../notes.md" both become "notes.md"), so a name
+ *     can never point anywhere when it is used as a file name in a download;
+ *   - no control characters, and runs of white space become one space;
+ *   - at most `ATTACHMENT_LIMITS.nameLength` characters, cut from the part before the extension so the
+ *     extension - which decides the type - always survives.
+ * Returns "" when nothing usable is left.
+ */
 export function cleanAttachmentName(name: string) {
   const base = name.split(/[\\/]/).pop() ?? "";
   const cleaned = base.replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim();
