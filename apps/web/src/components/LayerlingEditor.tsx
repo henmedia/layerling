@@ -35,7 +35,7 @@ import { hingePartScope, hingeWorldParts } from "@/lib/hingeParts";
 import { copyViaSelectionField, decodeClipboardPayload, encodeClipboardPayload, LOCAL_CLIPBOARD_LIMIT, newestClipboard, type ClipboardPayload } from "@/lib/clipboardPayload";
 import { bentTubeNaturalDimensions, normalizedBentTubeFields } from "@/lib/bentTubeGeometry";
 import { GRIDFINITY_SWALLOWTAIL_KEY_THICKNESS, MIN_GRIDFINITY_STRIP, gridfinityHasLabelText, gridfinityOutlineFit, gridfinityOutlineFromLoops, gridfinityOutlineToPlate, gridfinityPlan, gridfinityPlateFlat, gridfinityPlatePieceClips, gridfinityPlateSplitsWithClips, gridfinityPlateSplitsWithPuzzle, gridfinityPlatePieceKeys, gridfinityPaddingStripShapes, gridfinityPlatePieces, gridfinityPlateSplit, gridfinityPaddingStrips, gridfinityPlateToWorld, gridfinitySceneWithKeys, gridfinitySceneWithLabels, gridfinitySwapLabels, gridfinitySceneWithPieces, gridfinitySwallowtailKeyCount, gridfinitySwallowtailKeyProfile, gridfinitySwallowtailKeys, GRIDFINITY_CLIP_LENGTH, MAX_GRIDFINITY_CLIP_COUNT, gridfinityClipCount, gridfinityClipProfile, gridfinityClips, gridfinitySceneWithClips } from "@/lib/gridfinityGeometry";
-import { gridfinityLabelsToFollow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelPlates, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
+import { gridfinityLabelsToFollow, gridfinityLabelsTooLow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelPlates, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
 import { shellWallsSource } from "@/components/workplane/ShellWallsOverlay";
 import { forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
 import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadNaturalFootprint, threadSettings } from "@/lib/threadGeometry";
@@ -17622,7 +17622,8 @@ export function LayerlingEditor({
   /**
    * A bin's swappable labels made again after a change to the bin (Discussion #2509), where they lie, as part of the
    * change's step: as a group keeping its parts is (rebuildKeepingParts), once the step is written. A locked label is left
-   * as it is, and the notice says so; the MCP's update waits for it and gets the notice back.
+   * as it is, and the notice says so, as it does for labels left by a bin made lower than 3 units and for labels made again
+   * without their text; the MCP's update waits for it and gets the notice back.
    */
   const gridfinityLabelRunsRef = useRef(new Map<string, Promise<string | null>>());
   // The bin as its labels last stood for it, kept while a run for it is unfinished: a run that finds the design changed
@@ -17648,16 +17649,23 @@ export function LayerlingEditor({
         settle();
         let next = shapesRef.current;
         let locked: WorkplaneShape | undefined;
+        let tooLow: WorkplaneShape | undefined;
+        let blank = 0;
         changed.forEach(({ was, bin }, k) => {
           const followed = gridfinitySceneWithLabelsFollowed(next, was, bin, built[k], t("gridfinity.swapLabel"), () => createLocalId("swap-label"));
           next = followed.shapes;
           if (followed.locked) locked ??= bin;
+          if (gridfinityLabelsTooLow(was, bin)) tooLow ??= bin;
+          blank += followed.blank;
         });
         const message = locked ? t("status.gridfinityLabelsLocked", { name: displayShapeName(locked) }) : undefined;
-        if (next === shapesRef.current) {
-          if (message) setNotice(message);
-        } else commitShapes(next, selectedIdsRef.current, message, undefined, true);
-        return message ?? null;
+        const unchanged = next === shapesRef.current;
+        if (!unchanged) commitShapes(next, selectedIdsRef.current, message, undefined, true);
+        // Labels left without their slot or their text say so also with the step notices switched off, so it is not missed.
+        const said = [message, tooLow ? t("status.gridfinityLabelsTooLow", { name: displayShapeName(tooLow) }) : "", blank > 0 ? t("status.gridfinityLabelsTextLeftOut", { count: blank }) : ""].filter(Boolean).join(" ");
+        if (tooLow || blank > 0) setNotice(said, true);
+        else if (message && unchanged) setNotice(message);
+        return said || null;
       } catch (error) {
         if (projectInfoRef.current.projectId === sourceProjectId && projectShapesFingerprint(shapesRef.current) === sourceFingerprint) settle();
         const message = error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude");
@@ -18388,7 +18396,8 @@ export function LayerlingEditor({
       return { ok: false as const, message };
     };
     const bin = shapesRef.current.find((shape) => shape.id === binId);
-    if (!bin || gridfinitySwapLabels({ ...bin, depth: shapeDepth(bin) }).length === 0) return { ok: false as const, message: MCP_GRIDFINITY_LABELS_NEEDS };
+    const slots = bin ? gridfinitySwapLabels({ ...bin, depth: shapeDepth(bin) }) : [];
+    if (!bin || slots.length === 0) return { ok: false as const, message: MCP_GRIDFINITY_LABELS_NEEDS };
     if (bin.locked) return fail(t("status.objectLocked"));
     if (historyViewStateRef.current) return fail(t("status.historyViewBlocksEdits"));
     // The labels laid out before give way: a locked one is not taken away unasked (Antigravity round 32).
@@ -18400,8 +18409,13 @@ export function LayerlingEditor({
       if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return fail(t("status.gridfinityLabelsChanged"));
       if (historyViewStateRef.current) return fail(t("status.historyViewBlocksEdits"));
       const labels = gridfinitySwapLabelShapes(bin, boundsForShapes([bin]), plates, t("gridfinity.swapLabel"), () => createLocalId("swap-label"));
-      commitShapes(gridfinitySceneWithLabels(shapesRef.current, bin.id, labels), labels.map((label) => label.id), t("status.gridfinityLabelsMade", { count: labels.length }), undefined, amend);
-      return { ok: true as const, labels };
+      const made = t("status.gridfinityLabelsMade", { count: labels.length });
+      commitShapes(gridfinitySceneWithLabels(shapesRef.current, bin.id, labels), labels.map((label) => label.id), made, undefined, amend);
+      // Labels made without their text say how many, also with the step notices switched off, so none goes missing unnoticed.
+      const blank = slots.filter((slot, k) => slot.text && !labels[k].groupedShapes?.length).length;
+      const leftOut = blank > 0 ? t("status.gridfinityLabelsTextLeftOut", { count: blank }) : undefined;
+      if (leftOut) setNotice(`${made} ${leftOut}`, true);
+      return { ok: true as const, labels, leftOut };
     } catch (error) {
       return fail(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude"));
     }
@@ -20089,7 +20103,7 @@ export function LayerlingEditor({
           const clips = params.gridfinityClips === true ? await makeGridfinityClips(committedShape.id, undefined, true) : null;
           const labels = params.gridfinityLabels === true ? await makeGridfinityLabels(committedShape.id, true) : null;
           const parts = [...(keys?.ok ? keys.keys : []), ...(clips?.ok ? clips.clips : []), ...(labels?.ok ? labels.labels : [])];
-          const notPossible = [keys, clips, labels].flatMap((made) => (made && !made.ok ? [made.message] : []));
+          const notPossible = [...[keys, clips, labels].flatMap((made) => (made && !made.ok ? [made.message] : [])), ...(labels?.ok && labels.leftOut ? [labels.leftOut] : [])];
           return { object: mcpShapeSummary(committedShape), parts: parts.map(mcpShapeSummary), ...(notPossible.length ? { notPossible } : {}) };
         }
         return { object: mcpShapeSummary(committedShape) };
@@ -20723,7 +20737,8 @@ export function LayerlingEditor({
           const clips = params.gridfinityClips === true ? await makeGridfinityClips(updated.id) : null;
           const labels = params.gridfinityLabels === true ? await makeGridfinityLabels(updated.id) : null;
           const parts = [...(keys?.ok ? keys.keys : []), ...(clips?.ok ? clips.clips : []), ...(labels?.ok ? labels.labels : [])];
-          const notPossible = [...(followed ? [followed] : []), ...[keys, clips, labels].flatMap((made) => (made && !made.ok ? [made.message] : []))];
+          // Labels laid out anew take the place of those the update made again, so the follow's notice goes with them.
+          const notPossible = [...(followed && !labels?.ok ? [followed] : []), ...[keys, clips, labels].flatMap((made) => (made && !made.ok ? [made.message] : [])), ...(labels?.ok && labels.leftOut ? [labels.leftOut] : [])];
           return { object: mcpShapeSummary(updated), parts: parts.map(mcpShapeSummary), ...(notPossible.length ? { notPossible } : {}) };
         }
         return { object: mcpShapeSummary(updated), ...(followed ? { notPossible: [followed] } : {}) };

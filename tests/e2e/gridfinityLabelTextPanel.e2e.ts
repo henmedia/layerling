@@ -49,7 +49,7 @@ function mount(fields: Partial<WorkplaneShape>, onUpdate: (patch: Partial<Workpl
 }
 
 const textRows = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLLabelElement>("label.text-property")].filter((row) => row.querySelector("span")?.textContent === "Text");
-const sizeRow = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLLabelElement>("label.range-property")].find((row) => row.querySelector(".range-property-name")?.textContent === "Letter size");
+const sizeRow = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLLabelElement>("label.range-property")].find((row) => row.querySelector(".range-property-name")?.textContent === "Letter size (0 = automatic)");
 const fontRow = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLElement>("label, .font-picker, div")].find((row) => row.textContent?.startsWith("Font") && row.querySelector("button, select"));
 
 function type(input: HTMLInputElement, value: string) {

@@ -2,7 +2,7 @@ import { normalizeHexColor } from "@/lib/coloredImport";
 import { groupedShape } from "@/lib/editorBooleans";
 import { meshAabb } from "@/lib/editorMeshCore";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
-import { GRIDFINITY_LABEL_TEXT_HEIGHT, GRIDFINITY_SWAP_LABEL_THICKNESS, type GridfinityLabelTextPlace, gridfinityLabelTextPlaces, gridfinitySwapLabelPlaces, gridfinitySwapLabelProfile, gridfinitySwapLabels } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_TEXT_HEIGHT, GRIDFINITY_SWAP_LABEL_THICKNESS, MIN_GRIDFINITY_LABEL_HEIGHT_UNITS, type GridfinityLabelTextPlace, gridfinityLabelTextPlaces, gridfinityPlan, gridfinitySwapLabelPlaces, gridfinitySwapLabelProfile, gridfinitySwapLabels } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelFont, gridfinitySwapLabelLetterBox } from "@/lib/gridfinityLabelText";
 import { gridfinityLabelColor } from "@/lib/gridfinityLetterColor";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
@@ -60,6 +60,12 @@ export function gridfinitySwapLabelShapes(bin: WorkplaneShape, box: { minX: numb
   });
 }
 
+/** Whether a bin's slots went because it is now a bin under the 3 height units its label shelves need. */
+export function gridfinityLabelsTooLow(was: WorkplaneShape, bin: WorkplaneShape) {
+  const now = gridfinityPlan({ ...bin, depth: shapeDepth(bin) });
+  return now.type === "bin" && now.count.y < MIN_GRIDFINITY_LABEL_HEIGHT_UNITS && gridfinitySwapLabels({ ...was, depth: shapeDepth(was) }).length > 0;
+}
+
 /** The name a label records for its slot: a wall, or a compartment as "column,row". */
 function slotName({ shelf }: { shelf: GridfinityLabelTextPlace["shelf"] }) {
   return typeof shelf === "string" ? shelf : `${shelf.column},${shelf.row}`;
@@ -70,9 +76,9 @@ function labelLook(bin: WorkplaneShape) {
   return JSON.stringify([gridfinityLabelFont(bin), bin.gridfinityLabelTextSize, gridfinitySwapLabelLetterColor(bin), bin.color]);
 }
 
-/** Each of a bin's slots by the name its label records, with its label's size and text, as JSON, in the slots' order. */
-function labelSlots(bin: WorkplaneShape) {
-  return new Map(gridfinitySwapLabels({ ...bin, depth: shapeDepth(bin) }).map((label) => [slotName(label), JSON.stringify(label)]));
+/** Each slot by the name its label records, with its label's size and text, as JSON, in the slots' order. */
+function labelSlots(labels: ReturnType<typeof gridfinitySwapLabels>) {
+  return new Map(labels.map((label) => [slotName(label), JSON.stringify(label)]));
 }
 
 /**
@@ -108,13 +114,14 @@ export function gridfinityLabelsToFollow(before: ReadonlyMap<string, WorkplaneSh
  * out before the slots were recorded stand for `was`'s slots in the order they were laid out, and learn their slot. A
  * label whose slot and look did not change, whose slot is gone, a slot without one, a locked label and one with parts
  * added are left as they are: laying the labels out again sees to them. `locked` says a locked label was left on a slot
- * that changed; with nothing changed the scene is the one given.
+ * that changed, `blank` how many labels were made again without their text; with nothing changed the scene is the one given.
  */
 export function gridfinitySceneWithLabelsFollowed(shapes: WorkplaneShape[], was: WorkplaneShape, bin: WorkplaneShape, plates: WorkplaneShape[], name: string, newId: () => string) {
   const laidOut = shapes.filter((shape) => shape.gridfinityLabelOf === bin.id);
   const byShelf = new Map(laidOut.flatMap((label) => (label.gridfinityLabelShelf ? [[label.gridfinityLabelShelf, label] as const] : [])));
-  const before = labelSlots(was);
-  const now = labelSlots(bin);
+  const labels = gridfinitySwapLabels({ ...bin, depth: shapeDepth(bin) });
+  const before = labelSlots(gridfinitySwapLabels({ ...was, depth: shapeDepth(was) }));
+  const now = labelSlots(labels);
   const sameLook = labelLook(was) === labelLook(bin);
   const order = [...before.keys()];
   const slots = [...now.keys()];
@@ -123,6 +130,7 @@ export function gridfinitySceneWithLabelsFollowed(shapes: WorkplaneShape[], was:
   const foot = (label: WorkplaneShape) => (label.groupedShapes?.length ? label.elevation ?? 0 : meshAabb(label).minY);
   const made = new Map<string, WorkplaneShape>();
   let locked = false;
+  let blank = 0;
   gridfinitySwapLabelShapes(bin, { minX: 0, maxZ: 0, minY: 0 }, plates, name, newId).forEach((label, k) => {
     const shelf = slots[k];
     const old = byShelf.size ? byShelf.get(shelf) : laidOut.length === order.length ? laidOut[order.indexOf(shelf)] : undefined;
@@ -134,8 +142,9 @@ export function gridfinitySceneWithLabelsFollowed(shapes: WorkplaneShape[], was:
       if (!byShelf.size) made.set(old.id, { ...old, gridfinityLabelShelf: shelf });
       return;
     }
+    if (labels[k].text && !label.groupedShapes?.length) blank += 1;
     const turned = { ...label, rotation: old.rotation };
     made.set(old.id, carryPreservedShapeMetadata(old, { ...turned, id: old.id, name: old.name, x: old.x, z: old.z, elevation: (label.elevation ?? 0) + foot(old) - foot(turned) }));
   });
-  return { shapes: made.size ? shapes.map((shape) => made.get(shape.id) ?? shape) : shapes, locked };
+  return { shapes: made.size ? shapes.map((shape) => made.get(shape.id) ?? shape) : shapes, locked, blank };
 }
