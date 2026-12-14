@@ -128,12 +128,12 @@ function picture(width: number, height: number, pixels: { width: number; height:
 export function paintMagnetPicture(state: ThreeState, shapeId: string): PaintMagnetPicture | null {
   const object = findShapeObject(state, shapeId);
   const rect = state.renderer.domElement.getBoundingClientRect();
-  if (!object || rect.width < 2 || rect.height < 2) return null;
+  if (!object || !object.visible || rect.width < 2 || rect.height < 2) return null;
   object.updateWorldMatrix(true, true);
   const meshes: THREE.Mesh[] = [];
-  object.traverse((child) => {
+  object.traverseVisible((child) => {
     const mesh = child as THREE.Mesh;
-    if (mesh.isMesh && mesh.visible && mesh.userData.shapeId === shapeId && mesh.geometry?.getAttribute("position")) meshes.push(mesh);
+    if (mesh.isMesh && mesh.userData.shapeId === shapeId && mesh.geometry?.getAttribute("position")) meshes.push(mesh);
   });
   if (!meshes.length) return null;
   const shrink = Math.max(1, Math.max(rect.width, rect.height) / MAGNET_PICTURE_SIDE);

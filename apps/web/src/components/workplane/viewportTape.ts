@@ -15,6 +15,29 @@ import { aimPickRay, RENDER_LAYER_SHAPES } from "@/components/workplane/viewport
 import { type ThreeState, type TapeAttachment, type TapeEdgeAttachment, type TapeCandidate, type TapeCentre, type TapeCentreKind, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, tapeShapeDimensions, formatMeasure, findShapeObject, worldPointHidden, opaqueShapeSurfaces } from "@/components/workplane/ViewportOverlays";
 import { clamp } from "./viewportShapeObjects";
 
+/**
+ * Raycasts only visible `THREE.Mesh` descendants of `targets`, skipping edge `LineSegments` (which lack a BVH)
+ * and disabling `raycaster.firstHitOnly` while a section plane is active so cut-away front faces do not block interior walls.
+ */
+function intersectTargetMeshes(state: ThreeState, targets: readonly THREE.Object3D[]): THREE.Intersection[] {
+  const meshes: THREE.Mesh[] = [];
+  for (const target of targets) {
+    if (!target.visible) continue;
+    target.traverseVisible((child) => {
+      if (child instanceof THREE.Mesh) meshes.push(child);
+    });
+  }
+  if (meshes.length === 0) return [];
+  const raycaster = state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean };
+  const previousFirstHitOnly = raycaster.firstHitOnly;
+  if (state.sectionPlane && previousFirstHitOnly) raycaster.firstHitOnly = false;
+  try {
+    return raycaster.intersectObjects(meshes, false);
+  } finally {
+    raycaster.firstHitOnly = previousFirstHitOnly;
+  }
+}
+
 export function tapeAttachmentFromWorld(state: ThreeState, shapeId: string, world: THREE.Vector3, kind: TapeAttachment["kind"] = "surface"): TapeAttachment | null {
   const object = findShapeObject(state, shapeId);
   if (!object) return null;
@@ -355,8 +378,8 @@ export function tapeArcCentres(state: ThreeState, shapeIds: readonly string[], c
     const object = findShapeObject(state, shapeId);
     if (!object || !object.visible) return;
     object.updateWorldMatrix(true, true);
-    object.traverse((child) => {
-      if (!(child instanceof THREE.Line) || !child.visible) return;
+    object.traverseVisible((child) => {
+      if (!(child instanceof THREE.Line)) return;
       const position = child.geometry.getAttribute("position");
       if (!position || position.count < 4) return;
       tapeLineArcs(child, position).forEach((arc) => {
@@ -542,7 +565,7 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   // The flat face under the pointer.
   let faceFound: Found | null = null;
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
-  const hit = state.raycaster.intersectObjects(targets, true).find((entry) => entry.object instanceof THREE.Mesh && notClipped(entry.point));
+  const hit = intersectTargetMeshes(state, targets).find((entry) => notClipped(entry.point));
   if (hit && hit.faceIndex !== undefined && hit.faceIndex !== null) {
     const mesh = hit.object as THREE.Mesh;
     const face = tapeMeshFaces(mesh)?.faceOf(hit.faceIndex);
@@ -616,7 +639,7 @@ export function sameTapeCentres(a: readonly TapeCentre[] | undefined, b: readonl
 function straightOnFace(state: ThreeState, targets: THREE.Object3D[], clientX: number, clientY: number, startWorld: THREE.Vector3, startNormal: THREE.Vector3 | null, reach: number) {
   const notClipped = (point: THREE.Vector3) => !state.sectionPlane || state.sectionPlane.distanceToPoint(point) >= -0.001;
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
-  const hit = state.raycaster.intersectObjects(targets, true).find((entry) => entry.object instanceof THREE.Mesh && notClipped(entry.point));
+  const hit = intersectTargetMeshes(state, targets).find((entry) => notClipped(entry.point));
   const normal = hit ? surfaceHitWorldNormal(state, hit) : null;
   if (!hit || !normal) return [];
   const rect = state.renderer.domElement.getBoundingClientRect();
@@ -999,11 +1022,14 @@ export function pickModelTapeCandidate(
   if (edgeCandidate) return edgeCandidate.candidate;
 
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
-  const surfaceHit = state.raycaster.intersectObjects(targets, true).find(
-    (entry) => entry.object instanceof THREE.Mesh && (!state.sectionPlane || state.sectionPlane.distanceToPoint(entry.point) >= -0.001),
+  const surfaceHit = intersectTargetMeshes(state, targets).find(
+    (entry) => !state.sectionPlane || state.sectionPlane.distanceToPoint(entry.point) >= -0.001,
   );
   if (!surfaceHit) return null;
   const shapeId = surfaceHit.object.userData.shapeId as string;
+  if (skipHidden && worldPointHidden(surfaceHit.point, state, shapeId, opaque ??= opaqueShapeSurfaces(state))) {
+    return null;
+  }
   const hitNormal = surfaceHitWorldNormal(state, surfaceHit);
   const surfaceNormal: [number, number, number] | undefined = hitNormal ? [hitNormal.x, hitNormal.y, hitNormal.z] : undefined;
   if (startWorld) {
@@ -1018,7 +1044,7 @@ export function pickModelTapeCandidate(
       rect,
       shiftKey,
     );
-    if (snappedPoint) {
+    if (snappedPoint && (!skipHidden || !worldPointHidden(snappedPoint, state, shapeId, opaque ??= opaqueShapeSurfaces(state)))) {
       const snappedAttachment = tapeAttachmentFromWorld(state, shapeId, snappedPoint);
       if (snappedAttachment) {
         return { x: snappedPoint.x, y: snappedPoint.y, z: snappedPoint.z, attachment: snappedAttachment, surfaceNormal };

@@ -75,7 +75,7 @@ function pickableShapeHit(state: ThreeState, shapes: readonly WorkplaneShape[]) 
  * Intersects `state.shapeLayer.children` with `state.raycaster`. When a section plane is active,
  * BVH `firstHitOnly` must be disabled so a cut-away front hit does not hide visible faces behind it.
  */
-function intersectShapeLayer(state: ThreeState): THREE.Intersection[] {
+export function intersectShapeLayer(state: ThreeState): THREE.Intersection[] {
   const raycaster = state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean };
   const previousFirstHitOnly = raycaster.firstHitOnly;
   if (state.sectionPlane && previousFirstHitOnly) raycaster.firstHitOnly = false;
@@ -243,7 +243,7 @@ export function castWallHits(state: ThreeState, box: SnapBox, height: { min: num
 
 /** The bodies the rays that find walls pass through: the moved and the hidden ones. */
 export function wallRaySkip(shapes: WorkplaneShape[], moved: Set<string>) {
-  return new Set([...moved, ...shapes.filter((entry) => entry.hidden).map((entry) => entry.id)]);
+  return new Set([...moved, ...shapes.filter((entry) => entry.hidden || entry.previewOnly).map((entry) => entry.id)]);
 }
 
 /**

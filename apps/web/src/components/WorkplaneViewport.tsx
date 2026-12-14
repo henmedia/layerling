@@ -141,7 +141,7 @@ import { syncHistoryPickHighlight, syncPickHighlight } from "@/components/workpl
 import { orbitViewBy, panViewBy } from "@/lib/viewArrowKeys";
 import { useViewportKeyboardHooks } from "@/components/workplane/viewportKeyboard";
 import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/components/workplane/useViewportDoubleClick";
-import { aimPickRay, firstShapeHit, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
+import { aimPickRay, firstShapeHit, intersectShapeLayer, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
 import { RENDER_LAYER_HELPERS, setObjectRenderLayer, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, projectShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById } from "./workplane/viewportShapeObjects";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeViewportScene } from "./workplane/viewportScene";
@@ -1101,12 +1101,19 @@ function projectCadPointToCanvas(point: THREE.Vector3, state: ThreeState, rect: 
   };
 }
 
+function meshWritesDepth(material: THREE.Material | THREE.Material[] | null | undefined) {
+  if (!material) return false;
+  return Array.isArray(material)
+    ? material.some((entry) => Boolean(entry && entry.depthWrite !== false))
+    : material.depthWrite !== false;
+}
+
 /**
  * Whether the body covers this point from the camera. The slack matches the
  * pull toward the camera the drawn edges get, so what can be picked is what
  * is drawn.
  */
-function modifierEdgePointHidden(state: ThreeState, point: THREE.Vector3) {
+export function modifierEdgePointHidden(state: ThreeState, point: THREE.Vector3) {
   const ndc = point.clone().project(state.camera);
   state.pointer.set(ndc.x, ndc.y);
   setPickRayFromCamera(state.raycaster, state.pointer, state.camera);
@@ -1114,9 +1121,16 @@ function modifierEdgePointHidden(state: ThreeState, point: THREE.Vector3) {
   const ray = state.raycaster.ray;
   const pointDistance = point.clone().sub(ray.origin).dot(ray.direction);
   const slack = Math.max(0.01, state.camera.position.distanceTo(point) * (1 - MODIFIER_EDGE_DEPTH_PULL));
-  const hit = state.raycaster.intersectObjects(state.shapeLayer.children, true).find((entry) => {
+  const shapes = shownShapes(state);
+  const hit = intersectShapeLayer(state).find((entry) => {
     if (!(entry.object instanceof THREE.Mesh)) return false;
+    if (!meshWritesDepth(entry.object.material)) return false;
     if (state.sectionPlane && state.sectionPlane.distanceToPoint(entry.point) < -0.001) return false;
+    const shapeId = entry.object.userData.shapeId;
+    if (typeof shapeId === "string") {
+      const shape = shapes.find((candidate) => candidate.id === shapeId);
+      if (shape && (shape.previewOnly || (shape.imagePlate && shape.locked))) return false;
+    }
     let object: THREE.Object3D | null = entry.object;
     while (object) {
       if (!object.visible) return false;
@@ -1422,7 +1436,7 @@ function isWorldHorizontalWorkplane(workplane: PlacementWorkplane) {
  */
 function moveSnapTargets(shapes: WorkplaneShape[], moved: Set<string>, points: Array<{ x: number; z: number }>, workplane: PlacementWorkplane, workspace: PlateWorkspace): SnapBox[] {
   return [
-    ...shapes.filter((entry) => !moved.has(entry.id) && !entry.hidden).map(worldSnapBox),
+    ...shapes.filter((entry) => !moved.has(entry.id) && !entry.hidden && !entry.previewOnly).map(worldSnapBox),
     // A reference point is a box with no size: its edges and centre are one line.
     ...[...points, ...workplaneSnapCenters(workspace, workplane)].map((point) => ({ minX: point.x, maxX: point.x, minZ: point.z, maxZ: point.z })),
   ];
@@ -1825,30 +1839,52 @@ function boundsIntersectRect(bounds: NonNullable<ReturnType<typeof shapeScreenBo
  * pixels). Null when the body has no surface to test - a measuring tool made
  * of lines - so the caller can fall back on its frame.
  */
-function shapeGeometryTouchesScreenRect(state: ThreeState, shapeId: string, rect: ScreenRect): boolean | null {
+export function shapeGeometryTouchesScreenRect(state: ThreeState, shapeId: string, rect: ScreenRect): boolean | null {
   const object = state.shapeRecords.get(shapeId)?.object ?? findShapeObject(state, shapeId);
-  if (!object) return null;
-  const canvas = state.renderer.domElement.getBoundingClientRect();
+  if (!object || !object.visible) return null;
+  const canvas = viewScreenSize(state);
   state.camera.updateMatrixWorld();
   const viewProjection = new THREE.Matrix4().multiplyMatrices(state.camera.projectionMatrix, state.camera.matrixWorldInverse);
   const matrix = new THREE.Matrix4();
+  const sectionPlane = state.sectionPlane;
+  const perspective = state.camera instanceof THREE.PerspectiveCamera;
+  const camInv = perspective ? state.camera.matrixWorldInverse.elements : null;
   let tested = false;
   let touches = false;
   object.updateWorldMatrix(true, true);
-  object.traverse((child) => {
-    if (touches || !(child instanceof THREE.Mesh) || !child.visible || child.userData.cutPreview || typeof child.userData.shapeId !== "string") return;
+  object.traverseVisible((child) => {
+    if (touches || !(child instanceof THREE.Mesh) || child.userData.cutPreview || typeof child.userData.shapeId !== "string") return;
     const geometry = child.geometry as THREE.BufferGeometry;
     const position = geometry.getAttribute("position");
     if (!position || position.count < 3) return;
     tested = true;
+    const mw = child.matrixWorld.elements;
     const e = matrix.multiplyMatrices(viewProjection, child.matrixWorld).elements;
-    // Every vertex once: screen x and y, and whether it is in front of the camera.
+    // Every vertex once: screen x and y, whether it is behind the camera, and signed section distance when sectioned.
     const screen = new Float32Array(position.count * 2);
     const behind = new Uint8Array(position.count);
+    const sectionDist = sectionPlane ? new Float32Array(position.count) : null;
+    const worldPos = sectionPlane ? new Float32Array(position.count * 3) : null;
     for (let index = 0; index < position.count; index += 1) {
       const x = position.getX(index);
       const y = position.getY(index);
       const z = position.getZ(index);
+      const wx = mw[0] * x + mw[4] * y + mw[8] * z + mw[12];
+      const wy = mw[1] * x + mw[5] * y + mw[9] * z + mw[13];
+      const wz = mw[2] * x + mw[6] * y + mw[10] * z + mw[14];
+      if (sectionPlane && sectionDist && worldPos) {
+        worldPos[index * 3] = wx;
+        worldPos[index * 3 + 1] = wy;
+        worldPos[index * 3 + 2] = wz;
+        sectionDist[index] = sectionPlane.normal.x * wx + sectionPlane.normal.y * wy + sectionPlane.normal.z * wz + sectionPlane.constant + 0.001;
+      }
+      if (camInv) {
+        const viewZ = -(camInv[2] * wx + camInv[6] * wy + camInv[10] * wz + camInv[14]);
+        if (!(viewZ > 1e-6)) {
+          behind[index] = 1;
+          continue;
+        }
+      }
       const w = e[3] * x + e[7] * y + e[11] * z + e[15];
       if (w <= 1e-9) {
         behind[index] = 1;
@@ -1857,6 +1893,16 @@ function shapeGeometryTouchesScreenRect(state: ThreeState, shapeId: string, rect
       screen[index * 2] = ((e[0] * x + e[4] * y + e[8] * z + e[12]) / w + 1) / 2 * canvas.width;
       screen[index * 2 + 1] = (1 - (e[1] * x + e[5] * y + e[9] * z + e[13]) / w) / 2 * canvas.height;
     }
+    const projectWorld = (wx: number, wy: number, wz: number): [number, number] | null => {
+      if (camInv && -(camInv[2] * wx + camInv[6] * wy + camInv[10] * wz + camInv[14]) <= 1e-6) return null;
+      const vp = viewProjection.elements;
+      const w = vp[3] * wx + vp[7] * wy + vp[11] * wz + vp[15];
+      if (w <= 1e-9) return null;
+      return [
+        ((vp[0] * wx + vp[4] * wy + vp[8] * wz + vp[12]) / w + 1) / 2 * canvas.width,
+        (1 - (vp[1] * wx + vp[5] * wy + vp[9] * wz + vp[13]) / w) / 2 * canvas.height,
+      ];
+    };
     const index = geometry.index;
     const total = index ? index.count : position.count;
     const start = Math.max(0, Math.floor(geometry.drawRange.start || 0));
@@ -1865,6 +1911,46 @@ function shapeGeometryTouchesScreenRect(state: ThreeState, shapeId: string, rect
       const a = index ? index.getX(corner) : corner;
       const b = index ? index.getX(corner + 1) : corner + 1;
       const c = index ? index.getX(corner + 2) : corner + 2;
+      if (sectionDist && worldPos) {
+        const da = sectionDist[a];
+        const db = sectionDist[b];
+        const dc = sectionDist[c];
+        if (da < 0 && db < 0 && dc < 0) continue;
+        if (da < 0 || db < 0 || dc < 0) {
+          // Clip straddling triangle against the section plane so cut-away air does not select the body.
+          const verts = [a, b, c];
+          const dists = [da, db, dc];
+          const clippedPts: Array<[number, number]> = [];
+          let valid = true;
+          for (let i = 0; i < 3; i += 1) {
+            const curr = verts[i];
+            const next = verts[(i + 1) % 3];
+            const dCurr = dists[i];
+            const dNext = dists[(i + 1) % 3];
+            if (dCurr >= 0) {
+              if (behind[curr]) { valid = false; break; }
+              clippedPts.push([screen[curr * 2], screen[curr * 2 + 1]]);
+            }
+            if ((dCurr >= 0) !== (dNext >= 0)) {
+              const t = dCurr / (dCurr - dNext);
+              const px = worldPos[curr * 3] + (worldPos[next * 3] - worldPos[curr * 3]) * t;
+              const py = worldPos[curr * 3 + 1] + (worldPos[next * 3 + 1] - worldPos[curr * 3 + 1]) * t;
+              const pz = worldPos[curr * 3 + 2] + (worldPos[next * 3 + 2] - worldPos[curr * 3 + 2]) * t;
+              const proj = projectWorld(px, py, pz);
+              if (!proj) { valid = false; break; }
+              clippedPts.push(proj);
+            }
+          }
+          if (!valid || clippedPts.length < 3) continue;
+          for (let i = 1; i + 1 < clippedPts.length; i += 1) {
+            if (triangleTouchesRect(clippedPts[0][0], clippedPts[0][1], clippedPts[i][0], clippedPts[i][1], clippedPts[i + 1][0], clippedPts[i + 1][1], rect)) {
+              touches = true;
+              return;
+            }
+          }
+          continue;
+        }
+      }
       if (behind[a] || behind[b] || behind[c]) continue;
       if (triangleTouchesRect(screen[a * 2], screen[a * 2 + 1], screen[b * 2], screen[b * 2 + 1], screen[c * 2], screen[c * 2 + 1], rect)) {
         touches = true;
@@ -7626,14 +7712,14 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (!state) return null;
     aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
-    const hit = state.raycaster.intersectObjects(state.shapeLayer.children, true).find((entry) => {
+    const hit = intersectShapeLayer(state).find((entry) => {
       // A note sits on a surface; an edge line near the pointer is not one (#193).
       if (!(entry.object instanceof THREE.Mesh)) return false;
       if (state.sectionPlane && state.sectionPlane.distanceToPoint(entry.point) < -0.001) return false;
       const shapeId = entry.object.userData.shapeId;
       if (typeof shapeId !== "string") return false;
       const shape = shapesRef.current.find((candidate) => candidate.id === shapeId);
-      return shape ? !shape.hidden : false;
+      return shape ? !shape.hidden && !shape.previewOnly && !(shape.imagePlate && shape.locked) : false;
     });
     if (hit) {
       const shapeId = hit.object.userData.shapeId as string;
@@ -12464,8 +12550,8 @@ function resolvePivotDragPoint(state: ThreeState, clientX: number, clientY: numb
     if (feature?.kind === "vertex") return feature.point;
     if (feature?.kind === "edge") {
       const middle = feature.start.clone().lerp(feature.end, 0.5);
-      const screen = projectToScreen(middle, state);
-      return Math.hypot(screen.x - pointerX, screen.y - pointerY) <= PLACEMENT_VERTEX_SNAP_PX ? middle : feature.point;
+      const screen = projectToScreenInFront(middle, state);
+      return screen && Math.hypot(screen.x - pointerX, screen.y - pointerY) <= PLACEMENT_VERTEX_SNAP_PX ? middle : feature.point;
     }
     return hit.point.clone();
   }
@@ -12475,7 +12561,7 @@ function resolvePivotDragPoint(state: ThreeState, clientX: number, clientY: numb
   return state.raycaster.ray.intersectPlane(plane, new THREE.Vector3());
 }
 
-function pickCadFace(state: ThreeState, pick: CadFacePick, clientX: number, clientY: number) {
+export function pickCadFace(state: ThreeState, pick: CadFacePick, clientX: number, clientY: number) {
   const mesh = cadFacePickLayerMesh(state, pick);
   const rect = state.renderer.domElement.getBoundingClientRect();
   state.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
@@ -12488,13 +12574,27 @@ function pickCadFace(state: ThreeState, pick: CadFacePick, clientX: number, clie
   const raycaster = state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean };
   const firstHitOnly = raycaster.firstHitOnly;
   if (state.sectionPlane) raycaster.firstHitOnly = false;
+  const shapes = shownShapes(state);
   try {
     const hit = raycaster.intersectObject(mesh, false).find((entry) => !cut(entry.point));
     if (!hit || hit.faceIndex === undefined || hit.faceIndex === null) return null;
     // The body's own display mesh lies on the same surface and is left out of the test, which also spares a heavy body the brute-force pass.
     const blocker = raycaster
       .intersectObjects(state.shapeLayer.children.filter((child) => child.userData.shapeId !== pick.shapeId), true)
-      .find((entry) => !cut(entry.point) && entry.object instanceof THREE.Mesh && typeof entry.object.userData.shapeId === "string" && entry.object.userData.shapeId !== pick.shapeId);
+      .find((entry) => {
+        if (cut(entry.point) || !(entry.object instanceof THREE.Mesh)) return false;
+        if (!meshWritesDepth(entry.object.material)) return false;
+        const shapeId = entry.object.userData.shapeId;
+        if (typeof shapeId !== "string" || shapeId === pick.shapeId) return false;
+        const shape = shapes.find((candidate) => candidate.id === shapeId);
+        if (shape && (shape.previewOnly || (shape.imagePlate && shape.locked))) return false;
+        let cur: THREE.Object3D | null = entry.object;
+        while (cur) {
+          if (!cur.visible) return false;
+          cur = cur.parent;
+        }
+        return true;
+      });
     if (blocker && blocker.distance < hit.distance - 1e-3) return null;
     const faceId = pick.triangleFaces[hit.faceIndex];
     return faceId === undefined || faceId < 0 ? null : faceId;
