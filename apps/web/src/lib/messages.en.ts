@@ -4599,6 +4599,7 @@ export const MESSAGES_EN = {
   "prop.crescentThickness": "Thickness",
   "prop.sectorAngle": "Angle",
   "prop.sectorEndRadius": "End rounding",
+  "prop.sectorRound": "Round",
   "prop.crescentTipFillet": "Tip fillet",
   "prop.honeycombCellSize": "Cell size",
   "prop.honeycombWallThickness": "Wall thickness",

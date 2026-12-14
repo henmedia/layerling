@@ -4588,6 +4588,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.crescentThickness": "Vastagság",
   "prop.sectorAngle": "Szög",
   "prop.sectorEndRadius": "Végek lekerekítése",
+  "prop.sectorRound": "Kerek",
   "prop.crescentTipFillet": "Csúcs lekerekítése",
   "prop.honeycombCellSize": "Cellaméret",
   "prop.honeycombWallThickness": "Falvastagság",

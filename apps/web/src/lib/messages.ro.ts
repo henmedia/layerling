@@ -4632,6 +4632,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.crescentThickness": "Grosime",
   "prop.sectorAngle": "Unghi",
   "prop.sectorEndRadius": "Rotunjirea capetelor",
+  "prop.sectorRound": "Rotund",
   "prop.crescentTipFillet": "Rotunjirea vârfului",
   "prop.honeycombCellSize": "Mărimea celulei",
   "prop.honeycombWallThickness": "Grosimea peretelui",

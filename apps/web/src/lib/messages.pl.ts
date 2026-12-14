@@ -4663,6 +4663,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.crescentThickness": "Grubość",
   "prop.sectorAngle": "Kąt",
   "prop.sectorEndRadius": "Zaokrąglenie końców",
+  "prop.sectorRound": "Okrągły",
   "prop.crescentTipFillet": "Zaokrąglenie końców",
   "prop.honeycombCellSize": "Rozmiar komórki",
   "prop.honeycombWallThickness": "Grubość ścianki",

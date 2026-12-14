@@ -3239,6 +3239,7 @@ export function createShapeObject(
         sectorAngle: shape.sectorAngle,
         sectorInnerDiameter: shape.sectorInnerDiameter,
         sectorEndRadius: shape.sectorEndRadius,
+        sides: shape.sides,
       })), material, shape);
       break;
     case "crescent":

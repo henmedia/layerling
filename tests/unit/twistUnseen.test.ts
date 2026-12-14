@@ -33,6 +33,8 @@ describe("a twist that cannot be seen (#2495)", () => {
     expect(twistUnseen(shape({ kind: "torus", torusRingAngle: 180 }))).toBe(false);
     expect(twistUnseen(shape({ kind: "torus", torusAngle: 180 }))).toBe(true);
     expect(twistUnseen(shape({ kind: "sector", sectorAngle: 180 }))).toBe(false);
+    // A full sector with few sides shows its corners turning (Discussion #2687).
+    expect(twistUnseen(shape({ kind: "sector", sides: 6 }))).toBe(false);
     expect(twistUnseen(shape({ kind: "slot", depth: 40 }))).toBe(false);
     expect(twistUnseen(shape({ kind: "slot", sides: 23 }))).toBe(true);
     expect(twistUnseen(shape({ kind: "slot", sides: 22 }))).toBe(false);

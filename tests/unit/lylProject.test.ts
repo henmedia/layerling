@@ -135,6 +135,16 @@ describe("layerling .lyl project packages", () => {
     expect(document.assets.filter((entry) => entry.kind === "derived-mesh")).toHaveLength(0);
   });
 
+  it("keeps a sector's side count through saving and opening, and a round one round (Discussion #2687)", async () => {
+    const withSides = shape("sector", "sector-sides", { width: 40, depth: 40, sectorAngle: 135, sectorInnerDiameter: 20, sectorEndRadius: 2, sides: 8 });
+    const round = shape("sector", "sector-round", { width: 40, depth: 40, sectorAngle: 90 });
+    const restored = await importLylProject(await exportLylProject(input([withSides, round])));
+    const byId = new Map(restored.shapes.map((item) => [item.id, item]));
+    expect(byId.get("sector-sides")?.sides).toBe(8);
+    expect(byId.get("sector-sides")?.sectorEndRadius).toBe(2);
+    expect(byId.get("sector-round")?.sides).toBeUndefined();
+  });
+
   it("keeps the top edge of a text's letters through saving and opening, and refuses a broken one (#225)", async () => {
     const letters = shape("text", "text-edge", { text: "Ada", textEdge: { kind: "round", size: 0.4 } });
     const bytes = await exportLylProject(input([letters]));

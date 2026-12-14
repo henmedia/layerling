@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { buildSectorOutline, createSectorGeometry, maxSectorEndRadius, normalizeSectorEndRadius, normalizeSectorInnerDiameter } from "@/lib/sectorGeometry";
+import { normalizeShapeCustomizations } from "@/lib/workplaneSettings";
+import { buildSectorOutline, createSectorGeometry, maxSectorEndRadius, normalizeSectorEndRadius, normalizeSectorInnerDiameter, normalizeSectorSides, sectorSettings } from "@/lib/sectorGeometry";
 
 /** Welds the positions and checks every edge is shared by exactly two triangles, once each way. */
 function closedness(geometry: THREE.BufferGeometry) {
@@ -74,5 +75,87 @@ describe("sector shape", () => {
     expect(normalizeSectorInnerDiameter(100, 40)).toBeCloseTo(39.8, 5);
     expect(normalizeSectorEndRadius(50, 40, 20, 120)).toBeLessThanOrEqual(5);
     expect(maxSectorEndRadius(40, 0, 360)).toBe(0);
+  });
+});
+
+describe("sector with sides (Discussion #2687)", () => {
+  const hexArea = (radius: number) => ((3 * Math.sqrt(3)) / 2) * radius * radius;
+
+  it("keeps the round piece as it was when no side count is given", () => {
+    expect(buildSectorOutline(40, 20, 120, 3)).toEqual(buildSectorOutline(40, 20, 120, 3, undefined));
+  });
+
+  it("turns the circles into polygons with a corner at twelve o'clock", () => {
+    const { outer, hole } = buildSectorOutline(40, 20, 360, 0, 6);
+    expect(outer).toHaveLength(6);
+    expect(hole).toHaveLength(6);
+    expect(outer[0].x).toBeCloseTo(0, 6);
+    expect(outer[0].y).toBeCloseTo(-20, 6);
+    outer.forEach((p) => expect(Math.hypot(p.x, p.y)).toBeCloseTo(20, 6));
+    hole!.forEach((p) => expect(Math.hypot(p.x, p.y)).toBeCloseTo(10, 6));
+  });
+
+  const cases: Array<[string, number, number, number, number, number]> = [
+    // name, sides, angle, inner diameter, end radius, expected volume at diameter 40, height 5
+    ["full hexagon ring", 6, 360, 20, 0, (hexArea(20) - hexArea(10)) * 5],
+    ["half hexagon ring, cut at corners", 6, 180, 20, 0, ((hexArea(20) - hexArea(10)) * 5) / 2],
+    ["hexagon pie cut through a side", 6, 90, 0, 0, 0],
+    ["octagon ring segment, ends rounded", 8, 135, 20, 2, 0],
+    ["triangle pie, rounded corners", 3, 200, 0, 3, 0],
+    ["many sides, rounded ends", 64, 100, 30, 1, 0],
+    ["square ring cut through sides", 4, 250, 12, 1.5, 0],
+  ];
+  it.each(cases)("%s is closed and faces outward", (_name, sides, angle, inner, end, expected) => {
+    const geometry = createSectorGeometry({ width: 40, depth: 40, height: 5, sectorAngle: angle, sectorInnerDiameter: inner, sectorEndRadius: end, sides });
+    const { open, volume } = closedness(geometry);
+    expect(open).toBe(0);
+    expect(volume).toBeGreaterThan(0);
+    if (expected > 0) expect(volume).toBeCloseTo(expected, 3);
+  });
+
+  it("cuts a side straight where the angle ends between two corners", () => {
+    // A hexagon cut at 90 degrees ends on the side from 60 to 120 degrees, at its inscribed distance there.
+    const { outer } = buildSectorOutline(40, 0, 90, 0, 6);
+    const end = outer.find((p) => Math.abs(p.y) < 1e-6 && p.x > 1);
+    expect(end).toBeDefined();
+    expect(end!.x).toBeCloseTo(20 * Math.cos(Math.PI / 6), 6);
+  });
+
+  it("rounds the ends within what every corner allows, and rounding takes material away", () => {
+    const max = maxSectorEndRadius(40, 20, 135, 8);
+    expect(max).toBeGreaterThan(0);
+    // The outer corner may reach half the cut end (5 mm), at the octagon corner of 67.5 degrees to it.
+    expect(max).toBeCloseTo(5 * Math.tan((67.5 * Math.PI) / 360) * 0.999, 6);
+    expect(normalizeSectorEndRadius(50, 40, 20, 135, 8)).toBeCloseTo(max, 9);
+    const sharp = closedness(createSectorGeometry({ width: 40, depth: 40, height: 5, sectorAngle: 135, sectorInnerDiameter: 20, sides: 8 })).volume;
+    const rounded = closedness(createSectorGeometry({ width: 40, depth: 40, height: 5, sectorAngle: 135, sectorInnerDiameter: 20, sectorEndRadius: max, sides: 8 }));
+    expect(rounded.open).toBe(0);
+    expect(rounded.volume).toBeLessThan(sharp);
+    expect(rounded.volume).toBeGreaterThan(sharp - 4 * max * max * 5);
+    // A cut just past a corner leaves little room there, so the rounding stays small.
+    expect(maxSectorEndRadius(40, 20, 61, 6)).toBeLessThan(maxSectorEndRadius(40, 20, 90, 6));
+    expect(maxSectorEndRadius(40, 20, 360, 6)).toBe(0);
+  });
+
+  it("keeps the side count to whole numbers from 3 to 64, and reads it from the shape", () => {
+    expect(normalizeSectorSides(undefined)).toBeUndefined();
+    expect(normalizeSectorSides(2)).toBe(3);
+    expect(normalizeSectorSides(6.4)).toBe(6);
+    expect(normalizeSectorSides(500)).toBe(64);
+    expect(sectorSettings({ width: 40, sectorAngle: 90, sectorInnerDiameter: 20, sectorEndRadius: 99, sides: 6 }).endRadius).toBeCloseTo(maxSectorEndRadius(40, 20, 90, 6), 9);
+  });
+
+  it("follows the depth like the round piece", () => {
+    const geometry = createSectorGeometry({ width: 40, depth: 20, height: 5, sectorAngle: 360, sectorInnerDiameter: 20, sides: 6 });
+    const { open, volume } = closedness(geometry);
+    expect(open).toBe(0);
+    expect(volume).toBeCloseTo(((hexArea(20) - hexArea(10)) * 5) / 2, 3);
+  });
+
+  it("keeps a side count as one's own default for the sector, whole and within 3 to 64", () => {
+    expect(normalizeShapeCustomizations({ sector: { sides: 8 } }).sector?.sides).toBe(8);
+    expect(normalizeShapeCustomizations({ sector: { sides: 2 } }).sector?.sides).toBe(3);
+    expect(normalizeShapeCustomizations({ sector: { sides: 99 } }).sector?.sides).toBe(64);
+    expect(normalizeShapeCustomizations({ sector: { sectorAngle: 90 } }).sector?.sides).toBeUndefined();
   });
 });

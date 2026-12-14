@@ -66,7 +66,7 @@ export const threadSizeSetting = {
  * geprueft wie in den Einstellungen; was daneben liegt, wird eingefangen.
  */
 export const shapeSettingSchema = {
-  sides: { type: "number", description: "Cylinder, ellipse, finishing washer, slot, cone, curved cone, tube, polygon, pyramid, round roof, teardrop, counterbore, countersink, doubleCountersink, torus (around the ring). Left out on a round body, the side count follows the diameter." },
+  sides: { type: "number", description: "Cylinder, ellipse, finishing washer, slot, cone, curved cone, tube, polygon, pyramid, round roof, teardrop, counterbore, countersink, doubleCountersink, torus (around the ring), sector (3 to 64: its circles become polygons with a corner at twelve o'clock; left out, the sector stays round). Left out on a round body, the side count follows the diameter." },
   steps: { type: "number", description: "Sphere, half sphere and paraboloid: how finely the surface is divided. Torus: how finely the tube is divided; left out, it follows the size." },
   bevel: { type: "number", description: "Tube: wall thickness. Text: rounding of the lettering." },
   segments: { type: "number", description: "Text only: steps in the rounding." },
@@ -626,7 +626,7 @@ export const shapeSettingSchema = {
  * `shapeSettingSchema`; beide Werkzeuge nehmen sie, damit ein zurueckgeschickter Block nicht abgewiesen wird.
  */
 export const readBackSettings = {
-  sidesFollowSize: { type: "boolean", description: "Round bodies that take sides: read_scene reports true beside sides when no side count is fixed and the number shown follows the size. Passed back with it (a settings block read back), the count keeps following the size and the sides beside it is not fixed; true on its own takes a fixed side count away. A sides given directly in the same call wins and fixes the count." },
+  sidesFollowSize: { type: "boolean", description: "Round bodies that take sides: read_scene reports true beside sides when no side count is fixed and the number shown follows the size. Passed back with it (a settings block read back), the count keeps following the size and the sides beside it is not fixed; true on its own takes a fixed side count away (on a sector: makes it round again). A sides given directly in the same call wins and fixes the count." },
   washer: { type: "string", enum: ["M1.6", "M2", "M2.5", "M3", "M3.5", "M4", "M5", "M6", "M8", "M10", "M12", "M14", "M16", "M20", "M24", "M30"], description: "Tube only: a washer for this screw size to ISO 7089, normal series - outer diameter, bore and thickness, e.g. M5 is 10 mm across with a 5.3 mm bore, 1 mm thick. read_scene reports it on a washer whose measures are still the standard's. A width, depth, height or bevel given as well wins over the standard measure." },
 };
 

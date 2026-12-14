@@ -4598,6 +4598,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.crescentThickness": "Dicke",
   "prop.sectorAngle": "Winkel",
   "prop.sectorEndRadius": "Enden runden",
+  "prop.sectorRound": "Rund",
   "prop.crescentTipFillet": "Spitzenverrundung",
   "prop.honeycombCellSize": "Wabengröße",
   "prop.honeycombWallThickness": "Stegbreite",

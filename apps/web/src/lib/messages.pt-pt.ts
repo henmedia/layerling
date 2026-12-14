@@ -4582,6 +4582,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.crescentThickness": "Espessura",
   "prop.sectorAngle": "Ângulo",
   "prop.sectorEndRadius": "Arredondamento das pontas",
+  "prop.sectorRound": "Redondo",
   "prop.crescentTipFillet": "Arredondamento das pontas",
   "prop.honeycombCellSize": "Tamanho da célula",
   "prop.honeycombWallThickness": "Espessura da parede",
