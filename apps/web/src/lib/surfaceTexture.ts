@@ -856,14 +856,17 @@ const CELL_PATTERNS: readonly SurfaceTexturePattern[] = ["honeycomb", "bumps", "
 /** A face looks straight along an axis when its normal lies within 2 degrees of it (as a box's sides do). */
 const STRAIGHT_FLAT = 0.9994;
 /**
- * Bricks, half-timbering, stone walls, squares and triangles all round (Discussion #1204): a face leaning up to 30 degrees
+ * Bricks, half-timbering, stone walls, squares and triangles all round (Discussion #1204): a face leaning up to 45 degrees
  * off an axis counts as that axis' flat face too. On a slightly bent wall (a model railway's, its outside a row of
  * narrow faces each turned a little further) only the faces within 2 degrees of the axis were cut along the joints; the
  * others were refined and took the pattern's value at their points, and the joints there came out ragged, doubled and
  * broken off. Now they are cut as the straight ones, seen along the axis - the bricks there a little longer, by 1/cos
- * of the lean (15 % at 30 degrees) - and the pattern there is that axis' projection alone (see wallWeights).
+ * of the lean (15 % at 30 degrees, 23 % on a roof of 35) - and the pattern there is that axis' projection alone (see
+ * wallWeights). Up to 30 degrees at first: a gable roof's sides, most of them steeper (Discussion #2683, a roof of 35
+ * degrees), blended the view from above with the one from the side, were not cut, and their joints came out in teeth with
+ * the side's bricks showing faintly through. Just under 45 degrees, so no face counts for two axes.
  */
-const LEANING_FLAT = Math.cos(Math.PI / 6);
+const LEANING_FLAT = Math.cos((44.9 * Math.PI) / 180);
 /** The patterns whose joints and edges are cut along straight lines in the plane, which a leaning face takes too (see LEANING_FLAT). */
 const WALL_PATTERNS: readonly SurfaceTexturePattern[] = ["bricks", "timber", "stones", "squares", "triangles"];
 
@@ -3164,13 +3167,18 @@ export function surfaceTextureValueAt(x: number, y: number, z: number, nx: numbe
 }
 
 /**
- * A wall pattern's weights of the three projections all round: none for an axis the normal leans more than 60 degrees
- * from (|n| below a half), so on a face leaning up to 30 degrees off an axis that axis' projection is alone, as the face is
- * cut (see LEANING_FLAT); between those cones the projections blend, evenly where the normal leans as far from all three.
+ * A wall pattern's weights of the three projections all round: on a face leaning less than 45 degrees off an axis (see
+ * LEANING_FLAT) that axis' projection alone, as the face is cut. Where the normal leans further from all three (only
+ * round a bent body's diagonals, a ball's or a dome's) the projections blend: none for an axis the normal leans more than
+ * 60 degrees from (|n| below a half), evenly where it leans as far from all three.
  */
 function wallWeights(nx: number, ny: number, nz: number): [number, number, number] {
-  const w = (n: number) => Math.max(0, Math.abs(n) - 0.5) ** 2;
-  return [w(nx), w(ny), w(nz)];
+  const [ax, ay, az] = [Math.abs(nx), Math.abs(ny), Math.abs(nz)];
+  if (ax >= LEANING_FLAT) return [1, 0, 0];
+  if (ay >= LEANING_FLAT) return [0, 1, 0];
+  if (az >= LEANING_FLAT) return [0, 0, 1];
+  const w = (n: number) => Math.max(0, n - 0.5) ** 2;
+  return [w(ax), w(ay), w(az)];
 }
 
 /** Faces whose normal leans less than this from straight up or down (about 11 degrees) are level: their courses run along x. */
@@ -9206,6 +9214,11 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     // The bed's rim under squares and triangles from the bottom edge (see bedRimPoints): the side moves, the bottom stays
     // on the bed - moved along both faces' normals the point went below it, and the bed held it back where it was.
     const bed = fromBed ? bedRimPoints(mesh, s, layout) : null;
+    // Bricks laid unevenly with the pattern as a part of its own: per point the share of its move that is the joint's,
+    // not the brick's own sinking (see brickValue). The part is the joints alone; a brick lying deeper stays in the
+    // body's colour (Discussion #2683: with every brick a little deeper, the part was a skin over the whole roof).
+    const jointShare = s.patternPart && !gold && s.pattern === "bricks" && s.brickVary > 0 && !textValue && !smoothedValue ? new Float64Array(n).fill(1) : null;
+    const evenBricks = jointShare ? { ...s, brickVary: 0 } : s;
     for (let i = 0; i < n; i += 1) {
       const x = v[i * 3], y = v[i * 3 + 1], z = v[i * 3 + 2];
       const nx = directions[i * 3], ny = directions[i * 3 + 1], nz = directions[i * 3 + 2];
@@ -9225,6 +9238,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         if (textValue && (onceInside ? onceInside[i] : value > 0.5)) lettered += used[i];
         d = wi * moveFor(value);
         if (notch) notch[i] = wi * s.depth * value;
+        if (jointShare && value > 1e-9) jointShare[i] = clamp(surfaceTextureValueAt(x, y, z, nx, ny, nz, evenBricks, layout) / value, 0, 1);
       }
       if (roundCorner && d !== 0) {
         footW = wi;
@@ -9280,7 +9294,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const fillBody = notch ? crackFillBody(out, indices, notch, moves, s.crackRecess) : null;
     const fill = fillBody && fillBody.indices.length ? { vertices: screenToInsidePositions(fillBody.vertices), indices: fillBody.indices } : null;
     // The pattern as a part of its own: between the surface as it was and as it is now (the cracks' gold is theirs).
-    const partBody = s.patternPart && !gold && (s.direction === "outward" || s.direction === "inward") ? patternPartBody(v, out, indices, s.direction === "outward") : null;
+    const partBody = s.patternPart && !gold && (s.direction === "outward" || s.direction === "inward") ? patternPartBody(v, out, indices, s.direction === "outward", jointShare) : null;
     const part = partBody && partBody.indices.length ? { vertices: screenToInsidePositions(partBody.vertices), indices: partBody.indices } : null;
     // Flat pieces (faces kept smooth, the flats between bumps) need no fine grid: their inner points are merged away.
     indices = mergeFlatPoints(out, indices).indices;
@@ -9346,11 +9360,18 @@ const PART_STILL = 0.01;
  * a thin web inside the body. Its flat pieces (the bottom of a raised pattern on a flat face, the floor of a joint) are
  * merged as the body's are.
  */
-export function patternPartBody(before: ArrayLike<number>, after: ArrayLike<number>, indices: Uint32Array, raised: boolean) {
+export function patternPartBody(before: ArrayLike<number>, after: ArrayLike<number>, indices: Uint32Array, raised: boolean, share: ArrayLike<number> | null = null) {
   const count = Math.min(before.length, after.length) / 3;
   // The side towards the body is `from`: the body's surface when raised, the notch's floor when cut in.
   const from = Array.from((raised ? before : after) as ArrayLike<number>).slice(0, count * 3);
   const to = Array.from((raised ? after : before) as ArrayLike<number>).slice(0, count * 3);
+  // `share`, per point: how much of its move is the part's (bricks laid unevenly: the joint's, not the brick's own
+  // sinking). The rest stays with the body: the part's far side comes that much short of the surface as it was.
+  if (share) {
+    for (let i = 0; i < count && i < share.length; i += 1) {
+      for (let k = 0; k < 3; k += 1) to[i * 3 + k] = from[i * 3 + k] + (to[i * 3 + k] - from[i * 3 + k]) * share[i];
+    }
+  }
   // A point that moved by less than PART_STILL counts as one that did not: its two sides would be two points in one place.
   // So does one the texture moved the other way, into the body when raised (a corner it rounds): there the part would
   // be turned inside out; the body keeps its corner. Which way is out: the surface as it was, round the point.
