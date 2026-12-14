@@ -237,6 +237,7 @@ export function LayerCheckPanel({
     const go = (layer: number) => {
       event.preventDefault();
       event.stopPropagation();
+      event.nativeEvent.stopPropagation();
       onView({ layer: Math.min(count, Math.max(1, layer)), playing: false });
     };
     if (event.key === "ArrowUp" || event.key === "ArrowRight") go(view.layer + 1);
@@ -248,10 +249,12 @@ export function LayerCheckPanel({
     else if (event.key === " ") {
       event.preventDefault();
       event.stopPropagation();
+      event.nativeEvent.stopPropagation();
       onView({ playing: !view.playing, ...(view.layer >= count ? { layer: 1 } : {}) });
     } else if (pressedKey(event) === "n") {
       event.preventDefault();
       event.stopPropagation();
+      event.nativeEvent.stopPropagation();
       onStep(event.shiftKey ? -1 : 1);
     }
   };

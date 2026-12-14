@@ -10,6 +10,7 @@ import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumb
 import type { CadModifierKind, CadModifierQuality } from "@/lib/cadModifierTypes";
 import { CAD_MODIFIER_MAX_SHARP_ANGLE, cadModifierUserErrorMessage, edgeModifierSelectionStatus } from "@/lib/cadModifierRuntime";
 import { t, tPlural } from "@/lib/i18n";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import type { PlateEdgeOverhang } from "@/lib/overhangFigures";
 import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -277,6 +278,7 @@ export function EdgeModifierSlider({
               } else if (event.key === "Escape") {
                 event.preventDefault();
                 event.stopPropagation();
+                markEscapeHandled(event.nativeEvent);
                 wheelShownRef.current = null;
                 cancelledRef.current = true;
                 setDraft(formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals));

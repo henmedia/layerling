@@ -749,7 +749,10 @@ export function ObjectListPanel({
    * would otherwise move the selected part or turn the view at the same time (#1277).
    */
   const handleKeyDown = (id: string, e: KeyboardEvent<HTMLElement>) => {
-    if (e.key.startsWith("Arrow")) e.stopPropagation();
+    if (e.key.startsWith("Arrow")) {
+      e.stopPropagation();
+      e.nativeEvent.stopPropagation();
+    }
     if (listFolderNames(shapes).length && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
       e.preventDefault();
       const entry = entries.find((candidate) => candidate.folder !== undefined && candidate.shapes.some((shape) => shape.id === id));
@@ -901,7 +904,10 @@ export function ObjectListPanel({
               onPointerUp={(e) => endDrag(e, true)}
               onPointerCancel={(e) => endDrag(e, false)}
               onKeyDown={(e) => {
-                if (e.key.startsWith("Arrow")) e.stopPropagation();
+                if (e.key.startsWith("Arrow")) {
+                  e.stopPropagation();
+                  e.nativeEvent.stopPropagation();
+                }
                 if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
                 e.preventDefault();
                 const neighbours = entryIds();
@@ -1070,6 +1076,7 @@ export function ObjectListPanel({
             <button
               type="button"
               className="outliner-expand-toggle"
+              aria-expanded={isExpanded}
               onClick={(e) => toggleGroupExpand(shape.id, isExpanded, e)}
               aria-label={isExpanded ? t("outliner.collapse") : t("outliner.expand")}
             >
@@ -1106,6 +1113,7 @@ export function ObjectListPanel({
               <input
                 ref={editInputRef}
                 className="outliner-rename-input"
+                aria-label={t("outliner.rename")}
                 value={editingDraft}
                 onChange={(e) => {
                   editingDraftRef.current = e.target.value;
@@ -1325,6 +1333,7 @@ export function ObjectListPanel({
             className="outliner-search-input"
             type="text"
             placeholder={t("outliner.search")}
+            aria-label={t("outliner.search")}
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
           />
