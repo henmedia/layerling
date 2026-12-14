@@ -17,6 +17,7 @@ import {
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape, mirrorSign } from "@/lib/workplaneShapes";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
+import { carryShapePivot } from "@/lib/rotationPivot";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
 
 /** The parts' colours: metal connectors, black headers and buttons, dark chips, silver shields, dark openings, gold pins. */
@@ -189,10 +190,12 @@ export async function regeneratedSbcBoardShape(old: WorkplaneShape, settings: Sb
     const middleHeight = (old.elevation ?? 0) + before.height / 2 + shift.y;
     place = { x: old.x + shift.x, z: old.z + shift.z, elevation: middleHeight - after.height / 2 };
   }
-  return canonicalizeShape(carryPreservedShapeMetadata(old, {
+  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, {
     ...built,
     id: old.id,
     name: ownName ? old.name : built.name,
+    ...(old.multicolor === false ? { color: old.color } : {}),
+    ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
     ...place,
     rotation: old.rotation,
     rotationX: old.rotationX,
@@ -205,5 +208,6 @@ export async function regeneratedSbcBoardShape(old: WorkplaneShape, settings: Sb
     hidden: old.hidden,
     pinnedSizes: old.pinnedSizes,
     pinnedSelections: old.pinnedSelections,
-  }));
+    ...(old.formulas ? { formulas: old.formulas } : {}),
+  })));
 }

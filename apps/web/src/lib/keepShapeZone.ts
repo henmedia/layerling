@@ -490,6 +490,7 @@ export function hasZoneDeform(shape: WorkplaneShape) {
 /** The zones that reach into the body as it is without its taper, twist and lean. */
 export function keepShapeZonesForDeform(shape: WorkplaneShape, scene: readonly WorkplaneShape[]) {
   if (!hasZoneDeform(shape) || !canKeepSizeScale(shape)) return [];
+  if (!scene.some((candidate) => candidate.id !== shape.id && isKeepShapeZone(candidate))) return [];
   return keepShapeZonesIn(meshAabb({ ...shape, ...UNDEFORMED_PATCH } as WorkplaneShape), scene, new Set([shape.id]));
 }
 

@@ -20,6 +20,7 @@ import {
 } from "@/lib/qrCode";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
+import { carryShapePivot } from "@/lib/rotationPivot";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** The code's colour, and the plate's: dark on light, as a scanner wants it. */
@@ -97,7 +98,10 @@ export async function regeneratedQrCodeShape(old: WorkplaneShape, settings: QrCo
   const keepHeight = settings.style === "code" && old.qrCode?.style === "code" && !old.groupedShapes?.length;
   const next = keepHeight ? { ...settings, codeHeight: old.height } : settings;
   const built = await qrCodeShape(next, old.width, triangleLimit);
-  return canonicalizeShape(carryPreservedShapeMetadata(old, {
+  const keepColor = (settings.style === "code" && old.qrCode?.style === "code")
+    || (settings.style === "engraved" && old.qrCode?.style === "engraved")
+    || old.multicolor === false;
+  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, {
     ...built,
     id: old.id,
     name: old.name,
@@ -115,7 +119,9 @@ export async function regeneratedQrCodeShape(old: WorkplaneShape, settings: QrCo
     hidden: old.hidden,
     pinnedSizes: old.pinnedSizes,
     pinnedSelections: old.pinnedSelections,
-    // A code alone keeps the colour it was given; a plate is white with a dark code.
-    color: settings.style === "code" && old.qrCode?.style === "code" ? old.color : built.color,
-  }));
+    ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
+    ...(old.formulas ? { formulas: old.formulas } : {}),
+    // A code alone, an engraved plate, or a single-colour plate keeps the colour it was given.
+    color: keepColor ? old.color : built.color,
+  })));
 }

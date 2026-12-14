@@ -6,6 +6,7 @@ import { createKernelGate, isKernelStatusMessage, type KernelGate } from "@/lib/
 import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
 import { canonicalizeShape, cleanNearZero, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
+import { carryShapePivot } from "@/lib/rotationPivot";
 import { SKETCH_CAD_DEFLECTION } from "@/lib/cadModifierRuntime";
 import { createLocalId } from "@/lib/localIds";
 import { revolveProfileFitsAxis } from "@/lib/cadSketchRevolve";
@@ -478,11 +479,18 @@ async function cadShapeFromSketchRevolve(
       x: existing?.x ?? 0,
       z: existing?.z ?? 0,
       elevation: existing?.elevation ?? 0,
+      rotation: existing?.rotation ?? 0,
+      rotationX: existing?.rotationX ?? 0,
+      rotationZ: existing?.rotationZ ?? 0,
+      mirrorX: existing?.mirrorX,
+      mirrorY: existing?.mirrorY,
+      mirrorZ: existing?.mirrorZ,
+      ...(existing?.formulas ? { formulas: existing.formulas } : {}),
       sketchProfile: cloneSketchProfile(drawn),
       sketchOperation: "revolve",
       sketchRevolve: settings,
     });
-    return existing ? canonicalizeShape(carryPreservedShapeMetadata(existing, revolved)) : revolved;
+    return existing ? canonicalizeShape(carryShapePivot(existing, carryPreservedShapeMetadata(existing, revolved))) : revolved;
   } catch {
     return null;
   }
@@ -531,8 +539,9 @@ export async function shapeFromRevolvedSketchProfile(
     sketchRevolve: normalizedSettings,
     locked: existing?.locked ?? false,
     hidden: existing?.hidden ?? false,
+    ...(existing?.formulas ? { formulas: existing.formulas } : {}),
   } satisfies WorkplaneShape);
-  return existing ? canonicalizeShape(carryPreservedShapeMetadata(existing, revolved)) : revolved;
+  return existing ? canonicalizeShape(carryShapePivot(existing, carryPreservedShapeMetadata(existing, revolved))) : revolved;
 }
 
 /**
@@ -868,16 +877,20 @@ export async function sketchBodyAsOperation(
   if (!built) return null;
   // Under the same id the body keeps its folder, look and links too (carryPreservedShapeMetadata): without its
   // folder the object list took the switch for taking it out of the folder (Antigravity round 35).
-  return canonicalizeShape(carryPreservedShapeMetadata(existing, {
+  return canonicalizeShape(carryShapePivot(existing, carryPreservedShapeMetadata(existing, {
     ...built,
     id: existing.id,
     name: existing.name,
     color: existing.color,
     hole: existing.hole,
     ...switchedSketchBodyPlace(existing, operation, built.height),
+    mirrorX: existing.mirrorX,
+    mirrorY: existing.mirrorY,
+    mirrorZ: existing.mirrorZ,
     locked: existing.locked,
     hidden: existing.hidden,
     pinnedSizes: existing.pinnedSizes,
     pinnedSelections: existing.pinnedSelections,
-  }));
+    ...(existing.formulas ? { formulas: existing.formulas } : {}),
+  })));
 }
