@@ -325,13 +325,13 @@ export const CAD_MODIFIER_EXACT_PART_BUDGET_MS = 2_000;
 export const CAD_MODIFIER_EXACT_SEGMENT_BUDGET_MS = 45;
 
 export const CAD_MODIFIER_SHELL_MIN_TIMEOUT_MS = 60_000;
-export const CAD_MODIFIER_SHELL_TIMEOUT_FACTOR = 2.5;
-export const CAD_MODIFIER_SHELL_MAX_TIMEOUT_MS = 300_000;
+export const CAD_MODIFIER_SHELL_TIMEOUT_FACTOR = 5;
+export const CAD_MODIFIER_SHELL_MAX_TIMEOUT_MS = 600_000;
 /**
  * How long hollowing (or offsetting) a body may take in the CAD worker. It was a fixed minute; a word of 7 script letters
  * and 14 holes grouped into one body took 33 s to prepare and 112 s to hollow on a fast PC (Discussion #2591). It now
- * grows with the body's preparation limit, 2.5 times it as that limit allows for slower PCs: never less than a minute,
- * at most five.
+ * grows with the body's preparation limit, 5 times it as that limit allows for slower PCs: never less than a minute,
+ * at most ten (the stretched word of Discussion #2591 took 255 s on a fast PC).
  */
 export function cadModifierShellTimeoutMs(prepareTimeoutMs: number): number {
   const prepared = Number.isFinite(prepareTimeoutMs) ? prepareTimeoutMs : 0;

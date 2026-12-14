@@ -25,10 +25,10 @@ describe("hollowing a large body (Discussion #2591)", () => {
     counts.forEach((line) => expect(line).toContain("part.brep"));
   });
 
-  it("lets the hollowing grow with the preparation's limit, between one and five minutes", () => {
+  it("lets the hollowing grow with the preparation's limit, between one and ten minutes", () => {
     expect(cadModifierShellTimeoutMs(0)).toBe(CAD_MODIFIER_SHELL_MIN_TIMEOUT_MS);
     expect(cadModifierShellTimeoutMs(Number.NaN)).toBe(CAD_MODIFIER_SHELL_MIN_TIMEOUT_MS);
-    expect(cadModifierShellTimeoutMs(CAD_MODIFIER_REQUEST_TIMEOUT_MS)).toBe(75_000);
+    expect(cadModifierShellTimeoutMs(CAD_MODIFIER_REQUEST_TIMEOUT_MS)).toBe(150_000);
     // The word took 112 s to hollow on a fast PC; its limit leaves room for a slower one.
     expect(cadModifierShellTimeoutMs(cadModifierPrepareTimeoutMs(0, 21))).toBeGreaterThan(2 * 112_000);
     expect(cadModifierShellTimeoutMs(10_000_000)).toBe(CAD_MODIFIER_SHELL_MAX_TIMEOUT_MS);
