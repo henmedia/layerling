@@ -231,7 +231,9 @@ function guidePageOf(path) {
 async function storedPage(path) {
   const page = guidePageOf(path);
   if (page) return caches.match(guideKey(page), { cacheName: GUIDE_CACHE });
-  return caches.match(PRECACHED.has(path) ? path : "/", { cacheName: CACHE });
+  const html = (path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path) + ".html";
+  const target = PRECACHED.has(path) ? path : PRECACHED.has(html) ? html : "/";
+  return caches.match(target, { cacheName: CACHE });
 }
 
 async function fromNetworkOrStoredPage(request) {
@@ -263,16 +265,21 @@ async function storedFirst(request, path) {
 }
 
 // Everything else keeps its name across versions; while online it comes fresh
-// from the server, offline from the stored copy.
+// from the server, offline or after NAVIGATION_TIMEOUT_MS from the stored copy.
 async function networkFirst(request, path) {
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(null), NAVIGATION_TIMEOUT_MS);
+  });
+  let response = null;
   try {
-    const response = await fetch(request);
-    if (response.ok) return response;
-  } catch {
-    // offline - fall through to the stored copy
+    response = await Promise.race([fetch(request).catch(() => null), timeout]);
+    if (response && response.ok) return response;
+  } finally {
+    clearTimeout(timer);
   }
   const stored = GUIDE_FILES.has(path) ? await caches.match(guideKey(path), { cacheName: GUIDE_CACHE }) : await caches.match(path, { cacheName: CACHE });
-  return stored || fetch(request);
+  return stored || response || fetch(request);
 }
 
 // The Japanese typeface: stored by the first fetch, and from then on served from here. The files
