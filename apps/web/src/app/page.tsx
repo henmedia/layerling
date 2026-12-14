@@ -8,7 +8,8 @@ import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey,
 import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
 import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
-import { markEscapeHandled } from "@/lib/escapeHandled";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
+import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { AppFooter } from "@/components/AppFooter";
@@ -5291,6 +5292,32 @@ function Dashboard({
     else window.scrollBy(0, shift);
   }, [cardMenuOpensUp, openProjectMenuId, openSharedProjectMenuKey, openFolderMenuName, openLocalFolderMenuId]);
   const cardMenuClass = cardMenuOpensUp ? "project-card-menu opens-up" : "project-card-menu";
+  const anyCardMenuOpen = Boolean(openProjectMenuId || openSharedProjectMenuKey || openFolderMenuName || openLocalFolderMenuId);
+  useEffect(() => {
+    if (!anyCardMenuOpen) return;
+    const closeAllMenus = () => {
+      setOpenProjectMenuId(null);
+      setOpenSharedProjectMenuKey(null);
+      setOpenFolderMenuName(null);
+      setOpenLocalFolderMenuId(null);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Element && event.target.closest(".project-card-menu, .project-menu-trigger")) return;
+      closeAllMenus();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
+      event.preventDefault();
+      markEscapeHandled(event);
+      closeAllMenus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [anyCardMenuOpen]);
   const [localFolderPendingDeleteId, setLocalFolderPendingDeleteId] = useState<string | null>(null);
   const [designPendingMoveId, setDesignPendingMoveId] = useState<string | null>(null);
   /** The move dialog is open for the designs chosen in the list (Discussion #2562). */
@@ -5372,7 +5399,7 @@ function Dashboard({
   useEffect(() => {
     if (!selecting || selectionDeletePending || selectionMoveOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event)) return;
       // An Escape that closed a dialog or a menu opened while selecting (a new folder, a card's menu) leaves the selection
       // as it is: the dialog's own handler closed it on the way here (Antigravity, round 21). The target stays inside the
       // dialog even when the dialog is already gone from the page.
@@ -5760,6 +5787,7 @@ function Dashboard({
               // Escape empties the field (Discussion #2300); while an input method composes, it belongs to that.
               if (event.key !== "Escape" || !query || event.nativeEvent.isComposing) return;
               event.preventDefault();
+              markEscapeHandled(event.nativeEvent);
               onQueryChange("");
             }}
             placeholder={t("dashboard.searchPlaceholder")}
