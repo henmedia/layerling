@@ -25,7 +25,7 @@ Všechny projekty se později zobrazují na úvodní stránce s náhledem. Uchov
 - **Vlevo** najdete **lištu pohledu** a nad ní **orientační krychli**. Jejich použití popisuje kapitola [Pohled a pracovní rovina](chapter:view-and-workplane).
 - **Vedle lišty pohledu** se otevírá **seznam objektů** ([[Ctrl]]+[[Shift]]+[[O]]) se všemi tvary návrhu. Víc v kapitole [Výběr a uspořádání](chapter:select-and-arrange).
 - **Vlevo nahoře v pohledu** se objeví **stavová zpráva**, když vám layerling chce něco sdělit, třeba co nástroj právě očekává. Když není co říct, není vidět. Po kroku, jako je sjednocení, krátce řekne, co se stalo, a nabídne {{ui:shortcuts.undo}}; volba {{ui:workspace.showStepNotices}} v nastavení tyto zprávy vypne.
-- **Okna nástrojů** se otevírají nad pracovní rovinou, když spustíte nástroj jako {{ui:editor.tool.fillet}}, {{ui:editor.tool.array}} nebo {{ui:editor.tool.hollow}}. Za záhlaví je odsunete stranou, když něco zakrývají.
+- **Okna nástrojů** se otevírají nad pracovní rovinou, když spustíte nástroj jako zaoblení, pole nebo vydlabání. Za záhlaví je odsunete stranou, když něco zakrývají.
 - **Úplně nahoře** přepínáte mezi {{ui:editor.modeGeometry}} a {{ui:editor.modeSketch}}, přejmenováváte projekt a volíte jazyk a barevný motiv.
 
 ## Tlačítka kolem pracovní plochy

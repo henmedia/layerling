@@ -208,7 +208,7 @@ Více: [Zálohování a předávání](chapter:files-and-saving#zalohovani-a-pre
 
 ### Můj návrh je příliš velký na uložení. Co teď?
 
-Jeho historie a sítě dohromady zabírají příliš mnoho místa. Než to layerling oznámí, už to zkusil s menším počtem kroků historie. Smažte historii v prohlížení historie, zjednodušte největší importované sítě nebo uložte .lyl jen s aktuálním stavem. Červené upozornění v editoru má tlačítko {{ui:historyView.delete}}, takže kvůli tomu nemusíte otevírat zobrazení historie. Pokud zpráva říká, že je příliš velký jeden objekt, je jediná síť nebo importovaný soubor víc, než soubor projektu pojme: pak nepřekáží historie a pomůže jen tuto síť zjednodušit nebo objekt odebrat.
+Jeho historie a sítě dohromady zabírají příliš mnoho místa. Limit je 64 MB pro data projektu jako prostý text před zabalením; nejde o velikost souboru na disku, který může mít zabalený až 512 MB. Text se musí načíst do karty prohlížeče v jednom kuse a převést na objekty, což v paměti zabere násobek jeho velikosti, a karta dostane jen několik GB bez ohledu na to, kolik RAM počítač má. Než to layerling oznámí, už to zkusil s menším počtem kroků historie. Smažte historii v prohlížení historie, zjednodušte největší importované sítě nebo uložte .lyl jen s aktuálním stavem. Červené upozornění v editoru má tlačítko {{ui:historyView.delete}}, takže kvůli tomu nemusíte otevírat zobrazení historie. Pokud zpráva říká, že je příliš velký jeden objekt, je jediná síť nebo importovaný soubor víc, než soubor projektu pojme: pak nepřekáží historie a pomůže jen tuto síť zjednodušit nebo objekt odebrat.
 
 Více: [Zálohování a předávání](chapter:files-and-saving#zalohovani-a-predavani) a [Zjednodušení importované sítě](chapter:files-and-saving#zjednoduseni-importovane-site)
 

@@ -74,7 +74,7 @@ Začněte nebo ukončete tah na otevřeném konci, čímž tuto čáru prodlouž
 > Tah se nedrží rastru, aby sledoval vaši ruku. Bod, který potom táhnete, se na něj ale přichytí, pokud není {{ui:inspector.snapGrid}} vypnutý.
 :::
 
-> Číslice vybírají nástroj, dokud se nekreslí čára; během jejího kreslení zadávají její délku (viz níže). S nástrojem {{ui:sketch.select}} a vybranými čarami nebo body stejné klávesy mění výběr: [[1]] narovná čáry a udělá z bodů rohy, [[2]] změní čáry na křivky a [[3]] udělá body hladké. Bez výběru opět vybírají nástroj jako dřív.
+> Dokud se nekreslí čára, vybírají [[1]] až [[5]] nástroj kreslení a [[6]] až [[8]] zapínají a vypínají {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} a {{ui:sketch.bezierSplit}}; během kreslení čáry zadávají číslice její délku (viz níže). S nástrojem {{ui:sketch.select}} a vybranými čarami nebo body mění [[1]] až [[3]] výběr: [[1]] narovná čáry a udělá z bodů rohy, [[2]] změní čáry na křivky a [[3]] udělá body hladké. Bez výběru opět vybírají nástroj jako dřív.
 
 > Při kreslení čáry, křivky nebo oblouku posouvají šipky další bod o krok mřížky (se [[Shift]] o větší krok, s [[Alt]] o jemný krok) a zobrazují obvyklý náhled s délkou a úhlem; [[Enter]] bod umístí a pohnutím myši převezme řízení znovu ukazatel.
 
@@ -201,8 +201,8 @@ Bez výběru posune dvojklik na prázdné místo toto místo doprostřed pohledu
 ::: Kóty
 Klikněte na čáru nebo bod.
 => Náčrt zobrazí délku čáry, nebo u bodu délky čar, které se v něm stýkají.
-{{ui:sketch.showMeasurements}} v liště náčrtu tyto kóty skryje a znovu zobrazí, když překážejí, například při tvarování křivek. Když ukazatel spočívá na bodu, malý štítek vedle něj ukazuje X a Y bodu v mm od počátku náčrtu a při tažení bodu ho sleduje; tlačítko skryje i tento štítek.
-Nástroj {{ui:camera.tapeTools}} v liště náčrtu měří vzdálenost mezi dvěma body; funguje i při skrytých kótách.
+{{ui:sketch.showMeasurements}} v liště pohledu vlevo tyto kóty skryje a znovu zobrazí, když překážejí, například při tvarování křivek. Když ukazatel spočívá na bodu, malý štítek vedle něj ukazuje X a Y bodu v mm od počátku náčrtu a při tažení bodu ho sleduje; tlačítko skryje i tento štítek.
+Nástroj {{ui:camera.tapeTools}} v liště pohledu vlevo měří vzdálenost mezi dvěma body; funguje i při skrytých kótách.
 :::
 
 ![Obrys tvaru L. U vybraného levého horního rohu jsou délky obou úseček v mm a jejich úhel ve stupních.](shot:sketch-outline)
@@ -241,7 +241,7 @@ Zamčený bod zůstává na místě a zadaná hodnota se tomu přizpůsobí: dé
 
 Posun bodu mění úhel v něm i ve dvou sousedních rozích. Zobrazují se proto všechny tři a každý lze zadat. Můžete například nastavit levý spodní roh na 75,5°, i když vybíráte levý horní bod, který se tím posune. Fungují i výpočty, například „90-14.5“.
 
-Úhel se nezobrazuje, když do rohu vstupuje křivka nebo více než dvě čáry. {{ui:sketch.showMeasurements}} jej skryje spolu s délkami.
+Úhel se nezobrazuje, když do rohu vstupuje křivka nebo více než dvě čáry. Tlačítko {{ui:sketch.showMeasurements}} v liště pohledu vlevo jej skryje spolu s délkami.
 
 ## Zaoblení a zkosení rohů
 
@@ -318,7 +318,9 @@ Tlačítko obrys zapne hned při otevření okna, zatržítko je tedy už nastav
 - **Otevřená čára** vytvoří pás souměrný kolem ní. {{ui:sketch.strokeCap}} určí zakončení {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}}, delší o polovinu šířky, nebo {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} určuje rohy obou typů: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} nebo {{ui:sketch.strokeJoin.bevel}}.
 
-Původní čára zůstává upravitelná. Po otevření měníte čáru i rozšíření; vypnutím volby se opět vyplní plocha. Křivky se pro tuto operaci převádějí na krátké úsečky. Při rotaci vytvoří rozšířená čára tenkou stěnu: nakreslete stěnu vázy či nádoby jako **jednu otevřenou čáru nalevo od osy**, zapněte {{ui:sketch.stroke}} a nastavte šířku. Rotací vzniklého pásu se vytvoří stěna. Část pásu přesahující přes osu se ořízne.
+Původní čára zůstává upravitelná. Po otevření měníte čáru i rozšíření; vypnutím volby se opět vyplní plocha. Křivky se pro tuto operaci převádějí na krátké úsečky.
+
+Při rotaci vytvoří rozšířená čára tenkou stěnu: nakreslete stěnu vázy či nádoby jako **jednu otevřenou čáru nalevo od osy**, zapněte {{ui:sketch.stroke}} a nastavte šířku. Rotací vzniklého pásu se vytvoří stěna. Část pásu přesahující přes osu se ořízne.
 
 ## Výplň a silueta
 
@@ -378,8 +380,10 @@ Strom vedle domu, postava před neklidným pozadím – kde žádná barva neodd
 | [[Shift]] | kreslení po 15°, při přesunu omezení na jednu osu |
 | [[Alt]] | při kladení nebo tažení bodu: jen na mřížku, bez přichycení k rohům a středům |
 | číslice, [[<]], [[Tab]], [[Enter]] | zadání a potvrzení délky a úhlu další úsečky |
+| [[1]] až [[5]] | mimo kreslení: výběr {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} nebo {{ui:sketch.freehand}}; s {{ui:sketch.select}} a výběrem [[1]]–[[3]] udělají přímku/roh, křivku nebo hladký bod |
+| [[6]], [[7]], [[8]] | mimo kreslení: přepnutí {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} a {{ui:sketch.bezierSplit}} |
 | [[R]] | otočení uzavřeného náčrtu o 45° |
-| [[Ctrl]]+[[L]] | zamknutí nebo odemknutí podkladu |
+| [[Ctrl]]+[[L]] | zamknutí nebo odemknutí vybraného obrysu nebo obrázku předlohy |
 | [[N]] | vložení poznámky: další kliknutí ji umístí do náčrtu |
 | [[Shift]]+[[N]] | zobrazení nebo skrytí poznámek |
 

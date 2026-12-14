@@ -7,7 +7,7 @@ summary: Vystouplé a zahloubené nápisy ve vestavěném či vlastním písmu, 
 
 V knihovně vyberte {{ui:shape.text}} a položte jej na plochu. Do pole {{ui:prop.text}} vpravo zadejte nápis. Níže jsou nastavení:
 
-- **{{ui:prop.font}}:** sedm vestavěných písem Multilanguage, Sans, Serif, Script, Monospace, Rounded a Stencil, které používá přímé tahy. Nový text začíná písmem Sans. Všechna obsahují akcentované znaky jako ä, ö, ü, é a znak €. Funguje i čínština: zjednodušené i tradiční znaky jako 说明书 a 說明書 pocházejí z písma Resource Han Rounded, z dalších souborů, které se načítají stejně, jen ty, které text potřebuje. Další můžete přidat, viz [Vlastní písma](#vlastni-pisma).
+- **{{ui:prop.font}}:** osm vestavěných písem: Multilanguage, Sans, Serif, Script, Monospace, Rounded, Stencil (písmena z přímých tahů) a Japanese (Zen Maru Gothic). Nový text začíná písmem Sans. Všechna obsahují akcentované znaky jako ä, ö, ü, é a znak €, a také kanu, běžné kandži i mnohé vzácné ve jménech jako 澤, 槇 a 檜: japonské jméno funguje v každém písmu i na jmenovce. Japonské znaky se stáhnou při prvním textu, který je potřebuje (vzácné kandži ve druhém souboru, jen když je text obsahuje), takže takový text na chvíli ukáže otazníky; potom zůstanou v počítači a japonština funguje i offline. Funguje i čínština: zjednodušené i tradiční znaky jako 说明书 a 說明書 pocházejí z písma Resource Han Rounded, z dalších souborů, které se načítají stejně, jen ty, které text potřebuje. Další můžete přidat, viz [Vlastní písma](#vlastni-pisma).
 - **{{ui:nameTag.letterSize}}:** velikost písmen při pohledu shora; jejich tloušťku určuje {{ui:prop.height}}. Posuvník sahá do 60 mm; větší písmena až do 400 mm lze zadat přímo.
 - **{{ui:prop.height}}:** vzdálenost, o kterou nápis vystupuje z povrchu.
 - **{{ui:prop.bevel}}:** změkčí hrany písmen. Počet kroků určuje {{ui:prop.segments}}.
@@ -15,6 +15,7 @@ V knihovně vyberte {{ui:shape.text}} a položte jej na plochu. Do pole {{ui:pro
 - **{{ui:prop.textEdgeSide}}:** objeví se, jakmile je zvolená hrana: {{ui:prop.textEdgeSide.top}} (výchozí, spodek rovný jako výše), {{ui:prop.textEdgeSide.bottom}} nebo {{ui:prop.textEdgeSide.both}}. Dole je pro text, který použijete jako otvor a vyříznete jím zapuštěná písmena z jiného tělesa: {{ui:nameTag.edge.chamfer}} velké jako hloubka řezu dá každému písmenu drážku do V, která se tiskne bez přemostění i na boční stěně. Kde je tah tenčí než dvojnásobek velikosti, jeho řez prostě zůstane mělčí, jako u V-frézy; u plného textu stojícího na podložce by takový tah začínal ve vzduchu a pole na to upozorní. U volby {{ui:prop.textEdgeSide.both}} je každá hrana nejvýš poloviční výšky textu. Zaoblení dole převisá u podložky, {{ui:nameTag.edge.chamfer}} se tam tiskne čistěji. Vrstvy jmenovky si hranu nechávají nahoře.
 - **Délka:** Text pojme až 250 znaků. Písmena si zachovají velikost a řádek bude tak dlouhý, jak je potřeba; kratší ho uděláte menšími písmeny. {{ui:nameTag.letterEdge}} funguje u textu do 40 znaků, protože u delšího by se počítala minuty.
 - **Rozměry:** délku a šířku nápisu upravíte úchyty nebo číselně stejně jako u jiných tvarů.
+- **{{ui:prop.textSpacing}}:** Mezera mezi písmeny navíc oproti mezeře samotného písma, v procentech velikosti písmen: 0 ji nechá, jak ji písmo má, nad 0 stojí písmena dál od sebe, pod 0 (až do -50) těsněji, což vlastní písmo často potřebuje. Písmena si zachovají velikost a rámeček se přizpůsobí řádku, u rovného i zakřiveného textu. Mezera se neuplatňuje u arabštiny a hebrejštiny, jejichž písmena se spojují.
 - **{{ui:prop.textStretch}}:** Zpočátku vypnuto: písmena si drží proporce a stojí uprostřed rámečku, takže rámeček natažený víc do šířky nebo do hloubky, než slovo potřebuje, zůstane větší než písmena. Po zapnutí se písmena natáhnou v obou směrech na celý rámeček: velké písmeno lze udělat nižší nebo užší jako v Tinkercadu. Platí pro rovný text; zakřivený text má vlastní velikost písmen.
 - **{{ui:prop.textKerning}}:** Přisune k sobě dvojice písmen, mezi nimiž zůstává příliš mnoho místa, třeba AY, AV, LT nebo To, podle tvarů samotných písmen, v každém písmu, i ve vlastním. Nové texty ho mají zapnuté; texty vytvořené dřív ho mají vypnuté, aby se v uloženém projektu nic neposunulo. Písmena si ponechají velikost a rámeček se přizpůsobí. Funguje u rovného i zakřiveného textu, ne u svislého textu, arabštiny, hebrejštiny ani japonštiny.
 - **{{ui:prop.textVertical}}:** Skládá písmena shora dolů pod sebe, každé uprostřed jedné svislé čáry, třeba pro cedulku na zárubni nebo jméno podél pera. Rámeček se postaví na výšku a písmena si zachovají velikost; {{ui:prop.textSpacing}} určuje mezeru mezi nimi. U textu v oblouku tvoří písmena sloupec podél levé strany kružnice a zůstávají vzpřímená; {{ui:prop.textInwardColumn}} ho přesune na pravou stranu.
@@ -27,7 +28,9 @@ Hrany přímého i obloukového textu lze zkosit a zaoblit, viz [Úpravy hran a 
 
 ## Vlastní písma
 
-K vestavěným písmům můžete přidat soubor z počítače, v Chrome a Edge i přímo nainstalované písmo. Dole v {{ui:prop.font}} zvolte {{ui:font.manage}}. Otevře se {{ui:font.title}}.
+Seznam pod {{ui:prop.font}} vykresluje každé písmo jeho vlastními znaky se slovy vašeho textu, takže ještě před volbou vidíte, jak bude vypadat. Totéž platí pro písma v okně níže; písma z vašeho počítače zobrazují svá jména vlastním písmem. V seznamu fungují šipky a [[Enter]] a písmeno skočí na další písmo, které jím začíná.
+
+K osmi vestavěným písmům můžete přidat soubor z počítače, v Chrome a Edge i přímo nainstalované písmo. Dole v {{ui:prop.font}} zvolte {{ui:font.manage}}. Otevře se {{ui:font.title}}.
 
 - **{{ui:font.addFile}}** načte TrueType `.ttf`, OpenType `.otf` nebo WOFF `.woff`. Soubor můžete do okna také přetáhnout.
 - **Ve Windows** jsou systémová písma v `C:\Windows\Fonts`, kterou výběrové okno prohlížeče skrývá. Otevřete ji v Průzkumníku a písmo přetáhněte do {{ui:font.title}}. Uživatelská písma jsou v `%LOCALAPPDATA%\Microsoft\Windows\Fonts`, dostupné i z dialogu. Na Macu jsou v `/Library/Fonts` a `~/Library/Fonts`.
@@ -61,6 +64,8 @@ Vlastní písmo zůstává **v tomto prohlížeči na tomto počítači**. Jinde
 ### Předávání projektů s vlastními písmy
 
 Projekt **neukládá soubor písma**, jen obrysy písmen od A do Z a od a do z, podle nichž se měří velikost a rozestupy písma, a ostatních použitých znaků včetně těch v historii. Pro „Čaj 2“ se přenesou latinská písmena, Č a 2. Platí to pro úložiště prohlížeče, server, `.lyl` i {{ui:myShapes.title}}.
+
+Takže:
 
 - **Projekt se všude zobrazí správně**, i bez nainstalovaného písma. Texty lze přesouvat, otáčet, měnit velikost i zaoblovat.
 - **Nové znaky potřebují písmo.** Pokud někdo zadá znak, jehož obrys projekt neobsahuje, použije se Sans. V {{ui:prop.font}} je písmo označené {{ui:font.fromDesign}}. Přidání původního souboru obnoví všechny znaky.
