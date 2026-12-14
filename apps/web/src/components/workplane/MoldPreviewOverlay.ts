@@ -113,7 +113,10 @@ export function syncMoldPreviewOverlay(state: ThreeState, preview: MoldPreview |
     }
     group.traverse((child) => setObjectRenderLayer(child, RENDER_LAYER_HELPERS));
     state.scene.add(group);
+    group.updateMatrixWorld(true);
     groups.set(state, group);
+  } else if (!previous) {
+    return;
   }
   state.needsRender = true;
 }
@@ -122,6 +125,7 @@ export function syncMoldPreviewOverlay(state: ThreeState, preview: MoldPreview |
 export function pickMoldHandle(state: ThreeState, clientX: number, clientY: number) {
   const group = groups.get(state);
   if (!group) return false;
+  group.updateWorldMatrix(true, true);
   pointerRayFor(state, clientX, clientY);
   state.raycaster.layers.set(RENDER_LAYER_HELPERS);
   return state.raycaster.intersectObjects(group.children, false).some((hit) => hit.object.userData.moldHandle === true);
@@ -149,6 +153,7 @@ export function moldHandleDirection(state: ThreeState, clientX: number, clientY:
 export function pickMoldOpening(state: ThreeState, clientX: number, clientY: number, ids: readonly string[], shapeIds: readonly string[]): MoldOpeningPick | null {
   const group = groups.get(state);
   if (group) {
+    group.updateWorldMatrix(true, true);
     pointerRayFor(state, clientX, clientY);
     state.raycaster.layers.set(RENDER_LAYER_HELPERS);
     const post = state.raycaster.intersectObjects(group.children, false).find((hit) => typeof hit.object.userData.moldOpening === "number");

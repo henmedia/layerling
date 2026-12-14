@@ -287,6 +287,13 @@ export function showsInchFractions(workspace: { inchFormat?: WorkplaneWorkspaceS
   return workspace.inchFormat !== "decimal";
 }
 
+/** Smallest positive distance (in mm) that does not format as zero in the active workspace length unit at `accuracy`. */
+export function currentZeroThresholdMm(accuracy: number) {
+  const unit = lengthDisplayUnit(lengthUnit);
+  const displayZero = unit.label === "in" && showsInchFractions(lengthUnit) ? 0.5 / 64 : 0.5 * 10 ** -accuracy;
+  return displayZero * unit.millimetersPerUnit;
+}
+
 /** Millimetres printed in the workspace unit; inches as fractions (1⅝) like similar tools, or as decimals. */
 export function formatLengthMm(value: number, accuracy: number) {
   const shown = millimetersToDisplay(value, lengthUnit);

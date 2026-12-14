@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import {
   CORNER_RULER_AXES,
+  CORNER_RULER_MAX_ARM,
+  CORNER_RULER_MIN_ARM,
   fromVector,
   keptCornerRulerArms,
   cornerRulerArmsShown,
@@ -14,6 +16,8 @@ const toVector = (value: CornerRulerVector) => new THREE.Vector3(value.x, value.
 
 export {
   CORNER_RULER_DEFAULT_ARM_ELEVATION,
+  CORNER_RULER_MAX_ARM,
+  CORNER_RULER_MIN_ARM,
   cornerRulerArmsShown,
   cornerRulerFrameForWorkplane,
   cornerRulerPlateArms,
@@ -330,10 +334,6 @@ export function toggledCornerRulerMode(mode: CornerRulerMode | undefined, axisMo
   const same = CORNER_RULER_AXES.every((entry) => current[entry] === current.x);
   return { mode: same && current.x === "endpoint" ? "midpoint" : "endpoint" };
 }
-
-/** An arm dragged at its end stays this long at least and this long at most, in whole millimetres (Discussion #1469). */
-export const CORNER_RULER_MIN_ARM = 10;
-export const CORNER_RULER_MAX_ARM = 5000;
 
 /**
  * The mouse pointer over an arm's end: a double arrow along the arm as it runs on the screen, from the corner `from`

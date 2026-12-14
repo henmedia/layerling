@@ -11,14 +11,14 @@ import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
 import { type AppThemePalette, type ResolvedAppTheme } from "@/lib/appTheme";
 import { t, type MessageKey } from "@/lib/i18n";
-import { currentLengthUnitLabel, displayToMillimeters, formatLengthMm, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput } from "@/lib/measurementUnits";
+import { currentLengthUnitLabel, currentZeroThresholdMm, displayToMillimeters, formatLengthMm, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput } from "@/lib/measurementUnits";
 import { cornerRulerArmCursor, CORNER_RULER_DEFAULT_ARM_ELEVATION, computeCornerRulerRelativeCoordinates, cornerRulerArmsShown, cornerRulerAxisModes, cornerRulerElevationFieldBesideBody, cornerRulerDimensionMatchesFromCorner, cornerRulerFlatRotation, cornerRulerTicks, pointAlongRuler, rulerDimensionMatch, rulerLiesFlat, spreadCornerRulerFields, thinCornerRulerLabels, worldAxisNameOfDirection, type CornerRulerAxis, type CornerRulerAxisModes, type CornerRulerFrame, type CornerRulerMode, type RulerDimensionField, type RulerDimensionMatch, type RulerPose } from "@/lib/rulerDimensions";
 import { type PlacementPoint, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { capturePointer } from "@/lib/pointerCapture";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { displayY, insideZ } from "@/lib/displayAxes";
-import { extrudeTwistPivot, isNonSolidShape, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeOverallFootprintDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { extrudeTwistPivot, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeOverallFootprintDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import { type RotationAxis } from "@/components/workplane/TransformOverlay";
 import { type AlignAxes, type FrameCuboid } from "@/lib/alignFrame";
 import type { MeasurementAccuracy, MouseScheme, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -437,17 +437,24 @@ export function syncMoveDimensionWorldLines(
 ) {
   const layer = state.moveDimensionLayer;
   const lift = session?.lift;
+  const camLook = lift ? state.camera.getWorldDirection(new THREE.Vector3()) : null;
   const signature = session
     ? [session.originX, session.originZ, session.planeY, session.deltaX, session.deltaZ, theme,
-        lift ? [lift.start.x, lift.start.y, lift.start.z, lift.axis.x, lift.axis.y, lift.axis.z, lift.delta].join(",") : ""].join(":")
+        lift
+          ? [
+              lift.start.x, lift.start.y, lift.start.z, lift.axis.x, lift.axis.y, lift.axis.z, lift.delta,
+              camLook!.x.toFixed(3), camLook!.y.toFixed(3), camLook!.z.toFixed(3),
+            ].join(",")
+          : ""].join(":")
     : "";
   if (layer.userData.moveDimensionSignature === signature) {
     return;
   }
   layer.userData.moveDimensionSignature = signature;
+  const hadChildren = layer.children.length > 0;
   disposeChildren(layer);
   if (!session || (Math.abs(session.deltaX) < 1e-9 && Math.abs(session.deltaZ) < 1e-9 && Math.abs(lift?.delta ?? 0) < 1e-9)) {
-    state.needsRender = true;
+    if (hadChildren) state.needsRender = true;
     return;
   }
 
@@ -483,9 +490,15 @@ export function syncMoveDimensionWorldLines(
     const arrowWidth = arrowLength * 0.72;
     const base = endpoint.clone().addScaledVector(direction, -arrowLength);
     // Flat on the workplane, or for the lift facing the camera, so the head is seen full.
-    const perpendicular = (axisY !== 0
-      ? direction.clone().cross(state.camera.getWorldDirection(new THREE.Vector3())).normalize()
-      : new THREE.Vector3(-direction.z, 0, direction.x)).multiplyScalar(arrowWidth / 2);
+    const perpendicular = (() => {
+      if (axisY === 0) return new THREE.Vector3(-direction.z, 0, direction.x);
+      const across = direction.clone().cross(state.camera.getWorldDirection(new THREE.Vector3()));
+      if (across.lengthSq() > 1e-6) return across.normalize();
+      const fallback = Math.hypot(direction.x, direction.z) > 1e-6
+        ? new THREE.Vector3(-direction.z, 0, direction.x)
+        : new THREE.Vector3(1, 0, 0);
+      return fallback.normalize();
+    })().multiplyScalar(arrowWidth / 2);
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute(
       "position",
@@ -713,8 +726,14 @@ function tapePolylineLength(points: THREE.Vector3[]) {
 /** The axes a measurement runs along and, when there are two or more, its reach along each; one axis needs no breakdown. */
 function tapeAxesText(points: THREE.Vector3[], accuracy: MeasurementAccuracy) {
   const spans = tapeAxisSpans(points);
-  const axes = tapeAxisTag(spans, accuracy);
-  const deltas = tapeDeltaAxes(spans, accuracy).map((axis) => `Δ${axis} ${formatMeasure(spans[axis], accuracy)}`).join("   ");
+  const scale = (0.5 * 10 ** -accuracy) / Math.max(1e-12, currentZeroThresholdMm(accuracy));
+  const scaledSpans = {
+    X: spans.X * scale,
+    Y: spans.Y * scale,
+    Z: spans.Z * scale,
+  };
+  const axes = tapeAxisTag(scaledSpans, accuracy);
+  const deltas = tapeDeltaAxes(scaledSpans, accuracy).map((axis) => `Δ${axis} ${formatMeasure(spans[axis], accuracy)}`).join("   ");
   return { axes, deltas };
 }
 
@@ -2674,6 +2693,9 @@ function importedShapeProjectionBounds(
   }
   const taperHeight = Math.max(1e-6, taperMaxY - taperMinY);
 
+  const mirrorX = mirrorSign(shape.mirrorX);
+  const mirrorY = mirrorSign(shape.mirrorY);
+  const mirrorZ = mirrorSign(shape.mirrorZ);
   for (let index = 0; index + 2 < positions.length; index += 3) {
     const localY = positions[index + 1] * scaleY;
     const normalizedHeight = (tapered || deformed) ? (localY - taperMinY) / taperHeight : 0;
@@ -2693,7 +2715,7 @@ function importedShapeProjectionBounds(
       localZ = twistedZ + deform.offsetZ;
     }
     point
-      .set(localX, localY - shape.height / 2, localZ)
+      .set(localX * mirrorX, (localY - shape.height / 2) * mirrorY, localZ * mirrorZ)
       .applyQuaternion(quaternion);
     projected.set(point.dot(xAxis), point.dot(yAxis), point.dot(zAxis));
     min.min(projected);

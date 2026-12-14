@@ -1986,8 +1986,9 @@ export function applySectionClipping(state: ThreeState | null, plane: THREE.Plan
   };
   sharedShapeMaterialCache.forEach((entry) => setPlanes(entry.material));
   sharedLineMaterialCache.forEach(setPlanes);
-  // The faces Delete face lights up are cut like the body under them.
+  // The faces Delete face and Align faces light up are cut like the body under them.
   state.cadFaceLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
+  state.scene.getObjectByName("FaceMarks")?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
 
   state.needsRender = true;
 }
@@ -2248,6 +2249,8 @@ export function setModifierEdgeHover(
 ) {
   if (!state) return;
   const layer = state.modifierLayer;
+  const hadHover = layer.children.some((child) => child.userData.modifierEdgeHover);
+  if (!hadHover && hoverId === null) return;
   layer.children
     .filter((child) => child.userData.modifierEdgeHover)
     .forEach((child) => {
@@ -2402,8 +2405,10 @@ export function syncCadFaceLayer(state: ThreeState | null, pick: CadFacePick | n
  */
 export function syncBentTubeSegment(state: ThreeState | null, shape: WorkplaneShape | null, segment: { shapeId: string; index: number } | null) {
   if (!state) return;
+  const active = Boolean(shape && shape.kind === "bentTube" && segment && segment.shapeId === shape.id);
   let layer = state.bentTubeSegmentLayer;
   if (!layer) {
+    if (!active) return;
     layer = new THREE.Group();
     layer.name = "BentTubeSegment";
     layer.layers.set(RENDER_LAYER_PREVIEWS);
@@ -2411,10 +2416,14 @@ export function syncBentTubeSegment(state: ThreeState | null, shape: WorkplaneSh
     state.bentTubeSegmentLayer = layer;
     state.scene.add(layer);
   }
+  const hadContent = layer.visible || layer.children.length > 0;
   disposeChildren(layer);
   layer.visible = false;
+  if (!active || !shape || !segment) {
+    if (hadContent) state.needsRender = true;
+    return;
+  }
   state.needsRender = true;
-  if (!shape || shape.kind !== "bentTube" || !segment || segment.shapeId !== shape.id) return;
 
   const geometry = createBentTubeSegmentGeometry({
     width: shapeWidth(shape),

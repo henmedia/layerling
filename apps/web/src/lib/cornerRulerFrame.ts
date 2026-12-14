@@ -65,6 +65,10 @@ export function cornerRulerFrameForWorkplane(workplane: { xAxis: CornerRulerVect
   return rotateCornerRulerFrame({ xAxis: workplane.xAxis, zAxis: workplane.zAxis, normal: workplane.normal });
 }
 
+/** An arm dragged at its end stays this long at least and this long at most, in whole millimetres (Discussion #1469). */
+export const CORNER_RULER_MIN_ARM = 10;
+export const CORNER_RULER_MAX_ARM = 5000;
+
 /** How long the third arm, the one standing up from the corner along the square's normal, is to begin with (Discussion #1649). */
 export const CORNER_RULER_DEFAULT_ARM_ELEVATION = 50;
 

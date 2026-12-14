@@ -98,6 +98,7 @@ export function planarFaces(
     const x = positions[vertex * 3];
     const y = positions[vertex * 3 + 1];
     const z = positions[vertex * 3 + 2];
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) continue;
     if (x < minX) minX = x;
     if (x > maxX) maxX = x;
     if (y < minY) minY = y;
@@ -106,7 +107,7 @@ export function planarFaces(
     if (z > maxZ) maxZ = z;
   }
   const extent = Math.max(maxX - minX, maxY - minY, maxZ - minZ);
-  if (!(extent > 0)) return null;
+  if (!Number.isFinite(extent) || !(extent > 0)) return null;
   const planeTolerance = extent * 1e-5;
 
   // Corners closer than a hundred-thousandth of the mesh count as one. Each axis then needs at most 17 bits, so the
@@ -121,10 +122,22 @@ export function planarFaces(
   const slots = new Float64Array(size).fill(-1);
   const slotIds = new Int32Array(size);
   let cornerIds = 0;
+  let invalidCornerId = -1;
   for (let vertex = 0; vertex < vertexCount; vertex += 1) {
-    const qx = Math.round((positions[vertex * 3] - minX) / cell);
-    const qy = Math.round((positions[vertex * 3 + 1] - minY) / cell);
-    const qz = Math.round((positions[vertex * 3 + 2] - minZ) / cell);
+    const x = positions[vertex * 3];
+    const y = positions[vertex * 3 + 1];
+    const z = positions[vertex * 3 + 2];
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
+      if (invalidCornerId < 0) {
+        cornerVertex[cornerIds] = vertex;
+        invalidCornerId = cornerIds++;
+      }
+      welded[vertex] = invalidCornerId;
+      continue;
+    }
+    const qx = Math.round((x - minX) / cell);
+    const qy = Math.round((y - minY) / cell);
+    const qz = Math.round((z - minZ) / cell);
     const key = (qx * 131072 + qy) * 131072 + qz;
     let slot = (Math.imul(qx, 73856093) ^ Math.imul(qy, 19349663) ^ Math.imul(qz, 83492791)) & (size - 1);
     while (slots[slot] !== -1 && slots[slot] !== key) slot = (slot + 1) & (size - 1);
@@ -155,8 +168,8 @@ export function planarFaces(
     const ny = uz * vx - ux * vz;
     const nz = ux * vy - uy * vx;
     const length = Math.hypot(nx, ny, nz);
-    areas[tri] = length / 2;
-    if (length > 0) {
+    if (Number.isFinite(length) && length > 0) {
+      areas[tri] = length / 2;
       normals[tri * 3] = nx / length;
       normals[tri * 3 + 1] = ny / length;
       normals[tri * 3 + 2] = nz / length;
@@ -204,7 +217,9 @@ export function planarFaces(
       facing[tri * 3] = normalCell(nx);
       facing[tri * 3 + 1] = normalCell(ny);
       facing[tri * 3 + 2] = normalCell(nz);
-      cellOf[tri] = distanceCell(nx * (positions[vertex * 3] - minX) + ny * (positions[vertex * 3 + 1] - minY) + nz * (positions[vertex * 3 + 2] - minZ));
+      cellOf[tri] = areas[tri] > 0
+        ? distanceCell(nx * (positions[vertex * 3] - minX) + ny * (positions[vertex * 3 + 1] - minY) + nz * (positions[vertex * 3 + 2] - minZ))
+        : 40;
       start[cellOf[tri] + 1] += 1;
     }
     for (let cell = 0; cell < 128; cell += 1) start[cell + 1] += start[cell];

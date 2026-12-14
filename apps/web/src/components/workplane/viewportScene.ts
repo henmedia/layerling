@@ -1364,10 +1364,11 @@ function splitMarkNormal(plane: ModelSplitPlane, marks: SplitConnectorMarks, ind
 
 export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null, stretchLength: number | null = null, stretchFlipped = false) {
   if (!state) return;
+  const hadPlane = state.splitLayer.visible || state.splitLayer.children.length > 0;
   disposeChildren(state.splitLayer);
   if (!plane) {
     state.splitLayer.visible = false;
-    state.needsRender = true;
+    if (hadPlane) state.needsRender = true;
     return;
   }
 

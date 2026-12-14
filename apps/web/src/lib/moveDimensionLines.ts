@@ -1,4 +1,4 @@
-import { formatLengthMm } from "@/lib/measurementUnits";
+import { currentZeroThresholdMm, formatLengthMm } from "@/lib/measurementUnits";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 
 /** "lift" is the way up or down along the lift arrow (#979), shown as Z. */
@@ -127,7 +127,7 @@ export function createMoveDimensionOverlay({
   lift,
   project,
 }: CreateMoveDimensionOverlayOptions): MoveDimensionOverlayData | null {
-  const zeroThreshold = 0.5 * 10 ** -accuracy;
+  const zeroThreshold = currentZeroThresholdMm(accuracy);
   const safeScreenPoint = (point: MoveDimensionScreenPoint) => ({
     x: Number.isFinite(point.x) ? point.x : width / 2,
     y: Number.isFinite(point.y) ? point.y : height / 2,

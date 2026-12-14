@@ -1,5 +1,10 @@
 import * as THREE from "three";
 
+/** How far one side of an arc or circle may turn round its centre: a triangle's, rectangle's or hexagon's corners lie on a circle too. */
+const CIRCLE_MAX_STEP = (46 * Math.PI) / 180;
+/** Maximum ratio between the longest and shortest non-degenerate angular steps of a single circular edge. */
+const CIRCLE_MAX_STEP_RATIO = 2.5;
+
 /**
  * The circle through three points of an edge, or null when the edge is no circle: the centre, the radius
  * and the unit normal of its plane. Every point of the edge has to lie on it (an arc counts, a full ring too).
@@ -22,7 +27,21 @@ export function circleOfEdgePoints(points: readonly THREE.Vector3[]) {
   const unitNormal = normal.clone().normalize();
   const tolerance = Math.max(1e-4, radius * 5e-3);
   const onCircle = points.every((point) => Math.abs(center.distanceTo(point) - radius) <= tolerance && Math.abs(point.clone().sub(center).dot(unitNormal)) <= tolerance);
-  return onCircle ? { center, radius, normal: unitNormal } : null;
+  if (!onCircle) return null;
+  let shortestStep = Infinity;
+  let longestStep = 0;
+  let nonZeroSteps = 0;
+  for (let index = 0; index + 1 < points.length; index += 1) {
+    const step = points[index].clone().sub(center).angleTo(points[index + 1].clone().sub(center));
+    if (!Number.isFinite(step) || step > CIRCLE_MAX_STEP) return null;
+    if (step > 1e-4) {
+      nonZeroSteps += 1;
+      if (step < shortestStep) shortestStep = step;
+      if (step > longestStep) longestStep = step;
+    }
+  }
+  if (nonZeroSteps < 3 || longestStep > shortestStep * CIRCLE_MAX_STEP_RATIO) return null;
+  return { center, radius, normal: unitNormal };
 }
 
 /**
