@@ -231,14 +231,19 @@ function boxOf(solid: ManifoldSolid): ClearanceBox {
 export function closestPointGeometry(solid: ManifoldSolid) {
   const mesh = solid.getMesh();
   try {
-    const count = mesh.vertProperties.length / mesh.numProp;
-    const position = new Float32Array(count * 3);
-    for (let i = 0; i < count; i += 1) {
-      for (let k = 0; k < 3; k += 1) position[i * 3 + k] = mesh.vertProperties[i * mesh.numProp + k];
-    }
+    const position = mesh.numProp === 3
+      ? new Float32Array(mesh.vertProperties)
+      : (() => {
+        const count = mesh.vertProperties.length / mesh.numProp;
+        const out = new Float32Array(count * 3);
+        for (let i = 0; i < count; i += 1) {
+          for (let k = 0; k < 3; k += 1) out[i * 3 + k] = mesh.vertProperties[i * mesh.numProp + k];
+        }
+        return out;
+      })();
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(position, 3));
-    geometry.setIndex(new THREE.BufferAttribute(Uint32Array.from(mesh.triVerts), 1));
+    geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(mesh.triVerts), 1));
     geometry.boundsTree = new MeshBVH(geometry);
     return geometry;
   } finally {

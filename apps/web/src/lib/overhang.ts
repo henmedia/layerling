@@ -50,14 +50,17 @@ export function overhangArea(
     const nz = (ux * vy - uy * vx) * flip[index];
     const length = Math.hypot(nx, ny, nz);
     if (length < 1e-12) return;
+    const downward = -ny / length;
+    const countsForSteepest = length / 2 >= 1e-4 && downward > steepest;
+    if (downward <= limit && !countsForSteepest) return;
     let share = 1;
-    if (visibleShare && -ny / length > 1e-3) {
+    if (visibleShare && downward > 1e-3) {
       share = visibleShare([vertices[face[0]], vertices[face[1]], vertices[face[2]]], [nx / length, ny / length, nz / length], index);
       if (share <= 0) return;
     }
     // A sliver a boolean leaves (a ten-thousandth of a square millimetre) may face anywhere; it is not what prints.
-    if (length / 2 >= 1e-4) steepest = Math.max(steepest, -ny / length);
-    if (-ny / length <= limit) return;
+    if (countsForSteepest) steepest = downward;
+    if (downward <= limit) return;
     area += (length / 2) * share;
     lowest = Math.min(lowest, ay, by, cy);
   });

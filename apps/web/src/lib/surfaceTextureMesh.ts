@@ -1842,9 +1842,21 @@ export function creaseSides(base: { vertices: Float64Array; indices: Uint32Array
   }
   const limit = Math.cos((creaseAngle * Math.PI) / 180);
   const I = mesh.indices;
-  const sums = new Map<number, number[]>();
+  const n = mesh.vertices.length / 3;
+  // Pre-filter sharp vertices (matching creaseMoves) so smooth interior vertices never allocate Map entries.
+  const first = new Int32Array(n).fill(-1);
+  const sharp = new Uint8Array(n);
   for (let t = 0; t < I.length; t += 1) {
     const i = I[t], P = mesh.parents[(t - (t % 3)) / 3];
+    const F = first[i];
+    if (F < 0) first[i] = P;
+    else if (!sharp[i] && fn[P * 3] * fn[F * 3] + fn[P * 3 + 1] * fn[F * 3 + 1] + fn[P * 3 + 2] * fn[F * 3 + 2] < limit) sharp[i] = 1;
+  }
+  const sums = new Map<number, number[]>();
+  for (let t = 0; t < I.length; t += 1) {
+    const i = I[t];
+    if (!sharp[i]) continue;
+    const P = mesh.parents[(t - (t % 3)) / 3];
     let list = sums.get(i);
     if (!list) sums.set(i, (list = []));
     let k = 0;

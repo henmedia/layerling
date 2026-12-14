@@ -31,12 +31,37 @@ export function planeCrossingSegments(meshes: readonly THREE.Mesh[], origin: rea
     const position = geometry.getAttribute("position");
     if (!position) continue;
     mesh.updateWorldMatrix(true, false);
+    const e = mesh.matrixWorld.elements;
+    const lnx = normal.x * e[0] + normal.y * e[1] + normal.z * e[2];
+    const lny = normal.x * e[4] + normal.y * e[5] + normal.z * e[6];
+    const lnz = normal.x * e[8] + normal.y * e[9] + normal.z * e[10];
+    const ld = normal.x * (e[12] - start.x) + normal.y * (e[13] - start.y) + normal.z * (e[14] - start.z);
+    const reject = ON_PLANE * 2;
     const index = geometry.index;
     const count = index ? index.count / 3 : position.count / 3;
+    const directPos = !(position as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute && !position.normalized ? position.array : null;
+    const idxArr = index ? index.array : null;
     for (let triangle = 0; triangle < count; triangle += 1) {
+      const base = triangle * 3;
+      const v0 = idxArr ? idxArr[base] : base;
+      const v1 = idxArr ? idxArr[base + 1] : base + 1;
+      const v2 = idxArr ? idxArr[base + 2] : base + 2;
+      let d0: number, d1: number, d2: number;
+      if (directPos) {
+        const p0 = v0 * 3, p1 = v1 * 3, p2 = v2 * 3;
+        d0 = lnx * directPos[p0] + lny * directPos[p0 + 1] + lnz * directPos[p0 + 2] + ld;
+        d1 = lnx * directPos[p1] + lny * directPos[p1 + 1] + lnz * directPos[p1 + 2] + ld;
+        d2 = lnx * directPos[p2] + lny * directPos[p2 + 1] + lnz * directPos[p2 + 2] + ld;
+      } else {
+        d0 = lnx * position.getX(v0) + lny * position.getY(v0) + lnz * position.getZ(v0) + ld;
+        d1 = lnx * position.getX(v1) + lny * position.getY(v1) + lnz * position.getZ(v1) + ld;
+        d2 = lnx * position.getX(v2) + lny * position.getY(v2) + lnz * position.getZ(v2) + ld;
+      }
+      if ((d0 > reject && d1 > reject && d2 > reject) || (d0 < -reject && d1 < -reject && d2 < -reject)) continue;
+      corner[0].fromBufferAttribute(position, v0).applyMatrix4(mesh.matrixWorld);
+      corner[1].fromBufferAttribute(position, v1).applyMatrix4(mesh.matrixWorld);
+      corner[2].fromBufferAttribute(position, v2).applyMatrix4(mesh.matrixWorld);
       for (let k = 0; k < 3; k += 1) {
-        const vertex = index ? index.getX(triangle * 3 + k) : triangle * 3 + k;
-        corner[k].fromBufferAttribute(position, vertex).applyMatrix4(mesh.matrixWorld);
         distance[k] = normal.dot(crossing.copy(corner[k]).sub(start));
         if (Math.abs(distance[k]) < ON_PLANE) distance[k] = 0;
       }

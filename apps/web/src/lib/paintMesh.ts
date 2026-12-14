@@ -1435,14 +1435,17 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
       if (!options?.cutsOnly) fillGaps(mesh, stroke.area ?? 0, neighboursOf());
       continue;
     }
-    if (options?.cutsOnly && stroke.mode === "fill") continue;
+    if (options?.cutsOnly) {
+      if (!canCut || !runtime) break;
+      if (stroke.mode === "fill") continue;
+    }
     // The box before this stroke's cut, as the seed's reach has always been measured.
-    const box = boxOf();
+    const box = options?.cutsOnly ? null : boxOf();
     if (stroke.mode === "fill") {
       const normals = normalsOf();
       const point = new THREE.Vector3(...stroke.point!).multiply(stretch);
       const normal = new THREE.Vector3(...stroke.normal!).divide(stretch).normalize();
-      const seed = seedFace(mesh, normals, point, normal, reachFor(box));
+      const seed = seedFace(mesh, normals, point, normal, reachFor(box!));
       if (seed >= 0) {
         const limit = Math.cos(THREE.MathUtils.degToRad(stroke.angle ?? 30)) - 1e-9;
         const neighbours = neighboursOf();
@@ -1769,7 +1772,12 @@ export function paintedExportFaceColors(mesh: MeshData, shape: WorkplaneShape | 
   const painted = paintedWorldMesh(shape);
   if (!painted) return null;
   const positions = new Float32Array(painted.mesh.vertices.length * 3);
-  painted.mesh.vertices.forEach(([x, y, z], index) => positions.set([x, y, z], index * 3));
+  for (let index = 0; index < painted.mesh.vertices.length; index += 1) {
+    const [x, y, z] = painted.mesh.vertices[index];
+    positions[index * 3] = x;
+    positions[index * 3 + 1] = y;
+    positions[index * 3 + 2] = z;
+  }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.setIndex(new THREE.BufferAttribute(flatFaceIndices(painted.mesh.faces), 1));
@@ -1780,6 +1788,7 @@ export function paintedExportFaceColors(mesh: MeshData, shape: WorkplaneShape | 
   const middle = new THREE.Vector3();
   const other = new THREE.Triangle();
   const otherNormal = new THREE.Vector3();
+  const hitTarget = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
   // Corners reused for every face (Triangle.set copies them): a large painted body made three new vectors per face twice over.
   const cornerA = new THREE.Vector3();
   const cornerB = new THREE.Vector3();
@@ -1788,7 +1797,7 @@ export function paintedExportFaceColors(mesh: MeshData, shape: WorkplaneShape | 
     triangle.set(cornerA.fromArray(mesh.vertices[a]), cornerB.fromArray(mesh.vertices[b]), cornerC.fromArray(mesh.vertices[c]));
     triangle.getMidpoint(middle);
     triangle.getNormal(normal);
-    const hit = bvh.closestPointToPoint(middle, undefined, 0, PAINT_TRANSFER_REACH);
+    const hit = bvh.closestPointToPoint(middle, hitTarget, 0, PAINT_TRANSFER_REACH);
     if (!hit || hit.faceIndex === undefined) return shape.color;
     const [i, j, k] = painted.mesh.faces[hit.faceIndex];
     other.set(cornerA.fromArray(painted.mesh.vertices[i]), cornerB.fromArray(painted.mesh.vertices[j]), cornerC.fromArray(painted.mesh.vertices[k])).getNormal(otherNormal);

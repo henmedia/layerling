@@ -199,14 +199,27 @@ type SplitFrame = {
  * changes: read anew at every tenth of a millimetre, the points of a million triangles were gone through six times
  * a step (0.4 s), since the tool asks twice.
  */
-const splitFrames = new WeakMap<readonly Point3[], SplitFrame | { key: string; none: true }>();
+const splitFrames = new WeakMap<readonly Point3[], Map<string, SplitFrame | { key: string; none: true }>>();
+const SPLIT_FRAME_CACHE_LIMIT = 8;
 
 function splitFrame(points: readonly Point3[], axis: AlignAxis, rotation: SplitRotation): SplitFrame | null {
   const key = `${axis}|${rotation[0]}|${rotation[1]}`;
-  const kept = splitFrames.get(points);
-  if (kept?.key === key) return "none" in kept ? null : kept;
+  let byKey = splitFrames.get(points);
+  const kept = byKey?.get(key);
+  if (kept) return "none" in kept ? null : kept;
+  const remember = (entry: SplitFrame | { key: string; none: true }) => {
+    if (!byKey) {
+      byKey = new Map();
+      splitFrames.set(points, byKey);
+    }
+    if (byKey.size >= SPLIT_FRAME_CACHE_LIMIT) {
+      const oldest = byKey.keys().next().value;
+      if (oldest !== undefined) byKey.delete(oldest);
+    }
+    byKey.set(key, entry);
+  };
   const none = () => {
-    splitFrames.set(points, { key, none: true });
+    remember({ key, none: true });
     return null;
   };
   const mins = [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY];
@@ -241,7 +254,7 @@ function splitFrame(points: readonly Point3[], axis: AlignAxis, rotation: SplitR
   if (![...mins, ...maxs].every(Number.isFinite)) return none();
   if (!Number.isFinite(min) || !Number.isFinite(max)) return none();
   const frame: SplitFrame = { key, mins, maxs, normal, min, max, u, v, reach: [minU, maxU, minV, maxV] };
-  splitFrames.set(points, frame);
+  remember(frame);
   return frame;
 }
 

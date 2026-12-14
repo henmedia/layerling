@@ -207,8 +207,10 @@ export function measureThinWalls(
   for (let tri = 0; tri < triangles; tri += 1) offsets[tri + 1] = offsets[tri] + splits[tri] * splits[tri];
 
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(positions), 3));
-  geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(indices), 1));
+  const posArray = positions instanceof Float32Array ? positions : new Float32Array(positions);
+  const idxArray = indices instanceof Uint32Array ? indices : new Uint32Array(indices);
+  geometry.setAttribute("position", new THREE.BufferAttribute(posArray, 3));
+  geometry.setIndex(new THREE.BufferAttribute(idxArray, 1));
   // indirect: the tree keeps the triangles in their order. Without it the tree sorts them, a hit's faceIndex is a
   // place in the sorted list, and "the ray hit its own triangle" below compared two different numberings: a thin
   // wall went unseen whenever the far face happened to sit at this triangle's number.
@@ -532,10 +534,15 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
     } else {
       const mesh = whole.getMesh();
       try {
-        const positions = new Float32Array((mesh.vertProperties.length / mesh.numProp) * 3);
-        for (let vertex = 0; vertex < positions.length / 3; vertex += 1) {
-          for (let axis = 0; axis < 3; axis += 1) positions[vertex * 3 + axis] = mesh.vertProperties[vertex * mesh.numProp + axis];
-        }
+        const positions = mesh.numProp === 3
+          ? new Float32Array(mesh.vertProperties)
+          : (() => {
+            const out = new Float32Array((mesh.vertProperties.length / mesh.numProp) * 3);
+            for (let vertex = 0; vertex < out.length / 3; vertex += 1) {
+              for (let axis = 0; axis < 3; axis += 1) out[vertex * 3 + axis] = mesh.vertProperties[vertex * mesh.numProp + axis];
+            }
+            return out;
+          })();
         // A support rib is two lines thick and its bridges one line wide, on purpose (Discussion #1385).
         const ribs = new Set(owners.flatMap((shape, index) => (isSupportRib(shape) ? [index] : [])));
         // A breakaway base's socket floor is one layer thick, on purpose (#1633).
@@ -561,9 +568,14 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
       try {
         // A piece taken apart from the others keeps their runs, empty: only runs with triangles name an owner.
         const owned = new Set<number>();
-        triangleOwners(mesh, ownerOf).forEach((owner) => {
+        const runs = mesh.runOriginalID ?? new Uint32Array();
+        const starts = mesh.runIndex ?? new Uint32Array();
+        for (let run = 0; run < runs.length; run += 1) {
+          const end = run + 1 < starts.length ? starts[run + 1] : mesh.triVerts.length;
+          if (starts[run] >= end) continue;
+          const owner = ownerOf.get(runs[run]) ?? -1;
           if (owner >= 0) owned.add(owner);
-        });
+        }
         return [...owned].sort((p, q) => p - q);
       } finally {
         disposeManifold(mesh);
