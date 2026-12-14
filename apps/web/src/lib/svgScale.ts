@@ -1,6 +1,6 @@
 /** A width or height of the page scaled with the drawing; a share of the window (100 %) or anything else unread stays. */
 function scaledSvgLength(value: string | null, factor: number): string | null {
-  const match = value === null ? null : /^\s*(\d+(?:\.\d+)?)\s*(px|mm|cm|in|pt|pc)?\s*$/i.exec(value);
+  const match = value === null ? null : /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(px|mm|cm|in|pt|pc)?\s*$/i.exec(value);
   if (!match) return null;
   const scaled = Number(match[1]) * factor;
   return Number.isFinite(scaled) && scaled > 0 ? `${Number(scaled.toFixed(6))}${match[2] ?? ""}` : null;

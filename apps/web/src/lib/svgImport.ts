@@ -696,10 +696,11 @@ function fillAlpha(fill: string | undefined) {
   const longHexAlpha = normalized.match(/^#[0-9a-f]{6}([0-9a-f]{2})$/i)?.[1];
   if (longHexAlpha) return Number.parseInt(longHexAlpha, 16) / 255;
 
-  const functional = normalized.match(/^(?:rgba|hsla)\([^,]+,[^,]+,[^,]+,\s*([^)]+)\)$/i)?.[1];
+  const functional = normalized.match(/^(?:rgba|hsla)\([^,]+,[^,]+,[^,]+,\s*([^)]+)\)$/i)?.[1]
+    ?? normalized.match(/^(?:rgba?|hsla?)\([^/]+\/\s*([^)]+)\)$/i)?.[1];
   if (!functional) return 1;
-  if (functional.trim().endsWith("%")) return Number.parseFloat(functional) / 100;
-  return Number.parseFloat(functional);
+  const parsed = functional.trim().endsWith("%") ? Number.parseFloat(functional) / 100 : Number.parseFloat(functional);
+  return Number.isFinite(parsed) ? parsed : 0;
 }
 
 function strokeAlpha(stroke: string | undefined) {
