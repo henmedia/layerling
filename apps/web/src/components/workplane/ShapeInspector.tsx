@@ -9759,11 +9759,12 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
  * The name list (#215): one name per line, up to 100, and the button that makes a tag of each,
  * NAME_TAG_GAP apart - no gap to set, one field less.
  */
-function NameListFields({ disabled, onTextTags, onInteractionActiveChange }: {
+export function NameListFields({ disabled, onTextTags, onInteractionActiveChange }: {
   disabled: boolean;
   onTextTags: (names: string[], gap: number) => void;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
+  const holdInteraction = useInteractionHold(onInteractionActiveChange);
   const [names, setNames] = useState("");
   const nameList = namesFromList(names);
   return (
@@ -9776,8 +9777,8 @@ function NameListFields({ disabled, onTextTags, onInteractionActiveChange }: {
           placeholder={t("textLayers.namesPlaceholder")}
           disabled={disabled}
           onChange={(event) => setNames(event.currentTarget.value)}
-          onFocus={() => onInteractionActiveChange?.(true)}
-          onBlur={() => onInteractionActiveChange?.(false)}
+          onFocus={() => holdInteraction(true)}
+          onBlur={() => holdInteraction(false)}
         />
         <small>{t("textLayers.namesHint")}</small>
       </label>
@@ -9794,7 +9795,7 @@ function NameListFields({ disabled, onTextTags, onInteractionActiveChange }: {
  * lined up on the left, the middle or the right, each line the same size or smaller than the last. The field starts
  * with the text's own words as the first line.
  */
-function TextBlockCard({ shapeId, text, workspace, disabled, onTextBlock, onInteractionActiveChange }: {
+export function TextBlockCard({ shapeId, text, workspace, disabled, onTextBlock, onInteractionActiveChange }: {
   shapeId: string;
   text: string;
   workspace: WorkplaneWorkspaceSettings;
@@ -9802,7 +9803,11 @@ function TextBlockCard({ shapeId, text, workspace, disabled, onTextBlock, onInte
   onTextBlock: (lines: string[], options: TextBlockOptions) => void;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
+  const holdInteraction = useInteractionHold(onInteractionActiveChange);
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) holdInteraction(false);
+  }, [open, holdInteraction]);
   const [value, setValue] = useState(`${text}\n`);
   const [align, setAlign] = useState<TextBlockAlign>("center");
   const [gap, setGap] = useState(DEFAULT_TEXT_BLOCK_GAP);
@@ -9836,8 +9841,8 @@ function TextBlockCard({ shapeId, text, workspace, disabled, onTextBlock, onInte
               placeholder={t("textBlock.linesPlaceholder")}
               disabled={disabled}
               onChange={(event) => setValue(event.currentTarget.value)}
-              onFocus={() => onInteractionActiveChange?.(true)}
-              onBlur={() => onInteractionActiveChange?.(false)}
+              onFocus={() => holdInteraction(true)}
+              onBlur={() => holdInteraction(false)}
             />
             <small>{t("textBlock.linesHint", { max: MAX_TEXT_BLOCK_LINES })}</small>
           </label>
@@ -9950,7 +9955,7 @@ function TagSideSwitch({ side, hasBack, onChange }: { side: "front" | "back"; ha
  * lines are centred), the capitals' height, how deep the letters are sunk in and, if wanted, a colour that fills them.
  * Without any text the measures are greyed out.
  */
-function TagBackFields({ back, layers, flush, font, followsTag, workspace, disabled, onChange, onInteractionActiveChange }: {
+export function TagBackFields({ back, layers, flush, font, followsTag, workspace, disabled, onChange, onInteractionActiveChange }: {
   back: TagBack | null;
   layers: TextLayer[];
   flush: TagFlush | null;
@@ -9963,6 +9968,7 @@ function TagBackFields({ back, layers, flush, font, followsTag, workspace, disab
   onChange: (back: TagBack | null) => void;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
+  const holdInteraction = useInteractionHold(onInteractionActiveChange);
   const [draft, setDraft] = useState(back?.text ?? "");
   // What the text, size, depth and fill are once the text is written, kept while the box is empty.
   const [kept, setKept] = useState({ size: back?.size ?? DEFAULT_BACK_SIZE, depth: back?.depth ?? DEFAULT_BACK_DEPTH, fill: back?.fill, ownFont: back?.ownFont });
@@ -10032,9 +10038,9 @@ function TagBackFields({ back, layers, flush, font, followsTag, workspace, disab
               placeholder={t("tagBack.placeholder")}
               disabled={disabled}
               onChange={(event) => typed(event.currentTarget.value)}
-              onFocus={() => onInteractionActiveChange?.(true)}
+              onFocus={() => holdInteraction(true)}
               onBlur={() => {
-                onInteractionActiveChange?.(false);
+                holdInteraction(false);
                 settle();
               }}
             />
