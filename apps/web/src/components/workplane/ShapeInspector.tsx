@@ -2350,8 +2350,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const sliced = shapeCylinderSlice(shape) !== undefined;
     return [
       ...(sliced ? [] : roundSideProperties(shape, width, depth, onUpdate)),
-      { id: "diameter", label: t("prop.diameter"), value: width, min: MIN_KNURL_DIAMETER, max: 160, onChange: (value) => setCylinderDiameter(Math.max(MIN_KNURL_DIAMETER, value)) },
-      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_KNURL_HEIGHT, max: 160, onChange: (value) => setHeight(Math.max(MIN_KNURL_HEIGHT, value)) },
+      { id: "diameter", label: t("prop.diameter"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setCylinderDiameter },
+      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
       {
         // How far it runs round, as on a clock: from twelve o'clock clockwise; 360 is the whole cylinder.
         id: "cylinderAngle",
@@ -2522,8 +2522,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         step: 0.05,
         onChange: (value) => onUpdate({ sectorEndRadius: normalizeSectorEndRadius(value, width, settings.innerDiameter, settings.angle) }),
       },
-      { id: "diameter", label: t("prop.diameter"), value: width, min: MIN_KNURL_DIAMETER, max: 160, onChange: (value) => setCylinderDiameter(Math.max(MIN_KNURL_DIAMETER, value)) },
-      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_KNURL_HEIGHT, max: 160, onChange: (value) => setHeight(Math.max(MIN_KNURL_HEIGHT, value)) },
+      { id: "diameter", label: t("prop.diameter"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setCylinderDiameter },
+      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
     ];
   }
 
