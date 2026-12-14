@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
+import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { pictureFrameMesh } from "@/lib/pictureFrame/frameGeometry";
+import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE, type PictureFrameKeyhole } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameSettingsKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 
 /**
@@ -8,6 +10,9 @@ import { pictureFrameSettingsKey, type PictureFrameSettings } from "@/lib/pictur
  * ground plane, x across, the picture's top towards -z (away from the viewer seen from the front), the face up in y.
  * Its box is the frame's own size, which its settings give; a box drawn larger or smaller stretches it, and a change of
  * a setting builds it anew and fits the box to it (pictureFrameSettingsPatch in pictureFrameEdit.ts).
+ *
+ * Keyhole hangers (Discussion #2690) are cut into the back with the mesh kernel (Manifold). Until it has loaded the
+ * frame is drawn without them and drawn again once it is there (pictureFrameKernelRevision counts for the caches).
  */
 
 type Sized = { width?: number; depth?: number; height: number; size?: number };
@@ -22,10 +27,10 @@ const buildCache = new Map<string, { triangles: Float32Array; size: { width: num
  * edge or a profile that never quite reaches its top leaves the body a little lower than the moulding's height.
  */
 function naturalBuild(settings?: PictureFrameSettings | null) {
-  const key = pictureFrameSettingsKey(settings);
+  const key = `${pictureFrameSettingsKey(settings)}|kernel:${pictureFrameKernelRevision(settings)}`;
   const cached = buildCache.get(key);
   if (cached) return cached;
-  const { positions, indices } = pictureFrameMesh(settings);
+  const { positions, indices } = withHangers(pictureFrameMesh(settings), settings);
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, maxH = 0;
   for (let i = 0; i < positions.length; i += 3) {
     minX = Math.min(minX, positions[i]);
@@ -48,6 +53,74 @@ function naturalBuild(settings?: PictureFrameSettings | null) {
   buildCache.set(key, build);
   while (buildCache.size > BUILD_CACHE_SIZE) buildCache.delete(buildCache.keys().next().value!);
   return build;
+}
+
+/**
+ * Whether the frame's drawing depends on the mesh kernel having loaded: 1 once it is there and the frame has hangers
+ * to cut, else 0. For cache keys, so a frame drawn without its hangers is drawn again with them.
+ */
+export function pictureFrameKernelRevision(settings?: PictureFrameSettings | null) {
+  return pictureFrameHangerLayout(settings).keyholes.length > 0 ? manifoldRevision() : 0;
+}
+
+/** A closed outline of a slot `width` wide whose two round ends lie `length` apart straight up from (x, y). */
+function stadium(x: number, y: number, width: number, length: number): [number, number][] {
+  const r = width / 2;
+  const steps = 16;
+  const points: [number, number][] = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const a = Math.PI + (Math.PI * i) / steps;
+    points.push([x + r * Math.cos(a), y + r * Math.sin(a)]);
+  }
+  for (let i = 0; i <= steps; i += 1) {
+    const a = (Math.PI * i) / steps;
+    points.push([x + r * Math.cos(a), y + length + r * Math.sin(a)]);
+  }
+  return points;
+}
+
+/**
+ * The frame's mesh with its keyhole slots cut into the back, in the generator's frame. Without hangers, before the
+ * kernel has loaded, or if the kernel fails, it is the mesh as it came.
+ */
+function withHangers(mesh: { positions: Float32Array; indices: Uint32Array }, settings?: PictureFrameSettings | null) {
+  const { keyholes } = pictureFrameHangerLayout(settings);
+  if (!keyholes.length) return mesh;
+  const runtime = loadedManifoldRuntime();
+  if (!runtime) {
+    requestManifoldRuntime();
+    return mesh;
+  }
+  const made: Array<{ delete?: () => void }> = [];
+  const keep = <T extends { delete?: () => void }>(value: T) => (made.push(value), value);
+  // A prism of the outline from z0 to z1.
+  const prism = (outline: [number, number][], z0: number, z1: number) => keep(keep(keep(new runtime.CrossSection([outline])).extrude(z1 - z0)).translate([0, 0, z0]));
+  const cutters = (hole: PictureFrameKeyhole) => {
+    const { head, shank } = PICTURE_FRAME_KEYHOLE;
+    // Through the lip: the round hole for the head and the narrow slot above it; behind it the chamber the head slides
+    // along. They overlap a little, and start below the back, so no face of a cut lies exactly on another.
+    return [
+      prism(stadium(hole.x, hole.y, head, 0), -1, hole.lip + 0.01),
+      prism(stadium(hole.x, hole.y, shank, hole.travel), -1, hole.lip + 0.01),
+      prism(stadium(hole.x, hole.y, head, hole.travel), hole.lip, hole.lip + hole.chamber),
+    ];
+  };
+  try {
+    const source = new runtime.Mesh({ numProp: 3, vertProperties: mesh.positions, triVerts: mesh.indices });
+    source.merge();
+    let body = keep(new runtime.Manifold(source));
+    for (const hole of keyholes) for (const cutter of cutters(hole)) body = keep(body.subtract(cutter));
+    const out = body.getMesh();
+    const positions = new Float32Array(out.numVert * 3);
+    for (let vertex = 0; vertex < out.numVert; vertex += 1) {
+      for (let axis = 0; axis < 3; axis += 1) positions[vertex * 3 + axis] = out.vertProperties[vertex * out.numProp + axis];
+    }
+    return { positions, indices: Uint32Array.from(out.triVerts) };
+  } catch {
+    return mesh;
+  } finally {
+    for (const value of made) value.delete?.();
+  }
 }
 
 /** The frame's own size in the editor's frame: the outside width (x), the outside height of the picture's side (z), the body's height (y). */
