@@ -10,6 +10,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **Lid: guide ribs for dividers that end below the rim stand on the plate (Issue #2682, DKlotz-debug):** A box whose dividers were lowered below the rim got a push-in lid whose guide ribs began only where the lowered divider does, so they hung from the lip's ends in the air over the plate: the slicer printed them as bridges (130 mm long in the reported lid) from layer 24 on. The ribs are now carried up to the plate in columns, so they print from it; a lid for a box with dividers up to the rim, or with leaning walls, comes out as before. Checked on the reported file: the bridges and the places without support are gone from the layer check.
+
 - **OBJ of layerling keeps bodies of one colour apart when read again (#2489):** Importing an OBJ that layerling wrote itself now separates triangles by their `o` object as well as by colour, so bodies of the same colour (for instance exported with "Keep overlapping bodies as they are") come back as separate bodies with their object names instead of being joined into one. Multi-colour `o` bodies still split by colour, foreign OBJ files without layerling's header read unchanged, the vertex colour limit still counts distinct colours, and files with more than 1,000 `o` parts fall back to colour splitting.
 
 ## 1.201.0

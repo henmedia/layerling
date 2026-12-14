@@ -493,6 +493,8 @@ const LEAN_MAX_STEPS = 48;
 const LEAN_MIN = 0.02;
 /** How far a leaning wall goes sideways for each mm of height at most (some 76 degrees from upright): beyond it, it is a ledge. */
 const LEAN_MAX_SLOPE = 4;
+/** A rib's footprint under this many mm² is no rib: a grain the kernel's rounding leaves. */
+const MIN_HANGING_RIB_AREA = 0.05;
 /** How far the hinge stays from the ends of the straight back side, in mm (its corners may be rounded). */
 const HINGE_END_MARGIN = 0.5;
 /** How much of a knuckle a teardrop hole leaves above its point, in mm: a point that would reach closer is cut flat. */
@@ -4267,6 +4269,27 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       if (hole && reached === sections[sections.length - 1]) pieces.push(prism(reached.area, reached.z - 1, reached.z + 0.001));
       return keep(created, runtime.Manifold.union(pieces));
     };
+    /**
+     * The lip's walls seen at each step of `heights` (the rim down, `leaningWalls`): what stands there without anything under
+     * it one step up - more than a leaning wall reaches (LEAN_MAX_SLOPE) from what stands there - is carried up to the lip's
+     * top in a column, so it prints from the plate and not in the air. A wall that leans stays as it is, being within reach.
+     */
+    const raiseHangingRibs = (shell: ManifoldSolid, heights: number[]) => {
+      if (heights.length < 2 || top - rim < 1e-3) return shell;
+      let above = keep(created, shell.slice((rim + top) / 2));
+      const columns: ManifoldSolid[] = [];
+      for (let index = 1; index < heights.length; index += 1) {
+        const upper = heights[index - 1];
+        const lower = heights[index];
+        const here = keep(created, shell.slice((upper + lower) / 2));
+        const reach = LEAN_MAX_SLOPE * (upper - lower) + LEAN_MIN;
+        const hanging = keep(created, here.subtract(keep(created, above.offset(reach, "Round", 2, 48))));
+        // Grown back over the rib where it comes within reach of the wall above, so the column has no step at its ends.
+        if (hanging.area() > MIN_HANGING_RIB_AREA) columns.push(prism(keep(created, keep(created, hanging.offset(reach, "Round", 2, 48)).intersect(here)), lower, top));
+        above = here;
+      }
+      return columns.length ? keep(created, runtime.Manifold.union([shell, ...columns])) : shell;
+    };
     if (options.type === "screw") {
       const plan = screwPlan(sliceAt, options, top, box.min[2], rim);
       if ("error" in plan) return { error: plan.error };
@@ -4332,7 +4355,10 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
           // What does not reach up to the plate would hang loose (a ring down in a pocket, below a ledge): left out.
           const held = shell.decompose().map((piece) => keep(created, piece)).filter((piece) => piece.boundingBox().max[2] >= top - 1e-6);
           if (!held.length) return { error: { code: "tooSmall" } };
-          parts.push(held.length === 1 ? held[0] : keep(created, runtime.Manifold.union(held)));
+          const heldShell = held.length === 1 ? held[0] : keep(created, runtime.Manifold.union(held));
+          // A divider lowered below the rim leaves guide ribs that begin only where it does: standing on the lip at their
+          // ends and in the air over the plate between them (Issue #2682). Raised to the plate, they print from it.
+          parts.push(raiseHangingRibs(heldShell, lean.levels.map((level) => level.z)));
         } else {
           const inside = keep(created, opening.offset(-(options.gap + options.wall), "Round", 2, 48));
           const ring = inside.area() >= MIN_OPENING_AREA ? keep(created, lip.subtract(inside)) : lip;
