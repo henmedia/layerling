@@ -6751,7 +6751,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "newFromSelection.command": "Uusi malli valinnasta",
   "newFromSelection.hint": "Luo uuden mallin, jossa on vain valitut kappaleet",
   "newFromSelection.title": "Uusi malli valinnasta",
-  "newFromSelection.body": "Luo uuden mallin, jossa on {count} valittu(a) kappale(tta). Nykyinen malli pysyy avoinna ja muuttumattomana.",
+  "newFromSelection.body": "Luo uuden mallin, jossa on {count} valittua kappaletta. Nykyinen malli pysyy avoinna ja muuttumattomana.",
   "newFromSelection.bodyOne": "Luo uuden suunnitelman 1 valitusta kohteesta. Avoinna oleva suunnitelma pysyy muuttumattomana.",
   "newFromSelection.create": "Luo malli",
   "newFromSelection.defaultName": "{name} valinta",
