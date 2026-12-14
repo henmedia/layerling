@@ -114,7 +114,7 @@ describe("MCP command timeout (Runde 17)", () => {
     expect(settled).toBe(false);
     await vi.advanceTimersByTimeAsync(200_000);
     expect(settled).toBe(true);
-    expect(LAYERLING_MCP_COMMAND_TIMEOUT_LIMIT_MS).toBe(300_000);
+    expect(LAYERLING_MCP_COMMAND_TIMEOUT_LIMIT_MS).toBe(780_000);
   });
 
   it("keeps 15 s for a command that asks for nothing", async () => {

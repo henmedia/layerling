@@ -8,7 +8,7 @@ import { isKernelMemoryFault } from "@/lib/kernelFault";
  * A group resized after it was made keeps its parts' B-Reps and stretches them by a transform. An uneven stretch goes
  * through the kernel's general transform, which turns every plane into a spline surface: the stretched body then has no
  * flat top face to leave open, and Hollow stopped with "no flat top face" after the minute it takes to prepare a word
- * of script letters. A part that is a plain prism (a sketch extruded up, such as a letter) is stretched exactly by
+ * of script letters. A part that is a plain prism (a sketch extruded up, such as a letter: a flat foot, a flat top of the same size and walls over the whole height) is stretched exactly by
  * extruding its flat foot to the new height, so its top stays a plane.
  *
  * Only for a stretch along the height alone (width and depth unchanged, no turn) of a body whose volume is its foot's
@@ -37,6 +37,24 @@ export function stretchedPrism(cad: OcctKernel, shape: ShapeHandle, transform: n
       footArea += cad.getSurfaceArea(face);
     }
     if (feet.length === 0) return null;
+    // Every other face is the flat top of the same size or a wall that runs the whole height (a pocket, a rounding on the top,
+    // a step, a lean or a second solid at another height all have a face that is neither): else not a plain prism.
+    let topArea = 0;
+    for (const face of faces) {
+      if (feet.includes(face)) continue;
+      const center = cad.getSurfaceCenterOfMass(face);
+      const normal = orientedFaceNormal(cad, face, center);
+      if (normal.y > 0.999) {
+        if (cad.surfaceType(face) !== "plane" || Math.abs(center.y - box.ymax) > tolerance) return null;
+        topArea += cad.getSurfaceArea(face);
+      } else if (Math.abs(normal.y) <= 1e-3) {
+        const reach = cad.getBoundingBox(face, false);
+        if (Math.abs(reach.ymin - box.ymin) > tolerance || Math.abs(reach.ymax - box.ymax) > tolerance) return null;
+      } else {
+        return null;
+      }
+    }
+    if (Math.abs(topArea - footArea) > 1e-4 * footArea) return null;
     // A prism has exactly its foot's area times its height as volume; a taper, a dome or a hollow does not.
     const volume = cad.getVolume(shape);
     if (!(volume > 0) || Math.abs(volume - footArea * height) > 1e-4 * volume) return null;

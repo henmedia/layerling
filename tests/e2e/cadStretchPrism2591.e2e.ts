@@ -55,6 +55,19 @@ describe("a prism stretched along its height, with the real OCCT kernel", () => 
     // A hole through the side walls: more than a foot's area times a height is missing.
     const crossed = kernel.cut(letter(), kernel.translate(kernel.makeCylinder(1, 30), 0, 2, -15));
     expect(stretchedPrism(kernel, crossed, stretch(2))).toBeNull();
+    // Shapes whose volume is near a prism's but which are not one (Antigravity round 1): a small blind hole in the top,
+    // a step, two solids at different heights.
+    const slab = () => kernel.makeBoxFromCorners({ x: 0, y: 0, z: 0 }, { x: 100, y: 10, z: 100 });
+    const pocketed = kernel.cut(slab(), kernel.translate(kernel.makeCylinder(1, 1), 50, 9, 50));
+    const stepped = kernel.fuse(
+      kernel.makeBoxFromCorners({ x: 0, y: 0, z: 0 }, { x: 10, y: 2, z: 10 }),
+      kernel.makeBoxFromCorners({ x: 5, y: 2, z: 0 }, { x: 15, y: 4, z: 10 }),
+    );
+    const twoHeights = kernel.fuseAll([
+      kernel.makeBoxFromCorners({ x: 0, y: 0, z: 0 }, { x: 10, y: 4, z: 10 }),
+      kernel.makeBoxFromCorners({ x: 20, y: 4, z: 0 }, { x: 30, y: 8, z: 10 }),
+    ]);
+    [pocketed, stepped, twoHeights].forEach((body) => expect(stretchedPrism(kernel, body, stretch(2))).toBeNull());
     const solid = letter();
     expect(stretchedPrism(kernel, solid, [2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0])).toBeNull();
     expect(stretchedPrism(kernel, solid, stretch(1))).toBeNull();

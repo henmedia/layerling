@@ -158,7 +158,7 @@ export function completeLayerlingMcpCommand(editorId: string, result: LayerlingM
  * up to 260 s on the MCP server (scripts/layerling-mcp-server.mjs); capped at 60 s here it was reported as timed out
  * while the editor was still working (Runde 17).
  */
-export const LAYERLING_MCP_COMMAND_TIMEOUT_LIMIT_MS = 300_000;
+export const LAYERLING_MCP_COMMAND_TIMEOUT_LIMIT_MS = 780_000;
 
 export function dispatchLayerlingMcpCommand({
   editorId,

@@ -71,7 +71,7 @@ async function bridgeCommand(action, args = {}, defaultTimeoutMs = 15000) {
 
   // Held to what the bridge waits at most (1 s to 5 min, layerlingMcpStore.ts): a negative or endless timeoutMs made
   // AbortSignal.timeout throw, and that read as "Cannot reach Layerling" (Antigravity round 37).
-  const commandTimeoutMs = typeof timeoutMs === "number" && Number.isFinite(timeoutMs) ? Math.max(1000, Math.min(timeoutMs, 300000)) : defaultTimeoutMs;
+  const commandTimeoutMs = typeof timeoutMs === "number" && Number.isFinite(timeoutMs) ? Math.max(1000, Math.min(timeoutMs, 780000)) : defaultTimeoutMs;
   const response = await bridgeFetch({
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -227,10 +227,10 @@ async function callTool(name, args) {
       return bridgeCommand("delete_faces", args, 90000);
     case "layerling_hollow_object":
       // A large body of many exact parts takes minutes to prepare and hollow (Discussion #2591): the bridge's most by default.
-      return bridgeCommand("hollow_object", args, 300000);
+      return bridgeCommand("hollow_object", args, 780000);
     case "layerling_offset_object":
       // A large body of many exact parts takes minutes to prepare and hollow (Discussion #2591): the bridge's most by default.
-      return bridgeCommand("offset_object", args, 300000);
+      return bridgeCommand("offset_object", args, 780000);
     case "layerling_cut_out":
       return bridgeCommand("cut_out", args, 90000);
     case "layerling_punch":
