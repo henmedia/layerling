@@ -106,6 +106,7 @@ export function LeafEditor({
     const index = dragging.current;
     if (index === null || !board.current) return;
     const box = board.current.getBoundingClientRect();
+    if (!box.width || !box.height) return;
     const x = ((event.clientX - box.left) / box.width) * width;
     const y = ((event.clientY - box.top) / box.height) * height;
     const w = Math.min(1, Math.max(0, (x - width / 2) / (width / 2 - margin)));

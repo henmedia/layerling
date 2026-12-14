@@ -11629,6 +11629,7 @@ export function VasePatternCard({
           ) : null}
           {vase.effect === "blaetter" && vase.leafShape === "eigen" ? (
             <LeafEditor
+              key={shape.id}
               points={vase.leafPoints}
               disabled={disabled}
               labels={{ title: t("vase.leafOwnTitle"), hint: t("vase.leafOwnHint"), reset: t("vase.leafOwnReset") }}
