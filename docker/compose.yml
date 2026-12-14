@@ -13,7 +13,7 @@ services:
       HOSTNAME: "0.0.0.0"
       NEXT_TELEMETRY_DISABLED: "1"
       # LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"
-      # The colour theme people get on their first visit: system (the default), light, dark or graphite.
+      # The colour theme people get on their first visit: system (the default), light, silver, dark or graphite.
       # LAYERLING_DEFAULT_THEME: "graphite"
       # With the shared folder on: new designs start on the server. "true" is the start for people who have not
       # chosen (they can untick it on the start page), "always" holds for everyone.

@@ -177,7 +177,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /Shared project was not found/i, key: "error.sharedNotFound" },
   { pattern: /Invalid shared project name/i, key: "error.sharedNameInvalid" },
   { pattern: /Shared project name is required/i, key: "error.sharedNameRequired" },
-  { pattern: /A project of that name is already in that folder/i, key: "error.sharedNameTaken" },
+  { pattern: /A project of that name is already in (?:that|this) folder/i, key: "error.sharedNameTaken" },
   { pattern: /That project is already in this folder/i, key: "error.sharedAlreadyHere" },
   { pattern: /copy needs a name of its own/i, key: "error.sharedCopyName" },
   { pattern: /Reload shared projects before/i, key: "error.sharedReloadFirst" },

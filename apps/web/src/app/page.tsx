@@ -4019,6 +4019,12 @@ export default function Home() {
             writeDesignView(refilled.id, restored.view ?? null);
             writeReplacedSidecars(refilled.id, restored);
             await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled));
+            if (activeProjectId === refilled.id) setActiveProjectId(null);
+            setProjectShapesById((current) => {
+              const next = { ...current };
+              delete next[refilled.id];
+              return next;
+            });
             await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
             continue;
           }

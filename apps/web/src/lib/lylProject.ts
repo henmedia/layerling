@@ -3643,9 +3643,14 @@ export async function withLylProjectName(input: ArrayBuffer | Uint8Array, projec
     if (text) raw.metadata.description = text;
     else delete raw.metadata.description;
   }
-  files["project.json"] = strToU8(JSON.stringify(raw));
+  const nextProjectJson = strToU8(JSON.stringify(raw));
+  if (nextProjectJson.byteLength > LYL_LIMITS.projectJsonBytes) throw new Error(PROJECT_TOO_LARGE_TEXT);
   // What went in without deflate (attached photos and PDF files) goes in so again (Antigravity round 40).
-  const { stored } = inspectZipBeforeExpansion(bytes);
+  const { sizes, expandedBytes, stored } = inspectZipBeforeExpansion(bytes);
+  if (expandedBytes - (sizes.get("project.json") ?? 0) + nextProjectJson.byteLength > LYL_LIMITS.expandedBytes) {
+    throw new Error(EXPANDED_LIMIT_MESSAGE);
+  }
+  files["project.json"] = nextProjectJson;
   stored.delete("project.json");
   return zipAsync(Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))), 1, stored);
 }
@@ -3668,8 +3673,15 @@ export function lylThumbnailFiles(png: Uint8Array | null | undefined): Record<st
 export async function withLylThumbnail(input: ArrayBuffer | Uint8Array, png: Uint8Array | null | undefined): Promise<Uint8Array> {
   const bytes = projectInputBytes(input);
   const prefix = strFromU8(bytes.subarray(0, Math.min(bytes.length, 64))).trimStart();
-  if (!png || png.byteLength === 0 || prefix.startsWith("{")) return bytes;
-  const { stored } = inspectZipBeforeExpansion(bytes);
+  if (!png || png.byteLength === 0 || png.byteLength > LYL_LIMITS.assetBytes || prefix.startsWith("{")) return bytes;
+  const { sizes, expandedBytes, stored } = inspectZipBeforeExpansion(bytes);
+  const priorBytes = sizes.get(LYL_THUMBNAIL_FILE);
+  if (
+    (priorBytes === undefined && sizes.size >= LYL_LIMITS.entries)
+    || expandedBytes - (priorBytes ?? 0) + png.byteLength > LYL_LIMITS.expandedBytes
+  ) {
+    return bytes;
+  }
   const files = await unzipAsync(bytes);
   files[LYL_THUMBNAIL_FILE] = png;
   stored.delete(LYL_THUMBNAIL_FILE);
