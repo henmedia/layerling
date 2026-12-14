@@ -6443,7 +6443,7 @@ export function LayerlingEditor({
    * dieser Wege legt einen Stand ab, den Rueckgaengig wieder holen kann.
    */
   const commitNotes = useCallback(
-    (next: WorkplaneNote[], message?: string) => {
+    (next: WorkplaneNote[], message?: string, replaceLatest = false) => {
       if (historyViewStateRef.current) {
         setNotice(t("status.historyViewBlocksEdits"));
         return;
@@ -6453,7 +6453,7 @@ export function LayerlingEditor({
       const normalized = normalizeNotes(next);
       notesRef.current = normalized;
       setNotes(normalized);
-      const changed = appendHistoryEntry(editorHistoryEntry(shapesRef.current, selectedIdsRef.current, normalized, placementWorkplaneRef.current));
+      const changed = appendHistoryEntry(editorHistoryEntry(shapesRef.current, selectedIdsRef.current, normalized, placementWorkplaneRef.current), replaceLatest);
       if (message) setNotice(message);
       // Der Abgleich mit dem Projektspeicher vergleicht Koerper. Eine Notiz
       // aendert daran nichts, also muss er hier ausdruecklich laufen.
@@ -6475,7 +6475,11 @@ export function LayerlingEditor({
     if (visible === true) revealNotes();
   }, [revealNotes]);
 
-  const { addNote, addReferencePoints, removeAllReferencePoints, updateNote, removeNote, flushPendingNoteCommit, cancelPendingNoteCommit, pendingNotesRef } = useEditorNotes({ notesRef, setNotes, commitNotes, setNotice, setNotesVisible: showNotes });
+  const getLatestEditorHistoryEntry = useCallback(
+    () => (historyIndexRef.current === historyRef.current.length - 1 ? historyRef.current[historyIndexRef.current] ?? null : null),
+    [],
+  );
+  const { addNote, addReferencePoints, removeAllReferencePoints, updateNote, removeNote, flushPendingNoteCommit, cancelPendingNoteCommit, pendingNotesRef } = useEditorNotes({ notesRef, setNotes, commitNotes, setNotice, setNotesVisible: showNotes, getLatestHistoryEntry: getLatestEditorHistoryEntry });
   flushPendingNoteCommitRef.current = flushPendingNoteCommit;
   cancelPendingNoteCommitRef.current = cancelPendingNoteCommit;
   pendingNoteValueRef.current = pendingNotesRef;
@@ -6669,7 +6673,7 @@ export function LayerlingEditor({
   const sketchKeyRunRef = useRef<KeyRun | null>(null);
 
   const commitSketchProfile = useCallback(
-    (rawNext: SketchProfile, message?: string, keyRunKey?: string): boolean => {
+    (rawNext: SketchProfile, message?: string, keyRunKey?: string, replaceCurrent = false): boolean => {
       // No line without both its points gets into the sketch, whatever tool built the change (#2259).
       const next = withoutDanglingSegments(rawNext);
       const current = sketchHistoryRef.current;
@@ -6697,7 +6701,8 @@ export function LayerlingEditor({
         return true;
       }
       const now = Date.now();
-      const replaceLatest = keyRunKey !== undefined && trimmed.length > 1 && continuesKeyRun(sketchKeyRunRef.current, keyRunKey, now, latest, true);
+      const replaceLatest = (replaceCurrent && trimmed.length > 1)
+        || (keyRunKey !== undefined && trimmed.length > 1 && continuesKeyRun(sketchKeyRunRef.current, keyRunKey, now, latest, true));
       const stored = cloneSketchProfile(snapshot);
       const nextHistory = replaceLatest
         // A run that ends where it started leaves no step.
@@ -6996,7 +7001,11 @@ export function LayerlingEditor({
     setSketchHistoryIndex(0);
   }, [sketchActive]);
 
-  const sketchNotes = useSketchNotes({ profile: sketchProfile, commit: commitSketchProfile, notes, editedId: editingSketchShapeId, onPlaced: () => setNoteMode(false), setNotice });
+  const getLatestSketchHistoryEntry = useCallback(
+    () => (sketchHistoryIndexRef.current === sketchHistoryRef.current.length - 1 ? sketchHistoryRef.current[sketchHistoryIndexRef.current] ?? null : null),
+    [],
+  );
+  const sketchNotes = useSketchNotes({ profile: sketchProfile, commit: commitSketchProfile, notes, editedId: editingSketchShapeId, onPlaced: () => setNoteMode(false), setNotice, getLatestHistoryEntry: getLatestSketchHistoryEntry });
 
   /*
    * The sketch that is open is kept in this browser while it is drawn, and comes back after a reload, an update

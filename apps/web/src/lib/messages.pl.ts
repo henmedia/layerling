@@ -7483,6 +7483,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.backupEmptyInBackup": "{count} były puste już w kopii zapasowej, nie ma w niej dla nich kształtów: {names}",
   "notice.folderBackupHeldLost": "Cogodzinna kopia do folderu kopii zapasowych jest wstrzymana, aby nie wypierała starszych kopii: {count} nie mają już zawartości w tej przeglądarce: {names}",
   "notice.backupNotReadable": "{name} nie jest czytelnym plikiem ZIP",
+  "notice.backupTooLarge": "Kopia zapasowa jest za duża do rozpakowania (limit 2 GB)",
   "notice.backupNoDesigns": "{name} nie zawiera projektu layerling",
   "notice.restoringBackup": "Przywracanie projektów … {index} z {total}",
   "notice.backupRestored": "Przywrócono projekty z {name}: {count}",

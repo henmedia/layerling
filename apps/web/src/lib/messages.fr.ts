@@ -7417,6 +7417,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "notice.backupEmptyInBackup": "{count} étaient déjà vides dans la sauvegarde, elle ne contient aucune forme pour eux : {names}",
   "notice.folderBackupHeldLost": "La sauvegarde horaire dans le dossier de sauvegarde est suspendue, pour ne pas évincer les sauvegardes plus anciennes : {count} n'ont plus de contenu dans ce navigateur : {names}",
   "notice.backupNotReadable": "{name} n'est pas un fichier ZIP lisible",
+  "notice.backupTooLarge": "La sauvegarde est trop volumineuse pour être décompressée (limite 2 Go)",
   "notice.backupNoDesigns": "{name} ne contient aucune conception layerling",
   "notice.restoringBackup": "Restauration des conceptions… {index} sur {total}",
   "notice.backupRestored": "{count} conceptions restaurées depuis {name}",

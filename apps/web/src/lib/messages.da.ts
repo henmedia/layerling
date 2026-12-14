@@ -7112,6 +7112,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "notice.backupEmptyInBackup": "{count} var allerede tomme i sikkerhedskopien, den indeholder ingen figurer til dem: {names}",
   "notice.folderBackupHeldLost": "Den timevise sikkerhedskopi til sikkerhedskopimappen er sat i bero, så den ikke skubber de ældre sikkerhedskopier ud: {count} har ikke længere indhold i denne browser: {names}",
   "notice.backupNotReadable": "{name} er ikke en læselig ZIP-fil",
+  "notice.backupTooLarge": "Sikkerhedskopien er for stor til at udpakke (grænse 2 GB)",
   "notice.backupNoDesigns": "{name} indeholder intet layerling-design",
   "notice.restoringBackup": "Gendanner designs … {index} af {total}",
   "notice.backupRestored": "Gendannede {count} designs fra {name}",

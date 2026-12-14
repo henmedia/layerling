@@ -7,6 +7,7 @@
     <title>Support layerling</title>
     <meta name="description" content="layerling is a free open-source project. Ways to chip in if it saves you time." />
     <link rel="icon" href="/assets/layerling/layerling-logo.svg" />
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}else if(t==="silver"){document.documentElement.dataset.theme="light";document.documentElement.dataset.palette="silver"}}catch(e){}</script>
     <style>
       :root {
         color-scheme: light;
@@ -43,12 +44,11 @@
       .name { font-size: 21px; font-weight: 800; letter-spacing: -0.035em; }
       .name .tld { font-size: 0.62em; font-weight: 800; letter-spacing: -0.02em; color: #c96a08; }
       .claim { color: var(--muted); font-size: 12px; font-weight: 600; }
-      .lang { display: flex; gap: 4px; }
-      .lang button {
-        font: inherit; font-size: 13px; font-weight: 700; padding: 4px 10px;
-        color: var(--muted); background: transparent; border: 1px solid var(--edge); border-radius: 6px; cursor: pointer;
+      .lang {
+        font: inherit; font-size: 13px; font-weight: 600;
+        padding: 5px 10px; border-radius: 6px;
+        color: var(--ink); background: var(--card); border: 1px solid var(--edge); cursor: pointer;
       }
-      .lang button[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
       main {
         max-width: 720px;
         margin: 28px auto 0;
@@ -93,7 +93,7 @@
         color: var(--accent-ink); background: var(--accent); border-radius: 6px;
       }
       .go:hover { filter: brightness(1.08); }
-      a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       .small { color: var(--muted); font-size: 13px; }
       footer { max-width: 720px; margin: 20px auto 0; color: var(--muted); font-size: 13px; }
       footer a { color: var(--muted); }
@@ -104,6 +104,19 @@
         .way { grid-template-columns: 1fr; }
         .way .go { grid-column: 1; grid-row: auto; justify-self: stretch; text-align: center; margin-top: 8px; }
       }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --ink: #f3ede3;
+        --muted: #a89179;
+        --ground: #1b140d;
+        --card: #2d2217;
+        --edge: #514130;
+        --chip-bg: #241b12;
+        --chip-ink: #d4c3b0;
+        --accent: #f3a452;
+        --accent-ink: #1b140d;
+      }
+      :root[data-theme="dark"] .name .tld { color: #ff9e2c; }
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme="light"]) {
           color-scheme: dark;

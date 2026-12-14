@@ -7422,6 +7422,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "notice.backupEmptyInBackup": "{count}個はバックアップの中ですでに空で、形が入っていません: {names}",
   "notice.folderBackupHeldLost": "バックアップフォルダーへの1時間ごとのバックアップを止めています。そこにある古いバックアップを押し出さないためです。{count}個はこのブラウザーに中身がもうありません: {names}",
   "notice.backupNotReadable": "{name}は読み取れるZIPファイルではありません",
+  "notice.backupTooLarge": "バックアップが大きすぎて展開できません（上限 2 GB）",
   "notice.backupNoDesigns": "{name}にはlayerlingのデザインが含まれていません",
   "notice.restoringBackup": "デザインを復元中 … {total}件中{index}件目",
   "notice.backupRestored": "{name}から{count}件のデザインを復元しました",

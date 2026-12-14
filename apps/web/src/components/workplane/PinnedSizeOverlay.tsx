@@ -24,8 +24,8 @@ export function PinnedSizeOverlay({
     <div className="pinned-size-overlay" aria-label={t("aria.pinnedSizes")}>
       <svg className="pinned-size-guides" viewBox={`0 0 ${overlay.width} ${overlay.height}`} preserveAspectRatio="none" aria-hidden="true">
         <defs>
-          <marker id="pinned-dimension-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto" markerUnits="strokeWidth">
-            <path d="M0 4 L8 0 L5.2 4 L8 8 Z" />
+          <marker id="pinned-dimension-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse" markerUnits="strokeWidth">
+            <path d="M8 4 L0 0 L2.8 4 L0 8 Z" />
           </marker>
         </defs>
         {overlay.marks.map((mark) => (

@@ -66,7 +66,7 @@ export function TapeLengthField({
   };
   const field = (name: TapeLengthFieldName) => ({
     value: texts[name] ?? "",
-    inputMode: "decimal" as const,
+    inputMode: "text" as const,
     onFocus: (event: ReactFocusEvent<HTMLInputElement>) => event.currentTarget.select(),
     onChange: (event: { target: { value: string } }) => change(name, event.target.value),
     onKeyDown: keyDown(name),

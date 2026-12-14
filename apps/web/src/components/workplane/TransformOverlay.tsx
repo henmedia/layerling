@@ -329,8 +329,8 @@ export function TransformOverlay({
       ) : null}
       <svg className="transform-guides" viewBox={`0 0 ${box.width} ${box.height}`} preserveAspectRatio="none" aria-hidden="true">
         <defs>
-          <marker id="dimension-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto" markerUnits="strokeWidth">
-            <path d="M0 4 L8 0 L5.2 4 L8 8 Z" />
+          <marker id="dimension-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse" markerUnits="strokeWidth">
+            <path d="M8 4 L0 0 L2.8 4 L0 8 Z" />
           </marker>
         </defs>
         {box.guides.map((line, index) => (
@@ -389,7 +389,7 @@ export function TransformOverlay({
           style={overlayPoint(keepVisible, editingDimension.x, editingDimension.y)}
           value={editingDimension.value}
           autoFocus
-          inputMode="decimal"
+          inputMode="text"
           onPointerDown={(event) => event.stopPropagation()}
           onFocus={(event) => selectWholeValue(event.currentTarget)}
           onChange={(event) => onEditingDimensionChange(event.target.value)}
@@ -444,7 +444,7 @@ export function TransformOverlay({
           <input
             value={editingRotation.value}
             autoFocus
-            inputMode="decimal"
+            inputMode="text"
             onPointerDown={(event) => event.stopPropagation()}
             onFocus={(event) => selectWholeValue(event.currentTarget)}
             onChange={(event) => onEditingRotationChange(event.target.value)}

@@ -7441,6 +7441,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "notice.backupEmptyInBackup": "{count} waren al leeg in de back-up, er staan geen vormen voor in: {names}",
   "notice.folderBackupHeldLost": "De back-up van elk uur in de back-upmap is gestopt, zodat hij de oudere back-ups daar niet verdringt: {count} hebben geen inhoud meer in deze browser: {names}",
   "notice.backupNotReadable": "{name} is geen leesbaar ZIP-bestand",
+  "notice.backupTooLarge": "De back-up is te groot om uit te pakken (limiet 2 GB)",
   "notice.backupNoDesigns": "{name} bevat geen layerling-ontwerp",
   "notice.restoringBackup": "Ontwerpen terugzetten … {index} van {total}",
   "notice.backupRestored": "{count} ontwerpen teruggezet uit {name}",

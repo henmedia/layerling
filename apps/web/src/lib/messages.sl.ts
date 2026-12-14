@@ -5838,6 +5838,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.backupEmptyInBackup": "{count} je bilo praznih že v varnostni kopiji, zanje ne vsebuje oblik: {names}",
   "notice.folderBackupHeldLost": "Urna varnostna kopija v mapo varnostnih kopij je ustavljena, da ne izrine starejših kopij: {count} v tem brskalniku nima več vsebine: {names}",
   "notice.backupNotReadable": "{name} ni berljiva datoteka ZIP",
+  "notice.backupTooLarge": "Varnostna kopija je prevelika za razpakiranje (omejitev 2 GB)",
   "notice.backupNoDesigns": "{name} ne vsebuje nobenega projekta Layerling",
   "notice.restoringBackup": "Obnavljanje projektov … {index} od {total}",
   "notice.backupRestored": "Obnovljenih projektov: {count}, iz: {name}",

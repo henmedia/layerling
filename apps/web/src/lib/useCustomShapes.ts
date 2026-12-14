@@ -466,7 +466,11 @@ export function useCustomShapes(options: CustomShapesOptions) {
             failures.push(entry.name);
           }
         }
-      } catch {
+      } catch (error) {
+        if (error instanceof Error && error.name === "BackupTooLargeError") {
+          setNotice(error.message);
+          return;
+        }
         failures.push(file.name);
       }
     }

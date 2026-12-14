@@ -247,6 +247,8 @@ export type CornerRulerTick = {
 };
 
 const CORNER_RULER_INCH_STEPS = 16;
+const CORNER_RULER_STUD_MM = 8;
+const CORNER_RULER_STUD_STEPS = 4;
 
 export function cornerRulerTicks(length: number, unitLabel = "mm"): CornerRulerTick[] {
   const ticks: CornerRulerTick[] = [];
@@ -260,7 +262,40 @@ export function cornerRulerTicks(length: number, unitLabel = "mm"): CornerRulerT
     }
     return ticks;
   }
+  if (unitLabel === "stud") {
+    const step = CORNER_RULER_STUD_MM / CORNER_RULER_STUD_STEPS;
+    const last = Math.max(0, Math.floor(length / step + 1e-6));
+    for (let index = 0; index <= last; index += 1) {
+      const isWhole = index % CORNER_RULER_STUD_STEPS === 0;
+      const isHalf = index % (CORNER_RULER_STUD_STEPS / 2) === 0;
+      ticks.push({
+        offset: index * step,
+        height: isWhole ? 0.62 : isHalf ? 0.42 : 0.26,
+        label: index > 0 && isWhole ? String(index / CORNER_RULER_STUD_STEPS) : undefined,
+      });
+    }
+    return ticks;
+  }
   const last = Math.max(0, Math.floor(length));
+  if (unitLabel === "cm") {
+    for (let value = 0; value <= last; value += 1) {
+      const isTen = value % 10 === 0;
+      ticks.push({ offset: value, height: isTen ? 0.62 : value % 5 === 0 ? 0.42 : 0.26, label: isTen && value > 0 ? String(value / 10) : undefined });
+    }
+    return ticks;
+  }
+  if (unitLabel === "m") {
+    for (let value = 0; value <= last; value += 1) {
+      const isTen = value % 10 === 0;
+      const height = value % 100 === 0 ? 0.62 : value % 50 === 0 ? 0.48 : isTen ? 0.38 : value % 5 === 0 ? 0.3 : 0.22;
+      ticks.push({
+        offset: value,
+        height,
+        label: isTen && value > 0 ? String(Number((value / 1000).toFixed(3))) : undefined,
+      });
+    }
+    return ticks;
+  }
   for (let value = 0; value <= last; value += 1) {
     const isTen = value % 10 === 0;
     ticks.push({ offset: value, height: isTen ? 0.62 : value % 5 === 0 ? 0.42 : 0.26, label: isTen && value > 0 ? String(value) : undefined });

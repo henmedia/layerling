@@ -7,6 +7,7 @@
     <title>layerling Logos &amp; Brand Assets</title>
     <meta name="description" content="Download official layerling logos as SVG and transparent PNG for articles, videos, tutorials and community posts." />
     <link rel="icon" href="/assets/layerling/layerling-logo.svg" />
+    <script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}else if(t==="silver"){document.documentElement.dataset.theme="light";document.documentElement.dataset.palette="silver"}}catch(e){}</script>
     <style>
       :root {
         color-scheme: light;
@@ -157,6 +158,19 @@
         .grid { grid-template-columns: 1fr; }
         .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --ink: #f3ede3;
+        --muted: #a89179;
+        --ground: #1b140d;
+        --card: #2d2217;
+        --edge: #514130;
+        --chip-bg: #241b12;
+        --chip-ink: #d4c3b0;
+        --accent: #f3a452;
+        --accent-ink: #1b140d;
+      }
+      :root[data-theme="dark"] .name .tld { color: #ff9e2c; }
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme="light"]) {
           color-scheme: dark;

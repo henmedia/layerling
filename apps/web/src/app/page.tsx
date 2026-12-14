@@ -3890,8 +3890,14 @@ export default function Home() {
     }
     // The settings the backup brings (Discussion #1678): asked before anything is restored. The box is ticked when this
     // browser has no default of its own yet, as after a new computer or lost browser data.
-    const { listBackupDesigns, readBackupDesign, unpackBackupFolders, unpackBackupSettingsText } = backupZip;
-    const backupSettingsText = unpackBackupSettingsText(bytes);
+    const { BackupTooLargeError, listBackupDesigns, readBackupDesign, unpackBackupFolders, unpackBackupSettingsText } = backupZip;
+    let backupSettingsText: string | null = null;
+    try {
+      backupSettingsText = unpackBackupSettingsText(bytes);
+    } catch (error) {
+      setDashboardNotice(error instanceof BackupTooLargeError ? error.message : t("notice.backupNotReadable", { name: file.name }));
+      return;
+    }
     const backupSettings = backupSettingsText ? parseSettingsFile(backupSettingsText) : null;
     let settingsNote = "";
     if (backupSettings) {
@@ -3909,10 +3915,13 @@ export default function Home() {
       // Only their names: each design is unpacked when its turn comes, so the backup is not in memory twice.
       entries = listBackupDesigns(bytes);
       emptyFolderPaths = unpackBackupFolders(bytes);
-      const restoredShapes = await restoreCustomShapesFromBackup(bytes).catch(() => null);
+      const restoredShapes = await restoreCustomShapesFromBackup(bytes).catch((error) => {
+        if (error instanceof BackupTooLargeError) throw error;
+        return null;
+      });
       if (restoredShapes) shapes = { added: restoredShapes.added, skipped: restoredShapes.skipped };
-    } catch {
-      setDashboardNotice(t("notice.backupNotReadable", { name: file.name }));
+    } catch (error) {
+      setDashboardNotice(error instanceof BackupTooLargeError ? error.message : t("notice.backupNotReadable", { name: file.name }));
       return;
     }
     const shapesNote = (shapes.added + shapes.skipped > 0 ? ` ${t("notice.backupShapesRestored", { count: shapes.added, skipped: shapes.skipped })}` : "") + settingsNote;
@@ -4108,7 +4117,11 @@ export default function Home() {
           if (outcome.problem && !serverProblem) serverProblem = outcome.problem;
         }
         await showRestored(project, false, thumbnail, restored.shapes.length);
-      } catch {
+      } catch (error) {
+        if (error instanceof BackupTooLargeError) {
+          setDashboardNotice(error.message);
+          return;
+        }
         failed += 1;
       }
     }
@@ -4166,7 +4179,11 @@ export default function Home() {
             copied += 1;
           }
           await showRestored(taken, choice === "replace", design.thumbnail, restored.shapes.length);
-        } catch {
+        } catch (error) {
+          if (error instanceof BackupTooLargeError) {
+            setDashboardNotice(error.message);
+            return;
+          }
           failed += 1;
         }
       }

@@ -8,8 +8,14 @@
 <!-- The second view's window (components/workplane/SecondViewWindow.tsx). The
      editor opens this page so the window has an address of its own instead of
      about:blank, then fills it with the view itself. -->
+<script>try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}else if(t==="silver"){document.documentElement.dataset.theme="light";document.documentElement.dataset.palette="silver"}}catch(e){}</script>
 <style>
-  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #5a3917; background: #f8fbfc; }
+  :root { color-scheme: light; --ink: #5a3917; --ground: #f8fbfc; }
+  :root[data-theme="dark"] { color-scheme: dark; --ink: #f3ede3; --ground: #1b140d; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { color-scheme: dark; --ink: #f3ede3; --ground: #1b140d; }
+  }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--ground); }
   p { margin: 40px auto; max-width: 30em; padding: 0 16px; text-align: center; }
 </style>
 </head>

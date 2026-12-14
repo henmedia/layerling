@@ -7414,6 +7414,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "notice.backupEmptyInBackup": "{count} oli jo varmuuskopiossa tyhjiä, siinä ei ole niille muotoja: {names}",
   "notice.folderBackupHeldLost": "Tunnittainen varmuuskopio varmuuskopiokansioon on pysäytetty, jotta se ei syrjäytä kansion vanhempia varmuuskopioita: {count} ei ole enää sisältöä tässä selaimessa: {names}",
   "notice.backupNotReadable": "Tiedosto {name} ei ole luettava ZIP-tiedosto",
+  "notice.backupTooLarge": "Varmuuskopio on liian suuri purettavaksi (raja 2 Gt)",
   "notice.backupNoDesigns": "Tiedosto {name} ei sisällä yhtään layerling-suunnitelmaa",
   "notice.restoringBackup": "Palautetaan suunnitelmia… {index} / {total}",
   "notice.backupRestored": "Palautettu tiedostosta {name} suunnitelmia: {count}",

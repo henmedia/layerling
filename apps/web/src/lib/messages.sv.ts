@@ -7512,6 +7512,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "notice.backupEmptyInBackup": "{count} var redan tomma i säkerhetskopian, den innehåller inga former för dem: {names}",
   "notice.folderBackupHeldLost": "Säkerhetskopian varje timme till säkerhetskopiemappen är pausad, så att den inte tränger ut de äldre säkerhetskopiorna där: {count} har inte längre något innehåll i den här webbläsaren: {names}",
   "notice.backupNotReadable": "{name} är inte en läsbar ZIP-fil",
+  "notice.backupTooLarge": "Säkerhetskopian är för stor för att packa upp (gräns 2 GB)",
   "notice.backupNoDesigns": "{name} innehåller ingen layerling-design",
   "notice.restoringBackup": "Återställer designer … {index} av {total}",
   "notice.backupRestored": "Återställde {count} designer från {name}",

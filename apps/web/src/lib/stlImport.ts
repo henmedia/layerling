@@ -204,9 +204,10 @@ export function importedShapeFromStl(fileName: string, buffer: ArrayBuffer, opti
   if (buffer.byteLength === 0) {
     throw new Error("STL file is empty (0 bytes)");
   }
-  const usesLayerlingYUp = options.yUp === true || stlUsesLayerlingYUp(buffer);
-  let rawPositions = readBinaryStlPositions(buffer, usesLayerlingYUp);
+  // Layerling's binary STL exports have always been Z-up; only its ASCII exports used Y-up.
+  let rawPositions = readBinaryStlPositions(buffer, options.yUp === true);
   if (rawPositions === null) {
+    const usesLayerlingYUp = options.yUp === true || stlUsesLayerlingYUp(buffer);
     if (buffer.byteLength < STL_BINARY_HEADER_BYTES) {
       throw new Error("STL geometry is empty");
     }

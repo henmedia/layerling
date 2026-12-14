@@ -7446,6 +7446,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.backupEmptyInBackup": "{count} היו ריקים כבר בגיבוי, אין בו צורות עבורם: {names}",
   "notice.folderBackupHeldLost": "הגיבוי השעתי לתיקיית הגיבויים הושהה, כדי שלא ידחוק את הגיבויים הישנים שם: ל-{count} כבר אין תוכן בדפדפן הזה: {names}",
   "notice.backupNotReadable": "{name} אינו קובץ ZIP קריא",
+  "notice.backupTooLarge": "הגיבוי גדול מדי לפריסה (מגבלה של 2 GB)",
   "notice.backupNoDesigns": "{name} לא מכיל עיצוב layerling",
   "notice.restoringBackup": "משחזר עיצובים… {index} מתוך {total}",
   "notice.backupRestored": "שוחזרו {count} עיצובים מ-{name}",

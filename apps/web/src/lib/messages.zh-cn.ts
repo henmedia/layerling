@@ -7422,6 +7422,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "notice.backupEmptyInBackup": "{count} 个设计在备份中就已是空的，备份里没有它们的形状：{names}",
   "notice.folderBackupHeldLost": "每小时备份到备份文件夹已暂停，以免挤掉那里较早的备份：{count} 个设计在此浏览器中已没有内容：{names}",
   "notice.backupNotReadable": "{name} 不是可读取的 ZIP 文件",
+  "notice.backupTooLarge": "备份文件过大，无法解压（上限 2 GB）",
   "notice.backupNoDesigns": "{name} 中不含 layerling 设计",
   "notice.restoringBackup": "正在恢复设计……{index}/{total}",
   "notice.backupRestored": "已恢复 {count} 个设计，来自 {name}",

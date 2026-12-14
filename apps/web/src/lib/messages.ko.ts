@@ -7414,6 +7414,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "notice.backupEmptyInBackup": "{count}개는 백업에서 이미 비어 있었고, 도형이 들어 있지 않습니다: {names}",
   "notice.folderBackupHeldLost": "백업 폴더로의 매시간 백업을 멈췄습니다. 폴더의 이전 백업을 밀어내지 않기 위해서입니다. {count}개는 이 브라우저에 더 이상 내용이 없습니다: {names}",
   "notice.backupNotReadable": "{name} 파일은 읽을 수 있는 ZIP 파일이 아닙니다.",
+  "notice.backupTooLarge": "백업이 너무 커서 압축을 풀 수 없습니다(제한 2 GB).",
   "notice.backupNoDesigns": "{name} 파일에 layerling 디자인이 포함되어 있지 않습니다.",
   "notice.restoringBackup": "디자인을 복원하는 중입니다… {total}개 중 {index}번째",
   "notice.backupRestored": "{name} 파일에서 {count}개의 디자인을 복원했습니다.",

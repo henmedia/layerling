@@ -7414,6 +7414,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "notice.backupEmptyInBackup": "{count} var allerede tomme i sikkerhetskopien, den har ingen figurer for dem: {names}",
   "notice.folderBackupHeldLost": "Den timevise sikkerhetskopien til sikkerhetskopimappen er stanset, så den ikke skyver ut de eldre sikkerhetskopiene der: {count} har ikke lenger innhold i denne nettleseren: {names}",
   "notice.backupNotReadable": "{name} er ikke en lesbar ZIP-fil",
+  "notice.backupTooLarge": "Sikkerhetskopien er for stor til å pakke ut (grense 2 GB)",
   "notice.backupNoDesigns": "{name} inneholder ingen layerling-design",
   "notice.restoringBackup": "Gjenoppretter design … {index} av {total}",
   "notice.backupRestored": "Gjenopprettet {count} design fra {name}",

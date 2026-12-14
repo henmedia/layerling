@@ -7414,6 +7414,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "notice.backupEmptyInBackup": "{count} erau deja goale în copia de rezervă, ea nu conține forme pentru ele: {names}",
   "notice.folderBackupHeldLost": "Copia de rezervă din oră în oră în dosarul de copii este oprită, ca să nu scoată copiile mai vechi de acolo: {count} nu mai au conținut în acest browser: {names}",
   "notice.backupNotReadable": "{name} nu este un fișier ZIP care poate fi citit",
+  "notice.backupTooLarge": "Copia de rezervă este prea mare pentru a fi despachetată (limită 2 GB)",
   "notice.backupNoDesigns": "{name} nu conține niciun proiect layerling",
   "notice.restoringBackup": "Se restaurează proiectele … {index} din {total}",
   "notice.backupRestored": "S-au restaurat {count} proiecte din {name}",

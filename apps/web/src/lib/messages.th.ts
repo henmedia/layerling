@@ -7414,6 +7414,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "notice.backupEmptyInBackup": "{count} รายการว่างอยู่แล้วในข้อมูลสำรอง ไม่มีรูปทรงของรายการเหล่านั้น: {names}",
   "notice.folderBackupHeldLost": "การสำรองข้อมูลรายชั่วโมงไปยังโฟลเดอร์สำรองหยุดไว้ เพื่อไม่ให้ดันข้อมูลสำรองที่เก่ากว่าออกไป: {count} รายการไม่มีเนื้อหาในเบราว์เซอร์นี้แล้ว: {names}",
   "notice.backupNotReadable": "{name} ไม่ใช่ไฟล์ ZIP ที่อ่านได้",
+  "notice.backupTooLarge": "ไฟล์สำรองข้อมูลมีขนาดใหญ่เกินกว่าจะแตกไฟล์ได้ (จำกัด 2 GB)",
   "notice.backupNoDesigns": "{name} ไม่มีดีไซน์ของ layerling",
   "notice.restoringBackup": "กำลังกู้คืนดีไซน์ … {index} จาก {total}",
   "notice.backupRestored": "กู้คืน {count} ดีไซน์จาก {name} แล้ว",

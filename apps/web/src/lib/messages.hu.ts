@@ -7420,6 +7420,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "notice.backupEmptyInBackup": "{count} terv már a biztonsági mentésben is üres volt, nincsenek bennük alakzatok: {names}",
   "notice.folderBackupHeldLost": "Az óránkénti mentés a biztonsági mentések mappájába szünetel, hogy ne szorítsa ki az ottani régebbi mentéseket: {count} tervnek már nincs tartalma ebben a böngészőben: {names}",
   "notice.backupNotReadable": "{name}: nem olvasható ZIP-fájl",
+  "notice.backupTooLarge": "A biztonsági mentés túl nagy a kicsomagoláshoz (2 GB korlát)",
   "notice.backupNoDesigns": "{name}: nem tartalmaz layerling tervet",
   "notice.restoringBackup": "Tervek visszaállítása … {index}/{total}",
   "notice.backupRestored": "{count} terv visszaállítva innen: {name}",

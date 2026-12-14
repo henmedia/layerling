@@ -1474,7 +1474,7 @@ export function SketchWorkspace({
           language, and a German one refused "2.5" (#210). Comma, point and sums all work. */}
       <input
         type="text"
-        inputMode="decimal"
+        inputMode="text"
         className="sketch-corner-input"
         value={cornerDraft ?? (activeCornerDialog ? formatLengthMm(readSketchCornerSize(activeCornerDialog), 2) : "")}
         onChange={(e) => setCornerDraft(e.target.value)}
@@ -4116,7 +4116,7 @@ export function SketchWorkspace({
                 <input
                   ref={typedLineLengthRef}
                   value={typedLine.length}
-                  inputMode="decimal"
+                  inputMode="text"
                   aria-invalid={lengthInvalid || typedLineOffPlate}
                   onFocus={(event) => event.currentTarget.setSelectionRange(event.currentTarget.value.length, event.currentTarget.value.length)}
                   onChange={(event) => {
@@ -4160,7 +4160,7 @@ export function SketchWorkspace({
               } as CSSProperties}
               value={editingAngle.value}
               autoFocus
-              inputMode="decimal"
+              inputMode="text"
               title={t("sketch.angleEditHint")}
               aria-label={t("sketch.angleEditHint")}
               onPointerDown={(event) => event.stopPropagation()}
@@ -4198,7 +4198,7 @@ export function SketchWorkspace({
               style={{ "--overlay-x": `${overlayPos.x}px`, "--overlay-y": `${overlayPos.y}px` } as CSSProperties}
               value={editingBoxSize.value}
               autoFocus
-              inputMode="decimal"
+              inputMode="text"
               aria-label={t(editingBoxSize.axis === "x" ? "sketch.boxWidth" : "sketch.boxDepth")}
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => event.currentTarget.select()}
@@ -4230,7 +4230,7 @@ export function SketchWorkspace({
               } as CSSProperties}
               value={editingDimension.value}
               autoFocus
-              inputMode="decimal"
+              inputMode="text"
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => event.currentTarget.select()}
               onChange={(event) => setEditingDimension((prev) => prev ? { ...prev, value: event.target.value } : null)}

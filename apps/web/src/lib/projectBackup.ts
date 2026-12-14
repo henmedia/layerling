@@ -1,4 +1,5 @@
 import { Zip, ZipPassThrough, unzipSync, zipSync } from "fflate";
+import { t } from "@/lib/i18n";
 import {
   backupThumbnailPath,
   CUSTOM_SHAPES_BACKUP_FOLDER,
@@ -82,13 +83,36 @@ export function createBackupWriter(modified = new Date()) {
   };
 }
 
+/** Maximum total expanded bytes unpacked from a backup ZIP (2 GB), well above any real backup. */
+export const BACKUP_MAX_EXPANDED_BYTES = 2 * 1024 * 1024 * 1024;
+
+export class BackupTooLargeError extends Error {
+  constructor() {
+    super(t("notice.backupTooLarge"));
+    this.name = "BackupTooLargeError";
+  }
+}
+
+function cappedFilter(match: (file: { name: string; originalSize: number }) => boolean, maxBytes = BACKUP_MAX_EXPANDED_BYTES) {
+  let expanded = 0;
+  return (file: { name: string; originalSize: number }) => {
+    if (!match(file)) return false;
+    const size = Number.isFinite(file.originalSize) && file.originalSize >= 0 ? file.originalSize : maxBytes + 1;
+    expanded += size;
+    if (expanded > maxBytes) throw new BackupTooLargeError();
+    return true;
+  };
+}
+
 /**
  * The designs inside a backup, in the order they were packed, each with the folders it was in.
  * Other files, and the custom shapes, are left out. A design elsewhere in the ZIP than under
  * `Folders/` - every backup made before there were folders - comes back at the top level.
  */
-export function unpackBackup(bytes: Uint8Array): BackupDesign[] {
-  const files = unzipSync(bytes, { filter: (file) => /\.(lyl|skf|png)$/i.test(file.name) && !inCustomShapesFolder(file.name) });
+export function unpackBackup(bytes: Uint8Array, maxBytes = BACKUP_MAX_EXPANDED_BYTES): BackupDesign[] {
+  const files = unzipSync(bytes, {
+    filter: cappedFilter((file) => /\.(lyl|skf|png)$/i.test(file.name) && !inCustomShapesFolder(file.name), maxBytes),
+  });
   return Object.entries(files).filter(([path]) => /\.(lyl|skf)$/i.test(path)).map(([path, data]) => {
     const thumbnail = files[backupThumbnailPath(path)];
     return thumbnail?.length ? { ...designPlace(path), bytes: data, thumbnail } : { ...designPlace(path), bytes: data };
@@ -113,9 +137,11 @@ export function listBackupDesigns(bytes: Uint8Array): BackupDesignEntry[] {
 }
 
 /** One design of a backup, with the picture of its card when the backup holds one. */
-export function readBackupDesign(bytes: Uint8Array, entry: BackupDesignEntry): BackupDesign {
+export function readBackupDesign(bytes: Uint8Array, entry: BackupDesignEntry, maxBytes = BACKUP_MAX_EXPANDED_BYTES): BackupDesign {
   const thumbnailPath = backupThumbnailPath(entry.path);
-  const files = unzipSync(bytes, { filter: (file) => file.name === entry.path || file.name === thumbnailPath });
+  const files = unzipSync(bytes, {
+    filter: cappedFilter((file) => file.name === entry.path || file.name === thumbnailPath, maxBytes),
+  });
   const data = files[entry.path];
   if (!data) throw new Error("The backup no longer holds that design");
   const thumbnail = files[thumbnailPath];
@@ -123,8 +149,8 @@ export function readBackupDesign(bytes: Uint8Array, entry: BackupDesignEntry): B
 }
 
 /** The custom shapes inside a backup: their packages by file name, and the list that names them. */
-export function unpackCustomShapes(bytes: Uint8Array): { entries: BackupEntry[]; manifest: unknown } {
-  const files = unzipSync(bytes, { filter: (file) => inCustomShapesFolder(file.name) });
+export function unpackCustomShapes(bytes: Uint8Array, maxBytes = BACKUP_MAX_EXPANDED_BYTES): { entries: BackupEntry[]; manifest: unknown } {
+  const files = unzipSync(bytes, { filter: cappedFilter((file) => inCustomShapesFolder(file.name), maxBytes) });
   let manifest: unknown = null;
   const entries: BackupEntry[] = [];
   for (const [path, data] of Object.entries(files)) {
@@ -143,12 +169,13 @@ export function unpackCustomShapes(bytes: Uint8Array): { entries: BackupEntry[];
 }
 
 /** The text of the settings file a backup holds, or null for a backup without one (every backup made before it went along). */
-export function unpackBackupSettingsText(bytes: Uint8Array): string | null {
+export function unpackBackupSettingsText(bytes: Uint8Array, maxBytes = BACKUP_MAX_EXPANDED_BYTES): string | null {
   try {
-    const files = unzipSync(bytes, { filter: (file) => file.name === SETTINGS_BACKUP_FILE });
+    const files = unzipSync(bytes, { filter: cappedFilter((file) => file.name === SETTINGS_BACKUP_FILE, maxBytes) });
     const data = files[SETTINGS_BACKUP_FILE];
     return data ? new TextDecoder().decode(data) : null;
-  } catch {
+  } catch (error) {
+    if (error instanceof BackupTooLargeError) throw error;
     return null;
   }
 }

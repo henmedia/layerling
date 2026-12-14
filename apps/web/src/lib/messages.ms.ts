@@ -7414,6 +7414,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "notice.backupEmptyInBackup": "{count} sudah kosong dalam backup, ia tidak memegang bentuk untuknya: {names}",
   "notice.folderBackupHeldLost": "Backup setiap jam ke folder backup ditahan supaya ia tidak menolak keluar backup yang lebih lama di sana: {count} tiada kandungan lagi dalam pelayar ini: {names}",
   "notice.backupNotReadable": "{name} bukan fail ZIP yang boleh dibaca",
+  "notice.backupTooLarge": "Sandaran terlalu besar untuk dinyahmampat (had 2 GB)",
   "notice.backupNoDesigns": "{name} tidak mengandungi reka bentuk Layerling",
   "notice.restoringBackup": "Memulihkan reka bentuk … {index} daripada {total}",
   "notice.backupRestored": "{count} reka bentuk dipulihkan daripada {name}",

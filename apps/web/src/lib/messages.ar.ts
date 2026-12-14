@@ -7573,6 +7573,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.backupEmptyInBackup": "{count} كانت فارغة أصلًا في النسخة الاحتياطية، فلا تحتوي على أشكال لها: {names}",
   "notice.folderBackupHeldLost": "توقف النسخ الاحتياطي كل ساعة إلى مجلد النسخ الاحتياطية حتى لا يزيح النسخ الأقدم هناك: {count} لم يعد لها محتوى في هذا المتصفح: {names}",
   "notice.backupNotReadable": "{name} ليس ملف ZIP قابلًا للقراءة",
+  "notice.backupTooLarge": "النسخة الاحتياطية كبيرة جدًا ولا يمكن فك ضغطها (الحد الأقصى 2 غيغابايت)",
   "notice.backupNoDesigns": "{name} لا يحتوي على أي تصميم لـ layerling",
   "notice.restoringBackup": "جارٍ استعادة التصاميم … {index} من {total}",
   "notice.backupRestored": "تمت استعادة التصاميم ({count}) من {name}",

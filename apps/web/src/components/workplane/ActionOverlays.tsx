@@ -286,7 +286,7 @@ export function AlignOverlay({
             <input
               ref={gapInputRef}
               type="text"
-              inputMode="decimal"
+              inputMode="text"
               value={gapText}
               aria-label={t("align.gapLabel")}
               onChange={(event) => {

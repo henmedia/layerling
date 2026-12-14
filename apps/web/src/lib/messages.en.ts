@@ -7441,6 +7441,7 @@ export const MESSAGES_EN = {
   "notice.backupEmptyInBackup": "{count} were already empty in the backup, it holds no shapes for them: {names}",
   "notice.folderBackupHeldLost": "The hourly backup into the backup folder is held back, so it does not push out the older backups there: {count} have no content left in this browser: {names}",
   "notice.backupNotReadable": "{name} is not a readable ZIP file",
+  "notice.backupTooLarge": "Backup is too large to unpack (limit 2 GB)",
   "notice.backupNoDesigns": "{name} contains no layerling design",
   "notice.restoringBackup": "Restoring designs … {index} of {total}",
   "notice.backupRestored": "Restored {count} designs from {name}",

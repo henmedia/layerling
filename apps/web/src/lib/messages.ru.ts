@@ -7172,6 +7172,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.backupEmptyInBackup": "{count} были пустыми уже в резервной копии, фигур для них в ней нет: {names}",
   "notice.folderBackupHeldLost": "Ежечасная копия в папку резервных копий приостановлена, чтобы не вытеснить более старые копии: у {count} в этом браузере больше нет содержимого: {names}",
   "notice.backupNotReadable": "{name} — нечитаемый ZIP-файл",
+  "notice.backupTooLarge": "Резервная копия слишком велика для распаковки (лимит 2 ГБ)",
   "notice.backupNoDesigns": "В {name} нет ни одного проекта layerling",
   "notice.restoringBackup": "Восстановление проектов… {index} из {total}",
   "notice.backupRestored": "Из файла {name} восстановлено проектов: {count}",

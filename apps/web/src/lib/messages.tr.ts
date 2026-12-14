@@ -7414,6 +7414,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "notice.backupEmptyInBackup": "{count} tasarım yedekte zaten boştu, yedekte onlar için şekil yok: {names}",
   "notice.folderBackupHeldLost": "Yedek klasörüne saatlik yedekleme durduruldu, oradaki eski yedekleri dışarı itmesin diye: {count} tasarımın bu tarayıcıda artık içeriği yok: {names}",
   "notice.backupNotReadable": "{name} okunabilir bir ZIP dosyası değil",
+  "notice.backupTooLarge": "Yedek açmak için çok büyük (sınır 2 GB)",
   "notice.backupNoDesigns": "{name} hiç layerling tasarımı içermiyor",
   "notice.restoringBackup": "Tasarımlar geri yükleniyor … {total} tasarımdan {index}.",
   "notice.backupRestored": "{name} dosyasından {count} tasarım geri yüklendi",

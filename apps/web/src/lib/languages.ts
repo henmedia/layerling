@@ -141,10 +141,8 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     asciiUmlauts: true,
     complete: true,
   },
-  // Spanish as written in Spain: the whole interface and the 17 chapters of the guide, informal ("tú") like the German
+  // Spanish as written in Spain: the whole interface and the guide, informal ("tú") like the German
   // "du". A browser that asks for the Spanish of Latin America (es-MX, es-AR, ...) gets it too, rather than English.
-  // Not marked complete on purpose, like Hungarian: sentences added later show in English until the Spanish ones follow
-  // in a small pull request, so a release never waits for them. The README stays English.
   es: {
     name: "Español",
     htmlLang: "es-ES",
@@ -174,9 +172,8 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     asciiUmlauts: false,
     complete: true,
   },
-  // Norwegian Bokmål: the whole interface and the 18 chapters of the guide. Informal "du" like the German "du". Not marked
-  // complete on purpose, like Finnish: sentences added later show in English until the Norwegian ones follow, so a release never
-  // waits for them. The README stays English, so readme and quickstartAnchor point at the English one.
+  // Norwegian Bokmål: the whole interface and the guide. Informal "du" like the German "du".
+  // The README stays English, so readme and quickstartAnchor point at the English one.
   nb: {
     name: "Norsk bokmål",
     htmlLang: "nb",
@@ -230,7 +227,6 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     asciiUmlauts: false,
     complete: true,
   },
-  // Polish: added as a language that is fetched when chosen, not complete yet (missing sentences show in English).
   pl: {
     name: "Polski",
     htmlLang: "pl",
@@ -277,10 +273,8 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     asciiUmlauts: false,
     complete: true,
   },
-  // Brazilian Portuguese: fetched when chosen, not complete yet (missing sentences show in English).
-  // The code carries the region so it is never taken for the Portuguese of Portugal. It stays a
-  // valid language tag, as every code here is; its export swaps the hyphen (MESSAGES_PT_BR).
-  // The README and the guide stay English until they are translated.
+  // Brazilian Portuguese: the code carries the region so it is never taken for the Portuguese of Portugal.
+  // It stays a valid language tag, as every code here is; its export swaps the hyphen (MESSAGES_PT_BR).
   "pt-br": {
     name: "Português do Brasil",
     htmlLang: "pt-BR",
@@ -295,7 +289,6 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     asciiUmlauts: false,
     complete: true,
   },
-  // European Portuguese: partial interface; missing sentences fall back to English.
   "pt-pt": {
     name: "Português de Portugal",
     htmlLang: "pt-PT",
@@ -310,9 +303,8 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     asciiUmlauts: false,
     complete: true,
   },
-  // Finnish: the whole interface and the 18 chapters of the guide. Informal "sinä" form like the German "du". Not marked complete
-  // on purpose, like Korean: sentences added later show in English until the Finnish ones follow, so a release never waits for
-  // them. The README stays English, so readme and quickstartAnchor point at the English one.
+  // Finnish: the whole interface and the guide. Informal "sinä" form like the German "du".
+  // The README stays English, so readme and quickstartAnchor point at the English one.
   fi: {
     name: "Suomi",
     htmlLang: "fi",
@@ -329,9 +321,8 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     asciiUmlauts: false,
     complete: true,
   },
-  // Romanian: the whole interface and the 18 chapters of the guide. Informal "tu", like the German "du". Not marked complete
-  // on purpose, like Finnish and Norwegian: sentences added later show in English until the Romanian ones follow, so a release
-  // never waits for them. The README stays English, so readme and quickstartAnchor point at the English one.
+  // Romanian: the whole interface and the guide. Informal "tu", like the German "du".
+  // The README stays English, so readme and quickstartAnchor point at the English one.
   ro: {
     name: "Română",
     htmlLang: "ro",
@@ -390,9 +381,8 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     asciiUmlauts: false,
     complete: true,
   },
-  // Hungarian: the whole interface and the 16 chapters of the guide, informal ("te") like the German "du". Not marked
-  // complete on purpose: sentences added later show in English until the Hungarian ones follow in a small pull request,
-  // so a release never waits for them. The README stays English, so readme and quickstartAnchor point at the English one.
+  // Hungarian: the whole interface and the guide, informal ("te") like the German "du".
+  // The README stays English, so readme and quickstartAnchor point at the English one.
   hu: {
     name: "Magyar",
     htmlLang: "hu",
@@ -409,8 +399,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     asciiUmlauts: false,
     complete: true,
   },
-  // Danish: the whole interface and the 16 chapters of the guide (PR #411). Not marked complete on purpose, like Hungarian:
-  // sentences added later show in English until the Danish ones follow in a small pull request. The README stays English.
+  // Danish: the whole interface and the guide (PR #411). The README stays English.
   da: {
     name: "Dansk",
     htmlLang: "da",
@@ -425,11 +414,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     asciiUmlauts: false,
     complete: true,
   },
-  // Italiano: interfaccia e guida utente in corso di traduzione. Non viene contrassegnata
-  // come completa intenzionalmente. Le frasi aggiunte successivamente rimangono in inglese
-  // finché non vengono tradotte in un aggiornamento successivo, così una nuova versione
-  // del programma non deve attendere il completamento della traduzione. Il README rimane
-  // in inglese, quindi readme e quickstartAnchor puntano a quelli inglesi.
+  // Italiano: il README rimane in inglese, quindi readme e quickstartAnchor puntano a quelli inglesi.
   it: {
     name: "Italiano",
     htmlLang: "it",
@@ -456,8 +441,6 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
   }, 
   // Hebrew: modern Israeli Hebrew, with the 3D-printing and CAD words Israeli makers use. Buttons
   // are in the infinitive, the way Hebrew software speaks; the layout is not mirrored, as with Arabic.
-  // The whole interface and the 18 chapters of the guide (they build under madrich) are there; not marked complete on
-  // purpose, so a release never waits for it.
   he: {
     name: "עברית",
     htmlLang: "he",
@@ -473,8 +456,8 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     asciiUmlauts: false,
     complete: true,
   },
-  // Arabic (Modern Standard Arabic): in progress, not complete. The interface is not mirrored for
-  // right-to-left yet; the sentences come first, the layout is a separate change.
+  // Arabic (Modern Standard Arabic): the interface is not mirrored for right-to-left yet;
+  // the sentences come first, the layout is a separate change.
   ar: {
     name: "العربية",
     htmlLang: "ar",
@@ -490,9 +473,8 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     asciiUmlauts: false,
     complete: true,
   },
-  // Korean: the whole interface, the 18 chapters of the guide and a README of its own. Polite formal register (합쇼체) for
-  // sentences, short noun phrases on buttons, Tinkercad's and Fusion's Korean CAD terms. Not marked complete on purpose, like
-  // Japanese: sentences added later show in English until the Korean ones follow, so a release never waits for them.
+  // Korean: the whole interface, the guide and a README of its own. Polite formal register (합쇼체) for
+  // sentences, short noun phrases on buttons, Tinkercad's and Fusion's Korean CAD terms.
   ko: {
     name: "한국어",
     htmlLang: "ko",
@@ -501,7 +483,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     guideDir: "guide-ko",
     communityUrl: GITHUB_DISCUSSIONS,
     readme: "README.ko.md",
-    quickstartAnchor: "windows-quickstart",
+    quickstartAnchor: "windows-빠른-시작",
     legal: { imprint: "운영자 정보", privacy: "개인정보 처리방침" },
     // Korean keyboards label the keys in English; only the mouse actions get Korean names.
     keyNames: { Space: "스페이스바", Click: "클릭", RightClick: "오른쪽 클릭", MiddleClick: "가운데 클릭", Drag: "드래그" },
@@ -509,8 +491,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     complete: true,
   },
   // Japanese: written for upper primary school children and their teachers, with Tinkercad's
-  // Japanese terms where Tinkercad has one. The whole interface, the 18 chapters of the guide and the README are there;
-  // not marked complete on purpose, so a release never waits for it.
+  // Japanese terms where Tinkercad has one.
   ja: {
     name: "日本語",
     htmlLang: "ja",

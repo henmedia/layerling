@@ -7414,6 +7414,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "notice.backupEmptyInBackup": "{count} já estavam vazios na cópia de segurança, ela não contém formas para eles: {names}",
   "notice.folderBackupHeldLost": "A cópia de segurança de hora a hora na pasta de cópias está em pausa, para não afastar as cópias mais antigas: {count} já não têm conteúdo neste navegador: {names}",
   "notice.backupNotReadable": "{name} não é um ficheiro ZIP legível",
+  "notice.backupTooLarge": "A cópia de segurança é demasiado grande para descompactar (limite de 2 GB)",
   "notice.backupNoDesigns": "{name} não contém nenhum projeto do layerling",
   "notice.restoringBackup": "A restaurar projetos … {index} de {total}",
   "notice.backupRestored": "{count} projetos restaurados de {name}",

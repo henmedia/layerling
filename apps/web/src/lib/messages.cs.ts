@@ -7427,6 +7427,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "notice.backupEmptyInBackup": "{count} byly prázdné už v záloze, neobsahuje pro ně žádné tvary: {names}",
   "notice.folderBackupHeldLost": "Hodinová záloha do složky záloh je pozastavena, aby nevytlačila starší zálohy v ní: {count} už v tomto prohlížeči nemají obsah: {names}",
   "notice.backupNotReadable": "{name} není čitelný ZIP soubor",
+  "notice.backupTooLarge": "Záloha je příliš velká na rozbalení (limit 2 GB)",
   "notice.backupNoDesigns": "{name} neobsahuje projekt layerlingu",
   "notice.restoringBackup": "Obnovování projektů… {index} z {total}",
   "notice.backupRestored": "Obnoveno {count} projektů z {name}",

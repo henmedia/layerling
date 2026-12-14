@@ -7440,6 +7440,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "notice.backupEmptyInBackup": "{count} waren schon in der Sicherung leer, sie enthält keine Formen für sie: {names}",
   "notice.folderBackupHeldLost": "Die stündliche Sicherung in den Sicherungsordner ist angehalten, damit sie die älteren Sicherungen dort nicht verdrängt: Zu {count} hat dieser Browser keinen Inhalt mehr: {names}",
   "notice.backupNotReadable": "{name} ist keine lesbare ZIP-Datei",
+  "notice.backupTooLarge": "Die Sicherung ist zum Entpacken zu groß (Grenze 2 GB)",
   "notice.backupNoDesigns": "In {name} steckt kein layerling-Entwurf",
   "notice.restoringBackup": "Stelle Entwürfe wieder her … {index} von {total}",
   "notice.backupRestored": "{count} Entwürfe aus {name} wiederhergestellt",
