@@ -714,7 +714,7 @@ function isOpenableGroup(shape: WorkplaneShape) {
     && (groupOpensAsDrawn(shape) || !shape.importedMesh)
     // A T-Clip seat that cuts its own hole is two bodies once opened, neither of which the export builds: the drawn
     // group's mesh made exact keeps the cut (only where it carries one).
-    && !(shape.importedMesh && shape.groupedShapes!.some((child) => child.kind === "skadis" && child.tubeBoreHole));
+    && !(shape.importedMesh && expandBundles(shape.groupedShapes!).some((child) => !child.hidden && child.kind === "skadis" && child.tubeBoreHole));
 }
 
 /**

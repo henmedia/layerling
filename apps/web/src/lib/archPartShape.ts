@@ -567,7 +567,7 @@ export function unionArchPartShells(runtime: ManifoldToplevel, positions: ArrayL
     const pieces = joined.decompose();
     made.push(...pieces);
     if (pieces.length > 1) {
-      const solid = pieces.filter((piece) => piece.volume() > 1e-6);
+      const solid = pieces.filter((piece) => Math.abs(piece.volume()) > 1e-6);
       if (solid.length && solid.length < pieces.length) {
         joined = runtime.Manifold.compose(solid);
         made.push(joined);
