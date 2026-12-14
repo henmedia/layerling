@@ -74,14 +74,15 @@ Alcuni pulsanti compaiono solo dove servono: i due per le dita su uno schermo to
 Più nel dettaglio:
 
 - {{ui:camera.home}} mostra di nuovo l’intera scena. Il tasto corrispondente è [[Home]]; anche [[F]] lo fa quando non è selezionato nulla.
-- {{ui:camera.focusSelection}} ingrandisce la selezione ([[F]] o [[Shift]]+[[F]]).
+- {{ui:camera.focusSelection}} ingrandisce la selezione ([[F]] o [[Shift]]+[[F]]); quando non è selezionato nulla mostra di nuovo l’intera scena, come fa [[F]].
 - {{ui:camera.zoomIn}} e {{ui:camera.zoomOut}} ingrandiscono o rimpiccioliscono a scatti, come i tasti [[+]] e [[−]].
 - {{ui:camera.orthographic}} attiva una vista piatta, in cui gli spigoli paralleli restano paralleli. Per misurare e allineare gli spigoli è spesso più comoda della prospettiva. Premi [[O]] per alternare le due viste; un secondo clic torna alla vista precedente.
+- {{ui:camera.secondView}} apre una seconda vista del progetto in una finestra separata, descritta di seguito. Un secondo clic la chiude.
 - {{ui:camera.showScrollbars}} mostra una barra di scorrimento in basso nella vista e una lungo il bordo destro. Trascina una barra per spostare la vista in modo fluido, fai clic su una freccia all’estremità per spostarla di poco (tienila premuta per continuare), oppure fai clic accanto alla barra per avanzare di quasi tutta la vista. Non ruota nulla e, a differenza dei tasti freccia, le barre funzionano anche con una parte selezionata: comodo da vicino sui piccoli dettagli. Un secondo clic le nasconde; {{ui:workspace.startWithScrollbars}} nelle impostazioni decide se un progetto si apre con le barre. Questo browser ricorda inoltre la scelta.
 - {{ui:camera.hideWorkplane}} (l’occhio sopra una griglia) nasconde il piano con la griglia, così puoi guardare da sotto il lato inferiore del progetto. Cambia solo la vista: le nuove forme continuano a essere posizionate sul piano di lavoro. Fai di nuovo clic per mostrarlo. Con un piano di lavoro su una faccia si chiama {{ui:camera.hideBuildPlate}} e nasconde solo il piatto di stampa: il piano di lavoro sulla faccia resta, ha il suo occhio, {{ui:camera.hideFaceWorkplane}}. È anche un comando della ricerca comandi, quindi un tasto a tua scelta può attivarlo e disattivarlo.
 - {{ui:camera.placeWorkplane}}, il metro a nastro e la squadra sono strumenti separati, descritti qui sotto e in [Misurazioni e annotazioni](chapter:measuring-and-notes).
 
-La piccola freccia in cima alla barra la nasconde se è d’ingombro.
+La piccola freccia in cima alla barra la nasconde se è d’ingombro. Trascinando lo stesso pulsante puoi spostare la barra ovunque nell’editor, anche in uno schizzo; un doppio clic la rimette al suo posto. L’anteprima 3D di uno schizzo ruotato si sposta allo stesso modo dalla sua barra del titolo.
 
 {{ui:workspace.viewBarButtons}} nelle impostazioni toglie dalla barra i pulsanti che non usi mai: una spunta per ogni pulsante, e {{ui:workspace.ribbonShowAll}} li riporta tutti. I tasti e la ricerca comandi eseguono comunque ciò che hai tolto.
 
@@ -146,17 +147,17 @@ Quando un progetto contiene più di quanto un piatto possa stampare, per esempio
 
 - Ogni piatto è grande quanto il piano di lavoro, e i piatti stanno uno accanto all'altro a destra del primo, a 20 mm di distanza. Un corpo appartiene al piatto su cui si trova il centro della sua base, quindi trascinandolo dall'altra parte passa sull'altro piatto. Un progetto ha fino a 12 piatti.
 - Un clic su un piatto nella barra lo mostra, e le nuove forme, i file importati e le parti incollate finiscono poi su di esso. {{ui:plates.showAll}} li mostra tutti. Un doppio clic su un piatto, o {{ui:plates.rename}}, gli dà un nome come «Coperchio», scritto sul piatto.
-- {{ui:plates.selectBodies}}, il pulsante accanto alle frecce dei piatti, seleziona tutti i corpi visibili sul piatto attivo. Così un piatto intero passa in un altro progetto: selezionalo, premi [[Ctrl]]+[[C]] per copiarlo o [[Ctrl]]+[[X]] per toglierlo, apri l'altro progetto, fai clic sul piatto dove deve andare e premi [[Ctrl]]+[[V]]. I pezzi arrivano su quel piatto disposti come prima. [[Delete]] invece svuota il piatto.
+- {{ui:plates.selectBodies}}, il pulsante dopo {{ui:plates.remove}}, seleziona tutti i corpi visibili sul piatto attivo. Così un piatto intero passa in un altro progetto: selezionalo, premi [[Ctrl]]+[[C]] per copiarlo o [[Ctrl]]+[[X]] per toglierlo, apri l'altro progetto, fai clic sul piatto dove deve andare e premi [[Ctrl]]+[[V]]. I pezzi arrivano su quel piatto disposti come prima. [[Delete]] invece svuota il piatto.
 - Anche un nuovo schizzo sul piatto inizia sul piatto attivo: l'area dello schizzo mostra quel piatto con i suoi corpi, e il corpo finito si trova lì.
 - {{ui:plates.moveLeft}} e {{ui:plates.moveRight}} cambiano l'ordine, e i corpi seguono il loro piatto. {{ui:plates.remove}} toglie il piatto attivo; i suoi corpi passano sul primo piatto nello stesso punto.
 - {{ui:plates.arrange}} dispone i corpi selezionati, o tutti, fila per fila sui piatti, i più grandi per primi, a 5 mm di distanza, e aggiunge piatti finché servono. Un corpo più grande di un piatto resta dov'è.
   Una selezione parte dal piatto su cui si trova, o dal piatto attivo se occupa più piatti, e continua sui piatti successivi, mai tornando su quelli precedenti; ciò che non trova spazio resta dov'è.
-- {{ui:plates.perRow}}, l'elenco accanto, stabilisce quanti piatti stanno in una fila: otto piatti possono stare in due file da quattro. La fila successiva sta davanti e i corpi si spostano con il loro piatto. Annulla ripristina solo lo spostamento dei corpi, non le file; per quelle usa l'elenco.
+- {{ui:plates.perRow}}, l'elenco accanto, stabilisce quanti piatti stanno in una fila: otto piatti possono stare in due file da quattro. La fila successiva sta davanti e i corpi si spostano con il loro piatto; Annulla ripristina insieme le file e i corpi.
 - {{ui:plates.export}} scrive il piatto attivo come 3MF con un clic, con il nome del piatto e qualunque sia la selezione. [[Shift]] e un clic apre la finestra di esportazione con quel piatto scelto, per un altro formato.
 - Con una stampante scelta, ogni corpo viene controllato rispetto al proprio piatto, e l'altezza di stampa conta dal corpo più basso di quel piatto. Un piatto con un corpo che non ci sta mostra il suo numero in rosso.
 - Nelle proprietà, X conta dal centro del piatto del corpo stesso.
 
-La finestra di esportazione offre allora {{ui:export.plates}}: tutti i piatti in un file, uno accanto all'altro come nel progetto; un file per piatto, raccolti in uno ZIP (STL, 3MF e OBJ); oppure un solo piatto, messo al posto del primo. Uno slicer apre ogni file come un solo piatto, quindi per stampare i piatti uno dopo l'altro conviene usare i file per piatto. In OrcaSlicer, «Disponi» su un 3MF di tutti i piatti mette uno per piatto i corpi che non stanno insieme su un piatto. Spostare corpi tra i piatti e distribuirli si può annullare; aggiungere, nominare, ordinare e togliere piatti viene salvato con il progetto, ma non annullato.
+La finestra di esportazione offre allora {{ui:export.plates}}: tutti i piatti in un file, uno accanto all'altro come nel progetto; un file per piatto, raccolti in uno ZIP (STL, 3MF e OBJ); oppure un solo piatto, messo al posto del primo. Uno slicer apre ogni file come un solo piatto, quindi per stampare i piatti uno dopo l'altro conviene usare i file per piatto. In OrcaSlicer, «Disponi» su un 3MF di tutti i piatti mette uno per piatto i corpi che non stanno insieme su un piatto. Spostare corpi tra i piatti, distribuirli, riordinare i piatti e togliere un piatto si può annullare; aggiungere un piatto vuoto e nominare un piatto vengono salvati con il progetto senza un passo di annullamento.
 
 ## Griglia e aggancio
 

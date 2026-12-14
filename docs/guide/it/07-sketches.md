@@ -74,7 +74,7 @@ Inizia o termina un tratto su un’estremità aperta per proseguire quella linea
 > Il tratto non segue la griglia di aggancio, così segue la tua mano. Un punto che trascini dopo invece vi si aggancia, a meno che {{ui:inspector.snapGrid}} non sia disattivato.
 :::
 
-> Le cifre selezionano uno strumento finché non stai disegnando una linea; mentre ne tracci una, ne indicano la lunghezza (vedi sotto). Con {{ui:sketch.select}} e linee o punti selezionati, gli stessi tasti li modificano invece: [[1]] rende dritte le linee e a spigolo i punti, [[2]] trasforma le linee in curve e [[3]] rende morbidi i punti. Senza selezione scelgono lo strumento come prima.
+> Finché non stai disegnando una linea, [[1]]–[[5]] selezionano uno strumento di disegno e [[6]]–[[8]] attivano e disattivano {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}}; mentre ne tracci una, le cifre ne digitano la lunghezza (vedi sotto). Con {{ui:sketch.select}} e linee o punti selezionati, [[1]]–[[3]] li modificano invece: [[1]] rende dritte le linee e a spigolo i punti, [[2]] trasforma le linee in curve e [[3]] rende morbidi i punti. Senza selezione scelgono lo strumento come prima.
 
 > Mentre tracci una linea, una curva o un arco, i tasti freccia spostano il punto successivo di un passo di griglia ([[Shift]] per un passo più grande, [[Alt]] per un passo fine), mostrando la linea di anteprima con lunghezza e angolo come di consueto; [[Enter]] posiziona il punto lì e muovendo di nuovo il mouse il controllo torna al puntatore.
 
@@ -201,8 +201,8 @@ Senza nulla selezionato, fai doppio clic su un punto vuoto per portarlo al centr
 ::: Misure
 Fai clic su una linea o su un punto.
 => Lo schizzo mostra la lunghezza della linea oppure, per un punto, le lunghezze delle linee che vi si incontrano.
-{{ui:sketch.showMeasurements}} nella barra degli strumenti dello schizzo nasconde e mostra queste misure quando sono d’intralcio, per esempio mentre modelli le curve. Con il puntatore fermo su un punto, una piccola etichetta accanto mostra X e Y del punto, in mm dall’origine dello schizzo, e segue il punto mentre lo trascini; il pulsante nasconde anche questa etichetta.
-{{ui:camera.tapeTools}} nella barra degli strumenti dello schizzo misura la distanza tra due punti; continua a funzionare anche con le misure nascoste.
+{{ui:sketch.showMeasurements}} nella barra della vista a sinistra nasconde e mostra queste misure quando sono d’intralcio, per esempio mentre modelli le curve. Con il puntatore fermo su un punto, una piccola etichetta accanto mostra X e Y del punto, in mm dall’origine dello schizzo, e segue il punto mentre lo trascini; il pulsante nasconde anche questa etichetta.
+{{ui:camera.tapeTools}} nella barra della vista a sinistra misura la distanza tra due punti; continua a funzionare anche con le misure nascoste.
 :::
 
 ![Un contorno a forma di L. Nel punto d’angolo selezionato in alto a sinistra sono indicate in millimetri le lunghezze delle due linee e, in gradi, l’angolo tra loro.](shot:sketch-outline)
@@ -241,7 +241,7 @@ Un punto bloccato resta dov'è e un valore digitato ne tiene conto: una lunghezz
 
 Spostando un punto cambiano tre angoli: quello nel punto stesso e quelli nei due angoli vicini, alle estremità opposte delle linee che vi arrivano. Per questo layerling mostra anche questi due angoli, che puoi selezionare e modificare. Puoi così impostare, per esempio, l’angolo in basso a sinistra su 75,5° mentre è selezionato il punto in alto a sinistra che si sposterà. Anche qui puoi eseguire calcoli, per esempio “90-14.5”.
 
-Un angolo non viene mostrato se in quel punto si incontra una curva o se si uniscono più di due linee. Il pulsante {{ui:sketch.showMeasurements}} nella barra degli strumenti dello schizzo nasconde gli angoli insieme alle lunghezze.
+Un angolo non viene mostrato se in quel punto si incontra una curva o se si uniscono più di due linee. Il pulsante {{ui:sketch.showMeasurements}} nella barra della vista a sinistra nasconde gli angoli insieme alle lunghezze.
 
 ## Arrotondare o smussare gli angoli
 
@@ -379,6 +379,8 @@ L'albero accanto a una casa, una figura davanti a uno sfondo affollato – dove 
 | [[Shift]] | durante il disegno: aggancia la linea a incrementi di 15°; durante il trascinamento: vincola il movimento a un asse |
 | [[Alt]] | mentre metti o trascini un punto: solo sulla griglia, senza agganciarsi ad angoli e punti medi |
 | cifra, [[<]], [[Tab]], [[Enter]] | durante il disegno: inserisce e conferma lunghezza e angolo della linea successiva |
+| da [[1]] a [[5]] | quando non stai disegnando: sceglie {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} o {{ui:sketch.freehand}}; con {{ui:sketch.select}} e una selezione, [[1]]–[[3]] trasformano in linea retta/angolo, curva o morbido |
+| [[6]], [[7]], [[8]] | quando non stai disegnando: attiva o disattiva {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}} |
 | [[R]] | ruota lo schizzo chiuso di 45° |
 | [[Ctrl]]+[[L]] | blocca o sblocca il contorno selezionato o l’immagine di riferimento |
 | [[N]] | inserisci una nota: il clic successivo la mette nello schizzo |

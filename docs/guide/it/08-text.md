@@ -28,6 +28,8 @@ Puoi applicare smussi e raccordi anche agli spigoli del testo, diritto o curvo; 
 
 ## Caratteri tipografici personalizzati
 
+L’elenco sotto {{ui:prop.font}} mostra ogni carattere con le proprie lettere, usando le parole del tuo testo, così vedi come apparirà prima di sceglierlo. Lo stesso vale per i font nella finestra qui sotto; i font elencati dal tuo computer mostrano il proprio nome con le proprie lettere. Nell’elenco funzionano i tasti freccia e [[Enter]], e premendo una lettera salti al font successivo che inizia con quella lettera.
+
 Oltre agli otto caratteri inclusi puoi usare qualsiasi font personalizzato: un file dal tuo computer oppure, in Chrome ed Edge, un font installato nel sistema. Scegli {{ui:font.manage}} in fondo a {{ui:prop.font}}. Si apre la finestra {{ui:font.title}}.
 
 - **{{ui:font.addFile}}** importa un file TrueType (`.ttf`), OpenType (`.otf`) o WOFF (`.woff`). Puoi anche trascinare il file direttamente nella finestra.
