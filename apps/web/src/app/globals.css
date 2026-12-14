@@ -13445,13 +13445,23 @@ html[data-theme="dark"] .name-tag-color-pick {
 /* Centre, edge or pivot for the position fields (#973, Discussion #2698): the label sits above the three choices, which
    would not fit beside it in the panel's width. */
 .name-tag-sides.position-from {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(auto, 1fr));
+  align-items: stretch;
   margin-bottom: 4px;
   font-size: 14px;
 }
 
 .name-tag-sides.position-from > span {
   grid-column: 1 / -1;
+}
+
+/* A long word ("Rotationspunkt") widens its button, two lines make it taller (Antigravity round 2 of #2698). */
+.name-tag-sides.position-from button {
+  height: auto;
+  min-height: 30px;
+  padding: 5px 6px;
+  line-height: 1.15;
+  border-radius: 15px;
 }
 
 /* What a group does when it is resized (Discussion #526): the two choices are long, so they sit under the label and may wrap. */
