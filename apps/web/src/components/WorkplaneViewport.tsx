@@ -8177,10 +8177,10 @@ export function WorkplaneViewport({
   useEffect(() => {
     if (!rulerCoordinateEditing) return;
     const selected = new Set(selectedIds);
-    if (!rulerCoordinateEditing.shapeIds.every((id) => selected.has(id)) || !cornerRulerModel.some((ruler) => ruler.id === rulerCoordinateEditing.rulerId)) {
+    if (!rulerCoordinateEditing.shapeIds.every((id) => selected.has(id)) || !cornerRulerModelRef.current.some((ruler) => ruler.id === rulerCoordinateEditing.rulerId)) {
       setRulerCoordinateEditing(null);
     }
-  }, [cornerRulerModel, rulerCoordinateEditing, selectedIds]);
+  }, [cornerRulerOverlay, rulerCoordinateEditing, selectedIds]);
 
   useEffect(() => {
     if (
@@ -8206,6 +8206,7 @@ export function WorkplaneViewport({
   }, [tapeLengthEditing, tapeModel.segments]);
 
   const removeCornerRuler = useCallback((id: string) => {
+    setRulerCoordinateEditing((edit) => (edit?.rulerId === id ? null : edit));
     storeCornerRulerModel(cornerRulerModelRef.current.filter((ruler) => ruler.id !== id));
   }, [storeCornerRulerModel]);
 

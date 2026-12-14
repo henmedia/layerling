@@ -301,7 +301,7 @@ describe("audit gp2-07: popup ViewCube cleanup, overlay pointer guards, and Esca
     expect(clearTouches).toContain("rightPressRef.current = null;");
 
     expect(source).toContain("!shapes.some((shape) => shape.id === rulerDimensionEditing.rulerId && !shape.hidden)");
-    expect(source).toContain("!cornerRulerModel.some((ruler) => ruler.id === rulerCoordinateEditing.rulerId)");
+    expect(source).toContain("!cornerRulerModelRef.current.some((ruler) => ruler.id === rulerCoordinateEditing.rulerId)");
 
     const secondViewSource = readFileSync(resolve(__dirname, "../../apps/web/src/components/workplane/SecondViewWindow.tsx"), "utf8");
     expect(secondViewSource).toContain('popup.addEventListener("resize", resize);');
