@@ -24,16 +24,17 @@
  * binary STL and as OBJ, 60 boxes with 20 cylinder holes, and so on.
  */
 import { createRequire } from "node:module";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
 const option = (name, fallback) => {
   const index = process.argv.indexOf(`--${name}`);
-  return index >= 0 && process.argv[index + 1] ? process.argv[index + 1] : fallback;
+  const next = index >= 0 ? process.argv[index + 1] : undefined;
+  return next !== undefined && !next.startsWith("--") ? next : fallback;
 };
 const BASE = option("url", "http://localhost:3021").replace(/\/$/, "");
 const TOKEN = option("token", process.env.LAYERLING_MCP_TOKEN ?? "");
@@ -471,6 +472,7 @@ for (const action of ACTIONS.filter((entry) => !ONLY?.length || ONLY.includes(en
       runs.push(await measure(page, () => action.run(data, page)));
       if (session) {
         const { profile } = await session.send("Profiler.stop");
+        mkdirSync(PROFILE_DIR, { recursive: true });
         writeFileSync(join(PROFILE_DIR, `${action.key}-${run + 1}.cpuprofile`), JSON.stringify(profile));
       }
     } catch (error) {
@@ -495,4 +497,7 @@ for (const row of results) {
   const failed = row.runs.find((entry) => entry.error);
   console.log(`| ${row.label} | ${format(row.duration)} | ${format(row.blocked)} | ${format(row.longest)} | ${format(row.lag)} | ${format(row.frameGap)} | ${row.freezes === null ? `failed: ${failed?.error}` : row.freezes ? "yes" : "no"} |`);
 }
-if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ base: BASE, runs: RUNS, date: new Date().toISOString(), results }, null, 2));
+if (JSON_OUT) {
+  mkdirSync(dirname(JSON_OUT), { recursive: true });
+  writeFileSync(JSON_OUT, JSON.stringify({ base: BASE, runs: RUNS, date: new Date().toISOString(), results }, null, 2));
+}

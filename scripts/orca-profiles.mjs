@@ -296,6 +296,7 @@ export function vendorMachines(profilesRoot, vendor) {
   const resolved = new Map();
   const resolve = (name, trail = []) => {
     if (resolved.has(name)) return resolved.get(name);
+    if (trail.includes(name)) throw new Error(`${vendor}: cyclic inherits (${[...trail, name].join(" -> ")})`);
     const own = byName.get(name);
     if (!own) throw new Error(`${vendor}: profile "${name}" not found (${trail.join(" <- ")})`);
     const parent = own.inherits ? resolve(own.inherits, [...trail, name]) : {};

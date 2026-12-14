@@ -97,7 +97,9 @@ try {
       const plate = plateOf(profile);
       const name = model.startsWith(`${label} `) ? model : `${label} ${model}`;
       const known = listed.get(name) ?? listed.get(`${label} ${model.startsWith(`${label} `) ? model.slice(label.length + 1) : model}`);
-      if (plate && known && (known.width !== plate.width || known.depth !== plate.depth || known.height !== plate.height || Boolean(known.round) !== Boolean(plate.round))) {
+      if (!plate) {
+        report.changed.push({ vendor: label, model, from: known ? `${known.width} x ${known.depth} x ${known.height}` : "listed", to: "unreadable plate" });
+      } else if (known && (known.width !== plate.width || known.depth !== plate.depth || known.height !== plate.height || Boolean(known.round) !== Boolean(plate.round))) {
         report.changed.push({ vendor: label, model, from: `${known.width} x ${known.depth} x ${known.height}`, to: `${plate.width} x ${plate.depth} x ${plate.height}` });
       }
     }
