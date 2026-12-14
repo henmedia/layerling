@@ -90,7 +90,7 @@ Tieni premuto [[Alt]] e fai clic sul punto per digitare tu la distanza, per esem
 
 ## Specchiare
 
-{{ui:editor.tool.mirror}} ([[M]], oppure clic destro sulla selezione e scelta del comando) riflette la selezione rispetto a un piano: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} o {{ui:mirror.topBottom}}. Fai clic sulla freccia dell’asse corrispondente. È utile per le parti simmetriche: costruisci una metà, copiala e specchia la copia.
+{{ui:editor.tool.mirror}} ([[M]], oppure clic destro sulla selezione e scelta del comando) riflette la selezione rispetto a un piano: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} o {{ui:mirror.topBottom}}. Fai clic sulla freccia dell’asse corrispondente. È utile per le parti simmetriche: costruisci una metà, copiala e specchia la copia. Ogni coppia di frecce e la sua linea tratteggiata ha il colore del suo asse: rosso per sinistra/destra, verde per davanti/dietro e blu per sopra/sotto.
 
 Con due o più forme selezionate, fai prima clic su una di esse per usarla come riferimento: resta al suo posto e non viene specchiata, mentre le altre forme selezionate si specchiano rispetto al piano passante per il suo centro (passando su una freccia si vede l'anteprima). Un secondo clic sulla stessa forma la rilascia; un clic su un'altra forma selezionata sceglie quella. Una forma bloccata nella selezione fa automaticamente da riferimento.
 

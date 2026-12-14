@@ -31,7 +31,7 @@ For at taste hvor lang den skal være, se [Linjer med tal](#linjer-med-tal).
 > Ethvert punkt, du klikker, lander på det gitter, der er sat under {{ui:inspector.snapGrid}}. Med [[Shift]] holdt kommer 15°-trinnet først: længden går stadig i gittertrin, men enden kan ligge mellem gitterlinjerne.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Klik de to ender af buen.
 Klik et tredje punkt, som buen løber gennem.
 => Indtil det tredje klik følger en forhåndsvisning markøren, og beskeden nævner radius.
@@ -40,7 +40,7 @@ Klik et tredje punkt, som buen løber gennem.
 > Når den er tegnet, er buen almindelig geometri lavet af punkter og kurver: flyt, skær eller slet den som enhver anden linje.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Klik et punkt og træk i den retning linjen skal fortsætte, som med pen-værktøjet i Illustrator eller Inkscape.
 => Jo længere du trækker, jo mere bøjer den.
 => Strækket til det nye punkt bøjer med mens du trækker, så du ser hvad du får.
@@ -48,10 +48,10 @@ Klik et punkt og træk i den retning linjen skal fortsætte, som med pen-værkt�
 > Kommer du fra Tinkercad og bare vil klikke punkter? Tag {{ui:sketch.smooth}}.
 > Det første stykke bøjer kun ved sin begyndelse, hvis du også trækker i det første punkt. Lige klikket går linjen lige ud fra det punkt; vil du bøje den senere, vælger du punktet med {{ui:sketch.select}} og trækker i dets håndtag.
 > Et punkt, du kun klikker på, trækker intet: mellem to klikkede punkter forbliver linjen lige, som i Tinkercad. Dets håndtag vises stadig, så du kan bøje den senere.
-> Med {{ui:sketch.bezierSplit}} slået til i tegnegruppen får nye trukne Bézier-punkter straks delte håndtag: mens du trækker, følger begge symmetrisk med som vanligt, derefter justeres hver side for sig, og layerling husker kontakten.
+> Med {{ui:sketch.bezierSplit}} ([[8]]) slået til i tegnegruppen får nye trukne Bézier-punkter straks delte håndtag: mens du trækker, følger begge symmetrisk med som vanligt, derefter justeres hver side for sig, og layerling husker kontakten.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Klik punkter ét efter ét.
 => Den lægger en flydende sti gennem de punkter du klikker.
 > I de to ender af en åben linje går kurven lige mod næste punkt, så det første og det sidste stykke bøjer mindre end de andre. Vil du bøje et mere, vælger du dets endepunkt med {{ui:sketch.select}} og trækker i dets håndtag. I et lukket omrids bøjer hvert punkt ens.
@@ -142,7 +142,7 @@ Klik på {{ui:sketch.lockOutline}} i bjælken for at låse det valgte omrids, so
 For at frigive det klikker du på hængelåsen i dets hjørne mens det er valgt, eller klikker på {{ui:sketch.unlockOutline}}.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Klik på en sektion for at tilføje et punkt.
 Med {{ui:sketch.select}} tilføjer et dobbeltklik på en linje også et punkt dér.
 Klik på et punkt for at fjerne det.
@@ -259,12 +259,12 @@ Markér punkter og linjer (klik, [[Shift]] og klik, eller træk en ramme om dem)
 
 En konstruktionslinje hjælper dig med at placere punkter uden at blive del af formen. Den tegnes stiplet og tæller aldrig med i omridset: du kan trække den så langt ud over formen du vil, og formen vokser ikke.
 
-- Slå {{ui:sketch.construction}} til i {{ui:sketch.group.draw}}-gruppen. Nye linjer, også dem tastet efter mål, er så konstruktionslinjer. Knap skifter tilbage til normale linjer.
+- Slå {{ui:sketch.construction}} ([[6]]) til i {{ui:sketch.group.draw}}-gruppen. Nye linjer, også dem tastet efter mål, er så konstruktionslinjer. Knap skifter tilbage til normale linjer.
 - En linje du allerede har tegnet bliver til en konstruktionslinje når du klikker den og vælger {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} gør den til en normal linje igen. Det virker også for flere valgte linjer eller en hel markeret form (træk en ramme eller tryk [[Ctrl]]+[[A]]): ét klik omdanner alle valgte linjer i ét fortrydelsestrin.
 - Nye punkter snapper til hvor en konstruktionslinje krydser en anden linje, en blå ring viser det, og til enderne af konstruktionslinjen. Sådan sætter du et hjørne på en midte, i en bestemt afstand fra en kant eller på et kryds, uden at beregne.
 - Nye punkter snapper også til midten af enhver lige linje i skitsen, til centrum af enhver cirkel og afrundet hjørne, og til midterne af siderne på en form der vises underved. Et punkt der trækkes, ignorerer midten af sine egne linjer.
 - En markering, du trækker, griber fat med både sin midte og sine egne punkter: de lander på enderne, hjørnerne og midterne af de andre linjer, på centre af cirkler og andre lukkede omrids, hvor hjælpelinjer krydser, og på hjørnerne af et legeme nedenunder; en blå ring viser hvor. En form, du placerer eller trækker ind fra {{ui:sketch.addShape}}, lander også med sin midte på disse punkter. Hold [[Alt]] nede for kun at følge gitteret.
-- {{ui:sketch.fromMiddle}} i {{ui:sketch.group.draw}}-gruppen tegner en linje fra dens midte: klik først på midten, så på enden, og linjen løber lige langt til den anden side. Midten bliver et punkt for sig selv. Klik på knappen igen for at tegne normale linjer.
+- {{ui:sketch.fromMiddle}} ([[7]]) i {{ui:sketch.group.draw}}-gruppen tegner en linje fra dens midte: klik først på midten, så på enden, og linjen løber lige langt til den anden side. Midten bliver et punkt for sig selv. Klik på knappen igen for at tegne normale linjer.
 - En konstruktionslinje skærer ikke omridset over hvor den krydser det. Ved revolvering kan den ligge til højre for aksen også.
 
 ## Lav en form af det

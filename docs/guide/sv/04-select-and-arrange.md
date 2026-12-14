@@ -90,7 +90,7 @@ Håll [[Alt]] nere och klicka på punkten för att själv skriva in mellanrummet
 
 ## Spegla
 
-{{ui:editor.tool.mirror}} ([[M]], eller högerklicka på markeringen och välj där) spegelvänder markeringen över ett plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} eller {{ui:mirror.topBottom}}. Klicka på motsvarande axelpil. Det är praktiskt för symmetriska delar: bygg ena halvan, kopiera den och spegla kopian.
+{{ui:editor.tool.mirror}} ([[M]], eller högerklicka på markeringen och välj där) spegelvänder markeringen över ett plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} eller {{ui:mirror.topBottom}}. Klicka på motsvarande axelpil. Det är praktiskt för symmetriska delar: bygg ena halvan, kopiera den och spegla kopian. Varje pilpar och dess streckade linje har sin axels färg: röd för vänster/höger, grön för fram/bak och blå för upp/ned.
 
 När två eller flera former är markerade kan du först klicka på en av dem som referens: den står kvar och speglas inte, medan övriga markerade former speglas över planet genom dess mitt (hovring över en pil förhandsvisar resultatet). Ett andra klick på samma form släpper den igen; ett klick på en annan markerad form väljer den i stället. En låst form i markeringen är referens av sig själv.
 

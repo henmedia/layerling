@@ -90,7 +90,7 @@ Podržte [[Alt]] a klikněte na bod, chcete-li mezeru zadat sami, třeba 5 mm: t
 
 ## Zrcadlení
 
-{{ui:editor.tool.mirror}}, [[M]] nebo příkaz v místní nabídce, převrátí výběr podle roviny: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} nebo {{ui:mirror.topBottom}}. Klikněte na odpovídající šipku osy. Pro souměrný díl stačí vytvořit polovinu, zkopírovat ji a kopii zrcadlit.
+{{ui:editor.tool.mirror}}, [[M]] nebo příkaz v místní nabídce, převrátí výběr podle roviny: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} nebo {{ui:mirror.topBottom}}. Klikněte na odpovídající šipku osy. Pro souměrný díl stačí vytvořit polovinu, zkopírovat ji a kopii zrcadlit. Každá dvojice šipek a její čárkovaná čára má barvu své osy: červenou pro vlevo/vpravo, zelenou pro vpředu/vzadu a modrou pro nahoře/dole.
 
 Když jsou vybrané dva nebo více tvarů, klikněte nejprve na jeden z nich jako na referenci: zůstane na místě a nezrcadlí se, zatímco ostatní vybrané tvary se ozrcadlí přes rovinu procházející jeho středem (najetí na šipku zobrazí náhled). Druhé kliknutí na stejný tvar referenci zruší, kliknutí na jiný vybraný tvar vybere ten. Zamčený tvar ve výběru je referencí sám o sobě.
 

@@ -329,7 +329,7 @@ export function MirrorOverlay({
     <div className="mirror-overlay" aria-label={t("aria.mirrorHandles")}>
       <svg className="mirror-guides" width="100%" height="100%" aria-hidden="true">
         {overlay.guides.map((guide) => (
-          <line key={guide.key} x1={guide.x1} y1={guide.y1} x2={guide.x2} y2={guide.y2} />
+          <line key={guide.key} className={`axis-${guide.key}`} x1={guide.x1} y1={guide.y1} x2={guide.x2} y2={guide.y2} />
         ))}
       </svg>
       {overlay.handles.map((handle) => (

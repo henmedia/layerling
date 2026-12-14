@@ -90,7 +90,7 @@ Mantém [[Alt]] premido e clica no ponto para introduzires tu o espaçamento, di
 
 ## Espelhar
 
-{{ui:editor.tool.mirror}} ([[M]], ou clica com o botão direito na seleção e escolhe a opção) inverte a seleção através de um plano: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} ou {{ui:mirror.topBottom}}. Clica na seta do eixo correspondente. Isto é útil para peças simétricas: constróis uma metade, copias e espelhas a cópia.
+{{ui:editor.tool.mirror}} ([[M]], ou clica com o botão direito na seleção e escolhe a opção) inverte a seleção através de um plano: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} ou {{ui:mirror.topBottom}}. Clica na seta do eixo correspondente. Isto é útil para peças simétricas: constróis uma metade, copias e espelhas a cópia. Cada par de setas e a sua linha tracejada têm a cor do seu eixo: vermelho para esquerda/direita, verde para frente/trás e azul para cima/baixo.
 
 Com duas ou mais formas selecionadas, clique primeiro numa delas para a tornar a referência: mantém-se no lugar e não é espelhada, enquanto as outras formas selecionadas são espelhadas pelo plano que passa pelo seu meio (passar o ponteiro sobre uma seta mostra a pré-visualização). Um segundo clique na mesma forma liberta-a; um clique noutra forma selecionada escolhe essa. Uma forma bloqueada na seleção é automaticamente a referência.
 

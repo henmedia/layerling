@@ -31,7 +31,7 @@ För att skriva in hur lång den ska vara, se [Linjer med siffror](#linjer-med-s
 > Varje punkt du klickar hamnar på det fästrutnät som är inställt under {{ui:inspector.snapGrid}}. Med [[Shift]] nedtryckt går steget om 15° före: längden följer fortfarande rutnätsstegen, men ändpunkten kan hamna mellan rutnätslinjerna.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Klicka ut bågens två ändpunkter.
 Klicka ut en tredje punkt som bågen går igenom.
 => Fram till det tredje klicket följer en förhandsgranskning med pekaren, och statusmeddelandet anger radien.
@@ -40,16 +40,16 @@ Klicka ut en tredje punkt som bågen går igenom.
 > När bågen väl är ritad är den vanlig geometri av punkter och kurvor: flytta, dela eller radera den som vilken annan linje som helst.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Klicka på en punkt och dra i den riktning linjen ska fortsätta, som med pennverktyget i Illustrator eller Inkscape.
 => Ju längre du drar, desto mer böjs kurvan.
 => Sträckan till den nya punkten böjer sig samtidigt som du drar, så du ser direkt vad du får.
 > Kommer du från Tinkercad och vill bara klicka ut punkter? Välj {{ui:sketch.smooth}}.
 > Den första sträckan böjs bara i sin startpunkt om du drar även i den första punkten. Med bara ett klick lämnar linjen den punkten rakt; för att böja den senare markerar du punkten med {{ui:sketch.select}} och drar i dess handtag.
-> Med {{ui:sketch.bezierSplit}} påslagen i ritgruppen får nya dragna Bézier-punkter delade handtag direkt: medan du drar kommer båda fortfarande ut symmetriskt, sedan justeras varje sida för sig, och layerling kommer ihåg brytaren.
+> Med {{ui:sketch.bezierSplit}} ([[8]]) påslagen i ritgruppen får nya dragna Bézier-punkter delade handtag direkt: medan du drar kommer båda fortfarande ut symmetriskt, sedan justeras varje sida för sig, och layerling kommer ihåg brytaren.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Klicka ut punkter en efter en.
 => Den lägger en följsam bana genom punkterna du klickar ut.
 > Vid de två ändarna av en öppen linje siktar kurvan rakt mot nästa punkt, så den första och den sista sträckan böjs mindre än övriga. För att böja en av dem mer markerar du ändpunkten med {{ui:sketch.select}} och drar i dess handtag. I en sluten kontur böjer sig varje punkt på samma sätt.
@@ -140,7 +140,7 @@ Klicka på {{ui:sketch.lockOutline}} i listen för att låsa den markerade kontu
 För att frigöra den klickar du på hänglåset i dess hörn medan den är markerad, eller klickar på {{ui:sketch.unlockOutline}}.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Klicka på en sträcka för att lägga till en punkt.
 Med {{ui:sketch.select}} lägger ett dubbelklick på en linje också till en punkt där.
 Klicka på en punkt för att ta bort den.
@@ -257,12 +257,12 @@ Markera punkter och linjer (klicka, [[Shift]] och klicka, eller dra en ram runt 
 
 En konstruktionslinje hjälper dig att placera punkter utan att bli en del av kroppen. Den ritas streckad och räknas aldrig som kontur: du kan dra ut den så långt utanför formen du vill utan att kroppen växer.
 
-- Slå på {{ui:sketch.construction}} i gruppen {{ui:sketch.group.draw}}. Nya linjer, även de som skrivs in med mått, blir då konstruktionslinjer. Knappen växlar tillbaka till vanliga linjer.
+- Slå på {{ui:sketch.construction}} ([[6]]) i gruppen {{ui:sketch.group.draw}}. Nya linjer, även de som skrivs in med mått, blir då konstruktionslinjer. Knappen växlar tillbaka till vanliga linjer.
 - En linje du redan ritat blir en konstruktionslinje när du klickar på den och väljer {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} gör den till en vanlig linje igen. Det fungerar även för flera markerade linjer eller en hel markerad form (dra en ram eller tryck [[Ctrl]]+[[A]]): ett klick ändrar alla markerade linjer i ett enda ångrasteg.
 - Nya punkter fäster där en konstruktionslinje korsar en annan linje – en blå ring visar det – och mot konstruktionslinjens ändpunkter. Så sätter du ett hörn på en mittpunkt, på ett bestämt avstånd från en kant eller i en korsning, utan att räkna.
 - Nya punkter fäster även mot mitten av varje rak linje i skissen, mot centrum av varje cirkel och avrundat hörn samt mot sidornas mittpunkter på en kropp som skymtar under. En punkt som dras bortser från mitten av sina egna linjer.
 - En markering som du drar fäster med både sin mitt och sina egna punkter: de hamnar på ändpunkter, hörn och mittpunkter hos övriga linjer, på centrum hos cirklar och andra slutna konturer, där konstruktionslinjer korsas och på hörnen hos en kropp undertill; en blå ring visar var. En form som placeras eller dras in från {{ui:sketch.addShape}} hamnar också med sin mitt på dessa punkter. Håll ned [[Alt]] för att bara följa rutnätet.
-- {{ui:sketch.fromMiddle}} i gruppen {{ui:sketch.group.draw}} ritar en linje från dess mitt: klicka i mitten först och sedan i ändpunkten, så löper linjen lika långt åt andra hållet. Mitten blir en egen punkt. Klicka på knappen igen för att rita vanliga linjer.
+- {{ui:sketch.fromMiddle}} ([[7]]) i gruppen {{ui:sketch.group.draw}} ritar en linje från dess mitt: klicka i mitten först och sedan i ändpunkten, så löper linjen lika långt åt andra hållet. Mitten blir en egen punkt. Klicka på knappen igen för att rita vanliga linjer.
 - En konstruktionslinje skär inte sönder konturen där den korsar den. Vid rotation får den även ligga till höger om axeln.
 
 ## Göra en kropp av skissen

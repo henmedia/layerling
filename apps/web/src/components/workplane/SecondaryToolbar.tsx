@@ -2036,7 +2036,7 @@ export function SecondaryToolbar({
                     <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "line" ? "active" : ""}`} type="button" aria-label={t("sketch.line")} title={`${t("sketch.line")} (${comboLabel(COMMAND_SHORTCUTS["sketch-line"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-line"]} onClick={() => onSketchTool("line")}>
                       <SketchReferenceIcon name="line" />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "arc" ? "active" : ""}`} type="button" aria-label={t("sketch.arc")} title={t("status.sketchTool.arc")} onClick={() => onSketchTool("arc")}>
+                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "arc" ? "active" : ""}`} type="button" aria-label={t("sketch.arc")} title={`${t("status.sketchTool.arc")} (${comboLabel(COMMAND_SHORTCUTS["sketch-arc"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-arc"]} onClick={() => onSketchTool("arc")}>
                       <SketchReferenceIcon name="arc" />
                     </button>
                     <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "bezier" ? "active" : ""}`} type="button" aria-label={t("sketch.bezier")} title={`${t("sketch.bezier")} (${comboLabel(COMMAND_SHORTCUTS["sketch-bezier"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-bezier"]} onClick={() => onSketchTool("bezier")}>
@@ -2045,16 +2045,16 @@ export function SecondaryToolbar({
                     <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "smooth" ? "active" : ""}`} type="button" aria-label={t("sketch.smooth")} title={`${t("sketch.smooth")} (${comboLabel(COMMAND_SHORTCUTS["sketch-smooth"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-smooth"]} onClick={() => onSketchTool("smooth")}>
                       <SketchReferenceIcon name="smooth" />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "freehand" ? "active" : ""}`} type="button" aria-label={t("sketch.freehand")} title={`${t("status.sketchTool.freehand")} (5)`} aria-keyshortcuts="5" onClick={() => onSketchTool("freehand")}>
+                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "freehand" ? "active" : ""}`} type="button" aria-label={t("sketch.freehand")} title={`${t("status.sketchTool.freehand")} (${comboLabel(COMMAND_SHORTCUTS["sketch-freehand"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-freehand"]} onClick={() => onSketchTool("freehand")}>
                       <SketchReferenceIcon name="freehand" />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon sketch-construction-toggle ${sketchConstruction ? "active" : ""}`} type="button" aria-pressed={Boolean(sketchConstruction)} aria-label={t("sketch.construction")} title={t("sketch.constructionHint")} onClick={onSketchConstruction}>
+                    <button className={`toolbar-icon sketch-tool-icon sketch-construction-toggle ${sketchConstruction ? "active" : ""}`} type="button" aria-pressed={Boolean(sketchConstruction)} aria-label={t("sketch.construction")} title={`${t("sketch.constructionHint")} (${comboLabel(COMMAND_SHORTCUTS["sketch-construction"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-construction"]} onClick={onSketchConstruction}>
                       <ToolbarConstructionLineIcon />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon sketch-from-middle-toggle ${sketchFromMiddle ? "active" : ""}`} type="button" aria-pressed={Boolean(sketchFromMiddle)} aria-label={t("sketch.fromMiddle")} title={t("sketch.fromMiddleHint")} onClick={onSketchFromMiddle}>
+                    <button className={`toolbar-icon sketch-tool-icon sketch-from-middle-toggle ${sketchFromMiddle ? "active" : ""}`} type="button" aria-pressed={Boolean(sketchFromMiddle)} aria-label={t("sketch.fromMiddle")} title={`${t("sketch.fromMiddleHint")} (${comboLabel(COMMAND_SHORTCUTS["sketch-from-middle"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-from-middle"]} onClick={onSketchFromMiddle}>
                       <ToolbarMiddleLineIcon />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon sketch-bezier-split-toggle ${sketchBezierSplit ? "active" : ""}`} type="button" aria-pressed={Boolean(sketchBezierSplit)} aria-label={t("sketch.bezierSplit")} title={t("sketch.bezierSplitHint")} onClick={onSketchBezierSplit}>
+                    <button className={`toolbar-icon sketch-tool-icon sketch-bezier-split-toggle ${sketchBezierSplit ? "active" : ""}`} type="button" aria-pressed={Boolean(sketchBezierSplit)} aria-label={t("sketch.bezierSplit")} title={`${t("sketch.bezierSplitHint")} (${comboLabel(COMMAND_SHORTCUTS["sketch-bezier-split"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-bezier-split"]} onClick={onSketchBezierSplit}>
                       <Split />
                     </button>
                     {onSketchImportSvg ? (
@@ -2193,7 +2193,7 @@ export function SecondaryToolbar({
                     >
                       <SketchReferenceIcon name="image" />
                     </button>
-                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "refine" ? "active" : ""}`} type="button" aria-label={t("sketch.refine")} title={`${t("sketch.refine")} (${comboLabel(COMMAND_SHORTCUTS["sketch-refine"])})`} aria-keyshortcuts={COMMAND_SHORTCUTS["sketch-refine"]} onClick={() => onSketchTool("refine")}>
+                    <button className={`toolbar-icon sketch-tool-icon ${sketchTool === "refine" ? "active" : ""}`} type="button" aria-label={t("sketch.refine")} title={t("sketch.refine")} onClick={() => onSketchTool("refine")}>
                       <SketchReferenceIcon name="refine" />
                     </button>
                     <button

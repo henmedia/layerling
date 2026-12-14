@@ -90,7 +90,7 @@ Tahan [[Alt]] dan klik titik itu untuk menaip jaraknya sendiri, katakan 5 mm: be
 
 ## Mencerminkan
 
-{{ui:editor.tool.mirror}} ([[M]], atau klik kanan pilihan dan pilihnya) membalikkan pilihan merentasi satah: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} atau {{ui:mirror.topBottom}}. Klik anak panah paksi yang sepadan. Ini sangat berguna untuk bahagian simetri: bina satu separuh, salin dan cerminkan salinan itu.
+{{ui:editor.tool.mirror}} ([[M]], atau klik kanan pilihan dan pilihnya) membalikkan pilihan merentasi satah: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} atau {{ui:mirror.topBottom}}. Klik anak panah paksi yang sepadan. Ini sangat berguna untuk bahagian simetri: bina satu separuh, salin dan cerminkan salinan itu. Setiap pasangan anak panah dan garis putus-putusnya berwarna paksinya: merah untuk kiri/kanan, hijau untuk depan/belakang dan biru untuk atas/bawah.
 
 Apabila dua atau lebih bentuk dipilih, klik satu daripadanya dahulu untuk menjadikannya rujukan: ia kekal di tempatnya dan tidak dicerminkan, manakala bentuk pilihan lain dicerminkan merentasi satah melalui tengahnya (mengarahkan penunjuk pada anak panah memaparkan pratonton). Klik kali kedua pada bentuk yang sama melepaskannya semula; klik pada bentuk pilihan lain memilih yang itu. Bentuk berkunci dalam pilihan menjadi rujukan dengan sendirinya.
 

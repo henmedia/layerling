@@ -90,7 +90,7 @@ Houd [[Alt]] ingedrukt en klik op de punt om de tussenruimte zelf in te typen, b
 
 ## Spiegelen
 
-{{ui:editor.tool.mirror}} ([[M]], of klik met rechts op de selectie en kies het) klapt de selectie om over een vlak: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} of {{ui:mirror.topBottom}}. Klik op de bijbehorende aspijl. Dat is handig voor symmetrische onderdelen: bouw één helft, kopieer die en spiegel de kopie.
+{{ui:editor.tool.mirror}} ([[M]], of klik met rechts op de selectie en kies het) klapt de selectie om over een vlak: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} of {{ui:mirror.topBottom}}. Klik op de bijbehorende aspijl. Dat is handig voor symmetrische onderdelen: bouw één helft, kopieer die en spiegel de kopie. Elk paar pijlen en de stippellijn ervan heeft de kleur van zijn as: rood voor links/rechts, groen voor voor/achter en blauw voor boven/onder.
 
 Zijn er twee of meer vormen geselecteerd, klik er dan eerst één aan als referentie: die blijft op haar plaats en wordt niet gespiegeld, terwijl de andere geselecteerde vormen worden gespiegeld over het vlak door haar midden (aanwijzen van een pijl toont het voorbeeld). Een tweede klik op dezelfde vorm laat haar weer los; een klik op een andere geselecteerde vorm kiest die. Een vergrendelde vorm in de selectie is vanzelf de referentie.
 

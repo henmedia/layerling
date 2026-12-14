@@ -82,8 +82,14 @@ import { canSplitSketchPoint } from "@/lib/sketchSmoothHandles";
 
 export type { SketchPrimitive } from "@/lib/sketchPrimitives";
 export type SketchTool = "line" | "arc" | "bezier" | "smooth" | "freehand" | SketchPrimitive | "select" | "refine" | "erase" | "measure";
-/** The keys 1 to 4 and the drawing tool each picks, in the order of the tools on the left (#347). */
-export const SKETCH_TOOL_KEYS: Readonly<Record<string, SketchTool>> = { "1": "line", "2": "bezier", "3": "smooth", "4": "refine", "5": "freehand" };
+/**
+ * The keys 1 to 5 and the drawing tool each picks, in the order of the Draw group (#347; the Arc between Line and Bezier
+ * since Discussion #2679, which moved Bezier, Smooth Curve and Freehand one key on and left Add or Remove Points without).
+ */
+export const SKETCH_TOOL_KEYS: Readonly<Record<string, SketchTool>> = { "1": "line", "2": "arc", "3": "bezier", "4": "smooth", "5": "freehand" };
+/** The switches after the tools in the Draw group, on the keys 6 to 8 that go on from there (Discussion #2679). */
+export type SketchDrawSwitch = "construction" | "fromMiddle" | "bezierSplit";
+export const SKETCH_SWITCH_KEYS: Readonly<Record<string, SketchDrawSwitch>> = { "6": "construction", "7": "fromMiddle", "8": "bezierSplit" };
 /** With the Select tool and something selected, the same keys change it instead (#347): 1 straight / corner, 2 curve, 3 smooth. */
 export const SKETCH_EDIT_KEYS: Readonly<Record<string, "straight" | "curve" | "smooth">> = { "1": "straight", "2": "curve", "3": "smooth" };
 export type { SketchSelection } from "@/lib/sketchSelection";
@@ -151,8 +157,10 @@ type SketchWorkspaceProps = {
   onToggleOutlineLock?: () => void;
   onTransformPoints: (points: SketchPoint[], message?: string, keyRunKey?: string) => void;
   onMoveHandle: (id: string, handle: "in" | "out", point: { x: number; z: number }, keyRunKey?: string) => void;
-  /** The keys 1 to 4 pick Line, Bezier, Smooth Curve and Add or Remove Points, as in Tinkercad (#347). */
+  /** The keys 1 to 5 pick the drawing tools in the order of the Draw group (SKETCH_TOOL_KEYS, #347, #2679). */
   onSelectTool?: (tool: SketchTool) => void;
+  /** The keys 6 to 8 turn the Draw group's switches on and off (SKETCH_SWITCH_KEYS, #2679). */
+  onToggleDrawSwitch?: (option: SketchDrawSwitch) => void;
   onInsertPoint: (segmentId: string, point: { x: number; z: number }, amount: number) => void;
   onSetPointMode: (id: string, mode: "corner" | "smooth" | "split") => void;
   /** Several points at once, one undo step: the keys 1 and 3 (#347), and Split handles (#2530). */
@@ -898,6 +906,7 @@ export function SketchWorkspace({
   onTransformPoints,
   onMoveHandle,
   onSelectTool,
+  onToggleDrawSwitch,
   onInsertPoint,
   onSetPointMode,
   onSetPointsMode,
@@ -2573,10 +2582,14 @@ export function SketchWorkspace({
       } else if (!activePoint && !pointerAction && SKETCH_EDIT_KEYS[toolDigit] && editSelectionByKey(SKETCH_EDIT_KEYS[toolDigit])) {
         event.preventDefault();
       } else if (onSelectTool && !activePoint && !pointerAction && SKETCH_TOOL_KEYS[toolDigit]) {
-        // 1 to 4 pick the drawing tools, as in Tinkercad (#347). While a line is being drawn the digits
-        // are its length (above), so they only come here when no line is in progress.
+        // 1 to 5 pick the drawing tools in the order of the Draw group (#347, #2679). While a line is being drawn
+        // the digits are its length (above), so they only come here when no line is in progress.
         event.preventDefault();
         onSelectTool(SKETCH_TOOL_KEYS[toolDigit]);
+      } else if (onToggleDrawSwitch && !activePoint && !pointerAction && SKETCH_SWITCH_KEYS[toolDigit]) {
+        // 6 to 8 go on along the Draw group to its switches: Construction, From the middle, Split handles (#2679).
+        event.preventDefault();
+        onToggleDrawSwitch(SKETCH_SWITCH_KEYS[toolDigit]);
       } else if (keyboardDrawingOrigin && ARROW_KEYS.has(event.key)) {
         // While a drawing tool has a pending next point, arrow keys steer the drawing cursor by the grid step
         // (Shift = larger step, Alt = fine step), and Enter places the point there (#2526).
@@ -2624,7 +2637,7 @@ export function SketchWorkspace({
       window.removeEventListener("keyup", handleKeyUp);
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- editSelectionByKey and pickArcPoint are rebuilt from sketch state, which is listed
-  }, [activePoint, arcPicks, cruisePrimitive, focusSelection, onAddArc, onMoveHandle, onPlanePoint, onSetPointMode, onSetPointsMode, onCurveSegment, onCurveSegments, onStraightenSegment, onStraightenSegments, selectedLines, selectedCornerIds, canCurveLines, canStraightenLines, onSelectTool, onTransformPoints, onUpdateImage, pendingMeasurementStart, pointerAction, profile, reach.halfDepth, reach.halfWidth, screenUnit, chooseSnap, resetView, selected, selectedHandle, snap, tool, typedLine, workspace.customSnapGrids, workspace.depth, workspace.gridMajorInterval, workspace.units, workspace.width, board.depth, board.width]);
+  }, [activePoint, arcPicks, cruisePrimitive, focusSelection, onAddArc, onMoveHandle, onPlanePoint, onSetPointMode, onSetPointsMode, onCurveSegment, onCurveSegments, onStraightenSegment, onStraightenSegments, selectedLines, selectedCornerIds, canCurveLines, canStraightenLines, onSelectTool, onToggleDrawSwitch, onTransformPoints, onUpdateImage, pendingMeasurementStart, pointerAction, profile, reach.halfDepth, reach.halfWidth, screenUnit, chooseSnap, resetView, selected, selectedHandle, snap, tool, typedLine, workspace.customSnapGrids, workspace.depth, workspace.gridMajorInterval, workspace.units, workspace.width, board.depth, board.width]);
 
   const beginEntityDrag = (event: ReactPointerEvent<SVGElement>, action: PointerAction) => {
     if (event.button !== 0) return;

@@ -92,7 +92,7 @@ Hold [[Alt]] nede og klik på punktet for selv at indtaste mellemrummet, fx 5 mm
 
 ## Spejling
 
-{{ui:editor.tool.mirror}} ([[M]], eller højreklik på markeringen og vælg den) vender markeringen over et plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} eller {{ui:mirror.topBottom}}. Klik den tilsvarende akse-pil. Det er handy for symmetriske dele: byg én halvdel, kopier den og spejl kopien.
+{{ui:editor.tool.mirror}} ([[M]], eller højreklik på markeringen og vælg den) vender markeringen over et plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} eller {{ui:mirror.topBottom}}. Klik den tilsvarende akse-pil. Det er handy for symmetriske dele: byg én halvdel, kopier den og spejl kopien. Hvert pilepar og dets stiplede linje har sin akses farve: rød for venstre/højre, grøn for for/bag og blå for op/ned.
 
 Når to eller flere former er valgt, kan du først klikke på en af dem som reference: den bliver stående og spejles ikke, mens de øvrige valgte former spejles over planet gennem dens midte (at pege på en pil viser forhåndsvisningen). Et nyt klik på den samme form slipper den igen; et klik på en anden valgt form vælger den i stedet. En låst form i markeringen er automatisk reference.
 

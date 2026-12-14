@@ -31,7 +31,7 @@ Uzunluğun kaç olacağını yazmak için bkz. [Sayılarla çizgiler](#lines-by-
 > Tıkladığınız her nokta {{ui:inspector.snapGrid}} altında ayarlanan yakalama ızgarasına oturur. [[Shift]] basılı tutulduğunda 15° adımı önceliklidir: uzunluk yine ızgara adımlarıyla ilerler ancak uç nokta ızgara çizgilerinin arasında kalabilir.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Yayın iki ucuna tıklayın.
 Yayın içinden geçeceği üçüncü bir noktaya tıklayın.
 => Bu üçüncü tıklamaya kadar işaretçiyi bir önizleme takip eder ve mesajda yarıçap belirtilir.
@@ -40,7 +40,7 @@ Yayın içinden geçeceği üçüncü bir noktaya tıklayın.
 > Çizildikten sonra yay, noktalardan ve eğrilerden oluşan sıradan bir geometridir: diğer herhangi bir çizgi gibi taşıyabilir, kesebilir veya silebilirsiniz.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Bir noktaya tıklayın ve Illustrator veya Inkscape'teki kalem aracında olduğu gibi çizginin devam etmesi gereken yöne doğru sürükleyin.
 => Ne kadar uzağa sürükerseniz o kadar çok bükülür.
 => Siz sürüklerken yeni noktaya giden bölüm de bükülür; böylece ne elde edeceğinizi görürsünüz.
@@ -48,10 +48,10 @@ Bir noktaya tıklayın ve Illustrator veya Inkscape'teki kalem aracında olduğu
 > Tinkercad'den geliyorsanız ve yalnızca noktalara tıklamak istiyorsanız {{ui:sketch.smooth}} aracını kullanın.
 > İlk bölüm, yalnızca ilk noktada da sürüklerseniz başlangıcından itibaren bükülür. Yalnızca tıklarsanız çizgi o noktadan düz çıkar; sonradan bükmek için noktayı {{ui:sketch.select}} ile seçin ve tutamacını sürükleyin.
 > Yalnızca tıkladığınız bir nokta hiçbir şeyi çekmez: Tinkercad'de olduğu gibi iki tıklanmış nokta arasında çizgi düz kalır. Tutamaçları yine de gösterilir, böylece sonradan bükebilirsiniz.
-> Çizim grubunda {{ui:sketch.bezierSplit}} açıkken sürükleyerek yerleştirilen yeni Bézier noktaları doğrudan ayrık tutamaçlarla oluşur: sürüklerken her iki tutamaç yine simetrik uzar, ardından her taraf ayrı ayrı ayarlanır ve layerling bu anahtarı hatırlar.
+> Çizim grubunda {{ui:sketch.bezierSplit}} ([[8]]) açıkken sürükleyerek yerleştirilen yeni Bézier noktaları doğrudan ayrık tutamaçlarla oluşur: sürüklerken her iki tutamaç yine simetrik uzar, ardından her taraf ayrı ayrı ayarlanır ve layerling bu anahtarı hatırlar.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Noktalara birbiri ardına tıklayın.
 => Tıkladığınız noktalardan akıcı bir yol geçirir.
 > Açık bir çizginin iki ucunda eğri doğrudan bir sonraki noktaya yönelir, bu nedenle ilk ve son bölüm diğerlerinden daha az bükülür. Birini daha fazla bükmek için uç noktasını {{ui:sketch.select}} ile seçip tutamacını sürükleyin. Kapalı bir dış hatta her nokta aynı şekilde bükülür.
@@ -142,7 +142,7 @@ Seçili dış hattı, 3B düzenleyicideki kilitli bir gövde gibi kilitlemek iç
 Kilidini açmak için seçiliyken köşesindeki asma kilide tıklayın veya {{ui:sketch.unlockOutline}} düğmesine tıklayın.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Bir nokta eklemek için bir bölüme tıklayın.
 {{ui:sketch.select}} ile bir çizgiye çift tıklamak da oraya bir nokta ekler.
 Kaldırmak için bir noktaya tıklayın.
@@ -259,12 +259,12 @@ Noktaları ve çizgileri seçin (tıklayın, [[Shift]] ile tıklayın veya etraf
 
 Yardımcı çizgi, gövdenin bir parçası olmadan noktaları yerleştirmenize yardımcı olur. Kesikli olarak çizilir ve hiçbir zaman dış hat olarak sayılmaz: Şeklin ötesine istediğiniz kadar uzatabilirsiniz, gövde büyümez.
 
-- {{ui:sketch.group.draw}} grubunda {{ui:sketch.construction}} düğmesini açın. Ölçü girerek oluşturduklarınız da dahil olmak üzere yeni çizgiler artık yardımcı çizgi olur. Düğmeye tekrar basıldığında normal çizgilere dönülür.
+- {{ui:sketch.group.draw}} grubunda {{ui:sketch.construction}} ([[6]]) düğmesini açın. Ölçü girerek oluşturduklarınız da dahil olmak üzere yeni çizgiler artık yardımcı çizgi olur. Düğmeye tekrar basıldığında normal çizgilere dönülür.
 - Önceden çizdiğiniz bir çizgiye tıklayıp {{ui:sketch.makeConstruction}} seçeneğini seçtiğinizde o çizgi yardımcı çizgiye dönüşür. {{ui:sketch.makeSolid}} ise onu yeniden normal çizgi yapar. Bu özellik birden fazla seçili çizgi veya tüm bir seçili şekil için de çalışır (çerçeve çek veya [[Ctrl]]+[[A]] tuşlarına bas): tek tıklama tüm seçili çizgileri tek bir geri alma adımında dönüştürür.
 - Yeni noktalar, bir yardımcı çizginin başka bir çizgiyle kesiştiği yere (bunu mavi bir halka gösterir) ve yardımcı çizginin uçlarına yakalanır. Böylece bir köşeyi hesaplama yapmadan bir orta noktaya, bir kenardan sabit bir uzaklığa veya bir kesişime yerleştirebilirsiniz.
 - Yeni noktalar ayrıca eskizdeki her düz çizginin orta noktasına, her dairenin ve yuvarlatılmış köşenin merkezine ve altta gösterilen gövdenin kenarlarının orta noktalarına da yakalanır. Sürüklenen bir nokta, kendi çizgilerinin orta noktasını yok sayar.
 - Sürüklediğiniz bir seçim, hem orta noktasından hem de kendi noktalarından yakalanır: diğer çizgilerin uçlarına, köşelerine ve orta noktalarına, dairelerin ve diğer kapalı dış hatların merkezlerine, yardımcı çizgilerin kesiştiği yerlere ve alttaki gövdenin köşelerine oturur; mavi bir halka tam konumu gösterir. {{ui:sketch.addShape}} içinden yerleştirilen veya sürüklenen bir şekil de bu noktalara orta noktasından oturur. Yalnızca ızgaraya bağlı kalmak için [[Alt]] tuşunu basılı tutun.
-- {{ui:sketch.group.draw}} grubundaki {{ui:sketch.fromMiddle}}, bir çizgiyi orta noktasından çizmenizi sağlar: Önce orta noktaya, ardından uca tıklayın; çizgi diğer tarafa da aynı uzunlukta uzanır. Orta nokta kendi başına bir nokta haline gelir. Normal çizgiler çizmek için düğmeye yeniden tıklayın.
+- {{ui:sketch.group.draw}} grubundaki {{ui:sketch.fromMiddle}} ([[7]]), bir çizgiyi orta noktasından çizmenizi sağlar: Önce orta noktaya, ardından uca tıklayın; çizgi diğer tarafa da aynı uzunlukta uzanır. Orta nokta kendi başına bir nokta haline gelir. Normal çizgiler çizmek için düğmeye yeniden tıklayın.
 - Bir yardımcı çizgi, dış hattı kestiği yerden bölmez. Döndürme işleminde eksenin sağında da bulunabilir.
 
 ## Eskizden gövde oluşturma

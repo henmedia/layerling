@@ -31,7 +31,7 @@ Ha begépelnéd, milyen hosszú legyen, lásd [Vonalak számokkal](#vonalak-szam
 > Minden pont, amelyre kattintasz, a {{ui:inspector.snapGrid}} alatt beállított rácsra kerül. Nyomva tartott [[Shift]] mellett a 15°-os lépés az első: a hossz továbbra is rácslépésekben nő, a vég azonban a rácsvonalak közé is eshet.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Kattints az ív két végére.
 Kattints egy harmadik pontra, amelyen az ív átfut.
 => A harmadik kattintásig előnézet követi a mutatót, az üzenet pedig megadja a sugarat.
@@ -40,7 +40,7 @@ Az [[Esc]] elveti az eddig kattintott pontokat, és visszatér a {{ui:sketch.sel
 > Ha elkészült, az ív pontokból és görbékből álló közönséges geometria: mozgasd, vágd vagy töröld, mint bármely más vonalat.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Kattints egy pontra, és húzd abba az irányba, amerre a vonalnak folytatódnia kell, mint az Illustrator vagy az Inkscape tolleszközével.
 => Minél messzebbre húzod, annál jobban hajlik.
 => Az új pontig tartó szakasz húzás közben vele hajlik, így látod, mit kapsz.
@@ -48,10 +48,10 @@ Kattints egy pontra, és húzd abba az irányba, amerre a vonalnak folytatódnia
 > A Tinkercadből jössz, és csak pontokra kattintanál? Használd a {{ui:sketch.smooth}} eszközt.
 > Az első szakasz csak akkor hajlik az elején, ha az első pontnál is húzol. Ha csak rákattintasz, a vonal egyenesen indul belőle; ha később hajlítanád meg, jelöld ki a pontot a {{ui:sketch.select}} eszközzel, és húzd a fogantyúját.
 > Egy olyan pont, amelyre csak kattintasz, semmit sem húz: két kattintott pont között a vonal egyenes marad, mint a Tinkercadben. A fogantyúi azért megjelennek, így később meghajlíthatod.
-> Ha a Rajzolás csoportban be van kapcsolva a {{ui:sketch.bezierSplit}}, az újonnan húzott Bézier-pontok rögtön szétválasztott fogantyúkat kapnak: húzás közben még mindkettő szimmetrikusan nyúlik ki, utána mindkét oldal külön állítható, és a layerling megjegyzi a kapcsolót.
+> Ha a Rajzolás csoportban be van kapcsolva a {{ui:sketch.bezierSplit}} ([[8]]), az újonnan húzott Bézier-pontok rögtön szétválasztott fogantyúkat kapnak: húzás közben még mindkettő szimmetrikusan nyúlik ki, utána mindkét oldal külön állítható, és a layerling megjegyzi a kapcsolót.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Kattints egymás után pontokra.
 => Folyamatos útvonalat fektet a kattintott pontokon át.
 > Egy nyitott vonal két végén a görbe egyenesen a következő pont felé tart, ezért az első és az utolsó szakasz kevésbé hajlik, mint a többi. Ha valamelyiket jobban hajlítanád, jelöld ki a végpontját a {{ui:sketch.select}} eszközzel, és húzd a fogantyúját. Zárt körvonalban minden pont egyformán hajlik.
@@ -142,7 +142,7 @@ Kattints a sávban a {{ui:sketch.lockOutline}} gombra a kijelölt körvonal zár
 A feloldáshoz kattints a sarkában lévő lakatra, amíg ki van jelölve, vagy kattints a {{ui:sketch.unlockOutline}} gombra.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Kattints egy szakaszra pont hozzáadásához.
 A {{ui:sketch.select}} eszközzel egy vonalra duplán kattintva is pont kerül oda.
 Kattints egy pontra az eltávolításához.
@@ -259,12 +259,12 @@ Jelölj ki pontokat és vonalakat (kattintással, [[Shift]]+kattintással vagy k
 
 A segédvonal segít a pontok elhelyezésében anélkül, hogy a test része lenne. Szaggatottan rajzolódik, és sosem számít körvonalnak: akármilyen messzire túlhúzhatod az alakzaton, a test nem nő.
 
-- Kapcsold be a {{ui:sketch.group.draw}} csoportban a {{ui:sketch.construction}} gombot. Az új vonalak, a méret szerint begépeltek is, ezután segédvonalak lesznek. A gomb visszavált a normál vonalakra.
+- Kapcsold be a {{ui:sketch.group.draw}} csoportban a {{ui:sketch.construction}} ([[6]]) gombot. Az új vonalak, a méret szerint begépeltek is, ezután segédvonalak lesznek. A gomb visszavált a normál vonalakra.
 - Egy már megrajzolt vonal akkor lesz segédvonal, ha rákattintasz, és a {{ui:sketch.makeConstruction}} lehetőséget választod. A {{ui:sketch.makeSolid}} újra normál vonallá teszi. Ez több kijelölt vonalra vagy egy teljes kijelölt alakzatra is működik (húzz keretet vagy nyomd meg a [[Ctrl]]+[[A]] billentyűt): egy kattintás egyetlen visszavonási lépésben átalakítja az összes kijelölt vonalat.
 - Az új pontok oda illeszkednek, ahol egy segédvonal keresztez egy másik vonalat – ezt egy kék gyűrű jelzi –, valamint a segédvonal végeihez. Így tehetsz egy sarkot egy felezőpontra, egy éltől adott távolságra vagy egy kereszteződésre, számolás nélkül.
 - Az új pontok a vázlat minden egyenes vonalának felezőpontjához, minden kör és lekerekített sarok középpontjához, valamint az alul látható test oldalainak felezőpontjaihoz is illeszkednek. Egy éppen húzott pont figyelmen kívül hagyja a saját vonalai felezőpontját.
 - Egy húzott kijelölés a közepével és a saját pontjaival is illeszkedik: a többi vonal végére, sarkára és felezőpontjára, körök és más zárt körvonalak középpontjára, segédvonalak kereszteződésére, valamint egy alatta lévő test sarkaira esik; kék gyűrű mutatja, hová. A {{ui:sketch.addShape}} menüből vitt vagy behúzott alakzat a közepével szintén ezekre a pontokra illeszkedik. Tartsd nyomva az [[Alt]] billentyűt, ha csak a rácson maradnál.
-- A(z) {{ui:sketch.fromMiddle}} a(z) {{ui:sketch.group.draw}} csoportban a közepétől rajzol egy vonalat: előbb a közepére kattints, majd a végére, és a vonal ugyanakkora hosszan fut a másik oldalra is. A közép saját pont lesz. Kattints újra a gombra, hogy normál vonalakat rajzolj.
+- A(z) {{ui:sketch.fromMiddle}} ([[7]]) a(z) {{ui:sketch.group.draw}} csoportban a közepétől rajzol egy vonalat: előbb a közepére kattints, majd a végére, és a vonal ugyanakkora hosszan fut a másik oldalra is. A közép saját pont lesz. Kattints újra a gombra, hogy normál vonalakat rajzolj.
 - A segédvonal nem vágja szét a körvonalat ott, ahol keresztezi. Forgatásnál a tengelytől jobbra is lehet.
 
 ## Test készítése belőle

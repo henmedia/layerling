@@ -31,7 +31,7 @@ Wie lang sie werden soll und in welchem Winkel, kannst du auch eintippen, siehe 
 > Jeder Punkt, den du anklickst, landet auf dem Raster, das unter {{ui:inspector.snapGrid}} eingestellt ist. Mit gehaltener [[Umschalt]]-Taste geht der 15°-Schritt vor: Die Länge zählt weiter in Rasterschritten, das Ende kann aber zwischen den Rasterlinien liegen.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Die beiden Enden des Bogens anklicken.
 Einen dritten Punkt anklicken, durch den der Bogen laufen soll.
 => Bis zu diesem dritten Klick folgt eine Vorschau dem Zeiger, und die Meldung nennt den Radius.
@@ -40,7 +40,7 @@ Einen dritten Punkt anklicken, durch den der Bogen laufen soll.
 > Danach ist der Bogen gewöhnliche Geometrie aus Punkten und Kurven: verschieben, teilen oder radieren wie jede andere Linie.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Punkt anklicken und ziehen, und zwar in die Richtung, in der die Linie weiterlaufen soll, wie mit dem Zeichenstift in Illustrator oder Inkscape.
 => Je weiter du ziehst, desto stärker biegt sie sich.
 => Der Abschnitt zum neuen Punkt biegt sich schon während des Ziehens mit, so dass du siehst, was entsteht.
@@ -48,10 +48,10 @@ Punkt anklicken und ziehen, und zwar in die Richtung, in der die Linie weiterlau
 > Du kommst aus Tinkercad und willst nur Punkte anklicken? Nimm die {{ui:sketch.smooth}}.
 > Der erste Abschnitt biegt sich an seinem Anfang nur, wenn du auch am ersten Punkt ziehst. Nur angeklickt, verlässt ihn die Linie gerade; um ihn später zu biegen, wählst du den Punkt mit {{ui:sketch.select}} aus und ziehst an seinem Griff.
 > Ein nur angeklickter Punkt zieht nicht an der Linie: Zwischen zwei angeklickten Punkten bleibt sie gerade, wie in Tinkercad. Seine Griffe werden trotzdem angezeigt, du kannst sie also später biegen.
-> Ist {{ui:sketch.bezierSplit}} in der Zeichengruppe eingeschaltet, bekommen neue gezogene Bézier-Punkte gleich getrennte Griffe: beim Ziehen entstehen beide noch symmetrisch wie gewohnt, danach lässt sich jede Seite für sich verstellen; layerling merkt sich den Schalter.
+> Ist {{ui:sketch.bezierSplit}} ([[8]]) in der Zeichengruppe eingeschaltet, bekommen neue gezogene Bézier-Punkte gleich getrennte Griffe: beim Ziehen entstehen beide noch symmetrisch wie gewohnt, danach lässt sich jede Seite für sich verstellen; layerling merkt sich den Schalter.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Punkte nacheinander anklicken.
 => Sie legt einen fließenden Verlauf durch die Punkte, die du anklickst.
 > An den beiden Enden einer offenen Linie läuft die Kurve geradewegs auf den nächsten Punkt zu, deshalb biegen sich der erste und der letzte Abschnitt weniger als die übrigen. Soll sich einer stärker biegen, wählst du seinen Endpunkt mit {{ui:sketch.select}} aus und ziehst an seinem Griff. In einem geschlossenen Umriss biegen sich alle Punkte gleich.
@@ -142,7 +142,7 @@ Sind zwei oder mehr Umrisse ausgewählt, richtet die Leiste sie aneinander aus: 
 Freigeben: Solange er ausgewählt ist, auf das Schloss in seiner Ecke klicken, oder {{ui:sketch.unlockOutline}} anklicken.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Einen Abschnitt anklicken, um einen Punkt zu setzen.
 Mit {{ui:sketch.select}} setzt auch ein Doppelklick auf eine Linie dort einen Punkt.
 Einen Punkt anklicken, um ihn zu entfernen.
@@ -259,12 +259,12 @@ Wähle Punkte und Linien aus (anklicken, [[Umschalt]] und Klick, oder einen Rahm
 
 Eine Hilfslinie hilft dir beim Setzen von Punkten, ohne zum Körper zu gehören. Sie wird gestrichelt gezeichnet und zählt nie zum Umriss: Du kannst sie beliebig weit über die Form hinausziehen, ohne dass der Körper größer wird.
 
-- Schalte {{ui:sketch.construction}} in der Gruppe {{ui:sketch.group.draw}} ein. Neue Linien, auch die nach Maß, sind dann Hilfslinien. Mit dem Knopf schaltest du wieder auf normale Linien zurück.
+- Schalte {{ui:sketch.construction}} ([[6]]) in der Gruppe {{ui:sketch.group.draw}} ein. Neue Linien, auch die nach Maß, sind dann Hilfslinien. Mit dem Knopf schaltest du wieder auf normale Linien zurück.
 - Eine schon gezeichnete Linie machst du zur Hilfslinie, indem du sie anklickst und {{ui:sketch.makeConstruction}} wählst. {{ui:sketch.makeSolid}} macht sie wieder zu einer normalen Linie. Das funktioniert auch für mehrere ausgewählte Linien oder eine ganze markierte Form (Rahmen ziehen oder [[Strg]]+[[A]]): Ein Klick wandelt alle ausgewählten Linien in einem einzigen Schritt um.
 - Neue Punkte rasten dort ein, wo eine Hilfslinie eine andere Linie kreuzt, ein blauer Ring zeigt es, und an den Enden der Hilfslinie. So legst du eine Ecke auf eine Mitte, in einen festen Abstand von der Kante oder auf einen Schnittpunkt, ohne zu rechnen.
 - Neue Punkte rasten auch in der Mitte jeder geraden Linie der Skizze ein, im Mittelpunkt jedes Kreises und jeder abgerundeten Ecke und in den Mitten der Seiten eines Körpers, der darunter gezeigt wird. Ein Punkt, den du gerade ziehst, ignoriert die Mitte seiner eigenen Linien.
 - Eine Auswahl, die du ziehst, rastet mit ihrer Mitte und ihren eigenen Punkten ein: Sie landen auf den Enden, Ecken und Mitten der übrigen Linien, auf Mittelpunkten von Kreisen und anderen geschlossenen Umrissen, auf Kreuzungen von Hilfslinien und auf den Ecken eines Körpers darunter; ein blauer Ring zeigt die Stelle. Eine Form, die du aus {{ui:sketch.addShape}} absetzt oder hereinziehst, landet mit ihrer Mitte ebenfalls auf diesen Punkten. Mit gedrückter [[Alt]]-Taste bleibt es beim Raster.
-- {{ui:sketch.fromMiddle}} in der Gruppe {{ui:sketch.group.draw}} zeichnet eine Linie von ihrer Mitte aus: Klicke erst die Mitte an, dann das Ende, und die Linie ist zur anderen Seite gleich lang. Die Mitte wird ein eigener Punkt. Mit einem weiteren Klick auf den Knopf zeichnest du wieder normale Linien.
+- {{ui:sketch.fromMiddle}} ([[7]]) in der Gruppe {{ui:sketch.group.draw}} zeichnet eine Linie von ihrer Mitte aus: Klicke erst die Mitte an, dann das Ende, und die Linie ist zur anderen Seite gleich lang. Die Mitte wird ein eigener Punkt. Mit einem weiteren Klick auf den Knopf zeichnest du wieder normale Linien.
 - Eine Hilfslinie schneidet den Umriss dort nicht auseinander, wo sie ihn kreuzt. Beim Rotieren darf sie auch rechts von der Achse liegen.
 
 ## Ein Körper daraus machen

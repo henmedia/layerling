@@ -31,7 +31,7 @@ Om in te typen hoe lang hij moet worden, zie [Lijnen met getallen](#lijnen-met-g
 > Elk punt dat je klikt komt op het raster dat onder {{ui:inspector.snapGrid}} is ingesteld. Met [[Shift]] ingedrukt gaat de stap van 15° voor: de lengte gaat nog steeds in rasterstappen, maar het eind kan tussen de rasterlijnen liggen.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Klik de twee uiteinden van de boog aan.
 Klik een derde punt aan waar de boog doorheen loopt.
 => Tot die derde klik volgt een voorbeeld de aanwijzer, en de melding noemt de straal.
@@ -40,7 +40,7 @@ Klik een derde punt aan waar de boog doorheen loopt.
 > Eenmaal getekend is de boog gewone geometrie van punten en krommen: verplaats, knip of wis hem zoals elke andere lijn.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Klik een punt en sleep in de richting waarin de lijn verder moet, zoals met het pengereedschap in Illustrator of Inkscape.
 => Hoe verder je sleept, hoe sterker hij buigt.
 => Het stuk naar het nieuwe punt buigt mee terwijl je sleept, zodat je ziet wat je krijgt.
@@ -48,10 +48,10 @@ Klik een punt en sleep in de richting waarin de lijn verder moet, zoals met het 
 > Kom je van Tinkercad en wil je alleen punten klikken? Neem dan de {{ui:sketch.smooth}}.
 > Het eerste stuk buigt aan zijn begin alleen als je ook bij het eerste punt sleept. Alleen geklikt vertrekt de lijn daar recht; om hem later te buigen selecteer je het punt met {{ui:sketch.select}} en sleep je aan zijn handgreep.
 > Een punt dat je alleen klikt trekt niets: tussen twee geklikte punten blijft de lijn recht, zoals in Tinkercad. Zijn handgrepen worden toch getoond, zodat je hem later kunt buigen.
-> Met {{ui:sketch.bezierSplit}} ingeschakeld in de tekengroep krijgen nieuw gesleepte Bézier-punten meteen gesplitste handvatten: tijdens het slepen trekken beide nog symmetrisch uit, daarna verstel je elke kant apart, en layerling onthoudt deze schakelaar.
+> Met {{ui:sketch.bezierSplit}} ([[8]]) ingeschakeld in de tekengroep krijgen nieuw gesleepte Bézier-punten meteen gesplitste handvatten: tijdens het slepen trekken beide nog symmetrisch uit, daarna verstel je elke kant apart, en layerling onthoudt deze schakelaar.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Klik punten na elkaar aan.
 => Hij legt een vloeiende baan door de punten die je klikt.
 > Aan de twee uiteinden van een open lijn loopt de kromme recht op het volgende punt af, dus het eerste en het laatste stuk buigen minder dan de andere. Om er een meer te buigen selecteer je zijn eindpunt met {{ui:sketch.select}} en sleep je aan zijn handgreep. In een gesloten omtrek buigen alle punten even sterk.
@@ -142,7 +142,7 @@ Klik op {{ui:sketch.lockOutline}} in de balk om de geselecteerde omtrek te vergr
 Om hem vrij te geven klik je op het hangslotje in zijn hoek terwijl hij geselecteerd is, of klik je op {{ui:sketch.unlockOutline}}.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Klik op een stuk om een punt toe te voegen.
 Met {{ui:sketch.select}} voegt een dubbelklik op een lijn daar ook een punt toe.
 Klik op een punt om het weg te halen.
@@ -259,9 +259,9 @@ Selecteer punten en lijnen (klikken, [[Shift]] en klikken, of er een kader omhee
 
 Een hulplijn helpt je punten te plaatsen zonder deel van het lichaam te worden. Hij wordt gestreept getekend en telt nooit als omtrek: je kunt hem zo ver voorbij de vorm trekken als je wilt, en het lichaam groeit niet mee.
 
-- Zet {{ui:sketch.construction}} aan in de groep {{ui:sketch.group.draw}}. Nieuwe lijnen, ook die op maat ingetypt, zijn dan hulplijnen. De knop schakelt terug naar gewone lijnen.
+- Zet {{ui:sketch.construction}} ([[6]]) aan in de groep {{ui:sketch.group.draw}}. Nieuwe lijnen, ook die op maat ingetypt, zijn dan hulplijnen. De knop schakelt terug naar gewone lijnen.
 - Een lijn die je al getekend hebt, wordt een hulplijn als je erop klikt en {{ui:sketch.makeConstruction}} kiest. {{ui:sketch.makeSolid}} maakt er weer een gewone lijn van. Dit werkt ook voor meerdere geselecteerde lijnen of een hele geselecteerde vorm (sleep een kader of druk op [[Ctrl]]+[[A]]): één klik zet alle geselecteerde lijnen in één stap om.
-- {{ui:sketch.fromMiddle}} in de groep {{ui:sketch.group.draw}} tekent een lijn vanuit zijn midden: klik eerst het midden, dan het uiteinde, en de lijn loopt even lang naar de andere kant. Het midden wordt een eigen punt. Klik nog eens op de knop om gewone lijnen te tekenen.
+- {{ui:sketch.fromMiddle}} ([[7]]) in de groep {{ui:sketch.group.draw}} tekent een lijn vanuit zijn midden: klik eerst het midden, dan het uiteinde, en de lijn loopt even lang naar de andere kant. Het midden wordt een eigen punt. Klik nog eens op de knop om gewone lijnen te tekenen.
 - Nieuwe punten klikken vast op de plek waar een hulplijn een andere lijn kruist, wat een blauwe ring aangeeft, en op de uiteinden van de hulplijn. Zo zet je een hoek op een midden, op een vaste afstand van een rand of op een kruising, zonder te rekenen.
 - Nieuwe punten klikken ook vast op het midden van elke rechte lijn in de schets, op het middelpunt van elke cirkel en afgeronde hoek, en op het midden van de zijden van een lichaam dat eronder wordt getoond. Een punt dat wordt gesleept negeert het midden van zijn eigen lijnen.
 - Een selectie die je sleept klikt vast met haar midden en haar eigen punten: ze komen terecht op de uiteinden, hoeken en middens van de andere lijnen, op de middelpunten van cirkels en andere gesloten omtrekken, waar hulplijnen elkaar kruisen en op de hoeken van een lichaam eronder; een blauwe ring laat zien waar. Een vorm die je uit {{ui:sketch.addShape}} meeneemt of erin sleept, komt met zijn midden ook op deze punten terecht. Houd [[Alt]] ingedrukt om je alleen aan het raster te houden.

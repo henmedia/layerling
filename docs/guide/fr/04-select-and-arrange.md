@@ -90,7 +90,7 @@ Maintenez [[Alt]] et cliquez sur le point pour saisir l'écart vous-même, par e
 
 ## Mise en miroir
 
-{{ui:editor.tool.mirror}} ([[M]], ou cliquez avec le bouton droit sur la sélection et choisissez-la) retourne la sélection sur un plan : {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} ou {{ui:mirror.topBottom}}. Cliquez sur la flèche de l'axe correspondant. C'est pratique pour les pièces symétriques : construisez une moitié, copiez-la et mettez la copie en miroir.
+{{ui:editor.tool.mirror}} ([[M]], ou cliquez avec le bouton droit sur la sélection et choisissez-la) retourne la sélection sur un plan : {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} ou {{ui:mirror.topBottom}}. Cliquez sur la flèche de l'axe correspondant. C'est pratique pour les pièces symétriques : construisez une moitié, copiez-la et mettez la copie en miroir. Chaque paire de flèches et sa ligne pointillée ont la couleur de leur axe : rouge pour gauche/droite, vert pour avant/arrière et bleu pour haut/bas.
 
 Lorsque deux formes ou plus sont sélectionnées, cliquez d'abord sur l'une d'elles pour en faire la référence : elle reste en place et n'est pas retournée, tandis que les autres formes sélectionnées sont retournées par rapport au plan passant par son milieu (le survol d'une flèche en montre l'aperçu). Un second clic sur la même forme la relâche ; un clic sur une autre forme sélectionnée la choisit à sa place. Une forme verrouillée dans la sélection sert automatiquement de référence.
 

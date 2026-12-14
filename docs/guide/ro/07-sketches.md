@@ -31,7 +31,7 @@ Pentru a tasta cât de lungă să fie, vezi [Linii prin numere](#lines-by-number
 > Fiecare punct pe care faci clic ajunge pe grila de fixare setată la {{ui:inspector.snapGrid}}. Cu [[Shift]] apăsat, pasul de 15° are prioritate: lungimea merge tot în pași de grilă, dar capătul poate cădea între liniile grilei.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Fă clic pe cele două capete ale arcului.
 Fă clic pe un al treilea punct prin care trece arcul.
 => Până la al treilea clic, o previzualizare urmărește cursorul, iar mesajul indică raza.
@@ -40,7 +40,7 @@ Fă clic pe un al treilea punct prin care trece arcul.
 > Odată desenat, arcul este geometrie obișnuită, alcătuită din puncte și curbe: mută-l, taie-l sau șterge-l ca pe orice altă linie.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Fă clic pe un punct și trage în direcția în care linia să continue, ca la unealta stilou din Illustrator sau Inkscape.
 => Cu cât tragi mai departe, cu atât se curbează mai mult.
 => Porțiunea până la noul punct se curbează odată cu tragerea, așa că vezi ce obții.
@@ -48,10 +48,10 @@ Fă clic pe un punct și trage în direcția în care linia să continue, ca la 
 > Vii din Tinkercad și vrei doar să faci clic pe puncte? Folosește {{ui:sketch.smooth}}.
 > Prima porțiune se curbează la început doar dacă tragi și la primul punct. Dacă faci doar clic, linia pleacă dreaptă din acel punct; ca s-o curbezi mai târziu, selectează punctul cu {{ui:sketch.select}} și trage de mânerul lui.
 > Un punct pe care faci doar clic nu trage nimic: între două puncte cu clic, linia rămâne dreaptă, ca în Tinkercad. Mânerele lui sunt totuși afișate, așa că o poți curba mai târziu.
-> Cu {{ui:sketch.bezierSplit}} pornit în grupul de desen, punctele Bézier noi trase primesc din start mânere separate: în timp ce tragi ambele ies simetric ca de obicei, apoi fiecare parte se reglează separat, iar layerling reține comutatorul.
+> Cu {{ui:sketch.bezierSplit}} ([[8]]) pornit în grupul de desen, punctele Bézier noi trase primesc din start mânere separate: în timp ce tragi ambele ies simetric ca de obicei, apoi fiecare parte se reglează separat, iar layerling reține comutatorul.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Fă clic pe puncte unul după altul.
 => Trasează un traseu fluent prin punctele pe care faci clic.
 > La cele două capete ale unei linii deschise, curba merge direct spre punctul următor, așa că prima și ultima porțiune se curbează mai puțin decât celelalte. Ca s-o curbezi mai mult, selectează punctul ei final cu {{ui:sketch.select}} și trage de mânerul lui. Într-un contur închis, toate punctele se curbează la fel.
@@ -142,7 +142,7 @@ Fă clic pe {{ui:sketch.lockOutline}} în bară ca să blochezi conturul selecta
 Ca să-l deblochezi, fă clic pe lăcătul din colțul lui cât timp este selectat sau fă clic pe {{ui:sketch.unlockOutline}}.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Fă clic pe o porțiune ca să adaugi un punct.
 Cu {{ui:sketch.select}}, un dublu clic pe o linie adaugă și el un punct acolo.
 Fă clic pe un punct ca să-l elimini.
@@ -259,12 +259,12 @@ Selectează puncte și linii (clic, [[Shift]] și clic sau un chenar în jurul l
 
 O linie de construcție te ajută să plasezi puncte fără a deveni parte din corp. Este desenată punctat și nu contează niciodată ca contur: o poți trage oricât de departe dincolo de formă și corpul nu crește.
 
-- Activează {{ui:sketch.construction}} în grupul {{ui:sketch.group.draw}}. Liniile noi, și cele tastate prin măsurare, sunt atunci linii de construcție. Butonul revine la liniile normale.
+- Activează {{ui:sketch.construction}} ([[6]]) în grupul {{ui:sketch.group.draw}}. Liniile noi, și cele tastate prin măsurare, sunt atunci linii de construcție. Butonul revine la liniile normale.
 - O linie pe care ai desenat-o deja devine linie de construcție când faci clic pe ea și alegi {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} o face din nou linie normală. Funcționează și pentru mai multe linii selectate sau o formă întreagă selectată (trage un chenar sau apasă [[Ctrl]]+[[A]]): un singur clic convertește toate liniile selectate într-un singur pas.
 - Punctele noi se fixează acolo unde o linie de construcție se încrucișează cu altă linie, un inel albastru arată asta, și la capetele liniei de construcție. Așa pui un colț la mijloc, la o distanță fixă de o muchie sau la o intersecție, fără calcule.
 - Punctele noi se fixează și la mijlocul fiecărei linii drepte a schiței, la centrul fiecărui cerc și colț rotunjit și la mijloacele laturilor unui corp afișat dedesubt. Un punct care este tras ignoră mijlocul propriilor linii.
 - O selecție pe care o tragi se fixează cu mijlocul ei și cu propriile puncte: ajung pe capetele, colțurile și mijloacele celorlalte linii, pe centrele cercurilor și ale altor contururi închise, unde se încrucișează liniile de construcție și pe colțurile unui corp aflat dedesubt; un inel albastru arată unde. O formă așezată sau trasă din {{ui:sketch.addShape}} ajunge cu mijlocul ei și pe aceste puncte. Ține apăsat [[Alt]] ca să rămâi doar pe grilă.
-- {{ui:sketch.fromMiddle}} din grupul {{ui:sketch.group.draw}} desenează o linie din mijlocul ei: fă clic mai întâi pe mijloc, apoi pe capăt, iar linia merge la aceeași lungime spre cealaltă parte. Mijlocul devine un punct de sine stătător. Fă clic din nou pe buton ca să desenezi linii normale.
+- {{ui:sketch.fromMiddle}} ([[7]]) din grupul {{ui:sketch.group.draw}} desenează o linie din mijlocul ei: fă clic mai întâi pe mijloc, apoi pe capăt, iar linia merge la aceeași lungime spre cealaltă parte. Mijlocul devine un punct de sine stătător. Fă clic din nou pe buton ca să desenezi linii normale.
 - O linie de construcție nu taie conturul în bucăți acolo unde îl intersectează. La rotire, poate sta și în dreapta axei.
 
 ## Crearea unui corp din ea

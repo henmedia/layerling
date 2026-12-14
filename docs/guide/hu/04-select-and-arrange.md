@@ -90,7 +90,7 @@ Tartsd lenyomva az [[Alt]] billentyűt, és kattints a pontra, ha magad írnád 
 
 ## Tükrözés
 
-A {{ui:editor.tool.mirror}} ([[M]], vagy jobb kattintás a kijelölésen és kiválasztás) egy síkra tükrözi a kijelölést: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} vagy {{ui:mirror.topBottom}}. Kattints a megfelelő tengelynyílra. Ez szimmetrikus alkatrészeknél hasznos: építsd meg az egyik felét, másold le, és tükrözd a másolatot.
+A {{ui:editor.tool.mirror}} ([[M]], vagy jobb kattintás a kijelölésen és kiválasztás) egy síkra tükrözi a kijelölést: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} vagy {{ui:mirror.topBottom}}. Kattints a megfelelő tengelynyílra. Ez szimmetrikus alkatrészeknél hasznos: építsd meg az egyik felét, másold le, és tükrözd a másolatot. Minden nyílpár és szaggatott vonala a tengelye színét viseli: piros a bal/jobb, zöld az elöl/hátul és kék a fent/lent irányhoz.
 
 Ha két vagy több forma van kijelölve, kattints először az egyikre hivatkozásként: az a helyén marad és nem tükröződik, a többi kijelölt forma pedig a közepén átmenő síkra tükröződik (egy nyílra mutatva megjelenik az előnézet). Ugyanarra a formára másodszor kattintva elengedi, egy másik kijelölt formára kattintva azt választja. A kijelölésben lévő zárolt forma magától hivatkozássá válik.
 

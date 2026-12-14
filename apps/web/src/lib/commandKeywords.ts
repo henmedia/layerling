@@ -274,10 +274,14 @@ export const COMMAND_SHORTCUTS: Readonly<Record<string, string>> = {
   "surface-texture-paste": "Alt+V",
   "surface-texture-remove": "Alt+X",
   "sketch-image": "Ctrl+I",
-  // The sketch's drawing tools by number (SKETCH_TOOL_KEYS in SketchWorkspace.tsx).
+  // The sketch's Draw group by number, its tools and then its switches (SKETCH_TOOL_KEYS and SKETCH_SWITCH_KEYS in
+  // SketchWorkspace.tsx, Discussion #2679).
   "sketch-line": "1",
-  "sketch-bezier": "2",
-  "sketch-smooth": "3",
-  "sketch-refine": "4",
+  "sketch-arc": "2",
+  "sketch-bezier": "3",
+  "sketch-smooth": "4",
   "sketch-freehand": "5",
+  "sketch-construction": "6",
+  "sketch-from-middle": "7",
+  "sketch-bezier-split": "8",
 };

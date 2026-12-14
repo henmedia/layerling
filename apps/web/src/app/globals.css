@@ -10282,6 +10282,17 @@ html[data-theme="dark"] .align-dot.axis-z, html[data-theme="dark"] .align-spread
   outline: none;
 }
 
+/* Each pair of arrows and its guide in the colour of its axis, as the align dots and the workplane's axes: seen at a
+   slant, up/down and front/back otherwise look alike (Discussion #2679). The hover stays orange. */
+.mirror-handle.axis-x, .mirror-guides line.axis-x { --mirror-axis-color: #d6363c; }
+.mirror-handle.axis-y, .mirror-guides line.axis-y { --mirror-axis-color: #2f6fe0; }
+.mirror-handle.axis-z, .mirror-guides line.axis-z { --mirror-axis-color: #2f9a4b; }
+html[data-theme="dark"] .mirror-handle.axis-x, html[data-theme="dark"] .mirror-guides line.axis-x { --mirror-axis-color: #ff6b70; }
+html[data-theme="dark"] .mirror-handle.axis-y, html[data-theme="dark"] .mirror-guides line.axis-y { --mirror-axis-color: #6aa0ff; }
+html[data-theme="dark"] .mirror-handle.axis-z, html[data-theme="dark"] .mirror-guides line.axis-z { --mirror-axis-color: #5fd47c; }
+.mirror-handle[class*="axis-"]:not(:hover):not(:focus-visible) { color: var(--mirror-axis-color); }
+.mirror-guides line[class*="axis-"] { stroke: var(--mirror-axis-color); stroke-opacity: 0.8; }
+
 .dimension-mark .dimension-extension,
 .dimension-mark .dimension-line {
   stroke: rgba(33, 27, 20, 0.88);

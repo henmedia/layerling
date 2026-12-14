@@ -90,7 +90,7 @@ Fără o placă, ține apăsat [[Shift]] și fă mai întâi clic pe un loc gol 
 
 ## Oglindirea
 
-{{ui:editor.tool.mirror}} ([[M]], sau fă clic dreapta pe selecție și alege-l) răstoarnă selecția peste un plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} sau {{ui:mirror.topBottom}}. Fă clic pe săgeata axei corespunzătoare. E util pentru piese simetrice: construiește o jumătate, copiază-o și oglindește copia.
+{{ui:editor.tool.mirror}} ([[M]], sau fă clic dreapta pe selecție și alege-l) răstoarnă selecția peste un plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} sau {{ui:mirror.topBottom}}. Fă clic pe săgeata axei corespunzătoare. E util pentru piese simetrice: construiește o jumătate, copiază-o și oglindește copia. Fiecare pereche de săgeți și linia ei punctată au culoarea axei lor: roșu pentru stânga/dreapta, verde pentru față/spate și albastru pentru sus/jos.
 
 Când sunt selectate două sau mai multe forme, fă clic mai întâi pe una dintre ele ca referință: rămâne pe loc și nu este oglindită, iar celelalte forme selectate se oglindesc față de planul care trece prin mijlocul ei (trecerea peste o săgeată arată previzualizarea). Al doilea clic pe aceeași formă o eliberează, iar un clic pe altă formă selectată o alege pe aceasta. O formă blocată din selecție este referință automat.
 

@@ -90,7 +90,7 @@ Halte [[Alt]] und klicke den Punkt, um den Abstand selbst einzutippen, etwa 5 mm
 
 ## Spiegeln
 
-{{ui:editor.tool.mirror}} ([[M]], oder per Rechtsklick auf die Auswahl) kippt die Auswahl an einer Ebene: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} oder {{ui:mirror.topBottom}}. Klicke dazu auf den passenden Achsenpfeil. Das ist praktisch für symmetrische Teile: Baue eine Hälfte, kopiere sie und spiegele die Kopie.
+{{ui:editor.tool.mirror}} ([[M]], oder per Rechtsklick auf die Auswahl) kippt die Auswahl an einer Ebene: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} oder {{ui:mirror.topBottom}}. Klicke dazu auf den passenden Achsenpfeil. Das ist praktisch für symmetrische Teile: Baue eine Hälfte, kopiere sie und spiegele die Kopie. Jedes Pfeilpaar und seine gestrichelte Linie hat die Farbe seiner Achse: rot für links/rechts, grün für vorne/hinten und blau für oben/unten.
 
 Sind zwei oder mehr Formen ausgewählt, klicke zuerst eine davon an, um sie als Bezug zu wählen: Sie bleibt an ihrem Platz und wird nicht gespiegelt, während die anderen ausgewählten Formen an der Ebene durch ihre Mitte gespiegelt werden (beim Überfahren eines Pfeils erscheint die Vorschau). Ein zweiter Klick auf dieselbe Form lässt sie wieder los; ein Klick auf eine andere gewählte Form wählt diese. Eine gesperrte Form in der Auswahl ist von selbst der Bezug.
 

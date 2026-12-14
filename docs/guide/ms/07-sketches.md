@@ -31,7 +31,7 @@ Untuk menaip panjang yang dikehendaki, lihat [Garis mengikut nombor](#lines-by-n
 > Setiap titik yang anda klik mendarat pada grid jajar yang ditetapkan di bawah {{ui:inspector.snapGrid}}. Apabila [[Shift]] ditahan, langkah 15° diutamakan: panjangnya masih mengikut langkah grid, tetapi hujungnya boleh berada di antara garis grid.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Klik kedua-dua hujung lengkok.
 Klik titik ketiga yang dilalui lengkok.
 => Sebelum klik ketiga itu, pratonton mengikut penunjuk dan mesej menyatakan jejarinya.
@@ -40,7 +40,7 @@ Klik titik ketiga yang dilalui lengkok.
 > Setelah dilukis, lengkok ialah geometri biasa yang terdiri daripada titik dan lengkung: alih, potong atau padamkannya seperti garis lain.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Klik satu titik dan seret ke arah garis patut diteruskan, seperti alat pen dalam Illustrator atau Inkscape.
 => Lebih jauh anda menyeret, lebih banyak ia melengkung.
 => Bahagian ke titik baharu ikut melengkung semasa anda menyeret, jadi anda nampak hasilnya.
@@ -48,10 +48,10 @@ Klik satu titik dan seret ke arah garis patut diteruskan, seperti alat pen dalam
 > Berasal daripada Tinkercad dan hanya mahu mengklik titik? Gunakan {{ui:sketch.smooth}}.
 > Bahagian pertama hanya melengkung pada permulaannya jika anda turut menyeret pada titik pertama. Jika hanya diklik, garis keluar lurus dari titik itu; untuk melengkungkannya kemudian, pilih titik itu dengan {{ui:sketch.select}} dan seret pemegangnya.
 > Titik yang hanya anda klik tidak menarik apa-apa: di antara dua titik yang diklik, garis kekal lurus seperti dalam Tinkercad. Pemegangnya masih ditunjukkan, jadi anda boleh melengkungkannya kemudian.
-> Apabila {{ui:sketch.bezierSplit}} dihidupkan dalam kumpulan lukisan, titik Bézier baharu yang diseret terus mendapat pemegang terpisah: semasa menyeret kedua-duanya masih keluar secara simetri, kemudian setiap sisi dilaraskan sendiri, dan layerling mengingati suis ini.
+> Apabila {{ui:sketch.bezierSplit}} ([[8]]) dihidupkan dalam kumpulan lukisan, titik Bézier baharu yang diseret terus mendapat pemegang terpisah: semasa menyeret kedua-duanya masih keluar secara simetri, kemudian setiap sisi dilaraskan sendiri, dan layerling mengingati suis ini.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Klik titik satu demi satu.
 => Ia membentangkan laluan yang mengalir lancar melalui titik yang anda klik.
 > Pada kedua-dua hujung garis terbuka, lengkung menuju lurus ke titik seterusnya, jadi bahagian pertama dan terakhir kurang melengkung berbanding yang lain. Untuk melengkungkan satu bahagian lagi, pilih titik hujungnya dengan {{ui:sketch.select}} dan seret pemegangnya. Dalam garis luar tertutup, setiap titik melengkung dengan sama.
@@ -142,7 +142,7 @@ Klik {{ui:sketch.lockOutline}} pada bar untuk mengunci garis luar yang dipilih, 
 Untuk membebaskannya, klik mangga kunci di bucunya semasa ia dipilih, atau klik {{ui:sketch.unlockOutline}}.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Klik satu bahagian untuk menambah titik.
 Dengan {{ui:sketch.select}}, klik dua kali pada garis turut menambah titik di situ.
 Klik titik untuk membuangnya.
@@ -259,12 +259,12 @@ Pilih titik dan garis (klik, [[Shift]] dan klik, atau tarik bingkai di sekelilin
 
 Garisan binaan membantu anda meletakkan titik tanpa menjadi sebahagian daripada jasad. Ia dilukis dengan garisan putus-putus dan tidak pernah dikira sebagai garisan luar: anda boleh menariknya sejauh mana pun melepasi bentuk yang anda suka dan jasad tidak akan membesar.
 
-- Hidupkan {{ui:sketch.construction}} dalam kumpulan {{ui:sketch.group.draw}}. Garisan baharu, termasuk yang ditaip mengikut ukuran, kemudiannya menjadi garisan binaan. Butang tersebut bertukar kembali kepada garisan biasa.
+- Hidupkan {{ui:sketch.construction}} ([[6]]) dalam kumpulan {{ui:sketch.group.draw}}. Garisan baharu, termasuk yang ditaip mengikut ukuran, kemudiannya menjadi garisan binaan. Butang tersebut bertukar kembali kepada garisan biasa.
 - Garisan yang telah anda lukis menjadi garisan binaan apabila anda mengkliknya dan memilih {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} menjadikannya garisan biasa semula. Ini juga berfungsi untuk beberapa garis yang dipilih atau keseluruhan bentuk yang dipilih (seret bingkai atau tekan [[Ctrl]]+[[A]]): satu klik menukar semua garis yang dipilih dalam satu langkah buat asal.
 - Titik baharu melekap pada tempat garisan binaan bersilang dengan garisan lain, gegelang biru menunjukkannya, dan pada hujung garisan binaan. Begitulah cara anda meletakkan bucu pada bahagian tengah, pada jarak tetap dari tepi atau pada persilangan, tanpa perlu mengira.
 - Titik baharu juga melekap pada bahagian tengah setiap garisan lurus dalam lakaran, pada pusat setiap bulatan dan bucu bulat, serta pada bahagian tengah sisi jasad yang ditunjukkan di bawahnya. Titik yang sedang diseret mengabaikan bahagian tengah garisannya sendiri.
 - Pilihan yang anda seret melekap dengan bahagian tengahnya serta titik-titiknya sendiri: ia mendarat pada hujung, bucu dan bahagian tengah garisan lain, pada pusat bulatan dan garis luar tertutup lain, tempat garisan binaan bersilang dan pada bucu jasad di bawahnya; gegelang biru menunjukkan lokasinya. Bentuk yang diletakkan atau diseret masuk daripada {{ui:sketch.addShape}} juga mendarat dengan bahagian tengahnya pada titik-titik ini. Tahan [[Alt]] untuk kekal pada grid sahaja.
-- {{ui:sketch.fromMiddle}} dalam kumpulan {{ui:sketch.group.draw}} melukis garisan dari bahagian tengahnya: klik bahagian tengah dahulu, kemudian hujungnya, dan garisan memanjang dengan panjang yang sama ke sebelah lagi. Bahagian tengah itu menjadi titiknya sendiri. Klik butang itu sekali lagi untuk melukis garisan biasa.
+- {{ui:sketch.fromMiddle}} ([[7]]) dalam kumpulan {{ui:sketch.group.draw}} melukis garisan dari bahagian tengahnya: klik bahagian tengah dahulu, kemudian hujungnya, dan garisan memanjang dengan panjang yang sama ke sebelah lagi. Bahagian tengah itu menjadi titiknya sendiri. Klik butang itu sekali lagi untuk melukis garisan biasa.
 - Garisan binaan tidak memotong garisan luar di tempat ia bersilang dengannya. Semasa memutar, ia juga boleh terletak di sebelah kanan paksi.
 
 ## Membina jasad daripadanya

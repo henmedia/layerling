@@ -90,7 +90,7 @@ Hold [[Alt]] and click the dot to type the gap yourself, say 5 mm: the shapes li
 
 ## Mirroring
 
-{{ui:editor.tool.mirror}} ([[M]], or right-click the selection and choose it) flips the selection across a plane: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} or {{ui:mirror.topBottom}}. Click the matching axis arrow. That is handy for symmetric parts: build one half, copy it and mirror the copy.
+{{ui:editor.tool.mirror}} ([[M]], or right-click the selection and choose it) flips the selection across a plane: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} or {{ui:mirror.topBottom}}. Click the matching axis arrow. That is handy for symmetric parts: build one half, copy it and mirror the copy. Each pair of arrows and its dashed line has the colour of its axis: red for left/right, green for front/back and blue for top/bottom.
 
 With two or more shapes selected, click one of them first to make it the reference: it stays in place and is not mirrored, while the other selected shapes mirror across the plane through its middle (hovering an arrow previews the result). A second click on the same shape lets it go again; a click on another selected shape picks that one instead. A locked shape in the selection is the reference by itself.
 

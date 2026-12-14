@@ -90,7 +90,7 @@ Drži [[Alt]] in klikni točko, da sam vpišeš razmik, na primer 5 mm: oblike s
 
 ## Zrcaljenje
 
-{{ui:editor.tool.mirror}} ([[M]] ali desni klik na izbor in izbira ukaza) prevrne izbor ob ravnini: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} ali {{ui:mirror.topBottom}}. Za to klikni na ustrezno puščico osi. To je praktično za simetrične dele: zgradi eno polovico, jo kopiraj in kopijo zrcali.
+{{ui:editor.tool.mirror}} ([[M]] ali desni klik na izbor in izbira ukaza) prevrne izbor ob ravnini: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} ali {{ui:mirror.topBottom}}. Za to klikni na ustrezno puščico osi. To je praktično za simetrične dele: zgradi eno polovico, jo kopiraj in kopijo zrcali. Vsak par puščic in njegova črtkana črta imata barvo svoje osi: rdečo za levo/desno, zeleno za spredaj/zadaj in modro za zgoraj/spodaj.
 
 Ko sta izbrani dve ali več oblik, najprej klikni na eno izmed njih kot sklic: ostane na mestu in se ne zrcali, ostale izbrane oblike pa se zrcalijo čez ravnino skozi njeno sredino (pomik nad puščico pokaže predogled). Drugi klik na isto obliko jo spusti, klik na drugo izbrano obliko pa izbere tisto. Zaklenjena oblika v izbiri je sklic sama od sebe.
 

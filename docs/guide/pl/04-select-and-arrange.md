@@ -90,7 +90,7 @@ Przytrzymaj [[Alt]] i kliknij punkt, żeby samemu wpisać odstęp, np. 5 mm: ksz
 
 ## Odbicie lustrzane
 
-{{ui:editor.tool.mirror}} ([[M]] albo prawy klik na zaznaczeniu i wybór tej opcji) odbija zaznaczenie względem płaszczyzny: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} albo {{ui:mirror.topBottom}}. Kliknij odpowiednią strzałkę osi. Przydaje się przy częściach symetrycznych: zbuduj jedną połowę, skopiuj ją i odbij kopię.
+{{ui:editor.tool.mirror}} ([[M]] albo prawy klik na zaznaczeniu i wybór tej opcji) odbija zaznaczenie względem płaszczyzny: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} albo {{ui:mirror.topBottom}}. Kliknij odpowiednią strzałkę osi. Przydaje się przy częściach symetrycznych: zbuduj jedną połowę, skopiuj ją i odbij kopię. Każda para strzałek i jej przerywana linia ma kolor swojej osi: czerwony dla lewo/prawo, zielony dla przód/tył i niebieski dla góra/dół.
 
 Gdy zaznaczone są co najmniej dwie figury, kliknij najpierw jedną z nich, aby uczynić ją odniesieniem: pozostanie na miejscu i nie zostanie odbita, a pozostałe zaznaczone figury odbiją się względem płaszczyzny przechodzącej przez jej środek (najechanie na strzałkę pokazuje podgląd). Drugie kliknięcie tej samej figury zwalnia ją, a kliknięcie innej zaznaczonej wybiera tę nową. Zablokowana figura w zaznaczeniu jest odniesieniem automatycznie.
 

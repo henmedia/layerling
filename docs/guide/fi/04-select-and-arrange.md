@@ -90,7 +90,7 @@ Pidä [[Alt]] pohjassa ja napsauta pistettä kirjoittaaksesi välin itse, esimer
 
 ## Peilaaminen
 
-Työkalu {{ui:editor.tool.mirror}} ([[M]], tai napsauta valintaa hiiren oikealla painikkeella ja valitse se) kääntää valinnan tason yli peilikuvaksi: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} tai {{ui:mirror.topBottom}}. Napsauta vastaavaa akselinuolta. Tämä on kätevää symmetrisille osille: rakenna yksi puolikas, kopioi se ja peilaa kopio.
+Työkalu {{ui:editor.tool.mirror}} ([[M]], tai napsauta valintaa hiiren oikealla painikkeella ja valitse se) kääntää valinnan tason yli peilikuvaksi: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} tai {{ui:mirror.topBottom}}. Napsauta vastaavaa akselinuolta. Tämä on kätevää symmetrisille osille: rakenna yksi puolikas, kopioi se ja peilaa kopio. Jokaisella nuoliparilla ja sen katkoviivalla on akselinsa väri: punainen vasemmalle/oikealle, vihreä eteen/taakse ja sininen ylös/alas.
 
 Kun vähintään kaksi muotoa on valittuna, napsauta ensin yhtä niistä viitteeksi: se pysyy paikallaan eikä peilaudu, kun taas muut valitut muodot peilautuvat sen keskikohdan kautta kulkevan tason yli (nuolen osoittaminen näyttää esikatselun). Toinen napsautus samaan muotoon vapauttaa sen, ja toisen valitun muodon napsautus valitsee sen. Valinnassa oleva lukittu muoto toimii viitteenä automaattisesti.
 

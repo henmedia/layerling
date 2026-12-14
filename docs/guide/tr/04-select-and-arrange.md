@@ -90,7 +90,7 @@ Aralığı örneğin 5 mm olarak kendiniz yazmak için [[Alt]] tuşunu basılı 
 
 ## Aynalama
 
-{{ui:editor.tool.mirror}} ([[M]] veya seçime sağ tıklayıp seçerek) seçimi bir düzlem boyunca ters çevirir: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} veya {{ui:mirror.topBottom}}. İlgili eksen okuna tıklayın. Bu, simetrik parçalar için çok kullanışlıdır: bir yarısını oluşturun, kopyalayın ve kopyayı aynalayın.
+{{ui:editor.tool.mirror}} ([[M]] veya seçime sağ tıklayıp seçerek) seçimi bir düzlem boyunca ters çevirir: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} veya {{ui:mirror.topBottom}}. İlgili eksen okuna tıklayın. Bu, simetrik parçalar için çok kullanışlıdır: bir yarısını oluşturun, kopyalayın ve kopyayı aynalayın. Her ok çifti ve kesikli çizgisi kendi ekseninin rengindedir: sol/sağ için kırmızı, ön/arka için yeşil ve üst/alt için mavi.
 
 İki veya daha fazla şekil seçiliyken önce birine tıklayıp onu referans yapabilirsiniz: yerinde kalır ve aynalanmaz, diğer seçili şekiller ise onun ortasından geçen düzleme göre aynalanır (bir okun üzerine gelince önizleme görünür). Aynı şekle ikinci kez tıklamak referansı bırakır; başka bir seçili şekle tıklamak onu seçer. Seçimdeki kilitli bir şekil kendiliğinden referans olur.
 

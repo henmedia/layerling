@@ -31,7 +31,7 @@ Para digitar o comprimento que ela deve ter, veja [Linhas por números](#lines-b
 > Todo ponto em que você clica cai na grade de encaixe definida em {{ui:inspector.snapGrid}}. Com [[Shift]] pressionada, o passo de 15° vem primeiro: o comprimento continua seguindo os passos da grade, mas a extremidade pode ficar entre as linhas da grade.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Clique nas duas pontas do arco.
 Clique em um terceiro ponto por onde o arco passa.
 => Até esse terceiro clique, uma prévia segue o ponteiro, e a mensagem informa o raio.
@@ -40,7 +40,7 @@ Clique em um terceiro ponto por onde o arco passa.
 > Depois de desenhado, o arco é geometria comum feita de pontos e curvas: mova, corte ou apague como qualquer outra linha.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Clique em um ponto e arraste na direção em que a linha deve continuar, como na ferramenta caneta do Illustrator ou do Inkscape.
 => Quanto mais longe você arrasta, mais ela se curva.
 => O trecho até o novo ponto vai se curvando enquanto você arrasta, para você ver o resultado na hora.
@@ -48,10 +48,10 @@ Clique em um ponto e arraste na direção em que a linha deve continuar, como na
 > Vem do Tinkercad e quer apenas clicar nos pontos? Use a {{ui:sketch.smooth}}.
 > O primeiro trecho só se curva no início se você arrastar também no primeiro ponto. Se você apenas clicar, a linha sai reta desse ponto; para curvá-la depois, selecione o ponto com {{ui:sketch.select}} e arraste a alça dele.
 > Um ponto em que você só clica não puxa nada: entre dois pontos apenas clicados a linha fica reta, como no Tinkercad. As alças dele continuam visíveis, então você pode curvá-la depois.
-> Com {{ui:sketch.bezierSplit}} ativado no grupo de desenho, novos pontos Bézier arrastados já nascem com alças separadas: ao arrastar ambas ainda saem simétricas, depois cada lado é ajustado por conta própria, e o layerling lembra essa opção.
+> Com {{ui:sketch.bezierSplit}} ([[8]]) ativado no grupo de desenho, novos pontos Bézier arrastados já nascem com alças separadas: ao arrastar ambas ainda saem simétricas, depois cada lado é ajustado por conta própria, e o layerling lembra essa opção.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Clique nos pontos um após o outro.
 => Ela traça um caminho fluido passando pelos pontos que você clica.
 > Nas duas pontas de uma linha aberta, a curva vai em linha reta na direção do ponto seguinte, por isso o primeiro e o último trecho se curvam menos do que os outros. Para curvar mais um deles, selecione o ponto final com {{ui:sketch.select}} e arraste a alça dele. Em um contorno fechado, todos os pontos se curvam igualmente.
@@ -142,7 +142,7 @@ Clique em {{ui:sketch.lockOutline}} na barra para bloquear o contorno selecionad
 Para liberá-lo, clique no cadeado no canto dele enquanto estiver selecionado, ou clique em {{ui:sketch.unlockOutline}}.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Clique em um trecho para adicionar um ponto.
 Com {{ui:sketch.select}}, um clique duplo em uma linha também adiciona um ponto ali.
 Clique em um ponto para removê-lo.
@@ -259,12 +259,12 @@ Selecione pontos e linhas (clique, [[Shift]] e clique, ou puxe uma moldura em vo
 
 Uma linha de construção ajuda a posicionar pontos sem fazer parte do corpo. Ela é desenhada tracejada e nunca conta como contorno: você pode puxá-la para além da forma o quanto quiser que o corpo não cresce.
 
-- Ative {{ui:sketch.construction}} no grupo {{ui:sketch.group.draw}}. Novas linhas — inclusive as digitadas por medida — passam a ser linhas de construção. O botão volta para as linhas normais.
+- Ative {{ui:sketch.construction}} ([[6]]) no grupo {{ui:sketch.group.draw}}. Novas linhas — inclusive as digitadas por medida — passam a ser linhas de construção. O botão volta para as linhas normais.
 - Uma linha que você já desenhou vira linha de construção quando você clica nela e escolhe {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} a transforma em linha normal de novo. Isso também funciona com várias linhas selecionadas ou uma forma inteira selecionada (arraste um quadro ou aperte [[Ctrl]]+[[A]]): um clique converte todas as linhas selecionadas em uma única etapa.
 - Novos pontos se encaixam onde uma linha de construção cruza outra linha — um anel azul mostra o ponto — e nas pontas da linha de construção. É assim que você coloca um canto num ponto médio, a uma distância fixa de uma borda ou em um cruzamento, sem fazer contas.
 - Novos pontos também se encaixam no meio de cada linha reta do esboço, no centro de cada círculo e canto arredondado e nos meios dos lados de um corpo mostrado por baixo. Um ponto enquanto está sendo arrastado ignora o meio das próprias linhas.
 - Uma seleção que você arrasta se encaixa pelo centro e pelos seus próprios pontos: eles caem sobre as pontas, os cantos e os meios das outras linhas, sobre os centros de círculos e outros contornos fechados, onde linhas de construção se cruzam e sobre os cantos de um corpo por baixo; um anel azul mostra onde. Uma forma colocada ou arrastada a partir de {{ui:sketch.addShape}} também cai com o centro nesses pontos. Segure [[Alt]] para seguir apenas a grade.
-- {{ui:sketch.fromMiddle}} no grupo {{ui:sketch.group.draw}} desenha uma linha a partir do meio: clique primeiro no meio e depois na ponta, e a linha se estende pelo mesmo comprimento para o outro lado. O meio vira um ponto próprio. Clique no botão de novo para voltar a desenhar linhas normais.
+- {{ui:sketch.fromMiddle}} ([[7]]) no grupo {{ui:sketch.group.draw}} desenha uma linha a partir do meio: clique primeiro no meio e depois na ponta, e a linha se estende pelo mesmo comprimento para o outro lado. O meio vira um ponto próprio. Clique no botão de novo para voltar a desenhar linhas normais.
 - Uma linha de construção não divide o contorno onde o atravessa. Na revolução, ela também pode ficar à direita do eixo.
 
 ## Criando um corpo a partir dele

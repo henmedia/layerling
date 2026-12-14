@@ -31,7 +31,7 @@ Chcete-li délku zadat číselně, viz [Číselné zadání úseček](#ciselne-z
 > Každý kliknutý bod padne na rastr nastavený v {{ui:inspector.snapGrid}}. S podrženou [[Shift]] má přednost krok po 15°: délka dál roste po krocích rastru, konec ale může ležet mezi čarami rastru.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Klikněte na oba konce oblouku.
 Klikněte na třetí bod, kterým oblouk prochází.
 => Do třetího kliknutí sleduje ukazatel náhled a zpráva uvádí poloměr.
@@ -40,7 +40,7 @@ Klikněte na třetí bod, kterým oblouk prochází.
 > Potom je oblouk běžná geometrie z bodů a křivek: posouvejte, řežte nebo mažte ho jako každou jinou čáru.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Klikněte na bod a táhněte ve směru, kterým má čára pokračovat, jako perem v Illustratoru či Inkscapu.
 => Čím dále táhnete, tím více se ohýbá.
 => Úsek k novému bodu se ohýbá už během tažení, takže hned vidíte výsledek.
@@ -48,10 +48,10 @@ Klikněte na bod a táhněte ve směru, kterým má čára pokračovat, jako per
 > Přicházíte z Tinkercadu a chcete jen klikat na body? Použijte {{ui:sketch.smooth}}.
 > První úsek se ohne na svém začátku jen tehdy, když táhnete i u prvního bodu. Pouhým kliknutím z něj čára vychází rovně; chcete-li ji ohnout později, vyberte bod nástrojem {{ui:sketch.select}} a táhněte za jeho úchyt.
 > Bod, na který jen kliknete, čáru neohýbá: mezi dvěma jen kliknutými body zůstává čára rovná, jako v Tinkercadu. Jeho úchyty se přesto zobrazují, takže ji můžete ohnout později.
-> Se zapnutým přepínačem {{ui:sketch.bezierSplit}} ve skupině kreslení dostávají nové tažené Bézierovy body rovnou rozdělená táhla: při tažení vyjíždějí obě souměrně jako obvykle, potom se každá strana upravuje zvlášť; layerling si přepínač pamatuje.
+> Se zapnutým přepínačem {{ui:sketch.bezierSplit}} ([[8]]) ve skupině kreslení dostávají nové tažené Bézierovy body rovnou rozdělená táhla: při tažení vyjíždějí obě souměrně jako obvykle, potom se každá strana upravuje zvlášť; layerling si přepínač pamatuje.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Klikejte na body jeden po druhém.
 => Vede plynulou křivku kliknutými body.
 > Na obou koncích otevřené čáry míří křivka přímo k dalšímu bodu, takže první a poslední úsek se ohýbají méně než ostatní. Chcete-li některý ohnout víc, vyberte jeho koncový bod nástrojem {{ui:sketch.select}} a táhněte za jeho úchyt. V uzavřeném obrysu se ohýbají všechny body stejně.
@@ -142,7 +142,7 @@ Kliknutím na {{ui:sketch.lockOutline}} v liště zamknete vybraný obrys, stejn
 Odemknete ho kliknutím na zámek v jeho rohu, dokud je vybraný, nebo kliknutím na {{ui:sketch.unlockOutline}}.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Kliknutím na úsek přidáte bod.
 S nástrojem {{ui:sketch.select}} přidá bod i dvojité kliknutí na čáru.
 Kliknutím na bod ho odstraníte.
@@ -259,9 +259,9 @@ Vyberte body a čáry (kliknutím, [[Shift]] a kliknutím nebo rámečkem kolem 
 
 Konstrukční čára pomáhá umísťovat body, ale netvoří těleso. Kreslí se čárkovaně a není částí obrysu, takže může přesahovat libovolně daleko.
 
-- {{ui:sketch.construction}} v {{ui:sketch.group.draw}} přepne nové čáry, včetně číselně zadávaných, na konstrukční. Dalším stiskem se vrátíte k běžným.
+- {{ui:sketch.construction}} ([[6]]) v {{ui:sketch.group.draw}} přepne nové čáry, včetně číselně zadávaných, na konstrukční. Dalším stiskem se vrátíte k běžným.
 - Existující čáru převedete přes {{ui:sketch.makeConstruction}}, zpět přes {{ui:sketch.makeSolid}}. Funguje to i pro více vybraných čar nebo celý vybraný tvar (přetažením rámečku nebo [[Ctrl]]+[[A]]): jedno kliknutí převede všechny vybrané čáry v jediném kroku zpět.
-- {{ui:sketch.fromMiddle}} ve skupině {{ui:sketch.group.draw}} kreslí čáru od jejího středu: nejdřív klikněte na střed, pak na konec, a čára vede stejně daleko na druhou stranu. Střed se stane samostatným bodem. Dalším kliknutím na tlačítko budete kreslit obvyklé čáry.
+- {{ui:sketch.fromMiddle}} ([[7]]) ve skupině {{ui:sketch.group.draw}} kreslí čáru od jejího středu: nejdřív klikněte na střed, pak na konec, a čára vede stejně daleko na druhou stranu. Střed se stane samostatným bodem. Dalším kliknutím na tlačítko budete kreslit obvyklé čáry.
 - Nové body se přichytávají ke koncům a průsečíkům konstrukčních čar, označeným modrým kroužkem. Snadno tak umístíte roh do středu, známé vzdálenosti nebo průsečíku bez výpočtu.
 - Nové body se přichytávají také ke středu každé přímé čáry náčrtu, ke středu každého kruhu a zaobleného rohu a ke středům stran tělesa zobrazeného pod náčrtem. Bod, který právě táhnete, střed svých vlastních čar ignoruje.
 - Tažený výběr se přichytává svým středem i vlastními body: dosedají na konce, rohy a středy ostatních čar, na středy kruhů a dalších uzavřených obrysů, na průsečíky konstrukčních čar a na rohy tělesa pod náčrtem; místo ukazuje modrý kroužek. Tvar přenesený nebo přetažený z {{ui:sketch.addShape}} dosedá na tyto body svým středem také. Podržením [[Alt]] se přichytávání omezí jen na mřížku.

@@ -31,7 +31,7 @@ Per digitare quanto deve essere lunga, vedi [Disegnare linee con valori numerici
 > Ogni punto su cui fai clic finisce sulla griglia di aggancio impostata in {{ui:inspector.snapGrid}}. Tenendo premuto [[Shift]] ha la precedenza il passo di 15°: la lunghezza procede comunque a passi di griglia, ma l’estremità può cadere tra le linee della griglia.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Fai clic sulle due estremità dell’arco.
 Fai clic su un terzo punto attraverso cui deve passare l’arco.
 => Fino al terzo clic un’anteprima segue il puntatore e il messaggio indica il raggio.
@@ -40,7 +40,7 @@ Fai clic su un terzo punto attraverso cui deve passare l’arco.
 > Una volta disegnato, l’arco è geometria normale composta da punti e curve: puoi spostarlo, tagliarlo o cancellarlo come qualsiasi altra linea.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Fai clic su un punto e trascina nella direzione in cui la linea deve proseguire, come con lo strumento Penna di Illustrator o Inkscape.
 => Più trascini, più la curva si piega.
 => Anche il tratto verso il nuovo punto si incurva mentre trascini, così vedi subito il risultato.
@@ -48,10 +48,10 @@ Fai clic su un punto e trascina nella direzione in cui la linea deve proseguire,
 > Arrivi da Tinkercad e vuoi solo fare clic sui punti? Scegli {{ui:sketch.smooth}}.
 > Il primo tratto si curva all’inizio solo se trascini anche sul primo punto. Con un semplice clic la linea ne esce dritta; per curvarla dopo, seleziona il punto con {{ui:sketch.select}} e trascina la sua maniglia.
 > Un punto su cui fai solo clic non tira nulla: tra due punti cliccati la linea resta dritta, come in Tinkercad. Le sue maniglie compaiono comunque, così puoi curvarla in seguito.
-> Con {{ui:sketch.bezierSplit}} attivo nel gruppo Disegna, i nuovi punti Bézier trascinati nascono subito con maniglie separate: mentre trascini escono comunque simmetriche, poi ogni lato si regola da solo e layerling ricorda l’interruttore.
+> Con {{ui:sketch.bezierSplit}} ([[8]]) attivo nel gruppo Disegna, i nuovi punti Bézier trascinati nascono subito con maniglie separate: mentre trascini escono comunque simmetriche, poi ogni lato si regola da solo e layerling ricorda l’interruttore.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Fai clic sui punti uno dopo l’altro.
 => Traccia un percorso fluido attraverso i punti su cui fai clic.
 > Ai due estremi di una linea aperta la curva va dritta verso il punto successivo, quindi il primo e l’ultimo tratto si curvano meno degli altri. Per curvarne uno di più, seleziona il suo punto finale con {{ui:sketch.select}} e trascina la sua maniglia. In un contorno chiuso tutti i punti si curvano allo stesso modo.
@@ -142,7 +142,7 @@ Fai clic su {{ui:sketch.lockOutline}} nella barra per bloccare il contorno selez
 Per sbloccarlo, fai clic sul lucchetto nel suo angolo mentre è selezionato, oppure fai clic su {{ui:sketch.unlockOutline}}.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Fai clic su un tratto per aggiungere un punto.
 Con {{ui:sketch.select}}, anche un doppio clic su una linea aggiunge lì un punto.
 Fai clic su un punto per rimuoverlo.
@@ -259,12 +259,12 @@ Seleziona punti e linee, facendo clic, tenendo premuto [[Shift]] mentre fai clic
 
 Una linea di costruzione ti aiuta a posizionare i punti senza entrare a far parte del corpo. È tratteggiata e non viene mai considerata parte del contorno: puoi prolungarla quanto vuoi oltre la forma senza che il corpo si allarghi.
 
-- Attiva {{ui:sketch.construction}} nel gruppo {{ui:sketch.group.draw}}. Da quel momento, le nuove linee, comprese quelle inserite con valori numerici, diventano linee di costruzione. Premi di nuovo il pulsante per tornare alle linee normali.
+- Attiva {{ui:sketch.construction}} ([[6]]) nel gruppo {{ui:sketch.group.draw}}. Da quel momento, le nuove linee, comprese quelle inserite con valori numerici, diventano linee di costruzione. Premi di nuovo il pulsante per tornare alle linee normali.
 - Per trasformare una linea già disegnata in una linea di costruzione, selezionala e scegli {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} la riconverte in una linea normale. Funziona anche per più linee selezionate o un'intera forma selezionata (trascina un riquadro o premi [[Ctrl]]+[[A]]): un clic converte tutte le linee selezionate in un solo passaggio.
 - I nuovi punti si agganciano ai punti in cui la linea di costruzione incrocia un’altra linea, indicati da un cerchio blu, e alle sue estremità. Così puoi posizionare un angolo a metà di una linea, a distanza fissa da uno spigolo o su un’intersezione, senza fare calcoli.
 - I nuovi punti si agganciano anche al punto medio di ogni linea retta dello schizzo, al centro di ogni cerchio e angolo arrotondato e ai punti medi dei lati di un corpo visualizzato sotto lo schizzo. Un punto che stai trascinando ignora il punto medio delle proprie linee.
 - Una selezione che trascini si aggancia con il suo centro e con i propri punti: si posano sulle estremità, sugli angoli e sui punti medi delle altre linee, sui centri dei cerchi e degli altri contorni chiusi, dove si incrociano le linee di costruzione e sugli angoli di un corpo sottostante; un anello blu mostra dove. Anche una forma posizionata o trascinata da {{ui:sketch.addShape}} si posa con il suo centro su questi punti. Tieni premuto [[Alt]] per restare solo sulla griglia.
-- {{ui:sketch.fromMiddle}} nel gruppo {{ui:sketch.group.draw}} disegna una linea a partire dal suo punto medio: fai clic prima sul centro e poi sull’estremità; la linea si estende per la stessa lunghezza anche dall’altro lato. Il centro diventa un punto vero e proprio. Fai di nuovo clic sul pulsante per tornare a disegnare linee normali.
+- {{ui:sketch.fromMiddle}} ([[7]]) nel gruppo {{ui:sketch.group.draw}} disegna una linea a partire dal suo punto medio: fai clic prima sul centro e poi sull’estremità; la linea si estende per la stessa lunghezza anche dall’altro lato. Il centro diventa un punto vero e proprio. Fai di nuovo clic sul pulsante per tornare a disegnare linee normali.
 - Una linea di costruzione non divide il contorno nei punti in cui lo attraversa. Durante una rotazione può anche trovarsi a destra dell’asse.
 
 ## Trasformare lo schizzo in un corpo

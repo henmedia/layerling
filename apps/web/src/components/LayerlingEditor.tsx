@@ -27716,6 +27716,11 @@ export function LayerlingEditor({
             onTransformPoints={transformSketchPoints}
             onMoveHandle={moveSketchHandle}
             onSelectTool={chooseSketchTool}
+            onToggleDrawSwitch={(option) => {
+              if (option === "construction") toggleSketchConstruction();
+              else if (option === "fromMiddle") toggleSketchFromMiddle();
+              else toggleSketchBezierSplit();
+            }}
             onEraseMany={eraseSketchMany}
             onInsertPoint={insertSketchPoint}
             onSetPointMode={setSketchPointMode}

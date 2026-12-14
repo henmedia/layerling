@@ -90,7 +90,7 @@ Mantén [[Alt]] y haz clic en el punto para escribir tú la separación, por eje
 
 ## Reflejar
 
-{{ui:editor.tool.mirror}} ([[M]], o haz clic derecho en la selección y elígelo) refleja la selección respecto a un plano: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} o {{ui:mirror.topBottom}}. Haz clic en la flecha del eje correspondiente. Es muy práctico para piezas simétricas: construye una mitad, cópiala y refleja la copia.
+{{ui:editor.tool.mirror}} ([[M]], o haz clic derecho en la selección y elígelo) refleja la selección respecto a un plano: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} o {{ui:mirror.topBottom}}. Haz clic en la flecha del eje correspondiente. Es muy práctico para piezas simétricas: construye una mitad, cópiala y refleja la copia. Cada par de flechas y su línea discontinua tiene el color de su eje: rojo para izquierda/derecha, verde para delante/detrás y azul para arriba/abajo.
 
 Con dos o más formas seleccionadas, haz clic primero en una de ellas para usarla como referencia: permanece en su sitio y no se refleja, mientras que las demás formas seleccionadas se reflejan respecto al plano que pasa por su centro (al pasar sobre una flecha se ve la vista previa). Un segundo clic en la misma forma la suelta; un clic en otra forma seleccionada la elige en su lugar. Una forma bloqueada en la selección actúa como referencia por sí sola.
 

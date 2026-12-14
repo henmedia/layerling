@@ -90,7 +90,7 @@ Hold inne [[Alt]] og klikk på punktet for å skrive inn avstanden selv, for eks
 
 ## Speile
 
-Verktøyet {{ui:editor.tool.mirror}} ([[M]], eller høyreklikk på utvalget og velg det) vender utvalget speilvendt over et plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} eller {{ui:mirror.topBottom}}. Klikk på den tilhørende aksepilen. Dette er praktisk for symmetriske deler: bygg den ene halvdelen, kopier den og speil kopien.
+Verktøyet {{ui:editor.tool.mirror}} ([[M]], eller høyreklikk på utvalget og velg det) vender utvalget speilvendt over et plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} eller {{ui:mirror.topBottom}}. Klikk på den tilhørende aksepilen. Dette er praktisk for symmetriske deler: bygg den ene halvdelen, kopier den og speil kopien. Hvert pilpar og den stiplede linjen har aksens farge: rød for venstre/høyre, grønn for foran/bak og blå for opp/ned.
 
 Når to eller flere former er valgt, kan du først klikke på én av dem som referanse: den blir stående og speiles ikke, mens de andre valgte formene speiles over planet gjennom midten dens (peking på en pil viser forhåndsvisningen). Et nytt klikk på den samme formen slipper den igjen; et klikk på en annen valgt form velger den i stedet. En låst form i utvalget er referanse av seg selv.
 

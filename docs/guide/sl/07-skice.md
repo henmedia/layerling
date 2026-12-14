@@ -31,7 +31,7 @@ Kako vpišeš, kako dolga naj bo, glej [Črte po meri](#crte-po-meri).
 > Vsaka točka, ki jo klikneš, pade na mrežo, nastavljeno pod {{ui:inspector.snapGrid}}. S pridržano tipko [[Shift]] ima prednost korak 15°: dolžina še vedno raste po korakih mreže, konec pa lahko leži med črtami mreže.
 :::
 
-::: icon=arc {{ui:sketch.arc}}
+::: icon=arc {{ui:sketch.arc}} | [[2]]
 Klikni oba konca loka.
 Klikni tretjo točko, skozi katero naj teče lok.
 => Do tretjega klika kazalcu sledi predogled, sporočilo pa navede polmer.
@@ -40,7 +40,7 @@ Klikni tretjo točko, skozi katero naj teče lok.
 > Ko je lok narisan, je navadna geometrija iz točk in krivulj: premikaj, reži ali briši ga kot vsako drugo črto.
 :::
 
-::: icon=bezier {{ui:sketch.bezier}} | [[2]]
+::: icon=bezier {{ui:sketch.bezier}} | [[3]]
 Klikni točko in povleci v smer, v katero naj črta teče naprej, kot s pisalom v Illustratorju ali Inkscapu.
 => Dlje kot vlečeš, bolj se ukrivi.
 => Odsek do nove točke se ukrivlja že med vlečenjem, tako da vidiš, kaj nastaja.
@@ -48,10 +48,10 @@ Klikni točko in povleci v smer, v katero naj črta teče naprej, kot s pisalom 
 > Prihajaš iz Tinkercada in želiš samo klikati točke? Vzemi {{ui:sketch.smooth}}.
 > Prvi odsek se na začetku upogne le, če vlečeš tudi pri prvi točki. Samo kliknjena črta iz nje izide ravno; če jo želiš upogniti pozneje, izberi točko z {{ui:sketch.select}} in povleci njeno ročico.
 > Točka, na katero samo klikneš, ne vleče ničesar: med dvema kliknjenima točkama črta ostane ravna, kot v Tinkercadu. Njeni ročici sta vseeno prikazani, zato jo lahko upogneš pozneje.
-> Ko je v skupini za risanje vklopljen {{ui:sketch.bezierSplit}}, dobijo nove povlečene Bézierove točke takoj ločene ročice: med vlečenjem se obe še vedno izvlečeta simetrično, nato pa se vsaka stran nastavlja posebej, layerling pa si stikalo zapomni.
+> Ko je v skupini za risanje vklopljen {{ui:sketch.bezierSplit}} ([[8]]), dobijo nove povlečene Bézierove točke takoj ločene ročice: med vlečenjem se obe še vedno izvlečeta simetrično, nato pa se vsaka stran nastavlja posebej, layerling pa si stikalo zapomni.
 :::
 
-::: icon=smooth {{ui:sketch.smooth}} | [[3]]
+::: icon=smooth {{ui:sketch.smooth}} | [[4]]
 Klikaj točke eno za drugo.
 => Položi tekoč potek skozi točke, ki jih klikneš.
 > Na obeh koncih odprte črte krivulja teče naravnost proti naslednji točki, zato se prvi in zadnji odsek upogneta manj kot ostali. Če želiš katerega upogniti bolj, izberi njegovo končno točko z {{ui:sketch.select}} in povleci njeno ročico. V sklenjenem obrisu se vse točke upognejo enako.
@@ -142,7 +142,7 @@ Klikni {{ui:sketch.lockOutline}} v vrstici, da zakleneš izbrani obris kot zakle
 Da ga sprostiš, klikni ključavnico v njegovem kotu, dokler je izbran, ali klikni {{ui:sketch.unlockOutline}}.
 :::
 
-::: icon=refine {{ui:sketch.refine}} | [[4]]
+::: icon=refine {{ui:sketch.refine}}
 Klikni odsek, da dodaš točko.
 Z orodjem {{ui:sketch.select}} točko doda tudi dvojni klik na črto.
 Klikni točko, da jo odstraniš.
@@ -259,12 +259,12 @@ Izberi točke in črte (s klikom, [[Shift]] in klikom ali z okvirjem okoli njih)
 
 Pomožna črta ti pomaga pri postavljanju točk, ne da bi spadala k telesu. Narisana je črtkano in nikoli ne šteje k obrisu: lahko jo povlečeš poljubno daleč čez obliko, ne da bi telo postalo večje.
 
-- Vklopi {{ui:sketch.construction}} v skupini {{ui:sketch.group.draw}}. Nove črte, tudi tiste po meri, so potem pomožne črte. Z gumbom se spet vrneš na običajne črte.
+- Vklopi {{ui:sketch.construction}} ([[6]]) v skupini {{ui:sketch.group.draw}}. Nove črte, tudi tiste po meri, so potem pomožne črte. Z gumbom se spet vrneš na običajne črte.
 - Že narisano črto spremeniš v pomožno tako, da jo klikneš in izbereš {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} jo spet naredi za običajno črto. To deluje tudi za več izbranih črt ali celotno izbrano obliko (potegni okvir ali pritisni [[Ctrl]]+[[A]]): en klik pretvori vse izbrane črte v enem samem koraku.
 - Nove točke se zaskočijo tam, kjer pomožna črta seka drugo črto, modri obroč to pokaže, in na koncih pomožne črte. Tako vogal položiš na sredino, v stalno razdaljo od roba ali na presečišče, ne da bi računal.
 - Nove točke se zaskočijo tudi na sredini vsake ravne črte skice, v središču vsakega kroga in zaobljenega vogala ter na sredinah stranic telesa, prikazanega spodaj. Točka, ki jo vlečeš, prezre sredino svojih lastnih črt.
 - Izbor, ki ga vlečeš, se zaskoči s svojo sredino in svojimi točkami: pristanejo na koncih, vogalih in sredinah drugih črt, v središčih krogov in drugih sklenjenih obrisov, kjer se sekajo pomožne črte, ter na vogalih telesa spodaj; modri obroč pokaže mesto. Oblika, ki jo prineseš ali povlečeš iz {{ui:sketch.addShape}}, s svojo sredino prav tako pristane na teh točkah. Pridrži [[Alt]], da ostaneš samo na mreži.
-- {{ui:sketch.fromMiddle}} v skupini {{ui:sketch.group.draw}} nariše črto od njene sredine: najprej klikni sredino, nato konec, in črta teče enako daleč na drugo stran. Sredina postane lastna točka. Znova klikni gumb, da rišeš običajne črte.
+- {{ui:sketch.fromMiddle}} ([[7]]) v skupini {{ui:sketch.group.draw}} nariše črto od njene sredine: najprej klikni sredino, nato konec, in črta teče enako daleč na drugo stran. Sredina postane lastna točka. Znova klikni gumb, da rišeš običajne črte.
 - Pomožna črta obrisa tam, kjer ga seka, ne razreže. Pri vrtenju sme ležati tudi desno od osi.
 
 ## Iz tega narediti telo
