@@ -485,7 +485,20 @@ export function FavoriteContextMenu({ menu, favorites, onClose }: { menu: Favori
     </button>
   );
   return createPortal(
-    <div ref={ref} className="favorite-context-menu" role="menu" aria-label={menu.label} style={{ left: spot.left, top: spot.top }} onContextMenu={(event) => event.preventDefault()} onKeyDown={(event) => moveMenuFocus(ref.current, event)}>
+    <div
+      ref={ref}
+      className="favorite-context-menu"
+      role="menu"
+      aria-label={menu.label}
+      style={{ left: spot.left, top: spot.top }}
+      onContextMenu={(event) => event.preventDefault()}
+      onKeyDown={(event) => {
+        if (moveMenuFocus(ref.current, event)) {
+          event.stopPropagation();
+          event.nativeEvent.stopPropagation();
+        }
+      }}
+    >
       <div className="favorite-context-menu-title">{menu.label}</div>
       {isFavorite
         ? entry(t("favorites.remove"), <StarOff size={16} aria-hidden="true" />, () => setFavoriteTool(menu.id, false))
