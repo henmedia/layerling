@@ -5898,6 +5898,8 @@ export function LayerlingEditor({
         shapesFingerprint,
         () => editorHistoryEntry(storedShapes, selectedIdsRef.current, notesRef.current, placementWorkplaneRef.current),
         workspaceSettingsRef.current.historyLimit,
+        Date.now(),
+        projectSceneFingerprint(storedShapes, notesRef.current, placementWorkplaneRef.current),
       ),
     [],
   );
@@ -6020,7 +6022,13 @@ export function LayerlingEditor({
    * to sleep - is the last moment a waiting save can still start. A hidden
    * window may be frozen or closed without another chance.
    */
+  const flushPendingNoteCommitRef = useRef<() => void>(() => undefined);
+  const cancelPendingNoteCommitRef = useRef<() => void>(() => undefined);
+  const pendingNoteValueRef = useRef<MutableRefObject<WorkplaneNote[] | null> | null>(null);
+  const flushLiveKeyRunRef = useRef<() => void>(() => undefined);
+
   const saveProjectShapesNow = useCallback(() => {
+    flushPendingNoteCommitRef.current();
     if (projectSyncTimerRef.current !== null) {
       window.clearTimeout(projectSyncTimerRef.current);
       projectSyncTimerRef.current = null;
@@ -6242,44 +6250,56 @@ export function LayerlingEditor({
   // with the refusal instead of reporting a change that never happened (Antigravity round 31).
   const commitRefusalRef = useRef<string | null>(null);
 
+  // Solange der Verlaufsblick offen ist, zeigt die Flaeche nicht den
+  // Entwurf. Eine Aenderung, die jetzt noch durchkaeme - ueber einen
+  // Umweg, den die Leiste nicht kennt -, traefe etwas, das keiner sieht.
+  const checkShapeCommitAllowed = useCallback((next: WorkplaneShape[]): WorkplaneShape[] | null => {
+    const fail = (reason: string) => {
+      notesRef.current = pendingNoteValueRef.current?.current ?? renderedNotesRef.current;
+      commitRefusalRef.current = reason;
+      setNotice(reason);
+      return null;
+    };
+    if (historyViewStateRef.current) return fail(t("status.historyViewBlocksEdits"));
+    // A list of its own, as before, so the editor draws again even when the same list is committed twice.
+    // A body that takes the place of others stays in their folder of the object list (lib/listFolders).
+    // Opening and closing a group move parts that already carry their folder.
+    const canonicalNext = canonicalShapeList(openGroupTransitionRef.current ? next.slice() : keepListFolders(shapesRef.current, next.slice()));
+    // Lock shape (#1277): whatever tool got this far, a part of locked shape keeps its size, name and parts.
+    if (!openGroupTransitionRef.current) {
+      const held = shapeLockBroken(shapesRef.current, canonicalNext);
+      if (held) return fail(t("status.shapeLockHeld", { name: displayShapeName(held) }));
+    }
+    return canonicalNext;
+  }, []);
+
   const commitShapes = useCallback(
     (next: WorkplaneShape[], nextSelection: string | string[] | null = renderedSelectionRef.current, message?: string, keyRunKey?: string, amendNewest = false, plateChange?: HistoryPlateChange) => {
-      // Solange der Verlaufsblick offen ist, zeigt die Flaeche nicht den
-      // Entwurf. Eine Aenderung, die jetzt noch durchkaeme - ueber einen
-      // Umweg, den die Leiste nicht kennt -, traefe etwas, das keiner sieht.
-      if (historyViewStateRef.current) {
-        commitRefusalRef.current = t("status.historyViewBlocksEdits");
-        setNotice(t("status.historyViewBlocksEdits"));
-        return;
-      }
+      const canonicalNext = checkShapeCommitAllowed(next);
+      if (!canonicalNext) return false;
       dropPendingInteractionHistory();
-      // A list of its own, as before, so the editor draws again even when the same list is committed twice.
-      // A body that takes the place of others stays in their folder of the object list (lib/listFolders).
-      // Opening and closing a group move parts that already carry their folder.
-      const canonicalNext = canonicalShapeList(openGroupTransitionRef.current ? next.slice() : keepListFolders(shapesRef.current, next.slice()));
-      // Lock shape (#1277): whatever tool got this far, a part of locked shape keeps its size, name and parts.
-      if (!openGroupTransitionRef.current) {
-        const held = shapeLockBroken(shapesRef.current, canonicalNext);
-        if (held) {
-          commitRefusalRef.current = t("status.shapeLockHeld", { name: displayShapeName(held) });
-          setNotice(t("status.shapeLockHeld", { name: displayShapeName(held) }));
-          return;
-        }
-      }
+      flushPendingNoteCommitRef.current();
       const requestedSelection = Array.isArray(nextSelection) ? nextSelection : nextSelection ? [nextSelection] : [];
       // Sets, not nested scans: a large selection made this quadratic (Antigravity round 31). Same ids in the same order.
       const nextIds = new Set(canonicalNext.map((shape) => shape.id));
       const validSelection = [...new Set(requestedSelection)].filter((id) => nextIds.has(id));
       // A note whose body goes away moves to the new body under it, or stays where it stands.
       const levels = openGroupsRef.current;
-      const nextNotes = notesAfterShapeChange(notesRef.current, shapesRef.current, canonicalNext, new Set(levels.map((level) => level.original.id)), openGroupTransitionRef.current);
+      let activeLevels = levels;
       if (levels.length && !openGroupTransitionRef.current) {
         const levelPartIds = levels.map((level) => level.childIds);
         const tracked = trackOpenGroupLevels(levelPartIds, shapesRef.current, canonicalNext);
-        if (tracked !== levelPartIds) {
-          setOpenGroupLevels(levels.map((level, index) => (tracked[index] === level.childIds ? level : { ...level, childIds: [...tracked[index]] })));
-        }
+        const updatedLevels = tracked === levelPartIds
+          ? levels
+          : levels.map((level, index) => (tracked[index] === level.childIds ? level : { ...level, childIds: [...tracked[index]] }));
+        const stillOpen = openGroupLevelsStillOpen(
+          updatedLevels.map((level) => ({ groupId: level.original.id, partIds: level.childIds })),
+          nextIds,
+        );
+        activeLevels = stillOpen < updatedLevels.length ? updatedLevels.slice(0, stillOpen) : updatedLevels;
+        if (activeLevels !== levels) setOpenGroupLevels(activeLevels);
       }
+      const nextNotes = notesAfterShapeChange(notesRef.current, shapesRef.current, canonicalNext, new Set(activeLevels.map((level) => level.original.id)), openGroupTransitionRef.current);
       shapesRef.current = canonicalNext;
       selectedIdsRef.current = validSelection;
       notesRef.current = nextNotes;
@@ -6288,15 +6308,19 @@ export function LayerlingEditor({
       if (nextNotes !== renderedNotesRef.current) setNotes(nextNotes);
       const now = Date.now();
       const currentIndex = historyIndexRef.current;
+      const previousNewest = historyRef.current[currentIndex];
       // `amendNewest` finishes the newest step instead of adding one, so Undo takes both back together.
       const replaceCurrent = (amendNewest && currentIndex === historyRef.current.length - 1)
-        || (keyRunKey !== undefined && continuesKeyRun(keyRunRef.current, keyRunKey, now, historyRef.current[currentIndex], currentIndex === historyRef.current.length - 1));
+        || (keyRunKey !== undefined && continuesKeyRun(keyRunRef.current, keyRunKey, now, previousNewest, currentIndex === historyRef.current.length - 1));
       // A step that changes the build plates with the bodies carries what it did to them, for Undo (Antigravity round 24).
       const changed = appendHistoryEntry(withHistoryPlateChange(editorHistoryEntry(canonicalNext, validSelection, nextNotes, placementWorkplaneRef.current), plateChange), replaceCurrent);
       if (keyRunKey !== undefined) {
         // Only a step the keys just made can be replaced by the next press.
         const newest = historyRef.current[historyIndexRef.current];
         keyRunRef.current = changed && newest ? { key: keyRunKey, at: now, entry: newest } : changed ? null : keyRunRef.current;
+      } else if (amendNewest && changed && keyRunRef.current?.entry === previousNewest) {
+        const newest = historyRef.current[historyIndexRef.current];
+        keyRunRef.current = newest ? { ...keyRunRef.current, entry: newest } : null;
       }
       if (message) {
         // Eine Bestaetigung: Etwas ist entstanden, hat sich geaendert oder ist
@@ -6307,8 +6331,9 @@ export function LayerlingEditor({
         // A new step is stored even when the bodies stayed the same: a plate-only step (Antigravity round 25).
         syncProjectShapes(canonicalNext, true);
       }
+      return true;
     },
-    [appendHistoryEntry, dropPendingInteractionHistory, setOpenGroupLevels, syncProjectShapes],
+    [appendHistoryEntry, checkShapeCommitAllowed, dropPendingInteractionHistory, setOpenGroupLevels, syncProjectShapes],
   );
   // The build plates' steps hand over what they did to the plates with the bodies.
   /**
@@ -6423,6 +6448,8 @@ export function LayerlingEditor({
         setNotice(t("status.historyViewBlocksEdits"));
         return;
       }
+      cancelPendingNoteCommitRef.current();
+      flushPendingInteractionHistory();
       const normalized = normalizeNotes(next);
       notesRef.current = normalized;
       setNotes(normalized);
@@ -6432,7 +6459,7 @@ export function LayerlingEditor({
       // aendert daran nichts, also muss er hier ausdruecklich laufen.
       if (changed) syncProjectShapes(shapesRef.current, true);
     },
-    [appendHistoryEntry, setNotice, syncProjectShapes],
+    [appendHistoryEntry, flushPendingInteractionHistory, setNotice, syncProjectShapes],
   );
 
   /** What is noted or marked now is seen, whatever the detail level of the view puts away. */
@@ -6448,7 +6475,10 @@ export function LayerlingEditor({
     if (visible === true) revealNotes();
   }, [revealNotes]);
 
-  const { addNote, addReferencePoints, removeAllReferencePoints, updateNote, removeNote } = useEditorNotes({ notesRef, setNotes, commitNotes, setNotice, setNotesVisible: showNotes });
+  const { addNote, addReferencePoints, removeAllReferencePoints, updateNote, removeNote, flushPendingNoteCommit, cancelPendingNoteCommit, pendingNotesRef } = useEditorNotes({ notesRef, setNotes, commitNotes, setNotice, setNotesVisible: showNotes });
+  flushPendingNoteCommitRef.current = flushPendingNoteCommit;
+  cancelPendingNoteCommitRef.current = cancelPendingNoteCommit;
+  pendingNoteValueRef.current = pendingNotesRef;
 
   const markSelectionPoints = useCallback(
     (spot: ReferencePointSpot) => {
@@ -9064,6 +9094,11 @@ export function LayerlingEditor({
   const applyHistoryIndex = useCallback((currentHistory: EditorHistoryEntry[], currentIndex: number, targetIndex: number) => {
     const resolved = historyStateAt(currentHistory, targetIndex);
     if (!resolved) return null;
+    const jumped = jumpEditorHistoryState(currentHistory, currentIndex, resolved.index);
+    if (jumped.entries !== historyRef.current) {
+      historyRef.current = jumped.entries;
+      setHistory(jumped.entries);
+    }
     // A workplane that comes back or goes away is a step of its own - say so (#246).
     const workplaneChanged = placementWorkplaneFingerprint(resolved.placementWorkplane) !== placementWorkplaneFingerprint(placementWorkplaneRef.current);
     historyIndexRef.current = resolved.index;
@@ -9094,7 +9129,9 @@ export function LayerlingEditor({
       setNotice(t("status.finishBeforeUndo"));
       return;
     }
+    flushLiveKeyRunRef.current();
     flushPendingInteractionHistory();
+    flushPendingNoteCommitRef.current();
     const modifierCancelled = invalidateCadModifierSession();
     const currentHistory = historyRef.current;
     const currentIndex = historyIndexRef.current;
@@ -9121,7 +9158,9 @@ export function LayerlingEditor({
       setNotice(t("status.finishBeforeRedo"));
       return;
     }
+    flushLiveKeyRunRef.current();
     flushPendingInteractionHistory();
+    flushPendingNoteCommitRef.current();
     const currentHistory = historyRef.current;
     const currentIndex = historyIndexRef.current;
     if (currentIndex >= currentHistory.length - 1) {
@@ -9144,7 +9183,9 @@ export function LayerlingEditor({
       setNotice(t("status.finishBeforeHistory"));
       return false;
     }
+    flushLiveKeyRunRef.current();
     flushPendingInteractionHistory();
+    flushPendingNoteCommitRef.current();
     const currentHistory = historyRef.current;
     const currentIndex = historyIndexRef.current;
     const jump = jumpEditorHistoryState(currentHistory, currentIndex, requestedIndex);
@@ -9176,7 +9217,9 @@ export function LayerlingEditor({
       setNotice(t("group.busy"));
       return;
     }
+    flushLiveKeyRunRef.current();
     flushPendingInteractionHistory();
+    flushPendingNoteCommitRef.current();
     if (historyRef.current.length <= 1) {
       setNotice(t("status.historyViewEmpty"));
       return;
@@ -9278,6 +9321,7 @@ export function LayerlingEditor({
   const closeHistoryView = useCallback(() => {
     setHistoryViewIndex(null);
     setTopPanel(null);
+    historyViewStateRef.current = null;
     setNotice(t("status.historyViewClosed"));
   }, []);
 
@@ -12899,6 +12943,7 @@ export function LayerlingEditor({
       );
       openGroupHistoryRef.current.set(replaced.fingerprint, openGroupsRef.current);
       const entries = historyRef.current.map((candidate, candidateIndex) => candidateIndex === index ? replaced : candidate);
+      if (keyRunRef.current?.entry === existing) keyRunRef.current = { ...keyRunRef.current, entry: replaced };
       historyRef.current = entries;
       setHistory(entries);
     } else {
@@ -17187,8 +17232,12 @@ export function LayerlingEditor({
         notesRef.current = notesLeft;
         commitOpenGroupTransition(outer, nextShapes, linked!.id, t("status.groupOnePartLeft"));
       } else {
-        endOpenGroupLevelsWithoutStep(outer);
-        if (notesLeft !== notesRef.current) commitNotes(notesLeft);
+        if (notesLeft !== notesRef.current) {
+          setOpenGroupLevels(outer);
+          commitNotes(notesLeft);
+        } else {
+          endOpenGroupLevelsWithoutStep(outer);
+        }
       }
       const message = parts.length ? t("status.groupOnePartLeft") : t("status.groupNoPartsLeft");
       setNotice(message);
@@ -19303,11 +19352,17 @@ export function LayerlingEditor({
       setNotice(t("status.finishBeforeHistory"));
       return 0;
     }
+    flushLiveKeyRunRef.current();
+    flushPendingInteractionHistory();
+    flushPendingNoteCommitRef.current();
     const removed = historyRef.current.length - 1;
     const entry = editorHistoryEntry(shapesRef.current, selectedIdsRef.current, notesRef.current, placementWorkplaneRef.current);
     openGroupHistoryRef.current = new Map([[entry.fingerprint, openGroupsRef.current]]);
     historyRef.current = [entry];
     historyIndexRef.current = 0;
+    lastHistoryChangeRef.current = null;
+    keyRunRef.current = null;
+    historyViewStateRef.current = null;
     setHistory([entry]);
     setHistoryIndex(0);
     setHistoryViewIndex(null);
@@ -19315,7 +19370,7 @@ export function LayerlingEditor({
     syncProjectShapes(shapesRef.current, true);
     setNotice(t("status.historyCleared"));
     return Math.max(0, removed);
-  }, [syncProjectShapes]);
+  }, [flushPendingInteractionHistory, syncProjectShapes]);
 
   /**
    * Throws away single states of the history, to make a design lighter without losing all of it (memory 14.11.2026,
@@ -19327,6 +19382,9 @@ export function LayerlingEditor({
       setNotice(t("status.finishBeforeHistory"));
       return 0;
     }
+    flushLiveKeyRunRef.current();
+    flushPendingInteractionHistory();
+    flushPendingNoteCommitRef.current();
     const before = historyRef.current;
     // What a deleted step did to the build plates goes to the next step that stays, so Undo over the gap puts them back.
     const going = deleteHistoryEntries(before, historyIndexRef.current, indices);
@@ -26334,6 +26392,10 @@ export function LayerlingEditor({
   }, [commitShapes]);
   const finishLiveRunRef = useRef(finishLiveRun);
   finishLiveRunRef.current = finishLiveRun;
+  flushLiveKeyRunRef.current = () => {
+    keyRepeatBatchRef.current?.flush();
+    finishLiveRunRef.current();
+  };
   // Repeats of a held arrow key move once a frame, by their sum (#1042).
   const keyRepeatBatchRef = useRef<ReturnType<typeof createKeyRepeatBatch> | null>(null);
   keyRepeatBatchRef.current ??= createKeyRepeatBatch(({ x, z, rise, alongShape = false }, live) => {

@@ -223,7 +223,7 @@ export function serializedSceneSignature(shapes: WorkplaneShape[]) {
   const countedObjects = new Set<object>();
   const countedStrings = new Set<string>();
   let resourceBytes = 0;
-  const serialized = JSON.stringify(shapes.map(canonicalizeShape), (key, value: unknown) => {
+  const serialized = JSON.stringify(canonicalShapeList(shapes), (key, value: unknown) => {
     if (COMPACT_RESOURCE_KEYS.has(key) && value !== null && typeof value === "object") {
       const signature = objectResourceSignature(value);
       if (!countedObjects.has(value)) {
@@ -257,7 +257,7 @@ export function serializedSceneSignature(shapes: WorkplaneShape[]) {
  */
 export function historyEntryResources(shapes: WorkplaneShape[]): { sceneBytes: number; resources: Map<string, number> } {
   const resources = new Map<string, number>();
-  const serialized = JSON.stringify(shapes.map(canonicalizeShape), (key, value: unknown) => {
+  const serialized = JSON.stringify(canonicalShapeList(shapes), (key, value: unknown) => {
     if (COMPACT_RESOURCE_KEYS.has(key) && value !== null && typeof value === "object") {
       const signature = objectResourceSignature(value);
       resources.set(`${key}:${signature.fingerprint}`, signature.estimatedBytes);
@@ -321,6 +321,9 @@ const historyReliefAdoption: HistoryReliefAdoption = {
     if (!resourceSignatureCache.has(to)) resourceSignatureCache.set(to, objectResourceSignature(from));
     for (const adopt of meshAdoptions) adopt(from, to);
   },
+  resource: (from, to) => {
+    if (!resourceSignatureCache.has(to)) resourceSignatureCache.set(to, objectResourceSignature(from));
+  },
   shapes: (from, to) => {
     if (canonicalShapeLists.has(from)) canonicalShapeLists.add(to);
     const known = sceneSignatures.get(from);
@@ -335,7 +338,7 @@ const historyReliefAdoption: HistoryReliefAdoption = {
  * (historyMeshRelief.ts) comes back as the plain mesh. Undo, Redo and the History view read an entry this way.
  */
 export function historyEntryShapes(entry: Pick<EditorHistoryEntry, "shapes"> | undefined): WorkplaneShape[] {
-  return plainHistoryShapes(entry?.shapes ?? [], historyReliefAdoption.mesh);
+  return plainHistoryShapes(entry?.shapes ?? [], historyReliefAdoption.mesh, historyReliefAdoption.resource);
 }
 
 /**
@@ -476,7 +479,7 @@ export function editorHistoryBranch(
 ): EditorHistoryState {
   if (entries.length === 0) return { entries: [], index: 0 };
   const index = Math.min(Math.max(0, requestedIndex), entries.length - 1);
-  return editorHistoryForExport(entries.slice(0, index + 1), index, limit);
+  return withPlainCurrentEntry(editorHistoryForExport(entries.slice(0, index + 1), index, limit));
 }
 
 /**
@@ -493,7 +496,7 @@ export function jumpEditorHistoryState(
   const from = Math.min(Math.max(0, Math.round(currentIndex)), entries.length - 1);
   const to = Math.min(Math.max(0, Math.round(requestedIndex)), entries.length - 1);
   if (to === from) return { entries, index: from, changed: false, direction: 0 };
-  return { entries, index: to, changed: true, direction: to < from ? -1 : 1 };
+  return { entries: relievedHistoryEntries(entries, to, historyReliefAdoption), index: to, changed: true, direction: to < from ? -1 : 1 };
 }
 
 /**
@@ -633,9 +636,13 @@ export function historyWithUnfinishedState(
   current: () => EditorHistoryEntry,
   limit: EditorHistoryExportLimit = "unlimited",
   now: number = Date.now(),
+  expectedSceneFingerprint?: string,
 ): EditorHistoryState {
   const index = Math.min(Math.max(0, requestedIndex), Math.max(0, entries.length - 1));
-  if (entries.length === 0 || historyEntryHoldsShapes(entries[index], shapesFingerprint)) return { entries, index };
+  const matches = expectedSceneFingerprint !== undefined
+    ? entries[index]?.fingerprint === expectedSceneFingerprint
+    : historyEntryHoldsShapes(entries[index], shapesFingerprint);
+  if (entries.length === 0 || matches) return { entries, index };
   const appended = appendEditorHistorySnapshot(entries, index, current(), limit, now);
   return { entries: appended.entries, index: appended.index };
 }

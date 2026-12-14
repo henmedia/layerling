@@ -249,7 +249,7 @@ function largeMeshes(shapes: readonly WorkplaneShape[]): Mesh[] {
   return list;
 }
 
-function withStandIns(shape: WorkplaneShape, leaving: ReadonlySet<Mesh>, adoptMesh: (from: Mesh, to: Mesh) => void): WorkplaneShape {
+function withStandIns(shape: WorkplaneShape, leaving: ReadonlySet<Mesh>, adoptMesh: (from: Mesh, to: Mesh) => void, adoptResource?: (from: object, to: object) => void): WorkplaneShape {
   let next = shape;
   if (shape.importedMesh && leaving.has(shape.importedMesh)) {
     const standIn = standInFor(shape.importedMesh);
@@ -257,17 +257,20 @@ function withStandIns(shape: WorkplaneShape, leaving: ReadonlySet<Mesh>, adoptMe
     next = { ...next, importedMesh: standIn };
   }
   if (shape.groupedShapes?.length) {
-    const parts = shape.groupedShapes.map((part) => withStandIns(part, leaving, adoptMesh));
+    const parts = shape.groupedShapes.map((part) => withStandIns(part, leaving, adoptMesh, adoptResource));
     if (parts.some((part, index) => part !== shape.groupedShapes?.[index])) next = { ...next, groupedShapes: parts };
   }
   const history = shape.edgeTreatmentHistory;
   if (history?.length) {
     const entries = history.map((entry) => {
       if (!entry?.before) return entry;
-      const before = withStandIns(entry.before, leaving, adoptMesh);
+      const before = withStandIns(entry.before, leaving, adoptMesh, adoptResource);
       return before === entry.before ? entry : { ...entry, before };
     });
-    if (entries.some((entry, index) => entry !== history[index])) next = { ...next, edgeTreatmentHistory: entries };
+    if (entries.some((entry, index) => entry !== history[index])) {
+      adoptResource?.(history, entries);
+      next = { ...next, edgeTreatmentHistory: entries };
+    }
   }
   return next;
 }
@@ -277,6 +280,8 @@ export type HistoryReliefAdoption = {
   mesh: (from: Mesh, to: Mesh) => void;
   /** `to` is the list `from` with stand-ins: as canonical as it, with the same signature. */
   shapes: (from: WorkplaneShape[], to: WorkplaneShape[]) => void;
+  /** `to` is a cloned resource container (such as `edgeTreatmentHistory`) holding stand-ins for `from`. */
+  resource?: (from: object, to: object) => void;
 };
 
 /**
@@ -309,7 +314,7 @@ export function relievedHistoryEntries<Entry extends { shapes: WorkplaneShape[] 
     if (before && before.leaving.length === leaving.size && before.leaving.every((mesh) => leaving.has(mesh))) {
       shapes = before.shapes;
     } else {
-      shapes = entry.shapes.map((shape) => withStandIns(shape, leaving, adopt.mesh));
+      shapes = entry.shapes.map((shape) => withStandIns(shape, leaving, adopt.mesh, adopt.resource));
       largeMeshesOf.set(shapes, large.filter((mesh) => kept.has(mesh)));
       adopt.shapes(entry.shapes, shapes);
       relievedShapesOf.set(entry.shapes, { leaving: [...leaving], shapes });
@@ -334,28 +339,31 @@ function plainMesh(standIn: Mesh, state: StandInState, adoptMesh: (from: Mesh, t
   return plain;
 }
 
-function withPlainMeshes(shape: WorkplaneShape, adoptMesh: (from: Mesh, to: Mesh) => void): WorkplaneShape {
+function withPlainMeshes(shape: WorkplaneShape, adoptMesh: (from: Mesh, to: Mesh) => void, adoptResource?: (from: object, to: object) => void): WorkplaneShape {
   let next = shape;
   const state = shape.importedMesh ? states.get(shape.importedMesh) : undefined;
   if (shape.importedMesh && state) next = { ...next, importedMesh: plainMesh(shape.importedMesh, state, adoptMesh) };
   if (shape.groupedShapes?.length) {
-    const parts = shape.groupedShapes.map((part) => withPlainMeshes(part, adoptMesh));
+    const parts = shape.groupedShapes.map((part) => withPlainMeshes(part, adoptMesh, adoptResource));
     if (parts.some((part, index) => part !== shape.groupedShapes?.[index])) next = { ...next, groupedShapes: parts };
   }
   const history = shape.edgeTreatmentHistory;
   if (history?.length) {
     const entries = history.map((entry) => {
       if (!entry?.before) return entry;
-      const before = withPlainMeshes(entry.before, adoptMesh);
+      const before = withPlainMeshes(entry.before, adoptMesh, adoptResource);
       return before === entry.before ? entry : { ...entry, before };
     });
-    if (entries.some((entry, index) => entry !== history[index])) next = { ...next, edgeTreatmentHistory: entries };
+    if (entries.some((entry, index) => entry !== history[index])) {
+      adoptResource?.(history, entries);
+      next = { ...next, edgeTreatmentHistory: entries };
+    }
   }
   return next;
 }
 
 /** The shapes of a step with plain meshes in place of stand-ins: what the design works on when it returns to that step. */
-export function plainHistoryShapes(shapes: WorkplaneShape[], adoptMesh: (from: Mesh, to: Mesh) => void): WorkplaneShape[] {
-  const plain = shapes.map((shape) => withPlainMeshes(shape, adoptMesh));
+export function plainHistoryShapes(shapes: WorkplaneShape[], adoptMesh: (from: Mesh, to: Mesh) => void, adoptResource?: (from: object, to: object) => void): WorkplaneShape[] {
+  const plain = shapes.map((shape) => withPlainMeshes(shape, adoptMesh, adoptResource));
   return plain.some((shape, index) => shape !== shapes[index]) ? plain : shapes;
 }

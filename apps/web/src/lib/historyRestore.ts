@@ -110,7 +110,7 @@ export function historyViewLevels(shapes: WorkplaneShape[], levelIds: readonly s
     const group = shown.find((shape) => shape.id === id);
     const parts = group?.groupedShapes;
     if (!group || !parts?.length) break;
-    const placed = restoreGroupedChildren(group).map((part, index) => ({ ...part, id: parts[index].id }));
+    const placed = restoreGroupedChildren(group.hidden ? { ...group, hidden: false } : group).map((part, index) => ({ ...part, id: parts[index].id }));
     const at = shown.indexOf(group);
     shown = [...shown.slice(0, at), ...placed, ...shown.slice(at + 1)];
     open.push(group);

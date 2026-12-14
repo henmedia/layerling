@@ -15,6 +15,7 @@ import { torusTubeRatio } from "@/lib/torusShape";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { pictureFrameSettingsEqual } from "@/lib/pictureFrame/frameSettings";
+import { resourceSignatureCache } from "@/lib/resourceSignature";
 import type { EdgeTreatmentHistoryEntry, GroupResizeMode, SketchStroke, WorkplaneShape } from "@/types/layerling";
 
 /** Bauwerte der Wabengitter, die es nur noch in alten Entwuerfen gibt: Die Form wird nicht mehr angeboten (#223), bleibt aber bearbeitbar. */
@@ -891,6 +892,8 @@ function canonicalEdgeTreatmentHistory(history: readonly EdgeTreatmentHistoryEnt
     ...entry,
     before: canonicalizeShape(entry.before),
   }));
+  const signature = resourceSignatureCache.get(history);
+  if (signature && !resourceSignatureCache.has(next)) resourceSignatureCache.set(next, signature);
   canonicalEdgeTreatmentHistories.set(history, next);
   canonicalEdgeTreatmentHistories.set(next, next);
   return next;
