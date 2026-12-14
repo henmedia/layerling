@@ -33,32 +33,39 @@ export function useNewVersionNotice() {
   const [offer, setOffer] = useState<{ latest: VersionInfo; reason: NewVersionReason } | null>(null);
   const [hiddenUntil, setHiddenUntil] = useState(0);
   const started = useRef<VersionInfo | null>(null);
-  const announced = useRef(false);
+  const announced = useRef<NewVersionReason | null>(null);
 
   const check = useCallback(async () => {
     if (announced.current) return;
     const info = await fetchVersionInfo();
-    if (!info) return;
+    if (!info || announced.current) return;
     if (!started.current) {
       started.current = info;
       if (isNewerThanRunning(RUNNING_VERSION, info)) {
-        announced.current = true;
+        announced.current = "update";
         setOffer({ latest: info, reason: "update" });
       }
       return;
     }
     if (isNewBuild(started.current, info)) {
-      announced.current = true;
+      announced.current = "update";
       setOffer({ latest: info, reason: "update" });
     }
   }, []);
 
   useEffect(() => {
     const onMismatch = () => {
-      if (announced.current) return;
-      announced.current = true;
+      setHiddenUntil(0);
+      if (announced.current === "mismatch") return;
+      announced.current = "mismatch";
+      setOffer((previous) => (previous ? { latest: previous.latest, reason: "mismatch" } : null));
       // What the server has now makes the offer concrete; without an answer it is made all the same.
-      void fetchVersionInfo().then((info) => setOffer({ latest: info ?? { version: "", build: "", highlights: [] }, reason: "mismatch" }));
+      void fetchVersionInfo().then((info) =>
+        setOffer((previous) => ({
+          latest: info ?? previous?.latest ?? { version: "", build: "", highlights: [] },
+          reason: "mismatch",
+        })),
+      );
     };
     window.addEventListener(BUILD_MISMATCH_EVENT, onMismatch);
     return () => window.removeEventListener(BUILD_MISMATCH_EVENT, onMismatch);
@@ -75,16 +82,19 @@ export function useNewVersionNotice() {
     const whenBack = () => {
       if (document.visibilityState === "visible") void check();
     };
+    // A missing chunk or worker after "Later" cannot wait out the snooze: bring the reload offer back at once.
+    const onMissing = () => {
+      if (announced.current) setHiddenUntil(0);
+      else void check();
+    };
     const onError = (event: ErrorEvent) => {
-      if (looksLikeMissingProgramFile(`${event.message} ${event.error?.name ?? ""}`)) void check();
+      if (looksLikeMissingProgramFile(`${event.message} ${event.error?.name ?? ""}`)) onMissing();
     };
     const onRejection = (event: PromiseRejectionEvent) => {
       const reason = event.reason as { name?: string; message?: string } | string | undefined;
       const text = typeof reason === "string" ? reason : `${reason?.name ?? ""} ${reason?.message ?? ""}`;
-      if (looksLikeMissingProgramFile(text)) void check();
+      if (looksLikeMissingProgramFile(text)) onMissing();
     };
-    // A panel whose code did not load (lib/lazyPanel.tsx) handles the error itself and says so this way.
-    const onMissing = () => void check();
     document.addEventListener("visibilitychange", whenBack);
     window.addEventListener("online", whenBack);
     window.addEventListener("error", onError);
