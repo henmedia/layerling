@@ -149,7 +149,7 @@ export function LidPanel({
   onApply,
   onCancel,
   neck = null,
-  rooms = null,
+  rooms,
   replaces = false,
   otherEnd = false,
   onChangeRooms,
