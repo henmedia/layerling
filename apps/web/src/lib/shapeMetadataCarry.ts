@@ -28,6 +28,7 @@ export const PRESERVED_SHAPE_METADATA_KEYS = [
   "gridfinityClipOf",
   "gridfinityLabelOf",
   "gridfinityLabelShelf",
+  "gridfinityLabelOwnText",
   "surfaceTextureMask",
   // A keep-shape zone (keepShapeZone.ts) stays one when it is built again.
   "keepShapeZone",

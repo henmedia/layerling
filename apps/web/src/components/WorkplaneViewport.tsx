@@ -38,7 +38,7 @@ import { OriginDimensionOverlay } from "@/components/workplane/OriginDimensionOv
 import { PinnedSizeOverlay } from "@/components/workplane/PinnedSizeOverlay";
 import { groupedShapesWithPartPin, pinnedSizesOf, selectionPinKey, selectionPinnedAxes, toggleSelectionPinChanges, togglePinnedSizePatch, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
-import { SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type FoldingHandleControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
+import { SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type FoldingHandleControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import type { NameTagStack } from "@/lib/nameTag";
 import { lazyPanel } from "@/lib/lazyPanel";
 import { SecondViewWindowFailed } from "@/components/workplane/SecondViewWindowFailed";
@@ -377,6 +377,7 @@ type WorkplaneViewportProps = {
   /** The icon tag card's wiring for the selected sketch body or icon tag. */
   iconTag?: IconTagControls | null;
   qrCode?: QrCodeControls | null;
+  gridfinityLabelText?: GridfinityLabelTextControls | null;
   /** The SBC board card's wiring (#1098). */
   sbcBoard?: SbcBoardControls | null;
   /** The fan card's wiring (Discussion #1962). */
@@ -2257,6 +2258,7 @@ export function WorkplaneViewport({
   textLayerStack,
   iconTag,
   qrCode,
+  gridfinityLabelText,
   sbcBoard,
   fan,
   foldingHandle,
@@ -12254,6 +12256,7 @@ export function WorkplaneViewport({
           textLayerStack={textLayerStack}
           iconTag={iconTag}
           qrCode={qrCode}
+          gridfinityLabelText={gridfinityLabelText}
           sbcBoard={sbcBoard}
           fan={fan}
           foldingHandle={foldingHandle}

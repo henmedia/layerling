@@ -5242,6 +5242,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "gridfinity.compartmentLabelTooShortHint": "Эта полка короче 4 мм и не строится.",
   "gridfinity.labelTextTooSmallHint": "На этой полке заглавные буквы были бы ниже 3 мм, поэтому текст не строится. Сократите текст или сделайте полку шире или длиннее.",
   "gridfinity.labelSwapTextTooSmallHint": "На этикетке этой полки заглавные буквы были бы ниже 3 мм, поэтому этикетка делается без текста. Сократите текст или сделайте полку длиннее или шире.",
+  "gridfinity.labelOwnTextHint": "Собственный текст этой этикетки вместо текста её полки. Он сохраняется при изменении полки; оставьте поле пустым, чтобы взять текст полки.",
   "gridfinity.labelColorSameHint": "Как у контейнера",
   "gridfinity.labelColorContrastHint": "Белый на тёмном или насыщенном цвете, почти чёрный на светлом, чтобы буквы были видны на этикетке",
   "gridfinity.labelColorMixedHint": "На этикетках белый или почти чёрный, чтобы буквы были на них видны; на полках цвет контейнера",

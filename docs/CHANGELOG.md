@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Gridfinity
+
+- **Gridfinity: a Text field on each swappable label, so copies of a label can each carry a text of their own (Discussion #2509, BigToyBox):** A laid-out label always carried its shelf's text, so a label duplicated to print a dozen bins' labels came out with the same text on every copy, and a copy made on its own lost its bin. A selected label now shows **Text** above its rows. A text typed there, of up to 24 characters as on the shelf, is the label's own: the label is made again with it where it lies, the letters fitted as on the shelf's label, and it keeps the text when the shelf's text changes; an empty field, or the shelf's own text, has it follow the shelf's text again. A label copied on its own (Duplicate, paste, an array) still belongs to its bin and slot, so each copy can take a text of its own. A label copied together with its bin still goes to the copied bin, and a copy a tool makes, as an offset or a cut, belongs to no bin as before. A label copied on its own with an earlier version belongs to no bin: copy a label that shows the field, or press **Add labels** for new labels. When a slot changes, every label laid out for it, copies too, is made again where it lies. **Add labels** keeps the labels with a text of their own and lays a new label out for every slot in front of them; the others laid out before are taken away as before, and now their copies too. A label you added parts to has no Text field, as it does not follow its slot either. A text whose capitals would come out under 3 mm leaves the label blank, the text kept, as on the shelf, with the same note under the field. MCP: `labelText` on `layerling_update_object`. Texts in every language; guide chapter 9 in 27 languages. Tests in `gridfinityLabelSwap.test.ts`, `ag32GEditor.test.ts`, `ag33DFields.test.ts`, `newDesignFromSelection.test.ts` and `gridfinityLabelSwapPanel.e2e.ts`. Contributed by @mlugo-apx.
+
 ## 1.202.0
 
 ### Shapes and tools

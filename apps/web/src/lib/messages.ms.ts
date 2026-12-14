@@ -5082,6 +5082,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "gridfinity.compartmentLabelTooShortHint": "Rak ini lebih pendek daripada 4 mm, jadi ia tidak dibuat.",
   "gridfinity.labelTextTooSmallHint": "Pada rak ini, tinggi huruf besar kurang daripada 3 mm, jadi teks tidak dipaparkan. Gunakan teks yang lebih pendek atau rak yang lebih lebar atau panjang.",
   "gridfinity.labelSwapTextTooSmallHint": "Pada label rak ini, tinggi huruf besar kurang daripada 3 mm, jadi label dibuat tanpa teks. Gunakan teks yang lebih pendek atau rak yang lebih panjang atau lebar.",
+  "gridfinity.labelOwnTextHint": "Teks label ini sendiri, menggantikan teks raknya. Teks ini kekal apabila rak berubah; biarkan medan kosong untuk teks rak.",
   "gridfinity.labelColorSameHint": "Sama seperti bekas",
   "gridfinity.labelColorContrastHint": "Putih pada warna gelap atau pekat, hampir hitam pada warna cerah, supaya huruf kelihatan pada label",
   "gridfinity.labelColorMixedHint": "Pada label putih atau hampir hitam, supaya huruf kelihatan padanya; pada rak warna bekas",

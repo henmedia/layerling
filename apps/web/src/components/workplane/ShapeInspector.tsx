@@ -7993,6 +7993,7 @@ export function ShapeInspector({
   textLayerStack: nameTagStack,
   iconTag,
   qrCode,
+  gridfinityLabelText,
   sbcBoard,
   fan,
   foldingHandle,
@@ -8102,6 +8103,8 @@ export function ShapeInspector({
   iconTag?: IconTagControls | null;
   /** The QR code card's wiring (#553), for a QR code; null for anything else. */
   qrCode?: QrCodeControls | null;
+  /** A swappable label's Text field (Discussion #2509): its own text, else its shelf's. */
+  gridfinityLabelText?: GridfinityLabelTextControls | null;
   /** The SBC board card's wiring (#1098), for an SBC board; null for anything else. */
   sbcBoard?: SbcBoardControls | null;
   /** The fan card's wiring (Discussion #1962), for a fan; null for anything else. */
@@ -8745,6 +8748,23 @@ export function ShapeInspector({
       {shape.keyringTab && onFixKeyringTab ? <KeyringTabFixButton disabled={frozen} onFix={onFixKeyringTab} /> : null}
       {shape.kind === "text" && onLayerText ? <MakeLayersButton disabled={frozen} onLayerText={onLayerText} /> : null}
       {qrCode ? <QrCodeCard key={`qr-code-${shape.id}`} shapeId={shape.id} controls={qrCode} disabled={frozen} /> : null}
+      {/* A swappable label's own text (Discussion #2509), in place of its shelf's. */}
+      {gridfinityLabelText ? (
+        <div className="property-card" data-help-section-all="gridfinity">
+          <div className="property-list cylinder-wrap-body">
+            <TextProperty
+              type="text"
+              label={t("prop.text")}
+              value={gridfinityLabelText.value}
+              hint={t(gridfinityLabelText.lettersLeftOut ? "gridfinity.labelSwapTextTooSmallHint" : "gridfinity.labelOwnTextHint")}
+              showHint={gridfinityLabelText.lettersLeftOut}
+              disabled={frozen || !gridfinityLabelText.ready}
+              onChange={gridfinityLabelText.onChange}
+              onInteractionActiveChange={onInteractionActiveChange}
+            />
+          </div>
+        </div>
+      ) : null}
       {foldingHandle ? <FoldingHandleCard key={`folding-handle-${shape.id}`} shapeId={shape.id} controls={foldingHandle} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {shape.kind === "archPart" ? <ArchPartCard key={`arch-part-${shape.id}`} shape={shape} disabled={frozen} onUpdate={onUpdate} onAddCutout={onArchPartCutout} /> : null}
       {fan ? <FanCard key={`fan-${shape.id}`} shapeId={shape.id} controls={fan} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
@@ -10759,6 +10779,17 @@ export type IconTagControls = {
   onCopies: (count: number) => void;
   /** Puts another SVG's icon on the tag, keeping its layers and width. */
   onReplaceSvg: (file: File) => Promise<void>;
+};
+
+/**
+ * A swappable label's Text field (Discussion #2509): the text it shows, its own or else its shelf's, whether its letters
+ * are left out as too small, whether its bin's plates are built so the field can make it again, and the change.
+ */
+export type GridfinityLabelTextControls = {
+  value: string;
+  lettersLeftOut: boolean;
+  ready: boolean;
+  onChange: (text: string) => void;
 };
 
 /** The QR code card's wiring (#553): the settings the code was made with, and making it again with a new text. */

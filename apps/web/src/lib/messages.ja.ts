@@ -5090,6 +5090,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "gridfinity.compartmentLabelTooShortHint": "この棚は4 mmより短いので付けません。",
   "gridfinity.labelTextTooSmallHint": "この棚では大文字の高さが3 mmに満たないので、文字を付けません。文字を短くするか、棚を広く、または長くしてください。",
   "gridfinity.labelSwapTextTooSmallHint": "この棚のラベルでは大文字の高さが3 mmに満たないので、ラベルを文字なしで作ります。文字を短くするか、棚を長く、または広くしてください。",
+  "gridfinity.labelOwnTextHint": "棚の文字の代わりに使う、このラベル独自の文字です。棚を変えても残ります。棚の文字にするには欄を空にしてください。",
   "gridfinity.labelColorSameHint": "ビンと同じ",
   "gridfinity.labelColorContrastHint": "ラベルの上で見えるよう、暗い色や鮮やかな色なら白、明るい色なら黒に近い色",
   "gridfinity.labelColorMixedHint": "ラベルの上では見えるよう白か黒に近い色、棚の上ではビンの色",

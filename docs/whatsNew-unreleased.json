@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "topic": {
+      "en": "Gridfinity",
+      "de": "Gridfinity"
+    },
+    "title": {
+      "en": "Gridfinity: a text of its own on each swappable label",
+      "de": "Gridfinity: ein eigener Text auf jedem austauschbaren Etikett"
+    },
+    "body": {
+      "en": "Select a laid-out label and type in its Text field: the label gets a text of its own, in place of its shelf's, and keeps it when the shelf changes. Duplicate a label a dozen times and give each copy its own text, ready to print; an empty field brings the shelf's text back.\n\nAdd labels leaves the labels with a text of their own where they are and lays the new ones out in front of them.",
+      "de": "Wähle ein angelegtes Etikett aus und tippe bei „Text“ einen Text ein: Das Etikett bekommt einen eigenen Text statt des Textes seiner Leiste und behält ihn, wenn sich die Leiste ändert. Dupliziere ein Etikett zwölfmal und gib jeder Kopie ihren eigenen Text, fertig zum Drucken; ein leeres Feld holt den Text der Leiste zurück.\n\n„Etiketten anlegen“ lässt die Etiketten mit eigenem Text liegen, wo sie sind, und legt die neuen vor ihnen an."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
+  }
+]

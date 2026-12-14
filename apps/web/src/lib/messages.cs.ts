@@ -5212,6 +5212,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "gridfinity.compartmentLabelTooShortHint": "Tato polička je kratší než 4 mm a vynechá se.",
   "gridfinity.labelTextTooSmallHint": "Na této poličce by velká písmena byla nižší než 3 mm, a proto se text vynechá. Zkraťte text, nebo poličku rozšiřte či prodlužte.",
   "gridfinity.labelSwapTextTooSmallHint": "Na štítku této poličky by velká písmena byla nižší než 3 mm, a proto se štítek vyrobí bez textu. Zkraťte text, nebo poličku prodlužte či rozšiřte.",
+  "gridfinity.labelOwnTextHint": "Vlastní text tohoto štítku místo textu jeho poličky. Zůstane, když se polička změní; pro text poličky nechte pole prázdné.",
   "gridfinity.labelColorSameHint": "Stejná jako krabička",
   "gridfinity.labelColorContrastHint": "Bílá na tmavé nebo syté barvě, téměř černá na světlé, aby byla písmena na štítku vidět",
   "gridfinity.labelColorMixedHint": "Na štítcích bílá nebo téměř černá, aby na nich byla písmena vidět; na poličkách barva krabičky",

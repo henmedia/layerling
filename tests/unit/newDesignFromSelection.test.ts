@@ -48,12 +48,13 @@ describe("newDesignFromSelection", () => {
 
   it("drops a label's slot together with its link when the bin is left out", () => {
     const workspace = { ...DEFAULT_WORKPLANE_WORKSPACE };
-    const label = makeShape({ id: "label", gridfinityLabelOf: "bin", gridfinityLabelShelf: "back" });
+    const label = makeShape({ id: "label", gridfinityLabelOf: "bin", gridfinityLabelShelf: "back", gridfinityLabelOwnText: "Washers" });
     const alone = buildDesignFromSelection({ shapes: [makeShape({ id: "bin" }), label], selectedIds: ["label"], assets: [], workspace, snapGrid: 1 });
     expect(alone!.shapes[0].gridfinityLabelOf).toBeUndefined();
     expect(alone!.shapes[0].gridfinityLabelShelf).toBeUndefined();
+    expect(alone!.shapes[0].gridfinityLabelOwnText).toBeUndefined();
     const both = buildDesignFromSelection({ shapes: [makeShape({ id: "bin" }), label], selectedIds: ["bin", "label"], assets: [], workspace, snapGrid: 1 });
-    expect(both!.shapes[1]).toMatchObject({ gridfinityLabelOf: "bin", gridfinityLabelShelf: "back" });
+    expect(both!.shapes[1]).toMatchObject({ gridfinityLabelOf: "bin", gridfinityLabelShelf: "back", gridfinityLabelOwnText: "Washers" });
   });
 
   it("keeps only the selected bodies as they are, preserving positions, rotations, groups, bundles, holes, folders, hidden/locked flags, texts and edge treatments", () => {

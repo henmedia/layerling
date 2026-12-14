@@ -27,7 +27,7 @@ import {
   gridfinitySwapLabels,
 } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelTextLeftOut, gridfinitySwapLabelLetterBox } from "@/lib/gridfinityLabelText";
-import { gridfinityLabelsToFollow, gridfinityLabelsTooLow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
+import { gridfinityLabelLayout, gridfinityLabelSlot, gridfinityLabelWithText, gridfinityLabelsToFollow, gridfinityLabelsTooLow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
 import { groupLinksOf } from "@/lib/groupMarks";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -311,11 +311,18 @@ describe("Gridfinity swappable labels: the letters and the labels", () => {
     expect(groupLinksOf(label, 2)).toMatchObject({ gridfinityLabelOf: "g" });
   });
 
-  it("gives copied labels the copied bin, and a label copied on its own none", () => {
-    const label = { ...binShape(), id: "l", gridfinityLabelOf: "g" };
+  it("gives copied labels the copied bin, and a label copied on its own its own bin and slot", () => {
+    const label = { ...binShape(), id: "l", gridfinityLabelOf: "g", gridfinityLabelShelf: "back" as const };
     const [copy, copied] = cloneWorkplaneShapesWithFreshIds([binShape(), label], "copy");
     expect(copied.gridfinityLabelOf).toBe(copy.id);
-    expect(cloneWorkplaneShapesWithFreshIds([label], "copy")[0].gridfinityLabelOf).toBeUndefined();
+    // A dozen copies of one label, each with a text of its own (Discussion #2509).
+    expect(cloneWorkplaneShapesWithFreshIds([label], "copy")[0]).toMatchObject({ gridfinityLabelOf: "g", gridfinityLabelShelf: "back" });
+    expect(cloneWorkplaneShapesWithFreshIds([label], "paste")[0]).toMatchObject({ gridfinityLabelOf: "g", gridfinityLabelShelf: "back" });
+    // A tool's copy (an offset, a cut) is no label of the bin, nor is a copy of one laid out before slots had names.
+    const own = { ...label, gridfinityLabelOwnText: "Washers" };
+    expect(cloneWorkplaneShapesWithFreshIds([own], "offset")[0]).not.toHaveProperty("gridfinityLabelOf");
+    expect(cloneWorkplaneShapesWithFreshIds([own], "cutout")[0]).not.toHaveProperty("gridfinityLabelOwnText");
+    expect(cloneWorkplaneShapesWithFreshIds([{ ...label, gridfinityLabelShelf: undefined }], "copy")[0].gridfinityLabelOf).toBeUndefined();
   });
 
   it("asks for no letter filament for a bin whose letters all moved to labels", () => {
@@ -332,6 +339,13 @@ describe("Gridfinity swappable labels: the letters and the labels", () => {
     const other = { ...binShape(), id: "other", gridfinityLabelOf: "h" };
     const fresh = { ...binShape(), id: "new", gridfinityLabelOf: "g" };
     expect(gridfinitySceneWithLabels([binShape(), old, other], "g", [fresh]).map((shape) => shape.id)).toEqual(["g", "other", "new"]);
+  });
+
+  it("keeps the labels with a text of their own when the labels are laid out again", () => {
+    const old = { ...binShape(), id: "old", gridfinityLabelOf: "g" };
+    const own = { ...old, id: "own", gridfinityLabelOwnText: "Washers" };
+    const fresh = { ...old, id: "new" };
+    expect(gridfinitySceneWithLabels([binShape(), old, own], "g", [fresh]).map((shape) => shape.id)).toEqual(["g", "own", "new"]);
   });
 });
 
@@ -466,6 +480,16 @@ describe("Gridfinity swappable labels: following their shelf", () => {
     expect(follow([backChanged, front], both, backChanged).shapes[1]).toBe(front);
   });
 
+  it("leaves an older label alone when its bin gains a slot", () => {
+    const back = binShape({ gridfinityLabelBackText: "A" });
+    const [older] = laidOut(back).map((label) => ({ ...label, gridfinityLabelShelf: undefined }));
+    const both = binShape({ gridfinityLabelFront: true, gridfinityLabelBackText: "A", gridfinityLabelFrontText: "B" });
+    // Its slot gets its name and nothing else changes; the new slot has no label to follow.
+    const [, kept] = follow([both, older], back, both).shapes;
+    expect(kept).toMatchObject({ id: older.id, gridfinityLabelShelf: "back" });
+    expect(kept.groupedShapes).toBe(older.groupedShapes);
+  });
+
   it("gives older labels their slots on the first follow, so those left as they were still follow later", () => {
     const both = binShape({ gridfinityLabelFront: true, gridfinityLabelBackText: "A", gridfinityLabelFrontText: "B" });
     const [back, front] = laidOut(both).map((label) => ({ ...label, gridfinityLabelShelf: undefined }));
@@ -521,6 +545,90 @@ describe("Gridfinity swappable labels: following their shelf", () => {
     const plates = follow([recoloured, ...laidOut(lettered)], lettered, recoloured).shapes.slice(1).map((label) => label.groupedShapes![0].color);
     expect(plates).toEqual(["#20a020", "#20a020"]);
   });
+
+  it("puts a text of its own on a label where it lies, and keeps it when its slot changes but not for a new shelf text", () => {
+    const was = binShape({ gridfinityLabelBackText: "M3" });
+    const [label] = laidOut(was);
+    const moved = { ...label, rotation: 30, x: label.x + 100, elevation: 3 };
+    const own = gridfinityLabelWithText(moved, was, builtPlates(was), " Washers ", ids())!;
+    expect(own).toMatchObject({ id: label.id, rotation: 30, x: moved.x, z: moved.z, elevation: 3, gridfinityLabelOf: "g", gridfinityLabelShelf: "back", gridfinityLabelOwnText: "Washers" });
+    expect(own.groupedShapes![1]).toMatchObject({ kind: "text", text: "Washers" });
+    // Only the shelf's text changes: nothing to make again.
+    const retexted = binShape({ gridfinityLabelBackText: "M4" });
+    expect(follow([retexted, own], was, retexted).shapes[1]).toBe(own);
+    const narrow = binShape({ gridfinityLabelBackText: "M4", gridfinityLabelBackWidth: 10 });
+    const [, followed] = follow([narrow, own], was, narrow).shapes;
+    expect(followed).toMatchObject({ id: label.id, gridfinityLabelOwnText: "Washers" });
+    // 10 mm of shelf less the 1.2 behind the slot and 1 in front.
+    expect(followed.groupedShapes![0].height).toBeCloseTo(7.8, 9);
+    expect(followed.groupedShapes![1]).toMatchObject({ text: "Washers" });
+  });
+
+  it("gives a label its shelf's text again when its own is emptied, and leaves letters too small out", () => {
+    const bin = binShape({ gridfinityLabelBackText: "M3" });
+    const [label] = laidOut(bin);
+    const own = gridfinityLabelWithText(label, bin, builtPlates(bin), "Washers", ids())!;
+    const shelf = gridfinityLabelWithText(own, bin, builtPlates(bin), "  ", ids())!;
+    expect(shelf.gridfinityLabelOwnText).toBeUndefined();
+    expect(shelf.groupedShapes![1]).toMatchObject({ text: "M3" });
+    // Capitals under 3 mm are left out (#1308): a blank plate that keeps its text, and the text is cut to 24 characters.
+    const long = gridfinityLabelWithText(label, bin, builtPlates(bin), "W".repeat(30), ids())!;
+    expect(long.gridfinityLabelOwnText).toBe("W".repeat(24));
+    expect(long.groupedShapes).toBeUndefined();
+    // A slot the bin no longer has: no label to make.
+    expect(gridfinityLabelWithText(label, binShape({ gridfinityLabelBack: false, gridfinityLabelFront: true }), builtPlates(bin), "Washers", ids())).toBeNull();
+  });
+
+  it("gives the label back as the typing found it when the text comes back to its own, so nothing has changed", () => {
+    const bin = binShape({ gridfinityLabelBackText: "M3" });
+    const [label] = laidOut(bin);
+    // Typed, then emptied again: the label as the field found it, not one made again with fresh ids.
+    const typed = gridfinityLabelWithText(label, bin, builtPlates(bin), "Wash", ids(), label)!;
+    expect(typed.gridfinityLabelOwnText).toBe("Wash");
+    expect(gridfinityLabelWithText(typed, bin, builtPlates(bin), "", ids(), label)).toBe(label);
+    // The same text again, as an MCP call can send it, or a space typed after it while typing: the label as it is.
+    expect(gridfinityLabelWithText(typed, bin, builtPlates(bin), "Wash ", ids())).toBe(typed);
+    expect(gridfinityLabelWithText(typed, bin, builtPlates(bin), "Wash ", ids(), label)).toBe(typed);
+    // Its own text, become the shelf's too, typed away and back: the label as the typing found it, text and all.
+    const shelfNowWash = binShape({ gridfinityLabelBackText: "Wash" });
+    expect(gridfinityLabelWithText(typed, shelfNowWash, builtPlates(shelfNowWash), "Wash", ids(), typed)).toBe(typed);
+    // A text cut to 24 characters at a space keeps no space at its end.
+    expect(gridfinityLabelWithText(label, bin, builtPlates(bin), "Screws and nuts for the shelf", ids())!.gridfinityLabelOwnText).toBe("Screws and nuts for the");
+    // The shelf's own text typed back is no text of its own: the label goes on following its shelf.
+    expect(gridfinityLabelWithText(typed, bin, builtPlates(bin), "M3", ids(), label)).toBe(label);
+    expect(gridfinityLabelWithText(typed, bin, builtPlates(bin), "M3", ids())!.gridfinityLabelOwnText).toBeUndefined();
+  });
+
+  it("leaves a label with parts added to the user: no Text field and no text of its own", () => {
+    const bin = binShape({ gridfinityLabelBackText: "M3" });
+    const [label] = laidOut(bin);
+    expect(gridfinityLabelSlot(label, bin)).toMatchObject({ text: "M3" });
+    const added = { ...label, groupedShapes: [...label.groupedShapes!, { ...label.groupedShapes![0], id: "hole", hole: true }] };
+    expect(gridfinityLabelSlot(added, bin)).toBeUndefined();
+    expect(gridfinityLabelWithText(added, bin, builtPlates(bin), "Washers", ids())).toBeNull();
+  });
+
+  it("lays new labels out in front of the ones kept for their own text, not on them", () => {
+    const bin = binShape();
+    const [label] = laidOut(bin);
+    const own = gridfinityLabelWithText(label, bin, builtPlates(bin), "Washers", ids())!;
+    const box = boundsForShapes([bin]);
+    expect(gridfinityLabelLayout([bin], bin)).toEqual(box);
+    // The kept label lies where the first new one would: the new ones start past it.
+    expect(gridfinityLabelLayout([bin, own], bin)).toEqual({ ...box, maxZ: boundsForShapes([own]).maxZ });
+    // A label that only follows its shelf gives way, so it is no reason to lay them out further off.
+    expect(gridfinityLabelLayout([bin, label], bin)).toEqual(box);
+  });
+
+  it("makes every label of a slot again, its copies too", () => {
+    const was = binShape();
+    const [label] = laidOut(was);
+    const [copy] = cloneWorkplaneShapesWithFreshIds([{ ...label, x: label.x + 50 }], "copy");
+    const narrow = binShape({ gridfinityLabelBackWidth: 10 });
+    const scene = follow([narrow, label, copy], was, narrow).shapes;
+    expect(scene[1]).toMatchObject({ id: label.id, height: expect.closeTo(7.8, 9) });
+    expect(scene[2]).toMatchObject({ id: copy.id, x: copy.x, height: expect.closeTo(7.8, 9) });
+  });
 });
 
 describe("Gridfinity swappable labels: the setting", () => {
@@ -558,15 +666,22 @@ describe("Gridfinity swappable labels: the setting", () => {
     await expect(importLylProject(await save([{ ...shape, gridfinityLabelSwap: "yes" } as unknown as WorkplaneShape]))).rejects.toThrow("gridfinityLabelSwap must be true or false");
   });
 
-  it("keeps the labels' bin and slot through a scene copy, a comparison, Done in an opened bundle and a project file", async () => {
+  it("keeps the labels' bin, slot and own text through a scene copy, a comparison, Done in an opened bundle and a project file", async () => {
     const label = { ...binShape({ gridfinityLabelSwap: undefined }), id: "l", gridfinityLabelOf: "g", gridfinityLabelShelf: "back" };
     expect(sceneShape(label)).toMatchObject({ gridfinityLabelOf: "g", gridfinityLabelShelf: "back" });
     expect(workplaneShapesEqual(label, { ...label, gridfinityLabelOf: "h" })).toBe(false);
     expect(workplaneShapesEqual(label, { ...label, gridfinityLabelShelf: "front" })).toBe(false);
     expect(groupLinksOf(label, 2)).toMatchObject({ gridfinityLabelOf: "g", gridfinityLabelShelf: "back" });
+    const own = { ...label, gridfinityLabelOwnText: "Washers" };
+    expect(sceneShape(own)).toMatchObject({ gridfinityLabelOwnText: "Washers" });
+    expect(workplaneShapesEqual(own, label)).toBe(false);
+    expect(groupLinksOf(own, 2)).toMatchObject({ gridfinityLabelOwnText: "Washers" });
     const shapes = [binShape(), label];
     const project = (fields: Record<string, unknown>) => exportLylProject({ projectId: "swap", projectName: "Swap", createdAt: 1, modifiedAt: 2, shapes: [binShape(), { ...label, ...fields }], history: [editorHistoryEntry(shapes, [])], historyIndex: 0, assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0 });
     expect((await importLylProject(await project({}))).shapes[1]).toMatchObject({ gridfinityLabelOf: "g", gridfinityLabelShelf: "back" });
     await expect(importLylProject(await project({ gridfinityLabelShelf: 3 }))).rejects.toThrow(/gridfinityLabelShelf/);
+    expect((await importLylProject(await project({ gridfinityLabelOwnText: "Washers" }))).shapes[1]).toMatchObject({ gridfinityLabelOwnText: "Washers" });
+    await expect(importLylProject(await project({ gridfinityLabelOwnText: 3 }))).rejects.toThrow(/gridfinityLabelOwnText/);
+    await expect(importLylProject(await project({ gridfinityLabelOwnText: "W".repeat(25) }))).rejects.toThrow(/gridfinityLabelOwnText/);
   });
 });

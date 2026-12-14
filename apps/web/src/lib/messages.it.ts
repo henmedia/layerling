@@ -5163,6 +5163,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "gridfinity.compartmentLabelTooShortHint": "Questo ripiano è più corto di 4 mm e viene omesso.",
   "gridfinity.labelTextTooSmallHint": "Su questo ripiano le maiuscole sarebbero alte meno di 3 mm, quindi il testo viene omesso. Usa un testo più corto, o un ripiano più largo o più lungo.",
   "gridfinity.labelSwapTextTooSmallHint": "Sull'etichetta di questo ripiano le maiuscole sarebbero alte meno di 3 mm, quindi l'etichetta viene fatta senza il testo. Usa un testo più corto, o un ripiano più lungo o più largo.",
+  "gridfinity.labelOwnTextHint": "Il testo proprio di questa etichetta, al posto di quello del suo ripiano. Resta quando il ripiano cambia; lascia il campo vuoto per il testo del ripiano.",
   "gridfinity.labelColorSameHint": "Come il contenitore",
   "gridfinity.labelColorContrastHint": "Bianco su un colore scuro o acceso, quasi nero su uno chiaro, perché le lettere si vedano sull'etichetta",
   "gridfinity.labelColorMixedHint": "Sulle etichette bianco o quasi nero, perché le lettere vi si vedano; sui ripiani il colore del contenitore",

@@ -2473,6 +2473,8 @@ export type WorkplaneShape = {
   gridfinityLabelOf?: string;
   /** Which of its bin's slots a swappable label was laid out for: a wall, or a compartment as "column,row" (Discussion #2509). */
   gridfinityLabelShelf?: string;
+  /** A swappable label's own text, typed in its Text field, in place of its shelf's: kept when its shelf changes (Discussion #2509). */
+  gridfinityLabelOwnText?: string;
   importedMesh?: {
     positions: number[];
     normals?: number[];

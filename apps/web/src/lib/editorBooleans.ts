@@ -1700,6 +1700,7 @@ async function splitGroupHalf(group: WorkplaneShape, parts: WorkplaneShape[], re
     gridfinityClipOf: undefined,
     gridfinityLabelOf: undefined,
     gridfinityLabelShelf: undefined,
+    gridfinityLabelOwnText: undefined,
     surfaceTextureMask: undefined,
     keepShapeZone: undefined,
   });
