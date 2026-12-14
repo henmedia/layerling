@@ -2,8 +2,13 @@ import * as THREE from "three";
 
 /** How far one side of an arc or circle may turn round its centre: a triangle's, rectangle's or hexagon's corners lie on a circle too. */
 const CIRCLE_MAX_STEP = (46 * Math.PI) / 180;
-/** Maximum ratio between the longest and shortest non-degenerate angular steps of a single circular edge. */
+/**
+ * Maximum ratio between the longest and shortest non-degenerate angular steps, for an edge of few steps only (an
+ * isosceles trapezoid's corners lie on a circle too). A finely divided circle that a cut split at an extra point has
+ * one short step beside the even ones and stays a circle.
+ */
 const CIRCLE_MAX_STEP_RATIO = 2.5;
+const CIRCLE_RATIO_CHECK_BELOW_STEPS = 6;
 
 /**
  * The circle through three points of an edge, or null when the edge is no circle: the centre, the radius
@@ -40,7 +45,7 @@ export function circleOfEdgePoints(points: readonly THREE.Vector3[]) {
       if (step > longestStep) longestStep = step;
     }
   }
-  if (nonZeroSteps < 3 || longestStep > shortestStep * CIRCLE_MAX_STEP_RATIO) return null;
+  if (nonZeroSteps < 3 || (nonZeroSteps < CIRCLE_RATIO_CHECK_BELOW_STEPS && longestStep > shortestStep * CIRCLE_MAX_STEP_RATIO)) return null;
   return { center, radius, normal: unitNormal };
 }
 
