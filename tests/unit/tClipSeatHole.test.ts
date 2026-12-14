@@ -5,6 +5,8 @@ import manifoldModule from "manifold-3d";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { buildGroupedShapeFromSelection, splitBoreTube } from "@/lib/editorBooleans";
 import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { makeShapeFromAsset, skadisTClipSeatAsset } from "@/lib/shapeCatalog";
+import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { cutsAsHoleInGroup } from "@/lib/workplaneShapes";
 import { DEFAULT_T_CLIP_SEAT_WALL, normalizeTClipSeatWall, T_CLIP_SEAT_DIAMETER, T_CLIP_SEAT_THICKNESS } from "@/lib/skadisGeometry";
 import { normalizeShapeCustomizations } from "@/lib/workplaneSettings";
@@ -128,3 +130,19 @@ describe("a T-Clip seat that cuts its own hole (Discussion #2482)", () => {
     expect(settings?.tClipSeatWall).toBe(T_CLIP_SEAT_THICKNESS);
   });
 });
+
+describe("review of #2702: the seat's hole setting survives the library and saved defaults", () => {
+  it("makes a seat from the library with its hole switch and wall", () => {
+    const seat = makeShapeFromAsset(skadisTClipSeatAsset, { x: 0, z: 0 }, { tubeBoreHole: true, tClipSeatWall: 15 });
+    expect(seat.tubeBoreHole).toBe(true);
+    expect(seat.tClipSeatWall).toBe(15);
+  });
+
+  it("keeps the wall of the seat as a saved default", () => {
+    const seat = makeShapeFromAsset(skadisTClipSeatAsset, { x: 0, z: 0 }, { tubeBoreHole: true, tClipSeatWall: 15 });
+    const saved = shapeDefaultsFromShape(seat);
+    expect(saved?.tClipSeatWall).toBe(15);
+    expect(saved?.tubeBoreHole).toBe(true);
+  });
+});
+

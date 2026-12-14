@@ -711,7 +711,10 @@ function isOpenableGroup(shape: WorkplaneShape) {
     && (shape.groupOperation === undefined || shape.groupOperation === "group")
     // A resized group whose opened parts are not what it is drawn as goes the usual way, as its mesh made exact
     // (only where it carries one: without, opened is still better than left out).
-    && (groupOpensAsDrawn(shape) || !shape.importedMesh);
+    && (groupOpensAsDrawn(shape) || !shape.importedMesh)
+    // A T-Clip seat that cuts its own hole is two bodies once opened, neither of which the export builds: the drawn
+    // group's mesh made exact keeps the cut (only where it carries one).
+    && !(shape.importedMesh && shape.groupedShapes!.some((child) => child.kind === "skadis" && child.tubeBoreHole));
 }
 
 /**

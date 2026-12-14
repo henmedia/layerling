@@ -20315,9 +20315,11 @@ export function LayerlingEditor({
           if (value !== undefined) Object.assign(patch, { [key]: value });
         });
         // Only a T-Clip seat cuts its own hole (Discussion #2482); on another Wall-System part the two would only be stored.
-        if (target.kind === "skadis" && normalizeSkadisPart(target.skadisPart) !== "tClipSeat") {
+        // The part it becomes counts, not the one it was, so a part and its seat settings can change in one call.
+        if (target.kind === "skadis" && normalizeSkadisPart(patch.skadisPart ?? target.skadisPart) !== "tClipSeat") {
           delete patch.tubeBoreHole;
           delete patch.tClipSeatWall;
+          if (target.tubeBoreHole || target.tClipSeatWall !== undefined) Object.assign(patch, { tubeBoreHole: undefined, tClipSeatWall: undefined });
         }
         // Open edges: "" (or only unknown names) leaves the settings without them, which is left out above, so closed all round is set here.
         if (target.kind === "skadis" && typeof params.skadisOpenEdges === "string" && settings.skadisOpenEdges === undefined) patch.skadisOpenEdges = undefined;

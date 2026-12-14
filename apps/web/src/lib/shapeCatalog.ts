@@ -2062,7 +2062,7 @@ export function makeShapeFromAsset(
     torusHollow: asset.kind === "torus" && customization.torusHollow ? true : undefined,
     torusWall: asset.kind === "torus" && (customization.torusWall ?? 0) > 0 ? customization.torusWall : undefined,
     // A tube saved as default with its bore cutting through what it stands in starts that way.
-    tubeBoreHole: (asset.kind === "tube" || asset.kind === "ring" || asset.kind === "bentTube") && customization.tubeBoreHole ? true : undefined,
+    tubeBoreHole: (asset.kind === "tube" || asset.kind === "ring" || asset.kind === "bentTube" || skadisPart === "tClipSeat") && customization.tubeBoreHole ? true : undefined,
     washer: (asset.kind === "tube" || asset.kind === "ring") && (isWasherAsset || customization.washer === true) ? true : undefined,
     // Saved as default: a capsule's smaller end (two equal ends are no setting), a cove's edge thickness and radius.
     slotEndRatio: asset.kind === "slot" && customization.slotEndRatio !== undefined && normalizeSlotEndRatio(customization.slotEndRatio) < 1 ? normalizeSlotEndRatio(customization.slotEndRatio) : undefined,

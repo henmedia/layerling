@@ -130,6 +130,21 @@ describe("the brick arch over a recess (Discussion #2676)", () => {
       expect(joined!.open, `${w} x ${h}`).toEqual([]);
     }
   });
+
+  it("leaves no loose zero-volume shells after the union (Antigravity review of #2701)", () => {
+    for (const [w, h, relief] of [[30, 15, 12], [10, 25, 1.2], [30, 15, 3]]) {
+      const build = archPartBuild({ archPartModel: arch.id, archPartWidth: w, archPartHeight: h, archPartPanes: 3, archPartRelief: relief });
+      const joined = unionArchPartShells(manifold, build.positions, build.pieces)!;
+      const mesh = new manifold.Mesh({ numProp: 3, vertProperties: joined.positions, triVerts: Uint32Array.from({ length: joined.positions.length / 3 }, (_, i) => i), tolerance: 1e-5 });
+      mesh.merge();
+      const solid = manifold.Manifold.ofMesh(mesh);
+      const parts = solid.decompose();
+      const volumes = parts.map((part) => part.volume());
+      expect(volumes.filter((volume) => volume < 1e-3), `${w} x ${h} relief ${relief}`).toEqual([]);
+      parts.forEach((part) => part.delete());
+      solid.delete();
+    }
+  });
 });
 
 describe("the brick capping course on top of a wall (Discussion #2676)", () => {

@@ -563,6 +563,16 @@ export function unionArchPartShells(runtime: ManifoldToplevel, positions: ArrayL
       joined = joined.trimByPlane([0, 1, 0], 0);
       made.push(joined);
     }
+    // Bricks that only touch along a line (rings of different counts) leave shells without volume; they are dropped.
+    const pieces = joined.decompose();
+    made.push(...pieces);
+    if (pieces.length > 1) {
+      const solid = pieces.filter((piece) => piece.volume() > 1e-6);
+      if (solid.length && solid.length < pieces.length) {
+        joined = runtime.Manifold.compose(solid);
+        made.push(joined);
+      }
+    }
     const mesh = joined.getMesh();
     const out = new Float32Array(mesh.triVerts.length * 3);
     for (let i = 0; i < mesh.triVerts.length; i += 1) {
