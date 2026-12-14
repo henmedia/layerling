@@ -191,6 +191,8 @@ Befehle im Alltag:
 - **Wieder starten:** `docker compose -f docker/compose.yml up -d`
 - **Aktualisieren** (nach `git pull` oder neuem ZIP): `docker compose -f docker/compose.yml up -d --build`; mit dem fertigen Image `docker compose -f docker/compose.yml pull` und danach `up -d`
 
+**Als App installieren und offline nutzen brauchen https – und den statischen Export.** Ein Browser installiert eine App und hält sie für die Offline-Nutzung nur unter `https://` oder auf `localhost` bereit; unter einer einfachen Adresse wie `http://192.168.x.x:3000` bietet er keins von beidem an (layerling blendet seinen Installationshinweis dort aus). Selbst mit https werden die Offline-Dateien (`sw.js`) nur in den statischen Export geschrieben (siehe [Statisches Hosting](#statisches-hosting-reine-dateien-auf-einem-webserver)), nicht in dieses Image, das die Serverversion ausführt. Zum Installieren und für die Offline-Nutzung im Netz lieferst du den statischen Export über https aus; für eine https-Adresse vor dem Container nimmst du einen Reverse-Proxy wie Caddy oder nginx mit Zertifikat (etwa von mkcert).
+
 Das Image führt `node apps/web/server.js` im Produktionsmodus aus, die MCP-Brücke ist dort also aus, solange du sie nicht einschaltest (siehe [Eine KI an eine Kopie auf NAS oder Server lassen](#eine-ki-an-eine-kopie-auf-nas-oder-server-lassen)). Für einen
 gemeinsamen Projektordner ein beschreibbares Verzeichnis einbinden und in `compose.yml` `LAYERLING_SHARED_PROJECTS_DIR`
 auf den Pfad im Container setzen, an dem es eingebunden ist, etwa `./shared-projects:/shared-projects` mit
@@ -200,7 +202,9 @@ Der Container läuft als der Benutzer mit der Nummer 999, und dieser muss in den
 
 Damit jeder Entwurf in diesem Ordner liegt und keiner im Browser, gibt es eine vollständige Anleitung auf Englisch und Deutsch mit eigener Compose-Datei und einem Update-Skript, das die Einstellungen prüft, den Ordner sichert und ein fehlgeschlagenes Update zurückrollt: [docs/docker](docs/docker/README.md), geschrieben von Jürgen Keller. Mit `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"` landet alles, was einen Entwurf anlegt, im Serverordner: die Kachel, das Öffnen oder Importieren einer Datei, das Wiederherstellen einer Sicherung (mit ihren Ordnern), das Duplizieren und ein Stand aus dem Verlauf; Neuer Ordner auf der Startseite legt einen Serverordner an.
 
-Das Farbschema, das Leute beim ersten Besuch bekommen, legst du mit `LAYERLING_DEFAULT_THEME` fest: `system`, `light`, `dark` oder `graphite` (auf demselben Weg, in `compose.yml` oder in der Umgebung von `npm run start`). Wer layerling schon geöffnet hat, behält das Schema, das sein Browser bereits hat, und jeder kann es weiter mit dem Umschalter ändern. Ohne die Einstellung folgt das Schema dem System. Eine Kopie, die als reine Dateien ausgeliefert wird, hat keinen Server, der sie lesen könnte, dort gilt sie nicht.
+Das Farbschema, das Leute beim ersten Besuch bekommen, legst du mit `LAYERLING_DEFAULT_THEME` fest: `system`, `light`, `dark`, `graphite` oder `silver` (auf demselben Weg, in `compose.yml` oder in der Umgebung von `npm run start`). Wer layerling schon geöffnet hat, behält das Schema, das sein Browser bereits hat, und jeder kann es weiter mit dem Umschalter ändern. Ohne die Einstellung folgt das Schema dem System. Eine Kopie, die als reine Dateien ausgeliefert wird, hat keinen Server, der sie lesen könnte, dort gilt sie nicht.
+
+Für Schulklassen oder Kurse mit Kindern startet `LAYERLING_SIMPLE_MODE` layerling im einfachen Modus: Das Menüband behält die Werkzeuge, die ein Kurs braucht, die Formenbibliothek eine kurze Liste, die Knöpfe sind größer, und die Startseite zeigt die Entwürfe ohne Neuigkeiten, ohne Begrüßungstext und ohne Links aus layerling hinaus. `true` ist der Anfangswert für alle, die noch nicht gewählt haben (in den Einstellungen gibt es einen Schalter, und zum Verlassen des Modus muss man dort zwei Sekunden gedrückt halten), `always` gilt für alle und nimmt den Schalter weg. Ein Link, der auf `?mode=simple` endet, schaltet ihn auf dem Gerät ein, das ihn öffnet, und `?mode=full` wieder aus. Gesetzt wird es auf demselben Weg wie die anderen, und eine als reine Dateien ausgelieferte Kopie hat keinen Server, der es lesen könnte (der Link und die Einstellung funktionieren dort trotzdem).
 
 Ist der gemeinsame Ordner eingerichtet, lässt `LAYERLING_NEW_DESIGNS_ON_SERVER` neue Entwürfe auf dem Server beginnen: `true` ist der Anfangswert für alle, die noch nicht gewählt haben (sie können **Neue Entwürfe auf dem Server** auf der Startseite abwählen), `always` gilt für alle und sperrt den Haken. Es wird auf demselben Weg gesetzt, und eine als reine Dateien ausgelieferte Kopie hat keinen Server, der es lesen könnte.
 
@@ -313,6 +317,8 @@ der Webserver beschreiben darf, und layerling bietet dieselbe gemeinsame Ablage 
 Ordner, bleibt die Funktion unsichtbar, und die Kurzanleitung im Editor sagt, wie man sie einschaltet. Der Webserver muss
 PHP können.
 
+PHP begrenzt Uploads ab Werk (`upload_max_filesize` und `post_max_size`, wenige Megabyte), und ein großer Entwurf oder eine Sicherung vieler Entwürfe kann größer sein. `store.php` nennt dann die Grenze, an die es gestoßen ist, und worauf sie steht; erhöhe beide in der `php.ini` oder im Docker-Image über eine Datei wie `uploads.ini` in `/usr/local/etc/php/conf.d/` (`upload_max_filesize = 512M`, `post_max_size = 512M`).
+
 Der Ordner hat **keine Anmeldung**: Wer die Seite erreicht, kann darin lesen, schreiben und löschen. Im Heimnetz oder in
 der Werkstatt ist genau das der Zweck; auf einer öffentlich erreichbaren Seite schütze ihn oder lege ihn nicht an.
 
@@ -370,6 +376,8 @@ Ordner ein Terminal öffnen und mit `npm install` beginnen.
 
 Dann `http://127.0.0.1:3000/` öffnen. Lass das Terminal offen, solange du die App benutzt; `Strg+C` beendet den
 Entwicklungsserver.
+
+Um den Entwicklungsserver von einem anderen Rechner über einen Namen wie `http://myhost.local:3000/` zu öffnen, trägst du diesen Namen vor dem Start in die Umgebungsvariable `LAYERLING_ALLOWED_DEV_ORIGINS` ein (mehrere Namen durch Kommas getrennt, `*.local` für jeden Namen auf `.local`). Ohne sie antwortet der Entwicklungsserver nur auf `localhost` und `127.0.0.1`. Der statische Export und `npm run start` brauchen das nicht.
 
 Unter Linux und macOS erledigt `scripts/start-layerling.sh` den täglichen Start: Es aktualisiert zuerst den Ordner (übersprungen, wenn du darin Dateien geändert hast), startet den Server, wartet, bis er antwortet, und öffnet dann den Browser. Aufrufen kannst du es von überall, etwa `~/layerling/scripts/start-layerling.sh`. Es braucht Git und Node.js wie oben. Läuft layerling auf dem Port schon, öffnet es nur den Browser, statt einen zweiten Server zu starten. Hält ein anderes Programm Port 3000, starte es mit `PORT=3100 scripts/start-layerling.sh`. Ausprobiert ist es unter Debian Linux (ohne Desktop, der Browserschritt gibt dort nur die Adresse aus) und in einer Windows-Shell; macOS ist ungetestet – wenn es bei dir hakt, sag es bitte in den Diskussionen.
 

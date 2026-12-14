@@ -210,7 +210,7 @@ docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/
 
 如果要把所有设计都放在这个文件夹里、一个也不留在浏览器中，有一份完整的英文和德文指南，附带自己的 compose 文件和一个更新脚本：它会检查配置、备份文件夹，并回滚失败的更新：[docs/docker](docs/docker/README.md)，作者 Jürgen Keller。设置 `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"` 后，所有新建设计的操作都会进入服务器文件夹：磁贴、打开或导入文件、恢复备份（连同其文件夹）、复制以及从历史中取出的状态；起始页上的“新建文件夹”会建立服务器文件夹。
 
-要选择人们首次访问时看到的配色主题，把 `LAYERLING_DEFAULT_THEME` 设为 `system`、`light`、`dark` 或 `graphite`
+要选择人们首次访问时看到的配色主题，把 `LAYERLING_DEFAULT_THEME` 设为 `system`、`light`、`dark`、`graphite` 或 `silver`
 （同样在 `compose.yml` 中或 `npm run start` 的环境变量里设置）。之前打开过 layerling 的人会保留浏览器已有的主题，
 任何人都仍可用主题开关更改。不设置时主题跟随系统。以纯文件方式提供的副本没有可读取该设置的服务器，所以在那里不生效。
 
@@ -336,6 +336,7 @@ layerling 会拒绝覆盖，并让你重新加载或以其他名称保存。这�
 - **起步课程与半成品设计：** 将带有固定在工作平面或实体上的 **备注** 以及练习单 **附件**（`.md`、`.txt`、图片或 PDF）的半成品 `.lyl` 文件放入共享文件夹，供学生选择 **打开副本**，或者直接把 `.lyl` 文件发给学生。
 - **按学生分设文件夹与教师访问：** 在受信任的教室局域网中，按班级或学生建立子文件夹后，教师可直接从起始页打开任意设计。若需要学生个人登录，可在 layerling 前面部署带身份验证的反向代理（HTTP Basic Auth 或学校单点登录，如 Authelia、oauth2-proxy 或 Cloudflare Access）并设置 `LAYERLING_USER_HEADER`：每位学生只能看到自己的 `.users/<user>/` 文件夹，而教师可以在服务器上查看、预先放入起步文件或打开任意 `.users/<user>/*.lyl` 文件。layerling 本身不包含内置班级代码、内部学生账户以及 LMS 教程完成清单。
 - **教师访问：** 在 `LAYERLING_TEACHERS` 中填写教师的登录名，用逗号分隔（例如 `LAYERLING_TEACHERS=teacher@school.org`）。之后他们的服务器标签页会显示一个 **学生** 文件夹，里面是所有学生的文件夹，只读：打开学生的设计会在教师自己的文件夹中创建副本，学生的文件保持不变。
+- **围绕 layerling 的课堂工具：** 在 `<iframe>` 中嵌入你的副本的页面，只要将其源地址列入 `LAYERLING_EMBED_HOST_ORIGINS`（例如 `LAYERLING_EMBED_HOST_ORIGINS=https://class.example.org`，多个地址用逗号分隔），就能打开已登录用户的设计并在保存时收到通知。留空时关闭；参见 [`docs/EMBEDDING.md`](docs/EMBEDDING.md)。
 
 ## 开发 layerling
 

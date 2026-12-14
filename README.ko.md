@@ -183,7 +183,7 @@ docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/
 
 모든 디자인을 브라우저가 아닌 서버 폴더에만 저장하고 싶다면, 전용 compose 파일과 설정을 검사하고 폴더를 백업하며 업데이트 실패 시 롤백해 주는 업데이트 스크립트를 포함한 영어/독일어 전체 가이드를 참고하세요: Jürgen Keller가 작성한 [docs/docker](docs/docker/README.md). `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"`를 설정하면 새 디자인 타일, 파일 열기/가져오기, 백업 복원(폴더 포함), 복제, 작업 내역에서 상태 꺼내기 등 디자인을 만드는 모든 작업이 서버 폴더로 들어가며 시작 페이지의 새 폴더 만들기도 서버 폴더를 생성합니다.
 
-사용자가 처음 방문했을 때 적용할 색상 테마를 정하려면 `LAYERLING_DEFAULT_THEME`를 `system`, `light`, `dark`, `graphite` 중 하나로 설정하세요(`compose.yml`이나 `npm run start` 환경 변수에 동일하게 지정). 이미 layerling을 열어 본 사용자는 브라우저에 저장된 테마가 유지되며 누구나 테마 전환 스위치로 바꿀 수 있습니다. 설정이 없으면 시스템 테마를 따릅니다. 일반 정적 파일로 제공하는 경우에는 이를 읽을 서버가 없으므로 적용되지 않습니다.
+사용자가 처음 방문했을 때 적용할 색상 테마를 정하려면 `LAYERLING_DEFAULT_THEME`를 `system`, `light`, `dark`, `graphite`, `silver` 중 하나로 설정하세요(`compose.yml`이나 `npm run start` 환경 변수에 동일하게 지정). 이미 layerling을 열어 본 사용자는 브라우저에 저장된 테마가 유지되며 누구나 테마 전환 스위치로 바꿀 수 있습니다. 설정이 없으면 시스템 테마를 따릅니다. 일반 정적 파일로 제공하는 경우에는 이를 읽을 서버가 없으므로 적용되지 않습니다.
 
 어린이 수업이나 워크숍을 위해 `LAYERLING_SIMPLE_MODE`를 설정하면 layerling이 단순 모드로 시작합니다. 리본에는 워크숍에서 쓰는 도구만 남고, 도형 라이브러리는 짧은 목록만 표시되며, 버튼이 커지고, 시작 페이지에는 디자인 목록만 나오고 소식, 환영 문구, 외부 링크가 숨겨집니다. `true`를 지정하면 아직 선택하지 않은 사용자에게 기본값으로 시작하며(설정 창에 전환 스위치가 있고, 해당 모드를 나가려면 2초간 길게 눌러야 함), `always`를 지정하면 모든 사용자에게 강제되며 스위치가 사라집니다. 주소 끝에 `?mode=simple`을 붙이면 해당 기기에서 단순 모드가 켜지고 `?mode=full`로 다시 끌 수 있습니다. 다른 변수와 같은 방식으로 설정하며, 정적 파일 사본에서는 서버가 읽지 못하므로 링크와 설정 스위치만 작동합니다.
 
@@ -280,6 +280,7 @@ PHP는 기본적으로 업로드 용량을 제한하므로(`upload_max_filesize`
 - **수업용 시작 자료와 부분 완성 디자인:** 작업 평면이나 바디에 고정된 **메모**와 활동지 **첨부 파일**(`.md`, `.txt`, 이미지 또는 PDF)을 담은 부분 완성 `.lyl` 파일을 공유 폴더에 넣어 두고 학생들이 **사본 열기**를 선택하게 하거나, `.lyl` 파일을 직접 나누어 줄 수 있습니다.
 - **학생별 폴더 분리와 교사 접근:** 신뢰할 수 있는 교실 내부 LAN에서는 학급별 또는 학생별 하위 폴더를 만들어 교사가 시작 페이지에서 어떤 디자인이든 바로 열 수 있습니다. 학생 개별 로그인이 필요하면 layerling 앞단에 인증 리버스 프록시(HTTP Basic Auth 또는 Authelia, oauth2-proxy, Cloudflare Access 같은 학교 SSO)를 두고 `LAYERLING_USER_HEADER`를 설정하세요. 각 학생에게는 자신의 `.users/<user>/` 폴더만 보이며, 교사는 서버에서 모든 `.users/<user>/*.lyl` 파일을 확인하거나 시작 파일을 미리 넣어 두고 열 수 있습니다. layerling 자체 내장 학급 코드, 학생 계정 기능, LMS 튜토리얼 완료 체크리스트는 포함되어 있지 않습니다.
 - **교사 접근:** `LAYERLING_TEACHERS`에 교사들의 로그인 이름을 쉼표로 구분해 넣습니다(예: `LAYERLING_TEACHERS=teacher@school.org`). 그러면 교사의 서버 탭에 모든 학생 폴더가 담긴 **학생** 폴더가 읽기 전용으로 나타납니다. 학생의 디자인을 열면 교사 자신의 폴더에 사본이 만들어지고, 학생의 파일은 그대로 남습니다.
+- **layerling을 감싸는 수업 도구:** `<iframe>`으로 설치본을 감싸는 페이지의 출처(origin)를 `LAYERLING_EMBED_HOST_ORIGINS`에 지정하면(예: `LAYERLING_EMBED_HOST_ORIGINS=https://class.example.org`, 여러 개는 쉼표로 구분) 로그인한 사용자의 디자인을 열고 저장 시 알림을 받을 수 있습니다. 비워 두면 꺼집니다. [`docs/EMBEDDING.md`](docs/EMBEDDING.md)를 참고하세요.
 
 ## layerling 개발 참여하기
 
