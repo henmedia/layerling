@@ -105,7 +105,7 @@ describe("MCP command timeout (Runde 17)", () => {
     vi.useRealTimers();
   });
 
-  it("waits as long as a long command asks, up to five minutes", async () => {
+  it("waits as long as a long command asks, up to thirteen minutes", async () => {
     let settled = false;
     void dispatchLayerlingMcpCommand({ editorId: editor.editorId, action: "make_exact", timeoutMs: 260_000 }).then(() => {
       settled = true;

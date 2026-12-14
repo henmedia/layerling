@@ -68,6 +68,15 @@ describe("a prism stretched along its height, with the real OCCT kernel", () => 
       kernel.makeBoxFromCorners({ x: 20, y: 4, z: 0 }, { x: 30, y: 8, z: 10 }),
     ]);
     [pocketed, stepped, twoHeights].forEach((body) => expect(stretchedPrism(kernel, body, stretch(2))).toBeNull());
+    // A bowed loft through three equal squares: the foot, top and volume of a box, but its walls bow away from vertical.
+    const squareWire = (x: number, y: number) => kernel.makeWire([
+      kernel.makeLineEdge({ x, y, z: 0 }, { x: x + 10, y, z: 0 }),
+      kernel.makeLineEdge({ x: x + 10, y, z: 0 }, { x: x + 10, y, z: 10 }),
+      kernel.makeLineEdge({ x: x + 10, y, z: 10 }, { x, y, z: 10 }),
+      kernel.makeLineEdge({ x, y, z: 10 }, { x, y, z: 0 }),
+    ]);
+    const bowed = kernel.loft([squareWire(0, 0), squareWire(5, 5), squareWire(0, 10)], true, false);
+    expect(stretchedPrism(kernel, bowed, stretch(2))).toBeNull();
     const solid = letter();
     expect(stretchedPrism(kernel, solid, [2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0])).toBeNull();
     expect(stretchedPrism(kernel, solid, stretch(1))).toBeNull();

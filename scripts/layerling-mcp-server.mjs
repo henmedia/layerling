@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 
 import { randomUUID } from "node:crypto";
+import http from "node:http";
+import https from "node:https";
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, resolve as resolvePath } from "node:path";
 import { creatableShapeKinds, lookupSettingSchema, tools } from "./layerling-mcp-tools.mjs";
@@ -25,13 +27,42 @@ function bridgeUrl() {
 }
 
 /**
- * fetch() against a dev server that is not running only says "fetch failed".
- * Name what is missing instead, and never wait forever on a server that hangs.
+ * One request to the bridge. Node's own fetch gives up on a server that has sent no headers after 5 minutes, whatever
+ * timeout is asked for, and a hollowing may take longer (Discussion #2591), so this goes through node:http(s), whose
+ * only timer is the one given here. It answers as much of a fetch Response as the callers use: ok, status, json().
+ * A server that is not running only says "connect ECONNREFUSED": name what is missing instead, and never wait forever
+ * on a server that hangs.
  */
+function bridgeRequest(options, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const headers = { ...(options.headers || {}), ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) };
+    const url = bridgeUrl();
+    const transport = url.protocol === "https:" ? https : http;
+    const request = transport.request(url, { method: options.method || "GET", headers }, (response) => {
+      const chunks = [];
+      response.on("data", (chunk) => chunks.push(chunk));
+      response.on("error", reject);
+      response.on("end", () => {
+        const text = Buffer.concat(chunks).toString("utf8");
+        const status = response.statusCode ?? 0;
+        resolve({ ok: status >= 200 && status < 300, status, text: async () => text, json: async () => JSON.parse(text) });
+      });
+    });
+    const timer = setTimeout(() => {
+      const error = new Error("timeout");
+      error.name = "TimeoutError";
+      request.destroy(error);
+    }, timeoutMs);
+    request.on("close", () => clearTimeout(timer));
+    request.on("error", reject);
+    if (options.body !== undefined) request.write(options.body);
+    request.end();
+  });
+}
+
 async function bridgeFetch(options, timeoutMs) {
   try {
-    const headers = { ...(options.headers || {}), ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) };
-    return await fetch(bridgeUrl(), { ...options, headers, signal: AbortSignal.timeout(timeoutMs) });
+    return await bridgeRequest(options, timeoutMs);
   } catch (error) {
     if (error?.name === "TimeoutError") {
       throw new Error(`Layerling at ${baseUrl} did not answer within ${Math.round(timeoutMs / 1000)} s.`);
@@ -69,7 +100,7 @@ async function bridgeCommand(action, args = {}, defaultTimeoutMs = 15000) {
     }
   }
 
-  // Held to what the bridge waits at most (1 s to 5 min, layerlingMcpStore.ts): a negative or endless timeoutMs made
+  // Held to what the bridge waits at most (1 s to 13 min, layerlingMcpStore.ts): a negative or endless timeoutMs made
   // AbortSignal.timeout throw, and that read as "Cannot reach Layerling" (Antigravity round 37).
   const commandTimeoutMs = typeof timeoutMs === "number" && Number.isFinite(timeoutMs) ? Math.max(1000, Math.min(timeoutMs, 780000)) : defaultTimeoutMs;
   const response = await bridgeFetch({
