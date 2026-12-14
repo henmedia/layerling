@@ -74,7 +74,7 @@ Begin or end a stroke at an open end to carry that line on, so a shape can be dr
 > The stroke does not keep to the snap grid, so that it follows your hand. A point you drag afterwards does snap to it, unless {{ui:inspector.snapGrid}} is switched off.
 :::
 
-> The digits pick a tool as long as no line is being drawn; while one is, they are its length (see below). With {{ui:sketch.select}} and lines or points selected, the same keys change them instead: [[1]] makes lines straight and points corners, [[2]] turns lines into curves and [[3]] makes points smooth. With nothing selected they pick the tool as before.
+> While no line is being drawn, [[1]] to [[5]] pick a drawing tool and [[6]] to [[8]] switch {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} and {{ui:sketch.bezierSplit}} on and off; while a line is being drawn, digits type its length (see below). With {{ui:sketch.select}} and lines or points selected, [[1]] to [[3]] change them instead: [[1]] makes lines straight and points corners, [[2]] turns lines into curves and [[3]] makes points smooth. With nothing selected they pick the tool as before.
 
 > While a line, curve or arc is in progress, the arrow keys move the next point by one grid step ([[Shift]] for a larger step, [[Alt]] for a fine step), showing the preview line with its length and angle as usual; [[Enter]] places the point there, and moving the mouse again hands control back to the pointer.
 
@@ -201,8 +201,8 @@ With nothing selected, double-click an empty spot to slide it to the middle of t
 ::: Dimensions
 Click a line or a point.
 => The sketch shows the length of the line, or for a point the lengths of the lines that meet there.
-{{ui:sketch.showMeasurements}} on the sketch toolbar hides and shows these dimensions when they get in the way, for example while shaping curves. With the pointer resting on a point, a small label beside it shows the point's X and Y, in mm from the sketch's origin, and follows the point while it is dragged; the button hides this label too.
-The {{ui:camera.tapeTools}} on the sketch toolbar measures the distance between two points; it keeps working with the dimensions hidden.
+{{ui:sketch.showMeasurements}} in the view bar on the left hides and shows these dimensions when they get in the way, for example while shaping curves. With the pointer resting on a point, a small label beside it shows the point's X and Y, in mm from the sketch's origin, and follows the point while it is dragged; the button hides this label too.
+The {{ui:camera.tapeTools}} in the view bar on the left measures the distance between two points; it keeps working with the dimensions hidden.
 :::
 
 ![An L-shaped outline. At the selected corner point, top left, the lengths of the two lines are shown in millimetres, and the angle between them in degrees.](shot:sketch-outline)
@@ -241,7 +241,7 @@ A locked point stays where it is, and a typed value works round it: a length mov
 
 Moving a point changes three angles: at the point itself and at the two neighbouring corners at the far ends of its lines. So layerling shows those two as well, and each can be clicked and typed. That way you set, say, the bottom left corner to 75.5° while the top left point, which moves for it, is selected. You can calculate here too, e.g. "90-14.5".
 
-A corner shows no angle where a curve meets it, or where more than two lines meet. The {{ui:sketch.showMeasurements}} button on the sketch toolbar hides the angle together with the lengths.
+A corner shows no angle where a curve meets it, or where more than two lines meet. The {{ui:sketch.showMeasurements}} button in the view bar on the left hides the angle together with the lengths.
 
 ## Rounding or chamfering corners
 
@@ -380,6 +380,8 @@ The tree beside a house, a figure before a busy background – where no colour t
 | [[Shift]] | while drawing: snap the line in 15° steps; while dragging: keep movement on one axis |
 | [[Alt]] | while setting or dragging a point: on the grid only, no snapping to corners and middles |
 | digit, [[<]], [[Tab]], [[Enter]] | while drawing: type and set the length and angle of the next line |
+| [[1]] to [[5]] | while not drawing: pick {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} or {{ui:sketch.freehand}}; with {{ui:sketch.select}} and a selection, [[1]]–[[3]] make straight/corner, curve or smooth |
+| [[6]], [[7]], [[8]] | while not drawing: toggle {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} and {{ui:sketch.bezierSplit}} |
 | [[R]] | rotate the closed sketch by 45° |
 | [[Ctrl]]+[[L]] | lock or unlock the selected outline, or the template image |
 | [[N]] | place a note: the next click puts it on the sketch |
