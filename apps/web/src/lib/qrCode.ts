@@ -23,6 +23,8 @@ export const DEFAULT_QR_CODE_HEIGHT = 4;
 export const DEFAULT_QR_RELIEF = 1;
 export const DEFAULT_QR_PLATE_THICKNESS = 3;
 export const MIN_QR_HEIGHT = 0.2;
+/** An engraved code needs at least MIN_QR_HEIGHT of cut plus a 0.2 mm floor underneath. */
+export const MIN_QR_ENGRAVED_PLATE_THICKNESS = 0.4;
 export const MAX_QR_HEIGHT = 50;
 /** The quiet zone the standard asks for: four modules on every side. */
 export const QR_QUIET_MODULES = 4;
@@ -44,9 +46,26 @@ export const DEFAULT_QR_SETTINGS: QrCodeSettings = {
   plateThickness: DEFAULT_QR_PLATE_THICKNESS,
 };
 
+const utf8Encoder = new TextEncoder();
+
 /** How many bytes a text takes in the code: it is written as UTF-8, so an umlaut takes two. */
 export function qrByteLength(text: string) {
-  return new TextEncoder().encode(text).length;
+  return utf8Encoder.encode(text).length;
+}
+
+/** Cuts `text` to the active error-correction level's UTF-8 byte capacity without splitting a code point. */
+export function clampQrText(text: string, errorCorrection: QrErrorCorrection): string {
+  const maxBytes = QR_BYTE_CAPACITY[errorCorrection];
+  if (utf8Encoder.encode(text).length <= maxBytes) return text;
+  let used = 0;
+  let out = "";
+  for (const ch of text) {
+    const len = utf8Encoder.encode(ch).length;
+    if (used + len > maxBytes) break;
+    out += ch;
+    used += len;
+  }
+  return out;
 }
 
 /** Whether a text fits a code at this level of error correction. */
@@ -279,13 +298,14 @@ export function normalizeQrSettings(input: unknown): QrCodeSettings | null {
   if (typeof raw.text !== "string" || !raw.text) return null;
   const errorCorrection = QR_ERROR_CORRECTIONS.includes(raw.errorCorrection as QrErrorCorrection) ? raw.errorCorrection as QrErrorCorrection : DEFAULT_QR_SETTINGS.errorCorrection;
   const style = QR_STYLES.includes(raw.style as QrStyle) ? raw.style as QrStyle : DEFAULT_QR_SETTINGS.style;
+  const minPlate = style === "engraved" ? MIN_QR_ENGRAVED_PLATE_THICKNESS : MIN_QR_HEIGHT;
   return {
-    text: raw.text.slice(0, QR_BYTE_CAPACITY.L),
+    text: clampQrText(raw.text, errorCorrection),
     errorCorrection,
     quietZone: raw.quietZone !== false,
     style,
     codeHeight: clamp(raw.codeHeight, MIN_QR_HEIGHT, MAX_QR_HEIGHT, style === "code" ? DEFAULT_QR_CODE_HEIGHT : DEFAULT_QR_RELIEF),
-    plateThickness: clamp(raw.plateThickness, MIN_QR_HEIGHT, MAX_QR_HEIGHT, DEFAULT_QR_PLATE_THICKNESS),
+    plateThickness: clamp(raw.plateThickness, minPlate, MAX_QR_HEIGHT, DEFAULT_QR_PLATE_THICKNESS),
   };
 }
 

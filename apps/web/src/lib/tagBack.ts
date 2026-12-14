@@ -145,6 +145,7 @@ export type BackInside = { region: CrossSection | null; clipped: boolean; size?:
  */
 export function fittedBackInside(runtime: ManifoldToplevel, keep: (section: CrossSection) => CrossSection, back: TagBack, middle: { x: number; z: number }, plate: CrossSection): BackInside {
   const room = backRoom(keep, plate);
+  if (room.isEmpty()) return { region: null, clipped: true, size: 0 };
   const moves = tagBackLines(back.text).length > 1;
   const text = (tenths: number) => tagBackRegion(runtime, keep, { ...back, size: tenths / 10 }, middle);
   const askedText = tagBackRegion(runtime, keep, back, middle);
@@ -249,7 +250,9 @@ export function tagBackArgument(value: unknown, current: TagBack | null): { back
  * MIN_BACK_FLOOR is kept over it - and, laid in flush, under the pocket in the layer's top as well.
  */
 export function tagBackDepthFor(depth: number, bottomHeight: number, flushDepth = 0) {
-  const most = Math.max(MIN_BACK_DEPTH, bottomHeight - Math.max(0, flushDepth) - MIN_BACK_FLOOR);
+  const room = bottomHeight - Math.max(0, flushDepth) - MIN_BACK_FLOOR;
+  if (room <= 0) return 0;
+  const most = Math.max(MIN_BACK_DEPTH, room);
   return round(Math.min(most, Math.max(MIN_BACK_DEPTH, Number.isFinite(depth) ? depth : DEFAULT_BACK_DEPTH)));
 }
 
@@ -349,7 +352,7 @@ export function tagLayerSolid(region: CrossSection | null, pocket: CrossSection 
     const safeHeight = Math.max(1e-3, height);
     let solid;
     if (!region) {
-      if (!back) return null;
+      if (!back || backDepth <= 0) return null;
       solid = keep(back.extrude(Math.max(1e-3, backDepth)));
     } else {
       solid = keep(region.extrude(safeHeight));
@@ -358,7 +361,7 @@ export function tagLayerSolid(region: CrossSection | null, pocket: CrossSection 
         // The cuts reach a little past the faces they open in, so no face of them lies on one of the body's own.
         else solid = keep(solid.subtract(keep(keep(pocket.extrude(pocketDepth + 0.01)).translate([0, 0, safeHeight - pocketDepth]))));
       }
-      if (back) solid = keep(solid.subtract(keep(keep(back.extrude(backDepth + 0.01)).translate([0, 0, -0.01]))));
+      if (back && backDepth > 0) solid = keep(solid.subtract(keep(keep(back.extrude(backDepth + 0.01)).translate([0, 0, -0.01]))));
     }
     if (solid.status() !== "NoError" || solid.isEmpty() || solid.numTri() < 1) return null;
     const mesh = solid.getMesh();

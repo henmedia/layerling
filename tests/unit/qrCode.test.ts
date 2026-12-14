@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import jsQR from "jsqr";
 import {
+  MIN_QR_ENGRAVED_PLATE_THICKNESS,
+  MIN_QR_HEIGHT,
   QR_BYTE_CAPACITY,
   QR_CORNER_BRIDGE,
   QR_ERROR_CORRECTIONS,
   QR_MIN_PRINTABLE_MODULE,
+  clampQrText,
   normalizeQrSettings,
   qrByteLength,
   qrMatrix,
@@ -261,6 +264,38 @@ describe("QR settings", () => {
     expect(qrSettingsEqual(base, { ...base, errorCorrection: "H" })).toBe(false);
     expect(qrSettingsEqual(undefined, undefined)).toBe(true);
     expect(qrSettingsEqual(base, undefined)).toBe(false);
+  });
+
+  it("clamps text to the active error-correction level's UTF-8 byte capacity without splitting characters", () => {
+    for (const level of QR_ERROR_CORRECTIONS) {
+      const cap = QR_BYTE_CAPACITY[level];
+      // Multi-byte umlauts (2 bytes each) and 4-byte emoji (surrogate pairs in UTF-16).
+      const umlauts = "ä".repeat(cap);
+      const normUmlauts = normalizeQrSettings({ text: umlauts, errorCorrection: level })!;
+      expect(qrByteLength(normUmlauts.text)).toBeLessThanOrEqual(cap);
+      expect(qrByteLength(normUmlauts.text)).toBe(Math.floor(cap / 2) * 2);
+      expect(qrTextFits(normUmlauts.text, level)).toBe(true);
+
+      const emoji = "a" + "😀".repeat(cap);
+      const normEmoji = normalizeQrSettings({ text: emoji, errorCorrection: level })!;
+      expect(qrByteLength(normEmoji.text)).toBeLessThanOrEqual(cap);
+      expect(qrTextFits(normEmoji.text, level)).toBe(true);
+      // Never leaves a broken surrogate half at the end.
+      expect(normEmoji.text.isWellFormed ? normEmoji.text.isWellFormed() : !/[\uD800-\uDFFF]/.test(normEmoji.text.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, ""))).toBe(true);
+      expect(clampQrText(emoji, level)).toBe(normEmoji.text);
+    }
+    // Level H text normalized must actually encode with qrMatrix without throwing.
+    const normH = normalizeQrSettings({ text: "ü".repeat(2000), errorCorrection: "H" })!;
+    expect(() => qrMatrix(normH.text, "H")).not.toThrow();
+  });
+
+  it("enforces a plate of at least 0.4 mm for engraved QR codes", () => {
+    const engraved = normalizeQrSettings({ text: "Hi", style: "engraved", plateThickness: 0.2, codeHeight: 0.2 })!;
+    expect(engraved.plateThickness).toBe(MIN_QR_ENGRAVED_PLATE_THICKNESS);
+    expect(engraved.plateThickness).toBe(0.4);
+    // Raised plates still allow 0.2 mm.
+    const raised = normalizeQrSettings({ text: "Hi", style: "raised", plateThickness: 0.2 })!;
+    expect(raised.plateThickness).toBe(MIN_QR_HEIGHT);
   });
 });
 

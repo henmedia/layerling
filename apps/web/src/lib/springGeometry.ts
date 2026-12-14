@@ -16,6 +16,14 @@ export const MIN_SPRING_QUALITY = 12;
 export const MAX_SPRING_QUALITY = 96;
 
 /**
+ * Eine Feder mit vielen Windungen und hoher Qualitaet baut ohne Deckel
+ * Hunderttausende Dreiecke (60 Windungen x 96 Stationen x 24 Ringpunkte = 276.528).
+ * Bevor die Punktzahl entgleist, wird die Zahl der Stationen je Windung gesenkt;
+ * die Windungszahl selbst bleibt unberuehrt.
+ */
+export const MAX_SPRING_VERTICES = 55_000;
+
+/**
  * Damit sich die Windungen nicht durchdringen, bleibt zwischen ihnen ein
  * schmaler Spalt. Beruehrende Flaechen waeren kein Koerper mehr, den ein
  * Schneidewerkzeug oder ein Slicer sauber lesen kann.
@@ -186,8 +194,11 @@ export function springBuildPlan(options: SpringGeometryOptions) {
 export function createSpringGeometry(options: SpringGeometryOptions) {
   if (options.springForm === "flat") return createFlatSpringGeometry(options);
   const { settings, wireRadius, coilRadius, twist, span, bottom, zSign, scaleX, scaleZ } = springBuildPlan(options);
-  const stations = Math.max(8, Math.round(settings.quality)) * settings.turns;
   const ringSegments = springRingSegments(settings.quality);
+  const requestedPerTurn = Math.max(8, Math.round(settings.quality));
+  const affordablePerTurn = Math.floor(MAX_SPRING_VERTICES / Math.max(1, settings.turns * ringSegments) / 4) * 4;
+  const stationsPerTurn = clamp(Math.min(requestedPerTurn, affordablePerTurn), MIN_SPRING_QUALITY, MAX_SPRING_QUALITY);
+  const stations = stationsPerTurn * settings.turns;
 
   const builder: Builder = { positions: [], indices: [] };
   const rings: number[][] = [];

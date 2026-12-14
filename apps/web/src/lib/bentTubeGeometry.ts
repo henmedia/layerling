@@ -466,14 +466,43 @@ export function bentTubePathPieces(settings: BentTubeSettings): BentTubePathPiec
 }
 
 /**
+ * Outer bounding box in the tube's own frame, computed from outer rings only
+ * (skipping inner wall rings, indices and cap triangulation).
+ */
+export function bentTubeOuterBounds(settings: BentTubeSettings): BentTubeBounds {
+  const stations = bentTubeStations(settings);
+  const outer = bentTubeOuterProfilePoints(settings);
+  const min: Vec3 = [Infinity, Infinity, Infinity];
+  const max: Vec3 = [-Infinity, -Infinity, -Infinity];
+  for (let s = 0; s < stations.length; s += 1) {
+    const { point, u, v } = stations[s];
+    const px = point[0], py = point[1], pz = point[2];
+    const ux = u[0], uy = u[1], uz = u[2];
+    const vx = v[0], vy = v[1], vz = v[2];
+    for (let i = 0; i < outer.length; i += 1) {
+      const a = outer[i][0], b = outer[i][1];
+      const x = px + ux * a + vx * b;
+      const y = py + uy * a + vy * b;
+      const z = pz + uz * a + vz * b;
+      if (x < min[0]) min[0] = x;
+      if (x > max[0]) max[0] = x;
+      if (y < min[1]) min[1] = y;
+      if (y > max[1]) max[1] = y;
+      if (z < min[2]) min[2] = z;
+      if (z > max[2]) max[2] = z;
+    }
+  }
+  return { min, max };
+}
+
+/**
  * How the body built in its own frame (path from the origin) is placed in the
  * shape's local frame: moved so the box is centred in X and Z and rests on
  * y = 0, and stretched to the shape's width, height and depth - exactly what
  * createBentTubeGeometry does to the display mesh.
  */
 export function bentTubeLocalPlacement(options: BentTubeGeometryOptions) {
-  const mesh = buildBentTubeMesh(bentTubeSettings(options));
-  const { min, max } = boundsOf(mesh.positions, mesh.outerVertexCount);
+  const { min, max } = bentTubeOuterBounds(bentTubeSettings(options));
   const natural: Vec3 = [Math.max(1e-6, max[0] - min[0]), Math.max(1e-6, max[1] - min[1]), Math.max(1e-6, max[2] - min[2])];
   return {
     centre: [(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2] as Vec3,
@@ -596,15 +625,18 @@ function boundsOf(positions: number[], count: number, transform?: (point: Vec3) 
  * shape's width, depth and height when it is made; a changed parameter keeps a stretch the handles gave it.
  */
 export function bentTubeNaturalDimensions(shape: BentTubeShapeFields) {
-  return naturalDimensionsOf(buildBentTubeMesh(bentTubeSettings(shape)));
+  return naturalDimensionsFromBounds(bentTubeOuterBounds(bentTubeSettings(shape)));
 }
 
-function naturalDimensionsOf(mesh: BentTubeMesh) {
-  const { min, max } = boundsOf(mesh.positions, mesh.outerVertexCount);
+function naturalDimensionsFromBounds({ min, max }: BentTubeBounds) {
   const width = max[0] - min[0];
   const height = max[1] - min[1];
   const depth = max[2] - min[2];
   return { width, depth, height, size: Math.max(width, depth) };
+}
+
+function naturalDimensionsOf(mesh: BentTubeMesh) {
+  return naturalDimensionsFromBounds(boundsOf(mesh.positions, mesh.outerVertexCount));
 }
 
 export type BentTubeGeometryOptions = BentTubeShapeFields & {
@@ -617,9 +649,8 @@ export type BentTubeGeometryOptions = BentTubeShapeFields & {
  * Local frame of the finished geometry: centred in X and Z, resting on Y = 0
  * and stretched to the shape's box (1:1 as long as the box is the natural size).
  */
-function localFrame(mesh: BentTubeMesh, width: number, depth: number, height: number) {
+function localFrameFromBounds({ min, max }: BentTubeBounds, width: number, depth: number, height: number) {
   // bentTubeLocalPlacement computes the same centre and factor for the exact body.
-  const { min, max } = boundsOf(mesh.positions, mesh.outerVertexCount);
   const natural: Vec3 = [Math.max(1e-6, max[0] - min[0]), Math.max(1e-6, max[1] - min[1]), Math.max(1e-6, max[2] - min[2])];
   const factor: Vec3 = [Math.max(0.01, width) / natural[0], Math.max(0.01, height) / natural[1], Math.max(0.01, depth) / natural[2]];
   const centre: Vec3 = [(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2];
@@ -628,6 +659,10 @@ function localFrame(mesh: BentTubeMesh, width: number, depth: number, height: nu
     (point[1] - centre[1]) * factor[1],
     (point[2] - centre[2]) * factor[2],
   ];
+}
+
+function localFrame(mesh: BentTubeMesh, width: number, depth: number, height: number) {
+  return localFrameFromBounds(boundsOf(mesh.positions, mesh.outerVertexCount), width, depth, height);
 }
 
 export function createBentTubeGeometry(options: BentTubeGeometryOptions) {
@@ -658,7 +693,7 @@ export function createBentTubeGeometry(options: BentTubeGeometryOptions) {
 export function createBentTubeSegmentGeometry(options: BentTubeGeometryOptions, segmentIndex: number, margin = 0.4) {
   const settings = bentTubeSettings(options);
   if (!Number.isInteger(segmentIndex) || segmentIndex < 0 || segmentIndex >= settings.segments.length) return null;
-  const toLocal = localFrame(buildBentTubeMesh(settings), options.width, options.depth, options.height);
+  const toLocal = localFrameFromBounds(bentTubeOuterBounds(settings), options.width, options.depth, options.height);
   const before = bentTubeStations({ ...settings, segments: settings.segments.slice(0, segmentIndex) });
   const through = bentTubeStations({ ...settings, segments: settings.segments.slice(0, segmentIndex + 1) });
   // The stations of a shorter chain are the first stations of a longer one.

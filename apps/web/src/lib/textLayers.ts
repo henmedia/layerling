@@ -414,7 +414,7 @@ function withTagBack(topDown: WorkplaneShape[], back: TagBack, pocketDepth: numb
   const runtime = loadedManifoldRuntime();
   const fit = runtime ? textBackFit(runtime, carrier) : { clipped: false };
   if (fit.clipped || fit.size !== undefined) carrier = { ...carrier, textBack: { ...sunk, ...(fit.clipped ? { clipped: true } : {}), ...(fit.size !== undefined ? { fitted: fit.size } : {}) } };
-  if (!back.fill) return [...topDown.slice(0, -1), carrier];
+  if (!back.fill || depth <= 0) return [...topDown.slice(0, -1), carrier];
   // The fill stands on the bottom layer's underside: its middle is the layer's, moved down its up by half of what it is lower.
   const middle = new THREE.Vector3(bottom.x, (bottom.elevation ?? 0) + bottom.height / 2, bottom.z).addScaledVector(up, -(bottom.height - depth) / 2);
   const { textFlush: _flush, textEdge: _edge, ...plain } = carrier;

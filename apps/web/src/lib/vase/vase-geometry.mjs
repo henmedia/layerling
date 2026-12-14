@@ -1439,14 +1439,17 @@ export function threadProfile(u, p) {
  * sits. Right-hand thread: turned clockwise (seen from above), the lid goes down - phase
  * u = z / pitch - angle / 2 pi. Run-in and run-out half a pitch each (depth from 0 to full).
  */
-export function lidZone(p) {
+export function lidZone(p, floorTop) {
   if (p.body !== 'hohl' || p.lamp !== 'keine' || p.insertMode === 'stecker' || p.insertMode === 'roehrchen') return null
   const H = p.height
-  const floorTop = Math.max(0, (p.footHeight ?? 0) + (p.bottom ?? 0))
-  const L = Math.min(p.lidDepth, Math.max(2, H - floorTop - 1))
+  const floor = Math.max(0, floorTop ?? ((p.footHeight ?? 0) + (p.bottom ?? 0)))
+  const room = H - floor - 1
+  if (room < 2) return null
+  const L = Math.min(p.lidDepth, room)
   if (p.lidMode === 'schnapp') {
+    if (L < 2.8) return null
     // Groove 3 mm above the lower end of the lip, 0.5 mm deep, 2.8 mm high (flat flanks, prints without supports).
-    const zc = H - L + Math.min(3, Math.max(L * 0.5, L - 2))
+    const zc = Math.max(floor + 1 + 1.4, H - L + Math.min(3, Math.max(L * 0.5, L - 2)))
     return { kind: 'schnapp', z0: zc - 1.4, z1: zc + 1.4, zc, half: 1.4, depth: 0.5, snap: 0.3 }
   }
   if (p.lidMode === 'schraube') {
@@ -1490,7 +1493,7 @@ export function twistParameter(p, R, H) {
  * Shape of the vase without the surface effect, for the bottom, accessories and inserts: radius per
  * angle and height (mm), rotation, cross-section. `outerAt(theta, z)` is the outer wall.
  */
-export function vaseShape(input) {
+export function vaseShape(input, floorTop) {
   const p = normalizeParams(input)
   const profilePts = p.profile === 'gezeichnet' ? (p.profilePoints ?? DRAW_PROFILE.map((pt) => [...pt])) : PROFILES[p.profile].points
   const profileMax = Math.max(...profilePts.map((pt) => pt[1]))
@@ -1641,7 +1644,7 @@ export function vaseShape(input) {
   // Lid: groove for the snap lid, or internal thread for the screw lid, below the rim. The
   // thread needs a round neck: there the narrowest place of the inner wall, below it a transition
   // at 45 degrees (no overhang inside).
-  const lid = lidZone(p)
+  const lid = lidZone(p, floorTop)
   let neck = 0
   let threadFits = true
   let threadThin = Infinity
@@ -1834,7 +1837,7 @@ export function dockLayout(p, rimAt) {
  * fewer or moves inwards - and is listed in `notes`.
  */
 export function floorLayout(input) {
-  const shape = vaseShape(input)
+  let shape = vaseShape(input)
   const p = shape.p
   const notes = []
   const hollow = p.body === 'hohl'
@@ -1963,6 +1966,11 @@ export function floorLayout(input) {
     if (floor < 2.5) { floor = 2.5; notes.push('Boden auf 2,5 mm verstärkt – er trägt den Schirm an der Fassung.') }
   }
   if (open) floor = 0
+  // Rebuild lid zone if floorLayout's clamped foot + thickened floor differs from raw footHeight + bottom.
+  const actualFloorTop = foot + floor
+  if (hollow && (p.lidMode === 'schnapp' || p.lidMode === 'schraube') && Math.abs(actualFloorTop - Math.max(0, (p.footHeight ?? 0) + (p.bottom ?? 0))) > 1e-6) {
+    shape = vaseShape(input, actualFloorTop)
+  }
   // Drain holes in the middle and on a ring; the inner floor slopes down towards them.
   const drains = []
   let slope = 0
@@ -2095,7 +2103,7 @@ export function floorLayout(input) {
     else if (p.effect === 'lowpoly') notes.push('Rippen und Doppelwand gehen nicht zusammen mit Facetten.')
     else if (p.reinforce === 'doppelwand' && p.reinforceDepth < 4 * p.lineWidth + p.slitWidth) notes.push(`Die Wände stehen zu dicht für Stege – Abstand mindestens ${(4 * p.lineWidth + p.slitWidth).toFixed(1).replace('.', ',')} mm (vier Linienbreiten).`)
     else {
-      reinforce = { floor: Math.max(0.6, p.bottom) }
+      reinforce = { floor: Math.max(0.6, p.bottom, deepest > 0 ? deepest + 1.2 : 0) }
       // Measured with PrusaSlicer 2.7 (spiral vase mode): gaps below 2 x "Slice gap closing radius"
       // (default 0.049 mm) are closed by the slicer - it then prints a single wall without ribs.
       const mm = (v, d = 2) => v.toFixed(d).replace('.', ',')
@@ -2286,7 +2294,7 @@ function vaseEdgeSizes(layout, outerAt, Htop, segments) {
   let base = 0
   if (p.baseEdge !== 'gerade') {
     const floorTop = foot + floor
-    let room = least((th) => outerAt(th, 0)) - 1
+    let room = Math.min(least((th) => outerAt(th, 0)) - 1, Htop - rim - 0.5)
     if (hollow) {
       // A hollow foot or no bottom: the vase stands on the ring of its wall, and half of it stays.
       if (foot > 0 || floorTop === 0) room = Math.min(room, least((th) => outerAt(th, 0) - shape.innerAt(th, 0)) / 2)
@@ -2628,7 +2636,8 @@ export function buildVase(input, { part = 'body', positions: withPositions = tru
 
   if (slitted) {
     // Solid body with slits (vase-slits.mjs), below it the bottom with recesses as usual.
-    const zS = Math.min(layout.reinforce.floor, H / 3)
+    const deepestBlind = Math.max(0, ...blind.map((b) => b.depth))
+    const zS = Math.min(H - 1, Math.max(deepestBlind > 0 ? deepestBlind + 0.6 : 0, Math.min(layout.reinforce.floor, H / 3)))
     const innerWall = p.reinforce === 'doppelwand' ? vaseShape({ ...p, body: 'hohl', wall: p.reinforceDepth, innerShape: 'folgt' }).innerAt : null
     const ring0 = slitBody({
       p, segments, rows: rowHeights(zS, H, H / rows, []), bottom: [0],

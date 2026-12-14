@@ -2364,7 +2364,7 @@ export const tools = [
         quietZone: { type: "boolean", description: "A rim of four empty modules round the code on a plate (default true)." },
         asHole: { type: "boolean", description: "Make the result a hole (default false)." },
         style: { type: "string", enum: ["code", "raised", "engraved"], description: "The code alone (default), raised on a plate, or engraved into a plate." },
-        plateThickness: { type: "number", minimum: 0.2, maximum: 50, description: "The plate's thickness in mm for raised and engraved (default 3)." },
+        plateThickness: { type: "number", minimum: 0.2, maximum: 50, description: "The plate's thickness in mm for raised (at least 0.2) and engraved (at least 0.4) (default 3)." },
         name: { type: "string", description: "The object's name (default \"QR code\")." },
       },
       required: ["text"],

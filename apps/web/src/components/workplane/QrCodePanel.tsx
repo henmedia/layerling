@@ -15,6 +15,7 @@ import {
   DEFAULT_QR_WIDTH,
   MAX_QR_HEIGHT,
   MAX_QR_WIDTH,
+  MIN_QR_ENGRAVED_PLATE_THICKNESS,
   MIN_QR_HEIGHT,
   MIN_QR_WIDTH,
   QR_BYTE_CAPACITY,
@@ -89,9 +90,10 @@ export function QrCodePanel({ onClose, onCreate }: {
   const heightValue = parseMeasurementInput(codeHeight);
   const heightOk = Number.isFinite(heightValue) && heightValue >= MIN_QR_HEIGHT && heightValue <= MAX_QR_HEIGHT;
   const plateValue = parseMeasurementInput(plateThickness);
-  const plateOk = !onPlate || (Number.isFinite(plateValue) && plateValue >= MIN_QR_HEIGHT && plateValue <= MAX_QR_HEIGHT);
+  const minPlate = style === "engraved" ? MIN_QR_ENGRAVED_PLATE_THICKNESS : MIN_QR_HEIGHT;
+  const plateOk = !onPlate || (Number.isFinite(plateValue) && plateValue >= minPlate && plateValue <= MAX_QR_HEIGHT);
   // An engraving leaves at least a thin floor under it.
-  const depthOk = style !== "engraved" || (heightOk && plateOk && heightValue <= plateValue - 0.2);
+  const depthOk = style !== "engraved" || (heightOk && plateOk && heightValue <= plateValue - 0.2 + 1e-9);
   const preview = useMemo(() => (matrix ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrPreviewSvg(matrix, quietZone))}` : null), [matrix, quietZone]);
   const ready = Boolean(matrix) && widthOk && heightOk && plateOk && depthOk && !busy;
 

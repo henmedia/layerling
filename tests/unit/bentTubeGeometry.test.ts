@@ -5,7 +5,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   BENT_TUBE_INNER_PROFILES,
   BENT_TUBE_PROFILES,
+  bentTubeLocalPlacement,
   bentTubeNaturalDimensions,
+  bentTubeOuterBounds,
   bentTubeParameterPatch,
   bentTubeProfiles,
   bentTubeSelfIntersects,
@@ -811,5 +813,48 @@ describe("bent tube segment highlight", () => {
     expect(createBentTubeSegmentGeometry(options, -1)).toBeNull();
     const empty = { ...options, bentTubeSegments: [...segments, { length: 0, bendAngle: 0, bendRadius: 15, roll: 0 }] };
     expect(createBentTubeSegmentGeometry(empty, 2)).toBeNull();
+  });
+
+  it("bentTubeOuterBounds matches buildBentTubeMesh outer bounds identically across all profiles", () => {
+    const chain: BentTubeSegment[] = [
+      { length: 25, bendAngle: 75, bendRadius: 18, roll: 15 },
+      { length: 18, bendAngle: -110, bendRadius: 22, roll: 40 },
+      { length: 30, bendAngle: 45, bendRadius: 16, roll: -25 },
+      { length: 12, bendAngle: 0, bendRadius: 15, roll: 0 },
+    ];
+    for (const profile of BENT_TUBE_PROFILES) {
+      for (const innerProfile of BENT_TUBE_INNER_PROFILES) {
+        const fields: BentTubeShapeFields = {
+          bentTubeProfile: profile,
+          bentTubeInnerProfile: innerProfile,
+          bentTubeSize: 12,
+          bentTubeProfileWidth: profile === "rectangle" ? 20 : undefined,
+          bentTubeWall: 2,
+          bentTubeQuality: 48,
+          bentTubeSegments: chain,
+        };
+        const settings = bentTubeSettings(fields);
+        const fast = bentTubeOuterBounds(settings);
+        const mesh = buildBentTubeMesh(settings);
+        const min: Vec3 = [Infinity, Infinity, Infinity];
+        const max: Vec3 = [-Infinity, -Infinity, -Infinity];
+        for (let i = 0; i < mesh.outerVertexCount; i += 1) {
+          for (let axis = 0; axis < 3; axis += 1) {
+            const v = mesh.positions[i * 3 + axis];
+            if (v < min[axis]) min[axis] = v;
+            if (v > max[axis]) max[axis] = v;
+          }
+        }
+        expect(fast.min, `${profile}/${innerProfile} min`).toEqual(min);
+        expect(fast.max, `${profile}/${innerProfile} max`).toEqual(max);
+
+        const dim = bentTubeNaturalDimensions(fields);
+        expect(dim.width).toBe(max[0] - min[0]);
+        expect(dim.height).toBe(max[1] - min[1]);
+        expect(dim.depth).toBe(max[2] - min[2]);
+        const placement = bentTubeLocalPlacement({ ...fields, width: dim.width, depth: dim.depth, height: dim.height });
+        expect(placement.centre).toEqual([(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2]);
+      }
+    }
   });
 });
