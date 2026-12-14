@@ -1711,7 +1711,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate)
       const clearance = normalizeSkadisClearance(shape.skadisClearance ?? DEFAULT_SKADIS_CLEARANCE);
       if (next === "hook") {
         const hookDepth = skadisDepthForPlate(DEFAULT_SKADIS_PLATE, clearance, skadisArmReach({ skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm }));
-        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisOpenEdges: undefined });
+        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisOpenEdges: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
         return;
       }
       const start = SKADIS_PART_START[next];
@@ -1732,6 +1732,9 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate)
         skadisSplitBed: next === "board" ? shape.skadisSplitBed : undefined,
         skadisScrewSpacing: next === "board" ? shape.skadisScrewSpacing : undefined,
         skadisOpenEdges: next === "board" ? shape.skadisOpenEdges : undefined,
+        // Only the seat cuts its own hole (Discussion #2482); another part would only keep the switch and the wall.
+        tubeBoreHole: next === "tClipSeat" ? shape.tubeBoreHole : undefined,
+        tClipSeatWall: next === "tClipSeat" ? shape.tClipSeatWall : undefined,
         // The label holder is the bin's; the grip notches the bin's and the cup's.
         skadisLabel: next === "bin" ? shape.skadisLabel : undefined,
         skadisNotchLeft: holds ? shape.skadisNotchLeft : undefined,

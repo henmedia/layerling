@@ -90,6 +90,16 @@ describe("a T-Clip seat that cuts its own hole (Discussion #2482)", () => {
     expect(Math.abs(volume(through) - (60 * 60 * 16 - HOLE_AREA * 16 + seatVolume))).toBeLessThan(15);
   });
 
+  it("cuts through a wall as thin as the seat, and turned with the seat", async () => {
+    const seatVolume = volume(seat());
+    // A wall only as thick as the seat: the hole is the seat's own slot and cone.
+    const thin = await group([box("wall", { depth: T_CLIP_SEAT_THICKNESS, z: -5 + T_CLIP_SEAT_THICKNESS / 2 }), seat({ tubeBoreHole: true, tClipSeatWall: T_CLIP_SEAT_THICKNESS })]);
+    expect(Math.abs(volume(thin) - (60 * 60 * T_CLIP_SEAT_THICKNESS - HOLE_AREA * T_CLIP_SEAT_THICKNESS + seatVolume))).toBeLessThan(15);
+    // Both turned a quarter about the vertical: the hole follows the seat through the wall, now along x.
+    const turned = await group([box("wall", { rotation: 90 }), seat({ tubeBoreHole: true, rotation: 90, x: -5 + T_CLIP_SEAT_THICKNESS / 2, z: 0 })]);
+    expect(Math.abs(volume(turned) - (60 * 60 * 10 - HOLE_AREA * 10 + seatVolume))).toBeLessThan(15);
+  });
+
   it("cuts nothing without the switch", async () => {
     const seatVolume = volume(seat());
     const plain = await group([box("wall"), seat()]);
