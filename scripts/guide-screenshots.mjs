@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadMessages } from "./build-guide.mjs";
 import { findChromium } from "./find-chromium.mjs";
 import { scenes } from "./guide-scenes.mjs";
@@ -18,25 +18,34 @@ import { scenes } from "./guide-scenes.mjs";
 // interface changes. Scenes live in scripts/guide-scenes.mjs.
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const args = process.argv.slice(2);
-const option = (name, fallback) => {
-  const at = args.indexOf(`--${name}`);
-  return at >= 0 ? args[at + 1] : fallback;
-};
+export function parseCliOption(argv, name, fallback) {
+  const at = argv.indexOf(`--${name}`);
+  const next = at >= 0 ? argv[at + 1] : undefined;
+  return next !== undefined && !next.startsWith("--") ? next : fallback;
+}
+const option = (name, fallback) => parseCliOption(args, name, fallback);
 const BASE = option("base", "http://localhost:3010");
-const only = option("only", "")?.split(",").filter(Boolean);
-const languages = option("lang", "de,en").split(",");
+const only = String(option("only", "")).split(",").filter(Boolean);
+const languages = String(option("lang", "de,en")).split(",").filter(Boolean);
 const WIDTH = Number(option("width", 1280));
 const HEIGHT = Number(option("height", 800));
-const EDGE = findChromium(["EDGE_PATH", "CHROME_PATH"]);
-if (!EDGE) {
-  console.error("[guide-screenshots] No Chromium/Edge browser found. Set EDGE_PATH or CHROME_PATH.");
-  process.exit(1);
-}
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function session(language, port) {
+export function deviceMetrics(width, height) {
+  return {
+    width,
+    height,
+    deviceScaleFactor: 1,
+    mobile: false,
+    // A screen larger than the window: the editor takes a window as big as the screen for F11 and hides its title row (focus mode).
+    screenWidth: width + 640,
+    screenHeight: height + 400,
+  };
+}
+
+async function session(edgePath, language, port) {
   const profile = mkdtempSync(join(tmpdir(), "edge-guide-"));
-  const edge = spawn(EDGE, [
+  const edge = spawn(edgePath, [
     // A fresh profile otherwise downloads about 500 MB of Edge components on every start.
     "--headless=new", "--disable-gpu", "--disable-extensions", "--no-first-run",
     "--disable-component-update", "--disable-background-networking", `--lang=${language === "de" ? "de-DE" : "en-US"}`,
@@ -67,9 +76,7 @@ async function session(language, port) {
     return response.result?.value;
   };
   await send("Page.enable");
-  await send("Emulation.setDeviceMetricsOverride", { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: false,
-    // A screen larger than the window: the editor takes a window as big as the screen for F11 and hides its title row (focus mode).
-    screenWidth: WIDTH + 640, screenHeight: HEIGHT + 400 });
+  await send("Emulation.setDeviceMetricsOverride", deviceMetrics(WIDTH, HEIGHT));
   await send("Emulation.setFocusEmulationEnabled", { enabled: true });
   await send("Page.setWebLifecycleState", { state: "active" });
   const close = () => {
@@ -80,9 +87,9 @@ async function session(language, port) {
   return { send, evaluate, close };
 }
 
-async function run(language, port) {
+async function run(edgePath, language, port) {
   const messages = await loadMessages(language);
-  const { send, evaluate, close } = await session(language, port);
+  const { send, evaluate, close } = await session(edgePath, language, port);
   const imageDirectory = join(root, "docs", "guide", "images", language);
   mkdirSync(imageDirectory, { recursive: true });
   const editorList = async () => {
@@ -93,7 +100,10 @@ async function run(language, port) {
   let loads = 0;
 
   const ctx = {
-    language, wait, evaluate, send, BASE,
+    language, wait, evaluate, send, BASE, WIDTH, HEIGHT,
+    async setViewportSize(width = WIDTH, height = HEIGHT) {
+      await send("Emulation.setDeviceMetricsOverride", deviceMetrics(width, height));
+    },
     /** The interface's own wording, so a scene finds buttons by the name a reader sees. */
     t: (key, values = {}) => {
       const text = messages[key];
@@ -282,8 +292,15 @@ async function run(language, port) {
   close();
 }
 
-// The languages run side by side, each in its own browser on its own port: a run takes about as long as one language.
-const port = 9400 + Math.floor(Math.random() * 300);
-console.log(`Languages ${languages.join(", ")}`);
-await Promise.all(languages.map((language, index) => run(language, port + index)));
-if (!existsSync(join(root, "docs", "guide", "images"))) console.log("No pictures were written.");
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  const EDGE = findChromium(["EDGE_PATH", "CHROME_PATH"]);
+  if (!EDGE) {
+    console.error("[guide-screenshots] No Chromium/Edge browser found. Set EDGE_PATH or CHROME_PATH.");
+    process.exit(1);
+  }
+  // The languages run side by side, each in its own browser on its own port: a run takes about as long as one language.
+  const port = 9400 + Math.floor(Math.random() * 300);
+  console.log(`Languages ${languages.join(", ")}`);
+  await Promise.all(languages.map((language, index) => run(EDGE, language, port + index)));
+  if (!existsSync(join(root, "docs", "guide", "images"))) console.log("No pictures were written.");
+}

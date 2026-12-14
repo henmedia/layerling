@@ -647,15 +647,22 @@ scenes["pattern-spiral"] = async (ctx) => {
 
 scenes["property-reset"] = async (ctx) => {
   // A taller window, so the arrows and the two buttons at the bottom of Properties are in one picture.
-  await ctx.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 1180, deviceScaleFactor: 1, mobile: false });
-  await freshEditor(ctx);
-  // A cone as the toolbar makes it, then two values moved away from their defaults: each gets its arrow.
-  const cone = await create(ctx, { kind: "cone", x: 0, z: 0, color: BLUE });
-  await ctx.mcp("update_object", { id: cone, height: 34, topRadius: 5 });
-  await select(ctx, [cone]);
-  await quiet(ctx);
-  await ctx.shot("property-reset");
-  await ctx.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  const width = ctx.WIDTH ?? 1280;
+  const height = ctx.HEIGHT ?? 800;
+  const setSize = ctx.setViewportSize
+    ?? ((w, h) => ctx.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false, screenWidth: w + 640, screenHeight: h + 400 }));
+  await setSize(width, 1180);
+  try {
+    await freshEditor(ctx);
+    // A cone as the toolbar makes it, then two values moved away from their defaults: each gets its arrow.
+    const cone = await create(ctx, { kind: "cone", x: 0, z: 0, color: BLUE });
+    await ctx.mcp("update_object", { id: cone, height: 34, topRadius: 5 });
+    await select(ctx, [cone]);
+    await quiet(ctx);
+    await ctx.shot("property-reset");
+  } finally {
+    await setSize(width, height);
+  }
 };
 
 scenes["settings-appearance"] = async (ctx) => {
