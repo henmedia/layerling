@@ -76,7 +76,7 @@ Einen Strich an einem offenen Ende beginnen oder enden lassen, um diese Linie fo
 
 > Die Ziffern wählen ein Werkzeug, solange keine Linie gezeichnet wird; während einer Linie sind sie ihre Länge (siehe unten). Mit dem Werkzeug {{ui:sketch.select}} und ausgewählten Linien oder Punkten ändern dieselben Tasten stattdessen die Auswahl: [[1]] macht Linien gerade und Punkte zu Ecken, [[2]] macht Linien zu Kurven und [[3]] macht Punkte weich. Ohne Auswahl wählen sie wie bisher das Werkzeug.
 
-> Während eine Linie, Kurve oder ein Bogen im Entstehen ist, bewegen die Pfeiltasten den nächsten Punkt um einen Rasterschritt (mit [[Shift]] einen größeren, mit [[Alt]] einen feinen Schritt) samt Gummiband, Länge und Winkel; [[Enter]] setzt den Punkt dort, und sobald die Maus sich wieder bewegt, übernimmt der Zeiger.
+> Während eine Linie, Kurve oder ein Bogen im Entstehen ist, bewegen die Pfeiltasten den nächsten Punkt um einen Rasterschritt (mit [[Umschalt]] einen größeren, mit [[Alt]] einen feinen Schritt) samt Gummiband, Länge und Winkel; [[Enter]] setzt den Punkt dort, und sobald die Maus sich wieder bewegt, übernimmt der Zeiger.
 
 ### Formen
 

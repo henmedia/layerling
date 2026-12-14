@@ -330,15 +330,15 @@ Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 
 ### Warum ist beim Gruppieren ein Teil verschwunden?
 
-In einer Gruppe schneiden die Löcher jeden Körper darin, den sie berühren. Ein Teil, das in ein Loch gehört, etwa eine Buchse in eine Bohrung, wird mit weggeschnitten, wenn du alles in einem Schritt gruppierst. Löse die Gruppe mit [[Ctrl]]+[[Shift]]+[[G]] wieder auf, gruppiere zuerst den Körper mit seinen Löchern, wähle dann diese Gruppe zusammen mit dem Teil aus und gruppiere noch einmal. Die Löcher der ersten Gruppe schneiden dann nur, was in ihr ist.
+In einer Gruppe schneiden die Löcher jeden Körper darin, den sie berühren. Ein Teil, das in ein Loch gehört, etwa eine Buchse in eine Bohrung, wird mit weggeschnitten, wenn du alles in einem Schritt gruppierst. Löse die Gruppe mit [[Strg]]+[[Umschalt]]+[[G]] wieder auf, gruppiere zuerst den Körper mit seinen Löchern, wähle dann diese Gruppe zusammen mit dem Teil aus und gruppiere noch einmal. Die Löcher der ersten Gruppe schneiden dann nur, was in ihr ist.
 
 Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 
 ### Warum kann ich eine Gruppe nicht auflösen?
 
-Die Gruppe oder das Bündel ist gesperrt oder die Form ist gesperrt (das Schloss oder der Schild oben in den Einstellungen leuchtet, und neben den Griffen sitzt ein Schloss). Entsperre sie mit [[Ctrl]]+[[L]] (oder [[Ctrl]]+[[Shift]]+[[L]] für die Formsperre) oder über das Schloss oder den Schild in den Einstellungen oder in der Objektliste; danach gehen {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) und {{ui:inspector.separateParts}} wieder.
+Die Gruppe oder das Bündel ist gesperrt oder die Form ist gesperrt (das Schloss oder der Schild oben in den Einstellungen leuchtet, und neben den Griffen sitzt ein Schloss). Entsperre sie mit [[Strg]]+[[L]] (oder [[Strg]]+[[Umschalt]]+[[L]] für die Formsperre) oder über das Schloss oder den Schild in den Einstellungen oder in der Objektliste; danach gehen {{ui:editor.tool.ungroup}} ([[Strg]]+[[Umschalt]]+[[G]]) und {{ui:inspector.separateParts}} wieder.
 
-Wird Teilen, Skalieren oder Bearbeiten einer Gruppe mit einer Meldung abgelehnt, die ein Teil darin nennt, ist die Form dieses Teils gesperrt (sein Schild erscheint beim Aufklappen der Gruppe in der Objektliste). Wähle die Gruppe aus und drücke [[Ctrl]]+[[Shift]]+[[L]] oder klicke auf ihr Schild, um die Gruppe und alle formgesperrten Teile darin auf einmal zu entsperren.
+Wird Teilen, Skalieren oder Bearbeiten einer Gruppe mit einer Meldung abgelehnt, die ein Teil darin nennt, ist die Form dieses Teils gesperrt (sein Schild erscheint beim Aufklappen der Gruppe in der Objektliste). Wähle die Gruppe aus und drücke [[Strg]]+[[Umschalt]]+[[L]] oder klicke auf ihr Schild, um die Gruppe und alle formgesperrten Teile darin auf einmal zu entsperren.
 
 Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 
@@ -440,7 +440,7 @@ Exportiere 3MF. Jeder Körper behält seine Farbe, und ein Körper, der in mehre
 Zwei beliebige andere legst du unter {{ui:export.colors.combine}} zusammen: Wähle die Farbe, die wegfällt, und die, zu der sie wird. So verschwindet auch eine Farbe, die du fast überall übermalt hast und deren letzte Krümel trotzdem ein eigenes Filament wurden.
 Importierst du die 3MF in ein Bambu-Studio-Projekt, das schon offen ist? Dann behält Bambu Studio die Filamente des Projekts und bemalt die bemalten Flächen mit den Nummern der Datei: Ein Pink, das in der Datei Filament 2 ist, kommt auf Filament 2 des Projekts an. Wähle deshalb im Exportfenster für jede Farbe die Nummer des Filaments, auf dem sie in deinem Drucker liegt. Der Entwurf behält diese Nummern; eine Nummer, die keine Farbe hat, wird in der Datei ein ungenutztes Filament, und {{ui:export.colors.renumber}} bringt die Farben wieder in ihre Reihenfolge.
 
-Übernimmt dein Slicer, zum Beispiel Creality Print, die Farben einzelner Körper nicht, wähle alle Teile aus, klicke {{ui:editor.tool.group}}, schalte {{ui:inspector.multicolor}} ein ([[Shift+M]]) und exportiere noch einmal als 3MF.
+Übernimmt dein Slicer, zum Beispiel Creality Print, die Farben einzelner Körper nicht, wähle alle Teile aus, klicke {{ui:editor.tool.group}}, schalte {{ui:inspector.multicolor}} ein ([[Umschalt+M]]) und exportiere noch einmal als 3MF.
 
 Mehr dazu: [In mehreren Farben bemalen](chapter:formen#in-mehreren-farben-bemalen)
 

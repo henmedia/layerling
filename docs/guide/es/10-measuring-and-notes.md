@@ -74,7 +74,7 @@ Con {{ui:workspace.dimensionAxisColors}} cada casilla toma el color de su eje, c
 
 Si estorban un momento, pulsa [[Q]]: las medidas y distancias alrededor de la selección desaparecen y la pieza que mueves se ve bien. Otra vez [[Q]] las recupera. Un tirador al que apuntas sigue mostrando su medida.
 
-En una pieza muy pequeña pueden estorbar los propios tiradores. [[Shift+Q]] los oculta todos - los cuadrados del tamaño y las flechas para levantar, deslizar y girar - y otra vez [[Shift+Q]] los recupera. Sin ellos puedes seguir arrastrando la pieza y escribir sus medidas a la derecha, y la lista de objetos muestra qué pieza está seleccionada.
+En una pieza muy pequeña pueden estorbar los propios tiradores. [[Mayús+Q]] los oculta todos - los cuadrados del tamaño y las flechas para levantar, deslizar y girar - y otra vez [[Mayús+Q]] los recupera. Sin ellos puedes seguir arrastrando la pieza y escribir sus medidas a la derecha, y la lista de objetos muestra qué pieza está seleccionada.
 
 ## Comprobar la holgura
 
