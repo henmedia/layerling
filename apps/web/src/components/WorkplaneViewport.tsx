@@ -1,5 +1,6 @@
 "use client";
 import { useViewBarHidden, VIEW_BAR_COMMAND_EVENT } from "@/lib/viewBarHidden";
+import { useViewBarTwoColumns } from "@/lib/viewBarLayout";
 import { pressedKey } from "@/lib/keyPressed";
 import { polygonCornerDragPatch } from "@/lib/roundedPolygonGeometry";
 import { holdsShapeLock } from "@/lib/shapeLock";
@@ -10457,6 +10458,18 @@ export function WorkplaneViewport({
     onFold: () => setCameraControlsCollapsed(true),
     keepOpen: () => cameraBarMove.dragging || (!viewBars.measureBar && (tapeModeRef.current || protractorOpenRef.current || tapeToolsOpen || sectionViewOpen)),
   });
+
+  // Switch the view bar to two columns only when its real one-column height does not fit in the work area (Discussion #2645).
+  const viewBarLayoutKey = [
+    viewBars.measureBar ? "m" : "",
+    touchDevice ? "t" : "",
+    secondViewSupported ? "2" : "",
+    onNoteTool && onToggleNotes ? "n" : "",
+    workplaneButtonsShown ? "w" : "",
+    placementWorkplaneIsBase(placementWorkplane) ? "b" : "f",
+    ...[...viewBarHidden].sort(),
+  ].join(",");
+  useViewBarTwoColumns(cameraBarMove.panelRef, viewBars.viewBar && !cameraControlsCollapsed, viewBarLayoutKey);
 
   const syncSectionClippingState = useCallback((settings: SectionPlaneSettings) => {
     const state = threeRef.current;

@@ -83,26 +83,19 @@ describe("hiding the workplane from the camera bar", () => {
 
   it("joins the tools in the two-column bar of a flat window, so plus and minus stay side by side", () => {
     const css = read("apps/web/src/app/globals.css");
-    const blocks = css.split("@container workplane (max-height: ").slice(1).filter((block) => block.includes("camera-controls"));
-    // Small, medium and large, each with and without the measuring tools, shrunk and at full size (Discussion #2220).
-    expect(blocks).toHaveLength(12);
-    for (const block of blocks) {
-      expect(block).toMatch(/\.camera-controls[^{]* > \.camera-group \{\s*display: grid;\s*grid-template-columns: repeat\(2, auto\);\s*grid-column: 1 \/ -1;/);
-    }
+    // Fixed @container workplane height thresholds were replaced by real-height measurement (Discussion #2645).
+    const oldBlocks = css.split("@container workplane (max-height: ").slice(1).filter((block) => block.includes("camera-controls"));
+    expect(oldBlocks).toHaveLength(0);
+    expect(css).toMatch(/\.camera-controls\[data-two-columns="true"\] \{\s*display: grid;\s*grid-template-columns: repeat\(2, auto\);\s*transform: none;/);
+    expect(css).toMatch(/\.camera-controls\[data-two-columns="true"\] > \.camera-group \{\s*display: grid;\s*grid-template-columns: repeat\(2, auto\);\s*grid-column: 1 \/ -1;\s*justify-content: start;/);
+    expect(css).toMatch(/\.camera-controls\[data-two-columns="true"\] > \.camera-controls-handle \{\s*grid-column: 1 \/ -1;/);
   });
 
-  it("lets a view bar without the measuring tools stay in one column on a lower view (Discussion #2220)", () => {
+  it("measures the real height of the view bar and keeps without-measure-tools for the 88 % scale rule (Discussion #2220, #2645)", () => {
     expect(viewport).toContain('viewBars.measureBar ? "without-measure-tools" : ""');
+    expect(viewport).toContain("useViewBarTwoColumns(");
     const css = read("apps/web/src/app/globals.css");
-    for (const size of ['html[data-toolbar-size="small"]', "html:not([data-toolbar-size])", 'html[data-toolbar-size="large"]']) {
-      const withTools = `${size} .camera-controls:not(.without-measure-tools):not(.measure-bar)`;
-      const withoutTools = `${size} .camera-controls.without-measure-tools`;
-      expect(css).toContain(withTools + " {\n    display: grid");
-      expect(css).toContain(withoutTools + " {\n    display: grid");
-    }
-    // Large, measured: 1160 px of view with the tools, 1005 without; each threshold a little above.
-    expect(css).toMatch(/@media \(min-height: 1036px\) \{\n@container workplane \(max-height: 1170px\) \{\n  html\[data-toolbar-size="large"\] \.camera-controls:not\(\.without-measure-tools\):not\(\.measure-bar\)/);
-    expect(css).toMatch(/@media \(min-height: 1036px\) \{\n@container workplane \(max-height: 1015px\) \{\n  html\[data-toolbar-size="large"\] \.camera-controls\.without-measure-tools/);
+    expect(css).toContain('html:not([data-toolbar-size]) .camera-controls:not(.without-measure-tools):not(.measure-bar):not([data-two-columns="true"])');
   });
 
   it("keeps the measuring tools' own bar in one column: the view bar's rules leave it out (Discussion #2220)", () => {
