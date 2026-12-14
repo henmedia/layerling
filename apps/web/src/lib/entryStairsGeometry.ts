@@ -182,13 +182,19 @@ function loose(pieces: Piece[]) {
 
 type Sized = EntryStairsFields & { width?: number; depth?: number; height?: number; size?: number };
 
+const STAIRS_JOINED_CACHE_SIZE = 24;
+const stairsJoinedCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
+
+function stairsCacheKey(layout: EntryStairsLayout) {
+  return JSON.stringify(layout.settings);
+}
+
 /**
  * The stairs' triangles in the shape's frame, nine numbers each: standing on y = 0, centred in x and z, the wall
  * towards -z. A box larger or smaller than the settings give stretches them.
  */
 export function entryStairsTriangles(shape: Sized): Float32Array {
   const layout = entryStairsLayout(shape);
-  const pieces = stairsPieces(layout);
   let runtime = loadedManifoldRuntime();
   if (!runtime) {
     try {
@@ -198,7 +204,27 @@ export function entryStairsTriangles(shape: Sized): Float32Array {
     }
     runtime = null;
   }
-  const positions = (runtime && joined(runtime, pieces)) || loose(pieces);
+  let base: Float32Array;
+  if (runtime) {
+    let byKey = stairsJoinedCache.get(runtime);
+    if (!byKey) {
+      byKey = new Map();
+      stairsJoinedCache.set(runtime, byKey);
+    }
+    const key = stairsCacheKey(layout);
+    let cached = byKey.get(key);
+    if (cached !== undefined) {
+      byKey.delete(key);
+      byKey.set(key, cached);
+    } else {
+      cached = joined(runtime, stairsPieces(layout));
+      byKey.set(key, cached);
+      while (byKey.size > STAIRS_JOINED_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
+    }
+    base = cached ?? loose(stairsPieces(layout));
+  } else {
+    base = loose(stairsPieces(layout));
+  }
   const natural = { width: layout.totalWidth, depth: layout.projection, height: layout.height };
   const ratio = (box: number | undefined, own: number) => (finite(box) && box > 0 && own > 0 ? box / own : 1);
   const sx = ratio(shape.width ?? shape.size, natural.width);
@@ -207,10 +233,11 @@ export function entryStairsTriangles(shape: Sized): Float32Array {
   // The body's middle across: a railing on one side only moves it off the clear width's middle.
   const middle = (layout.left - layout.leftExtra + layout.right + layout.rightExtra) / 2;
   const shift = natural.depth / 2;
-  for (let i = 0; i < positions.length; i += 3) {
-    positions[i] = (positions[i] - middle) * sx;
-    positions[i + 1] *= sy;
-    positions[i + 2] = (positions[i + 2] - shift) * sz;
+  const positions = new Float32Array(base.length);
+  for (let i = 0; i < base.length; i += 3) {
+    positions[i] = (base[i] - middle) * sx;
+    positions[i + 1] = base[i + 1] * sy;
+    positions[i + 2] = (base[i + 2] - shift) * sz;
   }
   return positions;
 }

@@ -104,6 +104,13 @@ function loose(pieces: Piece[]) {
   return Float32Array.from(out);
 }
 
+const GRATING_JOINED_CACHE_SIZE = 24;
+const gratingJoinedCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
+
+function gratingCacheKey(layout: GratingPlatformLayout) {
+  return JSON.stringify(layout.settings);
+}
+
 type Sized = GratingPlatformFields & { width?: number; depth?: number; height?: number; size?: number };
 
 /**
@@ -112,7 +119,6 @@ type Sized = GratingPlatformFields & { width?: number; depth?: number; height?: 
  */
 export function gratingPlatformTriangles(shape: Sized): Float32Array {
   const layout = gratingPlatformLayout(shape);
-  const pieces = platformPieces(layout);
   let runtime = loadedManifoldRuntime();
   if (!runtime) {
     try {
@@ -122,17 +128,38 @@ export function gratingPlatformTriangles(shape: Sized): Float32Array {
     }
     runtime = null;
   }
-  const positions = (runtime && joined(runtime, pieces)) || loose(pieces);
+  let base: Float32Array;
+  if (runtime) {
+    let byKey = gratingJoinedCache.get(runtime);
+    if (!byKey) {
+      byKey = new Map();
+      gratingJoinedCache.set(runtime, byKey);
+    }
+    const key = gratingCacheKey(layout);
+    let cached = byKey.get(key);
+    if (cached !== undefined) {
+      byKey.delete(key);
+      byKey.set(key, cached);
+    } else {
+      cached = joined(runtime, platformPieces(layout));
+      byKey.set(key, cached);
+      while (byKey.size > GRATING_JOINED_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
+    }
+    base = cached ?? loose(platformPieces(layout));
+  } else {
+    base = loose(platformPieces(layout));
+  }
   // The size the settings give, from the layout already made (laying it out again would cost a second pass).
   const natural = { width: layout.settings.platformLength, depth: layout.settings.platformWidth, height: layout.height };
   const ratio = (box: number | undefined, own: number) => (finite(box) && box > 0 && own > 0 ? box / own : 1);
   const sx = ratio(shape.width ?? shape.size, natural.width);
   const sy = ratio(shape.height, natural.height);
   const sz = ratio(shape.depth ?? shape.size, natural.depth);
-  for (let i = 0; i < positions.length; i += 3) {
-    positions[i] *= sx;
-    positions[i + 1] *= sy;
-    positions[i + 2] *= sz;
+  const positions = new Float32Array(base.length);
+  for (let i = 0; i < base.length; i += 3) {
+    positions[i] = base[i] * sx;
+    positions[i + 1] = base[i + 1] * sy;
+    positions[i + 2] = base[i + 2] * sz;
   }
   return positions;
 }
