@@ -493,6 +493,11 @@ async function regularFileStat(filePath: string) {
   }
 }
 
+/** Whether anything already occupies `targetPath` on disk, including a directory or a broken symbolic link. */
+async function pathExists(targetPath: string) {
+  return fs.lstat(targetPath).then(() => true, () => false);
+}
+
 /** What is inside a folder, without looking any deeper. */
 async function folderContentsCount(folder: string) {
   const entries = await fs.readdir(folder, { withFileTypes: true }).catch(() => []);
@@ -766,7 +771,7 @@ async function createFolder(root: string, folder: string, name: string) {
   const wanted = name.trim();
   if (storeFolderNameProblem(wanted, []) !== null) throw new RequestFailure("That folder name is not allowed", 400);
   const target = path.join(folder, wanted);
-  if (await fs.stat(target).then(() => true, () => false)) {
+  if (await pathExists(target)) {
     throw new RequestFailure("A folder of that name is already there", 409);
   }
   await fs.mkdir(target).catch(diskFailure(new RequestFailure("The folder could not be created", 500)));
@@ -799,7 +804,7 @@ async function renameFolder(root: string, folder: string, name: string) {
     if ((await fs.readdir(path.dirname(folder))).includes(wanted)) {
       throw new RequestFailure("A folder of that name is already there", 409);
     }
-  } else if (await fs.stat(target).then(() => true, () => false)) {
+  } else if (await pathExists(target)) {
     throw new RequestFailure("A folder of that name is already there", 409);
   }
   await fs.rename(folder, target).catch(diskFailure(new RequestFailure("The folder could not be renamed", 500)));
@@ -828,7 +833,7 @@ async function moveFolder(root: string, folder: string, requestedTarget: string)
   const existing = await fs.readdir(target).catch(diskFailure(new RequestFailure("The folder could not be moved", 500)));
   if (
     existing.some((entry) => entry.toLowerCase() === name.toLowerCase())
-    || await fs.stat(destination).then(() => true, () => false)
+    || await pathExists(destination)
   ) {
     throw new RequestFailure("A folder of that name is already there", 409);
   }
@@ -875,7 +880,7 @@ async function moveProject(root: string, folder: string, requestedTarget: string
     // The target name is locked too, as store.php and copying do: a save under that name in the target folder
     // could otherwise land between the question below and the rename, and be overwritten by it.
     targetLock = await acquireLock(targetPath);
-    if (await fs.stat(targetPath).then(() => true, () => false)) {
+    if (await pathExists(targetPath)) {
       throw new RequestFailure("A project of that name is already in that folder", 409);
     }
     await fs.rename(filePath, targetPath).catch(diskFailure(new RequestFailure("The project could not be moved", 500)));
@@ -946,7 +951,7 @@ async function renameProjectFile(root: string, folder: string, requestedName: st
     }
     if (!sameFile) {
       newLock = await acquireLock(newPath);
-      if (await fs.stat(newPath).then(() => true, () => false)) {
+      if (await pathExists(newPath)) {
         throw new RequestFailure("A project of that name is already in this folder", 409);
       }
     }
@@ -1012,11 +1017,11 @@ async function copyProject(root: string, folder: string, requestedName: string, 
     // Only the spelling differs ("box" to "Box"): a file system that ignores case finds the original under the copy's
     // name, and its lock under the copy's lock, and answered "being changed by someone else" (Antigravity round 37).
     // There the name is taken by the original itself; one that minds case goes on as for any other name.
-    if (copyFileName.toLowerCase() === fileName.toLowerCase() && await fs.lstat(copyPath).then(() => true, () => false)) {
+    if (copyFileName.toLowerCase() === fileName.toLowerCase() && await pathExists(copyPath)) {
       throw new RequestFailure("A project of that name is already in that folder", 409);
     }
     copyLock = await acquireLock(copyPath);
-    if (await fs.lstat(copyPath).then(() => true, () => false)) {
+    if (await pathExists(copyPath)) {
       throw new RequestFailure("A project of that name is already in that folder", 409);
     }
     // Copied beside it under a hidden name and put in place in one step, as an upload is: a list read while a large
@@ -1158,6 +1163,9 @@ async function saveExportFile(root: string, folder: string, requestedName: strin
   const lock = await acquireLock(filePath);
   try {
     const currentStat = await regularFileStat(filePath);
+    if (!currentStat && await pathExists(filePath)) {
+      throw new RequestFailure(`${fileName} is already in that folder`, 409);
+    }
     if (currentStat && new URL(request.url).searchParams.get("overwrite") !== "1") {
       throw new RequestFailure(`${fileName} is already in that folder`, 409, { exists: true, fileName });
     }
@@ -1341,6 +1349,7 @@ export async function POST(request: Request) {
     lock = await acquireLock(filePath);
 
     const currentStat = await regularFileStat(filePath);
+    const currentOccupied = !currentStat && await pathExists(filePath);
     const currentRevision = currentStat ? revisionForStat(currentStat) : null;
     const expectedRevision = unquoteEtag(request.headers.get("if-match"));
     const createOnly = request.headers.get("if-none-match") === "*";
@@ -1359,11 +1368,14 @@ export async function POST(request: Request) {
           { status: 409 },
         );
       }
-      // An .lyl of that name beside it is another project, which the .skf must not be written over.
-      if (currentStat) {
+      // An .lyl of that name beside it (or a directory or symbolic link occupying that path) must not be written over.
+      if (currentStat || currentOccupied) {
         return NextResponse.json({ error: "A project of that name is already in this folder. Save it under a different name." }, { status: 409 });
       }
     } else {
+      if (currentOccupied) {
+        return NextResponse.json({ error: "A project of that name is already in this folder. Save it under a different name." }, { status: 409 });
+      }
       if (currentStat && (createOnly || !expectedRevision || expectedRevision !== currentRevision)) {
         return NextResponse.json(
           { error: "The shared project changed after you opened it. Reload it or save under a different name.", currentRevision },

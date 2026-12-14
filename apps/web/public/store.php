@@ -461,6 +461,12 @@ function regular_file_stat(string $path): ?array
     return ['size' => (int) $stat['size'], 'mtime' => (int) $stat['mtime']];
 }
 
+/** Whether anything already occupies `$path` on disk, including a directory or a broken symbolic link. */
+function path_exists(string $path): bool
+{
+    return is_link($path) || file_exists($path);
+}
+
 /**
  * Written as a plain check rather than a pattern: a regular expression for this
  * needs escaped backslashes and a control-code range, and both are easy to get
@@ -1263,8 +1269,8 @@ function handle_create_folder(string $root, string $folder, string $name): void
         fail('That folder name is not allowed', 400);
     }
     $target = $folder . DIRECTORY_SEPARATOR . $name;
-    // A file of that name is in the way as much as a folder (and is a 409 in the Node route too).
-    if (file_exists($target)) {
+    // A file or symbolic link of that name is in the way as much as a folder (and is a 409 in the Node route too).
+    if (path_exists($target)) {
         fail('A folder of that name is already there', 409);
     }
     if (!@mkdir($target, 0775)) {
@@ -1311,7 +1317,7 @@ function handle_rename_folder(string $root, string $folder, string $name): void
         if (in_array($name, scandir($parent) ?: [], true)) {
             fail('A folder of that name is already there', 409);
         }
-    } elseif (is_dir($target) || regular_file_stat($target) !== null) {
+    } elseif (path_exists($target)) {
         fail('A folder of that name is already there', 409);
     }
     if (!@rename($folder, $target)) {
@@ -1363,7 +1369,7 @@ function handle_move_folder(string $root, string $folder, string $requestedTarge
             fail('A folder of that name is already there', 409);
         }
     }
-    if (is_dir($destination) || regular_file_stat($destination) !== null) {
+    if (path_exists($destination)) {
         fail('A folder of that name is already there', 409);
     }
     if (!@rename($folder, $destination)) {
@@ -1535,6 +1541,7 @@ function handle_save(string $root, string $folder): void
     acquire_lock($filePath);
 
     $currentStat = regular_file_stat($filePath);
+    $currentOccupied = $currentStat === null && path_exists($filePath);
     $currentRevision = $currentStat === null ? null : revision_for($currentStat);
     $expectedRevision = unquote_etag($_SERVER['HTTP_IF_MATCH'] ?? null);
     $createOnly = ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === '*';
@@ -1557,11 +1564,14 @@ function handle_save(string $root, string $folder): void
         if ($expectedRevision !== $legacyRevision) {
             fail('The shared project changed after you opened it. Reload it or save under a different name.', 409, ['currentRevision' => $legacyRevision]);
         }
-        // An .lyl of that name beside it is another project, which the .skf must not be written over.
-        if ($currentStat !== null) {
+        // An .lyl of that name beside it (or a directory or symbolic link occupying that path) must not be written over.
+        if ($currentStat !== null || $currentOccupied) {
             fail('A project of that name is already in this folder. Save it under a different name.', 409);
         }
     } else {
+        if ($currentOccupied) {
+            fail('A project of that name is already in this folder. Save it under a different name.', 409);
+        }
         if ($currentStat !== null && ($createOnly || $expectedRevision === null || $expectedRevision !== $currentRevision)) {
             fail('The shared project changed after you opened it. Reload it or save under a different name.', 409, ['currentRevision' => $currentRevision]);
         }
@@ -1747,6 +1757,9 @@ function handle_save_export(string $root, string $folder, string $requested): vo
     $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
     acquire_lock($filePath);
     $exists = regular_file_stat($filePath) !== null;
+    if (!$exists && path_exists($filePath)) {
+        fail($fileName . ' is already in that folder', 409);
+    }
     if ($exists && ($_GET['overwrite'] ?? '') !== '1') {
         fail($fileName . ' is already in that folder', 409, ['exists' => true, 'fileName' => $fileName]);
     }
@@ -1942,7 +1955,7 @@ function handle_move(string $root, string $folder, string $requestedTarget): voi
     // The target name is locked before it is asked for, as the Node route does: a save under that name could
     // otherwise land between the question and the rename, and be overwritten by it.
     acquire_lock($targetPath);
-    if (regular_file_stat($targetPath) !== null || is_dir($targetPath)) {
+    if (path_exists($targetPath)) {
         fail('A project of that name is already in that folder', 409);
     }
     if (!@rename($filePath, $targetPath)) {
@@ -2034,7 +2047,7 @@ function handle_rename_file(string $root, string $folder, string $requestedName)
     if (!$sameFile) {
         // Locked before it is asked for, so a save under the new name cannot slip in between.
         acquire_lock($newPath);
-        if (regular_file_stat($newPath) !== null || is_dir($newPath)) {
+        if (path_exists($newPath)) {
             fail('A project of that name is already in this folder', 409);
         }
     }
@@ -2120,13 +2133,13 @@ function handle_copy(string $root, string $folder, string $requestedName): void
     $sameNameInOtherCase = function_exists('mb_strtolower')
         ? mb_strtolower($copyFileName, 'UTF-8') === mb_strtolower($fileName, 'UTF-8')
         : strcasecmp($copyFileName, $fileName) === 0;
-    if ($sameNameInOtherCase && file_exists($copyPath)) {
+    if ($sameNameInOtherCase && path_exists($copyPath)) {
         fail('A project of that name is already in that folder', 409);
     }
     // The lock is taken before the question, so a save under the same name cannot
     // slip in between the question below and the write after it.
     acquire_lock($copyPath);
-    if (regular_file_stat($copyPath) !== null || is_dir($copyPath)) {
+    if (path_exists($copyPath)) {
         fail('A project of that name is already in that folder', 409);
     }
     // Copied beside it under a hidden name and put in place in one step, as a save is: a list read while a large
