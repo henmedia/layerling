@@ -310,7 +310,7 @@ function vaseBox(body: VaseBody) {
 /** How the core's coordinates map into the shape's frame: centred, scaled, z up turned into y up. */
 type VaseFrameMap = { cx: number; cy: number; minZ: number; sx: number; sy: number; sz: number };
 
-type FittedVase = { positions: Float32Array; indices: Uint32Array; vertices: Float32Array; triangleCount: number; notes: string[]; map: VaseFrameMap };
+type FittedVase = { indices: Uint32Array; vertices: Float32Array; triangleCount: number; notes: string[]; map: VaseFrameMap };
 
 const CACHE_SIZE = 6;
 const cache = new Map<string, FittedVase>();
@@ -349,14 +349,7 @@ export function fittedVaseMesh(shape: { id?: string; width: number; depth: numbe
     vertices[i + 1] = (source[i + 2] - minZ) * sy;
     vertices[i + 2] = -(source[i + 1] - cy) * sz;
   }
-  const positions = new Float32Array(mesh.indices.length * 3);
-  for (let t = 0; t < mesh.indices.length; t += 1) {
-    const v = mesh.indices[t] * 3;
-    positions[t * 3] = vertices[v];
-    positions[t * 3 + 1] = vertices[v + 1];
-    positions[t * 3 + 2] = vertices[v + 2];
-  }
-  const fitted: FittedVase = { positions, indices: mesh.indices, vertices, triangleCount: mesh.triangleCount, notes: mesh.notes, map: { cx, cy, minZ, sx, sy, sz } };
+  const fitted: FittedVase = { indices: mesh.indices, vertices, triangleCount: mesh.triangleCount, notes: mesh.notes, map: { cx, cy, minZ, sx, sy, sz } };
   cache.set(key, fitted);
   while (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value as string);
   return fitted;
@@ -509,12 +502,14 @@ export function vasePrintReport(shape: { id?: string; width: number; depth: numb
   const known = reportCache.get(key);
   if (known) return known;
   // The fitted body, turned back to the core's z up: the vase mode's sums tell the bottom by its height.
-  const fitted = fittedVaseMesh(shape).positions;
-  const positions = new Float32Array(fitted.length);
-  for (let i = 0; i < fitted.length; i += 3) {
-    positions[i] = fitted[i];
-    positions[i + 1] = -fitted[i + 2];
-    positions[i + 2] = fitted[i + 1];
+  const fitted = fittedVaseMesh(shape);
+  const { vertices, indices } = fitted;
+  const positions = new Float32Array(indices.length * 3);
+  for (let t = 0; t < indices.length; t += 1) {
+    const v = indices[t] * 3;
+    positions[t * 3] = vertices[v];
+    positions[t * 3 + 1] = -vertices[v + 2];
+    positions[t * 3 + 2] = vertices[v + 1];
   }
   const volume = printVolume(settings, positions);
   const weight = printWeight(volume.mm3, settings.material);

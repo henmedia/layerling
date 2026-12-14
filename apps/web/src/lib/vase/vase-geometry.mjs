@@ -2323,7 +2323,7 @@ function vaseEdgeSizes(layout, outerAt, Htop, segments) {
  * `part: 'lid'` builds the lid instead: the same wall from the cut to the rim, so pattern and twist run on across
  * the joint.
  */
-export function buildVase(input, { part = 'body' } = {}) {
+export function buildVase(input, { part = 'body', positions: withPositions = true } = {}) {
   const layout = floorLayout(input)
   const { shape, teapot } = layout
   const { p, H, maxR, rotation, twistT, section, R, sectionAt } = shape
@@ -2771,12 +2771,14 @@ export function buildVase(input, { part = 'body' } = {}) {
     finalTris = half.indices
     finalLocked = []
   }
-  const positions = new Float32Array(finalTris.length * 3)
-  for (let t = 0; t < finalTris.length; t++) {
-    const v = finalTris[t] * 3
-    positions[t * 3] = finalVerts[v]
-    positions[t * 3 + 1] = finalVerts[v + 1]
-    positions[t * 3 + 2] = finalVerts[v + 2]
+  const positions = withPositions ? new Float32Array(finalTris.length * 3) : new Float32Array(0)
+  if (withPositions) {
+    for (let t = 0; t < finalTris.length; t++) {
+      const v = finalTris[t] * 3
+      positions[t * 3] = finalVerts[v]
+      positions[t * 3 + 1] = finalVerts[v + 1]
+      positions[t * 3 + 2] = finalVerts[v + 2]
+    }
   }
   return {
     params: p,

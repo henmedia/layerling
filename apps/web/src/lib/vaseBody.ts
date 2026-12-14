@@ -18,7 +18,7 @@ export type VaseBody = {
 };
 
 export function buildVaseBody(settings: VaseSettings): VaseBody {
-  const mesh = buildVase(settings);
+  const mesh = buildVase(settings, { positions: false });
   let body: VaseBody = { vertices: mesh.vertices, indices: mesh.indices, triangleCount: mesh.triangleCount, notes: mesh.notes ?? [], extent: mesh.extent ?? null };
   if (settings.legMode === "angeformt" || settings.wallMount !== "keine") {
     // Moulded legs and a wall rail are part of the vase's own object: built alone (the other parts are not needed

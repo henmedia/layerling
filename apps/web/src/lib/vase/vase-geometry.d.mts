@@ -149,7 +149,7 @@ export type VaseMesh = {
 /** The screw lid's thread: its pitch and how deep it is, in mm (the lid tool's screw lid takes the same, lidThread). */
 export function threadSize(p: { threadPitch: number }): { pitch: number; depth: number };
 
-export function buildVase(input?: unknown): VaseMesh;
+export function buildVase(input?: unknown, options?: { part?: 'body' | 'lid'; positions?: boolean }): VaseMesh;
 export function vaseChecks(input?: unknown): string[];
 export function describeVase(input?: unknown): { name: string; slug: string };
 export function printVolume(input: unknown, positions: Float32Array): { mm3: number; mode: string };
