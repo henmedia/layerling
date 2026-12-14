@@ -21033,7 +21033,7 @@ export function LayerlingEditor({
           const spotPoint = face.workplane.origin;
           const spotNormal = face.workplane.normal;
           let best: { shape: WorkplaneShape; spot: NonNullable<ReturnType<typeof findMagnetPartnerSpot>>; triangles: ArrayLike<number> } | null = null;
-          for (const shape of all) {
+          for (const shape of currentShapes()) {
             if (shape.id === target.id || shape.hole || isNonSolidShape(shape) || !boxNearPoint(meshAabb(shape), spotPoint)) continue;
             const others = await faceReadPositionsOffThread(shape, geometryAbortRef.current?.signal);
             const spot = findMagnetPartnerSpot(others, spotPoint, spotNormal);
