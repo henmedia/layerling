@@ -62,7 +62,8 @@ describe("rounding a single edge of a grouped body with countersinks (#2646)", (
     expect(long.length).toBeGreaterThan(1);
     for (const edge of long.slice(0, 3)) {
       const preview = await ask({ type: "preview", kind: "fillet", edgeIds: [edge.id], amount: 0.3, quality: "draft", chamferAngle: 45 });
-      expect(preview.type).toBe("preview");
+      // An error reply shows its message, so a failure on a loaded runner tells why (CI run 49279314130 said only "error").
+      expect(preview.type === "error" ? `error: ${preview.message}` : preview.type).toBe("preview");
       if (preview.type !== "preview") continue;
       // The editor lays a fillet on a mesh body only when its surface stays closed (#2164): the mesh must have no gaps.
       const flat = new Float64Array(preview.indices.length * 3);
@@ -92,7 +93,7 @@ describe("the same body as the editor sends it: the plate, its pocket and ten co
     expect(long.length).toBeGreaterThan(1);
     for (const edge of long.slice(0, 2)) {
       const preview = await ask({ type: "preview", kind: "fillet", edgeIds: [edge.id], amount: 0.5, quality: "standard", chamferAngle: 45 });
-      expect(preview.type).toBe("preview");
+      expect(preview.type === "error" ? `error: ${preview.message}` : preview.type).toBe("preview");
       if (preview.type !== "preview") continue;
       const flat = new Float64Array(preview.indices.length * 3);
       preview.indices.forEach((corner, at) => flat.set(preview.positions.subarray(corner * 3, corner * 3 + 3), at * 3));
