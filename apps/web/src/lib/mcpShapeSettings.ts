@@ -4,7 +4,7 @@ import { isThreadProfile } from "@/lib/threadProfiles";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, gridfinityLabelTextPatch, gridfinityListPatch, normalizeGridfinityStrip, normalizeGridfinityPuzzleSides, gridfinityOverhangPatch, gridfinityOutlineFit, gridfinityOutlineLimit, gridfinityOutlineNeedsLargePlate, gridfinityOutlineRemovalPatch, gridfinityPaddingPatch, gridfinityPlateSplit, gridfinityPlateToWorld, gridfinityShapePatch, normalizeGridfinityOutline, normalizeGridfinityType, type GridfinityWall } from "@/lib/gridfinityGeometry";
-import { loftShapePatch, type LoftMeasures } from "@/lib/loftGeometry";
+import { loftFrameSize, loftMeasuresPatch, loftShapePatch, loftStoredMeasures, type LoftMeasures } from "@/lib/loftGeometry";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { footprintFollowerPatch } from "@/lib/scaleByPercent";
 import { keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
@@ -180,6 +180,33 @@ export function mcpLoftPatch(target: WorkplaneShape, change: Partial<LoftMeasure
   if (number(params.z)) delete placed.z;
   if (number(params.elevation)) delete placed.elevation;
   return placed;
+}
+
+/**
+ * What create_shape writes for a newly created loft: recomputes the frame at the shape's actual height (so tilted lofts
+ * do not inherit makeShapeFromAsset's height-less frame stretch), clamps lips against height, applies middle sections and
+ * through mode, and keeps the requested x/z/elevation placement instead of shifting the new body away from its spawn point.
+ */
+export function mcpLoftCreatePatch(target: WorkplaneShape, change: Partial<LoftMeasures>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "loft") return {};
+  const number = (value: unknown) => typeof value === "number" && Number.isFinite(value);
+  const stored = loftStoredMeasures(target);
+  const baseFrame = loftFrameSize(stored, target.height);
+  const baseShape: WorkplaneShape = {
+    ...target,
+    width: baseFrame.width,
+    depth: baseFrame.depth,
+    size: resizedShapeSize(baseFrame.width, baseFrame.depth),
+  };
+  const { patch } = loftMeasuresPatch(baseShape, change);
+  const width = number(params.width ?? params.size) ? Math.max(0.01, Number(params.width ?? params.size)) : patch.width;
+  const depth = number(params.depth ?? params.size) ? Math.max(0.01, Number(params.depth ?? params.size)) : patch.depth;
+  return {
+    ...patch,
+    width,
+    depth,
+    size: resizedShapeSize(width, depth),
+  };
 }
 
 /**
