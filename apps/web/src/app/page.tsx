@@ -5512,6 +5512,7 @@ function Dashboard({
 
   const closeProjectDescription = () => {
     descriptionSeqRef.current += 1;
+    setSharedDescriptionSaving(false);
     setSharedDescriptionEdit(null);
     setProjectDescriptionId(null);
     setProjectDescriptionDraft("");
@@ -5524,7 +5525,7 @@ function Dashboard({
       setSharedDescriptionSaving(true);
       void onSaveSharedDescription(sharedDescriptionEdit.project, sharedDescriptionEdit.loaded, projectDescriptionDraft)
         .then((saved) => { if (saved && descriptionSeqRef.current === seq) closeProjectDescription(); })
-        .finally(() => setSharedDescriptionSaving(false));
+        .finally(() => { if (descriptionSeqRef.current === seq) setSharedDescriptionSaving(false); });
       return;
     }
     if (!projectForDescription) return;
