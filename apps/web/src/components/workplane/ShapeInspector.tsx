@@ -3851,18 +3851,21 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       },
       { id: "diameter", label: t("prop.diameter"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setCylinderDiameter },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
-      { id: "knurlCount", label: t("prop.knurlCount"), value: knurl.count, min: MIN_KNURL_COUNT, max: maxKnurlCount(width), step: 1, onChange: (value) => onUpdate({ knurlCount: normalizeKnurlCount(value, width) }) },
+      { id: "knurlCount", label: t("prop.knurlCount"), value: knurl.count, min: MIN_KNURL_COUNT, max: maxKnurlCount(knurl.diameter), step: 1, onChange: (value) => onUpdate({ knurlCount: normalizeKnurlCount(value, knurl.diameter) }) },
       {
         id: "knurlDepth",
         label: t("prop.knurlDepth"),
         value: knurl.depth,
         min: MIN_KNURL_DEPTH,
         // Round grooves stay below half a pitch, or the ridges would bulge (#201).
-        max: knurl.pattern === "round" ? Math.min(maxKnurlDepth(width), maxRoundKnurlDepth(width, knurl.count)) : maxKnurlDepth(width),
+        max: knurl.pattern === "round" ? Math.min(maxKnurlDepth(knurl.diameter), maxRoundKnurlDepth(knurl.diameter, knurl.count)) : maxKnurlDepth(knurl.diameter),
         step: 0.05,
-        onChange: (value) => onUpdate({ knurlDepth: normalizeKnurlDepth(value, width) }),
+        onChange: (value) => {
+          const depth = normalizeKnurlDepth(value, knurl.diameter);
+          onUpdate({ knurlDepth: knurl.pattern === "round" ? Math.min(depth, maxRoundKnurlDepth(knurl.diameter, knurl.count)) : depth });
+        },
       },
-      { id: "knurlChamfer", label: t("prop.knurlChamfer"), value: knurl.chamfer, min: 0, max: Math.max(0.05, maxKnurlChamfer(width, shape.height)), step: 0.05, onChange: (value) => onUpdate({ knurlChamfer: normalizeKnurlChamfer(value, width, shape.height) }) },
+      { id: "knurlChamfer", label: t("prop.knurlChamfer"), value: knurl.chamfer, min: 0, max: Math.max(0.05, maxKnurlChamfer(knurl.diameter, knurl.height)), step: 0.05, onChange: (value) => onUpdate({ knurlChamfer: normalizeKnurlChamfer(value, knurl.diameter, knurl.height) }) },
     ];
     if (knurl.pattern === "diamond") {
       properties.push({ id: "knurlAngle", label: t("prop.knurlAngle"), value: knurl.angle, min: MIN_KNURL_ANGLE, max: MAX_KNURL_ANGLE, step: 1, onChange: (value) => onUpdate({ knurlAngle: normalizeKnurlAngle(value) }) });
@@ -4214,10 +4217,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
 
   if (shape.kind === "hinge") {
     const plan = hingePlan({ ...shape, depth });
-    const maxLeaf = hingeMaxLeafThickness(shape.height, plan.pinRadius * 2, plan.clearance, plan.style, plan.raised);
+    const maxLeaf = hingeMaxLeafThickness(plan.height, plan.pinRadius * 2, plan.clearance, plan.style, plan.raised);
     return [
       { id: "width", label: t("prop.hingeLength"), value: width, min: MIN_HINGE_WIDTH, max: 300, onChange: setWidth },
-      { id: "length", label: t("prop.hingeOpenWidth"), value: depth, min: minimumHingeDepth(shape.height, plan.leaf, plan.clearance, plan.lift), max: 300, onChange: setDepth },
+      { id: "length", label: t("prop.hingeOpenWidth"), value: depth, min: minimumHingeDepth(plan.height, plan.leaf, plan.clearance, plan.lift), max: 300, onChange: setDepth },
       { id: "height", label: t("prop.hingeKnuckleDiameter"), value: shape.height, min: 2, max: 60, onChange: setHeight },
       {
         type: "select",
@@ -4261,7 +4264,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         label: t("prop.hingeConeSize"),
         value: plan.coneRadius * 2,
         min: 0.6,
-        max: Math.max(0.6, hingeLargestConeSize(plan.knuckleLength, shape.height, plan.clearance)),
+        max: Math.max(0.6, hingeLargestConeSize(plan.knuckleLength, plan.height, plan.clearance)),
         step: 0.1,
         hint: t("prop.hingeConeSizeHint"),
         onChange: (value: number) => onUpdate({ hingeConeSize: value }),
@@ -4272,7 +4275,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         label: t("prop.hingeKnuckles"),
         value: plan.knuckles,
         min: MIN_HINGE_KNUCKLES,
-        max: MAX_HINGE_KNUCKLES,
+        max: Math.max(MAX_HINGE_KNUCKLES, plan.knuckles),
         step: 2,
         // Typing a count takes the width away: the two ways of saying how many do not mix (#907).
         onChange: (value: number) => onUpdate({ hingeKnuckles: normalizeHingeKnuckles(value, width, plan.clearance), hingeKnuckleWidth: undefined }),
@@ -4293,11 +4296,11 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         label: t("prop.hingePinDiameter"),
         value: plan.pinRadius * 2,
         min: MIN_HINGE_PIN_DIAMETER,
-        max: hingeMaxPinDiameter(shape.height, plan.clearance),
+        max: hingeMaxPinDiameter(plan.height, plan.clearance),
         step: 0.1,
         onChange: (value: number) => {
-          const pin = normalizeHingePinDiameter(value, shape.height, plan.clearance);
-          onUpdate({ hingePinDiameter: pin, hingeLeafThickness: normalizeHingeLeafThickness(plan.leaf, shape.height, pin, plan.clearance, plan.style) });
+          const pin = normalizeHingePinDiameter(value, plan.height, plan.clearance);
+          onUpdate({ hingePinDiameter: pin, hingeLeafThickness: normalizeHingeLeafThickness(plan.leaf, plan.height, pin, plan.clearance, plan.style) });
         },
       }]),
       {
@@ -4307,7 +4310,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         min: Math.min(MIN_HINGE_LEAF_THICKNESS, maxLeaf),
         max: maxLeaf,
         step: 0.1,
-        onChange: (value) => onUpdate({ hingeLeafThickness: normalizeHingeLeafThickness(value, shape.height, plan.pinRadius * 2, plan.clearance, plan.style) }),
+        onChange: (value) => onUpdate({ hingeLeafThickness: normalizeHingeLeafThickness(value, plan.height, plan.pinRadius * 2, plan.clearance, plan.style) }),
       },
       {
         type: "select",

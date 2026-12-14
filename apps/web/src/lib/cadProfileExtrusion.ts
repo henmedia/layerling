@@ -1384,6 +1384,7 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
         loops: [settings.pattern === "round"
           ? roundGearLoop(roundKnurlWave(settings.diameter, settings.count, settings.depth))
           : polygonLoop(knurlCorners(settings.diameter, settings.count, settings.depth).map(({ angle, radius }) => ({ x: Math.cos(angle) * radius, z: Math.sin(angle) * radius })))],
+        frame: { kind: "extrusion", height: settings.height },
         capChamfer: settings.chamfer > 0 ? { radius: settings.diameter / 2, size: settings.chamfer } : undefined,
       };
     }
