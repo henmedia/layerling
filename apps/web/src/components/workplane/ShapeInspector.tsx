@@ -6739,7 +6739,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         // The button that loads one's own figure stands right under the list, not at the end of the settings
         // (Discussion #2055).
         after: settings.pattern === "motif"
-          ? (disabled) => <PattiesMotifLoader key="pattiesMotifLoader" disabled={disabled} onLoaded={(motifLoops) => set({ motif: "custom", motifLoops })} />
+          ? (disabled) => <PattiesMotifLoader key={`pattiesMotifLoader-${shape.id}`} disabled={disabled} onLoaded={(motifLoops) => set({ motif: "custom", motifLoops })} />
           : undefined,
       },
       {
