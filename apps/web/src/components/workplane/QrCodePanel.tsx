@@ -52,6 +52,9 @@ export function QrCodePanel({ onClose, onCreate }: {
 }) {
   useLanguage();
   const textRef = useRef<HTMLTextAreaElement>(null);
+  const mountedRef = useRef(true);
+  const creatingRef = useRef(false);
+  useEffect(() => () => { mountedRef.current = false; }, []);
   const [text, setText] = useState("");
   const [errorCorrection, setErrorCorrection] = useState<QrErrorCorrection>("M");
   const [style, setStyle] = useState<QrStyle>("code");
@@ -108,7 +111,8 @@ export function QrCodePanel({ onClose, onCreate }: {
     setSizeBy(next);
   };
   const create = async () => {
-    if (!ready) return;
+    if (!ready || creatingRef.current) return;
+    creatingRef.current = true;
     setBusy(true);
     setError("");
     try {
@@ -121,9 +125,10 @@ export function QrCodePanel({ onClose, onCreate }: {
         plateThickness: onPlate ? plateValue : DEFAULT_QR_PLATE_THICKNESS,
       }, width);
     } catch (reason) {
-      setError(errorText(reason));
+      if (mountedRef.current) setError(errorText(reason));
     } finally {
-      setBusy(false);
+      creatingRef.current = false;
+      if (mountedRef.current) setBusy(false);
     }
   };
   const onKeyDown = (event: React.KeyboardEvent) => {
