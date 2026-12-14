@@ -14,6 +14,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Interface
 
+- **Export remembers the last format (Discussion #2686):** The Export window now remembers the last chosen format in this browser and preselects it the next time the window opens, including after a reload. If storage is unavailable or holds an unknown value, it falls back to STL without overwriting the stored choice.
 - **Sketch: the number keys 1 to 8 follow the Draw group (Discussion #2679, PabloJonesUK):** In sketch mode 1 Line, 2 Arc, 3 Bezier Curve, 4 Smooth Curve and 5 Freehand pick the tools in the order of the Draw group, and 6, 7 and 8 switch Construction line, Line from the middle and Split Bezier handles on and off (while no line is being drawn). Arc had no key and sat between Line and Bezier, so the keys no longer matched the bar; Bezier Curve and Smooth Curve move one key on, and Add or Remove Points loses its 4 (a key of one's own can take it). Tooltips, the shortcut list, the command search and guide chapter 7 in all languages show the new keys.
 - **Mirror arrows in the colours of the axes (Discussion #2679, PabloJonesUK):** Each pair of mirror arrows and its dashed guide is red for left/right, green for front/back and blue for top/bottom, as the align dots and the workplane's axes; seen at a slant, up/down and front/back looked alike in dark brown. The hover stays orange. Guide chapter 4 in all languages says so.
 

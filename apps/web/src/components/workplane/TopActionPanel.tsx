@@ -19,6 +19,7 @@ import { ServerDesignPicker } from "./ServerDesignPicker";
 import { DEFAULT_INFILL_PERCENT, DEFAULT_PRINT_MATERIAL, DEFAULT_WALLS, INFILL_CHOICES, PRINT_MATERIALS, WALL_CHOICES, normalizeInfillPercent, normalizePrintMaterial, normalizeWalls, printEstimateWithInfill, type PrintMaterial } from "@/lib/printEstimate";
 import { type EditorHistoryExportLimit } from "@/lib/editorHistory";
 import { exportNameAsksForNewFile, exportNameWithoutEnding, isUntitledName, projectExportFileName, suggestedExportName } from "@/lib/exportNames";
+import { EXPORT_FORMATS, readExportFormat, writeExportFormat, type ExportFormat } from "@/lib/exportFormat";
 import { DEFAULT_IMPORT_COLOR, readImportColor, readImportSvgSize, readKeepMeshPosition, readKeepSvgPage, setImportSvgSize, storeImportColor, storeKeepMeshPosition, storeKeepSvgPage } from "@/lib/importPreferences";
 import { lylFileAccessSupported } from "@/lib/lylFileAccess";
 import { hostAcceptsFile, type EmbedHost } from "@/lib/embedHost";
@@ -28,7 +29,7 @@ import { type ExportSolidVolume, PRINT_MATERIAL_STORAGE_KEY, PRINT_INFILL_STORAG
 
 
 export type TopPanel = "import" | "export" | "attachments" | null;
-export type ExportFormat = "stl" | "3mf" | "obj" | "step" | "svg" | "dxf" | "png" | "lyl" | "drawing";
+export type { ExportFormat };
 export type DirectExportFormat = Exclude<ExportFormat, "step" | "png" | "lyl" | "drawing">;
 /** What an SVG shows: from above (silhouette, footprint, edges), or the current view as lines (Discussion #2103). */
 export type SvgExportView = "silhouette" | "footprint" | "edges" | "view" | "viewHidden" | "viewOutline" | "viewMesh";
@@ -198,7 +199,11 @@ export function TopActionPanel({
     const value = Number(text.replace(",", "."));
     setImportSvgSize({ value: text.trim() && Number.isFinite(value) && value > 0 ? value : null, height, keep });
   };
-  const [exportFormat, setExportFormat] = useState<ExportFormat>("stl");
+  const [exportFormat, setExportFormat] = useState<ExportFormat>(() => readExportFormat());
+  const chooseExportFormat = (format: ExportFormat) => {
+    setExportFormat(format);
+    writeExportFormat(format);
+  };
   const [drawingFormat, setDrawingFormat] = useState<"svg" | "pdf">("pdf");
   // The paper the printer takes; kept in this browser. Only the PDF has pages, so only it asks.
   const [printPaper, setPrintPaper] = useState<DrawingPrintPaper>("A4");
@@ -648,7 +653,7 @@ export function TopActionPanel({
                   : t(scopeLabel === "selected" ? "export.scopeSelected" : "export.scopeTotal", { count: shapeCount })}</span>
             </div>
             <div className="export-format-slider" data-format={exportFormat} role="radiogroup" aria-label={t("export.formatLabel")}>
-              {(["stl", "3mf", "obj", "step", "svg", "dxf", "png", "lyl", "drawing"] as const).map((format) => (
+              {EXPORT_FORMATS.map((format) => (
                 <button
                   key={format}
                   type="button"
@@ -656,7 +661,7 @@ export function TopActionPanel({
                   aria-checked={exportFormat === format}
                   aria-label={`${exportDetails[format].label}: ${exportDetails[format].description}`}
                   title={format === "drawing" ? exportDetails[format].label : undefined}
-                  onClick={() => setExportFormat(format)}
+                  onClick={() => chooseExportFormat(format)}
                 >
                   {format === "drawing" ? t("export.drawing.short") : exportDetails[format].label}
                 </button>
