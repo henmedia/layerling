@@ -631,7 +631,7 @@ export function ShellPanel({
               onChange={(scoops) => {
                 const { scoops: _scoops, ...rest } = dividers ?? { x: 0, z: 0 };
                 const next = scoops.length > 0 ? { ...rest, scoops } : rest;
-                onDividersChange(next.manual || next.x + next.z > 0 || scoops.length > 0 ? next : null);
+                onDividersChange(next.manual || next.x + next.z > 0 || scoops.length > 0 || (next.pockets?.length ?? 0) > 0 ? next : null);
               }}
             />
             {dividers?.scoops?.length ? (
@@ -654,18 +654,21 @@ export function ShellPanel({
         {gridCells === 0 && onAddPocket && !dividers?.insert ? (
           <div className="edge-modifier-field shell-openings shell-pockets" role="group" aria-label={t("shell.pockets")} data-testid="shell-pockets">
             <span>{t("shell.pockets")}</span>
-            {pocketParts.length > 0 ? (
+            {pocketParts.length > 0 ? (() => {
+              const selectedPocketPart = pocketParts.some((part) => part.id === pocketPart) ? pocketPart! : pocketParts[0].id;
+              return (
               <div className="shell-pocket-add">
-                <select aria-label={t("shell.pocketPart")} value={pocketPart ?? pocketParts[0].id} disabled={busy} data-testid="shell-pocket-part" onChange={(event) => setPocketPart(event.target.value)}>
+                <select aria-label={t("shell.pocketPart")} value={selectedPocketPart} disabled={busy} data-testid="shell-pocket-part" onChange={(event) => setPocketPart(event.target.value)}>
                   {pocketParts.map((part) => <option key={part.id} value={part.id}>{part.name}</option>)}
                 </select>
                 <div className="shell-walls-actions">
-                  <button type="button" disabled={busy || (dividers?.pockets?.length ?? 0) >= MAX_SHELL_POCKETS} title={(dividers?.pockets?.length ?? 0) >= MAX_SHELL_POCKETS ? t("status.shellPocketFull", { count: MAX_SHELL_POCKETS }) : undefined} data-testid="shell-pocket-add" onClick={() => onAddPocket(pocketParts.some((part) => part.id === pocketPart) ? pocketPart! : pocketParts[0].id)}>
+                  <button type="button" disabled={busy || (dividers?.pockets?.length ?? 0) >= MAX_SHELL_POCKETS} title={(dividers?.pockets?.length ?? 0) >= MAX_SHELL_POCKETS ? t("status.shellPocketFull", { count: MAX_SHELL_POCKETS }) : undefined} data-testid="shell-pocket-add" onClick={() => onAddPocket(selectedPocketPart)}>
                     {t("shell.pocketMake")}
                   </button>
                 </div>
               </div>
-            ) : null}
+              );
+            })() : null}
             {dividers?.pockets?.length ? (<>
               <span className="shell-openings-summary">{t("shell.pocketsCount", { count: dividers.pockets.length, max: MAX_SHELL_POCKETS })}</span>
               <EdgeModifierSlider
