@@ -1,0 +1,59 @@
+import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { orientedFaceNormal } from "@/lib/cadShell";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
+
+/**
+ * A body stretched along its height, built again instead of scaled (Discussion #2591).
+ *
+ * A group resized after it was made keeps its parts' B-Reps and stretches them by a transform. An uneven stretch goes
+ * through the kernel's general transform, which turns every plane into a spline surface: the stretched body then has no
+ * flat top face to leave open, and Hollow stopped with "no flat top face" after the minute it takes to prepare a word
+ * of script letters. A part that is a plain prism (a sketch extruded up, such as a letter) is stretched exactly by
+ * extruding its flat foot to the new height, so its top stays a plane.
+ *
+ * Only for a stretch along the height alone (width and depth unchanged, no turn) of a body whose volume is its foot's
+ * area times its height; anything else returns null and goes through the general transform as before.
+ */
+export function stretchedPrism(cad: OcctKernel, shape: ShapeHandle, transform: number[] | undefined): ShapeHandle | null {
+  if (transform?.length !== 12 || !transform.every(Number.isFinite)) return null;
+  const [m00, m01, m02, tx, m10, sy, m12, ty, m20, m21, m22, tz] = transform;
+  const near = (a: number, b: number) => Math.abs(a - b) <= 1e-9;
+  if (!near(m00, 1) || !near(m22, 1) || ![m01, m02, m10, m12, m20, m21].every((value) => Math.abs(value) <= 1e-9)) return null;
+  if (!(sy > 1e-6) || near(sy, 1)) return null;
+  const faces = cad.getSubShapes(shape, "face");
+  const feet: ShapeHandle[] = [];
+  try {
+    const box = cad.getBoundingBox(shape, false);
+    const height = box.ymax - box.ymin;
+    if (!(height > 1e-9)) return null;
+    const tolerance = Math.max(1e-6, height * 1e-6);
+    let footArea = 0;
+    for (const face of faces) {
+      if (cad.surfaceType(face) !== "plane") continue;
+      const center = cad.getSurfaceCenterOfMass(face);
+      if (Math.abs(center.y - box.ymin) > tolerance) continue;
+      if (orientedFaceNormal(cad, face, center).y > -0.999) continue;
+      feet.push(face);
+      footArea += cad.getSurfaceArea(face);
+    }
+    if (feet.length === 0) return null;
+    // A prism has exactly its foot's area times its height as volume; a taper, a dome or a hollow does not.
+    const volume = cad.getVolume(shape);
+    if (!(volume > 0) || Math.abs(volume - footArea * height) > 1e-4 * volume) return null;
+    const lift = sy * box.ymin + ty - box.ymin;
+    const pieces = feet.map((foot) => cad.extrude(cad.translate(foot, tx, lift, tz), 0, sy * height, 0));
+    return pieces.length === 1 ? pieces[0] : cad.fuseAll(pieces);
+  } catch (error) {
+    // Nothing exact to be had here: the general transform does what it did before.
+    if (isKernelMemoryFault(error)) throw error;
+    return null;
+  } finally {
+    faces.forEach((face) => {
+      try {
+        cad.release(face);
+      } catch {
+        // already gone
+      }
+    });
+  }
+}

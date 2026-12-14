@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 
+import { stretchedPrism } from "@/lib/cadStretchPrism";
 import { shellFloorSolid } from "@/lib/cadShellFloor";
 import { normalizeShellFloor } from "@/lib/shellFloor";
 import { cadHasSolidBody } from "@/lib/cadSolidBody";
@@ -319,7 +320,8 @@ function restoredExactSolid(cad: OcctKernel, stored: ShapeHandle, transform: num
   // Eine Verschiebung oder Drehung ist eine starre Bewegung; die gehoert in
   // transform. generalTransform baut analytische Flaechen in Splines um - das
   // ist teuer, ungenauer, und der Kernel nimmt es uebel.
-  let exact = applyCadTransform(cad, stored, transform);
+  // A prism stretched along its height is built again, so its top stays a plane (Discussion #2591).
+  let exact = stretchedPrism(cad, stored, transform) ?? applyCadTransform(cad, stored, transform);
   const restoredSolids = cad.getSubShapes(exact, "solid");
   if (cadShapeIsValid(cad, exact) && (cad.isSolid(exact) || restoredSolids.length > 0)) {
     return restoredSolids.length === 1 ? restoredSolids[0] : exact;

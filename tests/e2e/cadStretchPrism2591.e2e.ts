@@ -1,0 +1,63 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { OcctKernel } from "occt-wasm";
+import { stretchedPrism } from "@/lib/cadStretchPrism";
+import { applyCadTransform } from "@/lib/cadModifierRuntime";
+import { shellOpeningFacesBySide } from "@/lib/cadShell";
+
+// Discussion #2591: a group's letters stretched along their height must keep a flat top to leave open.
+describe("a prism stretched along its height, with the real OCCT kernel", () => {
+  let kernel: OcctKernel;
+
+  beforeAll(async () => {
+    const wasm = join(dirname(fileURLToPath(import.meta.resolve("occt-wasm"))), "occt-wasm.wasm");
+    kernel = await OcctKernel.init({ wasm });
+  });
+
+  // A letter-like prism: a slab with a hole, 4 tall, standing on y = 0.
+  const letter = () => kernel.cut(
+    kernel.makeBoxFromCorners({ x: -10, y: 0, z: -10 }, { x: 10, y: 4, z: 10 }),
+    kernel.makeBoxFromCorners({ x: -4, y: -1, z: -4 }, { x: 4, y: 5, z: 4 }),
+  );
+  const stretch = (factor: number, tx = 0, ty = 0, tz = 0) => [1, 0, 0, tx, 0, factor, 0, ty, 0, 0, 1, tz];
+
+  it("keeps the foot's flat faces: the stretched letter has a plane top, the general transform has not", () => {
+    const solid = letter();
+    const transform = stretch(12.7, 5, 0, -3);
+    const exact = stretchedPrism(kernel, solid, transform);
+    expect(exact).not.toBeNull();
+    const box = kernel.getBoundingBox(exact!, false);
+    expect(box.ymin).toBeCloseTo(0, 4);
+    expect(box.ymax).toBeCloseTo(4 * 12.7, 4);
+    expect(box.xmin).toBeCloseTo(-10 + 5, 4);
+    expect(box.zmax).toBeCloseTo(10 - 3, 4);
+    expect(kernel.isValid(exact!)).toBe(true);
+    expect(kernel.getVolume(exact!)).toBeCloseTo(kernel.getVolume(solid) * 12.7, 2);
+    const faces = kernel.getSubShapes(exact!, "face");
+    const top = shellOpeningFacesBySide(kernel, exact!, faces, ["top"]);
+    expect(top.get("top")?.length).toBe(1);
+    // What it was before: the scaled body's planes are splines.
+    const general = applyCadTransform(kernel, solid, transform);
+    const generalFaces = kernel.getSubShapes(general, "face");
+    expect(shellOpeningFacesBySide(kernel, general, generalFaces, ["top"]).get("top")?.length).toBe(0);
+  });
+
+  it("follows the stretch's lift when the body does not stand on y = 0", () => {
+    const solid = kernel.translate(letter(), 0, 7, 0);
+    const exact = stretchedPrism(kernel, solid, stretch(2, 0, 1, 0));
+    const box = kernel.getBoundingBox(exact!, false);
+    expect(box.ymin).toBeCloseTo(2 * 7 + 1, 4);
+    expect(box.ymax).toBeCloseTo(2 * 11 + 1, 4);
+  });
+
+  it("leaves what is not a plain prism, and any stretch that is not along the height alone, to the general transform", () => {
+    // A hole through the side walls: more than a foot's area times a height is missing.
+    const crossed = kernel.cut(letter(), kernel.translate(kernel.makeCylinder(1, 30), 0, 2, -15));
+    expect(stretchedPrism(kernel, crossed, stretch(2))).toBeNull();
+    const solid = letter();
+    expect(stretchedPrism(kernel, solid, [2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0])).toBeNull();
+    expect(stretchedPrism(kernel, solid, stretch(1))).toBeNull();
+    expect(stretchedPrism(kernel, solid, undefined)).toBeNull();
+  });
+});
