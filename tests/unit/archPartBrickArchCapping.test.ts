@@ -111,6 +111,13 @@ describe("the brick arch over a recess (Discussion #2676)", () => {
     // springing line up to the opening's crown.
     expect(cutout.natural.height).toBeCloseTo(3.05, 2);
     expect(cutout.natural.depth).toBeCloseTo(15.05, 2);
+    // The cutout is one closed body, round, segmental and pointed.
+    for (const [w, h] of [[30, 15], [40, 8], [16, 30]]) {
+      const shape = archPartCutoutBuild({ ...fields, archPartWidth: w, archPartHeight: h });
+      const joined = unionArchPartShells(manifold, shape.positions, shape.pieces);
+      expect(joined, `${w} x ${h}`).not.toBeNull();
+      expect(joined!.open, `${w} x ${h}`).toEqual([]);
+    }
     expect(archPartOffers(capping).cutout).toBe(false);
     expect(archPartHasCutout({ archPartModel: capping.id })).toBe(false);
   });
@@ -161,6 +168,29 @@ describe("the brick capping course on top of a wall (Discussion #2676)", () => {
       // The bricks at the ends are cut to the wall's end and may take a sliver left over.
       if (entry.lo[0] < -29.9 || entry.hi[0] > 29.9) continue;
       expect(entry.hi[0] - entry.lo[0]).toBeLessThan(1.2);
+    }
+  });
+
+  it("keeps every brick a body of its own width at the ends, whatever the length and course height", () => {
+    for (const relief of [0.4, 1, 3, 7, 12]) {
+      for (const length of [2, 7.3, 28, 61.7]) {
+        const bricks = pieces(build(capping, { w: length, h: 5, relief, panes: 4 })).filter((entry) => isBrick(entry.color));
+        for (const entry of bricks) expect(entry.hi[0] - entry.lo[0], `${length} mm, relief ${relief}`).toBeGreaterThan(0.1);
+        // Every course reaches from end to end: no end brick is lost to the joint beside it.
+        const courses = new Map<number, typeof bricks>();
+        for (const entry of bricks) courses.set(Math.round(entry.hi[2] * 1000), [...(courses.get(Math.round(entry.hi[2] * 1000)) ?? []), entry]);
+        expect(courses.size).toBe(4);
+        for (const course of courses.values()) {
+          const span = box(course);
+          expect(span.lo[0], `${length} mm, relief ${relief}`).toBeCloseTo(-length / 2, 6);
+          expect(span.hi[0], `${length} mm, relief ${relief}`).toBeCloseTo(length / 2, 6);
+        }
+        const fields = { archPartModel: capping.id, archPartWidth: length, archPartHeight: 5, archPartRelief: relief, archPartPanes: 4 };
+        const build2 = archPartBuild(fields);
+        const joined = unionArchPartShells(manifold, build2.positions, build2.pieces);
+        expect(joined, `${length} mm, relief ${relief}`).not.toBeNull();
+        expect(joined!.open, `${length} mm, relief ${relief}`).toEqual([]);
+      }
     }
   });
 

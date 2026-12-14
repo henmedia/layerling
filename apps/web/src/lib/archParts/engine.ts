@@ -2627,7 +2627,7 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
         }
       }
       // The opening under the arch, down to the springing line: the recess the arch is set over.
-      const opening: Loop = [[-hw, 0], [hw, 0]];
+      const opening: Loop = [];
       for (let i = 0; i <= 24; i++) opening.push(pointAt(i / 24, 0));
       wallHoleLoop = opening; wallHoleCenter = [0, rise * 0.5];
       break;
@@ -2649,7 +2649,8 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
         part.addBox(x0 + recess, x1 - recess, recess, H - recess, z0, z1, COL.stone);
         const joints: number[] = [];
         for (let bx = start + pitch; bx < x1; bx += pitch) if (bx > x0) joints.push(bx);
-        const sliver = Math.min(0.6, pitch * 0.4);
+        // At least a joint wide, so the end brick keeps a width of its own after its half of the joint is taken off.
+        const sliver = Math.max(gap, Math.min(0.6, pitch * 0.4));
         if (joints.length && joints[0] - x0 < sliver) joints.shift();
         if (joints.length && x1 - joints[joints.length - 1] < sliver) joints.pop();
         const edges = [x0, ...joints, x1];
