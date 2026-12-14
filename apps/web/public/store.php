@@ -134,17 +134,40 @@ function embed_host_origins(): array
     }
     $origins = [];
     foreach (explode(',', $listed) as $entry) {
-        $written = rtrim(trim($entry), '/');
-        if (!preg_match('~^(https?)://([^/?#@\s:]+)(?::(\d+))?$~i', $written, $parts)) {
+        $written = (string) preg_replace('~/$~', '', trim($entry));
+        if (!preg_match('~^(https?)://(\[[0-9a-f:]+\]|[^/?#@\s:\\\\[\]]+)(?::(\d+))?$~i', $written, $parts)) {
             continue;
         }
         $scheme = strtolower($parts[1]);
-        $port = $parts[3] ?? '';
-        // As a browser writes the origin: lower case, without the default port.
-        if (($scheme === 'https' && $port === '443') || ($scheme === 'http' && $port === '80')) {
-            $port = '';
+        $host = strtolower($parts[2]);
+        if ($host[0] === '[') {
+            $ipv6 = substr($host, 1, -1);
+            if (filter_var($ipv6, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
+                continue;
+            }
+            $packed = @inet_pton($ipv6);
+            $canonical = $packed === false ? false : @inet_ntop($packed);
+            if (!is_string($canonical)) {
+                continue;
+            }
+            $host = '[' . strtolower($canonical) . ']';
         }
-        $origin = $scheme . '://' . strtolower($parts[2]) . ($port !== '' ? ':' . (int) $port : '');
+        $port = '';
+        if (isset($parts[3]) && $parts[3] !== '') {
+            $trimmedPort = ltrim($parts[3], '0');
+            if (strlen($trimmedPort) > 5) {
+                continue;
+            }
+            $portNumber = $trimmedPort === '' ? 0 : (int) $trimmedPort;
+            if ($portNumber > 65535) {
+                continue;
+            }
+            // As a browser writes the origin: lower case, without the default port.
+            if (!(($scheme === 'https' && $portNumber === 443) || ($scheme === 'http' && $portNumber === 80))) {
+                $port = ':' . $portNumber;
+            }
+        }
+        $origin = $scheme . '://' . $host . $port;
         $origins[$origin] = true;
     }
     return array_keys($origins);

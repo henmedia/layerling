@@ -1494,12 +1494,12 @@ export default function Home() {
   const [sharedSearch, setSharedSearch] = useState<SharedSearchResult | null>(null);
   const [sharedSearchLoading, setSharedSearchLoading] = useState(false);
   const [openingSharedKey, setOpeningSharedKey] = useState<string | null>(null);
+  const openingSharedRef = useRef(false);
   // An app that frames layerling (Discussion #2144). The link lives here, not in the editor, so that it is there from
   // the start page on: an app may ask to open a design before any editor was shown (Discussion #2536).
   const embedHostLinkRef = useRef<EmbedHostLink | null>(null);
   const [embedHost, setEmbedHost] = useState<EmbedHost | null>(null);
   const openForEmbedHostRef = useRef<(request: EmbedHostOpenRequest) => void>(() => undefined);
-  const embedHostOpeningRef = useRef(false);
   useEffect(() => {
     const link = createEmbedHostLink(window, setEmbedHost, {
       // Asked only when framed: a page in its own tab never makes this request.
@@ -1576,6 +1576,8 @@ export default function Home() {
   /** The newest list, for work that resumes after waiting on a save. */
   const projectsRef = useRef(projects);
   projectsRef.current = projects;
+  const viewRef = useRef(view);
+  viewRef.current = view;
   /**
    * A step against a design's server file, run after the one still on its way (save, rename): each reads the file name
    * and revision the step before it left, so an autosave during a rename does not post to the old name, and a rename
@@ -2734,7 +2736,11 @@ export default function Home() {
     });
   }, [mounted]);
 
-  const openSharedProject = useCallback(async (sharedProject: SharedProject) => {
+  const openSharedProject = useCallback(async (sharedProject: SharedProject, heldByCaller = false) => {
+    if (!heldByCaller) {
+      if (openingSharedRef.current) return;
+      openingSharedRef.current = true;
+    }
     const key = sharedProjectKey(sharedProject);
     setOpeningSharedKey(key);
     setDashboardNotice(t("notice.openingShared", { name: sharedProject.name }));
@@ -2761,6 +2767,7 @@ export default function Home() {
       setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.openSharedFailed"));
     } finally {
       setOpeningSharedKey(null);
+      if (!heldByCaller) openingSharedRef.current = false;
     }
   }, [openLylProjectFromFile]);
 
@@ -2770,10 +2777,9 @@ export default function Home() {
    * left for the start page first, and a student's design opens as the teacher's read-only copy.
    */
   openForEmbedHostRef.current = (request) => {
+    if (openingSharedRef.current) return;
+    openingSharedRef.current = true;
     void (async () => {
-      // One request at a time from the first line on: openingSharedKey is set only after the listing has come back.
-      if (openingSharedKey !== null || embedHostOpeningRef.current) return;
-      embedHostOpeningRef.current = true;
       try {
         const query = request.folder ? `?path=${encodeURIComponent(request.folder)}` : "";
         const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}${query}`, { cache: "no-store" });
@@ -2785,12 +2791,12 @@ export default function Home() {
           setDashboardNotice(payload.error ? localizedError(payload.error) : t("notice.openSharedFailed"));
           return;
         }
-        if (view === "editor") openDashboard();
-        await openSharedProject({ ...found, path: found.path ?? request.folder });
+        if (viewRef.current === "editor") openDashboard();
+        await openSharedProject({ ...found, path: found.path ?? request.folder }, true);
       } catch {
         setDashboardNotice(t("notice.openSharedFailed"));
       } finally {
-        embedHostOpeningRef.current = false;
+        openingSharedRef.current = false;
       }
     })();
   };

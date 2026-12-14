@@ -141,7 +141,7 @@ export async function fileMessage(fileName: string, blob: Blob) {
 export function normalizeHostOrigin(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const written = value.trim().replace(/\/$/, "");
-  if (!/^https?:\/\/[^/?#@\s]+$/i.test(written)) return null;
+  if (!/^https?:\/\/[^/?#@\s\\]+$/i.test(written)) return null;
   try {
     // As the browser writes it in event.origin: lower case, without a default port.
     return new URL(written).origin;
