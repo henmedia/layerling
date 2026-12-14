@@ -346,7 +346,7 @@ Pour l'instant, un cadre plus grand que le plateau d'impression peut être coup�
 
 ## Éléments pour maisons miniatures
 
-Portes, fenêtres, devantures, lucarnes, cheminées, gargouilles et enseignes pour une maison miniature ou un réseau de train : la bibliothèque les range sous {{ui:library.section.architecture}}, une tuile par style. Une tuile ajoute un élément de son style ; dans la carte de l'élément, tu choisis l'un des 60 éléments sous {{ui:archPart.model}}, en filtrant avec {{ui:archPart.style}} ou avec un mot dans {{ui:archPart.search}}. L'élément est construit à partir de ses réglages, tout peut donc être modifié à tout moment :
+Portes, fenêtres, devantures, lucarnes, cheminées, gargouilles et enseignes pour une maison miniature ou un réseau de train : la bibliothèque les range sous {{ui:library.section.architecture}}, une tuile par style. Une tuile ajoute un élément de son style ; dans la carte de l'élément, tu choisis l'un des 62 éléments sous {{ui:archPart.model}}, en filtrant avec {{ui:archPart.style}} ou avec un mot dans {{ui:archPart.search}}. L'élément est construit à partir de ses réglages, tout peut donc être modifié à tout moment :
 
 - {{ui:archPart.width}} et {{ui:archPart.height}} reconstruisent l'élément à cette taille : les arcs et les briques gardent leur forme. Tirer sur les poignées ne fait que l'étirer.
 - Les lignes en dessous montrent ce que cet élément possède : {{ui:archPart.relief}}, ses divisions (petits-bois, panneaux, planches), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pour une lucarne, {{ui:archPart.text}} pour une enseigne, {{ui:archPart.hollow}} avec {{ui:archPart.smokeDia}} pour un générateur de fumée, et {{ui:archPart.openPanes}} pour glisser un film transparent par l'arrière.
@@ -354,7 +354,12 @@ Portes, fenêtres, devantures, lucarnes, cheminées, gargouilles et enseignes po
 - {{ui:archPart.barWidth}} (fenêtres et portes à petits-bois) : la largeur des petits-bois. Sans valeur propre, ils suivent la taille et deviennent fins sur une petite fenêtre. Pour une buse de 0,4 mm, mets 0,8 à 1 mm : ils s'impriment même sur une fenêtre de 12 × 8 mm. Réduis la fenêtre avec {{ui:archPart.width}} et {{ui:archPart.height}} : tirer sur le cadre étire aussi les petits-bois.
 - {{ui:archPart.textBothSides}} (enseignes suspendues) : le texte figure sur les deux faces du panneau, lisible dans les deux sens de la rue. L'enseigne s'imprime toujours à plat sur le côté sans supports.
 
-Le nombre dans le coin d'une vignette indique combien d'éléments compte son style ; laissez le pointeur sur la vignette pour le voir à côté des 60 en tout.
+Le nombre dans le coin d'une vignette indique combien d'éléments compte son style ; laissez le pointeur sur la vignette pour le voir à côté des 62 en tout.
+
+Pour un mur de briques avec des niches, comme un mur de soutènement sur un réseau ferroviaire miniature, {{ui:archPart.cat.klinker_stadthaus}} a deux éléments sans fenêtre :
+
+- **Brick Arch (Rowlock)** : un arc de briques posées sur chant, avec un à trois rouleaux dans **Brick Rings**. {{ui:archPart.width}} est la largeur de la niche et {{ui:archPart.height}} la hauteur dont l'ouverture monte au-dessus de ses coins supérieurs, où repose l'arc ; les rouleaux passent autour. La moitié de la largeur donne un plein cintre, moins un arc surbaissé, plus un arc brisé. {{ui:archPart.addCutout}} pose à côté le haut cintré de la niche comme trou, aussi profond que {{ui:archPart.wall}} : groupez-le avec le mur et la niche prend son haut arrondi.
+- **Brick Capping Course** : le chaperon sur le haut d'un mur ; il s'y pose avec [[C]]. **Length** court le long du mur, {{ui:archPart.height}} est l'épaisseur du mur et {{ui:archPart.relief}} la hauteur d'une assise. **Brick Courses** règle le nombre d'assises : chacune est décalée d'une demi-brique, et celle du haut est en briques sur chant.
 
 Un nouvel élément est couché sur le dos, le côté qui se colle : c'est aussi ainsi qu'il s'imprime le mieux. Passe-le au-dessus d'un mur et il s'y pose debout, comme toute nouvelle forme se pose sur la face sous le pointeur ; un élément déjà présent s'y déplace avec [[C]]. Une lucarne se pose de la même façon sur un toit en pente. Une enseigne suspendue et une cheminée proposent aussi {{ui:archPart.posePrint}} sous {{ui:archPart.pose}}.
 

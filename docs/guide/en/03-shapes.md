@@ -346,7 +346,7 @@ A frame larger than the print bed can be cut with {{ui:editor.tool.split}} for n
 
 ## Building parts for model houses
 
-Doors, windows, shop fronts, dormers, chimneys, gargoyles and signs for a model house or a railway layout: the library has them under {{ui:library.section.architecture}}, one tile for each style. A tile puts in a part of its style; in the part's card you pick any of the 60 parts under {{ui:archPart.model}}, narrowed down with {{ui:archPart.style}} or with a word in {{ui:archPart.search}}. The part is built from its settings, so all of it can be changed at any time:
+Doors, windows, shop fronts, dormers, chimneys, gargoyles and signs for a model house or a railway layout: the library has them under {{ui:library.section.architecture}}, one tile for each style. A tile puts in a part of its style; in the part's card you pick any of the 62 parts under {{ui:archPart.model}}, narrowed down with {{ui:archPart.style}} or with a word in {{ui:archPart.search}}. The part is built from its settings, so all of it can be changed at any time:
 
 - {{ui:archPart.width}} and {{ui:archPart.height}} build the part anew at that size, so arches and bricks keep their shape. Pulling at the handles only stretches it.
 - The rows below show what this part has: {{ui:archPart.relief}}, its divisions (muntins, panels, planks), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} for a dormer, {{ui:archPart.text}} for a sign, {{ui:archPart.hollow}} with its {{ui:archPart.smokeDia}} for a smoke generator, and {{ui:archPart.openPanes}} to put clear film in from behind.
@@ -354,7 +354,12 @@ Doors, windows, shop fronts, dormers, chimneys, gargoyles and signs for a model 
 - {{ui:archPart.barWidth}} (windows and doors with muntins): how wide the bars are. Without a value of its own they follow the size and get thin on a small window. For a 0.4 mm nozzle set 0.8 to 1 mm, and they print even on a 12 × 8 mm window. Make the window smaller with {{ui:archPart.width}} and {{ui:archPart.height}} for this: pulling at the box stretches the bars too.
 - {{ui:archPart.textBothSides}} (hanging signs): the text stands on both sides of the board, readable from either way along the street. The sign still prints flat on its side without supports.
 
-The number on a tile's corner says how many parts its style has; hold the pointer over the tile to see it next to the 60 in all.
+The number on a tile's corner says how many parts its style has; hold the pointer over the tile to see it next to the 62 in all.
+
+For a brick wall with recesses, such as a retaining wall on a railway layout, {{ui:archPart.cat.klinker_stadthaus}} has two parts without a window:
+
+- **Brick Arch (Rowlock)**: an arch of bricks on edge, with one to three rings under **Brick Rings**. {{ui:archPart.width}} is the recess's width and {{ui:archPart.height}} how high the opening rises above its top corners, where the arch sits; the rings go round it. Half the width makes a round arch, less a flat segmental arch, more a pointed arch. {{ui:archPart.addCutout}} lays the recess's arched top beside it as a hole, as deep as {{ui:archPart.wall}}: group it with the wall and the recess gets its round top.
+- **Brick Capping Course**: the cap along the top of a wall; put it there with [[C]]. **Length** runs along the wall, {{ui:archPart.height}} is the wall's thickness and {{ui:archPart.relief}} the height of one course. **Brick Courses** sets how many there are: each is offset by half a brick, and the top one is bricks on edge.
 
 A new part lies on its back, the side that is glued on: that is also how it prints best. Move it over a wall and it lands on the wall upright, as every new shape lands on the face under the pointer; a part you already have goes there with [[C]]. A dormer lands on a sloped roof the same way. A hanging sign and a chimney also offer {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
 

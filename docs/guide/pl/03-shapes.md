@@ -346,7 +346,7 @@ Ramkę większą niż stół drukarki można na razie przeciąć narzędziem {{u
 
 ## Elementy budynków do makiet domów
 
-Drzwi, okna, witryny sklepowe, lukarny, kominy, gargulce i szyldy do makiety domu lub kolejki: biblioteka ma je w sekcji {{ui:library.section.architecture}}, po jednym kafelku na każdy styl. Kafelek wstawia element w swoim stylu; w karcie elementu w polu {{ui:archPart.model}} wybierzesz potem dowolny z 60 elementów, zawężając listę przez {{ui:archPart.style}} lub słowem w polu {{ui:archPart.search}}. Element powstaje ze swoich ustawień, więc wszystko można zmienić w każdej chwili:
+Drzwi, okna, witryny sklepowe, lukarny, kominy, gargulce i szyldy do makiety domu lub kolejki: biblioteka ma je w sekcji {{ui:library.section.architecture}}, po jednym kafelku na każdy styl. Kafelek wstawia element w swoim stylu; w karcie elementu w polu {{ui:archPart.model}} wybierzesz potem dowolny z 62 elementów, zawężając listę przez {{ui:archPart.style}} lub słowem w polu {{ui:archPart.search}}. Element powstaje ze swoich ustawień, więc wszystko można zmienić w każdej chwili:
 
 - {{ui:archPart.width}} i {{ui:archPart.height}} budują element od nowa w tym rozmiarze, więc łuki i cegły zachowują kształt. Ciągnięcie za uchwyty tylko go rozciąga.
 - Wiersze poniżej pokazują, co ma ten element: {{ui:archPart.relief}}, jego podział (szprosy, płyciny, deski), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} przy lukarnie, {{ui:archPart.text}} przy szyldzie, {{ui:archPart.hollow}} z {{ui:archPart.smokeDia}} dla wytwornicy dymu oraz {{ui:archPart.openPanes}}, aby od tyłu włożyć przezroczystą folię.
@@ -354,7 +354,12 @@ Drzwi, okna, witryny sklepowe, lukarny, kominy, gargulce i szyldy do makiety dom
 - {{ui:archPart.barWidth}} (okna i drzwi ze szprosami): jak szerokie są szprosy. Bez własnej wartości zależą od rozmiaru i w małym oknie robią się cienkie. Dla dyszy 0,4 mm ustaw 0,8 do 1 mm, a wydrukują się nawet w oknie 12 × 8 mm. Zmniejszaj okno przez {{ui:archPart.width}} i {{ui:archPart.height}}: ciągnięcie za ramkę rozciąga też szprosy.
 - {{ui:archPart.textBothSides}} (szyldy wiszące): tekst jest po obu stronach tablicy i da się go przeczytać z obu kierunków ulicy. Szyld nadal drukuje się płasko na boku bez podpór.
 
-Liczba w rogu kafelka mówi, ile części ma jego styl; przytrzymaj wskaźnik nad kafelkiem, aby zobaczyć ją obok łącznej liczby 60.
+Liczba w rogu kafelka mówi, ile części ma jego styl; przytrzymaj wskaźnik nad kafelkiem, aby zobaczyć ją obok łącznej liczby 62.
+
+Do ceglanego muru z niszami, na przykład muru oporowego na makiecie kolejowej, {{ui:archPart.cat.klinker_stadthaus}} ma dwie części bez okna:
+
+- **Brick Arch (Rowlock)**: łuk z cegieł ustawionych na sztorc, z jednym do trzech pierścieni w **Brick Rings**. {{ui:archPart.width}} to szerokość niszy, a {{ui:archPart.height}} to, jak wysoko otwór wznosi się nad jej górnymi narożnikami, na których opiera się łuk; pierścienie biegną wokół. Połowa szerokości daje łuk pełny, mniej płaski łuk odcinkowy, więcej łuk ostry. {{ui:archPart.addCutout}} kładzie obok łukowy górny fragment niszy jako otwór, głęboki jak {{ui:archPart.wall}}: zgrupuj go z murem, a nisza dostanie zaokrąglony szczyt.
+- **Brick Capping Course**: zwieńczenie na szczycie muru; trafia tam klawiszem [[C]]. **Length** biegnie wzdłuż muru, {{ui:archPart.height}} to grubość muru, a {{ui:archPart.relief}} wysokość jednej warstwy. **Brick Courses** ustala liczbę warstw: każda jest przesunięta o pół cegły, a górna jest z cegieł na sztorc.
 
 Nowy element leży na plecach, na stronie, którą się przykleja: tak też najlepiej się drukuje. Przesuń go nad ścianę, a stanie na niej pionowo, tak jak każdy nowy kształt ląduje na powierzchni pod kursorem; element, który już masz, przeniesiesz tam klawiszem [[C]]. Lukarna tak samo ląduje na skośnym dachu. Szyld wiszący i komin oferują w polu {{ui:archPart.pose}} także {{ui:archPart.posePrint}}.
 

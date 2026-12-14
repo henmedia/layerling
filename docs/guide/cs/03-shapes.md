@@ -346,7 +346,7 @@ Rámeček větší než tisková podložka zatím můžete rozdělit nástrojem 
 
 ## Stavební díly pro modely domů
 
-Dveře, okna, výlohy, vikýře, komíny, chrliče a vývěsní štíty pro model domu nebo kolejiště: knihovna je má v oddílu {{ui:library.section.architecture}}, jednu dlaždici pro každý styl. Dlaždice vloží díl svého stylu; v kartě dílu pak v poli {{ui:archPart.model}} vybereš kterýkoli z 60 dílů, zúžený přes {{ui:archPart.style}} nebo slovem v poli {{ui:archPart.search}}. Díl se staví ze svého nastavení, takže vše jde kdykoli změnit:
+Dveře, okna, výlohy, vikýře, komíny, chrliče a vývěsní štíty pro model domu nebo kolejiště: knihovna je má v oddílu {{ui:library.section.architecture}}, jednu dlaždici pro každý styl. Dlaždice vloží díl svého stylu; v kartě dílu pak v poli {{ui:archPart.model}} vybereš kterýkoli z 62 dílů, zúžený přes {{ui:archPart.style}} nebo slovem v poli {{ui:archPart.search}}. Díl se staví ze svého nastavení, takže vše jde kdykoli změnit:
 
 - {{ui:archPart.width}} a {{ui:archPart.height}} postaví díl znovu v této velikosti, takže oblouky a cihly si zachovají tvar. Tažení za úchyty ho jen roztáhne.
 - Řádky pod tím ukazují, co tento díl má: {{ui:archPart.relief}}, jeho dělení (příčky, kazety, prkna), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} u vikýře, {{ui:archPart.text}} u štítu, {{ui:archPart.hollow}} s {{ui:archPart.smokeDia}} pro vyvíječ kouře a {{ui:archPart.openPanes}} pro vložení průhledné fólie zezadu.
@@ -354,7 +354,12 @@ Dveře, okna, výlohy, vikýře, komíny, chrliče a vývěsní štíty pro mode
 - {{ui:archPart.barWidth}} (okna a dveře s příčkami): jak široké jsou příčky. Bez vlastní hodnoty se řídí velikostí a na malém okně jsou tenké. Pro trysku 0,4 mm nastav 0,8 až 1 mm, pak se vytisknou i na okně 12 × 8 mm. Zmenšuj okno pomocí {{ui:archPart.width}} a {{ui:archPart.height}}: tažení za rámeček natáhne i příčky.
 - {{ui:archPart.textBothSides}} (vývěsní štíty): text je na obou stranách desky a je čitelný z obou směrů ulice. Štít se stále tiskne naplocho na boku bez podpor.
 
-Číslo v rohu dlaždice říká, kolik dílů má její styl; když na dlaždici podržíte ukazatel, uvidíte ho vedle celkového počtu 60.
+Číslo v rohu dlaždice říká, kolik dílů má její styl; když na dlaždici podržíte ukazatel, uvidíte ho vedle celkového počtu 62.
+
+Pro cihlovou zeď s výklenky, třeba opěrnou zeď na modelové železnici, má {{ui:archPart.cat.klinker_stadthaus}} dva díly bez okna:
+
+- **Brick Arch (Rowlock)**: oblouk z cihel postavených na hranu, s jedním až třemi prstenci pod **Brick Rings**. {{ui:archPart.width}} je šířka výklenku a {{ui:archPart.height}} to, jak vysoko otvor stoupá nad jeho horní rohy, na nichž oblouk sedí; prstence vedou kolem. Polovina šířky dá půlkruhový oblouk, méně plochý segmentový, více lomený. {{ui:archPart.addCutout}} položí klenutý vršek výklenku vedle jako otvor, hluboký jako {{ui:archPart.wall}}: seskupte ho se zdí a výklenek dostane oblý vršek.
+- **Brick Capping Course**: koruna na vršku zdi; tam ji dáte klávesou [[C]]. **Length** vede podél zdi, {{ui:archPart.height}} je tloušťka zdi a {{ui:archPart.relief}} výška jedné vrstvy. **Brick Courses** určuje, kolik vrstev je: každá je posunutá o půl cihly a horní je z cihel na hraně.
 
 Nový díl leží na zádech, na straně, která se lepí: tak se také nejlépe tiskne. Přejeď s ním nad stěnu a postaví se na ni svisle, tak jako každý nový tvar přistane na ploše pod ukazatelem; díl, který už máš, tam přesuneš klávesou [[C]]. Vikýř přistane stejně na šikmé střeše. Vývěsní štít a komín nabízejí v poli {{ui:archPart.pose}} také {{ui:archPart.posePrint}}.
 

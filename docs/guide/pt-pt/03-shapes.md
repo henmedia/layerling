@@ -346,7 +346,7 @@ Por agora, uma moldura maior do que a base de impressão pode ser cortada com {{
 
 ## Peças de construção para casas em miniatura
 
-Portas, janelas, montras, trapeiras, chaminés, gárgulas e tabuletas para uma casa em miniatura ou uma maquete ferroviária: a biblioteca tem-nas em {{ui:library.section.architecture}}, um mosaico para cada estilo. Um mosaico insere uma peça do seu estilo; no cartão da peça escolhes depois qualquer uma das 60 peças em {{ui:archPart.model}}, filtrando com {{ui:archPart.style}} ou com uma palavra em {{ui:archPart.search}}. A peça é construída a partir das suas definições, por isso tudo pode ser alterado a qualquer momento:
+Portas, janelas, montras, trapeiras, chaminés, gárgulas e tabuletas para uma casa em miniatura ou uma maquete ferroviária: a biblioteca tem-nas em {{ui:library.section.architecture}}, um mosaico para cada estilo. Um mosaico insere uma peça do seu estilo; no cartão da peça escolhes depois qualquer uma das 62 peças em {{ui:archPart.model}}, filtrando com {{ui:archPart.style}} ou com uma palavra em {{ui:archPart.search}}. A peça é construída a partir das suas definições, por isso tudo pode ser alterado a qualquer momento:
 
 - {{ui:archPart.width}} e {{ui:archPart.height}} constroem a peça de novo nesse tamanho, por isso os arcos e os tijolos mantêm a forma. Puxar as pegas apenas a estica.
 - As linhas abaixo mostram o que esta peça tem: {{ui:archPart.relief}}, as suas divisões (pinázios, almofadas, tábuas), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} para uma trapeira, {{ui:archPart.text}} para uma tabuleta, {{ui:archPart.hollow}} com {{ui:archPart.smokeDia}} para um gerador de fumo, e {{ui:archPart.openPanes}} para colocar película transparente por trás.
@@ -354,7 +354,12 @@ Portas, janelas, montras, trapeiras, chaminés, gárgulas e tabuletas para uma c
 - {{ui:archPart.barWidth}} (janelas e portas com caixilhos): a largura dos caixilhos. Sem um valor próprio, seguem o tamanho e ficam finos numa janela pequena. Para um bico de 0,4 mm, define 0,8 a 1 mm, e imprimem mesmo numa janela de 12 × 8 mm. Diminui a janela com {{ui:archPart.width}} e {{ui:archPart.height}}: puxar a caixa também estica os caixilhos.
 - {{ui:archPart.textBothSides}} (tabuletas suspensas): o texto fica nos dois lados da tabuleta e lê-se de ambos os sentidos da rua. A tabuleta continua a imprimir deitada de lado sem suportes.
 
-O número no canto de um mosaico indica quantas peças tem o seu estilo; deixe o ponteiro sobre o mosaico para o ver ao lado das 60 no total.
+O número no canto de um mosaico indica quantas peças tem o seu estilo; deixe o ponteiro sobre o mosaico para o ver ao lado das 62 no total.
+
+Para um muro de tijolo com nichos, como um muro de suporte numa maqueta ferroviária, {{ui:archPart.cat.klinker_stadthaus}} tem duas peças sem janela:
+
+- **Brick Arch (Rowlock)**: um arco de tijolos ao alto, com um a três anéis em **Brick Rings**. {{ui:archPart.width}} é a largura do nicho e {{ui:archPart.height}} quanto a abertura sobe acima dos cantos superiores, onde o arco assenta; os anéis passam à volta. Metade da largura dá um arco de volta perfeita, menos um arco abatido, mais um arco quebrado. {{ui:archPart.addCutout}} coloca ao lado o topo em arco do nicho como furo, tão fundo como {{ui:archPart.wall}}: agrupe-o com o muro e o nicho fica com o topo redondo.
+- **Brick Capping Course**: o capeamento no topo de um muro; vai para lá com [[C]]. **Length** segue o muro, {{ui:archPart.height}} é a espessura do muro e {{ui:archPart.relief}} a altura de uma fiada. **Brick Courses** define quantas fiadas há: cada uma é desfasada meio tijolo, e a de cima é de tijolos ao alto.
 
 Uma peça nova está deitada de costas, sobre o lado que se cola: é também assim que imprime melhor. Passa-a por cima de uma parede e ela pousa de pé na parede, tal como qualquer forma nova pousa na face por baixo do ponteiro; uma peça que já tens vai para lá com [[C]]. Uma trapeira pousa da mesma forma num telhado inclinado. Uma tabuleta suspensa e uma chaminé também oferecem {{ui:archPart.posePrint}} em {{ui:archPart.pose}}.
 

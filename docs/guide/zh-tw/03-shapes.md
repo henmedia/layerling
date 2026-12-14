@@ -346,7 +346,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 ## 模型房屋的建築部件
 
-用於模型房屋或鐵道模型的門、窗、店面、老虎窗、煙囪、滴水獸和招牌：資料庫的 {{ui:library.section.architecture}} 下有它們，每種風格一個圖塊。圖塊會放入該風格的一個部件；接著在部件卡片的 {{ui:archPart.model}} 中可選擇 60 個部件中的任何一個，可用 {{ui:archPart.style}} 或在 {{ui:archPart.search}} 中輸入詞語來縮小範圍。部件由自身的設定產生，因此隨時都能修改：
+用於模型房屋或鐵道模型的門、窗、店面、老虎窗、煙囪、滴水獸和招牌：資料庫的 {{ui:library.section.architecture}} 下有它們，每種風格一個圖塊。圖塊會放入該風格的一個部件；接著在部件卡片的 {{ui:archPart.model}} 中可選擇 62 個部件中的任何一個，可用 {{ui:archPart.style}} 或在 {{ui:archPart.search}} 中輸入詞語來縮小範圍。部件由自身的設定產生，因此隨時都能修改：
 
 - {{ui:archPart.width}} 和 {{ui:archPart.height}} 會依該尺寸重新產生部件，拱和磚塊保持原有形狀。拖曳控制點只會拉伸它。
 - 下方各列顯示這個部件具備的選項：{{ui:archPart.relief}}、它的分格（窗櫺、鑲板、木板）、{{ui:archPart.arch}}、老虎窗的 {{ui:archPart.roofAngle}}、招牌的 {{ui:archPart.text}}、用於發煙器的 {{ui:archPart.hollow}} 和 {{ui:archPart.smokeDia}}，以及從背面裝入透明膠片的 {{ui:archPart.openPanes}}。
@@ -354,7 +354,12 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - {{ui:archPart.barWidth}}（有窗櫺的窗和門）：窗櫺有多寬。不單獨設定時，它隨尺寸變化，小窗戶上會變細。0.4 mm 噴嘴設為 0.8 到 1 mm，即使 12 × 8 mm 的窗戶也能列印出來。縮小窗戶請用 {{ui:archPart.width}} 和 {{ui:archPart.height}}：拖動邊框會把窗櫺一起拉伸。
 - {{ui:archPart.textBothSides}}（懸掛招牌）：文字在招牌兩面，從街道兩個方向都能讀到。招牌仍然側放平躺列印，無需支撐。
 
-圖塊角上的數字表示該風格有多少個部件；把指標停在圖塊上，可以看到它和全部 60 個的總數。
+圖塊角上的數字表示該風格有多少個部件；把指標停在圖塊上，可以看到它和全部 62 個的總數。
+
+對於帶壁龕的磚牆，例如鐵道模型上的擋土牆，{{ui:archPart.cat.klinker_stadthaus}} 裡有兩個不帶窗的構件：
+
+- **Brick Arch (Rowlock)**：由側立磚砌成的拱，在 **Brick Rings** 中可設一到三圈。{{ui:archPart.width}} 是壁龕的寬度，{{ui:archPart.height}} 是開口從拱所落的上角往上升多高，磚圈繞在它外面。高度為寬度一半時是半圓拱，更低時是扁平的弧形拱，更高時是尖拱。{{ui:archPart.addCutout}} 會把壁龕的拱形頂部作為孔放在旁邊，深度為 {{ui:archPart.wall}}：與牆組合後，壁龕就有了圓頂。
+- **Brick Capping Course**：牆頂的壓頂，用 [[C]] 放到牆上。**Length** 沿著牆走，{{ui:archPart.height}} 是牆的厚度，{{ui:archPart.relief}} 是一皮磚的高度。**Brick Courses** 決定有幾皮：每皮錯開半塊磚，最上面一皮是側立磚。
 
 新部件背面朝下躺著，也就是黏貼的那一面：這樣列印效果也最好。把它移到牆上方，它就會直立落在牆上，就像每個新形狀都會落在指標下方的面上一樣；已有的部件可以用 [[C]] 移過去。老虎窗同樣會落在斜屋頂上。掛式招牌和煙囪在 {{ui:archPart.pose}} 中還提供 {{ui:archPart.posePrint}}。
 

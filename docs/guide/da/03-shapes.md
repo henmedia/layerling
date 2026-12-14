@@ -348,7 +348,7 @@ En ramme, der er større end printpladen, kan indtil videre skæres med {{ui:edi
 
 ## Bygningsdele til modelhuse
 
-Døre, vinduer, butiksfacader, kviste, skorstene, gargoiler og skilte til et modelhus eller en modeljernbane: biblioteket har dem under {{ui:library.section.architecture}}, én flise for hver stil. En flise sætter en del i sin stil ind; i delens kort vælger du derefter en hvilken som helst af de 60 dele under {{ui:archPart.model}}, afgrænset med {{ui:archPart.style}} eller med et ord i {{ui:archPart.search}}. Delen bygges ud fra sine indstillinger, så alt kan ændres når som helst:
+Døre, vinduer, butiksfacader, kviste, skorstene, gargoiler og skilte til et modelhus eller en modeljernbane: biblioteket har dem under {{ui:library.section.architecture}}, én flise for hver stil. En flise sætter en del i sin stil ind; i delens kort vælger du derefter en hvilken som helst af de 62 dele under {{ui:archPart.model}}, afgrænset med {{ui:archPart.style}} eller med et ord i {{ui:archPart.search}}. Delen bygges ud fra sine indstillinger, så alt kan ændres når som helst:
 
 - {{ui:archPart.width}} og {{ui:archPart.height}} bygger delen igen i den størrelse, så buer og mursten beholder deres form. At trække i håndtagene strækker den kun.
 - Rækkerne nedenunder viser, hvad netop denne del har: {{ui:archPart.relief}}, dens inddeling (sprosser, fyldinger, brædder), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} for en kvist, {{ui:archPart.text}} for et skilt, {{ui:archPart.hollow}} med {{ui:archPart.smokeDia}} til en røggenerator og {{ui:archPart.openPanes}} til at sætte klar folie i bagfra.
@@ -356,7 +356,12 @@ Døre, vinduer, butiksfacader, kviste, skorstene, gargoiler og skilte til et mod
 - {{ui:archPart.barWidth}} (vinduer og døre med sprosser): hvor brede sprosserne er. Uden egen værdi følger de størrelsen og bliver tynde på et lille vindue. Til en 0,4 mm dyse sætter du 0,8 til 1 mm, så kan de printes selv på et vindue på 12 × 8 mm. Gør vinduet mindre med {{ui:archPart.width}} og {{ui:archPart.height}}: træk i rammen strækker også sprosserne.
 - {{ui:archPart.textBothSides}} (hængeskilte): teksten står på begge sider af skiltet og kan læses fra begge retninger på gaden. Skiltet printes stadig fladt på siden uden støtte.
 
-Tallet i en flises hjørne viser, hvor mange dele dens stil har; hold markøren over flisen for at se det ved siden af de 60 i alt.
+Tallet i en flises hjørne viser, hvor mange dele dens stil har; hold markøren over flisen for at se det ved siden af de 62 i alt.
+
+Til en murstensmur med nicher, for eksempel en støttemur på en modeljernbane, har {{ui:archPart.cat.klinker_stadthaus}} to dele uden vindue:
+
+- **Brick Arch (Rowlock)**: en bue af sten på højkant med en til tre ringe under **Brick Rings**. {{ui:archPart.width}} er nichens bredde og {{ui:archPart.height}}, hvor højt åbningen rejser sig over dens øverste hjørner, som buen sidder på; ringene går udenom. Den halve bredde giver en rundbue, mindre en flad stikbue, mere en spidsbue. {{ui:archPart.addCutout}} lægger nichens buede top ved siden af som et hul, så dybt som {{ui:archPart.wall}}: gruppér det med muren, så får nichen sin runde top.
+- **Brick Capping Course**: afdækningen oven på en mur; den kommer derop med [[C]]. **Length** løber langs muren, {{ui:archPart.height}} er murens tykkelse og {{ui:archPart.relief}} højden af ét skifte. **Brick Courses** bestemmer, hvor mange skifter der er: hvert er forskudt en halv sten, og det øverste står på højkant.
 
 En ny del ligger på ryggen, på den side der limes på: sådan printes den også bedst. Før den hen over en væg, så lander den oprejst på væggen, ligesom enhver ny form lander på fladen under markøren; en del du allerede har, flytter du derhen med [[C]]. En kvist lander på samme måde på et skråt tag. Et hængeskilt og en skorsten tilbyder også {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
 

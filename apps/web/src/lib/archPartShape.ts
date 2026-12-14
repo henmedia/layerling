@@ -19,7 +19,7 @@ import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from 
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
- * Architectural parts as a shape of the editor (kind "archPart"): the 60 doors, windows, shop fronts, dormers, chimneys,
+ * Architectural parts as a shape of the editor (kind "archPart"): the 62 doors, windows, shop fronts, dormers, chimneys,
  * gargoyles and signs of the catalogue (lib/archParts/engine.ts), each with its settings in the inspector.
  *
  * How a part lies (archPartPose):
@@ -46,6 +46,8 @@ export const ARCH_PART_POSES: readonly ArchPartPose[] = ["mount", "print"];
 export const ARCH_PART_MODELS: readonly ArchPartModel[] = MODELS;
 export const ARCH_PART_CATEGORIES: readonly ArchPartCategory[] = CATEGORIES;
 export const ARCH_PART_DEFAULT_MODEL = "rundbogenfenster";
+/** The brick arch set over a recess (Discussion #2676), whose cutout is the recess's arched top. */
+export const ARCH_PART_RECESS_ARCH = "ziegelbogen_rollschicht";
 
 /**
  * The library's entries, one per style of the catalogue (shapeCatalog.ts): each puts in a part of its style, and the
@@ -65,7 +67,7 @@ export const ARCH_PART_LIBRARY_ENTRIES: readonly { id: string; category: string;
 
 /**
  * How many parts a library entry's style has (Issue #2510): a tile stands for its whole style, and without the number
- * the nine tiles read as nine parts rather than the 60 they are. 0 for an id that is no building part's entry.
+ * the nine tiles read as nine parts rather than the 62 they are. 0 for an id that is no building part's entry.
  */
 export function archPartEntryPartCount(assetId: string): number {
   return archPartEntryParts().get(assetId)?.length ?? 0;
@@ -283,8 +285,11 @@ export function archPartOffers(model: ArchPartModel) {
     /** A hanging sign, seen from both ways along the street: its text on both sides of the board. */
     textBothSides: model.mount === "wallSign",
     roof: model.mount === "roof",
-    /** A cutout to make: a light behind its panes, an opening under a dormer, or a flue down through the roof. */
-    cutout: Boolean(model.hasGlass) || model.mount === "roof",
+    /**
+     * A cutout to make: a light behind its panes, an opening under a dormer, a flue down through the roof, or the
+     * arched top of the recess under the brick arch.
+     */
+    cutout: Boolean(model.hasGlass) || model.mount === "roof" || model.id === ARCH_PART_RECESS_ARCH,
     /** Whether the print pose differs from the mount pose. */
     printPose: model.mount === "wallSign" || Boolean(model.isChimney) || model.id === "cottage_aussenkamin",
   };
@@ -771,6 +776,12 @@ function cutoutMesh(model: ArchPartModel, params: ArchPartParams, scene: ArchPar
   const color: Color = [0.98, 0.52, 0.16];
   // Just past the face glued on, so the cut opens the wall's face; the part sits on that face and is not touched.
   const over = 0.05;
+  if (model.id === ARCH_PART_RECESS_ARCH) {
+    // The recess's arched top under the brick arch (Discussion #2676): the opening from the springing line up, as deep
+    // as the wall setting, which here is the recess's depth; a hair lower, so it joins the recess's own hole below.
+    for (const loop of scene.holeList) addLoopPrism(mb, loop.map(([x, y]) => [x, y <= 1e-9 ? -0.05 : y]), -params.wall, over, color);
+    return mb;
+  }
   if (model.mount !== "roof") {
     if (params.lightHole && model.hasGlass) for (const loop of scene.lightList) addLoopPrism(mb, loop, -params.wall - 1, over, color);
     return mb;

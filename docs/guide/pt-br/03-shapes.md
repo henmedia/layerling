@@ -346,7 +346,7 @@ Por enquanto, uma moldura maior que a mesa de impressão pode ser cortada com {{
 
 ## Peças de construção para casas em miniatura
 
-Portas, janelas, fachadas de loja, águas-furtadas, chaminés, gárgulas e placas para uma casa em miniatura ou uma maquete de ferrovia: a biblioteca as tem em {{ui:library.section.architecture}}, um bloco para cada estilo. Um bloco insere uma peça do seu estilo; no cartão da peça você escolhe qualquer uma das 60 peças em {{ui:archPart.model}}, filtrando com {{ui:archPart.style}} ou com uma palavra em {{ui:archPart.search}}. A peça é construída a partir das suas configurações, então tudo pode ser mudado a qualquer momento:
+Portas, janelas, fachadas de loja, águas-furtadas, chaminés, gárgulas e placas para uma casa em miniatura ou uma maquete de ferrovia: a biblioteca as tem em {{ui:library.section.architecture}}, um bloco para cada estilo. Um bloco insere uma peça do seu estilo; no cartão da peça você escolhe qualquer uma das 62 peças em {{ui:archPart.model}}, filtrando com {{ui:archPart.style}} ou com uma palavra em {{ui:archPart.search}}. A peça é construída a partir das suas configurações, então tudo pode ser mudado a qualquer momento:
 
 - {{ui:archPart.width}} e {{ui:archPart.height}} constroem a peça de novo nesse tamanho, então arcos e tijolos mantêm a forma. Puxar as alças só a estica.
 - As linhas abaixo mostram o que esta peça tem: {{ui:archPart.relief}}, suas divisões (travessas, almofadas, tábuas), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} para uma água-furtada, {{ui:archPart.text}} para uma placa, {{ui:archPart.hollow}} com {{ui:archPart.smokeDia}} para um gerador de fumaça, e {{ui:archPart.openPanes}} para colocar filme transparente por trás.
@@ -354,7 +354,12 @@ Portas, janelas, fachadas de loja, águas-furtadas, chaminés, gárgulas e placa
 - {{ui:archPart.barWidth}} (janelas e portas com caixilhos): a largura dos caixilhos. Sem um valor próprio, eles seguem o tamanho e ficam finos numa janela pequena. Para um bico de 0,4 mm, use 0,8 a 1 mm, e eles imprimem até numa janela de 12 × 8 mm. Diminua a janela com {{ui:archPart.width}} e {{ui:archPart.height}}: puxar a caixa também estica os caixilhos.
 - {{ui:archPart.textBothSides}} (placas penduradas): o texto fica nos dois lados da placa e pode ser lido dos dois sentidos da rua. A placa continua imprimindo deitada de lado sem suportes.
 
-O número no canto de um bloco diz quantas peças o estilo tem; deixe o ponteiro sobre o bloco para vê-lo ao lado das 60 no total.
+O número no canto de um bloco diz quantas peças o estilo tem; deixe o ponteiro sobre o bloco para vê-lo ao lado das 62 no total.
+
+Para um muro de tijolos com nichos, como um muro de arrimo numa maquete ferroviária, {{ui:archPart.cat.klinker_stadthaus}} tem duas peças sem janela:
+
+- **Brick Arch (Rowlock)**: um arco de tijolos em pé, com um a três anéis em **Brick Rings**. {{ui:archPart.width}} é a largura do nicho e {{ui:archPart.height}} quanto a abertura sobe acima dos cantos de cima, onde o arco se apoia; os anéis passam em volta. Metade da largura dá um arco pleno, menos um arco abatido, mais um arco ogival. {{ui:archPart.addCutout}} coloca ao lado o topo em arco do nicho como furo, tão fundo quanto {{ui:archPart.wall}}: agrupe com o muro e o nicho ganha o topo redondo.
+- **Brick Capping Course**: o capeamento no topo de um muro; ele vai para lá com [[C]]. **Length** segue o muro, {{ui:archPart.height}} é a espessura do muro e {{ui:archPart.relief}} a altura de uma fiada. **Brick Courses** define quantas fiadas há: cada uma é deslocada meio tijolo, e a de cima é de tijolos em pé.
 
 Uma peça nova fica deitada de costas, sobre o lado que é colado: é também assim que ela imprime melhor. Passe-a sobre uma parede e ela pousa em pé na parede, como toda forma nova pousa na face sob o ponteiro; uma peça que você já tem vai para lá com [[C]]. Uma água-furtada pousa do mesmo jeito sobre um telhado inclinado. Uma placa pendurada e uma chaminé também oferecem {{ui:archPart.posePrint}} em {{ui:archPart.pose}}.
 

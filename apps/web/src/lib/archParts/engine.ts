@@ -1,7 +1,7 @@
 /**
- * Architectural parts for model buildings: 60 doors, windows, shop fronts, dormers, chimneys, signs and gargoyles in
- * nine styles, each built from its few settings (size, frame depth, panes, the shape of an arch, open or glazed
- * panes, a text, the roof's pitch).
+ * Architectural parts for model buildings: 62 doors, windows, shop fronts, dormers, chimneys, signs and gargoyles, a
+ * brick arch and a wall capping in nine styles, each built from its few settings (size, frame depth, panes, the shape
+ * of an arch, open or glazed panes, a text, the roof's pitch).
  *
  * This is the generator of the catalogue Marcus had made for Layerling (layerling_uebergabe_einbauteile.md), taken
  * over as it was, with types added: the parts are built from many small closed pieces (boxes, extruded outlines, a
@@ -203,7 +203,7 @@ export const MODELS: ArchPartModel[] = [
     enBed: "Stands upright on its wide flat base (Z=0): sloped tiled shoulders & vertical smoke bore print support-free!"
   },
 
-  // --- BRICK TRIM & EUROPEAN TOWNHOUSE (11) ---
+  // --- BRICK TRIM & EUROPEAN TOWNHOUSE (13) ---
   {
     id: "klinker_stichbogen_t_fenster", cat: "klinker_stadthaus",
     name: "Klinker-Stichbogenfenster (T)", enName: "Toothed-Brick T-Mullion Window",
@@ -324,6 +324,27 @@ export const MODELS: ArchPartModel[] = [
     panesLabel: "Oberlicht-Teilung", enPanes: "Transom Split",
     bedNote: "Liegt flach auf dem Rücken: Quadersteine verzahnen sich passgenau ins umliegende Mauerwerk!",
     enBed: "Lies flat on its back: rusticated stone quoins interlock cleanly into surrounding masonry!"
+  },
+  {
+    id: "ziegelbogen_rollschicht", cat: "klinker_stadthaus",
+    name: "Ziegelbogen (Rollschicht)", enName: "Brick Arch (Rowlock)",
+    hint: "Hochkant gestellte Ziegel im Bogen über einer Nische oder Öffnung, ein bis drei Ringe – Breite und Höhe sind die der Öffnung!",
+    enHint: "Bricks on edge in an arch over a recess or opening, one to three rings - width and height are the opening's!",
+    mount: "wall", defaults: { w: 30, h: 15, wall: 4, relief: 1.2, panes: 1, roofAngle: 42, arch: 50 },
+    panesLabel: "Ziegel-Ringe", enPanes: "Brick Rings",
+    bedNote: "Liegt flach auf dem Rücken: die Unterkante sitzt auf den oberen Ecken der Nische, die Ringe gehen um die Öffnung herum!",
+    enBed: "Lies flat on its back: its lower edge sits on the recess's top corners, the rings go round the opening!"
+  },
+  {
+    id: "mauerkrone_rollschicht", cat: "klinker_stadthaus",
+    name: "Mauerkrone aus Ziegeln", enName: "Brick Capping Course",
+    hint: "Abdeckung oben auf der Mauer: versetzte Ziegelreihen unter einer Rollschicht aus hochkant gestellten Ziegeln!",
+    enHint: "A cap along the top of a wall: offset brick courses under a course of bricks on edge!",
+    widthLabel: "Länge", enWidth: "Length",
+    mount: "wall", defaults: { w: 60, h: 5, wall: 4, relief: 1, panes: 2, roofAngle: 42, arch: 50 },
+    panesLabel: "Ziegelreihen", enPanes: "Brick Courses",
+    bedNote: "Liegt mit der Unterseite auf der Mauerkrone: die Höhe ist die Mauerdicke, gedruckt wird sie flach ohne Stützen!",
+    enBed: "Lies with its underside on top of the wall: the height is the wall's thickness; it prints flat without supports!"
   },
 
   // --- VICTORIAN & OLD TOWN (5) ---
@@ -1681,7 +1702,7 @@ function addCotswoldHoodMould(mb: MeshBuilder, footprints: Loop[], hw: number, y
 }
 
 // =========================================================================
-// 5. ALL 60 PROCEDURAL ARCHITECTURAL GENERATORS
+// 5. ALL 62 PROCEDURAL ARCHITECTURAL GENERATORS
 // =========================================================================
 export function computeBounds(mb: MeshBuilder): Bounds {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -2542,6 +2563,109 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
       }
 
       wallHoleLoop = rectLoop(-W * 0.5, W * 0.5, 0, H); innerLightLoop = rectLoop(gx0, gx1, gy0, gy1); wallHoleCenter = [0, (gy0 + gy1) * 0.5];
+      break;
+    }
+
+    case "ziegelbogen_rollschicht": {
+      // A brick arch on its own (Discussion #2676), to set over a recess or an opening that is already in the wall: one
+      // to three rings of bricks on edge, each brick pointing to the arch's centre. The width is the opening's (the
+      // recess's) width and the height how high the opening rises above the springing line, y = 0, where the arch sits
+      // on the recess's top corners; the rings go round it. An opening rising less than half its width gives a
+      // segmental arch, half its width a round one and more a pointed one, its two halves turning about two centres.
+      const rings = Math.max(1, Math.min(3, panes || 1));
+      const ringD = Math.max(1.4, W * 0.1), ringsD = ringD * rings;
+      const gap = Math.max(0.15, ringD * 0.07);
+      const zBase = glueMode ? 0.4 : 0, zMortar = zBase + rel * 0.4, zBrick = zBase + rel;
+      const hw = W * 0.5, rise = Math.max(0.5, H);
+      // A point of the arch at s from 0 (right springing) to 1 (left springing), s in proportion to the length along
+      // the intrados, `off` mm out from the intrados.
+      let pointAt: (s: number, off: number) => Pt;
+      const pointed = rise > hw;
+      if (!pointed) {
+        // Segmental or round: every ring about the one centre.
+        const R = (hw * hw + rise * rise) / (2 * rise), cy = rise - R, halfAng = Math.atan2(hw, R - rise);
+        pointAt = (s, off) => {
+          const a = halfAng * (1 - 2 * s);
+          return [(R + off) * Math.sin(a), cy + (R + off) * Math.cos(a)];
+        };
+      } else {
+        // Pointed: each half turns about its own centre on the springing line, c beyond the middle; each ring's two
+        // halves meet at its own apex, straight above the middle.
+        const c = (rise * rise - hw * hw) / (2 * hw), R = hw + c;
+        pointAt = (s, off) => {
+          const apex = Math.acos(Math.min(1, c / (R + off)));
+          const t = apex * 2 * (s <= 0.5 ? s : 1 - s), side = s <= 0.5 ? 1 : -1;
+          return [side * (-c + (R + off) * Math.cos(t)), (R + off) * Math.sin(t)];
+        };
+      }
+      // The length along the middle of the rings, to give every ring bricks of about the same width.
+      const lengthAt = (off: number) => {
+        let length = 0;
+        for (let i = 0; i < 48; i++) {
+          const a = pointAt(i / 48, off), b = pointAt((i + 1) / 48, off);
+          length += Math.hypot(b[0] - a[0], b[1] - a[1]);
+        }
+        return length;
+      };
+      const brickW = Math.max(0.9, ringD * 0.36);
+      for (let r = 0; r < rings; r++) {
+        const off0 = r * ringD, off1 = off0 + ringD;
+        const ringLen = lengthAt((off0 + off1) * 0.5);
+        // An odd count puts a key brick at the crown of a segmental or round arch, an even one a joint at the apex of
+        // a pointed arch, where its two halves meet.
+        let count = Math.max(3, Math.round(ringLen / brickW));
+        if (count % 2 === (pointed ? 1 : 0)) count += 1;
+        const gapS = gap / Math.max(1e-3, ringLen);
+        const bIn = r === 0 ? off0 : off0 + gap * 0.5, bOut = r === rings - 1 ? off1 : off1 - gap * 0.5;
+        for (let b = 0; b < count; b++) {
+          const s0 = b / count, s1 = (b + 1) / count;
+          const bed: Loop = [pointAt(s0, off0), pointAt(s0, off1), pointAt(s1, off1), pointAt(s1, off0)];
+          part.addExtrudedZ(bed, zBackWall, zMortar, COL.stone, true, 0.98);
+          const brick: Loop = [pointAt(s0 + gapS * 0.5, bIn), pointAt(s0 + gapS * 0.5, bOut), pointAt(s1 - gapS * 0.5, bOut), pointAt(s1 - gapS * 0.5, bIn)];
+          part.addExtrudedZ(brick, zMortar, zBrick, (b + r) % 2 === 0 ? COL.klinker : COL.klinkerDark, true, 0.98);
+          footprints2D.push(bed);
+        }
+      }
+      // The opening under the arch, down to the springing line: the recess the arch is set over.
+      const opening: Loop = [];
+      for (let i = 0; i <= 24; i++) opening.push(pointAt(i / 24, 0));
+      wallHoleLoop = opening; wallHoleCenter = [0, rise * 0.5];
+      break;
+    }
+
+    case "mauerkrone_rollschicht": {
+      // A capping course along the top of a wall (Discussion #2676). Here the part's own frame is turned: x runs along
+      // the wall (W, its length), y across its top (H, the wall's thickness) and z up from the top of the wall, the
+      // side glued on. Below lie courses of bricks laid lengthwise, each offset by half a brick, and on top a course of
+      // bricks on edge across the whole thickness. The joints between them are set back a little, so they show on both
+      // faces of the wall and on the ends.
+      const courses = Math.max(1, Math.min(4, panes || 1));
+      const courseH = Math.max(0.4, rel), gap = Math.max(0.2, courseH * 0.18), recess = Math.min(0.3, gap);
+      const brickL = Math.max(1.6, courseH * 3.2), capH = courseH * 1.5, capT = Math.max(0.8, courseH * 0.95);
+      const x0 = -W * 0.5, x1 = W * 0.5;
+      // Lays one course from z0 to z1: a mortar core set back from the faces, and bricks `pitch` long from `start` on.
+      // The bricks at the wall's ends are cut flush with them; a sliver of a brick left over is added to the one before.
+      const layCourse = (z0: number, z1: number, pitch: number, start: number, colorOffset: number) => {
+        part.addBox(x0 + recess, x1 - recess, recess, H - recess, z0, z1, COL.stone);
+        const joints: number[] = [];
+        for (let bx = start + pitch; bx < x1; bx += pitch) if (bx > x0) joints.push(bx);
+        // At least a joint wide, so the end brick keeps a width of its own after its half of the joint is taken off.
+        const sliver = Math.max(gap, Math.min(0.6, pitch * 0.4));
+        if (joints.length && joints[0] - x0 < sliver) joints.shift();
+        if (joints.length && x1 - joints[joints.length - 1] < sliver) joints.pop();
+        const edges = [x0, ...joints, x1];
+        for (let b = 0; b + 1 < edges.length; b++) {
+          const bx0 = b === 0 ? x0 : edges[b] + gap * 0.5, bx1 = b + 2 === edges.length ? x1 : edges[b + 1] - gap * 0.5;
+          part.addBox(bx0, bx1, 0, H, z0 + gap, z1, (b + colorOffset) % 3 === 0 ? COL.klinkerDark : COL.klinker);
+        }
+      };
+      let z = 0;
+      for (let c = 0; c < courses - 1; c++, z += courseH) {
+        // The joints of the first course lie whole bricks from the wall's end, those of the next half a brick further on.
+        layCourse(z, z + courseH, brickL, x0 - (c % 2 === 0 ? 0 : brickL * 0.5), c);
+      }
+      layCourse(z, z + capH, capT + gap, x0, courses);
+      footprints2D.push(rectLoop(x0, x1, 0, H));
       break;
     }
 
