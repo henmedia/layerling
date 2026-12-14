@@ -4,7 +4,7 @@ import { localizedError } from "@/lib/userErrors";
 import { importExtensionSupported } from "@/lib/importExtensions";
 import { attachProjectAsset, projectAssetFromBytes, sourceFormatForFileName } from "@/lib/projectAssets";
 import { readImportColor, readKeepMeshPosition, readKeepSvgPage } from "@/lib/importPreferences";
-import { scaleSvgText } from "@/lib/svgScale";
+import { physicalSvgFactor, scaleSvgText } from "@/lib/svgScale";
 import { decodeSvgBytes, importedColourShapesFromSvg, importedShapeFromSvgWithReport, prepareSvgImport } from "@/lib/svgImport";
 import { importedShapesFrom3mf, type HeightColourPlan } from "@/lib/threemfImport";
 import { sketchProfileFromSvg, sketchProfileFromSvgPaths } from "@/lib/svgSketch";
@@ -303,8 +303,10 @@ export async function importModelFiles(
         const factor = wishedWidth && wishedWidth > 0 && svg.shape.width > 1e-6 ? wishedWidth / svg.shape.width
           : wishedHeight && wishedHeight > 0 && svg.shape.depth > 1e-6 ? wishedHeight / svg.shape.depth
             : 1;
-        if (factor !== 1) {
-          const scaled = scaleSvgText(text, factor);
+        // Nothing typed: the size the file states in mm, cm, in or pt (#2694), not one unit as one millimetre.
+        const physical = factor === 1 && !traced && !(wishedWidth && wishedWidth > 0) && !(wishedHeight && wishedHeight > 0) ? physicalSvgFactor(text) : null;
+        if (factor !== 1 || physical) {
+          const scaled = scaleSvgText(text, physical ?? factor, physical !== null);
           if (scaled !== text) {
             text = scaled;
             bytes = new TextEncoder().encode(text);

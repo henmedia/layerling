@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { scaleSvgText } from "@/lib/svgScale";
+import { physicalSvgFactor, scaleSvgText } from "@/lib/svgScale";
 import { importedShapeFromSvgWithReport } from "@/lib/svgImport";
 import { readImportSvgWidth, setImportSvgWidth, takeImportSvgWidth } from "@/lib/importPreferences";
 
@@ -101,5 +101,40 @@ describe("the width typed in the import window counts once", () => {
     expect(readImportSvgWidth()).toBeNull();
     setImportSvgWidth(null);
     expect(takeImportSvgWidth()).toBeNull();
+  });
+});
+
+describe("an SVG that states its size in physical units (#2694)", () => {
+  const page = (attributes: string) => `<svg xmlns="http://www.w3.org/2000/svg" ${attributes}><rect x="0" y="0" width="229.78" height="1229.31"/></svg>`;
+
+  it("takes the factor from width and viewBox, for mm, cm, in and pt", () => {
+    expect(physicalSvgFactor(page('width="14.9906mm" height="80.2mm" viewBox="0 0 229.78 1229.31"'))).toBeCloseTo(14.9906 / 229.78, 9);
+    expect(physicalSvgFactor(page('width="2cm" height="3cm" viewBox="0 0 100 150"'))).toBeCloseTo(0.2, 9);
+    expect(physicalSvgFactor(page('width="1in" viewBox="0 0 100 100"'))).toBeCloseTo(0.254, 9);
+    expect(physicalSvgFactor(page('width="72pt" viewBox="0 0 100 100"'))).toBeCloseTo(0.254, 9);
+    expect(physicalSvgFactor(page('height="10mm" viewBox="0 0 50 100"'))).toBeCloseTo(0.1, 9);
+  });
+
+  it("leaves a file alone that states no physical size", () => {
+    expect(physicalSvgFactor(page('width="800" height="600" viewBox="0 0 800 600"'))).toBeNull();
+    expect(physicalSvgFactor(page('width="800px" viewBox="0 0 400 300"'))).toBeNull();
+    expect(physicalSvgFactor(page('width="100%" viewBox="0 0 400 300"'))).toBeNull();
+    expect(physicalSvgFactor(page('width="50mm"'))).toBeNull();
+    expect(physicalSvgFactor(page('viewBox="0 0 400 300"'))).toBeNull();
+    expect(physicalSvgFactor(page('width="210mm" height="297mm" viewBox="0 0 210 297"'))).toBeNull();
+  });
+
+  it("scales to that size and keeps the page size, so a second import changes nothing", () => {
+    const text = page('width="14.9906mm" height="80.2mm" viewBox="0 0 229.78 1229.31"');
+    const factor = physicalSvgFactor(text)!;
+    const scaled = scaleSvgText(text, factor, true);
+    const root = new DOMParser().parseFromString(scaled, "image/svg+xml").documentElement;
+    expect(root.getAttribute("width")).toBe("14.9906mm");
+    expect(root.getAttribute("height")).toBe("80.2mm");
+    expect(Number(root.getAttribute("viewBox")!.split(" ")[2])).toBeCloseTo(14.9906, 4);
+    expect(physicalSvgFactor(scaled)).toBeNull();
+    const shape = importedShapeFromSvgWithReport("a.svg", scaled, { keepPagePosition: false }).shape;
+    expect(shape.width).toBeCloseTo(14.9906, 2);
+    expect(shape.depth).toBeCloseTo(80.2, 1);
   });
 });

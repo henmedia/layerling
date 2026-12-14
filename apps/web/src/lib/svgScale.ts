@@ -12,7 +12,7 @@ function scaledSvgLength(value: string | null, factor: number): string | null {
  * the same size (#448). The page grows with the drawing - its viewBox, its width and its height - so
  * a drawing that keeps its place on the page (#258) stays where it was drawn on it, at the new size.
  */
-export function scaleSvgText(source: string, factor: number): string {
+export function scaleSvgText(source: string, factor: number, keepPageSize = false): string {
   if (!(factor > 0) || !Number.isFinite(factor) || Math.abs(factor - 1) < 1e-9) return source;
   const document = new DOMParser().parseFromString(source, "image/svg+xml");
   const root = document.documentElement;
@@ -21,7 +21,7 @@ export function scaleSvgText(source: string, factor: number): string {
   if (viewBox && viewBox.length === 4 && viewBox.every(Number.isFinite) && viewBox[2] > 0 && viewBox[3] > 0) {
     root.setAttribute("viewBox", viewBox.map((value) => Number((value * factor).toFixed(6))).join(" "));
   }
-  for (const name of ["width", "height"]) {
+  for (const name of keepPageSize ? [] : ["width", "height"]) {
     const scaled = scaledSvgLength(root.getAttribute(name), factor);
     if (scaled) root.setAttribute(name, scaled);
   }
@@ -30,4 +30,28 @@ export function scaleSvgText(source: string, factor: number): string {
   while (root.firstChild) group.appendChild(root.firstChild);
   root.appendChild(group);
   return new XMLSerializer().serializeToString(document);
+}
+
+const MM_PER_UNIT: Record<string, number> = { mm: 1, cm: 10, in: 25.4, pt: 25.4 / 72 };
+
+/**
+ * The factor that brings a drawing to the size its page states in physical units (#2694): width="14.9906mm" on a
+ * viewBox 229.78 wide gives 14.9906 / 229.78, so the drawing is 14.9906 mm wide, not 229.78. Null when the file
+ * states no such size (no unit, px, a percentage, no viewBox) or the factor would change nothing: those drawings
+ * keep one unit as one millimetre. Only mm, cm, in and pt count; a px width is left alone on purpose.
+ */
+export function physicalSvgFactor(source: string): number | null {
+  const tag = /<svg\b[^>]*>/i.exec(source)?.[0];
+  if (!tag) return null;
+  const attribute = (name: string) => new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag)?.[1];
+  const viewBox = attribute("viewBox")?.trim().split(/[\s,]+/).map(Number);
+  if (!viewBox || viewBox.length !== 4 || !viewBox.every(Number.isFinite) || viewBox[2] <= 0 || viewBox[3] <= 0) return null;
+  const length = (name: string) => {
+    const match = /^\s*(\d+\.?\d*|\.\d+)\s*(mm|cm|in|pt)\s*$/i.exec(attribute(name) ?? "");
+    return match ? Number(match[1]) * MM_PER_UNIT[match[2].toLowerCase()] : null;
+  };
+  const width = length("width");
+  const height = length("height");
+  const factor = width !== null && width > 0 ? width / viewBox[2] : height !== null && height > 0 ? height / viewBox[3] : null;
+  return factor !== null && Number.isFinite(factor) && factor > 0 && Math.abs(factor - 1) > 1e-6 ? factor : null;
 }
