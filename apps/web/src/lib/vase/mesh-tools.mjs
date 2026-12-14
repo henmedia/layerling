@@ -267,7 +267,12 @@ export function capWithHoles(ring, z, holes, down, verts, tris, addVertex) {
   // Hole rims turned slightly: then no hole point lies exactly level with another point, which
   // keeps the ear clipping clear of special cases.
   const loops = holes.map((h, k) => (h.points ?? circle(h.cx, h.cy, h.r, LOOP_POINTS, false, 0.1234 + 0.377 * k)).map(([x, y]) => addVertex(x, y, h.z ?? z)))
-  let t = triangulate(kRing.map(xy), loops.map((l) => l.map(xy)))
+  let t
+  try {
+    t = triangulate(kRing.map(xy), loops.map((l) => l.map(xy)))
+  } catch {
+    t = { triangles: [], complete: false }
+  }
   let rim = kRing
   if (!t.complete) {
     // A hole reaches past the inner ring: triangulate directly within the border, without it

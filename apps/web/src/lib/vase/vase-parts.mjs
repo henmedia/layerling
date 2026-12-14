@@ -458,7 +458,7 @@ export function buildParts(input, { outward = 0 } = {}) {
       else {
         const b = new MeshBuilder()
         const outer = zs.map((z, i) => b.ring(N, rAt(i), z))
-        const inner = zs.map((z, i) => b.ring(N, (a) => rAt(i)(a) - wall, i === 0 ? z + floorT : z))
+        const inner = zs.map((z, i) => b.ring(N, (a) => rAt(i)(a) - wall, z0 + floorT + ((z1 - z0 - floorT) * i) / rows))
         b.wall(outer)
         b.wall(inner, true)
         b.band(outer[rows], inner[rows], true)
@@ -829,7 +829,12 @@ export function buildParts(input, { outward = 0 } = {}) {
       const k = clamp(Math.round(((v + H / 2) / H) * steps), 0, steps)
       return Math.min(right[k][0], -left[steps - k][0])
     }
-    for (const [v, r] of [[-H / 4, p.lampWallScrew / 2], [H / 4, p.lampWallScrew / 2], [0, 4]]) if (halfWidthAt(v) > r + 4) holes.push({ cx: 0, cy: v, r })
+    const hasCable = halfWidthAt(0) > 4 + 4
+    for (const [v, r] of [[-H / 4, p.lampWallScrew / 2], [H / 4, p.lampWallScrew / 2], [0, 4]]) {
+      if (halfWidthAt(v) <= r + 4) continue
+      if (v !== 0 && hasCable && Math.abs(v) <= r + 4 + 1) continue
+      holes.push({ cx: 0, cy: v, r })
+    }
     const holeLoops = holes.map((hole, k) => Array.from({ length: 20 }, (_, i) => {
       // Clockwise, as a hole runs, and turned a little so no point of one lies level with a point of another.
       const a = 0.21 + 0.4 * k - (2 * Math.PI * i) / 20

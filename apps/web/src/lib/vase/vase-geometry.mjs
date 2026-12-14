@@ -2930,8 +2930,9 @@ function teapotLidMesh({ p, shape, H, segments, rows, outerRadius, teapot }) {
   } else {
     b.cap(lipInner[steps], zf, [], true)
   }
-  // The top, with the knob's hole: a blind hole, its floor facing up.
-  const knob = p.lidKnob === 'ja' ? teapotKnob(p, shape) : null
+  // The top, with the knob's hole: a blind hole, its floor facing up (omitted when the neck is too narrow for the hole).
+  const rawKnob = p.lidKnob === 'ja' ? teapotKnob(p, shape) : null
+  const knob = rawKnob && shape.minOuterAt(p.height) >= rawKnob.hole + 0.8 ? rawKnob : null
   const loops = b.cap(outerRows[outerRows.length - 1], H, knob ? [{ cx: 0, cy: 0, r: knob.hole }] : [], false)
   if (knob) {
     const rim = loops[0]
