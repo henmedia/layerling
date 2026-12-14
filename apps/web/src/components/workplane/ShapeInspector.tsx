@@ -8542,7 +8542,8 @@ export function ShapeInspector({
   // both (Antigravity round 40): a body of a million triangles is read corner by corner.
   const tiltedForUnderside = Boolean(shape.rotationX ?? 0) || Boolean(shape.rotationZ ?? 0);
   const positionBox = useMemo(
-    () => (positionOpen && (positionFrom === "edge" || tiltedForUnderside) ? meshAabb(shape) : null),
+    // From the pivot, neither the edges nor the underside are read (Antigravity round 1 of #2698).
+    () => (positionOpen && positionFrom !== "pivot" && (positionFrom === "edge" || tiltedForUnderside) ? meshAabb(shape) : null),
     [positionFrom, positionOpen, shape, tiltedForUnderside],
   );
   const undersideBelow = positionBox && tiltedForUnderside ? undersideOffsetFromBox(shape, positionBox) : 0;

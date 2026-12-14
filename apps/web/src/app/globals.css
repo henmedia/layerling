@@ -13442,15 +13442,16 @@ html[data-theme="dark"] .name-tag-color-pick {
   padding-right: 8px;
 }
 
-/* Centre or edge for the position fields (#973). */
+/* Centre, edge or pivot for the position fields (#973, Discussion #2698): the label sits above the three choices, which
+   would not fit beside it in the panel's width. */
 .name-tag-sides.position-from {
-  grid-template-columns: auto repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-bottom: 4px;
   font-size: 14px;
 }
 
 .name-tag-sides.position-from > span {
-  padding-right: 8px;
+  grid-column: 1 / -1;
 }
 
 /* What a group does when it is resized (Discussion #526): the two choices are long, so they sit under the label and may wrap. */
