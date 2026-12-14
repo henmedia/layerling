@@ -337,15 +337,16 @@
 
         var root = document.documentElement;
         var select = document.getElementById("lang");
+        var has = Object.prototype.hasOwnProperty;
         var current = "en";
 
         function set(lang) {
-          current = TEXTS[lang] ? lang : "en";
+          current = has.call(TEXTS, lang) ? lang : "en";
           root.lang = current;
           document.title = TEXTS[current].title;
           document.querySelectorAll("[data-k]").forEach(function (el) {
             var key = el.getAttribute("data-k");
-            if (TEXTS[current][key]) el.textContent = TEXTS[current][key];
+            if (has.call(TEXTS[current], key) && TEXTS[current][key]) el.textContent = TEXTS[current][key];
           });
           select.value = current;
         }
@@ -355,9 +356,9 @@
         function pick(raw) {
           if (!raw) return null;
           var base = String(raw).toLowerCase().replace(/_/g, "-").split("-")[0];
-          return TEXTS[base] ? base : null;
+          return has.call(TEXTS, base) ? base : null;
         }
-        var wanted = pick((/[?&]lang=([A-Za-z-]+)/.exec(location.search) || [])[1]);
+        var wanted = pick((/[?&]lang=([A-Za-z_-]+)/.exec(location.search) || [])[1]);
         if (!wanted) { try { wanted = pick(localStorage.getItem("layerling.language")); } catch (e) {} }
         if (!wanted) {
           var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];

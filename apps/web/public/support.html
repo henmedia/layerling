@@ -1122,6 +1122,7 @@
       (function () {
         var root = document.documentElement;
         var select = document.getElementById("lang");
+        var has = Object.prototype.hasOwnProperty;
         var RTL = { ar: 1, he: 1 };
         Object.keys(NAMES).forEach(function (code) {
           var o = document.createElement("option");
@@ -1129,11 +1130,12 @@
           select.appendChild(o);
         });
         function set(code) {
-          var t = TEXTS[code] || TEXTS.en;
+          var valid = has.call(TEXTS, code);
+          var t = valid ? TEXTS[code] : TEXTS.en;
           var en = TEXTS.en;
-          function get(key) { return t[key] || en[key]; }
-          root.lang = TEXTS[code] ? code : "en";
-          root.dir = RTL[root.lang] ? "rtl" : "ltr";
+          function get(key) { return (has.call(t, key) && t[key]) || en[key]; }
+          root.lang = valid ? code : "en";
+          root.dir = has.call(RTL, root.lang) ? "rtl" : "ltr";
           document.title = get("title");
           var meta = document.querySelector('meta[name="description"]');
           if (meta) meta.setAttribute("content", get("desc"));
@@ -1151,8 +1153,8 @@
           });
           var faq = document.getElementById("faqlink");
           if (faq) {
-            var dir = GUIDE_DIRS[root.lang] || GUIDE_DIRS.en;
-            var file = FAQ_FILES[root.lang] || "faq";
+            var dir = has.call(GUIDE_DIRS, root.lang) ? GUIDE_DIRS[root.lang] : GUIDE_DIRS.en;
+            var file = has.call(FAQ_FILES, root.lang) ? FAQ_FILES[root.lang] : "faq";
             var anchor = root.lang === "de" ? "wie-wird-layerling-gebaut-und-was-kostet-das" : "how-is-layerling-built-and-what-does-it-cost";
             faq.setAttribute("href", "/" + dir + "/" + file + ".html#" + anchor);
           }
@@ -1165,15 +1167,15 @@
         function known(raw) {
           if (!raw) return null;
           var c = String(raw).toLowerCase().replace(/_/g, "-");
-          if (TEXTS[c]) return c;
+          if (has.call(TEXTS, c)) return c;
           if (c === "no" || c.indexOf("no-") === 0 || c === "nn" || c.indexOf("nn-") === 0) return "nb";
-          if (c.indexOf("zh") === 0) return /hant|tw|hk|mo/.test(c) ? "zh-tw" : "zh-cn";
-          if (c.indexOf("pt") === 0) return c === "pt-br" ? "pt-br" : "pt-pt";
+          if (c === "zh" || c.indexOf("zh-") === 0) return /(?:^|-)(?:hant|tw|hk|mo)(?:$|-)/.test(c) ? "zh-tw" : "zh-cn";
+          if (c === "pt" || c.indexOf("pt-") === 0) return c === "pt-br" || c.indexOf("pt-br-") === 0 ? "pt-br" : "pt-pt";
           var base = c.split("-")[0];
-          return TEXTS[base] ? base : null;
+          return has.call(TEXTS, base) ? base : null;
         }
         /* The language of the page that linked here (?lang=), then the program's own setting, then the browser's; English otherwise. */
-        var wanted = known((/[?&]lang=([A-Za-z-]+)/.exec(location.search) || [])[1]);
+        var wanted = known((/[?&]lang=([A-Za-z_-]+)/.exec(location.search) || [])[1]);
         if (!wanted) { try { wanted = known(localStorage.getItem("layerling.language")); } catch (e) {} }
         if (!wanted) {
           var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
