@@ -102,15 +102,22 @@ export function SketchShapeNumberField({ label, value, min, max, suffix, normali
   onChange: (value: number) => void;
 }) {
   const [draft, setDraft] = useState(String(value));
-  useEffect(() => setDraft(String(value)), [value]);
+  const [focused, setFocused] = useState(false);
+  const cancelledRef = useRef(false);
+  useEffect(() => {
+    if (!focused) setDraft(String(value));
+  }, [focused, value]);
   const commit = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      return;
+    }
     const next = normalize(draft.replace(",", "."));
     setDraft(String(next));
     onChange(next);
   };
   // The mouse wheel in the clicked field (#536): whole numbers, so one notch is one, Shift ten.
   const inputRef = useRef<HTMLInputElement>(null);
-  const [focused, setFocused] = useState(false);
   useWheelField(inputRef, focused, ({ direction, keys }) => {
     const typed = Number(draft.replace(",", "."));
     const next = normalize(wheelNextValue(Number.isFinite(typed) ? typed : value, direction, 1, { shift: keys.shift }));
@@ -127,10 +134,25 @@ export function SketchShapeNumberField({ label, value, min, max, suffix, normali
         aria-label={label}
         title={`${min} - ${max}`}
         value={draft}
-        onFocus={(event) => { setFocused(true); event.currentTarget.select(); }}
+        onFocus={(event) => { cancelledRef.current = false; setFocused(true); event.currentTarget.select(); }}
         onChange={(event) => setDraft(event.currentTarget.value)}
         onBlur={() => { setFocused(false); commit(); }}
-        onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return;
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.stopPropagation();
+            event.currentTarget.blur();
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            markEscapeHandled(event.nativeEvent);
+            cancelledRef.current = true;
+            setDraft(String(value));
+            event.currentTarget.blur();
+            cancelledRef.current = false;
+          }
+        }}
       />
       {suffix ? <span className="unit">{suffix}</span> : null}
     </label>
@@ -1080,7 +1102,7 @@ export function SecondaryToolbar({
       if (!sketchSvgMenuRef.current?.contains(event.target as Node)) setSketchSvgMenuOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing) return;
+      if (event.key !== "Escape" || event.isComposing || modalHoldsKeys()) return;
       markEscapeHandled(event);
       setSketchSvgMenuOpen(false);
     };
@@ -1127,7 +1149,7 @@ export function SecondaryToolbar({
     };
     // Ahead of the editor, which would otherwise take the selection away with the same key (Antigravity, round 20).
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing) return;
+      if (event.key !== "Escape" || event.isComposing || modalHoldsKeys()) return;
       markEscapeHandled(event);
       setVisibilityOpen(false);
     };
