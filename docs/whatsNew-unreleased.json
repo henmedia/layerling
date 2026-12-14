@@ -18,6 +18,20 @@
   },
   {
     "topic": {
+      "en": "Arranging",
+      "de": "Anordnen"
+    },
+    "title": {
+      "en": "Type the pivot in straight away",
+      "de": "Den Drehpunkt gleich eintippen"
+    },
+    "body": {
+      "en": "Under Position, a selected body now always shows its pivot's X, Y and Z: its centre, until it has a pivot of its own. Type a number and the pivot goes there, so 0, 0 and 0 turn the body about the middle of the plate, wherever it stands.",
+      "de": "Unter Position zeigt ein ausgewählter Körper jetzt immer X, Y und Z seines Drehpunkts: seine Mitte, solange er keinen eigenen hat. Tippe eine Zahl ein, und der Drehpunkt liegt dort, mit 0, 0 und 0 dreht sich der Körper also um die Mitte der Platte, wo er auch steht."
+    }
+  },
+  {
+    "topic": {
       "en": "Text",
       "de": "Text"
     },

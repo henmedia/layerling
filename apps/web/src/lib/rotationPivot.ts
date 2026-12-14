@@ -785,6 +785,16 @@ export function shapePivotWorld(shape: WorkplaneShape): PivotPoint | null {
   return { x: point.x, y: point.y, z: point.z };
 }
 
+/**
+ * Where a body turns about in the world: its own pivot, or else its centre, about which a body without one turns.
+ * The inspector shows this point, so the pivot can be typed in before one is set (Discussion #2699).
+ */
+export function shapePivotOrCentre(shape: WorkplaneShape): PivotPoint {
+  const own = shapePivotWorld(shape);
+  if (own) return own;
+  return { x: shape.x, y: (shape.elevation ?? 0) + shape.height / 2, z: shape.z };
+}
+
 /** The value to store on a body for a pivot at a point in the world. */
 export function shapePivotFromWorld(shape: WorkplaneShape, point: PivotPoint): [number, number, number] {
   const { size, mirror, center, turn } = shapePivotFrame(shape);

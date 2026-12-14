@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carryShapePivot, shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
+import { carryShapePivot, shapePivotFromWorld, shapePivotOrCentre, shapePivotWorld } from "@/lib/rotationPivot";
 import type { WorkplaneShape } from "@/types/layerling";
 
 function box(overrides: Partial<WorkplaneShape> = {}): WorkplaneShape {
@@ -64,5 +64,26 @@ describe("a pivot kept with its body", () => {
     // The same body with the turn baked in: no rotation, width and depth swapped.
     const baked = box({ width: 10, depth: 60, size: 60 });
     expectPoint(shapePivotWorld(carryShapePivot(withPivot, baked)), { x: 0, y: 3, z: 25 });
+  });
+});
+
+describe("the pivot the inspector shows (Discussion #2699)", () => {
+  it("is the body's centre while it has no pivot of its own", () => {
+    const shape = box({ x: 40, z: -15, elevation: 2, rotation: 30, rotationX: 20 });
+    expect(shapePivotWorld(shape)).toBeNull();
+    expectPoint(shapePivotOrCentre(shape), { x: 40, y: 5, z: -15 });
+  });
+
+  it("is the body's own pivot once it has one", () => {
+    const shape = box({ x: 40, z: -15, rotation: 30 });
+    const withPivot = { ...shape, rotationPivot: shapePivotFromWorld(shape, { x: 0, y: 0, z: 0 }) };
+    expectPoint(shapePivotOrCentre(withPivot), { x: 0, y: 0, z: 0 });
+  });
+
+  it("a point typed from the centre stores a pivot there", () => {
+    const shape = box({ x: 40, z: -15, rotation: 30 });
+    const typed = { ...shapePivotOrCentre(shape), x: 0, z: 0 };
+    const withPivot = { ...shape, rotationPivot: shapePivotFromWorld(shape, typed) };
+    expectPoint(shapePivotWorld(withPivot), { x: 0, y: 3, z: 0 });
   });
 });

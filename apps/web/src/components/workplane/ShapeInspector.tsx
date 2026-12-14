@@ -658,7 +658,7 @@ import { FinishRows } from "@/components/workplane/FinishRows";
 import { canToggleGroupColors, groupShowsPartColors } from "@/lib/groupColors";
 import { rememberGroupMulticolor } from "@/lib/groupColorsMemory";
 import { groupCanKeepParts, offersGroupResize } from "@/lib/groupScale";
-import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
+import { shapePivotFromWorld, shapePivotOrCentre, shapePivotWorld } from "@/lib/rotationPivot";
 import { signedDegrees } from "@/lib/geometryRotation";
 import { isPlainMeasure, measureRuns, orientedMeasures, withOrientedMeasures } from "@/lib/orientedMeasures";
 import { shapeIsTurned } from "@/lib/rotationPivot";
@@ -8578,19 +8578,19 @@ export function ShapeInspector({
     { id: "rotateY", label: t("prop.rotateY"), value: signedDegrees(displayYTurn(shape.rotationZ ?? 0)), min: -180, max: 180, step: 1, onChange: (yTurn) => turnTo({ rotationZ: insideZTurn(yTurn) }) },
     { id: "rotateZ", label: t("prop.rotateZ"), value: signedDegrees(shape.rotation ?? 0), min: -180, max: 180, step: 1, onChange: (rotation) => turnTo({ rotation }) },
   ];
-  // The pivot this body carries, in the same coordinates as its position.
-  const pivot = shapePivotWorld(shape);
+  // The point this body turns about, in the same coordinates as its position: its own pivot, or else its centre.
+  // The fields show it before a pivot is set, and a number typed in sets one there (Discussion #2699).
+  const ownPivot = Boolean(shape.rotationPivot);
+  const pivot = shapePivotOrCentre(shape);
   const movePivot = (change: Partial<{ x: number; y: number; z: number }>) => {
-    if (pivot) onUpdate({ rotationPivot: shapePivotFromWorld(shape, { ...pivot, ...change }) });
+    onUpdate({ rotationPivot: shapePivotFromWorld(shape, { ...pivot, ...change }) });
   };
-  const pivotProperties: ShapePropertyConfig[] = pivot
-    ? [
-      // Counted from the middle of the body's build plate, as its position is.
-      { id: "pivotX", label: t("prop.pivotX"), value: pivot.x - plateOffsetX, min: -reachX, max: reachX, step: 0.5, onChange: (x) => movePivot({ x: x + plateOffsetX }) },
-      { id: "pivotY", label: t("prop.pivotY"), value: displayY(pivot.z - plateOffsetZ), min: -reachY, max: reachY, step: 0.5, onChange: (y) => movePivot({ z: insideZ(y) + plateOffsetZ }) },
-      { id: "pivotZ", label: t("prop.pivotZ"), value: pivot.y, min: -Math.max(180, reachZ), max: reachZ, step: 0.5, onChange: (y) => movePivot({ y }) },
-    ]
-    : [];
+  const pivotProperties: ShapePropertyConfig[] = [
+    // Counted from the middle of the body's build plate, as its position is.
+    { id: "pivotX", label: t("prop.pivotX"), value: pivot.x - plateOffsetX, min: -reachX, max: reachX, step: 0.5, onChange: (x) => movePivot({ x: x + plateOffsetX }) },
+    { id: "pivotY", label: t("prop.pivotY"), value: displayY(pivot.z - plateOffsetZ), min: -reachY, max: reachY, step: 0.5, onChange: (y) => movePivot({ z: insideZ(y) + plateOffsetZ }) },
+    { id: "pivotZ", label: t("prop.pivotZ"), value: pivot.y, min: -Math.max(180, reachZ), max: reachZ, step: 0.5, onChange: (y) => movePivot({ y }) },
+  ];
   const isSketchRevolve = shape.sketchOperation === "revolve" || Boolean(shape.sketchRevolve);
   // Docked at the right edge until its title bar is dragged; then it floats where it was dropped.
   const movable = useMovablePanel<HTMLElement>("layerling.editor.inspectorPosition", INSPECTOR_PANEL);
@@ -9377,17 +9377,15 @@ export function ShapeInspector({
             </div>
             {/* A formula is written for the middle; at the edges the fields take plain numbers. */}
             <ShapePropertyRows formulas={edges ? undefined : shape.formulas} onFormula={edges ? undefined : noteFormula} properties={shownPositionProperties} workspace={workspace} disabled={locked} onInteractionActiveChange={onInteractionActiveChange} />
-            {pivot ? (
-              <>
-                <div className="property-subheading">
-                  <span>{t("inspector.pivot")}</span>
-                  <button type="button" className="property-subheading-action" disabled={locked} onClick={() => onUpdate({ rotationPivot: undefined })}>
-                    {t("inspector.pivotRemove")}
-                  </button>
-                </div>
-                <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={pivotProperties} workspace={workspace} disabled={locked} onInteractionActiveChange={onInteractionActiveChange} />
-              </>
-            ) : null}
+            <div className="property-subheading">
+              <span>{t("inspector.pivot")}</span>
+              {ownPivot ? (
+                <button type="button" className="property-subheading-action" disabled={locked} onClick={() => onUpdate({ rotationPivot: undefined })}>
+                  {t("inspector.pivotRemove")}
+                </button>
+              ) : null}
+            </div>
+            <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={pivotProperties} workspace={workspace} disabled={locked} onInteractionActiveChange={onInteractionActiveChange} />
           </div>
         ) : null}
       </div>
