@@ -54,8 +54,8 @@ async function bridgeGet() {
 
 async function bridgeCommand(action, args = {}, defaultTimeoutMs = 15000) {
   const { editorNumber, editorId, timeoutMs, ...params } = args || {};
-  let targetNumber = typeof editorNumber === "number" ? editorNumber : undefined;
-  let targetId = typeof editorId === "string" ? editorId : undefined;
+  let targetNumber = typeof editorNumber === "number" && Number.isFinite(editorNumber) ? editorNumber : undefined;
+  let targetId = typeof editorId === "string" && editorId.trim() ? editorId.trim() : undefined;
 
   if (!targetNumber && !targetId) {
     let { editors = [] } = await bridgeGet();
@@ -196,13 +196,13 @@ async function callTool(name, args) {
     case "layerling_boolean_cut":
       return bridgeCommand("boolean_cut", args, 45000);
     case "layerling_separate_parts":
-      return bridgeCommand("separate_parts", args);
+      return bridgeCommand("separate_parts", args, 60000);
     case "layerling_split_objects":
       return bridgeCommand("split_objects", args, args?.pieces > 2 ? 240000 : 90000);
     case "layerling_wrap_around_cylinder":
-      return bridgeCommand("wrap_around_cylinder", args);
+      return bridgeCommand("wrap_around_cylinder", args, 45000);
     case "layerling_take_rotation_as_zero":
-      return bridgeCommand("take_rotation_as_zero", args);
+      return bridgeCommand("take_rotation_as_zero", args, 45000);
     case "layerling_texture_surface":
       return bridgeCommand("texture_surface", args, 120000);
     case "layerling_simplify_mesh":
@@ -332,15 +332,15 @@ async function callTool(name, args) {
     case "layerling_build_plates":
       return bridgeCommand("build_plates", args);
     case "layerling_export_section_svg":
-      return bridgeCommand("export_section_svg", args);
+      return bridgeCommand("export_section_svg", args, 60000);
     case "layerling_sketch_from_section":
-      return bridgeCommand("sketch_from_section", args);
+      return bridgeCommand("sketch_from_section", args, 60000);
     case "layerling_sketch_from_face":
-      return bridgeCommand("sketch_from_face", args);
+      return bridgeCommand("sketch_from_face", args, 60000);
     case "layerling_sketch_from_outline":
-      return bridgeCommand("sketch_from_outline", args);
+      return bridgeCommand("sketch_from_outline", args, 60000);
     case "layerling_export_drawing":
-      return bridgeCommand("export_drawing", args);
+      return bridgeCommand("export_drawing", args, 120000);
     case "layerling_export_mesh": {
       // With a path the file is written here, by this server, and the answer carries no file content.
       const { path: outputPath, ...rest } = args || {};
@@ -407,7 +407,7 @@ async function callTool(name, args) {
     case "layerling_remove_attachment":
       return bridgeCommand("remove_attachment", args);
     case "layerling_import_file":
-      return bridgeCommand("import_file", args);
+      return bridgeCommand("import_file", args, 180000);
     case "layerling_add_font":
       return bridgeCommand("add_font", args, 60000);
     case "layerling_list_fonts":
