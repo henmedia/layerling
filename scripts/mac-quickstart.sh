@@ -22,6 +22,10 @@
 
 REPO_URL="https://github.com/henmedia/layerling.git"
 INSTALL_PATH="${LAYERLING_DIR:-$HOME/layerling}"
+case "$INSTALL_PATH" in
+  "~") INSTALL_PATH="$HOME" ;;
+  "~/"*) INSTALL_PATH="$HOME/${INSTALL_PATH#~/}" ;;
+esac
 
 step() {
   printf '\n==> %s\n' "$1"
@@ -94,6 +98,7 @@ else
 fi
 
 cd "$INSTALL_PATH" || stop "Cannot open $INSTALL_PATH."
+INSTALL_PATH="$(pwd)"
 
 if [ ! -d node_modules ]; then
   step "Installing dependencies (npm install)..."

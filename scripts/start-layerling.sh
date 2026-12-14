@@ -5,6 +5,18 @@
 # The Windows counterpart is start-layerling.cmd.
 self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 cd "$(dirname "$0")/.." || exit 1
+# Homebrew on macOS installs into /opt/homebrew/bin (Apple Silicon) or /usr/local/bin (Intel),
+# which a double-clicked .command window may not have on PATH yet.
+if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
+  for brew_bin in /opt/homebrew/bin /usr/local/bin; do
+    [ -d "$brew_bin" ] && PATH="$brew_bin:$PATH"
+  done
+  export PATH
+fi
+if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
+  echo "Node.js was not found. Install it from https://nodejs.org, or run the quickstart line from the guide, then start layerling again." >&2
+  exit 1
+fi
 # Another port: PORT=3100 scripts/start-layerling.sh
 PORT="${PORT:-3000}"
 URL="http://127.0.0.1:$PORT/"
@@ -81,7 +93,11 @@ elif [ -z "$LAYERLING_UPDATED" ] && [ -d .git ] && command -v git >/dev/null 2>&
       if [ "$before" != "$(git rev-parse HEAD)" ]; then
         newver=$(node -p "require('./package.json').version" 2>/dev/null)
         echo "layerling was updated from $oldver to $newver. Installing dependencies..."
-        npm install --no-save || exit 1
+        if ! npm install --no-save; then
+          echo "The dependencies for the new version could not be installed - check your internet connection," >&2
+          echo "then run \"npm install\" in this folder once and start layerling again." >&2
+          exit 1
+        fi
         LAYERLING_UPDATED=1 exec sh "$self"
       else
         echo "layerling is up to date - version $oldver."

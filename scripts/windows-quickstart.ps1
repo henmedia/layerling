@@ -173,6 +173,7 @@ if ($portState -eq "layerling") {
 
     Push-Location $InstallPath
     try {
+        $resolvedInstallPath = (Get-Location).ProviderPath
         Write-Step "Installing dependencies (npm install)..."
         # --no-save: install exactly what package-lock.json lists without rewriting it, so
         # a different npm version leaves no "local change" that would block the next update.
@@ -191,7 +192,7 @@ if ($portState -eq "layerling") {
         $launcherContent = @"
 @echo off
 chcp 65001 >nul
-call "$InstallPath\scripts\start-layerling.cmd"
+call "$resolvedInstallPath\scripts\start-layerling.cmd"
 "@
         [System.IO.File]::WriteAllText($desktopLauncher, ($launcherContent -replace "`r?`n", "`r`n"), (New-Object System.Text.UTF8Encoding $false))
         Write-Host "Double-click '$desktopLauncher' any time you want to open layerling again -" -ForegroundColor Green
