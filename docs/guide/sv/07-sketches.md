@@ -72,7 +72,7 @@ Börja eller sluta ett drag vid en öppen ände för att fortsätta den linjen, 
 > Draget håller sig inte till fästrutnätet, så att det följer din hand fritt. En punkt som du drar i efteråt fäster däremot mot rutnätet, om inte {{ui:inspector.snapGrid}} är avstängt.
 :::
 
-> Siffertangenterna väljer ett verktyg så länge ingen linje ritas; medan en linje ritas anger de i stället dess längd (se nedan). När {{ui:sketch.select}} är aktivt och linjer eller punkter är markerade ändrar samma tangenter dem i stället: [[1]] gör linjer raka och punkter till hörn, [[2]] gör linjer till kurvor och [[3]] gör punkter mjuka. När inget är markerat väljer de verktyg precis som förut.
+> Så länge ingen linje ritas väljer [[1]] till [[5]] ett ritverktyg och [[6]] till [[8]] slår på och av {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} och {{ui:sketch.bezierSplit}}; medan en linje ritas anger siffror dess längd (se nedan). När {{ui:sketch.select}} är aktivt och linjer eller punkter är markerade ändrar [[1]] till [[3]] dem i stället: [[1]] gör linjer raka och punkter till hörn, [[2]] gör linjer till kurvor och [[3]] gör punkter mjuka. När inget är markerat väljer de verktyg precis som förut.
 
 > Medan en linje, kurva eller båge ritas flyttar piltangenterna nästa punkt ett rutnätssteg ([[Shift]] för ett större steg, [[Alt]] för ett fint steg), med förhandsvisning, längd och vinkel som vanligt; [[Enter]] placerar punkten där, och när du rör musen igen tar pekaren över.
 
@@ -199,8 +199,8 @@ När inget är markerat dubbelklickar du på en tom plats för att skjuta den ti
 ::: Mått
 Klicka på en linje eller en punkt.
 => Skissen visar linjens längd, eller för en punkt längderna på de linjer som möts där.
-{{ui:sketch.showMeasurements}} i skissverktygsfältet döljer och visar de här måtten när de är i vägen, till exempel medan du formar kurvor. När pekaren vilar på en punkt visar en liten etikett bredvid punktens X och Y, i mm från skissens origo, och den följer med medan punkten dras; knappen döljer även den etiketten.
-{{ui:camera.tapeTools}} i skissverktygsfältet mäter avståndet mellan två punkter; det fortsätter fungera även när måtten är dolda.
+{{ui:sketch.showMeasurements}} i vyfältet till vänster döljer och visar de här måtten när de är i vägen, till exempel medan du formar kurvor. När pekaren vilar på en punkt visar en liten etikett bredvid punktens X och Y, i mm från skissens origo, och den följer med medan punkten dras; knappen döljer även den etiketten.
+{{ui:camera.tapeTools}} i vyfältet till vänster mäter avståndet mellan två punkter; det fortsätter fungera även när måtten är dolda.
 :::
 
 ![En L-formad kontur. Vid det markerade hörnet uppe till vänster visas längderna på de två linjerna i millimeter och vinkeln mellan dem i grader.](shot:sketch-outline)
@@ -239,7 +239,7 @@ En låst punkt ligger kvar där den är, och ett inskrivet värde rättar sig ef
 
 Att flytta en punkt ändrar tre vinklar: vid själva punkten och vid de två grannhörnen i de bortre ändarna av dess linjer. Därför visar layerling även de två, och var och en går att klicka på och skriva in. Så kan du exempelvis ställa in det nedre vänstra hörnet till 75,5° medan den övre vänstra punkten, som flyttas för att uppnå det, är markerad. Du kan räkna här också, till exempel ”90-14,5”.
 
-Ett hörn visar ingen vinkel där en kurva möter det, eller där fler än två linjer möts. Knappen {{ui:sketch.showMeasurements}} i skissverktygsfältet döljer vinkeln tillsammans med längderna.
+Ett hörn visar ingen vinkel där en kurva möter det, eller där fler än två linjer möts. Knappen {{ui:sketch.showMeasurements}} i vyfältet till vänster döljer vinkeln tillsammans med längderna.
 
 ## Avrunda eller fasa hörn
 
@@ -378,6 +378,8 @@ Trädet bredvid ett hus, en figur framför en rörig bakgrund – där ingen fä
 | [[Shift]] | medan du ritar: fäst linjen i steg om 15°; medan du drar: håll flytten längs en axel |
 | [[Alt]] | när du sätter eller drar en punkt: bara på rutnätet, utan att fästa mot hörn och mittpunkter |
 | siffra, [[<]], [[Tab]], [[Enter]] | medan du ritar: skriv in och ange längd och vinkel för nästa linje |
+| [[1]] till [[5]] | medan du inte ritar: välj {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} eller {{ui:sketch.freehand}}; med {{ui:sketch.select}} och en markering gör [[1]]–[[3]] rak/hörn, kurva eller mjuk |
+| [[6]], [[7]], [[8]] | medan du inte ritar: slå på och av {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} och {{ui:sketch.bezierSplit}} |
 | [[R]] | vrid den slutna skissen 45° |
 | [[Ctrl]]+[[L]] | lås eller lås upp den markerade konturen eller mallbilden |
 | [[N]] | placera en anteckning: nästa klick sätter den i skissen |

@@ -79,7 +79,7 @@ De utförliga instruktionerna för varje klient finns i [README på GitHub](http
 
 En kopia som du driftar själv kan låta en AI-klient styra sina öppna redigerare över nätverket. Det är avstängt som standard, eftersom den som kan styra bryggan kan läsa och ändra de öppna designerna. På servern sätter du `LAYERLING_MCP_REMOTE` till `true` och `LAYERLING_MCP_TOKEN` till en hemlighet på minst 16 tecken (för Docker-avbildningen under `environment:` i compose-filen; inget nybygge behövs). Öppna en redigerarflik av den kopian och låt den vara öppen, och ge MCP-klienten adressen och samma token: `LAYERLING_URL=http://nas:3000` och `LAYERLING_MCP_TOKEN=<ditt token>`.
 
-Bara en klient med detta token kan lista eller styra redigerarna. Redigerarsidorna behöver inget, men de räknas bara under en adress eller ett namn som enbart ditt eget nätverk kan använda (en IP-adress, ett namn utan punkt, eller ett som slutar på `.local` eller `.lan`); en riktig domän bakom en omvänd proxy läggs i `LAYERLING_MCP_ALLOWED_HOSTS`. Använd det i ett nätverk du litar på, och HTTPS utanför det. README har detaljerna.
+Bara en klient med detta token kan lista eller styra redigerarna. Redigerarsidorna behöver inget, men de räknas bara under en adress eller ett namn som enbart ditt eget nätverk kan använda (en IP-adress, ett namn utan punkt, eller ett som slutar på `.local`, `.lan`, `.home`, `.internal`, `.localdomain`, `.home.arpa` eller `.localhost`); en riktig domän bakom en omvänd proxy läggs i `LAYERLING_MCP_ALLOWED_HOSTS`. Använd det i ett nätverk du litar på, och HTTPS utanför det. README har detaljerna.
 
 ## Vad AI:n kan göra
 
@@ -112,10 +112,10 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_magnet_pocket` | skär en ficka för en rund magnet (2 × 1 till 12 × 3 mm eller egen storlek) med en smalare limgrop under i en plan yta eller ytterväggen på en cylinder eller ett rör, efter samma kontroll, och samma ficka mittemot i delen som ligger an; var och en förblir ett hål grupperat med sin del |
 | `layerling_sweep_sketch` | drar ett rektangulärt eller runt tvärsnitt längs en bana av punkter som en enda exakt kropp; en sluten bana ger en ring |
 | `layerling_push_face` | skjuter ut en plan yta eller skär in en ficka i den, eller flera ytor på samma kropp samtidigt (`targetFaces`), med indrag från kanten och hörnradie; den nya delen blir en skisskropp grupperad med kroppen, eller en egen fri kropp med `separate` |
-| `layerling_paint` | målar delar av en kropp i egna färger för flerfärgsutskrift (Måla): fyll en yta ända ut till dess skarpa kanter, en rund fläck eller en lasso ritad i en platt vy; sudda, rensa allt; sparas med kroppen och skrivs till en 3MF som målade ytor |
+| `layerling_paint` | målar delar av en kropp i egna färger för flerfärgsutskrift (Måla): fyll en yta ända ut till dess skarpa kanter, en rund fläck, ett penseldrag längs en bana, ett vågrätt band på en höjd, en lasso ritad i en platt vy eller fyll små vilsna luckor; sudda, rensa allt; sparas med kroppen och skrivs till en 3MF som målade ytor |
 | `layerling_support_rib` | ställer en tunn stödribba under den undre ytan på en del som skrivs ut lutad på en kant, med bryggor som är ett lager höga (Stödribba) |
 | `layerling_stencil_bridges` | håller fast delarna i en platta med genomskuren text som annars skulle falla ut, med bryggor grupperade med plattan, så breda och höga som ställts in (Schablonbryggor) |
-| `layerling_mate_faces` | för en yta på ett objekt mot en yta på ett annat, yta mot yta eller i jämnhöjd, eller lägger två runda ytor på samma axel |
+| `layerling_mate_faces` | för en yta på ett objekt mot en yta på ett annat, yta mot yta eller i jämnhöjd, lägger två runda ytor på samma axel eller flyttar en punkt (eller upp till tre punktpar) till målpunkter |
 | `layerling_open_group` | öppnar en grupp så att dess delar kan ändras var för sig, även en grupp inuti en öppen grupp |
 | `layerling_close_group` | stänger den igen (”Klar”) eller avbryter |
 | `layerling_add_to_group` | lägger lösa objekt i en grupp utan att öppna den |
@@ -126,9 +126,9 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_intersect_objects` | behåller bara det som objekten har gemensamt (Booleskt snitt) |
 | `layerling_hull_objects` | sveper in objekten i en enda konvex kropp, som med krympplast (Hölje) |
 | `layerling_cookie_cutter` | gör en pepparkaksform av objekten: en vägg med en skäregg och en kant runt den spegelvända konturen (Pepparkaksform) |
-| `layerling_flexi_joints` | skär upp en platt kropp i länkar med leder som skrivs ut på plats och svänger åt sidorna (Flexileder) |
+| `layerling_flexi_joints` | skär upp en platt kropp i länkar med leder som skrivs ut på plats och svänger åt sidorna eller viker sig upp och ned (Flexileder) |
 | `layerling_make_lid` | gör ett lock till en kropp som är öppen upptill: intryckt, utanpå eller platt, med den passning du väljer och magneter om du vill (Lock) |
-| `layerling_make_mold` | skapar en form eller en stans från ett original: en tvådelad form att gjuta i, en gjutlåda för silikon, en öppen form eller en stämpel och en matris för tunt material (Gjutform & stans) |
+| `layerling_make_mold` | skapar en form eller en stans från ett original: en tvådelad form att gjuta i (även i fyra delar, gjuten genom skarven, med vekhål), en gjutlåda för silikon, en tunn silikonhudform med sitt skal, en kärnform för ett kärl, två lådor att gjuta formhalvorna i, en öppen form eller en stämpel och en matris för tunt material; den svarar med vad som ska blandas (Gjutform & stans) |
 | `layerling_make_cable_channel` | drar en rund kanal för en kabel genom en kropp från en ingång till en utgång och letar själv upp vägen med mjuka böjar (Kabelkanal) |
 | `layerling_loft_sketches` | förenar två skisskroppar till en övergång från ena konturen till den andra (Lofta skisser) |
 | `layerling_separate_parts` | delar upp en form i dess lösa delar, en skisskropp i en kropp per kontur |

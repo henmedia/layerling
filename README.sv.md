@@ -43,7 +43,7 @@ Gratis, inget konto, inget att installera: öppna **https://layerling.com/** och
 - **Bygg som du är van vid** – dra former till byggplattan, gör dem till hål, gruppera, rikta in, fäst mot andra delar, Alt-dra för en kopia. Skriv in exakta mått och positioner när du behöver dem, lägg arbetsytan på valfri yta, sätt ner former på lutande ytor. Mappar håller ordning i en lång objektlista.
 - **Finputsa kanterna** – fasa eller runda av valfri kant, runda den konkavt och ändra eller ta bort den senare. Geometrin förblir exakt.
 - **Rita och forma** – skisser med exakta längder och vinklar, extruderade, roterade, svepta eller loftade till kroppar; ett foto spårat till linjer. Gröp ur en kropp till en jämn vägg, dela eller sträck den vid ett plan, förskjut, stansa, hölje, snitt.
-- **Delar som passar ihop** – gängor (metriska, UNC/UNF, G och NPT), skruvar, muttrar och gängade hål, hål för värmeinsatser och magneter, lock som snäpper eller låser fast, gångjärn som skrivs ut färdiga, kugghjul och GT2-remskivor samt en kontroll av spelrum innan du skriver ut.
+- **Delar som passar ihop** – gängor (metriska, UNC/UNF, G och NPT), skruvar, muttrar och gängade hål, hål för värmeinsatser och magneter, lock som snäpper eller låser fast, gångjärn som skrivs ut färdiga, kugghjul (inklusive snäckskruvar och globoidsnäckhjul), GT2-, V-spår- och linskivor (med valfria tryckringar eller kullagersäten) samt en kontroll av spelrum innan du skriver ut.
 - **Färdiga hjälpmedel** – över hundra former och verktyg: Gridfinity-lådor och bottenplattor, Raspberry Pi-kort och urtag för kontakter, fläktar, fjädrar, vaser, hålmönster och ytstrukturer, gjutformar, pepparkaksformar, flexifigurer, namnskyltar.
 - **Skriv ut med bra resultat** – fler än 230 skrivarplattor, flera plattor per design, markerade överhäng, en utskriftskontroll som hittar tunna väggar och svävande delar, stödribbor och färgmålning för flerfärgsutskrifter.
 - **Filer in, filer ut** – importera STL, OBJ, 3MF, STEP, SVG och DXF, och gör ett nedladdat nät till en exakt kropp. Exportera STL, 3MF och OBJ med färger, STEP, SVG, DXF och en ritning i skala 1:1 som PDF.
@@ -245,6 +245,8 @@ Sökrutan längst upp söker i hela servermappen, inte bara i den du står i. Va
 
 **Duplicera** i en designs meny skapar en kopia av den. På servern kopieras själva filen, bredvid originalet och under ett ledigt namn, med bild och allt – ingenting packas om, så kopian bär med sig exakt originalets geometri. I din webbläsare blir kopian en egen design, med samma former, samma historik och en egen förhandsgranskningsbild, och den tillhör ingen på servern.
 
+**Öppna en kopia** i samma meny gör detsamma och öppnar kopian direkt, för att prova något: originalet förblir som det var, vad du än gör i kopian.
+
 En design som ligger på servern sparar sig själv tillbaka dit, fem sekunder efter den senaste ändringen och när du lämnar redigeraren. Miniatyrbilder hamnar bredvid filerna i `.thumbnails`, och designernas beskrivningar också. Designer som bara finns i din webbläsare stannar där, orörda.
 
 Egna former som sparas på servern hamnar i en mapp vid namn `Custom shapes` överst i lagringen, en `.lyl` med sin bild var. layerling skapar den med den första sådana formen; den är en vanlig mapp, så den syns på startsidan och en form i den öppnas och sparas som vilken design som helst. Varken Node-rutten eller `store.php` behöver något extra för den.
@@ -346,7 +348,7 @@ Den fungerar mot en lokal utvecklingsserver. I produktionsbyggen och vid statisk
 2. Öppna en redigerarflik, t.ex. `http://127.0.0.1:3000/?editor=1` – eller låt bli: när ingen redigerare är öppen startar det första verktyget som behöver en webbläsaren med en redigerare (gäller inte en kopia på en NAS eller server; `LAYERLING_MCP_OPEN_EDITOR=0` stänger av det).
 3. Anslut din AI-klient enligt beskrivningen nedan. Den startar själv MCP-servern med `node scripts/layerling-mcp-server.mjs`.
 
-De huvudsakliga verktygsnamnen är `layerling_list_editors`, `layerling_read_scene`, `layerling_list_objects`, `layerling_create_shape`, `layerling_update_object`, `layerling_list_edges`, `layerling_apply_edge_treatment`, `layerling_hollow_object`, `layerling_make_lid`, `layerling_make_mold`, `layerling_offset_object`, `layerling_cut_out`, `layerling_punch`, `layerling_array_objects`, `layerling_set_section_view` och `layerling_capture_image`.
+De huvudsakliga verktygsnamnen är `layerling_list_editors`, `layerling_read_scene`, `layerling_list_objects`, `layerling_shape_settings`, `layerling_create_shape`, `layerling_update_object`, `layerling_list_edges`, `layerling_apply_edge_treatment`, `layerling_hollow_object`, `layerling_make_lid`, `layerling_make_mold`, `layerling_offset_object`, `layerling_cut_out`, `layerling_punch`, `layerling_array_objects`, `layerling_set_section_view` och `layerling_capture_image`.
 
 ### Claude Code
 
