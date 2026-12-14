@@ -302,6 +302,19 @@ describe("open and saved for an origin the operator listed (Discussion #2536)", 
     await settle();
     expect(frame.posted).toHaveLength(1);
   });
+
+  it("handles no more of the queued messages once the first one disposed the link (Antigravity, round 1 of #2677)", async () => {
+    const frame = framedEditor();
+    let heard = 0;
+    let link: ReturnType<typeof createEmbedHostLink> = null;
+    link = createEmbedHostLink(frame.self, () => { heard += 1; link?.dispose(); }, { allowedOrigins: async () => [CLASS] })!;
+    frame.deliver(introduction(), { origin: CLASS });
+    frame.deliver(introduction({ name: "Second" }), { origin: CLASS });
+    await settle();
+    // Only the hello went out, and the first queued introduction was heard: nothing after the dispose.
+    expect(heard).toBe(1);
+    expect(frame.posted.filter((entry) => entry.message.type === "layerling:ready")).toHaveLength(1);
+  });
 });
 
 describe("the operator's list of host origins", () => {

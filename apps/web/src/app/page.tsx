@@ -1499,6 +1499,7 @@ export default function Home() {
   const embedHostLinkRef = useRef<EmbedHostLink | null>(null);
   const [embedHost, setEmbedHost] = useState<EmbedHost | null>(null);
   const openForEmbedHostRef = useRef<(request: EmbedHostOpenRequest) => void>(() => undefined);
+  const embedHostOpeningRef = useRef(false);
   useEffect(() => {
     const link = createEmbedHostLink(window, setEmbedHost, {
       // Asked only when framed: a page in its own tab never makes this request.
@@ -2770,7 +2771,9 @@ export default function Home() {
    */
   openForEmbedHostRef.current = (request) => {
     void (async () => {
-      if (openingSharedKey !== null) return;
+      // One request at a time from the first line on: openingSharedKey is set only after the listing has come back.
+      if (openingSharedKey !== null || embedHostOpeningRef.current) return;
+      embedHostOpeningRef.current = true;
       try {
         const query = request.folder ? `?path=${encodeURIComponent(request.folder)}` : "";
         const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}${query}`, { cache: "no-store" });
@@ -2786,6 +2789,8 @@ export default function Home() {
         await openSharedProject({ ...found, path: found.path ?? request.folder });
       } catch {
         setDashboardNotice(t("notice.openSharedFailed"));
+      } finally {
+        embedHostOpeningRef.current = false;
       }
     })();
   };

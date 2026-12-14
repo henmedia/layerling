@@ -223,6 +223,8 @@ export function createEmbedHostLink(
   const featuresFor = (origin: string): readonly EmbedHostFeature[] => (allowedOrigin(origin) ? EMBED_HOST_FEATURES : []);
 
   const handle = (event: MessageEvent) => {
+    // Messages that waited for the server's answer are not handled after dispose().
+    if (disposed) return;
     const host = parseHostMessage(event.data);
     if (host) {
       current = { host, origin: event.origin };
