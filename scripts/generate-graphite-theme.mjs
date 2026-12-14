@@ -127,26 +127,58 @@ function stripComments(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, "");
 }
 
+function skipCommentOrString(css, cursor) {
+  if (css.startsWith("/*", cursor)) {
+    const end = css.indexOf("*/", cursor + 2);
+    return end < 0 ? css.length : end + 2;
+  }
+  const quote = css[cursor];
+  if (quote === '"' || quote === "'") {
+    let i = cursor + 1;
+    while (i < css.length) {
+      if (css[i] === "\\") i += 2;
+      else if (css[i] === quote) return i + 1;
+      else i += 1;
+    }
+    return css.length;
+  }
+  return -1;
+}
+
 /** Top-level blocks of a stylesheet: [prelude, body] pairs. */
 function blocks(css) {
   const result = [];
   let index = 0;
   while (index < css.length) {
-    const open = css.indexOf("{", index);
+    let open = -1;
+    let scan = index;
+    while (scan < css.length) {
+      const next = skipCommentOrString(css, scan);
+      if (next >= 0) {
+        scan = next;
+        continue;
+      }
+      if (css[scan] === "{") {
+        open = scan;
+        break;
+      }
+      scan += 1;
+    }
     if (open < 0) break;
     const prelude = stripComments(css.slice(index, open)).trim();
     let depth = 1;
     let cursor = open + 1;
     while (depth > 0 && cursor < css.length) {
-      if (css.startsWith("/*", cursor)) {
-        cursor = css.indexOf("*/", cursor) + 2;
+      const next = skipCommentOrString(css, cursor);
+      if (next >= 0) {
+        cursor = next;
         continue;
       }
       if (css[cursor] === "{") depth += 1;
       else if (css[cursor] === "}") depth -= 1;
       cursor += 1;
     }
-    result.push([prelude, css.slice(open + 1, cursor - 1)]);
+    result.push([prelude, css.slice(open + 1, depth === 0 ? cursor - 1 : cursor)]);
     index = cursor;
   }
   return result;
@@ -205,7 +237,7 @@ function oneLine(text) {
 function transform(css, excludedPrefix = LIGHT_PREFIX, rewriteSelector = graphiteSelector, toGrey = graphiteGrey) {
   const out = [];
   for (const [prelude, body] of blocks(css)) {
-    if (prelude.startsWith("@media") || prelude.startsWith("@supports")) {
+    if (prelude.startsWith("@media") || prelude.startsWith("@supports") || prelude.startsWith("@container")) {
       const inner = transform(body, excludedPrefix, rewriteSelector, toGrey);
       if (inner.length) out.push(`${oneLine(prelude)}{${inner.join("")}}`);
       continue;
