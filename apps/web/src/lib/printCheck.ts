@@ -80,7 +80,8 @@ export function printCheckMinimumWall(nozzle: number) {
 
 export function normalizePrintCheckOptions(given: Partial<PrintCheckOptions> = {}): PrintCheckOptions {
   const [min, max] = PRINT_CHECK_NOZZLE_LIMITS;
-  const nozzle = typeof given.nozzle === "number" ? given.nozzle : typeof given.nozzle === "string" && given.nozzle.trim() !== "" ? Number(given.nozzle) : Number.NaN;
+  const rawNozzle: unknown = given.nozzle;
+  const nozzle = typeof rawNozzle === "number" ? rawNozzle : typeof rawNozzle === "string" && rawNozzle.trim() !== "" ? Number(rawNozzle) : Number.NaN;
   return {
     nozzle: Number.isFinite(nozzle) ? Math.min(max, Math.max(min, nozzle)) : PRINT_CHECK_DEFAULT_NOZZLE_MM,
     overhangAngle: normalizeOverhangAngle(given.overhangAngle, DEFAULT_OVERHANG_ANGLE),

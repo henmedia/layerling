@@ -1527,14 +1527,14 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
       } else if (stroke.mode === "circle") {
         const point = new THREE.Vector3(...stroke.point!).multiply(stretch);
         const normal = new THREE.Vector3(...stroke.normal!).divide(stretch).normalize();
-        const seed = seedFace(mesh, normals, point, normal, reachFor(box), inside);
+        const seed = seedFace(mesh, normals, point, normal, reachFor(box!), inside);
         if (seed >= 0) {
           const limit = Math.cos(THREE.MathUtils.degToRad(PAINT_CIRCLE_TURN));
           const facing = (face: number) => normals[face * 3] * normal.x + normals[face * 3 + 1] * normal.y + normals[face * 3 + 2] * normal.z >= limit;
           region = spread(mesh, closed ? faceNeighbours(mesh, inside) : neighboursOf(), seed, (_, to) => inside![to] === 1 && facing(to));
         }
       } else if (stroke.mode === "brush") {
-        region = brushRegion(mesh, normals, inside, stroke, stretch, reachFor(box), closed);
+        region = brushRegion(mesh, normals, inside, stroke, stretch, reachFor(box!), closed);
       } else {
         const eye = stroke.perspective ? new THREE.Vector3(...stroke.origin!).multiply(stretch) : null;
         const look = new THREE.Vector3(...stroke.forward!).multiply(stretch).normalize();
