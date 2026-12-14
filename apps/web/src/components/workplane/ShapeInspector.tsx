@@ -13719,7 +13719,13 @@ export function RangeProperty({
   };
   const position = ((sliderValue - controlMin) / Math.max(Number.EPSILON, controlMax - controlMin)) * 100;
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(ROTATION_PROPERTY_IDS.has(id) ? String(Number(controlValue.toFixed(2))) : formatPropertyNumber(controlValue, accuracy, controlStep));
+  const [draft, setDraftState] = useState(ROTATION_PROPERTY_IDS.has(id) ? String(Number(controlValue.toFixed(2))) : formatPropertyNumber(controlValue, accuracy, controlStep));
+  // Kept in step with `draft` synchronously so rapid wheel/arrow steps and batched blur commits never read a stale render value.
+  const draftRef = useRef(draft);
+  const setDraft = (next: string) => {
+    draftRef.current = next;
+    setDraftState(next);
+  };
   const unit = isLength ? lengthDisplayUnit(workspace).label : ROTATION_PROPERTY_IDS.has(id) ? "°" : null;
   // Inches read as fractions (1⅝), like similar tools; the slider and typed decimals stay exact.
   // An angle keeps two decimals (11.25 stays 11.25, #552); the other whole-step fields show whole numbers.
@@ -13735,24 +13741,25 @@ export function RangeProperty({
   // Escape leaves the field: its blur runs at once, with the text typed still in this render's draft, and must not hand it on.
   const cancelledRef = useRef(false);
   const commitDraft = () => {
+    const currentDraft = draftRef.current;
     // Leaving the field untouched keeps the exact value, not its rounded reading - and its formula.
-    if (draft === (openedWithRef.current ?? formatShown(controlValue))) {
+    if (currentDraft === (openedWithRef.current ?? formatShown(controlValue))) {
       setEditing(false);
       holdInteraction(false);
       return;
     }
     // Only the sizes card of several parts hands `onPercent`; there every size field takes a share (Antigravity, round 31:
     // "150%" in the wall of several tubes did nothing).
-    if (onPercent && draft.trim().endsWith("%")) {
-      const percent = parseMeasurementInput(draft.trim().slice(0, -1).trim());
+    if (onPercent && currentDraft.trim().endsWith("%")) {
+      const percent = parseMeasurementInput(currentDraft.trim().slice(0, -1).trim());
       if (Number.isFinite(percent) && percent > 0) onPercent(percent);
       setEditing(false);
       holdInteraction(false);
       return;
     }
     const next = RELATIVE_SIZE_PROPERTY_IDS.has(id)
-      ? resolveMeasurementInput(draft, controlValue)
-      : parseMeasurementInput(draft);
+      ? resolveMeasurementInput(currentDraft, controlValue)
+      : parseMeasurementInput(currentDraft);
     // Something that is no number changes nothing, and keeps the calculation the value was set from (Antigravity, round 21):
     // it set the shown value again and cleared the formula. With different values the shown one is only the first part's.
     const nextModelValue = Number.isFinite(next) ? toModelValue(acrossGap(next, controlValue)) : Number.NaN;
@@ -13762,7 +13769,7 @@ export function RangeProperty({
       return;
     }
     // The formula rides along with the value it set, in the same change; a plain number clears it.
-    onFormula?.(formulaToRemember(draft));
+    onFormula?.(formulaToRemember(currentDraft));
     // A size typed beyond the slider stops where a typed position does (100 m, #425): only a guard against a typo such as 1e9.
     onChange(fullTurn ? signedDegrees(nextModelValue) : freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, min, maxTyped));
     onFormula?.(undefined);
@@ -13804,7 +13811,7 @@ export function RangeProperty({
   // In a size or position field Shift steps by the snap grid; with the grid off it stays ten steps.
   const stepFieldValue = (direction: 1 | -1, modifiers: { shift: boolean; ctrl: boolean; alt: boolean }) => {
     const base = wheelBaseStep(controlMin, controlMax, controlStep, unit === "in");
-    const parsed = parseMeasurementInput(draft);
+    const parsed = parseMeasurementInput(draftRef.current);
     // A step needs a number to start from; an empty field of different values has none.
     if (mixed && !Number.isFinite(parsed)) return;
     const current = Number.isFinite(parsed) ? parsed : controlValue;
