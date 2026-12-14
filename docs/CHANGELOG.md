@@ -8,6 +8,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Text and name tag: type letter sizes up to 400 mm:** The **Letter size** slider stays at 60 mm for fine control, while larger letters up to 400 mm can now be typed directly into the field (straight text, curved text, and name tags; **Finished width** on name tags follows up to 400 mm letters as well). Guide chapter 8 updated in all 27 languages.
 
+### Fixes
+
+- **OBJ of layerling keeps bodies of one colour apart when read again (#2489):** Importing an OBJ that layerling wrote itself now separates triangles by their `o` object as well as by colour, so bodies of the same colour (for instance exported with "Keep overlapping bodies as they are") come back as separate bodies with their object names instead of being joined into one. Multi-colour `o` bodies still split by colour, foreign OBJ files without layerling's header read unchanged, the vertex colour limit still counts distinct colours, and files with more than 1,000 `o` parts fall back to colour splitting.
+
 ## 1.201.0
 
 ### Shapes and tools

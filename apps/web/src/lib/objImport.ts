@@ -174,11 +174,12 @@ function importedObjShapeFromTriangles(
   };
 }
 
-/** Ein Teil der Datei: alle Dreiecke einer Farbe oder eines Materials. */
+/** Ein Teil der Datei: alle Dreiecke einer Farbe oder eines Materials (bei eigenen OBJs auch je `o`-Koerper). */
 type ObjPart = {
   key: string;
   color?: string;
   material?: string;
+  objectName?: string;
   positions: number[];
   normals: number[];
   completeNormals: boolean;
@@ -240,21 +241,39 @@ export const MAX_OBJ_VERTEX_COLOR_PARTS = 64;
  */
 export const MAX_OBJ_MATERIAL_PARTS = 1000;
 
+/**
+ * Bodies from `o` objects in a layerling OBJ at most: above it the file is read again without `o` splitting,
+ * falling back to colour parts as before (#2489).
+ */
+export const MAX_OBJ_OBJECT_PARTS = 1000;
+
 class ObjVertexColorOverflow extends Error {}
 class ObjMaterialOverflow extends Error {}
+class ObjObjectOverflow extends Error {}
 
 /**
  * Liest die Dreiecke einer OBJ und ordnet sie nach Farbe: Eckpunktfarben
  * (`v x y z r g b`, so schreibt layerling selbst) gehen vor, sonst das
- * Material aus `usemtl`. Ohne beides bleibt alles ein Teil.
+ * Material aus `usemtl`. Ohne beides bleibt alles ein Teil. Bei einer von
+ * layerling selbst geschriebenen Datei trennt zusaetzlich jede `o`-Zeile die
+ * Koerper, damit auch gleichfarbige Koerper getrennt bleiben (#2489).
  */
-function parseObjParts(source: string, materialColors: ReadonlyMap<string, string>, legacyAxes = false, ignoreVertexColors = false, ignoreMaterials = false) {
+function parseObjParts(
+  source: string,
+  materialColors: ReadonlyMap<string, string>,
+  legacyAxes = false,
+  ignoreVertexColors = false,
+  ignoreMaterials = false,
+  ignoreObjects = false,
+) {
+  const layerlingObj = isLayerlingObj(source);
+  const splitByObject = layerlingObj && !ignoreObjects;
   // Nur sehr alte Exporte waren Z-oben und sagen das im Kopf. Seit 1.0.0
   // schreibt layerling Y-oben wie jedes OBJ-Programm; die erkannte Kopfzeile
   // allein drehte die eigene Datei beim Wiedereinlesen auf die Seite.
   // `legacyAxes` haelt diese alte Lesart fuer Projekte, die ihr Netz aus der
   // mitgespeicherten Datei neu bauen - sonst kippte dort ein Koerper um.
-  const layerlingZUpExport = isLayerlingObj(source) && (legacyAxes || /^\uFEFF?#.*\bZ-up\b/m.test(source));
+  const layerlingZUpExport = layerlingObj && (legacyAxes || /^\uFEFF?#.*\bZ-up\b/m.test(source));
   // Tinkercad writes its OBJ with Z up and says so in the first line (#599). A project that stored
   // such a file never rebuilds it from the file (see `importedShapesFromObj`), so `legacyAxes`
   // leaves it alone.
@@ -263,10 +282,12 @@ function parseObjParts(source: string, materialColors: ReadonlyMap<string, strin
   const vertexColors: Array<string | undefined> = [];
   const normals: THREE.Vector3[] = [];
   const parts = new Map<string, ObjPart>();
+  const seenVertexColors = new Set<string>();
+  const seenMaterials = new Set<string>();
   let material: string | undefined;
+  let objectIndex = 0;
+  let objectName: string | undefined;
   let faceCount = 0;
-  let vertexColorParts = 0;
-  let materialParts = 0;
 
   // Line by line off the text itself: split into lines first, a file of a million lines was a million texts more
   // at once, on top of the file.
@@ -299,6 +320,14 @@ function parseObjParts(source: string, materialColors: ReadonlyMap<string, strin
       return;
     }
 
+    if (keyword === "o") {
+      if (splitByObject) {
+        objectIndex += 1;
+        objectName = fields.slice(1).join(" ") || undefined;
+      }
+      return;
+    }
+
     if (keyword === "usemtl") {
       material = fields.slice(1).join(" ") || undefined;
       return;
@@ -322,15 +351,24 @@ function parseObjParts(source: string, materialColors: ReadonlyMap<string, strin
 
     const vertexColor = vertexColors[refs[0].vertexIndex];
     const faceMaterial = ignoreMaterials ? undefined : material;
-    const key = vertexColor ? `rgb:${vertexColor}` : faceMaterial !== undefined ? `mtl:${faceMaterial}` : "";
+    const colorKey = vertexColor ? `rgb:${vertexColor}` : faceMaterial !== undefined ? `mtl:${faceMaterial}` : "";
+    const key = splitByObject ? `obj:${objectIndex}:${colorKey}` : colorKey;
     let part = parts.get(key);
     if (!part) {
-      if (vertexColor && (vertexColorParts += 1) > MAX_OBJ_VERTEX_COLOR_PARTS) throw new ObjVertexColorOverflow();
-      if (!vertexColor && faceMaterial !== undefined && (materialParts += 1) > MAX_OBJ_MATERIAL_PARTS) throw new ObjMaterialOverflow();
+      if (vertexColor && !seenVertexColors.has(vertexColor)) {
+        seenVertexColors.add(vertexColor);
+        if (seenVertexColors.size > MAX_OBJ_VERTEX_COLOR_PARTS) throw new ObjVertexColorOverflow();
+      }
+      if (!vertexColor && faceMaterial !== undefined && !seenMaterials.has(faceMaterial)) {
+        seenMaterials.add(faceMaterial);
+        if (seenMaterials.size > MAX_OBJ_MATERIAL_PARTS) throw new ObjMaterialOverflow();
+      }
+      if (splitByObject && parts.size + 1 > MAX_OBJ_OBJECT_PARTS) throw new ObjObjectOverflow();
       part = {
         key,
         color: vertexColor ?? (faceMaterial !== undefined ? materialColors.get(faceMaterial) ?? colorFromMaterialName(faceMaterial) : undefined),
         material: vertexColor ? undefined : faceMaterial,
+        objectName: splitByObject ? objectName : undefined,
         positions: [],
         normals: [],
         completeNormals: true,
@@ -380,12 +418,17 @@ function parseObjParts(source: string, materialColors: ReadonlyMap<string, strin
 function parseObjPartsLimited(source: string, materialColors: ReadonlyMap<string, string>, legacyAxes = false) {
   let ignoreVertexColors = false;
   let ignoreMaterials = false;
+  let ignoreObjects = false;
   for (;;) {
     try {
-      return { parts: parseObjParts(source, materialColors, legacyAxes, ignoreVertexColors, ignoreMaterials), droppedVertexColors: ignoreVertexColors || ignoreMaterials };
+      return {
+        parts: parseObjParts(source, materialColors, legacyAxes, ignoreVertexColors, ignoreMaterials, ignoreObjects),
+        droppedVertexColors: ignoreVertexColors || ignoreMaterials,
+      };
     } catch (error) {
       if (error instanceof ObjVertexColorOverflow && !ignoreVertexColors) ignoreVertexColors = true;
       else if (error instanceof ObjMaterialOverflow && !ignoreMaterials) ignoreMaterials = true;
+      else if (error instanceof ObjObjectOverflow && !ignoreObjects) ignoreObjects = true;
       else throw error;
     }
   }
@@ -470,14 +513,34 @@ export function importedShapesFromObj(fileName: string, source: string, mtlSourc
   }
 
   // The parts are named after the file as one body would be; that body itself is not built.
+  const rawLabels = parts.map((part) => {
+    const materialLabel = part.material && !colorFromMaterialName(part.material) ? part.material : undefined;
+    const objectLabel = part.objectName;
+    if (objectLabel && materialLabel && materialLabel !== objectLabel) return `${objectLabel} ${materialLabel}`;
+    return objectLabel ?? materialLabel;
+  });
+  const labelCounts = new Map<string, number>();
+  rawLabels.forEach((label) => {
+    if (label) labelCounts.set(label, (labelCounts.get(label) ?? 0) + 1);
+  });
+  const labelSeen = new Map<string, number>();
   const shapes = placeColoredParts(
     objShapeName(fileName),
-    parts.map((part) => ({
-      color: part.color,
-      label: part.material && !colorFromMaterialName(part.material) ? part.material : undefined,
-      positions: part.positions,
-      normals: partNormals(part),
-    })),
+    parts.map((part, index) => {
+      const raw = rawLabels[index];
+      let label = raw;
+      if (raw && (labelCounts.get(raw) ?? 0) > 1) {
+        const next = (labelSeen.get(raw) ?? 0) + 1;
+        labelSeen.set(raw, next);
+        label = `${raw} ${next}`;
+      }
+      return {
+        color: part.color,
+        label,
+        positions: part.positions,
+        normals: partNormals(part),
+      };
+    }),
     (positions, normals) => importedObjShapeFromTriangles(fileName, positions, normals),
     placement,
   );

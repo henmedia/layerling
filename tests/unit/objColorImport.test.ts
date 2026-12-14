@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
-import { exportMeshesToObj, type ObjExportMesh } from "@/lib/objExport";
-import { importedShapeFromObj, importedShapesFromObj, MAX_OBJ_VERTEX_COLOR_PARTS, parseMtlColors } from "@/lib/objImport";
+import { exportMeshesToObj, exportMeshesToObjBytes, type ObjExportMesh } from "@/lib/objExport";
+import { importedShapeFromObj, importedShapesFromObj, MAX_OBJ_OBJECT_PARTS, MAX_OBJ_VERTEX_COLOR_PARTS, parseMtlColors } from "@/lib/objImport";
 
 /** Ein Quader als Netz in layerlings Koordinaten (Y oben). */
 function box(name: string, color: string | undefined, [cx, cy, cz]: [number, number, number], [w, h, d]: [number, number, number]): ObjExportMesh {
@@ -197,5 +197,103 @@ describe("OBJ with a colour on every point (#351)", () => {
     const result = importedShapesFromObj("limit.obj", lines.join("\n"));
     expect(result.droppedVertexColors).toBe(false);
     expect(result.shapes).toHaveLength(MAX_OBJ_VERTEX_COLOR_PARTS);
+  });
+});
+
+describe("layerling OBJ keeps o bodies apart (#2489)", () => {
+  it("keeps bodies of the same colour apart on round trip and joins them when the layerling header is absent", () => {
+    const bytes = exportMeshesToObjBytes([
+      box("Left", "#e8590c", [0, 0, 0], [20, 10, 10]),
+      box("Overlap", "#e8590c", [10, 0, 0], [20, 10, 10]),
+      box("Accent", "#0098c7", [0, 10, 0], [10, 5, 10]),
+    ]);
+    const text = new TextDecoder().decode(bytes);
+    const own = importedShapesFromObj("parts.obj", text);
+    expect(own.split).toBe(true);
+    expect(own.droppedVertexColors).toBe(false);
+    expect(own.shapes).toHaveLength(3);
+    expect(own.shapes.map((shape) => shape.color)).toEqual(["#e8590c", "#e8590c", "#0098c7"]);
+    expect(own.shapes.map((shape) => shape.name)).toEqual(["parts Left", "parts Overlap", "parts Accent"]);
+    expect(own.shapes.every((shape) => shape.importedMesh?.triangleCount === 12)).toBe(true);
+    expect(own.shapes.every((shape) => shape.importedMesh?.sourceFormat === "json")).toBe(true);
+    expect(own.shapes[1].x - own.shapes[0].x).toBeCloseTo(10, 6);
+    expect((own.shapes[2].elevation ?? 0) - (own.shapes[0].elevation ?? 0)).toBeCloseTo(10, 6);
+
+    // Without the layerling header it is a foreign file: bodies of one colour still join by colour.
+    const foreign = importedShapesFromObj("parts.obj", text.replace(/^# Layerling OBJ export\r?\n/, ""));
+    expect(foreign.split).toBe(true);
+    expect(foreign.shapes).toHaveLength(2);
+    expect(foreign.shapes.map((shape) => shape.color)).toEqual(["#e8590c", "#0098c7"]);
+    expect(foreign.shapes[0].importedMesh?.triangleCount).toBe(24);
+    expect(foreign.shapes[1].importedMesh?.triangleCount).toBe(12);
+  });
+
+  it("disambiguates repeated o names and still splits a multi-colour o body by colour", () => {
+    const painted = box("Painted", "#ff0000", [0, 0, 0], [10, 10, 10]);
+    // Bottom quad (faces 0..1) uses the four bottom vertices; top quad (faces 2..3) uses the four top vertices.
+    painted.faceColors = painted.faces.map((_, index) => (index < 2 ? "#ff0000" : "#0000ff"));
+    const text = exportMeshesToObj([
+      painted,
+      box("Box", "#ff0000", [20, 0, 0], [10, 10, 10]),
+      box("Box", "#ff0000", [40, 0, 0], [10, 10, 10]),
+    ]);
+    const result = importedShapesFromObj("mix.obj", text);
+    expect(result.shapes).toHaveLength(4);
+    expect(result.shapes.map((shape) => shape.color)).toEqual(["#ff0000", "#0000ff", "#ff0000", "#ff0000"]);
+    expect(result.shapes.map((shape) => shape.name)).toEqual(["mix Painted 1", "mix Painted 2", "mix Box 1", "mix Box 2"]);
+  });
+
+  it("keeps faces before the first o in object 0, separate from the first o", () => {
+    const text = [
+      "# Layerling OBJ export",
+      "# Z-up, millimetres",
+      "v 0 0 0 1 0 0", "v 2 0 0 1 0 0", "v 0 0 2 1 0 0",
+      "f 1 2 3",
+      "o After",
+      "v 10 0 0 1 0 0", "v 12 0 0 1 0 0", "v 10 0 2 1 0 0",
+      "f 4 5 6",
+    ].join("\n");
+    const result = importedShapesFromObj("before.obj", text);
+    expect(result.shapes).toHaveLength(2);
+    expect(result.shapes.map((shape) => shape.name)).toEqual(["before 1", "before After"]);
+  });
+
+  it("counts distinct colours, not bodies, against the vertex colour limit", () => {
+    const lines = ["# Layerling OBJ export", "# Z-up, millimetres"];
+    const count = MAX_OBJ_VERTEX_COLOR_PARTS + 20;
+    for (let index = 0; index < count; index += 1) {
+      const base = index * 3 + 1;
+      lines.push(
+        `o body_${index}`,
+        `v ${index * 2} 0 0 1 0 0`,
+        `v ${index * 2 + 1} 0 0 1 0 0`,
+        `v ${index * 2} 0 1 1 0 0`,
+        `f ${base} ${base + 1} ${base + 2}`,
+      );
+    }
+    const result = importedShapesFromObj("many-same.obj", lines.join("\n"));
+    expect(result.droppedVertexColors).toBe(false);
+    expect(result.shapes).toHaveLength(count);
+  });
+
+  it("falls back to colour parts when a layerling OBJ exceeds MAX_OBJ_OBJECT_PARTS", () => {
+    const lines = ["# Layerling OBJ export", "# Z-up, millimetres"];
+    const count = MAX_OBJ_OBJECT_PARTS + 1;
+    for (let index = 0; index < count; index += 1) {
+      const base = index * 3 + 1;
+      const rgb = index % 2 === 0 ? "1 0 0" : "0 0 1";
+      lines.push(
+        `o part_${index}`,
+        `v ${index * 2} 0 0 ${rgb}`,
+        `v ${index * 2 + 1} 0 0 ${rgb}`,
+        `v ${index * 2} 0 1 ${rgb}`,
+        `f ${base} ${base + 1} ${base + 2}`,
+      );
+    }
+    const result = importedShapesFromObj("too-many-o.obj", lines.join("\n"));
+    expect(result.droppedVertexColors).toBe(false);
+    expect(result.split).toBe(true);
+    expect(result.shapes).toHaveLength(2);
+    expect(result.shapes.map((shape) => shape.color)).toEqual(["#ff0000", "#0000ff"]);
   });
 });
