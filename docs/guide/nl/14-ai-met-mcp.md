@@ -79,7 +79,7 @@ De uitgebreide instructies voor alle drie staan in de [README op GitHub](https:/
 
 Een kopie die je zelf host, kan een AI-client via het netwerk zijn geopende editors laten besturen. Standaard staat dat uit, omdat wie de brug kan besturen de geopende ontwerpen kan lezen en wijzigen. Zet op de server `LAYERLING_MCP_REMOTE` op `true` en `LAYERLING_MCP_TOKEN` op een geheim van minstens 16 tekens (voor de Docker-image in `environment:` van het compose-bestand; opnieuw bouwen is niet nodig). Open een editortabblad van die kopie en laat het open, en geef de MCP-client het adres en hetzelfde token: `LAYERLING_URL=http://nas:3000` en `LAYERLING_MCP_TOKEN=<the token>`.
 
-Alleen een client met het token kan de editors opsommen of besturen. De editorpagina's hebben er geen nodig, maar ze tellen alleen mee onder een adres of naam die alleen je eigen netwerk kan gebruiken (een IP-adres, een naam zonder punt, of een die eindigt op `.local` of `.lan`); een echt domein achter een reverse proxy zet je in `LAYERLING_MCP_ALLOWED_HOSTS`. Gebruik het op een netwerk dat je vertrouwt, en HTTPS daarbuiten. De README heeft de details.
+Alleen een client met het token kan de editors opsommen of besturen. De editorpagina's hebben er geen nodig, maar ze tellen alleen mee onder een adres of naam die alleen je eigen netwerk kan gebruiken (een IP-adres, een naam zonder punt, of een die eindigt op `.local`, `.lan`, `.home`, `.internal`, `.localdomain`, `.home.arpa` of `.localhost`); een echt domein achter een reverse proxy zet je in `LAYERLING_MCP_ALLOWED_HOSTS`. Gebruik het op een netwerk dat je vertrouwt, en HTTPS daarbuiten. De README heeft de details.
 
 ## Wat de AI kan
 
@@ -111,11 +111,11 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_thread_insert` | maakt het gat voor een inzetbare schroefdraadbus die met warmte wordt ingedrukt (M2 tot M8, 1/4-20 of een eigen maat) in een plat vlak of de buitenwand van een cilinder of buis, nadat is gecontroleerd of de wand naast het gat en de diepte erachter genoeg zijn; het gat blijft een gat, gegroepeerd met het lichaam |
 | `layerling_magnet_pocket` | maakt een kamer voor een ronde magneet (2 × 1 tot 12 × 3 mm of eigen maat) met een smaller lijmputje eronder in een plat vlak of de buitenwand van een cilinder of buis, na dezelfde controle, en dezelfde kamer ertegenover in het deel dat daar aanligt; elk blijft een gat, gegroepeerd met zijn deel |
 | `layerling_sweep_sketch` | trekt een rechthoekige of ronde dwarsdoorsnede langs een pad van punten als één exact lichaam; een gesloten pad geeft een ring |
-| `layerling_push_face` | trekt een plat vlak naar buiten of snijdt er een kamer in, of meerdere vlakken van één lichaam tegelijk (`targetFaces`), met inspringing vanaf de rand en hoekradius; het nieuwe deel is een schetslichaam, gegroepeerd met het lichaam |
-| `layerling_paint` | beschildert delen van een lichaam in eigen kleuren om in meerdere kleuren te printen (Beschilderen): een vlak vullen tot aan de scherpe randen, een ronde vlek of een lasso in een vlakke weergave; gummen, alles verwijderen; met het lichaam opgeslagen en in een 3MF als beschilderde vlakken geschreven |
+| `layerling_push_face` | trekt een plat vlak naar buiten of snijdt er een kamer in, of meerdere vlakken van één lichaam tegelijk (`targetFaces`), met inspringing vanaf de rand en hoekradius; het nieuwe deel is een schetslichaam, gegroepeerd met het lichaam, of een eigen los lichaam met `separate` |
+| `layerling_paint` | beschildert delen van een lichaam in eigen kleuren om in meerdere kleuren te printen (Beschilderen): een vlak vullen tot aan de scherpe randen, een ronde vlek, een penseelstreek langs een pad, een horizontale band op een hoogte, een lasso in een vlakke weergave of kleine losse vlekjes opvullen; gummen, alles verwijderen; met het lichaam opgeslagen en in een 3MF als beschilderde vlakken geschreven |
 | `layerling_support_rib` | zet een dunne steunrib onder het onderste vlak van een onderdeel dat schuin op een rand wordt geprint, met bruggen van één laag hoog (Steunrib) |
 | `layerling_stencil_bridges` | houdt de delen van een plaat met tekst erdoor die eruit zouden vallen vast met bruggen, gegroepeerd met de plaat, zo breed en hoog als opgegeven (Stencilbruggen) |
-| `layerling_mate_faces` | brengt een vlak van het ene object tegen een vlak van een ander, vlak tegen vlak of gelijk |
+| `layerling_mate_faces` | brengt een vlak van het ene object tegen een vlak van een ander, vlak tegen vlak of gelijk, zet twee ronde vlakken op één as, of verplaatst een punt (of tot drie puntenparen) op doelpunten |
 | `layerling_open_group` | opent een groep zodat de onderdelen een voor een kunnen worden gewijzigd, ook een groep binnen een geopende groep |
 | `layerling_close_group` | sluit hem weer ("Klaar") of annuleert |
 | `layerling_add_to_group` | legt losse objecten in een groep zonder die te openen |
@@ -125,12 +125,12 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_boolean_cut` | snijdt lichamen met gaten |
 | `layerling_intersect_objects` | houdt alleen over wat de objecten gemeen hebben (doorsnijding) |
 | `layerling_hull_objects` | verpakt de objecten in één bol lichaam, alsof ze gekrompen zijn in folie (omhulsel) |
-| `layerling_cookie_cutter` | makes a cookie cutter from the objects: a wall and a rim round the outline (Cookie cutter) |
-| `layerling_flexi_joints` | cuts a flat body into links with joints printed in place that swing to the sides (Flexi joints) |
-| `layerling_make_lid` | makes a lid for a body open at the top: pushed in, over the top or flat, with the fit you choose and magnets if you like (Lid) |
-| `layerling_make_mold` | makes a mold or a die from a master: a two-part mold to cast in, a silicone pour box, an open mold, or a stamp and die for sheet (Mold & die) |
-| `layerling_make_cable_channel` | runs a round channel for a cable through a body from an entry to an exit, finding the way itself with gentle bends (Cable channel) |
-| `layerling_loft_sketches` | joins two sketch bodies into a loft from one outline to the other (Loft sketches) |
+| `layerling_cookie_cutter` | maakt een uitsteekvorm van de objecten: een wand met snijrand en een rand rond de gespiegelde omtrek (Koekjesvormer) |
+| `layerling_flexi_joints` | snijdt een plat lichaam in schakels met ter plekke geprinte scharnieren die zijwaarts bewegen of op en neer klappen (Flexi-scharnieren) |
+| `layerling_make_lid` | maakt een deksel voor een lichaam dat bovenaan open is: ingedrukt, eroverheen of plat, met de gekozen passing en desgewenst magneten (Deksel) |
+| `layerling_make_mold` | maakt een gietmal of stans van een origineel: een tweedelige mal om in te gieten (ook in vier delen, gegoten door de naad, met een lontgat), een siliconen gietkist, een dunne siliconen huidmal met steunkap, een kernmal voor een pot, twee bakken om malhelften in te gieten, een open mal, of een stempel en matrijs voor dun materiaal; antwoordt met wat je moet mengen (Gietmal & stans) |
+| `layerling_make_cable_channel` | legt een rond kanaal voor een kabel door een lichaam van een ingang naar een uitgang en vindt zelf de weg met zachte bochten (Kabelkanaal) |
+| `layerling_loft_sketches` | verbindt twee schetslichamen tot een overgang van de ene omtrek naar de andere (Schetsen verbinden) |
 | `layerling_separate_parts` | splitst een vorm in zijn losse delen, een schetslichaam in één lichaam per omtrek |
 | `layerling_split_objects` | snijdt lichamen of gaten met een vlak in tweeën |
 | `layerling_list_edges` | somt de echte CAD-randen van een object op |

@@ -74,7 +74,7 @@ Begin of eindig een streek bij een open uiteinde om die lijn voort te zetten, zo
 > De streek houdt zich niet aan het raster, zodat hij je hand volgt. Een punt dat je daarna sleept klikt er wel op vast, tenzij {{ui:inspector.snapGrid}} uit staat.
 :::
 
-> De cijfers kiezen een gereedschap zolang er geen lijn wordt getekend; terwijl dat wel gebeurt, zijn ze de lengte ervan (zie hieronder). Met {{ui:sketch.select}} en lijnen of punten geselecteerd veranderen dezelfde toetsen die in plaats daarvan: [[1]] maakt lijnen recht en punten hoeken, [[2]] verandert lijnen in krommen en [[3]] maakt punten vloeiend. Zonder selectie kiezen ze het gereedschap zoals eerder.
+> Zolang er geen lijn wordt getekend, kiezen [[1]] tot en met [[5]] een tekengereedschap en schakelen [[6]] tot en met [[8]] {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} en {{ui:sketch.bezierSplit}} aan en uit; terwijl er een lijn wordt getekend, typen cijfers de lengte ervan (zie hieronder). Met {{ui:sketch.select}} en lijnen of punten geselecteerd veranderen [[1]] tot en met [[3]] die in plaats daarvan: [[1]] maakt lijnen recht en punten hoeken, [[2]] verandert lijnen in krommen en [[3]] maakt punten vloeiend. Zonder selectie kiezen ze het gereedschap zoals eerder.
 
 > Terwijl een lijn, kromme of boog in aanbouw is, verplaatsen de pijltjestoetsen het volgende punt één rasterstap ([[Shift]] voor een grotere stap, [[Alt]] voor een fijne stap), met de gebruikelijke voorvertoning met lengte en hoek; [[Enter]] plaatst het punt daar, en zodra je de muis weer beweegt neemt de aanwijzer het over.
 
@@ -201,8 +201,8 @@ Is er niets geselecteerd, dubbelklik dan op een lege plek om die naar het midden
 ::: Maten
 Klik op een lijn of een punt.
 => De schets toont de lengte van de lijn, of bij een punt de lengtes van de lijnen die daar samenkomen.
-{{ui:sketch.showMeasurements}} in de schetswerkbalk verbergt en toont deze maten als ze in de weg zitten, bijvoorbeeld bij het vormen van curves. Rust de aanwijzer op een punt, dan toont een klein label ernaast de X en Y van dat punt, in mm vanaf de oorsprong van de schets, en het loopt mee terwijl het punt wordt gesleept; de knop verbergt ook dit label.
-De {{ui:camera.tapeTools}} in de schetswerkbalk meet de afstand tussen twee punten; hij blijft werken wanneer de maten verborgen zijn.
+{{ui:sketch.showMeasurements}} in de weergavebalk links verbergt en toont deze maten als ze in de weg zitten, bijvoorbeeld bij het vormen van curves. Rust de aanwijzer op een punt, dan toont een klein label ernaast de X en Y van dat punt, in mm vanaf de oorsprong van de schets, en het loopt mee terwijl het punt wordt gesleept; de knop verbergt ook dit label.
+De {{ui:camera.tapeTools}} in de weergavebalk links meet de afstand tussen twee punten; hij blijft werken wanneer de maten verborgen zijn.
 :::
 
 ![Een L-vormige omtrek. Bij het geselecteerde hoekpunt linksboven staan de lengtes van de twee lijnen in millimeters, en de hoek ertussen in graden.](shot:sketch-outline)
@@ -241,7 +241,7 @@ Een vergrendeld punt blijft waar het is, en een getypte waarde houdt daar rekeni
 
 Het verplaatsen van een punt verandert drie hoeken: bij het punt zelf en bij de twee buurhoeken aan de verre uiteinden van zijn lijnen. Daarom toont layerling die twee ook, en elk ervan kun je aanklikken en intypen. Zo zet je bijvoorbeeld de hoek linksonder op 75.5° terwijl het punt linksboven, dat daarvoor beweegt, geselecteerd is. Ook hier kun je rekenen, bijv. "90-14.5".
 
-Een hoek toont geen waarde waar een curve erop aansluit, of waar meer dan twee lijnen samenkomen. De knop {{ui:sketch.showMeasurements}} in de schetswerkbalk verbergt de hoek samen met de lengtes.
+Een hoek toont geen waarde waar een curve erop aansluit, of waar meer dan twee lijnen samenkomen. De knop {{ui:sketch.showMeasurements}} in de weergavebalk links verbergt de hoek samen met de lengtes.
 
 ## Hoeken afronden of afschuinen
 
@@ -380,8 +380,10 @@ De boom naast een huis, een figuur voor een drukke achtergrond – waar geen kle
 | [[Shift]] | tijdens tekenen: lijn vastklikken in stappen van 15°; tijdens slepen: beweging op één as houden |
 | [[Alt]] | bij het zetten of slepen van een punt: alleen op het raster, zonder vast te klikken op hoeken en middens |
 | cijfer, [[<]], [[Tab]], [[Enter]] | tijdens tekenen: lengte en hoek van de volgende lijn intypen en vastleggen |
+| [[1]] tot [[5]] | zolang je niet tekent: kies {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} of {{ui:sketch.freehand}}; met {{ui:sketch.select}} en een selectie maken [[1]]–[[3]] recht/hoek, kromme of vloeiend |
+| [[6]], [[7]], [[8]] | zolang je niet tekent: schakel {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} en {{ui:sketch.bezierSplit}} aan of uit |
 | [[R]] | gesloten schets 45° draaien |
-| [[Ctrl]]+[[L]] | sjabloonafbeelding vergrendelen of ontgrendelen |
+| [[Ctrl]]+[[L]] | geselecteerde omtrek of de sjabloonafbeelding vergrendelen of ontgrendelen |
 | [[N]] | notitie zetten: de volgende klik plaatst haar op de schets |
 | [[Shift]]+[[N]] | notities tonen of verbergen |
 

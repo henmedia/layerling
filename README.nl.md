@@ -43,7 +43,7 @@ Gratis, geen account, niets te installeren: open **https://layerling.com/** en g
 - **Bouwen zoals je het kent** – sleep vormen naar het printbed, maak er gaten van, groepeer, lijn uit, snap op andere onderdelen, sleep met Alt voor een kopie. Typ exacte maten en posities in als je die nodig hebt, zet het werkvlak op elk vlak, zet vormen neer op schuine vlakken. Met mappen blijft een lange objectenlijst overzichtelijk.
 - **Randen afwerken** – schuin elke rand af of rond hem af, ook hol, en pas hem later aan of haal de bewerking weg. De geometrie blijft exact.
 - **Tekenen en vormgeven** – schetsen met exacte lengtes en hoeken, geëxtrudeerd, gewenteld, langs een pad getrokken of als overgang tussen schetsen tot lichamen gemaakt; een foto omgezet in lijnen. Hol een lichaam uit tot een gelijkmatige wand, splits of rek het op een vlak, offset, pons, omhulsel, doorsnijding.
-- **Onderdelen die op elkaar passen** – schroefdraad (metrisch, UNC/UNF, G en NPT), schroeven, moeren en getapte gaten, gaten voor warm in te drukken inzetstukken en magneten, deksels die vastklikken of sluiten, scharnieren die in één keer worden geprint, tandwielen en GT2-poelies, en een controle van de speling voordat je print.
+- **Onderdelen die op elkaar passen** – schroefdraad (metrisch, UNC/UNF, G en NPT), schroeven, moeren en getapte gaten, gaten voor warm in te drukken inzetstukken en magneten, deksels die vastklikken of sluiten, scharnieren die in één keer worden geprint, tandwielen (waaronder worm- en globoidale wormwielaandrijvingen), GT2-, V-groef- en touwpoelies (optioneel met steunringen of kogellagerzittingen), en een controle van de speling voordat je print.
 - **Kant-en-klare hulpmiddelen** – ruim honderd vormen en gereedschappen: Gridfinity-bakken en grondplaten, Raspberry Pi-borden en uitsparingen voor aansluitingen, ventilatoren, veren, vazen, gatenpatronen en oppervlaktestructuren, mallen, uitsteekvormen, flexi-figuren, naambordjes.
 - **Goed printen** – meer dan 230 printerplaten, meerdere platen per ontwerp, gemarkeerde overhangen, een printcontrole die dunne wanden en zwevende delen vindt, ondersteuningsribben en kleuren aanbrengen voor meerkleurenprints.
 - **Bestanden erin, bestanden eruit** – importeer STL, OBJ, 3MF, STEP, SVG en DXF en maak van een gedownload mesh een exact lichaam. Exporteer STL, 3MF en OBJ met kleuren, STEP, SVG, DXF en een tekening op ware grootte (1:1) als PDF.
@@ -86,7 +86,7 @@ De kortste weg is de gehoste versie. Niets te installeren, nergens voor aan te m
 
 **https://layerling.com/**
 
-De rest van dit hoofdstuk gaat over het draaien van je eigen kopie: op je computer, of op een machine in de werkplaats die iedereen in zijn browser opent. Waar de app ook vandaan komt, de ontwerpen verlaten nooit de browser waarin ze gemaakt zijn, en exports worden direct gedownload naar de eigen computer van de gebruiker.
+De rest van dit hoofdstuk gaat over het draaien van je eigen kopie: op je computer, of op een machine in de werkplaats die iedereen in zijn browser opent. Waar de app ook vandaan komt, er wordt niets naar anderen gestuurd: ontwerpen blijven in de browser waarin ze gemaakt zijn (of in de servermap die je zelf instelt), en exports worden direct gedownload naar de eigen computer van de gebruiker.
 
 ### Snelstart op Windows
 
@@ -154,7 +154,7 @@ De snelste manier is één enkel commando:
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-Op een NAS met een containerbeheerder (Synology Container Manager, Unraid, Portainer) zoek je `henmedia/layerling` op in het register (Docker Hub) of vul je `henmedia/layerling:latest` in, en koppel je poort 3000. Om bij te werken haal je de image opnieuw op en maak je de container opnieuw aan (of laat je Watchtower dat doen). Op **Unraid** staat layerling ook in de app-store (Community Applications): zoek op “Layerling” en installeer het met een paar klikken; het sjabloon van [jbat66](https://github.com/jbat66/unraid-templates) zet de opslag op de server meteen op een Unraid-share.
+De optie `-v` bewaart de voorbeeldafbeeldingen van de startpagina in een Docker-volume met de naam `layerling-thumbnails`, zodat ze een update overleven; zonder die optie staan ze in de container en verdwijnen ze telkens wanneer de container opnieuw wordt aangemaakt (de ontwerpen zelf blijven onaangeroerd: die staan in de browser of in de servermap). Op een NAS met een containerbeheerder (Synology Container Manager, Unraid, Portainer) zoek je `henmedia/layerling` op in het register (Docker Hub) of vul je `henmedia/layerling:latest` in, koppel je poort 3000 en voeg je een volume toe voor `/app/.codex/project-thumbnails`. Om bij te werken haal je de image opnieuw op en maak je de container opnieuw aan (of laat je Watchtower dat doen). Op **Unraid** staat layerling ook in de app-store (Community Applications): zoek op “Layerling” en installeer het met een paar klikken; het sjabloon van [jbat66](https://github.com/jbat66/unraid-templates) zet de opslag op de server meteen op een Unraid-share.
 
 De image-tags zijn kale versienummers **zonder "v"**: `ghcr.io/henmedia/layerling:1.42.0`, terwijl de GitHub-release `v1.42.0` heet. Een pull haalt alleen de nieuwe image op; een container die al bestaat blijft de oude draaien tot hij verwijderd en opnieuw aangemaakt wordt:
 
@@ -188,11 +188,15 @@ Dagelijkse commando's:
 - **Herstarten:** `docker compose -f docker/compose.yml up -d`
 - **Bijwerken** (na het ophalen van nieuwe code of het uitpakken van een nieuwe ZIP): `docker compose -f docker/compose.yml up -d --build`; met de kant-en-klare image `docker compose -f docker/compose.yml pull` en daarna `up -d`
 
+**Installeren als app en offline gebruik vereisen https, en de statische export.** Een browser installeert een app en bewaart haar voor offline gebruik alleen op `https://` of op `localhost`; op een gewoon `http://192.168.x.x:3000`-adres biedt hij geen van beide aan (layerling verbergt daar zijn installatiehint). Zelfs met https worden de offline-bestanden (`sw.js`) alleen in de statische export geschreven (zie [Statische hosting: gewone bestanden op een webserver](#statische-hosting-gewone-bestanden-op-een-webserver)), niet in deze image, die de serverversie draait. Voor installeren en offline gebruik in een netwerk bied je de statische export via https aan; voor een https-adres vóór de container gebruik je een reverse proxy zoals Caddy of nginx met een certificaat (bijvoorbeeld van mkcert).
+
 De image draait `node apps/web/server.js` in productiemodus, dus de MCP-brug staat daar uit tenzij je hem aanzet (zie [Een AI-client toegang geven tot een kopie op een NAS of server](#een-ai-client-toegang-geven-tot-een-kopie-op-een-nas-of-server)). Om een gedeelde projectmap aan te bieden, koppel je een beschrijfbare map en zet je `LAYERLING_SHARED_PROJECTS_DIR` in `compose.yml` op het pad binnen de container waar die gekoppeld is, bijvoorbeeld `./shared-projects:/shared-projects` met `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (zie [Gedeelde ontwerpen in een netwerk](#gedeelde-ontwerpen-in-een-netwerk)). De container draait als de gebruiker met nummer 999, en die moet in de map mogen schrijven: `sudo chown 999:999 ./shared-projects`, of voeg `user: "1000:1000"` aan de service toe (je eigen gebruikers- en groepsnummers, `id -u` en `id -g` tonen ze), dan draait de container als jij. Zonder dit verschijnt de map op de startpagina, maar kan er niets in worden opgeslagen. Voer na een wijziging `docker compose up -d` uit: `docker compose restart` houdt de oude instelling aan. `docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` toont de instelling die in gebruik is.
 
 Om elk ontwerp in die map te bewaren en geen enkel in de browser, is er een volledige handleiding in het Engels en Duits met een eigen compose-bestand en een updatescript dat de instellingen controleert, de map veiligstelt en een mislukte update terugdraait: [docs/docker](docs/docker/README.md), geschreven door Jürgen Keller. Met `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"` gaat alles wat een ontwerp maakt naar de servermap: de tegel, een bestand openen of importeren, een back-up terugzetten (met zijn mappen), dupliceren en een stand uit de geschiedenis; Nieuwe map op de startpagina maakt een servermap.
 
 Om het kleurenthema te kiezen dat mensen bij hun eerste bezoek krijgen, zet je `LAYERLING_DEFAULT_THEME` op `system`, `light`, `dark`, `graphite` of `silver` (op dezelfde manier, in `compose.yml` of in de omgeving van `npm run start`). Wie layerling al eerder heeft geopend, houdt het thema dat zijn browser al heeft, en iedereen kan het nog steeds wijzigen met de themaschakelaar. Zonder de instelling volgt het thema het systeem. Een kopie die als gewone bestanden wordt aangeboden heeft geen server om het te lezen, dus daar geldt het niet.
+
+Voor een klas of een workshop met kinderen start `LAYERLING_SIMPLE_MODE` layerling in de eenvoudige modus: het lint houdt de gereedschappen die een workshop gebruikt, de vormenbibliotheek een korte lijst, de knoppen zijn groter, en de startpagina toont de ontwerpen zonder nieuws, welkomsttekst of links buiten layerling. `true` is de beginwaarde voor wie nog niet heeft gekozen (in de instellingen zit een schakelaar, en de modus verlaten kost daar twee seconden ingedrukt houden), `always` geldt voor iedereen en haalt de schakelaar weg. Een link die eindigt op `?mode=simple` zet het aan voor het apparaat dat hem opent, en `?mode=full` weer uit. Het wordt op dezelfde manier ingesteld als de andere, en een kopie die als gewone bestanden wordt aangeboden heeft geen server om het te lezen (de link en de instelling werken daar wel).
 
 Als de gedeelde map aan staat, laat `LAYERLING_NEW_DESIGNS_ON_SERVER` nieuwe ontwerpen op de server beginnen: `true` is de beginwaarde voor wie nog niet heeft gekozen (zij kunnen **Nieuwe ontwerpen op de server** op de startpagina uitzetten), `always` geldt voor iedereen en zet het vinkje vast. Het wordt op dezelfde manier ingesteld, en een kopie die als losse bestanden wordt geserveerd heeft geen server die het kan lezen.
 
@@ -245,11 +249,9 @@ gedeelde map voor `.lyl`-ontwerpen aanbieden. `npm run start` serveert wat `npm 
 LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 ```
 
-De startpagina toont dan een map met de naam **Op de server** naast je browserontwerpen. Open hem en je bent in die
-map: **Nieuw ontwerp** begint er direct een, **Nieuwe map** maakt een submap, en een kruimelpad onder de kop laat zien
-waar je bent. Een `..`-tegel leidt weer naar buiten, en **Terug naar de ontwerpen in deze browser** links van de knoppen brengt je terug naar de ontwerpen van deze browser. Ontwerpen verplaats je door ze naar een map te slepen, naar die tegel
-of naar een stap in het kruimelpad – of via **Verplaatsen naar …** in hun menu. Een ontwerp uit je browser gaat op dezelfde
-manier naar de server: sleep de kaart naar de servermap.
+De startpagina toont de ontwerpen dan in twee tabbladen: **Server** voor de gedeelde map en **Browser** voor de ontwerpen van deze browser. Met het tabblad Server open begint **Nieuw 3D-ontwerp maken** een ontwerp in de servermap waarin je staat, maakt **Nieuwe map** een submap, en laat een pad onder de tabbladen zien waar je bent en leidt het weer terug naar buiten. Ontwerpen verplaats je door ze op een map of op een stap van het pad te slepen – of via **Verplaatsen naar …** in hun menu. Een ontwerp uit je browser gaat naar de server door zijn kaart naar het tabblad Server te slepen, of met **Op de server zetten** in zijn menu; een map gaat op dezelfde manier, met alles erin, en blijft een map op de server. De weg terug is **In deze browser zetten** in het menu van een ontwerp op de server, of door de kaart naar het tabblad Browser te slepen: het ontwerp staat dan alleen nog in deze browser en verdwijnt uit de servermap, ook voor de anderen.
+
+Twee knoppen op de startpagina besparen het werk om ontwerpen één voor één te verplaatsen: **Alles op de server zetten** verplaatst alle ontwerpen van deze browser in één keer naar de servermap, in dezelfde mappen, en het vinkje **Nieuwe ontwerpen op de server** laat elk nieuw ontwerp in de servermap beginnen, zodat het daar vanaf de eerste wijziging wordt opgeslagen. Een ontwerp waarvan de naam op de server al bezet is, blijft in de browser.
 
 Het zoekvak bovenaan doorzoekt de hele servermap, niet alleen de map waarin je staat. Elke treffer zegt in welke map
 hij staat, en die map is een knop: één klik en je bent er, met de zoekopdracht gewist. Mappen worden ook op naam
@@ -260,6 +262,8 @@ origineel en onder een vrije naam, inclusief afbeelding – er wordt niets opnie
 geometrie van het origineel. In je browser wordt de kopie een eigen ontwerp, met dezelfde vormen, dezelfde geschiedenis en
 een eigen voorbeeldafbeelding, en het hoort bij niemand op de server.
 
+**Kopie openen** in hetzelfde menu doet hetzelfde en opent de kopie meteen, om iets uit te proberen: het origineel blijft zoals het was, wat je ook in de kopie doet.
+
 Een ontwerp dat op de server staat, slaat zichzelf daar weer op, vijf seconden na de laatste wijziging en wanneer je de
 editor verlaat. Miniaturen komen naast de bestanden in `.thumbnails`, de beschrijvingen van de ontwerpen ook. Ontwerpen die alleen in je browser staan, blijven
 daar, onaangeroerd.
@@ -269,9 +273,13 @@ een `.lyl` met een eigen afbeelding. layerling maakt die map aan bij de eerste z
 verschijnt op de startpagina en een vorm erin opent en slaat op zoals elk ontwerp. Noch de Node-route noch `store.php`
 heeft daar iets extra's voor nodig.
 
+De instellingen die in de werkruimte-instellingen worden bewaard met "Als standaard voor nieuwe ontwerpen opslaan", worden ook in de opslag bewaard als `.settings/default.json` (een verborgen map die de startpagina niet toont). Een browser die zijn eigen instellingen kwijt is, omdat zijn gegevens gewist zijn of omdat het een andere browser is, neemt ze over zodra de startpagina laadt, zodat een nieuw ontwerp er weer mee begint. Er is één standaard voor de hele opslag; de laatst opgeslagen versie in een willekeurige browser wint. Verwijder het bestand om terug te gaan naar de eigen instellingen per browser.
+
 Een ontwerp van de server openen geeft je een eigen lokale werkkopie. Bij het terug opslaan wordt eerst de revisie op de
 server gecontroleerd; heeft iemand anders het bestand intussen gewijzigd, dan weigert layerling het te overschrijven en
 vraagt je om te herladen of onder een andere naam op te slaan. Dit is gedeelde bestandsopslag, geen gelijktijdig bewerken.
+
+Achter een authenticerende reverse proxy (zoals Authelia, oauth2-proxy, Cloudflare Access of HTTP Basic Auth) zet je `LAYERLING_USER_HEADER` op de header die je proxy instelt (bijv. `LAYERLING_USER_HEADER=X-Forwarded-Email` of in Apache `SetEnv LAYERLING_USER_HEADER Remote-User`) om de ontwerpen van elke gebruiker te scheiden in `.users/<user>/`. Dit is alleen veilig wanneer layerling uitsluitend via de proxy bereikbaar is, zodat niemand zelf willekeurige headers rechtstreeks naar de server kan sturen.
 
 #### Zonder Node: de map `store`
 
@@ -279,6 +287,8 @@ Een installatie die als statische export wordt aangeboden – gewone bestanden o
 Voor dat geval reist `store.php` mee met de export. Maak naast `index.html` een map met de naam `store` aan waarin de
 webserver mag schrijven, en layerling biedt dezelfde gedeelde opslag als hierboven, inclusief mappen. Zonder de map blijft
 de functie onzichtbaar, en de korte uitleg in de editor vertelt hoe je hem aanzet. De webserver heeft PHP nodig.
+
+PHP beperkt uploads standaard (`upload_max_filesize` en `post_max_size`, enkele megabytes), en een groot ontwerp of een back-up van veel ontwerpen kan groter zijn. `store.php` meldt dan op welke grens het stuitte en waar die op staat; verhoog beide in `php.ini`, of in de Docker-image met een bestand zoals `uploads.ini` in `/usr/local/etc/php/conf.d/` (`upload_max_filesize = 512M`, `post_max_size = 512M`).
 
 De map heeft **geen login**: wie de pagina kan bereiken, kan lezen, schrijven en verwijderen wat erin staat. Op een
 thuisnetwerk of in een werkplaats is dat juist de bedoeling; op een publiek bereikbare site moet je hem beveiligen of
@@ -390,7 +400,7 @@ server hem aanzet met een toegangstoken ([zie hieronder](#een-ai-client-toegang-
    `node scripts/layerling-mcp-server.mjs`.
 
 De belangrijkste toolnamen zijn `layerling_list_editors`, `layerling_read_scene`, `layerling_list_objects`,
-`layerling_create_shape`, `layerling_update_object`, `layerling_list_edges`, `layerling_apply_edge_treatment`,
+`layerling_shape_settings`, `layerling_create_shape`, `layerling_update_object`, `layerling_list_edges`, `layerling_apply_edge_treatment`,
 `layerling_hollow_object`, `layerling_make_lid`, `layerling_make_mold`, `layerling_offset_object`, `layerling_cut_out`, `layerling_punch`, `layerling_array_objects`, `layerling_set_section_view` en `layerling_capture_image`.
 
 ### Claude Code
