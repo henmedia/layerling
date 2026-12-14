@@ -13486,7 +13486,7 @@ const SCRUB_PX_PER_STEP = 4;
  * them in or out and keeping their size (Discussion #2102); "One by one" lists the holes with a diameter each. A change
  * goes to the editor when a slider is let go or a value is typed, as the group is built again for it.
  */
-function GroupHolesCard({
+export function GroupHolesCard({
   shape,
   workspace,
   disabled,
@@ -13506,11 +13506,13 @@ function GroupHolesCard({
   const [draftOne, setDraftOne] = useState<{ key: string; diameter: number } | null>(null);
   const [draftCircle, setDraftCircle] = useState<{ key: string; diameter: number } | null>(null);
   const circles = useMemo(() => holeCircles(holes), [holes]);
-  const pendingRef = useRef<GroupHoleChange | null>(null);
+  const shapeIdRef = useRef(shape.id);
+  shapeIdRef.current = shape.id;
+  const pendingRef = useRef<{ shapeId: string; change: GroupHoleChange } | null>(null);
   const send = () => {
     const pending = pendingRef.current;
     pendingRef.current = null;
-    if (pending) onChange(pending);
+    if (pending && pending.shapeId === shapeIdRef.current) onChange(pending.change);
   };
   // A drag of a slider holds the change until it is let go; a typed value goes at once.
   const draggingRef = useRef(false);
@@ -13520,7 +13522,7 @@ function GroupHolesCard({
     if (!active) send();
   };
   const queue = (change: GroupHoleChange) => {
-    pendingRef.current = change;
+    pendingRef.current = { shapeId: shape.id, change };
     if (!draggingRef.current) send();
   };
   useEffect(() => {
