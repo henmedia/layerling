@@ -373,7 +373,7 @@ import { pattiesPlanOfShape } from "@/lib/pattiesGeometry";
 import { pattiesMotifFromSvg } from "@/lib/pattiesMotif";
 import { sceneWithVaseAccessories, vaseAccessoryKindName, vaseAccessoryName, vaseShapePatch } from "@/lib/vaseShape";
 import { moveFrame, movesAlongShapeAxes, screenAlignedNudge } from "@/lib/keyboardNudge";
-import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, mcpExplicitIds, mcpResolveObjectIds, mcpResolveTargetShape, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
+import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, mcpExplicitIds, mcpLiveProjectSaveFields, mcpResolveObjectIds, mcpResolveTargetShape, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
 import { EXACT_MESH_FAILED_MESSAGE, EXACT_MESH_TIME_MESSAGE, exactMeshFreeformShare } from "@/lib/cadMeshExactMessages";
 import type { CadFaceInfo, CadModifierComponentMesh, CadModifierDeflection, CadModifierDisplayEdge, CadModifierEdge, CadModifierEnclosurePart, CadModifierExactReport, CadModifierFaces, CadModifierGridfinityPart, CadModifierHelicalGearPart, CadModifierHirthPart, CadModifierKind, CadModifierMeshPart, CadModifierPrimitivePart, CadModifierProfilePart, CadModifierQuality, CadModifierSpringPart, CadModifierThreadPart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
 import { getSectionBounds, sectionAxisLetter, sectionFrameFromWorkplane, sectionMeshInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
@@ -4193,6 +4193,8 @@ export function LayerlingEditor({
   const placementWorkplaneRef = useRef(placementWorkplane);
   const noticeRef = useRef(notice);
   const projectInfoRef = useRef({ projectId: projectId ?? null, projectName, projectCreatedAt });
+  const projectModifiedAtRef = useRef(projectModifiedAt);
+  projectModifiedAtRef.current = projectModifiedAt;
   const historyIndexRef = useRef(historyIndex);
   const historyRef = useRef(history);
   // What undo and redo would take back or bring again, named on their buttons (#1023). Worked out when the
@@ -19430,7 +19432,7 @@ export function LayerlingEditor({
       if (command.action === "select_objects") {
         const requestedIds = mcpStringArray(params.ids ?? params.id);
         // Named selections (Discussion #1472).
-        const setResult = () => ({ selectionSets: readSelectionSets(projectId).map((set) => ({ name: set.name, ids: set.ids })) });
+        const setResult = () => ({ selectionSets: readSelectionSets(projectInfoRef.current.projectId ?? undefined).map((set) => ({ name: set.name, ids: set.ids })) });
         if (typeof params.removeSet === "string") {
           if (!selectionSets.remove(params.removeSet)) throw new Error(`No selection is kept under the name ${params.removeSet}`);
           if (params.set === undefined && params.saveAs === undefined && params.ids === undefined && params.id === undefined) return { selectedIds: selectedIdsRef.current, ...setResult() };
@@ -19580,7 +19582,7 @@ export function LayerlingEditor({
         const height = Math.max(MIN_SHAPE_DIMENSION, mcpNumber(params.height ?? params.size, rawKind === "cube" ? width : 20));
         const x = mcpNumber(params.x, 0);
         const z = mcpNumber(params.z, 0);
-        const elevation = mcpNumber(params.elevation, placementElevation);
+        const elevation = mcpNumber(params.elevation, placementElevationRef.current);
         // Die Farbe steht schon im Katalog; zwei fest eingetragene Farbwerte
         // waeren die dritte Stelle, an der eine neue Form vergessen wird.
         // A VESA plate for 100 mm starts from its own library card (its name and size), the other one from the first.
@@ -23388,7 +23390,7 @@ export function LayerlingEditor({
           ? mcpNumber(params.offset, 0)
           : current?.enabled && current.axis === axis
             ? current.offset
-            : getSectionBounds(viewedShapes(), axis, workspaceSettings.width, workspaceSettings.depth).center;
+            : getSectionBounds(viewedShapes(), axis, viewedWorkspace().width, viewedWorkspace().depth).center;
         // The section as it is set, turned to the workplane or the view (#644): only when no axis or offset is given.
         const frame = axisParam === undefined && params.offset === undefined && current?.enabled ? current.frame ?? null : null;
         const readPoint = (value: unknown, name: string): [number, number, number] => {
@@ -23792,7 +23794,7 @@ export function LayerlingEditor({
       }
 
       if (command.action === "detail_level") {
-        const view = params.view ?? (sketchActive ? "sketch" : "editor");
+        const view = params.view ?? (sketchActiveRef.current ? "sketch" : "editor");
         if (view !== "editor" && view !== "sketch") throw new Error("view must be editor or sketch");
         if (params.level !== undefined) {
           if (!isDetailLevel(params.level)) throw new Error("level must be a whole number from 1 (only the model) to 5 (everything)");
@@ -24068,7 +24070,7 @@ export function LayerlingEditor({
           ? mcpNumber(params.offset, 0)
           : current?.enabled && current.axis === axis
             ? current.offset
-            : getSectionBounds(viewedShapes(), axis, workspaceSettings.width, workspaceSettings.depth).center;
+            : getSectionBounds(viewedShapes(), axis, viewedWorkspace().width, viewedWorkspace().depth).center;
         const frame = axisParam === undefined && params.offset === undefined && current?.enabled ? current.frame ?? null : null;
         const built = await buildSectionSvg(axis, offset, frame);
         return {
@@ -24093,7 +24095,7 @@ export function LayerlingEditor({
         if (target.hidden) throw new Error("Show the object before making a sketch from its face");
         const height = params.height === undefined ? null : mcpNumber(params.height, 0);
         if (height !== null && !(height > 0 && height <= 1000)) throw new Error("height must be more than 0 and at most 1000 mm");
-        if (height === null && sketchActive) throw new Error("A sketch is open in the editor: finish or cancel it first");
+        if (height === null && sketchActiveRef.current) throw new Error("A sketch is open in the editor: finish or cancel it first");
         const sourceProjectId = projectInfoRef.current.projectId;
         const sourceFingerprint = projectShapesFingerprint([target]);
         const targetUnchanged = () => {
@@ -24119,7 +24121,7 @@ export function LayerlingEditor({
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, made.workplane, null);
-        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated", { height: `${formatLengthMm(placed.height, workspaceSettings.accuracy)} ${lengthDisplayUnit(workspaceSettings).label}` }));
+        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated", { height: `${formatLengthMm(placed.height, workspaceSettingsRef.current.accuracy)} ${lengthDisplayUnit(workspaceSettingsRef.current).label}` }));
         return { ...counts, object: mcpShapeSummary(placed) };
       }
 
@@ -24132,7 +24134,7 @@ export function LayerlingEditor({
         if (missing) throw new Error(`No object with id ${missing}`);
         const height = params.height === undefined ? null : mcpNumber(params.height, 0);
         if (height !== null && !(height > 0 && height <= 1000)) throw new Error("height must be more than 0 and at most 1000 mm");
-        if (height === null && sketchActive) throw new Error("A sketch is open in the editor: finish or cancel it first");
+        if (height === null && sketchActiveRef.current) throw new Error("A sketch is open in the editor: finish or cancel it first");
         const sourceProjectId = projectInfoRef.current.projectId;
         const sourceTargets = ids.map((id) => shapesRef.current.find((shape) => shape.id === id)!);
         const sourceFingerprint = projectShapesFingerprint(sourceTargets);
@@ -24158,7 +24160,7 @@ export function LayerlingEditor({
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, made.workplane, null);
-        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated", { height: `${formatLengthMm(placed.height, workspaceSettings.accuracy)} ${lengthDisplayUnit(workspaceSettings).label}` }));
+        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated", { height: `${formatLengthMm(placed.height, workspaceSettingsRef.current.accuracy)} ${lengthDisplayUnit(workspaceSettingsRef.current).label}` }));
         return { ...counts, object: mcpShapeSummary(placed) };
       }
 
@@ -24173,12 +24175,12 @@ export function LayerlingEditor({
           ? mcpNumber(params.offset, 0)
           : current?.enabled && current.axis === axis
             ? current.offset
-            : getSectionBounds(viewedShapes(), axis, workspaceSettings.width, workspaceSettings.depth).center;
+            : getSectionBounds(viewedShapes(), axis, viewedWorkspace().width, viewedWorkspace().depth).center;
         const flipped = params.flipped !== undefined ? params.flipped === true : followsView ? current?.flipped === true : false;
         const frame = followsView ? current?.frame ?? null : null;
         const height = params.height === undefined ? null : mcpNumber(params.height, 0);
         if (height !== null && !(height > 0 && height <= 1000)) throw new Error("height must be more than 0 and at most 1000 mm");
-        if (height === null && sketchActive) throw new Error("A sketch is open in the editor: finish or cancel it first");
+        if (height === null && sketchActiveRef.current) throw new Error("A sketch is open in the editor: finish or cancel it first");
         const sourceProjectId = projectInfoRef.current.projectId;
         const made = await sectionSketchAt({ axis, offset, flipped, frame });
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while making the section sketch; run the command again");
@@ -24197,7 +24199,7 @@ export function LayerlingEditor({
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, made.workplane, null);
-        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated", { height: `${formatLengthMm(placed.height, workspaceSettings.accuracy)} ${lengthDisplayUnit(workspaceSettings).label}` }));
+        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated", { height: `${formatLengthMm(placed.height, workspaceSettingsRef.current.accuracy)} ${lengthDisplayUnit(workspaceSettingsRef.current).label}` }));
         return { ...counts, object: mcpShapeSummary(placed) };
       }
 
@@ -24222,7 +24224,7 @@ export function LayerlingEditor({
           if (given.dimensions.length !== params.dimensions.length) throw new Error("Each dimension needs view F, T or R, kind horizontal, vertical, aligned or diameter, points a and b as [x, y] in mm and at as a number");
         }
         const printPaper: DrawingPrintPaper = drawingPrintPaper(params.paper);
-        const { drawing, hiddenNote } = await buildDrawing({ shapes: chosen, selection: ids.length > 0 }, all, projectName, given, printPaper);
+        const { drawing, hiddenNote } = await buildDrawing({ shapes: chosen, selection: ids.length > 0 }, all, projectInfoRef.current.projectName, given, printPaper);
         if (!drawing) throw new Error(t(hiddenNote ? "status.exportOnlyHidden" : "status.addSolidBeforeExport"));
         const { drawingToSvg, drawingToPdf, drawingBoreRows } = await import("@/lib/drawingExport");
         const round = (value: number) => Number(value.toFixed(3));
@@ -24285,6 +24287,7 @@ export function LayerlingEditor({
         const scoped = ids.length ? selectionExportShapes(plateSettings, chosen, all) : chosen;
         const { visible, hiddenNote } = visibleExportShapes(scoped);
         if (!visible.some((shape) => !shape.hole && !isNonSolidShape(shape))) throw new Error(t(hiddenNote ? "status.exportOnlyHidden" : "status.addSolidBeforeExport"));
+        const liveProjectName = projectInfoRef.current.projectName;
         if (format === "step") {
           // The exact STEP of the export window (Antigravity round 25): made in the worker, the bodies it cannot write
           // as exact solids left out and named with the reason, as the window's message names them.
@@ -24301,7 +24304,7 @@ export function LayerlingEditor({
           for (let index = 0; index < stepBytes.length; index += 8192) stepBinary += String.fromCharCode(...stepBytes.subarray(index, index + 8192));
           return {
             format,
-            fileName: projectExportFileName(projectName, "step"),
+            fileName: projectExportFileName(liveProjectName, "step"),
             bytes: stepBytes.length,
             bodies: step.exportedCount,
             skipped: step.skipped.map((entry) => ({ name: entry.name, kind: entry.kind, reason: entry.code })),
@@ -24317,7 +24320,7 @@ export function LayerlingEditor({
           let dxfBinary = "";
           for (let index = 0; index < dxfBytes.length; index += 8192) dxfBinary += String.fromCharCode(...dxfBytes.subarray(index, index + 8192));
           return {
-            format, view: svgView, fileName: projectExportFileName(projectName, "dxf"), bytes: dxfBytes.length,
+            format, view: svgView, fileName: projectExportFileName(liveProjectName, "dxf"), bytes: dxfBytes.length,
             width: Number(result.width.toFixed(3)), depth: Number(result.height.toFixed(3)), ...result.counts,
             ...(result.openCount > 0 ? { openLeftOut: result.openCount } : {}), base64: btoa(dxfBinary),
           };
@@ -24326,26 +24329,26 @@ export function LayerlingEditor({
           let svg: string;
           let outlines: number | undefined;
           let fellBack = false;
-          const edgesSvg = svgView === "edges" ? await visibleEdgesSvg(visible, projectName) : null;
+          const edgesSvg = svgView === "edges" ? await visibleEdgesSvg(visible, liveProjectName) : null;
           if (svgView === "current") {
-            const viewSvg = await currentViewSvg(visible, projectName, viewLines === "hidden" ? "viewHidden" : viewLines === "outline" ? "viewOutline" : viewLines === "mesh" ? "viewMesh" : "view");
+            const viewSvg = await currentViewSvg(visible, liveProjectName, viewLines === "hidden" ? "viewHidden" : viewLines === "outline" ? "viewOutline" : viewLines === "mesh" ? "viewMesh" : "view");
             if (viewSvg === null) throw new Error(t("status.svgViewTooComplex"));
             svg = viewSvg;
           } else if (edgesSvg !== null) {
             svg = edgesSvg;
           } else if (svgView === "footprint") {
-            const result = await footprintSvg(visible, projectName);
+            const result = await footprintSvg(visible, liveProjectName);
             svg = result.svg;
             outlines = result.loopCount;
           } else {
             fellBack = svgView === "edges";
             const { solids, meshes: cutMeshes, cut } = await exportBodiesWithLooseHoles(visible);
-            svg = await toSvg(solids, projectName, cutMeshes.map((mesh, index) => (cut[index] ? mesh : null)));
+            svg = await toSvg(solids, liveProjectName, cutMeshes.map((mesh, index) => (cut[index] ? mesh : null)));
           }
           const svgBytes = new TextEncoder().encode(svg);
           let svgBinary = "";
           for (let index = 0; index < svgBytes.length; index += 8192) svgBinary += String.fromCharCode(...svgBytes.subarray(index, index + 8192));
-          return { format, view: svgView, fileName: projectExportFileName(projectName, "svg"), bytes: svgBytes.length, ...(outlines === undefined ? {} : { outlines }), ...(fellBack ? { fellBack } : {}), base64: btoa(svgBinary) };
+          return { format, view: svgView, fileName: projectExportFileName(liveProjectName, "svg"), bytes: svgBytes.length, ...(outlines === undefined ? {} : { outlines }), ...(fellBack ? { fellBack } : {}), base64: btoa(svgBinary) };
         }
         // Made in the worker, as the export window's file is (meshExportFile).
         // keepOverlaps: the export window's "Keep overlapping bodies as they are" (#2489). filaments: the filament
@@ -24354,12 +24357,12 @@ export function LayerlingEditor({
         if (params.filaments !== undefined && (typeof params.filaments !== "object" || params.filaments === null || Array.isArray(params.filaments) || Object.keys(params.filaments).length !== Object.keys(filaments ?? {}).length)) {
           throw new Error(`filaments must map "#RRGGBB" colours to whole numbers from 1 to ${MAX_FILAMENT_NUMBER}, each number once`);
         }
-        const { bytes, bodies, triangles, merged, failed, splinters, filamentColors } = await meshExportFileOffThread(visible, format, projectName, await exportThumbnail(format, scoped), { keepOverlaps: params.keepOverlaps === true, filaments });
+        const { bytes, bodies, triangles, merged, failed, splinters, filamentColors } = await meshExportFileOffThread(visible, format, liveProjectName, await exportThumbnail(format, scoped), { keepOverlaps: params.keepOverlaps === true, filaments });
         let binary = "";
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
         return {
           format,
-          fileName: projectExportFileName(projectName, format),
+          fileName: projectExportFileName(liveProjectName, format),
           bytes: bytes.length,
           bodies,
           triangles,
@@ -24392,11 +24395,19 @@ export function LayerlingEditor({
         if (projectInfoRef.current.projectId !== sourceProjectId || projectInteractionActiveRef.current) {
           throw new Error("The project changed while saving; run the command again");
         }
+        const saveFields = mcpLiveProjectSaveFields(
+          {
+            projectInfo: projectInfoRef.current,
+            projectModifiedAt: projectModifiedAtRef.current,
+            snapGrid: snapGridRef.current,
+            placementElevation: placementElevationRef.current,
+            placementWorkplane: placementWorkplaneRef.current,
+          },
+          view,
+        );
         const bytes = await exportLylProject({
           projectId: sourceProjectId,
-          projectName,
-          createdAt: projectCreatedAt,
-          modifiedAt: projectModifiedAt,
+          ...saveFields,
           extraFiles,
           shapes: projectShapes,
           notes: view ? view.notes : notesRef.current,
@@ -24406,10 +24417,6 @@ export function LayerlingEditor({
           attachments: projectAttachmentsRef.current,
           // The build plates as the viewed state had them (Antigravity round 25).
           workspace: view ? workspaceAcrossHistory(historyRef.current, historyIndexRef.current, view.index, workspaceSettingsRef.current) : workspaceSettingsRef.current,
-          snapGrid,
-          placementElevation: view ? view.placementElevation : placementElevation,
-          placementWorkplane: view ? view.placementWorkplane : placementWorkplane,
-          sketchPlacementWorkplane: view ? view.placementWorkplane : placementWorkplane,
         });
         if (projectInfoRef.current.projectId !== sourceProjectId) {
           throw new Error("The project changed while saving; run the command again");
@@ -24417,7 +24424,7 @@ export function LayerlingEditor({
         let binary = "";
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
         return {
-          fileName: projectExportFileName(projectName, "lyl"),
+          fileName: projectExportFileName(saveFields.projectName, "lyl"),
           bytes: bytes.length,
           objects: projectShapes.length,
           historySteps: exportedHistory.entries.length,
@@ -24483,14 +24490,11 @@ export function LayerlingEditor({
     buildSectionSvg,
     sectionSketchAt, faceSketchAt, outlineSketchAt,
     beginSketch,
-    sketchActive,
     rebuildSketchBodyFill,
     revolvedShapeWithSettings,
     applyCustomFontToSelection,
     addReferencePoints,
     commitNotes,
-    workspaceSettings.width,
-    workspaceSettings.depth,
     applyCadModifierForMcp,
     changeEdgeTreatmentForMcp,
     cancelOpenGroup,
@@ -24501,11 +24505,9 @@ export function LayerlingEditor({
     rebuildKeepingParts,
     followGridfinityLabels,
     finishOpenGroup,
-    initialSnap,
     openGroupForEditing,
     invalidateCadModifierSession,
     mcpSceneSnapshot,
-    placementElevation,
     prepareCadModifierForMcp,
     makeExactShape,
     deleteFacesShape,
@@ -24528,7 +24530,6 @@ export function LayerlingEditor({
     selectSetIds,
     selectionSets,
     pickSelectionSet,
-    projectId,
     selectSameColor,
     hideOthers,
     fitBodyToNeck,

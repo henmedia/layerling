@@ -1,3 +1,4 @@
+import type { PlacementWorkplane } from "@/lib/placementWorkplane";
 import type { GridSize, GroupResizeMode, ShapeKind, TagBack, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 export const LAYERLING_MCP_ROUTE = "/api/layerling-mcp";
@@ -352,4 +353,37 @@ export function mcpResolveTargetShape<T extends { id: string }>(
   const found = pool.find((shape) => shape.id === id) ?? null;
   if (!found) throw new Error(`No object with the id ${id}`);
   return found;
+}
+
+export type LayerlingMcpLiveProjectRefs = {
+  projectInfo: { projectId: string | null; projectName: string; projectCreatedAt: number };
+  projectModifiedAt: number;
+  snapGrid: GridSize;
+  placementElevation: number;
+  placementWorkplane: PlacementWorkplane;
+};
+
+export type LayerlingMcpHistoryViewPlacement = {
+  placementElevation: number;
+  placementWorkplane: PlacementWorkplane;
+} | null;
+
+/**
+ * Resolves live project metadata, snap grid, and active workplane from editor refs for MCP export/save handlers so
+ * `rename_project`, `set_grid`, and `set_workplane` changes take effect immediately without stale React closures.
+ */
+export function mcpLiveProjectSaveFields(
+  refs: LayerlingMcpLiveProjectRefs,
+  view: LayerlingMcpHistoryViewPlacement = null,
+) {
+  const workplane = view ? view.placementWorkplane : refs.placementWorkplane;
+  return {
+    projectName: refs.projectInfo.projectName,
+    createdAt: refs.projectInfo.projectCreatedAt,
+    modifiedAt: refs.projectModifiedAt,
+    snapGrid: refs.snapGrid,
+    placementElevation: view ? view.placementElevation : refs.placementElevation,
+    placementWorkplane: workplane,
+    sketchPlacementWorkplane: workplane,
+  };
 }
