@@ -1393,7 +1393,8 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
         loops: [settings.pattern === "round"
           ? roundGearLoop(roundKnurlWave(settings.diameter, settings.count, settings.depth))
           : polygonLoop(knurlCorners(settings.diameter, settings.count, settings.depth).map(({ angle, radius }) => ({ x: Math.cos(angle) * radius, z: Math.sin(angle) * radius })))],
-        frame: { kind: "extrusion", height: settings.height, local: new THREE.Matrix4() },
+        // Only where the mesh is held taller than drawn: a frame keeps the knurl from tapering or twisting as a loft.
+        frame: settings.height !== shape.height ? { kind: "extrusion", height: settings.height, local: new THREE.Matrix4() } : undefined,
         capChamfer: settings.chamfer > 0 ? { radius: settings.diameter / 2, size: settings.chamfer } : undefined,
       };
     }
