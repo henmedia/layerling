@@ -28,7 +28,9 @@ Les bords du texte peuvent également être chanfreinés ou arrondis, droits ou 
 
 ## Vos propres polices
 
-Outre les sept polices intégrées, vous pouvez utiliser n'importe quelle police de votre choix : un fichier de police de votre ordinateur ou, dans Chrome et Edge, une police installée sur votre ordinateur. Choisissez {{ui:font.manage}} en bas de {{ui:prop.font}}. La fenêtre {{ui:font.title}} s'ouvre.
+La liste sous {{ui:prop.font}} affiche chaque police dans ses propres caractères, avec les mots de votre texte, afin que vous voyiez son rendu avant de choisir. Il en va de même pour les polices dans la fenêtre ci-dessous ; les polices listées depuis votre ordinateur affichent leur nom dans leurs propres caractères. Les touches fléchées et [[Enter]] fonctionnent dans la liste, et taper une lettre saute à la police suivante qui commence par cette lettre.
+
+Outre les huit polices intégrées, vous pouvez utiliser n'importe quelle police de votre choix : un fichier de police de votre ordinateur ou, dans Chrome et Edge, une police installée sur votre ordinateur. Choisissez {{ui:font.manage}} en bas de {{ui:prop.font}}. La fenêtre {{ui:font.title}} s'ouvre.
 
 - **{{ui:font.addFile}}** prend un fichier TrueType (`.ttf`), un fichier OpenType (`.otf`) ou un fichier WOFF (`.woff`). Vous pouvez également simplement faire glisser le fichier dans la fenêtre.
 - **Sous Windows**, les polices installées se trouvent dans le dossier Polices (`C:\Windows\Fonts`). La boîte de dialogue de fichier du navigateur le cache. Ouvrez-le plutôt dans l'Explorateur et faites glisser la police dans la fenêtre {{ui:font.title}}. Les polices installées pour vous seul résident dans `%LOCALAPPDATA%\Microsoft\Windows\Fonts`, que la boîte de dialogue de fichier affiche également. Sur un Mac, les polices résident dans `/Library/Fonts` et `~/Library/Fonts`.

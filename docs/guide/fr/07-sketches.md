@@ -74,7 +74,7 @@ Commencez ou finissez un trait sur une extrémité ouverte pour prolonger cette 
 > Le trait ne suit pas la grille, afin de suivre votre main. Un point que vous faites glisser ensuite s'y accroche en revanche, sauf si {{ui:inspector.snapGrid}} est désactivé.
 :::
 
-> Les chiffres choisissent un outil tant qu'aucune ligne n'est en cours ; pendant une ligne, ils sont sa longueur (voir ci-dessous). Avec {{ui:sketch.select}} et des lignes ou des points sélectionnés, les mêmes touches les modifient à la place : [[1]] rend les lignes droites et les points anguleux, [[2]] transforme les lignes en courbes et [[3]] rend les points lisses. Sans sélection, elles choisissent l'outil comme avant.
+> Tant qu'aucune ligne n'est en cours, [[1]] à [[5]] choisissent un outil de dessin et [[6]] à [[8]] activent ou désactivent {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} et {{ui:sketch.bezierSplit}} ; pendant qu'une ligne est en cours, les chiffres saisissent sa longueur (voir ci-dessous). Avec {{ui:sketch.select}} et des lignes ou des points sélectionnés, [[1]] à [[3]] les modifient à la place : [[1]] rend les lignes droites et les points anguleux, [[2]] transforme les lignes en courbes et [[3]] rend les points lisses. Sans sélection, elles choisissent l'outil comme avant.
 
 > Pendant qu'une ligne, une courbe ou un arc est en cours, les touches fléchées déplacent le point suivant d'un pas de grille ([[Shift]] pour un pas plus grand, [[Alt]] pour un pas fin), en affichant la ligne d'aperçu avec sa longueur et son angle habituels ; [[Enter]] place le point à cet endroit, et bouger de nouveau la souris redonne la main au pointeur.
 
@@ -201,8 +201,8 @@ Sans sélection, double-cliquez sur un endroit vide pour le faire glisser au mil
 ::: Dimensions
 Cliquez sur une ligne ou un point.
 => L'esquisse affiche la longueur de la ligne, ou pour un point, les longueurs des lignes qui s'y rejoignent.
-{{ui:sketch.showMeasurements}} sur la barre d'outils d'esquisse masque et affiche ces dimensions lorsqu'elles gênent, par exemple lors du façonnage de courbes. Lorsque le pointeur est posé sur un point, une petite étiquette à côté indique le X et le Y du point, en mm depuis l'origine de l'esquisse, et le suit pendant que vous le faites glisser ; le bouton masque aussi cette étiquette.
-Le {{ui:camera.tapeTools}} sur la barre d'outils d'esquisse mesure la distance entre deux points ; il continue de fonctionner avec les dimensions masquées.
+{{ui:sketch.showMeasurements}} dans la barre de vue à gauche masque et affiche ces dimensions lorsqu'elles gênent, par exemple lors du façonnage de courbes. Lorsque le pointeur est posé sur un point, une petite étiquette à côté indique le X et le Y du point, en mm depuis l'origine de l'esquisse, et le suit pendant que vous le faites glisser ; le bouton masque aussi cette étiquette.
+Le {{ui:camera.tapeTools}} dans la barre de vue à gauche mesure la distance entre deux points ; il continue de fonctionner avec les dimensions masquées.
 :::
 
 ![Un contour en forme de L. Au point d'angle sélectionné, en haut à gauche, les longueurs des deux lignes sont affichées en millimètres et l'angle entre elles en degrés.](shot:sketch-outline)
@@ -241,7 +241,7 @@ Un point verrouillé reste où il est, et une valeur saisie en tient compte : un
 
 Déplacer un point change trois angles : au point lui-même et aux deux coins voisins aux extrémités de ses lignes. Ainsi, layerling montre également ces deux éléments, et chacun peut être cliqué et saisi. De cette façon, vous réglez, par exemple, le coin inférieur gauche à 75,5° tandis que le point supérieur gauche, qui se déplace pour lui, est sélectionné. Ici aussi, vous pouvez calculer, par ex. "90-14,5".
 
-Un coin ne montre aucun angle à l'endroit où une courbe le rencontre, ni à l'endroit où plus de deux lignes se rencontrent. Le bouton {{ui:sketch.showMeasurements}} sur la barre d'outils d'esquisse masque l'angle ainsi que les longueurs.
+Un coin ne montre aucun angle à l'endroit où une courbe le rencontre, ni à l'endroit où plus de deux lignes se rencontrent. Le bouton {{ui:sketch.showMeasurements}} dans la barre de vue à gauche masque l'angle ainsi que les longueurs.
 
 ## Arrondir ou chanfreiner les coins
 
@@ -379,9 +379,11 @@ L'arbre à côté d'une maison, une figure devant un fond chargé – là où au
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | pendant le dessin : tracez la ligne par pas de 15° ; tout en faisant glisser : conserver le mouvement sur un axe |
 | [[Alt]] | en posant ou en faisant glisser un point : uniquement sur la grille, sans accrochage aux coins et aux milieux |
-| chiffre, [[<]], [[Tab]], [[Enter]] | pendant le dessin : tapez et définissez la longueur et l'angle de la ligne suivante |
+| chiffre, [[<]], [[Tab]], [[Enter]] | pendant le dessin : tapez et définissez la longueur et l'angle de la ligne suivante |
+| [[1]] à [[5]] | hors dessin : choisir {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ou {{ui:sketch.freehand}} ; avec {{ui:sketch.select}} et une sélection, [[1]]–[[3]] passent en droit/angle, courbe ou lisse |
+| [[6]], [[7]], [[8]] | hors dessin : activer ou désactiver {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} et {{ui:sketch.bezierSplit}} |
 | [[R]] | faire pivoter l'esquisse fermée de 45° |
-| [[Ctrl]]+[[L]] | verrouiller ou déverrouiller l'image du modèle |
+| [[Ctrl]]+[[L]] | verrouiller ou déverrouiller le contour sélectionné, ou l'image du modèle |
 | [[N]] | poser une note : le clic suivant la place sur l'esquisse |
 | [[Shift]]+[[N]] | afficher ou masquer les notes |
 
