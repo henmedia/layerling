@@ -60,5 +60,19 @@
     "guide": {
       "section": "gridfinity"
     }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen"
+    },
+    "title": {
+      "en": "Nordic Board: choose the screw size",
+      "de": "Nordic Board: Schraubengröße wählen"
+    },
+    "body": {
+      "en": "A large board or heavy things want a larger wood screw than the 4 mm one the screw holes were made for. The new setting Screw size takes 3 to 6 mm: the hole is 0.5 mm wider than the screw, and the countersink at the front takes a flat head twice the screw's diameter plus 1 mm.",
+      "de": "Ein großes Brett oder schwere Dinge brauchen eine größere Holzschraube als die 4 mm, für die die Schraublöcher gemacht waren. Die neue Einstellung Schraubengröße nimmt 3 bis 6 mm: Das Loch ist 0,5 mm weiter als die Schraube, und die Senkung vorn nimmt einen Flachkopf mit dem doppelten Durchmesser der Schraube plus 1 mm."
+    }
   }
 ]
