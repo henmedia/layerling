@@ -31,7 +31,7 @@ function boxMesh(w: number, h: number, d: number): MeshData {
 }
 
 describe("audit gp2-13: paint and exportColors", () => {
-  it("shapesWithColorReplaced validates target color and normalizes paint stroke color to lowercase", () => {
+  it("shapesWithColorReplaced validates the target colour and keeps it as given, like the body colour", () => {
     const stroke: PaintStroke = {
       id: "s1",
       mode: "fill",
@@ -51,7 +51,7 @@ describe("audit gp2-13: paint and exportColors", () => {
       paint: [stroke],
     };
     const replaced = shapesWithColorReplaced([shape], "#E23333", "#E03131");
-    expect(replaced[0].paint?.[0].color).toBe("#e03131");
+    expect(replaced[0].paint?.[0].color).toBe("#E03131");
     expect(paintColors(replaced[0])).toEqual(["#e03131"]);
 
     // Invalid target color must leave shapes untouched

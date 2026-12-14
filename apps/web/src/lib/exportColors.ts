@@ -84,7 +84,6 @@ export function shapesWithColorReplaced(shapes: readonly WorkplaneShape[], from:
   const source = exportColorKey(from);
   const target = exportColorKey(to);
   if (!source || !target) return [...shapes];
-  const paintTo = target.toLowerCase();
   const same = (color: string | undefined | null) => exportColorKey(color) === source;
   // Only what the file takes changes, as exportColorOrder goes: a colour a hidden part, a hole or a group's unshown own
   // colour carries is no filament, and changing it only changed the design behind the user's back (Antigravity round 3).
@@ -101,7 +100,7 @@ export function shapesWithColorReplaced(shapes: readonly WorkplaneShape[], from:
     if (same(shape.color)) patch({ color: to });
     // A bin's label colour only where its letters are built, as the colours are counted (#2509).
     if (same(gridfinityBuiltLabelColor(shape))) patch({ gridfinityLabelColor: to });
-    if (shape.paint?.some((stroke) => same(stroke.color))) patch({ paint: shape.paint.map((stroke) => (same(stroke.color) ? { ...stroke, color: paintTo } : stroke)) });
+    if (shape.paint?.some((stroke) => same(stroke.color))) patch({ paint: shape.paint.map((stroke) => (same(stroke.color) ? { ...stroke, color: to } : stroke)) });
     return next;
   };
   return shapes.map((shape) => (!only || only(shape) ? change(shape) : shape));
