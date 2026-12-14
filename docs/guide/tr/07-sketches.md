@@ -74,7 +74,7 @@ O çizgiyi sürdürmek için açık bir uçtan başlayın veya açık bir uçta 
 > Serbest çizim, elinizi takip edebilmek için yakalama ızgarasına uymaz. Sonradan sürüklediğiniz bir nokta ise {{ui:inspector.snapGrid}} kapatılmadığı sürece ızgaraya yakalanır.
 :::
 
-> Rakamlar, hiçbir çizgi çizilmiyorken bir aracı seçer; bir çizgi çizilirken ise çizginin uzunluğunu belirler (aşağıya bakın). {{ui:sketch.select}} etkinleştirilip çizgiler veya noktalar seçiliyken aynı tuşlar bunun yerine seçimi değiştirir: [[1]] çizgileri düzleştirir ve noktaları köşe yapar, [[2]] çizgileri eğriye çevirir ve [[3]] noktaları yumuşatır. Hiçbir şey seçili değilken eskisi gibi aracı seçerler.
+> Hiçbir çizgi çizilmiyorken [[1]] ile [[5]] arası bir çizim aracını seçer ve [[6]] ile [[8]] arası {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ve {{ui:sketch.bezierSplit}} seçeneklerini açıp kapatır; bir çizgi çizilirken ise rakamlar çizginin uzunluğunu yazar (aşağıya bakın). {{ui:sketch.select}} etkinleştirilip çizgiler veya noktalar seçiliyken [[1]] ile [[3]] arası bunun yerine seçimi değiştirir: [[1]] çizgileri düzleştirir ve noktaları köşe yapar, [[2]] çizgileri eğriye çevirir ve [[3]] noktaları yumuşatır. Hiçbir şey seçili değilken eskisi gibi aracı seçerler.
 
 > Bir çizgi, eğri veya yay çizilirken ok tuşları sonraki noktayı bir ızgara adımı kaydırır ([[Shift]] daha büyük adım, [[Alt]] ince adım) ve önizleme çizgisi ile uzunluk ve açıyı her zamanki gibi gösterir; [[Enter]] noktayı oraya yerleştirir, fareyi yeniden hareket ettirdiğinizde kontrol işaretçiye döner.
 
@@ -201,8 +201,8 @@ Hiçbir şey seçili değilken boş bir noktaya çift tıklayarak orayı görün
 ::: Ölçüler
 Bir çizgiye veya noktaya tıklayın.
 => Çizim, çizginin uzunluğunu ya da bir nokta için orada buluşan çizgilerin uzunluklarını gösterir.
-Eğrileri şekillendirirken bu ölçüler engel oluyorsa çizim araç çubuğundaki {{ui:sketch.showMeasurements}} bunları gizler ve gösterir. İşaretçi bir noktanın üzerinde beklediğinde yanındaki küçük bir etiket noktanın çizimin başlangıç noktasından mm cinsinden X ve Y değerlerini gösterir ve sürüklenirken noktayı takip eder; bu düğme bu etiketi de gizler.
-Çizim araç çubuğundaki {{ui:camera.tapeTools}} iki nokta arasındaki mesafeyi ölçer; ölçüler gizliyken de çalışmaya devam eder.
+Eğrileri şekillendirirken bu ölçüler engel oluyorsa soldaki görünüm çubuğundaki {{ui:sketch.showMeasurements}} bunları gizler ve gösterir. İşaretçi bir noktanın üzerinde beklediğinde yanındaki küçük bir etiket noktanın çizimin başlangıç noktasından mm cinsinden X ve Y değerlerini gösterir ve sürüklenirken noktayı takip eder; bu düğme bu etiketi de gizler.
+Soldaki görünüm çubuğundaki {{ui:camera.tapeTools}} iki nokta arasındaki mesafeyi ölçer; ölçüler gizliyken de çalışmaya devam eder.
 :::
 
 ![L şeklinde bir dış hat. Sol üstte seçili köşe noktasında iki çizginin uzunlukları milimetre cinsinden ve aralarındaki açı derece cinsinden gösteriliyor.](shot:sketch-outline)
@@ -241,7 +241,7 @@ Kilitli bir nokta yerinde kalır ve yazılan bir değer bunun etrafında çalı�
 
 Bir noktayı taşımak üç açıyı değiştirir: noktanın kendisindeki ve çizgilerinin uzak uçlarındaki iki komşu köşedeki açıları. Bu yüzden layerling o ikisini de gösterir ve her birine tıklanıp değer yazılabilir. Böylece örneğin sol üst nokta seçiliyken (bunun için hareket eden nokta odur) sol alt köşeyi 75.5° olarak ayarlayabilirsiniz. Burada da hesaplama yapabilirsiniz, örn. "90-14.5".
 
-Bir eğrinin birleştiği veya ikiden fazla çizginin buluştuğu bir köşede açı gösterilmez. Çizim araç çubuğundaki {{ui:sketch.showMeasurements}} düğmesi açıyı uzunluklarla birlikte gizler.
+Bir eğrinin birleştiği veya ikiden fazla çizginin buluştuğu bir köşede açı gösterilmez. Soldaki görünüm çubuğundaki {{ui:sketch.showMeasurements}} düğmesi açıyı uzunluklarla birlikte gizler.
 
 ## Köşeleri yuvarlama veya pah kırma
 
@@ -380,6 +380,8 @@ Bir evin yanındaki ağaç, karmaşık bir arka plan önündeki bir figür gibi 
 | [[Shift]] | çizim sırasında: çizgiyi 15° adımlarla kilitle; sürükleme sırasında: hareketi tek eksende tut |
 | [[Alt]] | nokta yerleştirirken veya sürüklerken: yalnızca ızgara üzerinde hareket et, köşe ve orta noktalara yapışma |
 | rakam, [[<]], [[Tab]], [[Enter]] | çizim sırasında: bir sonraki çizginin uzunluğunu ve açısını yazıp ayarla |
+| [[1]] – [[5]] | çizim yapılmıyorken: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} veya {{ui:sketch.freehand}} aracını seç; {{ui:sketch.select}} ve bir seçimle [[1]]–[[3]] düz/köşe, eğri veya yumuşak yapar |
+| [[6]], [[7]], [[8]] | çizim yapılmıyorken: {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ve {{ui:sketch.bezierSplit}} seçeneklerini aç/kapat |
 | [[R]] | kapalı eskizi 45° döndür |
 | [[Ctrl]]+[[L]] | seçili dış hattı veya şablon resmi kilitle ya da kilidini aç |
 | [[N]] | not ekle: bir sonraki tıklama notu eskize yerleştirir |

@@ -79,7 +79,7 @@ Her istemci için ayrıntılı talimatlar [GitHub'daki README](https://github.co
 
 Kendi barındırdığınız bir kopya, bir yapay zeka istemcisinin açık düzenleyicilerini ağ üzerinden yönetmesine izin verebilir. Köprüyü yönetebilen herkes açık tasarımları okuyup değiştirebileceği için bu özellik varsayılan olarak kapalıdır. Sunucuda `LAYERLING_MCP_REMOTE` değerini `true`, `LAYERLING_MCP_TOKEN` değerini ise en az 16 karakterlik bir gizli anahtar olarak ayarlayın (Docker imajı için compose dosyasının `environment:` bölümünde; yeniden derleme gerekmez). Bu kopyanın bir düzenleyici sekmesini açıp açık tutun ve MCP istemcisine adresi ve aynı belirteci verin: `LAYERLING_URL=http://nas:3000` ve `LAYERLING_MCP_TOKEN=<belirteç>`.
 
-Yalnızca belirtece sahip bir istemci düzenleyicileri listeleyebilir veya yönetebilir. Düzenleyici sayfaları belirteç gerektirmez, ancak yalnızca kendi ağınızın kullanabileceği bir adres veya ad altında (bir IP adresi, noktasız bir ad veya `.local` ya da `.lan` ile biten bir ad) geçerli sayılır; ters vekil sunucu arkasındaki gerçek bir alan adı `LAYERLING_MCP_ALLOWED_HOSTS` içine yazılır. Bunu güvendiğiniz bir ağda, bunun dışındaysa HTTPS üzerinden kullanın. Ayrıntılar README'de yer almaktadır.
+Yalnızca belirtece sahip bir istemci düzenleyicileri listeleyebilir veya yönetebilir. Düzenleyici sayfaları belirteç gerektirmez, ancak yalnızca kendi ağınızın kullanabileceği bir adres veya ad altında (bir IP adresi, noktasız bir ad veya `.local`, `.lan`, `.home`, `.internal`, `.localdomain`, `.home.arpa` ya da `.localhost` ile biten bir ad) geçerli sayılır; ters vekil sunucu arkasındaki gerçek bir alan adı `LAYERLING_MCP_ALLOWED_HOSTS` içine yazılır. Bunu güvendiğiniz bir ağda, bunun dışındaysa HTTPS üzerinden kullanın. Ayrıntılar README'de yer almaktadır.
 
 ## Yapay zekânın yapabilecekleri
 
@@ -112,10 +112,10 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_magnet_pocket` | aynı kontrolün ardından düz bir yüzeyde veya bir silindirin ya da borunun dış duvarında yuvarlak bir mıknatıs için (2 × 1 ila 12 × 3 mm veya kendi ölçünüz) altında daha dar bir yapıştırıcı haznesi olan bir yuva açar ve o yüzeyle buluşan parçada da karşısına aynı yuvayı oluşturur; her biri kendi parçasıyla gruplanmış bir delik olarak kalır |
 | `layerling_sweep_sketch` | bir nokta yolu boyunca dikdörtgen veya yuvarlak bir kesiti tek bir hassas gövde olarak süpürür; kapalı bir yol halka oluşturur |
 | `layerling_push_face` | düz bir yüzeyi dışarı iter veya içine bir yuva oyar ya da tek bir gövdenin birden fazla yüzeyini aynı anda (`targetFaces`) kenardan iç pay ve köşe yarıçapıyla işler; yeni parça gövdeyle gruplanmış bir taslak gövdesi veya `separate` ile kendi başına serbest bir gövde olur |
-| `layerling_paint` | çok renkli baskı için bir gövdenin kısımlarını kendi renkleriyle boyar (Boyama): bir yüzeyi keskin kenarlarına kadar doldurur, yuvarlak bir yama uygular veya düz bir görünümde çizilen bir kementle boyar; siler, temizler; gövdeyle birlikte kaydedilir ve 3MF dosyasına boyanmış yüzeyler olarak yazılır |
+| `layerling_paint` | çok renkli baskı için bir gövdenin kısımlarını kendi renkleriyle boyar (Boyama): bir yüzeyi keskin kenarlarına kadar doldurur, yuvarlak bir yama, bir yol boyunca fırça darbesi, belirli bir yükseklikte yatay şerit, düz bir görünümde çizilen bir kement uygular veya küçük dağınık boşlukları doldurur; siler, temizler; gövdeyle birlikte kaydedilir ve 3MF dosyasına boyanmış yüzeyler olarak yazılır |
 | `layerling_support_rib` | bir kenarı üzerine eğik basılan bir parçanın alt yüzeyinin altına, bir katman yüksekliğinde köprülerle ince bir destek kaburgası yerleştirir (Destek kaburgası) |
 | `layerling_stencil_bridges` | içinden metin kesilmiş bir plakanın düşecek kısımlarını, plakayla gruplanmış ve ayarlanan genişlik ve yükseklikte köprülerle tutar (Şablon köprüleri) |
-| `layerling_mate_faces` | bir nesnenin yüzeyini başka bir nesnenin yüzeyine yüz yüze veya aynı hizada getirir ya da iki yuvarlak yüzeyi tek bir eksene oturtur |
+| `layerling_mate_faces` | bir nesnenin yüzeyini başka bir nesnenin yüzeyine yüz yüze veya aynı hizada getirir, iki yuvarlak yüzeyi tek bir eksene oturtur ya da bir noktayı (veya en fazla üç nokta çiftini) hedef noktalara taşır |
 | `layerling_open_group` | parçalarının tek tek değiştirilebilmesi için bir grubu, ayrıca açık bir grubun içindeki bir grubu açar |
 | `layerling_close_group` | grubu tekrar kapatır ("Bitti") veya iptal eder |
 | `layerling_add_to_group` | serbest nesneleri grubu açmadan bir grubun içine koyar |
@@ -126,7 +126,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_intersect_objects` | yalnızca nesnelerin ortak olan kısımlarını korur (Kesişim) |
 | `layerling_hull_objects` | nesneleri sanki vakumlu ambalajla sarılmış gibi tek bir dışbükey gövde içinde sarar (Dış zarf) |
 | `layerling_cookie_cutter` | nesnelerden bir kurabiye kalıbı yapar: kesici kenarlı bir duvar ve aynalanmış dış hat etrafında bir kenarlık (Kurabiye kalıbı) |
-| `layerling_flexi_joints` | düz bir gövdeyi yanlara doğru sallanan, yerinde basılan eklemlere sahip parçalara böler (Esnek eklemler) |
+| `layerling_flexi_joints` | düz bir gövdeyi yanlara doğru sallanan veya yukarı aşağı katlanan, yerinde basılan eklemlere sahip parçalara böler (Esnek eklemler) |
 | `layerling_make_lid` | üstü açık bir gövde için seçtiğiniz geçme payı ve isterseniz mıknatıslarla içe oturan, üste geçen veya düz bir kapak yapar (Kapak) |
 | `layerling_make_mold` | bir ana modelden kalıp veya zımba yapar: içine döküm yapmak için iki parçalı kalıp (ayrıca dört parçalı, birleşim yerinden dökülen, fitil delikli), silikon döküm kutusu, kabuğuyla birlikte silikon cilt kalıbı, bir kap için maça kalıbı, bir kalıbın yarılarını dökmek için iki kalıp kasası, açık kalıp veya sac için damga ve matris; neyin karıştırılacağıyla yanıt verir (Kalıp ve zımba) |
 | `layerling_make_cable_channel` | bir gövdenin içinden girişten çıkışa doğru yumuşak kıvrımlarla yolunu kendisi bularak kablo için yuvarlak bir kanal geçirir (Kablo kanalı) |

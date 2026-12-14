@@ -414,10 +414,10 @@ Her kenarın kendi korkuluk anahtarı vardır. {{ui:gratingPlatform.postSpacing}
 
 {{ui:shape.pipeClamp}} bir boru veya çubuğu sarar ve vida ile somunla sıkılır. {{ui:library.section.connections}} bölümündedir. Yazdırıldığı gibi düz durur: boru ekseni dikey, vida yataydır.
 
+- {{ui:pipeClamp.parts}}, {{ui:pipeClamp.onePiece}} ile {{ui:pipeClamp.twoHalves}} (iki karşıt yarık ve iki vida) arasında geçiş yapar. {{ui:pipeClamp.strap}}, iki düz duvar kulağı, açık delikler ve isteğe bağlı baş havşası olan tek bir yarım halka oluşturur (somun yuvası yoktur, yalnızca tek boru içindir). Yalnızca bir yanında kulak bulunan tek delikli kelepçe için {{ui:pipeClamp.singleEar}} seçeneğini açın.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} ve {{ui:pipeClamp.wall}} halkayı belirler; {{ui:pipeClamp.widthAlongPipe}} yüksekliktir.
 - {{ui:pipeClamp.gap}} vidanın kapattığı yarıktır; {{ui:pipeClamp.screwSize}} M3–M8 arası delik, havşa ve somun yuvasını seçer.
 - {{ui:pipeClamp.sinkHead}} ve {{ui:pipeClamp.nutPocket}} ayrı ayrı kapatılabilir.
-- {{ui:pipeClamp.parts}}, {{ui:pipeClamp.onePiece}} ile {{ui:pipeClamp.twoHalves}} arasında geçiş yapar. {{ui:pipeClamp.strap}}, iki düz duvar kulağı, açık delikler ve isteğe bağlı baş havşası olan tek bir yarım halka oluşturur (somun yuvası yoktur, yalnızca tek boru içindir). Yalnızca bir yanında kulak bulunan tek delikli kelepçe için {{ui:pipeClamp.singleEar}} seçeneğini açın.
 - {{ui:pipeClamp.diameter2}} 0'ın üzerindeyken ilkinin yanına kendi çapında ikinci bir halka ekler, yan yana iki boru için: tek parçada her halkanın kendi ucunda kendi aralığı ve vidası olur, iki yarımda tek bir aralık iki halkadan geçer ve her uçta bir vida bulunur. {{ui:pipeClamp.screwRows}} geniş bir kelepçede birkaç vidayı yan yana koyar; genişlik onlara yer açmak için artar.
 
-{{ui:pipeClamp.parts}} altındaki satır hangi vida (ISO 4762) ve somunun alınacağını gösterir.
+{{ui:pipeClamp.parts}} altındaki satır hangi vida (ISO 4762) ve somunun alınacağını gösterir. {{ui:pipeClamp.widthAlongPipe}}, gövdenin kapalı kalması için vida başına veya somun yuvasına sığan ve alanın altında belirtilen en küçük genişlikte durur.
