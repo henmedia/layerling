@@ -269,9 +269,13 @@ function customFontCharacters(states: WorkplaneShape[][]) {
   };
   states.forEach((shapes) => {
     ownTexts = new Map();
-    shapes.forEach((shape) => {
+    // Also a label inside a group or bundle, or as it was before a fillet: taking it out builds its letters again.
+    const collect = (shape: WorkplaneShape) => {
       if (shape.gridfinityLabelOf && shape.gridfinityLabelOwnText) ownTexts.set(shape.gridfinityLabelOf, [...(ownTexts.get(shape.gridfinityLabelOf) ?? []), shape.gridfinityLabelOwnText]);
-    });
+      shape.groupedShapes?.forEach(collect);
+      shape.edgeTreatmentHistory?.forEach((entry) => collect(entry.before));
+    };
+    shapes.forEach(collect);
     shapes.forEach(visit);
   });
   return characters;

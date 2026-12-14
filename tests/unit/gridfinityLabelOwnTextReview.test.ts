@@ -18,6 +18,11 @@ describe("the own text of a Gridfinity label (review of #2708)", () => {
     const label = shape({ id: "label", gridfinityLabelOf: "bin", gridfinityLabelShelf: "back", gridfinityLabelOwnText: "3×Ø" });
     const glyphs = Object.keys(clipboardFonts([bin, label])[0].typeface.glyphs);
     expect(glyphs).toEqual(expect.arrayContaining(["3", "×", "Ø"]));
+    // The label inside a group, or as it was before a fillet, counts as well.
+    const group = shape({ id: "group", kind: "group", groupedShapes: [label] });
+    const filleted = shape({ id: "f", edgeTreatmentHistory: [{ before: label }] });
+    expect(Object.keys(clipboardFonts([bin, group])[0].typeface.glyphs)).toEqual(expect.arrayContaining(["3", "×", "Ø"]));
+    expect(Object.keys(clipboardFonts([bin, filleted])[0].typeface.glyphs)).toEqual(expect.arrayContaining(["3", "×", "Ø"]));
   });
 
   it("is not made or looked up for a bin that was baked to a mesh", () => {
