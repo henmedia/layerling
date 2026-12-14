@@ -20,6 +20,8 @@ import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
 import { createKnurlGeometry } from "@/lib/knurlGeometry";
+import { createSectorGeometry } from "@/lib/sectorGeometry";
+import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { meshForTwist } from "@/lib/heightSlices";
 import { shellSolid } from "@/lib/cadShell";
 import { deformsAboutOrigin, meshYawDegrees, mirrorSign, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperDimensions, shapeTaperScaleAt } from "@/lib/workplaneShapes";
@@ -42,6 +44,10 @@ function localGeometry(source: WorkplaneShape) {
   switch (source.kind) {
     case "box": return new THREE.BoxGeometry(width, height, depth);
     case "cylinder":
+      if (shapeCylinderSlice(source) !== undefined) {
+        return createSectorGeometry({ width, depth, height, sectorAngle: shapeCylinderSlice(source) });
+      }
+      return createPrismGeometry(width, height, depth, roundSideCount(source.sides, width, depth), source.segments ?? 1);
     case "ellipse": return createPrismGeometry(width, height, depth, roundSideCount(source.sides, width, depth), source.segments ?? 1);
     case "polygon": return createPrismGeometry(width, height, depth, source.sides ?? 6);
     case "tube":
@@ -92,8 +98,8 @@ function worldMesh(source: WorkplaneShape) {
   const span = Math.max(1e-6, maxY - minY);
   // Taper and twist work towards the middle of the mesh's extent (a star is not centred on its origin).
   // A star turns about its own middle instead (#476).
-  const cx = deformsAboutOrigin(source.kind) ? 0 : (Math.min(...raw.map((v) => v[0])) + Math.max(...raw.map((v) => v[0]))) / 2;
-  const cz = deformsAboutOrigin(source.kind) ? 0 : (Math.min(...raw.map((v) => v[2])) + Math.max(...raw.map((v) => v[2]))) / 2;
+  const cx = deformsAboutOrigin(source) ? 0 : (Math.min(...raw.map((v) => v[0])) + Math.max(...raw.map((v) => v[0]))) / 2;
+  const cz = deformsAboutOrigin(source) ? 0 : (Math.min(...raw.map((v) => v[2])) + Math.max(...raw.map((v) => v[2]))) / 2;
   const centerY = source.height / 2;
   const matrix = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(
     THREE.MathUtils.degToRad(source.rotationX ?? 0), THREE.MathUtils.degToRad(meshYawDegrees(source)), THREE.MathUtils.degToRad(source.rotationZ ?? 0), "XYZ"));
@@ -399,6 +405,17 @@ describe("tapered and leaning shapes: exact lofts", () => {
     expect(cad.isValid(chamfered)).toBe(true);
     // The chamfer along a straight side is one flat strip: the planes the sides stand in give planes again.
     expect(cad.getSubShapes(chamfered, "face").filter((face) => cad.surfaceType(face) === "plane").length).toBeGreaterThanOrEqual(2 + 4 + 4);
+  });
+
+  it("builds a tapered cylinder slice at 55 degrees about the circle's middle matching the mesh (#2688)", () => {
+    const source = shape("cylinder", { width: 60, depth: 60, height: 20, cylinderAngle: 55, taperTopWidth: 30, taperTopDepth: 30 });
+    const { solid, expected } = body(source);
+    expect(cadProfileSolidMismatch(cad, solid, expected)).toBeNull();
+    trueBounds(solid).forEach((value, index) => expect(Math.abs(value - expected.bounds[index])).toBeLessThan(0.15));
+    // The wedge's apex stays on the circle's middle (0, 0) at both bottom and top.
+    const vertices = cad.getSubShapes(solid, "vertex").map((vertex) => cad.vertexPosition(vertex));
+    expect(vertices.some((v) => Math.hypot(v.x, v.z) < 1e-4 && Math.abs(v.y) < 1e-4)).toBe(true);
+    expect(vertices.some((v) => Math.hypot(v.x, v.z) < 1e-4 && Math.abs(v.y - 20) < 1e-4)).toBe(true);
   });
 
   it("leaves a tapered sphere on the display mesh", () => {

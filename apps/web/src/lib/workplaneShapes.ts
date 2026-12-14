@@ -11,7 +11,7 @@ import { bentTubeSegmentsEqual, normalizeBentTubeInnerProfile } from "@/lib/bent
 import { vaseSettingsEqual } from "@/lib/vaseSettings";
 import { qrSettingsEqual } from "@/lib/qrCode";
 import { pattiesSettingsEqual } from "@/lib/pattiesPattern";
-import { torusTubeRatio } from "@/lib/torusShape";
+import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusTubeRatio } from "@/lib/torusShape";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { pictureFrameSettingsEqual } from "@/lib/pictureFrame/frameSettings";
@@ -355,13 +355,19 @@ export function shapeSupportsExtrudeDeform(kind: WorkplaneShape["kind"]) {
 }
 
 /**
- * Shapes drawn around their own middle without filling their box: a star's tips lie on a circle round the origin,
- * and a five-pointed one reaches further up than down. Their taper and twist work about that middle, not about the
- * middle of their box - a twist about the box would let the star's middle circle round the axis (#476). A polygon
- * is stretched to fill its box, so its box middle is its origin already.
+ * Shapes drawn around their own middle without filling their box: a star's tips lie on a circle round the origin
+ * (and a five-pointed one reaches further up than down), and a sector, a sliced cylinder or a partial torus ring
+ * keeps the full circle's middle as its origin. Their taper and twist work about that middle, not about the middle
+ * of their box - otherwise a twist lets a star's middle circle round the axis (#476), and tapering a partial slice
+ * shifts it sideways away from the circle's middle (#2688). A polygon is stretched to fill its box, so its box
+ * middle is its origin already.
  */
-export function deformsAboutOrigin(kind: WorkplaneShape["kind"]) {
-  return kind === "star";
+export function deformsAboutOrigin(shape: WorkplaneShape["kind"] | Pick<WorkplaneShape, "kind" | "cylinderAngle" | "torusRingAngle">) {
+  if (typeof shape === "string") return shape === "star" || shape === "sector";
+  if (shape.kind === "star" || shape.kind === "sector") return true;
+  if (shape.kind === "cylinder") return shapeCylinderSlice(shape) !== undefined;
+  if (shape.kind === "torus") return normalizeTorusAngle(shape.torusRingAngle) < MAX_TORUS_ANGLE;
+  return false;
 }
 
 export function shapeHasExtrudeDeform(shape: WorkplaneShape) {

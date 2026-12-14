@@ -1479,7 +1479,7 @@ function deformedLoftProfile(shape: WorkplaneShape, width: number, depth: number
   // The display mesh narrows towards the middle of its outline's extent, not
   // towards the origin; a star or a heart is not centred on it.
   const bounds = loops.map(profileLoopBounds);
-  const aboutOrigin = deformsAboutOrigin(shape.kind);
+  const aboutOrigin = deformsAboutOrigin(shape);
   const centerX = aboutOrigin ? 0 : (Math.min(...bounds.map((b) => b[0])) + Math.max(...bounds.map((b) => b[2]))) / 2;
   const centerZ = aboutOrigin ? 0 : (Math.min(...bounds.map((b) => b[1])) + Math.max(...bounds.map((b) => b[3]))) / 2;
   const section = (loop: CadModifierProfileLoop, sx: number, sz: number, shiftX: number, shiftZ: number) =>

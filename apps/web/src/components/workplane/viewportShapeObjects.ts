@@ -3628,7 +3628,7 @@ export function createImagePlateMaterials(shape: WorkplaneShape, sideMaterial: T
   ];
 }
 
-export function taperGeometryForShape(geometry: THREE.BufferGeometry, shape: WorkplaneShape) {
+export function taperGeometryForShape(geometry: THREE.BufferGeometry, shape: WorkplaneShape, meshScale?: THREE.Vector3) {
   if (!shapeHasShapeDeform(shape)) return geometry;
   let tapered = geometry.userData.cached ? geometry.clone() : geometry;
   if (tapered !== geometry) {
@@ -3644,10 +3644,7 @@ export function taperGeometryForShape(geometry: THREE.BufferGeometry, shape: Wor
     const flat = tapered.index ? tapered.toNonIndexed() : tapered;
     const sliced = new THREE.BufferGeometry();
     // Lengths across are judged in millimetres, also for a unit body stretched afterwards.
-    const drawnX = Math.max(1e-6, box.max.x - box.min.x);
-    const drawnZ = Math.max(1e-6, box.max.z - box.min.z);
-    const drawnY = Math.max(1e-6, box.max.y - box.min.y);
-    const mm: [number, number, number] = [shapeWidth(shape) / drawnX, shape.height / drawnY, shapeDepth(shape) / drawnZ];
+    const mm: [number, number, number] = meshScale ? [Math.max(1e-6, meshScale.x), Math.max(1e-6, meshScale.y), Math.max(1e-6, meshScale.z)] : [1, 1, 1];
     sliced.setAttribute("position", new THREE.BufferAttribute(positionsForTwist(flat.getAttribute("position").array, box.min.y, box.max.y, shape.extrudeTwist ?? 0, mm), 3));
     if (flat !== tapered) flat.dispose();
     if (!tapered.userData.cached) tapered.dispose();
@@ -3655,21 +3652,18 @@ export function taperGeometryForShape(geometry: THREE.BufferGeometry, shape: Wor
   }
   const position = tapered.getAttribute("position");
   const height = Math.max(1e-6, box.max.y - box.min.y);
-  // A star turns about its own middle, not about the middle of its box (#476).
-  const aboutOrigin = deformsAboutOrigin(shape.kind);
+  // A star (#476) or a cut-back circle/ring (#2688) deforms about its own middle, not about the middle of its box.
+  const aboutOrigin = deformsAboutOrigin(shape);
   const centerX = aboutOrigin ? 0 : (box.min.x + box.max.x) / 2;
   const centerZ = aboutOrigin ? 0 : (box.min.z + box.max.z) / 2;
   const deformed = shapeHasExtrudeDeform(shape);
   // A box, cylinder, polygon or sphere is drawn as a unit body (1 or 2 across) and stretched to
-  // size afterwards; a turn and a lean belong to the stretched body, so they are worked out in
-  // millimetres. A body drawn at its own size stretches by about 1 and is left alone.
-  const stretch = (size: number, drawn: number) => {
-    const factor = Math.max(1e-6, size) / Math.max(1e-6, drawn);
-    return Math.abs(factor - 1) < 0.05 ? 1 : factor;
-  };
-  const scaleX = stretch(shapeWidth(shape), box.max.x - box.min.x);
-  const scaleZ = stretch(shapeDepth(shape), box.max.z - box.min.z);
-  const unit = scaleX !== 1 || scaleZ !== 1;
+  // size afterwards via meshScale; a turn and a lean belong to the stretched body, so they are worked out in
+  // millimetres. A body drawn at its own size has no meshScale and is left in millimetres.
+  const scaleX = meshScale ? Math.max(1e-6, meshScale.x) : 1;
+  const scaleY = meshScale ? Math.max(1e-6, meshScale.y) : 1;
+  const scaleZ = meshScale ? Math.max(1e-6, meshScale.z) : 1;
+  const unit = Boolean(meshScale) && (Math.abs(scaleX - 1) > 1e-6 || Math.abs(scaleY - 1) > 1e-6 || Math.abs(scaleZ - 1) > 1e-6);
   // A body with a rotation pivot of its own twists about the vertical through it, not about its middle.
   // The pivot is in millimetres; the drawn body may be a unit one stretched afterwards, so it is brought back into
   // the geometry's own units, where the taper above and the turn below both work.
@@ -3710,7 +3704,6 @@ export function taperGeometryForShape(geometry: THREE.BufferGeometry, shape: Wor
     // millimetres: a unit body stretched afterwards would show its folds steeper or flatter.
     // The body stays in millimetres from here on, so its edge lines are judged there too;
     // addMesh takes the stretch it already holds out of the mesh's own.
-    const scaleY = unit ? stretch(shape.height, box.max.y - box.min.y) : 1;
     if (unit) tapered.scale(scaleX, scaleY, scaleZ);
     tapered = toCreasedNormals(tapered, Math.PI / 6);
     if (unit) tapered.userData.stretchedBy = [scaleX, scaleY, scaleZ];
@@ -3960,7 +3953,7 @@ export function addMesh(
   scale?: THREE.Vector3,
 ) {
   const based = geometry.userData.cached ? geometry : putGeometryOnBase(geometry);
-  const prepared = taperGeometryForShape(based, shape);
+  const prepared = taperGeometryForShape(based, shape, scale);
   const mesh = new THREE.Mesh(prepared, material);
   mesh.userData.shapeSurface = true;
   retainSharedShapeGeometry(mesh, prepared);

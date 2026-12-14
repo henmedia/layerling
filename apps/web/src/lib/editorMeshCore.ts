@@ -203,8 +203,8 @@ export function extrudeDeformOf(shape: WorkplaneShape, vertices: readonly Vec3[]
     maxLocalY = extent.maxY;
     deformCenterX = extent.centerX;
     deformCenterZ = extent.centerZ;
-    // A star turns about its own middle, not about the middle of its box (#476).
-    if (deformsAboutOrigin(shape.kind)) {
+    // A star (#476) or a cut-back circle/ring (#2688) deforms about its own middle, not about the middle of its box.
+    if (deformsAboutOrigin(shape)) {
       deformCenterX = 0;
       deformCenterZ = 0;
     }
