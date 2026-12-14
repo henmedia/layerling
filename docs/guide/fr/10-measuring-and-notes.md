@@ -32,6 +32,8 @@ Vous récupérez le {{ui:shape.ruler}} dans la bibliothèque de formes. Il s'agi
 
 Parfois, il est préférable de mesurer à angle droit. Cliquez sur {{ui:camera.cornerRulerTool}} dans la barre de vue puis sur le plan de travail. Un carré d'encadrement à deux bras à angle droit, avec des graduations comme un carré d'essai, y est placé. Il n'a pas non plus de corps propre. Cliquez près du coin d'un corps et son coin s'accroche exactement là. Si vous en avez besoin dans presque chaque design, activez {{ui:workspace.startWithCornerRuler}} sous {{ui:workspace.measurement}} dans les paramètres : chaque nouveau design commence alors avec un carré de charpente à l’origine.
 
+![Une équerre sur le plan de travail à côté d'un corps : deux bras à angle droit avec des graduations et la poignée avec ses petits boutons.](shot:framing-square)
+
 Le carré d'encadrement repose sur le plan de travail. Si cela se trouve sur le côté d'un corps, le carré se trouve également de ce côté, voir [Vue et plan de travail](chapter:view-and-workplane). C'est ainsi que vous cotez sur un mur vertical : placez le plan de travail sur le mur, placez le carré dans son coin supérieur gauche et cliquez sur la poignée jusqu'à ce que les bras pointent vers la droite et le bas.
 
 - **Faire glisser la poignée** la déplace.
@@ -54,6 +56,8 @@ Le ruban à mesurer et l'équerre de cadrage restent là où ils se trouvent pen
 ## Le rapporteur
 
 Cliquez sur {{ui:camera.protractor}} dans la barre de vue pour mesurer un angle. Une rangée de boutons s'ouvre à côté et, jusqu'à ce que vous cliquiez à nouveau sur le bouton ou appuyiez sur [[Esc]], chaque clic dans la vue mesure avec le rapporteur. Comme le ruban à mesurer, il s'accroche aux coins et aux bords des corps ; à côté des corps, il pose un point sur le plateau.
+
+![Le rapporteur mesure un angle vu de dessus : trois points cliqués, l'arc entre les côtés, l'angle en degrés et la rangée de boutons à côté de l'outil.](shot:protractor)
 
 - {{ui:camera.protractorPoints}} : cliquez d'abord sur le sommet de l'angle, puis sur un point de chaque côté. Pendant que vous placez le dernier point, l'angle s'affiche déjà ; après le troisième clic, il reste, avec un arc entre les côtés. C'est l'angle au sommet, de 0° à 180°. Vu droit de dessus, de face ou de côté, il mesure l'angle tel qu'il apparaît : un coin du dessus et le coin du dessous juste en dessous sont le même point. Dans une vue inclinée, c'est l'angle dans l'espace.
 - {{ui:camera.protractorFaces}} : cliquez sur deux faces planes. Un court trait bleu sur chacune montre de quel côté elle est tournée, et l'étiquette donne les deux angles que forment les faces, le plus petit d'abord : un chanfrein de 45° contre le dessus donne 45° · 135°, deux côtés d'un pavé seulement 90°. Une face courbe n'a pas de direction unique, le rapporteur demande donc une face plane.

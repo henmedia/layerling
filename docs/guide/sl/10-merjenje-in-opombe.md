@@ -32,6 +32,8 @@ Iz knjižnice oblik vzameš {{ui:shape.ruler}}. To je čisto merilno orodje: ne 
 
 Včasih je bolje meriti ob pravem kotu. V vrstici pogleda klikni {{ui:camera.cornerRulerTool}} in nato na delovno površino. Tam se odloži kotno ravnilo z dvema krakoma v pravem kotu, s črticami, kot kotnik. Tudi to nima lastnega telesa. Če klikneš blizu vogala telesa, se njegov vogal tam natanko zaskoči. Če ga potrebuješ skoraj v vsakem osnutku, v nastavitvah pod {{ui:workspace.measurement}} vklopi {{ui:workspace.startWithCornerRuler}}: vsak nov osnutek se potem začne s kotnikom v izhodišču.
 
+![Kotnik na delovni ravnini ob telesu: dve rami pod pravim kotom z merilno skalo in ročaj z majhnimi gumbi.](shot:framing-square)
+
 Kotno ravnilo se položi na delovno ravnino. Če leži na strani telesa, torej leži tudi ono na tej strani, glej [Pogled in delovna ravnina](chapter:pogled-in-delovna-ravnina). Tako izmeriš na navpični steni: položi delovno ravnino na steno, kotno ravnilo postavi v njen zgornji levi vogal in toliko krat klikni na ročaj, da kraka kažeta v desno in navzdol.
 
 - **Vlečenje za ročaj** ga premakne.
@@ -54,6 +56,8 @@ Merilni trak in kotno ravnilo ostaneta tam, kjer sta, ko skiciraš in se vrneš 
 ## Kotomer
 
 Kot izmeriš z gumbom {{ui:camera.protractor}} v vrstici pogleda. Ob njem se odpre vrsta gumbov, in dokler gumba ne klikneš znova ali ne pritisneš [[Esc]], vsak klik v pogled meri s kotomerom. Kot merilni trak se pripne na oglišča in robove teles; ob telesih postavi točko na ploščo.
+
+![Kotomer meri kot, gledano od zgoraj: tri kliknjene točke, lok med kraki, kot v stopinjah in vrsta gumbov ob orodju.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: najprej klikni oglišče kota, nato točko na vsakem kraku. Že med postavljanjem zadnje točke se kot prikaže; po tretjem kliku ostane, z lokom med krakoma. To je kot v oglišču, od 0° do 180°. Pri pogledu naravnost od zgoraj, spredaj ali s strani meri kot tako, kot je tam viden: zgornji vogal in spodnji vogal tik pod njim sta ista točka. V nagnjenem pogledu je to kot v prostoru.
 - {{ui:camera.protractorFaces}}: klikni dve ravni ploskvi. Kratka modra črta na vsaki pokaže, kam je obrnjena, oznaka pa navede oba kota, ki ju ploskvi oklepata, najprej manjšega: 45° posnetje proti zgornji ploskvi da 45° · 135°, dve stranici kvadra le 90°. Ukrivljena ploskev nima ene same smeri, zato kotomer zahteva ravno.

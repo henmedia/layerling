@@ -32,6 +32,8 @@ De {{ui:shape.ruler}} haal je uit de vormenbibliotheek. Het is puur een meetinst
 
 Soms meet je beter in een rechte hoek. Klik op {{ui:camera.cornerRulerTool}} in de weergavebalk en dan op het werkvlak. Daar wordt een winkelhaak geplaatst met twee armen in een rechte hoek, met maatstreepjes zoals op een blokhaak. Ook die heeft geen eigen lichaam. Klik je dicht bij de hoek van een lichaam, dan klikt zijn hoek precies daar vast. Het ontwerp bewaart de winkelhaak waar je hem hebt gezet, ook in een opgeslagen .lyl-bestand: open je het ontwerp opnieuw, dan staat hij op dezelfde plek, evenzo gedraaid en metend vanaf dezelfde punten, tot je hem weghaalt. Heb je hem in bijna elk ontwerp nodig, zet dan in de instellingen onder {{ui:workspace.measurement}} {{ui:workspace.startWithCornerRuler}} aan: elk nieuw ontwerp begint dan met een winkelhaak in de oorsprong.
 
+![Een winkelhaak op het werkvlak naast een lichaam: twee armen in een rechte hoek met streepjes en de greep met zijn kleine knoppen.](shot:framing-square)
+
 De winkelhaak ligt op het werkvlak. Ligt dat op de zijkant van een lichaam, dan ligt de winkelhaak ook op die zijkant, zie [Weergave en werkvlak](chapter:weergave-en-werkvlak). Zo maat je op een verticale wand: zet het werkvlak op de wand, plaats de winkelhaak in de linkerbovenhoek en klik op de greep tot de armen naar rechts en naar beneden wijzen.
 
 - **De greep slepen** verplaatst hem.
@@ -54,6 +56,8 @@ Zowel het meetlint als de winkelhaak blijven staan terwijl je schetst en terugke
 ## De gradenboog
 
 Met {{ui:camera.protractor}} in de weergavebalk meet je hoeken. Ernaast gaat een rij knoppen open, en tot je de knop opnieuw aanklikt of op [[Esc]] drukt, meet een klik in de weergave met de gradenboog. Net als het meetlint klikt hij vast op hoeken en randen van lichamen; naast de lichamen zet hij een punt op de plaat.
+
+![De gradenboog meet een hoek van bovenaf gezien: drie aangeklikte punten, de boog tussen de benen, de hoek in graden en de rij knoppen naast het gereedschap.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: klik eerst op het hoekpunt van de hoek, dan op een punt op elk been. Terwijl je het laatste punt plaatst, staat de hoek er al; na de derde klik blijft hij staan, met een boog tussen de benen. Het is de hoek in het hoekpunt, van 0° tot 180°. Recht van boven, van voren of van opzij gezien meet hij de hoek zoals die daar te zien is: een bovenhoek en de onderhoek er recht onder zijn hetzelfde punt. In een schuine weergave is het de hoek in de ruimte.
 - {{ui:camera.protractorFaces}}: klik op twee platte vlakken. Een kort blauw streepje op elk vlak toont welke kant het op kijkt, en het label geeft beide hoeken die de vlakken maken, de kleinste eerst: een afschuining van 45° tegen de bovenkant geeft 45° · 135°, twee zijden van een blok alleen 90°. Een gebogen vlak heeft geen enkele richting, dus vraagt de gradenboog om een plat vlak.

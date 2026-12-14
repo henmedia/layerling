@@ -32,6 +32,8 @@ Bir parçayı tam olarak istediğiniz gibi oluşturmak için ölçüm yapmanız 
 
 Bazen dik açıyla ölçmek daha kolaydır. Görünüm çubuğunda {{ui:camera.cornerRulerTool}} düğmesine ve ardından çalışma düzlemine tıklayın. Oraya marangoz gönyesi gibi ölçü çizgilerine sahip, birbirine dik iki kollu bir gönye yerleştirilir. Onun da kendine ait bir gövdesi yoktur. Bir gövdenin köşesine yakın bir yere tıkladığınızda gönyenin köşesi tam olarak oraya yakalanır. Tasarım, gönyeyi yerleştirdiğiniz yerde korur; bu durum kaydedilen bir .lyl dosyası için de geçerlidir: tasarımı yeniden açtığınızda siz kaldırana kadar aynı yerde, aynı yöne dönük ve aynı noktalardan ölçüm yapar durumda kalır. Neredeyse her tasarımda buna ihtiyaç duyuyorsanız, ayarlarda {{ui:workspace.measurement}} altındaki {{ui:workspace.startWithCornerRuler}} seçeneğini açın: böylece her yeni tasarım başlangıç noktasında bir gönye ile başlar.
 
+![Çalışma düzleminde bir gövdenin yanında duran gönye: dik açılı, çizgili iki kol ve küçük düğmeli tutamak.](shot:framing-square)
+
 Gönye çalışma düzlemi üzerinde durur. Çalışma düzlemi bir gövdenin yan yüzeyindeyse, gönye de o yüzeyde durur; bkz. [Görünüm ve çalışma düzlemi](chapter:view-and-workplane). Dikey bir duvarda ölçülendirmeyi bu şekilde yaparsınız: çalışma düzlemini duvarın üzerine koyun, gönyeyi sol üst köşesine yerleştirin ve kollar sağa ve aşağıya bakana kadar tutamaca tıklayın.
 
 - **Tutamacı sürüklemek** gönyeyi taşır.
@@ -54,6 +56,8 @@ Hem şerit metre hem de gönye, siz eskiz çizerken ve 3D görünüme geri döne
 ## Açıölçer
 
 Bir açıyı ölçmek için görünüm çubuğunda {{ui:camera.protractor}} düğmesine tıklayın. Yanında bir düğme satırı açılır ve düğmeye tekrar tıklayana veya [[Esc]] tuşuna basana kadar görünümde yaptığınız tıklamalar açıölçerle ölçüm yapar. Şerit metre gibi gövdelerin köşelerine ve kenarlarına yakalanır; gövdelerin yanına tıklandığında ise baskı tablası üzerinde bir nokta belirler.
+
+![Açıölçer yukarıdan bakıp bir açıyı ölçüyor: tıklanan üç nokta, kollar arasındaki yay, derece cinsinden açı ve aracın yanındaki düğme sırası.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: önce açının köşesine, ardından her iki kenardaki birer noktaya tıklayın. Son noktayı yerleştirirken açı zaten görünür; üçüncü tıklamadan sonra kenarlar arasında bir yayla birlikte ekranda kalır. Bu, köşedeki 0° ile 180° arasındaki açıdır. Doğrudan üstten, önden veya yandan bakıldığında açıyı o bakıştan göründüğü şekliyle ölçer: üst köşe ve tam altındaki alt köşe aynı nokta olarak alınır. Eğik bir görünümde ise uzaydaki gerçek açıyı ölçer.
 - {{ui:camera.protractorFaces}}: iki düz yüze tıklayın. Her birinin üzerindeki kısa mavi bir çizgi yüzün hangi yöne baktığını gösterir ve etiket, yüzlerin oluşturduğu her iki açıyı da küçük olanı önce yazarak verir: üst yüze karşı 45°'lik bir pah 45° · 135° olarak, bir kutunun iki yan yüzü ise yalnızca 90° olarak görünür. Eğri bir yüzün tek bir yönü yoktur, bu nedenle açıölçer düz bir yüz ister.

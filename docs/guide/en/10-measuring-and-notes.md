@@ -32,6 +32,8 @@ You fetch the {{ui:shape.ruler}} from the shape library. It is purely a measurin
 
 Sometimes you measure better at a right angle. Click {{ui:camera.cornerRulerTool}} in the view bar and then the workplane. A framing square with two arms at a right angle, with tick marks like a try square, is placed there. It has no body of its own either. Click close to the corner of a body, and its corner snaps exactly there. The design keeps the square where you set it, also in a saved .lyl file: when you open the design again, it is in the same place, turned the same way and measuring from the same points, until you remove it. If you need it in almost every design, switch on {{ui:workspace.startWithCornerRuler}} under {{ui:workspace.measurement}} in the settings: every new design then starts with a framing square at the origin.
 
+![A framing square on the workplane beside a body: two arms at a right angle with tick marks, and the handle with its small buttons.](shot:framing-square)
+
 The framing square lies on the workplane. If that sits on the side of a body, the square lies on that side too, see [View and workplane](chapter:view-and-workplane). That is how you dimension on a vertical wall: put the workplane on the wall, place the square at its top left corner and click the handle until the arms point right and down.
 
 - **Dragging the handle** moves it.
@@ -54,6 +56,8 @@ Both the tape measure and the framing square stay where they are while you sketc
 ## The protractor
 
 Click {{ui:camera.protractor}} in the view bar to measure an angle. A row of buttons opens beside it, and until you click the button again or press [[Esc]], a click in the view measures with the protractor. Like the tape measure, it snaps to the corners and edges of bodies; beside the bodies it sets a point on the plate.
+
+![The protractor measuring an angle seen from above: three clicked points, the arc between the sides, the angle in degrees and the row of buttons beside the tool.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: click the corner of the angle first, then a point on each side. While you place the last point, the angle shows already; after the third click it stays, with an arc between the sides. It is the angle at the corner, from 0° to 180°. Seen straight from the top, the front or a side, it measures the angle as it shows there: a top corner and the bottom corner right below it are the same spot. In a tilted view it is the angle in space.
 - {{ui:camera.protractorFaces}}: click two flat faces. A short blue line on each shows which way it faces, and the label gives both angles the faces make, the smaller first: a 45° chamfer against the top reads 45° · 135°, two sides of a box just 90°. A curved face has no single direction, so the protractor asks for a flat one.

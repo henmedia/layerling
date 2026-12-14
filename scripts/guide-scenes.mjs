@@ -781,3 +781,31 @@ scenes["qr-code"] = async (ctx) => {
   await ctx.wait(2000);
   await ctx.shot("qr-code");
 };
+// Chapter 10: the framing square placed beside a body, and the protractor measuring an angle on the plate.
+scenes["framing-square"] = async (ctx) => {
+  await freshEditor(ctx);
+  await create(ctx, { kind: "box", x: 0, z: 0, width: 50, depth: 30, height: 16, color: BLUE });
+  await select(ctx, []);
+  await ctx.click(ctx.t("camera.cornerRulerTool"));
+  await ctx.wait(800);
+  await ctx.mouse(480, 520);
+  await ctx.wait(1500);
+  await quiet(ctx, 2000);
+  await ctx.shot("framing-square");
+};
+
+scenes["protractor"] = async (ctx) => {
+  await freshEditor(ctx);
+  await create(ctx, { kind: "box", x: -10, z: -6, width: 40, depth: 24, height: 12, color: BLUE });
+  await select(ctx, []);
+  await ctx.click(ctx.t("view.top"));
+  await ctx.wait(1500);
+  await ctx.click(ctx.t("camera.protractor"));
+  await ctx.wait(800);
+  await ctx.mouse(560, 470);
+  await ctx.mouse(780, 470);
+  await ctx.mouse(700, 280);
+  await ctx.wait(1500);
+  await quiet(ctx, 2000);
+  await ctx.shot("protractor");
+};

@@ -32,6 +32,8 @@ Seleziona {{ui:shape.ruler}} nella libreria delle forme. È solo uno strumento d
 
 A volte è più semplice misurare perpendicolarmente. Fai clic su {{ui:camera.cornerRulerTool}} nella barra della vista, poi sul piano di lavoro. Qui viene posizionata una squadra con due bracci ad angolo retto e tacche come quelle di una squadra da falegname. Anche la squadra non è un corpo vero e proprio. Fai clic vicino all’angolo di un corpo e l’angolo della squadra vi si aggancia con precisione. Se ti serve in quasi ogni progetto, attiva {{ui:workspace.startWithCornerRuler}} in {{ui:workspace.measurement}} nelle impostazioni: ogni nuovo progetto parte così con una squadra all’origine.
 
+![Una squadra sul piano di lavoro accanto a un corpo: due bracci ad angolo retto con tacche e la maniglia con i suoi piccoli pulsanti.](shot:framing-square)
+
 La squadra poggia sul piano di lavoro. Se questo si trova sul lato di un corpo, anche la squadra si appoggia a quel lato; vedi [Vista e piano di lavoro](chapter:view-and-workplane). Così puoi quotare una parete verticale: posiziona il piano di lavoro sulla parete, metti la squadra nell’angolo superiore sinistro e fai clic sulla maniglia finché i bracci puntano a destra e verso il basso.
 
 - **Trascina la maniglia** per spostare la squadra.
@@ -54,6 +56,8 @@ Il metro a nastro e la squadra restano al loro posto mentre lavori nello schizzo
 ## Il goniometro
 
 Fai clic su {{ui:camera.protractor}} nella barra della vista per misurare un angolo. Accanto si apre una fila di pulsanti e, finché non fai di nuovo clic sul pulsante o premi [[Esc]], ogni clic nella vista misura con il goniometro. Come il metro, si aggancia a vertici e spigoli dei corpi; accanto ai corpi mette un punto sul piano.
+
+![Il goniometro misura un angolo visto dall'alto: tre punti cliccati, l'arco tra i lati, l'angolo in gradi e la fila di pulsanti accanto allo strumento.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: fai clic prima sul vertice dell'angolo, poi su un punto di ciascun lato. Mentre posizioni l'ultimo punto l'angolo è già visibile; dopo il terzo clic resta, con un arco tra i lati. È l'angolo al vertice, da 0° a 180°. Visto dritto dall'alto, di fronte o di lato, misura l'angolo così come appare: un angolo in alto e quello in basso proprio sotto sono lo stesso punto. In una vista inclinata è l'angolo nello spazio.
 - {{ui:camera.protractorFaces}}: fai clic su due facce piane. Un breve tratto blu su ciascuna mostra verso dove è rivolta, e l'etichetta riporta entrambi gli angoli che formano le facce, prima il minore: uno smusso di 45° rispetto alla faccia superiore dà 45° · 135°, due lati di un parallelepipedo solo 90°. Una faccia curva non ha un'unica direzione, quindi il goniometro ne chiede una piana.

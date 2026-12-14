@@ -32,6 +32,8 @@ La {{ui:shape.ruler}} la sacas de la biblioteca de formas. Es solo una herramien
 
 A veces se mide mejor en ángulo recto. Haz clic en {{ui:camera.cornerRulerTool}} en la barra de vista y luego en la zona de trabajo. Ahí se coloca una escuadra con dos brazos en ángulo recto y marcas de graduación, como una escuadra de carpintero. Tampoco tiene cuerpo propio. Si haces clic cerca de la esquina de un cuerpo, su esquina se ajusta justo ahí. El diseño conserva la escuadra donde la pusiste, también en un archivo .lyl guardado: cuando vuelves a abrir el diseño, está en el mismo sitio, girada igual y midiendo desde los mismos puntos, hasta que la quitas. Si la necesitas en casi todos los diseños, activa {{ui:workspace.startWithCornerRuler}} en {{ui:workspace.measurement}} dentro de los ajustes: así cada diseño nuevo empieza con una escuadra en el origen.
 
+![Una escuadra en el plano de trabajo junto a un cuerpo: dos brazos en ángulo recto con marcas y el asa con sus botones pequeños.](shot:framing-square)
+
 La escuadra se apoya en el plano de trabajo. Si este está sobre el lateral de un cuerpo, la escuadra también queda sobre ese lateral; consulta [Vista y plano de trabajo](chapter:view-and-workplane). Así se acota en una pared vertical: coloca el plano de trabajo sobre la pared, pon la escuadra en su esquina superior izquierda y haz clic en el tirador hasta que los brazos apunten a la derecha y hacia abajo.
 
 - **Arrastrar el tirador** la mueve.
@@ -54,6 +56,8 @@ Tanto la cinta métrica como la escuadra se quedan donde están mientras dibujas
 ## El transportador
 
 Haz clic en {{ui:camera.protractor}} en la barra de vista para medir un ángulo. Junto a él se abre una fila de botones y, hasta que vuelvas a hacer clic en el botón o pulses [[Esc]], cada clic en la vista mide con el transportador. Como la cinta métrica, se ajusta a las esquinas y aristas de los cuerpos; fuera de los cuerpos pone un punto en la placa.
+
+![El transportador mide un ángulo visto desde arriba: tres puntos pulsados, el arco entre los lados, el ángulo en grados y la fila de botones junto a la herramienta.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: haz clic primero en el vértice del ángulo y luego en un punto de cada lado. Mientras colocas el último punto, el ángulo ya se ve; tras el tercer clic se queda, con un arco entre los lados. Es el ángulo en el vértice, de 0° a 180°. Visto recto desde arriba, de frente o de lado, mide el ángulo tal como se ve: una esquina de arriba y la de abajo justo debajo son el mismo punto. En una vista inclinada es el ángulo en el espacio.
 - {{ui:camera.protractorFaces}}: haz clic en dos caras planas. Una línea azul corta en cada una muestra hacia dónde mira, y la etiqueta da los dos ángulos que forman las caras, el menor primero: un chaflán de 45° contra la cara superior da 45° · 135°, dos lados de una caja solo 90°. Una cara curva no tiene una sola dirección, así que el transportador pide una plana.

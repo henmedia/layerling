@@ -32,6 +32,8 @@ Aus der Formenbibliothek holst du das {{ui:shape.ruler}}. Es ist ein reines Mess
 
 Manchmal misst du besser an einem rechten Winkel. Klicke in der Ansichtsleiste auf {{ui:camera.cornerRulerTool}} und dann auf die Arbeitsfläche. Dort legt sich ein Winkellineal mit zwei Armen im rechten Winkel ab, mit Teilstrichen, wie ein Anschlagwinkel. Auch das hat keinen eigenen Körper. Klickst du nahe an die Ecke eines Körpers, rastet seine Ecke genau dort ein. Der Entwurf behält das Winkellineal dort, wo du es gesetzt hast, auch in einer gespeicherten .lyl-Datei: Öffnest du den Entwurf wieder, liegt es an derselben Stelle, gleich gedreht und mit denselben Messpunkten, bis du es entfernst. Brauchst du es in fast jedem Entwurf, setze in den Einstellungen unter {{ui:workspace.measurement}} das Häkchen bei {{ui:workspace.startWithCornerRuler}}: Dann beginnt jeder neue Entwurf mit einem Winkellineal im Nullpunkt.
 
+![Ein Winkel auf der Arbeitsebene neben einem Körper: zwei Schenkel im rechten Winkel mit Strichen und der Griff mit seinen kleinen Knöpfen.](shot:framing-square)
+
 Das Winkellineal legt sich auf die Arbeitsebene. Liegt sie auf der Seite eines Körpers, liegt es also auch auf dieser Seite, siehe [Ansicht und Arbeitsebene](chapter:ansicht-und-arbeitsebene). So bemaßt du auf einer senkrechten Wand: Arbeitsebene auf die Wand legen, Winkellineal an ihre obere linke Ecke setzen und so oft auf den Griff klicken, bis die Arme nach rechts und nach unten zeigen.
 
 - **Am Griff ziehen** verschiebt es.
@@ -54,6 +56,8 @@ Das Maßband und das Winkellineal bleiben stehen, wenn du eine Skizze machst und
 ## Der Winkelmesser
 
 Mit {{ui:camera.protractor}} in der Ansichtsleiste misst du Winkel. Daneben öffnet sich eine Knopfreihe, und bis du den Knopf noch einmal anklickst oder [[Esc]] drückst, misst ein Klick in die Ansicht mit dem Winkelmesser. Wie das Maßband rastet er an Ecken und Kanten von Körpern ein; neben den Körpern setzt er einen Punkt auf die Platte.
+
+![Der Winkelmesser misst einen Winkel von oben: drei angeklickte Punkte, der Bogen zwischen den Schenkeln, der Winkel in Grad und die Knopfreihe neben dem Werkzeug.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: erst die Ecke des Winkels anklicken, dann auf jedem Schenkel einen Punkt. Schon beim Setzen des letzten Punkts steht der Winkel da; nach dem dritten Klick bleibt er, mit einem Bogen zwischen den Schenkeln. Gemessen wird der Winkel an der Ecke, von 0° bis 180°. Schaust du gerade von oben, von vorn oder von der Seite, misst er den Winkel so, wie er dort zu sehen ist: Eine obere Ecke und die untere direkt darunter sind derselbe Punkt. In einer schrägen Ansicht ist es der Winkel im Raum.
 - {{ui:camera.protractorFaces}}: zwei ebene Flächen anklicken. Ein kurzer blauer Strich auf jeder zeigt, wohin sie schaut, und die Beschriftung nennt beide Winkel, die die Flächen bilden, den kleineren zuerst: eine 45°-Fase gegen die Oberseite ergibt 45° · 135°, zwei Seiten eines Quaders nur 90°. Eine gewölbte Fläche hat keine einzelne Richtung, deshalb verlangt der Winkelmesser eine ebene.

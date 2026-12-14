@@ -32,6 +32,8 @@ Anda mengambil {{ui:shape.ruler}} daripada pustaka bentuk. Ia hanyalah alat peng
 
 Ada kalanya lebih mudah mengukur pada sudut tepat. Klik {{ui:camera.cornerRulerTool}} dalam bar paparan dan kemudian klik satah kerja. Sesiku rangka dengan dua lengan pada sudut tepat, berserta tanda senggatan seperti sesiku tukang, diletakkan di situ. Ia juga tidak mempunyai jasad tersendiri. Klik berhampiran bucu sesuatu jasad, dan bucunya melekap tepat di situ. Reka bentuk mengekalkan sesiku di tempat anda meletakkannya, termasuk dalam fail .lyl yang disimpan: apabila anda membuka reka bentuk itu semula, ia berada di tempat yang sama, diputar dengan cara yang sama dan mengukur dari titik yang sama, sehingga anda membuangnya. Jika anda memerlukannya dalam hampir setiap reka bentuk, hidupkan {{ui:workspace.startWithCornerRuler}} di bawah {{ui:workspace.measurement}} dalam tetapan: setiap reka bentuk baharu kemudian bermula dengan sesiku rangka pada titik asal.
 
+![Sebuah penyiku pada satah kerja bersebelahan jasad: dua lengan bersudut tegak dengan tanda skala dan pemegang dengan butang kecilnya.](shot:framing-square)
+
 Sesiku rangka terletak pada satah kerja. Jika satah kerja berada pada sisi sesuatu jasad, sesiku itu terletak pada sisi tersebut juga, lihat [Paparan dan satah kerja](chapter:view-and-workplane). Begitulah cara anda mendimensi pada dinding menegak: letakkan satah kerja pada dinding, letakkan sesiku di penjuru kiri atasnya dan klik pemegang sehingga lengannya menghala ke kanan dan ke bawah.
 
 - **Menyeret pemegang** menggerakkannya.
@@ -54,6 +56,8 @@ Kedua-dua pita pengukur dan sesiku rangka kekal di tempatnya semasa anda melakar
 ## Jangka sudut
 
 Klik {{ui:camera.protractor}} dalam bar paparan untuk mengukur sudut. Satu baris butang terbuka di sebelahnya, dan sehingga anda mengklik butang itu semula atau menekan [[Esc]], klik dalam paparan akan mengukur menggunakan jangka sudut. Seperti pita pengukur, ia melekap pada bucu dan tepi jasad; di sebelah jasad, ia menetapkan titik pada plat.
+
+![Protraktor mengukur sudut dilihat dari atas: tiga titik yang diklik, lengkung di antara sisi, sudut dalam darjah dan barisan butang di sebelah alat.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: klik bucu sudut dahulu, kemudian satu titik pada setiap sisi. Semasa anda meletakkan titik terakhir, sudut sudah dipaparkan; selepas klik ketiga ia kekal, dengan lengkok antara kedua-dua sisi. Ia ialah sudut pada bucu, dari 0° hingga 180°. Dilihat lurus dari atas, depan atau sisi, ia mengukur sudut seperti yang dipaparkan di situ: bucu atas dan bucu bawah betul-betul di bawahnya ialah tempat yang sama. Dalam paparan condong, ia ialah sudut dalam ruang.
 - {{ui:camera.protractorFaces}}: klik dua muka rata. Garis biru pendek pada setiap satu menunjukkan arah mukanya menghadap, dan label memberikan kedua-dua sudut yang dibentuk oleh muka tersebut, dengan sudut yang lebih kecil dahulu: chamfer 45° berbanding bahagian atas terbaca 45° · 135°, dua sisi kotak pula sekadar 90°. Muka yang melengkung tidak mempunyai satu arah tunggal, jadi jangka sudut meminta muka yang rata.
