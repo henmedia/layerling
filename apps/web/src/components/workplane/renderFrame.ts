@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
+import { updateSplitPlaneArrowScale } from "@/components/workplane/viewportScene";
 
 /** What drawing one frame needs: the main view's state, or the second view's camera on the same scene. */
 export type FrameState = Pick<ThreeState, "renderer" | "scene" | "camera" | "shapeLayer" | "shapeRecords" | "sectionPlane">;
@@ -537,9 +538,16 @@ export function showFaceMarksThroughPlates(scene: THREE.Object3D, camera: THREE.
   };
 }
 
+const renderViewportSize = new THREE.Vector2();
+
 export function renderFrame(state: FrameState) {
   const plate = orderPlatesForView(state.scene, state.camera);
   const undoSplit = plate ? splitSeeThroughAtPlate(state, plate) : null;
+  const splitLayer = state.scene.getObjectByName("SplitPlane");
+  if (splitLayer?.visible) {
+    state.renderer.getSize(renderViewportSize);
+    updateSplitPlaneArrowScale(splitLayer, state.camera, renderViewportSize.y);
+  }
   let undoMarks: (() => void) | null = null;
   try {
     undoMarks = showFaceMarksThroughPlates(state.scene, state.camera);

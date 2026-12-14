@@ -273,6 +273,24 @@ export function mmPerScreenPixel(
   return (camera.top - camera.bottom) / (camera.zoom || 1) / viewportHeight;
 }
 
+/**
+ * World length in mm that spans `pixels` CSS pixels at `depth` mm in front of the camera, reusing `mmPerScreenPixel`.
+ * Returns `fallbackMm` when the camera or viewport cannot be measured (for instance behind the camera or zero height).
+ */
+export function worldLengthForScreenPixels(
+  camera: { perspective: true; fovDegrees: number; zoom?: number } | { perspective: false; top: number; bottom: number; zoom: number },
+  depth: number,
+  viewportHeight: number,
+  pixels: number,
+  fallbackMm: number,
+) {
+  if (!(pixels > 0) || !Number.isFinite(pixels)) return fallbackMm;
+  const rawPerPixel = mmPerScreenPixel(camera, depth, viewportHeight);
+  const perPixel = camera.perspective ? rawPerPixel / (camera.zoom || 1) : rawPerPixel;
+  if (!Number.isFinite(perPixel) || perPixel <= 0) return fallbackMm;
+  return pixels * perPixel;
+}
+
 /** The centre cross's width in mm: its own band, or wider when that would come out thinner than AXIS_MIN_PIXELS on the screen. */
 export function axisCrossWidth(bandWidth: number, mmPerPixel: number) {
   return Number.isFinite(mmPerPixel) && mmPerPixel > 0 ? Math.max(bandWidth, AXIS_MIN_PIXELS * mmPerPixel) : bandWidth;
