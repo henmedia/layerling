@@ -72,7 +72,7 @@ Zacznij albo zakończ pociągnięcie na otwartym końcu, aby przedłużyć tę l
 > Pociągnięcie nie trzyma się siatki, żeby podążało za ręką. Punkt, który przeciągniesz potem, przyciąga się do niej, chyba że {{ui:inspector.snapGrid}} jest wyłączona.
 :::
 
-> Cyfry wybierają narzędzie, dopóki nie jest rysowana żadna linia. W trakcie rysowania są jej długością (zobacz niżej). Gdy aktywne jest {{ui:sketch.select}} i zaznaczone są linie lub punkty, te same klawisze je zmieniają: [[1]] prostuje linie i robi z punktów narożniki, [[2]] zamienia linie w krzywe, a [[3]] wygładza punkty. Gdy nic nie jest zaznaczone, wybierają narzędzie jak wcześniej.
+> Dopóki nie jest rysowana żadna linia, [[1]] do [[5]] wybierają narzędzie rysowania, a [[6]] do [[8]] włączają i wyłączają {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} oraz {{ui:sketch.bezierSplit}}; w trakcie rysowania linii cyfry wpisują jej długość (zobacz niżej). Gdy aktywne jest {{ui:sketch.select}} i zaznaczone są linie lub punkty, [[1]] do [[3]] zmieniają je zamiast tego: [[1]] prostuje linie i robi z punktów narożniki, [[2]] zamienia linie w krzywe, a [[3]] wygładza punkty. Gdy nic nie jest zaznaczone, wybierają narzędzie jak wcześniej.
 
 > Podczas rysowania linii, krzywej lub łuku strzałki przesuwają kolejny punkt o jeden krok siatki ([[Shift]] o większy krok, [[Alt]] o drobny krok), pokazując podgląd z długością i kątem jak zwykle; [[Enter]] stawia punkt w tym miejscu, a poruszenie myszą oddaje sterowanie wskaźnikowi.
 
@@ -199,8 +199,8 @@ Gdy nic nie jest zaznaczone, kliknij dwukrotnie puste miejsce, aby przesunąć j
 ::: Wymiary
 Kliknij linię albo punkt.
 => Szkic pokazuje długość linii, a dla punktu długości linii, które się w nim spotykają.
-{{ui:sketch.showMeasurements}} na pasku narzędzi szkicu ukrywa i pokazuje te wymiary, gdy przeszkadzają, na przykład podczas kształtowania krzywych. Gdy wskaźnik spoczywa na punkcie, mała etykieta obok pokazuje jego X i Y, w mm od początku szkicu, i podąża za punktem podczas przeciągania; przycisk ukrywa także tę etykietę.
-{{ui:camera.tapeTools}} na pasku narzędzi szkicu mierzy odległość między dwoma punktami. Działa dalej, gdy wymiary są ukryte.
+{{ui:sketch.showMeasurements}} na pasku widoku po lewej ukrywa i pokazuje te wymiary, gdy przeszkadzają, na przykład podczas kształtowania krzywych. Gdy wskaźnik spoczywa na punkcie, mała etykieta obok pokazuje jego X i Y, w mm od początku szkicu, i podąża za punktem podczas przeciągania; przycisk ukrywa także tę etykietę.
+{{ui:camera.tapeTools}} na pasku widoku po lewej mierzy odległość między dwoma punktami. Działa dalej, gdy wymiary są ukryte.
 :::
 
 ![Kontur w kształcie litery L. Przy zaznaczonym punkcie narożnym, w lewym górnym rogu, widać długości obu linii w milimetrach i kąt między nimi w stopniach.](shot:sketch-outline)
@@ -239,7 +239,7 @@ Zablokowany punkt zostaje na miejscu, a wpisana wartość się do tego dostosowu
 
 Przesunięcie punktu zmienia trzy kąty: przy samym punkcie i przy dwóch sąsiednich narożnikach na dalszych końcach jego linii. Dlatego layerling pokazuje także te dwa, a każdy można kliknąć i wpisać. Tak ustawisz na przykład lewy dolny narożnik na 75,5°, gdy zaznaczony jest lewy górny punkt, który się przy tym przesuwa. Tu też możesz liczyć, np. „90-14.5”.
 
-Narożnik nie pokazuje kąta tam, gdzie dochodzi do niego krzywa albo gdzie spotykają się więcej niż dwie linie. Przycisk {{ui:sketch.showMeasurements}} na pasku narzędzi szkicu ukrywa kąt razem z długościami.
+Narożnik nie pokazuje kąta tam, gdzie dochodzi do niego krzywa albo gdzie spotykają się więcej niż dwie linie. Przycisk {{ui:sketch.showMeasurements}} na pasku widoku po lewej ukrywa kąt razem z długościami.
 
 ## Zaokrąglanie lub fazowanie narożników
 
@@ -378,6 +378,8 @@ Drzewo obok domu, postać na pstrokatym tle: tam, gdzie żaden kolor nie odróż
 | [[Shift]] | podczas rysowania: przyciąga linię co 15°, podczas przeciągania: utrzymuje ruch na jednej osi |
 | [[Alt]] | przy stawianiu lub przeciąganiu punktu: tylko na siatkę, bez przyciągania do narożników i środków |
 | cyfra, [[<]], [[Tab]], [[Enter]] | podczas rysowania: wpisuje i ustawia długość i kąt następnej linii |
+| [[1]] do [[5]] | gdy nie rysujesz: wybiera {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} lub {{ui:sketch.freehand}}; z {{ui:sketch.select}} i zaznaczeniem [[1]]–[[3]] robią prostą/narożnik, krzywą lub punkt gładki |
+| [[6]], [[7]], [[8]] | gdy nie rysujesz: przełącza {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} i {{ui:sketch.bezierSplit}} |
 | [[R]] | obraca zamknięty szkic o 45° |
 | [[Ctrl]]+[[L]] | blokuje lub odblokowuje zaznaczony kontur albo obraz wzorcowy |
 | [[N]] | umieszcza notatkę: następne kliknięcie stawia ją na szkicu |

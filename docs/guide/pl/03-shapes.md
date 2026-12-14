@@ -414,10 +414,10 @@ Przykład (skala N): 12 × 8 mm z ramą 0,8 mm, balustradą na wszystkich cztere
 
 {{ui:shape.pipeClamp}} obejmuje rurę lub pręt i zaciska się śrubą z nakrętką. Znajdziesz ją w {{ui:library.section.connections}}. Leży płasko tak jak do druku: oś rury jest pionowa, a śruba pozioma.
 
+- {{ui:pipeClamp.parts}} przełącza między {{ui:pipeClamp.onePiece}} a {{ui:pipeClamp.twoHalves}} (dwie przeciwległe szczeliny i dwie śruby). {{ui:pipeClamp.strap}} tworzy półpierścień z dwoma płaskimi uchami ściennymi, otworami przelotowymi i opcjonalnym pogłębieniem pod łeb (bez gniazda na nakrętkę, tylko dla jednej rury). Włącz {{ui:pipeClamp.singleEar}}, aby utworzyć obejmę jednootworową z uchem tylko po jednej stronie.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} i {{ui:pipeClamp.wall}} określają pierścień; {{ui:pipeClamp.widthAlongPipe}} to wysokość bryły.
 - {{ui:pipeClamp.gap}} to szczelina ściskana śrubą, a {{ui:pipeClamp.screwSize}} dobiera otwór, pogłębienie i gniazdo nakrętki od M3 do M8.
 - {{ui:pipeClamp.sinkHead}} i {{ui:pipeClamp.nutPocket}} można osobno wyłączyć.
-- {{ui:pipeClamp.parts}} przełącza między {{ui:pipeClamp.onePiece}} a {{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} tworzy półpierścień z dwoma płaskimi uchami ściennymi, otworami przelotowymi i opcjonalnym pogłębieniem pod łeb (bez gniazda na nakrętkę, tylko dla jednej rury). Włącz {{ui:pipeClamp.singleEar}}, aby utworzyć obejmę jednootworową z uchem tylko po jednej stronie.
 - {{ui:pipeClamp.diameter2}} powyżej 0 dodaje obok pierwszego drugi pierścień o własnej średnicy, na dwie rury obok siebie: w jednym kawałku każdy pierścień ma na swoim końcu własną szczelinę i śrubę, w dwóch połówkach jedna szczelina biegnie przez oba pierścienie, a na każdym końcu jest śruba. {{ui:pipeClamp.screwRows}} ustawia w szerokiej obejmie kilka śrub obok siebie; szerokość rośnie, by je pomieścić.
 
-Wiersz pod {{ui:pipeClamp.parts}} podaje pasującą śrubę (ISO 4762) i nakrętkę.
+Wiersz pod {{ui:pipeClamp.parts}} podaje pasującą śrubę (ISO 4762) i nakrętkę. {{ui:pipeClamp.widthAlongPipe}} zatrzymuje się na najmniejszej szerokości, która mieści łeb śruby lub gniazdo nakrętki, podanej pod polem, dzięki czemu bryła pozostaje zamknięta.
