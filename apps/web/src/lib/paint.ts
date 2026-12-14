@@ -343,7 +343,7 @@ export function paintColors(shape: Pick<WorkplaneShape, "paint">): string[] {
     const key = stroke.color.toLowerCase();
     if (!seen.has(key)) {
       seen.add(key);
-      colors.push(stroke.color);
+      colors.push(key);
     }
   });
   return colors;

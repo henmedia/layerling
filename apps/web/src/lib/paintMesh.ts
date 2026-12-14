@@ -1281,29 +1281,30 @@ function seenFaces(mesh: WorkMesh, normals: Float64Array, candidates: Uint8Array
  * Null when none of its points lies on the body. `closed`: the mesh is a closed one (see faceNeighbours).
  */
 function brushRegion(mesh: WorkMesh, normals: Float64Array, inside: Uint8Array, stroke: PaintStroke, stretch: THREE.Vector3, reach: number, closed: boolean) {
-  const points = (stroke.path ?? []).map((entry) => new THREE.Vector3(...entry).multiply(stretch));
+  const rawPoints = (stroke.path ?? []).map((entry) => new THREE.Vector3(...entry));
+  const points = rawPoints.map((entry) => entry.clone().multiply(stretch));
   const pointNormals = (stroke.normals ?? []).map((entry) => new THREE.Vector3(...entry).divide(stretch).normalize());
   if (!points.length) return null;
-  // A face counts when its middle lies within the line's half width, with some room: the surface bends away under a patch.
-  const grow = (stretch.x + stretch.y + stretch.z) / 3;
-  const radii = points.map((_, index) => (brushDiameter(stroke, index) / 2) * grow * PAINT_BRUSH_REACH + 0.05);
+  // A face counts when its middle lies within the line's half width, measured in the stroke's own frame so anisotropic
+  // resizes keep the full stretched stroke (matching brushVolume and brushReach).
+  const radii = rawPoints.map((_, index) => (brushDiameter(stroke, index) / 2) * PAINT_BRUSH_REACH + 0.05);
   const segment = new THREE.Line3();
   const closest = new THREE.Vector3();
   const within = (index: number, point: THREE.Vector3, share: number) => {
-    segment.set(points[index], points[index + 1]);
+    segment.set(rawPoints[index], rawPoints[index + 1]);
     const t = segment.closestPointToPointParameter(point, true);
     return segment.at(t, closest).distanceTo(point) <= (radii[index] * (1 - t) + radii[index + 1] * t) * share;
   };
   // Asked four times for every face inside: a stretch is measured only for a point in its box, the one that held the last point first.
-  const middleBoxes = stretchBoxes(points, radii);
-  const cornerBoxes = stretchBoxes(points, radii, PAINT_BRUSH_CORNER_REACH);
+  const middleBoxes = stretchBoxes(rawPoints, radii);
+  const cornerBoxes = stretchBoxes(rawPoints, radii, PAINT_BRUSH_CORNER_REACH);
   let held = 0;
   const nearLine = (point: THREE.Vector3, share = 1) => {
-    if (points.length === 1) return point.distanceTo(points[0]) <= radii[0] * share;
+    if (rawPoints.length === 1) return point.distanceTo(rawPoints[0]) <= radii[0] * share;
     const { boxes, all } = share === 1 ? middleBoxes : cornerBoxes;
     if (outsideBox(all, 0, point)) return false;
     if (within(held, point, share)) return true;
-    for (let index = 0; index + 1 < points.length; index += 1) {
+    for (let index = 0; index + 1 < rawPoints.length; index += 1) {
       if (outsideBox(boxes, index * 6, point) || !within(index, point, share)) continue;
       held = index;
       return true;
@@ -1315,12 +1316,13 @@ function brushRegion(mesh: WorkMesh, normals: Float64Array, inside: Uint8Array, 
   const cornersNear = (face: number) => {
     for (let at = 0; at < 3; at += 1) {
       const index = mesh.faces[face * 3 + at] * 3;
-      if (!nearLine(corner.set(mesh.positions[index], mesh.positions[index + 1], mesh.positions[index + 2]), PAINT_BRUSH_CORNER_REACH)) return false;
+      if (!nearLine(corner.set(mesh.positions[index], mesh.positions[index + 1], mesh.positions[index + 2]).divide(stretch), PAINT_BRUSH_CORNER_REACH)) return false;
     }
     return true;
   };
   const limit = Math.cos(THREE.MathUtils.degToRad(PAINT_CIRCLE_TURN));
   const middle = new THREE.Vector3();
+  const rawMiddle = new THREE.Vector3();
   const facing = new Int8Array(inside.length);
   // The line's points in one flat list: the nearest one is looked for from every face inside.
   const flatPoints = new Float64Array(points.length * 3);
@@ -1339,7 +1341,8 @@ function brushRegion(mesh: WorkMesh, normals: Float64Array, inside: Uint8Array, 
       }
     }
     const normal = pointNormals[nearest];
-    const ok = normals[face * 3] * normal.x + normals[face * 3 + 1] * normal.y + normals[face * 3 + 2] * normal.z >= limit && nearLine(middle) && cornersNear(face);
+    const ok = normals[face * 3] * normal.x + normals[face * 3 + 1] * normal.y + normals[face * 3 + 2] * normal.z >= limit
+      && nearLine(rawMiddle.copy(middle).divide(stretch)) && cornersNear(face);
     facing[face] = ok ? 1 : -1;
     return ok;
   };
@@ -1717,28 +1720,37 @@ function flatFaceIndices(faces: readonly (readonly [number, number, number])[]) 
 
 /** The faces of a mesh whose middle, a hair inside the face, lies inside a closed body (counted along a slanted ray). */
 function facesInsideBody(mesh: MeshData, body: MeshData): number[] {
+  if (!body.faces.length || !mesh.faces.length) return [];
   const positions = new Float32Array(body.vertices.length * 3);
-  body.vertices.forEach(([x, y, z], index) => positions.set([x, y, z], index * 3));
+  for (let index = 0; index < body.vertices.length; index += 1) {
+    const [x, y, z] = body.vertices[index];
+    positions[index * 3] = x;
+    positions[index * 3 + 1] = y;
+    positions[index * 3 + 2] = z;
+  }
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setIndex(new THREE.BufferAttribute(flatFaceIndices(body.faces), 1));
-  const bvh = new MeshBVH(geometry);
-  const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0.5773, 0.5774, 0.5775).normalize());
-  const triangle = new THREE.Triangle();
-  const normal = new THREE.Vector3();
-  const inside: number[] = [];
-  // Corners reused for every face (Triangle.set copies them; Antigravity round 40, point 22).
-  const cornerA = new THREE.Vector3();
-  const cornerB = new THREE.Vector3();
-  const cornerC = new THREE.Vector3();
-  mesh.faces.forEach(([a, b, c], face) => {
-    triangle.set(cornerA.fromArray(mesh.vertices[a]), cornerB.fromArray(mesh.vertices[b]), cornerC.fromArray(mesh.vertices[c]));
-    if (triangle.getArea() < 1e-12) return;
-    triangle.getMidpoint(ray.origin).addScaledVector(triangle.getNormal(normal), -0.02);
-    if (bvh.raycast(ray, THREE.DoubleSide).length % 2 === 1) inside.push(face);
-  });
-  geometry.dispose();
-  return inside;
+  try {
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setIndex(new THREE.BufferAttribute(flatFaceIndices(body.faces), 1));
+    const bvh = new MeshBVH(geometry);
+    const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0.5773, 0.5774, 0.5775).normalize());
+    const triangle = new THREE.Triangle();
+    const normal = new THREE.Vector3();
+    const inside: number[] = [];
+    // Corners reused for every face (Triangle.set copies them; Antigravity round 40, point 22).
+    const cornerA = new THREE.Vector3();
+    const cornerB = new THREE.Vector3();
+    const cornerC = new THREE.Vector3();
+    mesh.faces.forEach(([a, b, c], face) => {
+      triangle.set(cornerA.fromArray(mesh.vertices[a]), cornerB.fromArray(mesh.vertices[b]), cornerC.fromArray(mesh.vertices[c]));
+      if (triangle.getArea() < 1e-12) return;
+      triangle.getMidpoint(ray.origin).addScaledVector(triangle.getNormal(normal), -0.02);
+      if (bvh.raycast(ray, THREE.DoubleSide).length % 2 === 1) inside.push(face);
+    });
+    return inside;
+  } finally {
+    geometry.dispose();
+  }
 }
 
 /** Faces this close to a painted face (mm) and turned the same way take its colour when a cut or a join made the mesh anew. */
