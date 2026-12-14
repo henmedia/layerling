@@ -136,6 +136,8 @@ Profiili {{ui:bentTube.profileRectangle}} on litteä rako: {{ui:prop.height}} ja
 
 {{ui:shape.loft}} yhdistää alhaalla olevan ääriviivan ylhäällä olevaan, kuten Fusionin loft-työkalu: letkusovitin halkaisijasta toiseen, neliömäinen tuuletin pyöreään kanavaan tai jalusta, joka muuttuu ylöspäin pyöreäksi. Kumpaakin päätä varten valitset asetukset {{ui:prop.loftBottomOutline}} ja {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} kulmasäteellä {{ui:prop.loftBottomCorner}} tai {{ui:loft.polygon}} kulmien määrällä, sekä kummankin pään leveyden, pituuden ja korkeuden. {{ui:prop.loftOffsetX}} ja {{ui:prop.loftOffsetZ}} siirtävät yläpäätä sivusuunnassa vinoa siirtymää varten; alapää pysyy paikallaan.
 
+![Siirtymäkappale (Loft) letkusovittimena: alhaalta neliö, ylhäältä pyöreä, molemmissa päissä suora osa ja pehmeä siirtymä; asetukset ovat oikealla.](shot:loft)
+
 {{ui:prop.loftWall}} muuttaa umpinaisen kappaleen molemmista päistä avoimeksi putkeksi. Aukko on seinämän verran pienempi kummassakin päässä suoraan poikki mitattuna; vinolla seinämällä seinämä on hieman ohuempi. Kun vedät kehystä suuremmaksi, molemmat päät kasvavat mukana kulmasäteen ja seinämän paksuuden pysyessä ennallaan.
 
 {{ui:prop.loftTopWall}} antaa yläpäälle oman seinämänpaksuuden heti kun kappaleessa on seinämä: esimerkiksi 3 mm paksu suulake alhaalla suorakulmiossa, joka kapenee 1 mm ohueksi pyöreässä yläpäässä. Ennen kuin syötät sille oman arvon, se seuraa alhaalla olevaa seinämää. Välillä seinämä muuttuu tasaisesti, ja useamman poikkileikkauksen kautta kulkevassa siirtymässä kukin poikkileikkaus ottaa korkeuteensa sopivan seinämänpaksuuden.

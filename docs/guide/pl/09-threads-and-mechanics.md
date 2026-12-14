@@ -136,6 +136,8 @@ Profil {{ui:bentTube.profileRectangle}} to płaska szczelina: {{ui:prop.height}}
 
 {{ui:shape.loft}} łączy jeden kontur na dole z innym na górze, jak loft w Fusion: redukcja węża z jednej średnicy na drugą, kwadratowy wentylator na okrągły kanał, podstawka, która ku górze robi się okrągła. Dla każdego końca wybierasz {{ui:prop.loftBottomOutline}} i {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} z {{ui:prop.loftBottomCorner}} albo {{ui:loft.polygon}} z liczbą narożników, a do tego szerokość i długość każdego końca oraz wysokość. {{ui:prop.loftOffsetX}} i {{ui:prop.loftOffsetZ}} przesuwają górny koniec w bok, dla skośnego przejścia. Dolny koniec zostaje na miejscu.
 
+![Przejście (Loft) jako adapter węża: u dołu kwadratowe, u góry okrągłe, z prostym odcinkiem na każdym końcu i płynnym przejściem; jego ustawienia są po prawej.](shot:loft)
+
 {{ui:prop.loftWall}} zmienia pełną bryłę w rurę otwartą u góry i na dole. Otwór jest na obu końcach mniejszy o ściankę, mierzoną w poprzek. Tam, gdzie ścianka jest skośna, jest trochę cieńsza. Przeciągnij ramkę, żeby była większa, a oba końce urosną, podczas gdy promień narożników i ścianka zachowają rozmiar.
 
 {{ui:prop.loftTopWall}} nadaje górnemu końcowi własną grubość ścianki, gdy tylko jest ścianka: dysza o grubości 3 mm przy prostokącie na dole, która kończy się 1 mm przy okrągłym końcu u góry. Dopóki nie wpiszesz własnej wartości, podąża za ścianką na dole. Pomiędzy końcami ścianka zmienia się równomiernie, a w przejściu przez więcej przekrojów każdy przekrój dostaje ściankę pasującą do jego wysokości.

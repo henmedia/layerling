@@ -136,6 +136,8 @@ Profilen {{ui:bentTube.profileRectangle}} er en flad slids: {{ui:prop.height}} o
 
 {{ui:shape.loft}} forbinder et omrids forneden med et foroven, som et loft i Fusion: en slangeadapter fra én diameter til en anden, en firkantet blæser på en rund kanal, et stativ der bliver rundt mod toppen. For hver ende vælger du {{ui:prop.loftBottomOutline}} og {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} med {{ui:prop.loftBottomCorner}}, eller {{ui:loft.polygon}} med dets antal hjørner, plus bredden og længden af hver ende og højden. {{ui:prop.loftOffsetX}} og {{ui:prop.loftOffsetZ}} flytter topenden sidelæns for en skrå overgang; bundenden bliver hvor den er.
 
+![En overgang (Loft) som slangeadapter: firkantet forneden, rund foroven, med et lige stykke i hver ende og en glat overgang; indstillingerne står til højre.](shot:loft)
+
 {{ui:prop.loftWall}} laver en slange åben i top og bund. Åbningen er mindre med væggen i begge ender, målt over; hvor væggen hælder er den lidt tyndere. Træk rammen større og begge ender vokser med, mens hjørneradius og væg beholder deres størrelse.
 
 {{ui:prop.loftTopWall}} giver den øverste ende sin egen vægtykkelse, så snart der er en væg: en dyse, 3 mm tyk ved rektanglet forneden, som ender 1 mm tynd ved den runde top. Indtil du skriver en egen værdi, følger den væggen forneden. Imellem ændrer væggen sig jævnt, og ved en overgang gennem flere sektioner får hver sektion den væg, der passer til dens højde.

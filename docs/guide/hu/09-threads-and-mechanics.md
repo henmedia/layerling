@@ -136,6 +136,8 @@ A(z) {{ui:bentTube.profileRectangle}} profil lapos rés: {{ui:prop.height}} és 
 
 Az {{ui:shape.loft}} egy alsó körvonalat köt össze egy felsővel, mint a loft a Fusionben: egy tömlőcsatlakozó egyik átmérőről a másikra, egy négyzetes ventilátor egy kerek csőre, egy állvány, amely felfelé kerekre vált. Mindkét végnél kiválasztod az {{ui:prop.loftBottomOutline}} és a {{ui:prop.loftTopOutline}} értékét: {{ui:loft.round}}, {{ui:loft.rectangle}} az {{ui:prop.loftBottomCorner}} értékkel, vagy {{ui:loft.polygon}} a sarkai számával, valamint mindkét vég szélességét és hosszát, és a magasságot. A {{ui:prop.loftOffsetX}} és a {{ui:prop.loftOffsetZ}} oldalra tolja a felső véget ferde átmenethez; az alsó vég a helyén marad.
 
+![Átmenet (Loft) tömlőadapterként: alul négyzetes, felül kerek, mindkét végén egyenes szakasszal és lágy átmenettel; a beállításai jobbra vannak.](shot:loft)
+
 A {{ui:prop.loftWall}} a tömör testet felül és alul nyitott csővé alakítja. A nyílás mindkét végen a fallal kisebb, keresztben mérve; ahol a fal ferde, ott kicsit vékonyabb. Ha a keretet nagyobbra húzod, mindkét vég vele nő, a sarokrádiusz és a fal pedig megtartja a méretét.
 
 A {{ui:prop.loftTopWall}} saját falvastagságot ad a felső végnek, amint van fal: egy fúvóka alul a téglalapnál 3 mm vastag, felül a kerek végnél 1 mm-rel végződik. Amíg nem írsz be saját értéket, az alsó falat követi. A két vég között a fal egyenletesen változik, és a több szelvényen át futó átmenetnél minden szelvény a magasságához illő falat kapja.

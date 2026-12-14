@@ -136,6 +136,8 @@ El perfil {{ui:bentTube.profileRectangle}} es una ranura plana: su {{ui:prop.hei
 
 El {{ui:shape.loft}} une un contorno de abajo con otro de arriba, como la solevación de Fusion: un adaptador de manguera de un diámetro a otro, un ventilador cuadrado sobre un conducto redondo, un pie que se va volviendo redondo hacia arriba. Para cada extremo eliges {{ui:prop.loftBottomOutline}} y {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} con {{ui:prop.loftBottomCorner}}, o {{ui:loft.polygon}} con su número de vértices, además de la anchura y la longitud de cada extremo y la altura. {{ui:prop.loftOffsetX}} y {{ui:prop.loftOffsetZ}} desplazan de lado el extremo superior para una transición oblicua; el extremo inferior se queda donde está.
 
+![Una transición (Loft) como adaptador de manguera: cuadrada abajo, redonda arriba, con un tramo recto en cada extremo y una transición suave; sus ajustes están a la derecha.](shot:loft)
+
 {{ui:prop.loftWall}} convierte el cuerpo macizo en un tubo abierto por arriba y por abajo. En los dos extremos, la abertura es más pequeña que el contorno en lo que mide la pared, medido en horizontal; donde la pared está inclinada, queda algo más fina. Si agrandas el marco, los dos extremos crecen con él, mientras que el radio de las esquinas y la pared conservan su tamaño.
 
 {{ui:prop.loftTopWall}} da al extremo superior una pared propia, en cuanto hay pared: una boquilla de 3 mm de grosor en el rectángulo de abajo que termina con 1 mm en el extremo redondo de arriba. Hasta que escribas un valor propio, sigue a la pared de abajo. En medio la pared cambia de forma uniforme, y en una transición con más secciones cada sección toma la pared que corresponde a su altura.

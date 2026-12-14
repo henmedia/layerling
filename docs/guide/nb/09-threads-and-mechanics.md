@@ -136,6 +136,8 @@ Profilen {{ui:bentTube.profileRectangle}} er en flat spalte: {{ui:prop.height}} 
 
 Formen {{ui:shape.loft}} forbinder ett omriss i bunnen med et annet i toppen, som et loft i Fusion: en slangeovergang fra én diameter til en annen, en firkantet vifte til en rund kanal, eller en fot som går over til å bli rund øverst. For hver ende velger du {{ui:prop.loftBottomOutline}} og {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} med {{ui:prop.loftBottomCorner}}, eller {{ui:loft.polygon}} med sitt antall hjørner, i tillegg til bredden og lengden på hver ende og høyden. {{ui:prop.loftOffsetX}} og {{ui:prop.loftOffsetZ}} flytter toppenden sidelengs for en skrå overgang; bunnenden blir stående der den er.
 
+![En overgang (Loft) som slangeadapter: firkantet nederst, rund øverst, med et rett stykke i hver ende og en glatt overgang; innstillingene står til høyre.](shot:loft)
+
 {{ui:prop.loftWall}} gjør det massive legemet om til et rør som er åpent i toppen og bunnen. Åpningen blir mindre tilsvarende veggtykkelsen i begge ender, målt på tvers; der veggen skråner blir den litt tynnere. Drar du rammen større, vokser begge endene med, mens hjørneradiusen og veggtykkelsen beholder målene sine.
 
 {{ui:prop.loftTopWall}} gir toppenden sin egen veggtykkelse så snart det finnes en vegg: for eksempel en dyse på 3 mm veggtykkelse på rektangelet i bunnen som ender som 1 mm tynt på den runde toppen. Helt til du skriver inn en egen verdi, følger den veggen i bunnen. Imellom endrer veggen seg jevnt, og i en overgang gjennom flere snitt får hvert snitt veggen som passer til høyden sin.

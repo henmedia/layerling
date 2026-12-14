@@ -136,6 +136,8 @@ Profilul {{ui:bentTube.profileRectangle}} este o fantă plată: {{ui:prop.height
 
 {{ui:shape.loft}} unește un contur de jos cu unul de sus, ca un loft în Fusion: un adaptor de furtun de la un diametru la altul, un ventilator pătrat pe o conductă rotundă, un suport care se rotunjește spre vârf. Pentru fiecare capăt alegi {{ui:prop.loftBottomOutline}} și {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} cu {{ui:prop.loftBottomCorner}} sau {{ui:loft.polygon}} cu numărul lui de colțuri, plus lățimea și lungimea fiecărui capăt și înălțimea. {{ui:prop.loftOffsetX}} și {{ui:prop.loftOffsetZ}} mută capătul de sus lateral pentru o tranziție oblică; capătul de jos rămâne pe loc.
 
+![O tranziție (Loft) ca adaptor de furtun: pătrată jos, rotundă sus, cu o porțiune dreaptă la fiecare capăt și o trecere lină; setările ei sunt în dreapta.](shot:loft)
+
 {{ui:prop.loftWall}} transformă corpul plin într-un tub deschis sus și jos. Deschiderea este mai mică cu grosimea peretelui la ambele capete, măsurată transversal; acolo unde peretele este înclinat, el este puțin mai subțire. Trage cadrul mai mare și ambele capete cresc odată cu el, în timp ce raza colțurilor și peretele își păstrează dimensiunea.
 
 {{ui:prop.loftTopWall}} dă capătului de sus un perete propriu, de îndată ce există un perete: o duză groasă de 3 mm pe dreptunghiul de jos, care se termină subțire, de 1 mm, pe partea de sus rotundă. Până când introduci o valoare proprie, urmează peretele de jos. Între cele două capete peretele se schimbă uniform, iar la o tranziție prin mai multe secțiuni fiecare secțiune primește peretele potrivit înălțimii ei.

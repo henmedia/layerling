@@ -136,6 +136,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:shape.loft}} 把底部的一个轮廓与顶部另一个轮廓连接起来，就像 Fusion 里的放样：从一种直径到另一种直径的软管接头、把方形风扇接到圆管上、向上逐渐变圆的支架。每一端你选择 {{ui:prop.loftBottomOutline}} 和 {{ui:prop.loftTopOutline}}：{{ui:loft.round}}、带 {{ui:prop.loftBottomCorner}} 的 {{ui:loft.rectangle}}，或带角数的 {{ui:loft.polygon}}，再加上每一端的宽度、长度和高度。{{ui:prop.loftOffsetX}} 和 {{ui:prop.loftOffsetZ}} 把顶端向侧面移动，形成倾斜过渡；底端保持在原处。
 
+![用作软管转接头的放样体：下方为方形、上方为圆形，两端各有一段直段，过渡平滑；设置在右侧。](shot:loft)
+
 {{ui:prop.loftWall}} 把实体变成上下开口的管。两端开口的横向尺寸都比外形小一个壁厚；壁倾斜处会略薄一些。把框架拖大，两端也随之扩大，而圆角半径和壁厚保持不变。
 
 {{ui:prop.loftTopWall}} 在有壁厚时为顶端设置单独的壁厚：例如一个喷嘴，底部矩形处厚 3 毫米，顶部圆形处以 1 毫米结束。在你输入自己的数值之前，它跟随底部的壁厚。两端之间壁厚均匀变化；在经过多个截面的过渡中，每个截面取与其高度相应的壁厚。

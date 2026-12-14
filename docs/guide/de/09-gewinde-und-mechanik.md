@@ -136,6 +136,8 @@ Das Profil {{ui:bentTube.profileRectangle}} ist ein flacher Schlitz: {{ui:prop.h
 
 Der {{ui:shape.loft}} verbindet einen Umriss unten mit einem anderen oben, wie ein Loft in Fusion: ein Schlauchadapter von einem Durchmesser auf einen anderen, ein eckiger Lüfter auf ein rundes Rohr, ein Sockel, der nach oben rund wird. Für beide Enden wählst du {{ui:prop.loftBottomOutline}} und {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} mit {{ui:prop.loftBottomCorner}} oder {{ui:loft.polygon}} mit seiner Eckenzahl, dazu Breite und Länge jedes Endes und die Höhe. Mit {{ui:prop.loftOffsetX}} und {{ui:prop.loftOffsetZ}} sitzt das obere Ende seitlich versetzt, für einen schrägen Übergang; das untere Ende bleibt dabei stehen.
 
+![Ein Übergangskörper als Schlauchadapter: unten quadratisch, oben rund, mit einem geraden Stück an jedem Ende und weichem Übergang; seine Einstellungen stehen rechts.](shot:loft)
+
 {{ui:prop.loftWall}} macht aus dem vollen Körper ein Rohr, das oben und unten offen ist. Die Öffnung ist an beiden Enden um die Wandstärke kleiner, waagerecht gemessen; wo die Wand schräg steht, ist sie also etwas dünner. Ziehst du den Rahmen größer, wachsen beide Enden mit, Eckenradius und Wand bleiben gleich.
 
 {{ui:prop.loftTopWall}} gibt dem oberen Ende eine eigene Wandstärke, sobald es eine Wand gibt: eine Düse, unten am Rechteck 3 mm dick, die oben am Rund mit 1 mm endet. Bis du einen eigenen Wert eingibst, folgt sie der Wandstärke unten. Dazwischen ändert sich die Wand gleichmäßig, und bei einem Übergang durch mehrere Querschnitte bekommt jeder Querschnitt die Wand, die zu seiner Höhe passt.

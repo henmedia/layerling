@@ -136,6 +136,8 @@ The {{ui:bentTube.profileRectangle}} profile is a flat slot: its {{ui:prop.heigh
 
 The {{ui:shape.loft}} joins one outline at the bottom to another at the top, like a loft in Fusion: a hose adapter from one diameter to another, a square fan onto a round duct, a stand that turns round towards the top. For each end you pick {{ui:prop.loftBottomOutline}} and {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} with {{ui:prop.loftBottomCorner}}, or {{ui:loft.polygon}} with its number of corners, plus the width and length of each end and the height. {{ui:prop.loftOffsetX}} and {{ui:prop.loftOffsetZ}} move the top end sideways for a slanted transition; the bottom end stays where it is.
 
+![A loft as a hose adapter: square at the bottom, round at the top, with a straight piece at each end and a smooth transition; its settings stand on the right.](shot:loft)
+
 {{ui:prop.loftWall}} turns the solid body into a tube open at the top and the bottom. The opening is smaller by the wall at both ends, measured across; where the wall slants it is a little thinner. Drag the frame bigger and both ends grow along, while the corner radius and the wall keep their size.
 
 {{ui:prop.loftTopWall}} gives the top end a wall of its own, as soon as there is a wall: a nozzle 3 mm thick on the rectangle at the bottom that ends 1 mm thin on the round top. Until you type a value of its own it follows the wall at the bottom. In between the wall changes evenly, and on a transition through more sections each section takes the wall that suits its height.

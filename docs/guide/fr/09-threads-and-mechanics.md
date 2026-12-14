@@ -136,6 +136,8 @@ Le profil {{ui:bentTube.profileRectangle}} est une fente plate : sa {{ui:prop.he
 
 Le {{ui:shape.loft}} joint un contour en bas à un autre en haut, comme un loft dans Fusion : un adaptateur de tuyau d'un diamètre à un autre, un ventilateur carré sur un conduit rond, un support qui tourne vers le haut. Pour chaque extrémité, vous choisissez {{ui:prop.loftBottomOutline}} et {{ui:prop.loftTopOutline}} : {{ui:loft.round}}, {{ui:loft.rectangle}} avec {{ui:prop.loftBottomCorner}}, ou {{ui:loft.polygon}} avec son nombre de coins, plus la largeur et la longueur de chaque extrémité et la hauteur. {{ui:prop.loftOffsetX}} et {{ui:prop.loftOffsetZ}} déplacent l'extrémité supérieure latéralement pour une transition inclinée ; l'extrémité inférieure reste là où elle est.
 
+![Une transition (Loft) en adaptateur de tuyau : carrée en bas, ronde en haut, avec une partie droite à chaque bout et un passage progressif ; ses réglages sont à droite.](shot:loft)
+
 {{ui:prop.loftWall}} transforme le corps solide en un tube ouvert en haut et en bas. L'ouverture est plus petite par le mur aux deux extrémités, mesuré en largeur ; là où le mur est incliné, il est un peu plus mince. Faites glisser le cadre plus grand et les deux extrémités s'agrandissent, tandis que le rayon du coin et le mur conservent leur taille.
 
 {{ui:prop.loftTopWall}} donne à l’extrémité du haut une paroi propre, dès qu’il y a une paroi : une buse de 3 mm d’épaisseur sur le rectangle du bas qui se termine à 1 mm sur le rond du haut. Tant que vous ne saisissez pas de valeur propre, elle suit la paroi du bas. Entre les deux, la paroi change régulièrement, et sur une transition par plusieurs sections chaque section prend la paroi qui convient à sa hauteur.

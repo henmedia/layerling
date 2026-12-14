@@ -136,6 +136,8 @@ Het profiel {{ui:bentTube.profileRectangle}} is een platte sleuf: {{ui:prop.heig
 
 De {{ui:shape.loft}} verbindt een omtrek aan de onderkant met een andere aan de bovenkant, zoals een loft in Fusion: een slangverloop van de ene diameter naar de andere, een vierkante ventilator op een ronde buis, een standaard die naar boven toe rond wordt. Voor elk uiteinde kies je {{ui:prop.loftBottomOutline}} en {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} met {{ui:prop.loftBottomCorner}}, of {{ui:loft.polygon}} met zijn aantal hoeken, plus de breedte en lengte van elk uiteinde en de hoogte. {{ui:prop.loftOffsetX}} en {{ui:prop.loftOffsetZ}} verschuiven het bovenste uiteinde zijwaarts voor een schuine overgang; het onderste uiteinde blijft waar het is.
 
+![Een overgang (Loft) als slangadapter: onder vierkant, boven rond, met een recht stuk aan beide uiteinden en een vloeiende overgang; de instellingen staan rechts.](shot:loft)
+
 {{ui:prop.loftWall}} maakt van het massieve lichaam een buis die aan boven- en onderkant open is. De opening is aan beide uiteinden kleiner met de wand, dwars gemeten; waar de wand schuin loopt, is hij iets dunner. Sleep het kader groter en beide uiteinden groeien mee, terwijl de hoekradius en de wand hun maat houden.
 
 {{ui:prop.loftTopWall}} geeft het bovenste uiteinde een eigen wanddikte, zodra er een wand is: een mondstuk van 3 mm dik bij de rechthoek onderaan dat met 1 mm eindigt bij het ronde boveneinde. Tot je een eigen waarde invult, volgt het de wand onderaan. Daartussen verandert de wand gelijkmatig, en bij een overgang door meer doorsneden krijgt elke doorsnede de wand die bij zijn hoogte past.

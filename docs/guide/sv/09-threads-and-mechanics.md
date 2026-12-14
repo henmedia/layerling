@@ -136,6 +136,8 @@ Profilen {{ui:bentTube.profileRectangle}} är en platt slits: {{ui:prop.height}}
 
 {{ui:shape.loft}} förenar en kontur i botten med en annan i toppen, som ett loft i Fusion: en slangadapter från en diameter till en annan, en fyrkantig fläkt till en rund kanal, ett stativ som blir runt upptill. För varje ände väljer du {{ui:prop.loftBottomOutline}} och {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} med {{ui:prop.loftBottomCorner}}, eller {{ui:loft.polygon}} med sitt antal hörn, plus bredd och längd för varje ände samt höjden. {{ui:prop.loftOffsetX}} och {{ui:prop.loftOffsetZ}} flyttar toppänden i sidled för en sned övergång; bottenänden stannar där den står.
 
+![En övergång (Loft) som slangadapter: fyrkantig nertill, rund upptill, med en rak bit i varje ände och en mjuk övergång; inställningarna står till höger.](shot:loft)
+
 {{ui:prop.loftWall}} förvandlar den solida kroppen till ett rör öppet i toppen och botten. Öppningen blir motsvarande mindre av väggtjockleken i båda ändar, mätt rakt över; där väggen lutar blir den något tunnare. Drar du ramen större växer båda ändarna med, medan hörnradie och väggtjocklek behåller sitt mått.
 
 {{ui:prop.loftTopWall}} ger toppänden en egen väggtjocklek så snart det finns en vägg: ett munstycke som är 3 mm tjockt på rektangeln i botten och slutar 1 mm tunt i den runda toppen. Tills du skriver in ett eget värde följer den väggen i botten. Däremellan ändras väggen jämnt, och vid en övergång genom flera sektioner får varje sektion den väggtjocklek som hör till dess höjd.

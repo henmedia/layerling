@@ -136,6 +136,8 @@ O perfil {{ui:bentTube.profileRectangle}} é uma ranhura achatada: a sua {{ui:pr
 
 A {{ui:shape.loft}} une um contorno na base a outro no topo, como um loft no Fusion: um adaptador de mangueira de um diâmetro para outro, uma ventoinha quadrada para uma conduta redonda, um suporte que se torna redondo em direção ao topo. Para cada extremidade escolhes {{ui:prop.loftBottomOutline}} e {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} com {{ui:prop.loftBottomCorner}}, ou {{ui:loft.polygon}} com o respetivo número de vértices, além da largura e do comprimento de cada extremidade e da altura. {{ui:prop.loftOffsetX}} e {{ui:prop.loftOffsetZ}} deslocam a extremidade superior para o lado para uma transição inclinada; a extremidade inferior mantém-se onde está.
 
+![Uma transição (Loft) como adaptador de mangueira: quadrada em baixo, redonda em cima, com um troço reto em cada ponta e uma transição suave; as definições ficam à direita.](shot:loft)
+
 {{ui:prop.loftWall}} transforma o corpo sólido num tubo aberto no topo e na base. A abertura é reduzida pela espessura da parede em ambas as extremidades, medida transversalmente; onde a parede se inclina, fica um pouco mais fina. Se aumentares a moldura ao arrastar, ambas as extremidades crescem em conjunto, enquanto o raio dos cantos e a parede mantêm o seu tamanho.
 
 {{ui:prop.loftTopWall}} dá à extremidade superior uma parede própria, assim que houver uma parede: um bocal com 3 mm de espessura no retângulo da base que termina com 1 mm de espessura no topo redondo. Enquanto não introduzires um valor próprio, acompanha a parede da base. Entre ambos, a parede varia de forma uniforme, e numa transição através de várias secções cada secção assume a parede correspondente à sua altura.

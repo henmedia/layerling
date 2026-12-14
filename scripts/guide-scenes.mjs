@@ -809,3 +809,20 @@ scenes["protractor"] = async (ctx) => {
   await quiet(ctx, 2000);
   await ctx.shot("protractor");
 };
+// Chapter 9: a loft as a hose adapter: square at the bottom, round at the top, a wall, straight collars and a smooth transition.
+scenes["loft"] = async (ctx) => {
+  await freshEditor(ctx);
+  const loft = await create(ctx, { kind: "loft", x: 0, z: 0, height: 50, color: BLUE });
+  await ctx.mcp("update_object", {
+    id: loft,
+    loftBottomOutline: "rectangle", loftBottomWidth: 40, loftBottomDepth: 40, loftBottomCorner: 5,
+    loftTopOutline: "round", loftTopWidth: 22, loftTopDepth: 22,
+    loftWall: 2, loftBottomLip: 6, loftTopLip: 10, loftSmooth: 100,
+  });
+  await ctx.wait(2500);
+  await select(ctx, [loft]);
+  await ctx.wait(1500);
+  await ctx.reveal(ctx.t("prop.loftSmooth"));
+  await quiet(ctx, 2000);
+  await ctx.shot("loft");
+};

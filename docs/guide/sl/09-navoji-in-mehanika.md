@@ -136,6 +136,8 @@ Profil {{ui:bentTube.profileRectangle}} je ploščata reža: {{ui:prop.height}} 
 
 {{ui:shape.loft}} poveže obris spodaj z drugim zgoraj, kot loft v Fusionu: adapter za cev z enega premera na drugega, kvadraten ventilator na okroglo cev, podstavek, ki zgoraj postane okrogel. Za oba konca izbereš {{ui:prop.loftBottomOutline}} in {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} z {{ui:prop.loftBottomCorner}} ali {{ui:loft.polygon}} z njegovim številom oglišč, poleg tega širino in dolžino vsakega konca ter višino. Z {{ui:prop.loftOffsetX}} in {{ui:prop.loftOffsetZ}} zgornji konec sedi stransko premaknjen, za poševen prehod; spodnji konec pri tem ostane.
 
+![Prehod (Loft) kot adapter za cev: spodaj kvadraten, zgoraj okrogel, z ravnim delom na vsakem koncu in gladkim prehodom; nastavitve so na desni.](shot:loft)
+
 {{ui:prop.loftWall}} naredi iz polnega telesa cev, ki je zgoraj in spodaj odprta. Odprtina je na obeh koncih manjša za debelino stene, merjeno vodoravno; kjer stena stoji poševno, je torej malo tanjša. Če okvir povečaš, rasteta oba konca, polmer vogala in stena ostaneta enaka.
 
 {{ui:prop.loftTopWall}} da zgornjemu koncu lastno debelino stene, takoj ko stena obstaja: šoba, 3 mm debela pri pravokotniku spodaj, ki se pri okroglem zgornjem koncu konča z 1 mm. Dokler ne vpišete svoje vrednosti, sledi steni spodaj. Vmes se stena enakomerno spreminja, pri prehodu skozi več prerezov pa vsak prerez dobi steno, ki ustreza njegovi višini.

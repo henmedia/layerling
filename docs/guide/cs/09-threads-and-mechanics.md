@@ -136,6 +136,8 @@ Profil {{ui:bentTube.profileRectangle}} je plochá štěrbina: {{ui:prop.height}
 
 {{ui:shape.loft}} propojí dolní a horní obrys podobně jako loft ve Fusion: redukci hadice, čtvercový ventilátor s kruhovým potrubím nebo stojánek měnící průřez. Pro {{ui:prop.loftBottomOutline}} a {{ui:prop.loftTopOutline}} vybíráte {{ui:loft.round}}, {{ui:loft.rectangle}} s {{ui:prop.loftBottomCorner}} nebo {{ui:loft.polygon}} s počtem rohů. Nastavíte rozměry obou konců a výšku. {{ui:prop.loftOffsetX}} a {{ui:prop.loftOffsetZ}} posunou horní konec do strany, spodní zůstává.
 
+![Přechod (Loft) jako adaptér hadice: dole čtvercový, nahoře kulatý, s rovným kusem na obou koncích a hladkým přechodem; jeho nastavení jsou vpravo.](shot:loft)
+
 {{ui:prop.loftWall}} vytvoří místo plného tělesa otevřenou trubku. Na obou koncích je otvor zmenšen o tloušťku stěny měřenou napříč; na šikmé stěně je skutečná kolmá tloušťka menší. Změna rozměrů rámečkem zvětšuje oba konce, ale poloměr rohů a tloušťka stěny zůstávají.
 
 {{ui:prop.loftTopWall}} dá hornímu konci vlastní stěnu, jakmile nějaká stěna je: hubice 3 mm silná u obdélníku dole, která končí 1 mm tenká u kulatého horního konce. Dokud nezadáte vlastní hodnotu, řídí se stěnou dole. Mezi konci se stěna mění rovnoměrně a u přechodu přes další průřezy dostane každý průřez stěnu odpovídající jeho výšce.

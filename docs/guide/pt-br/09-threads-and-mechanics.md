@@ -136,6 +136,8 @@ O perfil {{ui:bentTube.profileRectangle}} é uma fenda achatada: sua {{ui:prop.h
 
 A {{ui:shape.loft}} liga um contorno embaixo a outro em cima, como um loft no Fusion: um adaptador de mangueira de um diâmetro para outro, uma ventoinha quadrada para um duto redondo, um suporte que vai ficando redondo em direção ao topo. Para cada ponta você escolhe {{ui:prop.loftBottomOutline}} e {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} com {{ui:prop.loftBottomCorner}}, ou {{ui:loft.polygon}} com o número de cantos, além da largura e do comprimento de cada ponta e da altura. {{ui:prop.loftOffsetX}} e {{ui:prop.loftOffsetZ}} deslocam a ponta superior para o lado para uma transição inclinada; a ponta inferior fica onde está.
 
+![Uma transição (Loft) como adaptador de mangueira: quadrada embaixo, redonda em cima, com um trecho reto em cada ponta e uma transição suave; os ajustes ficam à direita.](shot:loft)
+
 {{ui:prop.loftWall}} transforma o corpo maciço em um tubo aberto em cima e embaixo. A abertura fica menor pela espessura da parede nas duas pontas, medida em linha reta; onde a parede inclina, ela fica um pouco mais fina. Arraste a moldura para aumentar e as duas pontas crescem junto, enquanto o raio dos cantos e a parede mantêm o tamanho.
 
 {{ui:prop.loftTopWall}} dá à ponta superior uma parede própria, assim que existe parede: um bocal com 3 mm de espessura no retângulo embaixo que termina com 1 mm fino no topo redondo. Até você digitar um valor próprio, ela acompanha a parede de baixo. No meio do caminho a parede muda por igual e, numa transição com mais seções, cada seção recebe a parede correspondente à sua altura.

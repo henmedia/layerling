@@ -136,6 +136,8 @@ Yuvarlak bir profil için {{ui:prop.outerDiameter}}, kare, altıgen veya sekizge
 
 {{ui:shape.loft}}, Fusion'daki loft gibi alttaki bir dış hattı üstteki başka bir dış hatla birleştirir: bir çaptan diğerine geçen bir hortum adaptörü, yuvarlak bir kanala oturan kare bir fan, tepeye doğru yuvarlaklaşan bir ayak. Her iki uç için {{ui:prop.loftBottomOutline}} ve {{ui:prop.loftTopOutline}} seçersiniz: {{ui:loft.round}}, {{ui:prop.loftBottomCorner}} ile {{ui:loft.rectangle}} veya köşe sayısıyla {{ui:loft.polygon}}; ayrıca her iki ucun genişliği ve uzunluğu ile yükseklik ayarlanır. {{ui:prop.loftOffsetX}} ve {{ui:prop.loftOffsetZ}}, eğik bir geçiş için üst ucu yana doğru kaydırır; alt uç olduğu yerde kalır.
 
+![Hortum adaptörü olarak bir geçiş gövdesi (Loft): altta kare, üstte yuvarlak, iki ucunda düz birer parça ve yumuşak bir geçiş; ayarları sağdadır.](shot:loft)
+
 {{ui:prop.loftWall}}, katı gövdeyi üstü ve altı açık bir boruya dönüştürür. Açıklık, karşıdan karşıya ölçüldüğünde her iki uçta da duvar kalınlığı kadar daha küçüktür; duvarın eğildiği yerlerde biraz daha ince olur. Çerçeveyi büyüttüğünüzde her iki uç da birlikte büyür, köşe yarıçapı ve duvar kalınlığı ise boyutunu korur.
 
 Bir duvar olduğunda {{ui:prop.loftTopWall}} üst uca kendi duvar kalınlığını verir: alttaki dikdörtgende 3 mm kalınlığında başlayıp üstteki yuvarlak uçta 1 mm inceliğinde biten bir nozul gibi. Kendi değerini yazana kadar alttaki duvarı takip eder. Arada duvar kalınlığı düzenli biçimde değişir ve daha fazla kesitten geçen bir geçişte her kesit kendi yüksekliğine uyan duvar kalınlığını alır.
