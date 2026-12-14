@@ -90,7 +90,7 @@ export type ClearanceResult = {
 
 export function normalizeClearanceOptions(given: Partial<ClearanceOptions> = {}): ClearanceOptions {
   const number = (value: unknown, fallback: number, [min, max]: [number, number]) => {
-    const parsed = typeof value === "number" ? value : value === null || value === "" ? Number.NaN : Number(value);
+    const parsed = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : Number.NaN;
     return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
   };
   return {
@@ -393,7 +393,7 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
         parts.push({
           key: part === null ? shape.id : `${shape.id}#${part}`,
           id: shape.id,
-          name: clearancePartName(shape.name, part, partLabel),
+          name: clearancePartName(displayShapeName(shape), part, partLabel),
           part,
           box: boxOf(piece),
           triangles: piece.numTri(),

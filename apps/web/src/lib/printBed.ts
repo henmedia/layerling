@@ -233,7 +233,7 @@ export function bedOverhangs(shapes: readonly WorkplaneShape[], width: number, d
     let top = height ? Math.max(0, (vertical.get(shape)?.maxY ?? 0) - boxBase - height) : 0;
     // An upright body turned by quarters fills its box out to its sides on a square plate: only a round plate, or a
     // body turned at a slant, can gain from its mesh, which is costly to measure on a large one.
-    if (Math.max(sides.left, sides.right, sides.back, sides.front, edge, top) > BED_EDGE_TOLERANCE && (round || turnedAtASlant(shape))) {
+    if (Math.max(sides.left, sides.right, sides.back, sides.front, edge, top) > BED_EDGE_TOLERANCE && (round || turnedAtASlant(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape))) {
       const mesh = meshOf(shape);
       if (mesh) {
         if (!round) {

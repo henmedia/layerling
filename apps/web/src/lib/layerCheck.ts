@@ -95,7 +95,7 @@ function clampNumber(value: unknown, [min, max]: readonly [number, number], fall
 export function normalizeLayerCheckOptions(given: Partial<Record<keyof LayerCheckOptions, unknown>> = {}): LayerCheckOptions {
   const pick = (key: keyof typeof LAYER_CHECK_LIMITS) => clampNumber(given[key], LAYER_CHECK_LIMITS[key], LAYER_CHECK_DEFAULTS[key]);
   const overhangHint = pick("overhangHint");
-  const volume = Array.isArray(given.buildVolume) && given.buildVolume.length === 3 && given.buildVolume.every((value) => typeof value === "number" && value > 0)
+  const volume = Array.isArray(given.buildVolume) && given.buildVolume.length === 3 && given.buildVolume.every((value) => typeof value === "number" && Number.isFinite(value) && value > 0)
     ? (given.buildVolume as [number, number, number]) : null;
   return {
     layerHeight: pick("layerHeight"),
@@ -449,8 +449,11 @@ export function checkLayersOfSolid(
           ? across <= width + 1e-6
           : (size[0] <= width + 1e-6 && size[1] <= depth + 1e-6) || (size[0] <= depth + 1e-6 && size[1] <= width + 1e-6));
         if (!fits) {
+          const share = options.round
+            ? Math.max(across / width, size[2] / height)
+            : Math.max(Math.min(Math.max(size[0] / width, size[1] / depth), Math.max(size[0] / depth, size[1] / width)), size[2] / height);
           add({
-            kind: "tooLarge", level: "problem", areaMm2: 0, value: (options.round ? Math.max(across / width, size[2] / height) : Math.max(size[0] / width, size[1] / depth, size[2] / height)) * 100, unit: "percent",
+            kind: "tooLarge", level: "problem", areaMm2: 0, value: share * 100, unit: "percent",
             point: scenePoint((a0 + a1) / 2, (b0 + b1) / 2, (c0 + c1) / 2), box: { min: [a0, c0, -b1], max: [a1, c1, -b0] },
           });
         }
@@ -781,7 +784,7 @@ export async function checkLayers(source: readonly WorkplaneShape[], given: Part
     if (!solids.length) return { ...empty, findings: extra, unchecked };
     let whole = solids.length === 1 ? solids[0] : runtime.Manifold.union(solids);
     if (whole !== solids[0]) created.push(whole);
-    if (whole.status() !== "NoError") {
+    if (whole.status() !== "NoError" || (solids.length > 1 && whole.numTri() === 0)) {
       whole = runtime.Manifold.compose(solids);
       created.push(whole);
     }
