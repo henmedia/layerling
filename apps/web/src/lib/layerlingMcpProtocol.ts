@@ -309,3 +309,47 @@ export type LayerlingMcpApiPayload =
   | LayerlingMcpPollPayload
   | LayerlingMcpResultPayload
   | LayerlingMcpDispatchPayload;
+
+/**
+ * Validates an explicit MCP id / ids parameter. Left out (undefined or null) returns [] so the caller can apply its
+ * own default (selection, all items, or a required-parameter error); an empty array or any non-string / blank entry is
+ * refused so malformed parameters never quietly act on the whole project or current selection.
+ */
+export function mcpExplicitIds(value: unknown, label = "object ids", name = "ids"): string[] {
+  if (value === undefined || value === null) return [];
+  const list: unknown[] = Array.isArray(value) ? value : [value];
+  if (list.length === 0 || list.some((entry) => typeof entry !== "string" || entry.length === 0)) {
+    throw new Error(`${name} must be a list of ${label}, and not an empty one`);
+  }
+  return list as string[];
+}
+
+/** Validates an explicit MCP object id / ids parameter against the current pool of objects. */
+export function mcpResolveObjectIds<T extends { id: string }>(value: unknown, pool: readonly T[], name = "ids"): string[] {
+  const ids = mcpExplicitIds(value, "object ids", name);
+  if (ids.length === 0) return [];
+  const known = new Set(pool.map((shape) => shape.id));
+  const unknownId = ids.find((entry) => !known.has(entry));
+  if (unknownId !== undefined) throw new Error(`No object with the id ${unknownId}`);
+  return ids;
+}
+
+/**
+ * Resolves a single MCP target object: when id is omitted (undefined or null), falls back to the single selected
+ * object; when id is given, requires it to be a non-empty string matching an object in `pool` instead of falling back.
+ */
+export function mcpResolveTargetShape<T extends { id: string }>(
+  id: unknown,
+  pool: readonly T[],
+  selectedIds: readonly string[],
+): T | null {
+  if (id === undefined || id === null) {
+    return selectedIds.length === 1 ? pool.find((shape) => shape.id === selectedIds[0]) ?? null : null;
+  }
+  if (typeof id !== "string" || id.length === 0) {
+    throw new Error(`No object with the id ${String(id)}`);
+  }
+  const found = pool.find((shape) => shape.id === id) ?? null;
+  if (!found) throw new Error(`No object with the id ${id}`);
+  return found;
+}

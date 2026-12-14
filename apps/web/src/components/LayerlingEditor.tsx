@@ -373,7 +373,7 @@ import { pattiesPlanOfShape } from "@/lib/pattiesGeometry";
 import { pattiesMotifFromSvg } from "@/lib/pattiesMotif";
 import { sceneWithVaseAccessories, vaseAccessoryKindName, vaseAccessoryName, vaseShapePatch } from "@/lib/vaseShape";
 import { moveFrame, movesAlongShapeAxes, screenAlignedNudge } from "@/lib/keyboardNudge";
-import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
+import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, mcpExplicitIds, mcpResolveObjectIds, mcpResolveTargetShape, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
 import { EXACT_MESH_FAILED_MESSAGE, EXACT_MESH_TIME_MESSAGE, exactMeshFreeformShare } from "@/lib/cadMeshExactMessages";
 import type { CadFaceInfo, CadModifierComponentMesh, CadModifierDeflection, CadModifierDisplayEdge, CadModifierEdge, CadModifierEnclosurePart, CadModifierExactReport, CadModifierFaces, CadModifierGridfinityPart, CadModifierHelicalGearPart, CadModifierHirthPart, CadModifierKind, CadModifierMeshPart, CadModifierPrimitivePart, CadModifierProfilePart, CadModifierQuality, CadModifierSpringPart, CadModifierThreadPart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
 import { getSectionBounds, sectionAxisLetter, sectionFrameFromWorkplane, sectionMeshInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
@@ -19375,24 +19375,10 @@ export function LayerlingEditor({
     // Object ids as a tool was given them. Left out means "the selection" where a tool says so, and only then: an empty
     // list, an entry that is no id or an id the design does not have is refused, instead of quietly acting on what
     // happens to be selected or on the ids that are left.
-    const mcpObjectIds = (value: unknown, name = "ids", pool: readonly WorkplaneShape[] = currentShapes()): string[] => {
-      if (value === undefined || value === null) return [];
-      const list: unknown[] = Array.isArray(value) ? value : [value];
-      if (list.length === 0 || list.some((entry) => typeof entry !== "string" || entry.length === 0)) {
-        throw new Error(`${name} must be a list of object ids, and not an empty one`);
-      }
-      const known = new Set(pool.map((shape) => shape.id));
-      const unknownId = list.find((entry) => !known.has(entry as string));
-      if (unknownId !== undefined) throw new Error(`No object with the id ${String(unknownId)}`);
-      return list as string[];
-    };
+    const mcpObjectIds = (value: unknown, name = "ids", pool: readonly WorkplaneShape[] = currentShapes()): string[] =>
+      mcpResolveObjectIds(value, pool, name);
     // The one object a tool works on: the id given, or without one the single selected object.
-    const mcpTargetShape = (id: unknown) => {
-      if (id === undefined || id === null) return selectedIdsRef.current.length === 1 ? findShape(selectedIdsRef.current[0]) : null;
-      const found = findShape(id);
-      if (!found) throw new Error(`No object with the id ${String(id)}`);
-      return found;
-    };
+    const mcpTargetShape = (id: unknown) => mcpResolveTargetShape(id, currentShapes(), selectedIdsRef.current);
     const findShape = (id: unknown) => (typeof id === "string" ? currentShapes().find((shape) => shape.id === id) ?? null : null);
 
     try {
@@ -19456,9 +19442,8 @@ export function LayerlingEditor({
           return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary), ...setResult() };
         }
         if (typeof params.saveAs === "string") {
-          const unknownId = requestedIds.find((id) => !currentShapes().some((shape) => shape.id === id));
-          if (unknownId) throw new Error(`No object with the id ${unknownId}`);
-          const ids = requestedIds.length ? requestedIds : selectedIdsRef.current;
+          const explicitIds = mcpObjectIds(params.ids ?? params.id);
+          const ids = params.ids === undefined && params.id === undefined ? selectedIdsRef.current : explicitIds;
           if (ids.length === 0) throw new Error("saveAs needs ids or a selection");
           if (!saveSelectionSet(params.saveAs, ids)) throw new Error("The selection could not be kept");
           selectSetIds(ids);
@@ -20491,9 +20476,9 @@ export function LayerlingEditor({
       }
 
       if (command.action === "open_group") {
-        const id = typeof params.id === "string" ? params.id : selectedIdsRef.current.length === 1 ? selectedIdsRef.current[0] : null;
-        if (!id) throw new Error("open_group needs the id of one group");
-        const outcome = openGroupForEditing(id);
+        const target = mcpTargetShape(params.id);
+        if (!target) throw new Error("open_group needs the id of one group");
+        const outcome = openGroupForEditing(target.id);
         if (!outcome.ok) throw new Error(outcome.message);
         return { partIds: outcome.partIds, objects: currentShapes().filter((shape) => outcome.partIds?.includes(shape.id)).map(mcpShapeSummary) };
       }
@@ -20767,12 +20752,7 @@ export function LayerlingEditor({
 
       if (command.action === "perforate_face") {
         // The same code as the hole pattern tool in the view (#223).
-        const all = currentShapes();
-        const selectedNow = selectedIdsRef.current;
-        const targetId = typeof params.targetId === "string"
-          ? params.targetId
-          : typeof params.id === "string" ? params.id : selectedNow.length === 1 ? selectedNow[0] : null;
-        const target = all.find((shape) => shape.id === targetId);
+        const target = mcpTargetShape(params.targetId ?? params.id);
         if (!target) throw new Error("perforate_face needs targetId (or exactly one selected object)");
         if (bodyLocked(target)) throw new Error("Unlock the object before perforating it");
         if (target.hole || isNonSolidShape(target)) throw new Error("perforate_face needs a solid body, not a hole");
@@ -20910,12 +20890,7 @@ export function LayerlingEditor({
 
       if (command.action === "thread_insert") {
         // The same code as the thread insert tool in the view (PR #1828): size, spot, check, hole.
-        const all = currentShapes();
-        const selectedNow = selectedIdsRef.current;
-        const targetId = typeof params.targetId === "string"
-          ? params.targetId
-          : typeof params.id === "string" ? params.id : selectedNow.length === 1 ? selectedNow[0] : null;
-        const target = all.find((shape) => shape.id === targetId);
+        const target = mcpTargetShape(params.targetId ?? params.id);
         if (!target) throw new Error("thread_insert needs targetId (or exactly one selected object)");
         if (bodyLocked(target)) throw new Error("Unlock the object before making a hole in it");
         if (target.hole || isNonSolidShape(target)) throw new Error("thread_insert needs a solid body, not a hole");
@@ -21006,12 +20981,7 @@ export function LayerlingEditor({
       if (command.action === "magnet_pocket") {
         // The same code as the magnet pocket tool in the view: the thread insert's spot and check for a magnet's pocket,
         // and the same pocket in the part that meets the spot (magnetPocketGeometry.ts).
-        const all = currentShapes();
-        const selectedNow = selectedIdsRef.current;
-        const targetId = typeof params.targetId === "string"
-          ? params.targetId
-          : typeof params.id === "string" ? params.id : selectedNow.length === 1 ? selectedNow[0] : null;
-        const target = all.find((shape) => shape.id === targetId);
+        const target = mcpTargetShape(params.targetId ?? params.id);
         if (!target) throw new Error("magnet_pocket needs targetId (or exactly one selected object)");
         if (bodyLocked(target)) throw new Error("Unlock the object before making a pocket in it");
         if (target.hole || isNonSolidShape(target)) throw new Error("magnet_pocket needs a solid body, not a hole");
@@ -21136,10 +21106,7 @@ export function LayerlingEditor({
       if (command.action === "paint_object") {
         // The paint tool's strokes (paint.ts), given in the world: a point on the surface for a fill or a circle, a
         // shape drawn in a flat view from one side for a lasso. One step of the history for the whole call.
-        const all = currentShapes();
-        const selectedNow = selectedIdsRef.current;
-        const targetId = typeof params.id === "string" ? params.id : selectedNow.length === 1 ? selectedNow[0] : null;
-        const target = all.find((shape) => shape.id === targetId);
+        const target = mcpTargetShape(params.id);
         if (!target) throw new Error("paint_object needs id (or exactly one selected object)");
         if (target.locked) throw new Error("Unlock the object before painting it");
         // A hidden body is not painted unseen, as the paint tool does not (Antigravity round 38).
@@ -21225,12 +21192,8 @@ export function LayerlingEditor({
       if (command.action === "stencil_bridges") {
         // The same code as the stencil bridge tool in the view (Discussion #1438).
         const all = currentShapes();
-        const selectedNow = selectedIdsRef.current;
-        const ids = Array.isArray(params.ids) && params.ids.every((id) => typeof id === "string")
-          ? params.ids as string[]
-          : typeof params.targetId === "string"
-            ? [params.targetId]
-            : typeof params.id === "string" ? [params.id] : selectedNow;
+        const requestedIds = mcpObjectIds(params.ids ?? params.targetId ?? params.id);
+        const ids = requestedIds.length ? requestedIds : selectedIdsRef.current;
         if (ids.length === 0) throw new Error("stencil_bridges needs ids (or a selection): the plate with the text cut through, grouped or with the text beside it as a hole");
         const targets = ids.map((id) => all.find((shape) => shape.id === id));
         const missing = ids.filter((_, index) => !targets[index]);
@@ -21284,12 +21247,7 @@ export function LayerlingEditor({
 
       if (command.action === "support_rib") {
         // The same code as the support rib tool in the view (Discussion #1385).
-        const all = currentShapes();
-        const selectedNow = selectedIdsRef.current;
-        const targetId = typeof params.targetId === "string"
-          ? params.targetId
-          : typeof params.id === "string" ? params.id : selectedNow.length === 1 ? selectedNow[0] : null;
-        const target = all.find((shape) => shape.id === targetId);
+        const target = mcpTargetShape(params.targetId ?? params.id);
         if (!target) throw new Error("support_rib needs targetId (or exactly one selected object)");
         if (bodyLocked(target)) throw new Error("Unlock the object before adding a support rib");
         if (target.hole || isNonSolidShape(target)) throw new Error("support_rib needs a solid body, not a hole");
@@ -21373,12 +21331,7 @@ export function LayerlingEditor({
 
       if (command.action === "push_face") {
         // The same code as the face tool in the view: the face read like the hole pattern's, the body built by faceToolBody.
-        const all = currentShapes();
-        const selectedNow = selectedIdsRef.current;
-        const targetId = typeof params.targetId === "string"
-          ? params.targetId
-          : typeof params.id === "string" ? params.id : selectedNow.length === 1 ? selectedNow[0] : null;
-        const target = all.find((shape) => shape.id === targetId);
+        const target = mcpTargetShape(params.targetId ?? params.id);
         if (!target) throw new Error("push_face needs targetId (or exactly one selected object)");
         if (bodyLocked(target)) throw new Error("Unlock the object before pushing its face");
         if (target.hole || isNonSolidShape(target)) throw new Error("push_face needs a solid body, not a hole");
@@ -23553,10 +23506,11 @@ export function LayerlingEditor({
       }
 
       if (command.action === "remove_reference_points") {
-        const ids = mcpStringArray(params.ids ?? params.id);
+        const removeAll = params.ids === undefined && params.id === undefined;
+        const ids = removeAll ? [] : mcpExplicitIds(params.ids ?? params.id, "reference point ids");
         const current = notesRef.current;
-        const targets = referencePoints(current).filter((point) => ids.length === 0 || ids.includes(point.id));
-        if (ids.length > 0 && targets.length === 0) throw new Error("No reference point has these ids");
+        const targets = referencePoints(current).filter((point) => removeAll || ids.includes(point.id));
+        if (!removeAll && targets.length === 0) throw new Error("No reference point has these ids");
         if (targets.length > 0) commitNotes(current.filter((note) => !targets.includes(note)), t("status.pointRemoved"));
         return { removed: targets.length };
       }
@@ -23749,8 +23703,7 @@ export function LayerlingEditor({
       }
 
       if (command.action === "split_bolt") {
-        const requested = typeof params.id === "string" ? params.id : selectedIdsRef.current.length === 1 ? selectedIdsRef.current[0] : null;
-        const bolt = requested ? currentShapes().find((shape) => shape.id === requested) : null;
+        const bolt = mcpTargetShape(params.id);
         if (!bolt) throw new Error("Pass the id of a screw or threaded rod, or select one");
         if (!boltSplitFits(bolt)) throw new Error("Only a screw or a threaded rod (a thread of role screw or rod, not a hole) can be split lengthwise");
         const options: Partial<BoltSplitOptions> = {
@@ -23964,12 +23917,7 @@ export function LayerlingEditor({
           if (!Number.isInteger(number) || number < 1 || number > buildPlateCount(workspaceSettingsRef.current)) throw new Error(`${name} must be a plate number from 1 to ${buildPlateCount(workspaceSettingsRef.current)}`);
           return number - 1;
         };
-        const objectIds = () => {
-          const ids = Array.isArray(params.ids) ? params.ids.filter((id): id is string => typeof id === "string") : [];
-          const known = ids.filter((id) => shapesRef.current.some((shape) => shape.id === id));
-          if (ids.length && !known.length) throw new Error("None of the ids is an object in this design");
-          return known;
-        };
+        const objectIds = () => mcpObjectIds(params.ids);
         let extra: Record<string, unknown> = {};
         if (op === "add") {
           const index = buildPlates.add();
@@ -24177,7 +24125,8 @@ export function LayerlingEditor({
 
       if (command.action === "sketch_from_outline") {
         // "Sketch from outline" (Discussion #2127): the objects' outline seen straight onto the current workplane.
-        const ids = Array.isArray(params.ids) ? params.ids.filter((id): id is string => typeof id === "string") : selectedIdsRef.current;
+        const requestedIds = mcpObjectIds(params.ids);
+        const ids = requestedIds.length ? requestedIds : selectedIdsRef.current;
         if (ids.length === 0) throw new Error("ids is required when nothing is selected");
         const missing = ids.find((id) => !shapesRef.current.some((shape) => shape.id === id));
         if (missing) throw new Error(`No object with id ${missing}`);
