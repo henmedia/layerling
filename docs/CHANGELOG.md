@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.202.0
+
 ### Shapes and tools
 
 - **Name tag: optional second key ring (Discussion #2690):** A name tag can now carry a second key ring tab and hole via the **Second key ring** toggle under the key ring settings, with its own hole diameter, side (left, right or top) and position along that side. Turning it on places it on the opposite side of the first ring and prevents both rings from sitting on the same side; both ears join the bottom plate, both holes cut through every layer they reach, and the name list, Undo, `.lyl` save/load and MCP (`layerling_layer_text`'s `keyring2`) carry it along. Guide chapter 8 and messages updated in all 27 languages.
