@@ -44,13 +44,13 @@ async function prepareImportFiles(files: readonly File[]) {
       let claimed = 0;
       const entries = unzipSync(new Uint8Array(await file.arrayBuffer()), {
         filter: (entry) => {
-          if (entry.name.endsWith("/") || !/\.(obj|mtl|stl|3mf|svg|step|stp|dxf)$/i.test(entry.name) || /(^|\/)__MACOSX\//.test(entry.name)) return false;
+          if (/[\\/]$/.test(entry.name) || !/\.(obj|mtl|stl|3mf|svg|step|stp|dxf)$/i.test(entry.name) || /(^|[\\/])__MACOSX[\\/]/.test(entry.name)) return false;
           claimed += entry.originalSize;
           if (claimed > IMPORT_ZIP_UNPACKED_BYTES) throw new Error("ZIP unpacks to more than 1 GB");
           return true;
         },
       });
-      const inside = Object.entries(entries).map(([name, bytes]) => new File([bytes as BlobPart], name.split("/").pop() || name));
+      const inside = Object.entries(entries).map(([name, bytes]) => new File([bytes as BlobPart], name.split(/[\\/]/).pop() || name));
       if (!inside.some((entry) => !/\.mtl$/i.test(entry.name))) {
         failures.push({ fileName: file.name, reason: t("status.importZipEmpty") });
         continue;

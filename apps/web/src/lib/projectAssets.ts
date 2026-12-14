@@ -110,7 +110,8 @@ export async function sha256Hex(bytes: Uint8Array) {
 }
 
 export function sourceFormatForFileName(fileName: string): ProjectAssetSourceFormat | null {
-  const extension = fileName.split(".").pop()?.toLowerCase();
+  const dot = fileName.lastIndexOf(".");
+  const extension = dot > 0 ? fileName.slice(dot + 1).toLowerCase() : "";
   if (extension === "stl" || extension === "obj" || extension === "svg") return extension;
   if (extension === "step" || extension === "stp") return "step";
   if (extension === "3mf") return "3mf";
