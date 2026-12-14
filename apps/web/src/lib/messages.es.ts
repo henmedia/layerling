@@ -4274,6 +4274,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.textEdgeBothSlow": "Las aristas en ambos extremos tardan el doble en calcularse: en un texto de más de {max} caracteres puede llevar medio minuto o más.",
   "nameTag.letterEdgeTooLong": "Solo en un texto de hasta {max} caracteres: en uno más largo el cálculo tardaría minutos.",
   "nameTag.keyring": "Orificio para llavero",
+  "nameTag.keyring2": "Segundo llavero",
   "nameTag.keyringDiameter": "Diámetro del orificio",
   "nameTag.keyringSide": "Lado",
   "nameTag.side.left": "Izquierda",

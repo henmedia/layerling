@@ -4178,6 +4178,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.textEdgeBothSlow": "Tepi pada kedua-dua hujung mengambil masa kira-kira dua kali lebih lama untuk dibina. Untuk teks melebihi {max} aksara, proses boleh mengambil setengah minit atau lebih.",
   "nameTag.letterEdgeTooLong": "Hanya untuk teks sehingga {max} aksara: teks yang lebih panjang boleh mengambil masa beberapa minit untuk dibina.",
   "nameTag.keyring": "Lubang cincin kunci",
+  "nameTag.keyring2": "Cincin kunci kedua",
   "nameTag.keyringDiameter": "Diameter lubang",
   "nameTag.keyringSide": "Sisi",
   "nameTag.side.left": "Kiri",

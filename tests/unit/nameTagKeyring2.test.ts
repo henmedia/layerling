@@ -1,0 +1,240 @@
+import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
+import { beforeAll, describe, expect, it } from "vitest";
+// @ts-expect-error - the bridge is plain JavaScript without types.
+import { tools } from "../../scripts/layerling-mcp-tools.mjs";
+import { editorHistoryEntry } from "@/lib/editorHistory";
+import { mcpShapeSummary } from "@/lib/editorMcpSummary";
+import { layeredTextShape, nameTagsFor, textLayerStack } from "@/lib/editorTextTags";
+import { exportLylProject, importLylProject, type LylProjectDocumentV1, type LylProjectExportInput } from "@/lib/lylProject";
+import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { NAME_TAG_LAYERS, nameTagFinishedWidth, textLetterSizePatch } from "@/lib/nameTag";
+import { textFillComponents } from "@/lib/textFill";
+import { loadTextFonts } from "@/lib/textFonts";
+import { freeKeyringAt, oppositeKeyringSide, textKeyringReaches, textLetterBox, textLetterOffset } from "@/lib/textGeometry";
+import { DEFAULT_TEXT_LAYERS, keyringsConflict, layerTextKeyringArgument, textLayerShapes, textLayersOf, type NameTagKeyring } from "@/lib/textLayers";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+
+// Discussion #2690: optional second key ring hole on a name tag.
+let runtime: ManifoldToplevel;
+
+beforeAll(async () => {
+  runtime = await manifoldModule();
+  runtime.setup();
+  rememberManifoldRuntime(runtime);
+  await loadTextFonts();
+});
+
+const text = (overrides: Partial<WorkplaneShape> = {}): WorkplaneShape => ({
+  id: "t", name: "Text", kind: "text", color: "#ffffff", x: 0, z: 0, elevation: 0, rotation: 0,
+  width: 60, depth: 20, height: 1.2, size: 60, text: "Bello", font: "Sans", ...overrides,
+});
+const sized = (shape: WorkplaneShape, size: number) => ({ ...shape, ...textLetterSizePatch(shape, size) });
+
+function measuredHoles(shape: WorkplaneShape) {
+  const rings = textFillComponents(runtime, shape)!.flatMap(({ holes }) => holes);
+  return rings.map((ring) => {
+    const xs = ring.map((point) => point.x);
+    const zs = ring.map((point) => point.z);
+    return {
+      x: shape.x + (Math.min(...xs) + Math.max(...xs)) / 2,
+      z: shape.z + (Math.min(...zs) + Math.max(...zs)) / 2,
+      width: Math.max(...xs) - Math.min(...xs),
+      depth: Math.max(...zs) - Math.min(...zs),
+    };
+  }).filter((hole) => Math.abs(hole.width - hole.depth) < 0.05).sort((a, b) => a.x - b.x);
+}
+
+describe("second key ring on a name tag (Discussion #2690)", () => {
+  it("builds two ears on left and right as one solid bottom plate with two holes", () => {
+    const source = sized(text({ x: 5, z: -3 }), 12);
+    const plain = textLayerShapes(source, DEFAULT_TEXT_LAYERS);
+    const one = textLayerShapes(source, DEFAULT_TEXT_LAYERS, [], { side: "left", diameter: 4 });
+    const two = textLayerShapes(source, DEFAULT_TEXT_LAYERS, [], { side: "left", diameter: 4 }, null, null, { side: "right", diameter: 4 });
+
+    const bottom = two[2];
+    expect(textFillComponents(runtime, bottom)).toHaveLength(1);
+    const holes = measuredHoles(bottom);
+    expect(holes).toHaveLength(2);
+    expect(holes[0].width).toBeCloseTo(4, 1);
+    expect(holes[1].width).toBeCloseTo(4, 1);
+    expect(holes[0].x).toBeLessThan(source.x);
+    expect(holes[1].x).toBeGreaterThan(source.x);
+
+    // Width grows on both sides symmetrically; letter offset stays near 0.
+    const reach = textKeyringReaches(bottom);
+    expect(reach.left).toBeGreaterThan(0);
+    expect(reach.right).toBeGreaterThan(0);
+    expect(reach.top).toBe(0);
+    expect(bottom.width).toBeCloseTo(plain[2].width! + reach.left + reach.right, 2);
+    expect(bottom.width).toBeGreaterThan(one[2].width!);
+    expect(textLetterBox(bottom).width).toBeCloseTo(textLetterBox(plain[2]).width, 2);
+    // Finished width (without tabs) is unchanged.
+    expect(nameTagFinishedWidth(textLayersOf(two)!.source, DEFAULT_TEXT_LAYERS)).toBeCloseTo(
+      nameTagFinishedWidth(textLayersOf(plain)!.source, DEFAULT_TEXT_LAYERS)!,
+      2,
+    );
+  });
+
+  it("cuts both holes through upper layers when they reach into them (free placement)", () => {
+    const source = sized(text(), 12);
+    const box = { width: source.width, depth: source.depth };
+    // Place both free holes inside the plate footprint so every layer gets both holes.
+    const ring1: NameTagKeyring = { side: "left", diameter: 3, free: freeKeyringAt({ x: -box.width / 2 + 2, z: 0 }, box, 0, 4) };
+    const ring2: NameTagKeyring = { side: "right", diameter: 3.5, free: freeKeyringAt({ x: box.width / 2 - 2, z: 0 }, box, 180, 4) };
+    const parts = textLayerShapes(source, DEFAULT_TEXT_LAYERS, [], ring1, null, null, ring2);
+
+    // Every layer carries both textKeyring and textKeyring2; only bottom has ear: true.
+    expect(parts[0].textKeyring?.ear).toBeUndefined();
+    expect(parts[0].textKeyring2?.ear).toBeUndefined();
+    expect(parts[1].textKeyring?.ear).toBeUndefined();
+    expect(parts[1].textKeyring2?.ear).toBeUndefined();
+    expect(parts[2].textKeyring?.ear).toBe(true);
+    expect(parts[2].textKeyring2?.ear).toBe(true);
+
+    // Middle and bottom layers both have the two round holes cut out.
+    expect(measuredHoles(parts[1]).length).toBeGreaterThanOrEqual(2);
+    expect(measuredHoles(parts[2])).toHaveLength(2);
+  });
+
+  it("handles asymmetric sides (left + top), along shift, plate and two-line text", () => {
+    const source = sized(text({ text: "Max Mustermann", textTwoLines: true, textPlate: true }), 10);
+    const ring1: NameTagKeyring = { side: "left", diameter: 3, along: 2 };
+    const ring2: NameTagKeyring = { side: "top", diameter: 5, along: -4 };
+    const parts = textLayerShapes(source, NAME_TAG_LAYERS, [], ring1, null, null, ring2);
+    const bottom = parts[2];
+
+    const reach = textKeyringReaches(bottom);
+    expect(reach.left).toBeGreaterThan(0);
+    expect(reach.top).toBeGreaterThan(0);
+    expect(reach.right).toBe(0);
+    const offset = textLetterOffset(bottom);
+    expect(offset.x).toBeCloseTo(reach.left / 2, 4);
+    expect(offset.z).toBeCloseTo(reach.top / 2, 4);
+
+    expect(textFillComponents(runtime, bottom)).toHaveLength(1);
+    const holes = measuredHoles(bottom);
+    expect(holes).toHaveLength(2);
+    expect(holes.map((h) => h.width).sort((a, b) => a - b)[0]).toBeCloseTo(3, 1);
+    expect(holes.map((h) => h.width).sort((a, b) => a - b)[1]).toBeCloseTo(5, 1);
+  });
+
+  it("enforces the opposite-side default and prevents two rings on the same side or spot", () => {
+    expect(oppositeKeyringSide("left")).toBe("right");
+    expect(oppositeKeyringSide("right")).toBe("left");
+    expect(oppositeKeyringSide("top")).toBe("right");
+
+    expect(keyringsConflict({ side: "left", diameter: 3 }, { side: "left", diameter: 4 })).toBe(true);
+    expect(keyringsConflict({ side: "left", diameter: 3 }, { side: "right", diameter: 4 })).toBe(false);
+
+    const box = { width: 40, depth: 15 };
+    const freeA: NameTagKeyring = { side: "left", diameter: 3, free: freeKeyringAt({ x: -24, z: 0 }, box, 0, 5) };
+    const freeSame: NameTagKeyring = { side: "right", diameter: 3, free: freeKeyringAt({ x: -24, z: 0 }, box, 0, 5) };
+    const freeOther: NameTagKeyring = { side: "right", diameter: 3, free: freeKeyringAt({ x: 24, z: 0 }, box, 180, 5) };
+    expect(keyringsConflict(freeA, freeSame, box)).toBe(true);
+    expect(keyringsConflict(freeA, freeOther, box)).toBe(false);
+
+    // Direct call with same side moves ring 2 to the opposite side instead of overlapping.
+    const source = sized(text(), 12);
+    const parts = textLayerShapes(source, DEFAULT_TEXT_LAYERS, [], { side: "left", diameter: 3 }, null, null, { side: "left", diameter: 4 });
+    expect(parts[2].textKeyring?.side).toBe("left");
+    expect(parts[2].textKeyring2?.side).toBe("right");
+    expect(measuredHoles(parts[2])).toHaveLength(2);
+  });
+
+  it("reads back, saves and loads (.lyl), keeps Undo history and carries through Name list", async () => {
+    const source = sized(text({ x: 4, z: -2, rotation: 15 }), 12);
+    const ring1: NameTagKeyring = { side: "left", diameter: 3, along: 1.5 };
+    const ring2: NameTagKeyring = { side: "right", diameter: 4, along: -1.5 };
+    const parts = textLayerShapes(source, DEFAULT_TEXT_LAYERS, [], ring1, null, null, ring2);
+
+    const read = textLayersOf([parts[1], parts[2], parts[0]])!;
+    expect(read.keyring).toEqual(ring1);
+    expect(read.keyring2).toEqual(ring2);
+    const rebuilt = textLayerShapes(read.source, read.layers, read.ids, read.keyring, read.flush, read.back, read.keyring2);
+    expect(rebuilt[0]).toEqual(parts[0]);
+    expect(rebuilt[1]).toEqual(parts[1]);
+    expect(rebuilt[2].textKeyring?.side).toBe(parts[2].textKeyring?.side);
+    expect(rebuilt[2].textKeyring?.diameter).toBe(parts[2].textKeyring?.diameter);
+    expect(rebuilt[2].textKeyring?.offset).toBeCloseTo(parts[2].textKeyring!.offset, 2);
+    expect(rebuilt[2].textKeyring2?.side).toBe(parts[2].textKeyring2?.side);
+    expect(rebuilt[2].textKeyring2?.diameter).toBe(parts[2].textKeyring2?.diameter);
+    expect(rebuilt[2].textKeyring2?.offset).toBeCloseTo(parts[2].textKeyring2!.offset, 2);
+    expect(rebuilt[2].width).toBeCloseTo(parts[2].width!, 2);
+
+    // Undo / history snapshot preserves textKeyring2.
+    const history = editorHistoryEntry(parts.map(canonicalizeShape), [parts[0].id]);
+    expect(textLayersOf(history.shapes)!.keyring2).toEqual(ring2);
+
+    // Name list carries both rings to every tag.
+    const listTags = nameTagsFor(read, ["Bello", "Luna", "Rex"], 5, { id: "tag-1", ids: read.ids });
+    expect(listTags).toHaveLength(3);
+    for (const tag of listTags) {
+      const stack = textLayerStack(tag)!;
+      expect(stack.keyring).toEqual(ring1);
+      expect(stack.keyring2).toEqual(ring2);
+    }
+
+    // .lyl export / import roundtrip.
+    const bundle = layeredTextShape(source, DEFAULT_TEXT_LAYERS, [], "tag-bundle", { locked: false, hidden: false, name: "Bello" }, undefined, ring1, null, null, ring2);
+    const exported = await exportLylProject({
+      projectId: "two-rings",
+      projectName: "Two rings",
+      shapes: [bundle],
+      history: [editorHistoryEntry([bundle], [])],
+      historyIndex: 0,
+      assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: DEFAULT_SNAP_GRID,
+    } satisfies LylProjectExportInput);
+    const restored = await importLylProject(exported);
+    const restoredStack = textLayerStack(restored.shapes[0])!;
+    expect(restoredStack.keyring).toEqual(ring1);
+    expect(restoredStack.keyring2).toEqual(ring2);
+
+    // Backward compatibility: a file without textKeyring2 loads cleanly with keyring2 === null.
+    const oneBundle = layeredTextShape(source, DEFAULT_TEXT_LAYERS, [], "tag-one", { locked: false, hidden: false, name: "Bello" }, undefined, ring1);
+    const oldExport = await exportLylProject({
+      projectId: "one-ring",
+      projectName: "One ring",
+      shapes: [oneBundle],
+      history: [editorHistoryEntry([oneBundle], [])],
+      historyIndex: 0,
+      assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: DEFAULT_SNAP_GRID,
+    } satisfies LylProjectExportInput);
+    const restoredOld = await importLylProject(oldExport);
+    const oldStack = textLayerStack(restoredOld.shapes[0])!;
+    expect(oldStack.keyring).toEqual(ring1);
+    expect(oldStack.keyring2).toBeNull();
+
+    // Validation rejects an invalid textKeyring2 in .lyl.
+    const files = unzipSync(exported);
+    const doc = JSON.parse(strFromU8(files["project.json"])) as LylProjectDocumentV1;
+    const node = doc.states[0].nodes.find((entry) => (entry.definition as Record<string, unknown>).textKeyring2 !== undefined)!;
+    (node.definition as Record<string, unknown>).textKeyring2 = { side: "bottom", diameter: 3, offset: 2 };
+    files["project.json"] = strToU8(JSON.stringify(doc));
+    const broken = zipSync(files);
+    await expect(importLylProject(broken)).rejects.toThrow(/textKeyring2/);
+  });
+
+  it("exposes keyring2 in MCP tool schema, argument parser, and shape summary", () => {
+    const tool = tools.find((entry: { name: string }) => entry.name === "layerling_layer_text");
+    expect(tool.inputSchema.properties.keyring2).toBeDefined();
+    expect(tool.description).toContain("keyring2");
+
+    expect(layerTextKeyringArgument(true, "right")).toEqual({ keyring: { side: "right", diameter: 3 } });
+    expect(layerTextKeyringArgument({ diameter: 4 }, "right")).toEqual({ keyring: { side: "right", diameter: 4 } });
+    expect(layerTextKeyringArgument(false, "right")).toEqual({ keyring: null });
+
+    const source = sized(text(), 12);
+    const parts = textLayerShapes(source, DEFAULT_TEXT_LAYERS, [], { side: "left", diameter: 3 }, null, null, { side: "right", diameter: 4 });
+    const summary = mcpShapeSummary(parts[2]);
+    expect(summary.textKeyring?.side).toBe("left");
+    expect(summary.textKeyring2?.side).toBe("right");
+    expect(summary.textKeyring2?.diameter).toBe(4);
+  });
+});

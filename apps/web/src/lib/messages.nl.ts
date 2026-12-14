@@ -4195,6 +4195,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.textEdgeBothSlow": "Randen aan beide kanten kosten ongeveer twee keer zo lang om te berekenen: bij een tekst van meer dan {max} tekens kan dat een halve minuut of langer duren.",
   "nameTag.letterEdgeTooLong": "Alleen bij een tekst tot {max} tekens: bij een langere duurt het berekenen minuten.",
   "nameTag.keyring": "Gat voor sleutelring",
+  "nameTag.keyring2": "Tweede sleutelring",
   "nameTag.keyringDiameter": "Gatdiameter",
   "nameTag.keyringSide": "Kant",
   "nameTag.side.left": "Links",

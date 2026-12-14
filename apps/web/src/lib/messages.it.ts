@@ -4259,6 +4259,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.textEdgeBothSlow": "I bordi su entrambe le estremità richiedono circa il doppio del tempo: su un testo di oltre {max} caratteri può volerci mezzo minuto o più.",
   "nameTag.letterEdgeTooLong": "Solo per un testo fino a {max} caratteri: su uno più lungo il calcolo richiederebbe minuti.",
   "nameTag.keyring": "Foro per portachiavi",
+  "nameTag.keyring2": "Secondo portachiavi",
   "nameTag.keyringDiameter": "Diametro del foro",
   "nameTag.keyringSide": "Lato",
   "nameTag.side.left": "Sinistra",

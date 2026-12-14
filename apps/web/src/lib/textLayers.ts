@@ -4,7 +4,7 @@ import { normalizeSketchStroke, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
 import { DEFAULT_FLUSH_DEPTH, flushDepthFor, MAX_FLUSH_DEPTH, MIN_FLUSH_DEPTH } from "@/lib/flushLayers";
 import { normalizeTextEdge, topTextEdge } from "@/lib/textEdge";
 import { textBackFit, textOutlineClearance, textOutlineReach } from "@/lib/textFill";
-import { DEFAULT_KEYRING_DIAMETER, freeKeyringAt, KEYRING_HOLE_EDGE_DISTANCE, keyringAlongLimit, keyringEarRadius, MAX_KEYRING_DIAMETER, MIN_KEYRING_DIAMETER, TEXT_KEYRING_SIDES, textFillExtent, textKeyringOf, textKeyringReaches, textTakesPlate, textLetterBox, textLetterOffset } from "@/lib/textGeometry";
+import { DEFAULT_KEYRING_DIAMETER, freeKeyringAt, freeKeyringCenter, KEYRING_HOLE_EDGE_DISTANCE, keyringAlongLimit, keyringEarRadius, MAX_KEYRING_DIAMETER, MIN_KEYRING_DIAMETER, oppositeKeyringSide, TEXT_KEYRING_SIDES, textFillExtent, textKeyring2Of, textKeyringOf, textKeyringReaches, textTakesPlate, textLetterBox, textLetterOffset } from "@/lib/textGeometry";
 import { normalizeTagBack, tagBackDepthFor, withBackFit } from "@/lib/tagBack";
 import { DEFAULT_TEXT_LOGO_COLOR, textLogoOf } from "@/lib/textLogo";
 import { localIdBase } from "@/lib/localIds";
@@ -108,13 +108,13 @@ export type KeyringArgument = NameTagKeyring & { at?: { x: number; z: number; an
  * it there. A side other than left, right, top or free, a free hole without its place, or a number
  * out of range, is refused, not bent into range.
  */
-export function layerTextKeyringArgument(value: unknown): { keyring: KeyringArgument | null } | { error: string } | undefined {
+export function layerTextKeyringArgument(value: unknown, defaultSide: TextKeyringSide = "left"): { keyring: KeyringArgument | null } | { error: string } | undefined {
   if (value === undefined) return undefined;
   if (value === null || value === false) return { keyring: null };
-  if (value === true) return { keyring: { side: "left", diameter: DEFAULT_KEYRING_DIAMETER } };
+  if (value === true) return { keyring: { side: defaultSide, diameter: DEFAULT_KEYRING_DIAMETER } };
   if (typeof value !== "object" || Array.isArray(value)) return { error: "keyring must be { side, diameter }, true, or false to take it off" };
   const candidate = value as Record<string, unknown>;
-  const side = candidate.side ?? "left";
+  const side = candidate.side ?? defaultSide;
   if (side !== "free" && !TEXT_KEYRING_SIDES.includes(side as TextKeyringSide)) return { error: "keyring.side must be left, right, top or free" };
   const diameter = candidate.diameter ?? DEFAULT_KEYRING_DIAMETER;
   if (typeof diameter !== "number" || !Number.isFinite(diameter) || diameter < MIN_KEYRING_DIAMETER || diameter > MAX_KEYRING_DIAMETER) {
@@ -158,6 +158,20 @@ export function placedKeyring(keyring: KeyringArgument | null, box: { width: num
   const outside = Math.hypot(Math.max(0, Math.abs(at.x) - box.width / 2), Math.max(0, Math.abs(at.z) - box.depth / 2));
   const length = at.length ?? outside + radius;
   return { side: "left", diameter: keyring.diameter, free: freeKeyringAt({ x: at.x, z: at.z }, box, angle, length) };
+}
+
+/**
+ * Whether two key rings on the same name tag would sit on the same side or the exact same free spot (Discussion #2690).
+ */
+export function keyringsConflict(first: NameTagKeyring | null | undefined, second: NameTagKeyring | null | undefined, box?: { width: number; depth: number }): boolean {
+  if (!first || !second) return false;
+  if (!first.free && !second.free) return first.side === second.side;
+  if (first.free && second.free && box) {
+    const a = freeKeyringCenter(first.free, box);
+    const b = freeKeyringCenter(second.free, box);
+    return Math.hypot(a.x - b.x, a.z - b.z) < 0.5;
+  }
+  return false;
 }
 
 /** layerling_layer_text's `layers` (#215): a corner other than round, bevel or miter is refused; null when they are fine. */
@@ -207,7 +221,7 @@ export function textLayerSource(text: WorkplaneShape): WorkplaneShape {
   const letters = textLetterBox(text);
   // Beside an ear (#215) the letters sit off the middle of the box; the source stands where they are.
   const middle = turned(text, textLetterOffset(text));
-  const { textStroke: _stroke, textSilhouette: _silhouette, textKeyring: _keyring, textEdge: _edge, textFlush: _flush, textBack: _back, textBackFill: _backFill, ...rest } = text;
+  const { textStroke: _stroke, textSilhouette: _silhouette, textKeyring: _keyring, textKeyring2: _keyring2, textEdge: _edge, textFlush: _flush, textBack: _back, textBackFill: _backFill, ...rest } = text;
   // A layer is named "<name> <number>"; the stack's name is the part before the number.
   return {
     ...rest,
@@ -252,7 +266,7 @@ function layerKeyrings(letters: WorkplaneShape, layers: readonly TextLayer[], ke
   const layerText = (layer: TextLayer, index: number) => {
     const stroke = growStroke(layer.grow, layer.join);
     const extent = textFillExtent({ textStroke: stroke });
-    const { textStroke: _stroke, textSilhouette: _silhouette, textKeyring: _keyring, textEdge: _edge, textFlush: _flush, textBack: _back, textBackFill: _backFill, textPlate: plate, ...plain } = letters;
+    const { textStroke: _stroke, textSilhouette: _silhouette, textKeyring: _keyring, textKeyring2: _keyring2, textEdge: _edge, textFlush: _flush, textBack: _back, textBackFill: _backFill, textPlate: plate, ...plain } = letters;
     const shape: WorkplaneShape = { ...plain, ...(textTakesPlate({ ...letters, textPlate: plate }) && index > 0 ? { textPlate: true } : {}), width: (letters.width ?? 0) + 2 * extent, depth: (letters.depth ?? 0) + 2 * extent, ...(stroke ? { textStroke: stroke } : {}) };
     return { shape, box: half + extent };
   };
@@ -314,13 +328,20 @@ export function flushLayersFor(layers: readonly TextLayer[], flush: TagFlush | n
  * Laid in flush (#215, `flush`), the layers above the bottom one are all `depth` high and end on
  * the bottom layer's top, each in a pocket of the one under it.
  */
-export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLayer[], ids: (string | undefined)[] = [], keyring: NameTagKeyring | null = null, flush: TagFlush | null = null, back: TagBack | null = null): WorkplaneShape[] {
+export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLayer[], ids: (string | undefined)[] = [], keyring: NameTagKeyring | null = null, flush: TagFlush | null = null, back: TagBack | null = null, keyring2: NameTagKeyring | null = null): WorkplaneShape[] {
   const letters = textLayerSource(source);
   // The stack grows along the letters' own up, so a tag on a side face stands out of it (#696).
   const foot = footOf(letters);
   const up = upOf(letters);
-  // Curved text has no key ring hole.
-  const keyrings = layerKeyrings(letters, layers, letters.textCurved ? null : keyring);
+  // Curved text has no key ring hole. A second side ring never shares the first ring's side (Discussion #2690).
+  const firstKeyring = letters.textCurved ? null : keyring;
+  const secondKeyring = letters.textCurved || !keyring2
+    ? null
+    : firstKeyring && !firstKeyring.free && !keyring2.free && firstKeyring.side === keyring2.side
+      ? { ...keyring2, side: oppositeKeyringSide(firstKeyring.side) }
+      : keyring2;
+  const keyrings = layerKeyrings(letters, layers, firstKeyring);
+  const keyrings2 = layerKeyrings(letters, layers, secondKeyring);
   const flushes = flushLayersFor(layers, flush, textTakesPlate(letters));
   // Text on the back (tagBack.ts), in the font picked for it, else the tag's own; curved text has none.
   const backText = back && !letters.textCurved ? normalizeTagBack({ ...back, font: letters.font ?? back.font }) ?? null : null;
@@ -331,6 +352,7 @@ export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLay
     const stroke = growStroke(layer.grow, layer.join);
     const extent = textFillExtent({ textStroke: stroke });
     const layerKeyring = keyrings[index];
+    const layerKeyring2 = keyrings2[index];
     const layerFlush = flushes[index];
     // Laid in flush every layer above the bottom one stands in its pocket, its top on the bottom layer's.
     const height = layerFlush && index < layers.length - 1 ? layerFlush.depth : layer.height;
@@ -351,11 +373,12 @@ export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLay
       ...(layer.silhouette ? { textSilhouette: true } : {}),
       ...(layer.edge ? { textEdge: layer.edge } : {}),
       ...(layerKeyring ? { textKeyring: layerKeyring } : {}),
+      ...(layerKeyring2 ? { textKeyring2: layerKeyring2 } : {}),
       ...(layerFlush ? { textFlush: layerFlush } : {}),
     };
     // A plate (Discussion #2604) is a rectangle under the letters: the letters' own layer is not one.
     if (index === 0 || !textTakesPlate(letters)) delete shape.textPlate;
-    if (layerKeyring?.ear) {
+    if (layerKeyring?.ear || layerKeyring2?.ear) {
       // The ear widens the box on its side; the box moves by half of that, so the letters stay put.
       const reach = textKeyringReaches(shape);
       shape = {
@@ -395,6 +418,7 @@ function withTagLogo(topDown: WorkplaneShape[]): WorkplaneShape[] {
     textLogo: { ...logo, draw: "only" },
     // The ear of a key ring hole is the letters' layer's: on a tag of one layer the logo part would draw it again.
     ...(plain.textKeyring?.ear ? { textKeyring: { ...plain.textKeyring, ear: false } } : {}),
+    ...(plain.textKeyring2?.ear ? { textKeyring2: { ...plain.textKeyring2, ear: false } } : {}),
   };
   return [{ ...top, textLogo: { ...logo, draw: "without" } }, part, ...topDown.slice(1)];
 }
@@ -432,8 +456,8 @@ function withTagBack(topDown: WorkplaneShape[], back: TagBack, pocketDepth: numb
   return [...topDown.slice(0, -1), carrier, fill];
 }
 
-/** A name tag as its card shows it: the letters, the layers top to bottom, their ids, the key ring hole and whether it is laid in flush (#215). */
-export type TextLayerStack = { source: WorkplaneShape; layers: TextLayer[]; ids: string[]; keyring: NameTagKeyring | null; flush: TagFlush | null; /** Text on the back (tagBack.ts), the fill's colour from its part; null without. */ back: TagBack | null; /** The fill part's id, kept when the tag is built again. */ backId?: string };
+/** A name tag as its card shows it: the letters, the layers top to bottom, their ids, the key ring hole(s) and whether it is laid in flush (#215). */
+export type TextLayerStack = { source: WorkplaneShape; layers: TextLayer[]; ids: string[]; keyring: NameTagKeyring | null; keyring2: NameTagKeyring | null; flush: TagFlush | null; /** Text on the back (tagBack.ts), the fill's colour from its part; null without. */ back: TagBack | null; /** The fill part's id, kept when the tag is built again. */ backId?: string };
 
 /**
  * Reads a stack back from its layers (texts standing in the world, any order): the letters
@@ -475,9 +499,11 @@ export function textLayersOf(all: WorkplaneShape[]): TextLayerStack | null {
   if (topDown.slice(1).some((shape) => shape.textPlate)) read.textPlate = true;
   const source = read.textLogo && logoPart ? { ...read, textLogo: { ...read.textLogo, color: logoPart.color } } : read;
   const bottom = topDown[topDown.length - 1];
-  // The key ring hole (#215) is the bottom layer's, where the ear is.
+  // The key ring hole(s) (#215, Discussion #2690) are the bottom layer's, where the ears are.
   const ring = textKeyringOf(bottom);
   const keyring = ring ? { side: ring.side, diameter: ring.diameter, ...(ring.along ? { along: ring.along } : {}), ...(ring.free ? { free: ring.free } : {}) } : null;
+  const ring2 = textKeyring2Of(bottom);
+  const keyring2 = ring2 ? { side: ring2.side, diameter: ring2.diameter, ...(ring2.along ? { along: ring2.along } : {}), ...(ring2.free ? { free: ring2.free } : {}) } : null;
   // Laid in flush (#215) when the bottom layer carries a pocket.
   const flush = topDown.length > 1 && bottom.textFlush?.pocket ? { depth: bottom.textFlush.depth } : null;
   // The letters where the top layer has them, slid down its up onto the bottom layer's underside.
@@ -489,7 +515,7 @@ export function textLayersOf(all: WorkplaneShape[]): TextLayerStack | null {
   const backFit = backRead && runtime ? withBackFit(backRead, textBackFit(runtime, bottom)) : backRead;
   const back = backFit ? { ...backFit, ...(fillPart ? { fill: fillPart.color } : {}) } : null;
   if (back && !fillPart) delete back.fill;
-  return { source: { ...source, ...placedOnFoot(source, foot, source.height) }, layers, ids: topDown.map((shape) => shape.id), keyring, flush, back, ...(fillPart ? { backId: fillPart.id } : {}) };
+  return { source: { ...source, ...placedOnFoot(source, foot, source.height) }, layers, ids: topDown.map((shape) => shape.id), keyring, keyring2, flush, back, ...(fillPart ? { backId: fillPart.id } : {}) };
 }
 
 /** A name tag per line: empty lines dropped, at most `limit` names. */

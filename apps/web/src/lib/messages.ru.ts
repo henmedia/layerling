@@ -4335,6 +4335,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textEdgeBothSlow": "Кромки с обеих сторон рассчитываются примерно вдвое дольше: для текста длиннее {max} символов это может занять полминуты и больше.",
   "nameTag.letterEdgeTooLong": "Только для текста до {max} символов: для более длинного расчёт занял бы минуты.",
   "nameTag.keyring": "Отверстие под колечко",
+  "nameTag.keyring2": "Второе колечко",
   "nameTag.keyringDiameter": "Диаметр отверстия",
   "nameTag.keyringSide": "Сторона",
   "nameTag.side.left": "Левая",

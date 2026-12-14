@@ -1,6 +1,20 @@
 [
   {
     "topic": {
+      "en": "Text & Name tags",
+      "de": "Text & Namensschilder"
+    },
+    "title": {
+      "en": "Second key ring on name tags",
+      "de": "Zweiter Schlüsselring am Namensschild"
+    },
+    "body": {
+      "en": "A name tag can now have a second key ring tab and hole for hanging it from both ends. Switch on Second key ring under the key ring settings to place it on the opposite side, with its own hole size and position along the edge.",
+      "de": "Ein Namensschild kann jetzt eine zweite Schlüsselring-Lasche mit Loch tragen, um es an beiden Enden aufzuhängen. Schalte unter den Schlüsselring-Einstellungen Zweiter Schlüsselring ein, um es auf der gegenüberliegenden Seite mit eigener Lochgröße und Position entlang der Kante zu setzen."
+    }
+  },
+  {
+    "topic": {
       "en": "Sketches",
       "de": "Skizzen"
     },

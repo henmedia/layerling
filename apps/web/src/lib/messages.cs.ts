@@ -4337,6 +4337,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.textEdgeBothSlow": "Hrany na obou koncích se počítají asi dvakrát déle: u textu nad {max} znaků to může trvat půl minuty i déle.",
   "nameTag.letterEdgeTooLong": "Jen u textu do {max} znaků: u delšího by výpočet trval minuty.",
   "nameTag.keyring": "Otvor na kroužek",
+  "nameTag.keyring2": "Druhý otvor na kroužek",
   "nameTag.keyringDiameter": "Průměr otvoru",
   "nameTag.keyringSide": "Strana",
   "nameTag.side.left": "Vlevo",

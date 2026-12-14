@@ -397,9 +397,26 @@ export function isTextKeyring(value: unknown): value is TextKeyring {
     && (candidate.free === undefined || isFreeKeyring(candidate.free));
 }
 
+/** The opposite side for a second key ring hole (Discussion #2690): left <-> right, top -> right. */
+export function oppositeKeyringSide(side: TextKeyringSide): TextKeyringSide {
+  return side === "right" ? "left" : "right";
+}
+
 /** The key ring hole a text is drawn with (#215) - straight text only, curved text has none. */
 export function textKeyringOf(shape: Pick<WorkplaneShape, "textKeyring" | "textCurved">): TextKeyring | undefined {
   return shape.textCurved ? undefined : normalizeTextKeyring(shape.textKeyring);
+}
+
+/** The optional second key ring hole a text is drawn with (Discussion #2690) - straight text only. */
+export function textKeyring2Of(shape: Pick<WorkplaneShape, "textKeyring2" | "textCurved">): TextKeyring | undefined {
+  return shape.textCurved ? undefined : normalizeTextKeyring(shape.textKeyring2);
+}
+
+/** Every key ring hole a text carries (first and optional second), straight text only. */
+export function textKeyringsOf(shape: Pick<WorkplaneShape, "textKeyring" | "textKeyring2" | "textCurved">): TextKeyring[] {
+  const first = textKeyringOf(shape);
+  const second = textKeyring2Of(shape);
+  return [first, second].filter((ring): ring is TextKeyring => Boolean(ring));
 }
 
 /** The radius of the ear's half circle round a key ring hole of this diameter: half the tab's width, the hole and a wall either side. */
@@ -420,23 +437,26 @@ export function keyringAlongLimit(across: number, diameter: number) {
  * one side for a hole on a side; for a free hole (#598) on the sides of the corner it keeps to,
  * which do not change with the letters. Seen from above the tops of the letters are towards -z.
  */
-export function textKeyringReaches(shape: Pick<WorkplaneShape, "textKeyring" | "textCurved" | "textStroke">): { left: number; right: number; top: number; bottom: number } {
-  const none = { left: 0, right: 0, top: 0, bottom: 0 };
-  const keyring = textKeyringOf(shape);
-  if (!keyring?.ear) return none;
+export function textKeyringReaches(shape: Pick<WorkplaneShape, "textKeyring" | "textKeyring2" | "textCurved" | "textStroke">): { left: number; right: number; top: number; bottom: number } {
+  const reaches = { left: 0, right: 0, top: 0, bottom: 0 };
+  const keyrings = textKeyringsOf(shape);
+  if (!keyrings.length) return reaches;
   const extent = textFillExtent(shape);
-  if (keyring.free) {
-    const { free } = keyring;
-    const ear = freeKeyringExtent(keyring.diameter, free);
-    return {
-      left: free.ax < 0 ? Math.max(0, -(free.dx + ear.minX) - extent) : 0,
-      right: free.ax > 0 ? Math.max(0, free.dx + ear.maxX - extent) : 0,
-      top: free.az < 0 ? Math.max(0, -(free.dz + ear.minZ) - extent) : 0,
-      bottom: free.az > 0 ? Math.max(0, free.dz + ear.maxZ - extent) : 0,
-    };
+  for (const keyring of keyrings) {
+    if (!keyring.ear) continue;
+    if (keyring.free) {
+      const { free } = keyring;
+      const ear = freeKeyringExtent(keyring.diameter, free);
+      if (free.ax < 0) reaches.left = Math.max(reaches.left, Math.max(0, -(free.dx + ear.minX) - extent));
+      if (free.ax > 0) reaches.right = Math.max(reaches.right, Math.max(0, free.dx + ear.maxX - extent));
+      if (free.az < 0) reaches.top = Math.max(reaches.top, Math.max(0, -(free.dz + ear.minZ) - extent));
+      if (free.az > 0) reaches.bottom = Math.max(reaches.bottom, Math.max(0, free.dz + ear.maxZ - extent));
+    } else {
+      const reach = Math.max(0, keyring.offset + keyringEarRadius(keyring.diameter) - extent);
+      reaches[keyring.side] = Math.max(reaches[keyring.side], reach);
+    }
   }
-  const reach = Math.max(0, keyring.offset + keyringEarRadius(keyring.diameter) - extent);
-  return { ...none, [keyring.side]: reach };
+  return reaches;
 }
 
 /**
@@ -490,10 +510,8 @@ export function keyringBandCenter(middle: { x: number; z: number }, side: TextKe
   return side === "top" ? { x: middle.x + along, z: middle.z } : { x: middle.x, z: middle.z - along };
 }
 
-/** The middle of the key ring hole in the shape's own frame, or null without one. */
-export function textKeyringCenter(shape: WorkplaneShape): { x: number; z: number } | null {
-  const keyring = textKeyringOf(shape);
-  if (!keyring) return null;
+/** The middle of a given key ring hole in the shape's own frame. */
+export function textKeyringCenterFor(shape: WorkplaneShape, keyring: TextKeyring): { x: number; z: number } {
   const letters = textLetterBox(shape);
   if (keyring.free) {
     const center = freeKeyringCenter(keyring.free, letters);
@@ -504,6 +522,17 @@ export function textKeyringCenter(shape: WorkplaneShape): { x: number; z: number
   if (keyring.side === "top") return { x: middle.x, z: middle.z - letters.depth / 2 - keyring.offset };
   const direction = keyring.side === "right" ? 1 : -1;
   return { x: middle.x + direction * (letters.width / 2 + keyring.offset), z: middle.z };
+}
+
+/** The middle of the first key ring hole in the shape's own frame, or null without one. */
+export function textKeyringCenter(shape: WorkplaneShape): { x: number; z: number } | null {
+  const keyring = textKeyringOf(shape);
+  return keyring ? textKeyringCenterFor(shape, keyring) : null;
+}
+
+/** Every key ring hole on the shape together with its middle in the shape's own frame. */
+export function textKeyringCenters(shape: WorkplaneShape): Array<{ keyring: TextKeyring; center: { x: number; z: number } }> {
+  return textKeyringsOf(shape).map((keyring) => ({ keyring, center: textKeyringCenterFor(shape, keyring) }));
 }
 
 /** The letters' footprint with the fill's reach added: what the shape's width and depth hold. */
@@ -517,7 +546,7 @@ function withFillReach(shape: Pick<WorkplaneShape, "textStroke">, footprint: { w
  * 1.5 mm outside makes the body 3 mm wider and deeper, back to an area takes it away again.
  */
 export function textFillPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
-  if (!("textStroke" in patch) && !("textKeyring" in patch)) return patch;
+  if (!("textStroke" in patch) && !("textKeyring" in patch) && !("textKeyring2" in patch)) return patch;
   const letters = textLetterBox(shape);
   const before = textBoxAroundLetters(shape, letters);
   // A key ring's ear (#215) takes room on its side the same way.

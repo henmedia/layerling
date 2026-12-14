@@ -4184,6 +4184,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.textEdgeBothSlow": "A két végen lévő él kiszámítása nagyjából kétszer annyi ideig tart: {max} karakternél hosszabb szövegnél ez fél percig vagy tovább is eltarthat.",
   "nameTag.letterEdgeTooLong": "Csak legfeljebb {max} karakteres szöveghez: egy hosszabbnál percekig tartana az elkészítése.",
   "nameTag.keyring": "Kulcstartólyuk",
+  "nameTag.keyring2": "Második kulcstartólyuk",
   "nameTag.keyringDiameter": "Lyukátmérő",
   "nameTag.keyringSide": "Oldal",
   "nameTag.side.left": "Bal",

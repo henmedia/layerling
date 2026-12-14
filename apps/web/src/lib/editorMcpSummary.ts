@@ -225,6 +225,7 @@ export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary
     ...(shape.kind === "text" ? { textStroke: shape.textStroke ?? null, textSilhouette: Boolean(shape.textSilhouette), textStretch: Boolean(shape.textStretch), textVertical: Boolean(shape.textVertical), textTwoLines: Boolean(shape.textTwoLines), textPlate: Boolean(shape.textPlate), textSpacing: shape.textSpacing ?? 0, textKerning: Boolean(shape.textKerning), textLetterWidth: shape.textLetterWidth ?? 100, textFullCircle: Boolean(shape.textFullCircle), textEdge: shape.textEdge ?? null } : {}),
     // A name tag's key ring hole (#215), on the layers it goes through; the bottom one carries the ear.
     ...(shape.kind === "text" && shape.textKeyring ? { textKeyring: shape.textKeyring } : {}),
+    ...(shape.kind === "text" && shape.textKeyring2 ? { textKeyring2: shape.textKeyring2 } : {}),
     // The text on a tag's back, and the part that fills it with a colour.
     ...(shape.textBack ? { textBack: shape.textBack } : {}),
     ...(shape.textBackFill ? { textBackFill: true } : {}),

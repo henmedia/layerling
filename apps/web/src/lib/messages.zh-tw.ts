@@ -4146,6 +4146,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.textEdgeBothSlow": "兩端都有邊緣時，計算時間約為兩倍：超過 {max} 個字元的文字可能需要半分鐘或更久。",
   "nameTag.letterEdgeTooLong": "僅適用於不超過 {max} 個字元的文字：更長的文字需要幾分鐘才能算出。",
   "nameTag.keyring": "鑰匙圈孔",
+  "nameTag.keyring2": "第二個鑰匙圈",
   "nameTag.keyringDiameter": "孔徑",
   "nameTag.keyringSide": "側邊",
   "nameTag.side.left": "左側",

@@ -4618,6 +4618,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.textEdgeBothSlow": "Kanter i begge ender tager omtrent dobbelt så lang tid at beregne: på en tekst over {max} tegn kan det tage et halvt minut eller mere.",
   "nameTag.letterEdgeTooLong": "Kun på en tekst på op til {max} tegn: på en længere tager beregningen flere minutter.",
   "nameTag.keyring": "Nøgleringshul",
+  "nameTag.keyring2": "Andet nøgleringshul",
   "nameTag.keyringDiameter": "Huldiameter",
   "nameTag.keyringSide": "Side",
   "nameTag.side.left": "Venstre",

@@ -8,6 +8,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Shapes and tools
 
+- **Name tag: optional second key ring (Discussion #2690):** A name tag can now carry a second key ring tab and hole via the **Second key ring** toggle under the key ring settings, with its own hole diameter, side (left, right or top) and position along that side. Turning it on places it on the opposite side of the first ring and prevents both rings from sitting on the same side; both ears join the bottom plate, both holes cut through every layer they reach, and the name list, Undo, `.lyl` save/load and MCP (`layerling_layer_text`'s `keyring2`) carry it along. Guide chapter 8 and messages updated in all 27 languages.
+
 - **Pipe clamp wall strap with a single ear (Discussion #2648):** In **Wall strap** mode, the Pipe clamp now has a **Single ear** toggle (off by default) that builds a one-hole strap with a single wall-mounting ear on one side while the other leg ends square at the wall plane. The ear keeps its through hole, **Screws along the width**, and optional **Sink the screw head** counterbore; the hardware hint counts one screw per row, the bounding box stays centred, and the exact CAD body builds as a single solid. Guide and messages updated in all 27 languages. MCP: `pipeClampSingleEar`.
 
 - **Text and name tag: type letter sizes up to 400 mm:** The **Letter size** slider stays at 60 mm for fine control, while larger letters up to 400 mm can now be typed directly into the field (straight text, curved text, and name tags; **Finished width** on name tags follows up to 400 mm letters as well). Guide chapter 8 updated in all 27 languages.

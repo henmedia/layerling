@@ -2367,6 +2367,8 @@ export type WorkplaneShape = {
   textEdge?: TextEdge;
   /** Text only (#215): a key ring hole, with the ear round it on the bottom layer of a name tag. Straight text only. */
   textKeyring?: TextKeyring;
+  /** Text only (Discussion #2690): an optional second key ring hole on a name tag, with its own side, diameter, shift or free place. Straight text only. */
+  textKeyring2?: TextKeyring;
   /**
    * A bundle that is one text as a stack of layers (#215): texts of the same words, each wider
    * than the one above, in their own colours. Its properties panel edits text, font and layers

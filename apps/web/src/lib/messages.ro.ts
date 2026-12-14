@@ -4227,6 +4227,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textEdgeBothSlow": "Muchiile la ambele capete durează aproximativ de două ori mai mult la construire: la un text de peste {max} caractere asta poate însemna o jumătate de minut sau mai mult.",
   "nameTag.letterEdgeTooLong": "Doar pentru un text de cel mult {max} caractere: la unul mai lung construirea ar dura minute.",
   "nameTag.keyring": "Gaură pentru breloc",
+  "nameTag.keyring2": "Al doilea breloc",
   "nameTag.keyringDiameter": "Diametrul găurii",
   "nameTag.keyringSide": "Partea",
   "nameTag.side.left": "Stânga",

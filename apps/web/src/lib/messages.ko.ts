@@ -4178,6 +4178,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.textEdgeBothSlow": "양쪽 끝에 모서리를 적용하면 생성 시간이 약 두 배 걸립니다. {max}자를 넘는 텍스트는 30초 이상 걸릴 수 있습니다.",
   "nameTag.letterEdgeTooLong": "최대 {max}자 이하의 텍스트에만 사용할 수 있습니다. 더 긴 텍스트는 생성하는 데 몇 분이 걸릴 수 있습니다.",
   "nameTag.keyring": "열쇠고리 구멍",
+  "nameTag.keyring2": "두 번째 열쇠고리",
   "nameTag.keyringDiameter": "구멍 지름",
   "nameTag.keyringSide": "위치 면",
   "nameTag.side.left": "왼쪽",

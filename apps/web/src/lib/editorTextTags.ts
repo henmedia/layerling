@@ -104,11 +104,11 @@ function keptLooks(keep: Partial<Pick<WorkplaneShape, "finish" | "transparent" |
  * A text's layers as one shape: a bundle flagged as layered text, or, with one layer only, that
  * text itself. `keepId` and `name` carry over from the shape it replaces.
  */
-export function layeredTextShape(source: WorkplaneShape, layers: readonly TextLayer[], ids: (string | undefined)[], keepId: string, keep: Pick<WorkplaneShape, "locked" | "hidden" | "name" | "pinnedSizes" | "pinnedSelections"> & Partial<Pick<WorkplaneShape, "finish" | "transparent" | "listFolder">>, previousText?: string, keyring: NameTagKeyring | null = null, flush: TagFlush | null = null, back: TagBack | null = null): WorkplaneShape {
+export function layeredTextShape(source: WorkplaneShape, layers: readonly TextLayer[], ids: (string | undefined)[], keepId: string, keep: Pick<WorkplaneShape, "locked" | "hidden" | "name" | "pinnedSizes" | "pinnedSelections"> & Partial<Pick<WorkplaneShape, "finish" | "transparent" | "listFolder">>, previousText?: string, keyring: NameTagKeyring | null = null, flush: TagFlush | null = null, back: TagBack | null = null, keyring2: NameTagKeyring | null = null): WorkplaneShape {
   const words = (source.text ?? "TEXT").trim() || "Text";
   // The stack is named after its words unless somebody gave it a name of its own.
   const name = !keep.name || keep.name === "Bundle" || keep.name === "Text" || keep.name === previousText ? words : keep.name;
-  const parts = textLayerShapes({ ...source, hidden: false, locked: false }, layers, ids, keyring, flush, back);
+  const parts = textLayerShapes({ ...source, hidden: false, locked: false }, layers, ids, keyring, flush, back, keyring2);
   const preserve = (rebuilt: WorkplaneShape) => canonicalizeShape(carryPreservedShapeMetadata(keep as WorkplaneShape, rebuilt));
   if (parts.length === 1) return preserve({ ...parts[0], id: keepId, name, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections, ...keptLooks(keep) });
   const group = groupedShape(parts);
@@ -143,7 +143,7 @@ export function nameTagSource(source: WorkplaneShape, change: { text?: string; f
  * rows and columns from the place of the first, which takes `first`'s id and its layers' ids.
  */
 export function nameTagsFor(
-  stack: { source: WorkplaneShape; layers: readonly TextLayer[]; keyring: NameTagKeyring | null; flush?: TagFlush | null; back?: TagBack | null },
+  stack: { source: WorkplaneShape; layers: readonly TextLayer[]; keyring: NameTagKeyring | null; keyring2?: NameTagKeyring | null; flush?: TagFlush | null; back?: TagBack | null },
   names: readonly string[],
   gap: number,
   first: { id: string; ids: string[] },
@@ -159,6 +159,7 @@ export function nameTagsFor(
     stack.keyring,
     stack.flush ?? null,
     stack.back ?? null,
+    stack.keyring2 ?? null,
   ));
   // Every tag is as wide as its name; the rows take the widest and deepest.
   const width = Math.max(...tags.map(shapeWidth));

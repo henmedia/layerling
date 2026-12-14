@@ -7028,6 +7028,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "nameTag.corner.bevel": "Posneti",
   "nameTag.corner.miter": "Ostri",
   "nameTag.keyring": "Luknja za obesek",
+  "nameTag.keyring2": "Drugi obesek",
   "nameTag.keyringDiameter": "Premer luknje",
   "nameTag.keyringSide": "Stran",
   "nameTag.side.left": "Levo",

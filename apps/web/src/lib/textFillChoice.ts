@@ -1,5 +1,5 @@
 import { DEFAULT_SKETCH_STROKE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke } from "@/lib/sketchStroke";
-import { textFillPatch, textKeyringOf } from "@/lib/textGeometry";
+import { textFillPatch, textKeyringsOf } from "@/lib/textGeometry";
 import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
 import type { ShellEdges, SketchStroke, SketchStrokeAlign, WorkplaneShape } from "@/types/layerling";
 
@@ -58,7 +58,7 @@ export function textLineSettingsInView(textStroke: unknown): boolean {
  */
 export function textOffsetAsFill(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false): WorkplaneShape | null {
   if (shape.kind !== "text" || normalizeSketchStroke(shape.textStroke) || (shape.bevel ?? 0) > 0) return null;
-  if (shapeHasShapeDeform(shape) || textKeyringOf(shape) || shape.textBack || shape.textBackFill) return null;
+  if (shapeHasShapeDeform(shape) || textKeyringsOf(shape).length > 0 || shape.textBack || shape.textBackFill) return null;
   const grownBy = sideways ? 0 : distance;
   const height = shape.height + (shrink ? -2 : 2) * grownBy;
   if (distance < MIN_SKETCH_STROKE_WIDTH || height <= 0) return null;

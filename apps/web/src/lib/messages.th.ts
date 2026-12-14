@@ -4178,6 +4178,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.textEdgeBothSlow": "ขอบทั้งสองด้านใช้เวลาสร้างนานขึ้นประมาณสองเท่า ถ้าข้อความยาวเกิน {max} ตัวอักษรอาจใช้เวลาครึ่งนาทีขึ้นไป",
   "nameTag.letterEdgeTooLong": "ใช้ได้กับข้อความไม่เกิน {max} ตัวอักษรเท่านั้น ถ้ายาวกว่านี้จะใช้เวลาสร้างหลายนาที",
   "nameTag.keyring": "รูพวงกุญแจ",
+  "nameTag.keyring2": "รูพวงกุญแจที่สอง",
   "nameTag.keyringDiameter": "เส้นผ่านศูนย์กลางรู",
   "nameTag.keyringSide": "ด้าน",
   "nameTag.side.left": "ซ้าย",
