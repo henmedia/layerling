@@ -79,7 +79,7 @@ Den detaljerte veiledningen for hver klient står i [README på GitHub](https://
 
 En kopi du kjører selv, kan la en KI-klient styre de åpne editorene sine over nettverket. Dette er slått av som standard, for den som kan styre broen, kan lese og endre de åpne designene. På serveren setter du `LAYERLING_MCP_REMOTE` til `true` og `LAYERLING_MCP_TOKEN` til en hemmelighet på minst 16 tegn (for Docker-bildet under `environment:` i Compose-filen; du trenger ikke bygge på nytt). Åpne en editorfane fra den kopien og hold den åpen, og gi MCP-klienten adressen og den samme nøkkelen: `LAYERLING_URL=http://nas:3000` og `LAYERLING_MCP_TOKEN=<nøkkelen>`.
 
-Bare en klient med nøkkelen kan liste opp eller styre editorene. Editorsidene trenger ingen nøkkel, men de teller bare under en adresse eller et navn som bare ditt eget nettverk kan bruke (en IP-adresse, et navn uten punktum, eller et som slutter på `.local` eller `.lan`); et ekte domene bak en omvendt proxy (reverse proxy) legges i `LAYERLING_MCP_ALLOWED_HOSTS`. Bruk dette på et nettverk du stoler på, og bruk HTTPS utenfor det. README-en har detaljene.
+Bare en klient med nøkkelen kan liste opp eller styre editorene. Editorsidene trenger ingen nøkkel, men de teller bare under en adresse eller et navn som bare ditt eget nettverk kan bruke (en IP-adresse, et navn uten punktum, eller et som slutter på `.local`, `.lan`, `.home`, `.internal`, `.localdomain`, `.home.arpa` eller `.localhost`); et ekte domene bak en omvendt proxy (reverse proxy) legges i `LAYERLING_MCP_ALLOWED_HOSTS`. Bruk dette på et nettverk du stoler på, og bruk HTTPS utenfor det. README-en har detaljene.
 
 ## Hva KI-en kan gjøre
 
@@ -112,10 +112,10 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_magnet_pocket` | skjærer en lomme for en rund magnet (2 × 1 til 12 × 3 mm eller egen størrelse) med en smalere limbrønn under i en plan flate eller ytterveggen på en sylinder eller et rør, etter den samme kontrollen, og den samme lommen mot den i delen som møter flaten der; hver lomme blir værende som et hull gruppert med delen sin |
 | `layerling_sweep_sketch` | drar et rektangulært eller rundt tverrsnitt langs en bane av punkter som ett eksakt legeme; en lukket bane gir en ring |
 | `layerling_push_face` | trekker en plan flate ut eller skjærer en lomme inn i den, eller flere flater på ett legeme samtidig (`targetFaces`), med innrykk fra kanten og hjørneradius; den nye delen er et skisselegeme gruppert med legemet, eller et eget fritt legeme med `separate` |
-| `layerling_paint` | maler deler av et legeme i egne farger for flerfarget utskrift (Maling): fyll en flate helt ut til de skarpe kantene, en rund flekk eller en lasso tegnet i en flat visning; visk ut, tøm; lagres med legemet og skrives til en 3MF-fil som malte flater |
+| `layerling_paint` | maler deler av et legeme i egne farger for flerfarget utskrift (Maling): fyll en flate helt ut til de skarpe kantene, en rund flekk, et penselstrøk langs en bane, et vannrett bånd i en bestemt høyde, en lasso tegnet i en flat visning, eller fyll små løse flekker; visk ut, tøm; lagres med legemet og skrives til en 3MF-fil som malte flater |
 | `layerling_support_rib` | setter en tynn støtteribbe under den nedre flaten til en del som skrives ut på skrå på én kant, med broer som er ett lag høye (Støtteribbe) |
 | `layerling_stencil_bridges` | holder på plass delene av en plate med gjennomskåret tekst som ellers ville falt ut, med broer gruppert med platen, i den bredden og høyden som er angitt (Sjablongbroer) |
-| `layerling_mate_faces` | legger en flate på ett objekt inntil en flate på et annet, flate mot flate eller kant i kant, eller legger to runde flater på samme akse |
+| `layerling_mate_faces` | legger en flate på ett objekt inntil en flate på et annet, flate mot flate eller kant i kant, legger to runde flater på samme akse, eller flytter et punkt (eller opptil tre punktpar) til målpunkter |
 | `layerling_open_group` | åpner en gruppe slik at delene i den kan endres én etter én, også en gruppe inni en åpen gruppe |
 | `layerling_close_group` | lukker den igjen («Ferdig») eller avbryter |
 | `layerling_add_to_group` | legger løse objekter inn i en gruppe uten å åpne den |
@@ -126,7 +126,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_intersect_objects` | beholder bare det objektene har felles (Skjæring) |
 | `layerling_hull_objects` | pakker objektene inn i ett konvekst legeme, som med krympeplast (Konveks innhylling) |
 | `layerling_cookie_cutter` | lager en pepperkakeform av objektene: en vegg med skjærekant og en kant rundt det speilvendte omrisset (Pepperkakeform) |
-| `layerling_flexi_joints` | deler et flatt legeme inn i deler med ledd som skrives ut ferdig på plass og beveger seg til sidene (Flexi-ledd) |
+| `layerling_flexi_joints` | deler et flatt legeme inn i deler med ledd som skrives ut ferdig på plass og svinger til sidene eller brettes opp og ned (Flexi-ledd) |
 | `layerling_make_lid` | lager et lokk til et legeme som er åpent øverst: innstikk, over toppen eller flatt, med den passformen du velger og magneter hvis du vil (Lokk) |
 | `layerling_make_mold` | lager en støpeform eller et stempel og matrise fra en originalmodell: en todelt form å støpe i (også i fire deler, støpt gjennom skjøten, med vekehull), en støpekasse for silikon, en silikonhinneform med skall, en kjerneform til en beholder, to kasser til å støpe formhalvdelene i, en åpen form, eller et stempel og matrise for plate; verktøyet svarer med hva som skal blandes (Form og stempel) |
 | `layerling_make_cable_channel` | fører en rund kanal for en kabel gjennom et legeme fra en inngang til en utgang, og finner veien selv med myke bøyer (Kabelkanal) |

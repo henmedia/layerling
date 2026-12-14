@@ -74,7 +74,7 @@ Begynn eller avslutt et strøk ved en åpen ende for å fortsette den linjen, sl
 > Strøket følger ikke festerutenettet, slik at det følger hånden din. Et punkt du drar i etterpå, fester seg derimot til rutenettet, med mindre {{ui:inspector.snapGrid}} er slått av.
 :::
 
-> Talltastene velger et verktøy så lenge ingen linje blir tegnet; mens du tegner en linje, angir de lengden på den (se nedenfor). Med verktøyet {{ui:sketch.select}} og linjer eller punkter valgt endrer de samme tastene dem i stedet: [[1]] gjør linjer rette og punkter til hjørner, [[2]] gjør linjer til kurver, og [[3]] gjør punkter jevne. Når ingenting er valgt, velger de verktøy som før.
+> Så lenge ingen linje blir tegnet, velger [[1]] til [[5]] et tegneverktøy og [[6]] til [[8]] slår {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} og {{ui:sketch.bezierSplit}} av og på; mens en linje blir tegnet, skriver talltastene inn lengden på den (se nedenfor). Med verktøyet {{ui:sketch.select}} og linjer eller punkter valgt endrer [[1]] til [[3]] dem i stedet: [[1]] gjør linjer rette og punkter til hjørner, [[2]] gjør linjer til kurver, og [[3]] gjør punkter jevne. Når ingenting er valgt, velger de verktøy som før.
 
 > Mens en linje, kurve eller bue er under tegning, flytter piltastene neste punkt ett rutenettsteg ([[Shift]] for større steg, [[Alt]] for fint steg), med forhåndsvisning, lengde og vinkel som vanlig; [[Enter]] plasserer punktet der, og når du beveger musen igjen, tar pekeren over.
 
@@ -201,8 +201,8 @@ Når ingenting er valgt, kan du dobbeltklikke på et tomt sted for å flytte det
 ::: Mål
 Klikk på en linje eller et punkt.
 => Skissen viser lengden på linjen, eller for et punkt lengden på linjene som møtes der.
-Knappen {{ui:sketch.showMeasurements}} på skisseverktøylinjen skjuler og viser disse målene når de er i veien, for eksempel mens du former kurver. Når pekeren hviler på et punkt, viser en liten etikett ved siden av punktets X og Y i mm fra skissens origo, og følger med mens punktet dras; knappen skjuler denne etiketten også.
-Verktøyet {{ui:camera.tapeTools}} på skisseverktøylinjen måler avstanden mellom to punkter; det fortsetter å fungere selv om målene er skjult.
+Knappen {{ui:sketch.showMeasurements}} i visningslinjen til venstre skjuler og viser disse målene når de er i veien, for eksempel mens du former kurver. Når pekeren hviler på et punkt, viser en liten etikett ved siden av punktets X og Y i mm fra skissens origo, og følger med mens punktet dras; knappen skjuler denne etiketten også.
+Verktøyet {{ui:camera.tapeTools}} i visningslinjen til venstre måler avstanden mellom to punkter; det fortsetter å fungere selv om målene er skjult.
 :::
 
 ![Et L-formet omriss. Ved det valgte hjørnepunktet øverst til venstre vises lengdene på de to linjene i millimeter og vinkelen mellom dem i grader.](shot:sketch-outline)
@@ -241,7 +241,7 @@ Et låst punkt blir stående der det er, og en inntastet verdi jobber rundt det:
 
 Å flytte et punkt endrer tre vinkler: ved selve punktet og ved de to nabohjørnene i de fjerne endene av linjene. Derfor viser layerling de to også, og hver av dem kan klikkes på og skrives inn. Slik kan du for eksempel sette hjørnet nederst til venstre til 75,5° mens punktet øverst til venstre, som flytter seg for å få det til, er valgt. Du kan regne her også, f.eks. «90-14,5».
 
-Et hjørne viser ingen vinkel der en kurve møter det, eller der mer enn to linjer møtes. Knappen {{ui:sketch.showMeasurements}} på skisseverktøylinjen skjuler vinkelen sammen med lengdene.
+Et hjørne viser ingen vinkel der en kurve møter det, eller der mer enn to linjer møtes. Knappen {{ui:sketch.showMeasurements}} i visningslinjen til venstre skjuler vinkelen sammen med lengdene.
 
 ## Avrunde eller fase hjørner
 
@@ -380,6 +380,8 @@ Treet ved siden av et hus, en figur foran en urolig bakgrunn – der ingen farge
 | [[Shift]] | mens du tegner: fest linjen i trinn på 15°; mens du drar: hold bevegelsen langs én akse |
 | [[Alt]] | når du setter eller drar et punkt: bare på rutenettet, ingen festing til hjørner og midtpunkter |
 | tall, [[<]], [[Tab]], [[Enter]] | mens du tegner: skriv inn og angi lengden og vinkelen på neste linje |
+| [[1]] til [[5]] | når du ikke tegner: velg {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} eller {{ui:sketch.freehand}}; med {{ui:sketch.select}} og et utvalg gjør [[1]]–[[3]] rett/hjørne, kurve eller jevn |
+| [[6]], [[7]], [[8]] | når du ikke tegner: slå {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} og {{ui:sketch.bezierSplit}} av og på |
 | [[R]] | roter den lukkede skissen 45° |
 | [[Ctrl]]+[[L]] | lås eller lås opp det valgte omrisset, eller malbildet |
 | [[N]] | plasser et notat: neste klikk setter det på skissen |
