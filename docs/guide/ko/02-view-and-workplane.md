@@ -106,6 +106,8 @@ summary: 화면을 이동하고, 정면에서 바라보며, 원하는 면 위에
 
 작업 평면 버튼 아래의 자르기 도구인 {{ui:camera.sectionView}} 도구를 사용하면, 벽 두께, 내부 빈 공간, 서로 맞물리는 부품들을 확인할 수 있도록 평면을 따라 화면을 잘라 내부를 볼 수 있습니다. 실제로 모델이 잘리는 것은 아니므로 디자인과 파일, 모든 내보내기 결과는 온전히 유지됩니다. 평면이 솔리드를 지나는 단면은 해당 바디보다 조금 더 어두운 색으로 채워지고 내부의 구멍은 비어 있어, 속이 찬 부분과 빈 부분을 쉽게 구분할 수 있습니다. 채워진 단면은 평면 이동을 멈춘 직후 잠시 뒤에 나타납니다. {{ui:camera.sectionCutFace}} 옵션에서 단면 표시 방식을 고를 수 있습니다. 기본값인 {{ui:camera.sectionCutFaceHatch}} 방식은 도면처럼 빗금(해칭)을 넣으며 다른 바디 안에 들어 있는 바디는 반대 방향 빗금으로 표시해 두 부품을 구분합니다. {{ui:camera.sectionCutFaceFill}} 방식은 단색으로 채우고, {{ui:camera.sectionCutFaceOpen}} 방식은 단면을 채우지 않고 비워 두어 바디 껍질 안쪽을 그대로 들여다봅니다. 이 선택은 모든 디자인에 적용됩니다.
 
+![X축을 따라 잘라 연 물체 옆의 단면 보기 도구 창: 단면에 안쪽의 구멍이 보입니다.](shot:section-view)
+
 - 평면이 가로지를 축을 선택하세요: 위치 필드와 마찬가지로 X(너비), Y(깊이) 또는 Z(높이)를 고릅니다. 평면은 처음에 디자인의 한가운데에서 시작합니다.
 - {{ui:camera.sectionOrientation}} 옵션은 축이 따를 기준을 정합니다. {{ui:camera.sectionOrientationWorld}} 옵션은 디자인의 기본 축을 따릅니다. {{ui:camera.sectionOrientationWorkplane}} 옵션은 작업 평면의 축을 따르므로 Z축은 작업 평면과 나란하게, X와 Y축은 작업 평면에 수직으로 자르며 위치는 작업 평면의 원점부터 잽니다. 경사진 면에 작업 평면을 놓으면 그 면과 나란하게 자르고, 작업 평면을 옮기면 단면도 함께 따라갑니다. {{ui:camera.sectionOrientationView}} 옵션은 평면을 화면 정면으로 돌려 앞쪽을 가리는 부분을 잘라 내며, 슬라이더로 시선 방향을 따라 디자인 안쪽 깊숙이 밀어 넣을 수 있습니다. 예를 들어 깊숙이 묻혀 있는 부품을 클릭해 선택할 때 유용합니다. 화면을 회전하면 단면도 함께 돌아가며, 확대/축소나 화면 이동 시에는 제자리에 유지됩니다. {{ui:camera.sectionFollowView}} 옵션을 끄면 단면을 제자리에 고정한 채 옆에서 잘린 면을 살펴볼 수 있습니다.
 - {{ui:camera.sectionCoarse}} 슬라이더는 디자인 전체에 걸쳐 평면을 크게 움직이고, {{ui:camera.sectionFine}} 슬라이더는 현재 위치 양옆으로 조금씩 움직여 0.1 mm 단위로 미세 조정합니다. 위치 값을 직접 입력할 수도 있습니다.
@@ -180,6 +182,8 @@ X 버튼과 [[Esc]] 키는 도구 창을 닫습니다. 측정이 진행 중일 �
 
 {{ui:workspace.theme}} 설정은 프로그램 전체의 색상 테마를 정합니다. {{ui:workspace.themeSystem}} 모드는 컴퓨터 설정을 따르며, 그 외에 {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}}, {{ui:workspace.themeGraphite}} 모드가 있습니다. 편집기 오른쪽 위에서도 바꿀 수 있습니다.
 
+![실버 색 구성의 편집기: 중성적인 회색 면과 밝은 작업 영역.](shot:editor-silver)
+
 {{ui:workspace.shapeColors}} 옵션은 도형 라이브러리 아이콘에 새 도형이 처음 추가될 때의 색상(해당 도형 종류의 색상이나 {{ui:inspector.saveDefaults}} 버튼으로 저장한 색상)을 입혀 표시합니다. 회색 아이콘을 선호한다면 끄세요. 브라우저가 선택 상태를 기억합니다.
 
 {{ui:workspace.viewCubePosition}} 설정은 작업 평면에서 뷰 큐브의 위치를 바꿉니다: {{ui:workspace.viewCubePositionTopLeft}}(기본값), {{ui:workspace.viewCubePositionTopRight}}, {{ui:workspace.viewCubePositionBottomLeft}}, {{ui:workspace.viewCubePositionBottomRight}}. 왼쪽 위가 아닌 다른 모서리를 선택하면 보기 막대가 왼쪽 위의 빈자리로 올라갑니다. 오른쪽 아래를 선택하면 뷰 큐브가 {{ui:inspector.snapGrid}} 컨트롤 바로 위에 자리합니다. 오른쪽에 도형 속성 패널이 열려 있는 동안에는 오른쪽에 있는 뷰 큐브가 패널 왼쪽으로 비켜섭니다. 위치 설정은 이 브라우저에 저장되어 모든 디자인에 적용됩니다. 스마트폰처럼 화면 폭이 좁은 창에서는 이 설정이 숨겨지고 뷰 큐브가 왼쪽 위에 고정됩니다.
@@ -189,6 +193,8 @@ X 버튼과 [[Esc]] 키는 도구 창을 닫습니다. 측정이 진행 중일 �
 {{ui:workspace.toolbarSize}} 설정은 상단 리본 메뉴와 도형 메뉴, 왼쪽 보기 막대, 오른쪽 속성 패널의 버튼 크기를 {{ui:workspace.toolbarSizeSmall}}, {{ui:workspace.toolbarSizeMedium}}(기본값), {{ui:workspace.toolbarSizeLarge}} 중에서 조절합니다. 작은 크기는 노트북 화면에서 작업 평면 공간을 더 넓게 쓰게 해 주며, 큰 크기는 큰 화면이나 손가락 터치로 누르기 편합니다. 큰 버튼을 선택했을 때 창 너비가 좁으면 리본 그룹이 두 줄로 배치됩니다. 크기 설정은 설정 창의 {{ui:workspace.ribbon}} 탭에 있으며 이 브라우저에 저장되어 모든 디자인에 적용됩니다.
 
 {{ui:workspace.ribbonButtons}} 설정에서는 전혀 쓰지 않는 그룹과 버튼을 리본에서 뺄 수 있습니다. 그룹을 클릭해 목록을 연 뒤 {{ui:workspace.ribbonGroupShown}} 스위치를 끄면 그룹 전체가 빠지고, 버튼 옆의 체크를 풀면 해당 버튼만 빠집니다. {{ui:workspace.ribbonShowAll}} 버튼을 누르면 모두 다시 표시됩니다. 남아 있는 버튼이 하나도 없는 그룹은 사라지고 나머지 그룹들이 앞으로 당겨지므로 리본 한 줄에 더 많은 도구가 들어갑니다.
+
+![작업 영역 설정의 리본 페이지: 리본에서 뺄 수 있는 그룹과 버튼의 목록이 있습니다.](shot:settings-ribbon)
 
 목록에서 빼더라도 리본 화면에서만 안 보일 뿐, 명령 검색([[Ctrl]]+[[K]])으로 여전히 찾을 수 있고 단축키도 그대로 작동합니다. 그룹 옆의 화살표로 목록에서 순서를 위아래로 옮겨 리본 상의 배치 순서를 바꿀 수 있으며, {{ui:workspace.ribbonResetOrder}} 버튼으로 초기 순서로 되돌릴 수 있습니다. 버튼 옆의 화살표는 그룹 안에서 버튼 순서를 바꿉니다. 도움말 버튼은 항상 남습니다. 도형 그룹도 다른 그룹처럼 순서를 옮기거나 뺄 수 있으며, 빼더라도 명령 검색에서 패널을 열 수 있습니다. 이 설정은 이 브라우저에 저장되고 {{ui:workspace.exportSettings}} 파일에도 포함됩니다. 이 구성은 3D 편집기에 적용되며, 스케치에는 별도의 도구 막대가 있습니다. 스케치에서는 3D 리본에서 {{ui:editor.group.clipboard}} 및 {{ui:editor.group.history}} 그룹이 {{ui:editor.group.shapes}} 그룹 앞에 있는 한 맨 앞에 놓이며, {{ui:editor.group.shapes}} 뒤로 옮기면 {{ui:sketch.group.select}} 뒤쪽에 배치됩니다.
 

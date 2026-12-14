@@ -708,3 +708,36 @@ scenes["motor-shaft-bore"] = async (ctx) => {
   await quiet(ctx, 1500);
   await ctx.shot("motor-shaft-bore");
 };
+
+scenes["section-view"] = async (ctx) => {
+  await freshEditor(ctx);
+  const box = await create(ctx, { kind: "box", x: 0, z: 0, width: 44, depth: 44, height: 24, color: BLUE });
+  const hole = await create(ctx, { kind: "cylinder", x: 0, z: 0, width: 18, depth: 18, height: 30, color: ORANGE });
+  await ctx.mcp("update_object", { id: hole, hole: true });
+  await ctx.mcp("group_objects", { ids: [box, hole] });
+  await ctx.wait(2500);
+  await select(ctx, []);
+  await ctx.click(ctx.t("camera.sectionView"));
+  await ctx.wait(1500);
+  await ctx.wait(1000);
+  await ctx.shot("section-view");
+};
+
+scenes["settings-ribbon"] = async (ctx) => {
+  await freshEditor(ctx);
+  await ctx.evaluate(`window.dispatchEvent(new Event("layerling:open-workspace-settings")); true`);
+  await ctx.wait(1000);
+  await ctx.click(ctx.t("workspace.ribbon"), "button, [role=tab]");
+  await ctx.wait(1000);
+  await ctx.shot("settings-ribbon");
+};
+
+scenes["editor-silver"] = async (ctx) => {
+  // The theme is chosen before the one load of the editor, so no second load is needed.
+  await ctx.evaluate(`localStorage.setItem("layerling.theme", "silver"); true`);
+  await freshEditor(ctx);
+  await sampleParts(ctx);
+  await select(ctx, []);
+  await ctx.shot("editor-silver");
+  await ctx.evaluate(`localStorage.setItem("layerling.theme", "light"); true`);
+};

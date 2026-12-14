@@ -106,6 +106,8 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 
 作業平面ボタンの下にあるカットツールの{{ui:camera.sectionView}}は、ある平面にそってビューを切り開き、壁のあつさや空洞、互いにはまり合うパーツの中をたしかめられます。実際に何かが切られるわけではなく、デザインも、ファイルも、すべてのエクスポートもそのままです。平面がソリッドを通るところは、そのボディより少し暗い色で塗られ、中の穴は空っぽのままになるので、中身がつまっているか空洞かがわかります。塗られた面は、平面を動かすのを止めて少しすると出てきます。{{ui:camera.sectionCutFace}}で切り口の見た目を選べます。はじめの設定の{{ui:camera.sectionCutFaceHatch}}は図面のように斜線を引き、別のボディの中にあるボディは反対向きの斜線になるので、2 つを見分けられます。{{ui:camera.sectionCutFaceFill}}は単色で塗りつぶし、{{ui:camera.sectionCutFaceOpen}}は開いたままにしてボディのかわの内側を見せます。この選び方はすべてのデザインにそのまま使われます。
 
+![X 軸に沿って切り開いた立体の横にある断面表示ツールのウィンドウ。断面に内側の穴が見えています。](shot:section-view)
+
 - 平面が横切る軸を選びます：位置の入力欄と同じく X（幅）、Y（奥行き）、または Z（高さ）です。平面はデザインのまん中から始まります。
 - {{ui:camera.sectionOrientation}}は、これらの軸が何にしたがうかを決めます。{{ui:camera.sectionOrientationWorld}}はデザインの軸を使います。{{ui:camera.sectionOrientationWorkplane}}は作業平面の軸を使います：Z は作業平面に平行に切り、X と Y はそれに直角になり、位置は作業平面の原点から数えます。かたむいた面の上に作業平面があるときは、その面に平行に切ることができ、作業平面を動かすといっしょに切断面も動きます。{{ui:camera.sectionOrientationView}}は平面を画面のほうへ向けます：手前にあるものをかくし、スライダーで視線の奥へと平面を押しこむので、たとえば奥にうもれたパーツに届いてクリックしたいときに使えます。ビューを回すと切り口もいっしょに回り、ズームやビューの移動ではそのままの位置に残ります。{{ui:camera.sectionFollowView}}をオフにすると、切り口を動かさずに止めたまま、切り口を横から見られます。
 - {{ui:camera.sectionCoarse}}はデザイン全体にわたって平面を動かし、{{ui:camera.sectionFine}}はいまある位置の前後を 0.1 mm 単位で少しずつ動かします。位置の数値は直接入力することもできます。
@@ -180,6 +182,8 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 
 {{ui:workspace.theme}}はプログラム全体の色合いを決めます：{{ui:workspace.themeSystem}}はコンピューターの設定に合わせ、ほかには{{ui:workspace.themeLight}}、{{ui:workspace.themeSilver}}、{{ui:workspace.themeDark}}、{{ui:workspace.themeGraphite}}があります。エディターの右上でも変えられます。
 
+![シルバーのカラースキームのエディター。ニュートラルなグレーの面と明るい作業エリアです。](shot:editor-silver)
+
 {{ui:workspace.shapeColors}}は、新しいシェイプが最初につく色（その種類の色、または{{ui:inspector.saveDefaults}}で保存した色）をシェイプライブラリの絵にもつけます。灰色の絵のほうがよいときはオフにしてください。ブラウザーがこの選択をおぼえておきます。
 
 {{ui:workspace.viewCubePosition}}はビューキューブを作業平面の別の角に置きます：{{ui:workspace.viewCubePositionTopLeft}}（これまでの場所）、{{ui:workspace.viewCubePositionTopRight}}、{{ui:workspace.viewCubePositionBottomLeft}}、{{ui:workspace.viewCubePositionBottomRight}} から選べます。左上以外の角にしたときは、キューブが空けた場所にビューバーが上にずれて入ります。右下に置いたときは、{{ui:inspector.snapGrid}}のすぐ上にキューブが立ちます。右側でシェイプのプロパティを開いているあいだは、右にあるキューブはその左側にどきます。どの角にするかはこのブラウザーに保存され、すべてのデザインに効きます。スマートフォンのように幅がせまいウィンドウでは、この設定はかくれ、キューブは左上のままになります。
@@ -189,6 +193,8 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 {{ui:workspace.toolbarSize}}は上のリボンのボタン、そのシェイプメニュー、左のビューバー、右のプロパティパネルを小さくしたり大きくしたりします：{{ui:workspace.toolbarSizeSmall}}、{{ui:workspace.toolbarSizeMedium}}（これまでのサイズ）、{{ui:workspace.toolbarSizeLarge}} の 3 つです。小はノートパソコンで作業平面を広く使いたいときに、大は大きな画面や指でタップしたいときに押しやすくなります。大にすると、ウィンドウがせまいときにリボンのグループが 2 段目に並びます。このサイズは設定の{{ui:workspace.ribbon}}タブにあり、このブラウザーに保存されてすべてのデザインに効きます。
 
 {{ui:workspace.ribbonButtons}}は、使わないグループやボタンをリボンから外します。グループをクリックしてリストを開きます：{{ui:workspace.ribbonGroupShown}}でグループごと外し、ボタンの横のチェックでそのボタンだけを外します。{{ui:workspace.ribbonShowAll}}ですべて元にもどります。ボタンが 1 つも残らなくなったグループは消え、ほかのグループがつめて並ぶので、1 列により多くのリボンが入ります。
+
+![作業領域の設定のリボンのページ。リボンから外せるグループとボタンの一覧が表示されています。](shot:settings-ribbon)
 
 外したものはリボンからなくなるだけで、コマンド検索（[[Ctrl]]+[[K]]）ではそのまま見つかりますし、キーボードショートカットでも動きます。グループの横の矢印でリストの上下に動かせ、それがそのままリボンでの位置になります。{{ui:workspace.ribbonResetOrder}}で最初の順番にもどります。ボタンの横の矢印も同じようにグループの中での順番を動かします。「ヘルプ」はいつでも残ります。「シェイプ」グループはほかのグループと同じように動かしたり外したりでき、外してもパネルはコマンド検索から開けます。この選び方はこのブラウザーに保存され、{{ui:workspace.exportSettings}}のファイルにも入ります。これが効くのは 3D エディターで、スケッチには専用のバーがあります。スケッチでは、3D リボンで{{ui:editor.group.clipboard}}と{{ui:editor.group.history}}が{{ui:editor.group.shapes}}より前にあるあいだは先頭に並び、{{ui:editor.group.shapes}}の後ろへ動かすと{{ui:sketch.group.select}}の後ろに並びます。
 
