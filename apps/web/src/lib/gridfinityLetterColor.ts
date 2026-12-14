@@ -125,6 +125,7 @@ export function gridfinityLetterGroups(geometry: THREE.BufferGeometry, letters: 
   if (letters.length === 0) return geometry;
   const position = geometry.getAttribute("position");
   const glyphs = glyphBoxes(letters);
+  if (glyphs.length === 0) return geometry;
   // A face below or above all the letters is the bin's without asking each glyph.
   const low = Math.min(...glyphs.map((glyph) => glyph.low));
   const high = Math.max(...glyphs.map((glyph) => glyph.high));

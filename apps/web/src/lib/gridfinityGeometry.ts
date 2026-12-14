@@ -5501,7 +5501,11 @@ function gridfinityDisplayTriangles(shape: GridfinityShapeFields, letters?: Grid
   if (!gridfinityHasPieces(shape)) return gridfinityTriangles(shape);
   const runtime = loadedManifoldRuntime();
   if (!runtime) {
-    requestManifoldRuntime();
+    try {
+      requestManifoldRuntime();
+    } catch {
+      // Where the kernel cannot be fetched (a unit test), the bin is drawn without Manifold pieces.
+    }
     return gridfinityTriangles(shape);
   }
   return gridfinityLabelledTriangles(runtime, shape, letters);

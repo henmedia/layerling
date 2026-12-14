@@ -89,7 +89,10 @@ type GridfinityLabelGlyphs = {
  */
 function fitScale(layout: Layout, room: { length: number; height: number }, letterSize = 0) {
   const { box } = layout;
-  const fit = Math.min(room.length / (box.maxX - box.minX), room.height / (box.maxY - box.minY));
+  const dx = box.maxX - box.minX;
+  const dy = box.maxY - box.minY;
+  if (!(dx > 0 && dy > 0) || !(layout.capital > 0)) return 0;
+  const fit = Math.min(room.length / dx, room.height / dy);
   return letterSize > 0 ? Math.min(fit, Math.max(MIN_GRIDFINITY_LABEL_TEXT_SIZE, letterSize) / layout.capital) : fit;
 }
 

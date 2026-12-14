@@ -109,7 +109,7 @@ export function normalizeHirthSteepFlank(value: number | undefined | null) {
 export function hirthSplit(width: number, depth: number, teeth: number, toothHeight: number, steepFlank?: number, reverse?: boolean) {
   const angle = normalizeHirthSteepFlank(steepFlank);
   if (angle === undefined) return 0.5;
-  const pitch = (Math.PI * Math.min(width, depth)) / normalizeHirthTeeth(teeth);
+  const pitch = (Math.PI * Math.max(0.01, Math.min(width, depth))) / normalizeHirthTeeth(teeth);
   const run = angle >= MAX_HIRTH_STEEP_FLANK ? 0 : toothHeight / Math.tan(THREE.MathUtils.degToRad(angle));
   let steep = Math.min(0.5, Math.max(0, run / pitch));
   if (steep < STEP_SPLIT) steep = 0;
@@ -118,7 +118,7 @@ export function hirthSplit(width: number, depth: number, teeth: number, toothHei
 
 /** Saw teeth's gentle flank: its angle to the face at the rim, in degrees (on a round joint). */
 export function hirthGentleFlankAngle(width: number, depth: number, teeth: number, toothHeight: number, split: number) {
-  const pitch = (Math.PI * Math.min(width, depth)) / normalizeHirthTeeth(teeth);
+  const pitch = (Math.PI * Math.max(0.01, Math.min(width, depth))) / normalizeHirthTeeth(teeth);
   const run = Math.max(1e-9, Math.max(split, 1 - split) * pitch);
   return THREE.MathUtils.radToDeg(Math.atan2(toothHeight, run));
 }

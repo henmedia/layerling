@@ -148,10 +148,11 @@ export function addPrismAlongX(mesh: IndexedMesh, outline: ProfilePoint[], lengt
  * first is marked as reached along the arc; the first is where the arc starts.
  */
 export function arcPoints(center: ProfilePoint, radius: number, fromAngle: number, toAngle: number, steps: number): ProfilePoint[] {
+  const count = Math.max(1, Math.round(steps));
   const out: ProfilePoint[] = [];
   const arc: ProfileArc = { center: { u: center.u, v: center.v }, radius };
-  for (let k = 0; k <= steps; k += 1) {
-    const a = fromAngle + ((toAngle - fromAngle) * k) / steps;
+  for (let k = 0; k <= count; k += 1) {
+    const a = fromAngle + ((toAngle - fromAngle) * k) / count;
     out.push(k === 0 ? { u: center.u + radius * Math.cos(a), v: center.v + radius * Math.sin(a) } : { u: center.u + radius * Math.cos(a), v: center.v + radius * Math.sin(a), arc });
   }
   return out;

@@ -104,20 +104,31 @@ function ladderPieces(layout: CagedLadderLayout): Piece[] {
   const rail = Math.min(s.ladderRail, s.ladderWidth);
   const railMiddle = outer - rail / 2;
   const railZ = (layout.railBack + layout.railFront) / 2;
-  for (const sign of [-1, 1]) {
-    pieces.push(box(sign < 0 ? -outer : outer - rail, sign < 0 ? -outer + rail : outer, 0, layout.height, layout.railBack, layout.railFront));
+  const mergedRails = rail * 2 >= s.ladderWidth - 1e-9;
+  if (mergedRails) {
+    pieces.push(box(-outer, outer, 0, layout.height, layout.railBack, layout.railFront));
+  } else {
+    for (const sign of [-1, 1]) {
+      pieces.push(box(sign < 0 ? -outer : outer - rail, sign < 0 ? -outer + rail : outer, 0, layout.height, layout.railBack, layout.railFront));
+    }
   }
   // Each rung reaches to the rails' middles, so it is joined into them, not only touching.
   const rung = s.ladderRung / 2;
   const rungZ = Math.min(rung, s.ladderRail / 2);
-  for (const y of layout.rungs) pieces.push(box(-railMiddle, railMiddle, y - rung, y + rung, railZ - rungZ, railZ + rungZ));
+  if (!mergedRails) {
+    for (const y of layout.rungs) pieces.push(box(-railMiddle, railMiddle, y - rung, y + rung, railZ - rungZ, railZ + rungZ));
+  }
   // A bracket runs from the wall into the rail, as wide as the rail.
   const bracket = s.ladderBracketThickness / 2;
   for (const y of layout.brackets) {
-    for (const sign of [-1, 1]) {
-      const x0 = sign < 0 ? -outer : outer - rail;
-      // Never below the foot or above the top, however thick it is.
-      pieces.push(box(x0, x0 + rail, Math.max(0, y - bracket), Math.min(layout.height, y + bracket), 0, railZ));
+    if (mergedRails) {
+      pieces.push(box(-outer, outer, Math.max(0, y - bracket), Math.min(layout.height, y + bracket), 0, railZ));
+    } else {
+      for (const sign of [-1, 1]) {
+        const x0 = sign < 0 ? -outer : outer - rail;
+        // Never below the foot or above the top, however thick it is.
+        pieces.push(box(x0, x0 + rail, Math.max(0, y - bracket), Math.min(layout.height, y + bracket), 0, railZ));
+      }
     }
   }
   const cage = layout.cage;
