@@ -406,7 +406,7 @@ export function woodFrame(cut: WoodCut, axis: number, center: [number, number], 
     const first = lo + 0.08 * (hi - lo);
     let last = hi - reach * Math.tan(rise) - ring;
     if (last < first) {
-      rise = Math.atan(Math.max(0.15, (hi - ring - first) / reach));
+      rise = Math.atan(Math.max(0.15, (hi - ring - first) / Math.max(reach, 1e-6)));
       last = Math.max(first, hi - reach * Math.tan(rise) - ring);
     }
     const a = first + hash(seed, k, 61, 0) * (last - first);

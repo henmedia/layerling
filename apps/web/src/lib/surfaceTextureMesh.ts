@@ -734,7 +734,7 @@ export function sliceByField(mesh: SurfaceMesh, field: Float64Array, diff: Field
             for (let k = 0; k + 1 < run.length; k += 1) emit(run[k], run[k + 1], pt.id, nx, ny, nz, parent);
             run = null;
           }
-        } else if (collinear(l1, l2, pt.id)) run = [start, l1 === start ? l2 : l1, pt.id];
+        } else if ((l1 === start || l2 === start) && collinear(l1, l2, pt.id)) run = [start, l1 === start ? l2 : l1, pt.id];
         else emit(l1, l2, pt.id, nx, ny, nz, parent);
       }
       if (first) l1 = pt.id;
@@ -1558,6 +1558,8 @@ export function mergeFlatPoints(vertices: ArrayLike<number>, indices: Uint32Arra
           ringList.push(x);
         }
       }
+      // An open-mesh boundary vertex has more ring neighbours than incident triangles: never collapse it inward.
+      if (ringList.length !== kept) continue;
       // On a crease the point may only go along it, to one of its two neighbours on the line.
       candidates.length = 0;
       if (planeCount === 2) {

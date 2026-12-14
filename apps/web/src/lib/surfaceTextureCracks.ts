@@ -173,7 +173,8 @@ export function surfaceIndex(mesh: Mesh): CrackSurfaceIndex {
     if (d3 >= 0 && d4 <= d3) return set(v[b], v[b + 1], v[b + 2]);
     const vc = d1 * d4 - d3 * d2;
     if (vc <= 0 && d1 >= 0 && d3 <= 0) {
-      const s = d1 / (d1 - d3);
+      const denom = d1 - d3;
+      const s = denom > 0 ? d1 / denom : 0;
       return set(v[a] + s * abx, v[a + 1] + s * aby, v[a + 2] + s * abz);
     }
     const cpx = p[0] - v[c], cpy = p[1] - v[c + 1], cpz = p[2] - v[c + 2];
@@ -181,15 +182,19 @@ export function surfaceIndex(mesh: Mesh): CrackSurfaceIndex {
     if (d6 >= 0 && d5 <= d6) return set(v[c], v[c + 1], v[c + 2]);
     const vb = d5 * d2 - d1 * d6;
     if (vb <= 0 && d2 >= 0 && d6 <= 0) {
-      const s = d2 / (d2 - d6);
+      const denom = d2 - d6;
+      const s = denom > 0 ? d2 / denom : 0;
       return set(v[a] + s * acx, v[a + 1] + s * acy, v[a + 2] + s * acz);
     }
     const va = d3 * d6 - d5 * d4;
     if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
-      const s = (d4 - d3) / (d4 - d3 + (d5 - d6));
+      const denom = (d4 - d3) + (d5 - d6);
+      const s = denom > 0 ? (d4 - d3) / denom : 0;
       return set(v[b] + s * (v[c] - v[b]), v[b + 1] + s * (v[c + 1] - v[b + 1]), v[b + 2] + s * (v[c + 2] - v[b + 2]));
     }
-    const den = 1 / (va + vb + vc), s = vb * den, w = vc * den;
+    const sum = va + vb + vc;
+    if (!(sum > 0)) return set(v[a], v[a + 1], v[a + 2]);
+    const den = 1 / sum, s = vb * den, w = vc * den;
     return set(v[a] + abx * s + acx * w, v[a + 1] + aby * s + acy * w, v[a + 2] + abz * s + acz * w);
   };
   const project = (p: Vec3, hint: Vec3 | null = null, reach = cell): SurfaceHit | null => {

@@ -34,7 +34,8 @@ function closestOnTriangle(p: Vec3, v: ArrayLike<number>, ia: number, ib: number
   if (d3 >= 0 && d4 <= d3) return b;
   const vc = d1 * d4 - d3 * d2;
   if (vc <= 0 && d1 >= 0 && d3 <= 0) {
-    const t = d1 / (d1 - d3);
+    const denom = d1 - d3;
+    const t = denom > 0 ? d1 / denom : 0;
     return [a[0] + t * ab[0], a[1] + t * ab[1], a[2] + t * ab[2]];
   }
   const cp = sub(p, c);
@@ -42,15 +43,19 @@ function closestOnTriangle(p: Vec3, v: ArrayLike<number>, ia: number, ib: number
   if (d6 >= 0 && d5 <= d6) return c;
   const vb = d5 * d2 - d1 * d6;
   if (vb <= 0 && d2 >= 0 && d6 <= 0) {
-    const t = d2 / (d2 - d6);
+    const denom = d2 - d6;
+    const t = denom > 0 ? d2 / denom : 0;
     return [a[0] + t * ac[0], a[1] + t * ac[1], a[2] + t * ac[2]];
   }
   const va = d3 * d6 - d5 * d4;
   if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
-    const t = (d4 - d3) / (d4 - d3 + (d5 - d6));
+    const denom = (d4 - d3) + (d5 - d6);
+    const t = denom > 0 ? (d4 - d3) / denom : 0;
     return [b[0] + t * (c[0] - b[0]), b[1] + t * (c[1] - b[1]), b[2] + t * (c[2] - b[2])];
   }
-  const denom = 1 / (va + vb + vc);
+  const sum = va + vb + vc;
+  if (!(sum > 0)) return a;
+  const denom = 1 / sum;
   const s = vb * denom, w = vc * denom;
   return [a[0] + ab[0] * s + ac[0] * w, a[1] + ab[1] * s + ac[1] * w, a[2] + ab[2] * s + ac[2] * w];
 }
@@ -358,7 +363,10 @@ export function unfoldSurface(mesh: Mesh, anchor: Vec3, { up = null, axis = "z",
         cy = mapY(sf, a);
         nx = cy - mapY(sf, b);
         ny = mapX(sf, b) - cx;
-        const l = Math.sign(nx * (ox - cx) + ny * (oy - cy)) / Math.hypot(nx, ny);
+        const len = Math.hypot(nx, ny);
+        const side = Math.sign(nx * (ox - cx) + ny * (oy - cy));
+        if (len <= 1e-12 || side === 0) return;
+        const l = side / len;
         nx *= l;
         ny *= l;
       } else if (nx * (ox - cx) + ny * (oy - cy) < -0.01) {

@@ -173,6 +173,7 @@ export function prismOutline(base: Mesh, ax: number, i1: number, i2: number, edg
       return Math.abs(ux * wy - uy * wx) > 1e-9 * Math.hypot(ux, uy) * Math.hypot(wx, wy) || ux * wx + uy * wy < 0;
     });
     const n = kept.length;
+    if (n < 3) return null;
     const points = new Float64Array(n * 2);
     kept.forEach((id, k) => {
       points[k * 2] = pts[id * 2];
@@ -221,7 +222,7 @@ export function prismOutline(base: Mesh, ax: number, i1: number, i2: number, edg
     const reach = 0.5 * Math.min(outer.cum[h + 1] - outer.cum[h], outer.cum[k + 1] - outer.cum[k]);
     corners.push({ at: [outer.points[k * 2], outer.points[k * 2 + 1]], before: normal(h, k), after: normal(k, j), reach });
   }
-  const ringable = loops.length === 1 && Array.from(outer.turn).every((t) => t >= -1e-9);
+  const ringable = loops.length === 1 && Array.from(outer.turn).every((t) => t >= -1e-9 && t < Math.PI - 1e-6);
   // The grid over all segments.
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, count = 0;
   for (const loop of loops) {
