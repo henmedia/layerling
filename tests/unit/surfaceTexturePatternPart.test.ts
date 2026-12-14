@@ -227,6 +227,12 @@ describe("the pattern as a part of its own", () => {
     // The bricks lie deeper in the body: body and part together are less than the plain roof, by the bricks' sinking.
     const sunk = plainRoof - volume(surfaceTexturePositions(uneven)) - filling;
     expect(sunk).toBeGreaterThan(0.2 * joints);
+    // Raised, the same: the part is the joints standing out, not a skin over the bricks.
+    const raisedEven = applySurfaceTexture(roof, { ...laid, direction: "outward" });
+    const raisedUneven = applySurfaceTexture(roof, { ...laid, direction: "outward", brickVary: 0.45 });
+    expectClosedManifold(raisedUneven.part!);
+    const raisedJoints = volume(surfaceTexturePositions(raisedEven.part!));
+    expect(Math.abs(volume(surfaceTexturePositions(raisedUneven.part!)) - raisedJoints)).toBeLessThan(0.15 * raisedJoints);
   }, 120_000);
 
   it("starts in a colour that stands out against the body", () => {

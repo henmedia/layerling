@@ -864,7 +864,8 @@ const STRAIGHT_FLAT = 0.9994;
  * of the lean (15 % at 30 degrees, 23 % on a roof of 35) - and the pattern there is that axis' projection alone (see
  * wallWeights). Up to 30 degrees at first: a gable roof's sides, most of them steeper (Discussion #2683, a roof of 35
  * degrees), blended the view from above with the one from the side, were not cut, and their joints came out in teeth with
- * the side's bricks showing faintly through. Just under 45 degrees, so no face counts for two axes.
+ * the side's bricks showing faintly through. Just under 45 degrees, so no face counts for two axes; from 40 degrees on
+ * the next view begins to show faintly (see wallWeights).
  */
 const LEANING_FLAT = Math.cos((44.9 * Math.PI) / 180);
 /** The patterns whose joints and edges are cut along straight lines in the plane, which a leaning face takes too (see LEANING_FLAT). */
@@ -3167,19 +3168,25 @@ export function surfaceTextureValueAt(x: number, y: number, z: number, nx: numbe
 }
 
 /**
- * A wall pattern's weights of the three projections all round: on a face leaning less than 45 degrees off an axis (see
- * LEANING_FLAT) that axis' projection alone, as the face is cut. Where the normal leans further from all three (only
- * round a bent body's diagonals, a ball's or a dome's) the projections blend: none for an axis the normal leans more than
- * 60 degrees from (|n| below a half), evenly where it leans as far from all three.
+ * A wall pattern's weights of the three projections all round: on a face leaning up to WALL_ALONE off an axis that axis'
+ * projection alone, as the face is cut (see LEANING_FLAT). Further off, towards 45 degrees, it hands over smoothly to a
+ * blend of the projections - none for an axis the normal leans more than 60 degrees from (|n| below a half), evenly where
+ * it leans as far from all three - so a bent body (a ball, a dome) shows no step where its normal passes the limit.
  */
 function wallWeights(nx: number, ny: number, nz: number): [number, number, number] {
-  const [ax, ay, az] = [Math.abs(nx), Math.abs(ny), Math.abs(nz)];
-  if (ax >= LEANING_FLAT) return [1, 0, 0];
-  if (ay >= LEANING_FLAT) return [0, 1, 0];
-  if (az >= LEANING_FLAT) return [0, 0, 1];
-  const w = (n: number) => Math.max(0, n - 0.5) ** 2;
-  return [w(ax), w(ay), w(az)];
+  const n = [Math.abs(nx), Math.abs(ny), Math.abs(nz)];
+  const most = Math.max(n[0], n[1], n[2]);
+  const w = (a: number) => Math.max(0, a - 0.5) ** 2;
+  const blend = n.map(w);
+  const sum = blend[0] + blend[1] + blend[2] || 1;
+  const t = clamp((most - LEANING_FLAT) / (WALL_ALONE - LEANING_FLAT), 0, 1);
+  const alone = t * t * (3 - 2 * t);
+  const k = n[0] === most ? 0 : n[1] === most ? 1 : 2;
+  return [0, 1, 2].map((i) => (1 - alone) * (blend[i] / sum) + (i === k ? alone : 0)) as [number, number, number];
 }
+
+/** A wall pattern's face leaning less than 40 degrees off an axis takes that axis' projection alone (see wallWeights). */
+const WALL_ALONE = Math.cos((40 * Math.PI) / 180);
 
 /** Faces whose normal leans less than this from straight up or down (about 11 degrees) are level: their courses run along x. */
 const ROOF_LEVEL = 0.2;

@@ -162,14 +162,31 @@ describe("wall patterns on faces leaning off an axis, all round (Discussion #120
   it("takes a gable roof's side of 35 degrees as seen from above alone, and cuts it along the joints (Discussion #2683)", () => {
     // Screen frame, z up: a roof side rising 35 degrees towards +x. Up to 30 degrees only, the view from the side
     // showed through faintly, and the joints came out in teeth.
-    const s = { ...normalizeSurfaceTexture({ pattern: "bricks", brickHeight: 2, brickJoint: 0.4 }), projection: "allRound" as const };
+    // The other wall patterns alike, up to 40 degrees.
     const layout: SurfaceTextureLayout = { projection: "allRound", period: 6, cell: 6, around: null, angle: 0, center: [0, 0], radius: 10, rMin: 10, rMax: 10 };
-    const lean = (35 * Math.PI) / 180;
-    const [nx, nz] = [-Math.sin(lean), Math.cos(lean)];
-    for (let k = 0; k < 40; k += 1) {
-      const [x, y] = [-14 + k * 0.7, -9 + ((k * 7) % 19)];
-      const z = 5 + x * Math.tan(lean);
-      expect(surfaceTextureValueAt(x, y, z, nx, 0, nz, s, layout), `${x}, ${y}`).toBe(surfaceTextureValueAt(x, y, z, 0, 0, 1, s, layout));
+    for (const pattern of ["bricks", "squares", "triangles", "timber", "stones"]) {
+      const s = { ...normalizeSurfaceTexture({ pattern, brickHeight: 2, brickJoint: 0.4 }), projection: "allRound" as const };
+      for (const degrees of [35, 39]) {
+        const lean = (degrees * Math.PI) / 180;
+        const [nx, nz] = [-Math.sin(lean), Math.cos(lean)];
+        for (let k = 0; k < 40; k += 1) {
+          const [x, y] = [-14 + k * 0.7, -9 + ((k * 7) % 19)];
+          const z = 5 + x * Math.tan(lean);
+          expect(surfaceTextureValueAt(x, y, z, nx, 0, nz, s, layout), `${pattern} ${degrees}: ${x}, ${y}`).toBeCloseTo(surfaceTextureValueAt(x, y, z, 0, 0, 1, s, layout), 9);
+        }
+      }
+    }
+    // Past the limit the views blend, and they hand over without a step: on a bent body (a ball's normal turning from
+    // the top towards the side) the value changes little from one tenth of a degree to the next.
+    const bricks = { ...normalizeSurfaceTexture({ pattern: "bricks", brickHeight: 2, brickJoint: 0.4 }), projection: "allRound" as const };
+    for (const [x, y, z] of Array.from({ length: 30 }, (_, k) => [-7 + k * 0.53, ((k * 5) % 11) * 0.61 - 3, ((k * 3) % 7) * 0.47 + 0.2])) {
+      let last = NaN;
+      for (let tenth = 380; tenth <= 470; tenth += 1) {
+        const lean = (tenth / 10) * (Math.PI / 180);
+        const value = surfaceTextureValueAt(x, y, z, -Math.sin(lean), 0, Math.cos(lean), bricks, layout);
+        if (!Number.isNaN(last)) expect(Math.abs(value - last), `${tenth / 10} degrees`).toBeLessThan(0.08);
+        last = value;
+      }
     }
     // A wedge 40 mm along and 28 across rising 20 mm (inside frame, y up), like the church's roof: the bricks on the
     // slope follow the pattern as a straight face's do.
