@@ -4713,6 +4713,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "skadis.splitBedHint": "Darabok: {pieces} · a legnagyobb {width} × {height} mm a nyelvekkel · illesztések: {joints}",
   "prop.skadisScrewSpacing": "Csavartávolság",
   "skadis.screwSpacingHint": "Több csavarlyuk egy nagy táblán, nagyjából ilyen távolságra vízszintesen és függőlegesen, mindegyik ott, ahol az oszlopában nincs rés, így egyik sem takar rést. 0: csak a négy sarok. Csavarlyukak: {screws}",
+  "prop.skadisScrewSize": "Csavarméret",
+  "skadis.screwSizeHint": "A facsavar, amelyhez a furatok készülnek, átmérője mm-ben: nagyobb egy nagy laphoz vagy nehéz tárgyakhoz. A furat és a süllyesztés követi, így a fej síkban ül. Furat: {hole} mm, fej: {head} mm",
   "prop.skadisOpenLeft": "Nyitott bal szél",
   "prop.skadisOpenRight": "Nyitott jobb szél",
   "prop.skadisOpenTop": "Nyitott felső szél",

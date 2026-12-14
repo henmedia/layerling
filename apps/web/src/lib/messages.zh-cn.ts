@@ -4677,6 +4677,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "skadis.splitBedHint": "块数：{pieces} · 最大一块 {width} × {height} mm（含榫舌）· 连接：{joints}",
   "prop.skadisScrewSpacing": "螺丝间距",
   "skadis.screwSpacingHint": "在大板上增加螺丝孔，横向和纵向大约相隔这个距离，每个都位于所在列没有槽的位置，因此不会挡住任何槽。0：只有四个角。螺丝孔：{screws}",
+  "prop.skadisScrewSize": "螺丝尺寸",
+  "skadis.screwSizeHint": "孔所适配的木螺丝直径（毫米）：大板或重物用更粗的螺丝。孔和沉头孔随之变化，螺丝头齐平。孔：{hole} 毫米，头：{head} 毫米",
   "prop.skadisOpenLeft": "左边开放",
   "prop.skadisOpenRight": "右边开放",
   "prop.skadisOpenTop": "上边开放",

@@ -4726,6 +4726,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "skadis.splitBedHint": "Stukken: {pieces} · grootste {width} × {height} mm met de tongen · verbindingen: {joints}",
   "prop.skadisScrewSpacing": "Schroefafstand",
   "skadis.screwSpacingHint": "Meer schroefgaten op een groot bord, ongeveer zo ver uit elkaar in de breedte en de hoogte, elk waar zijn kolom geen sleuf heeft, zodat geen enkel een sleuf bedekt. 0: alleen de vier hoeken. Schroefgaten: {screws}",
+  "prop.skadisScrewSize": "Schroefmaat",
+  "skadis.screwSizeHint": "De houtschroef waarvoor de gaten gemaakt zijn, de diameter in mm: een grotere voor een groot bord of zware dingen. Het gat en de verzinking volgen hem, zodat de kop vlak ligt. Gat: {hole} mm, kop: {head} mm",
   "prop.skadisOpenLeft": "Linkerrand open",
   "prop.skadisOpenRight": "Rechterrand open",
   "prop.skadisOpenTop": "Bovenrand open",

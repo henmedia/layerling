@@ -3406,6 +3406,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "skadis.splitBedHint": "Kosi: {pieces} · največji {width} × {height} mm z jezički · spoji: {joints}",
   "prop.skadisScrewSpacing": "Razmik vijakov",
   "skadis.screwSpacingHint": "Več lukenj za vijake na veliki plošči, približno tako narazen po širini in višini, vsaka tam, kjer njen stolpec nima reže, zato nobena ne prekrije reže. 0: samo štirje koti. Luknje: {screws}",
+  "prop.skadisScrewSize": "Velikost vijaka",
+  "skadis.screwSizeHint": "Vijak za les, za katerega so narejene luknje, njegov premer v mm: večji za veliko ploščo ali težke stvari. Luknja in posnetje mu sledita, da glava leži poravnano. Luknja: {hole} mm, glava: {head} mm",
   "prop.skadisOpenLeft": "Odprt levi rob",
   "prop.skadisOpenRight": "Odprt desni rob",
   "prop.skadisOpenTop": "Odprt zgornji rob",

@@ -4960,6 +4960,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "skadis.splitBedHint": "القطع: {pieces} · الأكبر {width} × {height} مم مع ألسنتها · الوصلات: {joints}",
   "prop.skadisScrewSpacing": "تباعد البراغي",
   "skadis.screwSpacingHint": "ثقوب براغٍ أكثر في لوح كبير، يفصل بينها هذا المقدار تقريبًا عرضًا وارتفاعًا، كل منها حيث لا يوجد شق في عموده، فلا يغطي أي منها شقًا. 0: الزوايا الأربع فقط. ثقوب البراغي: {screws}",
+  "prop.skadisScrewSize": "حجم البرغي",
+  "skadis.screwSizeHint": "برغي الخشب الذي صُنعت له الثقوب، قطره بالمليمتر: برغي أكبر للوح كبير أو للأشياء الثقيلة. يتبعه الثقب والتجويف المخروطي، فيستقر الرأس مستويًا. الثقب: {hole} مم، الرأس: {head} مم",
   "prop.skadisOpenLeft": "الحافة اليسرى مفتوحة",
   "prop.skadisOpenRight": "الحافة اليمنى مفتوحة",
   "prop.skadisOpenTop": "الحافة العلوية مفتوحة",

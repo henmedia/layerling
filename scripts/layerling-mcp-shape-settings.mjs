@@ -341,6 +341,7 @@ export const settingKinds = {
   skadisSlotChamfer: ["skadis"],
   skadisSplitBed: ["skadis"],
   skadisScrewSpacing: ["skadis"],
+  skadisScrewSize: ["skadis"],
   skadisOpenEdges: ["skadis"],
   portProfile: ["port"],
   portClearance: ["port"],

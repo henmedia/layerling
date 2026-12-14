@@ -687,6 +687,11 @@ export type ShapeCustomization = {
    */
   skadisScrewSpacing?: number;
   /**
+   * Skådis board: the wood screw its screw holes are made for, the thread's diameter in mm (3 to 6, Discussion #2674);
+   * the hole and the countersink for the head follow it. Unset is a 4 mm screw.
+   */
+  skadisScrewSize?: number;
+  /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
    * with labels, the middles of the box's compartments then (from the box's middle), so each label finds its compartment again.
@@ -2070,6 +2075,11 @@ export type WorkplaneShape = {
    * its column has no slot (Discussion #2533); 0 or unset the corners only.
    */
   skadisScrewSpacing?: number;
+  /**
+   * Skådis board: the wood screw its screw holes are made for, the thread's diameter in mm (3 to 6, Discussion #2674);
+   * the hole and the countersink for the head follow it. Unset is a 4 mm screw.
+   */
+  skadisScrewSize?: number;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,

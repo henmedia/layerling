@@ -4709,6 +4709,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "skadis.splitBedHint": "ชิ้น: {pieces} · ใหญ่สุด {width} × {height} มม. รวมลิ้น · ข้อต่อ: {joints}",
   "prop.skadisScrewSpacing": "ระยะห่างสกรู",
   "skadis.screwSpacingHint": "เพิ่มรูสกรูบนแผงขนาดใหญ่ ห่างกันประมาณเท่านี้ทั้งแนวนอนและแนวตั้ง แต่ละรูอยู่ตรงที่คอลัมน์ของมันไม่มีช่อง จึงไม่บังช่องใดเลย 0: เฉพาะสี่มุม รูสกรู: {screws}",
+  "prop.skadisScrewSize": "ขนาดสกรู",
+  "skadis.screwSizeHint": "สกรูไม้ที่ใช้กับรู เส้นผ่านศูนย์กลางเป็น มม.: ใช้ตัวใหญ่ขึ้นสำหรับแผ่นบอร์ดใหญ่หรือของหนัก รูและรอยผายหัวจะปรับตาม หัวสกรูจึงเรียบเสมอผิว รู: {hole} มม. หัว: {head} มม.",
   "prop.skadisOpenLeft": "เปิดขอบซ้าย",
   "prop.skadisOpenRight": "เปิดขอบขวา",
   "prop.skadisOpenTop": "เปิดขอบบน",

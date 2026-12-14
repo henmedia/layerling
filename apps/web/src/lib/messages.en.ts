@@ -4726,6 +4726,8 @@ export const MESSAGES_EN = {
   "skadis.splitBedHint": "Pieces: {pieces} · largest {width} × {height} mm with its tongues · joints: {joints}",
   "prop.skadisScrewSpacing": "Screw spacing",
   "skadis.screwSpacingHint": "More screw holes on a large board, about this far apart across and up it, each where its column has no slot, so none covers a slot. 0: the four corners only. Screw holes: {screws}",
+  "prop.skadisScrewSize": "Screw size",
+  "skadis.screwSizeHint": "The wood screw the holes are made for, its diameter in mm: a larger one for a large board or heavy things. The hole and the countersink follow it, so the head sits flush. Hole: {hole} mm, head: {head} mm",
   "prop.skadisOpenLeft": "Open left edge",
   "prop.skadisOpenRight": "Open right edge",
   "prop.skadisOpenTop": "Open top edge",

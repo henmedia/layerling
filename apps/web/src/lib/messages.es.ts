@@ -4805,6 +4805,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "skadis.splitBedHint": "Piezas: {pieces} · la mayor {width} × {height} mm con sus lengüetas · uniones: {joints}",
   "prop.skadisScrewSpacing": "Separación de tornillos",
   "skadis.screwSpacingHint": "Más agujeros para tornillos en un tablero grande, separados aproximadamente esta distancia a lo ancho y a lo alto, cada uno donde su columna no tiene ranura, así ninguno tapa una ranura. 0: solo las cuatro esquinas. Agujeros: {screws}",
+  "prop.skadisScrewSize": "Tamaño del tornillo",
+  "skadis.screwSizeHint": "El tornillo para madera para el que se hacen los agujeros, su diámetro en mm: uno mayor para un tablero grande o cosas pesadas. El agujero y el avellanado lo siguen, para que la cabeza quede a ras. Agujero: {hole} mm, cabeza: {head} mm",
   "prop.skadisOpenLeft": "Borde izquierdo abierto",
   "prop.skadisOpenRight": "Borde derecho abierto",
   "prop.skadisOpenTop": "Borde superior abierto",

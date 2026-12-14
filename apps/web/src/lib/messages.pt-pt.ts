@@ -4709,6 +4709,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "skadis.splitBedHint": "Pedaços: {pieces} · o maior {width} × {height} mm com as linguetas · encaixes: {joints}",
   "prop.skadisScrewSpacing": "Espaçamento dos parafusos",
   "skadis.screwSpacingHint": "Mais furos para parafusos num painel grande, a cerca desta distância na largura e na altura, cada um onde a sua coluna não tem ranhura, assim nenhum tapa uma ranhura. 0: só os quatro cantos. Furos: {screws}",
+  "prop.skadisScrewSize": "Tamanho do parafuso",
+  "skadis.screwSizeHint": "O parafuso para madeira para o qual os furos são feitos, o seu diâmetro em mm: um maior para uma placa grande ou coisas pesadas. O furo e o escareado acompanham-no, para a cabeça ficar rente. Furo: {hole} mm, cabeça: {head} mm",
   "prop.skadisOpenLeft": "Aresta esquerda aberta",
   "prop.skadisOpenRight": "Aresta direita aberta",
   "prop.skadisOpenTop": "Aresta superior aberta",

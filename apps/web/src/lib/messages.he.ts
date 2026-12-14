@@ -4775,6 +4775,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "skadis.splitBedHint": "חלקים: {pieces} · הגדול {width} × {height} מ״מ עם הלשוניות · חיבורים: {joints}",
   "prop.skadisScrewSpacing": "מרווח ברגים",
   "skadis.screwSpacingHint": "עוד חורי ברגים בלוח גדול, במרחק של בערך כך זה מזה לרוחב ולגובה, כל אחד במקום שבו בעמודה שלו אין חריץ, כך שאף אחד לא מסתיר חריץ. 0: רק ארבע הפינות. חורי ברגים: {screws}",
+  "prop.skadisScrewSize": "גודל בורג",
+  "skadis.screwSizeHint": "בורג העץ שהחורים נעשו עבורו, הקוטר שלו במ״מ: גדול יותר ללוח גדול או לדברים כבדים. החור והשקע לראש מתאימים את עצמם, כך שהראש יושב בגובה המשטח. חור: {hole} מ״מ, ראש: {head} מ״מ",
   "prop.skadisOpenLeft": "קצה שמאלי פתוח",
   "prop.skadisOpenRight": "קצה ימני פתוח",
   "prop.skadisOpenTop": "קצה עליון פתוח",

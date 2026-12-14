@@ -4759,6 +4759,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "skadis.splitBedHint": "Bucăți: {pieces} · cea mai mare {width} × {height} mm cu limbile · îmbinări: {joints}",
   "prop.skadisScrewSpacing": "Distanța șuruburilor",
   "skadis.screwSpacingHint": "Mai multe găuri pentru șuruburi pe un panou mare, la aproximativ această distanță pe lățime și pe înălțime, fiecare acolo unde coloana sa nu are fantă, așa că niciuna nu acoperă o fantă. 0: doar cele patru colțuri. Găuri: {screws}",
+  "prop.skadisScrewSize": "Mărimea șurubului",
+  "skadis.screwSizeHint": "Șurubul pentru lemn pentru care sunt făcute găurile, diametrul lui în mm: unul mai mare pentru o placă mare sau lucruri grele. Gaura și teșitura îl urmează, astfel încât capul stă la nivel. Gaură: {hole} mm, cap: {head} mm",
   "prop.skadisOpenLeft": "Margine stângă deschisă",
   "prop.skadisOpenRight": "Margine dreaptă deschisă",
   "prop.skadisOpenTop": "Margine de sus deschisă",

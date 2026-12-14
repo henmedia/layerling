@@ -4790,6 +4790,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "skadis.splitBedHint": "Kawałki: {pieces} · największy {width} × {height} mm z wypustami · złącza: {joints}",
   "prop.skadisScrewSpacing": "Rozstaw wkrętów",
   "skadis.screwSpacingHint": "Więcej otworów na wkręty w dużej tablicy, mniej więcej w takim odstępie w poziomie i w pionie, każdy tam, gdzie jego kolumna nie ma szczeliny, więc żaden nie zasłania szczeliny. 0: tylko cztery narożniki. Otwory: {screws}",
+  "prop.skadisScrewSize": "Rozmiar wkrętu",
+  "skadis.screwSizeHint": "Wkręt do drewna, dla którego są otwory, jego średnica w mm: większy do dużej płyty lub ciężkich rzeczy. Otwór i pogłębienie dopasowują się, więc łeb leży równo. Otwór: {hole} mm, łeb: {head} mm",
   "prop.skadisOpenLeft": "Otwarta lewa krawędź",
   "prop.skadisOpenRight": "Otwarta prawa krawędź",
   "prop.skadisOpenTop": "Otwarta górna krawędź",
