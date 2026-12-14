@@ -103,7 +103,7 @@ export function LanguageSwitch() {
                   }
                   setChoice(option);
                   setIsOpen(false);
-                  void setLanguage(option).finally(() => setChoice(null));
+                  void setLanguage(option).finally(() => setChoice((current) => (current === option ? null : current)));
                 }}
               >
                 <span className="theme-item-label">{LANGUAGE_NAMES[option]}</span>

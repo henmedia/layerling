@@ -124,6 +124,11 @@ export function DesignDescriptionPopover({ text, disabled = false }: { text: str
           dir="auto"
           onPointerEnter={() => wait(null)}
           onPointerLeave={() => wait(close, CLOSE_DELAY_MS)}
+          onBlur={(event) => {
+            const next = event.relatedTarget;
+            if (next instanceof Node && (boxRef.current?.contains(next) || anchorRef.current?.parentElement?.contains(next))) return;
+            wait(close, CLOSE_DELAY_MS);
+          }}
           // Events of a portal travel on to the card in React: a right click here must not open its menu.
           onContextMenu={(event) => event.stopPropagation()}
           onDragStart={(event) => event.stopPropagation()}

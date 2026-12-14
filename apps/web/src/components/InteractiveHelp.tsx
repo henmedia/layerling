@@ -233,7 +233,7 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
         </div>
         <div className="panel-header-actions">
           <GuideHelpLink section="interactiveHelp" />
-          <button type="button" aria-label={t("interactiveHelp.close")} onClick={() => setAsked(null)}><X size={20} /></button>
+          <button type="button" aria-label={t("interactiveHelp.close")} onClick={() => { requestRef.current += 1; setAsked(null); }}><X size={20} /></button>
         </div>
       </div>
 
