@@ -2087,7 +2087,7 @@ export function createGearGeometry({
       const y = ringHeights[ring];
       const progress = y / safeHeight;
       const ringTwist = progress * twist;
-      let ringCorners: OutlineCorner[];
+      let ringCorners: ReturnType<typeof involuteOutlineCorners>;
       if (!measures.throat) {
         ringCorners = unclippedCorners!;
       } else {
