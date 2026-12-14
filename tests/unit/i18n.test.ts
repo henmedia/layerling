@@ -51,7 +51,11 @@ describe("message catalogues", () => {
     const pluralSuffix = /\.(zero|one|two|few|many)$/;
     for (const language of COMPLETE_LANGUAGES) {
       const own = Object.keys(catalogueOf(language));
-      const baseKeys = own.filter((key) => key in MESSAGES_EN || !pluralSuffix.test(key) || !(key.replace(pluralSuffix, "") in MESSAGES_EN));
+      const baseKeys = own.filter((key) => {
+        if (Object.hasOwn(MESSAGES_EN, key) || !pluralSuffix.test(key)) return true;
+        const base = key.replace(pluralSuffix, "");
+        return !(Object.hasOwn(MESSAGES_EN, base) && MESSAGES_EN[base as keyof typeof MESSAGES_EN].includes("{count}"));
+      });
       expect(baseKeys.sort()).toEqual(keys);
     }
   });

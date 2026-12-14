@@ -19,21 +19,20 @@ const library = join(root, "apps", "web", "src", "lib");
 
 const placeholders = (text) => [...String(text).matchAll(/\{([^{}\n]+)\}/g)].map((match) => match[1]).sort();
 const PLURAL_SUFFIX = /\.(zero|one|two|few|many)$/;
-const hasOwn = Object.prototype.hasOwnProperty;
 
 /** What is wrong, missing and fine in `catalogue` measured against the English `english`. */
 export function analyseCatalogue(english, catalogue) {
   const englishKeys = Object.keys(english);
   const own = Object.keys(catalogue);
   const baseOf = (key) => {
-    if (hasOwn.call(english, key) && english[key] !== undefined) return key;
+    if (Object.hasOwn(english, key) && english[key] !== undefined) return key;
     if (PLURAL_SUFFIX.test(key)) {
       const base = key.replace(PLURAL_SUFFIX, "");
-      if (hasOwn.call(english, base) && english[base] !== undefined) return base;
+      if (Object.hasOwn(english, base) && english[base] !== undefined && String(english[base]).includes("{count}")) return base;
     }
     return null;
   };
-  const missing = englishKeys.filter((key) => !hasOwn.call(catalogue, key) || catalogue[key] === undefined);
+  const missing = englishKeys.filter((key) => !Object.hasOwn(catalogue, key) || catalogue[key] === undefined);
   const unknown = own.filter((key) => baseOf(key) === null);
   const empty = own.filter((key) => baseOf(key) !== null && String(catalogue[key]).trim() === "");
   const mismatched = own.filter((key) => {
