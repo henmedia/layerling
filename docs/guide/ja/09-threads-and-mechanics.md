@@ -301,6 +301,8 @@ IKEA Skådis の有孔ボードに合います。5 × 15 mm のスロットが 4
 
 {{ui:shape.skadisTClip}} と {{ui:shape.skadisTClipSeat}} は、フックなしでパーツを有孔ボードに固定します。パーツはサポートなしで印刷でき、4 分の 1 回転で外せます。Line Arc Line の Skådis T-Clip System（CC BY 4.0）と tchoupshop のフラットクリップ（CC BY-SA 4.0）に基づき、公開ファイルの寸法どおりなので、そちらで印刷したクリップや座も合います。パーツを掛けたい位置に、円柱を穴として 28.28 mm の丸穴をあけ、その底に座を置きます。背面はボード側、溝はボードの穴の上で縦向きにします。まずパーツと穴をグループにし、それから座とグループにします。そうしないと穴が座も削ってしまいます。クリップは寝かせて印刷し、縦にして座からボードの穴に差し込み、4 分の 1 回転させます。足がボードの裏で横向きになり、頭が座を締め付けます。{{ui:prop.skadisOpenGridType}} では、{{ui:skadis.tClipStandard}} に手で回すつまみが付きます。{{ui:skadis.tClipFlush}} は座の中で終わるので、穴から何も出ません。{{ui:prop.skadisBoard}} でクリップの長さが決まります。塗装なしの IKEA ボードは 5 mm、塗装ありは約 5.4 mm です。
 
+シートのプロパティにある {{ui:prop.tClipSeatHole}} を使うともっと簡単です。{{ui:prop.tClipSeatWall}} をその場所のパーツの厚みに合わせ、シートの背面をパーツの背面にそろえて置き、両方を一度グループ化します。シートが丸穴をパーツに自動で開けるので、先に穴を作る必要はありません。
+
 ## VESA plate
 
 The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.

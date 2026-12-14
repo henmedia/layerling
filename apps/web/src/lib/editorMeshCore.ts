@@ -797,6 +797,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         skadisScrewSpacing: shape.skadisScrewSpacing,
         skadisScrewSize: shape.skadisScrewSize,
         skadisOpenEdges: shape.skadisOpenEdges,
+        tClipSeatCut: shape.tClipSeatCut,
       });
       break;
     case "gear":

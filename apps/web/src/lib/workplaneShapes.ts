@@ -698,6 +698,8 @@ export function fallbackSolidColor(shape: WorkplaneShape) {
 export function cutsAsHoleInGroup(child: WorkplaneShape): boolean {
   if (child.hole) return true;
   if (child.tubeBoreHole !== true) return false;
+  // A T-Clip seat that cuts its own hole (Discussion #2482), as long as it is still the seat and not a mesh made of it.
+  if (child.kind === "skadis") return child.skadisPart === "tClipSeat" && !child.importedMesh;
   // A filleted or chamfered tube is a mesh whose bore still cuts (splitBoreTube reads the tube it was); a solid tube
   // ("none" inside) with the flag left over has no bore to cut with (Antigravity round 35).
   const base = child.importedMesh && !child.groupedShapes?.length ? child.edgeTreatmentHistory?.[0]?.before : child;
@@ -1104,6 +1106,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.hingeKnuckles === b.hingeKnuckles &&
     a.hingeKnuckleWidth === b.hingeKnuckleWidth &&
     a.tubeBoreHole === b.tubeBoreHole &&
+    a.tClipSeatWall === b.tClipSeatWall &&
     a.washer === b.washer &&
     a.hingeStyle === b.hingeStyle &&
     a.hingeConeSize === b.hingeConeSize &&

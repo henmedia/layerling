@@ -301,6 +301,8 @@ summary: ברגים, אומים וחורים מוברגים שמתאימים ז�
 
 {{ui:shape.skadisTClip}} ו-{{ui:shape.skadisTClipSeat}} מחזיקים חלק על הלוח המחורר בלי ווים: החלק מודפס בלי תמיכות ויורד ברבע סיבוב. הם עוקבים אחרי Skådis T-Clip System של Line Arc Line ‏(CC BY 4.0) והתפסים השטוחים של tchoupshop ‏(CC BY-SA 4.0), במידות הקבצים שפורסמו, כך שגם תפסים ומושבים שהודפסו משם מתאימים. במקום שבו החלק צריך להיתלות, חתכו בו חור עגול של 28.28 מ"מ בעזרת גליל כחור והניחו את המושב בתחתיתו: גבו על הלוח והחריץ זקוף מעל חריץ בלוח. קבצו קודם את החלק עם החור ורק אחר כך עם המושב, אחרת החור יחתוך גם את המושב. הדפיסו את התפס שוכב, הכניסו אותו זקוף דרך המושב לחריץ הלוח וסובבו רבע: הרגל שלו נחה לרוחב מאחורי הלוח והראש מהדק את המושב. תחת {{ui:prop.skadisOpenGridType}} ל-{{ui:skadis.tClipStandard}} יש ידית לסיבוב ביד; {{ui:skadis.tClipFlush}} מסתיים בתוך המושב, כך ששום דבר לא בולט מהחור. {{ui:prop.skadisBoard}} קובע את אורך התפס: 5 מ"מ ללוח IKEA לא צבוע, כ-5.4 מ"מ ללוח צבוע.
 
+פשוט יותר עם {{ui:prop.tClipSeatHole}} במאפייני המושב: הגדר את {{ui:prop.tClipSeatWall}} לעובי החלק באותו מקום, הנח את המושב כשגבו בקו אחד עם גב החלק, וקבץ את שניהם פעם אחת. המושב חותך אז בעצמו את החור העגול שלו דרך החלק, ואין צורך ליצור חור קודם.
+
 ## VESA plate
 
 The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
