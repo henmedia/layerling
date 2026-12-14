@@ -346,7 +346,7 @@ En ramme som er større enn byggeplaten, kan foreløpig deles med {{ui:editor.to
 
 ## Bygningsdeler til modellhus
 
-Dører, vinduer, butikkfasader, arker, skorsteiner, gargoyler og skilt til et modellhus eller en modelljernbane: biblioteket har dem under {{ui:library.section.architecture}}, én rute for hver stil. En rute setter inn en del i sin stil; i delens kort velger du så hvilken som helst av de 60 delene under {{ui:archPart.model}}, avgrenset med {{ui:archPart.style}} eller med et ord i {{ui:archPart.search}}. Delen bygges ut fra innstillingene sine, så alt kan endres når som helst:
+Dører, vinduer, butikkfasader, arker, skorsteiner, gargoyler og skilt til et modellhus eller en modelljernbane: biblioteket har dem under {{ui:library.section.architecture}}, én rute for hver stil. En rute setter inn en del i sin stil; i delens kort velger du så hvilken som helst av de 62 delene under {{ui:archPart.model}}, avgrenset med {{ui:archPart.style}} eller med et ord i {{ui:archPart.search}}. Delen bygges ut fra innstillingene sine, så alt kan endres når som helst:
 
 - {{ui:archPart.width}} og {{ui:archPart.height}} bygger delen på nytt i den størrelsen, så buer og murstein beholder formen. Å dra i håndtakene strekker den bare.
 - Radene under viser hva akkurat denne delen har: {{ui:archPart.relief}}, inndelingen (sprosser, speil, bord), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} for en ark, {{ui:archPart.text}} for et skilt, {{ui:archPart.hollow}} med {{ui:archPart.smokeDia}} for en røykgenerator, og {{ui:archPart.openPanes}} for å sette inn klar folie bakfra.
@@ -354,7 +354,12 @@ Dører, vinduer, butikkfasader, arker, skorsteiner, gargoyler og skilt til et mo
 - {{ui:archPart.barWidth}} (vinduer og dører med sprosser): hvor brede sprossene er. Uten egen verdi følger de størrelsen og blir tynne på et lite vindu. For en 0,4 mm dyse setter du 0,8 til 1 mm, så kan de skrives ut selv på et vindu på 12 × 8 mm. Gjør vinduet mindre med {{ui:archPart.width}} og {{ui:archPart.height}}: å dra i rammen strekker også sprossene.
 - {{ui:archPart.textBothSides}} (hengeskilt): teksten står på begge sider av skiltet og kan leses fra begge retninger i gaten. Skiltet skrives fortsatt ut flatt på siden uten støtte.
 
-Tallet i hjørnet av en flis viser hvor mange deler stilen har; hold pekeren over flisen for å se det ved siden av de 60 i alt.
+Tallet i hjørnet av en flis viser hvor mange deler stilen har; hold pekeren over flisen for å se det ved siden av de 62 i alt.
+
+Til en teglmur med nisjer, for eksempel en støttemur på en modelljernbane, har {{ui:archPart.cat.klinker_stadthaus}} to deler uten vindu:
+
+- **Brick Arch (Rowlock)**: en bue av stein på høykant, med én til tre ringer under **Brick Rings**. {{ui:archPart.width}} er nisjens bredde og {{ui:archPart.height}} hvor høyt åpningen stiger over de øverste hjørnene, som buen sitter på; ringene går rundt. Halve bredden gir en rundbue, mindre en flat stikkbue, mer en spissbue. {{ui:archPart.addCutout}} legger nisjens buede topp ved siden av som et hull, like dypt som {{ui:archPart.wall}}: grupper det med muren, så får nisjen sin runde topp.
+- **Brick Capping Course**: avdekningen oppå en mur; den kommer dit med [[C]]. **Length** går langs muren, {{ui:archPart.height}} er murens tykkelse og {{ui:archPart.relief}} høyden på ett skift. **Brick Courses** bestemmer hvor mange skift det er: hvert er forskjøvet en halv stein, og det øverste står på høykant.
 
 En ny del ligger på ryggen, på siden som limes på: slik skrives den også best ut. Før den over en vegg, så lander den oppreist på veggen, slik hver ny form lander på flaten under pekeren; en del du allerede har, flytter du dit med [[C]]. En ark lander på samme måte på et skrått tak. Et hengeskilt og en skorstein tilbyr også {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
 

@@ -346,7 +346,7 @@ Per ora una cornice più grande del piano di stampa si può tagliare con {{ui:ed
 
 ## Elementi per case in miniatura
 
-Porte, finestre, vetrine, abbaini, camini, doccioni e insegne per una casa in miniatura o un plastico ferroviario: la libreria li ha in {{ui:library.section.architecture}}, una tessera per ogni stile. Una tessera inserisce un elemento del suo stile; nella scheda dell'elemento scegli uno qualsiasi dei 60 elementi in {{ui:archPart.model}}, filtrando con {{ui:archPart.style}} o con una parola in {{ui:archPart.search}}. L'elemento è costruito dalle sue impostazioni, quindi tutto si può cambiare in qualsiasi momento:
+Porte, finestre, vetrine, abbaini, camini, doccioni e insegne per una casa in miniatura o un plastico ferroviario: la libreria li ha in {{ui:library.section.architecture}}, una tessera per ogni stile. Una tessera inserisce un elemento del suo stile; nella scheda dell'elemento scegli uno qualsiasi dei 62 elementi in {{ui:archPart.model}}, filtrando con {{ui:archPart.style}} o con una parola in {{ui:archPart.search}}. L'elemento è costruito dalle sue impostazioni, quindi tutto si può cambiare in qualsiasi momento:
 
 - {{ui:archPart.width}} e {{ui:archPart.height}} ricostruiscono l'elemento a quella misura, così archi e mattoni mantengono la forma. Trascinare le maniglie lo stira soltanto.
 - Le righe sotto mostrano ciò che ha questo elemento: {{ui:archPart.relief}}, le suddivisioni (traversini, pannelli, assi), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} per un abbaino, {{ui:archPart.text}} per un'insegna, {{ui:archPart.hollow}} con {{ui:archPart.smokeDia}} per un generatore di fumo, e {{ui:archPart.openPanes}} per inserire da dietro una pellicola trasparente.
@@ -354,7 +354,12 @@ Porte, finestre, vetrine, abbaini, camini, doccioni e insegne per una casa in mi
 - {{ui:archPart.barWidth}} (finestre e porte con traversine): quanto sono larghe le traversine. Senza un valore proprio seguono la dimensione e diventano sottili su una finestra piccola. Per un ugello da 0,4 mm imposta da 0,8 a 1 mm: si stampano anche su una finestra di 12 × 8 mm. Rimpicciolisci la finestra con {{ui:archPart.width}} e {{ui:archPart.height}}: tirare il riquadro allunga anche le traversine.
 - {{ui:archPart.textBothSides}} (insegne a bandiera): il testo è su entrambe le facce dell'insegna, leggibile da entrambe le direzioni della strada. L'insegna si stampa ancora piatta sul fianco senza supporti.
 
-Il numero nell'angolo di una casella dice quanti elementi ha il suo stile; tieni il puntatore sulla casella per vederlo accanto ai 60 in tutto.
+Il numero nell'angolo di una casella dice quanti elementi ha il suo stile; tieni il puntatore sulla casella per vederlo accanto ai 62 in tutto.
+
+Per un muro di mattoni con nicchie, come un muro di sostegno su un plastico ferroviario, {{ui:archPart.cat.klinker_stadthaus}} ha due elementi senza finestra:
+
+- **Brick Arch (Rowlock)**: un arco di mattoni posati di taglio, con da uno a tre anelli in **Brick Rings**. {{ui:archPart.width}} è la larghezza della nicchia e {{ui:archPart.height}} quanto l'apertura sale sopra i suoi angoli superiori, su cui poggia l'arco; gli anelli le girano intorno. Metà della larghezza dà un arco a tutto sesto, meno un arco ribassato, più un arco acuto. {{ui:archPart.addCutout}} mette accanto la parte superiore ad arco della nicchia come foro, profonda quanto {{ui:archPart.wall}}: raggruppala con il muro e la nicchia avrà la sua sommità tonda.
+- **Brick Capping Course**: la copertura in cima a un muro; ci va con [[C]]. **Length** corre lungo il muro, {{ui:archPart.height}} è lo spessore del muro e {{ui:archPart.relief}} l'altezza di un corso. **Brick Courses** stabilisce quanti corsi ci sono: ognuno è sfalsato di mezzo mattone, e quello in cima è di mattoni di taglio.
 
 Un elemento nuovo è sdraiato sul dorso, il lato che si incolla: è anche il modo in cui si stampa meglio. Passalo sopra un muro e vi si posa in piedi, come ogni forma nuova si posa sulla faccia sotto il puntatore; un elemento che hai già ci arriva con [[C]]. Un abbaino si posa allo stesso modo su un tetto inclinato. Un'insegna sporgente e un camino offrono anche {{ui:archPart.posePrint}} in {{ui:archPart.pose}}.
 

@@ -131,7 +131,7 @@ function bayWindow(panes: number, windowEmpty: boolean) {
 
 describe("building parts (archPart)", () => {
   it("builds every part of the catalogue in both poses, the mount pose glued on at y = 0", () => {
-    expect(ARCH_PART_MODELS).toHaveLength(60);
+    expect(ARCH_PART_MODELS).toHaveLength(62);
     for (const model of ARCH_PART_MODELS) {
       for (const pose of ["mount", "print"] as const) {
         const shape = part({ archPartModel: model.id, archPartPose: pose === "print" ? "print" : undefined });
@@ -341,7 +341,7 @@ describe("building parts (archPart)", () => {
     const counts = ARCH_PART_LIBRARY_ENTRIES.map((entry) => archPartEntryPartCount(entry.id));
     for (const count of counts) expect(count).toBeGreaterThan(0);
     expect(counts.reduce((sum, count) => sum + count, 0)).toBe(ARCH_PART_MODELS.length);
-    expect(ARCH_PART_MODELS.length).toBe(60);
+    expect(ARCH_PART_MODELS.length).toBe(62);
     expect(archPartEntryPartCount("archPart-cottage")).toBe(ARCH_PART_MODELS.filter((model) => model.cat === "cottage").length);
     expect(archPartEntryPartCount("windowFrame")).toBe(0);
     expect(archPartEntryPartCount("")).toBe(0);
