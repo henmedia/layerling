@@ -593,12 +593,15 @@ function normalize_description(string $value): string
     }
     $text = str_replace(["\r\n", "\r"], "\n", $value);
     $text = (string) preg_replace('/[\x00-\x08\x0B-\x1F\x7F]+/', ' ', $text);
-    $text = implode("\n", array_map(static fn(string $line): string => rtrim($line), explode("\n", $text)));
+    $text = implode("\n", array_map(
+        static fn(string $line): string => (string) preg_replace('/[' . JS_WHITESPACE . ']+$/u', '', $line),
+        explode("\n", $text)
+    ));
     $text = trim($text, "\n");
     if (preg_match('/^.{0,2000}/su', $text, $match) === 1) {
         $text = $match[0];
     }
-    return trim($text);
+    return js_trim($text);
 }
 
 /** The description of a file as it is now, or ''. Found like its picture, also after a sync changed the time (#1874). */
@@ -780,9 +783,12 @@ function same_origin(): bool
     if ($origin === null || $origin === '') {
         return true;
     }
+    if (preg_match('#^https?://#i', $origin) !== 1) {
+        return false;
+    }
     $forwardedHost  = isset($_SERVER['HTTP_X_FORWARDED_HOST']) ? trim(explode(',', $_SERVER['HTTP_X_FORWARDED_HOST'])[0]) : '';
-    $forwardedProto = isset($_SERVER['HTTP_X_FORWARDED_PROTO']) ? trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'])[0]) : '';
-    $host = $forwardedHost !== '' ? $forwardedHost : ($_SERVER['HTTP_HOST'] ?? '');
+    $forwardedProto = isset($_SERVER['HTTP_X_FORWARDED_PROTO']) ? strtolower(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'])[0])) : '';
+    $host = trim($forwardedHost !== '' ? $forwardedHost : ($_SERVER['HTTP_HOST'] ?? ''));
     if ($forwardedProto !== '') {
         $scheme = $forwardedProto;
     } elseif ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')) {
@@ -790,12 +796,21 @@ function same_origin(): bool
     } else {
         $scheme = 'http';
     }
-    if (strcasecmp($origin, $scheme . '://' . $host) === 0) {
-        return true;
+    if ($scheme !== 'http' && $scheme !== 'https') {
+        return false;
     }
-    // A proxy that closes HTTPS but does not say so: an https Origin on the very same host is this site.
-    if ($forwardedProto === '' && strcasecmp($origin, 'https://' . $host) === 0) {
-        return true;
+    if ($host !== '') {
+        $hostForScheme = $scheme === 'https'
+            ? (string) preg_replace('/:443$/', '', $host)
+            : (string) preg_replace('/:80$/', '', $host);
+        if (strcasecmp($origin, $scheme . '://' . $hostForScheme) === 0) {
+            return true;
+        }
+        // A proxy that closes HTTPS but does not say so: an https Origin on the very same host is this site.
+        $hostForHttps = (string) preg_replace('/:443$/', '', $host);
+        if ($forwardedProto === '' && strcasecmp($origin, 'https://' . $hostForHttps) === 0) {
+            return true;
+        }
     }
     // LAYERLING_ALLOWED_ORIGINS: full origins or bare hosts, for a proxy that rewrites the host.
     $listed = getenv('LAYERLING_ALLOWED_ORIGINS');

@@ -28,8 +28,9 @@ export function originMatchesRequest(request: Request, env: Environment = proces
     const protocol = forwardedProtocol || requestUrl.protocol.replace(/:$/, "");
     if (protocol !== "http" && protocol !== "https") return false;
     const given = new URL(origin);
+    if (given.protocol !== "http:" && given.protocol !== "https:") return false;
     if (given.origin === new URL(`${protocol}://${host}`).origin) return true;
-    if (!forwardedProtocol && given.protocol === "https:" && given.host.toLowerCase() === host) return true;
+    if (!forwardedProtocol && given.protocol === "https:" && given.origin === new URL(`https://${host}`).origin) return true;
     const allowed = allowedOrigins(env);
     if (allowed.includes(given.origin.toLowerCase()) || allowed.includes(given.host.toLowerCase())) return true;
     console.warn(`layerling: refused a write from origin ${given.origin}; the app sees ${protocol}://${host}. Pass the original Host and X-Forwarded-Proto from the proxy, or list the origin in LAYERLING_ALLOWED_ORIGINS.`);

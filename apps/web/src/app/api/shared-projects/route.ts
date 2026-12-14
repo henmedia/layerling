@@ -212,13 +212,20 @@ function firstCharacters(text: string, count: number) {
   return Array.from(text).slice(0, count).join("");
 }
 
-function sharedProjectStem(requestedName: string) {
-  return firstCharacters(path.basename(requestedName.replace(/\.(lyl|skf)$/i, ""))
-    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_")
-    .replace(/\s+/g, " ")
-    .trim()
-    // No dot in front, as in an export's name: a ".plan.lyl" is written but shown in no list.
-    .replace(/^[.\s]+/, ""), 115) || "Untitled project";
+const ASCII_WHITESPACE_EDGE = /^[ \t\r\n\v\f]+|[ \t\r\n\v\f]+$/g;
+
+function trimAsciiWhitespace(value: string) {
+  return value.replace(ASCII_WHITESPACE_EDGE, "");
+}
+
+function sharedProjectStem(requestedName: string, wideSpaces = true) {
+  const base = path.basename(requestedName.replace(/\.(lyl|skf)$/i, ""))
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_");
+  // Without the wide spaces it is the rule store.php wrote names by before wide blanks counted as spaces.
+  const collapsed = wideSpaces ? base.replace(/\s+/g, " ").trim() : trimAsciiWhitespace(base.replace(/[ \t\r\n\v\f]+/g, " "));
+  // No dot in front, as in an export's name: a ".plan.lyl" is written but shown in no list.
+  const withoutLeadingDots = wideSpaces ? collapsed.replace(/^[.\s]+/, "") : collapsed.replace(/^[. ]+/, "");
+  return firstCharacters(withoutLeadingDots, 115) || "Untitled project";
 }
 
 /**
@@ -259,6 +266,10 @@ function safeProjectFileName(requestedName: string) {
  */
 function existingProjectFileName(requestedName: string) {
   const extension = /\.(lyl|skf)$/i.exec(requestedName)?.[0].toLowerCase() ?? ".lyl";
+  // A file written before wide spaces (a no-break space, say) counted as spaces keeps such a space in its name:
+  // it is listed, so it must still open, move, be renamed and deleted under the name it has (as in store.php).
+  const asWritten = `${sharedProjectStem(requestedName, false)}${extension}`;
+  if (asWritten === requestedName) return asWritten;
   return `${sharedProjectStem(requestedName)}${extension}`;
 }
 
@@ -271,15 +282,26 @@ function existingProjectFileName(requestedName: string) {
  * the resolved result must still sit inside the store.
  */
 async function resolveFolder(root: string, requested: string | null, mustExist = true) {
-  const trimmed = (requested ?? "").replace(/\\/g, "/").trim().replace(/^\/+|\/+$/g, "");
+  // Only plain spaces go here: a wide space at either end may belong to a folder made before those counted as spaces.
+  const trimmed = trimAsciiWhitespace((requested ?? "").replace(/\\/g, "/")).replace(/^\/+|\/+$/g, "");
   if (!trimmed) return root;
-  const segments = trimmed.split("/").map((segment) => segment.trim());
+  const rawSegments = trimmed.split("/");
+  const asWritten = rawSegments.map((segment) => trimAsciiWhitespace(segment));
+  const segments = rawSegments.map((segment) => segment.trim());
   for (const segment of segments) {
     if (storeFolderNameProblem(segment, []) !== null) throw new RequestFailure("That folder name is not allowed", 400);
   }
   const candidate = path.join(root, ...segments);
   if (!mustExist) return candidate;
-  const resolved = await fs.realpath(candidate).catch(() => null);
+  let resolved: string | null = null;
+  if (
+    asWritten.some((segment, index) => segment !== segments[index])
+    && asWritten.every((segment) => !segment.startsWith(".") && segment.length <= 80 && storeFolderNameProblem(segment, []) === null)
+  ) {
+    // Such a folder is listed, so it must still open; looked for first when an old wide-space folder sits beside a plain one.
+    resolved = await fs.realpath(path.join(root, ...asWritten)).catch(() => null);
+  }
+  if (!resolved) resolved = await fs.realpath(candidate).catch(() => null);
   const rootReal = await fs.realpath(root);
   if (!resolved) throw new RequestFailure("That folder is not on the server", 404);
   // realpath has followed every link by now, so this catches the ways out.
@@ -1356,7 +1378,11 @@ export async function POST(request: Request) {
     // A project saved before the rename is an .skf, and saving writes .lyl: saving it back replaces the .skf by an
     // .lyl of the same name. Its revision is the .skf's, so that is the file the If-Match is checked against; before,
     // the .lyl was looked for, not found, and every save of such a project was refused as gone (Antigravity round 32).
-    const legacyFileName = expectedRevision && /\.skf$/i.test(requestedFileName.trim()) ? existingProjectFileName(requestedFileName) : "";
+    // The same for a design whose name holds a wide space from before those counted as spaces (as in store.php).
+    const nameOnDisk = existingProjectFileName(requestedFileName);
+    const savedBefore = /\.skf$/i.test(requestedFileName.trim())
+      || (nameOnDisk === requestedFileName && nameOnDisk !== fileName);
+    const legacyFileName = expectedRevision && savedBefore ? nameOnDisk : "";
     const legacyPath = legacyFileName ? path.join(folder, legacyFileName) : "";
     if (legacyPath) legacyLock = await acquireLock(legacyPath);
     const legacyStat = legacyPath ? await regularFileStat(legacyPath) : null;
