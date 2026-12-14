@@ -74,7 +74,7 @@ Mulakan atau tamatkan coretan pada hujung terbuka untuk menyambung garis itu, su
 > Coretan tidak mengikut grid jajar supaya ia mengikut tangan anda. Titik yang anda seret selepas itu akan menjajar kepadanya, melainkan {{ui:inspector.snapGrid}} dimatikan.
 :::
 
-> Digit memilih alat selagi tiada garis sedang dilukis; semasa garis sedang dilukis, digit menjadi panjangnya (lihat di bawah). Dengan {{ui:sketch.select}} dan garis atau titik dipilih, kekunci yang sama menukarnya pula: [[1]] menjadikan garis lurus dan titik sebagai bucu, [[2]] menukar garis menjadi lengkung dan [[3]] menjadikan titik licin. Apabila tiada apa-apa dipilih, ia memilih alat seperti sebelumnya.
+> Selagi tiada garis sedang dilukis, [[1]] hingga [[5]] memilih alat lukisan dan [[6]] hingga [[8]] menghidupkan dan mematikan {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} serta {{ui:sketch.bezierSplit}}; semasa garis sedang dilukis, digit menaip panjangnya (lihat di bawah). Dengan {{ui:sketch.select}} dan garis atau titik dipilih, [[1]] hingga [[3]] menukarnya pula: [[1]] menjadikan garis lurus dan titik sebagai bucu, [[2]] menukar garis menjadi lengkung dan [[3]] menjadikan titik licin. Apabila tiada apa-apa dipilih, ia memilih alat seperti sebelumnya.
 
 > Semasa garisan, lengkung atau lengkok sedang dilukis, kekunci anak panah menggerakkan titik seterusnya satu langkah grid ([[Shift]] untuk langkah lebih besar, [[Alt]] untuk langkah halus), dengan garis pratonton, panjang dan sudut seperti biasa; [[Enter]] meletakkan titik di situ, dan menggerakkan tetikus semula menyerahkan kawalan kembali kepada penuding.
 
@@ -201,8 +201,8 @@ Apabila tiada apa-apa dipilih, klik dua kali pada tempat kosong untuk menggesern
 ::: Dimensi
 Klik garis atau titik.
 => Lakaran menunjukkan panjang garis, atau bagi titik, panjang garis-garis yang bertemu di situ.
-{{ui:sketch.showMeasurements}} pada bar alat lakaran menyembunyikan dan memaparkan dimensi ini apabila ia menghalang, contohnya semasa membentuk lengkung. Apabila penunjuk berada di atas titik, label kecil di sebelahnya menunjukkan X dan Y titik itu, dalam mm dari titik asal lakaran, dan mengikut titik semasa ia diseret; butang tersebut turut menyembunyikan label ini.
-{{ui:camera.tapeTools}} pada bar alat lakaran mengukur jarak antara dua titik; ia tetap berfungsi walaupun dimensi disembunyikan.
+{{ui:sketch.showMeasurements}} dalam bar paparan di sebelah kiri menyembunyikan dan memaparkan dimensi ini apabila ia menghalang, contohnya semasa membentuk lengkung. Apabila penunjuk berada di atas titik, label kecil di sebelahnya menunjukkan X dan Y titik itu, dalam mm dari titik asal lakaran, dan mengikut titik semasa ia diseret; butang tersebut turut menyembunyikan label ini.
+{{ui:camera.tapeTools}} dalam bar paparan di sebelah kiri mengukur jarak antara dua titik; ia tetap berfungsi walaupun dimensi disembunyikan.
 :::
 
 ![Garis luar berbentuk L. Pada titik bucu yang dipilih di sebelah kiri atas, panjang kedua-dua garis ditunjukkan dalam milimeter, dan sudut antara kedua-duanya dalam darjah.](shot:sketch-outline)
@@ -241,7 +241,7 @@ Titik yang dikunci kekal di tempatnya, dan nilai yang ditaip berfungsi mengelili
 
 Mengalih titik mengubah tiga sudut: pada titik itu sendiri dan pada dua bucu jiran di hujung jauh garisnya. Jadi layerling menunjukkan kedua-dua sudut itu juga, dan setiap satunya boleh diklik dan ditaip. Dengan cara itu anda boleh menetapkan, misalnya, bucu kiri bawah kepada 75.5° semasa titik kiri atas, yang bergerak kerananya, dipilih. Anda boleh membuat pengiraan di sini juga, contohnya "90-14.5".
 
-Bucu tidak menunjukkan sudut di tempat lengkung bertemu dengannya, atau di tempat lebih daripada dua garis bertemu. Butang {{ui:sketch.showMeasurements}} pada bar alat lakaran menyembunyikan sudut bersama-sama panjangnya.
+Bucu tidak menunjukkan sudut di tempat lengkung bertemu dengannya, atau di tempat lebih daripada dua garis bertemu. Butang {{ui:sketch.showMeasurements}} dalam bar paparan di sebelah kiri menyembunyikan sudut bersama-sama panjangnya.
 
 ## Membulatkan atau menyerongkan bucu
 
@@ -380,6 +380,8 @@ Pokok di sebelah rumah, susuk di hadapan latar belakang yang sibuk – apabila t
 | [[Shift]] | semasa melukis: lekatkan garisan dalam langkah 15°; semasa menyeret: kekalkan pergerakan pada satu paksi |
 | [[Alt]] | semasa menetapkan atau menyeret titik: pada grid sahaja, tiada pelekatan pada bucu dan titik tengah |
 | digit, [[<]], [[Tab]], [[Enter]] | semasa melukis: taip dan tetapkan panjang serta sudut garisan seterusnya |
+| [[1]] hingga [[5]] | semasa tidak melukis: pilih {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} atau {{ui:sketch.freehand}}; dengan {{ui:sketch.select}} dan pilihan aktif, [[1]]–[[3]] menjadikan lurus/bucu, lengkung atau licin |
+| [[6]], [[7]], [[8]] | semasa tidak melukis: togol {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} dan {{ui:sketch.bezierSplit}} |
 | [[R]] | putar lakaran tertutup sebanyak 45° |
 | [[Ctrl]]+[[L]] | kunci atau buka kunci garis luar yang dipilih, atau imej templat |
 | [[N]] | letakkan nota: klik seterusnya meletakkannya pada lakaran |
