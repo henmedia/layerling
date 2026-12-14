@@ -43,7 +43,7 @@ Gratis, sin cuenta, sin instalar nada: abre **https://layerling.com/** y constru
 - **Construir como ya sabes** – arrastra formas a la placa, conviértelas en orificios, agrupa, alinea, ajústalas a otras piezas y arrastra con Alt para copiar. Escribe medidas y posiciones exactas cuando las necesites, coloca el plano de trabajo en cualquier cara y apoya las formas sobre caras inclinadas. Las carpetas mantienen ordenada una lista de objetos larga.
 - **Acabar las aristas** – achaflana o redondea cualquier arista, hazla cóncava y cámbiala o quítala más tarde. La geometría sigue siendo exacta.
 - **Dibujar y dar forma** – bocetos con longitudes y ángulos exactos, que extruyes, revolucionas, barres o haces pasar de uno a otro para crear cuerpos; una foto convertida en líneas. Vacía un cuerpo con una pared uniforme, divídelo o estíralo en un plano, desfásalo, troquélalo, crea su envolvente o intersécalo.
-- **Piezas que encajan** – roscas (métricas, UNC/UNF, G y NPT), tornillos, tuercas y orificios roscados, orificios para insertos térmicos y para imanes, tapas que encajan o se cierran, bisagras que se imprimen ya montadas, engranajes y poleas GT2, y una comprobación de holguras antes de imprimir.
+- **Piezas que encajan** – roscas (métricas, UNC/UNF, G y NPT), tornillos, tuercas y orificios roscados, orificios para insertos térmicos y para imanes, tapas que encajan o se cierran, bisagras que se imprimen ya montadas, engranajes (incluidos tornillos sin fin y coronas sin fin acanaladas), poleas GT2, de garganta en V y para cuerda (con anillos de empuje o alojamientos para rodamiento de bolas opcionales), y una comprobación de holguras antes de imprimir.
 - **Ayudas ya preparadas** – más de cien formas y herramientas: cajas y bases Gridfinity, placas Raspberry Pi y recortes para conectores, ventiladores, muelles, jarrones, patrones de orificios y texturas de superficie, moldes, cortadores de galletas, figuras flexi, rótulos con nombre.
 - **Imprimir bien** – más de 230 placas de impresión, varias placas por diseño, voladizos marcados, una comprobación de impresión que encuentra paredes finas y piezas flotantes, nervios de soporte y pintura en color para impresiones multicolor.
 - **Archivos de entrada y de salida** – importa STL, OBJ, 3MF, STEP, SVG y DXF, y convierte una malla descargada en un cuerpo exacto. Exporta STL, 3MF y OBJ con colores, STEP, SVG, DXF y un dibujo a escala 1:1 en PDF.
@@ -250,13 +250,9 @@ carpeta compartida para diseños `.lyl`. `npm run start` sirve lo que hizo `npm 
 LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 ```
 
-La página de inicio muestra entonces, junto a los diseños de tu navegador, una carpeta llamada **En el servidor**. Ábrela y
-estarás en esa carpeta: **Nuevo diseño** crea uno ahí mismo, **Nueva carpeta** crea una subcarpeta y una ruta bajo el
-título dice dónde estás. Una tarjeta `..` lleva hacia fuera, y **Volver a los diseños de este navegador**, a la izquierda de los botones, vuelve a los diseños de este navegador. Los diseños se mueven arrastrándolos a una carpeta, a esa tarjeta o a un tramo de la
-ruta, o con **Mover a…** en su menú. Un diseño de tu navegador pasa al servidor del mismo modo: arrastra su
-tarjeta a la carpeta del servidor.
+La página de inicio muestra entonces los diseños en dos pestañas: **Servidor** para la carpeta compartida y **Navegador** para los diseños de este navegador. Con la pestaña Servidor abierta, **Crear nuevo diseño 3D** empieza un diseño en la carpeta del servidor en la que estás, **Nueva carpeta** crea una subcarpeta y una ruta bajo las pestañas dice dónde estás y lleva de vuelta hacia fuera. Los diseños se mueven arrastrándolos sobre una carpeta o sobre un tramo de la ruta, o con **Mover a…** en su menú. Un diseño de tu navegador pasa al servidor arrastrando su tarjeta sobre la pestaña Servidor, o con **Pasar al servidor** en su menú; una carpeta pasa del mismo modo, con todo lo que contiene, y sigue siendo una carpeta en el servidor. El camino de vuelta es **Poner en este navegador** en el menú de un diseño del servidor, o arrastrar su tarjeta sobre la pestaña Navegador: el diseño pasa entonces a vivir solo en este navegador y sale de la carpeta del servidor, también para los demás.
 
-Dos botones de la página de inicio ahorran el trabajo de mover los diseños de uno en uno: **Pasar todos al servidor** mueve de una vez todos los diseños de este navegador a la carpeta del servidor, y la casilla **Diseños nuevos en el servidor** hace que cada diseño nuevo empiece en la carpeta del servidor, para que se guarde allí desde el primer cambio. Un diseño cuyo nombre ya está ocupado en el servidor se queda en el navegador.
+Dos botones de la página de inicio ahorran el trabajo de mover los diseños de uno en uno: **Pasar todos al servidor** mueve de una vez todos los diseños de este navegador a la carpeta del servidor, en las mismas carpetas, y la casilla **Diseños nuevos en el servidor** hace que cada diseño nuevo empiece en la carpeta del servidor, para que se guarde allí desde el primer cambio. Un diseño cuyo nombre ya está ocupado en el servidor se queda en el navegador.
 
 El cuadro de búsqueda de arriba busca en toda la carpeta del servidor, no solo en la que estás. Cada resultado dice
 qué carpeta lo contiene, y esa carpeta es un botón: un clic y estás allí, con la búsqueda borrada. Las carpetas
@@ -267,6 +263,8 @@ coincidencias te esperan allí.
 con un nombre libre, imagen incluida: no se vuelve a empaquetar nada, así que la copia lleva exactamente la geometría del original. En
 tu navegador, la copia se convierte en un diseño propio, con las mismas formas, el mismo historial y su propia miniatura,
 y no pertenece a nadie en el servidor.
+
+**Abrir una copia**, en el mismo menú, hace lo mismo y abre la copia enseguida, para probar algo: el original queda como estaba, hagas lo que hagas en la copia.
 
 Un diseño que vive en el servidor se guarda allí solo, cinco segundos después del último cambio y cuando sales del
 editor. Las miniaturas van junto a los archivos, en `.thumbnails`, igual que las descripciones de los diseños. Los diseños que solo están en tu navegador se quedan ahí, sin tocar.
@@ -405,7 +403,7 @@ servidor la active con un token de acceso ([mira más abajo](#conectar-un-client
    `node scripts/layerling-mcp-server.mjs`.
 
 Las herramientas principales son `layerling_list_editors`, `layerling_read_scene`, `layerling_list_objects`,
-`layerling_create_shape`, `layerling_update_object`, `layerling_list_edges`, `layerling_apply_edge_treatment`,
+`layerling_shape_settings`, `layerling_create_shape`, `layerling_update_object`, `layerling_list_edges`, `layerling_apply_edge_treatment`,
 `layerling_hollow_object`, `layerling_make_lid`, `layerling_make_mold`, `layerling_offset_object`, `layerling_cut_out`, `layerling_punch`, `layerling_array_objects`, `layerling_set_section_view` y `layerling_capture_image`.
 
 ### Claude Code

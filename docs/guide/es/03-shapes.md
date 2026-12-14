@@ -414,10 +414,10 @@ Ejemplo (escala N): 12 × 8 mm con un marco de 0,8 mm, barandillas en los cuatro
 
 {{ui:shape.pipeClamp}} rodea un tubo o barra y se aprieta con tornillo y tuerca. La encuentras en {{ui:library.section.connections}}. Reposa plana tal como se imprime, con el eje del tubo vertical y el tornillo horizontal.
 
+- {{ui:pipeClamp.parts}} cambia entre {{ui:pipeClamp.onePiece}} y {{ui:pipeClamp.twoHalves}} (dos ranuras opuestas y dos tornillos). {{ui:pipeClamp.strap}} crea medio anillo con dos orejas planas para fijar a la pared, agujeros pasantes y avellanado opcional para la cabeza (sin alojamiento para tuerca, solo un tubo). Activa {{ui:pipeClamp.singleEar}} para obtener una abrazadera de un solo agujero con oreja en un solo lado.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} y {{ui:pipeClamp.wall}} definen el anillo; {{ui:pipeClamp.widthAlongPipe}} es la altura de la caja.
 - {{ui:pipeClamp.gap}} es la ranura que cierra el tornillo y {{ui:pipeClamp.screwSize}} ajusta el agujero, el avellanado y el hueco de tuerca de M3 a M8.
 - {{ui:pipeClamp.sinkHead}} y {{ui:pipeClamp.nutPocket}} se pueden desactivar por separado para dejar un agujero liso.
-- {{ui:pipeClamp.parts}} cambia entre {{ui:pipeClamp.onePiece}} y {{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} crea medio anillo con dos orejas planas para fijar a la pared, agujeros pasantes y avellanado opcional para la cabeza (sin alojamiento para tuerca, solo un tubo). Activa {{ui:pipeClamp.singleEar}} para obtener una abrazadera de un solo agujero con oreja en un solo lado.
 - {{ui:pipeClamp.diameter2}} por encima de 0 añade un segundo anillo junto al primero, con su propio diámetro, para dos tubos uno junto al otro: en una pieza cada anillo tiene su propia ranura y su tornillo en su extremo; en dos mitades una ranura atraviesa ambos anillos y hay un tornillo en cada extremo. {{ui:pipeClamp.screwRows}} pone varios tornillos uno junto a otro en una abrazadera ancha; el ancho crece para alojarlos.
 
-La línea bajo {{ui:pipeClamp.parts}} indica el tornillo (ISO 4762) y la tuerca que necesitas comprar.
+La línea bajo {{ui:pipeClamp.parts}} indica el tornillo (ISO 4762) y la tuerca que necesitas comprar. {{ui:pipeClamp.widthAlongPipe}} se detiene en el ancho mínimo en el que caben la cabeza del tornillo o el hueco de la tuerca, indicado debajo del campo, para que el cuerpo siga cerrado.

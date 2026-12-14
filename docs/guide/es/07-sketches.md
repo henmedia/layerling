@@ -74,7 +74,7 @@ Empieza o termina un trazo en un extremo abierto para continuar esa línea, así
 > El trazo no se ajusta a la rejilla, para que siga tu mano. Un punto que arrastres después sí se ajusta a ella, salvo que {{ui:inspector.snapGrid}} esté desactivado.
 :::
 
-> Las cifras eligen una herramienta mientras no estés dibujando una línea; si lo estás, son su longitud (lo verás a continuación). Con {{ui:sketch.select}} y líneas o puntos seleccionados, esas mismas teclas los cambian en su lugar: [[1]] hace rectas las líneas y convierte los puntos en esquinas, [[2]] convierte las líneas en curvas y [[3]] suaviza los puntos. Sin nada seleccionado, eligen la herramienta como antes.
+> Mientras no estés dibujando una línea, [[1]] a [[5]] eligen una herramienta de dibujo y [[6]] a [[8]] activan y desactivan {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} y {{ui:sketch.bezierSplit}}; mientras dibujas una línea, las cifras escriben su longitud (lo verás a continuación). Con {{ui:sketch.select}} y líneas o puntos seleccionados, [[1]] a [[3]] los cambian en su lugar: [[1]] hace rectas las líneas y convierte los puntos en esquinas, [[2]] convierte las líneas en curvas y [[3]] suaviza los puntos. Sin nada seleccionado, eligen la herramienta como antes.
 
 > Mientras dibujas una línea, curva o arco, las flechas mueven el siguiente punto un paso de cuadrícula ([[Mayús]] para un paso mayor, [[Alt]] para un paso fino), mostrando la línea de vista previa con su longitud y ángulo habituales; [[Intro]] coloca el punto ahí, y al mover el ratón de nuevo el puntero retoma el control.
 
@@ -201,8 +201,8 @@ Sin nada seleccionado, un doble clic en un sitio vacío lo desliza al centro de 
 ::: Medidas
 Haz clic en una línea o un punto.
 => El boceto muestra la longitud de la línea o, en un punto, las longitudes de las líneas que se juntan en él.
-{{ui:sketch.showMeasurements}} en la barra de herramientas del boceto oculta y muestra estas medidas cuando estorban, por ejemplo mientras das forma a curvas. Con el puntero sobre un punto, una pequeña etiqueta a su lado muestra la X y la Y del punto, en mm desde el origen del boceto, y lo acompaña mientras lo arrastras; el botón también oculta esta etiqueta.
-La {{ui:camera.tapeTools}} de la barra de herramientas del boceto mide la distancia entre dos puntos; sigue funcionando con las medidas ocultas.
+{{ui:sketch.showMeasurements}} en la barra de vista de la izquierda oculta y muestra estas medidas cuando estorban, por ejemplo mientras das forma a curvas. Con el puntero sobre un punto, una pequeña etiqueta a su lado muestra la X y la Y del punto, en mm desde el origen del boceto, y lo acompaña mientras lo arrastras; el botón también oculta esta etiqueta.
+La {{ui:camera.tapeTools}} de la barra de vista de la izquierda mide la distancia entre dos puntos; sigue funcionando con las medidas ocultas.
 :::
 
 ![Un contorno en forma de L. En el punto de esquina seleccionado, arriba a la izquierda, aparecen las longitudes de las dos líneas en milímetros y el ángulo entre ellas en grados.](shot:sketch-outline)
@@ -241,7 +241,7 @@ Un punto bloqueado se queda donde está, y un valor escrito lo respeta: una long
 
 Al mover un punto cambian tres ángulos: el del propio punto y los de las dos esquinas vecinas, en el otro extremo de sus líneas. Por eso layerling muestra también esos dos, y en cada uno puedes hacer clic y escribir. Así puedes poner, por ejemplo, la esquina inferior izquierda a 75,5° mientras tienes seleccionado el punto superior izquierdo, que es el que se mueve para conseguirlo. Aquí también puedes hacer cálculos, como «90-14,5».
 
-Una esquina no muestra ningún ángulo si llega a ella una curva o si se juntan en ella más de dos líneas. El botón {{ui:sketch.showMeasurements}} de la barra de herramientas del boceto oculta el ángulo junto con las longitudes.
+Una esquina no muestra ningún ángulo si llega a ella una curva o si se juntan en ella más de dos líneas. El botón {{ui:sketch.showMeasurements}} de la barra de vista de la izquierda oculta el ángulo junto con las longitudes.
 
 ## Redondear o achaflanar esquinas
 
@@ -380,6 +380,8 @@ El árbol junto a una casa, una figura ante un fondo recargado: donde ningún co
 | [[Mayús]] | al dibujar: ajustar la línea en pasos de 15°; al arrastrar: limitar el movimiento a un eje |
 | [[Alt]] | al poner o arrastrar un punto: solo en la cuadrícula, sin ajustarse a esquinas ni puntos medios |
 | cifra, [[<]], [[Tab]], [[Intro]] | al dibujar: escribir y fijar la longitud y el ángulo de la línea siguiente |
+| [[1]] a [[5]] | mientras no dibujas: elegir {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} o {{ui:sketch.freehand}}; con {{ui:sketch.select}} y una selección, [[1]]–[[3]] pasan a recto/esquina, curva o suave |
+| [[6]], [[7]], [[8]] | mientras no dibujas: activar o desactivar {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} y {{ui:sketch.bezierSplit}} |
 | [[R]] | girar 45° el boceto cerrado |
 | [[Ctrl]]+[[L]] | bloquear o desbloquear el contorno seleccionado o la imagen de plantilla |
 | [[N]] | colocar una nota: el siguiente clic la pone en el boceto |
