@@ -9,6 +9,7 @@ import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
 import { storeFolderNameProblem } from "@/lib/storeFolderName";
 import { normalizeDesignDescription } from "@/lib/designDescription";
 import { acquireStoreLock, releaseStoreLocks, type HeldStoreLock } from "@/lib/storeLock";
+import { EMBED_HOST_ORIGINS_ENV, parseHostOrigins } from "@/lib/embedHost";
 
 export const runtime = "nodejs";
 export const revalidate = false;
@@ -534,6 +535,14 @@ function disabledResponse() {
 }
 
 export async function GET(request: Request) {
+  // The origins allowed to use the embedding messages `open` and `saved` (docs/EMBEDDING.md, Discussion #2536). Asked
+  // by a framed editor only; answered whether or not the folder is set up, as store.php does.
+  if (new URL(request.url).searchParams.get("embedHost") === "1") {
+    return NextResponse.json(
+      { embedHostOrigins: parseHostOrigins(process.env[EMBED_HOST_ORIGINS_ENV] ?? "") },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
   const root = sharedProjectsDirectory(request);
   if (!root) return disabledResponse();
   try {

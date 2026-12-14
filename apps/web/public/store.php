@@ -119,6 +119,38 @@ function fail(string $message, int $status, array $extra = []): void
 }
 
 /**
+ * LAYERLING_EMBED_HOST_ORIGINS: the full origins ("https://class.example.org"), separated by commas, of pages that
+ * may frame this copy and use the embedding messages `open` and `saved`. Anything that is not an http(s) origin is
+ * left out, as in lib/embedHost.ts.
+ */
+function embed_host_origins(): array
+{
+    $listed = getenv('LAYERLING_EMBED_HOST_ORIGINS');
+    if (!is_string($listed) || trim($listed) === '') {
+        $listed = $_ENV['LAYERLING_EMBED_HOST_ORIGINS'] ?? $_SERVER['LAYERLING_EMBED_HOST_ORIGINS'] ?? '';
+    }
+    if (!is_string($listed)) {
+        return [];
+    }
+    $origins = [];
+    foreach (explode(',', $listed) as $entry) {
+        $written = rtrim(trim($entry), '/');
+        if (!preg_match('~^(https?)://([^/?#@\s:]+)(?::(\d+))?$~i', $written, $parts)) {
+            continue;
+        }
+        $scheme = strtolower($parts[1]);
+        $port = $parts[3] ?? '';
+        // As a browser writes the origin: lower case, without the default port.
+        if (($scheme === 'https' && $port === '443') || ($scheme === 'http' && $port === '80')) {
+            $port = '';
+        }
+        $origin = $scheme . '://' . strtolower($parts[2]) . ($port !== '' ? ':' . (int) $port : '');
+        $origins[$origin] = true;
+    }
+    return array_keys($origins);
+}
+
+/**
  * Detects the authenticated user when configured with LAYERLING_USER_HEADER.
  * If the setting is unset or empty, header-based user isolation is disabled.
  *
@@ -2140,6 +2172,13 @@ foreach ($_GET as $value) {
     if (!is_string($value)) {
         fail('Invalid request parameter', 400);
     }
+}
+
+// The origins allowed to use the embedding messages `open` and `saved` (docs/EMBEDDING.md, Discussion #2536). Asked
+// by a framed editor only; answered before the folder is looked at, as the Node route does. An empty list keeps both
+// messages off.
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && ($_GET['embedHost'] ?? '') === '1') {
+    send_json(['embedHostOrigins' => embed_host_origins()]);
 }
 
 $root = store_root();

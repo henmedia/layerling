@@ -29,6 +29,9 @@ services:
       # LAYERLING_USER_HEADER: "X-Forwarded-Email"
       # Signed-in names (comma-separated) that also read every user's folder, as a read-only "Students" folder:
       # LAYERLING_TEACHERS: "teacher@school.org"
+      # Pages (full origins, comma-separated) that may frame this copy, open a design of the signed-in user and hear
+      # when one was saved (docs/EMBEDDING.md). Off when empty:
+      # LAYERLING_EMBED_HOST_ORIGINS: "https://class.example.org"
       # Let an AI client (MCP) drive the open editors over the network. Off by default; whoever has the
       # token can read and change the open designs, so use a long random one on a trusted network. See the README.
       # LAYERLING_MCP_REMOTE: "true"
