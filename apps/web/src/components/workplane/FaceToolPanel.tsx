@@ -4,7 +4,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { FACE_TOOL_MAX_DEPTH, FACE_TOOL_MAX_INSET, FACE_TOOL_MAX_RADIUS, FACE_TOOL_MIN_DEPTH, type FaceToolDirection, type FaceToolSettings } from "@/lib/faceTool";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -72,7 +72,7 @@ export function FaceToolPanel({
       </div>
       {ready ? (
         <div className="edge-modifier-selection-help">
-          {several ? t("deleteFace.countMany", { count: faceCount }) : t("deleteFace.countOne")}. {t("faceTool.pickMore")}
+          {tPlural(faceCount, "deleteFace.countOne", "deleteFace.countMany")}. {t("faceTool.pickMore")}
         </div>
       ) : null}
 
