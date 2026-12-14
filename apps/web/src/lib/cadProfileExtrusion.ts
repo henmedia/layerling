@@ -19,7 +19,7 @@ import { sphereTessellation } from "@/lib/sphereTessellation";
 import { normalizeStarInnerFillet, normalizeStarInnerSize, normalizeStarOuterFillet, normalizeStarPoints } from "@/lib/starGeometry";
 import { normalizeHeartTipFillet } from "@/lib/heartGeometry";
 import { buildCrescentContourPoints, normalizeCrescentQuality, normalizeCrescentThickness, normalizeCrescentTipFillet } from "@/lib/crescentGeometry";
-import { MAX_SECTOR_ANGLE, normalizeSectorAngle, normalizeSectorEndRadius, normalizeSectorInnerDiameter } from "@/lib/sectorGeometry";
+import { MAX_SECTOR_ANGLE, buildSectorOutline, normalizeSectorAngle, normalizeSectorEndRadius, normalizeSectorInnerDiameter, normalizeSectorSides } from "@/lib/sectorGeometry";
 import { buildHoneycombHoles, normalizeHoneycombCellSize, normalizeHoneycombFrameWidth, normalizeHoneycombWallThickness } from "@/lib/honeycombGeometry";
 import { dovetailOutlineForShape } from "@/lib/dovetailGeometry";
 import { windowFrameOutline } from "@/lib/windowFrameLayout";
@@ -248,10 +248,15 @@ export function starProfileLoops(
 export function sectorProfileLoops(
   width: number,
   depth: number,
-  options: Pick<WorkplaneShape, "sectorAngle" | "sectorInnerDiameter" | "sectorEndRadius">,
+  options: Pick<WorkplaneShape, "sectorAngle" | "sectorInnerDiameter" | "sectorEndRadius" | "sides">,
 ): CadModifierProfileLoop[] {
   const diameter = Math.max(0.01, width);
   const scaleZ = Math.max(0.01, depth) / diameter;
+  // A sector with sides: straight edges, the rounded ends as short lines like the mesh (buildSectorOutline).
+  if (normalizeSectorSides(options.sides) !== undefined) {
+    const { outer, hole } = buildSectorOutline(diameter, options.sectorInnerDiameter ?? 0, options.sectorAngle ?? MAX_SECTOR_ANGLE, options.sectorEndRadius ?? 0, options.sides);
+    return [outer, ...(hole ? [hole] : [])].map((loop) => polygonLoop(loop.map((point) => ({ x: point.x, z: point.y * scaleZ }))));
+  }
   const outerR = Math.max(0.005, diameter / 2);
   const innerD = normalizeSectorInnerDiameter(options.sectorInnerDiameter ?? 0, diameter);
   const innerR = innerD / 2;

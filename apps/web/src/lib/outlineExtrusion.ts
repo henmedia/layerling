@@ -18,12 +18,14 @@ export function extrudeOutlineGeometry(loops: OutlinePoint[][], height: number):
 
   const contour = loops[0].map((p) => new THREE.Vector2(p.x, p.y));
   const holes = loops.slice(1).map((loop) => loop.map((p) => new THREE.Vector2(p.x, p.y)));
-  THREE.ShapeUtils.triangulateShape(contour, holes).forEach(([a, b, c]) => {
-    const pa = all[a];
-    const pb = all[b];
-    const pc = all[c];
-    const cross = (pb.x - pa.x) * (pc.y - pa.y) - (pb.y - pa.y) * (pc.x - pa.x);
-    if (cross > 0) {
+  const triangles = THREE.ShapeUtils.triangulateShape(contour, holes);
+  const crossOf = ([a, b, c]: number[]) => (all[b].x - all[a].x) * (all[c].y - all[a].y) - (all[b].y - all[a].y) * (all[c].x - all[a].x);
+  // The triangulation winds all its triangles the same way. Decide that once from the total (twice the area) and not
+  // per triangle: a sliver along a straight edge has a cross of about zero, and a rounding error flipped it, which left
+  // open and doubled edges in the cap.
+  const counterClockwise = triangles.reduce((sum, triangle) => sum + crossOf(triangle), 0) > 0;
+  triangles.forEach(([a, b, c]) => {
+    if (counterClockwise) {
       indices.push(a, b, c);
       indices.push(count + a, count + c, count + b);
     } else {
