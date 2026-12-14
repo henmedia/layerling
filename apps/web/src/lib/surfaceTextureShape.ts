@@ -765,6 +765,7 @@ function ensureWorker() {
   if (worker) return worker;
   const next = new Worker(new URL("../workers/surfaceTexture.worker.ts", import.meta.url), { type: "module" });
   next.onmessage = (event: MessageEvent<SurfaceTextureWorkerResponse>) => {
+    if (worker !== next) return;
     if (isBuildMessage(event.data)) {
       reportWorkerBuild(event.data);
       return;
@@ -794,14 +795,20 @@ function ensureWorker() {
 
 /** Texture a body's triangles on the worker; where none can run, right here. */
 export function textureSurfaceOffThread(positions: Float64Array, settings: SurfaceTextureSettings, maxTriangles?: number): Promise<SurfaceTextureOutcome> {
-  if (typeof Worker === "undefined" || typeof window === "undefined") {
+  const onPage = () => {
     try {
       return Promise.resolve(textureSurfacePositions(positions, settings, maxTriangles));
     } catch (error) {
       return Promise.reject(error instanceof Error ? error : new Error(String(error)));
     }
+  };
+  if (typeof Worker === "undefined" || typeof window === "undefined") return onPage();
+  let target: Worker;
+  try {
+    target = ensureWorker();
+  } catch {
+    return onPage();
   }
-  const target = ensureWorker();
   const requestId = ++requestCounter;
   return new Promise((resolve, reject) => {
     const timer = window.setTimeout(() => {

@@ -48,6 +48,7 @@ function ensureSketchCadWorker() {
   const worker = new Worker(new URL("../workers/sketchCad.worker.ts", import.meta.url), { type: "module" });
   const gate = createKernelGate();
   worker.onmessage = (event: MessageEvent<SketchCadBuildResponse>) => {
+    if (sketchCadWorker !== worker) return;
     if (isBuildMessage(event.data)) {
       reportWorkerBuild(event.data);
       return;

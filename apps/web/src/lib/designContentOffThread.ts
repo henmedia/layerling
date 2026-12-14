@@ -50,7 +50,11 @@ export function designContentOffThread(bytes: Uint8Array): Promise<Uint8Array> {
     // An answer that cannot be read back is no answer either.
     worker.onmessageerror = () => finish(null);
     // A copy, handed over rather than copied again: the caller keeps its bytes to store them.
-    const copy = bytes.slice();
-    worker.postMessage({ bytes: copy }, [copy.buffer]);
+    try {
+      const copy = bytes.slice();
+      worker.postMessage({ bytes: copy }, [copy.buffer]);
+    } catch {
+      finish(null);
+    }
   });
 }

@@ -155,6 +155,7 @@ function ensureWorker() {
   if (worker) return worker;
   const next = new Worker(new URL("../workers/vaseBody.worker.ts", import.meta.url), { type: "module" });
   next.onmessage = (event: MessageEvent<VaseBodyWorkerResponse>) => {
+    if (worker !== next) return;
     if (isBuildMessage(event.data)) {
       reportWorkerBuild(event.data);
       return;
@@ -182,13 +183,23 @@ function ensureWorker() {
 
 /** Sends a request to the worker, with a clock that gives the worker up if no answer comes. */
 function postToWorker(request: VaseBodyWorkerRequest) {
-  const target = ensureWorker();
+  let target: Worker;
+  try {
+    target = ensureWorker();
+  } catch {
+    dropWorker("The vase worker could not start");
+    return;
+  }
   stopInFlightLimit();
   inFlight = request.requestId;
   inFlightLimit = setTimeout(() => {
     if (inFlight === request.requestId) dropWorker("The vase worker did not answer");
   }, VASE_WORKER_LIMIT_MS);
-  target.postMessage(request);
+  try {
+    target.postMessage(request);
+  } catch {
+    dropWorker("The vase worker could not take the request");
+  }
 }
 
 /**
