@@ -29,7 +29,7 @@ describe("19: section view picks every hit", () => {
   it("turns firstHitOnly off while the plane is on and back on without it", () => {
     const raycaster = new THREE.Raycaster() as THREE.Raycaster & { firstHitOnly?: boolean };
     raycaster.firstHitOnly = true;
-    const state = { raycaster, shapeLayer: new THREE.Group(), cadFaceLayer: null, sectionPlane: null, needsRender: false } as unknown as ThreeState;
+    const state = { raycaster, shapeLayer: new THREE.Group(), scene: new THREE.Scene(), cadFaceLayer: null, sectionPlane: null, needsRender: false } as unknown as ThreeState;
     applySectionClipping(state, new THREE.Plane(new THREE.Vector3(0, -1, 0), 5));
     expect(raycaster.firstHitOnly).toBe(false);
     applySectionClipping(state, null);
