@@ -572,11 +572,18 @@ export function isLanguage(value: unknown): value is Language {
  * region is matched on both: `pt-BR` is `pt-br`.
  */
 export function languageFromTag(tag: string | undefined | null): Language | null {
-  const subtags = tag?.trim().toLowerCase().split("-") ?? [];
+  const subtags = tag?.trim().toLowerCase().replace(/_/g, "-").split("-") ?? [];
   const withRegion = subtags.slice(0, 2).join("-");
   if (isLanguage(withRegion)) return withRegion;
   if (Object.prototype.hasOwnProperty.call(LANGUAGE_TAG_ALIASES, withRegion)) {
     return LANGUAGE_TAG_ALIASES[withRegion];
+  }
+  if (subtags.length >= 3 && subtags[1].length === 4) {
+    const withoutScript = `${subtags[0]}-${subtags[2]}`;
+    if (isLanguage(withoutScript)) return withoutScript;
+    if (Object.prototype.hasOwnProperty.call(LANGUAGE_TAG_ALIASES, withoutScript)) {
+      return LANGUAGE_TAG_ALIASES[withoutScript];
+    }
   }
   const primary = subtags[0];
   if (isLanguage(primary)) return primary;

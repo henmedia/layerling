@@ -37,11 +37,13 @@ export type CatalogueLoader = () => Promise<Catalogue>;
  * weighed some 640 KB of every visitor's first JavaScript; the German text for search engines is
  * written by the server's layout, which reads the German sentences itself).
  */
+const own = Object.prototype.hasOwnProperty;
+
 export function createCatalogueStore(
   initial: Partial<Record<string, Catalogue>>,
   loaders: Partial<Record<string, CatalogueLoader>>,
 ) {
-  const loaded: Partial<Record<string, Catalogue>> = { ...initial };
+  const loaded: Partial<Record<string, Catalogue>> = Object.assign(Object.create(null), initial);
   const loading = new Map<string, Promise<void>>();
   const sentenceSets = new Map<string, Set<string>>();
   const templateLists = new Map<string, RegExp[]>();
@@ -73,7 +75,7 @@ export function createCatalogueStore(
     /** Fetches a language's sentences once; resolves when they are there. */
     load(language: string): Promise<void> {
       if (loaded[language]) return Promise.resolve();
-      const loader = loaders[language];
+      const loader = own.call(loaders, language) ? loaders[language] : undefined;
       if (!loader) return Promise.reject(new Error(`No catalogue for ${language}`));
       let pending = loading.get(language);
       if (!pending) {
@@ -90,11 +92,15 @@ export function createCatalogueStore(
     },
     /** The sentence in a language; English where that language does not have it, the key as the last resort. */
     text(language: string, key: MessageKey): string {
-      return loaded[language]?.[key] ?? MESSAGES_EN[key] ?? key;
+      const catalogue = loaded[language];
+      if (catalogue && own.call(catalogue, key) && catalogue[key] !== undefined) return catalogue[key]!;
+      if (own.call(MESSAGES_EN, key)) return MESSAGES_EN[key];
+      return key;
     },
     /** The sentence in a language without English fallback, used for optional plural variants. */
     ownText(language: string, key: string): string | undefined {
-      return (loaded[language] as Record<string, string> | undefined)?.[key];
+      const catalogue = loaded[language] as Record<string, string> | undefined;
+      return catalogue && own.call(catalogue, key) ? catalogue[key] : undefined;
     },
   };
 }
@@ -254,7 +260,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
  */
 export const LANGUAGE_BOOT_SCRIPT = `try{var m=${JSON.stringify(
   Object.fromEntries(LANGUAGES.map((language) => [language, LANGUAGE_INFO[language].htmlLang])),
-)},a=${JSON.stringify(LANGUAGE_TAG_ALIASES)},h=Object.prototype.hasOwnProperty,l=null;try{var s=localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)});if(h.call(m,s))l=s}catch(e){}if(!l){var t=navigator.languages||[navigator.language];for(var i=0;i<t.length&&!l;i++){var p=String(t[i]||"").trim().toLowerCase().split("-"),r=p.slice(0,2).join("-");l=h.call(m,r)?r:h.call(a,r)?a[r]:h.call(m,p[0])?p[0]:h.call(a,p[0])?a[p[0]]:null}}document.documentElement.lang=m[l||${JSON.stringify(DEFAULT_LANGUAGE)}]}catch(e){}`;
+)},a=${JSON.stringify(LANGUAGE_TAG_ALIASES)},h=Object.prototype.hasOwnProperty,l=null;try{var s=localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)});if(h.call(m,s))l=s}catch(e){}if(!l){var t=navigator.languages||[navigator.language];for(var i=0;i<t.length&&!l;i++){var p=String(t[i]||"").trim().toLowerCase().replace(/_/g,"-").split("-"),r=p.slice(0,2).join("-"),q=p.length>=3&&p[1].length===4?p[0]+"-"+p[2]:"";l=h.call(m,r)?r:h.call(a,r)?a[r]:q&&h.call(m,q)?q:q&&h.call(a,q)?a[q]:h.call(m,p[0])?p[0]:h.call(a,p[0])?a[p[0]]:null}}document.documentElement.lang=m[l||${JSON.stringify(DEFAULT_LANGUAGE)}]}catch(e){}`;
 
 const pluralRulesCache = new Map<Language, Intl.PluralRules>();
 
@@ -327,7 +333,7 @@ export function isInterfaceSentence(text: string, language: Language = current):
 
 /** A text that exists in some languages, in the current one or else in English. */
 export function localizedText(text: { en: string } & Partial<Record<Language, string>>, language: Language): string {
-  return text[language] || text.en;
+  return (own.call(text, language) ? text[language] : undefined) || text.en;
 }
 
 /** The locale this language writes its numbers in. */
