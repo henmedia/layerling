@@ -2267,7 +2267,7 @@ export const tools = [
           ],
         },
         keyring2: {
-          description: "An optional second key ring hole (Discussion #2690) with the same shape as keyring: { side, diameter, along } or side free with x and z. true puts a 3 mm hole on the side opposite keyring (right when keyring is on left or top, left when keyring is on right); false takes it off; left out, it stays as it is. Cannot be on the same side or free spot as keyring. Requires keyring: turning keyring off also clears keyring2, and setting keyring2 while keyring is off is refused.",
+          description: "An optional second key ring hole (Discussion #2690) with the same shape as keyring: { side, diameter, along } or side free with x and z. true puts a 3 mm hole on the side opposite keyring (right when keyring is on left or top, left when keyring is on right); false takes it off; left out, it stays as it is. Cannot be on the same free spot as keyring, nor on its side unless the two tabs keep apart along it (Discussion #2705): give them different along shifts, e.g. keyring { side: top, along: -30 } and keyring2 { side: top, along: 30 } hangs a tag level from both ends of its top. Requires keyring: turning keyring off also clears keyring2, and setting keyring2 while keyring is off is refused.",
           anyOf: [
             {
               type: "object",

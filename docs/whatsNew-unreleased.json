@@ -15,5 +15,22 @@
     "guide": {
       "section": "gridfinity"
     }
+  },
+  {
+    "topic": {
+      "en": "Text",
+      "de": "Text"
+    },
+    "title": {
+      "en": "Both key ring tabs on one side",
+      "de": "Beide Schlüsselringlaschen an einer Seite"
+    },
+    "body": {
+      "en": "A name tag's second key ring can now sit on the same side as the first, for example both on the top: pick the same side for the second hole and the two tabs go to the two ends of that side, so the tag hangs level. The Position along side sliders stop where the tabs would touch.",
+      "de": "Der zweite Schlüsselring eines Namensschilds darf jetzt an derselben Seite liegen wie der erste, etwa beide oben: Wähle für das zweite Loch dieselbe Seite, dann rücken die beiden Laschen an die beiden Enden der Seite, und das Schild hängt gerade. Die Regler „Lage an der Seite“ halten an, wo sich die Laschen berühren würden."
+    },
+    "guide": {
+      "section": "text"
+    }
   }
 ]

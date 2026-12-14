@@ -11,7 +11,7 @@ import { NAME_TAG_LAYERS, nameTagFinishedWidth, textLetterSizePatch } from "@/li
 import { textFillComponents } from "@/lib/textFill";
 import { loadTextFonts } from "@/lib/textFonts";
 import { freeKeyringAt, oppositeKeyringSide, textKeyringReaches, textLetterBox, textLetterOffset } from "@/lib/textGeometry";
-import { DEFAULT_TEXT_LAYERS, keyringsConflict, layerTextKeyringArgument, resolveLayerTextKeyrings, textLayerShapes, textLayersOf, type NameTagKeyring } from "@/lib/textLayers";
+import { apartAlong, DEFAULT_TEXT_LAYERS, keyringsConflict, layerTextKeyringArgument, resolveLayerTextKeyrings, spreadSameSideKeyrings, textLayerShapes, textLayersOf, type NameTagKeyring } from "@/lib/textLayers";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -142,6 +142,55 @@ describe("second key ring on a name tag (Discussion #2690)", () => {
     expect(parts[2].textKeyring?.side).toBe("left");
     expect(parts[2].textKeyring2?.side).toBe("right");
     expect(measuredHoles(parts[2])).toHaveLength(2);
+  });
+
+  it("lets both rings share a side when their tabs keep apart along it (Discussion #2705)", () => {
+    // A 3 mm hole makes a tab 6.5 mm wide: two rings on one side need shifts at least 6.5 mm apart.
+    expect(keyringsConflict({ side: "top", diameter: 3, along: -20 }, { side: "top", diameter: 3, along: 20 })).toBe(false);
+    expect(keyringsConflict({ side: "top", diameter: 3, along: -3 }, { side: "top", diameter: 3, along: 3 })).toBe(true);
+    expect(keyringsConflict({ side: "top", diameter: 3, along: -3.25 }, { side: "top", diameter: 3, along: 3.25 })).toBe(false);
+
+    const source = sized(text(), 12);
+    const wide = (parts: WorkplaneShape[]) => parts[parts.length - 1];
+    const parts = textLayerShapes(source, DEFAULT_TEXT_LAYERS, [], { side: "top", diameter: 3, along: -12 }, null, null, { side: "top", diameter: 3, along: 12 });
+    expect(wide(parts).textKeyring?.side).toBe("top");
+    expect(wide(parts).textKeyring2?.side).toBe("top");
+    const holes = measuredHoles(parts[2]);
+    expect(holes).toHaveLength(2);
+    expect(holes[1].x - holes[0].x).toBeGreaterThan(20);
+    // Each hole keeps its distance to the outline where it stands, so the two may differ a little in height.
+    expect(Math.abs(holes[0].z - holes[1].z)).toBeLessThan(3);
+
+    // Rings left on top of each other still go to the opposite side.
+    const crowded = textLayerShapes(source, DEFAULT_TEXT_LAYERS, [], { side: "top", diameter: 3 }, null, null, { side: "top", diameter: 3 });
+    expect(crowded[2].textKeyring2?.side).toBe("right");
+
+    // The MCP route takes two rings on one side when their shifts differ.
+    const box = { width: 60, depth: 20 };
+    const current = { keyring: null, keyring2: null };
+    expect(resolveLayerTextKeyrings({ keyring: { side: "top", along: -12 }, keyring2: { side: "top", along: 12 } }, current, box)).toEqual({
+      keyring: { side: "top", diameter: 3, along: -12 },
+      keyring2: { side: "top", diameter: 3, along: 12 },
+    });
+    expect(resolveLayerTextKeyrings({ keyring: { side: "top" }, keyring2: { side: "top" } }, current, box)).toHaveProperty("error");
+  });
+
+  it("puts two rings of one side to its two ends, and stops a ring before it touches the other (Discussion #2705)", () => {
+    const first: NameTagKeyring = { side: "top", diameter: 3 };
+    const second: NameTagKeyring = { side: "top", diameter: 3 };
+    expect(spreadSameSideKeyrings(first, second, 20, 20)).toEqual({ keyring: { side: "top", diameter: 3, along: -20 }, keyring2: { side: "top", diameter: 3, along: 20 } });
+    // Already apart: left as they are. Too narrow for two tabs: no answer.
+    const apart = { keyring: { side: "top" as const, diameter: 3, along: -10 }, keyring2: { side: "top" as const, diameter: 3, along: 10 } };
+    expect(spreadSameSideKeyrings(apart.keyring, apart.keyring2, 20, 20)).toEqual(apart);
+    expect(spreadSameSideKeyrings(first, second, 2, 2)).toBeNull();
+
+    // Moving the first ring towards the second stops at the tabs' width; past the limit it keeps its place.
+    const other: NameTagKeyring = { side: "top", diameter: 3, along: 12 };
+    expect(apartAlong({ side: "top", diameter: 3, along: 10 }, other, 20, 0)).toEqual({ side: "top", diameter: 3, along: 5.5 });
+    expect(apartAlong({ side: "top", diameter: 3, along: 4 }, other, 20, 0)).toEqual({ side: "top", diameter: 3, along: 4 });
+    expect(apartAlong({ side: "top", diameter: 3, along: 14 }, { ...other, along: 18 }, 20, 0)).toEqual({ side: "top", diameter: 3, along: 11.5 });
+    expect(apartAlong({ side: "top", diameter: 3, along: 18 }, { ...other, along: 14 }, 20, 0)).toEqual({ side: "top", diameter: 3 });
+    expect(apartAlong({ side: "left", diameter: 3 }, other, 20, 0)).toEqual({ side: "left", diameter: 3 });
   });
 
   it("reads back, saves and loads (.lyl), keeps Undo history and carries through Name list", async () => {

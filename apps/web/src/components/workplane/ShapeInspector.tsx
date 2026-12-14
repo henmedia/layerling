@@ -397,7 +397,7 @@ import { wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
 import { proportionsKeptOnce, withCenterKeptOnce, withProportionsKeptOnce } from "@/lib/keepProportions";
 import { textEdgeFootFloats, textHasFill } from "@/lib/textFill";
 import { TEXT_FILL_CHOICES, textFillChoice, textLineSettingsInView, textStrokeForChoice, textStrokeWider, type TextFillChoice } from "@/lib/textFillChoice";
-import { MAX_TEXT_LAYERS, MAX_TEXT_LAYER_GROW, MIN_TEXT_LAYER_HEIGHT, nameTagKeyringAlongLimit, namesFromList, type NameTagKeyring, type TagFlush, type TextLayer } from "@/lib/textLayers";
+import { apartAlong, MAX_TEXT_LAYERS, MAX_TEXT_LAYER_GROW, MIN_TEXT_LAYER_HEIGHT, nameTagKeyringAlongLimit, namesFromList, spreadSameSideKeyrings, type NameTagKeyring, type TagFlush, type TextLayer } from "@/lib/textLayers";
 import { DEFAULT_FLUSH_DEPTH, flushDepthFor, MAX_FLUSH_DEPTH, MIN_FLUSH_DEPTH, MIN_FLUSH_FLOOR } from "@/lib/flushLayers";
 import { iconKeyringAlongLimit } from "@/lib/sketchKeyring";
 import { DEFAULT_KEYRING_DIAMETER, curvedRadiusPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_KEYRING_DIAMETER, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, oppositeKeyringSide, TEXT_KEYRING_SIDES } from "@/lib/textGeometry";
@@ -10687,7 +10687,7 @@ function NameTagCard({
           />
           {keyring ? (
             <>
-              <RangeProperty id="keyringDiameter" label={t("nameTag.keyringDiameter")} value={keyring.diameter} min={MIN_KEYRING_DIAMETER} max={10} step={0.05} workspace={workspace} disabled={disabled} onChange={(diameter) => onLayerText({ keyring: { ...keyring, diameter } })} onInteractionActiveChange={onInteractionActiveChange} />
+              <RangeProperty id="keyringDiameter" label={t("nameTag.keyringDiameter")} value={keyring.diameter} min={MIN_KEYRING_DIAMETER} max={10} step={0.05} workspace={workspace} disabled={disabled} onChange={(diameter) => { const next = { ...keyring, diameter }; const apart = keyring2 && spreadSameSideKeyrings(next, keyring2, nameTagKeyringAlongLimit(source, layers, next), nameTagKeyringAlongLimit(source, layers, keyring2)); onLayerText({ keyring: next, ...(apart && apart.keyring2 !== keyring2 ? { keyring: apart.keyring, keyring2: apart.keyring2 } : {}) }); }} onInteractionActiveChange={onInteractionActiveChange} />
               <div className="name-tag-sides" role="radiogroup" aria-label={t("nameTag.keyringSide")}>
                 <span>{t("nameTag.keyringSide")}</span>
                 {TEXT_KEYRING_SIDES.map((side) => (
@@ -10699,6 +10699,8 @@ function NameTagCard({
                     className={!keyring.free && keyring.side === side ? "active" : ""}
                     disabled={disabled}
                     onClick={() => {
+                      // The side it has already: nothing to change, and a second ring beside it keeps its place (Discussion #2705).
+                      if (!keyring.free && keyring.side === side) return;
                       const moved2 = keyring2 && !keyring2.free && keyring2.side === side
                         ? { ...keyring2, side: !keyring.free ? keyring.side : oppositeKeyringSide(side) }
                         : undefined;
@@ -10713,7 +10715,7 @@ function NameTagCard({
                 </button>
               </div>
               {/* A hole fixed freely (#598) stands where it was put, not on a side. */}
-              {!keyring.free ? <KeyringAlongProperty keyring={keyring} limit={nameTagKeyringAlongLimit(source, layers, keyring)} workspace={workspace} disabled={disabled} onChange={(next) => onLayerText({ keyring: next })} onInteractionActiveChange={onInteractionActiveChange} /> : null}
+              {!keyring.free ? <KeyringAlongProperty keyring={keyring} limit={nameTagKeyringAlongLimit(source, layers, keyring)} workspace={workspace} disabled={disabled} onChange={(next) => onLayerText({ keyring: keyring2 ? apartAlong(next, keyring2, nameTagKeyringAlongLimit(source, layers, keyring), keyring.along ?? 0) : next })} onInteractionActiveChange={onInteractionActiveChange} /> : null}
               <ToggleProperty
                 label={t("nameTag.keyring2")}
                 value={Boolean(keyring2)}
@@ -10722,11 +10724,16 @@ function NameTagCard({
               />
               {keyring2 ? (
                 <>
-                  <RangeProperty id="keyring2Diameter" label={t("nameTag.keyringDiameter")} value={keyring2.diameter} min={MIN_KEYRING_DIAMETER} max={10} step={0.05} workspace={workspace} disabled={disabled} onChange={(diameter) => onLayerText({ keyring2: { ...keyring2, diameter } })} onInteractionActiveChange={onInteractionActiveChange} />
+                  <RangeProperty id="keyring2Diameter" label={t("nameTag.keyringDiameter")} value={keyring2.diameter} min={MIN_KEYRING_DIAMETER} max={10} step={0.05} workspace={workspace} disabled={disabled} onChange={(diameter) => { const next = { ...keyring2, diameter }; const apart = spreadSameSideKeyrings(keyring, next, nameTagKeyringAlongLimit(source, layers, keyring), nameTagKeyringAlongLimit(source, layers, next)); onLayerText(apart && apart.keyring2 !== next ? { keyring: apart.keyring, keyring2: apart.keyring2 } : { keyring2: next }); }} onInteractionActiveChange={onInteractionActiveChange} />
                   <div className="name-tag-sides" role="radiogroup" aria-label={t("nameTag.keyringSide")}>
                     <span>{t("nameTag.keyringSide")}</span>
                     {TEXT_KEYRING_SIDES.map((side) => {
-                      const taken = !keyring.free && keyring.side === side;
+                      const next: NameTagKeyring = { side, diameter: keyring2.diameter };
+                      // Both rings on one side: the first goes to the start of it, the second to the end, when the tabs fit side by side (Discussion #2705).
+                      const apart = !keyring.free && keyring.side === side
+                        ? spreadSameSideKeyrings(keyring, next, nameTagKeyringAlongLimit(source, layers, keyring), nameTagKeyringAlongLimit(source, layers, next))
+                        : undefined;
+                      const taken = !keyring.free && keyring.side === side && !apart;
                       return (
                         <button
                           key={side}
@@ -10735,14 +10742,14 @@ function NameTagCard({
                           aria-checked={!keyring2.free && keyring2.side === side}
                           className={!keyring2.free && keyring2.side === side ? "active" : ""}
                           disabled={disabled || taken}
-                          onClick={() => onLayerText({ keyring2: { side, diameter: keyring2.diameter } })}
+                          onClick={() => onLayerText(apart ? { keyring: apart.keyring, keyring2: apart.keyring2 } : { keyring2: next })}
                         >
                           {t(`nameTag.side.${side}`)}
                         </button>
                       );
                     })}
                   </div>
-                  {!keyring2.free ? <KeyringAlongProperty id="keyring2Along" keyring={keyring2} limit={nameTagKeyringAlongLimit(source, layers, keyring2)} workspace={workspace} disabled={disabled} onChange={(next) => onLayerText({ keyring2: next })} onInteractionActiveChange={onInteractionActiveChange} /> : null}
+                  {!keyring2.free ? <KeyringAlongProperty id="keyring2Along" keyring={keyring2} limit={nameTagKeyringAlongLimit(source, layers, keyring2)} workspace={workspace} disabled={disabled} onChange={(next) => onLayerText({ keyring2: apartAlong(next, keyring, nameTagKeyringAlongLimit(source, layers, keyring2), keyring2.along ?? 0) })} onInteractionActiveChange={onInteractionActiveChange} /> : null}
                 </>
               ) : null}
             </>

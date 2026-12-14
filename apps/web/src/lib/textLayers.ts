@@ -160,18 +160,67 @@ export function placedKeyring(keyring: KeyringArgument | null, box: { width: num
   return { side: "left", diameter: keyring.diameter, free: freeKeyringAt({ x: at.x, z: at.z }, box, angle, length) };
 }
 
+/** A ring's shift along its side as the tag builds it: kept within the bottom layer's side (#671). */
+function keyringAlongOf(letters: WorkplaneShape, layers: readonly TextLayer[], keyring: NameTagKeyring) {
+  const bottom = layers[layers.length - 1];
+  const extent = bottom ? textFillExtent({ textStroke: growStroke(bottom.grow, bottom.join) }) : 0;
+  const across = (keyring.side === "top" ? letters.width ?? 0 : letters.depth ?? 0) + 2 * extent;
+  return clampedAlong(keyring.along, keyringAlongLimit(across, keyring.diameter));
+}
+
 /**
  * Whether two key rings on the same name tag would sit on the same side or the exact same free spot (Discussion #2690).
+ * Two rings may share a side when their tabs keep apart along it (Discussion #2705): the shifts differ by at
+ * least the two tabs' half widths together, so a tag hangs level from both ends of its top.
  */
 export function keyringsConflict(first: NameTagKeyring | null | undefined, second: NameTagKeyring | null | undefined, box?: { width: number; depth: number }): boolean {
   if (!first || !second) return false;
-  if (!first.free && !second.free) return first.side === second.side;
+  if (!first.free && !second.free) {
+    if (first.side !== second.side) return false;
+    const apart = Math.abs((first.along ?? 0) - (second.along ?? 0));
+    return apart < keyringEarRadius(first.diameter) + keyringEarRadius(second.diameter) - 1e-6;
+  }
   if (first.free && second.free && box) {
     const a = freeKeyringCenter(first.free, box);
     const b = freeKeyringCenter(second.free, box);
     return Math.hypot(a.x - b.x, a.z - b.z) < 0.5;
   }
   return false;
+}
+
+/**
+ * Puts two rings of the same side apart (Discussion #2705): the first to the start of the side, the second to its
+ * end, as far as each tab can go, unless they keep apart already. Null when the tabs do not fit side by side.
+ */
+export function spreadSameSideKeyrings(first: NameTagKeyring, second: NameTagKeyring, firstLimit: number, secondLimit: number): { keyring: NameTagKeyring; keyring2: NameTagKeyring } | null {
+  if (!keyringsConflict(first, second)) return { keyring: first, keyring2: second };
+  const need = keyringEarRadius(first.diameter) + keyringEarRadius(second.diameter);
+  if (firstLimit + secondLimit < need - 1e-6) return null;
+  const { along: _a1, ...plainFirst } = first;
+  const { along: _a2, ...plainSecond } = second;
+  const shift1 = -firstLimit;
+  const shift2 = secondLimit;
+  const round3 = (value: number) => Math.round(value * 1000) / 1000;
+  return {
+    keyring: shift1 ? { ...plainFirst, along: round3(shift1) } : plainFirst,
+    keyring2: shift2 ? { ...plainSecond, along: round3(shift2) } : plainSecond,
+  };
+}
+
+/**
+ * A ring moved along a side it shares with the other ring stops where the tabs would touch (Discussion #2705):
+ * it keeps to its side of the other ring, and a move that cannot be made keeps the old shift.
+ */
+export function apartAlong(moved: NameTagKeyring, other: NameTagKeyring, limit: number, previousAlong: number): NameTagKeyring {
+  if (moved.free || other.free || moved.side !== other.side) return moved;
+  const need = keyringEarRadius(moved.diameter) + keyringEarRadius(other.diameter);
+  const at = other.along ?? 0;
+  const along = moved.along ?? 0;
+  if (Math.abs(along - at) >= need - 1e-6) return moved;
+  const target = at + (along !== at ? Math.sign(along - at) : previousAlong >= at ? 1 : -1) * need;
+  const shift = Math.abs(target) <= limit + 1e-6 ? Math.round(target * 1000) / 1000 : previousAlong;
+  const { along: _along, ...rest } = moved;
+  return shift ? { ...rest, along: shift } : rest;
 }
 
 /**
@@ -195,7 +244,7 @@ export function resolveLayerTextKeyrings(
     return { keyring: null, keyring2: null };
   }
   const keyring2 = keyring2Argument ? placedKeyring(keyring2Argument.keyring, box) : current.keyring2;
-  if (keyringsConflict(keyring, keyring2, box)) return { error: "keyring2 cannot be on the same side or place as keyring" };
+  if (keyringsConflict(keyring, keyring2, box)) return { error: "keyring2 cannot be on the same side or place as keyring unless their along shifts keep the tabs apart" };
   return { keyring, keyring2 };
 }
 
@@ -358,11 +407,13 @@ export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLay
   // The stack grows along the letters' own up, so a tag on a side face stands out of it (#696).
   const foot = footOf(letters);
   const up = upOf(letters);
-  // Curved text has no key ring hole. A second side ring never shares the first ring's side (Discussion #2690).
+  // Curved text has no key ring hole. A second side ring shares the first ring's side only where the tabs keep
+  // apart along it (Discussions #2690, #2705); else it goes to the opposite side.
   const firstKeyring = letters.textCurved ? null : keyring;
   const secondKeyring = letters.textCurved || !keyring2
     ? null
     : firstKeyring && !firstKeyring.free && !keyring2.free && firstKeyring.side === keyring2.side
+      && keyringsConflict({ ...firstKeyring, along: keyringAlongOf(letters, layers, firstKeyring) }, { ...keyring2, along: keyringAlongOf(letters, layers, keyring2) })
       ? { ...keyring2, side: oppositeKeyringSide(firstKeyring.side) }
       : keyring2;
   const keyrings = layerKeyrings(letters, layers, firstKeyring);
