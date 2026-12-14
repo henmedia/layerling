@@ -7,6 +7,20 @@ import { lidForSolid, normalizeLidOptions } from "@/lib/lidTool";
  * where the divider does, so they hung from the lip's ends in the air over the plate. They stand on the plate now.
  */
 
+/** A pot widening upwards by `slope` mm of radius per mm of height (1.07: about 47 degrees from the vertical). */
+async function taperedPotLid(slope: number) {
+  const kernel = await Module();
+  kernel.setup();
+  const top = 100;
+  const bottom = top - 30 * slope;
+  const standing = (solid: import("manifold-3d").Manifold) => solid.rotate([-90, 0, 0]);
+  const outer = standing(kernel.Manifold.cylinder(30, bottom, top, 96));
+  const inner = standing(kernel.Manifold.cylinder(32, bottom + 2 * slope - 2, top + 2 * slope - 2 + 0, 96)).translate([0, 2, 0]);
+  const result = lidForSolid(kernel, outer.subtract(inner), normalizeLidOptions({ type: "plug" }));
+  if ("error" in result) throw new Error(JSON.stringify(result.error));
+  return result.lid as import("manifold-3d").Manifold;
+}
+
 async function lidOf(dividerDrop: number | null) {
   const kernel = await Module();
   kernel.setup();
@@ -49,5 +63,16 @@ describe("lid guide ribs for lowered dividers (#2682)", () => {
     for (const height of [2.1, 3, 3.9, 4.6]) expect(areaAt(lowered.lid, height)).toBeGreaterThan(areaAt(plain.lid, height) + 50);
     // A lid for a box without dividers is as it was.
     expect(areaAt(plain.lid, 2.5)).toBeCloseTo(areaAt(plain.lid, 5.3), 6);
+  });
+
+  it("leaves the lip of a smoothly leaning pot as it was: no column over a wall that only leans", { timeout: 60_000 }, async () => {
+    for (const slope of [0.6, 1.07, 2]) {
+      const lid = await taperedPotLid(slope);
+      const heights = [2.1, 2.6, 3.1, 3.6, 4.1, 4.6, 5.1, 5.6];
+      const areas = heights.map((height) => areaAt(lid, height));
+      for (let index = 1; index < areas.length; index += 1) {
+        expect(Math.abs(areas[index] - areas[index - 1]), `slope ${slope}, ${heights[index]}: ${areas.map((a) => a.toFixed(1)).join(" ")}`).toBeLessThan(0.1 * areas[index - 1] + 1);
+      }
+    }
   });
 });

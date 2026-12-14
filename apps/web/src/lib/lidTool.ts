@@ -4276,17 +4276,20 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
      */
     const raiseHangingRibs = (shell: ManifoldSolid, heights: number[]) => {
       if (heights.length < 2 || top - rim < 1e-3) return shell;
-      let above = keep(created, shell.slice((rim + top) / 2));
+      let aboveZ = (rim + top) / 2;
+      let above = keep(created, shell.slice(aboveZ));
       const columns: ManifoldSolid[] = [];
       for (let index = 1; index < heights.length; index += 1) {
-        const upper = heights[index - 1];
-        const lower = heights[index];
-        const here = keep(created, shell.slice((upper + lower) / 2));
-        const reach = LEAN_MAX_SLOPE * (upper - lower) + LEAN_MIN;
+        const hereZ = (heights[index - 1] + heights[index]) / 2;
+        const here = keep(created, shell.slice(hereZ));
+        // The two sections lie as far apart as they do (the levels are not even where the lip's middle was added), and a
+        // leaning wall reaches that far times LEAN_MAX_SLOPE between them.
+        const reach = LEAN_MAX_SLOPE * (aboveZ - hereZ) + LEAN_MIN;
         const hanging = keep(created, here.subtract(keep(created, above.offset(reach, "Round", 2, 48))));
         // Grown back over the rib where it comes within reach of the wall above, so the column has no step at its ends.
-        if (hanging.area() > MIN_HANGING_RIB_AREA) columns.push(prism(keep(created, keep(created, hanging.offset(reach, "Round", 2, 48)).intersect(here)), lower, top));
+        if (hanging.area() > MIN_HANGING_RIB_AREA) columns.push(prism(keep(created, keep(created, hanging.offset(reach, "Round", 2, 48)).intersect(here)), heights[index], top));
         above = here;
+        aboveZ = hereZ;
       }
       return columns.length ? keep(created, runtime.Manifold.union([shell, ...columns])) : shell;
     };
