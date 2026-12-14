@@ -10238,7 +10238,7 @@ function LogoLayerRow({ color, label, open, disabled, onToggle, onColor, onInter
  * A name tag's logo (Discussion #2604): closed while there is none. A file (SVG, or a picture traced as for the icon
  * tag) puts it beside the letters; its place and size, another file or none. Its colour is its row in the layers.
  */
-function NameTagLogoFields({ logo, workspace, disabled, onChange, onInteractionActiveChange }: {
+export function NameTagLogoFields({ logo, workspace, disabled, onChange, onInteractionActiveChange }: {
   logo: TextLogo | undefined;
   workspace: WorkplaneWorkspaceSettings;
   disabled: boolean;
@@ -10249,16 +10249,29 @@ function NameTagLogoFields({ logo, workspace, disabled, onChange, onInteractionA
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  const requestId = useRef(0);
+  useEffect(() => () => {
+    requestId.current += 1;
+  }, []);
   const read = (file: File) => {
+    const token = ++requestId.current;
     setBusy(true);
     setError("");
     (async () => {
       const source = await iconSourceFromFile(file);
+      if (requestId.current !== token) return;
       const { textLogoFromSvg } = await import("@/lib/editorTextTags");
-      onChange(await textLogoFromSvg(source.name, source.svg, Boolean(source.picture), logo));
+      const next = await textLogoFromSvg(source.name, source.svg, Boolean(source.picture), logo);
+      if (requestId.current !== token) return;
+      onChange(next);
     })()
-      .catch((reason) => setError(reason instanceof Error ? localizedError(reason.message) : String(reason)))
-      .finally(() => setBusy(false));
+      .catch((reason) => {
+        if (requestId.current !== token) return;
+        setError(reason instanceof Error ? localizedError(reason.message) : String(reason));
+      })
+      .finally(() => {
+        if (requestId.current === token) setBusy(false);
+      });
   };
   return (
     <div className="name-tag-logo" data-testid="name-tag-logo">
@@ -11512,7 +11525,7 @@ function VaseAssembly({ shape, disabled, report, onAssemble }: { shape: Workplan
  * vase's property list (ids "vasePattern." and "vasePatternMore."); only the tiles, the leaf board and the picture's
  * button are drawn here.
  */
-function VasePatternCard({
+export function VasePatternCard({
   shape,
   rows,
   workspace,
@@ -11533,7 +11546,15 @@ function VasePatternCard({
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const pictureInput = useRef<HTMLInputElement>(null);
+  const pictureRequestId = useRef(0);
   const [pictureError, setPictureError] = useState("");
+  useEffect(() => {
+    pictureRequestId.current += 1;
+    setPictureError("");
+    return () => {
+      pictureRequestId.current += 1;
+    };
+  }, [shape.id]);
   const vase = normalizeVaseSettings(shape.vase);
   const width = shape.width ?? shape.size;
   const depth = shape.depth ?? shape.size;
@@ -11542,13 +11563,16 @@ function VasePatternCard({
   // the place of a text's picture, so the text goes.
   const loadPicture = async (file: File | undefined) => {
     if (!file) return;
+    const token = ++pictureRequestId.current;
     try {
       const own = await surfaceImageFromFile(file);
+      if (pictureRequestId.current !== token) return;
       const picture = normalizeOwnPicture({ width: own.width, height: own.height, data: own.data });
       if (!picture) throw new Error("no picture");
       setPictureError("");
       setVase({ patternImage: picture, patternText: "" });
     } catch (error) {
+      if (pictureRequestId.current !== token) return;
       setPictureError(t("status.surfaceImageFailed", { error: error instanceof Error ? error.message : String(error) }));
     }
   };
@@ -11856,14 +11880,25 @@ export function SurfaceTextureCard({
   const inSpace = grain || wrinkle;
   const image = settings.pattern === "image";
   const imageInput = useRef<HTMLInputElement>(null);
+  const imageRequestId = useRef(0);
   const [imageError, setImageError] = useState("");
+  useEffect(() => {
+    imageRequestId.current += 1;
+    setImageError("");
+    return () => {
+      imageRequestId.current += 1;
+    };
+  }, [shape.id, shownLayer]);
   const loadImage = async (file: File | undefined) => {
     if (!file) return;
+    const token = ++imageRequestId.current;
     try {
       const imageOwn = await surfaceImageFromFile(file);
+      if (imageRequestId.current !== token) return;
       setImageError("");
       set({ image: "own", imageOwn, tileHeight: 0 });
     } catch (error) {
+      if (imageRequestId.current !== token) return;
       setImageError(t("status.surfaceImageFailed", { error: error instanceof Error ? error.message : String(error) }));
     }
   };
