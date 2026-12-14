@@ -13,7 +13,7 @@ export type RegularPolygonBounds = {
 };
 
 function regularPolygonBounds(sides: number, angleOffset = 0): RegularPolygonBounds {
-  const count = Math.max(3, Math.round(sides));
+  const count = Math.max(3, Math.round(Number.isFinite(sides) ? sides : 6));
   let minX = Number.POSITIVE_INFINITY;
   let maxX = Number.NEGATIVE_INFINITY;
   let minZ = Number.POSITIVE_INFINITY;

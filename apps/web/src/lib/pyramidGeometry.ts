@@ -51,9 +51,11 @@ export function createPyramidGeometry(
 ) {
   const count = Math.max(3, Math.round(Number.isFinite(sides) ? sides : 4));
   const safeHeight = Math.max(0.01, Number.isFinite(height) ? height : 10);
-  const base = outline(count, Math.max(0.01, width), Math.max(0.01, depth));
-  const cappedTopWidth = normalizePyramidTop(topWidth, width);
-  const cappedTopDepth = normalizePyramidTop(topDepth, depth);
+  const safeWidth = Math.max(0.01, Number.isFinite(width) ? width : 10);
+  const safeDepth = Math.max(0.01, Number.isFinite(depth) ? depth : 10);
+  const base = outline(count, safeWidth, safeDepth);
+  const cappedTopWidth = normalizePyramidTop(topWidth, safeWidth);
+  const cappedTopDepth = normalizePyramidTop(topDepth, safeDepth);
   const pointed = cappedTopWidth <= 0 || cappedTopDepth <= 0;
   const top = pointed ? null : outline(count, cappedTopWidth, cappedTopDepth);
 

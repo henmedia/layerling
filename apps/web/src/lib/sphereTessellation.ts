@@ -1,7 +1,7 @@
 export const DEFAULT_SPHERE_STEPS = 24;
 
 export function sphereTessellation(steps = DEFAULT_SPHERE_STEPS) {
-  const normalizedSteps = Math.max(6, Math.round(steps));
+  const normalizedSteps = Math.max(6, Math.round(Number.isFinite(steps) ? steps : DEFAULT_SPHERE_STEPS));
 
   return {
     widthSegments: Math.max(8, normalizedSteps * 2),

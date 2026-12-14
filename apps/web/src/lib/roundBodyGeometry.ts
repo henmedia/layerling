@@ -14,35 +14,42 @@ function clampNumber(value: number, min: number, max: number) {
 }
 
 export function createBooleanRoundRoofGeometry(width: number, height: number, depth: number, sides = 64) {
-  const radius = width / 2;
-  const segments = Math.max(4, Math.round(sides));
+  const safeWidth = Math.max(0.001, Number.isFinite(width) ? width : 0.001);
+  const safeHeight = Math.max(0.001, Number.isFinite(height) ? height : 0.001);
+  const safeDepth = Math.max(0.001, Number.isFinite(depth) ? depth : 0.001);
+  const radius = safeWidth / 2;
+  const segments = Math.max(4, Math.round(Number.isFinite(sides) ? sides : 64));
   const shape = new THREE.Shape();
   shape.moveTo(-radius, 0);
   shape.absarc(0, 0, radius, Math.PI, 0, true);
   shape.lineTo(-radius, 0);
   shape.closePath();
 
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, steps: 1, curveSegments: segments });
-  geometry.translate(0, 0, -depth / 2);
-  geometry.scale(1, height / Math.max(0.001, radius), 1);
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: safeDepth, bevelEnabled: false, steps: 1, curveSegments: segments });
+  geometry.translate(0, 0, -safeDepth / 2);
+  geometry.scale(1, safeHeight / Math.max(0.001, radius), 1);
   return geometry;
 }
 
 export function createBooleanHalfSphereGeometry(width: number, height: number, depth: number, steps = 32) {
-  const lon = Math.max(8, Math.round(steps) * 2);
-  const lat = Math.max(4, Math.round(steps / 2));
-  const rx = width / 2;
-  const rz = depth / 2;
+  const safeWidth = Math.max(0.001, Number.isFinite(width) ? width : 0.001);
+  const safeHeight = Math.max(0.001, Number.isFinite(height) ? height : 0.001);
+  const safeDepth = Math.max(0.001, Number.isFinite(depth) ? depth : 0.001);
+  const safeSteps = Number.isFinite(steps) ? steps : 32;
+  const lon = Math.max(8, Math.round(safeSteps) * 2);
+  const lat = Math.max(4, Math.round(safeSteps / 2));
+  const rx = safeWidth / 2;
+  const rz = safeDepth / 2;
   const positions: number[] = [];
   const point = (latIndex: number, lonIndex: number): Vec3 => {
     const theta = (latIndex / lat) * (Math.PI / 2);
     const phi = ((lonIndex % lon) / lon) * Math.PI * 2;
     const ring = Math.sin(theta);
-    return [Math.cos(phi) * rx * ring, Math.cos(theta) * height, Math.sin(phi) * rz * ring];
+    return [Math.cos(phi) * rx * ring, Math.cos(theta) * safeHeight, Math.sin(phi) * rz * ring];
   };
   const addTri = (a: Vec3, b: Vec3, c: Vec3) => positions.push(...a, ...b, ...c);
 
-  const top: Vec3 = [0, height, 0];
+  const top: Vec3 = [0, safeHeight, 0];
   for (let xStep = 0; xStep < lon; xStep += 1) {
     addTri(top, point(1, xStep + 1), point(1, xStep));
   }
@@ -139,15 +146,16 @@ export function createParaboloidGeometry(width: number, height: number, depth: n
 }
 
 export function createBooleanHollowCylinderGeometry(width: number, height: number, depth: number, thickness: number, segments = 96) {
-  const outerX = Math.max(0.02, width / 2);
-  const outerZ = Math.max(0.02, depth / 2);
+  const safeHeight = Math.max(0.001, Number.isFinite(height) ? height : 0.001);
+  const outerX = Math.max(0.02, (Number.isFinite(width) ? width : 0.04) / 2);
+  const outerZ = Math.max(0.02, (Number.isFinite(depth) ? depth : 0.04) / 2);
   const minOuter = Math.min(outerX, outerZ);
   const minWall = Math.min(0.1, minOuter * 0.5);
   const minInner = Math.min(0.1, minOuter * 0.5);
-  const safeThickness = clampNumber(thickness, minWall, Math.max(minWall, minOuter - minInner));
+  const safeThickness = clampNumber(Number.isFinite(thickness) ? thickness : minWall, minWall, Math.max(minWall, minOuter - minInner));
   const innerX = Math.max(minInner, outerX - safeThickness);
   const innerZ = Math.max(minInner, outerZ - safeThickness);
-  const count = Math.max(12, Math.round(segments));
+  const count = Math.max(12, Math.round(Number.isFinite(segments) ? segments : 96));
   const positions: number[] = [];
   const point = (rx: number, rz: number, y: number, index: number): Vec3 => {
     const angle = (index / count) * Math.PI * 2;
@@ -163,12 +171,12 @@ export function createBooleanHollowCylinderGeometry(width: number, height: numbe
     const next = index + 1;
     const ob0 = point(outerX, outerZ, 0, index);
     const ob1 = point(outerX, outerZ, 0, next);
-    const ot0 = point(outerX, outerZ, height, index);
-    const ot1 = point(outerX, outerZ, height, next);
+    const ot0 = point(outerX, outerZ, safeHeight, index);
+    const ot1 = point(outerX, outerZ, safeHeight, next);
     const ib0 = point(innerX, innerZ, 0, index);
     const ib1 = point(innerX, innerZ, 0, next);
-    const it0 = point(innerX, innerZ, height, index);
-    const it1 = point(innerX, innerZ, height, next);
+    const it0 = point(innerX, innerZ, safeHeight, index);
+    const it1 = point(innerX, innerZ, safeHeight, next);
 
     addQuad(ob0, ot0, ot1, ob1);
     addQuad(ib1, it1, it0, ib0);
@@ -178,5 +186,6 @@ export function createBooleanHollowCylinderGeometry(width: number, height: numbe
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.computeVertexNormals();
   return geometry;
 }

@@ -10,7 +10,7 @@ import { polygonFlatAngle, regularPolygonFootprintScale } from "@/lib/regularPol
 const STEPS_PER_TURN = 96;
 
 function sideCount(sides: number | undefined) {
-  return Math.max(3, Math.round(sides ?? 6));
+  return Math.max(3, Math.round(typeof sides === "number" && Number.isFinite(sides) ? sides : 6));
 }
 
 /** The corners of the polygon in its frame, as the plain polygon has them: x along the width, y along the depth. */

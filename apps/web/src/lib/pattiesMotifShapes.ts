@@ -179,7 +179,15 @@ const READY = new Map<PattiesMotif, MotifPoint[][]>();
 /** The outlines of a motif, counter-clockwise inside the circle of radius 1. One's own that is missing is the heart. */
 export function pattiesMotifOutlines(motif: PattiesMotif, own: readonly (readonly number[])[] | undefined): MotifPoint[][] {
   if (motif === "custom" && own?.length) {
-    return own.map((loop) => Array.from({ length: loop.length / 2 }, (_, i) => ({ x: loop[i * 2], y: loop[i * 2 + 1] })));
+    return own.map((loop) => {
+      const points = Array.from({ length: Math.floor(loop.length / 2) }, (_, i) => ({ x: loop[i * 2], y: loop[i * 2 + 1] }));
+      let area = 0;
+      for (let i = 0; i < points.length; i += 1) {
+        const a = points[i], b = points[(i + 1) % points.length];
+        area += a.x * b.y - b.x * a.y;
+      }
+      return area < 0 ? points.reverse() : points;
+    });
   }
   const name = motif === "custom" ? DEFAULT_PATTIES_MOTIF : motif;
   let loops = READY.get(name);

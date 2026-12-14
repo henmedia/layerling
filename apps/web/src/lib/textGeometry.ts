@@ -1062,7 +1062,7 @@ export function createTextGeometry(shape: WorkplaneShape): THREE.BufferGeometry 
   const geometry = new THREE.ExtrudeGeometry(straightTextShapes(shape, LAYOUT_SIZE), textOptions(shape, LAYOUT_SIZE));
   geometry.computeBoundingBox();
   const box = geometry.boundingBox;
-  if (box) {
+  if (box && !box.isEmpty()) {
     const textWidth = Math.max(1, box.max.x - box.min.x);
     const textDepth = Math.max(1, box.max.y - box.min.y);
     // Beside a logo (Discussion #2604) the letters fit their part of the box; a tag with a logo is drawn through the
@@ -1075,7 +1075,7 @@ export function createTextGeometry(shape: WorkplaneShape): THREE.BufferGeometry 
   geometry.rotateX(-Math.PI / 2);
   geometry.computeBoundingBox();
   const rotatedBox = geometry.boundingBox;
-  if (rotatedBox) {
+  if (rotatedBox && !rotatedBox.isEmpty()) {
     const offset = textLetterOffset(shape);
     const beside = textLogoSplit(textLogoOf(shape), textLetterBox(shape)).lettersMiddle;
     const middle = { x: offset.x + beside.x, z: offset.z + beside.z };
