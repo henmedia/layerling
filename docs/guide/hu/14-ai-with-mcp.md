@@ -79,7 +79,7 @@ Az egyes kliensek részletes leírása a [GitHubon lévő README-ben](https://gi
 
 Egy magad üzemeltetett példány megengedheti, hogy egy MI-kliens a hálózaton keresztül vezérelje a nyitott szerkesztőit. Ez alapból ki van kapcsolva, mert aki vezérelheti a hidat, az olvashatja és módosíthatja a nyitott terveket. A szerveren állítsd a `LAYERLING_MCP_REMOTE` értékét `true`-ra, a `LAYERLING_MCP_TOKEN` értékét pedig egy legalább 16 karakteres titokra (a Docker-image-nél a compose fájl `environment:` részében; nem kell újraépíteni). Nyiss meg egy szerkesztőlapot ezen a példányon, és tartsd nyitva, az MCP-kliensnek pedig add meg a címet és ugyanazt a tokent: `LAYERLING_URL=http://nas:3000` és `LAYERLING_MCP_TOKEN=<a token>`.
 
-Csak egy tokennel rendelkező kliens sorolhatja fel vagy vezérelheti a szerkesztőket. A szerkesztőoldalaknak nem kell token, de csak olyan címen vagy néven számítanak, amelyet kizárólag a saját hálózatod használhat (IP-cím, pont nélküli név, vagy `.local` vagy `.lan` végződésű név); egy fordított proxy mögötti valódi domain a `LAYERLING_MCP_ALLOWED_HOSTS` értékébe kerül. Megbízható hálózaton használd, azon túl pedig HTTPS-sel. A részletek a README-ben vannak.
+Csak egy tokennel rendelkező kliens sorolhatja fel vagy vezérelheti a szerkesztőket. A szerkesztőoldalaknak nem kell token, de csak olyan címen vagy néven számítanak, amelyet kizárólag a saját hálózatod használhat (IP-cím, pont nélküli név, vagy `.local`, `.lan`, `.home`, `.internal`, `.localdomain`, `.home.arpa` vagy `.localhost` végződésű név); egy fordított proxy mögötti valódi domain a `LAYERLING_MCP_ALLOWED_HOSTS` értékébe kerül. Megbízható hálózaton használd, azon túl pedig HTTPS-sel. A részletek a README-ben vannak.
 
 ## Mit tud az MI
 
@@ -112,10 +112,10 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_magnet_pocket` | kivág egy fészket egy kerek mágnesnek (2 × 1 és 12 × 3 mm között vagy saját méret) alatta keskenyebb ragasztóüreggel egy sík lapba vagy egy henger vagy cső külső falába, ugyanazzal az ellenőrzéssel, és ugyanazt a fészket szemben az ott érintkező alkatrészbe; mindegyik az alkatrészével csoportosított lyuk marad |
 | `layerling_sweep_sketch` | téglalap vagy kör keresztmetszetet húz végig egy pontokból álló pályán egyetlen pontos testként; zárt pálya gyűrűt ad |
 | `layerling_push_face` | kihúz egy sík lapot, vagy zsebet vág bele, vagy egy test több lapját egyszerre (`targetFaces`), a lap szélétől mért távolsággal és sarokrádiusszal; az új rész a testtel csoportosított vázlattest |
-| `layerling_paint` | többszínű nyomtatáshoz saját színekkel festi egy test részeit (Festés): lap kitöltése az éles élekig, kerek folt vagy sík nézetben rajzolt lasszó; radírozás, mindent levesz; a testtel mentődik, és a 3MF-be festett lapokként kerül |
+| `layerling_paint` | többszínű nyomtatáshoz saját színekkel festi egy test részeit (Festés): lap kitöltése az éles élekig, kerek folt, ecsetvonás egy pálya mentén, vízszintes sáv egy magasságban, sík nézetben rajzolt lasszó, vagy apró kóbor foltok kitöltése; radírozás, mindent levesz; a testtel mentődik, és a 3MF-be festett lapokként kerül |
 | `layerling_support_rib` | vékony támasztóbordát állít egy élére döntve nyomtatott alkatrész alsó lapja alá, egy réteg magas hidakkal (Támasztóborda) |
 | `layerling_stencil_bridges` | az átvágott szövegű lemez kieső részeit a lemezzel csoportosított, megadott szélességű és magasságú hidakkal tartja meg (Sablonhidak) |
-| `layerling_mate_faces` | egy objektum lapját egy másik lapjához illeszti, laptól lapig vagy egy síkba |
+| `layerling_mate_faces` | egy objektum lapját egy másik lapjához illeszti, laptól lapig vagy egy síkba, két kerek lapot egy tengelyre tesz, vagy egy pontot (vagy legfeljebb három pontpárt) célpontokra mozgat |
 | `layerling_open_group` | megnyit egy csoportot, hogy a részei egyenként módosíthatók legyenek, egy nyitott csoporton belüli csoportot is |
 | `layerling_close_group` | újra bezárja („Kész”) vagy megszakítja |
 | `layerling_add_to_group` | különálló objektumokat tesz egy csoportba annak megnyitása nélkül |
@@ -125,12 +125,12 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_boolean_cut` | tömör testeket vág lyukakkal |
 | `layerling_intersect_objects` | csak azt tartja meg, ami az objektumokban közös (Metszet) |
 | `layerling_hull_objects` | egyetlen domború testbe burkolja az objektumokat, mintha zsugorfóliába csomagolnák (Burok) |
-| `layerling_cookie_cutter` | makes a cookie cutter from the objects: a wall and a rim round the outline (Cookie cutter) |
-| `layerling_flexi_joints` | cuts a flat body into links with joints printed in place that swing to the sides (Flexi joints) |
-| `layerling_make_lid` | makes a lid for a body open at the top: pushed in, over the top or flat, with the fit you choose and magnets if you like (Lid) |
-| `layerling_make_mold` | makes a mold or a die from a master: a two-part mold to cast in, a silicone pour box, an open mold, or a stamp and die for sheet (Mold & die) |
-| `layerling_make_cable_channel` | runs a round channel for a cable through a body from an entry to an exit, finding the way itself with gentle bends (Cable channel) |
-| `layerling_loft_sketches` | joins two sketch bodies into a loft from one outline to the other (Loft sketches) |
+| `layerling_cookie_cutter` | sütiszaggatót készít az objektumokból: vágóéles falat és peremet a tükrözött körvonal körül (Sütiszaggató) |
+| `layerling_flexi_joints` | lapos testet helyben nyomtatott csuklókkal láncszemekre vág, amelyek oldalra lengenek vagy fel-le hajlanak (Flexi csuklók) |
+| `layerling_make_lid` | fedelet készít egy felül nyitott testhez: benyomós, ráhúzható vagy lapos, választható illesztéssel és igény szerint mágnesekkel (Fedél) |
+| `layerling_make_mold` | öntőformát vagy matricát készít egy mestermintából: kétfeles öntőforma (négy részben is, az illesztésen át öntve, kanócfurattal), szilikonöntő keret, vékony szilikon bőrforma héjjal, magos forma edényhez, két tálca a formafelek öntéséhez, nyitott forma, vagy bélyeg és matrica lemezhez; megmondja, mit kell összekeverni (Öntőforma és matrica) |
+| `layerling_make_cable_channel` | kerek kábelcsatornát vezet át egy testen a belépéstől a kilépésig, lágy ívekkel magától megtalálva az utat (Kábelcsatorna) |
+| `layerling_loft_sketches` | két vázlattestet átmenetté köt össze az egyik körvonaltól a másikig (Átmenet vázlatok között) |
 | `layerling_separate_parts` | egy alakzatot a különálló részeire bont, a vázlattestet körvonalanként egy testre |
 | `layerling_split_objects` | tömör testeket vagy lyukakat vág ketté egy síkkal |
 | `layerling_list_edges` | felsorolja egy objektum valódi CAD-éleit |

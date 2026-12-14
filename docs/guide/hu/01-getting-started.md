@@ -25,7 +25,7 @@ A terveid később előnézeti képpel jelennek meg a kezdőlapon. A böngésző
 - **Balra** van a nézetsáv, fölötte a nézetkocka. Ezekkel mozogsz a jelenetben, bővebben a [Nézet és munkasík](chapter:view-and-workplane) fejezetben.
 - **A nézetsáv mellett** nyílik meg az **objektumlista** ([[Ctrl]]+[[Shift]]+[[O]]) a terv összes alakzatával. Bővebben a [Kijelölés és elrendezés](chapter:select-and-arrange) fejezetben.
 - **A nézet bal felső részén** jelenik meg az **állapotüzenet**, ha a layerlingnek mondanivalója van, például hogy mit vár tőled egy eszköz. Ha nincs mit mondani, nincs ott. Egy lépés, például egyesítés után röviden elmondja, mi történt, és felajánlja a(z) {{ui:shortcuts.undo}} lehetőséget; a beállításokban a(z) {{ui:workspace.showStepNotices}} kikapcsolja ezeket az üzeneteket.
-- Az **eszközablakok** a munkasík fölött nyílnak meg, amikor elindítasz egy eszközt, például: {{ui:editor.tool.fillet}}, {{ui:editor.tool.array}} vagy {{ui:editor.tool.hollow}}. A címsoruknál fogva félrehúzhatod őket, ha eltakarnak valamit.
+- Az **eszközablakok** a munkasík fölött nyílnak meg, amikor elindítasz egy eszközt, például lekerekítést, mintát vagy kiüregelést. A címsoruknál fogva félrehúzhatod őket, ha eltakarnak valamit.
 - **Legfelül** váltasz a {{ui:editor.modeGeometry}} és a {{ui:editor.modeSketch}} között, itt nevezed át a tervet, és itt választod ki a nyelvet és a színsémát.
 
 ## A munkaterület körüli gombok

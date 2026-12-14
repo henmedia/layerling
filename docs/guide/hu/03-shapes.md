@@ -414,10 +414,10 @@ Példa (N méretarány): 12 × 8 mm, 0,8 mm-es keret, korlát mind a négy élen
 
 A {{ui:shape.pipeClamp}} csövet vagy rudat fog közre csavarral és anyával. A {{ui:library.section.connections}} csoportban találod. Fekve áll, ahogy nyomtatódik: a cső függőleges, a csavar vízszintes.
 
+- A {{ui:pipeClamp.parts}} a {{ui:pipeClamp.onePiece}} és a {{ui:pipeClamp.twoHalves}} között vált (két szemközti rés és két csavar). A {{ui:pipeClamp.strap}} egy félgyűrűt készít két lapos fali füllel, átmenő furatokkal és választható fejsüllyesztéssel (anyazseb nélkül, csak egy csőhöz). A {{ui:pipeClamp.singleEar}} bekapcsolásával egylyukas bilincs készül, csak az egyik oldalon lévő füllel.
 - A {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} és {{ui:pipeClamp.wall}} adja meg a gyűrűt; a {{ui:pipeClamp.widthAlongPipe}} a doboz magassága.
 - A {{ui:pipeClamp.gap}} a rés, amelyet a csavar összehúz, a {{ui:pipeClamp.screwSize}} pedig M3-tól M8-ig választja ki a furatot, süllyesztést és anyafészket.
 - A {{ui:pipeClamp.sinkHead}} és a {{ui:pipeClamp.nutPocket}} külön kikapcsolható.
-- A {{ui:pipeClamp.parts}} a {{ui:pipeClamp.onePiece}} és a {{ui:pipeClamp.twoHalves}} között vált. A {{ui:pipeClamp.strap}} egy félgyűrűt készít két lapos fali füllel, átmenő furatokkal és választható fejsüllyesztéssel (anyazseb nélkül, csak egy csőhöz). A {{ui:pipeClamp.singleEar}} bekapcsolásával egylyukas bilincs készül, csak az egyik oldalon lévő füllel.
 - {{ui:pipeClamp.diameter2}} 0 felett egy második gyűrűt tesz az első mellé, saját átmérővel, két egymás melletti csőhöz: egy darabban minden gyűrűnek a saját végén van külön rése és csavarja, két félként egy rés megy át mindkét gyűrűn, és mindkét végén van egy csavar. {{ui:pipeClamp.screwRows}} széles bilincsen több csavart tesz egymás mellé; a szélesség együtt nő.
 
-A {{ui:pipeClamp.parts}} alatti sor megmondja, milyen csavart (ISO 4762) és anyát vegyél.
+A {{ui:pipeClamp.parts}} alatti sor megmondja, milyen csavart (ISO 4762) és anyát vegyél. A {{ui:pipeClamp.widthAlongPipe}} megáll a legkisebb olyan szélességnél, amelybe a csavarfej vagy az anyafészek belefér (ez a mező alatt szerepel), hogy a test zárt maradjon.

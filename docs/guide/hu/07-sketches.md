@@ -74,7 +74,7 @@ Kezdj vagy fejezz be egy vonást egy nyitott végen, hogy azt a vonalat folytasd
 > A vonás nem igazodik a rácshoz, hogy a kezedet kövesse. Egy pont, amelyet utána húzol, viszont ráilleszkedik, hacsak a {{ui:inspector.snapGrid}} nincs kikapcsolva.
 :::
 
-> A számjegyek addig választanak eszközt, amíg nincs folyamatban vonalrajzolás; közben a vonal hosszát adják meg (lásd lent). A {{ui:sketch.select}} eszközzel és kijelölt vonalakkal vagy pontokkal ugyanezek a billentyűk inkább megváltoztatják őket: az [[1]] egyenessé teszi a vonalakat és sarokká a pontokat, a [[2]] görbévé alakítja a vonalakat, a [[3]] pedig simává teszi a pontokat. Kijelölés nélkül ugyanúgy az eszközt választják.
+> Amíg nincs folyamatban vonalrajzolás, az [[1]]–[[5]] billentyűk rajzeszközt választanak, a [[6]]–[[8]] billentyűk pedig ki- és bekapcsolják a {{ui:sketch.construction}}, a {{ui:sketch.fromMiddle}} és a {{ui:sketch.bezierSplit}} opciót; vonalrajzolás közben a számjegyek a vonal hosszát adják meg (lásd lent). A {{ui:sketch.select}} eszközzel és kijelölt vonalakkal vagy pontokkal az [[1]]–[[3]] billentyűk inkább megváltoztatják őket: az [[1]] egyenessé teszi a vonalakat és sarokká a pontokat, a [[2]] görbévé alakítja a vonalakat, a [[3]] pedig simává teszi a pontokat. Kijelölés nélkül ugyanúgy az eszközt választják.
 
 > Vonal, görbe vagy ív rajzolása közben a nyílbillentyűk egy rácslépéssel mozgatják a következő pontot ([[Shift]] nagyobb lépés, [[Alt]] finom lépés), a szokásos előnézeti vonallal, hosszal és szöggel; az [[Enter]] ott teszi le a pontot, az egér megmozdítása pedig visszaadja az irányítást a mutatónak.
 
@@ -201,8 +201,8 @@ Ha semmi sincs kijelölve, egy üres helyre duplán kattintva a nézet közepér
 ::: Méretek
 Kattints egy vonalra vagy egy pontra.
 => A vázlat megmutatja a vonal hosszát, egy pontnál pedig az ott találkozó vonalak hosszát.
-A vázlat eszköztárán lévő {{ui:sketch.showMeasurements}} gomb elrejti és megmutatja ezeket a méreteket, ha útban vannak, például görbék alakítása közben. Ha a mutató egy ponton áll, mellette egy kis címke mutatja a pont X és Y értékét, mm-ben a vázlat origójától, és húzás közben követi a pontot; a gomb ezt a címkét is elrejti.
-A vázlat eszköztárán lévő {{ui:camera.tapeTools}} két pont közötti távolságot mér; elrejtett méreteknél is tovább működik.
+A bal oldali nézetsávon lévő {{ui:sketch.showMeasurements}} gomb elrejti és megmutatja ezeket a méreteket, ha útban vannak, például görbék alakítása közben. Ha a mutató egy ponton áll, mellette egy kis címke mutatja a pont X és Y értékét, mm-ben a vázlat origójától, és húzás közben követi a pontot; a gomb ezt a címkét is elrejti.
+A bal oldali nézetsávon lévő {{ui:camera.tapeTools}} két pont közötti távolságot mér; elrejtett méreteknél is tovább működik.
 :::
 
 ![Egy L alakú körvonal. A kijelölt sarokpontnál, bal felül, a két vonal hossza milliméterben, a köztük lévő szög pedig fokban látszik.](shot:sketch-outline)
@@ -241,7 +241,7 @@ A zárolt pont a helyén marad, és a beírt érték ehhez igazodik: a hossz a v
 
 Egy pont mozgatása három szöget változtat meg: magánál a pontnál és a vonalai túlsó végén lévő két szomszédos saroknál. Ezért a layerling ezt a kettőt is mutatja, és mindkettő kattintható és begépelhető. Így állíthatod be például a bal alsó sarkot 75,5°-ra, miközben a bal felső pont, amely ehhez elmozdul, ki van jelölve. Itt is számolhatsz, pl. „90-14,5”.
 
-Egy sarok nem mutat szöget, ha egy görbe találkozik vele, vagy ha kettőnél több vonal találkozik ott. A vázlat eszköztárán lévő {{ui:sketch.showMeasurements}} gomb a hosszakkal együtt a szöget is elrejti.
+Egy sarok nem mutat szöget, ha egy görbe találkozik vele, vagy ha kettőnél több vonal találkozik ott. A bal oldali nézetsávon lévő {{ui:sketch.showMeasurements}} gomb a hosszakkal együtt a szöget is elrejti.
 
 ## Sarkok lekerekítése vagy letörése
 
@@ -380,8 +380,10 @@ Fa egy ház mellett, alak egy zsúfolt háttér előtt – ahol semmilyen szín 
 | [[Shift]] | rajzolás közben: a vonal 15°-os lépésekben illeszkedik; húzás közben: a mozgás egy tengelyen marad |
 | [[Alt]] | pont lerakásakor vagy húzásakor: csak a rácsra, sarkokhoz és felezőpontokhoz igazítás nélkül |
 | számjegy, [[<]], [[Tab]], [[Enter]] | rajzolás közben: a következő vonal hosszának és szögének begépelése és letétele |
+| [[1]]–[[5]] | amikor nem rajzolsz: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} vagy {{ui:sketch.freehand}} választása; {{ui:sketch.select}} eszközzel és kijelöléssel az [[1]]–[[3]] egyenessé/sarokká, görbévé vagy simává tesz |
+| [[6]], [[7]], [[8]] | amikor nem rajzolsz: {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} és {{ui:sketch.bezierSplit}} ki- vagy bekapcsolása |
 | [[R]] | a zárt vázlat elforgatása 45°-kal |
-| [[Ctrl]]+[[L]] | a mintakép zárolása vagy feloldása |
+| [[Ctrl]]+[[L]] | a kijelölt körvonal vagy a mintakép zárolása vagy feloldása |
 | [[N]] | jegyzet elhelyezése: a következő kattintás a vázlatra teszi |
 | [[Shift]]+[[N]] | a jegyzetek megjelenítése vagy elrejtése |
 
