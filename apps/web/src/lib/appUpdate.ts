@@ -3,11 +3,15 @@ export const DEFAULT_SOURCE_CODE_URL = "https://github.com/henmedia/layerling";
 export const SOURCE_CODE_URL =
   process.env.NEXT_PUBLIC_SOURCE_CODE_URL?.trim() || DEFAULT_SOURCE_CODE_URL;
 
+function cleanRepoBaseUrl(sourceCodeUrl: string) {
+  return sourceCodeUrl.replace(/\/+$/, "").replace(/\.git$/, "");
+}
+
 // The release list rather than the tag of this build: a fork that never
 // publishes a release still lands on a page that exists, and readers see what
 // came after the version they are running.
 export function releaseNotesUrl(sourceCodeUrl: string = SOURCE_CODE_URL) {
-  return `${sourceCodeUrl.replace(/\/+$/, "")}/releases`;
+  return `${cleanRepoBaseUrl(sourceCodeUrl)}/releases`;
 }
 
 /**
@@ -15,7 +19,7 @@ export function releaseNotesUrl(sourceCodeUrl: string = SOURCE_CODE_URL) {
  * Such a copy updates itself when it starts again, so a download from the release notes is no use there.
  */
 export function runsOnThisComputer(hostname: string = typeof window === "undefined" ? "" : window.location.hostname) {
-  return ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
+  return ["localhost", "127.0.0.1", "[::1]", "::1"].includes(hostname);
 }
 
 export type Semver = {
@@ -46,6 +50,11 @@ export const UPDATE_DISMISSED_KEY = "layerling.updateDismissed";
 export const UPDATE_SIMULATE_STORAGE_KEY = "layerling.simulatedLatestVersion";
 export const UPDATE_CACHE_DURATION_MS = 60 * 60 * 1000; // 1 Stunde
 
+function defaultSimulatedVersion(): string {
+  const current = parseSemver(process.env.NEXT_PUBLIC_APP_VERSION);
+  return current ? `v${current.major}.${current.minor + 1}.0` : "v99.0.0";
+}
+
 export function getSimulatedLatestVersion(storage?: Storage | null): string | null {
   if (typeof window !== "undefined") {
     try {
@@ -55,7 +64,7 @@ export function getSimulatedLatestVersion(storage?: Storage | null): string | nu
         if (queryValue === "false" || queryValue === "0" || queryValue === "off" || queryValue === "reset") {
           return null;
         }
-        return queryValue === "true" || queryValue === "1" ? "v1.12.0" : queryValue;
+        return queryValue === "true" || queryValue === "1" ? defaultSimulatedVersion() : queryValue;
       }
     } catch {
       // Ignoriere URL-Fehler
@@ -77,7 +86,7 @@ export function getSimulatedLatestVersion(storage?: Storage | null): string | nu
 
 if (typeof window !== "undefined") {
   (window as unknown as { __simulateLayerlingUpdate?: (version?: string | null) => void }).__simulateLayerlingUpdate = (
-    version = "v1.12.0",
+    version = defaultSimulatedVersion(),
   ) => {
     if (version) {
       window.localStorage.setItem(UPDATE_SIMULATE_STORAGE_KEY, version);
@@ -99,10 +108,10 @@ export function parseSemver(version: string | null | undefined): Semver | null {
   const core = dashIndex === -1 ? withoutV : withoutV.slice(0, dashIndex);
   const prerelease = dashIndex === -1 ? undefined : withoutV.slice(dashIndex + 1);
 
-  const parts = core.split(".").map((part) => parseInt(part, 10));
-  if (parts.length === 0 || parts.some((n) => Number.isNaN(n) || n < 0)) return null;
+  const rawParts = core.split(".");
+  if (rawParts.length !== 3 || rawParts.some((part) => !/^\d+$/.test(part))) return null;
 
-  const [major = 0, minor = 0, patch = 0] = parts;
+  const [major, minor, patch] = rawParts.map((part) => Number(part));
   return { major, minor, patch, prerelease };
 }
 
@@ -139,7 +148,9 @@ export function githubReleasesLatestApiUrl(sourceCodeUrl: string = SOURCE_CODE_U
     if (parsed.hostname !== "github.com" && parsed.hostname !== "www.github.com") return null;
     const parts = parsed.pathname.replace(/^\/+/, "").replace(/\/+$/, "").split("/");
     if (parts.length < 2) return null;
-    const [owner, repo] = parts;
+    const owner = parts[0];
+    const repo = parts[1].replace(/\.git$/, "");
+    if (!/^[\w.-]+$/.test(owner) || !repo || !/^[\w.-]+$/.test(repo)) return null;
     return `https://api.github.com/repos/${owner}/${repo}/releases/latest`;
   } catch {
     return null;
@@ -162,7 +173,7 @@ export async function fetchLatestGitHubRelease(
     return {
       timestamp: Date.now(),
       latestVersion: formatted,
-      releaseUrl: `${sourceCodeUrl.replace(/\/+$/, "")}/releases`,
+      releaseUrl: releaseNotesUrl(sourceCodeUrl),
       releaseName: `layerling ${formatted}`,
       publishedAt: new Date().toISOString(),
     };
@@ -173,7 +184,14 @@ export async function fetchLatestGitHubRelease(
       const raw = storage.getItem(UPDATE_CHECK_CACHE_KEY);
       if (raw) {
         const cached = JSON.parse(raw) as CachedUpdateCheck;
-        if (cached && typeof cached.timestamp === "number" && Date.now() - cached.timestamp < UPDATE_CACHE_DURATION_MS) {
+        const now = Date.now();
+        if (
+          cached &&
+          typeof cached.timestamp === "number" &&
+          typeof cached.latestVersion === "string" &&
+          now >= cached.timestamp &&
+          now - cached.timestamp < UPDATE_CACHE_DURATION_MS
+        ) {
           return cached;
         }
       }
@@ -210,7 +228,7 @@ export async function fetchLatestGitHubRelease(
     const result: CachedUpdateCheck = {
       timestamp: Date.now(),
       latestVersion: data.tag_name,
-      releaseUrl: data.html_url || `${sourceCodeUrl.replace(/\/+$/, "")}/releases`,
+      releaseUrl: data.html_url || releaseNotesUrl(sourceCodeUrl),
       releaseName: data.name,
       publishedAt: data.published_at,
     };
