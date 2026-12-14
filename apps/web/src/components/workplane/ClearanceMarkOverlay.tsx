@@ -2,7 +2,7 @@
 
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
 import * as THREE from "three";
-import { projectToScreen, type ThreeState } from "@/components/workplane/ViewportOverlays";
+import { projectSegmentToScreen, projectToScreenInFront, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import type { ClearanceBox, ClearanceVec3 } from "@/lib/clearanceCheck";
 
 /**
@@ -22,8 +22,9 @@ export type ClearanceMark = {
 
 export type ClearanceMarkOverlayState = {
   kind: ClearanceMark["kind"];
-  a: { x: number; y: number };
-  b: { x: number; y: number };
+  a: { x: number; y: number } | null;
+  b: { x: number; y: number } | null;
+  line: { x1: number; y1: number; x2: number; y2: number };
   label: { x: number; y: number; text: string };
   signature: string;
 };
@@ -58,26 +59,45 @@ export function syncClearanceMarkOverlay(
     }
     return;
   }
-  const a = projectToScreen(new THREE.Vector3(...mark.a), state);
-  const b = projectToScreen(new THREE.Vector3(...mark.b), state);
+  const worldA = new THREE.Vector3(...mark.a);
+  const worldB = new THREE.Vector3(...mark.b);
+  const line = projectSegmentToScreen(worldA, worldB, state);
+  if (!line) {
+    if (overlayRef.current) {
+      overlayRef.current = null;
+      setOverlay(null);
+    }
+    return;
+  }
+  const a = projectToScreenInFront(worldA, state);
+  const b = projectToScreenInFront(worldB, state);
   // The label sits beside the line, never on it: the line can be shorter than the label.
-  const label = { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - 22, text: mark.label };
-  const next: ClearanceMarkOverlayState = { kind: mark.kind, a, b, label, signature: "" };
-  next.signature = JSON.stringify([mark.kind, mark.label, Math.round(a.x), Math.round(a.y), Math.round(b.x), Math.round(b.y)]);
+  const label = { x: (line.x1 + line.x2) / 2, y: Math.min(line.y1, line.y2) - 22, text: mark.label };
+  const next: ClearanceMarkOverlayState = { kind: mark.kind, a, b, line, label, signature: "" };
+  next.signature = JSON.stringify([
+    mark.kind,
+    mark.label,
+    Math.round(line.x1),
+    Math.round(line.y1),
+    Math.round(line.x2),
+    Math.round(line.y2),
+    a !== null,
+    b !== null,
+  ]);
   if (overlayRef.current?.signature === next.signature) return;
   overlayRef.current = next;
   setOverlay(next);
 }
 
 export function ClearanceMarkOverlay({ overlay }: { overlay: ClearanceMarkOverlayState }) {
-  const { a, b, label, kind } = overlay;
+  const { a, b, line, label, kind } = overlay;
   return (
     <div className={`clearance-mark-overlay ${kind}`} aria-hidden="true">
       <svg className="tape-guides" width="100%" height="100%">
-        <circle className="clearance-mark-ring" cx={(a.x + b.x) / 2} cy={(a.y + b.y) / 2} r="14" />
-        <line className="clearance-mark-line" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
-        <circle className="clearance-mark-point" cx={a.x} cy={a.y} r="3.5" />
-        <circle className="clearance-mark-point" cx={b.x} cy={b.y} r="3.5" />
+        <circle className="clearance-mark-ring" cx={(line.x1 + line.x2) / 2} cy={(line.y1 + line.y2) / 2} r="14" />
+        <line className="clearance-mark-line" x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} />
+        {a ? <circle className="clearance-mark-point" cx={a.x} cy={a.y} r="3.5" /> : null}
+        {b ? <circle className="clearance-mark-point" cx={b.x} cy={b.y} r="3.5" /> : null}
       </svg>
       <span className="tape-label clearance-mark-label" style={{ left: label.x, top: label.y }}>{label.text}</span>
     </div>

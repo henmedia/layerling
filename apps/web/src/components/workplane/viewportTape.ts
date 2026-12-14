@@ -12,7 +12,7 @@ import { axisLockedPoint, axisPointsOnPlane, axisPointsOnSegment, circleOfEdgePo
 import { planarFaces } from "@/lib/faceCentre";
 import { wallThicknessAt } from "@/lib/tapeThickness";
 import { aimPickRay, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
-import { type ThreeState, type TapeAttachment, type TapeEdgeAttachment, type TapeCandidate, type TapeCentre, type TapeCentreKind, projectToScreen, tapeShapeDimensions, formatMeasure, findShapeObject, worldPointHidden, opaqueShapeSurfaces } from "@/components/workplane/ViewportOverlays";
+import { type ThreeState, type TapeAttachment, type TapeEdgeAttachment, type TapeCandidate, type TapeCentre, type TapeCentreKind, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, tapeShapeDimensions, formatMeasure, findShapeObject, worldPointHidden, opaqueShapeSurfaces } from "@/components/workplane/ViewportOverlays";
 import { clamp } from "./viewportShapeObjects";
 
 export function tapeAttachmentFromWorld(state: ThreeState, shapeId: string, world: THREE.Vector3, kind: TapeAttachment["kind"] = "surface"): TapeAttachment | null {
@@ -1079,12 +1079,13 @@ export type SectionMeasureOverlayState = {
   outlines: string[];
   a: { x: number; y: number } | null;
   b: { x: number; y: number } | null;
+  line: { x1: number; y1: number; x2: number; y2: number } | null;
   hover: { x: number; y: number; kind: SectionSnap["kind"] } | null;
   label: { x: number; y: number; text: string } | null;
   /** The centres of round outlines: marked so it shows that they snap. */
   centers: Array<{ x: number; y: number }>;
   /** With the first point on a round outline and the second still open: the point across, for the diameter (#2123). */
-  across: Array<{ x: number; y: number }>;
+  across: Array<{ x: number; y: number; line: { x1: number; y1: number; x2: number; y2: number } | null; pointShown: boolean }>;
 };
 
 /** Ø in front of a diameter and R in front of a radius, so the number says what it measures. */
@@ -1109,34 +1110,58 @@ export function syncSectionMeasureOverlay(
     }
     return;
   }
-  const toScreen = (point: SectionPoint) => {
+  const toWorld = (point: SectionPoint) => {
     const [x, y, z] = sectionPointFromFrame(sectionPointToWorld(point, model.axis, model.offset), model.frame);
-    return projectToScreen(new THREE.Vector3(x, y, z), state);
+    return new THREE.Vector3(x, y, z);
   };
-  const outlines = model.loops.map((loop) => {
-    const screen = loop.points.map(toScreen);
-    if (loop.closed && screen.length > 0) screen.push(screen[0]);
-    return screen.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(" ");
+  const toScreen = (point: SectionPoint) => projectToScreenInFront(toWorld(point), state);
+  const outlines = model.loops.flatMap((loop) => {
+    const worldPoints = loop.points.map(toWorld);
+    if (loop.closed && worldPoints.length > 0) worldPoints.push(worldPoints[0]);
+    return projectPolylineToScreenRuns(worldPoints, state).map((run) =>
+      run.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(" "),
+    );
   });
-  const a = model.a ? toScreen(model.a) : null;
-  const b = model.b ? toScreen(model.b) : null;
+  const worldA = model.a ? toWorld(model.a) : null;
+  const worldB = model.b ? toWorld(model.b) : null;
+  const a = worldA ? projectToScreenInFront(worldA, state) : null;
+  const b = worldB ? projectToScreenInFront(worldB, state) : null;
+  const line = worldA && worldB ? projectSegmentToScreen(worldA, worldB, state) : null;
   const hoverScreen = model.hover ? toScreen(model.hover.point) : null;
-  const label = model.a && model.b && a && b
-    ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 18, text: sectionMeasureLabel(sectionMeasurement(model.a, model.b, model.axis, model.offset, model.loops), accuracy) }
+  const label = model.a && model.b && line
+    ? { x: (line.x1 + line.x2) / 2, y: (line.y1 + line.y2) / 2 - 18, text: sectionMeasureLabel(sectionMeasurement(model.a, model.b, model.axis, model.offset, model.loops, model.frame), accuracy) }
     : null;
-  const centers = model.loops.flatMap((loop) => circlesOfLoop(loop).map((circle) => toScreen(circle.center)));
-  const across = model.a && !model.b ? sectionPointsAcross(model.a, model.loops).map(toScreen) : [];
+  const centers = model.loops.flatMap((loop) =>
+    circlesOfLoop(loop)
+      .map((circle) => toScreen(circle.center))
+      .filter((screen): screen is { x: number; y: number } => screen !== null),
+  );
+  const across = model.a && !model.b && worldA
+    ? sectionPointsAcross(model.a, model.loops).flatMap((point) => {
+        const targetWorld = toWorld(point);
+        const targetScreen = projectToScreenInFront(targetWorld, state);
+        const acrossLine = projectSegmentToScreen(worldA, targetWorld, state);
+        if (!targetScreen && !acrossLine) return [];
+        return [{
+          x: targetScreen?.x ?? acrossLine!.x2,
+          y: targetScreen?.y ?? acrossLine!.y2,
+          line: acrossLine,
+          pointShown: targetScreen !== null,
+        }];
+      })
+    : [];
   const next: SectionMeasureOverlayState = {
     signature: "",
     outlines,
     a,
     b,
+    line,
     hover: hoverScreen && model.hover ? { ...hoverScreen, kind: model.hover.kind } : null,
     label,
     centers,
     across,
   };
-  next.signature = JSON.stringify([outlines.join("|").length, outlines[0]?.slice(0, 40), a, b, next.hover, label?.text, label?.x, centers.map((center) => `${center.x.toFixed(0)},${center.y.toFixed(0)}`).join(" "), across.map((point) => `${point.x.toFixed(0)},${point.y.toFixed(0)}`).join(" ")]);
+  next.signature = JSON.stringify([outlines, a, b, line, next.hover, label?.text, label?.x, label?.y, centers.map((center) => `${center.x.toFixed(0)},${center.y.toFixed(0)}`).join(" "), across.map((point) => `${point.x.toFixed(0)},${point.y.toFixed(0)},${point.pointShown ? 1 : 0}`).join(" ")]);
   if (overlayRef.current?.signature === next.signature) return;
   overlayRef.current = next;
   setOverlay(next);

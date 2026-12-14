@@ -1,5 +1,5 @@
 import type { SectionLoop, SectionPoint } from "@/lib/sectionSvg";
-import type { SectionPlaneAxis } from "@/lib/sectionView";
+import { sectionPointFromFrame, type SectionFrame, type SectionPlaneAxis } from "@/lib/sectionView";
 
 /**
  * Messen auf der Schnittebene: Wandstaerken, Spalte und Passungen direkt am
@@ -403,9 +403,16 @@ export function snapSectionPoint(target: SectionPoint, loops: readonly SectionLo
  * editor's axes as the position fields name them: X (width), Y (depth, z in
  * the scene) and Z (height, y in the scene).
  */
-export function sectionMeasurement(a: SectionPoint, b: SectionPoint, axis: SectionPlaneAxis, offset: number, loops: readonly SectionLoop[] = []) {
-  const [ax, ay, az] = sectionPointToWorld(a, axis, offset);
-  const [bx, by, bz] = sectionPointToWorld(b, axis, offset);
+export function sectionMeasurement(
+  a: SectionPoint,
+  b: SectionPoint,
+  axis: SectionPlaneAxis,
+  offset: number,
+  loops: readonly SectionLoop[] = [],
+  frame: SectionFrame | null = null,
+) {
+  const [ax, ay, az] = sectionPointFromFrame(sectionPointToWorld(a, axis, offset), frame);
+  const [bx, by, bz] = sectionPointFromFrame(sectionPointToWorld(b, axis, offset), frame);
   const deltaX = bx - ax;
   const deltaDepth = bz - az;
   const deltaHeight = by - ay;

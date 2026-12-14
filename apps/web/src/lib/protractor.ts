@@ -69,6 +69,7 @@ export function pointAsSeen(vertex: ProtractorVector, point: ProtractorVector, v
   const across = dotOf(sight, normal);
   if (Math.abs(across) < PROTRACTOR_MIN_LENGTH) return flattenOntoPlane(vertex, point, normal);
   const t = dotOf(between(eye, vertex), normal) / across;
+  if (!Number.isFinite(t) || t <= 0) return flattenOntoPlane(vertex, point, normal);
   return { x: eye.x + sight.x * t, y: eye.y + sight.y * t, z: eye.z + sight.z * t };
 }
 

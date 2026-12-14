@@ -177,7 +177,7 @@ export function sameReferencePoint(a: ReferencePosition, b: ReferencePosition) {
 export function pivotReference<T extends ReferencePosition>(
   points: readonly T[],
   { visible, faceCentre }: { visible: boolean; faceCentre: boolean },
-  project: (point: ReferencePosition) => { x: number; y: number },
+  project: (point: ReferencePosition) => { x: number; y: number } | null,
   pointer: { x: number; y: number },
   reach: number,
 ): T | null {
@@ -190,7 +190,7 @@ export function pivotReference<T extends ReferencePosition>(
  */
 export function nearestReferenceOnScreen<T extends ReferencePosition>(
   points: readonly T[],
-  project: (point: ReferencePosition) => { x: number; y: number },
+  project: (point: ReferencePosition) => { x: number; y: number } | null,
   pointer: { x: number; y: number },
   reach: number,
 ): T | null {
@@ -198,6 +198,7 @@ export function nearestReferenceOnScreen<T extends ReferencePosition>(
   let bestDistance = reach;
   points.forEach((point) => {
     const screen = project(point);
+    if (!screen || !Number.isFinite(screen.x) || !Number.isFinite(screen.y)) return;
     const distance = Math.hypot(screen.x - pointer.x, screen.y - pointer.y);
     if (distance <= bestDistance) {
       best = point;
