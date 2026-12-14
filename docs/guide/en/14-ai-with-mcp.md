@@ -79,7 +79,7 @@ The detailed instructions for each client are in the [README on GitHub](https://
 
 A copy you host yourself can let an AI client drive its open editors over the network. It is off by default, because whoever can drive the bridge can read and change the open designs. On the server, set `LAYERLING_MCP_REMOTE` to `true` and `LAYERLING_MCP_TOKEN` to a secret of at least 16 characters (for the Docker image in `environment:` of the compose file; no rebuild needed). Open an editor tab of that copy and keep it open, and give the MCP client the address and the same token: `LAYERLING_URL=http://nas:3000` and `LAYERLING_MCP_TOKEN=<the token>`.
 
-Only a client with the token can list or drive the editors. The editor pages need none, but they only count under an address or name that only your own network can use (an IP address, a name without a dot, or one ending in `.local` or `.lan`); a real domain behind a reverse proxy goes into `LAYERLING_MCP_ALLOWED_HOSTS`. Use it on a network you trust, and HTTPS beyond it. The README has the details.
+Only a client with the token can list or drive the editors. The editor pages need none, but they only count under an address or name that only your own network can use (an IP address, a name without a dot, or one ending in `.local`, `.lan`, `.home`, `.internal`, `.localdomain`, `.home.arpa` or `.localhost`); a real domain behind a reverse proxy goes into `LAYERLING_MCP_ALLOWED_HOSTS`. Use it on a network you trust, and HTTPS beyond it. The README has the details.
 
 ## What the AI can do
 
@@ -112,10 +112,10 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_magnet_pocket` | cuts a pocket for a round magnet (2 × 1 to 12 × 3 mm or your own size) with a narrower glue well below it in a flat face or the outside wall of a cylinder or tube, after the same check, and the same pocket facing it in the part that meets the face there; each stays a hole grouped with its part |
 | `layerling_sweep_sketch` | pulls a rectangular or round cross-section along a path of points as one exact body; a closed path makes a ring |
 | `layerling_push_face` | pushes a flat face out or cuts a pocket into it, or several faces of one body at once (`targetFaces`), with an inset from the edge and a corner radius; the new part is a sketch body grouped with the body, or a free body of its own with `separate` |
-| `layerling_paint` | paints parts of a body in colours of their own for printing in several colours (Paint): fill a face up to its sharp edges, a round patch, or a lasso drawn in a flat view; erase, clear; saved with the body and written to a 3MF as painted faces |
+| `layerling_paint` | paints parts of a body in colours of their own for printing in several colours (Paint): fill a face up to its sharp edges, a round patch, a brush stroke along a path, a level band at a height, a lasso drawn in a flat view, or fill small stray gaps; erase, clear; saved with the body and written to a 3MF as painted faces |
 | `layerling_support_rib` | stands a thin support rib under the lower face of a part printed tilted on one edge, with bridges one layer high (Support rib) |
 | `layerling_stencil_bridges` | holds the parts of a plate with text cut through that would fall out, with bridges grouped with the plate, as wide and high as set (Stencil bridges) |
-| `layerling_mate_faces` | brings a face of one object against a face of another, face to face or flush, or puts two round faces on one axis |
+| `layerling_mate_faces` | brings a face of one object against a face of another, face to face or flush, puts two round faces on one axis, or moves a point (or up to three point pairs) onto target points |
 | `layerling_open_group` | opens a group so its parts can be changed one by one, also a group inside an open one |
 | `layerling_close_group` | closes it again ("Done") or cancels |
 | `layerling_add_to_group` | puts loose objects into a group without opening it |
@@ -126,7 +126,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_intersect_objects` | keeps only what the objects have in common (Intersection) |
 | `layerling_hull_objects` | wraps the objects in one convex body, as if shrink-wrapped (Hull) |
 | `layerling_cookie_cutter` | makes a cookie cutter from the objects: a wall with a cutting edge and a rim round the mirrored outline (Cookie cutter) |
-| `layerling_flexi_joints` | cuts a flat body into links with joints printed in place that swing to the sides (Flexi joints) |
+| `layerling_flexi_joints` | cuts a flat body into links with joints printed in place that swing to the sides or fold up and down (Flexi joints) |
 | `layerling_make_lid` | makes a lid for a body open at the top: pushed in, over the top or flat, with the fit you choose and magnets if you like (Lid) |
 | `layerling_make_mold` | makes a mold or a die from a master: a two-part mold to cast in (also in four parts, poured through the seam, with a wick hole), a silicone pour box, a silicone skin mold with its shell, a core mold for a vessel, two cases to pour a mold's halves in, an open mold, or a stamp and die for sheet; it answers with what to mix (Mold & die) |
 | `layerling_make_cable_channel` | runs a round channel for a cable through a body from an entry to an exit, finding the way itself with gentle bends (Cable channel) |
