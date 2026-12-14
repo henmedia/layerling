@@ -21,6 +21,19 @@ async function taperedPotLid(slope: number) {
   return result.lid as import("manifold-3d").Manifold;
 }
 
+/** An L-shaped pot, 30 high, widening upwards by `scale` (its walls lean, and it is not convex). */
+async function taperedLPotLid(scale: number) {
+  const kernel = await Module();
+  kernel.setup();
+  const shape = (size: number) => new kernel.CrossSection([[[-size, -size], [size, -size], [size, 0], [0, 0], [0, size], [-size, size]]], "Positive");
+  const outer = shape(100).extrude(30, 0, 0, [scale, scale]);
+  const inner = shape(100).offset(-2, "Miter", 2, 48).extrude(30, 0, 0, [scale, scale]).translate([0, 0, 2]);
+  const body = outer.rotate([-90, 0, 0]).subtract(inner.rotate([-90, 0, 0]));
+  const result = lidForSolid(kernel, body, normalizeLidOptions({ type: "plug" }));
+  if ("error" in result) throw new Error(JSON.stringify(result.error));
+  return result.lid as import("manifold-3d").Manifold;
+}
+
 async function lidOf(dividerDrop: number | null) {
   const kernel = await Module();
   kernel.setup();
@@ -72,6 +85,17 @@ describe("lid guide ribs for lowered dividers (#2682)", () => {
       const areas = heights.map((height) => areaAt(lid, height));
       for (let index = 1; index < areas.length; index += 1) {
         expect(Math.abs(areas[index] - areas[index - 1]), `slope ${slope}, ${heights[index]}: ${areas.map((a) => a.toFixed(1)).join(" ")}`).toBeLessThan(0.1 * areas[index - 1] + 1);
+      }
+    }
+  });
+
+  it("also leaves a leaning wall that is not convex as it was: the levels step, so their distance counts", { timeout: 60_000 }, async () => {
+    for (const scale of [1.4, 2]) {
+      const lid = await taperedLPotLid(scale);
+      const heights = [2.1, 2.6, 3.1, 3.6, 3.9, 4.1, 4.6, 5.1, 5.6];
+      const areas = heights.map((height) => areaAt(lid, height));
+      for (let index = 1; index < areas.length; index += 1) {
+        expect(Math.abs(areas[index] - areas[index - 1]), `scale ${scale}, ${heights[index]}: ${areas.map((a) => a.toFixed(1)).join(" ")}`).toBeLessThan(0.1 * areas[index - 1] + 1);
       }
     }
   });
