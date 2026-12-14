@@ -79,7 +79,7 @@ Yksityiskohtaiset ohjeet kullekin asiakkaalle löytyvät [README-tiedostosta Git
 
 Itse ylläpitämäsi kopio voi antaa tekoälyasiakkaan ohjata avoinna olevia editorejaan verkon yli. Tämä on oletuksena pois päältä, koska jokainen siltaa ohjaava pääsee lukemaan ja muokkaamaan avoinna olevia suunnitelmia. Aseta palvelimella `LAYERLING_MCP_REMOTE` arvoon `true` ja `LAYERLING_MCP_TOKEN` vähintään 16 merkkiä pitkäksi salaiseksi tunnukseksi (Docker-versiossa compose-tiedoston `environment:`-kohtaan; uudelleenrakennusta ei tarvita). Avaa tämän kopion editorivälilehti ja pidä se auki, ja anna MCP-asiakkaalle osoite sekä sama tunnus: `LAYERLING_URL=http://nas:3000` ja `LAYERLING_MCP_TOKEN=<tunnus>`.
 
-Vain tunnuksen tietävä asiakas voi luetella tai ohjata editoreja. Editorisivut eivät tarvitse tunnusta, mutta ne kelpaavat vain osoitteessa tai nimessä, jota vain oma verkkosi voi käyttää (IP-osoite, pisteetön nimi tai `.local`- tai `.lan`-päätteinen nimi); varsinainen toimialue käänteisen välityspalvelimen takana lisätään muuttujaan `LAYERLING_MCP_ALLOWED_HOSTS`. Käytä sitä vain verkossa, johon luotat, ja sen ulkopuolella HTTPS-yhteydellä. Yksityiskohdat löytyvät README-tiedostosta.
+Vain tunnuksen tietävä asiakas voi luetella tai ohjata editoreja. Editorisivut eivät tarvitse tunnusta, mutta ne kelpaavat vain osoitteessa tai nimessä, jota vain oma verkkosi voi käyttää (IP-osoite, pisteetön nimi tai `.local`-, `.lan`-, `.home`-, `.internal`-, `.localdomain`-, `.home.arpa`- tai `.localhost`-päätteinen nimi); varsinainen toimialue käänteisen välityspalvelimen takana lisätään muuttujaan `LAYERLING_MCP_ALLOWED_HOSTS`. Käytä sitä vain verkossa, johon luotat, ja sen ulkopuolella HTTPS-yhteydellä. Yksityiskohdat löytyvät README-tiedostosta.
 
 ## Mitä tekoäly osaa
 
@@ -112,10 +112,10 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_magnet_pocket` | leikkaa kolon pyöreälle magneetille (2 × 1 – 12 × 3 mm tai oma koko) ja sen alle kapeamman liimakuopan tasaiseen pintaan tai sylinterin tai putken ulkoseinämään saman tarkistuksen jälkeen, sekä saman kolon vastakkain siihen osaan, joka koskettaa pintaa kyseisessä kohdassa; kumpikin jää reikänä oman osansa kanssa ryhmitetyksi |
 | `layerling_sweep_sketch` | pyyhkäisee suorakulmaisen tai pyöreän poikkileikkauksen pistepolkua pitkin yhdeksi tarkaksi kappaleeksi; suljetusta polusta syntyy rengas |
 | `layerling_push_face` | työntää tasaista pintaa ulos tai leikkaa siihen taskun, tai käsittelee useita saman kappaleen pintoja kerralla (`targetFaces`), reunavaralla ja kulmasäteellä; uusi osa on kappaleen kanssa ryhmitetty luonnoskappale tai valinnalla `separate` oma erillinen kappaleensa |
-| `layerling_paint` | maalaa kappaleen osia omilla väreillään moniväritulostusta varten (Maalaus): täyttää pinnan sen teräviin särmiin saakka, maalaa pyöreän täplän tai litteässä näkymässä piirretyn lasson; pyyhkii ja tyhjentää; tallentuu kappaleen mukana ja kirjoitetaan 3MF-tiedostoon maalattuina pintoina |
+| `layerling_paint` | maalaa kappaleen osia omilla väreillään moniväritulostusta varten (Maalaus): täyttää pinnan sen teräviin särmiin saakka, maalaa pyöreän täplän, siveltimenvedon polkua pitkin, vaakasuoran vyöhykkeen tietyllä korkeudella tai litteässä näkymässä piirretyn lasson, tai täyttää pienet hajanaiset aukot; pyyhkii ja tyhjentää; tallentuu kappaleen mukana ja kirjoitetaan 3MF-tiedostoon maalattuina pintoina |
 | `layerling_support_rib` | pystyttää ohuen tukirivan yhden särmänsä varassa vinoon tulostettavan osan alapinnan alle yhden kerroksen korkuisilla silloilla (Tukiripa) |
 | `layerling_stencil_bridges` | pitää läpi leikatulla tekstillä varustetun levyn muuten irtoavat osat paikallaan silloilla, jotka ryhmitetään levyn kanssa annetun levyisinä ja korkuisina (Sapluunan sillat) |
-| `layerling_mate_faces` | tuo kohteen pinnan toisen kohteen pintaa vasten, pinnat vastakkain tai tasan, tai asettaa kaksi pyöreää pintaa samalle akselille |
+| `layerling_mate_faces` | tuo kohteen pinnan toisen kohteen pintaa vasten, pinnat vastakkain tai tasan, asettaa kaksi pyöreää pintaa samalle akselille tai siirtää pisteen (tai enintään kolme pisteparia) kohdepisteisiin |
 | `layerling_open_group` | avaa ryhmän, jotta sen osia voidaan muokata yksitellen, myös avoimen ryhmän sisällä olevan ryhmän |
 | `layerling_close_group` | sulkee ryhmän jälleen (”Valmis”) tai peruuttaa |
 | `layerling_add_to_group` | lisää irrallisia kohteita ryhmään avaamatta sitä |
@@ -126,7 +126,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_intersect_objects` | säilyttää vain sen, mikä on kohteille yhteistä (Leikkaus) |
 | `layerling_hull_objects` | kietoo kohteet yhdeksi kuperaksi kappaleeksi kuin kutistemuovilla (Kupera verho) |
 | `layerling_cookie_cutter` | tekee kohteista piparkakkumuotin: seinämä leikkuureunalla ja reunus peilatun ääriviivan ympärillä (Piparkakkumuotti) |
-| `layerling_flexi_joints` | leikkaa litteän kappaleen paloiksi paikoillaan tulostettavilla nivelillä, jotka kääntyvät sivuille (Flexi-nivelet) |
+| `layerling_flexi_joints` | leikkaa litteän kappaleen paloiksi paikoillaan tulostettavilla nivelillä, jotka kääntyvät sivuille tai taittuvat ylös ja alas (Flexi-nivelet) |
 | `layerling_make_lid` | tekee kannen päältä avoimelle kappaleelle: sisään painettavan, päälle asettuvan tai litteän, valitsemallasi sovitteella ja halutessasi magneeteilla (Kansi) |
 | `layerling_make_mold` | tekee mallikappaleesta muotin tai leimasimen: kaksiosaisen valumuotin (myös neljässä osassa, sauman kautta valettavan, sydänlangan reiällä), silikonivalukehyksen, silikonisen nahkamuotin tukikuorineen, keernamuotin astialle, kaksi koteloa muotin puolikkaiden valamista varten, avoimen muotin tai leimasimen ja vastinkappaleen levylle; vastaus kertoo sekoitettavat määrät (Muotti ja leimasin) |
 | `layerling_make_cable_channel` | vetää pyöreän kaapelikanavan kappaleen läpi sisääntulosta ulostuloon ja etsii reitin itse loivin kaartein (Kaapelikanava) |

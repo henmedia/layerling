@@ -414,10 +414,10 @@ Esimerkki (N-mittakaava): 12 × 8 mm, 0,8 mm:n kehys, kaiteet kaikilla neljäll�
 
 {{ui:shape.pipeClamp}} kiertyy putken tai tangon ympärille ja kiristetään ruuvilla ja mutterilla. Löydät sen kohdasta {{ui:library.section.connections}}. Se makaa tasaisesti tulostusasennossa putki pystysuorassa ja ruuvi vaakasuorassa.
 
+- {{ui:pipeClamp.parts}} vaihtaa tilojen {{ui:pipeClamp.onePiece}} ja {{ui:pipeClamp.twoHalves}} välillä (kaksi vastakkaista rakoa ja kaksi ruuvia). {{ui:pipeClamp.strap}} tekee puolirenkaan kahdella litteällä seinäkorvakkeella, läpirei'illä ja valinnaisella kannan upotuksella (ei mutteritaskua, vain yhdelle putkelle). Valitse {{ui:pipeClamp.singleEar}}, jos haluat yksireikäisen kiinnikkeen, jossa on korvake vain toisella puolella.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} ja {{ui:pipeClamp.wall}} määrittävät renkaan; {{ui:pipeClamp.widthAlongPipe}} on korkeus.
 - {{ui:pipeClamp.gap}} on rako, jonka ruuvi kiristää, ja {{ui:pipeClamp.screwSize}} valitsee reiän, upotuksen ja mutteritaskun koosta M3–M8.
 - {{ui:pipeClamp.sinkHead}} ja {{ui:pipeClamp.nutPocket}} voidaan poistaa käytöstä erikseen.
-- {{ui:pipeClamp.parts}} vaihtaa tilojen {{ui:pipeClamp.onePiece}} ja {{ui:pipeClamp.twoHalves}} välillä. {{ui:pipeClamp.strap}} tekee puolirenkaan kahdella litteällä seinäkorvakkeella, läpirei'illä ja valinnaisella kannan upotuksella (ei mutteritaskua, vain yhdelle putkelle). Valitse {{ui:pipeClamp.singleEar}}, jos haluat yksireikäisen kiinnikkeen, jossa on korvake vain toisella puolella.
 - {{ui:pipeClamp.diameter2}} yli 0 lisää ensimmäisen viereen toisen renkaan omalla halkaisijallaan kahta vierekkäistä putkea varten: yksiosaisena kummallakin renkaalla on päässään oma rako ja ruuvi, kaksiosaisena yksi rako kulkee molempien renkaiden läpi ja kummassakin päässä on ruuvi. {{ui:pipeClamp.screwRows}} asettaa leveään kiinnikkeeseen useita ruuveja vierekkäin; leveys kasvaa niiden mukana.
 
-Rivi kohdan {{ui:pipeClamp.parts}} alla kertoo sopivan ruuvin (ISO 4762) ja mutterin.
+Rivi kohdan {{ui:pipeClamp.parts}} alla kertoo sopivan ruuvin (ISO 4762) ja mutterin. {{ui:pipeClamp.widthAlongPipe}} pysähtyy pienimpään leveyteen, johon ruuvin kanta tai mutteritasku mahtuu – se kerrotaan kentän alla –, jotta kappale pysyy suljettuna.

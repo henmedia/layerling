@@ -74,7 +74,7 @@ Aloita tai päätä veto avoimesta päästä jatkaaksesi kyseistä viivaa, jollo
 > Veto ei noudata kohdistusruudukkoa, jotta se seuraa kättäsi. Jälkikäteen vetämäsi piste sen sijaan tarttuu ruudukkoon, ellei asetus {{ui:inspector.snapGrid}} ole kytketty pois päältä.
 :::
 
-> Numeronäppäimet valitsevat työkalun niin kauan kuin viivaa ei piirretä; piirtämisen aikana ne syöttävät viivan pituuden (katso jäljempänä). Kun työkalu {{ui:sketch.select}} on käytössä ja viivoja tai pisteitä on valittuna, samat näppäimet muuttavat niitä: [[1]] tekee viivoista suoria ja pisteistä kulmapisteitä, [[2]] muuttaa viivat kaariksi ja [[3]] muuttaa pisteet pehmeiksi. Kun mitään ei ole valittuna, ne valitsevat työkalun kuten ennenkin.
+> Kun viivaa ei piirretä, [[1]]–[[5]] valitsevat piirtotyökalun ja [[6]]–[[8]] kytkevät asetukset {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ja {{ui:sketch.bezierSplit}} päälle ja pois; viivaa piirrettäessä numerot syöttävät sen pituuden (katso jäljempänä). Kun työkalu {{ui:sketch.select}} on käytössä ja viivoja tai pisteitä on valittuna, [[1]]–[[3]] muuttavat niitä: [[1]] tekee viivoista suoria ja pisteistä kulmapisteitä, [[2]] muuttaa viivat kaariksi ja [[3]] muuttaa pisteet pehmeiksi. Kun mitään ei ole valittuna, ne valitsevat työkalun kuten ennenkin.
 
 > Kun viiva, käyrä tai kaari on kesken, nuolinäppäimet siirtävät seuraavaa pistettä yhden ruudukkoaskeleen ([[Shift]] suurempi askel, [[Alt]] hieno askel) ja näyttävät esikatselun, pituuden ja kulman tavalliseen tapaan; [[Enter]] asettaa pisteen, ja hiiren liikuttaminen palauttaa ohjauksen osoittimelle.
 
@@ -201,8 +201,8 @@ Kun mitään ei ole valittuna, kaksoisnapsauta tyhjää kohtaa liu'uttaaksesi se
 ::: Mitat
 Napsauta viivaa tai pistettä.
 => Luonnos näyttää viivan pituuden – tai pisteen kohdalla siinä kohtaavien viivojen pituudet.
-Luonnostyökalupalkin painike {{ui:sketch.showMeasurements}} piilottaa ja näyttää nämä mitat silloin, kun ne ovat tiellä, esimerkiksi kaaria muotoiltaessa. Kun osoitin lepää pisteen päällä, pieni lappu sen vieressä näyttää pisteen X- ja Y-koordinaatit millimetreinä luonnoksen origosta ja seuraa pistettä sitä vedettäessä; sama painike piilottaa myös tämän lapun.
-Luonnostyökalupalkin työkalu {{ui:camera.tapeTools}} mittaa kahden pisteen välisen etäisyyden; se toimii edelleen myös mittojen ollessa piilotettuina.
+Vasemman reunan näkymäpalkin painike {{ui:sketch.showMeasurements}} piilottaa ja näyttää nämä mitat silloin, kun ne ovat tiellä, esimerkiksi kaaria muotoiltaessa. Kun osoitin lepää pisteen päällä, pieni lappu sen vieressä näyttää pisteen X- ja Y-koordinaatit millimetreinä luonnoksen origosta ja seuraa pistettä sitä vedettäessä; sama painike piilottaa myös tämän lapun.
+Vasemman reunan näkymäpalkin työkalu {{ui:camera.tapeTools}} mittaa kahden pisteen välisen etäisyyden; se toimii edelleen myös mittojen ollessa piilotettuina.
 :::
 
 ![L-muotoinen ääriviiva. Valitussa kulmapisteessä ylhäällä vasemmalla näkyvät kahden viivan pituudet millimetreinä ja niiden välinen kulma asteina.](shot:sketch-outline)
@@ -241,7 +241,7 @@ Lukittu piste pysyy paikallaan, ja syötetty arvo toimii sen ehdoilla: pituus si
 
 Pisteen siirtäminen muuttaa kolmea kulmaa: itse pisteessä sekä sen viivojen toisissa päissä olevissa kahdessa naapurikulmassa. Siksi layerling näyttää myös ne kaksi, ja jokaista voi napsauttaa ja muokata kirjoittamalla. Näin voit asettaa esimerkiksi vasemman alakulman arvoon 75,5° samalla, kun ylhäällä vasemmalla oleva ja sen vuoksi siirtyvä piste on valittuna. Täälläkin voi laskea, esim. ”90-14,5”.
 
-Kulmassa ei näy astelukua, jos siihen liittyy kaari tai jos siinä kohtaa useampi kuin kaksi viivaa. Luonnostyökalupalkin painike {{ui:sketch.showMeasurements}} piilottaa kulman yhdessä pituuksien kanssa.
+Kulmassa ei näy astelukua, jos siihen liittyy kaari tai jos siinä kohtaa useampi kuin kaksi viivaa. Vasemman reunan näkymäpalkin painike {{ui:sketch.showMeasurements}} piilottaa kulman yhdessä pituuksien kanssa.
 
 ## Kulmien pyöristäminen ja viistäminen
 
@@ -380,6 +380,8 @@ Puu talon vieressä tai hahmo kirjavaa taustaa vasten – kun väri ei erota muo
 | [[Shift]] | piirrettäessä: kohdista viiva 15° askelin; vedettäessä: pidä liike yhdellä akselilla |
 | [[Alt]] | pistettä asetettaessa tai vedettäessä: vain ruudukolla, ei tarttumista kulmiin tai keskikohtiin |
 | numero, [[<]], [[Tab]], [[Enter]] | piirrettäessä: syötä ja vahvista seuraavan viivan pituus ja kulma |
+| [[1]]–[[5]] | kun ei piirretä: valitse {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} tai {{ui:sketch.freehand}}; työkalulla {{ui:sketch.select}} valinnan kanssa [[1]]–[[3]] muuttavat suoraksi/kulmaksi, kaareksi tai pehmeäksi |
+| [[6]], [[7]], [[8]] | kun ei piirretä: kytke {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ja {{ui:sketch.bezierSplit}} päälle tai pois |
 | [[R]] | käännä suljettua luonnosta 45° |
 | [[Ctrl]]+[[L]] | lukitse tai avaa valitun ääriviivan tai mallikuvan lukitus |
 | [[N]] | lisää muistiinpano: seuraava napsautus asettaa sen luonnokseen |
