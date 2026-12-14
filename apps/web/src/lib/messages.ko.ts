@@ -4581,6 +4581,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.crescentThickness": "두께",
   "prop.sectorAngle": "각도",
   "prop.sectorEndRadius": "끝부분 둥글기",
+  "prop.sectorRound": "둥글게",
   "prop.crescentTipFillet": "끝부분 모깎기",
   "prop.honeycombCellSize": "셀 크기",
   "prop.honeycombWallThickness": "벽 두께",

@@ -4549,6 +4549,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.crescentThickness": "厚度",
   "prop.sectorAngle": "角度",
   "prop.sectorEndRadius": "兩端圓角",
+  "prop.sectorRound": "圓形",
   "prop.crescentTipFillet": "尖端圓角",
   "prop.honeycombCellSize": "格子尺寸",
   "prop.honeycombWallThickness": "壁厚",

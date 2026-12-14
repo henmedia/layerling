@@ -4832,6 +4832,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.crescentThickness": "السمك",
   "prop.sectorAngle": "الزاوية",
   "prop.sectorEndRadius": "تنعيم الطرفين",
+  "prop.sectorRound": "دائري",
   "prop.crescentTipFillet": "تنعيم الطرفين",
   "prop.honeycombCellSize": "حجم الخلية",
   "prop.honeycombWallThickness": "سمك الجدار",

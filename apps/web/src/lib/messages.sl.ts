@@ -3278,6 +3278,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.crescentThickness": "Debelina",
   "prop.sectorAngle": "Kot",
   "prop.sectorEndRadius": "Zaobljenje koncev",
+  "prop.sectorRound": "Okrogel",
   "prop.crescentTipFillet": "Zaokrožitev konice",
   "prop.honeycombCellSize": "Velikost celice",
   "prop.honeycombWallThickness": "Debelina stene",

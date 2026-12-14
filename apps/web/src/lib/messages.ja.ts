@@ -4589,6 +4589,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.crescentThickness": "厚さ",
   "prop.sectorAngle": "角度",
   "prop.sectorEndRadius": "両端の丸め",
+  "prop.sectorRound": "丸",
   "prop.crescentTipFillet": "先端のフィレット",
   "prop.honeycombCellSize": "セルのサイズ",
   "prop.honeycombWallThickness": "壁の厚さ",

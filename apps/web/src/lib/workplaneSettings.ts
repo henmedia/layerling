@@ -583,6 +583,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.sectorAngle = optionalShapeNumber(source.sectorAngle, fallbackEntry?.sectorAngle, 1, 360);
       entry.sectorInnerDiameter = optionalShapeNumber(source.sectorInnerDiameter, fallbackEntry?.sectorInnerDiameter, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.sectorEndRadius = optionalShapeNumber(source.sectorEndRadius, fallbackEntry?.sectorEndRadius, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.sides = optionalShapeNumber(source.sides, fallbackEntry?.sides, 3, 64, true);
     }
     if (kind === "crescent") {
       entry.crescentThickness = optionalShapeNumber(source.crescentThickness, fallbackEntry?.crescentThickness, 1, MAX_CUSTOM_SHAPE_DIMENSION);

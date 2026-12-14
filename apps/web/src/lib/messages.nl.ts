@@ -4598,6 +4598,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.crescentThickness": "Dikte",
   "prop.sectorAngle": "Hoek",
   "prop.sectorEndRadius": "Uiteinden afronden",
+  "prop.sectorRound": "Rond",
   "prop.crescentTipFillet": "Afronding punten",
   "prop.honeycombCellSize": "Celgrootte",
   "prop.honeycombWallThickness": "Wanddikte",

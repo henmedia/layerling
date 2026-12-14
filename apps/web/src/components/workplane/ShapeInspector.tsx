@@ -172,7 +172,7 @@ import {
   normalizeCrescentTipFillet,
   normalizeCrescentQuality,
 } from "@/lib/crescentGeometry";
-import { maxSectorEndRadius, normalizeSectorAngle, normalizeSectorEndRadius, normalizeSectorInnerDiameter, sectorSettings } from "@/lib/sectorGeometry";
+import { DEFAULT_SECTOR_SIDES, MAX_SECTOR_SIDES, MIN_SECTOR_SIDES, normalizeSectorSides, maxSectorEndRadius, normalizeSectorAngle, normalizeSectorEndRadius, normalizeSectorInnerDiameter, sectorSettings } from "@/lib/sectorGeometry";
 import {
   DEFAULT_HONEYCOMB_CELL_SIZE,
   DEFAULT_HONEYCOMB_WALL_THICKNESS,
@@ -2507,9 +2507,13 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
   }
 
   if (shape.kind === "sector") {
-    // The angle first, as on a clock; the bore and the ends' rounding below it, then the circle's size.
+    // The angle first, as on a clock; the bore and the ends' rounding below it, then round or with sides (Discussion
+    // #2687), then the circle's size. The side count shows only while the piece is not round.
     const settings = sectorSettings(shape);
-    const endMax = maxSectorEndRadius(width, settings.innerDiameter, settings.angle);
+    const sides = settings.sides;
+    const endMax = maxSectorEndRadius(width, settings.innerDiameter, settings.angle, sides);
+    const endRadiusFor = (innerDiameter: number, angle: number, nextSides: number | undefined) =>
+      normalizeSectorEndRadius(shape.sectorEndRadius, width, innerDiameter, angle, nextSides);
     return [
       {
         id: "sectorAngle",
@@ -2520,7 +2524,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         step: 1,
         onChange: (value) => {
           const angle = normalizeSectorAngle(value);
-          onUpdate({ sectorAngle: angle, sectorEndRadius: normalizeSectorEndRadius(shape.sectorEndRadius, width, settings.innerDiameter, angle) });
+          onUpdate({ sectorAngle: angle, sectorEndRadius: endRadiusFor(settings.innerDiameter, angle, sides) });
         },
       },
       {
@@ -2532,7 +2536,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         step: 0.1,
         onChange: (value) => {
           const innerDiameter = normalizeSectorInnerDiameter(value, width);
-          onUpdate({ sectorInnerDiameter: innerDiameter, sectorEndRadius: normalizeSectorEndRadius(shape.sectorEndRadius, width, innerDiameter, settings.angle) });
+          onUpdate({ sectorInnerDiameter: innerDiameter, sectorEndRadius: endRadiusFor(innerDiameter, settings.angle, sides) });
         },
       },
       {
@@ -2542,8 +2546,33 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         min: 0,
         max: Math.max(0.01, endMax),
         step: 0.05,
-        onChange: (value) => onUpdate({ sectorEndRadius: normalizeSectorEndRadius(value, width, settings.innerDiameter, settings.angle) }),
+        disabled: endMax <= 0,
+        onChange: (value) => onUpdate({ sectorEndRadius: normalizeSectorEndRadius(value, width, settings.innerDiameter, settings.angle, sides) }),
       },
+      {
+        type: "toggle",
+        id: "sectorRound",
+        label: t("prop.sectorRound"),
+        value: sides === undefined,
+        onChange: (round) => {
+          const nextSides = round ? undefined : DEFAULT_SECTOR_SIDES;
+          onUpdate({ sides: nextSides, sectorEndRadius: endRadiusFor(settings.innerDiameter, settings.angle, nextSides) });
+        },
+      },
+      ...(sides === undefined
+        ? []
+        : [{
+          id: "sides",
+          label: t("prop.sides"),
+          value: sides,
+          min: MIN_SECTOR_SIDES,
+          max: MAX_SECTOR_SIDES,
+          step: 1,
+          onChange: (value: number) => {
+            const nextSides = normalizeSectorSides(value) ?? DEFAULT_SECTOR_SIDES;
+            onUpdate({ sides: nextSides, sectorEndRadius: endRadiusFor(settings.innerDiameter, settings.angle, nextSides) });
+          },
+        }]),
       { id: "diameter", label: t("prop.diameter"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setCylinderDiameter },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
     ];

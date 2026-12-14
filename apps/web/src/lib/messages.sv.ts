@@ -4669,6 +4669,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.crescentThickness": "Tjocklek",
   "prop.sectorAngle": "Vinkel",
   "prop.sectorEndRadius": "Avrundning av ändarna",
+  "prop.sectorRound": "Rund",
   "prop.crescentTipFillet": "Spetsavrundning",
   "prop.honeycombCellSize": "Cellstorlek",
   "prop.honeycombWallThickness": "Väggtjocklek",

@@ -17,9 +17,20 @@ export const DEFAULT_SECTOR_END_RADIUS = 0;
 export const MIN_SECTOR_ANGLE = 1;
 export const MAX_SECTOR_ANGLE = 360;
 export const SECTOR_SEGMENTS_PER_TURN = 128;
+/** With sides (Discussion #2687) the circles become regular polygons, a corner at twelve o'clock like the Tube's. */
+export const MIN_SECTOR_SIDES = 3;
+export const MAX_SECTOR_SIDES = 64;
+/** What switching Round off gives: a hexagon, as the Polygon starts. */
+export const DEFAULT_SECTOR_SIDES = 6;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
+}
+
+/** The side count, or undefined for the round piece; whole numbers from 3 to 64. */
+export function normalizeSectorSides(value?: number) {
+  if (value === undefined || !Number.isFinite(value)) return undefined;
+  return clamp(Math.round(value), MIN_SECTOR_SIDES, MAX_SECTOR_SIDES);
 }
 
 export function normalizeSectorAngle(value?: number) {
@@ -32,7 +43,9 @@ export function normalizeSectorInnerDiameter(value: number | undefined, diameter
 }
 
 /** The largest end radius that fits: half the wall of a ring, and the two ends of a short piece must not meet. */
-export function maxSectorEndRadius(diameter: number, innerDiameter: number, angle: number) {
+export function maxSectorEndRadius(diameter: number, innerDiameter: number, angle: number, sides?: number) {
+  const polygonSides = normalizeSectorSides(sides);
+  if (polygonSides !== undefined) return polygonSectorEndRadiusLimit(diameter, innerDiameter, angle, polygonSides);
   const outer = Math.max(0.01, diameter / 2);
   const inner = Math.max(0, normalizeSectorInnerDiameter(innerDiameter, diameter) / 2);
   const sweep = normalizeSectorAngle(angle);
@@ -44,15 +57,16 @@ export function maxSectorEndRadius(diameter: number, innerDiameter: number, angl
   return Math.max(0, limit * 0.999);
 }
 
-export function normalizeSectorEndRadius(value: number | undefined, diameter: number, innerDiameter: number, angle: number) {
-  return clamp(Number.isFinite(value) ? (value as number) : DEFAULT_SECTOR_END_RADIUS, 0, maxSectorEndRadius(diameter, innerDiameter, angle));
+export function normalizeSectorEndRadius(value: number | undefined, diameter: number, innerDiameter: number, angle: number, sides?: number) {
+  return clamp(Number.isFinite(value) ? (value as number) : DEFAULT_SECTOR_END_RADIUS, 0, maxSectorEndRadius(diameter, innerDiameter, angle, sides));
 }
 
-export function sectorSettings(shape: Pick<WorkplaneShape, "width" | "sectorAngle" | "sectorInnerDiameter" | "sectorEndRadius">) {
+export function sectorSettings(shape: Pick<WorkplaneShape, "width" | "sectorAngle" | "sectorInnerDiameter" | "sectorEndRadius" | "sides">) {
   const diameter = Math.max(0.01, shape.width);
   const angle = normalizeSectorAngle(shape.sectorAngle);
   const innerDiameter = normalizeSectorInnerDiameter(shape.sectorInnerDiameter, diameter);
-  return { angle, innerDiameter, endRadius: normalizeSectorEndRadius(shape.sectorEndRadius, diameter, innerDiameter, angle) };
+  const sides = normalizeSectorSides(shape.sides);
+  return { angle, innerDiameter, sides, endRadius: normalizeSectorEndRadius(shape.sectorEndRadius, diameter, innerDiameter, angle, sides) };
 }
 
 type Point2D = { x: number; y: number };
@@ -97,7 +111,9 @@ function pushPoints(target: Point2D[], points: Point2D[]) {
  * The outline of the piece seen from above, in mm round the middle of the circle: `outer`, and
  * `hole` for a full ring. A piece cut back has no hole; its bore is part of the outline.
  */
-export function buildSectorOutline(diameter: number, innerDiameter: number, angle: number, endRadius: number): { outer: Point2D[]; hole: Point2D[] | null } {
+export function buildSectorOutline(diameter: number, innerDiameter: number, angle: number, endRadius: number, sides?: number): { outer: Point2D[]; hole: Point2D[] | null } {
+  const polygonSides = normalizeSectorSides(sides);
+  if (polygonSides !== undefined) return buildPolygonSectorOutline(diameter, innerDiameter, angle, endRadius, polygonSides);
   const outerR = Math.max(0.005, diameter / 2);
   const innerD = normalizeSectorInnerDiameter(innerDiameter, diameter);
   const innerR = innerD / 2;
@@ -144,6 +160,124 @@ export function buildSectorOutline(diameter: number, innerDiameter: number, angl
   return { outer: points, hole: null };
 }
 
+/** Where the polygon of `sides` corners on a circle of `radius` (one corner at twelve o'clock) meets the direction `theta`. */
+function polygonPoint(theta: number, radius: number, sides: number): Point2D {
+  const step = (Math.PI * 2) / sides;
+  const middle = (Math.floor(theta / step) + 0.5) * step;
+  return polar(theta, (radius * Math.cos(step / 2)) / Math.cos(theta - middle));
+}
+
+/** The polygon's boundary from theta0 to theta1 (clockwise): both cut points and the corners between them. */
+function polygonArc(radius: number, sides: number, theta0: number, theta1: number): Point2D[] {
+  const step = (Math.PI * 2) / sides;
+  const eps = 1e-9;
+  const points = [polygonPoint(theta0, radius, sides)];
+  for (let k = Math.floor(theta0 / step + eps) + 1; k * step < theta1 - eps; k += 1) points.push(polar(k * step, radius));
+  points.push(polygonPoint(theta1, radius, sides));
+  return points;
+}
+
+function distance(a: Point2D, b: Point2D) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+/** The angle at `corner` between the ways to `a` and to `b`. */
+function cornerAngle(corner: Point2D, a: Point2D, b: Point2D) {
+  const ua = Math.atan2(a.y - corner.y, a.x - corner.x);
+  let delta = Math.abs(Math.atan2(b.y - corner.y, b.x - corner.x) - ua);
+  if (delta > Math.PI) delta = Math.PI * 2 - delta;
+  return delta;
+}
+
+/**
+ * A corner rounded with `radius`, tangent to the straight ways to `a` and to `b` (as the CAD profiles round theirs):
+ * from the touch point towards `a` to the touch point towards `b`.
+ */
+function roundedCorner(corner: Point2D, a: Point2D, b: Point2D, radius: number): Point2D[] {
+  const angle = cornerAngle(corner, a, b);
+  if (radius <= 0 || angle <= 1e-6 || angle >= Math.PI - 1e-6) return [corner];
+  const reach = radius / Math.tan(angle / 2);
+  const toA = { x: (a.x - corner.x) / distance(a, corner), y: (a.y - corner.y) / distance(a, corner) };
+  const toB = { x: (b.x - corner.x) / distance(b, corner), y: (b.y - corner.y) / distance(b, corner) };
+  const bisector = { x: toA.x + toB.x, y: toA.y + toB.y };
+  const length = Math.hypot(bisector.x, bisector.y) || 1;
+  const away = radius / Math.sin(angle / 2);
+  const centre = { x: corner.x + (bisector.x / length) * away, y: corner.y + (bisector.y / length) * away };
+  return filletArc(centre, { x: corner.x + toA.x * reach, y: corner.y + toA.y * reach }, { x: corner.x + toB.x * reach, y: corner.y + toB.y * reach });
+}
+
+/**
+ * The four (or, without a bore, two) corners where the cut ends meet the polygons, each with the two points it is
+ * rounded towards and how far it may reach along each way: half of the cut end (the other half belongs to the corner at
+ * its other end), and up to the next polygon corner or, when both ends cut one side, half of what is left of it.
+ */
+function polygonSectorCorners(diameter: number, innerDiameter: number, angle: number, sides: number) {
+  const outerR = Math.max(0.005, diameter / 2);
+  const innerR = normalizeSectorInnerDiameter(innerDiameter, diameter) / 2;
+  const sweep = THREE.MathUtils.degToRad(normalizeSectorAngle(angle));
+  const outerArc = polygonArc(outerR, sides, 0, sweep);
+  const innerArc = innerR > 0 ? polygonArc(innerR, sides, 0, sweep) : null;
+  const along = (arc: Point2D[], fromStart: boolean) => {
+    if (arc.length > 2) return fromStart ? distance(arc[0], arc[1]) : distance(arc[arc.length - 1], arc[arc.length - 2]);
+    return distance(arc[0], arc[1]) / 2;
+  };
+  const ends = [
+    { outer: outerArc[outerArc.length - 1], inner: innerArc ? innerArc[innerArc.length - 1] : null, outerNext: outerArc[outerArc.length - 2], innerNext: innerArc ? innerArc[innerArc.length - 2] : null, outerRoom: along(outerArc, false), innerRoom: innerArc ? along(innerArc, false) : 0 },
+    { outer: outerArc[0], inner: innerArc ? innerArc[0] : null, outerNext: outerArc[1], innerNext: innerArc ? innerArc[1] : null, outerRoom: along(outerArc, true), innerRoom: innerArc ? along(innerArc, true) : 0 },
+  ];
+  return { outerArc, innerArc, ends };
+}
+
+/** The largest end rounding that fits every corner of a piece with sides; 0 for a full turn. */
+function polygonSectorEndRadiusLimit(diameter: number, innerDiameter: number, angle: number, sides: number) {
+  if (normalizeSectorAngle(angle) >= MAX_SECTOR_ANGLE) return 0;
+  const { ends } = polygonSectorCorners(diameter, innerDiameter, angle, sides);
+  let limit = Infinity;
+  ends.forEach((end) => {
+    const centre = { x: 0, y: 0 };
+    const cut = end.inner ? distance(end.outer, end.inner) / 2 : distance(end.outer, centre);
+    const outerAngle = cornerAngle(end.outer, end.outerNext, end.inner ?? centre);
+    limit = Math.min(limit, Math.min(cut, end.outerRoom) * Math.tan(outerAngle / 2));
+    if (end.inner && end.innerNext) {
+      const innerAngle = cornerAngle(end.inner, end.outer, end.innerNext);
+      limit = Math.min(limit, Math.min(cut, end.innerRoom) * Math.tan(innerAngle / 2));
+    }
+  });
+  return Number.isFinite(limit) ? Math.max(0, limit * 0.999) : 0;
+}
+
+/** The outline of a piece with sides: the round one's, with polygons for the circles and straight cut ends. */
+function buildPolygonSectorOutline(diameter: number, innerDiameter: number, angle: number, endRadius: number, sides: number): { outer: Point2D[]; hole: Point2D[] | null } {
+  const outerR = Math.max(0.005, diameter / 2);
+  const innerD = normalizeSectorInnerDiameter(innerDiameter, diameter);
+  const innerR = innerD / 2;
+  const sweepDeg = normalizeSectorAngle(angle);
+  const corners = (radius: number) => Array.from({ length: sides }, (_, k) => polar((k * Math.PI * 2) / sides, radius));
+  if (sweepDeg >= MAX_SECTOR_ANGLE) return { outer: corners(outerR), hole: innerR > 0 ? corners(innerR) : null };
+  const e = normalizeSectorEndRadius(endRadius, diameter, innerD, sweepDeg, sides);
+  const { outerArc, innerArc } = polygonSectorCorners(diameter, innerD, sweepDeg, sides);
+  const centre = { x: 0, y: 0 };
+  const points: Point2D[] = [];
+  // As the round piece: the outer boundary, the far end from the outside in, the bore back, the start end outwards.
+  const outerLast = outerArc[outerArc.length - 1];
+  const innerLast = innerArc ? innerArc[innerArc.length - 1] : centre;
+  pushPoints(points, outerArc.slice(1, -1));
+  pushPoints(points, roundedCorner(outerLast, outerArc[outerArc.length - 2], innerLast, e));
+  if (innerArc) {
+    const back = [...innerArc].reverse();
+    pushPoints(points, roundedCorner(back[0], outerLast, back[1], e));
+    pushPoints(points, back.slice(1, -1));
+    pushPoints(points, roundedCorner(back[back.length - 1], back[back.length - 2], outerArc[0], e));
+  } else {
+    pushPoints(points, [centre]);
+  }
+  pushPoints(points, roundedCorner(outerArc[0], innerArc ? innerArc[0] : centre, outerArc[1], e));
+  const first = points[0];
+  const last = points[points.length - 1];
+  if (points.length > 1 && Math.hypot(first.x - last.x, first.y - last.y) < 1e-6) points.pop();
+  return { outer: points, hole: null };
+}
+
 export type SectorGeometryOptions = {
   width: number;
   depth: number;
@@ -151,14 +285,16 @@ export type SectorGeometryOptions = {
   sectorAngle?: number;
   sectorInnerDiameter?: number;
   sectorEndRadius?: number;
+  /** Discussion #2687: the circles as polygons of this many sides; left out, round. */
+  sides?: number;
 };
 
 /** A closed, watertight body: the outline (with its hole, for a full ring) raised by the height. */
-export function createSectorGeometry({ width, depth, height, sectorAngle, sectorInnerDiameter, sectorEndRadius }: SectorGeometryOptions): THREE.BufferGeometry {
+export function createSectorGeometry({ width, depth, height, sectorAngle, sectorInnerDiameter, sectorEndRadius, sides }: SectorGeometryOptions): THREE.BufferGeometry {
   const diameter = Math.max(0.01, width);
   const scaleY = Math.max(0.01, depth) / diameter;
   const safeHeight = Math.max(0.01, height);
-  const { outer, hole } = buildSectorOutline(diameter, sectorInnerDiameter ?? 0, sectorAngle ?? DEFAULT_SECTOR_ANGLE, sectorEndRadius ?? 0);
+  const { outer, hole } = buildSectorOutline(diameter, sectorInnerDiameter ?? 0, sectorAngle ?? DEFAULT_SECTOR_ANGLE, sectorEndRadius ?? 0, sides);
   const loops = [outer, ...(hole ? [hole] : [])].map((loop) => loop.map((p) => ({ x: p.x, y: p.y * scaleY })));
   return extrudeOutlineGeometry(loops, safeHeight);
 }

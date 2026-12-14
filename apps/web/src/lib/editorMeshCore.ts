@@ -584,6 +584,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         sectorAngle: shape.sectorAngle,
         sectorInnerDiameter: shape.sectorInnerDiameter,
         sectorEndRadius: shape.sectorEndRadius,
+        sides: shape.sides,
       });
       break;
     case "crescent":

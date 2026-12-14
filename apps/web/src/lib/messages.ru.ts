@@ -4741,6 +4741,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.crescentThickness": "Толщина",
   "prop.sectorAngle": "Угол",
   "prop.sectorEndRadius": "Скругление концов",
+  "prop.sectorRound": "Круглый",
   "prop.crescentTipFillet": "Скругление кончика",
   "prop.honeycombCellSize": "Размер ячейки",
   "prop.honeycombWallThickness": "Толщина стенки",

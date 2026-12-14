@@ -4581,6 +4581,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.crescentThickness": "Ketebalan",
   "prop.sectorAngle": "Sudut",
   "prop.sectorEndRadius": "Pembulatan hujung",
+  "prop.sectorRound": "Bulat",
   "prop.crescentTipFillet": "Fillet hujung",
   "prop.honeycombCellSize": "Saiz sel",
   "prop.honeycombWallThickness": "Ketebalan dinding",

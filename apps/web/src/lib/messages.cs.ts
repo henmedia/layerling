@@ -4711,6 +4711,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.crescentThickness": "Tloušťka",
   "prop.sectorAngle": "Úhel",
   "prop.sectorEndRadius": "Zaoblení konců",
+  "prop.sectorRound": "Kulatý",
   "prop.crescentTipFillet": "Zaoblení špičky",
   "prop.honeycombCellSize": "Velikost buňky",
   "prop.honeycombWallThickness": "Tloušťka stěny",

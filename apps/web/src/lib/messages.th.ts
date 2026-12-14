@@ -4581,6 +4581,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.crescentThickness": "ความหนา",
   "prop.sectorAngle": "มุม",
   "prop.sectorEndRadius": "ความมนของปลาย",
+  "prop.sectorRound": "กลม",
   "prop.crescentTipFillet": "ลบมุมโค้งปลาย",
   "prop.honeycombCellSize": "ขนาดช่อง",
   "prop.honeycombWallThickness": "ความหนาผนัง",

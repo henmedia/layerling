@@ -4581,6 +4581,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.crescentThickness": "Kalınlık",
   "prop.sectorAngle": "Açı",
   "prop.sectorEndRadius": "Uçların yuvarlatılması",
+  "prop.sectorRound": "Yuvarlak",
   "prop.crescentTipFillet": "Uç yuvarlatma",
   "prop.honeycombCellSize": "Hücre boyutu",
   "prop.honeycombWallThickness": "Duvar kalınlığı",

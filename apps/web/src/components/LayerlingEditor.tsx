@@ -20344,7 +20344,8 @@ export function LayerlingEditor({
         if (params.sidesFollowSize !== undefined) {
           if (typeof params.sidesFollowSize !== "boolean") throw new Error("sidesFollowSize must be true or false");
           if (params.sidesFollowSize && params.sides !== undefined) throw new Error("sidesFollowSize: true lets the size choose the side count - leave sides out");
-          if (params.sidesFollowSize && MCP_FOLLOWING_SIDE_KINDS.has(target.kind)) patch.sides = undefined;
+          // A sector with sides goes back to round the same way (Discussion #2687).
+          if (params.sidesFollowSize && (MCP_FOLLOWING_SIDE_KINDS.has(target.kind) || target.kind === "sector")) patch.sides = undefined;
         }
         // A washer by its screw size (ISO 7089), as create_shape and read_scene's settings name it (#2556, round 35):
         // it sets the measures not given as well, and keeps the size list.

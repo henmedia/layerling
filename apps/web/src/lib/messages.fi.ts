@@ -4581,6 +4581,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.crescentThickness": "Paksuus",
   "prop.sectorAngle": "Kulma",
   "prop.sectorEndRadius": "Pään pyöristys",
+  "prop.sectorRound": "Pyöreä",
   "prop.crescentTipFillet": "Kärjen pyöristys",
   "prop.honeycombCellSize": "Kennon koko",
   "prop.honeycombWallThickness": "Seinämän paksuus",

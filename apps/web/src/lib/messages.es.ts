@@ -4677,6 +4677,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.crescentThickness": "Grosor",
   "prop.sectorAngle": "Ángulo",
   "prop.sectorEndRadius": "Redondeo de los extremos",
+  "prop.sectorRound": "Redondo",
   "prop.crescentTipFillet": "Radio de puntas",
   "prop.honeycombCellSize": "Tamaño de celda",
   "prop.honeycombWallThickness": "Grosor de pared",

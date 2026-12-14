@@ -4647,6 +4647,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.crescentThickness": "עובי",
   "prop.sectorAngle": "זווית",
   "prop.sectorEndRadius": "עיגול הקצה",
+  "prop.sectorRound": "עגול",
   "prop.crescentTipFillet": "עיגול החוד",
   "prop.honeycombCellSize": "גודל תא",
   "prop.honeycombWallThickness": "עובי דופן",

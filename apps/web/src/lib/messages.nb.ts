@@ -4581,6 +4581,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.crescentThickness": "Tykkelse",
   "prop.sectorAngle": "Vinkel",
   "prop.sectorEndRadius": "Endeavrunding",
+  "prop.sectorRound": "Rund",
   "prop.crescentTipFillet": "Spissavrunding",
   "prop.honeycombCellSize": "Cellestørrelse",
   "prop.honeycombWallThickness": "Veggtykkelse",
