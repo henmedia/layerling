@@ -298,50 +298,90 @@ function pipeClampSolid(cad: OcctKernel, fields: PipeClampFields) {
 
   if (parts === "strap") {
     // Wall strap (Discussion #2648): wall plane tangent to pipe bore at raw x = +rIn, 180° arch on -X,
-    // straight legs from x = 0 to x = +rIn, and two flat wall-mounting ears at z = ±rOut..±earOuterZ.
+    // straight legs from x = 0 to x = +rIn, and flat wall-mounting ear(s) at z = ±rOut..±earOuterZ (or +Z only when singleEar is on).
     const xWall = rIn;
     const xEarOuter = rIn - plan.earThickness;
     const edges: ShapeHandle[] = [];
-    const pTopIn = pt(xWall, -earOuterZ);
-    const pTopOut = pt(xEarOuter, -earOuterZ);
     const pBotOut = pt(xEarOuter, earOuterZ);
     const pBotIn = pt(xWall, earOuterZ);
 
-    addLine(edges, pTopIn, pTopOut);
-    if (xEarOuter > 1e-4) {
-      const pLegTopOut = pt(xEarOuter, -rOut);
+    if (plan.singleEar) {
+      const pLegTopWall = pt(xWall, -rOut);
       const pArchTopOut = pt(0, -rOut);
-      const pArchBotOut = pt(0, rOut);
-      const pLegBotOut = pt(xEarOuter, rOut);
-      addLine(edges, pTopOut, pLegTopOut);
-      addLine(edges, pLegTopOut, pArchTopOut);
-      pushCircleArcEdges(cad, edges, rOut, xShift, zShift, 1.5 * Math.PI, 0.5 * Math.PI);
-      addLine(edges, pArchBotOut, pLegBotOut);
-      addLine(edges, pLegBotOut, pBotOut);
-    } else if (xEarOuter > -rOut + 1e-3) {
-      if (xEarOuter < -1e-4) {
-        const zJoin = Math.sqrt(rOut * rOut - xEarOuter * xEarOuter);
-        const aOut = Math.atan2(zJoin, -xEarOuter);
-        addLine(edges, pTopOut, pt(xEarOuter, -zJoin));
-        pushCircleArcEdges(cad, edges, rOut, xShift, zShift, Math.PI + aOut, Math.PI - aOut);
-        addLine(edges, pt(xEarOuter, zJoin), pBotOut);
-      } else {
-        addLine(edges, pTopOut, pt(0, -rOut));
+      addLine(edges, pLegTopWall, pArchTopOut);
+      if (xEarOuter > 1e-4) {
+        const pArchBotOut = pt(0, rOut);
+        const pLegBotOut = pt(xEarOuter, rOut);
         pushCircleArcEdges(cad, edges, rOut, xShift, zShift, 1.5 * Math.PI, 0.5 * Math.PI);
-        addLine(edges, pt(0, rOut), pBotOut);
+        addLine(edges, pArchBotOut, pLegBotOut);
+        addLine(edges, pLegBotOut, pBotOut);
+      } else if (xEarOuter > -rOut + 1e-3) {
+        if (xEarOuter < -1e-4) {
+          const zJoin = Math.sqrt(rOut * rOut - xEarOuter * xEarOuter);
+          const aOut = Math.atan2(zJoin, -xEarOuter);
+          pushCircleArcEdges(cad, edges, rOut, xShift, zShift, 1.5 * Math.PI, Math.PI - aOut);
+          addLine(edges, pt(xEarOuter, zJoin), pBotOut);
+        } else {
+          pushCircleArcEdges(cad, edges, rOut, xShift, zShift, 1.5 * Math.PI, 0.5 * Math.PI);
+          addLine(edges, pt(0, rOut), pBotOut);
+        }
+      } else {
+        pushCircleArcEdges(cad, edges, rOut, xShift, zShift, 1.5 * Math.PI, Math.PI);
+        const pMid = pt(-rOut, 0);
+        if (xEarOuter < -rOut - 1e-3) {
+          const pStep = pt(xEarOuter, 0);
+          addLine(edges, pMid, pStep);
+          addLine(edges, pStep, pBotOut);
+        } else {
+          addLine(edges, pMid, pBotOut);
+        }
       }
+      addLine(edges, pBotOut, pBotIn);
+      addLine(edges, pBotIn, pt(xWall, rIn));
+      addLine(edges, pt(xWall, rIn), pt(0, rIn));
+      pushCircleArcEdges(cad, edges, rIn, xShift, zShift, 0.5 * Math.PI, 1.5 * Math.PI);
+      addLine(edges, pt(0, -rIn), pt(xWall, -rIn));
+      addLine(edges, pt(xWall, -rIn), pLegTopWall);
     } else {
-      addLine(edges, pTopOut, pBotOut);
+      const pTopIn = pt(xWall, -earOuterZ);
+      const pTopOut = pt(xEarOuter, -earOuterZ);
+      addLine(edges, pTopIn, pTopOut);
+      if (xEarOuter > 1e-4) {
+        const pLegTopOut = pt(xEarOuter, -rOut);
+        const pArchTopOut = pt(0, -rOut);
+        const pArchBotOut = pt(0, rOut);
+        const pLegBotOut = pt(xEarOuter, rOut);
+        addLine(edges, pTopOut, pLegTopOut);
+        addLine(edges, pLegTopOut, pArchTopOut);
+        pushCircleArcEdges(cad, edges, rOut, xShift, zShift, 1.5 * Math.PI, 0.5 * Math.PI);
+        addLine(edges, pArchBotOut, pLegBotOut);
+        addLine(edges, pLegBotOut, pBotOut);
+      } else if (xEarOuter > -rOut + 1e-3) {
+        if (xEarOuter < -1e-4) {
+          const zJoin = Math.sqrt(rOut * rOut - xEarOuter * xEarOuter);
+          const aOut = Math.atan2(zJoin, -xEarOuter);
+          addLine(edges, pTopOut, pt(xEarOuter, -zJoin));
+          pushCircleArcEdges(cad, edges, rOut, xShift, zShift, Math.PI + aOut, Math.PI - aOut);
+          addLine(edges, pt(xEarOuter, zJoin), pBotOut);
+        } else {
+          addLine(edges, pTopOut, pt(0, -rOut));
+          pushCircleArcEdges(cad, edges, rOut, xShift, zShift, 1.5 * Math.PI, 0.5 * Math.PI);
+          addLine(edges, pt(0, rOut), pBotOut);
+        }
+      } else {
+        addLine(edges, pTopOut, pBotOut);
+      }
+      addLine(edges, pBotOut, pBotIn);
+      addLine(edges, pBotIn, pt(xWall, rIn));
+      addLine(edges, pt(xWall, rIn), pt(0, rIn));
+      pushCircleArcEdges(cad, edges, rIn, xShift, zShift, 0.5 * Math.PI, 1.5 * Math.PI);
+      addLine(edges, pt(0, -rIn), pt(xWall, -rIn));
+      addLine(edges, pt(xWall, -rIn), pTopIn);
     }
-    addLine(edges, pBotOut, pBotIn);
-    addLine(edges, pBotIn, pt(xWall, rIn));
-    addLine(edges, pt(xWall, rIn), pt(0, rIn));
-    pushCircleArcEdges(cad, edges, rIn, xShift, zShift, 0.5 * Math.PI, 1.5 * Math.PI);
-    addLine(edges, pt(0, -rIn), pt(xWall, -rIn));
-    addLine(edges, pt(xWall, -rIn), pTopIn);
 
     let strap = cad.extrude(cad.makeFace(cad.makeWire(edges)), 0, H, 0);
-    for (const zSign of [-1, 1] as const) {
+    const earSides: readonly (-1 | 1)[] = plan.singleEar ? [1] : [-1, 1];
+    for (const zSign of earSides) {
       const screwZ = zSign * zScrew + zShift;
       for (const yScrew of screwYs) {
         strap = cad.cut(strap, cylinderAlongX(cad, xEarOuter + xShift - CUTTER_REACH, xWall + xShift + CUTTER_REACH, yScrew, screwZ, rShaft));

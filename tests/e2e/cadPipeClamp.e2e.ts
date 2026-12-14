@@ -189,4 +189,32 @@ describe("exact OCCT bodies for pipeClamp", () => {
       expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume).toBeLessThan(0.015);
     }
   });
+
+  it("single-ear wall strap (Discussion #2648): single watertight solid with one ear, matches mesh volume across transitions", () => {
+    const twoEar = buildExact(clampShape({ pipeClampParts: "strap", pipeClampSinkHead: true }));
+    const oneEar = buildExact(clampShape({ pipeClampParts: "strap", pipeClampSingleEar: true, pipeClampSinkHead: true }));
+    expect(cad.isSolid(oneEar.solid)).toBe(true);
+    expect(cad.getSubShapes(oneEar.solid, "solid")).toHaveLength(1);
+    const typesOne = surfaceTypes(oneEar.solid);
+    expect(typesOne.every((t) => t === "plane" || t === "cylinder")).toBe(true);
+    // Inner bore + outer arch + 1 ear shaft + 1 ear counterbore = 4 cylindrical faces (fewer than two-ear's 6).
+    expect(typesOne.filter((t) => t === "cylinder").length).toBeGreaterThanOrEqual(4);
+    expect(typesOne.filter((t) => t === "cylinder").length).toBeLessThan(surfaceTypes(twoEar.solid).filter((t) => t === "cylinder").length);
+    expect(cad.getVolume(oneEar.solid)).toBeLessThan(cad.getVolume(twoEar.solid));
+    expect(Math.abs(cad.getVolume(oneEar.solid) - oneEar.expected.volume) / oneEar.expected.volume).toBeLessThan(0.015);
+
+    for (const extra of [
+      { pipeClampParts: "strap" as const, pipeClampSingleEar: true, pipeClampSinkHead: false },
+      { pipeClampParts: "strap" as const, pipeClampSingleEar: true, pipeClampScrewRows: 2, height: 40 },
+      { pipeClampParts: "strap" as const, pipeClampSingleEar: true, pipeClampDiameter: 12, pipeClampPlay: 0.4, pipeClampWall: 4, pipeClampScrewSize: "M8" as const, height: 20 },
+      { pipeClampParts: "strap" as const, pipeClampSingleEar: true, pipeClampDiameter: 12.4, pipeClampPlay: 0.4, pipeClampWall: 4, pipeClampScrewSize: "M4" as const, height: 12 },
+      { pipeClampParts: "strap" as const, pipeClampSingleEar: true, pipeClampDiameter: 4, pipeClampPlay: 0, pipeClampWall: 1.2, pipeClampScrewSize: "M8" as const, height: 20 },
+    ]) {
+      const { solid, expected } = buildExact(clampShape(extra));
+      expect(cad.isSolid(solid)).toBe(true);
+      const types = surfaceTypes(solid);
+      expect(types.every((t) => t === "plane" || t === "cylinder")).toBe(true);
+      expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume).toBeLessThan(0.015);
+    }
+  });
 });

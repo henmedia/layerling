@@ -651,6 +651,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.pipeClampSinkHead = typeof source.pipeClampSinkHead === "boolean" ? source.pipeClampSinkHead : fallbackEntry?.pipeClampSinkHead;
       entry.pipeClampNutPocket = typeof source.pipeClampNutPocket === "boolean" ? source.pipeClampNutPocket : fallbackEntry?.pipeClampNutPocket;
       entry.pipeClampParts = source.pipeClampParts === "onePiece" || source.pipeClampParts === "twoHalves" || source.pipeClampParts === "strap" ? source.pipeClampParts : fallbackEntry?.pipeClampParts;
+      entry.pipeClampSingleEar = typeof source.pipeClampSingleEar === "boolean" ? source.pipeClampSingleEar : fallbackEntry?.pipeClampSingleEar;
       entry.pipeClampDiameter2 = optionalShapeNumber(source.pipeClampDiameter2, fallbackEntry?.pipeClampDiameter2, 0, MAX_PIPE_CLAMP_DIAMETER);
       entry.pipeClampScrewRows = optionalShapeNumber(source.pipeClampScrewRows, fallbackEntry?.pipeClampScrewRows, MIN_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_SCREW_ROWS, true);
     }

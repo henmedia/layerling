@@ -236,6 +236,7 @@ describe("pipeClamp .lyl save/open and MCP registration", () => {
       "pipeClampSinkHead",
       "pipeClampNutPocket",
       "pipeClampParts",
+      "pipeClampSingleEar",
       "pipeClampDiameter2",
       "pipeClampScrewRows",
     ] as const;
@@ -545,6 +546,99 @@ describe("pipe clamp as a wall strap (Discussion #2648)", () => {
     const parsed = await importLylProject(pack);
     expect(parsed.shapes).toHaveLength(1);
     expect(parsed.shapes[0].pipeClampParts).toBe("strap");
+    expect(workplaneShapesEqual(shape, parsed.shapes[0])).toBe(true);
+  });
+
+  it("supports single-ear wall strap (Discussion #2648): plan, normalizer, counts, bounds, and watertight mesh", async () => {
+    const twoEar = pipeClampPlan({ pipeClampParts: "strap" });
+    const oneEar = pipeClampPlan({ pipeClampParts: "strap", pipeClampSingleEar: true });
+    expect(twoEar.singleEar).toBe(false);
+    expect(oneEar.singleEar).toBe(true);
+    expect(oneEar.screwCount).toBe(1);
+    expect(oneEar.width).toBeCloseTo(twoEar.width, 4);
+    expect(oneEar.xShift).toBeCloseTo(twoEar.xShift, 4);
+    expect(oneEar.depth).toBeCloseTo(oneEar.rOut + oneEar.earOuterZ, 3);
+    expect(oneEar.depth).toBeLessThan(twoEar.depth);
+    expect(oneEar.zShift).toBeCloseTo(-(oneEar.earOuterZ - oneEar.rOut) / 2, 4);
+
+    // Other modes ignore pipeClampSingleEar.
+    for (const parts of ["onePiece", "twoHalves"] as const) {
+      const base = pipeClampPlan({ pipeClampParts: parts });
+      const withFlag = pipeClampPlan({ pipeClampParts: parts, pipeClampSingleEar: true });
+      expect(withFlag.singleEar).toBe(false);
+      expect(withFlag.depth).toBeCloseTo(base.depth, 4);
+      expect(withFlag.screwCount).toBe(base.screwCount);
+    }
+
+    // Multi-row single-ear strap: 1 * screwRows wall screws.
+    const multi = pipeClampPlan({ pipeClampParts: "strap", pipeClampSingleEar: true, pipeClampScrewRows: 2, height: 40 });
+    expect(multi.screwCount).toBe(2);
+    expect(multi.screwYs).toHaveLength(2);
+
+    // Hole vertices sit only on the +Z ear, none on the -Z side.
+    const xWall = oneEar.rIn + oneEar.xShift;
+    const geom = createPipeClampGeometry({ pipeClampParts: "strap", pipeClampSingleEar: true }, 64);
+    const pos = geom.getAttribute("position").array as Float32Array;
+    let posZHoleVerts = 0;
+    let negZHoleVerts = 0;
+    const screwZPos = oneEar.zScrew + oneEar.zShift;
+    const screwZNeg = -oneEar.zScrew + oneEar.zShift;
+    for (let i = 0; i < pos.length; i += 3) {
+      const vx = pos[i], vy = pos[i + 1], vz = pos[i + 2];
+      if (Math.abs(vx - xWall) < 1e-3) {
+        if (Math.abs(Math.hypot(vy - oneEar.yScrew, vz - screwZPos) - oneEar.fastener.shaft / 2) < 1e-2) posZHoleVerts += 1;
+        if (Math.abs(Math.hypot(vy - oneEar.yScrew, vz - screwZNeg) - oneEar.fastener.shaft / 2) < 1e-2) negZHoleVerts += 1;
+      }
+    }
+    expect(posZHoleVerts).toBeGreaterThan(0);
+    expect(negZHoleVerts).toBe(0);
+    geom.dispose();
+
+    // Closed manifold and centred on X and Z across all xEarOuter transitions.
+    const cases: Array<[string, PipeClampFields]> = [
+      ["single-ear default", { pipeClampParts: "strap", pipeClampSingleEar: true }],
+      ["single-ear plain hole", { pipeClampParts: "strap", pipeClampSingleEar: true, pipeClampSinkHead: false }],
+      ["single-ear ear outer meets arch (-rOut < xEarOuter < 0)", { pipeClampParts: "strap", pipeClampSingleEar: true, pipeClampDiameter: 12, pipeClampPlay: 0.4, pipeClampWall: 4, pipeClampScrewSize: "M8", height: 20 }],
+      ["single-ear ear outer at x = 0", { pipeClampParts: "strap", pipeClampSingleEar: true, pipeClampDiameter: 12.4, pipeClampPlay: 0.4, pipeClampWall: 4, pipeClampScrewSize: "M4", height: 12 }],
+      ["single-ear small pipe + M8 (xEarOuter <= -rOut)", { pipeClampParts: "strap", pipeClampSingleEar: true, pipeClampDiameter: 4, pipeClampPlay: 0, pipeClampWall: 1.2, pipeClampScrewSize: "M8", height: 20 }],
+      ["single-ear 2 rows", { pipeClampParts: "strap", pipeClampSingleEar: true, pipeClampScrewRows: 2, height: 40 }],
+    ];
+    for (const [label, fields] of cases) {
+      expectClosedManifold(fields, label);
+      const g = createPipeClampGeometry(fields, 48);
+      expect(openEdges(g), `${label} open edges`).toBe(0);
+      g.computeBoundingBox();
+      const box = g.boundingBox!;
+      const p = pipeClampPlan(fields);
+      expect(Math.abs((box.min.x + box.max.x) / 2), `${label} centred on X`).toBeLessThan(0.05);
+      expect(Math.abs((box.min.z + box.max.z) / 2), `${label} centred on Z`).toBeLessThan(0.05);
+      expect(box.max.z - box.min.z, `${label} depth`).toBeCloseTo(p.depth, 1);
+      g.dispose();
+    }
+
+    // Round-trip through .lyl preserves pipeClampSingleEar.
+    const asset = toolbarShapeAssets.find((item) => item.id === "pipeClamp")!;
+    const shape = canonicalizeShape({
+      ...makeShapeFromAsset(asset, 0, 0, 1),
+      pipeClampParts: "strap" as const,
+      pipeClampSingleEar: true,
+    });
+    expect(shape.pipeClampSingleEar).toBe(true);
+    const pack = await exportLylProject({
+      projectId: "p-strap-one",
+      projectName: "Single-ear strap test",
+      createdAt: 1,
+      modifiedAt: 2,
+      shapes: [shape],
+      history: [editorHistoryEntry([shape], [])],
+      historyIndex: 0,
+      assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: DEFAULT_SNAP_GRID,
+      placementElevation: 0,
+    });
+    const parsed = await importLylProject(pack);
+    expect(parsed.shapes[0].pipeClampSingleEar).toBe(true);
     expect(workplaneShapesEqual(shape, parsed.shapes[0])).toBe(true);
   });
 });

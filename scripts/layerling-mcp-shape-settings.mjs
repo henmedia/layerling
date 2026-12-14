@@ -430,6 +430,7 @@ export const settingKinds = {
   pipeClampSinkHead: ["pipeClamp"],
   pipeClampNutPocket: ["pipeClamp"],
   pipeClampParts: ["pipeClamp"],
+  pipeClampSingleEar: ["pipeClamp"],
   pipeClampDiameter2: ["pipeClamp"],
   pipeClampScrewRows: ["pipeClamp"],
   text: ["text"],

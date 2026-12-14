@@ -417,7 +417,7 @@ Contoh (skala N): 12 × 8 mm dengan bingkai 0.8 mm, pagar pada keempat-empat tep
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} dan {{ui:pipeClamp.wall}} menetapkan gelang; {{ui:pipeClamp.widthAlongPipe}} ialah tinggi kotak.
 - {{ui:pipeClamp.gap}} ialah celah yang dirapatkan skru dan {{ui:pipeClamp.screwSize}} memilih lubang, benaman kepala dan poket nat dari M3 hingga M8.
 - {{ui:pipeClamp.sinkHead}} dan {{ui:pipeClamp.nutPocket}} boleh dimatikan secara berasingan.
-- {{ui:pipeClamp.parts}} menukar antara {{ui:pipeClamp.onePiece}} dan {{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} membina separuh gelang dengan dua telinga lekap dinding rata, lubang tembus dan benaman kepala pilihan (tiada poket nat, satu paip sahaja).
+- {{ui:pipeClamp.parts}} menukar antara {{ui:pipeClamp.onePiece}} dan {{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} membina separuh gelang dengan dua telinga lekap dinding rata, lubang tembus dan benaman kepala pilihan (tiada poket nat, satu paip sahaja). Hidupkan {{ui:pipeClamp.singleEar}} untuk pengapit satu lubang dengan telinga pada satu sisi sahaja.
 - {{ui:pipeClamp.diameter2}} melebihi 0 menambah gelang kedua di sebelah yang pertama, dengan diameternya sendiri, untuk dua paip bersebelahan: dalam satu kepingan setiap gelang mempunyai celah dan skru sendiri di hujungnya, sebagai dua separuh satu celah melalui kedua-dua gelang dan terdapat satu skru di setiap hujung. {{ui:pipeClamp.screwRows}} meletakkan beberapa skru bersebelahan pada pengapit yang lebar; lebar bertambah untuk memuatkannya.
 
 Baris di bawah {{ui:pipeClamp.parts}} menyatakan skru (ISO 4762) dan nat yang sesuai.

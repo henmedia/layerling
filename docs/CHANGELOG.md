@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Shapes and tools
+
+- **Pipe clamp wall strap with a single ear (Discussion #2648):** In **Wall strap** mode, the Pipe clamp now has a **Single ear** toggle (off by default) that builds a one-hole strap with a single wall-mounting ear on one side while the other leg ends square at the wall plane. The ear keeps its through hole, **Screws along the width**, and optional **Sink the screw head** counterbore; the hardware hint counts one screw per row, the bounding box stays centred, and the exact CAD body builds as a single solid. Guide and messages updated in all 27 languages. MCP: `pipeClampSingleEar`.
+
 - **Text and name tag: type letter sizes up to 400 mm:** The **Letter size** slider stays at 60 mm for fine control, while larger letters up to 400 mm can now be typed directly into the field (straight text, curved text, and name tags; **Finished width** on name tags follows up to 400 mm letters as well). Guide chapter 8 updated in all 27 languages.
 
 ### Interface

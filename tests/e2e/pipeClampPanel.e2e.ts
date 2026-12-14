@@ -50,12 +50,14 @@ describe("the pipe clamp in the settings panel", () => {
     expect(panel.textContent).toContain("One piece");
     expect(panel.textContent).toContain("Two halves");
     expect(panel.textContent).toContain("Wall strap");
+    expect(panel.textContent).not.toContain("Single ear");
     expect(panel.textContent).not.toContain("Needs at least");
     expect(panel.textContent).toContain("Buy: M4 × 12 socket head screw (ISO 4762), M4 nut.");
   });
 
   it("shows 2× hardware for two halves and explains the minimum width while standing at it", () => {
     const panel = mount({ pipeClampParts: "twoHalves", pipeClampScrewSize: "M8", height: 17.4 });
+    expect(panel.textContent).not.toContain("Single ear");
     expect(panel.textContent).toContain("Buy: 2× M8 × 16 socket head screw (ISO 4762), 2× M8 nut.");
     expect(panel.textContent).toContain("Needs at least 17.4 mm width for this screw and pocket.");
   });
@@ -63,6 +65,7 @@ describe("the pipe clamp in the settings panel", () => {
   it("hides gap, nut pocket and second pipe for wall strap and recommends wall screws without nuts", () => {
     const panel = mount({ pipeClampParts: "strap", pipeClampScrewSize: "M4", pipeClampScrewRows: 2, height: 30 });
     expect(panel.textContent).toContain("Wall strap");
+    expect(panel.textContent).toContain("Single ear");
     expect(panel.textContent).toContain("Sink the screw head");
     expect(panel.textContent).toContain("Screws along the width");
     expect(panel.textContent).not.toContain("Gap");
@@ -70,5 +73,18 @@ describe("the pipe clamp in the settings panel", () => {
     expect(panel.textContent).not.toContain("Second pipe diameter");
     expect(panel.textContent).toContain("Buy: 4× wall screws for M4 (countersunk or pan head).");
     expect(panel.textContent).not.toContain("nut");
+  });
+
+  it("counts one wall screw per row in single-ear wall strap mode", () => {
+    const oneRow = mount({ pipeClampParts: "strap", pipeClampSingleEar: true, pipeClampScrewSize: "M4" });
+    expect(oneRow.textContent).toContain("Single ear");
+    expect(oneRow.textContent).toContain("Buy: wall screw for M4 (countersunk or pan head).");
+    expect(oneRow.textContent).not.toContain("2×");
+    expect(oneRow.textContent).not.toContain("nut");
+
+    act(() => root?.unmount());
+    container?.remove();
+    const twoRows = mount({ pipeClampParts: "strap", pipeClampSingleEar: true, pipeClampScrewSize: "M4", pipeClampScrewRows: 2, height: 30 });
+    expect(twoRows.textContent).toContain("Buy: 2× wall screws for M4 (countersunk or pan head).");
   });
 });

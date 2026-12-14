@@ -422,7 +422,7 @@ Eksempel (spor N): 12 × 8 mm med en ramme på 0,8 mm, gelænder på alle fire k
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} og {{ui:pipeClamp.wall}} bestemmer ringen; {{ui:pipeClamp.widthAlongPipe}} er boksens højde.
 - {{ui:pipeClamp.gap}} er spalten, skruen lukker, og {{ui:pipeClamp.screwSize}} vælger hul, forsænkning og møtriklomme fra M3 til M8.
 - {{ui:pipeClamp.sinkHead}} og {{ui:pipeClamp.nutPocket}} kan slås fra hver for sig for et glat hul.
-- {{ui:pipeClamp.parts}} skifter mellem {{ui:pipeClamp.onePiece}} og {{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} laver en halv ring med to flade vægører, gennemgående huller og valgfri forsænkning til hovedet (uden møtriklomme, kun til ét rør).
+- {{ui:pipeClamp.parts}} skifter mellem {{ui:pipeClamp.onePiece}} og {{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} laver en halv ring med to flade vægører, gennemgående huller og valgfri forsænkning til hovedet (uden møtriklomme, kun til ét rør). Slå {{ui:pipeClamp.singleEar}} til for en ethulsbøjle med øre kun på den ene side.
 - {{ui:pipeClamp.diameter2}} over 0 sætter en anden ring med egen diameter ved siden af den første, til to rør side om side: i ét stykke har hver ring sin egen spalte og skrue for enden, som to halvdele går én spalte gennem begge ringe, og der sidder en skrue i hver ende. {{ui:pipeClamp.screwRows}} sætter flere skruer side om side på et bredt spændebånd; bredden vokser med.
 
 Linjen under {{ui:pipeClamp.parts}} viser hvilken skrue (ISO 4762) og møtrik der passer.

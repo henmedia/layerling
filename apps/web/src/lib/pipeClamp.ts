@@ -254,7 +254,7 @@ export function pipeClampMesh(fields: PipeClampFields, sides = 64) {
     addEarBlock(mesh, plan, 1, -1, seamVertices, holeSides);
   } else if (parts === "strap") {
     // Wall strap (Discussion #2648): wall plane tangent to the pipe bore at x = +rIn, 180° arch on the -X side,
-    // straight legs from x = 0 to the wall plane, and two wall-mounting ears at z = ±rOut..±earOuterZ.
+    // straight legs from x = 0 to the wall plane, and wall-mounting ear(s) at z = ±rOut..±earOuterZ (or +Z only when singleEar is on).
     const xWall = rIn;
     const xEarOuter = rIn - plan.earThickness;
     const isStrapSeamAt = (targetZ: number) => (a: Pt2, b: Pt2) =>
@@ -262,25 +262,49 @@ export function pipeClampMesh(fields: PipeClampFields, sides = 64) {
       Math.abs(b.z - targetZ) < 1e-6 &&
       ((Math.abs(a.x - xWall) < 1e-6 && Math.abs(b.x - xEarOuter) < 1e-6) ||
         (Math.abs(b.x - xWall) < 1e-6 && Math.abs(a.x - xEarOuter) < 1e-6));
-    const openSeam = (a: Pt2, b: Pt2) => isStrapSeamAt(-rOut)(a, b) || isStrapSeamAt(rOut)(a, b);
+    const openSeam = plan.singleEar
+      ? isStrapSeamAt(rOut)
+      : (a: Pt2, b: Pt2) => isStrapSeamAt(-rOut)(a, b) || isStrapSeamAt(rOut)(a, b);
     const seamVertices = new Map<string, [number, number]>();
     const outline: Pt2[] = [];
 
     outline.push({ x: xWall, z: -rOut });
-    outline.push({ x: xEarOuter, z: -rOut });
-    if (xEarOuter > 1e-4) {
+    if (plan.singleEar) {
+      // No ear on the -Z side: the straight leg ends square at the wall plane and meets the outer arch at x = 0.
       outline.push({ x: 0, z: -rOut });
-      outline.push(...sampleArc(rOut, 1.5 * Math.PI, 0.5 * Math.PI, circleSides));
-      outline.push({ x: 0, z: rOut });
-    } else if (xEarOuter > -rOut + 1e-3) {
-      if (xEarOuter < -1e-4) {
-        const zJoin = Math.sqrt(rOut * rOut - xEarOuter * xEarOuter);
-        const aOut = Math.atan2(zJoin, -xEarOuter);
-        outline.push({ x: xEarOuter, z: -zJoin });
-        outline.push(...sampleArc(rOut, Math.PI + aOut, Math.PI - aOut, circleSides));
-        outline.push({ x: xEarOuter, z: zJoin });
-      } else {
+      if (xEarOuter > 1e-4) {
         outline.push(...sampleArc(rOut, 1.5 * Math.PI, 0.5 * Math.PI, circleSides));
+        outline.push({ x: 0, z: rOut });
+      } else if (xEarOuter > -rOut + 1e-3) {
+        if (xEarOuter < -1e-4) {
+          const zJoin = Math.sqrt(rOut * rOut - xEarOuter * xEarOuter);
+          const aOut = Math.atan2(zJoin, -xEarOuter);
+          outline.push(...sampleArc(rOut, 1.5 * Math.PI, Math.PI - aOut, circleSides));
+          outline.push({ x: xEarOuter, z: zJoin });
+        } else {
+          outline.push(...sampleArc(rOut, 1.5 * Math.PI, 0.5 * Math.PI, circleSides));
+        }
+      } else {
+        outline.push(...sampleArc(rOut, 1.5 * Math.PI, Math.PI, circleSides));
+        outline.push({ x: -rOut, z: 0 });
+        if (xEarOuter < -rOut - 1e-3) outline.push({ x: xEarOuter, z: 0 });
+      }
+    } else {
+      outline.push({ x: xEarOuter, z: -rOut });
+      if (xEarOuter > 1e-4) {
+        outline.push({ x: 0, z: -rOut });
+        outline.push(...sampleArc(rOut, 1.5 * Math.PI, 0.5 * Math.PI, circleSides));
+        outline.push({ x: 0, z: rOut });
+      } else if (xEarOuter > -rOut + 1e-3) {
+        if (xEarOuter < -1e-4) {
+          const zJoin = Math.sqrt(rOut * rOut - xEarOuter * xEarOuter);
+          const aOut = Math.atan2(zJoin, -xEarOuter);
+          outline.push({ x: xEarOuter, z: -zJoin });
+          outline.push(...sampleArc(rOut, Math.PI + aOut, Math.PI - aOut, circleSides));
+          outline.push({ x: xEarOuter, z: zJoin });
+        } else {
+          outline.push(...sampleArc(rOut, 1.5 * Math.PI, 0.5 * Math.PI, circleSides));
+        }
       }
     }
     outline.push({ x: xEarOuter, z: rOut });
@@ -292,7 +316,7 @@ export function pipeClampMesh(fields: PipeClampFields, sides = 64) {
     outline.push({ x: xWall, z: -rIn });
 
     addRingExtrusion(mesh, outline, xShift, zShift, H, openSeam, seamVertices);
-    addEarBlock(mesh, plan, -1, -1, seamVertices, holeSides);
+    if (!plan.singleEar) addEarBlock(mesh, plan, -1, -1, seamVertices, holeSides);
     addEarBlock(mesh, plan, -1, 1, seamVertices, holeSides);
   } else {
     // Two separate halves (side = -1 and +1).

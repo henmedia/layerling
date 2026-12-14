@@ -2720,6 +2720,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.pipeClampNutPocket !== undefined && typeof definition.pipeClampNutPocket !== "boolean") {
       throw new Error(`${label}.pipeClampNutPocket must be a boolean`);
     }
+    if (definition.pipeClampSingleEar !== undefined && typeof definition.pipeClampSingleEar !== "boolean") {
+      throw new Error(`${label}.pipeClampSingleEar must be a boolean`);
+    }
   }
   if (kind === "archPart") {
     // Lenient on purpose: the generator brings every value within its limits itself (lib/archPartShape); only nonsense is refused.

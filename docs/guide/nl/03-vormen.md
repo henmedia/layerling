@@ -413,7 +413,7 @@ Voorbeeld (spoor N): 12 × 8 mm met een rand van 0,8 mm, leuningen aan alle vier
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} en {{ui:pipeClamp.wall}} bepalen de ring; {{ui:pipeClamp.widthAlongPipe}} is de hoogte.
 - {{ui:pipeClamp.gap}} is de spleet die de schroef sluit, en {{ui:pipeClamp.screwSize}} kiest het gat, de verzinking en de moeruitsparing van M3 tot M8.
 - {{ui:pipeClamp.sinkHead}} en {{ui:pipeClamp.nutPocket}} kun je apart uitzetten voor een gewoon gat.
-- {{ui:pipeClamp.parts}} schakelt tussen {{ui:pipeClamp.onePiece}} en {{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} maakt een halve ring met twee platte muurlippen, doorgaande gaten en een optionele kopverzinking (geen moerkamer, alleen voor één buis).
+- {{ui:pipeClamp.parts}} schakelt tussen {{ui:pipeClamp.onePiece}} en {{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} maakt een halve ring met twee platte muurlippen, doorgaande gaten en een optionele kopverzinking (geen moerkamer, alleen voor één buis). Schakel {{ui:pipeClamp.singleEar}} in voor een eengatsbeugel met slechts aan één kant een lip.
 - {{ui:pipeClamp.diameter2}} boven 0 zet een tweede ring met eigen diameter naast de eerste, voor twee buizen naast elkaar: in één stuk heeft elke ring aan zijn eigen uiteinde een eigen gleuf en schroef, als twee helften loopt één gleuf door beide ringen en zit er aan elk uiteinde een schroef. {{ui:pipeClamp.screwRows}} zet bij een brede beugel meerdere schroeven naast elkaar; de breedte groeit mee.
 
 De regel onder {{ui:pipeClamp.parts}} zegt welke bout (ISO 4762) en moer passen.

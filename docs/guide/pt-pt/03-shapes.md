@@ -417,7 +417,7 @@ Exemplo (escala N): 12 × 8 mm com caixilho de 0,8 mm, guarda-corpos nas quatro 
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} e {{ui:pipeClamp.wall}} definem o anel; {{ui:pipeClamp.widthAlongPipe}} é a altura da caixa.
 - {{ui:pipeClamp.gap}} é a fenda que o parafuso fecha, e {{ui:pipeClamp.screwSize}} escolhe o furo, o rebaixo e o alojamento da porca de M3 a M8.
 - {{ui:pipeClamp.sinkHead}} e {{ui:pipeClamp.nutPocket}} podem ser desligados separadamente.
-- {{ui:pipeClamp.parts}} alterna entre {{ui:pipeClamp.onePiece}} e {{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} cria meio anel com duas abas planas de parede, furos passantes e rebaixo opcional para a cabeça (sem alojamento para porca, apenas um tubo).
+- {{ui:pipeClamp.parts}} alterna entre {{ui:pipeClamp.onePiece}} e {{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} cria meio anel com duas abas planas de parede, furos passantes e rebaixo opcional para a cabeça (sem alojamento para porca, apenas um tubo). Ative {{ui:pipeClamp.singleEar}} para uma abraçadeira de um furo com aba apenas de um lado.
 - {{ui:pipeClamp.diameter2}} acima de 0 acrescenta um segundo anel junto ao primeiro, com diâmetro próprio, para dois tubos lado a lado: numa peça cada anel tem a sua própria fenda e o seu parafuso na sua ponta, em duas metades uma fenda atravessa os dois anéis e há um parafuso em cada ponta. {{ui:pipeClamp.screwRows}} coloca vários parafusos lado a lado numa abraçadeira larga; a largura cresce para os acomodar.
 
 A linha por baixo de {{ui:pipeClamp.parts}} indica o parafuso (ISO 4762) e a porca a comprar.
