@@ -89,4 +89,10 @@ describe("sector with sides, review round", () => {
   }
   expect(bad).toBe(0);
   });
+
+  it("rounds the cut ends of the exact profile with true arcs, not many short lines", () => {
+    const [loop] = sectorProfileLoops(40, 30, { sectorAngle: 180, sectorInnerDiameter: 16, sectorEndRadius: 2, sides: 6 });
+    expect(loop.segments.filter((segment) => segment.kind === "arc")).toHaveLength(4);
+    expect(loop.segments.length).toBeLessThan(20);
+  });
 });

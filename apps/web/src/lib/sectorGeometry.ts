@@ -246,6 +246,32 @@ function polygonSectorEndRadiusLimit(diameter: number, innerDiameter: number, an
   return Number.isFinite(limit) ? Math.max(0, limit * 0.999) : 0;
 }
 
+/** One stretch of a piece with sides' outline: straight points, or a corner to round with `radius` towards `a` and `b`. */
+export type PolygonSectorPart = { points: Point2D[] } | { corner: Point2D; a: Point2D; b: Point2D; radius: number };
+
+/** The outline of a piece with sides (a part turn) in order, so the mesh and the exact CAD profile round the same corners. */
+export function polygonSectorParts(diameter: number, innerDiameter: number, angle: number, endRadius: number, sides: number): PolygonSectorPart[] {
+  const innerD = normalizeSectorInnerDiameter(innerDiameter, diameter);
+  const sweepDeg = normalizeSectorAngle(angle);
+  const e = normalizeSectorEndRadius(endRadius, diameter, innerD, sweepDeg, sides);
+  const { outerArc, innerArc } = polygonSectorCorners(diameter, innerD, sweepDeg, sides);
+  const centre = { x: 0, y: 0 };
+  // As the round piece: the outer boundary, the far end from the outside in, the bore back, the start end outwards.
+  const outerLast = outerArc[outerArc.length - 1];
+  const innerLast = innerArc ? innerArc[innerArc.length - 1] : centre;
+  const parts: PolygonSectorPart[] = [{ points: outerArc.slice(1, -1) }, { corner: outerLast, a: outerArc[outerArc.length - 2], b: innerLast, radius: e }];
+  if (innerArc) {
+    const back = [...innerArc].reverse();
+    parts.push({ corner: back[0], a: outerLast, b: back[1], radius: e });
+    parts.push({ points: back.slice(1, -1) });
+    parts.push({ corner: back[back.length - 1], a: back[back.length - 2], b: outerArc[0], radius: e });
+  } else {
+    parts.push({ points: [centre] });
+  }
+  parts.push({ corner: outerArc[0], a: innerArc ? innerArc[0] : centre, b: outerArc[1], radius: e });
+  return parts;
+}
+
 /** The outline of a piece with sides: the round one's, with polygons for the circles and straight cut ends. */
 function buildPolygonSectorOutline(diameter: number, innerDiameter: number, angle: number, endRadius: number, sides: number): { outer: Point2D[]; hole: Point2D[] | null } {
   const outerR = Math.max(0.005, diameter / 2);
@@ -254,24 +280,10 @@ function buildPolygonSectorOutline(diameter: number, innerDiameter: number, angl
   const sweepDeg = normalizeSectorAngle(angle);
   const corners = (radius: number) => Array.from({ length: sides }, (_, k) => polar((k * Math.PI * 2) / sides, radius));
   if (sweepDeg >= MAX_SECTOR_ANGLE) return { outer: corners(outerR), hole: innerR > 0 ? corners(innerR) : null };
-  const e = normalizeSectorEndRadius(endRadius, diameter, innerD, sweepDeg, sides);
-  const { outerArc, innerArc } = polygonSectorCorners(diameter, innerD, sweepDeg, sides);
-  const centre = { x: 0, y: 0 };
   const points: Point2D[] = [];
-  // As the round piece: the outer boundary, the far end from the outside in, the bore back, the start end outwards.
-  const outerLast = outerArc[outerArc.length - 1];
-  const innerLast = innerArc ? innerArc[innerArc.length - 1] : centre;
-  pushPoints(points, outerArc.slice(1, -1));
-  pushPoints(points, roundedCorner(outerLast, outerArc[outerArc.length - 2], innerLast, e));
-  if (innerArc) {
-    const back = [...innerArc].reverse();
-    pushPoints(points, roundedCorner(back[0], outerLast, back[1], e));
-    pushPoints(points, back.slice(1, -1));
-    pushPoints(points, roundedCorner(back[back.length - 1], back[back.length - 2], outerArc[0], e));
-  } else {
-    pushPoints(points, [centre]);
-  }
-  pushPoints(points, roundedCorner(outerArc[0], innerArc ? innerArc[0] : centre, outerArc[1], e));
+  polygonSectorParts(diameter, innerD, sweepDeg, endRadius, sides).forEach((part) => {
+    pushPoints(points, "points" in part ? part.points : roundedCorner(part.corner, part.a, part.b, part.radius));
+  });
   const first = points[0];
   const last = points[points.length - 1];
   if (points.length > 1 && Math.hypot(first.x - last.x, first.y - last.y) < 1e-6) points.pop();
