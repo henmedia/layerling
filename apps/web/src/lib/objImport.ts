@@ -199,7 +199,7 @@ function hexColor(r: number, g: number, b: number) {
 export function parseMtlColors(source: string): Map<string, string> {
   const colors = new Map<string, string>();
   let current: string | null = null;
-  source.split(/\r?\n/).forEach((sourceLine) => {
+  source.split(/\r\n|\r|\n/).forEach((sourceLine) => {
     const line = sourceLine.split("#", 1)[0].trim();
     if (!line) return;
     const [keyword, ...rest] = line.split(/\s+/);
@@ -266,18 +266,19 @@ function parseObjParts(
   ignoreMaterials = false,
   ignoreObjects = false,
 ) {
-  const layerlingObj = isLayerlingObj(source);
+  const header = objHeader(source);
+  const layerlingObj = isLayerlingObj(header);
   const splitByObject = layerlingObj && !ignoreObjects;
   // Nur sehr alte Exporte waren Z-oben und sagen das im Kopf. Seit 1.0.0
   // schreibt layerling Y-oben wie jedes OBJ-Programm; die erkannte Kopfzeile
   // allein drehte die eigene Datei beim Wiedereinlesen auf die Seite.
   // `legacyAxes` haelt diese alte Lesart fuer Projekte, die ihr Netz aus der
   // mitgespeicherten Datei neu bauen - sonst kippte dort ein Koerper um.
-  const layerlingZUpExport = layerlingObj && (legacyAxes || /^\uFEFF?#.*\bZ-up\b/m.test(source));
+  const layerlingZUpExport = layerlingObj && (legacyAxes || /^\uFEFF?#.*\bZ-up\b/m.test(header));
   // Tinkercad writes its OBJ with Z up and says so in the first line (#599). A project that stored
   // such a file never rebuilds it from the file (see `importedShapesFromObj`), so `legacyAxes`
   // leaves it alone.
-  const zUp = layerlingZUpExport || (!legacyAxes && isTinkercadObj(source));
+  const zUp = layerlingZUpExport || (!legacyAxes && isTinkercadObj(header));
   const vertices: THREE.Vector3[] = [];
   const vertexColors: Array<string | undefined> = [];
   const normals: THREE.Vector3[] = [];
@@ -397,12 +398,19 @@ function parseObjParts(
       faceCount += 1;
     });
   };
+  let nextNl = source.indexOf("\n");
+  let nextCr = source.indexOf("\r");
   for (let from = 0; from <= source.length;) {
-    let to = source.indexOf("\n", from);
-    if (to < 0) to = source.length;
-    // A carriage return before the line's end goes with the blanks round the line.
-    readLine(source.slice(from, to));
-    from = to + 1;
+    if (nextNl >= 0 && nextNl < from) nextNl = source.indexOf("\n", from);
+    if (nextCr >= 0 && nextCr < from) nextCr = source.indexOf("\r", from);
+    if (nextCr >= 0 && (nextNl < 0 || nextCr < nextNl)) {
+      readLine(source.slice(from, nextCr));
+      from = nextCr + 1 === nextNl ? nextNl + 1 : nextCr + 1;
+    } else {
+      const to = nextNl < 0 ? source.length : nextNl;
+      readLine(source.slice(from, to));
+      from = to + 1;
+    }
   }
 
   if (!vertices.length || !faceCount) {
@@ -451,16 +459,34 @@ function partNormals(part: ObjPart) {
   return part.completeNormals && part.normals.length === part.positions.length ? part.normals : undefined;
 }
 
+/** Leading comment lines of an OBJ (at most 512 chars), so large files are not scanned end-to-end by header checks. */
+function objHeader(source: string) {
+  const head = source.slice(0, 512);
+  let end = 0;
+  for (let from = 0; from < head.length;) {
+    const nl = head.indexOf("\n", from);
+    const cr = head.indexOf("\r", from);
+    let to: number;
+    if (cr >= 0 && (nl < 0 || cr < nl)) to = cr;
+    else to = nl < 0 ? head.length : nl;
+    const trimmed = head.slice(from, to).trim();
+    if (trimmed && !trimmed.startsWith("#")) break;
+    end = to;
+    from = cr === to && head[to + 1] === "\n" ? to + 2 : to + 1;
+  }
+  return head.slice(0, end);
+}
+
 /**
  * Die ganze Datei als ein Koerper, wie bisher. Darueber baut eine .lyl einen
  * einteiligen OBJ-Import aus der mitgespeicherten Datei wieder auf.
  */
 function isLayerlingObj(source: string) {
-  return /^\uFEFF?# Layerling OBJ export\b/m.test(source);
+  return /^\uFEFF?# Layerling OBJ export\b/m.test(objHeader(source));
 }
 
 function isTinkercadObj(source: string) {
-  return /^\uFEFF?# Object Export From Tinkercad\b/m.test(source);
+  return /^\uFEFF?# Object Export From Tinkercad\b/m.test(objHeader(source));
 }
 
 export function importedShapeFromObj(fileName: string, source: string, legacyAxes = false): WorkplaneShape {
