@@ -353,7 +353,7 @@ function leadHitsHole(grid: CableGrid, a: Vec3, b: Vec3, radius: number) {
     const index = (i * ny + j) * nz + k;
     if (!taken[index]) continue;
     const centre = cubeCentre(grid, index);
-    const share = Math.max(0, Math.min(1, dot(sub(centre, a), along) / square));
+    const share = square > 1e-12 ? Math.max(0, Math.min(1, dot(sub(centre, a), along) / square)) : 0;
     if (len(sub(centre, add(a, mul(along, share)))) <= radius) return true;
   }
   return false;

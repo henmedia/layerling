@@ -153,7 +153,7 @@ export function boxFrameSideRadii(shape: WorkplaneShape, frame: Pick<BoxFrame, "
  * and right) - starting from the one for all three.
  */
 export function boxFrameOwnOpeningRadius(shape: WorkplaneShape, which: "top" | "front" | "side") {
-  const all = Math.max(0, shape.boxFrameInnerRadius ?? 0);
+  const all = typeof shape.boxFrameInnerRadius === "number" && Number.isFinite(shape.boxFrameInnerRadius) ? Math.max(0, shape.boxFrameInnerRadius) : 0;
   if (!shape.boxFrameInnerEach) return all;
   const value = which === "top" ? shape.boxFrameInnerTop : which === "front" ? shape.boxFrameInnerFront : shape.boxFrameInnerSide;
   return typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : all;

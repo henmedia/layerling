@@ -1251,7 +1251,13 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       // stretched to the depth when the footprint is oval. Drawn with few sides it is faceted and stays on its display mesh.
       if (!drawnRound(shape.sides, ROUND_FROM_SIDES, Math.floor(roundSideCount(shape.sides, width, depth)), width, depth)) return null;
       const section = curvedConeSection(width, shape.height, shape.curvedConeTop, shape.curvedConeBend);
-      const segments: CadModifierProfileSegment[] = [{ kind: "line", x: section.base, z: 0 }, { kind: "bezier", x: section.top, z: shape.height, controls: [section.control] }];
+      const dr = section.top - section.base;
+      const chord = Math.hypot(dr, section.height);
+      const cross = Math.abs((section.control.x - section.base) * section.height - section.control.z * dr);
+      const side: CadModifierProfileSegment = chord > 1e-9 && (0.5 * cross) / chord > 1e-6
+        ? { kind: "bezier", x: section.top, z: shape.height, controls: [section.control] }
+        : { kind: "line", x: section.top, z: shape.height };
+      const segments: CadModifierProfileSegment[] = [{ kind: "line", x: section.base, z: 0 }, side];
       if (section.top > 1e-9) segments.push({ kind: "line", x: 0, z: shape.height });
       segments.push({ kind: "line", x: 0, z: 0 });
       return { loops: [{ x: 0, z: 0, segments }], frame: { kind: "revolution", height: shape.height, local: upright(depth / width) } };

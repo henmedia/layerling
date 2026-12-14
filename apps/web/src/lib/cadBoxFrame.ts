@@ -124,7 +124,10 @@ function roundedEnds(cad: OcctKernel, made: ShapeHandle[], body: ShapeHandle, he
     });
   };
   const valid = (shape: ShapeHandle) => {
-    if (!cad.isSolid(shape) || !cad.isValid(shape) || !(cad.getVolume(shape) > 0)) throw new Error("The rounded ends of the box frame are not valid");
+    if (!cad.isSolid(shape) || !cad.isValid(shape) || !(cad.getVolume(shape) > 0)) {
+      made.push(shape);
+      throw new Error("The rounded ends of the box frame are not valid");
+    }
     return shape;
   };
   const roundBoth = (topRadius: number, bottomRadius: number) => {

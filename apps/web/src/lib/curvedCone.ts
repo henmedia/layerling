@@ -76,7 +76,7 @@ export function curvedConeRings(section: Section, stretch = 1): number {
 export function createCurvedConeGeometry(width: number, height: number, depth: number, top: number | undefined, bend: number | undefined, sides: number) {
   const section = curvedConeSection(width, Math.max(0.001, height), top, bend);
   const around = Math.max(3, Math.round(sides));
-  const stretch = depth / Math.max(0.001, width);
+  const stretch = Math.max(0.001, depth) / Math.max(0.001, width);
   const rings = curvedConeRings(section, stretch);
   const positions: number[] = [];
   const normals: number[] = [];

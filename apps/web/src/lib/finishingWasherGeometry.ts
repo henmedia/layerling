@@ -97,7 +97,7 @@ export function finishingWasherProfile(options: FinishingWasherOptions, arcSteps
 export function createFinishingWasherGeometry(options: FinishingWasherOptions & { depth: number; sides?: number }): THREE.BufferGeometry {
   const segments = Math.max(3, Math.round(options.sides ?? DEFAULT_SEGMENTS));
   const profile = finishingWasherProfile(options, Math.max(8, Math.round(segments / 3)));
-  const stretch = Math.max(0.01, options.depth) / Math.max(0.01, options.width);
+  const stretch = Math.max(0.01, options.depth) / Math.max(0.1, options.width);
   const positions: number[] = [];
   const indices: number[] = [];
   profile.forEach(({ r, y }) => {

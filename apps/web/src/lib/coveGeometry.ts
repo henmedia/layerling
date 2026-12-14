@@ -133,7 +133,7 @@ export function createCoveGeometry(width: number, height: number, depth: number,
   const outline = coveOutline(width, height, stored, undefined, land);
   const count = outline.length;
   const corner = count - 1;
-  const d = depth / 2;
+  const d = Math.max(1e-3, depth) / 2;
   const vertices = new Float32Array(count * 6);
   outline.forEach((point, index) => {
     // The front end (+z) first, then the back end (-z).
