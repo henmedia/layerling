@@ -95,4 +95,12 @@ describe("sector with sides, review round", () => {
     expect(loop.segments.filter((segment) => segment.kind === "arc")).toHaveLength(4);
     expect(loop.segments.length).toBeLessThan(20);
   });
+
+  it("takes a side count out of range or fractional as the mesh does", () => {
+    const base = { sectorAngle: 180, sectorInnerDiameter: 16, sectorEndRadius: 2 };
+    [[2, 3], [3.6, 4], [100, 64], [6.7, 7]].forEach(([raw, normal]) => {
+      expect(JSON.stringify(sectorProfileLoops(40, 40, { ...base, sides: raw })), `sides ${raw}`).toBe(JSON.stringify(sectorProfileLoops(40, 40, { ...base, sides: normal })));
+    });
+    expect(() => sectorProfileLoops(40, 40, { ...base, sides: -2 })).not.toThrow();
+  });
 });

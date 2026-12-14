@@ -250,7 +250,8 @@ function polygonSectorEndRadiusLimit(diameter: number, innerDiameter: number, an
 export type PolygonSectorPart = { points: Point2D[] } | { corner: Point2D; a: Point2D; b: Point2D; radius: number };
 
 /** The outline of a piece with sides (a part turn) in order, so the mesh and the exact CAD profile round the same corners. */
-export function polygonSectorParts(diameter: number, innerDiameter: number, angle: number, endRadius: number, sides: number): PolygonSectorPart[] {
+export function polygonSectorParts(diameter: number, innerDiameter: number, angle: number, endRadius: number, rawSides: number): PolygonSectorPart[] {
+  const sides = normalizeSectorSides(rawSides) ?? MIN_SECTOR_SIDES;
   const innerD = normalizeSectorInnerDiameter(innerDiameter, diameter);
   const sweepDeg = normalizeSectorAngle(angle);
   const e = normalizeSectorEndRadius(endRadius, diameter, innerD, sweepDeg, sides);

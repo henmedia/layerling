@@ -253,14 +253,15 @@ export function sectorProfileLoops(
   const diameter = Math.max(0.01, width);
   const scaleZ = Math.max(0.01, depth) / diameter;
   // A sector with sides: straight edges, and the rounded ends as true arcs like the round one's.
-  if (normalizeSectorSides(options.sides) !== undefined) {
+  const polygonSides = normalizeSectorSides(options.sides);
+  if (polygonSides !== undefined) {
     const sweep = normalizeSectorAngle(options.sectorAngle);
     if (sweep >= MAX_SECTOR_ANGLE) {
-      const { outer, hole } = buildSectorOutline(diameter, options.sectorInnerDiameter ?? 0, sweep, 0, options.sides);
+      const { outer, hole } = buildSectorOutline(diameter, options.sectorInnerDiameter ?? 0, sweep, 0, polygonSides);
       return [outer, ...(hole ? [hole] : [])].map((loop) => polygonLoop(loop.map((point) => ({ x: point.x, z: point.y * scaleZ }))));
     }
     const corners: Corner[] = [];
-    polygonSectorParts(diameter, options.sectorInnerDiameter ?? 0, sweep, options.sectorEndRadius ?? 0, options.sides!).forEach((part) => {
+    polygonSectorParts(diameter, options.sectorInnerDiameter ?? 0, sweep, options.sectorEndRadius ?? 0, polygonSides).forEach((part) => {
       if ("points" in part) {
         part.points.forEach((point) => corners.push({ start: { x: point.x, z: point.y }, end: { x: point.x, z: point.y } }));
         return;
