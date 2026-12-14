@@ -242,6 +242,8 @@ function customFontCharacters(states: WorkplaneShape[][]) {
     texts.forEach((text) => textCharacters(text.trim() || " ", glyphs).forEach((character) => used.add(character)));
     characters.set(font, used);
   };
+  // The text a swappable label of a bin carries as its own (Discussion #2509): it is drawn in the bin's font.
+  let ownTexts = new Map<string, string[]>();
   const visit = (shape: WorkplaneShape) => {
     // A text or bin stood up or turned is a mesh that keeps its fields and its parametricSource: turning it back builds
     // its letters again, so they travel too.
@@ -259,13 +261,19 @@ function customFontCharacters(states: WorkplaneShape[][]) {
     }
     // A bin's letters (#1308).
     if (isCustomFontId(shape.gridfinityLabelFont) && kindOrSource("gridfinity")) {
-      use(shape.gridfinityLabelFont, [...Object.values(GRIDFINITY_LABEL_TEXT_KEYS).map((key) => shape[key] ?? ""), ...(shape.gridfinityCompartmentLabels ?? []).map((label) => label.text ?? "")]);
+      use(shape.gridfinityLabelFont, [...Object.values(GRIDFINITY_LABEL_TEXT_KEYS).map((key) => shape[key] ?? ""), ...(shape.gridfinityCompartmentLabels ?? []).map((label) => label.text ?? ""), ...(ownTexts.get(shape.id) ?? [])]);
     }
     shape.groupedShapes?.forEach(visit);
     // The body as it was before a fillet or chamfer: taking the edges back, or changing them, builds its text again.
     shape.edgeTreatmentHistory?.forEach((entry) => visit(entry.before));
   };
-  states.forEach((shapes) => shapes.forEach(visit));
+  states.forEach((shapes) => {
+    ownTexts = new Map();
+    shapes.forEach((shape) => {
+      if (shape.gridfinityLabelOf && shape.gridfinityLabelOwnText) ownTexts.set(shape.gridfinityLabelOf, [...(ownTexts.get(shape.gridfinityLabelOf) ?? []), shape.gridfinityLabelOwnText]);
+    });
+    shapes.forEach(visit);
+  });
   return characters;
 }
 

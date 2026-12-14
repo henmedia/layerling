@@ -168,7 +168,7 @@ function inPlaceOf(old: WorkplaneShape, made: WorkplaneShape) {
  * else its shelf's. Undefined for a label of another bin, one whose slot the bin no longer has, and one with parts added.
  */
 export function gridfinityLabelSlot(label: WorkplaneShape, bin: WorkplaneShape) {
-  if (label.gridfinityLabelOf !== bin.id || !label.gridfinityLabelShelf || !asLaidOut(label)) return undefined;
+  if (bin.kind !== "gridfinity" || label.gridfinityLabelOf !== bin.id || !label.gridfinityLabelShelf || !asLaidOut(label)) return undefined;
   const slot = gridfinitySwapLabels({ ...bin, depth: shapeDepth(bin) }).find((each) => slotName(each) === label.gridfinityLabelShelf);
   return slot && { ...slot, text: label.gridfinityLabelOwnText ?? slot.text };
 }
@@ -181,6 +181,7 @@ export function gridfinityLabelSlot(label: WorkplaneShape, bin: WorkplaneShape) 
  * so nothing has changed. Null when the bin no longer has the label's slot, or the label has parts added.
  */
 export function gridfinityLabelWithText(label: WorkplaneShape, bin: WorkplaneShape, plates: WorkplaneShape[], text: string, newId: () => string, start = label) {
+  if (bin.kind !== "gridfinity") return null;
   const labels = gridfinitySwapLabels({ ...bin, depth: shapeDepth(bin) });
   const k = labels.findIndex((each) => slotName(each) === label.gridfinityLabelShelf);
   if (k < 0 || !asLaidOut(label)) return null;
