@@ -297,6 +297,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:shape.skadisTClip}} 和 {{ui:shape.skadisTClipSeat}} 不用掛鉤就能把零件固定在洞洞板上：零件無需支撐即可列印，轉四分之一圈就能取下。它們參照 Line Arc Line 的 Skådis T-Clip System（CC BY 4.0）和 tchoupshop 的平齊卡扣（CC BY-SA 4.0），採用其公開檔案的尺寸，因此從那裡列印的卡扣和底座也能配合。在零件要掛的位置，用圓柱作為孔在零件上開一個 28.28 mm 的圓孔，把底座放在孔底：背面貼著洞洞板，槽直立對準板上的槽。先把零件和孔組成一組，再與底座組合，否則孔也會把底座切掉。卡扣平放列印，直立穿過底座插入板上的槽，再轉四分之一圈：卡腳橫在板後，卡頭把底座拉緊。在 {{ui:prop.skadisOpenGridType}} 中，{{ui:skadis.tClipStandard}} 附有用手轉動的把手；{{ui:skadis.tClipFlush}} 止於底座內，孔外不露出任何部分。{{ui:prop.skadisBoard}} 決定卡扣長度：未上漆的 IKEA 板為 5 mm，上漆的約 5.4 mm。
 
+更簡單的做法是使用底座屬性中的 {{ui:prop.tClipSeatHole}}：把 {{ui:prop.tClipSeatWall}} 設為零件在該處的厚度，將底座背面與零件背面齊平放好，再把兩者群組一次。底座會自行在零件上切出圓孔，無需事先開孔。
+
 ## VESA plate
 
 The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.

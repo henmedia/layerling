@@ -19947,7 +19947,7 @@ export function LayerlingEditor({
           if (shape.kind === "slot" && params.slotEndRatio !== undefined) shape = { ...shape, slotEndRatio: mcpSlotEndRatio(params.slotEndRatio) };
           if (shape.kind === "cove" && params.coveLand !== undefined) shape = { ...shape, coveLand: mcpCoveLand(params.coveLand, shapeWidth(shape), shape.height) };
           if (shape.kind === "cove" && params.coveRadius !== undefined) shape = { ...shape, coveRadius: mcpCoveRadius(params.coveRadius, shapeWidth(shape), shape.height, shape.coveLand ?? 0) };
-          if (typeof params.tubeBoreHole === "boolean" && (shape.kind === "tube" || shape.kind === "ring" || shape.kind === "bentTube")) shape = { ...shape, tubeBoreHole: params.tubeBoreHole || undefined };
+          if (typeof params.tubeBoreHole === "boolean" && (shape.kind === "tube" || shape.kind === "ring" || shape.kind === "bentTube" || (shape.kind === "skadis" && shape.skadisPart === "tClipSeat"))) shape = { ...shape, tubeBoreHole: params.tubeBoreHole || undefined };
           // A tube named by a washer size is a washer (#2556): it keeps the size list when its measures are changed.
           // The size's name in the request is no shape default, so the mark is set here, like the roof's.
           if (washer && shape.kind === "tube") shape = { ...shape, washer: true };
@@ -20299,6 +20299,11 @@ export function LayerlingEditor({
           const value = settings[key];
           if (value !== undefined) Object.assign(patch, { [key]: value });
         });
+        // Only a T-Clip seat cuts its own hole (Discussion #2482); on another Wall-System part the two would only be stored.
+        if (target.kind === "skadis" && normalizeSkadisPart(target.skadisPart) !== "tClipSeat") {
+          delete patch.tubeBoreHole;
+          delete patch.tClipSeatWall;
+        }
         // Open edges: "" (or only unknown names) leaves the settings without them, which is left out above, so closed all round is set here.
         if (target.kind === "skadis" && typeof params.skadisOpenEdges === "string" && settings.skadisOpenEdges === undefined) patch.skadisOpenEdges = undefined;
         // A rounded box with a radius of its own at each corner is built from those: one radius set here takes their

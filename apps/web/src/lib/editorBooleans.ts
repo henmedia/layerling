@@ -28,6 +28,7 @@ import { shapeBedFootprint, shapeVerticalExtent } from "@/lib/printBed";
 import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNeedsOneDirection, splitFitDirections, splitFitDividers, splitFitPieceAcross, splitFitPieceFits, splitFitPieceName, splitFitPieceSize, type SplitFitAxisPlan, type SplitFitBed, type SplitFitDivider, type SplitFitPlan } from "@/lib/splitFit";
 import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
 import { starSettingsForSize } from "@/lib/starGeometry";
+import { normalizeTClipSeatWall } from "@/lib/skadisGeometry";
 import { canonicalizeShape, cutsAsHoleInGroup, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshSurfaceAreas } from "@/lib/printEstimate";
@@ -4609,6 +4610,13 @@ export function splitBoreTube(shape: WorkplaneShape): WorkplaneShape[] {
 const boreSolids = new WeakMap<WorkplaneShape, WorkplaneShape>();
 
 function splitBoreTubeParts(shape: WorkplaneShape): WorkplaneShape[] {
+  // A T-Clip seat that cuts its own hole (Discussion #2482): the seat stays the solid it is, and the same seat built as
+  // its hole, its slot and its cone (tClipSeatCut) cuts the part it is grouped with. Same box and turn, so it lines up.
+  if (shape.tubeBoreHole === true && !shape.hole && !shape.importedMesh && shape.kind === "skadis") {
+    if (shape.skadisPart !== "tClipSeat") return [shape];
+    const { tubeBoreHole: _flag, tClipSeatWall: wall, ...rest } = shape;
+    return [rest, { ...rest, id: derivedLocalId(shape.id, "bore"), hole: true, tClipSeatCut: normalizeTClipSeatWall(wall) }];
+  }
   // A filleted or chamfered tube stays the solid it is, its ends rounded; the bore of the tube it was cuts the rest (#1067).
   const tube = shape.tubeBoreHole === true && !shape.hole ? tubeBeforeEdgeTreatments(shape) : null;
   if (tube) return [{ ...shape, tubeBoreHole: undefined }, ...splitBoreTubeParts({ ...tube, tubeBoreHole: true }).slice(1)];

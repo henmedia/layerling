@@ -297,6 +297,8 @@ summary: براغي وصواميل وثقوب ملولبة تتطابق معًا
 
 يثبّت {{ui:shape.skadisTClip}} و{{ui:shape.skadisTClipSeat}} قطعةً على اللوح المثقّب بلا خطافات: تُطبع القطعة بلا دعامات وتُفك بربع دورة. يتبعان Skådis T-Clip System من Line Arc Line ‏(CC BY 4.0) والمشابك المسطّحة من tchoupshop ‏(CC BY-SA 4.0) بمقاسات ملفاتهما المنشورة، فتناسب كذلك المشابك والقواعد المطبوعة من هناك. حيث يجب أن تتعلّق القطعة، اقطع فيها ثقبًا دائريًا بعرض 28.28 مم باستخدام أسطوانة كثقب، وضع القاعدة في قاعه: ظهرها على اللوح وشقّها قائم فوق شقّ في اللوح. اجمع القطعة مع الثقب أولًا، ثم مع القاعدة بعد ذلك، وإلا قطع الثقب القاعدة أيضًا. اطبع المشبك مستلقيًا، وأدخله قائمًا عبر القاعدة في شقّ اللوح ثم أدره ربعًا: تستقر قدمه عرضيًا خلف اللوح ويشدّ رأسه القاعدة. في {{ui:prop.skadisOpenGridType}} لِـ{{ui:skadis.tClipStandard}} مقبض للتدوير باليد؛ أما {{ui:skadis.tClipFlush}} فينتهي داخل القاعدة فلا يبرز شيء من الثقب. يحدّد {{ui:prop.skadisBoard}} طول المشبك: 5 مم للوح IKEA غير المطلي، ونحو 5.4 مم للمطلي.
 
+الأسهل هو {{ui:prop.tClipSeatHole}} في خصائص المقعد: اضبط {{ui:prop.tClipSeatWall}} على سُمك القطعة في ذلك الموضع، وضع المقعد وظهره مستوٍ مع ظهر القطعة، ثم جمّع الاثنين مرة واحدة. يقطع المقعد عندها ثقبه الدائري عبر القطعة بنفسه، ولا حاجة لعمل ثقب مسبقًا.
+
 ## VESA plate
 
 The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.

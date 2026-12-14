@@ -297,6 +297,8 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 {{ui:shape.skadisTClip}}과 {{ui:shape.skadisTClipSeat}}은 고리 없이 부품을 타공판에 고정합니다. 부품은 서포트 없이 출력되고 4분의 1 바퀴 돌려 뺄 수 있습니다. Line Arc Line의 Skådis T-Clip System(CC BY 4.0)과 tchoupshop의 플러시 클립(CC BY-SA 4.0)을 공개 파일의 치수대로 따르므로, 거기서 출력한 클립과 받침도 맞습니다. 부품을 걸 위치에 원기둥을 구멍으로 써서 28.28 mm 둥근 구멍을 뚫고, 받침을 바닥에 놓으세요. 뒷면은 보드 쪽, 홈은 보드 구멍 위에 세로로 둡니다. 먼저 부품과 구멍을 그룹으로 묶고, 그다음에 받침과 묶으세요. 그렇지 않으면 구멍이 받침까지 깎아냅니다. 클립은 눕혀서 출력하고, 세워서 받침을 지나 보드 구멍에 끼운 뒤 4분의 1 돌리세요. 발은 보드 뒤에 가로로 걸리고 머리가 받침을 조입니다. {{ui:prop.skadisOpenGridType}}에서 {{ui:skadis.tClipStandard}}에는 손으로 돌리는 손잡이가 있고, {{ui:skadis.tClipFlush}}는 받침 안에서 끝나 구멍 밖으로 나오지 않습니다. {{ui:prop.skadisBoard}}가 클립 길이를 정합니다. 도장하지 않은 IKEA 보드는 5 mm, 도장한 보드는 약 5.4 mm입니다.
 
+시트 속성의 {{ui:prop.tClipSeatHole}}를 쓰면 더 쉽습니다. {{ui:prop.tClipSeatWall}}를 그 위치의 부품 두께로 맞추고, 시트 뒷면을 부품 뒷면과 맞춰 놓은 뒤 둘을 한 번 그룹화하세요. 시트가 둥근 구멍을 부품에 스스로 뚫으므로 먼저 구멍을 만들 필요가 없습니다.
+
 ## VESA plate
 
 The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.

@@ -297,6 +297,8 @@ summary: สกรู น็อต และรูต๊าปเกลียว
 
 {{ui:shape.skadisTClip}} และ {{ui:shape.skadisTClipSeat}} ยึดชิ้นงานไว้กับบอร์ดรูโดยไม่ต้องใช้ตะขอ ชิ้นงานพิมพ์ได้โดยไม่ต้องมีซัพพอร์ต และถอดออกได้ด้วยการหมุนหนึ่งในสี่รอบ อ้างอิง Skådis T-Clip System ของ Line Arc Line (CC BY 4.0) และคลิปแบบเรียบของ tchoupshop (CC BY-SA 4.0) ตามขนาดในไฟล์ที่เผยแพร่ คลิปและฐานที่พิมพ์จากที่นั่นจึงใช้ด้วยกันได้ ตรงตำแหน่งที่จะแขวนชิ้นงาน ให้เจาะรูกลม 28.28 มม. ทะลุชิ้นงานโดยใช้ทรงกระบอกเป็นรู แล้ววางฐานที่ก้นรู ให้ด้านหลังแนบบอร์ดและร่องตั้งตรงอยู่เหนือช่องของบอร์ด จัดกลุ่มชิ้นงานกับรูก่อน แล้วจึงจัดกลุ่มกับฐาน มิฉะนั้นรูจะตัดฐานออกไปด้วย พิมพ์คลิปแบบวางนอน เสียบในแนวตั้งผ่านฐานเข้าไปในช่องของบอร์ด แล้วหมุนหนึ่งในสี่รอบ ขาคลิปจะขวางอยู่หลังบอร์ดและหัวคลิปจะดึงฐานให้แน่น ใน {{ui:prop.skadisOpenGridType}} แบบ {{ui:skadis.tClipStandard}} มีด้ามสำหรับหมุนด้วยมือ ส่วน {{ui:skadis.tClipFlush}} จบอยู่ในฐาน จึงไม่มีอะไรยื่นออกจากรู {{ui:prop.skadisBoard}} กำหนดความยาวคลิป: 5 มม. สำหรับบอร์ด IKEA ไม่ทาสี ประมาณ 5.4 มม. สำหรับบอร์ดทาสี
 
+ง่ายกว่าด้วย {{ui:prop.tClipSeatHole}} ในคุณสมบัติของฐาน: ตั้ง {{ui:prop.tClipSeatWall}} เป็นความหนาของชิ้นงานตรงนั้น วางฐานให้ด้านหลังเสมอกับด้านหลังของชิ้นงาน แล้วจัดกลุ่มทั้งสองครั้งเดียว ฐานจะตัดรูกลมทะลุชิ้นงานเอง ไม่ต้องทำรูก่อน
+
 ## VESA plate
 
 The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.

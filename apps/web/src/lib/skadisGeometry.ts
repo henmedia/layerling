@@ -4,7 +4,7 @@ import type { ManifoldToplevel } from "manifold-3d";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 import { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING } from "@/lib/shapeSettingLimits";
-import { MAX_SKADIS_FILLET, SKADIS_SLOT_WIDTH, SKADIS_LIP_THICKNESS, SKADIS_TAB_HEIGHT, SKADIS_TOP_MARGIN } from "@/lib/shapeSettingLimits";
+import { MAX_SKADIS_FILLET, MAX_T_CLIP_SEAT_WALL, T_CLIP_SEAT_THICKNESS, SKADIS_SLOT_WIDTH, SKADIS_LIP_THICKNESS, SKADIS_TAB_HEIGHT, SKADIS_TOP_MARGIN } from "@/lib/shapeSettingLimits";
 
 export { MAX_SKADIS_FILLET, MAX_SKADIS_ROUND, SKADIS_SLOT_WIDTH } from "@/lib/shapeSettingLimits";
 export { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING } from "@/lib/shapeSettingLimits";
@@ -519,7 +519,7 @@ export type SkadisGeometryOptions = Pick<
   Partial<Pick<WorkplaneShape, SkadisExtraKey>>;
 
 /** The bin's label holder, the bin's and cup's grip notches, and the board's slot chamfer and split. */
-export type SkadisExtraKey = "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges" | "skadisScrewSpacing";
+export type SkadisExtraKey = "tClipSeatCut" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges" | "skadisScrewSpacing";
 
 /*
  * The parts beside the hook: a bin, a round cup and the pegboard itself, as SKÅPA and Skrädda make
@@ -1223,7 +1223,7 @@ const T_CLIP_FLUSH_FLARE = 2.3;
 const T_CLIP_FLUSH_HEAD = 2.6;
 /** The seat: its diameter and thickness, the slot through its back and how deep that is, and the cone above it. */
 export const T_CLIP_SEAT_DIAMETER = 28.28;
-export const T_CLIP_SEAT_THICKNESS = 5.4;
+export { T_CLIP_SEAT_THICKNESS };
 export const T_CLIP_SEAT_SLOT_WIDTH = 5.2;
 export const T_CLIP_SEAT_SLOT_LENGTH = 15.2;
 export const T_CLIP_SEAT_SLOT_DEPTH = 2.3;
@@ -1231,6 +1231,19 @@ const T_CLIP_SEAT_CONE_BOTTOM = 16.26;
 const T_CLIP_SEAT_CONE_TOP = 21.3;
 /** The hole a seat sits in, through the part: as wide as the seat, so the standard clip's bar turns in it. */
 export const T_CLIP_SEAT_HOLE = T_CLIP_SEAT_DIAMETER;
+/**
+ * The wall a seat that cuts its own hole sits in (Discussion #2482): how thick the part is there, from the seat's back
+ * to the part's front, and so how far the hole reaches. Never less than the seat itself.
+ */
+export const DEFAULT_T_CLIP_SEAT_WALL = 10;
+export { MAX_T_CLIP_SEAT_WALL };
+/** How far the cutting hole reaches past the wall's front, so it does not end in the front face itself. */
+const T_CLIP_SEAT_HOLE_OVERRUN = 0.2;
+
+export function normalizeTClipSeatWall(value?: number) {
+  if (!Number.isFinite(value)) return DEFAULT_T_CLIP_SEAT_WALL;
+  return Math.min(MAX_T_CLIP_SEAT_WALL, Math.max(T_CLIP_SEAT_THICKNESS, value as number));
+}
 
 /** Whether a T-Clip this wide is the flush kind: nearer its width than the standard's. */
 export function tClipIsFlush(width?: number) {
@@ -1775,7 +1788,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     const flush = tClipIsFlush(width);
     return tClipSolid(runtime, flush, tClipBoard(flush, plan.depth), keep);
   }
-  if (plan.part === "tClipSeat") return tClipSeatSolid(runtime, keep);
+  if (plan.part === "tClipSeat") return options.tClipSeatCut !== undefined ? tClipSeatCutter(runtime, options.tClipSeatCut, keep) : tClipSeatSolid(runtime, keep);
   if (plan.part === "joiner") return skadisJoinerSolid(runtime, width, height, plan.depth, normalizeSkadisBoard(options.skadisBoard), gap, keep);
   if (plan.part === "edgeJoiner") return skadisEdgeJoinerSolid(runtime, width, height, plan.depth, normalizeSkadisBoard(options.skadisBoard), gap, keep);
 
@@ -2117,6 +2130,34 @@ function tClipSeatSolid(runtime: ManifoldToplevel, keep: Keep): Solid {
   const cone = keep(keep(Manifold.cylinder(coneHeight + 1, T_CLIP_SEAT_CONE_BOTTOM / 2, T_CLIP_SEAT_CONE_TOP / 2 + slope, 96)).translate([0, 0, T_CLIP_SEAT_SLOT_DEPTH]));
   const seat = keep(disc.subtract(keep(Manifold.union([slot, cone]))));
   return keep(seat.translate([0, radius, -thickness / 2]));
+}
+
+/**
+ * What a seat that cuts its own hole (Discussion #2482) takes away when it is grouped, in the seat's own frame: the
+ * round hole from the seat's front through the rest of the wall, and the seat's slot and cone, so the part's material
+ * does not fill them again. The seat is added as a solid and every hole of a group cuts every solid, so the cutter
+ * leaves out what the seat itself is: the part ends up as if the hole had been cut through it first and the seat set in
+ * afterwards, the two steps it took by hand before.
+ */
+function tClipSeatCutter(runtime: ManifoldToplevel, wall: number, keep: Keep): Solid {
+  const { Manifold } = runtime;
+  const radius = T_CLIP_SEAT_DIAMETER / 2;
+  const thickness = T_CLIP_SEAT_THICKNESS;
+  // Through the rest of the wall, with the seat's own number of sides so its round wall lines up with the seat's.
+  const reach = Math.max(normalizeTClipSeatWall(wall) - thickness, 0) + T_CLIP_SEAT_HOLE_OVERRUN;
+  const front = keep(keep(Manifold.cylinder(reach, radius, radius, 128)).translate([0, 0, thickness]));
+  const slotHalf = T_CLIP_SEAT_SLOT_WIDTH / 2;
+  const slotRing = roundedRectangle(-slotHalf, -T_CLIP_SEAT_SLOT_LENGTH / 2, slotHalf, T_CLIP_SEAT_SLOT_LENGTH / 2, [slotHalf, slotHalf, slotHalf, slotHalf]);
+  // The slot open 1 mm behind the seat's back, as the seat's own is, and on to where the hole ends, so it does not mark
+  // the part past it. The cone goes on past the seat's front only as far as the seat's own does (at most 1 mm, where
+  // the hole is wider): carried on at its slope through a thick wall, it grew wider than the hole and cut round it.
+  const slot = keep(keep(Manifold.extrude([counterClockwise(slotRing)], thickness + reach + 1)).translate([0, 0, -1]));
+  const coneHeight = thickness - T_CLIP_SEAT_SLOT_DEPTH;
+  const slope = (T_CLIP_SEAT_CONE_TOP - T_CLIP_SEAT_CONE_BOTTOM) / 2 / coneHeight;
+  const past = Math.min(reach, 1);
+  const cone = keep(keep(Manifold.cylinder(coneHeight + past, T_CLIP_SEAT_CONE_BOTTOM / 2, T_CLIP_SEAT_CONE_TOP / 2 + slope * past, 96)).translate([0, 0, T_CLIP_SEAT_SLOT_DEPTH]));
+  const cutter = keep(Manifold.union([front, slot, cone]));
+  return keep(cutter.translate([0, radius, -thickness / 2]));
 }
 
 /*
