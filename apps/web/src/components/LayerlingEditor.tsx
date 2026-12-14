@@ -18645,6 +18645,8 @@ export function LayerlingEditor({
   /** `count` tags like the selected one in a grid on the plate's middle; the first is the tag itself. */
   const makeIconTags = useCallback((count: number) => {
     if (selectedShapes.length !== 1 || !selectedShape || !offersIconLayers(selectedShape)) return;
+    // The copies are laid out round the plate's middle, the tag itself with them: a tag locked in place stays put.
+    if (refuseLockedSelection()) return;
     const plate = workspaceSettingsRef.current;
     // Round the middle of the plate the tag stands on, plate 2 and on too (Antigravity round 27).
     const index = plateOfShape(plate, selectedShape);
@@ -18654,7 +18656,7 @@ export function LayerlingEditor({
       tags.map((tag) => tag.id),
       t("status.iconTagsMade", { count: tags.length }),
     );
-  }, [commitShapes, selectedShape, selectedShapes.length]);
+  }, [commitShapes, refuseLockedSelection, selectedShape, selectedShapes.length]);
 
   /** Another SVG on the selected icon tag: its layers, width and place stay, the icon and the name change. */
   const replaceIconSvg = useCallback(async (file: File) => {
