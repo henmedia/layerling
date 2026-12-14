@@ -155,8 +155,17 @@ function extent(loop: CadModifierProfileLoop) {
 }
 
 function naturalWidth(wire: number, inner: number, turns: number, pitch: number, ends: FlatSpringEnds) {
-  const box = extent(outline(wire, inner, turns, pitch, ends)[0]);
-  return box.maxX - box.minX;
+  const half = wire / 2;
+  const step = pitch / 2;
+  const first = inner / 2 + half;
+  const count = turns * 2;
+  const endX = step + first + (count - 1) * step;
+  const leftSpiral = -(first + (count - 2) * step + half);
+  const eye = EYE * wire;
+  const tab = TAB * wire;
+  const minX = ends === "eye" ? Math.min(leftSpiral, -eye) : ends === "tab" ? Math.min(leftSpiral, -tab) : leftSpiral;
+  const maxX = ends === "eye" ? endX + eye : ends === "tab" ? endX + tab : endX + half;
+  return maxX - minX;
 }
 
 function fits(width: number, wire: number, inner: number, turns: number, ends: FlatSpringEnds) {
