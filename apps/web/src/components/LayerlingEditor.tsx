@@ -21975,7 +21975,7 @@ export function LayerlingEditor({
         commitShapes(currentShapes().map((shape) => (shape.id === target.id ? next : shape)), next.id, t("status.mcpTextLayered", { count: layers.length }));
         const built = textLayerStack(next);
         // The rings as the tag built them (a second ring that could not share a side stands on the other).
-        return { object: mcpShapeSummary(next), layers, keyring: built?.keyring ?? keyring, keyring2: built?.keyring2 ?? keyring2, flush, back: built?.back ?? null };
+        return { object: mcpShapeSummary(next), layers, keyring: built ? built.keyring : keyring, keyring2: built ? built.keyring2 : keyring2, flush, back: built?.back ?? null };
       }
 
       if (command.action === "sweep_sketch") {

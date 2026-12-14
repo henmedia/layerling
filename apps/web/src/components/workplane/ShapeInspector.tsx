@@ -10754,7 +10754,7 @@ function NameTagCard({
                       const apart = !keyring.free && keyring.side === side
                         ? spreadSameSideKeyrings(keyring, next, nameTagKeyringAlongLimit(source, layers, keyring), nameTagKeyringAlongLimit(source, layers, next))
                         : undefined;
-                      const taken = !keyring.free && keyring.side === side && !apart && keyring2.side !== side;
+                      const taken = !keyring.free && keyring.side === side && !apart && (Boolean(keyring2.free) || keyring2.side !== side);
                       return (
                         <button
                           key={side}
