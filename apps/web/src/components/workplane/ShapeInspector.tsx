@@ -10731,7 +10731,7 @@ function NameTagCard({
                       const apart = !keyring.free && keyring.side === side
                         ? spreadSameSideKeyrings(keyring, next, nameTagKeyringAlongLimit(source, layers, keyring), nameTagKeyringAlongLimit(source, layers, next))
                         : undefined;
-                      const taken = !keyring.free && keyring.side === side && !apart;
+                      const taken = !keyring.free && keyring.side === side && !apart && keyring2.side !== side;
                       return (
                         <button
                           key={side}
@@ -10740,7 +10740,7 @@ function NameTagCard({
                           aria-checked={!keyring2.free && keyring2.side === side}
                           className={!keyring2.free && keyring2.side === side ? "active" : ""}
                           disabled={disabled || taken}
-                          onClick={() => onLayerText(apart ? { keyring: apart.keyring, keyring2: apart.keyring2 } : { keyring2: next })}
+                          onClick={() => { if (!keyring2.free && keyring2.side === side) return; onLayerText(apart ? { keyring: apart.keyring, keyring2: apart.keyring2 } : { keyring2: next }); }}
                         >
                           {t(`nameTag.side.${side}`)}
                         </button>

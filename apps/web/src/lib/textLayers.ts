@@ -161,7 +161,7 @@ export function placedKeyring(keyring: KeyringArgument | null, box: { width: num
 }
 
 /** A ring's shift along its side as the tag builds it: kept within the bottom layer's side (#671). */
-function keyringAlongOf(letters: WorkplaneShape, layers: readonly TextLayer[], keyring: NameTagKeyring) {
+function keyringAlongOf(letters: { width?: number; depth?: number }, layers: readonly TextLayer[], keyring: NameTagKeyring) {
   const bottom = layers[layers.length - 1];
   const extent = bottom ? textFillExtent({ textStroke: growStroke(bottom.grow, bottom.join) }) : 0;
   const across = (keyring.side === "top" ? letters.width ?? 0 : letters.depth ?? 0) + 2 * extent;
@@ -193,7 +193,10 @@ export function keyringsConflict(first: NameTagKeyring | null | undefined, secon
  * end, as far as each tab can go, unless they keep apart already. Null when the tabs do not fit side by side.
  */
 export function spreadSameSideKeyrings(first: NameTagKeyring, second: NameTagKeyring, firstLimit: number, secondLimit: number): { keyring: NameTagKeyring; keyring2: NameTagKeyring } | null {
-  if (!keyringsConflict(first, second)) return { keyring: first, keyring2: second };
+  // The tab can only stand within its side's limit: the shifts count as the tag builds them (Antigravity, round 1).
+  const clampedFirst = { ...first, along: clampedAlong(first.along, firstLimit) };
+  const clampedSecond = { ...second, along: clampedAlong(second.along, secondLimit) };
+  if (!keyringsConflict(clampedFirst, clampedSecond)) return { keyring: first, keyring2: second };
   const need = keyringEarRadius(first.diameter) + keyringEarRadius(second.diameter);
   if (firstLimit + secondLimit < need - 1e-6) return null;
   const { along: _a1, ...plainFirst } = first;
@@ -233,6 +236,7 @@ export function resolveLayerTextKeyrings(
   params: { keyring?: unknown; keyring2?: unknown },
   current: { keyring: NameTagKeyring | null; keyring2: NameTagKeyring | null },
   box: { width: number; depth: number },
+  layers?: readonly TextLayer[],
 ): { keyring: NameTagKeyring | null; keyring2: NameTagKeyring | null } | { error: string } {
   const keyringArgument = layerTextKeyringArgument(params.keyring);
   if (keyringArgument && "error" in keyringArgument) return { error: keyringArgument.error };
@@ -244,7 +248,9 @@ export function resolveLayerTextKeyrings(
     return { keyring: null, keyring2: null };
   }
   const keyring2 = keyring2Argument ? placedKeyring(keyring2Argument.keyring, box) : current.keyring2;
-  if (keyringsConflict(keyring, keyring2, box)) return { error: "keyring2 cannot be on the same side or place as keyring unless their along shifts keep the tabs apart" };
+  // With the layers known, the shifts count as the tag builds them: kept within the bottom layer's side.
+  const built = (ring: NameTagKeyring | null) => (layers?.length && ring && !ring.free ? { ...ring, along: keyringAlongOf(box, layers, ring) } : ring);
+  if (keyringsConflict(built(keyring), built(keyring2), box)) return { error: "keyring2 cannot be on the same side or place as keyring unless their along shifts keep the tabs apart" };
   return { keyring, keyring2 };
 }
 

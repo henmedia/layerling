@@ -21940,7 +21940,7 @@ export function LayerlingEditor({
         const layers = requested ?? (wasText ? [...DEFAULT_TEXT_LAYERS] : stack.layers);
         // The key ring hole(s) (#215, Discussion #2690): left out they stay as the stack has them; turning keyring off clears keyring2 too.
         const sourceBox = { width: shapeWidth(source), depth: shapeDepth(source) };
-        const resolvedKeyrings = resolveLayerTextKeyrings(params, stack, sourceBox);
+        const resolvedKeyrings = resolveLayerTextKeyrings(params, stack, sourceBox, layers);
         if ("error" in resolvedKeyrings) throw new Error(resolvedKeyrings.error);
         const { keyring, keyring2 } = resolvedKeyrings;
         const sourceProjectId = projectInfoRef.current.projectId;
@@ -21973,7 +21973,9 @@ export function LayerlingEditor({
         }
         const next = layeredTextShape(source, layers, wasText ? [] : stack.ids, target.id, target, stack.source.text, keyring, flush, back, keyring2);
         commitShapes(currentShapes().map((shape) => (shape.id === target.id ? next : shape)), next.id, t("status.mcpTextLayered", { count: layers.length }));
-        return { object: mcpShapeSummary(next), layers, keyring, keyring2, flush, back: textLayerStack(next)?.back ?? null };
+        const built = textLayerStack(next);
+        // The rings as the tag built them (a second ring that could not share a side stands on the other).
+        return { object: mcpShapeSummary(next), layers, keyring: built?.keyring ?? keyring, keyring2: built?.keyring2 ?? keyring2, flush, back: built?.back ?? null };
       }
 
       if (command.action === "sweep_sketch") {

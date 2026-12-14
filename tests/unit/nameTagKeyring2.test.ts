@@ -191,6 +191,22 @@ describe("second key ring on a name tag (Discussion #2690)", () => {
     expect(apartAlong({ side: "top", diameter: 3, along: 14 }, { ...other, along: 18 }, 20, 0)).toEqual({ side: "top", diameter: 3, along: 11.5 });
     expect(apartAlong({ side: "top", diameter: 3, along: 18 }, { ...other, along: 14 }, 20, 0)).toEqual({ side: "top", diameter: 3 });
     expect(apartAlong({ side: "left", diameter: 3 }, other, 20, 0)).toEqual({ side: "left", diameter: 3 });
+
+    // Shifts count as the tag builds them, within each ring's limit (Antigravity, round 1): a larger first hole
+    // shrinks its limit, and the rings are spread again instead of the second one jumping to the other side.
+    expect(spreadSameSideKeyrings({ side: "top", diameter: 5, along: -7.25 }, { side: "top", diameter: 2, along: 0 }, 5.75, 7.25)).toEqual({
+      keyring: { side: "top", diameter: 5, along: -5.75 },
+      keyring2: { side: "top", diameter: 2, along: 7.25 },
+    });
+  });
+
+  it("refuses shifts through MCP that the tag would have to cut back to touching tabs (Antigravity, round 1)", () => {
+    const narrow = { width: 4, depth: 10 };
+    const current = { keyring: null, keyring2: null };
+    const both = { keyring: { side: "top", along: -30 }, keyring2: { side: "top", along: 30 } };
+    expect(resolveLayerTextKeyrings(both, current, narrow)).toHaveProperty("keyring2");
+    expect(resolveLayerTextKeyrings(both, current, narrow, DEFAULT_TEXT_LAYERS)).toHaveProperty("error");
+    expect(resolveLayerTextKeyrings(both, current, { width: 60, depth: 20 }, DEFAULT_TEXT_LAYERS)).toHaveProperty("keyring2");
   });
 
   it("reads back, saves and loads (.lyl), keeps Undo history and carries through Name list", async () => {
