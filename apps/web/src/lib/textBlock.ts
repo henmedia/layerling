@@ -42,7 +42,7 @@ export function textBlockLines(value: string): string[] {
 
 /** A plain straight text the block can start from: not curved, not stacked, without a key ring, not wrapped round a cylinder. */
 export function offersTextBlock(shape: WorkplaneShape | null | undefined): shape is WorkplaneShape {
-  return Boolean(shape && shape.kind === "text" && !shape.locked && !shape.textCurved && !shape.textVertical && !shape.textKeyring
+  return Boolean(shape && shape.kind === "text" && !shape.locked && !shape.textCurved && !shape.textVertical && !shape.textKeyring && !shape.textKeyring2
     && !shape.cylinderWrap && !shape.importedMesh && !shape.cadBrep);
 }
 

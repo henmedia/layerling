@@ -32,6 +32,8 @@ Du henter {{ui:shape.ruler}} fra formbiblioteket. Den er rent et måleværktøj:
 
 Nogle gange måler man bedre i en ret vinkel. Klik på {{ui:camera.cornerRulerTool}} i visningsbjælken og derefter på arbejdsplanet. En vinkelmåler med to arme i en ret vinkel, med takker som en vinkelhage, placeres der. Den har heller ingen egen form. Klik tæt på et hjørne af en form, og dens hjørne snapper præcis der. Designet beholder vinkelmåleren, hvor du satte den, også i en gemt LYL-fil: når du åbner designet igen, er den det samme sted, drejet den samme vej og måler fra de samme punkter, indtil du fjerner den. Har du brug for den i næsten hvert design, så slå {{ui:workspace.startWithCornerRuler}} til under {{ui:workspace.measurement}} i indstillingerne: så starter hvert nyt design med en vinkelmåler i nulpunktet.
 
+![En vinkel på arbejdsplanet ved siden af et legeme: to ben i en ret vinkel med streger og håndtaget med de små knapper.](shot:framing-square)
+
 Vinkelmåleren ligger på arbejdsplanet. Ligger det på siden af en form, ligger vinkelmåleren også på den side, se [Visning og arbejdsplan](chapter:view-and-workplane). Sådan målsætter du på en lodret væg: læg arbejdsplanet på væggen, placér måleren i dens øverste venstre hjørne og klik håndtaget indtil armene peger til højre og ned.
 
 - **At trække håndtaget** flytter den.
@@ -54,6 +56,8 @@ Både målebåndet og vinkelmåleren bliver hvor de er mens du skitser og kommer
 ## Gradskiven
 
 Klik på {{ui:camera.protractor}} i visningsbjælken for at måle en vinkel. Ved siden af åbner en række knapper, og indtil du klikker på knappen igen eller trykker [[Esc]], måler et klik i visningen med gradskiven. Ligesom målebåndet fanger den hjørner og kanter på former; ved siden af formerne sætter den et punkt på pladen.
+
+![Vinkelmåleren måler en vinkel set ovenfra: tre klikkede punkter, buen mellem benene, vinklen i grader og knaprækken ved siden af værktøjet.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: klik først på vinklens hjørne, derefter på et punkt på hvert ben. Mens du sætter det sidste punkt, vises vinklen allerede; efter det tredje klik bliver den stående med en bue mellem benene. Det er vinklen i hjørnet, fra 0° til 180°. Set lige oppefra, forfra eller fra siden måler den vinklen, som den ser ud der: et øverste hjørne og det nederste lige under det er det samme punkt. I en skrå visning er det vinklen i rummet.
 - {{ui:camera.protractorFaces}}: klik på to plane flader. En kort blå streg på hver viser, hvilken vej fladen vender, og mærkaten angiver begge vinkler, fladerne danner, den mindste først: en 45°-affasning mod toppen giver 45° · 135°, to sider af en kasse kun 90°. En krum flade har ikke én retning, så gradskiven beder om en plan flade.

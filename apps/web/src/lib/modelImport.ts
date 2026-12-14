@@ -4,7 +4,7 @@ import { localizedError } from "@/lib/userErrors";
 import { importExtensionSupported } from "@/lib/importExtensions";
 import { attachProjectAsset, projectAssetFromBytes, sourceFormatForFileName } from "@/lib/projectAssets";
 import { readImportColor, readKeepMeshPosition, readKeepSvgPage } from "@/lib/importPreferences";
-import { scaleSvgText } from "@/lib/svgScale";
+import { physicalSvgFactor, scaleSvgText } from "@/lib/svgScale";
 import { decodeSvgBytes, importedColourShapesFromSvg, importedShapeFromSvgWithReport, prepareSvgImport } from "@/lib/svgImport";
 import { importedShapesFrom3mf, type HeightColourPlan } from "@/lib/threemfImport";
 import { sketchProfileFromSvg, sketchProfileFromSvgPaths } from "@/lib/svgSketch";
@@ -294,11 +294,23 @@ export async function importModelFiles(
         // A traced picture has no page of its own to keep.
         await prepareSvgImport();
         const keepPagePosition = !traced && (options.svgKeepPagePosition ?? readKeepSvgPage());
+        const wishedWidth = options.svgWidth;
+        const wishedHeight = options.svgHeight;
+        const typedSize = Boolean(wishedWidth && wishedWidth > 0) || Boolean(wishedHeight && wishedHeight > 0);
+        // Nothing typed: the size the file states in mm, cm, in or pt (#2694), not one unit as one millimetre. Scaled
+        // before the first read, so the drawing is built once, and the stored file is the scaled one.
+        const physical = !traced && !typedSize ? physicalSvgFactor(text) : null;
+        if (physical) {
+          const scaled = scaleSvgText(text, physical, true);
+          if (scaled !== text) {
+            text = scaled;
+            bytes = new TextEncoder().encode(text);
+            assetType = "image/svg+xml";
+          }
+        }
         let svg = importedShapeFromSvgWithReport(file.name, text, { keepPagePosition });
         // A width typed in the import window scales the drawing before the sketch of its outlines is read,
         // so the body and its sketch agree; the file stored with the design is the scaled one too.
-        const wishedWidth = options.svgWidth;
-        const wishedHeight = options.svgHeight;
         // The drawing lies on the plate: its height on the page is the body's depth.
         const factor = wishedWidth && wishedWidth > 0 && svg.shape.width > 1e-6 ? wishedWidth / svg.shape.width
           : wishedHeight && wishedHeight > 0 && svg.shape.depth > 1e-6 ? wishedHeight / svg.shape.depth

@@ -2079,6 +2079,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (definition.textKeyring !== undefined && !isTextKeyring(definition.textKeyring)) {
     throw new Error(`${label}.textKeyring must be a side (left, right or top), a diameter of 1 to 20 mm and an offset, and a free place (#598) with corners of -1 or 1 if it has one`);
   }
+  if (definition.textKeyring2 !== undefined && !isTextKeyring(definition.textKeyring2)) {
+    throw new Error(`${label}.textKeyring2 must be a side (left, right or top), a diameter of 1 to 20 mm and an offset, and a free place (#598) with corners of -1 or 1 if it has one`);
+  }
   if (definition.parametricSource !== undefined) {
     // Was der Koerper vor dem Drehen war. Fehlt oder stimmt hier etwas nicht,
     // ist der Koerper immer noch da - nur seine Bauwerte waeren nicht mehr zu
@@ -2813,7 +2816,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "tClip", "tClipSeat", "joiner", "edgeJoiner"].includes(definition.skadisPart as string)) {
       throw new Error(`${label}.skadisPart must be hook, bin, cup, board, label, rail, railPeg, openGrid, openGridSnap, tClip, tClipSeat, joiner or edgeJoiner`);
     }
-    for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisScrewSpacing", "tClipSeatWall"] as const) {
+    for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisScrewSpacing", "tClipSeatWall", "skadisScrewSize"] as const) {
       if (definition[key] === undefined) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);

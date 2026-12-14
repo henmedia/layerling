@@ -32,6 +32,8 @@ A {{ui:shape.ruler}} alakzatot az alakzattárból veszed elő. Tisztán mérőes
 
 Néha derékszögben jobban mérsz. Kattints a nézetsávon a {{ui:camera.cornerRulerTool}} gombra, majd a munkasíkra. Oda egy derékszögvonalzó kerül két, egymásra merőleges szárral, osztásokkal, mint egy asztalos derékszögön. Ennek sincs saját teste. Ha egy test sarka közelébe kattintasz, a sarka pontosan oda illeszkedik. A terv ott tartja meg a derékszögvonalzót, ahová tetted, egy mentett .lyl fájlban is: amikor újra megnyitod a tervet, ugyanott van, ugyanúgy elforgatva, és ugyanazokról a pontokról mér, amíg el nem távolítod. Ha szinte minden tervben szükséged van rá, kapcsold be a beállításokban a {{ui:workspace.measurement}} alatt a {{ui:workspace.startWithCornerRuler}} lehetőséget: ekkor minden új terv derékszögvonalzóval indul az origóban.
 
+![Egy derékszög a munkasíkon egy test mellett: két derékszögű szár beosztásokkal, és a fogantyú a kis gombjaival.](shot:framing-square)
+
 A derékszögvonalzó a munkasíkon fekszik. Ha az egy test oldalán van, a derékszögvonalzó is azon az oldalon fekszik, lásd a [Nézet és munkasík](chapter:view-and-workplane) fejezetet. Így méretezel egy függőleges falon: tedd a munkasíkot a falra, helyezd a derékszögvonalzót a bal felső sarkára, és kattints a fogantyúra, amíg a szárak jobbra és lefelé nem mutatnak.
 
 - **A fogantyú húzása** mozgatja.
@@ -54,6 +56,8 @@ A mérőszalag és a derékszögvonalzó is a helyén marad, amíg vázlatot ké
 ## A szögmérő
 
 Szöget a nézetsáv {{ui:camera.protractor}} gombjával mérsz. Mellette gombsor nyílik, és amíg újra rá nem kattintasz a gombra, vagy meg nem nyomod az [[Esc]] billentyűt, a nézetbe kattintva a szögmérővel mérsz. A mérőszalaghoz hasonlóan a testek sarkaihoz és éleihez illeszkedik; a testek mellett pontot tesz a lapra.
+
+![A szögmérő felülről mér egy szöget: három megkattintott pont, a szárak közti ív, a szög fokban és a gombsor az eszköz mellett.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: először a szög csúcsára kattints, aztán mindkét szárán egy-egy pontra. Az utolsó pont elhelyezése közben a szög már látszik; a harmadik kattintás után megmarad, a szárak közti ívvel. Ez a csúcsnál lévő szög, 0° és 180° között. Egyenesen felülről, elölről vagy oldalról nézve úgy méri a szöget, ahogy ott látszik: egy felső sarok és a közvetlenül alatta lévő alsó sarok ugyanaz a pont. Ferde nézetben a térbeli szöget méri.
 - {{ui:camera.protractorFaces}}: kattints két sík lapra. Mindegyiken egy rövid kék vonal mutatja, merre néz, a felirat pedig mindkét szöget megadja, amelyet a lapok bezárnak, a kisebbet elöl: egy 45°-os letörés a felső laphoz képest 45° · 135°, egy hasáb két oldala csak 90°. Egy ívelt lapnak nincs egyetlen iránya, ezért a szögmérő sík lapot kér.

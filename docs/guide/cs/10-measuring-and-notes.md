@@ -32,6 +32,8 @@ Nástroj je ve spodní části levé lišty pohledu, {{ui:camera.tapeTools}}. M�
 
 Pro měření v pravém úhlu použijte {{ui:camera.cornerRulerTool}} v liště pohledu a klikněte na pracovní rovinu. Vloží se dvě kolmá ramena s ryskami. Ani úhelník není tělesem. Kliknete-li blízko rohu objektu, jeho počátek se přesně přichytí k tomuto rohu. Pokud ho potřebujete skoro v každém návrhu, zapněte v nastavení pod {{ui:workspace.measurement}} volbu {{ui:workspace.startWithCornerRuler}}: každý nový návrh pak začne s úhelníkem v počátku souřadnic.
 
+![Úhelník na pracovní rovině vedle tělesa: dvě ramena v pravém úhlu s ryskami a držadlo s malými tlačítky.](shot:framing-square)
+
 Úhelník leží na pracovní rovině. Je-li rovina umístěna na boku tělesa, leží tam i úhelník, viz [Pohled a pracovní rovina](chapter:view-and-workplane). Pro kótování na svislé stěně na ni nejprve položte pracovní rovinu, úhelník přiložte k levému hornímu rohu a klikáním na úchyt natočte ramena doprava a dolů.
 
 - **Tažením úchytu** měníte polohu.
@@ -54,6 +56,8 @@ Měřicí nástroj i úhelník zůstávají na místě při přechodu do náčrt
 ## Úhloměr
 
 Úhel změříte tlačítkem {{ui:camera.protractor}} v liště pohledu. Vedle něj se otevře řada tlačítek, a dokud na tlačítko znovu nekliknete nebo nestisknete [[Esc]], měří každé kliknutí do pohledu úhloměrem. Stejně jako měření vzdáleností se přichytává k rohům a hranám těles; vedle těles položí bod na podložku.
+
+![Úhloměr měří úhel shora: tři kliknuté body, oblouk mezi rameny, úhel ve stupních a řada tlačítek vedle nástroje.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: nejprve klikněte na vrchol úhlu, pak na bod na každém rameni. Už při umisťování posledního bodu se úhel zobrazuje; po třetím kliknutí zůstane, s obloukem mezi rameny. Je to úhel ve vrcholu, od 0° do 180°. Při pohledu přímo shora, zepředu nebo z boku měří úhel tak, jak je tam vidět: horní roh a dolní roh přímo pod ním jsou tentýž bod. V šikmém pohledu je to úhel v prostoru.
 - {{ui:camera.protractorFaces}}: klikněte na dvě rovné plochy. Krátká modrá čárka na každé ukazuje, kam plocha směřuje, a popisek uvádí oba úhly, které plochy svírají, menší jako první: zkosení 45° proti horní ploše dá 45° · 135°, dvě stěny kvádru jen 90°. Zakřivená plocha nemá jediný směr, proto úhloměr žádá rovnou plochu.

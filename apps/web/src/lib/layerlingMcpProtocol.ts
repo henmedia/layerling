@@ -79,6 +79,7 @@ export type LayerlingMcpShapeSummary = {
   textFullCircle?: boolean;
   textEdge?: WorkplaneShape["textEdge"] | null;
   textKeyring?: WorkplaneShape["textKeyring"];
+  textKeyring2?: WorkplaneShape["textKeyring2"];
   /** The text on a name tag's or an icon tag's back, on its bottom layer; `textBackFill` marks the part that fills it. */
   textBack?: TagBack;
   textBackFill?: boolean;

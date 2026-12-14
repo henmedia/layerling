@@ -20,6 +20,8 @@ summary: 以八種字型或自訂字型製作凸起或凹刻的文字，還可�
 - **{{ui:prop.textKerning}}：** 根據字母本身的形狀，把彼此間留有過多空隙的字母對（如 AY、AV、LT 或 To）靠得更近，適用於所有字型，包括你自己的字型。新文字預設開啟；在此功能出現之前建立的文字預設關閉，因此已儲存設計中的內容不會移動。字母保持大小，框隨之調整。適用於直排和彎曲文字，不適用於直書文字、阿拉伯文、希伯來文或日文。
 - **{{ui:prop.textVertical}}：** 把字母從上到下堆疊，每個字母位於一條直線的中間，用於門框上的標牌或沿筆桿寫的名字。外框變為直立，字母保持大小；{{ui:prop.textSpacing}} 設定它們之間的間距。在弧形文字上，字母沿圓的左側排成一列，每個都直立；{{ui:prop.textInwardColumn}} 把這一列放到右側。
 
+![文字的設定：文字本身、字型、字母大小與高度，下方還有更多項目。](shot:text-settings)
+
 文字一開始是單一實體。若想個別處理每個字母，點擊 {{ui:inspector.separateParts}}。之後每個字母都會成為獨立形狀。
 
 **多行文字：** 一段文字只有一行。要做多行的招牌或銘牌，請打開設定下方的 {{ui:textBlock.title}} 卡片：在 {{ui:textBlock.lines}} 中輸入各行，選擇 {{ui:textBlock.align}}（{{ui:textBlock.align.left}}、{{ui:textBlock.align.center}} 或 {{ui:textBlock.align.right}}）、{{ui:textBlock.gap}} 和 {{ui:textBlock.step}}——設為 80 % 時每行比上一行小五分之一。按鈕會把每行做成上一行下方的獨立文字，使用此文字的字型、高度和填充；第一行佔據此文字的位置。之後每行都可以有自己的大小、字型或顏色。
@@ -122,10 +124,12 @@ layerling 無法讀取 WOFF2 檔案（幾乎總是有 TTF 或 OTF 版本）、�
 - **{{ui:nameTag.twoLines}}:** 在第一個空格處斷開姓名，把單字上下排列，每行置中。字母大小不變；只有一個單字的姓名仍為一行。不適用於直立或彎曲的文字。
 - **{{ui:nameTag.plate}}:** 把字母下方的每個圖層變成圍繞整段文字和標誌的矩形，而不是沿字母輪廓。圖層多出的寬度決定邊距並使角變圓。僅適用於直線文字。
 - **{{ui:nameTag.layers}}：** 每個分層一列，由上往下排列。每列包含顏色（點擊色塊）、該層比字母寬出多少、高度，以及 {{ui:nameTag.noHoles}}，用來填平 O、A 等字母中的孔。{{ui:nameTag.corners}} 設定加寬的分層如何繞過字母轉角：{{ui:nameTag.corner.round}}、{{ui:nameTag.corner.bevel}} 或 {{ui:nameTag.corner.miter}}。最上面一列就是字母本身。**+** 會在底部新增一層，**–** 會移除最底層。名牌可有二到六層。點擊色塊會在該列下方開啟基本顏色；其中的 {{ui:inspector.custom}} 是瀏覽器內建的選色器。
-- **{{ui:nameTag.keyring}}：** 在底層加上一個末端為圓形的直舌片，並開一個鑰匙圈孔；舌片會隨孔一起變大。預設的 3 mm 孔會做出寬 6.5 mm、外伸 6.75 mm 的舌片，孔緣距底層邊緣 2 mm。選擇 {{ui:nameTag.keyringDiameter}} 與 {{ui:nameTag.keyringSide}}：{{ui:nameTag.side.left}}、{{ui:nameTag.side.right}} 或 {{ui:nameTag.side.top}}。{{ui:nameTag.side.free}} 會把孔從名牌上拿開，並在旁邊放一個獨立的 {{ui:nameTag.keyringTab}}，顏色和高度都與底層相同：這是一般形狀，你可以用控制點把它移到名牌需要的任何位置並旋轉。放好後，其屬性中的 {{ui:nameTag.keyringTabFix}} 會把它併入最近的名牌，就固定在目前位置：孔會穿過它到達的每一層，耳片併入底層，而文字或尺寸改變時，兩者都會留在字母的該轉角處。{{ui:nameTag.side.free}} 會把舌片放回原位，讓你再次移動它。孔會穿過它接觸的每一層；改變文字、字母大小或字型時，舌片也會跟著移動。{{ui:nameTag.keyringAlong}} 會讓舌片沿所在邊上下移動（在頂邊上則是左右移動），直到即將離開該邊為止；0 表示中央。當邊的中央正好遇到空隙時（例如 J 旁邊），可以用它把舌片移到字母伸出的部位。
+- **{{ui:nameTag.keyring}}：** 在底層加上一個末端為圓形的直舌片，並開一個鑰匙圈孔；舌片會隨孔一起變大。預設的 3 mm 孔會做出寬 6.5 mm、外伸 6.75 mm 的舌片，孔緣距底層邊緣 2 mm。選擇 {{ui:nameTag.keyringDiameter}} 與 {{ui:nameTag.keyringSide}}：{{ui:nameTag.side.left}}、{{ui:nameTag.side.right}} 或 {{ui:nameTag.side.top}}。{{ui:nameTag.side.free}} 會把孔從名牌上拿開，並在旁邊放一個獨立的 {{ui:nameTag.keyringTab}}，顏色和高度都與底層相同：這是一般形狀，你可以用控制點把它移到名牌需要的任何位置並旋轉。放好後，其屬性中的 {{ui:nameTag.keyringTabFix}} 會把它併入最近的名牌，就固定在目前位置：孔會穿過它到達的每一層，耳片併入底層，而文字或尺寸改變時，兩者都會留在字母的該轉角處。{{ui:nameTag.side.free}} 會把舌片放回原位，讓你再次移動它。孔會穿過它接觸的每一層；改變文字、字母大小或字型時，舌片也會跟著移動。{{ui:nameTag.keyringAlong}} 會讓舌片沿所在邊上下移動（在頂邊上則是左右移動），直到即將離開該邊為止；0 表示中央。當邊的中央正好遇到空隙時（例如 J 旁邊），可以用它把舌片移到字母伸出的部位。{{ui:nameTag.keyring2}} 會在另一邊加上第二個舌片與孔，方便從兩端懸掛名牌；它預設在對側，並各自擁有 {{ui:nameTag.keyringDiameter}}、{{ui:nameTag.keyringSide}} 與 {{ui:nameTag.keyringAlong}}。
 - **{{ui:nameTag.letterEdge}}：** 對頂層字母的頂邊做圓角或倒角，就像列印出的名牌那樣收邊：{{ui:nameTag.edge.none}}、{{ui:nameTag.edge.round}} 或 {{ui:nameTag.edge.chamfer}}，並設定 {{ui:nameTag.letterEdgeSize}}（初始 0.4 mm，最大不超過層高）。它適用於所有字型與文字。這個邊是字母網格的一部分，因此邊工具會把這類文字當作網格處理，對如此精細的文字負擔很重；請改在這裡選擇邊緣處理。
 - **{{ui:nameTag.flush}}：** 把字母和邊框嵌入最底層，使所有顏色終止於同一個平面；列印時讓這一面朝下貼在列印板上。最底層是承載層：它的高度就是整個標牌的厚度。{{ui:nameTag.flushDepth}} 決定上面各層嵌入多深，所有層一起，初始為 0.8 公釐，對大多數 PLA 足夠；更透光的線材（PETG、部分白色）需要更深，請先列印一個試件。開啟時，上面各層的高度顯示為灰色。在 STEP 匯出中，這些層是網格。
 - **{{ui:tagBack.front}} | {{ui:tagBack.back}}：** 卡片頂端的切換開關。{{ui:tagBack.back}} 在底面加上文字，例如鑰匙遺失時用的電話號碼或電子郵件：按 Enter 換行，各行置中，{{ui:tagBack.size}}、{{ui:tagBack.depth}} 和 {{ui:tagBack.fill}} 決定外觀。字母嵌入最底層並做鏡像處理，把牌子左右翻面時讀起來是正的；選擇 {{ui:tagBack.back}} 時牌子會在原位翻面顯示，列印板和視角保持不變。開啟 {{ui:tagBack.fill}} 後，一個同色的獨立零件把字母填平；在 3MF 中它是單獨的零件和顏色。單獨一行一律保持在正中；兩行或更多行在中間放不下時，會向上或向下移動。仍放不下時，字母會縮小，最小到 2.5 mm，卡片會標示實際高度；此時 {{ui:tagBack.size}} 是上限。只有縮到 2.5 mm 仍放不下的部分，才會在距邊緣 1 mm 處被截掉，卡片會提示。在 {{ui:tagBack.font}} 中可以替背面另選字型；名牌背面在沒有另選時沿用名牌的字型（第一個選項是 {{ui:tagBack.fontSame}}）。當手寫字型讓電子郵件地址太寬時，背面改用簡潔的字型會有幫助。弧形文字沒有背面。
+
+![名字分兩行放在矩形底板上的名牌，旁邊是「名牌」卡片的設定。](shot:name-tag-plate)
 
 ![翻過來的名牌：卡片的「背面」一側，有電話號碼和電子郵件地址，文字凹入底面。](shot:name-tag-back)
 
@@ -168,6 +172,8 @@ QR Code 會把文字或網址變成手機相機可讀取的圖案：招牌上連
 - **{{ui:qrCode.sizeBy}}：** 輸入整個 QR Code 的 {{ui:qrCode.sizeBy.width}}（初始 40 mm）或單一模組的大小；另一個數值會顯示在下方。模組小於 0.8 mm 時會出現警告。這只是 0.4 mm 噴嘴的經驗法則，並非保證：印表機、材料、顏色與手機都會有影響。
 - **{{ui:qrCode.quietZone}}：** 掃描器需要 QR Code 四周有一圈四個模組寬的空白區。在底板上，這圈空白區屬於底板；只有底板放在更大的淺色表面上時才可關閉。單獨的 QR Code 本身沒有空白區：請在四周留出空間。
 - **高度：** QR Code 的高度；在底板上則是 QR Code 高度或雕刻深度，以及底板厚度。
+
+![QR 碼視窗：輸入的網址、下方產生的 QR 碼與錯誤更正等級。](shot:qr-code)
 
 要做一個訪客掃一掃就能連上網路的 Wi-Fi 碼，在 {{ui:qrCode.text}} 中這樣輸入網路：`WIFI:T:WPA;S:name;P:password;;`，S: 後面是網路名稱，P: 後面是密碼。WPA 也適用於 WPA2 和 WPA3；開放網路寫 `T:nopass`，並省去 P: 部分。如果名稱或密碼中含有 `\`、`;`、`,`、`:` 或 `"`，請在該字元前加一個反斜線。
 

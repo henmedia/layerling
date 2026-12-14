@@ -3,11 +3,11 @@ import { toCreasedNormals } from "@/lib/creasedNormals";
 import type { ManifoldToplevel } from "manifold-3d";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
-import { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING } from "@/lib/shapeSettingLimits";
+import { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE } from "@/lib/shapeSettingLimits";
 import { MAX_SKADIS_FILLET, MAX_T_CLIP_SEAT_WALL, T_CLIP_SEAT_THICKNESS, SKADIS_SLOT_WIDTH, SKADIS_LIP_THICKNESS, SKADIS_TAB_HEIGHT, SKADIS_TOP_MARGIN } from "@/lib/shapeSettingLimits";
 
 export { MAX_SKADIS_FILLET, MAX_SKADIS_ROUND, SKADIS_SLOT_WIDTH } from "@/lib/shapeSettingLimits";
-export { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING } from "@/lib/shapeSettingLimits";
+export { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE } from "@/lib/shapeSettingLimits";
 
 /*
  * The Skådis hook (Discussion #1427): a plate with hooks on its back that hang in the slots of an IKEA Skådis
@@ -519,7 +519,7 @@ export type SkadisGeometryOptions = Pick<
   Partial<Pick<WorkplaneShape, SkadisExtraKey>>;
 
 /** The bin's label holder, the bin's and cup's grip notches, and the board's slot chamfer and split. */
-export type SkadisExtraKey = "tClipSeatCut" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges" | "skadisScrewSpacing";
+export type SkadisExtraKey = "tClipSeatCut" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges" | "skadisScrewSpacing" | "skadisScrewSize";
 
 /*
  * The parts beside the hook: a bin, a round cup and the pegboard itself, as SKÅPA and Skrädda make
@@ -572,6 +572,28 @@ export const DEFAULT_SKADIS_SCREW_SPACING = 160;
 export function normalizeSkadisScrewSpacing(value?: number) {
   if (!Number.isFinite(value) || (value as number) <= 0) return 0;
   return clamp(value as number, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING);
+}
+
+/**
+ * The wood screw the board's screw holes are made for, its thread's diameter in mm (Discussion #2674): a larger one for
+ * a large board or heavy things. The usual 4 mm screw unless another is chosen.
+ */
+export const DEFAULT_SKADIS_SCREW_SIZE = 4;
+
+/** The board's screw size, in mm: the usual one when unset, else between the smallest and the largest. */
+export function normalizeSkadisScrewSize(value?: number) {
+  if (!Number.isFinite(value)) return DEFAULT_SKADIS_SCREW_SIZE;
+  return clamp(value as number, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE);
+}
+
+/**
+ * The hole and the countersink for a wood screw of this size: the hole 0.5 mm wider than the thread, and the
+ * countersink at the front as wide as a flat head, twice the thread and 1 mm of play. For the usual 4 mm screw that
+ * is the 4.5 mm hole and the 9 mm head the board has always had. Every size fits in the boss behind the hole.
+ */
+export function skadisScrewHole(size?: number) {
+  const screw = normalizeSkadisScrewSize(size);
+  return { hole: screw + 0.5, head: 2 * screw + 1 };
 }
 
 /** The distance of the board's columns and of its staggered rows. */
@@ -1817,7 +1839,8 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
         ...slotRing(0, 0, chamfer).map(([x, y]) => [x, y, front + 1] as [number, number, number]),
       ]))
       : null;
-    const sink = (SKADIS_SCREW_HEAD - SKADIS_SCREW_HOLE) / 2;
+    const { hole: screwHole, head: screwHead } = skadisScrewHole(options.skadisScrewSize);
+    const sink = (screwHead - screwHole) / 2;
     const back = front - board - spacer;
     const inside = (point: { x: number; y: number }, piece: { x0: number; x1: number; y0: number; y1: number }, grow = 0) => point.x >= piece.x0 - grow && point.x <= piece.x1 + grow && point.y >= piece.y0 - grow && point.y <= piece.y1 + grow;
     // The board's own far edges, also when it is cut along one direction only (else that far edge lost the play, Antigravity round 1).
@@ -1858,9 +1881,9 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
         const bosses = spacer > 0 ? own.map(({ x, y }) => keep(keep(Manifold.cylinder(spacer + 0.01, SKADIS_BOSS_DIAMETER / 2, SKADIS_BOSS_DIAMETER / 2, 48)).translate([x, y, back]))) : [];
         if (bosses.length > 0) body = keep(Manifold.union([body, ...bosses]));
         const holes = own.flatMap(({ x, y }) => [
-          keep(keep(Manifold.cylinder(plan.depth + 2, SKADIS_SCREW_HOLE / 2, SKADIS_SCREW_HOLE / 2, 32)).translate([x, y, back - 1])),
+          keep(keep(Manifold.cylinder(plan.depth + 2, screwHole / 2, screwHole / 2, 32)).translate([x, y, back - 1])),
           // The countersink at the front, 90°, for the screw's head to sit flush.
-          keep(keep(Manifold.cylinder(sink + 0.01, SKADIS_SCREW_HOLE / 2, SKADIS_SCREW_HEAD / 2 + 0.01, 32)).translate([x, y, front - sink])),
+          keep(keep(Manifold.cylinder(sink + 0.01, screwHole / 2, screwHead / 2 + 0.01, 32)).translate([x, y, front - sink])),
         ]);
         body = keep(body.subtract(keep(Manifold.union(holes))));
       }

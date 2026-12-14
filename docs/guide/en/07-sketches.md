@@ -90,7 +90,7 @@ At the bottom of the menu, {{ui:sketch.polygonSides}} sets the number of sides o
 :::
 
 ::: {{ui:sketch.importSvg}}
-Bring an SVG file straight into the sketch as lines and Bézier curves from the {{ui:sketch.group.draw}} group — both closed outlines and open strokes work, at the size given in the file.
+Bring an SVG file straight into the sketch as lines and Bézier curves from the {{ui:sketch.group.draw}} group — both closed outlines and open strokes work, at the size given in the file. If the file states its page size in millimetres, centimetres, inches or points (`width="14.9906mm"`), as exports from CorelDRAW, Illustrator or Inkscape do, that is the size you get, however fine the file's own coordinate grid is; a file without such a size is read with one unit as one millimetre.
 Choose {{ui:sketch.importSvgConstruction}} to bring every imported line in as a construction line in one step, ready to use as a sweep path.
 => The imported lines stay selected so you can move, scale or place them straight away, and [[Ctrl]]+[[Z]] takes the whole import back in one step.
 :::

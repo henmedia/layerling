@@ -692,6 +692,11 @@ export type ShapeCustomization = {
    */
   skadisScrewSpacing?: number;
   /**
+   * Skådis board: the wood screw its screw holes are made for, the thread's diameter in mm (3 to 6, Discussion #2674);
+   * the hole and the countersink for the head follow it. Unset is a 4 mm screw.
+   */
+  skadisScrewSize?: number;
+  /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
    * with labels, the middles of the box's compartments then (from the box's middle), so each label finds its compartment again.
@@ -2086,6 +2091,11 @@ export type WorkplaneShape = {
    */
   skadisScrewSpacing?: number;
   /**
+   * Skådis board: the wood screw its screw holes are made for, the thread's diameter in mm (3 to 6, Discussion #2674);
+   * the hole and the countersink for the head follow it. Unset is a 4 mm screw.
+   */
+  skadisScrewSize?: number;
+  /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
    * with labels, the middles of the box's compartments then (from the box's middle), so each label finds its compartment again.
@@ -2372,6 +2382,8 @@ export type WorkplaneShape = {
   textEdge?: TextEdge;
   /** Text only (#215): a key ring hole, with the ear round it on the bottom layer of a name tag. Straight text only. */
   textKeyring?: TextKeyring;
+  /** Text only (Discussion #2690): an optional second key ring hole on a name tag, with its own side, diameter, shift or free place. Straight text only. */
+  textKeyring2?: TextKeyring;
   /**
    * A bundle that is one text as a stack of layers (#215): texts of the same words, each wider
    * than the one above, in their own colours. Its properties panel edits text, font and layers

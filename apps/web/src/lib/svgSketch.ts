@@ -5,6 +5,7 @@ import {
   svgProfilePaths,
   svgSketchPaths,
 } from "@/lib/svgImport";
+import { physicalSvgFactor, scaleSvgText } from "@/lib/svgScale";
 import type { ManifoldToplevel } from "manifold-3d";
 import type { SketchPoint, SketchProfile, SketchSegment, WorkplaneShape } from "@/types/layerling";
 
@@ -381,7 +382,9 @@ export function sketchImportFromSvg(
 ): { points: SketchPoint[]; segments: SketchSegment[] } {
   let parsed: ReturnType<typeof parseSvgForImport>;
   try {
-    parsed = parseSvgForImport(source);
+    // A file that states its page size in mm, cm, in or pt comes in at that size (#2694), as in the 3D import.
+    const physical = physicalSvgFactor(source);
+    parsed = parseSvgForImport(physical ? scaleSvgText(source, physical, true) : source);
   } catch (error) {
     const message = error instanceof Error ? error.message : "SVG is not valid XML";
     if (/too (?:many|complex|large)/i.test(message)) {

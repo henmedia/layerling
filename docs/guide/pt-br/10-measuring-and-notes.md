@@ -32,6 +32,8 @@ Você pega a {{ui:shape.ruler}} na biblioteca de formas. Ela é puramente uma fe
 
 Às vezes você mede melhor em ângulo reto. Clique em {{ui:camera.cornerRulerTool}} na barra de visualização e depois no plano de trabalho. Ali fica um esquadro com dois braços em ângulo reto e traços de graduação, como um esquadro de carpinteiro. Ele também não tem sólido próprio. Clique perto do canto de um sólido, e o canto do esquadro se encaixa exatamente ali. O projeto mantém o esquadro onde você o colocou, também em um arquivo .lyl salvo: quando você abre o projeto de novo, ele está no mesmo lugar, girado do mesmo jeito e medindo a partir dos mesmos pontos, até você removê-lo. Se você precisa dele em quase todo projeto, ative {{ui:workspace.startWithCornerRuler}} em {{ui:workspace.measurement}} nas configurações: cada projeto novo começa então com um esquadro na origem.
 
+![Um esquadro no plano de trabalho ao lado de um corpo: dois braços em ângulo reto com marcas de escala e a alça com seus botões pequenos.](shot:framing-square)
+
 O esquadro fica sobre o plano de trabalho. Se o plano estiver na lateral de um sólido, o esquadro também fica nessa lateral, veja [Vista e plano de trabalho](chapter:view-and-workplane). É assim que você mede em uma parede vertical: coloque o plano de trabalho na parede, posicione o esquadro no canto superior esquerdo dela e clique na alça até os braços apontarem para a direita e para baixo.
 
 - **Arrastar a alça** o move.
@@ -54,6 +56,8 @@ Tanto a trena quanto o esquadro ficam onde estão enquanto você faz um esboço 
 ## O transferidor
 
 Clique em {{ui:camera.protractor}} na barra de visualização para medir um ângulo. Uma fileira de botões se abre ao lado dele e, até você clicar no botão de novo ou pressionar [[Esc]], um clique na vista mede com o transferidor. Como a trena, ele se encaixa nos cantos e arestas dos sólidos; ao lado dos sólidos, marca um ponto na mesa.
+
+![O transferidor mede um ângulo visto de cima: três pontos clicados, o arco entre os lados, o ângulo em graus e a fileira de botões ao lado da ferramenta.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: clique primeiro no vértice do ângulo e depois em um ponto de cada lado. Enquanto você posiciona o último ponto, o ângulo já aparece; depois do terceiro clique ele fica fixo, com um arco entre os lados. É o ângulo no vértice, de 0° a 180°. Visto bem de cima, de frente ou de lado, ele mede o ângulo como aparece ali: um canto de cima e o canto de baixo logo abaixo dele são o mesmo ponto. Em uma vista inclinada, é o ângulo no espaço.
 - {{ui:camera.protractorFaces}}: clique em duas faces planas. Um traço azul curto em cada uma mostra para onde ela aponta, e o rótulo informa os dois ângulos que as faces formam, o menor primeiro: um chanfro de 45° em relação ao topo mostra 45° · 135°; dois lados de uma caixa, apenas 90°. Uma face curva não tem uma única direção, por isso o transferidor pede uma face plana.

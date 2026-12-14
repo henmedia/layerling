@@ -32,6 +32,8 @@ Narzędzie Zmierz jest na dolnym końcu paska widoku przy lewej krawędzi ({{ui:
 
 Czasem lepiej mierzyć pod kątem prostym. Kliknij {{ui:camera.cornerRulerTool}} na pasku widoku, a potem płaszczyznę roboczą. Zostanie tam położony kątownik z dwoma ramionami pod kątem prostym, z podziałką jak na kątowniku stolarskim. On też nie ma własnej bryły. Kliknij blisko narożnika bryły, a jego narożnik przyciągnie się dokładnie tam. Projekt zachowuje kątownik tam, gdzie go ustawiłeś, także w zapisanym pliku .lyl: po ponownym otwarciu projektu jest w tym samym miejscu, tak samo obrócony i mierzy od tych samych punktów, dopóki go nie usuniesz. Jeśli potrzebujesz go prawie w każdym projekcie, włącz w ustawieniach w {{ui:workspace.measurement}} opcję {{ui:workspace.startWithCornerRuler}}: każdy nowy projekt zacznie się wtedy z kątownikiem w początku układu.
 
+![Kątownik na płaszczyźnie roboczej obok bryły: dwa ramiona pod kątem prostym z podziałką i uchwyt z małymi przyciskami.](shot:framing-square)
+
 Kątownik leży na płaszczyźnie roboczej. Jeśli ta leży na boku bryły, kątownik też leży na tym boku, zobacz [Widok i płaszczyzna robocza](chapter:view-and-workplane). Tak wymiarujesz na pionowej ściance: połóż płaszczyznę roboczą na ściance, postaw kątownik w jej lewym górnym narożniku i klikaj uchwyt, aż ramiona wskażą w prawo i w dół.
 
 - **Przeciąganie uchwytu** przesuwa kątownik.
@@ -54,6 +56,8 @@ Zarówno narzędzie Zmierz, jak i kątownik zostają tam, gdzie są, gdy szkicuj
 ## Kątomierz
 
 Kliknij {{ui:camera.protractor}} na pasku widoku, aby zmierzyć kąt. Obok otworzy się rząd przycisków i dopóki nie klikniesz przycisku ponownie albo nie naciśniesz [[Esc]], każde kliknięcie w widoku mierzy kątomierzem. Podobnie jak narzędzie Zmierz przyciąga się do narożników i krawędzi brył; obok brył stawia punkt na płycie.
+
+![Kątomierz mierzy kąt widziany z góry: trzy kliknięte punkty, łuk między ramionami, kąt w stopniach i rząd przycisków obok narzędzia.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: najpierw kliknij wierzchołek kąta, potem punkt na każdym ramieniu. Podczas stawiania ostatniego punktu kąt już widać; po trzecim kliknięciu zostaje, z łukiem między ramionami. To kąt w wierzchołku, od 0° do 180°. Patrząc prosto z góry, z przodu lub z boku, mierzy kąt tak, jak go tam widać: górny narożnik i dolny tuż pod nim to ten sam punkt. W widoku pochylonym jest to kąt w przestrzeni.
 - {{ui:camera.protractorFaces}}: kliknij dwie płaskie ściany. Krótka niebieska kreska na każdej pokazuje, w którą stronę jest zwrócona, a etykieta podaje oba kąty, jakie tworzą ściany, najpierw mniejszy: fazka 45° względem góry daje 45° · 135°, dwa boki prostopadłościanu tylko 90°. Zakrzywiona ściana nie ma jednego kierunku, dlatego kątomierz prosi o płaską.

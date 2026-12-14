@@ -90,7 +90,7 @@ Unten im Menü legt {{ui:sketch.polygonSides}} die Zahl der Seiten des Vielecks 
 :::
 
 ::: {{ui:sketch.importSvg}}
-Hole eine SVG-Datei über die Gruppe {{ui:sketch.group.draw}} direkt als Linien und Bézierkurven in die Skizze – geschlossene Umrisse ebenso wie offene Linien, in der Größe aus der Datei.
+Hole eine SVG-Datei über die Gruppe {{ui:sketch.group.draw}} direkt als Linien und Bézierkurven in die Skizze – geschlossene Umrisse ebenso wie offene Linien, in der Größe aus der Datei. Nennt die Datei ihre Seitengröße in Millimetern, Zentimetern, Zoll oder Punkten (`width="14.9906mm"`), wie es Exporte aus CorelDRAW, Illustrator oder Inkscape tun, bekommst du genau diese Größe, egal wie fein das Koordinatenraster der Datei ist; eine Datei ohne solche Angabe wird mit einer Einheit als ein Millimeter gelesen.
 Wähle {{ui:sketch.importSvgConstruction}}, um alle importierten Linien in einem Schritt als Hilfslinien einzufügen, etwa direkt als Pfad zum Entlangziehen.
 => Die importierten Linien bleiben ausgewählt, sodass du sie gleich verschieben, skalieren oder platzieren kannst, und [[Strg]]+[[Z]] nimmt den gesamten Import in einem Schritt zurück.
 :::

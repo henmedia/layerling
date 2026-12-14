@@ -32,6 +32,8 @@ Måttbandet sitter längst ned i vyfältet längs vänsterkanten ({{ui:camera.ta
 
 Ibland mäter man bäst i rät vinkel. Klicka på {{ui:camera.cornerRulerTool}} i vyfältet och sedan på arbetsytan. En vinkelhake med två skänklar i rät vinkel och gradering som en snickarvinkel placeras där. Inte heller den har någon egen kropp. Klickar du nära ett hörn på en kropp knäpper dess hörn fast exakt där. Designen kommer ihåg var du ställde haken, även i en sparad `.lyl`-fil: när du öppnar designen igen ligger den på samma ställe, vriden åt samma håll och mäter från samma punkter tills du tar bort den. Om du använder den i nästan varje design kan du slå på {{ui:workspace.startWithCornerRuler}} under {{ui:workspace.measurement}} i inställningarna: då startar varje ny design med en vinkelhake i origo.
 
+![En vinkelhake på arbetsplanet bredvid en kropp: två skänklar i rät vinkel med streck och handtaget med sina små knappar.](shot:framing-square)
+
 Vinkelhaken ligger på arbetsytan. Sitter arbetsytan på sidan av en kropp ligger vinkelhaken på den sidan också, se [Vy och arbetsyta](chapter:view-and-workplane). Så måttsätter du på en lodrät vägg: lägg arbetsytan på väggen, sätt vinkelhaken i övre vänstra hörnet och klicka på handtaget tills skänklarna pekar åt höger och nedåt.
 
 - **Dra i handtaget** flyttar den.
@@ -54,6 +56,8 @@ Både måttbandet och vinkelhaken ligger kvar på sina platser medan du skissar 
 ## Gradskivan
 
 Klicka på {{ui:camera.protractor}} i vyfältet för att mäta en vinkel. En rad knappar öppnas bredvid, och tills du klickar på knappen igen eller trycker [[Esc]] mäter varje klick i vyn med gradskivan. Precis som måttbandet fäster den mot hörn och kanter på kroppar; utanför kropparna sätter den en punkt på plattan.
+
+![Gradskivan mäter en vinkel sedd uppifrån: tre klickade punkter, bågen mellan sidorna, vinkeln i grader och knapprader bredvid verktyget.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: klicka först på vinkelns hörn, sedan en punkt på vardera skänkeln. Redan medan du sätter ut den sista punkten visas vinkeln; efter tredje klicket stannar den kvar med en cirkelbåge mellan benen. Den visar vinkeln i hörnet från 0° till 180°. Sedd rakt ovanifrån, rakt framifrån eller rakt från sidan mäter den vinkeln så som den ser ut i den vyn: ett övre hörn och det nedre hörnet rakt under ligger på samma punkt. I en lutad vy mäts vinkeln i 3D-rymden.
 - {{ui:camera.protractorFaces}}: klicka på två plana ytor. En kort blå linje på vardera visar åt vilket håll ytan vetter, och etiketten ger båda vinklarna mellan ytorna med den minsta först: en 45° fas mot ovansidan ger 45° · 135°, två sidor av en kub bara 90°. En krökt yta saknar entydig riktning, så gradskivan ber om en plan yta.

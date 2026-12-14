@@ -12,7 +12,7 @@ import { axisLockedPoint, axisPointsOnPlane, axisPointsOnSegment, circleOfEdgePo
 import { planarFaces } from "@/lib/faceCentre";
 import { wallThicknessAt } from "@/lib/tapeThickness";
 import { aimPickRay, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
-import { type ThreeState, type TapeAttachment, type TapeEdgeAttachment, type TapeCandidate, type TapeCentre, type TapeCentreKind, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, tapeShapeDimensions, formatMeasure, findShapeObject, worldPointHidden, opaqueShapeSurfaces } from "@/components/workplane/ViewportOverlays";
+import { type ThreeState, type TapeAttachment, type TapeEdgeAttachment, type TapeCandidate, type TapeCentre, type TapeCentreKind, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreenInFront, tapeShapeDimensions, formatMeasure, findShapeObject, worldPointHidden, opaqueShapeSurfaces } from "@/components/workplane/ViewportOverlays";
 import { clamp } from "./viewportShapeObjects";
 
 /**

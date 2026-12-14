@@ -257,3 +257,30 @@ describe("a Nordic Edge Joiner in the editor's kernel (Discussion #2533)", () =>
     expect(whole).toBeLessThan(box - 60 * 5 * 10);
   });
 });
+
+describe("the Nordic Board's screw size in the editor's kernel (Discussion #2674)", () => {
+  it("cuts larger holes for a larger screw and stays one closed body", async () => {
+    const { meshForShape } = await import("@/lib/editorMeshCore");
+    const { meshPartCount } = await import("@/lib/meshPartCount");
+    const { requestManifoldRuntime, loadedManifoldRuntime } = await import("@/lib/manifoldHandle");
+    requestManifoldRuntime();
+    for (let wait = 0; wait < 200 && !loadedManifoldRuntime(); wait += 1) await new Promise((done) => setTimeout(done, 50));
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisBoard")!;
+    const make = (size?: number) => ({ ...makeShapeFromAsset(asset, { x: 0, z: 0 }, { skadisScrewSize: size }), id: `board-${size ?? "usual"}`, elevation: 0 }) as WorkplaneShape;
+    const meshVolume = (shape: WorkplaneShape) => {
+      const { vertices, faces } = meshForShape(shape);
+      let total = 0;
+      for (const [ia, ib, ic] of faces) {
+        const [a, b, c] = [vertices[ia], vertices[ib], vertices[ic]];
+        total += a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+      }
+      return Math.abs(total / 6);
+    };
+    const usual = make();
+    const large = make(6);
+    expect(large.skadisScrewSize).toBe(6);
+    expect(meshPartCount(meshForShape(large), 0.0005)).toBe(1);
+    expect(meshVolume(large)).toBeLessThan(meshVolume(usual) - 100);
+    expect(meshVolume(make(3))).toBeGreaterThan(meshVolume(usual));
+  });
+});

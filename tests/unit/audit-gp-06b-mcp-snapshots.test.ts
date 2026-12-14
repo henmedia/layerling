@@ -24,7 +24,7 @@ describe("Group D MCP commands and snapshot/autosave async guards", () => {
   it("MCP layer_text guards target/project after await and passes looks to nameTagsFor", () => {
     const block = sliceBetween('if (command.action === "layer_text") {', 'if (command.action === "sweep_sketch") {');
     expect(block).toContain("projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint");
-    expect(block).toContain("nameTagsFor({ source, layers, keyring, flush, back }, names, gap, { id: target.id, ids: [] }, target)");
+    expect(block).toContain("nameTagsFor({ source, layers, keyring, keyring2, flush, back }, names, gap, { id: target.id, ids: [] }, target)");
   });
 
   it("MCP reference_image guards projectId/target fingerprint and builds withImage from live shapes after await", () => {

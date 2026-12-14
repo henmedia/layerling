@@ -99,6 +99,9 @@ export const MAX_T_CLIP_SEAT_WALL = 200;
 /** The least and the largest distance between the Nordic Board's screw holes, in mm (Discussion #2533). */
 export const MIN_SKADIS_SCREW_SPACING = 60;
 export const MAX_SKADIS_SCREW_SPACING = 1000;
+/** The smallest and the largest wood screw the Nordic Board's screw holes are made for, its thread's diameter in mm (Discussion #2674). */
+export const MIN_SKADIS_SCREW_SIZE = 3;
+export const MAX_SKADIS_SCREW_SIZE = 6;
 /** The Skadis board's slot is this wide, in mm. */
 export const SKADIS_SLOT_WIDTH = 5;
 /** How tall the hook's tab through the slot is, how thick the lip behind it, and the room left between the top of the plate and the top of the hooks. */

@@ -32,6 +32,8 @@ Du henter {{ui:shape.ruler}} fra formbiblioteket. Det er utelukkende et målever
 
 Noen ganger er det lettere å måle rettvinklet. Klikk på {{ui:camera.cornerRulerTool}} i visningslinjen og deretter på arbeidsplanet. Da legges det ut en vinkelhake med to armer i rett vinkel og skalastreker, som en vanlig snekkervinkel. Den har heller ikke noe eget legeme. Klikker du nær hjørnet på et legeme, fester hjørnet på vinkelhaken seg nøyaktig der. Designet tar vare på vinkelhaken der du satte den, også i en lagret .lyl-fil: når du åpner designet igjen, ligger den på samme sted, dreid samme vei og måler fra de samme punktene, helt til du fjerner den. Hvis du trenger den i nesten hvert eneste design, slår du på {{ui:workspace.startWithCornerRuler}} under {{ui:workspace.measurement}} i innstillingene: da starter hvert nytt design med en vinkelhake ved origo.
 
+![En vinkel på arbeidsplanet ved siden av et legeme: to armer i rett vinkel med streker og håndtaket med de små knappene.](shot:framing-square)
+
 Vinkelhaken ligger på arbeidsplanet. Ligger det på siden av et legeme, ligger vinkelhaken også på den siden, se [Visning og arbeidsplan](chapter:view-and-workplane). Slik målsetter du på en loddrett vegg: legg arbeidsplanet på veggen, sett vinkelhaken i øvre venstre hjørne av veggen og klikk på håndtaket til armene peker mot høyre og nedover.
 
 - **Å dra i håndtaket** flytter den.
@@ -54,6 +56,8 @@ Både målebåndet og vinkelhaken blir liggende der de er mens du tegner en skis
 ## Vinkelmåleren
 
 Klikk på {{ui:camera.protractor}} i visningslinjen for å måle en vinkel. En rad med knapper åpnes ved siden av, og helt til du klikker på knappen igjen eller trykker på [[Esc]], måler et klikk i visningen med vinkelmåleren. På samme måte som målebåndet fester den seg til hjørner og kanter på legemer; ved siden av legemene setter den et punkt på platen.
+
+![Vinkelmåleren måler en vinkel sett ovenfra: tre klikkede punkter, buen mellom sidene, vinkelen i grader og knapperaden ved siden av verktøyet.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: klikk først på hjørnet i vinkelen, deretter på ett punkt på hvert ben. Mens du plasserer det siste punktet, vises vinkelen allerede; etter det tredje klikket blir den stående, med en bue mellom bena. Det er vinkelen i hjørnet, fra 0° til 180°. Sett rett ovenfra, forfra eller fra en side måler den vinkelen slik den ser ut der: et topphjørne og bunnhjørnet rett under det blir samme punkt. I en skrå visning er det vinkelen i rommet.
 - {{ui:camera.protractorFaces}}: klikk på to plane flater. En kort blå strek på hver av dem viser hvilken retning den peker, og etiketten oppgir begge vinklene som flatene danner, den minste først: en 45° fas mot toppen gir 45° · 135°, to sider av en boks bare 90°. En buet flate har ingen entydig retning, så vinkelmåleren ber om en plan flate.

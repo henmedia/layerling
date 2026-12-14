@@ -32,6 +32,8 @@ Haet työkalun {{ui:shape.ruler}} muotokirjastosta. Se on pelkkä mittaustyökal
 
 Joskus mittaaminen sujuu paremmin suorassa kulmassa. Napsauta näkymäpalkissa painiketta {{ui:camera.cornerRulerTool}} ja sitten työtasoa. Siihen asettuu suorakulma, jossa on kaksi suorassa kulmassa olevaa haaraa ja asteikkomerkit kuten oikeassa suorakulmassa. Silläkään ei ole omaa kappaletta. Napsauta läheltä kappaleen kulmaa, niin sen kulma tarttuu täsmälleen siihen. Suunnitelma säilyttää suorakulman asettamassasi paikassa, myös tallennetussa .lyl-tiedostossa: kun avaat suunnitelman uudelleen, se on samassa paikassa, samoin päin käännettynä ja mittaa samoista pisteistä, kunnes poistat sen. Jos tarvitset sitä lähes jokaisessa suunnitelmassa, kytke asetusten kohdasta {{ui:workspace.measurement}} päälle valinta {{ui:workspace.startWithCornerRuler}}: silloin jokainen uusi suunnitelma alkaa suorakulmalla origossa.
 
+![Kulmaviivain työtasolla kappaleen vieressä: kaksi suorassa kulmassa olevaa sakaraa asteikkoviivoineen ja kahva pienine painikkeineen.](shot:framing-square)
+
 Suorakulma makaa työtasolla. Jos työtaso on asetettu kappaleen kyljelle, suorakulmakin makaa kyseisellä kyljellä, katso [Näkymä ja työtaso](chapter:view-and-workplane). Näin mitoitat pystysuoralla seinällä: aseta työtaso seinälle, sijoita suorakulma sen vasempaan yläkulmaan ja napsauta kahvaa, kunnes haarat osoittavat oikealle ja alas.
 
 - **Kahvasta vetäminen** siirtää sitä.
@@ -54,6 +56,8 @@ Sekä mittanauha että suorakulma pysyvät paikoillaan, kun piirrät luonnosta j
 ## Kulmamitta
 
 Napsauta näkymäpalkissa painiketta {{ui:camera.protractor}} mitataksesi kulman. Sen viereen avautuu rivi painikkeita, ja kunnes napsautat painiketta uudelleen tai painat [[Esc]]-näppäintä, napsautus näkymässä mittaa kulmamitalla. Mittanauhan tapaan se tarttuu kappaleiden kulmiin ja särmiin; kappaleiden vieressä se asettaa pisteen tulostusalustalle.
+
+![Kulmamittari mittaa kulmaa ylhäältä katsottuna: kolme napsautettua pistettä, kaari sivujen välissä, kulma asteina ja painikerivi työkalun vieressä.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: napsauta ensin kulman kärkeä ja sitten pistettä kummaltakin kyljeltä. Kun asetat viimeistä pistettä, kulma näkyy jo valmiiksi; kolmannen napsautuksen jälkeen se jää näkyviin, ja kylkien välissä on kaari. Se on kulman kärjessä oleva kulma väliltä 0°–180°. Suoraan ylhäältä, edestä tai sivulta katsottuna se mittaa kulman sellaisena kuin se siinä näkyy: yläkulma ja suoraan sen alla oleva alakulma ovat sama kohta. Vinossa näkymässä se on kulma avaruudessa.
 - {{ui:camera.protractorFaces}}: napsauta kahta tasaista pintaa. Kummallakin näkyvä lyhyt sininen viiva osoittaa, mihin suuntaan pinta osoittaa, ja merkintä kertoo molemmat pintojen muodostamat kulmat, pienemmän ensin: 45° viiste yläpintaa vasten näyttää 45° · 135°, laatikon kaksi sivua pelkän 90°. Kaarevalla pinnalla ei ole yhtä suuntaa, joten kulmamitta pyytää tasaista pintaa.

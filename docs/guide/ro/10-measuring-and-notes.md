@@ -32,6 +32,8 @@ Iei {{ui:shape.ruler}} din biblioteca de forme. Este strict o unealtă de măsur
 
 Uneori măsori mai bine în unghi drept. Fă clic pe {{ui:camera.cornerRulerTool}} în bara de vizualizare și apoi pe planul de lucru. Acolo este plasat un echer cu două brațe în unghi drept, cu gradații ca la un echer de tâmplar. Nici el nu are un corp al lui. Fă clic aproape de colțul unui corp, iar colțul echerului se fixează exact acolo. Proiectul păstrează echerul acolo unde l-ai pus, și într-un fișier .lyl salvat: când deschizi din nou proiectul, el se află în același loc, întors în același fel și măsoară din aceleași puncte, până îl elimini. Dacă ai nevoie de el în aproape fiecare proiect, pornește {{ui:workspace.startWithCornerRuler}} sub {{ui:workspace.measurement}} în setări: fiecare proiect nou începe atunci cu un echer în origine.
 
+![O echer pe planul de lucru lângă un corp: două brațe în unghi drept cu gradații și mânerul cu butoanele lui mici.](shot:framing-square)
+
 Echerul stă pe planul de lucru. Dacă acesta se află pe latura unui corp, echerul stă și el pe acea latură, vezi [Vizualizare și plan de lucru](chapter:view-and-workplane). Așa cotezi pe un perete vertical: pune planul de lucru pe perete, plasează echerul în colțul lui din stânga sus și fă clic pe mâner până când brațele arată spre dreapta și în jos.
 
 - **Tragerea mânerului** îl mută.
@@ -54,6 +56,8 @@ Atât ruleta, cât și echerul rămân unde sunt cât timp faci o schiță și t
 ## Raportorul
 
 Fă clic pe {{ui:camera.protractor}} în bara de vizualizare ca să măsori un unghi. Lângă el se deschide un rând de butoane, iar până faci din nou clic pe buton sau apeși [[Esc]], un clic în vizualizare măsoară cu raportorul. Ca ruleta, se fixează pe colțurile și muchiile corpurilor; lângă corpuri, plasează un punct pe platformă.
+
+![Raportorul măsoară un unghi văzut de sus: trei puncte făcute clic, arcul dintre laturi, unghiul în grade și rândul de butoane de lângă instrument.](shot:protractor)
 
 - {{ui:camera.protractorPoints}}: fă clic mai întâi pe vârful unghiului, apoi pe câte un punct de pe fiecare latură. Cât timp plasezi ultimul punct, unghiul se arată deja; după al treilea clic rămâne, cu un arc între laturi. Este unghiul de la vârf, de la 0° la 180°. Văzut direct de sus, din față sau dintr-o parte, măsoară unghiul așa cum se arată acolo: un colț de sus și colțul de jos chiar sub el sunt același loc. Într-o vedere înclinată este unghiul din spațiu.
 - {{ui:camera.protractorFaces}}: fă clic pe două fețe plane. O scurtă linie albastră pe fiecare arată încotro este orientată, iar eticheta dă ambele unghiuri pe care le fac fețele, cel mai mic primul: o teșitură de 45° față de partea de sus arată 45° · 135°, două laturi ale unei cutii doar 90°. O față curbată nu are o direcție unică, așa că raportorul cere una plană.

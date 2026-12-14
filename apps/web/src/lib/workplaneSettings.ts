@@ -57,7 +57,7 @@ import {
   MIN_SKADIS_FORK_GAP,
   MIN_SKADIS_LABEL,
   MIN_SKADIS_LABEL_THICKNESS,
-  MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING,
+  MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE,
   MIN_SKADIS_NOTCH_WIDTH,
   MIN_SKADIS_OPENING,
   MIN_SLOT_END_RATIO,
@@ -905,6 +905,8 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.skadisScrewSpacing = typeof source.skadisScrewSpacing === "number" && source.skadisScrewSpacing <= 0
         ? 0
         : optionalShapeNumber(source.skadisScrewSpacing, fallbackEntry?.skadisScrewSpacing, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING);
+      // The screw the holes are made for (Discussion #2674), held to the sizes the board offers.
+      entry.skadisScrewSize = optionalShapeNumber(source.skadisScrewSize, fallbackEntry?.skadisScrewSize, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE);
       // The board's open edges (Discussion #1427): a list such as "left,top", kept in a fixed order; closed when unset.
       const open = source.skadisOpenEdges ?? fallbackEntry?.skadisOpenEdges;
       // Read here without the geometry module, which this file stays clear of; the same order skadisOpenEdgesValue keeps.
