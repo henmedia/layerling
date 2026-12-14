@@ -1,4 +1,5 @@
 import { curvedTextPatch, DEFAULT_TEXT_SIZE, displayTextOf, straightTextShapes, MAX_TEXT_SPACING, MIN_TEXT_SPACING, textBoxAroundLetters, textFitScale, textLayoutFont, textLetterBox, textLetterOffset, textSpacingOf, textTwoLinesOf } from "@/lib/textGeometry";
+import { MAX_LETTER_SIZE } from "@/lib/letterSizeLimits";
 import { customFontRevision, ensureJapaneseGlyphs, textFont } from "@/lib/textFonts";
 import { DEFAULT_TEXT_LAYERS, MAX_TEXT_LAYERS, MAX_TEXT_LAYER_GROW, type TextLayer, type textLayersOf } from "@/lib/textLayers";
 import { boxWithLogo, textLogoBox, textLogoOf, textLogoSplit, TEXT_LOGO_GAP } from "@/lib/textLogo";
@@ -16,7 +17,7 @@ export type NameTagStack = NonNullable<ReturnType<typeof textLayersOf>>;
 /** A name tag has its letters and at least one layer under them; "–" stops there. */
 export const MIN_NAME_TAG_LAYERS = 2;
 export const MIN_LETTER_SIZE = 1;
-export const MAX_LETTER_SIZE = 400;
+export { MAX_LETTER_SIZE } from "@/lib/letterSizeLimits";
 /** The space between the tags of a name list, in mm: the panel has no field for it, as layer_text's default. */
 export const NAME_TAG_GAP = 5;
 /** How tall the capitals of a name tag from the shape library stand, in mm: plazmabokor's printed tag. */
