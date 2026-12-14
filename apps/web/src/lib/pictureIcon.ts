@@ -13,7 +13,7 @@ export const PICTURE_IMPORT_WIDTH = 50;
 export { PICTURE_FILE_ACCEPT } from "@/lib/lylConstants";
 export const PICTURE_UNREADABLE = "The picture could not be read";
 
-const PICTURE_DATA_URL = /^data:image\/(?:png|jpe?g);base64,/i;
+const PICTURE_DATA_URL = /^data:image\/(?:png|jpe?g)(?:;[^;,]+)*;base64,/i;
 const DRAWING_ELEMENTS = "path, rect, circle, ellipse, line, polyline, polygon, use, text";
 
 /** Whether a file is a PNG or JPG picture, by its type or else its name. */
@@ -36,7 +36,7 @@ export function svgEmbeddedPicture(source: string): string | null {
   if (root.querySelector(DRAWING_ELEMENTS)) return null;
   const images = Array.from(root.querySelectorAll("image"));
   if (images.length !== 1) return null;
-  const target = (images[0].getAttribute("href") ?? images[0].getAttribute("xlink:href") ?? "").replace(/\s+/g, "");
+  const target = (images[0].getAttribute("href") || images[0].getAttribute("xlink:href") || "").replace(/\s+/g, "");
   return PICTURE_DATA_URL.test(target) ? target : null;
 }
 

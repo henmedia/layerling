@@ -30,7 +30,7 @@ function pngHeader(view: DataView): PictureHeader | null {
   while (offset + 12 <= view.byteLength) {
     const length = view.getUint32(offset);
     const type = view.getUint32(offset + 4);
-    if (type === 0x70485973 && offset + 17 <= view.byteLength && view.getUint8(offset + 16) === 1) {
+    if (type === 0x70485973 && length >= 9 && offset + 17 <= view.byteLength && view.getUint8(offset + 16) === 1) {
       // pHYs: pixels per metre along x, then y, then the unit (1 = metre)
       dpi = (view.getUint32(offset + 8) * INCH_MM) / 1000;
       break;
