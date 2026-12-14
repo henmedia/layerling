@@ -174,6 +174,31 @@ export function keyringsConflict(first: NameTagKeyring | null | undefined, secon
   return false;
 }
 
+/**
+ * Resolves `keyring` and `keyring2` arguments for `layerling_layer_text` against the tag's current
+ * rings (Discussion #2690): turning `keyring` off without explicitly naming `keyring2` clears
+ * `keyring2` too (matching NameTagCard); explicitly setting a ring for `keyring2` while `keyring`
+ * is off is refused with "keyring2 needs keyring".
+ */
+export function resolveLayerTextKeyrings(
+  params: { keyring?: unknown; keyring2?: unknown },
+  current: { keyring: NameTagKeyring | null; keyring2: NameTagKeyring | null },
+  box: { width: number; depth: number },
+): { keyring: NameTagKeyring | null; keyring2: NameTagKeyring | null } | { error: string } {
+  const keyringArgument = layerTextKeyringArgument(params.keyring);
+  if (keyringArgument && "error" in keyringArgument) return { error: keyringArgument.error };
+  const keyring = keyringArgument ? placedKeyring(keyringArgument.keyring, box) : current.keyring;
+  const keyring2Argument = layerTextKeyringArgument(params.keyring2, oppositeKeyringSide(keyring?.side ?? "left"));
+  if (keyring2Argument && "error" in keyring2Argument) return { error: keyring2Argument.error.replace(/\bkeyring\b/g, "keyring2") };
+  if (!keyring) {
+    if (keyring2Argument?.keyring) return { error: "keyring2 needs keyring" };
+    return { keyring: null, keyring2: null };
+  }
+  const keyring2 = keyring2Argument ? placedKeyring(keyring2Argument.keyring, box) : current.keyring2;
+  if (keyringsConflict(keyring, keyring2, box)) return { error: "keyring2 cannot be on the same side or place as keyring" };
+  return { keyring, keyring2 };
+}
+
 /** layerling_layer_text's `layers` (#215): a corner other than round, bevel or miter is refused; null when they are fine. */
 export function layerTextLayersError(value: unknown): string | null {
   if (!Array.isArray(value)) return null;

@@ -43,7 +43,7 @@ import { textOffsetAsFill } from "@/lib/textFillChoice";
 import { curvedTextCentredOn, curvedTextCircleCentre, curvedTextPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING } from "@/lib/textGeometry";
 import { isTextEdgeSide, normalizeTextEdge } from "@/lib/textEdge";
 import { tagBackArgument } from "@/lib/tagBack";
-import { DEFAULT_TEXT_LAYERS, keyringsConflict, layerTextKeyringArgument, placedKeyring, layerTextLayersError, normalizeTextLayers, tagFlushArgument, type NameTagKeyring, type TextLayer } from "@/lib/textLayers";
+import { DEFAULT_TEXT_LAYERS, layerTextKeyringArgument, placedKeyring, layerTextLayersError, normalizeTextLayers, resolveLayerTextKeyrings, tagFlushArgument, type NameTagKeyring, type TextLayer } from "@/lib/textLayers";
 import { limitedText } from "@/lib/textLength";
 import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize, textLetterSizePatch, textShrinkPatch, textSpacingPatch } from "@/lib/nameTag";
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
@@ -413,7 +413,7 @@ import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
 import { editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
 import { customShortcutRecording } from "@/lib/customShortcuts";
-import { DEFAULT_KEYRING_DIAMETER, oppositeKeyringSide } from "@/lib/textGeometry";
+import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
 import type { TopPanel, DirectExportFormat, SvgExportView, DxfExportView, ViewImageOptions, LylHistoryLimit, LylExportTarget, ExportDestination } from "./workplane/TopActionPanel";
 import type { EmbedHost } from "@/lib/embedHost";
 import { ToolbarMode, SketchShapeOptions, SecondaryToolbar } from "./workplane/SecondaryToolbar";
@@ -21835,15 +21835,11 @@ export function LayerlingEditor({
         const badCorner = layerTextLayersError(params.layers);
         if (badCorner) throw new Error(badCorner);
         const layers = requested ?? (wasText ? [...DEFAULT_TEXT_LAYERS] : stack.layers);
-        // The key ring hole(s) (#215, Discussion #2690): left out they stay as the stack has them.
-        const keyringArgument = layerTextKeyringArgument(params.keyring);
-        if (keyringArgument && "error" in keyringArgument) throw new Error(keyringArgument.error);
+        // The key ring hole(s) (#215, Discussion #2690): left out they stay as the stack has them; turning keyring off clears keyring2 too.
         const sourceBox = { width: shapeWidth(source), depth: shapeDepth(source) };
-        const keyring = keyringArgument ? placedKeyring(keyringArgument.keyring, sourceBox) : stack.keyring;
-        const keyring2Argument = layerTextKeyringArgument(params.keyring2, oppositeKeyringSide(keyring?.side ?? "left"));
-        if (keyring2Argument && "error" in keyring2Argument) throw new Error(keyring2Argument.error.replace(/\bkeyring\b/g, "keyring2"));
-        const keyring2 = keyring2Argument ? placedKeyring(keyring2Argument.keyring, sourceBox) : stack.keyring2;
-        if (keyringsConflict(keyring, keyring2, sourceBox)) throw new Error("keyring2 cannot be on the same side or place as keyring");
+        const resolvedKeyrings = resolveLayerTextKeyrings(params, stack, sourceBox);
+        if ("error" in resolvedKeyrings) throw new Error(resolvedKeyrings.error);
+        const { keyring, keyring2 } = resolvedKeyrings;
         const sourceProjectId = projectInfoRef.current.projectId;
         const sourceFingerprint = projectShapesFingerprint([target]);
         await keyringRuntimeReady(keyring ?? keyring2);

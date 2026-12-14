@@ -11,7 +11,7 @@ import { NAME_TAG_LAYERS, nameTagFinishedWidth, textLetterSizePatch } from "@/li
 import { textFillComponents } from "@/lib/textFill";
 import { loadTextFonts } from "@/lib/textFonts";
 import { freeKeyringAt, oppositeKeyringSide, textKeyringReaches, textLetterBox, textLetterOffset } from "@/lib/textGeometry";
-import { DEFAULT_TEXT_LAYERS, keyringsConflict, layerTextKeyringArgument, textLayerShapes, textLayersOf, type NameTagKeyring } from "@/lib/textLayers";
+import { DEFAULT_TEXT_LAYERS, keyringsConflict, layerTextKeyringArgument, resolveLayerTextKeyrings, textLayerShapes, textLayersOf, type NameTagKeyring } from "@/lib/textLayers";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -224,6 +224,7 @@ describe("second key ring on a name tag (Discussion #2690)", () => {
   it("exposes keyring2 in MCP tool schema, argument parser, and shape summary", () => {
     const tool = tools.find((entry: { name: string }) => entry.name === "layerling_layer_text");
     expect(tool.inputSchema.properties.keyring2).toBeDefined();
+    expect(tool.inputSchema.properties.keyring2.description).toContain("Requires keyring");
     expect(tool.description).toContain("keyring2");
 
     expect(layerTextKeyringArgument(true, "right")).toEqual({ keyring: { side: "right", diameter: 3 } });
@@ -236,5 +237,30 @@ describe("second key ring on a name tag (Discussion #2690)", () => {
     expect(summary.textKeyring?.side).toBe("left");
     expect(summary.textKeyring2?.side).toBe("right");
     expect(summary.textKeyring2?.diameter).toBe(4);
+  });
+
+  it("clears keyring2 when layerling_layer_text turns keyring off without naming keyring2", () => {
+    const current = {
+      keyring: { side: "left" as const, diameter: 3 },
+      keyring2: { side: "right" as const, diameter: 4 },
+    };
+    const box = { width: 60, depth: 20 };
+
+    expect(resolveLayerTextKeyrings({ keyring: false }, current, box)).toEqual({ keyring: null, keyring2: null });
+    expect(resolveLayerTextKeyrings({ keyring: null }, current, box)).toEqual({ keyring: null, keyring2: null });
+    expect(resolveLayerTextKeyrings({ keyring: false, keyring2: false }, current, box)).toEqual({ keyring: null, keyring2: null });
+  });
+
+  it("rejects keyring2 when keyring is turned off or absent", () => {
+    const currentWithBoth = {
+      keyring: { side: "left" as const, diameter: 3 },
+      keyring2: { side: "right" as const, diameter: 4 },
+    };
+    const currentNone = { keyring: null, keyring2: null };
+    const box = { width: 60, depth: 20 };
+
+    expect(resolveLayerTextKeyrings({ keyring: false, keyring2: true }, currentWithBoth, box)).toEqual({ error: "keyring2 needs keyring" });
+    expect(resolveLayerTextKeyrings({ keyring: null, keyring2: { side: "right", diameter: 4 } }, currentWithBoth, box)).toEqual({ error: "keyring2 needs keyring" });
+    expect(resolveLayerTextKeyrings({ keyring2: true }, currentNone, box)).toEqual({ error: "keyring2 needs keyring" });
   });
 });
