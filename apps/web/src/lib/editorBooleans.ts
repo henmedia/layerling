@@ -1571,7 +1571,7 @@ async function stretchGroupByParts(
   stretchOptions?: StretchOptions,
 ): Promise<StretchPartsResult | null> {
   const children = openedParts(group);
-  const holesCut = group.groupOperation !== "bundle";
+  const holesCut = group.groupOperation !== "bundle" && children.some((child) => !child.hidden && !child.hole);
   const next: WorkplaneShape[] = [];
   let crossed = false;
   let beyondCount = 0;
@@ -1591,10 +1591,15 @@ async function stretchGroupByParts(
     if (shorter && !(groupCanKeepParts(child) && child.groupedShapes?.length)) {
       const trimmed = await splitOne(child, { ...plane, position: shorter.at });
       if ("missed" in trimmed) {
+        if (!child.hidden) {
+          shownCount += 1;
+          if (shorter.keep === "beyond") beyondCount += 1;
+        }
         next.push(shorter.keep === "before" ? child : shiftedShape(child, offset));
         continue;
       }
       if (!trimmed.parts || trimmed.parts.length < 2) return { parts: null, error: trimmed.parts ? undefined : trimmed.error };
+      if (holesCut && child.tubeBoreHole === true && !child.hole && !child.hidden) return null;
       const piece = trimmed.parts[shorter.keep === "before" ? 1 : 0];
       // Still the part it was, only shorter: under its own id and name, with its folder, look and links.
       const kept = canonicalizeShape(carryPreservedShapeMetadata(child, { ...piece, id: child.id, name: child.name }));
@@ -1626,6 +1631,25 @@ async function stretchGroupByParts(
   // The plane in a gap between the parts still makes the group longer; wholly on one side it is missed. Replacing a
   // stretch of it (Discussion #2494) changes nothing there, so a gap is missed too.
   if (!crossed && (beyondCount === 0 || beyondCount === shownCount || stretchOptions?.fill === "replace")) return { missed: true, beyond: beyondCount > 0 };
+  if (!next.some((part) => !part.hidden && (!holesCut || !part.hole))) return { parts: null, error: t("split.error.stretchTooShort") };
+  if (next.length === 1) {
+    const [part] = next;
+    const finish = !groupShowsPartColors(group) ? group.finish : part.finish ?? group.finish;
+    const appearance = !groupShowsPartColors(group)
+      ? { color: group.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined }
+      : group.groupOperation === "bundle" ? {} : { paint: undefined };
+    const unwrapped = carryPreservedShapeMetadata(group, {
+      ...part,
+      id: group.id,
+      name: group.name,
+      hidden: group.hidden,
+      ...(group.transparent ? { transparent: true } : {}),
+      ...(finish !== undefined ? { finish } : {}),
+      ...appearance,
+    });
+    const single = canonicalizeShape(group.hole ? withHoleMode(unwrapped, true) : unwrapped);
+    return { parts: [single], closedHoles, ...(pattern ? { pattern } : {}) };
+  }
   const rebuilt = await rebuildGroup(group, next);
   if ("error" in rebuilt) return { parts: null, error: rebuilt.error };
   return { parts: [rebuilt], closedHoles, ...(pattern ? { pattern } : {}) };
@@ -1637,18 +1661,47 @@ async function splitGroupHalf(group: WorkplaneShape, parts: WorkplaneShape[], re
   // A group of one would only be in the way: the part stands for the half, in the colour the group showed it in.
   if (parts.length === 1) {
     const [part] = parts;
+    const finish = !groupShowsPartColors(group) ? group.finish : part.finish ?? group.finish;
     // As the view draws it (groupChildAppearance): a group in one colour gives the part that colour, letters and paint
     // included; a part's own paint shows only where it stood in a bundle.
     const appearance = !groupShowsPartColors(group)
       ? { color: group.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined }
       : group.groupOperation === "bundle" ? {} : { paint: undefined };
-    const only = { ...part, id, name, hidden: group.hidden, ...appearance };
+    const only = {
+      ...part,
+      id,
+      name,
+      hidden: group.hidden,
+      ...(group.transparent ? { transparent: true } : {}),
+      ...(finish !== undefined ? { finish } : {}),
+      ...appearance,
+    };
     return canonicalizeShape(group.hole ? withHoleMode(only, true) : only);
   }
   const rebuilt = await rebuildGroup(group, parts);
   if ("error" in rebuilt) return null;
-  // The pivot was the whole group's; each half turns round its own middle, as the halves of any other split do.
-  return { ...rebuilt, id, name, rotationPivot: undefined };
+  // The pivot and single-owner links belonged to the whole group; each new half turns round its own middle without claiming the whole group's links.
+  return canonicalizeShape({
+    ...rebuilt,
+    id,
+    name,
+    rotationPivot: undefined,
+    pinnedSizes: undefined,
+    pinnedSelections: undefined,
+    formulas: undefined,
+    lidFor: undefined,
+    insertFor: undefined,
+    moldOf: undefined,
+    supportRibFor: undefined,
+    surfaceFillOf: undefined,
+    vasePartOf: undefined,
+    gridfinityKeyOf: undefined,
+    gridfinityClipOf: undefined,
+    gridfinityLabelOf: undefined,
+    gridfinityLabelShelf: undefined,
+    surfaceTextureMask: undefined,
+    keepShapeZone: undefined,
+  });
 }
 
 /**
@@ -1665,7 +1718,7 @@ async function splitGroupByParts(
   rebuildGroup: RebuildStretchedGroup,
 ): Promise<{ parts: WorkplaneShape[]; closedHoles: number } | null> {
   const children = openedParts(group);
-  const holesCut = group.groupOperation !== "bundle" && children.some((child) => !child.hole);
+  const holesCut = group.groupOperation !== "bundle" && children.some((child) => !child.hidden && !child.hole);
   const positive: WorkplaneShape[] = [];
   const negative: WorkplaneShape[] = [];
   let closedHoles = 0;
@@ -2278,9 +2331,10 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
       if (body && tools.every(Boolean)) {
         const cutter = tools.length === 1 ? tools[0]! : runtime.Manifold.union(tools as ManifoldSolid[]);
         created.push(cutter);
-        const rest = body.subtract(cutter);
+        let rest = body.subtract(cutter);
         created.push(rest);
         if (rest.status() === "NoError") {
+          rest = foldCutterPaddingSteps(rest, created);
           if (rest.numTri() > 0) result = manifoldMeshToMeshData(rest.getMesh(), mesh.name);
           else emptied = true;
         }
@@ -2474,7 +2528,7 @@ function stretchedPartMeshShape(part: WorkplaneShape, world: MeshData): Workplan
     const [x, y, z] = world.vertices[point];
     positions.push(x - centerX, y - bounds.minY, z - centerZ);
   }));
-  return {
+  return carryPreservedShapeMetadata(part, {
     id: part.id,
     name: part.name,
     kind: "mesh",
@@ -2491,7 +2545,7 @@ function stretchedPartMeshShape(part: WorkplaneShape, world: MeshData): Workplan
     ...(part.hole ? { hole: true } : {}),
     locked: part.locked,
     hidden: part.hidden,
-  };
+  });
 }
 
 export function visibleExportShapes(source: readonly WorkplaneShape[]) {
@@ -3642,7 +3696,7 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
         let cutter = shapesToManifoldUnion(runtime, holes.map(paddedCutterShape), created, true);
         if (!cutter) return null;
         if (own.length) {
-          const kept = shapesToManifoldUnion(runtime, own, created, true);
+          const kept = shapesToManifoldUnion(runtime, own.map(paddedCutterShape), created, true);
           if (!kept) return null;
           cutter = cutter.subtract(kept);
           created.push(cutter);
@@ -3684,17 +3738,18 @@ export type IntersectionPlan = {
 
 function intersectionPlanForSelection(groupable: WorkplaneShape[]): IntersectionPlan | null {
   const candidates = groupable.filter((shape) => !shape.locked);
-  if (candidates.some((shape) => shape.hole)) {
-    // Each shape counts as it looks, groups and tubes whole: opened, the bore of a tube or the holes of a bundle went
-    // into the holes' side and came out of the intersection as solid rods.
-    const shown = candidates.filter(shownInCut);
+  // Each shape counts as it looks, groups and tubes whole: opened, the bore of a tube or the holes of a bundle went
+  // into the holes' side and came out of the intersection as solid rods. Hidden parts stay in `children` so editing an
+  // intersection keeps them in `groupedShapes`, while only visible parts take part in the cut.
+  const shown = candidates.filter(shownInCut);
+  if (shown.some((shape) => shape.hole)) {
     const solids = shown.filter((shape) => !shape.hole);
     const holes = shown.filter((shape) => shape.hole);
-    return solids.length && holes.length ? { operands: [solids, holes], colorSource: solids, children: shown } : null;
+    return solids.length && holes.length ? { operands: [solids, holes], colorSource: solids, children: candidates } : null;
   }
   // Eine Gruppe zaehlt hier als ein Koerper, so wie sie aussieht - also mit
   // ihren Bohrungen, nicht als lose Teile.
-  return candidates.length >= 2 ? { operands: candidates.map((shape) => [shape]), colorSource: candidates, children: candidates } : null;
+  return shown.length >= 2 ? { operands: shown.map((shape) => [shape]), colorSource: shown, children: candidates } : null;
 }
 
 export function canIntersectShapes(groupable: WorkplaneShape[]) {
@@ -3731,7 +3786,7 @@ function withoutTouchingSheets(result: ManifoldSolid, created: ManifoldSolid[]):
 }
 
 async function manifoldIntersectionMeshShape(plan: IntersectionPlan, triangleLimit: number): Promise<IntersectionAttempt> {
-  const sourceTriangleCount = plan.children.reduce((total, shape) => total + meshForShape(shape).faces.length, 0);
+  const sourceTriangleCount = plan.operands.flat().reduce((total, shape) => total + meshForShape(shape).faces.length, 0);
   if (sourceTriangleCount > triangleLimit) {
     return { status: "unsupported" };
   }
@@ -3865,11 +3920,12 @@ export type HullBuildResult = {
   failureNotice: string;
 };
 
-/** Whether a selection can be hulled: two shapes or more, at least one of them a solid. */
+/** Whether a selection can be hulled: two visible unlocked shapes or more, at least one a solid (or all holes). */
 export function canHullShapes(shapes: WorkplaneShape[]) {
-  const solids = shapes.filter((shape) => !shape.hole && !isNonSolidShape(shape));
+  const shown = shapes.filter((shape) => !shape.locked && !shape.hidden && !isNonSolidShape(shape));
+  const solids = shown.filter((shape) => !shape.hole);
   // Holes only make a hole: two cylinder holes, a slot (#1055).
-  return shapes.length >= 2 && (solids.length >= 1 || shapes.every((shape) => shape.hole && !isNonSolidShape(shape)));
+  return shown.length >= 2 && (solids.length >= 1 || shown.every((shape) => shape.hole));
 }
 
 /**
@@ -3890,7 +3946,8 @@ export type HullBuildOptions = {
 };
 
 export async function buildHullShapeFromSelection(groupable: WorkplaneShape[], triangleLimit: number, options: HullBuildOptions = {}): Promise<HullBuildResult> {
-  const shapes = groupable.filter((shape) => !isNonSolidShape(shape));
+  const children = groupable.filter((shape) => !shape.locked && !isNonSolidShape(shape));
+  const shapes = children.filter(shownInCut);
   if (!canHullShapes(shapes)) return { group: null, failureNotice: t("status.hullNeedsShapes") };
   const holesOnly = shapes.every((shape) => shape.hole);
   const solids = holesOnly ? shapes : shapes.filter((shape) => !shape.hole);
@@ -3935,7 +3992,7 @@ export async function buildHullShapeFromSelection(groupable: WorkplaneShape[], t
       result = foldCutterPaddingSteps(result, created);
     }
     if (result.status() !== "NoError" || result.numTri() < 1) return { group: null, failureNotice: t("status.hullFailed") };
-    const group = meshPositionsToGroupShape(shapes, solids, manifoldMeshToPositions(result.getMesh()), "grouped-hull");
+    const group = meshPositionsToGroupShape(shapes, solids, manifoldMeshToPositions(result.getMesh()), "grouped-hull", children);
     return group
       ? { group: { ...group, name: "Hull", hole: holesOnly, ...(keepHoles ? { hullKeepHoles: true } : {}) }, failureNotice: "" }
       : { group: null, failureNotice: t("status.hullFailed") };
@@ -4805,13 +4862,35 @@ function showsSeveralColors(shapes: WorkplaneShape[]): boolean {
 
 function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape[] {
   return selection.flatMap((shape) => {
-    if (shape.hole || shape.groupOperation === "bundle" || !shape.groupedShapes?.length || !groupShowsPartColors(shape)) return [shape];
-    // Only a group that is still nothing but its parts: opened, a twist, a fillet, a texture, a wrap or a vase of the
-    // group was gone, and a hole among its parts reached into what it is grouped with now, as a filled-in inlay.
-    if (shapeHasShapeDeform(shape) || shape.edgeTreatments?.length || shape.cadBrep || shape.surfaceTexture || shape.cylinderWrap || shape.vase) return [shape];
+    if (shape.hole || (shape.groupOperation !== undefined && shape.groupOperation !== "group") || !shape.groupedShapes?.length || !groupShowsPartColors(shape)) return [shape];
+    if (shape.locked || shape.shapeLocked || shape.hidden || !groupOpensAsDrawn(shape)) return [shape];
+    // Only a group that is still nothing but its parts: opened, a twist, a fillet, a texture, a wrap, a vase, paint, a
+    // generator card or a body link of the group was gone, and a hole among its parts reached into what it is grouped with now.
+    if (
+      shapeHasShapeDeform(shape)
+      || shape.edgeTreatments?.length
+      || shape.cadBrep
+      || shape.surfaceTexture
+      || shape.cylinderWrap
+      || shape.vase
+      || shape.paint?.length
+      || shape.sbcBoard
+      || shape.qrCode
+      || shape.fan
+      || shape.foldingHandle
+      || shape.lidFor
+      || shape.insertFor
+      || shape.moldOf
+      || shape.supportRibFor
+      || shape.vasePartOf
+      || shape.surfaceFillOf
+      || shape.gridfinityKeyOf
+      || shape.gridfinityClipOf
+      || shape.gridfinityLabelOf
+    ) return [shape];
     if (shape.groupedShapes.some((part) => !part.hidden && (part.hole || part.tubeBoreHole === true))) return [shape];
     const parts = shape.groupedShapes.filter((part) => !part.hole && !part.hidden);
-    if (new Set(parts.map((part) => part.color)).size < 2) return [shape];
+    if (new Set(parts.map((part) => exportColorKey(part.color) ?? part.color)).size < 2) return [shape];
     return restoreGroupedChildren(shape);
   });
 }
