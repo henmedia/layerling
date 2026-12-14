@@ -9,6 +9,7 @@ import { formatClearanceLength } from "@/components/workplane/checkResultPlaces"
 import { findingKindName, findingRemedy, findingValueText } from "@/components/workplane/findingText";
 import { formatPrintCheckArea } from "@/components/workplane/checkResultPlaces";
 import { formatEstimateNumber } from "@/lib/editorBooleans";
+import { lengthDisplayUnit, millimetersToDisplay } from "@/lib/measurementUnits";
 import {
   MOLD_BOX_SHAPES, MOLD_CAST_MATERIAL_DATA, MOLD_CAST_MATERIALS, MOLD_DIE_DETAILS, MOLD_DIE_MODES, MOLD_DIRECTIONS, MOLD_KINDS, MOLD_LIMITS, MOLD_MATERIALS, MOLD_MIN_STRONG_WALL, MOLD_ML_PER_US_FL_OZ,
   MOLD_OPENING_KINDS, MOLD_OUTERS, MOLD_OUTPUTS, MOLD_PIECES, MOLD_POURS, moldDieClearance, moldMixNames, moldWarningText,
@@ -108,6 +109,7 @@ export function MoldPanel({
   const percent = (value: number) => formatEstimateNumber(value, value < 10 ? 1 : 0);
   const best = analysis ? analysis.ratings.filter((rating) => rating.axis !== "free").sort((a, b) => a.undercutMm2 - b.undercutMm2 || b.partingArea - a.partingArea)[0] : null;
   const length = (mm: number) => formatClearanceLength(mm, workspace);
+  const outerAxis = (mm: number) => formatEstimateNumber(millimetersToDisplay(mm, workspace), lengthDisplayUnit(workspace).label === "mm" ? 1 : 2);
   const vents = analysis?.highPoints.filter((point) => !point.sprue) ?? [];
   const check = (key: "keys" | "sprue" | "vents" | "ears" | "prySlots" | "pins" | "screws" | "bands" | "wick" | "seal" | "shellSplit" | "drain", disabled = false, label = t(`mold.${key}`)) => (
     <label className="edge-modifier-field offset-copy">
@@ -431,7 +433,7 @@ export function MoldPanel({
           {analysing && !analysis ? <span className="shell-openings-summary" role="status"><LoaderCircle className="edge-modifier-spinner" size={15} />{t("mold.analysis.running")}</span> : null}
           {analysis ? (
             <div className={`mold-analysis${analysing ? " stale" : ""}`} aria-live="polite">
-              <p>{t("mold.analysis.outer", { x: formatEstimateNumber(analysis.outer[0], 1), y: formatEstimateNumber(analysis.outer[1], 1), z: length(analysis.outer[2]) })}</p>
+              <p>{t("mold.analysis.outer", { x: outerAxis(analysis.outer[0]), y: outerAxis(analysis.outer[1]), z: length(analysis.outer[2]) })}</p>
               {kind === "twoPart" ? <p>{t("mold.analysis.volume", { ml: formatEstimateNumber(analysis.volume, 1), oz: formatEstimateNumber(analysis.volume / MOLD_ML_PER_US_FL_OZ, 2) })} · {t("mold.analysis.weight", { g: formatEstimateNumber(analysis.weightG, 0) })}</p> : null}
               <p>{analysis.rating.undercutMm2 >= 5
                 ? t("mold.analysis.undercut", { area: formatPrintCheckArea(analysis.rating.undercutMm2), percent: percent(analysis.rating.undercutPercent) })
@@ -462,7 +464,7 @@ export function MoldPanel({
           {analysing && !figures ? <span className="shell-openings-summary" role="status"><LoaderCircle className="edge-modifier-spinner" size={15} />{t("mold.analysis.running")}</span> : null}
           {figures ? (
             <div className={`mold-analysis${analysing ? " stale" : ""}`} aria-live="polite">
-              {kind !== "twoPart" && kind !== "halves" && figures.outer ? <p>{t("mold.analysis.outer", { x: formatEstimateNumber(figures.outer[0], 1), y: formatEstimateNumber(figures.outer[1], 1), z: length(figures.outer[2]) })}</p> : null}
+              {kind !== "twoPart" && kind !== "halves" && figures.outer ? <p>{t("mold.analysis.outer", { x: outerAxis(figures.outer[0]), y: outerAxis(figures.outer[1]), z: length(figures.outer[2]) })}</p> : null}
               <p>{t("mold.analysis.poured", { ml: formatEstimateNumber(figures.volume, 1), oz: formatEstimateNumber(figures.volume / MOLD_ML_PER_US_FL_OZ, 2) })}</p>
               {figures.saved !== undefined && figures.saved >= 1 ? <p>{t("mold.analysis.saved", { ml: formatEstimateNumber(figures.saved, 0), percent: formatEstimateNumber((figures.saved / (figures.saved + figures.volume)) * 100, 0) })}</p> : null}
               {mix ? (
