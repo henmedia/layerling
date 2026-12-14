@@ -1185,11 +1185,16 @@ export function effectiveChapters(language, chaptersByLanguage) {
 export function brokenSectionLinks(language, renderedPages) {
   const { dir } = GUIDE_LANGUAGES[language];
   const broken = [];
-  const linkPattern = new RegExp(` href="/${dir}/([\\w-]+)\\.html#([^"]+)"`, "g");
+  const linkPattern = new RegExp(` href="/${dir}/([\\w-]+)\\.html(?:#([^"]+))?"`, "g");
   for (const { file, html } of renderedPages.values()) {
     for (const [, slug, anchor] of html.matchAll(linkPattern)) {
       const target = renderedPages.get(slug);
-      if (target && !target.html.includes(` id="${anchor}"`)) broken.push(`${language}/${file}: link to ${slug}#${anchor} finds no such section`);
+      if (!target) broken.push(`${language}/${file}: link to ${slug} finds no such chapter`);
+      else if (anchor && !target.html.includes(` id="${anchor}"`)) broken.push(`${language}/${file}: link to ${slug}#${anchor} finds no such section`);
+    }
+    const stripped = html.replace(/<code[\s\S]*?<\/code>/g, "").replace(/<pre[\s\S]*?<\/pre>/g, "");
+    for (const [, raw] of stripped.matchAll(/\(chapter:([^)\s<]+)/g)) {
+      broken.push(`${language}/${file}: unrendered chapter:${raw} link`);
     }
   }
   return broken;

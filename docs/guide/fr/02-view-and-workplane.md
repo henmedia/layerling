@@ -25,7 +25,7 @@ La vitesse de zoom de la molette se règle avec {{ui:workspace.zoomSpeed}} dans 
 
 Sur une tablette ou un téléphone, deux doigts zooment (écartent et pincent) et déplacent la vue (glissent ensemble). Un doigt travaille sur le design, tout comme le bouton gauche de la souris. Pour faire pivoter avec un doigt, activez {{ui:camera.touchRotate}} dans la barre de vue. Ce commutateur ne s'affiche que sur les appareils dotés d'un écran tactile. Un stylet que la tablette reconnaît comme tel (S Pen, Apple Pencil) ne prend les poignées d'une sélection que là où elles sont, comme une souris, pas à la distance d'un doigt. Au doigt ou au stylet, un curseur ne bouge que si vous prenez son bouton et le faites glisser de côté : un glissement qui commence ailleurs sur la barre fait défiler le panneau et laisse la valeur telle quelle.
 
-Une tablette graphique avec stylet se comporte comme une souris : la pointe est le bouton gauche, le bouton cylindrique du stylet celui de droite, pour tourner la vue et pour le menu. Les raccourcis clavier de la tablette peuvent être définis dans son pilote sur les [raccourcis clavier] de Layerling (chapter:shortcuts).
+Une tablette graphique avec stylet se comporte comme une souris : la pointe est le bouton gauche, le bouton cylindrique du stylet celui de droite, pour tourner la vue et pour le menu. Les raccourcis clavier de la tablette peuvent être définis dans son pilote sur les [raccourcis clavier de layerling](chapter:shortcuts).
 
 ### Le cube de visualisation
 
@@ -76,7 +76,7 @@ Plus en détail :
 - {{ui:camera.secondView}} ouvre une deuxième vue du design dans une fenêtre à part, décrite plus bas. Un second clic la ferme.
 - {{ui:camera.showScrollbars}} affiche une barre de défilement en bas de la vue et une autre le long de son bord droit. Faites glisser une barre pour déplacer la vue en douceur, cliquez sur une flèche à son extrémité pour la déplacer un peu (maintenez pour continuer), ou cliquez à côté de la barre pour avancer de presque toute la vue. Rien ne tourne et, contrairement aux touches fléchées, les barres fonctionnent même quand une pièce est sélectionnée - pratique de près, sur les petits détails. Un second clic les masque ; {{ui:workspace.startWithScrollbars}} dans les réglages décide si un projet s'ouvre avec elles. Ce navigateur retient aussi le choix.
 - {{ui:camera.hideWorkplane}} (l'œil au-dessus d'une grille) cache la plaque avec sa grille, vous pouvez donc regarder le dessous d'un dessin par le bas. Seule la vue change : de nouvelles formes atterrissent toujours sur le plan de travail. Un deuxième clic l'affiche à nouveau. Avec un plan de travail posé sur une face, il s'appelle {{ui:camera.hideBuildPlate}} et ne masque que la plaque de construction : le plan de travail sur la face reste, il a son propre œil, {{ui:camera.hideFaceWorkplane}}. C'est aussi une commande de la recherche de commandes, donc une touche de votre choix peut la basculer.
-- {{ui:camera.placeWorkplane}}, le mètre ruban et l'équerre d'encadrement sont des outils à part entière, abordés ci-dessous et dans [Mesures et notes] (chapter:measuring-and-notes).
+- {{ui:camera.placeWorkplane}}, le mètre ruban et l'équerre d'encadrement sont des outils à part entière, abordés ci-dessous et dans [Mesures et notes](chapter:measuring-and-notes).
 
 La petite flèche tout en haut de la barre la cache si elle gêne.
 
@@ -159,7 +159,7 @@ La fenêtre d'export propose alors {{ui:export.plates}} : tous les plateaux dans
 
 ## Grille et capture
 
-La grille montre la taille de la plaque. En bas à droite se trouve l'**étape d'accrochage** : déplacer et mettre à l'échelle l'accrochage par pas de cette taille, par exemple 1 mm. Réduisez-le pour un travail fin et plus grand pour un arrangement grossier. {{ui:editor.tool.snapToGrid}} dans le ruban déplace ensuite les formes sélectionnées sur le croisement de grille le plus proche. Lors du déplacement, les formes s'alignent également sur d'autres formes, voir [Sélection et organisation] (chapter:select-and-arrange).
+La grille montre la taille de la plaque. En bas à droite se trouve l'**étape d'accrochage** : déplacer et mettre à l'échelle l'accrochage par pas de cette taille, par exemple 1 mm. Réduisez-le pour un travail fin et plus grand pour un arrangement grossier. {{ui:editor.tool.snapToGrid}} dans le ruban déplace ensuite les formes sélectionnées sur le croisement de grille le plus proche. Lors du déplacement, les formes s'alignent également sur d'autres formes, voir [Sélection et organisation](chapter:select-and-arrange).
 Un clic bref avec le bouton du milieu de la souris, sans bouger la souris, ouvre le menu des pas d'accrochage juste sous le pointeur, dans une esquisse aussi ; glisser en tenant le bouton du milieu déplace toujours la vue. Dans l'éditeur 3D, sa ligne de titre porte aussi le bouton mm / in : vous passez des millimètres aux pouces sans qu'il se ferme.
 
 > **Conseil :** Arrêtez de faire pivoter la vue lorsque vous assemblez exactement les pièces. Utilisez les touches numériques pour accéder à la vue droite de dessus ou de face et appuyez sur [[O]] pour l'affichage plat. Vous voyez alors immédiatement si les deux bords sont vraiment à égalité.

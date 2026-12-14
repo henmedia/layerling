@@ -24,7 +24,7 @@ Le texte est d’abord un seul corps. Si vous souhaitez traiter les lettres indi
 
 **Plusieurs lignes :** Un texte tient sur une ligne. Pour un panneau ou une plaque de plusieurs lignes, ouvrez la carte {{ui:textBlock.title}} sous les paramètres : saisissez les lignes dans {{ui:textBlock.lines}}, choisissez {{ui:textBlock.align}} ({{ui:textBlock.align.left}}, {{ui:textBlock.align.center}} ou {{ui:textBlock.align.right}}), {{ui:textBlock.gap}} et {{ui:textBlock.step}} - à 80 %, chaque ligne est plus petite d'un cinquième que celle du dessus. Le bouton fait de chaque ligne un texte à part sous celle du dessus, avec la police, la hauteur et le remplissage de ce texte ; la première prend la place de ce texte. Ensuite, chaque ligne peut avoir sa propre taille, police ou couleur.
 
-Les bords du texte peuvent également être chanfreinés ou arrondis, droits ou incurvés, voir [Casser les bords et creuser les corps] (chapter:edges-and-hollowing). Utilisez des petites tailles telles que 0,2 à 0,5 mm, car les traits des lettres sont étroits.
+Les bords du texte peuvent également être chanfreinés ou arrondis, droits ou incurvés, voir [Casser les bords et creuser les corps](chapter:edges-and-hollowing). Utilisez des petites tailles telles que 0,2 à 0,5 mm, car les traits des lettres sont étroits.
 
 ## Vos propres polices
 
@@ -127,7 +127,7 @@ Tous les paramètres du tag sont dans la fiche {{ui:nameTag.title}}, en haut des
 
 ![Une étiquette de nom vue de dos : le côté Verso de la carte avec un numéro de téléphone et une adresse e-mail, le texte est creusé dans le dessous.](shot:name-tag-back)
 
-Chaque changement apparaît en même temps. L'étiquette est un paquet : elle se déplace comme une seule et chaque couche reste un corps qui lui est propre dans sa propre couleur, comme un slicer en a besoin pour une impression multicolore. Pour arrondir ou biseauter les bords d'un calque, cliquez sur {{ui:group.editBundle}} et sélectionnez le calque, voir [Casser les bords et creuser des corps] (chapter:edges-and-hollowing).
+Chaque changement apparaît en même temps. L'étiquette est un paquet : elle se déplace comme une seule et chaque couche reste un corps qui lui est propre dans sa propre couleur, comme un slicer en a besoin pour une impression multicolore. Pour arrondir ou biseauter les bords d'un calque, cliquez sur {{ui:group.editBundle}} et sélectionnez le calque, voir [Casser les bords et creuser des corps](chapter:edges-and-hollowing).
 
 ### Plusieurs tags de nom à la fois
 

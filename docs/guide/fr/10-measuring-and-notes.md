@@ -3,7 +3,7 @@ title: Mesures et notes
 summary: Ruban à mesurer, règle et équerre de cadrage, distances jusqu'à l'origine, notes qui restent attachées à une pièce et points de référence auxquels les objets s'accrochent.
 ---
 
-Pour construire une pièce avec précision, vous devez mesurer. layerling dispose de plusieurs outils pour cela. Aucun d’entre eux ne finit dans une exportation. L'épaisseur de paroi et les espaces à l'intérieur d'une pièce sont mieux mesurés dans la [vue en coupe] (chapter:view-and-workplane) avec {{ui:camera.sectionMeasure}}.
+Pour construire une pièce avec précision, vous devez mesurer. layerling dispose de plusieurs outils pour cela. Aucun d’entre eux ne finit dans une exportation. L'épaisseur de paroi et les espaces à l'intérieur d'une pièce sont mieux mesurés dans la [vue en coupe](chapter:view-and-workplane) avec {{ui:camera.sectionMeasure}}.
 
 ## Le mètre ruban
 
