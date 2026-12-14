@@ -113,8 +113,11 @@ export function MagnetPocketPanel({
   const [diameterText, setDiameterText] = useState(millimetres(spec.diameter));
   const [heightText, setHeightText] = useState(millimetres(spec.height));
   const [gapText, setGapText] = useState(millimetres(spec.gap));
-  useEffect(() => { if (focusedRef.current !== "x") setXText(coordinates ? formatCoordinate(coordinates.x) : ""); }, [coordinates?.x, unit.label, unit.millimetersPerUnit]);
-  useEffect(() => { if (focusedRef.current !== "y") setYText(coordinates ? formatCoordinate(coordinates.y) : ""); }, [coordinates?.y, unit.label, unit.millimetersPerUnit]);
+  useEffect(() => {
+    if ((!ready || !coordinates) && (focusedRef.current === "x" || focusedRef.current === "y")) focusedRef.current = null;
+  }, [ready, coordinates]);
+  useEffect(() => { if (focusedRef.current !== "x") setXText(coordinates ? formatCoordinate(coordinates.x) : ""); }, [coordinates?.x, ready, unit.label, unit.millimetersPerUnit]);
+  useEffect(() => { if (focusedRef.current !== "y") setYText(coordinates ? formatCoordinate(coordinates.y) : ""); }, [coordinates?.y, ready, unit.label, unit.millimetersPerUnit]);
   useEffect(() => { if (focusedRef.current !== "diameter") setDiameterText(millimetres(spec.diameter)); }, [spec.diameter]);
   useEffect(() => { if (focusedRef.current !== "height") setHeightText(millimetres(spec.height)); }, [spec.height]);
   useEffect(() => { if (focusedRef.current !== "gap") setGapText(millimetres(spec.gap)); }, [spec.gap]);

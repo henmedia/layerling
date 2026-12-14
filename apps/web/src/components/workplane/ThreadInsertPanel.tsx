@@ -91,8 +91,11 @@ export function ThreadInsertPanel({
   const focusedRef = useRef<"x" | "y" | null>(null);
   const [xText, setXText] = useState("");
   const [yText, setYText] = useState("");
-  useEffect(() => { if (focusedRef.current !== "x") setXText(coordinates ? formatCoordinate(coordinates.x) : ""); }, [coordinates?.x, unit.label, unit.millimetersPerUnit]);
-  useEffect(() => { if (focusedRef.current !== "y") setYText(coordinates ? formatCoordinate(coordinates.y) : ""); }, [coordinates?.y, unit.label, unit.millimetersPerUnit]);
+  useEffect(() => {
+    if ((!ready || !coordinates) && (focusedRef.current === "x" || focusedRef.current === "y")) focusedRef.current = null;
+  }, [ready, coordinates]);
+  useEffect(() => { if (focusedRef.current !== "x") setXText(coordinates ? formatCoordinate(coordinates.x) : ""); }, [coordinates?.x, ready, unit.label, unit.millimetersPerUnit]);
+  useEffect(() => { if (focusedRef.current !== "y") setYText(coordinates ? formatCoordinate(coordinates.y) : ""); }, [coordinates?.y, ready, unit.label, unit.millimetersPerUnit]);
   const blurCoordinate = (axis: "x" | "y") => {
     if (focusedRef.current === axis) focusedRef.current = null;
     if (axis === "x") setXText(coordinates ? formatCoordinate(coordinates.x) : "");
