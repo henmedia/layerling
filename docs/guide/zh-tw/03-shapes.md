@@ -54,7 +54,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 ## 形狀的設定
 
-選取形狀後，它的設定會立刻出現在右側。最上方是名稱，旁邊的鉛筆（{{ui:outliner.rename}}）可讓你輸入新名稱。按 [[Enter]] 保留，按 [[Esc]] 取消，名稱為空則還原形狀的預設名稱。再往右，掛鎖可鎖住形狀、避免誤移動，眼睛圖示則可隱藏它。最左側的箭頭會把設定收合到只剩標題列。下方的卡片點擊標題即可展開與收起（{{ui:inspector.properties}}、{{ui:inspector.position}}、{{ui:inspector.rotation}}、{{ui:inspector.taper}}、{{ui:inspector.twist}} 以及特殊形狀的卡片）；layerling 會記住你留下哪些展開的卡片，下一個形狀與下次造訪都適用。
+選取形狀後，它的設定會立刻出現在右側。最上方是名稱，旁邊的鉛筆（{{ui:outliner.rename}}）可讓你輸入新名稱。按 [[Enter]] 保留，按 [[Esc]] 取消，名稱為空則還原形狀的預設名稱。再往右，掛鎖可鎖住形狀、避免誤移動，眼睛圖示則可隱藏它；鎖定或隱藏的形狀其按鈕會以橘色填滿，狀態一目了然。最左側的箭頭會把設定收合到只剩標題列。下方的卡片點擊標題即可展開與收起（{{ui:inspector.properties}}、{{ui:inspector.position}}、{{ui:inspector.rotation}}、{{ui:inspector.taper}}、{{ui:inspector.twist}} 以及特殊形狀的卡片）；layerling 會記住你留下哪些展開的卡片，下一個形狀與下次造訪都適用。
 
 設定停靠在右側邊緣。如果它擋住你想看的內容，拖曳標題列就能讓它浮動到你放下的位置；下一個形狀也會留在那裡。把它拖回右上角，或按兩下標題列，它就會重新停靠。浮動或收合時，吸附步距會從設定底部移到工作平面的右下角。
 
@@ -64,12 +64,12 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - **{{ui:inspector.transparent}}：** 讓你能看穿實體，例如看清它後面的形狀。
 - **{{ui:inspector.finish}}：** 在顏色下方，用於展示模型：{{ui:finish.matte}}、{{ui:finish.glossy}}、{{ui:finish.metal}}、{{ui:finish.brushed}}、{{ui:finish.wood}} 或 {{ui:finish.stone}}。顏色仍由你決定：灰色金屬看起來像鋼，金色像黃銅；木材沿長度方向顯示年輪，石材顯示帶紋理的斑點。下方的 {{ui:inspector.finishPresets}}（如 {{ui:finishPreset.steel}}、{{ui:finishPreset.brass}} 或 {{ui:finishPreset.oak}}）一鍵設定外觀和合適的顏色。{{ui:finish.standard}} 取消外觀。它和 {{ui:inspector.transparent}} 一樣只影響顯示：列印、檔案中的顏色和所有匯出都不變。
 - **{{ui:inspector.multicolor}}：** 適用於群組或綁定；[[Shift]]+[[M]] 可切換。開啟後，群組中的每個部件都顯示自己的顏色，被孔挖成單一實體的群組也一樣（孔留下的壁會採用被挖入實體的顏色）。兩個部件平齊疊在一起時，重疊處取物件清單中位置較高的那個部件的顏色。為群組選顏色會關閉這個選項，並為整個群組上色；各部件自己的顏色仍保留在底下，因此再次開啟時會恢復。綁定一開始就是開啟的；關閉後，綁定會以單一顏色顯示與匯出。你新建立的純實體群組一開始是關閉的，顯示為一個整體；先前建立的群組仍顯示各部件的顏色。為某個群組開啟後，之後新建立的群組也會一開始就開啟，直到你再次為某個群組關閉它；瀏覽器會記住這個選擇。匯出 3MF 時每個部件都保留顏色，切片軟體便能據此把各部件對應到線材；OBJ 把顏色記錄在頂點上，因此那裡兩種顏色的交界會稍微粗糙一些。開關下方的 {{ui:inspector.partColors}} 列出群組或綁定中的實體部件（最多 12 個；孔不列出，被挖成單一網格的群組沒有此清單），每個部件附一個色塊：選一次顏色只會為該部件重新上色，不必開啟群組，並算作一個復原步驟。
-- **{{ui:inspector.properties}}：** 尺寸以及屬於這個形狀的一切。圓柱有直徑、高度與邊數。圓管或圓環則有 {{ui:prop.outerDiameter}}、{{ui:prop.innerDiameter}}（用於已知軸徑的襯套）與壁厚：任意兩個值可得出第三個，輸入順序不拘。最後輸入的值保持不變，第三個隨之改變：壁厚 1 公釐，再輸入外徑 30 公釐，內徑就是 28 公釐。尚未輸入任何一個時：設定外徑時內孔保持不變、壁厚隨之改變；設定內徑時外徑保持不變、壁厚隨之改變；內孔比管更寬時，外徑會按壁厚增大。管的長度就是它的高度。被拉過一邊、不再是圓形的管，會以長度與寬度兩個值取代原本的單一外徑；在那裡改變寬度時壁厚保持不變。在 {{ui:prop.bentTubeProfile}} 與 {{ui:prop.bentTubeInnerProfile}} 下，直管也能像 {{ui:shape.bentTube}} 一樣，在外部或內部採用 {{ui:bentTube.profileSquare}}、{{ui:bentTube.profileHexagon}} 或 {{ui:bentTube.profileOctagon}}（以對邊距離量測），或選擇 {{ui:bentTube.innerNone}} 做成實心棒。齒輪有齒數，彈簧有圈數。離開預設值的數值，名稱旁會出現一個小箭頭：點擊它只還原該數值，無論你之後還做了什麼，這點與復原不同。按兩下滑桿也一樣，這裡以及工作區設定中的滑桿都是如此。用滑鼠拖曳時，長度滑桿會吸附到吸附步距，因此高度會落在整數公釐（格線關閉時與短滑桿上不會）；輸入的值與滑桿上的方向鍵仍保持精確。底部的 {{ui:inspector.saveDefaults}} 會把目前的值設為這類形狀的起始值（等同設定中的 {{ui:workspace.shapeDefaults}}），{{ui:inspector.resetDefaults}} 則還原為應用程式自己的預設值。 開啟{{ui:prop.tubeBoreHole}}後，管子群組時其孔算作空洞：它也會切開與管子群組在一起的物體的壁，於是T形相接的兩根管子彼此貫通。
+- **{{ui:inspector.properties}}：** 尺寸以及屬於這個形狀的一切。圓柱有直徑、高度與邊數。圓管或圓環則有 {{ui:prop.outerDiameter}}、{{ui:prop.innerDiameter}}（用於已知軸徑的襯套）與壁厚：任意兩個值可得出第三個，輸入順序不拘。最後輸入的值保持不變，第三個隨之改變：壁厚 1 公釐，再輸入外徑 30 公釐，內徑就是 28 公釐。尚未輸入任何一個時：設定外徑時內孔保持不變、壁厚隨之改變；設定內徑時外徑保持不變、壁厚隨之改變；內孔比管更寬時，外徑會按壁厚增大。管的長度就是它的高度。被拉過一邊、不再是圓形的管，會以長度與寬度兩個值取代原本的單一外徑；在那裡改變寬度時壁厚保持不變。在 {{ui:prop.bentTubeProfile}} 與 {{ui:prop.bentTubeInnerProfile}} 下，直管也能像 {{ui:shape.bentTube}} 一樣，在外部或內部採用 {{ui:bentTube.profileSquare}}、{{ui:bentTube.profileHexagon}} 或 {{ui:bentTube.profileOctagon}}（以對邊距離量測），或選擇 {{ui:bentTube.innerNone}} 做成實心棒。齒輪有齒數，彈簧有圈數。離開預設值的數值，名稱旁會出現一個小箭頭：點擊它只還原該數值，無論你之後還做了什麼，這點與復原不同。按兩下滑桿也一樣，這裡以及工作區設定中的滑桿都是如此。用滑鼠拖曳時，長度滑桿會吸附到吸附步距，因此高度會落在整數公釐（格線關閉時與短滑桿上不會）；輸入的值與滑桿上的方向鍵仍保持精確。底部的 {{ui:inspector.saveDefaults}} 會把目前的值設為這類形狀的起始值（等同設定中的 {{ui:workspace.shapeDefaults}}），{{ui:inspector.resetDefaults}} 則還原為應用程式自己的預設值。 開啟{{ui:prop.tubeBoreHole}}後，管子群組時其孔算作空洞：它也會切開與管子群組在一起的物體的壁，於是T形相接的兩根管子彼此貫通。帶有開口的彎管也有相同的開關。
 - **{{ui:inspector.makeEllipse}}：** 僅適用於圓柱。圓柱一律是圓的：只有一個直徑，每個控制點都會同時改變兩側。想要橢圓，點擊這個選項，它就會變成 {{ui:shape.ellipse}}——同一個實體，之後你可以分別設定長度與寬度。帶有倒角、圓角或壁的圓柱，以及轉過或群組過的圓柱，不能這樣轉換；這些情況請一開始就選用 {{ui:shape.ellipse}}。
 - **{{ui:inspector.taper}}：** 頂部與底部尺寸不同，例如做斜面或漏斗。開啟 {{ui:inspector.keepProportions}} 後，同一端的長度與寬度會依目前比例一起變化，方形頂部仍維持方形；頂部與底部互不影響。
 - **{{ui:inspector.twist}}：** 讓頂部相對底部扭轉，或往側邊偏移。這樣就能做出扭轉的柱子與傾斜的高塔。{{ui:prop.twistRoundHint}}
-- **{{ui:inspector.slope}}：** 讓頂部朝一端傾斜下降。{{ui:prop.slopeSide}} 選擇哪一端，{{ui:prop.slopeEnd}} 或 {{ui:prop.slopeAngle}} 決定降多低，{{ui:prop.slopeCurve}} 決定頂部是直的（0）、向上鼓起（大於 0）還是下凹（小於 0）。另一端保持物體的高度；低端頂部的橘色圓點可拖曳調整其高度。適合沿長度方向降低的屋頂、坡道或斜切的管端。可用於：{{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}、{{ui:shape.tube}}、環、{{ui:shape.wedge}}、{{ui:shape.roundRoof}}。物體仍是精確實體，可倒角、圓角並匯出 STEP。
-- **{{ui:inspector.narrow}}：** 從上方看，讓兩條長邊均勻地朝一端收攏。{{ui:prop.narrowSide}} 選擇哪一端，{{ui:prop.narrowEnd}} 設定該端寬度（0 為尖端），{{ui:prop.narrowStart}} 設定收窄從哪裡開始（寬端為 0 %，中間為 50 %），{{ui:prop.slopeCurve}} 決定兩側是直的（0）、像船頭一樣向外鼓（大於 0）還是向內收（小於 0）。窄端側面的橘色圓點可拖曳調整其寬度。可用於除管和環以外的相同形狀。保持精確的有：{{ui:shape.box}}、{{ui:shape.wedge}}、{{ui:shape.roundRoof}}；其餘以網格顯示。
+- **{{ui:inspector.slope}}：** 讓頂部朝一端傾斜下降。{{ui:prop.slopeSide}} 選擇哪一端，{{ui:prop.slopeEnd}} 或 {{ui:prop.slopeAngle}} 決定降多低，{{ui:prop.slopeCurve}} 決定頂部是直的（0）、向上鼓起（大於 0）還是下凹（小於 0）。另一端保持物體的高度。設定後，低端頂部會出現一個橘色圓點，像高度一樣上下拖曳即可調整。這可以做出沿長度方向降低的屋頂、坡道或斜切的管端。
+- **{{ui:inspector.narrow}}：** 從上方看，讓兩條長邊均勻地朝一端收攏，使該端留在中央。{{ui:prop.narrowSide}} 選擇哪一端，{{ui:prop.narrowEnd}} 設定該端寬度（0 為尖端），{{ui:prop.narrowStart}} 設定收窄沿長度從哪裡開始（寬端為 0 %，中間為 50 %），{{ui:prop.slopeCurve}} 決定兩側是直的（0）、像船頭一樣向外鼓（大於 0）還是向內收（小於 0）。它的橘色圓點位於窄端側面，可橫向拖曳。與 {{ui:inspector.slope}} 搭配使用，可以做出同時向下傾又向內收的船頭或屋脊。
 
 ![一個由橘色方塊、藍色銷釘和孔組成的群組，被挖成單一實體。開啟多色後，銷釘保持藍色、方塊保持橘色，孔壁則採用方塊的顏色。](shot:group-multicolor)
 
@@ -82,6 +82,10 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 {{ui:inspector.saveDefaults}} 會把你在這個形狀上的改動存成同類型每個新形狀的起點：尺寸、形狀的設定與顏色。把一個圓柱塗成綠色，按下按鈕，之後新增的每個圓柱都是綠色；其他類型則各自保留自己的顏色。{{ui:inspector.resetDefaults}} 會把該類型還原成應用程式最初的設定。有自己預設值的類型，會在設定中的 {{ui:workspace.shapeDefaults}} 下標出。從起始頁新建的設計也會以這些預設值開始；數值儲存在這個瀏覽器中。
 
 錐形或傾斜的長方體、圓柱、橢圓、多邊形、管或圓環都會保持精確形狀；膠囊、星形、心形、月牙、燕尾、頂部與底部邊緣未倒圓的圓角長方體，以及直式或圓式滾花（其倒角端也會跟著收窄）同樣如此：倒角與圓角可以像在一般形狀上一樣套用，STEP 匯出也會寫出它。扭曲的形狀也一樣：它的斷面隨高度精確旋轉，側面從底部到頂部均勻盤繞。
+
+{{ui:inspector.slope}} 適用於長方體、圓角長方體、圓柱、橢圓、多邊形、管、圓環、楔形與圓屋頂。楔形與圓屋頂沿深度方向擺放，因此只能往前或往後傾斜。傾斜後的實體保持精確形狀，所以倒角、圓角與 STEP 匯出都能像一般形狀一樣套用；只有頂部與底部邊緣倒圓的圓角長方體，以及同時搭配錐度、扭曲或傾斜的斜頂，會停留在顯示網格。
+
+{{ui:inspector.narrow}} 適用於上述相同的形狀，除了管與圓環以外（它們的壁厚橫向會比縱向變薄）。收窄的長方體，以及收窄、傾斜或兩者兼具的楔形與圓屋頂，都會以同樣方式保持精確形狀。目前顯示網格僅涵蓋其餘情況：收窄的圓柱、橢圓、多邊形或圓角長方體，以及同時傾斜與收窄的長方體。此時倒角、圓角與 STEP 匯出會作用在該網格上，而非精確實體上。
 
 輸入比拖曳更精確。所有數字欄位都接受公釐，也接受百分比：在 40 mm 的寬度欄位輸入「50 %」，就會得到 20 mm。它們也會計算：「15*3」、「120-2*4」或「(40+2)/2」分別得到 45、112 和 21；也可以用 x 代替 *。欄位會記住算式，屬性面板與選取實體周圍尺寸框中的欄位都是如此：之後再次點入，只要數值仍與算式吻合，那裡顯示的就是算式而不是數字，你可以就地修改，把「(140+2)/2」改成「(40+6)/2」。用手把拖曳實體或縮放之後，算式不再吻合，欄位就只顯示數字。 在點擊過的數字欄中，滑鼠滾輪和 [[↑]]、[[↓]] 鍵會依一步改變數值，按住 [[Shift]] 步長較大，按住 [[Alt]] 步長較細。在尺寸或位置欄位中，[[Shift]] 改為依格線步長變化；格線關閉時依十個步長。 不點進輸入框也可以：在數值的名稱（例如「寬度」）上按住滑鼠，向左或向右拖曳，數值隨拖曳而變化，按鍵與滾輪相同。
 
@@ -410,10 +414,10 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 {{ui:shape.pipeClamp}}包住管子或圓桿，用螺絲與螺帽鎖緊，位於{{ui:library.section.connections}}中。它依列印方向平放，管軸垂直，螺絲水平。
 
+- {{ui:pipeClamp.parts}}在{{ui:pipeClamp.onePiece}}與{{ui:pipeClamp.twoHalves}}（兩個相對的開口縫與兩顆螺絲）之間切換。{{ui:pipeClamp.strap}}會產生帶兩個平面牆面耳片、通孔和可選沉頭的半環（無螺帽槽，僅支援單管）。開啟{{ui:pipeClamp.singleEar}}可產生僅一側帶耳片的單孔管夾。
 - {{ui:pipeClamp.diameter}}、{{ui:pipeClamp.play}}與{{ui:pipeClamp.wall}}決定圓環尺寸，{{ui:pipeClamp.widthAlongPipe}}為高度。
 - {{ui:pipeClamp.gap}}是鎖緊用的開口縫，{{ui:pipeClamp.screwSize}}依 M3 到 M8 設定通孔、沉頭孔與六角螺帽槽。
-- {{ui:pipeClamp.sinkHead}}與{{ui:pipeClamp.nutPocket}}可分別關閉。
-- {{ui:pipeClamp.parts}}在{{ui:pipeClamp.onePiece}}與{{ui:pipeClamp.twoHalves}}之間切換。{{ui:pipeClamp.strap}}會產生帶兩個平面牆面耳片、通孔和可選沉頭的半環（無螺帽槽，僅支援單管）。開啟{{ui:pipeClamp.singleEar}}可產生僅一側帶耳片的單孔管夾。
+- {{ui:pipeClamp.sinkHead}}與{{ui:pipeClamp.nutPocket}}可分別關閉，讓該側成為光孔。
 - {{ui:pipeClamp.diameter2}} 大於 0 時，會在第一個環旁邊加一個直徑自訂的第二個環，用來並排夾住兩根管：一體式時每個環在自己的一端有各自的縫隙和螺絲，兩半式時一條縫隙穿過兩個環，兩端各有一顆螺絲。{{ui:pipeClamp.screwRows}} 在較寬的管夾上並排放置多顆螺絲，寬度隨之增大。
 
-{{ui:pipeClamp.parts}}下方的提示會列出應購買的螺絲（ISO 4762）與螺帽規格。
+{{ui:pipeClamp.parts}}下方的提示會列出應購買的螺絲（ISO 4762）與螺帽規格。{{ui:pipeClamp.widthAlongPipe}}會停在能容納螺絲頭或螺帽槽的最小寬度（標示於欄位下方），以確保實體保持封閉。

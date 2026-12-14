@@ -44,7 +44,7 @@ FLSun、SeeMeCNC 等品牌的三角洲（Delta）印表機以及 Anycubic Predat
 
 ## 尋找懸垂
 
-在眼睛圖示旁的下拉選單（{{ui:editor.group.visibility}}）中，**顯示懸垂**會開啟懸垂標示。所有向下傾斜超過 45° 的面都會以紅白斜線標示——那裡就是印表機會需要支撐的地方。貼在平台上的面不會被標示。如此一來，在設計時就能看出球體、拱形或水平孔能否不加支撐列印；[淚滴孔](chapter:threads-and-mechanics)正是為此而設。轉動零件，或用 {{ui:editor.tool.layFlat}} 讓它以另一個面朝下，斜線會立刻跟著更新。
+在眼睛圖示旁的下拉選單（{{ui:editor.visibilityOptions}}）中，**顯示懸垂**會開啟懸垂標示。所有向下傾斜超過 45° 的面都會以紅白斜線標示——那裡就是印表機會需要支撐的地方。貼在平台上的面不會被標示。如此一來，在設計時就能看出球體、拱形或水平孔能否不加支撐列印；[淚滴孔](chapter:threads-and-mechanics)正是為此而設。轉動零件，或用 {{ui:editor.tool.layFlat}} 讓它以另一個面朝下，斜線會立刻跟著更新。
 
 印表機應付得了多陡的斜面，可在設定的 {{ui:workspace.appearance}} 下調整：從 30°（保守）到 70°（適合散熱良好的印表機）。位於另一個實體內部或搭在其上的面可能仍顯示斜線，但不計入視圖下方的數字，也不計入列印檢查：它會作為那個實體的內部被列印出來。
 
@@ -110,7 +110,7 @@ FLSun、SeeMeCNC 等品牌的三角洲（Delta）印表機以及 Anycubic Predat
 
 在查看各層之前，它先檢查整體：伸進列印平台的零件（{{ui:finding.kind.inBed}}；工作平面以下的層不計入）、懸浮在平台上方的零件、不封閉的網格、比設定中所選印表機更大的零件。接著逐層檢查：{{ui:finding.kind.unsupported}}（下面什麼都沒有就開始的地方，例如 T 形的兩臂）、{{ui:finding.kind.overhang}}（與垂直方向夾角 45° 起為提示，60° 起為問題）、{{ui:finding.kind.bridge}}（跨距 10 mm 起為提示）、{{ui:finding.kind.thinWall}}（小於噴嘴的兩條線寬）、{{ui:finding.kind.smallIsland}}（小於 2 mm² 且延續 2 mm 或以上的獨立區域）以及 {{ui:finding.kind.adhesion}}。在頂部選擇 {{ui:layerCheck.layerHeight}} 與 {{ui:layerCheck.nozzle}}；各項界限在 {{ui:layerCheck.advanced}} 下。小於 0.05 mm² 的地方（例如尖端或最後一層）不作評估。檢查在背景執行並顯示進度列；{{ui:layerCheck.stop}} 會立即停止它。
 
-點擊一個發現項目：**分層檢視**會在它涉及的第一層開啟，相機移到該位置，該位置在這一層上塗成紅色或黃色，下面的層仍然可見。滑桿直立在沿高度的截面輪廓旁邊；它旁邊的標記顯示發現項目所在的位置，點擊某個標記即可跳過去。在滑桿上，[[↑]] 與 [[↓]] 移動一層，[[Page Up]] 與 [[Page Down]] 移動十層，[[Home]] 與 [[End]] 跳到兩端，[[空白鍵]] 播放，[[N]] 跳到下一個發現項目，[[Shift+N]] 跳到上一個。{{ui:layerCheck.view.mode}} 可選 {{ui:layerCheck.view.mode.upTo}}、{{ui:layerCheck.view.mode.only}} 或 {{ui:layerCheck.view.mode.range}}；後面還沒列印的層可以顯示為淡淡的影子。對於 Layerling 有對應工具的發現項目，會有一個按鈕開啟該工具：{{ui:finding.action.dropToPlate}}、{{ui:finding.action.layFlat}} 或 {{ui:finding.action.supportRib}}。修改設計後，清單會標為已過時，直到你點擊 {{ui:layerCheck.checkAgain}}。關閉視窗後，相機回到原來的位置。這不是切片預覽：支撐、填充與列印時間請以切片軟體為準。
+點擊一個發現項目：**分層檢視**會在它涉及的第一層開啟，相機移到該位置，該位置在這一層上塗成紅色或黃色，下面的層仍然可見。滑桿直立在沿高度的截面輪廓旁邊；它旁邊的標記顯示發現項目所在的位置，點擊某個標記即可跳過去。在滑桿上，[[↑]]、[[↓]]、[[←]] 與 [[→]] 移動一層，[[Page Up]] 與 [[Page Down]] 移動十層，[[Home]] 與 [[End]] 跳到兩端，[[空白鍵]] 播放，[[N]] 跳到下一個發現項目，[[Shift+N]] 跳到上一個。{{ui:layerCheck.view.mode}} 可選 {{ui:layerCheck.view.mode.upTo}}、{{ui:layerCheck.view.mode.only}} 或 {{ui:layerCheck.view.mode.range}}；後面還沒列印的層可以顯示為淡淡的影子。對於 Layerling 有對應工具的發現項目，會有一個按鈕開啟該工具：{{ui:finding.action.dropToPlate}}、{{ui:finding.action.layFlat}} 或 {{ui:finding.action.supportRib}}。修改設計後，清單會標為已過時，直到你點擊 {{ui:layerCheck.checkAgain}}。關閉視窗後，相機回到原來的位置。這不是切片預覽：支撐、填充與列印時間請以切片軟體為準。
 
 ## 準備就緒時
 

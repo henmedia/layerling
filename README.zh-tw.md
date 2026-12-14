@@ -43,7 +43,7 @@
 - **照你熟悉的方式建模** – 把形狀拖到平台上，變成孔，群組、對齊、吸附到其他零件，按住 Alt 拖曳複製。需要時輸入精確的尺寸與位置，可以在任何面上設定工作平面，也能把形狀放到斜面上。物件很多時，可以用資料夾整理物件清單。
 - **修整邊緣** – 對任何邊倒角或圓角，也可以做凹圓角，之後還能修改或移除。幾何始終保持精確。
 - **繪製與造型** – 具備精確長度與角度的草圖，可擠出、旋轉、掃掠或放樣成實體；照片可以描成線條。把實體抽殼成均勻的壁厚，在平面處分割或拉長，還有偏移、沖孔、凸包、布林交集。
-- **嚴絲合縫的零件** – 螺紋（公制、UNC/UNF、G 與 NPT）、螺絲、螺帽與攻牙孔，用於熱熔嵌件與磁鐵的孔，卡扣或鎖扣式蓋子，原位列印鉸鏈，齒輪與 GT2 同步輪，以及列印前的間隙檢查。
+- **嚴絲合縫的零件** – 螺紋（公制、UNC/UNF、G 與 NPT）、螺絲、螺帽與攻牙孔，用於熱熔嵌件與磁鐵的孔，卡扣或鎖扣式蓋子，原位列印鉸鏈，齒輪（包括蝸桿與包絡蝸輪傳動），GT2、V 型槽與繩索滑輪（可選止推環或滾珠軸承座），以及列印前的間隙檢查。
 - **現成的助手** – 一百多種形狀與工具：Gridfinity 盒子與底板，Raspberry Pi 板與接頭開孔，風扇、彈簧、花瓶，孔陣列與表面紋理，模具，餅乾壓模，可撓人偶，名牌。
 - **把列印做好** – 230 多款印表機的列印板，一個設計可用多塊列印板，懸垂會被標出，列印檢查能找出薄壁與懸空零件，支撐肋，以及用於多色列印的上色。
 - **匯入與匯出** – 匯入 STL、OBJ、3MF、STEP、SVG 與 DXF，並把下載的網格轉成精確實體。匯出帶顏色的 STL、3MF 與 OBJ，以及 STEP、SVG、DXF 和 1:1 的 PDF 圖面。
@@ -86,7 +86,7 @@
 
 **https://layerling.com/**
 
-本節其餘內容說明如何執行你自己的副本：在自己的電腦上，或在工作室裡一台大家用瀏覽器存取的機器上。無論應用程式從哪裡提供，設計都不會離開建立它的瀏覽器，匯出檔會直接下載到使用者自己的電腦。
+本節其餘內容說明如何執行你自己的副本：在自己的電腦上，或在工作室裡一台大家用瀏覽器存取的機器上。無論應用程式從哪裡提供，都不會傳送任何內容給其他人：設計留在建立它的瀏覽器裡（或你自己設定的伺服器資料夾裡），匯出檔會直接下載到使用者自己的電腦。
 
 ### Windows 快速上手
 
@@ -108,7 +108,7 @@ irm https://raw.githubusercontent.com/henmedia/layerling/main/scripts/windows-qu
 
 上面的一行指令還會在桌面留下一個名為 **「Start layerling」** 的捷徑。以後想再次開啟 layerling，雙擊它即可——
 不用 PowerShell、不用重新安裝、不用重新下載，伺服器會啟動，瀏覽器會自動開啟。它還會**先更新 layerling**
-（當資料夾裡沒有你自己的變更時），並且只在伺服器真正就緒後才開啟瀏覽器。如果 layerling 已經在執行，它不會啟動
+（當資料夾裡沒有你自己的變更時），並且只在伺服器真正就緒後才開啟瀏覽器。它的視窗會說明更新檢查的結果，例如「layerling is up to date - version 1.183.0」。如果 layerling 已經在執行，它不會啟動
 第二個伺服器，也不會在執行中的副本背後更新——只會開啟頁面。想把 layerling 放在別處，例如另一個磁碟機？以你要的資料夾執行指令碼：
 
 ```powershell
@@ -153,7 +153,7 @@ docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/
 ```
 
 `-v` 選項會把起始頁的預覽圖片儲存在名為 `layerling-thumbnails` 的 Docker 磁碟區裡，讓它們在更新後仍然存在；不加這個選項，
-圖片就在容器內部，每次重新建立容器都會遺失（設計本身儲存在瀏覽器裡，不受影響）。在有容器管理員的 NAS 上
+圖片就在容器內部，每次重新建立容器都會遺失（設計本身不受影響：它們儲存在瀏覽器裡或伺服器資料夾中）。在有容器管理員的 NAS 上
 （Synology Container Manager、Unraid、Portainer），在其映像登錄（Docker Hub）中搜尋 `henmedia/layerling`，
 或輸入 `henmedia/layerling:latest`，把 3000 連接埠對應進去，並為 `/app/.codex/project-thumbnails` 新增一個磁碟區。要更新，
 重新提取映像並重新建立容器（或讓 Watchtower 代勞）。
@@ -280,14 +280,9 @@ layerling 本身只是檔案，所以共用資料夾需要伺服器上有能寫�
 LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 ```
 
-起始頁隨後會在瀏覽器設計旁顯示一個名為 **在伺服器上** 的資料夾。開啟它就進入了該資料夾：**新增設計** 會直接在那裡新增一個，
-**新增資料夾** 會建立子資料夾，標題下方的一串路徑會顯示你目前的位置。一個 `..` 圖磚可以退回上一層，按鈕左側的
-**返回此瀏覽器中的設計** 會回到此瀏覽器的設計。把設計拖曳到資料夾、該圖磚或路徑中的某一層，或使用其選單裡的
-**移到……**，就能移動設計。從瀏覽器把設計放到伺服器也是同樣方式：把它的卡片拖曳到伺服器資料夾上。
+起始頁隨後會以兩個分頁顯示設計：**伺服器** 對應共用資料夾，**瀏覽器** 對應這個瀏覽器中的設計。在「伺服器」分頁開啟時，**建立新的 3D 設計** 會在你所在的伺服器資料夾中開始新設計，**新增資料夾** 會建立子資料夾，分頁下方的路徑列會顯示你目前的位置並帶你回到上一層。把設計拖曳到資料夾或路徑列的某一層，或使用其選單裡的 **移至……**，就能移動設計。要把瀏覽器中的設計放到伺服器上，把它的卡片拖曳到「伺服器」分頁，或使用其選單中的 **放到伺服器上**；資料夾也可以用同樣方式連同裡面的所有內容一起放上去，在伺服器上仍是資料夾。要搬回來，在伺服器設計的選單中選擇 **放進此瀏覽器**，或把它的卡片拖曳到「瀏覽器」分頁：之後該設計只存在於此瀏覽器中，並會從伺服器資料夾移除，其他人也看不到了。
 
-起始頁上的兩個按鈕省去了逐一移動設計的麻煩：**全部放到伺服器** 會一次把此瀏覽器的所有設計移入伺服器資料夾，
-而 **在伺服器上新增設計** 核取方塊會讓每個新設計都從伺服器資料夾開始，因此從第一次修改起就儲存在那裡。
-名稱在伺服器上已被佔用的設計會留在瀏覽器裡。
+起始頁上的兩個按鈕省去了逐一移動設計的麻煩：**全部放到伺服器** 會一次把此瀏覽器的所有設計移入伺服器資料夾，並沿用原本的資料夾；而 **在伺服器上新增設計** 核取方塊會讓每個新設計都從伺服器資料夾開始，因此從第一次修改起就儲存在那裡。名稱在伺服器上已被佔用的設計會留在瀏覽器裡。
 
 頂端的搜尋框會搜尋整個伺服器資料夾，而不只是你目前所在的資料夾。每個結果都會說明它在哪個資料夾裡，
 而那個資料夾本身就是一個按鈕：點擊就能過去，搜尋會被清空。資料夾也能按名稱找到。搜尋期間，
@@ -297,6 +292,8 @@ LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 不會重新打包，所以副本與原件的幾何完全一致。在瀏覽器裡，副本會成為獨立的設計，擁有相同的形狀、相同的歷史記錄和
 自己的預覽圖片，並且在伺服器上不屬於任何人。
 
+同一個選單裡的 **開啟副本** 會做同樣的事並立即開啟副本，方便嘗試新想法：無論你在副本中做什麼，原設計都保持原樣。
+
 伺服器上的設計會自動存回伺服器，時間點是最後一次修改後五秒，以及你離開編輯器時。縮圖會放在檔案旁邊的
 `.thumbnails` 中，設計的說明也放在那裡。只存在於瀏覽器裡的設計會留在那裡，不受影響。
 
@@ -304,8 +301,13 @@ LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 這樣的形狀出現時建立它；它是個普通資料夾，所以會顯示在起始頁上，裡面的形狀也能像任何設計一樣開啟和儲存。
 無論走 Node 方式還是 `store.php`，都不需要額外設定。
 
+在工作區設定中透過「儲存為新設計的預設值」儲存的設定也會保存在儲存區中，檔案為 `.settings/default.json`
+（起始頁不會列出的隱藏資料夾）。如果瀏覽器因為資料被清除而遺失自己的設定，或是換了另一個瀏覽器，載入起始頁時會自動讀取這份設定，讓新設計再次以這些設定開始。整個儲存區共用一份預設值；以任何瀏覽器中最後一次儲存的為準。刪除該檔案即可恢復為各瀏覽器各自的預設值。
+
 從伺服器開啟設計會得到一份私有的本機工作副本。存回時會先檢查伺服器上的修訂版本；如果期間有人改過該檔案，
 layerling 會拒絕覆寫，並讓你重新載入或另存新檔。這是共用檔案儲存，不是同時協作編輯。
+
+在具身分驗證的反向代理後面（例如 Authelia、oauth2-proxy、Cloudflare Access 或 HTTP Basic Auth），將 `LAYERLING_USER_HEADER` 設為代理所設定的標頭（例如 `LAYERLING_USER_HEADER=X-Forwarded-Email`，或在 Apache 中 `SetEnv LAYERLING_USER_HEADER Remote-User`），即可將每位使用者的設計隔離到 `.users/<user>/`。這只有在 layerling 僅能透過該代理存取、沒有人能直接對伺服器傳送任意標頭時才安全。
 
 #### 不用 Node：`store` 資料夾
 
@@ -313,8 +315,12 @@ layerling 會拒絕覆寫，並讓你重新載入或另存新檔。這是共用�
 在 `index.html` 旁建立一個名為 `store` 且 Web 伺服器可寫入的資料夾，layerling 就會提供與上面相同的共用儲存，
 包括資料夾等全部功能。沒有這個資料夾時該功能不會出現，編輯器裡的簡短指南會說明如何開啟。Web 伺服器需要 PHP。
 
+PHP 預設會限制上傳大小（`upload_max_filesize` 與 `post_max_size`，僅幾 MB），而大型設計或包含多個設計的備份可能會更大。此時 `store.php` 會說明觸及了哪一項限制以及目前的數值；請在 `php.ini` 中調高兩者，或在 Docker 映像中於 `/usr/local/etc/php/conf.d/` 放入例如 `uploads.ini` 的設定檔（`upload_max_filesize = 512M`，`post_max_size = 512M`）。
+
 該資料夾**沒有登入保護**：任何能存取該頁面的人都能讀取、寫入和刪除其中的內容。在家庭網路或工作坊裡這正是想要的；
 在可公開存取的網站上，請保護它或乾脆不要使用。
+
+資料夾中的任何內容都不應透過網址直接開啟：layerling 只透過 `store.php` 讀取與寫入它。在 Apache 上，`store.php` 會在資料夾中寫入一份 `.htaccess` 以拒絕所有直接請求。Apache 只在 `AllowOverride` 允許的地方讀取它（Debian 對 `/var/www` 的預設值是 `None`，會忽略它），而 nginx 與其他伺服器從不讀取它，因此請在那裡自行拒絕存取 `store/`（在 Apache 中：`<Directory /var/www/html/store> Require all denied </Directory>`，在 nginx 中：`location /store/ { deny all; }`）。`store.php` 也會檢查它儲存的每一份匯出檔，因此無論如何都會拒絕可能在瀏覽器中執行的檔案。
 
 該資料夾也可以放在 Web 根目錄之外，那裡沒有任何位址能存取到它，無論有沒有 `.htaccess`：把
 `LAYERLING_SHARED_PROJECTS_DIR`（Node 伺服器讀取的同一個設定）設為它的路徑——Apache 中用
@@ -417,7 +423,7 @@ layerling 內建一個本機 MCP 伺服器，供支援 MCP 工具的 AI 用戶�
    `node scripts/layerling-mcp-server.mjs` 啟動 MCP 伺服器。
 
 主要工具名稱包括 `layerling_list_editors`、`layerling_read_scene`、`layerling_list_objects`、
-`layerling_create_shape`、`layerling_update_object`、`layerling_list_edges`、`layerling_apply_edge_treatment`、
+`layerling_shape_settings`、`layerling_create_shape`、`layerling_update_object`、`layerling_list_edges`、`layerling_apply_edge_treatment`、
 `layerling_hollow_object`、`layerling_make_lid`、`layerling_make_mold`、`layerling_offset_object`、`layerling_cut_out`、`layerling_punch`、`layerling_array_objects`、`layerling_set_section_view` 和 `layerling_capture_image`。
 
 ### Claude Code
