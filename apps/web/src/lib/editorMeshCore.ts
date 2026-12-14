@@ -624,12 +624,17 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "vase": {
       // The triangles as they are: the shaded geometry's normals cost twice the vase itself here, for nothing.
-      const { positions } = fittedVaseMesh({ width, depth, height, vase: shape.vase });
+      const { vertices: meshVerts, indices } = fittedVaseMesh({ width, depth, height, vase: shape.vase });
       const vertices: Vec3[] = [];
       const faces: [number, number, number][] = [];
-      for (let i = 0; i + 8 < positions.length; i += 9) {
+      for (let i = 0; i + 2 < indices.length; i += 3) {
+        const a = indices[i] * 3, b = indices[i + 1] * 3, c = indices[i + 2] * 3;
         const base = vertices.length;
-        vertices.push([positions[i], positions[i + 1], positions[i + 2]], [positions[i + 3], positions[i + 4], positions[i + 5]], [positions[i + 6], positions[i + 7], positions[i + 8]]);
+        vertices.push(
+          [meshVerts[a], meshVerts[a + 1], meshVerts[a + 2]],
+          [meshVerts[b], meshVerts[b + 1], meshVerts[b + 2]],
+          [meshVerts[c], meshVerts[c + 1], meshVerts[c + 2]],
+        );
         faces.push([base, base + 1, base + 2]);
       }
       return { name: sanitizeName(shape.name), vertices, faces };
