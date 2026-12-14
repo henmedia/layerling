@@ -2334,7 +2334,9 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
         let rest = body.subtract(cutter);
         created.push(rest);
         if (rest.status() === "NoError") {
-          rest = foldCutterPaddingSteps(rest, created);
+          // Not for a body cut along its paint: folding thin triangles merged the rim of a painted patch into its
+          // neighbours and the patch went out in the body's own colour (paintExport.e2e).
+          if (!options.painted) rest = foldCutterPaddingSteps(rest, created);
           if (rest.numTri() > 0) result = manifoldMeshToMeshData(rest.getMesh(), mesh.name);
           else emptied = true;
         }
