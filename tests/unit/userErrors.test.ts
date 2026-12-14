@@ -113,6 +113,11 @@ describe("error messages for people", () => {
     setLanguage("de");
     expect(localizedError("That folder name is not allowed")).toBe(MESSAGES_DE["error.folderNameNotAllowed"]);
     expect(localizedError("This shared project is currently being changed by someone else")).toBe(MESSAGES_DE["error.sharedBusy"]);
+    expect(localizedError("The store folder itself cannot be moved")).toBe(MESSAGES_DE["error.storeFolderMove"]);
+    expect(localizedError("The custom shapes folder cannot be moved")).toBe(MESSAGES_DE["error.shapesFolderMove"]);
+    expect(localizedError("A folder cannot be moved into itself")).toBe(MESSAGES_DE["error.folderMoveIntoSelf"]);
+    expect(localizedError("That folder is already in this folder")).toBe(MESSAGES_DE["error.folderAlreadyHere"]);
+    expect(localizedError("The project already has that name")).toBe(MESSAGES_DE["error.sharedSameName"]);
     const made = localizedError("The shared folder /data from LAYERLING_SHARED_PROJECTS_DIR cannot be created (EACCES: permission denied, mkdir '/data'). Mount a writable folder at /data, or set LAYERLING_SHARED_PROJECTS_DIR to the folder you mounted. In Docker, apply a changed setting with \"docker compose up -d\"; \"restart\" keeps the old one.");
     expect(made).toContain("/data");
     expect(made).toContain("LAYERLING_SHARED_PROJECTS_DIR");

@@ -77,6 +77,101 @@ describe("message catalogues", () => {
     }
   });
 
+  it("provides every CLDR plural category needed by every tPlural key in every complete language", () => {
+    const srcRoot = fileURLToPath(new URL("../../apps/web/src/", import.meta.url));
+    const sourceFiles = readdirSync(srcRoot, { recursive: true, encoding: "utf8" })
+      .filter((file) => /\.(ts|tsx)$/.test(file) && !file.endsWith("i18n.ts"))
+      .map((file) => file.split(String.fromCharCode(92)).join("/"));
+
+    // Dynamic tuple keys passed to tPlural in edgeHistoryLabel.ts.
+    const otherKeys = new Set<string>([
+      "edge.revertFilletMany",
+      "edge.revertChamfilletMany",
+      "edge.revertChamferMany",
+    ]);
+
+    for (const file of sourceFiles) {
+      const text = readFileSync(srcRoot + file, "utf8");
+      for (const match of text.matchAll(/\btPlural\s*\(/g)) {
+        let depth = 1;
+        let end = match.index! + match[0].length;
+        let quote: string | null = null;
+        for (; end < text.length && depth > 0; end += 1) {
+          const ch = text[end];
+          if (quote) {
+            if (ch === "\\") end += 1;
+            else if (ch === quote) quote = null;
+          } else if (ch === '"' || ch === "'" || ch === "`") quote = ch;
+          else if (ch === "(") depth += 1;
+          else if (ch === ")") depth -= 1;
+        }
+        const inner = text.slice(match.index! + match[0].length, end - 1);
+        const args: string[] = [];
+        let current = "";
+        let nested = 0;
+        let argQuote: string | null = null;
+        for (let i = 0; i < inner.length; i += 1) {
+          const ch = inner[i];
+          if (argQuote) {
+            current += ch;
+            if (ch === "\\") current += inner[++i] ?? "";
+            else if (ch === argQuote) argQuote = null;
+          } else if (ch === '"' || ch === "'" || ch === "`") {
+            argQuote = ch;
+            current += ch;
+          } else if (ch === "(" || ch === "{" || ch === "[") {
+            nested += 1;
+            current += ch;
+          } else if (ch === ")" || ch === "}" || ch === "]") {
+            nested -= 1;
+            current += ch;
+          } else if (ch === "," && nested === 0) {
+            args.push(current.trim());
+            current = "";
+          } else {
+            current += ch;
+          }
+        }
+        if (current.trim()) args.push(current.trim());
+        const otherArg = args[2] ?? "";
+        for (const str of otherArg.matchAll(/["']([a-zA-Z0-9_.-]+)["']/g)) {
+          otherKeys.add(str[1]);
+        }
+      }
+    }
+
+    const countedKeys = [...otherKeys]
+      .filter((key) => Object.hasOwn(MESSAGES_EN, key) && MESSAGES_EN[key as keyof typeof MESSAGES_EN].includes("{count}"))
+      .sort();
+    expect(countedKeys.length).toBeGreaterThan(70);
+
+    const missing: string[] = [];
+    for (const language of COMPLETE_LANGUAGES) {
+      const rules = new Intl.PluralRules(LANGUAGE_INFO[language].htmlLang);
+      const neededCategories = new Set<string>();
+      for (let n = 2; n <= 999; n += 1) {
+        const category = rules.select(n);
+        if (category !== "other") neededCategories.add(category);
+      }
+      if (neededCategories.size === 0) continue;
+
+      const catalogue = catalogueOf(language);
+      for (const otherKey of countedKeys) {
+        const expectedPlaceholders = placeholders(MESSAGES_EN[otherKey as keyof typeof MESSAGES_EN]);
+        for (const category of neededCategories) {
+          const variantKey = `${otherKey}.${category}`;
+          const value = catalogue[variantKey];
+          if (!value || !value.trim()) {
+            missing.push(`${language}:${variantKey}`);
+          } else {
+            expect(placeholders(value), `${language}:${variantKey}`).toEqual(expectedPlaceholders);
+          }
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
   it("does not leave a catalogue that was never touched", () => {
     // A handful of sentences read the same in every language on purpose - "X",
     // the material names, a file suffix - but a catalogue that never changed
