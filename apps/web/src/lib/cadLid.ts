@@ -50,8 +50,8 @@ export function tracking(cad: OcctKernel, made: ShapeHandle[]): OcctKernel {
 
 /** A face for the wire moved by `distance` outward (negative: inward), checked by its area; null when the kernel cannot. */
 export function moved(cad: OcctKernel, wire: ShapeHandle, distance: number): ShapeHandle | null {
-  const base = cad.getSurfaceArea(cad.makeFace(wire));
   if (Math.abs(distance) < 1e-9) return cad.makeFace(wire);
+  const base = cad.getSurfaceArea(cad.makeFace(wire));
   // Which way a wire moves depends on how it runs: the one whose area changes the way it should is the right one.
   for (const sign of [1, -1]) {
     try {

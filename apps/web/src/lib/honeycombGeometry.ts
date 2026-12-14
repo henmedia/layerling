@@ -87,6 +87,17 @@ export function buildHoneycombHoles(
 
   const roundCoord = (val: number): number => Math.round(val * 1e5) / 1e5;
 
+  // Pointy-topped Sechseck (Winkel 30°, 90°, 150°, 210°, 270°, 330°) — einmal vorberechnen.
+  const hexDx = new Float64Array(6);
+  const hexDz = new Float64Array(6);
+  for (let k = 0; k < 6; k += 1) {
+    const angle = (Math.PI / 6) + k * (Math.PI / 3);
+    hexDx[k] = R * Math.cos(angle);
+    hexDz[k] = R * Math.sin(angle);
+  }
+  const vxBuf = new Float64Array(6);
+  const vzBuf = new Float64Array(6);
+
   const holes: THREE.Vector2[][] = [];
 
   for (let j = -maxJ; j <= maxJ; j += 1) {
@@ -98,22 +109,27 @@ export function buildHoneycombHoles(
       const cz = i * v1z + j * v2z;
 
       // 1. Prüfen, ob ein ganzes Sechseck vollständig hineinpasst
-      const fullVerts: THREE.Vector2[] = [];
       let fullFits = true;
       for (let k = 0; k < 6; k += 1) {
-        // Pointy-topped Sechseck (Winkel 30°, 90°, 150°, 210°, 270°, 330°)
-        const angle = (Math.PI / 6) + k * (Math.PI / 3);
-        const vx = roundCoord(cx + R * Math.cos(angle));
-        const vz = roundCoord(cz + R * Math.sin(angle));
+        const vx = roundCoord(cx + hexDx[k]);
+        const vz = roundCoord(cz + hexDz[k]);
         if (vx < innerMinX || vx > innerMaxX || vz < innerMinZ || vz > innerMaxZ) {
           fullFits = false;
           break;
         }
-        fullVerts.push(new THREE.Vector2(vx, vz));
+        vxBuf[k] = vx;
+        vzBuf[k] = vz;
       }
 
       if (fullFits) {
-        holes.push(fullVerts);
+        holes.push([
+          new THREE.Vector2(vxBuf[0], vzBuf[0]),
+          new THREE.Vector2(vxBuf[1], vzBuf[1]),
+          new THREE.Vector2(vxBuf[2], vzBuf[2]),
+          new THREE.Vector2(vxBuf[3], vzBuf[3]),
+          new THREE.Vector2(vxBuf[4], vzBuf[4]),
+          new THREE.Vector2(vxBuf[5], vzBuf[5]),
+        ]);
       } else {
         // 2. An den seitlichen Rändern prüfen, ob ein halbes Sechseck Platz findet
         // Linke Hälfte (am rechten Rand: ebener vertikaler Schnitt bei x = cx zum Rahmen)

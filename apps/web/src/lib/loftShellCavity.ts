@@ -10,8 +10,7 @@ const MAX_WIDENING = 1.5;
 const END_NORMAL = 0.999;
 
 /** Whether the kernel hollows this transition by itself: alike ends without rounded corners, straight between them. */
-function kernelHollows(shape: WorkplaneShape) {
-  const measures = loftMeasures(shape);
+function kernelHollows(measures: ReturnType<typeof loftMeasures>) {
   if (measures.middles.length || measures.smooth > 1e-9 || Math.abs(measures.twist) > 1e-9 || measures.bottomLip > 1e-9 || measures.topLip > 1e-9) return false;
   if (measures.bottomOutline !== measures.topOutline) return false;
   if (measures.bottomOutline === "rectangle") return measures.bottomCorner < 1e-6 && measures.topCorner < 1e-6;
@@ -28,8 +27,9 @@ function kernelHollows(shape: WorkplaneShape) {
  * itself, or where this would be no even wall (a strong lean, a tilted top, a body lying on its side).
  */
 export function loftShellCavity(shape: WorkplaneShape, thickness: number): CadModifierProfilePart | null {
-  if (shape.kind !== "loft" || kernelHollows(shape)) return null;
+  if (shape.kind !== "loft") return null;
   const measures = loftMeasures(shape);
+  if (kernelHollows(measures)) return null;
   if (measures.wall > 0 || Math.abs(measures.tiltX) > 1e-9 || Math.abs(measures.tiltZ) > 1e-9) return null;
   if (Math.abs(shape.rotationX ?? 0) > 1e-6 || Math.abs(shape.rotationZ ?? 0) > 1e-6 || shape.mirrorY) return null;
   const widening = wallWidening(shape);

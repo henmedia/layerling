@@ -4539,10 +4539,14 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       // The S-curve between the two ends (#271): a hose adapter that flares smoothly, shown as a percentage.
       { id: "loftSmooth", label: t("prop.loftSmooth"), value: Math.round(m.smooth * 100), min: 0, max: 100, step: 5, hint: t("loft.smoothHint"), onChange: (value) => change({ smooth: Math.min(100, Math.max(0, value)) / 100 }) },
     ];
-    const tilts: ShapePropertyConfig[] = middles.length ? [] : [
-      { id: "loftTiltX", label: t("prop.loftTiltX"), value: m.tiltX, min: -loftTiltLimit(shape, "x"), max: loftTiltLimit(shape, "x"), step: 1, onChange: (value) => change({ tiltX: value }) },
-      { id: "loftTiltZ", label: t("prop.loftTiltZ"), value: m.tiltZ, min: -loftTiltLimit(shape, "z"), max: loftTiltLimit(shape, "z"), step: 1, onChange: (value) => change({ tiltZ: value }) },
-    ];
+    const tilts: ShapePropertyConfig[] = middles.length ? [] : (() => {
+      const tiltLimitX = loftTiltLimit(shape, "x");
+      const tiltLimitZ = loftTiltLimit(shape, "z");
+      return [
+        { id: "loftTiltX", label: t("prop.loftTiltX"), value: m.tiltX, min: -tiltLimitX, max: tiltLimitX, step: 1, onChange: (value) => change({ tiltX: value }) },
+        { id: "loftTiltZ", label: t("prop.loftTiltZ"), value: m.tiltZ, min: -tiltLimitZ, max: tiltLimitZ, step: 1, onChange: (value) => change({ tiltZ: value }) },
+      ];
+    })();
     const rounded = m.bottomOutline === "round" || m.topOutline === "round" || m.bottomCorner > 0 || m.topCorner > 0
       || middles.some((middle) => middle.outline === "round" || (middle.outline === "rectangle" && middle.corner > 0));
     return [

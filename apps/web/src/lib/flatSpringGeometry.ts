@@ -90,8 +90,10 @@ function centreLine(width: number, depth: number, wire: number, turns: number, p
      * depends on the angle, which the peak's height sets - a few passes.
      */
     let peak = across;
-    for (let pass = 0; pass < 40; pass += 1) {
-      peak = across - half + (half / spacing) * Math.hypot(spacing, 2 * peak);
+    if (spacing > 0) {
+      for (let pass = 0; pass < 40; pass += 1) {
+        peak = across - half + (half / spacing) * Math.hypot(spacing, 2 * peak);
+      }
     }
     let side = 1;
     for (let index = 0; index < turns; index += 1) {

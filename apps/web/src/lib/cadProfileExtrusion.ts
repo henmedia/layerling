@@ -649,10 +649,19 @@ function boreLoop(outline: Point[], bore: ShaftBore) {
 export function internalGearLoops(width: number, depth: number, options: InternalGearOptions) {
   const safeWidth = Math.max(0.01, width);
   const safeDepth = Math.max(0.01, depth);
-  const teeth = normalizeGearProfile(options.gearProfile) === "round"
-    ? roundGearLoop(roundInternalMeasures(safeWidth, safeDepth, options))
-    : involuteGearLoop(internalGearMeasures(safeWidth, safeDepth, options));
-  const { rimRadius, stretch } = internalGearOutline(safeWidth, safeDepth, options);
+  const round = normalizeGearProfile(options.gearProfile) === "round";
+  let teeth: CadModifierProfileLoop;
+  let rimRadius: number;
+  if (round) {
+    const measures = roundInternalMeasures(safeWidth, safeDepth, options);
+    teeth = roundGearLoop(measures);
+    rimRadius = measures.rimRadius;
+  } else {
+    const measures = internalGearMeasures(safeWidth, safeDepth, options);
+    teeth = involuteGearLoop(measures);
+    rimRadius = measures.rimRadius;
+  }
+  const stretch = { x: safeWidth / (2 * rimRadius), z: safeDepth / (2 * rimRadius) };
   return [circleLoop(rimRadius * stretch.x, rimRadius * stretch.z), mapLoop(teeth, stretch.x, 0, stretch.z, 0)];
 }
 

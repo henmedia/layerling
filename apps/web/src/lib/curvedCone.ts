@@ -77,54 +77,100 @@ export function createCurvedConeGeometry(width: number, height: number, depth: n
   const section = curvedConeSection(width, Math.max(0.001, height), top, bend);
   const around = Math.max(3, Math.round(sides));
   const stretch = Math.max(0.001, depth) / Math.max(0.001, width);
+  const invStretch = 1 / Math.max(0.001, stretch);
   const rings = curvedConeRings(section, stretch);
+  const cosStep = new Float64Array(around + 1);
+  const sinStep = new Float64Array(around + 1);
+  const stepAngle = (Math.PI * 2) / around;
+  for (let step = 0; step <= around; step += 1) {
+    const angle = step * stepAngle;
+    cosStep[step] = Math.cos(angle);
+    sinStep[step] = Math.sin(angle);
+  }
   const positions: number[] = [];
   const normals: number[] = [];
-  const at = (r: number, y: number, step: number) => {
-    const angle = (step / around) * Math.PI * 2;
-    return [Math.cos(angle) * r, y, Math.sin(angle) * r * stretch] as const;
+  const pushVertex = (x: number, y: number, z: number, nx: number, ny: number, nz: number) => {
+    positions.push(x, y, z);
+    normals.push(nx, ny, nz);
   };
-  const normalAt = (s: number, step: number) => {
-    // The side's normal in the section, turned round and taken through the stretch along z.
-    const tangent = sectionTangent(section, Math.min(1 - 1e-6, Math.max(1e-6, s)));
-    const angle = (step / around) * Math.PI * 2;
-    const vector = new THREE.Vector3(Math.cos(angle) * tangent.y, -tangent.r, (Math.sin(angle) * tangent.y) / Math.max(0.001, stretch)).normalize();
-    return [vector.x, vector.y, vector.z] as const;
+  const sideNormal = (cos: number, sin: number, ty: number, tr: number, out: [number, number, number]) => {
+    const nx = cos * ty;
+    const ny = -tr;
+    const nz = sin * ty * invStretch;
+    const len = Math.sqrt(nx * nx + ny * ny + nz * nz);
+    if (len > 0) {
+      const inv = 1 / len;
+      out[0] = nx * inv;
+      out[1] = ny * inv;
+      out[2] = nz * inv;
+    } else {
+      out[0] = 0;
+      out[1] = 0;
+      out[2] = 0;
+    }
   };
-  const push = (point: readonly number[], normal: readonly number[]) => {
-    positions.push(...point);
-    normals.push(...normal);
-  };
+  const na: [number, number, number] = [0, 0, 0];
+  const nb: [number, number, number] = [0, 0, 0];
+  const nc: [number, number, number] = [0, 0, 0];
+  const nd: [number, number, number] = [0, 0, 0];
+  let p0 = sectionPoint(section, 0);
+  let t0 = sectionTangent(section, 1e-6);
   for (let ring = 0; ring < rings; ring += 1) {
-    const s0 = ring / rings;
     const s1 = (ring + 1) / rings;
-    const p0 = sectionPoint(section, s0);
     const p1 = sectionPoint(section, s1);
+    const t1 = sectionTangent(section, Math.min(1 - 1e-6, Math.max(1e-6, s1)));
+    const r0 = p0.r;
+    const y0 = p0.y;
+    const r0s = r0 * stretch;
+    const r1 = p1.r;
+    const y1 = p1.y;
+    const r1s = r1 * stretch;
+    const has0 = r0 > 1e-9;
+    const has1 = r1 > 1e-9;
     for (let step = 0; step < around; step += 1) {
-      const a = at(p0.r, p0.y, step);
-      const b = at(p0.r, p0.y, step + 1);
-      const c = at(p1.r, p1.y, step + 1);
-      const d = at(p1.r, p1.y, step);
-      if (p0.r > 1e-9) {
-        push(a, normalAt(s0, step));
-        push(c, normalAt(s1, step + 1));
-        push(b, normalAt(s0, step + 1));
+      const c0 = cosStep[step];
+      const s0v = sinStep[step];
+      const c1 = cosStep[step + 1];
+      const s1v = sinStep[step + 1];
+      const ax = c0 * r0, az = s0v * r0s;
+      const bx = c1 * r0, bz = s1v * r0s;
+      const cx = c1 * r1, cz = s1v * r1s;
+      const dx = c0 * r1, dz = s0v * r1s;
+      sideNormal(c0, s0v, t0.y, t0.r, na);
+      sideNormal(c1, s1v, t1.y, t1.r, nc);
+      if (has0) {
+        sideNormal(c1, s1v, t0.y, t0.r, nb);
+        pushVertex(ax, y0, az, na[0], na[1], na[2]);
+        pushVertex(cx, y1, cz, nc[0], nc[1], nc[2]);
+        pushVertex(bx, y0, bz, nb[0], nb[1], nb[2]);
       }
-      if (p1.r > 1e-9) {
-        push(a, normalAt(s0, step));
-        push(d, normalAt(s1, step));
-        push(c, normalAt(s1, step + 1));
+      if (has1) {
+        sideNormal(c0, s0v, t1.y, t1.r, nd);
+        pushVertex(ax, y0, az, na[0], na[1], na[2]);
+        pushVertex(dx, y1, dz, nd[0], nd[1], nd[2]);
+        pushVertex(cx, y1, cz, nc[0], nc[1], nc[2]);
       }
     }
+    p0 = p1;
+    t0 = t1;
   }
+  const baseR = section.base;
+  const baseRs = baseR * stretch;
+  const topR = section.top;
+  const topRs = topR * stretch;
+  const topH = section.height;
   for (let step = 0; step < around; step += 1) {
-    push([0, 0, 0], [0, -1, 0]);
-    push(at(section.base, 0, step), [0, -1, 0]);
-    push(at(section.base, 0, step + 1), [0, -1, 0]);
-    if (section.top > 1e-9) {
-      push([0, section.height, 0], [0, 1, 0]);
-      push(at(section.top, section.height, step + 1), [0, 1, 0]);
-      push(at(section.top, section.height, step), [0, 1, 0]);
+    const c0 = cosStep[step];
+    const s0v = sinStep[step];
+    const c1 = cosStep[step + 1];
+    const s1v = sinStep[step + 1];
+    pushVertex(0, 0, 0, 0, -1, 0);
+    pushVertex(c0 * baseR, 0, s0v * baseRs, 0, -1, 0);
+    pushVertex(c1 * baseR, 0, s1v * baseRs, 0, -1, 0);
+    if (topR > 1e-9) {
+      pushVertex(0, topH, 0, 0, 1, 0);
+      pushVertex(c1 * topR, topH, s1v * topRs, 0, 1, 0);
+      pushVertex(c0 * topR, topH, s0v * topRs, 0, 1, 0);
     }
   }
   const geometry = new THREE.BufferGeometry();
