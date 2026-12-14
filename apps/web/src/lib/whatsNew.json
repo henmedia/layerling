@@ -9,10 +9,12 @@
         },
         "title": {
           "en": "Second key ring on name tags",
+          "da": "Andet nøgleringshul på navneskilte",
           "de": "Zweiter Schlüsselring am Namensschild"
         },
         "body": {
           "en": "A name tag can now have a second key ring tab and hole for hanging it from both ends. Switch on Second key ring under the key ring settings to place it on the opposite side, with its own hole size and position along the edge.",
+          "da": "Et navneskilt kan nu have en anden nøgleringsflig og et andet hul, så det kan hænges op i begge ender. Slå \"Andet nøgleringshul\" til under indstillingerne for nøgleringshullet, så den lægger sig på den modsatte side med sin egen huldiameter og sin egen placering langs siden.",
           "de": "Ein Namensschild kann jetzt eine zweite Schlüsselring-Lasche mit Loch tragen, um es an beiden Enden aufzuhängen. Schalte unter den Schlüsselring-Einstellungen Zweiter Schlüsselring ein, um es auf der gegenüberliegenden Seite mit eigener Lochgröße und Position entlang der Kante zu setzen."
         }
       },
@@ -23,10 +25,12 @@
         },
         "title": {
           "en": "Number keys 1 to 8 follow the Draw group",
+          "da": "Taltastene 1 til 8 følger gruppen Tegn",
           "de": "Zifferntasten 1 bis 8 folgen der Gruppe Zeichnen"
         },
         "body": {
           "en": "In sketch mode the number keys now go along the Draw group from left to right: 1 Line, 2 Arc, 3 Bezier Curve, 4 Smooth Curve, 5 Freehand, and 6, 7 and 8 switch Construction line, Line from the middle and Split Bezier handles on and off.\n\nBezier Curve and Smooth Curve moved one key on, and Add or Remove Points has no number any more; you can put it on a key of your own in the keyboard shortcuts window.",
+          "da": "I skitsetilstanden følger taltastene nu gruppen Tegn fra venstre mod højre: 1 Linje, 2 Bue, 3 Bezier-kurve, 4 Glat kurve, 5 Frihånd, og 6, 7 og 8 slår Konstruktionslinje, Linje fra midten og Del Bézier-håndtag til og fra.\n\nBezier-kurve og Glat kurve er rykket én tast frem, og Tilføj eller fjern punkter har ikke længere nogen tal; du kan give den en tast af dine egne i vinduet med tastaturgenveje.",
           "de": "Im Skizzenmodus gehen die Zifferntasten jetzt die Gruppe Zeichnen von links nach rechts entlang: 1 Linie, 2 Bogen, 3 Bézier-Kurve, 4 Weiche Kurve, 5 Freihand, und 6, 7 und 8 schalten Hilfslinie, Linie von der Mitte und Bézier-Griffe trennen ein und aus.\n\nBézier-Kurve und Weiche Kurve sind dafür eine Taste weitergerückt, und Punkte setzen oder entfernen hat keine Ziffer mehr; du kannst es im Fenster der Tastenkürzel auf eine eigene Taste legen."
         }
       },
@@ -37,10 +41,12 @@
         },
         "title": {
           "en": "Mirror arrows in the colours of the axes",
+          "da": "Spejlpilene i aksernes farver",
           "de": "Spiegelpfeile in den Farben der Achsen"
         },
         "body": {
           "en": "The arrows of the Mirror tool and their dashed lines now have the colours of the axes: red for left/right, green for front/back and blue for top/bottom. Seen at a slant, up/down and front/back no longer look alike.",
+          "da": "Pileene i Spejl og deres stiplede linjer har nu aksernes farver: rød for venstre/højre, grøn for for/bag og blå for op/ned. Set fra siden ligner op/ned og for/bag ikke længere hinanden.",
           "de": "Die Pfeile des Spiegeln-Werkzeugs und ihre gestrichelten Linien haben jetzt die Farben der Achsen: rot für links/rechts, grün für vorne/hinten und blau für oben/unten. Von schräg gesehen sehen oben/unten und vorne/hinten nicht mehr gleich aus."
         }
       },
@@ -52,11 +58,13 @@
         },
         "title": {
           "en": "Gridfinity: Square shelf corners, and a message when labels lose their text or slot",
+          "da": "Gridfinity: skarpe hjørner på listerne, og en besked når etiketter mister deres tekst eller slids",
           "de": "Gridfinity: „Eckig“ für die Ecken der Leiste und eine Meldung, wenn Etiketten ihren Text oder Schlitz verlieren",
           "ar": "Gridfinity: زوايا رف حادة، ورسالة عندما تفقد الملصقات نصها أو فتحتها"
         },
         "body": {
           "en": "Shelf corners has a third choice, Square, beside Round and Chamfer: the corners stay sharp and the size row goes away.\n\nA label whose text is too long for capitals of 3 mm used to come out blank without a word. Add labels, and a change the labels follow, now say how many labels were made without their text. Letter size is now called Letter size (0 = automatic): at 0 the letters are as large as the label lets them.\n\nA bin under 3 units has no label shelves: a note under Units high says so while shelves are set, and labels laid out before stay as they were, with a message saying why.",
+          "da": "Listens hjørner har nu et tredje valg, Skarp, ved siden af Rund og Fas: hjørnerne bliver skarpe, og rækken med størrelsen forsvinder.\n\nEn etiket, hvis tekst er for lang til store bogstaver på 3 mm, kom før ud tom uden et ord. Både efter Tilføj etiketter og efter en ændring af de etiketter, der følger, siger de nu, hvor mange etiketter der blev lavet uden tekst. Bogstavstørrelse hedder nu \"Bogstavstørrelse (0 = automatisk)\": ved 0 er bogstaverne så store som etiketten tillader.\n\nEn bakke under 3 enheder høj har ingen etiketlister: en note under Højdeenheder siger det, mens listerne sættes, og etiketter, der var lagt ud i forvejen, bliver, som de var, med en besked om hvorfor.",
           "de": "Unter „Ecken der Leiste“ gibt es neben „Rund“ und „Fase“ eine dritte Wahl, „Eckig“: Die Ecken bleiben scharf, und die Zeile für die Größe verschwindet.\n\nEin Etikett, dessen Text zu lang für Großbuchstaben von 3 mm ist, kam bisher kommentarlos leer heraus. Nach „Etiketten anlegen“ und nach einer Änderung, der die Etiketten folgen, sagt jetzt eine Meldung, wie viele Etiketten ohne ihren Text angelegt wurden. „Buchstabengröße“ heißt jetzt „Buchstabengröße (0 = automatisch)“: Bei 0 werden die Buchstaben so groß, wie das Etikett es zulässt.\n\nEin Behälter unter 3 Einheiten hat keine Etikettenleisten: Solange Leisten eingestellt sind, sagt das ein Hinweis unter der Zeile „Einheiten hoch“, und schon angelegte Etiketten bleiben, wie sie waren, mit einer Meldung, die den Grund nennt.",
           "ar": "صار لـ«زوايا الرف» خيار ثالث هو «حادة» إلى جانب «مستديرة» و«شطف»: تبقى الزوايا حادة ويختفي سطر الحجم.\n\nكان الملصق الذي نصه أطول من أن تكون أحرفه الكبيرة بارتفاع 3 مم يخرج فارغًا دون أي إشارة. والآن يذكر «إضافة ملصقات»، وكل تغيير تتبعه الملصقات، عدد الملصقات التي صُنعت بلا نصها. وصار اسم «حجم الحرف» الآن «حجم الحرف (0 = تلقائي)»: عند 0 تكون الأحرف بأكبر ما يسمح به الملصق.\n\nالعلبة التي يقل ارتفاعها عن 3 وحدات ليس فيها رفوف ملصقات: تقول ذلك ملاحظة تحت «وحدات الارتفاع» ما دامت الرفوف مضبوطة، وتبقى الملصقات الموضوعة من قبل كما كانت، مع رسالة تذكر السبب."
         },
@@ -71,10 +79,12 @@
         },
         "title": {
           "en": "Nordic Board: choose the screw size",
+          "da": "Nordic Board: vælg skruestørrelsen",
           "de": "Nordic Board: Schraubengröße wählen"
         },
         "body": {
           "en": "A large board or heavy things want a larger wood screw than the 4 mm one the screw holes were made for. The new setting Screw size takes 3 to 6 mm: the hole is 0.5 mm wider than the screw, and the countersink at the front takes a flat head twice the screw's diameter plus 1 mm.",
+          "da": "En stor tavle eller tunge ting skal have en større træskrue end den 4 mm, skruehullerne er lavet til. Den nye indstilling Skruestørrelse tager 3 til 6 mm: hullet er 0,5 mm bredere end skruen, og forsænkningen foran tager et fladt hoved med dobbelt så stor diameter som skruen plus 1 mm.",
           "de": "Ein großes Brett oder schwere Dinge brauchen eine größere Holzschraube als die 4 mm, für die die Schraublöcher gemacht waren. Die neue Einstellung Schraubengröße nimmt 3 bis 6 mm: Das Loch ist 0,5 mm weiter als die Schraube, und die Senkung vorn nimmt einen Flachkopf mit dem doppelten Durchmesser der Schraube plus 1 mm."
         }
       }
