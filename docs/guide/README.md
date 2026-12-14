@@ -48,7 +48,7 @@ language. A scene builds its situation through the MCP bridge and the real butto
 
 ```
 npm run dev -- -p 3010
-npm run guide:images                                  # everything, every language that has pictures of its own
+npm run guide:images                                  # every scene in de and en (--lang de,en by default; pass --lang <code> for another language)
 node scripts/guide-screenshots.mjs --only fillet-tool --lang de
 ```
 
@@ -56,4 +56,4 @@ Do not edit source files while the run is going; the editor reloads and the scen
 before each release so the guide shows the current interface.
 
 A new picture needs a scene in `guide-scenes.mjs` that calls `ctx.shot("<name>")`. Scenes find buttons through
-`ctx.t("<message key>")`, so they work in both languages.
+`ctx.t("<message key>")`, so they work across languages.

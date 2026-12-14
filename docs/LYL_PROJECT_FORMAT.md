@@ -24,23 +24,24 @@ project.lyl
 
 `project.json` contains these top-level sections:
 
-- `schema`, `formatVersion`, `minimumReaderVersion`, and `createdWithVersion`
+- `schema`, `formatVersion`, `minimumReaderVersion`, `createdWithVersion`, and `sceneStateId`
 - `metadata`: project name, source project ID, units, timestamps, and the design's description from the start page when it has one (`description`, optional; older readers pass over it)
 - `assets`: path, type, byte length, SHA-256, source format, and media type
-- `states`: explicit root node IDs and editable object graphs for the active scene and undo/redo states
-- `history`: ordered state references, selection per state, the time each state was recorded (`recordedAt`, ISO 8601, optional - older packages carry none), for a step that changed the build plates together with the bodies the plate names before and after it (`plates: { before, after }`, optional - a step without it leaves the plates, as in older packages), and current undo/redo index
+- `fonts`: embedded custom font glyph subsets (up to 64 fonts, optional; see below)
+- `states`: explicit root node IDs, editable object graphs, and per-state notes (`notes`, optional) for the active scene and undo/redo states
+- `history`: ordered state references, selection and workplane (`workplane`, optional) per state, the time each state was recorded (`recordedAt`, ISO 8601, optional - older packages carry none), for a step that changed the build plates or their layout together with the bodies the plate state before and after it (`plates: { before, after, layoutBefore?, layoutAfter? }`, optional - a step without it leaves the plates, as in older packages), and current undo/redo index
 - `sketches`: sketch/extrusion indexes
-- `features`: supported group, subtraction, intersection, mirror, sketch-extrusion, sketch-revolve, sketch-sweep, fillet, chamfer, and delete-face operations used by the active project
+- `features`: supported group, subtraction, intersection, mirror, sketch-extrusion, sketch-revolve, sketch-sweep, fillet, chamfer, chamfillet, shell, offset, and delete-face operations used by the active project
 - `groups`: explicit parent/member references and operation type
 - `workplanes`: base and selected offset workplanes
 - `exactCad`: objects with exact B-Rep or imported STEP sources
-- `editor`: workspace dimensions, units, snap grid, and selected workplane elevation
+- `editor`: workspace dimensions, units, snap grid, selected workplane elevation, active placement workplanes (`placementWorkplane`, `sketchPlacementWorkplane`), drawing metadata (`drawingInfo`), framing squares (`cornerRulers`), and optional view/measurement state (see below)
 
 `thumbnail.png` is a PNG of the design as the card on the start page shows it, all its bodies framed from the side the view looked from, at most 512 × 320 pixels. It is there for other programs, a file manager or a library of models, to show the design without building it; layerling writes it when it saves or downloads a design, or puts one on the server, and does not read it. It is not listed in `project.json` and has no hash there. A file written by an older version, through an AI agent while the view has no size, or from the start page's backup has none.
 
 Object nodes keep stable layerling object IDs. Groups refer to child node IDs instead of array positions. Fillet/chamfer history refers to explicit “before” nodes. Feature dependencies are explicit and checked for cycles.
 
-Large object data lives in `assets/` and is referenced by content hash, never repeated per state. Imported and baked meshes use `importedMesh.meshAssetId`, exact CAD uses `cadBrepAssetId`, and the display edges of a CAD object use `cadDisplayEdgesAssetId` (`SKFEDG1` little-endian binary: an 8-byte magic, the edge count, the total coordinate count, one 32-bit length per edge, then the coordinates as doubles). Undo states that share an object therefore share one stored copy of its geometry, which keeps autosave proportional to what actually changed rather than to the whole history.
+Large object data lives in `assets/` and is referenced by content hash, never repeated per state. Imported and baked meshes use `importedMesh.meshAssetId` (`LYLMSH1` little-endian binary), exact CAD uses `cadBrepAssetId`, and the display edges of a CAD object use `cadDisplayEdgesAssetId` (`LYLEDG1` little-endian binary: an 8-byte magic, the edge count, the total coordinate count, one 32-bit length per edge, then the coordinates as doubles). Undo states that share an object therefore share one stored copy of its geometry, which keeps autosave proportional to what actually changed rather than to the whole history.
 
 ## Version 3: attachments
 
@@ -104,7 +105,7 @@ layerling inspects ZIP metadata before expansion and validates the entire projec
 
 Opening a valid project file creates a new local project. It does not overwrite the project that is currently open. The imported project is then saved through the existing dashboard, thumbnail, IndexedDB, history, and editor lifecycle.
 
-The attachments are checked as well: every attachment asset must be of an allowed type and be what its type says (UTF-8 text for `.md` and `.txt`, the right first bytes for a picture or a PDF), carried by the package's version, the list must refer only to attachment assets and keep to its limits, and its names must be usable and different. Current safety limits are 512 MB compressed, 1 GB expanded, 256 MB per asset, 64 MB for `project.json`, 4,096 archive entries, 100,000 object nodes per state, and 5,001 distinct states. The live editor retains at most 5,000 history entries and 64 MB of serialized history, so Unlimited means all history currently available inside those safety limits.
+The attachments are checked as well: every attachment asset must be of an allowed type and be what its type says (UTF-8 text for `.md` and `.txt`, the right first bytes for a picture or a PDF), carried by the package's version, the list must refer only to attachment assets and keep to its limits, and its names must be usable and different. Current safety limits are 512 MB compressed, 1 GB expanded, 256 MB per asset, 64 MB for `project.json`, 4,096 archive entries, 100,000 object nodes per state, and 5,001 distinct states. The live editor retains at most 5,000 history entries, and packing trims stored history steps when needed to stay within the 64 MB `project.json` limit, so Unlimited means all history currently available inside those safety limits.
 
 ## Files from before the rename
 
