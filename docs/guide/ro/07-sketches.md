@@ -74,7 +74,7 @@ Mărește pentru detalii fine: cu cât te uiți mai de aproape, cu atât linia u
 > Traseul nu respectă grila de fixare, ca să urmeze mâna ta. Un punct pe care îl tragi apoi se fixează totuși pe ea, dacă {{ui:inspector.snapGrid}} nu este dezactivat.
 :::
 
-> Cifrele aleg o unealtă cât timp nu se desenează nicio linie; când se desenează una, ele reprezintă lungimea ei (vezi mai jos). Cu {{ui:sketch.select}} și linii sau puncte selectate, aceleași taste le modifică pe acestea: [[1]] face liniile drepte și punctele colțuri, [[2]] transformă liniile în curbe, iar [[3]] face punctele netede. Fără nimic selectat, ele aleg unealta ca înainte.
+> Cât timp nu se desenează nicio linie, [[1]] până la [[5]] aleg o unealtă de desen, iar [[6]] până la [[8]] pornesc și opresc {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} și {{ui:sketch.bezierSplit}}; cât timp se desenează o linie, cifrele îi tastează lungimea (vezi mai jos). Cu {{ui:sketch.select}} și linii sau puncte selectate, [[1]] până la [[3]] le modifică în schimb: [[1]] face liniile drepte și punctele colțuri, [[2]] transformă liniile în curbe, iar [[3]] face punctele netede. Fără nimic selectat, ele aleg unealta ca înainte.
 
 > În timp ce o linie, o curbă sau un arc este în curs de desenare, tastele săgeți mută următorul punct cu un pas de grilă ([[Shift]] pentru un pas mai mare, [[Alt]] pentru un pas fin), afișând previzualizarea, lungimea și unghiul ca de obicei; [[Enter]] plasează punctul acolo, iar mișcarea mouse-ului redă controlul indicatorului.
 
@@ -201,8 +201,8 @@ Fără nimic selectat, fă dublu clic pe un loc gol ca să-l glisezi în mijlocu
 ::: Cote
 Fă clic pe o linie sau pe un punct.
 => Schița arată lungimea liniei sau, pentru un punct, lungimile liniilor care se întâlnesc acolo.
-{{ui:sketch.showMeasurements}} din bara de unelte a schiței ascunde și arată aceste cote când te încurcă, de exemplu în timp ce modelezi curbe. Cu cursorul oprit pe un punct, o mică etichetă de lângă el arată X și Y ale punctului, în mm față de originea schiței, și îl urmează cât timp este tras; butonul ascunde și această etichetă.
-{{ui:camera.tapeTools}} din bara de unelte a schiței măsoară distanța dintre două puncte; funcționează în continuare cu cotele ascunse.
+{{ui:sketch.showMeasurements}} din bara de vizualizare din stânga ascunde și arată aceste cote când te încurcă, de exemplu în timp ce modelezi curbe. Cu cursorul oprit pe un punct, o mică etichetă de lângă el arată X și Y ale punctului, în mm față de originea schiței, și îl urmează cât timp este tras; butonul ascunde și această etichetă.
+{{ui:camera.tapeTools}} din bara de vizualizare din stânga măsoară distanța dintre două puncte; funcționează în continuare cu cotele ascunse.
 :::
 
 ![Un contur în formă de L. La punctul de colț selectat, sus în stânga, sunt afișate în milimetri lungimile celor două linii și, în grade, unghiul dintre ele.](shot:sketch-outline)
@@ -241,7 +241,7 @@ Un punct blocat rămâne unde este, iar o valoare tastată lucrează în jurul l
 
 Mutarea unui punct modifică trei unghiuri: la punctul însuși și la cele două colțuri vecine de la capetele îndepărtate ale liniilor lui. De aceea layerling le arată și pe aceste două, iar fiecare poate fi apăsat și tastat. Astfel poți seta, de exemplu, colțul din stânga jos la 75,5° în timp ce punctul din stânga sus, care se mută pentru el, este selectat. Poți calcula și aici, de exemplu „90-14.5”.
 
-Un colț nu arată unghi acolo unde se întâlnește cu o curbă sau unde se întâlnesc mai mult de două linii. Butonul {{ui:sketch.showMeasurements}} din bara de unelte a schiței ascunde unghiul împreună cu lungimile.
+Un colț nu arată unghi acolo unde se întâlnește cu o curbă sau unde se întâlnesc mai mult de două linii. Butonul {{ui:sketch.showMeasurements}} din bara de vizualizare din stânga ascunde unghiul împreună cu lungimile.
 
 ## Rotunjirea sau teșirea colțurilor
 
@@ -380,6 +380,8 @@ Copacul de lângă o casă, o siluetă în fața unui fundal aglomerat – acolo
 | [[Shift]] | la desenare: fixează linia în pași de 15°; la tragere: păstrează mișcarea pe o singură axă |
 | [[Alt]] | la setarea sau tragerea unui punct: doar pe grilă, fără fixare pe colțuri și mijloace |
 | digit, [[<]], [[Tab]], [[Enter]] | la desenare: tastează și setează lungimea și unghiul următoarei linii |
+| [[1]] până la [[5]] | când nu desenezi: alege {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} sau {{ui:sketch.freehand}}; cu {{ui:sketch.select}} și o selecție, [[1]]–[[3]] fac drept/colț, curbă sau neted |
+| [[6]], [[7]], [[8]] | când nu desenezi: comută {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} și {{ui:sketch.bezierSplit}} |
 | [[R]] | rotește schița închisă cu 45° |
 | [[Ctrl]]+[[L]] | blochează sau deblochează conturul selectat sau imaginea-șablon |
 | [[N]] | plasează o notiță: următorul clic o pune pe schiță |

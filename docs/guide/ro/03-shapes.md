@@ -414,10 +414,10 @@ Exemplu (scara N): 12 × 8 mm cu o ramă de 0,8 mm, balustrade pe toate cele pat
 
 {{ui:shape.pipeClamp}} cuprinde o țeavă sau o tijă și se strânge cu șurub și piuliță. Îl găsești la {{ui:library.section.connections}}. Stă culcat așa cum se imprimă, cu axa țevii verticală și șurubul orizontal.
 
+- {{ui:pipeClamp.parts}} comută între {{ui:pipeClamp.onePiece}} și {{ui:pipeClamp.twoHalves}} (două fante opuse și două șuruburi). {{ui:pipeClamp.strap}} creează un semi-inel cu două urechi plate de perete, găuri străpunse și locaș opțional pentru capul șurubului (fără locaș de piuliță, doar pentru o țeavă). Activează {{ui:pipeClamp.singleEar}} pentru o brățară cu o singură gaură și ureche pe o singură parte.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} și {{ui:pipeClamp.wall}} stabilesc inelul; {{ui:pipeClamp.widthAlongPipe}} este înălțimea.
 - {{ui:pipeClamp.gap}} este fanta strânsă de șurub, iar {{ui:pipeClamp.screwSize}} alege gaura, adâncitura și locașul piuliței de la M3 la M8.
-- {{ui:pipeClamp.sinkHead}} și {{ui:pipeClamp.nutPocket}} pot fi oprite separat.
-- {{ui:pipeClamp.parts}} comută între {{ui:pipeClamp.onePiece}} și {{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} creează un semi-inel cu două urechi plate de perete, găuri străpunse și locaș opțional pentru capul șurubului (fără locaș de piuliță, doar pentru o țeavă). Activează {{ui:pipeClamp.singleEar}} pentru o brățară cu o singură gaură și ureche pe o singură parte.
+- {{ui:pipeClamp.sinkHead}} și {{ui:pipeClamp.nutPocket}} pot fi oprite separat pentru o gaură simplă pe acea parte.
 - {{ui:pipeClamp.diameter2}} peste 0 adaugă lângă primul un al doilea inel, cu diametru propriu, pentru două țevi una lângă alta: dintr-o bucată fiecare inel are la capătul său propria fantă și propriul șurub, în două jumătăți o fantă trece prin ambele inele și la fiecare capăt este un șurub. {{ui:pipeClamp.screwRows}} pune mai multe șuruburi unul lângă altul pe un colier lat; lățimea crește pentru a le face loc.
 
-Rândul de sub {{ui:pipeClamp.parts}} îți spune ce șurub (ISO 4762) și piuliță să cumperi.
+Rândul de sub {{ui:pipeClamp.parts}} îți spune ce șurub (ISO 4762) și piuliță să cumperi. {{ui:pipeClamp.widthAlongPipe}} se oprește la cea mai mică lățime în care încap capul șurubului sau locașul piuliței, indicată sub câmp, astfel încât corpul să rămână închis.

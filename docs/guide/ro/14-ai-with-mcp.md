@@ -79,7 +79,7 @@ Instrucțiunile detaliate pentru fiecare client se găsesc în [README-ul de pe 
 
 O copie pe care o găzduiești tu poate lăsa un client IA să conducă, prin rețea, editoarele ei deschise. Este oprită implicit, pentru că oricine poate conduce puntea poate citi și schimba proiectele deschise. Pe server, setează `LAYERLING_MCP_REMOTE` la `true` și `LAYERLING_MCP_TOKEN` la un secret de cel puțin 16 caractere (pentru imaginea Docker în `environment:` din fișierul compose; nu e nevoie de reconstruire). Deschide o filă de editor a acelei copii și ține-o deschisă, apoi dă clientului MCP adresa și același token: `LAYERLING_URL=http://nas:3000` și `LAYERLING_MCP_TOKEN=<the token>`.
 
-Doar un client cu token poate lista sau conduce editoarele. Paginile editorului nu au nevoie de unul, dar contează doar sub o adresă sau un nume pe care îl poate folosi numai propria ta rețea (o adresă IP, un nume fără punct sau unul care se termină în `.local` sau `.lan`); un domeniu real în spatele unui reverse proxy se trece în `LAYERLING_MCP_ALLOWED_HOSTS`. Folosește-l într-o rețea de încredere și HTTPS dincolo de ea. README-ul conține detaliile.
+Doar un client cu token poate lista sau conduce editoarele. Paginile editorului nu au nevoie de unul, dar contează doar sub o adresă sau un nume pe care îl poate folosi numai propria ta rețea (o adresă IP, un nume fără punct sau unul care se termină în `.local`, `.lan`, `.home`, `.internal`, `.localdomain`, `.home.arpa` sau `.localhost`); un domeniu real în spatele unui reverse proxy se trece în `LAYERLING_MCP_ALLOWED_HOSTS`. Folosește-l într-o rețea de încredere și HTTPS dincolo de ea. README-ul conține detaliile.
 
 ## Ce poate face IA
 
@@ -112,10 +112,10 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_magnet_pocket` | decupează o cavitate pentru un magnet rotund (de la 2 × 1 până la 12 × 3 mm sau o dimensiune proprie), cu un puț de adeziv mai îngust dedesubt, într-o față plată sau în peretele exterior al unui cilindru sau tub, după aceeași verificare, și aceeași cavitate în față, în piesa care se întâlnește cu fața de acolo; fiecare rămâne o gaură grupată cu piesa ei |
 | `layerling_sweep_sketch` | trage o secțiune transversală dreptunghiulară sau rotundă de-a lungul unui traseu de puncte ca un corp exact; un traseu închis face un inel |
 | `layerling_push_face` | împinge în afară o față plată sau decupează o cavitate în ea, ori mai multe fețe ale unui corp deodată (`targetFaces`), cu un retragere de la muchie și o rază de colț; partea nouă este un corp din schiță grupat cu corpul, sau un corp liber de sine stătător cu `separate` |
-| `layerling_paint` | vopsește părți ale unui corp în culori proprii pentru printarea în mai multe culori (Paint): umple o față până la muchiile ei ascuțite, o pată rotundă sau un lasou desenat într-o vedere plată; șterge, golește; se salvează cu corpul și se scrie într-un 3MF ca fețe vopsite |
+| `layerling_paint` | vopsește părți ale unui corp în culori proprii pentru printarea în mai multe culori (Paint): umple o față până la muchiile ei ascuțite, o pată rotundă, o trăsătură de pensulă de-a lungul unui traseu, o bandă orizontală la o înălțime, un lasou desenat într-o vedere plată sau umple mici goluri rătăcite; șterge, golește; se salvează cu corpul și se scrie într-un 3MF ca fețe vopsite |
 | `layerling_support_rib` | pune o nervură subțire de sprijin sub fața inferioară a unei piese printate înclinat pe o muchie, cu punți înalte de un strat (Support rib) |
 | `layerling_stencil_bridges` | ține părțile unei plăci cu text decupat care ar cădea, cu punți grupate cu placa, cât de late și de înalte sunt setate (Stencil bridges) |
-| `layerling_mate_faces` | aduce o față a unui obiect lângă o față a altuia, față în față sau la același nivel, ori pune două fețe rotunde pe aceeași axă |
+| `layerling_mate_faces` | aduce o față a unui obiect lângă o față a altuia, față în față sau la același nivel, pune două fețe rotunde pe aceeași axă, ori mută un punct (sau până la trei perechi de puncte) pe puncte țintă |
 | `layerling_open_group` | deschide un grup ca părțile lui să poată fi modificate una câte una, și un grup dintr-unul deschis |
 | `layerling_close_group` | îl închide la loc („Done”) sau anulează |
 | `layerling_add_to_group` | pune obiecte libere într-un grup fără să-l deschidă |
@@ -126,7 +126,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_intersect_objects` | păstrează doar ce au obiectele în comun (Intersection) |
 | `layerling_hull_objects` | înfășoară obiectele într-un singur corp convex, ca și cum ar fi învelite în folie (Hull) |
 | `layerling_cookie_cutter` | face o tăietoare de biscuiți din obiecte: un perete cu muchie tăietoare și un guler în jurul conturului oglindit (Cookie cutter) |
-| `layerling_flexi_joints` | taie un corp plat în zale cu articulații printate pe loc, care se mișcă în lateral (Flexi joints) |
+| `layerling_flexi_joints` | taie un corp plat în zale cu articulații printate pe loc, care se mișcă în lateral sau se pliază în sus și în jos (Flexi joints) |
 | `layerling_make_lid` | face un capac pentru un corp deschis în partea de sus: introdus, peste margine sau plat, cu potrivirea pe care o alegi și cu magneți dacă vrei (Lid) |
 | `layerling_make_mold` | face o matriță sau o ștanță dintr-un model: o matriță în două părți pentru turnare (și în patru părți, turnată prin linia de îmbinare, cu o gaură pentru fitil), o cutie de turnare pentru silicon, o matriță-piele din silicon cu carcasa ei, o matriță cu miez pentru un vas, două carcase în care se toarnă jumătățile unei matrițe, o matriță deschisă sau un poanson și o matriță pentru tablă; răspunde cu ce trebuie amestecat (Mold & die) |
 | `layerling_make_cable_channel` | trece un canal rotund pentru un cablu prin corp, de la o intrare la o ieșire, găsindu-și singur drumul cu curbe line (Cable channel) |
