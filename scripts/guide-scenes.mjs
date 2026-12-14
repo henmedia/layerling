@@ -741,3 +741,43 @@ scenes["editor-silver"] = async (ctx) => {
   await ctx.shot("editor-silver");
   await ctx.evaluate(`localStorage.setItem("layerling.theme", "light"); true`);
 };
+
+// Chapter 8: the text settings, a name tag on two lines on a plate, and the QR code window.
+scenes["text-settings"] = async (ctx) => {
+  await freshEditor(ctx);
+  const text = await create(ctx, { kind: "text", x: 0, z: 0, height: 3, text: "layerling", color: ORANGE });
+  await select(ctx, [text]);
+  await ctx.wait(1500);
+  await ctx.reveal(ctx.t("prop.font"));
+  await quiet(ctx, 1500);
+  await ctx.shot("text-settings");
+};
+
+scenes["name-tag-plate"] = async (ctx) => {
+  await freshEditor(ctx);
+  const text = await create(ctx, { kind: "text", x: 0, z: 0, height: 2, text: "Anna Maria", color: "#ffffff" });
+  await ctx.mcp("layer_text", { id: text, keyring: true });
+  await ctx.wait(2500);
+  const tag = (await ctx.mcp("get_scene")).shapes?.[0]?.id;
+  await select(ctx, [tag]);
+  await ctx.wait(1500);
+  await ctx.click(ctx.t("nameTag.twoLines"));
+  await ctx.wait(1500);
+  await ctx.click(ctx.t("nameTag.plate"));
+  await ctx.wait(2500);
+  await ctx.reveal(ctx.t("nameTag.plate"));
+  await quiet(ctx, 1500);
+  await ctx.shot("name-tag-plate");
+};
+
+scenes["qr-code"] = async (ctx) => {
+  await freshEditor(ctx);
+  await ctx.clickSelector(".shape-menu-trigger");
+  await ctx.wait(1000);
+  await ctx.click(ctx.t("shape.qrCode"));
+  await ctx.wait(1500);
+  // The one text area of the QR window, found without its label (a label can be set out differently in a language).
+  await ctx.evaluate(`(() => { const area = document.querySelector("textarea"); if (!area) return false; area.focus(); const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set; setter.call(area, "https://layerling.com"); area.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
+  await ctx.wait(2000);
+  await ctx.shot("qr-code");
+};
