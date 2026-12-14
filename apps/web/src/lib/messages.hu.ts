@@ -6884,7 +6884,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "edge.emptyResult": "A CAD-mag üres élműveletet adott vissza.",
   "edge.radius": "Sugár",
   "edge.variableRadius": "Változó sugár",
-  "edge.concave": "Concave (scoop out)",
+  "edge.concave": "Homorú (kivájás)",
   "edge.concaveHint": "A lekerekítés helyett negyedkör alakú mélyedést vág ki minden élből, mint egy doboz kivájt sarkai. Egyenes és ívelt éleknél is, például egy lyuk peremén.",
   "edge.revertConcaveOne": "Homorú lekerekítés ({size} mm, 1 él)",
   "edge.revertConcaveMany": "Homorú lekerekítés ({size} mm, {count} él)",
