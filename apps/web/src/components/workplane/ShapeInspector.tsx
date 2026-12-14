@@ -146,6 +146,7 @@ import {
   DEFAULT_STAR_OUTER_FILLET,
   DEFAULT_STAR_POINTS,
   DEFAULT_STAR_QUALITY,
+  MAX_STAR_FILLET,
   MIN_STAR_QUALITY,
   MAX_STAR_QUALITY,
   normalizeStarQuality,
@@ -191,7 +192,7 @@ import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
 import { MAX_VESA_HOLE, MAX_VESA_THICKNESS, MIN_VESA_HOLE, MIN_VESA_THICKNESS, VESA_SPACINGS, maxVesaCorner, normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, vesaLayout, vesaMinSize } from "@/lib/vesaPlate";
-import { DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_BORDER, normalizeWindowFrameBar, normalizeWindowFrameCount, WINDOW_FRAME_MIN_BAR, WINDOW_FRAME_THIN_BAR, windowFrameLayout } from "@/lib/windowFrameLayout";
+import { DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_BORDER, normalizeWindowFrameBar, normalizeWindowFrameCount, WINDOW_FRAME_MAX_BAR, WINDOW_FRAME_MAX_CELLS, WINDOW_FRAME_MIN_BAR, WINDOW_FRAME_THIN_BAR, windowFrameLayout } from "@/lib/windowFrameLayout";
 import { MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_WALL, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSingleEar, normalizePipeClampSinkHead, normalizePipeClampWall, PIPE_CLAMP_SCREW_SIZES, pipeClampPlan } from "@/lib/pipeClamp";
 import {
   DEFAULT_ROUNDED_BOX_CORNER_FILLET,
@@ -2373,9 +2374,12 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const starOuterFillet = shape.starOuterFillet ?? DEFAULT_STAR_OUTER_FILLET;
     const starInnerFillet = shape.starInnerFillet ?? DEFAULT_STAR_INNER_FILLET;
     const starQuality = shape.starQuality ?? DEFAULT_STAR_QUALITY;
-    const maxLimits = starMaxFilletRadii(width, starInnerSize, starPoints);
+    const outerSize = Math.max(width, depth);
+    const maxLimits = starMaxFilletRadii(outerSize, starInnerSize, starPoints);
     const outerFilletMax = Math.max(1, Math.min(40, Math.ceil(maxLimits.maxOuterRadius * 10) / 10));
     const innerFilletMax = Math.max(1, Math.min(40, Math.ceil(maxLimits.maxInnerRadius * 10) / 10));
+    const outerFilletTypedMax = Math.max(outerFilletMax, Math.min(MAX_STAR_FILLET, Math.ceil(maxLimits.maxOuterRadius * 10) / 10));
+    const innerFilletTypedMax = Math.max(innerFilletMax, Math.min(MAX_STAR_FILLET, Math.ceil(maxLimits.maxInnerRadius * 10) / 10));
     const setStarOuterSize = (value: number) => {
       // With Keep proportions the points grow along with the star, as when its frame is dragged (Discussion #2267).
       const sized = roundPatch(value);
@@ -2406,7 +2410,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         label: t("prop.starInnerSize"),
         value: starInnerSize,
         min: 0.1,
-        max: Math.max(0.1, width - 0.1),
+        max: Math.max(0.1, outerSize - 0.1),
         step: 0.1,
         onChange: (value) => onUpdate({ starInnerSize: value }),
       },
@@ -2416,6 +2420,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         value: starOuterFillet,
         min: 0,
         max: outerFilletMax,
+        typedMax: outerFilletTypedMax,
         step: 0.05,
         onChange: (value) => onUpdate({ starOuterFillet: value }),
       },
@@ -2425,6 +2430,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         value: starInnerFillet,
         min: 0,
         max: innerFilletMax,
+        typedMax: innerFilletTypedMax,
         step: 0.05,
         onChange: (value) => onUpdate({ starInnerFillet: value }),
       },
@@ -2974,6 +2980,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         value: layout.columns,
         min: 1,
         max: 12,
+        typedMax: WINDOW_FRAME_MAX_CELLS,
         step: 1,
         onChange: (value) => onUpdate({ windowFrameColumns: normalizeWindowFrameCount(value, DEFAULT_WINDOW_FRAME_COLUMNS) }),
       },
@@ -2983,6 +2990,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         value: layout.rows,
         min: 1,
         max: 12,
+        typedMax: WINDOW_FRAME_MAX_CELLS,
         step: 1,
         onChange: (value) => onUpdate({ windowFrameRows: normalizeWindowFrameCount(value, DEFAULT_WINDOW_FRAME_ROWS) }),
       },
@@ -2992,6 +3000,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         value: layout.border,
         min: WINDOW_FRAME_MIN_BAR,
         max: 5,
+        typedMax: WINDOW_FRAME_MAX_BAR,
         step: 0.1,
         onChange: (value) => onUpdate({ windowFrameBorder: normalizeWindowFrameBar(value, DEFAULT_WINDOW_FRAME_BORDER) }),
       },
@@ -3001,6 +3010,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         value: layout.divider,
         min: WINDOW_FRAME_MIN_BAR,
         max: 5,
+        typedMax: WINDOW_FRAME_MAX_BAR,
         step: 0.1,
         // What the numbers leave for each opening, or why there is no room for them.
         hint: lines.join(" "),
@@ -4668,7 +4678,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       properties.push(
         { id: "screwBossReach", label: t("prop.screwBossReach"), value: width, min: outer + 1, max: 300, step: 0.5, onChange: (value) => onUpdate({ width: value, depth: value }) },
         { id: "screwBossGussetHeight", label: t("prop.screwBossGussetHeight"), value: plan.gussetHeight, min: 0.5, max: Math.max(0.5, shape.height - 0.4), step: 0.1, onChange: (value) => onUpdate({ screwBossGussetHeight: value }) },
-        { id: "screwBossGussetThickness", label: t("prop.screwBossGussetThickness"), value: plan.gussetHalf * 2, min: 0.4, max: Math.max(0.5, outer * 0.9), step: 0.1, onChange: (value) => onUpdate({ screwBossGussetThickness: value }) },
+        { id: "screwBossGussetThickness", label: t("prop.screwBossGussetThickness"), value: plan.gussetHalf * 2, min: 0.4, max: Math.max(0.4, outer * 0.45), step: 0.1, onChange: (value) => onUpdate({ screwBossGussetThickness: value }) },
       );
     }
     return properties;
@@ -5057,7 +5067,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         id: "torusTube",
         label: t("prop.torusTube"),
         value: torusTubeThickness(width, depth, torusTubeRatio(shape)),
-        min: 0.1,
+        min: Math.min(0.2, Math.min(width, depth) * TORUS_MAX_TUBE_RATIO),
         max: Math.min(width, depth) * TORUS_MAX_TUBE_RATIO,
         step: 0.1,
         onChange: (value) => onUpdate({
@@ -5286,7 +5296,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         label: t("prop.topLength"),
         value: normalizePyramidTop(shape.topDepth, depth),
         min: 0,
-        max: 160,
+        max: Math.min(160, depth * 4),
+        typedMax: depth * 4,
         onChange: (topDepth) => onUpdate({ topDepth: normalizePyramidTop(topDepth, depth) }),
       },
       {
@@ -5294,7 +5305,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         label: t("prop.topWidth"),
         value: normalizePyramidTop(shape.topWidth, width),
         min: 0,
-        max: 160,
+        max: Math.min(160, width * 4),
+        typedMax: width * 4,
         onChange: (topWidth) => onUpdate({ topWidth: normalizePyramidTop(topWidth, width) }),
       },
     ];
