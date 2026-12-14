@@ -129,7 +129,17 @@ export function authorizeRemoteRequest(request: Request, role: McpRole, settings
   const origin = request.headers.get("origin");
   if (origin) {
     try {
-      if (new URL(origin).host.toLowerCase() !== host.toLowerCase()) {
+      const originUrl = new URL(origin);
+      // Reverse proxies often forward X-Forwarded-Host: example.com:443 or Host: nas.local:80 while browsers omit default ports in Origin.
+      const hostUrl = new URL(`${originUrl.protocol}//${host}`);
+      if (
+        hostUrl.username ||
+        hostUrl.password ||
+        hostUrl.pathname !== "/" ||
+        hostUrl.search ||
+        hostUrl.hash ||
+        originUrl.host.toLowerCase() !== hostUrl.host.toLowerCase()
+      ) {
         return { ok: false, status: 403, error: "layerling MCP rejects requests from other sites." };
       }
     } catch {

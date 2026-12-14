@@ -121,7 +121,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid editor heartbeat." }, { status: 400 });
     }
     registerLayerlingMcpEditor(body.editor);
-    return NextResponse.json({ ok: true, editors: listLayerlingMcpEditors() });
+    return NextResponse.json({ ok: true });
   }
 
   if (body.type === "poll") {
