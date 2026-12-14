@@ -1,6 +1,6 @@
 # Translating layerling
 
-layerling speaks English, German, Dutch, French, Russian, Czech, Slovenian and Swedish in full; Danish, Finnish, Spanish, Italian, Korean, Norwegian, Polish, Brazilian and European Portuguese, Romanian, Arabic, Hungarian, Thai, Simplified and Traditional Chinese, Turkish, Japanese, Hebrew and Malay are nearly there or on their way (`npm run i18n:status` shows how far each one is). Further languages are welcome (see the
+layerling speaks all twenty-seven of its languages in full: Arabic, Brazilian and European Portuguese, Czech, Danish, Dutch, English, Finnish, French, German, Hebrew, Hungarian, Italian, Japanese, Korean, Malay, Norwegian, Polish, Romanian, Russian, Simplified and Traditional Chinese, Slovenian, Spanish, Swedish, Thai and Turkish (`npm run i18n:status` shows the status of each). Further languages are welcome (see the
 [discussion](https://github.com/henmedia/layerling/discussions/141)); this page is how to add one. You do not have to
 finish it in one go: a language may start with a few hundred sentences and one chapter of the guide, and everything
 it does not have yet shows in English.
@@ -9,7 +9,7 @@ A language is three things:
 
 1. **An entry** in `apps/web/src/lib/languages.ts`: its name, how it writes numbers, its quotation marks, and where its
    community meets — plus the words of its guide pages in `apps/web/src/lib/guideLanguageTexts.ts`.
-2. **The sentences of the interface**, in `apps/web/src/lib/messages.<code>.ts` (about 3,000 of them; `npm run i18n:status` gives the current count).
+2. **The sentences of the interface**, in `apps/web/src/lib/messages.<code>.ts` (over 8,000 of them; `npm run i18n:status` gives the current count).
 3. **The user guide**, in `docs/guide/<code>/` (19 chapters).
 
 ## Adding a language
@@ -33,8 +33,7 @@ A language is three things:
 
    A translated heading gets an id of its own, which the question marks in the program do not know yet. With each
    chapter you translate, add the ids of its translated headings to `GUIDE_SECTIONS` in
-   `apps/web/src/lib/guideLinks.ts`, not only once the guide is complete: Hungarian, with one chapter still in
-   English, already has them. Without them a question mark opens the right chapter but not the right heading.
+   `apps/web/src/lib/guideLinks.ts`, not only once the guide is complete. Without them a question mark opens the right chapter but not the right heading.
 
    Once every chapter is translated, a language may give them names of its own, as German, Dutch and Slovenian do
    (`03-vormen.md`): add the names to `GUIDE_CHAPTERS`. The tests in `tests/unit/guide.test.ts` check both against
