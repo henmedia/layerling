@@ -16,7 +16,9 @@ describe("audit gp-03: LayerlingEditor MCP handler guards", () => {
     const start = editorSource.indexOf("const localDevelopment =");
     expect(start).toBeGreaterThan(-1);
     const line = editorSource.slice(start, editorSource.indexOf("\n", start));
-    expect(line).toContain('"[::1]"');
+    // The check lives in isLocalHostname (layerlingMcpLocalRequest.ts), which knows the bracketed form.
+    expect(line).toContain("isLocalHostname(window.location.hostname)");
+    expect(readFileSync("apps/web/src/lib/layerlingMcpLocalRequest.ts", "utf8")).toContain('"[::1]"');
   });
 
   it("reads live snapGridRef in mcpSceneSnapshot instead of stale initialSnap", () => {

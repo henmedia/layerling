@@ -107,7 +107,7 @@ describe("35: custom shapes and pictures on the server", () => {
 
   it("store.php answers a folder over a file of that name with 409, as the Node route", () => {
     const create = slice(store, "function handle_create_folder(", "function handle_rename_folder(");
-    expect(create).toContain("if (file_exists($target)) {");
+    expect(create).toContain("if (path_exists($target)) {");
   });
 
   it("store.php drops stale pictures of the new name when renaming and copying", () => {

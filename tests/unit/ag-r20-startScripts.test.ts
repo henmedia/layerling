@@ -26,6 +26,6 @@ describe("start scripts (Antigravity round 20)", () => {
     const script = read("scripts/windows-quickstart.ps1");
     expect(script).not.toContain("-Encoding ASCII");
     expect(script).toContain("New-Object System.Text.UTF8Encoding $false");
-    expect(script.indexOf("chcp 65001 >nul")).toBeLessThan(script.indexOf('call "$InstallPath\\scripts\\start-layerling.cmd"'));
+    expect(script.indexOf("chcp 65001 >nul")).toBeLessThan(script.indexOf('call "$resolvedInstallPath\\scripts\\start-layerling.cmd"'));
   });
 });
