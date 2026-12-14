@@ -49,11 +49,12 @@ describe("Group D MCP commands and snapshot/autosave async guards", () => {
 
   it("takeSnapshotRef, saveToServerNow, and flushProjectSnapshot bail if projectId changed after await", () => {
     const snapBlock = sliceBetween("takeSnapshotRef.current = async () => {", "if (!editorOpen) return;");
-    expect(snapBlock).toContain("if (projectInfoRef.current.projectId !== snapshotProjectId) return;");
+    expect(snapBlock).toContain("if (projectInfoRef.current.projectId !== snapshotProjectId) return false;");
 
     const saveBlock = sliceBetween("const saveToServerNow = useCallback", "const saveToServerRef = useRef");
     const saveChecks = saveBlock.match(/if \(projectInfoRef\.current\.projectId !== sourceProjectId\) return;/g) ?? [];
-    expect(saveChecks).toHaveLength(2);
+    // Before packing, inside the upload and after it (audit gp2-06).
+    expect(saveChecks.length).toBeGreaterThanOrEqual(4);
 
     const flushBlock = sliceBetween("const flushProjectSnapshot = useCallback", "onHome");
     expect(flushBlock).toContain("if (projectInfoRef.current.projectId !== projectId) return;");

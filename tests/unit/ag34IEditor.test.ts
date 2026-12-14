@@ -104,6 +104,6 @@ describe("sketch from face, drawing and selection file (round 34, 29, 31, 36)", 
   it("a selection written as a design file is the design New design from selection makes", () => {
     expect(editor).toMatch(/const partDesign = partShapes \? buildDesignFromSelection\(\{/);
     expect(editor).toContain("shapes: partDesign?.shapes ?? partShapes,");
-    expect(editor).toContain("workspace: partDesign?.workspace ?? workspaceSettingsRef.current,");
+    expect(editor).toContain("workspace: partDesign?.workspace ?? workspaceNow,");
   });
 });
