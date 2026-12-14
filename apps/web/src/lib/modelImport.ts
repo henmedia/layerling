@@ -294,19 +294,29 @@ export async function importModelFiles(
         // A traced picture has no page of its own to keep.
         await prepareSvgImport();
         const keepPagePosition = !traced && (options.svgKeepPagePosition ?? readKeepSvgPage());
+        const wishedWidth = options.svgWidth;
+        const wishedHeight = options.svgHeight;
+        const typedSize = Boolean(wishedWidth && wishedWidth > 0) || Boolean(wishedHeight && wishedHeight > 0);
+        // Nothing typed: the size the file states in mm, cm, in or pt (#2694), not one unit as one millimetre. Scaled
+        // before the first read, so the drawing is built once, and the stored file is the scaled one.
+        const physical = !traced && !typedSize ? physicalSvgFactor(text) : null;
+        if (physical) {
+          const scaled = scaleSvgText(text, physical, true);
+          if (scaled !== text) {
+            text = scaled;
+            bytes = new TextEncoder().encode(text);
+            assetType = "image/svg+xml";
+          }
+        }
         let svg = importedShapeFromSvgWithReport(file.name, text, { keepPagePosition });
         // A width typed in the import window scales the drawing before the sketch of its outlines is read,
         // so the body and its sketch agree; the file stored with the design is the scaled one too.
-        const wishedWidth = options.svgWidth;
-        const wishedHeight = options.svgHeight;
         // The drawing lies on the plate: its height on the page is the body's depth.
         const factor = wishedWidth && wishedWidth > 0 && svg.shape.width > 1e-6 ? wishedWidth / svg.shape.width
           : wishedHeight && wishedHeight > 0 && svg.shape.depth > 1e-6 ? wishedHeight / svg.shape.depth
             : 1;
-        // Nothing typed: the size the file states in mm, cm, in or pt (#2694), not one unit as one millimetre.
-        const physical = factor === 1 && !traced && !(wishedWidth && wishedWidth > 0) && !(wishedHeight && wishedHeight > 0) ? physicalSvgFactor(text) : null;
-        if (factor !== 1 || physical) {
-          const scaled = scaleSvgText(text, physical ?? factor, physical !== null);
+        if (factor !== 1) {
+          const scaled = scaleSvgText(text, factor);
           if (scaled !== text) {
             text = scaled;
             bytes = new TextEncoder().encode(text);

@@ -137,4 +137,20 @@ describe("an SVG that states its size in physical units (#2694)", () => {
     expect(shape.width).toBeCloseTo(14.9906, 2);
     expect(shape.depth).toBeCloseTo(80.2, 1);
   });
+
+  it("ignores a comment that holds an svg tag and reads scientific notation", () => {
+    const text = '<!-- from <svg width="999mm" viewBox="0 0 1 1"> --><svg xmlns="http://www.w3.org/2000/svg" width="14.9906mm" viewBox="0 0 229.78 1229.31"><rect width="1" height="1"/></svg>';
+    expect(physicalSvgFactor(text)).toBeCloseTo(14.9906 / 229.78, 9);
+    expect(physicalSvgFactor(page('width="1.5e2mm" viewBox="0 0 1500 1000"'))).toBeCloseTo(0.1, 9);
+  });
+
+  it("brings a file into the sketch editor at its stated size", async () => {
+    const { sketchImportFromSvg } = await import("@/lib/svgSketch");
+    const text = '<svg xmlns="http://www.w3.org/2000/svg" width="50mm" height="30mm" viewBox="0 0 188.97638 113.38583"><path d="M0 0 L188.97638 0 L188.97638 113.38583 L0 113.38583 Z"/></svg>';
+    const { points } = sketchImportFromSvg(text);
+    const xs = points.map((point) => point.x);
+    const zs = points.map((point) => point.z);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(50, 2);
+    expect(Math.max(...zs) - Math.min(...zs)).toBeCloseTo(30, 2);
+  });
 });
