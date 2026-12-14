@@ -308,6 +308,7 @@ import { DrawingTooComplexError } from "@/lib/drawingProjection";
 import { DEFAULT_TAPER_DIMENSION_MAX, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeShapeCustomizations, normalizeSnapGrid, normalizeWorkspaceSettings, shapeDimensionLimit, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import { latchBox, latchPlan } from "@/lib/latchShape";
 import { pipeClampPlan } from "@/lib/pipeClamp";
+import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
 import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { createNoteId, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
 import { findShapeInHistoryState } from "@/lib/historyRestore";
@@ -24594,7 +24595,7 @@ export function LayerlingEditor({
     if (typeof window === "undefined") {
       return;
     }
-    const localDevelopment = process.env.NODE_ENV !== "production" && ["localhost", "127.0.0.1", "::1", "[::1]"].includes(window.location.hostname);
+    const localDevelopment = process.env.NODE_ENV !== "production" && isLocalHostname(window.location.hostname);
     // The static export has no bridge. A copy somebody hosts themselves (a NAS, the Docker image) has one only
     // when its server switched remote use on (LAYERLING_MCP_REMOTE and LAYERLING_MCP_TOKEN); it says so itself.
     if (!localDevelopment && process.env.NEXT_PUBLIC_STATIC_EXPORT === "true") {
