@@ -65,7 +65,9 @@ function side(plane: PlaneSurface, cylinder: CylinderSurface) {
 }
 
 function tangentTo(plane: PlaneSurface, cylinder: CylinderSurface): PlaneSurface {
-  return { kind: "plane", normal: plane.normal, offset: dot(plane.normal, cylinder.origin) - side(plane, cylinder) * cylinder.radius };
+  const projected = sub(plane.normal, scale(cylinder.axis, dot(plane.normal, cylinder.axis)));
+  const normal = norm(projected) > 1e-9 ? unit(projected) : plane.normal;
+  return { kind: "plane", normal, offset: dot(normal, cylinder.origin) - side(plane, cylinder) * cylinder.radius };
 }
 
 /** The plane turned about the cylinders' common direction until it touches both, the solution nearer the old one. */

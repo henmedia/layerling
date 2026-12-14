@@ -275,14 +275,16 @@ function onSkinTriangle(point: readonly number[], normal: readonly number[], ski
 function isClosedByDirection(faces: readonly (readonly number[])[], corner: Int32Array | readonly number[], cornerCount: number) {
   const balance = new Map<number, number>();
   for (const [ia, ib, ic] of faces) {
-    for (const [from, to] of [[ia, ib], [ib, ic], [ic, ia]]) {
-      const low = Math.min(corner[from], corner[to]);
-      const high = Math.max(corner[from], corner[to]);
-      if (low === high) continue;
+    const ca = corner[ia], cb = corner[ib], cc = corner[ic];
+    if (ca === cb || cb === cc || cc === ca) continue;
+    for (const [from, to] of [[ca, cb], [cb, cc], [cc, ca]]) {
+      const low = Math.min(from, to);
+      const high = Math.max(from, to);
       const key = low * cornerCount + high;
-      balance.set(key, (balance.get(key) ?? 0) + (corner[from] < corner[to] ? 1 : -1));
+      balance.set(key, (balance.get(key) ?? 0) + (from < to ? 1 : -1));
     }
   }
+  if (balance.size === 0) return false;
   for (const value of balance.values()) if (value !== 0) return false;
   return true;
 }

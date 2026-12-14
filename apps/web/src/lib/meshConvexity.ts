@@ -24,7 +24,8 @@ function computeConvex(positions: readonly number[]): boolean {
   if (triangleCount < 4 || triangleCount > CONVEXITY_TRIANGLE_LIMIT) return false;
   const points: Array<[number, number, number]> = [];
   const seen = new Set<string>();
-  for (let index = 0; index + 2 < positions.length; index += 3) {
+  const limit = triangleCount * 9;
+  for (let index = 0; index < limit; index += 3) {
     const x = positions[index], y = positions[index + 1], z = positions[index + 2];
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return false;
     const key = `${x.toFixed(4)},${y.toFixed(4)},${z.toFixed(4)}`;
@@ -33,6 +34,7 @@ function computeConvex(positions: readonly number[]): boolean {
     points.push([x, y, z]);
   }
   const planes = new Set<string>();
+  const quantize = (value: number, scale: number) => Math.round(value * scale) + 0;
   for (let triangle = 0; triangle < triangleCount; triangle += 1) {
     const at = triangle * 9;
     const ux = positions[at + 3] - positions[at], uy = positions[at + 4] - positions[at + 1], uz = positions[at + 5] - positions[at + 2];
@@ -42,7 +44,11 @@ function computeConvex(positions: readonly number[]): boolean {
     if (length < 1e-9) continue;
     nx /= length; ny /= length; nz /= length;
     const offset = nx * positions[at] + ny * positions[at + 1] + nz * positions[at + 2];
-    const planeKey = `${nx.toFixed(5)},${ny.toFixed(5)},${nz.toFixed(5)},${offset.toFixed(3)}`;
+    let qx = quantize(nx, 1e5), qy = quantize(ny, 1e5), qz = quantize(nz, 1e5), qo = quantize(offset, 1e3);
+    if (qx < 0 || (qx === 0 && (qy < 0 || (qy === 0 && qz < 0)))) {
+      qx = -qx + 0; qy = -qy + 0; qz = -qz + 0; qo = -qo + 0;
+    }
+    const planeKey = `${qx},${qy},${qz},${qo}`;
     if (planes.has(planeKey)) continue;
     planes.add(planeKey);
     let above = false;
