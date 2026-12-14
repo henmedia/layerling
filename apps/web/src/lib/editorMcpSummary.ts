@@ -18,6 +18,7 @@ import { type LayerlingMcpShapeSummary } from "@/lib/layerlingMcpProtocol";
 import { vaseSettingsWithoutPictureData } from "@/lib/vaseRelief";
 import { vaseSettingsChanges } from "@/lib/vaseSettings";
 import { normalizePatties } from "@/lib/pattiesPattern";
+import { pictureFrameHangerLayout } from "@/lib/pictureFrame/frameHangers";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { GRIDFINITY_LABEL_FONTS, gridfinityOutlinePoints } from "@/lib/gridfinityGeometry";
 import type { ShapeKind, SketchProfile, WorkplaneShape } from "@/types/layerling";
@@ -117,6 +118,8 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
     } else if (key === "pictureFrame" && value && typeof value === "object") {
       // A picture frame's settings go out whole, as text: sent back as they are, they give the same frame.
       settings[key] = JSON.stringify(normalizePictureFrameSettings(shape.pictureFrame));
+      // Hangers asked for where the moulding has no room for them are left out; the AI hears it, as the panel says it.
+      if (pictureFrameHangerLayout(shape.pictureFrame).noRoom) settings.pictureFrameHangersNoRoom = true;
     } else if (key === "patties" && shape.patties) {
       // A pattern plate's settings go out whole, as text: sent back as they are, they give the same plate.
       settings[key] = JSON.stringify(normalizePatties(shape.patties));

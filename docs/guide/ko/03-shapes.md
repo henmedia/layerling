@@ -339,6 +339,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}}({{ui:pictureFrame.cornerRadius}} 포함), {{ui:pictureFrame.outline.arch}}, {{ui:pictureFrame.outline.oval}}.
 - {{ui:pictureFrame.profile}}: {{ui:pictureFrame.profile.flat}}, {{ui:pictureFrame.profile.bevel}}, {{ui:pictureFrame.profile.rising}}, {{ui:pictureFrame.profile.cove}}, {{ui:pictureFrame.profile.bead}}, {{ui:pictureFrame.profile.ogee}}, {{ui:pictureFrame.profile.steps}}, {{ui:pictureFrame.profile.astragal}}, {{ui:pictureFrame.profile.channel}}. {{ui:pictureFrame.profileWidth}}와 {{ui:pictureFrame.profileHeight}}는 몰딩의 크기, {{ui:pictureFrame.relief}}는 그 모양의 깊이이며, {{ui:pictureFrame.edgeBreak}}는 보이는 두 모서리의 날카로움을 없앱니다.
 - {{ui:pictureFrame.edge}}: {{ui:pictureFrame.edge.plain}}, {{ui:pictureFrame.edge.waves}}, {{ui:pictureFrame.edge.scallops}}, {{ui:pictureFrame.edge.pearls}}, {{ui:pictureFrame.edge.zigzag}}와 함께 {{ui:pictureFrame.edgeAmplitude}}, {{ui:pictureFrame.edgePitch}}를 설정합니다. 무늬는 액자 둘레를 따라 고르게 맞물리도록 간격이 조정됩니다.
+- {{ui:pictureFrame.hangers}}: {{ui:pictureFrame.hangers.center}} 또는 {{ui:pictureFrame.hangers.two}}을 고르면 위쪽 틀 뒷면에 열쇠 구멍 모양 홈을 냅니다. 머리가 8 mm 이하인 못이나 나사를 벽에 박고, 머리를 둥근 구멍에 넣은 뒤 액자를 아래로 밀어 내리세요. 홈은 출력 베드 쪽으로 열려 있어 액자는 여전히 서포트 없이 출력됩니다.
 
 설정 아래 줄에는 유리, 매트, 뒤판의 최대 크기, 사진이 보이는 범위, 턱의 깊이가 표시됩니다. 턱에 몰딩보다 더 많은 공간이 필요하면 몰딩이 더 높거나 넓게 만들어지며, 이 줄에 그 내용도 표시됩니다.
 

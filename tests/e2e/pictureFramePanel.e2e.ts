@@ -97,4 +97,20 @@ describe("The picture frame in the settings panel", () => {
     expect(a4.width).toBeCloseTo(pictureFrameNaturalSize({ artWidth: 210, artHeight: 297 }).width, 6);
     expect(a4.depth).toBeGreaterThan(shape.depth!);
   });
+
+  it("offers keyhole hangers, says what fits in them, and says when the moulding has no room (Discussion #2690)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const panel = mount(frame(), (patch) => patches.push(patch));
+    const hangers = selectWith(panel, "center")!;
+    expect([...hangers.options].map((option) => option.textContent)).toEqual(["None", "Keyhole in the middle", "Two keyholes"]);
+    expect(hangers.value).toBe("none");
+    expect(text(panel)).not.toContain("Keyhole slots");
+    choose(hangers, "two");
+    expect(patches.at(-1)?.pictureFrame?.hangers).toBe("two");
+    const two = mount(frame({ hangers: "two" }));
+    expect(text(two)).toContain("for a nail or screw with a head up to 8 mm and a shank up to 4 mm");
+    expect(text(two)).toMatch(/The two slots are \d+ mm apart\./);
+    const narrow = mount(frame({ hangers: "center", profileWidth: 10, overlap: 2 }));
+    expect(text(narrow)).toContain("No room for hangers: make the moulding wider or higher.");
+  });
 });

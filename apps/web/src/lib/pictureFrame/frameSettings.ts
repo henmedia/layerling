@@ -21,6 +21,12 @@ export type PictureFrameProfile = "flat" | "bevel" | "rising" | "cove" | "bead" 
 /** The outer edge seen from above: straight, or with waves, scallops, pearls or a zigzag running round. */
 export type PictureFrameEdge = "plain" | "waves" | "scallops" | "pearls" | "zigzag";
 
+/**
+ * Hangers on the back (Discussion #2690): none, one keyhole slot in the middle of the top bar, or two on the top bar,
+ * for a nail or screw in the wall.
+ */
+export type PictureFrameHangers = "none" | "center" | "two";
+
 /** What covers the picture at the front, by its thickness: nothing, a clear film, acrylic or glass. */
 export type PictureFrameGlass = "none" | "film" | "acrylic1" | "acrylic2" | "glass2" | "glass3";
 
@@ -57,6 +63,8 @@ export type PictureFrameSettings = {
   edgeAmplitude?: number;
   /** How long one wave, scallop, pearl or zigzag is, mm; the count is rounded so the pattern closes round the frame. */
   edgePitch?: number;
+  /** Keyhole slots in the back of the top bar to hang the frame on a nail or screw. */
+  hangers?: PictureFrameHangers;
 };
 
 export type NormalizedPictureFrameSettings = Required<PictureFrameSettings>;
@@ -64,6 +72,7 @@ export type NormalizedPictureFrameSettings = Required<PictureFrameSettings>;
 export const PICTURE_FRAME_OUTLINES: readonly PictureFrameOutline[] = ["rect", "rounded", "arch", "oval"];
 export const PICTURE_FRAME_PROFILES: readonly PictureFrameProfile[] = ["flat", "bevel", "rising", "cove", "bead", "ogee", "steps", "astragal", "channel"];
 export const PICTURE_FRAME_EDGES: readonly PictureFrameEdge[] = ["plain", "waves", "scallops", "pearls", "zigzag"];
+export const PICTURE_FRAME_HANGERS: readonly PictureFrameHangers[] = ["none", "center", "two"];
 export const PICTURE_FRAME_GLASSES: readonly PictureFrameGlass[] = ["none", "film", "acrylic1", "acrylic2", "glass2", "glass3"];
 
 /** The thickness of each kind of cover, mm. */
@@ -117,6 +126,7 @@ export const PICTURE_FRAME_DEFAULTS: NormalizedPictureFrameSettings = {
   edge: "plain",
   edgeAmplitude: 3,
   edgePitch: 20,
+  hangers: "none",
 };
 
 /** Common picture sizes (width x height in mm) the panel offers; any other size can be typed. */
@@ -173,6 +183,7 @@ export function normalizePictureFrameSettings(input?: PictureFrameSettings | nul
   out.profile = oneOf(source.profile, PICTURE_FRAME_PROFILES, PICTURE_FRAME_DEFAULTS.profile);
   out.edge = oneOf(source.edge, PICTURE_FRAME_EDGES, PICTURE_FRAME_DEFAULTS.edge);
   out.glass = oneOf(source.glass, PICTURE_FRAME_GLASSES, PICTURE_FRAME_DEFAULTS.glass);
+  out.hangers = oneOf(source.hangers, PICTURE_FRAME_HANGERS, PICTURE_FRAME_DEFAULTS.hangers);
   out.mat = typeof source.mat === "boolean" ? source.mat : PICTURE_FRAME_DEFAULTS.mat;
   return out;
 }

@@ -55,7 +55,7 @@ import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
 import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { createArchPartGeometry } from "@/lib/archPartShape";
-import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
+import { createPictureFrameGeometry, pictureFrameKernelRevision } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
@@ -789,6 +789,8 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     // A building part is joined into one body once the kernel is there (archPartShape.ts).
     archPartKernel: shape.kind === "archPart" ? manifoldRevision() : undefined,
     pictureFrame: shape.kind === "pictureFrame" ? pictureFrameSettingsKey(shape.pictureFrame) : undefined,
+    // A frame's keyhole hangers are cut once the kernel is there (pictureFrameShape.ts).
+    pictureFrameKernel: shape.kind === "pictureFrame" ? pictureFrameKernelRevision(shape.pictureFrame) : undefined,
     loftTiltX: shape.loftTiltX,
     loftTiltZ: shape.loftTiltZ,
     screwHoleShaft: shape.screwHoleShaft,
@@ -1513,6 +1515,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     // A building part is joined into one body once the kernel is there (archPartShape.ts).
     archPartKernel: shape.kind === "archPart" ? manifoldRevision() : undefined,
     pictureFrame: shape.kind === "pictureFrame" ? pictureFrameSettingsKey(shape.pictureFrame) : undefined,
+    // A frame's keyhole hangers are cut once the kernel is there (pictureFrameShape.ts).
+    pictureFrameKernel: shape.kind === "pictureFrame" ? pictureFrameKernelRevision(shape.pictureFrame) : undefined,
     loftTiltX: shape.loftTiltX,
     loftTiltZ: shape.loftTiltZ,
     screwHoleShaft: shape.screwHoleShaft,
