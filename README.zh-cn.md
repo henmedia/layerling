@@ -43,7 +43,7 @@
 - **按你熟悉的方式搭建** – 把形状拖到平台上，变成孔，分组、对齐、吸附到其他零件，按住 Alt 拖动复制。需要时输入精确的尺寸和位置，可以在任意面上设置工作平面，也能把形状放到斜面上。对象很多时，可以用文件夹整理对象列表。
 - **处理边缘** – 对任意边倒角或圆角，也可以做凹圆角，之后还能修改或移除。几何体始终保持精确。
 - **绘制与造型** – 带有精确长度和角度的草图，可拉伸、旋转、扫掠或放样成实体；照片可以描成线条。把实体抽壳成均匀的壁厚，在平面处分割或拉长，还有偏移、冲孔、凸包、布尔交集。
-- **严丝合缝的零件** – 螺纹（公制、UNC/UNF、G 和 NPT）、螺钉、螺母和螺纹孔，用于热熔嵌件和磁铁的孔，卡扣或锁扣式盖子，原位打印铰链，齿轮和 GT2 同步轮，以及打印前的间隙检查。
+- **严丝合缝的零件** – 螺纹（公制、UNC/UNF、G 和 NPT）、螺钉、螺母和螺纹孔，用于热熔嵌件和磁铁的孔，卡扣或锁扣式盖子，原位打印铰链，齿轮（包括蜗杆和喉形蜗轮传动），GT2、V 型槽和绳轮（可选止推环或滚珠轴承座），以及打印前的间隙检查。
 - **现成的助手** – 一百多种形状和工具：Gridfinity 盒子和底板，Raspberry Pi 板和接口开孔，风扇、弹簧、花瓶，孔阵列和表面纹理，模具，饼干模具，柔性人偶，名牌。
 - **把打印做好** – 230 多种打印机的打印板，一个设计可用多块打印板，悬垂会被标出，打印检查能发现薄壁和悬空零件，支撑肋，以及用于多色打印的上色。
 - **导入与导出** – 导入 STL、OBJ、3MF、STEP、SVG 和 DXF，并把下载的网格转成精确实体。导出带颜色的 STL、3MF 和 OBJ，以及 STEP、SVG、DXF 和 1:1 的 PDF 图纸。
@@ -86,7 +86,7 @@
 
 **https://layerling.com/**
 
-本节其余内容讲的是运行你自己的副本：在自己的电脑上，或在工作室里一台大家用浏览器访问的机器上。无论应用从哪里提供，设计都不会离开创建它的浏览器，导出文件会直接下载到使用者自己的电脑。
+本节其余内容讲的是运行你自己的副本：在自己的电脑上，或在工作室里一台大家用浏览器访问的机器上。无论应用从哪里提供，都不会向任何其他人发送数据：设计留在创建它的浏览器里（或你自己设置的服务器文件夹中），导出文件直接下载到使用者自己的电脑。
 
 ### Windows 快速上手
 
@@ -108,7 +108,7 @@ irm https://raw.githubusercontent.com/henmedia/layerling/main/scripts/windows-qu
 
 上面的一行命令还会在桌面留下一个名为 **“Start layerling”** 的快捷方式。以后想再次打开 layerling，双击它即可——
 不用 PowerShell、不用重新安装、不用重新下载，服务器会启动，浏览器会自动打开。它还会**先更新 layerling**
-（当文件夹里没有你自己的改动时），并且只在服务器真正就绪后才打开浏览器。如果 layerling 已经在运行，它不会启动
+（当文件夹里没有你自己的改动时），并且只在服务器真正就绪后才打开浏览器。它的窗口会显示更新检查的结果，例如 “layerling is up to date - version 1.183.0”。如果 layerling 已经在运行，它不会启动
 第二个服务器，也不会在运行中的副本背后更新——只是打开页面。想把 layerling 放在别处，比如另一个硬盘？把想要的文件夹
 传给脚本：
 
@@ -154,7 +154,7 @@ docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/
 ```
 
 `-v` 选项会把起始页的预览图片保存在名为 `layerling-thumbnails` 的 Docker 卷里，让它们在更新后仍然存在；不加这个选项，
-图片就在容器内部，每次重新创建容器都会丢失（设计本身保存在浏览器里，不受影响）。在有容器管理器的 NAS 上
+图片就在容器内部，每次重新创建容器都会丢失（设计本身不受影响：它们保存在浏览器或服务器文件夹中）。在有容器管理器的 NAS 上
 （Synology Container Manager、Unraid、Portainer），在其注册表（Docker Hub）中搜索 `henmedia/layerling`，
 或输入 `henmedia/layerling:latest`，映射 3000 端口，并为 `/app/.codex/project-thumbnails` 添加一个卷。要更新，
 重新拉取镜像并重新创建容器（或让 Watchtower 代劳）。
@@ -282,14 +282,9 @@ layerling 本身只是文件，所以共享文件夹需要服务器上有能写�
 LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 ```
 
-起始页随后会在浏览器设计旁显示一个名为 **在服务器上** 的文件夹。打开它就进入了该文件夹：**新建设计** 会直接在那里新建一个，
-**新建文件夹** 会创建子文件夹，标题下方的一串路径会显示你当前的位置。一个 `..` 磁贴可以退回上一层，按钮左侧的
-**返回此浏览器中的设计** 会回到此浏览器的设计。拖动设计到文件夹、该磁贴或路径中的某一级，或使用其菜单里的
-**移动到……**，就能移动设计。从浏览器把设计放到服务器也是同样方式：把它的卡片拖到服务器文件夹上。
+起始页随后会用两个标签页显示设计：**服务器**对应共享文件夹，**浏览器**对应此浏览器的设计。打开“服务器”标签页时，**新建 3D 设计**会在当前所在的服务器文件夹中开始一个新设计，**新建文件夹**会创建子文件夹，标签页下方的路径会显示你当前的位置并可返回上层。把设计拖到文件夹或路径的某一级上——或者使用其菜单里的**移动到……**——就能移动设计。要把浏览器中的设计放到服务器上，可以把它的卡片拖到“服务器”标签页上，或者使用其菜单里的**放到服务器上**；文件夹也以同样方式连同其中全部内容一起移过去，并在服务器上保持为文件夹。移回的方法是在服务器设计的菜单里选择**放回此浏览器**，或把它的卡片拖到“浏览器”标签页上：设计随后只保存在此浏览器中，并从服务器文件夹移除，其他人也看不到了。
 
-起始页上的两个按钮省去了逐个移动设计的麻烦：**全部放到服务器** 会一次把此浏览器的所有设计移入服务器文件夹，
-而 **在服务器上新建设计** 勾选项会让每个新设计都从服务器文件夹开始，因此从第一次修改起就保存在那里。
-名称在服务器上已被占用的设计会留在浏览器里。
+起始页上的两个按钮省去了逐个移动设计的麻烦：**全部放到服务器**会一次把此浏览器的所有设计连同原来的文件夹移入服务器文件夹，而 **在服务器上新建设计** 勾选项会让每个新设计都从服务器文件夹开始，因此从第一次修改起就保存在那里。名称在服务器上已被占用的设计会留在浏览器里。
 
 顶部的搜索框会搜索整个服务器文件夹，而不只是你当前所在的文件夹。每个结果都会说明它在哪个文件夹里，
 而那个文件夹本身就是一个按钮：点一下就能过去，搜索会被清空。文件夹也能按名称找到。搜索期间，
@@ -299,6 +294,8 @@ LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 不会重新打包，所以副本与原件的几何完全一致。在浏览器里，副本会成为独立的设计，拥有相同的形状、相同的历史记录和
 自己的预览图片，并且在服务器上不属于任何人。
 
+同一菜单里的 **打开副本** 会做同样的事，并立即打开副本，方便做实验：无论你在副本里做什么，原设计都保持原样。
+
 保存在服务器上的设计会自行存回服务器，在最后一次修改后五秒以及你离开编辑器时。缩略图会放在文件旁边的
 `.thumbnails` 中，设计的说明也放在那里。只存在于浏览器里的设计会留在那里，不受影响。
 
@@ -306,8 +303,12 @@ LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 这样的形状出现时创建它；它是个普通文件夹，所以会显示在起始页上，里面的形状也能像任何设计一样打开和保存。
 无论走 Node 方式还是 `store.php`，都不需要额外配置。
 
+在工作区设置中通过“保存为新设计的默认设置”保存的设置也会存在存储中，位于 `.settings/default.json`（起始页不会列出的隐藏文件夹）。丢失自身设置的浏览器（例如清除了数据或换了另一个浏览器）在加载起始页时会读取它，让新设计重新以这些设置开始。整个存储共用一份默认设置；任意浏览器中最后保存的那份生效。删除该文件即可恢复各浏览器各自保存。
+
 从服务器打开设计会得到一份私有的本地工作副本。存回时会先检查服务器上的修订版本；如果期间有人改过该文件，
 layerling 会拒绝覆盖，并让你重新加载或以其他名称保存。这是共享文件存储，不是同时协作编辑。
+
+在带身份验证的反向代理（如 Authelia、oauth2-proxy、Cloudflare Access 或 HTTP Basic Auth）后面，把 `LAYERLING_USER_HEADER` 设为代理传递的请求头（例如 `LAYERLING_USER_HEADER=X-Forwarded-Email`，或在 Apache 中用 `SetEnv LAYERLING_USER_HEADER Remote-User`），即可将每位用户的设计隔离到 `.users/<user>/` 中。只有在只能通过该代理访问 layerling、无人能直接向服务器发送任意请求头时，这样做才是安全的。
 
 #### 不用 Node：`store` 文件夹
 
@@ -315,8 +316,12 @@ layerling 会拒绝覆盖，并让你重新加载或以其他名称保存。这�
 在 `index.html` 旁创建一个名为 `store` 且 Web 服务器可写的文件夹，layerling 就会提供与上面相同的共享存储，
 包括文件夹等全部功能。没有这个文件夹时该功能不会出现，编辑器里的简短指南会说明如何开启。Web 服务器需要 PHP。
 
+PHP 默认会限制上传大小（`upload_max_filesize` 和 `post_max_size`，通常只有几 MB），而大型设计或包含许多设计的备份可能会更大。此时 `store.php` 会说明碰到了哪项限制以及当前的值；请在 `php.ini` 中调高这两项，或在 Docker 镜像的 `/usr/local/etc/php/conf.d/` 中放入例如 `uploads.ini` 的配置文件（`upload_max_filesize = 512M`、`post_max_size = 512M`）。
+
 该文件夹**没有登录保护**：任何能访问该页面的人都能读取、写入和删除其中的内容。在家庭网络或工作坊里这正是想要的；
 在公网可访问的站点上，请保护它或干脆不要使用。
+
+该文件夹里的任何文件都不应通过网址直接打开：layerling 只通过 `store.php` 读写它。在 Apache 上，`store.php` 会在文件夹中写入一个拒绝所有直接请求的 `.htaccess`。但 Apache 只在 `AllowOverride` 允许时才会读取它（Debian 对 `/var/www` 的默认设置是 `None`，会忽略它），nginx 和其他服务器也从不读取它，因此在这些服务器上请自行禁止访问 `store/`（Apache：`<Directory /var/www/html/store> Require all denied </Directory>`；nginx：`location /store/ { deny all; }`）。`store.php` 还会检查保存的每一个导出文件，因此无论如何都会拒绝能在浏览器中运行的文件。
 
 该文件夹也可以放在 Web 根目录之外，那里没有任何地址能访问到它，无论有没有 `.htaccess`：把
 `LAYERLING_SHARED_PROJECTS_DIR`（Node 服务器读取的同一个设置）设为它的路径——Apache 中用
@@ -419,7 +424,7 @@ layerling 包含一个本地 MCP 服务器，供支持 MCP 工具的 AI 客户�
    `node scripts/layerling-mcp-server.mjs` 启动 MCP 服务器。
 
 主要工具名包括 `layerling_list_editors`、`layerling_read_scene`、`layerling_list_objects`、
-`layerling_create_shape`、`layerling_update_object`、`layerling_list_edges`、`layerling_apply_edge_treatment`、
+`layerling_shape_settings`、`layerling_create_shape`、`layerling_update_object`、`layerling_list_edges`、`layerling_apply_edge_treatment`、
 `layerling_hollow_object`、`layerling_make_lid`、`layerling_make_mold`、`layerling_offset_object`、`layerling_cut_out`、`layerling_punch`、`layerling_array_objects`、`layerling_set_section_view` 和 `layerling_capture_image`。
 
 ### Claude Code

@@ -79,7 +79,7 @@ Grok Build 是 xAI 的命令行工具（`grok`），它也会读取项目里的 
 
 你自己托管的副本可以让 AI 客户端通过网络驱动其已打开的编辑器。它默认关闭，因为任何能驱动桥梁的人都能读取并修改已打开的设计。在服务器上，把 `LAYERLING_MCP_REMOTE` 设为 `true`，把 `LAYERLING_MCP_TOKEN` 设为至少 16 个字符的密钥（Docker 镜像写在 compose 文件的 `environment:` 下；无需重新构建）。打开该副本的一个编辑器标签页并保持打开，然后把地址和同一个令牌交给 MCP 客户端：`LAYERLING_URL=http://nas:3000` 和 `LAYERLING_MCP_TOKEN=<the token>`。
 
-只有持有令牌的客户端才能列出或驱动编辑器。编辑器页面不需要令牌，但只有在仅限你所在网络使用的地址或名称下才计入（IP 地址、不含点的名称，或以 `.local` 或 `.lan` 结尾的名称）；反向代理后面的真实域名要写入 `LAYERLING_MCP_ALLOWED_HOSTS`。请仅在可信网络中使用，跨网络时使用 HTTPS。详情见 README。
+只有持有令牌的客户端才能列出或驱动编辑器。编辑器页面不需要令牌，但只有在仅限你所在网络使用的地址或名称下才计入（IP 地址、不含点的名称，或以 `.local`、`.lan`、`.home`、`.internal`、`.localdomain`、`.home.arpa` 或 `.localhost` 结尾的名称）；反向代理后面的真实域名要写入 `LAYERLING_MCP_ALLOWED_HOSTS`。请仅在可信网络中使用，跨网络时使用 HTTPS。详情见 README。
 
 ## AI 能做什么
 
@@ -111,11 +111,11 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_thread_insert` | 在平面上或圆柱、圆管的外侧壁上做出热熔螺纹嵌件的孔（M2 至 M8、1/4-20 或自定义尺寸），事先检查孔旁的壁厚和孔后的深度是否足够；孔仍作为孔与实体分组在一起 |
 | `layerling_magnet_pocket` | 在平面或圆柱、圆管外壁上为圆形磁铁（2 × 1 到 12 × 3 毫米或自定义尺寸）挖槽，下方带较窄的胶槽，检查方式相同，并在此处贴合的零件上正对着挖同样的槽；每个槽都是与零件编组的孔 |
 | `layerling_sweep_sketch` | 沿一条由点构成的路径拉出矩形或圆形截面，成为一个精确实体；闭合路径会形成圆环 |
-| `layerling_push_face` | 把平面推出，或在其中挖出凹槽，也可同时处理同一实体的多个面（`targetFaces`），可设置距边缘的内缩和圆角半径；新部分是一个与实体分组的草图实体 |
-| `layerling_paint` | 为多色打印给实体的部分表面上自己的颜色（上色）：把面填充到锐利边缘、圆斑，或在平面视图中画的套索；橡皮擦、全部清除；随实体保存，并在 3MF 中写成已上色的面 |
+| `layerling_push_face` | 把平面推出，或在其中挖出凹槽，也可同时处理同一实体的多个面（`targetFaces`），可设置距边缘的内缩和圆角半径；新部分是一个与实体分组的草图实体，使用 `separate` 时则为独立的自由实体 |
+| `layerling_paint` | 为多色打印给实体的部分表面上自己的颜色（上色）：把面填充到锐利边缘、圆斑、沿路径的画笔笔触、某一高度的水平带、在平面视图中画的套索，或填补零散小缝隙；橡皮擦、全部清除；随实体保存，并在 3MF 中写成已上色的面 |
 | `layerling_support_rib` | 在以一条棱边倾斜打印的零件下表面下方立一条薄支撑肋，带一层高的连接桥（支撑肋） |
 | `layerling_stencil_bridges` | 用与板组合在一起、宽度和高度可设的连接桥固定文字穿透的板中会掉出的部分（模板连接桥） |
-| `layerling_mate_faces` | 把一个对象的面贴到另一个对象的面，可面对面或齐平 |
+| `layerling_mate_faces` | 把一个对象的面贴到另一个对象的面，可面对面或齐平，把两个圆形面放到同一轴线上，或将一个点（或最多三对点）移动到目标点上 |
 | `layerling_open_group` | 打开分组，以便逐个修改其部件，打开的分组内也可再打开分组 |
 | `layerling_close_group` | 再次关闭分组（“完成”）或取消 |
 | `layerling_add_to_group` | 不打开组就把单独的对象放进组里 |
@@ -125,12 +125,12 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_boolean_cut` | 用孔切割实体 |
 | `layerling_intersect_objects` | 只保留对象共有的部分（交集） |
 | `layerling_hull_objects` | 把对象包成一个凸体，就像用收缩膜包住一样（凸包） |
-| `layerling_cookie_cutter` | makes a cookie cutter from the objects: a wall and a rim round the outline (Cookie cutter) |
-| `layerling_flexi_joints` | cuts a flat body into links with joints printed in place that swing to the sides (Flexi joints) |
-| `layerling_make_lid` | makes a lid for a body open at the top: pushed in, over the top or flat, with the fit you choose and magnets if you like (Lid) |
-| `layerling_make_mold` | makes a mold or a die from a master: a two-part mold to cast in, a silicone pour box, an open mold, or a stamp and die for sheet (Mold & die) |
-| `layerling_make_cable_channel` | runs a round channel for a cable through a body from an entry to an exit, finding the way itself with gentle bends (Cable channel) |
-| `layerling_loft_sketches` | joins two sketch bodies into a loft from one outline to the other (Loft sketches) |
+| `layerling_cookie_cutter` | 用对象制作饼干模具：沿镜像轮廓生成带刃口的壁和平边（饼干模具） |
+| `layerling_flexi_joints` | 把扁平实体切成带原位打印关节的节段，可左右摆动或上下折叠（柔性关节） |
+| `layerling_make_lid` | 为顶部开口的实体制作盖子：插入式、罩盖式或平盖，自选配合，需要时还可加磁铁（盖子） |
+| `layerling_make_mold` | 用母模制作模具或压模：可直接浇注的两半模（也支持四件模、从分型面浇注、带灯芯孔）、硅胶浇注框、带外壳的硅胶薄壳模、用于容器的型芯模、两个用于浇注半模的盒子、开放托盘，或用于薄材料的印章与压模；并给出配料说明（模具与压模） |
+| `layerling_make_cable_channel` | 从入口到出口在实体内部打通一条线缆通道，自动以平缓弯曲寻找路径（线缆通道） |
+| `layerling_loft_sketches` | 将两个草图实体连接为从一个轮廓过渡到另一个轮廓的放样体（草图放样） |
 | `layerling_separate_parts` | 把形状分离成松散的部件，把草图实体按轮廓分离为每个轮廓一个实体 |
 | `layerling_split_objects` | 用一个平面把实体或孔切成两半 |
 | `layerling_list_edges` | 列出一个对象真实的 CAD 边 |

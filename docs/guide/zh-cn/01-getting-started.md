@@ -25,7 +25,7 @@ layerling 是一款直接在浏览器里运行的 3D 打印设计程序。你用
 - **左侧**是视图栏，上方是视图立方体。它们带你在这个场景中移动，详见[视图与工作平面](chapter:view-and-workplane)。
 - **视图栏旁边**会打开**对象列表**（[[Ctrl]]+[[Shift]]+[[O]]），列出设计中的所有形状。详见[选择与排列](chapter:select-and-arrange)。
 - **视图左上角**会出现**状态消息**，在 layerling 有话要告诉你时显示，比如某个工具正等着你做什么。没有要说的，它就不出现。 在合并等步骤之后，它会简要说明刚才做了什么，并提供{{ui:shortcuts.undo}}；在设置中关闭{{ui:workspace.showStepNotices}}即可不再显示这些提示。
-- 启动 {{ui:editor.tool.fillet}}、{{ui:editor.tool.array}} 或 {{ui:editor.tool.hollow}} 等工具时，**工具窗口**会在工作平面上方打开。挡住内容时，拖动标题栏把它移开。
+- 启动圆角、阵列或抽壳等工具时，**工具窗口**会在工作平面上方打开。挡住内容时，拖动标题栏把它移开。
 - **最上方**可以在 {{ui:editor.modeGeometry}} 与 {{ui:editor.modeSketch}} 之间切换、重命名设计，以及选择语言和配色方案。
 
 ## 工作区周围的按钮
