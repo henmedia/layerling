@@ -8,15 +8,18 @@ import { lidForSolid, normalizeLidOptions } from "@/lib/lidTool";
  */
 
 /** A pot widening upwards by `slope` mm of radius per mm of height (1.07: about 47 degrees from the vertical). */
-async function taperedPotLid(slope: number) {
+async function taperedPotLid(slope: number, dividerDrop: number | null = null) {
   const kernel = await Module();
   kernel.setup();
-  const top = 100;
+  const top = 140;
   const bottom = top - 30 * slope;
   const standing = (solid: import("manifold-3d").Manifold) => solid.rotate([-90, 0, 0]);
   const outer = standing(kernel.Manifold.cylinder(30, bottom, top, 96));
   const inner = standing(kernel.Manifold.cylinder(32, bottom + 2 * slope - 2, top + 2 * slope - 2 + 0, 96)).translate([0, 2, 0]);
-  const result = lidForSolid(kernel, outer.subtract(inner), normalizeLidOptions({ type: "plug" }));
+  let pot = outer.subtract(inner);
+  // A divider across the middle, its top `dividerDrop` under the rim.
+  if (dividerDrop !== null) pot = pot.add(kernel.Manifold.cube([1.2, 30 - dividerDrop - 2, 300], false).translate([-0.6, 2, -150]).intersect(inner));
+  const result = lidForSolid(kernel, pot, normalizeLidOptions({ type: "plug" }));
   if ("error" in result) throw new Error(JSON.stringify(result.error));
   return result.lid as import("manifold-3d").Manifold;
 }
@@ -97,6 +100,18 @@ describe("lid guide ribs for lowered dividers (#2682)", () => {
       for (let index = 1; index < areas.length; index += 1) {
         expect(Math.abs(areas[index] - areas[index - 1]), `scale ${scale}, ${heights[index]}: ${areas.map((a) => a.toFixed(1)).join(" ")}`).toBeLessThan(0.1 * areas[index - 1] + 1);
       }
+    }
+  });
+
+  it("raises the ribs of a lowered divider in a steeply leaning pot, and only those", { timeout: 60_000 }, async () => {
+    for (const slope of [1, 2.8, 3.5]) {
+      const lid = await taperedPotLid(slope, 3);
+      const plain = await taperedPotLid(slope);
+      // Over the plate and at the tip the ribs are there; what the divider adds is the same all the way (its two ribs and
+      // the slot between), not the lip's whole round wall.
+      const added = [2.3, 3.1, 3.9, 4.6, 5.4].map((height) => areaAt(lid, height) - areaAt(plain, height));
+      for (const value of added) expect(value, `slope ${slope}: ${added.map((a) => a.toFixed(1)).join(" ")}`).toBeGreaterThan(20);
+      for (const value of added) expect(Math.abs(value - added[added.length - 1]), `slope ${slope}: ${added.map((a) => a.toFixed(1)).join(" ")}`).toBeLessThan(0.35 * added[added.length - 1] + 20);
     }
   });
 });

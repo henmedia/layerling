@@ -4282,10 +4282,10 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       for (let index = 1; index < heights.length; index += 1) {
         const hereZ = (heights[index - 1] + heights[index]) / 2;
         const here = keep(created, shell.slice(hereZ));
-        // The two sections lie as far apart as they do (the levels are not even where the lip's middle was added); a wall
-        // that is not convex steps from level to level (`lofted`), so the levels' own distance counts too. A leaning wall
-        // reaches that far times LEAN_MAX_SLOPE between them.
-        const reach = LEAN_MAX_SLOPE * Math.max(aboveZ - hereZ, heights[index - 1] - heights[index]) + LEAN_MIN;
+        // A leaning wall reaches LEAN_MAX_SLOPE times the height between the two sections. Where the opening splits (a
+        // divider) or is not convex, `lofted` makes steps of the lower level instead of a hull, so a section lies at its
+        // level and not in the middle of its interval: the distance is the largest of the three that can be meant.
+        const reach = LEAN_MAX_SLOPE * Math.max(aboveZ - hereZ, aboveZ - heights[index], heights[index - 1] - heights[index]) + LEAN_MIN;
         const hanging = keep(created, here.subtract(keep(created, above.offset(reach, "Round", 2, 48))));
         // Grown back over the rib where it comes within reach of the wall above, so the column has no step at its ends.
         if (hanging.area() > MIN_HANGING_RIB_AREA) columns.push(prism(keep(created, keep(created, hanging.offset(reach, "Round", 2, 48)).intersect(here)), heights[index], top));
