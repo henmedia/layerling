@@ -42,7 +42,7 @@ summary: 選取形狀、在物件清單中找到它們、對齊、鏡像、旋�
 
 ## 輸入位置
 
-屬性面板中的 {{ui:inspector.position}} 卡片顯示選取實體所在的位置，也可以直接輸入：{{ui:prop.positionX}} 和 {{ui:prop.positionY}} 是實體外框中心在平台上的位置，正負號與工作平面上顯示的距離一致，{{ui:prop.positionZ}} 是其底面的高度。X 向右計算，Y 向後，Z 向上，遵循與 Tinkercad 和 CAD 程式相同的右手定則；平台上的座標軸箭頭顯示方向。數值使用你設定的單位，滑桿的可調範圍與拖曳時一樣。 在卡片頂部的 {{ui:inspector.positionFrom}} 中可切換到 {{ui:inspector.positionEdge}}：這時 X 與 Y 顯示實體的左邊緣與前邊緣，方便把邊緣精確放在某個尺寸上。該設定會一直保持，直到你切換回 {{ui:inspector.positionCentre}}。
+屬性面板中的 {{ui:inspector.position}} 卡片顯示選取實體所在的位置，也可以直接輸入：{{ui:prop.positionX}} 和 {{ui:prop.positionY}} 是實體外框中心在平台上的位置，正負號與工作平面上顯示的距離一致，{{ui:prop.positionZ}} 是其底面的高度。X 向右計算，Y 向後，Z 向上，遵循與 Tinkercad 和 CAD 程式相同的右手定則；平台上的座標軸箭頭顯示方向。數值使用你設定的單位，滑桿的可調範圍與拖曳時一樣。 在卡片頂部的 {{ui:inspector.positionFrom}} 中可切換到 {{ui:inspector.positionEdge}}：這時 X 與 Y 顯示實體的左邊緣與前邊緣，方便把邊緣精確放在某個尺寸上。該設定會一直保持，直到你切換回 {{ui:inspector.positionCentre}}。選擇 {{ui:inspector.positionPivot}} 時，X、Y 和 Z 顯示物體繞其轉動的點，即它的軸心（沒有軸心時為中心），輸入數字會移動物體，使軸心到達該位置。
 
 ## 把零件停在平台旁
 

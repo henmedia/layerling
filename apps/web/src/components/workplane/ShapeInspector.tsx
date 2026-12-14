@@ -8531,12 +8531,19 @@ export function ShapeInspector({
   // Where X and Y measure from (#973): the middle of the body, or its left and front edges, as the angle ruler's
   // corner does. Z is its bottom either way. Kept in this browser with the cards.
   const [positionAtEdge, setPositionAtEdge] = useInspectorCard("positionAtEdge", false);
+  // Or from the point the body turns about, so a part imported in place is placed by its file's origin (Discussion #2698).
+  const [positionAtPivot, setPositionAtPivot] = useInspectorCard("positionAtPivot", false);
+  const positionFrom: "centre" | "edge" | "pivot" = positionAtPivot ? "pivot" : positionAtEdge ? "edge" : "centre";
+  const choosePositionFrom = (from: "centre" | "edge" | "pivot") => {
+    setPositionAtPivot(from === "pivot");
+    setPositionAtEdge(from === "edge");
+  };
   // The box of a tilted body or of the edges is measured only while the Position card shows it, and once for
   // both (Antigravity round 40): a body of a million triangles is read corner by corner.
   const tiltedForUnderside = Boolean(shape.rotationX ?? 0) || Boolean(shape.rotationZ ?? 0);
   const positionBox = useMemo(
-    () => (positionOpen && (positionAtEdge || tiltedForUnderside) ? meshAabb(shape) : null),
-    [positionAtEdge, positionOpen, shape, tiltedForUnderside],
+    () => (positionOpen && (positionFrom === "edge" || tiltedForUnderside) ? meshAabb(shape) : null),
+    [positionFrom, positionOpen, shape, tiltedForUnderside],
   );
   const undersideBelow = positionBox && tiltedForUnderside ? undersideOffsetFromBox(shape, positionBox) : 0;
   // Whether the bin has a slot for a swappable label (Discussion #2509), for the hint and Add labels: worked out once per change of the shape.
@@ -8597,8 +8604,24 @@ export function ShapeInspector({
   const inspectorRef = movable.panelRef;
   const [propertiesOpen, setPropertiesOpen] = useInspectorCard("properties", true);
   const [textFillMoreOpen, setTextFillMoreOpen] = useState(false);
-  const edges = positionAtEdge && positionOpen ? positionBox : null;
-  const shownPositionProperties = edges
+  const edges = positionFrom === "edge" && positionOpen ? positionBox : null;
+  const atPivot = positionFrom === "pivot";
+  // From the pivot: X, Y and Z are where the body's pivot (or its centre) stands, and a number typed in moves the body
+  // so that its pivot comes there; the pivot stays where it is on the body (Discussion #2698).
+  const moveByPivot = (change: Partial<{ x: number; y: number; z: number }>) => {
+    onUpdate({
+      ...(change.x !== undefined ? { x: shape.x + change.x - pivot.x } : {}),
+      ...(change.z !== undefined ? { z: shape.z + change.z - pivot.z } : {}),
+      ...(change.y !== undefined ? { elevation: (shape.elevation ?? 0) + change.y - pivot.y } : {}),
+    });
+  };
+  const shownPositionProperties = atPivot
+    ? positionProperties.map((property): RangePropertyConfig => {
+        if (property.id === "positionX") return { ...property, label: t("prop.positionXPivot"), value: pivot.x - plateOffsetX, onChange: (x) => moveByPivot({ x: x + plateOffsetX }) };
+        if (property.id === "positionY") return { ...property, label: t("prop.positionYPivot"), value: displayY(pivot.z - plateOffsetZ), onChange: (y) => moveByPivot({ z: insideZ(y) + plateOffsetZ }) };
+        return { ...property, label: t("prop.positionZPivot"), value: pivot.y, onChange: (y) => moveByPivot({ y }) };
+      })
+    : edges
     ? positionProperties.map((property): RangePropertyConfig => {
         if (property.id === "positionX") {
           const offset = shape.x - edges.minX;
@@ -9369,14 +9392,14 @@ export function ShapeInspector({
           <div className="property-list" id={`position-${shape.id}`}>
             <div className="name-tag-sides position-from" role="radiogroup" aria-label={t("inspector.positionFrom")}>
               <span>{t("inspector.positionFrom")}</span>
-              {([false, true] as const).map((atEdge) => (
-                <button key={String(atEdge)} type="button" role="radio" aria-checked={positionAtEdge === atEdge} className={positionAtEdge === atEdge ? "active" : ""} onClick={() => setPositionAtEdge(atEdge)}>
-                  {t(atEdge ? "inspector.positionEdge" : "inspector.positionCentre")}
+              {(["centre", "edge", "pivot"] as const).map((from) => (
+                <button key={from} type="button" role="radio" aria-checked={positionFrom === from} className={positionFrom === from ? "active" : ""} onClick={() => choosePositionFrom(from)}>
+                  {t(from === "edge" ? "inspector.positionEdge" : from === "pivot" ? "inspector.positionPivot" : "inspector.positionCentre")}
                 </button>
               ))}
             </div>
-            {/* A formula is written for the middle; at the edges the fields take plain numbers. */}
-            <ShapePropertyRows formulas={edges ? undefined : shape.formulas} onFormula={edges ? undefined : noteFormula} properties={shownPositionProperties} workspace={workspace} disabled={locked} onInteractionActiveChange={onInteractionActiveChange} />
+            {/* A formula is written for the middle; at the edges and the pivot the fields take plain numbers. */}
+            <ShapePropertyRows formulas={edges || atPivot ? undefined : shape.formulas} onFormula={edges || atPivot ? undefined : noteFormula} properties={shownPositionProperties} workspace={workspace} disabled={locked} onInteractionActiveChange={onInteractionActiveChange} />
             <div className="property-subheading">
               <span>{t("inspector.pivot")}</span>
               {ownPivot ? (

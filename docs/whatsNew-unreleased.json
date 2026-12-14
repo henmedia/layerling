@@ -32,6 +32,20 @@
   },
   {
     "topic": {
+      "en": "Arranging",
+      "de": "Anordnen"
+    },
+    "title": {
+      "en": "Place a part by its pivot or its file's origin",
+      "de": "Ein Teil an seinem Drehpunkt oder am Ursprung seiner Datei platzieren"
+    },
+    "body": {
+      "en": "Under Position, Measured from now also offers Pivot: X, Y and Z show where the body's pivot stands, and a number typed in moves the body so its pivot comes there. A part imported with \"STL, OBJ, 3MF: keep the position from the file\" gets its pivot on the file's origin, so it turns and is placed about the point it was drawn round.",
+      "de": "Unter Position gibt es bei Bezug jetzt auch Drehpunkt: X, Y und Z zeigen, wo der Drehpunkt des Körpers steht, und eine eingetippte Zahl verschiebt den Körper so, dass sein Drehpunkt dorthin kommt. Ein Teil, das mit „Lage aus der Datei beibehalten“ importiert wird, bekommt seinen Drehpunkt auf dem Ursprung seiner Datei und dreht sich und steht so um den Punkt, um den es gezeichnet wurde."
+    }
+  },
+  {
+    "topic": {
       "en": "Text",
       "de": "Text"
     },

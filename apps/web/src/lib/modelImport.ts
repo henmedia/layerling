@@ -12,6 +12,7 @@ import { DXF_SKETCH_HEIGHT, DxfImportError, sketchProfileFromDxf } from "@/lib/d
 import { importedPictureSvg, isPictureFile, svgEmbeddedPicture } from "@/lib/pictureIcon";
 import { createLocalId } from "@/lib/localIds";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { shapePivotFromWorld } from "@/lib/rotationPivot";
 import type { ProjectAsset, SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -213,6 +214,8 @@ export async function importModelFiles(
     }
 
     options.onProgress?.(index, files.length, file, isStep);
+    // The bodies this file brings, from here on in the list: kept where the file puts them, they turn about its origin.
+    const firstOfFile = result.shapes.length;
     try {
       let bytes = new Uint8Array(await file.arrayBuffer());
       // The project keeps a traced picture as the SVG of its outline.
@@ -369,9 +372,26 @@ export async function importModelFiles(
         fileName: file.name,
         reason: error instanceof Error ? error.message : t("status.importUnreadable"),
       });
+    } finally {
+      // An STL, OBJ or 3MF kept where its file puts it turns about the file's origin, not its own middle (Discussion
+      // #2698): its pivot is set there, so a part that is not even about its middle keeps the point it was drawn round.
+      if (placement.keepPosition && !isStep && !isSvg) {
+        for (let at = firstOfFile; at < result.shapes.length; at += 1) result.shapes[at] = withFileOriginPivot(result.shapes[at]);
+      }
     }
   }
   return options.cancelled?.() ? null : result;
+}
+
+/**
+ * A body kept where its file puts it, with its pivot on the file's origin (Discussion #2698). The origin lies in the
+ * middle of the plate at the plate's height, as `keepPosition` places the body. Only a plain mesh gets one, and only a
+ * pivot that can be stored.
+ */
+export function withFileOriginPivot(shape: WorkplaneShape): WorkplaneShape {
+  if (shape.kind !== "mesh" || !shape.importedMesh || shape.rotationPivot) return shape;
+  const pivot = shapePivotFromWorld(shape, { x: 0, y: 0, z: 0 });
+  return pivot.every(Number.isFinite) ? { ...shape, rotationPivot: pivot } : shape;
 }
 
 /** Die Fehlerzeile unter einer Importmeldung, oder nichts. */

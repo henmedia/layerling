@@ -42,7 +42,7 @@ summary: 도형 선택, 개체 목록에서 찾기, 정렬, 대칭, 회전, 면�
 
 ## 위치 직접 입력하기
 
-속성 패널의 {{ui:inspector.position}} 카드에는 선택한 바디의 현재 위치가 표시되며 직접 숫자를 입력할 수도 있습니다. {{ui:prop.positionX}}와 {{ui:prop.positionY}}는 플레이트 위 바디 상자 중심의 좌표이며 작업 평면에 표시되는 거리와 부호가 같습니다. {{ui:prop.positionZ}}는 바디 바닥면의 높이입니다. 카드 상단의 {{ui:inspector.positionFrom}} 설정으로 {{ui:inspector.positionEdge}} 모드로 전환하면 X와 Y가 바디의 왼쪽 및 앞쪽 모서리 위치를 나타내므로, 모서리를 원하는 치수에 정확히 맞출 수 있습니다. 이 설정은 {{ui:inspector.positionCentre}} 모드로 다시 바꿀 때까지 유지됩니다. Tinkercad 및 일반 CAD 프로그램과 마찬가지로 오른손 좌표계를 따라 X는 오른쪽, Y는 뒤쪽, Z는 위쪽 방향이며, 플레이트 위의 축 화살표가 방향을 보여 줍니다. 입력값은 설정된 단위를 따르며, 슬라이더는 마우스 드래그와 동일한 범위까지 이동합니다.
+속성 패널의 {{ui:inspector.position}} 카드에는 선택한 바디의 현재 위치가 표시되며 직접 숫자를 입력할 수도 있습니다. {{ui:prop.positionX}}와 {{ui:prop.positionY}}는 플레이트 위 바디 상자 중심의 좌표이며 작업 평면에 표시되는 거리와 부호가 같습니다. {{ui:prop.positionZ}}는 바디 바닥면의 높이입니다. 카드 상단의 {{ui:inspector.positionFrom}} 설정으로 {{ui:inspector.positionEdge}} 모드로 전환하면 X와 Y가 바디의 왼쪽 및 앞쪽 모서리 위치를 나타내므로, 모서리를 원하는 치수에 정확히 맞출 수 있습니다. 이 설정은 {{ui:inspector.positionCentre}} 모드로 다시 바꿀 때까지 유지됩니다. {{ui:inspector.positionPivot}}을 선택하면 X, Y, Z가 몸체가 회전하는 점, 즉 회전 중심점(없으면 중심)을 보여 주고, 숫자를 입력하면 회전 중심점이 그 위치에 오도록 몸체가 이동합니다. Tinkercad 및 일반 CAD 프로그램과 마찬가지로 오른손 좌표계를 따라 X는 오른쪽, Y는 뒤쪽, Z는 위쪽 방향이며, 플레이트 위의 축 화살표가 방향을 보여 줍니다. 입력값은 설정된 단위를 따르며, 슬라이더는 마우스 드래그와 동일한 범위까지 이동합니다.
 
 ## 빌드 플레이트 옆에 부품 임시 배치하기
 
