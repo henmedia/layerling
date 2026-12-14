@@ -226,7 +226,7 @@ import { getLanguage, numberLocale, t, tPlural, type MessageKey } from "@/lib/i1
 import { comboLabel } from "@/lib/keyNames";
 import { localizedError } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
-import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions, washerAsset } from "@/lib/shapeCatalog";
+import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions, shapeKindLabel, washerAsset } from "@/lib/shapeCatalog";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { copiedSurfaceTexture, onSurfaceTextureRemembered, pastedSurfaceTexture, rememberSurfaceTexture, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_TOPO_DEPTH, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_EVEN_PATTERNS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
@@ -8089,7 +8089,7 @@ export function ShapeInspector({
     // "Fillet, Chamfer or Hollow", also for a body with only a surface texture (Discussion #2253).
     const first = shape.edgeTreatmentHistory![0].feature;
     return {
-      shape: t(`shape.${before.kind}` as MessageKey) || before.kind,
+      shape: shapeKindLabel(before),
       feature: edgeHistoryLabel({ kind: first.kind, amount: first.amount, endAmount: first.endAmount, concave: first.concave, edgeCount: first.edgeCount, faceCount: first.faceCount }),
     };
   })();

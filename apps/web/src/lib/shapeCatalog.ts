@@ -326,11 +326,14 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   foldingHandle: "shape.foldingHandle",
   roof: "shape.roof",
   "round-roof": "shape.roundRoof",
+  roundRoof: "shape.roundRoof",
   "half-sphere": "shape.halfSphere",
+  halfSphere: "shape.halfSphere",
   paraboloid: "shape.paraboloid",
   curvedCone: "shape.curvedCone",
   torus: "shape.torus",
   tube: "shape.tube",
+  ring: "shape.tube",
   bentTube: "shape.bentTube",
   star: "shape.star",
   heart: "shape.heart",
@@ -2404,8 +2407,17 @@ export function makeShapeFromAsset(
  * this is what a person reads, and what a new object is named after.
  */
 export function shapeAssetLabel(asset: Pick<ShapeAsset, "id" | "name">): string {
-  const key = SHAPE_LABEL_KEYS[asset.id];
+  const key = Object.prototype.hasOwnProperty.call(SHAPE_LABEL_KEYS, asset.id) ? SHAPE_LABEL_KEYS[asset.id] : undefined;
   return key ? t(key) : asset.name;
+}
+
+/** The translated kind name of a parametric shape, including washer, roof and legacy ring kinds. */
+export function shapeKindLabel(shape: Pick<WorkplaneShape, "kind" | "washer" | "polygonRoof">): string {
+  if ((shape.kind === "tube" || shape.kind === "ring") && shape.washer) return t("shape.washer");
+  if (shape.kind === "polygon" && shape.polygonRoof) return t("shape.roof");
+  if (shape.kind === "archPart") return t("shape.archPart");
+  const key = Object.prototype.hasOwnProperty.call(SHAPE_LABEL_KEYS, shape.kind) ? SHAPE_LABEL_KEYS[shape.kind] : undefined;
+  return key ? t(key) : shape.kind;
 }
 
 /** Names the editor itself hands out in English - a sketch, a group, anything made through MCP. */
@@ -2498,7 +2510,7 @@ export function displayShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "
   if (asset) return shapeAssetLabel(asset);
   if (!name && shape.kind === "polygon" && shape.polygonRoof) return shapeAssetLabel(roofAsset);
   // A washer is a tube underneath (#2556): without a name it is still called a washer.
-  if (!name && shape.kind === "tube" && shape.washer) return shapeAssetLabel(washerAsset);
+  if (!name && (shape.kind === "tube" || shape.kind === "ring") && shape.washer) return shapeAssetLabel(washerAsset);
   return name || shapeAssetLabel({ id: shape.kind, name: shape.kind });
 }
 
