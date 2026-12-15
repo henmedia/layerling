@@ -294,11 +294,12 @@ export function splitFitCell(middle: readonly [number, number, number], axes: re
 }
 
 /**
- * The Split session after a change of mode: Fit printer places its planes itself and hides Pick face, so a pick still
- * waiting for a face ends, or a click on the model would still turn a plane that is not shown and Escape would end it.
+ * The Split session after a change of mode: Fit printer places its planes itself and By colour has none, and both hide
+ * Pick face, so a pick still waiting for a face ends, or a click on the model would still turn a plane that is not shown
+ * and Escape would end it.
  */
 export function splitSessionWithMode<Session extends { mode: string; picking: boolean; error: string | null }>(session: Session, mode: Session["mode"]): Session {
-  return { ...session, mode, error: null, picking: mode === "fit" ? false : session.picking };
+  return { ...session, mode, error: null, picking: mode === "fit" || mode === "colors" ? false : session.picking };
 }
 
 /**

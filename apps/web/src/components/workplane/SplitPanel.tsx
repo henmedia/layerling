@@ -43,19 +43,21 @@ import { selectWholeValue } from "@/lib/numberField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import type { AlignAxis, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { PATTERN_PERIOD_MAX, type StretchFill } from "@/lib/stretchPattern";
+import { COLOR_SPLIT_DEPTH_MAX, MAX_COLOR_SPLIT_COLORS } from "@/lib/colorSplit";
 
 export type SplitWorkplaneDirection = "parallel" | "acrossX" | "acrossY";
 
 /**
- * Cut in two, make the selection longer or shorter at the plane (Discussions #506, #1569), or cut it into as few pieces
- * as fit the printer (splitFit.ts).
+ * Cut in two, make the selection longer or shorter at the plane (Discussions #506, #1569), cut it into as few pieces
+ * as fit the printer (splitFit.ts), or into a piece per colour (colorSplit.ts), for a printer without a filament changer.
  */
-export type SplitMode = "split" | "stretch" | "fit";
+export type SplitMode = "split" | "stretch" | "fit" | "colors";
 
 const SPLIT_MODES = [
   { mode: "split", label: "split.modeSplit", hint: "split.modeSplitHint" },
   { mode: "stretch", label: "split.modeStretch", hint: "split.modeStretchHint" },
   { mode: "fit", label: "split.modeFit", hint: "split.modeFitHint" },
+  { mode: "colors", label: "split.modeColors", hint: "split.modeColorsHint" },
 ] as const satisfies ReadonlyArray<{ mode: SplitMode; label: string; hint: string }>;
 
 /** What fills a stretch's length (Discussions #2493, #2494), with the button's label and hint. */
@@ -261,6 +263,12 @@ export function SplitPanel({
   fitRefusal = null,
   onFitBedChange = () => undefined,
   onFitMarginChange = () => undefined,
+  colors = null,
+  colorRefusal = null,
+  colorDepth = 0,
+  colorFit = true,
+  onColorDepthChange = () => undefined,
+  onColorFitChange = () => undefined,
   onModeChange = () => undefined,
   onStretchChange = () => undefined,
   onPickToggle,
@@ -322,6 +330,15 @@ export function SplitPanel({
   fitRefusal?: string | null;
   onFitBedChange?: (patch: Partial<SplitFitBed>) => void;
   onFitMarginChange?: (margin: number) => void;
+  /** By colour (colorSplit.ts): the colours found, the most area first, or why the selection cannot be split so. */
+  colors?: readonly string[] | null;
+  colorRefusal?: string | null;
+  /** How deep a colour goes into the body, in mm; 0 works it out from the size of each patch. */
+  colorDepth?: number;
+  /** Pieces too large for the plate are cut to fit it afterwards, as Fit printer cuts. */
+  colorFit?: boolean;
+  onColorDepthChange?: (depth: number) => void;
+  onColorFitChange?: (fit: boolean) => void;
   onModeChange?: (mode: SplitMode) => void;
   onStretchChange?: (stretch: number) => void;
   onPickToggle: () => void;
@@ -357,6 +374,7 @@ export function SplitPanel({
   const evenly = mode === "split" && pieces > 2;
   const positionLocked = busy || evenly;
   const fit = mode === "fit";
+  const byColor = mode === "colors";
   // A dovetail and a lip run across the whole cut face: to fit the printer only on a part cut in one direction.
   const fitCrossed = fit && splitFitDirections(fitPlan) > 1;
   const [positionEditing, setPositionEditing] = useState(false);
@@ -404,7 +422,7 @@ export function SplitPanel({
       <div className="split-panel-header movable" title={t("panel.moveHint")} {...handleProps}>
         <div>
           <strong id="split-panel-title">{t("split.title")}</strong>
-          <span>{fit ? t("split.fitSubtitle") : evenly ? t("split.piecesSubtitle", { count: pieces }) : t(mode === "stretch" ? "split.stretchSubtitle" : "split.subtitle")}</span>
+          <span>{byColor ? t("split.colorsSubtitle") : fit ? t("split.fitSubtitle") : evenly ? t("split.piecesSubtitle", { count: pieces }) : t(mode === "stretch" ? "split.stretchSubtitle" : "split.subtitle")}</span>
         </div>
         <div className="panel-header-actions">
           <GuideHelpLink section="splitting" />
@@ -414,7 +432,7 @@ export function SplitPanel({
 
       <div className="split-panel-target">
         <strong>{tPlural(targetCount, "split.targetOne", "split.targetMany")}</strong>
-        <span>{fit ? t("split.fitTargetHint") : evenly ? t("split.piecesTargetHint", { count: pieces }) : t(mode === "stretch" ? "split.stretchTargetHint" : "split.targetHint")}</span>
+        <span>{byColor ? t("split.colorsTargetHint") : fit ? t("split.fitTargetHint") : evenly ? t("split.piecesTargetHint", { count: pieces }) : t(mode === "stretch" ? "split.stretchTargetHint" : "split.targetHint")}</span>
       </div>
 
       <fieldset className="split-axis-control split-mode-control" disabled={busy}>
@@ -435,7 +453,16 @@ export function SplitPanel({
         </div>
       </fieldset>
 
-      {fit && fitBed ? (
+      {byColor ? (
+        <SplitColorSection
+          colors={colors}
+          refusal={colorRefusal}
+          depth={colorDepth}
+          workspace={workspace}
+          busy={busy}
+          onDepthChange={onColorDepthChange}
+        />
+      ) : fit && fitBed ? (
         <SplitFitSection
           bed={fitBed}
           source={fitBedSource}
@@ -570,6 +597,28 @@ export function SplitPanel({
       ))}
       </>)}
 
+      {/* By colour: pieces too large for the plate go on through Fit printer, with its plate and connectors. */}
+      {byColor ? (<>
+        <label className="edge-modifier-check" title={t("split.colorFitHint")}>
+          <input type="checkbox" checked={colorFit} disabled={busy} onChange={(event) => onColorFitChange(event.currentTarget.checked)} />
+          <span>{t("split.colorFit")}</span>
+        </label>
+        {colorFit && fitBed ? (
+          <SplitFitSection
+            bed={fitBed}
+            source={fitBedSource}
+            margin={fitMargin}
+            plan={null}
+            overhang={fitOverhang}
+            refusal={null}
+            workspace={workspace}
+            busy={busy}
+            onBedChange={onFitBedChange}
+            onMarginChange={onFitMarginChange}
+          />
+        ) : null}
+      </>) : null}
+
       {mode === "split" ? (<>
         <EdgeModifierSlider
           label={t("split.pieces")}
@@ -655,7 +704,7 @@ export function SplitPanel({
           />
         ) : null}
         <p className="split-panel-help">{t(stretchFill === "pattern" ? "split.fillPatternHelp" : stretchFill === "replace" ? "split.fillReplaceHelp" : "split.stretchHelp")}</p>
-      </>) : (<>
+      </>) : byColor && !colorFit ? null : (<>
       <fieldset className="split-axis-control split-connector-control" disabled={busy}>
         <legend>{t("split.connectors")}</legend>
         <div>
@@ -875,8 +924,8 @@ export function SplitPanel({
       </>)}
 
       {/* The plane's arrow, Pick face and the tilts: none of them is there when the plate puts the planes. */}
-      {fit ? null : <p className="split-panel-help">{t("split.help")}</p>}
-      {fit || evenly ? null : <p className="split-panel-help">{t("split.arrowKeysHint")}</p>}
+      {fit || byColor ? null : <p className="split-panel-help">{t("split.help")}</p>}
+      {fit || byColor || evenly ? null : <p className="split-panel-help">{t("split.arrowKeysHint")}</p>}
       {/* A div round the label: the connector ticks above are found as label.edge-modifier-check. */}
       <div className="edge-modifier-check" title={t("split.seeThroughHint")}>
         <label className="split-see-through">
@@ -888,13 +937,47 @@ export function SplitPanel({
 
       <div className="split-panel-footer">
         <button type="button" className="secondary" disabled={busy} onClick={onCancel}>{t("common.cancel")}</button>
-        <button type="button" className="primary" disabled={busy || max - min <= 0.0001 || (fit && fitRefusal !== null) || (mode === "stretch" && (Math.abs(stretch) < 0.001 || (stretchFill !== "cut" && stretch < 0)))} onClick={onApply}>
+        <button type="button" className="primary" disabled={busy || max - min <= 0.0001 || (fit && fitRefusal !== null) || (byColor && (colorRefusal !== null || !colors?.length)) || (mode === "stretch" && (Math.abs(stretch) < 0.001 || (stretchFill !== "cut" && stretch < 0)))} onClick={onApply}>
           {busy ? <LoaderCircle className="split-panel-spinner" size={17} /> : <Check size={17} />}
-          {mode === "stretch" ? (stretchFill === "replace" ? busy ? t("split.replaceApplying") : t("split.replaceApply") : busy ? t("split.stretchApplying") : t("split.stretchApply")) : busy ? t("split.applying") : t("split.apply")}
+          {mode === "stretch" ? (stretchFill === "replace" ? busy ? t("split.replaceApplying") : t("split.replaceApply") : busy ? t("split.stretchApplying") : t("split.stretchApply")) : byColor ? busy ? t("split.colorsApplying") : t("split.colorsApply") : busy ? t("split.applying") : t("split.apply")}
         </button>
       </div>
       </>)}
     </MovableToolPanel>
+  );
+}
+
+/**
+ * By colour's settings (colorSplit.ts): the colours that become pieces, each with its number as the pieces are named (the
+ * first, with the most area, is what is left of the body), or why there is nothing to split; and how deep a colour goes.
+ */
+function SplitColorSection({ colors, refusal, depth, workspace, busy, onDepthChange }: {
+  colors: readonly string[] | null;
+  refusal: string | null;
+  depth: number;
+  workspace: WorkplaneWorkspaceSettings;
+  busy: boolean;
+  onDepthChange: (depth: number) => void;
+}) {
+  return (
+    <div className="split-color-control">
+      <div className="split-connector-summary split-color-summary" role="status">
+        {refusal ? <span>{refusal}</span> : colors?.length ? (<>
+          <span>{t("split.colorsFound", { count: Math.min(colors.length, MAX_COLOR_SPLIT_COLORS) })}</span>
+          <ul className="split-color-list">
+            {colors.slice(0, MAX_COLOR_SPLIT_COLORS).map((color, index) => (
+              <li key={color}>
+                <span className="split-color-swatch" style={{ background: color }} aria-hidden="true" />
+                <span>{t(index === 0 ? "split.colorRest" : "split.colorNumber", { number: index + 1 })}</span>
+              </li>
+            ))}
+          </ul>
+          {colors.length > MAX_COLOR_SPLIT_COLORS ? <span>{t("split.colorsTooMany", { max: MAX_COLOR_SPLIT_COLORS })}</span> : null}
+        </>) : null}
+      </div>
+      <EdgeModifierSlider label={t("split.colorDepth")} value={depth} min={0} max={COLOR_SPLIT_DEPTH_MAX} step={0.5} coarse={{ step: 1, max: 50 }} workspace={workspace} length disabled={busy} onChange={(value) => onDepthChange(Math.max(0, Math.min(COLOR_SPLIT_DEPTH_MAX, value)))} />
+      <p className="split-panel-help">{t(depth > 0 ? "split.colorDepthHelp" : "split.colorDepthAutoHelp")}</p>
+    </div>
   );
 }
 

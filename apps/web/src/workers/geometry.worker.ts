@@ -10,6 +10,7 @@ import { analyseKeptMoldMaster, analyseMoldForShapes, forgetMoldMaster, moldForS
 import { checkPrint, type PrintCheckOptions } from "@/lib/printCheck";
 import { overhangFigures } from "@/lib/overhangFigures";
 import { checkLayers, type LayerCheckOptions } from "@/lib/layerCheck";
+import { splitShapesByColors } from "@/lib/colorSplitShapes";
 import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapeIntoHeightBands } from "@/lib/editorBooleans";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { packValue, packedTransfer, unpackValue, viewTransfer } from "@/lib/geometryTransfer";
@@ -114,6 +115,9 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "heightBands") {
       const { shape, plan } = args as { shape: WorkplaneShape; plan: HeightColourPlan };
       result = { parts: await splitShapeIntoHeightBands(shape, plan) };
+    } else if (request.task === "colorSplit") {
+      const { targets, depth } = args as { targets: WorkplaneShape[]; depth: number };
+      result = await splitShapesByColors(targets, depth);
     } else if (request.task === "boltSplit") {
       const { shape, options } = args as { shape: WorkplaneShape; options: Partial<BoltSplitOptions> };
       result = await splitBoltForShape(shape, options);
