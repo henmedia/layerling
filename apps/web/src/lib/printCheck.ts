@@ -164,7 +164,7 @@ export function measureThinWalls(
     const vx = cx - ax, vy = cy - ay, vz = cz - az;
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
     const length = Math.hypot(nx, ny, nz);
-    if (length < 1e-12) continue;
+    if (!Number.isFinite(length) || length < 1e-12) continue;
     normals[tri * 3] = nx / length;
     normals[tri * 3 + 1] = ny / length;
     normals[tri * 3 + 2] = nz / length;

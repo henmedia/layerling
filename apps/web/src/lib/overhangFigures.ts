@@ -53,7 +53,7 @@ type CoveringPart = { key: string; min: Point; max: Point; vertices: Vec3[]; fac
 export type OverhangCover = { parts: CoveringPart[]; byKey?: Map<string, CoveringPart> };
 
 function partKeys(shape: WorkplaneShape) {
-  return expandBundles([shape]).filter((part) => !part.hole && !part.hidden).map((part, index) => ({ part, key: `${shape.id}/${index}` }));
+  return expandBundles([shape]).filter((part) => !part.hole && !part.hidden && !isNonSolidShape(part)).map((part, index) => ({ part, key: `${shape.id}/${index}` }));
 }
 
 /** The cover the given bodies give each other; `overhangBodies` picks the visible solids. */
