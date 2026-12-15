@@ -278,6 +278,16 @@ export type LidOptions = {
   /** The labels, one for each compartment in `lidRooms` order (rows from the back, each from the left); empty for none. */
   labels: string[];
   /**
+   * Whether the lid is split into several lids side by side over a box with compartments (asked on drucktipps3d.de):
+   * `none` one lid over the whole opening, `each` one lid over each compartment, `custom` as many compartments under
+   * each lid as `splitCounts` says, in order. The lids are split over the dividers that run from the side the hinge is
+   * on to the side opposite it (the back to the front without a hinge), so each lid reaches over the box's whole depth,
+   * and each gets a hinge of its own in its middle, so it opens by itself (see `lidSplitCuts`).
+   */
+  split: LidSplit;
+  /** With `split` set to `custom`: how many compartments each lid covers, in order from the left as the hinge side is seen from the front; they add up to the compartments in a row. */
+  splitCounts: number[];
+  /**
    * Whether Make lid moves the box, the new lid and their loose parts together into the middle of the plate the box
    * stands on (Discussion #2308), so a lid laid beside a box near the plate's edge does not reach past it. Only where
    * the lid is made the first time: one made again lies where the old one lay.
@@ -307,6 +317,16 @@ const LID_LABEL_MARGIN = 1.5;
 /** A compartment smaller than this, in mm², is none: a sliver between two walls. */
 const MIN_LID_ROOM_AREA = 4;
 export type LidLatchStyle = "clip" | "slider" | "bolt" | "snap" | "draw" | "turn" | "hook";
+/** How a lid is split over the compartments: not at all, one lid over each, or as many under each as given. */
+export type LidSplit = "none" | "each" | "custom";
+export const LID_SPLITS: readonly LidSplit[] = ["none", "each", "custom"];
+/** At most this many lids side by side. */
+export const MAX_LID_SPLIT = 16;
+/**
+ * How wide the slot between two lids split over a divider is, in mm: wide enough that two lids printed side by side do
+ * not fuse, narrow enough to lie over a thin divider.
+ */
+export const LID_SPLIT_GAP = 0.8;
 export const LID_LATCH_STYLES: readonly LidLatchStyle[] = ["clip", "slider", "bolt", "snap", "draw", "turn", "hook"];
 /** How far a snap hook's barb reaches under its catch, in mm (Discussion #2047): more holds firmer and bends the arm more. */
 export const DEFAULT_LID_SNAP_UNDERCUT = 1;
@@ -357,7 +377,7 @@ export const LID_DEFAULTS: LidOptions = {
   flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, slideSide: "front", slideFrame: 0,
   latches: 0, latchBack: false, latchSides: 0, latchWidth: DEFAULT_LID_LATCH_WIDTH, latchGrip: DEFAULT_LID_LATCH_GRIP, latchInPlace: false,
   latchStyle: "clip", turnLength: DEFAULT_LID_TURN_LENGTH, hookLength: DEFAULT_LID_HOOK_LENGTH, drawClamp: DEFAULT_LID_DRAW_CLAMP, snapUndercut: DEFAULT_LID_SNAP_UNDERCUT, boltDiameter: 6, boltPlay: 0.3, boltTravel: 4, sliderWidth: 22, sliderPlay: 0.3, latchLabel: "OPEN", stackTop: false, leaveOpenings: true,
-  labelSide: "none", labels: [], centreOnPlate: true,
+  labelSide: "none", labels: [], split: "none", splitCounts: [], centreOnPlate: true,
 };
 /**
  * What a lid starts from with this printer's play (printerPlay.ts): the gap per side and the hinge pin's play take it,
@@ -1107,9 +1127,21 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
     .map((label) => (typeof label === "string" || typeof label === "number" ? String(label).replace(/\s+/g, " ").trim().slice(0, MAX_LID_LABEL_LENGTH).trim() : ""));
   while (labels.length && !labels[labels.length - 1]) labels.pop();
   result.labels = labels;
+  const split = typeof value?.split === "string" ? value.split.trim().toLowerCase() : "";
+  if ((LID_SPLITS as readonly string[]).includes(split)) result.split = split as LidSplit;
+  // A list, or the text a person types in the panel: "2, 1" or "4 2 2".
+  if (Array.isArray(value?.splitCounts) || typeof value?.splitCounts === "string") result.splitCounts = parseLidSplitCounts(value.splitCounts);
   // A cap's hinge sits below its rim, outside (Discussion #1220): the other styles do not go with a cap.
   result.hingeStyle = lidHingeStyle(result);
   return result;
+}
+
+/**
+ * Whether this lid can be split into lids side by side over the compartments: a plate over the opening that is pushed
+ * or laid on, hinged behind or in a side wall or not at all (a pivot lid lies in the opening on pins through the side walls).
+ */
+export function lidSplitFits(options: Pick<LidOptions, "type" | "hinge" | "hingeStyle">) {
+  return (options.type === "plug" || options.type === "cap" || options.type === "both" || options.type === "flat") && !(options.hinge && lidHingeStyle(options) === "pivot");
 }
 
 /** Whether labels for the compartments go with this kind of lid: one with a plate over the opening that is pushed or laid on. */
@@ -1473,7 +1505,7 @@ export function hingePinHoles(options: Pick<LidOptions, "hingePin" | "hingePinPl
  * lid's web reach as far in as the wall falls away there. An error when even that is too short for three knuckles, or
  * the body is too low for the slope under them.
  */
-export function hingePlan(polygons: readonly (readonly Point[])[], options: LidOptions, top: number, bottom: number, innerBack?: number):
+export function hingePlan(polygons: readonly (readonly Point[])[], options: LidOptions, top: number, bottom: number, innerBack?: number, splits: readonly number[] = []):
   | { backY: number; axisY: number; axisZ: number; radius: number; lidHole: number; bodyHole: number; segments: [number, number][]; low: number; start: number; end: number; reach: number; curved: boolean; innerBack: number }
   | { error: LidError } {
   const back = Math.max(...polygons.flat().map(([, y]) => y));
@@ -1499,13 +1531,13 @@ export function hingePlan(polygons: readonly (readonly Point[])[], options: LidO
   // other part's way as the lid turns.
   const margin = options.hingeStyle === "flush" ? 0 : HINGE_END_MARGIN;
   // How many knuckles a stretch takes, and how wide they are; none when not even three fit.
-  const knuckles = (range: [number, number] | null) => {
+  const knuckles = (range: [number, number] | null, ends = margin) => {
     if (!range) return null;
-    const length = range[1] - range[0] - 2 * margin;
+    const length = range[1] - range[0] - 2 * ends;
     const width = (count: number) => (length - (count - 1) * gap) / count;
     let count = options.hingeKnuckles || Math.min(MAX_HINGE_KNUCKLES, Math.max(3, 2 * Math.round((length / 10 - 1) / 2) + 1));
     while (count > 3 && width(count) < MIN_KNUCKLE_WIDTH) count -= 2;
-    return width(count) < MIN_KNUCKLE_WIDTH ? null : { count, width: width(count), start: range[0] + margin, end: range[1] - margin };
+    return width(count) < MIN_KNUCKLE_WIDTH ? null : { count, width: width(count), start: range[0] + ends, end: range[1] - ends };
   };
   const straight = knuckles(longest);
   const roundBack = straight ? null : outlineCapAtBack(polygons, back, radius);
@@ -1529,7 +1561,25 @@ export function hingePlan(polygons: readonly (readonly Point[])[], options: LidO
   const low = flush ? axisZ - radius * Math.SQRT2 + (axisY - inner) : axisZ - (axisY - back) - radius * Math.SQRT2;
   if (low < bottom + 0.4) return { error: { code: "hingeTooLow" } };
   const w = fit.width;
-  const segments = Array.from({ length: count }, (_, index): [number, number] => [start + index * (w + gap), start + index * (w + gap) + w]);
+  let segments = Array.from({ length: count }, (_, index): [number, number] => [start + index * (w + gap), start + index * (w + gap) + w]);
+  if (splits.length) {
+    // A lid split into lids side by side (asked on drucktipps3d.de): each gets a hinge of its own in its middle, its
+    // knuckles worked out over its own stretch as a whole hinge's are. The body's knuckles at the ends of two
+    // neighbouring stretches become one across the cut, so the knuckles still take turns, body and lid, along one
+    // line, one pin goes through them all, and each lid turns on it by itself.
+    const bounds = [start, ...splits, end];
+    const pieces: [number, number][][] = [];
+    for (let index = 0; index + 1 < bounds.length; index += 1) {
+      const piece = knuckles([bounds[index], bounds[index + 1]], 0);
+      if (!piece) return { error: { code: "splitHingeShort" } };
+      pieces.push(Array.from({ length: piece.count }, (_, at): [number, number] => [piece.start + at * (piece.width + gap), piece.start + at * (piece.width + gap) + piece.width]));
+    }
+    segments = pieces.reduce<[number, number][]>((all, piece) => {
+      if (!all.length) return piece;
+      const last = all[all.length - 1];
+      return [...all.slice(0, -1), [last[0], piece[0][1]], ...piece.slice(1)];
+    }, []);
+  }
   return { backY: back, axisY, axisZ, radius, ...hingePinHoles(options), segments, low, start, end, reach, curved, innerBack: inner };
 }
 
@@ -1951,6 +2001,8 @@ export type LidError =
   | { code: "magnetsThinLid"; thickness: number }
   | { code: "latchLidType" | "latchHandle" | "latchSideShort" | "sliderStackTop" }
   | { code: "latchBodyLow"; height: number }
+  | { code: "splitType" | "splitExtras" | "splitNoDividers" | "splitHingeShort" }
+  | { code: "splitCount"; columns: number; given: number }
   | { code: "kernel"; message?: string };
 
 /** The scene (y up) turned so that y points along z, Manifold's up; a turn about x, so nothing is mirrored. */
@@ -2885,6 +2937,62 @@ export function lidRooms(polygons: readonly (readonly Point[])[]): LidRoom[] {
 }
 
 /**
+ * The compartments under each lid as a person types them in the panel ("2, 1", "4 2 2") or a list: whole numbers of at
+ * least 1, at most MAX_LID_SPLIT of them; anything else in between is left out.
+ */
+export function parseLidSplitCounts(value: unknown): number[] {
+  const items = Array.isArray(value) ? value : typeof value === "string" ? value.split(/[^0-9.]+/) : [];
+  return items
+    .map((item) => (typeof item === "number" ? item : typeof item === "string" && item.trim() ? Number(item) : NaN))
+    .filter((count) => Number.isFinite(count) && count >= 1)
+    .map((count) => Math.round(count))
+    .slice(0, MAX_LID_SPLIT);
+}
+
+/**
+ * Where a lid can be split, worked out with the hinge's side at the back (the opening's polygons, y to the back): the
+ * middle of each divider that runs all the way from the back to the front, from the left to the right. The
+ * compartments' stretches along x are joined where they overlap; a divider lies in each gap between them, so a
+ * compartment that reaches under two columns (a long one at the front of a 2 by 2 box with one divider at the back)
+ * leaves none there. As many columns as the dividers found and one.
+ */
+export function lidSplitDividers(polygons: readonly (readonly Point[])[]): number[] {
+  const spans = polygons
+    .filter((polygon) => signedArea(polygon as [number, number][]) >= MIN_LID_ROOM_AREA)
+    .map((polygon): [number, number] => [Math.min(...polygon.map(([x]) => x)), Math.max(...polygon.map(([x]) => x))])
+    .sort((a, b) => a[0] - b[0]);
+  const dividers: number[] = [];
+  let reach = -Infinity;
+  for (const [from, to] of spans) {
+    if (Number.isFinite(reach) && from > reach + 1e-3) dividers.push((reach + from) / 2);
+    reach = Math.max(reach, to);
+  }
+  return dividers;
+}
+
+/**
+ * Where the lid is cut into lids side by side (along x, the hinge's side at the back), from the dividers between the
+ * columns of compartments (`lidSplitDividers`): one lid over each column, or as many columns under each as
+ * `splitCounts` says, which must add up to them all. Empty when the lid is not split; an error when there is no divider
+ * to split over or the counts do not add up.
+ */
+export function lidSplitCuts(dividers: readonly number[], options: Pick<LidOptions, "split" | "splitCounts">): { cuts: number[] } | { error: LidError } {
+  if (options.split === "none") return { cuts: [] };
+  const columns = dividers.length + 1;
+  if (columns < 2) return { error: { code: "splitNoDividers" } };
+  const counts = options.split === "each" ? Array.from({ length: columns }, () => 1) : options.splitCounts;
+  const given = counts.reduce((sum, count) => sum + count, 0);
+  if (!counts.length || given !== columns) return { error: { code: "splitCount", columns, given } };
+  const cuts: number[] = [];
+  let column = 0;
+  for (const count of counts.slice(0, -1)) {
+    column += count;
+    cuts.push(dividers[column - 1]);
+  }
+  return { cuts };
+}
+
+/**
  * How far a box stands turned on the plate about the up axis, in degrees from -45 to 45 (Discussion #1443): the turn of
  * the smallest rectangle round its opening seen from above, which lies along a box's straight walls, rounded corners or
  * not. A slide-in lid is worked out with the box turned back square by it, so a box set down at an angle takes one as a
@@ -3658,7 +3766,7 @@ export type LidLatch = {
  */
 export type LidLabel = { index: number; text: string; point: [number, number, number]; width: number; height: number; depth: number; up: boolean; turn?: number };
 
-export type LidResult = { lid: ManifoldSolid; labels?: LidLabel[]; rooms?: [number, number][]; leaning?: boolean; openings?: number; magnets?: LidMagnets; cornerScrews?: LidCornerScrews; hinge?: LidHinge; latch?: LidLatch; clickBumps?: LidClickBumps; handle?: LidHandleResult; screw?: LidScrew; bayonet?: LidBayonet; slide?: LidSlide; tether?: LidTether; flipTop?: LidFlipTop } | { error: LidError };
+export type LidResult = { lid: ManifoldSolid; labels?: LidLabel[]; rooms?: [number, number][]; leaning?: boolean; openings?: number; lids?: number; magnets?: LidMagnets; cornerScrews?: LidCornerScrews; hinge?: LidHinge; latch?: LidLatch; clickBumps?: LidClickBumps; handle?: LidHandleResult; screw?: LidScrew; bayonet?: LidBayonet; slide?: LidSlide; tether?: LidTether; flipTop?: LidFlipTop } | { error: LidError };
 
 /** Where a lid cuts the body to find its top: just below the rim, so a rim that is a hair uneven still counts as the top. */
 /**
@@ -3716,7 +3824,9 @@ export function lidForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, give
   // turned as the box stands. A slide-in lid does so itself (`slideBoxTurn`).
   // Labels read along the box's own sides too.
   const labelled = options.labelSide !== "none" && options.labels.some(Boolean);
-  const turn = (options.hinge || options.latches > 0 || options.handle !== "none" || options.magnets || labelled) && options.type !== "slide" ? lidBoxTurn(runtime, body) : 0;
+  // So do lids side by side, split over dividers that run along the box's sides.
+  if (options.split !== "none" && options.type === "slide") return { error: { code: "splitType" } };
+  const turn = (options.hinge || options.latches > 0 || options.handle !== "none" || options.magnets || labelled || options.split !== "none") && options.type !== "slide" ? lidBoxTurn(runtime, body) : 0;
   if (!turn) return options.type === "slide" ? slideLidForSolid(runtime, body, given) : lidForStandingSolid(runtime, body, given);
   const square = body.rotate([0, -turn, 0]);
   try {
@@ -4031,6 +4141,13 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     if (stackTop && options.latches > 0 && options.latchStyle !== "clip") return { error: { code: "sliderStackTop" } };
     // The tray's rim stands on the cap's top edge, so that stays square.
     if (stackTop) options.topEdge = "square";
+    // Lids side by side (asked on drucktipps3d.de): plates over the opening that are pushed or laid on, each with a hinge
+    // of its own or none. A pivot lid lies in the opening on pins through the side walls; the corners' magnets and
+    // screws, latches, a handle, a flip-top and a stacking top are each made for one lid over the whole box.
+    if (options.split !== "none") {
+      if (!lidSplitFits(options)) return { error: { code: "splitType" } };
+      if (options.magnets || options.cornerScrews || options.latches > 0 || options.handle !== "none" || options.flipTop || stackTop) return { error: { code: "splitExtras" } };
+    }
     let flareHeight = 0;
     let lidTop = top + options.thickness;
     if (stackTop && options.type === "plug") {
@@ -4062,13 +4179,16 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     const turnedOutline = turnedPolygons(outline.toPolygons() as Point[][], turn);
     const turnedOpening = hasOpening ? turnedPolygons(opening.toPolygons() as Point[][], turn) : [];
     const innerBack = turnedOpening.length ? Math.max(...turnedOpening.flat().map(([, y]) => y)) : undefined;
+    // Where the lid is cut into lids side by side, over the dividers that run from the hinge's side to the other.
+    const split = lidSplitCuts(lidSplitDividers(turnedOpening), options);
+    if ("error" in split) return { error: split.error };
     // A flush hinge's wall thickened to the knuckles' depth (Discussion #2310): its inner face then lies where the
     // knuckles end, and the slope under them starts there instead of at a thinner wall.
     const wallFillFace = options.hinge && style === "flush" && options.hingeWallFill && hasOpening
       ? Math.max(...turnedOutline.flat().map(([, y]) => y)) - 2 * hingeKnuckleRadius(hingeOptions)
       : null;
     const hingeInner = wallFillFace === null || innerBack === undefined ? innerBack : Math.min(innerBack, wallFillFace);
-    const plan = options.hinge && style !== "pivot" ? hingePlan(turnedOutline, hingeOptions, top, box.min[2], hingeInner) : null;
+    const plan = options.hinge && style !== "pivot" ? hingePlan(turnedOutline, hingeOptions, top, box.min[2], hingeInner, split.cuts) : null;
     if (plan && "error" in plan) return { error: plan.error };
     // In the wall, a knuckle needs the wall to run straight along it.
     if (plan && style === "flush" && plan.curved) return { error: { code: "hingeStyleStraight" } };
@@ -5419,6 +5539,13 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     // The cuts leave slivers in the plate's flat faces, triangles a hair wide whose corners are all but in a line: turned
     // the wrong way by rounding, the editor drew their edges as lines across the lid (Discussion #1988, on the lids of an O
     // and a B). Tidied away here, the shape stays as it is to a millionth of a millimetre.
+    // Lids side by side: a slot LID_SPLIT_GAP wide through the whole lid over each divider it is split at, worked out with
+    // the hinge's side at the back, so they come apart and each opens by itself.
+    if (split.cuts.length) {
+      const reach = 2 * Math.max(...[...box.min, ...box.max].map(Math.abs)) + 20;
+      const slots = split.cuts.map((x) => keep(created, keep(created, runtime.Manifold.cube([LID_SPLIT_GAP, 2 * reach, 2 * reach])).translate([x - LID_SPLIT_GAP / 2, -reach, -reach])));
+      made = keep(created, made.subtract(unturned(unionOf(slots))));
+    }
     made = keep(created, made.simplify(LID_SLIVER_TOLERANCE));
     // On a rim that slopes, the lid as it closes is sheared back onto the slope, then turned with its top level to print.
     if (tilt) made = keep(created, keep(created, made.transform(slopeShear(-tilt.a, -tilt.b))).transform(slopeLevelled(tilt.a, tilt.b)));
@@ -5661,7 +5788,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     // With labels, every compartment's middle from the middle of the box, x to the right and z to the front: `lidLabelsMoved`
     // finds each label's compartment again by it when the box has other compartments.
     const roomMiddles = labels.length ? rooms.map((room): [number, number] => [room.centre[0] - outlineMiddle[0], -(room.centre[1] - outlineMiddle[1])]) : [];
-    const extras = { ...(labels.length ? { labels, rooms: roomMiddles } : {}), ...(hinge ? { hinge } : {}), ...(latch ? { latch } : {}), ...(clickBumps ? { clickBumps } : {}), ...(handle ? { handle } : {}), ...(screwResult ? { screw: screwResult } : {}), ...(bayonetResult ? { bayonet: bayonetResult } : {}), ...(slideResult ? { slide: slideResult } : {}), ...(tetherResult ? { tether: tetherResult } : {}), ...(flipTopResult ? { flipTop: flipTopResult } : {}), ...(lean ? { leaning: true } : {}), ...(through ? { openings: through.count } : {}) };
+    const extras = { ...(labels.length ? { labels, rooms: roomMiddles } : {}), ...(hinge ? { hinge } : {}), ...(latch ? { latch } : {}), ...(clickBumps ? { clickBumps } : {}), ...(handle ? { handle } : {}), ...(screwResult ? { screw: screwResult } : {}), ...(bayonetResult ? { bayonet: bayonetResult } : {}), ...(slideResult ? { slide: slideResult } : {}), ...(tetherResult ? { tether: tetherResult } : {}), ...(flipTopResult ? { flipTop: flipTopResult } : {}), ...(lean ? { leaning: true } : {}), ...(through ? { openings: through.count } : {}), ...(split.cuts.length ? { lids: split.cuts.length + 1 } : {}) };
     if (!options.magnets && !screws) return { lid, ...extras };
     handed.add(posts);
     // Back in the scene's frame: up is y, and the frame's y is the scene's z turned round.
@@ -5687,6 +5814,16 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
 /** The message for why the lid could not be made. */
 export function lidErrorMessage(error: LidError) {
   switch (error.code) {
+    case "splitType":
+      return t("lid.error.splitType");
+    case "splitExtras":
+      return t("lid.error.splitExtras");
+    case "splitNoDividers":
+      return t("lid.error.splitNoDividers");
+    case "splitHingeShort":
+      return t("lid.error.splitHingeShort");
+    case "splitCount":
+      return t("lid.error.splitCount", { columns: error.columns, given: error.given });
     case "notClosed":
       return t("lid.error.notClosed");
     case "notOpen":
@@ -5899,7 +6036,7 @@ export type LidShapeTether = { part: WorkplaneShape; bead: WorkplaneShape; strap
 /** With latches, the body's cheeks and pins (grouped with it), the clips (a body of their own beside the lid) and how many. */
 export type LidShapeLatch = { body: WorkplaneShape; clips?: WorkplaneShape; count: number; width: number; pin: number; style?: LidLatchStyle; travel?: number; arm?: number; clamp?: number; inPlace?: boolean; labels?: { point: [number, number, number]; width: number; height: number; turn?: number }[]; boltLabels?: { point: [number, number, number]; normal: [number, number, number]; height: number }[] };
 
-export type LidShapeResult = { lid: WorkplaneShape; labels?: LidLabel[]; rooms?: [number, number][]; leaning?: boolean; openings?: number; magnets?: LidShapeMagnets; hinge?: LidShapeHinge; latch?: LidShapeLatch; clickBumps?: LidShapeClickBumps; handle?: LidShapeHandle; screw?: LidShapeScrew; bayonet?: LidShapeBayonet; slide?: LidShapeSlide; tether?: LidShapeTether; flipTop?: LidFlipTop } | { lid: null; error: string };
+export type LidShapeResult = { lid: WorkplaneShape; labels?: LidLabel[]; rooms?: [number, number][]; leaning?: boolean; openings?: number; lids?: number; magnets?: LidShapeMagnets; hinge?: LidShapeHinge; latch?: LidShapeLatch; clickBumps?: LidShapeClickBumps; handle?: LidShapeHandle; screw?: LidShapeScrew; bayonet?: LidShapeBayonet; slide?: LidShapeSlide; tether?: LidShapeTether; flipTop?: LidFlipTop } | { lid: null; error: string };
 
 /**
  * What Make lid is asked for from the lid panel's settings: what the panel does not show is not asked for. Click bumps,
@@ -6281,7 +6418,7 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
       const { side, depth, wall, bumps, frame } = result.slide;
       slide = { cuts, side, depth, wall, bumps, frame };
     }
-    const extras = { ...(result.labels ? { labels: result.labels, rooms: result.rooms ?? [] } : {}), ...(hinge ? { hinge } : {}), ...(latch ? { latch } : {}), ...(clickBumps ? { clickBumps } : {}), ...(handle ? { handle } : {}), ...(screw ? { screw } : {}), ...(bayonet ? { bayonet } : {}), ...(slide ? { slide } : {}), ...(tether ? { tether } : {}), ...(result.flipTop ? { flipTop: result.flipTop } : {}), ...(result.leaning ? { leaning: true } : {}), ...(result.openings ? { openings: result.openings } : {}) };
+    const extras = { ...(result.labels ? { labels: result.labels, rooms: result.rooms ?? [] } : {}), ...(hinge ? { hinge } : {}), ...(latch ? { latch } : {}), ...(clickBumps ? { clickBumps } : {}), ...(handle ? { handle } : {}), ...(screw ? { screw } : {}), ...(bayonet ? { bayonet } : {}), ...(slide ? { slide } : {}), ...(tether ? { tether } : {}), ...(result.flipTop ? { flipTop: result.flipTop } : {}), ...(result.leaning ? { leaning: true } : {}), ...(result.openings ? { openings: result.openings } : {}), ...(result.lids ? { lids: result.lids } : {}) };
     if (!result.magnets) return { lid, ...extras };
     const screws = result.cornerScrews;
     const postName = t(screws ? "lid.cornerScrewPosts" : "lid.magnetPosts", { name: source.name });

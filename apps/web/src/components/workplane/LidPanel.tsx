@@ -113,6 +113,9 @@ import {
   LID_LABEL_SIDES,
   MAX_LID_LABEL_LENGTH,
   lidLabelsFit,
+  LID_SPLITS,
+  lidSplitFits,
+  parseLidSplitCounts,
 } from "@/lib/lidTool";
 import { MAX_LID_LATCHES, MAX_LID_LATCH_GRIP, MAX_LID_LATCH_WIDTH, MIN_LID_LATCH_GRIP, MIN_LID_LATCH_WIDTH, lidLatchMeasures } from "@/lib/lidLatch";
 import { numberLocale, t } from "@/lib/i18n";
@@ -1098,6 +1101,9 @@ export function LidPanel({
         </div>
       ) : null}
 
+      {/* Lids side by side over the compartments (asked on drucktipps3d.de), each with a hinge of its own. */}
+      {lidSplitFits(settings) ? <LidSplitField settings={settings} busy={busy} onChange={onChange} /> : null}
+
       {/* A label for each compartment, cut into the plate: outside on its top, inside over the compartment. */}
       {lidLabelsFit(settings) ? (
         <div className="edge-modifier-field shell-openings lid-labels" data-testid="lid-labels">
@@ -1189,6 +1195,54 @@ export function LidPanel({
 }
 
 /** The body from above with its compartments numbered as their labels are, each with its label where it has one. */
+/**
+ * How the lid is split over the compartments: one lid, one over each, or as many compartments under each as typed in
+ * ("2, 1"). The typed text is kept as it is while it is typed, so a comma at its end stays; the counts are read from it.
+ */
+function LidSplitField({ settings, busy, onChange }: { settings: LidOptions; busy: boolean; onChange: (changes: Partial<LidOptions>) => void }) {
+  const [draft, setDraft] = useState(() => settings.splitCounts.join(", "));
+  const shown = parseLidSplitCounts(draft).join(",") === settings.splitCounts.join(",") ? draft : settings.splitCounts.join(", ");
+  return (
+    <div className="edge-modifier-field shell-openings lid-split" data-testid="lid-split">
+      <span>{t("lid.split")}</span>
+      <div className="shell-opening-options" role="radiogroup" aria-label={t("lid.split")}>
+        {LID_SPLITS.map((split) => (
+          <button
+            key={split}
+            type="button"
+            role="radio"
+            data-testid={`lid-split-${split}`}
+            aria-checked={settings.split === split}
+            className={settings.split === split ? "active" : ""}
+            disabled={busy}
+            onClick={() => onChange({ split })}
+          >
+            {t(`lid.split.${split}`)}
+          </button>
+        ))}
+      </div>
+      {settings.split === "custom" ? (
+        <label className="lid-label-row">
+          <span>{t("lid.splitCounts")}</span>
+          <input
+            type="text"
+            inputMode="numeric"
+            data-testid="lid-split-counts"
+            placeholder="2, 1"
+            value={shown}
+            disabled={busy}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              onChange({ splitCounts: parseLidSplitCounts(event.target.value) });
+            }}
+          />
+        </label>
+      ) : null}
+      {settings.split !== "none" ? <span className="shell-openings-summary">{t(settings.split === "custom" ? "lid.splitHintCustom" : "lid.splitHintEach")}</span> : null}
+    </div>
+  );
+}
+
 function LidRoomsPlan({ rooms, labels }: { rooms: { outline: [number, number][][]; rooms: { points: [number, number][]; centre: [number, number] }[] }; labels: readonly string[] }) {
   const all = [...rooms.outline.flat(), ...rooms.rooms.flatMap((room) => room.points)];
   const minX = Math.min(...all.map(([x]) => x));
