@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import type { ShellDividerWall, ShellPocket, ShellScoop } from "@/lib/shellGridLimits";
-import { shellScoopOf, shellWallEnds, shellWallFromEnds, shellWallQuad, type ShellCompartment } from "@/lib/shellWalls";
+import { shellScoopSidesOf, shellWallEnds, shellWallFromEnds, shellWallQuad, type ShellCompartment } from "@/lib/shellWalls";
 
 /*
  * Hollow, the dividers set by hand, drawn from above: the inside of the box with its compartments and walls, the
@@ -239,16 +239,15 @@ export function ShellWallsPlan({
                 onPick(chosen ? null : { type: "compartment", index });
               }}
             />
-            {(() => {
-              const scoop = shellScoopOf(compartment, scoops);
-              if (!scoop) return null;
+            {shellScoopSidesOf(compartment, scoops).map((side) => {
+              const scoop = { side };
               const inset = 2.5 / scale;
               const [x1, z1, x2, z2] = scoop.side === "front" ? [compartment.minX + inset, compartment.maxZ - inset, compartment.maxX - inset, compartment.maxZ - inset]
                 : scoop.side === "back" ? [compartment.minX + inset, compartment.minZ + inset, compartment.maxX - inset, compartment.minZ + inset]
                   : scoop.side === "left" ? [compartment.minX + inset, compartment.minZ + inset, compartment.minX + inset, compartment.maxZ - inset]
                     : [compartment.maxX - inset, compartment.minZ + inset, compartment.maxX - inset, compartment.maxZ - inset];
-              return <line className="shell-walls-plan-scoop" x1={x1} y1={z1} x2={x2} y2={z2} strokeWidth={3 / scale} data-testid="shell-walls-plan-scoop" />;
-            })()}
+              return <line key={side} className="shell-walls-plan-scoop" x1={x1} y1={z1} x2={x2} y2={z2} strokeWidth={3 / scale} data-testid="shell-walls-plan-scoop" />;
+            })}
             {wide > text.length * font * 0.62 && deep > font * 1.5 ? (
               <text className="shell-walls-plan-size" x={compartment.label.x} y={compartment.label.z} fontSize={font} textAnchor="middle" dominantBaseline="central">{text}</text>
             ) : null}

@@ -290,14 +290,26 @@ export function shellScoopOf(compartment: { outline: readonly Point[] }, scoops:
   return null;
 }
 
+const SCOOP_SIDES: readonly ShellScoop["side"][] = ["front", "back", "left", "right"];
+
+/** The sides of a compartment that have a scoop (a compartment can have several, #2737), in the order front, back, left, right. */
+export function shellScoopSidesOf(compartment: { outline: readonly Point[] }, scoops: readonly ShellScoop[]): ShellScoop["side"][] {
+  return SCOOP_SIDES.filter((side) => scoops.some((scoop) => scoop.side === side && pointInOutline(scoop, compartment.outline)));
+}
+
 /**
- * The scoops with one compartment's set to a side, or taken away (null): every scoop whose point lies in the compartment
- * goes, and the new one is put at the compartment's label point, well inside it.
+ * The scoops with one compartment's set to a side, to several sides, or taken away (null or none): every scoop whose
+ * point lies in the compartment goes, and a new one per side is put at the compartment's label point, well inside it.
  */
-export function shellScoopsWith(scoops: readonly ShellScoop[], compartment: { outline: readonly Point[]; label: Point }, side: ShellScoop["side"] | null): ShellScoop[] {
+export function shellScoopsWith(
+  scoops: readonly ShellScoop[],
+  compartment: { outline: readonly Point[]; label: Point },
+  sides: ShellScoop["side"] | readonly ShellScoop["side"][] | null,
+): ShellScoop[] {
   const rest = scoops.filter((scoop) => !pointInOutline(scoop, compartment.outline));
   const round = (value: number) => Math.round(value * 100) / 100;
-  return side ? [...rest, { x: round(compartment.label.x), z: round(compartment.label.z), side }] : rest;
+  const wanted = sides === null ? [] : typeof sides === "string" ? [sides] : SCOOP_SIDES.filter((side) => sides.includes(side));
+  return [...rest, ...wanted.map((side) => ({ x: round(compartment.label.x), z: round(compartment.label.z), side }))];
 }
 
 /** The two ends of a wall's middle line, in mm from the left and the back of the inside: its beginning and its end. */

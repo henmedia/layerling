@@ -231,6 +231,27 @@ describe("a Gridfinity floor, fit and dividers with the real OCCT kernel", () =>
     expect(kernel.getVolume(inTurned) - kernel.getVolume(turned.shelled)).toBeCloseTo(kernel.getVolume(divided) - kernel.getVolume(shelled), 0);
   });
 
+  it("gives a compartment a finger scoop on two opposite sides, and the last one named for a side counts (Discussion #2737)", () => {
+    const { original, shelled } = hollow(100, 80, 40);
+    const plain = shellDividersSolid(kernel, original, shelled, { x: 1, z: 0 }, null);
+    const front = shellDividersSolid(kernel, original, shelled, { x: 1, z: 0, scoops: [{ x: 20, z: 40, side: "front" }], scoopRadius: 12 }, null);
+    const both = shellDividersSolid(kernel, original, shelled, { x: 1, z: 0, scoops: [{ x: 20, z: 40, side: "front" }, { x: 20, z: 40, side: "back" }], scoopRadius: 12 }, null);
+    expect(kernel.isValid(both)).toBe(true);
+    expect(kernel.getSubShapes(both, "solid")).toHaveLength(1);
+    // Material under the round at the front and at the back of the left compartment, none in the other one.
+    expect(solid(both, -25, 3, 37)).toBe(true);
+    expect(solid(both, -25, 3, -37)).toBe(true);
+    expect(solid(both, 25, 3, 37)).toBe(false);
+    expect(solid(both, 25, 3, -37)).toBe(false);
+    // Twice what one side adds.
+    const one = kernel.getVolume(front) - kernel.getVolume(plain);
+    expect(kernel.getVolume(both) - kernel.getVolume(plain)).toBeGreaterThan(one * 1.95);
+    expect(kernel.getVolume(both) - kernel.getVolume(plain)).toBeLessThan(one * 2.05);
+    // The same side named twice is one scoop, the last radius is the one setting for all.
+    const twice = shellDividersSolid(kernel, original, shelled, { x: 1, z: 0, scoops: [{ x: 20, z: 40, side: "front" }, { x: 21, z: 41, side: "front" }], scoopRadius: 12 }, null);
+    expect(kernel.getVolume(twice)).toBeCloseTo(kernel.getVolume(front), 3);
+  });
+
   it("runs the floor of a compartment up into a side as a finger scoop, in the compartment that holds its point", () => {
     const { original, shelled } = hollow(100, 80, 40);
     // The inside is 96 x 76 from -48, -38, the floor 2 mm thick. One divider across; a scoop at the front of the left compartment.

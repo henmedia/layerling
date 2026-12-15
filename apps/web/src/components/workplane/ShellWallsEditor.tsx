@@ -7,7 +7,7 @@ import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { t } from "@/lib/i18n";
 import { formatLengthShort, formatLengthWithUnit } from "@/lib/measurementUnits";
 import { MAX_SHELL_DIVIDER_WALLS, type ShellDividerWall, type ShellScoop } from "@/lib/shellGridLimits";
-import { shellMirroredWalls, shellScoopOf, shellScoopsWith, shellSplitWall, shellWallEnds, shellWallFromEnds, shellWallRoom } from "@/lib/shellWalls";
+import { shellMirroredWalls, shellScoopSidesOf, shellScoopsWith, shellSplitWall, shellWallEnds, shellWallFromEnds, shellWallRoom } from "@/lib/shellWalls";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 /*
@@ -185,7 +185,8 @@ export function ShellScoopsEditor({
   // A box with one compartment needs no picking.
   const index = room.compartments.length === 1 ? 0 : picked !== null && picked < room.compartments.length ? picked : null;
   const compartment = index === null ? undefined : room.compartments[index];
-  const now = compartment ? shellScoopOf(compartment, scoops)?.side ?? "none" : "none";
+  // A compartment can have a scoop on several sides (#2737): the sides are switches, None takes them all away.
+  const now = compartment ? shellScoopSidesOf(compartment, scoops) : [];
   const length = (value: number) => formatLengthWithUnit(value, workspace);
   const sides = [["none", "shell.scoopNone"], ["front", "shell.scoopFront"], ["back", "shell.scoopBack"], ["left", "shell.scoopLeft"], ["right", "shell.scoopRight"]] as const;
   return (
@@ -209,14 +210,14 @@ export function ShellScoopsEditor({
       {compartment ? (
         <div className="shell-opening-options shell-scoop-sides" role="group" aria-label={t("shell.scoops")}>
           {sides.map(([side, label]) => (
-            <button key={side} type="button" aria-pressed={now === side} className={now === side ? "active" : ""} disabled={disabled} data-testid={`shell-scoop-${side}`} onClick={() => onChange(shellScoopsWith(scoops, compartment, side === "none" ? null : side))}>
+            <button key={side} type="button" aria-pressed={side === "none" ? now.length === 0 : now.includes(side)} className={(side === "none" ? now.length === 0 : now.includes(side)) ? "active" : ""} disabled={disabled} data-testid={`shell-scoop-${side}`} onClick={() => onChange(shellScoopsWith(scoops, compartment, side === "none" ? null : now.includes(side) ? now.filter((entry) => entry !== side) : [...now, side]))}>
               {t(label)}
             </button>
           ))}
         </div>
       ) : null}
       <div className="shell-walls-actions">
-        <button type="button" disabled={disabled} data-testid="shell-scoops-all" onClick={() => onChange(room.compartments.reduce<ShellScoop[]>((list, entry) => shellScoopsWith(list, entry, shellScoopOf(entry, scoops)?.side ?? "front"), []))}>
+        <button type="button" disabled={disabled} data-testid="shell-scoops-all" onClick={() => onChange(room.compartments.reduce<ShellScoop[]>((list, entry) => shellScoopsWith(list, entry, shellScoopSidesOf(entry, scoops).length > 0 ? shellScoopSidesOf(entry, scoops) : ["front"]), []))}>
           <Plus size={15} strokeWidth={2.5} /><span>{t("shell.scoopsAll")}</span>
         </button>
         {scoops.length > 0 ? (

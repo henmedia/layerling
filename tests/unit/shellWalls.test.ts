@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_SHELL_DIVIDER_WALLS, type ShellDividerWall, type ShellScoop } from "@/lib/shellGridLimits";
-import { shellMirroredWalls, shellScoopOf, shellScoopsWith, shellSplitWall, shellWallEnds, shellWallFromEnds, shellWallQuad, shellWallRoom, shellWallsInside } from "@/lib/shellWalls";
+import { shellMirroredWalls, shellScoopOf, shellScoopSidesOf, shellScoopsWith, shellSplitWall, shellWallEnds, shellWallFromEnds, shellWallQuad, shellWallRoom, shellWallsInside } from "@/lib/shellWalls";
 
 /**
  * The plan of a hollowed box from above: the room of its inside, the compartments its dividers leave open, and what the
@@ -96,5 +96,20 @@ describe("finger scoops", () => {
     expect(shellScoopOf(left, scoops)?.side).toBe("left");
     expect(shellScoopOf(right, scoops)?.side).toBe("back");
     expect(shellScoopsWith(scoops, left, null)).toEqual([expect.objectContaining({ side: "back" })]);
+  });
+
+  it("can be on several sides of one compartment, in the order front, back, left, right (#2737)", () => {
+    const room = shellWallRoom(100, 60, [{ dir: "z", at: 50, from: 0, to: 60 }], 2)!;
+    const left = room.compartments.find((entry) => entry.maxX < 50)!;
+    const right = room.compartments.find((entry) => entry.minX > 50)!;
+    let scoops = shellScoopsWith([], right, "back");
+    scoops = shellScoopsWith(scoops, left, ["right", "front"]);
+    expect(scoops).toHaveLength(3);
+    expect(shellScoopSidesOf(left, scoops)).toEqual(["front", "right"]);
+    expect(shellScoopSidesOf(right, scoops)).toEqual(["back"]);
+    // A new set takes the old one of that compartment away, an empty one clears it.
+    expect(shellScoopSidesOf(left, shellScoopsWith(scoops, left, ["left"]))).toEqual(["left"]);
+    expect(shellScoopSidesOf(left, shellScoopsWith(scoops, left, []))).toEqual([]);
+    expect(shellScoopSidesOf(right, shellScoopsWith(scoops, left, null))).toEqual(["back"]);
   });
 });

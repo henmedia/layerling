@@ -79,7 +79,7 @@ export type ShellScoop = { x: number; z: number; side: "front" | "back" | "left"
 export const SHELL_SCOOP_RADIUS = 12;
 export const MIN_SHELL_SCOOP_RADIUS = 2;
 export const MAX_SHELL_SCOOP_RADIUS = 60;
-export const MAX_SHELL_SCOOPS = 60;
+export const MAX_SHELL_SCOOPS = 240;
 export const SCOOPS_FAILED_MESSAGE = "The finger scoops could not be built on this body. Switch them off or choose another side.";
 
 export const GRID_NEEDS_TOP_MESSAGE = "A Gridfinity floor needs a body hollowed with only its top open.";
