@@ -21,36 +21,60 @@ export function pickedEdgeChains(edges: CadModifierEdge[], pickedIds: readonly n
   const picked = new Set(pickedIds);
   const done = new Set<number>();
   const chains: { picked: number[]; others: number[] }[] = [];
+  const byOwner = new Map<number, { own: CadModifierEdge[]; selectable: Set<number> }>();
   for (const id of pickedIds) {
     const start = edgeById.get(id);
     if (done.has(id) || !start) continue;
     const owner = start.owner ?? 0;
-    const own = edges.filter((edge) => (edge.owner ?? 0) === owner && edge.points.length >= 6);
-    const chain = tangentCadEdgeChain(own, id, new Set(own.filter((edge) => edge.selectable).map((edge) => edge.id)));
+    let group = byOwner.get(owner);
+    if (!group) {
+      const own = edges.filter((edge) => (edge.owner ?? 0) === owner && edge.points.length >= 6);
+      group = { own, selectable: new Set(own.filter((edge) => edge.selectable).map((edge) => edge.id)) };
+      byOwner.set(owner, group);
+    }
+    const chain = tangentCadEdgeChain(group.own, id, group.selectable);
+    const chainSet = new Set(chain);
     chain.forEach((member) => done.add(member));
-    chains.push({ picked: pickedIds.filter((member) => chain.includes(member)), others: chain.filter((member) => !picked.has(member)) });
+    chains.push({ picked: pickedIds.filter((member) => chainSet.has(member)), others: chain.filter((member) => !picked.has(member)) });
   }
   return chains;
 }
 
-/** Whether an edge of `result` still runs through the middle of `edge`: then the treatment has not taken it along. */
-function edgeIsLeft(cad: OcctKernel, result: ShapeHandle, edge: ShapeHandle, amount: number) {
-  const { first, last } = cad.curveParameters(edge);
-  const middle = cad.curvePointAtParam(edge, (first + last) / 2);
+/** Whether any edge of `pickedEdges` still runs through `result`: then the treatment has not taken it along. */
+function anyEdgeIsLeft(cad: OcctKernel, result: ShapeHandle, pickedEdges: ShapeHandle[], amount: number) {
   const reach = amount * 1e-2;
-  const vertex = cad.makeVertex(middle.x, middle.y, middle.z);
-  const edges = cad.getSubShapes(result, "edge");
+  const resultEdges = cad.getSubShapes(result, "edge");
   try {
-    return edges.some((candidate) => {
-      const box = cad.getBoundingBox(candidate);
-      if (middle.x < box.xmin - reach || middle.x > box.xmax + reach) return false;
-      if (middle.y < box.ymin - reach || middle.y > box.ymax + reach) return false;
-      if (middle.z < box.zmin - reach || middle.z > box.zmax + reach) return false;
-      return cad.distanceBetween(vertex, candidate) < reach;
-    });
+    const boxes = resultEdges.map((candidate) => ({ candidate, box: cad.getBoundingBox(candidate) }));
+    for (const edge of pickedEdges) {
+      const { first, last } = cad.curveParameters(edge);
+      const middle = cad.curvePointAtParam(edge, (first + last) / 2);
+      const vertex = cad.makeVertex(middle.x, middle.y, middle.z);
+      try {
+        const left = boxes.some(({ candidate, box }) => {
+          if (middle.x < box.xmin - reach || middle.x > box.xmax + reach) return false;
+          if (middle.y < box.ymin - reach || middle.y > box.ymax + reach) return false;
+          if (middle.z < box.zmin - reach || middle.z > box.zmax + reach) return false;
+          return cad.distanceBetween(vertex, candidate) < reach;
+        });
+        if (left) return true;
+      } finally {
+        try {
+          cad.release(vertex);
+        } catch {
+          // already gone
+        }
+      }
+    }
+    return false;
   } finally {
-    edges.forEach((handle) => cad.release(handle));
-    cad.release(vertex);
+    for (const handle of resultEdges) {
+      try {
+        cad.release(handle);
+      } catch {
+        // already gone
+      }
+    }
   }
 }
 
@@ -70,11 +94,19 @@ export function treatFromOtherChainEdge(
   deadline: number,
 ): { component: ShapeHandle; edges: ShapeHandle[] } | null {
   const attempt = (edges: ShapeHandle[]) => {
+    let body: ShapeHandle | null = null;
     try {
-      const body = treat(edges);
+      body = treat(edges);
       if (hasBody(body)) return body;
       cad.release(body);
     } catch (error) {
+      if (body !== null) {
+        try {
+          cad.release(body);
+        } catch {
+          // already gone
+        }
+      }
       if (isFatal(error)) throw error;
     }
     return null;
@@ -100,9 +132,17 @@ export function treatFromOtherChainEdge(
       if (body === null) continue;
       let fits = false;
       try {
-        fits = isPicked || !chain.picked.some((other) => edgeIsLeft(cad, body, picked.get(other)!, amount));
+        fits = isPicked || !anyEdgeIsLeft(cad, body, chain.picked.map((other) => picked.get(other)!), amount);
+      } catch (error) {
+        if (isFatal(error)) throw error;
       } finally {
-        if (!fits || chains.length > 1) cad.release(body);
+        if (!fits || chains.length > 1) {
+          try {
+            cad.release(body);
+          } catch {
+            // already gone
+          }
+        }
       }
       if (!fits) continue;
       if (chains.length === 1) return { component: body, edges: treated(edges) };

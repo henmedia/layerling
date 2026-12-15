@@ -85,20 +85,17 @@ export function edgesAlong(cad: OcctKernel, body: ShapeHandle, picked: ShapeHand
     }
   }));
   const edges = cad.getSubShapes(body, "edge");
-  const along: ShapeHandle[] = [];
+  const along: { edge: ShapeHandle; start: Vec3; end: Vec3 }[] = [];
   const rest: { edge: ShapeHandle; start: Vec3; end: Vec3; length: number }[] = [];
   let connectors: ShapeHandle[];
   try {
     for (const edge of edges) {
       const range = cad.curveParameters(edge);
       const samples = [0, 0.25, 0.5, 0.75, 1].map((share) => cad.curvePointAtParam(edge, range.first + (range.last - range.first) * share));
-      if (samples.every((point) => distanceToPicked(point) <= tolerance)) along.push(edge);
+      if (samples.every((point) => distanceToPicked(point) <= tolerance)) along.push({ edge, start: samples[0], end: samples[4] });
       else rest.push({ edge, start: samples[0], end: samples[4], length: cad.curveLength(edge) });
     }
-    const ends = along.flatMap((edge) => {
-      const range = cad.curveParameters(edge);
-      return [cad.curvePointAtParam(edge, range.first), cad.curvePointAtParam(edge, range.last)];
-    });
+    const ends = along.flatMap((entry) => [entry.start, entry.end]);
     const touches = (point: Vec3) => ends.some((end) => distance(end, point) <= tolerance);
     connectors = rest.filter((entry) => entry.length <= connectorLength && touches(entry.start) && touches(entry.end)).map((entry) => entry.edge);
   } catch (error) {
@@ -122,7 +119,7 @@ export function edgesAlong(cad: OcctKernel, body: ShapeHandle, picked: ShapeHand
       if (isKernelMemoryFault(error)) throw error;
     }
   }
-  return [...along, ...connectors];
+  return [...along.map((entry) => entry.edge), ...connectors];
 }
 
 export type InnerCornerResult = { component: ShapeHandle; cornerAmount: number };
@@ -194,8 +191,9 @@ export function openMeshEdges(cad: OcctKernel, body: ShapeHandle, options = { li
   const placeIds = new Map<string, number>();
   const vertexCount = Math.floor(positions.length / 3);
   const corner = new Int32Array(vertexCount);
+  const q = (value: number) => Math.round(value * 1e4) || 0;
   for (let index = 0; index < vertexCount; index += 1) {
-    const place = `${positions[index * 3].toFixed(4)},${positions[index * 3 + 1].toFixed(4)},${positions[index * 3 + 2].toFixed(4)}`;
+    const place = `${q(positions[index * 3])},${q(positions[index * 3 + 1])},${q(positions[index * 3 + 2])}`;
     let id = placeIds.get(place);
     if (id === undefined) {
       id = placeIds.size;

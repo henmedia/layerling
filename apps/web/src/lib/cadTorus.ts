@@ -54,15 +54,29 @@ function wholeTorusSolid(cad: OcctKernel, majorRadius: number, minorRadius: numb
 
 /** The kernel's boolean comes back as a compound around the one shape it leaves: that shape. */
 function onlyOne(cad: OcctKernel, shape: ShapeHandle, kind: "solid" | "face"): ShapeHandle {
-  if (kind === "solid" ? cad.isSolid(shape) : cad.getShapeType(shape) === "face") return shape;
-  const parts = cad.getSubShapes(shape, kind);
-  if (parts.length !== 1) {
-    for (const part of parts) cad.release(part);
+  try {
+    if (kind === "solid" ? cad.isSolid(shape) : cad.getShapeType(shape) === "face") return shape;
+    const parts = cad.getSubShapes(shape, kind);
+    if (parts.length !== 1) {
+      for (const part of parts) {
+        try {
+          cad.release(part);
+        } catch {
+          // already gone
+        }
+      }
+      throw new Error("The torus could not be built as one body");
+    }
     cad.release(shape);
-    throw new Error("The torus could not be built as one body");
+    return parts[0];
+  } catch (error) {
+    try {
+      cad.release(shape);
+    } catch {
+      // already gone
+    }
+    throw error;
   }
-  cad.release(shape);
-  return parts[0];
 }
 
 /**

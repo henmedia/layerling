@@ -321,7 +321,13 @@ export function chamfilletSolid(
     }
     throw new Error("The CAD kernel could not complete this edge treatment");
   } catch (error) {
-    if (chamfered !== null) cad.release(chamfered);
+    if (chamfered !== null) {
+      try {
+        cad.release(chamfered);
+      } catch {
+        // already gone
+      }
+    }
     throw error;
   } finally {
     releaseAll(cad, upperEdges);

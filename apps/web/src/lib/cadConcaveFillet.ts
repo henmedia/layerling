@@ -115,7 +115,11 @@ function straightConcaveFilletSolid(cad: OcctKernel, solid: ShapeHandle, edges: 
     }
     return current;
   } catch (error) {
-    cad.release(current);
+    try {
+      cad.release(current);
+    } catch {
+      // already gone
+    }
     throw error;
   }
 }
