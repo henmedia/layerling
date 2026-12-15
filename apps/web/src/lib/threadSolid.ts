@@ -250,7 +250,7 @@ function halfTurn(cad: OcctKernel, unit: readonly ShapeHandle[], index: number, 
 }
 
 /** How far the radii of a thread are shifted at height z: the taper (#1267), or nothing. */
-function taperShift(part: CadModifierThreadPart, z: number) {
+function taperShift(part: Pick<CadModifierThreadPart, "taper">, z: number) {
   return part.taper ? part.taper.slope * (z - part.taper.at) : 0;
 }
 
@@ -398,16 +398,16 @@ function helicalSolid(cad: OcctKernel, part: CadModifierThreadPart, zFrom: numbe
 }
 
 /** The 2D (r, z) revolved outline of `outsideThreadBound`, kept simple when chamfers meet or reach the far end. */
-export function outsideThreadBoundOutline(part: Pick<CadModifierThreadPart, "major" | "height" | "chamfer" | "chamferLow" | "pitch" | "shaftBottom" | "taperRate" | "taperBase">, bottom: number, chamferBottom: boolean): Point[] {
+export function outsideThreadBoundOutline(part: Pick<CadModifierThreadPart, "major" | "height" | "chamfer" | "chamferLow" | "pitch" | "shaftBottom" | "taper">, bottom: number, chamferBottom: boolean): Point[] {
   const { major, height, chamfer, chamferLow } = part;
   // A tapered thread's chamfer starts from the outer diameter at its own end (#1267), as the display's does: at
   // `shaftBottom`, which is the bottom face, not the bottom of the overlap into a screw head.
-  const majorLow = major + taperShift(part as CadModifierThreadPart, part.shaftBottom);
-  const majorTop = major + taperShift(part as CadModifierThreadPart, height);
+  const majorLow = major + taperShift(part, part.shaftBottom);
+  const majorTop = major + taperShift(part, height);
   // Wider than the crest, so no face of the bound lies on a crest; the
   // chamfer cones run on to that width, past the crest, where they cut
   // nothing more but cross the crest instead of touching it.
-  const clear = Math.max(major + taperShift(part as CadModifierThreadPart, bottom), majorLow, majorTop) + Math.max(0.1, part.pitch);
+  const clear = Math.max(major + taperShift(part, bottom), majorLow, majorTop) + Math.max(0.1, part.pitch);
   const hasLow = chamferLow > 0 && chamferBottom;
   const hasTop = chamfer > 0;
   const cLow = majorLow - chamferLow - bottom;
