@@ -94,7 +94,8 @@ export async function splitShapesByColors(targets: readonly WorkplaneShape[], de
     const message = error instanceof Error ? error.message : String(error ?? "");
     return { parts: null, error: message ? t("split.error.kernel", { message }) : t("split.error.kernelUnknown") };
   } finally {
-    created.forEach((solid) => solid.delete?.());
+    // A handle that is both a result of one step and the input of the next is in the list once, and let go of once.
+    new Set(created).forEach((solid) => solid.delete?.());
   }
 }
 

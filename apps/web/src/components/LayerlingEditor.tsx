@@ -5046,6 +5046,7 @@ export function LayerlingEditor({
   // Another tool opening ends a split in progress, without a notice of its own.
   const closeSplit = useCallback(() => {
     splitRunRef.current += 1;
+    splitAbortRef.current?.abort();
     setSplitSession(null);
   }, []);
   // A shape on the pointer and a tool that waits for a click cannot share the
@@ -6004,6 +6005,7 @@ export function LayerlingEditor({
     const sceneUnchanged = projectShapesFingerprint(shapes) === splitSession.sourceFingerprint;
     if (sameTargets && sceneUnchanged) return;
     splitRunRef.current += 1;
+    splitAbortRef.current?.abort();
     setSplitSession(null);
     setNotice(t("status.splitCancelledChanged"));
   }, [selectedIds, shapes, splitSession, splitTargetShapes.length]);
@@ -9858,6 +9860,8 @@ export function LayerlingEditor({
 
   const cancelSplit = useCallback(() => {
     splitRunRef.current += 1;
+    // A split still running in the worker is called off too, so it does not hold up what comes next.
+    splitAbortRef.current?.abort();
     setSplitSession(null);
     setNotice(t("status.splitCancelled"));
   }, []);
@@ -10154,6 +10158,8 @@ export function LayerlingEditor({
       return;
     }
 
+    // By colour only goes ahead where the panel offers it: not on a refused body, and not with no colour found (Enter would else get round the button).
+    if (session.mode === "colors" && (splitColors?.refusal || !splitColors?.colors?.length)) return;
     // To fit the printer only a plan that cuts goes ahead; why another does not stands in the panel already.
     if (session.mode === "fit") {
       const refusal = splitFitRefusal(splitFit, session.connectors);
@@ -10183,6 +10189,7 @@ export function LayerlingEditor({
     const stillCurrent = () => splitRunRef.current === runId && sourceContextIsCurrent();
     const cancelledMeanwhile = () => {
       splitRunRef.current += 1;
+      splitAbortRef.current?.abort();
       setSplitSession(null);
       setNotice(t("status.splitCancelledProcessing"));
     };
@@ -10274,7 +10281,7 @@ export function LayerlingEditor({
         ? tPlural(nextSelection.length, "status.splitOne", "status.splitOne")
         : tPlural(splitCount, "status.splitOne", "status.splitMany", { bodies: nextSelection.length }), closedHoles), session.connectors.kind, outcome.connectors, filamentDowels(session.connectors) ? filamentDowelLength(session.connectors) : undefined, Boolean(plane.others?.length)),
     );
-  }, [commitShapes, splitFit, splitPlane, splitSession, splitTargetShapes]);
+  }, [commitShapes, splitColors, splitFit, splitPlane, splitSession, splitTargetShapes]);
 
   useEffect(() => {
     if (!splitSession) return;

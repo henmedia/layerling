@@ -321,8 +321,11 @@ export function splitSolidByColors(runtime: ManifoldToplevel, input: ColorSplitM
         keep.push(island);
       }
     }
-    rest = keep.length === restIslands.length ? rest : runtime.Manifold.compose(keep);
-    created.push(rest);
+    // All islands kept: `rest` stays the very handle it was, which is in `created` already (a second push would let it go twice).
+    if (keep.length !== restIslands.length) {
+      rest = runtime.Manifold.compose(keep);
+      created.push(rest);
+    }
   }
   if (!rest.isEmpty()) pieces.push({ color: base, solid: rest });
   // A colour with a piece is not too fine, even if one of its specks was.

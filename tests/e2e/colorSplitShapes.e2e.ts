@@ -79,6 +79,19 @@ describe("what By colour cuts", () => {
     expect(lowest(parts[0])).toBeLessThan(0.01);
   });
 
+  it("cuts a bar with a painted band round its middle: the colour in the middle, the rest in two bodies, none let go twice (review of #2746)", async () => {
+    // The band goes through the whole bar, so what is left of the body is two islands, both kept.
+    const bar = box({ height: 40, depth: 20, width: 20, paint: [normalizePaintStroke({ mode: "height", color: RED, size: [20, 40, 20], point: [0, 20, 0], normal: [0, 1, 0], band: 8 })!] });
+    const made = await splitShapesByColors([bar], 15);
+    expect(made.error).toBeUndefined();
+    expect(made.parts).not.toBeNull();
+    const parts = made.parts!;
+    expect(parts.length).toBeGreaterThanOrEqual(2);
+    expect(parts.map((part) => part.color)).toContain(RED);
+    const total = parts.reduce((sum, part) => sum + volumeOf(meshForShape(part)), 0);
+    expect(total).toBeCloseTo(20 * 20 * 40, -1);
+  });
+
   it("cuts the parts of one model in colours of their own where they stand, a moved and turned one too", async () => {
     // As a coloured 3MF comes in: one open shell per colour that close one body only together.
     const placed = box({ x: 40, z: -15, elevation: 7, rotation: 30 });
