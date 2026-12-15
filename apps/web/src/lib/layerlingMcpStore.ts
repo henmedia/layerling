@@ -26,6 +26,8 @@ type LayerlingMcpStore = {
   pollWaiters: Map<string, PollWaiter>;
   /** Editors whose page said it is going away and has not been heard from since. */
   leaving: Set<string>;
+  /** Fires at the earliest stale deadline of an editor with a pending command so it is pruned even with no other traffic. */
+  pruneTimer: ReturnType<typeof setTimeout> | null;
 };
 
 declare global {
@@ -40,11 +42,13 @@ function store() {
     pending: new Map<string, PendingCommand>(),
     pollWaiters: new Map<string, PollWaiter>(),
     leaving: new Set<string>(),
+    pruneTimer: null,
   };
   // Development hot reload can preserve a store created before pollWaiters
   // existed. Initialize it lazily so an already-open editor keeps working.
   state.pollWaiters ??= new Map<string, PollWaiter>();
   state.leaving ??= new Set<string>();
+  state.pruneTimer ??= null;
   return state;
 }
 
@@ -69,8 +73,40 @@ function settlePollWaiter(
     const editor = state.editors.get(editorId);
     if (editor) state.editors.set(editorId, { ...editor, lastSeen: Date.now() });
   }
+  schedulePrune(state);
   waiter.resolve(command);
   return true;
+}
+
+function schedulePrune(state: LayerlingMcpStore, current = Date.now()) {
+  if (state.pruneTimer) {
+    clearTimeout(state.pruneTimer);
+    state.pruneTimer = null;
+  }
+  if (state.pending.size === 0) return;
+
+  let earliestDeadline = Infinity;
+  const seenEditors = new Set<string>();
+  for (const pending of state.pending.values()) {
+    if (seenEditors.has(pending.editorId)) continue;
+    seenEditors.add(pending.editorId);
+    if (state.pollWaiters.has(pending.editorId)) continue;
+    const editor = state.editors.get(pending.editorId);
+    if (!editor) continue;
+    const deadline = editor.lastSeen + staleAfterMs(state, pending.editorId) + 1;
+    if (deadline < earliestDeadline) earliestDeadline = deadline;
+  }
+  if (!Number.isFinite(earliestDeadline)) return;
+
+  const timer = setTimeout(() => {
+    if (globalThis.__layerlingMcpStore !== state) return;
+    state.pruneTimer = null;
+    prune();
+  }, Math.max(0, earliestDeadline - current));
+  if (typeof timer === "object" && timer && "unref" in timer && typeof timer.unref === "function") {
+    timer.unref();
+  }
+  state.pruneTimer = timer;
 }
 
 /**
@@ -109,6 +145,7 @@ function prune(current = Date.now()) {
       });
     }
   }
+  schedulePrune(state, current);
 }
 
 export function registerLayerlingMcpEditor(editor: Omit<LayerlingMcpEditorSummary, "lastSeen">) {
@@ -130,6 +167,12 @@ export function leaveLayerlingMcpEditor(editorId: string) {
   const state = store();
   if (!state.editors.has(editorId)) return false;
   state.leaving.add(editorId);
+  const waiter = state.pollWaiters.get(editorId);
+  if (waiter) {
+    settlePollWaiter(state, editorId, waiter, null, false);
+  } else {
+    schedulePrune(state);
+  }
   return true;
 }
 
@@ -182,6 +225,7 @@ export function completeLayerlingMcpCommand(editorId: string, result: LayerlingM
   }
   clearTimeout(pending.timer);
   state.pending.delete(result.commandId);
+  schedulePrune(state);
   pending.resolve({ ...result, completedAt: result.completedAt ?? Date.now() });
   return true;
 }
@@ -251,7 +295,9 @@ export function dispatchLayerlingMcpCommand({
         error: `Timed out waiting for Layerling editor ${editor.editorNumber}`,
         completedAt: Date.now(),
       });
+      schedulePrune(state);
     }, effectiveTimeoutMs);
     state.pending.set(command.id, { editorId: editor.editorId, resolve, timer });
+    schedulePrune(state);
   });
 }
