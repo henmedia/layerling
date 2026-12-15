@@ -7430,6 +7430,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "notice.projectHistoryTrimmed": "Este projeto é grande: a cópia guardada no navegador mantém apenas os últimos {kept} de {total} passos do histórico. Para reduzir o tamanho, elimina os maiores passos na lista do histórico, ou o histórico inteiro.",
   "notice.projectHistoryTrimmedOpen": "Mostrar passos",
   "notice.historyLarge": "Este projeto tem um histórico de anulação grande: cerca de {size}. Isso torna a gravação lenta e pode levar o navegador ao limite de memória. Elimina os passos maiores, ou todo o histórico, quando já não precisares deles.",
+  "notice.historyVeryLarge": "O histórico de anular deste projeto ficou muito grande: cerca de {size}. O navegador pode ficar sem memória a qualquer momento e, nessa altura, o projeto já não poderá ser guardado. Elimine agora os maiores passos ou todo o histórico.",
   "notice.projectShapesMigrateFailed": "Não foi possível transferir as formas do projeto para um armazenamento com maior capacidade",
   "notice.projectShapesPrepareFailed": "Não foi possível preparar o armazenamento das formas do projeto",
   "notice.projectShapesDeleteFailed": "Não foi possível eliminar as formas do projeto do armazenamento local",

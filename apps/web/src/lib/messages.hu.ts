@@ -7436,6 +7436,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "notice.projectHistoryTrimmed": "Ez a terv nagy: a böngészőben mentett másolat csak az utolsó {kept} előzménylépést őrzi meg a(z) {total} közül. Hogy könnyebb legyen, töröld a legnagyobb lépéseket az előzmények listájában, vagy az összes előzményt.",
   "notice.projectHistoryTrimmedOpen": "Lépések megjelenítése",
   "notice.historyLarge": "Ez a terv nagy visszavonási előzményt hordoz: kb. {size}. Ettől lassú a mentés, és a böngésző elérheti a memóriakorlátját. Töröld a legnagyobb lépéseket vagy az egész előzményt, ha már nincs rájuk szükséged.",
+  "notice.historyVeryLarge": "A terv visszavonási előzménye nagyon naggyá nőtt: körülbelül {size}. A böngészőnek bármikor elfogyhat a memóriája, és akkor a terv már nem menthető. Törölje most a legnagyobb lépéseket vagy az egész előzményt.",
   "notice.projectShapesMigrateFailed": "Nem sikerült áthelyezni a terv alakzatait a nagyobb tárolóba",
   "notice.projectShapesPrepareFailed": "Nem sikerült előkészíteni a terv alakzatainak tárolóját",
   "notice.projectShapesDeleteFailed": "Nem sikerült törölni a terv alakzatait a helyi tárolóból",

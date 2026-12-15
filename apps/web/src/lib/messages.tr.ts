@@ -7430,6 +7430,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "notice.projectHistoryTrimmed": "Bu tasarım büyük: tarayıcıdaki kayıtlı kopya {total} geçmiş adımından sadece son {kept} tanesini tutuyor. Hafifletmek için geçmiş listesindeki en büyük adımları ya da tüm geçmişi sil.",
   "notice.projectHistoryTrimmedOpen": "Adımları göster",
   "notice.historyLarge": "Bu tasarım büyük bir geri alma geçmişi taşıyor: yaklaşık {size}. Bu durum kaydetmeyi yavaşlatır ve tarayıcıyı bellek sınırına yaklaştırabilir. Artık ihtiyacınız kalmadığında en büyük adımları veya tüm geçmişi silin.",
+  "notice.historyVeryLarge": "Bu tasarımın geri alma geçmişi çok büyüdü: yaklaşık {size}. Tarayıcının belleği her an tükenebilir ve o zaman tasarım artık kaydedilemez. En büyük adımları veya tüm geçmişi şimdi silin.",
   "notice.projectShapesMigrateFailed": "Tasarım şekilleri daha büyük depolamaya taşınamadı",
   "notice.projectShapesPrepareFailed": "Tasarım şekli depolaması hazırlanamadı",
   "notice.projectShapesDeleteFailed": "Tasarım şekilleri yerel depolamadan silinemedi",

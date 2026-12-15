@@ -9434,6 +9434,10 @@ export function LayerlingEditor({
   const largeHistoryShownRef = useRef<{ projectId: string | null; shown: boolean; veryShown: boolean }>({ projectId: null, shown: false, veryShown: false });
   const noticeStandsRef = useRef(false);
   noticeStandsRef.current = Boolean(notice) && !noticeOrdinary;
+  // The first note stays until it is closed; it must not keep the urgent one away (Antigravity, 15.12.2026).
+  const firstLargeNoticeTextRef = useRef<string | null>(null);
+  const noticeTextRef = useRef<string | null>(null);
+  noticeTextRef.current = notice ? String(notice) : null;
   useEffect(() => {
     if (historyViewIndex !== null) return;
     const timer = window.setTimeout(() => {
@@ -9446,10 +9450,13 @@ export function LayerlingEditor({
       if (nextVery === "rearm") largeHistoryShownRef.current.veryShown = false;
       // The urgent note goes first and also stands for the first one: both at once would be one message too many.
       const noticeKey = nextVery === "show" ? "notice.historyVeryLarge" : next === "show" ? "notice.historyLarge" : null;
-      if (noticeKey === null || noticeStandsRef.current) return;
+      const firstNoteStands = firstLargeNoticeTextRef.current !== null && noticeTextRef.current === firstLargeNoticeTextRef.current;
+      if (noticeKey === null || (noticeStandsRef.current && !(nextVery === "show" && firstNoteStands))) return;
       largeHistoryShownRef.current.shown = true;
       if (nextVery === "show") largeHistoryShownRef.current.veryShown = true;
-      setNotice(t(noticeKey, { size: formatHistoryBytes(total, numberLocale()) }), "stay", {
+      const noticeText = t(noticeKey, { size: formatHistoryBytes(total, numberLocale()) });
+      firstLargeNoticeTextRef.current = noticeKey === "notice.historyLarge" ? noticeText : null;
+      setNotice(noticeText, "stay", {
         label: t("notice.projectHistoryTrimmedOpen"),
         run: () => openHistoryStepListRef.current(),
       });

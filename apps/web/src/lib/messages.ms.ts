@@ -7430,6 +7430,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "notice.projectHistoryTrimmed": "Reka bentuk ini besar: salinan yang disimpan dalam pelayar hanya mengekalkan {kept} daripada {total} langkah sejarah terakhir. Untuk meringankannya, padamkan langkah terbesar dalam senarai sejarah atau padamkan seluruh sejarah.",
   "notice.projectHistoryTrimmedOpen": "Tunjukkan langkah",
   "notice.historyLarge": "Reka bentuk ini mempunyai sejarah undo yang besar: kira-kira {size}. Ini menyebabkan proses menyimpan menjadi perlahan dan boleh menyebabkan pelayar mencapai had memori. Padam langkah terbesar, atau keseluruhan sejarah, apabila anda tidak lagi memerlukannya.",
+  "notice.historyVeryLarge": "Sejarah buat asal reka bentuk ini sudah menjadi sangat besar: kira-kira {size}. Pelayar boleh kehabisan memori pada bila-bila masa, dan ketika itu reka bentuk tidak dapat disimpan lagi. Padam langkah terbesar atau seluruh sejarah sekarang.",
   "notice.projectShapesMigrateFailed": "Tidak dapat memindahkan bentuk reka bentuk ke storan yang lebih besar",
   "notice.projectShapesPrepareFailed": "Tidak dapat menyediakan storan bentuk reka bentuk",
   "notice.projectShapesDeleteFailed": "Tidak dapat memadam bentuk reka bentuk daripada storan setempat",
