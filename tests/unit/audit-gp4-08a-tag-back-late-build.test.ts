@@ -112,4 +112,27 @@ describe("Audit gp4-08a: TagBackFields keeps typing that is newer than a build l
     expect(area.value).toBe("NEW");
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it("takes an external change (such as Undo) while a local timer is pending and cancels the pending write", () => {
+    vi.useFakeTimers();
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    const onChange = vi.fn();
+    render({ text: "OLD", size: 4, depth: 0.8 }, onChange);
+    const area = host.querySelector<HTMLTextAreaElement>("textarea")!;
+
+    type(area, "TYPED");
+    expect(area.value).toBe("TYPED");
+
+    // Before the 350 ms timer fires, Undo changes back from outside.
+    render({ text: "UNDONE", size: 5, depth: 0.8 }, onChange);
+    expect(area.value).toBe("UNDONE");
+
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(area.value).toBe("UNDONE");
+  });
 });

@@ -456,7 +456,7 @@ import {
   type PattiesSettings,
 } from "@/lib/pattiesPattern";
 import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, normalizeSbcBoardSettings, SBC_BOARDS, SBC_BOARD_ORDER, sbcBoardHasButtons, sbcBoardHasGpio, sbcBoardHasLens, sbcBoardHasRibbon, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
-import { DEFAULT_BACK_DEPTH, DEFAULT_BACK_FILL, DEFAULT_BACK_SIZE, MAX_BACK_LENGTH, MAX_BACK_SIZE, MIN_BACK_DEPTH, MIN_BACK_SIZE, tagBackLines, tagBackMaxDepth } from "@/lib/tagBack";
+import { DEFAULT_BACK_DEPTH, DEFAULT_BACK_FILL, DEFAULT_BACK_SIZE, MAX_BACK_LENGTH, MAX_BACK_SIZE, MIN_BACK_DEPTH, MIN_BACK_SIZE, normalizeTagBack, tagBackLines, tagBackMaxDepth } from "@/lib/tagBack";
 import { ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconTagFitCount, layersOnlyRecolored, MAX_ICON_TAG_WIDTH, MAX_ICON_TAGS, MIN_ICON_TAG_WIDTH, normalizeIconTagCount, type IconLayerStack } from "@/lib/iconTag";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT } from "@/lib/pictureIcon";
 import { DEFAULT_TEXT_LOGO_COLOR, MAX_TEXT_LOGO_SIZE, MIN_TEXT_LOGO_SIZE, TEXT_LOGO_PLACES, textTakesLogo } from "@/lib/textLogo";
@@ -10259,10 +10259,27 @@ export function TagBackFields({ back, layers, flush, font, followsTag, workspace
   // What the text, size, depth and fill are once the text is written, kept while the box is empty.
   const [kept, setKept] = useState({ size: back?.size ?? DEFAULT_BACK_SIZE, depth: back?.depth ?? DEFAULT_BACK_DEPTH, fill: back?.fill, ownFont: back?.ownFont });
   const timer = useRef<number | null>(null);
+  const inFlightRef = useRef<string[]>([]);
+  const backKey = (value: TagBack | null | undefined) => {
+    const normalized = value ? normalizeTagBack(value) : undefined;
+    return normalized ? JSON.stringify({ ...normalized, font: undefined, clipped: undefined, fitted: undefined }) : "";
+  };
   useEffect(() => {
-    // A build of an earlier text can land while newer typing or a slider change still waits to be written (an icon tag is
-    // built a moment later, off the card's own timer): the waiting change is newer and goes on; the box keeps it.
-    if (timer.current !== null) return;
+    const incoming = backKey(back);
+    const match = inFlightRef.current.indexOf(incoming);
+    if (match >= 0) {
+      inFlightRef.current.splice(0, match + 1);
+      // A build of an earlier text can land while newer typing or a slider change still waits to be written (an icon tag is
+      // built a moment later, off the card's own timer): the waiting change is newer and goes on; the box keeps it.
+      if (timer.current !== null) return;
+    } else {
+      // An external change (such as Undo) while a local timer is pending wins and cancels the waiting write.
+      inFlightRef.current = [];
+      if (timer.current !== null) {
+        window.clearTimeout(timer.current);
+        timer.current = null;
+      }
+    }
     setDraft(back?.text ?? "");
     if (back) setKept({ size: back.size, depth: back.depth, fill: back.fill, ownFont: back.ownFont });
   }, [back?.text, back?.size, back?.depth, back?.fill, back?.ownFont]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -10272,11 +10289,16 @@ export function TagBackFields({ back, layers, flush, font, followsTag, workspace
   const deepest = tagBackMaxDepth(bottomHeight, pocket);
   const write = (text: string, settings = kept) => {
     if (!tagBackLines(text).length) {
-      if (back) onChange(null);
+      if (back) {
+        inFlightRef.current.push("");
+        onChange(null);
+      }
       return;
     }
     const next: TagBack = { text, size: settings.size, depth: settings.depth, ...(settings.ownFont ? { font: settings.ownFont, ownFont: settings.ownFont } : font ? { font } : {}), ...(settings.fill ? { fill: settings.fill } : {}) };
-    if (back && JSON.stringify({ ...back, font: undefined, clipped: undefined, fitted: undefined }) === JSON.stringify({ ...next, font: undefined, clipped: undefined, fitted: undefined })) return;
+    const nextKey = backKey(next);
+    if (back && backKey(back) === nextKey) return;
+    inFlightRef.current.push(nextKey);
     onChange(next);
   };
   // A waiting change outlives a build landing meanwhile, so its timer writes with the newest render's back and onChange:
