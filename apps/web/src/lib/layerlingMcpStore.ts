@@ -95,9 +95,11 @@ function prune(current = Date.now()) {
 
 export function registerLayerlingMcpEditor(editor: Omit<LayerlingMcpEditorSummary, "lastSeen">) {
   const current = Date.now();
-  prune(current);
   const state = store();
+  // Seen first, then the others pruned, as a poll does: a heartbeat that came late (a hidden tab's throttled timer, a
+  // long step on the page) must not prune its own editor and fail the command it is still running.
   state.editors.set(editor.editorId, { ...editor, lastSeen: current });
+  prune(current);
   state.queues.set(editor.editorId, state.queues.get(editor.editorId) ?? []);
 }
 
