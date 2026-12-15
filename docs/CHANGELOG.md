@@ -48,6 +48,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **Whole-project check, third pass, part 6 (editor core):** A drag or a typed value that ends just before the tab is closed or hidden is saved, not lost in the short wait after it. Typing into a new note and leaving it at once takes one Undo again, not two. A group that holds a part of locked shape takes in the panel and the object list only what that part takes, as a selection of several already did. Removing or changing a fillet or chamfer, or switching a hull's holes, no longer goes on as if done when the history view opened meanwhile. The editor no longer keeps the meshes of history steps that are gone for the open-group levels.
+
 - **Whole-project check, third pass, part 4 (interface translations):** The notices after centring several objects and after picking several faces with a face tool use the right plural in languages with more than one (Russian, Polish, Czech, Arabic and others). The French notice after restoring custom shapes no longer writes plurals with (s). A browser that reports an empty language list but a language of its own now opens in that language instead of English.
 
 - **Whole-project check, third pass, part 5 (guide and docs):** The German guide describes the sector's straight-sided mode, the FAQ answer on split connectors says in all 27 languages that a dovetail swaps the halves by itself where needed, and the German What's-new card quotes the hollowing message as German users see it.
