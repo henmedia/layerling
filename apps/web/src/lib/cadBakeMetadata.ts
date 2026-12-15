@@ -89,7 +89,7 @@ export function importedStepPartForShape(shape: WorkplaneShape): { step: string;
 }
 
 export function cadModifierPrimitiveForAnalyticShape(shape: WorkplaneShape): CadModifierPrimitivePart | null {
-  if (shape.importedMesh || shape.groupedShapes?.length) {
+  if (shape.importedMesh || shape.groupedShapes?.length || shapeHasShapeDeform(shape)) {
     return null;
   }
 
@@ -289,6 +289,9 @@ export function cadModifierPrimitiveForAnalyticBox(shape: WorkplaneShape): CadMo
 }
 
 export function cadModifierPrimitiveForBakedShape(shape: WorkplaneShape): CadModifierPrimitivePart | null {
+  if (shapeHasShapeDeform(shape)) {
+    return null;
+  }
   const primitive = shape.cadPrimitiveFrame;
   const frame = primitive?.frame;
   if (!primitive || (primitive.kind !== "box" && primitive.kind !== "cylinder" && primitive.kind !== "cone" && primitive.kind !== "sphere" && primitive.kind !== "torus") || !frame) {
@@ -423,7 +426,8 @@ export function bakedBoxSelectionFrame(shape: WorkplaneShape) {
   const yAxis = yVector.normalize();
   const zAxis = zVector.normalize();
   const center = new THREE.Vector3(0, primitive.height / 2, 0).applyMatrix4(matrix);
-  const basis = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
+  const basisZ = xAxis.clone().cross(yAxis).dot(zAxis) < 0 ? zAxis.clone().negate() : zAxis;
+  const basis = new THREE.Matrix4().makeBasis(xAxis, yAxis, basisZ);
   return {
     center,
     quaternion: new THREE.Quaternion().setFromRotationMatrix(basis),
@@ -539,6 +543,15 @@ function bakeCadPrimitiveFrameForShapeTransform(shape: WorkplaneShape, frame: Ba
 }
 
 export function bakeCadMetadataForShapeTransform(shape: WorkplaneShape, frame: BakedCadMetadataFrame) {
+  if (shapeHasShapeDeform(shape)) {
+    return {
+      cadDisplayEdges: undefined,
+      cadDisplayEdgesVersion: undefined,
+      cadBrep: undefined,
+      cadBrepFrame: undefined,
+      cadPrimitiveFrame: undefined,
+    };
+  }
   const cadDisplayEdges = bakeCadDisplayEdgesForShape(shape, frame);
   const sourceTransform = cadBrepTransformForShape(shape);
   const cadPrimitiveFrame = bakeCadPrimitiveFrameForShapeTransform(shape, frame);
