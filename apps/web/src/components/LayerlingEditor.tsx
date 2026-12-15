@@ -24814,16 +24814,18 @@ export function LayerlingEditor({
         if (requested === "all") historyLimit = "unlimited";
         else if (typeof requested === "number" && Number.isFinite(requested)) historyLimit = Math.max(0, Math.round(requested));
         else if (requested !== undefined) throw new Error("history must be a number of steps or \"all\"");
-        const view = historyViewStateRef.current;
-        const exportedHistory = view
-          ? editorHistoryBranch(historyRef.current, view.index, historyLimit)
-          : editorHistoryForExport(historyRef.current, historyIndexRef.current, historyLimit);
-        const projectShapes = view ? view.shapes : shapesRef.current;
+        // The picture first: the shapes, history and view are read after it, at once with the notes, assets and
+        // dates below, so an edit made while the picture is taken cannot leave the file half before and half after it.
         const picture = await capturedDesignPicture();
         const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(picture));
         if (projectInfoRef.current.projectId !== sourceProjectId || projectInteractionActiveRef.current) {
           throw new Error("The project changed while saving; run the command again");
         }
+        const view = historyViewStateRef.current;
+        const exportedHistory = view
+          ? editorHistoryBranch(historyRef.current, view.index, historyLimit)
+          : editorHistoryForExport(historyRef.current, historyIndexRef.current, historyLimit);
+        const projectShapes = view ? view.shapes : shapesRef.current;
         const saveFields = mcpLiveProjectSaveFields(
           {
             projectInfo: projectInfoRef.current,
