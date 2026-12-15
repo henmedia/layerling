@@ -2265,7 +2265,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       const centerHoleSize = finiteNumber(definition.centerHoleSize, `${label}.centerHoleSize`);
       if (centerHoleSize < 0) throw new Error(`${label}.centerHoleSize cannot be negative`);
     }
-    if (!["spur", "helical", "herringbone", "bevel", "internal", "rack", "worm", "wormWheel"].includes(definition.gearType as string)) throw new Error(`${label}.gearType is invalid`);
+    if (!["spur", "helical", "herringbone", "bevel", "internal", "rack", "worm", "wormWheel", "ratchet"].includes(definition.gearType as string)) throw new Error(`${label}.gearType is invalid`);
     if (definition.gearRim !== undefined) {
       const rim = finiteNumber(definition.gearRim, `${label}.gearRim`);
       if (rim <= 0) throw new Error(`${label}.gearRim must be positive`);
@@ -2283,6 +2283,13 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
     if (definition.wormThroated !== undefined && typeof definition.wormThroated !== "boolean") {
       throw new Error(`${label}.wormThroated must be a boolean`);
+    }
+    if (definition.ratchetToothDepth !== undefined) {
+      const depth = finiteNumber(definition.ratchetToothDepth, `${label}.ratchetToothDepth`);
+      if (depth < 0.15 || depth > 1) throw new Error(`${label}.ratchetToothDepth is outside the supported range`);
+    }
+    if (definition.ratchetDirection !== undefined && definition.ratchetDirection !== "clockwise" && definition.ratchetDirection !== "anticlockwise") {
+      throw new Error(`${label}.ratchetDirection is invalid`);
     }
     if (definition.helixAngle !== undefined) {
       const helixAngle = finiteNumber(definition.helixAngle, `${label}.helixAngle`);

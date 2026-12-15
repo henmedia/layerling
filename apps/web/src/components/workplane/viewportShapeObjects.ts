@@ -463,6 +463,8 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     wormDiameterFactor: shape.wormDiameterFactor,
     wormHand: shape.wormHand,
     wormThroated: shape.wormThroated,
+    ratchetToothDepth: shape.ratchetToothDepth,
+    ratchetDirection: shape.ratchetDirection,
     helixAngle: shape.helixAngle,
     bevelHelixAngle: shape.bevelHelixAngle,
     ringRackHelixAngle: shape.ringRackHelixAngle,
@@ -1191,6 +1193,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     wormDiameterFactor: shape.wormDiameterFactor,
     wormHand: shape.wormHand,
     wormThroated: shape.wormThroated,
+    ratchetToothDepth: shape.ratchetToothDepth,
+    ratchetDirection: shape.ratchetDirection,
     helixAngle: shape.helixAngle,
     bevelHelixAngle: shape.bevelHelixAngle,
     ringRackHelixAngle: shape.ringRackHelixAngle,
@@ -3294,6 +3298,8 @@ export function createShapeObject(
         wormDiameterFactor: shape.wormDiameterFactor,
         wormHand: shape.wormHand,
         wormThroated: shape.wormThroated,
+        ratchetToothDepth: shape.ratchetToothDepth,
+        ratchetDirection: shape.ratchetDirection,
       })), material, shape);
       break;
     case "hirth":

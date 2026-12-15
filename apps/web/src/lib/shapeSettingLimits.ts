@@ -62,6 +62,9 @@ export const PORT_PROFILES: PortProfile[] = ["rounded", "hdmi", "miniHdmi", "mic
 // Gear (gearGeometry.ts)
 export const MIN_GEAR_TEETH = 6;
 export const MAX_GEAR_TEETH = 500;
+/** Ratchet wheel (Discussion #2707): tooth depth as a share of tooth pitch. */
+export const MIN_RATCHET_TOOTH_DEPTH = 0.15;
+export const MAX_RATCHET_TOOTH_DEPTH = 1;
 
 // Gridfinity (gridfinityGeometry.ts)
 /** The smallest capital the letters are fitted to, in mm: a shelf with less room for its text leaves the text out. */

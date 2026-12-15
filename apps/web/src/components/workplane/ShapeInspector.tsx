@@ -77,6 +77,13 @@ import {
   normalizeWormHand,
   normalizeWormStarts,
   normalizeWormThroated,
+  DEFAULT_RATCHET_DIRECTION,
+  DEFAULT_RATCHET_TOOTH_DEPTH,
+  MAX_RATCHET_TOOTH_DEPTH,
+  MIN_RATCHET_TOOTH_DEPTH,
+  normalizeRatchetDirection,
+  normalizeRatchetToothDepth,
+  ratchetGearMeasures,
   wormCentreDistance,
   wormLeadAngleDegrees,
   wormPitchDiameter,
@@ -743,6 +750,7 @@ const GEAR_TYPE_OPTIONS: Array<{ value: GearType; label: MessageKey }> = [
   { value: "rack", label: "gear.rack" },
   { value: "worm", label: "gear.worm" },
   { value: "wormWheel", label: "gear.wormWheel" },
+  { value: "ratchet", label: "gear.ratchet" },
 ];
 /** The vase's choices, by the core's names for them. */
 const PORT_PRESET_LABELS: Record<PortPreset, MessageKey> = {
@@ -7175,10 +7183,12 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const modular = gearTypeIsModular(gearType);
     const isRingOrRack = gearTypeIsRingOrRack(gearType);
     const isWorm = gearTypeIsWorm(gearType);
+    const isRatchet = gearType === "ratchet";
     const gearProfile = gearToothProfile(shape);
     // Involute and round teeth are set by module (#201); the pressure angle is the involute's own.
     const involute = gearProfile !== "simple";
     const teeth = shape.teeth ?? DEFAULT_GEAR_TEETH;
+    const ratchetMeasures = isRatchet ? ratchetGearMeasures(width, depth, shape) : null;
     const module = gearModuleOf({ ...shape, width, depth });
     const gearModuleMin = minGearModule({ ...shape, width, depth });
     const wormStarts = normalizeWormStarts(shape.wormStarts);
@@ -7206,6 +7216,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const setGearWidth = (value: number) => {
       if (gearType === "rack") return setInvoluteSize(rackModule(value, teeth));
       if (involute) return setInvoluteSize(gearModuleOf({ ...shape, width: value, depth: value }));
+      if (isRatchet) {
+        const centerHoleSize = normalizeGearCenterHoleSize(shape.centerHoleSize, value, depth, shape.toothSize, shape);
+        return onUpdate({ width: value, size: resizedShapeSize(value, depth), centerHoleSize }, { resizeAxis: "width" });
+      }
       const toothSize = normalizeGearToothSize(shape.toothSize, value, depth);
       const toothWidth = normalizeGearToothWidth(shape.toothWidth, value, depth, shape.teeth);
       const centerHoleSize = normalizeGearCenterHoleSize(shape.centerHoleSize, value, depth, toothSize, shape);
@@ -7218,6 +7232,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         return onUpdate({ depth: nextDepth, size: Math.max(width, nextDepth) }, { resizeAxis: "depth" });
       }
       if (involute) return setInvoluteSize(gearModuleOf({ ...shape, width: value, depth: value }));
+      if (isRatchet) {
+        const centerHoleSize = normalizeGearCenterHoleSize(shape.centerHoleSize, width, value, shape.toothSize, shape);
+        return onUpdate({ depth: value, size: resizedShapeSize(width, value), centerHoleSize }, { resizeAxis: "depth" });
+      }
       const toothSize = normalizeGearToothSize(shape.toothSize, width, value);
       const toothWidth = normalizeGearToothWidth(shape.toothWidth, width, value, shape.teeth);
       const centerHoleSize = normalizeGearCenterHoleSize(shape.centerHoleSize, width, value, toothSize, shape);
@@ -7228,7 +7246,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const centerHoleLimits = gearCenterHoleLimits(width, depth, toothSize, shape);
     const pitchDiameter = module * teeth;
     const properties: ShapePropertyConfig[] = [
-      ...(!isWorm ? [{
+      ...(!isWorm && !isRatchet ? [{
         type: "select" as const,
         id: "gearProfile",
         label: t("prop.gearProfile"),
@@ -7277,6 +7295,12 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         onChange: (value: number) => {
           const nextTeeth = normalizeGearTeeth(value);
           if (involute) return setInvoluteSize(module, nextTeeth);
+          if (isRatchet) {
+            return onUpdate({
+              teeth: nextTeeth,
+              centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, shape.toothSize, { ...shape, teeth: nextTeeth }),
+            });
+          }
           onUpdate({
             teeth: nextTeeth,
             toothWidth: normalizeGearToothWidth(shape.toothWidth, width, depth, nextTeeth),
@@ -7385,7 +7409,39 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         }
       }
     }
-    if (!involute) properties.push(
+    if (isRatchet && ratchetMeasures) {
+      properties.push(
+        {
+          id: "ratchetToothDepth",
+          label: t("prop.ratchetToothDepth"),
+          value: ratchetMeasures.toothDepthFraction,
+          min: MIN_RATCHET_TOOTH_DEPTH,
+          max: MAX_RATCHET_TOOTH_DEPTH,
+          step: 0.05,
+          hint: t("inspector.ratchetToothDepthHint", { depth: plainNumber(Math.round(ratchetMeasures.toothDepth * 100) / 100) }),
+          onChange: (value) => {
+            const nextDepth = normalizeRatchetToothDepth(value);
+            onUpdate({
+              ratchetToothDepth: nextDepth,
+              centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, shape.toothSize, { ...shape, ratchetToothDepth: nextDepth }),
+            });
+          },
+        },
+        {
+          type: "select",
+          id: "ratchetDirection",
+          label: t("prop.ratchetDirection"),
+          value: ratchetMeasures.direction,
+          options: [
+            { value: "clockwise", label: t("gear.ratchetClockwise") },
+            { value: "anticlockwise", label: t("gear.ratchetAnticlockwise") },
+          ],
+          hint: t("inspector.ratchetDirectionHint"),
+          onChange: (value) => onUpdate({ ratchetDirection: normalizeRatchetDirection(value) }),
+        },
+      );
+    }
+    if (!involute && !isRatchet) properties.push(
       {
         id: "toothSize",
       label: t("prop.toothSize"),
@@ -8310,7 +8366,7 @@ export function ShapeInspector({
     ? properties.filter((property) => ["pitch", "threadsPerInch", "threadStarts", "threadHand", "threadProfile", "threadTaper", "threadFlankAngle", "threadDepth", "threadCoreDiameter", "clearance", "axialClearance", "boltClearance", "chamfer", "chamferBottom", "quality"].includes(property.id))
     : [];
   const gearTeethProperties = shape.kind === "gear"
-    ? properties.filter((property) => ["gearProfile", "teeth", "gearModule", "gearPressureAngle", "gearBacklash", "gearRim", "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated", "toothSize", "toothWidth"].includes(property.id))
+    ? properties.filter((property) => ["gearProfile", "teeth", "gearModule", "gearPressureAngle", "gearBacklash", "gearRim", "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated", "ratchetToothDepth", "ratchetDirection", "toothSize", "toothWidth"].includes(property.id))
     : [];
   const gearHelixProperties = shape.kind === "gear"
     ? properties.filter((property) => ["helixAngle", "bevelHelixAngle", "ringRackHelixAngle", "ringRackHerringbone", "quality"].includes(property.id))
@@ -9121,11 +9177,19 @@ export function ShapeInspector({
                   // The module stays across the types (#201): a ring gear adds its rim round the same
                   // teeth, a rack lays them out straight with a 3 mm bar, a gear is module x (teeth + 2) again.
                   const profile = gearToothProfile({ gearType: nextType, gearProfile: shape.gearProfile });
-                  // A bevel gear is smaller at its top and takes a smaller centre hole: one set larger comes down to that.
-                  const bevelHole = (nextWidth: number, nextDepth: number): Partial<WorkplaneShape> => nextType === "bevel" && shape.centerHoleSize !== undefined
+                  // A bevel or ratchet gear can have a smaller root radius than the previous type: clamp any larger centre hole.
+                  const clampedHole = (nextWidth: number, nextDepth: number): Partial<WorkplaneShape> => (nextType === "bevel" || nextType === "ratchet") && shape.centerHoleSize !== undefined
                     ? { centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, nextWidth, nextDepth, shape.toothSize, { ...shape, gearType: nextType, gearProfile: profile }) }
                     : {};
-                  if (!gearUsesModule(profile)) return onUpdate({ gearType: nextType, ...bevelHole(shape.width ?? shape.size, shape.depth ?? shape.width ?? shape.size) });
+                  if (!gearUsesModule(profile)) {
+                    const ratchetPatch: Partial<WorkplaneShape> = nextType === "ratchet"
+                      ? {
+                        ratchetToothDepth: normalizeRatchetToothDepth(shape.ratchetToothDepth ?? DEFAULT_RATCHET_TOOTH_DEPTH),
+                        ratchetDirection: normalizeRatchetDirection(shape.ratchetDirection ?? DEFAULT_RATCHET_DIRECTION),
+                      }
+                      : {};
+                    return onUpdate({ gearType: nextType, ...ratchetPatch, ...clampedHole(shape.width ?? shape.size, shape.depth ?? shape.width ?? shape.size) });
+                  }
                   const module = gearModuleOf(shape);
                   const rim = normalizeGearRim(shape.gearRim ?? DEFAULT_GEAR_RIM);
                   const nextWormStarts = normalizeWormStarts(shape.wormStarts ?? DEFAULT_WORM_STARTS);

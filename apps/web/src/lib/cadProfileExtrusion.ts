@@ -51,7 +51,7 @@ import { gridfinityLabelGlyphs } from "@/lib/gridfinityLabelText";
 import { knurlCorners, knurlSettings, roundKnurlWave } from "@/lib/knurlGeometry";
 import { pulleyArcPoint, pulleyMeasures, pulleyRevolutionProfile, pulleyToothArcs } from "@/lib/pulleyGeometry";
 import { shaftBoreLoop, type ShaftBore } from "@/lib/shaftBore";
-import { BEVEL_GEAR_TOP_SCALE, bevelGearIsSpiral, extendedRackMeasures, gearHelixTwist, gearOutlineCorners, gearTypeHasHelix, internalGearMeasures, internalGearOutline, involuteFlankPoint, involuteGearMeasures, involuteOutlineStretch, involuteToothCentre, gearShaftBore, normalizeGearProfile, normalizeGearTeeth, normalizeGearType, rackExtraTeeth, rackHelixTravel, rackMeasures, rackOutlinePoints, rackToothArcs, ringGearHelixTwist, ringRackIsHelical, roundGearMeasures, roundInternalMeasures, roundToothArcs, wormMeasures, wormWheelHelixTwist, wormWheelMeasures, wormWheelOutlineCorners, type GearOutlineOptions, type InternalGearOptions, type InvoluteGearMeasures, type RackOptions, type RoundWave } from "@/lib/gearGeometry";
+import { BEVEL_GEAR_TOP_SCALE, bevelGearIsSpiral, extendedRackMeasures, gearHelixTwist, gearOutlineCorners, gearTypeHasHelix, internalGearMeasures, internalGearOutline, involuteFlankPoint, involuteGearMeasures, involuteOutlineStretch, involuteToothCentre, gearShaftBore, normalizeGearProfile, normalizeGearTeeth, normalizeGearType, rackExtraTeeth, rackHelixTravel, rackMeasures, rackOutlinePoints, rackToothArcs, ratchetOutlineCorners, ringGearHelixTwist, ringRackIsHelical, roundGearMeasures, roundInternalMeasures, roundToothArcs, wormMeasures, wormWheelHelixTwist, wormWheelMeasures, wormWheelOutlineCorners, type GearOutlineOptions, type InternalGearOptions, type InvoluteGearMeasures, type RackOptions, type RoundWave } from "@/lib/gearGeometry";
 
 /*
  * The outlines below follow the display geometry of each shape
@@ -617,7 +617,7 @@ export function gearProfileLoops(
   return loops;
 }
 
-type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize" | "gearType" | "boreForm" | "boreFlat" | "boreClearance">;
+type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize" | "gearType" | "boreForm" | "boreFlat" | "boreClearance" | "ratchetToothDepth" | "ratchetDirection">;
 
 /** Cubic pieces along each involute flank; two keep the curve within a thousandth of a module. */
 const INVOLUTE_FLANK_PIECES = 2;
@@ -704,6 +704,13 @@ function gearOutline(width: number, depth: number, options: GearProfileOptions) 
   const safeDepth = Math.max(0.01, depth);
   // Round, or with the flats of a motor shaft (Discussion #2436), the clearance included.
   const bore = gearShaftBore(options, safeWidth, safeDepth, options);
+  if (normalizeGearType(options.gearType) === "ratchet") {
+    const outline: Point[] = ratchetOutlineCorners(safeWidth, safeDepth, options).map((corner) => ({
+      x: Math.cos(corner.angle) * corner.radiusX,
+      z: Math.sin(corner.angle) * corner.radiusZ,
+    }));
+    return { outline, loop: polygonLoop(outline), bore };
+  }
   const raw: Point[] = gearOutlineCorners(safeWidth, safeDepth, options).map((corner) => ({ x: Math.cos(corner.angle) * corner.radiusX, z: Math.sin(corner.angle) * corner.radiusZ }));
   const involute = involuteOutlineStretch(safeWidth, safeDepth, options);
   if (involute) {
@@ -1487,7 +1494,7 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       if (ringRackIsHelical(shape)) return null;
       if (gearType === "internal") return { loops: internalGearLoops(width, depth, shape) };
       if (gearType === "rack") return { loops: [rackLoop(width, depth, shape)] };
-      return gearType === "spur" ? { loops: gearProfileLoops(width, depth, shape) } : null;
+      return gearType === "spur" || gearType === "ratchet" ? { loops: gearProfileLoops(width, depth, shape) } : null;
     }
     case "knurl": {
       // Crossed knurling stays a mesh: the kernel needs 40 s for what two

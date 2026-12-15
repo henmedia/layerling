@@ -830,6 +830,8 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         wormDiameterFactor: shape.wormDiameterFactor,
         wormHand: shape.wormHand,
         wormThroated: shape.wormThroated,
+        ratchetToothDepth: shape.ratchetToothDepth,
+        ratchetDirection: shape.ratchetDirection,
       });
       break;
     case "hirth":

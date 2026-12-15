@@ -323,6 +323,14 @@ describe("palette icons", () => {
       build: () => createGearGeometry({ width: 46, depth: 46, height: 12, teeth: 20, gearType: "wormWheel", gearProfile: "involute", wormStarts: 1, wormDiameterFactor: 11, wormHand: "right", wormThroated: true, gearBacklash: 0.2, centerHoleSize: 6 }),
     });
     render({
+      name: "apps/web/public/assets/editor/gear-types/ratchet.png",
+      height: 8,
+      lay: false,
+      azimuth: 35,
+      elevation: 48,
+      build: () => createGearGeometry({ width: 40, depth: 40, height: 8, teeth: 14, gearType: "ratchet", ratchetToothDepth: 0.5, ratchetDirection: "clockwise", centerHoleSize: 8 }),
+    });
+    render({
       name: "apps/web/public/assets/editor/shape-icons-gray/wormGearSet.png",
       height: 26,
       lay: false,

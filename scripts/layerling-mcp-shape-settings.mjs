@@ -77,6 +77,8 @@ export const settingKinds = {
   wormDiameterFactor: ["gear"],
   wormHand: ["gear"],
   wormThroated: ["gear"],
+  ratchetToothDepth: ["gear"],
+  ratchetDirection: ["gear"],
   hirthSteepFlank: ["hirth"],
   hirthReverse: ["hirth"],
   gearType: ["gear"],

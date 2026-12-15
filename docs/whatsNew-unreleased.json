@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "en": "Gears",
+      "de": "Zahnräder"
+    },
+    "title": {
+      "en": "Ratchet wheel with saw teeth",
+      "de": "Sperrrad mit Sägezähnen"
+    },
+    "body": {
+      "en": "Gear now has a Ratchet type: saw teeth with a radial steep flank on one side and a sloped ramp on the other, for use with a pawl. Set the outer diameter, number of teeth, tooth depth as a share of the pitch, direction (clockwise or anticlockwise), and any centre hole or motor-shaft bore.",
+      "de": "Das Zahnrad kennt jetzt die Art Sperrrad: Sägezähne mit einer radialen steilen Flanke und einer flachen Rampe für eine Sperrklinke. Außendurchmesser, Zähnezahl, Zahntiefe als Anteil der Zahnteilung, Richtung (im oder gegen den Uhrzeigersinn) sowie Mittel- oder Motorwellenbohrung lassen sich direkt einstellen."
+    },
+    "guide": {
+      "section": "gears"
+    }
+  },
+  {
+    "topic": {
       "en": "Gridfinity",
       "de": "Gridfinity"
     },

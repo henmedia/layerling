@@ -44,6 +44,8 @@ import {
   normalizeWormHand,
   normalizeWormStarts,
   normalizeWormThroated,
+  normalizeRatchetDirection,
+  normalizeRatchetToothDepth,
   rackToothHeight,
 } from "@/lib/gearGeometry";
 import {
@@ -1330,6 +1332,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     wormDiameterFactor: shape.wormDiameterFactor,
     wormHand: shape.wormHand,
     wormThroated: shape.wormThroated,
+    ratchetToothDepth: shape.ratchetToothDepth,
+    ratchetDirection: shape.ratchetDirection,
     helixAngle: shape.helixAngle,
     bevelHelixAngle: shape.bevelHelixAngle,
     ringRackHelixAngle: shape.ringRackHelixAngle,
@@ -2115,7 +2119,7 @@ export function makeShapeFromAsset(
       ? normalizeGearToothWidth(customization.toothWidth, width, depth, gearTeeth)
       : undefined,
     centerHoleSize: asset.kind === "gear"
-      ? normalizeGearCenterHoleSize(customization.centerHoleSize ?? DEFAULT_GEAR_CENTER_HOLE_SIZE, width, depth, gearToothSize, { teeth: gearTeeth, gearProfile, gearType, wormStarts: customization.wormStarts, wormDiameterFactor: customization.wormDiameterFactor, wormThroated: customization.wormThroated })
+      ? normalizeGearCenterHoleSize(customization.centerHoleSize ?? DEFAULT_GEAR_CENTER_HOLE_SIZE, width, depth, gearToothSize, { teeth: gearTeeth, gearProfile, gearType, wormStarts: customization.wormStarts, wormDiameterFactor: customization.wormDiameterFactor, wormThroated: customization.wormThroated, ratchetToothDepth: customization.ratchetToothDepth, ratchetDirection: customization.ratchetDirection })
       : asset.kind === "hirth" ? normalizeHirthBore(customization.centerHoleSize, width, depth) : pulleyFields?.centerHoleSize,
     // The bore for a motor shaft (Discussion #2436): only what is not the plain round hole is kept.
     ...shaftBoreCustomization(asset.kind, customization),
@@ -2145,6 +2149,8 @@ export function makeShapeFromAsset(
     wormDiameterFactor: asset.kind === "gear" && gearTypeIsWorm(gearType) ? normalizeWormDiameterFactor(customization.wormDiameterFactor, normalizeWormStarts(customization.wormStarts)) : undefined,
     wormHand: asset.kind === "gear" && gearTypeIsWorm(gearType) ? normalizeWormHand(customization.wormHand) : undefined,
     wormThroated: asset.kind === "gear" && gearType === "wormWheel" ? normalizeWormThroated(customization.wormThroated) : undefined,
+    ratchetToothDepth: asset.kind === "gear" && gearType === "ratchet" ? normalizeRatchetToothDepth(customization.ratchetToothDepth) : undefined,
+    ratchetDirection: asset.kind === "gear" && gearType === "ratchet" ? normalizeRatchetDirection(customization.ratchetDirection) : undefined,
     helixAngle: asset.kind === "gear" ? normalizeGearHelixAngle(customization.helixAngle ?? DEFAULT_GEAR_HELIX_ANGLE) : undefined,
     // Slanted teeth on a ring gear or a rack (Discussion #1627); straight ones keep no angle.
     ringRackHelixAngle: asset.kind === "gear" && gearTypeIsRingOrRack(gearType) && normalizeRingRackHelixAngle(customization.ringRackHelixAngle) !== 0 ? normalizeRingRackHelixAngle(customization.ringRackHelixAngle) : undefined,

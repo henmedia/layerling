@@ -30,6 +30,8 @@ const SHAPE_DEFAULT_FIELDS = [
   "polygonFlat",
   // The worm gear's own settings (Discussion #2603); dropped until Antigravity round 36.
   "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated",
+  // The ratchet wheel's own settings (Discussion #2707).
+  "ratchetToothDepth", "ratchetDirection",
   // A Rounded box's own corner radii (Discussion #1470); dropped until Antigravity round 35.
   "cornerFillets",
   // A text's spacing, letter width, column, full circle, stretch and letter edge; dropped until Antigravity round 37.

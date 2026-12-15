@@ -276,6 +276,10 @@ export type ShapeCustomization = {
   wormHand?: ThreadHand;
   /** Worm wheel (Discussion #2603): whether the outer rim is throated with a torus around the worm axis (true by default). */
   wormThroated?: boolean;
+  /** Ratchet wheel (Discussion #2707): tooth depth as a share of tooth pitch (0.15 to 1.0, 0.45 by default). */
+  ratchetToothDepth?: number;
+  /** Ratchet wheel (Discussion #2707): free rotation direction ("clockwise" by default). */
+  ratchetDirection?: RatchetDirection;
   threadRole?: ThreadRole;
   threadHead?: ThreadHead;
   threadHand?: ThreadHand;
@@ -1177,9 +1181,11 @@ export type SweepAnchor = "left" | "center" | "right";
 
 export type SketchOperation = "extrude" | "revolve" | "sweep";
 
-/** Spur, helical, herringbone and bevel gears; a ring gear, rack, worm and worm wheel (#201, #265, #2603). */
-export type GearType = "spur" | "helical" | "herringbone" | "bevel" | "internal" | "rack" | "worm" | "wormWheel";
+/** Spur, helical, herringbone and bevel gears; a ring gear, rack, worm, worm wheel and ratchet wheel (#201, #265, #2603, #2707). */
+export type GearType = "spur" | "helical" | "herringbone" | "bevel" | "internal" | "rack" | "worm" | "wormWheel" | "ratchet";
 export type GearProfile = "involute" | "round" | "simple";
+/** Free rotation direction of a ratchet wheel (Discussion #2707): the sloped flank glides past a pawl in this direction and the steep flank locks the other way. */
+export type RatchetDirection = "clockwise" | "anticlockwise";
 
 /** A Gridfinity bin, the baseplate bins stand in, or a tray of any size with a flat bottom (#837). */
 export type GridfinityType = "bin" | "baseplate" | "tray";
@@ -1660,6 +1666,10 @@ export type WorkplaneShape = {
   wormHand?: ThreadHand;
   /** Worm wheel (Discussion #2603): whether the outer rim is throated with a torus around the worm axis (true by default). */
   wormThroated?: boolean;
+  /** Ratchet wheel (Discussion #2707): tooth depth as a share of tooth pitch (0.15 to 1.0, 0.45 by default). */
+  ratchetToothDepth?: number;
+  /** Ratchet wheel (Discussion #2707): free rotation direction ("clockwise" by default). */
+  ratchetDirection?: RatchetDirection;
   threadRole?: ThreadRole;
   threadHead?: ThreadHead;
   threadHand?: ThreadHand;
