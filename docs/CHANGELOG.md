@@ -48,6 +48,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **Whole-project check, third pass, part 12 (import and export):** 3MF files whose package paths use backslashes or start with a slash open. An ASCII STL with keywords in mixed case (solid, then FACET or VERTEX) opens instead of reporting empty geometry. Reading an SVG's page size skips comments without copying the whole file (1.6 MB: 0.7 ms to 0.003 ms) and understands sizes such as +20mm, .5 and 1e2; colours with transparency (#rgba, #rrggbbaa, rgb(... / a)) keep their colour instead of turning white. An old JSON .lyl starting with a byte order mark opens, and pictures with an invalid EXIF orientation are no longer taken as turned.
+
 - **Whole-project check, third pass, part 11 (CAD kernel and workers):** Closing a fillet or chamfer tool before the geometry kernel has loaded no longer loads its 22 MB just to clear nothing. When the kernel recovers from a fault while finding the largest working size, a body that comes back with other edges is not taken. Stretching a plain prism in height and rounding inner corners no longer leave parts of the kernel's memory in use after they are done or fail.
 
 - **Whole-project check, third pass, part 9 (shapes A-L):** A counterbore, countersink or finishing washer drawn with few sides keeps its flats when edges are filleted or the body is made exact, as a cylinder does (STEP still writes it round). The drill point of an oval cylinder is checked against its oval, not a circle. Cove, curved cone and finishing washer no longer break on a side count that is not a number.
