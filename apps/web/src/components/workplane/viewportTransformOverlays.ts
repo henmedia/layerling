@@ -337,9 +337,16 @@ export function updateTransformOverlayDom(state: ThreeState, next: TransformOver
     pivotMarker.style.setProperty("--overlay-x", `${next.pivotMarker.x}px`);
     pivotMarker.style.setProperty("--overlay-y", `${next.pivotMarker.y}px`);
   }
-  const rotateHandles = root.querySelectorAll<HTMLElement>(".transform-overlay .rotate-handle");
-  next.rotateHandles.forEach((handle, index) => {
-    const element = rotateHandles[index];
+  // By key, not by index: if a rotate or slide arrow enters or leaves the view during a move drag (for example,
+  // an axis becoming end-on or going behind the camera), index order would put the wrong axis's position on a button
+  // until React commits.
+  const rotateHandles = new Map<string, HTMLElement>();
+  root.querySelectorAll<HTMLElement>(".transform-overlay .rotate-handle").forEach((element) => {
+    const key = element.dataset.handleKey;
+    if (key) rotateHandles.set(key, element);
+  });
+  next.rotateHandles.forEach((handle) => {
+    const element = rotateHandles.get(handle.key);
     if (!element) {
       return;
     }
@@ -349,9 +356,13 @@ export function updateTransformOverlayDom(state: ThreeState, next: TransformOver
     element.querySelector(".rotate-arrow-arc")?.setAttribute("d", handle.arc);
     element.querySelector(".rotate-arrow-heads")?.setAttribute("d", handle.heads);
   });
-  const slideHandles = root.querySelectorAll<HTMLElement>(".transform-overlay .slide-handle");
-  next.slideHandles.forEach((handle, index) => {
-    const element = slideHandles[index];
+  const slideHandles = new Map<string, HTMLElement>();
+  root.querySelectorAll<HTMLElement>(".transform-overlay .slide-handle").forEach((element) => {
+    const key = element.dataset.handleKey;
+    if (key) slideHandles.set(key, element);
+  });
+  next.slideHandles.forEach((handle) => {
+    const element = slideHandles.get(handle.key);
     if (!element) {
       return;
     }
