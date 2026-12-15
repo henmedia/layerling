@@ -48,7 +48,8 @@ describe("Audit gp-11: MCP async guards in LayerlingEditor", () => {
 
     const section = sliceBetween('if (command.action === "sketch_from_section") {', 'if (command.action === "export_drawing") {');
     expect(section).toContain("const sourceProjectId = projectInfoRef.current.projectId;");
-    expect(section.match(/projectInfoRef\.current\.projectId !== sourceProjectId/g)?.length).toBe(2);
+    expect(section).toContain("const sceneUnchanged = () => (");
+    expect(section.match(/if \(!sceneUnchanged\(\)\)/g)?.length).toBe(2);
     expect(section).toContain("if (sketchActiveRef.current) throw new Error");
   });
 

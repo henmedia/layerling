@@ -24611,8 +24611,13 @@ export function LayerlingEditor({
         if (height !== null && !(height > 0 && height <= 1000)) throw new Error("height must be more than 0 and at most 1000 mm");
         if (height === null && sketchActiveRef.current) throw new Error("A sketch is open in the editor: finish or cancel it first");
         const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceFingerprint = projectShapesFingerprint(viewedShapes());
+        const sceneUnchanged = () => (
+          projectInfoRef.current.projectId === sourceProjectId
+          && projectShapesFingerprint(viewedShapes()) === sourceFingerprint
+        );
         const made = await sectionSketchAt({ axis, offset, flipped, frame });
-        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while making the section sketch; run the command again");
+        if (!sceneUnchanged()) throw new Error("The objects or project changed while making the section sketch; run the command again");
         const counts = { axis, offset, flipped, outlines: made.outlines, openLeftOut: made.openLeftOut, segments: made.profile.segments.length };
         if (height === null) {
           if (sketchActiveRef.current) throw new Error("A sketch is open in the editor: finish or cancel it first");
@@ -24621,7 +24626,7 @@ export function LayerlingEditor({
           return { ...counts, sketchOpened: true };
         }
         const extrusion = await cadShapeFromSketchProfile(made.profile, height, null);
-        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while making the section sketch; run the command again");
+        if (!sceneUnchanged()) throw new Error("The objects or project changed while making the section sketch; run the command again");
         const named = {
           ...extrusion,
           ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
