@@ -3159,7 +3159,7 @@ export function surfaceTextureValueAt(x: number, y: number, z: number, nx: numbe
     const face = allRoundFace(pos[k], normal[k] / nl);
     if (k !== ax) return patternValue(u, v, s, layout, uAxis, face);
     const flat = patternValue(...turnOnFace(u, v, s, layout), s, layout, uAxis, face);
-    const lean = LEANING_PATTERNS.includes(s.pattern) ? leanBlend(Math.hypot(...acrossAxes(s.axis).map((i) => normal[i]))) : 0;
+    const lean = LEANING_PATTERNS.includes(s.pattern) ? leanBlend(Math.hypot(...acrossAxes(s.axis).map((i) => normal[i])) / nl) : 0;
     return lean > 0 ? (1 - lean) * flat + lean * leaningValue(pos, normal, ax, uAxis, s, layout) : flat;
   };
   // Seen along z, a top or bottom: its bricks fitted of its own (see SurfaceTextureLayout.capBricks).
@@ -3197,9 +3197,11 @@ const ROOF_LEVEL = 0.2;
  * slope's sine (the normal's share across z); along it, the distance level across the normal - or round the axis when
  * the pattern goes round a body standing upright (a tower's cone roof, a round hut), with a whole number of pieces round.
  */
-function roofAt(x: number, y: number, z: number, nx: number, ny: number, _nz: number, s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
+function roofAt(x: number, y: number, z: number, nx: number, ny: number, nz: number, s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
   const eave = layout.roofEave ?? { z: 0, y: 0 };
-  const across = Math.hypot(nx, ny);
+  const xy = Math.hypot(nx, ny);
+  const nl = Math.hypot(nx, ny, nz) || 1;
+  const across = xy / nl;
   const projection = s.projection === "auto" ? layout.projection : s.projection;
   const round = projection === "cylinder" && s.axis === "z";
   let u: number, v: number;
@@ -3207,7 +3209,7 @@ function roofAt(x: number, y: number, z: number, nx: number, ny: number, _nz: nu
     u = x;
     v = y - eave.y;
   } else {
-    u = round ? aroundAngle(layout, x, y) * layout.radius : (-ny * x + nx * y) / across;
+    u = round ? aroundAngle(layout, x, y) * layout.radius : (-ny * x + nx * y) / xy;
     v = (z - eave.z) / across;
   }
   const { W, count } = roofFit(s.roofType, s.spacing, s.roofWidth, round && across >= ROOF_LEVEL ? 2 * Math.PI * layout.radius : null);
@@ -6587,17 +6589,25 @@ function triangleDistance2(p: number[], a: number[], b: number[], c: number[]) {
     if (d3 >= 0 && d4 <= d3) q = b;
     else if (d6 >= 0 && d5 <= d6) q = c;
     else if (vc <= 0 && d1 >= 0 && d3 <= 0) {
-      const t = d1 / (d1 - d3);
+      const denom = d1 - d3;
+      const t = denom > 0 ? d1 / denom : 0;
       q = [a[0] + t * ab[0], a[1] + t * ab[1], a[2] + t * ab[2]];
     } else if (vb <= 0 && d2 >= 0 && d6 <= 0) {
-      const t = d2 / (d2 - d6);
+      const denom = d2 - d6;
+      const t = denom > 0 ? d2 / denom : 0;
       q = [a[0] + t * ac[0], a[1] + t * ac[1], a[2] + t * ac[2]];
     } else if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
-      const t = (d4 - d3) / (d4 - d3 + (d5 - d6));
+      const denom = d4 - d3 + (d5 - d6);
+      const t = denom > 0 ? (d4 - d3) / denom : 0;
       q = [b[0] + t * (c[0] - b[0]), b[1] + t * (c[1] - b[1]), b[2] + t * (c[2] - b[2])];
     } else {
-      const denom = 1 / (va + vb + vc), v = vb * denom, w = vc * denom;
-      q = [a[0] + ab[0] * v + ac[0] * w, a[1] + ab[1] * v + ac[1] * w, a[2] + ab[2] * v + ac[2] * w];
+      const sum = va + vb + vc;
+      if (sum > 0) {
+        const denom = 1 / sum, v = vb * denom, w = vc * denom;
+        q = [a[0] + ab[0] * v + ac[0] * w, a[1] + ab[1] * v + ac[1] * w, a[2] + ab[2] * v + ac[2] * w];
+      } else {
+        q = a;
+      }
     }
   }
   const d = sub(p, q);
@@ -6903,7 +6913,8 @@ export function surfaceTextureRegionFromLasso(
   outline: readonly (readonly [number, number])[],
 ): SurfaceTextureRegion | null {
   const p = [start.point.x, start.point.y, start.point.z];
-  const hl = Math.hypot(start.normal.x, start.normal.y, start.normal.z) || 1;
+  const hl = Math.hypot(start.normal.x, start.normal.y, start.normal.z);
+  if (!Number.isFinite(hl) || hl < 1e-12) return null;
   const pressed = [start.normal.x / hl, start.normal.y / hl, start.normal.z / hl];
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   let best = Infinity;
@@ -6920,7 +6931,7 @@ export function surfaceTextureRegionFromLasso(
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
     const l = Math.hypot(n[0], n[1], n[2]);
-    if (l < 1e-12 || (n[0] * pressed[0] + n[1] * pressed[1] + n[2] * pressed[2]) / l < REGION_FACING) continue;
+    if (l < 1e-12 || !((n[0] * pressed[0] + n[1] * pressed[1] + n[2] * pressed[2]) / l >= REGION_FACING)) continue;
     const d = triangleDistance2(p, a, b, c);
     if (d < best) {
       best = d;
@@ -6966,10 +6977,11 @@ function edgeRounding(layout: SurfaceTextureLayout, s: SurfaceTextureSettings, k
   const rims = layout.capEdge ? (layout.rims ?? []) : [];
   // Cut in, every patterned top's or bottom's rim (see cutIn), how far its mitre's slide runs out.
   const inRims = (layout.inRims ?? []).map((rim) => ({ ...rim, inReach: Math.min(Math.max(1, 2 * s.depth), 2 * rim.reach) }));
-  const corners = (layout.outline?.corners ?? []).map((c) => {
+  const corners = (layout.outline?.corners ?? []).flatMap((c) => {
     const cos = clamp(c.before[0] * c.after[0] + c.before[1] * c.after[1], -1, 1);
     const angle = Math.acos(cos), sin = Math.sin(angle);
-    return {
+    if (!(sin > 1e-6)) return [];
+    return [{
       ...c,
       angle,
       // Where a side runs away from the corner, across the axis: the incoming side backwards, the outgoing one forwards.
@@ -6983,7 +6995,7 @@ function edgeRounding(layout: SurfaceTextureLayout, s: SurfaceTextureSettings, k
       cos,
       sin,
       inReach: Math.min(c.reach, Math.max(1, 2 * s.depth * Math.max(1, Math.tan(angle / 2)))),
-    };
+    }];
   });
   /**
    * A point `t` from an edge whose faces' normals stand `angle` apart: half the arc on this side, stretched over `reach`.
