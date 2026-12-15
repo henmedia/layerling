@@ -23,21 +23,25 @@ export function modalHoldsKeys() {
   return typeof document !== "undefined" && document.querySelector('[aria-modal="true"]') !== null;
 }
 
-/** The newest open dialog that holds the keys (the last one marked aria-modal), or null. */
-export function topModalDialog(): Element | null {
-  if (typeof document === "undefined") return null;
-  const open = document.querySelectorAll('[aria-modal="true"]');
-  return open.length ? open[open.length - 1] : null;
+/** All open dialogs that hold the keys (every element marked aria-modal). */
+export function openModalDialogs(): Set<Element> {
+  if (typeof document === "undefined") return new Set();
+  return new Set(document.querySelectorAll('[aria-modal="true"]'));
 }
 
 /**
- * For a list or menu outside every dialog: whether a dialog opened after it holds Escape. `below` is the dialog that
- * was on top when the list opened. In the editor the settings cover the work area only, and the theme and language
- * lists in the title row open over them: Escape then closes the list, not the settings behind it.
+ * For a list or menu outside every dialog: whether a dialog opened after it holds Escape. `below` is the set of
+ * dialogs that were already open when the list opened (checking against all of them avoids DOM-order surprises when a
+ * non-portaled dialog mounts before a portaled one, or when the topmost of two earlier dialogs closes). In the editor
+ * the settings cover the work area only, and the theme and language lists in the title row open over them: Escape then
+ * closes the list, not the settings behind it.
  */
-export function newerModalHoldsKeys(below: Element | null) {
-  const top = topModalDialog();
-  return top !== null && top !== below;
+export function newerModalHoldsKeys(below: ReadonlySet<Element>) {
+  if (typeof document === "undefined") return false;
+  for (const dialog of document.querySelectorAll('[aria-modal="true"]')) {
+    if (!below.has(dialog)) return true;
+  }
+  return false;
 }
 
 /**

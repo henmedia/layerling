@@ -104,5 +104,49 @@ describe("Audit gp4-08b: a list opened over the open settings takes Escape first
       expect(escapeWasHandled(event)).toBe(true);
       expect(node.querySelector(menu)).toBeNull();
     });
+
+    it(`${name}: a newer dialog inserted earlier in the DOM than a portaled dialog still takes Escape`, () => {
+      const portaled = openDummyModal();
+      const node = mount(component);
+      act(() => node.querySelector<HTMLButtonElement>(".theme-switch-button")!.click());
+
+      const earlier = document.createElement("div");
+      earlier.setAttribute("role", "dialog");
+      earlier.setAttribute("aria-modal", "true");
+      document.body.insertBefore(earlier, portaled);
+      modals.push(earlier);
+
+      const event = escapeOn(earlier);
+      expect(escapeWasHandled(event)).toBe(false);
+      expect(event.defaultPrevented).toBe(false);
+      expect(node.querySelector(menu)).not.toBeNull();
+    });
+
+    it(`${name}: when two dialogs were already open and the top one closes, Escape still closes the list`, () => {
+      openDummyModal();
+      const upper = openDummyModal();
+      const node = mount(component);
+      act(() => node.querySelector<HTMLButtonElement>(".theme-switch-button")!.click());
+
+      upper.remove();
+      const event = escapeOn(document.body);
+      expect(escapeWasHandled(event)).toBe(true);
+      expect(node.querySelector(menu)).toBeNull();
+    });
+
+    it(`${name}: stops Escape propagation so an underlying dialog's own keydown listener does not also close it`, () => {
+      const under = openDummyModal();
+      let dialogClosed = false;
+      under.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") dialogClosed = true;
+      });
+      const node = mount(component);
+      act(() => node.querySelector<HTMLButtonElement>(".theme-switch-button")!.click());
+
+      const event = escapeOn(under);
+      expect(node.querySelector(menu)).toBeNull();
+      expect(escapeWasHandled(event)).toBe(true);
+      expect(dialogClosed).toBe(false);
+    });
   }
 });

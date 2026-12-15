@@ -6,7 +6,7 @@ import { APP_THEME_OPTIONS, setAppTheme, type AppThemePreference } from "@/lib/a
 import { t, type MessageKey } from "@/lib/i18n";
 import { useAppTheme } from "@/lib/useAppTheme";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
-import { newerModalHoldsKeys, topModalDialog } from "@/lib/editorKeyTargets";
+import { newerModalHoldsKeys, openModalDialogs } from "@/lib/editorKeyTargets";
 import { moveMenuFocus } from "@/lib/menuKeys";
 
 const THEME_LABEL_KEYS: Record<AppThemePreference, MessageKey> = {
@@ -35,7 +35,7 @@ export function ThemeSwitch() {
   useEffect(() => {
     if (!isOpen) return;
     // A list opened over a dialog (the editor's settings leave the title row free) is on top of it; one that opens later is not.
-    const below = topModalDialog();
+    const below = openModalDialogs();
     const handlePointerDown = (event: PointerEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
@@ -46,6 +46,7 @@ export function ThemeSwitch() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event) || newerModalHoldsKeys(below)) return;
       event.preventDefault();
+      event.stopPropagation();
       markEscapeHandled(event);
       if (containerRef.current?.contains(document.activeElement)) buttonRef.current?.focus();
       setIsOpen(false);
