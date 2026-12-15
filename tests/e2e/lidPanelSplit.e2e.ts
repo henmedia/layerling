@@ -112,5 +112,22 @@ describe("the lid's panel splitting the lid over the compartments", () => {
 
   it("is not offered for a lid it does not fit", () => {
     expect(find(mount({ type: "screw" }, THREE).panel, "lid-split")).toBeNull();
+    // Nor for either slide-on lid.
+    expect(find(mount({ type: "slide" }, THREE).panel, "lid-split")).toBeNull();
+    act(() => root?.unmount());
+    expect(find(mount({ type: "slideOver" }, THREE).panel, "lid-split")).toBeNull();
+  });
+
+  it("goes by the hinge the kind of lid really has, not by a setting left over from another kind", () => {
+    // A cap's hinge is always outside: a flush style left over from a plug lid raises no warning, and the hinge on the left still counts the row back to front.
+    const cap = mount({ type: "cap", split: "each", hinge: true, hingeStyle: "flush", hingeSide: "left" }, THREE).panel;
+    expect(cap.textContent).not.toContain(t("lid.error.splitHingeStyle"));
+    expect(cap.textContent).toContain(t("lid.splitHintSide"));
+    act(() => root?.unmount());
+    // A lip and rim lid has no hinge at all: no warning, and the row runs left to right as without one.
+    const both = mount({ type: "both", split: "each", hinge: true, hingeStyle: "flush", hingeSide: "left" }, THREE).panel;
+    expect(both.textContent).not.toContain(t("lid.error.splitHingeStyle"));
+    expect(both.textContent).toContain(t("lid.splitHint"));
+    expect(both.textContent).not.toContain(t("lid.splitHintSide"));
   });
 });

@@ -229,6 +229,8 @@ export function LidPanel({
   const hingeFits = LID_HINGE_TYPES.includes(settings.type);
   // A cap's hinge is always outside, below its rim: it has no style to pick.
   const hingeStyle = lidHingeStyle(settings);
+  // What the split goes by: the hinge as Make lid applies it (a kind with no hinge has none), not the raw setting left over from another kind.
+  const splitHinge = { hinge: settings.hinge && hingeFits, hingeSide: settings.hingeSide };
   // Click bumps stand on a lip or a rim; a pivot lid has neither, nor an edge for a tab or a finger.
   const bumpsFit = lidClickBumpsFit(settings);
   const handleFits = lidHandleFits(settings);
@@ -1149,7 +1151,7 @@ export function LidPanel({
               // The row's compartments as Make lid counts them: undefined while they are measured.
               if (rooms === undefined) return <span className="shell-openings-summary" role="status">{t("lid.labelsMeasuring")}</span>;
               if (!rooms?.rooms.length) return <span className="shell-openings-summary" role="status">{t("lid.labelsNoRooms")}</span>;
-              const alongX = lidSplitAlongX(settings);
+              const alongX = lidSplitAlongX(splitHinge);
               const columns = lidSplitColumns(rooms.rooms, alongX, -1).length;
               const counts = lidSplitCounts(settings, columns);
               const given = counts.reduce((sum, count) => sum + count, 0);
@@ -1161,8 +1163,8 @@ export function LidPanel({
               }
               return <span className="shell-openings-summary" role="status" data-testid="lid-split-status">{t(counts.length > 1 ? "lid.splitLids" : "lid.splitOne", { count: counts.length, columns })}</span>;
             })()}
-            <span className="shell-openings-summary">{t(lidSplitAlongX(settings) ? "lid.splitHint" : "lid.splitHintSide")}</span>
-            {settings.hinge && settings.hingeStyle !== "outside" ? <span className="shell-openings-summary" role="status">{t("lid.error.splitHingeStyle")}</span> : null}
+            <span className="shell-openings-summary">{t(lidSplitAlongX(splitHinge) ? "lid.splitHint" : "lid.splitHintSide")}</span>
+            {splitHinge.hinge && hingeStyle !== "outside" ? <span className="shell-openings-summary" role="status">{t("lid.error.splitHingeStyle")}</span> : null}
           </>) : null}
         </div>
       ) : null}

@@ -63,6 +63,8 @@ describe("lids split over a box's compartments", () => {
     expect(lidPanelAsk(normalizeLidOptions({ split: "each" })).split).toBe("each");
     expect(lidPanelAsk(normalizeLidOptions({ split: "each", type: "screw" })).split).toBe("none");
     expect(lidPanelAsk(normalizeLidOptions({ split: "custom", stackTop: true })).split).toBe("none");
+    expect(lidPanelAsk(normalizeLidOptions({ split: "each", type: "slideOver" })).split).toBe("none");
+    expect(lidPanelAsk(normalizeLidOptions({ split: "each", type: "slide" })).split).toBe("none");
   });
 
   it("reads the counts as a list or as text, whole and at least one", () => {
@@ -140,6 +142,7 @@ describe("lids split over a box's compartments", () => {
     };
     expect(error({ hinge: true, hingeStyle: "flush" })).toBe("splitHingeStyle");
     expect(error({ type: "slide" })).toBe("splitType");
+    expect(error({ type: "slideOver" })).toBe("splitType");
     expect(error({ stackTop: true })).toBe("splitType");
     expect(error({ latches: 1, latchSides: 1 })).toBe("splitSides");
     expect(error({ handle: "notch", notches: 4 })).toBe("splitSides");
