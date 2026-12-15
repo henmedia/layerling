@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { forEachImportedMeshWorldPoint, meshAabb, meshForShape } from "@/lib/editorMeshCore";
+import { boundsForShapesOfVertices, forEachImportedMeshWorldPoint, meshAabb, meshForShape } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { PRINTER_PRESETS, type PrinterPreset } from "@/lib/printerPresets.generated";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
@@ -168,10 +168,11 @@ const measuredExtents = new WeakMap<WorkplaneShape, MeshExtent | null>();
  */
 function placedImportBox(shape: WorkplaneShape): MeshExtent | null {
   const mesh = shape.importedMesh;
-  // The bodies meshAabb takes from that box (importedMeshTurnedBox), and no other: a wrapped import is boxed by its cylinder there.
-  if (shape.kind !== "mesh" || !mesh || mesh.positions.length < 9 || shape.cylinderWrap) return null;
+  // The bodies meshAabb / boundsForShapesOfVertices take from that box (importedMeshTurnedBox), and no other:
+  // a wrapped import uses boundsForShapesOfVertices so it gets the tight vertex box rather than its cylinder box.
+  if (shape.kind !== "mesh" || !mesh || mesh.positions.length < 9) return null;
   if (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape) || preservesEdgeTreatmentSize(shape)) return null;
-  const box = meshAabb(shape);
+  const box = shape.cylinderWrap ? boundsForShapesOfVertices([shape]) : meshAabb(shape);
   return { ...box, reach: Number.NaN };
 }
 
