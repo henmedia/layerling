@@ -525,7 +525,7 @@ export function checkLayersOfSolid(
     // The box of each island of this layer, read once when the first place asks which island it lies on.
     let islandBoxes: Rect[] | null = null;
     // `knownGroup`: the island the place is (a small island is one of them), so no cut is needed to find it.
-    const rawOf = (kind: FindingKind, level: FindingLevel, layer: number, section: CrossSection, area: number, value: number, unit: FindingUnit, knownGroup?: number, precomputedPolygons?: Poly2[], precomputedBounds?: Rect): Raw => {
+    const rawOf = (kind: FindingKind, level: FindingLevel, layer: number, section: CrossSection, area: number, value: number, unit: FindingUnit, knownGroup?: number, precomputedPolygons?: Raw["polygons"], precomputedBounds?: Rect): Raw => {
       const polygons = precomputedPolygons ?? flatten(section);
       const b = precomputedBounds ?? section.bounds();
       let group = 0;
