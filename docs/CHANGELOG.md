@@ -50,6 +50,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **Whole-project check, fourth pass, part 5 (guide):** The guide in the other languages caught up with English and German: the IBC thread, GT2 pulleys from about 117 teeth, the spiral bevel gear, worm drives and the ratchet wheel with its directions and motor-shaft flats, separating a hole made of loose pieces, aligning faces that turn right over, dowels spread where both halves have room, the view bar moved by its arrow, and the shortcut list on one page. The History view's new paragraph no longer runs into the next one.
+
 - **Whole-project check, fourth pass, part 9 (shapes A to L):** A ratchet wheel switched over from a library gear can be made oval again; the default settings of a ratchet wheel work out the centre hole with its own tooth depth and no longer show gear fields it does not use. A hole row around the edge with corner holes keeps to its count on narrow faces, random holes on a round wall no longer leave a gap where the wall was clicked opposite, and a box frame no longer leaks a CAD body when it fails.
 
 - **Whole-project check, fourth pass, part 6 (editor core):** The editor no longer keeps old scenes in memory after they are gone from the history: the scene from the start of the last drag, of the last arrow-key run, of the last section view, of the last backup snapshot and of a fresh empty note each held every mesh since replaced (a simplified import, a deleted body) for the rest of the session, so clearing the history freed nothing on large designs.
