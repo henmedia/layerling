@@ -50,6 +50,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **Whole-project check, fourth pass, part 12 (import and export):** An SVG whose root comes after a comment mentioning `<svg` imports again when it uses `<use href>`, and a tool insert from such an SVG gets its real unit size, no longer the stroke width taken for the page width. Importing an ASCII STL needs about a third less memory again: only a file with capitalised keywords gets a lowered copy, and the loader reads bytes instead of a decoded text.
+
 - **Whole-project check, fourth pass, part 10 (shapes M to Z, vase):** A hollow spindle torus cut open below a full turn, whose hollow reaches over the axis, builds as an exact body in two pieces and exports to STEP instead of failing. Very short outside threads with chamfers (a few tenths of a millimetre up to about 1.5 mm long) build as one body again. Shape generators no longer let a missing or broken number through as NaN, while a Wall-System part without its own depth keeps its usual thickness. Exact outlines of curved text reuse the measured text instead of setting it again, 15 to 120 times faster.
 
 - **Whole-project check, fourth pass, part 8c (tool panels):** Picking another body while the drawing's dimensions window is open no longer joins a half-made dimension to the new views, and views that cannot be drawn no longer leave the old ones deciding which dimensions are stale. Escape in the fields of the magnet pocket and the thread insert brings back the value the field had before typing; a quick double Enter or double click no longer makes two icon tags.
