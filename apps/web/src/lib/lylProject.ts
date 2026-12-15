@@ -1438,10 +1438,14 @@ function unzipProjectJson(bytes: Uint8Array) {
   });
 }
 
+function parseJsonBytes(bytes: Uint8Array): unknown {
+  return JSON.parse(strFromU8(bytes).replace(/^\uFEFF/, ""));
+}
+
 function packagedLylMetadata(projectJson: Uint8Array | null): { projectName?: unknown; description?: unknown } | null {
   if (!projectJson) return null;
   try {
-    const metadata = (JSON.parse(strFromU8(projectJson)) as { metadata?: unknown } | null)?.metadata;
+    const metadata = (parseJsonBytes(projectJson) as { metadata?: unknown } | null)?.metadata;
     return metadata && typeof metadata === "object" ? metadata as { projectName?: unknown; description?: unknown } : null;
   } catch {
     return null;
@@ -3611,7 +3615,7 @@ async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false, boun
     throw new Error(`Could not expand .lyl package: ${error instanceof Error ? error.message : "corrupt ZIP data"}`);
   }
   try {
-    raw = JSON.parse(strFromU8(files["project.json"]));
+    raw = parseJsonBytes(files["project.json"]);
   } catch {
     throw new Error("project.json is malformed");
   }
@@ -3669,7 +3673,7 @@ export async function withLylProjectName(input: ArrayBuffer | Uint8Array, projec
   if (matches(packagedLylMetadata(await unzipProjectJson(bytes)))) return bytes;
   const { files, validated } = await readPackagedLyl(bytes);
   if (matches(validated.document.metadata)) return bytes;
-  const raw = JSON.parse(strFromU8(files["project.json"])) as { metadata: { projectName: string; description?: string } };
+  const raw = parseJsonBytes(files["project.json"]) as { metadata: { projectName: string; description?: string } };
   raw.metadata.projectName = name;
   if (text !== undefined) {
     if (text) raw.metadata.description = text;
@@ -3728,7 +3732,7 @@ export async function importLylProject(input: ArrayBuffer | Uint8Array, options:
     if (bytes.byteLength > LYL_LIMITS.projectJsonBytes) throw new Error("Legacy JSON project exceeds the supported size limit");
     let raw: unknown;
     try {
-      raw = JSON.parse(strFromU8(bytes));
+      raw = parseJsonBytes(bytes);
     } catch {
       throw new Error("Legacy JSON project is malformed");
     }

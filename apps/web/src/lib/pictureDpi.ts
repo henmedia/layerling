@@ -113,7 +113,7 @@ function jpegHeader(view: DataView): PictureHeader | null {
     const length = view.getUint16(offset + 2);
     const body = offset + 4;
     const end = Math.min(offset + 2 + length, view.byteLength);
-    if (marker === 0xe0 && end - body >= 12 && view.getUint32(body) === 0x4a464946) {
+    if (marker === 0xe0 && end - body >= 12 && view.getUint32(body) === 0x4a464946 && view.getUint8(body + 4) === 0) {
       const units = view.getUint8(body + 7);
       const density = view.getUint16(body + 8);
       if (units === 1) jfif = density;
@@ -121,7 +121,8 @@ function jpegHeader(view: DataView): PictureHeader | null {
     } else if (marker === 0xe1) {
       // A later APP1 (XMP) must not wipe what the EXIF one gave.
       exif = exifDpi(view, body, end) ?? exif;
-      turned = turned || exifOrientation(view, body, end) >= 5;
+      const orientation = exifOrientation(view, body, end);
+      turned = turned || (orientation >= 5 && orientation <= 8);
     } else if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
       if (body + 5 <= view.byteLength) {
         height = view.getUint16(body + 1);

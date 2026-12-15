@@ -233,7 +233,7 @@ export function imageCropViewBox(image: SketchImage): [number, number, number, n
  */
 export function calibrateImage(image: SketchImage, first: Vec2, second: Vec2, length: number): { x: number; z: number; width: number; depth: number } | null {
   const measured = Math.hypot(second.x - first.x, second.z - first.z);
-  if (!(measured > 1e-6) || !(length > 0)) return null;
+  if (!(measured > 1e-6) || !(length > 0) || !Number.isFinite(measured) || !Number.isFinite(length)) return null;
   const scale = length / measured;
   const width = Math.max(MIN_IMAGE_SIZE, image.width * scale);
   const depth = Math.max(MIN_IMAGE_SIZE, image.depth * scale);
