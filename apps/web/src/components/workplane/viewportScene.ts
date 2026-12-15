@@ -20,7 +20,7 @@ import { axisCrossWidth, mmPerScreenPixel, worldLengthForScreenPixels, workplane
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { pivotKeptAhead, ZOOM_PIVOT_REACH_MM } from "@/lib/zoomPivot";
 import { intersectShapeLayer, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
-import { RENDER_LAYER_HELPERS, type ShapeRenderRecord, type ThreeState, setObjectRenderLayer, freezeStaticObjectMatrices, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
+import { RENDER_LAYER_HELPERS, type ShapeRenderRecord, type ThreeState, pointCutAway, setObjectRenderLayer, freezeStaticObjectMatrices, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 import { RENDER_LAYER_MODIFIERS, RENDER_LAYER_PREVIEWS, clamp, pullModifierEdgeTowardCamera, WORKPLANE_LABEL_FONT_STACK } from "./viewportShapeObjects";
 import { CAMERA_DAMPING_PER_60HZ_FRAME } from "@/lib/cameraInertia";
 import { markSyntheticCameraDragRelease } from "@/lib/rightClick";
@@ -56,7 +56,7 @@ export function movePivotToDepthUnder(state: ThreeState, ndcX: number, ndcY: num
   let hit: THREE.Intersection | undefined;
   try {
     hit = intersectShapeLayer(state).find((entry) => (
-      entry.object instanceof THREE.Mesh && entry.object.visible && !(state.sectionPlane && state.sectionPlane.distanceToPoint(entry.point) < -0.001)
+      entry.object instanceof THREE.Mesh && entry.object.visible && !pointCutAway(state, entry.point)
     ));
   } finally {
     state.raycaster.layers.mask = layers;

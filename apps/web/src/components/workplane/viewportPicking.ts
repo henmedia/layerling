@@ -3,7 +3,7 @@ import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { useCallback, useRef } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import type { WorkplaneShape } from "@/types/layerling";
-import { projectShapesExtent, type ThreeState } from "@/components/workplane/ViewportOverlays";
+import { hasActiveClipping, pointCutAway, projectShapesExtent, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import type { PaintLassoView } from "@/lib/paintMesh";
 import { facetOfCurvedSurface } from "@/lib/protractor";
@@ -78,7 +78,7 @@ function pickableShapeHit(state: ThreeState, shapes: readonly WorkplaneShape[]) 
 export function intersectShapeLayer(state: ThreeState): THREE.Intersection[] {
   const raycaster = state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean };
   const previousFirstHitOnly = raycaster.firstHitOnly;
-  if (state.sectionPlane && previousFirstHitOnly) raycaster.firstHitOnly = false;
+  if (hasActiveClipping(state) && previousFirstHitOnly) raycaster.firstHitOnly = false;
   try {
     return raycaster.intersectObjects(state.shapeLayer.children, true);
   } finally {
@@ -176,9 +176,9 @@ function seeThrough(mesh: THREE.Mesh) {
   return materials.every((material) => material.transparent && material.opacity < 1);
 }
 
-/** Whether the section view has cut `point` away. */
+/** Whether the section view or layer view's lower cut has cut `point` away. */
 function cutAway(state: ThreeState, point: THREE.Vector3) {
-  return Boolean(state.sectionPlane && state.sectionPlane.distanceToPoint(point) < -0.001);
+  return pointCutAway(state, point);
 }
 
 /** Where the rays that find walls start, across a side and up its height, as parts of each from its middle. */

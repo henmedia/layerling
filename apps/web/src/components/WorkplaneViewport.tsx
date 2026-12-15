@@ -142,7 +142,7 @@ import { orbitViewBy, panViewBy } from "@/lib/viewArrowKeys";
 import { useViewportKeyboardHooks } from "@/components/workplane/viewportKeyboard";
 import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/components/workplane/useViewportDoubleClick";
 import { aimPickRay, firstShapeHit, intersectShapeLayer, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
-import { RENDER_LAYER_HELPERS, setObjectRenderLayer, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, projectShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
+import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, projectShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById } from "./workplane/viewportShapeObjects";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
@@ -968,7 +968,7 @@ function diameterSnapCandidate(state: ThreeState, start: TapePoint, edge: TapeEd
   if (!circle) return null;
   const across = pointAcrossCircle(circle, tapePointWorld(state, start));
   if (!across) return null;
-  if (state.sectionPlane && state.sectionPlane.distanceToPoint(across) < -0.001) return null;
+  if (pointCutAway(state, across)) return null;
   const screen = projectToScreenInFront(across, state);
   if (!screen || Math.hypot(screen.x - localX, screen.y - localY) > TAPE_DIAMETER_SNAP_PIXELS) return null;
   const attachment = tapeAttachmentFromWorld(state, edge.shapeId, across, "edge");
@@ -1126,7 +1126,7 @@ export function modifierEdgePointHidden(state: ThreeState, point: THREE.Vector3)
   const hit = intersectShapeLayer(state).find((entry) => {
     if (!(entry.object instanceof THREE.Mesh)) return false;
     if (!meshWritesDepth(entry.object.material)) return false;
-    if (state.sectionPlane && state.sectionPlane.distanceToPoint(entry.point) < -0.001) return false;
+    if (pointCutAway(state, entry.point)) return false;
     const shapeId = entry.object.userData.shapeId;
     if (typeof shapeId === "string") {
       const shape = shapes.find((candidate) => candidate.id === shapeId);
@@ -1847,7 +1847,7 @@ export function shapeGeometryTouchesScreenRect(state: ThreeState, shapeId: strin
   state.camera.updateMatrixWorld();
   const viewProjection = new THREE.Matrix4().multiplyMatrices(state.camera.projectionMatrix, state.camera.matrixWorldInverse);
   const matrix = new THREE.Matrix4();
-  const sectionPlane = state.sectionPlane;
+  const clipPlanes = activeClippingPlanes(state);
   const perspective = state.camera instanceof THREE.PerspectiveCamera;
   const camInv = perspective ? state.camera.matrixWorldInverse.elements : null;
   let tested = false;
@@ -1861,11 +1861,10 @@ export function shapeGeometryTouchesScreenRect(state: ThreeState, shapeId: strin
     tested = true;
     const mw = child.matrixWorld.elements;
     const e = matrix.multiplyMatrices(viewProjection, child.matrixWorld).elements;
-    // Every vertex once: screen x and y, whether it is behind the camera, and signed section distance when sectioned.
+    // Every vertex once: screen x and y, whether it is behind the camera, and world coordinates when clipped.
     const screen = new Float32Array(position.count * 2);
     const behind = new Uint8Array(position.count);
-    const sectionDist = sectionPlane ? new Float32Array(position.count) : null;
-    const worldPos = sectionPlane ? new Float32Array(position.count * 3) : null;
+    const worldPos = clipPlanes.length > 0 ? new Float32Array(position.count * 3) : null;
     for (let index = 0; index < position.count; index += 1) {
       const x = position.getX(index);
       const y = position.getY(index);
@@ -1873,11 +1872,10 @@ export function shapeGeometryTouchesScreenRect(state: ThreeState, shapeId: strin
       const wx = mw[0] * x + mw[4] * y + mw[8] * z + mw[12];
       const wy = mw[1] * x + mw[5] * y + mw[9] * z + mw[13];
       const wz = mw[2] * x + mw[6] * y + mw[10] * z + mw[14];
-      if (sectionPlane && sectionDist && worldPos) {
+      if (worldPos) {
         worldPos[index * 3] = wx;
         worldPos[index * 3 + 1] = wy;
         worldPos[index * 3 + 2] = wz;
-        sectionDist[index] = sectionPlane.normal.x * wx + sectionPlane.normal.y * wy + sectionPlane.normal.z * wz + sectionPlane.constant + 0.001;
       }
       if (camInv) {
         const viewZ = -(camInv[2] * wx + camInv[6] * wy + camInv[10] * wz + camInv[14]);
@@ -1912,35 +1910,63 @@ export function shapeGeometryTouchesScreenRect(state: ThreeState, shapeId: strin
       const a = index ? index.getX(corner) : corner;
       const b = index ? index.getX(corner + 1) : corner + 1;
       const c = index ? index.getX(corner + 2) : corner + 2;
-      if (sectionDist && worldPos) {
-        const da = sectionDist[a];
-        const db = sectionDist[b];
-        const dc = sectionDist[c];
-        if (da < 0 && db < 0 && dc < 0) continue;
-        if (da < 0 || db < 0 || dc < 0) {
-          // Clip straddling triangle against the section plane so cut-away air does not select the body.
-          const verts = [a, b, c];
-          const dists = [da, db, dc];
+      if (worldPos) {
+        let culled = false;
+        let straddles = false;
+        for (let p = 0; p < clipPlanes.length; p += 1) {
+          const plane = clipPlanes[p];
+          const nx = plane.normal.x;
+          const ny = plane.normal.y;
+          const nz = plane.normal.z;
+          const pc = plane.constant + 0.001;
+          const da = nx * worldPos[a * 3] + ny * worldPos[a * 3 + 1] + nz * worldPos[a * 3 + 2] + pc;
+          const db = nx * worldPos[b * 3] + ny * worldPos[b * 3 + 1] + nz * worldPos[b * 3 + 2] + pc;
+          const dc = nx * worldPos[c * 3] + ny * worldPos[c * 3 + 1] + nz * worldPos[c * 3 + 2] + pc;
+          if (da < 0 && db < 0 && dc < 0) {
+            culled = true;
+            break;
+          }
+          if (da < 0 || db < 0 || dc < 0) straddles = true;
+        }
+        if (culled) continue;
+        if (straddles) {
+          // Clip straddling triangle against all active clipping planes so cut-away air does not select the body.
+          let poly: Array<[number, number, number]> = [
+            [worldPos[a * 3], worldPos[a * 3 + 1], worldPos[a * 3 + 2]],
+            [worldPos[b * 3], worldPos[b * 3 + 1], worldPos[b * 3 + 2]],
+            [worldPos[c * 3], worldPos[c * 3 + 1], worldPos[c * 3 + 2]],
+          ];
+          for (let p = 0; p < clipPlanes.length && poly.length >= 3; p += 1) {
+            const plane = clipPlanes[p];
+            const nx = plane.normal.x;
+            const ny = plane.normal.y;
+            const nz = plane.normal.z;
+            const pc = plane.constant + 0.001;
+            const nextPoly: Array<[number, number, number]> = [];
+            for (let i = 0; i < poly.length; i += 1) {
+              const curr = poly[i];
+              const next = poly[(i + 1) % poly.length];
+              const dCurr = nx * curr[0] + ny * curr[1] + nz * curr[2] + pc;
+              const dNext = nx * next[0] + ny * next[1] + nz * next[2] + pc;
+              if (dCurr >= 0) nextPoly.push(curr);
+              if ((dCurr >= 0) !== (dNext >= 0)) {
+                const t = dCurr / (dCurr - dNext);
+                nextPoly.push([
+                  curr[0] + (next[0] - curr[0]) * t,
+                  curr[1] + (next[1] - curr[1]) * t,
+                  curr[2] + (next[2] - curr[2]) * t,
+                ]);
+              }
+            }
+            poly = nextPoly;
+          }
+          if (poly.length < 3) continue;
           const clippedPts: Array<[number, number]> = [];
           let valid = true;
-          for (let i = 0; i < 3; i += 1) {
-            const curr = verts[i];
-            const next = verts[(i + 1) % 3];
-            const dCurr = dists[i];
-            const dNext = dists[(i + 1) % 3];
-            if (dCurr >= 0) {
-              if (behind[curr]) { valid = false; break; }
-              clippedPts.push([screen[curr * 2], screen[curr * 2 + 1]]);
-            }
-            if ((dCurr >= 0) !== (dNext >= 0)) {
-              const t = dCurr / (dCurr - dNext);
-              const px = worldPos[curr * 3] + (worldPos[next * 3] - worldPos[curr * 3]) * t;
-              const py = worldPos[curr * 3 + 1] + (worldPos[next * 3 + 1] - worldPos[curr * 3 + 1]) * t;
-              const pz = worldPos[curr * 3 + 2] + (worldPos[next * 3 + 2] - worldPos[curr * 3 + 2]) * t;
-              const proj = projectWorld(px, py, pz);
-              if (!proj) { valid = false; break; }
-              clippedPts.push(proj);
-            }
+          for (let i = 0; i < poly.length; i += 1) {
+            const proj = projectWorld(poly[i][0], poly[i][1], poly[i][2]);
+            if (!proj) { valid = false; break; }
+            clippedPts.push(proj);
           }
           if (!valid || clippedPts.length < 3) continue;
           for (let i = 1; i + 1 < clippedPts.length; i += 1) {
@@ -7720,7 +7746,7 @@ export function WorkplaneViewport({
     const hit = intersectShapeLayer(state).find((entry) => {
       // A note sits on a surface; an edge line near the pointer is not one (#193).
       if (!(entry.object instanceof THREE.Mesh)) return false;
-      if (state.sectionPlane && state.sectionPlane.distanceToPoint(entry.point) < -0.001) return false;
+      if (pointCutAway(state, entry.point)) return false;
       const shapeId = entry.object.userData.shapeId;
       if (typeof shapeId !== "string") return false;
       const shape = shapesRef.current.find((candidate) => candidate.id === shapeId);
@@ -12598,12 +12624,12 @@ export function pickCadFace(state: ThreeState, pick: CadFacePick, clientX: numbe
   state.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
   setPickRayFromCamera(state.raycaster, state.pointer, state.camera);
   state.raycaster.layers.set(RENDER_LAYER_SHAPES);
-  const cut = (point: THREE.Vector3) => Boolean(state.sectionPlane && state.sectionPlane.distanceToPoint(point) < -0.001);
-  // The shared raycaster stops at the first hit of a bounds tree; with the section view on, that hit
-  // can lie in the part that is cut away, so every hit is needed to find the first one that is shown.
+  const cut = (point: THREE.Vector3) => pointCutAway(state, point);
+  // The shared raycaster stops at the first hit of a bounds tree; with the section view or layer view's lower cut on,
+  // that hit can lie in the part that is cut away, so every hit is needed to find the first one that is shown.
   const raycaster = state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean };
   const firstHitOnly = raycaster.firstHitOnly;
-  if (state.sectionPlane) raycaster.firstHitOnly = false;
+  if (hasActiveClipping(state)) raycaster.firstHitOnly = false;
   const shapes = shownShapes(state);
   try {
     const hit = raycaster.intersectObject(mesh, false).find((entry) => !cut(entry.point));

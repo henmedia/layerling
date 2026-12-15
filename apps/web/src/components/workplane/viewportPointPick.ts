@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 import { pointerReach } from "@/lib/pointerReach";
-import { findShapeObject, opaqueShapeSurfaces, worldPointHidden, type ThreeState } from "./ViewportOverlays";
+import { findShapeObject, opaqueShapeSurfaces, pointCutAway, worldPointHidden, type ThreeState } from "./ViewportOverlays";
 
 const creaseEdgesByGeometry = new WeakMap<THREE.BufferGeometry, Float32Array>();
 
@@ -85,7 +85,7 @@ export function meshFeatureNear(state: ThreeState, shapeIds: readonly string[], 
     const object = findShapeObject(state, shapeId);
     if (!object || !object.visible) return;
     object.updateWorldMatrix(true, true);
-    const notClipped = (point: THREE.Vector3) => !state.sectionPlane || state.sectionPlane.distanceToPoint(point) >= -0.001;
+    const notClipped = (point: THREE.Vector3) => !pointCutAway(state, point);
     object.traverseVisible((child) => {
       if (!(child instanceof THREE.Mesh) || !child.visible || !child.layers.isEnabled(1)) return;
       const mesh = child as THREE.Mesh<THREE.BufferGeometry>;

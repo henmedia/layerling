@@ -2158,6 +2158,37 @@ export function opaqueShapeSurfaces(state: ThreeState): THREE.Mesh[] {
   return surfaces;
 }
 
+/** Active clipping planes cutting the scene: the section plane and any renderer-wide planes (e.g. layer view's lower cut). */
+export function activeClippingPlanes(state: Pick<ThreeState, "sectionPlane" | "renderer">): THREE.Plane[] {
+  const globalPlanes = state.renderer?.clippingPlanes;
+  if (!state.sectionPlane && (!globalPlanes || globalPlanes.length === 0)) return [];
+  const planes: THREE.Plane[] = [];
+  if (state.sectionPlane) planes.push(state.sectionPlane);
+  if (globalPlanes?.length) {
+    for (let i = 0; i < globalPlanes.length; i += 1) {
+      planes.push(globalPlanes[i]);
+    }
+  }
+  return planes;
+}
+
+/** Whether any active clipping plane (section view or layer view's lower cut on renderer.clippingPlanes) cuts `point` away. */
+export function pointCutAway(state: Pick<ThreeState, "sectionPlane" | "renderer">, point: THREE.Vector3): boolean {
+  if (state.sectionPlane && state.sectionPlane.distanceToPoint(point) < -0.001) return true;
+  const globalPlanes = state.renderer?.clippingPlanes;
+  if (globalPlanes?.length) {
+    for (let i = 0; i < globalPlanes.length; i += 1) {
+      if (globalPlanes[i].distanceToPoint(point) < -0.001) return true;
+    }
+  }
+  return false;
+}
+
+/** Whether any clipping plane is currently active on the scene or renderer. */
+export function hasActiveClipping(state: Pick<ThreeState, "sectionPlane" | "renderer">): boolean {
+  return Boolean(state.sectionPlane || state.renderer?.clippingPlanes?.length);
+}
+
 const hiddenTestHits: THREE.Intersection[] = [];
 
 export function worldPointHidden(point: THREE.Vector3, state: ThreeState, ignoredShapeId?: string, surfaces?: readonly THREE.Object3D[]) {
@@ -2169,7 +2200,7 @@ export function worldPointHidden(point: THREE.Vector3, state: ThreeState, ignore
   const previousFirstHitOnly = raycaster.firstHitOnly;
   setPickRayFromCamera(raycaster, new THREE.Vector2(ndc.x, ndc.y), state.camera);
   raycaster.layers.set(RENDER_LAYER_SHAPES);
-  if (state.sectionPlane && previousFirstHitOnly) raycaster.firstHitOnly = false;
+  if (hasActiveClipping(state) && previousFirstHitOnly) raycaster.firstHitOnly = false;
   const along = point.clone().sub(raycaster.ray.origin).dot(raycaster.ray.direction);
   const savedFar = raycaster.far;
   raycaster.far = Math.max(0, along - 0.5);
@@ -2184,7 +2215,7 @@ export function worldPointHidden(point: THREE.Vector3, state: ThreeState, ignore
       if (ignoredShapeId && object.userData.shapeId === ignoredShapeId) continue;
       hiddenTestHits.length = 0;
       raycaster.intersectObject(object, false, hiddenTestHits);
-      if (hiddenTestHits.some((entry) => !state.sectionPlane || state.sectionPlane.distanceToPoint(entry.point) >= -0.001)) {
+      if (hiddenTestHits.some((entry) => !pointCutAway(state, entry.point))) {
         hit = true;
         break;
       }

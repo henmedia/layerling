@@ -12,7 +12,7 @@ import { axisLockedPoint, axisPointsOnPlane, axisPointsOnSegment, circleOfEdgePo
 import { planarFaces } from "@/lib/faceCentre";
 import { wallThicknessAt } from "@/lib/tapeThickness";
 import { aimPickRay, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
-import { type ThreeState, type TapeAttachment, type TapeEdgeAttachment, type TapeCandidate, type TapeCentre, type TapeCentreKind, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreenInFront, tapeShapeDimensions, formatMeasure, findShapeObject, worldPointHidden, opaqueShapeSurfaces } from "@/components/workplane/ViewportOverlays";
+import { type ThreeState, type TapeAttachment, type TapeEdgeAttachment, type TapeCandidate, type TapeCentre, type TapeCentreKind, activeClippingPlanes, hasActiveClipping, pointCutAway, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreenInFront, tapeShapeDimensions, formatMeasure, findShapeObject, worldPointHidden, opaqueShapeSurfaces } from "@/components/workplane/ViewportOverlays";
 import { clamp } from "./viewportShapeObjects";
 
 /**
@@ -30,7 +30,7 @@ function intersectTargetMeshes(state: ThreeState, targets: readonly THREE.Object
   if (meshes.length === 0) return [];
   const raycaster = state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean };
   const previousFirstHitOnly = raycaster.firstHitOnly;
-  if (state.sectionPlane && previousFirstHitOnly) raycaster.firstHitOnly = false;
+  if (hasActiveClipping(state) && previousFirstHitOnly) raycaster.firstHitOnly = false;
   try {
     return raycaster.intersectObjects(meshes, false);
   } finally {
@@ -185,7 +185,7 @@ export function surfaceHitWorldNormal(state: ThreeState, hit: THREE.Intersection
 export function tapePointOnSurface(state: ThreeState, object: THREE.Object3D, point: THREE.Vector3, normal: THREE.Vector3) {
   const raycaster = new THREE.Raycaster();
   raycaster.layers.set(RENDER_LAYER_SHAPES);
-  const notClipped = (at: THREE.Vector3) => !state.sectionPlane || state.sectionPlane.distanceToPoint(at) >= -0.001;
+  const notClipped = (at: THREE.Vector3) => !pointCutAway(state, at);
   const unit = normal.clone().normalize();
   for (const sign of [1, -1]) {
     raycaster.set(point.clone().addScaledVector(unit, 0.05 * sign), unit.clone().multiplyScalar(-sign));
@@ -213,7 +213,7 @@ export function snapSurfacePerpendicularPoint(
 ): THREE.Vector3 | null {
   const raycaster = new THREE.Raycaster();
   raycaster.layers.set(RENDER_LAYER_SHAPES);
-  const notClipped = (point: THREE.Vector3) => !state.sectionPlane || state.sectionPlane.distanceToPoint(point) >= -0.001;
+  const notClipped = (point: THREE.Vector3) => !pointCutAway(state, point);
   const pointLiesOnMesh = (point: THREE.Vector3, normal: THREE.Vector3) => tapePointOnSurface(state, surfaceHit.object, point, normal);
 
   const candidates: THREE.Vector3[] = [];
@@ -384,7 +384,7 @@ export function tapeArcCentres(state: ThreeState, shapeIds: readonly string[], c
       if (!position || position.count < 4) return;
       tapeLineArcs(child, position).forEach((arc) => {
         if (!nearPointer(arc.center)) return;
-        if (state.sectionPlane && state.sectionPlane.distanceToPoint(arc.center) < -0.001) return;
+        if (pointCutAway(state, arc.center)) return;
         if (!worldPointHidden(arc.center, state, undefined, surfaces())) found.push({ shapeId, point: arc.center });
       });
     });
@@ -506,7 +506,7 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
     if (!Number.isFinite(projected.x) || !Number.isFinite(projected.y) || projected.z < -1 || projected.z > 1) return null;
     return { x: ((projected.x + 1) / 2) * rect.width, y: ((1 - projected.y) / 2) * rect.height };
   };
-  const notClipped = (point: THREE.Vector3) => !state.sectionPlane || state.sectionPlane.distanceToPoint(point) >= -0.001;
+  const notClipped = (point: THREE.Vector3) => !pointCutAway(state, point);
   const cameraPosition = state.camera.getWorldPosition(new THREE.Vector3());
   // Depth along the view direction: in a flat (orthographic) view the distance from the camera grows sideways too.
   const viewDirection = state.camera.getWorldDirection(new THREE.Vector3());
@@ -637,7 +637,7 @@ export function sameTapeCentres(a: readonly TapeCentre[] | undefined, b: readonl
  * within `reach` pixels of the pointer (Discussion #2464), as points on that body, nearest first.
  */
 function straightOnFace(state: ThreeState, targets: THREE.Object3D[], clientX: number, clientY: number, startWorld: THREE.Vector3, startNormal: THREE.Vector3 | null, reach: number) {
-  const notClipped = (point: THREE.Vector3) => !state.sectionPlane || state.sectionPlane.distanceToPoint(point) >= -0.001;
+  const notClipped = (point: THREE.Vector3) => !pointCutAway(state, point);
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
   const hit = intersectTargetMeshes(state, targets).find((entry) => notClipped(entry.point));
   const normal = hit ? surfaceHitWorldNormal(state, hit) : null;
@@ -709,7 +709,7 @@ export function pickModelTapeCandidate(
   const projected = new THREE.Vector3();
   // A corner or an edge the section view has cut away is not drawn, so no point goes there either: the pick goes on to
   // what is seen, as for faces (Antigravity on Discussion #2123).
-  const notClipped = (point: THREE.Vector3) => !state.sectionPlane || state.sectionPlane.distanceToPoint(point) >= -0.001;
+  const notClipped = (point: THREE.Vector3) => !pointCutAway(state, point);
 
   targets.forEach((target) => {
     const shapeId = target.userData.shapeId as string;
@@ -733,27 +733,31 @@ export function pickModelTapeCandidate(
         // Anything near the pointer? Only then are the attachments of this path worth building.
         // Only the part of the path the section view leaves counts: with Shift, a pointer near a cut-away piece would
         // otherwise snap across to the far side of the body (Antigravity on Discussion #2123).
-        const plane = state.sectionPlane;
+        const planes = activeClippingPlanes(state);
         const closeToPointer = screens.some((screen, index) => {
           if (screen && Math.hypot(pointerX - screen.x, pointerY - screen.y) <= vertexReach && notClipped(worldPoints[index])) return true;
           const next = screens[index + 1];
           if (!screen || !next) return false;
-          if (!plane) return distanceToScreenSegment(pointerX, pointerY, screen.x, screen.y, next.x, next.y) <= edgeReach;
-          const a = worldPoints[index];
-          const b = worldPoints[index + 1];
-          const da = plane.distanceToPoint(a);
-          const db = plane.distanceToPoint(b);
-          if (da < -0.001 && db < -0.001) return false;
-          let from = screen;
-          let to = next;
-          if (da < -0.001 || db < -0.001) {
-            // Cut where the plane's own margin lies, kept on the edge: one that runs almost along the plane would otherwise
-            // reach far off the screen (Antigravity, round 3).
-            const cut = screenOf(a.clone().lerp(b, clamp((da + 0.001) / (da - db), 0, 1)));
-            if (!cut) return false;
-            if (da < -0.001) from = cut;
-            else to = cut;
+          if (planes.length === 0) return distanceToScreenSegment(pointerX, pointerY, screen.x, screen.y, next.x, next.y) <= edgeReach;
+          let a = worldPoints[index];
+          let b = worldPoints[index + 1];
+          let clipped = false;
+          for (const plane of planes) {
+            const da = plane.distanceToPoint(a);
+            const db = plane.distanceToPoint(b);
+            if (da < -0.001 && db < -0.001) return false;
+            if (da < -0.001 || db < -0.001) {
+              // Cut where the plane's own margin lies, kept on the edge: one that runs almost along the plane would otherwise
+              // reach far off the screen (Antigravity, round 3).
+              const cutPoint = a.clone().lerp(b, clamp((da + 0.001) / (da - db), 0, 1));
+              if (da < -0.001) a = cutPoint;
+              else b = cutPoint;
+              clipped = true;
+            }
           }
+          const from = clipped ? screenOf(a) : screen;
+          const to = clipped ? screenOf(b) : next;
+          if (!from || !to) return false;
           return distanceToScreenSegment(pointerX, pointerY, from.x, from.y, to.x, to.y) <= edgeReach;
         });
         if (!closeToPointer) return;
@@ -1023,7 +1027,7 @@ export function pickModelTapeCandidate(
 
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
   const surfaceHit = intersectTargetMeshes(state, targets).find(
-    (entry) => !state.sectionPlane || state.sectionPlane.distanceToPoint(entry.point) >= -0.001,
+    (entry) => !pointCutAway(state, entry.point),
   );
   if (!surfaceHit) return null;
   const shapeId = surfaceHit.object.userData.shapeId as string;
