@@ -42,7 +42,7 @@ export type ManifoldSolid = ReturnType<ManifoldToplevel["Manifold"]["cube"]>;
 /** The same surface facing the other way: a cavity turned into the solid that fills it. */
 function invertedManifold(runtime: ManifoldToplevel, source: ManifoldSolid) {
   const mesh = source.getMesh();
-  let inverted: ReturnType<ManifoldToplevel["Mesh"]> | null = null;
+  let inverted: InstanceType<ManifoldToplevel["Mesh"]> | null = null;
   try {
     const triVerts = Uint32Array.from(mesh.triVerts);
     for (let index = 0; index < triVerts.length; index += 3) {
