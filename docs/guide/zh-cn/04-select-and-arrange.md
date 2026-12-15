@@ -267,6 +267,7 @@ AI 可以通过 MCP 桥接使用 `layerling_push_face` 完成同样的事（参�
 {{ui:historyView.goTo}} 会关闭视图，并一次性将当前显示的状态设为设计的当前状态，效果与连续按相应次数的撤销或重做完全相同。历史记录不会被截断：跳过的步骤仍可通过重做或撤销到达。
 
 打开列表后，在视图中选择一个或多个对象，列表就可以只显示它们的步骤：在{{ui:historyView.filter}}下选择{{ui:historyView.filterObject}}、{{ui:historyView.filterMoves}}或{{ui:historyView.filterSettings}}。这时每个步骤旁会说明它对这些对象做了什么：{{ui:historyView.touchMoved}}、{{ui:historyView.touchSettings}}、{{ui:historyView.touchAdded}}或{{ui:historyView.touchRemoved}}。设计所在的步骤和正在显示的步骤始终保留在列表中。
+
 你也可以把单个对象带回设计。在所示状态中单击一个对象——[[Shift]]+单击可添加更多或再取消一个，单击空白处则什么都不选——然后选择 {{ui:historyView.bringBack}}。视图关闭，每个对象的副本会进入当前设计，与该状态中完全一样，并位于它当时所在的位置，处于选中状态，与设计当前的内容并排；其他内容不变。这是一步操作，因此撤销即可还原。可用于恢复你后来改过的某个零件版本，或恢复你删除过的零件。分组会整体带回；对象上的备注和参考点则不会带回。其名称会带上该状态的时间，例如“长方体（12:32）”，因此很容易与设计当前的版本区分。要从分组内部带回零件，请选中该分组并选择 {{ui:historyView.openGroup}} 或按 [[E]]，与在设计中的操作一样：其零件会摆放在编辑分组时它们应在的位置，可供挑选，这条栏会显示你正位于哪个分组。{{ui:historyView.backOut}} 可再次关闭。这只是查看——分组、设计和历史记录都保持原样。
 
 {{ui:historyView.delete}} 单独位于这条栏的左下角。经确认后，它会永久删除所有较早的步骤：设计保留当前状态（不是所显示的状态），撤销没有可回退的内容，之后保存的文件也不带历史记录。可用它在分享设计时去掉过去的历史，或重新开始撤销步骤。此操作无法撤销；若要分享文件而不影响自己的设计，请在导出时选择 {{ui:export.historyNone}}。

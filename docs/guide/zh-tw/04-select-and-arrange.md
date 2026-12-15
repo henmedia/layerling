@@ -267,6 +267,7 @@ AI 可以透過 MCP 橋接使用 `layerling_push_face` 完成同樣的事（參�
 {{ui:historyView.goTo}} 會關閉檢視，並一次將目前顯示的狀態設為設計的目前狀態，效果與連續按相應次數的復原或重做完全相同。歷史記錄不會被截斷：跳過的步驟仍可透過重做或復原到達。
 
 開啟清單後，在檢視中選擇一個或多個物件，清單就可以只顯示它們的步驟：在{{ui:historyView.filter}}下選擇{{ui:historyView.filterObject}}、{{ui:historyView.filterMoves}}或{{ui:historyView.filterSettings}}。這時每個步驟旁會說明它對這些物件做了什麼：{{ui:historyView.touchMoved}}、{{ui:historyView.touchSettings}}、{{ui:historyView.touchAdded}}或{{ui:historyView.touchRemoved}}。設計所在的步驟和正在顯示的步驟一律保留在清單中。
+
 你也可以把單一物件帶回設計。在所示狀態中點擊一個物件——[[Shift]]+點擊可加入更多或再取消一個，點擊空白處則什麼都不選——然後選擇 {{ui:historyView.bringBack}}。檢視關閉，每個物件的副本會進入目前設計，與該狀態中完全一樣，並位於它當時所在的位置，處於選取狀態，與設計目前的內容並排；其他內容不變。這是一步操作，因此復原即可還原。可用於帶回你後來改過的某個零件版本，或帶回你刪除過的零件。群組會整組帶回；物件上的備註和參考點則不會帶回。其名稱會帶上該狀態的時間，例如「長方體（12:32）」，因此很容易與設計目前的版本區分。要從群組內部帶回零件，請選取該群組並選擇 {{ui:historyView.openGroup}} 或按 [[E]]，與在設計中的操作一樣：其零件會擺放在編輯群組時它們應在的位置，可供挑選，這條列會顯示你正位於哪個群組。{{ui:historyView.backOut}} 可再次關閉。這只是查看——群組、設計和歷史記錄都保持原樣。
 
 {{ui:historyView.delete}} 單獨位於這條列的左下角。經確認後，它會永久移除所有較早的步驟：設計保留目前的狀態（不是所顯示的狀態），復原沒有可回退的內容，之後儲存的檔案也不帶歷史記錄。可用它在分享設計時去掉過去的歷史，或重新開始復原步驟。此操作無法復原；若要分享檔案而不影響自己的設計，請在匯出時選擇 {{ui:export.historyNone}}。
