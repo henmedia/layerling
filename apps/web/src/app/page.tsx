@@ -2666,7 +2666,7 @@ export default function Home() {
       // A project on the server has one working copy here, not one per opening.
       // Without this, every visit to the folder left another namesake behind.
       const existing = sharedProject
-        ? projects.find((project) => project.sharedProject?.fileName === sharedProject.fileName
+        ? projectsRef.current.find((project) => project.sharedProject?.fileName === sharedProject.fileName
           && (project.sharedProject?.path ?? "") === (sharedProject.path ?? ""))
         : undefined;
       const writeRevision = existing ? await claimStoredWriteRevision(existing.id, now) : now;
@@ -2675,7 +2675,7 @@ export default function Home() {
         // Dateiname, und eine Kopie traegt den des Originals im Paket, bis der
         // erste Speicherlauf ihn nachzieht.
         // A backup opened from "Earlier versions" comes with a name that says which one it is.
-        ...(existing ?? newProject(sharedProject?.name ?? options?.name ?? restored.projectName, projects.length, restored.shapes.length, sharedProject ? null : openFolderId)),
+        ...(existing ?? newProject(sharedProject?.name ?? options?.name ?? restored.projectName, projectsRef.current.length, restored.shapes.length, sharedProject ? null : openFolderId)),
         createdAt: restored.createdAt,
         updatedAt: writeRevision,
         revision: writeRevision,
@@ -2713,7 +2713,7 @@ export default function Home() {
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
       // Saving later writes into the file it came from (#251).
       if (fileHandle) rememberLylFile(project.id, fileHandle, lylFileStamp(file));
-      setProjects((current) => existing
+      setProjects((current) => current.some((entryProject) => entryProject.id === project.id)
         ? current.map((entryProject) => (entryProject.id === project.id ? project : entryProject))
         : [placed, ...current]);
       const openedMessage = sharedProject
@@ -2734,7 +2734,7 @@ export default function Home() {
     } finally {
       window.clearInterval(slowTimer);
     }
-  }, [claimStoredWriteRevision, openFolderId, projects, refreshSharedProjects]);
+  }, [claimStoredWriteRevision, openFolderId, refreshSharedProjects]);
 
   // A .lyl opened from the file manager with the installed app (#605), or an .stl or .3mf (#1287), which
   // becomes a new design as with Import on the start page. Only the first file: a design opens the editor,
@@ -3070,7 +3070,7 @@ export default function Home() {
       const restored = (await relieveOverFineCadMeshes(await importLylProject(await response.arrayBuffer()), remeshCadBrepLater)).project;
       // The picture lives beside the file on the server and goes with it, so this browser keeps a copy of its own.
       const kept = existing?.thumbnailUrl;
-      const picture = isInlineThumbnail(kept) ? kept : await projectThumbnailDataUrl(sharedProject.thumbnailUrl).catch(() => null);
+      const picture = isInlineThumbnail(kept) ? kept : await projectThumbnailDataUrl(live.thumbnailUrl).catch(() => null);
       const now = Date.now();
       const writeRevision = existing ? await claimStoredWriteRevision(existing.id, now) : now;
       const project: DashboardProject = {
@@ -3106,7 +3106,7 @@ export default function Home() {
       }
       markEntryStored(entry, await saveProjectShapes(project.id, entry, projectShapeSaveContext(project)));
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
-      updateProjectsNow((current) => existing
+      updateProjectsNow((current) => current.some((candidate) => candidate.id === project.id)
         ? current.map((candidate) => (candidate.id === project.id ? project : candidate))
         : [project, ...current]);
       // Stored here: now the file on the server can go, but only the one that was fetched.
@@ -3128,7 +3128,7 @@ export default function Home() {
     } catch (error) {
       setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.takeIntoBrowserFailed"));
     }
-  }, [claimStoredWriteRevision, projects, refreshSharedProjects]);
+  }, [claimStoredWriteRevision, refreshSharedProjects]);
 
   const saveActiveProjectToShared = useCallback(async ({ exportName, bytes, thumbnailDataUrl, targetFileName, detached }: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean }) => {
     const projectId = activeProjectId;
@@ -4119,6 +4119,7 @@ export default function Home() {
         await showRestored(project, false, thumbnail, restored.shapes.length);
       } catch (error) {
         if (error instanceof BackupTooLargeError) {
+          if (toServer && restoredProjects.length > 0) void refreshSharedProjects();
           setDashboardNotice(error.message);
           return;
         }
@@ -4181,6 +4182,7 @@ export default function Home() {
           await showRestored(taken, choice === "replace", design.thumbnail, restored.shapes.length);
         } catch (error) {
           if (error instanceof BackupTooLargeError) {
+            if (toServer && restoredProjects.length > 0) void refreshSharedProjects();
             setDashboardNotice(error.message);
             return;
           }
