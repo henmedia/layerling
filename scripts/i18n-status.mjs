@@ -34,10 +34,10 @@ export function analyseCatalogue(english, catalogue) {
   };
   const missing = englishKeys.filter((key) => !Object.hasOwn(catalogue, key) || catalogue[key] === undefined);
   const unknown = own.filter((key) => baseOf(key) === null);
-  const empty = own.filter((key) => baseOf(key) !== null && String(catalogue[key]).trim() === "");
+  const empty = own.filter((key) => baseOf(key) !== null && catalogue[key] !== undefined && String(catalogue[key]).trim() === "");
   const mismatched = own.filter((key) => {
     const base = baseOf(key);
-    return base !== null && JSON.stringify(placeholders(english[base])) !== JSON.stringify(placeholders(catalogue[key]));
+    return base !== null && catalogue[key] !== undefined && JSON.stringify(placeholders(english[base])) !== JSON.stringify(placeholders(catalogue[key]));
   });
   return {
     total: englishKeys.length,

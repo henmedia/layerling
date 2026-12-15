@@ -400,13 +400,17 @@ const ACTIONS = [
       return file;
     },
     run: async (file, page) => {
+      // Editors of earlier runs are closed but may still be listed; asking them would wait for nothing.
+      const current = editorNumber;
+      const earlier = new Set((await listEditors()).map((editor) => editor.editorNumber).filter((number) => number !== current));
       await page.locator("input[type=file][accept*='.lyl']").first().setInputFiles(file);
       // The file opens as a design of its own, and the page may join the bridge again under another number.
       for (let attempt = 0; attempt < 600; attempt += 1) {
         await page.waitForTimeout(100);
         for (const editor of await listEditors()) {
+          if (earlier.has(editor.editorNumber)) continue;
           editorNumber = editor.editorNumber;
-          const listed = await mcp("list_objects").catch(() => null);
+          const listed = await mcp("list_objects", {}, 2000).catch(() => null);
           if ((listed?.objects?.length ?? 0) >= 61) return;
         }
       }
