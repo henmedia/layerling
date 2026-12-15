@@ -66,9 +66,9 @@ function gripsOf(fields: GridfinityShapeFields): GridfinityDividerGrips | null {
   const compartments = gridfinityCompartments(fields);
   if (!compartments) return null;
   const plan = gridfinityPlan(fields);
-  // The mesh is built round the bin without a solid overhang and moved by it, as the body is.
-  const dx = plan.overhang?.offset.x ?? 0;
-  const dz = plan.overhang?.offset.z ?? 0;
+  // The mesh is built round the bin without a solid overhang and moved by it, as the body is, and by its wall labels' wedges.
+  const dx = (plan.overhang?.offset.x ?? 0) + plan.offset.x;
+  const dz = (plan.overhang?.offset.z ?? 0) + plan.offset.z;
   const { cells, thickness, xs, zs } = compartments;
   // The cells run from the back left to the front right, so the first and the last hold the inside's edges.
   const { x0: left, z0: back } = cells[0];

@@ -12,7 +12,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 /**
- * Wall labels in a Gridfinity bin's settings (Discussion #2509): a switch for each wall that can take one, the wall's
+ * Wall labels in a Gridfinity bin's settings (Discussion #2509): a choice for each wall that can take one, the wall's
  * text under it once the pocket is built, a note where it is not, and Add labels with its hint, also without
  * Swappable labels.
  */
@@ -49,29 +49,36 @@ function mount(fields: Partial<WorkplaneShape>, onUpdate: (patch: Partial<Workpl
 }
 
 const toggleNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLLabelElement>("label.check-property")].find((row) => row.textContent?.startsWith(name));
+const selectNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLLabelElement>("label.select-property")].find((row) => row.querySelector("span")?.textContent === name)?.querySelector("select");
+function choose(select: HTMLSelectElement, value: string) {
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, value);
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
 const addLabels = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLButtonElement>("button.inspector-action-button")].find((button) => button.textContent === "Add labels");
 const textFields = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLInputElement>("input[type=text]")].filter((input) => input.closest("label")?.textContent?.startsWith("Text"));
 const hints = (panel: HTMLElement) => [...panel.querySelectorAll(".property-hint, .select-property-hint")].map((note) => note.textContent ?? "");
 
 describe("a Gridfinity bin's wall labels (Discussion #2509)", () => {
-  it("offers a switch for each wall and switches one on in one change, without Swappable labels", () => {
+  it("offers a choice for each wall and sets a pocket in one change, without Swappable labels", () => {
     const patches: Array<Partial<WorkplaneShape>> = [];
     const panel = mount({}, (patch) => patches.push(patch));
     for (const name of ["Wall label at the back", "Wall label at the front", "Wall label on the left", "Wall label on the right"]) {
-      expect(toggleNamed(panel, name)!.querySelector("input")!.checked, name).toBe(false);
+      expect(selectNamed(panel, name)!.value, name).toBe("none");
     }
-    act(() => toggleNamed(panel, "Wall label at the front")!.querySelector("input")!.click());
+    choose(selectNamed(panel, "Wall label at the front")!, "wall");
     expect(patches).toEqual([{ gridfinityLabelOutsideFront: "wall" }]);
   });
 
-  it("switches it off as not set", () => {
+  it("takes it off as not set", () => {
     const patches: Array<Partial<WorkplaneShape>> = [];
     const panel = mount({ gridfinityLabelOutsideFront: "wall" }, (patch) => patches.push(patch));
-    act(() => toggleNamed(panel, "Wall label at the front")!.querySelector("input")!.click());
+    choose(selectNamed(panel, "Wall label at the front")!, "none");
     expect(patches).toEqual([{ gridfinityLabelOutsideFront: undefined }]);
   });
 
-  it("shows the wall's text under the switch once the pocket is built, and writes it to the wall's text", () => {
+  it("shows the wall's text under the choice once the pocket is built, and writes it to the wall's text", () => {
     const patches: Array<Partial<WorkplaneShape>> = [];
     expect(textFields(mount({}))).toHaveLength(0);
     act(() => root?.unmount());
@@ -87,7 +94,7 @@ describe("a Gridfinity bin's wall labels (Discussion #2509)", () => {
 
   it("says why a wall gets no pocket: a label shelf on it, or no room", () => {
     const shelf = mount({ gridfinityLabelOutsideFront: "wall", gridfinityLabelFront: true });
-    expect(hints(shelf)).toContain("This wall has a label shelf, so it takes no wall label.");
+    expect(hints(shelf)).toContain("This wall has a label shelf, so it takes no pocket. Choose On a wedge instead.");
     act(() => root?.unmount());
     // A text too long for the label's capitals to stay 3 mm high: the note under the wall's Text.
     expect(hints(mount({ gridfinityLabelOutsideFront: "wall", gridfinityLabelFrontText: "M".repeat(24) }))).toContain("On this wall's label the capitals would be under 3 mm high, so the label is made without the text. Use a shorter text.");
@@ -99,22 +106,22 @@ describe("a Gridfinity bin's wall labels (Discussion #2509)", () => {
     act(() => root?.unmount());
     // Under 3 units the label rows go, and the note under Units high says the wall labels come back at 3.
     const low = mount({ gridfinityLabelOutsideFront: "wall", height: 14 + GRIDFINITY_LIP_HEIGHT });
-    expect(toggleNamed(low, "Wall label at the front")).toBeUndefined();
+    expect(selectNamed(low, "Wall label at the front")).toBeUndefined();
     expect(hints(low)).toContain("A bin under 3 units high has no label shelves or wall labels; the ones you set come back at 3 units.");
   });
 
-  it("offers no switch on a side switched open or with an overhang, nor on a tray, and offers it where label shelves have no room", () => {
+  it("offers no choice on a side switched open or with an overhang, nor on a tray, and offers it where label shelves have no room", () => {
     const open = mount({ gridfinityOpenFront: true, gridfinityOverhangLeft: 10 });
-    expect(toggleNamed(open, "Wall label at the front")).toBeUndefined();
-    expect(toggleNamed(open, "Wall label on the left")).toBeUndefined();
-    expect(toggleNamed(open, "Wall label at the back")).toBeDefined();
+    expect(selectNamed(open, "Wall label at the front")).toBeUndefined();
+    expect(selectNamed(open, "Wall label on the left")).toBeUndefined();
+    expect(selectNamed(open, "Wall label at the back")).toBeDefined();
     act(() => root?.unmount());
-    expect(toggleNamed(mount({ gridfinityType: "tray", height: 20 }), "Wall label at the back")).toBeUndefined();
+    expect(selectNamed(mount({ gridfinityType: "tray", height: 20 }), "Wall label at the back")).toBeUndefined();
     act(() => root?.unmount());
-    // A floor raised to 16 mm leaves no room for a label shelf: no shelf switch, but the wall label's, built.
+    // A floor raised to 16 mm leaves no room for a label shelf: no shelf switch, but the wall label's choice, built.
     const raised = mount({ gridfinityFloorHeight: 16, gridfinityLabelOutsideFront: "wall" });
     expect(toggleNamed(raised, "Label shelf at the front")).toBeUndefined();
-    expect(toggleNamed(raised, "Wall label at the front")?.querySelector("input")?.checked).toBe(true);
+    expect(selectNamed(raised, "Wall label at the front")?.value).toBe("wall");
   });
 
   it("offers Add labels with the wall labels' hint, also without Swappable labels", () => {

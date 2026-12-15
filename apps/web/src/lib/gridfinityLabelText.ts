@@ -136,7 +136,7 @@ export function gridfinityLabelLetters(shape: GridfinityShapeFields): Gridfinity
   }));
 }
 
-/** Whether two shelves are the same: a wall, a compartment's column and row, or the pocket in a wall's outside. */
+/** Whether two shelves are the same: a wall, a compartment's column and row, or a wall's pocket or wedge outside. */
 function sameShelf(a: GridfinityLabelTextPlace["shelf"], b: GridfinityLabelTextPlace["shelf"]) {
   if (typeof a === "string" || typeof b === "string") return a === b;
   if (gridfinityLabelOutsideSlot(a) || gridfinityLabelOutsideSlot(b)) return gridfinityLabelOutsideSlot(a) && gridfinityLabelOutsideSlot(b) && a.outside === b.outside;
@@ -150,7 +150,7 @@ export function gridfinityShelfSwapLabel(shape: GridfinityShapeFields, shelf: Gr
 
 /**
  * Whether a shelf that is built leaves its text out because the capitals would come out under 3 mm; `shelf` is the wall,
- * the compartment's column and row, or the pocket in a wall's outside. A shelf that is not built has its own note, or
+ * the compartment's column and row, or a wall's pocket or wedge outside. A shelf that is not built has its own note, or
  * none. False before the fonts have loaded, which keeps Node and the tests from throwing (the editor loads the fonts first).
  * `labels` are the bin's swappable labels where the caller has them.
  */
