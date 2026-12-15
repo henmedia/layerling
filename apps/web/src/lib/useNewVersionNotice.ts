@@ -58,7 +58,10 @@ export function useNewVersionNotice() {
       setHiddenUntil(0);
       if (announced.current === "mismatch") return;
       announced.current = "mismatch";
-      setOffer((previous) => (previous ? { latest: previous.latest, reason: "mismatch" } : null));
+      setOffer((previous) => ({
+        latest: previous?.latest ?? { version: "", build: "", highlights: [] },
+        reason: "mismatch",
+      }));
       // What the server has now makes the offer concrete; without an answer it is made all the same.
       void fetchVersionInfo().then((info) =>
         setOffer((previous) => ({
