@@ -219,12 +219,29 @@ function dividerTopOf(top: number, base: number) {
 const MIN_STACKED_DIVIDER = 1;
 
 /**
+ * Where a stackable box with a hollow foot is stood on its foot: `sliceY` is a height where the foot's wall stands straight,
+ * `top` where its 45 degree widening reaches the full outline. Below `top` the box is narrower than the body it was made from.
+ */
+export type HollowFootZone = { sliceY: number; top: number };
+
+/** What lies outside the foot's outline below the top of its widening: the room the body before the foot has and the foot does not. */
+function outsideHollowFoot(cad: OcctKernel, body: ShapeHandle, zone: HollowFootZone): ShapeHandle {
+  const box = cad.getBoundingBox(body, false);
+  const low = box.ymin - 1;
+  const slab = cad.makeBoxFromCorners({ x: box.xmin - 2, y: low, z: box.zmin - 2 }, { x: box.xmax + 2, y: zone.top, z: box.zmax + 2 });
+  const faces = rimFaces(cad, body, zone.sliceY);
+  if (!faces || faces.length === 0) return cad.makeBoxFromCorners({ x: 0, y: 0, z: 0 }, { x: 1e-6, y: 1e-6, z: 1e-6 });
+  const foot = cad.fuseAll(faces.map(({ outer }) => block(cad, cad.makeFace(outer), zone.sliceY, low, zone.top)));
+  return cad.cut(slab, foot);
+}
+
+/**
  * The body with dividers: `dividers.x` walls across (along z) and `dividers.z` along, evenly spaced over the inside, from
  * the floor (`floorTop`, the top of the Gridfinity floor if there is one) to the rim or `dividers.height` over the floor,
  * `dividers.thickness` thick, clipped to the box's outline; with a shelf ledge no higher than its top (`shelfTop`), and
  * in a stackable box no higher than `stackRoom` below the rim (`shellStackRoom`), where the foot of the box above ends.
  */
-export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, body: ShapeHandle, dividers: ShellDividers, floorTop: number | null, shelfTop: number | null = null, stackRoom = 0): ShapeHandle {
+export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, body: ShapeHandle, dividers: ShellDividers, floorTop: number | null, shelfTop: number | null = null, stackRoom = 0, hollowFoot: HollowFootZone | null = null): ShapeHandle {
   const made: ShapeHandle[] = [];
   const cad = tracking(kernel, made);
   let result: ShapeHandle | null = null;
@@ -298,7 +315,11 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
       }
     }
     // A box with scoops alone has no dividers to join.
-    let joined = pieces.length > 0 ? cad.simplify(cad.fuseAll([body, cad.common(original, cad.fuseAll(pieces))])) : body;
+    // In a hollow foot the dividers start low, inside the foot, and the body before the foot is wider than it: they are cut back
+    // to the foot's outline there, or they stand out of the foot's wall (forum 51057).
+    let standing = pieces.length > 0 ? cad.common(original, cad.fuseAll(pieces)) : null;
+    if (standing && hollowFoot) standing = cad.cut(standing, outsideHollowFoot(cad, body, hollowFoot));
+    let joined = standing ? cad.simplify(cad.fuseAll([body, standing])) : body;
     if (pieces.length > 0) joined = oneSolid(cad, joined, DIVIDERS_FAILED_MESSAGE);
     const scoops = dividers.scoops ?? [];
     if (scoops.length > 0) {

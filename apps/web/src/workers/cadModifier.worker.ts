@@ -13,7 +13,7 @@ import { cadTreatmentCrossesFaces } from "@/lib/cadCrossedFaces";
 import { OcctKernel, type OcctModuleFactory, type ShapeHandle } from "occt-wasm";
 import { assertCadKernelRunnable } from "@/lib/wasmSupport";
 import { STACK_NEEDS_TOP_MESSAGE, shellStackFloor, shellStackSolid } from "@/lib/cadShellStack";
-import { normalizeShellStackFoot, shellStackRoom } from "@/lib/shellStackLimits";
+import { clampShellStackHeight, normalizeShellStackFoot, shellStackInset, shellStackRoom } from "@/lib/shellStackLimits";
 import { GRIDFINITY_FLOOR } from "@/lib/gridfinityGeometry";
 import { shellDividersSolid, shellGridSolid } from "@/lib/cadShellGrid";
 import { DIVIDERS_NEEDS_TOP_MESSAGE, GRID_NEEDS_TOP_MESSAGE, normalizeShellDividers, normalizeShellGrid, shellGridFloor } from "@/lib/shellGridLimits";
@@ -1701,7 +1701,9 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
         // With a Gridfinity floor no dividers (its bins fill the cells): a design saved with both keeps its floor.
         if (dividers && !grid) {
           // In a stackable box the dividers end under the foot of the box above.
-          const divided = shellDividersSolid(activeCad, solid, component, dividers, floorTop, shelfTop, stack ? shellStackRoom(stack) : 0);
+          const footStyle = stack ? normalizeShellStackFoot(request.shellStackFoot) : null;
+          const hollowFoot = stack && footStyle?.hollow ? { sliceY: bottom + clampShellStackHeight(stack) * 0.75, top: bottom + clampShellStackHeight(stack) + shellStackInset(request.amount) } : null;
+          const divided = shellDividersSolid(activeCad, solid, component, dividers, floorTop, shelfTop, stack ? shellStackRoom(stack) : 0, hollowFoot);
           // Scoops alone, none of them in a compartment, leave the body as it came: it is handed back itself, not a
           // new one, and letting it go here took the result away (and let it go a second time at the end).
           if (divided !== component) activeCad.release(component);
