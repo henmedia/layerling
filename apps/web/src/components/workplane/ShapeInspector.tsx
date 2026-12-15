@@ -10392,11 +10392,6 @@ function LayerRows({ layers, firstLabel, inlayDepth, logo, workspace, disabled, 
   const unit = lengthDisplayUnit(workspace).label;
   const writeLayers = onChange;
   const changeLayer = (index: number, changes: Partial<TextLayer>) => writeLayers(layers.map((entry, position) => (position === index ? { ...entry, ...changes } : entry)));
-  const alongLimit = (ring: NameTagKeyring) => nameTagKeyringAlongLimit(source, layers, ring);
-  const alongReach = (ring: NameTagKeyring) => keyringAlongReach(alongLimit(ring));
-  const spreadRings = (first: NameTagKeyring, second: NameTagKeyring) =>
-    spreadSameSideKeyrings(first, second, alongReach(first), alongReach(second))
-    ?? spreadSameSideKeyrings(first, second, alongLimit(first), alongLimit(second));
   const layerName = (index: number) => (index === 0 ? firstLabel : t("textLayers.layer", { number: index + 1 }));
   // The layer whose basic colours are open under its row (Discussion #2210); one at a time.
   const [colorOpenLayer, setColorOpenLayer] = useState<number | null>(null);
