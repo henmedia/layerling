@@ -1,4 +1,4 @@
-import { t, translate } from "@/lib/i18n";
+import { getLanguage, translate, translatePlural } from "@/lib/i18n";
 import type { Language } from "@/lib/languages";
 import type { HistoryStepDescription, HistoryStepDetail } from "@/lib/historyStepDescription";
 import { currentLengthUnitLabel, formatLengthMm } from "@/lib/measurementUnits";
@@ -23,14 +23,22 @@ export function historyStepDetailText(detail: HistoryStepDetail, accuracy: numbe
   return `${detail.mm.map(length).join(" × ")} ${unit}`;
 }
 
+/** The step's sentence; one about several objects in the plural form the language has for their number. */
+function stepSentence(language: Language, step: HistoryStepDescription): string {
+  const count = step.values?.count;
+  return typeof count === "number" && step.key.endsWith("Many")
+    ? translatePlural(language, count, step.key, step.key, step.values)
+    : translate(language, step.key, step.values);
+}
+
 /** The step in the interface's language, with its measure. */
 export function historyStepText(step: HistoryStepDescription, accuracy: number): string {
-  const sentence = t(step.key, step.values);
+  const sentence = stepSentence(getLanguage(), step);
   return step.detail ? `${sentence} (${historyStepDetailText(step.detail, accuracy)})` : sentence;
 }
 
 /** The step in one language with its measure in millimetres, as AI tools read it. */
 export function historyStepTextIn(language: Language, step: HistoryStepDescription): string {
-  const sentence = translate(language, step.key, step.values);
+  const sentence = stepSentence(language, step);
   return step.detail ? `${sentence} (${historyStepDetailText(step.detail, 2, true)})` : sentence;
 }

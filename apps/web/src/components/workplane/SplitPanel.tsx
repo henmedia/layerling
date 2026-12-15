@@ -115,7 +115,7 @@ export function splitConnectorSummary(
     lines.push(t(dovetail ? "split.dovetailNoRoom" : lipNoDepth ? "split.lipNoDepth" : kind === "lip" ? "split.lipNoRoom" : "split.connectorsNoRoom"));
     if (filamentTip && kind === "dowels") lines.push(t("split.dowelFilamentTip", { label: t("split.dowelFilament") }));
   } else if (tally.placed > 0) {
-    lines.push(tally.faces === 1 ? t("split.connectorsFitOne", { count: tally.placed }) : t("split.connectorsFitMany", { count: tally.placed, faces: tally.faces }));
+    lines.push(tally.faces === 1 ? t("split.connectorsFitOne", { count: tally.placed }) : tPlural(tally.faces, "split.connectorsFitOne", "split.connectorsFitMany", { count: tally.placed, faces: tally.faces }));
     // Where the face had no room for the tongues as set, what they were made instead (Discussion #2129).
     const chosen = dovetail ? preview.dovetail : undefined;
     if (chosen?.upright) lines.push(t("split.dovetailUpright"));
@@ -126,8 +126,13 @@ export function splitConnectorSummary(
     if (kind === "lip" && tally.lipDepth !== undefined) {
       lines.push(t("split.lipMadeShallower", { depth: tally.lipDepth.toFixed(1) }));
     }
-    if (tally.tooSmall === 1) lines.push(t(dovetail ? "split.dovetailTooSmallOne" : kind === "lip" ? "split.lipTooSmallOne" : "split.connectorsTooSmallOne"));
-    else if (tally.tooSmall > 1) lines.push(t(dovetail ? "split.dovetailTooSmallMany" : kind === "lip" ? "split.lipTooSmallMany" : "split.connectorsTooSmallMany", { count: tally.tooSmall }));
+    if (tally.tooSmall > 0) {
+      lines.push(dovetail
+        ? tPlural(tally.tooSmall, "split.dovetailTooSmallOne", "split.dovetailTooSmallMany")
+        : kind === "lip"
+          ? tPlural(tally.tooSmall, "split.lipTooSmallOne", "split.lipTooSmallMany")
+          : tPlural(tally.tooSmall, "split.connectorsTooSmallOne", "split.connectorsTooSmallMany"));
+    }
   }
   if (tally.tooThin > 0 && !lipNoDepth) lines.push(t(kind === "lip" ? "split.lipTooThin" : "split.connectorsTooThin", { count: tally.tooThin }));
   if (holes > 0) lines.push(t("split.connectorsHoles"));

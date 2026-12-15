@@ -318,6 +318,12 @@ export function translatePlural(
   return translate(language, otherKey, merged);
 }
 
+/** Every wording a key can have in a language: its text and the plural forms that language adds to it. */
+export function messageForms(language: Language, key: MessageKey): string[] {
+  const variants = (["zero", "one", "two", "few", "many"] as const).flatMap((category) => catalogues.ownText(language, `${key}.${category}`) ?? []);
+  return [translate(language, key), ...variants];
+}
+
 /** The everyday form: uses whatever language is current right now. */
 export function t(key: MessageKey, values?: Record<string, string | number>): string {
   return translate(current, key, values);

@@ -4,7 +4,7 @@ import { Check, Download, Eye, FileImage, FileText, Trash2, Upload, X } from "lu
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { formatFileSize } from "@/lib/formatFileSize";
 import { markEscapeHandled } from "@/lib/escapeHandled";
-import { t, type MessageKey } from "@/lib/i18n";
+import { t, tPlural, type MessageKey } from "@/lib/i18n";
 import {
   ATTACHMENT_LIMITS,
   AttachmentError,
@@ -167,7 +167,7 @@ export function AttachmentsPanel({
     }
     if (added > 0) {
       onChange([...list]);
-      onNotice(added === 1 ? t("attachments.added", { name: lastName }) : t("attachments.addedMany", { count: added }));
+      onNotice(added === 1 ? t("attachments.added", { name: lastName }) : tPlural(added, "attachments.added", "attachments.addedMany"));
     }
     if (clashes.length > 0) setWaiting((current) => [...current, ...clashes]);
   };

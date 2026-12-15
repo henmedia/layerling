@@ -1092,7 +1092,7 @@ function cadModifiedShape(
 }
 
 function bedOverhangMessage(overhangs: BedOverhang[], printer: string) {
-  if (overhangs.length > 1) return t("status.bedOverhangMany", { count: overhangs.length, printer });
+  if (overhangs.length > 1) return tPlural(overhangs.length, "status.bedOverhangOne", "status.bedOverhangMany", { printer });
   const [overhang] = overhangs;
   const mm = (value: number) => Number(value.toFixed(1));
   const sides = (["left", "right", "back", "front", "edge", "top"] as const)
@@ -3452,7 +3452,9 @@ function translateSelectedShapes(shapes: WorkplaneShape[], selected: Set<string>
 function faceToolCreatedMessage(settings: FaceToolSettings, count: number) {
   const depth = Number(settings.depth.toFixed(2));
   if (count === 1) return t(settings.direction === "in" ? "status.faceToolPocketCreated" : "status.faceToolCreated", { depth });
-  return t(settings.direction === "in" ? "status.faceToolPocketsCreated" : "status.faceToolCreatedMany", { count, depth });
+  return settings.direction === "in"
+    ? tPlural(count, "status.faceToolPocketCreated", "status.faceToolPocketsCreated", { depth })
+    : tPlural(count, "status.faceToolCreated", "status.faceToolCreatedMany", { depth });
 }
 
 /** A side named in an MCP call: the default when it is left out, an error when it is no side ("Front", "side"). */
@@ -8015,7 +8017,9 @@ export function LayerlingEditor({
     const one = result.applied === 1 && result.skipped === 0;
     const base = one
       ? t(kind === "fillet" ? "sketch.filletApplied" : "sketch.chamferApplied")
-      : t(kind === "fillet" ? "sketch.filletAppliedMany" : "sketch.chamferAppliedMany", { count: result.applied });
+      : kind === "fillet"
+        ? tPlural(result.applied, "sketch.filletApplied", "sketch.filletAppliedMany")
+        : tPlural(result.applied, "sketch.chamferApplied", "sketch.chamferAppliedMany");
     // Turned away (a locked outline): the corners stay selected and the size is not remembered (Antigravity round 38).
     if (!commitSketchProfile(result.profile, result.skipped > 0 && !one ? `${base} ${t("sketch.cornersSkipped", { count: result.skipped })}` : base)) return;
     // Only a size that rounded or chamfered something is the one to start with next time (#2505).
@@ -9050,7 +9054,7 @@ export function LayerlingEditor({
     commitShapes(
       [...shapesRef.current.filter((shape) => !selected.has(shape.id)), editableGroup],
       editableGroup.id,
-      result.openGapEdges ? t("status.cutLeftOpen", { count: result.openGapEdges }) : result.mergeWarning ?? t("status.groupedMany", { count: pieces.length }),
+      result.openGapEdges ? t("status.cutLeftOpen", { count: result.openGapEdges }) : result.mergeWarning ?? tPlural(pieces.length, "status.groupedMany", "status.groupedMany"),
     );
   }, [activeRotationPivot, arrayTool, commitShapes, refuseLockedSelection, selectedIds, selectedShapes, shapes]);
 
@@ -9710,10 +9714,10 @@ export function LayerlingEditor({
       commitShapes(nextShapes, selectedIds, useMiddleOnSide
         ? (moved === 1
           ? t("status.alignedMiddleOne", { alignment: alignmentLabel(axis, target) })
-          : t("status.alignedMiddleMany", { count: moved, alignment: alignmentLabel(axis, target) }))
+          : tPlural(moved, "status.alignedMiddleOne", "status.alignedMiddleMany", { alignment: alignmentLabel(axis, target) }))
         : (moved === 1
           ? t("status.alignedOne", { alignment: alignmentLabel(axis, target) })
-          : t("status.alignedMany", { count: moved, alignment: alignmentLabel(axis, target) })));
+          : tPlural(moved, "status.alignedOne", "status.alignedMany", { alignment: alignmentLabel(axis, target) })));
     },
     [alignAxes, alignSelection, alignSizeLimit, commitShapes, effectiveAlignAnchorId, selectedIds, selectedShapes, shapes],
   );
@@ -9798,10 +9802,10 @@ export function LayerlingEditor({
       const message = anchor
         ? (moved === 1
           ? t("status.mirroredOneAcross", { axis: mirrorAxisLabel(axis), name: displayShapeName(anchor) })
-          : t("status.mirroredManyAcross", { count: moved, axis: mirrorAxisLabel(axis), name: displayShapeName(anchor) }))
+          : tPlural(moved, "status.mirroredOneAcross", "status.mirroredManyAcross", { axis: mirrorAxisLabel(axis), name: displayShapeName(anchor) }))
         : (moved === 1
           ? t("status.mirroredOne", { axis: mirrorAxisLabel(axis) })
-          : t("status.mirroredMany", { count: moved, axis: mirrorAxisLabel(axis) }));
+          : tPlural(moved, "status.mirroredOne", "status.mirroredMany", { axis: mirrorAxisLabel(axis) }));
       commitShapes(nextShapes, selectedIds, message);
     },
     [commitShapes, effectiveMirrorAnchorIdValue, hasSelection, selectedIds, selectedShapes, shapes],
@@ -10190,7 +10194,7 @@ export function LayerlingEditor({
       nextSelection,
       withConnectorsNote(withClosedHolesNote(splitCount === 1
         ? t("status.splitOne", { count: nextSelection.length })
-        : t("status.splitMany", { count: splitCount, bodies: nextSelection.length }), closedHoles), session.connectors.kind, outcome.connectors, filamentDowels(session.connectors) ? filamentDowelLength(session.connectors) : undefined, Boolean(plane.others?.length)),
+        : tPlural(splitCount, "status.splitOne", "status.splitMany", { bodies: nextSelection.length }), closedHoles), session.connectors.kind, outcome.connectors, filamentDowels(session.connectors) ? filamentDowelLength(session.connectors) : undefined, Boolean(plane.others?.length)),
     );
   }, [commitShapes, splitFit, splitPlane, splitSession, splitTargetShapes]);
 
@@ -10768,9 +10772,9 @@ export function LayerlingEditor({
     commitShapes(
       shapesRef.current.map((candidate) => candidate.id === shape.id ? modifiedShape : candidate),
       modifiedShape.id,
-      selectedEdgeIds.length === 1
-        ? t(kind === "fillet" ? "status.filletedMcpOne" : "status.chamferedMcpOne")
-        : t(kind === "fillet" ? "status.filletedMcpMany" : "status.chamferedMcpMany", { count: selectedEdgeIds.length }),
+      kind === "fillet"
+        ? tPlural(selectedEdgeIds.length, "status.filletedMcpOne", "status.filletedMcpMany")
+        : tPlural(selectedEdgeIds.length, "status.chamferedMcpOne", "status.chamferedMcpMany"),
     );
     return {
       object: mcpShapeSummary(modifiedShape),
@@ -12789,12 +12793,13 @@ export function LayerlingEditor({
           if (!copyRole && !historyViewStateRef.current) {
             for (const entry of results) notesRef.current = notesOnNewFrame(notesRef.current, entry.target, entry.offset);
           }
-          const many = results.length > 1;
           const done = copyRole === "solid"
-            ? t(many ? "status.offsetCopySolidMany" : "status.offsetCopySolid", { size, count: results.length })
+            ? tPlural(results.length, "status.offsetCopySolid", "status.offsetCopySolidMany", { size })
             : copyRole === "hole"
-              ? t(many ? "status.offsetCopyMany" : "status.offsetCopy", { size, count: results.length })
-              : t(many ? (shrink ? "status.offsetShrunkMany" : "status.offsetGrownMany") : (shrink ? "status.offsetShrunk" : "status.offsetGrown"), { size: Number(thickness.toFixed(2)), count: results.length });
+              ? tPlural(results.length, "status.offsetCopy", "status.offsetCopyMany", { size })
+              : shrink
+                ? tPlural(results.length, "status.offsetShrunk", "status.offsetShrunkMany", { size: Number(thickness.toFixed(2)) })
+                : tPlural(results.length, "status.offsetGrown", "status.offsetGrownMany", { size: Number(thickness.toFixed(2)) });
           const next = applyOffsetResultsToShapes(shapesRef.current, results, copyRole);
           commitShapes(
             next,
@@ -13544,7 +13549,9 @@ export function LayerlingEditor({
       shapesRef.current.map((candidate) => candidate.id === target.id ? changed : candidate),
       changed.id,
       newer.length === 0
-        ? t(feature.kind === "fillet" ? "status.filletedMcpMany" : "status.chamferedMcpMany", { count: feature.edgeIds.length })
+        ? (feature.kind === "fillet"
+          ? tPlural(feature.edgeIds.length, "status.filletedMcpOne", "status.filletedMcpMany")
+          : tPlural(feature.edgeIds.length, "status.chamferedMcpOne", "status.chamferedMcpMany"))
         : skipped > 0 ? t("status.edgeNewerSkipped", { skipped, count: newer.length }) : t("status.edgeNewerRelaid", { count: newer.length }),
     );
     return {
@@ -13683,11 +13690,11 @@ export function LayerlingEditor({
     commitShapes(
       shapes.map((shape) => shape.id === base.id ? modifiedShape : shape),
       base.id,
-      edgeModifier.selectedEdgeIds.length === 1
-        ? t(edgeModifier.kind === "fillet" ? "status.filletedOne" : edgeModifier.kind === "chamfillet" ? "status.chamfilletedOne" : "status.chamferedOne")
-        : t(edgeModifier.kind === "fillet" ? "status.filletedMany" : edgeModifier.kind === "chamfillet" ? "status.chamfilletedMany" : "status.chamferedMany", {
-            count: edgeModifier.selectedEdgeIds.length,
-          }),
+      edgeModifier.kind === "fillet"
+        ? tPlural(edgeModifier.selectedEdgeIds.length, "status.filletedOne", "status.filletedMany")
+        : edgeModifier.kind === "chamfillet"
+          ? tPlural(edgeModifier.selectedEdgeIds.length, "status.chamfilletedOne", "status.chamfilletedMany")
+          : tPlural(edgeModifier.selectedEdgeIds.length, "status.chamferedOne", "status.chamferedMany"),
     );
     invalidateCadModifierSession();
     const preset = { kind: edgeModifier.kind, amount: edgeModifier.amount, chamferAngle: edgeModifier.chamferAngle, endAmount: edgeModifier.endAmount ?? null, concave: edgeModifier.concave === true, edgeIds: [] as number[] };
@@ -16376,7 +16383,7 @@ export function LayerlingEditor({
     commitShapes(
       [...shapesRef.current.filter((shape) => !selected.has(shape.id)), editableGroup],
       editableGroup.id,
-      result.openGapEdges ? t("status.cutLeftOpen", { count: result.openGapEdges }) : result.mergeWarning ?? withClosedHolesNote(t("status.groupedMany", { count: selectedShapes.length }), result.closedHoles),
+      result.openGapEdges ? t("status.cutLeftOpen", { count: result.openGapEdges }) : result.mergeWarning ?? withClosedHolesNote(tPlural(selectedShapes.length, "status.groupedMany", "status.groupedMany"), result.closedHoles),
     );
   }, [selectionLocked, refuseLockedSelection, commitShapes, selectedIds, selectedShapes, activeRotationPivot]);
 
@@ -16402,7 +16409,7 @@ export function LayerlingEditor({
     }
     const selected = new Set(selectedIds);
     const bundle = withSelectionPivot(canonicalizeShape({ ...group, name: nameForNewGroup(selectedShapes, "Bundle"), groupOperation: "bundle" }), activeRotationPivot);
-    commitShapes([...shapesRef.current.filter((shape) => !selected.has(shape.id)), bundle], bundle.id, t("status.bundledMany", { count: selectedShapes.length }));
+    commitShapes([...shapesRef.current.filter((shape) => !selected.has(shape.id)), bundle], bundle.id, tPlural(selectedShapes.length, "status.bundledMany", "status.bundledMany"));
   }, [selectionLocked, refuseLockedSelection, commitShapes, selectedIds, selectedShapes, activeRotationPivot]);
 
   /**
@@ -16928,7 +16935,7 @@ export function LayerlingEditor({
       return;
     }
     exitIntersectPreview();
-    commitShapes([...remainingShapes, intersection], intersection.id, t("status.intersectedMany", { count: groupable.length }));
+    commitShapes([...remainingShapes, intersection], intersection.id, tPlural(groupable.length, "status.intersectedMany", "status.intersectedMany"));
   }, [refuseLockedSelection, commitShapes, exitIntersectPreview, selectedShapes]);
 
   /**
@@ -16976,7 +16983,7 @@ export function LayerlingEditor({
     }
     const operandIds = new Set(groupable.map((shape) => shape.id));
     const hull = canonicalizeShape({ ...result.group, groupOperation: "hull" });
-    commitShapes([...shapesRef.current.filter((shape) => !operandIds.has(shape.id)), hull], hull.id, t("status.hulledMany", { count: groupable.length }));
+    commitShapes([...shapesRef.current.filter((shape) => !operandIds.has(shape.id)), hull], hull.id, tPlural(groupable.length, "status.hulledMany", "status.hulledMany"));
   }, [refuseLockedSelection, commitShapes, selectedShapes]);
 
   /** Loft between two sketches: two sketch or SVG bodies become one body from the outline of one to the other, kept as a group. */
@@ -18191,7 +18198,7 @@ export function LayerlingEditor({
       return;
     }
     const pattern = surfacePatternLabel(copied.pattern);
-    const done = ids.length === 1 ? message : t("status.surfacePastedMany", { pattern, count: ids.length });
+    const done = ids.length === 1 ? message : tPlural(ids.length, "status.surfacePastedMany", "status.surfacePastedMany", { pattern });
     commitShapes(scene, ids, ids.length < selectedShapes.length ? `${done}. ${t("status.surfacePasteSomeFailed", { count: selectedShapes.length - ids.length })}` : done);
   }, [commitShapes, makeSurfaceTexture, selectedShapes]);
 
@@ -21901,10 +21908,10 @@ export function LayerlingEditor({
         commitShapes(nextShapes, validIds, middleOnSide
           ? (moved === 1
             ? t("status.mcpAlignedMiddleOne", { alignment: alignmentLabel(axis, target) })
-            : t("status.mcpAlignedMiddleMany", { count: moved, alignment: alignmentLabel(axis, target) }))
+            : tPlural(moved, "status.mcpAlignedMiddleOne", "status.mcpAlignedMiddleMany", { alignment: alignmentLabel(axis, target) }))
           : (moved === 1
             ? t("status.mcpAlignedOne", { alignment: alignmentLabel(axis, target) })
-            : t("status.mcpAlignedMany", { count: moved, alignment: alignmentLabel(axis, target) })));
+            : tPlural(moved, "status.mcpAlignedOne", "status.mcpAlignedMany", { alignment: alignmentLabel(axis, target) })));
         return {
           moved,
           selectedIds: validIds,
@@ -22549,7 +22556,7 @@ export function LayerlingEditor({
           return { empty: true, kept: true, objects: groupable.map(mcpShapeSummary) };
         }
         const intersection = canonicalizeShape({ ...result.group!, groupOperation: "intersection" });
-        commitShapes([...remainingShapes, intersection], intersection.id, t("status.intersectedMany", { count: groupable.length }));
+        commitShapes([...remainingShapes, intersection], intersection.id, tPlural(groupable.length, "status.intersectedMany", "status.intersectedMany"));
         return { object: mcpShapeSummary(intersection) };
       }
 
@@ -22575,7 +22582,7 @@ export function LayerlingEditor({
         }
         if (!result.group) throw new Error(result.failureNotice);
         const hull = canonicalizeShape({ ...result.group, groupOperation: "hull" });
-        commitShapes([...currentShapes().filter((shape) => !ids.has(shape.id)), hull], hull.id, t("status.hulledMany", { count: groupable.length }));
+        commitShapes([...currentShapes().filter((shape) => !ids.has(shape.id)), hull], hull.id, tPlural(groupable.length, "status.hulledMany", "status.hulledMany"));
         return { object: mcpShapeSummary(hull) };
       }
 
@@ -23498,7 +23505,7 @@ export function LayerlingEditor({
           parts.map((shape) => shape.id),
           withConnectorsNote(withClosedHolesNote(outcome.splitCount === 1
             ? t("status.splitOne", { count: parts.length })
-            : t("status.splitMany", { count: outcome.splitCount, bodies: parts.length }), outcome.closedHoles), connectors.kind, outcome.connectors, filamentDowels(connectors) ? filamentDowelLength(connectors) : undefined, Boolean(plane.others?.length)),
+            : tPlural(outcome.splitCount, "status.splitOne", "status.splitMany", { bodies: parts.length }), outcome.closedHoles), connectors.kind, outcome.connectors, filamentDowels(connectors) ? filamentDowelLength(connectors) : undefined, Boolean(plane.others?.length)),
         );
         return {
           axis: splitAxisLabel(axis).toLowerCase(),
@@ -23783,7 +23790,7 @@ export function LayerlingEditor({
         }
         const sourceIds = new Set(sources.map((shape) => shape.id));
         const editableGroup = withSelectionPivot(canonicalizeShape({ ...result.group, groupOperation: "group" }), circlePivot);
-        commitShapes([...currentShapes().filter((shape) => !sourceIds.has(shape.id)), editableGroup], editableGroup.id, result.mergeWarning ?? t("status.groupedMany", { count: pieces.length }));
+        commitShapes([...currentShapes().filter((shape) => !sourceIds.has(shape.id)), editableGroup], editableGroup.id, result.mergeWarning ?? tPlural(pieces.length, "status.groupedMany", "status.groupedMany"));
         return { settings, group: mcpShapeSummary(editableGroup), pieces: pieces.length, ...pivotAnswer, ...(result.mergeWarning ? { warning: result.mergeWarning } : {}) };
       }
 
@@ -26923,7 +26930,7 @@ export function LayerlingEditor({
       selectedIds,
       rotatableShapes.length === 1
         ? t("status.rotatedOne", { angle: angleLabel })
-        : t("status.rotatedMany", { count: rotatableShapes.length, angle: angleLabel }),
+        : tPlural(rotatableShapes.length, "status.rotatedOne", "status.rotatedMany", { angle: angleLabel }),
     );
   }, [refuseLockedSelection, activeRotationPivot, commitShapes, hasSelection, placementWorkplane, selectedIds, selectedShapes, shapes]);
 
@@ -28626,7 +28633,7 @@ export function LayerlingEditor({
       ) : null}
       {arrayTool && selectedShapes.length > 0 ? (
         <ArrayPanel
-          targetName={selectedShapes.length === 1 ? selectedShapes[0].name : t("array.targetMany", { count: selectedShapes.length })}
+          targetName={selectedShapes.length === 1 ? selectedShapes[0].name : tPlural(selectedShapes.length, "array.targetMany", "array.targetMany")}
           settings={arraySettingsResolved(arrayTool, selectedShapes, shapes)}
           workspace={workspaceSettings}
           plateCenter={{ x: plateCenterX(workspaceSettings, plateOfShapes(workspaceSettings, selectedShapes)), y: -plateCenterZ(workspaceSettings, plateOfShapes(workspaceSettings, selectedShapes)) }}
@@ -28711,7 +28718,7 @@ export function LayerlingEditor({
       ) : null}
       {scalePercentTool && selectedShapes.length > 0 ? (
         <ScalePercentPanel
-          targetName={selectedShapes.length === 1 ? selectedShapes[0].name : t("array.targetMany", { count: selectedShapes.length })}
+          targetName={selectedShapes.length === 1 ? selectedShapes[0].name : tPlural(selectedShapes.length, "array.targetMany", "array.targetMany")}
           count={selectedShapes.length}
           zones={scalePercentZones}
           selectionSize={scalePercentSelectionSize}
@@ -29098,7 +29105,7 @@ export function LayerlingEditor({
       ) : null}
       {shellTool?.mode === "offset" && selectedShape ? (
         <OffsetPanel
-          targetName={selectedShapes.length > 1 ? t("offset.targetMany", { count: selectedShapes.length }) : selectedShape.name}
+          targetName={selectedShapes.length > 1 ? tPlural(selectedShapes.length, "offset.targetMany", "offset.targetMany") : selectedShape.name}
           distance={shellTool.thickness}
           shrink={shellTool.shrink === true}
           sideways={shellTool.sideways === true}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatHistoryStateTime } from "@/components/workplane/historyViewNames";
 import { historyStateAt, type EditorHistoryEntry, type ResolvedHistoryState } from "@/lib/editorHistory";
 import { broughtBackShapes, historyStateClockLabel, historyViewLevels } from "@/lib/historyRestore";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -110,9 +110,9 @@ export function useHistoryViewPicking(view: ResolvedHistoryState | null, { entri
     const time = formatHistoryStateTime(state.entry.at, language);
     const values = { name: displayShapeName(originals[0]), count: copies.length, time: time ?? "", index: state.index + 1 };
     closeView();
-    commit(copies, copies.length === 1
-      ? t(time ? "status.broughtBackOne" : "status.broughtBackOneNoTime", values)
-      : t(time ? "status.broughtBackMany" : "status.broughtBackManyNoTime", values));
+    commit(copies, time
+      ? tPlural(copies.length, "status.broughtBackOne", "status.broughtBackMany", values)
+      : tPlural(copies.length, "status.broughtBackOneNoTime", "status.broughtBackManyNoTime", values));
     return copies;
   }, [closeView, commit, entries, language]);
 

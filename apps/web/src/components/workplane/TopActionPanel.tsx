@@ -892,7 +892,7 @@ export function TopActionPanel({
               <span>
                 {selectionLeavesOut.selected === 1
                   ? t("export.selectionOnlyOne", { total: selectionLeavesOut.total })
-                  : t("export.selectionOnlyMany", { count: selectionLeavesOut.selected, total: selectionLeavesOut.total })}
+                  : tPlural(selectionLeavesOut.selected, "export.selectionOnlyOne", "export.selectionOnlyMany", { total: selectionLeavesOut.total })}
               </span>
               {onSelectAll ? (
                 <button type="button" className="export-select-all-button" onClick={onSelectAll}>

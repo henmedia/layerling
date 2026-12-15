@@ -561,7 +561,7 @@ export function HistoryViewOverlay({
         </button>
         <button type="button" className="secondary" disabled={pickedCount === 0} title={pickedCount === 0 ? t("historyView.bringBackNothing") : t("historyView.bringBackHint")} data-testid="history-view-bring-back" onClick={onBringBack}>
           <ArchiveRestore size={16} aria-hidden="true" />
-          {pickedCount > 1 ? t("historyView.bringBackMany", { count: pickedCount }) : t("historyView.bringBack")}
+          {pickedCount > 1 ? tPlural(pickedCount, "historyView.bringBack", "historyView.bringBackMany") : t("historyView.bringBack")}
         </button>
         <button type="button" className="secondary" onClick={onExport}>
           <Download size={16} aria-hidden="true" />

@@ -89,6 +89,10 @@ describe("message catalogues", () => {
       "edge.revertChamfilletMany",
       "edge.revertChamferMany",
     ]);
+    // historyStepText.ts picks the plural form of every history step about several objects by its key.
+    for (const key of Object.keys(MESSAGES_EN)) {
+      if (key.startsWith("historyStep.") && key.endsWith("Many")) otherKeys.add(key);
+    }
 
     for (const file of sourceFiles) {
       const text = readFileSync(srcRoot + file, "utf8");
