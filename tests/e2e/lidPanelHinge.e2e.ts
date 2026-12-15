@@ -270,7 +270,7 @@ describe("the lid's panel with a screw lid (Discussion #1393)", () => {
     const { panel, changes } = mount();
     const group = panel.querySelector<HTMLElement>('[role="radiogroup"][aria-label="Kind"]')!;
     const kinds = [...group.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
-    expect(kinds.map((button) => button.textContent)).toEqual(["Push in", "Over the top", "Both sides", "Flat", "Screw on", "Screw in", "Bayonet", "Slide-in"]);
+    expect(kinds.map((button) => button.textContent)).toEqual(["Push in", "Over the top", "Both sides", "Flat", "Screw on", "Screw in", "Bayonet", "Slide-in", "Slide-over"]);
     expect(group.querySelector('[aria-checked="true"]')?.textContent).toBe("Push in");
     act(() => kinds[4].click());
     expect(changes.at(-1)).toEqual({ type: "screw" });
@@ -670,5 +670,27 @@ describe("the lid's panel with a slide-in lid (Discussion #1443)", () => {
       expect(slider(mount({ type, slideFrame: 2 }).panel, "Frame above the lid"), type).toBeNull();
       act(() => root?.unmount());
     }
+  });
+});
+
+describe("the lid's panel with a lid that slides over the box (drucktipps3d.de forum)", () => {
+  it("offers it as the last kind and asks for the side, the skirts' depth and wall, but no frame", () => {
+    const picked = mount();
+    const kinds = [...picked.panel.querySelectorAll<HTMLButtonElement>('[role="radiogroup"][aria-label="Kind"] [role="radio"]')];
+    act(() => kinds[8].click());
+    expect(picked.changes.at(-1)).toEqual({ type: "slideOver" });
+    act(() => root?.unmount());
+    const { panel, changes } = mount({ type: "slideOver" });
+    expect(panel.querySelector('[role="radiogroup"][aria-label="Slides in from"]')).not.toBeNull();
+    expect(texts(panel)).toContain("rain runs off outside");
+    expect(slider(panel, "Rim depth")).not.toBeNull();
+    expect(slider(panel, "Rim wall")).not.toBeNull();
+    expect(slider(panel, "Frame above the lid")).toBeNull();
+    expect(checkbox(panel, "Magnets in the corners")!.disabled).toBe(true);
+    act(() => checkbox(panel, "Click bumps")!.click());
+    expect(changes.at(-1)).toEqual({ clickBumps: true });
+    act(() => root?.unmount());
+    const bumps = mount({ type: "slideOver", clickBumps: true });
+    expect(texts(bumps.panel)).toContain("A small bump inside each side skirt");
   });
 });

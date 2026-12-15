@@ -239,7 +239,10 @@ export function LidPanel({
   const screw = settings.type === "screw";
   const screwIn = settings.type === "screwIn";
   const bayonet = settings.type === "bayonet";
-  const slide = settings.type === "slide";
+  // A lid that slides over the box (`slideOver`) shares the slide-in lid's side and click bump; its skirts take the cap's
+  // depth and wall, and it has no frame.
+  const slideOver = settings.type === "slideOver";
+  const slide = settings.type === "slide" || slideOver;
   const thread = lidThread(settings);
   // A standard's thread sets its own pitch and turns: their sliders give way to what the standard is and what it takes.
   const neckStandard = screw && settings.threadStandard !== "own" ? settings.threadStandard : null;
@@ -503,7 +506,21 @@ export function LidPanel({
               ))}
             </div>
           </div>
-          <span className="shell-openings-summary">{t(settings.slideFrame > 0 ? "lid.slideHintFrame" : "lid.slideHint")}</span>
+          <span className="shell-openings-summary">{t(slideOver ? "lid.slideOverHint" : settings.slideFrame > 0 ? "lid.slideHintFrame" : "lid.slideHint")}</span>
+          {/* How far the skirts reach down the outside of the walls: at least as far as the grooves need. */}
+          {slideOver ? (
+            <EdgeModifierSlider
+              label={t("lid.depthCap")}
+              value={settings.depth}
+              min={MIN_LID_DEPTH}
+              max={MAX_LID_DEPTH}
+              step={0.5}
+              workspace={workspace}
+              length
+              disabled={busy}
+              onChange={(value) => onChange({ depth: value })}
+            />
+          ) : (<>
           {/* How far below the rim the lid sits, framed by the walls (Discussion #1443): 0 is flush, the wall cut down. */}
           <EdgeModifierSlider
             label={t("lid.slideFrame")}
@@ -519,6 +536,7 @@ export function LidPanel({
           {settings.slideFrame > 0 && settings.slideFrame < frameNeeds - 1e-9 ? (
             <span className="shell-openings-summary" role="status">{t("lid.error.slideThinFrame", { frame: millimetres(frameNeeds) })}</span>
           ) : <span className="shell-openings-summary">{t("lid.slideFrameHint")}</span>}
+          </>)}
         </>) : (
           <EdgeModifierSlider
             label={t(settings.type === "cap" ? "lid.depthCap" : settings.type === "both" ? "lid.depthBoth" : "lid.depth")}
@@ -533,9 +551,9 @@ export function LidPanel({
           />
         )}
         {/* A slide-in lid has neither lip nor rim: its tongues follow the walls' grooves. */}
-        {slide ? null : (
+        {slide && !slideOver ? null : (
           <EdgeModifierSlider
-            label={t(screwIn ? "lid.wallPlug" : settings.type === "cap" || screw || bayonet ? "lid.wallCap" : settings.type === "both" ? "lid.wallBoth" : "lid.wall")}
+            label={t(screwIn ? "lid.wallPlug" : settings.type === "cap" || screw || bayonet || slideOver ? "lid.wallCap" : settings.type === "both" ? "lid.wallBoth" : "lid.wall")}
             value={settings.wall}
             min={MIN_LID_WALL}
             max={MAX_LID_WALL}
@@ -1040,7 +1058,7 @@ export function LidPanel({
       </label>
       {/* A slide-in lid's is one bump under its end, which clicks past the wall it slides in through (cut down, or with a
           frame slotted); it says what its height is. */}
-      {(settings.clickBumps || !bumpsFit) && extras ? <span className="shell-openings-summary">{t(slide ? "lid.slideBumpHint" : "lid.clickBumpsHint")}</span> : null}
+      {(settings.clickBumps || !bumpsFit) && extras ? <span className="shell-openings-summary">{t(slideOver ? "lid.slideOverBumpHint" : slide ? "lid.slideBumpHint" : "lid.clickBumpsHint")}</span> : null}
       {/* How far they reach into the body's wall: a small box or a stiff lip wants less (#1220). */}
       {settings.clickBumps && bumpsFit ? (<>
         <EdgeModifierSlider
