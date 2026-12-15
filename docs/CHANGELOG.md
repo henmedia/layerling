@@ -50,6 +50,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **Whole-project check, fourth pass, part 2 (build, PWA, static pages):** Installing layerling as an app while the editor's install hint is still waiting no longer brings the hint up afterwards. When a part of layerling reports that it no longer matches the page, the reload notice shows at once instead of waiting for the server's version answer. The guide's screenshot and timing scripts close their browser when something fails, and a static export checks the Node version first.
+
 - **Whole-project check, third pass, held-back points:** A body lower than half a first layer is no longer warned as standing on little of the plate. A body wrapped round a cylinder is measured by its own shape at the plate's edges, not by its whole cylinder, and moving many of them is up to 39x faster in that check. Gentle cone roofs get their tile flanks refined, an overhang angle written as text counts, and the cable channel says the way it found in the workspace's unit. The guide in all languages says that the sector can be a polygon and that an SVG keeps the page size it states in mm, cm, in or pt.
 
 - **Whole-project check, third pass, part 13 (mesh tools and checks):** The print check's thin-wall measure is about 20 % faster, the plate-edge check about 20 %, the open-overhang share 3x and the round-plate fit of the split tool's Fit mode up to 140x faster on repeated slider moves, all with the same results. Split connectors no longer break on a thin, sparse cut face; overhang and thin-wall checks, the surface texture's lasso, roof pattern and edge rounding, and coloured imports no longer turn broken or empty input into wrong numbers.
