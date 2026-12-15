@@ -9,10 +9,12 @@
         },
         "title": {
           "en": "One lid for each compartment",
+          "da": "Ét låg til hvert rum",
           "de": "Ein Deckel für jedes Fach"
         },
         "body": {
           "en": "A box with compartments can now get several lids instead of one. In the lid tool, open Split the lid and choose One per compartment, or Own split and type how many compartments go under each lid, such as 2, 1 or 4, 2, 2. Every lid gets what a lid of its own box would have: its lip or rim, pull tab or finger notch, latches, click bumps, magnets, corner screws and the label of its compartment. With a hinge, every lid gets its own knuckles over its own share of the side, all in one line, so a single pin goes through them all.\n\nThe panel says how many lids it makes, and what is wrong if the numbers do not add up to the compartments or the dividers run the other way. It works for plug, cap, lip and rim and flat lids, not for a stacking top, and a hinge needs the outside style. The AI bridge takes the same choices.",
+          "da": "En kasse med rum kan nu få flere låg i stedet for ét. I lågværktøjet åbner du \"Del låget\" og vælger \"Ét pr. rum\" eller \"Egen opdeling\" og skriver, hvor mange rum der kommer under hvert låg, for eksempel 2, 1 eller 4, 2, 2. Hvert låg får det, et låg til sin egen kasse ville få: sin læbe eller sin kant, sin trækflig eller sit fingergreb, sine låse, klikknopper, magneter i hjørnerne, skruer i hjørnerne og teksten til sit rum. Med et hængsel får hvert låg sine egne knoer over sin egen del af siden, alle i én linje, så én stift går gennem dem alle.\n\nVinduet siger, hvor mange låg det laver, og hvad der er galt, hvis tallene ikke passer til rummene, eller skillevæggene går den anden vej. Det virker til låg af typen \"Stikkes ind\", \"Over ydersiden\", \"Begge sider\" og \"Flad\", men ikke med stablebakke foroven, og et hængsel kræver \"Udenpå\". MCP-broen kender de samme valg.",
           "de": "Eine Kiste mit Fächern kann jetzt mehrere Deckel statt einem bekommen. Öffne beim Deckel den Punkt „Deckel aufteilen“ und wähle „Ein Deckel je Fach“ oder „Eigene Aufteilung“ und tippe ein, wie viele Fächer unter jeden Deckel kommen, etwa 2, 1 oder 4, 2, 2. Jeder Deckel bekommt, was ein Deckel für eine eigene Kiste hätte: Lippe oder Rand, Griffzunge oder Fingermulde, Verschlüsse, Rastnoppen, Magnete, Eckschrauben und die Beschriftung seines Fachs. Mit Scharnier bekommt jeder Deckel eigene Gelenke über seinem Teil der Seite, alle in einer Linie, sodass ein einziger Stift durch alle geht.\n\nDas Fenster sagt, wie viele Deckel entstehen und was nicht stimmt, wenn die Zahlen nicht zu den Fächern passen oder die Trennwände in die andere Richtung laufen. Es geht für Stopfen-, Kappen-, Lippe-und-Rand- und flache Deckel, nicht für einen Stapeldeckel, und ein Scharnier braucht die äußere Art. Die KI-Schnittstelle kennt dieselben Wahlen."
         },
         "guide": {
@@ -26,10 +28,12 @@
         },
         "title": {
           "en": "Slide-over lid: a roof that slides on outside the walls",
+          "da": "\"Overskudt\"-låg: et tag der skydes på uden om væggene",
           "de": "Überschiebdeckel: ein Dach, das außen über die Wände gleitet"
         },
         "body": {
           "en": "The lid tool has a new kind of lid, Slide-over, for a box that stands outside, such as one on a bicycle's rack. A lid that goes over the top lifts off on a bumpy ride, and a slide-in lid lets rain in through its grooves. The slide-over lid is a roof over the whole box with skirts down the outside of the walls. At the foot of each side skirt a tongue runs in a groove in the outside of its wall, so the lid cannot lift off, and no groove lies open at the top: rain runs off outside.\n\nIt slides on from the side you pick. Groove and tongue slope at 45 degrees, so the box prints upright and the lid on its roof, both without support. Walls that are too thin, or a box that is too low for the skirts, are refused with the size needed.",
+          "da": "Lågværktøjet har nu en ny slags låg, \"Overskudt\", til en kasse der står udenfor, for eksempel en på en cykels bagagebærer. Et låg der går over toppen løftes af på en ujævn tur, og et låg der skydes ind lader regn ind gennem sine noter. \"Overskudt\" er et tag over hele kassen med sideskørter ned ad ydersiden af væggene. Forneden på hvert sideskørt løber en tunge i en rille udvendigt i sin væg, så låget ikke kan løfte sig, og ingen rille ligger åben foroven: regnen løber af udvendigt.\n\nDet skubbes på fra den side, du vælger. Rille og tunge skråner 45°, så kassen printes stående og låget på sit tag, begge uden support. Vægge der er for tynde, eller en kasse der er for lav til sideskørterne, afvises med den størrelse, der kræves.",
           "de": "Der Deckel kennt eine neue Art, „Übergeschoben“, für eine Kiste, die draußen steht, zum Beispiel auf einem Fahrradträger. Ein Deckel, der oben aufliegt, hebt sich auf holpriger Fahrt ab, und ein Schiebedeckel lässt durch seine Nuten Regen herein. Der Überschiebdeckel ist ein Dach über der ganzen Kiste mit Schürzen außen an den Wänden. Am Fuß jeder Seitenschürze läuft eine Zunge in einer Nut außen in der Wand, so kann sich der Deckel nicht abheben, und oben liegt keine Nut offen: Der Regen läuft außen ab.\n\nEr wird von der gewählten Seite aufgeschoben. Nut und Zunge sind 45 Grad geneigt, sodass die Kiste aufrecht und der Deckel auf seinem Dach gedruckt wird, beides ohne Stützen. Zu dünne Wände oder eine zu niedrige Kiste für die Schürzen werden mit der nötigen Größe abgelehnt."
         },
         "guide": {
@@ -43,10 +47,12 @@
         },
         "title": {
           "en": "Split with dovetails: the same number on every cut",
+          "da": "Del med svalehaler: samme antal på hvert snit",
           "de": "Teilen mit Schwalbenschwanz: auf jedem Schnitt gleich viele"
         },
         "body": {
           "en": "When a body is cut into several pieces with dovetails, the cuts no longer end up with different numbers of them. The tongues used to stand on one side and the grooves go into the other, and where that side was thinner than the groove is deep, grooves were left out: a cover with four dovetails on one cut had two on the next. Now a cut swaps the sides where that gives more dovetails, exactly as the Swap sides button does, and the preview shows the tongues where they are made.\n\nDesigns that had room for all dovetails split as before. On one face the first tongues also leave room for the last, so a face no longer gets fewer than its mirror image.",
+          "da": "Når et legeme deles i flere stykker med svalehaler, får snittene ikke længere forskellige antal af dem. Tapperne stod før på den ene side og hullerne gik ind i den anden, og hvor den side var tyndere end hullet er dybt, blev der ladet huller være fra: et låg med fire svalehaler på det ene snit havde to på det næste. Nu bytter et snit de sider, hvor det giver flere svalehaler, nøjagtig som knappen \"Byt sider\" gør det, og forhåndsvisningen viser tapperne, hvor de laves.\n\nDesigns der havde plads til alle svalehaler, deles som før. På én flade giver de første tapperne også plads til de sidste, så en flade får ikke længere færre end sit spejlbillede.",
           "de": "Wird ein Körper mit Schwalbenschwänzen in mehrere Teile geschnitten, bekommen die Schnitte nicht mehr unterschiedlich viele davon. Bisher standen die Zungen auf einer Seite und die Nuten lagen in der anderen, und wo diese Seite dünner war als die Nut tief ist, entfielen Nuten: Eine Abdeckung mit vier Schwalbenschwänzen am einen Schnitt hatte am nächsten zwei. Jetzt tauscht ein Schnitt die Seiten, wo das mehr Schwalbenschwänze ergibt, genau wie der Knopf „Seiten tauschen“, und die Vorschau zeigt die Zungen dort, wo sie entstehen.\n\nEntwürfe, die für alle Schwalbenschwänze Platz hatten, teilen wie bisher. Auf einer Fläche lassen die ersten Zungen außerdem Platz für die letzten, sodass eine Fläche nicht mehr weniger bekommt als ihr Spiegelbild."
         },
         "guide": {
@@ -60,10 +66,12 @@
         },
         "title": {
           "en": "openGrid Connector: join two openGrid boards",
+          "da": "openGrid Connector: forbind to openGrid-plader",
           "de": "openGrid-Verbinder: zwei openGrid-Boards verbinden"
         },
         "body": {
           "en": "The Wall-System parts have a new openGrid Connector, right after the openGrid Snap. It fits the pockets in the edges of two openGrid boards: its round ends click in behind the humps of the pocket, and the neck in the seam holds the two boards together. One fixed size fits the Full and the Lite board, and it lies flat as it prints.",
+          "da": "Wall-System-delene har nu en ny \"openGrid Connector\", lige efter \"openGrid Snap\". Den passer i lommerne i kanterne af to openGrid-plader: dens runde ender klikker ind bag knollerne i lommen, og halsen i samlingen holder de to plader sammen. Én størrelse passer til \"Fuld\" og \"Lite\", og den printes liggende.",
           "de": "Die Wandsystem-Teile haben einen neuen openGrid-Verbinder, gleich nach dem openGrid-Snap. Er passt in die Taschen an den Rändern zweier openGrid-Boards: Seine runden Enden rasten hinter den Höckern der Tasche ein, und der Hals in der Fuge hält die beiden Boards zusammen. Eine feste Größe passt für das Full- und das Lite-Board, und er liegt beim Drucken flach."
         },
         "guide": {
@@ -77,10 +85,12 @@
         },
         "title": {
           "en": "A brick arch and a capping course for brick walls",
+          "da": "En murstenbue og en murafdækning til murstensvægge",
           "de": "Ein Backsteinbogen und eine Mauerkrone für Ziegelwände"
         },
         "body": {
           "en": "Two new parts in the Brick and town house style. The brick arch (rowlock) puts one to three rings of bricks on edge over a recess, each brick pointing to the arch's centre, with a key brick at the crown. Half the width gives a round arch, less a segmental arch and more a pointed arch, and Add the cutout lays the recess's arched top beside it as a hole. The brick capping course caps the top of a wall: courses laid lengthwise, each offset by half a brick, under a course of bricks on edge.\n\nA brick texture on the wall ends cleanly around both parts.",
+          "da": "Der er nu to nye dele i stilen \"Tegl og byhus\". \"Brick Arch (Rowlock)\" lægger en til tre ringe af sten på højkant over en niche, hvor hver sten peger mod buens midte, med en slusssten i toppen. Den halve bredde giver en rundbue, mindre en flad stikbue, mere en spidsbue, og \"Tilføj udsparingen\" lægger nichens buede top ved siden af som et hul. \"Brick Capping Course\" afdækker toppen af en mur: skifter lagt med længden langs, hvert forskudt en halv sten, under et skifte sten på højkant.\n\nEt murstensmønster på væggen slutter pænt rundt om begge dele.",
           "de": "Zwei neue Teile im Stil „Ziegel und Stadthaus“. Der Backsteinbogen (Rollschicht) legt ein bis drei Ringe hochkant stehender Steine über eine Nische, jeder Stein zeigt zur Bogenmitte, mit einem Schlussstein im Scheitel. Die halbe Breite ergibt einen Rundbogen, weniger einen Segmentbogen und mehr einen Spitzbogen, und „Ausschnitt hinzufügen“ legt die Bogenöffnung der Nische als Loch daneben. Die Mauerkrone schließt eine Mauer oben ab: der Länge nach gelegte Schichten, je um einen halben Stein versetzt, unter einer Schicht hochkant stehender Steine.\n\nEine Ziegeltextur der Wand endet sauber um beide Teile."
         },
         "guide": {
@@ -94,10 +104,12 @@
         },
         "title": {
           "en": "T-Clip seat cuts its own hole",
+          "da": "T-clip-sædet skærer sit eget hul",
           "de": "Der T-Clip-Sitz schneidet sein Loch selbst"
         },
         "body": {
           "en": "The T-Clip seat has a new switch, Cuts its own hole when grouped. Until now the 28.28 mm hole had to be made with a cylinder, grouped with the part, and only then the seat grouped in. Now you group the seat with your part and it cuts the round hole, its slot and its cone itself. Wall of your part tells it how thick your part is, so how far the hole reaches.",
+          "da": "T-clip-sædet har nu en ny kontakt, \"Skærer sit eget hul ved gruppering\". Før skulle det 28,28 mm store hul laves med en cylinder, grupperes med delen, og først derefter grupperes sædet ind. Nu grupperer du sædet med din del, og det skærer det runde hul, sin slids og sin kegle selv. \"Væg på din del\" fortæller det, hvor tyk din del er, og dermed hvor dybt hullet rækker.",
           "de": "Der T-Clip-Sitz hat einen neuen Schalter „Schneidet beim Gruppieren sein Loch selbst“. Bisher musste man das 28,28-mm-Loch mit einem Zylinder machen, ihn mit dem Teil gruppieren und erst dann den Sitz dazugruppieren. Jetzt gruppierst du den Sitz mit deinem Teil, und er schneidet das runde Loch, seinen Schlitz und seinen Kegel selbst. „Wand deines Teils“ sagt ihm, wie dick dein Teil ist und wie weit das Loch also reicht."
         },
         "guide": {
@@ -111,10 +123,12 @@
         },
         "title": {
           "en": "Sector with sides",
+          "da": "Cirkeludsnit med sider",
           "de": "Kreisausschnitt mit Seiten"
         },
         "body": {
           "en": "The Sector has a new Round switch. Switched off, its circles become regular polygons with the number of Sides you set, from 3 to 64: a slice of a hexagon, or a ring segment of an octagon. The cut ends stay straight, and the end rounding rounds the corners where they meet the polygons. A sector you made before stays exactly as it was.",
+          "da": "Cirkeludsnittet har nu en ny kontakt, \"Rund\". Slået fra bliver dens cirkler til regelmæssige polygoner med det antal \"Sider\" du indstiller, fra 3 til 64: et stykke af en sekskant eller et ringstykke af en ottekant. De skårede ender forbliver lige, og \"Afrunding af enderne\" runder de hjørner, hvor de møder polygonerne. Et cirkeludsnit, du har lavet før, bliver præcis, som det var.",
           "de": "Der Kreisausschnitt hat einen neuen Schalter „Rund“. Ausgeschaltet werden seine Kreise zu regelmäßigen Vielecken mit der eingestellten Zahl von Seiten, von 3 bis 64: ein Stück eines Sechsecks oder ein Ringsegment eines Achtecks. Die Schnittenden bleiben gerade, und die Endenrundung rundet die Ecken, wo sie auf die Vielecke treffen. Ein früher gebauter Kreisausschnitt bleibt genau, wie er war."
         },
         "guide": {
@@ -128,10 +142,12 @@
         },
         "title": {
           "en": "Hang a picture frame on the wall",
+          "da": "Hæng en billedramme på væggen",
           "de": "Einen Bilderrahmen an die Wand hängen"
         },
         "body": {
           "en": "The picture frame has a new Hangers setting. Choose Keyhole in the middle or Two keyholes, and keyhole slots are cut into the back of the top bar: a round hole for the head of a nail or screw, and a narrow slot above it that the head slides into. The slots open towards the print bed, so the frame still prints on its back without supports. Where the moulding is too narrow or too low, the panel says there is no room for hangers. Frames you made before keep their body.",
+          "da": "Billedrammen har en ny indstilling \"Ophæng\". Vælg \"Nøglehul i midten\" eller \"To nøglehuller\", og nøglehulsslidser skæres i bagsiden af den øverste liste: et rundt hul til hovedet på et søm eller en skrue, og en smal slids over det, som hovedet glider ind i. Slidserne åbner mod printlejet, så rammen stadig printes på bagsiden uden støtter. Hvor listen er for smal eller for lav, siger panelet, at der ikke er plads til ophæng. Rammer, du lavede før, beholder deres krop.",
           "de": "Der Bilderrahmen hat eine neue Einstellung „Aufhänger“. Wähle „Schlüsselloch in der Mitte“ oder „Zwei Schlüssellöcher“, und in die Rückseite der oberen Leiste werden Schlüssellochschlitze geschnitten: ein rundes Loch für den Kopf eines Nagels oder einer Schraube und darüber ein schmaler Schlitz, in den der Kopf gleitet. Die Schlitze öffnen sich zum Druckbett, sodass der Rahmen weiter auf der Rückseite ohne Stützen gedruckt wird. Wo die Leiste zu schmal oder zu niedrig ist, sagt das Fenster, dass kein Platz für Aufhänger ist. Früher gebaute Rahmen behalten ihren Körper."
         },
         "guide": {
@@ -145,10 +161,12 @@
         },
         "title": {
           "en": "Brick roofs: clean joints, and the joints alone as a part",
+          "da": "Muretage: rene fuger, og kun fugerne som en del",
           "de": "Ziegeldächer: saubere Fugen, und nur die Fugen als Teil"
         },
         "body": {
           "en": "Bricks, timber, stones and the other wall patterns now cut a sloping face cleanly up to about 40 degrees, so a gable roof at 35 degrees gets straight joints instead of teeth. With Pattern as its own part, the part is now the joints alone, even when the bricks lie at slightly different depths, instead of a skin over the whole roof.",
+          "da": "Mursten, bindingsværk, sten og de andre vægmuster skærer nu en skrå flade rent op til omkring 40 grader, så et sadeltag på 35 grader får lige fuger i stedet for tænder. Med \"Mønster som en selvstændig del\" er delen nu kun fugerne, også når murstenene ligger lidt forskelligt dybt, i stedet for en hud over hele taget.",
           "de": "Ziegel, Holz, Steine und die anderen Wandmuster schneiden jetzt eine geneigte Fläche bis etwa 40 Grad sauber, sodass ein Satteldach mit 35 Grad gerade Fugen statt Zacken bekommt. Mit „Muster als eigenes Teil“ besteht das Teil jetzt nur aus den Fugen, auch wenn die Ziegel unterschiedlich tief liegen, statt aus einer Haut über dem ganzen Dach."
         },
         "guide": {
@@ -162,10 +180,12 @@
         },
         "title": {
           "en": "Patties: your own figure, turned, fills the plate again",
+          "da": "Patties: en egen figur, drejet, fylder pladen igen",
           "de": "Patties: die eigene Figur, gedreht, füllt die Platte wieder"
         },
         "body": {
           "en": "A figure of your own for the Patties, a hexagon for instance, turned by 90 degrees or drawn turned, left its rows a whole figure apart. The fit now also tries slightly smaller sizes and takes the one that covers the most of the plate, so the hexagons make a honeycomb again. Figures that already fitted keep their size, and the number across stays as you set it.",
+          "da": "En figur af din egen til Patties, en sekskant eksempelvis, som var drejet 90 grader eller allerede tegnet drejet, efterlod sine rækker en hel figur fra hinanden. Tilpasningen prøver nu også lidt mindre størrelser og tager den, der dækker mest af pladen, så sekskanterne danner en bikube igen. Figurer, der allerede passede, beholder deres størrelse, og antallet pr. række bliver, som du har sat det.",
           "de": "Eine eigene Figur für die Patties, etwa ein Sechseck, die um 90 Grad gedreht oder schon gedreht gezeichnet war, ließ ihre Reihen eine ganze Figur auseinander. Die Anpassung probiert jetzt auch etwas kleinere Größen und nimmt die, die am meisten von der Platte bedeckt, sodass die Sechsecke wieder eine Wabe ergeben. Figuren, die schon passten, behalten ihre Größe, und die Zahl nebeneinander bleibt wie eingestellt."
         },
         "guide": {
@@ -179,10 +199,12 @@
         },
         "title": {
           "en": "Ratchet wheel with saw teeth",
+          "da": "Skraldehjul med savtænder",
           "de": "Sperrrad mit Sägezähnen"
         },
         "body": {
           "en": "Gear now has a Ratchet type: saw teeth with a radial steep flank on one side and a sloped ramp on the other, for use with a pawl. Set the outer diameter, number of teeth, tooth depth as a share of the pitch, direction (clockwise or anticlockwise), and any centre hole or motor-shaft bore.",
+          "da": "Tandhjulet kender nu typen \"Skraldehjul\": savtænder med en radial stejl flanke på den ene side og en skrånende rampe på den anden, til brug sammen med en spærhage. Sæt \"Udvendig diameter\", \"Tænder\", \"Tanddybde\" som en andel af delingen, \"Retning\" (\"Med uret\" eller \"Mod uret\") og eventuelt \"Centerhul\" eller \"Motoraksel\".",
           "de": "Das Zahnrad kennt jetzt die Art Sperrrad: Sägezähne mit einer radialen steilen Flanke und einer flachen Rampe für eine Sperrklinke. Außendurchmesser, Zähnezahl, Zahntiefe als Anteil der Zahnteilung, Richtung (im oder gegen den Uhrzeigersinn) sowie Mittel- oder Motorwellenbohrung lassen sich direkt einstellen."
         },
         "guide": {
@@ -196,10 +218,12 @@
         },
         "title": {
           "en": "Gridfinity: a text of its own on each swappable label",
+          "da": "Gridfinity: en egen tekst på hvert udskifteligt etiket",
           "de": "Gridfinity: ein eigener Text auf jedem austauschbaren Etikett"
         },
         "body": {
           "en": "Select a laid-out label and type in its Text field: the label gets a text of its own, in place of its shelf's, and keeps it when the shelf changes. Duplicate a label a dozen times and give each copy its own text, ready to print; an empty field brings the shelf's text back.\n\nAdd labels leaves the labels with a text of their own where they are and lays the new ones out in front of them.",
+          "da": "Vælg en etiket, der er lagt ud, og skriv i feltet \"Tekst\": etiketten får en tekst af sin egen i stedet for listens, og beholder den, når listen ændres. Duplikér et etiket tolv gange og giv hver kopi sin egen tekst, klar til at printe; et tomt felt bringer listens tekst tilbage.\n\n\"Tilføj etiketter\" lader etiketterne med en tekst af deres egen ligge, hvor de er, og lægger de nye ud foran dem.",
           "de": "Wähle ein angelegtes Etikett aus und tippe bei „Text“ einen Text ein: Das Etikett bekommt einen eigenen Text statt des Textes seiner Leiste und behält ihn, wenn sich die Leiste ändert. Dupliziere ein Etikett zwölfmal und gib jeder Kopie ihren eigenen Text, fertig zum Drucken; ein leeres Feld holt den Text der Leiste zurück.\n\n„Etiketten anlegen“ lässt die Etiketten mit eigenem Text liegen, wo sie sind, und legt die neuen vor ihnen an."
         },
         "guide": {
@@ -213,10 +237,12 @@
         },
         "title": {
           "en": "Gridfinity: a label in a bin's outside wall",
+          "da": "Gridfinity: et etiket i bakkens ydre væg",
           "de": "Gridfinity: ein Etikett außen in der Wand eines Behälters"
         },
         "body": {
           "en": "Switch on Wall label at the front, or at the back, on the left or on the right: the bin gets a pocket in the outside of that wall for a label printed apart, readable from the front also when bins stand stacked on a storage shelf. Slide the label in from above; on stacked bins, lift the bin above to change the label.\n\nThe wall's Text goes on the label, and Add labels lays it out ready to print. The bin keeps its size on the grid and prints without supports.",
+          "da": "Slå \"Vægetiket fortil\" til (eller \"Vægetiket bagtil\", \"Vægetiket til venstre\" eller \"Vægetiket til højre\"): bakken får en lomme i væggens yderside til et etiket, der printes for sig, som kan læses forfra, også når bakkerne står stablede i en opbevaringshylde. Skub etiketten ned fra oven; på stablede bakker løfter du bakken ovenover for at skifte etiketten.\n\nVæggens \"Tekst\" kommer på etiketten, og \"Tilføj etiketter\" lægger den ud klar til at printe. Bakken beholder sin størrelse i gitteret og printes uden støtter.",
           "de": "Schalte „Wandetikett vorne“ ein (oder hinten, links, rechts): Der Behälter bekommt außen in dieser Wand eine Tasche für ein getrennt gedrucktes Etikett, das sich von vorne lesen lässt, auch wenn Behälter gestapelt im Regal stehen. Schieb das Etikett von oben hinein; bei gestapelten Behältern hebst du den oberen ab, um das Etikett zu wechseln.\n\nDer „Text“ der Wand kommt auf das Etikett, und „Etiketten anlegen“ legt es druckfertig an. Der Behälter behält seine Größe im Raster und lässt sich ohne Stützen drucken."
         },
         "guide": {
@@ -230,10 +256,12 @@
         },
         "title": {
           "en": "Type the pivot in straight away",
+          "da": "Skriv rotationspunktet ind med det samme",
           "de": "Den Drehpunkt gleich eintippen"
         },
         "body": {
           "en": "Under Position, a selected body now always shows its pivot's X, Y and Z: its centre, until it has a pivot of its own. Type a number and the pivot goes there, so 0, 0 and 0 turn the body about the middle of the plate, wherever it stands.",
+          "da": "Under \"Position\" viser et valgt legeme nu altid rotationspunktets X, Y og Z: legemets midte, indtil legemet har sit eget rotationspunkt. Skriv et tal, og rotationspunktet kommer derhen, så 0, 0 og 0 drejer legemet om pladens midte, hvor det end står.",
           "de": "Unter Position zeigt ein ausgewählter Körper jetzt immer X, Y und Z seines Drehpunkts: seine Mitte, solange er keinen eigenen hat. Tippe eine Zahl ein, und der Drehpunkt liegt dort, mit 0, 0 und 0 dreht sich der Körper also um die Mitte der Platte, wo er auch steht."
         }
       },
@@ -244,10 +272,12 @@
         },
         "title": {
           "en": "Place a part by its pivot or its file's origin",
+          "da": "Placér en del ved sit rotationspunkt eller filens origo",
           "de": "Ein Teil an seinem Drehpunkt oder am Ursprung seiner Datei platzieren"
         },
         "body": {
           "en": "Under Position, Measured from now also offers Pivot: X, Y and Z show where the body's pivot stands, and a number typed in moves the body so its pivot comes there. A part imported with \"STL, OBJ, 3MF: keep the position from the file\" gets its pivot on the file's origin, so it turns and is placed about the point it was drawn round.",
+          "da": "Under \"Position\" har \"Målt fra\" nu også \"Rotationspunkt\": X, Y og Z viser, hvor legemets rotationspunkt står, og et indtastet tal flytter legemet, så dets rotationspunkt kommer derhen. En del importeret med \"STL, OBJ, 3MF: bevar placeringen fra filen\" får sit rotationspunkt på filens origo, så den drejer og placeres omkring det punkt, den blev tegnet om.",
           "de": "Unter Position gibt es bei Bezug jetzt auch Drehpunkt: X, Y und Z zeigen, wo der Drehpunkt des Körpers steht, und eine eingetippte Zahl verschiebt den Körper so, dass sein Drehpunkt dorthin kommt. Ein Teil, das mit „Lage aus der Datei beibehalten“ importiert wird, bekommt seinen Drehpunkt auf dem Ursprung seiner Datei und dreht sich und steht so um den Punkt, um den es gezeichnet wurde."
         }
       },
@@ -258,10 +288,12 @@
         },
         "title": {
           "en": "Both key ring tabs on one side",
+          "da": "Begge nøgleringsfliger på samme side",
           "de": "Beide Schlüsselringlaschen an einer Seite"
         },
         "body": {
           "en": "A name tag's second key ring can now sit on the same side as the first, for example both on the top: pick the same side for the second hole and the two tabs go to the two ends of that side, so the tag hangs level. The Position along side sliders stop where the tabs would touch.",
+          "da": "Det andet nøgleringshul på et navneskilt kan nu sidde på samme side som det første, for eksempel begge oppe: vælg den samme side til det andet hul, så går de to fliger til hver sin ende af siden, og skiltet hænger lige. Skyderne \"Placering langs siden\" stopper der, hvor fligerne ville røre hinanden.",
           "de": "Der zweite Schlüsselring eines Namensschilds darf jetzt an derselben Seite liegen wie der erste, etwa beide oben: Wähle für das zweite Loch dieselbe Seite, dann rücken die beiden Laschen an die beiden Enden der Seite, und das Schild hängt gerade. Die Regler „Lage an der Seite“ halten an, wo sich die Laschen berühren würden."
         },
         "guide": {
@@ -275,10 +307,12 @@
         },
         "title": {
           "en": "Hollow a whole word set to a height",
+          "da": "Udhul et helt ord, der er sat i højde",
           "de": "Ein ganzes Wort mit eingestellter Höhe aushöhlen"
         },
         "body": {
           "en": "A group of letters you made flat and then set to a greater height, such as a word imported from a DXF and raised to 2 in, can be hollowed again: its letters keep a flat top to leave open, and no longer stop with \"no flat top face\".",
+          "da": "En gruppe bogstaver, du har gjort flade og så sat til en større højde, for eksempel et ord importeret fra en DXF og højet til 2 tommer, kan udhules igen: bogstaverne beholder en flad topflade at lade stå åben, og stopper ikke længere med \"ingen flad topflade\".",
           "de": "Eine Gruppe aus Buchstaben, die du flach gebaut und dann auf eine größere Höhe gestellt hast, etwa ein aus einer DXF importiertes Wort, das auf 2 Zoll hochgezogen wurde, lässt sich wieder aushöhlen: Ihre Buchstaben behalten eine ebene Oberseite zum Öffnen und brechen nicht mehr mit „keine ebene Fläche“ ab."
         }
       },
@@ -289,10 +323,12 @@
         },
         "title": {
           "en": "See the steps of one object",
+          "da": "Se trinene for ét objekt",
           "de": "Die Schritte eines Objekts sehen"
         },
         "body": {
           "en": "Pick an object in the History view and the list of steps can show only its steps: all of them, only its moves and turns, or only its other changes. Each step says what it did to the object: moved, changed, made or deleted.",
+          "da": "Vælg et objekt i historikvisningen, og listen over trin kan nu vise kun dets trin: alle sammen, kun dets flytninger og drejninger, eller kun dets andre ændringer. Hvert trin siger, hvad det gjorde ved objektet: \"flyttet\", \"ændret\", \"oprettet\" eller \"slettet\".",
           "de": "Wähle in der Verlaufsansicht ein Objekt, dann kann die Liste nur seine Schritte zeigen: alle, nur das Verschieben und Drehen oder nur die übrigen Änderungen. Bei jedem Schritt steht, was er mit dem Objekt gemacht hat: verschoben, geändert, angelegt oder gelöscht."
         }
       },
@@ -303,10 +339,12 @@
         },
         "title": {
           "en": "A stand-off plate for the wall strap",
+          "da": "En afstandsplade til vægbøjlen",
           "de": "Eine Abstandsplatte für die Wandschelle"
         },
         "body": {
           "en": "The Pipe clamp's wall strap has a new Stand-off plate switch: a separate plate goes between strap and wall, so the pipe no longer touches the wall. Set the plate thickness; outline and screw holes always follow the strap, also with a single ear or several screws side by side. The plate lies beside the strap, ready to print. Choose screws that much longer.",
+          "da": "Rørbøjlens vægbøjle har nu en ny kontakt \"Afstandsplade\": en separat plade sidder mellem bøjle og væg, så røret ikke længere rører væggen. Sæt \"Pladetykkelse\"; omridset og skruehullerne følger altid bøjlen, også med ét øre eller flere skruer side om side. Pladen ligger ved siden af bøjlen, klar til at printe. Vælg tilsvarende længere skruer.",
           "de": "Die Wandschelle hat einen neuen Schalter Abstandsplatte: Eine eigene Platte kommt zwischen Schelle und Wand, damit das Rohr die Wand nicht mehr berührt. Die Plattendicke lässt sich einstellen; Umriss und Schraubenlöcher folgen immer der Schelle, auch mit nur einem Ohr oder mehreren Schrauben nebeneinander. Die Platte liegt druckfertig neben der Schelle. Nimm entsprechend längere Schrauben."
         },
         "guide": {
@@ -320,10 +358,12 @@
         },
         "title": {
           "en": "Flexible slots for a clamp on a large pipe",
+          "da": "Fleksible slidser til en bøjle på et stort rør",
           "de": "Flexible Schlitze für eine Schelle auf einem dicken Rohr"
         },
         "body": {
           "en": "The Pipe clamp has a new Flexible slots switch: narrow grooves are cut into the bore along the whole width, so the ring bends instead of being stressed when you push it over a large pipe. Set the slot width, the spacing between the slots and their depth; the outer wall always keeps at least 1.2 mm. It works for the one-piece clamp, the two halves and the wall strap.",
+          "da": "Rørbøjlen har en ny kontakt \"Fleksible slidser\": smalle slidser skæres i hele hullets bredde, så ringen bøjer i stedet for at blive belastet, når du trækker den over et stort rør. Sæt \"Slidsebredde\", \"Afstand mellem slidser\" og \"Slidsedybde\"; ydervæggen beholder altid mindst 1,2 mm. Det virker for bøjlen i ét stykke, for de to halvdele og for vægbøjlen.",
           "de": "Die Rohrschelle hat einen neuen Schalter Flexible Schlitze: Über die ganze Breite werden schmale Schlitze in die Bohrung geschnitten, damit sich der Ring beim Überstreifen über ein dickes Rohr biegt, statt belastet zu werden. Schlitzbreite, Abstand und Tiefe lassen sich einstellen; die Außenwand behält immer mindestens 1,2 mm. Es geht bei der einteiligen Schelle, den zwei Hälften und der Wandlasche."
         },
         "guide": {
