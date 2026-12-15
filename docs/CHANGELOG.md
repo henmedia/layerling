@@ -48,6 +48,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **Whole-project check, third pass, part 4 (interface translations):** The notices after centring several objects and after picking several faces with a face tool use the right plural in languages with more than one (Russian, Polish, Czech, Arabic and others). The French notice after restoring custom shapes no longer writes plurals with (s). A browser that reports an empty language list but a language of its own now opens in that language instead of English.
+
 - **Whole-project check, third pass, part 5 (guide and docs):** The German guide describes the sector's straight-sided mode, the FAQ answer on split connectors says in all 27 languages that a dovetail swaps the halves by itself where needed, and the German What's-new card quotes the hollowing message as German users see it.
 
 - **Whole-project check, third pass, part 3 (MCP bridge):** The `settings` read back from a picture frame whose hangers have no room can be sent back unchanged instead of failing on an unknown setting. `layerling_save_custom_shape` refuses empty, broken or unknown `ids` instead of quietly saving the selection or leaving parts out, and `layerling_update_object` refuses a malformed `rotationPivot` instead of ignoring it with ok. A section SVG exported right after `layerling_rename_project` carries the new name.
