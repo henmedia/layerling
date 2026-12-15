@@ -109,22 +109,36 @@ export function MagnetPocketPanel({
     return (Math.round(display * factor) / factor).toLocaleString(numberLocale(), { maximumFractionDigits: decimals });
   };
   const focusedRef = useRef<"x" | "y" | "diameter" | "height" | "gap" | null>(null);
+  const entryValueRef = useRef<number | null>(null);
   const [xText, setXText] = useState("");
   const [yText, setYText] = useState("");
   const [diameterText, setDiameterText] = useState(millimetres(spec.diameter));
   const [heightText, setHeightText] = useState(millimetres(spec.height));
   const [gapText, setGapText] = useState(millimetres(spec.gap));
   useEffect(() => {
-    if (busy) focusedRef.current = null;
-    else if ((!ready || !coordinates) && (focusedRef.current === "x" || focusedRef.current === "y")) focusedRef.current = null;
+    if (busy) {
+      focusedRef.current = null;
+      entryValueRef.current = null;
+    } else if ((!ready || !coordinates) && (focusedRef.current === "x" || focusedRef.current === "y")) {
+      focusedRef.current = null;
+      entryValueRef.current = null;
+    }
   }, [busy, ready, coordinates]);
   useEffect(() => { if (focusedRef.current !== "x") setXText(coordinates ? formatCoordinate(coordinates.x) : ""); }, [coordinates?.x, ready, unit.label, unit.millimetersPerUnit]);
   useEffect(() => { if (focusedRef.current !== "y") setYText(coordinates ? formatCoordinate(coordinates.y) : ""); }, [coordinates?.y, ready, unit.label, unit.millimetersPerUnit]);
   useEffect(() => { if (focusedRef.current !== "diameter") setDiameterText(millimetres(spec.diameter)); }, [spec.diameter]);
   useEffect(() => { if (focusedRef.current !== "height") setHeightText(millimetres(spec.height)); }, [spec.height]);
   useEffect(() => { if (focusedRef.current !== "gap") setGapText(millimetres(spec.gap)); }, [spec.gap]);
+  const focusField = (field: "x" | "y" | "diameter" | "height" | "gap") => {
+    focusedRef.current = field;
+    if (field === "x") entryValueRef.current = coordinates ? coordinates.x : null;
+    else if (field === "y") entryValueRef.current = coordinates ? coordinates.y : null;
+    else entryValueRef.current = spec[field];
+  };
   const blurField = (field: "x" | "y" | "diameter" | "height" | "gap") => {
-    if (focusedRef.current === field) focusedRef.current = null;
+    if (focusedRef.current !== field) return;
+    focusedRef.current = null;
+    entryValueRef.current = null;
     if (field === "x") setXText(coordinates ? formatCoordinate(coordinates.x) : "");
     else if (field === "y") setYText(coordinates ? formatCoordinate(coordinates.y) : "");
     else if (field === "diameter") setDiameterText(millimetres(spec.diameter));
@@ -137,7 +151,25 @@ export function MagnetPocketPanel({
       event.preventDefault();
       event.stopPropagation();
       markEscapeHandled(event.nativeEvent);
-      blurField(field);
+      const saved = entryValueRef.current;
+      focusedRef.current = null;
+      entryValueRef.current = null;
+      if (field === "x" || field === "y") {
+        const value = saved ?? (coordinates ? coordinates[field] : null);
+        if (field === "x") setXText(value !== null ? formatCoordinate(value) : "");
+        else setYText(value !== null ? formatCoordinate(value) : "");
+        if (coordinates && saved !== null && coordinates[field] !== saved) {
+          onCoordinates(field === "x" ? saved : coordinates.x, field === "y" ? saved : coordinates.y);
+        }
+      } else {
+        const value = saved ?? spec[field];
+        if (field === "diameter") setDiameterText(millimetres(value));
+        else if (field === "height") setHeightText(millimetres(value));
+        else setGapText(millimetres(value));
+        if (saved !== null && spec[field] !== saved) {
+          onSpec({ ...spec, [field]: saved });
+        }
+      }
       event.currentTarget.blur();
     } else if (event.key === "Enter") {
       event.preventDefault();
@@ -234,17 +266,17 @@ export function MagnetPocketPanel({
         <div className="shell-opening-options">
           <label>
             <span>{t("magnetPocket.diameter")}</span>
-            <input type="text" inputMode="decimal" aria-label={t("magnetPocket.diameter")} value={diameterText} disabled={busy} onFocus={() => { focusedRef.current = "diameter"; }} onBlur={() => blurField("diameter")} onKeyDown={(event) => onFieldKeyDown("diameter", event)} onChange={(event) => changeMeasure("diameter", event.target.value, setDiameterText)} />
+            <input type="text" inputMode="decimal" aria-label={t("magnetPocket.diameter")} value={diameterText} disabled={busy} onFocus={() => focusField("diameter")} onBlur={() => blurField("diameter")} onKeyDown={(event) => onFieldKeyDown("diameter", event)} onChange={(event) => changeMeasure("diameter", event.target.value, setDiameterText)} />
           </label>
           <label>
             <span>{t("magnetPocket.height")}</span>
-            <input type="text" inputMode="decimal" aria-label={t("magnetPocket.height")} value={heightText} disabled={busy} onFocus={() => { focusedRef.current = "height"; }} onBlur={() => blurField("height")} onKeyDown={(event) => onFieldKeyDown("height", event)} onChange={(event) => changeMeasure("height", event.target.value, setHeightText)} />
+            <input type="text" inputMode="decimal" aria-label={t("magnetPocket.height")} value={heightText} disabled={busy} onFocus={() => focusField("height")} onBlur={() => blurField("height")} onKeyDown={(event) => onFieldKeyDown("height", event)} onChange={(event) => changeMeasure("height", event.target.value, setHeightText)} />
           </label>
         </div>
       </div>
       <label className="edge-modifier-field">
         <span>{t("magnetPocket.gap")}</span>
-        <input type="text" inputMode="decimal" value={gapText} disabled={busy} onFocus={() => { focusedRef.current = "gap"; }} onBlur={() => blurField("gap")} onKeyDown={(event) => onFieldKeyDown("gap", event)} onChange={(event) => changeMeasure("gap", event.target.value, setGapText)} />
+        <input type="text" inputMode="decimal" value={gapText} disabled={busy} onFocus={() => focusField("gap")} onBlur={() => blurField("gap")} onKeyDown={(event) => onFieldKeyDown("gap", event)} onChange={(event) => changeMeasure("gap", event.target.value, setGapText)} />
       </label>
       <label className="edge-modifier-check" title={t("magnetPocket.wellHint")}>
         <input type="checkbox" checked={spec.well} disabled={busy} onChange={(event) => onSpec({ ...spec, well: event.currentTarget.checked })} />
@@ -267,11 +299,11 @@ export function MagnetPocketPanel({
               <div className="shell-opening-options">
                 <label>
                   <span>X ({unit.label})</span>
-                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionX")} value={xText} disabled={busy} onFocus={() => { focusedRef.current = "x"; }} onBlur={() => blurField("x")} onKeyDown={(event) => onFieldKeyDown("x", event)} onChange={(event) => changeCoordinate("x", event.target.value)} />
+                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionX")} value={xText} disabled={busy} onFocus={() => focusField("x")} onBlur={() => blurField("x")} onKeyDown={(event) => onFieldKeyDown("x", event)} onChange={(event) => changeCoordinate("x", event.target.value)} />
                 </label>
                 <label>
                   <span>Y ({unit.label})</span>
-                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} value={yText} disabled={busy} onFocus={() => { focusedRef.current = "y"; }} onBlur={() => blurField("y")} onKeyDown={(event) => onFieldKeyDown("y", event)} onChange={(event) => changeCoordinate("y", event.target.value)} />
+                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} value={yText} disabled={busy} onFocus={() => focusField("y")} onBlur={() => blurField("y")} onKeyDown={(event) => onFieldKeyDown("y", event)} onChange={(event) => changeCoordinate("y", event.target.value)} />
                 </label>
               </div>
               <span>{t("threadInsert.positionHint")}</span>

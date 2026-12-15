@@ -90,16 +90,30 @@ export function ThreadInsertPanel({
     return (Math.round(display * factor) / factor).toLocaleString(numberLocale(), { maximumFractionDigits: decimals });
   };
   const focusedRef = useRef<"x" | "y" | null>(null);
+  const entryCoordinateRef = useRef<number | null>(null);
+  const entryCustomRef = useRef<string | null>(null);
   const [xText, setXText] = useState("");
   const [yText, setYText] = useState("");
   useEffect(() => {
-    if (busy) focusedRef.current = null;
-    else if ((!ready || !coordinates) && (focusedRef.current === "x" || focusedRef.current === "y")) focusedRef.current = null;
+    if (busy) {
+      focusedRef.current = null;
+      entryCoordinateRef.current = null;
+      entryCustomRef.current = null;
+    } else if ((!ready || !coordinates) && (focusedRef.current === "x" || focusedRef.current === "y")) {
+      focusedRef.current = null;
+      entryCoordinateRef.current = null;
+    }
   }, [busy, ready, coordinates]);
   useEffect(() => { if (focusedRef.current !== "x") setXText(coordinates ? formatCoordinate(coordinates.x) : ""); }, [coordinates?.x, ready, unit.label, unit.millimetersPerUnit]);
   useEffect(() => { if (focusedRef.current !== "y") setYText(coordinates ? formatCoordinate(coordinates.y) : ""); }, [coordinates?.y, ready, unit.label, unit.millimetersPerUnit]);
+  const focusCoordinate = (axis: "x" | "y") => {
+    focusedRef.current = axis;
+    entryCoordinateRef.current = coordinates ? coordinates[axis] : null;
+  };
   const blurCoordinate = (axis: "x" | "y") => {
-    if (focusedRef.current === axis) focusedRef.current = null;
+    if (focusedRef.current !== axis) return;
+    focusedRef.current = null;
+    entryCoordinateRef.current = null;
     if (axis === "x") setXText(coordinates ? formatCoordinate(coordinates.x) : "");
     else setYText(coordinates ? formatCoordinate(coordinates.y) : "");
   };
@@ -109,7 +123,33 @@ export function ThreadInsertPanel({
       event.preventDefault();
       event.stopPropagation();
       markEscapeHandled(event.nativeEvent);
-      blurCoordinate(axis);
+      const saved = entryCoordinateRef.current;
+      focusedRef.current = null;
+      entryCoordinateRef.current = null;
+      const value = saved ?? (coordinates ? coordinates[axis] : null);
+      if (axis === "x") setXText(value !== null ? formatCoordinate(value) : "");
+      else setYText(value !== null ? formatCoordinate(value) : "");
+      if (coordinates && saved !== null && coordinates[axis] !== saved) {
+        onCoordinates(axis === "x" ? saved : coordinates.x, axis === "y" ? saved : coordinates.y);
+      }
+      event.currentTarget.blur();
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      event.currentTarget.blur();
+    }
+  };
+  const onCustomKeyDown = (field: "diameter" | "length", event: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      markEscapeHandled(event.nativeEvent);
+      const saved = entryCustomRef.current;
+      entryCustomRef.current = null;
+      if (saved !== null) {
+        if (field === "diameter" && customDiameter !== saved) onCustomDiameter(saved);
+        else if (field === "length" && customLength !== saved) onCustomLength(saved);
+      }
       event.currentTarget.blur();
     } else if (event.key === "Enter") {
       event.preventDefault();
@@ -181,11 +221,11 @@ export function ThreadInsertPanel({
         <>
           <label className="edge-modifier-field">
             <span>{t("threadInsert.customDiameter")}</span>
-            <input type="text" inputMode="decimal" value={customDiameter} disabled={busy} onChange={(event) => onCustomDiameter(event.target.value)} />
+            <input type="text" inputMode="decimal" value={customDiameter} disabled={busy} onFocus={() => { entryCustomRef.current = customDiameter; }} onBlur={() => { entryCustomRef.current = null; }} onKeyDown={(event) => onCustomKeyDown("diameter", event)} onChange={(event) => onCustomDiameter(event.target.value)} />
           </label>
           <label className="edge-modifier-field">
             <span>{t("threadInsert.customLength")}</span>
-            <input type="text" inputMode="decimal" value={customLength} disabled={busy} onChange={(event) => onCustomLength(event.target.value)} />
+            <input type="text" inputMode="decimal" value={customLength} disabled={busy} onFocus={() => { entryCustomRef.current = customLength; }} onBlur={() => { entryCustomRef.current = null; }} onKeyDown={(event) => onCustomKeyDown("length", event)} onChange={(event) => onCustomLength(event.target.value)} />
           </label>
         </>
       ) : null}
@@ -203,11 +243,11 @@ export function ThreadInsertPanel({
               <div className="shell-opening-options">
                 <label>
                   <span>X ({unit.label})</span>
-                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionX")} value={xText} disabled={busy} onFocus={() => { focusedRef.current = "x"; }} onBlur={() => blurCoordinate("x")} onKeyDown={(event) => onCoordinateKeyDown("x", event)} onChange={(event) => changeCoordinate("x", event.target.value)} />
+                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionX")} value={xText} disabled={busy} onFocus={() => focusCoordinate("x")} onBlur={() => blurCoordinate("x")} onKeyDown={(event) => onCoordinateKeyDown("x", event)} onChange={(event) => changeCoordinate("x", event.target.value)} />
                 </label>
                 <label>
                   <span>Y ({unit.label})</span>
-                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} value={yText} disabled={busy} onFocus={() => { focusedRef.current = "y"; }} onBlur={() => blurCoordinate("y")} onKeyDown={(event) => onCoordinateKeyDown("y", event)} onChange={(event) => changeCoordinate("y", event.target.value)} />
+                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} value={yText} disabled={busy} onFocus={() => focusCoordinate("y")} onBlur={() => blurCoordinate("y")} onKeyDown={(event) => onCoordinateKeyDown("y", event)} onChange={(event) => changeCoordinate("y", event.target.value)} />
                 </label>
               </div>
               <span>{t("threadInsert.positionHint")}</span>
