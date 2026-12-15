@@ -919,7 +919,7 @@ function onMeshGrid(runtime: ManifoldToplevel, solid: ManifoldSolid | null, crea
   return snapped.status() === "NoError" && snapped.numTri() > 0 ? snapped : solid;
 }
 
-export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[], useBoxPrimitive = false, normalize = true) {
+export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[], useBoxPrimitive = false) {
   if (useBoxPrimitive && isAxisAlignedBoxCutter(shape)) {
     return onMeshGrid(runtime, primitiveManifoldForShape(runtime, shape, created) ?? boxBoundsToManifold(runtime, meshAabb(shape), created), created);
   }
@@ -932,7 +932,7 @@ export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: Workplane
   const solid = manifoldFromMeshData(runtime, meshForShape(shape));
   // Listed before it is checked: a solid that did not close is the caller's to report and `created`'s to free.
   created.push(solid);
-  if (solid.status() !== "NoError" || !normalize) return solid;
+  if (solid.status() !== "NoError") return solid;
   // A group of solids is the loose pile of its parts' surfaces, and parts that
   // overlap or lie on top of one another (a frame whose posts stand in its
   // rails) are several shells in one mesh. A cut through such a pile comes out
@@ -1003,7 +1003,7 @@ type SplitPlaneArgs = Pick<ModelSplitPlane, "axis" | "normal" | "position"> & { 
  */
 async function splitShapeHalves(shape: WorkplaneShape, plane: SplitPlaneArgs, created: ManifoldSolid[]) {
   const runtime = await getManifoldRuntime();
-  let solid = shapeToManifoldSolid(runtime, shape, created, false, false);
+  let solid = shapeToManifoldSolid(runtime, shape, created);
   if (!solid || solid.status() !== "NoError" || solid.numTri() < 1) {
     return { error: openHolesError() ?? t("split.error.notClosed", { status: solid?.status() ?? "empty" }) };
   }
@@ -5036,7 +5036,7 @@ export async function splitShapeIntoHeightBands(shape: WorkplaneShape, plan: Hei
   try {
     if (!plan.changes.length) return plan.startColor ? [{ ...shape, color: plan.startColor }] : null;
     const runtime = await getManifoldRuntime();
-    const built = shapeToManifoldSolid(runtime, shape, created, false, false);
+    const built = shapeToManifoldSolid(runtime, shape, created);
     if (!built || built.status() !== "NoError" || built.numTri() < 1) return null;
     created.push(built);
     const normalized = unionSplitManifoldComponents(runtime, built);
