@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARRAY_AUTO_GROUP_ABOVE, arrayFitGap, arrayFitShift, arrayFitStep, arrayGridSize, arrayGroupsCopies, arrayPieceCount, arrayWithFit, circleStepDegrees, clampArrayCount, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing } from "@/lib/shapeArray";
+import { ARRAY_AUTO_GROUP_ABOVE, arrayFitGap, arrayFitShift, arrayFitStep, arrayGridSize, arrayGroupsCopies, arrayLayerCount, arrayLayerLifts, arrayPieceCount, arrayWithFit, circleStepDegrees, clampArrayCount, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing } from "@/lib/shapeArray";
 
 describe("shape arrays", () => {
   it("lays a grid of columns along X and rows along Y (#1227)", () => {
@@ -120,5 +120,34 @@ describe("shape arrays", () => {
     expect(arrayWithFit({ ...base, fit: null }, pieces, body)).toMatchObject({ spacingX: 7, spacingY: 3, spacingZ: 1 });
     expect(arrayWithFit({ ...base, fit: { axis: "x", bodyId: "b" } }, pieces, null)).toMatchObject({ spacingX: 7 });
     expect(arrayWithFit({ ...base, mode: "circle", fit: { axis: "x", bodyId: "b" } }, pieces, body)).toMatchObject({ spacingX: 7 });
+  });
+});
+
+// Discussion #2740: a grid and a circle in layers one above the other.
+describe("pattern layers", () => {
+  it("count the layers for a grid and a circle, and leave a row alone", () => {
+    expect(arrayLayerCount({ mode: "grid", count: 4, rows: 4, layers: 3 })).toBe(3);
+    expect(arrayPieceCount({ mode: "grid", count: 4, rows: 4, layers: 3 })).toBe(48);
+    expect(arrayPieceCount({ mode: "circle", count: 6, layers: 4 })).toBe(24);
+    expect(arrayLayerCount({ mode: "row", count: 5, layers: 3 })).toBe(1);
+    expect(arrayPieceCount({ mode: "row", count: 5, layers: 3 })).toBe(5);
+  });
+
+  it("is one layer when none is asked for or the number is no number", () => {
+    expect(arrayLayerCount({ mode: "grid", count: 3, rows: 3 })).toBe(1);
+    expect(arrayLayerCount({ mode: "circle", count: 3, layers: Number.NaN })).toBe(1);
+    expect(arrayLayerCount({ mode: "circle", count: 3, layers: 0 })).toBe(1);
+  });
+
+  it("cuts the layers back so the pieces stay within 100", () => {
+    expect(arrayLayerCount({ mode: "grid", count: 10, rows: 5, layers: 9 })).toBe(2);
+    expect(arrayPieceCount({ mode: "grid", count: 10, rows: 5, layers: 9 })).toBe(100);
+    expect(arrayLayerCount({ mode: "circle", count: 100, layers: 5 })).toBe(1);
+  });
+
+  it("lifts each layer by the spacing, downwards when it is negative", () => {
+    expect(arrayLayerLifts({ mode: "grid", count: 2, rows: 2, layers: 3, layerSpacing: 12 })).toEqual([0, 12, 24]);
+    expect(arrayLayerLifts({ mode: "circle", count: 4, layers: 2, layerSpacing: -5 })).toEqual([0, -5]);
+    expect(arrayLayerLifts({ mode: "grid", count: 2, rows: 2 })).toEqual([0]);
   });
 });

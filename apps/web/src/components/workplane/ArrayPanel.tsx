@@ -6,7 +6,7 @@ import { Check, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
-import { ARRAY_MAX_COUNT, ARRAY_MIN_COUNT, arrayGridSize, arrayGroupsCopies, type ArrayMode, type ArraySettings } from "@/lib/shapeArray";
+import { ARRAY_MAX_COUNT, ARRAY_MIN_COUNT, arrayGridSize, arrayGroupsCopies, arrayLayerCount, clampArrayCount, type ArrayMode, type ArraySettings } from "@/lib/shapeArray";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 const ARRAY_MODES: readonly ArrayMode[] = ["row", "grid", "circle"];
@@ -77,6 +77,34 @@ export function ArrayPanel({
   const centerXRange = arrayCenterRange(centerX, workspace.width);
   const centerYRange = arrayCenterRange(centerY, workspace.depth);
   const grid = settings.mode === "grid" ? arrayGridSize(settings) : null;
+  // Layers one above the other for a grid and a circle (#2740): as many as the pattern's piece limit leaves room for.
+  const perLayer = grid ? grid.columns * grid.rows : clampArrayCount(settings.count);
+  const layers = arrayLayerCount(settings);
+  const layerSliders = (
+    <>
+      <EdgeModifierSlider
+        label={t("array.layers")}
+        value={layers}
+        min={1}
+        max={Math.max(2, Math.floor(ARRAY_MAX_COUNT / perLayer))}
+        step={1}
+        workspace={workspace}
+        onChange={(value) => onChange({ layers: Math.round(value) })}
+      />
+      {layers > 1 ? (
+        <EdgeModifierSlider
+          label={t("array.layerSpacing")}
+          value={settings.layerSpacing ?? 0}
+          min={-MAX_SPACING}
+          max={MAX_SPACING}
+          step={0.5}
+          workspace={workspace}
+          length
+          onChange={(value) => onChange({ layerSpacing: value })}
+        />
+      ) : null}
+    </>
+  );
   const help = settings.mode === "row" ? "array.helpRow" : grid ? "array.helpGrid" : pivotSet ? "array.helpCirclePivot" : "array.helpCircle";
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel array-panel" ariaLabel={title}>
@@ -172,8 +200,11 @@ export function ArrayPanel({
             length
             onChange={(value) => onChange({ rowSpacing: value })}
           />
+          {layerSliders}
           <span className="shell-openings-summary">
-            {t(grid.capped ? "array.gridCapped" : "array.gridTotal", { columns: grid.columns, rows: grid.rows, count: grid.columns * grid.rows, max: ARRAY_MAX_COUNT })}
+            {layers > 1
+              ? t("array.gridTotalLayers", { columns: grid.columns, rows: grid.rows, layers, count: grid.columns * grid.rows * layers })
+              : t(grid.capped ? "array.gridCapped" : "array.gridTotal", { columns: grid.columns, rows: grid.rows, count: grid.columns * grid.rows, max: ARRAY_MAX_COUNT })}
           </span>
         </>
       ) : settings.mode === "row" ? (
@@ -267,6 +298,7 @@ export function ArrayPanel({
             length
             onChange={(value) => onChange({ radiusChange: value })}
           />
+          {layerSliders}
           <EdgeModifierSlider
             label={t("array.centerX")}
             value={centerX}

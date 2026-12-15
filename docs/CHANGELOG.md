@@ -14,6 +14,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Reference image calibration in the workspace unit (Discussion #2739, blinkenmln):** Calibrating a reference image in the 3D workspace always asked for the real distance in millimetres and showed the measured distance in millimetres, also with the workspace set to inches. The label, the field's start value, the measured distance and what you type now all use the workspace unit, as the sketch editor already did.
 
+- **Pattern: layers one above the other for a grid and a circle (Discussion #2740, drakinfire):** A grid had columns and rows but no height, and a circle could only climb as a screw, so a lattice of cubes or a stack of rings had to be built layer by layer. Both now have **Layers along Z** (the original's layer included) and **Layer spacing Z (height)**, which starts at the height of the pieces plus 5 mm of air; a negative spacing builds downwards. All layers together stay within the 100 pieces a pattern may have, and past that the layers are cut back. The MCP tool `layerling_array_objects` takes `layers` and `layerSpacing`. The guide's Pattern chapter says so in every language. Tests in `shapeArray.test.ts`.
+
 ### Under the hood
 
 - **CAD kernel occt-wasm 5.27.1 (from 5.27.0).** Bug fixes in the kernel. A box rounded outside by exactly the wall, hollowed, now takes an own floor, dividers and a shelf ledge, which no boolean did before; the test that expected the refusal now checks the result.

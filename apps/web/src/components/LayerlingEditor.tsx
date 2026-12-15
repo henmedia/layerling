@@ -184,7 +184,7 @@ import { DEFAULT_SHELL_SHELF_HEIGHT, DEFAULT_SHELL_SHELF_SPACING, clampShellShel
 import { loftShellCavity } from "@/lib/loftShellCavity";
 import { SHELL_SIDES, shellMaxThickness, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
 import { createLatestJobRunner, shellPreviewKey } from "@/lib/shellPreview";
-import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayWithFit, circleStepDegrees, clampArrayCount, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
+import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerLifts, arrayWithFit, circleStepDegrees, clampArrayCount, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
 import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateRowsZ, platesLieAlike, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
@@ -2237,17 +2237,25 @@ function arraySettingsResolved(settings: ArraySettings, sources: WorkplaneShape[
 function arrayCopies(sources: WorkplaneShape[], settings: ArraySettings): WorkplaneShape[] {
   if (settings.mode === "grid") {
     // Each repeat copied as one set, so a lid, insert or rib repeated with its body is that copy's (Antigravity round 29).
-    return gridOffsets(settings).flatMap(({ dx, dz }) => cloneWorkplaneShapesWithFreshIds(sources, "copy")
-      .map((clone) => ({ ...clone, x: clone.x + dx, z: clone.z + dz })));
+    // Layers one above the other (#2740): the whole grid again, lifted; the first layer is the plain grid.
+    const cells = [{ dx: 0, dz: 0 }, ...gridOffsets(settings)];
+    return arrayLayerLifts(settings).flatMap((lift, layer) => cells.flatMap(({ dx, dz }, cell) => (layer === 0 && cell === 0 ? [] : cloneWorkplaneShapesWithFreshIds(sources, "copy")
+      .map((clone) => ({ ...clone, x: clone.x + dx, z: clone.z + dz, elevation: lift ? (clone.elevation ?? 0) + lift : clone.elevation })))));
   }
   const count = clampArrayCount(settings.count);
   const step = circleStepDegrees(count, settings.angle);
   const center = { x: settings.centerX, y: settings.centerY };
   const copies: WorkplaneShape[] = [];
-  for (let index = 1; index < count; index += 1) {
+  // A circle in layers (#2740): the ring again above itself, so index 0 of a later layer is the original's place, lifted.
+  const lifts = settings.mode === "circle" ? arrayLayerLifts(settings) : [0];
+  for (const [layer, lift] of lifts.entries()) for (let index = layer === 0 ? 1 : 0; index < count; index += 1) {
     const clones = cloneWorkplaneShapesWithFreshIds(sources, "copy");
     sources.forEach((_source, at) => {
       const clone = clones[at]!;
+      if (index === 0) {
+        copies.push({ ...clone, elevation: (clone.elevation ?? 0) + lift });
+        return;
+      }
       if (settings.mode === "row") {
         const { dx, dy, dz } = rowOffset(settings, index);
         copies.push({ ...clone, x: clone.x + dx, z: clone.z + dz, elevation: (clone.elevation ?? 0) + dy });
@@ -2256,7 +2264,7 @@ function arrayCopies(sources: WorkplaneShape[], settings: ArraySettings): Workpl
       const degrees = step * index;
       // A rise lifts every copy a little more; a radius change moves it along its
       // line from the centre - together they make a screw or a spiral.
-      const rise = (settings.rise ?? 0) * index;
+      const rise = (settings.rise ?? 0) * index + lift;
       const radiusChange = (settings.radiusChange ?? 0) * index;
       if (!settings.rotateCopies) {
         const turned = rotateAroundVertical(clone, center, degrees);
@@ -5822,6 +5830,9 @@ export function LayerlingEditor({
       // A grid's rows likewise, front to back (#1227).
       rows: 3,
       rowSpacing: Math.round((bounds.maxZ - bounds.minZ + 5) * 2) / 2,
+      // A grid's or circle's layers likewise, one above the other (#2740).
+      layers: 1,
+      layerSpacing: Math.round((bounds.maxY - bounds.minY + 5) * 2) / 2,
       angle: 360,
       // Without a pivot, the middle of the plate the selection stands on (plate 2 and on, too).
       centerX: activeRotationPivot ? activeRotationPivot.x : plateCenterX(workspaceSettingsRef.current, plateOfShapes(workspaceSettingsRef.current, selectedShapes)),
@@ -23785,6 +23796,8 @@ export function LayerlingEditor({
           mode,
           count: grid ? mcpNumber(params.count, 1) : clampArrayCount(mcpNumber(params.count, 2)),
           ...(grid ? { rows: mcpNumber(params.rows, 1), rowSpacing: mcpNumber(params.spacingY, bounds.maxZ - bounds.minZ + 5) } : {}),
+          // Layers one above the other (#2740), for a grid and a circle.
+          ...(mode !== "row" ? { layers: Math.max(1, Math.round(mcpNumber(params.layers, 1))), layerSpacing: mcpNumber(params.layerSpacing, bounds.maxY - bounds.minY + 5) } : {}),
           ...spacings,
           angle: mcpNumber(params.angle, 360),
           centerX: mcpNumber(params.centerX, 0),

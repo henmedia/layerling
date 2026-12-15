@@ -2128,6 +2128,8 @@ export const tools = [
         spacingX: { type: "number", description: "Row: step along X in millimetres per copy. With spacingY / spacingZ the row runs along several axes at once. Grid: from column to column." },
         spacingY: { type: "number", description: "Row: step along Y (towards the back) in millimetres per copy. Grid: from row to row." },
         spacingZ: { type: "number", description: "Row: step along Z (up) in millimetres per copy." },
+        layers: { type: "number", description: "Grid and circle: the whole pattern repeated in layers one above the other, the original's layer included, default 1. Together with the pieces of one layer at most 100; past that the layers are cut back." },
+        layerSpacing: { type: "number", description: "Grid and circle with layers: height from layer to layer in millimetres (negative runs downwards); left out, the height of the pieces plus 5 mm of air." },
         angle: { type: "number", description: "Circle: total angle in degrees, default 360." },
         centerX: { type: "number", description: "Circle: centre X in millimetres, default 0." },
         centerY: { type: "number", description: "Circle: centre Y in millimetres (towards the back), default 0." },

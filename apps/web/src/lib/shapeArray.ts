@@ -21,6 +21,12 @@ export type ArraySettings = {
    * would turn the row diagonal after a look at the grid.
    */
   rowSpacing?: number;
+  /**
+   * Grid and circle (#2740): the whole pattern repeated in layers one above the other, the original's layer included;
+   * `layerSpacing` is the height from layer to layer, negative runs downwards. A row has Z spacing of its own.
+   */
+  layers?: number;
+  layerSpacing?: number;
   /** Row: centre to centre along X, Y and Z (up) at once; negative runs the other way. */
   spacingX: number;
   spacingY: number;
@@ -85,10 +91,28 @@ export function arrayGroupsCopies(settings: Pick<ArraySettings, "count" | "group
 }
 
 /** How many pieces the pattern makes, the original included: a grid's columns times its rows, else the count. */
-export function arrayPieceCount(settings: Pick<ArraySettings, "count"> & Partial<Pick<ArraySettings, "mode" | "rows">>) {
-  if (settings.mode !== "grid") return settings.count;
+export function arrayPieceCount(settings: Pick<ArraySettings, "count"> & Partial<Pick<ArraySettings, "mode" | "rows" | "layers">>) {
+  if (settings.mode === "row") return settings.count;
+  if (settings.mode !== "grid") return settings.count * arrayLayerCount(settings);
   const { columns, rows } = arrayGridSize(settings);
-  return columns * rows;
+  return columns * rows * arrayLayerCount(settings);
+}
+
+/**
+ * The layers of a grid or circle pattern (#2740), at least 1 and together with the pieces of one layer at most
+ * ARRAY_MAX_COUNT, as many as a row may have: past that the layers are cut back. A row has none.
+ */
+export function arrayLayerCount(settings: Pick<ArraySettings, "count"> & Partial<Pick<ArraySettings, "mode" | "rows" | "layers">>) {
+  if (settings.mode === "row") return 1;
+  const asked = Number.isFinite(settings.layers) ? Math.max(1, Math.round(settings.layers as number)) : 1;
+  const perLayer = settings.mode === "grid" ? (({ columns, rows }) => columns * rows)(arrayGridSize(settings)) : clampArrayCount(settings.count);
+  return Math.min(asked, Math.max(1, Math.floor(ARRAY_MAX_COUNT / perLayer)));
+}
+
+/** The height each layer stands above the first, the first at 0. */
+export function arrayLayerLifts(settings: Pick<ArraySettings, "count"> & Partial<Pick<ArraySettings, "mode" | "rows" | "layers" | "layerSpacing">>) {
+  const spacing = Number.isFinite(settings.layerSpacing) ? (settings.layerSpacing as number) : 0;
+  return Array.from({ length: arrayLayerCount(settings) }, (_value, layer) => spacing * layer || 0);
 }
 
 /**

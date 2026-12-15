@@ -15,5 +15,22 @@
     "guide": {
       "section": "hollowing"
     }
+  },
+  {
+    "topic": {
+      "en": "Pattern",
+      "de": "Muster"
+    },
+    "title": {
+      "en": "Layers one above the other for a grid and a circle",
+      "de": "Lagen übereinander für Raster und Kreis"
+    },
+    "body": {
+      "en": "The Pattern tool's grid and circle can now be repeated in layers: Layers along Z sets how many, Layer spacing Z the height from layer to layer. That makes a lattice of cubes or a stack of rings in one step.",
+      "de": "Raster und Kreis des Muster-Werkzeugs lassen sich jetzt in Lagen wiederholen: Lagen in Z legt fest, wie viele, Lagenabstand Z die Höhe von Lage zu Lage. So entsteht ein Würfelgitter oder ein Ringstapel in einem Schritt."
+    },
+    "guide": {
+      "section": "pattern"
+    }
   }
 ]
