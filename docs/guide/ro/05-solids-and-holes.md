@@ -172,6 +172,6 @@ O plasă importată are nevoie de o suprafață închisă pentru a fi divizată,
 
 ## Separarea pieselor
 
-Dacă o formă constă din mai multe piese separate, cum ar fi un text făcut din litere individuale, {{ui:inspector.separateParts}} o împarte în forme independente. Opțiunea se găsește și în meniul pe care îl obții cu clic dreapta pe formă.
+Dacă o formă constă din mai multe piese separate, cum ar fi un text făcut din litere individuale, {{ui:inspector.separateParts}} o împarte în forme independente. Opțiunea se găsește și în meniul pe care îl obții cu clic dreapta pe formă. Funcționează și pentru o gaură: o gaură din mai multe bucăți separate, cum ar fi adânciturile unui capac, se desparte într-o gaură pentru fiecare bucată.
 
 > **Sfat:** Construiește întotdeauna găurile puțin mai lungi decât piesa prin care trebuie să treacă. Dacă gaura se termină exact la ras cu fața, uneori rămâne o piele subțire ca o foaie. Un milimetru de depășire garantează rezultatul.

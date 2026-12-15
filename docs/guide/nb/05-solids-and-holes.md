@@ -172,6 +172,6 @@ Et importert nett må ha en lukket overflate for å kunne deles, grupperes eller
 
 ## Skille deler
 
-Hvis en form består av flere atskilte deler, for eksempel en tekst laget av enkeltbokstaver, deler {{ui:inspector.separateParts}} den opp i selvstendige former. Valget finnes også i menyen som åpnes når du høyreklikker på formen.
+Hvis en form består av flere atskilte deler, for eksempel en tekst laget av enkeltbokstaver, deler {{ui:inspector.separateParts}} den opp i selvstendige former. Valget finnes også i menyen som åpnes når du høyreklikker på formen. Det virker også for et hull: et hull av flere løse deler, som fordypningene i et lokk, deles i ett hull for hver del.
 
 > **Tips:** Lag alltid hullene litt lengre enn delen de skal gå gjennom. Hvis hullet slutter helt i flukt med flaten, kan det av og til bli liggende igjen en papirtynn hinne. Én millimeter ekstra sørger for det.

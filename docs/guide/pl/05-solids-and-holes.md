@@ -172,6 +172,6 @@ Zaimportowana siatka potrzebuje zamkniętej powierzchni, żeby dało się ją po
 
 ## Rozdzielanie części
 
-Jeśli kształt składa się z kilku oddzielnych kawałków, na przykład tekst z pojedynczych liter, {{ui:inspector.separateParts}} dzieli go na niezależne kształty. Ta pozycja jest też w menu otwieranym prawym kliknięciem na kształcie.
+Jeśli kształt składa się z kilku oddzielnych kawałków, na przykład tekst z pojedynczych liter, {{ui:inspector.separateParts}} dzieli go na niezależne kształty. Ta pozycja jest też w menu otwieranym prawym kliknięciem na kształcie. Działa to także dla otworu: otwór z kilku osobnych kawałków, jak wgłębienia w pokrywce, rozpada się na osobny otwór dla każdego kawałka.
 
 > **Wskazówka:** Zawsze rób otwory trochę dłuższe niż część, przez którą mają przejść. Jeśli otwór kończy się dokładnie na równo ze ścianą, czasem zostaje cieniutka błonka. Milimetr zapasu załatwia sprawę.

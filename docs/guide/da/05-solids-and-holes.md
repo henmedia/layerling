@@ -173,6 +173,6 @@ Et importeret mesh skal have en lukket overflade for at blive delt, grupperet el
 
 ## Adskil dele
 
-Hvis en form består af flere separate stykker, for eksempel tekst lavet af enkelte bogstaver, splitter {{ui:inspector.separateParts}} den i uafhængige former. Posten findes også i den menu du får ved at højreklikke på formen.
+Hvis en form består af flere separate stykker, for eksempel tekst lavet af enkelte bogstaver, splitter {{ui:inspector.separateParts}} den i uafhængige former. Posten findes også i den menu du får ved at højreklikke på formen. Det virker også for et hul: et hul af flere løse stykker, såsom fordybningerne i et låg, deles i ét hul for hvert stykke.
 
 > **Tip:** Lav altid huller lidt længere end den del de skal gå igennem. Hvis hullet ender præcis flugtende med fladen, bliver der nogle gange en tynd hinde tilbage. En millimeters overshoot sikrer.

@@ -172,6 +172,6 @@ Ett importerat nät behöver en sluten yta för att kunna delas, grupperas eller
 
 ## Dela upp delar
 
-Om en form består av flera åtskilda bitar, som text gjord av enskilda bokstäver, delar {{ui:inspector.separateParts}} upp den i självständiga former. Posten finns även i menyn som öppnas när du högerklickar på formen.
+Om en form består av flera åtskilda bitar, som text gjord av enskilda bokstäver, delar {{ui:inspector.separateParts}} upp den i självständiga former. Posten finns även i menyn som öppnas när du högerklickar på formen. Det fungerar också för ett hål: ett hål av flera lösa bitar, som fördjupningarna i ett lock, delas upp i ett hål för varje bit.
 
 > **Tips:** Gör alltid hål en aning längre än delen de ska gå igenom. Slutar hålet exakt kant i kant med ytan blir ibland en lövtunn hinna kvar. En millimeter extra säkrar resultatet.

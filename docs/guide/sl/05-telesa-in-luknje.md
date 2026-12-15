@@ -172,6 +172,6 @@ Uvožena mreža potrebuje zaprto površino, da jo je mogoče razrezati, združit
 
 ## Ločevanje delov
 
-Če oblika sestoji iz več med seboj ločenih kosov, na primer besedilo iz posameznih črk, jo lahko z {{ui:inspector.separateParts}} razstaviš v samostojne oblike. Ukaz je tudi v meniju, ki se odpre z desnim klikom na obliko.
+Če oblika sestoji iz več med seboj ločenih kosov, na primer besedilo iz posameznih črk, jo lahko z {{ui:inspector.separateParts}} razstaviš v samostojne oblike. Ukaz je tudi v meniju, ki se odpre z desnim klikom na obliko. Deluje tudi za luknjo: luknja iz več ločenih kosov, na primer vdolbinice pokrova, razpade na eno luknjo za vsak kos.
 
 > **Namig:** Luknje vedno naredi malo daljše od dela, ki naj ga prebodejo. Če luknja zaključi natanko s ploskvijo, včasih ostane čisto tanka kožica. En milimeter preseka da varnost.

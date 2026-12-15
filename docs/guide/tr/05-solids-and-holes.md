@@ -172,6 +172,6 @@ Grup istisnadır: bağlantısız bölündüğünde iki grup hâline gelir. Düzl
 
 ## Parçaları ayırma
 
-Bir şekil tekil harflerden oluşan bir metin gibi birkaç ayrı parçadan oluşuyorsa, {{ui:inspector.separateParts}} onu bağımsız şekillere ayırır. Bu seçenek, şekle sağ tıkladığınızda açılan menüde de bulunur.
+Bir şekil tekil harflerden oluşan bir metin gibi birkaç ayrı parçadan oluşuyorsa, {{ui:inspector.separateParts}} onu bağımsız şekillere ayırır. Bu seçenek, şekle sağ tıkladığınızda açılan menüde de bulunur. Bir delik için de çalışır: kapağın çukurları gibi birkaç ayrı parçadan oluşan bir delik, her parça için bir deliğe ayrılır.
 
 > **İpucu:** Delikleri her zaman içinden geçecekleri parçadan biraz daha uzun yapın. Delik tam olarak yüzeyle sıfıra sıfır biterse, bazen kâğıt inceliğinde bir zar kalır. Bir milimetrelik taşma bunu kesinleştirir.

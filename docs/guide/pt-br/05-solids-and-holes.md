@@ -172,6 +172,6 @@ Uma malha importada precisa de uma superfície fechada para ser dividida, agrupa
 
 ## Separando peças
 
-Se uma forma é composta de vários pedaços separados, como um texto feito de letras soltas, {{ui:inspector.separateParts}} a divide em formas independentes. A opção também está no menu que aparece com um clique direito na forma.
+Se uma forma é composta de vários pedaços separados, como um texto feito de letras soltas, {{ui:inspector.separateParts}} a divide em formas independentes. A opção também está no menu que aparece com um clique direito na forma. Funciona também para um buraco: um buraco de várias peças soltas, como as covinhas de uma tampa, se separa em um buraco para cada peça.
 
 > **Dica:** Faça os buracos sempre um pouco mais compridos que a peça que eles devem atravessar. Se o buraco termina exatamente rente à face, às vezes sobra uma película finíssima. Um milímetro a mais garante o corte.

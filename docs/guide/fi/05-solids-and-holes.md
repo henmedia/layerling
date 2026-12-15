@@ -172,6 +172,6 @@ Tuotu verkko tarvitsee suljetun pinnan, jotta sen voi jakaa, ryhmitellä tai lei
 
 ## Osien erottaminen
 
-Jos muoto koostuu useista erillisistä paloista, kuten yksittäisistä kirjaimista muodostuvasta tekstistä, {{ui:inspector.separateParts}} jakaa sen itsenäisiksi muodoiksi. Toiminto löytyy myös valikosta, jonka saat napsauttamalla muotoa hiiren oikealla painikkeella.
+Jos muoto koostuu useista erillisistä paloista, kuten yksittäisistä kirjaimista muodostuvasta tekstistä, {{ui:inspector.separateParts}} jakaa sen itsenäisiksi muodoiksi. Toiminto löytyy myös valikosta, jonka saat napsauttamalla muotoa hiiren oikealla painikkeella. Se toimii myös reiälle: useasta irrallisesta palasta koostuva reikä, kuten kannen kuopat, hajoaa yhdeksi reiäksi kutakin palaa kohden.
 
 > **Vinkki:** Tee reiät aina hieman pidemmiksi kuin osa, jonka läpi niiden on tarkoitus kulkea. Jos reikä päättyy täsmälleen tasan pinnan kanssa, siihen jää joskus paperinohut kalvo. Yhden millimetrin ylitys varmistaa siistin läpileikkauksen.

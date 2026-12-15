@@ -172,6 +172,6 @@ Uma malha importada precisa de uma superfície fechada para ser dividida, agrupa
 
 ## Separar peças
 
-Se uma forma for constituída por várias partes separadas, como texto feito de letras individuais, {{ui:inspector.separateParts}} separa-a em formas independentes. A opção também está no menu que obténs clicando com o botão direito do rato na forma.
+Se uma forma for constituída por várias partes separadas, como texto feito de letras individuais, {{ui:inspector.separateParts}} separa-a em formas independentes. A opção também está no menu que obténs clicando com o botão direito do rato na forma. Funciona também para um furo: um furo de várias peças soltas, como as covas de uma tampa, separa-se num furo por cada peça.
 
 > **Dica:** Cria sempre os furos um pouco mais compridos do que a peça que vão atravessar. Se o furo terminar exatamente à face, por vezes fica uma película finíssima. Um milímetro a mais garante um corte limpo.

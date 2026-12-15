@@ -172,6 +172,6 @@ Una malla importada necesita una superficie cerrada para poder dividirla, agrupa
 
 ## Separar piezas
 
-Si una forma está hecha de varios trozos sueltos, como un texto formado por letras independientes, {{ui:inspector.separateParts}} la divide en formas independientes. La opción también está en el menú que aparece al hacer clic derecho sobre la forma.
+Si una forma está hecha de varios trozos sueltos, como un texto formado por letras independientes, {{ui:inspector.separateParts}} la divide en formas independientes. La opción también está en el menú que aparece al hacer clic derecho sobre la forma. También funciona con un orificio: un orificio de varias piezas sueltas, como los hoyuelos de una tapa, se separa en un orificio por pieza.
 
 > **Consejo:** Haz siempre los orificios un poco más largos que la pieza que tienen que atravesar. Si el orificio termina justo a ras de la cara, a veces queda una piel finísima. Con un milímetro de más vas sobre seguro.

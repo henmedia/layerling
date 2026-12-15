@@ -172,6 +172,6 @@ Jejaring yang diimport memerlukan permukaan tertutup untuk dibelah, dikumpulkan 
 
 ## Memisahkan bahagian
 
-Jika sesuatu bentuk terdiri daripada beberapa kepingan berasingan, seperti teks yang diperbuat daripada huruf tunggal, {{ui:inspector.separateParts}} memisahkannya kepada bentuk-bentuk bebas. Pilihan ini juga ada dalam menu yang anda peroleh dengan klik kanan pada bentuk tersebut.
+Jika sesuatu bentuk terdiri daripada beberapa kepingan berasingan, seperti teks yang diperbuat daripada huruf tunggal, {{ui:inspector.separateParts}} memisahkannya kepada bentuk-bentuk bebas. Pilihan ini juga ada dalam menu yang anda peroleh dengan klik kanan pada bentuk tersebut. Ia juga berfungsi untuk lubang: lubang yang terdiri daripada beberapa kepingan berasingan, seperti lekuk pada penutup, berpisah menjadi satu lubang bagi setiap kepingan.
 
 > **Petua:** Sentiasa bina lubang lebih panjang sedikit daripada bahagian yang perlu ditembusinya. Jika lubang berakhir tepat sama rata dengan muka, selaput senipis kertas kadangkala tertanggal. Lebihan satu milimeter memastikannya.
