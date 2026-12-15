@@ -574,12 +574,15 @@ scenes["editor-dark"] = async (ctx) => {
   await freshEditor(ctx);
   await sampleParts(ctx);
   await ctx.evaluate(`localStorage.setItem("layerling.theme", "dark"); true`);
-  await ctx.goto("/?editor=1", 6000);
-  await ctx.clearScene();
-  await sampleParts(ctx);
-  await select(ctx, []);
-  await ctx.shot("editor-dark");
-  await ctx.evaluate(`localStorage.setItem("layerling.theme", "light"); true`);
+  try {
+    await ctx.goto("/?editor=1", 6000);
+    await ctx.clearScene();
+    await sampleParts(ctx);
+    await select(ctx, []);
+    await ctx.shot("editor-dark");
+  } finally {
+    await ctx.evaluate(`localStorage.setItem("layerling.theme", "light"); true`);
+  }
 };
 
 scenes["quick-guide"] = async (ctx) => {
@@ -735,11 +738,14 @@ scenes["settings-ribbon"] = async (ctx) => {
 scenes["editor-silver"] = async (ctx) => {
   // The theme is chosen before the one load of the editor, so no second load is needed.
   await ctx.evaluate(`localStorage.setItem("layerling.theme", "silver"); true`);
-  await freshEditor(ctx);
-  await sampleParts(ctx);
-  await select(ctx, []);
-  await ctx.shot("editor-silver");
-  await ctx.evaluate(`localStorage.setItem("layerling.theme", "light"); true`);
+  try {
+    await freshEditor(ctx);
+    await sampleParts(ctx);
+    await select(ctx, []);
+    await ctx.shot("editor-silver");
+  } finally {
+    await ctx.evaluate(`localStorage.setItem("layerling.theme", "light"); true`);
+  }
 };
 
 // Chapter 8: the text settings, a name tag on two lines on a plate, and the QR code window.

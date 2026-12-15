@@ -277,19 +277,22 @@ async function run(edgePath, language, port) {
     },
   };
 
-  await send("Page.navigate", { url: `${BASE}/` });
-  await wait(3000);
-  await evaluate(`localStorage.setItem("layerling.language", ${JSON.stringify(language)}); localStorage.setItem("layerling.theme", "light"); true`);
+  try {
+    await send("Page.navigate", { url: `${BASE}/` });
+    await wait(3000);
+    await evaluate(`localStorage.setItem("layerling.language", ${JSON.stringify(language)}); localStorage.setItem("layerling.theme", "light"); true`);
 
-  const wanted = Object.entries(scenes).filter(([name]) => !only?.length || only.includes(name));
-  for (const [name, scene] of wanted) {
-    try {
-      await scene(ctx);
-    } catch (error) {
-      console.log(`  ${language}/${name}: FAILED - ${error.message}`);
+    const wanted = Object.entries(scenes).filter(([name]) => !only?.length || only.includes(name));
+    for (const [name, scene] of wanted) {
+      try {
+        await scene(ctx);
+      } catch (error) {
+        console.log(`  ${language}/${name}: FAILED - ${error.message}`);
+      }
     }
+  } finally {
+    close();
   }
-  close();
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
