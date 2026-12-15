@@ -20001,10 +20001,14 @@ export function LayerlingEditor({
         mcpCheckRange([["x", params.x], ["z", params.z], ["elevation", params.elevation]], MCP_MAX_POSITION, true);
         let shape: WorkplaneShape;
         if (kind === "sketch") {
+          const sourceProjectId = projectInfoRef.current.projectId;
           // A stroke builds the outline as a frame, as the editor's Stroke does (#154).
           const stroke = normalizeSketchStroke(params.stroke);
           const profile = { ...defaultMcpSketchProfile(width, depth), ...(stroke ? { stroke } : {}), ...(params.silhouette === true ? { silhouette: true } : {}) };
           const extruded = await cadShapeFromSketchProfile(profile, height);
+          if (projectInfoRef.current.projectId !== sourceProjectId) {
+            throw new Error("The project changed while creating the shape");
+          }
           shape = canonicalizeShape({
             ...extruded,
             name,
@@ -24415,6 +24419,7 @@ export function LayerlingEditor({
         const fileName = mcpString(params.fileName, "font.ttf").trim() || "font.ttf";
         if (typeof params.base64 !== "string" || !params.base64) throw new Error("base64 is required: the font file as base64");
         if (params.useOnSelection === true && shapesRef.current.some((shape) => selectedIdsRef.current.includes(shape.id) && bodyLocked(shape))) throw new Error("Unlock the selected objects before putting a font on them, or leave out useOnSelection");
+        const sourceProjectId = projectInfoRef.current.projectId;
         const bytes = Uint8Array.from(atob(params.base64), (char) => char.charCodeAt(0));
         let typeface;
         try {
@@ -24422,7 +24427,11 @@ export function LayerlingEditor({
         } catch (error) {
           throw new Error(customFontErrorMessage(error));
         }
-        if (params.useOnSelection === true) applyCustomFontToSelection(typeface.id);
+        if (params.useOnSelection === true) {
+          if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while adding the font");
+          if (shapesRef.current.some((shape) => selectedIdsRef.current.includes(shape.id) && bodyLocked(shape))) throw new Error("Unlock the selected objects before putting a font on them, or leave out useOnSelection");
+          applyCustomFontToSelection(typeface.id);
+        }
         return { id: typeface.id, name: typeface.name, characters: Object.keys(typeface.data.glyphs as object).length };
       }
 
