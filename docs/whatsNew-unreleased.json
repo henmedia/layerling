@@ -70,5 +70,22 @@
     "guide": {
       "section": "pattern"
     }
+  },
+  {
+    "topic": {
+      "en": "History",
+      "de": "Verlauf"
+    },
+    "title": {
+      "en": "Delete several history steps at once",
+      "de": "Mehrere Verlaufsschritte auf einmal löschen"
+    },
+    "body": {
+      "en": "In the history list every step now has a tick. Tick several steps (Shift+click for a range, Ctrl+click for single ones) and Delete selected removes them together, after a question that says how much it frees. That is the finer way to make a heavy design lighter, between one bin per step and Delete history.",
+      "de": "In der Verlaufsliste hat jetzt jeder Schritt ein Kästchen. Hake mehrere Schritte an (Shift+Klick für einen Bereich, Strg+Klick für einzelne) und „Ausgewählte löschen“ entfernt sie gemeinsam, nach einer Rückfrage, die sagt, wie viel Platz das bringt. So wird ein schwerer Entwurf feiner leichter, zwischen einem Papierkorb je Schritt und „Verlauf löschen“."
+    },
+    "guide": {
+      "section": "historyView"
+    }
   }
 ]
