@@ -181,8 +181,12 @@ describe("History view: the steps of the picked objects (Discussion #2349)", () 
     act(() => root!.render(createElement(Probe, { index: 0 })));
     expect(latest!.picked).toEqual([]);
     expect(latest!.watched).toEqual(["box-1"]);
-    // A click on empty space ends it, as does picking something else.
+    // Back at a state that holds it, a Shift-click adds it to both lists alike (it used to invert one of them).
     act(() => root!.render(createElement(Probe, { index: 1 })));
+    act(() => latest!.pickOnly!.onPick("box-1", true));
+    expect(latest!.picked).toEqual(["box-1"]);
+    expect(latest!.watched).toEqual(["box-1"]);
+    // A click on empty space ends it, as does picking something else.
     act(() => latest!.pickOnly!.onPick(null, false));
     expect(latest!.watched).toEqual([]);
     act(() => latest!.pickOnly!.onPick("box-1", false));
