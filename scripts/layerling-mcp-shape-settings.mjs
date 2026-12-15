@@ -528,10 +528,13 @@ export function similarSettingNames(wanted, names) {
     .map((entry) => entry.name);
 }
 
+/** Read-only status markers that read_scene reports inside settings: accepted on round-trip and stripped before sending. */
+const readOnlySettingKeys = new Set(["pictureFrameHangersNoRoom"]);
+
 /** Die Namen im settings-Objekt, die es weder als Einstellung noch als Angabe des Werkzeugs gibt. */
 export function unknownShapeSettings(args, { schema, toolProperties }) {
   const settings = parsedSettings(args);
-  return settings ? Object.keys(settings).filter((key) => !(key in schema) && !(key in toolProperties)) : [];
+  return settings ? Object.keys(settings).filter((key) => !(key in schema) && !(key in toolProperties) && !readOnlySettingKeys.has(key)) : [];
 }
 
 function parsedSettings(args) {
@@ -577,6 +580,7 @@ export function flattenShapeSettings(args, { schema, toolProperties, kind }) {
   // A side count read back beside sidesFollowSize: true is only the number drawn at this size, not a fixed one;
   // sent back, it must not pin the count (Antigravity, round 35). A sides given directly fixes it and wins.
   const given = { ...settings };
+  for (const key of readOnlySettingKeys) delete given[key];
   if (flat.sides !== undefined) delete given.sidesFollowSize;
   else if (given.sidesFollowSize === true) delete given.sides;
   return { ...given, ...flat };
