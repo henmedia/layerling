@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { backupDoneKey } from "@/lib/backupDownload";
 import { ensureLanguageLoaded, translatePlural } from "@/lib/i18n";
 import { historyStepTextIn } from "@/lib/historyStepText";
 import { MESSAGES_EN } from "@/lib/messages.en";
@@ -46,10 +47,25 @@ describe("audit gp4-04: counted messages use the plural form of the language", (
     }
   });
 
+  it("uses a singular of the language for 1 where the message has none of its own", () => {
+    const shapes = (language: "ro" | "ru" | "en", count: number) => translatePlural(language, count, "dashboard.shapeCount", "dashboard.shapeCount");
+    expect(shapes("ro", 1)).toBe("1 formă");
+    expect(shapes("ro", 3)).toBe("3 forme");
+    expect(shapes("ro", 20)).toBe("20 de forme");
+    expect(shapes("ru", 1)).toBe("1 фигура");
+    expect(shapes("en", 1)).toBe(MESSAGES_EN["dashboard.shapeCount"].replace("{count}", "1"));
+    expect(translatePlural("ro", 1, "status.filletedOne", "status.filletedMany")).not.toContain("de muchii");
+  });
+
+  it("gives the notice after a backup the plural form of its designs, not of its shapes", () => {
+    const key = backupDoneKey(3, 21);
+    expect(translatePlural("pl", 3, key, key, { shapes: 21, name: "a.zip" })).toBe("Kopia zapasowa w a.zip: 3 projekty, własne kształty: 21");
+  });
+
   it("leaves no direct t() call for a counted message that has plural forms", () => {
     const ru = readFileSync(resolve(SRC, "lib/messages.ru.ts"), "utf8");
     const keys = new Set([...ru.matchAll(/"([\w.]+)\.few":/g)].map((match) => match[1]));
-    expect(keys.size).toBeGreaterThan(100);
+    expect(keys.size).toBeGreaterThan(150);
     const direct: string[] = [];
     for (const file of readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter((name) => /\.tsx?$/.test(name))) {
       const source = readFileSync(resolve(SRC, file), "utf8");

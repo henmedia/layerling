@@ -347,7 +347,8 @@ const BACKUP_PROGRESS_KEY = "layerling.backupInProgress";
 type BackupProgress = { index: number; total: number; name: string };
 
 function backupDoneNotice(count: number, shapes: number, name: string) {
-  return t(backupDoneKey(count, shapes), { count, shapes, name });
+  const key = backupDoneKey(count, shapes);
+  return tPlural(count, key, key, { shapes, name });
 }
 
 function writeBackupProgress(progress: BackupProgress | null) {
@@ -2957,7 +2958,7 @@ export default function Home() {
     // "N designs deleted" only when all of them were; otherwise the first refusal stays in view instead of a
     // later design's "deleted" (Antigravity round 38, M12).
     if (firstFailure !== null) setDashboardNotice(firstFailure);
-    else if (sharedList.length > 1) setDashboardNotice(t("notice.deletedDesigns", { count: sharedList.length }));
+    else if (sharedList.length > 1) setDashboardNotice(tPlural(sharedList.length, "notice.deletedDesigns", "notice.deletedDesigns"));
   }, [deleteSharedProject]);
 
   /** Dropping a project on a folder: the file changes place, nothing else. */
@@ -4228,8 +4229,8 @@ export default function Home() {
     }
     const skippedNote = (alreadyThere > 0 && restoredCount > 0 ? ` ${t("notice.backupAlreadyThere", { count: alreadyThere })}` : "") + onServerNote;
     const restoredText = (failed
-      ? t("notice.backupRestoredPartly", { count: restoredCount, failed, name: file.name })
-      : t("notice.backupRestored", { count: restoredCount, name: file.name })) + skippedNote;
+      ? tPlural(restoredCount, "notice.backupRestoredPartly", "notice.backupRestoredPartly", { failed, name: file.name })
+      : tPlural(restoredCount, "notice.backupRestored", "notice.backupRestored", { name: file.name })) + skippedNote;
     // The names end the sentence: a note after them needs a full stop between.
     const emptyNote = emptyInBackup.length
       ? ` ${t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })}${shapesNote || serverProblem ? "." : ""}`
@@ -4424,7 +4425,7 @@ export default function Home() {
     void Promise.all(removals).then(() => deleteHiddenCopies(deleted, remainingIds)).catch(() => undefined);
     // What the browser kept beside the designs (views, named selections, measurements) goes with them.
     removeDesignStorage(deleted.map((project) => project.id));
-    if (deleted.length > 1) setDashboardNotice(t("notice.deletedDesigns", { count: deleted.length }));
+    if (deleted.length > 1) setDashboardNotice(tPlural(deleted.length, "notice.deletedDesigns", "notice.deletedDesigns"));
   };
 
   const deleteProject = (projectId: string) => deleteProjects([projectId]);
@@ -6653,7 +6654,7 @@ function Dashboard({
                           {projectDescriptions.get(project.id) ? (
                             <span className="project-card-description-mark" aria-hidden="true"><FileText size={12} /></span>
                           ) : null}
-                          {formatUpdated(project.updatedAt, language)} - {t("dashboard.shapeCount", { count: project.shapes })}
+                          {formatUpdated(project.updatedAt, language)} - {tPlural(project.shapes, "dashboard.shapeCount", "dashboard.shapeCount")}
                         </span>
                       </button>
                       {projectDescriptions.get(project.id) ? (
@@ -6826,7 +6827,7 @@ function Dashboard({
               </header>
               <p>{selectedCount === 1
                 ? t("confirm.deleteProjectBody", { name: (activeSection === "shared" ? selectedShared[0] : selectedLocal[0]).name })
-                : t("confirm.deleteDesignsBody", { count: selectedCount })}</p>
+                : tPlural(selectedCount, "confirm.deleteDesignsBody", "confirm.deleteDesignsBody")}</p>
               <div className="dashboard-confirm-actions">
                 <button className="dashboard-confirm-cancel" type="button" onClick={() => setSelectionDeletePending(false)}>
                   {t("confirm.cancel")}
@@ -7268,7 +7269,7 @@ function Dashboard({
                 <strong id="move-design-title">
                   {designPendingMove.length === 1
                     ? t("shared.moveToTitle", { name: designPendingMove[0].name })
-                    : t("dashboard.moveSelectedTitle", { count: designPendingMove.length })}
+                    : tPlural(designPendingMove.length, "dashboard.moveSelectedTitle", "dashboard.moveSelectedTitle")}
                 </strong>
                 <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
                 <button type="button" aria-label={t("shared.moveToCancel")} onClick={closeDesignMove}>

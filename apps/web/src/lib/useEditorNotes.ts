@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { newReferencePositions, type ReferencePosition } from "@/lib/referencePoints";
 import { createNoteId, NOTE_COUNT_LIMIT, patchNote, referencePoints } from "@/lib/workplaneNotes";
 import type { WorkplaneNote } from "@/types/layerling";
@@ -131,7 +131,7 @@ export function useEditorNotes({
         collapsed: true,
       }));
       setNotesVisible(true);
-      commitNotes([...notesRef.current, ...created], t("status.pointsAdded", { count: created.length }));
+      commitNotes([...notesRef.current, ...created], tPlural(created.length, "status.pointsAdded", "status.pointsAdded"));
       return created.map((point) => point.id);
     },
     [commitNotes, flushPendingNoteCommit, notesRef, setNotesVisible, setNotice],
@@ -142,7 +142,7 @@ export function useEditorNotes({
     if (points.length === 0) return;
     flushPendingNoteCommit();
     freshEmptyNoteRef.current = null;
-    commitNotes(notesRef.current.filter((note) => note.kind !== "point"), t("status.pointsRemoved", { count: points.length }));
+    commitNotes(notesRef.current.filter((note) => note.kind !== "point"), tPlural(points.length, "status.pointsRemoved", "status.pointsRemoved"));
   }, [commitNotes, flushPendingNoteCommit, notesRef]);
 
   /**

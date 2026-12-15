@@ -14954,12 +14954,12 @@ export function SelectionInspector({
       ref={movable.panelRef}
       className={`shape-inspector selection-inspector ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
       style={movable.style}
-      aria-label={t("inspector.selectionTitle", { count: shapes.length })}
+      aria-label={tPlural(shapes.length, "inspector.selectionTitle", "inspector.selectionTitle")}
       onPointerDown={(event) => event.stopPropagation()}
     >
       <div className="shape-inspector-header movable" title={t("inspector.moveHint")} {...movable.handleProps}>
         <div className="inspector-name">
-          <strong>{t("inspector.selectionTitle", { count: shapes.length })}</strong>
+          <strong>{tPlural(shapes.length, "inspector.selectionTitle", "inspector.selectionTitle")}</strong>
         </div>
         <div className="inspector-header-actions">
           <GuideHelpLink section="selectionProperties" className="inspector-help-link" />

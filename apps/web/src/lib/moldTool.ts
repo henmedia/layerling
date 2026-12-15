@@ -5,7 +5,7 @@ import type { ClearanceVec3 } from "@/lib/clearanceCheck";
 import { boxAround, type Finding, type FindingLevel } from "@/lib/findings";
 import { paddedCutterShape, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
-import { numberLocale, t } from "@/lib/i18n";
+import { numberLocale, t, tPlural } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canonicalizeShape, isNonSolidShape } from "@/lib/workplaneShapes";
@@ -2781,7 +2781,7 @@ export function moldNotes(result: Extract<MoldResult, { parts: unknown }>, kind:
   if (result.mix) notes.push(...moldMixNotes(result.mix));
   // Openings the user set are counted as they are; several sprues then need not mean several cavities.
   if (result.ownOpenings) notes.push(t("mold.note.openings", { sprues: result.sprues, vents: result.vents }));
-  else if (result.sprues > 1) notes.push(t("mold.note.sprues", { count: result.sprues }));
+  else if (result.sprues > 1) notes.push(tPlural(result.sprues, "mold.note.sprues", "mold.note.sprues"));
   if (result.parting !== undefined) notes.push(t(result.partingFound ? "mold.note.partingFound" : "mold.note.parting", { percent: result.parting.toLocaleString(numberLocale()) }));
   if (result.clearance !== undefined) notes.push(t("mold.note.clearance", { mm: result.clearance.toLocaleString(numberLocale()) }));
   for (const warning of result.warnings) notes.push(moldWarningText(warning, result.ownOpenings?.missed, result.rimCut));

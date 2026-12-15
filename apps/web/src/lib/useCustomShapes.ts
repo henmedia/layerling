@@ -276,7 +276,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
         return false;
       }
       const placed = placeInsertedDesign(restored, notesRef.current);
-      addInsertedBodies(restored.assets, placed, t("status.insertedDesign", { count: placed.shapes.length, name: file.name }));
+      addInsertedBodies(restored.assets, placed, tPlural(placed.shapes.length, "status.insertedDesign", "status.insertedDesign", { name: file.name }));
       return true;
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.insertDesignFailed", { name: file.name }));
@@ -477,10 +477,10 @@ export function useCustomShapes(options: CustomShapesOptions) {
     }
     await refreshMyShapes();
     setNotice(failures.length
-      ? t("status.myShapesLoadFailed", { count: added, names: failures.join(", ") })
+      ? tPlural(added, "status.myShapesLoadFailed", "status.myShapesLoadFailed", { names: failures.join(", ") })
       : skipped
-        ? t("status.myShapesLoadedSkipped", { count: added, skipped })
-        : t("status.myShapesLoaded", { count: added }));
+        ? tPlural(added, "status.myShapesLoadedSkipped", "status.myShapesLoadedSkipped", { skipped })
+        : tPlural(added, "status.myShapesLoaded", "status.myShapesLoaded"));
   }, [keepInBrowser, refreshMyShapes]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Every custom shape as the MCP tools report it, after asking both sides again. */

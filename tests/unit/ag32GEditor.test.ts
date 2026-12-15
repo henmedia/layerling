@@ -47,8 +47,8 @@ describe("split (4, 7)", () => {
   });
 
   it("fitting counts the real pieces and plans for printed bodies", () => {
-    expect(editor).not.toMatch(/splitFitDone", \{ count: [a-zA-Z]+\.filter\(\(part\) => !part\.hole\)\.length/);
-    expect(editor.match(/t\("status\.splitFitDone", \{ count: outcome\.pieceCount \}\)/g)?.length).toBe(2);
+    expect(editor).not.toMatch(/[a-zA-Z]+\.filter\(\(part\) => !part\.hole\)\.length, "status\.splitFitDone"/);
+    expect(editor.match(/tPlural\(outcome\.pieceCount, "status\.splitFitDone", "status\.splitFitDone"\)/g)?.length).toBe(2);
     expect(editor).toContain("splitFitPlan(splitFitPoints,");
   });
 
