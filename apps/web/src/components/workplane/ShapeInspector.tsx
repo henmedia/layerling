@@ -669,7 +669,7 @@ import { FinishRows } from "@/components/workplane/FinishRows";
 import { canToggleGroupColors, groupShowsPartColors } from "@/lib/groupColors";
 import { rememberGroupMulticolor } from "@/lib/groupColorsMemory";
 import { groupCanKeepParts, offersGroupResize } from "@/lib/groupScale";
-import { shapePivotFromWorld, shapePivotOrCentre, shapePivotWorld } from "@/lib/rotationPivot";
+import { carryShapePivot, shapePivotFromWorld, shapePivotOrCentre, shapePivotWorld } from "@/lib/rotationPivot";
 import { signedDegrees } from "@/lib/geometryRotation";
 import { isPlainMeasure, measureRuns, orientedMeasures, withOrientedMeasures } from "@/lib/orientedMeasures";
 import { shapeIsTurned } from "@/lib/rotationPivot";
@@ -4940,8 +4940,11 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         hint: t(plan.part === "both" ? "latch.bothHint" : plan.part === "pins" ? "latch.pinsHint" : "latch.clipHint"),
         onChange: (value) => {
           // Without the clip the box is a smaller one: the pins stay where they are in it.
-          const next = { ...fields, ...latchPartSwitch({ ...shape, width, depth, ...fields }, { latchPart: normalizeLatchPart(value) }) };
-          onUpdate({ ...next, ...latchBox(next) });
+          const switched = latchPartSwitch({ ...shape, width, depth, ...fields }, { latchPart: normalizeLatchPart(value) });
+          const next = { ...fields, ...switched };
+          const box = latchBox(next);
+          const pivot = shape.rotationPivot && switched.x !== undefined ? { rotationPivot: carryShapePivot(shape, { ...shape, ...next, ...box }).rotationPivot } : {};
+          onUpdate({ ...next, ...box, ...pivot });
         },
       },
       { id: "latchWidth", label: t("lid.latchWidth"), value: plan.measures.width, min: MIN_LATCH_WIDTH, max: MAX_LATCH_WIDTH, step: 0.5, onChange: (value) => update({ latchWidth: value }) },

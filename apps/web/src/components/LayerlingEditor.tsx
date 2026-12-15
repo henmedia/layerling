@@ -20698,13 +20698,20 @@ export function LayerlingEditor({
         if (target.kind === "latch" && params.width === undefined && params.depth === undefined && params.height === undefined && params.size === undefined) {
           // A latch's settings set its size (Discussion #2063), as the panel does, and its pins stay where they are when
           // the clip is left out or comes back, unless the call places the latch itself.
+          let shiftedPins = false;
           if (patch.latchPart) {
             const { latchPart } = patch;
             const switched = latchPartSwitch({ ...target, width: shapeWidth(target), depth: shapeDepth(target) }, { latchPart, latchWidth: patch.latchWidth ?? target.latchWidth, latchGrip: patch.latchGrip ?? target.latchGrip, latchSpacing: patch.latchSpacing ?? target.latchSpacing });
             const placed = [params.x, params.z, params.elevation].some((value) => value !== undefined);
-            if (!placed && switched.x !== undefined) Object.assign(patch, { x: switched.x, z: switched.z, elevation: switched.elevation });
+            if (!placed && switched.x !== undefined) {
+              Object.assign(patch, { x: switched.x, z: switched.z, elevation: switched.elevation });
+              shiftedPins = true;
+            }
           }
           Object.assign(patch, latchBox({ ...target, ...patch }));
+          if (shiftedPins && target.rotationPivot && params.rotationPivot === undefined) {
+            patch.rotationPivot = carryShapePivot(target, { ...target, ...patch }).rotationPivot;
+          }
         }
         if (target.kind === "pipeClamp" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length) {
           const clamp = pipeClampPlan({ ...target, ...patch });
