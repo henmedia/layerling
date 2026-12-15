@@ -8,6 +8,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Shapes and tools
 
+- **Pipe clamp: flexible slots for a clamp on a large pipe (Discussion #2725, @gramar-bot):** A ring pushed over a large pipe is stressed, so the Pipe clamp has a new **Flexible slots** switch. It cuts narrow grooves into the bore along the whole width and leaves a thin outer band and many small fingers, which bend over the pipe instead. **Slot width**, **Slot spacing** (centre to centre) and **Slot depth** set them; the slots keep clear of the gap and the ends of the bore, never come closer to each other than 1 mm and never cut into the outer 1.2 mm of the wall, so a wall thinner than 1.6 mm gets none and says so. It works for the one-piece clamp, the two halves and the wall strap; a clamp for two pipes has none. The display body and the exact CAD body are built from the same list of arcs and slot sides, take fillets like the rest, and the box does not change. Saved designs, the guide and the texts in all 27 languages are updated. MCP: `pipeClampSlots`, `pipeClampSlotWidth`, `pipeClampSlotPitch`, `pipeClampSlotDepth`.
+
 - **Gears: ratchet wheel (Discussion #2707):** The gear shape now includes a **Ratchet** type with saw teeth (a radial locking flank and a sloped ramp flank) for use with a pawl. You set the outer diameter, number of teeth, **Tooth depth** (as a share of the tooth pitch), **Direction** (**Clockwise** or **Anticlockwise**), and any centre hole or motor-shaft bore. Built as an exact CAD body for edge rounding and STEP export, saved in `.lyl` projects, and exposed through MCP (`gearType: "ratchet"`, `ratchetToothDepth`, `ratchetDirection`). Texts and guide chapter 9 updated in all 27 languages.
 
 ### Gridfinity

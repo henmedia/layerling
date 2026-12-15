@@ -2756,6 +2756,14 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.pipeClampSingleEar !== undefined && typeof definition.pipeClampSingleEar !== "boolean") {
       throw new Error(`${label}.pipeClampSingleEar must be a boolean`);
     }
+    if (definition.pipeClampSlots !== undefined && typeof definition.pipeClampSlots !== "boolean") {
+      throw new Error(`${label}.pipeClampSlots must be a boolean`);
+    }
+    for (const key of ["pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth"] as const) {
+      if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) <= 0) {
+        throw new Error(`${label}.${key} must be above 0`);
+      }
+    }
   }
   if (kind === "archPart") {
     // Lenient on purpose: the generator brings every value within its limits itself (lib/archPartShape); only nonsense is refused.

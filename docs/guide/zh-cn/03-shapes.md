@@ -420,7 +420,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 {{ui:shape.pipeClamp}}包住管子或圆杆，用螺丝和螺母拧紧，位于{{ui:library.section.connections}}中。它按打印方向平放，管轴竖直，螺丝水平。
 
-- {{ui:pipeClamp.parts}}在{{ui:pipeClamp.onePiece}}与{{ui:pipeClamp.twoHalves}}（两个相对的开口缝和两颗螺丝）之间切换。{{ui:pipeClamp.strap}}会生成带两个平面墙面耳片、通孔和可选沉头的半环（无螺母槽，仅支持单管）。开启{{ui:pipeClamp.singleEar}}可生成仅一侧带耳片的单孔管卡。
+- {{ui:pipeClamp.parts}}在{{ui:pipeClamp.onePiece}}与{{ui:pipeClamp.twoHalves}}（两个相对的开口缝和两颗螺丝）之间切换。{{ui:pipeClamp.strap}}会生成带两个平面墙面耳片、通孔和可选沉头的半环（无螺母槽，仅支持单管）。开启{{ui:pipeClamp.singleEar}}可生成仅一侧带耳片的单孔管卡。开启{{ui:pipeClamp.slots}}（仅限单根管子）后，会在孔内沿整个宽度切出窄槽，这样把圆环套到大管子上时它会弯曲而不是受力；{{ui:pipeClamp.slotWidth}}、{{ui:pipeClamp.slotPitch}}和{{ui:pipeClamp.slotDepth}}可调节，外侧壁始终至少保留 1.2 mm。
 - {{ui:pipeClamp.diameter}}、{{ui:pipeClamp.play}}和{{ui:pipeClamp.wall}}决定圆环尺寸，{{ui:pipeClamp.widthAlongPipe}}为高度。
 - {{ui:pipeClamp.gap}}是拧紧的开口缝，{{ui:pipeClamp.screwSize}}按 M3 到 M8 设定通孔、沉头孔和六角螺母槽。
 - {{ui:pipeClamp.sinkHead}}和{{ui:pipeClamp.nutPocket}}可分别关闭，让那一侧成为普通通孔。

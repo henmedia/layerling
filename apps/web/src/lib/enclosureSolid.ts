@@ -4,7 +4,7 @@ import type { ProfilePoint } from "@/lib/enclosureMesh";
 import { screwBossGussetAngles, screwBossGussetTip, screwBossPlan, type ScrewBossFields, type ScrewBossPlan } from "@/lib/screwBoss";
 import { snapFitCatchFor, snapFitHookOutline, snapFitPlan, type SnapFitFields } from "@/lib/snapFit";
 import { ribGussetOutline, ribProfile, ribProfileOnFoot, ribSize, type RibFields, type RibFoot } from "@/lib/rib";
-import { pipeClampEarOutline, pipeClampHexPoints, pipeClampPlan, type PipeClampFields, type PipeClampPlan } from "@/lib/pipeClamp";
+import { pipeClampBoreSegments, pipeClampEarOutline, pipeClampHexPoints, pipeClampPlan, type PipeClampFields, type PipeClampPlan } from "@/lib/pipeClamp";
 
 /*
  * The exact bodies of the enclosure parts (#1246), from the same plans and outlines as their display meshes
@@ -237,6 +237,14 @@ function pipeClampSolid(cad: OcctKernel, fields: PipeClampFields) {
     if (Math.hypot(b.x - a.x, b.z - a.z) > 1e-9) edges.push(cad.makeLineEdge(a, b));
   };
 
+  // The bore from angle `from` to angle `to`: one arc, or with flexible slots (Discussion #2725) the arcs and slot sides.
+  const addBore = (edges: ShapeHandle[], from: number, to: number) => {
+    for (const segment of pipeClampBoreSegments(plan, from, to)) {
+      if (segment.kind === "arc") pushCircleArcEdges(cad, edges, rIn, xShift, zShift, segment.from, segment.to);
+      else addLine(edges, pt(segment.from[0], segment.from[1]), pt(segment.to[0], segment.to[1]));
+    }
+  };
+
   if (parts === "onePiece") {
     const edges: ShapeHandle[] = [];
     const pGapInR = pt(halfGap, -zIn);
@@ -280,7 +288,7 @@ function pipeClampSolid(cad: OcctKernel, fields: PipeClampFields) {
     addLine(edges, pEarInL, pGapInL);
     const aInLeft = Math.atan2(-zIn, -halfGap) + 2 * Math.PI;
     const aInRight = Math.atan2(-zIn, halfGap);
-    pushCircleArcEdges(cad, edges, rIn, xShift, zShift, aInLeft, aInRight);
+    addBore(edges, aInLeft, aInRight);
 
     let body = cad.extrude(cad.makeFace(cad.makeWire(edges)), 0, H, 0);
     const screwZ = -zScrew + zShift;
@@ -339,7 +347,7 @@ function pipeClampSolid(cad: OcctKernel, fields: PipeClampFields) {
       addLine(edges, pBotOut, pBotIn);
       addLine(edges, pBotIn, pt(xWall, rIn));
       addLine(edges, pt(xWall, rIn), pt(0, rIn));
-      pushCircleArcEdges(cad, edges, rIn, xShift, zShift, 0.5 * Math.PI, 1.5 * Math.PI);
+      addBore(edges, 0.5 * Math.PI, 1.5 * Math.PI);
       addLine(edges, pt(0, -rIn), pt(xWall, -rIn));
       addLine(edges, pt(xWall, -rIn), pLegTopWall);
     } else {
@@ -374,7 +382,7 @@ function pipeClampSolid(cad: OcctKernel, fields: PipeClampFields) {
       addLine(edges, pBotOut, pBotIn);
       addLine(edges, pBotIn, pt(xWall, rIn));
       addLine(edges, pt(xWall, rIn), pt(0, rIn));
-      pushCircleArcEdges(cad, edges, rIn, xShift, zShift, 0.5 * Math.PI, 1.5 * Math.PI);
+      addBore(edges, 0.5 * Math.PI, 1.5 * Math.PI);
       addLine(edges, pt(0, -rIn), pt(xWall, -rIn));
       addLine(edges, pt(xWall, -rIn), pTopIn);
     }
@@ -420,8 +428,8 @@ function pipeClampSolid(cad: OcctKernel, fields: PipeClampFields) {
     }
     addLine(edges, pBotOut, pBotIn);
     addLine(edges, pBotIn, pGapBot);
-    if (side === 1) pushCircleArcEdges(cad, edges, rIn, xShift, zShift, aIn, -aIn);
-    else pushCircleArcEdges(cad, edges, rIn, xShift, zShift, Math.PI - aIn, Math.PI + aIn);
+    if (side === 1) addBore(edges, aIn, -aIn);
+    else addBore(edges, Math.PI - aIn, Math.PI + aIn);
     addLine(edges, pGapTop, pTopIn);
 
     let half = cad.extrude(cad.makeFace(cad.makeWire(edges)), 0, H, 0);

@@ -541,6 +541,10 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     pipeClampNutPocket: shape.pipeClampNutPocket,
     pipeClampParts: shape.pipeClampParts,
     pipeClampSingleEar: shape.pipeClampSingleEar,
+    pipeClampSlots: shape.pipeClampSlots,
+    pipeClampSlotWidth: shape.pipeClampSlotWidth,
+    pipeClampSlotPitch: shape.pipeClampSlotPitch,
+    pipeClampSlotDepth: shape.pipeClampSlotDepth,
     pipeClampDiameter2: shape.pipeClampDiameter2,
     pipeClampScrewRows: shape.pipeClampScrewRows,
     // A clamp for two pipes is cut by Manifold: until it has loaded the first ring is drawn alone (pipeClamp.ts).
@@ -1271,6 +1275,10 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     pipeClampNutPocket: shape.pipeClampNutPocket,
     pipeClampParts: shape.pipeClampParts,
     pipeClampSingleEar: shape.pipeClampSingleEar,
+    pipeClampSlots: shape.pipeClampSlots,
+    pipeClampSlotWidth: shape.pipeClampSlotWidth,
+    pipeClampSlotPitch: shape.pipeClampSlotPitch,
+    pipeClampSlotDepth: shape.pipeClampSlotDepth,
     pipeClampDiameter2: shape.pipeClampDiameter2,
     pipeClampScrewRows: shape.pipeClampScrewRows,
     // A clamp for two pipes is cut by Manifold: until it has loaded the first ring is drawn alone (pipeClamp.ts).

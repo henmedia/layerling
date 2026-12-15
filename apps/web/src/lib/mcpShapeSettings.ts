@@ -63,7 +63,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "platformLength", "platformWidth", "platformThickness", "platformFrame", "platformGrating", "platformBarsAlong", "platformBar", "platformGap", "platformCrossBar", "platformCrossSpacing", "platformReliefDepth", "platformMinimum", "platformRailFront", "platformRailBack", "platformRailLeft", "platformRailRight", "platformRailHeight", "platformRailThickness", "platformPostSpacing", "platformMidrail", "platformToePlate", "platformToeHeight", "platformOpening", "platformOpeningWidth", "platformOpeningOffset",
   "windowFrameColumns", "windowFrameRows", "windowFrameBorder", "windowFrameDivider",
   "vesaSpacing", "vesaHole", "vesaCorner",
-  "pipeClampDiameter", "pipeClampPlay", "pipeClampWall", "pipeClampGap", "pipeClampScrewSize", "pipeClampSinkHead", "pipeClampNutPocket", "pipeClampParts", "pipeClampSingleEar", "pipeClampDiameter2", "pipeClampScrewRows",
+  "pipeClampDiameter", "pipeClampPlay", "pipeClampWall", "pipeClampGap", "pipeClampScrewSize", "pipeClampSinkHead", "pipeClampNutPocket", "pipeClampParts", "pipeClampSingleEar", "pipeClampSlots", "pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth", "pipeClampDiameter2", "pipeClampScrewRows",
   "archPartModel", "archPartWidth", "archPartHeight", "archPartRelief", "archPartPanes", "archPartArch", "archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartSmokeDia", "archPartBarWidth", "archPartText", "archPartTextBothSides", "archPartRoofAngle", "archPartWall", "archPartClearance", "archPartBevel", "archPartPose", "archPartCutout", "archPartSmoothTexture",
   "text", "font",
   "textCurved", "textRadius", "textSize", "textInward", "textFlipped",

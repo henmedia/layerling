@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { IndexedMesh } from "@/lib/enclosureMesh";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { pipeClampDoubleGeometry } from "@/lib/pipeClampDouble";
-import { normalizePipeClampDiameter2, normalizePipeClampParts, pipeClampHexPoints, pipeClampPlan, type PipeClampFields, type PipeClampPlan } from "@/lib/pipeClampPlan";
+import { normalizePipeClampDiameter2, normalizePipeClampParts, pipeClampBoreSegments, pipeClampHexPoints, pipeClampPlan, type PipeClampFields, type PipeClampPlan } from "@/lib/pipeClampPlan";
 
 /* The pipe clamp's display mesh; its measures are in pipeClampPlan.ts. */
 
@@ -19,6 +19,24 @@ function sampleArc(radius: number, from: number, to: number, circleSides: number
     const angle = from + ((to - from) * i) / steps;
     points.push({ x: radius * Math.cos(angle), z: radius * Math.sin(angle) });
   }
+  return points;
+}
+
+/**
+ * The bore from angle `from` to angle `to` as outline points, without the two end points (the caller has them): the
+ * arc's samples, and where the clamp has flexible slots (Discussion #2725) their corners in between.
+ */
+function boreOutline(plan: PipeClampPlan, from: number, to: number, circleSides: number): Pt2[] {
+  const segments = pipeClampBoreSegments(plan, from, to);
+  const points: Pt2[] = [];
+  segments.forEach((segment, index) => {
+    if (segment.kind === "arc") {
+      points.push(...sampleArc(plan.rIn, segment.from, segment.to, circleSides));
+      if (index < segments.length - 1) points.push({ x: plan.rIn * Math.cos(segment.to), z: plan.rIn * Math.sin(segment.to) });
+    } else {
+      points.push({ x: segment.to[0], z: segment.to[1] });
+    }
+  });
   return points;
 }
 
@@ -247,7 +265,7 @@ export function pipeClampMesh(fields: PipeClampFields, sides = 64) {
     outline.push({ x: -halfGap, z: -zIn });
     const aInLeft = Math.atan2(-zIn, -halfGap) + 2 * Math.PI;
     const aInRight = Math.atan2(-zIn, halfGap);
-    outline.push(...sampleArc(rIn, aInLeft, aInRight, circleSides));
+    outline.push(...boreOutline(plan, aInLeft, aInRight, circleSides));
 
     addRingExtrusion(mesh, outline, xShift, zShift, H, isSeamAt(-rOut), seamVertices);
     addEarBlock(mesh, plan, -1, -1, seamVertices, holeSides);
@@ -311,7 +329,7 @@ export function pipeClampMesh(fields: PipeClampFields, sides = 64) {
     outline.push({ x: xWall, z: rOut });
     outline.push({ x: xWall, z: rIn });
     outline.push({ x: 0, z: rIn });
-    outline.push(...sampleArc(rIn, 0.5 * Math.PI, 1.5 * Math.PI, circleSides));
+    outline.push(...boreOutline(plan, 0.5 * Math.PI, 1.5 * Math.PI, circleSides));
     outline.push({ x: 0, z: -rIn });
     outline.push({ x: xWall, z: -rIn });
 
@@ -338,8 +356,8 @@ export function pipeClampMesh(fields: PipeClampFields, sides = 64) {
       outline.push({ x: side * earOuterX, z: rOut });
       outline.push({ x: side * halfGap, z: rOut });
       outline.push({ x: side * halfGap, z: zIn });
-      if (side === 1) outline.push(...sampleArc(rIn, aIn, -aIn, circleSides));
-      else outline.push(...sampleArc(rIn, Math.PI - aIn, Math.PI + aIn, circleSides));
+      if (side === 1) outline.push(...boreOutline(plan, aIn, -aIn, circleSides));
+      else outline.push(...boreOutline(plan, Math.PI - aIn, Math.PI + aIn, circleSides));
       outline.push({ x: side * halfGap, z: -zIn });
 
       addRingExtrusion(mesh, outline, xShift, zShift, H, openSeam, seamVertices);

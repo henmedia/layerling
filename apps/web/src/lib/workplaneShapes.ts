@@ -1313,6 +1313,10 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.pipeClampNutPocket === b.pipeClampNutPocket &&
     a.pipeClampParts === b.pipeClampParts &&
     a.pipeClampSingleEar === b.pipeClampSingleEar &&
+    a.pipeClampSlots === b.pipeClampSlots &&
+    a.pipeClampSlotWidth === b.pipeClampSlotWidth &&
+    a.pipeClampSlotPitch === b.pipeClampSlotPitch &&
+    a.pipeClampSlotDepth === b.pipeClampSlotDepth &&
     a.pipeClampDiameter2 === b.pipeClampDiameter2 &&
     a.pipeClampScrewRows === b.pipeClampScrewRows &&
     a.ladderWidth === b.ladderWidth &&

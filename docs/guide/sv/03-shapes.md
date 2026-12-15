@@ -420,7 +420,7 @@ Exempel (skala N): 12 × 8 mm med en ram på 0,8 mm, räcken på alla fyra kante
 
 {{ui:shape.pipeClamp}} omsluter ett rör eller en stång och dras åt med skruv och mutter. Du hittar den under {{ui:library.section.connections}}. Den ligger platt som den skrivs ut, med röret lodrätt och skruven vågrätt.
 
-- {{ui:pipeClamp.parts}} växlar mellan {{ui:pipeClamp.onePiece}} och {{ui:pipeClamp.twoHalves}} (två motsatta springor och två skruvar). {{ui:pipeClamp.strap}} bygger en halvring med två platta väggöron, genomgående hål och valfri försänkning för huvudet (utan mutterficka, endast ett rör). Slå på {{ui:pipeClamp.singleEar}} för en enhålsklammer med öra på bara ena sidan.
+- {{ui:pipeClamp.parts}} växlar mellan {{ui:pipeClamp.onePiece}} och {{ui:pipeClamp.twoHalves}} (två motsatta springor och två skruvar). {{ui:pipeClamp.strap}} bygger en halvring med två platta väggöron, genomgående hål och valfri försänkning för huvudet (utan mutterficka, endast ett rör). Slå på {{ui:pipeClamp.singleEar}} för en enhålsklammer med öra på bara ena sidan. Med {{ui:pipeClamp.slots}} (bara för ett rör) skärs smala spår i hålet över hela bredden, så att ringen böjer sig i stället för att belastas när du trär den över ett stort rör; {{ui:pipeClamp.slotWidth}}, {{ui:pipeClamp.slotPitch}} och {{ui:pipeClamp.slotDepth}} styr dem, och ytterväggen behåller alltid minst 1,2 mm.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} och {{ui:pipeClamp.wall}} bestämmer ringen; {{ui:pipeClamp.widthAlongPipe}} är höjden.
 - {{ui:pipeClamp.gap}} är spalten som skruven drar ihop, och {{ui:pipeClamp.screwSize}} väljer hål, försänkning och mutterficka från M3 till M8.
 - {{ui:pipeClamp.sinkHead}} och {{ui:pipeClamp.nutPocket}} kan stängas av var för sig för ett vanligt hål på den sidan.

@@ -202,7 +202,7 @@ import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENI
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
 import { MAX_VESA_HOLE, MAX_VESA_THICKNESS, MIN_VESA_HOLE, MIN_VESA_THICKNESS, VESA_SPACINGS, maxVesaCorner, normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, vesaLayout, vesaMinSize } from "@/lib/vesaPlate";
 import { DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_BORDER, normalizeWindowFrameBar, normalizeWindowFrameCount, WINDOW_FRAME_MAX_BAR, WINDOW_FRAME_MAX_CELLS, WINDOW_FRAME_MIN_BAR, WINDOW_FRAME_THIN_BAR, windowFrameLayout } from "@/lib/windowFrameLayout";
-import { MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_WALL, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSingleEar, normalizePipeClampSinkHead, normalizePipeClampWall, PIPE_CLAMP_SCREW_SIZES, pipeClampPlan } from "@/lib/pipeClamp";
+import { MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_SLOT_DEPTH, MAX_PIPE_CLAMP_SLOT_PITCH, MAX_PIPE_CLAMP_SLOT_WIDTH, MIN_PIPE_CLAMP_SLOT_DEPTH, MIN_PIPE_CLAMP_SLOT_PITCH, MIN_PIPE_CLAMP_SLOT_WIDTH, PIPE_CLAMP_SLOT_MIN_BAND, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_WALL, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSingleEar, normalizePipeClampSinkHead, normalizePipeClampWall, PIPE_CLAMP_SCREW_SIZES, pipeClampPlan } from "@/lib/pipeClamp";
 import {
   DEFAULT_ROUNDED_BOX_CORNER_FILLET,
   DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET,
@@ -2750,6 +2750,50 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         step: 0.2,
         onChange: (value) => updateClamp({ pipeClampWall: normalizePipeClampWall(value) }),
       },
+      // Flexible slots (Discussion #2725): one ring only, and a wall that leaves an outer band behind the slots.
+      ...(!plan.double
+        ? [{
+            type: "toggle" as const,
+            id: "pipeClampSlots",
+            label: t("pipeClamp.slots"),
+            value: normalizePipeClampSlots(shape.pipeClampSlots),
+            hint: normalizePipeClampSlots(shape.pipeClampSlots) && !plan.slots
+              ? t("pipeClamp.slotsNoRoom", { min: plainNumber(PIPE_CLAMP_SLOT_MIN_BAND + MIN_PIPE_CLAMP_SLOT_DEPTH) })
+              : t("pipeClamp.slotsHint"),
+            onChange: (value: boolean) => updateClamp({ pipeClampSlots: normalizePipeClampSlots(value) }),
+          } satisfies ShapePropertyConfig]
+        : []),
+      ...(plan.slots
+        ? [
+            {
+              id: "pipeClampSlotWidth",
+              label: t("pipeClamp.slotWidth"),
+              value: plan.slots.width,
+              min: MIN_PIPE_CLAMP_SLOT_WIDTH,
+              max: MAX_PIPE_CLAMP_SLOT_WIDTH,
+              step: 0.1,
+              onChange: (value: number) => updateClamp({ pipeClampSlotWidth: normalizePipeClampSlotWidth(value) }),
+            } satisfies ShapePropertyConfig,
+            {
+              id: "pipeClampSlotPitch",
+              label: t("pipeClamp.slotPitch"),
+              value: plan.slots.pitch,
+              min: MIN_PIPE_CLAMP_SLOT_PITCH,
+              max: MAX_PIPE_CLAMP_SLOT_PITCH,
+              step: 0.5,
+              onChange: (value: number) => updateClamp({ pipeClampSlotPitch: normalizePipeClampSlotPitch(value) }),
+            } satisfies ShapePropertyConfig,
+            {
+              id: "pipeClampSlotDepth",
+              label: t("pipeClamp.slotDepth"),
+              value: plan.slots.depth,
+              min: MIN_PIPE_CLAMP_SLOT_DEPTH,
+              max: Math.max(MIN_PIPE_CLAMP_SLOT_DEPTH, Math.min(MAX_PIPE_CLAMP_SLOT_DEPTH, plan.wall - PIPE_CLAMP_SLOT_MIN_BAND)),
+              step: 0.1,
+              onChange: (value: number) => updateClamp({ pipeClampSlotDepth: normalizePipeClampSlotDepth(value) }),
+            } satisfies ShapePropertyConfig,
+          ]
+        : []),
       {
         id: "height",
         label: t("pipeClamp.widthAlongPipe"),

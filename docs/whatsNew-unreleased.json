@@ -122,5 +122,22 @@
       "en": "Pick an object in the History view and the list of steps can show only its steps: all of them, only its moves and turns, or only its other changes. Each step says what it did to the object: moved, changed, made or deleted.",
       "de": "Wähle in der Verlaufsansicht ein Objekt, dann kann die Liste nur seine Schritte zeigen: alle, nur das Verschieben und Drehen oder nur die übrigen Änderungen. Bei jedem Schritt steht, was er mit dem Objekt gemacht hat: verschoben, geändert, angelegt oder gelöscht."
     }
+  },
+  {
+    "topic": {
+      "en": "Pipe clamp",
+      "de": "Rohrschelle"
+    },
+    "title": {
+      "en": "Flexible slots for a clamp on a large pipe",
+      "de": "Flexible Schlitze für eine Schelle auf einem dicken Rohr"
+    },
+    "body": {
+      "en": "The Pipe clamp has a new Flexible slots switch: narrow grooves are cut into the bore along the whole width, so the ring bends instead of being stressed when you push it over a large pipe. Set the slot width, the spacing between the slots and their depth; the outer wall always keeps at least 1.2 mm. It works for the one-piece clamp, the two halves and the wall strap.",
+      "de": "Die Rohrschelle hat einen neuen Schalter Flexible Schlitze: Über die ganze Breite werden schmale Schlitze in die Bohrung geschnitten, damit sich der Ring beim Überstreifen über ein dickes Rohr biegt, statt belastet zu werden. Schlitzbreite, Abstand und Tiefe lassen sich einstellen; die Außenwand behält immer mindestens 1,2 mm. Es geht bei der einteiligen Schelle, den zwei Hälften und der Wandlasche."
+    },
+    "guide": {
+      "section": "shapeSettings"
+    }
   }
 ]

@@ -420,7 +420,7 @@ Contoh (skala N): 12 × 8 mm dengan bingkai 0.8 mm, pagar pada keempat-empat tep
 
 {{ui:shape.pipeClamp}} membalut paip atau rod dan diketatkan dengan skru serta nat. Anda menemuinya di bawah {{ui:library.section.connections}}. Ia terletak rata seperti dicetak, dengan paksi paip menegak dan skru mendatar.
 
-- {{ui:pipeClamp.parts}} menukar antara {{ui:pipeClamp.onePiece}} dan {{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} membina separuh gelang dengan dua telinga lekap dinding rata, lubang tembus dan benaman kepala pilihan (tiada poket nat, satu paip sahaja). Hidupkan {{ui:pipeClamp.singleEar}} untuk pengapit satu lubang dengan telinga pada satu sisi sahaja.
+- {{ui:pipeClamp.parts}} menukar antara {{ui:pipeClamp.onePiece}} dan {{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} membina separuh gelang dengan dua telinga lekap dinding rata, lubang tembus dan benaman kepala pilihan (tiada poket nat, satu paip sahaja). Hidupkan {{ui:pipeClamp.singleEar}} untuk pengapit satu lubang dengan telinga pada satu sisi sahaja. {{ui:pipeClamp.slots}} (untuk satu paip sahaja) memotong alur sempit pada lubang sepanjang lebar penuh, supaya cincin melentur dan tidak tertekan apabila disarung pada paip besar; {{ui:pipeClamp.slotWidth}}, {{ui:pipeClamp.slotPitch}} dan {{ui:pipeClamp.slotDepth}} menetapkannya, dan dinding luar sentiasa kekal sekurang-kurangnya 1.2 mm.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} dan {{ui:pipeClamp.wall}} menetapkan gelang; {{ui:pipeClamp.widthAlongPipe}} ialah tinggi kotak.
 - {{ui:pipeClamp.gap}} ialah celah yang dirapatkan skru dan {{ui:pipeClamp.screwSize}} memilih lubang, benaman kepala dan poket nat dari M3 hingga M8.
 - {{ui:pipeClamp.sinkHead}} dan {{ui:pipeClamp.nutPocket}} boleh dimatikan secara berasingan.

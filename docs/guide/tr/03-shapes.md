@@ -420,7 +420,7 @@ Her kenarın kendi korkuluk anahtarı vardır. {{ui:gratingPlatform.postSpacing}
 
 {{ui:shape.pipeClamp}} bir boru veya çubuğu sarar ve vida ile somunla sıkılır. {{ui:library.section.connections}} bölümündedir. Yazdırıldığı gibi düz durur: boru ekseni dikey, vida yataydır.
 
-- {{ui:pipeClamp.parts}}, {{ui:pipeClamp.onePiece}} ile {{ui:pipeClamp.twoHalves}} (iki karşıt yarık ve iki vida) arasında geçiş yapar. {{ui:pipeClamp.strap}}, iki düz duvar kulağı, açık delikler ve isteğe bağlı baş havşası olan tek bir yarım halka oluşturur (somun yuvası yoktur, yalnızca tek boru içindir). Yalnızca bir yanında kulak bulunan tek delikli kelepçe için {{ui:pipeClamp.singleEar}} seçeneğini açın.
+- {{ui:pipeClamp.parts}}, {{ui:pipeClamp.onePiece}} ile {{ui:pipeClamp.twoHalves}} (iki karşıt yarık ve iki vida) arasında geçiş yapar. {{ui:pipeClamp.strap}}, iki düz duvar kulağı, açık delikler ve isteğe bağlı baş havşası olan tek bir yarım halka oluşturur (somun yuvası yoktur, yalnızca tek boru içindir). Yalnızca bir yanında kulak bulunan tek delikli kelepçe için {{ui:pipeClamp.singleEar}} seçeneğini açın. {{ui:pipeClamp.slots}} (yalnızca tek boru için) deliğe tüm genişlik boyunca dar yarıklar açar; böylece halka büyük bir borunun üzerine geçirilirken zorlanmak yerine esner; {{ui:pipeClamp.slotWidth}}, {{ui:pipeClamp.slotPitch}} ve {{ui:pipeClamp.slotDepth}} bunları ayarlar, dış duvar her zaman en az 1,2 mm kalır.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} ve {{ui:pipeClamp.wall}} halkayı belirler; {{ui:pipeClamp.widthAlongPipe}} yüksekliktir.
 - {{ui:pipeClamp.gap}} vidanın kapattığı yarıktır; {{ui:pipeClamp.screwSize}} M3–M8 arası delik, havşa ve somun yuvasını seçer.
 - {{ui:pipeClamp.sinkHead}} ve {{ui:pipeClamp.nutPocket}} ayrı ayrı kapatılabilir.

@@ -420,7 +420,7 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 
 {{ui:shape.pipeClamp}} รัดรอบท่อหรือแกนและขันแน่นด้วยสกรูกับน็อต อยู่ในหมวด {{ui:library.section.connections}} วางราบตามแนวพิมพ์โดยแกนท่อตั้งตรงและแกนสกรูอยู่ในแนวนอน
 
-- {{ui:pipeClamp.parts}} สลับระหว่าง {{ui:pipeClamp.onePiece}} และ {{ui:pipeClamp.twoHalves}} (ช่องผ่าตรงข้ามกันสองช่องและสกรูสองตัว) {{ui:pipeClamp.strap}} สร้างครึ่งวงแหวนพร้อมหูยึดผนังแบบแบนสองข้าง รูทะลุ และบ่าฝังหัวสกรูแบบเลือกได้ (ไม่มีช่องน็อต และรองรับท่อเดี่ยวเท่านั้น) เปิด {{ui:pipeClamp.singleEar}} เพื่อทำแคลมป์รูเดียวที่มีหูยึดเพียงข้างเดียว
+- {{ui:pipeClamp.parts}} สลับระหว่าง {{ui:pipeClamp.onePiece}} และ {{ui:pipeClamp.twoHalves}} (ช่องผ่าตรงข้ามกันสองช่องและสกรูสองตัว) {{ui:pipeClamp.strap}} สร้างครึ่งวงแหวนพร้อมหูยึดผนังแบบแบนสองข้าง รูทะลุ และบ่าฝังหัวสกรูแบบเลือกได้ (ไม่มีช่องน็อต และรองรับท่อเดี่ยวเท่านั้น) เปิด {{ui:pipeClamp.singleEar}} เพื่อทำแคลมป์รูเดียวที่มีหูยึดเพียงข้างเดียว เปิด {{ui:pipeClamp.slots}} (ใช้ได้กับท่อเดียวเท่านั้น) เพื่อตัดร่องแคบในรูตลอดความกว้าง วงแหวนจึงโค้งงอแทนที่จะรับแรงเมื่อสวมเข้ากับท่อขนาดใหญ่ ปรับได้ด้วย {{ui:pipeClamp.slotWidth}}, {{ui:pipeClamp.slotPitch}} และ {{ui:pipeClamp.slotDepth}} และผนังด้านนอกจะเหลืออย่างน้อย 1.2 มม. เสมอ
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} และ {{ui:pipeClamp.wall}} กำหนดขนาดวงแหวน ส่วน {{ui:pipeClamp.widthAlongPipe}} คือความสูง
 - {{ui:pipeClamp.gap}} คือช่องผ่าที่สกรูบีบเข้า และ {{ui:pipeClamp.screwSize}} เลือกขนาดรู บ่าหัวสกรู และช่องน็อตตั้งแต่ M3 ถึง M8
 - สามารถปิด {{ui:pipeClamp.sinkHead}} และ {{ui:pipeClamp.nutPocket}} แยกกันได้

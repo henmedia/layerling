@@ -420,7 +420,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 يلتف {{ui:shape.pipeClamp}} حول أنبوب أو قضيب ويُشدّ ببرغي وصامولة. تجده ضمن {{ui:library.section.connections}}. يوضع مسطحًا كما يُطبع، بحيث يكون محور الأنبوب عموديًا والبرغي أفقيًا.
 
-- يبدّل {{ui:pipeClamp.parts}} بين {{ui:pipeClamp.onePiece}} و{{ui:pipeClamp.twoHalves}} (فجوتان متقابلتان وبرغيان). ويبني {{ui:pipeClamp.strap}} نصف حلقة مع أذنين مسطحتين للتثبيت على الجدار وثقوب نافذة وتجويف اختياري لرأس البرغي (دون جيب صامولة ولأنبوب واحد فقط). فعّل {{ui:pipeClamp.singleEar}} للحصول على مشبك بثقب واحد وأذن على جانب واحد فقط.
+- يبدّل {{ui:pipeClamp.parts}} بين {{ui:pipeClamp.onePiece}} و{{ui:pipeClamp.twoHalves}} (فجوتان متقابلتان وبرغيان). ويبني {{ui:pipeClamp.strap}} نصف حلقة مع أذنين مسطحتين للتثبيت على الجدار وثقوب نافذة وتجويف اختياري لرأس البرغي (دون جيب صامولة ولأنبوب واحد فقط). فعّل {{ui:pipeClamp.singleEar}} للحصول على مشبك بثقب واحد وأذن على جانب واحد فقط. يؤدي تشغيل {{ui:pipeClamp.slots}} (لأنبوب واحد فقط) إلى قطع فتحات ضيقة في التجويف على كامل العرض، فتنثني الحلقة بدل أن تتعرض للإجهاد عند دفعها فوق أنبوب كبير؛ وتضبطها {{ui:pipeClamp.slotWidth}} و{{ui:pipeClamp.slotPitch}} و{{ui:pipeClamp.slotDepth}}، ويبقى الجدار الخارجي دائمًا بسماكة 1.2 مم على الأقل.
 - يحدد {{ui:pipeClamp.diameter}} و{{ui:pipeClamp.play}} و{{ui:pipeClamp.wall}} الحلقة، بينما يمثل {{ui:pipeClamp.widthAlongPipe}} ارتفاع الصندوق.
 - {{ui:pipeClamp.gap}} هي الفجوة التي يغلقها البرغي، ويحدد {{ui:pipeClamp.screwSize}} ثقب الخلوص وغمر الرأس وجيب الصامولة من M3 إلى M8.
 - يمكن إيقاف {{ui:pipeClamp.sinkHead}} و{{ui:pipeClamp.nutPocket}} لترك ثقب عادي في ذلك الجانب.

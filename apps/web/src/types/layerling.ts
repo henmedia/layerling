@@ -366,6 +366,11 @@ export type ShapeCustomization = {
   pipeClampParts?: "onePiece" | "twoHalves" | "strap";
   /** Wall strap only: single wall-mounting ear on one side (Discussion #2648). */
   pipeClampSingleEar?: boolean;
+  /** Flexible slots in the bore (Discussion #2725): on or off, their width, the distance between two of them and their depth, in mm. */
+  pipeClampSlots?: boolean;
+  pipeClampSlotWidth?: number;
+  pipeClampSlotPitch?: number;
+  pipeClampSlotDepth?: number;
   /** A second pipe for a double clamp (Discussion #2613): its diameter in mm, 0 or unset for one pipe. */
   pipeClampDiameter2?: number;
   /** Screws side by side along the pipe at each ear (1 to 8, Discussion #2613). */
@@ -1756,6 +1761,11 @@ export type WorkplaneShape = {
   pipeClampParts?: "onePiece" | "twoHalves" | "strap";
   /** Wall strap only: single wall-mounting ear on one side (Discussion #2648). */
   pipeClampSingleEar?: boolean;
+  /** Flexible slots in the bore (Discussion #2725): on or off, their width, the distance between two of them and their depth, in mm. */
+  pipeClampSlots?: boolean;
+  pipeClampSlotWidth?: number;
+  pipeClampSlotPitch?: number;
+  pipeClampSlotDepth?: number;
   /** A second pipe for a double clamp (Discussion #2613): its diameter in mm, 0 or unset for one pipe. */
   pipeClampDiameter2?: number;
   /** Screws side by side along the pipe at each ear (1 to 8, Discussion #2613). */

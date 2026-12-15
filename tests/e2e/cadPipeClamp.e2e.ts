@@ -86,6 +86,27 @@ describe("exact OCCT bodies for pipeClamp", () => {
     expect(cad.getVolume(filleted)).toBeLessThan(cad.getVolume(solid));
   });
 
+  it("flexible slots (Discussion #2725): valid single solid in every mode, planes and cylinders only, matches the mesh, less material than without", () => {
+    for (const extra of [{}, { pipeClampParts: "strap" as const }, { pipeClampParts: "strap" as const, pipeClampSingleEar: true }]) {
+      const fields = { pipeClampDiameter: 60, pipeClampWall: 5, ...extra };
+      const plain = buildExact(clampShape(fields));
+      const source = clampShape({ ...fields, pipeClampSlots: true });
+      const { solid, expected } = buildExact(source);
+      expect(cad.isSolid(solid)).toBe(true);
+      expect(surfaceTypes(solid).every((t) => t === "plane" || t === "cylinder")).toBe(true);
+      expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume).toBeLessThan(0.015);
+      expect(cad.getVolume(solid)).toBeLessThan(cad.getVolume(plain.solid) - 100);
+    }
+  });
+
+  it("flexible slots in the two halves: two valid solids that match the mesh", () => {
+    const { solid, expected } = buildExact(clampShape({ pipeClampDiameter: 60, pipeClampWall: 5, pipeClampParts: "twoHalves", pipeClampSlots: true }));
+    const solids = cad.getSubShapes(solid, "solid");
+    expect(solids).toHaveLength(2);
+    for (const half of solids) expect(cad.isValid(half)).toBe(true);
+    expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume).toBeLessThan(0.015);
+  });
+
   it("two-halves clamp: two valid solids in a compound, planes and cylinders only, matches mesh volume", () => {
     const source = clampShape({ pipeClampParts: "twoHalves" });
     const { solid, expected } = buildExact(source);
