@@ -5,7 +5,7 @@ summary: Minden billentyű egy pillantással, közvetlenül a programból véve,
 
 A billentyűparancsok addig működnek, amíg a munkasík van fókuszban. Amíg egy mezőbe gépelsz, nem lépnek közbe. Macen ahol itt [[Ctrl]] szerepel, ott a [[Cmd]] érvényes. A billentyűk neve megegyezik a nyelved billentyűzetén láthatóval. A betű a billentyűzeteden lévő betű; más írású (cirill, görög, arab, héber) billentyűzeten a latin betű helyén lévő billentyű számít.
 
-A szerkesztőben a {{ui:editor.group.help}} területen lévő {{ui:editor.keyboardShortcuts}} ugyanezt a listát nyitja meg ablakként. Az ablak nyomtató gombja ({{ui:shortcuts.print}}) csak a listát nyomtatja ki, fehér alapon feketével és nagy betűkkel; a böngésző nyomtatási párbeszédablaka PDF-ként is felkínálja a mentést.
+A szerkesztőben a {{ui:editor.group.help}} területen lévő {{ui:editor.keyboardShortcuts}} ugyanezt a listát nyitja meg ablakként. Az ablak nyomtató gombja ({{ui:shortcuts.print}}) csak a listát nyomtatja ki, fehér alapon feketével, a teljes listát egy A4-es vagy Letter lap egyik oldalára, három oszlopban, hogy kéznél legyen gyors áttekintésként; a böngésző nyomtatási párbeszédablaka PDF-ként is felkínálja a mentést.
 
 Az ablak tetején lévő mező a listában keres: csak azokat a billentyűparancsokat hagyja meg, amelyek mondatában, csoportjában vagy billentyűiben minden beírt szó szerepel, így a "ctrl+z" csak ezeket a sorokat hagyja meg. A kis- és nagybetű és az ékezetek nem számítanak, egyetlen betű vagy számjegy pedig azt a billentyűt és az azzal kezdődő szavakat találja meg. A mező végén lévő X kiüríti; üres mezővel ismét a teljes lista látszik. A nyomtató gomb azt nyomtatja, amit az ablak mutat, így keresés után csak a talált billentyűparancsokat.
 
