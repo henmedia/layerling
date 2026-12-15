@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
@@ -113,6 +113,11 @@ import {
   LID_LABEL_SIDES,
   MAX_LID_LABEL_LENGTH,
   lidLabelsFit,
+  LID_SPLITS,
+  lidSplitAlongX,
+  lidSplitColumns,
+  lidSplitCounts,
+  lidSplitFits,
 } from "@/lib/lidTool";
 import { MAX_LID_LATCHES, MAX_LID_LATCH_GRIP, MAX_LID_LATCH_WIDTH, MIN_LID_LATCH_GRIP, MIN_LID_LATCH_WIDTH, lidLatchMeasures } from "@/lib/lidLatch";
 import { numberLocale, t } from "@/lib/i18n";
@@ -138,6 +143,8 @@ import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
  * Layerling User Group on Facebook), or be a flip-top: a flap in its plate opens a round opening to pour from. While the
  * panel is open, a grey preview shows the lid the settings would make beside the body, with its loose parts and what goes
  * onto the body (Discussion #2130), and follows every change a moment later; it can be switched off.
+ * A lid for a box with compartments can be split over its dividers (asked in the drucktipps3d.de forum): one lid for
+ * each compartment of the row, or as many compartments under each lid as typed in, each with its own hinge.
  */
 export function LidPanel({
   targetName,
@@ -1098,6 +1105,50 @@ export function LidPanel({
         </div>
       ) : null}
 
+      {/* Split over the dividers: one lid for each compartment of the row, or as many under each as typed in. */}
+      {lidSplitFits(settings) ? (
+        <div className="edge-modifier-field shell-openings lid-split" data-testid="lid-split">
+          <span>{t("lid.split")}</span>
+          <div className="shell-opening-options" role="radiogroup" aria-label={t("lid.split")}>
+            {LID_SPLITS.map((split) => (
+              <button
+                key={split}
+                type="button"
+                role="radio"
+                data-testid={`lid-split-${split}`}
+                aria-checked={settings.split === split}
+                className={settings.split === split ? "active" : ""}
+                disabled={busy}
+                onClick={() => onChange({ split })}
+              >
+                {t(`lid.split.${split}`)}
+              </button>
+            ))}
+          </div>
+          {settings.split !== "none" ? (<>
+            {settings.split === "custom" ? <LidSplitCountsField counts={settings.splitCounts} busy={busy} onChange={(splitCounts) => onChange({ splitCounts })} /> : null}
+            {(() => {
+              // The row's compartments as Make lid counts them: undefined while they are measured.
+              if (rooms === undefined) return <span className="shell-openings-summary" role="status">{t("lid.labelsMeasuring")}</span>;
+              if (!rooms?.rooms.length) return <span className="shell-openings-summary" role="status">{t("lid.labelsNoRooms")}</span>;
+              const alongX = lidSplitAlongX(settings);
+              const columns = lidSplitColumns(rooms.rooms, alongX, -1).length;
+              const counts = lidSplitCounts(settings, columns);
+              const given = counts.reduce((sum, count) => sum + count, 0);
+              if (given !== columns) return <span className="shell-openings-summary" role="status" data-testid="lid-split-status">{t("lid.error.splitCounts", { columns, given })}</span>;
+              // One compartment along the row: no dividers at all, or dividers that run the other way, which the hinge on another side would split over.
+              if (columns === 1) {
+                const across = lidSplitColumns(rooms.rooms, !alongX, -1).length > 1;
+                return <span className="shell-openings-summary" role="status" data-testid="lid-split-status">{t(!across ? "lid.splitNoDividers" : alongX ? "lid.splitAcrossSide" : "lid.splitAcrossBack")}</span>;
+              }
+              return <span className="shell-openings-summary" role="status" data-testid="lid-split-status">{t(counts.length > 1 ? "lid.splitLids" : "lid.splitOne", { count: counts.length, columns })}</span>;
+            })()}
+            <span className="shell-openings-summary">{t(lidSplitAlongX(settings) ? "lid.splitHint" : "lid.splitHintSide")}</span>
+            {settings.hinge && settings.hingeStyle !== "outside" ? <span className="shell-openings-summary" role="status">{t("lid.error.splitHingeStyle")}</span> : null}
+          </>) : null}
+        </div>
+      ) : null}
+
       {/* A label for each compartment, cut into the plate: outside on its top, inside over the compartment. */}
       {lidLabelsFit(settings) ? (
         <div className="edge-modifier-field shell-openings lid-labels" data-testid="lid-labels">
@@ -1212,5 +1263,37 @@ function LidRoomsPlan({ rooms, labels }: { rooms: { outline: [number, number][][
         </g>
       ))}
     </svg>
+  );
+}
+
+/**
+ * The compartments under each lid of a split lid, typed as "2, 1": what is typed stays as it is while it is typed (a
+ * trailing comma, a space), and the numbers in it go to the settings with every key.
+ */
+function LidSplitCountsField({ counts, busy, onChange }: { counts: readonly number[]; busy: boolean; onChange: (counts: number[]) => void }) {
+  const [text, setText] = useState(counts.join(", "));
+  const parsed = (value: string) => value.split(/[\s,;+]+/).map(Number).filter((count) => Number.isFinite(count) && count >= 1).map(Math.round);
+  // Counts changed from elsewhere (another body's lid, the AI interface): shown as they are now.
+  useEffect(() => {
+    if (parsed(text).join(",") !== counts.join(",")) setText(counts.join(", "));
+    // Only when the counts change: what is typed is compared with them, not followed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [counts]);
+  return (
+    <label className="lid-label-row">
+      <span>{t("lid.splitCounts")}</span>
+      <input
+        type="text"
+        inputMode="numeric"
+        data-testid="lid-split-counts"
+        placeholder="2, 1"
+        value={text}
+        disabled={busy}
+        onChange={(event) => {
+          setText(event.target.value);
+          onChange(parsed(event.target.value));
+        }}
+      />
+    </label>
   );
 }

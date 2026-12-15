@@ -51,7 +51,7 @@ import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DE
 import { isLidBox, lidBodyUp, lidGroupBody, lidLatchOnBox, lidGroupBodyResized, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetToPlateMiddle, lidsAllOnTop, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
-import { LID_DEFAULTS, groupedWithMagnets, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, readLidCentreOnPlate, storeLidCentreOnPlate, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
+import { LID_DEFAULTS, groupedWithMagnets, lidSplitFits, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, readLidCentreOnPlate, storeLidCentreOnPlate, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
 import { boltSplitFits, boltSplitStatus, type BoltSplitOptions } from "@/lib/boltSplit";
 import { MOLD_CAST_MATERIAL_DATA, MOLD_DEFAULTS, MOLD_SHEET_SETTINGS, moldSheetFor, moldOpeningAngles, moldOpeningAt, moldOpeningVector, moldPouredMaterial, normalizeMoldOpenings, normalizeMoldOptions, type MoldAnalysis, type MoldFigures, type MoldOpeningKind, type MoldOptions } from "@/lib/moldTool";
 import { readMoldSettings, writeMoldSettings } from "@/lib/moldSettings";
@@ -11511,7 +11511,8 @@ export function LayerlingEditor({
     // A hinged lid stays the mesh lid for now: the exact one has no knuckles, nor click bumps or a pull tab; nor a thread,
     // screwed on or in, a bayonet's slots or a slide-in lid's tongues; nor a stacking top's foot and tray.
     // Nor the holes for screws in the corners, which go through the plate (Discussion #1938).
-    if (targets.length !== 1 || targets[0].hole || magnets?.posts.length || options.cornerScrews || options.stackTop || options.hinge || options.latches > 0 || options.clickBumps || options.handle === "tab" || options.type === "screw" || options.type === "screwIn" || options.type === "bayonet" || options.type === "slide") return null;
+    // Nor lids split over the compartments, which the exact lid would make one.
+    if (targets.length !== 1 || targets[0].hole || magnets?.posts.length || options.cornerScrews || options.stackTop || options.hinge || options.latches > 0 || options.clickBumps || options.handle === "tab" || options.type === "screw" || options.type === "screwIn" || options.type === "bayonet" || options.type === "slide" || options.split !== "none") return null;
     const pocketDepth = magnetPocketDepth(options);
     const request: CadLidRequest = {
       type: options.type,
@@ -11786,6 +11787,8 @@ export function LayerlingEditor({
       ...(tether ? [t("status.lidTether", { length: tether.strap.toLocaleString(numberLocale()) })] : []),
       ...(flipTop ? [t("status.lidFlipTop", { opening: flipTop.opening.toLocaleString(numberLocale()) })] : []),
       ...(labelled ? [t(options.labelSide === "inside" && !options.stackTop ? "status.lidLabelsInside" : "status.lidLabelsOutside", { count: labelled })] : []),
+      // Split over the compartments: how many lids, and with hinges that one pin goes through them all.
+      ...(result.lids && result.lids > 1 ? [t(hinge ? "status.lidSplitHinge" : "status.lidSplit", { count: result.lids })] : []),
     ];
     const withExtras = (message: string) => [message, ...extras].join(" ");
     const handle = result.handle?.style ?? "none";
@@ -11830,7 +11833,7 @@ export function LayerlingEditor({
         }
         commitShapes(toPlateMiddle(list, targets, [lid]), lid.id, said);
       }
-      return { ok: true as const, id: lid.id, type: options.type, handle, ...(screwAnswer ? { screw: screwAnswer } : {}), ...(centred.dx || centred.dz ? { moved: centred } : {}) };
+      return { ok: true as const, id: lid.id, type: options.type, handle, ...(result.lids && result.lids > 1 ? { lids: result.lids } : {}), ...(screwAnswer ? { screw: screwAnswer } : {}), ...(centred.dx || centred.dz ? { moved: centred } : {}) };
     }
     const posts = result.magnets?.posts ?? [];
     // A flush hinge's slots, a pivot lid's pin holes and a slide-in lid's grooves are cut into the body as the magnets'
@@ -11940,6 +11943,7 @@ export function LayerlingEditor({
     }
     return {
       ok: true as const, id: lid.id, type: options.type, bodyId: body.id, ...(centred.dx || centred.dz ? { moved: centred } : {}), magnets: magnetCount, posts: posts.length > 0,
+      ...(result.lids && result.lids > 1 ? { lids: result.lids } : {}),
       ...(cornerScrews ? { cornerScrews: { size: options.cornerScrewSize, fastener: options.cornerScrewFastener, head: options.cornerScrewHead, count: result.magnets?.pockets.length ?? 0, holeDiameter: cornerScrews.hole, holeDepth: cornerScrews.depth, lidHoleDiameter: cornerScrews.shaft, headDiameter: cornerScrews.head } } : {}), clickBumps: result.clickBumps?.count ?? slide?.bumps ?? 0, handle,
       ...(hinge ? { hinge: {
         knuckles: hinge.style === "pivot" ? 0 : hinge.count, pins: hinge.style === "pivot" ? 2 : 1, pinDiameter: options.hingePin, side: options.hingeSide, style: hinge.style, pinId: hinge.pin?.id ?? null,
@@ -13361,7 +13365,8 @@ export function LayerlingEditor({
    * for a body without an opening at the top.
    */
   const [lidRooms, setLidRooms] = useState<{ key: string; rooms: Awaited<ReturnType<typeof lidRoomsOffThread>> | undefined } | null>(null);
-  const lidRoomsAsked = Boolean(lidTool && lidTool.labelSide !== "none" && lidLabelsFit(lidTool));
+  // A lid split over the compartments says how many the row has, from the same measure.
+  const lidRoomsAsked = Boolean(lidTool && ((lidTool.labelSide !== "none" && lidLabelsFit(lidTool)) || (lidTool.split !== "none" && lidSplitFits(lidTool))));
   // A body that a lid's parts were grouped with is measured as the box inside it, which the Lid tool makes the lid for:
   // its knuckles stand over the rim.
   const lidRoomTargets = useMemo(() => lidNeckTargets.map((shape) => (shape.groupedShapes?.length && lidsAllOnTop(shapes, shape) ? lidGroupBody(shape, isLidBox) : null) ?? shape), [lidNeckTargets, shapes]);
@@ -22769,6 +22774,8 @@ export function LayerlingEditor({
           centreOnPlate: params.centreOnPlate,
           labelSide: params.labelSide,
           labels: params.labels,
+          split: params.split,
+          splitCounts: params.splitCounts,
         }, targets);
         if (!result.ok) throw new Error(fittedToNeck !== null ? `${result.message} (The body was fitted to the neck first, ${fittedToNeck} mm across; undo takes that back.)` : result.message);
         const made = currentShapes().find((shape) => shape.id === result.id);
@@ -22777,7 +22784,7 @@ export function LayerlingEditor({
         const moved = "moved" in result && result.moved ? { moved: result.moved } : {};
         // A lid that was there already and was made again, as the tool says (Antigravity round 27).
         const changed = "changed" in result && result.changed ? { changed: true } : {};
-        if (!("bodyId" in result)) return { object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, ...changed, ...moved, ...(result.handle !== "none" ? { handle: result.handle } : {}), ...("screw" in result && result.screw ? { screw: result.screw } : {}), ...fitted };
+        if (!("bodyId" in result)) return { object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, ...changed, ...moved, ...("lids" in result && result.lids ? { lids: result.lids } : {}), ...(result.handle !== "none" ? { handle: result.handle } : {}), ...("screw" in result && result.screw ? { screw: result.screw } : {}), ...fitted };
         const body = currentShapes().find((shape) => shape.id === result.bodyId);
         const pin = "hinge" in result && result.hinge?.pinId ? currentShapes().find((shape) => shape.id === result.hinge!.pinId) : null;
         const plugs = "hinge" in result && result.hinge?.plugsId ? currentShapes().find((shape) => shape.id === result.hinge!.plugsId) : null;
@@ -22785,6 +22792,7 @@ export function LayerlingEditor({
         const clips = "latches" in result && result.latches ? currentShapes().find((shape) => shape.id === result.latches!.clipsId) : null;
         return {
           object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, body: body ? mcpShapeSummary(body) : { id: result.bodyId }, ...changed, ...moved, magnets: result.magnets, posts: result.posts,
+          ...("lids" in result && result.lids ? { lids: result.lids } : {}),
           ...("cornerScrews" in result && result.cornerScrews ? { cornerScrews: result.cornerScrews } : {}),
           ...(result.clickBumps ? { clickBumps: result.clickBumps } : {}), ...(result.handle !== "none" ? { handle: result.handle } : {}),
           ...("hinge" in result && result.hinge ? { hinge: {
