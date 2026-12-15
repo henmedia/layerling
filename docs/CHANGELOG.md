@@ -48,6 +48,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **Whole-project check, third pass, part 10 (shapes M-Z and vase):** Patties with a figure of one's own find their fit faster again after the honeycomb fix of Issue #2715, with the same figures (the test for it ran 13 s, now 0.2 s). A port opening or teardrop drawn from an outline that runs clockwise is a closed body again. Port, torus, spring and the other shapes from M to Z no longer break or come out empty when a measure is not a number.
+
 - **Whole-project check, third pass, part 8b (start page):** Escape in the backups window or the height colours question closes only that window; the editor behind keeps its tool, selection and history view. With a window open over it, Escape no longer closes the language or theme menu, the backup note or a design's description behind it instead of the window. Deleting a backup shows that it is busy and no longer reports into a closed window.
 
 - **Whole-project check, third pass, part 8a (shape inspector):** The small measure fields step on from what you typed and count every arrow press, also when pressed quickly. A vase drawn in the drawing window no longer gets its finished shape written onto another vase selected while it was still being built. A quick drag on the vase leaf editor is kept. The overall size of a tilted body, the finished size of a name or icon tag and the hole circle hint show the unit their numbers are in, also right after the unit was changed.
