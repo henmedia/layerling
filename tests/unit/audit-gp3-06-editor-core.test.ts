@@ -30,4 +30,18 @@ describe("audit gp3-06: editor core guards and autosave", () => {
     expect(batchBlock).toContain("holdsShapeLock(patchTarget) && !patchFitsShapeLock(patch)");
     expect(batchBlock).toContain("bodyLockRefusalMessage([patchTarget])");
   });
+
+  it("skips empty openGroupHistoryRef entries and prunes discarded/trimmed history steps", () => {
+    const helperStart = editorSource.indexOf("const setOpenGroupHistoryFor = useCallback(");
+    expect(helperStart).toBeGreaterThan(-1);
+    const helperBlock = editorSource.slice(helperStart, helperStart + 500);
+    expect(helperBlock).toContain("if (levels.length > 0) openGroupHistoryRef.current.set(fingerprint, levels);");
+    expect(helperBlock).toContain("else openGroupHistoryRef.current.delete(fingerprint);");
+
+    const appendStart = editorSource.indexOf("const appendHistoryEntry = useCallback(");
+    expect(appendStart).toBeGreaterThan(-1);
+    const appendBlock = editorSource.slice(appendStart, appendStart + 900);
+    expect(appendBlock).toContain("setOpenGroupHistoryFor(entry.fingerprint, openGroupsRef.current);");
+    expect(appendBlock).toContain("pruneOpenGroupHistory(result.entries);");
+  });
 });

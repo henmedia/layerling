@@ -3817,6 +3817,17 @@ export function LayerlingEditor({
   const openGroup = openGroups.at(-1) ?? null;
   /** The levels open at each history step, by the step's fingerprint. */
   const openGroupHistoryRef = useRef(new Map<string, OpenGroupLevel[]>());
+  const setOpenGroupHistoryFor = useCallback((fingerprint: string, levels: OpenGroupLevel[]) => {
+    if (levels.length > 0) openGroupHistoryRef.current.set(fingerprint, levels);
+    else openGroupHistoryRef.current.delete(fingerprint);
+  }, []);
+  const pruneOpenGroupHistory = useCallback((entries: readonly EditorHistoryEntry[]) => {
+    if (openGroupHistoryRef.current.size === 0) return;
+    const kept = new Set(entries.map((entry) => entry.fingerprint));
+    openGroupHistoryRef.current.forEach((_levels, fingerprint) => {
+      if (!kept.has(fingerprint)) openGroupHistoryRef.current.delete(fingerprint);
+    });
+  }, []);
   const openGroupCount = useCallback((entry: EditorHistoryEntry) => openGroupHistoryRef.current.get(entry.fingerprint)?.length ?? 0, []);
   // What the arrows of the history view would undo and redo from the state it shows.
   const historyViewSteps = useMemo(
@@ -6073,19 +6084,22 @@ export function LayerlingEditor({
     if (bounded.entries !== historyRef.current || bounded.index !== historyIndexRef.current) {
       historyRef.current = bounded.entries;
       historyIndexRef.current = bounded.index;
+      pruneOpenGroupHistory(bounded.entries);
       setHistory(bounded.entries);
       setHistoryIndex(bounded.index);
     }
     if (limitChanged) syncProjectShapes(shapesRef.current, true);
-  }, [syncProjectShapes, workspaceSettings.historyLimit]);
+  }, [pruneOpenGroupHistory, syncProjectShapes, workspaceSettings.historyLimit]);
 
   // The step the design last took, and when: a message that comes with it offers to take it back (see the status message).
   const lastHistoryChangeRef = useRef<{ at: number; index: number } | null>(null);
   const appendHistoryEntry = useCallback((entry: EditorHistoryEntry, replaceCurrent = false) => {
-    openGroupHistoryRef.current.set(entry.fingerprint, openGroupsRef.current);
+    const previousIndex = historyIndexRef.current;
+    const previousLength = historyRef.current.length;
+    setOpenGroupHistoryFor(entry.fingerprint, openGroupsRef.current);
     const result = appendEditorHistorySnapshot(
       historyRef.current,
-      historyIndexRef.current,
+      previousIndex,
       entry,
       workspaceSettingsRef.current.historyLimit,
       Date.now(),
@@ -6093,13 +6107,16 @@ export function LayerlingEditor({
     );
     if (result.entries !== historyRef.current) {
       historyRef.current = result.entries;
+      if (previousIndex < previousLength - 1 || result.entries.length <= previousLength) {
+        pruneOpenGroupHistory(result.entries);
+      }
       setHistory(result.entries);
     }
     historyIndexRef.current = result.index;
     setHistoryIndex(result.index);
     if (result.changed) lastHistoryChangeRef.current = { at: performance.now(), index: result.index };
     return result.changed;
-  }, []);
+  }, [pruneOpenGroupHistory, setOpenGroupHistoryFor]);
 
   const finalizeInteractionHistory = useCallback(() => {
     const startFingerprint = interactionHistoryStartRef.current;
@@ -13048,8 +13065,9 @@ export function LayerlingEditor({
         typeof existing.at === "number" && Number.isFinite(existing.at) ? { ...entryNow, at: existing.at } : entryNow,
         existing.plateChange,
       );
-      openGroupHistoryRef.current.set(replaced.fingerprint, openGroupsRef.current);
+      setOpenGroupHistoryFor(replaced.fingerprint, openGroupsRef.current);
       const entries = historyRef.current.map((candidate, candidateIndex) => candidateIndex === index ? replaced : candidate);
+      pruneOpenGroupHistory(entries);
       if (keyRunRef.current?.entry === existing) keyRunRef.current = { ...keyRunRef.current, entry: replaced };
       historyRef.current = entries;
       setHistory(entries);
@@ -13058,7 +13076,7 @@ export function LayerlingEditor({
     }
     syncProjectShapes(next);
     return true;
-  }, [appendHistoryEntry, syncProjectShapes]);
+  }, [appendHistoryEntry, pruneOpenGroupHistory, setOpenGroupHistoryFor, syncProjectShapes]);
 
   /**
    * A hollowed body that has been resized, hollowed again from its state before the hollowing, brought to its new size,
@@ -17178,9 +17196,9 @@ export function LayerlingEditor({
   /** Levels that end without a history step of their own count for the step the editor is on. */
   const endOpenGroupLevelsWithoutStep = useCallback((levels: OpenGroupLevel[]) => {
     const current = historyRef.current[historyIndexRef.current];
-    if (current) openGroupHistoryRef.current.set(current.fingerprint, levels);
+    if (current) setOpenGroupHistoryFor(current.fingerprint, levels);
     setOpenGroupLevels(levels);
-  }, [setOpenGroupLevels]);
+  }, [setOpenGroupHistoryFor, setOpenGroupLevels]);
 
   /** Opening and closing a level are not edits of the level around it: nothing to track. */
   const commitOpenGroupTransition = useCallback((levels: OpenGroupLevel[], next: WorkplaneShape[], selection: string | string[], message: string) => {
@@ -19636,7 +19654,7 @@ export function LayerlingEditor({
     flushPendingNoteCommitRef.current();
     const removed = historyRef.current.length - 1;
     const entry = editorHistoryEntry(shapesRef.current, selectedIdsRef.current, notesRef.current, placementWorkplaneRef.current);
-    openGroupHistoryRef.current = new Map([[entry.fingerprint, openGroupsRef.current]]);
+    openGroupHistoryRef.current = openGroupsRef.current.length ? new Map([[entry.fingerprint, openGroupsRef.current]]) : new Map();
     historyRef.current = [entry];
     historyIndexRef.current = 0;
     lastHistoryChangeRef.current = null;
@@ -19671,10 +19689,7 @@ export function LayerlingEditor({
     const freed = historyFreedBytes(before, going.removed);
     const result = deleteHistoryEntries(historyWithPlateChangesFolded(before, going.removed), historyIndexRef.current, going.removed);
     if (!result) return 0;
-    const kept = new Set(result.entries.map((entry) => entry.fingerprint));
-    openGroupHistoryRef.current.forEach((_levels, fingerprint) => {
-      if (!kept.has(fingerprint)) openGroupHistoryRef.current.delete(fingerprint);
-    });
+    pruneOpenGroupHistory(result.entries);
     historyRef.current = result.entries;
     historyIndexRef.current = result.index;
     // The status line's offer to take back the last step would point at another state now.
@@ -19687,7 +19702,7 @@ export function LayerlingEditor({
       ? t("status.historyStepDeleted", { size: formatHistoryBytes(freed, numberLocale()) })
       : t("status.historyStepsDeleted", { count: result.removed.length, size: formatHistoryBytes(freed, numberLocale()) }));
     return result.removed.length;
-  }, [syncProjectShapes]);
+  }, [pruneOpenGroupHistory, syncProjectShapes]);
 
   // A project file given through MCP (#494's counterpart) opens as one chosen by hand does: as a new design.
   const openMcpProjectFile = useCallback(async (fileName: string, bytes: Uint8Array) => {
