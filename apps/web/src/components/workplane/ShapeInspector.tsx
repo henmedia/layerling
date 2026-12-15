@@ -11385,9 +11385,10 @@ function ReferenceImageCard({ shapeId, controls, workspace, locked, onInteractio
   const [open, setOpen] = useState(true);
   const { calibration } = controls;
   const [distance, setDistance] = useState("");
+  const measured = calibration?.step === "distance" ? calibration.measured : null;
   useEffect(() => {
-    if (calibration?.step === "distance") setDistance(String(Math.round(calibration.measured * 100) / 100));
-  }, [calibration]);
+    if (measured !== null) setDistance(String(Math.round(measured * 100) / 100));
+  }, [measured]);
   const parsed = parseMeasurementInput(distance);
   const ready = Number.isFinite(parsed) && parsed > 0;
   const apply = () => {
