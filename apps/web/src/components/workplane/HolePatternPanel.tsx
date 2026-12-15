@@ -374,7 +374,8 @@ export function HolePatternPanel({
           label={t("prop.screwHoleHead")}
           value={holeHeadSize(settings)}
           min={HOLE_PATTERN_MIN_SIZE}
-          max={HOLE_PATTERN_MAX_SIZE / 2}
+          // Up to twice the shaft, which is what a head starts with: a wide hole's head would be cut back to the shaft.
+          max={Math.min(HOLE_PATTERN_MAX_SIZE, Math.max(HOLE_PATTERN_MAX_SIZE / 2, settings.size * 2))}
           step={0.1}
           workspace={workspace}
           length
