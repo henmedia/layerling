@@ -159,12 +159,20 @@ function SplitFaceOffsetField({ value, unit, accuracy, step, disabled, onCommit 
   }, [formatted, editing]);
   // Escape drops what was typed: the blur it ends with must not take the draft after all (Antigravity round 32).
   const cancelledRef = useRef(false);
+  const openedWithRef = useRef<string | null>(null);
   const commit = () => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
+      openedWithRef.current = null;
       setEditing(false);
       return;
     }
+    if (openedWithRef.current !== null && draft === openedWithRef.current) {
+      openedWithRef.current = null;
+      setEditing(false);
+      return;
+    }
+    openedWithRef.current = null;
     const parsed = parseMeasurementInput(draft);
     if (Number.isFinite(parsed)) onCommit(parsed);
     setEditing(false);
@@ -181,11 +189,15 @@ function SplitFaceOffsetField({ value, unit, accuracy, step, disabled, onCommit 
           title={t("split.fromFaceHint")}
           disabled={disabled}
           onFocus={(event) => {
+            openedWithRef.current = formatted;
             setDraft(formatted);
             setEditing(true);
             selectWholeValue(event.currentTarget);
           }}
-          onChange={(event) => setDraft(event.currentTarget.value)}
+          onChange={(event) => {
+            openedWithRef.current = null;
+            setDraft(event.currentTarget.value);
+          }}
           onBlur={commit}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
@@ -391,7 +403,7 @@ export function SplitPanel({
         </div>
         <div className="panel-header-actions">
           <GuideHelpLink section="splitting" />
-          <button type="button" aria-label={t("split.cancelAria")} onClick={onCancel}><X size={20} /></button>
+          <button type="button" aria-label={t("split.cancelAria")} disabled={busy} onClick={onCancel}><X size={20} /></button>
         </div>
       </div>
 
@@ -476,7 +488,7 @@ export function SplitPanel({
               aria-describedby="split-position-unit"
               disabled={positionLocked}
               onFocus={(event) => {
-                positionWheelShownRef.current = null;
+                positionWheelShownRef.current = formattedPosition;
                 setPositionDraft(formattedPosition);
                 setPositionEditing(true);
                 selectWholeValue(event.currentTarget);
@@ -995,7 +1007,7 @@ function SplitRotationControl({
             aria-describedby={unitId}
             disabled={busy}
             onFocus={(event) => {
-              wheelShownRef.current = null;
+              wheelShownRef.current = formatted;
               setDraft(formatted);
               setEditing(true);
               selectWholeValue(event.currentTarget);
