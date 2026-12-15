@@ -51,7 +51,8 @@ describe("audit gp4-11: cadMeshAccuracy, cadLostFaces, and cadShell", () => {
       getShapeType: () => "solid",
       isSolid: () => true,
       isValid: () => true,
-      getSubShapes: () => [501 as unknown as ShapeHandle],
+      // Sub-shapes are handles of their own, never the offset itself.
+      getSubShapes: () => [(9000 + nextHandle) as unknown as ShapeHandle],
       subShapeCount: () => 1,
       release: (h: ShapeHandle) => { released.push(h as unknown as number); },
     } as unknown as OcctKernel;
