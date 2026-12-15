@@ -54,8 +54,8 @@ export function stretchedPrism(cad: OcctKernel, shape: ShapeHandle, transform: n
         // twisted ellipse): a prism's is vertical all over, so its surface is sampled across its own parameter range.
         if (cad.surfaceType(face) !== "plane") {
           const { uMin, uMax, vMin, vMax } = cad.uvBounds(face);
-          for (const fu of [0.17, 0.5, 0.83]) {
-            for (const fv of [0.25, 0.75]) {
+          for (const fu of [0.05, 0.37, 0.63, 0.95]) {
+            for (const fv of [0.05, 0.25, 0.5, 0.75, 0.95]) {
               const raw = cad.surfaceNormal(face, uMin + fu * (uMax - uMin), vMin + fv * (vMax - vMin));
               if (Math.abs(raw.y) / (Math.hypot(raw.x, raw.y, raw.z) || 1) > 1e-3) return null;
             }
