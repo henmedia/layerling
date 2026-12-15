@@ -219,20 +219,25 @@ function dividerTopOf(top: number, base: number) {
 const MIN_STACKED_DIVIDER = 1;
 
 /**
- * Where a stackable box with a hollow foot is stood on its foot: `sliceY` is a height where the foot's wall stands straight,
- * `top` where its 45 degree widening reaches the full outline. Below `top` the box is narrower than the body it was made from.
+ * The body before a stackable box's foot, less the rooms the foot and the grip recess take out of it on the outside: what the
+ * dividers and the shaped filling are clipped to, so none stands out of the foot's wall or into the grip (forum 51057). What the
+ * stacked `body` leaves of `original` is the cavity (the largest piece, open at the top) and those outside rooms, each a solid of
+ * its own. `original` itself where there are none.
  */
-export type HollowFootZone = { sliceY: number; top: number };
-
-/** What lies outside the foot's outline below the top of its widening: the room the body before the foot has and the foot does not. */
-function outsideHollowFoot(cad: OcctKernel, body: ShapeHandle, zone: HollowFootZone): ShapeHandle {
-  const box = cad.getBoundingBox(body, false);
-  const low = box.ymin - 1;
-  const slab = cad.makeBoxFromCorners({ x: box.xmin - 2, y: low, z: box.zmin - 2 }, { x: box.xmax + 2, y: zone.top, z: box.zmax + 2 });
-  const faces = rimFaces(cad, body, zone.sliceY);
-  if (!faces || faces.length === 0) return cad.makeBoxFromCorners({ x: 0, y: 0, z: 0 }, { x: 1e-6, y: 1e-6, z: 1e-6 });
-  const foot = cad.fuseAll(faces.map(({ outer }) => block(cad, cad.makeFace(outer), zone.sliceY, low, zone.top)));
-  return cad.cut(slab, foot);
+function outlineOfStackedBody(cad: OcctKernel, original: ShapeHandle, body: ShapeHandle): ShapeHandle {
+  const rooms = cad.getSubShapes(cad.cut(original, body), "solid");
+  if (rooms.length < 2) return original;
+  let cavity = rooms[0];
+  let most = cad.getVolume(cavity);
+  for (const room of rooms.slice(1)) {
+    const volume = cad.getVolume(room);
+    if (volume > most) {
+      cavity = room;
+      most = volume;
+    }
+  }
+  const outside = rooms.filter((room) => room !== cavity);
+  return cad.cut(original, cad.fuseAll(outside));
 }
 
 /**
@@ -241,7 +246,7 @@ function outsideHollowFoot(cad: OcctKernel, body: ShapeHandle, zone: HollowFootZ
  * `dividers.thickness` thick, clipped to the box's outline; with a shelf ledge no higher than its top (`shelfTop`), and
  * in a stackable box no higher than `stackRoom` below the rim (`shellStackRoom`), where the foot of the box above ends.
  */
-export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, body: ShapeHandle, dividers: ShellDividers, floorTop: number | null, shelfTop: number | null = null, stackRoom = 0, hollowFoot: HollowFootZone | null = null): ShapeHandle {
+export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, body: ShapeHandle, dividers: ShellDividers, floorTop: number | null, shelfTop: number | null = null, stackRoom = 0): ShapeHandle {
   const made: ShapeHandle[] = [];
   const cad = tracking(kernel, made);
   let result: ShapeHandle | null = null;
@@ -315,10 +320,10 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
       }
     }
     // A box with scoops alone has no dividers to join.
-    // In a hollow foot the dividers start low, inside the foot, and the body before the foot is wider than it: they are cut back
-    // to the foot's outline there, or they stand out of the foot's wall (forum 51057).
-    let standing = pieces.length > 0 ? cad.common(original, cad.fuseAll(pieces)) : null;
-    if (standing && hollowFoot) standing = cad.cut(standing, outsideHollowFoot(cad, body, hollowFoot));
+    // A stackable box is narrower than the body it was made from at its foot and in its grip: the dividers and the filling are
+    // clipped to what the stacked body really takes up, not to the body before (forum 51057).
+    const envelope = stackRoom > 0 ? outlineOfStackedBody(cad, original, body) : original;
+    const standing = pieces.length > 0 ? cad.common(envelope, cad.fuseAll(pieces)) : null;
     let joined = standing ? cad.simplify(cad.fuseAll([body, standing])) : body;
     if (pieces.length > 0) joined = oneSolid(cad, joined, DIVIDERS_FAILED_MESSAGE);
     const scoops = dividers.scoops ?? [];
@@ -331,7 +336,7 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
       // Over lowered dividers the compartments run into one another: there only what lies below the dividers' top is
       // taken, where each compartment stands alone (#2011).
       const lowered = pieces.length > 0 && dividerTop < top - 1e-6;
-      const whole = cad.cut(original, joined);
+      const whole = cad.cut(envelope, joined);
       const outer = cad.getBoundingBox(original);
       const open = lowered ? cad.common(whole, cad.makeBoxFromCorners({ x: outer.xmin - 1, y: base - 0.2, z: outer.zmin - 1 }, { x: outer.xmax + 1, y: dividerTop, z: outer.zmax + 1 })) : whole;
       // Turned back they are only measured; the scoop is cut to the compartment as it stands in the scene.
@@ -387,7 +392,7 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
       const fillTop = Math.min(top - Math.max(0, stackRoom), base + (dividers.pocketFill ?? Infinity));
       const outer = cad.getBoundingBox(original);
       const slab = cad.makeBoxFromCorners({ x: outer.xmin - 1, y: base - 0.2, z: outer.zmin - 1 }, { x: outer.xmax + 1, y: fillTop, z: outer.zmax + 1 });
-      const filling = cad.common(cad.cut(original, joined), slab);
+      const filling = cad.common(cad.cut(envelope, joined), slab);
       const prisms = pockets.map((pocket) => {
         // A pocket through the whole filling starts a little under it, so its floor is the box's own.
         const wanted = fillTop - pocket.depth;

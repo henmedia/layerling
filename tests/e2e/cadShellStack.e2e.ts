@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { OcctKernel, type ShapeHandle } from "occt-wasm";
 import { shellSolid } from "@/lib/cadShell";
 import { shellDividersSolid } from "@/lib/cadShellGrid";
-import { shellStackInset, shellStackRoom } from "@/lib/shellStackLimits";
+import { shellStackRoom } from "@/lib/shellStackLimits";
 import { STACK_NEEDS_TOP_MESSAGE, STACK_NOT_STRAIGHT_MESSAGE, STACK_TOO_LOW_MESSAGE, STACK_WALL_THIN_MESSAGE, shellStackSolid } from "@/lib/cadShellStack";
 
 const ROTATE_Z_TO_Y: number[] = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
@@ -97,8 +97,7 @@ describe("stacking a hollowed box with the real OCCT kernel", () => {
   it("keeps the dividers of a box with a hollow foot inside the foot: none stands out of its wall (forum 51057)", () => {
     const { original, hollow } = made();
     const stacked = shellStackSolid(kernel, hollow, 3, 2, original, { hollow: true });
-    const zone = { sliceY: 3 * 0.75, top: 3 + shellStackInset(2) };
-    const divided = shellDividersSolid(kernel, original, stacked, { x: 1, z: 1 }, 2, null, shellStackRoom(3), zone);
+    const divided = shellDividersSolid(kernel, original, stacked, { x: 1, z: 1 }, 2, null, shellStackRoom(3));
     expect(kernel.isValid(divided)).toBe(true);
     expect(kernel.getSubShapes(divided, "solid")).toHaveLength(1);
     // The dividers stand on the floor inside the foot, and reach its wall.
@@ -110,9 +109,22 @@ describe("stacking a hollowed box with the real OCCT kernel", () => {
     expect(at(divided, -19.6, 4.5, 0)).toBe(false);
     // Above the widening they run into the walls as before.
     expect(at(divided, -19.5, 8, 0)).toBe(true);
-    // Without the zone, as before the fix, the dividers stood out.
-    const before = shellDividersSolid(kernel, original, stacked, { x: 1, z: 1 }, 2, null, shellStackRoom(3));
-    expect(at(before, -19, 2.5, 0)).toBe(true);
+    // Shaped pockets fill their room as far as the foot only, never the ring round it (Antigravity round 1).
+    const pocket = { points: [{ x: -8, z: -5 }, { x: 8, z: -5 }, { x: 8, z: 5 }, { x: -8, z: 5 }], depth: 8 };
+    const pocketed = shellDividersSolid(kernel, original, stacked, { x: 0, z: 0, pockets: [pocket] }, 2, null, shellStackRoom(3));
+    expect(kernel.isValid(pocketed)).toBe(true);
+    expect(at(pocketed, -19, 2.5, 0)).toBe(false);
+    expect(at(pocketed, 0, 2.5, -14.5)).toBe(false);
+    expect(kernel.getVolume(kernel.common(pocketed, kernel.translate(pocketed, 0, 17, 0)))).toBeLessThan(1e-6);
+  });
+
+  it("keeps dividers out of the finger grip of the foot (Antigravity round 1)", () => {
+    const { original, hollow } = made();
+    const stacked = shellStackSolid(kernel, hollow, 3, 2, original, { hollow: true, grip: 30, gripDepth: 4 });
+    expect(at(stacked, 0, 6, 14)).toBe(false);
+    const divided = shellDividersSolid(kernel, original, stacked, { x: 1, z: 1 }, 2, null, shellStackRoom(3));
+    expect(kernel.isValid(divided)).toBe(true);
+    expect(at(divided, 0, 6, 14)).toBe(false);
   });
 
   it("cuts a grip into the front of the bottom, its ceiling at 45 degrees, closed off from the inside", () => {
