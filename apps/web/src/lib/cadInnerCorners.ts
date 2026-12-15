@@ -142,12 +142,14 @@ export function treatAfterInnerCorners(
   isFatal: (error: unknown) => boolean,
 ): InnerCornerResult | null {
   const attempt = (make: () => ShapeHandle) => {
+    let body: ShapeHandle | null = null;
     try {
-      const body = make();
+      body = make();
       // A forced fillet can come out "valid" with its faces running through each other: a closed mesh shows it is not.
       if (cadHasSolidBody(cad, body) && meshIsClosed(cad, body)) return body;
       release(cad, [body]);
     } catch (error) {
+      if (body !== null) release(cad, [body]);
       if (isFatal(error)) throw error;
     }
     return null;
@@ -159,9 +161,16 @@ export function treatAfterInnerCorners(
     const cornerAmount = amount * share;
     const rounded = attempt(() => treat(solid, corners, cornerAmount));
     if (!rounded) continue;
-    const again = edgesAlong(cad, rounded, picked, cornerAmount * Math.PI * 2);
-    const finished = again.length ? attempt(() => treat(rounded, again, amount)) : null;
-    release(cad, [rounded, ...again]);
+    let again: ShapeHandle[] = [];
+    let finished: ShapeHandle | null = null;
+    try {
+      again = edgesAlong(cad, rounded, picked, cornerAmount * Math.PI * 2);
+      finished = again.length ? attempt(() => treat(rounded, again, amount)) : null;
+    } catch (error) {
+      if (isFatal(error)) throw error;
+    } finally {
+      release(cad, [rounded, ...again]);
+    }
     if (finished) return { component: finished, cornerAmount };
   }
   return null;
