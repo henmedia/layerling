@@ -7640,6 +7640,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.projectHistoryTrimmed": "Acest proiect este mare: copia salvată în browser păstrează doar ultimii {kept} din {total} pași din istoric. Pentru a-l face mai ușor, șterge cei mai mari pași din lista istoricului sau întregul istoric.",
   "notice.projectHistoryTrimmedOpen": "Arată pașii",
   "notice.historyLarge": "Acest proiect are un istoric de anulare mare: aproximativ {size}. Asta face salvarea lentă și poate duce browserul la limita de memorie. Șterge cei mai mari pași sau întregul istoric când nu mai ai nevoie de ele.",
+  "notice.historyVeryLarge": "Istoricul de anulare al acestui proiect a devenit foarte mare: aproximativ {size}. Browserul poate rămâne oricând fără memorie, iar atunci proiectul nu va mai putea fi salvat. Șterge acum cei mai mari pași sau tot istoricul.",
   "notice.projectShapesMigrateFailed": "Formele proiectului nu au putut fi mutate într-un spațiu de stocare mai mare",
   "notice.projectShapesPrepareFailed": "Spațiul de stocare pentru formele proiectului nu a putut fi pregătit",
   "notice.projectShapesDeleteFailed": "Formele proiectului nu au putut fi șterse din stocarea locală",

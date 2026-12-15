@@ -103,6 +103,19 @@ export function largeHistoryNotice(totalBytes: number, shown: boolean): "show" |
   return shown ? "rearm" : "none";
 }
 
+/**
+ * The second, more urgent note: from this size of the whole history on a tab is close to what the browser lets it hold,
+ * and saving stops working (Facebook, RD Evans, 15.12.2026: deleting objects at that point only added steps, and the
+ * design could no longer be saved). It comes once per design like the first one, and the same rules apply.
+ */
+export const VERY_LARGE_HISTORY_BYTES = 400 * 1024 * 1024;
+
+/** The same decision as largeHistoryNotice, for the second note at VERY_LARGE_HISTORY_BYTES. */
+export function veryLargeHistoryNotice(totalBytes: number, shown: boolean): "show" | "rearm" | "none" {
+  if (totalBytes >= VERY_LARGE_HISTORY_BYTES) return shown ? "none" : "show";
+  return shown ? "rearm" : "none";
+}
+
 /** A step frees at least this much to count among the largest: one mesh of some thousand triangles. */
 export const LARGE_HISTORY_STEP_BYTES = 1024 * 1024;
 

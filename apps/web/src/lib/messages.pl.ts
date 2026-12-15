@@ -7815,6 +7815,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.projectHistoryTrimmed": "Ten projekt jest duży: zapisana kopia w przeglądarce zachowuje tylko ostatnie {kept} z {total} kroków historii. Aby go odciążyć, usuń największe kroki na liście historii albo całą historię.",
   "notice.projectHistoryTrimmedOpen": "Pokaż kroki",
   "notice.historyLarge": "Ten projekt ma dużą historię cofania: około {size}. Zapisywanie jest przez to wolne, a przeglądarka może dojść do granicy pamięci. Usuń największe kroki albo całą historię, gdy nie będą już potrzebne.",
+  "notice.historyVeryLarge": "Historia cofania tego projektu stała się bardzo duża: około {size}. Przeglądarce w każdej chwili może zabraknąć pamięci, a wtedy projektu nie będzie można zapisać. Usuń teraz największe kroki albo całą historię.",
   "notice.projectShapesMigrateFailed": "Nie udało się przenieść kształtów projektu do większego magazynu",
   "notice.projectShapesPrepareFailed": "Nie udało się przygotować magazynu kształtów projektu",
   "notice.projectShapesDeleteFailed": "Nie udało się usunąć kształtów projektu z pamięci lokalnej",

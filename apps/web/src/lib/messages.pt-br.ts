@@ -7436,6 +7436,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "notice.projectHistoryTrimmed": "Este projeto é grande: a cópia salva no navegador guarda só os últimos {kept} de {total} passos do histórico. Para deixá-lo mais leve, exclua os maiores passos na lista do histórico, ou o histórico inteiro.",
   "notice.projectHistoryTrimmedOpen": "Mostrar passos",
   "notice.historyLarge": "Este projeto carrega um histórico de desfazer grande: cerca de {size}. Isso deixa o salvamento lento e pode levar o navegador ao limite de memória. Exclua os maiores passos dele, ou o histórico inteiro, quando não precisar mais deles.",
+  "notice.historyVeryLarge": "O histórico de desfazer deste projeto ficou muito grande: cerca de {size}. O navegador pode ficar sem memória a qualquer momento e, então, o projeto não poderá mais ser salvo. Exclua agora as maiores etapas ou todo o histórico.",
   "notice.projectShapesMigrateFailed": "Não foi possível migrar as formas do projeto para um armazenamento maior",
   "notice.projectShapesPrepareFailed": "Não foi possível preparar o armazenamento das formas do projeto",
   "notice.projectShapesDeleteFailed": "Não foi possível excluir as formas do projeto do armazenamento local",

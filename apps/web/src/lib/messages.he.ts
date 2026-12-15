@@ -7623,6 +7623,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.projectHistoryTrimmed": "העיצוב הזה גדול: העותק השמור בדפדפן שומר רק את {kept} האחרונים מתוך {total} שלבי היסטוריה. כדי להקל אותו, יש למחוק את השלבים הגדולים ביותר ברשימת ההיסטוריה, או את כל ההיסטוריה.",
   "notice.projectHistoryTrimmedOpen": "הצגת שלבים",
   "notice.historyLarge": "לעיצוב הזה יש היסטוריית ביטול גדולה: כ-{size}. זה מאט את השמירה ועלול להביא את הדפדפן לגבול הזיכרון שלו. מחקו את השלבים הגדולים ביותר, או את כל ההיסטוריה, כשאין בהם עוד צורך.",
+  "notice.historyVeryLarge": "היסטוריית הביטולים של העיצוב הזה הפכה גדולה מאוד: כ-{size}. הזיכרון של הדפדפן עלול להיגמר בכל רגע, ואז לא יהיה אפשר לשמור את העיצוב. מחקו עכשיו את הצעדים הגדולים ביותר או את כל ההיסטוריה.",
   "notice.projectShapesMigrateFailed": "לא ניתן היה להעביר את צורות העיצוב לאחסון גדול יותר",
   "notice.projectShapesPrepareFailed": "לא ניתן היה להכין את אחסון צורות העיצוב",
   "notice.projectShapesDeleteFailed": "לא ניתן היה למחוק את צורות העיצוב מהאחסון המקומי",

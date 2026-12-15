@@ -7430,6 +7430,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "notice.projectHistoryTrimmed": "이 디자인은 크기가 큽니다. 브라우저에 저장된 사본에는 전체 {total}개 작업 단계 중 최근 {kept}개만 보관됩니다. 용량을 줄이려면 작업 내역 목록에서 가장 큰 단계나 전체 내역을 삭제하세요.",
   "notice.projectHistoryTrimmedOpen": "단계 표시",
   "notice.historyLarge": "이 디자인은 약 {size} 크기의 방대한 실행 취소 내역을 포함하고 있습니다. 이로 인해 저장 속도가 느려지고 브라우저 메모리 한계에 도달할 수 있습니다. 더 이상 필요하지 않다면 가장 큰 단계나 전체 내역을 삭제하세요.",
+  "notice.historyVeryLarge": "이 디자인의 실행 취소 기록이 매우 커졌습니다(약 {size}). 브라우저 메모리가 언제든 바닥날 수 있고, 그러면 디자인을 더 이상 저장할 수 없습니다. 지금 가장 큰 단계 또는 전체 기록을 삭제하세요.",
   "notice.projectShapesMigrateFailed": "디자인 도형을 더 큰 저장소로 이전할 수 없습니다",
   "notice.projectShapesPrepareFailed": "디자인 도형 저장소를 준비할 수 없습니다",
   "notice.projectShapesDeleteFailed": "로컬 저장소에서 디자인 도형을 삭제할 수 없습니다",

@@ -7456,6 +7456,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "notice.projectHistoryTrimmed": "Dieser Entwurf ist groß: Die gespeicherte Kopie im Browser behält nur die letzten {kept} von {total} Verlaufsschritten. Um ihn leichter zu machen, lösche in der Liste des Verlaufs die größten Schritte oder den ganzen Verlauf.",
   "notice.projectHistoryTrimmedOpen": "Schritte zeigen",
   "notice.historyLarge": "Dieser Entwurf trägt einen großen Verlauf mit sich: etwa {size}. Das macht das Speichern langsam und kann den Browser an seine Speichergrenze bringen. Lösche die größten Schritte oder den ganzen Verlauf, sobald du sie nicht mehr brauchst.",
+  "notice.historyVeryLarge": "Der Verlauf dieses Entwurfs ist sehr groß geworden: etwa {size}. Dem Browser kann jederzeit der Speicher ausgehen, und dann lässt sich der Entwurf nicht mehr speichern. Lösche jetzt die größten Schritte oder den ganzen Verlauf.",
   "notice.projectShapesMigrateFailed": "Die Formen konnten nicht in den größeren Speicher übernommen werden",
   "notice.projectShapesPrepareFailed": "Der Speicher für die Formen konnte nicht vorbereitet werden",
   "notice.projectShapesDeleteFailed": "Die Formen konnten nicht aus dem lokalen Speicher gelöscht werden",

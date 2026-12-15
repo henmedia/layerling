@@ -7536,6 +7536,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "notice.projectHistoryTrimmed": "Este diseño es grande: la copia guardada en el navegador solo conserva los últimos {kept} de {total} pasos del historial. Para aligerarlo, borra sus pasos más grandes en la lista del historial, o todo el historial.",
   "notice.projectHistoryTrimmedOpen": "Ver pasos",
   "notice.historyLarge": "Este diseño lleva un historial de deshacer grande: unos {size}. Eso hace lento el guardado y puede llevar al navegador a su límite de memoria. Borra los pasos más grandes, o todo el historial, cuando ya no los necesites.",
+  "notice.historyVeryLarge": "El historial de deshacer de este diseño se ha vuelto muy grande: unos {size}. El navegador puede quedarse sin memoria en cualquier momento y entonces el diseño ya no se podrá guardar. Elimina ahora los pasos más grandes o todo el historial.",
   "notice.projectShapesMigrateFailed": "No se han podido pasar las formas del diseño a un almacenamiento más grande",
   "notice.projectShapesPrepareFailed": "No se ha podido preparar el almacenamiento de las formas del diseño",
   "notice.projectShapesDeleteFailed": "No se han podido borrar las formas del diseño del almacenamiento local",

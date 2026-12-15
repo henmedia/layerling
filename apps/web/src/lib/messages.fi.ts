@@ -7430,6 +7430,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "notice.projectHistoryTrimmed": "Tämä suunnitelma on suuri: selaimeen tallennettu kopio säilyttää vain {kept} viimeisintä historiavaihetta (yhteensä {total}). Keventääksesi sitä poista suurimmat vaiheet historialuettelosta tai poista koko historia.",
   "notice.projectHistoryTrimmedOpen": "Näytä vaiheet",
   "notice.historyLarge": "Tällä suunnitelmalla on suuri kumoamishistoria: noin {size}. Se hidastaa tallentamista ja voi viedä selaimen muistirajan äärelle. Poista suurimmat vaiheet tai koko historia, kun et enää tarvitse niitä.",
+  "notice.historyVeryLarge": "Tämän suunnitelman kumoamishistoria on kasvanut hyvin suureksi: noin {size}. Selaimen muisti voi loppua milloin tahansa, ja silloin suunnitelmaa ei voi enää tallentaa. Poista nyt suurimmat vaiheet tai koko historia.",
   "notice.projectShapesMigrateFailed": "Suunnitelman muotoja ei voitu siirtää suurempaan tallennustilaan",
   "notice.projectShapesPrepareFailed": "Suunnitelman muotojen tallennustilaa ei voitu valmistella",
   "notice.projectShapesDeleteFailed": "Suunnitelman muotoja ei voitu poistaa paikallisesta tallennustilasta",

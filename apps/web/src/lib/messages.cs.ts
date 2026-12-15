@@ -7605,6 +7605,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "notice.projectHistoryTrimmed": "Tento projekt je velký: uložená kopie v prohlížeči si ponechává jen posledních {kept} z {total} kroků historie. Aby byl lehčí, smažte v seznamu historie největší kroky, nebo celou historii.",
   "notice.projectHistoryTrimmedOpen": "Zobrazit kroky",
   "notice.historyLarge": "Tento návrh nese velkou historii kroků: asi {size}. Ukládání je pak pomalé a prohlížeč může narazit na hranici paměti. Až je nebudete potřebovat, smažte největší kroky nebo celou historii.",
+  "notice.historyVeryLarge": "Historie vrácení tohoto návrhu je velmi velká: asi {size}. Prohlížeči může kdykoli dojít paměť a pak už nepůjde návrh uložit. Smažte teď největší kroky nebo celou historii.",
   "notice.projectShapesMigrateFailed": "Tvary projektu se nepodařilo převést do většího úložiště",
   "notice.projectShapesPrepareFailed": "Úložiště tvarů projektu se nepodařilo připravit",
   "notice.projectShapesDeleteFailed": "Tvary projektu se nepodařilo smazat z místního úložiště",

@@ -7430,6 +7430,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "notice.projectHistoryTrimmed": "Dette designet er stort: den lagrede kopien i nettleseren beholder bare de siste {kept} av {total} historikksteg. For å gjøre det lettere kan du slette de største stegene i historikklisten, eller hele historikken.",
   "notice.projectHistoryTrimmedOpen": "Vis steg",
   "notice.historyLarge": "Dette designet har en stor angrehistorikk: omtrent {size}. Det gjør lagringen treg og kan presse nettleseren mot minnegrensen. Slett de største stegene, eller hele historikken, når du ikke trenger dem lenger.",
+  "notice.historyVeryLarge": "Angrehistorikken i dette designet har blitt veldig stor: omtrent {size}. Nettleseren kan når som helst gå tom for minne, og da kan ikke designet lagres lenger. Slett de største trinnene eller hele historikken nå.",
   "notice.projectShapesMigrateFailed": "Kunne ikke flytte designformer til større lagring",
   "notice.projectShapesPrepareFailed": "Kunne ikke klargjøre lagring for designformer",
   "notice.projectShapesDeleteFailed": "Kunne ikke slette designformer fra lokal lagring",

@@ -7438,6 +7438,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "notice.projectHistoryTrimmed": "このデザインは大きいため、ブラウザーに保存したコピーには、履歴{total}ステップのうち最後の{kept}ステップしか残っていません。軽くするには、履歴の一覧で大きいステップを削除するか、履歴全体を削除してください。",
   "notice.projectHistoryTrimmedOpen": "ステップを表示",
   "notice.historyLarge": "このデザインには約 {size} の大きな取り消し履歴が入っています。そのため保存が遅くなり、ブラウザーのメモリーの上限に達することがあります。いらなくなったら、いちばん大きいステップか履歴全体を削除してください。",
+  "notice.historyVeryLarge": "このデザインの元に戻す履歴が非常に大きくなっています（約 {size}）。ブラウザのメモリがいつ不足してもおかしくなく、そうなるとデザインを保存できなくなります。今すぐ最も大きいステップ、または履歴全体を削除してください。",
   "notice.projectShapesMigrateFailed": "デザインのシェイプをより大きなストレージに移せませんでした",
   "notice.projectShapesPrepareFailed": "デザインのシェイプのストレージを準備できませんでした",
   "notice.projectShapesDeleteFailed": "デザインのシェイプをローカルストレージから削除できませんでした",
