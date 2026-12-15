@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "en": "Splitting",
+      "de": "Teilen"
+    },
+    "title": {
+      "en": "Split: By colour, one piece per colour",
+      "de": "Teilen: Nach Farben, ein Teil je Farbe"
+    },
+    "body": {
+      "en": "Split has a new mode, By colour. It cuts a painted or multicoloured body into one solid piece per colour, for a printer without a filament changer: print each piece in its filament and glue them together. A colour goes as deep as its painted area suggests, or as deep as you set under Depth, and a spot becomes a plug that sits in a socket of the rest. Pieces still too large for the plate are cut to fit with Fit printer in the same step.",
+      "de": "Teilen hat einen neuen Modus, Nach Farben. Er schneidet einen bemalten oder mehrfarbigen Körper in je ein festes Teil pro Farbe, für Drucker ohne Filamentwechsel: Jedes Teil im eigenen Filament drucken und die Teile zusammenkleben. Eine Farbe geht so tief, wie ihre bemalte Fläche nahelegt, oder so tief, wie du unter Tiefe einstellst, und ein Fleck wird ein Stopfen, der in einer Aussparung des Restes sitzt. Teile, die noch zu groß für die Platte sind, werden im selben Schritt mit Zum Drucker zugeschnitten."
+    },
+    "guide": {
+      "section": "splitting"
+    }
+  },
+  {
+    "topic": {
       "en": "Hollowing",
       "de": "Aushöhlen"
     },
