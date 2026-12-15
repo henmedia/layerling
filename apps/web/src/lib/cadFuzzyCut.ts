@@ -101,18 +101,31 @@ const CUT_VOLUME_SLACK = 1e-3;
  * #1523). A roller-skate plate held two nearly identical tilted holes in one spot; the second left the body invalid, and a later
  * hole cut into that body came back taller than the plate, with the hole standing on it as a solid cylinder.
  */
-export function cutLooksRight(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, cut: ShapeHandle, isValid: Validity) {
+type CutReference = {
+  before: ReturnType<OcctKernel["getBoundingBox"]>;
+  slack: number;
+  bodyVolume: number;
+  holeVolume: number;
+  volumeSlack: number;
+};
+
+function readCutReference(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle): CutReference {
+  const before = cad.getBoundingBox(body);
+  const slack = CUT_BOX_SLACK + 1e-3 * Math.max(before.xmax - before.xmin, before.ymax - before.ymin, before.zmax - before.zmin);
+  const bodyVolume = Math.abs(cad.getVolume(body));
+  const holeVolume = Math.abs(cad.getVolume(hole));
+  const volumeSlack = CUT_VOLUME_SLACK * Math.max(1, bodyVolume);
+  return { before, slack, bodyVolume, holeVolume, volumeSlack };
+}
+
+export function cutLooksRight(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, cut: ShapeHandle, isValid: Validity, cachedRef?: CutReference) {
   try {
     if (!isValid(cad, cut)) return false;
-    const before = cad.getBoundingBox(body);
+    const { before, slack, bodyVolume, holeVolume, volumeSlack } = cachedRef ?? readCutReference(cad, body, hole);
     const after = cad.getBoundingBox(cut);
-    const slack = CUT_BOX_SLACK + 1e-3 * Math.max(before.xmax - before.xmin, before.ymax - before.ymin, before.zmax - before.zmin);
     if (after.xmin < before.xmin - slack || after.ymin < before.ymin - slack || after.zmin < before.zmin - slack) return false;
     if (after.xmax > before.xmax + slack || after.ymax > before.ymax + slack || after.zmax > before.zmax + slack) return false;
-    const bodyVolume = Math.abs(cad.getVolume(body));
-    const holeVolume = Math.abs(cad.getVolume(hole));
     const cutVolume = Math.abs(cad.getVolume(cut));
-    const volumeSlack = CUT_VOLUME_SLACK * Math.max(1, bodyVolume);
     return cutVolume <= bodyVolume + volumeSlack && bodyVolume - cutVolume <= holeVolume + volumeSlack;
   } catch (error) {
     if (isMemoryFault(error)) throw error;
@@ -127,6 +140,18 @@ export function cutLooksRight(cad: OcctKernel, body: ShapeHandle, hole: ShapeHan
  * the one on screen.
  */
 export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, isValid: Validity): ShapeHandle {
+  let cachedRef: CutReference | undefined;
+  const looksRight = (candidate: ShapeHandle) => {
+    if (!cachedRef) {
+      try {
+        cachedRef = readCutReference(cad, body, hole);
+      } catch (error) {
+        if (isMemoryFault(error)) throw error;
+        return false;
+      }
+    }
+    return cutLooksRight(cad, body, hole, candidate, isValid, cachedRef);
+  };
   const attempts: (() => ShapeHandle)[] = [
     () => fuzzyCut(cad, body, hole),
     () => cad.cut(body, hole),
@@ -149,11 +174,11 @@ export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHa
       continue;
     }
     const tidied = tidiedIfValid(cad, cut, isValid);
-    if (cutLooksRight(cad, body, hole, tidied, isValid)) {
+    if (looksRight(tidied)) {
       if (tidied !== cut) letGo(cad, cut);
       return tidied;
     }
-    if (tidied !== cut && cutLooksRight(cad, body, hole, cut, isValid)) {
+    if (tidied !== cut && looksRight(cut)) {
       letGo(cad, tidied);
       return cut;
     }

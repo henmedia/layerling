@@ -142,7 +142,8 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
     if (searchCut) throw new Error(EXACT_MESH_TIME_MESSAGE);
     throw new Error(`${EXACT_MESH_FREEFORM_MESSAGE} (${Math.floor(100 * (1 - doubtful))} %)`);
   }
-  const ball = wholeSphere(cad, seg, meshVolume, meshArea, chordGap(seg), options.debug);
+  let gap = chordGap(seg);
+  const ball = wholeSphere(cad, seg, meshVolume, meshArea, gap, options.debug);
   if (ball && meshesWhole(cad, ball, overdue, options.debug)) return { solid: ball, report: { ...summarizeSegmentation(seg), faces: cad.subShapeCount(ball, "face"), triangles: welded.triangles.length } };
   for (let attempt = 0; attempt < (freeform ? 1 : 4); attempt += 1) {
     // A curved face with a hole in it (a bore crossing another) cannot be built in one: cut it through each hole.
@@ -177,13 +178,20 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
       options.debug?.("out of time before the solid");
       return outOfTime(options);
     }
-    const built = buildSolid(cad, seg, topology, meshVolume, meshArea, chordGap(seg), overdue, options.debug);
+    const attemptMark = cad.checkpoint();
+    const built = buildSolid(cad, seg, topology, meshVolume, meshArea, gap, overdue, options.debug);
     // A valid solid can still have a face the kernel cannot mesh: a small cone rebuilt at a hole's mouth came out with
     // no triangles, and the gap was then capped flat, closing the hole (Discussion #2618). Such a solid is not used;
     // its cones are given up for facets first, then every curved face.
     if (built.solid && built.meshable) {
       const summary = summarizeSegmentation(seg);
       return { solid: built.solid, report: { ...summary, faces: cad.subShapeCount(built.solid, "face"), triangles: welded.triangles.length } };
+    }
+    // Release handles from this failed attempt before demoting and retrying, bounding peak WASM heap.
+    try {
+      cad.releaseSince(attemptMark);
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
     }
     if (overdue()) return outOfTime(options);
     if (freeform) return null;
@@ -197,6 +205,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
     if (failed.size === 0) return null;
     options.debug?.(`demoting regions ${[...failed].join(",")}`);
     seg = demote(seg, failed);
+    gap = chordGap(seg);
     // With its surfaces given up the solid would be the mesh over again, a face for every triangle or two: many
     // times the mesh's size and minutes to sew, and nothing in it for a fillet to follow. The mesh is the better one.
     // A small mesh is built all the same: its facets are sewn in seconds, and a coarse sphere or capsule (too few
@@ -501,6 +510,8 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
   }
   for (const sewTolerance of [1e-6, 1e-5, 1e-4, tolerance, tolerance * 5]) {
     if (overdue()) return { solid: null, failedRegions: new Set() };
+    const sewMark = cad.checkpoint();
+    let keepSew = false;
     try {
       let solid = cad.sewAndSolidify(faces, sewTolerance);
       solid = cad.fixShape(solid);
@@ -545,14 +556,22 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
       // Joined, a face can also come out that the kernel does not mesh (a whole ring, no triangles at all): then the
       // pieces apart, if they mesh. A solid that meshes neither way goes back all the same, for its caller to judge.
       const joined = unified && checked(unified, "unified");
-      if (joined && meshesWhole(cad, joined, overdue, debug)) return { solid: joined, meshable: true, failedRegions };
+      if (joined && meshesWhole(cad, joined, overdue, debug)) { keepSew = true; return { solid: joined, meshable: true, failedRegions }; }
       const separate = checked(apart, "apart");
-      if (separate && meshesWhole(cad, separate, overdue, debug)) return { solid: separate, meshable: true, failedRegions };
+      if (separate && meshesWhole(cad, separate, overdue, debug)) { keepSew = true; return { solid: separate, meshable: true, failedRegions }; }
       const done = joined ?? separate;
-      if (done) return { solid: done, meshable: false, failedRegions };
+      if (done) { keepSew = true; return { solid: done, meshable: false, failedRegions }; }
     } catch (error) {
       if (isKernelMemoryFault(error)) throw error;
       debug?.(`sew ${sewTolerance}: ${String(error)}`);
+    } finally {
+      if (!keepSew) {
+        try {
+          cad.releaseSince(sewMark);
+        } catch (error) {
+          if (isKernelMemoryFault(error)) throw error;
+        }
+      }
     }
   }
   return { solid: null, failedRegions };
@@ -720,14 +739,15 @@ function cutEdge(cad: OcctKernel, s: AnalyticSurface, cut: AnalyticSurface, pts:
   } else return null;
   // Through the middle of the chain's own points, on the circle in the cutting plane.
   const middle = pts[Math.floor(pts.length / 2)];
-  const toCircle = (p: V3) => {
+  const toCircle = (p: V3): V3 | null => {
     const d = sub(p, center);
     const inPlane = sub(d, scale(cut.normal, dot(d, cut.normal)));
+    if (norm(inPlane) < 1e-9) return null;
     return add(center, scale(unit(inPlane), radius));
   };
   if (Math.abs(norm(sub(start, center)) - radius) > 1e-3 || Math.abs(norm(sub(end, center)) - radius) > 1e-3) return null;
-  let mid = toCircle(middle);
-  if (pts.length <= 2) mid = toCircle(scale(add(start, end), 0.5));
+  const mid = pts.length <= 2 ? toCircle(scale(add(start, end), 0.5)) : toCircle(middle);
+  if (!mid) return null;
   return cad.makeArcEdge(vec(start), vec(mid), vec(end));
 }
 
