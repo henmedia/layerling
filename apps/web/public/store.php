@@ -443,11 +443,14 @@ function safe_project_file_name(string $requested): string
     return project_stem($requested) . '.lyl';
 }
 
-/** A project saved before the rename is an .skf and keeps that name. */
+/**
+ * A project saved before the rename is an .skf and keeps that name. The ending stays as it is written: a "Box.LYL"
+ * put into the folder by hand is listed, so it must open, move and be deleted under that name.
+ */
 function existing_project_file_name(string $requested): string
 {
     $extension = preg_match('/\.(lyl|skf)$/i', $requested, $match) === 1
-        ? strtolower($match[0])
+        ? $match[0]
         : '.lyl';
     // A file written before wide spaces (a no-break space, say) counted as spaces keeps such a space in its name:
     // it is listed, so it must still open, move, be renamed and deleted under the name it has.
@@ -1591,7 +1594,13 @@ function handle_save(string $root, string $folder): void
     $nameOnDisk = existing_project_file_name($requestedFileName);
     $savedBefore = preg_match('/\.skf$/i', trim($requestedFileName)) === 1
         || ($nameOnDisk === $requestedFileName && $nameOnDisk !== $fileName);
-    $legacyFileName = $expectedRevision !== null && $savedBefore ? $nameOnDisk : '';
+    // "Box.LYL" is saved back as "Box.lyl". A file system that ignores case finds the same file under both names: then
+    // it is written over like any other, with one lock, and nothing is removed afterwards - that would be the design
+    // just saved. Only a folder that lists both names holds two files.
+    $otherSpelling = $nameOnDisk === $requestedFileName && $nameOnDisk !== $fileName
+        && strtolower($nameOnDisk) === strtolower($fileName) && $currentStat !== null
+        && count(array_intersect([$nameOnDisk, $fileName], scandir($folder) ?: [])) < 2;
+    $legacyFileName = $expectedRevision !== null && $savedBefore && !$otherSpelling ? $nameOnDisk : '';
     $legacyPath = $legacyFileName === '' ? '' : $folder . DIRECTORY_SEPARATOR . $legacyFileName;
     if ($legacyPath !== '') {
         acquire_lock($legacyPath);
@@ -1647,6 +1656,14 @@ function handle_save(string $root, string $folder): void
         fail('The finished project could not be moved into place', 500);
     }
     cleanup_now($temporaryPath);
+    if ($otherSpelling) {
+        // Replacing a file can leave it the spelling it had; the list and the pictures go by the name answered below.
+        if (!in_array($fileName, scandir($folder) ?: [], true)) {
+            @rename($folder . DIRECTORY_SEPARATOR . $nameOnDisk, $filePath);
+        }
+        // Before the new picture is put in place, which may be found under the old spelling as well.
+        remove_thumbnails($folder, $nameOnDisk);
+    }
     if ($thumbnailBytes !== null && $thumbnailWritten) {
         $thumbnailWritten = @rename($temporaryThumbnail, thumbnail_path($folder, $fileName, $savedRevision));
         if ($thumbnailWritten) cleanup_now($temporaryThumbnail);

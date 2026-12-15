@@ -263,9 +263,11 @@ function safeProjectFileName(requestedName: string) {
 /**
  * The name of a file that is already in the folder. A project saved before the
  * rename is an .skf and keeps that name - it is downloaded and deleted under it.
+ * The ending stays as it is written: a "Box.LYL" put into the folder by hand is
+ * listed, so it must open, move and be deleted under that name (as in store.php).
  */
 function existingProjectFileName(requestedName: string) {
-  const extension = /\.(lyl|skf)$/i.exec(requestedName)?.[0].toLowerCase() ?? ".lyl";
+  const extension = /\.(lyl|skf)$/i.exec(requestedName)?.[0] ?? ".lyl";
   // A file written before wide spaces (a no-break space, say) counted as spaces keeps such a space in its name:
   // it is listed, so it must still open, move, be renamed and deleted under the name it has (as in store.php).
   const asWritten = `${sharedProjectStem(requestedName, false)}${extension}`;
@@ -1383,7 +1385,15 @@ export async function POST(request: Request) {
     const nameOnDisk = existingProjectFileName(requestedFileName);
     const savedBefore = /\.skf$/i.test(requestedFileName.trim())
       || (nameOnDisk === requestedFileName && nameOnDisk !== fileName);
-    const legacyFileName = expectedRevision && savedBefore ? nameOnDisk : "";
+    // "Box.LYL" is saved back as "Box.lyl". A file system that ignores case finds the same file under both names: then
+    // it is written over like any other, with one lock, and nothing is removed afterwards - that would be the design
+    // just saved. Only a folder that lists both names holds two files.
+    let otherSpelling = false;
+    if (currentStat && nameOnDisk === requestedFileName && nameOnDisk !== fileName && nameOnDisk.toLowerCase() === fileName.toLowerCase()) {
+      const listed = await fs.readdir(folder);
+      otherSpelling = !(listed.includes(nameOnDisk) && listed.includes(fileName));
+    }
+    const legacyFileName = expectedRevision && savedBefore && !otherSpelling ? nameOnDisk : "";
     const legacyPath = legacyFileName ? path.join(folder, legacyFileName) : "";
     if (legacyPath) legacyLock = await acquireLock(legacyPath);
     const legacyStat = legacyPath ? await regularFileStat(legacyPath) : null;
@@ -1429,6 +1439,14 @@ export async function POST(request: Request) {
     }
     await fs.rename(temporaryPath, filePath).catch(diskFailure(new RequestFailure("The finished project could not be moved into place", 500)));
     temporaryPath = "";
+    if (otherSpelling) {
+      // Replacing a file can leave it the spelling it had; the list and the pictures go by the name answered below.
+      if (!(await fs.readdir(folder).catch(() => [fileName])).includes(fileName)) {
+        await fs.rename(path.join(folder, nameOnDisk), filePath).catch(() => undefined);
+      }
+      // Before the new picture is put in place, which may be found under the old spelling as well.
+      await removeSharedThumbnails(folder, nameOnDisk);
+    }
     // The picture goes to its place once the project is there: moved first, a failed move left it behind under a name
     // no project had, or over the picture the project already had (Antigravity round 33).
     if (thumbnailPending) {
