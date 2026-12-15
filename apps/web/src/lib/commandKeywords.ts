@@ -159,6 +159,7 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   skadisRailPeg: ["wall-system", "wall system", "slot", "peg", "connector", "snap", "mushroom", "multiboard", "multiconnect", "knopf", "zapfen", "wandhalter", "schraube"],
   // openGrid's board and snap (Discussion #2492), on a 28 mm grid.
   skadisOpenGrid: ["opengrid", "open grid", "wall-system", "wall system", "grid", "board", "tile", "28 mm", "gridfinity", "multiboard", "underware", "platte", "kachel", "raster", "wandsystem", "lochwand"],
+  skadisOpenGridConnector: ["opengrid", "open grid", "wall-system", "wall system", "connector", "joiner", "join", "link", "seam", "board", "tile", "28 mm", "verbinder", "verbinden", "kupplung", "platte", "wandsystem"],
   skadisOpenGridSnap: ["opengrid", "open grid", "wall-system", "wall system", "snap", "clip", "connector", "mount", "28 mm", "klipp", "halter", "wandhalter", "einrasten"],
   // The T-Clip and its seat (Discussion #2482), turned a quarter in a Nordic board's slot.
   skadisTClip: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "t-clip", "tclip", "t clip", "clip", "flush", "twist", "lock", "klammer", "klemme", "drehverschluss", "befestigung"],

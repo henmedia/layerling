@@ -240,7 +240,7 @@ describe("T-Clip and seat for the Nordic board (Discussion #2482)", () => {
     const madeSeat = make("skadisTClipSeat");
     expect(madeSeat).toMatchObject({ kind: "skadis", skadisPart: "tClipSeat", width: T_CLIP_SEAT_DIAMETER, height: T_CLIP_SEAT_DIAMETER, depth: T_CLIP_SEAT_THICKNESS });
     const ids = libraryShapeAssets.map((asset) => asset.id);
-    expect(ids.indexOf("skadisTClip")).toBe(ids.indexOf("skadisOpenGridSnap") + 1);
+    expect(ids.indexOf("skadisTClip")).toBe(ids.indexOf("skadisOpenGridConnector") + 1);
     expect(ids.indexOf("skadisTClipSeat")).toBe(ids.indexOf("skadisTClip") + 1);
     for (const shape of [made, madeSeat]) {
       expect(guideSectionForShape(shape)).toBe("skadis");
