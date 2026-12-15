@@ -1,6 +1,5 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { SweepLaw, SweepMode, TransitionMode } from "occt-wasm";
-import { fuzzyCut } from "@/lib/cadFuzzyCut";
 import { cadSketchRegions, orderedCadSketchPaths, type CadSketchRegion, type OrderedCadSketchPath, type OrderedCadSketchStep } from "@/lib/sketchCadProfile";
 import { circularArcCenter, circularArcMidpoint } from "@/lib/sketchCircularArc";
 import { isConstructionSegment } from "@/lib/sketchConstruction";
@@ -315,7 +314,7 @@ export function buildSweptSketchSolid(cad: OcctKernel, sketch: SketchProfile): S
   const solids: ShapeHandle[] = regions.map((region) => {
     let solid = sweep(region.outer);
     region.holes.forEach((hole) => {
-      solid = fuzzyCut(cad, solid, sweep(hole));
+      solid = cad.cut(solid, sweep(hole));
     });
     return solid;
   });
