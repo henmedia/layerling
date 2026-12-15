@@ -247,6 +247,8 @@ export function HistoryViewOverlay({
   // A tick: a plain one switches the step, with Shift every step between this one and the last one ticked (those on the list,
   // never the one the design stands at) joins in.
   const pickStep = (state: number, range: boolean) => {
+    // Changing the ticks withdraws a question about the steps ticked before.
+    setConfirmingSteps(null);
     const order = rows.map((row) => row.state);
     const anchor = pickAnchorRef.current;
     if (range && anchor !== null && order.includes(anchor) && order.includes(state)) {

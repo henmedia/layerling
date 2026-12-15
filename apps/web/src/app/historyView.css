@@ -344,6 +344,11 @@
   font-size: 12px;
 }
 
+/* The size on the left, both delete buttons together on the right. */
+.history-view-list-head > span {
+  margin-right: auto;
+}
+
 .history-view-list-head button {
   display: inline-flex;
   min-height: 28px;

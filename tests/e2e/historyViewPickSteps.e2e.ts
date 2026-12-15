@@ -147,4 +147,16 @@ describe("History view: delete several steps at once (Discussion #2750)", () => 
     click(byTestId("history-view-confirm-steps-delete"));
     expect(deleted).toEqual([[1, 3]]);
   });
+
+  it("changing the ticks withdraws the open question, so it never deletes steps no longer ticked (Antigravity round 1)", () => {
+    render();
+    click(byTestId("history-view-list-toggle"));
+    tick(1);
+    tick(3);
+    click(byTestId("history-view-delete-selected"));
+    expect(byTestId("history-view-confirm-steps")).not.toBeNull();
+    tick(3);
+    expect(byTestId("history-view-confirm-steps")).toBeNull();
+    expect(deleted).toEqual([]);
+  });
 });
