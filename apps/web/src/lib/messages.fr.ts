@@ -7456,7 +7456,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "notice.backupShareCancelled": "Aucune sauvegarde créée : le menu de partage a été fermé sans enregistrer le fichier.",
   "notice.backupShareFailed": "Aucune sauvegarde créée : le menu de partage n'a pas pu s'ouvrir.",
   "status.backupShareNow": "Enregistrer la sauvegarde",
-  "notice.backupShapesRestored": "Formes personnalisées : {count} ajoutée(s), {skipped} déjà présente(s).",
+  "notice.backupShapesRestored": "Formes personnalisées : {count} ajoutées, {skipped} déjà présentes.",
   "notice.backupFailed": "Échec de la sauvegarde : {reason}",
   "notice.autoBackupRunning": "La sauvegarde automatique dans le dossier est en cours. Réessayer dans un instant.",
   "notice.backupInterrupted": "La dernière sauvegarde s'est arrêtée au design {index} sur {total}, « {name} », et la page a été rechargée. Le navigateur a très probablement manqué de mémoire : enregistrez ce design seul dans un fichier (Exporter, LYL) ou simplifiez ses plus grands maillages, puis sauvegardez à nouveau.",
