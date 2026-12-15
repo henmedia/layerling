@@ -4,6 +4,7 @@ import { packCustomShapesBackup, type CustomShapeBackupItem } from "@/lib/myShap
 import type { createBackupWriter } from "@/lib/projectBackup";
 import { backupEntryPaths, backupFolderPaths, backupThumbnailPath, type BackupEntry } from "@/lib/projectBackupNames";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
+import { sharedProjectThumbnailUrl } from "@/lib/sharedProjectTarget";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -198,7 +199,7 @@ export function backupDoneKey(count: number, shapes: number) {
 
 type BackupWriter = ReturnType<typeof createBackupWriter>;
 
-type StoreDesign = { fileName: string; name: string; path?: string; thumbnailUrl?: string };
+type StoreDesign = { fileName: string; name: string; path?: string; revision?: string; thumbnailUrl?: string };
 
 /**
  * Every design of the server, in its folders, with its card picture, and the folders with nothing
@@ -226,7 +227,14 @@ export async function writeServerBackup(writer: BackupWriter, fallbackName: stri
       continue;
     }
     writer.add(names[index], new Uint8Array(await file.arrayBuffer()));
-    const thumbnail = await projectThumbnailPngBytes(designs[index].thumbnailUrl).catch(() => null);
+    // Ask for the picture at the revision just fetched: a save between `?all=1` and here makes the listed
+    // thumbnailUrl a 404, which would quietly drop the picture from the backup.
+    const revision = file.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "");
+    const listedUrl = designs[index].thumbnailUrl;
+    const thumbnailUrl = revision && (listedUrl || (designs[index].revision && revision !== designs[index].revision))
+      ? sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName: designs[index].fileName, path: designs[index].path, revision })
+      : listedUrl;
+    const thumbnail = await projectThumbnailPngBytes(thumbnailUrl).catch(() => null);
     if (thumbnail) writer.add(backupThumbnailPath(names[index]), thumbnail);
   }
   backupFolderPaths((payload.emptyFolders ?? []).map(folderNames)).forEach((name) => writer.add(name, new Uint8Array()));
