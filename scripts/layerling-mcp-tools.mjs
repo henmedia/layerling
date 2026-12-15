@@ -24,7 +24,7 @@ export const editorTargetSchema = {
  */
 export const creatableShapeKinds = [
   "box", "roundedBox", "cube", "cylinder", "slot", "ellipse", "polygon", "roof", "sphere", "cone", "pyramid", "wedge", "cove", "archPart",
-  "roundRoof", "halfSphere", "paraboloid", "curvedCone", "torus", "loft", "vase", "tube", "bentTube", "star", "heart", "crescent", "sector", "text", "thread", "spring", "gridfinity", "gear", "hirth", "pulley", "patties", "pictureFrame", "windowFrame", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "pipeClamp",
+  "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "loft", "vase", "tube", "bentTube", "star", "heart", "crescent", "sector", "text", "thread", "spring", "gridfinity", "gear", "hirth", "pulley", "patties", "pictureFrame", "windowFrame", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "pipeClamp",
   "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "ruler", "sketch",
 ];
 
@@ -66,7 +66,7 @@ export const threadSizeSetting = {
  * geprueft wie in den Einstellungen; was daneben liegt, wird eingefangen.
  */
 export const shapeSettingSchema = {
-  sides: { type: "number", description: "Cylinder, ellipse, finishing washer, slot, cone, curved cone, tube, polygon, pyramid, round roof, teardrop, counterbore, countersink, doubleCountersink, torus (around the ring), sector (3 to 64: its circles become polygons with a corner at twelve o'clock; left out, the sector stays round). Left out on a round body, the side count follows the diameter." },
+  sides: { type: "number", description: "Cylinder, ellipse, finishing washer, slot, cone, curved cone, head, tube, polygon, pyramid, round roof, teardrop, counterbore, countersink, doubleCountersink, torus (around the ring), sector (3 to 64: its circles become polygons with a corner at twelve o'clock; left out, the sector stays round). Left out on a round body, the side count follows the diameter." },
   steps: { type: "number", description: "Sphere, half sphere and paraboloid: how finely the surface is divided. Torus: how finely the tube is divided; left out, it follows the size." },
   bevel: { type: "number", description: "Tube: wall thickness. Text: rounding of the lettering." },
   segments: { type: "number", description: "Text only: steps in the rounding." },
@@ -99,6 +99,10 @@ export const shapeSettingSchema = {
   ribThickness: { type: "number", description: "Rib on a foot (ribFoot) only: the rib's own thickness in mm; the foot (depth) reaches out at least 0.4 mm beside it on each side and widens with it where it would not." },
   ribFootThickness: { type: "number", description: "Rib on a foot (ribFoot) only: the foot's thickness from the bottom in mm (0.8, four layers of 0.2), at least 0.2 and at most half the height." },
   ribFootShape: { type: "string", enum: ["square", "oval"], description: "Rib on a foot (ribFoot) only: square (default, the foot's corners square) or oval, an ellipse seen from above with no corners to lift off the bed, centred under the rib, as wide as depth and just long enough that at the rib's ends it still reaches out by the rib's thickness from its middle (a gusset: half an ellipse from the wall past the tip). Its length is the box's width, the rib inside it shorter: 1 / sqrt(1 - (ribThickness / (depth / 2))^2) times, at most 1.5 times unless the foot is so narrow that its ends would stand on less than half of what the foot reaches out in the middle. Switching the shape, the foot, depth or ribThickness keeps the rib as long as it was and moves the width with it (a gusset's box grows away from its wall), unless width is given; a new oval rib is 40 mm long in a longer box." },
+  headCrown: { type: "number", description: "Head only: how far the brow line lies below the top of the head, as a share of the height, 0.2 to 0.7. Default 0.45." },
+  headJaw: { type: "number", description: "Head only: the width at the cheeks as a share of the width at the brow, 0.3 to 1. Default 0.72." },
+  headNeck: { type: "number", description: "Head only: the neck opening at the bottom as a share of the width, 0.2 to 1. Default 0.62." },
+  headTop: { type: "number", description: "Head only: the diameter of a flat top as a share of the width, 0 to 0.9; 0 is a round dome (an egg), higher values give a straighter, tube-like helmet. Default 0." },
   topWidth: { type: "number", description: "Pyramid only: width of the flat top. 0 runs to a point." },
   topDepth: { type: "number", description: "Pyramid only: depth of the flat top. 0 runs to a point." },
   taperTopWidth: { type: "number", description: "Taper, on every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, bentTube, loft, vase, teardrop, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, patties and ruler: width of the top face. Setting one value of a face pins the other." },

@@ -217,6 +217,7 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   snapFit: ["snap", "snap fit", "snap-fit", "clip", "hook", "cantilever", "catch", "schnapphaken", "rasthaken", "schnappverbindung", "raste", "klipp", "klick", "einrasten"],
   latch: ["latch", "clip latch", "clasp", "toggle", "buckle", "lid clip", "battery box", "box latch", "riegel", "verschluss", "klammer", "spannverschluss", "kistenverschluss", "schnappverschluss"],
   rib: ["rib", "gusset", "stiffener", "web", "brace", "rippe", "versteifung", "knotenblech", "stützrippe", "stuetzrippe", "steg", "verstärkung", "verstaerkung"],
+  head: ["helmet", "mannequin", "skull", "cosplay", "bust", "kopf", "helm", "schaufensterpuppe", "büste", "tête", "casque"],
   ellipse: ["oval", "elliptic", "ovale", "elliptisch"],
   vase: ["pot", "planter", "bowl", "cup", "vase mode", "topf", "blumentopf", "schale", "becher", "gefäß", "gefaess"],
   // The vase's own library entries for a plant pot and a lampshade (shapeCatalog.ts).

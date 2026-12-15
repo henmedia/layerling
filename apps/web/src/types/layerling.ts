@@ -15,6 +15,7 @@ export type ShapeKind =
   | "halfSphere"
   | "paraboloid"
   | "curvedCone"
+  | "head"
   | "screwBoss"
   | "snapFit"
   | "latch"
@@ -161,6 +162,14 @@ export type ShapeCustomization = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Head (Discussion #2744): how far the brow line lies below the top, as a share of the height. */
+  headCrown?: number;
+  /** Head: the width at the cheeks as a share of the width at the brow. */
+  headJaw?: number;
+  /** Head: the neck opening as a share of the width. */
+  headNeck?: number;
+  /** Head: a flat top's diameter as a share of the width; 0 is a round dome. */
+  headTop?: number;
   /** Screw boss: what goes into its hole - a heat-set insert, a self-tapping screw, or a hole of one's own. */
   screwBossFastener?: "insert" | "selfTapping" | "custom";
   /** Screw boss: the size from its list (M3, #4-40, ST2.9 ...); the hole follows it unless typed in. */
@@ -1515,6 +1524,14 @@ export type WorkplaneShape = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Head (Discussion #2744): how far the brow line lies below the top, as a share of the height. */
+  headCrown?: number;
+  /** Head: the width at the cheeks as a share of the width at the brow. */
+  headJaw?: number;
+  /** Head: the neck opening as a share of the width. */
+  headNeck?: number;
+  /** Head: a flat top's diameter as a share of the width; 0 is a round dome. */
+  headTop?: number;
   /** Screw boss: what goes into its hole - a heat-set insert, a self-tapping screw, or a hole of one's own. */
   screwBossFastener?: "insert" | "selfTapping" | "custom";
   /** Screw boss: the size from its list (M3, #4-40, ST2.9 ...); the hole follows it unless typed in. */

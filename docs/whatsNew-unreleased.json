@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "en": "Shapes",
+      "de": "Formen"
+    },
+    "title": {
+      "en": "A blank head for cosplay helmets and mannequins",
+      "de": "Ein Rohling-Kopf für Cosplay-Helme und Puppen"
+    },
+    "body": {
+      "en": "The shape library has a new shape, Head: a plain, smooth head or helmet blank without face, visor or eyeholes. Top to brow, Jaw width, Neck width and Flat top take it from an egg over a bell to a straight, tube-like helmet, and width, length and height are free. It is an exact body, so you can hollow it out, offset it and cut with it, for example to make the shell and the insets of a helmet.",
+      "de": "Die Formenbibliothek hat eine neue Form, Kopf: ein schlichter, glatter Kopf- oder Helm-Rohling ohne Gesicht, Visier und Augenöffnungen. Scheitel bis Braue, Kieferbreite, Halsbreite und Flache Oberseite machen daraus ein Ei, eine Glocke oder einen geraden, röhrenartigen Helm, Breite, Länge und Höhe sind frei. Es ist ein exakter Körper, du kannst ihn also aushöhlen, versetzen und damit schneiden, zum Beispiel für die Schale und die Einsätze eines Helms."
+    },
+    "guide": {
+      "section": "addShape"
+    }
+  },
+  {
+    "topic": {
       "en": "Shape library",
       "de": "Formenbibliothek"
     },
