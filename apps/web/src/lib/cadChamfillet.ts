@@ -159,12 +159,17 @@ const facePairKey = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`
 /** The two original faces each picked edge lies between; a chamfer's rails run on just these two. */
 function pickedFacePairs(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[]): Set<string> {
   const pairs = new Set<string>();
-  const adjacent = cad.ancestorsIndexed(solid, "edge", "face");
-  for (const edge of edges) {
-    const index = cad.subShapesIndexed(solid, edge, "edge")[0] ?? -1;
-    if (index < 0 || index + 1 >= adjacent.offsets.length) continue;
-    const faces = Array.from(adjacent.values.slice(adjacent.offsets[index], adjacent.offsets[index + 1]));
-    if (faces.length === 2) pairs.add(facePairKey(faces[0], faces[1]));
+  try {
+    const adjacent = cad.ancestorsIndexed(solid, "edge", "face");
+    for (const edge of edges) {
+      const index = cad.subShapesIndexed(solid, edge, "edge")[0] ?? -1;
+      if (index < 0 || index + 1 >= adjacent.offsets.length) continue;
+      const faces = Array.from(adjacent.values.slice(adjacent.offsets[index], adjacent.offsets[index + 1]));
+      if (faces.length === 2) pairs.add(facePairKey(faces[0], faces[1]));
+    }
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    // Without the pairs the rails are told by their directions.
   }
   return pairs;
 }
