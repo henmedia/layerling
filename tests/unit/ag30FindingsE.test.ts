@@ -49,7 +49,7 @@ describe("#12 attached files count as a change", () => {
   });
 
   it("the timed snapshot looks at the attachments too", () => {
-    expect(editor).toContain("previous.attachments === source.attachments");
+    expect(editor).toContain("derefOrValue(previous.attachments) === source.attachments");
     expect(editor).toContain("attachments: projectAttachmentsRef.current };\n      const previous = snapshotSourceRef.current;");
   });
 });

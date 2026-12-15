@@ -29,4 +29,14 @@ describe("audit gp4-06: scene-retaining refs", () => {
     expect(block).toContain("sectionMeshCacheRef.current.shapes !== shapesNow");
     expect(block).toContain("sectionMeshCacheRef.current = null;");
   });
+
+  it("holds snapshotSourceRef weakly so replaced scenes can be freed between automatic backups", () => {
+    const start = editorSource.indexOf("const snapshotSourceRef = useRef<");
+    expect(start).toBeGreaterThan(-1);
+    const block = editorSource.slice(start, editorSource.indexOf("const pickProjectFile = useCallback(", start));
+    expect(block).toContain("new WeakRef(value)");
+    expect(block).toContain("derefOrValue(previous.shapes) === source.shapes");
+    expect(block).toContain("snapshotSourceRef.current = weakSource;");
+    expect(block).toContain("snapshotSourceRef.current = null;");
+  });
 });

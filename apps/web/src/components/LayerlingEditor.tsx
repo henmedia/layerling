@@ -25986,7 +25986,8 @@ export function LayerlingEditor({
    */
   const lylExportingRef = useRef(lylExporting);
   lylExportingRef.current = lylExporting;
-  const snapshotSourceRef = useRef<{ shapes: unknown; notes: unknown; attachments: unknown } | null>(null);
+  // Held weakly so the pre-edit scene, notes and attachments can be freed between automatic snapshots.
+  const snapshotSourceRef = useRef<{ shapes: WeakRef<object> | unknown; notes: WeakRef<object> | unknown; attachments: WeakRef<object> | unknown } | null>(null);
   const snapshotAtRef = useRef(0);
   const snapshotRunningRef = useRef(false);
   const backupFolderAskedRef = useRef(false);
@@ -26052,14 +26053,21 @@ export function LayerlingEditor({
     if (!editorOpen) return;
     let cancelled = false;
     let idleHandle: number | null = null;
+    const weakRefOrValue = (value: unknown) => (value !== null && typeof value === "object" ? new WeakRef(value) : value);
+    const derefOrValue = (value: unknown) => (value instanceof WeakRef ? value.deref() : value);
+    const weakSnapshotSource = (source: { shapes: unknown; notes: unknown; attachments: unknown }) => ({
+      shapes: weakRefOrValue(source.shapes),
+      notes: weakRefOrValue(source.notes),
+      attachments: weakRefOrValue(source.attachments),
+    });
     // The design as it opened is no change; the first snapshot comes after the first minutes of work.
-    snapshotSourceRef.current = { shapes: shapesRef.current, notes: notesRef.current, attachments: projectAttachmentsRef.current };
+    snapshotSourceRef.current = weakSnapshotSource({ shapes: shapesRef.current, notes: notesRef.current, attachments: projectAttachmentsRef.current });
     snapshotAtRef.current = Date.now();
     const timer = window.setInterval(() => {
       // An attached file added, replaced or taken away is a change too (Antigravity round 30).
       const source = { shapes: shapesRef.current, notes: notesRef.current, attachments: projectAttachmentsRef.current };
       const previous = snapshotSourceRef.current;
-      if (previous && previous.shapes === source.shapes && previous.notes === source.notes && previous.attachments === source.attachments) return;
+      if (previous && derefOrValue(previous.shapes) === source.shapes && derefOrValue(previous.notes) === source.notes && derefOrValue(previous.attachments) === source.attachments) return;
       if (projectInteractionActiveRef.current || lylExportingRef.current || historyViewStateRef.current) return;
       const reminder = takeEditorBackupReminder();
       if (reminder) {
@@ -26073,6 +26081,7 @@ export function LayerlingEditor({
       const minutes = readFileBackupSettings().snapshotMinutes;
       if (snapshotRunningRef.current || Date.now() - snapshotAtRef.current < minutes * 60_000) return;
       snapshotRunningRef.current = true;
+      const weakSource = weakSnapshotSource(source);
       const run = () => {
         idleHandle = null;
         if (cancelled) {
@@ -26082,7 +26091,7 @@ export function LayerlingEditor({
         void takeSnapshotRef.current()
           .then((saved) => {
             if (!cancelled && saved) {
-              snapshotSourceRef.current = source;
+              snapshotSourceRef.current = weakSource;
               snapshotAtRef.current = Date.now();
             }
           })
@@ -26105,6 +26114,7 @@ export function LayerlingEditor({
         window.cancelIdleCallback(idleHandle);
         snapshotRunningRef.current = false;
       }
+      snapshotSourceRef.current = null;
     };
   }, [editorOpen, projectId, setNotice]);
 
