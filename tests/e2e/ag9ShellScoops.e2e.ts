@@ -51,8 +51,8 @@ async function ask(request: Record<string, unknown>) {
 async function worker() {
   vi.stubGlobal("WebAssembly", WebAssembly);
   await import("@/workers/cadModifier.worker");
-  // The kernel is loaded with the first request.
-  await ask({ type: "dispose" });
+  // Load the kernel up front so the test can inspect its live handle count.
+  await self.onmessage!({ data: { type: "warmKernel" } as unknown as CadModifierWorkerRequest });
   return kernels[kernels.length - 1];
 }
 

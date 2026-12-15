@@ -51,7 +51,7 @@ async function ask(request: Record<string, unknown>) {
 async function worker() {
   vi.stubGlobal("WebAssembly", WebAssembly);
   await import("@/workers/cadModifier.worker");
-  await ask({ type: "dispose" });
+  await self.onmessage!({ data: { type: "warmKernel" } as unknown as CadModifierWorkerRequest });
   return kernels[kernels.length - 1];
 }
 
