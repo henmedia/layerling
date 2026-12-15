@@ -39,16 +39,23 @@ export function shellStackSolid(kernel: OcctKernel, solid: ShapeHandle, height: 
     const floorTop = bottom + shellStackFloor(foot, wall);
     // The raised floor and the room above it fit into the body's height.
     if (top - floorTop < SHELL_STACK_MIN_DEPTH) throw new Error(STACK_TOO_LOW_MESSAGE);
+    const rimCache = new Map<number, ReturnType<typeof rimFaces>>();
+    const rimFacesAt = (y: number) => {
+      if (rimCache.has(y)) return rimCache.get(y)!;
+      const foundFaces = rimFaces(cad, solid, y);
+      rimCache.set(y, foundFaces);
+      return foundFaces;
+    };
     const rim = top - Math.min(0.3, total * 0.02);
-    const faces = rimFaces(cad, solid, rim);
+    const faces = rimFacesAt(rim);
     if (!faces || faces.length === 0 || faces.every(({ openings }) => openings.length === 0)) throw new Error(STACK_NEEDS_TOP_MESSAGE);
     // The foot of the box above goes into the opening of the box below: the walls stand straight between just above the foot
     // and half way up. Measured there, not at the very bottom and top, so a rounded or chamfered bottom or top edge counts
     // as straight: the foot is cut out of the bottom one anyway, and a top edge rounded outside leaves the opening as it is.
     const footPlane = Math.min(bottom + foot + inset + 0.5, top - 0.5);
     const midPlane = (footPlane + top) / 2;
-    const footFaces = rimFaces(cad, solid, footPlane);
-    const midFaces = rimFaces(cad, solid, midPlane);
+    const footFaces = rimFacesAt(footPlane);
+    const midFaces = rimFacesAt(midPlane);
     if (!footFaces || !midFaces) throw new Error(STACK_NOT_STRAIGHT_MESSAGE);
     const midArea = outerArea(cad, midFaces);
     if (Math.abs(midArea - outerArea(cad, footFaces)) > 0.01 * midArea) throw new Error(STACK_NOT_STRAIGHT_MESSAGE);
@@ -58,7 +65,7 @@ export function shellStackSolid(kernel: OcctKernel, solid: ShapeHandle, height: 
     // rounded bottom), a little lower, then half way up, where the walls stand straight.
     let found: { lip: number; feet: Array<{ hole: ShapeHandle; foot: ShapeHandle; lowest: ShapeHandle | null; inner: ShapeHandle | null }> } | null = null;
     for (const lip of [top - 0.02, top - 0.3, midPlane]) {
-      const faces = rimFaces(cad, solid, lip);
+      const faces = rimFacesAt(lip);
       if (!faces || faces.every(({ openings: holes }) => holes.length === 0)) continue;
       const feet = faces.flatMap(({ openings: holes }) => holes.map((hole) => ({ hole, foot: moved(cad, hole, -SHELL_STACK_PLAY), lowest: moved(cad, hole, -(SHELL_STACK_PLAY + SHELL_STACK_FOOT_CHAMFER)), inner: style?.hollow ? moved(cad, hole, -(SHELL_STACK_PLAY + wall)) : null })));
       if (feet.every(({ foot: f, inner }) => f && (!style?.hollow || inner))) {
@@ -90,7 +97,7 @@ export function shellStackSolid(kernel: OcctKernel, solid: ShapeHandle, height: 
     // The floor raised to the top of the widening: the foot is solid.
     // Within the cavity's outline only, from the bottom: the outside (a rounded bottom edge) is not touched twice.
     // The cavity's outline half way up, where the walls stand straight (the top may be narrowed by a rounded edge).
-    const middle = rimFaces(cad, solid, midPlane) ?? [];
+    const middle = midFaces;
     // A hollow foot: filled only up to where the inside's own 45 degree widening ends, then hollowed out again below.
     // Its inside widens a little higher than the outside, so the slope keeps the wall's thickness square to it.
     const rise = wall * (Math.SQRT2 - 1);
@@ -117,7 +124,8 @@ export function shellStackSolid(kernel: OcctKernel, solid: ShapeHandle, height: 
     }));
     if (!fill.length) throw new Error(STACK_FAILED_MESSAGE);
     const filled = cad.fuseAll([solid, ...fill]);
-    let body = cad.common(filled, cad.fuseAll(keep));
+    const kept = cad.fuseAll(keep);
+    let body = cad.common(filled, kept);
     let solids = cad.isSolid(body) ? [body] : cad.getSubShapes(body, "solid");
     if (solids.length !== 1) {
       // The kernel sometimes loses that common part (a rounded bottom edge): the same cut the other way, as what goes away.
@@ -161,7 +169,7 @@ export function shellStackSolid(kernel: OcctKernel, solid: ShapeHandle, height: 
       const roomy = (side: keyof typeof sideOf) => (sideOf[side].along === "x" ? box.xmax - box.xmin : box.zmax - box.zmin) - 4 > 0.5;
       const sides = (style.gripSides?.length ? style.gripSides : (["front"] as const)).filter(roomy);
       if (sides.length > 0) {
-        const envelope = cad.common(original, cad.fuseAll(keep));
+        const envelope = cad.common(original, kept);
         const recess = cad.fuseAll(sides.map((side) => profile(side, gripWidth, depth, low, high)));
         const hump = cad.common(cad.fuseAll(sides.map((side) => profile(side, gripWidth + 2 * wall, depth + wall, at > 0 ? low - wall : low, high + wall * Math.SQRT2, at > 0 ? depth + wall + 1 : 0))), envelope);
         body = cad.cut(cad.fuse(solids[0], hump), recess);

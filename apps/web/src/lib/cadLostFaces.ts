@@ -92,11 +92,15 @@ function smoothlyContinuedEdgesIndexed(cad: OcctKernel, solid: ShapeHandle, edge
   };
   picked.forEach(reach);
   const limit = Math.cos((SMOOTH_CONTINUATION_DEGREES * Math.PI) / 180);
+  const touchedVertices = new Set<number>();
   for (let at = 0; at < reached.length; at += 1) {
     const edge = edgeAt(reached[at]);
     const vertices = cad.getSubShapes(edge, "vertex");
     pushEach(owned, vertices);
     const vertexIndices = cad.subShapesIndexed(solid, edge, "vertex");
+    for (const vertexIndex of vertexIndices) {
+      if (vertexIndex >= 0) touchedVertices.add(vertexIndex);
+    }
     vertices.forEach((vertex, which) => {
       const vertexIndex = vertexIndices[which] ?? -1;
       if (vertexIndex < 0 || vertexIndex + 1 >= vertexEdges.offsets.length) return;
@@ -111,7 +115,7 @@ function smoothlyContinuedEdgesIndexed(cad: OcctKernel, solid: ShapeHandle, edge
       }
     });
   }
-  return { indices: reached, edges: reached.map(edgeAt) };
+  return { indices: reached, edges: reached.map(edgeAt), touchedVertices };
 }
 
 /**
@@ -218,11 +222,9 @@ export function cadTreatmentLostFaces(cad: OcctKernel, solid: ShapeHandle, edges
     if (indexed) {
       const vertexFaces = cad.ancestorsIndexed(solid, "vertex", "face");
       const touched = new Uint8Array(bodyFaces.length);
-      for (const edge of indexed.edges) {
-        for (const vertex of cad.subShapesIndexed(solid, edge, "vertex")) {
-          if (vertex < 0 || vertex + 1 >= vertexFaces.offsets.length) continue;
-          for (let entry = vertexFaces.offsets[vertex]; entry < vertexFaces.offsets[vertex + 1]; entry += 1) touched[vertexFaces.values[entry]] = 1;
-        }
+      for (const vertex of indexed.touchedVertices) {
+        if (vertex < 0 || vertex + 1 >= vertexFaces.offsets.length) continue;
+        for (let entry = vertexFaces.offsets[vertex]; entry < vertexFaces.offsets[vertex + 1]; entry += 1) touched[vertexFaces.values[entry]] = 1;
       }
       const kept = cad.subShapesIndexed(result, solid, "face");
       let lost = 0;

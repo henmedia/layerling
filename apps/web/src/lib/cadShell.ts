@@ -297,9 +297,16 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
             ? [
               () => {
                 const thick = cad.shell(solid, open, wall, tolerance, joinType);
-                if (cad.subShapeCount(thick, "shell") <= solidShells) return thick;
-                cad.release(thick);
-                throw new Error("invalid shell");
+                let handedOn = false;
+                try {
+                  if (cad.subShapeCount(thick, "shell") <= solidShells) {
+                    handedOn = true;
+                    return thick;
+                  }
+                  throw new Error("invalid shell");
+                } finally {
+                  if (!handedOn) releaseAll(cad, [thick]);
+                }
               },
               () => shellByOpenedCavity(cad, solid, open, wall, tolerance, joinType, sharpened),
               () => shellByExtension(cad, solid, open, wall, tolerance, joinType),
@@ -314,16 +321,22 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
               }
             }];
           for (const build of builds) {
+            let result: ShapeHandle | null = null;
+            let handedOn = false;
             try {
-              const result = build();
+              result = build();
               const volume = shapeIsValid(cad, result) ? cad.getVolume(result) : 0;
-              if (volume > 0 && volume < solidVolume * (1 - 1e-6)) return result;
-              cad.release(result);
+              if (volume > 0 && volume < solidVolume * (1 - 1e-6)) {
+                handedOn = true;
+                return result;
+              }
               lastError = new Error("invalid shell");
             } catch (error) {
               // A missing kernel function or a kernel fault is not a verdict on the wall thickness.
               if (mustSurface(error)) throw error;
               lastError = error;
+            } finally {
+              if (result !== null && !handedOn) releaseAll(cad, [result]);
             }
           }
         }
@@ -435,10 +448,17 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
     }
     if (cavities === null) return null;
     const result = cad.cut(solid, cavities);
-    const volumeAfter = shapeIsValid(cad, result) && isClosedSolid(cad, result) ? cad.getVolume(result) : 0;
-    if (volumeAfter > 0 && volumeAfter < volume * (1 - 1e-6)) return result;
-    cad.release(result);
-    return null;
+    let handedOn = false;
+    try {
+      const volumeAfter = shapeIsValid(cad, result) && isClosedSolid(cad, result) ? cad.getVolume(result) : 0;
+      if (volumeAfter > 0 && volumeAfter < volume * (1 - 1e-6)) {
+        handedOn = true;
+        return result;
+      }
+      return null;
+    } finally {
+      if (!handedOn) releaseAll(cad, [result]);
+    }
   } catch (error) {
     if (mustSurface(error)) throw error;
     if (error instanceof Error && error.message === TOO_THICK_MESSAGE) throw error;
@@ -773,13 +793,19 @@ function withoutSliverFaces(cad: OcctKernel, solid: ShapeHandle): ShapeHandle | 
       return area < lengthSquared * SLIVER_RATIO;
     });
     if (slivers.length === 0) return null;
+    let cleaned: ShapeHandle | null = null;
+    let handedOn = false;
     try {
-      const cleaned = cad.defeature(solid, slivers, 1e-4);
-      if (cad.isSolid(cleaned) && shapeIsValid(cad, cleaned)) return cleaned;
-      cad.release(cleaned);
+      cleaned = cad.defeature(solid, slivers, 1e-4);
+      if (cad.isSolid(cleaned) && shapeIsValid(cad, cleaned)) {
+        handedOn = true;
+        return cleaned;
+      }
     } catch (error) {
       if (mustSurface(error)) throw error;
       // The body stays as it is; hollowing it may fail as before.
+    } finally {
+      if (cleaned !== null && !handedOn) releaseAll(cad, [cleaned]);
     }
     return null;
   } finally {
@@ -843,12 +869,17 @@ export function shellThreadByCore(cad: OcctKernel, solid: ShapeHandle, core: Thr
     const hollowCore = own(shellSolid(cad, placed, thickness, openings, edges));
     const cavity = own(cad.cut(placed, hollowCore));
     const result = cad.cut(solid, cavity);
-    const volume = shapeIsValid(cad, result) ? cad.getVolume(result) : 0;
-    if (!(volume > 0 && volume < cad.getVolume(solid) * (1 - 1e-6))) {
-      cad.release(result);
-      throw new Error(CANNOT_HOLLOW_MESSAGE);
+    let handedOn = false;
+    try {
+      const volume = shapeIsValid(cad, result) ? cad.getVolume(result) : 0;
+      if (!(volume > 0 && volume < cad.getVolume(solid) * (1 - 1e-6))) {
+        throw new Error(CANNOT_HOLLOW_MESSAGE);
+      }
+      handedOn = true;
+      return result;
+    } finally {
+      if (!handedOn) releaseAll(cad, [result]);
     }
-    return result;
   } finally {
     releaseAll(cad, owned);
   }
@@ -944,13 +975,19 @@ function checkedOffset(cad: OcctKernel, solid: ShapeHandle, distance: number, sh
   const attempt = (body: ShapeHandle) => {
     for (const joinType of joinTypes) {
       for (const tolerance of tolerances) {
+        let result: ShapeHandle | null = null;
+        let handedOn = false;
         try {
-          const result = cavityFromOffset(cad, cad.offset(body, shrink ? -distance : distance, tolerance, joinType));
+          result = cavityFromOffset(cad, cad.offset(body, shrink ? -distance : distance, tolerance, joinType));
           const volume = isClosedSolid(cad, result) && reachesOffsetBounds(cad.getBoundingBox(result, false), baseBounds, distance, shrink) ? cad.getVolume(result) : 0;
-          if (volume > 0 && (shrink ? volume < baseVolume * (1 - 1e-6) : volume > baseVolume * (1 + 1e-6))) return result;
-          cad.release(result);
+          if (volume > 0 && (shrink ? volume < baseVolume * (1 - 1e-6) : volume > baseVolume * (1 + 1e-6))) {
+            handedOn = true;
+            return result;
+          }
         } catch (error) {
           if (mustSurface(error)) throw error;
+        } finally {
+          if (result !== null && !handedOn) releaseAll(cad, [result]);
         }
       }
     }
@@ -1053,12 +1090,18 @@ function withoutSmallOutsideRounds(cad: OcctKernel, solid: ShapeHandle, distance
       return cad.containsPoint(solid, chords[0].point, 1e-7);
     });
     if (rounds.length === 0) return null;
+    let sharpened: ShapeHandle | null = null;
+    let handedOn = false;
     try {
-      const sharpened = cad.defeature(solid, rounds, 1e-4);
-      if (isClosedSolid(cad, sharpened) && cad.getVolume(sharpened) >= cad.getVolume(solid) * (1 - 1e-9)) return sharpened;
-      cad.release(sharpened);
+      sharpened = cad.defeature(solid, rounds, 1e-4);
+      if (isClosedSolid(cad, sharpened) && cad.getVolume(sharpened) >= cad.getVolume(solid) * (1 - 1e-9)) {
+        handedOn = true;
+        return sharpened;
+      }
     } catch (error) {
       if (mustSurface(error)) throw error;
+    } finally {
+      if (sharpened !== null && !handedOn) releaseAll(cad, [sharpened]);
     }
     return null;
   } finally {
@@ -1136,8 +1179,15 @@ export function offsetSolidSideways(cad: OcctKernel, solid: ShapeHandle, distanc
         const grown = offsetEachSolid(around);
         const taken = keep(cad.common(grown, height));
         const rest = cad.cut(layer, taken);
-        if (cad.getVolume(rest) > 0) layers.push(rest);
-        else cad.release(rest);
+        let keptRest = false;
+        try {
+          if (cad.getVolume(rest) > 0) {
+            layers.push(rest);
+            keptRest = true;
+          }
+        } finally {
+          if (!keptRest) releaseAll(cad, [rest]);
+        }
       } else {
         const grown = offsetEachSolid(layer);
         layers.push(cad.common(grown, height));
