@@ -231,7 +231,7 @@ import {
 import { alignBounds } from "@/lib/alignSize";
 import { fullCircleWrapDiameter } from "@/lib/cylinderWrap";
 import type { CylinderWrapPreview } from "@/components/workplane/CylinderWrapPreviewOverlay";
-import { currentLengthUnitLabel, displayStepFromMillimeters, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput } from "@/lib/measurementUnits";
+import { displayStepFromMillimeters, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput } from "@/lib/measurementUnits";
 import { getLanguage, numberLocale, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { localizedError } from "@/lib/userErrors";
@@ -9331,7 +9331,7 @@ export function ShapeInspector({
                   const size = (value: number) => formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, 0.1);
                   return (
                     <p className="cylinder-wrap-hint">
-                      {t("prop.tiltedOverall", { length: size(box.maxZ - box.minZ), width: size(box.maxX - box.minX), height: size(box.maxY - box.minY), unit: currentLengthUnitLabel() })}
+                      {t("prop.tiltedOverall", { length: size(box.maxZ - box.minZ), width: size(box.maxX - box.minX), height: size(box.maxY - box.minY), unit: lengthDisplayUnit(workspace).label })}
                     </p>
                   );
                 })()}
@@ -10887,7 +10887,7 @@ function NameTagCard({
           {/* The finished tag as built, layers and key ring tab included (as on the icon tag card). */}
           <p className="name-tag-finished-size" role="status">
             <span>{t("iconTag.finishedSize")}</span>
-            <output>{t("iconTag.finishedSizeValue", { width: shown(size.width), length: shown(size.depth), height: shown(size.height), unit: currentLengthUnitLabel() })}</output>
+            <output>{t("iconTag.finishedSizeValue", { width: shown(size.width), length: shown(size.depth), height: shown(size.height), unit: lengthDisplayUnit(workspace).label })}</output>
           </p>
           <NameListFields disabled={disabled} onTextTags={onTextTags} onInteractionActiveChange={onInteractionActiveChange} />
         </div>
@@ -11615,7 +11615,7 @@ function IconTagCard({ shapeId, controls, layerSteps, workspace, disabled, onInt
           {/* The finished tag as built, layers and key ring tab included (Discussion #2059). */}
           <p className="name-tag-finished-size" role="status">
             <span>{t("iconTag.finishedSize")}</span>
-            <output>{t("iconTag.finishedSizeValue", { width: shown(controls.size.width), length: shown(controls.size.depth), height: shown(controls.size.height), unit: currentLengthUnitLabel() })}</output>
+            <output>{t("iconTag.finishedSizeValue", { width: shown(controls.size.width), length: shown(controls.size.depth), height: shown(controls.size.height), unit: lengthDisplayUnit(workspace).label })}</output>
           </p>
           {/* The copies are not part of the tag's design: a line keeps them apart. */}
           <div className="name-tag-count-separator" role="separator" />
@@ -13959,7 +13959,7 @@ export function GroupHolesCard({
               min={circle.minDiameter}
               max={Math.max(100, circle.diameter * 3)}
               step={0.1}
-              hint={t("inspector.groupHoleCircleHint", { count: circle.paths.length, diameter: holeSize, unit: currentLengthUnitLabel() })}
+              hint={t("inspector.groupHoleCircleHint", { count: circle.paths.length, diameter: holeSize, unit: lengthDisplayUnit(workspace).label })}
               workspace={workspace}
               disabled={disabled}
               onInteractionActiveChange={hold}
