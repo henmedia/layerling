@@ -21,8 +21,8 @@ function releaseAll(cad: OcctKernel, handles: ShapeHandle[]) {
   handles.forEach((handle) => {
     try {
       cad.release(handle);
-    } catch {
-      // already gone
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
     }
   });
 }

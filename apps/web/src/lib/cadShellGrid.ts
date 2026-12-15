@@ -1,5 +1,6 @@
 import type { OcctKernel, ShapeHandle, Vec3 } from "occt-wasm";
 import { block, rimFaces, tracking } from "@/lib/cadLid";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { GRIDFINITY_BASEPLATE_HEIGHT, GRIDFINITY_BASEPLATE_RADIUS, GRIDFINITY_GRID, GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_MAGNET_DIAMETER, GRIDFINITY_MAGNET_OFFSET, GRIDFINITY_SOCKET, MAX_GRIDFINITY_LARGE_PLATE_UNITS, gridfinityDividerHeightTop, gridfinityOutlineCells } from "@/lib/gridfinityGeometry";
 import {
   DIVIDERS_FAILED_MESSAGE,
@@ -199,8 +200,8 @@ export function shellGridSolid(kernel: OcctKernel, original: ShapeHandle, shelle
       if (handle === result) return;
       try {
         kernel.release(handle);
-      } catch {
-        // already gone
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
       }
     });
   }
@@ -390,8 +391,8 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
       if (handle === result) return;
       try {
         kernel.release(handle);
-      } catch {
-        // already gone
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
       }
     });
   }

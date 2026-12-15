@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 /**
  * Whether a kernel result holds a real solid. Past a certain size a fillet
@@ -12,8 +13,8 @@ export function cadHasSolidBody(cad: OcctKernel, shape: ShapeHandle) {
   solids.forEach((solid) => {
     try {
       cad.release(solid);
-    } catch {
-      // The handle is already gone.
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
     }
   });
   return found;

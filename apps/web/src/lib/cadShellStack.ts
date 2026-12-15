@@ -1,5 +1,6 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { block, moved, rimFaces, tracking } from "@/lib/cadLid";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { type ShellStackFoot, SHELL_STACK_GRIP_AT_MAX, SHELL_STACK_GRIP_RIM, normalizeShellStackFoot, shellStackGripHeight, DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_FOOT_CHAMFER, SHELL_STACK_MAX_HEIGHT, SHELL_STACK_MIN_DEPTH, SHELL_STACK_MIN_HEIGHT, SHELL_STACK_MIN_WALL, SHELL_STACK_PLAY, clampShellStackHeight, shellStackFloor, shellStackInset } from "@/lib/shellStackLimits";
 import { STACK_FAILED_MESSAGE, STACK_NEEDS_TOP_MESSAGE, STACK_NOT_STRAIGHT_MESSAGE, STACK_TOO_LOW_MESSAGE, STACK_WALL_THIN_MESSAGE } from "@/lib/shellStackMessages";
 
@@ -186,8 +187,8 @@ export function shellStackSolid(kernel: OcctKernel, solid: ShapeHandle, height: 
       if (handle === result) return;
       try {
         kernel.release(handle);
-      } catch {
-        // already gone
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
       }
     });
   }

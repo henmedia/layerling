@@ -174,8 +174,8 @@ export function cadLidSolid(kernel: OcctKernel, body: ShapeHandle, request: CadL
       if (handle === result) return;
       try {
         kernel.release(handle);
-      } catch {
-        // already gone
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
       }
     });
   }

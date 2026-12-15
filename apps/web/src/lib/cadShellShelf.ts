@@ -1,6 +1,7 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import type { ShellSide } from "@/types/layerling";
 import { block, moved, rimFaces, tracking } from "@/lib/cadLid";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { SIDE_AXES } from "@/lib/cadShell";
 import { DEFAULT_SHELL_SHELF_HEIGHT, DEFAULT_SHELL_SHELF_WIDTH, SHELL_SHELF_MAX_HEIGHT, SHELL_SHELF_MAX_WIDTH, SHELL_SHELF_MIN_HEIGHT, SHELL_SHELF_MIN_WIDTH, SHELL_SHELF_RIB, SHELL_SHELF_RIM_GAP, SHELL_SHELF_SLOPE_FRONT, clampShellShelfHeight, clampShellShelfWidth, shellShelfDrop } from "@/lib/shellShelfLimits";
 import { SHELF_FAILED_MESSAGE, SHELF_HEIGHT_MESSAGE, SHELF_NEEDS_TOP_MESSAGE, SHELF_NOT_STRAIGHT_MESSAGE } from "@/lib/shellShelfMessages";
@@ -76,8 +77,8 @@ function releaseMade(kernel: OcctKernel, made: ShapeHandle[], keep: ShapeHandle 
     if (handle === keep) return;
     try {
       kernel.release(handle);
-    } catch {
-      // already gone
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
     }
   });
 }

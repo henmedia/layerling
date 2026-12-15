@@ -22,8 +22,8 @@ function release(cad: OcctKernel, handles: ShapeHandle[]) {
   for (const handle of handles) {
     try {
       cad.release(handle);
-    } catch {
-      // The handle is already gone.
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
     }
   }
 }

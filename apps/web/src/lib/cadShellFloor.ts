@@ -76,8 +76,8 @@ export function shellFloorSolid(kernel: OcctKernel, original: ShapeHandle, body:
       if (handle === result || handle === body) return;
       try {
         kernel.release(handle);
-      } catch {
-        // already gone
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
       }
     });
   }
