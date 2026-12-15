@@ -7,7 +7,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ## 添加形状
 
-形状库是一份分成若干部分的列表，从 {{ui:library.section.basic}} 到 {{ui:library.section.architecture}}，每部分旁边标有其中形状的数量。点击某部分的名称会把它折叠起来，浏览器会记住你折叠了哪些；第一次时全部展开。最上方的 {{ui:library.recent}} 保存你最近放入的四个形状。搜索框可以按名称和其他相关词查找形状，英文和德文也可以：输入 "USB" 会找到 {{ui:shape.port}}。输入时只显示有匹配结果的部分；清空搜索框后，你折叠的部分会恢复原样。顶部的 {{ui:myShapes.title}} 在你保存形状之前只占一行。
+形状库是一份分成若干部分的列表，从 {{ui:library.section.basic}} 到 {{ui:library.section.architecture}}，每部分旁边标有其中形状的数量。点击某部分的名称会把它折叠起来，浏览器会记住你折叠了哪些；第一次时全部展开。最上方的 {{ui:library.recent}} 保存你最近放入的四个形状。搜索框可以按名称和其他相关词查找形状，英文和德文也可以：输入 "USB" 会找到 {{ui:shape.port}}。输入时只显示有匹配结果的部分；清空搜索框后，你折叠的部分会恢复原样。顶部的 {{ui:myShapes.title}} 在你保存形状之前只占一行。搜索框下方的 {{ui:library.foldAll}} 会一次折叠所有部分，并变成 {{ui:library.openAll}}；{{ui:library.chooseSections}} 让你勾选形状库要显示哪些部分，给那些你从不使用的部分。被隐藏的部分仍然参与搜索，所以其中的形状依然很容易找到；底部的一行会说明有多少部分被隐藏，并可以调出这个选择。
 
 单击功能区中的 {{ui:editor.addShape}}。形状库随即打开。
 

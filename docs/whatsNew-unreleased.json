@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "en": "Shape library",
+      "de": "Formenbibliothek"
+    },
+    "title": {
+      "en": "Fold all sections, and hide the ones you never use",
+      "de": "Alle Abschnitte einklappen und ungenutzte ausblenden"
+    },
+    "body": {
+      "en": "The shape library has two new buttons under its search field. Fold all folds every section at once, and Open all brings them back. Choose sections lets you tick which sections the library shows at all, so the ones you never use are out of the way. A hidden section stays in the search, so its shapes are still easy to find.",
+      "de": "Die Formenbibliothek hat zwei neue Knöpfe unter dem Suchfeld. Alle einklappen klappt jeden Abschnitt auf einmal zu, Alle aufklappen holt sie zurück. Mit Abschnitte wählen hakst du an, welche Abschnitte die Bibliothek überhaupt zeigt, damit die, die du nie brauchst, aus dem Weg sind. Ein ausgeblendeter Abschnitt bleibt in der Suche, seine Formen sind also leicht zu finden."
+    },
+    "guide": {
+      "section": "addShape"
+    }
+  },
+  {
+    "topic": {
       "en": "Splitting",
       "de": "Teilen"
     },

@@ -219,3 +219,23 @@ export function storeClosedSections(closed: readonly ShapeLibrarySectionId[]) {
     // Blocked storage: the sections stay as they are until the library closes.
   }
 }
+
+export const HIDDEN_SECTIONS_STORAGE_KEY = "layerling.editor.shapeSectionsHidden";
+
+/** The sections hidden by hand (Discussion #2743); all show the first time. The search still finds their shapes. */
+export function readHiddenSections(): ShapeLibrarySectionId[] {
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(HIDDEN_SECTIONS_STORAGE_KEY) ?? "[]") as unknown;
+    return Array.isArray(stored) ? stored.filter((id): id is ShapeLibrarySectionId => typeof id === "string" && id in SHAPE_LIBRARY_SECTION_LABELS) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function storeHiddenSections(hidden: readonly ShapeLibrarySectionId[]) {
+  try {
+    window.localStorage.setItem(HIDDEN_SECTIONS_STORAGE_KEY, JSON.stringify(hidden));
+  } catch {
+    // Blocked storage: the sections stay hidden until the library closes.
+  }
+}
