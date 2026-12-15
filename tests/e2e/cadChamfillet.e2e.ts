@@ -213,6 +213,22 @@ describe("chamfilleting a solid with the real OCCT kernel", () => {
     }
   });
 
+  it("takes the rails on the picked edge's own faces where another picked edge lies nearer (Antigravity round 1)", () => {
+    // A step cut into the front: its short upright-to-the-view edge has its middle nearer to the steep bevel than the
+    // bottom edge has.
+    const stepped = unwrap(kernel.cut(kernel.makeBox(10, 10, 10), kernel.translate(kernel.makeBox(6, 8, 2), 5, 3, 1.8)));
+    const bottom = edgesWhere(stepped, (b) => b.ymax < 1e-6 && b.zmax < 1e-6);
+    const step = edgesWhere(stepped, (b) => Math.abs(b.xmin - 5) + Math.abs(b.xmax - 5) < 1e-6 && Math.abs(b.ymax - 3) < 1e-6);
+    expect(bottom).toHaveLength(1);
+    expect(step).toHaveLength(1);
+    const result = chamfilletSolid(kernel, stepped, [...bottom, ...step], 3, 75);
+    expect(kernel.isValid(result)).toBe(true);
+    const low = partsOf(result).filter((part) => part.type === "cylinder" && part.box.zmin < 1e-4);
+    expect(low).toHaveLength(1);
+    expect(low[0].box.xmax - low[0].box.xmin).toBeCloseTo(10, 4);
+    expect(low[0].box.ymin).toBeGreaterThan(1);
+  });
+
   it("rounds four upright edges all along, at every angle", () => {
     for (const angle of [15, 30, 45, 60]) {
       const solid = kernel.makeBox(40, 20, 40);

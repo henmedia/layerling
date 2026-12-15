@@ -119,29 +119,54 @@ function faceBoundaryPoints(cad: OcctKernel, face: ShapeHandle): Vec3[] {
   }
 }
 
+function liesOnOriginal(cad: OcctKernel, face: ShapeHandle, surfaceType: string, samples: Vec3[], orig: OriginalFaceSnapshot, tolerance: number) {
+  if (orig.surfaceType !== surfaceType) return false;
+  try {
+    return samples.every((sample) => {
+      const projected = cad.projectPointOnFace(orig.handle, sample);
+      if (distance3(sample, projected) > tolerance) return false;
+      const normal = orientedFaceNormal(cad, face, sample);
+      const origNormal = orientedFaceNormal(cad, orig.handle, projected);
+      return dot(normal, origNormal) > 0.999;
+    });
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    // Ignore faces whose projection fails.
+    return false;
+  }
+}
+
 function isOriginalFace(cad: OcctKernel, face: ShapeHandle, originals: OriginalFaceSnapshot[], tolerance: number) {
   for (const orig of originals) {
     if (cad.isSame(face, orig.handle)) return true;
   }
   const surfaceType = cad.surfaceType(face);
   const samples = faceBoundaryPoints(cad, face);
-  for (const orig of originals) {
-    if (orig.surfaceType !== surfaceType) continue;
-    try {
-      const matches = samples.every((sample) => {
-        const projected = cad.projectPointOnFace(orig.handle, sample);
-        if (distance3(sample, projected) > tolerance) return false;
-        const normal = orientedFaceNormal(cad, face, sample);
-        const origNormal = orientedFaceNormal(cad, orig.handle, projected);
-        return dot(normal, origNormal) > 0.999;
-      });
-      if (matches) return true;
-    } catch (error) {
-      if (isKernelMemoryFault(error)) throw error;
-      // Ignore faces whose projection fails.
-    }
+  return originals.some((orig) => liesOnOriginal(cad, face, surfaceType, samples, orig, tolerance));
+}
+
+/** Every original face `face` can have come from: more than one where two of them lie in the same plane. */
+function originalIndicesOf(cad: OcctKernel, face: ShapeHandle, originals: OriginalFaceSnapshot[], tolerance: number): number[] {
+  const same = originals.findIndex((orig) => cad.isSame(face, orig.handle));
+  if (same >= 0) return [same];
+  const surfaceType = cad.surfaceType(face);
+  const samples = faceBoundaryPoints(cad, face);
+  return originals.flatMap((orig, index) => (liesOnOriginal(cad, face, surfaceType, samples, orig, tolerance) ? [index] : []));
+}
+
+const facePairKey = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`);
+
+/** The two original faces each picked edge lies between; a chamfer's rails run on just these two. */
+function pickedFacePairs(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[]): Set<string> {
+  const pairs = new Set<string>();
+  const adjacent = cad.ancestorsIndexed(solid, "edge", "face");
+  for (const edge of edges) {
+    const index = cad.subShapesIndexed(solid, edge, "edge")[0] ?? -1;
+    if (index < 0 || index + 1 >= adjacent.offsets.length) continue;
+    const faces = Array.from(adjacent.values.slice(adjacent.offsets[index], adjacent.offsets[index + 1]));
+    if (faces.length === 2) pairs.add(facePairKey(faces[0], faces[1]));
   }
-  return false;
+  return pairs;
 }
 
 /**
@@ -154,7 +179,7 @@ function findChamferTransitionEdges(
   chamfered: ShapeHandle,
   originals: OriginalFaceSnapshot[],
   tolerance: number,
-  pickedRuns: PickedEdgeRun[],
+  picked: { runs: PickedEdgeRun[]; facePairs: Set<string> },
 ): ShapeHandle[] {
   const faces = cad.getSubShapes(chamfered, "face");
   const edges = cad.getSubShapes(chamfered, "edge");
@@ -216,6 +241,17 @@ function findChamferTransitionEdges(
       byBevelFace.set(bevelHash, list);
     });
 
+    const originalsByFace = new Map<number, number[]>();
+    const originalsOf = (hash: number) => {
+      let found = originalsByFace.get(hash);
+      if (!found) {
+        const face = faceByHash.get(hash);
+        found = face ? originalIndicesOf(cad, face, originals, tolerance) : [];
+        originalsByFace.set(hash, found);
+      }
+      return found;
+    };
+
     byBevelFace.forEach((boundaryEdges) => {
       if (boundaryEdges.length === 0) return;
       if (boundaryEdges.length === 1) {
@@ -239,9 +275,11 @@ function findChamferTransitionEdges(
         // When an open edge is chamfered, the bevel face also touches end-cap faces.
         // The two main rails sit on opposite sides of the bevel strip, so their
         // (n_bevel x n_other) directions are anti-parallel (dot product near -1). So are those of two
-        // opposite end caps, across the strip instead of along it: on a tie the pair that runs the way of the
-        // picked edge is the rails. Rounding error used to settle it, so a single edge at 60 degrees had the
-        // end of the body rounded instead of the chamfer's upper rail.
+        // opposite end caps, across the strip instead of along it, and rounding error used to settle it: a
+        // single edge at 60 degrees had the end of the body rounded instead of the chamfer's upper rail. The
+        // rails are the pair on the two faces the picked edge lay between. Where no pair is on such faces (the
+        // chamfer ran on along a tangent edge that was not picked), the most anti-parallel pair is taken, and
+        // on a tie the one that runs the way of the nearest picked edge.
         const alongPickedEdge = (a: BevelBoundaryEdge, b: BevelBoundaryEdge) => {
           const middle = {
             x: (a.midpoint.x + b.midpoint.x) / 2,
@@ -250,7 +288,7 @@ function findChamferTransitionEdges(
           };
           let nearest: PickedEdgeRun | null = null;
           let nearestDistance = Number.POSITIVE_INFINITY;
-          for (const run of pickedRuns) {
+          for (const run of picked.runs) {
             const distance = distance3(run.midpoint, middle);
             if (distance < nearestDistance) {
               nearest = run;
@@ -259,17 +297,24 @@ function findChamferTransitionEdges(
           }
           return nearest ? Math.abs(dot(a.crossDir, nearest.direction)) + Math.abs(dot(b.crossDir, nearest.direction)) : 0;
         };
-        let bestDot = Number.POSITIVE_INFINITY;
-        let bestAlong = 0;
-        for (let i = 0; i < groups.length; i += 1) {
-          for (let j = i + 1; j < groups.length; j += 1) {
-            const d = dot(groups[i][0].crossDir, groups[j][0].crossDir);
-            const along = alongPickedEdge(groups[i][0], groups[j][0]);
-            if (d < bestDot - 1e-3 || (d <= bestDot + 1e-3 && along > bestAlong + 1e-3)) {
-              bestDot = d;
-              bestAlong = along;
-              pair = [groups[i], groups[j]];
-            }
+        const origins = groups.map((group) => originalsOf(group[0].otherFaceHash));
+        const onPickedFaces = (i: number, j: number) =>
+          origins[i].some((a) => origins[j].some((b) => a !== b && picked.facePairs.has(facePairKey(a, b))));
+        const candidates = groups.flatMap((first, i) => groups.slice(i + 1).map((second, offset) => ({
+          pair: [first, second] as [BevelBoundaryEdge[], BevelBoundaryEdge[]],
+          opposed: dot(first[0].crossDir, second[0].crossDir),
+          onPicked: onPickedFaces(i, i + 1 + offset),
+        })));
+        const onPicked = candidates.filter((candidate) => candidate.onPicked);
+        const pool = onPicked.length > 0 ? onPicked : candidates;
+        const mostOpposed = Math.min(...pool.map((candidate) => candidate.opposed));
+        const tied = pool.filter((candidate) => candidate.opposed <= mostOpposed + 1e-6);
+        let bestAlong = Number.NEGATIVE_INFINITY;
+        for (const candidate of tied) {
+          const along = tied.length > 1 ? alongPickedEdge(candidate.pair[0][0], candidate.pair[1][0]) : 0;
+          if (along > bestAlong) {
+            bestAlong = along;
+            pair = candidate.pair;
           }
         }
       }
@@ -333,14 +378,14 @@ export function chamfilletSolid(
     }));
     const safeAngle = Math.min(75, Math.max(15, Number.isFinite(chamferAngle) ? chamferAngle : 45));
     const chamferDist = amount * 0.5;
-    const pickedRuns = pickedEdgeRuns(cad, edges);
+    const picked = { runs: pickedEdgeRuns(cad, edges), facePairs: pickedFacePairs(cad, solid, edges) };
     const chamferedSolid = Math.abs(safeAngle - 45) < 0.001
       ? cad.chamfer(solid, edges, chamferDist)
       : chamferDistAngleFromSharedFaces(cad, solid, edges, chamferDist, safeAngle);
     chamfered = chamferedSolid;
 
     const tolerance = Math.max(1e-4, chamferDist * 1e-3);
-    upperEdges = findChamferTransitionEdges(cad, chamferedSolid, originals, tolerance, pickedRuns);
+    upperEdges = findChamferTransitionEdges(cad, chamferedSolid, originals, tolerance, picked);
     if (upperEdges.length === 0) {
       chamfered = null;
       return chamferedSolid;
