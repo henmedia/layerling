@@ -8892,7 +8892,7 @@ export function ShapeInspector({
           }}
           disabled={frozen}
           aria-pressed={!shape.hole}
-          aria-expanded={colorOpen}
+          aria-expanded={colorOpen && !shape.hole}
         >
           <span className="large-solid-swatch" style={{ "--swatch": solidColor } as CSSProperties} />
           <span>{t("inspector.solid")} <span className="key-hint">(S)</span></span>
@@ -8946,7 +8946,7 @@ export function ShapeInspector({
       </div>
       ) : null}
 
-      {colorOpen ? (
+      {colorOpen && (shape.groupOperation === "bundle" || !isNonSolidShape(shape)) && !shape.hole ? (
         <div className="color-card" aria-label={t("inspector.shapeColor")} data-help-section-all="colorCard">
           <div className="color-card-header">
             <span>{t("inspector.color")}</span>
@@ -13433,7 +13433,8 @@ function GridfinityCompartmentsCard({
             onChange: (value) => change({ align: options.find((option) => option.value === value)?.value ?? "middle" }),
           });
         }
-        properties.push({ id: "gridfinityCompartmentLabelWidth", label: t("prop.gridfinityLabelWidth"), value: built.width, min: MIN_GRIDFINITY_LABEL_WIDTH, max: Math.max(MIN_GRIDFINITY_LABEL_WIDTH, maxWidth), step: 0.5, onChange: (value) => change({ width: clamp(value, MIN_GRIDFINITY_LABEL_WIDTH, maxWidth) }) });
+        const labelMaxWidth = Math.max(MIN_GRIDFINITY_LABEL_WIDTH, maxWidth);
+        properties.push({ id: "gridfinityCompartmentLabelWidth", label: t("prop.gridfinityLabelWidth"), value: built.width, min: MIN_GRIDFINITY_LABEL_WIDTH, max: labelMaxWidth, step: 0.5, onChange: (value) => change({ width: clamp(value, MIN_GRIDFINITY_LABEL_WIDTH, labelMaxWidth) }) });
         properties.push(gridfinityLabelTextProperty(fields, { column, row }, stored.text, (text) => change({ text })));
       }
     }
@@ -14943,7 +14944,7 @@ export function SelectionInspector({
             }}
             disabled={anyLocked}
             aria-pressed={noHoles}
-            aria-expanded={colorOpen}
+            aria-expanded={colorOpen && noHoles}
           >
             <span className="large-solid-swatch" style={{ "--swatch": swatch } as CSSProperties} />
             <span>{t("inspector.solid")} <span className="key-hint">(S)</span></span>
@@ -14974,7 +14975,7 @@ export function SelectionInspector({
           ) : null}
         </div>
       ) : null}
-      {colorOpen ? (
+      {colorOpen && solidKinds.length > 0 && noHoles ? (
         <div className="color-card" aria-label={t("inspector.shapeColor")} data-help-section-all="colorCard">
           <div className="color-card-header">
             <span>{t("inspector.color")}</span>
