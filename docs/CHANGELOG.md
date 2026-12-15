@@ -12,6 +12,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Divider height in a stackable box (Discussion #2738, bunglesmate):** In a stackable box the dividers always ended where the foot of the box above ends, but the Divider height slider still ran up to the rim and gave no sign of it, so it looked as if nothing was adjusted. The slider and the quick heights now run only up to that height, and the line under them says how far under the rim the dividers stop.
 
+- **Reference image calibration in the workspace unit (Discussion #2739, blinkenmln):** Calibrating a reference image in the 3D workspace always asked for the real distance in millimetres and showed the measured distance in millimetres, also with the workspace set to inches. The label, the field's start value, the measured distance and what you type now all use the workspace unit, as the sketch editor already did.
+
 ### Under the hood
 
 - **CAD kernel occt-wasm 5.27.1 (from 5.27.0).** Bug fixes in the kernel. A box rounded outside by exactly the wall, hollowed, now takes an own floor, dividers and a shelf ledge, which no boolean did before; the test that expected the refusal now checks the result.

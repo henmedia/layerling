@@ -231,7 +231,7 @@ import {
 import { alignBounds } from "@/lib/alignSize";
 import { fullCircleWrapDiameter } from "@/lib/cylinderWrap";
 import type { CylinderWrapPreview } from "@/components/workplane/CylinderWrapPreviewOverlay";
-import { displayStepFromMillimeters, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput } from "@/lib/measurementUnits";
+import { displayStepFromMillimeters, formatLengthWithUnit, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput } from "@/lib/measurementUnits";
 import { getLanguage, numberLocale, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { localizedError } from "@/lib/userErrors";
@@ -11458,9 +11458,10 @@ function ReferenceImageCard({ shapeId, controls, workspace, locked, onInteractio
   const [distance, setDistance] = useState("");
   const measured = calibration?.step === "distance" ? calibration.measured : null;
   useEffect(() => {
-    if (measured !== null) setDistance(String(Math.round(measured * 100) / 100));
-  }, [measured]);
-  const parsed = parseMeasurementInput(distance);
+    // The distance is typed and shown in the workspace unit, as in the sketch (#2739).
+    if (measured !== null) setDistance(String(Math.round(millimetersToDisplay(measured, workspace) * 1000) / 1000));
+  }, [measured, workspace.units, workspace.scale]);
+  const parsed = displayToMillimeters(parseMeasurementInput(distance), workspace);
   const ready = Number.isFinite(parsed) && parsed > 0;
   const apply = () => {
     if (ready) controls.onCalibrateDistance(parsed);
@@ -11505,9 +11506,9 @@ function ReferenceImageCard({ shapeId, controls, workspace, locked, onInteractio
             </>
           ) : (
             <>
-              <p className="name-tag-hint" role="status">{t("referenceImage.measured", { mm: Math.round(calibration.measured * 100) / 100 })}</p>
+              <p className="name-tag-hint" role="status">{t("referenceImage.measured", { length: formatLengthWithUnit(calibration.measured, workspace) })}</p>
               <label className="reference-image-distance">
-                <span>{t("referenceImage.distance")}</span>
+                <span>{t("referenceImage.distance", { unit: lengthDisplayUnit(workspace).label })}</span>
                 <input
                   type="text"
                   inputMode="decimal"

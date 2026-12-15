@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { normalizeScaleForUnits } from "@/lib/measurementUnits";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -154,6 +155,44 @@ describe("Audit gp4-08a counter-check: inspector cards", () => {
     // Re-render with a fresh calibration object carrying the same measured value (e.g., after opacity change).
     renderWithOpacity(40);
     expect(input.value).toBe("82.5");
+  });
+
+  it("shows and takes the calibration distance in the workspace unit, here inches (Discussion #2739)", () => {
+    const container = mount();
+    const shape = makeBox("ref-2", {
+      kind: "box",
+      imagePlate: { url: "data:image/png;base64,AA==", opacity: 0.7, width: 100, height: 100 },
+    } as Partial<WorkplaneShape>);
+    const onCalibrateDistance = vi.fn();
+    const imperial = { ...DEFAULT_WORKPLANE_WORKSPACE, units: "Imperial", scale: normalizeScaleForUnits("Imperial", DEFAULT_WORKPLANE_WORKSPACE.scale) };
+    act(() => {
+      root!.render(createElement(ShapeInspector, {
+        shape,
+        snap: "1",
+        snapOpen: false,
+        workspace: imperial,
+        onUpdate: vi.fn(),
+        onSnapChange: vi.fn(),
+        onSnapOpenChange: vi.fn(),
+        referenceImage: {
+          seeThrough: 30,
+          onSeeThrough: vi.fn(),
+          calibration: { step: "distance", measured: 50.8 },
+          onCalibrate: vi.fn(),
+          onCalibrateDistance,
+          onCancelCalibration: vi.fn(),
+        },
+      }));
+    });
+    const input = container.querySelector<HTMLInputElement>('[data-testid="reference-image-distance"]')!;
+    // 50.8 mm is exactly 2 inches: the field, its label and the measured text all speak inches.
+    expect(input.value).toBe("2");
+    expect(container.textContent).toContain("Real distance (in)");
+    expect(container.textContent).not.toContain("(mm)");
+    typeInput(input, "3");
+    act(() => container.querySelector<HTMLButtonElement>(".reference-image-actions button")!.click());
+    expect(onCalibrateDistance).toHaveBeenCalledTimes(1);
+    expect(onCalibrateDistance.mock.calls[0][0]).toBeCloseTo(76.2, 6);
   });
 
   it("hides SbcBoardCard upReach when the selected board has no ribbon, GPIO, or camera lens", () => {
