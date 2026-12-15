@@ -197,14 +197,15 @@ function applyLanguage(language: Language, persist: boolean) {
       // A browser that refuses storage still gets the language for this visit.
     }
   }
-  if (language === current) return;
-  current = language;
   // Screen readers and hyphenation read this, not just the eye - and the
-  // server always renders "en", so a stored German choice has to correct it
-  // here, once, on the one path every language change already takes.
+  // boot script may already have painted the browser's language before a
+  // choice of English or a failed load keeps `current` on "en", so sync
+  // <html lang> even when `language === current`.
   if (typeof document !== "undefined") {
     document.documentElement.lang = LANGUAGE_INFO[language].htmlLang;
   }
+  if (language === current) return;
+  current = language;
   listeners.forEach((listener) => listener());
 }
 
@@ -225,7 +226,12 @@ export function setLanguage(language: Language, persist = true): Promise<void> {
       if (requested === language) applyLanguage(language, persist);
     })
     .catch(() => {
-      if (requested === language) requested = current;
+      if (requested === language) {
+        requested = current;
+        if (typeof document !== "undefined") {
+          document.documentElement.lang = LANGUAGE_INFO[current].htmlLang;
+        }
+      }
     });
 }
 
