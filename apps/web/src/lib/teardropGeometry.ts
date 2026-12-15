@@ -33,17 +33,21 @@ export function normalizeTeardropTipAngle(angle: number) {
   return clamp(Number.isFinite(angle) ? angle : DEFAULT_TEARDROP_TIP_ANGLE, MIN_TEARDROP_TIP_ANGLE, MAX_TEARDROP_TIP_ANGLE);
 }
 
+function finiteOr(value: number | undefined, fallback: number) {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
 /** Full height of a teardrop of this diameter whose tip has the given angle. */
 export function teardropHeightForTipAngle(width: number, tipAngle: number) {
-  const radius = Math.max(0.005, width / 2);
+  const radius = Math.max(0.005, finiteOr(width, DEFAULT_TEARDROP_WIDTH) / 2);
   const half = THREE.MathUtils.degToRad(normalizeTeardropTipAngle(tipAngle) / 2);
   return radius + radius / Math.sin(half);
 }
 
 /** Tip angle in degrees for this diameter and height; 180 when the tip is flush with the circle. */
 export function teardropTipAngle(width: number, height: number) {
-  const radius = Math.max(0.005, width / 2);
-  const rise = height - radius;
+  const radius = Math.max(0.005, finiteOr(width, DEFAULT_TEARDROP_WIDTH) / 2);
+  const rise = finiteOr(height, 0) - radius;
   if (rise <= radius * MIN_TIP_RISE) return 180;
   return THREE.MathUtils.radToDeg(2 * Math.asin(radius / rise));
 }
@@ -54,8 +58,8 @@ export function teardropTipAngle(width: number, height: number) {
  * small for a tip, the outline is squashed to fit it.
  */
 export function teardropContourPoints(width: number, height: number, circleSegments = TEARDROP_CIRCLE_SEGMENTS): Point2D[] {
-  const radius = Math.max(0.005, width / 2);
-  const safeHeight = Math.max(0.01, height);
+  const radius = Math.max(0.005, finiteOr(width, DEFAULT_TEARDROP_WIDTH) / 2);
+  const safeHeight = Math.max(0.01, finiteOr(height, radius * (1 + MIN_TIP_RISE)));
   const rise = Math.max(safeHeight - radius, radius * MIN_TIP_RISE);
   const naturalHeight = radius + rise;
   // Where the flanks touch the circle, measured from straight up at the circle's centre.
@@ -63,7 +67,8 @@ export function teardropContourPoints(width: number, height: number, circleSegme
   const arcStart = Math.PI / 2 - tangent; // right tangent point, seen as an angle from +x
   const arcEnd = Math.PI / 2 + tangent; // left tangent point, going the long way round below
   const arcSpan = 2 * Math.PI - (arcEnd - arcStart);
-  const steps = Math.max(8, Math.ceil((Math.max(3, circleSegments) * arcSpan) / (2 * Math.PI)));
+  const safeSegments = Math.max(3, finiteOr(circleSegments, TEARDROP_CIRCLE_SEGMENTS));
+  const steps = Math.max(8, Math.ceil((safeSegments * arcSpan) / (2 * Math.PI)));
   const squash = safeHeight / naturalHeight;
   const points: Point2D[] = [];
   // Right tangent point, down round the bottom, up to the left tangent point.
@@ -91,7 +96,7 @@ export function createTeardropGeometry({ width, depth, height, sides }: Teardrop
 
 /** A closed outline in the front view (x, y) pushed along z by `depth`, centred on z = 0; also the port opening's body. */
 export function createContourPrismAlongZ(contour: Point2D[], depth: number): THREE.BufferGeometry {
-  const safeDepth = Math.max(0.01, depth);
+  const safeDepth = Math.max(0.01, finiteOr(depth, DEFAULT_TEARDROP_DEPTH));
   const count = contour.length;
   const front = safeDepth / 2;
   const back = -safeDepth / 2;
@@ -102,9 +107,19 @@ export function createContourPrismAlongZ(contour: Point2D[], depth: number): THR
 
   const outline = contour.map((point) => new THREE.Vector2(point.x, point.y));
   const clockwise = THREE.ShapeUtils.isClockWise(outline);
-  THREE.ShapeUtils.triangulateShape(outline, []).forEach(([a, b, c]) => {
-    // Back cap faces -z, front cap +z; the winding follows the outline's direction.
-    if (clockwise) {
+  const faces = THREE.ShapeUtils.triangulateShape(outline, []);
+  // triangulateShape returns triangles with a fixed 2D winding regardless of the input contour's direction, so orient
+  // the caps from the triangles' own signed area rather than `clockwise`.
+  const facesArea = faces.reduce((sum, [a, b, c]) => {
+    const pa = contour[a];
+    const pb = contour[b];
+    const pc = contour[c];
+    return sum + (pb.x - pa.x) * (pc.y - pa.y) - (pb.y - pa.y) * (pc.x - pa.x);
+  }, 0);
+  const facesClockwise = facesArea < 0;
+  faces.forEach(([a, b, c]) => {
+    // Back cap faces -z, front cap +z.
+    if (facesClockwise) {
       indices.push(count + a, count + c, count + b);
       indices.push(a, b, c);
     } else {
@@ -139,8 +154,8 @@ export function createContourPrismAlongZ(contour: Point2D[], depth: number): THR
  * tangent point round the bottom to the right one; the tip closes the loop.
  */
 export function teardropExactSection(width: number, height: number) {
-  const radius = Math.max(0.005, width / 2);
-  const rise = height - radius;
+  const radius = Math.max(0.005, finiteOr(width, DEFAULT_TEARDROP_WIDTH) / 2);
+  const rise = finiteOr(height, 0) - radius;
   if (!(rise > radius * MIN_TIP_RISE)) return null;
   const tangent = Math.acos(radius / rise);
   const start = Math.PI / 2 + tangent;
