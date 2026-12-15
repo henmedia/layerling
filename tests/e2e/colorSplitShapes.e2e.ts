@@ -9,6 +9,7 @@ import { setLanguage } from "@/lib/i18n";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { NO_CONNECTORS } from "@/lib/splitConnectors";
 import { normalizePaintStroke } from "@/lib/paint";
+import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -76,6 +77,33 @@ describe("what By colour cuts", () => {
     const lowest = (part: WorkplaneShape) => Math.min(...meshForShape(part).vertices.map((vertex) => vertex[1]));
     expect(lowest(parts[1])).toBeGreaterThan(5);
     expect(lowest(parts[0])).toBeLessThan(0.01);
+  });
+
+  it("cuts the parts of one model in colours of their own where they stand, a moved and turned one too", async () => {
+    // As a coloured 3MF comes in: one open shell per colour that close one body only together.
+    const placed = box({ x: 40, z: -15, elevation: 7, rotation: 30 });
+    const world = meshForShape(placed);
+    const shell = (top: boolean) => world.faces.flatMap(([a, b, c]) => {
+      const [pa, pb, pc] = [world.vertices[a], world.vertices[b], world.vertices[c]];
+      const ny = (pb[2] - pa[2]) * (pc[0] - pa[0]) - (pb[0] - pa[0]) * (pc[2] - pa[2]);
+      const area = Math.hypot(ny, (pb[1] - pa[1]) * (pc[2] - pa[2]) - (pb[2] - pa[2]) * (pc[1] - pa[1]), (pb[0] - pa[0]) * (pc[1] - pa[1]) - (pb[1] - pa[1]) * (pc[0] - pa[0]));
+      return (ny > 0.99 * area) === top ? [...pa, ...pb, ...pc] : [];
+    });
+    const lid = { ...splitShapeFromWorldPositions(placed, shell(true), "shell-top", "Top")!, color: RED };
+    const rest = { ...splitShapeFromWorldPositions(placed, shell(false), "shell-rest", "Rest")!, color: BLUE };
+    const made = await splitShapesByColors([rest, lid]);
+    expect(made.parts?.map((part) => part.color)).toEqual([BLUE, RED]);
+    const parts = made.parts!;
+    expect(parts.reduce((sum, part) => sum + volumeOf(meshForShape(part)), 0)).toBeCloseTo(8000, -1);
+    // Together the pieces fill the box where it stands.
+    const bounds = (vertices: readonly (readonly number[])[]) => [0, 1, 2].map((axis) => [Math.min(...vertices.map((vertex) => vertex[axis])), Math.max(...vertices.map((vertex) => vertex[axis]))]);
+    const together = bounds(parts.flatMap((part) => meshForShape(part).vertices));
+    bounds(world.vertices).forEach(([min, max], axis) => {
+      expect(together[axis][0]).toBeCloseTo(min, 1);
+      expect(together[axis][1]).toBeCloseTo(max, 1);
+    });
+    // The red piece lies under the top face, the highest part of the box.
+    expect(Math.max(...meshForShape(parts[1]).vertices.map((vertex) => vertex[1]))).toBeCloseTo(27, 1);
   });
 
   it("then cuts the pieces too large for the plate to fit it, and leaves the ones that fit", async () => {
