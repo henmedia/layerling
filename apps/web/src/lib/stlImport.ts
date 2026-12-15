@@ -212,12 +212,8 @@ export function importedShapeFromStl(fileName: string, buffer: ArrayBuffer, opti
       throw new Error("STL geometry is empty");
     }
     const solid = asciiSolidOffset(new Uint8Array(buffer));
-    let asciiInput: ArrayBuffer | string = buffer;
-    if (solid?.uppercase) {
-      asciiInput = new TextDecoder("utf-8").decode(new Uint8Array(buffer, solid.offset)).toLowerCase();
-    } else if (solid && solid.offset > 0) {
-      asciiInput = buffer.slice(solid.offset);
-    }
+    const asciiText = new TextDecoder("utf-8").decode(new Uint8Array(buffer, solid?.offset ?? 0));
+    const asciiInput = solid?.uppercase || /[A-Z]/.test(asciiText) ? asciiText.toLowerCase() : asciiText;
     const rawGeometry = stlLoader.parse(asciiInput);
     // Only read: the loader's own geometry, not a copy of it.
     const geometry = rawGeometry.index ? rawGeometry.toNonIndexed() : rawGeometry;
