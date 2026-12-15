@@ -2932,7 +2932,13 @@ export default function Home() {
         // save neither runs into a conflict nor writes the old description back. An older copy stays as it is.
         const follows = (project: DashboardProject) => project.sharedProject?.fileName === live.fileName
           && (project.sharedProject?.path ?? "") === where && project.sharedProject.revision === loaded.revision;
-        projectsRef.current.filter(follows).forEach((project) => writeDesignDescription(project.id, text));
+        projectsRef.current.filter(follows).forEach((project) => {
+          writeDesignDescription(project.id, text);
+          if (saved.fileName && saved.fileName !== live.fileName) {
+            (renamedAwayRef.current[project.id] ??= new Set()).add(live.fileName);
+            renamedAwayRef.current[project.id]?.delete(saved.fileName);
+          }
+        });
         updateProjectsNow((current) => current.map((project) => project.sharedProject && follows(project)
           ? { ...project, sharedProject: { ...project.sharedProject, fileName: saved.fileName || project.sharedProject.fileName, revision: saved.revision } }
           : project));
@@ -3185,6 +3191,10 @@ export default function Home() {
         return undefined;
       }
       const saved = payload.project;
+      if (!detached && saveBackToSource && own && saved.fileName !== own.fileName) {
+        (renamedAwayRef.current[projectId] ??= new Set()).add(own.fileName);
+        renamedAwayRef.current[projectId]?.delete(saved.fileName);
+      }
       if (!detached) setSharedBindingNow(projectId, { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? targetPath });
       // An app that frames layerling and may hear it (Discussion #2536) learns which file changed, not what is in it.
       embedHostLinkRef.current?.saved([saved.path ?? targetPath, saved.fileName].filter(Boolean).join("/"));
