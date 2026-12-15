@@ -264,6 +264,9 @@ export function bedOverhangs(shapes: readonly WorkplaneShape[], width: number, d
         }
         if (round) edge = Math.min(edge, Math.max(0, mesh.reach - halfWidth));
         if (height && top > BED_EDGE_TOLERANCE) top = Math.min(top, Math.max(0, mesh.maxY - lowestPrinted() - height));
+      } else if (height && top > BED_EDGE_TOLERANCE) {
+        // No mesh to measure (not yet built, or wrapped round a cylinder): its box still counts from the lowest body printed.
+        top = Math.min(top, Math.max(0, shapeBounds.maxY - lowestPrinted() - height));
       }
     } else if (height && top > BED_EDGE_TOLERANCE) {
       // Its own box is tight, but the base it was measured from may be a slanted body's box reaching below the plate:

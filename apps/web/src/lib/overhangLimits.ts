@@ -10,7 +10,9 @@ export const MAX_OVERHANG_ANGLE = 70;
 export const OVERHANG_PLATE_TOLERANCE = 0.05;
 
 export function normalizeOverhangAngle(value: unknown, fallback = DEFAULT_OVERHANG_ANGLE) {
-  const number = typeof value === "number" && Number.isFinite(value) ? value : fallback;
+  // A number written as text (a settings file, an MCP call) counts as the other check options take it.
+  const given = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  const number = typeof given === "number" && Number.isFinite(given) ? given : fallback;
   return Math.min(MAX_OVERHANG_ANGLE, Math.max(MIN_OVERHANG_ANGLE, Math.round(number)));
 }
 

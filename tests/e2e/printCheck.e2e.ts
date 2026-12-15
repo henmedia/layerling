@@ -90,6 +90,13 @@ describe("the print check (real Manifold kernel)", () => {
     expect(printCheckSmallContacts(result).map((piece) => piece.ids)).toEqual([["ball"]]);
   });
 
+  it("measures the footprint of a body lower than the first layer's middle through its own middle", async () => {
+    // A 0.08 mm sheet: cut at 0.1 mm it had no footprint at all and was warned as standing on little of the plate.
+    const result = await checkPrint([box("sheet", { width: 20, depth: 20, height: 0.08 })], { nozzle: 0.4 });
+    expect(result.pieces[0].footprintMm2!).toBeCloseTo(400, 1);
+    expect(result.pieces[0].smallContact).toBe(false);
+  });
+
   it("finds a box in the air, and lets a box resting on another stand", async () => {
     const floating = await checkPrint([box("base"), box("up", { x: 30, elevation: 5 })]);
     expect(printCheckFloating(floating).map((piece) => piece.ids)).toEqual([["up"]]);

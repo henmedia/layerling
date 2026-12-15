@@ -651,7 +651,9 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
       const box = boxOf(piece);
       const onPlate = box.min[1] <= PRINT_CHECK_TOUCH_MM;
       const heightMm = Math.max(0, box.max[1] - Math.max(0, box.min[1]));
-      const footprintMm2 = onPlate ? sectionArea(piece, PRINT_CHECK_FOOTPRINT_HEIGHT_MM, created) : null;
+      // A piece lower than the first layer's middle is cut through its own middle: cut above it, it showed no footprint at all.
+      const footprintAt = box.max[1] > Math.max(0, box.min[1]) ? Math.min(PRINT_CHECK_FOOTPRINT_HEIGHT_MM, (Math.max(0, box.min[1]) + box.max[1]) / 2) : PRINT_CHECK_FOOTPRINT_HEIGHT_MM;
+      const footprintMm2 = onPlate ? sectionArea(piece, footprintAt, created) : null;
       return {
         key: `piece-${index + 1}`,
         ids: list.map((owner) => owners[owner].id),
