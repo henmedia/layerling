@@ -759,7 +759,7 @@ const footprintCache = new Map<string, CurvedMeasure>();
 
 /** The box curved text takes at its own radius and letter size, and its middle about the circle's centre. */
 function curvedTextMeasure(shape: WorkplaneShape, tight = curvedTextTight(shape)): CurvedMeasure {
-  const key = JSON.stringify([textOf(shape), shape.font ?? "Multilanguage", customFontRevision(shape.font), curvedSize(shape), curvedRadius(shape), Boolean(shape.textInward), Boolean(shape.textFlipped), Boolean(shape.textVertical), shape.bevel ?? 0, textSpacingOf(shape), Boolean(shape.textKerning), textLetterWidthOf(shape), textClosesCircle(shape), tight]);
+  const key = JSON.stringify([textOf(shape), shape.font ?? "Multilanguage", customFontRevision(shape.font), curvedSize(shape), curvedRadius(shape), Boolean(shape.textInward), Boolean(shape.textFlipped), Boolean(shape.textVertical), shape.bevel ?? 0, shape.bevel ? (shape.segments ?? 0) : 0, textSpacingOf(shape), Boolean(shape.textKerning), textLetterWidthOf(shape), textClosesCircle(shape), tight]);
   const cached = footprintCache.get(key);
   if (cached) return cached;
   const geometry = buildCurvedText({ ...shape, height: 1 });
@@ -996,12 +996,11 @@ export function textGlyphShapes(shape: WorkplaneShape): { glyphs: TextGlyphShape
   const curveSegments = fontName === "Stencil" ? 1 : 8;
   const glyphs: TextGlyphShape[] = [];
   if (shape.textCurved) {
-    const display = buildCurvedText(shape);
-    if (!display) return null;
-    const fit = curvedTextFitScale(shape, display);
+    const measure = curvedTextMeasure(shape);
+    if (measure.empty) return null;
+    const fit = curvedFitFromMeasure(shape);
     // Moved as the display is (#2196), so the exact outlines land on the drawn letters.
-    const middle = curvedExtent(display, curvedTextTight(shape)) ?? { x: 0, z: 0 };
-    display.dispose();
+    const middle = { x: measure.x, z: measure.z };
     const { options, glyphs: placed } = curvedTextLayout(shape);
     placed.forEach(({ char, matrix }) => {
       const map = (point: THREE.Vector2) => {
