@@ -6,7 +6,9 @@ import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneS
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape, workplaneShapesEqual } from "@/lib/workplaneShapes";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
-import { scaleShapesByPercent } from "@/lib/scaleByPercent";
+import { heightPatchKeepingBase } from "@/lib/rotationPivot";
+import type { WorkplaneShape } from "@/types/layerling";
+import { scaleShapesByPercent, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { settingKinds } from "../../scripts/layerling-mcp-shape-settings.mjs";
 
 /* The wall strap's stand-off plate (Discussion #2730). */
@@ -142,5 +144,28 @@ describe("pipe clamp stand-off plate: settings, saving, scaling and MCP", () => 
     const off = scaleShapesByPercent([base], 200, "each", () => 1000);
     expect(off.ok).toBe(true);
     if (off.ok) expect(off.patches[0].patch.pipeClampSpacerThickness).toBeUndefined();
+    // Kept from a wall strap, but without a say in one piece.
+    const onePiece = scaleShapesByPercent([canonicalizeShape({ ...base, pipeClampParts: "onePiece", pipeClampSpacer: true })], 200, "each", () => 1000);
+    expect(onePiece.ok).toBe(true);
+    if (onePiece.ok) expect(onePiece.patches[0].patch.pipeClampSpacerThickness).toBeUndefined();
+  });
+
+  it("keeps a lying clamp's lowest point when the plate changes its box, and leaves one on its base alone (Antigravity, round 1)", () => {
+    const bottom = (shape: WorkplaneShape) => worldBoxOfShapes([shape]).min.y;
+    const sized = (base: WorkplaneShape, fields: Partial<WorkplaneShape>) => {
+      const plan = pipeClampPlan({ ...base, ...fields });
+      return { ...fields, width: plan.width, depth: plan.depth, height: plan.height, size: Math.max(plan.width, plan.depth) };
+    };
+    for (const turned of [{ rotationZ: 90 }, { rotationX: 90 }, { rotationZ: 90, rotation: 30 }, { rotationZ: -90, rotationX: 20 }]) {
+      const base = canonicalizeShape({ ...newClamp(), pipeClampParts: "strap", elevation: 25, ...turned });
+      for (const fields of [{ pipeClampSpacer: true }, { pipeClampSpacer: true, pipeClampSpacerThickness: 50 }, { pipeClampDiameter: 40, pipeClampScrewSize: "M8" as const }]) {
+        const after = canonicalizeShape({ ...base, ...heightPatchKeepingBase(base, sized(base, fields)) });
+        expect(bottom(after), JSON.stringify({ turned, fields })).toBeCloseTo(bottom(base), 2);
+      }
+    }
+    for (const turned of [{}, { rotationZ: 30 }, { rotationX: 180 }]) {
+      const base = canonicalizeShape({ ...newClamp(), pipeClampParts: "strap", ...turned });
+      expect(heightPatchKeepingBase(base, sized(base, { pipeClampSpacer: true }))).not.toHaveProperty("elevation");
+    }
   });
 });

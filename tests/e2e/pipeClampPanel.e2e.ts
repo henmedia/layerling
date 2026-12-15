@@ -90,6 +90,19 @@ describe("the pipe clamp in the settings panel", () => {
     expect(on.textContent).toContain("Plate thickness");
   });
 
+  it("offers the way back to the default on the rows only a wall strap or slots show (Discussion #2730)", () => {
+    const labels = (panel: HTMLElement) => [...panel.querySelectorAll("button.property-reset")].map((button) => button.parentElement!.textContent);
+    const changed = labels(mount({ pipeClampParts: "strap", pipeClampSingleEar: true, pipeClampSpacer: true, pipeClampSpacerThickness: 10, pipeClampSlots: true, pipeClampSlotWidth: 2 }));
+    for (const label of ["Single ear", "Stand-off plate", "Plate thickness", "Flexible slots", "Slot width"]) {
+      expect(changed.some((text) => text?.includes(label)), label).toBe(true);
+    }
+    expect(changed.some((text) => text?.includes("Slot spacing"))).toBe(false);
+    act(() => root?.unmount());
+    container?.remove();
+    const plain = labels(mount({ pipeClampParts: "strap" }));
+    expect(plain.some((text) => text?.includes("Stand-off plate") || text?.includes("Flexible slots"))).toBe(false);
+  });
+
   it("offers the flexible slots with their three measures once they are on (Discussion #2725)", () => {
     const off = mount();
     expect(off.textContent).toContain("Flexible slots");

@@ -13557,6 +13557,17 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
     getShapeProperties(fresh, () => undefined, workspace).forEach((property) => {
       if (property.type !== "text") main.set(property.id, property.value);
     });
+    if (fresh.kind === "pipeClamp") {
+      // A clamp made new is in one piece, without plate or slots: the rows only another kind of clamp shows (the wall strap's
+      // ear and plate, the slots' measures) take their defaults from such a clamp (Discussion #2730, Antigravity round 1).
+      for (const parts of ["onePiece", "strap"] as const) {
+        getShapeProperties({ ...fresh, pipeClampParts: parts, pipeClampDiameter2: parts === "strap" ? 0 : fresh.pipeClampDiameter2, pipeClampSpacer: true, pipeClampSlots: true }, () => undefined, workspace).forEach((property) => {
+          if (property.type !== "text" && !main.has(property.id)) main.set(property.id, property.value);
+        });
+      }
+      main.set("pipeClampSpacer", normalizePipeClampSpacer(fresh.pipeClampSpacer));
+      main.set("pipeClampSlots", normalizePipeClampSlots(fresh.pipeClampSlots));
+    }
     const taperSize = shapeTaperDimensions(fresh);
     const taper = new Map<string, number | string | boolean>([
       ["topLength", taperSize.topDepth],

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS, cagedLadderNaturalSize, cagedLadderSettings } from "@/lib/cagedLadder";
 import { quaternionForShape } from "@/lib/geometryRotation";
-import { normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, normalizePipeClampWall, pipeClampPlan } from "@/lib/pipeClampPlan";
+import { normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampParts, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, normalizePipeClampWall, pipeClampPlan } from "@/lib/pipeClampPlan";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { textFontsLoaded } from "@/lib/textFonts";
@@ -108,7 +108,7 @@ function pipeClampScaledPatch(shape: WorkplaneShape, factor: number, height: num
     pipeClampDiameter: normalizePipeClampDiameter(normalizePipeClampDiameter(shape.pipeClampDiameter) * factor),
     pipeClampWall: normalizePipeClampWall(normalizePipeClampWall(shape.pipeClampWall) * factor),
     ...(second > 0 ? { pipeClampDiameter2: normalizePipeClampDiameter2(second * factor) } : {}),
-    ...(normalizePipeClampSpacer(shape.pipeClampSpacer)
+    ...(normalizePipeClampParts(shape.pipeClampParts) === "strap" && normalizePipeClampSpacer(shape.pipeClampSpacer)
       ? { pipeClampSpacerThickness: normalizePipeClampSpacerThickness(normalizePipeClampSpacerThickness(shape.pipeClampSpacerThickness) * factor) }
       : {}),
     ...(normalizePipeClampSlots(shape.pipeClampSlots)
