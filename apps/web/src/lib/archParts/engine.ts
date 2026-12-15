@@ -2573,7 +2573,7 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
       // on the recess's top corners; the rings go round it. An opening rising less than half its width gives a
       // segmental arch, half its width a round one and more a pointed one, its two halves turning about two centres.
       const rings = Math.max(1, Math.min(3, panes || 1));
-      const ringD = Math.max(1.4, W * 0.1), ringsD = ringD * rings;
+      const ringD = Math.max(1.4, W * 0.1);
       const gap = Math.max(0.15, ringD * 0.07);
       const zBase = glueMode ? 0.4 : 0, zMortar = zBase + rel * 0.4, zBrick = zBase + rel;
       const hw = W * 0.5, rise = Math.max(0.5, H);
