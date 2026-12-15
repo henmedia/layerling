@@ -255,6 +255,29 @@ describe("chamfilleting a solid with the real OCCT kernel", () => {
     }
   });
 
+  it("rounds the rail, not a slanted end, where the chamfer runs on round a corner (Antigravity round 3)", () => {
+    // Like above, but the left side meets the back wall at 135 degrees, so its end comes well opposed to a rail.
+    const plain = kernel.extrude(kernel.makeFace(kernel.makeWire(([[0, 0], [45, 0], [45, 20], [20, 20]] as Array<[number, number]>).map(([x, z], i, all) => {
+      const [nx, nz] = all[(i + 1) % all.length];
+      return kernel.makeLineEdge({ x, y: 0, z }, { x: nx, y: 0, z: nz });
+    }))), 0, 12, 0);
+    const corner = edgesWhere(plain, (b) => b.ymax - b.ymin > 11.9 && b.xmax < 1e-6 && b.zmax < 1e-6);
+    expect(corner).toHaveLength(1);
+    const rounded = unwrap(kernel.fillet(plain, corner, 3));
+    const solid = unwrap(kernel.cut(rounded, kernel.translate(kernel.makeBox(8, 12, 5), 25, 0, 15)));
+    const front = edgesWhere(solid, (b) => b.ymax < 1e-6 && b.zmax < 1e-6 && b.xmax - b.xmin > 20);
+    const back = edgesWhere(solid, (b) => b.ymax < 1e-6 && b.zmin > 19.99 && b.xmin > 32.9);
+    expect(front).toHaveLength(1);
+    expect(back).toHaveLength(1);
+    for (const angle of [15, 30, 45]) {
+      const result = chamfilletSolid(kernel, solid, [...front, ...back], 2, angle);
+      expect(kernel.isValid(result)).toBe(true);
+      // Nothing is rounded along the back wall between the slanted side and the notch.
+      const end = partsOf(result).filter((part) => part.type === "cylinder" && part.box.zmin > 15 && part.box.xmax < 30);
+      expect(end, `${angle} degrees`).toHaveLength(0);
+    }
+  });
+
   it("rounds four upright edges all along, at every angle", () => {
     for (const angle of [15, 30, 45, 60]) {
       const solid = kernel.makeBox(40, 20, 40);

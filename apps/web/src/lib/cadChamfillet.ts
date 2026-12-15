@@ -257,7 +257,7 @@ function findChamferTransitionEdges(
       return found;
     };
 
-    byBevelFace.forEach((boundaryEdges) => {
+    byBevelFace.forEach((boundaryEdges, bevelHash) => {
       if (boundaryEdges.length === 0) return;
       if (boundaryEdges.length === 1) {
         keepUpperHashes.add(boundaryEdges[0].edgeHash);
@@ -311,8 +311,11 @@ function findChamferTransitionEdges(
           onPicked: onPickedFaces(i, i + 1 + offset),
         })));
         // A rail and an end cap can lie on the faces of another picked edge, or in one plane with them, where the
-        // chamfer ran on round a corner; they stand across each other, so a pair far from opposed is never the rails.
-        const limit = Math.min(...candidates.map((candidate) => candidate.opposed)) + 0.5;
+        // chamfer ran on round a corner, and a slanted end can come well opposed to a rail. On a flat bevel the rails
+        // are exactly opposed; only on a curved one, measured at one place of each, they may fall short of it.
+        const bevelFace = faceByHash.get(bevelHash);
+        const slack = bevelFace && cad.surfaceType(bevelFace) === "plane" ? 1e-4 : 0.5;
+        const limit = Math.min(...candidates.map((candidate) => candidate.opposed)) + slack;
         const onPicked = candidates.filter((candidate) => candidate.onPicked && candidate.opposed <= limit);
         const pool = onPicked.length > 0 ? onPicked : candidates;
         const mostOpposed = Math.min(...pool.map((candidate) => candidate.opposed));
