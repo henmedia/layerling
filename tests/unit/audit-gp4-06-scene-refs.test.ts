@@ -39,4 +39,11 @@ describe("audit gp4-06: scene-retaining refs", () => {
     expect(block).toContain("snapshotSourceRef.current = weakSource;");
     expect(block).toContain("snapshotSourceRef.current = null;");
   });
+
+  it("holds freshEmptyNoteRef history entry weakly in useEditorNotes so dropped history scenes can be freed", () => {
+    const notesSource = readFileSync(path.resolve("apps/web/src/lib/useEditorNotes.ts"), "utf8");
+    expect(notesSource).toContain("new WeakRef(entry)");
+    expect(notesSource).toContain("stored instanceof WeakRef ? stored.deref() === live : stored === live");
+    expect(notesSource).toContain("freshEmptyNoteRef.current = { id: created.id, entry: weakEntry(");
+  });
 });

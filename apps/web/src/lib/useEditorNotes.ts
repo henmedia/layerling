@@ -11,6 +11,9 @@ import type { WorkplaneNote } from "@/types/layerling";
  */
 const NOTE_COMMIT_IDLE_MS = 700;
 
+const weakEntry = (entry: unknown) => (entry !== null && typeof entry === "object" ? new WeakRef(entry) : entry);
+const sameWeakEntry = (stored: unknown, live: unknown) => (stored instanceof WeakRef ? stored.deref() === live : stored === live);
+
 /**
  * What the editor does with its notes and reference points: put, change and take them away.
  * Every way goes through `commitNotes`, so each leaves a step that undo takes back.
@@ -44,7 +47,7 @@ export function useEditorNotes({
       const isTextCommit = typeof patch.text === "string" || (pendingReplaceLatestRef.current && Object.keys(patch).length === 0);
       if (!isTextCommit) return false;
       if (!getLatestHistoryEntry) return true;
-      return fresh.entry !== null && getLatestHistoryEntry() === fresh.entry;
+      return fresh.entry !== null && sameWeakEntry(fresh.entry, getLatestHistoryEntry());
     },
     [getLatestHistoryEntry],
   );
@@ -56,6 +59,7 @@ export function useEditorNotes({
     }
     pendingNotesRef.current = null;
     pendingReplaceLatestRef.current = false;
+    freshEmptyNoteRef.current = null;
   }, []);
 
   const flushPendingNoteCommit = useCallback(() => {
@@ -66,7 +70,7 @@ export function useEditorNotes({
     pendingNotesRef.current = null;
     const fresh = freshEmptyNoteRef.current;
     const replaceLatest = pendingReplaceLatestRef.current
-      && (!getLatestHistoryEntry || (fresh !== null && fresh.entry !== null && getLatestHistoryEntry() === fresh.entry));
+      && (!getLatestHistoryEntry || (fresh !== null && fresh.entry !== null && sameWeakEntry(fresh.entry, getLatestHistoryEntry())));
     pendingReplaceLatestRef.current = false;
     freshEmptyNoteRef.current = null;
     // Preserve any subsequent synchronous notesRef transformation made by a caller right before commitShapes.
@@ -82,6 +86,7 @@ export function useEditorNotes({
     }
     pendingNotesRef.current = null;
     pendingReplaceLatestRef.current = false;
+    freshEmptyNoteRef.current = null;
   }, []);
 
   const addNote = useCallback(
@@ -94,7 +99,7 @@ export function useEditorNotes({
       const created: WorkplaneNote = { id: createNoteId(), text: "", x: note.x, y: note.y, z: note.z };
       if (note.anchor) created.anchor = note.anchor;
       commitNotes([...notesRef.current, created], note.anchor ? t("status.notePinned") : t("status.noteAdded"));
-      freshEmptyNoteRef.current = { id: created.id, entry: getLatestHistoryEntry ? getLatestHistoryEntry() : null };
+      freshEmptyNoteRef.current = { id: created.id, entry: weakEntry(getLatestHistoryEntry ? getLatestHistoryEntry() : null) };
       return created.id;
     },
     [commitNotes, flushPendingNoteCommit, getLatestHistoryEntry, notesRef, setNotice],
@@ -171,7 +176,7 @@ export function useEditorNotes({
         pendingNotesRef.current = null;
         const fresh = freshEmptyNoteRef.current;
         const shouldReplace = pendingReplaceLatestRef.current
-          && (!getLatestHistoryEntry || (fresh !== null && fresh.entry !== null && getLatestHistoryEntry() === fresh.entry));
+          && (!getLatestHistoryEntry || (fresh !== null && fresh.entry !== null && sameWeakEntry(fresh.entry, getLatestHistoryEntry())));
         pendingReplaceLatestRef.current = false;
         freshEmptyNoteRef.current = null;
         commitNotes(notesRef.current, undefined, shouldReplace);
