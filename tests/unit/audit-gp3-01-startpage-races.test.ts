@@ -32,7 +32,7 @@ describe("audit gp3-01: start-page async project list upsert and backup refresh 
     // Both per-design restore loops (initial loop and differing-designs loop) must refresh server list if uploads happened.
     expect(catches).toHaveLength(2);
     for (const block of catches) {
-      expect(block).toContain("if (toServer && restoredProjects.length > 0) void refreshSharedProjects();");
+      expect(block).toContain("if (toServer) void refreshSharedProjects();");
     }
   });
 });

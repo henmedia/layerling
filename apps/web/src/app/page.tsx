@@ -4119,7 +4119,7 @@ export default function Home() {
         await showRestored(project, false, thumbnail, restored.shapes.length);
       } catch (error) {
         if (error instanceof BackupTooLargeError) {
-          if (toServer && restoredProjects.length > 0) void refreshSharedProjects();
+          if (toServer) void refreshSharedProjects();
           setDashboardNotice(error.message);
           return;
         }
@@ -4182,7 +4182,7 @@ export default function Home() {
           await showRestored(taken, choice === "replace", design.thumbnail, restored.shapes.length);
         } catch (error) {
           if (error instanceof BackupTooLargeError) {
-            if (toServer && restoredProjects.length > 0) void refreshSharedProjects();
+            if (toServer) void refreshSharedProjects();
             setDashboardNotice(error.message);
             return;
           }
