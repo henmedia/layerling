@@ -20,8 +20,10 @@ describe("the face tools' reads in the editor", () => {
     // push_face reads the body once for all its faces.
     expect(editor).toContain("const positions = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);");
     expect(editor).toContain("readPerforableFace(positions, pick.point, pick.normal)");
-    // support_rib reads a flat face, perforate_face and thread_insert (#1828) a flat face or a round wall (#1393).
-    expect(editor.match(/read(?:Perforable|HolePattern)Face\(await faceReadPositionsOffThread\(target, geometryAbortRef\.current\?\.signal\), point, normal\)/g)).toHaveLength(3);
+    // support_rib reads a flat face, perforate_face a flat face or a round wall (#1393).
+    expect(editor.match(/read(?:Perforable|HolePattern)Face\(await faceReadPositionsOffThread\(target, geometryAbortRef\.current\?\.signal\), point, normal\)/g)).toHaveLength(2);
+    // thread_insert (#1828) and magnet_pocket read the body once and reuse its triangles to move to the face centre.
+    expect(editor.match(/const triangles = await faceReadPositionsOffThread\(target, geometryAbortRef\.current\?\.signal\); const read = readHolePatternFace\(triangles, point, normal\);/g)).toHaveLength(2);
     expect(editor).not.toMatch(/faceReadMesh|faceReadPositions\(/);
   });
 

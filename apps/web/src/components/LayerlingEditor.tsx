@@ -21334,14 +21334,15 @@ export function LayerlingEditor({
         if (!spec) throw new Error("thread_insert found no such size");
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
-        const read = readHolePatternFace(await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal), point, normal);
+        const triangles = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
+        const read = readHolePatternFace(triangles, point, normal);
         if (!read.ok) throw new Error(read.reason === "curved" ? "That face is curved but not a round wall; thread_insert needs a flat face or the outside wall of a cylinder or tube" : "thread_insert found no face there");
         let face: ThreadInsertFace = read.face;
         // Without a point of its own the hole goes to the middle of the face, where the purple mark is in the view.
         if (!givenPoint) {
           const middle = threadInsertSurfaceCenter(face);
           if (middle) {
-            const moved = readHolePatternFace(await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal), new THREE.Vector3(middle.point.x, middle.point.y, middle.point.z), normal);
+            const moved = readHolePatternFace(triangles, new THREE.Vector3(middle.point.x, middle.point.y, middle.point.z), normal);
             if (moved.ok) face = moved.face;
           }
         }

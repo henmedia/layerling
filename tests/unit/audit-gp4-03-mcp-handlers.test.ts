@@ -36,4 +36,12 @@ describe("audit gp4-03: LayerlingEditor MCP async guards and duplicate face read
     const afterAwait = block.slice(awaitAt, applyAt);
     expect(afterAwait).toContain("bodyLocked(shape)");
   });
+
+  it("reads target face triangles once in thread_insert instead of calling faceReadPositionsOffThread twice", () => {
+    const block = actionBlock("thread_insert");
+    const calls = block.match(/faceReadPositionsOffThread\(/g) ?? [];
+    expect(calls).toHaveLength(1);
+    expect(block).toContain("const triangles = await faceReadPositionsOffThread(");
+    expect(block).toContain("readHolePatternFace(triangles,");
+  });
 });
