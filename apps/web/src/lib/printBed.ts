@@ -253,9 +253,9 @@ export function bedOverhangs(shapes: readonly WorkplaneShape[], width: number, d
     let sides = round ? { left: 0, right: 0, back: 0, front: 0 } : sidesOf(footprint);
     let edge = round ? Math.max(0, roundBedReach(footprint) - halfWidth) : 0;
     let top = height ? Math.max(0, shapeBounds.maxY - boxBase - height) : 0;
-    // An upright body turned by quarters fills its box out to its sides on a square plate: only a round plate, or a
-    // body turned at a slant, can gain from its mesh, which is costly to measure on a large one.
-    if (Math.max(sides.left, sides.right, sides.back, sides.front, edge, top) > BED_EDGE_TOLERANCE && (round || turnedAtASlant(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape))) {
+    // An upright body turned by quarters fills its box out to its sides on a square plate: only a round plate, a
+    // body turned at a slant, a deformed body or a cylinder-wrapped arc can gain from its mesh, which is costly to measure on a large one.
+    if (Math.max(sides.left, sides.right, sides.back, sides.front, edge, top) > BED_EDGE_TOLERANCE && (round || turnedAtASlant(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape) || Boolean(shape.cylinderWrap))) {
       const mesh = meshOf(shape);
       if (mesh) {
         if (!round) {
@@ -265,7 +265,7 @@ export function bedOverhangs(shapes: readonly WorkplaneShape[], width: number, d
         if (round) edge = Math.min(edge, Math.max(0, mesh.reach - halfWidth));
         if (height && top > BED_EDGE_TOLERANCE) top = Math.min(top, Math.max(0, mesh.maxY - lowestPrinted() - height));
       } else if (height && top > BED_EDGE_TOLERANCE) {
-        // No mesh to measure (not yet built, or wrapped round a cylinder): its box still counts from the lowest body printed.
+        // No mesh to measure (not yet built): its box still counts from the lowest body printed.
         top = Math.min(top, Math.max(0, shapeBounds.maxY - lowestPrinted() - height));
       }
     } else if (height && top > BED_EDGE_TOLERANCE) {
