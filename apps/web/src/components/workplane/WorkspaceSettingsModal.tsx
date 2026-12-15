@@ -9,6 +9,7 @@ import { ArchiveRestore, ArrowDownWideNarrow, Box as BoxIcon, ChevronDown, Chevr
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { isSaveShortcut } from "@/lib/keyPressed";
+import { escapeWasHandled } from "@/lib/escapeHandled";
 import { useSettingsSearch } from "@/lib/useSettingsSearch";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { SpaceMouseSetting } from "@/components/workplane/SpaceMouseSetting";
@@ -970,7 +971,8 @@ export function WorkspaceSettingsModal({
         // Saving stays with the editor.
         if (isSaveShortcut(event)) return;
         event.stopPropagation();
-        if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+        // A theme or language list open over the settings takes this Escape first (window capture) and marks it.
+        if (event.key === "Escape" && !event.nativeEvent.isComposing && !event.defaultPrevented && !escapeWasHandled(event.nativeEvent)) {
           event.preventDefault();
           onClose();
         }

@@ -135,3 +135,11 @@ describe("Audit gp4-08b: a list opened over the open settings takes Escape first
     });
   }
 });
+
+describe("the editor settings and a list open over them (whole-project check, fourth pass)", () => {
+  it("leave an Escape a list already took to that list", async () => {
+    const { readFileSync } = await import("node:fs");
+    const source = readFileSync("apps/web/src/components/workplane/WorkspaceSettingsModal.tsx", "utf8");
+    expect(source).toMatch(/event\.key === "Escape" && !event\.nativeEvent\.isComposing && !event\.defaultPrevented && !escapeWasHandled\(event\.nativeEvent\)/);
+  });
+});
