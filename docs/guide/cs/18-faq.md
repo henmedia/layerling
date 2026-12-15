@@ -404,7 +404,7 @@ Více: [Opakování v řadě a po kružnici](chapter:select-and-arrange#opakovan
 
 ### Jak zvolím, která polovina po rozdělení dostane kolíky?
 
-U {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} a {{ui:split.connectors.dovetail}} stojí kolíky, límec nebo pero vždy na polovině za šipkou roviny řezu (mínusové polovině) a otvory, vybrání nebo drážka v polovině, kam šipka ukazuje (plusové polovině). Klikněte na {{ui:split.swapSides}} v okně {{ui:split.title}} a rovina se na místě otočí o 180° — poloviny si role vymění, aniž by se řez posunul.
+U {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} a {{ui:split.connectors.dovetail}} stojí kolíky, límec nebo pero vždy na polovině za šipkou roviny řezu (mínusové polovině) a otvory, vybrání nebo drážka v polovině, kam šipka ukazuje (plusové polovině). Klikněte na {{ui:split.swapSides}} v okně {{ui:split.title}} a rovina se na místě otočí o 180° — poloviny si role vymění, aniž by se řez posunul. Rybinový spoj je u řezu prohodí sám, když má polovina s mínusem místo pro víc jeho drážek než polovina s plusem, například u dílu zesíleného jen na jedné straně řezu; tak si každý řez ponechá své pera.
 
 Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 

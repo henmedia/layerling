@@ -404,7 +404,7 @@ Mer: [Mönster: rad och cirkel](chapter:select-and-arrange#moenster-rad-och-cirk
 
 ### Hur väljer jag vilken halva vid delning som får tapparna?
 
-Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} och {{ui:split.connectors.dovetail}} sitter tapparna, kanten eller fjädern alltid på halvan bakom snittplanets pil (minushalvan), och hålen, urtaget eller spåret hamnar i halvan som pilen pekar mot (plushalvan). Klicka på {{ui:split.swapSides}} i fönstret {{ui:split.title}} för att vända planet 180° på plats — halvorna byter roller utan att snittet flyttas.
+Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} och {{ui:split.connectors.dovetail}} sitter tapparna, kanten eller fjädern alltid på halvan bakom snittplanets pil (minushalvan), och hålen, urtaget eller spåret hamnar i halvan som pilen pekar mot (plushalvan). Klicka på {{ui:split.swapSides}} i fönstret {{ui:split.title}} för att vända planet 180° på plats — halvorna byter roller utan att snittet flyttas. En laxstjärt byter dem själv vid ett snitt där minushalvan har plats för fler av spåren än plushalvan, som på en del som gjorts tjockare på ena sidan av snittet; så behåller varje snitt sina tungor.
 
 Mer: [Dela](chapter:solids-and-holes#dela)
 

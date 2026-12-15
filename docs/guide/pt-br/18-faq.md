@@ -404,7 +404,7 @@ Mais: [Padrões: fileira e círculo](chapter:select-and-arrange#padroes-fileira-
 
 ### Como escolho qual metade de uma divisão recebe os pinos?
 
-Com {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} e {{ui:split.connectors.dovetail}}, os pinos, o rebordo ou a lingueta ficam sempre na metade atrás da seta do plano de corte (a metade menos), e os furos, o rebaixo ou o rasgo vão na metade para onde a seta aponta (a metade mais). Clique em {{ui:split.swapSides}} na janela {{ui:split.title}} para virar o plano 180° no lugar — as duas metades invertem os papéis sem mover o corte.
+Com {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} e {{ui:split.connectors.dovetail}}, os pinos, o rebordo ou a lingueta ficam sempre na metade atrás da seta do plano de corte (a metade menos), e os furos, o rebaixo ou o rasgo vão na metade para onde a seta aponta (a metade mais). Clique em {{ui:split.swapSides}} na janela {{ui:split.title}} para virar o plano 180° no lugar — as duas metades invertem os papéis sem mover o corte. Uma cauda de andorinha troca os papéis sozinha num corte em que a metade com o sinal de menos tem espaço para mais sulcos do que a metade com o sinal de mais, como numa peça engrossada só de um lado do corte; assim cada corte mantém suas línguas.
 
 Saiba mais: [Dividindo](chapter:solids-and-holes#dividindo)
 

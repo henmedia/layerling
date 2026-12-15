@@ -404,7 +404,7 @@ Daha fazla bilgi: [Çoğaltmalar: sıra ve daire](chapter:select-and-arrange#pat
 
 ### Bölmede hangi yarının pimleri alacağını nasıl seçerim?
 
-{{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} ve {{ui:split.connectors.dovetail}} ile pimler, dudak veya dil her zaman kesim düzleminin okunun arkasındaki yarıda (eksi yarıda), delikler, oyuk veya oluk ise okun gösterdiği yarıda (artı yarıda) yer alır. {{ui:split.title}} penceresinde {{ui:split.swapSides}} düğmesine tıklayarak düzlemi yerinde 180° çevirin — kesim kaymadan iki yarı rollerini değiştirir.
+{{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} ve {{ui:split.connectors.dovetail}} ile pimler, dudak veya dil her zaman kesim düzleminin okunun arkasındaki yarıda (eksi yarıda), delikler, oyuk veya oluk ise okun gösterdiği yarıda (artı yarıda) yer alır. {{ui:split.title}} penceresinde {{ui:split.swapSides}} düğmesine tıklayarak düzlemi yerinde 180° çevirin — kesim kaymadan iki yarı rollerini değiştirir. Kırlangıç kuyruğu, eksi yarının artı yarıdan daha çok oluğa yer verdiği bir kesimde, örneğin kesimin yalnızca bir yanında kalınlaştırılmış bir parçada, rolleri kendiliğinden değiştirir; böylece her kesim dillerini korur.
 
 Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 

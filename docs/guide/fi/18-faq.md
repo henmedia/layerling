@@ -404,7 +404,7 @@ Lisää: [Kuviot: rivi ja ympyrä](chapter:select-and-arrange#kuviot-rivi-ja-ymp
 
 ### Miten valitsen, kumpi puolisko saa tapit jaettaessa?
 
-Liittimillä {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} ja {{ui:split.connectors.dovetail}} tapit, huullos tai kieleke tulevat aina leikkaustason nuolen takana olevalle puoliskolle (miinuspuoliskolle) ja reiät, syvennys tai ura puoliskolle, johon nuoli osoittaa (pluspuoliskolle). Napsauta {{ui:split.swapSides}} ikkunassa {{ui:split.title}} kääntääksesi tason 180° paikallaan — puoliskot vaihtavat rooleja leikkauksen siirtymättä.
+Liittimillä {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} ja {{ui:split.connectors.dovetail}} tapit, huullos tai kieleke tulevat aina leikkaustason nuolen takana olevalle puoliskolle (miinuspuoliskolle) ja reiät, syvennys tai ura puoliskolle, johon nuoli osoittaa (pluspuoliskolle). Napsauta {{ui:split.swapSides}} ikkunassa {{ui:split.title}} kääntääksesi tason 180° paikallaan — puoliskot vaihtavat rooleja leikkauksen siirtymättä. Lohenpyrstö vaihtaa ne itse sellaisessa leikkauksessa, jossa miinuspuoliskoon mahtuu enemmän sen uria kuin pluspuoliskoon, kuten osassa, jota on paksunnettu vain leikkauksen toiselta puolelta; näin jokainen leikkaus säilyttää kielensä.
 
 Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
 

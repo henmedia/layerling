@@ -404,7 +404,7 @@ Mai mult: [Modele repetate: rând și cerc](chapter:select-and-arrange#modele-re
 
 ### Cum aleg ce jumătate a unei divizări primește știfturile?
 
-La {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} și {{ui:split.connectors.dovetail}}, știfturile, bordura sau pana stau întotdeauna pe jumătatea din spatele săgeții planului de tăiere (jumătatea minus), iar găurile, locașul sau canalul intră în jumătatea spre care arată săgeata (jumătatea plus). Apasă {{ui:split.swapSides}} în fereastra {{ui:split.title}} pentru a întoarce planul cu 180° pe loc — cele două jumătăți își schimbă rolurile fără a muta tăietura.
+La {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} și {{ui:split.connectors.dovetail}}, știfturile, bordura sau pana stau întotdeauna pe jumătatea din spatele săgeții planului de tăiere (jumătatea minus), iar găurile, locașul sau canalul intră în jumătatea spre care arată săgeata (jumătatea plus). Apasă {{ui:split.swapSides}} în fereastra {{ui:split.title}} pentru a întoarce planul cu 180° pe loc — cele două jumătăți își schimbă rolurile fără a muta tăietura. O coadă de rândunică le schimbă singură la o tăietură în care jumătatea cu minus are loc pentru mai multe șanțuri decât jumătatea cu plus, ca la o piesă îngroșată doar pe o parte a tăieturii; așa fiecare tăietură își păstrează limbile.
 
 Mai mult: [Divizare](chapter:solids-and-holes#divizare)
 

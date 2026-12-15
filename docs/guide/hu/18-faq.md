@@ -404,7 +404,7 @@ Továbbiak: [Ismétlés: sor és kör](chapter:select-and-arrange#ismetles-sor-e
 
 ### Hogyan választhatom ki, hogy kettévágáskor melyik fél kapja a csapokat?
 
-A {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} és {{ui:split.connectors.dovetail}} kötéseknél a csapok, a perem vagy a csapnyelv mindig a vágósík nyila mögötti félre (a mínusz félre) kerülnek, a furatok, a mélyedés vagy a horony pedig arra a félre, amerre a nyíl mutat (a plusz félre). Kattints a {{ui:split.swapSides}} gombra a {{ui:split.title}} ablakban a sík 180°-os helybeni megfordításához — a két fél szerepet cserél anélkül, hogy a vágás elmozdulna.
+A {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} és {{ui:split.connectors.dovetail}} kötéseknél a csapok, a perem vagy a csapnyelv mindig a vágósík nyila mögötti félre (a mínusz félre) kerülnek, a furatok, a mélyedés vagy a horony pedig arra a félre, amerre a nyíl mutat (a plusz félre). Kattints a {{ui:split.swapSides}} gombra a {{ui:split.title}} ablakban a sík 180°-os helybeni megfordításához — a két fél szerepet cserél anélkül, hogy a vágás elmozdulna. A fecskefark magától felcseréli őket annál a vágásnál, ahol a mínuszos félben több hornyának van hely, mint a pluszos félben, például egy, a vágás csak egyik oldalán megvastagított alkatrésznél; így minden vágás megtartja a nyelveit.
 
 Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
 

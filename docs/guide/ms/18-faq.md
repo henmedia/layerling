@@ -404,7 +404,7 @@ Lagi: [Corak: baris dan bulatan](chapter:select-and-arrange#patterns-row-and-cir
 
 ### Bagaimanakah cara memilih separuh pembelahan mana yang mendapat pasak?
 
-Dengan {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} dan {{ui:split.connectors.dovetail}}, pasak, bibir atau lidah sentiasa berada pada separuh di belakang anak panah satah potongan (separuh minus) dan lubang, lekuk atau alur berada pada separuh yang ditunjuk anak panah (separuh plus). Klik {{ui:split.swapSides}} dalam tetingkap {{ui:split.title}} untuk memusingkan satah 180° di tempatnya — kedua-dua separuh bertukar peranan tanpa mengalihkan potongan.
+Dengan {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} dan {{ui:split.connectors.dovetail}}, pasak, bibir atau lidah sentiasa berada pada separuh di belakang anak panah satah potongan (separuh minus) dan lubang, lekuk atau alur berada pada separuh yang ditunjuk anak panah (separuh plus). Klik {{ui:split.swapSides}} dalam tetingkap {{ui:split.title}} untuk memusingkan satah 180° di tempatnya — kedua-dua separuh bertukar peranan tanpa mengalihkan potongan. Ekor merpati menukarnya sendiri bagi potongan yang separuh bertanda tolaknya ada ruang untuk lebih banyak alur berbanding separuh bertanda tambah, seperti pada bahagian yang ditebalkan di satu sisi potongan sahaja, supaya setiap potongan mengekalkan lidahnya.
 
 Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 

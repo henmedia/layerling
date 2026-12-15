@@ -404,7 +404,7 @@ Več: [Polja: vrsta in krog](chapter:izbiranje-in-razporejanje#polja-vrsta-in-kr
 
 ### Kako izberem, katera polovica pri rezanju dobi čepe?
 
-Pri {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} in {{ui:split.connectors.dovetail}} stojijo čepi, rob ali pero vedno na polovici za puščico rezalne ravnine (minus polovici), luknje, poglobitev ali utor pa so v polovici, kamor kaže puščica (plus polovici). Klikni {{ui:split.swapSides}} v oknu {{ui:split.title}}, da ravnino na mestu obrneš za 180° — polovici zamenjata vlogi brez premika reza.
+Pri {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} in {{ui:split.connectors.dovetail}} stojijo čepi, rob ali pero vedno na polovici za puščico rezalne ravnine (minus polovici), luknje, poglobitev ali utor pa so v polovici, kamor kaže puščica (plus polovici). Klikni {{ui:split.swapSides}} v oknu {{ui:split.title}}, da ravnino na mestu obrneš za 180° — polovici zamenjata vlogi brez premika reza. Lastovičji rep ju pri rezu zamenja sam, kadar ima polovica z minusom prostor za več njegovih utorov kot polovica s plusom, na primer pri delu, odebeljenem le na eni strani reza; tako vsak rez obdrži svoje jezike.
 
 Več: [Rezanje](chapter:telesa-in-luknje#rezanje)
 

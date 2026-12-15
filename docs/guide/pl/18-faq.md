@@ -404,7 +404,7 @@ Więcej: [Szyki: rząd i okrąg](chapter:select-and-arrange#szyki-rzad-i-okrag)
 
 ### Jak wybrać, która połowa po podziale dostanie kołki?
 
-Przy {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} i {{ui:split.connectors.dovetail}} kołki, kołnierz lub pióro zawsze znajdują się na połowie za strzałką płaszczyzny cięcia (połowie minus), a otwory, wycięcie lub wpust w połowie, na którą wskazuje strzałka (połowie plus). Kliknij {{ui:split.swapSides}} w oknie {{ui:split.title}}, aby obrócić płaszczyznę o 180° w miejscu — połowy zamienią się rolami bez przesuwania cięcia.
+Przy {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} i {{ui:split.connectors.dovetail}} kołki, kołnierz lub pióro zawsze znajdują się na połowie za strzałką płaszczyzny cięcia (połowie minus), a otwory, wycięcie lub wpust w połowie, na którą wskazuje strzałka (połowie plus). Kliknij {{ui:split.swapSides}} w oknie {{ui:split.title}}, aby obrócić płaszczyznę o 180° w miejscu — połowy zamienią się rolami bez przesuwania cięcia. Jaskółczy ogon sam je zamienia przy cięciu, w którym połowa z minusem ma miejsce na więcej jego rowków niż połowa z plusem, jak w części pogrubionej tylko po jednej stronie cięcia; dzięki temu każde cięcie zachowuje swoje wpusty.
 
 Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 

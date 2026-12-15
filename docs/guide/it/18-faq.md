@@ -404,7 +404,7 @@ Altro: [Schemi: righe e cerchi](chapter:select-and-arrange#schemi-righe-e-cerchi
 
 ### Come scelgo quale metà di una divisione riceve i perni?
 
-Con {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} e {{ui:split.connectors.dovetail}}, perni, battuta o linguetta stanno sempre sulla metà dietro la freccia del piano di taglio (la metà meno), mentre fori, incasso o scanalatura vanno nella metà verso cui punta la freccia (la metà più). Fai clic su {{ui:split.swapSides}} nella finestra {{ui:split.title}} per ruotare il piano di 180° sul posto: le due metà si scambiano i ruoli senza spostare il taglio.
+Con {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} e {{ui:split.connectors.dovetail}}, perni, battuta o linguetta stanno sempre sulla metà dietro la freccia del piano di taglio (la metà meno), mentre fori, incasso o scanalatura vanno nella metà verso cui punta la freccia (la metà più). Fai clic su {{ui:split.swapSides}} nella finestra {{ui:split.title}} per ruotare il piano di 180° sul posto: le due metà si scambiano i ruoli senza spostare il taglio. Una coda di rondine li scambia da sola per un taglio in cui la metà con il meno ha posto per più scanalature della metà con il più, come in un pezzo ispessito su un solo lato del taglio; così ogni taglio conserva le sue linguette.
 
 Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
 

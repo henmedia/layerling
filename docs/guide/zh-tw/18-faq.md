@@ -404,7 +404,7 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 如何選擇分割時哪一半帶凸銷？
 
-使用 {{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}} 和 {{ui:split.connectors.dovetail}} 時，凸銷、止口或榫舌始終位於切割平面箭頭後方的一半（負側），孔、凹槽或榫槽則位於箭頭指向的一半（正側）。點擊 {{ui:split.title}} 視窗中的 {{ui:split.swapSides}}，即可原地將平面翻轉 180°——在不移動切面的情況下互換兩半的角色。
+使用 {{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}} 和 {{ui:split.connectors.dovetail}} 時，凸銷、止口或榫舌始終位於切割平面箭頭後方的一半（負側），孔、凹槽或榫槽則位於箭頭指向的一半（正側）。點擊 {{ui:split.title}} 視窗中的 {{ui:split.swapSides}}，即可原地將平面翻轉 180°——在不移動切面的情況下互換兩半的角色。燕尾榫在某一刀中，如果帶減號的那一半比帶加號的那一半能容納更多凹槽（例如零件只在切口一側加厚），會自動互換兩半的角色，這樣每一刀都能保留它的榫舌。
 
 更多：[分割](chapter:solids-and-holes#splitting)
 

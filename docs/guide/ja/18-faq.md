@@ -404,7 +404,7 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 ### 分割したどちらの半分にピンを付けるか選ぶには？
 
-{{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}}、{{ui:split.connectors.dovetail}} では、ピン・リップ・ほぞは常に切断面の矢印の後ろ側（マイナス側）に立ち、穴・段差・溝は矢印が指す側（プラス側）に彫られます。{{ui:split.title}} ウィンドウで {{ui:split.swapSides}} をクリックすると平面がその場で 180° 反転し、切断位置を動かさずに両半分の役割を入れ替えられます。
+{{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}}、{{ui:split.connectors.dovetail}} では、ピン・リップ・ほぞは常に切断面の矢印の後ろ側（マイナス側）に立ち、穴・段差・溝は矢印が指す側（プラス側）に彫られます。{{ui:split.title}} ウィンドウで {{ui:split.swapSides}} をクリックすると平面がその場で 180° 反転し、切断位置を動かさずに両半分の役割を入れ替えられます。アリ継ぎは、マイナス側の半分のほうがプラス側より多くの溝を入れられる切断では、自動で役割を入れ替えます。切断の片側だけを厚くした部品などがそうで、これでどの切断もほぞを失いません。
 
 くわしくは：[分割](chapter:solids-and-holes#splitting)
 

@@ -404,7 +404,7 @@ Plus : [Modèles : rangée et cercle](chapter:select-and-arrange#modeles-rangee
 
 ### Comment choisir quelle moitié d'un fractionnement reçoit les tenons ?
 
-Avec {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} et {{ui:split.connectors.dovetail}}, les tenons, la lèvre ou la languette se trouvent toujours sur la moitié derrière la flèche du plan de coupe (la moitié moins), et les trous, le logement ou la rainure dans la moitié vers laquelle pointe la flèche (la moitié plus). Cliquez sur {{ui:split.swapSides}} dans la fenêtre {{ui:split.title}} pour retourner le plan de 180° sur place : les deux moitiés échangent leurs rôles sans déplacer la coupe.
+Avec {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} et {{ui:split.connectors.dovetail}}, les tenons, la lèvre ou la languette se trouvent toujours sur la moitié derrière la flèche du plan de coupe (la moitié moins), et les trous, le logement ou la rainure dans la moitié vers laquelle pointe la flèche (la moitié plus). Cliquez sur {{ui:split.swapSides}} dans la fenêtre {{ui:split.title}} pour retourner le plan de 180° sur place : les deux moitiés échangent leurs rôles sans déplacer la coupe. Une queue d’aronde les échange d’elle-même pour une coupe où la moitié marquée d’un moins a la place pour plus de rainures que la moitié marquée d’un plus, comme sur une pièce épaissie d’un seul côté de la coupe ; ainsi chaque coupe garde ses tenons.
 
 Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 

@@ -404,7 +404,7 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 ### 분할 시 어느 쪽 절반에 핀을 둘지 어떻게 선택하나요?
 
-{{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}}에서는 핀, 턱, 혀가 항상 절단 평면 화살표 뒤쪽 절반(마이너스 쪽)에 생기고 구멍, 홈, 장부 홈은 화살표가 가리키는 절반(플러스 쪽)에 파입니다. {{ui:split.title}} 창에서 {{ui:split.swapSides}}를 클릭하면 절단 위치를 옮기지 않고 평면만 제자리에서 180° 뒤집혀 두 절반의 역할이 바뀝니다.
+{{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}}에서는 핀, 턱, 혀가 항상 절단 평면 화살표 뒤쪽 절반(마이너스 쪽)에 생기고 구멍, 홈, 장부 홈은 화살표가 가리키는 절반(플러스 쪽)에 파입니다. {{ui:split.title}} 창에서 {{ui:split.swapSides}}를 클릭하면 절단 위치를 옮기지 않고 평면만 제자리에서 180° 뒤집혀 두 절반의 역할이 바뀝니다. 도브테일은 마이너스 쪽 절반에 플러스 쪽보다 홈을 더 많이 낼 수 있는 절단에서는 스스로 역할을 바꿉니다. 절단면 한쪽만 두껍게 만든 부품이 그런 경우이며, 이렇게 해서 모든 절단이 텅을 유지합니다.
 
 자세히 보기: [분할](chapter:solids-and-holes#splitting)
 
