@@ -71,6 +71,30 @@ function distance3(a: Vec3, b: Vec3) {
   return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
+/** A picked edge before the chamfer: its middle and the way it runs there. */
+type PickedEdgeRun = { midpoint: Vec3; direction: Vec3 };
+
+function pickedEdgeRuns(cad: OcctKernel, edges: ShapeHandle[]): PickedEdgeRun[] {
+  const runs: PickedEdgeRun[] = [];
+  for (const edge of edges) {
+    try {
+      const { first, last } = cad.curveParameters(edge);
+      const middle = (first + last) * 0.5;
+      const tangent = cad.curveTangent(edge, middle);
+      const length = Math.hypot(tangent.x, tangent.y, tangent.z);
+      if (!(length > 0)) continue;
+      runs.push({
+        midpoint: cad.curvePointAtParam(edge, middle),
+        direction: { x: tangent.x / length, y: tangent.y / length, z: tangent.z / length },
+      });
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
+      // An edge without a direction has no say in telling the rails from the ends.
+    }
+  }
+  return runs;
+}
+
 type OriginalFaceSnapshot = {
   handle: ShapeHandle;
   surfaceType: string;
@@ -130,6 +154,7 @@ function findChamferTransitionEdges(
   chamfered: ShapeHandle,
   originals: OriginalFaceSnapshot[],
   tolerance: number,
+  pickedRuns: PickedEdgeRun[],
 ): ShapeHandle[] {
   const faces = cad.getSubShapes(chamfered, "face");
   const edges = cad.getSubShapes(chamfered, "edge");
@@ -213,13 +238,36 @@ function findChamferTransitionEdges(
       } else if (groups.length > 2) {
         // When an open edge is chamfered, the bevel face also touches end-cap faces.
         // The two main rails sit on opposite sides of the bevel strip, so their
-        // (n_bevel x n_other) directions are anti-parallel (dot product near -1).
+        // (n_bevel x n_other) directions are anti-parallel (dot product near -1). So are those of two
+        // opposite end caps, across the strip instead of along it: on a tie the pair that runs the way of the
+        // picked edge is the rails. Rounding error used to settle it, so a single edge at 60 degrees had the
+        // end of the body rounded instead of the chamfer's upper rail.
+        const alongPickedEdge = (a: BevelBoundaryEdge, b: BevelBoundaryEdge) => {
+          const middle = {
+            x: (a.midpoint.x + b.midpoint.x) / 2,
+            y: (a.midpoint.y + b.midpoint.y) / 2,
+            z: (a.midpoint.z + b.midpoint.z) / 2,
+          };
+          let nearest: PickedEdgeRun | null = null;
+          let nearestDistance = Number.POSITIVE_INFINITY;
+          for (const run of pickedRuns) {
+            const distance = distance3(run.midpoint, middle);
+            if (distance < nearestDistance) {
+              nearest = run;
+              nearestDistance = distance;
+            }
+          }
+          return nearest ? Math.abs(dot(a.crossDir, nearest.direction)) + Math.abs(dot(b.crossDir, nearest.direction)) : 0;
+        };
         let bestDot = Number.POSITIVE_INFINITY;
+        let bestAlong = 0;
         for (let i = 0; i < groups.length; i += 1) {
           for (let j = i + 1; j < groups.length; j += 1) {
             const d = dot(groups[i][0].crossDir, groups[j][0].crossDir);
-            if (d < bestDot) {
+            const along = alongPickedEdge(groups[i][0], groups[j][0]);
+            if (d < bestDot - 1e-3 || (d <= bestDot + 1e-3 && along > bestAlong + 1e-3)) {
               bestDot = d;
+              bestAlong = along;
               pair = [groups[i], groups[j]];
             }
           }
@@ -285,13 +333,14 @@ export function chamfilletSolid(
     }));
     const safeAngle = Math.min(75, Math.max(15, Number.isFinite(chamferAngle) ? chamferAngle : 45));
     const chamferDist = amount * 0.5;
+    const pickedRuns = pickedEdgeRuns(cad, edges);
     const chamferedSolid = Math.abs(safeAngle - 45) < 0.001
       ? cad.chamfer(solid, edges, chamferDist)
       : chamferDistAngleFromSharedFaces(cad, solid, edges, chamferDist, safeAngle);
     chamfered = chamferedSolid;
 
     const tolerance = Math.max(1e-4, chamferDist * 1e-3);
-    upperEdges = findChamferTransitionEdges(cad, chamferedSolid, originals, tolerance);
+    upperEdges = findChamferTransitionEdges(cad, chamferedSolid, originals, tolerance, pickedRuns);
     if (upperEdges.length === 0) {
       chamfered = null;
       return chamferedSolid;

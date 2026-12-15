@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { OcctKernel, type ShapeHandle } from "occt-wasm";
 import { chamfilletSolid } from "@/lib/cadChamfillet";
+import { orientedFaceNormal } from "@/lib/cadShell";
 
 // Layerling is Y-up; OCCT primitives are built along Z.
 const ROTATE_Z_TO_Y: number[] = [
@@ -174,5 +175,95 @@ describe("chamfilleting a solid with the real OCCT kernel", () => {
     all.forEach((edge) => kernel.release(edge));
     kernel.release(result);
     kernel.release(cone);
+  });
+
+  type Box = ReturnType<OcctKernel["getBoundingBox"]>;
+  const edgesWhere = (solid: ShapeHandle, test: (b: Box) => boolean) =>
+    kernel.getSubShapes(solid, "edge").filter((edge) => test(kernel.getBoundingBox(edge, false)));
+  const partsOf = (solid: ShapeHandle) =>
+    kernel.getSubShapes(solid, "face").map((face) => ({ face, type: kernel.surfaceType(face), box: kernel.getBoundingBox(face, false) }));
+  /** Planes level with no axis: the bevels. */
+  const isBevel = (part: { type: string; box: Box }) =>
+    part.type === "plane" && part.box.xmax - part.box.xmin > 1e-4 && part.box.ymax - part.box.ymin > 1e-4 && part.box.zmax - part.box.zmin > 1e-4;
+  const unwrap = (shape: ShapeHandle) => kernel.getSubShapes(shape, "solid")[0];
+  const prism = (corners: Array<[number, number]>) => kernel.extrude(kernel.makeFace(kernel.makeWire(corners.map(([x, z], i) => {
+    const [nx, nz] = corners[(i + 1) % corners.length];
+    return kernel.makeLineEdge({ x, y: 0, z }, { x: nx, y: 0, z: nz });
+  }))), 0, 20, 0);
+
+  it("rounds the upper rail of a single edge's chamfer at every angle, not the end of the body", () => {
+    for (const angle of [15, 30, 45, 60, 75]) {
+      for (const atX of [false, true]) {
+        const solid = kernel.makeBox(40, 20, 40);
+        const picked = edgesWhere(solid, (b) => b.ymax < 1e-6 && (atX ? b.xmax : b.zmax) < 1e-6);
+        expect(picked).toHaveLength(1);
+        const parts = partsOf(chamfilletSolid(kernel, solid, picked, 4, angle));
+        const blends = parts.filter((part) => part.type === "cylinder");
+        const bevels = parts.filter(isBevel);
+        expect(blends, `${angle} degrees`).toHaveLength(1);
+        expect(bevels).toHaveLength(1);
+        const deep = (b: Box) => (atX ? b.xmax - b.xmin : b.zmax - b.zmin);
+        const along = (b: Box) => (atX ? b.zmax - b.zmin : b.xmax - b.xmin);
+        // Both run the body's whole length, and together they reach in by the chamfer's setback.
+        expect(along(blends[0].box)).toBeCloseTo(40, 4);
+        expect(along(bevels[0].box)).toBeCloseTo(40, 4);
+        expect(deep(blends[0].box) + deep(bevels[0].box)).toBeCloseTo(2, 4);
+        expect(blends[0].box.ymin).toBeCloseTo(bevels[0].box.ymax, 4);
+      }
+    }
+  });
+
+  it("rounds four upright edges all along, at every angle", () => {
+    for (const angle of [15, 30, 45, 60]) {
+      const solid = kernel.makeBox(40, 20, 40);
+      const result = chamfilletSolid(kernel, solid, edgesWhere(solid, (b) => b.ymax - b.ymin > 19.9), 4, angle);
+      const parts = partsOf(result);
+      const blends = parts.filter((part) => part.type === "cylinder");
+      expect(kernel.isValid(result)).toBe(true);
+      expect(blends, `${angle} degrees`).toHaveLength(4);
+      for (const part of [...blends, ...parts.filter(isBevel)]) expect(part.box.ymax - part.box.ymin).toBeCloseTo(20, 4);
+      expect(parts.filter((part) => part.type !== "plane")).toHaveLength(4);
+    }
+  });
+
+  it("runs smoothly from the chamfer into the round and from the round into the wall (PR #531)", () => {
+    const inner = (b: Box) => b.xmin > 9.9 && b.xmax < 30.1 && b.zmin > 9.9 && b.zmax < 30.1;
+    const hole = (depth: number) => unwrap(kernel.cut(kernel.makeBox(40, 20, 40), kernel.translate(kernel.makeBox(20, 40, 20), 10, depth, 10)));
+    const cases: Array<[string, () => ShapeHandle, (b: Box) => boolean, number]> = [
+      ["box", () => kernel.makeBox(40, 20, 40), (b) => b.ymax < 1e-6, 4],
+      ["L", () => prism([[0, 0], [40, 0], [40, 15], [15, 15], [15, 40], [0, 40]]), (b) => b.ymax < 1e-6, 6],
+      ["through hole", () => hole(-10), (b) => b.ymax < 1e-6 && inner(b), 4],
+      ["pocket floor", () => hole(10), (b) => b.ymin > 9.9 && b.ymax < 10.1 && inner(b), 4],
+    ];
+    for (const [name, make, test, count] of cases) {
+      for (const angle of [15, 30, 45, 60, 75]) {
+        const solid = make();
+        const picked = edgesWhere(solid, test);
+        expect(picked, name).toHaveLength(count);
+        const result = chamfilletSolid(kernel, solid, picked, 4, angle);
+        expect(kernel.isValid(result)).toBe(true);
+        const parts = partsOf(result);
+        const blends = parts.filter((part) => part.type === "cylinder");
+        expect(blends, `${name} ${angle}`).toHaveLength(count);
+        for (const blend of blends) {
+          // Its two long sides: one on the bevel, one on the wall, and no crease at either.
+          const own = new Set(kernel.getSubShapes(blend.face, "edge").map((edge) => kernel.hashCode(edge, 2_147_483_647)));
+          let seams = 0;
+          for (const other of parts) {
+            if (other.type !== "plane") continue;
+            for (const edge of kernel.getSubShapes(other.face, "edge")) {
+              if (!own.has(kernel.hashCode(edge, 2_147_483_647))) continue;
+              const { first, last } = kernel.curveParameters(edge);
+              const at = kernel.curvePointAtParam(edge, (first + last) / 2);
+              const a = orientedFaceNormal(kernel, blend.face, at);
+              const b = orientedFaceNormal(kernel, other.face, at);
+              expect(a.x * b.x + a.y * b.y + a.z * b.z, `${name} ${angle}`).toBeGreaterThan(0.99999);
+              seams += 1;
+            }
+          }
+          expect(seams, `${name} ${angle}`).toBe(2);
+        }
+      }
+    }
   });
 });
