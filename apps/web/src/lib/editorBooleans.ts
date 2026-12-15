@@ -2192,6 +2192,54 @@ function isPileOfSolids(shape: WorkplaneShape) {
   return Boolean(shape.groupedShapes && shape.groupedShapes.length > 1 && !shape.importedMesh);
 }
 
+/** Meshes side by side as one list of corners and triangles, nothing joined. */
+function piledMeshes(parts: readonly MeshData[]): MeshData {
+  const vertices: Vec3[] = [];
+  const faces: [number, number, number][] = [];
+  for (const part of parts) {
+    const offset = vertices.length;
+    for (const vertex of part.vertices) vertices.push(vertex);
+    for (const [a, c, d] of part.faces) faces.push([a + offset, c + offset, d + offset]);
+  }
+  return { name: parts[0]?.name ?? "", vertices, faces };
+}
+
+/**
+ * How many edges of a mesh a slicer would call broken once the corners are welded as an STL holds them (32-bit numbers):
+ * edges of more than two faces and edges of one, plus the triangles that collapse to a line. 0 for a closed mesh.
+ */
+function stlEdgeFaults(mesh: MeshData): number {
+  const ids = new Map<string, number>();
+  const weld = mesh.vertices.map((vertex) => {
+    const key = `${Math.fround(vertex[0])},${Math.fround(vertex[1])},${Math.fround(vertex[2])}`;
+    let id = ids.get(key);
+    if (id === undefined) {
+      id = ids.size;
+      ids.set(key, id);
+    }
+    return id;
+  });
+  const span = ids.size + 1;
+  const uses = new Map<number, number>();
+  let collapsed = 0;
+  for (const [a, b, c] of mesh.faces) {
+    const [p, q, r] = [weld[a], weld[b], weld[c]];
+    if (p === q || q === r || p === r) {
+      collapsed += 1;
+      continue;
+    }
+    for (const [x, y] of [[p, q], [q, r], [r, p]]) {
+      const key = x < y ? x * span + y : y * span + x;
+      uses.set(key, (uses.get(key) ?? 0) + 1);
+    }
+  }
+  let faults = collapsed;
+  uses.forEach((count) => {
+    if (count !== 2) faults += 1;
+  });
+  return faults;
+}
+
 async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[]) {
   // The meshes whose loose pieces are parts someone drew. A body a loose hole was cut from is none any more. A mesh
   // layerling worked out itself, such as a group cut with its holes, may hold the splinters of that cut, so it is
@@ -2242,6 +2290,21 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
       vereinigt = null;
     } finally {
       Array.from(new Set(created)).forEach(disposeManifold);
+    }
+    // A textured body and its pattern part (exportPatternPairOf) lie on each other a hair apart in a real wall; joined,
+    // that can leave edges of four faces and slivers that a slicer cannot repair without the texture. When the two as
+    // the closed shells they are are the cleaner file, they stay so, as a slicer joins them when it cuts the layers
+    // (Discussion #2676). A join that comes out clean, as on a plain box, stays one body.
+    const pairedParts = gruppe.length > 1 && exportPatternPairOf(shapes[gruppe[0]]) !== undefined
+      && gruppe.every((index) => exportPatternPairOf(shapes[index]) === exportPatternPairOf(shapes[gruppe[0]]));
+    if (vereinigt && pairedParts && stlEdgeFaults(vereinigt) > 0 && stlEdgeFaults(piledMeshes(gruppe.map((index) => meshes[index]))) < stlEdgeFaults(vereinigt)) {
+      gruppe.forEach((index) => {
+        ergebnis.push(meshes[index]);
+        quellen.push(index);
+        gestutzt.push(Boolean(cut?.[index]));
+        gezeichnet.push(drawnMeshes([index]));
+      });
+      continue;
     }
     if (vereinigt && vereinigt.faces.length > 0) {
       ergebnis.push(vereinigt);
@@ -2425,7 +2488,18 @@ export const SECTION_SEEN_FROM_KEYS = {
  * (withBundlesOpened) and as the bundle note says. Transient, export only: it rides along to the geometry worker in
  * the shapes sent there and is never saved; the scene's own shapes never carry it.
  */
-export type ExportScopedShape = WorkplaneShape & { exportBundleScope?: string };
+export type ExportScopedShape = WorkplaneShape & { exportBundleScope?: string; exportPatternPair?: string };
+
+/**
+ * The id of the textured bundle whose body and pattern part (SurfaceTextureSettings.patternPart) this export part is, if
+ * it is one of them. The two are closed shells that lie on each other along the pattern's border, made for a colour
+ * change: joined into one, their meeting faces differ by a hair (the part's points that moved less than PART_STILL stay
+ * on the body), and the join leaves edges of four faces that a slicer cannot repair without taking the texture away
+ * (Discussion #2676). An STL keeps them as the two closed shells they are, which a slicer joins when it cuts the layers.
+ */
+export function exportPatternPairOf(shape: WorkplaneShape): string | undefined {
+  return (shape as ExportScopedShape).exportPatternPair;
+}
 
 /** The bundle an export part came from (expandBundles), if any. */
 export function exportBundleScopeOf(shape: WorkplaneShape): string | undefined {
@@ -2441,7 +2515,11 @@ export function expandBundles(source: readonly WorkplaneShape[], scope?: string)
     if (shape.groupOperation === "bundle" && shape.groupedShapes?.length && !keptWholeForItsDeform(shape)) {
       // The outermost bundle sets the scope; a bundle that is a hole as a whole has none, its holes cut as loose ones.
       const own = scope ?? (shape.hole ? undefined : shape.id);
-      return expandBundles(bundleExportParts(shape).map((part) => (shape.multicolor === false ? { ...part, color: shape.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined } : part)), own).filter((part) => !part.hidden);
+      const patternPair = shape.surfaceTexture ? shape.id : undefined;
+      return expandBundles(bundleExportParts(shape).map((part) => {
+        const part2: WorkplaneShape = shape.multicolor === false ? { ...part, color: shape.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined } : part;
+        return patternPair ? ({ ...part2, exportPatternPair: patternPair } as ExportScopedShape) : part2;
+      }), own).filter((part) => !part.hidden);
     }
     if (scope === undefined) return [shape];
     const scoped: ExportScopedShape = { ...shape, exportBundleScope: scope };
