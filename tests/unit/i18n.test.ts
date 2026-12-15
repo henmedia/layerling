@@ -60,21 +60,29 @@ describe("message catalogues", () => {
     }
   });
 
+  // The wrong ones are gathered and compared once: an expect() for each of the 200,000 texts took seconds and ran
+  // into the time limit on a busy machine.
   it("leaves no message empty", () => {
+    const empty: string[] = [];
     for (const language of COMPLETE_LANGUAGES) {
       for (const [key, value] of Object.entries(catalogueOf(language))) {
-        expect(value.trim(), `${language}:${key}`).not.toBe("");
+        if (!value.trim()) empty.push(`${language}:${key}`);
       }
     }
+    expect(empty).toEqual([]);
   });
 
   it("keeps the same placeholders in every translation", () => {
-    for (const [key, english] of Object.entries(MESSAGES_EN)) {
-      for (const language of COMPLETE_LANGUAGES) {
-        const translated = catalogueOf(language)[key];
-        expect(placeholders(translated), `${language}:${key}`).toEqual(placeholders(english));
+    const different: string[] = [];
+    for (const language of COMPLETE_LANGUAGES) {
+      const catalogue = catalogueOf(language);
+      for (const [key, english] of Object.entries(MESSAGES_EN)) {
+        const wanted = String(placeholders(english));
+        const found = String(placeholders(catalogue[key]));
+        if (found !== wanted) different.push(`${language}:${key}: ${found} instead of ${wanted}`);
       }
     }
+    expect(different).toEqual([]);
   });
 
   it("provides every CLDR plural category needed by every tPlural key in every complete language", () => {
