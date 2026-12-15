@@ -74,4 +74,24 @@ describe("audit gp4-11: edge helper fixes", () => {
     expect(released).toContain(1002);
     expect(result).toBeNull();
   });
+
+  it("does not swallow a broken kernel while letting go of the checked edges", () => {
+    // The release of the result's edges traps: the kernel is not to be trusted any more, and the worker must hear it.
+    const cad = {
+      release: () => { throw new Error("release: memory access out of bounds"); },
+      getSubShapes: () => [101 as unknown as ShapeHandle],
+      getBoundingBox: () => ({ xmin: -1, xmax: 1, ymin: -1, ymax: 1, zmin: -1, zmax: 1 }),
+      curveParameters: () => ({ first: 0, last: 1 }),
+      curvePointAtParam: () => ({ x: 50, y: 50, z: 50 }),
+      makeVertex: () => 201 as unknown as ShapeHandle,
+      distanceBetween: () => 10,
+    } as unknown as OcctKernel;
+    const edgeInfos: CadModifierEdge[] = [
+      { id: 0, owner: 0, points: [0, 0, 0, 10, 0, 0], angle: 90, manifold: true, boundary: false, display: true, selectable: true, faceIds: [0, 1] },
+      { id: 1, owner: 0, points: [10, 0, 0, 20, 0, 0], angle: 90, manifold: true, boundary: false, display: true, selectable: true, faceIds: [0, 1] },
+    ];
+    const handles = [10, 11] as unknown as ShapeHandle[];
+    const isFatal = (error: unknown) => /out of bounds/.test(String(error));
+    expect(() => treatFromOtherChainEdge(cad, edgeInfos, handles, [{ id: 0, edge: handles[0] }], 1, () => 1001 as unknown as ShapeHandle, () => true, isFatal, performance.now() + 5000)).toThrow(/out of bounds/);
+  });
 });

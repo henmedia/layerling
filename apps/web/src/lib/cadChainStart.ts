@@ -1,6 +1,7 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { tangentCadEdgeChain } from "@/lib/cadEdgeChain";
 import type { CadModifierEdge } from "@/lib/cadModifierTypes";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 /*
  * A chamfer or fillet runs on along every edge that continues smoothly, whichever of them was picked. The kernel builds
@@ -61,8 +62,9 @@ function anyEdgeIsLeft(cad: OcctKernel, result: ShapeHandle, pickedEdges: ShapeH
       } finally {
         try {
           cad.release(vertex);
-        } catch {
-          // already gone
+        } catch (error) {
+          // One already gone is no reason to lose the answer; a broken kernel is.
+          if (isKernelMemoryFault(error)) throw error;
         }
       }
     }
@@ -71,8 +73,8 @@ function anyEdgeIsLeft(cad: OcctKernel, result: ShapeHandle, pickedEdges: ShapeH
     for (const handle of resultEdges) {
       try {
         cad.release(handle);
-      } catch {
-        // already gone
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
       }
     }
   }
@@ -139,8 +141,8 @@ export function treatFromOtherChainEdge(
         if (!fits || chains.length > 1) {
           try {
             cad.release(body);
-          } catch {
-            // already gone
+          } catch (error) {
+            if (isFatal(error)) throw error;
           }
         }
       }
