@@ -25010,8 +25010,11 @@ export function LayerlingEditor({
       let polling = false;
       let pollAbortController: AbortController | null = null;
       let pollRetryTimer: number | null = null;
+      let pageHidden = false;
 
       const heartbeat = () => {
+        // A closing page still hears visibilitychange after pagehide: that must not take its leave back.
+        if (pageHidden) return;
         const projectInfo = projectInfoRef.current;
         const currentShapes = shapesRef.current;
         void fetch(LAYERLING_MCP_ROUTE, {
@@ -25032,6 +25035,24 @@ export function LayerlingEditor({
             },
           }),
         }).catch(() => undefined);
+      };
+
+      // Tells the bridge that the page goes: a busy editor is otherwise waited for a good while. keepalive lets the
+      // request outlive the page.
+      const leave = () => {
+        pageHidden = true;
+        void fetch(LAYERLING_MCP_ROUTE, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "leave", editorId: identity.editorId }),
+          keepalive: true,
+        }).catch(() => undefined);
+      };
+      // Back from the browser's back/forward cache.
+      const comeBack = () => {
+        if (!pageHidden) return;
+        pageHidden = false;
+        heartbeat();
       };
 
       const submitResult = (commandId: string, ok: boolean, data?: unknown, error?: string) => {
@@ -25100,6 +25121,8 @@ export function LayerlingEditor({
       const heartbeatTimer = window.setInterval(heartbeat, LAYERLING_MCP_HEARTBEAT_MS);
       window.addEventListener("focus", heartbeat);
       document.addEventListener("visibilitychange", heartbeat);
+      window.addEventListener("pagehide", leave);
+      window.addEventListener("pageshow", comeBack);
       stopBridge = () => {
         stopped = true;
         window.clearInterval(heartbeatTimer);
@@ -25107,6 +25130,8 @@ export function LayerlingEditor({
         pollAbortController?.abort();
         window.removeEventListener("focus", heartbeat);
         document.removeEventListener("visibilitychange", heartbeat);
+        window.removeEventListener("pagehide", leave);
+        window.removeEventListener("pageshow", comeBack);
       };
     };
 

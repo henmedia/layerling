@@ -3,6 +3,8 @@ import type { GridSize, GroupResizeMode, ShapeKind, TagBack, WorkplaneShape, Wor
 
 export const LAYERLING_MCP_ROUTE = "/api/layerling-mcp";
 export const LAYERLING_MCP_STALE_MS = 15_000;
+/** The same for an editor that works on a command: several of the once-a-minute heartbeats of a hidden tab. */
+export const LAYERLING_MCP_BUSY_STALE_MS = 300_000;
 export const LAYERLING_MCP_HEARTBEAT_MS = 5_000;
 export const LAYERLING_MCP_LONG_POLL_TIMEOUT_MS = 25_000;
 export const LAYERLING_MCP_POLL_RETRY_MS = 1_000;
@@ -286,6 +288,12 @@ export type LayerlingMcpHeartbeatPayload = {
   editor: Omit<LayerlingMcpEditorSummary, "lastSeen">;
 };
 
+/** The editor's page is being closed or reloaded. */
+export type LayerlingMcpLeavePayload = {
+  type: "leave";
+  editorId: string;
+};
+
 export type LayerlingMcpPollPayload = {
   type: "poll";
   editorId: string;
@@ -308,6 +316,7 @@ export type LayerlingMcpDispatchPayload = {
 
 export type LayerlingMcpApiPayload =
   | LayerlingMcpHeartbeatPayload
+  | LayerlingMcpLeavePayload
   | LayerlingMcpPollPayload
   | LayerlingMcpResultPayload
   | LayerlingMcpDispatchPayload;

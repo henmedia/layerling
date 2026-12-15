@@ -4,6 +4,7 @@ import {
   completeLayerlingMcpCommand,
   dispatchLayerlingMcpCommand,
   listLayerlingMcpEditors,
+  leaveLayerlingMcpEditor,
   registerLayerlingMcpEditor,
   waitForLayerlingMcpCommand,
 } from "@/lib/layerlingMcpStore";
@@ -101,8 +102,8 @@ export async function POST(request: Request) {
   if (read === TOO_LARGE) return NextResponse.json({ error: "The layerling MCP request is too large." }, { status: 413 });
   const body = read as LayerlingMcpApiPayload | null;
 
-  // Open editor pages heartbeat, poll and answer; whoever commands them is the MCP client.
-  const role: McpRole = isObject(body) && (body.type === "heartbeat" || body.type === "poll" || body.type === "result") ? "editor" : "client";
+  // Open editor pages heartbeat, poll, answer and take their leave; whoever commands them is the MCP client.
+  const role: McpRole = isObject(body) && (body.type === "heartbeat" || body.type === "poll" || body.type === "result" || body.type === "leave") ? "editor" : "client";
   const blocked = localOnly(request, role);
   if (blocked) return blocked;
 
@@ -122,6 +123,13 @@ export async function POST(request: Request) {
     }
     registerLayerlingMcpEditor(body.editor);
     return NextResponse.json({ ok: true });
+  }
+
+  if (body.type === "leave") {
+    if (typeof body.editorId !== "string") {
+      return NextResponse.json({ error: "Invalid editor leave." }, { status: 400 });
+    }
+    return NextResponse.json({ ok: leaveLayerlingMcpEditor(body.editorId) });
   }
 
   if (body.type === "poll") {

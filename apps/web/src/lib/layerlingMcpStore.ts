@@ -4,7 +4,7 @@ import type {
   LayerlingMcpCommandResult,
   LayerlingMcpEditorSummary,
 } from "@/lib/layerlingMcpProtocol";
-import { LAYERLING_MCP_STALE_MS } from "@/lib/layerlingMcpProtocol";
+import { LAYERLING_MCP_BUSY_STALE_MS, LAYERLING_MCP_STALE_MS } from "@/lib/layerlingMcpProtocol";
 
 type PendingCommand = {
   editorId: string;
@@ -24,6 +24,8 @@ type LayerlingMcpStore = {
   queues: Map<string, LayerlingMcpCommand[]>;
   pending: Map<string, PendingCommand>;
   pollWaiters: Map<string, PollWaiter>;
+  /** Editors whose page said it is going away and has not been heard from since. */
+  leaving: Set<string>;
 };
 
 declare global {
@@ -37,10 +39,12 @@ function store() {
     queues: new Map<string, LayerlingMcpCommand[]>(),
     pending: new Map<string, PendingCommand>(),
     pollWaiters: new Map<string, PollWaiter>(),
+    leaving: new Set<string>(),
   };
   // Development hot reload can preserve a store created before pollWaiters
   // existed. Initialize it lazily so an already-open editor keeps working.
   state.pollWaiters ??= new Map<string, PollWaiter>();
+  state.leaving ??= new Set<string>();
   return state;
 }
 
@@ -69,13 +73,27 @@ function settlePollWaiter(
   return true;
 }
 
+/**
+ * How long an editor may be silent before it counts as closed. One that works on a command does not poll, and the
+ * timer of a hidden tab runs about once a minute: the usual 15 s reported a command as failed that went on and
+ * succeeded. A page that said it is going away gets no such patience.
+ */
+function staleAfterMs(state: LayerlingMcpStore, editorId: string) {
+  if (state.leaving.has(editorId)) return LAYERLING_MCP_STALE_MS;
+  for (const pending of state.pending.values()) {
+    if (pending.editorId === editorId) return LAYERLING_MCP_BUSY_STALE_MS;
+  }
+  return LAYERLING_MCP_STALE_MS;
+}
+
 function prune(current = Date.now()) {
   const state = store();
   for (const [editorId, editor] of state.editors) {
-    if (state.pollWaiters.has(editorId) || current - editor.lastSeen <= LAYERLING_MCP_STALE_MS) {
+    if (state.pollWaiters.has(editorId) || current - editor.lastSeen <= staleAfterMs(state, editorId)) {
       continue;
     }
     state.editors.delete(editorId);
+    state.leaving.delete(editorId);
     state.queues.delete(editorId);
     for (const [commandId, pending] of state.pending) {
       if (pending.editorId !== editorId) {
@@ -99,8 +117,20 @@ export function registerLayerlingMcpEditor(editor: Omit<LayerlingMcpEditorSummar
   // Seen first, then the others pruned, as a poll does: a heartbeat that came late (a hidden tab's throttled timer, a
   // long step on the page) must not prune its own editor and fail the command it is still running.
   state.editors.set(editor.editorId, { ...editor, lastSeen: current });
+  state.leaving.delete(editor.editorId);
   prune(current);
   state.queues.set(editor.editorId, state.queues.get(editor.editorId) ?? []);
+}
+
+/**
+ * The page is being closed or reloaded. The editor stays listed for the usual 15 s, so a reload finds its place (and
+ * a command sent meanwhile) again; only the longer patience with a busy editor ends.
+ */
+export function leaveLayerlingMcpEditor(editorId: string) {
+  const state = store();
+  if (!state.editors.has(editorId)) return false;
+  state.leaving.add(editorId);
+  return true;
 }
 
 export function listLayerlingMcpEditors() {
@@ -122,6 +152,7 @@ export function waitForLayerlingMcpCommand(
   const current = Date.now();
   const editor = state.editors.get(editorId);
   if (editor) state.editors.set(editorId, { ...editor, lastSeen: current });
+  state.leaving.delete(editorId);
   prune(current);
   const queued = state.queues.get(editorId)?.shift();
   if (queued) return Promise.resolve(queued);
