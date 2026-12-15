@@ -90,7 +90,7 @@ Al final del menú, {{ui:sketch.polygonSides}} fija el número de lados del pol�
 :::
 
 ::: {{ui:sketch.importSvg}}
-Trae un archivo SVG directamente al boceto como líneas y curvas de Bézier desde el grupo {{ui:sketch.group.draw}}: sirven tanto los contornos cerrados como los trazos abiertos, con el tamaño indicado en el archivo.
+Trae un archivo SVG directamente al boceto como líneas y curvas de Bézier desde el grupo {{ui:sketch.group.draw}}: sirven tanto los contornos cerrados como los trazos abiertos, con el tamaño indicado en el archivo. Si el archivo indica el tamaño de su página en milímetros, centímetros, pulgadas o puntos (`width="14.9906mm"`), como hacen las exportaciones de CorelDRAW, Illustrator o Inkscape, ese es el tamaño que obtienes, por fina que sea la cuadrícula de coordenadas del propio archivo; un archivo sin ese tamaño se lee con una unidad como un milímetro.
 Elige {{ui:sketch.importSvgConstruction}} para importar todas las líneas como líneas de construcción en un solo paso, listas para usarlas como trayectoria de barrido.
 => Las líneas importadas quedan seleccionadas para que puedas moverlas, escalarlas o colocarlas al instante, y [[Ctrl]]+[[Z]] deshace toda la importación en un paso.
 :::

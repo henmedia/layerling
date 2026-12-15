@@ -88,7 +88,7 @@ Längst ned i menyn ställer {{ui:sketch.polygonSides}} in antalet sidor på pol
 :::
 
 ::: {{ui:sketch.importSvg}}
-Ta in en SVG-fil direkt i skissen som linjer och Bézierkurvor från gruppen {{ui:sketch.group.draw}} – både slutna konturer och öppna linjer fungerar, i storleken från filen.
+Ta in en SVG-fil direkt i skissen som linjer och Bézierkurvor från gruppen {{ui:sketch.group.draw}} – både slutna konturer och öppna linjer fungerar, i storleken från filen. Anger filen sin sidstorlek i millimeter, centimeter, tum eller punkter (`width="14.9906mm"`), som exporter från CorelDRAW, Illustrator eller Inkscape gör, är det den storleken du får, hur fint filens eget koordinatnät än är; en fil utan en sådan storlek läses med en enhet som en millimeter.
 Välj {{ui:sketch.importSvgConstruction}} för att importera alla linjer som konstruktionslinjer i ett steg, klara att använda som bana för svepning.
 => De importerade linjerna förblir markerade så att du kan flytta, skala eller placera dem direkt, och [[Ctrl]]+[[Z]] ångrar hela importen i ett steg.
 :::

@@ -90,7 +90,7 @@ Fă clic pe el ca să-l porți cu indicatorul și fă clic unde vrei să-l așez
 :::
 
 ::: {{ui:sketch.importSvg}}
-Adu un fișier SVG direct în schiță ca linii și curbe Bézier din grupul {{ui:sketch.group.draw}} — funcționează atât contururile închise, cât și traseele deschise, la dimensiunea din fișier.
+Adu un fișier SVG direct în schiță ca linii și curbe Bézier din grupul {{ui:sketch.group.draw}} — funcționează atât contururile închise, cât și traseele deschise, la dimensiunea din fișier. Dacă fișierul își declară dimensiunea paginii în milimetri, centimetri, inchi sau puncte (`width="14.9906mm"`), cum fac exporturile din CorelDRAW, Illustrator sau Inkscape, primești exact acea dimensiune, oricât de fină ar fi grila de coordonate a fișierului; un fișier fără o astfel de dimensiune este citit cu o unitate drept un milimetru.
 Alege {{ui:sketch.importSvgConstruction}} pentru a importa toate liniile ca linii de construcție într-un singur pas, gata de folosit ca traiectorie de extrudare pe traseu.
 => Liniile importate rămân selectate ca să le poți muta, redimensiona sau așeza imediat, iar [[Ctrl]]+[[Z]] anulează tot importul într-un singur pas.
 :::

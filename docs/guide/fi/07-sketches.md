@@ -90,7 +90,7 @@ Valikon alaosassa asetus {{ui:sketch.polygonSides}} määrittää monikulmion si
 :::
 
 ::: {{ui:sketch.importSvg}}
-Tuo SVG-tiedosto suoraan luonnokseen viivoina ja Bézier-käyrinä {{ui:sketch.group.draw}}-ryhmästä – sekä suljetut ääriviivat että avoimet viivat toimivat tiedoston antamassa koossa.
+Tuo SVG-tiedosto suoraan luonnokseen viivoina ja Bézier-käyrinä {{ui:sketch.group.draw}}-ryhmästä – sekä suljetut ääriviivat että avoimet viivat toimivat tiedoston antamassa koossa. Jos tiedosto ilmoittaa sivukokonsa millimetreinä, senttimetreinä, tuumina tai pisteinä (`width="14.9906mm"`), kuten CorelDRAW-, Illustrator- ja Inkscape-viennit tekevät, saat juuri sen koon, oli tiedoston oma koordinaattiruudukko kuinka tiheä tahansa; tiedosto ilman tällaista kokoa luetaan niin, että yksi yksikkö on yksi millimetri.
 Valitse {{ui:sketch.importSvgConstruction}} tuodaksesi kaikki viivat apuviivoina yhdellä kertaa, valmiina pyyhkäisypoluksi.
 => Tuodut viivat jäävät valituiksi, jotta voit siirtää, skaalata tai sijoittaa ne heti, ja [[Ctrl]]+[[Z]] kumoaa koko tuonnin yhdellä askeleella.
 :::

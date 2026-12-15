@@ -90,7 +90,7 @@ Di bahagian bawah menu, {{ui:sketch.polygonSides}} menetapkan bilangan sisi poli
 :::
 
 ::: {{ui:sketch.importSvg}}
-Bawa fail SVG terus ke dalam lakaran sebagai garis dan lengkung Bézier daripada kumpulan {{ui:sketch.group.draw}} — garis luar tertutup dan garisan terbuka kedua-duanya disokong, mengikut saiz dalam fail.
+Bawa fail SVG terus ke dalam lakaran sebagai garis dan lengkung Bézier daripada kumpulan {{ui:sketch.group.draw}} — garis luar tertutup dan garisan terbuka kedua-duanya disokong, mengikut saiz dalam fail. Jika fail menyatakan saiz halamannya dalam milimeter, sentimeter, inci atau mata (`width="14.9906mm"`), seperti eksport daripada CorelDRAW, Illustrator atau Inkscape, itulah saiz yang anda dapat, walau sehalus mana pun grid koordinat fail itu sendiri; fail tanpa saiz sedemikian dibaca dengan satu unit sebagai satu milimeter.
 Pilih {{ui:sketch.importSvgConstruction}} untuk mengimport semua garis sebagai garis binaan dalam satu langkah, sedia digunakan sebagai laluan sapuan.
 => Garis yang diimport kekal dipilih supaya anda boleh mengalih, menskala atau meletakkannya serta-merta, dan [[Ctrl]]+[[Z]] membatalkan keseluruhan import dalam satu langkah.
 :::

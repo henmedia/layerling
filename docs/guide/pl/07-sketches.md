@@ -88,7 +88,7 @@ Na dole menu {{ui:sketch.polygonSides}} ustawia liczbę boków wielokąta i rami
 :::
 
 ::: {{ui:sketch.importSvg}}
-Wczytaj plik SVG bezpośrednio do szkicu jako linie i krzywe Béziera z grupy {{ui:sketch.group.draw}} — działają zarówno zamknięte kontury, jak i otwarte linie, w rozmiarze zapisanym w pliku.
+Wczytaj plik SVG bezpośrednio do szkicu jako linie i krzywe Béziera z grupy {{ui:sketch.group.draw}} — działają zarówno zamknięte kontury, jak i otwarte linie, w rozmiarze zapisanym w pliku. Jeśli plik podaje rozmiar strony w milimetrach, centymetrach, calach lub punktach (`width="14.9906mm"`), jak robią to eksporty z CorelDRAW, Illustratora czy Inkscape'a, dostajesz dokładnie ten rozmiar, bez względu na to, jak gęsta jest własna siatka współrzędnych pliku; plik bez takiego rozmiaru jest czytany tak, że jedna jednostka to jeden milimetr.
 Wybierz {{ui:sketch.importSvgConstruction}}, aby zaimportować wszystkie linie od razu jako linie konstrukcyjne w jednym kroku, gotowe jako ścieżka przeciągnięcia.
 => Zaimportowane linie pozostają zaznaczone, więc możesz je od razu przesunąć, przeskalować lub ustawić, a [[Ctrl]]+[[Z]] cofa cały import w jednym kroku.
 :::

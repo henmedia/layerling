@@ -90,7 +90,7 @@ Onderaan het menu stelt {{ui:sketch.polygonSides}} het aantal zijden van de veel
 :::
 
 ::: {{ui:sketch.importSvg}}
-Haal een SVG-bestand rechtstreeks vanuit de groep {{ui:sketch.group.draw}} als lijnen en Bézierkrommen de schets in — zowel gesloten omtrekken als open lijnen werken, op de maat uit het bestand.
+Haal een SVG-bestand rechtstreeks vanuit de groep {{ui:sketch.group.draw}} als lijnen en Bézierkrommen de schets in — zowel gesloten omtrekken als open lijnen werken, op de maat uit het bestand. Geeft het bestand zijn paginagrootte in millimeters, centimeters, inches of punten (`width="14.9906mm"`), zoals exports uit CorelDRAW, Illustrator of Inkscape doen, dan krijg je precies die grootte, hoe fijn het eigen coördinatenraster van het bestand ook is; een bestand zonder zo'n grootte wordt gelezen met één eenheid als één millimeter.
 Kies {{ui:sketch.importSvgConstruction}} om alle geïmporteerde lijnen in één stap als hulplijnen binnen te halen, meteen klaar als pad om langs te trekken.
 => De geïmporteerde lijnen blijven geselecteerd zodat je ze direct kunt verplaatsen, schalen of neerzetten, en [[Ctrl]]+[[Z]] maakt de hele import in één stap ongedaan.
 :::

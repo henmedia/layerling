@@ -90,7 +90,7 @@ In fondo al menu, {{ui:sketch.polygonSides}} imposta il numero di lati del polig
 :::
 
 ::: {{ui:sketch.importSvg}}
-Porta un file SVG direttamente nello schizzo come linee e curve di Bézier dal gruppo {{ui:sketch.group.draw}} — funzionano sia i contorni chiusi sia i tratti aperti, nella dimensione indicata dal file.
+Porta un file SVG direttamente nello schizzo come linee e curve di Bézier dal gruppo {{ui:sketch.group.draw}} — funzionano sia i contorni chiusi sia i tratti aperti, nella dimensione indicata dal file. Se il file indica la dimensione della pagina in millimetri, centimetri, pollici o punti (`width="14.9906mm"`), come fanno le esportazioni di CorelDRAW, Illustrator o Inkscape, ottieni proprio quella dimensione, per quanto fine sia la griglia di coordinate del file; un file senza tale dimensione viene letto con un'unità pari a un millimetro.
 Scegli {{ui:sketch.importSvgConstruction}} per importare tutte le linee come linee di costruzione in un solo passaggio, pronte come percorso di sweep.
 => Le linee importate restano selezionate così puoi spostarle, scalarle o posizionarle subito, e [[Ctrl]]+[[Z]] annulla l’intera importazione in un solo passaggio.
 :::

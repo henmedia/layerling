@@ -90,7 +90,7 @@ A menü alján az {{ui:sketch.polygonSides}} a sokszög oldalainak és a csillag
 :::
 
 ::: {{ui:sketch.importSvg}}
-Hozz be egy SVG-fájlt közvetlenül a vázlatba vonalakként és Bézier-görbékként a {{ui:sketch.group.draw}} csoportból – zárt körvonalak és nyitott vonalak egyaránt működnek, a fájlban megadott méretben.
+Hozz be egy SVG-fájlt közvetlenül a vázlatba vonalakként és Bézier-görbékként a {{ui:sketch.group.draw}} csoportból – zárt körvonalak és nyitott vonalak egyaránt működnek, a fájlban megadott méretben. Ha a fájl milliméterben, centiméterben, hüvelykben vagy pontban adja meg az oldalméretét (`width="14.9906mm"`), ahogy a CorelDRAW, az Illustrator és az Inkscape exportjai teszik, pontosan ezt a méretet kapod, bármilyen finom is a fájl saját koordinátarácsa; az ilyen méret nélküli fájlban egy egység egy milliméternek számít.
 Válaszd a {{ui:sketch.importSvgConstruction}} lehetőséget, ha az összes importált vonalat egy lépésben segédvonalként szeretnéd behozni, készen a pálya menti húzáshoz.
 => Az importált vonalak kijelölve maradnak, így azonnal mozgathatod, méretezheted vagy elhelyezheted őket, és a [[Ctrl]]+[[Z]] egyetlen lépésben visszavonja az egész importálást.
 :::

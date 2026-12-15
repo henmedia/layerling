@@ -90,7 +90,7 @@ Na parte inferior do menu, {{ui:sketch.polygonSides}} define o número de lados 
 :::
 
 ::: {{ui:sketch.importSvg}}
-Traga um arquivo SVG direto para o esboço como linhas e curvas de Bézier pelo grupo {{ui:sketch.group.draw}} — funcionam tanto contornos fechados quanto traços abertos, no tamanho definido no arquivo.
+Traga um arquivo SVG direto para o esboço como linhas e curvas de Bézier pelo grupo {{ui:sketch.group.draw}} — funcionam tanto contornos fechados quanto traços abertos, no tamanho definido no arquivo. Se o arquivo informa o tamanho da página em milímetros, centímetros, polegadas ou pontos (`width="14.9906mm"`), como fazem as exportações do CorelDRAW, Illustrator ou Inkscape, é esse o tamanho que você recebe, por mais fina que seja a grade de coordenadas do próprio arquivo; um arquivo sem esse tamanho é lido com uma unidade como um milímetro.
 Escolha {{ui:sketch.importSvgConstruction}} para importar todas as linhas como linhas de construção em uma única etapa, prontas para usar como caminho de varredura.
 => As linhas importadas continuam selecionadas para você mover, redimensionar ou posicionar na hora, e [[Ctrl]]+[[Z]] desfaz toda a importação em um só passo.
 :::

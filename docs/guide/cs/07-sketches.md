@@ -90,7 +90,7 @@ Dole v nabídce {{ui:sketch.polygonSides}} nastavuje počet stran mnohoúhelník
 :::
 
 ::: {{ui:sketch.importSvg}}
-Vložte soubor SVG přímo do náčrtu jako čáry a Bézierovy křivky ze skupiny {{ui:sketch.group.draw}} – fungují uzavřené obrysy i otevřené čáry ve velikosti ze souboru.
+Vložte soubor SVG přímo do náčrtu jako čáry a Bézierovy křivky ze skupiny {{ui:sketch.group.draw}} – fungují uzavřené obrysy i otevřené čáry ve velikosti ze souboru. Pokud soubor uvádí velikost stránky v milimetrech, centimetrech, palcích nebo bodech (`width="14.9906mm"`), jak to dělají exporty z CorelDRAW, Illustratoru nebo Inkscapu, dostanete právě tuto velikost, ať je vlastní souřadnicová mřížka souboru jakkoli jemná; soubor bez takové velikosti se čte tak, že jedna jednotka je jeden milimetr.
 Zvolte {{ui:sketch.importSvgConstruction}}, pokud chcete všechny importované čáry vložit v jednom kroku jako konstrukční čáry, připravené jako dráha pro tažení.
 => Importované čáry zůstanou vybrané, takže je můžete hned posunout, změnit velikost nebo umístit, a [[Ctrl]]+[[Z]] vrátí celý import v jednom kroku.
 :::

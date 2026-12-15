@@ -90,7 +90,7 @@ Menünün alt kısmındaki {{ui:sketch.polygonSides}} çokgenin kenar sayısın�
 :::
 
 ::: {{ui:sketch.importSvg}}
-{{ui:sketch.group.draw}} grubundan bir SVG dosyasını doğrudan çizgiler ve Bézier eğrileri olarak çizime aktar; hem kapalı konturlar hem de açık çizgiler dosyadaki boyutuyla gelir.
+{{ui:sketch.group.draw}} grubundan bir SVG dosyasını doğrudan çizgiler ve Bézier eğrileri olarak çizime aktar; hem kapalı konturlar hem de açık çizgiler dosyadaki boyutuyla gelir. Dosya sayfa boyutunu milimetre, santimetre, inç veya punto olarak belirtiyorsa (`width="14.9906mm"`), CorelDRAW, Illustrator veya Inkscape dışa aktarımlarının yaptığı gibi, dosyanın kendi koordinat ızgarası ne kadar ince olursa olsun tam bu boyutu alırsınız; böyle bir boyutu olmayan dosya bir birim bir milimetre olarak okunur.
 Tüm aktarılan çizgileri tek adımda yardımcı çizgi olarak almak ve süpürme yolu olarak kullanmak için {{ui:sketch.importSvgConstruction}} seçeneğini kullan.
 => Aktarılan çizgiler seçili kalır, böylece hemen taşıyabilir, ölçekleyebilir veya yerleştirebilirsin; [[Ctrl]]+[[Z]] tüm aktarımı tek adımda geri alır.
 :::

@@ -90,7 +90,7 @@ Nederst i menyen angir {{ui:sketch.polygonSides}} antall sider på polygonet og 
 :::
 
 ::: {{ui:sketch.importSvg}}
-Hent en SVG-fil rett inn i skissen som linjer og Bézier-kurver fra gruppen {{ui:sketch.group.draw}} – både lukkede omriss og åpne linjer fungerer, i størrelsen fra filen.
+Hent en SVG-fil rett inn i skissen som linjer og Bézier-kurver fra gruppen {{ui:sketch.group.draw}} – både lukkede omriss og åpne linjer fungerer, i størrelsen fra filen. Oppgir filen sidestørrelsen i millimeter, centimeter, tommer eller punkter (`width="14.9906mm"`), slik eksporter fra CorelDRAW, Illustrator eller Inkscape gjør, er det størrelsen du får, uansett hvor fint filens eget koordinatnett er; en fil uten en slik størrelse leses med én enhet som én millimeter.
 Velg {{ui:sketch.importSvgConstruction}} for å hente alle importerte linjer inn som hjelpelinjer i ett steg, klar som bane for sveip.
 => De importerte linjene forblir valgt slik at du kan flytte, skalere eller plassere dem med en gang, og [[Ctrl]]+[[Z]] angrer hele importen i ett steg.
 :::

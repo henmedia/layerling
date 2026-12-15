@@ -90,7 +90,7 @@ Nederst i menuen sætter {{ui:sketch.polygonSides}} antallet af sider på polygo
 :::
 
 ::: {{ui:sketch.importSvg}}
-Hent en SVG-fil direkte ind i skitsen som linjer og Bézier-kurver fra gruppen {{ui:sketch.group.draw}} – både lukkede omrids og åbne strøg virker, i størrelsen fra filen.
+Hent en SVG-fil direkte ind i skitsen som linjer og Bézier-kurver fra gruppen {{ui:sketch.group.draw}} – både lukkede omrids og åbne strøg virker, i størrelsen fra filen. Angiver filen sin sidestørrelse i millimeter, centimeter, tommer eller punkter (`width="14.9906mm"`), som eksporter fra CorelDRAW, Illustrator eller Inkscape gør, er det den størrelse, du får, uanset hvor fint filens eget koordinatnet er; en fil uden en sådan størrelse læses med én enhed som én millimeter.
 Vælg {{ui:sketch.importSvgConstruction}} for at hente alle importerede linjer ind som konstruktionslinjer i ét trin, klar til brug som sti til træk langs sti.
 => De importerede linjer forbliver valgt, så du kan flytte, skalere eller placere dem med det samme, og [[Ctrl]]+[[Z]] fortryder hele importen i ét trin.
 :::

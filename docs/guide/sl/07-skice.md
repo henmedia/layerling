@@ -90,7 +90,7 @@ Spodaj v meniju {{ui:sketch.polygonSides}} nastavi število stranic večkotnika 
 :::
 
 ::: {{ui:sketch.importSvg}}
-Uvozi datoteko SVG neposredno v skico kot črte in Bézierjeve krivulje iz skupine {{ui:sketch.group.draw}} – delujejo tako zaprti obrisi kot odprte črte, v velikosti iz datoteke.
+Uvozi datoteko SVG neposredno v skico kot črte in Bézierjeve krivulje iz skupine {{ui:sketch.group.draw}} – delujejo tako zaprti obrisi kot odprte črte, v velikosti iz datoteke. Če datoteka navaja velikost strani v milimetrih, centimetrih, palcih ali točkah (`width="14.9906mm"`), kot to počnejo izvozi iz CorelDRAW, Illustratorja ali Inkscapa, dobiš točno to velikost, ne glede na to, kako gosta je lastna koordinatna mreža datoteke; datoteka brez take velikosti se prebere tako, da je ena enota en milimeter.
 Izberi {{ui:sketch.importSvgConstruction}}, da vse uvožene črte v enem koraku vstaviš kot pomožne črte, pripravljene kot pot za vlečenje po poti.
 => Uvožene črte ostanejo izbrane, da jih lahko takoj premakneš, povečaš ali postaviš, [[Ctrl]]+[[Z]] pa v enem koraku razveljavi celoten uvoz.
 :::

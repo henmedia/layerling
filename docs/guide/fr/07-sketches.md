@@ -90,7 +90,7 @@ Au bas du menu, {{ui:sketch.polygonSides}} définit le nombre de côtés du poly
 :::
 
 ::: {{ui:sketch.importSvg}}
-Importez un fichier SVG directement dans l'esquisse sous forme de lignes et de courbes de Bézier depuis le groupe {{ui:sketch.group.draw}} — les contours fermés comme les tracés ouverts fonctionnent, à la taille indiquée dans le fichier.
+Importez un fichier SVG directement dans l'esquisse sous forme de lignes et de courbes de Bézier depuis le groupe {{ui:sketch.group.draw}} — les contours fermés comme les tracés ouverts fonctionnent, à la taille indiquée dans le fichier. Si le fichier indique la taille de sa page en millimètres, centimètres, pouces ou points (`width="14.9906mm"`), comme le font les exports de CorelDRAW, Illustrator ou Inkscape, c'est cette taille que vous obtenez, quelle que soit la finesse de la grille de coordonnées du fichier ; un fichier sans une telle taille est lu avec une unité pour un millimètre.
 Choisissez {{ui:sketch.importSvgConstruction}} pour importer toutes les lignes en lignes de construction en une seule étape, prêtes à servir de chemin de balayage.
 => Les lignes importées restent sélectionnées afin que vous puissiez les déplacer, les redimensionner ou les placer aussitôt, et [[Ctrl]]+[[Z]] annule toute l'importation en une étape.
 :::
