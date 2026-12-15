@@ -18,6 +18,23 @@
   },
   {
     "topic": {
+      "en": "Gridfinity",
+      "de": "Gridfinity"
+    },
+    "title": {
+      "en": "Gridfinity: a label in a bin's outside wall",
+      "de": "Gridfinity: ein Etikett außen in der Wand eines Behälters"
+    },
+    "body": {
+      "en": "Switch on Wall label at the front, or at the back, on the left or on the right: the bin gets a pocket in the outside of that wall for a label printed apart, readable from the front also when bins stand stacked on a storage shelf. Slide the label in from above; on stacked bins, lift the bin above to change the label.\n\nThe wall's Text goes on the label, and Add labels lays it out ready to print. The bin keeps its size on the grid and prints without supports.",
+      "de": "Schalte „Wandetikett vorne“ ein (oder hinten, links, rechts): Der Behälter bekommt außen in dieser Wand eine Tasche für ein getrennt gedrucktes Etikett, das sich von vorne lesen lässt, auch wenn Behälter gestapelt im Regal stehen. Schieb das Etikett von oben hinein; bei gestapelten Behältern hebst du den oberen ab, um das Etikett zu wechseln.\n\nDer „Text“ der Wand kommt auf das Etikett, und „Etiketten anlegen“ legt es druckfertig an. Der Behälter behält seine Größe im Raster und lässt sich ohne Stützen drucken."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
+  },
+  {
+    "topic": {
       "en": "Arranging",
       "de": "Anordnen"
     },

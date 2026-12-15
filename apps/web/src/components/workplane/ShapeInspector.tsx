@@ -463,6 +463,7 @@ import {
   DEFAULT_GRIDFINITY_LABEL_CORNER_SIZE,
   GRIDFINITY_BASEPLATE_RADIUS,
   GRIDFINITY_BIN_RADIUS,
+  GRIDFINITY_LABEL_OUTSIDE_KEYS,
   GRIDFINITY_LABEL_TEXT_KEYS,
   GRIDFINITY_LABEL_WALL_KEYS,
   GRIDFINITY_OPEN_WALL_KEYS,
@@ -527,7 +528,10 @@ import {
   gridfinityLabelFits,
   gridfinityLabelShelvesSet,
   gridfinityLabelLength,
+  gridfinityLabelOutsideSlot,
   gridfinityLabelLimits,
+  gridfinityLabelOutsidePieces,
+  gridfinityLabelOutsideStates,
   gridfinityLabelMaxCornerSize,
   gridfinityLabelMaxWidth,
   gridfinityLabelTextPlaces,
@@ -4129,8 +4133,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       // where they come back at 3 units.
       const atThree = plan.count.y < MIN_GRIDFINITY_LABEL_HEIGHT_UNITS ? { ...shape, ...gridfinityShapePatch({ ...shape, depth }, { y: MIN_GRIDFINITY_LABEL_HEIGHT_UNITS }) } : null;
       const shelvesTooLow = atThree !== null && gridfinityLabelFits(atThree) && gridfinityLabelShelvesSet(atThree);
+      // Wall labels (Discussion #2509) go with the shelves under 3 units, as their rows do.
+      const wallsTooLow = atThree !== null && gridfinityLabelOutsidePieces(atThree) !== null;
       properties.push(
-        { id: "gridfinityUnitsY", label: t("prop.gridfinityUnitsY"), value: plan.count.y, min: MIN_GRIDFINITY_UNITS, max: MAX_GRIDFINITY_HEIGHT_UNITS, step: 1, hint: shelvesTooLow ? t("gridfinity.labelHeightHint") : undefined, showHint: true, onChange: (value) => apply({ y: Math.round(value) }) },
+        { id: "gridfinityUnitsY", label: t("prop.gridfinityUnitsY"), value: plan.count.y, min: MIN_GRIDFINITY_UNITS, max: MAX_GRIDFINITY_HEIGHT_UNITS, step: 1, hint: wallsTooLow ? t("gridfinity.labelOutsideHeightHint") : shelvesTooLow ? t("gridfinity.labelHeightHint") : undefined, showHint: true, onChange: (value) => apply({ y: Math.round(value) }) },
         { type: "toggle", id: "gridfinityLip", label: t("prop.gridfinityLip"), value: plan.lip, onChange: (value) => apply({ lip: value }) },
         ...(plan.lip && !plan.filled ? [lipChamfer()] : []),
         { type: "toggle", id: "gridfinityMagnets", label: t("prop.gridfinityMagnets"), value: plan.magnets, onChange: (value) => onUpdate({ gridfinityMagnets: value }) },
@@ -4236,17 +4242,20 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       }
     }
     const compartments = gridfinityCompartments(fields);
-    if (gridfinityLabelFits(fields)) {
+    // Wall labels (Discussion #2509) do not need the room inside that label shelves do.
+    const shelvesFit = gridfinityLabelFits(fields);
+    if (shelvesFit || plan.type === "bin") {
       // Label shelves (#455): each wall's switch with its own width, length and position under it, then the corners they share.
       // A bin with dividers has a label in each compartment instead (#554), set in the compartments card; the corners stay here.
       const walls = [
-        { wall: "back", label: "prop.gridfinityLabelBack" },
-        { wall: "front", label: "prop.gridfinityLabelFront" },
-        { wall: "left", label: "prop.gridfinityLabelLeft" },
-        { wall: "right", label: "prop.gridfinityLabelRight" },
+        { wall: "back", label: "prop.gridfinityLabelBack", outside: "prop.gridfinityLabelOutsideBack" },
+        { wall: "front", label: "prop.gridfinityLabelFront", outside: "prop.gridfinityLabelOutsideFront" },
+        { wall: "left", label: "prop.gridfinityLabelLeft", outside: "prop.gridfinityLabelOutsideLeft" },
+        { wall: "right", label: "prop.gridfinityLabelRight", outside: "prop.gridfinityLabelOutsideRight" },
       ] as const;
+      const swapLabels = gridfinitySwapLabels(fields);
       walls.forEach(({ wall, label }) => {
-        if (compartments || switched[wall]) return;
+        if (!shelvesFit || compartments || switched[wall]) return;
         const keys = GRIDFINITY_LABEL_WALL_KEYS[wall];
         const { on } = keys;
         properties.push({ type: "toggle", id: on, label: t(label), value: shape[on] === true, onChange: (value) => onUpdate({ [on]: value }) });
@@ -4264,10 +4273,9 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           properties.push({ id: keys.offset, label: t("prop.gridfinityLabelOffset"), value: clamp(shape[keys.offset] ?? 0, -limits.offset, limits.offset), min: -limits.offset, max: limits.offset, step: 1, onChange: (value) => onUpdate({ [keys.offset]: value }) });
         }
         // The letters raised on the shelf (#1308).
-        properties.push(gridfinityLabelTextProperty(fields, wall, shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]], (text) => onUpdate({ [GRIDFINITY_LABEL_TEXT_KEYS[wall]]: text })));
+        properties.push(gridfinityLabelTextProperty(fields, wall, shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]], (text) => onUpdate({ [GRIDFINITY_LABEL_TEXT_KEYS[wall]]: text }), swapLabels));
       });
-      const swapLabels = gridfinitySwapLabels(fields);
-      if (gridfinityLabelShelvesSet(fields)) {
+      if (shelvesFit && gridfinityLabelShelvesSet(fields)) {
         // Square stands for a corner size of 0 (Discussion #2509): the size is offered for round and chamfered corners only, from
         // 0.5 mm or a smaller one already set, and there are no corner rows where the bin leaves them no room.
         const maxCorner = gridfinityLabelMaxCornerSize(plan);
@@ -4287,9 +4295,20 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         }
         properties.push(
           // Swappable labels (Discussion #2509): a slot in every shelf with room, for a label printed apart.
-          { type: "toggle", id: "gridfinityLabelSwap", label: t("prop.gridfinityLabelSwap"), value: shape.gridfinityLabelSwap === true, hint: shape.gridfinityLabelSwap === true && swapLabels.length === 0 ? t("gridfinity.labelSwapNoneHint") : undefined, showHint: true, onChange: (value) => onUpdate({ gridfinityLabelSwap: value }) },
+          { type: "toggle", id: "gridfinityLabelSwap", label: t("prop.gridfinityLabelSwap"), value: shape.gridfinityLabelSwap === true, hint: shape.gridfinityLabelSwap === true && swapLabels.every(({ shelf }) => gridfinityLabelOutsideSlot(shelf)) ? t("gridfinity.labelSwapNoneHint") : undefined, showHint: true, onChange: (value) => onUpdate({ gridfinityLabelSwap: value }) },
         );
       }
+      // Wall labels (Discussion #2509), in the shelves' order: each wall's switch with a note where it is set but not built,
+      // and the wall's text under it, which goes on the label.
+      const outsideStates = gridfinityLabelOutsideStates(fields, plan);
+      walls.forEach(({ wall, outside }) => {
+        const state = outsideStates[wall];
+        if (state === "unfit") return;
+        const key = GRIDFINITY_LABEL_OUTSIDE_KEYS[wall];
+        const hint = state === "shelf" ? t("gridfinity.labelOutsideShelfHint") : state === "noRoom" ? t("gridfinity.labelOutsideRoomHint") : undefined;
+        properties.push({ type: "toggle", id: key, label: t(outside), value: shape[key] === "wall", hint, showHint: true, onChange: (value) => onUpdate({ [key]: value ? "wall" : undefined }) });
+        if (state === "built") properties.push(gridfinityLabelTextProperty(fields, { outside: wall }, shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]], (text) => onUpdate({ [GRIDFINITY_LABEL_TEXT_KEYS[wall]]: text }), swapLabels));
+      });
       // One font for the letters on every shelf of the bin (#1308), once a shelf that is built has a text: the text's own list.
       // Swappable labels carry their shelf's letters (Discussion #2509), set here all the same.
       const shelfLetters = gridfinityLabelTextPlaces(fields);
@@ -7854,15 +7873,16 @@ function textFontProperty(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate)
 
 /**
  * The text raised on a Gridfinity shelf (#1308), the wall's or a compartment's, at most 24 characters; empty is none.
- * A note under it says when its letters would come out under 3 mm and are left out.
+ * A label in a wall's outside (Discussion #2509) takes its wall's text. A note under it says when its letters would come
+ * out under 3 mm and are left out.
  */
-function gridfinityLabelTextProperty(fields: GridfinityShapeFields, shelf: GridfinityLabelTextPlace["shelf"], value: string | undefined, onChange: (text: string | undefined) => void): ShapePropertyConfig {
+function gridfinityLabelTextProperty(fields: GridfinityShapeFields, shelf: GridfinityLabelTextPlace["shelf"], value: string | undefined, onChange: (text: string | undefined) => void, labels?: ReturnType<typeof gridfinitySwapLabels>): ShapePropertyConfig {
   return {
     type: "text",
-    id: typeof shelf === "string" ? GRIDFINITY_LABEL_TEXT_KEYS[shelf] : "gridfinityCompartmentLabelText",
+    id: typeof shelf === "string" ? GRIDFINITY_LABEL_TEXT_KEYS[shelf] : gridfinityLabelOutsideSlot(shelf) ? GRIDFINITY_LABEL_TEXT_KEYS[shelf.outside] : "gridfinityCompartmentLabelText",
     label: t("prop.text"),
     value: value ?? "",
-    hint: gridfinityLabelTextLeftOut(fields, shelf) ? t(gridfinityShelfSwapLabel(fields, shelf) ? "gridfinity.labelSwapTextTooSmallHint" : "gridfinity.labelTextTooSmallHint") : undefined,
+    hint: gridfinityLabelTextLeftOut(fields, shelf, labels) ? t(gridfinityLabelOutsideSlot(shelf) ? "gridfinity.labelOutsideTextTooSmallHint" : gridfinityShelfSwapLabel(fields, shelf, labels) ? "gridfinity.labelSwapTextTooSmallHint" : "gridfinity.labelTextTooSmallHint") : undefined,
     showHint: true,
     onChange: (text) => onChange(text.slice(0, MAX_GRIDFINITY_LABEL_TEXT_LENGTH) || undefined),
   };
@@ -8547,8 +8567,13 @@ export function ShapeInspector({
     [positionFrom, positionOpen, shape, tiltedForUnderside],
   );
   const undersideBelow = positionBox && tiltedForUnderside ? undersideOffsetFromBox(shape, positionBox) : 0;
-  // Whether the bin has a slot for a swappable label (Discussion #2509), for the hint and Add labels: worked out once per change of the shape.
-  const swapLabelled = useMemo(() => shape.kind === "gridfinity" && gridfinitySwapLabels({ ...shape, depth: shapeDepth(shape) }).length > 0, [shape]);
+  // Which slots the bin's labels go into (Discussion #2509), slots in its shelves or pockets in its walls' outsides, for the
+  // hints and Add labels: worked out once per change of the shape.
+  const slotKinds = useMemo(() => {
+    const labels = shape.kind === "gridfinity" ? gridfinitySwapLabels({ ...shape, depth: shapeDepth(shape) }) : [];
+    const outside = labels.filter(({ shelf }) => gridfinityLabelOutsideSlot(shelf)).length;
+    return { shelves: labels.length > outside, walls: outside > 0 };
+  }, [shape]);
   const plateOffsetX = useMemo(() => plateOffsetOfShape(workspace, shape), [shape, workspace]);
   const plateOffsetZ = useMemo(() => plateOffsetZOfShape(workspace, shape), [shape, workspace]);
   const reachX = workspace.width * 1.5;
@@ -9274,9 +9299,10 @@ export function ShapeInspector({
             {shape.kind === "gridfinity" && gridfinityPlan({ ...shape, depth: shapeDepth(shape) }).clipNotches ? (
               <p className="cylinder-wrap-hint">{t("gridfinity.clipNotchesHint")}</p>
             ) : null}
-            {swapLabelled ? (
+            {slotKinds.shelves || slotKinds.walls ? (
               <>
-                <p className="cylinder-wrap-hint">{t("gridfinity.labelSwapHint")}</p>
+                {slotKinds.shelves ? <p className="cylinder-wrap-hint">{t("gridfinity.labelSwapHint")}</p> : null}
+                {slotKinds.walls ? <p className="cylinder-wrap-hint">{t("gridfinity.labelOutsideHint")}</p> : null}
                 {onGridfinityLabels ? (
                   <button className="inspector-action-button" type="button" disabled={frozen} onClick={onGridfinityLabels}>
                     <Plus size={17} strokeWidth={2.5} />

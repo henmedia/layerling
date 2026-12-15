@@ -6,7 +6,7 @@ import type { ScrewBossFields } from "@/lib/screwBoss";
 import type { SnapFitFields } from "@/lib/snapFit";
 import type { RibFields } from "@/lib/rib";
 import type { PipeClampFields } from "@/lib/pipeClamp";
-import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, ShellEdges, ShellOpenings } from "@/types/layerling";
+import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityLabelOutside, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, ShellEdges, ShellOpenings } from "@/types/layerling";
 
 export type CadModifierKind = "chamfer" | "chamfillet" | "fillet" | "shell" | "deleteFace" | "offset";
 
@@ -450,6 +450,10 @@ export type CadModifierGridfinityPart = {
   gridfinityLabelCorner?: GridfinityLabelCorner;
   gridfinityLabelCornerSize?: number;
   gridfinityLabelSwap?: boolean;
+  gridfinityLabelOutsideBack?: GridfinityLabelOutside;
+  gridfinityLabelOutsideFront?: GridfinityLabelOutside;
+  gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
+  gridfinityLabelOutsideRight?: GridfinityLabelOutside;
   gridfinityLabelBackText?: string;
   gridfinityLabelFrontText?: string;
   gridfinityLabelLeftText?: string;

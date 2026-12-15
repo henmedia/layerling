@@ -5,7 +5,7 @@ import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHan
 import { weldFlatScaled } from "@/lib/gridWeld";
 import { segmentSegmentDistance } from "@/lib/holePattern";
 import { findSketchOutlineIntersection } from "@/lib/sketchProfileValidation";
-import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, SketchProfile, WorkplaneShape } from "@/types/layerling";
+import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityLabelOutside, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 export { MIN_GRIDFINITY_LABEL_TEXT_SIZE, GRIDFINITY_LABEL_FONTS } from "@/lib/shapeSettingLimits";
 
@@ -527,6 +527,11 @@ export type GridfinityShapeFields = Pick<WorkplaneShape, "width" | "height"> & {
   gridfinityLabelCornerSize?: number;
   /** Swappable labels (Discussion #2509): every shelf with room takes a slot for a label printed apart. */
   gridfinityLabelSwap?: boolean;
+  /** Wall labels (Discussion #2509): a pocket in the outside of a wall for a label printed apart. */
+  gridfinityLabelOutsideBack?: GridfinityLabelOutside;
+  gridfinityLabelOutsideFront?: GridfinityLabelOutside;
+  gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
+  gridfinityLabelOutsideRight?: GridfinityLabelOutside;
   gridfinityLabelBackText?: string;
   gridfinityLabelFrontText?: string;
   gridfinityLabelLeftText?: string;
@@ -2968,6 +2973,149 @@ export function gridfinitySwapLabelProfile(length: number): SketchProfile {
   };
 }
 
+/** Each wall's label on its outside (Discussion #2509): "wall" puts it in a pocket in the wall. */
+export const GRIDFINITY_LABEL_OUTSIDE_KEYS = { back: "gridfinityLabelOutsideBack", front: "gridfinityLabelOutsideFront", left: "gridfinityLabelOutsideLeft", right: "gridfinityLabelOutsideRight" } as const;
+/** A wall label: this long where the wall has room, the same on every bin that has it, and this high. */
+const LABEL_OUTSIDE_LENGTH = 30;
+const LABEL_OUTSIDE_WIDTH = 17;
+/** How far its top stands over the wall's top, to take hold of it by; a bin stacked on this one keeps its foot clear of it. */
+const LABEL_OUTSIDE_RISE = 2;
+/** The wall behind the pocket: the pocket's depth and the thinnest wall behind it, as thick as the stacking lip's support at the wall's top. */
+const LABEL_OUTSIDE_WALL = LABEL_SWAP_FLOOR + MIN_GRIDFINITY_WALL_THICKNESS;
+/** The pad's underside runs back down to the wall this much across for each millimetre down: 40 degrees from the vertical. */
+const LABEL_OUTSIDE_SLOPE = Math.tan((40 * Math.PI) / 180);
+/** How far the pad reaches into the wall, so none of its faces lies on the wall's inner face. */
+const LABEL_OUTSIDE_INTO = 0.3;
+/** The thinnest pad built: a scoop on the wall, or a shelf on the next, can fill all of a thinner one but a sliver. */
+const LABEL_OUTSIDE_PAD_MIN = 0.1;
+/** The least room behind the pocket a pad is built in (mm³), under a floor raised close to the wall's top. */
+const LABEL_OUTSIDE_PAD_MIN_VOLUME = 2;
+/** Closer than this to the floor, the pad's underside meets it in a corner rather than leaving an edge that short. */
+const LABEL_OUTSIDE_PAD_SNAP = 0.01;
+
+/**
+ * A pocket in a bin's outside wall for a label printed apart (Discussion #2509), slid in from above: its ends along the
+ * wall as OVERHANG_SIDE_FRAME runs along it, the label standing in it on its floor at `bottom`, and what is cut and added.
+ * The cut is the swappable label's slot stood up (gridfinityLabelSlotCuts): an outline in the shape's x and z, pushed up
+ * from `bottom` to `above`, under a lip at each end and open between them. Where the bin has the lip it is cut away over
+ * the pocket from the wall's top (`notch`), so the label goes in from above. Behind the pocket a pad inside the wall makes
+ * it LABEL_OUTSIDE_WALL thick: a section (u out from the middle, y up) pushed along the wall, null where it is already.
+ */
+export type GridfinityLabelPocket = {
+  wall: GridfinityWall;
+  from: number;
+  to: number;
+  label: { length: number; width: number };
+  bottom: number;
+  above: number;
+  outline: FlatPoint[];
+  notch: { outline: FlatPoint[]; from: number } | null;
+  pad: { section: Array<[u: number, y: number]>; along: [number, number] } | null;
+};
+
+/**
+ * Whether a wall's label on its outside is built, set on a wall that has a label shelf, set without the room, or not set;
+ * "unfit" on a wall that cannot take one at all, which shows no switch for it.
+ */
+type GridfinityLabelOutsideState = "built" | "shelf" | "noRoom" | "off" | "unfit";
+
+/** Whether a label's slot is the pocket in a wall's outside (Discussion #2509). */
+export function gridfinityLabelOutsideSlot(shelf: GridfinityLabelTextPlace["shelf"]): shelf is { outside: GridfinityWall } {
+  return typeof shelf !== "string" && "outside" in shelf;
+}
+
+/** Whether any wall of a bin is set to take a label on its outside, from the settings only. */
+export function gridfinityLabelOutsideSet(shape: GridfinityShapeFields) {
+  return LABEL_WALLS.some((wall) => shape[GRIDFINITY_LABEL_OUTSIDE_KEYS[wall]] === "wall");
+}
+
+/**
+ * The walls label shelves are built against, its compartments' included: a compartment's shelf that faces a divider is
+ * not against a wall.
+ */
+function labelShelfWalls(compartments: GridfinityCompartmentPieces | null, pieces: GridfinityLabelPieces | null): ReadonlySet<GridfinityWall> {
+  const shelves = compartments
+    ? compartments.cells.flatMap((cell) => {
+        const wall = cell.labels?.shelves[0].profile.wall;
+        return wall && cell.onWall[wall] ? [wall] : [];
+      })
+    : (pieces?.shelves.map((shelf) => shelf.profile.wall) ?? []);
+  return new Set(shelves);
+}
+
+/** The walls a bin's label shelves are built against, worked out from the bin. */
+function shelfWallsOf(shape: GridfinityShapeFields) {
+  const compartments = gridfinityCompartmentPieces(shape);
+  return labelShelfWalls(compartments, compartments ? null : gridfinityLabelPieces(shape));
+}
+
+/**
+ * A wall's pocket, or why it has none: "unfit" where the wall cannot take one at all. It has to be a bin's wall on its
+ * own outline, 3 units high as for label shelves, not switched open and without an overhang, and not a solid bin's or
+ * one filled to the lip's top. Its top is at plan.top at least 21 mm up, so the pocket's floor is clear of the feet.
+ */
+function labelPocket(shape: GridfinityShapeFields, plan: GridfinityPlan, wall: GridfinityWall, shelves: ReadonlySet<GridfinityWall>): GridfinityLabelPocket | Exclude<GridfinityLabelOutsideState, "built"> {
+  if (plan.type !== "bin" || plan.count.y < MIN_GRIDFINITY_LABEL_HEIGHT_UNITS || plan.solid || plan.filled || plan.switched[wall] || (plan.overhang?.sides[wall] ?? 0) > 0) return "unfit";
+  if (shape[GRIDFINITY_LABEL_OUTSIDE_KEYS[wall]] !== "wall") return "off";
+  // The wall takes one label or the other: a shelf's slot would be filled by the pad, and both would carry its text.
+  if (shelves.has(wall)) return "shelf";
+  const across = wall === "back" || wall === "front";
+  const face = (across ? plan.size.depth : plan.size.width) / 2;
+  const run = (across ? plan.size.width : plan.size.depth) / 2 - plan.wallRadius;
+  const length = Math.min(LABEL_OUTSIDE_LENGTH, 2 * (run - LABEL_SWAP_RAIL - LABEL_SWAP_PLAY));
+  if (length < LABEL_SWAP_MIN_LENGTH - 1e-9) return "noRoom";
+  const bottom = plan.top + LABEL_OUTSIDE_RISE - LABEL_OUTSIDE_WIDTH;
+  const { normal, along } = OVERHANG_SIDE_FRAME[wall];
+  // A point `a` along the wall and `d` in from its outer face.
+  const point = ([a, d]: [number, number]): FlatPoint => ({ x: normal[0] * (face - d) + along[0] * a, z: normal[1] * (face - d) + along[1] * a });
+  const to = length / 2 + LABEL_SWAP_PLAY;
+  const from = -to;
+  // Points of an outline given as (along, in from the face).
+  const ring = (points: Array<[number, number]>) => points.map(point);
+  const [skin, lip] = [LABEL_SWAP_SKIN, LABEL_SWAP_LIP];
+  const above = (plan.lip ? plan.top + GRIDFINITY_LIP_HEIGHT : plan.top) + LABEL_PAST;
+  const outline = ring([[from, LABEL_SWAP_FLOOR], [to, LABEL_SWAP_FLOOR], [to, skin + lip], [to - lip, skin], [to - lip, -LABEL_PAST], [from + lip, -LABEL_PAST], [from + lip, skin], [from, skin + lip]]);
+  const notch = plan.lip ? { outline: ring([[from, -LABEL_PAST], [to, -LABEL_PAST], [to, LABEL_OUTSIDE_WALL + LABEL_PAST], [from, LABEL_OUTSIDE_WALL + LABEL_PAST]]), from: plan.top } : null;
+  let pad: GridfinityLabelPocket["pad"] = null;
+  // A wall a little thinner keeps its thickness, and no pad is built where it would add next to nothing.
+  const span: [number, number] = [from - LABEL_SWAP_RAIL, to + LABEL_SWAP_RAIL];
+  const room = (LABEL_OUTSIDE_WALL - plan.wallThickness) * (plan.top - plan.floor) * (span[1] - span[0]);
+  if (plan.wallThickness < LABEL_OUTSIDE_WALL - LABEL_OUTSIDE_PAD_MIN + 1e-9 && room >= LABEL_OUTSIDE_PAD_MIN_VOLUME) {
+    // Full depth from the wall's top to a wall's thickness under the pocket's floor, then back down to the wall, never
+    // under the floor; at the top it meets the lip's support where that starts. Past each end of the pocket it runs on
+    // as far as a shelf's slot leaves its rail, to the straight wall's end where the label is shortened to fit it.
+    const [inner, intoWall] = [face - LABEL_OUTSIDE_WALL, face - plan.wallThickness + LABEL_OUTSIDE_INTO];
+    const full = bottom - MIN_GRIDFINITY_WALL_THICKNESS;
+    const end = full - (intoWall - inner) / LABEL_OUTSIDE_SLOPE;
+    const section: Array<[number, number]> = full <= plan.floor + LABEL_OUTSIDE_PAD_SNAP ? [[intoWall, plan.floor], [inner, plan.floor]] : end >= plan.floor - LABEL_OUTSIDE_PAD_SNAP ? [[intoWall, end], [inner, full]] : [[intoWall, plan.floor], [inner + (full - plan.floor) * LABEL_OUTSIDE_SLOPE, plan.floor], [inner, full]];
+    pad = { section: [...section, [inner, plan.top], [intoWall, plan.top]], along: span };
+  }
+  return { wall, from, to, label: { length, width: LABEL_OUTSIDE_WIDTH }, bottom, above, outline, notch, pad };
+}
+
+/** Whether each wall's label on its outside is built, and if not why (Discussion #2509). */
+export function gridfinityLabelOutsideStates(shape: GridfinityShapeFields, plan = gridfinityPlan(shape)): Record<GridfinityWall, GridfinityLabelOutsideState> {
+  // A wall not set is "off" or "unfit" before its shelves count.
+  const shelves = gridfinityLabelOutsideSet(shape) ? shelfWallsOf(shape) : new Set<GridfinityWall>();
+  const state = (wall: GridfinityWall) => {
+    const pocket = labelPocket(shape, plan, wall, shelves);
+    return typeof pocket === "string" ? pocket : "built";
+  };
+  return { back: state("back"), front: state("front"), left: state("left"), right: state("right") };
+}
+
+/**
+ * The pockets in a bin's walls for its labels on the outside (Discussion #2509), null where it has none; `shelves` are
+ * the walls its label shelves are built against where the caller has them.
+ */
+export function gridfinityLabelOutsidePieces(shape: GridfinityShapeFields, shelves?: ReadonlySet<GridfinityWall>): { pockets: GridfinityLabelPocket[] } | null {
+  if (!gridfinityLabelOutsideSet(shape)) return null;
+  const plan = gridfinityPlan(shape);
+  shelves ??= shelfWallsOf(shape);
+  const pockets = LABEL_WALLS.map((wall) => labelPocket(shape, plan, wall, shelves)).filter((pocket): pocket is GridfinityLabelPocket => typeof pocket !== "string");
+  return pockets.length > 0 ? { pockets } : null;
+}
+
 /** Each wall's finger scoop switch. */
 export const GRIDFINITY_SCOOP_WALL_KEYS = { back: "gridfinityScoopBack", front: "gridfinityScoopFront", left: "gridfinityScoopLeft", right: "gridfinityScoopRight" } as const;
 /**
@@ -3718,10 +3866,11 @@ export function gridfinityHasLabelText(shape: GridfinityShapeFields) {
 /**
  * Where a shelf's letters go (#1308), in the shape's x and z: the middle of the room on its top, the way the line reads
  * and the way the letters stand up as unit vectors, and how long and how high that room is. `shelf` is the wall of a
- * bin's shelf, or the column and row of a compartment's.
+ * bin's shelf, or the column and row of a compartment's; a swappable label's slot can also be the pocket in a wall's
+ * outside (Discussion #2509).
  */
 export type GridfinityLabelTextPlace = {
-  shelf: GridfinityWall | { column: number; row: number };
+  shelf: GridfinityWall | { column: number; row: number } | { outside: GridfinityWall };
   text: string;
   top: number;
   centre: FlatPoint;
@@ -3779,23 +3928,24 @@ export function gridfinityLabelTextPlaces(shape: GridfinityShapeFields): Gridfin
 }
 
 /**
- * The labels for a bin's slots (Discussion #2509), in the order of its shelves or compartments: each one's shelf and text,
- * the label's length along the slot and width out from the wall, and the room its letters take on it: clear of the lips
- * over its ends, under which the slot leaves no room for them, and 0.4 mm in from its edges.
+ * The labels for a bin's slots (Discussion #2509), in the order of its shelves or compartments and then of the pockets in
+ * its walls' outsides, which take their wall's text: each one's shelf and text, the label's length along the slot and
+ * width out from the wall, and the room its letters take on it: clear of the lips over its ends, under which the slot
+ * leaves no room for them, and 0.4 mm in from its edges. The pockets have their labels without swappable labels set.
  */
 export function gridfinitySwapLabels(shape: GridfinityShapeFields) {
-  if (shape.gridfinityLabelSwap !== true) return [];
   const under = LABEL_SWAP_LIP - LABEL_SWAP_PLAY;
-  const label = ({ slot }: GridfinityLabelPieces["shelves"][number], text: string, shelf: GridfinityLabelTextPlace["shelf"]) => {
-    if (!slot) return [];
-    const { length, width } = slot.label;
-    return [{ shelf, text, length, width, room: { length: length - 2 * (under + LABEL_TEXT_EDGE), height: width - 2 * LABEL_TEXT_EDGE } }];
-  };
+  const label = ({ length, width }: { length: number; width: number }, text: string, shelf: GridfinityLabelTextPlace["shelf"]) => ({ shelf, text, length, width, room: { length: length - 2 * (under + LABEL_TEXT_EDGE), height: width - 2 * LABEL_TEXT_EDGE } });
+  const wallText = (wall: GridfinityWall) => gridfinityLabelText(shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]]);
+  const outside = (shelves?: ReadonlySet<GridfinityWall>) => gridfinityLabelOutsidePieces(shape, shelves)?.pockets.map((pocket) => label(pocket.label, wallText(pocket.wall), { outside: pocket.wall })) ?? [];
+  if (shape.gridfinityLabelSwap !== true) return outside();
+  const slotted = ({ slot }: GridfinityLabelPieces["shelves"][number], text: string, shelf: GridfinityLabelTextPlace["shelf"]) => (slot ? [label(slot.label, text, shelf)] : []);
   const compartments = gridfinityCompartmentPieces(shape);
-  if (compartments) {
-    return compartments.cells.flatMap((cell) => (cell.labels ? label(cell.labels.shelves[0], gridfinityLabelText(shape.gridfinityCompartmentLabels?.find((l) => l.column === cell.column && l.row === cell.row)?.text), { column: cell.column, row: cell.row }) : []));
-  }
-  return gridfinityLabelPieces(shape)?.shelves.flatMap((shelf) => label(shelf, gridfinityLabelText(shape[GRIDFINITY_LABEL_TEXT_KEYS[shelf.profile.wall]]), shelf.profile.wall)) ?? [];
+  const pieces = compartments ? null : gridfinityLabelPieces(shape);
+  const shelves = compartments
+    ? compartments.cells.flatMap((cell) => (cell.labels ? slotted(cell.labels.shelves[0], gridfinityLabelText(shape.gridfinityCompartmentLabels?.find((l) => l.column === cell.column && l.row === cell.row)?.text), { column: cell.column, row: cell.row }) : []))
+    : pieces?.shelves.flatMap((shelf) => slotted(shelf, wallText(shelf.profile.wall), shelf.profile.wall)) ?? [];
+  return [...shelves, ...outside(labelShelfWalls(compartments, pieces))];
 }
 
 /** Where a bin's labels lie: one under the other in front of its box, from its left, 4 mm apart, each one's middle. */
@@ -4413,10 +4563,10 @@ export function gridfinityCompartmentSplitsEqual(a: readonly GridfinityCompartme
   return a.every((split, i) => split.column === b[i].column && split.row === b[i].row && split.x === b[i].x && split.z === b[i].z && gridfinityDividerPositionsEqual(split.positionsX, b[i].positionsX) && gridfinityDividerPositionsEqual(split.positionsZ, b[i].positionsZ));
 }
 
-/** Whether the bin has pieces joined to it, label shelves, finger scoops or dividers, or a side opened partly or on a tray with the rim, or the plate is fitted into an outline or has Swallowtail pockets, clip notches or half cells in its padding: all need Manifold for the display mesh. */
+/** Whether the bin has pieces joined to it, label shelves, finger scoops or dividers, pockets for labels in its walls, or a side opened partly or on a tray with the rim, or the plate is fitted into an outline or has Swallowtail pockets, clip notches or half cells in its padding: all need Manifold for the display mesh. */
 export function gridfinityHasPieces(shape: GridfinityShapeFields) {
   const plan = gridfinityPlan(shape);
-  return Boolean(gridfinityLabelPieces(shape) || gridfinityScoopPieces(shape) || gridfinityCompartments(shape) || plan.notches.length > 0 || gridfinityRimOpen(plan) || plan.outline || plan.pockets.length > 0 || (plan.overhang && (plan.overhang.mode === "ring" || plan.overhang.chamfer > 0)) || plan.clips.length > 0 || plan.halfCells.length > 0 || gridfinityHasPuzzle(plan));
+  return Boolean(gridfinityLabelPieces(shape) || gridfinityScoopPieces(shape) || gridfinityCompartments(shape) || plan.notches.length > 0 || gridfinityRimOpen(plan) || plan.outline || plan.pockets.length > 0 || (plan.overhang && (plan.overhang.mode === "ring" || plan.overhang.chamfer > 0)) || plan.clips.length > 0 || plan.halfCells.length > 0 || gridfinityHasPuzzle(plan) || gridfinityLabelOutsidePieces(shape));
 }
 
 /** The highest a bin's overhang can be chamfered (mm), 0 for a bin without overhang. */
@@ -5086,6 +5236,20 @@ export const OVERHANG_SIDE_FRAME: Record<GridfinityWall, { normal: [number, numb
   back: { normal: [0, -1], along: [1, 0] },
 };
 
+/** Keeps a Manifold object to be freed when the work is done. */
+type KeepManifold = <T extends { delete: () => void }>(value: T) => T;
+
+/** A polygon in Manifold.extrude's (x, -z) plane (overhangFootprint) as a prism standing from y = `from` to `to`. */
+function standingPrism(Manifold: ManifoldToplevel["Manifold"], keep: KeepManifold, polygon: Array<[number, number]>, from: number, to: number) {
+  return keep(keep(keep(Manifold.extrude([counterClockwise(polygon)], to - from)).rotate([-90, 0, 0])).translate([0, from, 0]));
+}
+
+/** A section across a side (u out from the middle along its normal, y up) as a Manifold prism pushed `along` it. */
+function sideSection(Manifold: ManifoldToplevel["Manifold"], keep: KeepManifold, side: GridfinityWall, polygon: Array<[u: number, y: number]>, [a0, a1]: [number, number]) {
+  const { normal, along } = OVERHANG_SIDE_FRAME[side];
+  return keep(keep(Manifold.extrude([counterClockwise(polygon)], a1 - a0)).transform([normal[0], 0, normal[1], 0, 0, 1, 0, 0, along[0], 0, along[1], 0, along[0] * a0, 0, along[1] * a0, 1]));
+}
+
 /**
  * A bin's overhang joined to the body built from its plan (gridfinityOverhangPieces): in ring mode the body moved
  * to its place in the box and the solid ring joined round it; then the wedges under a chamfer cut away and the
@@ -5098,13 +5262,8 @@ function gridfinityOverhangTriangles(runtime: ManifoldToplevel, plan: Gridfinity
     made.push(value);
     return value;
   };
-  const standing = (polygon: Array<[number, number]>, from: number, to: number) => keep(keep(keep(Manifold.extrude([counterClockwise(polygon)], to - from)).rotate([-90, 0, 0])).translate([0, from, 0]));
-  const section = (piece: GridfinityOverhangSection, polygon: Array<[number, number]>) => {
-    const { normal, along } = OVERHANG_SIDE_FRAME[piece.side];
-    const [a0, a1] = piece.along;
-    const prism = keep(Manifold.extrude([counterClockwise(polygon)], a1 - a0));
-    return keep(prism.transform([normal[0], 0, normal[1], 0, 0, 1, 0, 0, along[0], 0, along[1], 0, along[0] * a0, 0, along[1] * a0, 1]));
-  };
+  const standing = (polygon: Array<[number, number]>, from: number, to: number) => standingPrism(Manifold, keep, polygon, from, to);
+  const section = (piece: GridfinityOverhangSection, polygon: Array<[number, number]>) => sideSection(Manifold, keep, piece.side, polygon, piece.along);
   try {
     let body = keep(manifoldOfTriangles(runtime, inner));
     const { envelope, skinClip, ring } = pieces;
@@ -5168,7 +5327,7 @@ function gridfinityOverhangTriangles(runtime: ManifoldToplevel, plan: Gridfinity
   }
 }
 
-/** The bin's triangles with its label shelves, finger scoops, dividers and notches, before any overhang. */
+/** The bin's triangles with its label shelves, finger scoops, dividers, notches and wall labels' pockets, before any overhang. */
 function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: GridfinityShapeFields, letters: GridfinityLabelLetters = []): Vec3[][] {
   const base = gridfinityTriangles(shape);
   const plan = gridfinityPlan(shape);
@@ -5181,7 +5340,8 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
   const { notches } = plan;
   const opened = gridfinityRimOpen(plan);
   const inFoot = gridfinityFloorInRimFoot(plan);
-  if (!pieces && !scoopPieces && !compartments && notches.length === 0 && !opened) return base;
+  const outside = gridfinityLabelOutsidePieces(shape, labelShelfWalls(compartments, pieces));
+  if (!pieces && !scoopPieces && !compartments && notches.length === 0 && !opened && !outside) return base;
   const { Manifold } = runtime;
   const made: Array<{ delete: () => void }> = [];
   const keep = <T extends { delete: () => void }>(value: T) => {
@@ -5330,9 +5490,16 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
       const prism = keep(section.translate(OPENING_MESH_NUDGE));
       return keep(prism.transform([inward.x, 0, inward.z, 0, 0, 1, 0, 0, along.x, 0, along.z, 0, origin.x, 0, origin.z, 1]));
     });
-    const joined = keep(Manifold.union([bin, ...parts]));
-    const notched = notchPrisms.length > 0 ? keep(joined.subtract(keep(Manifold.union(notchPrisms)))) : joined;
-    // After every cut, as the exact body fuses them: nothing above the shelves' top would be left of them otherwise.
+    // The pockets for labels on the walls' outsides (Discussion #2509): the pads joined to the walls behind them, then the
+    // pockets and the lip over them cut with the notches.
+    const pockets = outside?.pockets ?? [];
+    const pocketPrism = (outline: FlatPoint[], from: number, to: number) => keep(standingPrism(Manifold, keep, outline.map(({ x, z }): [number, number] => [x, -z]), from, to).translate(LABEL_MESH_NUDGE));
+    const pads = pockets.flatMap(({ wall, pad }) => (pad ? [keep(sideSection(Manifold, keep, wall, pad.section, pad.along).translate(LABEL_MESH_NUDGE))] : []));
+    const cuts = [...notchPrisms, ...pockets.flatMap(({ outline, bottom, above, notch }) => [pocketPrism(outline, bottom, above), ...(notch ? [pocketPrism(notch.outline, notch.from, above)] : [])])];
+    const joined = keep(Manifold.union([bin, ...parts, ...pads]));
+    const notched = cuts.length > 0 ? keep(joined.subtract(keep(Manifold.union(cuts)))) : joined;
+    // After every cut inside the bin, as the exact body fuses them (the wall labels' pockets never reach them): nothing
+    // above the shelves' top would be left of them otherwise.
     const glyphs = letters.flatMap(({ top, glyphs: outlines }) => outlines.map((rings) => {
       const section = keep(new runtime.CrossSection(rings.map((ring) => ring.map(([x, z]): [number, number] => [x, -z])), "EvenOdd"));
       const standing = keep(keep(Manifold.extrude(section, GRIDFINITY_LABEL_TEXT_HEIGHT + GRIDFINITY_LABEL_TEXT_SINK)).rotate([-90, 0, 0]));
@@ -5342,7 +5509,7 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
     const result = keep(lettered.simplify(LABEL_SLIVER));
     return result.status() === "NoError" ? trianglesOfManifold(result) : base;
   } catch {
-    // The bin is drawn without its shelves, scoops and notches, a rim tray closed, rather than not at all.
+    // The bin is drawn without its shelves, scoops, notches and pockets, a rim tray closed, rather than not at all.
     return base;
   } finally {
     new Set(made).forEach((value) => value.delete());

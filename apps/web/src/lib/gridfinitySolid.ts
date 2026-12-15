@@ -18,6 +18,7 @@ import {
   type GridfinityCompartmentPieces,
   type GridfinityLabelCornerShape,
   type GridfinityLabelPieces,
+  type GridfinityLabelPocket,
   type GridfinityLabelProfile,
   type GridfinityNotch,
   type GridfinityOpeningInside,
@@ -28,6 +29,7 @@ import {
   type GridfinityPlan,
   type GridfinityScoopPieces,
   type GridfinityStep,
+  type GridfinityWall,
   gridfinityCompartmentCutBound,
   gridfinityCompartmentFloorBound,
   gridfinityCompartmentPieces,
@@ -35,6 +37,7 @@ import {
   gridfinityFloorInRimFoot,
   gridfinityRimOpen,
   gridfinityLabelCornerOutline,
+  gridfinityLabelOutsidePieces,
   gridfinityLabelPieces,
   gridfinityLabelProfileEnds,
   gridfinityLabelSlotCuts,
@@ -468,6 +471,37 @@ function letteredSolid(cad: OcctKernel, body: ShapeHandle, part: CadModifierGrid
 }
 
 
+/** A section across a side (u out from the middle along its normal, y up) pushed `along` it, in the shape's frame. */
+function sideSection(cad: OcctKernel, side: GridfinityWall, polygon: Array<[number, number]>, [a0, a1]: [number, number]) {
+  const { normal, along } = OVERHANG_SIDE_FRAME[side];
+  const points = polygon.map(([u, y]) => ({ x: normal[0] * u + along[0] * a0, y, z: normal[1] * u + along[1] * a0 }));
+  return cad.extrude(polygonFace(cad, points), along[0] * (a1 - a0), 0, along[1] * (a1 - a0));
+}
+
+/**
+ * A bin with the pockets for its labels on the outside (Discussion #2509), as the display mesh has it
+ * (gridfinityInnerLabelledTriangles): the pads joined to the walls behind them, then each pocket and the lip over it cut.
+ * A cut the kernel misses throws, as the STEP export would lose the pockets without a word.
+ */
+function withOutsideLabels(cad: OcctKernel, pockets: GridfinityLabelPocket[], body: ShapeHandle) {
+  const standing = (outline: Array<{ x: number; z: number }>, from: number, to: number) => cad.extrude(polygonFace(cad, outline.map(({ x, z }) => ({ x, y: from, z }))), 0, to - from, 0);
+  const pads = pockets.flatMap(({ wall, pad }) => (pad ? [sideSection(cad, wall, pad.section, pad.along)] : []));
+  const padded = pads.length > 0 ? oneSolid(cad, cad.fuseAll([body, ...pads]), "bin with its label pads") : body;
+  let volume = cad.getVolume(padded);
+  if (pads.length > 0 && volume - cad.getVolume(body) < PIECE_MISSED) throw new Error("The Gridfinity bin's label pads could not be joined");
+  // One pocket at a time, so that one the kernel misses is not hidden by the others.
+  const result = pockets.reduce((solid, { outline, bottom, above, notch }) => {
+    const cut = oneSolid(cad, cad.cutAll(solid, [standing(outline, bottom, above), ...(notch ? [standing(notch.outline, notch.from, above)] : [])]), "bin with its label pockets");
+    const after = cad.getVolume(cut);
+    if (volume - after < PIECE_MISSED) throw new Error("The Gridfinity bin's label pockets could not be cut");
+    volume = after;
+    return cut;
+  }, padded);
+  const unified = cad.unifySameDomain(result);
+  if (!cad.isValid(unified)) throw new Error("The Gridfinity body is not a valid solid");
+  return unified;
+}
+
 /**
  * A bin's overhang on its body, in the shape's own frame (y up), as the display mesh has it
  * (gridfinityOverhangTriangles): in ring mode the body moved to its place in the box and the solid ring joined round
@@ -476,12 +510,7 @@ function letteredSolid(cad: OcctKernel, body: ShapeHandle, part: CadModifierGrid
 function withOverhang(cad: OcctKernel, plan: GridfinityPlan, pieces: GridfinityOverhangPieces, body: ShapeHandle) {
   const standingPrism = (hx: number, hz: number, radius: number, from: number, to: number, cx = 0, cz = 0) => cad.transform(prism(cad, hx, hz, Math.min(radius, hx, hz), from, to, cx, cz), Z_TO_Y_UP);
   const block = (b: GridfinityOverhangBox) => cad.translate(cad.makeBox(b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0), b.x0, b.y0, b.z0);
-  const section = (piece: GridfinityOverhangSection, polygon: Array<[number, number]>) => {
-    const { normal, along } = OVERHANG_SIDE_FRAME[piece.side];
-    const [a0, a1] = piece.along;
-    const points = polygon.map(([u, y]) => ({ x: normal[0] * u + along[0] * a0, y, z: normal[1] * u + along[1] * a0 }));
-    return cad.extrude(polygonFace(cad, points), along[0] * (a1 - a0), 0, along[1] * (a1 - a0));
-  };
+  const section = (piece: GridfinityOverhangSection, polygon: Array<[number, number]>) => sideSection(cad, piece.side, polygon, piece.along);
   let result = body;
   const { envelope, skinClip, ring } = pieces;
   if (ring && plan.overhang) {
@@ -530,7 +559,9 @@ function withOverhang(cad: OcctKernel, plan: GridfinityPlan, pieces: GridfinityO
 export function gridfinityPartSolid(cad: OcctKernel, part: CadModifierGridfinityPart): ShapeHandle {
   const plan = gridfinityPlan(part);
   const overhang = gridfinityOverhangPieces(plan);
-  const inner = gridfinityInnerPartSolid(cad, part, plan);
+  const outside = gridfinityLabelOutsidePieces(part);
+  const built = gridfinityInnerPartSolid(cad, part, plan);
+  const inner = outside ? withOutsideLabels(cad, outside.pockets, built) : built;
   if (!overhang || (!overhang.ring && overhang.wedges.length === 0)) return inner;
   const solid = withOverhang(cad, plan, overhang, inner);
   if (!cad.isValid(solid)) throw new Error("The Gridfinity body is not a valid solid");

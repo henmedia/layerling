@@ -2192,6 +2192,10 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
     gridfinityLabelCorner: shape.gridfinityLabelCorner,
     gridfinityLabelCornerSize: shape.gridfinityLabelCornerSize,
     gridfinityLabelSwap: shape.gridfinityLabelSwap,
+    gridfinityLabelOutsideBack: shape.gridfinityLabelOutsideBack,
+    gridfinityLabelOutsideFront: shape.gridfinityLabelOutsideFront,
+    gridfinityLabelOutsideLeft: shape.gridfinityLabelOutsideLeft,
+    gridfinityLabelOutsideRight: shape.gridfinityLabelOutsideRight,
     // The texts lower a tray's shelves under them (#1501); normalised, so a blank one gives the same part as none. The letters come as outlines below.
     gridfinityLabelBackText: gridfinityLabelText(shape.gridfinityLabelBackText),
     gridfinityLabelFrontText: gridfinityLabelText(shape.gridfinityLabelFrontText),
