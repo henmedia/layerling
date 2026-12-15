@@ -232,6 +232,7 @@ import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, edgeTreatment
 import { rebuiltInPoseOf, shapeInHollowingPose } from "@/lib/shellRebuildPose";
 import { hasGroupsInside, ungroupAllLevels, ungroupedParts } from "@/lib/ungroupAllLevels";
 import { describeHistoryStep, historyStepsAround } from "@/lib/historyStepDescription";
+import { objectStepTouch } from "@/lib/historyObjectSteps";
 import { historyStepText } from "@/lib/historyStepText";
 import { historyKeyTarget } from "@/lib/historyStepping";
 import { historyViewMcpCommand } from "./workplane/historyViewMcp";
@@ -9466,6 +9467,12 @@ export function LayerlingEditor({
     }, [commitShapes]),
     language: editorLanguage,
   });
+  // What the step that led to a state did to the objects picked in the History view, for its list (Discussion #2349).
+  const historyPickedIds = historyView.picked;
+  const objectTouchOfStep = useCallback(
+    (index: number) => objectStepTouch(history[index - 1], history[index], historyPickedIds),
+    [history, historyPickedIds],
+  );
 
   const historyProjectCreatingRef = useRef(false);
   const createProjectFromHistoryState = useCallback(async () => {
@@ -28519,6 +28526,8 @@ export function LayerlingEditor({
           creating={historyProjectCreating}
           canCreateProject={Boolean(onCreateProjectFromState)}
           pickedCount={historyView.picked.length}
+          pickedIds={historyView.picked}
+          objectTouch={objectTouchOfStep}
           onBringBack={() => historyView.bringBack(historyViewState.index, historyView.picked)}
           openGroups={historyView.open.map(displayShapeName)}
           canOpenGroup={Boolean(historyView.pickedGroup)}

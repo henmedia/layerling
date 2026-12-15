@@ -9,6 +9,7 @@ import type { EditorHistoryEntry } from "@/lib/editorHistory";
 import type { HistoryStepDescription } from "@/lib/historyStepDescription";
 import { formatHistoryBytes, historyFreedBytes, historyStepSizes, largestHistorySteps } from "@/lib/historyStepSizes";
 import { historyStepText } from "@/lib/historyStepText";
+import { objectStepShown, type ObjectStepFilter, type ObjectStepTouch } from "@/lib/historyObjectSteps";
 import { HISTORY_PLAY_DELAYS, historyKeyTarget, historyPlayNext, historyPlayStart, historyWheelSteps, type HistoryPlayDirection, type HistoryPlaySpeed } from "@/lib/historyStepping";
 import { numberLocale, t, tPlural } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
@@ -70,6 +71,8 @@ export function HistoryViewOverlay({
   creating,
   canCreateProject,
   pickedCount,
+  pickedIds,
+  objectTouch,
   onBringBack,
   openGroups,
   canOpenGroup,
@@ -103,6 +106,10 @@ export function HistoryViewOverlay({
   canCreateProject: boolean;
   /** How many objects of the shown state are picked to bring back. */
   pickedCount: number;
+  /** The ids of the picked objects, for the list to show only the steps that touched them (Discussion #2349). */
+  pickedIds: readonly string[];
+  /** What the step that led to a state did to the picked objects; null when it left them alone. */
+  objectTouch: (index: number) => ObjectStepTouch | null;
   /** Adds copies of the picked objects to the design, as they were in this state. */
   onBringBack: () => void;
   /** The names of the groups opened to look inside, outermost first. */
@@ -198,9 +205,25 @@ export function HistoryViewOverlay({
       // Not kept then; the list still opens.
     }
   };
+  // Only the steps that touched the picked objects, or only their moves or their other changes (Discussion #2349).
+  const [stepFilter, setStepFilter] = useState<ObjectStepFilter>("all");
+  const filtering = pickedIds.length > 0;
+  const activeFilter: ObjectStepFilter = filtering ? stepFilter : "all";
+  const touches = useMemo(
+    () => (listOpen && filtering ? Array.from({ length: count }, (_, state) => objectTouch(state)) : []),
+    [listOpen, filtering, count, objectTouch],
+  );
   const listTexts = useMemo(
     () => (listOpen ? Array.from({ length: count }, (_, state) => historyStepText(describeStep(state), accuracy)) : []),
     [listOpen, count, describeStep, accuracy],
+  );
+  // The list, newest at the top. The state the design stands at and the one shown always stay, whatever the filter says.
+  const rows = useMemo(
+    () => listTexts
+      .map((text, state) => ({ text, state }))
+      .filter(({ state }) => activeFilter === "all" || state === liveIndex || state === index || objectStepShown(activeFilter, touches[state] ?? null))
+      .reverse(),
+    [listTexts, activeFilter, liveIndex, index, touches],
   );
   // What each step would free and the whole history takes, counted like the stored design (meshes once).
   const sizes = useMemo(() => (listOpen ? historyStepSizes(entries) : null), [listOpen, entries]);
@@ -327,10 +350,27 @@ export function HistoryViewOverlay({
       ) : null}
 
       {listOpen ? (
+        filtering ? (
+          <label className="history-view-list-filter" data-testid="history-view-list-filter">
+            <span>{t("historyView.filter")}</span>
+            <select value={stepFilter} onChange={(event) => setStepFilter(event.currentTarget.value as ObjectStepFilter)} data-testid="history-view-list-filter-select">
+              <option value="all">{t("historyView.filterAll")}</option>
+              <option value="object">{t("historyView.filterObject")}</option>
+              <option value="moves">{t("historyView.filterMoves")}</option>
+              <option value="settings">{t("historyView.filterSettings")}</option>
+            </select>
+          </label>
+        ) : (
+          <p className="history-view-list-filter-hint" data-testid="history-view-list-filter-hint">{t("historyView.filterHint")}</p>
+        )
+      ) : null}
+
+      {listOpen ? (
         <ol className="history-view-list" ref={listRef} aria-label={t("historyView.list")} data-testid="history-view-list">
-          {listTexts.map((text, state) => ({ text, state })).reverse().map(({ text, state }) => {
+          {rows.map(({ text, state }) => {
             const own = sizes?.own[state] ?? 0;
             const live = state === liveIndex;
+            const touch = touches[state] ?? null;
             return (
               <li key={state}>
                 <button
@@ -343,6 +383,14 @@ export function HistoryViewOverlay({
                   <span className="history-view-list-number">{state + 1}</span>
                   <span className="history-view-list-text">{text}</span>
                   {live ? <span className="history-view-list-now">{t("historyView.listNow")}</span> : null}
+                  {touch ? (
+                    <span className="history-view-list-touch" data-testid="history-view-list-touch">
+                      {touch.added ? <span>{t("historyView.touchAdded")}</span> : null}
+                      {touch.moved ? <span>{t("historyView.touchMoved")}</span> : null}
+                      {touch.settings ? <span>{t("historyView.touchSettings")}</span> : null}
+                      {touch.removed ? <span>{t("historyView.touchRemoved")}</span> : null}
+                    </span>
+                  ) : null}
                   {own >= STEP_SIZE_SHOWN_BYTES ? (
                     <span className="history-view-list-size" title={t("historyView.stepSizeHint", { size: sizeText(own) })}>{sizeText(own)}</span>
                   ) : null}
@@ -361,6 +409,7 @@ export function HistoryViewOverlay({
               </li>
             );
           })}
+          {rows.length === 0 ? <li className="history-view-list-empty">{t("historyView.filterNone")}</li> : null}
         </ol>
       ) : null}
 

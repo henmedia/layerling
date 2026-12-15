@@ -37,13 +37,13 @@ const FEATURE_KINDS: Record<EdgeTreatmentFeature["kind"], ChangeKind> = {
   surfaceTexture: "edited",
 };
 
-const POSITION_FIELDS = new Set(["x", "z", "elevation"]);
-const ROTATION_FIELDS = new Set(["rotation", "rotationX", "rotationZ", "rotationPivot"]);
+export const POSITION_FIELDS = new Set(["x", "z", "elevation"]);
+export const ROTATION_FIELDS = new Set(["rotation", "rotationX", "rotationZ", "rotationPivot"]);
 const SIZE_FIELDS = new Set(["size", "width", "depth", "height", "groupedBaseWidth", "groupedBaseDepth", "groupedBaseHeight"]);
 const MIRROR_FIELDS = new Set(["mirrorX", "mirrorY", "mirrorZ"]);
 const EDGE_FIELDS = new Set(["edgeTreatments", "edgeTreatmentHistory", "cadDisplayEdges", "cadDisplayEdgesVersion", "cadBrep", "cadBrepFrame", "sketchPose", "cadMeshDeflection"]);
 /** Fields that follow from another change and say nothing of their own. */
-const DERIVED_FIELDS = new Set(["formulas"]);
+export const DERIVED_FIELDS = new Set(["formulas"]);
 
 /**
  * Whether two values hold the same data, stopping at the first difference. It used to compare them as JSON
@@ -51,7 +51,7 @@ const DERIVED_FIELDS = new Set(["formulas"]);
  * 100 steps of such a group the History view's list took 9 to 25 seconds to show (Discussion #1637). As with
  * JSON, a key set to undefined counts as missing.
  */
-function sameValue(a: unknown, b: unknown): boolean {
+export function sameValue(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) {
     return typeof a === "number" && typeof b === "number" && Number.isNaN(a) && Number.isNaN(b);
@@ -75,7 +75,7 @@ function sameValue(a: unknown, b: unknown): boolean {
   return true;
 }
 
-function changedFields(before: WorkplaneShape, after: WorkplaneShape) {
+export function changedFields(before: WorkplaneShape, after: WorkplaneShape) {
   const fields = new Set<string>();
   const record = (shape: WorkplaneShape) => shape as unknown as Record<string, unknown>;
   for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {

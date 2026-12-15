@@ -108,5 +108,19 @@
       "en": "A group of letters you made flat and then set to a greater height, such as a word imported from a DXF and raised to 2 in, can be hollowed again: its letters keep a flat top to leave open, and no longer stop with \"no flat top face\".",
       "de": "Eine Gruppe aus Buchstaben, die du flach gebaut und dann auf eine größere Höhe gestellt hast, etwa ein aus einer DXF importiertes Wort, das auf 2 Zoll hochgezogen wurde, lässt sich wieder aushöhlen: Ihre Buchstaben behalten eine ebene Oberseite zum Öffnen und brechen nicht mehr mit „keine ebene Fläche“ ab."
     }
+  },
+  {
+    "topic": {
+      "en": "History view",
+      "de": "Verlaufsansicht"
+    },
+    "title": {
+      "en": "See the steps of one object",
+      "de": "Die Schritte eines Objekts sehen"
+    },
+    "body": {
+      "en": "Pick an object in the History view and the list of steps can show only its steps: all of them, only its moves and turns, or only its other changes. Each step says what it did to the object: moved, changed, made or deleted.",
+      "de": "Wähle in der Verlaufsansicht ein Objekt, dann kann die Liste nur seine Schritte zeigen: alle, nur das Verschieben und Drehen oder nur die übrigen Änderungen. Bei jedem Schritt steht, was er mit dem Objekt gemacht hat: verschoben, geändert, angelegt oder gelöscht."
+    }
   }
 ]

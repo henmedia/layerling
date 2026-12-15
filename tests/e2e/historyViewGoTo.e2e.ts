@@ -73,6 +73,8 @@ function Harness({ initialIndex, liveIndex, onGoToState }: { initialIndex: numbe
     creating: false,
     canCreateProject: true,
     pickedCount: 0,
+    pickedIds: [],
+    objectTouch: () => null,
     onBringBack: () => {},
     openGroups: [],
     canOpenGroup: false,

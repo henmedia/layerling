@@ -88,6 +88,8 @@ describe("Audit gp3-08c: modal/menu Escape guards and HistoryViewOverlay key iso
       creating: false,
       canCreateProject: false,
       pickedCount: 1,
+      pickedIds: [],
+      objectTouch: () => null,
       onBringBack: () => {},
       openGroups: [],
       canOpenGroup: true,
