@@ -2015,11 +2015,18 @@ export function makeShapeFromAsset(
   const ribOnFoot = asset.kind === "rib" && customization.ribFoot === true;
   const ribThickness = ribOnFoot ? customization.ribThickness ?? DEFAULT_RIB_THICKNESS : undefined;
   const ribFootDepth = ribThickness !== undefined && customization.depth === undefined ? ribFootWidthFor(ribThickness) : undefined;
+  // A pre-GP4-09 saved default for "pins" stored the clip-inclusive box alongside latchPart: "pins"; drop those legacy
+  // dimensions so new pins (latchPinsFitBox: true) are not stretched into the clip's room.
+  const legacyLatchPinsBox = asset.kind === "latch" && customization.latchPart === "pins" && (customization.depth !== undefined || customization.height !== undefined)
+    ? latchBox({ ...customization, latchPinsFitBox: false })
+    : null;
+  const customDepth = legacyLatchPinsBox && customization.depth !== undefined && Math.abs(customization.depth - legacyLatchPinsBox.depth) < 1e-3 ? undefined : customization.depth;
+  const customHeight = legacyLatchPinsBox && customization.height !== undefined && Math.abs(customization.height - legacyLatchPinsBox.height) < 1e-3 ? undefined : customization.height;
   // A cylinder is always circular - depth follows width here too, so it never
   // snaps between insert and first render (canonicalizeShape enforces this
   // again afterwards as the actual safety net).
-  const depth = asset.kind === "cylinder" ? naturalWidth : washerStart?.depth ?? pulleyFields?.depth ?? gearSize?.depth ?? gridfinityFootprint?.depth ?? loftFootprint?.depth ?? bentTubeFootprint?.depth ?? threadFootprint?.depth ?? ribFootDepth ?? customization.depth ?? coneDiameter ?? defaults.depth;
-  const height = washerStart?.height ?? pulleyFields?.height ?? gridfinityFootprint?.height ?? bentTubeFootprint?.height ?? customization.height ?? (threadDefaults ? threadNaturalHeight(threadDefaults) : defaults.height);
+  const depth = asset.kind === "cylinder" ? naturalWidth : washerStart?.depth ?? pulleyFields?.depth ?? gearSize?.depth ?? gridfinityFootprint?.depth ?? loftFootprint?.depth ?? bentTubeFootprint?.depth ?? threadFootprint?.depth ?? ribFootDepth ?? customDepth ?? coneDiameter ?? defaults.depth;
+  const height = washerStart?.height ?? pulleyFields?.height ?? gridfinityFootprint?.height ?? bentTubeFootprint?.height ?? customHeight ?? (threadDefaults ? threadNaturalHeight(threadDefaults) : defaults.height);
   // On an oval foot the box is the ellipse's: the new rib is as long as without, the box longer by what reaches past
   // its ends, unless a width was asked for, which is the box's as a depth asked for is the foot's width.
   const ribFootShape = asset.kind === "rib" && (customization.ribFootShape === "square" || customization.ribFootShape === "oval") ? customization.ribFootShape : undefined;
