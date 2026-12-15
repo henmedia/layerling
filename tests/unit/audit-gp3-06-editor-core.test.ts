@@ -8,7 +8,7 @@ describe("audit gp3-06: editor core guards and autosave", () => {
   it("keeps pendingProjectShapesRef populated during the 180ms post-interaction sync window so pagehide/save-now flushes it", () => {
     const start = editorSource.indexOf("if (projectInteractionActive || !pendingProjectShapesRef.current)");
     expect(start).toBeGreaterThan(-1);
-    const block = editorSource.slice(start, start + 500);
+    const block = editorSource.slice(start, start + 650);
     expect(block).toContain("syncProjectShapes(shapesRef.current)");
     expect(block).not.toContain("pendingProjectShapesRef.current = null;");
 
