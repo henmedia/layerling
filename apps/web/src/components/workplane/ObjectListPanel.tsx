@@ -10,7 +10,7 @@ import { ArrowDownAZ, ChevronDown, ChevronRight, ChevronUp, Eye, EyeOff, FilePlu
 import { ToolbarBundleIcon, ToolbarGroupIcon } from "@/components/toolbarIcons";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
-import { getLanguage, t, type MessageKey } from "@/lib/i18n";
+import { getLanguage, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { displayShapeName, hasOwnShapeName } from "@/lib/shapeCatalog";
 import { stepSourceForShape } from "@/lib/stepExport";
 import {
@@ -344,7 +344,7 @@ export function ObjectListPanel({
     if (shape.groupedShapes?.length) {
       // Says which it is even after a rename: a group (merged) or a bundle (parts stay what they are).
       const kindName = t(shape.groupOperation === "bundle" ? "shape.bundle" : "shape.group");
-      return `${kindName} · ${t("outliner.children", { count: shape.groupedShapes.length })}`;
+      return `${kindName} · ${tPlural(shape.groupedShapes.length, "outliner.children", "outliner.children")}`;
     }
     // A rounded, hollowed or imported body says whether the STEP export can write it exactly (#1237).
     if (shape.kind === "mesh") return t(meshWritesExactly(shape) ? "shape.exactBody" : "shape.mesh");

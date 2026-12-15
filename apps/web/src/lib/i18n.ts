@@ -299,7 +299,8 @@ export function translate(
 /**
  * Picks the right plural form for `count` in `language`: exact 1 uses `oneKey`; every other
  * count asks `Intl.PluralRules` for its category and uses `${otherKey}.${category}` when the
- * active language defines it, otherwise `otherKey`.
+ * active language defines it, otherwise `otherKey`. A message without a singular of its own passes the
+ * same key twice; its 1 then takes the language's `one` form too, where there is one.
  */
 export function translatePlural(
   language: Language,
@@ -309,7 +310,7 @@ export function translatePlural(
   values?: Record<string, string | number>,
 ): string {
   const merged = values ? { count, ...values } : { count };
-  if (count === 1) return translate(language, oneKey, merged);
+  if (count === 1 && oneKey !== otherKey) return translate(language, oneKey, merged);
   const category = pluralCategory(language, count);
   if (category !== "other") {
     const variant = catalogues.ownText(language, `${otherKey}.${category}`);

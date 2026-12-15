@@ -5246,7 +5246,7 @@ export function LayerlingEditor({
     setSelectedIds(next);
     selectedIdsRef.current = next;
     const label = plateDisplayLabel(workspaceNow, index);
-    setNotice(next.length === 0 ? t("plates.selectedNone", { label }) : t("plates.selectedBodies", { label, count: next.length }));
+    setNotice(next.length === 0 ? t("plates.selectedNone", { label }) : tPlural(next.length, "plates.selectedBodies", "plates.selectedBodies", { label }));
     return next;
   }, []);
   // Invert selection (Discussion #1472): every visible part that is not selected, as Select all counts them. Without a
@@ -9022,7 +9022,7 @@ export function LayerlingEditor({
       if (circlePivot) setRotationPivot({ selectionKey: ids.join("|"), point: circlePivot });
     };
     if (!groupPieces) {
-      keepLoose(t("status.arrayCreated", { count: copies.length }));
+      keepLoose(tPlural(copies.length, "status.arrayCreated", "status.arrayCreated"));
       return;
     }
     // The same Group as the button: the originals and the copies become one object, ungrouped again under Combine.
@@ -9047,7 +9047,7 @@ export function LayerlingEditor({
         return;
       }
       // Grouping did not work out: the pattern still lands, as separate pieces, and the reason is shown.
-      keepLoose(result.failureNotice || t("status.arrayCreated", { count: copies.length }));
+      keepLoose(result.failureNotice || tPlural(copies.length, "status.arrayCreated", "status.arrayCreated"));
       return;
     }
     const selected = new Set(selectedIds);
@@ -10183,7 +10183,7 @@ export function LayerlingEditor({
     setSplitSession(null);
     if (fit) {
       const madeParts = [...replacements.values()].flat();
-      commitShapes(nextShapes, nextSelection, splitFitNotice(madeParts, session.fitBed, withClosedHolesNote(t("status.splitFitDone", { count: outcome.pieceCount }), closedHoles), session.connectors, outcome.connectors));
+      commitShapes(nextShapes, nextSelection, splitFitNotice(madeParts, session.fitBed, withClosedHolesNote(tPlural(outcome.pieceCount, "status.splitFitDone", "status.splitFitDone"), closedHoles), session.connectors, outcome.connectors));
       return;
     }
     if (stretch !== undefined) {
@@ -10195,7 +10195,7 @@ export function LayerlingEditor({
       nextShapes,
       nextSelection,
       withConnectorsNote(withClosedHolesNote(splitCount === 1
-        ? t("status.splitOne", { count: nextSelection.length })
+        ? tPlural(nextSelection.length, "status.splitOne", "status.splitOne")
         : tPlural(splitCount, "status.splitOne", "status.splitMany", { bodies: nextSelection.length }), closedHoles), session.connectors.kind, outcome.connectors, filamentDowels(session.connectors) ? filamentDowelLength(session.connectors) : undefined, Boolean(plane.others?.length)),
     );
   }, [commitShapes, splitFit, splitPlane, splitSession, splitTargetShapes]);
@@ -14198,7 +14198,7 @@ export function LayerlingEditor({
           return canonicalizeShape({ ...solid, color, ...(canToggleGroupColors(solid) ? { multicolor: false } : {}) });
         }),
         selectedIds,
-        t("status.selectionColored", { count: selected.size }),
+        tPlural(selected.size, "status.selectionColored", "status.selectionColored"),
       );
     },
     [refuseLockedSelection, commitShapes, hasSelection, selectedIds, shapes, refuseBodyLockedSelection],
@@ -15059,7 +15059,9 @@ export function LayerlingEditor({
     commitShapes(
       [...shapesRef.current.filter((shape) => shape.id !== source.id), editableGroup],
       editableGroup.id,
-      t(custom && !custom.hole ? "status.holePatternCreatedPieces" : "status.holePatternCreated", { count: plan.holes.length }),
+      custom && !custom.hole
+          ? tPlural(plan.holes.length, "status.holePatternCreatedPieces", "status.holePatternCreatedPieces")
+          : tPlural(plan.holes.length, "status.holePatternCreated", "status.holePatternCreated"),
     );
   }, [commitShapes, holePatternGroup, holePatternTool]);
   const holePatternToolOpen = Boolean(holePatternTool);
@@ -18638,7 +18640,7 @@ export function LayerlingEditor({
     commitShapes(
       [...shapesRef.current.filter((shape) => shape.id !== selectedShape.id), ...tags],
       tags.map((tag) => tag.id),
-      t("status.textTagsMade", { count: tags.length }),
+      tPlural(tags.length, "status.textTagsMade", "status.textTagsMade"),
     );
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
@@ -18653,7 +18655,7 @@ export function LayerlingEditor({
     const index = shapesRef.current.findIndex((shape) => shape.id === selectedShape.id);
     const next = [...shapesRef.current];
     next.splice(index < 0 ? next.length : index, index < 0 ? 0 : 1, ...block);
-    commitShapes(next, block.map((line) => line.id), t("status.textBlockMade", { count: block.length }));
+    commitShapes(next, block.map((line) => line.id), tPlural(block.length, "status.textBlockMade", "status.textBlockMade"));
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
   /** The selected icon tag, or a sketch body that can become one, as its card shows it. */
@@ -18764,7 +18766,7 @@ export function LayerlingEditor({
     commitShapes(
       [...shapesRef.current.filter((shape) => shape.id !== selectedShape.id), ...tags],
       tags.map((tag) => tag.id),
-      t("status.iconTagsMade", { count: tags.length }),
+      tPlural(tags.length, "status.iconTagsMade", "status.iconTagsMade"),
     );
   }, [commitShapes, refuseLockedSelection, selectedShape, selectedShapes.length]);
 
@@ -19349,7 +19351,7 @@ export function LayerlingEditor({
           commitShapes(
             [...current.filter((shape) => shape.id !== target.id), ...parts],
             parts.map((shape) => shape.id),
-            t("status.separatedOutlines", { count: parts.length }),
+            tPlural(parts.length, "status.separatedOutlines", "status.separatedOutlines"),
           );
         },
         (error) => setNotice(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude")),
@@ -19364,7 +19366,7 @@ export function LayerlingEditor({
     commitShapes(
       [...shapes.filter((shape) => shape.id !== selectedShape.id), ...parts],
       parts.map((shape) => shape.id),
-      t("status.separatedParts", { count: parts.length }),
+      tPlural(parts.length, "status.separatedParts", "status.separatedParts"),
     );
   }, [commitShapes, selectedShape, selectedShapes.length, shapes]);
 
@@ -19741,7 +19743,7 @@ export function LayerlingEditor({
     syncProjectShapes(shapesRef.current, true);
     setNotice(result.removed.length === 1
       ? t("status.historyStepDeleted", { size: formatHistoryBytes(freed, numberLocale()) })
-      : t("status.historyStepsDeleted", { count: result.removed.length, size: formatHistoryBytes(freed, numberLocale()) }));
+      : tPlural(result.removed.length, "status.historyStepsDeleted", "status.historyStepsDeleted", { size: formatHistoryBytes(freed, numberLocale()) }));
     return result.removed.length;
   }, [pruneOpenGroupHistory, syncProjectShapes]);
 
@@ -21294,7 +21296,9 @@ export function LayerlingEditor({
         commitShapes(
           [...currentShapes().filter((shape) => shape.id !== target.id), editableGroup],
           editableGroup.id,
-          t(custom && !custom.hole ? "status.holePatternCreatedPieces" : "status.holePatternCreated", { count: plan.holes.length }),
+          custom && !custom.hole
+          ? tPlural(plan.holes.length, "status.holePatternCreatedPieces", "status.holePatternCreatedPieces")
+          : tPlural(plan.holes.length, "status.holePatternCreated", "status.holePatternCreated"),
         );
         return {
           object: mcpShapeSummary(editableGroup),
@@ -21944,7 +21948,7 @@ export function LayerlingEditor({
           throw new Error(result.failureNotice);
         }
         const editableGroup = canonicalizeShape({ ...result.group, name: nameForNewGroup(groupable, result.group.name), groupOperation: "group" });
-        commitShapes([...currentShapes().filter((shape) => !ids.has(shape.id)), editableGroup], editableGroup.id, result.mergeWarning ?? withClosedHolesNote(t("status.mcpGrouped", { count: groupable.length }), result.closedHoles));
+        commitShapes([...currentShapes().filter((shape) => !ids.has(shape.id)), editableGroup], editableGroup.id, result.mergeWarning ?? withClosedHolesNote(tPlural(groupable.length, "status.mcpGrouped", "status.mcpGrouped"), result.closedHoles));
         const closedHoles = result.closedHoles ? { closedHoles: result.closedHoles } : {};
         return result.mergeWarning
           ? { object: mcpShapeSummary(editableGroup), warning: result.mergeWarning, ...closedHoles }
@@ -21960,7 +21964,7 @@ export function LayerlingEditor({
         const group = groupedShape(parts);
         if (!group) throw new Error("Could not bundle these objects");
         const bundle = canonicalizeShape({ ...group, name: nameForNewGroup(parts, "Bundle"), groupOperation: "bundle" });
-        commitShapes([...currentShapes().filter((shape) => !ids.has(shape.id)), bundle], bundle.id, t("status.mcpBundled", { count: parts.length }));
+        commitShapes([...currentShapes().filter((shape) => !ids.has(shape.id)), bundle], bundle.id, tPlural(parts.length, "status.mcpBundled", "status.mcpBundled"));
         return { object: mcpShapeSummary(bundle) };
       }
 
@@ -21982,7 +21986,7 @@ export function LayerlingEditor({
         const index = currentShapes().findIndex((shape) => shape.id === target.id);
         const next = [...currentShapes()];
         next.splice(index, 1, ...block);
-        commitShapes(next, block.map((line) => line.id), t("status.textBlockMade", { count: block.length }));
+        commitShapes(next, block.map((line) => line.id), tPlural(block.length, "status.textBlockMade", "status.textBlockMade"));
         return { objects: block.map(mcpShapeSummary) };
       }
 
@@ -22042,11 +22046,11 @@ export function LayerlingEditor({
           // As the card's name list: each tag as wide as its name at the letter size, the rows laid out by the widest
           // and deepest (Antigravity round 37; it measured the first name only).
           const tags = nameTagsFor({ source, layers, keyring, keyring2, flush, back }, names, gap, { id: target.id, ids: [] }, target);
-          commitShapes([...currentShapes().filter((shape) => shape.id !== target.id), ...tags], tags.map((tag) => tag.id), t("status.mcpTextTagsMade", { count: tags.length }));
+          commitShapes([...currentShapes().filter((shape) => shape.id !== target.id), ...tags], tags.map((tag) => tag.id), tPlural(tags.length, "status.mcpTextTagsMade", "status.mcpTextTagsMade"));
           return { objects: tags.map(mcpShapeSummary) };
         }
         const next = layeredTextShape(source, layers, wasText ? [] : stack.ids, target.id, target, stack.source.text, keyring, flush, back, keyring2);
-        commitShapes(currentShapes().map((shape) => (shape.id === target.id ? next : shape)), next.id, t("status.mcpTextLayered", { count: layers.length }));
+        commitShapes(currentShapes().map((shape) => (shape.id === target.id ? next : shape)), next.id, tPlural(layers.length, "status.mcpTextLayered", "status.mcpTextLayered"));
         const built = textLayerStack(next);
         // The rings as the tag built them (a second ring that could not share a side stands on the other).
         return { object: mcpShapeSummary(next), layers, keyring: built ? built.keyring : keyring, keyring2: built ? built.keyring2 : keyring2, flush, back: built?.back ?? null };
@@ -22532,7 +22536,7 @@ export function LayerlingEditor({
         const tagPlate = plateOfShape(plate, tag);
         const tags = count > 1 ? iconTagCopies(tag, count, { width: plate.width, depth: plate.depth }, { x: plateCenterX(plate, tagPlate), z: plateCenterZ(plate, tagPlate) }) : [tag];
         const others = currentShapes().filter((shape) => shape.id !== tag.id);
-        commitShapes([...others, ...tags], tags.map((entry) => entry.id), count > 1 ? t("status.iconTagsMade", { count: tags.length }) : status);
+        commitShapes([...others, ...tags], tags.map((entry) => entry.id), count > 1 ? tPlural(tags.length, "status.iconTagsMade", "status.iconTagsMade") : status);
         const made = iconLayerStack(tag);
         const sizes = made ? { width: made.width, finishedWidth: iconTagFinishedWidth(made), back: made.back } : {};
         return count > 1 ? { objects: tags.map(mcpShapeSummary), ...sizes } : { object: mcpShapeSummary(tag), ...sizes };
@@ -23226,7 +23230,7 @@ export function LayerlingEditor({
         if (projectInfoRef.current.projectId !== sourceProjectId || !now || projectShapesFingerprint([now]) !== sourceFingerprint) {
           throw new Error("The scene changed while separating; run the command again");
         }
-        commitShapes([...currentShapes().filter((shape) => shape.id !== target.id), ...parts], parts.map((shape) => shape.id), t("status.mcpSeparated", { count: parts.length }));
+        commitShapes([...currentShapes().filter((shape) => shape.id !== target.id), ...parts], parts.map((shape) => shape.id), tPlural(parts.length, "status.mcpSeparated", "status.mcpSeparated"));
         return { objects: parts.map(mcpShapeSummary) };
       }
 
@@ -23414,7 +23418,7 @@ export function LayerlingEditor({
           commitShapes(
             replaceInFolders(currentShapes(), outcome.replacements),
             parts.map((shape) => shape.id),
-            splitFitNotice(parts, bed, withClosedHolesNote(t("status.splitFitDone", { count: outcome.pieceCount }), outcome.closedHoles), connectors, outcome.connectors),
+            splitFitNotice(parts, bed, withClosedHolesNote(tPlural(outcome.pieceCount, "status.splitFitDone", "status.splitFitDone"), outcome.closedHoles), connectors, outcome.connectors),
           );
           const count = (axis: AlignAxis) => plan.axes.find((entry) => entry.axis === axis)?.count ?? 1;
           const positionsOf = (axis: AlignAxis) => plan.axes.find((entry) => entry.axis === axis)?.positions ?? [];
@@ -23506,7 +23510,7 @@ export function LayerlingEditor({
           replaceInFolders(currentShapes(), outcome.replacements),
           parts.map((shape) => shape.id),
           withConnectorsNote(withClosedHolesNote(outcome.splitCount === 1
-            ? t("status.splitOne", { count: parts.length })
+            ? tPlural(parts.length, "status.splitOne", "status.splitOne")
             : tPlural(outcome.splitCount, "status.splitOne", "status.splitMany", { bodies: parts.length }), outcome.closedHoles), connectors.kind, outcome.connectors, filamentDowels(connectors) ? filamentDowelLength(connectors) : undefined, Boolean(plane.others?.length)),
         );
         return {
@@ -23771,8 +23775,8 @@ export function LayerlingEditor({
           return { settings, originals: sources.map((shape) => shape.id), copies: copies.map(mcpShapeSummary), ...pivotAnswer, ...(warning ? { warning } : {}) };
         };
         // `group: true` groups the originals and the copies as the Pattern window's box does (#828); left out, they stay loose.
-        if (params.group !== true) return looseResult(t("status.arrayCreated", { count: copies.length }));
-        if (sources.some((shape) => isNonSolidShape(shape))) return looseResult(t("status.arrayCreated", { count: copies.length }), "A ruler isn't a solid and can't be grouped, so the pieces stay loose");
+        if (params.group !== true) return looseResult(tPlural(copies.length, "status.arrayCreated", "status.arrayCreated"));
+        if (sources.some((shape) => isNonSolidShape(shape))) return looseResult(tPlural(copies.length, "status.arrayCreated", "status.arrayCreated"), "A ruler isn't a solid and can't be grouped, so the pieces stay loose");
         const pieces = [...sources, ...copies];
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
@@ -25386,7 +25390,7 @@ export function LayerlingEditor({
       const zipped = zipSync(files, { level: 0 });
       const savedOn = await deliverExportFile(projectExportFileName(exportName, "zip"), new Blob([zipped as BlobPart], { type: "application/zip" }), "application/zip", destination);
       setTopPanel(null);
-      setNotice(savedOn ?? t("status.exportedPlates", { count, label: format.toUpperCase() }));
+      setNotice(savedOn ?? tPlural(count, "status.exportedPlates", "status.exportedPlates", { label: format.toUpperCase() }));
       return;
     }
     const source = plateRun ? { shapes: plateRun.shapes, selection: false } : exportSource();
@@ -28658,7 +28662,7 @@ export function LayerlingEditor({
             ? t("clearance.scope.all")
             : clearanceTool.scopeIds.length === 1
               ? shapes.find((shape) => shape.id === clearanceTool.scopeIds?.[0])?.name ?? t("clearance.scope.all")
-              : t("clearance.scope.selection", { count: clearanceTool.scopeIds.length })}
+              : tPlural(clearanceTool.scopeIds.length, "clearance.scope.selection", "clearance.scope.selection")}
           settings={clearanceTool.settings}
           workspace={workspaceSettings}
           result={clearanceShown}
@@ -28678,7 +28682,7 @@ export function LayerlingEditor({
             ? t("printCheck.scope.all")
             : printCheckTool.scopeIds.length === 1
               ? shapes.find((shape) => shape.id === printCheckTool.scopeIds?.[0])?.name ?? t("printCheck.scope.all")
-              : t("printCheck.scope.selection", { count: printCheckTool.scopeIds.length })}
+              : tPlural(printCheckTool.scopeIds.length, "printCheck.scope.selection", "printCheck.scope.selection")}
           settings={printCheckTool.settings}
           workspace={workspaceSettings}
           result={printCheckTool.result}
@@ -28703,7 +28707,7 @@ export function LayerlingEditor({
             ? t("printCheck.scope.all")
             : layerCheckTool.scopeIds.length === 1
               ? shapes.find((shape) => shape.id === layerCheckTool.scopeIds?.[0])?.name ?? t("printCheck.scope.all")
-              : t("printCheck.scope.selection", { count: layerCheckTool.scopeIds.length })}
+              : tPlural(layerCheckTool.scopeIds.length, "printCheck.scope.selection", "printCheck.scope.selection")}
           state={layerCheckTool}
           workspace={workspaceSettings}
           stale={layerCheckStale && !layerCheckTool.running}
@@ -28895,7 +28899,7 @@ export function LayerlingEditor({
       ) : null}
       {stencilBridgeTool && selectedShape ? (
         <StencilBridgePanel
-          targetName={stencilBridgeTool.sourceIds.length === 1 ? displayShapeName(selectedShape) : t("stencilBridges.selection", { count: stencilBridgeTool.sourceIds.length })}
+          targetName={stencilBridgeTool.sourceIds.length === 1 ? displayShapeName(selectedShape) : tPlural(stencilBridgeTool.sourceIds.length, "stencilBridges.selection", "stencilBridges.selection")}
           settings={stencilBridgeTool.settings}
           workspace={workspaceSettings}
           plan={stencilBridgePreview?.plan ?? null}

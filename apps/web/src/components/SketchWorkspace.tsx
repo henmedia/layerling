@@ -35,7 +35,7 @@ import { movingSelectionSnapOrigins, outlineSideMiddles, selectionSnapTargets, s
 import { movingPointSnap, movingPointSnapTargets } from "@/lib/sketchMovingPointSnap";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { readSketchCornerSize } from "@/lib/sketchCornerMemory";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
@@ -4349,7 +4349,7 @@ export function SketchWorkspace({
               <>
               <button
                 type="button"
-                title={t("sketch.filletCorners", { count: selectedCornerIds.length })}
+                title={tPlural(selectedCornerIds.length, "sketch.filletCorners", "sketch.filletCorners")}
                 onClick={() => setCornerDialog("fillet")}
               >
                 <Spline />
@@ -4357,7 +4357,7 @@ export function SketchWorkspace({
               </button>
               <button
                 type="button"
-                title={t("sketch.chamferCorners", { count: selectedCornerIds.length })}
+                title={tPlural(selectedCornerIds.length, "sketch.chamferCorners", "sketch.chamferCorners")}
                 onClick={() => setCornerDialog("chamfer")}
               >
                 <Slash />

@@ -97,6 +97,8 @@ describe("message catalogues", () => {
       "edge.revertChamfilletMany",
       "edge.revertChamferMany",
     ]);
+    // backupDoneKey picks the key of the notice after a backup.
+    for (const key of ["notice.backupDone", "notice.backupDoneWithShapes", "notice.backupDoneWithShapesOneShape"]) otherKeys.add(key);
     // historyStepText.ts picks the plural form of every history step about several objects by its key.
     for (const key of Object.keys(MESSAGES_EN)) {
       if (key.startsWith("historyStep.") && key.endsWith("Many")) otherKeys.add(key);

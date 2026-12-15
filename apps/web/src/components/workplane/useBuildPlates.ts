@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import {
   packOntoPlates,
   packedOnItsOwn,
@@ -239,7 +239,7 @@ export function useBuildPlates({
       + (noRoom > 0 ? ` ${t("status.platesArrangedNoRoom", { count: noRoom })}` : "");
     // A selection names the plates it went onto: "on Plate 2", not the design's plate count.
     const arranged = selection.length > 0 && movedPlates.length === 1
-      ? t("status.platesArrangedOnPlate", { count: moved, plate: plateDisplayLabel(afterWorkspace, movedPlates[0]) })
+      ? tPlural(moved, "status.platesArrangedOnPlate", "status.platesArrangedOnPlate", { plate: plateDisplayLabel(afterWorkspace, movedPlates[0]) })
       : t("status.platesArranged", { count: moved, plates: selection.length > 0 ? movedPlates.length : packed.plateCount });
     // Plates written after the bodies, and only when the step was taken (Antigravity round 32).
     if (commitShapes(packed.shapes, selection, arranged + leftOver, historyPlateChange(workspaceNow.plates, platesChange ? normalizePlateNames(names) : workspaceNow.plates)) === false) {
