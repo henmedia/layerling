@@ -305,13 +305,19 @@ function findChamferTransitionEdges(
         const origins = groups.map((group) => originalsOf(group[0].otherFaceHash));
         const onPickedFaces = (i: number, j: number) =>
           origins[i].some((a) => origins[j].some((b) => a !== b && picked.facePairs.has(facePairKey(a, b))));
+        const ends = groups.map((group) => group.flatMap((item) => {
+          const { first, last } = cad.curveParameters(item.edge);
+          return [cad.curvePointAtParam(item.edge, first), cad.curvePointAtParam(item.edge, last)];
+        }));
+        const touching = (i: number, j: number) => ends[i].some((a) => ends[j].some((b) => distance3(a, b) < 1e-5));
         const candidates = groups.flatMap((first, i) => groups.slice(i + 1).map((second, offset) => ({
           pair: [first, second] as [BevelBoundaryEdge[], BevelBoundaryEdge[]],
           opposed: dot(first[0].crossDir, second[0].crossDir),
-          onPicked: onPickedFaces(i, i + 1 + offset),
+          // The rails run beside each other and never meet; a rail and an end cap always do, at a corner.
+          onPicked: onPickedFaces(i, i + 1 + offset) && !touching(i, i + 1 + offset),
         })));
-        // A rail and an end cap can lie on the faces of another picked edge, or in one plane with them, where the
-        // chamfer ran on round a corner, and a slanted end can come well opposed to a rail. On a flat bevel the rails
+        // Faces alone can mislead: a rail and an end cap can lie on those of another picked edge, or in one plane with
+        // them, where the chamfer ran on round a corner. So the pair has to be opposed too. On a flat bevel the rails
         // are exactly opposed; only on a curved one, measured at one place of each, they may fall short of it.
         const bevelFace = faceByHash.get(bevelHash);
         const slack = bevelFace && cad.surfaceType(bevelFace) === "plane" ? 1e-4 : 0.5;

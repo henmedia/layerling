@@ -278,6 +278,32 @@ describe("chamfilleting a solid with the real OCCT kernel", () => {
     }
   });
 
+  it("rounds the rail of a chamfer that runs on round a half circle, not the wall it ends at (Antigravity round 4)", () => {
+    const point = (x: number, z: number) => ({ x, y: 0, z });
+    const solidFrom = (edges: ShapeHandle[]) => kernel.extrude(kernel.makeFace(kernel.makeWire(edges)), 0, 12, 0);
+    // A front edge, a half circle of radius 12 and the wall at x = 20 that it ends at, notched in its middle.
+    const body = solidFrom([
+      kernel.makeLineEdge(point(0, 0), point(20, 0)),
+      kernel.makeArcEdge(point(20, 0), point(32, 12), point(20, 24)),
+      kernel.makeLineEdge(point(20, 24), point(20, 40)),
+      kernel.makeLineEdge(point(20, 40), point(0, 40)),
+      kernel.makeLineEdge(point(0, 40), point(0, 0)),
+    ]);
+    const solid = unwrap(kernel.cut(body, kernel.translate(kernel.makeBox(5, 12, 6), 15, 0, 28)));
+    const front = edgesWhere(solid, (b) => b.ymax < 1e-6 && b.zmax < 1e-6);
+    const wall = edgesWhere(solid, (b) => b.ymax < 1e-6 && b.xmin > 19.99 && b.zmin > 33.99);
+    expect(front).toHaveLength(1);
+    expect(wall).toHaveLength(1);
+    for (const angle of [15, 30, 45, 60, 75]) {
+      const together = chamfilletSolid(kernel, solid, [...front, ...wall], 2, angle);
+      expect(kernel.isValid(together), `${angle} degrees`).toBe(true);
+      // The two runs lie apart, so together they take away what each takes away alone.
+      const full = kernel.getVolume(solid);
+      const taken = [front, wall].map((run) => full - kernel.getVolume(chamfilletSolid(kernel, solid, run, 2, angle)));
+      expect(full - kernel.getVolume(together), `${angle} degrees`).toBeCloseTo(taken[0] + taken[1], 2);
+    }
+  });
+
   it("rounds four upright edges all along, at every angle", () => {
     for (const angle of [15, 30, 45, 60]) {
       const solid = kernel.makeBox(40, 20, 40);
