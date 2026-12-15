@@ -21,6 +21,10 @@ import { screwHoleFields } from "@/lib/screwHoleSizes";
  *   built and the -Z leg ends square at the wall plane. It prints flat on y = 0 with the pipe
  *   axis vertical (Y); wall-screw holes run along X (perpendicular to the wall plane) with an optional round
  *   counterbore on the outer ear face and no nut pocket. Single pipe only; clamping gap is ignored.
+ * - Stand-off plate (spacer, Discussion #2730): for the wall strap, a separate flat plate that goes between strap and
+ *   wall, so the pipe stands off the wall. It has the strap's footprint on the wall and the same clearance holes in
+ *   line with the ears', stands parallel to the wall plane PIPE_CLAMP_SPACER_CLEARANCE away from it (so strap and plate
+ *   print side by side as two bodies) and prints on its edge like the strap.
  */
 
 export type PipeClampScrewSize = "M3" | "M4" | "M5" | "M6" | "M8";
@@ -58,6 +62,14 @@ export const DEFAULT_PIPE_CLAMP_SINK_HEAD = true;
 export const DEFAULT_PIPE_CLAMP_NUT_POCKET = true;
 export const DEFAULT_PIPE_CLAMP_PARTS: PipeClampParts = "onePiece";
 export const DEFAULT_PIPE_CLAMP_SINGLE_EAR = false;
+
+/** The wall strap's stand-off plate (Discussion #2730): a separate plate between strap and wall, its thickness in mm. */
+export const DEFAULT_PIPE_CLAMP_SPACER = false;
+export const MIN_PIPE_CLAMP_SPACER_THICKNESS = 1;
+export const MAX_PIPE_CLAMP_SPACER_THICKNESS = 50;
+export const DEFAULT_PIPE_CLAMP_SPACER_THICKNESS = 3;
+/** Free space between the strap and its stand-off plate on the print bed, in mm. */
+export const PIPE_CLAMP_SPACER_CLEARANCE = 4;
 
 /**
  * Flexible slots (Discussion #2725): narrow grooves cut into the bore along the whole width, so that a thin outer band
@@ -104,6 +116,8 @@ export type PipeClampFields = {
   pipeClampNutPocket?: boolean;
   pipeClampParts?: PipeClampParts | string;
   pipeClampSingleEar?: boolean;
+  pipeClampSpacer?: boolean;
+  pipeClampSpacerThickness?: number;
   pipeClampSlots?: boolean;
   pipeClampSlotWidth?: number;
   pipeClampSlotPitch?: number;
@@ -184,6 +198,14 @@ export function normalizePipeClampSingleEar(value: unknown) {
   return typeof value === "boolean" ? value : DEFAULT_PIPE_CLAMP_SINGLE_EAR;
 }
 
+export function normalizePipeClampSpacer(value: unknown) {
+  return typeof value === "boolean" ? value : DEFAULT_PIPE_CLAMP_SPACER;
+}
+
+export function normalizePipeClampSpacerThickness(value: unknown) {
+  return finite(value) ? clamp(value, MIN_PIPE_CLAMP_SPACER_THICKNESS, MAX_PIPE_CLAMP_SPACER_THICKNESS) : DEFAULT_PIPE_CLAMP_SPACER_THICKNESS;
+}
+
 export function normalizePipeClampSlots(value: unknown) {
   return typeof value === "boolean" ? value : DEFAULT_PIPE_CLAMP_SLOTS;
 }
@@ -259,6 +281,11 @@ export type PipeClampPlan = {
   parts: PipeClampParts;
   /** Wall strap with a single ear on the +Z side (Discussion #2648); always false outside strap mode. */
   singleEar: boolean;
+  /**
+   * The wall strap's stand-off plate (Discussion #2730) in raw coordinates, a box over the whole height with a clearance
+   * hole at each of `screwZs` in every row of screws; null when switched off and always outside strap mode.
+   */
+  spacer: { thickness: number; xNear: number; xFar: number; zMin: number; zMax: number; screwZs: number[] } | null;
   /**
    * The flexible slots as built (Discussion #2725), or null when there are none: switched off, a clamp for two pipes, or
    * a wall too thin to leave an outer band. The measures are the asked ones brought within what the wall allows.
@@ -402,13 +429,18 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
 
   const halfWidth = Math.max(...rings.map((ring) => ring.rOut), earOuterX);
   const xMin = isStrap ? Math.min(-rOut, rIn - earThickness) : -halfWidth;
-  const xMax = isStrap ? rIn : halfWidth;
+  const spacerThickness = isStrap && normalizePipeClampSpacer(fields.pipeClampSpacer) ? normalizePipeClampSpacerThickness(fields.pipeClampSpacerThickness) : 0;
+  const spacerNear = rIn + PIPE_CLAMP_SPACER_CLEARANCE;
+  const xMax = isStrap ? (spacerThickness > 0 ? spacerNear + spacerThickness : rIn) : halfWidth;
   const xShift = isStrap ? -(xMin + xMax) / 2 : 0;
   const width = Math.round((xMax - xMin) * 1000) / 1000;
   const zMin = singleEar ? -rOut : -earOuterZ;
   const zMax = double ? rings[1].centerZ + rings[1].earOuterZ : parts === "twoHalves" || isStrap ? earOuterZ : rOut;
   const depth = Math.round((zMax - zMin) * 1000) / 1000;
   const zShift = -(zMin + zMax) / 2;
+  const spacer = spacerThickness > 0
+    ? { thickness: spacerThickness, xNear: spacerNear, xFar: spacerNear + spacerThickness, zMin, zMax, screwZs: singleEar ? [zScrew] : [-zScrew, zScrew] }
+    : null;
 
   const askedHeight = finite(fields.height) && fields.height > 0 ? fields.height : DEFAULT_PIPE_CLAMP_WIDTH;
   const screwRows = normalizePipeClampScrewRows(fields.pipeClampScrewRows);
@@ -441,6 +473,7 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
     nutPocket,
     parts,
     singleEar,
+    spacer,
     slots,
     slotDepthLimit,
     slotMinWall,

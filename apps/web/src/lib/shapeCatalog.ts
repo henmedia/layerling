@@ -245,7 +245,7 @@ import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGH
 import { entryStairsNaturalSize, entryStairsSettings } from "@/lib/entryStairs";
 import { gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
 import { DEFAULT_WINDOW_FRAME_BORDER, DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_SIZE, normalizeWindowFrameBar, normalizeWindowFrameCount } from "@/lib/windowFrameLayout";
-import { DEFAULT_PIPE_CLAMP_DIAMETER, DEFAULT_PIPE_CLAMP_GAP, DEFAULT_PIPE_CLAMP_NUT_POCKET, DEFAULT_PIPE_CLAMP_PARTS, DEFAULT_PIPE_CLAMP_PLAY, DEFAULT_PIPE_CLAMP_SCREW_ROWS, DEFAULT_PIPE_CLAMP_SCREW_SIZE, DEFAULT_PIPE_CLAMP_SINGLE_EAR, DEFAULT_PIPE_CLAMP_SINK_HEAD, DEFAULT_PIPE_CLAMP_SLOTS, DEFAULT_PIPE_CLAMP_SLOT_DEPTH, DEFAULT_PIPE_CLAMP_SLOT_PITCH, DEFAULT_PIPE_CLAMP_SLOT_WIDTH, DEFAULT_PIPE_CLAMP_WALL, NO_PIPE_CLAMP_SECOND_PIPE, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSingleEar, normalizePipeClampSinkHead, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampWall, pipeClampNaturalSize } from "@/lib/pipeClampPlan";
+import { DEFAULT_PIPE_CLAMP_DIAMETER, DEFAULT_PIPE_CLAMP_GAP, DEFAULT_PIPE_CLAMP_NUT_POCKET, DEFAULT_PIPE_CLAMP_PARTS, DEFAULT_PIPE_CLAMP_PLAY, DEFAULT_PIPE_CLAMP_SCREW_ROWS, DEFAULT_PIPE_CLAMP_SCREW_SIZE, DEFAULT_PIPE_CLAMP_SINGLE_EAR, DEFAULT_PIPE_CLAMP_SINK_HEAD, DEFAULT_PIPE_CLAMP_SPACER, DEFAULT_PIPE_CLAMP_SPACER_THICKNESS, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, DEFAULT_PIPE_CLAMP_SLOTS, DEFAULT_PIPE_CLAMP_SLOT_DEPTH, DEFAULT_PIPE_CLAMP_SLOT_PITCH, DEFAULT_PIPE_CLAMP_SLOT_WIDTH, DEFAULT_PIPE_CLAMP_WALL, NO_PIPE_CLAMP_SECOND_PIPE, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSingleEar, normalizePipeClampSinkHead, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampWall, pipeClampNaturalSize } from "@/lib/pipeClampPlan";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { ARCH_PART_LIBRARY_ENTRIES, ARCH_PART_MODELS, archPartEntryModel, archPartEntryPartCount, archPartModelOf, archPartModelText, archPartNaturalSize } from "@/lib/archPartShape";
 import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusTubeRatio } from "@/lib/torusShape";
@@ -1150,6 +1150,8 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       pipeClampNutPocket: DEFAULT_PIPE_CLAMP_NUT_POCKET,
       pipeClampParts: DEFAULT_PIPE_CLAMP_PARTS,
       pipeClampSingleEar: DEFAULT_PIPE_CLAMP_SINGLE_EAR,
+      pipeClampSpacer: DEFAULT_PIPE_CLAMP_SPACER,
+      pipeClampSpacerThickness: DEFAULT_PIPE_CLAMP_SPACER_THICKNESS,
       pipeClampSlots: DEFAULT_PIPE_CLAMP_SLOTS,
       pipeClampSlotWidth: DEFAULT_PIPE_CLAMP_SLOT_WIDTH,
       pipeClampSlotPitch: DEFAULT_PIPE_CLAMP_SLOT_PITCH,
@@ -1424,6 +1426,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     pipeClampNutPocket: shape.pipeClampNutPocket,
     pipeClampParts: shape.pipeClampParts,
     pipeClampSingleEar: shape.pipeClampSingleEar,
+    pipeClampSpacer: shape.pipeClampSpacer,
+    pipeClampSpacerThickness: shape.pipeClampSpacerThickness,
     pipeClampSlots: shape.pipeClampSlots,
     pipeClampSlotWidth: shape.pipeClampSlotWidth,
     pipeClampSlotPitch: shape.pipeClampSlotPitch,
@@ -2237,6 +2241,8 @@ export function makeShapeFromAsset(
     pipeClampNutPocket: asset.kind === "pipeClamp" ? normalizePipeClampNutPocket(customization.pipeClampNutPocket) : undefined,
     pipeClampParts: asset.kind === "pipeClamp" ? normalizePipeClampParts(customization.pipeClampParts) : undefined,
     pipeClampSingleEar: asset.kind === "pipeClamp" ? normalizePipeClampSingleEar(customization.pipeClampSingleEar) : undefined,
+    pipeClampSpacer: asset.kind === "pipeClamp" ? normalizePipeClampSpacer(customization.pipeClampSpacer) : undefined,
+    pipeClampSpacerThickness: asset.kind === "pipeClamp" ? normalizePipeClampSpacerThickness(customization.pipeClampSpacerThickness) : undefined,
     pipeClampSlots: asset.kind === "pipeClamp" ? normalizePipeClampSlots(customization.pipeClampSlots) : undefined,
     pipeClampSlotWidth: asset.kind === "pipeClamp" ? normalizePipeClampSlotWidth(customization.pipeClampSlotWidth) : undefined,
     pipeClampSlotPitch: asset.kind === "pipeClamp" ? normalizePipeClampSlotPitch(customization.pipeClampSlotPitch) : undefined,

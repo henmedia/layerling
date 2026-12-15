@@ -75,6 +75,21 @@ describe("the pipe clamp in the settings panel", () => {
     expect(panel.textContent).not.toContain("nut");
   });
 
+  it("offers the stand-off plate for the wall strap only, and its thickness once it is on (Discussion #2730)", () => {
+    const onePiece = mount({ pipeClampSpacer: true });
+    expect(onePiece.textContent).not.toContain("Stand-off plate");
+    expect(onePiece.textContent).not.toContain("Plate thickness");
+    act(() => root?.unmount());
+    container?.remove();
+    const off = mount({ pipeClampParts: "strap" });
+    expect(off.textContent).toContain("Stand-off plate");
+    expect(off.textContent).not.toContain("Plate thickness");
+    act(() => root?.unmount());
+    container?.remove();
+    const on = mount({ pipeClampParts: "strap", pipeClampSpacer: true });
+    expect(on.textContent).toContain("Plate thickness");
+  });
+
   it("offers the flexible slots with their three measures once they are on (Discussion #2725)", () => {
     const off = mount();
     expect(off.textContent).toContain("Flexible slots");

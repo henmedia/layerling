@@ -129,6 +129,23 @@
       "de": "Rohrschelle"
     },
     "title": {
+      "en": "A stand-off plate for the wall strap",
+      "de": "Eine Abstandsplatte für die Wandschelle"
+    },
+    "body": {
+      "en": "The Pipe clamp's wall strap has a new Stand-off plate switch: a separate plate goes between strap and wall, so the pipe no longer touches the wall. Set the plate thickness; outline and screw holes always follow the strap, also with a single ear or several screws side by side. The plate lies beside the strap, ready to print. Choose screws that much longer.",
+      "de": "Die Wandschelle hat einen neuen Schalter Abstandsplatte: Eine eigene Platte kommt zwischen Schelle und Wand, damit das Rohr die Wand nicht mehr berührt. Die Plattendicke lässt sich einstellen; Umriss und Schraubenlöcher folgen immer der Schelle, auch mit nur einem Ohr oder mehreren Schrauben nebeneinander. Die Platte liegt druckfertig neben der Schelle. Nimm entsprechend längere Schrauben."
+    },
+    "guide": {
+      "section": "pipeClamp"
+    }
+  },
+  {
+    "topic": {
+      "en": "Pipe clamp",
+      "de": "Rohrschelle"
+    },
+    "title": {
       "en": "Flexible slots for a clamp on a large pipe",
       "de": "Flexible Schlitze für eine Schelle auf einem dicken Rohr"
     },

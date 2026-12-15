@@ -398,7 +398,18 @@ function pipeClampSolid(cad: OcctKernel, fields: PipeClampFields) {
         }
       }
     }
-    return oneSolid(cad, cad.unifySameDomain(strap), "pipe clamp strap");
+    const strapSolid = oneSolid(cad, cad.unifySameDomain(strap), "pipe clamp strap");
+    const { spacer } = plan;
+    if (!spacer) return strapSolid;
+    // The stand-off plate (Discussion #2730), a body of its own beside the strap: both as a compound.
+    const corners = [pt(spacer.xNear, spacer.zMin), pt(spacer.xFar, spacer.zMin), pt(spacer.xFar, spacer.zMax), pt(spacer.xNear, spacer.zMax)];
+    let plate = cad.extrude(cad.makeFace(cad.makeWire(corners.map((corner, i) => cad.makeLineEdge(corner, corners[(i + 1) % corners.length])))), 0, H, 0);
+    for (const screwZ of spacer.screwZs) {
+      for (const yScrew of screwYs) {
+        plate = cad.cut(plate, cylinderAlongX(cad, spacer.xNear + xShift - CUTTER_REACH, spacer.xFar + xShift + CUTTER_REACH, yScrew, screwZ + zShift, rShaft));
+      }
+    }
+    return cad.makeCompound([strapSolid, oneSolid(cad, cad.unifySameDomain(plate), "pipe clamp stand-off plate")]);
   }
 
   // Two halves (side = -1 and +1) as a compound.

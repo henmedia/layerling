@@ -107,6 +107,23 @@ describe("exact OCCT bodies for pipeClamp", () => {
     expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume).toBeLessThan(0.015);
   });
 
+  it("wall strap with a stand-off plate (Discussion #2730): strap and plate as two valid solids that match the mesh", () => {
+    for (const extra of [
+      {},
+      { pipeClampSingleEar: true },
+      { pipeClampScrewRows: 3, height: 60 },
+      { pipeClampDiameter: 4, pipeClampPlay: 0, pipeClampWall: 1.2, pipeClampScrewSize: "M8" as const, height: 20 },
+      { pipeClampDiameter: 60, pipeClampWall: 5, pipeClampSlots: true, pipeClampSpacerThickness: 10 },
+    ]) {
+      const { solid, expected } = buildExact(clampShape({ pipeClampParts: "strap", pipeClampSpacer: true, ...extra }));
+      const solids = cad.getSubShapes(solid, "solid");
+      expect(solids, JSON.stringify(extra)).toHaveLength(2);
+      for (const part of solids) expect(cad.isValid(part)).toBe(true);
+      expect(surfaceTypes(solid).every((t) => t === "plane" || t === "cylinder")).toBe(true);
+      expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume).toBeLessThan(0.015);
+    }
+  });
+
   it("two-halves clamp: two valid solids in a compound, planes and cylinders only, matches mesh volume", () => {
     const source = clampShape({ pipeClampParts: "twoHalves" });
     const { solid, expected } = buildExact(source);

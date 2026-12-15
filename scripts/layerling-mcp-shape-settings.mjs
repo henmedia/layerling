@@ -439,6 +439,8 @@ export const settingKinds = {
   pipeClampNutPocket: ["pipeClamp"],
   pipeClampParts: ["pipeClamp"],
   pipeClampSingleEar: ["pipeClamp"],
+  pipeClampSpacer: ["pipeClamp"],
+  pipeClampSpacerThickness: ["pipeClamp"],
   pipeClampSlots: ["pipeClamp"],
   pipeClampSlotWidth: ["pipeClamp"],
   pipeClampSlotPitch: ["pipeClamp"],

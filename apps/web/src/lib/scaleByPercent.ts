@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS, cagedLadderNaturalSize, cagedLadderSettings } from "@/lib/cagedLadder";
 import { quaternionForShape } from "@/lib/geometryRotation";
-import { normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampWall, pipeClampPlan } from "@/lib/pipeClampPlan";
+import { normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, normalizePipeClampWall, pipeClampPlan } from "@/lib/pipeClampPlan";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { textFontsLoaded } from "@/lib/textFonts";
@@ -99,7 +99,7 @@ function cagedLadderScaledPatch(shape: WorkplaneShape, factor: number): Partial<
 
 /**
  * A pipe clamp (Discussion #2523) is its pipe, wall and screws, and its box always theirs: the pipe and the wall grow
- * with it, and so do the flexible slots (Discussion #2725); the play, the gap and the screws, which are bought, stay, and
+ * with it, and so do the flexible slots (Discussion #2725) and the stand-off plate (Discussion #2730); the play, the gap and the screws, which are bought, stay, and
  * the box is what they make.
  */
 function pipeClampScaledPatch(shape: WorkplaneShape, factor: number, height: number): Partial<WorkplaneShape> {
@@ -108,6 +108,9 @@ function pipeClampScaledPatch(shape: WorkplaneShape, factor: number, height: num
     pipeClampDiameter: normalizePipeClampDiameter(normalizePipeClampDiameter(shape.pipeClampDiameter) * factor),
     pipeClampWall: normalizePipeClampWall(normalizePipeClampWall(shape.pipeClampWall) * factor),
     ...(second > 0 ? { pipeClampDiameter2: normalizePipeClampDiameter2(second * factor) } : {}),
+    ...(normalizePipeClampSpacer(shape.pipeClampSpacer)
+      ? { pipeClampSpacerThickness: normalizePipeClampSpacerThickness(normalizePipeClampSpacerThickness(shape.pipeClampSpacerThickness) * factor) }
+      : {}),
     ...(normalizePipeClampSlots(shape.pipeClampSlots)
       ? {
           pipeClampSlotWidth: normalizePipeClampSlotWidth(normalizePipeClampSlotWidth(shape.pipeClampSlotWidth) * factor),

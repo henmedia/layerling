@@ -2756,10 +2756,13 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.pipeClampSingleEar !== undefined && typeof definition.pipeClampSingleEar !== "boolean") {
       throw new Error(`${label}.pipeClampSingleEar must be a boolean`);
     }
+    if (definition.pipeClampSpacer !== undefined && typeof definition.pipeClampSpacer !== "boolean") {
+      throw new Error(`${label}.pipeClampSpacer must be a boolean`);
+    }
     if (definition.pipeClampSlots !== undefined && typeof definition.pipeClampSlots !== "boolean") {
       throw new Error(`${label}.pipeClampSlots must be a boolean`);
     }
-    for (const key of ["pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth"] as const) {
+    for (const key of ["pipeClampSpacerThickness", "pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth"] as const) {
       if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) <= 0) {
         throw new Error(`${label}.${key} must be above 0`);
       }
