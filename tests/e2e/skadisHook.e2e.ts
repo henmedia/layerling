@@ -284,3 +284,38 @@ describe("the Nordic Board's screw size in the editor's kernel (Discussion #2674
     expect(meshVolume(make(3))).toBeGreaterThan(meshVolume(usual));
   });
 });
+
+describe("openGrid connectors between two boards in the editor's kernel (Discussion #2714)", () => {
+  it("sit in the pockets of two boards side by side without touching them", async () => {
+    const drawnVolume = (shape: WorkplaneShape) => {
+      const positions = createSkadisGeometry(shape).getAttribute("position").array as Float32Array;
+      let drawn = 0;
+      for (let i = 0; i < positions.length; i += 9) {
+        const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+        drawn += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+      }
+      return drawn / 6;
+    };
+    const boardAsset = libraryShapeAssets.find((entry) => entry.id === "skadisOpenGrid")!;
+    const connectorAsset = libraryShapeAssets.find((entry) => entry.id === "skadisOpenGridConnector")!;
+    // Two full boards of 4 x 4 cells, their edges meeting at x = 0.
+    const left = { ...makeShapeFromAsset(boardAsset, { x: -56, z: 0 }), id: "left", elevation: 0 } as WorkplaneShape;
+    const right = { ...makeShapeFromAsset(boardAsset, { x: 56, z: 0 }), id: "right", elevation: 0 } as WorkplaneShape;
+    // A connector in each of the three pocket pairs along the seam, stood up so that its thickness runs through the
+    // boards and its length along the seam: the pockets lie in the full board's middle, between the cells.
+    const connectors = [28, 56, 84].map((y, i) => {
+      const made = makeShapeFromAsset(connectorAsset, { x: 0, z: 0 });
+      return { ...made, id: `connector${i}`, elevation: y - made.height / 2, rotationX: 90 } as WorkplaneShape;
+    });
+    const away = { id: "away", name: "away", kind: "box", color: "#999999", x: 200, z: 0, elevation: 0, size: 5, width: 5, depth: 5, height: 5, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([left, right, ...connectors, away], 600_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    // Nothing overlaps: the group holds both boards and all three connectors whole.
+    const expected = 2 * drawnVolume(left) + 3 * drawnVolume(connectors[0]);
+    expect(volume(result.group!) / expected).toBeCloseTo(1, 4);
+    // Moved 1 mm out of the pockets' middle, a connector would run into the board above them.
+    const lifted = connectors.map((connector) => ({ ...connector, z: 1.5 }));
+    const tight = await buildGroupedShapeFromSelection([left, right, ...lifted, away], 600_000);
+    expect(volume(tight.group!)).toBeLessThan(expected - 1);
+  }, 120_000);
+});

@@ -753,7 +753,7 @@ export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearTy
 
 /** A part whose size its geometry sets alone: no size handles, and another size does not stick. */
 export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart"> | null | undefined) {
-  return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap" || shape.skadisPart === "tClip" || shape.skadisPart === "tClipSeat");
+  return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap" || shape.skadisPart === "openGridConnector" || shape.skadisPart === "tClip" || shape.skadisPart === "tClipSeat");
 }
 
 export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {

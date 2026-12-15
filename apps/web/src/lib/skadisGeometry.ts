@@ -537,8 +537,8 @@ export type SkadisExtraKey = "tClipSeatCut" | "skadisLabel" | "skadisLabelWidth"
  * board without slots), and the viewport draws them again once it is there (manifoldRevision in the cache key).
  */
 
-export type SkadisPart = "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "tClip" | "tClipSeat" | "joiner" | "edgeJoiner";
-export const SKADIS_PARTS: readonly SkadisPart[] = ["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "tClip", "tClipSeat", "joiner", "edgeJoiner"];
+export type SkadisPart = "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "openGridConnector" | "tClip" | "tClipSeat" | "joiner" | "edgeJoiner";
+export const SKADIS_PARTS: readonly SkadisPart[] = ["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "openGridConnector", "tClip", "tClipSeat", "joiner", "edgeJoiner"];
 
 export function normalizeSkadisPart(value?: string | null): SkadisPart {
   return SKADIS_PARTS.includes(value as SkadisPart) ? (value as SkadisPart) : "hook";
@@ -642,6 +642,8 @@ export const SKADIS_PART_START: Record<Exclude<SkadisPart, "hook">, { width: num
   // An openGrid board of 4 x 4 cells, the full kind, and the full snap.
   openGrid: { width: 112, height: 112, holder: 6.8 },
   openGridSnap: { width: 25.6, height: 25.6, holder: 6.8 },
+  // The connector lying flat as it prints: across the seam, its thickness, and along the edge.
+  openGridConnector: { width: 10, height: 2.2, holder: 5 },
   // The standard T-Clip lying flat for a 5 mm board, and its seat standing as it hangs.
   tClip: { width: 28.27, height: 4.8, holder: 18.6 },
   tClipSeat: { width: 28.28, height: 28.28, holder: 5.4 },
@@ -709,6 +711,7 @@ export function skadisMinimumSize(part: SkadisPart, wall?: number) {
   if (part === "railPeg") return { width: SKADIS_RAIL_PEG_DIAMETER, height: SKADIS_RAIL_PEG_HEIGHT };
   if (part === "openGrid") return { width: OPEN_GRID_PITCH, height: OPEN_GRID_PITCH };
   if (part === "openGridSnap") return { width: OPEN_GRID_SNAP_OUTER, height: OPEN_GRID_SNAP_OUTER };
+  if (part === "openGridConnector") return { width: OPEN_GRID_CONNECTOR_LENGTH, height: OPEN_GRID_CONNECTOR_THICKNESS };
   if (part === "tClip") return { width: T_CLIP_FLUSH_WIDTH, height: T_CLIP_THICKNESS };
   if (part === "tClipSeat") return { width: T_CLIP_SEAT_DIAMETER, height: T_CLIP_SEAT_DIAMETER };
   if (part === "joiner") return { width: MIN_SKADIS_JOINER, height: MIN_SKADIS_JOINER };
@@ -1178,6 +1181,22 @@ const OPEN_GRID_POCKET_MIDDLE = { full: 3.4, lite: 2.2 };
 export const OPEN_GRID_SCREW_HEAD = 7.2;
 const OPEN_GRID_SCREW_HEAD_DEPTH = 1;
 export const OPEN_GRID_SCREW_HOLE = 4.1;
+/**
+ * The connector (Discussion #2714) that joins two boards edge to edge: the pocket's own outline on both sides of the
+ * seam, 0.1 mm smaller all round, and 0.1 mm thinner than the pocket above and below, so it fits the pockets of the
+ * full and the lite board alike. Its round ends push past the humps at the pocket's mouth and click in behind them,
+ * and the narrow neck in the seam holds the two boards together.
+ */
+export const OPEN_GRID_CONNECTOR_PLAY = 0.1;
+/** Rounded to the micrometre, so that the part's fixed size reads 2.2 mm and not a hair less. */
+const micrometres = (value: number) => Math.round(value * 1000) / 1000;
+export const OPEN_GRID_CONNECTOR_THICKNESS = micrometres(OPEN_GRID_POCKET_HEIGHT - 2 * OPEN_GRID_CONNECTOR_PLAY);
+/** How far the pocket reaches into the board, and its width at the straight sides behind the humps. */
+const OPEN_GRID_POCKET_REACH = 5.1;
+const OPEN_GRID_POCKET_WIDTH = 5.2;
+/** The connector across the seam (both pockets' reach) and along the edge, each less the play. */
+export const OPEN_GRID_CONNECTOR_LENGTH = micrometres(2 * (OPEN_GRID_POCKET_REACH - OPEN_GRID_CONNECTOR_PLAY));
+export const OPEN_GRID_CONNECTOR_WIDTH = micrometres(OPEN_GRID_POCKET_WIDTH - 2 * OPEN_GRID_CONNECTOR_PLAY);
 
 /** Whether a board or snap this thick is the lite kind. */
 export function openGridIsLite(part: SkadisPart, depth?: number) {
@@ -1527,7 +1546,7 @@ type Solid = ReturnType<ManifoldToplevel["Manifold"]["cube"]>;
  */
 export function skadisPartWithoutHooks(part?: string | null) {
   const value = normalizeSkadisPart(part);
-  return value === "board" || value === "label" || value === "rail" || value === "railPeg" || value === "openGrid" || value === "openGridSnap" || value === "tClip" || value === "tClipSeat" || value === "joiner" || value === "edgeJoiner";
+  return value === "board" || value === "label" || value === "rail" || value === "railPeg" || value === "openGrid" || value === "openGridSnap" || value === "openGridConnector" || value === "tClip" || value === "tClipSeat" || value === "joiner" || value === "edgeJoiner";
 }
 
 /**
@@ -1539,6 +1558,7 @@ export function skadisFixedSize(shape: Pick<WorkplaneShape, "skadisPart" | "widt
   const part = normalizeSkadisPart(shape.skadisPart);
   if (part === "railPeg") return { width: SKADIS_RAIL_PEG_DIAMETER, height: SKADIS_RAIL_PEG_HEIGHT, depth: SKADIS_RAIL_PEG_DIAMETER };
   if (part === "openGridSnap") return { width: OPEN_GRID_SNAP_OUTER, height: OPEN_GRID_SNAP_OUTER, depth: openGridThickness(part, shape.depth) };
+  if (part === "openGridConnector") return { width: OPEN_GRID_CONNECTOR_LENGTH, height: OPEN_GRID_CONNECTOR_THICKNESS, depth: OPEN_GRID_CONNECTOR_WIDTH };
   if (part === "openGrid") return { width: openGridCells(shape.width) * OPEN_GRID_PITCH, height: openGridCells(shape.height) * OPEN_GRID_PITCH, depth: openGridThickness(part, shape.depth) };
   if (part === "tClip") {
     const flush = tClipIsFlush(shape.width);
@@ -1599,6 +1619,7 @@ function skadisPlainBoxes(options: SkadisGeometryOptions): SkadisBox[] {
     const board = normalizeSkadisBoard(options.skadisBoard);
     return [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: front - board, z1: front }];
   }
+  if (plan.part === "openGridConnector") return [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: -OPEN_GRID_POCKET_WIDTH / 2 + OPEN_GRID_CONNECTOR_PLAY, z1: OPEN_GRID_POCKET_WIDTH / 2 - OPEN_GRID_CONNECTOR_PLAY }];
   if (plan.part === "label" || plan.part === "rail" || plan.part === "openGrid" || plan.part === "openGridSnap" || plan.part === "tClipSeat") return [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: -front, z1: front }];
   if (plan.part === "tClip") return tClipPlainBoxes(tClipIsFlush(width), plan.depth);
   if (plan.part === "joiner") return skadisJoinerPlainBoxes(width, height, plan.depth, normalizeSkadisBoard(options.skadisBoard), plan.gap);
@@ -1806,6 +1827,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
   if (plan.part === "railPeg") return skadisRailPegSolid(runtime, keep);
   if (plan.part === "openGrid") return openGridBoardSolid(runtime, width, height, openGridIsLite("openGrid", plan.depth), keep);
   if (plan.part === "openGridSnap") return openGridSnapSolid(runtime, openGridIsLite("openGridSnap", plan.depth), keep);
+  if (plan.part === "openGridConnector") return openGridConnectorSolid(runtime, keep);
   if (plan.part === "tClip") {
     const flush = tClipIsFlush(width);
     return tClipSolid(runtime, flush, tClipBoard(flush, plan.depth), keep);
@@ -2098,6 +2120,34 @@ function openGridSnapSolid(runtime: ManifoldToplevel, lite: boolean, keep: Keep)
   const thickness = full - back;
   // Into the shape's box: x stays, the bumps' y becomes 0 to 25.6, the front lies at +thickness / 2.
   return keep(snap.translate([0, OPEN_GRID_SNAP_OUTER / 2, thickness / 2 - full]));
+}
+
+/**
+ * The connector's outline in (u across the seam, v along the edge), centred on the seam: the pocket's outline inside
+ * the board (u >= 0) and the same mirrored for the other board, joined along the seam and made smaller by the play.
+ */
+export function openGridConnectorOutline(runtime: ManifoldToplevel, keep: Keep) {
+  const { CrossSection } = runtime;
+  // The pocket's ring starts 1 mm outside the edge so that it cuts clean; the connector stops at the seam.
+  const inside = openGridPocketRing().map(([u, v]): [number, number] => [Math.max(0, u), v]);
+  const ring = inside.filter((point, i) => {
+    const before = inside[(i + inside.length - 1) % inside.length];
+    return Math.abs(point[0] - before[0]) > 1e-9 || Math.abs(point[1] - before[1]) > 1e-9;
+  });
+  const lobe = keep(new CrossSection([ring], "Positive"));
+  const both = keep(lobe.add(keep(lobe.mirror([1, 0]))));
+  return keep(both.offset(-OPEN_GRID_CONNECTOR_PLAY, "Round", 2, 48));
+}
+
+/**
+ * The openGrid connector lying flat as it prints: its outline extruded as thick as the pocket less the play, from
+ * y = 0 up, the seam across its middle at x = 0 and the edge running along z.
+ */
+function openGridConnectorSolid(runtime: ManifoldToplevel, keep: Keep): Solid {
+  const { Manifold } = runtime;
+  const outline = openGridConnectorOutline(runtime, keep);
+  // Extruded along +z and turned so that the thickness stands along +y: (u, v, t) becomes (u, t, -v).
+  return keep(keep(Manifold.extrude(outline, OPEN_GRID_CONNECTOR_THICKNESS)).rotate([-90, 0, 0]));
 }
 
 /** The T-Clip drawn plain while Manifold loads: foot, stem and head as boxes, lying flat, the foot at -z. */

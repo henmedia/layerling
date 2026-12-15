@@ -1078,7 +1078,7 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
     });
   });
 
-  it("renders the openGrid Board from the front, three by three cells, and the openGrid Snap with its bumps", async () => {
+  it("renders the openGrid Board from the front, three by three cells, the openGrid Snap with its bumps and the openGrid Connector", async () => {
     const runtime = await manifoldModule();
     runtime.setup();
     rememberManifoldRuntime(runtime);
@@ -1100,6 +1100,16 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
       azimuth: 210,
       elevation: 35,
       build: () => snap,
+    });
+    // The connector lies flat as it prints, seen from above so its two round ends and the neck between them show.
+    const connector = createSkadisGeometry({ width: 10, height: 2.2, depth: 5, skadisPart: "openGridConnector" });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisOpenGridConnector.png",
+      height: 2.2,
+      lay: false,
+      azimuth: 20,
+      elevation: 60,
+      build: () => connector,
     });
   });
 
