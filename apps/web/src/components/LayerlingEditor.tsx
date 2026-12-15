@@ -7966,7 +7966,9 @@ export function LayerlingEditor({
       withSegmentsConstruction(sketchProfile, new Set(list), construction),
       list.length === 1
         ? t(construction ? "status.sketchMadeConstruction" : "status.sketchMadeSolid")
-        : t(construction ? "status.sketchManyMadeConstruction" : "status.sketchManyMadeSolid", { count: list.length }),
+        : construction
+          ? tPlural(list.length, "status.sketchMadeConstruction", "status.sketchManyMadeConstruction")
+          : tPlural(list.length, "status.sketchMadeSolid", "status.sketchManyMadeSolid"),
     );
   }, [commitSketchProfile, sketchProfile]);
 
@@ -17498,7 +17500,7 @@ export function LayerlingEditor({
       const regrouped = result.group;
       const message = result.mergeWarning || (added.length === 1
         ? t("status.addedToGroup", { name: displayShapeName(added[0]), group: displayShapeName(regrouped) })
-        : t("status.addedManyToGroup", { count: added.length, group: displayShapeName(regrouped) }));
+        : tPlural(added.length, "status.addedToGroup", "status.addedManyToGroup", { group: displayShapeName(regrouped) }));
       // The group stays where it stood in the list.
       const held = commitGroupPartsStep(
         shapesRef.current.filter((shape) => !wanted.has(shape.id)).map((shape) => (shape.id === group.id ? regrouped : shape)),

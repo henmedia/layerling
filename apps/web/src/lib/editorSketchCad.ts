@@ -1,6 +1,6 @@
 
 import { flushSketchSolid } from "@/lib/flushSketch";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { createKernelGate, isKernelStatusMessage, type KernelGate } from "@/lib/cadKernelGate";
 import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
@@ -344,7 +344,7 @@ export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?:
   if ("problem" in planned) {
     throw new Error(
       planned.problem === "many-paths"
-        ? t("sketch.sweepManyPaths", { count: planned.pathCount ?? 2 })
+        ? tPlural(planned.pathCount ?? 2, "sketch.sweepManyPaths", "sketch.sweepManyPaths")
         : t(SWEEP_PROBLEM_MESSAGES[planned.problem]),
     );
   }

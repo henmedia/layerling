@@ -93,6 +93,9 @@ describe("message catalogues", () => {
     for (const key of Object.keys(MESSAGES_EN)) {
       if (key.startsWith("historyStep.") && key.endsWith("Many")) otherKeys.add(key);
     }
+    otherKeys.add("historyStep.copiesOf");
+    otherKeys.add("historyStep.grouped");
+    otherKeys.add("historyStep.splitOne");
 
     for (const file of sourceFiles) {
       const text = readFileSync(srcRoot + file, "utf8");

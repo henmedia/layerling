@@ -2288,7 +2288,9 @@ export default function Home() {
     }
     setProjects((current) => moveDesignsToFolder(current, moving.map((entry) => entry.id), folderId));
     const target = folderId ? designFolders.find((folder) => folder.id === folderId) : null;
-    setDashboardNotice(target ? t("notice.movedManyToFolder", { count: moving.length, folder: target.name }) : t("notice.movedManyToRoot", { count: moving.length }));
+    setDashboardNotice(target
+      ? tPlural(moving.length, "notice.movedManyToFolder", "notice.movedManyToFolder", { folder: target.name })
+      : tPlural(moving.length, "notice.movedManyToRoot", "notice.movedManyToRoot"));
   };
   const moveDesignsToNewFolder = (projectIds: string[], name: string, parentId: string | null) => {
     const moving = projects.filter((entry) => projectIds.includes(entry.id));
@@ -2300,7 +2302,7 @@ export default function Home() {
     const folderId = createLocalId("folder");
     setDesignFolders((current) => createDesignFolder(current, name, parentId, folderId, Date.now()));
     setProjects((current) => moveDesignsToFolder(current, moving.map((entry) => entry.id), folderId));
-    setDashboardNotice(t("notice.movedManyToFolder", { count: moving.length, folder: name.trim() }));
+    setDashboardNotice(tPlural(moving.length, "notice.movedManyToFolder", "notice.movedManyToFolder", { folder: name.trim() }));
   };
   const moveFolder = (folderId: string, targetId: string | null) => {
     setDesignFolders((current) => moveDesignFolder(current, folderId, targetId));

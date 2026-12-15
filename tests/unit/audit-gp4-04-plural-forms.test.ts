@@ -60,4 +60,24 @@ describe("audit gp4-04: counted messages use the plural form of the language", (
     }
     expect(direct).toEqual([]);
   });
+
+  it("uses Arabic neutral base wording for 100/200/0 without plural noun directly after the number", () => {
+    expect(translatePlural("ar", 100, "status.faceToolCreated", "status.faceToolCreatedMany", { depth: 5 })).toBe("سُحبت الأوجه (100) إلى الخارج بمقدار 5 مم");
+    expect(translatePlural("ar", 100, "status.faceToolPocketCreated", "status.faceToolPocketsCreated", { depth: 5 })).toBe("قُطعت الجيوب (100) بعمق 5 مم في الأوجه");
+    expect(translatePlural("ar", 100, "status.alignedMiddleOne", "status.alignedMiddleMany", { alignment: "X" })).toBe("وُضع منتصف الأشكال (100) على الجانب: X");
+    expect(translatePlural("ar", 100, "status.mcpAlignedMiddleOne", "status.mcpAlignedMiddleMany", { alignment: "X" })).toBe("وضع MCP منتصف الأجسام (100) على الجانب: X");
+    expect(translatePlural("ar", 100, "status.mirroredOneAcross", "status.mirroredManyAcross", { axis: "X", name: "Box" })).toBe("عُكست الأشكال (100) (X) عبر منتصف Box");
+  });
+
+  it("uses plural forms for the remaining *Many and counted historyStep keys", () => {
+    expect(translatePlural("ru", 2, "sketch.sweepManyPaths", "sketch.sweepManyPaths")).toContain("Найдены 2 отдельные траектории");
+    expect(translatePlural("pl", 3, "status.sketchMadeConstruction", "status.sketchManyMadeConstruction")).toBe("Zmieniono 3 linie na konstrukcyjne");
+    expect(translatePlural("ar", 2, "status.sketchMadeSolid", "status.sketchManyMadeSolid")).toBe("تم تحويل خطين (2) إلى خطوط عادية");
+    expect(translatePlural("cs", 3, "status.addedToGroup", "status.addedManyToGroup", { group: "G" })).toBe("Přidány 3 díly do „G“");
+    expect(translatePlural("ro", 20, "notice.movedManyToFolder", "notice.movedManyToFolder", { folder: "F" })).toBe("20 de designuri mutate în folderul F.");
+    expect(translatePlural("ro", 3, "notice.movedManyToRoot", "notice.movedManyToRoot")).toBe("3 designuri mutate la nivelul de sus.");
+    expect(historyStepTextIn("ru", { key: "historyStep.copiesOf", values: { count: 3, name: "Box" } })).toBe("Сделаны 3 копии Box");
+    expect(historyStepTextIn("sl", { key: "historyStep.grouped", values: { count: 2, name: "G" } })).toBe("Združena 2 objekta v G");
+    expect(historyStepTextIn("he", { key: "historyStep.splitOne", values: { count: 2, name: "Box" } })).toBe("Box פוצל לשני גופים (2)");
+  });
 });

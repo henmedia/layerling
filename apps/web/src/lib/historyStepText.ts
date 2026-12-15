@@ -1,4 +1,4 @@
-import { getLanguage, translate, translatePlural } from "@/lib/i18n";
+import { getLanguage, translate, translatePlural, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/languages";
 import type { HistoryStepDescription, HistoryStepDetail } from "@/lib/historyStepDescription";
 import { currentLengthUnitLabel, formatLengthMm } from "@/lib/measurementUnits";
@@ -23,10 +23,16 @@ export function historyStepDetailText(detail: HistoryStepDetail, accuracy: numbe
   return `${detail.mm.map(length).join(" × ")} ${unit}`;
 }
 
+const COUNTED_HISTORY_STEP_KEYS = new Set<MessageKey>([
+  "historyStep.copiesOf",
+  "historyStep.grouped",
+  "historyStep.splitOne",
+]);
+
 /** The step's sentence; one about several objects in the plural form the language has for their number. */
 function stepSentence(language: Language, step: HistoryStepDescription): string {
   const count = step.values?.count;
-  return typeof count === "number" && step.key.endsWith("Many")
+  return typeof count === "number" && (step.key.endsWith("Many") || COUNTED_HISTORY_STEP_KEYS.has(step.key))
     ? translatePlural(language, count, step.key, step.key, step.values)
     : translate(language, step.key, step.values);
 }
