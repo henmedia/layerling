@@ -36,32 +36,13 @@ export function sharedProjectSaveTarget(input: {
   return { fileName, saveBackToSource };
 }
 
-/** The address both servers list a design's picture under: its file, folder and the revision it shows. */
+/**
+ * The address both servers list a design's picture under: its file, folder and the revision it shows. Built from the
+ * revision the server just answered with, not from a card or a working copy's binding: either can name a revision the
+ * file no longer has, which both servers answer with 404, and a save sent without the picture deleted the server's.
+ */
 export function sharedProjectThumbnailUrl(endpoint: string, design: { fileName: string; path?: string; revision: string }) {
   const query = new URLSearchParams({ fileName: design.fileName, thumbnail: "1", v: design.revision });
   if (design.path) query.set("path", design.path);
   return `${endpoint}?${query.toString()}`;
-}
-
-/**
- * A server card with the file name, folder and revision its working copy left after a save or rename that was still
- * on its way. The card's picture address named the file and revision it was listed with, which both servers then
- * answer with 404: it is written anew for the settled file, or a description saved from such a card went up without
- * the picture, and the server deleted the one it had.
- */
-export function settledSharedCardFields<T extends { fileName: string; path?: string; revision: string; thumbnailUrl?: string }>(
-  endpoint: string,
-  card: T,
-  binding: { fileName: string; path?: string; revision: string } | undefined,
-): T {
-  if (!binding) return card;
-  const path = binding.path ?? "";
-  const changed = binding.fileName !== card.fileName || path !== (card.path ?? "") || binding.revision !== card.revision;
-  return {
-    ...card,
-    fileName: binding.fileName,
-    path,
-    revision: binding.revision,
-    ...(changed ? { thumbnailUrl: sharedProjectThumbnailUrl(endpoint, { fileName: binding.fileName, path, revision: binding.revision }) } : {}),
-  };
 }

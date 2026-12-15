@@ -18,7 +18,7 @@ import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { useAppUpdate } from "@/lib/useAppUpdate";
 import { runsOnThisComputer } from "@/lib/appUpdate";
 import { guideHref } from "@/lib/guideLinks";
-import { settledSharedCardFields, sharedProjectSaveTarget } from "@/lib/sharedProjectTarget";
+import { sharedProjectSaveTarget, sharedProjectThumbnailUrl } from "@/lib/sharedProjectTarget";
 import { storeFolderMoveProblem, storeFolderMoveTargets, storeFolderNameProblem, suggestStoreFolderName } from "@/lib/storeFolderName";
 import { folderNameParts } from "@/lib/folderEmoji";
 import {
@@ -1632,8 +1632,7 @@ export default function Home() {
     }
     const binding = projectsRef.current.find((project) => project.id === working.id)?.sharedProject;
     return {
-      // With the picture address of that file too: the card's named the one it was listed with (no longer there).
-      live: settledSharedCardFields(SHARED_PROJECTS_ENDPOINT, sharedProject, binding),
+      live: binding ? { ...sharedProject, fileName: binding.fileName, path: binding.path ?? "", revision: binding.revision } : sharedProject,
       workingId: working.id,
     };
   };
@@ -2917,10 +2916,10 @@ export default function Home() {
       // In turn with the saves and renames of its working copy, under the name they left, and the copy's new
       // revision written at once for the save queued next (Antigravity round 35).
       const { live, workingId } = await settledSharedCard(sharedProject);
-      // The picture of the file as it is now: one asked for under the card's older revision was not found, and the
-      // save without it took the server's picture away.
-      const picture = await projectThumbnailBlob(live.thumbnailUrl).catch(() => null);
       const where = live.path ?? "";
+      // The picture of the file at the revision that was read and is saved over: the card's address (or the working
+      // copy's) can name another one, which the server answers with 404, and the save without it took the picture away.
+      const picture = await projectThumbnailBlob(sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName: live.fileName, path: where, revision: loaded.revision })).catch(() => null);
       const step = async () => {
         const saved = await saveServerDescription(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, live.fileName)}`, live.fileName, loaded, text, picture);
         // A working copy of exactly the file that was read follows it, text and revision, so that its next
@@ -3073,7 +3072,8 @@ export default function Home() {
       const restored = (await relieveOverFineCadMeshes(await importLylProject(await response.arrayBuffer()), remeshCadBrepLater)).project;
       // The picture lives beside the file on the server and goes with it, so this browser keeps a copy of its own.
       const kept = existing?.thumbnailUrl;
-      const picture = isInlineThumbnail(kept) ? kept : await projectThumbnailDataUrl(live.thumbnailUrl).catch(() => null);
+      // Asked for at the revision just fetched: the card's address or the working copy's can name another one (a 404).
+      const picture = isInlineThumbnail(kept) ? kept : await projectThumbnailDataUrl(sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName, path: where, revision })).catch(() => null);
       const now = Date.now();
       const writeRevision = existing ? await claimStoredWriteRevision(existing.id, now) : now;
       const project: DashboardProject = {

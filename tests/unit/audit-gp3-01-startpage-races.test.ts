@@ -20,9 +20,9 @@ describe("audit gp3-01: start-page async project list upsert and backup refresh 
     expect(body).toContain("setProjects((current) => current.some((entryProject) => entryProject.id === project.id)");
   });
 
-  it("uses live.thumbnailUrl and upserts in takeSharedProjectIntoBrowser before deleting the server copy", () => {
+  it("fetches the picture at the revision just read (audit gp4-01) and upserts in takeSharedProjectIntoBrowser before deleting the server copy", () => {
     const body = sectionBetween("const takeSharedProjectIntoBrowser = useCallback(", "const saveActiveProjectToShared = useCallback(");
-    expect(body).toContain("projectThumbnailDataUrl(live.thumbnailUrl)");
+    expect(body).toContain("projectThumbnailDataUrl(sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName, path: where, revision }))");
     expect(body).toContain("updateProjectsNow((current) => current.some((candidate) => candidate.id === project.id)");
   });
 
