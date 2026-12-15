@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { APP_THEME_OPTIONS, setAppTheme, type AppThemePreference } from "@/lib/appTheme";
 import { t, type MessageKey } from "@/lib/i18n";
 import { useAppTheme } from "@/lib/useAppTheme";
-import { markEscapeHandled } from "@/lib/escapeHandled";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
+import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { moveMenuFocus } from "@/lib/menuKeys";
 
 const THEME_LABEL_KEYS: Record<AppThemePreference, MessageKey> = {
@@ -41,7 +42,7 @@ export function ThemeSwitch() {
     // Ahead of the editor (capture), which would otherwise take the selection away with the same key; the focus goes
     // back to the button when it was in the list (Antigravity, round 21).
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing) return;
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
       event.preventDefault();
       markEscapeHandled(event);
       if (containerRef.current?.contains(document.activeElement)) buttonRef.current?.focus();

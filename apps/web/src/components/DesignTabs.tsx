@@ -5,6 +5,7 @@ import { Archive, ShieldAlert, ShieldCheck } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { t } from "@/lib/i18n";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
+import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import type { BackupNoteState } from "@/lib/backupState";
 import type { BackupUrgency } from "@/lib/fileBackupRules";
 import { askToKeepBackups, type BackupFolderState } from "@/lib/fileBackups";
@@ -213,7 +214,8 @@ export function BackupStatusShield({ status, when, onProblem }: { status: Backup
     };
     // The Escape that closes the note is used up, so the editor behind it keeps its tool and selection (round 35).
     const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || escapeWasHandled(event)) return;
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
+      event.preventDefault();
       setOpen(false);
       markEscapeHandled(event);
     };

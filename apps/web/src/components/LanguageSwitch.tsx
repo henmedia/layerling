@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { LANGUAGES, LANGUAGE_NAMES, setLanguage, t } from "@/lib/i18n";
 import { visibleLanguages, writeLanguageList } from "@/lib/languageList";
 import { useLanguage } from "@/lib/useLanguage";
-import { markEscapeHandled } from "@/lib/escapeHandled";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
+import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { moveMenuFocus } from "@/lib/menuKeys";
 
 /**
@@ -51,7 +52,7 @@ export function LanguageSwitch() {
     // Ahead of the editor (capture), which would otherwise take the selection away with the same key; the focus goes
     // back to the button when it was in the list (Antigravity, round 21).
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing) return;
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
       event.preventDefault();
       markEscapeHandled(event);
       if (containerRef.current?.contains(document.activeElement)) buttonRef.current?.focus();
