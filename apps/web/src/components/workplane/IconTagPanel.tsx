@@ -32,6 +32,7 @@ export function IconTagPanel({ onClose, onCreate }: {
   const inputRef = useRef<HTMLInputElement>(null);
   const mountedRef = useRef(true);
   const chooseRunRef = useRef(0);
+  const creatingRef = useRef(false);
   useEffect(() => () => { mountedRef.current = false; }, []);
   const [fileName, setFileName] = useState("");
   const [source, setSource] = useState<IconSource | null>(null);
@@ -80,7 +81,8 @@ export function IconTagPanel({ onClose, onCreate }: {
   };
   const ready = Boolean(source?.svg) && widthOk && !busy;
   const create = async () => {
-    if (!source || !ready) return;
+    if (!source || !ready || creatingRef.current) return;
+    creatingRef.current = true;
     setBusy(true);
     setError("");
     try {
@@ -88,6 +90,7 @@ export function IconTagPanel({ onClose, onCreate }: {
     } catch (reason) {
       if (mountedRef.current) setError(errorText(reason));
     } finally {
+      creatingRef.current = false;
       if (mountedRef.current) setBusy(false);
     }
   };
