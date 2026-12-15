@@ -397,25 +397,58 @@ function helicalSolid(cad: OcctKernel, part: CadModifierThreadPart, zFrom: numbe
   return sewnSolid(cad, faces, part.pitch);
 }
 
-/** The outside thread from `bottom` to the top: within the major radius, less the chamfer cones at its ends. */
-function outsideThreadBound(cad: OcctKernel, part: CadModifierThreadPart, bottom: number, chamferBottom: boolean) {
+/** The 2D (r, z) revolved outline of `outsideThreadBound`, kept simple when chamfers meet or reach the far end. */
+export function outsideThreadBoundOutline(part: Pick<CadModifierThreadPart, "major" | "height" | "chamfer" | "chamferLow" | "pitch" | "shaftBottom" | "taperRate" | "taperBase">, bottom: number, chamferBottom: boolean): Point[] {
   const { major, height, chamfer, chamferLow } = part;
   // A tapered thread's chamfer starts from the outer diameter at its own end (#1267), as the display's does: at
   // `shaftBottom`, which is the bottom face, not the bottom of the overlap into a screw head.
-  const majorLow = major + taperShift(part, part.shaftBottom);
-  const majorTop = major + taperShift(part, height);
+  const majorLow = major + taperShift(part as CadModifierThreadPart, part.shaftBottom);
+  const majorTop = major + taperShift(part as CadModifierThreadPart, height);
   // Wider than the crest, so no face of the bound lies on a crest; the
   // chamfer cones run on to that width, past the crest, where they cut
   // nothing more but cross the crest instead of touching it.
-  const clear = Math.max(major + taperShift(part, bottom), majorLow, majorTop) + Math.max(0.1, part.pitch);
-  const broken = chamfer > 0;
+  const clear = Math.max(major + taperShift(part as CadModifierThreadPart, bottom), majorLow, majorTop) + Math.max(0.1, part.pitch);
+  const hasLow = chamferLow > 0 && chamferBottom;
+  const hasTop = chamfer > 0;
+  const cLow = majorLow - chamferLow - bottom;
+  const cTop = majorTop - chamfer + height;
+  const zLow = clear - cLow;
+  const zHigh = cTop - clear;
+
+  let rBottom = clear;
+  if (hasLow) rBottom = Math.min(rBottom, majorLow - chamferLow);
+  if (hasTop) rBottom = Math.min(rBottom, cTop - bottom);
+  rBottom = Math.max(0, rBottom);
+
+  let rTop = clear;
+  if (hasTop) rTop = Math.min(rTop, majorTop - chamfer);
+  if (hasLow) rTop = Math.min(rTop, height + cLow);
+  rTop = Math.max(0, rTop);
+
   const outline: Point[] = [[0, bottom]];
-  if (chamferLow > 0 && chamferBottom) outline.push([majorLow - chamferLow, bottom], [clear, bottom + chamferLow + (clear - majorLow)]);
-  else outline.push([clear, bottom]);
-  if (broken) outline.push([clear, height - chamfer - (clear - majorTop)], [majorTop - chamfer, height]);
-  else outline.push([clear, height]);
+  if (rBottom > 1e-6) outline.push([rBottom, bottom]);
+  if (hasLow && hasTop) {
+    const rMeet = (cTop + cLow) / 2;
+    const zMeet = (cTop - cLow) / 2;
+    if (rMeet < clear - 1e-9) {
+      if (zMeet > bottom + 1e-9 && zMeet < height - 1e-9 && rMeet > 1e-6) outline.push([rMeet, zMeet]);
+    } else {
+      if (zLow > bottom + 1e-9 && zLow < height - 1e-9) outline.push([clear, zLow]);
+      if (zHigh > zLow + 1e-9 && zHigh < height - 1e-9) outline.push([clear, zHigh]);
+    }
+  } else if (hasLow) {
+    if (zLow > bottom + 1e-9 && zLow < height - 1e-9) outline.push([clear, zLow]);
+  } else if (hasTop) {
+    if (zHigh > bottom + 1e-9 && zHigh < height - 1e-9) outline.push([clear, zHigh]);
+  }
+  if (rTop > 1e-6) outline.push([rTop, height]);
   outline.push([0, height]);
-  return revolved(cad, outline);
+  return outline;
+}
+
+/** The outside thread from `bottom` to the top: within the major radius, less the chamfer cones at its ends. */
+function outsideThreadBound(cad: OcctKernel, part: CadModifierThreadPart, bottom: number, chamferBottom: boolean) {
+  return revolved(cad, outsideThreadBoundOutline(part, bottom, chamferBottom));
 }
 
 /**
