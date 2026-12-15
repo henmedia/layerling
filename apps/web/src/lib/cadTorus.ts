@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 const Y_AXIS = { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 1, z: 0 } };
 /** z up to y up: (x, y, z) -> (x, z, -y). */
@@ -61,8 +62,9 @@ function onlyOne(cad: OcctKernel, shape: ShapeHandle, kind: "solid" | "face"): S
       for (const part of parts) {
         try {
           cad.release(part);
-        } catch {
-          // already gone
+        } catch (error) {
+          // A broken kernel is no body that would not come out as one: it goes to the worker, which starts a fresh one.
+          if (isKernelMemoryFault(error)) throw error;
         }
       }
       throw new Error("The torus could not be built as one body");
