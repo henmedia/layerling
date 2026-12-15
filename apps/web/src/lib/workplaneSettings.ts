@@ -661,7 +661,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.pipeClampScrewSize = isPipeClampScrewSize(source.pipeClampScrewSize) ? source.pipeClampScrewSize : fallbackEntry?.pipeClampScrewSize;
       entry.pipeClampSinkHead = typeof source.pipeClampSinkHead === "boolean" ? source.pipeClampSinkHead : fallbackEntry?.pipeClampSinkHead;
       entry.pipeClampNutPocket = typeof source.pipeClampNutPocket === "boolean" ? source.pipeClampNutPocket : fallbackEntry?.pipeClampNutPocket;
-      entry.pipeClampParts = source.pipeClampParts === "onePiece" || source.pipeClampParts === "twoHalves" || source.pipeClampParts === "strap" ? source.pipeClampParts : fallbackEntry?.pipeClampParts;
+      entry.pipeClampParts = source.pipeClampParts === "onePiece" || source.pipeClampParts === "twoHalves" || source.pipeClampParts === "strap" || source.pipeClampParts === "pClip" ? source.pipeClampParts : fallbackEntry?.pipeClampParts;
       entry.pipeClampSingleEar = typeof source.pipeClampSingleEar === "boolean" ? source.pipeClampSingleEar : fallbackEntry?.pipeClampSingleEar;
       entry.pipeClampSpacer = typeof source.pipeClampSpacer === "boolean" ? source.pipeClampSpacer : fallbackEntry?.pipeClampSpacer;
       entry.pipeClampSpacerThickness = optionalShapeNumber(source.pipeClampSpacerThickness, fallbackEntry?.pipeClampSpacerThickness, MIN_PIPE_CLAMP_SPACER_THICKNESS, MAX_PIPE_CLAMP_SPACER_THICKNESS);

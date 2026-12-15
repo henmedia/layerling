@@ -642,3 +642,128 @@ describe("pipe clamp as a wall strap (Discussion #2648)", () => {
     expect(workplaneShapesEqual(shape, parsed.shapes[0])).toBe(true);
   });
 });
+
+describe("pipe clamp as a P-clip (Discussion #2648)", () => {
+  it("normalises pClip and computes plan geometry, gap cap, least height and screw length", () => {
+    expect(normalizePipeClampParts("pClip")).toBe("pClip");
+    const plan = pipeClampPlan({ pipeClampParts: "pClip" });
+    expect(plan.parts).toBe("pClip");
+    expect(plan.double).toBe(false);
+    expect(plan.sinkHead).toBe(false);
+    expect(plan.nutPocket).toBe(false);
+    expect(plan.singleEar).toBe(false);
+    expect(plan.spacer).toBeNull();
+    expect(plan.gap).toBe(3);
+    expect(plan.xShift).toBe(0);
+    expect(plan.width).toBeCloseTo(2 * plan.rOut, 3);
+    expect(plan.zScrew).toBeCloseTo(plan.rOut + plan.fastener.headDiameter / 2 + 0.5, 6);
+    expect(plan.earOuterZ).toBeCloseTo(plan.zScrew + 6, 6);
+    expect(plan.tabCornerRadius).toBeCloseTo(6, 6);
+    expect(plan.depth).toBeCloseTo(plan.earOuterZ + plan.rOut, 3);
+    expect(plan.screwCount).toBe(1);
+    // 2 * 4 + 3 = 11 -> next ISO length 12.
+    expect(plan.screwLength).toBe(12);
+
+    // Gap is capped at rIn so the upper tab never passes the middle of the ring.
+    const capped = pipeClampPlan({ pipeClampParts: "pClip", pipeClampDiameter: 4, pipeClampPlay: 0, pipeClampGap: 20 });
+    expect(capped.gap).toBeCloseTo(capped.rIn, 6);
+
+    // Least height: 1 row uses shaft, 2+ rows use headDiameter so heads fit side by side.
+    const oneRow = pipeClampPlan({ pipeClampParts: "pClip", pipeClampScrewSize: "M4", pipeClampScrewRows: 1, height: 1 });
+    expect(oneRow.minHeight).toBeCloseTo(Math.ceil((oneRow.fastener.shaft + 2 * 1.2) * 10) / 10, 6);
+    const twoRows = pipeClampPlan({ pipeClampParts: "pClip", pipeClampScrewSize: "M4", pipeClampScrewRows: 2, height: 1 });
+    expect(twoRows.minHeight).toBeCloseTo(Math.ceil((2 * twoRows.fastener.headDiameter + 3 * 1.2) * 10) / 10, 6);
+    expect(twoRows.screwCount).toBe(2);
+
+    // Ignored fields do not alter the plan.
+    const ignored = pipeClampPlan({
+      pipeClampParts: "pClip",
+      pipeClampDiameter2: 30,
+      pipeClampSinkHead: true,
+      pipeClampNutPocket: true,
+      pipeClampSingleEar: true,
+      pipeClampSpacer: true,
+      pipeClampSpacerThickness: 12,
+    });
+    expect(ignored.double).toBe(false);
+    expect(ignored.sinkHead).toBe(false);
+    expect(ignored.nutPocket).toBe(false);
+    expect(ignored.singleEar).toBe(false);
+    expect(ignored.spacer).toBeNull();
+    expect(ignored.width).toBe(plan.width);
+    expect(ignored.depth).toBe(plan.depth);
+    expect(ignored.height).toBe(plan.height);
+  });
+
+  it("builds a closed 2-manifold mesh with no material inside the bore across the parameter grid", () => {
+    const cases: Array<[string, PipeClampFields]> = [
+      ["default", { pipeClampParts: "pClip" }],
+      ["smallest pipe, thin wall, gap capped", { pipeClampParts: "pClip", pipeClampDiameter: 4, pipeClampPlay: 0, pipeClampWall: 1.2, pipeClampGap: 20, pipeClampScrewSize: "M3" }],
+      ["smallest pipe, thick wall, M8, gap capped", { pipeClampParts: "pClip", pipeClampDiameter: 4, pipeClampPlay: 0, pipeClampWall: 20, pipeClampGap: 20, pipeClampScrewSize: "M8" }],
+      ["largest pipe, thin wall", { pipeClampParts: "pClip", pipeClampDiameter: 200, pipeClampPlay: 0, pipeClampWall: 1.2, pipeClampGap: 5, pipeClampScrewSize: "M6" }],
+      ["largest pipe, thick wall, slots on", { pipeClampParts: "pClip", pipeClampDiameter: 200, pipeClampPlay: 0, pipeClampWall: 20, pipeClampGap: 10, pipeClampSlots: true, pipeClampSlotDepth: 12 }],
+      ["1 row at minHeight", { pipeClampParts: "pClip", pipeClampScrewRows: 1, height: 1 }],
+      ["3 rows", { pipeClampParts: "pClip", pipeClampScrewRows: 3, height: 40 }],
+      ["default with flexible slots", { pipeClampParts: "pClip", pipeClampSlots: true }],
+      ["large pipe with flexible slots and 3 rows", { pipeClampParts: "pClip", pipeClampDiameter: 60, pipeClampWall: 5, pipeClampSlots: true, pipeClampScrewRows: 3, height: 40 }],
+      ["stored second pipe ignored", { pipeClampParts: "pClip", pipeClampDiameter2: 25 }],
+    ];
+
+    for (const [label, fields] of cases) {
+      expectClosedManifold(fields, label);
+      const plan = pipeClampPlan(fields);
+      const geometry = createPipeClampGeometry(fields, 48);
+      expect(openEdges(geometry), `${label} open edges`).toBe(0);
+      geometry.computeBoundingBox();
+      const box = geometry.boundingBox!;
+      const sagitta = plan.rOut * (1 - Math.cos(Math.PI / 48)) + 0.05;
+      expect(box.min.y, `${label} min y`).toBeCloseTo(0, 4);
+      expect(box.max.y, `${label} max y`).toBeCloseTo(plan.height, 4);
+      expect(Math.abs((box.min.x + box.max.x) / 2), `${label} centred X`).toBeLessThan(sagitta);
+      expect(Math.abs((box.min.z + box.max.z) / 2), `${label} centred Z`).toBeLessThan(sagitta);
+      expect(Math.abs(box.max.x - box.min.x - plan.width), `${label} width`).toBeLessThan(2 * sagitta);
+      expect(Math.abs(box.max.z - box.min.z - plan.depth), `${label} depth`).toBeLessThan(2 * sagitta);
+
+      // No material at a radius below rIn anywhere (pipe must always fit cleanly).
+      const pos = geometry.getAttribute("position").array as Float32Array;
+      for (let i = 0; i < pos.length; i += 3) {
+        const rawX = pos[i] - plan.xShift;
+        const rawZ = pos[i + 2] - plan.zShift;
+        expect(Math.hypot(rawX, rawZ), `${label} vertex inside bore`).toBeGreaterThanOrEqual(plan.rIn - 1e-3);
+      }
+      geometry.dispose();
+    }
+  });
+
+  it("round-trips pClip and stored settings through .lyl", async () => {
+    const asset = toolbarShapeAssets.find((item) => item.id === "pipeClamp")!;
+    const shape = canonicalizeShape({
+      ...makeShapeFromAsset(asset, 0, 0, 1),
+      pipeClampParts: "pClip" as const,
+      pipeClampDiameter2: 18,
+      pipeClampSinkHead: true,
+      pipeClampNutPocket: true,
+      pipeClampSingleEar: true,
+      pipeClampSpacer: true,
+    });
+    expect(shape.pipeClampParts).toBe("pClip");
+    expect(shape.pipeClampDiameter2).toBe(18);
+    const pack = await exportLylProject({
+      projectId: "p-pclip",
+      projectName: "P-clip test",
+      createdAt: 1,
+      modifiedAt: 2,
+      shapes: [shape],
+      history: [editorHistoryEntry([shape], [])],
+      historyIndex: 0,
+      assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: DEFAULT_SNAP_GRID,
+      placementElevation: 0,
+    });
+    const parsed = await importLylProject(pack);
+    expect(parsed.shapes[0].pipeClampParts).toBe("pClip");
+    expect(parsed.shapes[0].pipeClampDiameter2).toBe(18);
+    expect(workplaneShapesEqual(shape, parsed.shapes[0])).toBe(true);
+  });
+});

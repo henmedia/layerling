@@ -2747,8 +2747,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.pipeClampScrewSize !== undefined && (typeof definition.pipeClampScrewSize !== "string" || !["M3", "M4", "M5", "M6", "M8"].includes(definition.pipeClampScrewSize))) {
       throw new Error(`${label}.pipeClampScrewSize must be M3, M4, M5, M6 or M8`);
     }
-    if (definition.pipeClampParts !== undefined && definition.pipeClampParts !== "onePiece" && definition.pipeClampParts !== "twoHalves" && definition.pipeClampParts !== "strap") {
-      throw new Error(`${label}.pipeClampParts must be onePiece, twoHalves or strap`);
+    if (definition.pipeClampParts !== undefined && definition.pipeClampParts !== "onePiece" && definition.pipeClampParts !== "twoHalves" && definition.pipeClampParts !== "strap" && definition.pipeClampParts !== "pClip") {
+      throw new Error(`${label}.pipeClampParts must be onePiece, twoHalves, strap or pClip`);
     }
     if (definition.pipeClampDiameter2 !== undefined && finiteNumber(definition.pipeClampDiameter2, `${label}.pipeClampDiameter2`) < 0) {
       throw new Error(`${label}.pipeClampDiameter2 must not be below 0`);

@@ -351,9 +351,9 @@ export function patchWithResizeAnchor(
     patch = {
       ...patch,
       ...("width" in patch ? { width: plan.width } : {}),
-      ...("depth" in patch ? { depth: plan.depth } : {}),
+      ...("depth" in patch || Math.abs(plan.depth - shapeDepth(shape)) > 1e-6 ? { depth: plan.depth } : {}),
       ...("height" in patch ? { height: plan.height } : {}),
-      ...("size" in patch ? { size: resizedShapeSize(plan.width, plan.depth) } : {}),
+      ...("size" in patch || Math.abs(plan.depth - shapeDepth(shape)) > 1e-6 ? { size: resizedShapeSize(plan.width, plan.depth) } : {}),
     };
   }
   // Eine eingetippte Position ist selbst der Wunsch; die Unterkante

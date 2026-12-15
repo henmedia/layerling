@@ -366,7 +366,7 @@ export type ShapeCustomization = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
-  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves or wall strap. */
+  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
   pipeClampWall?: number;
@@ -374,7 +374,7 @@ export type ShapeCustomization = {
   pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
-  pipeClampParts?: "onePiece" | "twoHalves" | "strap";
+  pipeClampParts?: "onePiece" | "twoHalves" | "strap" | "pClip";
   /** Wall strap only: single wall-mounting ear on one side (Discussion #2648). */
   pipeClampSingleEar?: boolean;
   /** Wall strap only: a separate stand-off plate between strap and wall (Discussion #2730), and its thickness in mm. */
@@ -1774,7 +1774,7 @@ export type WorkplaneShape = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
-  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves or wall strap. */
+  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
   pipeClampWall?: number;
@@ -1782,7 +1782,7 @@ export type WorkplaneShape = {
   pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
-  pipeClampParts?: "onePiece" | "twoHalves" | "strap";
+  pipeClampParts?: "onePiece" | "twoHalves" | "strap" | "pClip";
   /** Wall strap only: single wall-mounting ear on one side (Discussion #2648). */
   pipeClampSingleEar?: boolean;
   /** Wall strap only: a separate stand-off plate between strap and wall (Discussion #2730), and its thickness in mm. */

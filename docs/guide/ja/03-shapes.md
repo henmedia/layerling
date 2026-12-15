@@ -420,7 +420,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 {{ui:shape.pipeClamp}}はパイプや棒を包み、ねじとナットで締め付けるクランプです。{{ui:library.section.connections}}にあります。印刷時の向きで平らに置かれ、パイプ軸が垂直、ねじ軸が水平になります。
 
-- {{ui:pipeClamp.parts}}で{{ui:pipeClamp.onePiece}}と{{ui:pipeClamp.twoHalves}}（反対側にもスリットとねじが付いた2分割型）を切り替えます。{{ui:pipeClamp.strap}}は壁付け用の平らな耳が2つ付いた半リングを作り、貫通穴と任意のザグリを備えます（ナットポケットなし、単管専用）。{{ui:pipeClamp.singleEar}}をオンにすると、片側だけに耳が付いた片サドルになります。{{ui:pipeClamp.slots}}（パイプ1本用のみ）をオンにすると、穴の内側に幅全体にわたって細いスリットが入り、太いパイプに被せるときもリングは無理な力がかからずにたわみます。{{ui:pipeClamp.slotWidth}}、{{ui:pipeClamp.slotPitch}}、{{ui:pipeClamp.slotDepth}}で調整でき、外側の壁は常に1.2 mm以上残ります。
+- {{ui:pipeClamp.parts}}で{{ui:pipeClamp.onePiece}}と{{ui:pipeClamp.twoHalves}}（反対側にもスリットとねじが付いた2分割型）を切り替えます。{{ui:pipeClamp.strap}}は壁付け用の平らな耳が2つ付いた半リングを作り、貫通穴と任意のザグリを備えます（ナットポケットなし、単管専用）。{{ui:pipeClamp.singleEar}}をオンにすると、片側だけに耳が付いた片サドルになります。{{ui:pipeClamp.slots}}（パイプ1本用のみ）をオンにすると、穴の内側に幅全体にわたって細いスリットが入り、太いパイプに被せるときもリングは無理な力がかからずにたわみます。{{ui:pipeClamp.slotWidth}}、{{ui:pipeClamp.slotPitch}}、{{ui:pipeClamp.slotDepth}}で調整でき、外側の壁は常に1.2 mm以上残ります。 {{ui:pipeClamp.pClip}} はケーブルやパイプをほぼ一周する薄いバンドで、同じ側に丸いタブを {{ui:pipeClamp.gap}} だけ離して上下に重ね、1本の壁ネジで両方のタブを通して壁に固定します（パイプ1本のみ、座ぐり・ナットポケットなし）。
 - {{ui:pipeClamp.spacer}}（{{ui:pipeClamp.strap}}のときのみ）をオンにすると、サドルと壁の間に入る別体のプレートが追加され、パイプが{{ui:pipeClamp.spacerThickness}}の分だけ壁から離れます。外形とねじ穴はサドルと同じで、そのまま印刷できるようにサドルの横に並びます。その分だけ長いねじを選んでください。
 - {{ui:pipeClamp.diameter}}、{{ui:pipeClamp.play}}、{{ui:pipeClamp.wall}}でリングを決め、{{ui:pipeClamp.widthAlongPipe}}が高さになります。
 - {{ui:pipeClamp.gap}}は締め付けるスリットで、{{ui:pipeClamp.screwSize}}はM3〜M8の下穴・座ぐり・ナットポケットを選びます。

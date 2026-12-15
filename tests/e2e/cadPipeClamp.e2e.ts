@@ -255,4 +255,39 @@ describe("exact OCCT bodies for pipeClamp", () => {
       expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume).toBeLessThan(0.015);
     }
   });
+
+  it("P-clip (Discussion #2648): valid single solid with true cylinders, matches mesh volume across grid and slots", () => {
+    const base = buildExact(clampShape({ pipeClampParts: "pClip" }));
+    expect(cad.isSolid(base.solid)).toBe(true);
+    expect(cad.getSubShapes(base.solid, "solid")).toHaveLength(1);
+    const baseTypes = surfaceTypes(base.solid);
+    expect(baseTypes.every((t) => t === "plane" || t === "cylinder")).toBe(true);
+    // Outer ring, bore, rounded tab ends, and clearance holes through both tabs are true cylinders.
+    expect(baseTypes.filter((t) => t === "cylinder").length).toBeGreaterThanOrEqual(6);
+    expect(Math.abs(cad.getVolume(base.solid) - base.expected.volume) / base.expected.volume).toBeLessThan(0.015);
+
+    // Ignored settings do not change the exact P-clip solid.
+    const withIgnored = buildExact(clampShape({
+      pipeClampParts: "pClip",
+      pipeClampDiameter2: 20,
+      pipeClampSinkHead: true,
+      pipeClampNutPocket: true,
+      pipeClampSingleEar: true,
+      pipeClampSpacer: true,
+    }));
+    expect(cad.getVolume(withIgnored.solid)).toBeCloseTo(cad.getVolume(base.solid), 6);
+
+    for (const extra of [
+      { pipeClampParts: "pClip" as const, pipeClampDiameter: 4, pipeClampPlay: 0, pipeClampWall: 1.2, pipeClampGap: 20, pipeClampScrewSize: "M8" as const },
+      { pipeClampParts: "pClip" as const, pipeClampDiameter: 25, pipeClampWall: 20, pipeClampGap: 6 },
+      { pipeClampParts: "pClip" as const, pipeClampScrewRows: 3, height: 40 },
+      { pipeClampParts: "pClip" as const, pipeClampDiameter: 60, pipeClampWall: 5, pipeClampSlots: true },
+    ]) {
+      const { solid, expected } = buildExact(clampShape(extra));
+      expect(cad.isSolid(solid), JSON.stringify(extra)).toBe(true);
+      expect(cad.getSubShapes(solid, "solid"), JSON.stringify(extra)).toHaveLength(1);
+      expect(surfaceTypes(solid).every((t) => t === "plane" || t === "cylinder"), JSON.stringify(extra)).toBe(true);
+      expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume, JSON.stringify(extra)).toBeLessThan(0.015);
+    }
+  });
 });

@@ -103,12 +103,13 @@ function cagedLadderScaledPatch(shape: WorkplaneShape, factor: number): Partial<
  * the box is what they make.
  */
 function pipeClampScaledPatch(shape: WorkplaneShape, factor: number, height: number): Partial<WorkplaneShape> {
+  const parts = normalizePipeClampParts(shape.pipeClampParts);
   const second = normalizePipeClampDiameter2(shape.pipeClampDiameter2);
   const patch: Partial<WorkplaneShape> = {
     pipeClampDiameter: normalizePipeClampDiameter(normalizePipeClampDiameter(shape.pipeClampDiameter) * factor),
     pipeClampWall: normalizePipeClampWall(normalizePipeClampWall(shape.pipeClampWall) * factor),
-    ...(second > 0 ? { pipeClampDiameter2: normalizePipeClampDiameter2(second * factor) } : {}),
-    ...(normalizePipeClampParts(shape.pipeClampParts) === "strap" && normalizePipeClampSpacer(shape.pipeClampSpacer)
+    ...(parts !== "strap" && parts !== "pClip" && second > 0 ? { pipeClampDiameter2: normalizePipeClampDiameter2(second * factor) } : {}),
+    ...(parts === "strap" && normalizePipeClampSpacer(shape.pipeClampSpacer)
       ? { pipeClampSpacerThickness: normalizePipeClampSpacerThickness(normalizePipeClampSpacerThickness(shape.pipeClampSpacerThickness) * factor) }
       : {}),
     ...(normalizePipeClampSlots(shape.pipeClampSlots)

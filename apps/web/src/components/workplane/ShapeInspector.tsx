@@ -2676,13 +2676,20 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       onUpdate({ ...patch, width: next.width, depth: next.depth, height: next.height, size: Math.max(next.width, next.depth) });
     };
     const isStrap = plan.parts === "strap";
+    const isPClip = plan.parts === "pClip";
     const hardwareHint = isStrap
       ? t(plan.screwCount === 1 ? "pipeClamp.hardwareStrapOne" : "pipeClamp.hardwareStrap", { size: plan.screwSize, count: plan.screwCount })
-      : t(plan.screwCount === 1 ? "pipeClamp.hardwareOne" : plan.screwCount === 2 ? "pipeClamp.hardwareTwo" : "pipeClamp.hardwareMany", {
-          size: plan.screwSize,
-          length: plan.screwLength,
-          count: plan.screwCount,
-        });
+      : isPClip
+        ? t(plan.screwCount === 1 ? "pipeClamp.hardwarePClipOne" : "pipeClamp.hardwarePClip", {
+            size: plan.screwSize,
+            length: plan.screwLength,
+            count: plan.screwCount,
+          })
+        : t(plan.screwCount === 1 ? "pipeClamp.hardwareOne" : plan.screwCount === 2 ? "pipeClamp.hardwareTwo" : "pipeClamp.hardwareMany", {
+            size: plan.screwSize,
+            length: plan.screwLength,
+            count: plan.screwCount,
+          });
     const properties: ShapePropertyConfig[] = [
       // Parts decides which of the rows below apply, so it comes first (Discussion #2648).
       {
@@ -2694,6 +2701,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           { value: "onePiece", label: t("pipeClamp.onePiece") },
           { value: "twoHalves", label: t("pipeClamp.twoHalves") },
           { value: "strap", label: t("pipeClamp.strap") },
+          { value: "pClip", label: t("pipeClamp.pClip") },
         ],
         hint: hardwareHint,
         onChange: (value) => {
@@ -2739,7 +2747,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         step: 0.5,
         onChange: (value) => updateClamp({ pipeClampDiameter: normalizePipeClampDiameter(value) }),
       },
-      ...(!isStrap
+      ...(!isStrap && !isPClip
         ? [{
             id: "pipeClampDiameter2",
             label: t("pipeClamp.diameter2"),
@@ -2822,8 +2830,16 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         min: plan.minHeight,
         max: 200,
         step: 0.5,
-        hint: plan.height <= plan.minHeight + 1e-6 ? t("pipeClamp.minWidth", { min: plainNumber(plan.minHeight) }) : undefined,
-        onChange: (value) => setHeight(Math.max(plan.minHeight, value)),
+        hint: plan.height <= plan.minHeight + 1e-6 ? t(isPClip ? "pipeClamp.minWidthPlain" : "pipeClamp.minWidth", { min: plainNumber(plan.minHeight) }) : undefined,
+        onChange: (value) => {
+          const nextHeight = Math.max(plan.minHeight, value);
+          if (isPClip) {
+            const next = pipeClampPlan({ ...shape, height: nextHeight });
+            onUpdate({ height: next.height, ...(next.depth !== shape.depth ? { depth: next.depth, size: Math.max(next.width, next.depth) } : {}) }, { resizeAxis: "height" });
+          } else {
+            setHeight(nextHeight);
+          }
+        },
       },
       {
         id: "pipeClampScrewRows",
@@ -2853,14 +2869,16 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         options: PIPE_CLAMP_SCREW_SIZES.map((size) => ({ value: size, label: size })),
         onChange: (value) => updateClamp({ pipeClampScrewSize: normalizePipeClampScrewSize(value) }),
       },
-      {
-        type: "toggle",
-        id: "pipeClampSinkHead",
-        label: t("pipeClamp.sinkHead"),
-        value: plan.sinkHead,
-        onChange: (value) => updateClamp({ pipeClampSinkHead: normalizePipeClampSinkHead(value) }),
-      },
-      ...(!isStrap
+      ...(!isPClip
+        ? [{
+            type: "toggle" as const,
+            id: "pipeClampSinkHead",
+            label: t("pipeClamp.sinkHead"),
+            value: plan.sinkHead,
+            onChange: (value: boolean) => updateClamp({ pipeClampSinkHead: normalizePipeClampSinkHead(value) }),
+          } satisfies ShapePropertyConfig]
+        : []),
+      ...(!isStrap && !isPClip
         ? [{
             type: "toggle" as const,
             id: "pipeClampNutPocket",

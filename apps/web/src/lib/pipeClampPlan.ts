@@ -25,12 +25,17 @@ import { screwHoleFields } from "@/lib/screwHoleSizes";
  *   wall, so the pipe stands off the wall. It has the strap's footprint on the wall and the same clearance holes in
  *   line with the ears', stands parallel to the wall plane PIPE_CLAMP_SPACER_CLEARANCE away from it (so strap and plate
  *   print side by side as two bodies) and prints on its edge like the strap.
+ * - P-clip (parts = "pClip", Discussion #2648): a thin band nearly all the way round one pipe, with both ends running
+ *   out on the -Z side as flat tabs with rounded ends, one above the other with the clamping gap between them. The lower
+ *   tab's outer face lies on the wall plane (raw x = +rOut) and its inner face is tangent to the bore at z = 0; the
+ *   upper tab sits across the gap (x in [rIn - gap - wall, rIn - gap]). One coaxial plain clearance hole per row runs
+ *   through both tabs (no head counterbore, no nut pocket); single pipe only.
  */
 
 export type PipeClampScrewSize = "M3" | "M4" | "M5" | "M6" | "M8";
 export const PIPE_CLAMP_SCREW_SIZES: readonly PipeClampScrewSize[] = ["M3", "M4", "M5", "M6", "M8"];
 
-export type PipeClampParts = "onePiece" | "twoHalves" | "strap";
+export type PipeClampParts = "onePiece" | "twoHalves" | "strap" | "pClip";
 
 export const DEFAULT_PIPE_CLAMP_DIAMETER = 25;
 export const MIN_PIPE_CLAMP_DIAMETER = 4;
@@ -191,7 +196,7 @@ export function normalizePipeClampNutPocket(value: unknown) {
 }
 
 export function normalizePipeClampParts(value: unknown): PipeClampParts {
-  return value === "twoHalves" || value === "strap" ? value : "onePiece";
+  return value === "twoHalves" || value === "strap" || value === "pClip" ? value : "onePiece";
 }
 
 export function normalizePipeClampSingleEar(value: unknown) {
@@ -307,6 +312,8 @@ export type PipeClampPlan = {
   zScrew: number;
   /** Radial distance from the pipe centre to the outer end of the ears (along Z). */
   earOuterZ: number;
+  /** Corner rounding radius on the P-clip's two tab ends (y/z plane, mm); 0 outside pClip mode. */
+  tabCornerRadius: number;
   /** Shift added to raw X coordinates so the bounding box is centred on X = 0 (non-zero for strap). */
   xShift: number;
   /** Shift added to raw Z coordinates so the bounding box is centred on Z = 0. */
@@ -346,26 +353,27 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
   const wall = normalizePipeClampWall(fields.pipeClampWall);
   const askedGap = normalizePipeClampGap(fields.pipeClampGap);
   const screwSize = normalizePipeClampScrewSize(fields.pipeClampScrewSize);
-  const sinkHead = normalizePipeClampSinkHead(fields.pipeClampSinkHead);
   const parts = normalizePipeClampParts(fields.pipeClampParts);
   const isStrap = parts === "strap";
+  const isPClip = parts === "pClip";
   const singleEar = isStrap ? normalizePipeClampSingleEar(fields.pipeClampSingleEar) : false;
-  const nutPocket = isStrap ? false : normalizePipeClampNutPocket(fields.pipeClampNutPocket);
+  const sinkHead = isPClip ? false : normalizePipeClampSinkHead(fields.pipeClampSinkHead);
+  const nutPocket = isStrap || isPClip ? false : normalizePipeClampNutPocket(fields.pipeClampNutPocket);
   const fastener = pipeClampFastener(screwSize);
 
   const innerDiameter = pipeDiameter + play;
   const rIn = innerDiameter / 2;
   const rOut = rIn + wall;
   // Keep the gap narrower than the inner bore so the ring walls always meet the bore cleanly.
-  // A wall strap holds one pipe only: a second pipe is ignored and normalised to 0.
-  const secondDiameter = isStrap ? NO_PIPE_CLAMP_SECOND_PIPE : normalizePipeClampDiameter2(fields.pipeClampDiameter2);
+  // A wall strap or P-clip holds one pipe only: a second pipe is ignored and normalised to 0.
+  const secondDiameter = isStrap || isPClip ? NO_PIPE_CLAMP_SECOND_PIPE : normalizePipeClampDiameter2(fields.pipeClampDiameter2);
   const double = secondDiameter > 0;
   const innerDiameter2 = secondDiameter + play;
   // A double clamp's two rings share one gap, kept within the smaller bore.
   const rIn2Early = innerDiameter2 / 2;
   // Two halves have one gap right through both rings: it stays narrower than the waist where the rings meet, or the halves fall apart.
   let waistGap = Infinity;
-  if (double && normalizePipeClampParts(fields.pipeClampParts) === "twoHalves") {
+  if (double && parts === "twoHalves") {
     const rOutA = innerDiameter / 2 + wall;
     const rOutB = rIn2Early + wall;
     const between = rOutA + rIn2Early;
@@ -374,7 +382,9 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
   }
   const gap = isStrap
     ? 0
-    : Math.min(askedGap, Math.max(MIN_PIPE_CLAMP_GAP, Math.min(waistGap, (double ? Math.min(innerDiameter, innerDiameter2) : innerDiameter) - 0.8)));
+    : isPClip
+      ? Math.min(askedGap, rIn)
+      : Math.min(askedGap, Math.max(MIN_PIPE_CLAMP_GAP, Math.min(waistGap, (double ? Math.min(innerDiameter, innerDiameter2) : innerDiameter) - 0.8)));
   const halfGap = gap / 2;
 
   // Slots need a wall that leaves an outer band behind them, and one ring: a clamp for two pipes has none. A slot's flat
@@ -394,23 +404,39 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
 
   const headDepth = sinkHead ? fastener.headDepth : 0;
   const nutDepth = nutPocket ? fastener.nutPocketDepth : 0;
-  const earThickness = (sinkHead || nutPocket)
-    ? Math.max(headDepth, nutDepth) + PIPE_CLAMP_MIN_EAR_MATERIAL
-    : Math.max(3, fastener.nominal);
-  const earOuterX = halfGap + earThickness;
+  const earThickness = isPClip
+    ? wall
+    : (sinkHead || nutPocket)
+      ? Math.max(headDepth, nutDepth) + PIPE_CLAMP_MIN_EAR_MATERIAL
+      : Math.max(3, fastener.nominal);
+  const earOuterX = isPClip ? rOut : halfGap + earThickness;
+
+  const askedHeight = finite(fields.height) && fields.height > 0 ? fields.height : DEFAULT_PIPE_CLAMP_WIDTH;
+  const screwRows = normalizePipeClampScrewRows(fields.pipeClampScrewRows);
 
   // The largest feature cut into the ear along Z (radial) and along Y (height).
   // The hex nut pocket has two horizontal flats (top and bottom), so its height is acrossFlats and its Z span is acrossCorners.
+  // For a P-clip there are no pockets: one row uses the shaft diameter, two or more rows use the head diameter so heads fit side by side.
   const pocketRadialRadius = Math.max(
     fastener.shaft / 2,
     sinkHead ? fastener.headDiameter / 2 : 0,
     nutPocket ? fastener.nutAcrossCorners / 2 : 0,
   );
-  const pocketVerticalDiameter = Math.max(
-    fastener.shaft,
-    sinkHead ? fastener.headDiameter : 0,
-    nutPocket ? fastener.nutAcrossFlats : 0,
-  );
+  const pocketVerticalDiameter = isPClip
+    ? (screwRows > 1 ? fastener.headDiameter : fastener.shaft)
+    : Math.max(
+        fastener.shaft,
+        sinkHead ? fastener.headDiameter : 0,
+        nutPocket ? fastener.nutAcrossFlats : 0,
+      );
+
+  // Each screw keeps the same material above and below it and between it and the next one.
+  const minHeight = Math.ceil((screwRows * pocketVerticalDiameter + (screwRows + 1) * PIPE_CLAMP_MIN_VERTICAL_WALL) * 10) / 10;
+  const tooNarrow = askedHeight < minHeight - 1e-6;
+  const height = Math.max(askedHeight, minHeight);
+  const rowMaterial = (height - screwRows * pocketVerticalDiameter) / (screwRows + 1);
+  const screwYs = Array.from({ length: screwRows }, (_, k) => rowMaterial + pocketVerticalDiameter / 2 + k * (pocketVerticalDiameter + rowMaterial));
+  const yScrew = screwYs[0];
 
   // Place the screw axis cleanly outside the ring outer radius so pockets never cut into the pipe bore
   // and the z = +-rOut plane always sits strictly between the ring and the pockets.
@@ -418,8 +444,20 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
     const screwAt = Math.max(ringOut, ringIn + 1.5) + pocketRadialRadius + 0.5;
     return { zScrew: screwAt, earOuterZ: screwAt + pocketRadialRadius + PIPE_CLAMP_EAR_EDGE_MARGIN };
   };
-  const { zScrew, earOuterZ } = ringEars(rIn, rOut);
-  const rings: PipeClampRing[] = [{ centerZ: 0, direction: -1, pipeDiameter, rIn, rOut, ...ringEars(rIn, rOut) }];
+  let zScrew: number;
+  let earOuterZ: number;
+  let tabCornerRadius = 0;
+  if (isPClip) {
+    zScrew = rOut + fastener.headDiameter / 2 + 0.5;
+    const tabExtension = Math.max(fastener.shaft / 2 + 2, Math.min(height / (2 * screwRows), fastener.headDiameter / 2 + 2));
+    tabCornerRadius = Math.min(height / 2, tabExtension);
+    earOuterZ = zScrew + tabExtension;
+  } else {
+    const primary = ringEars(rIn, rOut);
+    zScrew = primary.zScrew;
+    earOuterZ = primary.earOuterZ;
+  }
+  const rings: PipeClampRing[] = [{ centerZ: 0, direction: -1, pipeDiameter, rIn, rOut, zScrew, earOuterZ }];
   if (double) {
     // The second ring sits against the first with one wall between the two bores, its ears at the other end.
     const rIn2 = innerDiameter2 / 2;
@@ -428,10 +466,10 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
   }
 
   const halfWidth = Math.max(...rings.map((ring) => ring.rOut), earOuterX);
-  const xMin = isStrap ? Math.min(-rOut, rIn - earThickness) : -halfWidth;
+  const xMin = isStrap ? Math.min(-rOut, rIn - earThickness) : isPClip ? -rOut : -halfWidth;
   const spacerThickness = isStrap && normalizePipeClampSpacer(fields.pipeClampSpacer) ? normalizePipeClampSpacerThickness(fields.pipeClampSpacerThickness) : 0;
   const spacerNear = rIn + PIPE_CLAMP_SPACER_CLEARANCE;
-  const xMax = isStrap ? (spacerThickness > 0 ? spacerNear + spacerThickness : rIn) : halfWidth;
+  const xMax = isStrap ? (spacerThickness > 0 ? spacerNear + spacerThickness : rIn) : isPClip ? rOut : halfWidth;
   const xShift = isStrap ? -(xMin + xMax) / 2 : 0;
   const width = Math.round((xMax - xMin) * 1000) / 1000;
   const zMin = singleEar ? -rOut : -earOuterZ;
@@ -442,18 +480,10 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
     ? { thickness: spacerThickness, xNear: spacerNear, xFar: spacerNear + spacerThickness, zMin, zMax, screwZs: singleEar ? [zScrew] : [-zScrew, zScrew] }
     : null;
 
-  const askedHeight = finite(fields.height) && fields.height > 0 ? fields.height : DEFAULT_PIPE_CLAMP_WIDTH;
-  const screwRows = normalizePipeClampScrewRows(fields.pipeClampScrewRows);
-  // Each screw keeps the same material above and below it and between it and the next one.
-  const minHeight = Math.ceil((screwRows * pocketVerticalDiameter + (screwRows + 1) * PIPE_CLAMP_MIN_VERTICAL_WALL) * 10) / 10;
-  const tooNarrow = askedHeight < minHeight - 1e-6;
-  const height = Math.max(askedHeight, minHeight);
-  const rowMaterial = (height - screwRows * pocketVerticalDiameter) / (screwRows + 1);
-  const screwYs = Array.from({ length: screwRows }, (_, k) => rowMaterial + pocketVerticalDiameter / 2 + k * (pocketVerticalDiameter + rowMaterial));
-  const yScrew = screwYs[0];
-
-  // Required ISO 4762 screw length under the head: head-side material + gap + nut-side material + full nut height.
-  const neededScrewLength = (earThickness - headDepth) + gap + (earThickness - nutDepth) + fastener.nutIsoHeight;
+  // Required screw length under the head: for P-clip both tabs plus gap (into the wall); otherwise head-side material + gap + nut-side material + full nut height.
+  const neededScrewLength = isPClip
+    ? 2 * wall + gap
+    : (earThickness - headDepth) + gap + (earThickness - nutDepth) + fastener.nutIsoHeight;
   const screwLength = nextIso4762Length(neededScrewLength);
   const screwCount = (double || parts === "twoHalves" || (isStrap && !singleEar) ? 2 : 1) * screwRows;
 
@@ -483,6 +513,7 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
     earOuterX,
     zScrew,
     earOuterZ,
+    tabCornerRadius,
     xShift,
     zShift,
     width,
@@ -580,4 +611,33 @@ export function pipeClampBoreSegments(plan: Pick<PipeClampPlan, "rIn" | "slots">
   }
   segments.push({ kind: "arc", from: cursor, to });
   return segments.filter((segment) => segment.kind === "line" || Math.abs(segment.to - segment.from) > 1e-9);
+}
+
+/**
+ * The P-clip's bore outline from where the upper tab's inner face meets the bore (raw x = rIn - gap, z < 0) round to
+ * the lower tab's tangent point (rIn, 0). Keeps every flexible slot at least PIPE_CLAMP_SLOT_MIN_BAND clear of the
+ * vertical slit wall x = rIn - gap so slots never break into the slit.
+ */
+export function pipeClampPClipBoreSegments(plan: Pick<PipeClampPlan, "rIn" | "gap" | "slots">): PipeClampBoreSegment[] {
+  const xUIn = plan.rIn - plan.gap;
+  const zUIn = -Math.sqrt(Math.max(0, plan.rIn * plan.rIn - xUIn * xUIn));
+  const aUIn = Math.atan2(zUIn, xUIn) + 2 * Math.PI;
+  if (!plan.slots) return [{ kind: "arc", from: aUIn, to: 0 }];
+  const half = plan.slots.width / 2;
+  const out = plan.rIn + plan.slots.depth;
+  const reach = Math.hypot(out, half);
+  const xLimit = xUIn - PIPE_CLAMP_SLOT_MIN_BAND;
+  let slotStart = aUIn;
+  if (xLimit < reach) {
+    const phi = Math.atan2(half, out);
+    const cMax = 2 * Math.PI - Math.acos(clamp(xLimit / reach, -1, 1)) - phi;
+    slotStart = Math.min(aUIn, cMax + (PIPE_CLAMP_SLOT_END_MARGIN + half) / plan.rIn);
+  }
+  if (slotStart <= 1e-6) return [{ kind: "arc", from: aUIn, to: 0 }];
+  const body = pipeClampBoreSegments(plan, slotStart, 0);
+  if (aUIn - slotStart > 1e-9) {
+    if (body[0]?.kind === "arc") body[0] = { kind: "arc", from: aUIn, to: body[0].to };
+    else body.unshift({ kind: "arc", from: aUIn, to: slotStart });
+  }
+  return body;
 }

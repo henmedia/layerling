@@ -140,4 +140,41 @@ describe("the pipe clamp in the settings panel", () => {
     const twoRows = mount({ pipeClampParts: "strap", pipeClampSingleEar: true, pipeClampScrewSize: "M4", pipeClampScrewRows: 2, height: 30 });
     expect(twoRows.textContent).toContain("Buy: 2× wall screws for M4 (countersunk or pan head).");
   });
+
+  it("offers P-clip after Wall strap, hides unused rows, keeps stored values and shows wall-screw hint (Discussion #2648)", () => {
+    const panel = mount({ pipeClampParts: "pClip", pipeClampScrewSize: "M4", pipeClampWall: 4, pipeClampGap: 3, height: 1 });
+    const select = panel.querySelector("select")!;
+    const options = [...select.querySelectorAll("option")].map((o) => o.textContent);
+    expect(options).toEqual(["One piece", "Two halves", "Wall strap", "P-clip"]);
+    expect(panel.textContent).toContain("Gap");
+    expect(panel.textContent).toContain("Flexible slots");
+    expect(panel.textContent).toContain("Screws along the width");
+    expect(panel.textContent).not.toContain("Second pipe diameter");
+    expect(panel.textContent).not.toContain("Sink the screw head");
+    expect(panel.textContent).not.toContain("Nut pocket");
+    expect(panel.textContent).not.toContain("Single ear");
+    expect(panel.textContent).not.toContain("Stand-off plate");
+    expect(panel.textContent).toContain("Buy: wall screw for M4 (at least 12 mm for both tabs, plus wall).");
+    expect(panel.textContent).not.toContain("nut");
+    expect(panel.textContent).toContain("Needs at least 6.9 mm width for this screw.");
+    expect(panel.textContent).not.toContain("and pocket");
+
+    act(() => root?.unmount());
+    container?.remove();
+    const twoRows = mount({ pipeClampParts: "pClip", pipeClampScrewSize: "M4", pipeClampWall: 4, pipeClampGap: 3, pipeClampScrewRows: 2, height: 30 });
+    expect(twoRows.textContent).toContain("Buy: 2× wall screws for M4 (at least 12 mm for both tabs, plus wall).");
+
+    act(() => root?.unmount());
+    container?.remove();
+    // Switching from a double one-piece clamp to P-clip keeps stored pipeClampDiameter2 so switching back restores it.
+    let lastPatch: Partial<WorkplaneShape> = {};
+    const fromDouble = mount({ pipeClampParts: "onePiece", pipeClampDiameter2: 20 }, (patch) => { lastPatch = patch; });
+    const partsSelect = fromDouble.querySelector("select")!;
+    act(() => {
+      partsSelect.value = "pClip";
+      partsSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(lastPatch.pipeClampParts).toBe("pClip");
+    expect(lastPatch.pipeClampDiameter2).toBeUndefined();
+  });
 });

@@ -1,6 +1,25 @@
 [
   {
     "topic": {
+      "en": "Pipe clamp",
+      "de": "Rohrschelle"
+    },
+    "title": {
+      "en": "Pipe clamp as a P-clip",
+      "da": "Rørbøjle som P-klips",
+      "de": "Rohrschelle als P-Schelle"
+    },
+    "body": {
+      "en": "Under Parts, the Pipe clamp now has a fourth option: P-clip. It wraps a thin band nearly all the way round a cable or pipe and brings both ends out on the same side as stacked flat tabs with rounded ends separated by Gap. The lower tab lies flat on the wall and one wall screw goes through both tabs to pull the band tight. Flexible slots and Screws along the width keep working.",
+      "da": "Under Dele har Rørbøjle nu en fjerde mulighed: P-klips. Den lægger et tyndt bånd næsten hele vejen rundt om et kabel eller rør og fører begge ender ud på samme side som to flade, afrundede flige oven på hinanden adskilt af Spalte. Den nederste flig ligger fladt mod væggen, og én vægskrue går gennem begge flige og strammer båndet. Fleksible slids og Skruer langs bredden virker fortsat.",
+      "de": "Unter Teile hat die Rohrschelle jetzt eine vierte Auswahl: P-Schelle. Sie legt ein dünnes Band fast ganz um ein Kabel oder Rohr und führt beide Enden auf derselben Seite als flache, abgerundete Laschen mit Spalt übereinander heraus. Die untere Lasche liegt flach an der Wand, und eine Wandschraube geht durch beide Laschen und zieht das Band fest. Flexible Schlitze und Schrauben entlang der Breite funktionieren weiter."
+    },
+    "guide": {
+      "section": "pipeClamp"
+    }
+  },
+  {
+    "topic": {
       "en": "Shapes",
       "de": "Formen"
     },
