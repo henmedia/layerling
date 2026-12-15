@@ -5988,6 +5988,11 @@ export function LayerlingEditor({
         heldProjectSyncTimerRef.current = window.setTimeout(flushHeldProjectShapes, PROJECT_SYNC_HELD_MAX_MS);
         return;
       }
+      pendingProjectShapesRef.current = null;
+      if (heldProjectSyncTimerRef.current !== null) {
+        window.clearTimeout(heldProjectSyncTimerRef.current);
+        heldProjectSyncTimerRef.current = null;
+      }
       const canonicalNext = canonicalShapeList(nextShapes);
       const serialized = projectShapesFingerprint(canonicalNext);
       if (!force && lastProjectShapesSyncRef.current === serialized) {
@@ -6121,7 +6126,8 @@ export function LayerlingEditor({
       window.clearTimeout(heldProjectSyncTimerRef.current);
       heldProjectSyncTimerRef.current = null;
     }
-    pendingProjectShapesRef.current = null;
+    // Keep pendingProjectShapesRef populated until syncProjectShapes runs so pagehide/visibilitychange
+    // within the 180ms grace window still flushes the finished drag via flushHeldProjectShapes.
     const timer = window.setTimeout(() => syncProjectShapes(shapesRef.current), 180);
     return () => window.clearTimeout(timer);
   }, [projectInteractionActive, syncProjectShapes]);
