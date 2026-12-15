@@ -68,7 +68,10 @@ describe("openGrid connector that joins two boards (Discussion #2714)", () => {
 
   /** Both boards' pockets at a seam along u = 0, as the board cuts them: one turned to face the other. */
   const pockets = () => {
-    const pocket = new runtime.CrossSection([openGridPocketRing(32)], "Positive");
+    // The ring starts at u = -1, so its tail reaches across the seam: clip it to u >= 0 before mirroring, or the
+    // mirrored tail fills the humps (Antigravity, round 1).
+    const pocket = new runtime.CrossSection([openGridPocketRing(32)], "Positive")
+      .intersect(runtime.CrossSection.square([10, 20]).translate([0, -10]));
     return pocket.add(pocket.mirror([1, 0]));
   };
 
