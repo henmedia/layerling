@@ -982,6 +982,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.latchWidth === b.latchWidth &&
     a.latchGrip === b.latchGrip &&
     a.latchSpacing === b.latchSpacing &&
+    a.latchPinsFitBox === b.latchPinsFitBox &&
     a.ribStyle === b.ribStyle &&
     a.ribTop === b.ribTop &&
     a.ribFoot === b.ribFoot &&

@@ -2433,6 +2433,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (kind === "latch") {
     // Lenient on purpose: the geometry clamps the values itself; only nonsense is refused.
     if (definition.latchPart !== undefined && definition.latchPart !== "both" && definition.latchPart !== "pins" && definition.latchPart !== "clip") throw new Error(`${label}.latchPart must be "both", "pins" or "clip"`);
+    if (definition.latchPinsFitBox !== undefined && typeof definition.latchPinsFitBox !== "boolean") throw new Error(`${label}.latchPinsFitBox must be boolean`);
     for (const key of ["latchWidth", "latchGrip", "latchSpacing"] as const) {
       if (definition[key] === undefined) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);

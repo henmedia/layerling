@@ -1299,6 +1299,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     latchWidth: shape.latchWidth,
     latchGrip: shape.latchGrip,
     latchSpacing: shape.latchSpacing,
+    latchPinsFitBox: shape.latchPinsFitBox,
     ribStyle: shape.ribStyle,
     ribTop: shape.ribTop,
     ribFoot: shape.ribFoot,
@@ -1825,7 +1826,7 @@ export function makeShapeFromAsset(
         // A board without screw holes has no bosses behind it (skadisSpacer): it is only as deep as the board itself.
         : skadisStart ? { width: skadisStart.width, height: skadisStart.height, depth: skadisPart === "board" && customization.skadisScrewHoles === false ? normalizeSkadisBoard(customization.skadisBoard) : skadisPart === "joiner" ? DEFAULT_SKADIS_JOINER_PLATE + normalizeSkadisBoard(customization.skadisBoard) : skadisPart === "edgeJoiner" ? skadisEdgeJoinerDepth(DEFAULT_SKADIS_JOINER_PLATE, customization.skadisBoard, customization.skadisClearance) : skadisPartWithoutHooks(skadisPart) ? skadisStart.holder : skadisDepthForHolder(skadisStart.holder, normalizeSkadisClearance(customization.skadisClearance)) }
         // A latch's box follows its width, grip and spacing: one saved as default starts in the box those give.
-        : asset.kind === "latch" ? latchBox(customization)
+        : asset.kind === "latch" ? latchBox({ ...customization, latchPinsFitBox: true })
           // A building part starts as the part of its library entry, at its own size.
           : asset.kind === "archPart" ? archPartNaturalSize({ archPartModel: archPartEntryModel(asset.id) })
           // A picture frame starts at the size of a frame with the default settings.
@@ -2123,6 +2124,7 @@ export function makeShapeFromAsset(
     latchWidth: asset.kind === "latch" ? customization.latchWidth ?? DEFAULT_LATCH_WIDTH : undefined,
     latchGrip: asset.kind === "latch" ? customization.latchGrip ?? DEFAULT_LATCH_GRIP : undefined,
     latchSpacing: asset.kind === "latch" ? customization.latchSpacing : undefined,
+    latchPinsFitBox: asset.kind === "latch" ? true : undefined,
     ribStyle: asset.kind === "rib" ? normalizeRibStyle(customization.ribStyle) : undefined,
     ribTop: asset.kind === "rib" ? normalizeRibTop(customization.ribTop) : undefined,
     ribFoot: ribOnFoot ? true : undefined,

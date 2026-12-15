@@ -307,7 +307,7 @@ import { withStencilBridges } from "@/lib/stencilBridgeSection";
 import type { CrossSection } from "manifold-3d";
 import { DrawingTooComplexError } from "@/lib/drawingProjection";
 import { DEFAULT_TAPER_DIMENSION_MAX, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeShapeCustomizations, normalizeSnapGrid, normalizeWorkspaceSettings, shapeDimensionLimit, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
-import { latchBox, latchPlan } from "@/lib/latchShape";
+import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/latchShape";
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
 import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
@@ -20694,8 +20694,16 @@ export function LayerlingEditor({
           // measured against this latch and not against a new one's width.
           patch.latchSpacing = latchPlan({ ...target, ...patch }).measures.spacing;
         }
+        if (target.kind === "latch" && patch.latchPart && patch.latchPart !== normalizeLatchPart(target.latchPart)) patch.latchPinsFitBox = true;
         if (target.kind === "latch" && params.width === undefined && params.depth === undefined && params.height === undefined && params.size === undefined) {
-          // A latch's settings set its size (Discussion #2063), as the panel does.
+          // A latch's settings set its size (Discussion #2063), as the panel does, and its pins stay where they are when
+          // the clip is left out or comes back, unless the call places the latch itself.
+          if (patch.latchPart) {
+            const { latchPart } = patch;
+            const switched = latchPartSwitch({ ...target, width: shapeWidth(target), depth: shapeDepth(target) }, { latchPart, latchWidth: patch.latchWidth ?? target.latchWidth, latchGrip: patch.latchGrip ?? target.latchGrip, latchSpacing: patch.latchSpacing ?? target.latchSpacing });
+            const placed = [params.x, params.z, params.elevation].some((value) => value !== undefined);
+            if (!placed && switched.x !== undefined) Object.assign(patch, { x: switched.x, z: switched.z, elevation: switched.elevation });
+          }
           Object.assign(patch, latchBox({ ...target, ...patch }));
         }
         if (target.kind === "pipeClamp" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length) {

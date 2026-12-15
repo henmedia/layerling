@@ -191,6 +191,8 @@ export type ShapeCustomization = {
   latchWidth?: number;
   latchGrip?: number;
   latchSpacing?: number;
+  /** Latch: the pins alone fill their box; a design saved before this keeps the box with the clip's room in it. */
+  latchPinsFitBox?: boolean;
   /** Rib: a straight rib or a gusset, and a straight rib's top. */
   ribStyle?: "straight" | "gusset";
   ribTop?: "flat" | "round" | "chamfer";
@@ -1540,6 +1542,8 @@ export type WorkplaneShape = {
   latchWidth?: number;
   latchGrip?: number;
   latchSpacing?: number;
+  /** Latch: the pins alone fill their box; a design saved before this keeps the box with the clip's room in it. */
+  latchPinsFitBox?: boolean;
   /** Rib: a straight rib or a gusset, and a straight rib's top. */
   ribStyle?: "straight" | "gusset";
   ribTop?: "flat" | "round" | "chamfer";

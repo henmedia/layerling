@@ -44,6 +44,11 @@ export type LatchFields = {
   latchGrip?: number;
   /** How far apart the two pins' middles are, mm: the clip's length between its sockets. */
   latchSpacing?: number;
+  /**
+   * The pins alone fill their box and stand on its bottom. A design saved before this has none of it: its pins keep the
+   * box they had, with the room of the clip they leave out, so they stay the size and in the place they were.
+   */
+  latchPinsFitBox?: boolean;
 };
 
 export type LatchPlan = {
@@ -95,6 +100,12 @@ export function latchPlan(shape: LatchFields): LatchPlan {
     const clipOut = Math.max(...profile.map(([, n]) => n));
     return { part, measures, minSpacing, bodyPin: -clipLow, lidPin: spacing - clipLow, cheekRun, clipNear: clipIn, clipFar: clipOut, width: clipHigh - clipLow, depth: clipOut - clipIn, height: measures.width };
   }
+  if (part === "pins" && shape.latchPinsFitBox === true) {
+    // No clip, so no room for its tab below the body's pin, nor for what it takes before and behind the cheeks.
+    const lidPin = cheekRun + spacing;
+    const depth = reach + cheekRadius;
+    return { part, measures, minSpacing, bodyPin: cheekRun, lidPin, cheekRun, clipNear: 0, clipFar: depth, width: measures.span, depth, height: lidPin + cheekRun };
+  }
   const clipFar = Math.max(...profile.map(([, n]) => n), reach + cheekRadius);
   const bodyPin = Math.max(rim + tab, cheekRun);
   const lidPin = bodyPin + spacing;
@@ -105,6 +116,52 @@ export function latchPlan(shape: LatchFields): LatchPlan {
 export function latchBox(shape: LatchFields) {
   const plan = latchPlan(shape);
   return { width: plan.width, depth: plan.depth, height: plan.height };
+}
+
+export type LatchPlacement = LatchFields & {
+  x: number;
+  z: number;
+  elevation?: number;
+  width: number;
+  depth?: number;
+  height: number;
+  rotation?: number;
+  rotationX?: number;
+  rotationZ?: number;
+  mirrorX?: boolean;
+  mirrorY?: boolean;
+  mirrorZ?: boolean;
+};
+
+/**
+ * What a change of the latch's part to `part` sets, the box not among it: the part, the pins filling their box, and the
+ * place that leaves the pins where they are when the clip is left out or comes back, as the box is another one then. An
+ * upright latch standing on the plate goes on standing on it.
+ */
+export function latchPartSwitch(shape: LatchPlacement, changes: LatchFields & { latchPart: LatchPart }): LatchFields & Partial<Pick<LatchPlacement, "x" | "z" | "elevation">> {
+  const before = latchPlan(shape);
+  const patch = { ...changes, latchPinsFitBox: true };
+  const after = latchPlan({ ...shape, ...patch });
+  if (after.part === before.part) return changes;
+  if (after.part === "clip" || before.part === "clip") return patch;
+  // The body's pin at the wall, from the middle of the box, which the editor turns and mirrors a shape about.
+  const depth = shape.depth ?? before.depth;
+  const along = new THREE.Vector3(
+    0,
+    before.bodyPin * (shape.height / before.height) - shape.height / 2 - (after.bodyPin - after.height / 2),
+    -before.clipNear * (depth / before.depth) - depth / 2 - (-after.clipNear - after.depth / 2),
+  );
+  along.multiply(new THREE.Vector3(1, shape.mirrorY ? -1 : 1, shape.mirrorZ ? -1 : 1));
+  along.applyEuler(new THREE.Euler(THREE.MathUtils.degToRad(shape.rotationX ?? 0), THREE.MathUtils.degToRad(shape.rotation ?? 0), THREE.MathUtils.degToRad(shape.rotationZ ?? 0), "XYZ"));
+  const near = (value: number) => (Math.abs(value) < 0.0005 ? 0 : value);
+  const elevation = shape.elevation ?? 0;
+  const standing = Math.abs(elevation) < 0.0005 && !shape.mirrorY && Math.abs(shape.rotationX ?? 0) < 1e-6 && Math.abs(shape.rotationZ ?? 0) < 1e-6;
+  return {
+    ...patch,
+    x: near(shape.x + along.x),
+    z: near(shape.z + along.z),
+    elevation: standing ? elevation : near(elevation + shape.height / 2 + along.y - after.height / 2),
+  };
 }
 
 /** A circle's outline, `u` out of the wall and `v` up, anticlockwise. */

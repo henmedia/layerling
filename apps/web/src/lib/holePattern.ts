@@ -200,7 +200,8 @@ export function holeCenterOwnSize(
 export function holeHeadSize(settings: Pick<HolePatternSettings, "size"> & Partial<Pick<HolePatternSettings, "headSize">>) {
   const shaft = Math.max(HOLE_PATTERN_MIN_SIZE, settings.size);
   const head = typeof settings.headSize === "number" && Number.isFinite(settings.headSize) ? settings.headSize : shaft * 2;
-  return Math.min(HOLE_PATTERN_MAX_SIZE, Math.max(shaft + HEAD_OVER_SHAFT, head));
+  // The limit is for the head asked for: round the widest shaft it still has to be the wider one.
+  return Math.max(shaft + HEAD_OVER_SHAFT, Math.min(HOLE_PATTERN_MAX_SIZE, head));
 }
 
 /** How deep a counterbore is: the shaft's diameter unless set (a cap screw's head is about as high as it is thick). */
