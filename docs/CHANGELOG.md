@@ -48,6 +48,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **Whole-project check, third pass, part 5 (guide and docs):** The German guide describes the sector's straight-sided mode, the FAQ answer on split connectors says in all 27 languages that a dovetail swaps the halves by itself where needed, and the German What's-new card quotes the hollowing message as German users see it.
+
 - **Whole-project check, third pass, part 3 (MCP bridge):** The `settings` read back from a picture frame whose hangers have no room can be sent back unchanged instead of failing on an unknown setting. `layerling_save_custom_shape` refuses empty, broken or unknown `ids` instead of quietly saving the selection or leaving parts out, and `layerling_update_object` refuses a malformed `rotationPivot` instead of ignoring it with ok. A section SVG exported right after `layerling_rename_project` carries the new name.
 
 - **Whole-project check, third pass, part 1 (server and storage):** Moving a design with a picture but no description into a server folder no longer keeps an old description that a deleted namesake had left there (Node and PHP server). Taking a server design into the browser, or opening a .lyl, no longer loses the card when another tab deletes the working copy at the same moment, and the taken design keeps the server's current picture. When restoring a backup to the server stops at a design that is too large, the server list shows the designs that already went up.
