@@ -74,6 +74,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Name tag: both key ring tabs can share a side (Discussion #2705, HWKPARISTX):** The second key ring could never sit on the side the first one was on, so a tag could not hang level from both ends of its top. Now the second ring's side buttons take the first ring's side as well: the first tab moves to the start of that side and the second to its end, as far as each can go, and the tag hangs level. The button stays off when the two tabs would not fit side by side along that side. While both stand on one side the **Position along side** sliders stop where the two tabs would touch, and a larger hole that would make them touch spreads them again. Tabs that touch anyway, say in an old design, still put the second ring on the opposite side as before. MCP `layerling_layer_text` takes `keyring` and `keyring2` on one side when their `along` shifts differ, and refuses them otherwise. Guide chapter 8 in 27 languages. Tests in `nameTagKeyring2.test.ts`.
 
+### Under the hood
+
+- **CAD kernel occt-wasm 5.27.1 (from 5.27.0):** Bug fixes in the kernel: a closed rim stays valid when a simplifying cut joins its arcs, or B-spline edges on a seam; an offset of a filleted body whose faces have degenerated edges of their own works; and the wrapper throws an out-of-memory error when the WebAssembly memory cannot grow. layerling does not depend on any of the changed calls.
+
 ## 1.202.0
 
 ### Shapes and tools
