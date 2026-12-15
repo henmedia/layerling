@@ -213,6 +213,8 @@ function VaseDrawingHost({
       // there (Discussion #2232). A drag ends then, so its steps and its end are one step to undo.
       releasingRef.current = dragRef.current !== null;
       const quality = dragRef.current?.quality ?? drawing.quality;
+      // Bind the update callback to the shape being built so switching vases while a build runs never writes to the new vase.
+      const targetUpdate = callbacks.current.onUpdate;
       vaseDrawingPatchOffThread(shapeRef.current, { ...drawing, quality }, (patch) => {
         // A newer change came in the meantime (another drag began, or another tab): that one follows. A board that was
         // left still ends its own drag, unless another one is under way.
@@ -220,7 +222,7 @@ function VaseDrawingHost({
           if (!alive && release() && liveDrags === 0) callbacks.current.onInteractionActiveChange?.(false);
           return;
         }
-        callbacks.current.onUpdate(patch);
+        targetUpdate(patch);
         // This one is on the vase: the boards left before it have nothing more to wait for.
         let ended = false;
         for (const left of [...leftBoards]) ended = left() || ended;
