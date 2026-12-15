@@ -25,21 +25,33 @@ const MOVE_FIELDS = new Set([...POSITION_FIELDS, ...ROTATION_FIELDS]);
 /** Fields that follow from a move or a rebuild: they say "settings" only when nothing else is there to say it. */
 const FOLLOW_FIELDS = new Set(["cadBrepFrame", "cadDisplayEdges", "cadDisplayEdgesVersion", "cadMeshDeflection", "brepTransform"]);
 
-/** The shape with this id on the plate or at any depth inside groups. */
-function findShape(shapes: readonly WorkplaneShape[], id: string): WorkplaneShape | undefined {
-  for (const shape of shapes) {
-    if (shape.id === id) return shape;
-    const inside = shape.groupedShapes ? findShape(shape.groupedShapes, id) : undefined;
-    if (inside) return inside;
+/** Every shape of a state by id, groups' parts at any depth included: made once per state, so a lookup costs nothing. */
+const shapeIndexes = new WeakMap<readonly WorkplaneShape[], Map<string, WorkplaneShape>>();
+
+function shapeIndex(shapes: readonly WorkplaneShape[]): Map<string, WorkplaneShape> {
+  let index = shapeIndexes.get(shapes);
+  if (!index) {
+    index = new Map();
+    const add = (list: readonly WorkplaneShape[]) => {
+      for (const shape of list) {
+        // The first one wins, as the walk down the plate did.
+        if (!index!.has(shape.id)) index!.set(shape.id, shape);
+        if (shape.groupedShapes) add(shape.groupedShapes);
+      }
+    };
+    add(shapes);
+    shapeIndexes.set(shapes, index);
   }
-  return undefined;
+  return index;
 }
 
 function touchOf(before: readonly WorkplaneShape[], after: readonly WorkplaneShape[], ids: readonly string[]): ObjectStepTouch | null {
   const touch: ObjectStepTouch = { added: false, removed: false, moved: false, settings: false };
+  const beforeIndex = shapeIndex(before);
+  const afterIndex = shapeIndex(after);
   for (const id of ids) {
-    const was = findShape(before, id);
-    const is = findShape(after, id);
+    const was = beforeIndex.get(id);
+    const is = afterIndex.get(id);
     if (!was && !is) continue;
     if (!was) {
       touch.added = true;

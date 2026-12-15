@@ -66,6 +66,19 @@ describe("the steps of single objects in the History view (Discussion #2349)", (
     expect(objectStepTouch(undefined, entry([box()]), ["box-1"])).toBeNull();
   });
 
+  it("stays quick when a group with a thousand parts is opened and all of them are picked", () => {
+    const parts = Array.from({ length: 1000 }, (_, index) => box({ id: `part-${index}`, name: `Part ${index}`, x: index }));
+    const group = (list: WorkplaneShape[]) => box({ id: "group", name: "Group", kind: "group", groupedShapes: list } as Partial<WorkplaneShape>);
+    const entries = Array.from({ length: 100 }, (_, step) => entry([group(parts.map((part, index) => (index === step ? { ...part, color: "#00aa00" } : part)))]));
+    const ids = parts.map((part) => part.id);
+    const started = performance.now();
+    const touches = entries.map((after, step) => objectStepTouch(entries[step - 1], after, ids));
+    const took = performance.now() - started;
+    expect(touches.slice(1).every((touch) => touch?.settings === true)).toBe(true);
+    // Every lookup walked the whole tree before (1.5 s); with one index per state it is a few milliseconds.
+    expect(took).toBeLessThan(600);
+  });
+
   it("filters the list: all, the object's steps, only its moves, only its other changes", () => {
     const moved = { added: false, removed: false, moved: true, settings: false };
     const changed = { added: false, removed: false, moved: false, settings: true };

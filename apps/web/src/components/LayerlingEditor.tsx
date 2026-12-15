@@ -9468,7 +9468,7 @@ export function LayerlingEditor({
     language: editorLanguage,
   });
   // What the step that led to a state did to the objects picked in the History view, for its list (Discussion #2349).
-  const historyPickedIds = historyView.picked;
+  const historyPickedIds = historyView.watched;
   const objectTouchOfStep = useCallback(
     (index: number) => objectStepTouch(history[index - 1], history[index], historyPickedIds),
     [history, historyPickedIds],
@@ -28526,7 +28526,7 @@ export function LayerlingEditor({
           creating={historyProjectCreating}
           canCreateProject={Boolean(onCreateProjectFromState)}
           pickedCount={historyView.picked.length}
-          pickedIds={historyView.picked}
+          pickedIds={historyView.watched}
           objectTouch={objectTouchOfStep}
           onBringBack={() => historyView.bringBack(historyViewState.index, historyView.picked)}
           openGroups={historyView.open.map(displayShapeName)}

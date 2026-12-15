@@ -3,7 +3,8 @@ import { act, createElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { HistoryViewOverlay } from "@/components/workplane/HistoryViewOverlay";
-import { editorHistoryEntry } from "@/lib/editorHistory";
+import { useHistoryViewPicking } from "@/components/workplane/useHistoryViewPicking";
+import { editorHistoryEntry, historyStateAt } from "@/lib/editorHistory";
 import { objectStepTouch } from "@/lib/historyObjectSteps";
 import { describeHistoryStep, historyStepsAround } from "@/lib/historyStepDescription";
 import { ensureLanguageLoaded, setLanguage } from "@/lib/i18n";
@@ -151,6 +152,42 @@ describe("History view: the steps of the picked objects (Discussion #2349)", () 
     // The state shown stays, so stepping to a state without a match still has a row to stand on.
     click(document.querySelector<HTMLElement>('button[aria-label="Earlier state"]'));
     expect(numbers()).toEqual([6, 5, 4, 3]);
+  });
+
+  it("says so when no step touched the picked objects", () => {
+    render(["ghost"]);
+    click(byTestId("history-view-list-toggle"));
+    expect(byTestId("history-view-list-none")).toBeNull();
+    choose("object");
+    expect(byTestId("history-view-list-none")?.textContent).toContain("No step touched the picked objects.");
+    // The state the design stands at stays on the list, so there is still a row to stand on.
+    expect(numbers()).toEqual([6]);
+    choose("all");
+    expect(byTestId("history-view-list-none")).toBeNull();
+  });
+
+  it("keeps following the picked object into states that do not hold it", () => {
+    let latest: ReturnType<typeof useHistoryViewPicking> | null = null;
+    function Probe({ index }: { index: number }) {
+      latest = useHistoryViewPicking(historyStateAt(entries, index) ?? null, { entries: () => entries, closeView: () => {}, commit: () => {}, language: "en" });
+      return null;
+    }
+    container ??= document.body.appendChild(document.createElement("div"));
+    root ??= createRoot(container);
+    act(() => root!.render(createElement(Probe, { index: 1 })));
+    act(() => latest!.pickOnly!.onPick("box-1", false));
+    expect(latest!.picked).toEqual(["box-1"]);
+    // State 0 has no box: nothing can be brought back from there, but the list still follows it.
+    act(() => root!.render(createElement(Probe, { index: 0 })));
+    expect(latest!.picked).toEqual([]);
+    expect(latest!.watched).toEqual(["box-1"]);
+    // A click on empty space ends it, as does picking something else.
+    act(() => root!.render(createElement(Probe, { index: 1 })));
+    act(() => latest!.pickOnly!.onPick(null, false));
+    expect(latest!.watched).toEqual([]);
+    act(() => latest!.pickOnly!.onPick("box-1", false));
+    act(() => latest!.pickOnly!.onPick("box-1", true));
+    expect(latest!.watched).toEqual([]);
   });
 
   it("is translated", async () => {

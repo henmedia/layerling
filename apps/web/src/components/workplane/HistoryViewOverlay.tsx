@@ -225,6 +225,8 @@ export function HistoryViewOverlay({
       .reverse(),
     [listTexts, activeFilter, liveIndex, index, touches],
   );
+  // No step matched: the rows left are only the two that always stay.
+  const nothingMatches = activeFilter !== "all" && !touches.some((touch) => objectStepShown(activeFilter, touch));
   // What each step would free and the whole history takes, counted like the stored design (meshes once).
   const sizes = useMemo(() => (listOpen ? historyStepSizes(entries) : null), [listOpen, entries]);
   const largest = useMemo(() => (sizes ? largestHistorySteps(sizes, liveIndex) : []), [sizes, liveIndex]);
@@ -409,7 +411,7 @@ export function HistoryViewOverlay({
               </li>
             );
           })}
-          {rows.length === 0 ? <li className="history-view-list-empty">{t("historyView.filterNone")}</li> : null}
+          {nothingMatches ? <li className="history-view-list-empty" data-testid="history-view-list-none">{t("historyView.filterNone")}</li> : null}
         </ol>
       ) : null}
 

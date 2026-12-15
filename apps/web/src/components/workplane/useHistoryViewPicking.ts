@@ -25,6 +25,10 @@ type BringBackOptions = {
  */
 export function useHistoryViewPicking(view: ResolvedHistoryState | null, { entries, closeView, commit, language }: BringBackOptions) {
   const [picked, setPicked] = useState<string[]>([]);
+  // The objects the list of steps follows (Discussion #2349): what was picked last, kept when a state does not hold
+  // an object (a step that deleted it, a state before it was made), so the list does not forget it.
+  // Only a click on empty space, another pick or closing the view changes it.
+  const [watched, setWatched] = useState<string[]>([]);
   const [levelIds, setLevelIds] = useState<string[]>([]);
 
   const levels = useMemo(() => (view ? historyViewLevels(view.shapes, levelIds) : null), [levelIds, view]);
@@ -33,6 +37,7 @@ export function useHistoryViewPicking(view: ResolvedHistoryState | null, { entri
   useEffect(() => {
     if (!levels) {
       setPicked((current) => (current.length ? [] : current));
+      setWatched((current) => (current.length ? [] : current));
       setLevelIds((current) => (current.length ? [] : current));
       return;
     }
@@ -45,11 +50,13 @@ export function useHistoryViewPicking(view: ResolvedHistoryState | null, { entri
   }, [levels]);
 
   const onPick = useCallback((id: string | null, toggle: boolean) => {
-    setPicked((current) => {
+    const next = (current: string[]) => {
       if (!id) return toggle ? current : [];
       if (!toggle) return [id];
       return current.includes(id) ? current.filter((entry) => entry !== id) : [...current, id];
-    });
+    };
+    setPicked(next);
+    setWatched(next);
   }, []);
 
   const pickOnly = useMemo(() => (view ? { ids: picked, onPick } : null), [onPick, picked, view]);
@@ -65,7 +72,9 @@ export function useHistoryViewPicking(view: ResolvedHistoryState | null, { entri
   const openPickedGroup = useCallback(() => {
     if (!pickedGroup) return false;
     setLevelIds((current) => [...current, pickedGroup.id]);
-    setPicked(pickedGroup.groupedShapes?.map((part) => part.id) ?? []);
+    const parts = pickedGroup.groupedShapes?.map((part) => part.id) ?? [];
+    setPicked(parts);
+    setWatched(parts);
     return true;
   }, [pickedGroup]);
 
@@ -75,6 +84,7 @@ export function useHistoryViewPicking(view: ResolvedHistoryState | null, { entri
     if (!innermost) return;
     setLevelIds((current) => current.slice(0, -1));
     setPicked([innermost.id]);
+    setWatched([innermost.id]);
   }, [levels]);
 
   /**
@@ -101,5 +111,5 @@ export function useHistoryViewPicking(view: ResolvedHistoryState | null, { entri
     return copies;
   }, [closeView, commit, entries, language]);
 
-  return { shapes, open: levels?.open ?? [], picked, pickOnly, pickedGroup, openPickedGroup, backOut, bringBack };
+  return { shapes, open: levels?.open ?? [], picked, watched, pickOnly, pickedGroup, openPickedGroup, backOut, bringBack };
 }
