@@ -189,10 +189,10 @@ describe("Hollow, dividers and finger scoops on the body", () => {
     expect(scoops()![0].x).toBeLessThan(59);
     expect(left().getAttribute("aria-pressed")).toBe("true");
     expect(buttons().filter((button) => button.getAttribute("aria-pressed") === "true")).toHaveLength(1);
-    // Each further click goes on to the next side, and after the last one the scoop is off again.
-    for (const side of ["back", "left", "right"]) {
+    // Each further click goes on to the next side, and after the two opposite pairs (#2737) the scoop is off again.
+    for (const sides of [["back"], ["left"], ["right"], ["front", "back"], ["left", "right"]]) {
       click(left());
-      expect(scoops()!.map((scoop) => scoop.side)).toEqual([side]);
+      expect(scoops()!.map((scoop) => scoop.side).sort()).toEqual([...sides].sort());
     }
     click(left());
     expect(scoops()).toEqual([]);

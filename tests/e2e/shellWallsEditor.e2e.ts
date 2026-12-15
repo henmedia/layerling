@@ -134,6 +134,15 @@ describe("hollow, dividers set by hand", () => {
     expect(scoops[0].x).toBeLessThan(47);
     expect(all(panel, "shell-scoop-left")[0].getAttribute("aria-pressed")).toBe("true");
     expect(all(panel, "shell-walls-plan-scoop")).toHaveLength(1);
+    // A second side switches on beside the first (#2737), and off again.
+    click(all(panel, "shell-scoop-right")[0]);
+    expect(scoops.map((scoop) => scoop.side).sort()).toEqual(["left", "right"]);
+    expect(all(panel, "shell-scoop-left")[0].getAttribute("aria-pressed")).toBe("true");
+    expect(all(panel, "shell-scoop-right")[0].getAttribute("aria-pressed")).toBe("true");
+    expect(all(panel, "shell-scoop-none")[0].getAttribute("aria-pressed")).toBe("false");
+    expect(all(panel, "shell-walls-plan-scoop")).toHaveLength(2);
+    click(all(panel, "shell-scoop-right")[0]);
+    expect(scoops.map((scoop) => scoop.side)).toEqual(["left"]);
     // Every compartment: the one that has a scoop keeps its side, the other gets one at the front.
     click(all(panel, "shell-scoops-all")[0]);
     expect(scoops.map((scoop) => scoop.side).sort()).toEqual(["front", "left"]);

@@ -318,13 +318,16 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
       const rooms = standing.map(back);
       const radiusAsked = dividers.scoopRadius ?? SHELL_SCOOP_RADIUS;
       const added: ShapeHandle[] = [];
-      const used = new Set<ShapeHandle>();
-      // The last scoop named for a compartment counts.
+      // A compartment can have a scoop on each side (#2737); the last one named for a side counts.
+      const used = new Map<ShapeHandle, Set<string>>();
       for (const scoop of [...scoops].reverse()) {
         const at = { x: b.minX + scoop.x, y: base + 0.5, z: b.minZ + scoop.z };
-        const room = rooms.find((entry) => !used.has(entry) && cad.containsPoint(entry, at));
+        const room = rooms.find((entry) => cad.containsPoint(entry, at));
         if (!room) continue;
-        used.add(room);
+        const sides = used.get(room) ?? new Set<string>();
+        if (sides.has(scoop.side)) continue;
+        sides.add(scoop.side);
+        used.set(room, sides);
         const box = cad.getBoundingBox(room);
         const across = scoop.side === "front" || scoop.side === "back";
         // Between lowered dividers a scoop reaches no higher than they do.

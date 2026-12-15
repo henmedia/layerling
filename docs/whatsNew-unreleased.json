@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "topic": {
+      "en": "Hollowing",
+      "de": "Aushöhlen"
+    },
+    "title": {
+      "en": "A finger scoop on several sides of a compartment",
+      "de": "Griffmulde an mehreren Seiten eines Fachs"
+    },
+    "body": {
+      "en": "In Hollow with dividers, a compartment can now have a finger scoop on any of its four sides, for example on two opposite sides, so a tray can be used either way round. In the panel the sides are switches; the hand button on the box steps through the single sides, then front and back together, then left and right together, then off.",
+      "de": "Beim Aushöhlen mit Trennwänden kann ein Fach jetzt an jeder seiner vier Seiten eine Griffmulde haben, zum Beispiel an zwei gegenüberliegenden, damit ein Tablett in beiden Lagen benutzbar ist. Im Fenster sind die Seiten Schalter; der Handknopf auf der Box wechselt durch die einzelnen Seiten, dann vorn und hinten zusammen, dann links und rechts zusammen, danach aus."
+    },
+    "guide": {
+      "section": "hollowing"
+    }
+  }
+]

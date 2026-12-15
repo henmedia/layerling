@@ -6,7 +6,7 @@ import { shellSolid } from "@/lib/cadShell";
 import { shellFloorSolid } from "@/lib/cadShellFloor";
 import { shellDividersSolid } from "@/lib/cadShellGrid";
 import { shellShelfSolid } from "@/lib/cadShellShelf";
-import { FLOOR_FAILED_MESSAGE, FLOOR_NEEDS_BOTTOM_MESSAGE, FLOOR_TOO_THICK_MESSAGE, normalizeShellFloor, shellMaxFloor } from "@/lib/shellFloor";
+import { FLOOR_NEEDS_BOTTOM_MESSAGE, FLOOR_TOO_THICK_MESSAGE, normalizeShellFloor, shellMaxFloor } from "@/lib/shellFloor";
 
 const ROTATE_Z_TO_Y: number[] = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
 
@@ -107,13 +107,25 @@ describe("a floor of its own in a hollowed body with the real OCCT kernel (Discu
     expect(() => shellFloorSolid(kernel, solid, hollow, 2, 4, "top-bottom")).toThrow(FLOOR_NEEDS_BOTTOM_MESSAGE);
   });
 
-  it("refuses a box rounded outside by exactly the wall at once, without hanging", () => {
-    // Hollowed, such a box has inner edges of no length that no boolean takes (dividers and shelves neither).
+  it("floors a box rounded outside by exactly the wall, with dividers and a shelf, without hanging", () => {
+    // Hollowed, such a box has inner edges of no length. Up to occt-wasm 5.27.0 no boolean took them; 5.27.1 does.
     const box = kernel.makeBox(40, 30, 40);
     const solid = yUp(kernel.fillet(box, kernel.getSubShapes(box, "edge"), 2));
     const hollow = shellSolid(kernel, solid, 2, "top");
     const started = Date.now();
-    expect(() => shellFloorSolid(kernel, solid, hollow, 2, 5, "top")).toThrow(FLOOR_FAILED_MESSAGE);
+    const floored = shellFloorSolid(kernel, solid, hollow, 2, 5, "top");
+    expect(kernel.isValid(floored)).toBe(true);
+    expect(kernel.getSubShapes(floored, "solid")).toHaveLength(1);
+    // The floor is 3 mm thicker over the inside: about 36 x 26 mm, less its rounded corners.
+    const grew = kernel.getVolume(floored) - kernel.getVolume(hollow);
+    expect(grew).toBeGreaterThan(2700);
+    expect(grew).toBeLessThan(2900);
+    const divided = shellDividersSolid(kernel, solid, floored, { x: 1, z: 0 }, null);
+    expect(kernel.isValid(divided)).toBe(true);
+    expect(kernel.getVolume(divided)).toBeGreaterThan(kernel.getVolume(floored));
+    const shelf = shellShelfSolid(kernel, floored, 1.5, 10, 2, false, 5);
+    expect(kernel.isValid(shelf)).toBe(true);
+    expect(kernel.getVolume(shelf)).toBeGreaterThan(kernel.getVolume(floored));
     expect(Date.now() - started).toBeLessThan(10000);
   });
 

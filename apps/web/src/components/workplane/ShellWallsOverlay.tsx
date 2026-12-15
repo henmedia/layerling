@@ -6,7 +6,7 @@ import { Hand, SquareSplitHorizontal, SquareSplitVertical, X } from "lucide-reac
 import { projectToScreen, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { shellWallDragged, type ShellWallsPick } from "@/components/workplane/ShellWallsPlan";
 import { MAX_SHELL_DIVIDER_WALLS, type ShellDividerWall, type ShellScoop } from "@/lib/shellGridLimits";
-import { shellScoopOf, shellScoopsWith, shellSplitWall, shellWallEnds, shellWallRoom, type ShellWallRoom } from "@/lib/shellWalls";
+import { shellScoopSidesOf, shellScoopsWith, shellSplitWall, shellWallEnds, shellWallRoom, type ShellWallRoom } from "@/lib/shellWalls";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
 import { t } from "@/lib/i18n";
 import { formatCurrentLengthShort } from "@/lib/measurementUnits";
@@ -164,7 +164,7 @@ export function syncShellWallsOverlay(
         // In the unit the workplane is shown in (#2099): whole millimetres, or inches to the nearest eighth.
         text: `${formatCurrentLengthShort(compartment.maxX - compartment.minX)} × ${formatCurrentLengthShort(compartment.maxZ - compartment.minZ)}`,
         room: wide >= 64 && high >= 44 ? "buttons" as const : wide >= 48 && high >= 22 ? "label" as const : "none" as const,
-        scoop: Boolean(shellScoopOf(compartment, scoops)),
+        scoop: shellScoopSidesOf(compartment, scoops).length > 0,
       };
     }),
     manual,
@@ -222,13 +222,16 @@ export function ShellWallsOverlay({
   }, []);
   const { room, walls, divider, scoops } = source;
   if (!room || overlay.shapeId !== shape.id) return null;
-  // The scoop of a compartment: each click goes on to the next side, front, back, left, right, and then off again.
+  // The scoop of a compartment: each click goes on to the next one, front, back, left, right, then front and back
+  // together, left and right together, and off again (two opposite sides, #2737).
   const toggleScoop = (index: number) => {
     const compartment = room.compartments[index];
     if (!compartment) return;
-    const sides = ["front", "back", "left", "right"] as const;
-    const now = shellScoopOf(compartment, scoops)?.side;
-    const next = now ? sides[sides.indexOf(now) + 1] ?? null : "front";
+    const steps = [["front"], ["back"], ["left"], ["right"], ["front", "back"], ["left", "right"]] as const;
+    const now = shellScoopSidesOf(compartment, scoops).join();
+    const at = steps.findIndex((step) => step.join() === now);
+    // A set that is none of the steps (made in the panel) starts over at the front.
+    const next = now === "" ? steps[0] : at < 0 ? steps[0] : steps[at + 1] ?? null;
     onScoopsChange(shellScoopsWith(scoops, compartment, next));
   };
 

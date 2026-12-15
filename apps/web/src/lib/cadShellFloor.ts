@@ -18,8 +18,9 @@ import { shellOpenSides } from "@/lib/shellLimits";
  * thickness stops it.
  *
  * The inside is never made as a body of its own (the body before less the hollowed one): on a box rounded outside by
- * exactly the wall its inner corners are sharp edges of no length, and booleans with it hung in the kernel. Such a
- * hollowed body takes no floor (nor dividers or a shelf ledge): the kernel hands back a broken body, refused here.
+ * exactly the wall its inner corners are sharp edges of no length, and booleans with it hung in the kernel (before
+ * occt-wasm 5.27.1, which takes the floor, dividers and a shelf ledge of such a box). A body the kernel still hands back
+ * broken is refused here.
  *
  * `hollow` hollows the body before with another thickness the way `body` was hollowed, where that was not the kernel's
  * plain shell: a threaded rod or screw through its core (#1687), a loft through its own cavity. A thinner floor takes
