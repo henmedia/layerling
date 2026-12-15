@@ -62,12 +62,17 @@ function mcpPivotSummary(shape: WorkplaneShape) {
   return pivot ? { x: Number(pivot.x.toFixed(3)), z: Number(pivot.z.toFixed(3)), elevation: Number(pivot.y.toFixed(3)) } : null;
 }
 
-/** The pivot an MCP update asks for: a point, null to clear it, undefined to leave it. */
+/** The pivot an MCP update asks for: a point, null to clear it, undefined to leave it; malformed values throw. */
 export function mcpPivotRequest(value: unknown): PivotPoint | null | undefined {
+  if (value === undefined) return undefined;
   if (value === null) return null;
-  if (!value || typeof value !== "object") return undefined;
+  if (typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("rotationPivot must be { x, z, elevation } in mm, or null to clear it");
+  }
   const { x, z, elevation } = value as Record<string, unknown>;
-  if (![x, z, elevation].every((part) => typeof part === "number" && Number.isFinite(part))) return undefined;
+  if (![x, z, elevation].every((part) => typeof part === "number" && Number.isFinite(part))) {
+    throw new Error("rotationPivot must be { x, z, elevation } in mm, or null to clear it");
+  }
   return { x: x as number, y: elevation as number, z: z as number };
 }
 
