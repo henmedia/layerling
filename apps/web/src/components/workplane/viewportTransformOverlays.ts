@@ -316,9 +316,15 @@ export function updateTransformOverlayDom(state: ThreeState, next: TransformOver
     line.setAttribute("x2", String(guide.x2));
     line.setAttribute("y2", String(guide.y2));
   });
-  const handles = root.querySelectorAll<HTMLElement>(".transform-overlay .transform-handle");
-  next.handles.forEach((handle, index) => {
-    const element = handles[index];
+  // By key, not by place in the list: with the shape locked (#1277) or the touch camera bar showing only some handles
+  // (Discussion #1747) fewer are drawn than computed, and the lift arrow took a corner's place.
+  const handles = new Map<string, HTMLElement>();
+  root.querySelectorAll<HTMLElement>(".transform-overlay .transform-handle").forEach((element) => {
+    const key = element.dataset.handleKey;
+    if (key) handles.set(key, element);
+  });
+  next.handles.forEach((handle) => {
+    const element = handles.get(handle.key);
     if (!element) {
       return;
     }

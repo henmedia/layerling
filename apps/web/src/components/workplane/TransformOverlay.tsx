@@ -468,6 +468,8 @@ export function TransformOverlay({
       {box.handles.filter((handle) => (!sizeLocked || (handle.kind !== "scale" && handle.kind !== "height")) && touchModeShowsHandle(handleMode, handle.kind)).map((handle) => (
         <button
           key={handle.key}
+          // A move drag places the handles straight in the page by this key (updateTransformOverlayDom).
+          data-handle-key={handle.key}
           className={`transform-handle ${handle.className}`}
           style={{
             "--overlay-x": `${handle.x}px`,
