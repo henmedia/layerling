@@ -310,7 +310,10 @@ function findChamferTransitionEdges(
           opposed: dot(first[0].crossDir, second[0].crossDir),
           onPicked: onPickedFaces(i, i + 1 + offset),
         })));
-        const onPicked = candidates.filter((candidate) => candidate.onPicked);
+        // A rail and an end cap can lie on the faces of another picked edge, or in one plane with them, where the
+        // chamfer ran on round a corner; they stand across each other, so a pair far from opposed is never the rails.
+        const limit = Math.min(...candidates.map((candidate) => candidate.opposed)) + 0.5;
+        const onPicked = candidates.filter((candidate) => candidate.onPicked && candidate.opposed <= limit);
         const pool = onPicked.length > 0 ? onPicked : candidates;
         const mostOpposed = Math.min(...pool.map((candidate) => candidate.opposed));
         const tied = pool.filter((candidate) => candidate.opposed <= mostOpposed + 1e-6);
