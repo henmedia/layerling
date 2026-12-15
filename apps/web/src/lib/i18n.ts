@@ -238,7 +238,8 @@ export function detectLanguage(): Language {
   } catch {
     // Fall through to the browser's own preference.
   }
-  for (const tag of window.navigator.languages ?? [window.navigator.language]) {
+  const tags = window.navigator.languages?.length ? window.navigator.languages : [window.navigator.language];
+  for (const tag of tags) {
     const language = languageFromTag(tag);
     if (language) return language;
   }
@@ -260,7 +261,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
  */
 export const LANGUAGE_BOOT_SCRIPT = `try{var m=${JSON.stringify(
   Object.fromEntries(LANGUAGES.map((language) => [language, LANGUAGE_INFO[language].htmlLang])),
-)},a=${JSON.stringify(LANGUAGE_TAG_ALIASES)},h=Object.prototype.hasOwnProperty,l=null;try{var s=localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)});if(h.call(m,s))l=s}catch(e){}if(!l){var t=navigator.languages||[navigator.language];for(var i=0;i<t.length&&!l;i++){var p=String(t[i]||"").trim().toLowerCase().replace(/_/g,"-").split("-"),r=p.slice(0,2).join("-"),q=p.length>=3&&p[1].length===4?p[0]+"-"+p[2]:"";l=h.call(m,r)?r:h.call(a,r)?a[r]:q&&h.call(m,q)?q:q&&h.call(a,q)?a[q]:h.call(m,p[0])?p[0]:h.call(a,p[0])?a[p[0]]:null}}document.documentElement.lang=m[l||${JSON.stringify(DEFAULT_LANGUAGE)}]}catch(e){}`;
+)},a=${JSON.stringify(LANGUAGE_TAG_ALIASES)},h=Object.prototype.hasOwnProperty,l=null;try{var s=localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)});if(h.call(m,s))l=s}catch(e){}if(!l){var t=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<t.length&&!l;i++){var p=String(t[i]||"").trim().toLowerCase().replace(/_/g,"-").split("-"),r=p.slice(0,2).join("-"),q=p.length>=3&&p[1].length===4?p[0]+"-"+p[2]:"";l=h.call(m,r)?r:h.call(a,r)?a[r]:q&&h.call(m,q)?q:q&&h.call(a,q)?a[q]:h.call(m,p[0])?p[0]:h.call(a,p[0])?a[p[0]]:null}}document.documentElement.lang=m[l||${JSON.stringify(DEFAULT_LANGUAGE)}]}catch(e){}`;
 
 const pluralRulesCache = new Map<Language, Intl.PluralRules>();
 
