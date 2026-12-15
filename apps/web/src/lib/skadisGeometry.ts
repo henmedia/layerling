@@ -1535,7 +1535,7 @@ export function skadisPartWithoutHooks(part?: string | null) {
  * slot peg's one size, the openGrid snap's (full or lite by its depth), the openGrid board in whole cells, the T-Clip's
  * (standard or flush by its width, its length by the board it is for) and the seat's one size.
  */
-export function skadisFixedSize(shape: Pick<WorkplaneShape, "skadisPart" | "width" | "height" | "depth">) {
+export function skadisFixedSize(shape: Pick<WorkplaneShape, "skadisPart" | "width" | "height"> & { depth?: number }) {
   const part = normalizeSkadisPart(shape.skadisPart);
   if (part === "railPeg") return { width: SKADIS_RAIL_PEG_DIAMETER, height: SKADIS_RAIL_PEG_HEIGHT, depth: SKADIS_RAIL_PEG_DIAMETER };
   if (part === "openGridSnap") return { width: OPEN_GRID_SNAP_OUTER, height: OPEN_GRID_SNAP_OUTER, depth: openGridThickness(part, shape.depth) };
