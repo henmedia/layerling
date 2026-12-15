@@ -351,9 +351,9 @@ export function zoomCameraBy(state: CameraRig, scale: number) {
     state.camera.zoom = clamp(state.camera.zoom / scaled, range.min, range.max);
   } else {
     const offset = state.camera.position.clone().sub(state.controls.target);
+    const direction = offset.lengthSq() > 0 ? offset.clone().normalize() : CAMERA_HOME.clone().sub(CAMERA_TARGET).normalize();
     const distance = clamp(offset.length() * scaled, CAMERA_MIN_DISTANCE, CAMERA_MAX_DISTANCE);
-    offset.setLength(distance);
-    state.camera.position.copy(state.controls.target).add(offset);
+    state.camera.position.copy(state.controls.target).addScaledVector(direction, distance);
   }
   state.camera.updateProjectionMatrix();
   state.controls.update();

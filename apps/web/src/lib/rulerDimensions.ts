@@ -252,6 +252,7 @@ const CORNER_RULER_STUD_STEPS = 4;
 
 export function cornerRulerTicks(length: number, unitLabel = "mm"): CornerRulerTick[] {
   const ticks: CornerRulerTick[] = [];
+  if (!Number.isFinite(length)) return ticks;
   if (unitLabel === "in" || unitLabel === "ft") {
     const step = 25.4 / CORNER_RULER_INCH_STEPS;
     const last = Math.max(0, Math.floor(length / step + 1e-6));
@@ -564,7 +565,7 @@ const MM_PER_INCH = 25.4;
  */
 export function rulerTicks(length: number, inches = false): RulerTick[] {
   const ticks: RulerTick[] = [];
-  if (!(length > 0)) return ticks;
+  if (!Number.isFinite(length) || !(length > 0)) return ticks;
   if (inches) {
     const last = Math.floor((length / MM_PER_INCH) * 16);
     for (let step = 0; step <= last; step += 1) {
