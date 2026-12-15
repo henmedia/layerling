@@ -9959,13 +9959,21 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
   const holdInteraction = useInteractionHold(onInteractionActiveChange);
   const step = displayStepFromMillimeters(0.1, workspace);
   const shown = formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, step);
-  const [draft, setDraft] = useState<string | null>(null);
+  const [draft, setDraftState] = useState<string | null>(null);
+  // Kept in step with `draft` synchronously so rapid arrow steps and batched blur commits never read a stale render value.
+  const draftRef = useRef<string | null>(null);
+  const setDraft = (next: string | null) => {
+    draftRef.current = next;
+    setDraftState(next);
+  };
+  const openedWithRef = useRef<string | null>(null);
   // Escape leaves the field: its blur runs at once, with the text typed still in this render's draft, and must not hand it on.
   const cancelledRef = useRef(false);
   useEffect(() => {
     if (editingTargetRef.current === null || editingTargetRef.current === targetId) return;
     editingTargetRef.current = null;
     cancelledRef.current = true;
+    openedWithRef.current = null;
     setDraft(null);
     holdInteraction(false);
     inputRef.current?.blur();
@@ -9976,13 +9984,17 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
     holdInteraction(false);
     if (cancelledRef.current) {
       cancelledRef.current = false;
+      openedWithRef.current = null;
       setDraft(null);
       return;
     }
-    if (draft === null) return;
+    const currentDraft = draftRef.current;
+    const baseline = openedWithRef.current ?? shown;
+    openedWithRef.current = null;
+    if (currentDraft === null) return;
     setDraft(null);
-    const parsed = parseMeasurementInput(draft);
-    if (draft !== shown && Number.isFinite(parsed)) set(parsed);
+    const parsed = parseMeasurementInput(currentDraft);
+    if (currentDraft !== baseline && Number.isFinite(parsed)) set(parsed);
   };
   return (
     <input
@@ -9998,6 +10010,7 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
         cancelledRef.current = false;
         editingTargetRef.current = targetId;
         holdInteraction(true);
+        openedWithRef.current = shown;
         setDraft(shown);
         selectWholeValue(event.currentTarget);
       }}
@@ -10010,13 +10023,18 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
           event.preventDefault();
           editingTargetRef.current = null;
           cancelledRef.current = true;
+          openedWithRef.current = null;
           setDraft(null);
           event.currentTarget.blur();
         } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
           event.preventDefault();
-          const next = millimetersToDisplay(value, workspace) + (event.key === "ArrowUp" ? step : -step);
+          const parsed = draftRef.current !== null ? parseMeasurementInput(draftRef.current) : Number.NaN;
+          const current = Number.isFinite(parsed) ? parsed : millimetersToDisplay(value, workspace);
+          const next = Math.round((current + (event.key === "ArrowUp" ? step : -step)) * 1e6) / 1e6;
           set(next);
-          setDraft(formatPropertyNumber(millimetersToDisplay(clamp(displayToMillimeters(next, workspace), min, max), workspace), workspace.accuracy, step));
+          const nextShown = formatPropertyNumber(millimetersToDisplay(clamp(displayToMillimeters(next, workspace), min, max), workspace), workspace.accuracy, step);
+          openedWithRef.current = nextShown;
+          setDraft(nextShown);
         }
       }}
     />
