@@ -3,6 +3,7 @@ import { splitLevel } from "@/lib/paperPhoto";
 import { preparePicture, tracePicture, traceRange, type TraceNode, type TracePoint } from "@/lib/pictureTrace";
 import type { RasterPixels } from "@/lib/rasterTrace";
 import { orderedCadSketchPaths } from "@/lib/sketchCadProfile";
+import { openingSvgTag } from "@/lib/svgScale";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 /*
@@ -753,8 +754,10 @@ const SVG_UNITS_IN_MM: Record<string, number> = { mm: 1, cm: 10, in: 25.4, pt: 2
  * a 96th of an inch, the unit of a drawing that states no other.
  */
 export function svgUnitInMm(source: string) {
-  const tag = /<svg\b[^>]*>/i.exec(source)?.[0] ?? "";
-  const attribute = (name: string) => new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag)?.[1];
+  // The root outside comments, and the attribute itself after a space: \b also matched behind the hyphen of
+  // stroke-width (as svgPageOfDrawing reads the page).
+  const tag = openingSvgTag(source) ?? "";
+  const attribute = (name: string) => new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag)?.[1];
   const length = /^\s*(\d*\.?\d+(?:e[-+]?\d+)?)\s*(mm|cm|in|pt|pc|px)?\s*$/i.exec(attribute("width") ?? "");
   const viewBox = (attribute("viewBox") ?? "").trim().split(/[\s,]+/).map(Number);
   const unit = SVG_UNITS_IN_MM[(length?.[2] ?? "").toLowerCase()];

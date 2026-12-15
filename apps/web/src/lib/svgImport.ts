@@ -4,7 +4,7 @@ import { EdgeTable } from "@/lib/edgeTable";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { createLocalId } from "@/lib/localIds";
 import { loadedManifoldRuntime, manifoldLoaderKnown, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
-import { openingSvgTag } from "@/lib/svgScale";
+import { openingSvgTag, openingSvgTagAt } from "@/lib/svgScale";
 import type { ManifoldToplevel } from "manifold-3d";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -177,9 +177,10 @@ export function validateSvgSourcePreflight(source: string) {
  * none and inline colours were lost (Antigravity round 39). Browsers draw such a file as SVG all the same.
  */
 export function withSvgNamespace(source: string) {
-  const tag = /<svg(?=[\s/>])[^>]*>/i.exec(source);
-  if (!tag || /\sxmlns\s*=/i.test(tag[0])) return source;
-  return source.slice(0, tag.index) + '<svg xmlns="http://www.w3.org/2000/svg"' + source.slice(tag.index + 4);
+  // The root itself, not an <svg> named in a comment before it (as openingSvgTag reads the page).
+  const opening = openingSvgTagAt(source);
+  if (!opening || /\sxmlns\s*=/i.test(opening.tag)) return source;
+  return source.slice(0, opening.index) + '<svg xmlns="http://www.w3.org/2000/svg"' + source.slice(opening.index + 4);
 }
 
 export function normalizeSvgUseReferences(source: string) {
@@ -191,7 +192,9 @@ export function normalizeSvgUseReferences(source: string) {
   });
 
   if (/\bxlink:href\s*=/i.test(normalized) && !/\bxmlns:xlink\s*=/i.test(normalized)) {
-    normalized = normalized.replace(/<svg\b/i, '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
+    // On the root: written into an <svg> named in a comment before it, the prefix stayed unbound and the file unreadable.
+    const opening = openingSvgTagAt(normalized);
+    if (opening) normalized = `${normalized.slice(0, opening.index)}<svg xmlns:xlink="http://www.w3.org/1999/xlink"${normalized.slice(opening.index + 4)}`;
   }
   return normalized;
 }

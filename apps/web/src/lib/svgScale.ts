@@ -36,10 +36,15 @@ const MM_PER_UNIT: Record<string, number> = { mm: 1, cm: 10, in: 25.4, pt: 25.4 
 
 /** The first opening `<svg ...>` tag outside XML comments, without copying the full SVG string. */
 export function openingSvgTag(source: string): string | null {
+  return openingSvgTagAt(source)?.tag ?? null;
+}
+
+/** The first opening `<svg ...>` tag outside XML comments and where it starts, for who writes into it. */
+export function openingSvgTagAt(source: string): { tag: string; index: number } | null {
   const pattern = /<!--[\s\S]*?-->|<svg(?=[\s/>])[^>]*>/gi;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(source))) {
-    if (match[0][1] !== "!") return match[0];
+    if (match[0][1] !== "!") return { tag: match[0], index: match.index };
   }
   return null;
 }
