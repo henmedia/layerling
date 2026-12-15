@@ -40,7 +40,9 @@ export function useEditorNotes({
   const canReplaceFreshNote = useCallback(
     (id: string, patch: Partial<WorkplaneNote>) => {
       const fresh = freshEmptyNoteRef.current;
-      if (!fresh || fresh.id !== id || typeof patch.text !== "string") return false;
+      if (!fresh || fresh.id !== id) return false;
+      const isTextCommit = typeof patch.text === "string" || (pendingReplaceLatestRef.current && Object.keys(patch).length === 0);
+      if (!isTextCommit) return false;
       if (!getLatestHistoryEntry) return true;
       return fresh.entry !== null && getLatestHistoryEntry() === fresh.entry;
     },
