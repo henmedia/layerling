@@ -50,6 +50,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **Whole-project check, fourth pass, part 8b (start page):** Escape closes a theme or language list opened over the editor's settings, not the settings behind it, also when the focus is in the settings, and a dialog that opens later still takes Escape first. Search hits on the start page follow a design description just saved.
+
 - **Whole-project check, fourth pass, part 7 (view and selection):** While a body with Lock shape is moved, or the touch camera bar shows only the move handles, its lift arrow no longer jumps onto a corner handle; rotate and slide arrows keep their places too when one of them turns out of view. In the layer view's "only this layer" and "from - to", a click, the selection box, zooming to a surface, measuring and placing a note no longer hit a body cut away below the layer.
 
 - **Whole-project check, fourth pass, part 3 (AI bridge):** An editor whose heartbeat comes late while it runs a long AI command (hollowing, offsetting, a hidden tab) no longer reports that command as failed while it goes on and finishes it. An AI that creates a sketch body or puts a new font on the selection while you switch designs no longer puts it into the other design, and a font is not put on a locked body. Threaded inserts placed by the AI read the face once instead of twice.
