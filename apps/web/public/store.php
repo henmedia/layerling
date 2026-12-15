@@ -2005,6 +2005,9 @@ function handle_move(string $root, string $folder, string $requestedTarget): voi
         fail('The project vanished right after it was moved', 500);
     }
     $movedRevision = revision_for($movedStat);
+    // What a design of this name left in the target folder, deleted outside the app, is not this one's
+    // (clear before moving the source picture and description, or a stale .txt at the same revision would stay).
+    remove_thumbnails($target, $fileName);
     $thumbnail = find_thumbnail($folder, $fileName, $currentStat);
     $hasThumbnail = false;
     if ($thumbnail !== null) {
@@ -2014,8 +2017,6 @@ function handle_move(string $root, string $folder, string $requestedTarget): voi
         }
         $hasThumbnail = @rename($thumbnail, thumbnail_path($target, $fileName, $movedRevision));
     }
-    // What a design of this name left in the target folder, deleted outside the app, is not this one's.
-    remove_thumbnails($target, $fileName, $hasThumbnail ? [$movedRevision] : []);
     $description = carry_description($folder, $fileName, $currentStat, $target, $fileName, $movedRevision);
     remove_thumbnails($folder, $fileName);
 

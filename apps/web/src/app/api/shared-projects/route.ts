@@ -909,6 +909,9 @@ async function moveProject(root: string, folder: string, requestedTarget: string
 
     const movedStat = await fs.stat(targetPath).catch(diskFailure(new RequestFailure("The project vanished right after it was moved", 500)));
     const movedRevision = revisionForStat(movedStat);
+    // What a design of this name left in the target folder, deleted outside the app, is not this one's
+    // (clear before moving the source picture and description, or a stale .txt at the same revision would stay).
+    await removeSharedThumbnails(target, fileName);
     const thumbnail = await findSharedThumbnail(folder, fileName, currentStat);
     let hasThumbnail = false;
     if (thumbnail) {
@@ -916,8 +919,6 @@ async function moveProject(root: string, folder: string, requestedTarget: string
       await fs.mkdir(path.join(target, SHARED_THUMBNAILS_DIR), { recursive: true }).catch(() => undefined);
       hasThumbnail = await fs.rename(thumbnail.imagePath, sharedThumbnailPath(target, fileName, movedRevision)).then(() => true, () => false);
     }
-    // What a design of this name left in the target folder, deleted outside the app, is not this one's.
-    await removeSharedThumbnails(target, fileName, hasThumbnail ? [movedRevision] : []);
     const description = await carrySharedDescription({ folder, fileName, stat: currentStat }, { folder: target, fileName, revision: movedRevision });
     await removeSharedThumbnails(folder, fileName);
     const record = withDescription(projectRecord(fileName, movedStat, hasThumbnail, folderKey(root, target)), description);
