@@ -22,6 +22,8 @@ export function stretchedPrism(cad: OcctKernel, shape: ShapeHandle, transform: n
   if (!(sy > 1e-6) || near(sy, 1)) return null;
   const faces = cad.getSubShapes(shape, "face");
   const feet: ShapeHandle[] = [];
+  const owned: ShapeHandle[] = [];
+  let result: ShapeHandle | null = null;
   try {
     const box = cad.getBoundingBox(shape, false);
     const height = box.ymax - box.ymin;
@@ -70,19 +72,27 @@ export function stretchedPrism(cad: OcctKernel, shape: ShapeHandle, transform: n
     const volume = cad.getVolume(shape);
     if (!(volume > 0) || Math.abs(volume - footArea * height) > 1e-4 * volume) return null;
     const lift = sy * box.ymin + ty - box.ymin;
-    const pieces = feet.map((foot) => cad.extrude(cad.translate(foot, tx, lift, tz), 0, sy * height, 0));
-    return pieces.length === 1 ? pieces[0] : cad.fuseAll(pieces);
+    const pieces = feet.map((foot) => {
+      const moved = cad.translate(foot, tx, lift, tz);
+      owned.push(moved);
+      const extruded = cad.extrude(moved, 0, sy * height, 0);
+      owned.push(extruded);
+      return extruded;
+    });
+    result = pieces.length === 1 ? pieces[0] : cad.fuseAll(pieces);
+    return result;
   } catch (error) {
     // Nothing exact to be had here: the general transform does what it did before.
     if (isKernelMemoryFault(error)) throw error;
     return null;
   } finally {
-    faces.forEach((face) => {
+    for (const handle of [...faces, ...owned]) {
+      if (handle === result) continue;
       try {
-        cad.release(face);
+        cad.release(handle);
       } catch {
         // already gone
       }
-    });
+    }
   }
 }
