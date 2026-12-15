@@ -262,8 +262,7 @@ function accurateMeshBody(cad: OcctKernel, components: ShapeHandle[], result: Sh
   const kept = { components, result, deflection, mesh };
   // A treatment already at the old angle is checked too (#1947): a 1.5 mm fillet round a 190 mm ring, at 0.16 from the
   // start, had triangles spanning the whole quarter arc 0.27 mm below the torus, and only a tighter angle closes that.
-  const startsWithCapped = capped.angular < deflection.angular;
-  const angles = startsWithCapped
+  const angles = capped.angular < deflection.angular
     ? [capped.angular, ...TIGHTER_ANGLES.filter((angular) => angular < capped.angular)]
     : TIGHTER_ANGLES.filter((angular) => angular < deflection.angular);
   if (angles.length === 0) return kept;
@@ -278,8 +277,7 @@ function accurateMeshBody(cad: OcctKernel, components: ShapeHandle[], result: Sh
   };
   if (!straysWith(kept, deflection)) return kept;
   let current: MeshedBody | null = null;
-  for (let index = 0; index < angles.length; index += 1) {
-    const angular = angles[index];
+  for (const angular of angles) {
     let next: MeshedBody;
     try {
       next = meshCopies(cad, components, { linear: capped.linear, angular });
@@ -291,7 +289,7 @@ function accurateMeshBody(cad: OcctKernel, components: ShapeHandle[], result: Sh
       // The treatment itself succeeded; keep the mesh it has rather than fail it.
       break;
     }
-    if ((current || !(startsWithCapped && index === 0)) && next.mesh.triangleCount > MAX_REFINED_TRIANGLES) {
+    if (current && next.mesh.triangleCount > MAX_REFINED_TRIANGLES) {
       releaseMeshed(cad, next);
       break;
     }
