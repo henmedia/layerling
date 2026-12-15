@@ -88,7 +88,7 @@ Nástroj hran pracuje s přesným závitovým tělesem. Můžete upravit hrany n
 
 Šikmé ozubení přidává {{ui:prop.helixAngle}}, u evolventy skutečný úhel šroubovice na roztečné kružnici. Dvojice potřebuje stejný modul a opačná znaménka stejného úhlu. {{ui:gear.herringbone}} má dvě poloviny opačného sklonu, které se uprostřed setkají do šipky. Má samostředicí účinek a ruší axiální síly, které běžné šikmé ozubení vytváří. {{ui:prop.helixAngle}} a {{ui:prop.helixQuality}} fungují jako u šikmého kola, úhel platí pro každou polovinu. Párová kola opět potřebují opačná znaménka. Uprostřed není drážka, obě poloviny navazují bez schodu.
 
-Kuželové kolo zmenšuje evolventní profil směrem nahoru. Jde o přiblížení, nikoli přesně vypočtený kuželový převod.
+Kuželové kolo zmenšuje evolventní profil směrem nahoru. Jde o přiblížení, nikoli přesně vypočtený kuželový převod. Vlastní {{ui:prop.helixAngle}} (na začátku 0) natáčí zuby, zatímco se zužují, jako u kuželového kola se spirálovými zuby, například pro náhradu kuželového šikmého kola ze starého stroje. Takové kolo zůstane trojúhelníkovou sítí: nástroj hran a export STEP ho vynechají.
 
 {{ui:gear.profileRound}} používá obloukové zuby jako Useful gear v Tinkercadu. Vrcholy a mezery přecházejí bez zlomu, malé díly se snáze tisknou a na ovládacím kolečku poskytují příjemný úchop. Nastavují se {{ui:prop.teeth}}, {{ui:prop.gearModule}} a {{ui:prop.gearBacklash}}, bez úhlu záběru. Zuby jsou nižší a vnější průměr je modul × (počet zubů + 1,2). Navzájem zabírají při stejném modulu a stejné osové vzdálenosti jako evolventní kola, ale s evolventním profilem se nepárují.
 

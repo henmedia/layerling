@@ -82,7 +82,7 @@ Podrobněji:
 - {{ui:camera.hideWorkplane}}, oko nad mřížkou, skryje podložku, aby bylo vidět spodní strany modelu. Mění pouze zobrazení; nové tvary stále dopadají na pracovní rovinu. Další kliknutí ji ukáže. S pracovní rovinou na ploše se jmenuje {{ui:camera.hideBuildPlate}} a skryje jen tiskovou podložku: pracovní rovina na ploše zůstane, má vlastní oko, {{ui:camera.hideFaceWorkplane}}. Je to také příkaz ve vyhledávání příkazů, takže ho může přepínat vlastní klávesa.
 - {{ui:camera.placeWorkplane}}, měření vzdáleností a úhelník jsou samostatné nástroje popsané níže a v kapitole [Měření a poznámky](chapter:measuring-and-notes).
 
-Malá šipka úplně nahoře lištu skryje, pokud překáží.
+Malá šipka úplně nahoře lištu skryje, pokud překáží. Stejné tlačítko, když jím táhnete, přesune lištu kamkoli v editoru, i ve skice; dvojklik ji vrátí zpět. Stejně se za svůj titulek přesouvá 3D náhled rotované skici.
 
 {{ui:workspace.viewBarButtons}} v nastavení odebere z lišty tlačítka, která nikdy nepoužíváte: u každého tlačítka je zaškrtávací políčko a {{ui:workspace.ribbonShowAll}} vrátí všechna zpět. Klávesy a vyhledávání příkazů dál spouštějí to, co jste odebrali.
 

@@ -82,7 +82,7 @@ Plus en détail :
 - {{ui:camera.hideWorkplane}} (l'œil au-dessus d'une grille) cache la plaque avec sa grille, vous pouvez donc regarder le dessous d'un dessin par le bas. Seule la vue change : de nouvelles formes atterrissent toujours sur le plan de travail. Un deuxième clic l'affiche à nouveau. Avec un plan de travail posé sur une face, il s'appelle {{ui:camera.hideBuildPlate}} et ne masque que la plaque de construction : le plan de travail sur la face reste, il a son propre œil, {{ui:camera.hideFaceWorkplane}}. C'est aussi une commande de la recherche de commandes, donc une touche de votre choix peut la basculer.
 - {{ui:camera.placeWorkplane}}, le mètre ruban et l'équerre d'encadrement sont des outils à part entière, abordés ci-dessous et dans [Mesures et notes](chapter:measuring-and-notes).
 
-La petite flèche tout en haut de la barre la cache si elle gêne.
+La petite flèche tout en haut de la barre la cache si elle gêne. Ce même bouton, quand on le fait glisser, déplace la barre n'importe où dans l'éditeur, dans une esquisse aussi ; un double clic la remet en place. L'aperçu 3D d'une esquisse en révolution se déplace de la même façon par son titre.
 
 {{ui:workspace.viewBarButtons}} dans les réglages retire de la barre les boutons que vous n'utilisez jamais : une case à cocher pour chaque bouton, et {{ui:workspace.ribbonShowAll}} les remet tous. Les touches et la recherche de commandes exécutent toujours ce que vous avez retiré.
 

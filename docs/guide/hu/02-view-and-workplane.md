@@ -82,7 +82,7 @@ Részletesebben:
 - A {{ui:camera.hideWorkplane}} (a rács fölötti szem) elrejti a tárgyasztalt a rácsával együtt, így alulról is megnézheted egy terv alját. Csak a nézet változik: az új alakzatok továbbra is a munkasíkra kerülnek. Egy második kattintás újra megmutatja. Ha egy felületen van munkasík, a neve {{ui:camera.hideBuildPlate}}, és csak a nyomtatótálcát rejti el: a felületen lévő munkasík marad, annak saját szeme van, {{ui:camera.hideFaceWorkplane}}. A parancskeresőben is megtalálható parancsként, így egy saját billentyű átkapcsolhatja.
 - A {{ui:camera.placeWorkplane}}, a mérőszalag és a derékszögvonalzó önálló eszközök, ezekről lentebb és a [Mérés és jegyzetek](chapter:measuring-and-notes) fejezetben olvashatsz.
 
-A sáv legtetején lévő kis nyíl elrejti a sávot, ha útban van.
+A sáv legtetején lévő kis nyíl elrejti a sávot, ha útban van. Ugyanezt a gombot húzva a sávot bárhová áthelyezheted a szerkesztőben, vázlatban is; dupla kattintás visszateszi. A forgatott vázlat 3D előnézete ugyanígy a címénél fogva mozgatható.
 
 {{ui:workspace.viewBarButtons}} a beállításokban kiveszi a sávból azokat a gombokat, amelyeket sosem használsz: minden gombhoz egy pipa, a {{ui:workspace.ribbonShowAll}} pedig mindet visszahozza. A billentyűk és a parancskereső továbbra is futtatja, amit kivettél.
 

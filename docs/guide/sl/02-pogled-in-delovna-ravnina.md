@@ -82,7 +82,7 @@ Podrobneje:
 - {{ui:camera.hideWorkplane}} (oko nad mrežo) skrije ploščo z mrežo, da lahko spodnjo stran načrta pogledaš od spodaj. Spremeni se samo pogled: nove oblike še naprej pristanejo na delovni ravnini. Drugi klik jo spet prikaže. Z delovno ravnino na ploskvi se imenuje {{ui:camera.hideBuildPlate}} in skrije samo tiskalno ploščo: delovna ravnina na ploskvi ostane, ima svoje oko, {{ui:camera.hideFaceWorkplane}}. To je tudi ukaz v iskanju ukazov, zato ga lahko preklaplja lastna tipka.
 - {{ui:camera.placeWorkplane}}, merilni trak in kotomer so lastna orodja, ki so opisana spodaj in v poglavju [Merjenje in opombe](chapter:merjenje-in-opombe).
 
-Z majhno puščico čisto na vrhu vrstice jo lahko skriješ, če te moti.
+Z majhno puščico čisto na vrhu vrstice jo lahko skriješ, če te moti. Isti gumb, če ga povlečeš, premakne vrstico kamorkoli v urejevalniku, tudi v skici; dvoklik jo vrne nazaj. Enako se za svoj naslov premika 3D predogled zavrtene skice.
 
 {{ui:workspace.viewBarButtons}} v nastavitvah odstrani iz vrstice gumbe, ki jih nikoli ne uporabljaš: kljukica pri vsakem gumbu, {{ui:workspace.ribbonShowAll}} pa jih vrne vse. Tipke in iskanje ukazov še vedno zaženejo vse, kar je odstranjeno.
 
