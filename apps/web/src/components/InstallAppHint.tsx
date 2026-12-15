@@ -69,11 +69,16 @@ export function InstallAppHint({ variant = "dashboard" }: { variant?: "dashboard
     sync();
     // On the start page it stands there at once; in the editor it comes after someone has worked a while,
     // and floats above the work area until it is answered.
-    const timer = variant === "editor" ? window.setTimeout(() => {
+    let timer: number | null = variant === "editor" ? window.setTimeout(() => {
+      timer = null;
       if (!runsAsInstalledApp()) setVisible(true);
     }, EDITOR_DELAY_MS) : null;
     if (variant !== "editor") setVisible(true);
     const installed = () => {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
       setVisible(false);
       try {
         window.localStorage.setItem(INSTALLED_KEY, "1");
