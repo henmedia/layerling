@@ -25041,6 +25041,11 @@ export function LayerlingEditor({
       // request outlive the page.
       const leave = () => {
         pageHidden = true;
+        if (pollRetryTimer !== null) {
+          window.clearTimeout(pollRetryTimer);
+          pollRetryTimer = null;
+        }
+        pollAbortController?.abort();
         void fetch(LAYERLING_MCP_ROUTE, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -25053,6 +25058,7 @@ export function LayerlingEditor({
         if (!pageHidden) return;
         pageHidden = false;
         heartbeat();
+        void poll();
       };
 
       const submitResult = (commandId: string, ok: boolean, data?: unknown, error?: string) => {
@@ -25068,7 +25074,7 @@ export function LayerlingEditor({
       };
 
       const poll = async () => {
-        if (polling || stopped) return;
+        if (polling || stopped || pageHidden) return;
         polling = true;
         let retry = false;
         pollAbortController = new AbortController();
@@ -25099,11 +25105,11 @@ export function LayerlingEditor({
           }
         } catch (error) {
           // The local bridge may not exist while static builds or tests render the editor.
-          retry = !stopped && (!(error instanceof DOMException) || error.name !== "AbortError");
+          retry = !stopped && !pageHidden && (!(error instanceof DOMException) || error.name !== "AbortError");
         } finally {
           pollAbortController = null;
           polling = false;
-          if (!stopped) {
+          if (!stopped && !pageHidden) {
             if (retry) {
               pollRetryTimer = window.setTimeout(() => {
                 pollRetryTimer = null;
@@ -25126,12 +25132,16 @@ export function LayerlingEditor({
       stopBridge = () => {
         stopped = true;
         window.clearInterval(heartbeatTimer);
-        if (pollRetryTimer !== null) window.clearTimeout(pollRetryTimer);
+        if (pollRetryTimer !== null) {
+          window.clearTimeout(pollRetryTimer);
+          pollRetryTimer = null;
+        }
         pollAbortController?.abort();
         window.removeEventListener("focus", heartbeat);
         document.removeEventListener("visibilitychange", heartbeat);
         window.removeEventListener("pagehide", leave);
         window.removeEventListener("pageshow", comeBack);
+        if (!pageHidden) leave();
       };
     };
 
