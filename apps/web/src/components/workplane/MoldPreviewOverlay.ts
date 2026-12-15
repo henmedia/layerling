@@ -75,7 +75,8 @@ export function syncMoldPreviewOverlay(state: ThreeState, preview: MoldPreview |
         // A thin post is hard to hit, so a wider one that is not drawn stands round it for the click.
         if (point.opening !== undefined) {
           const target = post(point.point, up, size * 0.35, Math.max(2, size * 0.04), "#000000");
-          target.visible = false;
+          // Material hidden rather than object.visible = false: Three.js Raycaster skips invisible objects.
+          (target.material as THREE.Material).visible = false;
           target.userData.moldOpening = point.opening;
           marker.userData.moldOpening = point.opening;
           group.add(target);

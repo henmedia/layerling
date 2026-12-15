@@ -19,7 +19,7 @@ import { DEFAULT_WORKPLANE_WORKSPACE, effectiveViewSettings, viewPixelRatio, orb
 import { axisCrossWidth, mmPerScreenPixel, worldLengthForScreenPixels, workplaneGridBandWidths, AXIS_ARROW_COLORS, axisArrowLayout, fillLightPosition, keyLightPosition, sceneLightLevels, shadowBlurRadius, softSceneLightLevels, workplaneGridLayout, workplaneGridLines, workplaneGridPalette, workplaneLabelLayout, workplaneThemePalette, WORKPLANE_LABEL_ASPECT, WORKPLANE_LINE_ELEVATION, type WorkplaneGridLayout } from "@/lib/workplaneGrid";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { pivotKeptAhead, ZOOM_PIVOT_REACH_MM } from "@/lib/zoomPivot";
-import { RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
+import { intersectShapeLayer, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
 import { RENDER_LAYER_HELPERS, type ShapeRenderRecord, type ThreeState, setObjectRenderLayer, freezeStaticObjectMatrices, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 import { RENDER_LAYER_MODIFIERS, RENDER_LAYER_PREVIEWS, clamp, pullModifierEdgeTowardCamera, WORKPLANE_LABEL_FONT_STACK } from "./viewportShapeObjects";
 import { CAMERA_DAMPING_PER_60HZ_FRAME } from "@/lib/cameraInertia";
@@ -53,10 +53,14 @@ export function movePivotToDepthUnder(state: ThreeState, ndcX: number, ndcY: num
   state.raycaster.setFromCamera(state.pointer, state.camera);
   const layers = state.raycaster.layers.mask;
   state.raycaster.layers.set(RENDER_LAYER_SHAPES);
-  const hit = state.raycaster.intersectObjects(state.shapeLayer.children, true).find((entry) => (
-    entry.object instanceof THREE.Mesh && entry.object.visible && !(state.sectionPlane && state.sectionPlane.distanceToPoint(entry.point) < -0.001)
-  ));
-  state.raycaster.layers.mask = layers;
+  let hit: THREE.Intersection | undefined;
+  try {
+    hit = intersectShapeLayer(state).find((entry) => (
+      entry.object instanceof THREE.Mesh && entry.object.visible && !(state.sectionPlane && state.sectionPlane.distanceToPoint(entry.point) < -0.001)
+    ));
+  } finally {
+    state.raycaster.layers.mask = layers;
+  }
   const point = hit?.point ?? state.raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
   const forward = state.camera.getWorldDirection(new THREE.Vector3());
   // Nothing to zoom towards under the pointer (the sky, a spot past the plate): the pivot stays ahead of the camera.
@@ -356,6 +360,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   const pullPivotToSurface = (event: WheelEvent) => {
     if (event.deltaY >= 0) return;
     const rect = renderer.domElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     movePivotToDepthUnder(state, ((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
   };
   // A mouse notch counts as one whatever number the browser sends for it (#331): the step that stands

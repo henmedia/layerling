@@ -37,6 +37,7 @@ export type MeshFeature = { kind: "vertex" | "edge"; shapeId: string; point: THR
  */
 export function meshFeatureNear(state: ThreeState, shapeIds: readonly string[], clientX: number, clientY: number): MeshFeature | null {
   const rect = state.renderer.domElement.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
   const pointerX = clientX - rect.left;
   const pointerY = clientY - rect.top;
   const vertexReach = pointerReach(10);
