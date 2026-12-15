@@ -1550,15 +1550,17 @@ function motifOwnFit(own: readonly PattiesLoop[], other: readonly PattiesLoop[],
   let rowStep = rowStepAt(radius);
   const largest = cover(radius, rowStep);
   const samples = 24;
+  // No smaller than the smallest figure the plate keeps, or a fine plate would lose every figure.
+  const least = Math.min(radius, Math.max(radius * 0.4, MIN_FIGURE));
+  const at = (i: number) => least + ((radius - least) * Math.max(0, Math.min(samples, i))) / samples;
   let best = { radius, rowStep, cover: largest, index: samples };
   for (let i = 0; i < samples; i += 1) {
-    const r = radius * (0.4 + (0.6 * i) / samples);
+    const r = at(i);
     const step = rowStepAt(r);
     if (cover(r, step) > best.cover) best = { radius: r, rowStep: step, cover: cover(r, step), index: i };
   }
   if (best.index < samples) {
     // Close in on the best size between the samples on either side of it.
-    const at = (i: number) => radius * (0.4 + (0.6 * Math.max(0, Math.min(samples, i))) / samples);
     let low = at(best.index - 1), high = at(best.index + 1);
     for (let i = 0; i < 20; i += 1) {
       const a = low + (high - low) / 3, b = high - (high - low) / 3;

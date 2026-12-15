@@ -135,3 +135,15 @@ describe("Patties: one's own figure turned on its flat side still makes a honeyc
     expect(loopDistance(firstRow[0], firstRow[1])).toBeCloseTo(1, 2);
   });
 });
+
+describe("Patties: a fine plate of one's own turned figure keeps its figures (#2715)", () => {
+  it("does not shrink the figures below the smallest the plate keeps", () => {
+    const motifLoops = pattiesMotifFromRings([SQUAT_HEXAGON.map(([x, y]) => ({ x, y }))], true)!;
+    const settings = normalizePatties({ ...DEFAULT_PATTIES, ...PATTIES_PRESETS.motif, pattern: "motif", motif: "custom", motifLoops, mode: "pieces", count: 22, gap: 0.4, bulge: 0, turn: 90 });
+    const figures = pattiesPlan(settings, 40, 40).figures as PattiesLoop[];
+    expect(figures.length).toBeGreaterThan(22);
+    for (let i = 0; i < figures.length; i += 1) {
+      for (let j = i + 1; j < figures.length; j += 1) expect(loopDistance(figures[i], figures[j])).toBeGreaterThan(0.4 - 1e-6);
+    }
+  });
+});
