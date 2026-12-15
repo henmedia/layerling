@@ -149,10 +149,15 @@ function parseModelPart(bytes: Uint8Array, options: ThreeMfReadOptions): ModelPa
   return { doc, objects, properties: parseProperties(doc), unitScale: options.ignoreUnit ? 1 : modelUnitScale(doc) };
 }
 
+/** Normalizes a ZIP entry or 3MF internal path to forward slashes without leading slashes, lowercase. */
+function normalizePackagePath(path: string) {
+  return path.replace(/\\/g, "/").replace(/^\/+/, "").toLowerCase();
+}
+
 /** The production extension's p:path, which names another model file of the package. */
 function componentPath(component: Element): string | null {
   const path = component.getAttribute("p:path") ?? component.getAttributeNS("http://schemas.microsoft.com/3dmanufacturing/production/2015/06", "path");
-  return path ? path.replace(/^\/+/, "").toLowerCase() : null;
+  return path ? normalizePackagePath(path) : null;
 }
 
 /**
@@ -173,7 +178,8 @@ type SlicerFilaments = {
 };
 
 function fileByName(files: Record<string, Uint8Array>, name: string) {
-  const key = Object.keys(files).find((entry) => entry.toLowerCase() === name.toLowerCase());
+  const wanted = normalizePackagePath(name);
+  const key = Object.keys(files).find((entry) => normalizePackagePath(entry) === wanted);
   return key ? files[key] : undefined;
 }
 
@@ -498,8 +504,9 @@ function extractObjectMesh(
  */
 function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: ModelPart, slicer: SlicerFilaments | null, options: ThreeMfReadOptions): ColoredTriangles {
   const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0 };
-  const parts = new Map<string, ModelPart>([[mainKey.toLowerCase(), main]]);
-  const keyByLowerCase = new Map(Object.keys(files).map((key) => [key.toLowerCase(), key]));
+  const mainPath = normalizePackagePath(mainKey);
+  const parts = new Map<string, ModelPart>([[mainPath, main]]);
+  const keyByLowerCase = new Map(Object.keys(files).map((key) => [normalizePackagePath(key), key]));
   const partFor = (path: string): ModelPart | null => {
     const cached = parts.get(path);
     if (cached) return cached;
@@ -541,7 +548,6 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     });
   };
 
-  const mainPath = mainKey.toLowerCase();
   const startItem = (objectId: string, objectEl: Element) => {
     out.itemNames.push(objectEl.getAttribute("name")?.trim() || slicer?.objectNames.get(objectId));
     out.itemObjectIds.push(objectId);
@@ -620,7 +626,7 @@ function readPackage(buffer: ArrayBuffer, options: ThreeMfReadOptions = {}) {
   try {
     files = unzipSync(new Uint8Array(buffer), {
       filter: (entry) => {
-        if (!THREE_MF_READ_ENTRY.test(entry.name)) return false;
+        if (!THREE_MF_READ_ENTRY.test(normalizePackagePath(entry.name))) return false;
         claimed += entry.originalSize;
         if (claimed > THREE_MF_UNPACKED_BYTES) tooLarge = true;
         return !tooLarge;
@@ -633,7 +639,7 @@ function readPackage(buffer: ArrayBuffer, options: ThreeMfReadOptions = {}) {
 
   // 2. Find the model file (case-insensitive; may be in a subdirectory)
   const modelKey = Object.keys(files).find(
-    (k) => k.toLowerCase() === "3d/3dmodel.model",
+    (k) => normalizePackagePath(k) === "3d/3dmodel.model",
   );
   if (!modelKey) throw new Error("3MF file does not contain 3D/3dmodel.model");
 
