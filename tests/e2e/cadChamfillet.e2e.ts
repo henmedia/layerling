@@ -213,6 +213,48 @@ describe("chamfilleting a solid with the real OCCT kernel", () => {
     }
   });
 
+  it("takes the rails on the picked edge's own faces where another picked edge lies nearer (Antigravity round 1)", () => {
+    // A step cut into the front: its short upright-to-the-view edge has its middle nearer to the steep bevel than the
+    // bottom edge has.
+    const stepped = unwrap(kernel.cut(kernel.makeBox(10, 10, 10), kernel.translate(kernel.makeBox(6, 8, 2), 5, 3, 1.8)));
+    const bottom = edgesWhere(stepped, (b) => b.ymax < 1e-6 && b.zmax < 1e-6);
+    const step = edgesWhere(stepped, (b) => Math.abs(b.xmin - 5) + Math.abs(b.xmax - 5) < 1e-6 && Math.abs(b.ymax - 3) < 1e-6);
+    expect(bottom).toHaveLength(1);
+    expect(step).toHaveLength(1);
+    const result = chamfilletSolid(kernel, stepped, [...bottom, ...step], 3, 75);
+    expect(kernel.isValid(result)).toBe(true);
+    const low = partsOf(result).filter((part) => part.type === "cylinder" && part.box.zmin < 1e-4);
+    expect(low).toHaveLength(1);
+    expect(low[0].box.xmax - low[0].box.xmin).toBeCloseTo(10, 4);
+    expect(low[0].box.ymin).toBeGreaterThan(1);
+  });
+
+  it("rounds the rail, not the end, where the chamfer runs on round a corner to another picked edge's back wall (Antigravity round 2)", () => {
+    // The front left corner is rounded, so the chamfer runs on along the left side, whose end lies on the back wall. A
+    // notch keeps the second picked edge, at the bottom of that same back wall, apart from it.
+    const plain = kernel.makeBox(30, 10, 20);
+    const corner = edgesWhere(plain, (b) => b.ymax - b.ymin > 9.9 && b.xmax < 1e-6 && b.zmax < 1e-6);
+    expect(corner).toHaveLength(1);
+    const rounded = unwrap(kernel.fillet(plain, corner, 3));
+    // At 75 degrees the chamfer is 3.7 mm high, more than the wall under the low notch.
+    for (const [notch, depth, angles] of [[10, 5, [60, 75]], [3, 2, [60]]] as Array<[number, number, number[]]>) {
+      const solid = unwrap(kernel.cut(rounded, kernel.translate(kernel.makeBox(10, notch, depth), 10, 0, 20 - depth)));
+      const front = edgesWhere(solid, (b) => b.ymax < 1e-6 && b.zmax < 1e-6 && b.xmax - b.xmin > 20);
+      const back = edgesWhere(solid, (b) => b.ymax < 1e-6 && b.zmin > 19.99 && b.xmin > 19.99 && b.xmax > 29.99);
+      expect(front).toHaveLength(1);
+      expect(back).toHaveLength(1);
+      for (const angle of angles) {
+        const result = chamfilletSolid(kernel, solid, [...front, ...back], 2, angle);
+        expect(kernel.isValid(result)).toBe(true);
+        // The left side's blend runs its whole length, from the rounded corner to the back wall.
+        const left = partsOf(result).filter((part) => part.type === "cylinder" && part.box.xmin < 1e-3 && part.box.zmax > 19.99);
+        expect(left, `${notch} ${angle}`).toHaveLength(1);
+        expect(left[0].box.zmin).toBeCloseTo(3, 3);
+        expect(left[0].box.xmax).toBeLessThan(1);
+      }
+    }
+  });
+
   it("rounds four upright edges all along, at every angle", () => {
     for (const angle of [15, 30, 45, 60]) {
       const solid = kernel.makeBox(40, 20, 40);

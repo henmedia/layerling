@@ -68,7 +68,10 @@ describe("openGrid connector that joins two boards (Discussion #2714)", () => {
 
   /** Both boards' pockets at a seam along u = 0, as the board cuts them: one turned to face the other. */
   const pockets = () => {
-    const pocket = new runtime.CrossSection([openGridPocketRing(32)], "Positive");
+    // The ring starts at u = -1, so its tail reaches across the seam: clip it to u >= 0 before mirroring, or the
+    // mirrored tail fills the humps (Antigravity, round 1).
+    const pocket = new runtime.CrossSection([openGridPocketRing(32)], "Positive")
+      .intersect(runtime.CrossSection.square([10, 20]).translate([0, -10]));
     return pocket.add(pocket.mirror([1, 0]));
   };
 
@@ -87,7 +90,12 @@ describe("openGrid connector that joins two boards (Discussion #2714)", () => {
 
   it("holds the boards together: pulled half a millimetre out of either pocket it runs into the hump", () => {
     const outline = openGridConnectorOutline(runtime, keep);
-    for (const shift of [0.5, -0.5]) expect(outline.translate([shift, 0]).subtract(pockets()).area()).toBeGreaterThan(0.05);
+    // Only the half of the board it is pulled out of counts: the far end running into the other pocket's back wall
+    // would otherwise hide whether the humps catch it (Antigravity, round 2).
+    for (const shift of [0.5, -0.5]) {
+      const pulledFrom = runtime.CrossSection.square([10, 20]).translate([shift > 0 ? -10 : 0, -10]);
+      expect(outline.translate([shift, 0]).subtract(pockets()).intersect(pulledFrom).area()).toBeGreaterThan(0.05);
+    }
     // The round end is wider than the mouth between the humps, so it clicks in behind them.
     const slice = (u: number) => {
       const strip = runtime.CrossSection.square([0.01, 20]).translate([u, -10]);
