@@ -55,7 +55,8 @@ export function QrCodePanel({ onClose, onCreate }: {
   const textRef = useRef<HTMLTextAreaElement>(null);
   const mountedRef = useRef(true);
   const creatingRef = useRef(false);
-  useEffect(() => () => { mountedRef.current = false; }, []);
+  // Set here, not only at the start: in the dev server React mounts every panel twice (strict mode), and the flag stayed false.
+  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
   const [text, setText] = useState("");
   const [errorCorrection, setErrorCorrection] = useState<QrErrorCorrection>("M");
   const [style, setStyle] = useState<QrStyle>("code");

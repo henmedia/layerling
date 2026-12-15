@@ -23,6 +23,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Under the hood
 
+- **Tool insert and four more panels work in the dev server again (Issue #2752, hohenfelsjoe):** With `npm run dev`, the Tool insert did nothing after a photo or an SVG was chosen, and its controls stayed locked. Its flag "still open" was set to false when the panel closed but never back to true, and React's strict mode mounts every component twice in the dev server. The flag is now set when the panel mounts, also in Attachments, Fonts, Icon tag and QR code; a test looks for the pattern in all sources. The published app was not affected.
+
 - **CAD kernel occt-wasm 5.27.1 (from 5.27.0).** Bug fixes in the kernel. A box rounded outside by exactly the wall, hollowed, now takes an own floor, dividers and a shelf ledge, which no boolean did before; the test that expected the refusal now checks the result.
 
 ## 1.203.0
