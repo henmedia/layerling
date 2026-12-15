@@ -45,6 +45,11 @@ import type { WorkplaneShape } from "@/types/layerling";
  *   underside, so it goes in over that wall; its end then fills the cut, flush with that wall's outside, and its top is
  *   flush with the rim (see `slidePlan`). With a frame, the lid sits lower, the walls keep their full height round it,
  *   and it slides in through a slot in that wall instead (Discussion #1443).
+ * - slideOver: a roof that slides on over the outside of a box (asked in the drucktipps3d.de forum, for a box on a
+ *   bicycle's rack): a plate as large as the body and a wall more all round, with a skirt down the outside of the two
+ *   walls it slides along and of the wall it slides in from, and at the foot of each side skirt a tongue that runs in a
+ *   groove in the outside of that wall. It cannot lift off, and rain runs off it: no groove or cut lies open at the top
+ *   (see `slideOverPlan`).
  * A screw or bayonet cap can have a tether (asked in the Layerling User Group on Facebook), so it stays with the body
  * when it is off, as a drinks bottle's cap does: two open rings joined by a strap, printed flat beside the cap, one
  * turning round the cap under a collar, the other round the body below the cap on a bead (see `tetherPlan`).
@@ -90,7 +95,7 @@ import type { WorkplaneShape } from "@/types/layerling";
  * print. Everything is worked out with Manifold, in a frame where z is up (the scene's y).
  */
 
-export type LidType = "plug" | "cap" | "both" | "flat" | "screw" | "screwIn" | "bayonet" | "slide";
+export type LidType = "plug" | "cap" | "both" | "flat" | "screw" | "screwIn" | "bayonet" | "slide" | "slideOver";
 
 /**
  * The side of the body a hinge goes along, or a slide-in lid slides in through, as seen in the starting view (the back
@@ -347,7 +352,7 @@ export const MIN_LID_SLIDER_PLAY = 0.15;
 export const MAX_LID_SLIDER_PLAY = 0.5;
 export const MAX_LID_LATCH_LABEL = 12;
 
-export const LID_TYPES: readonly LidType[] = ["plug", "cap", "both", "flat", "screw", "screwIn", "bayonet", "slide"];
+export const LID_TYPES: readonly LidType[] = ["plug", "cap", "both", "flat", "screw", "screwIn", "bayonet", "slide", "slideOver"];
 export const LID_DEFAULTS: LidOptions = {
   type: "plug", thickness: 2, gap: 0.2, depth: 4, wall: 1.6, magnets: false, magnetDiameter: 6, magnetHeight: 2, magnetGap: 0.1,
   cornerScrews: false, cornerScrewSize: "M3", cornerScrewFastener: "insert", cornerScrewHead: "countersunk", twoCorners: false,
@@ -1152,7 +1157,12 @@ export function lidTetherFits(options: Pick<LidOptions, "type">) {
  * goes only with the kinds in LID_HINGE_TYPES; click bumps and a handle do go with a slide-in lid.
  */
 export function lidTakesMagnets(options: Pick<LidOptions, "type">) {
-  return lidTakesExtras(options) && options.type !== "slide";
+  return lidTakesExtras(options) && !lidSlides(options);
+}
+
+/** Whether the lid slides on rather than going on from above: slid in between the walls, or over them from outside. */
+export function lidSlides(options: Pick<LidOptions, "type">) {
+  return options.type === "slide" || options.type === "slideOver";
 }
 
 
@@ -3450,6 +3460,154 @@ function slideSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: LidOpt
 }
 
 /**
+ * A lid that slides over a box (`slideOver`): how far its skirts reach below the rim besides the groove at least, in mm,
+ * so the wall keeps a band above the groove for the click bump to ride on and the skirt holds the tongue firmly.
+ */
+export const SLIDE_OVER_ABOVE = 3;
+/** How far behind the box's front face its click bumps sit, past their own radius, in mm: they click in at the end of the way. */
+const SLIDE_OVER_BUMP_IN = 1.5;
+/** A slide-over lid's click bump is a piece of a ball of this radius at least, in mm, so it fits the band above the groove. */
+const SLIDE_OVER_BUMP_RADIUS = 1;
+
+/**
+ * A lid that slides over the outside of a box (`slideOver`), worked out as `slidePlan` is, with the wall it slides in
+ * from at the front (the least y; `sliceAt` gives the body turned so). The lid is a roof over the whole box, the gap above
+ * the rim, with a skirt the gap outside the left and right walls and the front one. The skirts reach `depth` below the
+ * rim, or as far as the groove needs (SLIDE_OVER_ABOVE above it) if that is more. At the foot of each side skirt a tongue
+ * points in, into a groove in the outside of its wall that runs its whole length, open at both ends. Seen across the wall
+ * the groove has a level floor, a short upright end in the wall and a top that slopes up at 45 degrees to the wall's
+ * outer face, so the box prints upright without support; the tongue is the same, the gap smaller all round, so the lid
+ * prints on its roof. The lid goes on from the front, its back end first, and stops when its front skirt meets the front
+ * wall. Nothing of it reaches over the back wall, which it passes on its way.
+ * The body must be a box seen from above: its outline fills BOX_OUTLINE_SHARE of the rectangle round it at least, and
+ * stands upright from the rim down to below the grooves' floor. A groove goes SLIDE_MAX_GROOVE into the thinner of the
+ * left and right walls at most, leaving SLIDE_WALL_KEEP of it; a tongue that would reach less than SLIDE_MIN_HOLD past
+ * the gap refuses the body for its walls. The plan's `lidTop` is the roof's top, `underside` the roof's underside and
+ * `floor` the grooves' floor; `outline` is the rectangle round the outline, `opening` the opening's convex hull.
+ */
+export function slideOverPlan(sliceAt: LidSlicer, options: LidOptions, top: number, rim: number, bottom: number): SlidePlan | { error: LidError } {
+  const atRim = sliceAt(rim);
+  const points = atRim.opening.flat();
+  if (points.length < 3) return { error: { code: "notOpen" } };
+  const opening = convexHull(points);
+  const gap = options.gap;
+  const tenthUp = (value: number) => Math.ceil(value * 10 - 1e-6) / 10;
+  const [left, front, right, back] = boundsOf(atRim.outline);
+  const rectangle = (right - left) * (back - front);
+  const area = atRim.outline.reduce((sum, polygon) => sum + signedArea(polygon as [number, number][]), 0);
+  if (!(rectangle > 0) || area < BOX_OUTLINE_SHARE * rectangle) return { error: { code: "slideNotBox" } };
+  const [openLeft, , openRight] = boundsOf([opening]);
+  const wall = Math.min(openLeft - left, right - openRight);
+  if (!(wall > 1e-6)) return { error: { code: "slideNotBox" } };
+  if (wall - SLIDE_WALL_KEEP - gap < SLIDE_MIN_HOLD - SLIDE_MESH_SLACK) return { error: { code: "slideThinWall", wall: tenthUp(gap + SLIDE_MIN_HOLD + SLIDE_WALL_KEEP) } };
+  const depth = Math.min(SLIDE_MAX_GROOVE, wall - SLIDE_WALL_KEEP);
+  // The groove's height at the wall's outer face, and the band above it.
+  const groove = SLIDE_EDGE + gap * Math.SQRT2 + depth;
+  const reach = Math.max(options.depth, tenthUp(groove + SLIDE_OVER_ABOVE));
+  const floor = top - reach;
+  if (floor - SLIDE_BELOW <= bottom) return { error: { code: "tooShallow" } };
+  const low = sliceAt(floor - SLIDE_BELOW);
+  if (!low.outline.length || boundsOf(low.outline).some((value, index) => Math.abs(value - [left, front, right, back][index]) > SLIDE_UPRIGHT)) return { error: { code: "slideNotBox" } };
+  const outline: Point[] = [[left, front], [right, front], [right, back], [left, back]];
+  return { outline: [outline], opening, wall, depth, lidTop: top + gap + options.thickness, frame: 0, underside: top + gap, floor };
+}
+
+/**
+ * The two parts of a lid that slides over a box (`slideOverPlan`), in the frame where z is up, turned as it works them
+ * out (the wall the lid slides in from at the front, the least y): the lid where it sits closed, and the cut for the body.
+ * - The lid: the roof, `options.wall` wider than the box and the gap all round but at the back, where it ends flush with
+ *   the back wall; skirts that wall thick down the left, right and front, their inner faces the gap from the walls; at
+ *   the foot of the left and right skirts a tongue the length of the lid, its underside level with the skirts' foot, an
+ *   upright tip SLIDE_EDGE tall, and its top sloping up at 45 degrees to the skirt.
+ * - The cut: a groove in the outside of the left wall and of the right one, along their whole length, the tongue's shape
+ *   the gap larger: a level floor, an upright end `plan.depth` into the wall and a top sloping up at 45 degrees to the
+ *   wall's outer face.
+ * - With click bumps, one bump on the inner face of each side skirt near its front, in the middle of the band of wall
+ *   above the groove, and a dimple for it in the wall: on the last millimetres of its way the skirt bends out as the bump
+ *   rides on the wall, and it clicks in, so the lid does not slide out by itself on a bumpy road.
+ * - With a finger notch, SLIDE_GRIP_GROOVES grooves across the roof near its front; with a pull tab, the tab on its front,
+ *   as thick as the roof.
+ */
+function slideOverSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: LidOptions, top: number, created: { delete?: () => void }[]):
+  | { lid: ManifoldSolid; cuts: ManifoldSolid; bumps: number }
+  | { error: LidError } {
+  const gap = options.gap;
+  const skirt = options.wall;
+  const { floor, depth, underside, lidTop } = plan;
+  const [left, front, right, back] = boundsOf(plan.outline);
+  const cube = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) =>
+    keep(created, keep(created, runtime.Manifold.cube([x1 - x0, y1 - y0, z1 - z0])).translate([x0, y0, z0]));
+  // A profile across the right wall (x out from its outer face at 0, z up) drawn along y from `y0` to `y1`, moved to
+  // that face, and its mirror at the left wall's.
+  const alongWalls = (profile: [number, number][], y0: number, y1: number) => {
+    const section = keep(created, new runtime.CrossSection([profile], "Positive"));
+    // Extruded along its own z, then turned a quarter about x: z runs along -y and y becomes z.
+    const drawn = keep(created, keep(created, keep(created, section.extrude(y1 - y0)).rotate([90, 0, 0])).translate([0, y1, 0]));
+    const mirrored = keep(created, drawn.mirror([1, 0, 0]));
+    return { right: keep(created, drawn.translate([right, 0, 0])), left: keep(created, mirrored.translate([left, 0, 0])) };
+  };
+  const tip = SLIDE_EDGE;
+  const slant = gap * Math.SQRT2;
+  const grooveProfile: [number, number][] = [[-depth, floor], [1, floor], [1, floor + tip + slant + depth + 1], [-depth, floor + tip + slant]];
+  const foot = floor + gap;
+  const tongueProfile: [number, number][] = [[gap - depth, foot], [gap + FACE_HAIR, foot], [gap + FACE_HAIR, floor + tip + depth + gap + FACE_HAIR], [gap - depth, foot + tip]];
+  const grooves = alongWalls(grooveProfile, front - 1, back + 1);
+  const tongues = alongWalls(tongueProfile, front - gap, back);
+  const cutParts = [grooves.right, grooves.left];
+  const outer = gap + skirt;
+  const lidParts = [
+    cube(left - outer, front - outer, underside, right + outer, back, lidTop),
+    cube(right + gap, front - outer, foot, right + outer, back, underside + FACE_HAIR),
+    cube(left - outer, front - outer, foot, left - gap, back, underside + FACE_HAIR),
+    cube(left - outer, front - outer, foot, right + outer, front - gap, underside + FACE_HAIR),
+    tongues.right,
+    tongues.left,
+  ];
+  let bumps = 0;
+  if (options.clickBumps) {
+    const height = options.clickBumpHeight;
+    const radius = Math.max(SLIDE_OVER_BUMP_RADIUS, gap + height);
+    const grooveTop = floor + tip + slant + depth;
+    const z = (grooveTop + top) / 2;
+    const y = front + SLIDE_OVER_BUMP_IN + radius;
+    for (const side of [1, -1] as const) {
+      // The ball's middle outside the skirt's inner face, so that the gap and the bump's height of it stand in from it.
+      const face = side > 0 ? right + gap : left - gap;
+      const middle = face + side * (radius - gap - height);
+      const ball = keep(created, keep(created, runtime.Manifold.sphere(radius, BUMP_SIDES)).translate([middle, y, z]));
+      const inside = side > 0 ? cube(face - 2 * radius - 1, y - radius - 1, z - radius - 1, face + FACE_HAIR, y + radius + 1, z + radius + 1) : cube(face - FACE_HAIR, y - radius - 1, z - radius - 1, face + 2 * radius + 1, y + radius + 1, z + radius + 1);
+      lidParts.push(keep(created, ball.intersect(inside)));
+      // The dimple: the same ball the gap larger, in the wall.
+      cutParts.push(keep(created, keep(created, runtime.Manifold.sphere(radius + gap, BUMP_SIDES)).translate([middle, y, z])));
+    }
+    bumps = 2;
+  }
+  let lid = keep(created, runtime.Manifold.union(lidParts));
+  const cuts = keep(created, runtime.Manifold.union(cutParts));
+  const middle = (left + right) / 2;
+  if (options.handle === "notch") {
+    const width = Math.min(SLIDE_GRIP_WIDTH, right - left + 2 * outer - 4);
+    const grip = Math.min(SLIDE_GRIP_DEPTH, options.thickness / 3);
+    const pitch = 2 * grip + 1;
+    const first = front - outer + SLIDE_GRIP_START;
+    if (width < MIN_SLIDE_GRIP_WIDTH || first + SLIDE_GRIP_GROOVES * pitch > back - SLIDE_GRIP_START) return { error: { code: "handleSideShort" } };
+    const grooves = Array.from({ length: SLIDE_GRIP_GROOVES }, (_, index) => {
+      const y = first + grip + index * pitch;
+      const points: [number, number][] = [[y - grip - 1, lidTop + 1], [y, lidTop - grip], [y + grip + 1, lidTop + 1]];
+      const profile = keep(created, new runtime.CrossSection([points.map(([py, pz]): [number, number] => [-pz, py])], "NonZero"));
+      return keep(created, keep(created, keep(created, profile.extrude(width)).rotate([0, 90, 0])).translate([middle - width / 2, 0, 0]));
+    });
+    lid = keep(created, lid.subtract(keep(created, runtime.Manifold.union(grooves))));
+  } else if (options.handle === "tab") {
+    const roof = keep(created, keep(created, runtime.CrossSection.square([right - left + 2 * outer, back - front + outer])).translate([left - outer, front - outer]));
+    const tab = pullTabArea(runtime, roof, created);
+    if ("error" in tab) return { error: tab.error };
+    lid = keep(created, lid.add(keep(created, keep(created, tab.area.extrude(lidTop - underside)).translate([0, 0, underside]))));
+  }
+  return { lid, cuts, bumps };
+}
+
+/**
  * The pieces of a tether, in the frame where z is up: the bead for the body (to be grouped with it) and the collar and
  * bead for the cap (to be joined to it), each a profile turned about the axis as a bayonet's cap is, as they sit with the
  * cap closed; and the tether itself as it is printed, lying flat with its lowest face at 0: the cap's ring, the strap
@@ -3716,8 +3874,8 @@ export function lidForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, give
   // turned as the box stands. A slide-in lid does so itself (`slideBoxTurn`).
   // Labels read along the box's own sides too.
   const labelled = options.labelSide !== "none" && options.labels.some(Boolean);
-  const turn = (options.hinge || options.latches > 0 || options.handle !== "none" || options.magnets || labelled) && options.type !== "slide" ? lidBoxTurn(runtime, body) : 0;
-  if (!turn) return options.type === "slide" ? slideLidForSolid(runtime, body, given) : lidForStandingSolid(runtime, body, given);
+  const turn = (options.hinge || options.latches > 0 || options.handle !== "none" || options.magnets || labelled) && !lidSlides(options) ? lidBoxTurn(runtime, body) : 0;
+  if (!turn) return lidSlides(options) ? slideLidForSolid(runtime, body, given) : lidForStandingSolid(runtime, body, given);
   const square = body.rotate([0, -turn, 0]);
   try {
     return lidTurned(lidForStandingSolid(runtime, square, given), turn);
@@ -3989,7 +4147,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       return { error: { code: rimOpenAtSide(outline, created) ? "sideOpen" : "notOpen" } };
     }
     // A screw lid's rim and a screw-in lid's plug reach down as far as their thread does, a bayonet's by its own depth, not by `depth`; a slide-in lid has neither lip nor rim.
-    if (options.type !== "flat" && options.type !== "screw" && options.type !== "screwIn" && options.type !== "bayonet" && options.type !== "slide" && options.depth >= height) return { error: { code: "tooShallow" } };
+    if (options.type !== "flat" && options.type !== "screw" && options.type !== "screwIn" && options.type !== "bayonet" && !lidSlides(options) && options.depth >= height) return { error: { code: "tooShallow" } };
     // A screw lid holds by its thread alone, screwed on or in, and a bayonet lid by its lugs, all turned to close.
     if (!lidTakesExtras(options) && (options.magnets || options.cornerScrews || options.hinge || options.clickBumps || options.handle !== "none")) return { error: { code: options.type === "bayonet" ? "bayonetExtras" : "screwExtras" } };
     // A slide-in lid holds in its grooves and slides out: no rim under its plate for magnets, nor a side to hinge on.
@@ -4319,7 +4477,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const solids = bayonetSolids(runtime, plan, options, top, created);
       parts.push(capWithTopEdge(runtime, solids.cap, plan.centre, plan.capRadius, top + options.thickness, options, created));
       bayonet = { plan, lugs: solids.lugs };
-    } else if (options.type === "slide") {
+    } else if (lidSlides(options)) {
       // Worked out with the box turned back square, if it stands turned on the plate (`slideBoxTurn`), and the wall it
       // slides in through at the front, then turned back: the side's turn to the back and half a turn more, and the box's.
       const boxTurn = slideBoxTurn(sliceAt(rim).opening);
@@ -4329,9 +4487,9 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         const level = sliceAt(z);
         return { outline: square(level.outline), opening: square(level.opening) };
       };
-      const plan = slidePlan(turnedSlice, options, top, rim);
+      const plan = options.type === "slideOver" ? slideOverPlan(turnedSlice, options, top, rim, box.min[2]) : slidePlan(turnedSlice, options, top, rim);
       if ("error" in plan) return { error: plan.error };
-      const solids = slideSolids(runtime, plan, options, top, created);
+      const solids = options.type === "slideOver" ? slideOverSolids(runtime, plan, options, top, created) : slideSolids(runtime, plan, options, top, created);
       if ("error" in solids) return { error: solids.error };
       const back = (solid: ManifoldSolid) => (slideTurn || boxTurn ? keep(created, solid.rotate([0, 0, boxTurn - slideTurn])) : solid);
       parts.push(back(solids.lid));
@@ -5924,7 +6082,7 @@ export function lidPanelAsk(tool: LidOptions): LidOptions {
     hingePrintPin: tool.hingePrintPin && !(tool.hingeSnap && hingeStyle === "outside"),
     clickBumps: tool.clickBumps && lidClickBumpsFit(tool),
     handle: lidHandleFits(tool) ? tool.handle : "none",
-    notches: lidHandleFits(tool) && tool.handle === "notch" && !tool.hinge && tool.type !== "slide" ? tool.notches : 1,
+    notches: lidHandleFits(tool) && tool.handle === "notch" && !tool.hinge && !lidSlides(tool) ? tool.notches : 1,
     flushBase: tool.flushBase && lidFlushBaseFits(tool) && !tool.tether,
     openThrough: tool.openThrough && lidOpenThroughFits(tool),
     tether: tool.tether && lidTetherFits(tool),
