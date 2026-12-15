@@ -421,6 +421,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 {{ui:shape.pipeClamp}} עוטף צינור או מוט ומתהדק באמצעות בורג ואום. תמצאו אותו תחת {{ui:library.section.connections}}. הוא שוכב שטוח כפי שהוא מודפס, עם ציר הצינור אנכי והבורג אופקי.
 
 - {{ui:pipeClamp.parts}} מחליף בין {{ui:pipeClamp.onePiece}} ל-{{ui:pipeClamp.twoHalves}} (שני חריצים מנוגדים ושני ברגים). {{ui:pipeClamp.strap}} יוצר חצי טבעת עם שתי אוזניים שטוחות לקיר, חורים עוברים ושקע אופציונלי לראש הבורג (ללא כיס אום, לצינור אחד בלבד). הפעלת {{ui:pipeClamp.singleEar}} יוצרת חבק עם חור אחד ואוזן בצד אחד בלבד. הפעלת {{ui:pipeClamp.slots}} (לצינור אחד בלבד) חותכת חריצים צרים בחור לכל הרוחב, כך שהטבעת מתכופפת במקום להיות מועמסת כשמלבישים אותה על צינור גדול; {{ui:pipeClamp.slotWidth}}, {{ui:pipeClamp.slotPitch}} ו{{ui:pipeClamp.slotDepth}} קובעים אותם, והדופן החיצונית שומרת תמיד לפחות 1.2 מ״מ.
+- {{ui:pipeClamp.spacer}} (רק עם {{ui:pipeClamp.strap}}) מוסיף לוח נפרד שבא בין החבק לקיר, כך שהצינור מתרחק מהקיר לפי {{ui:pipeClamp.spacerThickness}}. יש לו אותו קו מתאר ואותם חורי ברגים כמו לחבק, והוא מונח לצידו מוכן להדפסה. בחרו ברגים ארוכים יותר בהתאם.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} ו-{{ui:pipeClamp.wall}} קובעים את הטבעת; {{ui:pipeClamp.widthAlongPipe}} הוא גובה התיבה.
 - {{ui:pipeClamp.gap}} הוא החריץ שהבורג סוגר, ו-{{ui:pipeClamp.screwSize}} בוחר את הקדח, השקע והכיס מ-M3 עד M8.
 - ניתן לכבות את {{ui:pipeClamp.sinkHead}} ו-{{ui:pipeClamp.nutPocket}} בנפרד.

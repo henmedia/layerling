@@ -2533,6 +2533,8 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
         pipeClampNutPocket: shape.pipeClampNutPocket,
         pipeClampParts: shape.pipeClampParts,
         pipeClampSingleEar: shape.pipeClampSingleEar,
+        pipeClampSpacer: shape.pipeClampSpacer,
+        pipeClampSpacerThickness: shape.pipeClampSpacerThickness,
         pipeClampSlots: shape.pipeClampSlots,
         pipeClampSlotWidth: shape.pipeClampSlotWidth,
         pipeClampSlotPitch: shape.pipeClampSlotPitch,

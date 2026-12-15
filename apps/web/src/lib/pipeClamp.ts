@@ -217,6 +217,35 @@ function addEarBlock(
   }
 }
 
+/** The wall strap's stand-off plate (Discussion #2730): a closed box of its own beside the strap, with the ears' clearance holes. */
+function addSpacerPlate(mesh: IndexedMesh, plan: PipeClampPlan, holeSides: number) {
+  const { spacer, xShift, zShift, height: H, screwYs, fastener } = plan;
+  if (!spacer) return;
+  const z0 = spacer.zMin + zShift;
+  const z1 = spacer.zMax + zShift;
+  const corners: Array<[number, number]> = [[0, z0], [0, z1], [H, z1], [H, z0]];
+  const faceAt = (x: number, normalX: -1 | 1) => {
+    const rim = corners.map(([y, z]) => mesh.point(x, y, z));
+    const holes = spacer.screwZs.flatMap((screwZ) => screwYs.map((yScrew) => {
+      const pts = Array.from({ length: holeSides }, (_, k) => {
+        const a = (2 * Math.PI * k) / holeSides;
+        return new THREE.Vector2(yScrew + (fastener.shaft / 2) * Math.cos(a), screwZ + zShift + (fastener.shaft / 2) * Math.sin(a));
+      });
+      return { pts, ids: pts.map((point) => mesh.point(x, point.x, point.y)) };
+    }));
+    pushPlanarCap(mesh, rim, corners.map(([y, z]) => new THREE.Vector2(y, z)), holes.map((hole) => hole.ids), holes.map((hole) => hole.pts), [normalX, 0, 0]);
+    return [rim, ...holes.map((hole) => hole.ids)];
+  };
+  const near = faceAt(spacer.xNear + xShift, -1);
+  const far = faceAt(spacer.xFar + xShift, 1);
+  near.forEach((loop, l) => {
+    loop.forEach((id, k) => {
+      const next = (k + 1) % loop.length;
+      mesh.quad(id, loop[next], far[l][next], far[l][k]);
+    });
+  });
+}
+
 /** Build the closed, watertight display mesh for the pipe clamp (standing on y = 0, centred in x and z). */
 export function pipeClampMesh(fields: PipeClampFields, sides = 64) {
   const plan = pipeClampPlan(fields);
@@ -336,6 +365,7 @@ export function pipeClampMesh(fields: PipeClampFields, sides = 64) {
     addRingExtrusion(mesh, outline, xShift, zShift, H, openSeam, seamVertices);
     if (!plan.singleEar) addEarBlock(mesh, plan, -1, -1, seamVertices, holeSides);
     addEarBlock(mesh, plan, -1, 1, seamVertices, holeSides);
+    addSpacerPlate(mesh, plan, holeSides);
   } else {
     // Two separate halves (side = -1 and +1).
     const aIn = Math.atan2(zIn, halfGap);
