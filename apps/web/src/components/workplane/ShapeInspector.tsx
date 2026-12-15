@@ -10260,10 +10260,9 @@ export function TagBackFields({ back, layers, flush, font, followsTag, workspace
   const [kept, setKept] = useState({ size: back?.size ?? DEFAULT_BACK_SIZE, depth: back?.depth ?? DEFAULT_BACK_DEPTH, fill: back?.fill, ownFont: back?.ownFont });
   const timer = useRef<number | null>(null);
   useEffect(() => {
-    if (timer.current !== null) {
-      window.clearTimeout(timer.current);
-      timer.current = null;
-    }
+    // A build of an earlier text can land while newer typing or a slider change still waits to be written (an icon tag is
+    // built a moment later, off the card's own timer): the waiting change is newer and goes on; the box keeps it.
+    if (timer.current !== null) return;
     setDraft(back?.text ?? "");
     if (back) setKept({ size: back.size, depth: back.depth, fill: back.fill, ownFont: back.ownFont });
   }, [back?.text, back?.size, back?.depth, back?.fill, back?.ownFont]); // eslint-disable-line react-hooks/exhaustive-deps
