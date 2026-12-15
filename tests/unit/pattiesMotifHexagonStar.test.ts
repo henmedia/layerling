@@ -132,11 +132,26 @@ describe("Patties: the hexagon and the star as ready motifs (Discussion #2055)",
         expect(figures.length, name).toBeGreaterThan(2);
         // Every two loops are compared, the parts of one figure too: they stay more than a bar apart here, and the
         // plate's edge may drop single parts, so no fixed count of parts can tell the figures apart.
+        const boxes = figures.map((loop) => {
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (const p of loop) {
+            if (p.x < minX) minX = p.x;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.y > maxY) maxY = p.y;
+          }
+          return { minX, maxX, minY, maxY };
+        });
+        let closest = Infinity;
         for (let i = 0; i < figures.length; i += 1) {
+          const a = boxes[i];
           for (let j = i + 1; j < figures.length; j += 1) {
-            expect(loopDistance(figures[i], figures[j]), `${name} ${turn} ${bulge} ${cutEdge}`).toBeGreaterThan(0.4 - 1e-4);
+            const b = boxes[j];
+            if (a.minX - b.maxX >= 0.4 || b.minX - a.maxX >= 0.4 || a.minY - b.maxY >= 0.4 || b.minY - a.maxY >= 0.4) continue;
+            closest = Math.min(closest, loopDistance(figures[i], figures[j]));
           }
         }
+        expect(closest, `${name} ${turn} ${bulge} ${cutEdge}`).toBeGreaterThan(0.4 - 1e-4);
       }
     }
     // The heart is a ready figure with many points: the fit must not make a plate slow.

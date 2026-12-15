@@ -1456,39 +1456,121 @@ function motifKey(own: readonly PattiesLoop[], other: readonly PattiesLoop[], pi
  * never does above 0. Two edges are that near where the move lies within `near` of the parallelogram of their
  * differences, so the highest such place on the line across at `x` is on one of its four sides.
  */
-function highestNear(first: readonly PattiesLoop[], second: readonly PattiesLoop[], x: number, near: number) {
-  let highest = 0;
-  // The top, on the line at x, of everything within `near` of the stretch from p to q.
-  const side = (px: number, py: number, qx: number, qy: number) => {
-    const dp = x - px, dq = x - qx;
-    if (Math.abs(dp) < near) highest = Math.max(highest, py + Math.sqrt(near * near - dp * dp));
-    if (Math.abs(dq) < near) highest = Math.max(highest, qy + Math.sqrt(near * near - dq * dq));
-    const length = Math.hypot(qx - px, qy - py);
-    if (length < 1e-9) return;
-    // The normal of the stretch that points up carries its upper edge.
-    let nx = -(qy - py) / length, ny = (qx - px) / length;
-    if (ny < 0) {
-      nx = -nx;
-      ny = -ny;
+type OwnFitEdges = {
+  count: number;
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+  ax: Float64Array;
+  ay: Float64Array;
+  bx: Float64Array;
+  by: Float64Array;
+  eMinX: Float64Array;
+  eMaxX: Float64Array;
+  eMinY: Float64Array;
+  eMaxY: Float64Array;
+  len: Float64Array;
+  nx: Float64Array;
+  ny: Float64Array;
+};
+
+function ownFitEdges(loops: readonly PattiesLoop[]): OwnFitEdges {
+  let count = 0;
+  for (const loop of loops) count += loop.length;
+  const ax = new Float64Array(count), ay = new Float64Array(count);
+  const bx = new Float64Array(count), by = new Float64Array(count);
+  const eMinX = new Float64Array(count), eMaxX = new Float64Array(count);
+  const eMinY = new Float64Array(count), eMaxY = new Float64Array(count);
+  const len = new Float64Array(count), nx = new Float64Array(count), ny = new Float64Array(count);
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  let k = 0;
+  for (const loop of loops) {
+    for (let i = 0; i < loop.length; i += 1) {
+      const a = loop[i], b = loop[(i + 1) % loop.length];
+      ax[k] = a.x; ay[k] = a.y;
+      bx[k] = b.x; by[k] = b.y;
+      const lx = a.x < b.x ? a.x : b.x, hx = a.x > b.x ? a.x : b.x;
+      const ly = a.y < b.y ? a.y : b.y, hy = a.y > b.y ? a.y : b.y;
+      eMinX[k] = lx; eMaxX[k] = hx;
+      eMinY[k] = ly; eMaxY[k] = hy;
+      if (lx < minX) minX = lx;
+      if (hx > maxX) maxX = hx;
+      if (ly < minY) minY = ly;
+      if (hy > maxY) maxY = hy;
+      const length = Math.hypot(b.x - a.x, b.y - a.y);
+      len[k] = length;
+      if (length > 0) {
+        let ux = -(b.y - a.y) / length, uy = (b.x - a.x) / length;
+        if (uy < 0) { ux = -ux; uy = -uy; }
+        nx[k] = ux; ny[k] = uy;
+      }
+      k += 1;
     }
-    const from = px + nx * near, to = qx + nx * near;
-    if (Math.abs(to - from) < 1e-9) return;
-    const t = (x - from) / (to - from);
-    if (t >= 0 && t <= 1) highest = Math.max(highest, py + (qy - py) * t + ny * near);
-  };
-  for (const one of first) {
-    for (const two of second) {
-      for (let i = 0; i < one.length; i += 1) {
-        const a = one[i], b = one[(i + 1) % one.length];
-        for (let j = 0; j < two.length; j += 1) {
-          const c = two[j], d = two[(j + 1) % two.length];
-          // Out of reach across, or no higher than what is already found.
-          if (x < Math.min(a.x, b.x) - Math.max(c.x, d.x) - near || x > Math.max(a.x, b.x) - Math.min(c.x, d.x) + near) continue;
-          if (Math.max(a.y, b.y) - Math.min(c.y, d.y) + near <= highest) continue;
-          side(a.x - c.x, a.y - c.y, b.x - c.x, b.y - c.y);
-          side(b.x - c.x, b.y - c.y, b.x - d.x, b.y - d.y);
-          side(b.x - d.x, b.y - d.y, a.x - d.x, a.y - d.y);
-          side(a.x - d.x, a.y - d.y, a.x - c.x, a.y - c.y);
+  }
+  return { count, minX, maxX, minY, maxY, ax, ay, bx, by, eMinX, eMaxX, eMinY, eMaxY, len, nx, ny };
+}
+
+function highestNear(first: OwnFitEdges, second: OwnFitEdges, scale: number, x: number, near: number) {
+  if (first.count === 0 || second.count === 0) return 0;
+  const sAllMinX = second.minX * scale, sAllMaxX = second.maxX * scale, sAllMinY = second.minY * scale;
+  if (x < first.minX * scale - sAllMaxX - near || x > first.maxX * scale - sAllMinX + near) return 0;
+  if (first.maxY * scale - sAllMinY + near <= 0) return 0;
+  const nearSq = near * near;
+  let highest = 0;
+  const fAx = first.ax, fAy = first.ay, fBx = first.bx, fBy = first.by;
+  const fMinX = first.eMinX, fMaxX = first.eMaxX, fMaxY = first.eMaxY;
+  const fLen = first.len, fNx = first.nx, fNy = first.ny;
+  const sAx = second.ax, sAy = second.ay, sBx = second.bx, sBy = second.by;
+  const sMinX = second.eMinX, sMaxX = second.eMaxX, sMinY = second.eMinY;
+  const sLen = second.len, sNx = second.nx, sNy = second.ny;
+  for (let i = 0; i < first.count; i += 1) {
+    const aMinX = fMinX[i] * scale, aMaxX = fMaxX[i] * scale, aMaxY = fMaxY[i] * scale;
+    if (x < aMinX - sAllMaxX - near || x > aMaxX - sAllMinX + near) continue;
+    if (aMaxY - sAllMinY + near <= highest) continue;
+    const ax = fAx[i] * scale, ay = fAy[i] * scale, bx = fBx[i] * scale, by = fBy[i] * scale;
+    const aLong = fLen[i] * scale >= 1e-9;
+    const aNx = fNx[i] * near, aNy = fNy[i] * near;
+    for (let j = 0; j < second.count; j += 1) {
+      // Out of reach across, or no higher than what is already found.
+      if (x < aMinX - sMaxX[j] * scale - near || x > aMaxX - sMinX[j] * scale + near) continue;
+      if (aMaxY - sMinY[j] * scale + near <= highest) continue;
+      const cx = sAx[j] * scale, cy = sAy[j] * scale, dx = sBx[j] * scale, dy = sBy[j] * scale;
+      const p0x = ax - cx, p0y = ay - cy;
+      const p1x = bx - cx, p1y = by - cy;
+      const p2x = bx - dx, p2y = by - dy;
+      const p3x = ax - dx, p3y = ay - dy;
+      let d = x - p0x;
+      if (Math.abs(d) < near) { const h = p0y + Math.sqrt(nearSq - d * d); if (h > highest) highest = h; }
+      d = x - p1x;
+      if (Math.abs(d) < near) { const h = p1y + Math.sqrt(nearSq - d * d); if (h > highest) highest = h; }
+      d = x - p2x;
+      if (Math.abs(d) < near) { const h = p2y + Math.sqrt(nearSq - d * d); if (h > highest) highest = h; }
+      d = x - p3x;
+      if (Math.abs(d) < near) { const h = p3y + Math.sqrt(nearSq - d * d); if (h > highest) highest = h; }
+      if (aLong) {
+        let from = p0x + aNx, span = (p1x + aNx) - from;
+        if (Math.abs(span) >= 1e-9) {
+          const t = (x - from) / span;
+          if (t >= 0 && t <= 1) { const h = p0y + (p1y - p0y) * t + aNy; if (h > highest) highest = h; }
+        }
+        from = p2x + aNx; span = (p3x + aNx) - from;
+        if (Math.abs(span) >= 1e-9) {
+          const t = (x - from) / span;
+          if (t >= 0 && t <= 1) { const h = p2y + (p3y - p2y) * t + aNy; if (h > highest) highest = h; }
+        }
+      }
+      if (sLen[j] * scale >= 1e-9) {
+        const cNx = sNx[j] * near, cNy = sNy[j] * near;
+        let from = p1x + cNx, span = (p2x + cNx) - from;
+        if (Math.abs(span) >= 1e-9) {
+          const t = (x - from) / span;
+          if (t >= 0 && t <= 1) { const h = p1y + (p2y - p1y) * t + cNy; if (h > highest) highest = h; }
+        }
+        from = p3x + cNx; span = (p0x + cNx) - from;
+        if (Math.abs(span) >= 1e-9) {
+          const t = (x - from) / span;
+          if (t >= 0 && t <= 1) { const h = p3y + (p0y - p3y) * t + cNy; if (h > highest) highest = h; }
         }
       }
     }
@@ -1531,15 +1613,15 @@ function motifOwnFit(own: readonly PattiesLoop[], other: readonly PattiesLoop[],
   // once it is turned on its head. Rows further up are further off than the first two, so this holds for them too.
   // A hair under the bar: figures side by side stand exactly that far apart and must not count.
   const near = bar - 5e-7;
+  const ownEdges = ownFitEdges(own);
+  const otherEdges = other === own ? ownEdges : ownFitEdges(other);
   const rowStepAt = (r: number) => {
-    const mine = scaled(own, r, 0, 0);
-    const theirs = other === own ? mine : scaled(other, r, 0, 0);
     let step = MIN_FIGURE;
     for (const x of [-1.5, -0.5, 0.5, 1.5]) {
-      step = Math.max(step, highestNear(mine, theirs, x * pitch, near));
-      if (theirs !== mine) step = Math.max(step, highestNear(theirs, mine, x * pitch, near));
+      step = Math.max(step, highestNear(ownEdges, otherEdges, r, x * pitch, near));
+      if (otherEdges !== ownEdges) step = Math.max(step, highestNear(otherEdges, ownEdges, r, x * pitch, near));
     }
-    for (const x of [-1, 0, 1]) step = Math.max(step, highestNear(mine, mine, x * pitch, near) / 2);
+    for (const x of [-1, 0, 1]) step = Math.max(step, highestNear(ownEdges, ownEdges, r, x * pitch, near) / 2);
     return step;
   };
   // The figure as large as the row allows is not always the best: a figure that is pointed at its sides, such as a
