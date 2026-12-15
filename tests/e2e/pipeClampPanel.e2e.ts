@@ -23,14 +23,14 @@ afterEach(() => {
   root = null;
 });
 
-function mount(fields: Partial<WorkplaneShape> = {}, onUpdate: (patch: Partial<WorkplaneShape>) => void = () => {}) {
+function mount(fields: Partial<WorkplaneShape> = {}, onUpdate: (patch: Partial<WorkplaneShape>) => void = () => {}, workspace = DEFAULT_WORKPLANE_WORKSPACE) {
   const asset = libraryShapeAssets.find((entry) => entry.kind === "pipeClamp")!;
   const shape = { ...makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }), ...fields } as WorkplaneShape;
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
   act(() => {
-    root!.render(createElement(ShapeInspector, { shape, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate, onSnapChange: () => {}, onSnapOpenChange: () => {} }));
+    root!.render(createElement(ShapeInspector, { shape, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace, onUpdate, onSnapChange: () => {}, onSnapOpenChange: () => {} }));
   });
   return container;
 }
@@ -101,6 +101,12 @@ describe("the pipe clamp in the settings panel", () => {
     container?.remove();
     const plain = labels(mount({ pipeClampParts: "strap" }));
     expect(plain.some((text) => text?.includes("Stand-off plate") || text?.includes("Flexible slots"))).toBe(false);
+    act(() => root?.unmount());
+    container?.remove();
+    // A wall too thin for slots, saved as the default, does not take the way back from the slots' measures.
+    const thinDefault = { ...DEFAULT_WORKPLANE_WORKSPACE, shapeCustomizations: { pipeClamp: { pipeClampWall: 1.5 } } };
+    const thin = labels(mount({ pipeClampWall: 4, pipeClampSlots: true, pipeClampSlotWidth: 2, pipeClampSlotPitch: 5, pipeClampSlotDepth: 2 }, () => {}, thinDefault));
+    for (const label of ["Wall", "Slot width", "Slot spacing", "Slot depth"]) expect(thin.some((text) => text?.includes(label)), label).toBe(true);
   });
 
   it("offers the flexible slots with their three measures once they are on (Discussion #2725)", () => {
