@@ -222,22 +222,13 @@ const MIN_STACKED_DIVIDER = 1;
  * The body before a stackable box's foot, less the rooms the foot and the grip recess take out of it on the outside: what the
  * dividers and the shaped filling are clipped to, so none stands out of the foot's wall or into the grip (forum 51057). What the
  * stacked `body` leaves of `original` is the cavity (the largest piece, open at the top) and those outside rooms, each a solid of
- * its own. `original` itself where there are none.
+ * its own, told apart by height. `original` itself where there are none.
  */
-function outlineOfStackedBody(cad: OcctKernel, original: ShapeHandle, body: ShapeHandle): ShapeHandle {
-  const rooms = cad.getSubShapes(cad.cut(original, body), "solid");
-  if (rooms.length < 2) return original;
-  let cavity = rooms[0];
-  let most = cad.getVolume(cavity);
-  for (const room of rooms.slice(1)) {
-    const volume = cad.getVolume(room);
-    if (volume > most) {
-      cavity = room;
-      most = volume;
-    }
-  }
-  const outside = rooms.filter((room) => room !== cavity);
-  return cad.cut(original, cad.fuseAll(outside));
+function outlineOfStackedBody(cad: OcctKernel, original: ShapeHandle, body: ShapeHandle, top: number): ShapeHandle {
+  // The cavity is open at the top and reaches it; the foot's ring and the grip recess lie well below (by height, not by size:
+  // on a compact box the ring can hold more than the cavity does).
+  const outside = cad.getSubShapes(cad.cut(original, body), "solid").filter((room) => cad.getBoundingBox(room, false).ymax < top - 0.5);
+  return outside.length === 0 ? original : cad.cut(original, cad.fuseAll(outside));
 }
 
 /**
@@ -322,7 +313,7 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
     // A box with scoops alone has no dividers to join.
     // A stackable box is narrower than the body it was made from at its foot and in its grip: the dividers and the filling are
     // clipped to what the stacked body really takes up, not to the body before (forum 51057).
-    const envelope = stackRoom > 0 ? outlineOfStackedBody(cad, original, body) : original;
+    const envelope = stackRoom > 0 ? outlineOfStackedBody(cad, original, body, top) : original;
     const standing = pieces.length > 0 ? cad.common(envelope, cad.fuseAll(pieces)) : null;
     let joined = standing ? cad.simplify(cad.fuseAll([body, standing])) : body;
     if (pieces.length > 0) joined = oneSolid(cad, joined, DIVIDERS_FAILED_MESSAGE);

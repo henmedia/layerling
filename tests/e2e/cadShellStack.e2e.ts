@@ -118,6 +118,18 @@ describe("stacking a hollowed box with the real OCCT kernel", () => {
     expect(kernel.getVolume(kernel.common(pocketed, kernel.translate(pocketed, 0, 17, 0)))).toBeLessThan(1e-6);
   });
 
+  it("keeps the dividers on a compact box whose foot ring is larger than its cavity (Antigravity round 2)", () => {
+    for (const [size, wall, foot] of [[18, 3, 6], [20, 3.5, 7]]) {
+      const original = kernel.translate(yUp(kernel.makeBox(size, size, size)), -size / 2, 0, size / 2);
+      const hollow = shellSolid(kernel, original, wall, "top");
+      const stacked = shellStackSolid(kernel, hollow, foot, wall, original, { hollow: true });
+      const divided = shellDividersSolid(kernel, original, stacked, { x: 1, z: 0 }, wall, null, shellStackRoom(foot));
+      expect(kernel.isValid(divided)).toBe(true);
+      expect(kernel.getVolume(divided)).toBeGreaterThan(kernel.getVolume(stacked) + 1);
+      expect(kernel.getVolume(kernel.common(divided, kernel.translate(divided, 0, size - foot + 0.01, 0)))).toBeLessThan(1e-6);
+    }
+  });
+
   it("keeps dividers out of the finger grip of the foot (Antigravity round 1)", () => {
     const { original, hollow } = made();
     const stacked = shellStackSolid(kernel, hollow, 3, 2, original, { hollow: true, grip: 30, gripDepth: 4 });
