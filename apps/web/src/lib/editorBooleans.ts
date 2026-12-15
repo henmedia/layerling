@@ -2206,36 +2206,42 @@ function piledMeshes(parts: readonly MeshData[]): MeshData {
 
 /**
  * How many edges of a mesh a slicer would call broken once the corners are welded as an STL holds them (32-bit numbers):
- * edges of more than two faces and edges of one, plus the triangles that collapse to a line. 0 for a closed mesh.
+ * edges that are not used once each way by two faces (more than two faces, one, or two running the same way), plus the
+ * triangles that collapse to a line. 0 for a closed mesh.
  */
 function stlEdgeFaults(mesh: MeshData): number {
   const ids = new Map<string, number>();
-  const weld = mesh.vertices.map((vertex) => {
+  const weld = new Int32Array(mesh.vertices.length);
+  mesh.vertices.forEach((vertex, index) => {
     const key = `${Math.fround(vertex[0])},${Math.fround(vertex[1])},${Math.fround(vertex[2])}`;
     let id = ids.get(key);
     if (id === undefined) {
       id = ids.size;
       ids.set(key, id);
     }
-    return id;
+    weld[index] = id;
   });
   const span = ids.size + 1;
+  // Per edge, the faces running one way count 1 and the faces running the other way 0x10000: a good edge is 0x10001.
   const uses = new Map<number, number>();
+  const use = (from: number, to: number) => {
+    const key = from < to ? from * span + to : to * span + from;
+    uses.set(key, (uses.get(key) ?? 0) + (from < to ? 1 : 0x10000));
+  };
   let collapsed = 0;
-  for (const [a, b, c] of mesh.faces) {
-    const [p, q, r] = [weld[a], weld[b], weld[c]];
+  for (const face of mesh.faces) {
+    const p = weld[face[0]], q = weld[face[1]], r = weld[face[2]];
     if (p === q || q === r || p === r) {
       collapsed += 1;
       continue;
     }
-    for (const [x, y] of [[p, q], [q, r], [r, p]]) {
-      const key = x < y ? x * span + y : y * span + x;
-      uses.set(key, (uses.get(key) ?? 0) + 1);
-    }
+    use(p, q);
+    use(q, r);
+    use(r, p);
   }
   let faults = collapsed;
   uses.forEach((count) => {
-    if (count !== 2) faults += 1;
+    if (count !== 0x10001) faults += 1;
   });
   return faults;
 }
@@ -2297,7 +2303,10 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
     // (Discussion #2676). A join that comes out clean, as on a plain box, stays one body.
     const pairedParts = gruppe.length > 1 && exportPatternPairOf(shapes[gruppe[0]]) !== undefined
       && gruppe.every((index) => exportPatternPairOf(shapes[index]) === exportPatternPairOf(shapes[gruppe[0]]));
-    if (vereinigt && pairedParts && stlEdgeFaults(vereinigt) > 0 && stlEdgeFaults(piledMeshes(gruppe.map((index) => meshes[index]))) < stlEdgeFaults(vereinigt)) {
+    // The weight estimate and the drawing take the same two shells (exportSolidVolume, buildDrawing): the volume is then
+    // whole where the broken join lost a share of it, and the surface at their meeting faces is counted twice.
+    const unionFaults = vereinigt && pairedParts ? stlEdgeFaults(vereinigt) : 0;
+    if (vereinigt && unionFaults > 0 && stlEdgeFaults(piledMeshes(gruppe.map((index) => meshes[index]))) < unionFaults) {
       gruppe.forEach((index) => {
         ergebnis.push(meshes[index]);
         quellen.push(index);
