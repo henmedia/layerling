@@ -87,7 +87,7 @@ export function endRadiusDragPatch(
  * two may not meet: the top is at most the height less the bottom, so one end can be rounded far more than the other.
  */
 export function normalizeEndFillets(topBottomFillet: unknown, bottomFillet: unknown, height: number): [number, number] {
-  const safeHeight = Math.max(0, height);
+  const safeHeight = Math.max(0, Number.isFinite(height) ? height : 0);
   if (bottomFillet === undefined || bottomFillet === null) {
     const shared = normalizeTopBottomFillet(topBottomFillet, safeHeight / 2);
     return [shared, shared];
@@ -127,11 +127,11 @@ export function buildRoundedRectContour(
   quality: number,
   cornerFillets?: CornerFillets,
 ): Point2D[] {
-  const safeW = Math.max(0.01, width);
-  const safeD = Math.max(0.01, depth);
+  const safeW = Math.max(0.01, Number.isFinite(width) ? width : DEFAULT_ROUNDED_BOX_WIDTH);
+  const safeD = Math.max(0.01, Number.isFinite(depth) ? depth : DEFAULT_ROUNDED_BOX_DEPTH);
   const maxR = Math.min(safeW / 2, safeD / 2);
-  const r = Math.max(0, Math.min(maxR, cornerFillet));
-  const q = Math.max(1, quality);
+  const r = Math.max(0, Math.min(maxR, Number.isFinite(cornerFillet) ? cornerFillet : 0));
+  const q = normalizeRoundedBoxQuality(quality);
   // Per corner, in the order of the quadrants below: front right (+x, +z), front left, back left, back right.
   const own = cornerFillets ? normalizeCornerFillets(cornerFillets, maxR) : undefined;
   const radii = own ? [own[2], own[3], own[0], own[1]] : [r, r, r, r];
@@ -415,9 +415,9 @@ export function createRoundedBoxGeometry({
   bottomFillet,
   roundedBoxQuality = DEFAULT_ROUNDED_BOX_QUALITY,
 }: RoundedBoxGeometryOptions): THREE.BufferGeometry {
-  const safeW = Math.max(0.01, width);
-  const safeD = Math.max(0.01, depth);
-  const safeH = Math.max(0.01, height);
+  const safeW = Math.max(0.01, Number.isFinite(width) ? width : DEFAULT_ROUNDED_BOX_WIDTH);
+  const safeD = Math.max(0.01, Number.isFinite(depth) ? depth : DEFAULT_ROUNDED_BOX_DEPTH);
+  const safeH = Math.max(0.01, Number.isFinite(height) ? height : DEFAULT_ROUNDED_BOX_HEIGHT);
 
   const maxCorner = Math.min(safeW / 2, safeD / 2);
 

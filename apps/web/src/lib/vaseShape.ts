@@ -7,7 +7,7 @@ import { assembledMesh, buildParts, layoutParts, meshBox, placePoint, type VaseP
 import { t, type MessageKey } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import { buildVaseBody, type VaseBody, type VaseBodyWorkerRequest, type VaseBodyWorkerResponse } from "@/lib/vaseBody";
-import { normalizeVaseSettings, vaseDraftBuild, vaseSettingsInFrame, vaseSettingsKey, type VaseSettings } from "@/lib/vaseSettings";
+import { DEFAULT_VASE_SIZE, normalizeVaseSettings, vaseDraftBuild, vaseSettingsInFrame, vaseSettingsKey, type VaseSettings } from "@/lib/vaseSettings";
 import { canonicalizeShape, cleanNearZero, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -315,15 +315,19 @@ type FittedVase = { indices: Uint32Array; vertices: Float32Array; triangleCount:
 const CACHE_SIZE = 6;
 const cache = new Map<string, FittedVase>();
 
+function safeVaseExtent(value: number, fallback: number) {
+  return Math.max(0.1, Number.isFinite(value) ? value : fallback);
+}
+
 /**
  * The vase's mesh in the shape's frame, from a small cache: the editor asks for the same body
  * for drawing, bounds, cuts and export, and building one takes a tenth of a second or more.
  * The arrays are shared; callers copy before they change them.
  */
 export function fittedVaseMesh(shape: { id?: string; width: number; depth: number; height: number; vase?: unknown }): FittedVase {
-  const width = Math.max(0.1, shape.width);
-  const depth = Math.max(0.1, shape.depth);
-  const height = Math.max(0.1, shape.height);
+  const width = safeVaseExtent(shape.width, DEFAULT_VASE_SIZE.width);
+  const depth = safeVaseExtent(shape.depth, DEFAULT_VASE_SIZE.depth);
+  const height = safeVaseExtent(shape.height, DEFAULT_VASE_SIZE.height);
   // Coarse while a value of this vase is held in its panel (only a caller that names the vase gets that).
   const settings = vaseSettingsInFrame(shape.vase, width, depth, height, vaseDraftBuild(shape.id));
   const key = vaseSettingsKey([width, depth, height, settings]);
@@ -396,8 +400,11 @@ export function createVaseGeometry(shape: { id?: string; width: number; depth: n
  * frame's larger side: a hexagon is a little narrower across its flats than across its corners.
  */
 export function vaseNaturalFrame(vase: unknown, width: number, depth: number, height: number, draft = false) {
-  const size = Math.max(width, depth);
-  const settings = vaseSettingsInFrame(vase, size, size, height, draft);
+  const safeW = safeVaseExtent(width, DEFAULT_VASE_SIZE.width);
+  const safeD = safeVaseExtent(depth, DEFAULT_VASE_SIZE.depth);
+  const safeH = safeVaseExtent(height, DEFAULT_VASE_SIZE.height);
+  const size = Math.max(safeW, safeD);
+  const settings = vaseSettingsInFrame(vase, size, size, safeH, draft);
   const { minX, maxX, minY, maxY } = vaseBox(buildVaseCached(settings));
   const spanX = Math.max(1e-6, maxX - minX);
   const spanY = Math.max(1e-6, maxY - minY);
@@ -573,9 +580,9 @@ export function vaseAssemblyCollisions(shape: { width: number; depth: number; he
 }
 
 function accessoriesOf(shape: { width: number; depth: number; height: number; vase?: unknown }, assembled: boolean, collide = false): { accessories: VaseAccessory[]; collisions: VaseCollision[]; raise: number } {
-  const width = Math.max(0.1, shape.width);
-  const depth = Math.max(0.1, shape.depth);
-  const height = Math.max(0.1, shape.height);
+  const width = safeVaseExtent(shape.width, DEFAULT_VASE_SIZE.width);
+  const depth = safeVaseExtent(shape.depth, DEFAULT_VASE_SIZE.depth);
+  const height = safeVaseExtent(shape.height, DEFAULT_VASE_SIZE.height);
   const settings = vaseSettingsInFrame(shape.vase, width, depth, height);
   const { parts, lift } = buildParts(settings);
   const own = parts.filter((part) => !part.merge);
@@ -625,9 +632,9 @@ function accessoriesOf(shape: { width: number; depth: number; height: number; va
  * table itself.
  */
 export function vaseAssemblyRaise(shape: { width: number; depth: number; height: number; vase?: unknown }) {
-  const width = Math.max(0.1, shape.width);
-  const depth = Math.max(0.1, shape.depth);
-  const height = Math.max(0.1, shape.height);
+  const width = safeVaseExtent(shape.width, DEFAULT_VASE_SIZE.width);
+  const depth = safeVaseExtent(shape.depth, DEFAULT_VASE_SIZE.depth);
+  const height = safeVaseExtent(shape.height, DEFAULT_VASE_SIZE.height);
   const settings = vaseSettingsInFrame(shape.vase, width, depth, height);
   const { lift } = buildParts(settings);
   const { map } = fittedVaseMesh(shape);

@@ -147,8 +147,10 @@ export type ScrewHoleGeometryOptions = {
  * the slot runs along the width (x), else along the depth (z).
  */
 export function screwHoleSlotMeasures(width: number, depth: number) {
-  const head = Math.max(0.01, Math.min(width, depth));
-  return { head, length: Math.abs(width - depth), alongX: width >= depth };
+  const safeW = Number.isFinite(width) ? width : 0.01;
+  const safeD = Number.isFinite(depth) ? depth : 0.01;
+  const head = Math.max(0.01, Math.min(safeW, safeD));
+  return { head, length: Math.abs(safeW - safeD), alongX: safeW >= safeD };
 }
 
 /**
@@ -163,30 +165,33 @@ export function screwHoleProfile(options: Omit<ScrewHoleGeometryOptions, "depth"
 }
 
 function flatScrewHoleProfile(options: Omit<ScrewHoleGeometryOptions, "depth">): ProfilePoint[] {
-  const height = Math.max(0.01, options.height);
+  const height = Math.max(0.01, Number.isFinite(options.height) ? options.height : 0.01);
+  const width = Math.max(0.01, Number.isFinite(options.width) ? options.width : 0.01);
+  const normalized = { ...options, width, height };
   const chamfer = normalizeScrewHoleChamfer(options.screwHoleChamfer, height, options.screwHoleHeadDepth, options.kind);
   if (chamfer > 0) {
     // A chamfered counterbore (Discussion #1632): the rim, the last corner, opens outwards at 45 degrees.
-    const profile = flushScrewHoleProfile(options);
+    const profile = flushScrewHoleProfile(normalized);
     const rim = profile[profile.length - 1];
     return [...profile.slice(0, -1), { r: rim.r, y: rim.y - chamfer }, { r: rim.r + chamfer, y: rim.y }];
   }
   const recess = normalizeScrewHoleRecess(options.screwHoleRecess, height, options.kind);
-  if (recess <= 0) return flushScrewHoleProfile(options);
+  if (recess <= 0) return flushScrewHoleProfile(normalized);
   // A recessed countersink (Discussion #1531): the flush profile in the shorter length, with a straight pocket as wide
   // as the head above it - and on the double countersink below it too.
-  const headRadius = Math.max(0.005, options.width / 2);
+  const headRadius = Math.max(0.005, width / 2);
   if (options.kind === "doubleCountersink") {
-    const inner = flushScrewHoleProfile({ ...options, height: height - 2 * recess }).map(({ r, y }) => ({ r, y: y + recess }));
+    const inner = flushScrewHoleProfile({ ...normalized, height: height - 2 * recess }).map(({ r, y }) => ({ r, y: y + recess }));
     return [{ r: headRadius, y: 0 }, ...inner, { r: headRadius, y: height }];
   }
-  return [...flushScrewHoleProfile({ ...options, height: height - recess }), { r: headRadius, y: height }];
+  return [...flushScrewHoleProfile({ ...normalized, height: height - recess }), { r: headRadius, y: height }];
 }
 
 function flushScrewHoleProfile({ kind, width, height, screwHoleShaft, screwHoleHeadDepth, screwHoleAngle }: Omit<ScrewHoleGeometryOptions, "depth">): ProfilePoint[] {
-  const safeHeight = Math.max(0.01, height);
-  const headRadius = Math.max(0.005, width / 2);
-  const shaftRadius = normalizeScrewHoleShaft(screwHoleShaft, width) / 2;
+  const safeHeight = Math.max(0.01, Number.isFinite(height) ? height : 0.01);
+  const safeWidth = Math.max(0.01, Number.isFinite(width) ? width : 0.01);
+  const headRadius = Math.max(0.005, safeWidth / 2);
+  const shaftRadius = normalizeScrewHoleShaft(screwHoleShaft, safeWidth) / 2;
   if (kind === "counterbore") {
     const stepY = safeHeight - normalizeScrewHoleHeadDepth(screwHoleHeadDepth, safeHeight);
     return [
@@ -238,9 +243,11 @@ export function createScrewHoleGeometry(options: ScrewHoleGeometryOptions): THRE
   const tip = outline[0].r <= 0 ? outline[0] : null;
   const profile = tip ? outline.slice(1) : outline;
   const rings = profile.length;
-  const segments = Math.max(3, Math.round(options.sides ?? DEFAULT_SEGMENTS));
+  const segments = Math.max(3, Math.round(typeof options.sides === "number" && Number.isFinite(options.sides) ? options.sides : DEFAULT_SEGMENTS));
   // Width and depth may differ: the round body is stretched along z.
-  const stretch = slot ? 1 : Math.max(0.01, options.depth) / Math.max(0.01, options.width);
+  const safeW = Math.max(0.01, Number.isFinite(options.width) ? options.width : 0.01);
+  const safeD = Math.max(0.01, Number.isFinite(options.depth) ? options.depth : safeW);
+  const stretch = slot ? 1 : safeD / safeW;
   // Each ring, counter-clockwise from above as the angle grows. A slot's ring is its two half circles, each with both
   // of its ends, so the quads between them are the straight walls along the slot.
   const half = Math.max(2, Math.ceil(segments / 2));

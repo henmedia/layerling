@@ -18,7 +18,9 @@ export function polygonCorners(width: number, depth: number, sides: number | und
   const count = sideCount(sides);
   // A flat side in front (#1787): every corner half a side step further round.
   const offset = polygonFlatAngle(count, flat);
-  const fit = regularPolygonFootprintScale(width, depth, count, offset);
+  const safeW = Number.isFinite(width) ? width : 0.001;
+  const safeD = Number.isFinite(depth) ? depth : 0.001;
+  const fit = regularPolygonFootprintScale(safeW, safeD, count, offset);
   return Array.from({ length: count }, (_, i) => {
     const angle = (i / count) * Math.PI * 2 + offset;
     return { x: fit.offsetX + fit.x * Math.sin(angle), y: fit.offsetZ + fit.z * Math.cos(angle) };
@@ -91,7 +93,8 @@ export function roundedPolygonOutline(width: number, depth: number, sides: numbe
 
 /** The polygon with rounded corners, from 0 to `height`, in millimetres. */
 export function createRoundedPolygonGeometry(width: number, height: number, depth: number, sides: number | undefined, radius: number, flat = false) {
-  return extrudeOutlineGeometry([roundedPolygonOutline(width, depth, sides, radius, flat)], height);
+  const safeHeight = Number.isFinite(height) ? height : 0.01;
+  return extrudeOutlineGeometry([roundedPolygonOutline(width, depth, sides, radius, flat)], safeHeight);
 }
 
 /**

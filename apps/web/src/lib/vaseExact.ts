@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { DRAW_PROFILE, PROFILES, floorLayout, profileSpline } from "@/lib/vase/vase-geometry.mjs";
 import type { CadModifierProfileLoop, CadModifierProfileSegment } from "@/lib/cadModifierTypes";
-import { vaseSettingsInFrame, type VaseSettings } from "@/lib/vaseSettings";
+import { DEFAULT_VASE_SIZE, vaseSettingsInFrame, type VaseSettings } from "@/lib/vaseSettings";
 
 /*
  * The vase as an exact body (Discussion #1007): a plain round vase is a surface of revolution, so its half-section
@@ -181,9 +181,9 @@ function hermitePiece(radiusAt: (z: number) => number, z0: number, z1: number) {
  * section does not come out as the core builds it.
  */
 export function vaseExactSection(shape: { width: number; depth: number; height: number; vase?: unknown }): { loop: CadModifierProfileLoop; height: number; local: THREE.Matrix4 } | null {
-  const width = Math.max(0.1, shape.width);
-  const depth = Math.max(0.1, shape.depth);
-  const height = Math.max(0.1, shape.height);
+  const width = Math.max(0.1, Number.isFinite(shape.width) ? shape.width : DEFAULT_VASE_SIZE.width);
+  const depth = Math.max(0.1, Number.isFinite(shape.depth) ? shape.depth : DEFAULT_VASE_SIZE.depth);
+  const height = Math.max(0.1, Number.isFinite(shape.height) ? shape.height : DEFAULT_VASE_SIZE.height);
   const vase = vaseSettingsInFrame(shape.vase, width, depth, height);
   if (vaseExactBlocker(vase)) return null;
   const layout = floorLayout(vase);

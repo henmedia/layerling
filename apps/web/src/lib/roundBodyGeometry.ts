@@ -89,11 +89,12 @@ export function createBooleanHalfSphereGeometry(width: number, height: number, d
  * The normals are the surface's own, so the dome shades smooth.
  */
 export function createParaboloidGeometry(width: number, height: number, depth: number, steps = 32) {
-  const lon = Math.max(8, Math.round(steps) * 2);
-  const lat = Math.max(6, Math.round(steps));
-  const rx = Math.max(0.001, width / 2);
-  const rz = Math.max(0.001, depth / 2);
-  const safeHeight = Math.max(0.001, height);
+  const safeSteps = Number.isFinite(steps) ? steps : 32;
+  const lon = Math.max(8, Math.round(safeSteps) * 2);
+  const lat = Math.max(6, Math.round(safeSteps));
+  const rx = Math.max(0.001, (Number.isFinite(width) ? width : 0.002) / 2);
+  const rz = Math.max(0.001, (Number.isFinite(depth) ? depth : 0.002) / 2);
+  const safeHeight = Math.max(0.001, Number.isFinite(height) ? height : 0.001);
   const positions: number[] = [];
   const normals: number[] = [];
   const point = (latIndex: number, lonIndex: number): Vec3 => {

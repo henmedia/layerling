@@ -1553,22 +1553,25 @@ function skadisPartPlan(options: SkadisGeometryOptions) {
   const part = normalizeSkadisPart(options.skadisPart);
   const wall = normalizeSkadisWall(options.skadisWall);
   const minimum = skadisMinimumSize(part, wall);
+  const rawWidth = Number.isFinite(options.width) ? options.width : minimum.width;
+  const rawHeight = Number.isFinite(options.height) ? options.height : minimum.height;
+  const rawDepth = typeof options.depth === "number" && Number.isFinite(options.depth) ? options.depth : 0;
   // The peg and the openGrid parts have their own sizes; the slot back grows from its least.
-  const fixed = skadisFixedSize({ skadisPart: part, width: options.width, height: options.height, depth: options.depth });
-  const width = fixed ? fixed.width : Math.max(minimum.width, options.width);
-  const height = fixed ? fixed.height : Math.max(minimum.height, options.height);
+  const fixed = skadisFixedSize({ skadisPart: part, width: rawWidth, height: rawHeight, depth: rawDepth });
+  const width = fixed ? fixed.width : Math.max(minimum.width, rawWidth);
+  const height = fixed ? fixed.height : Math.max(minimum.height, rawHeight);
   const gap = normalizeSkadisClearance(options.skadisClearance);
   const floor = Math.min(normalizeSkadisFloor(options.skadisFloor, part), Math.max(0, height - 1));
   const corner = normalizeSkadisCornerRadius(options.skadisCornerRadius);
-  const holder = skadisHolderDepth(options.depth ?? 0, gap);
+  const holder = skadisHolderDepth(rawDepth, gap);
   // The board is as deep as it is built, the board and the bosses behind it: without screw holes (no bosses) or past
   // the bosses' greatest length its depth was the box's, and the board stood off its middle, turning and mirroring
   // round the wrong point (Antigravity round 34). With screw holes inside the bosses' reach it is the same as before.
-  const depth = part === "board" ? normalizeSkadisBoard(options.skadisBoard) + skadisSpacer({ depth: Math.max(normalizeSkadisBoard(options.skadisBoard), options.depth ?? 0), skadisBoard: options.skadisBoard, skadisScrewHoles: options.skadisScrewHoles })
-    : part === "joiner" ? Math.max(normalizeSkadisBoard(options.skadisBoard) + MIN_SKADIS_JOINER_PLATE, options.depth ?? 0)
-    : part === "edgeJoiner" ? skadisEdgeJoinerDepth(skadisEdgeJoinerPlate(options.depth ?? 0, options.skadisBoard, gap), options.skadisBoard, gap)
-    : part === "label" ? Math.max(MIN_SKADIS_LABEL, options.depth ?? 0)
-      : part === "rail" ? normalizeSkadisRailDepth(options.depth)
+  const depth = part === "board" ? normalizeSkadisBoard(options.skadisBoard) + skadisSpacer({ depth: Math.max(normalizeSkadisBoard(options.skadisBoard), rawDepth), skadisBoard: options.skadisBoard, skadisScrewHoles: options.skadisScrewHoles })
+    : part === "joiner" ? Math.max(normalizeSkadisBoard(options.skadisBoard) + MIN_SKADIS_JOINER_PLATE, rawDepth)
+    : part === "edgeJoiner" ? skadisEdgeJoinerDepth(skadisEdgeJoinerPlate(rawDepth, options.skadisBoard, gap), options.skadisBoard, gap)
+    : part === "label" ? Math.max(MIN_SKADIS_LABEL, rawDepth)
+      : part === "rail" ? normalizeSkadisRailDepth(rawDepth)
         : fixed ? fixed.depth
           : holder + skadisHookDepth(gap);
   const front = depth / 2;
@@ -1587,7 +1590,8 @@ function skadisPartPlan(options: SkadisGeometryOptions) {
  */
 export function skadisBoxSize(shape: SkadisGeometryOptions): { width: number; height: number; depth: number } {
   const plan = skadisPartPlan(shape);
-  const depth = plan.part === "board" ? Math.max(normalizeSkadisBoard(shape.skadisBoard), shape.depth ?? 0) : plan.depth;
+  const rawDepth = typeof shape.depth === "number" && Number.isFinite(shape.depth) ? shape.depth : 0;
+  const depth = plan.part === "board" ? Math.max(normalizeSkadisBoard(shape.skadisBoard), rawDepth) : plan.depth;
   return { width: plan.width, height: plan.height, depth };
 }
 

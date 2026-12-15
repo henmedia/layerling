@@ -68,7 +68,9 @@ export function tubeProfileIsRegular(profile: BentTubeProfile, width: number, de
 /** Effective across-flats (or outer diameter for round) from the tube's bounding box. */
 export function tubeProfileSize(profile: BentTubeProfile, width: number, depth: number): number {
   const aspect = tubeProfileAspect(profile);
-  return Math.max(0.2, Math.min(width / aspect.width, depth / aspect.depth));
+  const safeW = Number.isFinite(width) ? width : 0.2 * aspect.width;
+  const safeD = Number.isFinite(depth) ? depth : 0.2 * aspect.depth;
+  return Math.max(0.2, Math.min(safeW / aspect.width, safeD / aspect.depth));
 }
 
 /**
@@ -92,7 +94,7 @@ const MIN_TUBE_INNER_RADIUS = 0.1;
  */
 export function tubeProfileWallLimits(profile: BentTubeProfile, innerProfile: BentTubeInnerProfile, size: number, sides = 64) {
   const count = profileQuality(sides);
-  const half = size / 2;
+  const half = (Number.isFinite(size) ? Math.max(0.2, size) : 0.2) / 2;
   const available = profile === "round" && innerProfile !== "round" ? half * Math.cos(Math.PI / count) : half;
   return { min: MIN_BENT_TUBE_WALL, max: Math.max(MIN_BENT_TUBE_WALL, available - MIN_TUBE_INNER_RADIUS) };
 }
@@ -106,18 +108,19 @@ export function tubeProfileRadii(
   sides = 64,
 ): { outer: number; inner: number | null; wall: number } {
   const quality = profileQuality(sides);
-  const limits = tubeProfileWallLimits(profile, innerProfile, size, quality);
-  const clampedWall = Math.min(limits.max, Math.max(limits.min, wall));
+  const safeSize = Number.isFinite(size) ? Math.max(0.2, size) : 0.2;
+  const limits = tubeProfileWallLimits(profile, innerProfile, safeSize, quality);
+  const clampedWall = Math.min(limits.max, Math.max(limits.min, Number.isFinite(wall) ? wall : limits.min));
   const radii = bentTubeProfileRadii({
     profile,
     innerProfile,
-    size,
-    width: size,
+    size: safeSize,
+    width: safeSize,
     wall: clampedWall,
     quality,
     segments: [],
   });
-  return { outer: radii.outer, inner: innerInsideOuter(profile, innerProfile, size, quality, radii.outer, radii.inner), wall: clampedWall };
+  return { outer: radii.outer, inner: innerInsideOuter(profile, innerProfile, safeSize, quality, radii.outer, radii.inner), wall: clampedWall };
 }
 
 /**
@@ -174,10 +177,12 @@ export function tubeProfileWallForInnerSize(
 export function tubeProfileScale(profile: BentTubeProfile, width: number, depth: number): { size: number; scaleX: number; scaleZ: number } {
   const size = tubeProfileSize(profile, width, depth);
   const natural = tubeProfileFootprint(profile, size);
+  const safeW = Number.isFinite(width) && width > 0 ? width : natural.width;
+  const safeD = Number.isFinite(depth) && depth > 0 ? depth : natural.depth;
   return {
     size,
-    scaleX: natural.width > 1e-6 ? width / natural.width : 1,
-    scaleZ: natural.depth > 1e-6 ? depth / natural.depth : 1,
+    scaleX: natural.width > 1e-6 ? safeW / natural.width : 1,
+    scaleZ: natural.depth > 1e-6 ? safeD / natural.depth : 1,
   };
 }
 
@@ -194,7 +199,8 @@ export function createProfiledTubeGeometry(
   profile: BentTubeProfile,
   innerProfile: BentTubeInnerProfile,
 ): THREE.BufferGeometry {
-  const count = Math.max(12, Math.round(sides));
+  const count = profileQuality(sides);
+  const safeHeight = Math.max(0.01, Number.isFinite(height) ? height : 0.01);
   const { size, scaleX, scaleZ } = tubeProfileScale(profile, width, depth);
   const radii = tubeProfileRadii(profile, innerProfile, size, wall, count);
   const outer: Array<[number, number]> = profilePoints(profile, radii.outer, count).map(([x, z]) => [x * scaleX, z * scaleZ]);
@@ -210,11 +216,11 @@ export function createProfiledTubeGeometry(
   // Ring layout: outer bottom (0..outerCount-1), outer top (outerCount..2*outerCount-1),
   // then inner bottom & inner top if hollow.
   for (const [x, z] of outer) positions.push(x, 0, z);
-  for (const [x, z] of outer) positions.push(x, height, z);
+  for (const [x, z] of outer) positions.push(x, safeHeight, z);
   const innerBase = outerCount * 2;
   if (inner) {
     for (const [x, z] of inner) positions.push(x, 0, z);
-    for (const [x, z] of inner) positions.push(x, height, z);
+    for (const [x, z] of inner) positions.push(x, safeHeight, z);
   }
 
   for (let i = 0; i < outerCount; i += 1) {

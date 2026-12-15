@@ -555,17 +555,17 @@ export function normalizeParams(input = {}) {
       p[key] = String(value)
     }
   }
-  p.drawPoints = normalizeDrawPoints(input.drawPoints)
-  p.profilePoints = normalizeProfilePoints(input.profilePoints)
-  p.twistPoints = normalizeTwistPoints(input.twistPoints)
-  p.leafPoints = normalizeLeafPoints(input.leafPoints)
+  p.drawPoints = normalizeDrawPoints(input?.drawPoints)
+  p.profilePoints = normalizeProfilePoints(input?.profilePoints)
+  p.twistPoints = normalizeTwistPoints(input?.twistPoints)
+  p.leafPoints = normalizeLeafPoints(input?.leafPoints)
   // Settings saved before the holes could be set in detail (Discussion #2402) keep the holes where they were: the
   // middle one as large as the others, the ring turned by 0.4 rad as it always was.
   if (input && typeof input === 'object' && input.drainHoles !== undefined) {
     if (input.drainCenterDiameter === undefined) p.drainCenterDiameter = p.drainDiameter
     if (input.drainStartAngle === undefined) p.drainStartAngle = OLD_DRAIN_START_ANGLE
   }
-  p.patternImage = normalizeOwnPicture(input.patternImage)
+  p.patternImage = normalizeOwnPicture(input?.patternImage)
   for (const [key, [min, max]] of Object.entries(LIMITS)) p[key] = clamp(p[key], min, max)
   p.ribCount = Math.round(p.ribCount)
   for (const key of ['polySides', 'section2Sides', 'section2Waves', 'sectionWaves', 'drawRepeat', 'stripeCount', 'lowpolyAround', 'lowpolyRows', 'voronoiSeed', 'lowpolySeed', 'drainHoles', 'rubberFeet', 'legCount', 'cutoutSeed', 'reinforceCount', 'patternCount', 'patternGroup', 'lampSpokes', 'lampBaseRibs']) p[key] = Math.round(p[key])
