@@ -6,7 +6,7 @@ import { LANGUAGES, LANGUAGE_NAMES, setLanguage, t } from "@/lib/i18n";
 import { visibleLanguages, writeLanguageList } from "@/lib/languageList";
 import { useLanguage } from "@/lib/useLanguage";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
-import { modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { newerModalHoldsKeys, topModalDialog } from "@/lib/editorKeyTargets";
 import { moveMenuFocus } from "@/lib/menuKeys";
 
 /**
@@ -46,13 +46,15 @@ export function LanguageSwitch() {
 
   useEffect(() => {
     if (!isOpen) return;
+    // A list opened over a dialog (the editor's settings leave the title row free) is on top of it; one that opens later is not.
+    const below = topModalDialog();
     const handlePointerDown = (event: PointerEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) setIsOpen(false);
     };
     // Ahead of the editor (capture), which would otherwise take the selection away with the same key; the focus goes
     // back to the button when it was in the list (Antigravity, round 21).
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event) || newerModalHoldsKeys(below)) return;
       event.preventDefault();
       markEscapeHandled(event);
       if (containerRef.current?.contains(document.activeElement)) buttonRef.current?.focus();
