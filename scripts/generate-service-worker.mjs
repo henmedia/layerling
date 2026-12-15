@@ -238,19 +238,19 @@ async function storedPage(path) {
 
 async function fromNetworkOrStoredPage(request) {
   const url = new URL(request.url);
+  const fresh = fetch(request).catch(() => null);
   let timer;
   const timeout = new Promise((resolve) => {
     timer = setTimeout(() => resolve(null), NAVIGATION_TIMEOUT_MS);
   });
-  let response = null;
   try {
-    response = await Promise.race([fetch(request).catch(() => null), timeout]);
+    const response = await Promise.race([fresh, timeout]);
     if (response && response.status < 500) return response;
   } finally {
     clearTimeout(timer);
   }
   const stored = await storedPage(url.pathname);
-  return stored || response || fetch(request);
+  return stored || (await fresh) || fetch(request);
 }
 
 // Files whose name changes with their content never go stale.
