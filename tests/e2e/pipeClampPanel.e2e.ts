@@ -88,7 +88,7 @@ describe("the pipe clamp in the settings panel", () => {
 
   it("says so when the wall is too thin for slots, and has no slots for a clamp for two pipes", () => {
     const thin = mount({ pipeClampSlots: true, pipeClampWall: 1.2 });
-    expect(thin.textContent).toContain("The wall is too thin for slots: they need a wall of at least 1.6 mm.");
+    expect(thin.textContent).toContain("The wall is too thin for slots: they need a wall of at least 1.7 mm.");
     expect(thin.textContent).not.toContain("Slot width");
     const double = mount({ pipeClampSlots: true, pipeClampDiameter2: 20 });
     expect(double.textContent).not.toContain("Flexible slots");

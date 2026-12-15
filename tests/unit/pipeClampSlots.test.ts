@@ -45,8 +45,12 @@ describe("pipe clamp flexible slots: the plan", () => {
     expect(pipeClampPlan({}).slots).toBeNull();
     const slotted = pipeClampPlan({ ...SLOTTED, pipeClampSlotWidth: 2, pipeClampSlotPitch: 5, pipeClampSlotDepth: 3 });
     expect(slotted.slots).toEqual({ width: 2, pitch: 5, depth: 3 });
-    // The outer band is never cut: wall 5 leaves at most 5 - 1.2.
-    expect(pipeClampPlan({ ...SLOTTED, pipeClampSlotDepth: 10 }).slots!.depth).toBeCloseTo(5 - PIPE_CLAMP_SLOT_MIN_BAND, 6);
+    // The outer band is never cut, not even by the corners of a wide slot's flat bottom (Antigravity round 1).
+    for (const [diameter, wall, width] of [[60, 5, 1.5], [15, 1.6, 6], [12, 1.6, 4.88], [200, 20, 6]] as const) {
+      const plan = pipeClampPlan({ pipeClampDiameter: diameter, pipeClampPlay: 0, pipeClampWall: wall, pipeClampSlots: true, pipeClampSlotWidth: width, pipeClampSlotDepth: 30 });
+      if (!plan.slots) continue;
+      expect(plan.rOut - Math.hypot(plan.rIn + plan.slots.depth, plan.slots.width / 2)).toBeGreaterThanOrEqual(PIPE_CLAMP_SLOT_MIN_BAND - 1e-9);
+    }
     // Two slots never touch: the pitch is at least the width plus a finger.
     expect(pipeClampPlan({ ...SLOTTED, pipeClampSlotWidth: 3, pipeClampSlotPitch: 2 }).slots!.pitch).toBeGreaterThanOrEqual(4);
     // Nonsense falls back to the defaults.
@@ -55,7 +59,8 @@ describe("pipe clamp flexible slots: the plan", () => {
 
   it("is off for a wall too thin for an outer band and for a clamp for two pipes", () => {
     expect(pipeClampPlan({ ...SLOTTED, pipeClampWall: 1.2 }).slots).toBeNull();
-    expect(pipeClampPlan({ ...SLOTTED, pipeClampWall: 1.6 }).slots).not.toBeNull();
+    expect(pipeClampPlan({ ...SLOTTED, pipeClampWall: 1.7 }).slots).not.toBeNull();
+    expect(pipeClampPlan({ ...SLOTTED, pipeClampWall: 1.2 }).slotMinWall).toBe(1.7);
     expect(pipeClampPlan({ ...SLOTTED, pipeClampDiameter2: 30 }).slots).toBeNull();
     // The box does not change: the slots only take material out of the wall.
     const plain = pipeClampPlan({ ...SLOTTED, pipeClampSlots: false });

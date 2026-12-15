@@ -264,6 +264,10 @@ export type PipeClampPlan = {
    * a wall too thin to leave an outer band. The measures are the asked ones brought within what the wall allows.
    */
   slots: { width: number; pitch: number; depth: number } | null;
+  /** The deepest a slot of the asked width may go (can be below the least depth, then there are none), in mm. */
+  slotDepthLimit: number;
+  /** The thinnest wall that takes the shallowest slot of the asked width, in mm. */
+  slotMinWall: number;
   /** Depth of the head counterbore (0 when sinkHead is off). */
   headDepth: number;
   /** Depth of the hex nut pocket (0 when nutPocket is off). */
@@ -346,9 +350,13 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
     : Math.min(askedGap, Math.max(MIN_PIPE_CLAMP_GAP, Math.min(waistGap, (double ? Math.min(innerDiameter, innerDiameter2) : innerDiameter) - 0.8)));
   const halfGap = gap / 2;
 
-  // Slots need a wall that leaves an outer band behind them, and one ring: a clamp for two pipes has none.
-  const slotDepthLimit = Math.min(MAX_PIPE_CLAMP_SLOT_DEPTH, wall - PIPE_CLAMP_SLOT_MIN_BAND);
+  // Slots need a wall that leaves an outer band behind them, and one ring: a clamp for two pipes has none. A slot's flat
+  // bottom has corners further out than its middle, so the band is kept from the corners: sqrt((rIn + depth)^2 + (width / 2)^2).
   const slotWidth = Math.min(normalizePipeClampSlotWidth(fields.pipeClampSlotWidth), rIn * 0.8);
+  const cornerReach = (depth: number) => Math.sqrt((rIn + depth) ** 2 + (slotWidth / 2) ** 2);
+  const slotDepthLimit = Math.min(MAX_PIPE_CLAMP_SLOT_DEPTH, Math.sqrt(Math.max(0, (rOut - PIPE_CLAMP_SLOT_MIN_BAND) ** 2 - (slotWidth / 2) ** 2)) - rIn);
+  // The thinnest wall that takes the shallowest slot of this width, rounded up to a tenth of a millimetre.
+  const slotMinWall = Math.ceil((cornerReach(MIN_PIPE_CLAMP_SLOT_DEPTH) - rIn + PIPE_CLAMP_SLOT_MIN_BAND) * 10 - 1e-9) / 10;
   const slots = normalizePipeClampSlots(fields.pipeClampSlots) && !double && slotDepthLimit >= MIN_PIPE_CLAMP_SLOT_DEPTH && slotWidth >= MIN_PIPE_CLAMP_SLOT_WIDTH
     ? {
         width: slotWidth,
@@ -434,6 +442,8 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
     parts,
     singleEar,
     slots,
+    slotDepthLimit,
+    slotMinWall,
     headDepth,
     nutDepth,
     earThickness,
