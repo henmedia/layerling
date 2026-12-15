@@ -166,6 +166,44 @@ function asciiSolidOffset(bytes: Uint8Array): { offset: number; uppercase: boole
   return { offset, uppercase };
 }
 
+/** The words STLLoader looks for, in lower case only. */
+const STL_KEYWORDS = ["solid", "endsolid", "facet", "endfacet", "normal", "vertex"].map((word) => Array.from(word, (letter) => letter.charCodeAt(0)));
+
+const isStlLetter = (byte: number) => (byte >= 65 && byte <= 90) || (byte >= 97 && byte <= 122);
+
+/**
+ * Whether one of STLLoader's keywords is written with a capital in it ("FACET", "Vertex"), from `from` on. Only the
+ * words round a capital are looked at, so a file in lower case costs one comparison a byte.
+ */
+function hasUppercaseStlKeyword(bytes: Uint8Array, from: number) {
+  for (let at = from; at < bytes.length; at += 1) {
+    if (bytes[at] < 65 || bytes[at] > 90) continue;
+    let start = at;
+    while (start > from && isStlLetter(bytes[start - 1])) start -= 1;
+    let end = at + 1;
+    while (end < bytes.length && isStlLetter(bytes[end])) end += 1;
+    const length = end - start;
+    // The keywords are five, six or eight letters long: most capitals are an exponent's E, a word of one letter.
+    if (length === 5 || length === 6 || length === 8) for (const word of STL_KEYWORDS) {
+      if (word.length !== length) continue;
+      let same = true;
+      for (let index = 0; index < length && same; index += 1) same = (bytes[start + index] | 0x20) === word[index];
+      if (same) return true;
+    }
+    at = end - 1;
+  }
+  return false;
+}
+
+/** The file from `offset` on with A to Z lowered, as a buffer of its own: what toLowerCase does to the keywords. */
+function lowercasedAsciiBytes(bytes: Uint8Array, offset: number) {
+  const lowered = bytes.slice(offset);
+  for (let index = 0; index < lowered.length; index += 1) {
+    if (lowered[index] >= 65 && lowered[index] <= 90) lowered[index] += 32;
+  }
+  return lowered.buffer;
+}
+
 /**
  * Reads a binary STL directly into the single Float32 position list, avoiding STLLoader's throwaway
  * normals/colors/geometry buffers and rejecting truncated or corrupt face counts before allocating.
@@ -211,9 +249,15 @@ export function importedShapeFromStl(fileName: string, buffer: ArrayBuffer, opti
     if (buffer.byteLength < STL_BINARY_HEADER_BYTES) {
       throw new Error("STL geometry is empty");
     }
-    const solid = asciiSolidOffset(new Uint8Array(buffer));
-    const asciiText = new TextDecoder("utf-8").decode(new Uint8Array(buffer, solid?.offset ?? 0));
-    const asciiInput = solid?.uppercase || /[A-Z]/.test(asciiText) ? asciiText.toLowerCase() : asciiText;
+    const bytes = new Uint8Array(buffer);
+    const solid = asciiSolidOffset(bytes);
+    const offset = solid?.offset ?? 0;
+    // Bytes, not a text: STLLoader turns a text back into a byte list of its length before it decodes it again. Only a
+    // file whose keywords are not all lower case is lowered (in one byte copy): a capital in a name ("solid Part1") or
+    // an exponent ("1.5E+01") needs nothing, and lowering every such file cost two copies of it more.
+    const asciiInput = solid?.uppercase || hasUppercaseStlKeyword(bytes, offset)
+      ? lowercasedAsciiBytes(bytes, offset)
+      : offset > 0 ? buffer.slice(offset) : buffer;
     const rawGeometry = stlLoader.parse(asciiInput);
     // Only read: the loader's own geometry, not a copy of it.
     const geometry = rawGeometry.index ? rawGeometry.toNonIndexed() : rawGeometry;
