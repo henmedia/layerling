@@ -86,7 +86,7 @@ export function arrayFitShift(piece: ArraySpan, body: ArraySpan, gap: number) {
 export const ARRAY_AUTO_GROUP_ABOVE = 5;
 
 /** Whether creating the pattern also groups its pieces: the person's choice, or by count while there is none. */
-export function arrayGroupsCopies(settings: Pick<ArraySettings, "count" | "groupCopies"> & Partial<Pick<ArraySettings, "mode" | "rows">>) {
+export function arrayGroupsCopies(settings: Pick<ArraySettings, "count" | "groupCopies"> & Partial<Pick<ArraySettings, "mode" | "rows" | "layers">>) {
   return settings.groupCopies ?? arrayPieceCount(settings) > ARRAY_AUTO_GROUP_ABOVE;
 }
 

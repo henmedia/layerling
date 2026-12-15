@@ -80,15 +80,18 @@ export function ArrayPanel({
   // Layers one above the other for a grid and a circle (#2740): as many as the pattern's piece limit leaves room for.
   const perLayer = grid ? grid.columns * grid.rows : clampArrayCount(settings.count);
   const layers = arrayLayerCount(settings);
+  // Over half the limit in one layer, a second does not fit: the slider is off (Antigravity round 1).
+  const maxLayers = Math.max(1, Math.floor(ARRAY_MAX_COUNT / perLayer));
   const layerSliders = (
     <>
       <EdgeModifierSlider
         label={t("array.layers")}
         value={layers}
         min={1}
-        max={Math.max(2, Math.floor(ARRAY_MAX_COUNT / perLayer))}
+        max={maxLayers}
         step={1}
         workspace={workspace}
+        disabled={maxLayers < 2}
         onChange={(value) => onChange({ layers: Math.round(value) })}
       />
       {layers > 1 ? (
