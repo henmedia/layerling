@@ -180,7 +180,21 @@ export function ViewScrollbars({ threeRef }: { threeRef: MutableRefObject<ThreeS
     if (repeat.current.interval !== null) window.clearInterval(repeat.current.interval);
     repeat.current = { timer: null, interval: null };
   };
-  useEffect(() => stopRepeat, []);
+  useEffect(() => {
+    const clearOnBlur = () => {
+      stopRepeat();
+      if (drag.current) {
+        drag.current = null;
+        trackX.current?.classList.remove("dragging");
+        trackY.current?.classList.remove("dragging");
+      }
+    };
+    window.addEventListener("blur", clearOnBlur);
+    return () => {
+      window.removeEventListener("blur", clearOnBlur);
+      stopRepeat();
+    };
+  }, []);
 
   /** Slides the view along a bar by a part of what it shows: positive goes right, or down. */
   const step = (axis: Axis, fraction: number) => {

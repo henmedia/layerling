@@ -1481,6 +1481,7 @@ export function TapeOverlay({
             onPointerMove={(event) => onPointPointerMove(event, point.id)}
             onPointerUp={(event) => onPointPointerUp(event, point.id)}
             onPointerCancel={(event) => onPointPointerUp(event, point.id)}
+            onLostPointerCapture={(event) => onPointPointerUp(event, point.id)}
             onPointerEnter={() => setHoveredPointId(point.id)}
             onPointerLeave={() => setHoveredPointId((current) => (current === point.id ? null : current))}
           />
@@ -1750,6 +1751,7 @@ export function RulerDimensionOverlay({
               onPointerMove={onHandlePointerMove}
               onPointerUp={onHandlePointerUp}
               onPointerCancel={onHandlePointerUp}
+              onLostPointerCapture={onHandlePointerUp}
             >
               <Plus size={12} strokeWidth={3} aria-hidden="true" />
             </button>
@@ -2325,6 +2327,7 @@ export function CornerRulerToolOverlay({
                 onPointerMove={(event) => onHandlePointerMove(event, item.id)}
                 onPointerUp={(event) => onHandlePointerUp(event, item.id)}
                 onPointerCancel={(event) => onHandlePointerUp(event, item.id)}
+                onLostPointerCapture={(event) => onHandlePointerUp(event, item.id)}
               />
             ) : null}
             {(["x", "z", "elevation"] as const).filter((arm) => item.ends[arm].grip).map((arm) => (
@@ -2340,6 +2343,7 @@ export function CornerRulerToolOverlay({
                 onPointerMove={(event) => onArmEndPointerMove(event, item.id, arm)}
                 onPointerUp={(event) => onArmEndPointerUp(event, item.id, arm)}
                 onPointerCancel={(event) => onArmEndPointerUp(event, item.id, arm)}
+                onLostPointerCapture={(event) => onArmEndPointerUp(event, item.id, arm)}
               >
                 <title>{t("ruler.armEnd", { length: item.ends[arm].text })}</title>
               </circle>

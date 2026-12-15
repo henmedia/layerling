@@ -2568,6 +2568,8 @@ export function WorkplaneViewport({
     handleSectionOffsetChange(sign * displayToMillimeters(next, display));
   });
   const sectionFineDraggingRef = useRef(false);
+  const sectionFineCleanupRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => { sectionFineCleanupRef.current?.(); sectionFineCleanupRef.current = null; }, []);
   const hostRef = useRef<HTMLDivElement | null>(null);
   // Ctrl+Shift+V pastes where the pointer stands over the view (Discussion #2203).
   useEffect(() => {
@@ -7307,8 +7309,8 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (state && Math.abs(distance) >= 0.01) {
       const target = pointAlongRuler(rulerPose, drag.baseAlong + distance);
-      const preview = projectToScreen(new THREE.Vector3(target.x, drag.planeY, target.z), state);
-      setRulerDuplicatePreview({ x: preview.x, y: preview.y, label: formatMeasure(Math.abs(distance), workspaceRef.current.accuracy) });
+      const preview = projectToScreenInFront(new THREE.Vector3(target.x, drag.planeY, target.z), state);
+      setRulerDuplicatePreview(preview ? { x: preview.x, y: preview.y, label: formatMeasure(Math.abs(distance), workspaceRef.current.accuracy) } : null);
     }
   }, [toPlanePointAtY]);
 
@@ -7320,7 +7322,7 @@ export function WorkplaneViewport({
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    if (event.type === "pointercancel") return;
+    if (event.type === "pointercancel" || event.type === "lostpointercapture") return;
     const ruler = shapesRef.current.find((entry) => entry.id === drag.rulerId);
     const point = ruler ? toPlanePointAtY(event.clientX, event.clientY, drag.planeY) : null;
     if (!ruler || !point) return;
@@ -8373,7 +8375,7 @@ export function WorkplaneViewport({
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    if (event.type === "pointercancel" || drag.moved) return;
+    if (event.type === "pointercancel" || event.type === "lostpointercapture" || drag.moved) return;
     storeCornerRulerModel(cornerRulerModelRef.current.map((ruler) => ruler.id === id ? { ...ruler, frame: rotateCornerRulerFrame(ruler.frame) } : ruler));
   }, [storeCornerRulerModel]);
 
@@ -8399,6 +8401,8 @@ export function WorkplaneViewport({
       const state = threeRef.current;
       if (!state) return;
       const rect = state.renderer.domElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      state.camera.updateMatrixWorld();
       const ndc = new THREE.Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
       const ray = new THREE.Raycaster();
       setPickRayFromCamera(ray, ndc, state.camera);
@@ -8555,6 +8559,12 @@ export function WorkplaneViewport({
       noteDragRef.current = null;
       cornerRulerDragRef.current = null;
       cornerRulerArmDragRef.current = null;
+      if (sectionFineDraggingRef.current) {
+        sectionFineCleanupRef.current?.();
+        sectionFineCleanupRef.current = null;
+        sectionFineDraggingRef.current = false;
+        setSectionFineAnchor(sectionSettingsRef.current.offset);
+      }
     };
     const onVisibility = () => {
       if (document.visibilityState !== "visible") clearTouches();
@@ -11229,6 +11239,8 @@ export function WorkplaneViewport({
                 const sign = sectionSettings.axis === "z" ? -1 : 1;
                 const shown = Math.round(millimetersToDisplay(sign * sectionSettings.offset, workspace) * 1000) / 1000 || 0;
                 const finishFine = () => {
+                  sectionFineCleanupRef.current?.();
+                  sectionFineCleanupRef.current = null;
                   sectionFineDraggingRef.current = false;
                   setSectionFineAnchor(sectionSettingsRef.current.offset);
                 };
@@ -11323,8 +11335,21 @@ export function WorkplaneViewport({
                         max={fine.span}
                         step={fine.step}
                         value={Math.max(-fine.span, Math.min(fine.span, sign * (sectionSettings.offset - sectionFineAnchor)))}
-                        onPointerDown={() => { sectionFineDraggingRef.current = true; }}
+                        onPointerDown={() => {
+                          sectionFineCleanupRef.current?.();
+                          sectionFineDraggingRef.current = true;
+                          const onEnd = () => {
+                            if (sectionFineDraggingRef.current) finishFine();
+                          };
+                          window.addEventListener("pointerup", onEnd, true);
+                          window.addEventListener("pointercancel", onEnd, true);
+                          sectionFineCleanupRef.current = () => {
+                            window.removeEventListener("pointerup", onEnd, true);
+                            window.removeEventListener("pointercancel", onEnd, true);
+                          };
+                        }}
                         onPointerUp={finishFine}
+                        onPointerCancel={finishFine}
                         onBlur={finishFine}
                         onKeyDown={() => { sectionFineDraggingRef.current = true; }}
                         onKeyUp={finishFine}
