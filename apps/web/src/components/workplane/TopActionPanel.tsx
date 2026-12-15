@@ -315,7 +315,12 @@ export function TopActionPanel({
     const timer = window.setTimeout(() => {
       onEstimatePrint(estimateShapes)
         .then((result) => { if (!cancelled) setPrintVolume(result); })
-        .catch(() => { if (!cancelled) setPrintVolume(null); });
+        .catch(() => {
+          if (!cancelled) {
+            setPrintVolume(null);
+            setPrintAsked(false);
+          }
+        });
     }, 200);
     return () => {
       cancelled = true;
@@ -634,7 +639,7 @@ export function TopActionPanel({
                 onChange={(event) => setExportName(event.target.value)}
                 onFocus={(event) => event.currentTarget.select()}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" && (shapeCount > 0 || !exportsBodies) && !stepExporting && !lylExporting && !drawingExporting && !fileExporting) runSelectedExport();
+                  if (event.key === "Enter" && !event.nativeEvent.isComposing && (shapeCount > 0 || !exportsBodies) && !stepExporting && !lylExporting && !drawingExporting && !fileExporting) runSelectedExport();
                 }}
               />
               <span>.{exportFormat === "drawing" ? drawingFormat : exportFormat}</span>
@@ -1075,7 +1080,7 @@ export function TopActionPanel({
             ) : null}
             <div>
               {linkedSlicerFormat && linkedFileName ? (
-                <button className="export-shared-button" type="button" onClick={() => onExport(linkedSlicerFormat, exportName, true)} disabled={shapeCount === 0}>
+                <button className="export-shared-button" type="button" onClick={() => onExport(linkedSlicerFormat, exportName, true)} disabled={shapeCount === 0 || stepExporting || lylExporting || drawingExporting || fileExporting}>
                   <span>{t("export.stlSaveAs")}</span>
                 </button>
               ) : null}
