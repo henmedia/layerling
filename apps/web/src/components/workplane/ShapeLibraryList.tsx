@@ -119,7 +119,7 @@ export function ShapeLibraryList<T extends LibraryShape, C extends { id: string 
           onKeyDown={onSearchKey}
         />
         {query ? (
-          <button type="button" className="shape-library-clear" aria-label={t("library.clearSearch")} title={t("library.clearSearch")} onClick={() => setQuery("")}>
+          <button type="button" className="shape-library-clear" aria-label={t("library.clearSearch")} title={t("library.clearSearch")} onClick={() => { setQuery(""); searchRef.current?.focus(); }}>
             <X aria-hidden="true" />
           </button>
         ) : null}

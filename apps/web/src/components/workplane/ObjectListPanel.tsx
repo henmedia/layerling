@@ -516,15 +516,15 @@ export function ObjectListPanel({
     () => (plateWorkspace ? shapesOnPlate(plateWorkspace, shapes, plateIndex) : shapes),
     [shapes, plateWorkspace, plateIndex],
   );
+  // The shown names follow the interface language, so both search and sorting depend on it.
+  const language = getLanguage();
   const filteredShapes = useMemo(() => {
     if (!query) return plateShapes;
     // A folder found by its name shows all it holds.
     return plateShapes.filter((shape) => showInObjectList(shape, query, searchLabels)
       || Boolean(shape.listFolder && normalizeObjectListQuery(shape.listFolder).includes(query)));
-  }, [plateShapes, query]);
+  }, [plateShapes, query, language]);
 
-  // The shown names follow the interface language, so the language is part of what the sorted list depends on.
-  const language = getLanguage();
   const sortShapes = (list: WorkplaneShape[]) => sortObjectList(list, order, hasOwnShapeName, getShapeDisplayName, language);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- sortShapes reads only order and language besides the list
   const listedShapes = useMemo(() => sortShapes(filteredShapes), [filteredShapes, order, language]);
@@ -1326,7 +1326,7 @@ export function ObjectListPanel({
           onRenameStarted={selectionSets.onRenameStarted}
         />
       ) : null}
-      {!collapsed && shapes.length > 4 ? (
+      {!collapsed && (shapes.length > 4 || Boolean(filterText)) ? (
         <div className="outliner-search-wrap">
           <Search size={14} className="outliner-search-icon" aria-hidden="true" />
           <input
@@ -1336,6 +1336,15 @@ export function ObjectListPanel({
             aria-label={t("outliner.search")}
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                e.stopPropagation();
+                markEscapeHandled(e.nativeEvent);
+                if (filterText) setFilterText("");
+                else e.currentTarget.blur();
+              }
+            }}
           />
           {filterText ? (
             <button
