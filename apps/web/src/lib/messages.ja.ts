@@ -7702,6 +7702,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shell.dividerHeightQuick": "クイック高さ",
   "shell.dividerHeightFlush": "縁まで",
   "shell.dividerHeightFlushHint": "仕切りは縁まで届き、縁と面一になります。",
+  "shell.dividerHeightStackHint": "積み重ねられるボックスでは、仕切りは上のボックスが許す高さまで届きます。つまり、上のボックスの足が終わる縁の{room}下です。",
   "shell.dividerHeightPercent": "{height} = 全高の {percent} %。",
   "shell.dividersUnderShelf": "棚受けがあると、仕切りはその高さで終わり、棚板は仕切りの上にも載ります。",
   "shell.errorGridNeedsTop": "Gridfinity の底は、上だけが開いた中空の形状でのみ使えます。",

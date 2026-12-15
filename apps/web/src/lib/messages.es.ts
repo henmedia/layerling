@@ -7723,6 +7723,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "shell.dividerHeightQuick": "Alturas rápidas",
   "shell.dividerHeightFlush": "Enrasado",
   "shell.dividerHeightFlushHint": "Los separadores llegan hasta el borde, enrasados con él.",
+  "shell.dividerHeightStackHint": "En una caja apilable, los separadores llegan tan alto como permite la caja de encima: {room} bajo el borde, donde termina su pie.",
   "shell.dividerHeightPercent": "{height} = {percent} % de la altura completa.",
   "shell.dividersUnderShelf": "Con un saliente para balda, los separadores acaban a su altura y la balda se apoya también en ellos.",
   "shell.errorGridNeedsTop": "Un fondo Gridfinity requiere un cuerpo vaciado con solo la parte superior abierta.",

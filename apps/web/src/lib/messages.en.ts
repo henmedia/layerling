@@ -7721,6 +7721,7 @@ export const MESSAGES_EN = {
   "shell.dividerHeightQuick": "Quick heights",
   "shell.dividerHeightFlush": "Flush",
   "shell.dividerHeightFlushHint": "The dividers reach the rim, flush with it.",
+  "shell.dividerHeightStackHint": "In a stackable box the dividers reach as high as the box above allows: {room} under the rim, where its foot ends.",
   "shell.dividerHeightPercent": "{height} = {percent} % of the full height.",
   "shell.dividersUnderShelf": "With a shelf ledge the dividers end level with it, so the shelf plate rests on them too.",
   "shell.errorGridNeedsTop": "A Gridfinity floor needs a body hollowed with only its top open.",

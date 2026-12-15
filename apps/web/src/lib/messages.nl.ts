@@ -7721,6 +7721,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shell.dividerHeightQuick": "Snelle hoogtes",
   "shell.dividerHeightFlush": "Gelijk",
   "shell.dividerHeightFlushHint": "De tussenschotten reiken tot de rand, gelijk ermee.",
+  "shell.dividerHeightStackHint": "In een stapelbare doos reiken de tussenschotten zo hoog als de doos erboven toelaat: {room} onder de rand, waar de voet ervan eindigt.",
   "shell.dividerHeightPercent": "{height} = {percent} % van de volle hoogte.",
   "shell.dividersUnderShelf": "Met een plankrand eindigen de tussenschotten op die hoogte, zodat de plank ook op hen rust.",
   "shell.errorGridNeedsTop": "Een Gridfinity-bodem vraagt een uitgehold lichaam waarvan alleen de bovenkant open is.",

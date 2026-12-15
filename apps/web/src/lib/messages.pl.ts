@@ -8109,6 +8109,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.dividerHeightQuick": "Szybkie wysokości",
   "shell.dividerHeightFlush": "Równo",
   "shell.dividerHeightFlushHint": "Przegródki sięgają krawędzi, równo z nią.",
+  "shell.dividerHeightStackHint": "W pudełku do sztaplowania przegródki sięgają tak wysoko, jak pozwala pudełko powyżej: {room} pod krawędzią, gdzie kończy się jego stopka.",
   "shell.dividerHeightPercent": "{height} = {percent} % pełnej wysokości.",
   "shell.dividersUnderShelf": "Z półką oporową przegródki kończą się na jej wysokości, więc półka opiera się też na nich.",
   "shell.errorGridNeedsTop": "Dno Gridfinity wymaga wydrążonej bryły otwartej tylko od góry.",

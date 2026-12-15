@@ -7694,6 +7694,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shell.dividerHeightQuick": "Hurtighøyder",
   "shell.dividerHeightFlush": "Kant i kant",
   "shell.dividerHeightFlushHint": "Skilleveggene når overkanten, kant i kant med den.",
+  "shell.dividerHeightStackHint": "I en stabelbar boks når skilleveggene så høyt som boksen over tillater: {room} under kanten, der foten på den ender.",
   "shell.dividerHeightPercent": "{height} = {percent} % av full høyde.",
   "shell.dividersUnderShelf": "Med en hyllekant slutter skilleveggene i nivå med den, slik at hylleplaten også hviler på dem.",
   "shell.errorGridNeedsTop": "Et Gridfinity-gulv krever et legeme som er hulet ut med bare toppen åpen.",

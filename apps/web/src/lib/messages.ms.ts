@@ -7694,6 +7694,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "shell.dividerHeightQuick": "Ketinggian pantas",
   "shell.dividerHeightFlush": "Sama rata",
   "shell.dividerHeightFlushHint": "Pembahagi mencapai bibir dan sejajar dengannya.",
+  "shell.dividerHeightStackHint": "Dalam kotak boleh susun, pembahagi mencapai setinggi yang dibenarkan oleh kotak di atasnya: {room} di bawah bibir, tempat kakinya berakhir.",
   "shell.dividerHeightPercent": "{height} = {percent} % daripada ketinggian penuh.",
   "shell.dividersUnderShelf": "Jika terdapat pelantar rak, pembahagi berakhir sejajar dengannya supaya plat rak turut disokong oleh pembahagi.",
   "shell.errorGridNeedsTop": "Lantai Gridfinity memerlukan badan yang dikosongkan dengan hanya bahagian atas terbuka.",

@@ -7694,6 +7694,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shell.dividerHeightQuick": "Pikakorkeudet",
   "shell.dividerHeightFlush": "Tasan reunan kanssa",
   "shell.dividerHeightFlushHint": "Väliseinät yltävät yläreunaan asti, tasan sen kanssa.",
+  "shell.dividerHeightStackHint": "Pinottavassa laatikossa väliseinät yltävät niin korkealle kuin päällä oleva laatikko sallii: {room} yläreunan alapuolella, mihin sen jalka päättyy.",
   "shell.dividerHeightPercent": "{height} = {percent} % täydestä korkeudesta.",
   "shell.dividersUnderShelf": "Hyllyolakkeen kanssa väliseinät päättyvät sen tasalle, jotta hyllylevy lepää myös niiden päällä.",
   "shell.errorGridNeedsTop": "Gridfinity-pohja vaatii kappaleen, joka on tehty ontoksi vain yläpuoli avoimena.",

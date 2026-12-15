@@ -7694,6 +7694,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "shell.dividerHeightQuick": "ความสูงด่วน",
   "shell.dividerHeightFlush": "เสมอขอบ",
   "shell.dividerHeightFlushHint": "ฉากกั้นสูงถึงขอบ เสมอกับขอบ",
+  "shell.dividerHeightStackHint": "ในกล่องที่วางซ้อนได้ ฉากกั้นสูงเท่าที่กล่องด้านบนอนุญาต: ต่ำกว่าขอบ {room} ตรงที่ฐานของกล่องนั้นสิ้นสุด",
   "shell.dividerHeightPercent": "{height} = {percent} % ของความสูงเต็ม",
   "shell.dividersUnderShelf": "เมื่อมีแท่นชั้น ฉากกั้นจะสิ้นสุดที่ระดับเดียวกับแท่น แผ่นชั้นจึงวางบนฉากกั้นด้วย",
   "shell.errorGridNeedsTop": "พื้น Gridfinity ต้องใช้ชิ้นงานที่เจาะกลวงโดยเปิดแค่ด้านบน",

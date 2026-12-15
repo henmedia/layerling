@@ -7902,6 +7902,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.dividerHeightQuick": "גבהים מהירים",
   "shell.dividerHeightFlush": "בגובה השפה",
   "shell.dividerHeightFlushHint": "המחיצות מגיעות לשפה, בגובה שלה.",
+  "shell.dividerHeightStackHint": "בקופסה ניתנת לערימה המחיצות מגיעות עד לגובה שהקופסה שמעליה מאפשרת: {room} מתחת לשפה, היכן שהבסיס שלה מסתיים.",
   "shell.dividerHeightPercent": "{height} = {percent}% מהגובה המלא.",
   "shell.dividersUnderShelf": "עם מדף פנימי המחיצות מסתיימות בגובה שלו, כך שלוח המדף נח גם עליהן.",
   "shell.errorGridNeedsTop": "רצפת Gridfinity צריכה גוף חלול שרק החלק העליון שלו פתוח.",

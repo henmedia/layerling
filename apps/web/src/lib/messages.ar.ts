@@ -8303,6 +8303,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.dividerHeightQuick": "ارتفاعات سريعة",
   "shell.dividerHeightFlush": "مستوية",
   "shell.dividerHeightFlushHint": "تصل الفواصل إلى الحافة، مستوية معها.",
+  "shell.dividerHeightStackHint": "في الصندوق القابل للتكديس تصل الفواصل إلى أعلى ما يسمح به الصندوق الذي فوقه: {room} تحت الحافة، حيث ينتهي قدمه.",
   "shell.dividerHeightPercent": "{height} = {percent} % من الارتفاع الكامل.",
   "shell.dividersUnderShelf": "مع حافة الرف تنتهي الفواصل عند مستواها، فيستند لوح الرف عليها أيضًا.",
   "shell.errorGridNeedsTop": "يحتاج قاع Gridfinity إلى جسم مفرّغ مفتوح من الأعلى فقط.",

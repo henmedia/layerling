@@ -7694,6 +7694,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "shell.dividerHeightQuick": "Hızlı yükseklikler",
   "shell.dividerHeightFlush": "Kenarla aynı",
   "shell.dividerHeightFlushHint": "Ara bölmeler kenara kadar uzanır, onunla aynı hizada.",
+  "shell.dividerHeightStackHint": "İstiflenebilir bir kutuda ara bölmeler, üstteki kutunun izin verdiği yüksekliğe kadar uzanır: kenarın {room} altında, onun ayağının bittiği yerde.",
   "shell.dividerHeightPercent": "{height} = tam yüksekliğin %{percent}'i.",
   "shell.dividersUnderShelf": "Raf çıkıntısı varken ara bölmeler onun hizasında biter, raf plakası onların üzerine de oturur.",
   "shell.errorGridNeedsTop": "Gridfinity tabanı için yalnızca üstü açık oyulmuş bir gövde gerekir.",

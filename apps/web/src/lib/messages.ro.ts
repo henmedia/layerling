@@ -7921,6 +7921,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.dividerHeightQuick": "Înălțimi rapide",
   "shell.dividerHeightFlush": "La nivel",
   "shell.dividerHeightFlushHint": "Separatoarele ajung la margine, la același nivel cu ea.",
+  "shell.dividerHeightStackHint": "Într-o cutie stivuibilă, separatoarele ajung atât de sus cât permite cutia de deasupra: {room} sub margine, unde se termină piciorul ei.",
   "shell.dividerHeightPercent": "{height} = {percent} % din înălțimea totală.",
   "shell.dividersUnderShelf": "Cu un prag pentru raft, separatoarele se opresc la același nivel cu el, astfel încât placa raftului se sprijină și pe ele.",
   "shell.errorGridNeedsTop": "Un fund Gridfinity necesită un corp scobit cu deschidere doar sus.",

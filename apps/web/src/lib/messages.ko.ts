@@ -7694,6 +7694,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shell.dividerHeightQuick": "빠른 높이",
   "shell.dividerHeightFlush": "테두리 맞춤",
   "shell.dividerHeightFlushHint": "칸막이가 테두리와 같은 높이까지 올라옵니다.",
+  "shell.dividerHeightStackHint": "쌓을 수 있는 상자에서는 칸막이가 위 상자가 허용하는 높이까지 올라옵니다. 위 상자의 다리가 끝나는 테두리 아래 {room}입니다.",
   "shell.dividerHeightPercent": "{height} = 전체 높이의 {percent} %.",
   "shell.dividersUnderShelf": "선반 턱이 있으면 선반 판이 칸막이 위에도 얹히도록 칸막이가 턱 높이에 맞춰 끝납니다.",
   "shell.errorGridNeedsTop": "Gridfinity 바닥을 만들려면 위쪽만 열린 상태로 속을 비운 바디가 필요합니다.",

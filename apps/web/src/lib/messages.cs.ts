@@ -7912,6 +7912,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "shell.dividerHeightQuick": "Rychlé výšky",
   "shell.dividerHeightFlush": "Zarovnat",
   "shell.dividerHeightFlushHint": "Stěny sahají až k okraji, zarovnané s ním.",
+  "shell.dividerHeightStackHint": "Ve stohovatelné krabici sahají stěny tak vysoko, jak to dovolí krabice nad nimi: {room} pod okrajem, kde končí její noha.",
   "shell.dividerHeightPercent": "{height} = {percent} % plné výšky.",
   "shell.dividersUnderShelf": "S lištou pro polici končí přepážky v její výšce, takže deska police leží i na nich.",
   "shell.errorGridNeedsTop": "Dno Gridfinity vyžaduje vydlabané těleso otevřené jen nahoře.",

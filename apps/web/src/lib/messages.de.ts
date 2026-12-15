@@ -7720,6 +7720,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shell.dividerHeightQuick": "Schnelle Höhen",
   "shell.dividerHeightFlush": "Bündig",
   "shell.dividerHeightFlushHint": "Die Trennstege reichen bis zum Rand, bündig mit ihm.",
+  "shell.dividerHeightStackHint": "In einer stapelbaren Box reichen die Trennstege so hoch, wie die Box darüber es zulässt: {room} unter dem Rand, wo ihr Fuß endet.",
   "shell.dividerHeightPercent": "{height} = {percent} % der vollen Höhe.",
   "shell.dividersUnderShelf": "Mit Regalauflage enden die Trennstege auf ihrer Höhe, der Einlegeboden liegt dann auch auf ihnen.",
   "shell.errorGridNeedsTop": "Ein Gridfinity-Boden geht nur bei einem Körper, der nur oben offen ausgehöhlt ist.",

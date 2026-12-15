@@ -7695,6 +7695,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shell.dividerHeightQuick": "Hurtige højder",
   "shell.dividerHeightFlush": "Flugter",
   "shell.dividerHeightFlushHint": "Skillevæggene går op til kanten og flugter med den.",
+  "shell.dividerHeightStackHint": "I en stabelbar kasse går skillevæggene så højt, som kassen ovenpå tillader: {room} under kanten, hvor dens fod ender.",
   "shell.dividerHeightPercent": "{height} = {percent} % af den fulde højde.",
   "shell.dividersUnderShelf": "Med en hyldekant ender skillevæggene i højde med den, så hyldepladen også hviler på dem.",
   "shell.errorGridNeedsTop": "En Gridfinity-bund kræver en udhulet krop, hvor kun toppen er åben.",

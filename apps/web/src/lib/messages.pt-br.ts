@@ -7700,6 +7700,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "shell.dividerHeightQuick": "Alturas rápidas",
   "shell.dividerHeightFlush": "Rente",
   "shell.dividerHeightFlushHint": "As divisórias vão até a borda, rentes a ela.",
+  "shell.dividerHeightStackHint": "Em uma caixa empilhável, as divisórias chegam tão alto quanto a caixa de cima permite: {room} abaixo da borda, onde termina o pé dela.",
   "shell.dividerHeightPercent": "{height} = {percent} % da altura total.",
   "shell.dividersUnderShelf": "Com um apoio para prateleira, as divisórias terminam na altura dele e a prateleira também se apoia nelas.",
   "shell.errorGridNeedsTop": "Um fundo Gridfinity exige um corpo esvaziado com apenas o topo aberto.",

@@ -11,6 +11,7 @@ import { cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
 import { t } from "@/lib/i18n";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
+import { shellStackRoom } from "@/lib/shellStackLimits";
 import { SHELL_STACK_GRIP_AT_MAX, SHELL_STACK_GRIP_HEIGHT_MAX, SHELL_STACK_GRIP_HEIGHT_MIN, SHELL_STACK_GRIP_SIDES, DEFAULT_SHELL_STACK_GRIP, DEFAULT_SHELL_STACK_GRIP_DEPTH, DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_GRIP_DEPTH_MAX, SHELL_STACK_GRIP_DEPTH_MIN, SHELL_STACK_GRIP_MAX, SHELL_STACK_GRIP_MIN, SHELL_STACK_MAX_HEIGHT, SHELL_STACK_MIN_HEIGHT, SHELL_STACK_MIN_WALL, type ShellStackFoot } from "@/lib/shellStackLimits";
 import { ShellScoopsEditor, ShellWallsEditor, shellGridWalls } from "@/components/workplane/ShellWallsEditor";
 import { MAX_SHELL_POCKETS, type ShellPocket, MAX_SHELL_SCOOP_RADIUS, MIN_SHELL_SCOOP_RADIUS, SHELL_SCOOP_RADIUS, MAX_SHELL_DIVIDERS, MAX_SHELL_DIVIDER_THICKNESS, MIN_SHELL_DIVIDER_HEIGHT, MIN_SHELL_DIVIDER_THICKNESS, SHELL_DIVIDER_THICKNESS, shellDrawerOffered, type ShellDividers } from "@/lib/shellGridLimits";
@@ -202,6 +203,8 @@ export function ShellPanel({
   // A box open at one upright side, with the top open as well or closed: its loose tray closes that side and is a drawer
   // (Discussions #2221, #2256). Closed at the top, it slides in at that side under the top.
   const drawerOffered = !stackOffered && shellDrawerOffered(openSides);
+  // In a stackable box the dividers end where the foot of the box above ends, so they reach no higher than this (#2738).
+  const dividerCap = stack > 0 ? Math.max(MIN_SHELL_DIVIDER_HEIGHT, dividerFullHeight - shellStackRoom(stack)) : dividerFullHeight;
   const roofed = drawerOffered && !openSides.includes("top");
   // Without dividers the insert is a plain tray to lift out (Discussion #2193); Dividers then gives it compartments. It is
   // offered with the dividers, and by itself for a box open at one side as well as the top, where it is a drawer.
@@ -545,12 +548,12 @@ export function ShellPanel({
               disabled={busy}
               onChange={(value) => onDividersChange({ ...dividers, thickness: value })}
             />
-            {dividerFullHeight > MIN_SHELL_DIVIDER_HEIGHT ? (<>
+            {dividerCap > MIN_SHELL_DIVIDER_HEIGHT ? (<>
               <EdgeModifierSlider
                 label={t("prop.gridfinityDividerHeight")}
-                value={Math.min(dividers.height ?? dividerFullHeight, dividerFullHeight)}
+                value={Math.min(dividers.height ?? dividerCap, dividerCap)}
                 min={MIN_SHELL_DIVIDER_HEIGHT}
-                max={dividerFullHeight}
+                max={dividerCap}
                 step={0.5}
                 workspace={workspace}
                 length
@@ -558,16 +561,16 @@ export function ShellPanel({
                 // Up at the full height it is the full height again, so it follows the box when the box changes.
                 onChange={(value) => {
                   const { height: _height, ...rest } = dividers;
-                  onDividersChange(value >= dividerFullHeight - 0.1 ? rest : { ...rest, height: value });
+                  onDividersChange(value >= dividerCap - 0.1 ? rest : { ...rest, height: value });
                 }}
               />
               {(() => {
                 // Quick heights as a share of the full height (floor to rim), and the height set as a share of it.
                 // Stored in mm like the Gridfinity compartments' divider height; "flush" is the full height, up to the rim.
-                const height = Math.min(dividers.height ?? dividerFullHeight, dividerFullHeight);
-                const flush = dividers.height === undefined || height >= dividerFullHeight - 0.1;
-                const percent = Math.round((height / dividerFullHeight) * 100);
-                const at = (share: number) => Math.max(MIN_SHELL_DIVIDER_HEIGHT, Math.round(dividerFullHeight * share * 10) / 10);
+                const height = Math.min(dividers.height ?? dividerCap, dividerCap);
+                const flush = dividers.height === undefined || height >= dividerCap - 0.1;
+                const percent = Math.round((height / dividerCap) * 100);
+                const at = (share: number) => Math.max(MIN_SHELL_DIVIDER_HEIGHT, Math.round(dividerCap * share * 10) / 10);
                 const { height: _height, ...rest } = dividers;
                 return (<>
                   <div className="shell-opening-options shell-divider-quick" role="group" aria-label={t("shell.dividerHeightQuick")}>
@@ -584,7 +587,7 @@ export function ShellPanel({
                       {t("shell.dividerHeightFlush")}
                     </button>
                   </div>
-                  <span className="shell-openings-summary">{flush ? t(shelf > 0 ? "shell.dividersUnderShelf" : "shell.dividerHeightFlushHint") : t("shell.dividerHeightPercent", { height: formatLengthWithUnit(height, workspace), percent })}</span>
+                  <span className="shell-openings-summary">{flush ? t(shelf > 0 ? "shell.dividersUnderShelf" : stack > 0 ? "shell.dividerHeightStackHint" : "shell.dividerHeightFlushHint", { room: formatLengthWithUnit(dividerFullHeight - dividerCap, workspace) }) : t("shell.dividerHeightPercent", { height: formatLengthWithUnit(height, workspace), percent })}</span>
                 </>);
               })()}
               <span className="shell-openings-summary">{t("shell.dividerHeightHint")}</span>

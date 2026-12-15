@@ -7715,6 +7715,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shell.dividerHeightQuick": "Snabba höjder",
   "shell.dividerHeightFlush": "Jäms",
   "shell.dividerHeightFlushHint": "Skiljeväggarna når kanten, jäms med den.",
+  "shell.dividerHeightStackHint": "I en stapelbar låda når skiljeväggarna så högt som lådan ovanpå tillåter: {room} under kanten, där dess fot slutar.",
   "shell.dividerHeightPercent": "{height} = {percent} % av full höjd.",
   "shell.dividersUnderShelf": "Med en hyllkant slutar skiljeväggarna i jämnhöjd med den, så hyllplanet vilar även på dem.",
   "shell.errorGridNeedsTop": "En Gridfinity-botten kräver en urholkad kropp där bara toppen är öppen.",

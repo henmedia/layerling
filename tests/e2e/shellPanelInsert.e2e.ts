@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { shellStackRoom } from "@/lib/shellStackLimits";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
@@ -205,5 +206,22 @@ describe("the Hollow panel's step on to the lid", () => {
     act(() => root?.unmount());
     // With an error showing, the hollowing cannot be kept: the step waits.
     expect((find(mount(null, { onMakeLid: () => {}, error: "Walls too thick" }).panel, "shell-then-lid") as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe("the divider height in a stackable box (Discussion #2738)", () => {
+  it("runs only up to where the foot of the box above ends, and says so", () => {
+    const room = shellStackRoom(3);
+    const stacked = mount({ x: 1, z: 1 }, { stack: 3 });
+    const ranges = Array.from(stacked.panel.querySelectorAll<HTMLInputElement>('input[type="range"]'));
+    expect(ranges.some((input) => Math.abs(Number(input.max) - (33 - room)) < 1e-6)).toBe(true);
+    expect(ranges.some((input) => Number(input.max) === 33)).toBe(false);
+    expect(stacked.panel.textContent).toContain("under the rim, where its foot ends");
+    act(() => root?.unmount());
+    // A box that does not stack keeps the full height up to the rim.
+    const plain = mount({ x: 1, z: 1 });
+    const plainRanges = Array.from(plain.panel.querySelectorAll<HTMLInputElement>('input[type="range"]'));
+    expect(plainRanges.some((input) => Number(input.max) === 33)).toBe(true);
+    expect(plain.panel.textContent).not.toContain("where its foot ends");
   });
 });

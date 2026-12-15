@@ -7702,6 +7702,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "shell.dividerHeightQuick": "快速高度",
   "shell.dividerHeightFlush": "齐平",
   "shell.dividerHeightFlushHint": "隔板一直到边缘，与边缘齐平。",
+  "shell.dividerHeightStackHint": "在可堆叠的盒子中，隔板的高度以上方盒子允许的为准：在边缘下方 {room}，即上方盒子的底脚结束处。",
   "shell.dividerHeightPercent": "{height} = 全高的 {percent} %。",
   "shell.dividersUnderShelf": "有搁板托时，隔板在托的高度处结束，搁板也搁在隔板上。",
   "shell.errorGridNeedsTop": "Gridfinity 底要求只有顶部开口的抽壳实体。",

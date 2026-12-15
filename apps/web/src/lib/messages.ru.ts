@@ -8282,6 +8282,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.dividerHeightQuick": "Быстрые высоты",
   "shell.dividerHeightFlush": "Вровень",
   "shell.dividerHeightFlushHint": "Перегородки доходят до края, вровень с ним.",
+  "shell.dividerHeightStackHint": "В штабелируемой коробке перегородки доходят так высоко, как позволяет коробка сверху: на {room} ниже края, где заканчивается её ножка.",
   "shell.dividerHeightPercent": "{height} = {percent} % полной высоты.",
   "shell.dividersUnderShelf": "С опорой под полку перегородки заканчиваются на её высоте, и полка лежит и на них.",
   "shell.errorGridNeedsTop": "Дно Gridfinity требует тела, выдолбленного с открытым только верхом.",

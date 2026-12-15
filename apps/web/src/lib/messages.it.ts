@@ -7698,6 +7698,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shell.dividerHeightQuick": "Altezze rapide",
   "shell.dividerHeightFlush": "A filo",
   "shell.dividerHeightFlushHint": "I divisori arrivano fino al bordo, a filo con esso.",
+  "shell.dividerHeightStackHint": "In una scatola impilabile i divisori arrivano fin dove consente la scatola sopra: {room} sotto il bordo, dove finisce il suo piede.",
   "shell.dividerHeightPercent": "{height} = {percent} % dell'altezza piena.",
   "shell.dividersUnderShelf": "Con un bordo per ripiano i divisori finiscono alla sua altezza e il ripiano poggia anche su di essi.",
   "shell.errorGridNeedsTop": "Un fondo Gridfinity richiede un corpo svuotato con solo il lato superiore aperto.",

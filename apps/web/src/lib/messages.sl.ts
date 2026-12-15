@@ -8274,6 +8274,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.dividerHeightQuick": "Hitre višine",
   "shell.dividerHeightFlush": "Poravnano",
   "shell.dividerHeightFlushHint": "Pregrade segajo do roba, poravnane z njim.",
+  "shell.dividerHeightStackHint": "V zložljivi škatli pregrade segajo tako visoko, kot dovoli škatla nad njo: {room} pod robom, kjer se konča njena noga.",
   "shell.dividerHeightPercent": "{height} = {percent} % polne višine.",
   "shell.dividersUnderShelf": "Z naslonom za polico se pregrade končajo v njegovi višini, zato polica leži tudi na njih.",
   "shell.errorGridNeedsTop": "Dno Gridfinity potrebuje izdolbeno telo, odprto samo zgoraj.",

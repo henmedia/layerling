@@ -7700,6 +7700,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "shell.dividerHeightQuick": "Gyors magasságok",
   "shell.dividerHeightFlush": "Peremig",
   "shell.dividerHeightFlushHint": "A válaszfalak a peremig érnek, egy síkban vele.",
+  "shell.dividerHeightStackHint": "Egymásra rakható dobozban a válaszfalak olyan magasra érnek, amilyet a fölötte lévő doboz megenged: {room} a perem alatt, ahol a lába véget ér.",
   "shell.dividerHeightPercent": "{height} = a teljes magasság {percent} %-a.",
   "shell.dividersUnderShelf": "Polctartó perem esetén a válaszfalak annak magasságában végződnek, így a polclap rájuk is felfekszik.",
   "shell.errorGridNeedsTop": "A Gridfinity-fenékhez olyan kivájt test kell, amelynek csak a teteje nyitott.",
