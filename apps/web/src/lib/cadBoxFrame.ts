@@ -15,6 +15,7 @@ export function boxFrameSolid(cad: OcctKernel, width: number, depth: number, hei
     throw new Error("The selected primitive has invalid dimensions");
   }
   const made: ShapeHandle[] = [];
+  let result: ShapeHandle | null = null;
   const block = (sx: number, sy: number, sz: number) => {
     const handle = cad.makeBoxFromCorners({ x: -sx / 2, y: height / 2 - sy / 2, z: -sz / 2 }, { x: sx / 2, y: height / 2 + sy / 2, z: sz / 2 });
     made.push(handle);
@@ -57,19 +58,19 @@ export function boxFrameSolid(cad: OcctKernel, width: number, depth: number, hei
       body = cad.cut(body, tool(sx, sy, sz));
       made.push(body);
     }
-    made.pop();
     if (!cad.isSolid(body)) {
       const solids = cad.getSubShapes(body, "solid");
-      cad.release(body);
       if (solids.length !== 1) {
         for (const solid of solids) cad.release(solid);
         throw new Error("The box frame could not be built as one body");
       }
-      return solids[0];
+      result = solids[0];
+      return result;
     }
-    return body;
+    result = body;
+    return result;
   } finally {
-    for (const handle of made) cad.release(handle);
+    for (const handle of made) if (handle !== result) cad.release(handle);
   }
 }
 
