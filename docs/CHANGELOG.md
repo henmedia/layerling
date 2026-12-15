@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.203.0
+
 ### Boxes, lids and splitting
 
 - **Make lid: split the lid over the compartments (drucktipps3d.de forum; PR #2733 by @marcus040473):** A box with compartments can get one lid for each compartment, each with its hinge in its own middle, or as many compartments under each lid as typed. Make lid has a new **Split the lid** setting: **One lid** (as before, the default), **One per compartment**, or **Own split**, where `2, 1` or `4, 2, 2` says how many compartments go under each lid, in the order of the row. If the numbers do not add up to the row, the panel and the error say both numbers. The box is cut over the middle of its dividers with at least 0.4 mm between two lids, and every piece gets its lid as a box of its own would: its own lip or rim, pull tab or finger notch, latches, click bumps and labels (each label stays with its compartment); magnets and corner screws go into each lid's four corners. With a hinge every lid gets knuckles over its own share of the side, all in one line, so one pin goes through them all. It works for plug, cap, both and flat lids, not with a stacking top; the hinge only in the outside style, and without a hinge no latches on the left and right and no notch in every side wall. A box standing turned on the plate is split along its own sides, and a 0.05 mm seam along each cut closes a hairline where a divider only touches a wall. The panel says how many lids it makes, or that the dividers run the other way. MCP: `layerling_make_lid` takes `split` and `splitCounts` and answers with `lids`. Guide in every language.
