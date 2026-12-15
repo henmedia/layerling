@@ -18,7 +18,7 @@ import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { useAppUpdate } from "@/lib/useAppUpdate";
 import { runsOnThisComputer } from "@/lib/appUpdate";
 import { guideHref } from "@/lib/guideLinks";
-import { sharedProjectSaveTarget } from "@/lib/sharedProjectTarget";
+import { settledSharedCardFields, sharedProjectSaveTarget } from "@/lib/sharedProjectTarget";
 import { storeFolderMoveProblem, storeFolderMoveTargets, storeFolderNameProblem, suggestStoreFolderName } from "@/lib/storeFolderName";
 import { folderNameParts } from "@/lib/folderEmoji";
 import {
@@ -1632,7 +1632,8 @@ export default function Home() {
     }
     const binding = projectsRef.current.find((project) => project.id === working.id)?.sharedProject;
     return {
-      live: binding ? { ...sharedProject, fileName: binding.fileName, path: binding.path ?? "", revision: binding.revision } : sharedProject,
+      // With the picture address of that file too: the card's named the one it was listed with (no longer there).
+      live: settledSharedCardFields(SHARED_PROJECTS_ENDPOINT, sharedProject, binding),
       workingId: working.id,
     };
   };
@@ -2913,10 +2914,12 @@ export default function Home() {
   /** Writes it into the file on the server. False when the server did not take it; the dialog then stays open. */
   const saveSharedDescription = useCallback(async (sharedProject: SharedProject, loaded: ServerDescription, text: string) => {
     try {
-      const picture = await projectThumbnailBlob(sharedProject.thumbnailUrl).catch(() => null);
       // In turn with the saves and renames of its working copy, under the name they left, and the copy's new
       // revision written at once for the save queued next (Antigravity round 35).
       const { live, workingId } = await settledSharedCard(sharedProject);
+      // The picture of the file as it is now: one asked for under the card's older revision was not found, and the
+      // save without it took the server's picture away.
+      const picture = await projectThumbnailBlob(live.thumbnailUrl).catch(() => null);
       const where = live.path ?? "";
       const step = async () => {
         const saved = await saveServerDescription(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, live.fileName)}`, live.fileName, loaded, text, picture);
