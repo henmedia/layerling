@@ -17,4 +17,17 @@ describe("audit gp3-06: editor core guards and autosave", () => {
     const syncBlock = editorSource.slice(syncStart, syncStart + 1200);
     expect(syncBlock).toContain("pendingProjectShapesRef.current = null;");
   });
+
+  it("checks holdsShapeLock in updateShape and updateShapeBatch to match updateShapesTogether", () => {
+    const updateStart = editorSource.indexOf("const updateShape = useCallback(");
+    const batchStart = editorSource.indexOf("const updateShapeBatch = useCallback(");
+    expect(updateStart).toBeGreaterThan(-1);
+    expect(batchStart).toBeGreaterThan(-1);
+    const updateBlock = editorSource.slice(updateStart, updateStart + 900);
+    const batchBlock = editorSource.slice(batchStart, batchStart + 1200);
+    expect(updateBlock).toContain("holdsShapeLock(patchTarget) && !patchFitsShapeLock(patch)");
+    expect(updateBlock).toContain("bodyLockRefusalMessage([patchTarget])");
+    expect(batchBlock).toContain("holdsShapeLock(patchTarget) && !patchFitsShapeLock(patch)");
+    expect(batchBlock).toContain("bodyLockRefusalMessage([patchTarget])");
+  });
 });

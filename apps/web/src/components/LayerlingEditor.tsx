@@ -8655,8 +8655,8 @@ export function LayerlingEditor({
         return;
       }
       // A part of locked shape (#1277) takes where it is and the locks; a group holding one keeps its size.
-      if (patchTarget?.shapeLocked && !patchFitsShapeLock(patch)) {
-        setNotice(t("status.shapeLockRefused"));
+      if (patchTarget && holdsShapeLock(patchTarget) && !patchFitsShapeLock(patch)) {
+        setNotice(bodyLockRefusalMessage([patchTarget]));
         return;
       }
       const bakeTransform = Boolean(patch.bakeTransform);
@@ -8737,8 +8737,8 @@ export function LayerlingEditor({
           setNotice(t("status.objectLocked"));
           return;
         }
-        if (patchTarget?.shapeLocked && !patchFitsShapeLock(patch)) {
-          setNotice(t("status.shapeLockRefused"));
+        if (patchTarget && holdsShapeLock(patchTarget) && !patchFitsShapeLock(patch)) {
+          setNotice(bodyLockRefusalMessage([patchTarget]));
           return;
         }
         const list = patchesById.get(id);
