@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Under the hood
+
+- **CAD kernel occt-wasm 5.27.1 (from 5.27.0).** Bug fixes in the kernel. A box rounded outside by exactly the wall, hollowed, now takes an own floor, dividers and a shelf ledge, which no boolean did before; the test that expected the refusal now checks the result.
+
 ## 1.203.0
 
 ### Boxes, lids and splitting
