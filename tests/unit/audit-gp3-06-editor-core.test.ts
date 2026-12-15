@@ -44,4 +44,21 @@ describe("audit gp3-06: editor core guards and autosave", () => {
     expect(appendBlock).toContain("setOpenGroupHistoryFor(entry.fingerprint, openGroupsRef.current);");
     expect(appendBlock).toContain("pruneOpenGroupHistory(result.entries);");
   });
+
+  it("aborts follow-up UI/status when commitShapes is refused in removeEdgeTreatment, editEdgeTreatment, and setHullKeepHoles", () => {
+    const removeStart = editorSource.indexOf("const removeEdgeTreatment = useCallback(");
+    const editStart = editorSource.indexOf("const editEdgeTreatment = useCallback(");
+    const hullStart = editorSource.indexOf("const setHullKeepHoles = useCallback(");
+    expect(removeStart).toBeGreaterThan(-1);
+    expect(editStart).toBeGreaterThan(-1);
+    expect(hullStart).toBeGreaterThan(-1);
+    const removeBlock = editorSource.slice(removeStart, removeStart + 1800);
+    const editBlock = editorSource.slice(editStart, editStart + 1800);
+    const hullBlock = editorSource.slice(hullStart, hullStart + 1500);
+    expect(removeBlock).toContain("if (historyViewStateRef.current)");
+    expect(removeBlock).toContain("if (!commitShapes(");
+    expect(editBlock).toContain("if (historyViewStateRef.current)");
+    expect(editBlock).toContain("if (!commitShapes(");
+    expect(hullBlock).toContain("if (!commitShapes(");
+  });
 });
