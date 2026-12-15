@@ -6198,6 +6198,9 @@ export function LayerlingEditor({
       }
 
       projectInteractionActiveRef.current = false;
+      // Only Esc during the interaction reads where it began: kept past its end, the scene of then held every mesh
+      // since replaced (a simplified mesh, the texture before) and the history relief or a deleted step freed nothing.
+      interactionStartShapesRef.current = null;
       setProjectInteractionActive((current) => (current ? false : current));
       if (interactionHistoryTimerRef.current !== null) {
         window.clearTimeout(interactionHistoryTimerRef.current);
