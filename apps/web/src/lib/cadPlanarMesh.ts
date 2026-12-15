@@ -11,6 +11,7 @@
  * polygon. What is not flat (a tessellated cylinder) stays triangles, the corners of those untouched.
  */
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 type V3 = [number, number, number];
 
@@ -236,8 +237,8 @@ export function planarMeshFaces(cad: OcctKernel, positions: ArrayLike<number>, i
       for (const handle of made) {
         try {
           cad.release(handle);
-        } catch {
-          // Gone already.
+        } catch (error) {
+          if (isKernelMemoryFault(error)) throw error;
         }
       }
     }

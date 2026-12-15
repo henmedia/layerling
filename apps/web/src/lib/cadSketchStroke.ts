@@ -75,8 +75,8 @@ function filledLoop(cad: OcctKernel, path: OrderedCadSketchPath, delta: number, 
     for (const handle of owned) {
       try {
         cad.release(handle);
-      } catch {
-        // Already gone.
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
       }
     }
   }

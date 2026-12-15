@@ -60,8 +60,8 @@ export function cadTreatmentCrossesFaces(cad: OcctKernel, before: ShapeHandle, b
     for (const handle of own) {
       try {
         cad.release(handle);
-      } catch {
-        // Gone already.
+      } catch (error) {
+        if (isFatal(error)) throw error;
       }
     }
   }

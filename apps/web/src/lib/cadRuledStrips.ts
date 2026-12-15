@@ -444,8 +444,8 @@ function releaseAll(cad: OcctKernel, handles: ShapeHandle[]) {
   for (const handle of handles) {
     try {
       cad.release(handle);
-    } catch {
-      // Already gone with its parent.
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
     }
   }
 }

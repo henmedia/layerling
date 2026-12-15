@@ -1072,8 +1072,8 @@ function releaseHandles(cad: OcctKernel, handles: ShapeHandle[]) {
   handles.forEach((handle) => {
     try {
       cad.release(handle);
-    } catch {
-      // A failed topology operation can invalidate temporary handles.
+    } catch (error) {
+      if (isFatalKernelFault(error)) throw error;
     }
   });
 }
@@ -1844,14 +1844,14 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
     for (const component of componentResults) {
       try {
         activeCad.release(component);
-      } catch {
-        // Let go before.
+      } catch (error) {
+        if (isFatalKernelFault(error)) throw error;
       }
     }
     try {
       if (result !== null && componentResults.length > 1) activeCad.release(result);
-    } catch {
-      // Let go before.
+    } catch (error) {
+      if (isFatalKernelFault(error)) throw error;
     }
     releaseSince(activeCad, mark);
   }
