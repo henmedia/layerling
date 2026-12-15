@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { currentLengthUnitLabel, formatLengthMm } from "@/lib/measurementUnits";
@@ -60,8 +61,9 @@ function HeightColoursDialog({ question, onAnswer }: { question: HeightColourQue
       onKeyDown={(event) => {
         // No key reaches the editor behind the question.
         event.stopPropagation();
-        if (event.key !== "Escape") return;
+        if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
         event.preventDefault();
+        markEscapeHandled(event.nativeEvent);
         onAnswer(false);
       }}
     >

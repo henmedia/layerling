@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useModalDialog } from "@/lib/useModalDialog";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { isSaveShortcut } from "@/lib/keyPressed";
 import { Download, FolderOpen, History, Trash2, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
@@ -123,7 +124,15 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
 
   const remove = async (backup: FileBackupMeta) => {
     if (!window.confirm(t("backups.deleteConfirm", { name: fileBackupName(backup), when: when(backup.createdAt) }))) return;
-    await deleteFileBackups([backup.id]).catch((error) => setProblem(String(error)));
+    setBusy(backup.id);
+    setProblem("");
+    try {
+      await deleteFileBackups([backup.id]);
+    } catch (error) {
+      if (mountedRef.current) setProblem(error instanceof Error ? error.message : String(error));
+    } finally {
+      if (mountedRef.current) setBusy(null);
+    }
   };
 
   const total = (backups ?? []).reduce((sum, backup) => sum + backup.size, 0);
@@ -139,8 +148,9 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
         // Saving stays with the editor; stopped here, the browser would offer to save the web page.
         if (isSaveShortcut(event)) return;
         event.stopPropagation();
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && !event.nativeEvent.isComposing) {
           event.preventDefault();
+          markEscapeHandled(event.nativeEvent);
           onClose();
         }
       }}
