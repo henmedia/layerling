@@ -56,8 +56,15 @@ export function FontManagerPanel({
   const systemNeedsHttps = systemFontsNeedHttps();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mountedRef = useRef(true);
+  const busyRef = useRef(false);
   const canApplyRef = useRef(canApply);
   canApplyRef.current = canApply;
+  const onUseRef = useRef(onUse);
+  onUseRef.current = onUse;
+  const onNoticeRef = useRef(onNotice);
+  onNoticeRef.current = onNotice;
+  const fontsInUseRef = useRef(fontsInUse);
+  fontsInUseRef.current = fontsInUse;
   useEffect(() => () => { mountedRef.current = false; }, []);
   const [dropping, setDropping] = useState(false);
   // A font file dragged in - from the Fonts folder in Explorer, which file dialogs hide.
@@ -72,6 +79,7 @@ export function FontManagerPanel({
       if (!event.dataTransfer.files.length) return;
       event.preventDefault();
       setDropping(false);
+      if (busyRef.current) return;
       void addFiles(Array.from(event.dataTransfer.files));
     },
   };
@@ -97,8 +105,7 @@ export function FontManagerPanel({
   }, []);
 
   /** Adds one font; `several` leaves the text alone and an earlier file's error standing. Its id, or null. */
-  const add = async (read: () => Promise<{ bytes: ArrayBuffer; name: string }>, several = false) => {
-    setBusy(true);
+  const addOne = async (read: () => Promise<{ bytes: ArrayBuffer; name: string }>, several = false) => {
     if (!several) setError(null);
     try {
       const { bytes, name } = await read();
@@ -106,13 +113,23 @@ export function FontManagerPanel({
       if (!mountedRef.current) return null;
       setFonts(customFontList());
       setStoredIds((current) => new Set([...current, typeface.id]));
-      onNotice(t("font.added", { name: typeface.name }));
-      if (canApplyRef.current && !several) onUse(typeface.id);
+      onNoticeRef.current(t("font.added", { name: typeface.name }));
+      if (canApplyRef.current && !several) onUseRef.current(typeface.id);
       return typeface.id;
     } catch (caught) {
       if (mountedRef.current) setError(customFontErrorMessage(caught));
       return null;
+    }
+  };
+
+  const add = async (read: () => Promise<{ bytes: ArrayBuffer; name: string }>) => {
+    if (busyRef.current) return null;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      return await addOne(read, false);
     } finally {
+      busyRef.current = false;
       if (mountedRef.current) setBusy(false);
     }
   };
@@ -120,17 +137,25 @@ export function FontManagerPanel({
   // Several files at once, one after the other: before, only the first of them was added (Antigravity, round 21).
   // A selected text gets the last one that could be read.
   const addFiles = async (files: readonly File[]) => {
+    if (busyRef.current) return;
     if (files.length === 1) {
       await add(async () => ({ bytes: await files[0].arrayBuffer(), name: files[0].name }));
       return;
     }
+    busyRef.current = true;
+    setBusy(true);
     setError(null);
     let last: string | null = null;
-    for (const file of files) {
-      if (!mountedRef.current) return;
-      last = (await add(async () => ({ bytes: await file.arrayBuffer(), name: file.name }), true)) ?? last;
+    try {
+      for (const file of files) {
+        if (!mountedRef.current) return;
+        last = (await addOne(async () => ({ bytes: await file.arrayBuffer(), name: file.name }), true)) ?? last;
+      }
+      if (mountedRef.current && canApplyRef.current && last) onUseRef.current(last);
+    } finally {
+      busyRef.current = false;
+      if (mountedRef.current) setBusy(false);
     }
-    if (mountedRef.current && canApplyRef.current && last) onUse(last);
   };
 
   const openSystemFonts = async () => {
@@ -255,8 +280,8 @@ export function FontManagerPanel({
                     void deleteStoredCustomFont(font.id).then(() => {
                       if (!mountedRef.current) return;
                       setStoredIds((current) => new Set([...current].filter((id) => id !== font.id)));
-                      if (fontsInUse && !fontsInUse().has(font.id)) unregisterCustomFont(font.id);
-                      onNotice(t("font.removed", { name: font.name }));
+                      if (fontsInUseRef.current && !fontsInUseRef.current().has(font.id)) unregisterCustomFont(font.id);
+                      onNoticeRef.current(t("font.removed", { name: font.name }));
                     }).catch((caught) => {
                       if (mountedRef.current) setError(customFontErrorMessage(caught));
                     });
