@@ -5,7 +5,8 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, MousePointerClick, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { CABLE_SHAPES, MAX_CABLE_BEND, MAX_CABLE_DIAMETER, MAX_CABLE_SLOT_WIDTH, MAX_CABLE_WALL, MIN_CABLE_DIAMETER, MIN_CABLE_WALL, type CableChannelOptions, type CableChannelShape } from "@/lib/cableChannel";
-import { numberLocale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import type { MessageKey } from "@/lib/messages.en";
 import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -58,7 +59,8 @@ export function CableChannelPanel({
 }) {
   useLanguage();
   const title = t("cable.title");
-  const millimetres = (value: number) => (Math.round(value * 10) / 10).toLocaleString(numberLocale());
+  // In the workspace unit, with it: "42.5 mm" or "1⅝ in" (#2099).
+  const millimetres = (value: number) => formatLengthWithUnit(value, workspace);
   const end = (name: CableChannelEndName, set: boolean) => (
     <div className="edge-modifier-field cable-channel-end">
       <span>{t(name === "entry" ? "cable.entry" : "cable.exit")}</span>

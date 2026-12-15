@@ -23,7 +23,7 @@ afterEach(() => {
   root = null;
 });
 
-function mount(props: { entrySet?: boolean; exitSet?: boolean; picking?: "entry" | "exit" | null; result?: CableChannelPanelResult; settings?: Partial<CableChannelOptions> }) {
+function mount(props: { workspace?: typeof DEFAULT_WORKPLANE_WORKSPACE; entrySet?: boolean; exitSet?: boolean; picking?: "entry" | "exit" | null; result?: CableChannelPanelResult; settings?: Partial<CableChannelOptions> }) {
   const calls: string[] = [];
   const changes: Array<Partial<CableChannelOptions>> = [];
   container = document.createElement("div");
@@ -37,7 +37,7 @@ function mount(props: { entrySet?: boolean; exitSet?: boolean; picking?: "entry"
       exitSet: props.exitSet ?? false,
       picking: props.picking ?? null,
       result: props.result ?? { state: "idle" },
-      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      workspace: props.workspace ?? DEFAULT_WORKPLANE_WORKSPACE,
       busy: false,
       error: null,
       onChange: (patch) => {
@@ -67,7 +67,7 @@ describe("the cable channel's panel", () => {
 
   it("lets an end be set again, and says what the way it found measures", () => {
     const { panel, calls } = mount({ entrySet: true, exitSet: true, result: { state: "found", length: 134.62, minBend: 25, minWall: 2.94, tight: false, thin: false } });
-    expect(text(panel)).toContain("Way found: 134.6 mm, tightest bend 25 mm, thinnest wall 2.9 mm.");
+    expect(text(panel)).toContain("Way found: 134.62 mm, tightest bend 25 mm, thinnest wall 2.94 mm.");
     const again = [...panel.querySelectorAll<HTMLButtonElement>(".cable-channel-end button")];
     expect(again.map((button) => button.textContent)).toEqual(["Set again", "Set again"]);
     act(() => again[1].click());
@@ -75,6 +75,12 @@ describe("the cable channel's panel", () => {
     expect(applyButton(panel).disabled).toBe(false);
     act(() => applyButton(panel).click());
     expect(calls).toContain("apply");
+  });
+
+  it("says what the way measures in the workspace's unit (whole-project check, third pass)", () => {
+    const workspace = { ...DEFAULT_WORKPLANE_WORKSPACE, units: "Imperial", scale: "1:1 (inches)", inchFormat: "decimal" as const, accuracy: 2 };
+    const { panel } = mount({ workspace, entrySet: true, exitSet: true, result: { state: "found", length: 127, minBend: 25.4, minWall: 2.54, tight: false, thin: false } });
+    expect(text(panel)).toContain("Way found: 5 in, tightest bend 1 in, thinnest wall 0.1 in.");
   });
 
   it("says a straight channel is straight, and warns in red when a bend had to be tighter than asked", () => {
