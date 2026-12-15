@@ -388,7 +388,9 @@ import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIM
 import { meshFaceComponents as meshFaceComponentsOnGrid, meshPartCount, meshPartCountOfPositions, withCavitiesJoined } from "@/lib/meshPartCount";
 import { weldOnGrid } from "@/lib/gridWeld";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
-import { meshOffsetPositionsOffThread, openWallPositionsOffThread, overhangFiguresOffThread, splitBoltOffThread } from "@/lib/geometryWorker";
+import { meshOffsetPositionsOffThread, openWallPositionsOffThread, overhangFiguresOffThread, splitBoltOffThread, splitShapesByColorsOffThread } from "@/lib/geometryWorker";
+import { colorSplitRefusalText, colorSplitSource, fitColorPieces } from "@/lib/colorSplitShapes";
+import { COLOR_SPLIT_DEPTH_MAX } from "@/lib/colorSplit";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshOffset } from "@/lib/meshOffset";
 import { buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
@@ -677,6 +679,10 @@ type SplitSession = {
   fitBed: SplitFitBed;
   /** How far each piece stays from the plate's edges, in mm. */
   fitMargin: number;
+  /** By colour (colorSplit.ts): how deep a colour goes into the body, in mm, 0 for each patch's own depth. */
+  colorDepth: number;
+  /** By colour: pieces too large for the plate are cut to fit it afterwards, with the plate and connectors above. */
+  colorFit: boolean;
   /**
    * The face Pick face last laid the plane on (Discussion #2282): while the plane keeps that turn, the panel shows how
    * far it stands from the face and takes a distance from it, so "25 below the top" needs no sums.
@@ -5020,8 +5026,14 @@ export function LayerlingEditor({
       : null,
     [splitSession?.axis, splitSession?.position, splitSession?.rotation[0], splitSession?.rotation[1], splitSession?.mode, splitSession?.pieces, splitTargetPoints, splitFit],
   );
-  // To fit the printer with nothing to cut, the view shows no plane at all.
-  const splitViewPlane = splitSession?.mode === "fit" && !splitPlane?.fixed ? null : splitPlane;
+  // To fit the printer with nothing to cut, the view shows no plane at all; By colour has none.
+  const splitViewPlane = (splitSession?.mode === "fit" && !splitPlane?.fixed) || splitSession?.mode === "colors" ? null : splitPlane;
+  // By colour (colorSplit.ts): the colours the selection's faces carry, the most area first, or why it has fewer than two.
+  const splitColors = useMemo(() => {
+    if (splitSession?.mode !== "colors") return null;
+    const source = colorSplitSource(splitTargetShapes);
+    return "refusal" in source ? { colors: null, refusal: colorSplitRefusalText(source.refusal) } : { colors: source.colors.map((entry) => entry.color), refusal: null };
+  }, [splitSession?.mode, splitTargetShapes]);
   // The split window counts the plane's position from the middle of the plate the parts stand on, as the inspector
   // counts X and Z (Antigravity round 27): on plate 2 and on the plane's own position less that middle along its normal.
   const splitPlateIndex = useMemo(() => (splitTargetShapes.length ? plateOfShapes(workspaceSettings, splitTargetShapes) : 0), [splitTargetShapes, workspaceSettings]);
@@ -9903,6 +9915,8 @@ export function LayerlingEditor({
       pieces: 2,
       fitBed: splitFitBedOf(printerPresetById(workspaceSettingsRef.current.printer), workspaceSettingsRef.current),
       fitMargin: SPLIT_FIT_MARGIN_DEFAULT,
+      colorDepth: 0,
+      colorFit: true,
     });
     setNotice(t("status.splitReady"));
   }, [refuseLockedSelection, cancelSplit, canSplitSelection, invalidateCadModifierSession, selectedShapes, splitSession, refuseBodyLockedSelection]);
@@ -10167,6 +10181,45 @@ export function LayerlingEditor({
     }
     const connectors = stretch !== undefined || session.connectors.kind === "none" ? undefined : session.connectors;
     const stillCurrent = () => splitRunRef.current === runId && sourceContextIsCurrent();
+    const cancelledMeanwhile = () => {
+      splitRunRef.current += 1;
+      setSplitSession(null);
+      setNotice(t("status.splitCancelledProcessing"));
+    };
+    // By colour: a piece per colour, then each piece too large for the plate cut to fit it, all in one undo step.
+    if (session.mode === "colors") {
+      const made = await splitShapesByColorsOffThread(splitTargetShapes, session.colorDepth, splitAbort.signal);
+      if (splitRunRef.current !== runId) return;
+      if (!sourceContextIsCurrent()) return cancelledMeanwhile();
+      if (made.parts === null) {
+        const failed = made.error;
+        setSplitSession((current) => current ? { ...current, busy: false, error: failed } : current);
+        setNotice(t("status.splitColorsFailed"));
+        return;
+      }
+      const colourCount = made.parts.length;
+      const fitted = session.colorFit
+        ? await fitColorPieces(made.parts, session.fitBed, session.fitMargin, session.connectors, (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, splitAbort.signal, session.connectors.kind === "none" ? undefined : session.connectors, undefined, rebuildStretchedGroupRef.current))
+        : null;
+      if (splitRunRef.current !== runId) return;
+      if (fitted?.status === "stale" || !sourceContextIsCurrent()) return cancelledMeanwhile();
+      const madeParts = fitted?.status === "done" ? fitted.parts : made.parts;
+      // Only the shown bodies went into the pieces (colorSplitSource); a hidden one stays as it is.
+      const [first, ...others] = splitTargetShapes.filter((shape) => !shape.hidden);
+      const replacements = new Map<string, WorkplaneShape[]>([[first.id, madeParts], ...others.map((shape) => [shape.id, []] as [string, WorkplaneShape[]])]);
+      const cleared = withLooseDowelsClear(replacements, shapesRef.current);
+      const nextShapes = replaceInFolders(shapesRef.current, cleared);
+      const nextSelection = [...cleared.values()].flat().map((shape) => shape.id);
+      setSplitSession(null);
+      const done = t("status.splitColorsDone", { count: colourCount });
+      const fine = made.fine.length ? ` ${t("status.splitColorsFine")}` : "";
+      const fitNote = fitted?.status === "done" && fitted.cut > 0
+        ? ` ${splitFitNotice(madeParts, session.fitBed, withClosedHolesNote(t("status.splitColorsFitted", { count: fitted.cut }), fitted.closedHoles), session.connectors, fitted.connectors)}`
+        // splitFitNotice names the pieces still over the plate; with nothing cut, the unfit ones are named here.
+        : fitted?.status === "done" && fitted.unfit.length ? ` ${t("status.splitColorsUnfit", { names: fitted.unfit.join(", ") })}` : "";
+      commitShapes(nextShapes, nextSelection, `${done}${fine}${fitNote}`);
+      return;
+    }
     const fit = session.mode === "fit" ? splitFit : null;
     // To fit the printer: X, then Y, then Z, each direction one plane after the other, all in one undo step (splitFit.ts).
     const outcome = fit && fit.status === "ready"
@@ -23410,10 +23463,10 @@ export function LayerlingEditor({
         // To fit the printer (splitFit.ts), as the panel's Fit printer: the plate puts the planes, in X, Y and Z at once.
         if (params.fitPrinter !== undefined && typeof params.fitPrinter !== "boolean") throw new Error("fitPrinter must be true or false");
         const bedFields = ["bedWidth", "bedDepth", "bedHeight", "bedMargin"] as const;
-        if (params.fitPrinter !== true && bedFields.some((field) => params[field] !== undefined)) throw new Error("bedWidth, bedDepth, bedHeight and bedMargin go with fitPrinter");
-        if (params.fitPrinter === true) {
-          const clash = ["axis", "position", "rotationX", "rotationY", "rotationZ", "alongWorkplane", "pieces", "stretch", "swapSides"].find((field) => params[field] !== undefined);
-          if (clash) throw new Error(`fitPrinter puts the planes where the plate needs them - leave out ${clash}`);
+        // With byColor, fitPrinter is on unless it is false, as the panel's checkbox.
+        if (params.fitPrinter !== true && !(params.byColor === true && params.fitPrinter === undefined) && bedFields.some((field) => params[field] !== undefined)) throw new Error("bedWidth, bedDepth, bedHeight and bedMargin go with fitPrinter");
+        // The plate the pieces must fit, as the panel's Fit printer measures it: the design's printer, or the bed fields.
+        const mcpFitBed = () => {
           const badBedField = bedFields.find((field) => params[field] !== undefined && !(typeof params[field] === "number" && Number.isFinite(params[field])));
           if (badBedField) throw new Error(`${badBedField} must be a number of millimetres`);
           const side = (field: "bedWidth" | "bedDepth") => {
@@ -23436,6 +23489,64 @@ export function LayerlingEditor({
             height: params.bedHeight !== undefined ? params.bedHeight as number : start.height,
           };
           const margin = params.bedMargin !== undefined ? params.bedMargin as number : SPLIT_FIT_MARGIN_DEFAULT;
+          return { bed, margin, printer };
+        };
+        // By colour, as the panel's By colour: a piece per colour, then each piece too large for the plate cut to fit it.
+        if (params.byColor !== undefined && typeof params.byColor !== "boolean") throw new Error("byColor must be true or false");
+        if (params.colorDepth !== undefined && params.byColor !== true) throw new Error("colorDepth goes with byColor");
+        if (params.byColor === true) {
+          const clash = ["axis", "position", "rotationX", "rotationY", "rotationZ", "alongWorkplane", "pieces", "stretch", "swapSides"].find((field) => params[field] !== undefined);
+          if (clash) throw new Error(`byColor cuts along the colours - leave out ${clash}`);
+          if (params.colorDepth !== undefined && !(typeof params.colorDepth === "number" && params.colorDepth >= 0 && params.colorDepth <= COLOR_SPLIT_DEPTH_MAX)) {
+            throw new Error(`colorDepth must be 0 (automatic) or a number of millimetres up to ${COLOR_SPLIT_DEPTH_MAX}`);
+          }
+          const fitAfter = params.fitPrinter !== false;
+          if (!fitAfter && connectorKind !== "none") throw new Error("The colour pieces take no connectors - they go with fitPrinter, for the cuts that make a piece fit the plate");
+          const source = colorSplitSource(targets);
+          if ("refusal" in source) throw new Error(colorSplitRefusalText(source.refusal));
+          const plate = fitAfter ? mcpFitBed() : null;
+          const sourceFingerprint = projectShapesFingerprint(currentShapes());
+          const sourceProjectId = projectInfoRef.current.projectId;
+          const stillCurrent = () => projectInfoRef.current.projectId === sourceProjectId && projectShapesFingerprint(currentShapes()) === sourceFingerprint;
+          const made = await splitShapesByColorsOffThread(targets, params.colorDepth === undefined ? 0 : params.colorDepth as number, geometryAbortRef.current?.signal);
+          if (made.parts === null) throw new Error(made.error);
+          if (!stillCurrent()) throw new Error("The scene changed while splitting; run the command again");
+          const fitted = plate
+            ? await fitColorPieces(made.parts, plate.bed, plate.margin, connectors, (cutTargets, next) => splitShapesByPlaneOffThread(cutTargets, next, stillCurrent, geometryAbortRef.current?.signal, connectors.kind === "none" ? undefined : connectors, undefined, rebuildStretchedGroupRef.current))
+            : null;
+          if (fitted?.status === "stale" || !stillCurrent()) throw new Error("The scene changed while splitting; run the command again");
+          const parts = fitted?.status === "done" ? fitted.parts : made.parts;
+          const [first, ...others] = targets;
+          const replacements = withLooseDowelsClear(new Map<string, WorkplaneShape[]>([[first.id, parts], ...others.map((shape) => [shape.id, []] as [string, WorkplaneShape[]])]), currentShapes());
+          const madeParts = [...replacements.values()].flat();
+          const fine = made.fine.length ? ` ${t("status.splitColorsFine")}` : "";
+          const fitNote = plate && fitted?.status === "done" && fitted.cut > 0
+            ? ` ${splitFitNotice(madeParts, plate.bed, withClosedHolesNote(t("status.splitColorsFitted", { count: fitted.cut }), fitted.closedHoles), connectors, fitted.connectors)}`
+            : fitted?.status === "done" && fitted.unfit.length ? ` ${t("status.splitColorsUnfit", { names: fitted.unfit.join(", ") })}` : "";
+          commitShapes(replaceInFolders(currentShapes(), replacements), madeParts.map((shape) => shape.id), `${t("status.splitColorsDone", { count: made.parts.length })}${fine}${fitNote}`);
+          const overBed = plate ? splitFitPiecesOverBed(madeParts, plate.bed) : [];
+          return {
+            byColor: true,
+            colors: source.colors.map((entry) => entry.color),
+            colorPieces: made.parts.length,
+            ...(made.fine.length ? { tooFine: made.fine } : {}),
+            splitIds: targets.map((shape) => shape.id),
+            ...(plate && fitted?.status === "done" ? {
+              fitPrinter: true,
+              bed: { width: plate.bed.width, ...(plate.bed.round ? { round: true } : { depth: plate.bed.depth }), height: plate.bed.height, margin: plate.margin, printer: plate.printer ? `${plate.printer.vendor} ${plate.printer.model}` : null },
+              cutToFit: fitted.cut,
+              ...(fitted.closedHoles ? { closedHoles: fitted.closedHoles } : {}),
+              allFit: overBed.length === 0,
+              ...(overBed.length ? { overBed: overBed.map((part) => ({ id: part.id, name: part.name })) } : {}),
+              ...(fitted.cut > 0 ? connectorAnswer(fitted.connectors) : {}),
+            } : {}),
+            objects: madeParts.map(mcpShapeSummary),
+          };
+        }
+        if (params.fitPrinter === true) {
+          const clash = ["axis", "position", "rotationX", "rotationY", "rotationZ", "alongWorkplane", "pieces", "stretch", "swapSides"].find((field) => params[field] !== undefined);
+          if (clash) throw new Error(`fitPrinter puts the planes where the plate needs them - leave out ${clash}`);
+          const { bed, margin, printer } = mcpFitBed();
           // As in the panel: loose holes are cut along but do not widen the planned size (Antigravity round 32).
           const printedTargets = targets.filter((shape) => !shape.hole);
           const points = (printedTargets.length ? printedTargets : targets).flatMap((shape) => meshForShape(shape).vertices);
@@ -29368,6 +29479,12 @@ export function LayerlingEditor({
             error: null,
           } : current)}
           onFitMarginChange={(margin) => setSplitSession((current) => current && !current.busy ? { ...current, fitMargin: clampSplitFitMargin(margin), error: null } : current)}
+          colors={splitColors?.colors ?? null}
+          colorRefusal={splitColors?.refusal ?? null}
+          colorDepth={splitSession.colorDepth}
+          colorFit={splitSession.colorFit}
+          onColorDepthChange={(depth) => setSplitSession((current) => current && !current.busy ? { ...current, colorDepth: depth, error: null } : current)}
+          onColorFitChange={(colorFit) => setSplitSession((current) => current && !current.busy ? { ...current, colorFit, error: null } : current)}
           onModeChange={(mode) => setSplitSession((current) => current && !current.busy ? splitSessionWithMode(current, mode) : current)}
           onStretchChange={(value) => setSplitSession((current) => current && !current.busy ? { ...current, stretch: Math.max(-MAX_STRETCH_LENGTH, Math.min(MAX_STRETCH_LENGTH, value)), error: null } : current)}
           onPickToggle={toggleSplitPick}

@@ -84,7 +84,7 @@ const applyButton = (panel: HTMLElement) => panel.querySelector<HTMLButtonElemen
 describe("the Split panel's Fit printer mode", () => {
   it("offers it as the third mode and shows the plate instead of the plane's direction, position and tilt", () => {
     const { panel } = mount(splitFitPlan(corners(400, 300, 20), { width: 180, depth: 180, height: 180 }, 5, 0));
-    expect(modeButtons(panel).map((button) => button.textContent)).toEqual(["Split in two", "Stretch", "Fit printer"]);
+    expect(modeButtons(panel).map((button) => button.textContent)).toEqual(["Split in two", "Stretch", "Fit printer", "By colour"]);
     expect(modeButtons(panel)[2].getAttribute("aria-pressed")).toBe("true");
     expect(panel.querySelector(".split-position-control")).toBeNull();
     expect(text(panel)).not.toContain("Pick face");

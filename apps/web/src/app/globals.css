@@ -4591,6 +4591,29 @@ html[data-theme="dark"] .cable-channel-status.warning {
   display: none;
 }
 
+/* By colour: the colours that become pieces, each with a swatch and the number its piece is named with. */
+.split-color-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.split-color-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.split-color-swatch {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.4);
+  border-radius: 3px;
+}
+
 .split-panel-error {
   margin-top: 12px;
   padding: 8px 9px;
