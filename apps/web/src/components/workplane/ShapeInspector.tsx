@@ -10279,13 +10279,17 @@ export function TagBackFields({ back, layers, flush, font, followsTag, workspace
     if (back && JSON.stringify({ ...back, font: undefined, clipped: undefined, fitted: undefined }) === JSON.stringify({ ...next, font: undefined, clipped: undefined, fitted: undefined })) return;
     onChange(next);
   };
+  // A waiting change outlives a build landing meanwhile, so its timer writes with the newest render's back and onChange:
+  // the older ones compare against a back that is gone, and a name tag's older onChange builds from the older body.
+  const writeRef = useRef(write);
+  writeRef.current = write;
   // The tag is built again a moment after typing stops, and at once when the box is left.
   const typed = (text: string) => {
     setDraft(text);
     if (timer.current !== null) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       timer.current = null;
-      write(text);
+      writeRef.current(text);
     }, 350);
   };
   const settle = () => {
@@ -10302,7 +10306,7 @@ export function TagBackFields({ back, layers, flush, font, followsTag, workspace
     if (timer.current !== null) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       timer.current = null;
-      write(draft, settings);
+      writeRef.current(draft, settings);
     }, 250);
   };
   const empty = !tagBackLines(draft).length;

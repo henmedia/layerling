@@ -70,6 +70,35 @@ describe("Audit gp4-08a: TagBackFields keeps typing that is newer than a build l
     expect((onChange.mock.calls[1][0] as TagBack).text).toBe("ABCD");
   });
 
+  it("writes the waiting change with the newest back and onChange, not those of the render that started its timer", () => {
+    vi.useFakeTimers();
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    const first = vi.fn();
+    render(null, first);
+    const area = host.querySelector<HTMLTextAreaElement>("textarea")!;
+
+    type(area, "A");
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(first).toHaveBeenCalledTimes(1);
+    const written = first.mock.calls[0][0] as TagBack;
+
+    // The box is cleared while "A" is still being built; then the build lands, with a new onChange for the new body.
+    type(area, "");
+    const second = vi.fn();
+    render(written, second);
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    // The empty box takes the back off: compared against the back that landed, and sent through the newest onChange.
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenCalledWith(null);
+    expect(first).toHaveBeenCalledTimes(1);
+  });
+
   it("still takes a back changed from outside while nothing waits to be written", () => {
     vi.useFakeTimers();
     host = document.createElement("div");
