@@ -27,6 +27,15 @@ describe("audit gp4-10: non-finite guards across M-Z and vase generators", () =>
     expectFiniteGeometry(createSkadisGeometry({ skadisPart: "bin", width: Number.NaN, height: Number.NaN, depth: Number.NaN }));
   });
 
+  it("keeps the own default depth of the openGrid parts and the T-clip when the depth is left out", () => {
+    // The guard above first turned a missing depth into 0: the openGrid board and snap became lite and the T-clip shorter.
+    const cases: Array<[string, number]> = [["openGrid", 6.8], ["openGridSnap", 6.8], ["tClip", 18.6]];
+    for (const [skadisPart, depth] of cases) {
+      expect(skadisBoxSize({ skadisPart, width: 60, height: 50 } as never).depth).toBeCloseTo(depth, 9);
+      expect(skadisBoxSize({ skadisPart, width: 60, height: 50, depth: Number.NaN } as never).depth).toBeCloseTo(depth, 9);
+    }
+  });
+
   it("guards non-finite dimensions and steps in createParaboloidGeometry", () => {
     expectFiniteGeometry(createParaboloidGeometry(Number.NaN, Number.NaN, Number.NaN, Number.POSITIVE_INFINITY));
   });

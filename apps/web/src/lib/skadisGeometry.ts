@@ -1555,9 +1555,11 @@ function skadisPartPlan(options: SkadisGeometryOptions) {
   const minimum = skadisMinimumSize(part, wall);
   const rawWidth = Number.isFinite(options.width) ? options.width : minimum.width;
   const rawHeight = Number.isFinite(options.height) ? options.height : minimum.height;
-  const rawDepth = typeof options.depth === "number" && Number.isFinite(options.depth) ? options.depth : 0;
+  // A depth left out (or not a number) stays left out: the openGrid parts, the T-clip and the rail take their own default then.
+  const givenDepth = typeof options.depth === "number" && Number.isFinite(options.depth) ? options.depth : undefined;
+  const rawDepth = givenDepth ?? 0;
   // The peg and the openGrid parts have their own sizes; the slot back grows from its least.
-  const fixed = skadisFixedSize({ skadisPart: part, width: rawWidth, height: rawHeight, depth: rawDepth });
+  const fixed = skadisFixedSize({ skadisPart: part, width: rawWidth, height: rawHeight, depth: givenDepth });
   const width = fixed ? fixed.width : Math.max(minimum.width, rawWidth);
   const height = fixed ? fixed.height : Math.max(minimum.height, rawHeight);
   const gap = normalizeSkadisClearance(options.skadisClearance);
@@ -1571,7 +1573,7 @@ function skadisPartPlan(options: SkadisGeometryOptions) {
     : part === "joiner" ? Math.max(normalizeSkadisBoard(options.skadisBoard) + MIN_SKADIS_JOINER_PLATE, rawDepth)
     : part === "edgeJoiner" ? skadisEdgeJoinerDepth(skadisEdgeJoinerPlate(rawDepth, options.skadisBoard, gap), options.skadisBoard, gap)
     : part === "label" ? Math.max(MIN_SKADIS_LABEL, rawDepth)
-      : part === "rail" ? normalizeSkadisRailDepth(rawDepth)
+      : part === "rail" ? normalizeSkadisRailDepth(givenDepth)
         : fixed ? fixed.depth
           : holder + skadisHookDepth(gap);
   const front = depth / 2;
