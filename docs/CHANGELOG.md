@@ -50,6 +50,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **Whole-project check, fourth pass, part 9 (shapes A to L):** A ratchet wheel switched over from a library gear can be made oval again; the default settings of a ratchet wheel work out the centre hole with its own tooth depth and no longer show gear fields it does not use. A hole row around the edge with corner holes keeps to its count on narrow faces, random holes on a round wall no longer leave a gap where the wall was clicked opposite, and a box frame no longer leaks a CAD body when it fails.
+
 - **Whole-project check, fourth pass, part 6 (editor core):** The editor no longer keeps old scenes in memory after they are gone from the history: the scene from the start of the last drag, of the last arrow-key run, of the last section view, of the last backup snapshot and of a fresh empty note each held every mesh since replaced (a simplified import, a deleted body) for the rest of the session, so clearing the history freed nothing on large designs.
 - **Whole-project check, fourth pass, part 8b (start page):** Escape closes a theme or language list opened over the editor's settings, not the settings behind it, also when the focus is in the settings, and a dialog that opens later still takes Escape first. Search hits on the start page follow a design description just saved.
 
