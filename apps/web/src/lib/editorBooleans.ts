@@ -919,7 +919,7 @@ function onMeshGrid(runtime: ManifoldToplevel, solid: ManifoldSolid | null, crea
   return snapped.status() === "NoError" && snapped.numTri() > 0 ? snapped : solid;
 }
 
-export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[], useBoxPrimitive = false) {
+export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[], useBoxPrimitive = false, normalize = true) {
   if (useBoxPrimitive && isAxisAlignedBoxCutter(shape)) {
     return onMeshGrid(runtime, primitiveManifoldForShape(runtime, shape, created) ?? boxBoundsToManifold(runtime, meshAabb(shape), created), created);
   }
@@ -932,7 +932,7 @@ export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: Workplane
   const solid = manifoldFromMeshData(runtime, meshForShape(shape));
   // Listed before it is checked: a solid that did not close is the caller's to report and `created`'s to free.
   created.push(solid);
-  if (solid.status() !== "NoError") return solid;
+  if (solid.status() !== "NoError" || !normalize) return solid;
   // A group of solids is the loose pile of its parts' surfaces, and parts that
   // overlap or lie on top of one another (a frame whose posts stand in its
   // rails) are several shells in one mesh. A cut through such a pile comes out
@@ -1003,7 +1003,7 @@ type SplitPlaneArgs = Pick<ModelSplitPlane, "axis" | "normal" | "position"> & { 
  */
 async function splitShapeHalves(shape: WorkplaneShape, plane: SplitPlaneArgs, created: ManifoldSolid[]) {
   const runtime = await getManifoldRuntime();
-  let solid = shapeToManifoldSolid(runtime, shape, created);
+  let solid = shapeToManifoldSolid(runtime, shape, created, false, false);
   if (!solid || solid.status() !== "NoError" || solid.numTri() < 1) {
     return { error: openHolesError() ?? t("split.error.notClosed", { status: solid?.status() ?? "empty" }) };
   }
@@ -1810,6 +1810,7 @@ export async function splitShapesByPlane(
         ? await splitGroupByParts(shape, plane, splitOne, rebuildGroup)
         : null)
       ?? await splitOne(shape, plane, asked, stretch, partOptions);
+    if (!stillCurrent()) return { status: "stale" };
     if ("missed" in result) {
       // Selected with the stretched ones, a part wholly beyond the plane moves along (Discussion #1707): a hole at the
       // end of a case stays at the end. It is not counted as stretched.
@@ -1817,7 +1818,6 @@ export async function splitShapesByPlane(
       if (stretch !== undefined && result.beyond && stretchOptions?.fill !== "replace") replacements.set(shape.id, [shiftedShape(shape, offset)]);
       continue;
     }
-    if (!stillCurrent()) return { status: "stale" };
     if (!result.parts) return { status: "failed", shape, error: result.error ?? t("split.error.failedDefault") };
     replacements.set(shape.id, result.parts);
     for (const part of stretch === undefined ? result.parts.slice(0, 2) : result.parts) made.push(part);
@@ -2293,7 +2293,7 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
   // The kernel is loaded first for every export, not only a painted one: in a fresh worker (after an aborted or timed-out
   // job) a Skadis board, a Gridfinity bin, an arch or a box frame were otherwise built as their stand-ins, a board
   // without holes and a bin without walls (Antigravity round 34). Once loaded this is the same promise again.
-  await manifoldRuntimeIfAny();
+  const runtime = await manifoldRuntimeIfAny();
   const meshes = solids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh ?? paintCutGroupMesh(shape) : undefined) ?? meshForShape(shape));
   const holes = visible.filter((shape) => shape.hole && !isNonSolidShape(shape));
   const untouched = { solids, meshes, cut: solids.map(() => false), holeCutsFailed: 0 };
@@ -2311,51 +2311,68 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
       && Boolean(bounds && cutterBounds[index] && boundsOverlap(bounds, cutterBounds[index]!, -1e-4)));
   });
   if (reaching.every((list) => list.length === 0)) return untouched;
-  const runtime = await getManifoldRuntime().catch(() => null);
   const keptSolids: WorkplaneShape[] = [];
   const keptMeshes: MeshData[] = [];
   const keptCut: boolean[] = [];
   let holeCutsFailed = 0;
-  meshes.forEach((mesh, index) => {
-    const cutting = reaching[index];
-    if (cutting.length === 0) {
-      keptSolids.push(solids[index]);
-      keptMeshes.push(mesh);
-      keptCut.push(false);
-      return;
-    }
-    const created: ManifoldSolid[] = [];
-    let result: MeshData | null = null;
-    let emptied = false;
+  // Build each overlapping hole's Manifold solid once and reuse it across every solid it touches.
+  const cachedCutters = new Map<MeshData, ManifoldSolid | null>();
+  const sharedCutterCreated: ManifoldSolid[] = [];
+  const cutterManifold = (source: MeshData): ManifoldSolid | null => {
+    if (!runtime) return null;
+    if (cachedCutters.has(source)) return cachedCutters.get(source)!;
+    let built: ManifoldSolid | null = null;
     try {
-      if (!runtime) throw new Error("no manifold runtime");
-      const ofMesh = (source: MeshData) => normalizedMeshManifold(runtime, source, created);
-      const body = ofMesh(mesh);
-      const tools = cutting.map(ofMesh);
-      if (body && tools.every(Boolean)) {
-        const cutter = tools.length === 1 ? tools[0]! : runtime.Manifold.union(tools as ManifoldSolid[]);
-        created.push(cutter);
-        let rest = body.subtract(cutter);
-        created.push(rest);
-        if (rest.status() === "NoError") {
-          // Not for a body cut along its paint: folding thin triangles merged the rim of a painted patch into its
-          // neighbours and the patch went out in the body's own colour (paintExport.e2e).
-          if (!options.painted) rest = foldCutterPaddingSteps(rest, created);
-          if (rest.numTri() > 0) result = manifoldMeshToMeshData(rest.getMesh(), mesh.name);
-          else emptied = true;
-        }
-      }
+      built = normalizedMeshManifold(runtime, source, sharedCutterCreated);
     } catch {
-      result = null;
-    } finally {
-      Array.from(new Set(created)).forEach(disposeManifold);
+      built = null;
     }
-    if (emptied) return;
-    if (!result) holeCutsFailed += 1;
-    keptSolids.push(solids[index]);
-    keptMeshes.push(result ?? mesh);
-    keptCut.push(Boolean(result));
-  });
+    cachedCutters.set(source, built);
+    return built;
+  };
+  try {
+    meshes.forEach((mesh, index) => {
+      const cutting = reaching[index];
+      if (cutting.length === 0) {
+        keptSolids.push(solids[index]);
+        keptMeshes.push(mesh);
+        keptCut.push(false);
+        return;
+      }
+      const created: ManifoldSolid[] = [];
+      let result: MeshData | null = null;
+      let emptied = false;
+      try {
+        if (!runtime) throw new Error("no manifold runtime");
+        const body = normalizedMeshManifold(runtime, mesh, created);
+        const tools = cutting.map(cutterManifold);
+        if (body && tools.every(Boolean)) {
+          const cutter = tools.length === 1 ? tools[0]! : runtime.Manifold.union(tools as ManifoldSolid[]);
+          if (tools.length > 1) created.push(cutter);
+          let rest = body.subtract(cutter);
+          created.push(rest);
+          if (rest.status() === "NoError") {
+            // Not for a body cut along its paint: folding thin triangles merged the rim of a painted patch into its
+            // neighbours and the patch went out in the body's own colour (paintExport.e2e).
+            if (!options.painted) rest = foldCutterPaddingSteps(rest, created);
+            if (rest.numTri() > 0) result = manifoldMeshToMeshData(rest.getMesh(), mesh.name);
+            else emptied = true;
+          }
+        }
+      } catch {
+        result = null;
+      } finally {
+        Array.from(new Set(created)).forEach(disposeManifold);
+      }
+      if (emptied) return;
+      if (!result) holeCutsFailed += 1;
+      keptSolids.push(solids[index]);
+      keptMeshes.push(result ?? mesh);
+      keptCut.push(Boolean(result));
+    });
+  } finally {
+    Array.from(new Set(sharedCutterCreated)).forEach(disposeManifold);
+  }
   return { solids: keptSolids, meshes: keptMeshes, cut: keptCut, holeCutsFailed };
 }
 
@@ -2778,8 +2795,17 @@ function partColorMeshes(
  * has none, or before the kernel is there. A part in a tapered or twisted group stands where no one matrix puts it: its
  * paint colours the group's faces as they are, each by the part's painted face nearest to it.
  */
+function hasPaintedVisibleSolidChild(shape: WorkplaneShape): boolean {
+  for (const child of shape.groupedShapes ?? []) {
+    if (child.hidden || child.hole) continue;
+    if (child.paint?.length) return true;
+    if (child.groupedShapes?.length && hasPaintedVisibleSolidChild(child)) return true;
+  }
+  return false;
+}
+
 function paintCutGroupMesh(shape: WorkplaneShape): MeshData | null {
-  if (!showsOwnPartColors(shape)) return null;
+  if (!showsOwnPartColors(shape) || !hasPaintedVisibleSolidChild(shape)) return null;
   const runtime = loadedManifoldRuntime();
   if (!runtime) return null;
   const painted: PaintedPartPlacement[] = [];
@@ -3178,9 +3204,15 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
   }
   const cutterShapes = holes.map(paddedCutterShape);
   const residualValidationShapes = holes;
-  const sourceInteriorTriangles = cutterInteriorTriangleCount(sourceMesh, cutterShapes);
-  const sourceTouchedTriangles = cutterTouchedTriangleCount(sourceMesh, cutterShapes);
-  const sourceCutTriangles = Math.max(sourceInteriorTriangles, sourceTouchedTriangles);
+  let cachedSourceCutTriangles: number | null = null;
+  const sourceCutTriangles = () => {
+    if (cachedSourceCutTriangles === null) {
+      const sourceInteriorTriangles = cutterInteriorTriangleCount(sourceMesh, cutterShapes);
+      const sourceTouchedTriangles = cutterTouchedTriangleCount(sourceMesh, cutterShapes);
+      cachedSourceCutTriangles = Math.max(sourceInteriorTriangles, sourceTouchedTriangles);
+    }
+    return cachedSourceCutTriangles;
+  };
 
   const created: ManifoldSolid[] = [];
   let result: ManifoldSolid | null = null;
@@ -3188,7 +3220,7 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
   try {
     const runtime = await getManifoldRuntime();
     const solid = shapesToManifoldUnion(runtime, solids, created, true);
-    const cutterSolid = shapesToManifoldUnion(runtime, holes.map(paddedCutterShape), created, true);
+    const cutterSolid = shapesToManifoldUnion(runtime, cutterShapes, created, true);
     if (!solid || !cutterSolid) {
       return null;
     }
@@ -3214,14 +3246,15 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
         && !shapeBoxFrame(hole));
     if (canUseResidualInteriorValidation) {
       const remainingInteriorTriangles = positionsInteriorTriangleCount(positions, residualValidationShapes, true);
-      if (sourceCutTriangles > 0 && remainingInteriorTriangles > Math.max(12, Math.floor(sourceCutTriangles * 0.35))) {
+      const cutCount = sourceCutTriangles();
+      if (cutCount > 0 && remainingInteriorTriangles > Math.max(12, Math.floor(cutCount * 0.35))) {
         return null;
       }
     }
 
     const group = meshPositionsToGroupShape(selection, solids, positions, options.idPrefix ?? "grouped-manifold-cut", groupChildren);
     const usable = isUsableBooleanGroup(group, sourceMesh.faces.length);
-    const changedEnough = sourceCutTriangles > 0 || !looksLikeUnchangedBooleanResult(group, sourceMesh.faces.length, true);
+    const changedEnough = !looksLikeUnchangedBooleanResult(group, sourceMesh.faces.length, true) || sourceCutTriangles() > 0;
     if (!usable || !changedEnough) {
       return null;
     }
@@ -5003,7 +5036,7 @@ export async function splitShapeIntoHeightBands(shape: WorkplaneShape, plan: Hei
   try {
     if (!plan.changes.length) return plan.startColor ? [{ ...shape, color: plan.startColor }] : null;
     const runtime = await getManifoldRuntime();
-    const built = shapeToManifoldSolid(runtime, shape, created);
+    const built = shapeToManifoldSolid(runtime, shape, created, false, false);
     if (!built || built.status() !== "NoError" || built.numTri() < 1) return null;
     created.push(built);
     const normalized = unionSplitManifoldComponents(runtime, built);
