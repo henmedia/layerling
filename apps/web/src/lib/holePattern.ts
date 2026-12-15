@@ -1408,7 +1408,8 @@ export function roundWallCenters(wall: RoundWallOutline, sloped: HolePatternSett
     // As wide as the holes meet the wall, so they keep clear of each other on a tight bend too.
     const step = Math.max(spacing, outlineDiameter(footprint) + HOLE_PATTERN_MIN_WALL);
     const round = wall.closed ? { circumference, start: wall.start ?? 0 } : undefined;
-    const centers = randomCenters({ minU, maxU, minV, maxV }, settings, step, footprint, margin, fits, segments.length, round);
+    const fitsWrapped = round ? (c: Point2) => fits({ u: wrap(c.u), v: c.v }) : fits;
+    const centers = randomCenters({ minU, maxU, minV, maxV }, settings, step, footprint, margin, fitsWrapped, segments.length, round);
     return { centers: round ? centers.map((c) => ({ u: wrap(c.u), v: c.v })) : centers, tooMany: false, rows: 0 };
   }
 
