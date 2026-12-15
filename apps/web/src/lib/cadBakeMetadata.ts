@@ -89,7 +89,7 @@ export function importedStepPartForShape(shape: WorkplaneShape): { step: string;
 }
 
 export function cadModifierPrimitiveForAnalyticShape(shape: WorkplaneShape): CadModifierPrimitivePart | null {
-  if (shape.importedMesh || shape.groupedShapes?.length || shapeHasShapeDeform(shape)) {
+  if (shape.importedMesh || shape.groupedShapes?.length) {
     return null;
   }
 
@@ -289,9 +289,6 @@ export function cadModifierPrimitiveForAnalyticBox(shape: WorkplaneShape): CadMo
 }
 
 export function cadModifierPrimitiveForBakedShape(shape: WorkplaneShape): CadModifierPrimitivePart | null {
-  if (shapeHasShapeDeform(shape)) {
-    return null;
-  }
   const primitive = shape.cadPrimitiveFrame;
   const frame = primitive?.frame;
   if (!primitive || (primitive.kind !== "box" && primitive.kind !== "cylinder" && primitive.kind !== "cone" && primitive.kind !== "sphere" && primitive.kind !== "torus") || !frame) {
@@ -543,15 +540,6 @@ function bakeCadPrimitiveFrameForShapeTransform(shape: WorkplaneShape, frame: Ba
 }
 
 export function bakeCadMetadataForShapeTransform(shape: WorkplaneShape, frame: BakedCadMetadataFrame) {
-  if (shapeHasShapeDeform(shape)) {
-    return {
-      cadDisplayEdges: undefined,
-      cadDisplayEdgesVersion: undefined,
-      cadBrep: undefined,
-      cadBrepFrame: undefined,
-      cadPrimitiveFrame: undefined,
-    };
-  }
   const cadDisplayEdges = bakeCadDisplayEdgesForShape(shape, frame);
   const sourceTransform = cadBrepTransformForShape(shape);
   const cadPrimitiveFrame = bakeCadPrimitiveFrameForShapeTransform(shape, frame);

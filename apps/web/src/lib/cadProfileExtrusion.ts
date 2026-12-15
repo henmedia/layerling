@@ -1671,8 +1671,6 @@ function slopedProfile(shape: WorkplaneShape, width: number, depth: number, desi
   const slope = shapeHasSlope(shape);
   const narrow = shapeHasNarrow(shape);
   if (shape.kind === "box") {
-    // A box with a rounded radius (only older files carry one) is drawn round: it keeps its mesh.
-    if ((shape.radius ?? 0) > 0) return null;
     // A box both sloping and narrowing stays on the display mesh for now.
     if (slope && narrow) return null;
     return slope ? slopedBoxProfile(shape, width, depth) : narrowedBoxProfile(shape, width, depth);
