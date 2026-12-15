@@ -43,6 +43,46 @@ export function deviceMetrics(width, height) {
   };
 }
 
+export function waitForSocketOpen(socket) {
+  return new Promise((resolve, reject) => {
+    const cleanup = () => {
+      socket.removeEventListener("open", onOpen);
+      socket.removeEventListener("error", onError);
+      socket.removeEventListener("close", onClose);
+    };
+    const onOpen = () => { cleanup(); resolve(); };
+    const onError = () => { cleanup(); reject(new Error("DevTools WebSocket failed to open")); };
+    const onClose = () => { cleanup(); reject(new Error("DevTools WebSocket closed before opening")); };
+    socket.addEventListener("open", onOpen, { once: true });
+    socket.addEventListener("error", onError, { once: true });
+    socket.addEventListener("close", onClose, { once: true });
+  });
+}
+
+export function createCdpSender(socket) {
+  let sequence = 0;
+  return (method, params = {}) => new Promise((resolve, reject) => {
+    const id = ++sequence;
+    const cleanup = () => {
+      socket.removeEventListener("message", onMessage);
+      socket.removeEventListener("error", onError);
+      socket.removeEventListener("close", onClose);
+    };
+    const onMessage = (event) => {
+      const message = JSON.parse(event.data);
+      if (message.id !== id) return;
+      cleanup();
+      resolve(message.result ?? message);
+    };
+    const onError = () => { cleanup(); reject(new Error(`CDP ${method}: WebSocket error`)); };
+    const onClose = () => { cleanup(); reject(new Error(`CDP ${method}: WebSocket closed`)); };
+    socket.addEventListener("message", onMessage);
+    socket.addEventListener("error", onError, { once: true });
+    socket.addEventListener("close", onClose, { once: true });
+    socket.send(JSON.stringify({ id, method, params }));
+  });
+}
+
 async function session(edgePath, language, port) {
   const profile = mkdtempSync(join(tmpdir(), "edge-guide-"));
   const edge = spawn(edgePath, [
@@ -51,40 +91,35 @@ async function session(edgePath, language, port) {
     "--disable-component-update", "--disable-background-networking", `--lang=${language === "de" ? "de-DE" : "en-US"}`,
     `--window-size=${WIDTH},${HEIGHT}`, `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "about:blank",
   ], { stdio: "ignore" });
-  for (let i = 0; i < 60; i += 1) {
-    try { if ((await fetch(`http://127.0.0.1:${port}/json/version`)).ok) break; } catch { /* still starting */ }
-    await wait(250);
-  }
-  const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
-  const socket = new WebSocket(tab.webSocketDebuggerUrl);
-  await new Promise((resolve) => socket.addEventListener("open", resolve, { once: true }));
-  let sequence = 0;
-  const send = (method, params = {}) => new Promise((resolve) => {
-    const id = ++sequence;
-    const listener = (event) => {
-      const message = JSON.parse(event.data);
-      if (message.id !== id) return;
-      socket.removeEventListener("message", listener);
-      resolve(message.result ?? message);
-    };
-    socket.addEventListener("message", listener);
-    socket.send(JSON.stringify({ id, method, params }));
-  });
-  const evaluate = async (expression) => {
-    const response = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true });
-    if (response.exceptionDetails) throw new Error(response.exceptionDetails.exception?.description ?? "evaluate failed");
-    return response.result?.value;
-  };
-  await send("Page.enable");
-  await send("Emulation.setDeviceMetricsOverride", deviceMetrics(WIDTH, HEIGHT));
-  await send("Emulation.setFocusEmulationEnabled", { enabled: true });
-  await send("Page.setWebLifecycleState", { state: "active" });
+  let socket = null;
   const close = () => {
-    try { socket.close(); } catch { /* already closed */ }
+    try { socket?.close(); } catch { /* already closed */ }
     edge.kill();
     try { rmSync(profile, { recursive: true, force: true }); } catch { /* Edge still lets go of the folder */ }
   };
-  return { send, evaluate, close };
+  try {
+    for (let i = 0; i < 60; i += 1) {
+      try { if ((await fetch(`http://127.0.0.1:${port}/json/version`)).ok) break; } catch { /* still starting */ }
+      await wait(250);
+    }
+    const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
+    socket = new WebSocket(tab.webSocketDebuggerUrl);
+    await waitForSocketOpen(socket);
+    const send = createCdpSender(socket);
+    const evaluate = async (expression) => {
+      const response = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+      if (response.exceptionDetails) throw new Error(response.exceptionDetails.exception?.description ?? "evaluate failed");
+      return response.result?.value;
+    };
+    await send("Page.enable");
+    await send("Emulation.setDeviceMetricsOverride", deviceMetrics(WIDTH, HEIGHT));
+    await send("Emulation.setFocusEmulationEnabled", { enabled: true });
+    await send("Page.setWebLifecycleState", { state: "active" });
+    return { send, evaluate, close };
+  } catch (error) {
+    close();
+    throw error;
+  }
 }
 
 async function run(edgePath, language, port) {

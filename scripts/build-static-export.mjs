@@ -23,6 +23,7 @@ function run(args, extraEnvironment = {}) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
+run(["scripts/check-node-version.mjs"]);
 run(["scripts/copy-occt-wasm.mjs"]);
 run(["scripts/copy-manifold.mjs"]);
 // Both load .ts files, which newer Node versions mention on every run (#819).

@@ -449,50 +449,53 @@ const ACTIONS = [
 
 // --gpu draws with the computer's graphics card instead of software rendering (SwiftShader).
 const browser = await chromium.launch({ ...(CHANNEL ? { channel: CHANNEL } : {}), args: GPU ? ["--enable-gpu", "--ignore-gpu-blocklist", "--use-gl=angle"] : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-const context = await browser.newContext({ viewport: { width: 1500, height: 950 }, locale: "de-DE", acceptDownloads: true });
-{
-  const page = await context.newPage();
-  const renderer = await page.evaluate(() => {
-    const gl = document.createElement("canvas").getContext("webgl2");
-    const info = gl?.getExtension("WEBGL_debug_renderer_info");
-    return gl ? String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : "no WebGL2";
-  });
-  console.error(`renderer: ${renderer}`);
-  await page.close();
-}
 const results = [];
-for (const action of ACTIONS.filter((entry) => !ONLY?.length || ONLY.includes(entry.key))) {
-  const runs = [];
-  for (let run = 0; run < RUNS; run += 1) {
-    const page = await openEditor(context);
-    try {
-      const data = action.setup ? await action.setup(page) : undefined;
-      const session = PROFILE_DIR ? await context.newCDPSession(page) : null;
-      if (session) {
-        await session.send("Profiler.enable");
-        await session.send("Profiler.setSamplingInterval", { interval: 200 });
-        await session.send("Profiler.start");
-      }
-      runs.push(await measure(page, () => action.run(data, page)));
-      if (session) {
-        const { profile } = await session.send("Profiler.stop");
-        mkdirSync(PROFILE_DIR, { recursive: true });
-        writeFileSync(join(PROFILE_DIR, `${action.key}-${run + 1}.cpuprofile`), JSON.stringify(profile));
-      }
-    } catch (error) {
-      runs.push({ error: String(error.message ?? error).slice(0, 200) });
-    }
+try {
+  const context = await browser.newContext({ viewport: { width: 1500, height: 950 }, locale: "de-DE", acceptDownloads: true });
+  {
+    const page = await context.newPage();
+    const renderer = await page.evaluate(() => {
+      const gl = document.createElement("canvas").getContext("webgl2");
+      const info = gl?.getExtension("WEBGL_debug_renderer_info");
+      return gl ? String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : "no WebGL2";
+    });
+    console.error(`renderer: ${renderer}`);
     await page.close();
   }
-  const ok = runs.filter((entry) => !entry.error);
-  const median = (key) => { const values = ok.map((entry) => entry[key]).sort((a, b) => a - b); return values.length ? values[Math.floor((values.length - 1) / 2)] : null; };
-  const row = { key: action.key, label: action.label, duration: median("duration"), blocked: median("blocked"), longest: median("longest"), frameGap: median("frameGap"), lag: median("lag"), runs };
-  // A click waits as long as the main thread is busy: that, not the frame rate, decides.
-  row.freezes = row.lag !== null ? row.lag >= FREEZE_MS : null;
-  results.push(row);
-  console.error(`${action.key}: ${JSON.stringify(runs)}`);
+  for (const action of ACTIONS.filter((entry) => !ONLY?.length || ONLY.includes(entry.key))) {
+    const runs = [];
+    for (let run = 0; run < RUNS; run += 1) {
+      const page = await openEditor(context);
+      try {
+        const data = action.setup ? await action.setup(page) : undefined;
+        const session = PROFILE_DIR ? await context.newCDPSession(page) : null;
+        if (session) {
+          await session.send("Profiler.enable");
+          await session.send("Profiler.setSamplingInterval", { interval: 200 });
+          await session.send("Profiler.start");
+        }
+        runs.push(await measure(page, () => action.run(data, page)));
+        if (session) {
+          const { profile } = await session.send("Profiler.stop");
+          mkdirSync(PROFILE_DIR, { recursive: true });
+          writeFileSync(join(PROFILE_DIR, `${action.key}-${run + 1}.cpuprofile`), JSON.stringify(profile));
+        }
+      } catch (error) {
+        runs.push({ error: String(error.message ?? error).slice(0, 200) });
+      }
+      await page.close();
+    }
+    const ok = runs.filter((entry) => !entry.error);
+    const median = (key) => { const values = ok.map((entry) => entry[key]).sort((a, b) => a - b); return values.length ? values[Math.floor((values.length - 1) / 2)] : null; };
+    const row = { key: action.key, label: action.label, duration: median("duration"), blocked: median("blocked"), longest: median("longest"), frameGap: median("frameGap"), lag: median("lag"), runs };
+    // A click waits as long as the main thread is busy: that, not the frame rate, decides.
+    row.freezes = row.lag !== null ? row.lag >= FREEZE_MS : null;
+    results.push(row);
+    console.error(`${action.key}: ${JSON.stringify(runs)}`);
+  }
+} finally {
+  await browser.close();
 }
-await browser.close();
 
 const format = (value) => (value === null ? "-" : `${value.toLocaleString("en-US")} ms`);
 console.log("| Action | Duration | Main thread blocked | Longest block | Longest input delay | Longest frame gap | Page freezes |");
