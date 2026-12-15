@@ -2263,7 +2263,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.exportFailed": "Izvoz ni uspel: {label}",
   "status.exportUnioned": "Shranjeno kot {label} - prekrivajočih se teles je bilo združenih: {count}",
   "status.exportUnionFailed": "Prekrivajočih se teles ni bilo mogoče združiti - v datoteki so ločena",
-  "status.exportSplinters": "V datoteko ni zapisanih: drobni prosti kosci ({count}), ki jih je pustil rez.",
+  "status.exportSplinters": "V datoteko niso zapisani: drobni prosti kosci ({count}), ki jih je pustil rez.",
   "status.dismiss": "Zapri sporočilo",
   "editor.property.dragToChange": "Povlecite levo ali desno, da spremenite vrednost",
   "status.exportStepFailed": "Izvoz STEP ni uspel",
