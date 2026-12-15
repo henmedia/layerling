@@ -233,6 +233,12 @@ export type SplitConnectorPlan = {
    * no room for them as set (placeSplitDovetails, Discussion #2129); the split makes them so.
    */
   dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
+  /**
+   * A dovetail whose tongues stand on the half on the plus side and whose grooves go into the other (planSplitDovetails,
+   * Discussion #2695): `frame` and `position` are then those of the plane turned round, so the plan reads as ever with the
+   * halves the other way round.
+   */
+  swapped?: boolean;
   /** The lips instead (planSplitLips): each cut face's bore and how wide its ring is. */
   lips?: SplitLip[];
   tally: SplitConnectorTally;
@@ -370,8 +376,12 @@ function unionOf(runtime: ManifoldToplevel, solids: ManifoldSolid[], created: Di
   return union;
 }
 
-/** How far a cut's connectors may reach into each half along the normal, mm (Infinity: as far as the half goes). */
-export type SplitConnectorRoom = { above: number; below: number };
+/**
+ * How far a cut's connectors may reach into each half along the normal, mm (Infinity: as far as the half goes).
+ * `keepSides` holds a dovetail's tongues on the half on the minus side (planSplitDovetails): Split to fit counts each
+ * piece's length with them there (splitFit.ts).
+ */
+export type SplitConnectorRoom = { above: number; below: number; keepSides?: boolean };
 
 /**
  * The room for the connectors of the cut at `position` when the body is cut into pieces at all of `positions` (parallel
@@ -416,7 +426,7 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
   const oneSided = options.kind === "plugs" || options.kind === "dovetail" || options.kind === "lip";
   const positive = room ? halfWithinRoom(wholePositive, normal, position, oneSided ? room.above * 2 : room.above, 1, created) : wholePositive;
   const negative = room ? halfWithinRoom(wholeNegative, normal, position, room.below, -1, created) : wholeNegative;
-  if (options.kind === "dovetail") return planSplitDovetails(runtime, positive, frame, position, pieces, options, created);
+  if (options.kind === "dovetail") return planSplitDovetails(runtime, positive, negative, frame, position, pieces, options, created, room);
   if (options.kind === "lip") return planSplitLips(runtime, positive, frame, position, pieces, options, created);
   const magnets = options.kind === "magnets";
   const basePlacement = connectorPlacement(options);
@@ -1124,34 +1134,61 @@ function tongueBox(runtime: ManifoldToplevel, tongue: SplitTongue, position: num
  * for the groove: along the middle half of the tongue's hold, its groove, a little wall beside it and a skin above its
  * floor must lie in that half - not to its ends, where a side of the body that leans over the face would leave the probe
  * sticking out. The tongue stands on its own half and needs only the face.
+ *
+ * The tongues stand on the half on the minus side and their grooves go into the other, unless the half on the minus side
+ * has room for more of the grooves: then the sides change for this cut (Discussion #2695). A part thickened where it is
+ * cut, as a lid with pads under each cut, has its pads towards the middle piece at both cuts, so with the sides fixed one
+ * cut kept all its tongues and the other lost those whose grooves fell beside the pads. The plan is then in the frame of
+ * the plane turned round - its v and normal reversed, so the tongues lie in the same place - and says `swapped`. In a cut
+ * into several pieces (`room`) the sides change only where the half on the minus side has room, within its share of the
+ * slice, for a groove as deep as set: the cut before may groove the same slice from its other end, up to that deep. With
+ * `room.keepSides` (Split to fit) they never change.
  */
-function planSplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid, frame: SplitPlaneFrame, position: number, pieces: SectionRing[][], options: SplitConnectorOptions, created: Disposable[]): SplitConnectorPlan {
+function planSplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid, negative: ManifoldSolid, frame: SplitPlaneFrame, position: number, pieces: SectionRing[][], options: SplitConnectorOptions, created: Disposable[], room?: SplitConnectorRoom): SplitConnectorPlan {
   const found = placeSplitDovetails(pieces, options, uprightTongueAngle(frame));
-  const placed = found;
   const measures = { ...options, dovetailWidth: found.dovetailWidth, dovetailDepth: found.dovetailDepth };
-  let kept = placed.tongues;
-  if (kept.length) {
-    const framed = positive.transform(toSplitFrame(frame));
+  const half = dovetailTopWidth(measures) / 2 + options.clearance / Math.cos((options.dovetailAngle * Math.PI) / 180) + HOLE_SIDE_WALL;
+  const height = dovetailGrooveDepth(measures) + CONNECTOR_FLOOR_SKIN;
+  /** The tongues whose grooves have room in `grooved`, the half on the plus side of `on` at `at`. */
+  const roomFor = (grooved: ManifoldSolid, on: SplitPlaneFrame, at: number, tongues: SplitTongue[]) => {
+    if (!tongues.length) return tongues;
+    const framed = grooved.transform(toSplitFrame(on));
     created.push(framed);
-    const half = dovetailTopWidth(measures) / 2 + options.clearance / Math.cos((options.dovetailAngle * Math.PI) / 180) + HOLE_SIDE_WALL;
-    const height = dovetailGrooveDepth(measures) + CONNECTOR_FLOOR_SKIN;
-    kept = kept.filter((tongue) => {
+    return tongues.filter((tongue) => {
       const [start, end] = tongue.hold;
       const quarter = (end - start) / 4;
-      const probe = tongueBox(runtime, tongue, position, [start + quarter, end - quarter], half, SECTION_STEP, SECTION_STEP + height, created);
+      const probe = tongueBox(runtime, tongue, at, [start + quarter, end - quarter], half, SECTION_STEP, SECTION_STEP + height, created);
       const inside = framed.intersect(probe);
       created.push(inside);
       return inside.volume() >= PROBE_INSIDE * probe.volume();
     });
+  };
+  let plan = { frame, position, tongues: roomFor(positive, frame, position, found.tongues), swapped: false };
+  const mayChange = !room?.keepSides && SECTION_STEP + dovetailGrooveDepth(options) + CONNECTOR_FLOOR_SKIN <= (room?.below ?? Infinity);
+  if (plan.tongues.length < found.tongues.length && mayChange) {
+    const turned = turnedSplitFrame(frame);
+    const swapped = { frame: turned, position: -position, tongues: roomFor(negative, turned, -position, found.tongues.map(turnedTongue)), swapped: true };
+    if (swapped.tongues.length > plan.tongues.length) plan = swapped;
   }
   return {
-    frame,
-    position,
+    frame: plan.frame,
+    position: plan.position,
     points: [],
-    tongues: kept,
+    tongues: plan.tongues,
     dovetail: { dovetailWidth: found.dovetailWidth, dovetailDepth: found.dovetailDepth, turned: found.turned, upright: found.upright },
-    tally: { placed: kept.length, faces: placed.faces, tooSmall: placed.tooSmall, tooThin: placed.tongues.length - kept.length },
+    ...(plan.swapped ? { swapped: true } : {}),
+    tally: { placed: plan.tongues.length, faces: found.faces, tooSmall: found.tooSmall, tooThin: found.tongues.length - plan.tongues.length },
   };
+}
+
+/** The plane's frame turned round: the same u, v and normal reversed, so a point keeps its place with its v and its height negated. */
+function turnedSplitFrame({ u, v, n }: SplitPlaneFrame): SplitPlaneFrame {
+  return { u, v: [-v[0], -v[1], -v[2]], n: [-n[0], -n[1], -n[2]] };
+}
+
+/** A tongue in the turned frame (turnedSplitFrame): the same stretches along it, its angle and its offset across negated. */
+function turnedTongue(tongue: SplitTongue): SplitTongue {
+  return { ...tongue, angle: tongue.angle === 0 ? 0 : -tongue.angle, offset: tongue.offset === 0 ? 0 : -tongue.offset };
 }
 
 /**
@@ -1280,7 +1317,13 @@ export function applySplitConnectors(
   created: Disposable[],
   whole?: ManifoldSolid,
 ): { positive: ManifoldSolid; negative: ManifoldSolid; pins: ManifoldSolid | null } {
-  if (options.kind === "dovetail") return plan.tongues.length ? applySplitDovetails(runtime, positive, negative, plan, { ...options, ...dovetailSizeOf(plan) }, created) : { positive, negative, pins: null };
+  if (options.kind === "dovetail") {
+    if (!plan.tongues.length) return { positive, negative, pins: null };
+    // A plan with the sides changed (planSplitDovetails) is in the turned frame, where the halves are the other way round.
+    if (!plan.swapped) return applySplitDovetails(runtime, positive, negative, plan, { ...options, ...dovetailSizeOf(plan) }, created);
+    const made = applySplitDovetails(runtime, negative, positive, plan, { ...options, ...dovetailSizeOf(plan) }, created);
+    return { positive: made.negative, negative: made.positive, pins: null };
+  }
   if (options.kind === "lip") return plan.lips?.length ? applySplitLips(runtime, positive, negative, plan, options, created, whole) : { positive, negative, pins: null };
   if (!plan.points.length || options.kind === "none") return { positive, negative, pins: null };
   const toWorld = fromSplitFrame(plan.frame);

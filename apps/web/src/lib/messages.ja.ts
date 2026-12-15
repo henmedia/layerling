@@ -7184,7 +7184,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "split.lipTooSmallOne": "1 つの切断面には開口部がないか、壁が薄すぎてはめ合いを付けられません。",
   "split.lipTooSmallMany": "{count} 個の切断面には開口部がないか、壁が薄すぎてはめ合いを付けられません。",
   "split.lipTooThin": "切断面の奥で壁が急に薄くなるか、片側が短すぎてくぼみが入らないため、{count}個を省きました。",
-  "split.connectors.dovetailHint": "名前が「(Z-)」のように「-」で終わる部品に、先が広がった出っぱりが切り口を横切り、「+」で終わるもう一方の部品には、それが入るアリ溝ができます。横からすべらせて合わせると、引っぱってもはなれません。",
+  "split.connectors.dovetailHint": "名前が「(Z-)」のように「-」で終わる部品に、先が広がった出っぱりが切り口を横切り、「+」で終わるもう一方の部品には、それが入るアリ溝ができます。横からすべらせて合わせると、引っぱってもはなれません。マイナス側の半分のほうが溝を多く入れられる場合は、両半分の役割が入れ替わります。",
   "split.connectors.magnets": "磁石",
   "split.connectors.magnetsHint": "それぞれの半分に、丸い磁石のポケットを向かい合わせに作り、下にもう少し細い接着剤だまりをつけます。半分どうしはくっつき、それでも外せます。",
   "split.connectorCount": "切り口ごとの数（0 = 自動）",

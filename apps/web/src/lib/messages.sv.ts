@@ -7272,7 +7272,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "split.lipTooSmallOne": "En snittyta saknar öppning eller har för tunn vägg för en muff.",
   "split.lipTooSmallMany": "{count} snittytor saknar öppning eller har för tunn vägg för en muff.",
   "split.lipTooThin": "{count} utelämnades där väggen smalnar för snabbt bakom snittytan eller halvan är för kort för ett spår.",
-  "split.connectors.dovetailHint": "En tunga som vidgar sig som en laxstjärt löper tvärs över snittytan på halvan vars namn innehåller ett minustecken, och den andra halvan får dess spår. Skjut ihop halvorna från sidan så kan de inte dras isär.",
+  "split.connectors.dovetailHint": "En tunga som vidgar sig som en laxstjärt löper tvärs över snittytan på halvan vars namn innehåller ett minustecken, och den andra halvan får dess spår. Skjut ihop halvorna från sidan så kan de inte dras isär. Har minushalvan mer plats för spåren byter halvorna roller.",
   "split.connectors.magnets": "Magneter",
   "split.connectors.magnetsHint": "En ficka för en rund magnet i varje halva, mittemot varandra, med en smalare limgrop under: halvorna håller ihop och går ändå isär.",
   "split.connectorCount": "Per snittyta (0 = automatiskt)",

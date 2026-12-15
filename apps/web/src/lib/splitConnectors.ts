@@ -1114,18 +1114,33 @@ function dovetailsOnPiece(usable: readonly SectionRing[], options: Pick<SplitCon
   const spacing = 2 * margin;
   const wanted = options.count > 0 ? Math.round(options.count) : autoDovetailCount(total / length, options.dovetailWidth);
   for (let count = Math.max(1, wanted); count >= 1; count -= 1) {
+    // The highest line each tongue may take and still leave room for the ones after it, from the last back to the first
+    // (Discussion #2695): without it the first tongues took the lines nearest their own shares and could crowd out the
+    // last, so a face got fewer than its mirror image, which is worked from its other end. Where the lines run out, the
+    // tongues before are not held back: the middle of a share may still have room between the lines.
+    const highest: number[] = new Array(count).fill(Number.POSITIVE_INFINITY);
+    let above = Number.POSITIVE_INFINITY;
+    for (let index = count - 1; index >= 0; index -= 1) {
+      let top: number | null = null;
+      for (const t of roomy) if (t <= above && (top === null || t > top)) top = t;
+      if (top === null) break;
+      highest[index] = top;
+      above = top - spacing + 1e-9;
+    }
     const chosen: number[] = [];
     for (let index = 0; index < count; index += 1) {
-      // The middle line of its share where it has room, otherwise the nearest line that has, clear of the one before.
+      // The middle line of its share where it has room, otherwise the nearest line that has, clear of the one before and
+      // low enough to leave room for the rest.
       const ideal = lineAt((index + 0.5) / count);
       const lowest = chosen.length ? chosen[chosen.length - 1] + spacing - 1e-9 : Number.NEGATIVE_INFINITY;
-      if (ideal >= lowest && fits(ideal)) {
+      const top = highest[index] + 1e-9;
+      if (ideal >= lowest && ideal <= top && fits(ideal)) {
         chosen.push(ideal);
         continue;
       }
       let best: number | null = null;
       for (const t of roomy) {
-        if (t >= lowest && (best === null || Math.abs(t - ideal) < Math.abs(best - ideal))) best = t;
+        if (t >= lowest && t <= top && (best === null || Math.abs(t - ideal) < Math.abs(best - ideal))) best = t;
       }
       if (best === null) break;
       chosen.push(best);

@@ -7176,7 +7176,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "split.lipTooSmallOne": "절단면 1개에 개구부가 없거나 립을 만들기에 벽이 너무 얇습니다.",
   "split.lipTooSmallMany": "절단면 {count}개에 개구부가 없거나 립을 만들기에 벽이 너무 얇습니다.",
   "split.lipTooThin": "절단면 뒤쪽에서 벽이 너무 빨리 얇아지거나 반쪽이 홈을 파기에는 너무 짧아 {count}개는 제외되었습니다.",
-  "split.connectors.dovetailHint": "마이너스(-) 표시가 붙은 절반의 절단면을 가로질러 사다리꼴 모양으로 넓어지는 장부(혀)가 생성되고, 다른 쪽 절반에는 홈이 파입니다. 옆에서 밀어 끼우면 서로 당겨도 빠지지 않습니다.",
+  "split.connectors.dovetailHint": "마이너스(-) 표시가 붙은 절반의 절단면을 가로질러 사다리꼴 모양으로 넓어지는 장부(혀)가 생성되고, 다른 쪽 절반에는 홈이 파입니다. 옆에서 밀어 끼우면 서로 당겨도 빠지지 않습니다. 마이너스 쪽 절반에 홈을 낼 자리가 더 많으면 두 절반의 역할이 바뀝니다.",
   "split.connectors.magnets": "자석",
   "split.connectors.magnetsHint": "양쪽 절반에 서로 마주 보는 원형 자석용 홈과 그 아래쪽의 좁은 접착제 홈이 파입니다. 두 절반이 서로 붙어 있으면서도 다시 분리할 수 있습니다.",
   "split.connectorCount": "절단면당 개수 (0 = 자동)",

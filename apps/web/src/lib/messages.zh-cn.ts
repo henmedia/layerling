@@ -7184,7 +7184,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "split.lipTooSmallOne": "有一个切面没有开口，或壁太薄，无法做插口。",
   "split.lipTooSmallMany": "有 {count} 个切面没有开口，或壁太薄，无法做插口。",
   "split.lipTooThin": "有 {count} 个因切面后方的壁收窄得太快或这一半太短放不下凹槽而省略。",
-  "split.connectors.dovetailHint": "一条像燕尾一样向外变宽的榫舌横贯名称带减号的半块的切面，另一半块得到与之配合的槽。从侧面把两个半块推到一起；之后它们就无法分开了。",
+  "split.connectors.dovetailHint": "一条像燕尾一样向外变宽的榫舌横贯名称带减号的半块的切面，另一半块得到与之配合的槽。从侧面把两个半块推到一起；之后它们就无法分开了。如果带减号的那一半能容纳更多凹槽，两半就互换角色。",
   "split.connectors.magnets": "磁铁",
   "split.connectors.magnetsHint": "每一半上各有一个圆形磁铁槽，正面相对，下方有较窄的胶槽：两半吸在一起，又能分开。",
   "split.connectorCount": "每个切面（0 = 自动）",

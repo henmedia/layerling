@@ -7200,7 +7200,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "split.lipTooSmallOne": "Eine Schnittfläche hat keine Öffnung oder eine zu dünne Wand für eine Muffe.",
   "split.lipTooSmallMany": "{count} Schnittflächen haben keine Öffnung oder eine zu dünne Wand für eine Muffe.",
   "split.lipTooThin": "{count} weggelassen, wo die Wand hinter der Schnittfläche zu schnell zu dünn wird oder die Hälfte zu kurz für eine Nut ist.",
-  "split.connectors.dovetailHint": "Eine Leiste, die sich wie ein Schwalbenschwanz verbreitert, läuft quer über die Schnittfläche der Hälfte mit dem Minus im Namen; die andere Hälfte bekommt die passende Nut. Schieb die Hälften von der Seite ineinander, dann lassen sie sich nicht mehr auseinanderziehen.",
+  "split.connectors.dovetailHint": "Eine Leiste, die sich wie ein Schwalbenschwanz verbreitert, läuft quer über die Schnittfläche der Hälfte mit dem Minus im Namen; die andere Hälfte bekommt die passende Nut. Schieb die Hälften von der Seite ineinander, dann lassen sie sich nicht mehr auseinanderziehen. Hat die Minus-Hälfte mehr Platz für die Nuten, tauschen die Hälften die Rollen.",
   "split.connectors.magnets": "Magnete",
   "split.connectors.magnetsHint": "In jeder Hälfte eine Tasche für einen runden Magneten, genau gegenüber, mit einer schmaleren Klebermulde darunter: Die Hälften halten zusammen und gehen trotzdem wieder auseinander.",
   "split.connectorCount": "Je Schnittfläche (0 = automatisch)",

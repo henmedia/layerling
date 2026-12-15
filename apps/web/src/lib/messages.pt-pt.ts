@@ -7176,7 +7176,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "split.lipTooSmallOne": "Uma face de corte não tem abertura ou a parede é demasiado fina para um encaixe.",
   "split.lipTooSmallMany": "{count} faces de corte não têm abertura ou a parede é demasiado fina para um encaixe.",
   "split.lipTooThin": "{count} omitidos onde a parede estreita depressa demais atrás da face de corte ou a metade é curta demais para o rebaixo.",
-  "split.connectors.dovetailHint": "Uma lingueta que alarga em forma de cauda de andorinha atravessa a face de corte da metade identificada com um sinal de menos, e a outra metade recebe a ranhura correspondente. Une as metades fazendo-as deslizar lateralmente; depois, não podem ser separadas puxando.",
+  "split.connectors.dovetailHint": "Uma lingueta que alarga em forma de cauda de andorinha atravessa a face de corte da metade identificada com um sinal de menos, e a outra metade recebe a ranhura correspondente. Une as metades fazendo-as deslizar lateralmente; depois, não podem ser separadas puxando. Se a metade com o sinal de menos tiver mais espaço para os sulcos, as metades trocam de papel.",
   "split.connectors.magnets": "Ímanes",
   "split.connectors.magnetsHint": "Um alojamento para um íman redondo em cada metade, frente a frente, com um poço de cola mais estreito por baixo: as metades ficam unidas e ainda assim separam-se.",
   "split.connectorCount": "Por face de corte (0 = automático)",

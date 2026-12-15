@@ -7233,7 +7233,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "split.lipTooSmallOne": "Jedna plocha řezu nemá otvor nebo má pro osazení příliš tenkou stěnu.",
   "split.lipTooSmallMany": "Ploch řezu bez otvoru nebo s příliš tenkou stěnou pro osazení: {count}.",
   "split.lipTooThin": "Vynecháno tam, kde se stěna za plochou řezu zužuje příliš rychle nebo je polovina pro vybrání příliš krátká: {count}.",
-  "split.connectors.dovetailHint": "Lišta, která se rozšiřuje jako rybina, vede přes plochu řezu na polovině s mínusem v názvu a druhá polovina dostane odpovídající drážku. Zasuňte poloviny do sebe ze strany; pak už nejdou od sebe odtáhnout.",
+  "split.connectors.dovetailHint": "Lišta, která se rozšiřuje jako rybina, vede přes plochu řezu na polovině s mínusem v názvu a druhá polovina dostane odpovídající drážku. Zasuňte poloviny do sebe ze strany; pak už nejdou od sebe odtáhnout. Má-li polovina s mínusem pro drážky víc místa, poloviny si role vymění.",
   "split.connectors.magnets": "Magnety",
   "split.connectors.magnetsHint": "V každé polovině kapsa na kulatý magnet, naproti sobě, s užší jamkou na lepidlo pod ní: poloviny drží pohromadě, a přesto jdou rozebrat.",
   "split.connectorCount": "Na plochu řezu (0 = automaticky)",

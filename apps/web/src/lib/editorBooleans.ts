@@ -2018,7 +2018,9 @@ export function splitFitPlaneGroups(planes: readonly ModelSplitPlane[], clear: n
     position: plane.position,
     ...(dividers[index].length ? { connectorDividers: dividers[index] } : {}),
   }));
-  return SPLIT_FIT_AXES.map((axis) => withSplitConnectorRooms(args.filter((plane) => plane.axis === axis))).filter((group) => group.length > 0);
+  // A dovetail's tongues stay on the minus side here: the room each piece has on the plate was counted with them there.
+  const keepSides = (plane: SplitPlaneArgs): SplitPlaneArgs => ({ ...plane, connectorRoom: { ...(plane.connectorRoom ?? { above: Infinity, below: Infinity }), keepSides: true } });
+  return SPLIT_FIT_AXES.map((axis) => withSplitConnectorRooms(args.filter((plane) => plane.axis === axis)).map(keepSides)).filter((group) => group.length > 0);
 }
 
 /** How far apart the rows of dowels of Split to fit stand, and from the pieces, in mm. */

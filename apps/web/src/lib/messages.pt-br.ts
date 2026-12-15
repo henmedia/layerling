@@ -7182,7 +7182,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "split.lipTooSmallOne": "Uma face de corte não tem abertura ou tem parede fina demais para um encaixe.",
   "split.lipTooSmallMany": "{count} faces de corte não têm abertura ou têm parede fina demais para um encaixe.",
   "split.lipTooThin": "{count} deixados de fora onde a parede afina rápido demais atrás da face de corte ou a metade é curta demais para o rebaixo.",
-  "split.connectors.dovetailHint": "Uma espiga que se alarga em rabo de andorinha percorre a face de corte na metade com o sinal de menos no nome, e a outra metade recebe a ranhura dela. Deslize as metades juntas pelo lado; assim elas não se soltam puxando.",
+  "split.connectors.dovetailHint": "Uma espiga que se alarga em rabo de andorinha percorre a face de corte na metade com o sinal de menos no nome, e a outra metade recebe a ranhura dela. Deslize as metades juntas pelo lado; assim elas não se soltam puxando. Se a metade com o sinal de menos tiver mais espaço para os sulcos, as metades trocam de papel.",
   "split.connectors.magnets": "Ímãs",
   "split.connectors.magnetsHint": "Um alojamento para um ímã redondo em cada metade, face a face, com um rebaixo mais estreito para cola embaixo: as metades se seguram juntas e ainda se separam.",
   "split.connectorCount": "Por face de corte (0 = automático)",

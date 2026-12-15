@@ -7182,7 +7182,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "split.lipTooSmallOne": "Az egyik vágott lapon nincs nyílás, vagy a fala túl vékony az illesztéshez.",
   "split.lipTooSmallMany": "{count} vágott lapon nincs nyílás, vagy a fala túl vékony az illesztéshez.",
   "split.lipTooThin": "Kimaradt: {count}, ahol a fal túl gyorsan elvékonyodik a vágott lap mögött, vagy a fél túl rövid a bemélyedéshez.",
-  "split.connectors.dovetailHint": "Egy fecskefarokszerűen szélesedő nyelv fut át a vágott lapon a mínusszal jelölt félen, a másik fél pedig megkapja a hornyát. Oldalról csúsztasd össze a feleket; utána nem húzhatók szét.",
+  "split.connectors.dovetailHint": "Egy fecskefarokszerűen szélesedő nyelv fut át a vágott lapon a mínusszal jelölt félen, a másik fél pedig megkapja a hornyát. Oldalról csúsztasd össze a feleket; utána nem húzhatók szét. Ha a mínuszos félben több hely van a hornyoknak, a felek szerepet cserélnek.",
   "split.connectors.magnets": "Mágnesek",
   "split.connectors.magnetsHint": "Mindkét félben egy fészek egy kerek mágnesnek, egymással szemben, alatta keskenyebb ragasztóüreggel: a felek összetartanak, mégis szétszedhetők.",
   "split.connectorCount": "Vágott laponként (0 = automatikus)",

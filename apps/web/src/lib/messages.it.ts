@@ -7257,7 +7257,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "split.lipTooSmallOne": "Una faccia di taglio non ha aperture o ha una parete troppo sottile per un innesto.",
   "split.lipTooSmallMany": "{count} facce di taglio non hanno aperture o hanno una parete troppo sottile per un innesto.",
   "split.lipTooThin": "{count} omessi dove la parete si restringe troppo in fretta dietro la faccia di taglio o la metà è troppo corta per la sede.",
-  "split.connectors.dovetailHint": "Una linguetta che si allarga a coda di rondine attraversa la faccia di taglio sulla metà con il meno nel nome, e l'altra metà riceve la sua scanalatura. Fai scorrere le metà l'una nell'altra di lato: poi non si possono più separare.",
+  "split.connectors.dovetailHint": "Una linguetta che si allarga a coda di rondine attraversa la faccia di taglio sulla metà con il meno nel nome, e l'altra metà riceve la sua scanalatura. Fai scorrere le metà l'una nell'altra di lato: poi non si possono più separare. Se la metà con il meno ha più spazio per le scanalature, le metà si scambiano i ruoli.",
   "split.connectors.magnets": "Magneti",
   "split.connectors.magnetsHint": "Una sede per un magnete tondo in ogni metà, una di fronte all’altra, con un pozzetto per la colla più stretto sotto: le metà restano unite e si separano comunque.",
   "split.connectorCount": "Per faccia (0 = automatico)",

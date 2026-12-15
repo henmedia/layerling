@@ -7201,7 +7201,7 @@ export const MESSAGES_EN = {
   "split.lipTooSmallOne": "One cut face has no opening or too thin a wall for a lip.",
   "split.lipTooSmallMany": "{count} cut faces have no opening or too thin a wall for a lip.",
   "split.lipTooThin": "{count} left out where the wall narrows too quickly behind the cut face or the half is too short for a recess.",
-  "split.connectors.dovetailHint": "A tongue that widens like a dovetail runs across the cut face on the half named with a minus, and the other half gets its groove. Slide the halves together from the side; then they cannot pull apart.",
+  "split.connectors.dovetailHint": "A tongue that widens like a dovetail runs across the cut face on the half named with a minus, and the other half gets its groove. Slide the halves together from the side; then they cannot pull apart. Where the minus half has more room for the grooves, the halves swap roles.",
   "split.connectors.magnets": "Magnets",
   "split.connectors.magnetsHint": "A pocket for a round magnet in each half, face to face, with a narrower glue well below: the halves hold together and still come apart.",
   "split.connectorCount": "Per cut face (0 = automatic)",
