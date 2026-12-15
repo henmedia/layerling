@@ -41,6 +41,7 @@ import {
 } from "@/lib/myShapes";
 import type { PlacementPoint, PlacementWorkplane } from "@/lib/placementWorkplane";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
+import { mcpResolveObjectIds } from "@/lib/layerlingMcpProtocol";
 import { dedupeProjectAssets } from "@/lib/projectAssets";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { loadProgramPart } from "@/lib/lazyPanel";
@@ -528,8 +529,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
     const text = (value: unknown) => (typeof value === "string" ? value : "");
     const number = (value: unknown, fallback: number) => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
     if (action === "save_custom_shape") {
-      const listed = params.ids ?? params.id;
-      const requested = (Array.isArray(listed) ? listed : [listed]).filter((entry): entry is string => typeof entry === "string" && entry.length > 0);
+      const requested = mcpResolveObjectIds(params.ids ?? params.id, shapesRef.current);
       const ids = requested.length ? requested : selectedIdsRef.current;
       const parts = shapesRef.current.filter((shape) => ids.includes(shape.id));
       if (parts.length === 0) throw new Error("Pass the ids of the bodies to keep, or select them first");
