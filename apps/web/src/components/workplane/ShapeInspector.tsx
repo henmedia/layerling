@@ -11141,7 +11141,12 @@ function SbcBoardCard({ shapeId, controls, workspace, disabled, onInteractionAct
               <span>{t("sbcBoard.lensUp")}</span>
             </label>
           ) : null}
-          {controls.settings.ribbonUp || controls.settings.gpioUp || controls.settings.lensUp ? (
+          {(() => {
+            const board = SBC_BOARDS[controls.settings.board];
+            return (controls.settings.ribbonUp && sbcBoardHasRibbon(board))
+              || (controls.settings.gpioUp && sbcBoardHasGpio(board))
+              || (controls.settings.lensUp && sbcBoardHasLens(board));
+          })() ? (
             <label className="select-property sbc-board-up-reach">
               <span>{t("sbcBoard.upReach")} ({unit})</span>
               <CompactMeasureField
