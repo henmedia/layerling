@@ -1870,6 +1870,9 @@ export function syncShapeObjectDimensions(object: THREE.Group, shape: WorkplaneS
   const surface = object.children.find((child): child is THREE.Mesh => child instanceof THREE.Mesh && Boolean(child.userData.shapeSurface));
   // A painted body's mesh is built at its size (paintedBodyGeometry): it is no unit body to stretch.
   if (!surface || surface.geometry.userData.paintColors) return;
+  // A flared shape's mesh is built at its size too (flaredShapeGeometry.ts): stretched like a unit body, a 12 mm post
+  // was drawn twelve times too wide.
+  if (shapeFlare(shape)) return;
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   let scale: THREE.Vector3 | null = null;
