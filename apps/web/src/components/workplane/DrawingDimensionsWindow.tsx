@@ -147,11 +147,25 @@ export function DrawingDimensionsWindow({
   useEffect(() => {
     let cancelled = false;
     setLoadError(null);
+    // What the export draws changed (another body picked in the view): a dimension begun on the old views would join
+    // a corner of what was drawn before to one of what is drawn now.
+    setPending(null);
+    setHover(null);
     // After the window is painted: drawing the views takes a moment on a large part.
     const timer = window.setTimeout(() => {
       loadRef.current().then(
-        (next) => { if (!cancelled) setSource(next); },
-        (error: unknown) => { if (!cancelled) setLoadError(error instanceof Error ? error.message : String(error)); },
+        (next) => {
+          if (cancelled) return;
+          setSource(next);
+          setPending(null);
+        },
+        (error: unknown) => {
+          if (cancelled) return;
+          // The old views no longer say which dimensions fit: they would offer to remove the wrong ones as stale.
+          setSource(null);
+          setPending(null);
+          setLoadError(error instanceof Error ? error.message : String(error));
+        },
       );
     }, 30);
     return () => { cancelled = true; window.clearTimeout(timer); };
