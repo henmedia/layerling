@@ -16,8 +16,11 @@ export function whatsNewFileUrl(tag: string, sourceCodeUrl: string = SOURCE_CODE
     const parsed = new URL(sourceCodeUrl);
     if (parsed.hostname !== "github.com" && parsed.hostname !== "www.github.com") return null;
     const parts = parsed.pathname.replace(/^\/+/, "").replace(/\/+$/, "").split("/");
-    if (parts.length < 2 || !/^[\w.-]+$/.test(parts[0]) || !/^[\w.-]+$/.test(parts[1])) return null;
-    return `https://raw.githubusercontent.com/${parts[0]}/${parts[1].replace(/\.git$/, "")}/${tag.trim()}/${WHATS_NEW_FILE_PATH}`;
+    if (parts.length < 2) return null;
+    const owner = parts[0];
+    const repo = parts[1].replace(/\.git$/, "");
+    if (!/^[\w.-]+$/.test(owner) || !repo || !/^[\w.-]+$/.test(repo)) return null;
+    return `https://raw.githubusercontent.com/${owner}/${repo}/${tag.trim()}/${WHATS_NEW_FILE_PATH}`;
   } catch {
     return null;
   }
