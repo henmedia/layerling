@@ -1488,6 +1488,19 @@ function shareOut(lengths: readonly number[], total: number) {
   let left = total - counts.reduce((a, b) => a + b, 0);
   const order = exact.map((value, index) => ({ index, rest: value - Math.floor(value) })).sort((a, b) => b.rest - a.rest);
   for (let k = 0; left > 0; k = (k + 1) % order.length, left -= 1) counts[order[k].index] += 1;
+  // Short sides floored up to 1 can push the sum past `total`: take the excess back from sides above 1, lowest remainder first.
+  while (left < 0) {
+    let reduced = false;
+    for (let k = order.length - 1; k >= 0 && left < 0; k -= 1) {
+      const index = order[k].index;
+      if (counts[index] > 1) {
+        counts[index] -= 1;
+        left += 1;
+        reduced = true;
+      }
+    }
+    if (!reduced) break;
+  }
   return counts;
 }
 
