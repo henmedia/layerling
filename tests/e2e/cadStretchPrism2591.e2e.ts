@@ -77,6 +77,14 @@ describe("a prism stretched along its height, with the real OCCT kernel", () => 
     ]);
     const bowed = kernel.loft([squareWire(0, 0), squareWire(5, 5), squareWire(0, 10)], true, false);
     expect(stretchedPrism(kernel, bowed, stretch(2))).toBeNull();
+    // A twisted ellipse: centrally symmetric, so its wall is vertical at its centre and at the point nearest to it.
+    const ellipseAt = (angle: number, y: number) => kernel.makeWire([kernel.rotate(
+      kernel.makeEllipseEdge({ x: 0, y, z: 0 }, { x: 0, y: 1, z: 0 }, 10, 5),
+      { point: { x: 0, y, z: 0 }, direction: { x: 0, y: 1, z: 0 } },
+      angle,
+    )]);
+    const twisted = kernel.loft([0, 1, 2, 3, 4].map((i) => ellipseAt((i * Math.PI) / 8, i * 2.5)), true, false);
+    expect(stretchedPrism(kernel, twisted, stretch(2))).toBeNull();
     const solid = letter();
     expect(stretchedPrism(kernel, solid, [2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0])).toBeNull();
     expect(stretchedPrism(kernel, solid, stretch(1))).toBeNull();

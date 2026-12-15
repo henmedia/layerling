@@ -50,11 +50,15 @@ export function stretchedPrism(cad: OcctKernel, shape: ShapeHandle, transform: n
       } else if (Math.abs(normal.y) <= 1e-3) {
         const reach = cad.getBoundingBox(face, false);
         if (Math.abs(reach.ymin - box.ymin) > tolerance || Math.abs(reach.ymax - box.ymax) > tolerance) return null;
-        // A curved wall may be vertical at its middle and bowed above and below (a loft through three squares): a prism's
-        // is vertical all the way, so look a quarter and three quarters up as well.
+        // A curved wall may be vertical at its middle and bowed or twisted elsewhere (a loft through three squares, a
+        // twisted ellipse): a prism's is vertical all over, so its surface is sampled across its own parameter range.
         if (cad.surfaceType(face) !== "plane") {
-          for (const along of [0.25, 0.75]) {
-            if (Math.abs(orientedFaceNormal(cad, face, { x: center.x, y: box.ymin + along * height, z: center.z }).y) > 1e-3) return null;
+          const { uMin, uMax, vMin, vMax } = cad.uvBounds(face);
+          for (const fu of [0.17, 0.5, 0.83]) {
+            for (const fv of [0.25, 0.75]) {
+              const raw = cad.surfaceNormal(face, uMin + fu * (uMax - uMin), vMin + fv * (vMax - vMin));
+              if (Math.abs(raw.y) / (Math.hypot(raw.x, raw.y, raw.z) || 1) > 1e-3) return null;
+            }
           }
         }
       } else {
