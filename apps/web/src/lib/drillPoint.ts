@@ -78,11 +78,19 @@ export function shapeDrillPointLength(shape: WorkplaneShape) {
 export function pointInDrillPoint(shape: WorkplaneShape, x: number, y: number, z: number, tolerance = 0) {
   const length = shapeDrillPointLength(shape);
   if (length <= 0 || y > tolerance || y < -length - tolerance) return false;
-  const diameter = shapeDrillPointDiameter(shape);
-  const stretch = shape.kind === "cylinder" ? 1 : shapeDepth(shape) / Math.max(0.001, shapeWidth(shape));
   const share = Math.max(0, Math.min(1, 1 + y / length));
-  const rx = (diameter / 2) * share + tolerance;
-  const rz = (diameter / 2) * stretch * share + tolerance;
+  let rx: number;
+  let rz: number;
+  if (shape.kind === "cylinder") {
+    // createPrismGeometry stretches the cylinder and its drill point cone to width x depth.
+    rx = (shapeWidth(shape) / 2) * share + tolerance;
+    rz = (shapeDepth(shape) / 2) * share + tolerance;
+  } else {
+    const diameter = shapeDrillPointDiameter(shape);
+    const stretch = shapeDepth(shape) / Math.max(0.001, shapeWidth(shape));
+    rx = (diameter / 2) * share + tolerance;
+    rz = (diameter / 2) * stretch * share + tolerance;
+  }
   if (rx <= 0 || rz <= 0) return false;
   return (x / rx) ** 2 + (z / rz) ** 2 <= 1;
 }
