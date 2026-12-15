@@ -238,7 +238,7 @@ export function MoldPanel({
                   {settings.openings.map((opening, index) => (
                     <li key={index} data-kind={opening.kind}>
                       <span>
-                        {t(`mold.openings.${opening.kind}`)} · {formatEstimateNumber(opening.x, 1)} / {formatEstimateNumber(opening.y, 1)} mm
+                        {t(`mold.openings.${opening.kind}`)} · {outerAxis(opening.x)} / {outerAxis(opening.y)} {lengthDisplayUnit(workspace).label}
                         {analysis?.missedOpenings?.includes(index) ? <small> ({t("mold.openings.missed")})</small> : null}
                       </span>
                       <button type="button" aria-label={t("mold.openings.remove")} title={t("mold.openings.remove")} disabled={busy} onClick={() => onChange({ openings: settings.openings.filter((_, other) => other !== index) })}>

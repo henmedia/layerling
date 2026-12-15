@@ -154,9 +154,12 @@ export function EdgeModifierSlider({
   onEnter?: (value: number) => void;
   onChange: (value: number) => void;
 }) {
-  const unitLabel = length ? lengthDisplayUnit(workspace).label : unit;
-  // An inch is 25.4 mm: two decimals of a millimetre field need two more in inches, or 0.05 mm reads "0" (Antigravity round 33).
-  const shownDecimals = decimals !== undefined && length && unitLabel === "in" ? decimals + 2 : decimals;
+  const lengthUnit = length ? lengthDisplayUnit(workspace) : null;
+  const unitLabel = lengthUnit ? lengthUnit.label : unit;
+  // Scale decimals with the workspace unit (e.g. +1 for cm/stud, +2 for in, +3 for ft/m) so small mm values never display as "0".
+  const shownDecimals = decimals !== undefined && lengthUnit && lengthUnit.millimetersPerUnit > 1
+    ? decimals + Math.ceil(Math.log10(lengthUnit.millimetersPerUnit))
+    : decimals;
   const safeMin = Number.isFinite(min) ? min : 0;
   const safeMax = Math.max(safeMin, Number.isFinite(max) ? max : safeMin);
   const actualValue = Number.isFinite(value) ? value : safeMin;

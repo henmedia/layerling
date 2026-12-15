@@ -15,7 +15,7 @@ import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 /** A length of the result in the unit of the work area: hundredths of a millimetre, thousandths of an inch. */
 export function formatClearanceLength(mm: number, workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale">) {
   const unit = lengthDisplayUnit(workspace);
-  const digits = unit.label === "mm" ? 2 : 3;
+  const digits = unit.millimetersPerUnit >= 100 ? 5 : unit.label === "mm" ? 2 : 3;
   return `${formatEstimateNumber(millimetersToDisplay(mm, workspace), digits)} ${unit.label}`;
 }
 
