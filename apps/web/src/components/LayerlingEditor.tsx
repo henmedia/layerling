@@ -15280,7 +15280,7 @@ export function LayerlingEditor({
       setNotice(t("status.faceToolMissed"));
       return;
     }
-    const showCount = (count: number) => setNotice(count > 1 ? t("deleteFace.countMany", { count }) : t(count ? "status.faceToolReady" : "status.faceToolStart"));
+    const showCount = (count: number) => setNotice(count > 1 ? tPlural(count, "deleteFace.countOne", "deleteFace.countMany") : t(count ? "status.faceToolReady" : "status.faceToolStart"));
     // A part going out covers its face: a click on it takes the face off. One on a pocket is read on the body round it.
     if (onPart && faceTool.settings.direction === "out") {
       const faces = faceTool.faces.filter((picked) => picked.id !== pick.shapeId);
@@ -16209,7 +16209,7 @@ export function LayerlingEditor({
         ? { ...shape, x: cleanNearZero(shape.x + offsetX), z: cleanNearZero(shape.z + offsetZ) }
         : shape)),
       selectedIds,
-      movable.length === 1 ? t("status.centeredOne") : t("status.centeredMany", { count: movable.length }),
+      tPlural(movable.length, "status.centeredOne", "status.centeredMany"),
     );
   }, [refuseLockedSelection, commitShapes, hasSelection, selectedIds, shapes]);
 
