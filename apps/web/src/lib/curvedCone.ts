@@ -75,7 +75,7 @@ export function curvedConeRings(section: Section, stretch = 1): number {
 /** The curved cone's display mesh, standing from y = 0 to its height, oval when the depth differs from the width. */
 export function createCurvedConeGeometry(width: number, height: number, depth: number, top: number | undefined, bend: number | undefined, sides: number) {
   const section = curvedConeSection(width, Math.max(0.001, height), top, bend);
-  const around = Math.max(3, Math.round(sides));
+  const around = Math.max(3, Math.round(Number.isFinite(sides) ? sides : CURVED_CONE_RINGS));
   const stretch = Math.max(0.001, depth) / Math.max(0.001, width);
   const invStretch = 1 / Math.max(0.001, stretch);
   const rings = curvedConeRings(section, stretch);

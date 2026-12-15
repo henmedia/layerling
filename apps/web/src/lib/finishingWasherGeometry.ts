@@ -120,7 +120,7 @@ export function finishingWasherProfile(options: FinishingWasherOptions, arcSteps
 
 /** A closed, watertight ring: the section turned around the y axis, stretched along z when depth and width differ. */
 export function createFinishingWasherGeometry(options: FinishingWasherOptions & { depth: number; sides?: number }): THREE.BufferGeometry {
-  const segments = Math.max(3, Math.round(options.sides ?? DEFAULT_SEGMENTS));
+  const segments = Math.max(3, Math.round(finite(options.sides, DEFAULT_SEGMENTS)));
   const profile = finishingWasherProfile(options, Math.max(8, Math.round(segments / 3)));
   const stretch = Math.max(0.01, options.depth) / Math.max(0.1, options.width);
   const positions: number[] = [];

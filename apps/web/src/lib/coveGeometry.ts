@@ -108,7 +108,7 @@ export function coveOutline(width: number, height: number, stored?: number, segm
   const h = Math.max(1e-6, height);
   const t = coveLand(w, h, land);
   const arc = coveArc(w, h, stored, t);
-  const count = Math.max(1, Math.round(segments ?? coveArcSegments(arc)));
+  const count = Math.max(1, Math.round(Number.isFinite(segments) ? (segments as number) : coveArcSegments(arc)));
   const points: Array<{ x: number; z: number }> = [];
   if (t > 0) points.push({ x: w / 2, z: h });
   for (let index = 0; index <= count; index += 1) {
