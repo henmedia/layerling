@@ -38,7 +38,7 @@ export function planeCrossingSegments(meshes: readonly THREE.Mesh[], origin: rea
     const ld = normal.x * (e[12] - start.x) + normal.y * (e[13] - start.y) + normal.z * (e[14] - start.z);
     const reject = ON_PLANE * 2;
     const index = geometry.index;
-    const count = index ? index.count / 3 : position.count / 3;
+    const count = Math.floor((index ? index.count : position.count) / 3);
     const directPos = !(position as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute && !position.normalized ? position.array : null;
     const idxArr = index ? index.array : null;
     for (let triangle = 0; triangle < count; triangle += 1) {

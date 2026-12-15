@@ -578,6 +578,7 @@ const round3 = (value: number) => {
  * deepest first). Ties go to the first, so the answer is always the same.
  */
 function shareMiddles(points: readonly Candidate[], count: number) {
+  if (!points.length) return [];
   const deepest = points.reduce((best, point) => (point.depth > best.depth ? point : best), points[0]);
   const middles = [{ x: deepest.x, y: deepest.y }];
   const nearestMiddle = points.map((point) => squaredDistance(point, middles[0]));
@@ -731,7 +732,7 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
   for (let count = Math.max(1, wanted); count >= 1; count -= 1) {
     const chosen: Candidate[] = [];
     const clear = (point: { x: number; y: number }) => chosen.every((other) => squaredDistance(point, other) >= spacing * spacing - 1e-9);
-    for (const middle of shareMiddles(inside, count)) {
+    for (const middle of shareMiddles(inside.length ? inside : room, count)) {
       // The middle of its share where it has room, otherwise the nearest spot that has.
       const own = insideRings(usable, middle.x, middle.y) ? depthAt(middle.x, middle.y) : -1;
       if (own >= margin && clear(middle) && !blocked(middle)) {
