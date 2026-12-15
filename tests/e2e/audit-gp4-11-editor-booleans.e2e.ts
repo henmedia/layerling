@@ -49,7 +49,7 @@ describe("audit gp4-11: editorBooleans Manifold kernel paths", () => {
     expect(result.meshes[1].faces.length).toBeGreaterThan(12);
   });
 
-  it("splits a shape and cuts height bands with single normalization", async () => {
+  it("splits a shape and cuts it into height bands", async () => {
     const box = makeBox("box-1", 0, 0);
     const split = await splitShapeIfCrossed(box, { axis: "x", normal: [1, 0, 0], position: 0 });
     expect("parts" in split && split.parts?.length).toBe(2);
