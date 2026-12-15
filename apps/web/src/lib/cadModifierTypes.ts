@@ -198,6 +198,11 @@ export type CadModifierProfilePart = {
    * turning centre, after its twist (a transition's tilted top, #205).
    */
   tilt?: { x: number; z: number };
+  /**
+   * Extrusion only (shapeFlare.ts): a fillet (or with `chamfer` a 45-degree chamfer) `bottom` mm running outward from
+   * the walls at the foot (y = 0) and `top` mm at the top, as the kernel rounds the edge where a wall meets a face.
+   */
+  flare?: { bottom: number; top: number; chamfer: boolean };
   /** Extrusion only: round every edge of the two flat ends by this radius (a rounded box). */
   capFillet?: number;
   /**

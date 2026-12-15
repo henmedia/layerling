@@ -146,6 +146,7 @@ import {
 } from "@/lib/screwHoleGeometry";
 import { normalizeDrillPointAngle } from "@/lib/drillPoint";
 import { normalizeCornerRelief } from "@/lib/cornerRelief";
+import { FLARE_KINDS, normalizeShapeFlare } from "@/lib/shapeFlare";
 import {
   DEFAULT_FINISHING_WASHER_HEIGHT,
   DEFAULT_FINISHING_WASHER_SEAT_DEPTH,
@@ -1695,6 +1696,9 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     screwHoleAngle: shape.screwHoleAngle,
     drillPointAngle: shape.drillPointAngle,
     cornerRelief: shape.cornerRelief,
+    flareBottom: shape.flareBottom,
+    flareTop: shape.flareTop,
+    flareChamfer: shape.flareChamfer,
     screwHoleSlot: shape.screwHoleSlot,
     screwHoleRecess: shape.screwHoleRecess,
     screwHoleChamfer: shape.screwHoleChamfer,
@@ -2420,6 +2424,12 @@ export function makeShapeFromAsset(
     drillPointAngle: asset.kind === "cylinder" || asset.kind === "counterbore" || asset.kind === "countersink" ? normalizeDrillPointAngle(customization.drillPointAngle) : undefined,
     // Corner relief on a box (Discussion #2296); a new box is solid and builds it once it is a hole.
     cornerRelief: asset.kind === "box" ? normalizeCornerRelief(customization.cornerRelief) : undefined,
+    // A flare at the foot or top (#2486), saved with the defaults.
+    ...(FLARE_KINDS.has(asset.kind) ? {
+      flareBottom: normalizeShapeFlare(customization.flareBottom),
+      flareTop: normalizeShapeFlare(customization.flareTop),
+      flareChamfer: customization.flareChamfer === true && (normalizeShapeFlare(customization.flareBottom) ?? normalizeShapeFlare(customization.flareTop)) !== undefined ? true : undefined,
+    } : {}),
     // A slotted hole and a recessed head (Discussion #1531); left out when off, as the editor leaves them.
     screwHoleSlot: (asset.kind === "counterbore" || asset.kind === "countersink" || asset.kind === "doubleCountersink") && customization.screwHoleSlot ? true : undefined,
     screwHoleRecess: (asset.kind === "countersink" || asset.kind === "doubleCountersink") && (customization.screwHoleRecess ?? 0) > 0 ? customization.screwHoleRecess : undefined,

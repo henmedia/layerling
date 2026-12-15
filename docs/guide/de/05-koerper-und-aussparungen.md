@@ -36,6 +36,10 @@ Bei großen Netzen, etwa einem importierten STL mit Hunderttausenden Dreiecken, 
 
 Eine Gruppe darfst du weiter behandeln wie eine Form: verschieben, drehen, einfärben, wieder gruppieren. Mit {{ui:editor.tool.ungroup}} ([[Strg]]+[[Umschalt]]+[[G]]) löst du sie auf, und die Einzelteile sind wieder da. Stecken in der Gruppe weitere Gruppen, löst {{ui:contextMenu.ungroupAll}} im Rechtsklickmenü oder in der Befehlssuche ([[Strg]]+[[K]]) alle in einem Schritt auf; Bündel und gesperrte Gruppen bleiben ganz.
 
+### Eine Fußrundung, die an der Form bleibt
+
+Steht ein Zapfen auf einer Platte, kann das Kantenwerkzeug die Kante zwischen beiden runden, sobald sie gruppiert sind. Diese Rundung gehört aber zur Gruppe und ist weg, wenn du die Gruppe auflöst. Gib stattdessen dem Zapfen selbst eine {{ui:prop.flareBottom}}: Sein Fuß läuft dann in einer Hohlkehle in die Fläche aus, auf der er steht, und sie bleibt am Zapfen, wenn du gruppierst, die Gruppe auflöst, kopierst oder die Größe änderst. {{ui:prop.flareTop}} macht dasselbe oben; bei einer Aussparung, die oben bündig mit einer Fläche abschließt, rundet sie den Rand des Lochs. Mit {{ui:prop.flareStyle}} werden beide zu einer 45°-Fase. Quader, Zylinder, Ellipse, Vieleck, Langloch und ein abgerundeter Quader mit flacher Ober- und Unterseite haben sie. Die Größe der Form bleibt die ihres Körpers; die Rundung reicht darüber hinaus.
+
 ### Eine Gruppe zur Aussparung machen
 
 Auch eine ganze Gruppe kann ein Körper oder eine Aussparung sein. Dabei gilt eine einfache Regel:

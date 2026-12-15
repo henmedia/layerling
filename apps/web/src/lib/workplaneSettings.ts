@@ -36,6 +36,9 @@ import {
   MAX_SKADIS_TIP,
   MIN_CORNER_RELIEF,
   MIN_DRILL_POINT_ANGLE,
+  MIN_SHAPE_FLARE,
+  MAX_SHAPE_FLARE,
+  FLARE_KINDS,
   MIN_GEAR_TEETH,
   MIN_RATCHET_TOOTH_DEPTH,
   MIN_GRIDFINITY_LABEL_TEXT_SIZE,
@@ -712,6 +715,15 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.cornerRelief = typeof source.cornerRelief === "number" && source.cornerRelief <= 0
         ? 0
         : optionalShapeNumber(source.cornerRelief, fallbackEntry?.cornerRelief, MIN_CORNER_RELIEF, MAX_CORNER_RELIEF);
+    }
+    if (FLARE_KINDS.has(kind)) {
+      // A flare at the foot or top (#2486); 0 or less stands for none, so a patch can switch it off.
+      for (const key of ["flareBottom", "flareTop"] as const) {
+        entry[key] = typeof source[key] === "number" && source[key] <= 0
+          ? 0
+          : optionalShapeNumber(source[key], fallbackEntry?.[key], MIN_SHAPE_FLARE, MAX_SHAPE_FLARE);
+      }
+      entry.flareChamfer = typeof source.flareChamfer === "boolean" ? source.flareChamfer : fallbackEntry?.flareChamfer;
     }
     if (kind === "hinge") {
       entry.hingeKnuckles = optionalShapeNumber(source.hingeKnuckles, fallbackEntry?.hingeKnuckles, 3, 15, true);

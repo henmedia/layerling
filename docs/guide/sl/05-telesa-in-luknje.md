@@ -36,6 +36,10 @@ Pri velikih mrežah, na primer pri uvoženem STL s stotisoči trikotnikov, rez t
 
 Skupino smeš obravnavati naprej kot obliko: premikati, vrteti, barvati, spet združevati. Z {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) jo razdružiš in posamezni deli so spet tu. Če so v skupini še druge skupine, jih {{ui:contextMenu.ungroupAll}} v meniju desnega klika ali v iskanju ukazov ([[Ctrl]]+[[K]]) razdruži vse v enem koraku; svežnji in zaklenjene skupine ostanejo celi.
 
+### Zaobljeno vznožje, ki ostane pri obliki
+
+Kadar na plošči stoji čep, lahko orodje za robove po združitvi zaobli rob med njima, vendar to zaobljenje pripada skupini in izgine, ko skupino razdružite. Namesto tega dajte samemu čepu {{ui:prop.flareBottom}}: njegovo vznožje se nato v vbočenem loku izteče v ploskev, na kateri stoji, in ostane pri čepu, ko združite, razdružite, kopirate ali spremenite velikost. {{ui:prop.flareTop}} naredi enako zgoraj; pri luknji, katere vrh je poravnan s ploskvijo, zaobli rob luknje. Z {{ui:prop.flareStyle}} postaneta obe posnetje pod 45°. Imajo ga kvader, valj, elipsa, mnogokotnik, utor in zaobljen kvader z ravnim vrhom in dnom. Velikost oblike ostane velikost njenega telesa; zaobljenje sega čez.
+
 ### Skupino spremeniti v luknjo
 
 Tudi cela skupina je lahko telo ali luknja. Pri tem velja preprosto pravilo:

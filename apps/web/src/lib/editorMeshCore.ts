@@ -56,6 +56,7 @@ import { createRoundedPolygonGeometry } from "@/lib/roundedPolygonGeometry";
 import { shapeHasAlongDeform, slopeMesh } from "@/lib/slopeAlong";
 import { createBooleanHalfSphereGeometry, createBooleanHollowCylinderGeometry, createBooleanRoundRoofGeometry, createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
+import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
 import { createSnapFitGeometry } from "@/lib/snapFit";
 import { createLatchGeometry } from "@/lib/latchShape";
@@ -471,6 +472,10 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
   const height = shape.height;
   const size = Math.min(width, depth);
   let geometry: THREE.BufferGeometry | null = null;
+
+  // A flared shape (shapeFlare.ts): its outline pushed up and run out at the foot and top, built at its size.
+  const flared = createFlaredShapeGeometry(shape);
+  if (flared) return bufferGeometryToMeshData(sanitizeName(shape.name), flared);
 
   switch (shape.kind) {
     case "box":

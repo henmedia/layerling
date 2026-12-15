@@ -100,6 +100,8 @@ import { cadFacePickMesh, disposeCadFacePickMesh } from "@/lib/cadFacePickMesh";
 import { referenceImageOpacity } from "@/lib/referenceImage";
 import { RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
 import { fastCalmEdgesGeometry, fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
+import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
+import { shapeFlare } from "@/lib/shapeFlare";
 import { buildImportedMeshGeometry, computeImportedBoundsTree, putGeometryOnBase, takePreparedImportedMeshGeometry } from "@/lib/importedMeshDisplay";
 import { RENDER_LAYER_HELPERS, sharedOverlayLineMaterial, sharedShapeGeometryCache, sharedEdgesGeometryCache, sharedShapeMaterialCache, type ThreeState, quaternionForShape, shapeCenter, projectShapeExtent, setObjectRenderLayer, freezeStaticObjectMatrices, trimSharedShapeGeometryCache, releaseSharedShapeGeometry, trimSharedShapeMaterialCache, releaseSharedShapeMaterials, disposeMaterialResource, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 
@@ -1044,6 +1046,17 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
       (child) => [child.id, child.hidden, shapeWidth(child), shapeDepth(child), child.height, shapeTransformSignature(child)],
       shapeGeometrySignature,
     );
+  }
+
+  // A flared shape is built at its size from its outline (flaredShapeGeometry.ts).
+  const flare = shapeFlare(shape);
+  if (flare) {
+    return JSON.stringify({
+      kind: shape.kind,
+      flare,
+      size: [shapeWidth(shape), shapeDepth(shape), shape.height],
+      outline: [shape.sides, shape.polygonFlat, shape.cornerFillet, shape.cornerFillets, shape.slotEndRatio],
+    });
   }
 
   if (shape.importedMesh) {
@@ -2943,7 +2956,12 @@ export function createShapeObject(
     }
   }
 
-  switch (shape.kind) {
+  // A flared shape (shapeFlare.ts) is built at its size: the flare reaches outside the frame by millimetres, so a
+  // body stretched into the frame would stretch the flare with it.
+  const flared = shapeFlare(shape) ? sharedShapeGeometry(geometryCacheKey, () => createFlaredShapeGeometry(shape) ?? new THREE.BufferGeometry()) : null;
+  if (flared?.getAttribute("position")) {
+    addMesh(group, flared, material, shape);
+  } else switch (shape.kind) {
     case "box": {
       // A box hole with corner relief (Discussion #2296) is built at its size, like the old rounded box.
       const relief = shapeCornerReliefDiameter(shape);

@@ -36,6 +36,10 @@ Bagi jaringan yang besar, seperti STL yang diimport dengan ratusan ribu segi tig
 
 Anda boleh mengendalikan kumpulan seperti bentuk: gerakkan, putarkan, warnakan, kumpulkan semula. {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) meleraikannya dan bahagian-bahagian individu kembali semula. Jika terdapat kumpulan di dalam kumpulan, {{ui:contextMenu.ungroupAll}} dalam menu klik kanan atau carian arahan ([[Ctrl]]+[[K]]) memisahkan kesemuanya dalam satu langkah; berkas dan kumpulan terkunci di dalamnya kekal utuh.
 
+### Kaki bulat yang kekal pada bentuk
+
+Apabila sebatang pin berdiri di atas plat, alat tepi boleh membulatkan tepi di antara keduanya selepas dikumpulkan, tetapi bulatan itu milik kumpulan dan hilang apabila anda menyahkumpulkannya. Sebaliknya, berikan pin itu sendiri {{ui:prop.flareBottom}}: kakinya kemudian mengembang dalam lengkung cekung ke dalam permukaan tempat ia berdiri, dan ia kekal pada pin apabila anda mengumpulkan, menyahkumpulkan, menyalin atau mengubah saiz. {{ui:prop.flareTop}} melakukan perkara yang sama di bahagian atas; pada lubang yang bahagian atasnya rata dengan permukaan, ia membulatkan bibir lubang. Dengan {{ui:prop.flareStyle}} kedua-duanya menjadi serong 45°. Kotak, silinder, elips, poligon, slot dan kotak bulat dengan atas dan bawah rata menerimanya. Saiz bentuk kekal saiz badannya; bulatan menjulur ke luar daripadanya.
+
 ### Menjadikan kumpulan sebagai lubang
 
 Keseluruhan kumpulan juga boleh menjadi pepejal atau lubang. Peraturan mudah terpakai:

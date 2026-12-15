@@ -36,6 +36,10 @@ Avec de grands maillages, comme un STL importé de plusieurs centaines de millie
 
 Vous pouvez traiter un groupe comme une forme : déplacer, faire pivoter, colorer, regrouper à nouveau. {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) le dissout et les parties individuelles sont de retour. Si le groupe contient d’autres groupes, {{ui:contextMenu.ungroupAll}} dans le menu du clic droit ou la recherche de commandes ([[Ctrl]]+[[K]]) les dissout tous en une étape ; les lots et les groupes verrouillés restent entiers.
 
+### Un pied arrondi qui reste avec la forme
+
+Quand un plot repose sur une plaque, l'outil d'arêtes peut arrondir l'arête entre eux une fois regroupés, mais cet arrondi appartient au groupe et disparaît quand vous le dissociez. Donnez plutôt au plot lui-même un {{ui:prop.flareBottom}} : son pied s'évase alors en un congé creux dans la face sur laquelle il repose, et il reste avec le plot quand vous regroupez, dissociez, copiez ou redimensionnez. {{ui:prop.flareTop}} fait de même en haut ; sur un trou dont le haut affleure une face, il arrondit le bord du trou. Avec {{ui:prop.flareStyle}}, les deux deviennent un chanfrein à 45°. La boîte, le cylindre, l'ellipse, le polygone, la rainure et une boîte arrondie à dessus et dessous plats le prennent. La taille de la forme reste celle de son corps ; le congé déborde au-delà.
+
 ### Faire d'un groupe un trou
 
 Un groupe entier peut aussi être un solide ou un trou. Une règle simple s'applique :

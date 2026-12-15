@@ -36,6 +36,10 @@ Nagy hálóknál, például egy több százezer háromszögből álló importál
 
 Egy csoportot úgy kezelhetsz, mint egy alakzatot: mozgathatod, forgathatod, színezheted, újra csoportosíthatod. A {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) feloldja, és visszakapod az egyes részeket. Ha a csoportban további csoportok vannak, a {{ui:contextMenu.ungroupAll}} a jobb gombos menüben vagy a parancskeresőben ([[Ctrl]]+[[K]]) egy lépésben mindet felbontja; a kötegek és a zárolt csoportok egyben maradnak.
 
+### Lekerekített talp, amely az alakzaton marad
+
+Ha egy csap egy lapon áll, az élszerszám csoportosítás után lekerekítheti a köztük lévő élt, de ez a lekerekítés a csoporté, és eltűnik, ha bontod a csoportot. Adj inkább magának a csapnak {{ui:prop.flareBottom}} értéket: a talpa ekkor homorú ívben fut ki abba a felületbe, amelyen áll, és a csapon marad csoportosításkor, bontáskor, másoláskor és átméretezéskor. A {{ui:prop.flareTop}} ugyanezt teszi felül; egy olyan furatnál, amelynek teteje egy síkban van egy felülettel, lekerekíti a furat peremét. A {{ui:prop.flareStyle}} beállítással mindkettő 45°-os élletörés lesz. A doboz, a henger, az ellipszis, a sokszög, a hosszúkás furat és a lapos tetejű és aljú lekerekített doboz kaphatja meg. Az alakzat mérete a teste mérete marad; a lekerekítés azon kívülre nyúlik.
+
 ### Csoport lyukká tétele
 
 Egy egész csoport is lehet tömör vagy lyuk. Egy egyszerű szabály érvényes:
