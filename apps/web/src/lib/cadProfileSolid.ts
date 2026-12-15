@@ -845,9 +845,10 @@ function loftSolidWithLips(cad: OcctKernel, profile: CadModifierProfilePart, tol
         through: transProfile.through ? transProfile.through.map((s) => ({ y: s.y, loops: [s.loops[index]] })) : undefined,
       };
       let trans = loftSolid(cad, singleTrans, tolerance);
+      made.push(trans);
       if (bottomLip > 1e-6) {
-        made.push(trans);
         trans = cad.transform(trans, [1, 0, 0, 0, 0, 1, 0, bottomLip, 0, 0, 1, 0]);
+        made.push(trans);
       }
       const parts: ShapeHandle[] = [];
       if (bottomLip > 1e-6) {
@@ -857,9 +858,10 @@ function loftSolidWithLips(cad: OcctKernel, profile: CadModifierProfilePart, tol
         made.push(face);
         const overshoot = isHole ? 0.1 : 0;
         let lip = cad.extrude(face, 0, bottomLip + overshoot, 0);
+        made.push(lip);
         if (overshoot > 0) {
-          made.push(lip);
           lip = cad.transform(lip, [1, 0, 0, 0, 0, 1, 0, -overshoot, 0, 0, 1, 0]);
+          made.push(lip);
         }
         parts.push(lip);
       }
@@ -873,10 +875,10 @@ function loftSolidWithLips(cad: OcctKernel, profile: CadModifierProfilePart, tol
         const overshoot = isHole ? 0.1 : 0;
         const rawLip = cad.extrude(face, 0, topLip + overshoot, 0);
         made.push(rawLip);
-        parts.push(cad.transform(rawLip, topMatrix));
+        const placedLip = cad.transform(rawLip, topMatrix);
+        made.push(placedLip);
+        parts.push(placedLip);
       }
-      // Every piece is let go once fused, and all of them when the kernel refuses half-way (round 40).
-      made.push(...parts);
       let fused = parts[0];
       for (let k = 1; k < parts.length; k += 1) {
         fused = cad.fuse(fused, parts[k]);
@@ -1311,10 +1313,6 @@ function roundedTrimmedEnds(cad: OcctKernel, solid: ShapeHandle, top: number, bo
     const box = cad.getBoundingBox(edge);
     return Math.abs(box.ymax) < 1e-6 && Math.abs(box.ymin) < 1e-6;
   };
-  const upright = (edge: ShapeHandle) => {
-    const box = cad.getBoundingBox(edge);
-    return Math.abs(box.xmax - box.xmin) < 1e-6 && Math.abs(box.zmax - box.zmin) < 1e-6;
-  };
   const round = (body: ShapeHandle, edges: ShapeHandle[], radius: number) => {
     if (edges.length === 0) throw new Error("The sloped profile solid has no edges to round");
     const rounded = cad.fillet(body, edges, radius);
@@ -1322,8 +1320,16 @@ function roundedTrimmedEnds(cad: OcctKernel, solid: ShapeHandle, top: number, bo
     return rounded;
   };
   const edges = cad.getSubShapes(solid, "edge");
-  const bottomEdges = edges.filter(atBottom);
-  const topEdges = edges.filter((edge) => !atBottom(edge) && !upright(edge));
+  const bottomEdges: ShapeHandle[] = [];
+  const topEdges: ShapeHandle[] = [];
+  for (const edge of edges) {
+    const box = cad.getBoundingBox(edge);
+    if (Math.abs(box.ymax) < 1e-6 && Math.abs(box.ymin) < 1e-6) {
+      bottomEdges.push(edge);
+    } else if (!(Math.abs(box.xmax - box.xmin) < 1e-6 && Math.abs(box.zmax - box.zmin) < 1e-6)) {
+      topEdges.push(edge);
+    }
+  }
   if (Math.abs(top - bottom) < 1e-9) return round(solid, [...topEdges, ...bottomEdges], top);
   let rounded = top > 1e-4 ? round(solid, topEdges, top) : solid;
   if (bottom > 1e-4) rounded = round(rounded, cad.getSubShapes(rounded, "edge").filter(atBottom), bottom);
@@ -1414,7 +1420,15 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
     const roundBoth = (topRadius: number, bottomRadius: number) => {
       // One radius at both ends is one fillet; two radii are two, each end on its own and the other end left as it was.
       if (Math.abs(topRadius - bottomRadius) < 1e-9) {
-        const rounded = cad.fillet(solid, [...endEdges(solid, true), ...endEdges(solid, false)], topRadius);
+        const topEnd: ShapeHandle[] = [];
+        const bottomEnd: ShapeHandle[] = [];
+        for (const edge of cad.getSubShapes(solid, "edge")) {
+          const box = cad.getBoundingBox(edge);
+          if (Math.abs(box.ymax - box.ymin) >= 1e-6) continue;
+          if (Math.abs(box.ymin - profile.height) < 1e-6) topEnd.push(edge);
+          if (Math.abs(box.ymin) < 1e-6) bottomEnd.push(edge);
+        }
+        const rounded = cad.fillet(solid, [...topEnd, ...bottomEnd], topRadius);
         if (!cad.isSolid(rounded) || !isValid(rounded) || !(cad.getVolume(rounded) > 0)) throw new Error("The rounded ends of the profile solid are not valid");
         return rounded;
       }

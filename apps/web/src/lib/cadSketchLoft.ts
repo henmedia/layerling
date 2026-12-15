@@ -370,7 +370,9 @@ function missingAngles(angles: readonly number[], own: readonly number[]) {
 
 /** The pieces of a split wire put back in the order they run, end to start. */
 function chainedWire(cad: OcctKernel, edges: ShapeHandle[]) {
+  if (edges.length === 0) return null;
   const ends = edges.map((edge) => cad.getSubShapes(edge, "vertex").map((vertex) => cad.vertexPosition(vertex)));
+  if (ends[0].length === 0) return null;
   const same = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < 1e-5;
   const order = [0];
   const used = new Set(order);

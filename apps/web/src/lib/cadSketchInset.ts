@@ -22,8 +22,8 @@ function insetMoves(inset: SketchInset): Move[] {
 
 /** One outline moved by each step in turn; a hole's outline moves the other way, so the material does the same. Null when the kernel cannot. */
 function movedLoop(cad: OcctKernel, path: OrderedCadSketchPath, moves: Move[], sign: 1 | -1): ShapeHandle | null {
-  const base = cad.getSurfaceArea(cad.makeFace(pathWire(cad, path)));
   let wire = pathWire(cad, path);
+  const base = cad.getSurfaceArea(cad.makeFace(wire));
   for (const move of moves) wire = cad.offsetWire2D(wire, move.delta * sign, move.join);
   const face = cad.makeFace(wire);
   const area = cad.getSurfaceArea(face);
