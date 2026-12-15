@@ -6,10 +6,12 @@
     },
     "title": {
       "en": "A finger scoop on several sides of a compartment",
+      "da": "En gribefordybning på flere sider af et rum",
       "de": "Griffmulde an mehreren Seiten eines Fachs"
     },
     "body": {
       "en": "In Hollow with dividers, a compartment can now have a finger scoop on any of its four sides, for example on two opposite sides, so a tray can be used either way round. In the panel the sides are switches; the hand button on the box steps through the single sides, then front and back together, then left and right together, then off.",
+      "da": "I værktøjet \"Hul\" med skillevægge kan et rum nu have en gribefordybning på alle fire sider, for eksempel på to modstående sider, så en bakke kan bruges begge vejer. I panelet er siderne kontakter; håndknappen på kassen går videre gennem de enkelte sider, derefter for og bag sammen, så venstre og højre sammen og til sidst fra.",
       "de": "Beim Aushöhlen mit Trennwänden kann ein Fach jetzt an jeder seiner vier Seiten eine Griffmulde haben, zum Beispiel an zwei gegenüberliegenden, damit ein Tablett in beiden Lagen benutzbar ist. Im Fenster sind die Seiten Schalter; der Handknopf auf der Box wechselt durch die einzelnen Seiten, dann vorn und hinten zusammen, dann links und rechts zusammen, danach aus."
     },
     "guide": {
@@ -23,10 +25,12 @@
     },
     "title": {
       "en": "Layers one above the other for a grid and a circle",
+      "da": "Lag oven på hinanden for et gitter og en cirkel",
       "de": "Lagen übereinander für Raster und Kreis"
     },
     "body": {
       "en": "The Pattern tool's grid and circle can now be repeated in layers: Layers along Z sets how many, Layer spacing Z the height from layer to layer. That makes a lattice of cubes or a stack of rings in one step.",
+      "da": "Gitteret og cirklen i værktøjet \"Mønster\" kan nu gentages i lag: \"Lag langs Z (med original)\" bestemmer hvor mange, \"Lagafstand Z (højde)\" højden fra lag til lag. Det giver et gitter af terninger eller en stabel ringe i ét trin.",
       "de": "Raster und Kreis des Muster-Werkzeugs lassen sich jetzt in Lagen wiederholen: Lagen in Z legt fest, wie viele, Lagenabstand Z die Höhe von Lage zu Lage. So entsteht ein Würfelgitter oder ein Ringstapel in einem Schritt."
     },
     "guide": {
