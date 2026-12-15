@@ -63,7 +63,18 @@ describe("Patties: a figure of one's own from a file", () => {
     const motifLoops = pattiesMotifFromSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M10 90 L90 90 L50 10 Z"/></svg>')!;
     const own = pattiesPlan(normalizePatties({ pattern: "motif", motif: "custom", motifLoops, count: 5, gap: 1.6, bulge: 0 }), 80, 80);
     const heart = pattiesPlan(normalizePatties({ pattern: "motif", motif: "heart", count: 5, gap: 1.6, bulge: 0 }), 80, 80);
-    expect(own.figures.length).toBe(heart.figures.length);
+    // As many in a row as the heart; a triangle pointing up may come out smaller, so its rows reach into each other
+    // (#2715), and then there are more rows.
+    const across = (figures: typeof own.figures) => {
+      const rows = new Map<number, number>();
+      for (const figure of figures) {
+        const row = Math.round(Math.max(...figure.map((p) => p.y)) * 1000);
+        rows.set(row, (rows.get(row) ?? 0) + 1);
+      }
+      return Math.max(...rows.values());
+    };
+    expect(across(own.figures)).toBe(across(heart.figures));
+    expect(own.figures.length).toBeGreaterThanOrEqual(heart.figures.length);
     expect(own.figures[0]).toHaveLength(3);
   });
 });

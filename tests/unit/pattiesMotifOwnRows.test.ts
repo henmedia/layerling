@@ -88,3 +88,50 @@ describe("Patties: the rows of one's own figure keep the bar too (#2506)", () =>
     }
   });
 });
+
+/**
+ * #2715: the squat hexagon turned a quarter, so its corners point left and right, kept its full width in the row. The
+ * next row then found no room between two figures and stood a whole figure higher, so the rows no longer reached into
+ * each other. A smaller figure now lets them, as in a honeycomb of hexagons on their flat side.
+ */
+describe("Patties: one's own figure turned on its flat side still makes a honeycomb (#2715)", () => {
+  const box = (loop: PattiesLoop) => ({
+    width: Math.max(...loop.map((p) => p.x)) - Math.min(...loop.map((p) => p.x)),
+    height: Math.max(...loop.map((p) => p.y)) - Math.min(...loop.map((p) => p.y)),
+  });
+  const plan = (outline: number[][], turn: number) => {
+    const motifLoops = pattiesMotifFromRings([outline.map(([x, y]) => ({ x, y }))], true)!;
+    const settings = normalizePatties({ ...DEFAULT_PATTIES, ...PATTIES_PRESETS.motif, pattern: "motif", motif: "custom", motifLoops, mode: "pieces", count: 6, gap: 1, bulge: 0, turn });
+    return pattiesPlan(settings, 100, 100).figures as PattiesLoop[];
+  };
+  /** The hexagon as drawn already turned, as the reporter tried too. */
+  const TURNED_HEXAGON = SQUAT_HEXAGON.map(([x, y]) => [-y, x]);
+
+  for (const [name, figures] of [["turned in the settings", () => plan(SQUAT_HEXAGON, 90)], ["drawn turned", () => plan(TURNED_HEXAGON, 0)]] as const) {
+    it(`lets the rows reach into each other, ${name}`, () => {
+      const all = figures();
+      const rows = [...new Set(all.map((figure) => Math.round(middle(figure).y * 100)))].sort((a, b) => a - b);
+      const size = box(all[0]);
+      // Turned, the figure is taller than wide, as drawn: it keeps its shape.
+      expect(size.height / size.width).toBeCloseTo(10.466 / 8.337, 2);
+      // Rows of a honeycomb on the flat side stand about half a figure apart, not a whole one.
+      const step = (rows[1] - rows[0]) / 100;
+      expect(step).toBeLessThan(size.height * 0.6);
+      // Still six figures in a row across, and each one keeps the bar to every other.
+      expect(all.filter((figure) => Math.abs(middle(figure).y - rows[0] / 100) < 0.01).length).toBeGreaterThanOrEqual(5);
+      for (let i = 0; i < all.length; i += 1) {
+        for (let j = i + 1; j < all.length; j += 1) expect(loopDistance(all[i], all[j])).toBeGreaterThan(1 - 1e-6);
+      }
+      // The plate is covered much as with the figure upright.
+      const area = (list: PattiesLoop[]) => list.reduce((sum, loop) => sum + box(loop).width * box(loop).height, 0);
+      expect(area(all)).toBeGreaterThan(area(plan(SQUAT_HEXAGON, 0)) * 0.8);
+    });
+  }
+
+  it("keeps the upright hexagon at its full size in the row", () => {
+    const all = plan(SQUAT_HEXAGON, 0);
+    const rows = [...new Set(all.map((figure) => Math.round(middle(figure).y * 100)))].sort((a, b) => a - b);
+    const firstRow = all.filter((figure) => Math.abs(middle(figure).y - rows[0] / 100) < 0.01).sort((a, b) => middle(a).x - middle(b).x);
+    expect(loopDistance(firstRow[0], firstRow[1])).toBeCloseTo(1, 2);
+  });
+});

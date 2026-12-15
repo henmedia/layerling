@@ -413,14 +413,17 @@ describe("Patties: bricks, triangles, diamonds, weave, herringbone, rays and mot
       const middle = figure.reduce((sum, p) => sum + p.x, 0) / figure.length;
       return Math.sign((b.minX + b.maxX) / 2 - middle);
     };
-    // Every figure keeps its size, so the bars are as wide as before. The rows may stand otherwise, as one's own
-    // figure sets how close they come (#2506).
-    const first = box(same.figures[0]);
-    for (const figure of [...mirrored.figures, ...turned.figures]) {
-      const b = box(figure);
-      expect(b.maxX - b.minX).toBeCloseTo(first.maxX - first.minX, 6);
-      expect(b.maxY - b.minY).toBeCloseTo(first.maxY - first.minY, 6);
-      expect(pattiesLoopArea(figure)).toBeCloseTo(pattiesLoopArea(same.figures[0]), 6);
+    // Mirrored, every figure keeps its size, so the bars are as wide as before. The rows may stand otherwise, as one's
+    // own figure sets how close they come (#2506). On its head the arrow may come out smaller where that lets the rows
+    // reach into each other (#2715), but all figures of a plate are alike.
+    for (const [figures, like] of [[mirrored.figures, same.figures[0]], [turned.figures, turned.figures[0]]] as const) {
+      const first = box(like);
+      for (const figure of figures) {
+        const b = box(figure);
+        expect(b.maxX - b.minX).toBeCloseTo(first.maxX - first.minX, 6);
+        expect(b.maxY - b.minY).toBeCloseTo(first.maxY - first.minY, 6);
+        expect(pattiesLoopArea(figure)).toBeCloseTo(pattiesLoopArea(like), 6);
+      }
     }
     // Rows there and back: the figures of every second row point the other way, the others as before.
     expect(rowsOf(same.figures).length).toBeGreaterThan(2);

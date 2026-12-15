@@ -320,7 +320,7 @@ Düz, yuvarlak bir vazo, döndürülmüş bir eskiz gibi tam bir katı gövdedir
 - {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Başka bir {{ui:prop.pattiesSeed}} onları yeniden karıştırır; delikli pano ölçülerini korur, böylece kancaları uymaya devam eder.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-{{ui:patties.group.figures}} altında tek bir figür tekrarlanır — hazır olanlardan biri veya kendi figürünüz. Listenin hemen altındaki {{ui:inspector.pattiesMotifLoad}}, bunu dış hattı izlenen bir çizimden (SVG) veya bir resimden (PNG, JPG) alır. Figürün içindeki delikler doldurulur, böylece şablondan hiçbir parça düşmez. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+{{ui:patties.group.figures}} altında tek bir figür tekrarlanır — hazır olanlardan biri veya kendi figürünüz. Listenin hemen altındaki {{ui:inspector.pattiesMotifLoad}}, bunu dış hattı izlenen bir çizimden (SVG) veya bir resimden (PNG, JPG) alır. Figürün içindeki delikler doldurulur, böylece şablondan hiçbir parça düşmez. Kendi figürün, sıraların ne kadar sık duracağını belirler. Yanları sivriyse, örneğin düz kenarı üzerinde yatan bir altıgen gibi, biraz küçülür, böylece sıralar bal peteğindeki gibi birbirine geçer; enine daha az figürle yeniden büyür. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:prop.pattiesOutline}} altındaki {{ui:patties.outline.polygon}} ve {{ui:patties.outline.star}} plakaya köşeler verir: altıgen, üçgen, yıldız. {{ui:prop.pattiesCorners}} veya {{ui:prop.pattiesPoints}} 3 ile 12 arasında kaç tane olacağını ayarlar. Plaka başlangıçta tüm kenarları eşit olarak başlar; başka bir boyuta çektiğinizde esner.
 
