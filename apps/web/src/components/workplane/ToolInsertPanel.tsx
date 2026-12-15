@@ -7,9 +7,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertProblemText, toolPhotoSheet, type ToolDrawing } from "@/lib/editorToolInsert";
-import { modalHoldsKeys } from "@/lib/editorKeyTargets";
-import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
-import { t } from "@/lib/i18n";
+import { numberLocale, t } from "@/lib/i18n";
 import { parseMeasurementInput } from "@/lib/measurementUnits";
 import {
   DEFAULT_PAPER_FORMAT,
@@ -79,7 +77,7 @@ const OUTLINE_PAUSE = 90;
 const CLICK_SLACK = 4;
 
 const errorText = (reason: unknown) => (reason instanceof Error ? localizedError(reason.message) : String(reason));
-const formatMm = (value: number) => (Math.round(value * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 });
+const formatMm = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale(), { maximumFractionDigits: 2 });
 
 /** A picture's pixels as an address an image element shows; null where the browser draws no canvas. */
 function pixelsUrl(pixels: RasterPixels) {
@@ -196,22 +194,9 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
     return () => window.clearTimeout(timer);
   }, [picture, settings.sensitivity, settings.clearance, settings.smoothing]);
 
-  // The large picture closes with Escape, as a window does.
-  useEffect(() => {
-    if (!enlarged) return;
-    const close = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys()) return;
-      event.preventDefault();
-      event.stopPropagation();
-      markEscapeHandled(event);
-      setEnlarged(false);
-    };
-    window.addEventListener("keydown", close, true);
-    return () => window.removeEventListener("keydown", close, true);
-  }, [enlarged]);
-
   const mountedRef = useRef(true);
   const chooseRunRef = useRef(0);
+  const creatingRef = useRef(false);
   useEffect(() => () => { mountedRef.current = false; }, []);
 
   const choose = async (file: File) => {
@@ -258,7 +243,8 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
   const problem = kept ? toolInsertProblemText(plan) : null;
   const ready = Boolean(kept?.rings.length) && !problem && !busy;
   const create = async () => {
-    if (!kept || !ready) return;
+    if (!kept || !ready || creatingRef.current) return;
+    creatingRef.current = true;
     setBusy(true);
     setError("");
     try {
@@ -266,6 +252,7 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
     } catch (reason) {
       if (mountedRef.current) setError(errorText(reason));
     } finally {
+      creatingRef.current = false;
       if (mountedRef.current) setBusy(false);
     }
   };
@@ -622,7 +609,7 @@ function ToolInsertLargeView({ pictureHint, clickModeSwitch, pictureView, onShri
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const shrinkRef = useRef<HTMLButtonElement>(null);
-  useModalDialog(dialogRef, { focusOnOpen: shrinkRef });
+  useModalDialog(dialogRef, { focusOnOpen: shrinkRef, onEscape: onShrink });
   return (
     <div ref={dialogRef} className="tool-insert-large" role="dialog" aria-modal="true" aria-label={t("toolInsert.preview")} data-testid="tool-insert-large">
       <div className="tool-insert-large-bar">
