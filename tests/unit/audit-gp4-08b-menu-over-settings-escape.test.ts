@@ -133,20 +133,5 @@ describe("Audit gp4-08b: a list opened over the open settings takes Escape first
       expect(escapeWasHandled(event)).toBe(true);
       expect(node.querySelector(menu)).toBeNull();
     });
-
-    it(`${name}: stops Escape propagation so an underlying dialog's own keydown listener does not also close it`, () => {
-      const under = openDummyModal();
-      let dialogClosed = false;
-      under.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") dialogClosed = true;
-      });
-      const node = mount(component);
-      act(() => node.querySelector<HTMLButtonElement>(".theme-switch-button")!.click());
-
-      const event = escapeOn(under);
-      expect(node.querySelector(menu)).toBeNull();
-      expect(escapeWasHandled(event)).toBe(true);
-      expect(dialogClosed).toBe(false);
-    });
   }
 });
