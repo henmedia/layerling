@@ -50,6 +50,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **Whole-project check, fourth pass, part 1 (server and storage):** Saving a server design's description from the start page no longer takes its picture away when the design was just saved or last saved on another computer; taking a server design into the browser and a server backup fetch the picture of the revision they actually read, so a design saved in between keeps its picture there too.
+
 - **Whole-project check, fourth pass, part 4 (interface translations):** The page's language mark (for screen readers and hyphenation) follows the language chosen even when that is the one already running or the new one fails to load. In French, Russian and Malay, notes added to a message ("and 3 more", hidden parts left out, the group's edge warning) no longer stick to the word before them, and Malay's Make exact summary lost a stray dash.
 
 - **Whole-project check, fourth pass, part 2 (build, PWA, static pages):** Installing layerling as an app while the editor's install hint is still waiting no longer brings the hint up afterwards. When a part of layerling reports that it no longer matches the page, the reload notice shows at once instead of waiting for the server's version answer. The guide's screenshot and timing scripts close their browser when something fails, and a static export checks the Node version first.
