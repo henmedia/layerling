@@ -120,11 +120,8 @@ describe("Escape marks handled so only the topmost control closes", () => {
     expect(onFolderRename).not.toHaveBeenCalled();
   });
 
-  it("ToolInsertPanel enlarged preview Escape listener marks Escape handled and respects modalHoldsKeys", () => {
+  it("ToolInsertPanel enlarged preview delegates Escape to useModalDialog so Escape closes it", () => {
     const src = readFileSync("apps/web/src/components/workplane/ToolInsertPanel.tsx", "utf8");
-    const block = src.slice(src.indexOf("if (!enlarged) return;"), src.indexOf("}, [enlarged]);"));
-    expect(block).toContain("markEscapeHandled(event)");
-    expect(block).toContain("modalHoldsKeys()");
-    expect(block).toContain("event.isComposing");
+    expect(src).toContain("useModalDialog(dialogRef, { focusOnOpen: shrinkRef, onEscape: onShrink })");
   });
 });
