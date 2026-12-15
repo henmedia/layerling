@@ -576,13 +576,14 @@ describe("when no dovetail fits", () => {
     expect(split.parts).toHaveLength(2);
   });
 
-  it("leaves the tongue out where the other half is thinner than the groove", async () => {
+  it("gives the groove to the thick half where the other half is thinner than the groove (Discussion #2695)", async () => {
     const shape = box(60, 30, 40);
-    // 4 mm below the top: the upper half has no room for a groove 4.3 mm deep and its skin.
+    // 4 mm below the top: the upper half has no room for a groove 4.3 mm deep and its skin, so the sides swap:
+    // the tongue stands on the thin part and goes into the thick one, and nothing is left out.
     const result = await splitShapeByPlane(shape, { ...plane, position: 36 }, dovetail);
-    expect(result.connectors).toEqual({ placed: 0, faces: 1, tooSmall: 0, tooThin: 1 });
+    expect(result.connectors).toEqual({ placed: 1, faces: 1, tooSmall: 0, tooThin: 0 });
     expect(result.parts).toHaveLength(2);
-    // Turned the other way up, the tongue stands on the thin part and goes into the thick one.
+    // Turned the other way up it is the same joint.
     const flipped = await splitShapeByPlane(shape, { axis: "y", normal: [0, -1, 0], position: -36 }, dovetail);
     expect(flipped.connectors?.placed).toBe(1);
   });
