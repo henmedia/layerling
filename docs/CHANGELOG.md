@@ -50,6 +50,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **Whole-project check, fourth pass, part 6 (editor core):** The editor no longer keeps old scenes in memory after they are gone from the history: the scene from the start of the last drag, of the last arrow-key run, of the last section view, of the last backup snapshot and of a fresh empty note each held every mesh since replaced (a simplified import, a deleted body) for the rest of the session, so clearing the history freed nothing on large designs.
 - **Whole-project check, fourth pass, part 8b (start page):** Escape closes a theme or language list opened over the editor's settings, not the settings behind it, also when the focus is in the settings, and a dialog that opens later still takes Escape first. Search hits on the start page follow a design description just saved.
 
 - **Whole-project check, fourth pass, part 7 (view and selection):** While a body with Lock shape is moved, or the touch camera bar shows only the move handles, its lift arrow no longer jumps onto a corner handle; rotate and slide arrows keep their places too when one of them turns out of view. In the layer view's "only this layer" and "from - to", a click, the selection box, zooming to a surface, measuring and placing a note no longer hit a body cut away below the layer.
