@@ -205,8 +205,9 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
         inRegion.add(o);
         tris.push(o);
         if (tris.length > fittedAt * 1.5 + 2) {
-          const refit = fitPlane(cornersOf(tris));
-          if (maxDistance(refit, cornersOf(tris)) <= tolerance) plane = refit;
+          const corners = cornersOf(tris);
+          const refit = fitPlane(corners);
+          if (maxDistance(refit, corners) <= tolerance) plane = refit;
           fittedAt = tris.length;
         }
       }
@@ -831,8 +832,9 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     if (late) continue;
     const rest = small.triangles.filter((t) => !moves.has(t));
     if (moves.size === 0 || rest.length === 0) continue;
-    const plane = fitPlane(cornersOf(rest));
-    if (maxDistance(plane, cornersOf(rest)) > tolerance || !rest.every((t) => Math.abs(dot(normals[t], plane.normal)) >= Math.cos(COPLANAR_ANGLE * 2))) continue;
+    const restCorners = cornersOf(rest);
+    const plane = fitPlane(restCorners);
+    if (maxDistance(plane, restCorners) > tolerance || !rest.every((t) => Math.abs(dot(normals[t], plane.normal)) >= Math.cos(COPLANAR_ANGLE * 2))) continue;
     for (const [t, id] of moves) {
       regionOfTriangle[t] = id;
       merged[id].triangles.push(t);

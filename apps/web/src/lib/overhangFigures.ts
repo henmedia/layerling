@@ -117,11 +117,20 @@ function insidePart(part: CoveringPart, point: Point) {
  */
 export function openShare(cover: OverhangCover, own: string, corners: readonly [Point, Point, Point], outward: Point) {
   const [a, b, c] = corners;
-  const longest = Math.max(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2]), Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]));
-  const near = cover.parts.filter((part) => part.key !== own && [0, 1, 2].every((axis) => (
-    Math.max(a[axis], b[axis], c[axis]) >= part.min[axis] - COVER_STEP_MM && Math.min(a[axis], b[axis], c[axis]) <= part.max[axis] + COVER_STEP_MM
-  )));
+  const minX = Math.min(a[0], b[0], c[0]), maxX = Math.max(a[0], b[0], c[0]);
+  const minY = Math.min(a[1], b[1], c[1]), maxY = Math.max(a[1], b[1], c[1]);
+  const minZ = Math.min(a[2], b[2], c[2]), maxZ = Math.max(a[2], b[2], c[2]);
+  const near: CoveringPart[] = [];
+  for (const part of cover.parts) {
+    if (part.key === own) continue;
+    if (maxX >= part.min[0] - COVER_STEP_MM && minX <= part.max[0] + COVER_STEP_MM
+      && maxY >= part.min[1] - COVER_STEP_MM && minY <= part.max[1] + COVER_STEP_MM
+      && maxZ >= part.min[2] - COVER_STEP_MM && minZ <= part.max[2] + COVER_STEP_MM) {
+      near.push(part);
+    }
+  }
   if (!near.length) return 1;
+  const longest = Math.max(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2]), Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]));
   const steps = Math.min(COVER_SAMPLE_STEPS, Math.max(1, Math.ceil(longest / COVER_SAMPLE_MM)));
   let open = 0;
   // The face cut into steps² equal small triangles, each read at its middle.

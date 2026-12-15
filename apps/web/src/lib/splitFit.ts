@@ -386,13 +386,20 @@ function circleOfThree(a: FlatPoint, b: FlatPoint, c: FlatPoint): Circle {
   return { x, z, r: Math.hypot(a[0] - x, a[1] - z) };
 }
 
+const enclosingDiameterCache = new WeakMap<ReadonlyArray<readonly [number, number, number]>, number>();
+
 /**
  * The diameter of the smallest circle round the points in x and z (Welzl, iterative), on their outline only. The outline
  * is taken in a shuffled order of a fixed seed, so the time stays near linear and the same points give the same answer.
  */
 function enclosingCircleDiameter(points: ReadonlyArray<readonly [number, number, number]>) {
+  const cached = enclosingDiameterCache.get(points);
+  if (cached !== undefined) return cached;
   const hull = groundHull(points);
-  if (hull.length === 0) return 0;
+  if (hull.length === 0) {
+    enclosingDiameterCache.set(points, 0);
+    return 0;
+  }
   let seed = 0x2545f491;
   for (let index = hull.length - 1; index > 0; index -= 1) {
     seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
@@ -413,5 +420,7 @@ function enclosingCircleDiameter(points: ReadonlyArray<readonly [number, number,
       }
     }
   }
-  return 2 * circle.r;
+  const diameter = 2 * circle.r;
+  enclosingDiameterCache.set(points, diameter);
+  return diameter;
 }

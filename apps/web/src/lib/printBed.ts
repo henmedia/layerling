@@ -202,17 +202,38 @@ export function bedOverhangs(shapes: readonly WorkplaneShape[], width: number, d
   const halfWidth = width / 2;
   const halfDepth = depth / 2;
   const printed = shapes.filter((shape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape));
-  const vertical = new Map(printed.map((shape) => [shape, shapeVerticalExtent(shape)]));
+  // Compute footprint and vertical extent in a single shapeBoxCorners pass per shape.
+  const boundsByShape = new Map<WorkplaneShape, { footprint: BedFootprint; minY: number; maxY: number }>();
+  let boxBase = Infinity;
+  for (const shape of printed) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const corner of shapeBoxCorners(shape)) {
+      minX = Math.min(minX, corner.x);
+      maxX = Math.max(maxX, corner.x);
+      minY = Math.min(minY, corner.y);
+      maxY = Math.max(maxY, corner.y);
+      minZ = Math.min(minZ, corner.z);
+      maxZ = Math.max(maxZ, corner.z);
+    }
+    const centreY = (shape.elevation ?? 0) + shape.height / 2;
+    const extentMinY = centreY + minY;
+    const extentMaxY = centreY + maxY;
+    boundsByShape.set(shape, {
+      footprint: { minX: shape.x + minX, maxX: shape.x + maxX, minZ: shape.z + minZ, maxZ: shape.z + maxZ },
+      minY: extentMinY,
+      maxY: extentMaxY,
+    });
+    if (extentMinY < boxBase) boxBase = extentMinY;
+  }
   const meshOf = (shape: WorkplaneShape) => meshExtentOf(shape, round);
-  const boxBase = Math.min(...[...vertical.values()].map((extent) => extent.minY));
   // The lowest point really printed, found only when some body's box is too tall: the boxes reach lower than the
   // bodies, so only bodies whose box starts below the lowest mesh found so far are measured.
   let meshBase: number | null = null;
   const lowestPrinted = () => {
     if (meshBase !== null) return meshBase;
     let lowest = Infinity;
-    for (const shape of [...printed].sort((a, b) => (vertical.get(a)?.minY ?? 0) - (vertical.get(b)?.minY ?? 0))) {
-      const boxLow = vertical.get(shape)?.minY ?? 0;
+    for (const shape of [...printed].sort((a, b) => (boundsByShape.get(a)?.minY ?? 0) - (boundsByShape.get(b)?.minY ?? 0))) {
+      const boxLow = boundsByShape.get(shape)?.minY ?? 0;
       if (boxLow >= lowest) break;
       lowest = Math.min(lowest, turnedAtASlant(shape) ? (meshOf(shape)?.minY ?? boxLow) : boxLow);
     }
@@ -227,10 +248,11 @@ export function bedOverhangs(shapes: readonly WorkplaneShape[], width: number, d
   });
   const overhangs: BedOverhang[] = [];
   for (const shape of printed) {
-    const footprint = shapeBedFootprint(shape);
+    const shapeBounds = boundsByShape.get(shape)!;
+    const footprint = shapeBounds.footprint;
     let sides = round ? { left: 0, right: 0, back: 0, front: 0 } : sidesOf(footprint);
     let edge = round ? Math.max(0, roundBedReach(footprint) - halfWidth) : 0;
-    let top = height ? Math.max(0, (vertical.get(shape)?.maxY ?? 0) - boxBase - height) : 0;
+    let top = height ? Math.max(0, shapeBounds.maxY - boxBase - height) : 0;
     // An upright body turned by quarters fills its box out to its sides on a square plate: only a round plate, or a
     // body turned at a slant, can gain from its mesh, which is costly to measure on a large one.
     if (Math.max(sides.left, sides.right, sides.back, sides.front, edge, top) > BED_EDGE_TOLERANCE && (round || turnedAtASlant(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape))) {
@@ -246,7 +268,7 @@ export function bedOverhangs(shapes: readonly WorkplaneShape[], width: number, d
     } else if (height && top > BED_EDGE_TOLERANCE) {
       // Its own box is tight, but the base it was measured from may be a slanted body's box reaching below the plate:
       // an upright box beside a turned ball was warned as too tall by however far the ball's box sank.
-      top = Math.min(top, Math.max(0, (vertical.get(shape)?.maxY ?? 0) - lowestPrinted() - height));
+      top = Math.min(top, Math.max(0, shapeBounds.maxY - lowestPrinted() - height));
     }
     if (Math.max(sides.left, sides.right, sides.back, sides.front, edge, top) > BED_EDGE_TOLERANCE) {
       overhangs.push({ shape, ...sides, edge, top });

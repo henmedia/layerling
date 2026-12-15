@@ -525,9 +525,9 @@ export function checkLayersOfSolid(
     // The box of each island of this layer, read once when the first place asks which island it lies on.
     let islandBoxes: Rect[] | null = null;
     // `knownGroup`: the island the place is (a small island is one of them), so no cut is needed to find it.
-    const rawOf = (kind: FindingKind, level: FindingLevel, layer: number, section: CrossSection, area: number, value: number, unit: FindingUnit, knownGroup?: number): Raw => {
-      const polygons = flatten(section);
-      const b = section.bounds();
+    const rawOf = (kind: FindingKind, level: FindingLevel, layer: number, section: CrossSection, area: number, value: number, unit: FindingUnit, knownGroup?: number, precomputedPolygons?: Poly2[], precomputedBounds?: Rect): Raw => {
+      const polygons = precomputedPolygons ?? flatten(section);
+      const b = precomputedBounds ?? section.bounds();
       let group = 0;
       if (knownGroup !== undefined) group = islandsHere.length > 1 ? knownGroup : 0;
       else if (islandsHere.length > 1) {
@@ -572,18 +572,18 @@ export function checkLayersOfSolid(
               if (placeArea < options.minArea) continue;
               // The lowest layer of a floating part: the floating finding says it already.
               if (!below && index === lowestLayer) continue;
-              const pb = place.bounds();
-              if (floating.some(({ box }) => middle >= box.min[2] - 1e-9 && middle - box.min[2] < layerHeight - 1e-9
+              const pb = floating.length ? place.bounds() : null;
+              if (pb && floating.some(({ box }) => middle >= box.min[2] - 1e-9 && middle - box.min[2] < layerHeight - 1e-9
                 && pb.min[0] >= box.min[0] - 0.01 && pb.max[0] <= box.max[0] + 0.01 && pb.min[1] >= box.min[1] - 0.01 && pb.max[1] <= box.max[1] + 0.01)) continue;
               // Its rim, and how much of that lies on what is under it: none, and it begins in the air.
               const rim = below ? keep(keep(place.offset(0.05, "Round", 2, 16)).subtract(place)) : null;
               const held = rim ? keep(rim.intersect(reach!)) : null;
               if (!below || !rim || !held || !(held.area() > 1e-5)) {
-                report(rawOf("unsupported", "problem", layer, place, placeArea, 90, "deg"));
+                report(rawOf("unsupported", "problem", layer, place, placeArea, 90, "deg", undefined, undefined, pb ?? undefined));
                 continue;
               }
               // How far it reaches out from what is under it: grown until the place is covered.
-              const b = place.bounds();
+              const b = pb ?? place.bounds();
               const maxReach = hintReach + Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1]) + 1;
               let lo = hintReach;
               let hi = maxReach;
@@ -628,13 +628,13 @@ export function checkLayersOfSolid(
                 const share = held.area() / Math.max(1e-9, rim.area());
                 if (contacts >= 2 || share >= BRIDGE_RIM_SHARE) {
                   const span = 2 * d;
-                  if (span > options.bridgeSpan) report(rawOf("bridge", "hint", layer, place, placeArea, span, "mm"));
+                  if (span > options.bridgeSpan) report(rawOf("bridge", "hint", layer, place, placeArea, span, "mm", undefined, undefined, b));
                   continue;
                 }
-                report(rawOf("unsupported", "problem", layer, place, placeArea, angle, "deg"));
+                report(rawOf("unsupported", "problem", layer, place, placeArea, angle, "deg", undefined, undefined, b));
                 continue;
               }
-              report(rawOf("overhang", angle > options.overhangProblem ? "problem" : "hint", layer, place, placeArea, angle, "deg"));
+              report(rawOf("overhang", angle > options.overhangProblem ? "problem" : "hint", layer, place, placeArea, angle, "deg", undefined, undefined, b));
             }
           }
         }
@@ -653,7 +653,7 @@ export function checkLayersOfSolid(
             const thickness = (2 * placeArea) / Math.max(1e-9, perimeter);
             const length = perimeter / 2 - thickness;
             if (thickness >= minimumWall || length < THIN_WALL_ASPECT * thickness || length < 1) continue;
-            report(rawOf("thinWall", "hint", layer, place, placeArea, thickness, "mm"));
+            report(rawOf("thinWall", "hint", layer, place, placeArea, thickness, "mm", undefined, polygons));
           }
         }
 
