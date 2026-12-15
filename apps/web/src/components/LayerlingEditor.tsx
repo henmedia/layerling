@@ -19414,6 +19414,13 @@ export function LayerlingEditor({
     return { solids, meshes, quellen, gescheitert, hiddenNote, hiddenCount };
   }, []);
   const sectionMeshCacheRef = useRef<{ shapes: WorkplaneShape[]; made: ReturnType<typeof makeSectionMeshes> } | null>(null);
+  // Drop the cached scene and its exported section meshes once the scene or History view changes.
+  useEffect(() => {
+    const shapesNow = historyViewState?.shapes ?? shapes;
+    if (sectionMeshCacheRef.current && sectionMeshCacheRef.current.shapes !== shapesNow) {
+      sectionMeshCacheRef.current = null;
+    }
+  }, [historyViewState, shapes]);
   /** The bodies the section view cuts, built once for as long as the design stays as it is. */
   const sectionMeshes = useCallback(() => {
     // In the History view the state shown is cut, for the view, its measurements and the SVG (Antigravity round 25).

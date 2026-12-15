@@ -21,4 +21,12 @@ describe("audit gp4-06: scene-retaining refs", () => {
     const delBlock = editorSource.slice(delStart, editorSource.indexOf("const openMcpProjectFile = useCallback(", delStart));
     expect(delBlock).toContain("keyRunRef.current = null;");
   });
+
+  it("drops sectionMeshCacheRef when shapes or historyViewState change so stale scenes and exported meshes can be freed", () => {
+    const start = editorSource.indexOf("const sectionMeshCacheRef = useRef<");
+    expect(start).toBeGreaterThan(-1);
+    const block = editorSource.slice(start, editorSource.indexOf("const sectionMeshes = useCallback(", start));
+    expect(block).toContain("sectionMeshCacheRef.current.shapes !== shapesNow");
+    expect(block).toContain("sectionMeshCacheRef.current = null;");
+  });
 });
