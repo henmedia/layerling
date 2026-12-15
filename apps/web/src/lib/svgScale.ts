@@ -34,6 +34,16 @@ export function scaleSvgText(source: string, factor: number, keepPageSize = fals
 
 const MM_PER_UNIT: Record<string, number> = { mm: 1, cm: 10, in: 25.4, pt: 25.4 / 72 };
 
+/** The first opening `<svg ...>` tag outside XML comments, without copying the full SVG string. */
+export function openingSvgTag(source: string): string | null {
+  const pattern = /<!--[\s\S]*?-->|<svg(?=[\s/>])[^>]*>/gi;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(source))) {
+    if (match[0][1] !== "!") return match[0];
+  }
+  return null;
+}
+
 /**
  * The factor that brings a drawing to the size its page states in physical units (#2694): width="14.9906mm" on a
  * viewBox 229.78 wide gives 14.9906 / 229.78, so the drawing is 14.9906 mm wide, not 229.78. Null when the file
@@ -41,13 +51,13 @@ const MM_PER_UNIT: Record<string, number> = { mm: 1, cm: 10, in: 25.4, pt: 25.4 
  * keep one unit as one millimetre. Only mm, cm, in and pt count; a px width is left alone on purpose.
  */
 export function physicalSvgFactor(source: string): number | null {
-  const tag = /<svg\b[^>]*>/i.exec(source.replace(/<!--[\s\S]*?-->/g, ""))?.[0];
+  const tag = openingSvgTag(source);
   if (!tag) return null;
   const attribute = (name: string) => new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag)?.[1];
   const viewBox = attribute("viewBox")?.trim().split(/[\s,]+/).map(Number);
   if (!viewBox || viewBox.length !== 4 || !viewBox.every(Number.isFinite) || viewBox[2] <= 0 || viewBox[3] <= 0) return null;
   const length = (name: string) => {
-    const match = /^\s*(\d+\.?\d*(?:e[+-]?\d+)?|\.\d+(?:e[+-]?\d+)?)\s*(mm|cm|in|pt)\s*$/i.exec(attribute(name) ?? "");
+    const match = /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(mm|cm|in|pt)\s*$/i.exec(attribute(name) ?? "");
     return match ? Number(match[1]) * MM_PER_UNIT[match[2].toLowerCase()] : null;
   };
   const width = length("width");

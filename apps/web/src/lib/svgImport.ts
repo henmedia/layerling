@@ -4,6 +4,7 @@ import { EdgeTable } from "@/lib/edgeTable";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { createLocalId } from "@/lib/localIds";
 import { loadedManifoldRuntime, manifoldLoaderKnown, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { openingSvgTag } from "@/lib/svgScale";
 import type { ManifoldToplevel } from "manifold-3d";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -1823,19 +1824,22 @@ export type SvgPage = { x: number; y: number; width: number; height: number };
  * page, and their place on it is what keeps them lined up (#258).
  */
 export function svgPageOfDrawing(source: string): SvgPage | null {
-  const tag = /<svg\b[^>]*>/i.exec(source)?.[0];
+  const tag = openingSvgTag(source);
   if (!tag) return null;
   // The attribute itself, after a space: \b also matched behind the hyphen of stroke-width, and a drawing with
   // stroke-width="1.5" and no viewBox took a page 1.5 wide (Antigravity, round 34).
   const attribute = (name: string) => new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag)?.[1];
   const viewBox = attribute("viewBox");
   if (viewBox) {
-    const [x, y, width, height] = viewBox.trim().split(/[\s,]+/).map(Number);
-    if ([x, y, width, height].every(Number.isFinite) && width > 0 && height > 0) return { x, y, width, height };
+    const parts = viewBox.trim().split(/[\s,]+/).map(Number);
+    if (parts.length === 4 && parts.every(Number.isFinite) && parts[2] > 0 && parts[3] > 0) {
+      return { x: parts[0], y: parts[1], width: parts[2], height: parts[3] };
+    }
   }
   const pixels = (value: string | undefined) => {
-    const match = value === undefined ? null : /^\s*(\d+(?:\.\d+)?)\s*(?:px)?\s*$/i.exec(value);
-    return match ? Number(match[1]) : null;
+    const match = value === undefined ? null : /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(?:px)?\s*$/i.exec(value);
+    const parsed = match ? Number(match[1]) : Number.NaN;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
   };
   const width = pixels(attribute("width"));
   const height = pixels(attribute("height"));
@@ -1873,10 +1877,33 @@ export function importedShapeFromSvgWithReport(
 /** More colours than this and a drawing is not split by colour (#818): a traced or shaded picture has a colour for every shade. */
 export const MAX_SVG_COLOUR_PARTS = 12;
 
+/** Converts CSS Color 4 alpha forms (#rgba, #rrggbbaa, rgb/hsl with `/ alpha`) that THREE.Color rejects to #rrggbb. */
+function cssAlphaColorToHex(value: string | undefined): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+  const shortHex = /^#([0-9a-f])([0-9a-f])([0-9a-f])[0-9a-f]$/i.exec(trimmed);
+  if (shortHex) return `#${shortHex[1]}${shortHex[1]}${shortHex[2]}${shortHex[2]}${shortHex[3]}${shortHex[3]}`.toLowerCase();
+  const longHex = /^#([0-9a-f]{6})[0-9a-f]{2}$/i.exec(trimmed);
+  if (longHex) return `#${longHex[1]}`.toLowerCase();
+  const slash = /^(rgba?|hsla?)\(\s*([^/,]+)\s+([^/,]+)\s+([^/,]+?)\s*\/\s*[^)]+\)$/i.exec(trimmed);
+  if (slash) {
+    const fn = slash[1].toLowerCase().startsWith("rgb") ? "rgb" : "hsl";
+    try {
+      return `#${new THREE.Color(`${fn}(${slash[2]}, ${slash[3]}, ${slash[4]})`).getHexString()}`;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
 /** The colour a profile path is drawn in: its fill, or for an outline its stroke. */
 function profilePathColour(path: THREE.ShapePath) {
-  if (pathHasVisibleFill(path)) return `#${path.color.getHexString()}`;
-  const stroke = (path as THREE.ShapePath & { userData?: { style?: SvgPathStyle } }).userData?.style?.stroke;
+  const style = (path as THREE.ShapePath & { userData?: { style?: SvgPathStyle } }).userData?.style;
+  if (pathHasVisibleFill(path)) return cssAlphaColorToHex(style?.fill) ?? `#${path.color.getHexString()}`;
+  const stroke = style?.stroke;
+  const parsed = cssAlphaColorToHex(stroke);
+  if (parsed) return parsed;
   try {
     return `#${new THREE.Color(stroke ?? "#000000").getHexString()}`;
   } catch {
