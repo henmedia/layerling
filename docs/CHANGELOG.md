@@ -50,6 +50,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **Whole-project check, fourth pass, part 8a (inspector):** Typing on the back of a name tag or icon tag after a pause no longer loses the newer text when the build of the older one arrives, and Undo still wins over a change waiting to be written. Two key rings spread on one side of a name tag sit where their Along field can show them; a typed calibration distance of a reference image stays while other fields change; a single-board computer's upward reach hides with its ribbon, GPIO and lens choices on boards without them; the colour card hides when the selection turns into holes; a Gridfinity compartment label keeps its smallest width.
+
 - **Whole-project check, fourth pass, part 5 (guide):** The guide in the other languages caught up with English and German: the IBC thread, GT2 pulleys from about 117 teeth, the spiral bevel gear, worm drives and the ratchet wheel with its directions and motor-shaft flats, separating a hole made of loose pieces, aligning faces that turn right over, dowels spread where both halves have room, the view bar moved by its arrow, and the shortcut list on one page. The History view's new paragraph no longer runs into the next one.
 
 - **Whole-project check, fourth pass, part 9 (shapes A to L):** A ratchet wheel switched over from a library gear can be made oval again; the default settings of a ratchet wheel work out the centre hole with its own tooth depth and no longer show gear fields it does not use. A hole row around the edge with corner holes keeps to its count on narrow faces, random holes on a round wall no longer leave a gap where the wall was clicked opposite, and a box frame no longer leaks a CAD body when it fails.
