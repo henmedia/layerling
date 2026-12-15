@@ -6348,6 +6348,9 @@ export function LayerlingEditor({
       } else if (amendNewest && changed && keyRunRef.current?.entry === previousNewest) {
         const newest = historyRef.current[historyIndexRef.current];
         keyRunRef.current = newest ? { ...keyRunRef.current, entry: newest } : null;
+      } else if (changed) {
+        // Any other step breaks the key run; keeping the old entry would pin its whole scene in memory.
+        keyRunRef.current = null;
       }
       if (message) {
         // Eine Bestaetigung: Etwas ist entstanden, hat sich geaendert oder ist
@@ -6481,6 +6484,7 @@ export function LayerlingEditor({
       notesRef.current = normalized;
       setNotes(normalized);
       const changed = appendHistoryEntry(editorHistoryEntry(shapesRef.current, selectedIdsRef.current, normalized, placementWorkplaneRef.current), replaceLatest);
+      if (changed) keyRunRef.current = null;
       if (message) setNotice(message);
       // Der Abgleich mit dem Projektspeicher vergleicht Koerper. Eine Notiz
       // aendert daran nichts, also muss er hier ausdruecklich laufen.
@@ -19714,6 +19718,7 @@ export function LayerlingEditor({
     historyIndexRef.current = result.index;
     // The status line's offer to take back the last step would point at another state now.
     lastHistoryChangeRef.current = null;
+    keyRunRef.current = null;
     setHistory(result.entries);
     setHistoryIndex(result.index);
     setHistoryViewIndex((current) => (current === null ? null : Math.min(historyIndexAfterDelete(current, result.removed), result.entries.length - 1)));
