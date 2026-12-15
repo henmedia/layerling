@@ -64,8 +64,12 @@ export function PlateBar({
   const [renaming, setRenaming] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const renameFinishedRef = useRef(false);
   useEffect(() => {
-    if (renaming !== null) inputRef.current?.select();
+    if (renaming !== null) {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    }
   }, [renaming]);
   // A plate removed or moved away while its name was being typed: the field closes.
   useEffect(() => {
@@ -73,10 +77,13 @@ export function PlateBar({
   }, [plates.length, renaming]);
 
   const startRename = (index: number) => {
+    renameFinishedRef.current = false;
     setDraft(plates[index]?.name ?? "");
     setRenaming(index);
   };
   const finishRename = (keep: boolean) => {
+    if (renameFinishedRef.current) return;
+    renameFinishedRef.current = true;
     if (renaming !== null && keep) onRename(renaming, draft);
     setRenaming(null);
   };

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { DEFAULT_ICON_TAG_FINISHED_WIDTH, iconWidthForFinishedWidth, MAX_ICON_TAG_FINISHED_WIDTH, MIN_ICON_TAG_FINISHED_WIDTH } from "@/lib/iconTag";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { parseMeasurementInput } from "@/lib/measurementUnits";
@@ -158,7 +159,14 @@ export function IconTagPanel({ onClose, onCreate }: {
             aria-invalid={!widthOk}
             onChange={(event) => setWidth(event.currentTarget.value)}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing) return;
               if (event.key === "Enter") void create();
+              else if (event.key === "Escape") {
+                event.preventDefault();
+                event.stopPropagation();
+                markEscapeHandled(event.nativeEvent);
+                event.currentTarget.blur();
+              }
             }}
           />
           <small>{t("iconTag.finishedWidthHint", { min: MIN_ICON_TAG_FINISHED_WIDTH, max: MAX_ICON_TAG_FINISHED_WIDTH })}</small>

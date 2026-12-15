@@ -3,7 +3,8 @@
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { numberLocale, t } from "@/lib/i18n";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_SIZES, type ThreadInsertResult, type ThreadInsertSpec } from "@/lib/threadInsert";
 import { displayToMillimeters, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput } from "@/lib/measurementUnits";
@@ -92,14 +93,28 @@ export function ThreadInsertPanel({
   const [xText, setXText] = useState("");
   const [yText, setYText] = useState("");
   useEffect(() => {
-    if ((!ready || !coordinates) && (focusedRef.current === "x" || focusedRef.current === "y")) focusedRef.current = null;
-  }, [ready, coordinates]);
+    if (busy) focusedRef.current = null;
+    else if ((!ready || !coordinates) && (focusedRef.current === "x" || focusedRef.current === "y")) focusedRef.current = null;
+  }, [busy, ready, coordinates]);
   useEffect(() => { if (focusedRef.current !== "x") setXText(coordinates ? formatCoordinate(coordinates.x) : ""); }, [coordinates?.x, ready, unit.label, unit.millimetersPerUnit]);
   useEffect(() => { if (focusedRef.current !== "y") setYText(coordinates ? formatCoordinate(coordinates.y) : ""); }, [coordinates?.y, ready, unit.label, unit.millimetersPerUnit]);
   const blurCoordinate = (axis: "x" | "y") => {
     if (focusedRef.current === axis) focusedRef.current = null;
     if (axis === "x") setXText(coordinates ? formatCoordinate(coordinates.x) : "");
     else setYText(coordinates ? formatCoordinate(coordinates.y) : "");
+  };
+  const onCoordinateKeyDown = (axis: "x" | "y", event: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      markEscapeHandled(event.nativeEvent);
+      blurCoordinate(axis);
+      event.currentTarget.blur();
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      event.currentTarget.blur();
+    }
   };
   const changeCoordinate = (axis: "x" | "y", text: string) => {
     if (axis === "x") setXText(text);
@@ -188,11 +203,11 @@ export function ThreadInsertPanel({
               <div className="shell-opening-options">
                 <label>
                   <span>X ({unit.label})</span>
-                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionX")} value={xText} disabled={busy} onFocus={() => { focusedRef.current = "x"; }} onBlur={() => blurCoordinate("x")} onChange={(event) => changeCoordinate("x", event.target.value)} />
+                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionX")} value={xText} disabled={busy} onFocus={() => { focusedRef.current = "x"; }} onBlur={() => blurCoordinate("x")} onKeyDown={(event) => onCoordinateKeyDown("x", event)} onChange={(event) => changeCoordinate("x", event.target.value)} />
                 </label>
                 <label>
                   <span>Y ({unit.label})</span>
-                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} value={yText} disabled={busy} onFocus={() => { focusedRef.current = "y"; }} onBlur={() => blurCoordinate("y")} onChange={(event) => changeCoordinate("y", event.target.value)} />
+                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} value={yText} disabled={busy} onFocus={() => { focusedRef.current = "y"; }} onBlur={() => blurCoordinate("y")} onKeyDown={(event) => onCoordinateKeyDown("y", event)} onChange={(event) => changeCoordinate("y", event.target.value)} />
                 </label>
               </div>
               <span>{t("threadInsert.positionHint")}</span>

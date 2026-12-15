@@ -101,7 +101,7 @@ function LayerSlider({
   }, [result.layers, maxArea, count]);
   const pick = (event: PointerEvent<HTMLElement>) => {
     const rect = trackRef.current?.getBoundingClientRect();
-    if (!rect) return;
+    if (!rect || rect.height <= 0) return;
     onLayer(fromY(((event.clientY - rect.top) / rect.height) * height));
   };
   const current = result.layers[layer - 1];
@@ -159,6 +159,7 @@ function LayerSlider({
         aria-label={t("layerCheck.view.chart")}
         onPointerDown={(event) => {
           const rect = event.currentTarget.getBoundingClientRect();
+          if (rect.height <= 0) return;
           onLayer(fromY(((event.clientY - rect.top) / rect.height) * height));
         }}
       >

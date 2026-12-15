@@ -186,9 +186,10 @@ function NozzleChoice({ nozzle, disabled, workspace, onChange }: { nozzle: numbe
             onChange={(event) => setDraft(event.currentTarget.value)}
             onBlur={take}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing) return;
               if (event.key === "Enter") {
                 event.preventDefault();
-                take();
+                event.currentTarget.blur();
               } else if (event.key === "Escape") {
                 event.preventDefault();
                 event.stopPropagation();

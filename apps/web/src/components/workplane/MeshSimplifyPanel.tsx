@@ -9,7 +9,7 @@ import { AlertTriangle, Check, LoaderCircle, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { numberLocale, t } from "@/lib/i18n";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
-import { modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { isNonTextControl, isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { forgetSimplifySourceOffThread, simplifyKeptSourceOffThread } from "@/lib/geometryWorker";
 import { simplifyStoppedShort, type SimplifiedMesh } from "@/lib/meshSimplify";
 import { displayShapeName } from "@/lib/shapeCatalog";
@@ -131,6 +131,8 @@ export function MeshSimplifyPanel({
   // A mesh that changed under the panel (applied, undone) starts over at half of what it has now.
   useEffect(() => {
     setTarget(clampTarget(sourceTriangles / 2));
+    setTargetDraft(null);
+    setPercentDraft(null);
     setResult(null);
     // clampTarget only depends on sourceTriangles.
   }, [positions, sourceTriangles]);
@@ -189,7 +191,7 @@ export function MeshSimplifyPanel({
     // window, which would otherwise take the body's selection away with the same key (round 24). A dialog open above
     // the panel has the key for itself, as it has every key from the editor.
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys()) return;
+      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys() || (isTypingTarget(event.target) && !isNonTextControl(event.target))) return;
       markEscapeHandled(event);
       onCancel();
     };
