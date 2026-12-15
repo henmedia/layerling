@@ -114,21 +114,26 @@ function clipAtAxis(edges: SectionEdge[]): SectionEdge[] {
  * hollow tube is two loops, the wall and the hollow.
  */
 export function torusSectionLoops(majorRadius: number, tubeRadius: number, cavityRadius: number, angleDegrees: number, tubeSteps: number): SectionEdge[][] {
-  const sweep = (Math.min(360, Math.max(1, angleDegrees)) * Math.PI) / 180;
-  const whole = angleDegrees >= 360;
+  const safeMajor = Number.isFinite(majorRadius) ? Math.max(0, majorRadius) : 10;
+  const safeTube = Number.isFinite(tubeRadius) ? Math.max(0.1, tubeRadius) : 2;
+  const safeCavity = Number.isFinite(cavityRadius) ? Math.max(0, Math.min(safeTube - 0.01, cavityRadius)) : 0;
+  const safeAngle = Number.isFinite(angleDegrees) ? angleDegrees : 360;
+  const safeSteps = Number.isFinite(tubeSteps) ? tubeSteps : 16;
+  const sweep = (Math.min(360, Math.max(1, safeAngle)) * Math.PI) / 180;
+  const whole = safeAngle >= 360;
   // Even, so the middle of the arc (the bottom) is a point of it; at least 8, so a thin sliver is still round.
-  const steps = 2 * Math.max(4, Math.ceil((Math.max(6, tubeSteps) * sweep) / (Math.PI * 4)));
+  const steps = 2 * Math.max(4, Math.ceil((Math.max(6, safeSteps) * sweep) / (Math.PI * 4)));
   // Clockwise in (r, y) from half the sweep before the bottom (-pi/2) to half the sweep after it: the gap is at the top.
   const start = -Math.PI / 2 + sweep / 2;
-  const outer = arcPoints(majorRadius, tubeRadius, start, -sweep, steps, 1);
+  const outer = arcPoints(safeMajor, safeTube, start, -sweep, steps, 1);
   const loops: SectionEdge[][] = [];
-  if (cavityRadius <= 0) {
+  if (safeCavity <= 0) {
     loops.push([...arcEdges(outer), ...(whole ? [] : [straightEdge(outer[outer.length - 1], outer[0])])]);
   } else if (whole) {
     loops.push(arcEdges(outer));
-    loops.push(arcEdges(arcPoints(majorRadius, cavityRadius, start - sweep, sweep, steps, -1)));
+    loops.push(arcEdges(arcPoints(safeMajor, safeCavity, start - sweep, sweep, steps, -1)));
   } else {
-    const inner = arcPoints(majorRadius, cavityRadius, start - sweep, sweep, steps, -1);
+    const inner = arcPoints(safeMajor, safeCavity, start - sweep, sweep, steps, -1);
     loops.push([
       ...arcEdges(outer),
       straightEdge(outer[outer.length - 1], inner[0]),
@@ -137,7 +142,7 @@ export function torusSectionLoops(majorRadius: number, tubeRadius: number, cavit
     ]);
   }
   // The loops above run clockwise in (r, y) (the hollow anticlockwise); the normals already face away from the solid.
-  return majorRadius < tubeRadius ? loops.map(clipAtAxis).filter((loop) => loop.length > 0) : loops;
+  return safeMajor < safeTube ? loops.map(clipAtAxis).filter((loop) => loop.length > 0) : loops;
 }
 
 /** A loop's corners, the side along the axis (left out of a clipped loop) closing it again. */
@@ -186,10 +191,12 @@ export function torusSectionGeometry(
   ringSides: number,
   ringAngleDegrees = 360,
 ) {
+  const safeRingAngle = Number.isFinite(ringAngleDegrees) ? ringAngleDegrees : 360;
+  const safeRingSides = Number.isFinite(ringSides) ? ringSides : 24;
   const loops = torusSectionLoops(majorRadius, tubeRadius, cavityRadius, angleDegrees, tubeSteps);
-  const ringSweep = (Math.min(360, Math.max(1, ringAngleDegrees)) * Math.PI) / 180;
-  const wholeRing = ringAngleDegrees >= 360;
-  const sides = Math.max(1, Math.ceil((Math.max(3, Math.round(ringSides)) * ringSweep) / (Math.PI * 2)));
+  const ringSweep = (Math.min(360, Math.max(1, safeRingAngle)) * Math.PI) / 180;
+  const wholeRing = safeRingAngle >= 360;
+  const sides = Math.max(1, Math.ceil((Math.max(3, Math.round(safeRingSides)) * ringSweep) / (Math.PI * 2)));
   const positions: number[] = [];
   const normals: number[] = [];
   // Twelve o'clock is -z, three o'clock +x.

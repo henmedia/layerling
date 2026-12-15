@@ -73,7 +73,9 @@ const SMALL_SPRING_WIRE_SHARE = 0.48;
  * Dort gilt deshalb der Anteil am kleineren Mass, und die untere Grenze geht mit hinunter.
  */
 export function springWireLimits(diameter: number, height: number) {
-  const across = Math.max(0.2, Math.min(diameter, height));
+  const safeD = Number.isFinite(diameter) ? diameter : 0.2;
+  const safeH = Number.isFinite(height) ? height : 0.2;
+  const across = Math.max(0.2, Math.min(safeD, safeH));
   const max = Math.max(Math.min(MIN_SPRING_WIRE, across * SMALL_SPRING_WIRE_SHARE), across * 0.4);
   return { min: Math.min(MIN_SPRING_WIRE, max), max };
 }
@@ -154,9 +156,9 @@ function triangle(builder: Builder, a: number, b: number, c: number) {
  * und danach auf `scaleX`/`scaleZ` gezogen.
  */
 export function springBuildPlan(options: SpringGeometryOptions) {
-  const width = Math.max(0.2, options.width);
-  const depth = Math.max(0.2, options.depth);
-  const height = Math.max(0.2, options.height);
+  const width = Math.max(0.2, finite(options.width, 0.2));
+  const depth = Math.max(0.2, finite(options.depth, width));
+  const height = Math.max(0.2, finite(options.height, 0.2));
   const diameter = Math.max(width, depth);
   const settings = springSettings(options, diameter, height);
   const wireRadius = settings.wire / 2;

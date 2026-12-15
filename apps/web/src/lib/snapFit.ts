@@ -141,9 +141,9 @@ function leadForRoom(room: number, undercut: number, retain: number, withCatch: 
 /** What the hook's fields make in its box (the catch's box for "Catch"): every measure within what fits. */
 export function snapFitPlan(shape: SnapFitFields): SnapFitPlan {
   const part = normalizeSnapFitPart(shape.snapFitPart);
-  const width = Math.max(0.5, shape.width);
-  const height = Math.max(1, shape.height);
-  const depth = Math.max(0.5, shape.depth ?? shape.width);
+  const width = Math.max(0.5, finite(shape.width) ? shape.width : 0.5);
+  const height = Math.max(1, finite(shape.height) ? shape.height : 1);
+  const depth = Math.max(0.5, finite(shape.depth) ? shape.depth : width);
   const askedThickness = clamp(finite(shape.snapFitThickness) ? shape.snapFitThickness : DEFAULT_SNAP_FIT_THICKNESS, MIN_SNAP_FIT_THICKNESS, MAX_SNAP_FIT_THICKNESS);
   const askedUndercut = clamp(finite(shape.snapFitUndercut) ? shape.snapFitUndercut : DEFAULT_SNAP_FIT_UNDERCUT, MIN_SNAP_FIT_UNDERCUT, MAX_SNAP_FIT_UNDERCUT);
   const askedClearance = clamp(finite(shape.snapFitClearance) ? shape.snapFitClearance : DEFAULT_SNAP_FIT_CLEARANCE, 0, 2);

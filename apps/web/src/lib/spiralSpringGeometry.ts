@@ -248,8 +248,8 @@ export function spiralSpringDimensions(shape: SpiralSpringFields = {}) {
 
 /** The band's outline (and the rings' holes) in the plate's x/z plane, filling the box exactly. */
 export function spiralSpringProfileLoops(options: SpiralSpringFields & { width: number; depth: number }): CadModifierProfileLoop[] {
-  const width = Math.max(0.2, options.width);
-  const depth = Math.max(0.2, options.depth);
+  const width = Math.max(0.2, finite(options.width, SPIRAL_SPRING_DIAMETER));
+  const depth = Math.max(0.2, finite(options.depth, width));
   const { wire, inner, turns, ends, hand } = spiralSpringSettings(options, width);
   const loops = outline(wire, inner, turns, pitchFor(width, wire, inner, turns, ends), ends);
   const box = extent(loops[0]);

@@ -2255,7 +2255,7 @@ export type ThreadGeometryOptions = ThreadShapeFields & {
  */
 export function threadBuildPlan(options: ThreadGeometryOptions) {
   const settings = threadSettings(options);
-  const height = Math.max(0.05, options.height);
+  const height = Math.max(0.05, finite(options.height, 0.05));
   const spec = threadSizeSpec(settings.diameter, settings.pitch);
   const allowance = radialAllowance(settings);
   const baseProfile = settings.profile === "custom" ? customThreadProfile(settings.pitch, settings.depth, settings.flankAngle) : threadProfileSpec(settings.profile);
@@ -2350,8 +2350,8 @@ export function threadBuildPlan(options: ThreadGeometryOptions) {
     socketDepth,
     hasSocket: driveOutline !== null,
     driveOutline,
-    scaleX: storedFrame ? 1 : Math.max(0.01, options.width) / Math.max(Number.EPSILON, natural.width),
-    scaleZ: storedFrame ? 1 : Math.max(0.01, options.depth) / Math.max(Number.EPSILON, natural.depth),
+    scaleX: storedFrame ? 1 : Math.max(0.01, finite(options.width, natural.width)) / Math.max(Number.EPSILON, natural.width),
+    scaleZ: storedFrame ? 1 : Math.max(0.01, finite(options.depth, natural.depth)) / Math.max(Number.EPSILON, natural.depth),
   };
 }
 

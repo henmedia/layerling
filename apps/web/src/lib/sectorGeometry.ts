@@ -27,6 +27,10 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
+function finiteOr(value: number | undefined, fallback: number) {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
 /** The side count, or undefined for the round piece; whole numbers from 3 to 64. */
 export function normalizeSectorSides(value?: number) {
   if (value === undefined || !Number.isFinite(value)) return undefined;
@@ -39,15 +43,17 @@ export function normalizeSectorAngle(value?: number) {
 
 /** The bore's diameter, 0 for a solid piece; it leaves at least a tenth of a millimetre of wall. */
 export function normalizeSectorInnerDiameter(value: number | undefined, diameter: number) {
-  return clamp(Number.isFinite(value) ? (value as number) : DEFAULT_SECTOR_INNER_DIAMETER, 0, Math.max(0, diameter - 0.2));
+  const safeDiameter = Math.max(0.01, finiteOr(diameter, DEFAULT_SECTOR_DIAMETER));
+  return clamp(Number.isFinite(value) ? (value as number) : DEFAULT_SECTOR_INNER_DIAMETER, 0, Math.max(0, safeDiameter - 0.2));
 }
 
 /** The largest end radius that fits: half the wall of a ring, and the two ends of a short piece must not meet. */
 export function maxSectorEndRadius(diameter: number, innerDiameter: number, angle: number, sides?: number) {
+  const safeDiameter = Math.max(0.01, finiteOr(diameter, DEFAULT_SECTOR_DIAMETER));
   const polygonSides = normalizeSectorSides(sides);
-  if (polygonSides !== undefined) return polygonSectorEndRadiusLimit(diameter, innerDiameter, angle, polygonSides);
-  const outer = Math.max(0.01, diameter / 2);
-  const inner = Math.max(0, normalizeSectorInnerDiameter(innerDiameter, diameter) / 2);
+  if (polygonSides !== undefined) return polygonSectorEndRadiusLimit(safeDiameter, innerDiameter, angle, polygonSides);
+  const outer = Math.max(0.01, safeDiameter / 2);
+  const inner = Math.max(0, normalizeSectorInnerDiameter(innerDiameter, safeDiameter) / 2);
   const sweep = normalizeSectorAngle(angle);
   if (sweep >= MAX_SECTOR_ANGLE) return 0;
   const half = Math.sin(THREE.MathUtils.degToRad(Math.min(sweep, 180)) / 2);
@@ -62,7 +68,7 @@ export function normalizeSectorEndRadius(value: number | undefined, diameter: nu
 }
 
 export function sectorSettings(shape: Pick<WorkplaneShape, "width" | "sectorAngle" | "sectorInnerDiameter" | "sectorEndRadius" | "sides">) {
-  const diameter = Math.max(0.01, shape.width);
+  const diameter = Math.max(0.01, finiteOr(shape.width, DEFAULT_SECTOR_DIAMETER));
   const angle = normalizeSectorAngle(shape.sectorAngle);
   const innerDiameter = normalizeSectorInnerDiameter(shape.sectorInnerDiameter, diameter);
   const sides = normalizeSectorSides(shape.sides);
@@ -112,10 +118,11 @@ function pushPoints(target: Point2D[], points: Point2D[]) {
  * `hole` for a full ring. A piece cut back has no hole; its bore is part of the outline.
  */
 export function buildSectorOutline(diameter: number, innerDiameter: number, angle: number, endRadius: number, sides?: number): { outer: Point2D[]; hole: Point2D[] | null } {
+  const safeDiameter = Math.max(0.01, finiteOr(diameter, DEFAULT_SECTOR_DIAMETER));
   const polygonSides = normalizeSectorSides(sides);
-  if (polygonSides !== undefined) return buildPolygonSectorOutline(diameter, innerDiameter, angle, endRadius, polygonSides);
-  const outerR = Math.max(0.005, diameter / 2);
-  const innerD = normalizeSectorInnerDiameter(innerDiameter, diameter);
+  if (polygonSides !== undefined) return buildPolygonSectorOutline(safeDiameter, innerDiameter, angle, endRadius, polygonSides);
+  const outerR = Math.max(0.005, safeDiameter / 2);
+  const innerD = normalizeSectorInnerDiameter(innerDiameter, safeDiameter);
   const innerR = innerD / 2;
   const sweepDeg = normalizeSectorAngle(angle);
   if (sweepDeg >= MAX_SECTOR_ANGLE) {
@@ -304,9 +311,9 @@ export type SectorGeometryOptions = {
 
 /** A closed, watertight body: the outline (with its hole, for a full ring) raised by the height. */
 export function createSectorGeometry({ width, depth, height, sectorAngle, sectorInnerDiameter, sectorEndRadius, sides }: SectorGeometryOptions): THREE.BufferGeometry {
-  const diameter = Math.max(0.01, width);
-  const scaleY = Math.max(0.01, depth) / diameter;
-  const safeHeight = Math.max(0.01, height);
+  const diameter = Math.max(0.01, finiteOr(width, DEFAULT_SECTOR_DIAMETER));
+  const scaleY = Math.max(0.01, finiteOr(depth, diameter)) / diameter;
+  const safeHeight = Math.max(0.01, finiteOr(height, DEFAULT_SECTOR_HEIGHT));
   const { outer, hole } = buildSectorOutline(diameter, sectorInnerDiameter ?? 0, sectorAngle ?? DEFAULT_SECTOR_ANGLE, sectorEndRadius ?? 0, sides);
   const loops = [outer, ...(hole ? [hole] : [])].map((loop) => loop.map((p) => ({ x: p.x, y: p.y * scaleY })));
   return extrudeOutlineGeometry(loops, safeHeight);

@@ -25,6 +25,10 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
+function finiteOr(value: number | undefined, fallback: number) {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
 export function normalizeStarQuality(value?: number) {
   return clamp(Math.round(Number.isFinite(value) ? (value as number) : DEFAULT_STAR_QUALITY), MIN_STAR_QUALITY, MAX_STAR_QUALITY);
 }
@@ -47,7 +51,7 @@ function cornerAngles(pPrev: Point2D, pCurr: Point2D, pNext: Point2D) {
 
 export function starMaxFilletRadii(outerSize: number, innerSize: number, points: number) {
   const N = normalizeStarPoints(points);
-  const safeOuter = Math.max(0.01, outerSize);
+  const safeOuter = Math.max(0.01, finiteOr(outerSize, DEFAULT_STAR_OUTER_SIZE));
   const safeInner = normalizeStarInnerSize(innerSize, safeOuter);
   const Ro = safeOuter / 2;
   const Ri = safeInner / 2;
@@ -121,7 +125,9 @@ export const normalizeStarFillet = normalizeStarOuterFillet;
 
 export function starSettings(shape: Pick<WorkplaneShape, "width" | "depth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality">) {
   // The larger side, as createStarGeometry draws it.
-  const outerSize = Math.max(0.01, Math.max(shape.width, shape.depth));
+  const safeW = Math.max(0.01, finiteOr(shape.width, DEFAULT_STAR_OUTER_SIZE));
+  const safeD = Math.max(0.01, finiteOr(shape.depth, safeW));
+  const outerSize = Math.max(safeW, safeD);
   const points = normalizeStarPoints(shape.starPoints);
   const innerSize = normalizeStarInnerSize(shape.starInnerSize, outerSize);
   return {
@@ -165,8 +171,10 @@ export function buildStarContourPoints(
   segmentsPerFillet = DEFAULT_STAR_QUALITY,
 ): Point2D[] {
   const N = normalizeStarPoints(points);
-  const Ro = Math.max(0.01, outerSize / 2);
-  const Ri = Math.max(0.005, Math.min(Ro - 0.05, innerSize / 2));
+  const safeOuter = Math.max(0.01, finiteOr(outerSize, DEFAULT_STAR_OUTER_SIZE));
+  const safeInner = normalizeStarInnerSize(innerSize, safeOuter);
+  const Ro = Math.max(0.01, safeOuter / 2);
+  const Ri = Math.max(0.005, Math.min(Ro - 0.05, safeInner / 2));
   const totalVertices = N * 2;
 
   // 1. Unverrundete Eckpunkte (abwechselnd Aussen- und Innenspitzen)
@@ -274,9 +282,9 @@ export function createStarGeometry({
   starInnerFillet,
   starQuality,
 }: StarGeometryOptions): THREE.BufferGeometry {
-  const safeWidth = Math.max(0.01, width);
-  const safeDepth = Math.max(0.01, depth);
-  const safeHeight = Math.max(0.01, height);
+  const safeWidth = Math.max(0.01, finiteOr(width, DEFAULT_STAR_OUTER_SIZE));
+  const safeDepth = Math.max(0.01, finiteOr(depth, safeWidth));
+  const safeHeight = Math.max(0.01, finiteOr(height, DEFAULT_STAR_HEIGHT));
   const outerSize = Math.max(safeWidth, safeDepth);
 
   const points = normalizeStarPoints(starPoints);

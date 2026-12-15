@@ -170,9 +170,9 @@ export function ribOvalFootStretch(thickness: number, footWidth: number) {
 export function ribSize(shape: RibFields) {
   const style = normalizeRibStyle(shape.ribStyle);
   const top = normalizeRibTop(shape.ribTop);
-  const width = Math.max(0.2, shape.width);
-  const height = Math.max(0.2, shape.height);
-  const depth = Math.max(0.2, shape.depth ?? shape.width);
+  const width = Math.max(0.2, finite(shape.width) ? shape.width : 0.2);
+  const height = Math.max(0.2, finite(shape.height) ? shape.height : 0.2);
+  const depth = Math.max(0.2, finite(shape.depth) ? shape.depth : width);
   if (shape.ribFoot !== true) return { style, top, width, height, thickness: depth, foot: null };
   const thickness = clamp(finite(shape.ribThickness) ? shape.ribThickness : depth / RIB_FOOT_WIDTH_FACTOR, 0.2, Math.max(0.2, depth - 2 * MIN_RIB_FOOT_OVERHANG));
   const footThickness = clamp(finite(shape.ribFootThickness) ? shape.ribFootThickness : DEFAULT_RIB_FOOT_THICKNESS, MIN_RIB_FOOT_THICKNESS, height / 2);

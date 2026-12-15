@@ -21,6 +21,10 @@ export type SlotGeometryOptions = {
 type Point2D = { x: number; y: number };
 
 
+function finiteOr(value: number | undefined, fallback: number) {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
 export function normalizeSlotEndRatio(value: number | undefined) {
   return Number.isFinite(value) ? Math.min(1, Math.max(MIN_SLOT_END_RATIO, value as number)) : 1;
 }
@@ -34,11 +38,13 @@ export function normalizeSlotEndRatio(value: number | undefined) {
  * 2 pi - angle. Null for the plain capsule.
  */
 export function taperedSlotOutline(width: number, depth: number, ratio: number | undefined) {
+  const safeW = Math.max(0.01, finiteOr(width, DEFAULT_SLOT_WIDTH));
+  const safeD = Math.max(0.01, finiteOr(depth, DEFAULT_SLOT_DEPTH));
   const share = normalizeSlotEndRatio(ratio);
   if (share > 1 - 1e-6) return null;
-  const alongX = width >= depth;
-  const length = Math.max(0.01, alongX ? width : depth);
-  const R = Math.max(0.005, (alongX ? depth : width) / 2);
+  const alongX = safeW >= safeD;
+  const length = Math.max(0.01, alongX ? safeW : safeD);
+  const R = Math.max(0.005, (alongX ? safeD : safeW) / 2);
   if (length - 2 * R <= 1e-6) return null;
   let r = R * share;
   // The circles must not overlap so far that the small one sits inside: keep the centres apart.
@@ -81,8 +87,8 @@ export function buildSlotContourPoints(
   sides?: number,
   slotEndRatio?: number,
 ): Point2D[] {
-  const safeW = Math.max(0.01, width);
-  const safeD = Math.max(0.01, depth);
+  const safeW = Math.max(0.01, finiteOr(width, DEFAULT_SLOT_WIDTH));
+  const safeD = Math.max(0.01, finiteOr(depth, DEFAULT_SLOT_DEPTH));
   const minDim = Math.min(safeW, safeD);
   const effectiveSides = roundSideCount(sides, minDim, minDim);
   const arcSteps = Math.max(4, Math.round(effectiveSides / 2));
@@ -162,9 +168,9 @@ export function createSlotGeometry({
   sides,
   slotEndRatio,
 }: SlotGeometryOptions): THREE.BufferGeometry {
-  const safeWidth = Math.max(0.01, width);
-  const safeDepth = Math.max(0.01, depth);
-  const safeHeight = Math.max(0.01, height);
+  const safeWidth = Math.max(0.01, finiteOr(width, DEFAULT_SLOT_WIDTH));
+  const safeDepth = Math.max(0.01, finiteOr(depth, DEFAULT_SLOT_DEPTH));
+  const safeHeight = Math.max(0.01, finiteOr(height, DEFAULT_SLOT_HEIGHT));
 
   const minDim = Math.min(safeWidth, safeDepth);
   const effectiveSides = roundSideCount(sides, minDim, minDim);

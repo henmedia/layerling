@@ -143,9 +143,11 @@ const finite = (value: unknown): value is number => typeof value === "number" &&
 export function screwBossPlan(shape: ScrewBossFields): ScrewBossPlan {
   const fastener = normalizeScrewBossFastener(shape.screwBossFastener);
   const size = screwBossSize(fastener === "custom" ? "insert" : fastener, shape.screwBossSize);
-  const height = Math.max(0.5, shape.height);
+  const height = Math.max(0.5, finite(shape.height) ? shape.height : 0.5);
   const minOuter = 2 * (MIN_HOLE / 2 + MIN_WALL);
-  const footprint = Math.max(minOuter, Math.min(shape.width, shape.depth ?? shape.width));
+  const safeW = finite(shape.width) ? shape.width : minOuter;
+  const safeD = finite(shape.depth) ? shape.depth : safeW;
+  const footprint = Math.max(minOuter, Math.min(safeW, safeD));
   const outer = clamp(finite(shape.screwBossDiameter) ? shape.screwBossDiameter : Math.min(size.outer, footprint), minOuter, footprint);
   const radius = outer / 2;
   const holeRadius = clamp((finite(shape.screwBossHole) ? shape.screwBossHole : size.hole) / 2, MIN_HOLE / 2, radius - MIN_WALL);

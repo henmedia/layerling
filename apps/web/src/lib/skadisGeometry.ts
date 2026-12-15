@@ -261,12 +261,12 @@ export function skadisFillets(shape: SkadisBodyOptions): SkadisFillet[] {
  * holder in front of it (reach 0 for the standard style).
  */
 function skadisHookPlan(shape: SkadisBodyOptions) {
-  const width = Math.max(MIN_SKADIS_WIDTH, shape.width);
-  const height = Math.max(MIN_SKADIS_HEIGHT, shape.height);
+  const width = Math.max(MIN_SKADIS_WIDTH, Number.isFinite(shape.width) ? shape.width : MIN_SKADIS_WIDTH);
+  const height = Math.max(MIN_SKADIS_HEIGHT, Number.isFinite(shape.height) ? shape.height : MIN_SKADIS_HEIGHT);
   const gap = normalizeSkadisClearance(shape.skadisClearance);
   const style = normalizeSkadisHookStyle(shape.skadisHookStyle);
   const reach = skadisArmReach({ skadisHookStyle: style, skadisArm: shape.skadisArm });
-  const plate = skadisPlateThickness(shape.depth ?? DEFAULT_SKADIS_PLATE, gap, reach);
+  const plate = skadisPlateThickness(Number.isFinite(shape.depth) ? shape.depth! : DEFAULT_SKADIS_PLATE, gap, reach);
   const depth = plate + skadisHookDepth(gap) + reach;
   const front = depth / 2 - reach;
   return { width, height, gap, plate, depth, front, plateBack: front - plate, style, reach };
