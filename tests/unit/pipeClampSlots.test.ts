@@ -57,6 +57,14 @@ describe("pipe clamp flexible slots: the plan", () => {
     expect(pipeClampPlan({ ...SLOTTED, pipeClampSlotWidth: Number.NaN }).slots!.width).toBe(1.5);
   });
 
+  it("builds slots at exactly the wall its hint asks for, even where the rounding is on the edge (Antigravity round 2)", () => {
+    for (const [diameter, width, wall] of [[4, 1.4, 1.7], [5.5, 1.6, 1.7], [13.2, 4.8, 2], [28.9, 6, 1.9]] as const) {
+      const fields = { pipeClampDiameter: diameter, pipeClampPlay: 0, pipeClampSlots: true, pipeClampSlotWidth: width };
+      expect(pipeClampPlan({ ...fields, pipeClampWall: wall }).slotMinWall).toBeLessThanOrEqual(wall + 1e-9);
+      expect(pipeClampPlan({ ...fields, pipeClampWall: wall }).slots, `d ${diameter}`).not.toBeNull();
+    }
+  });
+
   it("is off for a wall too thin for an outer band and for a clamp for two pipes", () => {
     expect(pipeClampPlan({ ...SLOTTED, pipeClampWall: 1.2 }).slots).toBeNull();
     expect(pipeClampPlan({ ...SLOTTED, pipeClampWall: 1.7 }).slots).not.toBeNull();

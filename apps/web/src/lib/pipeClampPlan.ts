@@ -357,11 +357,11 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
   const slotDepthLimit = Math.min(MAX_PIPE_CLAMP_SLOT_DEPTH, Math.sqrt(Math.max(0, (rOut - PIPE_CLAMP_SLOT_MIN_BAND) ** 2 - (slotWidth / 2) ** 2)) - rIn);
   // The thinnest wall that takes the shallowest slot of this width, rounded up to a tenth of a millimetre.
   const slotMinWall = Math.ceil((cornerReach(MIN_PIPE_CLAMP_SLOT_DEPTH) - rIn + PIPE_CLAMP_SLOT_MIN_BAND) * 10 - 1e-9) / 10;
-  const slots = normalizePipeClampSlots(fields.pipeClampSlots) && !double && slotDepthLimit >= MIN_PIPE_CLAMP_SLOT_DEPTH && slotWidth >= MIN_PIPE_CLAMP_SLOT_WIDTH
+  const slots = normalizePipeClampSlots(fields.pipeClampSlots) && !double && slotDepthLimit >= MIN_PIPE_CLAMP_SLOT_DEPTH - 1e-9 && slotWidth >= MIN_PIPE_CLAMP_SLOT_WIDTH
     ? {
         width: slotWidth,
         pitch: Math.max(normalizePipeClampSlotPitch(fields.pipeClampSlotPitch), slotWidth + PIPE_CLAMP_SLOT_MIN_FINGER),
-        depth: Math.min(normalizePipeClampSlotDepth(fields.pipeClampSlotDepth), slotDepthLimit),
+        depth: Math.max(MIN_PIPE_CLAMP_SLOT_DEPTH, Math.min(normalizePipeClampSlotDepth(fields.pipeClampSlotDepth), slotDepthLimit)),
       }
     : null;
 
