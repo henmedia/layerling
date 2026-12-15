@@ -7187,7 +7187,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "split.lipTooSmallOne": "Én snittflate mangler åpning eller har for tynn vegg for en leppe.",
   "split.lipTooSmallMany": "{count} snittflater mangler åpning eller har for tynn vegg for en leppe.",
   "split.lipTooThin": "{count} stk. utelatt der veggen blir for raskt smal bak snittflaten, eller halvdelen er for kort for et spor.",
-  "split.connectors.dovetailHint": "En fjær som vider seg ut som en svalehale, går tvers over snittflaten på halvdelen med minus i navnet, og den andre halvdelen får det tilsvarende sporet. Skyv halvdelene sammen fra siden; da kan de ikke trekkes fra hverandre.",
+  "split.connectors.dovetailHint": "En fjær som vider seg ut som en svalehale, går tvers over snittflaten på halvdelen med minus i navnet, og den andre halvdelen får det tilsvarende sporet. Skyv halvdelene sammen fra siden; da kan de ikke trekkes fra hverandre. Har minus-halvdelen mer plass til sporene, bytter halvdelene roller.",
   "split.connectors.magnets": "Magneter",
   "split.connectors.magnetsHint": "En lomme for en rund magnet i hver halvdel, rett overfor hverandre, med en smalere limbrønn under: halvdelene holder sammen og kan likevel tas fra hverandre.",
   "split.connectorCount": "Per snittflate (0 = automatisk)",

@@ -7212,7 +7212,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "split.lipTooSmallOne": "Eén snijvlak heeft geen opening of een te dunne wand voor een mof.",
   "split.lipTooSmallMany": "{count} snijvlakken hebben geen opening of een te dunne wand voor een mof.",
   "split.lipTooThin": "{count} weggelaten waar de wand achter het snijvlak te snel dun wordt of de helft te kort is voor een uitsparing.",
-  "split.connectors.dovetailHint": "Een richel die breder wordt als een zwaluwstaart loopt over het snijvlak van de helft met een min in de naam, en de andere helft krijgt de bijpassende groef. Schuif de helften van opzij in elkaar; dan kunnen ze niet meer uit elkaar.",
+  "split.connectors.dovetailHint": "Een richel die breder wordt als een zwaluwstaart loopt over het snijvlak van de helft met een min in de naam, en de andere helft krijgt de bijpassende groef. Schuif de helften van opzij in elkaar; dan kunnen ze niet meer uit elkaar. Heeft de min-helft meer ruimte voor de groeven, dan wisselen de helften van rol.",
   "split.connectors.magnets": "Magneten",
   "split.connectors.magnetsHint": "In elke helft een kamer voor een ronde magneet, recht tegenover elkaar, met een smaller lijmputje eronder: de helften houden samen en gaan toch weer uit elkaar.",
   "split.connectorCount": "Per snijvlak (0 = automatisch)",

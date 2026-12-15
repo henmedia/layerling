@@ -7187,7 +7187,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "split.lipTooSmallOne": "Satu permukaan potongan tiada bukaan atau dindingnya terlalu nipis untuk bibir.",
   "split.lipTooSmallMany": "{count} permukaan potongan tiada bukaan atau dindingnya terlalu nipis untuk bibir.",
   "split.lipTooThin": "{count} tidak dimasukkan kerana dinding menipis terlalu cepat di belakang permukaan potongan atau separuh bahagian terlalu pendek untuk lekukan.",
-  "split.connectors.dovetailHint": "Alur lidah yang melebar seperti dovetail merentasi permukaan potongan pada bahagian bertanda minus, manakala bahagian satu lagi mempunyai alurnya. Gelongsorkan kedua-dua bahagian dari sisi untuk mencantumkannya; selepas itu, ia tidak dapat ditarik berpisah.",
+  "split.connectors.dovetailHint": "Alur lidah yang melebar seperti dovetail merentasi permukaan potongan pada bahagian bertanda minus, manakala bahagian satu lagi mempunyai alurnya. Gelongsorkan kedua-dua bahagian dari sisi untuk mencantumkannya; selepas itu, ia tidak dapat ditarik berpisah. Jika separuh bertanda tolak ada lebih ruang untuk alur, kedua-dua separuh bertukar peranan.",
   "split.connectors.magnets": "Magnet",
   "split.connectors.magnetsHint": "Setiap bahagian mempunyai ruang untuk magnet bulat yang saling berhadapan, dengan ruang gam yang lebih sempit di bawahnya. Bahagian akan bercantum tetapi masih boleh dipisahkan.",
   "split.connectorCount": "Pada setiap permukaan potongan (0 = automatik)",

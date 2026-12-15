@@ -6885,7 +6885,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "split.lipTooSmallOne": "Én snitflade har ingen åbning eller for tynd en væg til en muffe.",
   "split.lipTooSmallMany": "{count} snitflader har ingen åbning eller for tynd en væg til en muffe.",
   "split.lipTooThin": "{count} udeladt, hvor væggen bag snitfladen bliver for hurtigt smal, eller halvdelen er for kort til en udsparing.",
-  "split.connectors.dovetailHint": "En liste, der bliver bredere som en svalehale, løber hen over snitfladen på halvdelen med minus i navnet, og den anden halvdel får den passende not. Skub halvdelene ind i hinanden fra siden; så kan de ikke trækkes fra hinanden.",
+  "split.connectors.dovetailHint": "En liste, der bliver bredere som en svalehale, løber hen over snitfladen på halvdelen med minus i navnet, og den anden halvdel får den passende not. Skub halvdelene ind i hinanden fra siden; så kan de ikke trækkes fra hinanden. Har minus-halvdelen mere plads til notene, bytter halvdelene roller.",
   "split.connectors.magnets": "Magneter",
   "split.connectors.magnetsHint": "En lomme til en rund magnet i hver halvdel, lige over for hinanden, med en smallere limbrønd under: halvdelene holder sammen og kan stadig skilles ad.",
   "split.connectorCount": "Pr. snitflade (0 = automatisk)",

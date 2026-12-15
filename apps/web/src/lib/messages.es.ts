@@ -7291,7 +7291,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "split.lipTooSmallOne": "Una cara de corte no tiene abertura o su pared es demasiado fina para un encaje.",
   "split.lipTooSmallMany": "{count} caras de corte no tienen abertura o su pared es demasiado fina para un encaje.",
   "split.lipTooThin": "{count} omitidos donde la pared se estrecha demasiado rápido detrás de la cara de corte o la mitad es demasiado corta para el rebaje.",
-  "split.connectors.dovetailHint": "Una lengüeta que se ensancha como una cola de milano recorre la cara de corte de la mitad con un menos en el nombre, y la otra mitad recibe su ranura. Desliza las mitades una dentro de otra desde el lado; así ya no se pueden separar.",
+  "split.connectors.dovetailHint": "Una lengüeta que se ensancha como una cola de milano recorre la cara de corte de la mitad con un menos en el nombre, y la otra mitad recibe su ranura. Desliza las mitades una dentro de otra desde el lado; así ya no se pueden separar. Si la mitad con el menos tiene más sitio para las ranuras, las mitades intercambian sus papeles.",
   "split.connectors.magnets": "Imanes",
   "split.connectors.magnetsHint": "Un alojamiento para un imán redondo en cada mitad, uno frente al otro, con un pozo de pegamento más estrecho debajo: las mitades se sujetan y aun así se separan.",
   "split.connectorCount": "Por cara de corte (0 = automático)",

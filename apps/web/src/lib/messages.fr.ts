@@ -7190,7 +7190,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "split.lipTooSmallOne": "Une face de coupe n'a pas d'ouverture ou sa paroi est trop fine pour un emboîtement.",
   "split.lipTooSmallMany": "{count} faces de coupe n'ont pas d'ouverture ou leur paroi est trop fine pour un emboîtement.",
   "split.lipTooThin": "{count} omis là où la paroi se rétrécit trop vite derrière la face de coupe ou la moitié est trop courte pour le logement.",
-  "split.connectors.dovetailHint": "Une languette qui s'élargit en queue d'aronde traverse la face de coupe sur la moitié dont le nom porte un moins, et l'autre moitié reçoit sa rainure. Faites glisser les moitiés l'une dans l'autre par le côté : elles ne peuvent alors plus s'écarter.",
+  "split.connectors.dovetailHint": "Une languette qui s'élargit en queue d'aronde traverse la face de coupe sur la moitié dont le nom porte un moins, et l'autre moitié reçoit sa rainure. Faites glisser les moitiés l'une dans l'autre par le côté : elles ne peuvent alors plus s'écarter. Si la moitié marquée d’un moins a plus de place pour les rainures, les moitiés échangent leurs rôles.",
   "split.connectors.magnets": "Aimants",
   "split.connectors.magnetsHint": "Un logement pour un aimant rond dans chaque moitié, face à face, avec un puits de colle plus étroit dessous : les moitiés tiennent ensemble et se séparent encore.",
   "split.connectorCount": "Par face de coupe (0 = automatique)",

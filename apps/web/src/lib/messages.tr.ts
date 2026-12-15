@@ -7187,7 +7187,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "split.lipTooSmallOne": "Bir kesim yüzeyinde açıklık yok veya geçme kenar için duvar çok ince.",
   "split.lipTooSmallMany": "{count} kesim yüzeyinde açıklık yok veya geçme kenar için duvar çok ince.",
   "split.lipTooThin": "Kesim yüzeyinin arkasında duvarın çok hızlı daraldığı veya yarımın girinti için fazla kısa kaldığı yerlerde {count} adet atlandı.",
-  "split.connectors.dovetailHint": "Eksi (-) ile adlandırılan yarımdaki kesim yüzeyi boyunca kırlangıç kuyruğu gibi genişleyen bir dil uzanır, diğer yarımda ise bunun kanalı açılır. Yarımları yandan kaydırarak birleştirin; böylece çekilerek birbirinden ayrılmazlar.",
+  "split.connectors.dovetailHint": "Eksi (-) ile adlandırılan yarımdaki kesim yüzeyi boyunca kırlangıç kuyruğu gibi genişleyen bir dil uzanır, diğer yarımda ise bunun kanalı açılır. Yarımları yandan kaydırarak birleştirin; böylece çekilerek birbirinden ayrılmazlar. Eksi yarıda oluklar için daha çok yer varsa yarılar rollerini değiştirir.",
   "split.connectors.magnets": "Mıknatıslar",
   "split.connectors.magnetsHint": "Her iki yarımda karşılıklı duran yuvarlak mıknatıs yuvası ve altında daha dar bir yapıştırıcı çukuru: yarımlar birbirini tutar ama yine de ayrılabilir.",
   "split.connectorCount": "Kesim yüzeyi başına (0 = otomatik)",

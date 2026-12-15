@@ -7338,7 +7338,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.lipTooSmallOne": "Jedna powierzchnia cięcia nie ma otworu albo ma za cienką ściankę na kielich.",
   "split.lipTooSmallMany": "Powierzchnie cięcia bez otworu albo ze zbyt cienką ścianką na kielich: {count}.",
   "split.lipTooThin": "Pominięte tam, gdzie ścianka za powierzchnią cięcia zwęża się zbyt szybko lub połowa jest za krótka na gniazdo: {count}.",
-  "split.connectors.dovetailHint": "Listwa rozszerzająca się jak jaskółczy ogon biegnie w poprzek powierzchni cięcia połówki z minusem w nazwie, a druga połówka dostaje pasujący rowek. Wsuń połówki jedna w drugą z boku; wtedy nie da się ich już rozdzielić.",
+  "split.connectors.dovetailHint": "Listwa rozszerzająca się jak jaskółczy ogon biegnie w poprzek powierzchni cięcia połówki z minusem w nazwie, a druga połówka dostaje pasujący rowek. Wsuń połówki jedna w drugą z boku; wtedy nie da się ich już rozdzielić. Jeśli połowa z minusem ma więcej miejsca na rowki, połowy zamieniają się rolami.",
   "split.connectors.magnets": "Magnesy",
   "split.connectors.magnetsHint": "W każdej połowie gniazdo na okrągły magnes, naprzeciw siebie, z węższym wgłębieniem na klej pod spodem: połowy trzymają się razem, a mimo to dają się rozłączyć.",
   "split.connectorCount": "Na powierzchnię (0 = automatycznie)",

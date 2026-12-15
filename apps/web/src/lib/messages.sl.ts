@@ -5712,7 +5712,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.lipTooSmallOne": "Ena ploskev reza nima odprtine ali ima za spoj pretanko steno.",
   "split.lipTooSmallMany": "Ploskve reza brez odprtine ali s pretanko steno za spoj: {count}.",
   "split.lipTooThin": "Izpuščeni, kjer se stena za ploskvijo reza prehitro zoži ali je polovica prekratka za utor: {count}.",
-  "split.connectors.dovetailHint": "Letev, ki se širi kot lastovičji rep, teče čez ploskev reza na polovici z minusom v imenu, druga polovica pa dobi ustrezen utor. Polovici potisni eno v drugo s strani; potem ju ni več mogoče razdvojiti.",
+  "split.connectors.dovetailHint": "Letev, ki se širi kot lastovičji rep, teče čez ploskev reza na polovici z minusom v imenu, druga polovica pa dobi ustrezen utor. Polovici potisni eno v drugo s strani; potem ju ni več mogoče razdvojiti. Če ima polovica z minusom več prostora za utore, polovici zamenjata vlogi.",
   "split.connectors.magnets": "Magneti",
   "split.connectors.magnetsHint": "V vsaki polovici ležišče za okrogel magnet, nasproti drugo drugemu, z ožjo jamico za lepilo pod njim: polovici držita skupaj in se vseeno razstavita.",
   "split.connectorCount": "Na ploskev reza (0 = samodejno)",

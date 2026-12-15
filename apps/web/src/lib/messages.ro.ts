@@ -7248,7 +7248,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.lipTooSmallOne": "O față de tăiere nu are deschidere sau are un perete prea subțire pentru o buză.",
   "split.lipTooSmallMany": "{count} fețe de tăiere nu au deschidere sau au un perete prea subțire pentru o buză.",
   "split.lipTooThin": "{count} omiși acolo unde peretele se subțiază prea repede în spatele feței de tăiere sau jumătatea este prea scurtă pentru locaș.",
-  "split.connectors.dovetailHint": "O limbă care se lărgește ca o coadă de rândunică trece peste fața de tăiere pe jumătatea numită cu minus, iar cealaltă jumătate primește canalul ei. Glisează jumătățile una în alta dintr-o parte; apoi nu se mai pot desprinde.",
+  "split.connectors.dovetailHint": "O limbă care se lărgește ca o coadă de rândunică trece peste fața de tăiere pe jumătatea numită cu minus, iar cealaltă jumătate primește canalul ei. Glisează jumătățile una în alta dintr-o parte; apoi nu se mai pot desprinde. Dacă jumătatea cu minus are mai mult loc pentru șanțuri, jumătățile își schimbă rolurile.",
   "split.connectors.magnets": "Magneți",
   "split.connectors.magnetsHint": "Un loc pentru un magnet rotund în fiecare jumătate, față în față, cu un puț de lipire mai îngust dedesubt: jumătățile se țin împreună și totuși se pot desface.",
   "split.connectorCount": "Pe fiecare față de tăiere (0 = automat)",

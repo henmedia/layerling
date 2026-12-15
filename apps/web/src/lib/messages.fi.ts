@@ -7187,7 +7187,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "split.lipTooSmallOne": "Yhdessä leikkauspinnassa ei ole aukkoa tai sen seinämä on liian ohut huullokselle.",
   "split.lipTooSmallMany": "{count} leikkauspinnassa ei ole aukkoa tai niiden seinämä on liian ohut huullokselle.",
   "split.lipTooThin": "Jätetty pois ({count} kpl) kohdista, joissa seinämä kapenee liian nopeasti leikkauspinnan takana tai puolisko on liian lyhyt syvennykselle.",
-  "split.connectors.dovetailHint": "Lastanpään tavoin levenevä kieleke kulkee miinuksella nimetyn puoliskon leikkauspinnan poikki, ja toiseen puoliskoon tulee sitä vastaava ura. Liu’uta puoliskot yhteen sivulta; silloin ne eivät pääse vetäytymään erilleen.",
+  "split.connectors.dovetailHint": "Lastanpään tavoin levenevä kieleke kulkee miinuksella nimetyn puoliskon leikkauspinnan poikki, ja toiseen puoliskoon tulee sitä vastaava ura. Liu’uta puoliskot yhteen sivulta; silloin ne eivät pääse vetäytymään erilleen. Jos miinuspuoliskossa on enemmän tilaa urille, puoliskot vaihtavat osia.",
   "split.connectors.magnets": "Magneetit",
   "split.connectors.magnetsHint": "Tasku pyöreälle magneetille kumpaankin puoliskoon vastakkain sekä kapeampi liimasyvennys alle: puoliskot pysyvät yhdessä ja irtoavat silti toisistaan.",
   "split.connectorCount": "Leikkauspintaa kohden (0 = automaattinen)",
