@@ -4,6 +4,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { BookOpen, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useModalDialog } from "@/lib/useModalDialog";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { isSaveShortcut } from "@/lib/keyPressed";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { guideHref, type GuideChapter } from "@/lib/guideLinks";
@@ -149,8 +150,10 @@ export function GuideModal({ onClose, sharedStore = false, sketchMode = false }:
         // Saving stays with the editor; stopped here, the browser would offer to save the web page.
         if (isSaveShortcut(event)) return;
         event.stopPropagation();
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && !event.nativeEvent.isComposing) {
           event.preventDefault();
+          event.nativeEvent.stopPropagation();
+          markEscapeHandled(event.nativeEvent);
           onClose();
         }
       }}

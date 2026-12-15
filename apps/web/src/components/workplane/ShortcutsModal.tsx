@@ -3,6 +3,7 @@
 import { Plus, Printer, Search, X } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useModalDialog } from "@/lib/useModalDialog";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { isSaveShortcut } from "@/lib/keyPressed";
 import { createPortal } from "react-dom";
 import { useMovablePanel } from "@/lib/useMovablePanel";
@@ -571,9 +572,12 @@ function CustomKeysSection({ query }: { query: string }) {
               aria-label={t("customKeys.find")}
               onChange={(event) => setFind(event.target.value)}
               onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing) return;
                 if (event.key === "Escape") {
                   event.stopPropagation();
+                  event.nativeEvent.stopPropagation();
                   event.preventDefault();
+                  markEscapeHandled(event.nativeEvent);
                   setStep({ kind: "idle" });
                 } else if (event.key === "Enter" && found[0]) {
                   event.preventDefault();
@@ -744,8 +748,10 @@ export function ShortcutsModal({ sketchMode, onClose }: { sketchMode: boolean; o
         // Saving stays with the editor; stopped here, the browser would offer to save the web page.
         if (isSaveShortcut(event)) return;
         event.stopPropagation();
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && !event.nativeEvent.isComposing) {
           event.preventDefault();
+          event.nativeEvent.stopPropagation();
+          markEscapeHandled(event.nativeEvent);
           onClose();
         }
       }}

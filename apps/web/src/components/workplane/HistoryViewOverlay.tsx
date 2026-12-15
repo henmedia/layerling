@@ -271,16 +271,18 @@ export function HistoryViewOverlay({
           if (confirmingSteps) setConfirmingSteps(null);
           else if (confirmingDelete) setConfirmingDelete(false);
           else onClose();
-        } else if (!event.ctrlKey && !event.metaKey && !event.altKey && historyKeyTarget(event.key, index, max, liveIndex) !== null) {
+        } else if (!(event.target instanceof HTMLSelectElement) && !event.ctrlKey && !event.metaKey && !event.altKey && historyKeyTarget(event.key, index, max, liveIndex) !== null) {
           // Page Up/Down jump ten states, Home and End to the oldest and the current one (#688).
           event.preventDefault();
           event.stopPropagation();
+          event.nativeEvent.stopPropagation();
           const target = historyKeyTarget(event.key, index, max, liveIndex);
           if (target !== null && target !== index) onIndexChange(target);
-        } else if (pressedKey(event) === "e" && !event.ctrlKey && !event.metaKey && !event.altKey && canOpenGroup) {
+        } else if (!(event.target instanceof HTMLSelectElement) && pressedKey(event) === "e" && !event.ctrlKey && !event.metaKey && !event.altKey && canOpenGroup) {
           // E opens the selected group, as in the design.
           event.preventDefault();
           event.stopPropagation();
+          event.nativeEvent.stopPropagation();
           onOpenGroup();
         }
       }}
