@@ -543,6 +543,14 @@ export type ShapeCustomization = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
+  /** Gridfinity bin: a wall label, a pocket in the outside of the back wall for a label printed apart (Discussion #2509). */
+  gridfinityLabelOutsideBack?: GridfinityLabelOutside;
+  /** Gridfinity bin: a wall label in the front wall. */
+  gridfinityLabelOutsideFront?: GridfinityLabelOutside;
+  /** Gridfinity bin: a wall label in the left wall. */
+  gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
+  /** Gridfinity bin: a wall label in the right wall. */
+  gridfinityLabelOutsideRight?: GridfinityLabelOutside;
   /** Gridfinity bin: the font of the letters on its label shelves (#1308), one of the built-in ones; missing is Multilanguage. */
   gridfinityLabelFont?: string;
   /** Gridfinity bin: the colour of the letters on its label shelves (#1308), "#rrggbb"; missing, or the bin's own colour, is the bin's. */
@@ -1177,6 +1185,8 @@ export type GearProfile = "involute" | "round" | "simple";
 export type GridfinityType = "bin" | "baseplate" | "tray";
 /** How a label shelf's corners are finished where it meets a wall or another shelf. */
 export type GridfinityLabelCorner = "round" | "chamfer";
+/** Where a Gridfinity bin's label on the outside of a wall goes (Discussion #2509): in a pocket in the wall. */
+export type GridfinityLabelOutside = "wall";
 /**
  * A label in one compartment of a Gridfinity bin with dividers (#554): column 0 is the left, row 0 the back. It stands
  * against one side of the compartment, the bin's wall or a divider; `length` is a share of that side in per cent (10 to
@@ -1922,6 +1932,14 @@ export type WorkplaneShape = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
+  /** Gridfinity bin: a wall label, a pocket in the outside of the back wall for a label printed apart (Discussion #2509). */
+  gridfinityLabelOutsideBack?: GridfinityLabelOutside;
+  /** Gridfinity bin: a wall label in the front wall. */
+  gridfinityLabelOutsideFront?: GridfinityLabelOutside;
+  /** Gridfinity bin: a wall label in the left wall. */
+  gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
+  /** Gridfinity bin: a wall label in the right wall. */
+  gridfinityLabelOutsideRight?: GridfinityLabelOutside;
   /** Gridfinity bin: the text raised on the back wall's label shelf (#1308), up to 24 characters; missing or blank has none. */
   gridfinityLabelBackText?: string;
   /** Gridfinity bin: the text raised on the front wall's label shelf. */
@@ -2471,7 +2489,7 @@ export type WorkplaneShape = {
   gridfinityClipOf?: string;
   /** A swappable label laid out for a Gridfinity bin: that bin's id, so laying them out again replaces it (Discussion #2509). */
   gridfinityLabelOf?: string;
-  /** Which of its bin's slots a swappable label was laid out for: a wall, or a compartment as "column,row" (Discussion #2509). */
+  /** Which of its bin's slots a swappable label was laid out for: a wall, a compartment as "column,row", or a wall's pocket as "outside front" (Discussion #2509). */
   gridfinityLabelShelf?: string;
   /** A swappable label's own text, typed in its Text field, in place of its shelf's: kept when its shelf changes (Discussion #2509). */
   gridfinityLabelOwnText?: string;

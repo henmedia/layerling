@@ -97,6 +97,14 @@ describe("Gridfinity labels (11)", () => {
     expect(editor).toContain('if (others.length) throw new Error(`Pass labelText on its own: not with ${others.join(", ")}`);');
   });
 
+  it("offers Add labels for a bin with wall labels too, and takes a wall label off for none", () => {
+    // Discussion #2509: a wall's pocket needs no Swappable labels, and "none" stands for not set, as the pulley's bearing does.
+    expect(editor).toContain('selectedShape?.kind === "gridfinity" && (selectedShape.gridfinityLabelSwap === true || gridfinityLabelOutsideSet(selectedShape)) && !historyViewState');
+    expect(editor).toContain('if (params[key] === "none") patch[key] = undefined;');
+    // Its message says where the labels go: into shelves, into walls, or both.
+    expect(editor).toContain('t(walls === 0 ? "status.gridfinityLabelsMade" : walls === slots.length ? "status.gridfinityLabelsMadeWalls" : "status.gridfinityLabelsMadeMixed", { count: labels.length })');
+  });
+
   it("the part a group comes down to keeps the group's links", () => {
     expect(editor).toContain('const SINGLE_PART_LINK_KEYS = ["gridfinityLabelOf", "gridfinityLabelShelf", "gridfinityLabelOwnText", "gridfinityKeyOf", "gridfinityClipOf", "vasePartOf", "surfaceFillOf", "supportRibFor"] as const;');
     expect(editor).toContain("withGroupLinksOnPart(rest[0], group)");

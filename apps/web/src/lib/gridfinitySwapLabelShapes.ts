@@ -2,7 +2,7 @@ import { normalizeHexColor } from "@/lib/coloredImport";
 import { groupedShape } from "@/lib/editorBooleans";
 import { boundsForShapes, meshAabb } from "@/lib/editorMeshCore";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
-import { GRIDFINITY_LABEL_TEXT_HEIGHT, GRIDFINITY_SWAP_LABEL_THICKNESS, MAX_GRIDFINITY_LABEL_TEXT_LENGTH, MIN_GRIDFINITY_LABEL_HEIGHT_UNITS, type GridfinityLabelTextPlace, gridfinityLabelText, gridfinityLabelTextPlaces, gridfinityPlan, gridfinitySwapLabelPlaces, gridfinitySwapLabelProfile, gridfinitySwapLabels } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_TEXT_HEIGHT, GRIDFINITY_SWAP_LABEL_THICKNESS, MAX_GRIDFINITY_LABEL_TEXT_LENGTH, MIN_GRIDFINITY_LABEL_HEIGHT_UNITS, type GridfinityLabelTextPlace, gridfinityLabelOutsideSlot, gridfinityLabelText, gridfinityLabelTextPlaces, gridfinityPlan, gridfinitySwapLabelPlaces, gridfinitySwapLabelProfile, gridfinitySwapLabels } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelFont, gridfinitySwapLabelLetterBox } from "@/lib/gridfinityLabelText";
 import { gridfinityLabelColor } from "@/lib/gridfinityLetterColor";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
@@ -98,9 +98,10 @@ export function gridfinityLabelsTooLow(was: WorkplaneShape, bin: WorkplaneShape)
   return now.type === "bin" && now.count.y < MIN_GRIDFINITY_LABEL_HEIGHT_UNITS && gridfinitySwapLabels({ ...was, depth: shapeDepth(was) }).length > 0;
 }
 
-/** The name a label records for its slot: a wall, or a compartment as "column,row". */
+/** The name a label records for its slot: a wall, a compartment as "column,row", or a wall's outside as "outside front". */
 function slotName({ shelf }: { shelf: GridfinityLabelTextPlace["shelf"] }) {
-  return typeof shelf === "string" ? shelf : `${shelf.column},${shelf.row}`;
+  if (typeof shelf === "string") return shelf;
+  return gridfinityLabelOutsideSlot(shelf) ? `outside ${shelf.outside}` : `${shelf.column},${shelf.row}`;
 }
 
 /** How a bin's labels look beside their slots: the letters' font, size and colour, and the bin's colour. */
