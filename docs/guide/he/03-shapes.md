@@ -320,7 +320,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} {{ui:prop.pattiesSeed}} אחר מנער אותם מחדש; לוח החורים שומר על המידות שלו, כך שהווים מתאימים.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-עם {{ui:patties.group.figures}} דמות אחת חוזרת: לב, טיפה, ירח, צלב, עלה, כף רגל של חיה, משושה או כוכב - או אחת משלכם. {{ui:inspector.pattiesMotifLoad}} לוקח אותה מציור (SVG) או מתמונה (PNG, JPG), שקו המתאר שלה נעקב. חורים בתוך הדמות ממולאים, כך שדבר אינו נופל מסטנסיל. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+עם {{ui:patties.group.figures}} דמות אחת חוזרת: לב, טיפה, ירח, צלב, עלה, כף רגל של חיה, משושה או כוכב - או אחת משלכם. {{ui:inspector.pattiesMotifLoad}} לוקח אותה מציור (SVG) או מתמונה (PNG, JPG), שקו המתאר שלה נעקב. חורים בתוך הדמות ממולאים, כך שדבר אינו נופל מסטנסיל. הדמות שלך קובעת כמה צפופות השורות. אם הצדדים שלה מחודדים, כמו משושה השוכב על צלעו השטוחה, היא יוצאת מעט קטנה יותר כדי שהשורות ישתלבו זו בזו כמו בחלת דבש; עם פחות דמויות לרוחב היא גדלה שוב. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} ו-{{ui:patties.outline.star}} תחת {{ui:prop.pattiesOutline}} נותנים ללוח פינות: משושה, משולש, כוכב. {{ui:prop.pattiesCorners}} או {{ui:prop.pattiesPoints}} קובע כמה יש, מ-3 עד 12. הלוח מתחיל עם כל צלעותיו שוות; אם מותחים אותו לגודל אחר, הוא נמתח.
 

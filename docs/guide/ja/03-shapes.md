@@ -320,7 +320,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - {{ui:prop.pattiesShakeMove}}、{{ui:prop.pattiesShakeTurn}}、{{ui:prop.pattiesShakeSize}}：{{ui:patties.shakeHint}} 別の{{ui:prop.pattiesSeed}}にすると配置をやり直せます。有孔ボードはサイズが変わらないので、フックもちゃんと合います。
 - {{ui:prop.pattiesChamfer}}：{{ui:patties.chamferHint}}
 
-{{ui:patties.group.figures}}では、ハート・しずく・月・十字・葉・にくきゅう・六角形・星、または自分で用意した 1 つの図形をくり返し並べます。{{ui:inspector.pattiesMotifLoad}}を使うと、図面（SVG）や画像（PNG・JPG）から輪郭をなぞって取りこめます。図形の内側にある穴はうめられるので、ステンシルから部品が抜け落ちてしまうことはありません。{{ui:prop.pattiesAlternate}}：{{ui:patties.alternateHint}}
+{{ui:patties.group.figures}}では、ハート・しずく・月・十字・葉・にくきゅう・六角形・星、または自分で用意した 1 つの図形をくり返し並べます。{{ui:inspector.pattiesMotifLoad}}を使うと、図面（SVG）や画像（PNG・JPG）から輪郭をなぞって取りこめます。図形の内側にある穴はうめられるので、ステンシルから部品が抜け落ちてしまうことはありません。オリジナル図形では、図形に合わせて列の間隔が決まります。平らな辺を下にした六角形のように左右がとがった図形は少し小さくなり、ハチの巣のように列がかみ合います。横に並べる数を減らすと、また大きくなります。{{ui:prop.pattiesAlternate}}：{{ui:patties.alternateHint}}
 
 {{ui:prop.pattiesOutline}}で{{ui:patties.outline.polygon}}や{{ui:patties.outline.star}}を選ぶと、六角形・三角形・星形のように角のあるプレートになります。{{ui:prop.pattiesCorners}}や{{ui:prop.pattiesPoints}}で 3 から 12 まで数を決められます。最初はすべての辺が同じ長さで作られ、引っ張って別のサイズにするとそれに沿って伸びます。
 

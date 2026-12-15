@@ -320,7 +320,7 @@ Uma jarra redonda lisa é um corpo exato, como um esboço revolucionado: um cír
 - {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Outro valor em {{ui:prop.pattiesSeed}} baralha-as de novo; o painel perfurado mantém as suas medidas, para que os ganchos encaixem.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-Em {{ui:patties.group.figures}}, uma figura é repetida - uma das já disponíveis ou uma tua. {{ui:inspector.pattiesMotifLoad}}, logo por baixo da lista, importa-a a partir de um desenho (SVG) ou de uma imagem (PNG, JPG), cujo contorno é vetorizado. Os furos no interior da figura são preenchidos, para que nada se solte de um estêncil. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+Em {{ui:patties.group.figures}}, uma figura é repetida - uma das já disponíveis ou uma tua. {{ui:inspector.pattiesMotifLoad}}, logo por baixo da lista, importa-a a partir de um desenho (SVG) ou de uma imagem (PNG, JPG), cujo contorno é vetorizado. Os furos no interior da figura são preenchidos, para que nada se solte de um estêncil. A sua figura define o quão próximas ficam as filas. Se for pontiaguda nos lados, como um hexágono deitado sobre o lado plano, fica um pouco mais pequena, para que as filas encaixem como num favo de mel; com menos figuras na largura, volta a crescer. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} e {{ui:patties.outline.star}} em {{ui:prop.pattiesOutline}} dão cantos à placa: um hexágono, um triângulo, uma estrela. {{ui:prop.pattiesCorners}} ou {{ui:prop.pattiesPoints}} define quantos existem, de 3 a 12. A placa começa com todos os lados iguais; puxa-a para outro tamanho e ela estica.
 

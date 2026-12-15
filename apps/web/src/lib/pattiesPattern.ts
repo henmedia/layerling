@@ -1498,7 +1498,8 @@ function highestNear(first: readonly PattiesLoop[], second: readonly PattiesLoop
 
 /**
  * One's own figure on a flat plate (#2506): first as large as lets it stand `bar` from its neighbours in the row,
- * then the rows as close as lets every figure keep the bar to the rows above and below. `other` is the figure of every
+ * then the rows as close as lets every figure keep the bar to the rows above and below. Where a smaller figure lets the
+ * rows reach into each other and so covers clearly more of the plate, that size is taken instead (#2715). `other` is the figure of every
  * second row.
  */
 function motifOwnFit(own: readonly PattiesLoop[], other: readonly PattiesLoop[], pitch: number, bar: number, cap: number) {
@@ -1528,16 +1529,52 @@ function motifOwnFit(own: readonly PattiesLoop[], other: readonly PattiesLoop[],
   // The rows as close as the highest place where a figure of a row above would come too near, worked out from the
   // edges. Odd rows stand half a step along, and a row of `other` has `own` above and below it, which is not the same
   // once it is turned on its head. Rows further up are further off than the first two, so this holds for them too.
-  const mine = scaled(own, radius, 0, 0);
-  const theirs = other === own ? mine : scaled(other, radius, 0, 0);
   // A hair under the bar: figures side by side stand exactly that far apart and must not count.
   const near = bar - 5e-7;
-  let rowStep = MIN_FIGURE;
-  for (const x of [-1.5, -0.5, 0.5, 1.5]) {
-    rowStep = Math.max(rowStep, highestNear(mine, theirs, x * pitch, near));
-    if (theirs !== mine) rowStep = Math.max(rowStep, highestNear(theirs, mine, x * pitch, near));
+  const rowStepAt = (r: number) => {
+    const mine = scaled(own, r, 0, 0);
+    const theirs = other === own ? mine : scaled(other, r, 0, 0);
+    let step = MIN_FIGURE;
+    for (const x of [-1.5, -0.5, 0.5, 1.5]) {
+      step = Math.max(step, highestNear(mine, theirs, x * pitch, near));
+      if (theirs !== mine) step = Math.max(step, highestNear(theirs, mine, x * pitch, near));
+    }
+    for (const x of [-1, 0, 1]) step = Math.max(step, highestNear(mine, mine, x * pitch, near) / 2);
+    return step;
+  };
+  // The figure as large as the row allows is not always the best: a figure that is pointed at its sides, such as a
+  // hexagon turned on its flat side (#2715), leaves the next row no room between its neighbours, so the rows stand a
+  // whole figure apart. A somewhat smaller figure lets the rows reach into each other as a honeycomb's do. Of the
+  // sizes up to the largest, the one that covers the most of the plate is taken, as long as it covers clearly more.
+  const cover = (r: number, step: number) => (r * r) / step;
+  let rowStep = rowStepAt(radius);
+  const largest = cover(radius, rowStep);
+  const samples = 24;
+  // No smaller than the smallest figure the plate keeps, or a fine plate would lose every figure.
+  const least = Math.min(radius, Math.max(radius * 0.4, MIN_FIGURE));
+  const at = (i: number) => least + ((radius - least) * Math.max(0, Math.min(samples, i))) / samples;
+  let best = { radius, rowStep, cover: largest, index: samples };
+  for (let i = 0; i < samples; i += 1) {
+    const r = at(i);
+    const step = rowStepAt(r);
+    if (cover(r, step) > best.cover) best = { radius: r, rowStep: step, cover: cover(r, step), index: i };
   }
-  for (const x of [-1, 0, 1]) rowStep = Math.max(rowStep, highestNear(mine, mine, x * pitch, near) / 2);
+  if (best.index < samples) {
+    // Close in on the best size between the samples on either side of it.
+    let low = at(best.index - 1), high = at(best.index + 1);
+    for (let i = 0; i < 20; i += 1) {
+      const a = low + (high - low) / 3, b = high - (high - low) / 3;
+      if (cover(a, rowStepAt(a)) < cover(b, rowStepAt(b))) low = a;
+      else high = b;
+    }
+    const r = (low + high) / 2, step = rowStepAt(r);
+    if (cover(r, step) > best.cover) best = { radius: r, rowStep: step, cover: cover(r, step), index: best.index };
+  }
+  // A figure that fits its row already nearly as well keeps its full size; only a clear gain shrinks it.
+  if (best.cover > largest * 1.02) {
+    radius = best.radius;
+    rowStep = best.rowStep;
+  }
   const result = { radius, rowStep };
   if (MOTIF_OWN_FITS.size > 200) MOTIF_OWN_FITS.clear();
   MOTIF_OWN_FITS.set(key, result);

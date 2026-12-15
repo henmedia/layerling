@@ -320,7 +320,7 @@ En slett, rund vase er et eksakt legeme, som en rotert skisse: en sirkel som {{u
 - {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} En ny {{ui:prop.pattiesSeed}} rister dem på nytt; hullplaten beholder målene sine, så krokene passer.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-Med {{ui:patties.group.figures}} gjentas én figur: et hjerte, en dråpe, en måne, et kors, et blad, en pote, en sekskant eller en stjerne – eller en du velger selv. {{ui:inspector.pattiesMotifLoad}} henter den fra en tegning (SVG) eller et bilde (PNG, JPG) og sporer omrisset. Hull inni figuren fylles igjen, så ingenting faller ut av en sjablong. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+Med {{ui:patties.group.figures}} gjentas én figur: et hjerte, en dråpe, en måne, et kors, et blad, en pote, en sekskant eller en stjerne – eller en du velger selv. {{ui:inspector.pattiesMotifLoad}} henter den fra en tegning (SVG) eller et bilde (PNG, JPG) og sporer omrisset. Hull inni figuren fylles igjen, så ingenting faller ut av en sjablong. Din egen figur bestemmer hvor tett radene står. Er den spiss på sidene, som en sekskant som ligger på den flate siden, blir den litt mindre, så radene griper inn i hverandre som i en bikube; med færre figurer på tvers blir den større igjen. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} og {{ui:patties.outline.star}} under {{ui:prop.pattiesOutline}} gir platen hjørner: en sekskant, en trekant, en stjerne. {{ui:prop.pattiesCorners}} eller {{ui:prop.pattiesPoints}} bestemmer hvor mange det er, fra 3 til 12. Platen starter med alle sider like; drar du den til en annen størrelse, strekkes den.
 

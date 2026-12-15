@@ -320,7 +320,7 @@ Gładki okrągły wazon jest dokładną bryłą, jak obrócony szkic: okrąg jak
 - {{ui:prop.pattiesShakeMove}}, {{ui:prop.pattiesShakeTurn}}, {{ui:prop.pattiesShakeSize}}: {{ui:patties.shakeHint}} Inny {{ui:prop.pattiesSeed}} rozrzuca je od nowa; tablica perforowana zachowuje swoje wymiary, żeby pasowały do niej haczyki.
 - {{ui:prop.pattiesChamfer}}: {{ui:patties.chamferHint}}
 
-We wzorze {{ui:patties.group.figures}} powtarzana jest jedna figura: serce, kropla, księżyc, krzyż, liść, łapa, sześciokąt lub gwiazda – albo własna. {{ui:inspector.pattiesMotifLoad}} bierze ją z rysunku (SVG) lub obrazu (PNG, JPG), którego obrys jest odrysowywany. Otwory w figurze są wypełniane, żeby nic nie wypadło z szablonu. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
+We wzorze {{ui:patties.group.figures}} powtarzana jest jedna figura: serce, kropla, księżyc, krzyż, liść, łapa, sześciokąt lub gwiazda – albo własna. {{ui:inspector.pattiesMotifLoad}} bierze ją z rysunku (SVG) lub obrazu (PNG, JPG), którego obrys jest odrysowywany. Otwory w figurze są wypełniane, żeby nic nie wypadło z szablonu. Własna figura decyduje, jak gęsto stoją rzędy. Jeśli jest ostra po bokach, jak sześciokąt leżący na płaskim boku, wychodzi nieco mniejsza, aby rzędy zachodziły na siebie jak w plastrze miodu; przy mniejszej liczbie figur w poprzek znów rośnie. {{ui:prop.pattiesAlternate}}: {{ui:patties.alternateHint}}
 
 {{ui:patties.outline.polygon}} i {{ui:patties.outline.star}} w polu {{ui:prop.pattiesOutline}} dają płycie narożniki: sześciokąt, trójkąt, gwiazdę. {{ui:prop.pattiesCorners}} lub {{ui:prop.pattiesPoints}} ustala, ile ich jest, od 3 do 12. Płyta zaczyna z równymi bokami; rozciągnięta do innego rozmiaru wydłuża się.
 
