@@ -110,8 +110,10 @@ function partTorusSolid(cad: OcctKernel, majorRadius: number, minorRadius: numbe
       }
       face = keep(cad.makeFace(keep(cad.makeWire(edges))));
     }
+    let faces: ShapeHandle[] = [face];
     if (majorRadius < minorRadius) {
       // A spindle's cut reaches over the axis: only the part outside it is turned, or it would turn through itself.
+      // A hollow partial spindle can split into two separate faces on r >= 0; revolve all of them.
       const reach = 4 * (majorRadius + minorRadius) + 1;
       const corners = [
         { x: 0, y: -reach, z: 0 },
@@ -121,10 +123,16 @@ function partTorusSolid(cad: OcctKernel, majorRadius: number, minorRadius: numbe
       ];
       const sides = corners.map((corner, index) => keep(cad.makeLineEdge(corner, corners[(index + 1) % corners.length])));
       const half = keep(cad.makeFace(keep(cad.makeWire(sides))));
-      face = keep(onlyOne(cad, cad.common(face, half), "face"));
+      const clipped = keep(cad.common(face, half));
+      faces = cad.getShapeType(clipped) === "face"
+        ? [clipped]
+        : cad.getSubShapes(clipped, "face").map(keep);
+      if (faces.length === 0) throw new Error("The torus could not be built as one body");
     }
     const ringSweep = (ringAngle * Math.PI) / 180;
-    const solid = keep(cad.revolve(face, Y_AXIS, ringAngle >= 360 ? 2 * Math.PI : ringSweep));
+    const sweepAngle = ringAngle >= 360 ? 2 * Math.PI : ringSweep;
+    const solids = faces.map((part) => keep(cad.revolve(part, Y_AXIS, sweepAngle)));
+    const solid = solids.length === 1 ? solids[0] : keep(cad.makeCompound(solids));
     if (ringAngle >= 360) return cad.transform(solid, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]);
     // Turned about +y the piece runs from +x anticlockwise seen from above; turned on by 90 degrees less the
     // ring angle, it ends at twelve o'clock, so it runs from twelve o'clock clockwise.

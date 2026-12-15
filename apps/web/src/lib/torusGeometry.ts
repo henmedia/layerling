@@ -88,22 +88,50 @@ function axisCrossing(a: SectionVertex, b: SectionVertex): SectionVertex {
   return { r: 0, y: a.y + (b.y - a.y) * t, normal: { r: normal.r / length, y: normal.y / length } };
 }
 
-/** Keeps a closed section on the outside of the axis (r >= 0): a spindle's cut would turn through itself. */
-function clipAtAxis(edges: SectionEdge[]): SectionEdge[] {
-  const kept: SectionEdge[] = [];
+/** Keeps a closed section on the outside of the axis (r >= 0), splitting into separate runs when it crosses the axis more than once. */
+function clipAtAxis(edges: SectionEdge[]): SectionEdge[][] {
+  const runs: SectionEdge[][] = [];
+  let current: SectionEdge[] = [];
+  const flush = () => {
+    if (current.length > 0) {
+      runs.push(current);
+      current = [];
+    }
+  };
   for (const edge of edges) {
     // A corner on the axis within rounding is on it: the tangent point and the ring of nothing would otherwise leave a zero-length edge.
     const snap = (v: SectionVertex): SectionVertex => (Math.abs(v.r) < 1e-9 ? { ...v, r: 0 } : v);
     const from = snap(edge.from);
     const to = snap(edge.to);
-    // An edge along the axis, or on its far side, turns into nothing.
-    if (from.r <= 0 && to.r <= 0) continue;
-    if (from.r >= 0 && to.r >= 0) kept.push({ from, to });
-    else if (from.r > 0) kept.push({ from, to: axisCrossing(from, to) });
-    else kept.push({ from: axisCrossing(from, to), to });
+    // An edge along the axis, or on its far side, turns into nothing and ends the current run.
+    if (from.r <= 0 && to.r <= 0) {
+      flush();
+      continue;
+    }
+    if (from.r >= 0 && to.r >= 0) {
+      if (current.length > 0) {
+        const prev = current[current.length - 1].to;
+        if (Math.abs(prev.r - from.r) > 1e-9 || Math.abs(prev.y - from.y) > 1e-9) flush();
+      }
+      current.push({ from, to });
+    } else if (from.r > 0) {
+      current.push({ from, to: axisCrossing(from, to) });
+      flush();
+    } else {
+      flush();
+      current.push({ from: axisCrossing(from, to), to });
+    }
+  }
+  flush();
+  if (runs.length > 1) {
+    const first = runs[0][0].from;
+    const last = runs[runs.length - 1][runs[runs.length - 1].length - 1].to;
+    if (first.r > 1e-9 && Math.abs(last.r - first.r) <= 1e-9 && Math.abs(last.y - first.y) <= 1e-9) {
+      runs[0] = [...runs.pop()!, ...runs[0]];
+    }
   }
   // The side along the axis turns into a line when turned round: it needs no surface.
-  return kept;
+  return runs;
 }
 
 /**
@@ -142,7 +170,7 @@ export function torusSectionLoops(majorRadius: number, tubeRadius: number, cavit
     ]);
   }
   // The loops above run clockwise in (r, y) (the hollow anticlockwise); the normals already face away from the solid.
-  return safeMajor < safeTube ? loops.map(clipAtAxis).filter((loop) => loop.length > 0) : loops;
+  return safeMajor < safeTube ? loops.flatMap(clipAtAxis) : loops;
 }
 
 /** A loop's corners, the side along the axis (left out of a clipped loop) closing it again. */
@@ -162,19 +190,33 @@ function fromAxis(points: { r: number; y: number }[]) {
   return gap < 0 ? points : [...points.slice(gap + 1), ...points.slice(0, gap + 1)];
 }
 
+/** Twice the signed area of a 2D loop in (r, y): negative for clockwise (outer), positive for counter-clockwise (hole). */
+function loopArea2(points: { r: number; y: number }[]) {
+  let area = 0;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    area += points[j].r * points[i].y - points[i].r * points[j].y;
+  }
+  return area;
+}
+
 /**
- * The flat cut at each end of a piece of the ring: the tube's cut as an outline with holes. Where a
+ * The flat cuts at each end of a piece of the ring: each disconnected region as an outline with its holes. Where a
  * spindle's hollow reaches the axis too, wall and hollow meet along the axis and make one outline.
  */
-function capShape(loops: SectionEdge[][]) {
-  const [first, ...rest] = loops.map(loopPoints);
+function capShapes(loops: SectionEdge[][]): Array<{ contour: { r: number; y: number }[]; holes: { r: number; y: number }[][] }> {
+  const polygons = loops.map(loopPoints).filter((points) => points.length >= 3);
+  if (polygons.length === 0) return [];
+  const outer = polygons.filter((points) => loopArea2(points) <= 0);
+  const holes = polygons.filter((points) => loopArea2(points) > 0);
+  if (outer.length === 0) return [{ contour: polygons[0], holes: polygons.slice(1) }];
   const touchesAxis = (points: { r: number; y: number }[]) => points.some((point) => point.r < 1e-9);
   // Wall and hollow only make one outline where both run along the axis for a stretch (two distinct points on it); touching it at one point is no gap.
   const hasAxisGap = (points: { r: number; y: number }[]) => points.some((point, index) => point.r < 1e-9 && points[(index + 1) % points.length].r < 1e-9);
-  if (rest.length === 1 && touchesAxis(first) && touchesAxis(rest[0]) && hasAxisGap(first) && hasAxisGap(rest[0])) {
-    return { contour: [...fromAxis(first), ...fromAxis(rest[0])], holes: [] as { r: number; y: number }[][] };
+  if (outer.length === 1 && holes.length === 1 && touchesAxis(outer[0]) && touchesAxis(holes[0]) && hasAxisGap(outer[0]) && hasAxisGap(holes[0])) {
+    return [{ contour: [...fromAxis(outer[0]), ...fromAxis(holes[0])], holes: [] }];
   }
-  return { contour: first, holes: rest };
+  if (outer.length === 1) return [{ contour: outer[0], holes }];
+  return outer.map((contour, index) => ({ contour, holes: index === 0 ? holes : [] }));
 }
 
 /**
@@ -191,9 +233,11 @@ export function torusSectionGeometry(
   ringSides: number,
   ringAngleDegrees = 360,
 ) {
+  const safeMajor = Number.isFinite(majorRadius) ? Math.max(0, majorRadius) : 10;
+  const safeAngle = Number.isFinite(angleDegrees) ? angleDegrees : 360;
   const safeRingAngle = Number.isFinite(ringAngleDegrees) ? ringAngleDegrees : 360;
   const safeRingSides = Number.isFinite(ringSides) ? ringSides : 24;
-  const loops = torusSectionLoops(majorRadius, tubeRadius, cavityRadius, angleDegrees, tubeSteps);
+  const loops = torusSectionLoops(safeMajor, tubeRadius, cavityRadius, safeAngle, tubeSteps);
   const ringSweep = (Math.min(360, Math.max(1, safeRingAngle)) * Math.PI) / 180;
   const wholeRing = safeRingAngle >= 360;
   const sides = Math.max(1, Math.ceil((Math.max(3, Math.round(safeRingSides)) * ringSweep) / (Math.PI * 2)));
@@ -240,38 +284,39 @@ export function torusSectionGeometry(
     }
   }
   if (!wholeRing) {
-    const { contour, holes } = capShape(loops);
-    const flat = [...contour, ...holes.flat()];
-    let faces = THREE.ShapeUtils.triangulateShape(
-      contour.map((p) => new THREE.Vector2(p.r, p.y)),
-      holes.map((hole) => hole.map((p) => new THREE.Vector2(p.r, p.y))),
-    );
-    const area = (face: number[]) => {
-      const [a, b, c] = face.map((index) => flat[index]);
-      return (b.r - a.r) * (c.y - a.y) - (c.r - a.r) * (b.y - a.y);
-    };
-    const orientation = Math.sign(faces.reduce((sum, face) => sum + area(face), 0)) || 1;
-    // A whole hollow tube that no axis clips is a ring of quads between two circles with as many corners: the
-    // triangulation can lose a triangle on such a ring when corners lie on one line, so its quads are laid directly.
-    if (angleDegrees >= 360 && holes.length === 1 && holes[0].length === contour.length && contour.length >= 3) {
-      const [centreR, centreY] = [majorRadius, 0];
-      const byAngle = (points: { r: number; y: number }[], offset: number) =>
-        points.map((p, index) => ({ index: index + offset, angle: Math.atan2(p.y - centreY, p.r - centreR) })).sort((x, y) => x.angle - y.angle).map((entry) => entry.index);
-      const outer = byAngle(contour, 0);
-      const inner = byAngle(holes[0], contour.length);
-      const ring: number[][] = [];
-      for (let k = 0; k < outer.length; k += 1) {
-        const [o0, o1, i0, i1] = [outer[k], outer[(k + 1) % outer.length], inner[k], inner[(k + 1) % inner.length]];
-        for (const face of [[o0, o1, i1], [o0, i1, i0]]) ring.push(Math.sign(area(face)) === orientation || area(face) === 0 ? face : [face[0], face[2], face[1]]);
+    for (const { contour, holes } of capShapes(loops)) {
+      const flat = [...contour, ...holes.flat()];
+      let faces = THREE.ShapeUtils.triangulateShape(
+        contour.map((p) => new THREE.Vector2(p.r, p.y)),
+        holes.map((hole) => hole.map((p) => new THREE.Vector2(p.r, p.y))),
+      );
+      const area = (face: number[]) => {
+        const [a, b, c] = face.map((index) => flat[index]);
+        return (b.r - a.r) * (c.y - a.y) - (c.r - a.r) * (b.y - a.y);
+      };
+      const orientation = Math.sign(faces.reduce((sum, face) => sum + area(face), 0)) || 1;
+      // A whole hollow tube that no axis clips is a ring of quads between two circles with as many corners: the
+      // triangulation can lose a triangle on such a ring when corners lie on one line, so its quads are laid directly.
+      if (safeAngle >= 360 && holes.length === 1 && holes[0].length === contour.length && contour.length >= 3) {
+        const [centreR, centreY] = [safeMajor, 0];
+        const byAngle = (points: { r: number; y: number }[], offset: number) =>
+          points.map((p, index) => ({ index: index + offset, angle: Math.atan2(p.y - centreY, p.r - centreR) })).sort((x, y) => x.angle - y.angle).map((entry) => entry.index);
+        const outer = byAngle(contour, 0);
+        const inner = byAngle(holes[0], contour.length);
+        const ring: number[][] = [];
+        for (let k = 0; k < outer.length; k += 1) {
+          const [o0, o1, i0, i1] = [outer[k], outer[(k + 1) % outer.length], inner[k], inner[(k + 1) % inner.length]];
+          for (const face of [[o0, o1, i1], [o0, i1, i0]]) ring.push(Math.sign(area(face)) === orientation || area(face) === 0 ? face : [face[0], face[2], face[1]]);
+        }
+        if (ring.length >= faces.length) faces = ring;
       }
-      if (ring.length >= faces.length) faces = ring;
-    }
-    for (const [turn, outward] of [
-      [0, new THREE.Vector3(-1, 0, 0)],
-      [ringSweep, new THREE.Vector3(Math.cos(ringSweep), 0, Math.sin(ringSweep))],
-    ] as const) {
-      for (const face of faces) {
-        capTriangle(face.map((index) => point(turn, flat[index])), [outward, outward, outward], turn === 0);
+      for (const [turn, outward] of [
+        [0, new THREE.Vector3(-1, 0, 0)],
+        [ringSweep, new THREE.Vector3(Math.cos(ringSweep), 0, Math.sin(ringSweep))],
+      ] as const) {
+        for (const face of faces) {
+          capTriangle(face.map((index) => point(turn, flat[index])), [outward, outward, outward], turn === 0);
+        }
       }
     }
   }
