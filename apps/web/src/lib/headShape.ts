@@ -43,8 +43,11 @@ export function headSection(width: number, height: number, crown: number | undef
   // The brow curve leaves the cheek running towards the brow's full width; the jaw curve arrives on the same line.
   const slopeX = radius - jawRadius;
   const slopeZ = (brow - cheek) / 2;
-  const run = slopeZ > 1e-9 ? cheek / (brow - cheek) : 0;
-  const jawControl: Point = { x: Math.max(0.0005, jawRadius - run * slopeX), z: cheek / 2 };
+  // The jaw curve's control point lies on that line a distance `run` below the cheek, so it ends half way down; with a
+  // narrow jaw that would reach the axis, so it stops short of it and keeps to the line (no corner at the cheek).
+  const wanted = slopeZ > 1e-9 ? cheek / (brow - cheek) : 0;
+  const run = slopeX > 1e-12 ? Math.min(wanted, (jawRadius * 0.9) / slopeX) : wanted;
+  const jawControl: Point = { x: jawRadius - run * slopeX, z: cheek - run * slopeZ };
   const browControl: Point = { x: radius, z: cheek + slopeZ };
   const curves: HeadCurve[] = [
     { from: { x: neckRadius, z: 0 }, control: jawControl, to: { x: jawRadius, z: cheek } },
@@ -147,12 +150,17 @@ export function createHeadGeometry(
       const nb = sideNormal(c1, s1, lower.tr, lower.ty);
       const nc = sideNormal(c1, s1, upper.tr, upper.ty);
       const nd = sideNormal(c0, s0, upper.tr, upper.ty);
-      push(...a, ...na);
-      push(...c, ...nc);
-      push(...b, ...nb);
-      push(...a, ...na);
-      push(...d, ...nd);
-      push(...c, ...nc);
+      // At the crown's point the upper ring has no width: only the triangle that reaches it is drawn.
+      if (lower.r > 1e-9) {
+        push(...a, ...na);
+        push(...c, ...nc);
+        push(...b, ...nb);
+      }
+      if (upper.r > 1e-9) {
+        push(...a, ...na);
+        push(...d, ...nd);
+        push(...c, ...nc);
+      }
     }
   }
   // The neck opening is a flat disc, and a flat top a second one.

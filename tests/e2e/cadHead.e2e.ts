@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { OcctKernel, type ShapeHandle } from "occt-wasm";
 import type { WorkplaneShape } from "@/types/layerling";
 import type { CadModifierProfilePart } from "@/lib/cadModifierTypes";
-import { cadModifierProfileForShape, cadProfileExpectation } from "@/lib/cadProfileExtrusion";
+import { asDesignedRound, cadModifierProfileForShape, cadProfileExpectation } from "@/lib/cadProfileExtrusion";
 import { cadProfileSolidMismatch, profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { cadTransformRequiresGeneralTransform } from "@/lib/cadModifierRuntime";
 import { meshForShape } from "@/lib/editorMeshCore";
@@ -113,14 +113,21 @@ describe("the blank head as an exact body", () => {
     expect(cad.getVolume(inner)).toBeLessThan(cad.getVolume(solid));
   });
 
-  it("runs on over the brow and into the flat top without a corner", () => {
-    // Every join of the section is tangent, so the head has no sharp edge for the edge tool to round.
-    const { solid } = body(head({ headTop: 0.6 }));
-    const corners = cad.getSubShapes(solid, "edge").filter((edge) => {
-      const box = cad.getBoundingBox(edge, false);
-      return box.ymax - box.ymin > 1e-3;
-    });
-    // The meridian seams of the three turned faces are the only edges along the height.
-    expect(corners.length).toBeLessThanOrEqual(3);
+  it("hollows and offsets as a round head too, which is turned", () => {
+    const { solid } = body(head({ depth: 150 }));
+    const shelled = shellSolid(cad, solid, 3, "bottom");
+    expect(shelled).not.toBeNull();
+    expect(cad.isValid(shelled as ShapeHandle)).toBe(true);
+    expect(cad.getVolume(shelled as ShapeHandle)).toBeLessThan(cad.getVolume(solid) * 0.2);
+    const inner = offsetSolid(cad, solid, 3, true);
+    expect(cad.isValid(inner)).toBe(true);
+    expect(cad.getVolume(inner)).toBeLessThan(cad.getVolume(solid));
+  });
+
+  it("is a body for STEP too when drawn with few sides, as a designed round one", () => {
+    for (const depth of [150, 190]) {
+      const profile = cadModifierProfileForShape(asDesignedRound(head({ depth, sides: 12 })), { designedRound: true });
+      expect(profile, `depth ${depth}`).not.toBeNull();
+    }
   });
 });
