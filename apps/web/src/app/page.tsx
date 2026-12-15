@@ -1274,6 +1274,8 @@ export default function Home() {
   const designFoldersJsonRef = useRef<string | null>(null);
   const [dashboardSection, setDashboardSection] = useState<DashboardSection>("home");
   const [query, setQuery] = useState("");
+  // Bumped whenever a local design description is saved so search hits and card popovers re-read storage.
+  const [descriptionsChanged, setDescriptionsChanged] = useState(0);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [sortMode, setSortMode] = useState("recent");
   // The order chosen last time; read after the first render so the page matches what the server sent.
@@ -2216,6 +2218,7 @@ export default function Home() {
   }, [activeProjectId, editorLoading, projectShapesById, projects, view]);
 
   const visibleProjects = useMemo(() => {
+    void descriptionsChanged;
     const normalizedQuery = query.trim().toLowerCase();
     // A project that lives on the server belongs in the folder, not twice in
     // one view. If the server is out of reach the local copy is all there is,
@@ -2226,7 +2229,7 @@ export default function Home() {
       ? byLocation.filter((project) => designMatchesQuery({ name: project.name, description: readDesignDescription(project.id) }, normalizedQuery))
       : byLocation.filter((project) => folderOfDesign(designFolders, project.folderId) === openFolderId);
     return sortDesigns(filtered, sortMode);
-  }, [designFolders, openFolderId, projects, query, sharedProjectsEnabled, sortMode]);
+  }, [descriptionsChanged, designFolders, openFolderId, projects, query, sharedProjectsEnabled, sortMode]);
 
   const visibleFolders = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -4772,6 +4775,8 @@ export default function Home() {
           onDuplicateSharedProject={(project, open) => void duplicateSharedProject(project, open)}
           onLoadSharedDescription={loadSharedDescription}
           onSaveSharedDescription={saveSharedDescription}
+          descriptionsChanged={descriptionsChanged}
+          onDescriptionsChanged={() => setDescriptionsChanged((count) => count + 1)}
           onImportFile={() => void pickDashboardImport()}
           onBackupAll={() => void backupAllProjects()}
           onBackupProjects={(designIds) => void oneBackupAtATime(() => backupProjects({ designIds }))}
@@ -5116,6 +5121,8 @@ function Dashboard({
   onDuplicateSharedProject,
   onLoadSharedDescription,
   onSaveSharedDescription,
+  descriptionsChanged,
+  onDescriptionsChanged,
   onImportFile,
   onBackupAll,
   onBackupProjects,
@@ -5210,6 +5217,8 @@ function Dashboard({
   onDuplicateSharedProject: (project: SharedProject, open?: boolean) => void;
   onLoadSharedDescription: (project: SharedProject) => Promise<ServerDescription | null>;
   onSaveSharedDescription: (project: SharedProject, loaded: ServerDescription, text: string) => Promise<boolean>;
+  descriptionsChanged: number;
+  onDescriptionsChanged: () => void;
   onImportFile: () => void;
   onBackupAll: () => void;
   onBackupProjects: (designIds: string[]) => void;
@@ -5291,7 +5300,6 @@ function Dashboard({
   const [sharedDescriptionEdit, setSharedDescriptionEdit] = useState<{ project: SharedProject; loaded: ServerDescription } | null>(null);
   const [sharedDescriptionSaving, setSharedDescriptionSaving] = useState(false);
   const descriptionName = sharedDescriptionEdit?.project.name ?? null;
-  const [descriptionsChanged, setDescriptionsChanged] = useState(0);
   const [projectNameDraft, setProjectNameDraft] = useState("");
   // One dialog for both jobs: a new folder and a folder being renamed differ
   // in their heading and their button, not in what has to be typed.
@@ -5552,7 +5560,7 @@ function Dashboard({
     }
     if (!projectForDescription) return;
     writeDesignDescription(projectForDescription.id, projectDescriptionDraft);
-    setDescriptionsChanged((count) => count + 1);
+    onDescriptionsChanged();
     closeProjectDescription();
   };
 
