@@ -197,7 +197,8 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
   const mountedRef = useRef(true);
   const chooseRunRef = useRef(0);
   const creatingRef = useRef(false);
-  useEffect(() => () => { mountedRef.current = false; }, []);
+  // Set here, not only at the start: in the dev server React mounts every panel twice (strict mode), and the flag stayed false.
+  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
 
   const choose = async (file: File) => {
     const run = ++chooseRunRef.current;

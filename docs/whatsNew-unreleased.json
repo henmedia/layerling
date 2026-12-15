@@ -1,15 +1,87 @@
 [
   {
     "topic": {
+      "en": "Pipe clamp",
+      "de": "Rohrschelle"
+    },
+    "title": {
+      "en": "Pipe clamp as a P-clip",
+      "da": "Rørbøjle som P-klips",
+      "de": "Rohrschelle als P-Schelle"
+    },
+    "body": {
+      "en": "Under Parts, the Pipe clamp now has a fourth option: P-clip. It wraps a thin band nearly all the way round a cable or pipe and brings both ends out on the same side as stacked flat tabs with rounded ends separated by Gap. The lower tab lies flat on the wall and one wall screw goes through both tabs to pull the band tight. Flexible slots and Screws along the width keep working.",
+      "da": "Under Dele har Rørbøjle nu en fjerde mulighed: P-klips. Den lægger et tyndt bånd næsten hele vejen rundt om et kabel eller rør og fører begge ender ud på samme side som to flade, afrundede flige oven på hinanden adskilt af Spalte. Den nederste flig ligger fladt mod væggen, og én vægskrue går gennem begge flige og strammer båndet. Fleksible slids og Skruer langs bredden virker fortsat.",
+      "de": "Unter Teile hat die Rohrschelle jetzt eine vierte Auswahl: P-Schelle. Sie legt ein dünnes Band fast ganz um ein Kabel oder Rohr und führt beide Enden auf derselben Seite als flache, abgerundete Laschen mit Spalt übereinander heraus. Die untere Lasche liegt flach an der Wand, und eine Wandschraube geht durch beide Laschen und zieht das Band fest. Flexible Schlitze und Schrauben entlang der Breite funktionieren weiter."
+    },
+    "guide": {
+      "section": "pipeClamp"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen"
+    },
+    "title": {
+      "en": "A blank head for cosplay helmets and mannequins",
+      "de": "Ein Rohling-Kopf für Cosplay-Helme und Puppen"
+    },
+    "body": {
+      "en": "The shape library has a new shape, Head: a plain, smooth head or helmet blank without face, visor or eyeholes. Top to brow, Jaw width, Neck width and Flat top take it from an egg over a bell to a straight, tube-like helmet, and width, length and height are free. It is an exact body, so you can hollow it out, offset it and cut with it, for example to make the shell and the insets of a helmet.",
+      "de": "Die Formenbibliothek hat eine neue Form, Kopf: ein schlichter, glatter Kopf- oder Helm-Rohling ohne Gesicht, Visier und Augenöffnungen. Scheitel bis Braue, Kieferbreite, Halsbreite und Flache Oberseite machen daraus ein Ei, eine Glocke oder einen geraden, röhrenartigen Helm, Breite, Länge und Höhe sind frei. Es ist ein exakter Körper, du kannst ihn also aushöhlen, versetzen und damit schneiden, zum Beispiel für die Schale und die Einsätze eines Helms."
+    },
+    "guide": {
+      "section": "addShape"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shape library",
+      "de": "Formenbibliothek"
+    },
+    "title": {
+      "en": "Fold all sections, and hide the ones you never use",
+      "de": "Alle Abschnitte einklappen und ungenutzte ausblenden"
+    },
+    "body": {
+      "en": "The shape library has two new buttons under its search field. Fold all folds every section at once, and Open all brings them back. Choose sections lets you tick which sections the library shows at all, so the ones you never use are out of the way. A hidden section stays in the search, so its shapes are still easy to find.",
+      "de": "Die Formenbibliothek hat zwei neue Knöpfe unter dem Suchfeld. Alle einklappen klappt jeden Abschnitt auf einmal zu, Alle aufklappen holt sie zurück. Mit Abschnitte wählen hakst du an, welche Abschnitte die Bibliothek überhaupt zeigt, damit die, die du nie brauchst, aus dem Weg sind. Ein ausgeblendeter Abschnitt bleibt in der Suche, seine Formen sind also leicht zu finden."
+    },
+    "guide": {
+      "section": "addShape"
+    }
+  },
+  {
+    "topic": {
+      "en": "Splitting",
+      "de": "Teilen"
+    },
+    "title": {
+      "en": "Split: By colour, one piece per colour",
+      "de": "Teilen: Nach Farben, ein Teil je Farbe"
+    },
+    "body": {
+      "en": "Split has a new mode, By colour. It cuts a painted or multicoloured body into one solid piece per colour, for a printer without a filament changer: print each piece in its filament and glue them together. A colour goes as deep as its painted area suggests, or as deep as you set under Depth, and a spot becomes a plug that sits in a socket of the rest. Pieces still too large for the plate are cut to fit with Fit printer in the same step.",
+      "de": "Teilen hat einen neuen Modus, Nach Farben. Er schneidet einen bemalten oder mehrfarbigen Körper in je ein festes Teil pro Farbe, für Drucker ohne Filamentwechsel: Jedes Teil im eigenen Filament drucken und die Teile zusammenkleben. Eine Farbe geht so tief, wie ihre bemalte Fläche nahelegt, oder so tief, wie du unter Tiefe einstellst, und ein Fleck wird ein Stopfen, der in einer Aussparung des Restes sitzt. Teile, die noch zu groß für die Platte sind, werden im selben Schritt mit Zum Drucker zugeschnitten."
+    },
+    "guide": {
+      "section": "splitting"
+    }
+  },
+  {
+    "topic": {
       "en": "Hollowing",
       "de": "Aushöhlen"
     },
     "title": {
       "en": "A finger scoop on several sides of a compartment",
+      "da": "En gribefordybning på flere sider af et rum",
       "de": "Griffmulde an mehreren Seiten eines Fachs"
     },
     "body": {
       "en": "In Hollow with dividers, a compartment can now have a finger scoop on any of its four sides, for example on two opposite sides, so a tray can be used either way round. In the panel the sides are switches; the hand button on the box steps through the single sides, then front and back together, then left and right together, then off.",
+      "da": "I værktøjet \"Hul\" med skillevægge kan et rum nu have en gribefordybning på alle fire sider, for eksempel på to modstående sider, så en bakke kan bruges begge vejer. I panelet er siderne kontakter; håndknappen på kassen går videre gennem de enkelte sider, derefter for og bag sammen, så venstre og højre sammen og til sidst fra.",
       "de": "Beim Aushöhlen mit Trennwänden kann ein Fach jetzt an jeder seiner vier Seiten eine Griffmulde haben, zum Beispiel an zwei gegenüberliegenden, damit ein Tablett in beiden Lagen benutzbar ist. Im Fenster sind die Seiten Schalter; der Handknopf auf der Box wechselt durch die einzelnen Seiten, dann vorn und hinten zusammen, dann links und rechts zusammen, danach aus."
     },
     "guide": {
@@ -23,14 +95,33 @@
     },
     "title": {
       "en": "Layers one above the other for a grid and a circle",
+      "da": "Lag oven på hinanden for et gitter og en cirkel",
       "de": "Lagen übereinander für Raster und Kreis"
     },
     "body": {
       "en": "The Pattern tool's grid and circle can now be repeated in layers: Layers along Z sets how many, Layer spacing Z the height from layer to layer. That makes a lattice of cubes or a stack of rings in one step.",
+      "da": "Gitteret og cirklen i værktøjet \"Mønster\" kan nu gentages i lag: \"Lag langs Z (med original)\" bestemmer hvor mange, \"Lagafstand Z (højde)\" højden fra lag til lag. Det giver et gitter af terninger eller en stabel ringe i ét trin.",
       "de": "Raster und Kreis des Muster-Werkzeugs lassen sich jetzt in Lagen wiederholen: Lagen in Z legt fest, wie viele, Lagenabstand Z die Höhe von Lage zu Lage. So entsteht ein Würfelgitter oder ein Ringstapel in einem Schritt."
     },
     "guide": {
       "section": "pattern"
+    }
+  },
+  {
+    "topic": {
+      "en": "History",
+      "de": "Verlauf"
+    },
+    "title": {
+      "en": "Delete several history steps at once",
+      "de": "Mehrere Verlaufsschritte auf einmal löschen"
+    },
+    "body": {
+      "en": "In the history list every step now has a tick. Tick several steps (Shift+click for a range, Ctrl+click for single ones) and Delete selected removes them together, after a question that says how much it frees. That is the finer way to make a heavy design lighter, between one bin per step and Delete history.",
+      "de": "In der Verlaufsliste hat jetzt jeder Schritt ein Kästchen. Hake mehrere Schritte an (Shift+Klick für einen Bereich, Strg+Klick für einzelne) und „Ausgewählte löschen“ entfernt sie gemeinsam, nach einer Rückfrage, die sagt, wie viel Platz das bringt. So wird ein schwerer Entwurf feiner leichter, zwischen einem Papierkorb je Schritt und „Verlauf löschen“."
+    },
+    "guide": {
+      "section": "historyView"
     }
   }
 ]

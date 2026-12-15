@@ -25,6 +25,7 @@ import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { createSkadisGeometry, skadisNeedsKernel } from "@/lib/skadisGeometry";
 import { createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
+import { createHeadGeometry } from "@/lib/headShape";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
 import { createSnapFitGeometry } from "@/lib/snapFit";
 import { createLatchGeometry } from "@/lib/latchShape";
@@ -385,6 +386,10 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     baseRadius: shape.baseRadius,
     curvedConeTop: shape.curvedConeTop,
     curvedConeBend: shape.curvedConeBend,
+    headCrown: shape.headCrown,
+    headJaw: shape.headJaw,
+    headNeck: shape.headNeck,
+    headTop: shape.headTop,
     screwBossFastener: shape.screwBossFastener,
     // A boss grouped as a hole is drawn as its hole alone (see screwBossCavityMesh).
     screwBossAsHole: shape.kind === "screwBoss" && shape.hole ? true : undefined,
@@ -1132,6 +1137,10 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     baseRadius: shape.baseRadius,
     curvedConeTop: shape.curvedConeTop,
     curvedConeBend: shape.curvedConeBend,
+    headCrown: shape.headCrown,
+    headJaw: shape.headJaw,
+    headNeck: shape.headNeck,
+    headTop: shape.headTop,
     screwBossFastener: shape.screwBossFastener,
     // A boss grouped as a hole is drawn as its hole alone (see screwBossCavityMesh).
     screwBossAsHole: shape.kind === "screwBoss" && shape.hole ? true : undefined,
@@ -3252,6 +3261,9 @@ export function createShapeObject(
     case "rib":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createRibGeometry({ ...shape, width, depth, height })), material, shape);
       break;
+    case "head":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createHeadGeometry(width, height, depth, shape.headCrown, shape.headJaw, shape.headNeck, shape.headTop, roundSideCount(shape.sides, width, depth))), material, shape);
+      break;
     case "torus":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createTorusGeometry(width, height, depth, shape)), material, shape);
       break;
@@ -4047,7 +4059,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;

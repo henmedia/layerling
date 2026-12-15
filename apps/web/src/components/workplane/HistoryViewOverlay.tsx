@@ -139,6 +139,9 @@ export function HistoryViewOverlay({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   // Single steps to delete, with what they free together, while the question is open.
   const [confirmingSteps, setConfirmingSteps] = useState<{ indices: number[]; bytes: number } | null>(null);
+  // Steps ticked in the list to delete together (#2750), and the one a Shift click counts the range from.
+  const [picked, setPicked] = useState<number[]>([]);
+  const pickAnchorRef = useRef<number | null>(null);
   useEffect(() => {
     sliderRef.current?.focus({ preventScroll: true });
   }, []);
@@ -235,8 +238,29 @@ export function HistoryViewOverlay({
     setConfirmingDelete(false);
     setConfirmingSteps({ indices, bytes: historyFreedBytes(entries, indices) });
   };
-  // A question about steps that have moved on is no longer the one answered.
-  useEffect(() => setConfirmingSteps(null), [entries]);
+  // A question about steps that have moved on is no longer the one answered, nor are the steps ticked.
+  useEffect(() => {
+    setConfirmingSteps(null);
+    setPicked([]);
+    pickAnchorRef.current = null;
+  }, [entries]);
+  // A tick: a plain one switches the step, with Shift every step between this one and the last one ticked (those on the list,
+  // never the one the design stands at) joins in.
+  const pickStep = (state: number, range: boolean) => {
+    // Changing the ticks withdraws a question about the steps ticked before.
+    setConfirmingSteps(null);
+    const order = rows.map((row) => row.state);
+    const anchor = pickAnchorRef.current;
+    if (range && anchor !== null && order.includes(anchor) && order.includes(state)) {
+      const [from, to] = [order.indexOf(anchor), order.indexOf(state)].sort((a, b) => a - b);
+      const between = order.slice(from, to + 1).filter((step) => step !== liveIndex);
+      setPicked((current) => [...new Set([...current, ...between])]);
+    } else {
+      setPicked((current) => (current.includes(state) ? current.filter((step) => step !== state) : [...current, state]));
+    }
+    pickAnchorRef.current = state;
+  };
+  const pickedSorted = useMemo(() => [...picked].filter((step) => step !== liveIndex).sort((a, b) => a - b), [picked, liveIndex]);
   const listRef = useRef<HTMLOListElement>(null);
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>("[aria-current='step']")?.scrollIntoView({ block: "nearest" });
@@ -348,6 +372,17 @@ export function HistoryViewOverlay({
             <Trash2 size={14} aria-hidden="true" />
             {largest.length > 0 ? t("historyView.deleteLargestCount", { count: largest.length }) : t("historyView.deleteLargest")}
           </button>
+          <button
+            type="button"
+            className="secondary"
+            disabled={pickedSorted.length === 0}
+            title={t("historyView.deleteSelectedHint")}
+            data-testid="history-view-delete-selected"
+            onClick={() => askDeleteSteps(pickedSorted)}
+          >
+            <Trash2 size={14} aria-hidden="true" />
+            {pickedSorted.length > 0 ? t("historyView.deleteSelectedCount", { count: pickedSorted.length }) : t("historyView.deleteSelected")}
+          </button>
         </div>
       ) : null}
 
@@ -375,12 +410,27 @@ export function HistoryViewOverlay({
             const touch = touches[state] ?? null;
             return (
               <li key={state}>
+                <input
+                  type="checkbox"
+                  className="history-view-list-pick"
+                  checked={picked.includes(state) && !live}
+                  disabled={live || count <= 1}
+                  aria-label={t("historyView.stepPick", { number: state + 1 })}
+                  title={live ? t("historyView.stepDeleteNow") : t("historyView.stepPick", { number: state + 1 })}
+                  data-testid="history-view-step-pick"
+                  onChange={() => undefined}
+                  onClick={(event) => pickStep(state, event.shiftKey)}
+                />
                 <button
                   type="button"
-                  className={`${state === index ? "shown" : ""} ${state > liveIndex ? "ahead" : ""}`}
+                  className={`history-view-list-main ${state === index ? "shown" : ""} ${state > liveIndex ? "ahead" : ""}`}
                   aria-current={state === index ? "step" : undefined}
                   title={text}
-                  onClick={() => onIndexChange(state)}
+                  onClick={(event) => {
+                    // Ctrl (or Cmd) ticks the step, Shift ticks the range up to it, instead of showing it.
+                    if (!live && (event.ctrlKey || event.metaKey || event.shiftKey)) pickStep(state, event.shiftKey && !event.ctrlKey && !event.metaKey);
+                    else onIndexChange(state);
+                  }}
                 >
                   <span className="history-view-list-number">{state + 1}</span>
                   <span className="history-view-list-text">{text}</span>

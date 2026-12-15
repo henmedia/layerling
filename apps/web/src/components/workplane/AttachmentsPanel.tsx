@@ -119,7 +119,8 @@ export function AttachmentsPanel({
   attachmentsRef.current = attachments;
   const lockedRef = useRef(locked);
   lockedRef.current = locked;
-  useEffect(() => () => { mountedRef.current = false; }, []);
+  // Set here, not only at the start: in the dev server React mounts every panel twice (strict mode), and the flag stayed false.
+  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
 
   /**
    * What happens when files are chosen. Each is read and checked in turn:

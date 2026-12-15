@@ -433,7 +433,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
 }
 const customizableShapeKinds: ShapeKind[] = [
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
 function numberOrDefault(value: unknown, fallback: number) {
@@ -524,7 +524,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.torusWall = optionalShapeNumber(source.torusWall, fallbackEntry?.torusWall, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.torusHollow = typeof source.torusHollow === "boolean" ? source.torusHollow : fallbackEntry?.torusHollow;
     }
-    if (kind === "cylinder" || kind === "ellipse" || kind === "slot" || kind === "cone" || kind === "curvedCone" || kind === "tube" || kind === "ring" || kind === "counterbore" || kind === "countersink" || kind === "doubleCountersink" || kind === "finishingWasher" || kind === "teardrop") {
+    if (kind === "cylinder" || kind === "ellipse" || kind === "slot" || kind === "cone" || kind === "curvedCone" || kind === "head" || kind === "tube" || kind === "ring" || kind === "counterbore" || kind === "countersink" || kind === "doubleCountersink" || kind === "finishingWasher" || kind === "teardrop") {
       entry.sides = optionalShapeNumber(source.sides, fallbackEntry?.sides, 3, MAX_HIGH_RESOLUTION_SIDES, true);
     } else if (kind === "pyramid" || kind === "polygon") {
       entry.sides = optionalShapeNumber(source.sides, fallbackEntry?.sides, 3, 24, true);
@@ -543,6 +543,12 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.topRadius = optionalShapeNumber(source.topRadius, fallbackEntry?.topRadius, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
       // 0 is a cone on its tip (MCP, scripts): raised to 0.01 its top radius was read as 1000 times the base's.
       entry.baseRadius = optionalShapeNumber(source.baseRadius, fallbackEntry?.baseRadius, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
+    }
+    if (kind === "head") {
+      entry.headCrown = optionalShapeNumber(source.headCrown, fallbackEntry?.headCrown, 0.2, 0.7);
+      entry.headJaw = optionalShapeNumber(source.headJaw, fallbackEntry?.headJaw, 0.3, 1);
+      entry.headNeck = optionalShapeNumber(source.headNeck, fallbackEntry?.headNeck, 0.2, 1);
+      entry.headTop = optionalShapeNumber(source.headTop, fallbackEntry?.headTop, 0, 0.9);
     }
     if (kind === "curvedCone") {
       entry.curvedConeTop = optionalShapeNumber(source.curvedConeTop, fallbackEntry?.curvedConeTop, 0, 1);
@@ -658,7 +664,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.pipeClampScrewSize = isPipeClampScrewSize(source.pipeClampScrewSize) ? source.pipeClampScrewSize : fallbackEntry?.pipeClampScrewSize;
       entry.pipeClampSinkHead = typeof source.pipeClampSinkHead === "boolean" ? source.pipeClampSinkHead : fallbackEntry?.pipeClampSinkHead;
       entry.pipeClampNutPocket = typeof source.pipeClampNutPocket === "boolean" ? source.pipeClampNutPocket : fallbackEntry?.pipeClampNutPocket;
-      entry.pipeClampParts = source.pipeClampParts === "onePiece" || source.pipeClampParts === "twoHalves" || source.pipeClampParts === "strap" ? source.pipeClampParts : fallbackEntry?.pipeClampParts;
+      entry.pipeClampParts = source.pipeClampParts === "onePiece" || source.pipeClampParts === "twoHalves" || source.pipeClampParts === "strap" || source.pipeClampParts === "pClip" ? source.pipeClampParts : fallbackEntry?.pipeClampParts;
       entry.pipeClampSingleEar = typeof source.pipeClampSingleEar === "boolean" ? source.pipeClampSingleEar : fallbackEntry?.pipeClampSingleEar;
       entry.pipeClampSpacer = typeof source.pipeClampSpacer === "boolean" ? source.pipeClampSpacer : fallbackEntry?.pipeClampSpacer;
       entry.pipeClampSpacerThickness = optionalShapeNumber(source.pipeClampSpacerThickness, fallbackEntry?.pipeClampSpacerThickness, MIN_PIPE_CLAMP_SPACER_THICKNESS, MAX_PIPE_CLAMP_SPACER_THICKNESS);

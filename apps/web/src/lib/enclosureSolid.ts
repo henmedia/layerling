@@ -4,7 +4,7 @@ import type { ProfilePoint } from "@/lib/enclosureMesh";
 import { screwBossGussetAngles, screwBossGussetTip, screwBossPlan, type ScrewBossFields, type ScrewBossPlan } from "@/lib/screwBoss";
 import { snapFitCatchFor, snapFitHookOutline, snapFitPlan, type SnapFitFields } from "@/lib/snapFit";
 import { ribGussetOutline, ribProfile, ribProfileOnFoot, ribSize, type RibFields, type RibFoot } from "@/lib/rib";
-import { pipeClampBoreSegments, pipeClampEarOutline, pipeClampHexPoints, pipeClampPlan, type PipeClampFields, type PipeClampPlan } from "@/lib/pipeClamp";
+import { pipeClampBoreSegments, pipeClampEarOutline, pipeClampHexPoints, pipeClampPClipBoreSegments, pipeClampPlan, type PipeClampFields, type PipeClampPlan } from "@/lib/pipeClamp";
 
 /*
  * The exact bodies of the enclosure parts (#1246), from the same plans and outlines as their display meshes
@@ -410,6 +410,61 @@ function pipeClampSolid(cad: OcctKernel, fields: PipeClampFields) {
       }
     }
     return cad.makeCompound([strapSolid, oneSolid(cad, cad.unifySameDomain(plate), "pipe clamp stand-off plate")]);
+  }
+
+  if (parts === "pClip") {
+    // P-clip (Discussion #2648): full ring with wall plane at raw x = +rOut, slit rIn - gap < x < rIn (z < 0),
+    // lower tab in [rIn, rOut] and upper tab in [rIn - gap - wall, rIn - gap], rounded tab ends and coaxial plain clearance holes.
+    const xUIn = rIn - plan.gap;
+    const xUOut = rIn - plan.gap - plan.wall;
+    const zUIn = -Math.sqrt(Math.max(0, rIn * rIn - xUIn * xUIn));
+    const zUOut = -Math.sqrt(Math.max(0, rOut * rOut - xUOut * xUOut));
+    const aUOut = Math.atan2(zUOut, xUOut) + 2 * Math.PI;
+    // Extend tabs past -earOuterZ before trimming with the rounded-end cutter so there are no coplanar end faces.
+    const zTabRaw = -earOuterZ - CUTTER_REACH;
+    const edges: ShapeHandle[] = [];
+    addLine(edges, pt(rIn, 0), pt(rIn, zTabRaw));
+    addLine(edges, pt(rIn, zTabRaw), pt(rOut, zTabRaw));
+    addLine(edges, pt(rOut, zTabRaw), pt(rOut, 0));
+    pushCircleArcEdges(cad, edges, rOut, xShift, zShift, 0, aUOut);
+    addLine(edges, pt(xUOut, zUOut), pt(xUOut, zTabRaw));
+    addLine(edges, pt(xUOut, zTabRaw), pt(xUIn, zTabRaw));
+    addLine(edges, pt(xUIn, zTabRaw), pt(xUIn, zUIn));
+    for (const segment of pipeClampPClipBoreSegments(plan)) {
+      if (segment.kind === "arc") pushCircleArcEdges(cad, edges, rIn, xShift, zShift, segment.from, segment.to);
+      else addLine(edges, pt(segment.from[0], segment.from[1]), pt(segment.to[0], segment.to[1]));
+    }
+
+    let body = cad.extrude(cad.makeFace(cad.makeWire(edges)), 0, H, 0);
+
+    // Trim both tabs to the rounded end outline in the (y, z) plane.
+    const rC = plan.tabCornerRadius;
+    const zEnd = -earOuterZ + zShift;
+    const zArc = zEnd + rC;
+    const zBack = zEnd - 2 * CUTTER_REACH;
+    const x0 = -rOut + xShift - CUTTER_REACH;
+    const yz = (y: number, z: number): Vec3 => ({ x: x0, y, z });
+    const s45 = Math.SQRT1_2;
+    const trimEdges: ShapeHandle[] = [
+      cad.makeLineEdge(yz(-CUTTER_REACH, zArc), yz(0, zArc)),
+      cad.makeArcEdge(yz(0, zArc), yz(rC * (1 - s45), zArc - rC * s45), yz(rC, zEnd)),
+    ];
+    if (H - 2 * rC > 1e-6) trimEdges.push(cad.makeLineEdge(yz(rC, zEnd), yz(H - rC, zEnd)));
+    trimEdges.push(
+      cad.makeArcEdge(yz(H - rC, zEnd), yz(H - rC + rC * s45, zArc - rC * s45), yz(H, zArc)),
+      cad.makeLineEdge(yz(H, zArc), yz(H + CUTTER_REACH, zArc)),
+      cad.makeLineEdge(yz(H + CUTTER_REACH, zArc), yz(H + CUTTER_REACH, zBack)),
+      cad.makeLineEdge(yz(H + CUTTER_REACH, zBack), yz(-CUTTER_REACH, zBack)),
+      cad.makeLineEdge(yz(-CUTTER_REACH, zBack), yz(-CUTTER_REACH, zArc)),
+    );
+    const trim = cad.extrude(cad.makeFace(cad.makeWire(trimEdges)), 2 * rOut + 2 * CUTTER_REACH, 0, 0);
+    body = cad.cut(body, trim);
+
+    const screwZ = -zScrew + zShift;
+    for (const yScrew of screwYs) {
+      body = cad.cut(body, cylinderAlongX(cad, xUOut + xShift - CUTTER_REACH, rOut + xShift + CUTTER_REACH, yScrew, screwZ, rShaft));
+    }
+    return oneSolid(cad, cad.unifySameDomain(body), "pipe clamp p-clip");
   }
 
   // Two halves (side = -1 and +1) as a compound.

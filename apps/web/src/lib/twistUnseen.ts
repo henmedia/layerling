@@ -18,6 +18,7 @@ function cornersAround(shape: WorkplaneShape, width: number, depth: number) {
       return shapeCylinderSlice(shape) === undefined ? roundSideCount(shape.sides, width, depth) : 0;
     case "cone":
     case "curvedCone":
+    case "head":
     case "ellipse":
     case "tube":
     case "ring": {

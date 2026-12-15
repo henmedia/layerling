@@ -158,6 +158,11 @@ describe("Split to fit: where the planes go", () => {
     expect(splitSessionWithMode(picking, "stretch")).toEqual({ mode: "stretch", picking: true, error: null });
   });
 
+  it("ends a face pick when the panel turns to By colour, which cuts along the colours and has no plane", () => {
+    const picking = { mode: "split" as "split" | "stretch" | "fit" | "colors", picking: true, error: "old" as string | null };
+    expect(splitSessionWithMode(picking, "colors")).toEqual({ mode: "colors", picking: false, error: null });
+  });
+
   it("takes the plate from the printer, a round one as a circle, or else the workplane without a build height", () => {
     expect(splitFitBedOf({ width: 256, depth: 256, height: 256 }, { width: 200, depth: 200 })).toEqual({ width: 256, depth: 256, height: 256 });
     expect(splitFitBedOf({ width: 200, depth: 200, height: 300, round: true }, { width: 200, depth: 200 })).toEqual({ width: 200, depth: 200, height: 300, round: true });

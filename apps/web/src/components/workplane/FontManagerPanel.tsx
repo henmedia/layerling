@@ -65,7 +65,8 @@ export function FontManagerPanel({
   onNoticeRef.current = onNotice;
   const fontsInUseRef = useRef(fontsInUse);
   fontsInUseRef.current = fontsInUse;
-  useEffect(() => () => { mountedRef.current = false; }, []);
+  // Set here, not only at the start: in the dev server React mounts every panel twice (strict mode), and the flag stayed false.
+  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
   const [dropping, setDropping] = useState(false);
   // A font file dragged in - from the Fonts folder in Explorer, which file dialogs hide.
   const dropProps = {

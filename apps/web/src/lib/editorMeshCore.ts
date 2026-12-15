@@ -57,6 +57,7 @@ import { shapeHasAlongDeform, slopeMesh } from "@/lib/slopeAlong";
 import { createBooleanHalfSphereGeometry, createBooleanHollowCylinderGeometry, createBooleanRoundRoofGeometry, createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
+import { createHeadGeometry } from "@/lib/headShape";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
 import { createSnapFitGeometry } from "@/lib/snapFit";
 import { createLatchGeometry } from "@/lib/latchShape";
@@ -547,6 +548,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "rib":
       geometry = createRibGeometry({ ...shape, width, depth, height });
+      break;
+    case "head":
+      geometry = createHeadGeometry(width, height, depth, shape.headCrown, shape.headJaw, shape.headNeck, shape.headTop, roundSideCount(shape.sides, width, depth));
       break;
     case "torus":
       geometry = createBooleanTorusGeometry(width, height, depth, shape);

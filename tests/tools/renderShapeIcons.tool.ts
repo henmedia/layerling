@@ -10,6 +10,7 @@ import { createStarGeometry } from "@/lib/starGeometry";
 import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
+import { createHeadGeometry } from "@/lib/headShape";
 import { createBooleanHollowCylinderGeometry, createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCoveGeometry } from "@/lib/coveGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
@@ -558,6 +559,15 @@ describe("palette icons", () => {
       azimuth: 35,
       elevation: 24,
       build: () => createCurvedConeGeometry(26, 26, 26, 0.25, -0.8, 96),
+    });
+    render({
+      // The blank head as it starts, seen a little from the side and above.
+      name: "apps/web/public/assets/editor/shape-icons-gray/head.png",
+      height: 23,
+      lay: false,
+      azimuth: 35,
+      elevation: 20,
+      build: () => createHeadGeometry(15, 23, 19, 0.45, 0.72, 0.62, 0, 96),
     });
     render({
       // Steiler von oben, damit das Trapez als Schwalbenschwanz zu lesen ist.

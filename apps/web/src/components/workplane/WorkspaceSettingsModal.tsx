@@ -322,7 +322,7 @@ export function specialFieldsForShape(
   // Ohne eigene Angabe folgt die Seitenzahl der Groesse; hier steht, was das
   // bei den Vorgabemassen ergibt. Eine eingetragene Zahl haelt sie fest.
   // The curved cone's top and bend are kept as shares; "Save as default" on its card keeps them.
-  if (kind === "cylinder" || kind === "ellipse" || kind === "slot" || kind === "curvedCone") {
+  if (kind === "cylinder" || kind === "ellipse" || kind === "slot" || kind === "curvedCone" || kind === "head") {
     return [{
       type: "number",
       key: "sides",

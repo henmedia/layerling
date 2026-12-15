@@ -286,9 +286,24 @@
   gap: 2px;
 }
 
-.history-view-list li > button:first-child {
+.history-view-list li > button.history-view-list-main {
   flex: 1;
   min-width: 0;
+}
+
+/* The tick that picks the step to delete together with others (#2750). */
+.history-view-list input.history-view-list-pick {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0 4px 0 2px;
+  accent-color: #c4660b;
+  cursor: pointer;
+}
+
+.history-view-list input.history-view-list-pick:disabled {
+  cursor: default;
+  opacity: 0.25;
 }
 
 /* What deleting the step would free: quiet, on the right, in step with the numbers above and below. */
@@ -327,6 +342,11 @@
   justify-content: space-between;
   gap: 4px 10px;
   font-size: 12px;
+}
+
+/* The size on the left, both delete buttons together on the right. */
+.history-view-list-head > span {
+  margin-right: auto;
 }
 
 .history-view-list-head button {

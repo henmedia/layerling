@@ -136,7 +136,7 @@ describe("History view: Go to this state (Discussion #2555)", () => {
     render(3, 3, onGoTo);
 
     click(byTestId("history-view-list-toggle"));
-    const listButtons = document.querySelectorAll<HTMLButtonElement>('[data-testid="history-view-list"] li > button:first-child');
+    const listButtons = document.querySelectorAll<HTMLButtonElement>('[data-testid="history-view-list"] li > button.history-view-list-main');
     // Newest is first: index 3, 2, 1, 0. Pick state 1 (third item).
     expect(listButtons.length).toBe(4);
     click(listButtons[2]);

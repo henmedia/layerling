@@ -7,7 +7,7 @@ import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
 import { searchCustomShapes } from "@/lib/customShapeSearch";
 import { setLanguage } from "@/lib/i18n";
 import { libraryShapeAssets, shapeAssetMenuLabel, shapeAssetTileTitle } from "@/lib/shapeCatalog";
-import { CLOSED_SECTIONS_STORAGE_KEY, SHAPE_LIBRARY_SECTIONS, storeRecentShape } from "@/lib/shapeLibrarySections";
+import { CLOSED_SECTIONS_STORAGE_KEY, HIDDEN_SECTIONS_STORAGE_KEY, SHAPE_LIBRARY_SECTIONS, storeRecentShape } from "@/lib/shapeLibrarySections";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -102,6 +102,53 @@ describe("the shape library in sections (#1170)", () => {
     panel = library();
     expect(toggle(panel, "Holes & cut-outs").getAttribute("aria-expanded")).toBe("false");
     expect(toggle(panel, "Basic shapes").getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("folds all sections with one button and opens them all again (Discussion #2743)", () => {
+    const panel = library();
+    const button = () => panel.querySelector<HTMLButtonElement>('[data-testid="shape-library-fold-all"]')!;
+    expect(button().textContent).toContain("Fold all");
+    act(() => button().click());
+    const toggles = () => [...panel.querySelectorAll<HTMLButtonElement>(".shape-library-toggle")];
+    expect(toggles().length).toBeGreaterThan(5);
+    expect(toggles().every((entry) => entry.getAttribute("aria-expanded") === "false")).toBe(true);
+    expect(button().textContent).toContain("Open all");
+    expect(JSON.parse(window.localStorage.getItem(CLOSED_SECTIONS_STORAGE_KEY)!)).toHaveLength(toggles().length);
+    act(() => button().click());
+    expect(toggles().every((entry) => entry.getAttribute("aria-expanded") === "true")).toBe(true);
+    expect(JSON.parse(window.localStorage.getItem(CLOSED_SECTIONS_STORAGE_KEY)!)).toEqual([]);
+  });
+
+  it("hides the sections that are unticked in the chooser, keeps that, and still finds their shapes by search (Discussion #2743)", () => {
+    let panel = library();
+    const press = (id: string) => act(() => panel.querySelector<HTMLElement>(`[data-testid="${id}"]`)!.click());
+    press("shape-library-choose");
+    const chooser = panel.querySelector<HTMLElement>('[data-testid="shape-library-chooser"]')!;
+    const choice = (name: string) => [...chooser.querySelectorAll<HTMLLabelElement>("label")].find((entry) => entry.textContent?.includes(name))!.querySelector<HTMLInputElement>("input")!;
+    expect(choice("Holes & cut-outs").checked).toBe(true);
+    act(() => choice("Holes & cut-outs").click());
+    expect(choice("Holes & cut-outs").checked).toBe(false);
+    expect(JSON.parse(window.localStorage.getItem(HIDDEN_SECTIONS_STORAGE_KEY)!)).toEqual(["holes"]);
+    press("shape-library-choose-done");
+    expect(section(panel, "Holes & cut-outs")).toBeNull();
+    expect(section(panel, "Basic shapes")).not.toBeNull();
+    expect(panel.querySelector('[data-testid="shape-library-hidden-note"]')!.textContent).toContain("Hidden sections: 1");
+    // Kept for the next time the library opens.
+    act(() => root?.unmount());
+    container?.remove();
+    panel = library();
+    expect(section(panel, "Holes & cut-outs")).toBeNull();
+    // A hidden section stays in the search.
+    searchFor(panel, "USB");
+    expect(tiles(panel)).toEqual(["port"]);
+    act(() => panel.querySelector<HTMLButtonElement>(".shape-library-clear")!.click());
+    // Show all.
+    press("shape-library-choose");
+    press("shape-library-show-all");
+    press("shape-library-choose-done");
+    expect(section(panel, "Holes & cut-outs")).not.toBeNull();
+    expect(panel.querySelector('[data-testid="shape-library-hidden-note"]')).toBeNull();
+    expect(JSON.parse(window.localStorage.getItem(HIDDEN_SECTIONS_STORAGE_KEY)!)).toEqual([]);
   });
 
   it("shows only the sections with a match while searching, open, and brings the folded ones back when cleared", () => {
