@@ -90,8 +90,9 @@ export function stretchedPrism(cad: OcctKernel, shape: ShapeHandle, transform: n
       if (handle === result) continue;
       try {
         cad.release(handle);
-      } catch {
-        // already gone
+      } catch (error) {
+        // One already gone is passed over; a broken kernel must reach the worker, which starts a fresh one.
+        if (isKernelMemoryFault(error)) throw error;
       }
     }
   }
