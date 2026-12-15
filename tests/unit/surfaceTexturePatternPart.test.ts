@@ -210,6 +210,31 @@ describe("the pattern as a part of its own", () => {
     }
   }, 60_000);
 
+  it("with bricks laid unevenly, is the joints alone: the deeper bricks stay in the body's colour (Discussion #2683)", () => {
+    // A gable roof of 40 x 30 x 10 mm (a box sloping from the middle), its sides about 37 degrees steep, as Pierre's
+    // church has it: bricks cut in, every brick up to half the depth deeper. The part was a skin over the whole roof.
+    const roof = surfaceTextureInput(box({ width: 30, depth: 40, size: 40, height: 10, slopeSide: "left", slopeFrom: "middle", slopeEnd: 0 }));
+    const plainRoof = volume(roof);
+    const laid = { pattern: "bricks", direction: "inward", depth: 0.6, brickHeight: 2, brickJoint: 0.4, seed: 6, detail: "coarse", patternPart: true } as const;
+    const even = applySurfaceTexture(roof, laid);
+    const uneven = applySurfaceTexture(roof, { ...laid, brickVary: 0.45 });
+    expectClosedManifold(uneven.part!);
+    const joints = volume(surfaceTexturePositions(even.part!));
+    const filling = volume(surfaceTexturePositions(uneven.part!));
+    // As much as the joints of bricks laid evenly, not the bricks' sinking besides.
+    expect(joints).toBeGreaterThan(50);
+    expect(Math.abs(filling - joints)).toBeLessThan(0.15 * joints);
+    // The bricks lie deeper in the body: body and part together are less than the plain roof, by the bricks' sinking.
+    const sunk = plainRoof - volume(surfaceTexturePositions(uneven)) - filling;
+    expect(sunk).toBeGreaterThan(0.2 * joints);
+    // Raised, the same: the part is the joints standing out, not a skin over the bricks.
+    const raisedEven = applySurfaceTexture(roof, { ...laid, direction: "outward" });
+    const raisedUneven = applySurfaceTexture(roof, { ...laid, direction: "outward", brickVary: 0.45 });
+    expectClosedManifold(raisedUneven.part!);
+    const raisedJoints = volume(surfaceTexturePositions(raisedEven.part!));
+    expect(Math.abs(volume(surfaceTexturePositions(raisedUneven.part!)) - raisedJoints)).toBeLessThan(0.15 * raisedJoints);
+  }, 120_000);
+
   it("starts in a colour that stands out against the body", () => {
     expect(contrastingPatternColor("#d41721")).toBe("#ffffff");
     expect(contrastingPatternColor("#111111")).toBe("#ffffff");
