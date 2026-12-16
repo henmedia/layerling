@@ -16586,11 +16586,13 @@ export function LayerlingEditor({
     if (!place) return;
     const sourceProjectId = projectInfoRef.current.projectId;
     const commit = (next: WorkplaneShape) => {
-      if (!shapesRef.current.some((shape) => shape.id === tag.id) || !shapesRef.current.some((shape) => shape.id === tab.id)) return;
-      // The tag was built from itself as it stood: one locked, moved or changed meanwhile, or another design, keeps what it has.
       const tagNow = shapesRef.current.find((shape) => shape.id === tag.id);
-      if (projectInfoRef.current.projectId !== sourceProjectId || tagNow !== tag) {
-        setNotice(tagNow && bodyLocked(tagNow) ? bodyLockRefusalMessage([tagNow]) : "");
+      const tabNow = shapesRef.current.find((shape) => shape.id === tab.id);
+      if (!tagNow || !tabNow) return;
+      // The tag was built from itself and the tab as they stood: either locked, moved or changed meanwhile, History view, or another design keeps what it has.
+      if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current || tagNow !== tag || tabNow !== tab) {
+        const locked = bodyLocked(tagNow) ? tagNow : bodyLocked(tabNow) ? tabNow : null;
+        setNotice(locked ? bodyLockRefusalMessage([locked]) : "");
         return;
       }
       commitShapes(
@@ -16613,7 +16615,10 @@ export function LayerlingEditor({
       setNotice(t("status.buildingSketch"), true);
       const area = await iconTagArea(stack.source, stack.width, stack.width);
       const free = iconFreeKeyring(area, stack.place, place);
-      if (!free) return;
+      if (!free) {
+        setNotice("");
+        return;
+      }
       commit(await layeredIconShape(area, stack.layers, stack.place, stack.ids, tag.id, tag, { side: stack.keyring?.side ?? "left", diameter: place.diameter, free }, stack.flush, stack.back));
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude"), true);
