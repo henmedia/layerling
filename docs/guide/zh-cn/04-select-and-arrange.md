@@ -123,7 +123,7 @@ summary: 选择形状、在对象列表中查找它们、对齐、镜像、旋�
 
 **两个面之间的精确角度：** {{ui:editor.tool.mateFaces}} 只会让面平行；没有专门用于面间角度的工具，但可以这样实现。先用 {{ui:editor.tool.mateFaces}} 让两个面靠在一起，使它们平行。然后在它们相交的边上设置旋转中心（{{ui:editor.tool.rotationPivot}}，单击该边或某个角），再在零件的 {{ui:inspector.rotation}} 卡片中输入角度，例如 15 或 30。零件会绕该旋转中心转动。卡片中的轴是平台的轴，因此当该边沿 X、Y 或 Z 方向时，这个方法有效。
 
-同样简单的还有 {{ui:editor.tool.dropToWorkplane}}（[[D]]），它把选择落到工作平面上，以及 {{ui:editor.tool.centerOnWorkplane}}。
+同样简单的还有 {{ui:editor.tool.dropToWorkplane}}（[[D]]），它把选择落到工作平面上，以及 {{ui:editor.tool.centerOnWorkplane}}。工作平面位于某个面上时，它会以用 [[W]] 点选的位置为中心，并仅沿该面移动所选对象，因此立在该面上的物体仍留在面上。
 
 [[Alt]]+[[D]] 把多个部件作为整体放下：它们都下移同样的距离，因此彼此之间的高度保持不变；而 [[D]] 会把每个部件分别放下。
 

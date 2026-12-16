@@ -123,7 +123,7 @@ Vuoi unire due parti faccia a faccia o allinearle sullo stesso piano? Seleziona 
 
 **Impostare un angolo preciso tra due facce:** {{ui:editor.tool.mateFaces}} rende le facce parallele; non esiste uno strumento dedicato per impostare un angolo tra loro, ma puoi ottenere lo stesso risultato così. Prima metti a contatto le facce con {{ui:editor.tool.mateFaces}}, in modo che siano parallele. Poi imposta il punto di rotazione sullo spigolo di contatto ({{ui:editor.tool.rotationPivot}}, quindi fai clic sullo spigolo o su un angolo) e inserisci l’angolo desiderato, per esempio 15 o 30, nel riquadro {{ui:inspector.rotation}} della parte. La rotazione avviene attorno a quel punto. Gli assi del riquadro sono quelli della piastra: il metodo funziona se lo spigolo segue X, Y o Z.
 
-Puoi anche usare {{ui:editor.tool.dropToWorkplane}} ([[D]]) per appoggiare la selezione sul piano di lavoro, oppure {{ui:editor.tool.centerOnWorkplane}}.
+Puoi anche usare {{ui:editor.tool.dropToWorkplane}} ([[D]]) per appoggiare la selezione sul piano di lavoro, oppure {{ui:editor.tool.centerOnWorkplane}}. Con il piano di lavoro su una faccia, centra sul punto scelto con [[W]] e sposta la selezione solo lungo quella faccia, così ciò che vi poggia resta appoggiato.
 
 [[Alt]]+[[D]] posa più parti come un pezzo unico: scendono tutte della stessa distanza e mantengono così le altezze tra loro, mentre [[D]] posa ogni parte per conto suo.
 
