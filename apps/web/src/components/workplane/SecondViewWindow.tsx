@@ -245,7 +245,13 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
 
     const canvas = popup.document.createElement("canvas");
     installSafariBufferUploads();
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: false, stencil: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: false, stencil: true });
+    } catch {
+      onClosedRef.current();
+      return;
+    }
     renderer.localClippingEnabled = true;
     renderer.outputColorSpace = main.renderer.outputColorSpace;
     renderer.shadowMap.type = main.renderer.shadowMap.type;

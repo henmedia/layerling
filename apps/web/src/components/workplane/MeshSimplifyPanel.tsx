@@ -209,7 +209,13 @@ export function MeshSimplifyPanel({
     const canvas = document.createElement("canvas");
     stage.prepend(canvas);
     installSafariBufferUploads();
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    } catch {
+      canvas.remove();
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setScissorTest(true);
     const scene = new THREE.Scene();
