@@ -56,6 +56,7 @@ export function PrinterPlaySetting({ onMakeFitTest, printer = "", printerName = 
           }}
           onBlur={(event) => commit(event.currentTarget.value)}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
             if (event.key === "Enter") event.currentTarget.blur();
             if (event.key === "Escape" && draft !== null) {
               // Only the typing is undone; the settings stay open (a second Escape closes them).

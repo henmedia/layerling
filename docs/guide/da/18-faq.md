@@ -372,6 +372,12 @@ Mere: [Se tilbage: historikvisningen](chapter:select-and-arrange#se-tilbage-hist
 
 Mere: [Placering og justering af former](chapter:shapes#tilf-j-en-form)
 
+### Hvorfor er mine skitselinjer tynde og stiplede, og hvorfor kommer der ingen form ud af dem?
+
+{{ui:sketch.construction}} er slået til i gruppen {{ui:sketch.group.draw}}: nye linjer er så konstruktionslinjer. De tegnes tynde og stiplede og er aldrig en del af formen. Slå det fra med knappen eller med [[6]] (når der ikke tegnes en linje). En linje, du allerede har tegnet, bliver almindelig igen, når du klikker på den og vælger {{ui:sketch.makeSolid}}; ved flere linjer trækker du først en ramme om dem med {{ui:sketch.select}}. Luk derefter omridset, og klik på {{ui:sketch.finishSketch}}.
+
+Mere: [Konstruktionslinjer](chapter:sketches#konstruktionslinjer)
+
 ### Hvor højt bliver et legeme fra en skitse, og hvordan ændrer jeg det?
 
 Der er ikke et særskilt trin, hvor man trækker omridset op. {{ui:sketch.extrude}} bestemmer kun, hvad omridset bliver til, og {{ui:sketch.finishSketch}} bygger så legemet 10 mm højt. Markér det, og ret {{ui:prop.height}} under dets egenskaber, som ved enhver anden form.
@@ -419,6 +425,12 @@ Mere: [Loft](chapter:threads-and-mechanics#loft)
 Når man vikler, bages teksten til et net, så dens tekstindstillinger er væk, og den kan ikke længere redigeres. Fortryd viklingen med {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), ret den flade tekst og vikl den igen med samme diameter; historikvisningen kan se længere tilbage. For en sikkerheds skyld: Dupliker den flade tekst, før du vikler, og skjul kopien, så kan du altid vende tilbage til den.
 
 Mere: [Vikle rundt om en cylinder](chapter:shapes#vikle-rundt-om-en-cylinder)
+
+### Jeg kan ikke finde en del længere. Hvor er den?
+
+Den ligger sandsynligvis langt ved siden af pladen. Åbn objektlisten ({{ui:editor.tool.showOutliner}} eller [[Ctrl]]+[[Shift]]+[[O]]), klik på delen, og tryk på [[F]]: Visningen går hen til den, uanset hvor langt væk den er. For at få den tilbage på pladen skal du skrive 0 ved {{ui:prop.positionX}} og {{ui:prop.positionY}} under {{ui:inspector.position}} i dens indstillinger. Er øjet ved siden af navnet streget over, er delen kun skjult; et klik på øjet viser den igen.
+
+Mere: [Objektlisten](chapter:select-and-arrange#the-object-list)
 
 ## Print og eksport
 

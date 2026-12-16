@@ -372,6 +372,12 @@ Verktøyet {{ui:editor.tool.align}} sentrerer etter rammen rundt en form. På en
 
 Mer: [Plassere og justere former](chapter:shapes#adding-a-shape)
 
+### Hvorfor er skisselinjene mine tynne og stiplede, og hvorfor blir det ikke noe legeme av dem?
+
+{{ui:sketch.construction}} er slått på i gruppen {{ui:sketch.group.draw}}: nye linjer er da konstruksjonslinjer. De tegnes tynne og stiplede og er aldri en del av legemet. Slå det av med knappen eller med [[6]] (når ingen linje tegnes). En linje du allerede har tegnet, blir vanlig igjen når du klikker på den og velger {{ui:sketch.makeSolid}}; for flere linjer drar du først en ramme rundt dem med {{ui:sketch.select}}. Lukk deretter omrisset og klikk på {{ui:sketch.finishSketch}}.
+
+Mer: [Konstruksjonslinjer](chapter:sketches#construction-lines)
+
 ### Hvor høyt blir et legeme fra en skisse, og hvordan endrer jeg det?
 
 Det finnes ikke noe eget steg for å trekke omrisset opp. Valget {{ui:sketch.extrude}} bestemmer bare hva omrisset blir til, og knappen {{ui:sketch.finishSketch}} bygger deretter legemet 10 mm høyt. Velg det og endre {{ui:prop.height}} i egenskapene, akkurat som på enhver annen form.
@@ -419,6 +425,12 @@ Mer: [Loft](chapter:threads-and-mechanics#loft)
 Viklingen baker teksten til et nett: tekstinnstillingene forsvinner, og den kan ikke lenger redigeres. Angre viklingen med {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), endre den flate teksten og vikl den på nytt med samme diameter; historikkvisningen kan se lenger tilbake. For sikkerhets skyld: dupliser den flate teksten før du vikler, og skjul kopien, så kan du alltid gå tilbake til den.
 
 Mer: [Vikle rundt en sylinder](chapter:shapes#vikle-rundt-en-sylinder)
+
+### Jeg finner ikke en del lenger. Hvor er den?
+
+Den ligger sannsynligvis langt ved siden av platen. Åpne objektlisten ({{ui:editor.tool.showOutliner}} eller [[Ctrl]]+[[Shift]]+[[O]]), klikk på delen og trykk [[F]]: Visningen går til den, uansett hvor langt unna den er. For å få den tilbake på platen skriver du 0 for {{ui:prop.positionX}} og {{ui:prop.positionY}} under {{ui:inspector.position}} i innstillingene. Er øyet ved siden av navnet krysset over, er delen bare skjult; et klikk på øyet viser den igjen.
+
+Mer: [Objektlisten](chapter:select-and-arrange#the-object-list)
 
 ## Utskrift og eksport
 

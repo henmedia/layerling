@@ -19,7 +19,7 @@ import {
 } from "@/lib/magnetPocket";
 import type { ThreadInsertResult } from "@/lib/threadInsert";
 import type { ThreadInsertFace } from "@/lib/threadInsertGeometry";
-import { displayToMillimeters, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput } from "@/lib/measurementUnits";
+import { displayToMillimeters, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { SpotCornerFields } from "@/components/workplane/SpotCornerFields";
 import type { SpotCorner } from "@/lib/threadInsertGeometry";
@@ -180,7 +180,7 @@ export function MagnetPocketPanel({
     if (axis === "x") setXText(text);
     else setYText(text);
     if (!coordinates || busy || text.trim() === "") return;
-    const parsed = parseMeasurementInput(text);
+    const parsed = parseLengthInput(text, workspace);
     if (Number.isFinite(parsed)) {
       const mm = displayToMillimeters(parsed, workspace);
       onCoordinates(axis === "x" ? mm : coordinates.x, axis === "y" ? mm : coordinates.y);
@@ -189,7 +189,7 @@ export function MagnetPocketPanel({
   /** A typed measure is taken when it is a number, held within its limits. */
   const changeMeasure = (field: "diameter" | "height" | "gap", text: string, setText: (text: string) => void) => {
     setText(text);
-    const value = Number(text.replace(",", "."));
+    const value = parseLengthInput(text);
     if (text.trim() !== "" && Number.isFinite(value)) onSpec(normalizeMagnetPocketSpec({ ...spec, [field]: value }));
   };
 

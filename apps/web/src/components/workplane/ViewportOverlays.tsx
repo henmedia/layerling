@@ -3,6 +3,7 @@ import { Axis3d, Crosshair, Eye, EyeOff, Maximize2, MousePointer2, Plus, Rows3, 
 import { useLayoutEffect, useRef, useState, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type SetStateAction } from "react";
 import type { CameraTurn } from "@/lib/viewCubeTransition";
 import * as THREE from "three";
+import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
 import { disposeBoundsTree } from "three-mesh-bvh";
 import { noteCachedGeometryReleased } from "@/lib/cachedGeometryRelease";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -11,7 +12,7 @@ import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
 import { type AppThemePalette, type ResolvedAppTheme } from "@/lib/appTheme";
 import { t, type MessageKey } from "@/lib/i18n";
-import { currentLengthUnitLabel, currentZeroThresholdMm, displayToMillimeters, formatLengthMm, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput } from "@/lib/measurementUnits";
+import { currentLengthUnitLabel, currentZeroThresholdMm, displayToMillimeters, formatLengthMm, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
 import { cornerRulerArmCursor, CORNER_RULER_DEFAULT_ARM_ELEVATION, computeCornerRulerRelativeCoordinates, cornerRulerArmsShown, cornerRulerAxisModes, cornerRulerElevationFieldBesideBody, cornerRulerDimensionMatchesFromCorner, cornerRulerFlatRotation, cornerRulerTicks, pointAlongRuler, rulerDimensionMatch, rulerLiesFlat, spreadCornerRulerFields, thinCornerRulerLabels, worldAxisNameOfDirection, type CornerRulerAxis, type CornerRulerAxisModes, type CornerRulerFrame, type CornerRulerMode, type RulerDimensionField, type RulerDimensionMatch, type RulerPose } from "@/lib/rulerDimensions";
 import { type PlacementPoint, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { capturePointer } from "@/lib/pointerCapture";
@@ -223,6 +224,12 @@ export type TapeModel = {
   /** Unit normal of the surface the first point was placed on, while a measurement is under way (#589). */
   startNormal?: [number, number, number] | null;
   hover: TapeCandidate | null;
+  /** The element the measurement under way started on, highlighted until it is finished. */
+  startElement?: TapeElement | null;
+  /** The element under the pointer, which a click would take. */
+  hoverElement?: TapeElement | null;
+  /** "Distance between two elements" is on: the preview runs between the nearest points of the two. */
+  elements?: boolean;
   /** The measurements are kept but not drawn (#881). */
   hidden?: boolean;
 };
@@ -254,7 +261,11 @@ export type TapeOverlayState = {
     /** How thick the body is under the pointer, and where the line through it comes out (Discussion #1820). */
     thickness?: { x1: number; y1: number; screenX: number; screenY: number; endShown: boolean; text: string };
   } | null;
+  /** The measurement under way, drawn in light blue: its line to the pointer and the two elements it runs between. */
+  pending?: { line?: { x1: number; y1: number; x2: number; y2: number }; start?: TapeElementMark; target?: TapeElementMark } | null;
 };
+
+export type TapeElementMark = { path?: string; dot?: { x: number; y: number } };
 
 /**
  * What a centre the tape measure snaps to is the middle of (Discussion #610): a flat face, a round hole, or a round
@@ -876,12 +887,43 @@ export function syncTapeOverlay(
   const hoverEdgePoints = model.hover?.edge && !model.hidden ? tapeEdgeWorldPoints(state, model.hover.edge) : [];
   // While the second point is being placed: what the measurement would read, axes and reach along each included.
   const startPoint = model.startPointId ? model.points.find((point) => point.id === model.startPointId) : undefined;
-  const startWorld = startPoint && hoverWorld ? tapePointWorld(state, startPoint) : null;
-  let preview: string | undefined;
-  if (startWorld && hoverWorld && startWorld.distanceTo(hoverWorld) > 1e-6) {
-    const { axes, deltas } = tapeAxesText([startWorld, hoverWorld], accuracy);
-    preview = `${axes} ${formatMeasure(startWorld.distanceTo(hoverWorld), accuracy)}${deltas ? `\n${deltas}` : ""}`;
+  let startWorld = startPoint && hoverWorld ? tapePointWorld(state, startPoint) : null;
+  let endWorld = hoverWorld;
+  const startElement = model.hidden ? null : model.startElement ?? null;
+  const hoverElement = model.hidden ? null : model.hoverElement ?? null;
+  if (model.elements && startElement && hoverElement) {
+    const between = distanceBetweenElements(startElement, hoverElement);
+    startWorld = new THREE.Vector3(...between.from);
+    endWorld = new THREE.Vector3(...between.to);
   }
+  let preview: string | undefined;
+  if (startWorld && endWorld && startWorld.distanceTo(endWorld) > 1e-6) {
+    const { axes, deltas } = tapeAxesText([startWorld, endWorld], accuracy);
+    preview = `${axes} ${formatMeasure(startWorld.distanceTo(endWorld), accuracy)}${deltas ? `\n${deltas}` : ""}`;
+  }
+  const previewLine = startWorld && endWorld ? projectSegmentToScreen(startWorld, endWorld, state) : null;
+  const elementMark = (element: TapeElement | null): TapeElementMark | undefined => {
+    if (!element) return undefined;
+    const world = (p: [number, number, number]) => new THREE.Vector3(...p);
+    if (element.kind === "face") {
+      const path = element.boundary.map(([a, b]) => screenRunsPath(projectPolylineToScreenRuns([world(a), world(b)], state))).join(" ").trim();
+      return path ? { path } : undefined;
+    }
+    const outline = element.kind === "line" ? element.path : element.outline;
+    const path = outline ? screenRunsPath(projectPolylineToScreenRuns(outline.map(world), state)) : "";
+    const dot = element.kind === "point" ? projectToScreenInFront(world(element.at), state) : null;
+    return path || dot ? { ...(path ? { path } : {}), ...(dot ? { dot: { x: dot.x, y: dot.y } } : {}) } : undefined;
+  };
+  const startMark = elementMark(startElement);
+  // A free point under the pointer is marked by the pointer's own mark already.
+  const targetMark = hoverElement && (hoverElement.kind !== "point" || hoverElement.outline) ? elementMark(hoverElement) : undefined;
+  const pending: TapeOverlayState["pending"] = previewLine || startMark || targetMark
+    ? {
+        ...(previewLine ? { line: { x1: previewLine.x1, y1: previewLine.y1, x2: previewLine.x2, y2: previewLine.y2 } } : {}),
+        ...(startMark ? { start: startMark } : {}),
+        ...(targetMark ? { target: targetMark } : {}),
+      }
+    : null;
   // The centres on offer near the pointer besides the one the point sits on, each with its mark.
   const centres = hoverWorld && model.hover?.centres?.length
     ? model.hover.centres.flatMap((centre) => {
@@ -892,7 +934,7 @@ export function syncTapeOverlay(
       })
     : [];
   // Before the first point is placed, on a face: how thick the body is there (Discussion #1820).
-  const thicknessExitWorld = hoverWorld && !startPoint && model.hover?.thickness
+  const thicknessExitWorld = hoverWorld && !startPoint && !startElement && model.hover?.thickness
     ? new THREE.Vector3(...model.hover.thickness.exit)
     : null;
   const thicknessSegment = hoverWorld && thicknessExitWorld
@@ -922,10 +964,12 @@ export function syncTapeOverlay(
           }
         : {}),
     } : null,
+    pending,
   };
   const previous = overlayRef.current;
   const unchanged =
     previous &&
+    JSON.stringify(previous.pending ?? null) === JSON.stringify(next.pending ?? null) &&
     previous.points.length === next.points.length &&
     previous.segments.length === next.segments.length &&
     previous.points.every((point, index) => {
@@ -1174,7 +1218,7 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
       setDraft(null);
       return;
     }
-    const parsed = parseMeasurementInput(draft ?? shown);
+    const parsed = parseLengthInput(draft ?? shown, workspace);
     if (Number.isFinite(parsed)) onCommit(displayToMillimeters(parsed, workspace));
     setDraft(null);
   };
@@ -1487,6 +1531,17 @@ export function TapeOverlay({
           />
         ))}
         {active && overlay.hover?.edgeScreenPath ? <path className="tape-hover-edge" d={overlay.hover.edgeScreenPath} fill="none" /> : null}
+        {active && overlay.pending ? (
+          <g className="tape-pending">
+            {[overlay.pending.start, overlay.pending.target].map((mark, index) => (mark ? (
+              <g key={index} className={index === 0 ? "tape-element start" : "tape-element target"}>
+                {mark.path ? <path d={mark.path} fill="none" /> : null}
+                {mark.dot ? <circle cx={mark.dot.x} cy={mark.dot.y} r="6" /> : null}
+              </g>
+            ) : null))}
+            {overlay.pending.line ? <line className="tape-pending-line" x1={overlay.pending.line.x1} y1={overlay.pending.line.y1} x2={overlay.pending.line.x2} y2={overlay.pending.line.y2} /> : null}
+          </g>
+        ) : null}
         {/* A centre on offer is a cross in a circle, unlike a corner; the one the point sits on is drawn in full (Discussion #610). */}
         {/* Through the body from the point under the pointer to where the material ends: the thickness read there (Discussion #1820). */}
         {active && overlay.hover?.thickness ? (

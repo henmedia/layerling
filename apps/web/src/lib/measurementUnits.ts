@@ -75,12 +75,61 @@ export function displayStepFromMillimeters(step: number, workspace: Pick<Workpla
 const VULGAR_FRACTIONS: Record<string, number> = { "½": 1 / 2, "¼": 1 / 4, "¾": 3 / 4, "⅛": 1 / 8, "⅜": 3 / 8, "⅝": 5 / 8, "⅞": 7 / 8 };
 const VULGAR_BY_EIGHTHS: Record<number, string> = { 1: "⅛", 2: "¼", 3: "⅜", 4: "½", 5: "⅝", 6: "¾", 7: "⅞" };
 
+const BIDI_MARKS = /[\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]/g;
+const MINUS_SIGNS = /[\u2212\u2013\u2014\u2010\u2011\uFE63\uFF0D]/g;
+/** A minus sign or dash after a number takes away: only a hyphen joins a whole number and its inch fraction ("1-5/8"). */
+const MINUS_BETWEEN = /([\d)%\u00bd\u00bc\u00be\u215b-\u215e])\s*[\u2212\u2013\u2014\uFE63\uFF0D]\s*/g;
+
+/**
+ * Brings digits, signs and separators from Arabic, Persian and full-width keyboards onto ASCII,
+ * and drops invisible directional marks copied alongside right-to-left numbers.
+ */
+function normalizeNumericChars(text: string) {
+  return text
+    .replace(BIDI_MARKS, "")
+    .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/[\uFF10-\uFF19]/g, (digit) => String(digit.charCodeAt(0) - 0xff10))
+    .replace(/\u066B/g, ".")
+    .replace(/\u066C/g, "")
+    .replace(/\u066A/g, "%")
+    .replace(/\uFF0E/g, ".")
+    .replace(/\uFF0C/g, ",")
+    .replace(/\uFF0B/g, "+")
+    .replace(/\uFF0A/g, "*")
+    .replace(/[\uFF0F\u2044]/g, "/")
+    .replace(/\uFF08/g, "(")
+    .replace(/\uFF09/g, ")")
+    .replace(/\uFF05/g, "%")
+    .replace(MINUS_BETWEEN, "$1 - ")
+    .replace(MINUS_SIGNS, "-");
+}
+
+/** Normalizes decimal and thousands separators in one numeric token while keeping a single comma as decimal. */
+function normalizeNumberToken(token: string) {
+  const commaIndex = token.lastIndexOf(",");
+  const dotIndex = token.lastIndexOf(".");
+  if (commaIndex >= 0 && dotIndex >= 0) {
+    return commaIndex > dotIndex
+      ? token.replace(/\./g, "").replace(",", ".")
+      : token.replace(/,/g, "");
+  }
+  if (commaIndex >= 0) {
+    if (/^[+-]?\d{1,3}(?:,\d{3}){2,}$/.test(token)) return token.replace(/,/g, "");
+    return token.replace(",", ".");
+  }
+  if (dotIndex >= 0 && /^[+-]?\d{1,3}(?:\.\d{3}){2,}$/.test(token)) {
+    return token.replace(/\./g, "");
+  }
+  return token;
+}
+
 /**
  * Reads an inch fraction as typed or as the labels print it: "5/8", "1 5/8",
  * "1-5/8", "1⅝". Returns null for anything else so decimals take their usual path.
  */
 function parseFractionInput(value: string) {
-  const text = value.trim().replace(/ /g, " ").replace(/^[\u2212\u2013]/, "-");
+  const text = normalizeNumericChars(value).trim().replace(/ /g, " ");
   // A whole number and its fraction are joined by spaces or by one hyphen standing alone ("1-5/8"), and the hyphen
   // only before a proper inch fraction: "2 - 5/8", "20-6/2" and "100 - 10/2" are differences (Antigravity round 33).
   const vulgar = /^(-?)(?:(\d+)(\s*|-))?([½¼¾⅛⅜⅝⅞])$/.exec(text);
@@ -120,7 +169,12 @@ export function formatFractionalInches(inches: number) {
  * anything that is not a plain sum of numbers.
  */
 export function evaluateArithmetic(text: string) {
-  const source = withInchFractionsBracketed(text).replace(/[\s\u00a0]/g, "").replace(/,/g, ".").replace(/[\u00d7xX]/g, "*").replace(/\u00f7/g, "/").replace(/[\u2212\u2013]/g, "-");
+  const source = withInchFractionsBracketed(normalizeNumericChars(text))
+    .replace(/[\s\u00a0]/g, "")
+    .replace(/[\u00d7xX]/g, "*")
+    .replace(/\u00f7/g, "/")
+    .replace(/\d[\d.,]*/g, normalizeNumberToken)
+    .replace(/,/g, ".");
   let index = 0;
   const peek = () => source[index];
   const number = (): number => {
@@ -192,33 +246,161 @@ function looksLikeArithmetic(compact: string) {
   return /[*\u00d7\u00f7()xX]/.test(compact) || /.[+\-\u2212\u2013/]/.test(compact.replace(/\d[eE][-+]\d/g, "0"));
 }
 
-/** Whether typed text is a calculation worth remembering (#180): arithmetic that works out, not a plain number, fraction or percentage. */
+/** Whether typed text is a calculation worth remembering (#180): arithmetic that works out, not a plain number, fraction, percentage or one length with its unit. */
 export function isArithmeticInput(text: string) {
-  const compact = text.trim().replace(/[\s\u00a0]/g, "");
-  if (!compact || compact.endsWith("%") || parseFractionInput(text) !== null || !looksLikeArithmetic(compact)) return false;
-  return Number.isFinite(evaluateArithmetic(text));
+  const readable = lengthInputText(text);
+  if (readable !== text) return !LENGTH_ALONE.test(typedLengthSource(text));
+  const normalized = normalizeNumericChars(readable);
+  const compact = normalized.trim().replace(/[\s\u00a0]/g, "");
+  if (!compact || compact.endsWith("%") || parseFractionInput(normalized) !== null || !looksLikeArithmetic(compact)) return false;
+  return Number.isFinite(evaluateArithmetic(normalized));
+}
+
+type LengthWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale">;
+
+const MILLIMETER_WORKSPACE: LengthWorkspace = { units: "Metric (Default)", scale: "1:1 (millimeters)" };
+
+/** The units a length may be typed with, longest spelling first, so that "mm" is not read as metres. */
+const TYPED_LENGTH_UNITS: ReadonlyArray<readonly [spellings: string, millimeters: number]> = [
+  ["inches|inch|zoll|in|''|[\"\\u2033\\u201d]", MILLIMETERS_PER_INCH],
+  ["feet|foot|ft|['\\u2032\\u2019]", MILLIMETERS_PER_FOOT],
+  ["studs|stud", MILLIMETERS_PER_STUD],
+  ["mm|\\u043c\\u043c|\\u0645\\u0645|\\u339c", 1],
+  ["cm|\\u0441\\u043c|\\u0633\\u0645|\\u339d", 10],
+  ["m|\\u043c|\\u0645", 1000],
+];
+const TYPED_UNIT = `(?:${TYPED_LENGTH_UNITS.map(([spellings]) => spellings).join("|")})(?![a-z\\u0430-\\u044f\\u0621-\\u064a])`;
+// 12.5, .5 or 1 000; as a fraction 1 5/8, 5/8 or 1\u215d (1 200/4 is twelve hundred, divided)
+const TYPED_NUMBER = "(?:\\d{1,3}(?:\\s\\d{3})+(?!\\d)(?:[.,]\\d+)?|[.,]?\\d[\\d.,]*)";
+const TYPED_VULGAR = "(?:\\d+\\s*)?[\\u00bd\\u00bc\\u00be\\u215b-\\u215e]";
+const TYPED_QUANTITY = `(?:\\d+\\s+[1-9]\\d?\\/\\d+|[1-9]\\d*\\/\\d+|${TYPED_VULGAR}|${TYPED_NUMBER})`;
+const LENGTH_WITH_UNIT = new RegExp(`(${TYPED_QUANTITY})\\s*(${TYPED_UNIT})\\s*`, "iy");
+// Behind a division sign 4/2 cm is no fraction: 40/4/2 cm divides twice.
+const DIVISOR_WITH_UNIT = new RegExp(`(${TYPED_VULGAR}|${TYPED_NUMBER})\\s*(${TYPED_UNIT})\\s*`, "iy");
+const PLAIN_QUANTITY = new RegExp(`(?:\\d+\\s+[1-9]\\d?\\/\\d+(?![\\d/])|${TYPED_VULGAR}|${TYPED_NUMBER})\\s*`, "y");
+const UNIT_BEHIND_BRACKET = new RegExp(`(${TYPED_UNIT})\\s*`, "iy");
+const HAS_UNIT = new RegExp(`[\\d.,)\\u00bd\\u00bc\\u00be\\u215b-\\u215e]\\s*${TYPED_UNIT}`, "i");
+const LENGTH_ALONE = new RegExp(`^\\s*[+-]?\\s*(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s*)+$`, "i");
+// 1-5/8 in and 5' 6-1/2": the hyphen joins where the length stands alone; inside a sum it is a minus, as without a unit.
+const HYPHENED_FRACTION = new RegExp(`^(\\s*-?\\s*(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s*)?)(\\d+-(?:\\d+\\/\\d+|[\\u00bd\\u00bc\\u00be\\u215b-\\u215e]))(?=\\s*${TYPED_UNIT}\\s*$)`, "i");
+
+function typedUnitMillimeters(unit: string) {
+  return TYPED_LENGTH_UNITS.find(([spellings]) => new RegExp(`^(?:${spellings})$`, "i").test(unit))?.[1] ?? Number.NaN;
+}
+
+function typedLengthSource(text: string) {
+  // 1'000 is the Swiss thousand, not one foot and nothing.
+  return normalizeNumericChars(text)
+    .replace(/(?<=\d)['\u2019](?=\d{3}(?!\d))/g, "")
+    .replace(HYPHENED_FRACTION, (whole: string, before: string, fraction: string) =>
+      parseFractionInput(fraction) === null ? whole : before + fraction.replace("-", " "));
+}
+
+/** A term of a calculation with units: its value in the field's unit, whether a unit made it a length, and the number and unit it was typed with. */
+type LengthTerm = { value: number; isLength: boolean; typed?: { number: number; millimeters: number } };
+const UNREAD: LengthTerm = { value: Number.NaN, isLength: false };
+
+/**
+ * A calculation in which units stand, in the field's unit. It knows a length from a plain number: 2 x 5 cm and
+ * 10 mm / 2 are lengths, while 10 mm x 20 mm (two measures copied together) and 10 mm / 5 mm are none and stay NaN.
+ * A unit at the end of a quotient of plain numbers belongs to the whole: (40+2)/2 cm is 21 cm.
+ */
+function evaluateLengthTerms(source: string, perDisplayUnit: number) {
+  let index = 0;
+  const take = (pattern: RegExp) => {
+    pattern.lastIndex = index;
+    const match = pattern.exec(source);
+    if (match) index += match[0].length;
+    return match;
+  };
+  const sign = (pattern: RegExp) => take(pattern)?.[0].trim();
+  const lengthTerm = (number: number, unit: string): LengthTerm => {
+    const millimeters = typedUnitMillimeters(unit);
+    return { value: number * millimeters / perDisplayUnit, isLength: true, typed: { number, millimeters } };
+  };
+  const factor = (isDivisor: boolean): LengthTerm => {
+    const prefix = sign(/[+-]\s*/y);
+    if (prefix) {
+      const { value, isLength } = factor(isDivisor);
+      return { value: prefix === "-" ? -value : value, isLength };
+    }
+    if (sign(/\(\s*/y)) {
+      const inner = sum();
+      if (!sign(/\)\s*/y)) return UNREAD;
+      const unit = take(UNIT_BEHIND_BRACKET);
+      if (!unit) return { value: inner.value, isLength: inner.isLength };
+      return inner.isLength ? UNREAD : lengthTerm(inner.value, unit[1]);
+    }
+    const pattern = isDivisor ? DIVISOR_WITH_UNIT : LENGTH_WITH_UNIT;
+    let part = take(pattern);
+    if (!part) {
+      const plain = take(PLAIN_QUANTITY);
+      return plain ? { value: parseMeasurementInput(plain[0]), isLength: false } : UNREAD;
+    }
+    let term = lengthTerm(parseMeasurementInput(part[1]), part[2]);
+    let last = typedUnitMillimeters(part[2]);
+    while ((part = take(pattern))) {
+      const next = typedUnitMillimeters(part[2]);
+      // "1 m 20 cm" goes on in a smaller unit; "20 mm 30 mm" misses its sign and stays unread.
+      if (!(next < last)) return UNREAD;
+      last = next;
+      term = { value: term.value + parseMeasurementInput(part[1]) * next / perDisplayUnit, isLength: true };
+    }
+    return term;
+  };
+  const product = (): LengthTerm => {
+    let left = factor(false);
+    for (let operator = sign(/[*\u00d7xX/\u00f7]\s*/y); operator; operator = sign(/[*\u00d7xX/\u00f7]\s*/y)) {
+      const divides = operator === "/" || operator === "\u00f7";
+      const right = factor(divides);
+      if (left.isLength && right.isLength) return UNREAD;
+      if (!divides) left = { value: left.value * right.value, isLength: left.isLength || right.isLength };
+      else if (!right.isLength) left = { value: left.value / right.value, isLength: left.isLength };
+      else if (right.typed) left = { value: left.value / right.typed.number * right.typed.millimeters / perDisplayUnit, isLength: true };
+      else return UNREAD;
+    }
+    return left;
+  };
+  const sum = (): LengthTerm => {
+    let left = product();
+    for (let operator = sign(/[+-]\s*/y); operator; operator = sign(/[+-]\s*/y)) {
+      const right = product();
+      left = { value: operator === "+" ? left.value + right.value : left.value - right.value, isLength: left.isLength || right.isLength };
+    }
+    return left;
+  };
+  take(/\s*/y);
+  const result = sum();
+  return index === source.length && result.isLength ? result.value : Number.NaN;
+}
+
+/**
+ * A length typed or pasted with its unit, as a number in the field's own one: "1 in" in a millimetre field becomes
+ * "(25.4)", "1 in + 3 mm" the sum, "1 ft 2 in" and 1'2" one length. A number without a unit is in the field's unit
+ * as ever. Text without any unit, and text that makes no length, comes back as it was.
+ */
+export function lengthInputText(text: string, workspace: LengthWorkspace = MILLIMETER_WORKSPACE) {
+  const source = typedLengthSource(text);
+  if (!HAS_UNIT.test(source)) return text;
+  const value = evaluateLengthTerms(source, lengthDisplayUnit(workspace).millimetersPerUnit);
+  return Number.isFinite(value) ? `(${value})` : text;
+}
+
+/** What parseMeasurementInput reads, for a field that holds a length: a unit may stand behind a number. In the field's unit, millimetres without a workspace. */
+export function parseLengthInput(value: string | number, workspace: LengthWorkspace = MILLIMETER_WORKSPACE) {
+  return parseMeasurementInput(typeof value === "string" ? lengthInputText(value, workspace) : value);
 }
 
 export function parseMeasurementInput(value: string | number) {
   if (typeof value === "number") return Number.isFinite(value) ? value : Number.NaN;
-  const fraction = parseFractionInput(value);
+  const normalizedChars = normalizeNumericChars(value);
+  const fraction = parseFractionInput(normalizedChars);
   if (fraction !== null) return fraction;
-  const compact = value.trim().replace(/[\s\u00a0]/g, "");
+  const compact = normalizedChars.trim().replace(/[\s\u00a0]/g, "");
   if (!compact) return Number.NaN;
-  if (looksLikeArithmetic(compact)) return evaluateArithmetic(value);
+  if (looksLikeArithmetic(compact)) return evaluateArithmetic(normalizedChars);
 
-  const commaIndex = compact.lastIndexOf(",");
-  const dotIndex = compact.lastIndexOf(".");
-  let normalized = compact.replace(/^[\u2212\u2013]/, "-");
-  if (commaIndex >= 0 && dotIndex >= 0) {
-    normalized = commaIndex > dotIndex
-      ? normalized.replace(/\./g, "").replace(",", ".")
-      : normalized.replace(/,/g, "");
-  } else if (commaIndex >= 0) {
-    normalized = normalized.replace(",", ".");
-  }
-
-  const parsed = Number(normalized);
+  const parsed = Number(normalizeNumberToken(compact));
   return Number.isFinite(parsed) ? parsed : Number.NaN;
 }
 
@@ -228,9 +410,10 @@ export function parseMeasurementInput(value: string | number) {
  */
 export function resolveMeasurementInput(raw: string | number, current: number) {
   if (typeof raw !== "string") return parseMeasurementInput(raw);
-  const compact = raw.trim().replace(/[\s\u00a0]/g, "");
-  if (!compact.endsWith("%")) return parseMeasurementInput(raw);
-  const percent = parseMeasurementInput(raw.trim().slice(0, -1));
+  const normalized = normalizeNumericChars(raw);
+  const compact = normalized.trim().replace(/[\s\u00a0]/g, "");
+  if (!compact.endsWith("%")) return parseMeasurementInput(normalized);
+  const percent = parseMeasurementInput(normalized.trim().slice(0, -1));
   if (!Number.isFinite(percent) || !Number.isFinite(current)) return Number.NaN;
   return current * (percent / 100);
 }
@@ -305,12 +488,12 @@ export function formatLengthMm(value: number, accuracy: number) {
 
 /** What the user types is in the workspace unit; the result is millimetres. */
 export function parseLengthMm(raw: string | number) {
-  return displayToMillimeters(parseMeasurementInput(raw), lengthUnit);
+  return displayToMillimeters(parseLengthInput(raw, lengthUnit), lengthUnit);
 }
 
 /** A trailing percent scales the current value (millimetres), anything else is a distance. */
 export function resolveLengthMm(raw: string | number, currentMm: number) {
-  if (typeof raw === "string" && raw.trim().endsWith("%")) return resolveMeasurementInput(raw, currentMm);
+  if (typeof raw === "string" && normalizeNumericChars(raw).trim().endsWith("%")) return resolveMeasurementInput(raw, currentMm);
   return parseLengthMm(raw);
 }
 

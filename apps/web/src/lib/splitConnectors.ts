@@ -43,13 +43,19 @@ export const SPLIT_CONNECTOR_KINDS: readonly SplitConnectorKind[] = ["none", "do
  * leans out from square to the face, and `dovetailTurn` how far the tongues are turned from the cut face's long way,
  * both in degrees; with `dovetailAutoTurn` the face chooses their way instead (placeSplitDovetails). `dovetailChamfers`
  * chamfers the tongue's ends and the groove's mouth so they find each other; without it they meet square and the joint
- * ends flush, as a dovetail in wood or one cut on a CNC router or plasma cutter would (Discussion #2258). `dowelBase` stands the loose dowels on a breakaway base (breakawayBase.ts), for a printer whose bed
+ * ends flush, as a dovetail in wood or one cut on a CNC router or plasma cutter would (Discussion #2258). `dovetailStop`
+ * closes one end of the tongues: the groove stops that far, in mm, short of the face's edge, so the joint cannot be seen
+ * from that side (a stopped dovetail, Discussion #2695); 0 leaves both ends open. `dovetailStopEnd` says which end
+ * (closeSplitTongues). `dowelBase` stands the loose dowels on a breakaway base (breakawayBase.ts), for a printer whose bed
  * moves. `dowelFilament` takes pieces of 1.75 mm filament as the dowels instead (Discussion #1986): the holes are made
  * for filament whatever `diameter` says, they keep less material round them so that a 3 mm plate has room for one, and
  * nothing is printed beside the halves. Magnets take `count`, `clearance` (round the magnet, per side) and their own size: `magnetDiameter` and
  * `magnetHeight` in mm, and `magnetWell` for the glue well below each pocket. A lip takes `depth`, how far its recess
  * goes into its half, `clearance`, and `lipWidth`, how thick the ring is, in mm (0: half of the thinnest wall).
  */
+/** Which end of a dovetail's tongues is closed: the one towards the plus or the minus side of the world axis they run most along. */
+export type DovetailStopEnd = "plus" | "minus";
+
 export type SplitConnectorOptions = {
   kind: SplitConnectorKind;
   count: number;
@@ -62,6 +68,8 @@ export type SplitConnectorOptions = {
   dovetailTurn: number;
   dovetailAutoTurn: boolean;
   dovetailChamfers: boolean;
+  dovetailStop: number;
+  dovetailStopEnd: DovetailStopEnd;
   dowelBase: boolean;
   dowelFilament: boolean;
   magnetDiameter: number;
@@ -82,6 +90,8 @@ export const SPLIT_CONNECTOR_DEFAULTS: SplitConnectorOptions = {
   dovetailTurn: 0,
   dovetailAutoTurn: true,
   dovetailChamfers: true,
+  dovetailStop: 0,
+  dovetailStopEnd: "plus",
   dowelBase: false,
   dowelFilament: false,
   magnetDiameter: MAGNET_POCKET_DEFAULTS.diameter,
@@ -163,6 +173,12 @@ export const MIN_DOVETAIL_ANGLE = 5;
 export const MAX_DOVETAIL_ANGLE = 30;
 /** The tongues' turn from the cut face's long way, either way, in degrees: 90 lies across it. */
 export const MAX_DOVETAIL_TURN = 90;
+/**
+ * The least and most a closed dovetail end stops short of the face's edge, in mm (Discussion #2695). Less than the
+ * least leaves too thin a wall over the groove's end to print or to hide it; 0 means open.
+ */
+export const MIN_DOVETAIL_STOP = 1.5;
+export const MAX_DOVETAIL_STOP = 50;
 /** The tongue's ends are chamfered so they find the groove, at most this much, in mm. */
 const MAX_DOVETAIL_CHAMFER = 0.8;
 /** Without a number given, a piece gets one tongue for every this many tongue widths across it, at least one and at most MAX_AUTO_DOVETAILS. */
@@ -224,6 +240,9 @@ export function normalizeSplitConnectorOptions(value?: Partial<Record<keyof Spli
   if (turn !== null) result.dovetailTurn = clamp(turn, -MAX_DOVETAIL_TURN, MAX_DOVETAIL_TURN);
   if (typeof value?.dovetailAutoTurn === "boolean") result.dovetailAutoTurn = value.dovetailAutoTurn;
   if (typeof value?.dovetailChamfers === "boolean") result.dovetailChamfers = value.dovetailChamfers;
+  const stop = finiteNumber(value?.dovetailStop);
+  if (stop !== null) result.dovetailStop = stop > 0 ? clamp(stop, MIN_DOVETAIL_STOP, MAX_DOVETAIL_STOP) : 0;
+  if (value?.dovetailStopEnd === "plus" || value?.dovetailStopEnd === "minus") result.dovetailStopEnd = value.dovetailStopEnd;
   if (typeof value?.dowelBase === "boolean") result.dowelBase = value.dowelBase;
   if (typeof value?.dowelFilament === "boolean") result.dowelFilament = value.dowelFilament;
   const magnetDiameter = finiteNumber(value?.magnetDiameter);
@@ -1035,7 +1054,13 @@ const longestStretch = (stretches: readonly Vec2[]) => stretches.reduce<Vec2>((b
  * to edge of the face, one for each time the line crosses the piece; and `hold`, the longest stretch where its whole margin
  * lies in the face, where the other half is probed for room for the groove.
  */
-export type SplitTongue = { angle: number; offset: number; segments: Vec2[]; hold: Vec2 };
+export type SplitTongue = { angle: number; offset: number; segments: Vec2[]; hold: Vec2; closed?: SplitTongueStop };
+
+/**
+ * A tongue's closed end (closeSplitTongues): at the `end` of its stretches (largest s) or at their `start`, where the
+ * tongue now ends, `at` along it. The groove stops the end play past it, so the rest of the face's edge stays whole.
+ */
+export type SplitTongueStop = { side: "start" | "end"; at: number };
 
 /**
  * Where the tongues of a dovetail go on one piece of the cut face, given by its outside and its holes in the plane's frame,
@@ -1249,6 +1274,38 @@ export function placeSplitDovetails(pieces: ReadonlyArray<readonly SectionRing[]
     }
   }
   return best!;
+}
+
+/**
+ * The tongues with one end closed, a stopped dovetail (Discussion #2695): each tongue ends `dovetailStop` short of the
+ * face's edge on the end asked for, its stretches cut back to there, so its groove stops short of the edge as well and
+ * the joint cannot be seen from that side; the halves slide together from the open end. Which end is `dovetailStopEnd`
+ * of the world axis the tongues run most along - plus is the end towards larger x, y or z - so it stays the same for
+ * every cut and whichever half gets the grooves. A stretch left shorter than MIN_DOVETAIL_HOLD is dropped, and a tongue
+ * with none left is dropped with it. With `dovetailStop` 0 the tongues are returned as they are.
+ */
+export function closeSplitTongues(tongues: readonly SplitTongue[], frame: SplitPlaneFrame, options: Pick<SplitConnectorOptions, "dovetailStop" | "dovetailStopEnd">): SplitTongue[] {
+  if (!(options.dovetailStop > 0)) return [...tongues];
+  return tongues.flatMap((tongue) => {
+    if (!tongue.segments.length) return [];
+    const side = tongueStopSide(frame, tongue.angle, options.dovetailStopEnd);
+    const edge = side === "end" ? Math.max(...tongue.segments.map(([, end]) => end)) : Math.min(...tongue.segments.map(([start]) => start));
+    const at = round3(side === "end" ? edge - options.dovetailStop : edge + options.dovetailStop);
+    const cut = (stretch: Vec2): Vec2 => (side === "end" ? [stretch[0], Math.min(stretch[1], at)] : [Math.max(stretch[0], at), stretch[1]]);
+    const segments = tongue.segments.map(cut).filter(([start, end]) => end - start >= MIN_DOVETAIL_HOLD - 1e-9);
+    if (!segments.length) return [];
+    const [holdStart, holdEnd] = cut(tongue.hold);
+    const hold: Vec2 = holdEnd - holdStart >= MIN_DOVETAIL_HOLD - 1e-9 ? [holdStart, holdEnd] : longestStretch(segments);
+    return [{ ...tongue, segments, hold, closed: { side, at } }];
+  });
+}
+
+/** Which end of tongues running `angle` degrees in the frame lies towards the plus or minus side of the world axis they run most along. */
+export function tongueStopSide(frame: SplitPlaneFrame, angle: number, end: DovetailStopEnd): "start" | "end" {
+  const [a, b] = fromTongues(angle, 1, 0);
+  const way = [0, 1, 2].map((axis) => frame.u[axis] * a + frame.v[axis] * b);
+  const most = way.reduce((best, value, axis) => (Math.abs(value) > Math.abs(way[best]) + 1e-9 ? axis : best), 0);
+  return (way[most] >= 0) === (end === "plus") ? "end" : "start";
 }
 
 /**

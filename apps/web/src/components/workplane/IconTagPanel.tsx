@@ -8,7 +8,7 @@ import { DEFAULT_ICON_TAG_FINISHED_WIDTH, iconWidthForFinishedWidth, MAX_ICON_TA
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
-import { parseMeasurementInput } from "@/lib/measurementUnits";
+import { parseLengthInput } from "@/lib/measurementUnits";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, tracedIconSource, type IconSource } from "@/lib/pictureIcon";
 import type { RasterPart } from "@/lib/rasterTrace";
 import { useLanguage } from "@/lib/useLanguage";
@@ -48,7 +48,7 @@ export function IconTagPanel({ onClose, onCreate }: {
     setPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [source]);
-  const parsed = parseMeasurementInput(width);
+  const parsed = parseLengthInput(width);
   const widthOk = Number.isFinite(parsed) && parsed >= MIN_ICON_TAG_FINISHED_WIDTH && parsed <= MAX_ICON_TAG_FINISHED_WIDTH;
   const choose = async (file: File) => {
     const run = ++chooseRunRef.current;

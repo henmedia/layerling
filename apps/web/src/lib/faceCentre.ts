@@ -82,7 +82,7 @@ export function planarFaces(
   positions: ArrayLike<number>,
   index: ArrayLike<number> | null,
   maxTriangles = 2_000_000,
-): { faceOf: (triangle: number) => PlanarFace | null } | null {
+): { faceOf: (triangle: number) => PlanarFace | null; trianglesOf: (triangle: number) => readonly number[] } | null {
   const triangleCount = Math.floor((index ? index.length : positions.length / 3) / 3);
   const vertexCount = Math.floor(positions.length / 3);
   if (triangleCount === 0 || triangleCount > maxTriangles) return null;
@@ -372,6 +372,10 @@ export function planarFaces(
   };
 
   return {
+    /** The triangles of the face a triangle belongs to, once faceOf has been asked about it. */
+    trianglesOf(triangle: number) {
+      return regions[regionOf[triangle]]?.triangles ?? [];
+    },
     faceOf(triangle: number) {
       if (!(triangle >= 0 && triangle < triangleCount) || !(areas[triangle] > 0)) return null;
       const region = regionOf[triangle] >= 0 ? regionOf[triangle] : grow(triangle);

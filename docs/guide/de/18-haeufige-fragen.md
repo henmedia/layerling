@@ -372,6 +372,12 @@ Mehr dazu: [Zurückschauen: die Verlaufsansicht](chapter:auswaehlen-und-anordnen
 
 Mehr dazu: [Formen setzen und einstellen](chapter:formen#eine-form-hinzufuegen)
 
+### Warum sind meine Skizzenlinien dünn und gestrichelt, und warum entsteht daraus kein Körper?
+
+In der Gruppe {{ui:sketch.group.draw}} ist {{ui:sketch.construction}} eingeschaltet: Neue Linien sind dann Hilfslinien. Sie werden dünn und gestrichelt gezeichnet und gehören nie zum Körper. Schalte das mit dem Knopf oder mit [[6]] wieder aus (solange keine Linie gezeichnet wird). Eine schon gezeichnete Linie wird wieder normal, wenn du sie anklickst und {{ui:sketch.makeSolid}} wählst; für mehrere Linien ziehst du vorher mit {{ui:sketch.select}} einen Rahmen darum. Schließe dann den Umriss und klicke auf {{ui:sketch.finishSketch}}.
+
+Mehr dazu: [Hilfslinien](chapter:skizzen#hilfslinien)
+
 ### Wie hoch wird ein Körper aus einer Skizze, und wie ändere ich das?
 
 Einen eigenen Schritt zum Hochziehen gibt es nicht. {{ui:sketch.extrude}} legt nur fest, was aus dem Umriss wird, und {{ui:sketch.finishSketch}} baut den Körper dann 10 mm hoch. Wähle ihn aus und ändere in seinen Eigenschaften {{ui:prop.height}}, wie bei jeder anderen Form.
@@ -419,6 +425,12 @@ Mehr dazu: [Übergang](chapter:gewinde-und-mechanik#uebergang)
 Das Wickeln backt den Text zu einem Netz: Seine Texteinstellungen sind danach weg, und er lässt sich nicht mehr bearbeiten. Mach das Wickeln mit {{ui:editor.tool.undo}} ([[Strg]]+[[Z]]) rückgängig, ändere den flachen Text und wickle ihn mit demselben Durchmesser erneut; weiter zurück führt die Verlaufsansicht. Zur Sicherheit: Dupliziere den flachen Text vor dem Wickeln und blende die Kopie aus, dann kommst du jederzeit zu ihm zurück.
 
 Mehr dazu: [Um einen Zylinder wickeln](chapter:formen#um-einen-zylinder-wickeln)
+
+### Ich finde ein Teil nicht mehr. Wo ist es?
+
+Wahrscheinlich liegt es weit neben der Platte. Öffne die Objektliste ({{ui:editor.tool.showOutliner}} oder [[Strg]]+[[Umschalt]]+[[O]]), klicke das Teil an und drücke [[F]]: Die Ansicht springt zu ihm, egal wie weit es weg ist. Um es auf die Platte zurückzuholen, trage in seinen Eigenschaften unter {{ui:inspector.position}} bei {{ui:prop.positionX}} und {{ui:prop.positionY}} eine 0 ein. Ist das Auge neben dem Namen durchgestrichen, ist das Teil nur ausgeblendet; ein Klick auf das Auge zeigt es wieder.
+
+Mehr dazu: [Die Objektliste](chapter:auswaehlen-und-anordnen#die-objektliste)
 
 ## Drucken und Export
 

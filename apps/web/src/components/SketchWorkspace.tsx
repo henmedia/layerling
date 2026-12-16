@@ -2502,6 +2502,7 @@ export function SketchWorkspace({
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.key === "Shift") {
         syncShiftConstrain(true);
       } else if (event.key === "Alt") {
@@ -4546,10 +4547,16 @@ export function SketchWorkspace({
 type ImageCalibrationStep = { type: "start" } | { type: "cancel" } | { type: "apply"; length: number };
 
 /** The size of a swept section at the end of its path (#2263): taken with Enter or on leaving the field, put back when it does not fit. */
-function SweepEndSizeField({ size, onChange }: { size: number; onChange: (size: number) => void }) {
+export function SweepEndSizeField({ size, onChange }: { size: number; onChange: (size: number) => void }) {
   const [draft, setDraft] = useState(String(size));
   const value = parseMeasurementInput(draft);
+  // Escape leaves the field at once, when this render still holds what was typed: it must not be taken.
+  const cancelledRef = useRef(false);
   const apply = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      return;
+    }
     if (!isSweepEndSize(value)) setDraft(String(size));
     else if (value !== size) onChange(value);
   };
@@ -4566,8 +4573,15 @@ function SweepEndSizeField({ size, onChange }: { size: number; onChange: (size: 
         onChange={(event) => setDraft(event.currentTarget.value)}
         onBlur={apply}
         onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
           if (event.key === "Enter") event.currentTarget.blur();
-          if (event.key === "Escape") setDraft(String(size));
+          if (event.key === "Escape") {
+            event.preventDefault();
+            markEscapeHandled(event.nativeEvent);
+            setDraft(String(size));
+            cancelledRef.current = true;
+            event.currentTarget.blur();
+          }
           event.stopPropagation();
         }}
       />
@@ -5115,6 +5129,7 @@ export function SketchImageRange({
           onChange={(event) => setDraft(event.currentTarget.value)}
           onBlur={commit}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
             if (event.key === "Enter") event.currentTarget.blur();
             else if (event.key === "Escape") {
               event.preventDefault();
@@ -5178,6 +5193,7 @@ function SketchImagePositionField({
         onChange={(event) => setDraft(event.currentTarget.value)}
         onBlur={commit}
         onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
           if (event.key === "Enter") event.currentTarget.blur();
           else if (event.key === "Escape") {
             event.preventDefault();

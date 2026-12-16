@@ -4,7 +4,7 @@ import { ArrowLeftRight, Check, LoaderCircle, MousePointerClick, X } from "lucid
 import { useEffect, useRef, useState } from "react";
 import { useWheelField } from "@/lib/useWheelField";
 import { wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
-import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput } from "@/lib/measurementUnits";
+import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput, parseMeasurementInput } from "@/lib/measurementUnits";
 import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxisLabel, splitPositionFromShown, splitRotationAxes, splitShownPosition, type SplitRotation } from "@/lib/modelSplit";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
@@ -20,12 +20,14 @@ import {
   MAX_DOVETAIL_ANGLE,
   MAX_DOVETAIL_DEPTH,
   MAX_DOVETAIL_TURN,
+  MAX_DOVETAIL_STOP,
   MAX_DOVETAIL_WIDTH,
   MAX_LIP_WIDTH,
   MIN_CONNECTOR_DEPTH,
   MIN_CONNECTOR_DIAMETER,
   MIN_DOVETAIL_ANGLE,
   MIN_DOVETAIL_DEPTH,
+  MIN_DOVETAIL_STOP,
   MIN_DOVETAIL_WIDTH,
   MIN_LIP_WIDTH,
   SPLIT_CONNECTOR_KINDS,
@@ -151,15 +153,15 @@ export function splitDisplayNumber(value: number): number {
  * How far the plane stands from the face Pick face laid it on (Discussion #2282). It starts at 0; type -25 and the plane
  * goes 25 below the face, while the position above it keeps saying where the plane really is.
  */
-function SplitFaceOffsetField({ value, unit, accuracy, step, disabled, onCommit }: {
+function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit }: {
   value: number;
   unit: string;
-  accuracy: WorkplaneWorkspaceSettings["accuracy"];
+  workspace: WorkplaneWorkspaceSettings;
   step: number;
   disabled: boolean;
   onCommit: (value: number) => void;
 }) {
-  const formatted = formatMeasurementNumber(value, accuracy, step);
+  const formatted = formatMeasurementNumber(value, workspace.accuracy, step);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(formatted);
   useEffect(() => {
@@ -181,7 +183,7 @@ function SplitFaceOffsetField({ value, unit, accuracy, step, disabled, onCommit 
       return;
     }
     openedWithRef.current = null;
-    const parsed = parseMeasurementInput(draft);
+    const parsed = parseLengthInput(draft, workspace);
     if (Number.isFinite(parsed)) onCommit(parsed);
     setEditing(false);
   };
@@ -208,6 +210,7 @@ function SplitFaceOffsetField({ value, unit, accuracy, step, disabled, onCommit 
           }}
           onBlur={commit}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
             if (event.key === "Enter") {
               event.preventDefault();
               event.stopPropagation();
@@ -390,7 +393,7 @@ export function SplitPanel({
   const positionInputRef = useRef<HTMLInputElement>(null);
   const positionWheelShownRef = useRef<string | null>(null);
   useWheelField(positionInputRef, positionEditing && !busy, ({ direction, keys }) => {
-    const parsed = parseMeasurementInput(positionDraft);
+    const parsed = parseLengthInput(positionDraft, workspace);
     const current = Number.isFinite(parsed) ? parsed : displayPosition;
     const next = Math.min(displayMax, Math.max(displayMin, wheelNextValue(current, direction, wheelBaseStep(displayMin, displayMax, displayStep, unit === "in"), keys)));
     const shown = formatMeasurementNumber(next, workspace.accuracy, displayStep);
@@ -412,7 +415,7 @@ export function SplitPanel({
       return;
     }
     positionWheelShownRef.current = null;
-    const value = parseMeasurementInput(positionDraft);
+    const value = parseLengthInput(positionDraft, workspace);
     if (Number.isFinite(value)) applyDisplayPosition(value);
     setPositionEditing(false);
   };
@@ -532,6 +535,7 @@ export function SplitPanel({
               }}
               onBlur={commitPositionDraft}
               onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                 if (event.key === "Enter") {
                   event.preventDefault();
                   event.stopPropagation();
@@ -567,7 +571,7 @@ export function SplitPanel({
           <SplitFaceOffsetField
             value={splitDisplayNumber(displayPosition - displayFace)}
             unit={unit}
-            accuracy={workspace.accuracy}
+            workspace={workspace}
             step={displayStep}
             disabled={positionLocked}
             onCommit={(offset) => applyDisplayPosition(displayFace + offset)}
@@ -804,6 +808,34 @@ export function SplitPanel({
             <input type="checkbox" checked={connectors.dovetailChamfers} disabled={busy} onChange={(event) => onConnectorsChange({ dovetailChamfers: event.currentTarget.checked })} />
             <span>{t("split.dovetailChamfers")}</span>
           </label>
+          {/* One end closed, so the joint cannot be seen from that side: a stopped dovetail (Discussion #2695). 0 leaves both ends open. */}
+          <EdgeModifierSlider
+            label={t("split.dovetailStop")}
+            value={connectors.dovetailStop}
+            min={0}
+            max={MAX_DOVETAIL_STOP}
+            step={0.5}
+            workspace={workspace}
+            length
+            disabled={busy}
+            // Below the smallest stop it snaps: stepping down from it opens the end again, anything else goes up to it.
+            onChange={(value) => onConnectorsChange({ dovetailStop: value > 0 && value < MIN_DOVETAIL_STOP ? (connectors.dovetailStop === MIN_DOVETAIL_STOP ? 0 : MIN_DOVETAIL_STOP) : value })}
+          />
+          {connectors.dovetailStop > 0 ? (
+            <label className="edge-modifier-field">
+              <span>{t("split.dovetailStopEnd")}</span>
+              <select
+                aria-label={t("split.dovetailStopEnd")}
+                value={connectors.dovetailStopEnd}
+                disabled={busy}
+                onChange={(event) => onConnectorsChange({ dovetailStopEnd: event.currentTarget.value === "minus" ? "minus" : "plus" })}
+              >
+                <option value="plus">{t("split.dovetailStopEndPlus")}</option>
+                <option value="minus">{t("split.dovetailStopEndMinus")}</option>
+              </select>
+            </label>
+          ) : null}
+          <span className="shell-openings-summary">{t(connectors.dovetailStop > 0 ? "split.dovetailStopHint" : "split.dovetailStopOpen")}</span>
           {/* A switch of its own, so that 0 can be asked for: lengthwise, whatever the face has room for (Discussion #2201). */}
           <label className="edge-modifier-check" title={t("split.dovetailAutoTurnHint")}>
             <input type="checkbox" checked={connectors.dovetailAutoTurn} disabled={busy} onChange={(event) => onConnectorsChange({ dovetailAutoTurn: event.currentTarget.checked })} />

@@ -372,6 +372,12 @@ Az {{ui:editor.tool.align}} az alakzatot körülvevő keret szerint igazít köz
 
 Bővebben: [Alakzatok elhelyezése és beállítása](chapter:shapes#alakzat-hozzaadasa)
 
+### Miért vékonyak és szaggatottak a vázlatom vonalai, és miért nem lesz belőlük test?
+
+A {{ui:sketch.group.draw}} csoportban be van kapcsolva a {{ui:sketch.construction}}: az új vonalak ilyenkor segédvonalak, vékonyan és szaggatottan rajzolódnak, és soha nem részei a testnek. Kapcsold ki a gombjával vagy a [[6]] billentyűvel (amíg nem rajzolsz vonalat). Egy már megrajzolt vonal újra normál lesz, ha rákattintasz, és a {{ui:sketch.makeSolid}} lehetőséget választod; több vonalnál előbb húzz köréjük keretet a {{ui:sketch.select}} eszközzel. Ezután zárd be a körvonalat, és kattints a {{ui:sketch.finishSketch}} gombra.
+
+Bővebben: [Segédvonalak](chapter:sketches#segedvonalak)
+
 ### Milyen magas a vázlatból készült test, és hogyan változtathatom meg?
 
 Nincs külön lépés a körvonal felhúzására. A {{ui:sketch.extrude}} csak azt adja meg, mi lesz a körvonalból, majd a {{ui:sketch.finishSketch}} 10 mm magas testet épít. Jelöld ki, és módosítsd a tulajdonságai között ezt: {{ui:prop.height}}, mint bármely más alakzatnál.
@@ -419,6 +425,12 @@ Bővebben: [Átmenet](chapter:threads-and-mechanics#atmenet)
 A tekerés a szöveget hálóvá égeti, így a szövegbeállításai megszűnnek, és már nem szerkeszthető. Vonja vissza a tekerést a {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]) gombbal, módosítsa a lapos szöveget, és tekerje fel újra ugyanazzal az átmérővel; az előzménynézet messzebbre is visszanéz. Biztonság kedvéért tekerés előtt duplikálja a lapos szöveget, és rejtse el a másolatot: így mindig visszatérhet hozzá.
 
 Bővebben: [Hengerre tekerés](chapter:shapes#hengerre-tekeres)
+
+### Nem találok egy alkatrészt. Hol van?
+
+Valószínűleg messze a lemez mellett fekszik. Nyisd meg az objektumlistát ({{ui:editor.tool.showOutliner}} vagy [[Ctrl]]+[[Shift]]+[[O]]), kattints az alkatrészre, és nyomd meg az [[F]] billentyűt: a nézet odaugrik, bármilyen messze van. Ha vissza akarod hozni a lemezre, a beállításaiban a(z) {{ui:inspector.position}} résznél írj 0-t a(z) {{ui:prop.positionX}} és {{ui:prop.positionY}} mezőbe. Ha a neve melletti szem át van húzva, az alkatrész csak rejtett; a szemre kattintva újra megjelenik.
+
+Bővebben: [Az objektumlista](chapter:select-and-arrange#the-object-list)
 
 ## Nyomtatás és exportálás
 

@@ -810,7 +810,14 @@ export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart"> 
   return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap" || shape.skadisPart === "openGridConnector" || shape.skadisPart === "tClip" || shape.skadisPart === "tClipSeat");
 }
 
+/**
+ * Bodies that came out of canonicalizeShape: going through again gives them back as they are, so that the bodies a step
+ * leaves alone stay the same objects and the view skips them. Nothing may be set on such a body afterwards, only on a copy.
+ */
+const canonicalShapes = new WeakSet<WorkplaneShape>();
+
 export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
+  if (canonicalShapes.has(unrepaired)) return unrepaired;
   const shape = repairClampedMeshBase(unrepaired);
   const next: WorkplaneShape = {
     ...shape,
@@ -926,6 +933,7 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   if (shape.edgeTreatmentHistory) {
     next.edgeTreatmentHistory = canonicalEdgeTreatmentHistory(shape.edgeTreatmentHistory);
   }
+  canonicalShapes.add(next);
   return next;
 }
 
@@ -1260,6 +1268,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityOpenLeft === b.gridfinityOpenLeft &&
     a.gridfinityOpenRight === b.gridfinityOpenRight &&
     a.gridfinityLipChamfer === b.gridfinityLipChamfer &&
+    a.gridfinityLipStoppers === b.gridfinityLipStoppers &&
     a.gridfinityWallThickness === b.gridfinityWallThickness &&
     a.gridfinityPaddingBack === b.gridfinityPaddingBack &&
     a.gridfinityPaddingFront === b.gridfinityPaddingFront &&
@@ -1316,6 +1325,11 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisSplitBed === b.skadisSplitBed &&
     a.skadisScrewSpacing === b.skadisScrewSpacing &&
     a.skadisScrewSize === b.skadisScrewSize &&
+    a.skadisDividersX === b.skadisDividersX &&
+    a.skadisDividersZ === b.skadisDividersZ &&
+    a.skadisDividerThickness === b.skadisDividerThickness &&
+    a.skadisDividerHeight === b.skadisDividerHeight &&
+    a.skadisDividerInsert === b.skadisDividerInsert &&
     a.skadisOpenEdges === b.skadisOpenEdges &&
     JSON.stringify(a.lidFor ?? null) === JSON.stringify(b.lidFor ?? null) &&
     (a.insertFor?.body ?? null) === (b.insertFor?.body ?? null) &&

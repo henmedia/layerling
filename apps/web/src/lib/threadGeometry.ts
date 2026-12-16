@@ -514,7 +514,7 @@ export function normalizeThreadRole(value?: string): ThreadRole {
   return value === "screw" || value === "nut" || value === "bore" ? value : DEFAULT_THREAD_ROLE;
 }
 
-export const THREAD_HEADS: readonly ThreadHead[] = ["cylinder", "countersunk", "hex", "square", "flange", "wing", "knob"];
+export const THREAD_HEADS: readonly ThreadHead[] = ["cylinder", "countersunk", "hex", "square", "flange", "wing", "knob", "round"];
 
 export function normalizeThreadHead(value?: string): ThreadHead {
   return THREAD_HEADS.includes(value as ThreadHead) ? value as ThreadHead : DEFAULT_THREAD_HEAD;
@@ -522,7 +522,7 @@ export function normalizeThreadHead(value?: string): ThreadHead {
 
 /** The outline of a nut (#1131): the head field, which a nut had no use for, says which; the screw heads that are no nut make a hex nut, as every nut was. */
 export function threadNutShape(head: ThreadHead): ThreadHead {
-  return head === "square" || head === "flange" || head === "wing" || head === "knob" ? head : "hex";
+  return head === "square" || head === "flange" || head === "wing" || head === "knob" || head === "round" ? head : "hex";
 }
 
 /** The heads and nut shapes (#1131) built from outlines in tiers, rather than the hexagon and cylinder of old. */
@@ -554,6 +554,7 @@ export function threadOutlineTiers(settings: Pick<ThreadSettings, "role" | "head
     const acrossFlats = threadSizeSpec(d, settings.pitch).acrossFlats;
     const shape = threadNutShape(settings.head);
     if (shape === "square") return [{ from: 0, to: height, outline: { kind: "square", acrossFlats } }];
+    if (shape === "round") return [{ from: 0, to: height, outline: { kind: "round", radius: nutGripSize(settings) / 2 } }];
     if (shape === "wing") return [{ from: 0, to: height, outline: { kind: "wing", hubRadius: acrossFlats / 2, halfSpan: nutGripSize(settings) / 2, halfWidth: (settings.wingWidth ?? defaultThreadWingWidth(settings)) / 2 } }];
     if (shape === "knob") return [{ from: 0, to: height, outline: knobGripOutline(nutGripSize(settings), settings) }];
     const flange = flangeMeasures(d, acrossFlats, height);
@@ -581,9 +582,14 @@ function wingHeadOutline(diameter: number, span: number, width: number): ThreadO
 /** The measures of a wing or star knob (Discussion #2498); one left out is the standard one. */
 type GripMeasures = { nutSize?: number; wingWidth?: number; knobLobes?: number; knobNotch?: number };
 
-/** A star knob nut's diameter, a wing nut's span: five times the thread unless set. */
-function nutGripSize(settings: Pick<ThreadSettings, "diameter"> & GripMeasures) {
-  return settings.nutSize ?? settings.diameter * 5;
+/** A round nut (Discussion #2775) is as wide as the hexagon across flats; a star knob nut and a wing nut's span are five times the thread. */
+function defaultNutSize(settings: Pick<ThreadSettings, "head" | "diameter" | "pitch">) {
+  return threadNutShape(settings.head) === "round" ? threadSizeSpec(settings.diameter, settings.pitch).acrossFlats : settings.diameter * 5;
+}
+
+/** A star knob or round nut's diameter, a wing nut's span, as set or as it comes. */
+function nutGripSize(settings: Pick<ThreadSettings, "head" | "diameter" | "pitch"> & GripMeasures) {
+  return settings.nutSize ?? defaultNutSize(settings);
 }
 
 function knobGripOutline(size: number, settings: GripMeasures): ThreadOutline {
@@ -610,6 +616,11 @@ function nutBoreReach(settings: Pick<ThreadSettings, "diameter"> & { clearance?:
  */
 export function threadNutSizeLimits(settings: Pick<ThreadSettings, "head" | "diameter" | "pitch"> & { clearance?: number; chamfer?: number; chamferLow?: number }) {
   const d = settings.diameter;
+  // A round nut needs no more than the wall round its bore.
+  if (threadNutShape(settings.head) === "round") {
+    const min = 2 * nutBoreReach(settings);
+    return { min, max: Math.max(min, d * 8) };
+  }
   const wanted = threadNutShape(settings.head) === "knob"
     ? (2 * nutBoreReach(settings)) / (KNOB_SCALLOP_CENTER - KNOB_SCALLOP_RADIUS)
     : threadSizeSpec(d, settings.pitch).acrossFlats * 1.25;
@@ -644,7 +655,7 @@ type GripFields = Pick<ThreadShapeFields, "threadNutSize" | "threadWingWidth" | 
 /** The measures of the wings or the knob, in this order: the size bounds the width and the notch, as the points do. */
 export function threadGripSettings(shape: GripFields, head: GripShape) {
   const sizeLimits = threadNutSizeLimits(head);
-  const nutSize = clamp(finite(shape.threadNutSize, head.diameter * 5), sizeLimits.min, sizeLimits.max);
+  const nutSize = clamp(finite(shape.threadNutSize, defaultNutSize(head)), sizeLimits.min, sizeLimits.max);
   const sized = { ...head, nutSize };
   const widthLimits = threadWingWidthLimits(sized);
   const wingWidth = clamp(finite(shape.threadWingWidth, defaultThreadWingWidth(head)), widthLimits.min, widthLimits.max);
@@ -662,7 +673,7 @@ export function threadGripFields(shape: GripFields, head: GripShape) {
   const own = (value: number | undefined, measured: number, normal: number) =>
     value === undefined || Math.abs(measured - normal) < 1e-6 ? undefined : measured;
   return {
-    threadNutSize: own(shape.threadNutSize, resolved.nutSize, head.diameter * 5),
+    threadNutSize: own(shape.threadNutSize, resolved.nutSize, defaultNutSize(head)),
     threadWingWidth: own(shape.threadWingWidth, resolved.wingWidth, sizedOnly.wingWidth),
     threadKnobLobes: own(shape.threadKnobLobes, resolved.knobLobes, KNOB_LOBES),
     threadKnobNotch: own(shape.threadKnobNotch, resolved.knobNotch, sizedOnly.knobNotch),
@@ -727,11 +738,11 @@ export function threadLead(settings: Pick<ThreadSettings, "pitch" | "starts">) {
 /**
  * The most play a thread can have. A nut's bore is wider than its thread by the play, and a small free size (1 to
  * 1.8 mm, 2.2 mm) is narrower across its flats than thread plus 1.5 mm: there the bore came out through the flats and
- * the nut's end faces turned over. Such a nut keeps 0.05 mm of wall at its flats. A star knob nut is far wider and
- * keeps the full play, as every nut from 2.5 mm on does.
+ * the nut's end faces turned over. Such a nut keeps 0.05 mm of wall at its flats. A star knob nut is far wider and a
+ * round nut is never narrower than its bore needs: both keep the full play, as every nut from 2.5 mm on does.
  */
 export function threadClearanceLimit(nut?: Pick<ThreadSettings, "role" | "head" | "diameter" | "pitch">) {
-  if (!nut || nut.role !== "nut" || threadNutShape(nut.head) === "knob") return MAX_THREAD_CLEARANCE;
+  if (!nut || nut.role !== "nut" || threadNutShape(nut.head) === "knob" || threadNutShape(nut.head) === "round") return MAX_THREAD_CLEARANCE;
   const room = threadSizeSpec(nut.diameter, nut.pitch).acrossFlats - nut.diameter;
   return clamp(room - 0.1, MIN_THREAD_CLEARANCE, MAX_THREAD_CLEARANCE);
 }
@@ -924,6 +935,8 @@ export function threadSettings(shape: ThreadShapeFields): ThreadSettings {
     diameter,
     pitch: normalizeThreadPitch(shape.threadPitch, diameter),
   };
+  // "round" is a nut's shape only; a screw made from such a nut has the cylinder head.
+  if (head.role === "screw" && head.head === "round") head.head = "cylinder";
   const profile = normalizeThreadProfile(shape.threadProfile);
   const clearance = normalizeThreadClearance(shape.threadClearance, head);
   const headHeight = normalizeThreadHeadHeight(shape.threadHeadHeight, head);
@@ -1079,6 +1092,7 @@ function headInscribedRadius(settings: HeadSizeShape & { headDiameter: number })
   // A nut's collar stands on its top face: the hexagon, square or flange nut's hex part and a wing nut's hub reach
   // half the width across flats, a star knob nut its scallops as the knob head does.
   if (settings.role === "nut") {
+    if (threadNutShape(settings.head) === "round") return nutGripSize(settings) / 2;
     if (threadNutShape(settings.head) === "knob") {
       const outline = knobGripOutline(nutGripSize(settings), settings);
       return outline.kind === "knob" ? outline.scallopCenter - outline.scallopRadius : nutGripSize(settings) / 2;
@@ -1130,7 +1144,9 @@ export function threadCollarDiameterLimits(settings: CollarShape) {
     // top face over (Runde 17): there the walled minimum stops 0.05 mm within the flats. Every larger nut is as before.
     const mouth = settings.diameter + (settings.clearance ?? 0) + 2 * (settings.chamfer ?? 0);
     const walled = settings.diameter * 1.3 + 0.4;
-    const min = Math.max(walled < widest ? walled : widest - 0.05, Math.min(widest, mouth + 0.1));
+    // Never closer than 0.05 mm to the rim: a round nut's rim is a polygon, whose edges lie a little inside its circle.
+    const round = threadNutShape(settings.head) === "round";
+    const min = Math.max(round || walled >= widest ? Math.min(walled, widest - 0.05) : walled, Math.min(widest, mouth + 0.1));
     return { min, max: Math.max(min, widest - 0.4) };
   }
   // A small star knob's notches come closer to the shaft than that (Discussion #2498): the collar stays within them.
@@ -2236,8 +2252,9 @@ export function threadFootprintPatch(shape: ThreadShapeFields & { width?: number
     ...(drift < 1e-6
       ? { threadHeadDiameter: shape.threadHeadDiameter, threadDrive: shape.threadDrive, threadDriveSize: shape.threadDriveSize, threadDriveDepth: shape.threadDriveDepth }
       : { threadHeadDiameter: scaled.headDiameter, threadDrive: scaled.drive, threadDriveSize: scaled.driveSize, threadDriveDepth: scaled.driveDepth }),
-    // The wings and the knob: a measure of its own grows with a pull, one never set goes on following the size.
-    ...(shape.threadNutSize === undefined ? {} : { threadNutSize: scaled.nutSize }),
+    // The wings and the knob: a measure of its own grows with a pull, one never set goes on following the size. A round
+    // nut's own width does not grow in step with the thread, so a pull writes it down.
+    ...(shape.threadNutSize === undefined && !(drift >= 1e-6 && scaled.role === "nut" && threadNutShape(scaled.head) === "round") ? {} : { threadNutSize: scaled.nutSize }),
     ...(shape.threadWingWidth === undefined ? {} : { threadWingWidth: scaled.wingWidth }),
     ...(shape.threadKnobLobes === undefined ? {} : { threadKnobLobes: scaled.knobLobes }),
     ...(shape.threadKnobNotch === undefined ? {} : { threadKnobNotch: scaled.knobNotch }),

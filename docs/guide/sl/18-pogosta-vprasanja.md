@@ -372,6 +372,12 @@ Več: [Pogled nazaj: pogled zgodovine](chapter:izbiranje-in-razporejanje#pogled-
 
 Več: [Postavljanje in nastavljanje oblik](chapter:oblike#dodaj-obliko)
 
+### Zakaj so črte moje skice tanke in črtkane in zakaj iz njih ne nastane telo?
+
+V skupini {{ui:sketch.group.draw}} je vklopljeno {{ui:sketch.construction}}: nove črte so takrat pomožne, narisane tanko in črtkano, in nikoli niso del telesa. Izklopite to z gumbom ali s tipko [[6]] (dokler ne rišete črte). Že narisana črta spet postane navadna, ko jo kliknete in izberete {{ui:sketch.makeSolid}}; za več črt jih najprej obkrožite z okvirjem z orodjem {{ui:sketch.select}}. Nato zaprite obris in kliknite {{ui:sketch.finishSketch}}.
+
+Več: [Pomožne črte](chapter:skice#pomozne-crte)
+
 ### Kako visoko je telo iz skice in kako to spremenim?
 
 Posebnega koraka za vlečenje obrisa navzgor ni. {{ui:sketch.extrude}} določi le, kaj bo nastalo iz obrisa, {{ui:sketch.finishSketch}} pa nato naredi 10 mm visoko telo. Izberi ga in v lastnostih spremeni {{ui:prop.height}}, kot pri vsaki drugi obliki.
@@ -419,6 +425,12 @@ Več: [Prehod](chapter:navoji-in-mehanika#prehod)
 Pri ovijanju se besedilo spremeni v mrežo: njegove nastavitve besedila izginejo in ga ni več mogoče urejati. Ovijanje razveljavite z {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), spremenite ploščato besedilo in ga znova ovijte z istim premerom; pogled zgodovine omogoča pogled še dlje nazaj. Za vsak primer pred ovijanjem podvojite ploščato besedilo in skrijte kopijo: tako se vedno lahko vrnete k njemu.
 
 Več: [Ovijanje okoli valja](chapter:oblike#ovijanje-okoli-valja)
+
+### Ne najdem več enega dela. Kje je?
+
+Verjetno leži daleč ob plošči. Odpri seznam objektov ({{ui:editor.tool.showOutliner}} ali [[Ctrl]]+[[Shift]]+[[O]]), klikni del in pritisni [[F]]: pogled se premakne do njega, ne glede na to, kako daleč je. Na ploščo ga vrneš tako, da v njegovih nastavitvah v razdelku {{ui:inspector.position}} pri {{ui:prop.positionX}} in {{ui:prop.positionY}} vpišeš 0. Če je oko ob imenu prečrtano, je del samo skrit; s klikom na oko se spet pokaže.
+
+Več: [Seznam objektov](chapter:izbiranje-in-razporejanje#the-object-list)
 
 ## Tiskanje in izvoz
 

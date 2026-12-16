@@ -6,7 +6,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Check, LoaderCircle, Minus, Pencil, Plus, RotateCcw, X } from "lucide-react";
-import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput } from "@/lib/measurementUnits";
+import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput, parseLengthInput } from "@/lib/measurementUnits";
 import type { CadModifierKind, CadModifierQuality } from "@/lib/cadModifierTypes";
 import { CAD_MODIFIER_MAX_SHARP_ANGLE, cadModifierUserErrorMessage, edgeModifierSelectionStatus } from "@/lib/cadModifierRuntime";
 import { t, tPlural } from "@/lib/i18n";
@@ -182,6 +182,7 @@ export function EdgeModifierSlider({
     }
   }, [controlStep, controlValue, editing, shownDecimals, workspace.accuracy]);
 
+  const readDraft = (text: string) => length ? parseLengthInput(text, workspace) : parseMeasurementInput(text);
   const toModelValue = (nextValue: number) => length ? displayToMillimeters(nextValue, workspace) : nextValue;
 
   // The mouse wheel in the clicked field (#536). What the wheel wrote stays as it is when the field is left, so
@@ -198,7 +199,7 @@ export function EdgeModifierSlider({
   // instead of taking the rounded reading (Antigravity round 33, as RangeProperty does).
   const openedWithRef = useRef<string | null>(null);
   useWheelField(numberInputRef, editing && !disabled, ({ direction, keys }) => {
-    const parsed = parseMeasurementInput(draft);
+    const parsed = readDraft(draft);
     const current = Number.isFinite(parsed) ? parsed : controlValue;
     const next = clamp(wheelNextValue(current, direction, wheelBaseStep(controlMin, controlMax, controlStep, length && unitLabel === "in"), keys), controlMin, controlMax);
     const shown = formatSliderValue(next, workspace.accuracy, controlStep, shownDecimals);
@@ -220,7 +221,7 @@ export function EdgeModifierSlider({
       setEditing(false);
       return;
     }
-    const next = parseMeasurementInput(draft);
+    const next = readDraft(draft);
     const finiteNext = Number.isFinite(next) ? next : controlValue;
     const committed = clamp(toModelValue(finiteNext), safeMin, safeMax);
     // Leaving the field without a change is no change: reporting it threw the preview
@@ -268,11 +269,12 @@ export function EdgeModifierSlider({
               commitDraft();
             }}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing || event.keyCode === 229) return;
               if (event.key === "Enter") {
                 event.preventDefault();
                 event.stopPropagation();
                 // What the field holds now, as commitDraft will take it (a wheel step is already in the value).
-                const typed = parseMeasurementInput(draft);
+                const typed = readDraft(draft);
                 const entered = wheelShownRef.current !== null && draft === wheelShownRef.current || draft === openedWithRef.current || !Number.isFinite(typed)
                   ? actualValue
                   : clamp(toModelValue(typed), safeMin, safeMax);

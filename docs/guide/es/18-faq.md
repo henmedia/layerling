@@ -372,6 +372,12 @@ Más información: [Mirar atrás: la vista del historial](chapter:select-and-arr
 
 Más información: [Colocar y ajustar formas](chapter:shapes#anadir-una-forma)
 
+### ¿Por qué las líneas de mi boceto salen finas y discontinuas, y por qué no se crea ningún cuerpo?
+
+{{ui:sketch.construction}} está activado en el grupo {{ui:sketch.group.draw}}: las líneas nuevas son entonces líneas de construcción, que se dibujan finas y discontinuas y nunca forman parte del cuerpo. Desactívalo con su botón o con [[6]] (mientras no estés dibujando una línea). Una línea ya dibujada vuelve a ser normal si haces clic en ella y eliges {{ui:sketch.makeSolid}}; para varias líneas, rodéalas antes con un marco usando {{ui:sketch.select}}. Después cierra el contorno y haz clic en {{ui:sketch.finishSketch}}.
+
+Más información: [Líneas de construcción](chapter:sketches#lineas-de-construccion)
+
 ### ¿Qué altura tiene un cuerpo hecho a partir de un boceto y cómo la cambio?
 
 No hay un paso aparte para estirar el contorno hacia arriba. {{ui:sketch.extrude}} solo indica en qué se convertirá el contorno, y {{ui:sketch.finishSketch}} crea entonces el cuerpo con 10 mm de altura. Selecciónalo y cambia {{ui:prop.height}} en sus propiedades, como con cualquier otra forma.
@@ -419,6 +425,12 @@ Más información: [Recubrimiento](chapter:threads-and-mechanics#recubrimiento)
 Al envolver, el texto se convierte en una malla: sus ajustes de texto desaparecen y ya no se puede editar. Deshaz el envoltorio con {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), cambia el texto plano y envuélvelo de nuevo con el mismo diámetro; la vista del historial permite mirar más atrás. Por seguridad, duplica el texto plano antes de envolver y oculta la copia: así siempre puedes volver a él.
 
 Más información: [Envolver alrededor de un cilindro](chapter:shapes#envolver-alrededor-de-un-cilindro)
+
+### Ya no encuentro una pieza. ¿Dónde está?
+
+Probablemente está muy lejos de la placa. Abre la lista de objetos ({{ui:editor.tool.showOutliner}} o [[Ctrl]]+[[Mayús]]+[[O]]), haz clic en la pieza y pulsa [[F]]: la vista va hasta ella, por lejos que esté. Para devolverla a la placa, escribe 0 en {{ui:prop.positionX}} y {{ui:prop.positionY}}, en {{ui:inspector.position}} dentro de sus ajustes. Si el ojo junto a su nombre está tachado, la pieza solo está oculta; un clic en el ojo la muestra de nuevo.
+
+Más información: [La lista de objetos](chapter:select-and-arrange#the-object-list)
 
 ## Impresión y exportación
 

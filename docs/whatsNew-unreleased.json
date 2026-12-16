@@ -2,10 +2,12 @@
   {
     "title": {
       "en": "Keep proportions now works on every handle",
+      "da": "Bevar proportioner virker nu på alle håndtag",
       "de": "Proportionen beibehalten gilt jetzt an jedem Griff"
     },
     "body": {
       "en": "With Keep proportions on, the handles in the middle of the sides and the arrow on top now scale width, depth and height together, as the corner handles and typed sizes already did.",
+      "da": "Med \"Bevar proportioner\" slået til skalerer håndtagene midt på siderne og pilen øverst nu bredde, dybde og højde sammen, som hjørnehåndtagene og indtastede mål allerede gjorde.",
       "de": "Mit „Proportionen beibehalten“ skalieren jetzt auch die Griffe in der Mitte der Seiten und der Pfeil oben Breite, Tiefe und Höhe gemeinsam, wie bisher schon die Eckgriffe und getippten Maße."
     },
     "guide": {
@@ -15,10 +17,12 @@
   {
     "title": {
       "en": "Sizes first, flare behind a switch",
+      "da": "Målene først, afrundingen bag en kontakt",
       "de": "Maße zuerst, Rundung hinter einem Schalter"
     },
     "body": {
       "en": "The settings of the plain shapes now all start with length, width and height, or with diameter and height. The flare at foot and top only shows its sliders once you switch it on.",
+      "da": "Indstillingerne for grundformerne starter nu alle med længde, bredde og højde, eller med diameter og højde. \"Afrunding ved fod eller top\" viser først sine skydere, når du tænder den.",
       "de": "Die Einstellungen der Grundformen beginnen jetzt alle mit Länge, Breite und Höhe oder mit Durchmesser und Höhe. Die Rundung am Fuß und oben zeigt ihre Regler erst, wenn du sie einschaltest."
     },
     "guide": {
@@ -27,11 +31,26 @@
   },
   {
     "title": {
+      "en": "Type lengths with their unit",
+      "de": "Längen mit Einheit eintippen"
+    },
+    "body": {
+      "en": "Every field for a length now takes a unit: \"25 mm\", \"2.5 cm\", \"5/8 in\" or \"1 ft 2 in\", typed or pasted, also inside a calculation such as \"1 in + 3 mm\". layerling converts it to the unit of your design.",
+      "de": "Jedes Feld für eine Länge nimmt jetzt auch eine Einheit: „25 mm“, „2,5 cm“, „5/8 in“ oder „1 ft 2 in“, getippt oder eingefügt, auch in einer Rechnung wie „1 in + 3 mm“. layerling rechnet sie in die Einheit deines Entwurfs um."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "title": {
       "en": "Steep threads with a matching nut",
+      "da": "Stejle gevinde med en passende møtrik",
       "de": "Steile Gewinde mit passender Mutter"
     },
     "body": {
       "en": "Threads with several starts can now rise up to 45 degrees instead of 27. So a steep worm works as a threaded rod, and the nut for it takes the same values.",
+      "da": "Gevinde med flere gænger kan nu stige op til 45 grader i stedet for 27. Så virker en stejl snekke som en gevindstang, og møtrikken til den får de samme værdier.",
       "de": "Gewinde mit mehreren Gängen steigen jetzt bis zu 45 statt 27 Grad an. So geht eine steile Schnecke als Gewindestange, und die Mutter dazu bekommt dieselben Werte."
     },
     "guide": {
@@ -41,14 +60,67 @@
   {
     "title": {
       "en": "Concentric circles in Pattern",
+      "da": "Koncentriske cirkler i Mønster",
       "de": "Konzentrische Kreise im Muster"
     },
     "body": {
       "en": "The circle layout of Pattern can now make several rings around one centre. Set the number of rings and their spacing; outer rings hold more copies, or the same number if you like.",
+      "da": "Layoutet \"Cirkel\" i værktøjet Mønster kan nu lave flere ringe omkring ét centrum. Sæt antallet af ringe og deres afstand; de ydre ringe rummer flere kopier, eller det samme antal, hvis du vil.",
       "de": "Die Anordnung „Kreis“ im Muster-Werkzeug kann jetzt mehrere Ringe um eine Mitte legen. Du stellst Anzahl und Abstand ein; äußere Ringe bekommen mehr Kopien oder auf Wunsch gleich viele."
     },
     "guide": {
       "section": "pattern"
+    }
+  },
+  {
+    "title": {
+      "en": "Gridfinity: lip stoppers",
+      "de": "Gridfinity: Anschläge am Stapelrand"
+    },
+    "body": {
+      "en": "Switch on Lip stoppers, under Lip chamfer, and a bin's stacking lip gets a stop at every unit line, so a smaller bin stood in it can no longer slide along it. A bin of the same size, or of one unit beside a stop, still seats; on the half-size grid a bin of the 42 mm grid no longer does.\n\nThe bin still prints without supports. Open sides, partial openings and wall label pockets get no stop.",
+      "de": "Schalte „Anschläge am Stapelrand“ unter „Fase am Stapelrand“ ein, und der Stapelrand eines Behälters bekommt an jeder Linie zwischen zwei Einheiten einen Anschlag, sodass ein kleinerer Behälter darin nicht mehr am Rand entlangrutscht. Ein Behälter gleicher Größe oder einer von einer Einheit neben einem Anschlag sitzt weiter fest; beim halben Raster sitzt ein Behälter des 42-mm-Rasters nicht mehr darauf.\n\nDer Behälter lässt sich weiter ohne Stützen drucken. Offene Seiten, teilweise Öffnungen und die Taschen von Wandetiketten bekommen keinen Anschlag."
+    },
+    "guide": {
+      "section": "gridfinity"
+      }
+    },
+    {
+      "title": {
+      "en": "Measure from edge to edge",
+      "de": "Von Kante zu Kante messen"
+    },
+    "body": {
+      "en": "The tape measure has a new button, Distance between two elements: click an edge, a face or a hole, then the second one, and read the shortest distance. A light blue preview shows what you pick.",
+      "de": "Das Maßband hat eine neue Schaltfläche, „Abstand zwischen zwei Elementen“: Kante, Fläche oder Loch anklicken, dann das zweite, und der kürzeste Abstand steht da. Eine hellblaue Vorschau zeigt, was du auswählst."
+    },
+    "guide": {
+      "section": "tapeMeasure"
+    }
+  },
+  {
+    "title": {
+      "en": "No more black or empty design cards",
+      "de": "Keine schwarzen oder leeren Karten mehr"
+    },
+    "body": {
+      "en": "A part lying far beside the plate no longer makes a design's picture on the start page look like an empty workplane, and a picture that came out black no longer replaces the good one.",
+      "de": "Ein Teil weit neben der Platte lässt das Bild eines Entwurfs auf der Startseite nicht mehr wie eine leere Arbeitsfläche aussehen, und ein schwarz geratenes Bild ersetzt das gute nicht mehr."
+    }
+  },
+  {
+    "title": {
+      "en": "Round nuts",
+      "da": "Runde møtrikker",
+      "de": "Runde Muttern"
+    },
+    "body": {
+      "en": "A nut can now be a plain ring: choose \"Round\" under the nut shape and set its outer diameter.",
+      "da": "En møtrik kan nu være en glat ring: vælg \"Rund\" under møtrikkens form, og indstil den ydre diameter.",
+      "de": "Eine Mutter kann jetzt ein glatter Ring sein: Wähle bei der Mutterform „Rund“ und stelle den Außendurchmesser ein."
+    },
+    "guide": {
+      "chapter": "threads"
     }
   }
 ]

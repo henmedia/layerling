@@ -372,6 +372,12 @@ Meer: [Terugkijken: de geschiedenisweergave](chapter:selecteren-en-schikken#teru
 
 Meer: [Vormen plaatsen en aanpassen](chapter:vormen#een-vorm-toevoegen)
 
+### Waarom zijn mijn schetslijnen dun en gestreept, en waarom ontstaat er geen lichaam uit?
+
+In de groep {{ui:sketch.group.draw}} staat {{ui:sketch.construction}} aan: nieuwe lijnen zijn dan hulplijnen. Ze worden dun en gestreept getekend en horen nooit bij het lichaam. Zet het uit met de knop of met [[6]] (zolang er geen lijn wordt getekend). Een al getekende lijn wordt weer gewoon als je erop klikt en {{ui:sketch.makeSolid}} kiest; bij meerdere lijnen trek je er eerst met {{ui:sketch.select}} een kader omheen. Sluit daarna de omtrek en klik op {{ui:sketch.finishSketch}}.
+
+Meer: [Hulplijnen](chapter:schetsen#hulplijnen)
+
 ### Hoe hoog wordt een lichaam uit een schets, en hoe verander ik dat?
 
 Er is geen aparte stap om de omtrek omhoog te trekken. {{ui:sketch.extrude}} bepaalt alleen wat er van de omtrek wordt, en {{ui:sketch.finishSketch}} bouwt het lichaam daarna 10 mm hoog. Selecteer het en pas bij de eigenschappen {{ui:prop.height}} aan, zoals bij elke andere vorm.
@@ -419,6 +425,12 @@ Meer: [Loft](chapter:schroefdraad-en-mechanica#loft)
 Het wikkelen bakt de tekst tot een mesh: de tekstinstellingen zijn dan weg en de tekst is niet meer te bewerken. Maak het wikkelen ongedaan met {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), pas de platte tekst aan en wikkel hem opnieuw met dezelfde diameter; de geschiedenisweergave kijkt verder terug. Voor de zekerheid: dupliceer de platte tekst vóór het wikkelen en verberg de kopie, dan kun je er altijd naar terug.
 
 Meer: [Om een cilinder wikkelen](chapter:vormen#om-een-cilinder-wikkelen)
+
+### Ik kan een onderdeel niet meer vinden. Waar is het?
+
+Waarschijnlijk ligt het ver naast de plaat. Open de objectlijst ({{ui:editor.tool.showOutliner}} of [[Ctrl]]+[[Shift]]+[[O]]), klik op het onderdeel en druk op [[F]]: de weergave gaat ernaartoe, hoe ver weg het ook is. Om het terug op de plaat te zetten, typ je in de eigenschappen onder {{ui:inspector.position}} een 0 bij {{ui:prop.positionX}} en {{ui:prop.positionY}}. Is het oog naast de naam doorgestreept, dan is het onderdeel alleen verborgen; een klik op het oog toont het weer.
+
+Meer: [De objectlijst](chapter:selecteren-en-schikken#the-object-list)
 
 ## Printen en exporteren
 

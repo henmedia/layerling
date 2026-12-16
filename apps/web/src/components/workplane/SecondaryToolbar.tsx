@@ -12,6 +12,7 @@ import { pressedKey } from "@/lib/keyPressed";
 import { copiedSurfaceTexture } from "@/lib/surfaceTextureMemory";
 import { editorKeysHeld, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
+import { parseMeasurementInput } from "@/lib/measurementUnits";
 import { FOCUS_MODE_CHANGE_EVENT, FOCUS_MODE_SHORTCUT } from "@/lib/focusMode";
 import { ShapeMenuPanel } from "@/components/workplane/ShapeMenuPanel";
 import { MyShapeTileButton } from "@/components/workplane/MyShapesSection";
@@ -112,14 +113,15 @@ export function SketchShapeNumberField({ label, value, min, max, suffix, normali
       cancelledRef.current = false;
       return;
     }
-    const next = normalize(draft.replace(",", "."));
+    const parsed = parseMeasurementInput(draft);
+    const next = normalize(Number.isFinite(parsed) ? parsed : value);
     setDraft(String(next));
     onChange(next);
   };
   // The mouse wheel in the clicked field (#536): whole numbers, so one notch is one, Shift ten.
   const inputRef = useRef<HTMLInputElement>(null);
   useWheelField(inputRef, focused, ({ direction, keys }) => {
-    const typed = Number(draft.replace(",", "."));
+    const typed = parseMeasurementInput(draft);
     const next = normalize(wheelNextValue(Number.isFinite(typed) ? typed : value, direction, 1, { shift: keys.shift }));
     setDraft(String(next));
     onChange(next);
@@ -1022,6 +1024,7 @@ export function SecondaryToolbar({
     // while a field has the focus - the browsers' own use of the key (a search
     // bar) is not worth keeping here.
     const openOnShortcut = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || pressedKey(event) !== "k") return;
       // Not over a dialog that holds the keys, nor behind the start page (Antigravity, round 20).
       if (editorKeysHeld()) return;

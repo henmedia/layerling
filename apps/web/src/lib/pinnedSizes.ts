@@ -119,14 +119,26 @@ function standingIds(ids: readonly string[], index: MemberIndex): string[] {
 function selectionPinEntries(shapes: readonly WorkplaneShape[], ids: readonly string[]): PinnedSelection[] {
   const members = [...new Set(ids)];
   if (members.length < 2) return [];
+  const memberSet = new Set(members);
+  let byId: Map<string, WorkplaneShape> | null = null;
+  for (const shape of shapes) {
+    if (memberSet.has(shape.id) && shape.pinnedSelections?.length) {
+      byId ??= new Map();
+      byId.set(shape.id, shape);
+    }
+  }
+  if (!byId) return [];
   const key = selectionPinKey(members);
   const shown = memberIndex(shapes.filter((shape) => !shape.hidden));
   const found = new Map<string, PinnedSelection>();
   for (const id of members) {
-    for (const entry of pinnedSelectionsOf(shapes.find((shape) => shape.id === id))) {
+    const shape = byId.get(id);
+    if (!shape) continue;
+    for (const entry of pinnedSelectionsOf(shape)) {
       if (found.has(entry.key)) continue;
       const standing = standingIds(entry.ids, shown);
-      if (entry.key === key || (standing.length === members.length && members.every((member) => standing.includes(member)))) found.set(entry.key, entry);
+      const standingSet = standing.length === members.length ? new Set(standing) : null;
+      if (entry.key === key || (standingSet !== null && members.every((member) => standingSet.has(member)))) found.set(entry.key, entry);
     }
   }
   // The selection's own entry first: a size pinned anew goes there.

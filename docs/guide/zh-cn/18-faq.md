@@ -372,6 +372,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[放置与调整形状](chapter:shapes#adding-a-shape)
 
+### 为什么我的草图线条又细又是虚线，而且生成不出实体？
+
+{{ui:sketch.group.draw}}组里的{{ui:sketch.construction}}处于开启状态：此时新画的线是构造线，以细虚线显示，永远不会成为实体的一部分。用它的按钮或按 [[6]]（没有正在画线时）将其关闭。已经画好的线，单击它并选择{{ui:sketch.makeSolid}}即可变回普通线；多条线请先用{{ui:sketch.select}}框选。然后闭合轮廓，单击{{ui:sketch.finishSketch}}。
+
+更多：[构造线](chapter:sketches#construction-lines)
+
 ### 由草图生成的实体有多高，怎样修改？
 
 没有单独把轮廓向上拉伸的步骤。{{ui:sketch.extrude}}只决定轮廓会变成什么，随后{{ui:sketch.finishSketch}}会生成高 10 mm 的实体。选中它，在属性中修改{{ui:prop.height}}，和其他形状一样。
@@ -419,6 +425,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 包裹会把文字烘焙成网格，文字设置随之消失，也就不能再编辑。用 {{ui:editor.tool.undo}}（[[Ctrl]]+[[Z]]）撤销包裹，修改平面文字，再用相同的直径重新包裹；历史视图可以回看更早的步骤。为保险起见，包裹前先复制一份平面文字并隐藏副本，这样随时都能回到它。
 
 更多：[包裹到圆柱](chapter:shapes#wrapping-around-a-cylinder)
+
+### 我找不到某个零件了，它在哪里？
+
+它很可能在离平台很远的地方。打开对象列表（{{ui:editor.tool.showOutliner}} 或 [[Ctrl]]+[[Shift]]+[[O]]），点击该零件并按 [[F]]：无论多远，视图都会转到它那里。要把它移回平台，请在其设置的 {{ui:inspector.position}} 中将 {{ui:prop.positionX}} 和 {{ui:prop.positionY}} 填为 0。如果名称旁的眼睛带有斜线，说明该零件只是被隐藏了；点击眼睛即可重新显示。
+
+更多：[对象列表](chapter:select-and-arrange#the-object-list)
 
 ## 打印与导出
 
