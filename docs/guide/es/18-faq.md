@@ -258,7 +258,7 @@ Más información: [Comprobar la impresión](chapter:printing#comprobar-la-impre
 
 ### ¿Cómo importo bien un SVG?
 
-Un SVG entra como cuerpo de boceto, de 4 mm de alto, y sus puntos se pueden cambiar en el modo de boceto. Escribe la anchura en milímetros en la ventana de importación antes de importar; sin un número, conserva su propio tamaño. Los contornos que se cruzan consigo mismos no pueden convertirse en un sólido: se dejan fuera y se cuentan. Une en el programa de dibujo las partes que se solapan, cierra los contornos y vuelve a importar. Si los contornos no se pueden construir como un cuerpo exacto, el SVG entra como malla y el editor lo dice: una malla no tiene ajustes de relleno ni {{ui:nameTag.makeLayers}}.
+Un SVG entra como cuerpo de boceto, de 4 mm de alto, y sus puntos se pueden cambiar en el modo de boceto. Escribe la anchura en milímetros en la ventana de importación antes de importar; sin un número, conserva su propio tamaño. Los contornos que se cruzan consigo mismos no pueden convertirse en un sólido: se dejan fuera y se cuentan. Une en el programa de dibujo las partes que se solapan, cierra los contornos y vuelve a importar. Si los contornos no se pueden construir como un cuerpo exacto, el SVG entra como malla y el editor lo dice: una malla no tiene ajustes de relleno ni {{ui:nameTag.makeLayers}}. Convierte antes el texto en trazados en el programa de dibujo: las letras que siguen siendo texto no se leen.
 
 Más información: [Importar](chapter:files-and-saving#importar)
 

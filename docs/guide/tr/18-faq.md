@@ -258,7 +258,7 @@ Daha fazla bilgi: [Baskıyı kontrol etme](chapter:printing#checking-the-print)
 
 ### Bir SVG'yi doğru şekilde nasıl içe aktarırım?
 
-Bir SVG, 4 mm yüksekliğinde bir eskiz gövdesi olarak içe aktarılır ve noktaları eskiz modunda değiştirilebilir. İçe aktarmadan önce içe aktarma penceresine milimetre cinsinden genişliği yazın; bir sayı girilmezse kendi boyutunu korur. Kendi üzerine binen dış hatlar katı bir gövdeye dönüşemez; bu nedenle dışarıda bırakılır ve sayılır: çizim programında üst üste binen parçaları birleştirip dış hatları kapatın, ardından yeniden içe aktarın. Tam bir gövdeye dönüştürülemeyen dış hatlar SVG'yi ağ olarak içe aktarır ve düzenleyici bunu belirtir: bir ağda dolgu ayarları ve {{ui:nameTag.makeLayers}} bulunmaz.
+Bir SVG, 4 mm yüksekliğinde bir eskiz gövdesi olarak içe aktarılır ve noktaları eskiz modunda değiştirilebilir. İçe aktarmadan önce içe aktarma penceresine milimetre cinsinden genişliği yazın; bir sayı girilmezse kendi boyutunu korur. Kendi üzerine binen dış hatlar katı bir gövdeye dönüşemez; bu nedenle dışarıda bırakılır ve sayılır: çizim programında üst üste binen parçaları birleştirip dış hatları kapatın, ardından yeniden içe aktarın. Tam bir gövdeye dönüştürülemeyen dış hatlar SVG'yi ağ olarak içe aktarır ve düzenleyici bunu belirtir: bir ağda dolgu ayarları ve {{ui:nameTag.makeLayers}} bulunmaz. Metni önce çizim programında yollara dönüştür: metin olarak kalan harfler okunmaz.
 
 Daha fazla bilgi: [İçe aktarma](chapter:files-and-saving#importing)
 

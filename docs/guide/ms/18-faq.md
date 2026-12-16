@@ -258,7 +258,7 @@ Lagi: [Memeriksa cetakan](chapter:printing#checking-the-print)
 
 ### Bagaimanakah cara mengimport SVG dengan betul?
 
-SVG masuk sebagai badan lakaran setinggi 4 mm, dan titik-titiknya boleh diubah dalam mod lakaran. Taipkan lebar dalam milimeter ke dalam tetingkap import sebelum mengimport; tanpa nombor, ia mengekalkan saiznya sendiri. Garis luar yang bersilang dengan dirinya sendiri tidak boleh menjadi pepejal lalu dikecualikan dan dikira: cantumkan bahagian yang bertindih dan tutup garis luar dalam program lukisan, kemudian import semula. Garis luar yang tidak dapat dibina menjadi badan tepat akan memasukkan SVG sebagai mesh, dan editor akan memaklumkannya: mesh tidak mempunyai tetapan isi dan tiada {{ui:nameTag.makeLayers}}.
+SVG masuk sebagai badan lakaran setinggi 4 mm, dan titik-titiknya boleh diubah dalam mod lakaran. Taipkan lebar dalam milimeter ke dalam tetingkap import sebelum mengimport; tanpa nombor, ia mengekalkan saiznya sendiri. Garis luar yang bersilang dengan dirinya sendiri tidak boleh menjadi pepejal lalu dikecualikan dan dikira: cantumkan bahagian yang bertindih dan tutup garis luar dalam program lukisan, kemudian import semula. Garis luar yang tidak dapat dibina menjadi badan tepat akan memasukkan SVG sebagai mesh, dan editor akan memaklumkannya: mesh tidak mempunyai tetapan isi dan tiada {{ui:nameTag.makeLayers}}. Tukar teks kepada laluan dalam program lukisan dahulu: huruf yang kekal sebagai teks tidak dibaca.
 
 Lagi: [Mengimport](chapter:files-and-saving#importing)
 
