@@ -159,5 +159,22 @@
     "guide": {
       "section": "historyView"
     }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht"
+    },
+    "title": {
+      "en": "Even zoom steps with a finely resolved mouse wheel",
+      "de": "Gleichmäßiger Zoom mit fein auflösendem Mausrad"
+    },
+    "body": {
+      "en": "Some mice send one notch of the wheel as several small steps. The view then zoomed about twice as far as meant, and further still when the wheel was turned slowly. Together the steps now zoom about as far as one notch. How far a notch zooms is set with Zoom speed in the settings, under Controls.",
+      "de": "Manche Mäuse schicken eine Raste des Rads als mehrere kleine Schritte. Die Ansicht zoomte dann etwa doppelt so weit wie gedacht, beim langsamen Drehen noch weiter. Jetzt zoomen die Schritte zusammen etwa so weit wie eine Raste. Wie weit eine Raste zoomt, stellst du in den Einstellungen unter Bedienung mit Zoomgeschwindigkeit ein."
+    },
+    "guide": {
+      "section": "settingsControls"
+    }
   }
 ]

@@ -17,7 +17,7 @@ import { roundSideCount } from "@/lib/roundSideCount";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { screwBossSize } from "@/lib/screwBoss";
 import { screwHoleFields } from "@/lib/screwHoleSizes";
-import { canonicalizeShape, isNonSolidShape, shapeHasShapeDeform, shellRebuildEntry } from "@/lib/workplaneShapes";
+import { canonicalizeShape, isNonSolidShape, shapeHasShapeDeform, shapeWidth, shellRebuildEntry, shellSizingBody } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -1506,6 +1506,8 @@ export function lidNeckFitPatch(shape: WorkplaneShape, standard: Exclude<LidThre
   const source = hollowed ? history[0].before : shape;
   if (!neckFitPrimitive(source) || (hollowed && (!standsUpright(shape) || shape.groupedShapes?.length)) || (!hollowed && history.length)) return null;
   const diameter = lidNeckDiameter(standard);
+  // Walls grown outward keep their thickness: a neck no wider than they are leaves no cavity (Discussion #2753).
+  if (hollowed && diameter - (shapeWidth(shape) - shapeWidth(shellSizingBody(shape))) < 0.2) return null;
   // A polygon's corners lie on the circle, the middles of its sides inside it.
   const sides = roundSideCount(source.sides, diameter, diameter);
   const inner = (diameter / 2) * Math.cos(Math.PI / sides);

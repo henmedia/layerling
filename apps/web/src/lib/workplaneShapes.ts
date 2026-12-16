@@ -618,6 +618,19 @@ export function shellRebuildEntry(shape: WorkplaneShape) {
   return last;
 }
 
+/**
+ * The body the Hollow tool starts from when it hollows this one again, as far as its size goes: the cavity of a body whose
+ * walls grew outward (Discussion #2753), since the walls are taken off before it is hollowed anew; any other body itself.
+ */
+export function shellSizingBody(shape: WorkplaneShape): WorkplaneShape {
+  const entry = shellRebuildEntry(shape);
+  if (!entry?.feature.shellOutward) return shape;
+  const stretch = hollowStretchSincePicture(shape, shellRebuildReference(shape, entry));
+  const width = shapeWidth(entry.before) * stretch.x;
+  const depth = shapeDepth(entry.before) * stretch.z;
+  return { ...shape, width, depth, height: entry.before.height * stretch.height, size: resizedShapeSize(width, depth) };
+}
+
 /** The hollowing to redo, when the body has been resized since it was hollowed. */
 export function shellNeedingRebuild(shape: WorkplaneShape) {
   const entry = shellRebuildEntry(shape);

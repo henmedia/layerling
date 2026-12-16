@@ -26,6 +26,14 @@ export function shellOpeningsFor(sides: readonly ShellSide[]): ShellOpenings {
 /** The thickest wall the Hollow tool grows outward (Discussion #2753): the body sets no limit there. */
 export const MAX_SHELL_OUTWARD_WALL = 20;
 
+/**
+ * The wall once a hollowing goes from outward to inward: the same one, unless it would fill the inside (at `max` nothing
+ * of the cavity is left) - then the 2 mm the tool begins with, less in a body too small for that.
+ */
+export function shellInwardThickness(thickness: number, max: number) {
+  return thickness < max ? thickness : Math.max(0.2, Math.min(2, Number((max / 2.5).toFixed(1))));
+}
+
 /** The raw message of a wall that cannot be built outward; the editor words it for the person (cadModifierRuntime). */
 export const CANNOT_HOLLOW_OUTWARD_MESSAGE = "The wall cannot be built outward on this body.";
 

@@ -99,6 +99,7 @@ import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { displayYTurn, insideZ } from "@/lib/displayAxes";
 import { boundsInsideRect, marqueeMode } from "@/lib/marqueeSelection";
 import { slicerLeftTurn } from "@/lib/cameraMouseButtons";
+import { noteForwardedWheel } from "@/lib/wheelZoom";
 import { useSpaceMouse } from "@/components/workplane/useSpaceMouse";
 import { canBeginShapeDrag, handleDimensionLimit, heightHandleLimit, typedDimensionLimit, DEFAULT_SNAP_GRID, effectiveViewSettings, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveShapeDefaultsForNewDesigns, saveWorkspaceDefault, customSnapGridLabel, snapGridForShortcut, snapGridForUnits, snapGridOptions, snapGridStep as snapStep, workplaneSettingsFingerprint, workspaceForUnits, workspaceHydrationSyncDecision, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
@@ -6280,25 +6281,25 @@ export function WorkplaneViewport({
     event.preventDefault();
     event.stopPropagation();
     const source = event.nativeEvent;
-    canvas.dispatchEvent(
-      new WheelEventConstructor("wheel", {
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-        deltaX: source.deltaX,
-        deltaY: source.deltaY,
-        deltaZ: source.deltaZ,
-        deltaMode: source.deltaMode,
-        clientX: source.clientX,
-        clientY: source.clientY,
-        screenX: source.screenX,
-        screenY: source.screenY,
-        ctrlKey: source.ctrlKey,
-        shiftKey: source.shiftKey,
-        altKey: source.altKey,
-        metaKey: source.metaKey,
-      }),
-    );
+    const copy = new WheelEventConstructor("wheel", {
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+      deltaX: source.deltaX,
+      deltaY: source.deltaY,
+      deltaZ: source.deltaZ,
+      deltaMode: source.deltaMode,
+      clientX: source.clientX,
+      clientY: source.clientY,
+      screenX: source.screenX,
+      screenY: source.screenY,
+      ctrlKey: source.ctrlKey,
+      shiftKey: source.shiftKey,
+      altKey: source.altKey,
+      metaKey: source.metaKey,
+    });
+    noteForwardedWheel(copy, source);
+    canvas.dispatchEvent(copy);
   }, []);
 
   /** The shapes one move of a handle changes, given in one go (Antigravity, round 22); in turn where the editor takes no batch. */

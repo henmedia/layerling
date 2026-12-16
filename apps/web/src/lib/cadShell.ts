@@ -959,14 +959,15 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
   const box = cad.getBoundingBox(solid, false);
   const bodyVolume = cad.getVolume(solid);
   // A closed side lies a wall further out, an open one where the body's own was: anything else is no wall round it.
-  const reachesOut = (result: ShapeHandle, flat: boolean) => {
+  // A slanting or turned opening cuts into the sides next to it, which then reach less far out, but never less than the body.
+  const reachesOut = (result: ShapeHandle, flat: boolean, open: readonly ShellSide[], normals: Array<{ x: number; y: number; z: number }>) => {
     const now = cad.getBoundingBox(result, false);
-    const open = shellOpenSides(openings);
     const slack = Math.max(1e-3, thickness * 1e-3);
     return SHELL_SIDES.every((side) => {
       const { axis, sign } = SIDE_AXES[side];
       const moved = sign > 0 ? now[`${axis}max`] - box[`${axis}max`] : box[`${axis}min`] - now[`${axis}min`];
-      return open.includes(side) ? !flat || Math.abs(moved) <= slack : moved >= thickness - slack;
+      if (open.includes(side)) return !flat || Math.abs(moved) <= slack;
+      return moved >= (normals.some((normal) => normal[axis] * sign > 1e-3) ? 0 : thickness) - slack;
     });
   };
   try {
@@ -974,16 +975,16 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
     const open = [...bySide.values()].flat();
     const missing = [...bySide.entries()].find(([, sideFaces]) => sideFaces.length === 0)?.[0];
     if (missing && (Array.isArray(openings) || open.length === 0)) throw new Error(`This body has no flat ${missing} face to leave open`);
-    const flat = [...bySide.entries()].every(([side, sideFaces]) => sideFaces.every((face) => {
-      const { axis, sign } = SIDE_AXES[side];
-      return orientedFaceNormal(cad, face, cad.getSurfaceCenterOfMass(face))[axis] * sign > 0.999;
-    }));
+    // "Top and bottom" on a cone: only the bottom has a face to leave open, so the tip keeps its wall.
+    const openSides = [...bySide.entries()].filter(([, sideFaces]) => sideFaces.length > 0);
+    const openNormals = openSides.flatMap(([side, sideFaces]) => sideFaces.map((face) => ({ side, normal: orientedFaceNormal(cad, face, cad.getSurfaceCenterOfMass(face)) })));
+    const flat = openNormals.every(({ side, normal }) => normal[SIDE_AXES[side].axis] * SIDE_AXES[side].sign > 0.999);
     // One closed body, its volume what was asked for: a pocket in an open side would leave its lining loose inside.
     const checked = (result: ShapeHandle, wallVolume: number | null): ShapeHandle | null => {
       const solids = cad.isSolid(result) ? [cad.copy(result)] : cad.getSubShapes(result, "solid");
       const [wall] = solids;
       const volume = solids.length === 1 ? cad.getVolume(wall) : 0;
-      const good = solids.length === 1 && shapeIsValid(cad, wall) && volume > 0 && reachesOut(wall, flat)
+      const good = solids.length === 1 && shapeIsValid(cad, wall) && volume > 0 && reachesOut(wall, flat, openSides.map(([side]) => side), flat ? [] : openNormals.map(({ normal }) => normal))
         && (wallVolume === null || Math.abs(volume - wallVolume) <= (bodyVolume + wallVolume) * 1e-5);
       releaseAll(cad, good ? solids.slice(1) : solids);
       return good ? wall : null;
@@ -1021,7 +1022,7 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
           const reach = cad.getBoundingBox(grown, false);
           const low = { x: reach.xmin - 1, y: reach.ymin - 1, z: reach.zmin - 1 };
           const high = { x: reach.xmax + 1, y: reach.ymax + 1, z: reach.zmax + 1 };
-          for (const side of bySide.keys()) {
+          for (const [side] of openSides) {
             const { axis, sign } = SIDE_AXES[side];
             if (sign > 0) high[axis] = box[`${axis}max`];
             else low[axis] = box[`${axis}min`];

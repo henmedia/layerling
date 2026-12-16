@@ -4,9 +4,11 @@ import { describe, expect, it } from "vitest";
 import { ShellPanel } from "@/components/workplane/ShellPanel";
 import { restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
-import { shellOutwardGrowth } from "@/lib/shellLimits";
+import { shellInwardThickness, shellOutwardGrowth } from "@/lib/shellLimits";
 import { shellPreviewKey } from "@/lib/shellPreview";
-import { hollowStretchSincePicture } from "@/lib/workplaneShapes";
+import { hollowStretchSincePicture, shellSizingBody } from "@/lib/workplaneShapes";
+import { lidNeckFitPatch } from "@/lib/lidTool";
+import { readFileSync } from "node:fs";
 import type { WorkplaneShape } from "@/types/layerling";
 
 // Discussion #2753: Hollow with the wall outward, and the box extras folded away.
@@ -31,6 +33,30 @@ describe("a wall grown outward", () => {
     expect([restored.width, restored.depth, restored.height]).toEqual([50, 30, 30]);
     // The cavity still stands one wall above the underside.
     expect(restored.elevation).toBeCloseTo(0, 6);
+  });
+
+  const hollowed = (kind: string, inner: number[], wall: number) => {
+    const [width, depth, height] = inner;
+    const before = { id: "a", kind, name: "Body", x: 0, z: 0, elevation: 0, width, depth, height, size: width, rotation: 0, color: "#fff" } as unknown as WorkplaneShape;
+    const entry = { id: "h", createdAt: 1, feature: { kind: "shell" as const, amount: wall, edgeCount: 0, openings: "top" as const, shellOutward: true }, before, appliedFrame: frame(width + 2 * wall, depth + 2 * wall, height + wall, -wall) };
+    return { ...before, kind: "mesh", importedMesh: { vertices: [], faces: [] }, width: width + 2 * wall, depth: depth + 2 * wall, height: height + wall, size: width + 2 * wall, elevation: -wall, edgeTreatments: [entry.feature], edgeTreatmentHistory: [entry] } as unknown as WorkplaneShape;
+  };
+
+  it("takes the limits from the cavity when the body goes back to walls inward (Antigravity, round 1)", () => {
+    const sizing = shellSizingBody(hollowed("box", [20, 20, 20], 12));
+    expect([sizing.width, sizing.depth, sizing.height]).toEqual([20, 20, 20]);
+    expect(shellInwardThickness(12, 10)).toBe(2);
+    expect(shellInwardThickness(3, 10)).toBe(3);
+    expect(shellInwardThickness(3, 2)).toBe(0.8);
+    const plain = { kind: "box", width: 20, depth: 20, height: 20 } as unknown as WorkplaneShape;
+    expect(shellSizingBody(plain)).toBe(plain);
+    const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
+    expect(editor).toContain("outward ? Math.min(current.thickness, MAX_SHELL_OUTWARD_WALL)");
+  });
+
+  it("offers no neck fit where the walls alone are wider than the neck (Antigravity, round 1)", () => {
+    expect(lidNeckFitPatch(hollowed("cylinder", [10, 10, 30], 15), "pco1881")).toBeNull();
+    expect(lidNeckFitPatch(hollowed("cylinder", [10, 10, 30], 2), "pco1881")).not.toBeNull();
   });
 
   it("has a preview of its own", () => {
