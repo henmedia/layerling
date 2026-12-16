@@ -112,6 +112,10 @@ describe("the flare at the foot and top in the settings panel", () => {
     act(() => row.querySelector<HTMLInputElement>("input")!.click());
     expect(patches).toHaveLength(2);
     expect(patches[1]).toEqual(patches[0]);
+    act(() => root?.unmount());
+    const low = mount("box", { height: 1, flareBottom: undefined }, (patch) => patches.push(patch), { flareBottom: 3 });
+    act(() => [...low.querySelectorAll<HTMLLabelElement>("label.check-property")].find((entry) => entry.textContent?.startsWith(FLARE))!.querySelector<HTMLInputElement>("input")!.click());
+    expect(patches.at(-1)).toEqual({ flareBottom: 1 });
   });
 
   it("chooses a fillet or a chamfer once a flare is set; one of two goes at 0, the last one only with the switch", () => {

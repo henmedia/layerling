@@ -1451,7 +1451,9 @@ function flareProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate, 
   const top = normalizeShapeFlare(shape.flareTop) ?? 0;
   const max = Math.min(MAX_SHAPE_FLARE, Math.max(MIN_SHAPE_FLARE, shape.height));
   const on = bottom > 0 || top > 0;
-  const start = { flareBottom: normalizeShapeFlare(saved.flareBottom), flareTop: normalizeShapeFlare(saved.flareTop) };
+  // A saved one larger than this shape is high starts at the most its sliders take.
+  const within = (value: number | undefined) => (value === undefined ? undefined : Math.min(max, value));
+  const start = { flareBottom: within(normalizeShapeFlare(saved.flareBottom)), flareTop: within(normalizeShapeFlare(saved.flareTop)) };
   const savedOne = start.flareBottom !== undefined || start.flareTop !== undefined;
   const toggle: ShapePropertyConfig = {
     type: "toggle",
