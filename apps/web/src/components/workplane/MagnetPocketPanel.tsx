@@ -189,7 +189,7 @@ export function MagnetPocketPanel({
   /** A typed measure is taken when it is a number, held within its limits. */
   const changeMeasure = (field: "diameter" | "height" | "gap", text: string, setText: (text: string) => void) => {
     setText(text);
-    const value = Number(text.replace(",", "."));
+    const value = parseMeasurementInput(text);
     if (text.trim() !== "" && Number.isFinite(value)) onSpec(normalizeMagnetPocketSpec({ ...spec, [field]: value }));
   };
 

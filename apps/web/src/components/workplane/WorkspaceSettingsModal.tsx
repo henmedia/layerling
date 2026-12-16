@@ -2633,7 +2633,7 @@ function CustomSnapGridList({
     const draft = sizeDrafts[index];
     setSizeDrafts(({ [index]: _committed, ...rest }) => rest);
     if (draft === undefined) return;
-    const parsed = Number(draft.replace(",", "."));
+    const parsed = parseMeasurementInput(draft);
     if (!Number.isFinite(parsed) || parsed <= 0) return;
     const size = Number(clamp(parsed, MIN_CUSTOM_SNAP_GRID, MAX_CUSTOM_SNAP_GRID).toFixed(4));
     const from = grids[index].size;

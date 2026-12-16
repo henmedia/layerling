@@ -10,6 +10,7 @@ import { formatEstimateNumber } from "@/lib/editorBooleans";
 import { formatTriangleCount } from "@/lib/editorMeshCore";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
+import { parseMeasurementInput } from "@/lib/measurementUnits";
 import { comboLabel } from "@/lib/keyNames";
 import { overhangFiguresText } from "@/lib/overhangFigures";
 import {
@@ -154,7 +155,7 @@ function NozzleChoice({ nozzle, disabled, workspace, onChange }: { nozzle: numbe
       return;
     }
     setEditing(false);
-    const typed = Number(draft.trim().replace(",", "."));
+    const typed = parseMeasurementInput(draft);
     if (!Number.isFinite(typed) || typed <= 0) {
       setDraft(format(nozzle));
       return;

@@ -9,6 +9,7 @@ import { leftButtonCameraAction } from "@/lib/cameraMouseButtons";
 import { AlertTriangle, Check, LoaderCircle, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { numberLocale, t } from "@/lib/i18n";
+import { parseMeasurementInput } from "@/lib/measurementUnits";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { isNonTextControl, isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { forgetSimplifySourceOffThread, simplifyKeptSourceOffThread } from "@/lib/geometryWorker";
@@ -369,7 +370,7 @@ export function MeshSimplifyPanel({
       setTargetDraft(null);
       return;
     }
-    const parsed = Number(targetDraft);
+    const parsed = parseMeasurementInput(targetDraft ?? "");
     if (targetDraft?.trim() && Number.isFinite(parsed)) setTarget(clampTarget(parsed));
     setTargetDraft(null);
   };
@@ -379,7 +380,7 @@ export function MeshSimplifyPanel({
       setPercentDraft(null);
       return;
     }
-    const parsed = Number(percentDraft?.replace(",", "."));
+    const parsed = parseMeasurementInput(percentDraft ?? "");
     if (percentDraft?.trim() && Number.isFinite(parsed)) setTarget(clampTarget(sourceTriangles * parsed / 100));
     setPercentDraft(null);
   };
