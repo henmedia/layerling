@@ -6387,7 +6387,10 @@ export function WorkplaneViewport({
         if (!heightDragHasNewHeight(transform, nextFrameHeight)) return true;
         // With Keep proportions the other two sizes grow along with the height (Discussion #2758).
         const kept = proportionLockRef.current
-          ? resizeKeepingProportionsFromHeight(transform.items, transform.selectionFrame, nextFrameHeight, resizingFromBottom, maxHeight)
+          ? resizeKeepingProportionsFromHeight(
+              transform.items, transform.selectionFrame, nextFrameHeight, resizingFromBottom, maxHeight,
+              Math.max(...transform.items.map((item) => handleDimensionLimit(workspaceRef.current, item.startShape.kind, 260, "across", Math.max(transform.selectionFrame.width, transform.selectionFrame.depth, transform.selectionFrame.height)))),
+            )
           : null;
         updateShapeBatch(kept ?? transform.items.map((item) => ({
           id: item.id,

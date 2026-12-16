@@ -22,7 +22,7 @@ function frameOf(shapes: WorkplaneShape[]) {
   return selectionFrameForShapes(shapes, shapes.map((shape) => shape.id))!;
 }
 
-function sideDrag(shapes: WorkplaneShape[], handleKey: string, by: number, keep: boolean) {
+function sideDrag(shapes: WorkplaneShape[], handleKey: string, by: number, keep: boolean, maxSize = 1000) {
   const frame = frameOf(shapes);
   const signs = resizeSignsForHandle(handleKey);
   const start = frame.center.clone().add(new THREE.Vector3((signs.x * frame.width) / 2, 0, (signs.z * frame.depth) / 2));
@@ -36,15 +36,15 @@ function sideDrag(shapes: WorkplaneShape[], handleKey: string, by: number, keep:
   } as unknown as TransformDragState;
   const point = start.clone().add(new THREE.Vector3(signs.x * by, 0, signs.z * by));
   if (shapes.length > 1) {
-    return resizeSelectionFromHandle(transform, point, handleKey, keep, false, 0, 1000, [], keep)
+    return resizeSelectionFromHandle(transform, point, handleKey, keep, false, 0, maxSize, [], keep)
       .map(({ id, patch }) => canonicalizeShape({ ...shapes.find((shape) => shape.id === id)!, ...patch } as WorkplaneShape));
   }
-  const patch = resizeShapeFromFrameHandle(transform, point, handleKey, keep, false, 0, 1000, [], keep);
+  const patch = resizeShapeFromFrameHandle(transform, point, handleKey, keep, false, 0, maxSize, [], keep);
   return [canonicalizeShape({ ...shapes[0], ...patch } as WorkplaneShape)];
 }
 
-function heightDrag(shapes: WorkplaneShape[], nextHeight: number, fromBottom = false) {
-  const patches = resizeKeepingProportionsFromHeight(dragItems(shapes), frameOf(shapes), nextHeight, fromBottom, 1000);
+function heightDrag(shapes: WorkplaneShape[], nextHeight: number, fromBottom = false, maxHeight = 1000, maxAcross = 1000) {
+  const patches = resizeKeepingProportionsFromHeight(dragItems(shapes), frameOf(shapes), nextHeight, fromBottom, maxHeight, maxAcross);
   return patches?.map(({ id, patch }) => canonicalizeShape({ ...shapes.find((shape) => shape.id === id)!, ...patch } as WorkplaneShape)) ?? null;
 }
 
@@ -127,5 +127,62 @@ describe("Keep proportions on the height handle (Discussion #2758)", () => {
   it("leaves a text and a Gridfinity bin to the height alone", () => {
     expect(heightDrag([made("text")], 30)).toBeNull();
     expect(heightDrag([made("gridfinity")], 60)).toBeNull();
+  });
+});
+
+describe("Keep proportions at the limits and with special bodies (review of #2758)", () => {
+  it("stops the pulled side where the side that follows reaches the limit", () => {
+    const long = made("box", { width: 10, depth: 200, height: 10 });
+    const [pulled] = sideDrag([long], "right", 30, true, 220);
+    expect(shapeDepth(pulled)).toBeCloseTo(220, 6);
+    expect(shapeWidth(pulled)).toBeCloseTo(11, 6);
+    expect(pulled.height).toBeCloseTo(11, 6);
+  });
+
+  it("does not shrink a plate wider than the arrow's limit", () => {
+    const plate = made("box", { width: 200, depth: 200, height: 10 });
+    const [pulled] = heightDrag([plate], 20, false, 180, 300)!;
+    expect(shapeWidth(pulled)).toBeCloseTo(300, 6);
+    expect(pulled.height).toBeCloseTo(15, 6);
+  });
+
+  it("keeps the upper face of a tilted body from the lower arrow", () => {
+    const tilted = made("box", { rotationX: 30, elevation: 20 });
+    const frame = frameOf([tilted]);
+    const top = frame.center.clone().addScaledVector(frame.yAxis, frame.max.y);
+    const [pulled] = heightDrag([tilted], frame.height * 2, true)!;
+    const after = frameOf([pulled]);
+    const topAfter = after.center.clone().addScaledVector(after.yAxis, after.max.y);
+    expect(topAfter.distanceTo(top)).toBeCloseTo(0, 5);
+  });
+
+  it("stands on the other side of the fixed face when dragged past it", () => {
+    const box = made("box", { elevation: 30 });
+    const [pulled] = heightDrag([box], -box.height)!;
+    expect(pulled.height).toBeCloseTo(box.height, 6);
+    expect(shapeWidth(pulled)).toBeCloseTo(shapeWidth(box), 6);
+    expect(pulled.elevation).toBeCloseTo(30 - box.height, 6);
+  });
+
+  it("gives a pulley the pulled size from a side handle", () => {
+    const pulley = made("pulley");
+    const [pulled] = sideDrag([pulley], "right", shapeWidth(pulley), true);
+    expect(shapeWidth(pulled)).toBeGreaterThan(shapeWidth(pulley) * 1.8);
+    expect(pulled.height).toBeGreaterThan(pulley.height * 1.8);
+  });
+
+  it("leaves a Gridfinity bin's height while its footprint takes no other unit", () => {
+    const bin = made("gridfinity");
+    const [pulled] = sideDrag([bin], "right", 5, true);
+    expect(shapeWidth(pulled)).toBeCloseTo(shapeWidth(bin), 6);
+    expect(pulled.height).toBeCloseTo(bin.height, 6);
+  });
+
+  it("leaves a text's thickness in a selection", () => {
+    const text = made("text", {}, "a");
+    const box = made("box", { x: 60 }, "b");
+    const [first, second] = sideDrag([text, box], "right", 40, true);
+    expect(first.height).toBeCloseTo(text.height, 6);
+    expect(second.height).toBeGreaterThan(box.height);
   });
 });
