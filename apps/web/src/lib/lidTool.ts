@@ -3511,8 +3511,8 @@ function slideSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: LidOpt
   const standing = framed ? [keep(created, keep(created, room.extrude(top + 1 - ceiling)).translate([0, 0, ceiling]))] : [];
   const cutPieces = [swept([[groove, floor], [groove, grooveEnd], [room, ceiling]]), sweptUpright(room, ceiling, framed ? lidTop + slideSlotRoom(options) : top + 1), ...standing];
   // A box with rounded corners at the front (drucktipps3d.de forum): the lid's end, cut to the outline, would lose its
-  // corners to the rounding, and slivers of wall would stand beside it, the grooves breaking through them. Without a frame, its end then reaches across the
-  // whole front instead, cut to the outline, so its corners are the box's; the
+  // corners to the rounding, and slivers of wall would stand beside it, the grooves breaking through them. Without a
+  // frame, its end then reaches across the whole front instead, cut to the outline, so its corners are the box's; the
   // walls are cut down to the grooves' floor there too, the gap behind it larger. It only ever passes in front of the
   // box, so it slides as the rest does.
   // The end reaches back to the wall's inner face, or if that is further, to where the rounding leaves SLIDE_WALL_KEEP of
@@ -3532,7 +3532,7 @@ function slideSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: LidOpt
     const strip = (to: number) => keep(created, keep(created, runtime.CrossSection.square([outlineHigh[0] - outlineLow[0] + 2, to - outlineFront + 1])).translate([outlineLow[0] - 1, outlineFront - 1]));
     const end = keep(created, outline.intersect(strip(inner - gap)));
     lid = keep(created, lid.add(keep(created, keep(created, end.extrude(lidTop - underside)).translate([0, 0, underside]))));
-      endCut = keep(created, keep(created, strip(inner + SLIDE_HAIR).extrude(top - floor + 1)).translate([0, 0, floor]));
+    endCut = keep(created, keep(created, strip(inner + SLIDE_HAIR).extrude(top - floor + 1)).translate([0, 0, floor]));
   }
   const kept = keep(created, keep(created, runtime.Manifold.union(cutPieces)).intersect(front));
   const cuts = endCut ? keep(created, kept.add(endCut)) : kept;
