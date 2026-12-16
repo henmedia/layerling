@@ -1757,7 +1757,10 @@ function export_bytes_acceptable(string $extension, string $bytes): bool
 /** An SVG made only of shapes, text and their descriptions, with nothing in it that runs or loads. */
 function svg_is_plain_drawing(string $svg): bool
 {
-    if (preg_match('/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet|javascript\s*:|\son[a-z]+\s*=|href\s*=|url\s*\(/i', $svg) === 1) {
+    if (strpos($svg, "\0") !== false || preg_match('//u', $svg) !== 1) {
+        return false;
+    }
+    if (preg_match('/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet|javascript\s*:|(?:^|[\s\/"\'>])on[a-z]+\s*=|href\s*=|url\s*\(/i', $svg) === 1) {
         return false;
     }
     $allowed = ['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'title', 'desc', 'metadata'];

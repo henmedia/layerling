@@ -1138,15 +1138,22 @@ function exportBytesAcceptable(extension: string, bytes: Uint8Array): boolean {
     case "stp":
       return head.startsWith("ISO-10303-21");
     case "svg":
-      return svgIsPlainDrawing(Buffer.from(bytes).toString("latin1"));
+      return svgIsPlainDrawing(bytes);
     default:
       return head !== "" && head[0] !== "<";
   }
 }
 
 /** An SVG made only of shapes, text and their descriptions, with nothing in it that runs or loads. */
-function svgIsPlainDrawing(svg: string) {
-  if (/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet|javascript\s*:|\son[a-z]+\s*=|href\s*=|url\s*\(/i.test(svg)) return false;
+function svgIsPlainDrawing(bytes: Uint8Array) {
+  let svg: string;
+  try {
+    svg = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return false;
+  }
+  if (svg.includes("\0")) return false;
+  if (/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet|javascript\s*:|(?:^|[\s/"'>])on[a-z]+\s*=|href\s*=|url\s*\(/i.test(svg)) return false;
   const allowed = new Set(["svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "title", "desc", "metadata"]);
   const tags = Array.from(svg.matchAll(/<\s*([A-Za-z_][\w:.\-]*)/g), (match) => match[1].toLowerCase());
   return tags.every((tag) => allowed.has(tag)) && tags.includes("svg");
