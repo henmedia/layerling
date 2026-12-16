@@ -1,6 +1,6 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { unzipBoundedEntries } from "@/lib/boundedUnzip";
+import { inflateBounded, unzipBoundedEntries } from "@/lib/boundedUnzip";
 
 /** The same archive as a ZIP64 one, as lib3mf writes small files too: sizes, places and the directory in 64-bit fields. */
 function asZip64(zip: Uint8Array) {
@@ -64,6 +64,10 @@ describe("Audit gp6-04: the bounded ZIP reader reads what fflate read", () => {
       for (const name of Object.keys(expected)) expect(strFromU8(files[name])).toBe(strFromU8(expected[name]));
     }
     expect(Object.keys(unzipBoundedEntries(asZip64(plain)))).toHaveLength(3);
+  });
+
+  it("reads an empty file marked as deflated without a stream", () => {
+    expect(inflateBounded(new Uint8Array(0), 0, "empty.txt")).toHaveLength(0);
   });
 
   it("still refuses a ZIP64 archive that claims too much", () => {
