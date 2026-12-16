@@ -300,8 +300,13 @@ export function ArrayPanel({
                 <span>{t("array.ringsSameCount")}</span>
               </label>
               <span className="shell-openings-summary">
-                {t(rings.capped ? "array.ringCapped" : "array.ringTotal", { rings: rings.rings.length, count: arrayPieceCount(settings), max: ARRAY_MAX_COUNT })}
+                {t("array.ringTotal", { rings: rings.rings.length, count: arrayPieceCount(settings) })}
               </span>
+              {rings.cappedBy ? (
+                <span className="shell-openings-summary">
+                  {t(rings.cappedBy === "centre" ? "array.ringCentre" : "array.ringCapped", { rings: rings.rings.length, max: ARRAY_MAX_COUNT })}
+                </span>
+              ) : null}
             </>
           ) : null}
           <EdgeModifierSlider

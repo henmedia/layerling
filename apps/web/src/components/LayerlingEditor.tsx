@@ -24184,7 +24184,11 @@ export function LayerlingEditor({
           fit,
         }, sources, currentShapes());
         const copies = arrayCopies(sources, settings);
-        if (copies.length === 0) throw new Error("One column and one row is the original alone - ask for more columns or rows");
+        if (copies.length === 0) {
+          throw new Error(mode === "circle"
+            ? "No further ring fits the limit of 100 pieces in a layer - ask for a smaller count"
+            : "One column and one row is the original alone - ask for more columns or rows");
+        }
         const piecesBounds = boundsForShapes([...sources, ...copies]);
         const circlePivot = arrayCirclePivot(settings, piecesBounds.minY, piecesBounds.maxY);
         // A grid says what it made: the rows are cut back past 100 pieces.

@@ -167,9 +167,9 @@ describe("concentric rings (#2774)", () => {
   });
 
   it("stops an inward ring short of the centre and rings past the piece limit", () => {
-    expect(arrayRings({ ...circle, ringSpacing: -10 })).toEqual({ rings: [{ shift: 0, count: 6 }, { shift: -10, count: 3 }], capped: true });
+    expect(arrayRings({ ...circle, ringSpacing: -10 })).toEqual({ rings: [{ shift: 0, count: 6 }, { shift: -10, count: 3 }], capped: true, cappedBy: "centre" });
     const many = arrayRings({ ...circle, rings: 10 });
-    expect(many.capped).toBe(true);
+    expect(many.cappedBy).toBe("limit");
     expect(many.rings.reduce((sum, ring) => sum + ring.count, 0)).toBe(90);
   });
 

@@ -111,7 +111,7 @@ const fullCircle = (angle: number) => Math.abs(Math.abs(angle) - 360) < 1e-9 || 
 /**
  * The rings of a circle pattern (#2774): how far each is moved out from the original's circle and how many pieces it
  * holds, the original counted in the first. All rings of one layer together hold at most ARRAY_MAX_COUNT pieces, and
- * an inward ring stops short of the centre: past either, the rest is left out (`capped`).
+ * an inward ring stops short of the centre: past either, the rest is left out (`cappedBy` says which).
  * A piece on the centre has no circle: with rings, it stays alone and the rings around it hold `count` pieces per step.
  */
 export function arrayRings(settings: ArrayCountSettings) {
@@ -120,23 +120,30 @@ export function arrayRings(settings: ArrayCountSettings) {
   const asked = settings.mode === "circle" && spacing && Number.isFinite(settings.rings)
     ? Math.min(ARRAY_MAX_COUNT, Math.max(1, Math.round(settings.rings as number)))
     : 1;
-  if (asked === 1) return { rings: [{ shift: 0, count }], capped: false };
+  if (asked === 1) return { rings: [{ shift: 0, count }], capped: false, cappedBy: null };
   const radius = Math.max(0, settings.ringRadius ?? 0);
   const centred = radius < ON_CENTRE;
   const full = fullCircle(settings.angle ?? 360);
   const rings = [{ shift: 0, count: centred ? 1 : count }];
   let total = rings[0]!.count;
+  let cappedBy: "centre" | "limit" | null = null;
   for (let ring = 1; ring < asked; ring += 1) {
     const shift = (centred ? Math.abs(spacing) : spacing) * ring;
-    if (!centred && radius + shift < ON_CENTRE) break;
+    if (!centred && radius + shift < ON_CENTRE) {
+      cappedBy = "centre";
+      break;
+    }
     // Gaps between neighbours: as many as pieces on a closed circle, one fewer on an arc with its two ends.
     const gaps = settings.ringsSameCount ? (full ? count : count - 1) : (full ? count : count - 1) * (centred ? ring : (radius + shift) / radius);
     const pieces = settings.ringsSameCount ? count : Math.max(full ? 1 : 2, Math.round(gaps) + (full ? 0 : 1));
-    if (total + pieces > ARRAY_MAX_COUNT) break;
+    if (total + pieces > ARRAY_MAX_COUNT) {
+      cappedBy = "limit";
+      break;
+    }
     rings.push({ shift, count: pieces });
     total += pieces;
   }
-  return { rings, capped: rings.length < asked };
+  return { rings, capped: cappedBy !== null, cappedBy };
 }
 
 /** Angle between neighbours of one ring; a ring of one piece has none. */
