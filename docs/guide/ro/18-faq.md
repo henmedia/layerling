@@ -428,6 +428,12 @@ Pentru imprimantă, 3MF sau STL. 3MF păstrează fiecare corp ca piesă separat�
 
 Mai mult: [Exportul](chapter:files-and-saving#exporting)
 
+### De ce este STL-ul meu de zece ori prea mare sau prea mic?
+
+Un fișier STL nu conține nicio unitate, doar numere. layerling le scrie în milimetri. Un program care le citește ca centimetri arată modelul de zece ori prea mare. Alege milimetri la import în acel program sau exportă 3MF, care își precizează unitatea. Dacă și 3MF-ul este prea mare, verifică unitatea în layerling: cu {{ui:scale.centimeters}} în {{ui:workspace.title}}, 10 înseamnă 100 mm.
+
+Mai mult: [Exportul](chapter:files-and-saving#exporting)
+
 ### 3MF-ul meu se deschide în slicer pe o singură placă. Cum obțin câte o placă pentru fiecare piesă?
 
 3MF-ul din layerling nu conține plăci proprii: Bambu Studio și OrcaSlicer citesc plăcile dintr-un 3MF doar împreună cu setările proiectului, iar acelea ți-ar înlocui propriile profiluri de imprimantă, filament și proces, de aceea exportul le omite. După ce deschizi fișierul, apasă **Arrange** (A) în slicer: piesele care ocupă aproape tot patul merg câte una pe placă. Sau alege la export, sub {{ui:export.plates}}, {{ui:export.platesEach}}: primești un ZIP cu un 3MF pe placă.

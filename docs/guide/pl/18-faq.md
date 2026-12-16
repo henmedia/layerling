@@ -428,6 +428,12 @@ Dla drukarki 3MF albo STL. 3MF zachowuje każdą bryłę jako część z nazwą 
 
 Więcej: [Eksport](chapter:files-and-saving#eksport)
 
+### Dlaczego mój STL jest dziesięć razy za duży lub za mały?
+
+Plik STL nie zawiera jednostki, tylko same liczby. layerling zapisuje je w milimetrach. Program, który odczytuje je jako centymetry, pokazuje model dziesięć razy za duży. Wybierz tam milimetry przy imporcie albo wyeksportuj 3MF, który podaje swoją jednostkę. Jeśli 3MF też jest za duży, sprawdź jednostkę w layerlingu: przy {{ui:scale.centimeters}} w {{ui:workspace.title}} liczba 10 oznacza 100 mm.
+
+Więcej: [Eksport](chapter:files-and-saving#eksport)
+
 ### Moje 3MF otwiera się w slicerze na jednej płycie. Jak dostać osobną płytę dla każdej części?
 
 3MF z layerlinga nie niesie własnych płyt: Bambu Studio i OrcaSlicer czytają płyty z 3MF tylko razem z ustawieniami projektu, a te zastąpiłyby twoje profile drukarki, filamentu i procesu, dlatego eksport je pomija. Po otwarciu pliku naciśnij w slicerze **Arrange** (A): części zajmujące większość stołu trafią po jednej na płytę. Albo wybierz przy eksporcie w {{ui:export.plates}} opcję {{ui:export.platesEach}}: dostaniesz ZIP z jednym 3MF na płytę.

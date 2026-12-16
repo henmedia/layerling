@@ -428,6 +428,12 @@ Pro tiskárnu 3MF nebo STL. 3MF zachová každé těleso jako díl s názvem a b
 
 Více: [Export](chapter:files-and-saving#export)
 
+### Proč je moje STL desetkrát větší nebo menší?
+
+Soubor STL nenese žádnou jednotku, jen holá čísla. layerling je zapisuje v milimetrech. Program, který je čte jako centimetry, ukáže model desetkrát větší. Zvolte v něm při importu milimetry, nebo exportujte 3MF, který jednotku uvádí. Je-li velký i 3MF, zkontrolujte jednotku v layerlingu: při {{ui:scale.centimeters}} v {{ui:workspace.title}} znamená 10 tedy 100 mm.
+
+Více: [Export](chapter:files-and-saving#export)
+
 ### Moje 3MF se v slicru otevře na jedné desce. Jak dostanu každý kus na vlastní desku?
 
 3MF z layerlingu nenese vlastní desky: Bambu Studio a OrcaSlicer čtou desky z 3MF jen spolu s nastavením projektu a to by nahradilo tvé vlastní profily tiskárny, filamentu a procesu, proto je export vynechává. Po otevření souboru stiskni ve slicru **Arrange** (A): kusy, které zabírají většinu podložky, půjdou po jednom na desku. Nebo zvol při exportu v {{ui:export.plates}} možnost {{ui:export.platesEach}}: dostaneš ZIP s jedním 3MF na desku.

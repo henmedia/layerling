@@ -428,6 +428,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [내보내기](chapter:files-and-saving#exporting)
 
+### STL이 10배 크거나 작게 나오는 이유는 무엇인가요?
+
+STL 파일에는 단위가 없고 숫자만 있습니다. layerling은 밀리미터로 기록합니다. 이를 센티미터로 읽는 프로그램에서는 모델이 10배 크게 보입니다. 그 프로그램에서 가져올 때 밀리미터를 선택하거나, 단위가 기록되는 3MF로 내보내세요. 3MF도 크다면 layerling의 단위를 확인하세요. {{ui:workspace.title}}에서 {{ui:scale.centimeters}}이면 10은 100 mm입니다.
+
+자세히 보기: [내보내기](chapter:files-and-saving#exporting)
+
 ### 3MF를 슬라이서에서 열면 한 플레이트에 모두 올라갑니다. 부품마다 플레이트를 따로 만들려면?
 
 layerling의 3MF에는 자체 플레이트가 들어 있지 않습니다. Bambu Studio와 OrcaSlicer는 3MF의 플레이트를 프로젝트 설정과 함께만 읽는데, 그 설정이 내 프린터·필라멘트·프로세스 프로필을 바꿔 버리므로 내보내기에서는 뺍니다. 파일을 연 뒤 슬라이서에서 **Arrange**(A)를 누르세요. 베드 대부분을 차지하는 부품은 플레이트마다 하나씩 놓입니다. 또는 내보내기의 {{ui:export.plates}}에서 {{ui:export.platesEach}}을(를) 고르면 플레이트마다 3MF 하나씩 든 ZIP을 받습니다.

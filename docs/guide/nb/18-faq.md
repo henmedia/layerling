@@ -428,6 +428,12 @@ Til skriveren: 3MF eller STL. 3MF beholder hvert legeme som en del med navn og f
 
 Mer: [Eksportere](chapter:files-and-saving#exporting)
 
+### Hvorfor er STL-en min ti ganger for stor eller for liten?
+
+En STL-fil har ingen enhet, bare tall. layerling skriver dem i millimeter. Et program som leser dem som centimeter, viser modellen ti ganger for stor. Velg millimeter når du importerer filen der, eller eksporter 3MF, som oppgir enheten. Er 3MF-filen også for stor, sjekk enheten i layerling: med {{ui:scale.centimeters}} under {{ui:workspace.title}} betyr 10 altså 100 mm.
+
+Mer: [Eksportere](chapter:files-and-saving#exporting)
+
 ### 3MF-en min åpnes på én plate i slicer-programmet. Hvordan får jeg én plate per del?
 
 layerlings 3MF har ingen egne plater: Bambu Studio og OrcaSlicer leser bare platene fra en 3MF sammen med prosjektinnstillingene, og de ville ha erstattet dine egne skriver-, filament- og prosessprofiler, så eksporten utelater dem. Trykk **Arrange** (A) i slicer-programmet etter at filen er åpnet: deler som tar det meste av byggeplaten, havner én per plate. Eller velg {{ui:export.platesEach}} under {{ui:export.plates}} i eksporten: da får du en ZIP med én 3MF per plate.

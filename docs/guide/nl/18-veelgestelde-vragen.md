@@ -428,6 +428,12 @@ Voor de printer 3MF of STL. 3MF bewaart elk lichaam als onderdeel met naam en kl
 
 Meer: [Exporteren](chapter:bestanden-en-opslaan#exporteren)
 
+### Waarom is mijn STL tien keer te groot of te klein?
+
+Een STL-bestand kent geen eenheid, alleen getallen. layerling schrijft ze in millimeters. Een programma dat ze als centimeters leest, toont het model tien keer te groot. Kies daar bij het importeren millimeters, of exporteer 3MF, dat zijn eenheid vermeldt. Is de 3MF ook te groot, controleer dan de eenheid in layerling: met {{ui:scale.centimeters}} bij {{ui:workspace.title}} betekent 10 dus 100 mm.
+
+Meer: [Exporteren](chapter:bestanden-en-opslaan#exporteren)
+
 ### Mijn 3MF opent in de slicer op één plaat. Hoe krijg ik één plaat per onderdeel?
 
 De 3MF van layerling bevat geen eigen platen: Bambu Studio en OrcaSlicer lezen de platen uit een 3MF alleen samen met de projectinstellingen, en die zouden je eigen printer-, filament- en procesprofielen vervangen, daarom laat de export ze weg. Druk na het openen in de slicer op **Arrange** (A): onderdelen die het grootste deel van het bed innemen, komen één per plaat. Of kies bij het exporteren onder {{ui:export.plates}} {{ui:export.platesEach}}: je krijgt een ZIP met één 3MF per plaat.

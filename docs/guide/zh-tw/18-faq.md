@@ -428,6 +428,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[匯出](chapter:files-and-saving#exporting)
 
+### 為什麼我的 STL 大了或小了十倍？
+
+STL 檔案不帶單位，只有數字。layerling 以公釐寫入。若某個程式把這些數字當成公分讀取，模型就會大十倍。在該程式匯入時選擇公釐，或匯出會註明單位的 3MF。如果 3MF 也太大，請檢查 layerling 中的單位：在{{ui:workspace.title}}選擇{{ui:scale.centimeters}}時，10 表示 100 公釐。
+
+更多：[匯出](chapter:files-and-saving#exporting)
+
 ### 3MF 在切片軟體裡只開在一塊板上。怎樣讓每個零件各占一塊板？
 
 layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同專案設定一起讀取 3MF 裡的板，而這些設定會取代你自己的印表機、線材和製程設定檔，所以匯出時不寫入。開啟檔案後在切片軟體裡按 **Arrange**（A）：占滿大部分熱床的零件會一板放一個。或者在匯出的{{ui:export.plates}}下選擇{{ui:export.platesEach}}：得到一個 ZIP，每塊板一個 3MF。

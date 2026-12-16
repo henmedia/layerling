@@ -428,6 +428,12 @@ Per la stampante, 3MF o STL. 3MF conserva ogni corpo come una parte con il suo n
 
 Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
 
+### Perché il mio STL è dieci volte troppo grande o troppo piccolo?
+
+Un file STL non porta alcuna unità, solo numeri. layerling li scrive in millimetri. Un programma che li legge come centimetri mostra il modello dieci volte più grande. Scegli i millimetri quando lo importi lì, oppure esporta in 3MF, che indica l'unità. Se anche il 3MF è troppo grande, controlla l'unità in layerling: con {{ui:scale.centimeters}} in {{ui:workspace.title}}, 10 significa 100 mm.
+
+Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
+
 ### Il mio 3MF si apre su un solo piatto nello slicer. Come ottengo un piatto per ogni pezzo?
 
 Il 3MF di layerling non contiene piatti propri: Bambu Studio e OrcaSlicer leggono i piatti da un 3MF solo insieme alle sue impostazioni di progetto, che sostituirebbero i tuoi profili di stampante, filamento e processo, per questo l'esportazione le omette. Dopo aver aperto il file premi **Arrange** (A) nello slicer: i pezzi che occupano quasi tutto il piano vanno uno per piatto. Oppure scegli {{ui:export.platesEach}} sotto {{ui:export.plates}} nell'esportazione: ottieni uno ZIP con un 3MF per piatto.

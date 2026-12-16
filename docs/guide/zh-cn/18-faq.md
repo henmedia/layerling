@@ -428,6 +428,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[导出](chapter:files-and-saving#exporting)
 
+### 为什么我的 STL 大了或小了十倍？
+
+STL 文件不带单位，只有数字。layerling 按毫米写入。若某个程序把这些数字当作厘米读取，模型就会大十倍。在该程序导入时选择毫米，或导出会写明单位的 3MF。如果 3MF 也偏大，请检查 layerling 中的单位：在{{ui:workspace.title}}中选择{{ui:scale.centimeters}}时，10 表示 100 毫米。
+
+更多：[导出](chapter:files-and-saving#exporting)
+
 ### 3MF 在切片软件里只打开在一块盘上。怎样让每个零件各占一块盘？
 
 layerling 的 3MF 不带自己的盘：Bambu Studio 和 OrcaSlicer 只会连同项目设置一起读取 3MF 里的盘，而这些设置会替换你自己的打印机、耗材和工艺配置，所以导出时不写入。打开文件后在切片软件里按 **Arrange**（A）：占满大部分热床的零件会一盘放一个。或者在导出的{{ui:export.plates}}下选择{{ui:export.platesEach}}：得到一个 ZIP，每块盘一个 3MF。

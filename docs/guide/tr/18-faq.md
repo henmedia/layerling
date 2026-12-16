@@ -428,6 +428,12 @@ Yazıcı için 3MF veya STL. 3MF her gövdeyi adı ve rengiyle bir parça olarak
 
 Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
 
+### STL dosyam neden on kat büyük veya küçük?
+
+STL dosyasında birim yoktur, yalnızca sayılar vardır. layerling bunları milimetre olarak yazar. Onları santimetre olarak okuyan bir program modeli on kat büyük gösterir. O programda içe aktarırken milimetreyi seçin veya birimini belirten 3MF olarak dışa aktarın. 3MF de büyükse layerling'deki birimi kontrol edin: {{ui:workspace.title}} altında {{ui:scale.centimeters}} seçiliyken 10, 100 mm demektir.
+
+Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
+
 ### 3MF dosyam dilimleyicide tek plakada açılıyor. Her parça için bir plakayı nasıl alırım?
 
 layerling'in 3MF dosyası kendi plakalarını taşımaz: Bambu Studio ve OrcaSlicer bir 3MF'teki plakaları yalnızca proje ayarlarıyla birlikte okur, bu ayarlar da kendi yazıcı, filament ve işlem profillerinin yerine geçeceği için dışa aktarma bunları dosyaya koymaz. Dosyayı açtıktan sonra dilimleyicide **Arrange** (A) tuşuna bas: tablanın çoğunu kaplayan parçalar plaka başına bir tane yerleşir. Ya da dışa aktarırken {{ui:export.plates}} altında {{ui:export.platesEach}} seçeneğini seç: plaka başına bir 3MF içeren bir ZIP alırsın.

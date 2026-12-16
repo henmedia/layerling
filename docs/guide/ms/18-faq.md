@@ -428,6 +428,12 @@ Untuk pencetak, pilih 3MF atau STL. 3MF mengekalkan setiap badan sebagai satu ba
 
 Lagi: [Mengeksport](chapter:files-and-saving#exporting)
 
+### Mengapa STL saya sepuluh kali terlalu besar atau terlalu kecil?
+
+Fail STL tidak membawa unit, hanya nombor. layerling menulisnya dalam milimeter. Program yang membacanya sebagai sentimeter memaparkan model sepuluh kali lebih besar. Pilih milimeter semasa mengimport di situ, atau eksport 3MF, yang menyatakan unitnya. Jika 3MF juga terlalu besar, semak unit dalam layerling: dengan {{ui:scale.centimeters}} di bawah {{ui:workspace.title}}, 10 bermaksud 100 mm.
+
+Lagi: [Mengeksport](chapter:files-and-saving#exporting)
+
 ### 3MF saya dibuka pada satu plat sahaja dalam slicer. Bagaimana mendapatkan satu plat bagi setiap bahagian?
 
 3MF layerling tidak membawa plat sendiri: Bambu Studio dan OrcaSlicer hanya membaca plat daripada 3MF bersama tetapan projeknya, dan tetapan itu akan menggantikan profil pencetak, filamen dan proses anda sendiri, jadi eksport meninggalkannya. Selepas fail dibuka, tekan **Arrange** (A) dalam slicer: bahagian yang memenuhi hampir seluruh katil diletakkan satu pada setiap plat. Atau pilih {{ui:export.platesEach}} di bawah {{ui:export.plates}} semasa eksport: anda mendapat ZIP dengan satu 3MF bagi setiap plat.

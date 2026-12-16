@@ -428,6 +428,12 @@ For the printer, 3MF or STL. 3MF keeps every body as a part with its name and co
 
 More: [Exporting](chapter:files-and-saving#exporting)
 
+### Why is my STL ten times too big or too small?
+
+An STL file carries no unit, only plain numbers. layerling writes them in millimetres. A program that reads them as centimetres shows the model ten times too big. Choose millimetres when you import the file there, or export 3MF, which says its unit. If the 3MF is too big as well, check the unit in layerling: with {{ui:scale.centimeters}} under {{ui:workspace.title}}, 10 means 100 mm.
+
+More: [Exporting](chapter:files-and-saving#exporting)
+
 ### My 3MF opens on one plate in the slicer. How do I get one plate for each piece?
 
 layerling's 3MF carries no plates of its own: Bambu Studio and OrcaSlicer read the plates from a 3MF only together with its project settings, and those would replace your own printer, filament and process profiles, so the export leaves them out. After opening the file press **Arrange** (A) in the slicer: pieces that take up most of the bed go one to a plate. Or choose {{ui:export.platesEach}} under {{ui:export.plates}} in the export: you get a ZIP with one 3MF per plate.

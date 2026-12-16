@@ -428,6 +428,12 @@ Za tiskalnik 3MF ali STL. 3MF ohrani vsako telo kot del z imenom in barvo; STL j
 
 Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
 
+### Zakaj je moj STL desetkrat prevelik ali premajhen?
+
+Datoteka STL nima enote, samo številke. layerling jih zapiše v milimetrih. Program, ki jih bere kot centimetre, pokaže model desetkrat prevelik. Ob uvozu vanj izberite milimetre ali izvozite 3MF, ki navede enoto. Če je prevelik tudi 3MF, preverite enoto v layerlingu: pri {{ui:scale.centimeters}} v {{ui:workspace.title}} pomeni 10 torej 100 mm.
+
+Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
+
 ### Moj 3MF se v slicerju odpre na eni plošči. Kako dobim ploščo za vsak kos?
 
 3MF iz layerlinga nima lastnih plošč: Bambu Studio in OrcaSlicer plošče iz 3MF prebereta le skupaj z nastavitvami projekta, te pa bi zamenjale tvoje profile tiskalnika, filamenta in procesa, zato jih izvoz izpusti. Po odprtju datoteke v slicerju pritisni **Arrange** (A): kosi, ki zasedejo večino podlage, gredo po eden na ploščo. Ali pa pri izvozu pod {{ui:export.plates}} izberi {{ui:export.platesEach}}: dobiš ZIP z enim 3MF na ploščo.
