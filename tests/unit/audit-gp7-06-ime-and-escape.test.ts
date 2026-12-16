@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { PrinterPlaySetting } from "@/components/workplane/PrinterPlaySetting";
+import { SweepEndSizeField } from "@/components/SketchWorkspace";
 import { CompactMeasureField } from "@/components/workplane/ShapeInspector";
 import { escapeWasHandled } from "@/lib/escapeHandled";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -117,5 +118,25 @@ describe("Audit gp7-06: IME composition guards and Escape marking in number fiel
 
     dispatchComposingKey(input, "Escape");
     expect(input.value).toBe("0.2");
+  });
+
+  it("the sweep's end size is not taken on Escape, and is on Enter", () => {
+    const onChange = vi.fn();
+    const host = mount(createElement(SweepEndSizeField, { size: 100, onChange }));
+    const input = host.querySelector<HTMLInputElement>("input")!;
+    const type = (text: string) => act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const press = (key: string) => act(() => void input.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })));
+    act(() => input.focus());
+    type("50");
+    press("Escape");
+    expect(onChange).not.toHaveBeenCalled();
+    expect(input.value).toBe("100");
+    act(() => input.focus());
+    type("50");
+    press("Enter");
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(50);
   });
 });

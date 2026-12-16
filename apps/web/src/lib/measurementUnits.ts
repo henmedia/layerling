@@ -77,6 +77,8 @@ const VULGAR_BY_EIGHTHS: Record<number, string> = { 1: "⅛", 2: "¼", 3: "⅜",
 
 const BIDI_MARKS = /[\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]/g;
 const MINUS_SIGNS = /[\u2212\u2013\u2014\u2010\u2011\uFE63\uFF0D]/g;
+/** A minus sign or dash after a number takes away: only a hyphen joins a whole number and its inch fraction ("1-5/8"). */
+const MINUS_BETWEEN = /([\d)%\u00bd\u00bc\u00be\u215b-\u215e])\s*[\u2212\u2013\u2014\uFE63\uFF0D]\s*/g;
 
 /**
  * Brings digits, signs and separators from Arabic, Persian and full-width keyboards onto ASCII,
@@ -99,6 +101,7 @@ function normalizeNumericChars(text: string) {
     .replace(/\uFF08/g, "(")
     .replace(/\uFF09/g, ")")
     .replace(/\uFF05/g, "%")
+    .replace(MINUS_BETWEEN, "$1 - ")
     .replace(MINUS_SIGNS, "-");
 }
 

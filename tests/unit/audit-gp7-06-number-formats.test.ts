@@ -68,4 +68,11 @@ describe("Audit gp7-06: number format parsing (digits, minus signs, thousands, B
       setLengthUnit({ units: "Metric (Default)", scale: "1:1 (millimeters)" });
     }
   });
+
+  it("a true minus sign or dash between numbers takes away, only a hyphen joins an inch fraction", () => {
+    expect(parseMeasurementInput("1-5/8")).toBe(1.625);
+    expect(parseMeasurementInput("1\u20115/8")).toBe(1.625);
+    for (const minus of ["\u2212", "\u2013", "\uFF0D"]) expect(parseMeasurementInput(`1${minus}5/8`)).toBeCloseTo(0.375, 9);
+    expect(parseMeasurementInput("\u22125/8")).toBe(-0.625);
+  });
 });
