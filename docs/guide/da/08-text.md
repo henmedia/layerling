@@ -30,7 +30,7 @@ Bogstavers kanter kan også fases eller rundes, lige eller kurvede, se [Bryd kan
 
 ## Dine egne fonte
 
-Listen under {{ui:prop.font}} tegner hver font i sine egne bogstaver, med ordene i din tekst, så du ser, hvordan de kommer til at se ud, før du vælger. I vinduet nedenunder viser alle fonte deres egne navne i deres egne bogstaver. Piletasterne og [[Enter]] virker i listen, og et bogstav hopper til den næste font, der begynder med det.
+Listen under {{ui:prop.font}} tegner hver font i sine egne bogstaver, med ordene i din tekst, så du ser, hvordan de kommer til at se ud, før du vælger. I vinduet nedenunder viser alle fonte deres navne i deres egne bogstaver. Piletasterne og [[Enter]] virker i listen, og et bogstav hopper til den næste font, der begynder med det.
 
 Ud over de otte indbyggede fonte kan du bruge enhver font du selv har: en fontfil fra din computer eller, i Chrome og Edge, en font der er installeret på din computer. Vælg {{ui:font.manage}} nederst under {{ui:prop.font}}. Vinduet {{ui:font.title}} åbnes.
 
