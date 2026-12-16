@@ -270,14 +270,14 @@ const TYPED_LENGTH_UNITS: ReadonlyArray<readonly [spellings: string, millimeters
   ["m|\\u043c|\\u0645", 1000],
 ];
 const TYPED_UNIT = `(?:${TYPED_LENGTH_UNITS.map(([spellings]) => spellings).join("|")})(?![a-z\\u0430-\\u044f\\u0621-\\u064a])`;
-// 12.5, .5 or 1 000; as a fraction 1 5/8, 5/8 or 1\u215d
+// 12.5, .5 or 1 000; as a fraction 1 5/8, 5/8 or 1\u215d (1 200/4 is twelve hundred, divided)
 const TYPED_NUMBER = "(?:\\d{1,3}(?:\\s\\d{3})+(?!\\d)(?:[.,]\\d+)?|[.,]?\\d[\\d.,]*)";
 const TYPED_VULGAR = "(?:\\d+\\s*)?[\\u00bd\\u00bc\\u00be\\u215b-\\u215e]";
-const TYPED_QUANTITY = `(?:(?:\\d+\\s+)?[1-9]\\d*\\/\\d+|${TYPED_VULGAR}|${TYPED_NUMBER})`;
+const TYPED_QUANTITY = `(?:\\d+\\s+[1-9]\\d?\\/\\d+|[1-9]\\d*\\/\\d+|${TYPED_VULGAR}|${TYPED_NUMBER})`;
 const LENGTH_WITH_UNIT = new RegExp(`(${TYPED_QUANTITY})\\s*(${TYPED_UNIT})\\s*`, "iy");
 // Behind a division sign 4/2 cm is no fraction: 40/4/2 cm divides twice.
 const DIVISOR_WITH_UNIT = new RegExp(`(${TYPED_VULGAR}|${TYPED_NUMBER})\\s*(${TYPED_UNIT})\\s*`, "iy");
-const PLAIN_QUANTITY = new RegExp(`(?:\\d+\\s+[1-9]\\d*\\/\\d+(?![\\d/])|${TYPED_VULGAR}|${TYPED_NUMBER})\\s*`, "y");
+const PLAIN_QUANTITY = new RegExp(`(?:\\d+\\s+[1-9]\\d?\\/\\d+(?![\\d/])|${TYPED_VULGAR}|${TYPED_NUMBER})\\s*`, "y");
 const UNIT_BEHIND_BRACKET = new RegExp(`(${TYPED_UNIT})\\s*`, "iy");
 const HAS_UNIT = new RegExp(`[\\d.,)\\u00bd\\u00bc\\u00be\\u215b-\\u215e]\\s*${TYPED_UNIT}`, "i");
 const LENGTH_ALONE = new RegExp(`^\\s*[+-]?\\s*(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s*)+$`, "i");
