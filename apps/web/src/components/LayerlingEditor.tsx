@@ -8635,17 +8635,30 @@ export function LayerlingEditor({
     if (previousTimer !== undefined) window.clearTimeout(previousTimer);
     const requestId = (sketchFillUpdateRequestRef.current.get(id) ?? 0) + 1;
     sketchFillUpdateRequestRef.current.set(id, requestId);
-    const timer = window.setTimeout(() => {
+    const sourceProjectId = projectInfoRef.current.projectId;
+    // The fill was chosen for this sketch: once the sketch itself is another one, it is left as it is.
+    const sketchOf = () => JSON.stringify(shapesRef.current.find((shape) => shape.id === id)?.sketchProfile ?? null);
+    const sourceSketch = sketchOf();
+    const update = () => {
       sketchFillUpdateTimerRef.current.delete(id);
-      const sourceProjectId = projectInfoRef.current.projectId;
-      if (!rebuiltBodyMayLand(id, sourceProjectId)) return;
+      // Behind an open sketch or the history view nothing is changed; the new fill comes once they are closed.
+      if (sketchActiveRef.current || historyViewStateRef.current) {
+        updateIn(250);
+        return;
+      }
+      if (sketchOf() !== sourceSketch || !rebuiltBodyMayLand(id, sourceProjectId)) return;
       const sourceTarget = shapesRef.current.find((shape) => shape.id === id);
       const sourceFingerprint = sourceTarget ? projectShapesFingerprint([sourceTarget]) : "";
       setNotice(t("status.buildingSketch"), true);
       void rebuildSketchBodyFill(id, profile)
         .then((rebuilt) => {
           if (sketchFillUpdateRequestRef.current.get(id) !== requestId) return;
-          if (!rebuiltBodyMayLand(id, sourceProjectId, sourceFingerprint)) return;
+          if (!rebuiltBodyMayLand(id, sourceProjectId, sourceFingerprint)) {
+            // Moved, turned or recoloured while the fill was worked out: both stay, the fill is built again for the body
+            // as it is now. A body that is gone, locked or in another design ends it in the next round.
+            updateIn(250);
+            return;
+          }
           commitShapes(shapesRef.current.map((shape) => shape.id === id ? rebuilt : shape), selectedIdsRef.current, t("status.sketchUpdated"));
         })
         .catch((error) => {
@@ -8653,8 +8666,9 @@ export function LayerlingEditor({
             setNotice(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude"), true);
           }
         });
-    }, 250);
-    sketchFillUpdateTimerRef.current.set(id, timer);
+    };
+    const updateIn = (delay: number) => sketchFillUpdateTimerRef.current.set(id, window.setTimeout(update, delay));
+    updateIn(250);
   }, [commitShapes, rebuildSketchBodyFill, rebuiltBodyMayLand]);
 
   /**
@@ -8717,17 +8731,31 @@ export function LayerlingEditor({
     if (previousTimer !== undefined) window.clearTimeout(previousTimer);
     const requestId = (sketchRevolveUpdateRequestRef.current.get(id) ?? 0) + 1;
     sketchRevolveUpdateRequestRef.current.set(id, requestId);
-    const timer = window.setTimeout(() => {
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sketchOf = () => {
+      const shape = shapesRef.current.find((candidate) => candidate.id === id);
+      return JSON.stringify([shape?.sketchProfile ?? null, shape?.sketchRevolve ?? null]);
+    };
+    const sourceSketch = sketchOf();
+    const update = () => {
       sketchRevolveUpdateTimerRef.current.delete(id);
+      // As for the fill: not behind an open sketch or the history view, but once they are closed.
+      if (sketchActiveRef.current || historyViewStateRef.current) {
+        updateIn(250);
+        return;
+      }
       const source = shapesRef.current.find((shape) => shape.id === id);
-      if (!source?.sketchProfile || source.sketchOperation !== "revolve") return;
-      const sourceProjectId = projectInfoRef.current.projectId;
+      if (!source?.sketchProfile || source.sketchOperation !== "revolve" || sketchOf() !== sourceSketch) return;
       if (!rebuiltBodyMayLand(id, sourceProjectId)) return;
       setNotice(t("status.updatingRevolve"), true);
       void revolvedShapeWithSettings(id, settings, () => sketchRevolveUpdateRequestRef.current.get(id) === requestId)
         .then((updated) => {
           if (!updated) return;
-          if (!rebuiltBodyMayLand(id, sourceProjectId)) return;
+          if (sketchActiveRef.current || historyViewStateRef.current) {
+            updateIn(250);
+            return;
+          }
+          if (sketchOf() !== sourceSketch || !rebuiltBodyMayLand(id, sourceProjectId)) return;
           commitShapes(shapesRef.current.map((shape) => shape.id === id ? updated : shape), selectedIdsRef.current, t("status.revolveUpdated"));
         })
         .catch((error) => {
@@ -8735,8 +8763,9 @@ export function LayerlingEditor({
             setNotice(error instanceof Error ? localizedError(error.message) : t("status.revolveSettingsFailed"));
           }
         });
-    }, 120);
-    sketchRevolveUpdateTimerRef.current.set(id, timer);
+    };
+    const updateIn = (delay: number) => sketchRevolveUpdateTimerRef.current.set(id, window.setTimeout(update, delay));
+    updateIn(120);
   }, [commitShapes, revolvedShapeWithSettings, rebuiltBodyMayLand]);
 
   const updateShape = useCallback(
