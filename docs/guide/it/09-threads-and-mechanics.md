@@ -318,7 +318,7 @@ La {{ui:shape.vesaPlate}} (libreria delle forme, sotto {{ui:library.section.syst
 - {{ui:vesaPlate.hole}} parte da 4,5 mm, per una vite M4 con un po' di gioco per la stampa. Per M3 prova 3,4 mm, per M5 5,5 mm; le stampanti variano, quindi stampa prima una piastra e prova le viti prima di stampare il pezzo grande.
 - {{ui:vesaPlate.corner}} arrotonda i quattro angoli, ma mai al punto da lasciare meno di 2 mm di piastra attorno a un foro.
 
-I fori restano sempre esattamente sullo schema attorno al centro della piastra, qualunque sia la sua dimensione. Una piastra più piccola dello schema più il foro e 4 mm per lato resta chiusa, e la riga sotto {{ui:vesaPlate.hole}} indica quanto deve essere grande. Disegna sulla piastra ciò che deve sostenere e combina i due pezzi, oppure copia la piastra per creare un adattatore tra due supporti.
+I fori restano sempre esattamente sullo schema attorno al centro della piastra, qualunque sia la sua dimensione. Una piastra più piccola dello schema più il foro e 4 mm in ogni direzione resta chiusa, e la riga sotto {{ui:vesaPlate.hole}} indica quanto deve essere grande. Disegna sulla piastra ciò che deve sostenere e combina i due pezzi, oppure copia la piastra per creare un adattatore tra due supporti.
 
 ## Cerniera
 

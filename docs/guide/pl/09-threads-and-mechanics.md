@@ -317,7 +317,7 @@ Prościej z {{ui:prop.tClipSeatHole}} we właściwościach gniazda: ustaw {{ui:p
 - {{ui:vesaPlate.hole}} zaczyna się od 4,5 mm — to otwór pod śrubę M4 z niewielkim luzem na wydruk. Dla M3 wypróbuj 3,4 mm, a dla M5 5,5 mm; drukarki różnią się od siebie, więc wydrukuj najpierw jedną płytkę i sprawdź śruby przed wydrukiem dużej części.
 - {{ui:vesaPlate.corner}} zaokrągla cztery narożniki, ale nigdy tak bardzo, aby przy otworze zostało mniej niż 2 mm płytki.
 
-Otwory zawsze leżą w dokładnym układzie wokół środka płytki, niezależnie od jej rozmiaru. Płytka mniejsza niż układ plus średnica otworu i po 4 mm w każdą stronę pozostaje pełna, a wiersz pod {{ui:vesaPlate.hole}} podaje minimalny wymagany rozmiar. Narysuj na płytce to, co ma podtrzymywać, i połącz obie części, albo skopiuj płytkę, aby zrobić adapter między dwoma uchwytami.
+Otwory zawsze leżą w dokładnym układzie wokół środka płytki, niezależnie od jej rozmiaru. Płytka mniejsza niż układ plus średnica otworu i 4 mm w każdym kierunku pozostaje pełna, a wiersz pod {{ui:vesaPlate.hole}} podaje minimalny wymagany rozmiar. Narysuj na płytce to, co ma podtrzymywać, i połącz obie części, albo skopiuj płytkę, aby zrobić adapter między dwoma uchwytami.
 
 ## Zawias
 
