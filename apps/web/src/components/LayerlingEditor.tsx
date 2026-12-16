@@ -553,12 +553,11 @@ function shellToolFloor(body: Pick<WorkplaneShape, "height">, tool: ShellFloorTo
   const own = normalizeShellFloor(tool.floor, tool.thickness, tool.openings);
   return own === null ? tool.thickness : Math.min(own, shellMaxFloor(body.height, tool.thickness, tool.openings));
 }
-/** About how high dividers stand at full height in a body hollowed with these settings, over the floor, in mm. */
-function shellDividerFullHeight(body: Pick<WorkplaneShape, "height">, tool: ShellFloorTool & { shelf?: number; shelfHeight?: number; gridMagnets?: boolean; gridScrews?: boolean }) {
+/** About how high dividers stand from the floor to the rim in a body hollowed with these settings, in mm. */
+function shellDividerFullHeight(body: Pick<WorkplaneShape, "height">, tool: ShellFloorTool & { gridMagnets?: boolean; gridScrews?: boolean }) {
   const own = shellToolFloor(body, tool);
-  const top = Math.min(body.height, (tool.shelf ?? 0) > 0 ? own + (tool.shelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT) : Infinity);
   const floor = (tool.gridCells ?? 0) > 0 ? shellGridFloor({ magnets: tool.gridMagnets, screws: tool.gridScrews }) : own;
-  return Math.max(0, Math.round((top - floor) * 10) / 10);
+  return Math.max(0, Math.round((body.height - floor) * 10) / 10);
 }
 
 /** A status line with what became of the body's lids and of its loose insert: made again, taken away, or why not. */

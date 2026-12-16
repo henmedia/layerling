@@ -209,8 +209,13 @@ export function ShellPanel({
   // A box open at one upright side, with the top open as well or closed: its loose tray closes that side and is a drawer
   // (Discussions #2221, #2256). Closed at the top, it slides in at that side under the top.
   const drawerOffered = !outward && !stackOffered && shellDrawerOffered(openSides);
-  // In a stackable box the dividers end where the foot of the box above ends, so they reach no higher than this (#2738).
-  const dividerCap = stack > 0 ? Math.max(MIN_SHELL_DIVIDER_HEIGHT, dividerFullHeight - shellStackRoom(stack)) : dividerFullHeight;
+  // Under a shelf ledge dividers end at its top; in a stackable box they end where the foot of the box above ends (#2738).
+  // Both apply independently to the cavity height, matching cadShellGrid.ts (min of shelfTop and top - stackRoom).
+  const shelfCap = shelf > 0 ? Math.min(dividerFullHeight, shelfHeight) : dividerFullHeight;
+  const stackCap = stack > 0 ? Math.max(MIN_SHELL_DIVIDER_HEIGHT, dividerFullHeight - shellStackRoom(stack)) : dividerFullHeight;
+  const dividerCap = Math.min(shelfCap, stackCap);
+  const cappedByStack = stack > 0 && stackCap < shelfCap;
+  const cappedByShelf = shelf > 0 && !cappedByStack;
   const roofed = drawerOffered && !openSides.includes("top");
   // Without dividers the insert is a plain tray to lift out (Discussion #2193); Dividers then gives it compartments. It is
   // offered with the dividers, and by itself for a box open at one side as well as the top, where it is a drawer.
@@ -621,7 +626,7 @@ export function ShellPanel({
                       {t("shell.dividerHeightFlush")}
                     </button>
                   </div>
-                  <span className="shell-openings-summary">{flush ? t(shelf > 0 ? "shell.dividersUnderShelf" : stack > 0 ? "shell.dividerHeightStackHint" : "shell.dividerHeightFlushHint", { room: formatLengthWithUnit(dividerFullHeight - dividerCap, workspace) }) : t("shell.dividerHeightPercent", { height: formatLengthWithUnit(height, workspace), percent })}</span>
+                  <span className="shell-openings-summary">{flush ? t(cappedByShelf ? "shell.dividersUnderShelf" : cappedByStack ? "shell.dividerHeightStackHint" : "shell.dividerHeightFlushHint", { room: formatLengthWithUnit(dividerFullHeight - dividerCap, workspace) }) : t("shell.dividerHeightPercent", { height: formatLengthWithUnit(height, workspace), percent })}</span>
                 </>);
               })()}
               <span className="shell-openings-summary">{t("shell.dividerHeightHint")}</span>
@@ -710,25 +715,25 @@ export function ShellPanel({
               <span className="shell-openings-summary">{t("shell.pocketsCount", { count: dividers.pockets.length, max: MAX_SHELL_POCKETS })}</span>
               <EdgeModifierSlider
                 label={t("shell.pocketFill")}
-                value={Math.min(dividers.pocketFill ?? dividerFullHeight, dividerFullHeight)}
+                value={Math.min(dividers.pocketFill ?? shelfCap, shelfCap)}
                 min={1}
-                max={Math.max(1, dividerFullHeight)}
+                max={Math.max(1, shelfCap)}
                 step={0.5}
                 workspace={workspace}
                 length
                 disabled={busy}
                 onChange={(value) => {
                   const { pocketFill: _fill, ...rest } = dividers;
-                  onDividersChange(value >= dividerFullHeight - 1e-6 ? rest : { ...rest, pocketFill: value });
+                  onDividersChange(value >= shelfCap - 1e-6 ? rest : { ...rest, pocketFill: value });
                 }}
               />
               {/* Translated in every language and never shown (Antigravity, round 31). */}
               <span className="shell-openings-summary">{t("shell.pocketFillHint")}</span>
               <EdgeModifierSlider
                 label={t("shell.pocketDepth")}
-                value={Math.min(dividers.pockets[dividers.pockets.length - 1].depth, Math.max(1, dividerFullHeight))}
+                value={Math.min(dividers.pockets[dividers.pockets.length - 1].depth, Math.max(1, shelfCap))}
                 min={0.5}
-                max={Math.max(1, dividerFullHeight)}
+                max={Math.max(1, shelfCap)}
                 step={0.5}
                 workspace={workspace}
                 length
