@@ -4713,8 +4713,15 @@ export function WorkplaneViewport({
 
     // The camera's glide brakes by the time since the last frame, not per frame (Discussion #1143).
     let lastFrameAt = performance.now();
+    let drawnPixelRatio = window.devicePixelRatio;
     const animate = () => {
       state.animationId = window.requestAnimationFrame(animate);
+      // Dragged to a monitor with another scaling, the window keeps its size in the page's pixels: no resize comes, and
+      // the view stayed blurred, or drew four times the pixels.
+      if (window.devicePixelRatio !== drawnPixelRatio) {
+        drawnPixelRatio = window.devicePixelRatio;
+        state.resize();
+      }
       const now = performance.now();
       const turning = stepCameraTurn(state, now);
       state.controls.dampingFactor = timedCameraDamping(now - lastFrameAt);
