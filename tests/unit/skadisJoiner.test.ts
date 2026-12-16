@@ -24,6 +24,7 @@ import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { displayShapeName, libraryShapeAssets, makeShapeFromAsset, shapeAssetLabel } from "@/lib/shapeCatalog";
 import { guideSectionForShape } from "@/lib/guideLinks";
 import { SHAPE_LIBRARY_SECTIONS } from "@/lib/shapeLibrarySections";
+import { lookupSettingSchema } from "../../scripts/layerling-mcp-tools.mjs";
 
 /** Directed half-edges without a partner on a 1e-4 mm grid: holes in the surface. */
 function openEdges(geometry: THREE.BufferGeometry) {
@@ -160,6 +161,10 @@ describe("Nordic Joiner (Discussion #2533)", () => {
     const oldClear = (bottom: number) => near.every((boss) => boss.y + SKADIS_BOSS_DIAMETER / 2 <= bottom + 1e-6 || boss.y - SKADIS_BOSS_DIAMETER / 2 >= bottom + 120 - 1e-6);
     const oldFits = (bottom: number) => oldClear(bottom) && old.pegs.every((peg) => inSlot({ x: peg.x, y: peg.y + bottom }, slots, old.pegWidth, old.pegHeight));
     expect(Array.from({ length: size.height - 120 + 1 }, (_, at) => at).filter(oldFits)).toEqual([]);
+    // The MCP tool tells an AI the size a new joiner starts with.
+    const described = String((lookupSettingSchema as Record<string, { description?: string }>).skadisPart.description);
+    expect(described).toContain(`Default ${start.width} x ${start.height} (Discussion #2749)`);
+    expect(described).not.toContain("60 x 120");
   });
 
   it("builds a closed plate with its pegs, the pegs as long as the board is thick", () => {
