@@ -279,7 +279,7 @@ Ilman tätä valintaa siirtymä kohdistuu itse kappaleeseen. Siitä tulee kiinte
 
 Teksti, jonka kirjaimia ydin ei pysty siirtämään kappaleena – joissakin fonteissa esimerkiksi A, B, M, N, W tai 9 – siirretään sen sijaan ääriviivojensa kautta: se saa täyttömuodon {{ui:prop.textWider}} etäisyyden verran (kapeampana kutistettaessa) ja kasvaa yhtä paljon ylhäältä ja alhaalta. Se pysyy edelleen muokattavana tekstinä. Tämä toimii täytetyillä kirjaimilla ilman pyöristystä; teksti, jolla on jo täyttötila, hylätään kuten ennenkin.
 
-Kappale, joka on kolmioverkko – STL-tuonti, erotettu osa tai pintakuviointi – siirretään verkkona silloin, kun ydin ei pysty käsittelemään sitä: sen pinnan yli vieritetään palloa, joten sen särmät tulevat aina pyöristettyinä riippumatta siitä, mitä asetuksessa {{ui:offset.edges}} on valittu. Tämä toimii verkoilla, joissa on enintään 3 000 kolmiota, ja kestää muutaman sekunnin; kevennä tiheämpää verkkoa ensin työkalulla {{ui:editor.tool.simplify}}. Valinta {{ui:offset.sideways}} ei ole mahdollinen tällä tavalla.
+Kappale, joka on kolmioverkko – STL-tuonti, erotettu osa tai pintakuviointi – siirretään verkkona silloin, kun ydin ei pysty käsittelemään sitä: sen pinnan yli vieritetään palloa, joten sen särmät tulevat aina pyöristettyinä riippumatta siitä, mitä asetuksessa {{ui:offset.edges}} on valittu. Tämä toimii verkoilla, joissa on enintään 3 000 kolmiota, ja kestää muutaman sekunnin; kevennä tiheämpää verkkoa ensin työkalulla {{ui:editor.tool.simplify}}. Valinta {{ui:offset.sideways}} ei ole mahdollinen tällä tavalla. Reikiä sisältävä ryhmä kulkee samaa tietä, kun ydin ei pysty siirtämään sen pintoja: siitä tulee silloin yksi verkko, eikä sitä voi enää purkaa, vain kumota.
 
 ## Pintojen poistaminen
 

@@ -279,7 +279,7 @@ Without the tick the body itself is offset. It becomes a fixed exact body, like 
 
 A text whose letters the kernel cannot offset as a body - in some fonts an A, B, M, N, W or 9 - is offset through its outlines instead: it gets the fill {{ui:prop.textWider}} by the distance (narrower when it shrinks) and grows by as much at the top and the bottom. It stays a text you can go on editing. This works for a text with filled letters and no rounding; one that already has a fill mode is refused as before.
 
-A body that is a triangle mesh - an STL import, a separated part or a surface texture - is offset as a mesh when the kernel cannot do it: a ball is rolled over its surface, so its edges always come out round, whatever {{ui:offset.edges}} says. This works for meshes of up to 3,000 triangles and takes a few seconds; reduce a denser one with {{ui:editor.tool.simplify}} first. {{ui:offset.sideways}} is not possible this way.
+A body that is a triangle mesh - an STL import, a separated part or a surface texture - is offset as a mesh when the kernel cannot do it: a ball is rolled over its surface, so its edges always come out round, whatever {{ui:offset.edges}} says. This works for meshes of up to 3,000 triangles and takes a few seconds; reduce a denser one with {{ui:editor.tool.simplify}} first. {{ui:offset.sideways}} is not possible this way. A group with holes goes the same way when the kernel cannot offset it: it becomes one mesh then and can no longer be ungrouped, only undone.
 
 ## Deleting faces
 

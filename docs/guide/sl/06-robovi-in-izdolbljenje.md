@@ -279,7 +279,7 @@ Brez kljukice se odmakne samo telo. Postane fiksno natančno telo, kot po posnet
 
 Besedilo, katerega črk jedro ne more odmakniti kot telo - v nekaterih pisavah A, B, M, N, W ali 9 -, se namesto tega odmakne prek svojih obrisov: dobi polnilo {{ui:prop.textWider}} za to razdaljo (ožje, ko se krči) in za toliko zraste zgoraj in spodaj. Ostane besedilo, ki ga lahko še naprej urejaš. To deluje za besedilo s polnimi črkami brez zaokroževanja; besedilo, ki že ima način polnila, se zavrne kot doslej.
 
-Telo, ki je trikotniška mreža - uvoz STL, ločen del ali tekstura površine -, se odmakne kot mreža, kadar jedro tega ne zmore: po njegovi površini se zakotali krogla, zato so robovi vedno zaobljeni, ne glede na nastavitev {{ui:offset.edges}}. To deluje za mreže do 3000 trikotnikov in traja nekaj sekund; gostejšo mrežo najprej zmanjšaj z {{ui:editor.tool.simplify}}. {{ui:offset.sideways}} na ta način ni mogoče.
+Telo, ki je trikotniška mreža - uvoz STL, ločen del ali tekstura površine -, se odmakne kot mreža, kadar jedro tega ne zmore: po njegovi površini se zakotali krogla, zato so robovi vedno zaobljeni, ne glede na nastavitev {{ui:offset.edges}}. To deluje za mreže do 3000 trikotnikov in traja nekaj sekund; gostejšo mrežo najprej zmanjšaj z {{ui:editor.tool.simplify}}. {{ui:offset.sideways}} na ta način ni mogoče. Skupina z luknjami gre po isti poti, kadar je jedro ne more odmakniti: takrat postane ena sama mreža in je ni več mogoče razdružiti, le razveljaviti.
 
 ## Brisanje ploskev
 

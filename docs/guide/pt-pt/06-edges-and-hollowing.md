@@ -279,7 +279,7 @@ Sem a caixa marcada, é o próprio corpo que é deslocado. Torna-se um corpo exa
 
 Um texto cujas letras o núcleo não consiga deslocar como um corpo - em alguns tipos de letra um A, B, M, N, W ou 9 - é deslocado através dos seus contornos: recebe o preenchimento {{ui:prop.textWider}} pela distância (mais estreito quando encolhe) e cresce na mesma medida no topo e na base. Continua a ser um texto que podes continuar a editar. Isto funciona para um texto com letras preenchidas e sem arredondamento; um que já tenha um modo de preenchimento é recusado como antes.
 
-Um corpo que seja uma malha de triângulos - uma importação STL, uma peça separada ou uma textura de superfície - é deslocado como uma malha quando o núcleo não o consegue fazer: uma esfera percorre a sua superfície, pelo que as arestas saem sempre arredondadas, independentemente do que {{ui:offset.edges}} indicar. Isto funciona para malhas até 3000 triângulos e demora alguns segundos; reduz primeiro uma malha mais densa com {{ui:editor.tool.simplify}}. {{ui:offset.sideways}} não é possível desta forma.
+Um corpo que seja uma malha de triângulos - uma importação STL, uma peça separada ou uma textura de superfície - é deslocado como uma malha quando o núcleo não o consegue fazer: uma esfera percorre a sua superfície, pelo que as arestas saem sempre arredondadas, independentemente do que {{ui:offset.edges}} indicar. Isto funciona para malhas até 3000 triângulos e demora alguns segundos; reduz primeiro uma malha mais densa com {{ui:editor.tool.simplify}}. {{ui:offset.sideways}} não é possível desta forma. Um grupo com furos segue o mesmo caminho quando o núcleo não o consegue deslocar: passa então a ser uma única malha e já não pode ser desagrupado, apenas anulado.
 
 ## Eliminar faces
 

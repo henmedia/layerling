@@ -279,7 +279,7 @@ Pipa nélkül maga a test tolódik el. Rögzített, pontos test lesz, mint egy l
 
 Egy szöveg, amelynek betűit a mag nem tudja testként eltolni - egyes betűtípusokban az A, B, M, N, W vagy 9 -, ehelyett a körvonalain keresztül tolódik el: ekkora távolsággal megkapja a(z) {{ui:prop.textWider}} kitöltést (keskenyebbet, ha zsugorodik), és ugyanennyivel nő felül és alul. Szöveg marad, amelyet tovább szerkeszthetsz. Ez tömör betűs, lekerekítés nélküli szövegnél működik; egy már kitöltési móddal rendelkező szöveget a program a korábbiakhoz hasonlóan elutasít.
 
-A háromszöghálóból álló testet - STL-importot, leválasztott részt vagy felületi textúrát - hálóként tolja el, ha a kernel nem boldogul vele: egy gömb gördül végig a felületén, ezért az élei mindig lekerekítettek lesznek, bármi áll is a(z) {{ui:offset.edges}} beállításban. Ez legfeljebb 3000 háromszögből álló hálóknál működik, és néhány másodpercig tart; egy sűrűbb hálót előbb csökkents a(z) {{ui:editor.tool.simplify}} eszközzel. A(z) {{ui:offset.sideways}} így nem lehetséges.
+A háromszöghálóból álló testet - STL-importot, leválasztott részt vagy felületi textúrát - hálóként tolja el, ha a kernel nem boldogul vele: egy gömb gördül végig a felületén, ezért az élei mindig lekerekítettek lesznek, bármi áll is a(z) {{ui:offset.edges}} beállításban. Ez legfeljebb 3000 háromszögből álló hálóknál működik, és néhány másodpercig tart; egy sűrűbb hálót előbb csökkents a(z) {{ui:editor.tool.simplify}} eszközzel. A(z) {{ui:offset.sideways}} így nem lehetséges. A lyukakat tartalmazó csoport ugyanezen az úton jár, ha a mag nem tudja eltolni: ekkor egyetlen hálóvá válik, és többé nem bontható szét, csak visszavonható.
 
 ## Lapok törlése
 

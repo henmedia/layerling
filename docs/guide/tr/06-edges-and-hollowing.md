@@ -279,7 +279,7 @@ Bu işaret olmadan gövdenin kendisi ötelenir. Tıpkı pah kırma işleminden s
 
 Çekirdeğin harflerini gövde olarak öteleyemediği bir metin — bazı yazı tiplerinde A, B, M, N, W veya 9 gibi — bunun yerine dış hatları üzerinden ötelenir: mesafe kadar {{ui:prop.textWider}} dolgusunu alır (küçültürken daha dar) ve üstten ile alttan da aynı miktarda büyür. Düzenlemeye devam edebileceğiniz bir metin olarak kalır. Bu yöntem, içi dolu harflere sahip ve yuvarlatması olmayan metinlerde çalışır; halihazırda bir dolgu modu bulunan metinler eskisi gibi reddedilir.
 
-Üçgen ağ yapısında olan bir gövde — bir STL içe aktarması, ayrılmış bir parça veya bir yüzey dokusu — çekirdek tarafından işlenemediğinde ağ olarak ötelenir: yüzeyinin üzerinde bir küre yuvarlanır, bu nedenle {{ui:offset.edges}} ayarı ne olursa olsun kenarları her zaman yuvarlak çıkar. Bu işlem en fazla 3.000 üçgene sahip ağlarda çalışır ve birkaç saniye sürer; daha yoğun bir ağı önce {{ui:editor.tool.simplify}} ile sadeleştirin. {{ui:offset.sideways}} bu yöntemle kullanılamaz.
+Üçgen ağ yapısında olan bir gövde — bir STL içe aktarması, ayrılmış bir parça veya bir yüzey dokusu — çekirdek tarafından işlenemediğinde ağ olarak ötelenir: yüzeyinin üzerinde bir küre yuvarlanır, bu nedenle {{ui:offset.edges}} ayarı ne olursa olsun kenarları her zaman yuvarlak çıkar. Bu işlem en fazla 3.000 üçgene sahip ağlarda çalışır ve birkaç saniye sürer; daha yoğun bir ağı önce {{ui:editor.tool.simplify}} ile sadeleştirin. {{ui:offset.sideways}} bu yöntemle kullanılamaz. Delik içeren bir grup da çekirdek onu öteleyemediğinde aynı yoldan gider: o zaman tek bir ağ olur ve artık çözülemez, yalnızca geri alınabilir.
 
 ## Yüzeyleri silme
 

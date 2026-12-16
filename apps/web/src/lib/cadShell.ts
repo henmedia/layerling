@@ -1084,6 +1084,37 @@ export function offsetSolid(cad: OcctKernel, solid: ShapeHandle, distance: numbe
   throw new Error(CANNOT_OFFSET_MESSAGE);
 }
 
+/** How long the parts of a group are grown one by one before the offset is given up. */
+const OFFSET_PARTS_BUDGET_MS = 25_000;
+
+/**
+ * A group of solids grown part by part and joined again (Discussion #2761): two parts that end flush in one plane leave
+ * the joined body with faces the kernel's offset cannot follow, while each part alone grows without trouble. The room
+ * round a union is the union of the rooms round its parts, so this is the same body; it holds neither for a group with
+ * holes in it nor for a shrink, and the caller keeps to that. `grow` offsets one part, `join` unites two bodies. Null
+ * when a part does not grow, the time is up, or what comes out is not closed or does not reach as far as it must.
+ */
+export function offsetPartsJoined(cad: OcctKernel, whole: ShapeHandle, parts: ShapeHandle[], distance: number, sideways: boolean, grow: (part: ShapeHandle) => ShapeHandle, join: (a: ShapeHandle, b: ShapeHandle) => ShapeHandle) {
+  const deadline = performance.now() + OFFSET_PARTS_BUDGET_MS;
+  try {
+    let joined: ShapeHandle | null = null;
+    for (const part of parts) {
+      if (performance.now() > deadline) return null;
+      const grown = grow(part);
+      joined = joined === null ? grown : join(joined, grown);
+    }
+    if (joined === null || !isClosedSolid(cad, joined)) return null;
+    const bounds = cad.getBoundingBox(joined, false);
+    const base = cad.getBoundingBox(whole, false);
+    // Sideways the height stays, so only the four sides have to move.
+    const reach = sideways ? { ...bounds, ymin: base.ymin - distance, ymax: base.ymax + distance } : bounds;
+    return reachesOffsetBounds(reach, base, distance, false) && cad.getVolume(joined) > cad.getVolume(whole) ? joined : null;
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    return null;
+  }
+}
+
 /**
  * The offset of a body, tried with each join and tolerance in turn and taken only when it is a closed
  * body where an offset can be; null when none is. Hollowing cuts its cavity with the same (#1521).

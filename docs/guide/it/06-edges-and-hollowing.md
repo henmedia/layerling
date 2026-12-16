@@ -279,7 +279,7 @@ Senza la spunta viene spostato il corpo stesso. Diventa un corpo esatto fisso, c
 
 Un testo le cui lettere il kernel non riesce a scostare come corpo - in alcuni caratteri una A, B, M, N, W o 9 - viene invece scostato attraverso i suoi contorni: riceve il riempimento {{ui:prop.textWider}} della distanza (più stretto quando si restringe) e cresce altrettanto in alto e in basso. Resta un testo che puoi continuare a modificare. Funziona per un testo con lettere piene e senza arrotondamenti; uno che ha già una modalità di riempimento viene rifiutato come prima.
 
-Un corpo che è una mesh di triangoli - un'importazione STL, una parte separata o una texture di superficie - viene elaborato come mesh quando il kernel non ci riesce: una sfera rotola sulla sua superficie, quindi i bordi risultano sempre arrotondati, qualunque sia l'impostazione {{ui:offset.edges}}. Funziona per mesh fino a 3.000 triangoli e richiede qualche secondo; riduci prima una mesh più densa con {{ui:editor.tool.simplify}}. {{ui:offset.sideways}} non è possibile in questo modo.
+Un corpo che è una mesh di triangoli - un'importazione STL, una parte separata o una texture di superficie - viene elaborato come mesh quando il kernel non ci riesce: una sfera rotola sulla sua superficie, quindi i bordi risultano sempre arrotondati, qualunque sia l'impostazione {{ui:offset.edges}}. Funziona per mesh fino a 3.000 triangoli e richiede qualche secondo; riduci prima una mesh più densa con {{ui:editor.tool.simplify}}. {{ui:offset.sideways}} non è possibile in questo modo. Un gruppo con fori segue la stessa strada quando il kernel non riesce a spostarne le facce: diventa allora una sola mesh e non si può più separare, solo annullare.
 
 ## Eliminare facce
 

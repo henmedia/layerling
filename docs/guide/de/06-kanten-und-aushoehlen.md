@@ -279,7 +279,7 @@ Ohne den Haken wird der Körper selbst versetzt. Er wird zu einem festen exakten
 
 Ein Text, dessen Buchstaben der Kern nicht als Körper versetzen kann - in manchen Schriften ein A, B, M, N, W oder 9 -, wird stattdessen über seine Umrisse versetzt: Er bekommt die Füllung {{ui:prop.textWider}} um den Abstand (beim Verkleinern schmaler) und wird oben und unten um ebenso viel höher. Er bleibt ein Text, den du weiter bearbeiten kannst. Das gilt für einen Text mit gefüllten Buchstaben ohne Rundung; einer, der schon eine Füllart hat, wird wie bisher abgelehnt.
 
-Ein Körper, der ein Dreiecksnetz ist - ein STL-Import, ein abgetrenntes Teil oder eine Oberflächentextur -, wird als Netz versetzt, wenn der Kern es nicht schafft: Eine Kugel rollt über seine Oberfläche, darum werden seine Kanten immer rund, ganz gleich, was bei {{ui:offset.edges}} steht. Das geht für Netze bis 3.000 Dreiecke und dauert ein paar Sekunden; ein dichteres Netz verringerst du vorher mit {{ui:editor.tool.simplify}}. {{ui:offset.sideways}} ist so nicht möglich.
+Ein Körper, der ein Dreiecksnetz ist - ein STL-Import, ein abgetrenntes Teil oder eine Oberflächentextur -, wird als Netz versetzt, wenn der Kern es nicht schafft: Eine Kugel rollt über seine Oberfläche, darum werden seine Kanten immer rund, ganz gleich, was bei {{ui:offset.edges}} steht. Das geht für Netze bis 3.000 Dreiecke und dauert ein paar Sekunden; ein dichteres Netz verringerst du vorher mit {{ui:editor.tool.simplify}}. {{ui:offset.sideways}} ist so nicht möglich. Eine Gruppe mit Bohrungen geht denselben Weg, wenn der Kern sie nicht versetzen kann: Sie wird dann zu einem einzigen Netz und lässt sich nicht mehr auflösen, nur noch rückgängig machen.
 
 ## Flächen löschen
 

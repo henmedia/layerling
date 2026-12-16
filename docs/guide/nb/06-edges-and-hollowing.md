@@ -279,7 +279,7 @@ Uten avkryssingen forskyves selve legemet. Det blir et fast eksakt legeme, som e
 
 En tekst der kjernen ikke kan forskyve bokstavene som et legeme – i enkelte skrifttyper en A, B, M, N, W eller 9 – forskyves via omrissene sine i stedet: den får fyllet {{ui:prop.textWider}} med avstanden (smalere når den krympes) og vokser like mye øverst og nederst. Den forblir en tekst du kan fortsette å redigere. Dette fungerer for en tekst med fylte bokstaver uten avrunding; en tekst som allerede har en fylltype, blir avvist som før.
 
-Et legeme som er et trekantnett – en STL-import, en utskilt del eller en overflatestruktur – forskyves som et nett når kjernen ikke klarer det: en kule rulles over overflaten, så kantene blir alltid runde, uansett hva {{ui:offset.edges}} står på. Dette fungerer for nett på opptil 3000 trekanter og tar noen sekunder; reduser et tettere nett med {{ui:editor.tool.simplify}} først. Valget {{ui:offset.sideways}} er ikke mulig på denne måten.
+Et legeme som er et trekantnett – en STL-import, en utskilt del eller en overflatestruktur – forskyves som et nett når kjernen ikke klarer det: en kule rulles over overflaten, så kantene blir alltid runde, uansett hva {{ui:offset.edges}} står på. Dette fungerer for nett på opptil 3000 trekanter og tar noen sekunder; reduser et tettere nett med {{ui:editor.tool.simplify}} først. Valget {{ui:offset.sideways}} er ikke mulig på denne måten. En gruppe med hull går samme vei når kjernen ikke kan forskyve den: den blir da til ett nett og kan ikke lenger løses opp, bare angres.
 
 ## Slette flater
 

@@ -279,7 +279,7 @@ Fără bifă, corpul însuși este decalat. Devine un corp exact fix, ca după o
 
 Un text ale cărui litere nu pot fi decalate de nucleu ca un corp - în unele fonturi un A, B, M, N, W sau 9 - este decalat în schimb prin contururile lui: primește umplerea {{ui:prop.textWider}} cu distanța (mai îngust când se micșorează) și crește cu tot atât sus și jos. Rămâne un text pe care îl poți edita în continuare. Aceasta funcționează pentru un text cu litere pline și fără rotunjire; unul care are deja un mod de umplere este refuzat ca înainte.
 
-Un corp care este o plasă de triunghiuri - un import STL, o piesă separată sau o textură de suprafață - este decalat ca plasă atunci când nucleul nu poate face aceasta: o bilă este rostogolită peste suprafața lui, astfel încât muchiile lui ies întotdeauna rotunde, indiferent ce spune {{ui:offset.edges}}. Aceasta funcționează pentru plase de până la 3.000 de triunghiuri și durează câteva secunde; reduce mai întâi una mai densă cu {{ui:editor.tool.simplify}}. {{ui:offset.sideways}} nu este posibil în acest fel.
+Un corp care este o plasă de triunghiuri - un import STL, o piesă separată sau o textură de suprafață - este decalat ca plasă atunci când nucleul nu poate face aceasta: o bilă este rostogolită peste suprafața lui, astfel încât muchiile lui ies întotdeauna rotunde, indiferent ce spune {{ui:offset.edges}}. Aceasta funcționează pentru plase de până la 3.000 de triunghiuri și durează câteva secunde; reduce mai întâi una mai densă cu {{ui:editor.tool.simplify}}. {{ui:offset.sideways}} nu este posibil în acest fel. Un grup cu găuri urmează aceeași cale când nucleul nu îl poate decala: devine atunci o singură plasă și nu mai poate fi degrupat, ci doar anulat.
 
 ## Ștergerea fețelor
 
