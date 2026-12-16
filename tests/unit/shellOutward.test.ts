@@ -106,6 +106,20 @@ describe("a wall grown outward", () => {
     expect([laid({}), laid({ mirrorX: true }), laid({ mirrorZ: true }), laid({ rotation: 90 })]).toEqual([false, true, true, true]);
   });
 
+  it("comes back turned and mirrored in the order it was done: turned, filleted, mirrored, filleted (Antigravity, round 6)", () => {
+    const start = { ...hollowed("box", [30, 15, 20], 2), width: 30, depth: 15, height: 20, elevation: 0, edgeTreatments: undefined, edgeTreatmentHistory: undefined } as unknown as WorkplaneShape;
+    const step = (id: string, before: WorkplaneShape, applied: ReturnType<typeof frame>) => ({ id, createdAt: 1, feature: { kind: "fillet" as const, amount: 1, edgeCount: 1, edgeIds: ["e1"] }, before, appliedFrame: applied });
+    const first = step("f1", { ...start, rotation: 90 }, frame(15, 30, 20, 0));
+    const once = { ...start, width: 15, depth: 30, edgeTreatments: [first.feature], edgeTreatmentHistory: [first] } as unknown as WorkplaneShape;
+    const second = step("f2", { ...once, mirrorX: true }, frame(15, 30, 20, 0));
+    const twice = { ...once, edgeTreatments: [first.feature, second.feature], edgeTreatmentHistory: [first, second] } as unknown as WorkplaneShape;
+    const back = restoreShapeBeforeEdgeTreatment(twice, first);
+    // Mirrored along x after a turn of 90: the same as mirrored first and turned by 270, not by 90.
+    expect([Math.round(((back.rotation ?? 0) % 360 + 360) % 360), Boolean(back.mirrorX), back.width, back.depth]).toEqual([270, true, 30, 15]);
+    // Only turned further, the angles are added as before.
+    expect(restoreShapeBeforeEdgeTreatment({ ...once, rotation: 300 }, first).rotation).toBe(30);
+  });
+
   it("offers no neck fit where the walls alone are wider than the neck (Antigravity, round 1)", () => {
     expect(lidNeckFitPatch(hollowed("cylinder", [10, 10, 30], 15), "pco1881")).toBeNull();
     expect(lidNeckFitPatch(hollowed("cylinder", [10, 10, 30], 2), "pco1881")).not.toBeNull();

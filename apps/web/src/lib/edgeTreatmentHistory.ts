@@ -1,3 +1,4 @@
+import { poseCarriedSince } from "@/lib/shellRebuildPose";
 import { bentTubeSettings, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
 import { PRESERVED_SHAPE_METADATA_KEYS } from "@/lib/shapeMetadataCarry";
 import { canonicalizeShape, hollowStretchSincePicture, withHoleMode } from "@/lib/workplaneShapes";
@@ -257,6 +258,8 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     mirrorZ: applied ? toggleMirror(before.mirrorZ, shape.mirrorZ, applied.mirrorZ) : before.mirrorZ,
     edgeTreatmentHistory: earlierHistory?.length ? earlierHistory : undefined,
   };
+  const carried = applied ? poseCarriedSince(before, applied, shape, restored) : null;
+  if (carried) Object.assign(restored, carried);
   // The body was switched between solid and hole after the step was laid (Offset's solid copy of a hole group, or the
   // Solid/Hole switch on a treated group): the parts kept in the picture still had the old mode, so a solid group
   // came apart into holes when it was ungrouped (Antigravity round 35).
