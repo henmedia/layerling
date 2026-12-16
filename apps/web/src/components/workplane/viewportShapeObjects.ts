@@ -869,6 +869,8 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     textInward: shape.textInward,
     textFlipped: shape.textFlipped,
     textArcTight: shape.textArcTight,
+    // A flare moves the foot/top outline outward and changes the edge topology (shapeFlare.ts).
+    flare: shapeFlare(shape) ?? undefined,
     mesh: [positions.length, positionSample],
     brep: [brep.length, brepSample],
     treatments: shape.edgeTreatments,
