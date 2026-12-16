@@ -8610,14 +8610,15 @@ export function LayerlingEditor({
    * started in, the body is still there, and it was not locked meanwhile (Ctrl+L, MCP), which the timer and the rebuild
    * went past. Says why when it may not.
    */
-  const rebuiltBodyMayLand = useCallback((id: string, sourceProjectId: string | null | undefined) => {
-    if (projectInfoRef.current.projectId !== sourceProjectId) return false;
+  const rebuiltBodyMayLand = useCallback((id: string, sourceProjectId: string | null | undefined, expectedFingerprint?: string) => {
+    if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current || sketchActiveRef.current) return false;
     const now = shapesRef.current.find((shape) => shape.id === id);
     if (!now) return false;
     if (bodyLocked(now)) {
       setNotice(bodyLockRefusalMessage([now]));
       return false;
     }
+    if (expectedFingerprint !== undefined && projectShapesFingerprint([now]) !== expectedFingerprint) return false;
     return true;
   }, []);
   const scheduleSketchFillUpdate = useCallback((id: string, profile: SketchProfile) => {
@@ -8629,11 +8630,13 @@ export function LayerlingEditor({
       sketchFillUpdateTimerRef.current.delete(id);
       const sourceProjectId = projectInfoRef.current.projectId;
       if (!rebuiltBodyMayLand(id, sourceProjectId)) return;
+      const sourceTarget = shapesRef.current.find((shape) => shape.id === id);
+      const sourceFingerprint = sourceTarget ? projectShapesFingerprint([sourceTarget]) : "";
       setNotice(t("status.buildingSketch"), true);
       void rebuildSketchBodyFill(id, profile)
         .then((rebuilt) => {
           if (sketchFillUpdateRequestRef.current.get(id) !== requestId) return;
-          if (!rebuiltBodyMayLand(id, sourceProjectId)) return;
+          if (!rebuiltBodyMayLand(id, sourceProjectId, sourceFingerprint)) return;
           commitShapes(shapesRef.current.map((shape) => shape.id === id ? rebuilt : shape), selectedIdsRef.current, t("status.sketchUpdated"));
         })
         .catch((error) => {
