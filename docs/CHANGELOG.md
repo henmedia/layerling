@@ -132,6 +132,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **Whole-project check, fifth pass, part 8c (tool panels):** The lid window's note about the half turn with a hinge no longer shows for lid types that have no hinge. A design from the server no longer lands in the scene after the import window was closed while it was loading, and a quick double click no longer inserts it twice; the same for a double Enter when saving a shape or making a folder in My shapes.
+
 - **Whole-project check, fourth pass, part 11 (CAD kernel and workers):** A split that misses its target no longer commits over a scene changed meanwhile; exporting a design with many loose holes builds each cutter once, about twice as fast (13.5 s to 6 s in the measured case). An open mesh no longer reports false open edges where a coordinate is minus zero; failed shell, chain and exact-mesh attempts let go of their CAD bodies, and a kernel memory fault while letting go reaches the worker, which restarts the kernel, instead of being swallowed in about thirty places. The AI bridge's save_project writes one state of the design even when an edit lands while the picture is taken, and sketch_from_section refuses when the objects changed while it worked.
 
 - **Whole-project check, fourth pass, part 12 (import and export):** An SVG whose root comes after a comment mentioning `<svg` imports again when it uses `<use href>`, and a tool insert from such an SVG gets its real unit size, no longer the stroke width taken for the page width. Importing an ASCII STL needs about a third less memory again: only a file with capitalised keywords gets a lowered copy, and the loader reads bytes instead of a decoded text.
