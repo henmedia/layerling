@@ -1170,6 +1170,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "lid.latchClipsName": "{name} clips de los cierres",
   "status.lidLatches": "{count} cierres, con los clips junto a la tapa, pasadores de {pin} mm.",
   "status.lidLatchesOne": "1 cierre, con el clip junto a la tapa, pasadores de {pin} mm.",
+  "status.lidLatchesInPlace": "{count} cierres, con los clips impresos en su sitio en la tapa, pasadores de {pin} mm.",
+  "status.lidLatchesInPlaceOne": "1 cierre, con el clip impreso en su sitio en la tapa, pasadores de {pin} mm.",
   "lid.hingeTypeHint": "Una bisagra va con una tapa encajada, plana o por fuera.",
   "lid.hingeCapHint": "Por fuera, la bisagra queda detrás del borde, por debajo de su canto: la tapa se abre hacia arriba, alejándose del cuerpo. Delante, el borde se rebaja un poco por dentro en su canto inferior para que no se enganche.",
   "lid.hingeKnucklesName": "{name} nudillos de bisagra",

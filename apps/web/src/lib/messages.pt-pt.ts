@@ -1079,6 +1079,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "lid.latchClipsName": "{name} clips dos fechos",
   "status.lidLatches": "{count} fechos, com os clips ao lado da tampa, pinos de {pin} mm.",
   "status.lidLatchesOne": "1 fecho, com o clip ao lado da tampa, pinos de {pin} mm.",
+  "status.lidLatchesInPlace": "{count} fechos, com os clips impressos no lugar na tampa, pinos de {pin} mm.",
+  "status.lidLatchesInPlaceOne": "1 fecho, com o clip impresso no lugar na tampa, pinos de {pin} mm.",
   "lid.hingeTypeHint": "Uma dobradiça pode ser usada com uma tampa de encaixe interior, uma tampa plana ou uma de encaixe exterior.",
   "lid.hingeCapHint": "Com encaixe exterior, a dobradiça fica atrás do rebordo, abaixo da sua aresta: a tampa abre para cima, afastando-se do corpo. À frente, o rebordo é ligeiramente desbastado por dentro na aresta inferior, para não prender.",
   "lid.hingeKnucklesName": "Nós da dobradiça de {name}",

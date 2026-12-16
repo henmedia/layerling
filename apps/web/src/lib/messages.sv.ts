@@ -1162,6 +1162,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "lid.latchClipsName": "{name} låsklämmor",
   "status.lidLatches": "{count} lås med klämmor bredvid locket, stift {pin} mm.",
   "status.lidLatchesOne": "1 lås med klämma bredvid locket, stift {pin} mm.",
+  "status.lidLatchesInPlace": "{count} lås med klämmor utskrivna på plats på locket, stift {pin} mm.",
+  "status.lidLatchesInPlaceOne": "1 lås med klämma utskriven på plats på locket, stift {pin} mm.",
   "lid.hingeTypeHint": "Ett gångjärn passar till ett instickslock, ett platt lock eller ett lock över kanten.",
   "lid.hingeCapHint": "Över kanten sitter gångjärnet bakom kragen, under dess underkant: locket fälls upp och bort från kroppen. Framtill skärs kragen ur lite på insidan vid underkanten, så att den inte fastnar.",
   "lid.hingeKnucklesName": "{name} gångjärnsleder",

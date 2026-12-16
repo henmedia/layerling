@@ -1079,6 +1079,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "lid.latchClipsName": "คลิปตัวล็อก {name}",
   "status.lidLatches": "ตัวล็อก {count} ตัว พร้อมคลิปข้างฝา เดือย {pin} mm",
   "status.lidLatchesOne": "ตัวล็อก 1 ตัว พร้อมคลิปข้างฝา เดือย {pin} mm",
+  "status.lidLatchesInPlace": "ตัวล็อก {count} ตัว พร้อมคลิปพิมพ์ติดบนฝา เดือย {pin} mm",
+  "status.lidLatchesInPlaceOne": "ตัวล็อก 1 ตัว พร้อมคลิปพิมพ์ติดบนฝา เดือย {pin} mm",
   "lid.hingeTypeHint": "บานพับใช้ได้กับฝาแบบดันเข้า ฝาแบน หรือฝาครอบด้านบน",
   "lid.hingeCapHint": "แบบครอบด้านบน บานพับอยู่หลังขอบ ต่ำกว่าขอบล่าง: ฝาจะเหวี่ยงขึ้นและออกจากชิ้นงาน ขอบจะถูกเซาะถอยเข้าเล็กน้อยด้านในขอบล่างตรงด้านหน้า เพื่อไม่ให้ติด",
   "lid.hingeKnucklesName": "ข้อบานพับ {name}",

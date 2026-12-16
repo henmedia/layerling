@@ -1085,6 +1085,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "lid.latchClipsName": "{name} zárcsatok",
   "status.lidLatches": "Zárak: {count}, csatokkal a fedél mellett, a csapok {pin} mm-esek.",
   "status.lidLatchesOne": "1 zár csattal a fedél mellett, a csapok {pin} mm-esek.",
+  "status.lidLatchesInPlace": "Zárak: {count}, a fedélen egyben nyomtatott csatokkal, a csapok {pin} mm-esek.",
+  "status.lidLatchesInPlaceOne": "1 zár a fedélen egyben nyomtatott csattal, a csapok {pin} mm-esek.",
   "lid.hingeTypeHint": "Zsanér benyomható, lapos vagy ráhúzható fedélhez való.",
   "lid.hingeCapHint": "Ráhúzható fedélnél a zsanér a perem mögött, az alsó éle alatt ül: a fedél felfelé, a testtől elfelé nyílik. Elöl a perem alsó élét belül kissé visszavágjuk, hogy ne akadjon meg.",
   "lid.hingeKnucklesName": "{name} zsanérszemek",

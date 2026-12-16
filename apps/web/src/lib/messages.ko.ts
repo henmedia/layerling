@@ -1079,6 +1079,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "lid.latchClipsName": "{name} 걸쇠 클립",
   "status.lidLatches": "걸쇠 {count}개와 클립을 뚜껑 옆에 배치했습니다 (핀 {pin} mm).",
   "status.lidLatchesOne": "걸쇠 1개와 클립을 뚜껑 옆에 배치했습니다 (핀 {pin} mm).",
+  "status.lidLatchesInPlace": "걸쇠 {count}개, 뚜껑에 클립 일체형 출력 (핀 {pin} mm).",
+  "status.lidLatchesInPlaceOne": "걸쇠 1개, 뚜껑에 클립 일체형 출력 (핀 {pin} mm).",
   "lid.hingeTypeHint": "경첩은 끼움 뚜껑, 평면 뚜껑 또는 덮개형 뚜껑에서 사용할 수 있습니다.",
   "lid.hingeCapHint": "덮개형 뚜껑에서는 경첩이 테두리 뒤쪽 아래에 위치하며, 뚜껑이 바디에서 들려 열립니다. 앞쪽 하단 안쪽 모서리는 열릴 때 걸리지 않도록 약간 깎아 냅니다.",
   "lid.hingeKnucklesName": "{name} 경첩 고리",

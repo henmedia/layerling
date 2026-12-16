@@ -1090,6 +1090,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "lid.latchClipsName": "{name} Verschluss-Clips",
   "status.lidLatches": "{count} Verschlüsse mit Clips neben dem Deckel, Stifte {pin} mm.",
   "status.lidLatchesOne": "1 Verschluss mit Clip neben dem Deckel, Stifte {pin} mm.",
+  "status.lidLatchesInPlace": "{count} Verschlüsse mit Clips am Deckel mitgedruckt, Stifte {pin} mm.",
+  "status.lidLatchesInPlaceOne": "1 Verschluss mit Clip am Deckel mitgedruckt, Stifte {pin} mm.",
   "lid.hingeTypeHint": "Ein Scharnier geht mit eingestecktem, flachem oder übergestülptem Deckel.",
   "lid.hingeCapHint": "Beim übergestülpten Deckel sitzt das Scharnier hinter dem Rand, unter seiner Kante: Der Deckel klappt nach oben vom Körper weg. Vorn wird der Rand innen an seiner Unterkante etwas zurückgenommen, damit er nicht hängen bleibt.",
   "lid.hingeKnucklesName": "{name} Scharnierknöchel",

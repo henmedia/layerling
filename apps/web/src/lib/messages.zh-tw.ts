@@ -1047,6 +1047,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "lid.latchClipsName": "{name} 鎖扣卡扣",
   "status.lidLatches": "{count} 個鎖扣，卡扣在蓋子旁邊，銷 {pin} mm。",
   "status.lidLatchesOne": "1 個鎖扣，卡扣在蓋子旁邊，銷 {pin} mm。",
+  "status.lidLatchesInPlace": "{count} 個鎖扣，卡扣在蓋子上直接列印，銷 {pin} mm。",
+  "status.lidLatchesInPlaceOne": "1 個鎖扣，卡扣在蓋子上直接列印，銷 {pin} mm。",
   "lid.hingeTypeHint": "鉸鏈適用於插入式、平蓋或套在外面的蓋子。",
   "lid.hingeCapHint": "套在外面的蓋子，鉸鏈位於外緣後方、外緣下沿之下：蓋子向上翻開，遠離盒體。前方外緣下沿內側會稍微削去一點，以免卡住。",
   "lid.hingeKnucklesName": "{name} 鉸節",

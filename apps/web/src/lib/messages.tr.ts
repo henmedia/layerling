@@ -1079,6 +1079,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "lid.latchClipsName": "{name} mandal klipsleri",
   "status.lidLatches": "Kapağın yanında klipsleriyle {count} mandal, pimler {pin} mm.",
   "status.lidLatchesOne": "Kapağın yanında klipsiyle 1 mandal, pimler {pin} mm.",
+  "status.lidLatchesInPlace": "Kapak üzerinde yerinde basılan klipsleriyle {count} mandal, pimler {pin} mm.",
+  "status.lidLatchesInPlaceOne": "Kapak üzerinde yerinde basılan klipsiyle 1 mandal, pimler {pin} mm.",
   "lid.hingeTypeHint": "Menteşe; geçmeli, düz veya üstten geçmeli bir kapakla kullanılabilir.",
   "lid.hingeCapHint": "Üstten geçmeli kapakta menteşe, dış kenarın arkasında ve kenar çizgisinin altında yer alır: kapak yukarı ve gövdeden dışa doğru açılır. Ön tarafta alt kenarın içi takılmaması için biraz tıraşlanır.",
   "lid.hingeKnucklesName": "{name} menteşe boğumları",

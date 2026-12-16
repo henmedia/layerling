@@ -1085,6 +1085,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "lid.latchClipsName": "Clipes das travas de {name}",
   "status.lidLatches": "{count} travas com clipes ao lado da tampa, pinos {pin} mm.",
   "status.lidLatchesOne": "1 trava com clipe ao lado da tampa, pinos {pin} mm.",
+  "status.lidLatchesInPlace": "{count} travas com clipes impressos no lugar na tampa, pinos {pin} mm.",
+  "status.lidLatchesInPlaceOne": "1 trava com clipe impresso no lugar na tampa, pinos {pin} mm.",
   "lid.hingeTypeHint": "Uma dobradiça combina com uma tampa de encaixe interno, plana ou sobreposta.",
   "lid.hingeCapHint": "Na tampa sobreposta, a dobradiça fica atrás da aba externa, abaixo da borda dela: a tampa gira para cima e para longe do corpo. A aba externa tem um pequeno recorte por dentro na borda inferior da frente, para não enroscar.",
   "lid.hingeKnucklesName": "Nós da dobradiça de {name}",

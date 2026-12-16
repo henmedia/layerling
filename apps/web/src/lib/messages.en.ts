@@ -1091,6 +1091,8 @@ export const MESSAGES_EN = {
   "lid.latchClipsName": "{name} latch clips",
   "status.lidLatches": "{count} latches with clips beside the lid, pins {pin} mm.",
   "status.lidLatchesOne": "1 latch with a clip beside the lid, pins {pin} mm.",
+  "status.lidLatchesInPlace": "{count} latches with clips printed in place on the lid, pins {pin} mm.",
+  "status.lidLatchesInPlaceOne": "1 latch with a clip printed in place on the lid, pins {pin} mm.",
   "lid.hingeTypeHint": "A hinge goes with a lid that pushes in, a flat lid or one over the top.",
   "lid.hingeCapHint": "Over the top, the hinge sits behind the rim, below its edge: the lid swings up and away from the body. The rim is cut back a little inside its lower edge in front, so it does not catch.",
   "lid.hingeKnucklesName": "{name} hinge knuckles",

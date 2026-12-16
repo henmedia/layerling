@@ -1079,6 +1079,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "lid.latchClipsName": "{name} – salvan kiinnikkeet",
   "status.lidLatches": "Salpoja {count} kpl kiinnikkeineen kannen vieressä, tapit {pin} mm.",
   "status.lidLatchesOne": "1 salpa kiinnikkeineen kannen vieressä, tapit {pin} mm.",
+  "status.lidLatchesInPlace": "Salpoja {count} kpl kiinnikkeineen tulostettuna kannen mukana, tapit {pin} mm.",
+  "status.lidLatchesInPlaceOne": "1 salpa kiinnikkeineen tulostettuna kannen mukana, tapit {pin} mm.",
   "lid.hingeTypeHint": "Sarana sopii sisään painettavan, litteän tai päälle asettuvan kannen kanssa.",
   "lid.hingeCapHint": "Päälle asettuvassa kannessa sarana istuu yläreunan takana, sen reunan alapuolella: kansi kääntyy ylös ja pois kappaleesta. Yläreunaa leikataan edessä hieman takaisin sen alareunan sisäpuolelta, jottei se takerru.",
   "lid.hingeKnucklesName": "{name} – sarananivelet",

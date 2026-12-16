@@ -1079,6 +1079,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "lid.latchClipsName": "{name} låseklips",
   "status.lidLatches": "Låser: {count} stk. med klips ved siden av lokket, pinner {pin} mm.",
   "status.lidLatchesOne": "1 lås med klips ved siden av lokket, pinner {pin} mm.",
+  "status.lidLatchesInPlace": "Låser: {count} stk. med klips skrevet ut på plass på lokket, pinner {pin} mm.",
+  "status.lidLatchesInPlaceOne": "1 lås med klips skrevet ut på plass på lokket, pinner {pin} mm.",
   "lid.hingeTypeHint": "Et hengsel passer til et lokk som trykkes inn, et flatt lokk eller et som går over kanten.",
   "lid.hingeCapHint": "Når lokket går over kanten, sitter hengslet bak kanten, nedenfor overkanten: lokket svinger opp og bort fra legemet. Kanten er skåret litt tilbake på innsiden av nedre kant foran, slik at det ikke hekter seg fast.",
   "lid.hingeKnucklesName": "{name} hengselledd",

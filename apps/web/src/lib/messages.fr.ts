@@ -1081,6 +1081,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "lid.latchClipsName": "{name} clips des fermetures",
   "status.lidLatches": "{count} fermetures, avec les clips à côté du couvercle, goupilles de {pin} mm.",
   "status.lidLatchesOne": "1 fermeture, avec le clip à côté du couvercle, goupilles de {pin} mm.",
+  "status.lidLatchesInPlace": "{count} fermetures, avec les clips imprimés sur place sur le couvercle, goupilles de {pin} mm.",
+  "status.lidLatchesInPlaceOne": "1 fermeture, avec le clip imprimé sur place sur le couvercle, goupilles de {pin} mm.",
   "lid.hingeTypeHint": "Une charnière va avec un couvercle emboîté, plat ou par-dessus.",
   "lid.hingeCapHint": "Par-dessus, la charnière se place derrière le rebord, sous son bord : le couvercle pivote vers le haut, loin du corps. Devant, le rebord est un peu dégagé à l'intérieur de son bord inférieur pour ne pas accrocher.",
   "lid.hingeKnucklesName": "{name} nœuds de charnière",

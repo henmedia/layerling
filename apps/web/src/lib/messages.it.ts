@@ -1160,6 +1160,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "lid.latchClipsName": "{name} clip delle chiusure",
   "status.lidLatches": "{count} chiusure, con le clip accanto al coperchio, perni da {pin} mm.",
   "status.lidLatchesOne": "1 chiusura, con la clip accanto al coperchio, perni da {pin} mm.",
+  "status.lidLatchesInPlace": "{count} chiusure, con le clip stampate in sede sul coperchio, perni da {pin} mm.",
+  "status.lidLatchesInPlaceOne": "1 chiusura, con la clip stampata in sede sul coperchio, perni da {pin} mm.",
   "lid.hingeTypeHint": "Una cerniera va con un coperchio a incastro, piatto o sovrapposto.",
   "lid.hingeCapHint": "Sovrapposto, la cerniera sta dietro il bordo, sotto il suo spigolo: il coperchio si apre verso l'alto, allontanandosi dal corpo. Davanti il bordo è un po' scavato all'interno del suo spigolo inferiore, così non si impiglia.",
   "lid.hingeKnucklesName": "{name} nocche della cerniera",

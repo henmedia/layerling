@@ -1087,6 +1087,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "lid.latchClipsName": "{name} 留め具のクリップ",
   "status.lidLatches": "留め具 {count} 個、クリップはふたの横、ピン {pin} mm。",
   "status.lidLatchesOne": "留め具 1 個、クリップはふたの横、ピン {pin} mm。",
+  "status.lidLatchesInPlace": "留め具 {count} 個、クリップはふたに付けたまま印刷、ピン {pin} mm。",
+  "status.lidLatchesInPlaceOne": "留め具 1 個、クリップはふたに付けたまま印刷、ピン {pin} mm。",
   "lid.hingeTypeHint": "ヒンジは、差しこむふた、平らなふた、かぶせるふたに付けられます。",
   "lid.hingeCapHint": "かぶせるふたでは、ヒンジは縁の後ろ、縁の下端より下に付きます。ふたは本体から離れるように上へ開きます。前側の縁は、引っかからないよう下端の内側を少し削ります。",
   "lid.hingeKnucklesName": "{name}のヒンジのナックル",

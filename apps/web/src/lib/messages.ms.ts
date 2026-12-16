@@ -1079,6 +1079,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "lid.latchClipsName": "Klip pengancing {name}",
   "status.lidLatches": "{count} pengancing klip di sebelah penutup, pin {pin} mm.",
   "status.lidLatchesOne": "1 pengancing klip di sebelah penutup, pin {pin} mm.",
+  "status.lidLatchesInPlace": "{count} pengancing klip dicetak di tempat pada penutup, pin {pin} mm.",
+  "status.lidLatchesInPlaceOne": "1 pengancing klip dicetak di tempat pada penutup, pin {pin} mm.",
   "lid.hingeTypeHint": "Engsel sesuai dengan penutup jenis masuk tekan, rata atau yang menutupi bahagian atas.",
   "lid.hingeCapHint": "Untuk penutup yang menutupi bahagian atas, engsel terletak di belakang bibir, di bawah tepinya: penutup terbuka ke atas dan menjauhi badan. Di hadapan, bahagian dalam tepi bawah bibir dipotong sedikit supaya tidak tersangkut.",
   "lid.hingeKnucklesName": "Buku engsel {name}",

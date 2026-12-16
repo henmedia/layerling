@@ -1090,6 +1090,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "lid.latchClipsName": "{name} klemmen van de sluitingen",
   "status.lidLatches": "{count} sluitingen, met klemmen naast het deksel, pennen {pin} mm.",
   "status.lidLatchesOne": "1 sluiting, met klem naast het deksel, pennen {pin} mm.",
+  "status.lidLatchesInPlace": "{count} sluitingen, met klemmen op het deksel meegeprint, pennen {pin} mm.",
+  "status.lidLatchesInPlaceOne": "1 sluiting, met klem op het deksel meegeprint, pennen {pin} mm.",
   "lid.hingeTypeHint": "Een scharnier gaat met een insteekdeksel, een plat deksel of een deksel eroverheen.",
   "lid.hingeCapHint": "Eroverheen zit het scharnier achter de rand, onder de onderkant ervan: het deksel zwaait omhoog en van het lichaam af. Voor wordt de rand aan de binnenkant van de onderrand iets weggenomen, zodat hij niet blijft haken.",
   "lid.hingeKnucklesName": "{name} scharnierknokkels",

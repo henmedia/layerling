@@ -344,6 +344,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "lid.latchClipsName": "{name} låseklips",
   "status.lidLatches": "{count} låse med klips ved siden af låget, stifter {pin} mm.",
   "status.lidLatchesOne": "1 lås med klips ved siden af låget, stifter {pin} mm.",
+  "status.lidLatchesInPlace": "{count} låse med klips printet på plads på låget, stifter {pin} mm.",
+  "status.lidLatchesInPlaceOne": "1 lås med klips printet på plads på låget, stifter {pin} mm.",
   "lid.hingeTypeHint": "Et hængsel passer til et låg, der stikkes i, et fladt låg eller et låg over ydersiden.",
   "lid.hingeCapHint": "Over ydersiden sidder hængslet bag kanten, under dens underkant: låget svinger op og væk fra kroppen. Foran skæres kanten lidt tilbage indvendig ved underkanten, så den ikke hænger fast.",
   "lid.hingeKnucklesName": "{name} hængselknoer",
