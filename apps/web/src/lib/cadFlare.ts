@@ -34,8 +34,9 @@ function isValid(cad: OcctKernel, candidate: ShapeHandle) {
 function flaredEnd(cad: OcctKernel, body: ShapeHandle, height: number, atTop: boolean, size: number, chamfer: boolean) {
   const box = cad.getBoundingBox(body);
   // The slab reaches well past the flare on every side, so its own edges lie far from the ones to round. At a sharp
-  // tip the mitred flare runs many times its size beyond the body (8 times at 14 degrees), hence the wide margin.
-  const spare = size * 40 + 1;
+  // tip the mitred flare runs many times its size beyond the body (44 times on a triangle 1.8 mm wide and 40 mm deep),
+  // hence the very wide margin.
+  const spare = size * 400 + 1;
   const level = atTop ? height : 0;
   const thickness = Math.max(1, size);
   const slab = cad.makeBoxFromCorners(
@@ -60,6 +61,9 @@ function flaredEnd(cad: OcctKernel, body: ShapeHandle, height: number, atTop: bo
     { x: box.xmax + spare + 1, y: atTop ? level + thickness + 1 : level, z: box.zmax + spare + 1 },
   );
   const flared = onlySolid(cad, cad.cut(roundedSolid, beyond), "without its slab");
-  if (!isValid(cad, flared) || !(cad.getVolume(flared) > cad.getVolume(body))) throw new Error("The flared body is not valid");
+  // A flare that reached past the slab would leave the slab on: nothing may stand beyond the end plane.
+  const left = cad.getBoundingBox(flared);
+  const stillOn = atTop ? left.ymax > level + 1e-3 : left.ymin < level - 1e-3;
+  if (stillOn || !isValid(cad, flared) || !(cad.getVolume(flared) > cad.getVolume(body))) throw new Error("The flared body is not valid");
   return flared;
 }

@@ -295,6 +295,13 @@ describe("what reads a flared shape's reach (review of PR #2758)", () => {
     }
   });
 
+  it("leaves no slab on a needle-thin triangle", () => {
+    const part = cadModifierProfileForShape(shape("polygon", { sides: 3, width: 1.8, depth: 40, height: 10, flareBottom: 3 }));
+    const box = cad.getBoundingBox(profileExtrusionSolid(cad, part!));
+    expect(box.ymin).toBeGreaterThan(-1e-3);
+    expect(box.ymax).toBeLessThan(10 + 1e-3);
+  });
+
   it("shades a flared cylinder's wall smoothly", () => {
     const geometry = createFlaredShapeGeometry(shape("cylinder", { width: 20, depth: 20, sides: 64, flareBottom: 4 }))!;
     const normal = geometry.getAttribute("normal");
