@@ -7728,7 +7728,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "lid.boltDiameter": "Diámetro del pestillo",
   "lid.boltTravel": "Recorrido del pestillo",
   "lid.boltPlay": "Holgura del pestillo por lado",
-  "lid.boltHint": "Un pestillo de barril horizontal impreso en su sitio dentro de un tubo a lo largo de la pared del cuerpo. Deslízalo de lado por su pomo hasta el tope que cuelga de la tapa junto al tubo e inclina el pomo hacia delante en la muesca: se queda sujeto y mantiene la tapa cerrada. Inclínalo de vuelta y desliza el pestillo atrás; la tapa queda libre.",
+  "lid.boltHint": "Un pestillo de barril horizontal impreso en su sitio dentro de un tubo a lo largo de la pared del cuerpo. Deslízalo de lado por su pomo hasta que entre en el cerradero que cuelga de la tapa junto al tubo e inclina el pomo hacia delante en la muesca: se queda sujeto y mantiene la tapa cerrada. Inclínalo de vuelta y desliza el pestillo atrás; la tapa queda libre.",
   "lid.latchTubesName": "{name} tubos de pestillo",
   "lid.latchBoltsName": "{name} pestillos",
   "status.lidBolts": "{count} pestillos de barril impresos en sus tubos: deslízalos de lado {travel} mm e inclina el pomo hacia delante en la muesca para cerrar.",
