@@ -8959,11 +8959,12 @@ export function ShapeInspector({
   useEffect(() => {
     if (surfaceTextureOpen) setMinimized(false);
   }, [surfaceTextureOpen]);
-  // Renaming here works like the pencil in the object list.
-  const [nameDraft, setNameDraft] = useState<string | null>(null);
+  // Renaming here works like the pencil in the object list; bind the draft to its shape so a selection change before blur cannot rename the next body.
+  const [nameDraft, setNameDraft] = useState<{ shapeId: string; value: string } | null>(null);
+  const activeNameDraft = nameDraft && nameDraft.shapeId === shape.id ? nameDraft.value : null;
   const nameInputRef = useRef<HTMLInputElement>(null);
   const commitName = () => {
-    const name = nameDraft === null ? undefined : renamedShapeName(shape, nameDraft);
+    const name = activeNameDraft === null ? undefined : renamedShapeName(shape, activeNameDraft);
     if (name !== undefined) onUpdate({ name });
     setNameDraft(null);
   };
@@ -8979,7 +8980,7 @@ export function ShapeInspector({
     inspectorRef.current?.scrollTo({ top: 0, left: 0 });
   }, [isSketchRevolve, shape.id]);
   useEffect(() => setNameDraft(null), [shape.id]);
-  const editingName = nameDraft !== null;
+  const editingName = activeNameDraft !== null;
   useEffect(() => {
     if (editingName) nameInputRef.current?.select();
   }, [editingName]);
@@ -9004,13 +9005,13 @@ export function ShapeInspector({
           {minimized ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
         </button>
         <div className="inspector-name">
-          {nameDraft !== null ? (
+          {activeNameDraft !== null ? (
             <input
               ref={nameInputRef}
               className="inspector-name-input"
-              value={nameDraft}
+              value={activeNameDraft}
               aria-label={t("outliner.rename")}
-              onChange={(event) => setNameDraft(event.target.value)}
+              onChange={(event) => setNameDraft({ shapeId: shape.id, value: event.target.value })}
               onBlur={commitName}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
@@ -9026,7 +9027,7 @@ export function ShapeInspector({
             <>
               {/* One long word ("Schwalbenschwanz") cannot wrap; it gets a smaller size instead. */}
               <strong className={displayShapeName(shape).split(/\s+/).some((word) => word.length > 11) ? "long-word" : undefined}>{displayShapeName(shape)}</strong>
-              <button className="inspector-rename-button" title={frozen ? (locked ? t("editor.needs.locked") : shapeLockMessage) : t("outliner.rename")} aria-label={t("outliner.rename")} disabled={frozen} onClick={() => setNameDraft(displayShapeName(shape))}>
+              <button className="inspector-rename-button" title={frozen ? (locked ? t("editor.needs.locked") : shapeLockMessage) : t("outliner.rename")} aria-label={t("outliner.rename")} disabled={frozen} onClick={() => setNameDraft({ shapeId: shape.id, value: displayShapeName(shape) })}>
                 <Pencil size={14} />
               </button>
             </>
