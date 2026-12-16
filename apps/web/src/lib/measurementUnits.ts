@@ -249,7 +249,7 @@ function looksLikeArithmetic(compact: string) {
 /** Whether typed text is a calculation worth remembering (#180): arithmetic that works out, not a plain number, fraction, percentage or one length with its unit. */
 export function isArithmeticInput(text: string) {
   const readable = lengthInputText(text);
-  if (readable !== text && /^\s*[+-]?\s*\([\d.e+-]+\)\s*$/.test(readable)) return false;
+  if (readable !== text) return !LENGTH_ALONE.test(typedLengthSource(text));
   const normalized = normalizeNumericChars(readable);
   const compact = normalized.trim().replace(/[\s\u00a0]/g, "");
   if (!compact || compact.endsWith("%") || parseFractionInput(normalized) !== null || !looksLikeArithmetic(compact)) return false;
@@ -270,45 +270,120 @@ const TYPED_LENGTH_UNITS: ReadonlyArray<readonly [spellings: string, millimeters
   ["m|\\u043c|\\u0645", 1000],
 ];
 const TYPED_UNIT = `(?:${TYPED_LENGTH_UNITS.map(([spellings]) => spellings).join("|")})(?![a-z\\u0430-\\u044f\\u0621-\\u064a])`;
-// 1 5/8, 5/8, 1\u215d, 1 000, 12.5 or .5
-const TYPED_QUANTITY = "(?:(?:\\d+\\s+)?\\d+\\/\\d+|(?:\\d+\\s*)?[\\u00bd\\u00bc\\u00be\\u215b-\\u215e]|\\d{1,3}(?:\\s\\d{3})+(?:[.,]\\d+)?|[.,]?\\d[\\d.,]*)";
-const LENGTHS_WITH_UNITS = new RegExp(`(?<![\\d.,])(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s*)+`, "gi");
-const LENGTH_WITH_UNIT = new RegExp(`(${TYPED_QUANTITY})\\s*(${TYPED_UNIT})`, "gi");
-const BRACKET_WITH_UNIT = new RegExp(`\\)\\s*(${TYPED_UNIT})`, "gi");
+// 12.5, .5 or 1 000; as a fraction 1 5/8, 5/8 or 1\u215d
+const TYPED_NUMBER = "(?:\\d{1,3}(?:\\s\\d{3})+(?!\\d)(?:[.,]\\d+)?|[.,]?\\d[\\d.,]*)";
+const TYPED_VULGAR = "(?:\\d+\\s*)?[\\u00bd\\u00bc\\u00be\\u215b-\\u215e]";
+const TYPED_QUANTITY = `(?:(?:\\d+\\s+)?[1-9]\\d*\\/\\d+|${TYPED_VULGAR}|${TYPED_NUMBER})`;
+const LENGTH_WITH_UNIT = new RegExp(`(${TYPED_QUANTITY})\\s*(${TYPED_UNIT})\\s*`, "iy");
+// Behind a division sign 4/2 cm is no fraction: 40/4/2 cm divides twice.
+const DIVISOR_WITH_UNIT = new RegExp(`(${TYPED_VULGAR}|${TYPED_NUMBER})\\s*(${TYPED_UNIT})\\s*`, "iy");
+const PLAIN_QUANTITY = new RegExp(`(?:\\d+\\s+[1-9]\\d*\\/\\d+(?![\\d/])|${TYPED_VULGAR}|${TYPED_NUMBER})\\s*`, "y");
+const UNIT_BEHIND_BRACKET = new RegExp(`(${TYPED_UNIT})\\s*`, "iy");
 const HAS_UNIT = new RegExp(`[\\d.,)\\u00bd\\u00bc\\u00be\\u215b-\\u215e]\\s*${TYPED_UNIT}`, "i");
+const LENGTH_ALONE = new RegExp(`^\\s*[+-]?\\s*(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s*)+$`, "i");
 // 1-5/8 in and 5' 6-1/2": the hyphen joins where the length stands alone; inside a sum it is a minus, as without a unit.
-const HYPHENED_FRACTION = new RegExp(`^(\\s*-?\\s*(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s*)?)(\\d+-\\d+\\/\\d+)(?=\\s*${TYPED_UNIT}\\s*$)`, "i");
+const HYPHENED_FRACTION = new RegExp(`^(\\s*-?\\s*(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s*)?)(\\d+-(?:\\d+\\/\\d+|[\\u00bd\\u00bc\\u00be\\u215b-\\u215e]))(?=\\s*${TYPED_UNIT}\\s*$)`, "i");
 
 function typedUnitMillimeters(unit: string) {
   return TYPED_LENGTH_UNITS.find(([spellings]) => new RegExp(`^(?:${spellings})$`, "i").test(unit))?.[1] ?? Number.NaN;
 }
 
+function typedLengthSource(text: string) {
+  // 1'000 is the Swiss thousand, not one foot and nothing.
+  return normalizeNumericChars(text)
+    .replace(/(?<=\d)['\u2019](?=\d{3}(?!\d))/g, "")
+    .replace(HYPHENED_FRACTION, (whole: string, before: string, fraction: string) =>
+      parseFractionInput(fraction) === null ? whole : before + fraction.replace("-", " "));
+}
+
+/** A term of a calculation with units: its value in the field's unit, whether a unit made it a length, and the number and unit it was typed with. */
+type LengthTerm = { value: number; isLength: boolean; typed?: { number: number; millimeters: number } };
+const UNREAD: LengthTerm = { value: Number.NaN, isLength: false };
+
 /**
- * A length typed or pasted with its unit, written in the field's own one: "1 in" in a millimetre field becomes
- * "(25.4)", "1 in + 3 mm" a sum that works out, "1 ft 2 in" and 1'2" one length. A number without a unit is in the
- * field's unit as ever, and text without any unit comes back as it was.
+ * A calculation in which units stand, in the field's unit. It knows a length from a plain number: 2 x 5 cm and
+ * 10 mm / 2 are lengths, while 10 mm x 20 mm (two measures copied together) and 10 mm / 5 mm are none and stay NaN.
+ * A unit at the end of a quotient of plain numbers belongs to the whole: (40+2)/2 cm is 21 cm.
+ */
+function evaluateLengthTerms(source: string, perDisplayUnit: number) {
+  let index = 0;
+  const take = (pattern: RegExp) => {
+    pattern.lastIndex = index;
+    const match = pattern.exec(source);
+    if (match) index += match[0].length;
+    return match;
+  };
+  const sign = (pattern: RegExp) => take(pattern)?.[0].trim();
+  const lengthTerm = (number: number, unit: string): LengthTerm => {
+    const millimeters = typedUnitMillimeters(unit);
+    return { value: number * millimeters / perDisplayUnit, isLength: true, typed: { number, millimeters } };
+  };
+  const factor = (isDivisor: boolean): LengthTerm => {
+    const prefix = sign(/[+-]\s*/y);
+    if (prefix) {
+      const { value, isLength } = factor(isDivisor);
+      return { value: prefix === "-" ? -value : value, isLength };
+    }
+    if (sign(/\(\s*/y)) {
+      const inner = sum();
+      if (!sign(/\)\s*/y)) return UNREAD;
+      const unit = take(UNIT_BEHIND_BRACKET);
+      if (!unit) return { value: inner.value, isLength: inner.isLength };
+      return inner.isLength ? UNREAD : lengthTerm(inner.value, unit[1]);
+    }
+    const pattern = isDivisor ? DIVISOR_WITH_UNIT : LENGTH_WITH_UNIT;
+    let part = take(pattern);
+    if (!part) {
+      const plain = take(PLAIN_QUANTITY);
+      return plain ? { value: parseMeasurementInput(plain[0]), isLength: false } : UNREAD;
+    }
+    let term = lengthTerm(parseMeasurementInput(part[1]), part[2]);
+    let last = typedUnitMillimeters(part[2]);
+    while ((part = take(pattern))) {
+      const next = typedUnitMillimeters(part[2]);
+      // "1 m 20 cm" goes on in a smaller unit; "20 mm 30 mm" misses its sign and stays unread.
+      if (!(next < last)) return UNREAD;
+      last = next;
+      term = { value: term.value + parseMeasurementInput(part[1]) * next / perDisplayUnit, isLength: true };
+    }
+    return term;
+  };
+  const product = (): LengthTerm => {
+    let left = factor(false);
+    for (let operator = sign(/[*\u00d7xX/\u00f7]\s*/y); operator; operator = sign(/[*\u00d7xX/\u00f7]\s*/y)) {
+      const divides = operator === "/" || operator === "\u00f7";
+      const right = factor(divides);
+      if (left.isLength && right.isLength) return UNREAD;
+      if (!divides) left = { value: left.value * right.value, isLength: left.isLength || right.isLength };
+      else if (!right.isLength) left = { value: left.value / right.value, isLength: left.isLength };
+      else if (right.typed) left = { value: left.value / right.typed.number * right.typed.millimeters / perDisplayUnit, isLength: true };
+      else return UNREAD;
+    }
+    return left;
+  };
+  const sum = (): LengthTerm => {
+    let left = product();
+    for (let operator = sign(/[+-]\s*/y); operator; operator = sign(/[+-]\s*/y)) {
+      const right = product();
+      left = { value: operator === "+" ? left.value + right.value : left.value - right.value, isLength: left.isLength || right.isLength };
+    }
+    return left;
+  };
+  take(/\s*/y);
+  const result = sum();
+  return index === source.length && result.isLength ? result.value : Number.NaN;
+}
+
+/**
+ * A length typed or pasted with its unit, as a number in the field's own one: "1 in" in a millimetre field becomes
+ * "(25.4)", "1 in + 3 mm" the sum, "1 ft 2 in" and 1'2" one length. A number without a unit is in the field's unit
+ * as ever. Text without any unit, and text that makes no length, comes back as it was.
  */
 export function lengthInputText(text: string, workspace: LengthWorkspace = MILLIMETER_WORKSPACE) {
-  // 1'000 is the Swiss thousand, not one foot and nothing.
-  const source = normalizeNumericChars(text).replace(/(?<=\d)['\u2019](?=\d{3}(?!\d))/g, "");
+  const source = typedLengthSource(text);
   if (!HAS_UNIT.test(source)) return text;
-  const perDisplayUnit = lengthDisplayUnit(workspace).millimetersPerUnit;
-  return source
-    .replace(HYPHENED_FRACTION, (whole: string, before: string, fraction: string) =>
-      parseFractionInput(fraction) === null ? whole : before + fraction.replace("-", " "))
-    .replace(BRACKET_WITH_UNIT, (_whole: string, unit: string) => `)*(${typedUnitMillimeters(unit) / perDisplayUnit})`)
-    .replace(LENGTHS_WITH_UNITS, (run: string) => {
-      let sum = 0;
-      let last = Number.POSITIVE_INFINITY;
-      for (const [, quantity, unit] of run.matchAll(LENGTH_WITH_UNIT)) {
-        const millimeters = typedUnitMillimeters(unit);
-        // "1 m 20 cm" goes on in a smaller unit; "20 mm 30 mm" misses its sign and stays unread.
-        if (!(millimeters < last)) return run;
-        last = millimeters;
-        sum += parseMeasurementInput(quantity) * millimeters;
-      }
-      return Number.isFinite(sum) ? `(${sum / perDisplayUnit})` : run;
-    });
+  const value = evaluateLengthTerms(source, lengthDisplayUnit(workspace).millimetersPerUnit);
+  return Number.isFinite(value) ? `(${value})` : text;
 }
 
 /** What parseMeasurementInput reads, for a field that holds a length: a unit may stand behind a number. In the field's unit, millimetres without a workspace. */

@@ -17,7 +17,8 @@ describe("a length typed with its unit", () => {
     ["2 ft", 609.6], ["1'", 304.8], ["3 studs", 24], ["1 stud", 8],
     ["1 5/8 in", 41.275], ['1-5/8"', 41.275], ["1\u215d in", 41.275], ["5/8 in", 15.875], ["-1 5/8 in", -41.275], ["-5 mm", -5], [".5 in", 12.7],
     ["1 ft 2 in", 355.6], ["5'6\"", 1676.4], ["5' 6 1/2\"", 1689.1], ["5' 6-1/2\"", 1689.1], ["1 m 20 cm", 1200],
-    ["1 in + 5 mm", 30.4], ["10 + 1 cm", 20], ["2*(1+2) in", 152.4], ["2 x 5 cm", 100], ["100/4 cm", 250], ["(40+2)/2 mm", 21],
+    ["1 in + 5 mm", 30.4], ["10 + 1 cm", 20], ["2*(1+2) in", 152.4], ["2 x 5 cm", 100], ["100/4 cm", 250], ["(40+2)/2 mm", 21], ["(40+2)/2 cm", 210], ["40 / 2 cm", 200], ["100/4/2 cm", 125], ["(40)/4/2 cm", 50], ["10 / (1+1) in", 127], ["10 mm / 2", 5],
+    ["1-\u00bd in", 38.1], ["5' 6-\u00bd\"", 1689.1], ["1 000/4 mm", 250], ["(1 in + 3 mm)/2", 14.2], ["2 - 5/8 in", -13.875], ["1 5/8 + 1 cm", 11.625],
     ["1 000 mm", 1000], ["1'000 mm", 1000], ["1.000.000 mm", 1000000], ["25 mm ", 25],
   ])("reads %s in a millimetre field", (text, millimeters) => {
     expect(parseLengthInput(text, MM)).toBeCloseTo(millimeters, 9);
@@ -27,11 +28,12 @@ describe("a length typed with its unit", () => {
     expect(parseLengthInput("25.4 mm", INCH)).toBe(1);
     expect(parseLengthInput("25 mm", CM)).toBe(2.5);
     expect(parseLengthInput("8 mm", STUD)).toBe(1);
+    expect(parseLengthInput("(40+2)/2 mm", INCH)).toBeCloseTo(21 / 25.4, 12);
     // A number without a unit is in the field's unit.
     expect(parseLengthInput("1 + 25.4 mm", INCH)).toBeCloseTo(2, 12);
   });
 
-  it.each(["20 mm 30 mm", "5 mm in", "(1+2) in mm", "5 xy", "mm", "in", "1 min", "5 km", "1e3 mm", "20 mm,", "5'6", "1 in 2 ft", "1'000"])("leaves %s unread", (text) => {
+  it.each(["20 mm 30 mm", "5 mm in", "(5 mm) in", "((1+2) in) cm", '2" x 4"', "10 mm x 20 mm", "10 mm / 5 mm", "10 / (5 mm)", "10 mm %", "(1+2) in mm", "5 xy", "mm", "in", "1 min", "5 km", "1e3 mm", "20 mm,", "5'6", "1 in 2 ft", "1'000"])("leaves %s unread", (text) => {
     expect(parseLengthInput(text, MM)).toBeNaN();
   });
 
