@@ -14228,10 +14228,13 @@ export function LayerlingEditor({
     const changed = (shape: WorkplaneShape) => (shape.listFolder === folder ? withListFolder(shape, name) : renamedListFolder(shape, folder, name));
     // An open group's original comes back on Done or Cancel: renamed or removed, its folder came back with it (Antigravity round 33).
     const levels = openGroupsRef.current;
-    if (levels.some((level) => changed(level.original) !== level.original)) {
+    const levelsChanged = levels.some((level) => changed(level.original) !== level.original);
+    if (levelsChanged) {
       setOpenGroupLevels(levels.map((level) => ({ ...level, original: changed(level.original) })));
     }
-    commitShapes(shapesRef.current.map(changed), selectedIdsRef.current, message);
+    if (!commitShapes(shapesRef.current.map(changed), selectedIdsRef.current, message) && levelsChanged) {
+      setOpenGroupLevels(levels);
+    }
   }, [commitShapes, setOpenGroupLevels]);
 
   /** A name another folder has puts the two together. */
