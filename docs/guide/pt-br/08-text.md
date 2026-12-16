@@ -65,7 +65,7 @@ Uma fonte sua fica guardada **neste navegador e neste computador**. Outro navega
 
 ### Compartilhando projetos com uma fonte própria
 
-Um projeto **não guarda o arquivo da fonte**, apenas os contornos das letras que seus textos usam, incluindo os de passos anteriores do histórico. Se um texto diz "Terra", apenas T, e, r e a vão junto com ele. Isso vale para qualquer forma de salvar um projeto: no navegador, no seu próprio servidor, como arquivo `.lyl` e em {{ui:myShapes.title}}.
+Um projeto **não guarda o arquivo da fonte**, apenas os contornos de A a Z e a a z, com base nos quais as letras recebem tamanho e espaçamento, e dos demais caracteres que seus textos usam, incluindo os de passos anteriores do histórico. Se um texto diz "Café 2", as letras latinas, é e 2 vão junto com ele. Isso vale para qualquer forma de salvar um projeto: no navegador, no seu próprio servidor, como arquivo `.lyl` e em {{ui:myShapes.title}}.
 
 Portanto:
 
