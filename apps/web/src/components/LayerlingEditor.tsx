@@ -6677,8 +6677,10 @@ export function LayerlingEditor({
       setNotice(t("status.historyViewBlocksEdits"));
       return;
     }
+    if (sketchActiveRef.current) return;
     // The Fillet or Chamfer tool stays open, so that several features can be taken back one after the other (#514).
-    const openTool = edgeModifier ? { kind: edgeModifier.kind, amount: edgeModifier.amount, chamferAngle: edgeModifier.chamferAngle, endAmount: edgeModifier.endAmount ?? null, concave: edgeModifier.concave === true } : null;
+    const liveEdgeModifier = edgeModifierRef.current;
+    const openTool = liveEdgeModifier ? { kind: liveEdgeModifier.kind, amount: liveEdgeModifier.amount, chamferAngle: liveEdgeModifier.chamferAngle, endAmount: liveEdgeModifier.endAmount ?? null, concave: liveEdgeModifier.concave === true } : null;
     invalidateCadModifierSession();
     if (!commitShapes(
       shapesRef.current.map((shape) => shape.id === selectedShape.id ? restored.shape : shape),
@@ -6693,7 +6695,7 @@ export function LayerlingEditor({
       setEdgeEditRound((round) => round + 1);
     }
     setNotice(t("status.removedFeature", { label: restored.label }));
-  }, [commitShapes, edgeModifier, invalidateCadModifierSession, selectedEdgeFeatureCount, selectedEdgeHistoryOptions, selectedShape]);
+  }, [commitShapes, invalidateCadModifierSession, selectedEdgeFeatureCount, selectedEdgeHistoryOptions, selectedShape]);
 
   // "Edit" on a stored treatment (#227): it is taken back as in the list, and the tool opens again with
   // its value and its edges to change. A fillet or chamfer waits for the body to be there again first.
@@ -6727,6 +6729,7 @@ export function LayerlingEditor({
       setNotice(t("status.historyViewBlocksEdits"));
       return;
     }
+    if (sketchActiveRef.current) return;
     invalidateCadModifierSession();
     if (!commitShapes(
       shapesRef.current.map((shape) => shape.id === selectedShape.id ? restored.shape : shape),
