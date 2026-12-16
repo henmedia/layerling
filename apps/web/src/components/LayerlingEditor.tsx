@@ -3420,7 +3420,7 @@ const LOCKED_SHAPE_PATCH_KEYS = new Set(["locked", "shapeLocked", "hidden", "nam
 
 /** What update_object still takes for a part of locked shape, or a group holding one (#1277): where it is, how it turns, the locks, its look (finish, as SHAPE_LOCK_PATCH_KEYS and the tool description allow; round 32). */
 /** Round bodies whose side count follows their size when none is set (editorMcpSummary reports sidesFollowSize for them). */
-const MCP_FOLLOWING_SIDE_KINDS = new Set<string>(["cylinder", "ellipse", "cone", "tube", "ring"]);
+const MCP_FOLLOWING_SIDE_KINDS = new Set<string>(["cylinder", "ellipse", "cone", "head", "tube", "ring"]);
 const MCP_SHAPE_LOCK_PARAMS = new Set(["id", "editorNumber", "editorId", "timeoutMs", "x", "z", "elevation", "rotation", "rotationX", "rotationZ", "rotationPivot", "hidden", "transparent", "finish", "locked", "shapeLocked", "folder"]);
 
 /** A preview of an intersection is not calculated for more triangles than this: it would stutter while a shape is moved (#372). */

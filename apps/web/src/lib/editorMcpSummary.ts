@@ -98,7 +98,7 @@ export function compactShapeSummary(shape: WorkplaneShape, index: number) {
 }
 
 /** Runde Koerper, deren Seitenzahl ohne eigene Angabe der Groesse folgt. */
-const MCP_FOLLOWING_SIDE_KINDS = new Set<ShapeKind>(["cylinder", "ellipse", "cone", "tube", "ring"]);
+const MCP_FOLLOWING_SIDE_KINDS = new Set<ShapeKind>(["cylinder", "ellipse", "cone", "head", "tube", "ring"]);
 
 function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number | boolean> | undefined {
   const settings: Record<string, string | number | boolean> = {};

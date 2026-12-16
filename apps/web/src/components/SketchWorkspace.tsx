@@ -491,7 +491,7 @@ function isRoundReference(shape: WorkplaneShape) {
   // A straight tube or ring with a square, hexagonal or octagonal outside (#2556) is not round: its outline comes from its mesh,
   // with its corners to snap to (Antigravity, round 34).
   if (shape.kind === "tube" || shape.kind === "ring") return tubeProfilesOf(shape).profile === "round";
-  return ["cylinder", "sphere", "cone", "torus", "halfSphere"].includes(shape.kind);
+  return ["cylinder", "sphere", "cone", "torus", "halfSphere", "head"].includes(shape.kind);
 }
 
 /** The middle, the four corners and the middles of the four sides of a rectangular body shown underneath (#624). */
