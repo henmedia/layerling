@@ -3936,12 +3936,21 @@ export function LayerlingEditor({
     // The faces read for the magnet's partner are whole meshes: kept while the tool is open (clicking face after face), let go after.
     if (!threadInsertOpen) magnetPartnerTrianglesRef.current.clear();
     // The picked face's triangles likewise (Antigravity round 31).
-    if (!threadInsertOpen) threadInsertTrianglesRef.current = null;
+    if (!threadInsertOpen) {
+      threadInsertTrianglesRef.current = null;
+      threadInsertPickAbortRef.current?.abort();
+      threadInsertPickAbortRef.current = null;
+    }
   }, [threadInsertOpen]);
+  useEffect(() => () => {
+    threadInsertPickAbortRef.current?.abort();
+    threadInsertPickAbortRef.current = null;
+  }, []);
   const [threadInsertPreset, setThreadInsertPreset] = useState(THREAD_INSERT_DEFAULT);
   const [threadInsertDiameter, setThreadInsertDiameter] = useState("7");
   const [threadInsertLength, setThreadInsertLength] = useState("8");
   const threadInsertRunRef = useRef(0);
+  const threadInsertPickAbortRef = useRef<AbortController | null>(null);
   // Bumped (or aborted) when these tools close: an Apply still at work then lays nothing in (Antigravity round 28).
   const moldApplyAbortRef = useRef<AbortController | null>(null);
   const cableApplyRunRef = useRef(0);
@@ -14625,6 +14634,8 @@ export function LayerlingEditor({
 
   const closeThreadInsert = useCallback(() => {
     threadInsertRunRef.current += 1;
+    threadInsertPickAbortRef.current?.abort();
+    threadInsertPickAbortRef.current = null;
     setThreadInsertTool(null);
   }, []);
 
@@ -14735,18 +14746,23 @@ export function LayerlingEditor({
       return;
     }
     const run = ++threadInsertRunRef.current;
+    threadInsertPickAbortRef.current?.abort();
     const source = shapesRef.current.find((shape) => shape.id === threadInsertTool.sourceId);
     if (!source || !pick || pick.shapeId !== source.id) {
       setNotice(t("threadInsert.status.pickFace"));
       return;
     }
     const fingerprint = projectShapesFingerprint([source]);
+    const pickAbort = new AbortController();
+    threadInsertPickAbortRef.current = pickAbort;
     let triangles: ArrayLike<number>;
     try {
-      triangles = await faceReadForClick(source, fingerprint, new AbortController().signal);
+      triangles = await faceReadForClick(source, fingerprint, pickAbort.signal);
     } catch (error) {
       if (run === threadInsertRunRef.current) setNotice(String(error), true);
       return;
+    } finally {
+      if (threadInsertPickAbortRef.current === pickAbort) threadInsertPickAbortRef.current = null;
     }
     const read = readHolePatternFace(triangles, pick.point, pick.normal);
     const current = shapesRef.current.find((shape) => shape.id === source.id);
