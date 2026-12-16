@@ -151,8 +151,8 @@
       "de": "Gleichmäßiger Zoom mit fein auflösendem Mausrad"
     },
     "body": {
-      "en": "Some mice send one notch of the wheel as several small steps. The view then zoomed at least twice as far as meant, and further still when the wheel was turned slowly. The steps now add up to exactly one notch. How far a notch zooms is set with Zoom speed in the settings, under Controls.",
-      "de": "Manche Mäuse schicken eine Raste des Rads als mehrere kleine Schritte. Die Ansicht zoomte dann mindestens doppelt so weit wie gedacht, beim langsamen Drehen noch weiter. Jetzt ergeben die Schritte zusammen genau eine Raste. Wie weit eine Raste zoomt, stellst du in den Einstellungen unter Bedienung mit Zoomgeschwindigkeit ein."
+      "en": "Some mice send one notch of the wheel as several small steps. The view then zoomed at least twice as far as meant, and further still when the wheel was turned slowly. Together the steps now zoom about as far as one notch. How far a notch zooms is set with Zoom speed in the settings, under Controls.",
+      "de": "Manche Mäuse schicken eine Raste des Rads als mehrere kleine Schritte. Die Ansicht zoomte dann mindestens doppelt so weit wie gedacht, beim langsamen Drehen noch weiter. Jetzt zoomen die Schritte zusammen etwa so weit wie eine Raste. Wie weit eine Raste zoomt, stellst du in den Einstellungen unter Bedienung mit Zoomgeschwindigkeit ein."
     },
     "guide": {
       "section": "settingsControls"

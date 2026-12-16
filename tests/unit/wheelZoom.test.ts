@@ -57,6 +57,16 @@ describe("a finely resolved wheel sends a notch in parts (Issue #2756)", () => {
     expect(wheelZoomDelta(part(-33, 120), 500, false)).toBe(-WHEEL_NOTCH_DELTA);
   });
 
+  it("tells a notch from a part on a scaled screen or a zoomed page, where wheelDeltaY is divided and cut", () => {
+    for (const ratio of [0.5, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3]) {
+      const whole = part(Math.min(99, 100 / ratio), -Math.trunc(120 / ratio));
+      expect(wheelZoomDelta(whole, 500, false, ratio), `notch at ${ratio}`).toBe(WHEEL_NOTCH_DELTA);
+      const eighth = part(12.5 / ratio, -Math.trunc(15 / ratio));
+      expect(wheelZoomDelta(eighth, 500, false, ratio), `part at ${ratio}`).toBe(12.5 / ratio);
+    }
+    expect(wheelZoomDelta(part(0.4, 0), 500, false, 2)).toBe(0.4);
+  });
+
   it("keeps the notch of a plain mouse on a Mac, which is small in wheelDeltaY too (#331)", () => {
     expect(wheelZoomDelta(part(12, -36), 500, true)).toBe(WHEEL_NOTCH_DELTA);
   });
