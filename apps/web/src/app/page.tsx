@@ -2847,7 +2847,7 @@ export default function Home() {
     forgetUnsavedDesigns(projectIds);
     // Every save in the queue, not only the one there now: a save queued behind it would write the design back.
     await Promise.all(projectIds.map((projectId) => settledProjectSaves(projectShapeSaveQueuesRef.current, projectId)));
-    setProjects((current) => current.filter((project) => !projectIds.includes(project.id)));
+    updateProjectsNow((current) => current.filter((project) => !projectIds.includes(project.id)));
     setProjectShapesById((current) => {
       const next = { ...current };
       projectIds.forEach((projectId) => delete next[projectId]);
@@ -3168,6 +3168,13 @@ export default function Home() {
       // the design stays tied to that one (Antigravity round 30).
       // Packed before a rename that has run since: the file it meant now has the new name (Antigravity round 35).
       const own = activeProject.sharedProject;
+      // An automatic save meant for a server file after "Take into browser" unbound it must not recreate the deleted
+      // file with If-None-Match: "*" and re-bind the local design back to the server.
+      if (targetFileName && !detached && !own) {
+        failure = new Error(t("status.sharedNoProject"));
+        failure.conflict = true;
+        return undefined;
+      }
       const meantFile = !detached && own && targetFileName && renamedAwayRef.current[projectId]?.has(targetFileName) ? own.fileName : targetFileName;
       const { fileName, saveBackToSource } = sharedProjectSaveTarget({
         projectName: activeProject.name,
