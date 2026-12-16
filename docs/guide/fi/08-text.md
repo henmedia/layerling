@@ -65,7 +65,7 @@ Oma fontti säilyy **tässä selaimessa tällä tietokoneella**. Toinen selain t
 
 ### Suunnitelmien jakaminen oman fontin kanssa
 
-Suunnitelma **ei tallenna fonttitiedostoa**, vaan ainoastaan niiden kirjainten ääriviivat, joita sen tekstit käyttävät – myös historian aiemmissa vaiheissa olleet. Jos tekstissä lukee ”Hello”, mukana kulkevat vain H, e, l ja o. Tämä pätee kaikkiin tallennustapoihin: selaimeen, omalle palvelimelle, `.lyl`-tiedostoon sekä kohtaan {{ui:myShapes.title}}.
+Suunnitelma **ei tallenna fonttitiedostoa**, vaan ainoastaan kirjainten A–Z ja a–z ääriviivat, joiden mukaan kirjaimet mitoitetaan ja välistetään, sekä muiden sen tekstien käyttämien merkkien ääriviivat – myös historian aiemmissa vaiheissa olleet. Jos tekstissä lukee ”Café 2”, mukana kulkevat latinalaiset kirjaimet, é ja 2. Tämä pätee kaikkiin tallennustapoihin: selaimeen, omalle palvelimelle, `.lyl`-tiedostoon sekä kohtaan {{ui:myShapes.title}}.
 
 Tästä seuraa:
 
