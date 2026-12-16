@@ -670,14 +670,36 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     const regionArea = (r: MeshRegion) => areaOf[r.id];
     const signs = new Map<number, number>();
     const bySize = merged.slice().sort((a, b) => regionArea(a) - regionArea(b));
+    const absorb = (small: MeshRegion, big: MeshRegion, smallArea: number) => {
+      for (const t of small.triangles) regionOfTriangle[t] = big.id;
+      for (const t of small.triangles) big.triangles.push(t);
+      areaOf[big.id] += smallArea;
+      areaOf[small.id] = 0;
+      small.triangles = [];
+    };
+    const cornersCache = new Map<number, V3[]>();
+    const regionCorners = (r: MeshRegion) => {
+      let pts = cornersCache.get(r.id);
+      if (!pts) {
+        pts = cornersOf(r.triangles);
+        cornersCache.set(r.id, pts);
+      }
+      return pts;
+    };
+    const samePair = new Map<string, boolean>();
+    let bridged = false;
     for (const small of bySize) {
       if (small.triangles.length === 0) continue;
       const smallArea = regionArea(small);
       const touching = new Set<number>();
+      const allTouching = new Set<number>();
       for (const t of small.triangles) for (let k = 0; k < 3; k += 1) {
         const other = regionOfTriangle[neighbors[t * 3 + k]];
-        if (other !== small.id && crease(t, k) < SMOOTH_ANGLE) touching.add(other);
+        if (other === small.id) continue;
+        allTouching.add(other);
+        if (crease(t, k) < SMOOTH_ANGLE) touching.add(other);
       }
+      let absorbed = false;
       for (const id of touching) {
         const big = merged[id];
         if (big.surface.kind === "plane" || regionArea(big) < smallArea * 3) continue;
@@ -689,14 +711,51 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
         const facing = sign;
         const fitsBig = small.triangles.every((t) => mesh.triangles[t].every((v) => Math.abs(distanceTo(big.surface, P[v])) <= tolerance) && facesTheSurface(big.surface, t, facing) && chordOff(big.surface, t) <= chordLimit);
         if (!fitsBig) continue;
-        for (const t of small.triangles) regionOfTriangle[t] = big.id;
-        for (const t of small.triangles) big.triangles.push(t);
-        areaOf[id] += smallArea;
-        areaOf[small.id] = 0;
-        small.triangles = [];
+        absorb(small, big, smallArea);
+        absorbed = true;
         break;
       }
+      if (absorbed || small.surface.kind !== "plane" || allTouching.size === 0 || allTouching.size > 4) continue;
+      // A boolean on a curved surface (two coaxial cylinders whose rings meet at a height with different chords) leaves
+      // tiny flat chord-sliver islands whose corners all lie on the surface, with normals perpendicular to it. Left as
+      // planes they punch dozens of tiny holes into the curved face (or split it in two along a full ring of slivers)
+      // and break its reconstruction (Discussion #2709). A real flat cap across a cylinder or torus fails the chord-sag
+      // limit relative to the surface radius.
+      let host: MeshRegion | null = null;
+      let allCurvedSameKind = true;
+      for (const id of allTouching) {
+        const r = merged[id];
+        if (r.facet || r.surface.kind === "plane" || (host && r.surface.kind !== host.surface.kind)) {
+          allCurvedSameKind = false;
+          break;
+        }
+        if (!host || regionArea(r) > regionArea(host)) host = r;
+      }
+      if (!allCurvedSameKind || !host || smallArea >= regionArea(host) * 0.01) continue;
+      const fitsHost = small.triangles.every((t) => {
+        if (!mesh.triangles[t].every((v) => Math.abs(distanceTo(host.surface, P[v])) <= tolerance)) return false;
+        const radius = curvedRadiusAt(host.surface, centroids[t]);
+        return chordOff(host.surface, t) <= Math.min(chordLimit, radius * 0.05);
+      });
+      if (!fitsHost) continue;
+      if (allTouching.size > 1) {
+        let sameAll = true;
+        for (const id of allTouching) {
+          if (id === host.id) continue;
+          const key = host.id < id ? `${host.id}/${id}` : `${id}/${host.id}`;
+          let ok = samePair.get(key);
+          if (ok === undefined) {
+            ok = sameSurface(host.surface, merged[id].surface, regionCorners(host), regionCorners(merged[id]), tolerance);
+            samePair.set(key, ok);
+          }
+          if (!ok) { sameAll = false; break; }
+        }
+        if (!sameAll) continue;
+        bridged = true;
+      }
+      absorb(small, host, smallArea);
     }
+    if (bridged) return joinFaces(merged.filter((r) => r.triangles.length > 0));
     return merged;
   };
   let merged = joinFaces(live);
@@ -858,6 +917,22 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
 
 function distanceTo(s: AnalyticSurface, p: V3) {
   return Math.abs(surfaceDistance(s, p));
+}
+
+function curvedRadiusAt(s: AnalyticSurface, p: V3): number {
+  switch (s.kind) {
+    case "cylinder":
+    case "sphere":
+      return s.radius;
+    case "torus":
+      return s.minor;
+    case "cone": {
+      const d = sub(p, s.apex);
+      return norm(sub(d, scale(s.axis, dot(d, s.axis))));
+    }
+    case "plane":
+      return 0;
+  }
 }
 
 /** A fitted surface that is no use as a face: a radius many times the part, a cone almost flat or almost a cylinder. */
