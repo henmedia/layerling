@@ -652,7 +652,11 @@ export type BentTubeGeometryOptions = BentTubeShapeFields & {
 function localFrameFromBounds({ min, max }: BentTubeBounds, width: number, depth: number, height: number) {
   // bentTubeLocalPlacement computes the same centre and factor for the exact body.
   const natural: Vec3 = [Math.max(1e-6, max[0] - min[0]), Math.max(1e-6, max[1] - min[1]), Math.max(1e-6, max[2] - min[2])];
-  const factor: Vec3 = [Math.max(0.01, width) / natural[0], Math.max(0.01, height) / natural[1], Math.max(0.01, depth) / natural[2]];
+  const factor: Vec3 = [
+    Math.max(0.01, finite(width, natural[0])) / natural[0],
+    Math.max(0.01, finite(height, natural[1])) / natural[1],
+    Math.max(0.01, finite(depth, natural[2])) / natural[2],
+  ];
   const centre: Vec3 = [(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2];
   return (point: Vec3): Vec3 => [
     (point[0] - centre[0]) * factor[0],

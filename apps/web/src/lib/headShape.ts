@@ -23,6 +23,9 @@ export const HEAD_RINGS_PER_CURVE = 18;
 const clampShare = (value: number | undefined, fallback: number, min: number, max: number) =>
   Number.isFinite(value) ? Math.min(max, Math.max(min, value as number)) : fallback;
 
+const finiteDimension = (value: number, min: number) =>
+  Math.max(min, Number.isFinite(value) ? value : min);
+
 export const normalizeHeadCrown = (value: number | undefined) => clampShare(value, DEFAULT_HEAD_CROWN, 0.2, 0.7);
 export const normalizeHeadJaw = (value: number | undefined) => clampShare(value, DEFAULT_HEAD_JAW, 0.3, 1);
 export const normalizeHeadNeck = (value: number | undefined) => clampShare(value, DEFAULT_HEAD_NECK, 0.2, 1);
@@ -33,8 +36,8 @@ export type HeadCurve = { from: Point; control: Point; to: Point };
 
 /** The half-section in the plane through the axis (x from the axis, z up from the bottom): the three curves from the neck to the crown. */
 export function headSection(width: number, height: number, crown: number | undefined, jaw: number | undefined, neck: number | undefined, top: number | undefined) {
-  const radius = Math.max(0.001, width / 2);
-  const total = Math.max(0.001, height);
+  const radius = finiteDimension(width / 2, 0.001);
+  const total = finiteDimension(height, 0.001);
   const brow = total * (1 - normalizeHeadCrown(crown));
   const cheek = brow * 0.45;
   const neckRadius = radius * normalizeHeadNeck(neck);
@@ -103,7 +106,7 @@ export function createHeadGeometry(
 ) {
   const section = headSection(width, height, crown, jaw, neck, top);
   const around = Math.max(3, Math.round(Number.isFinite(sides) ? sides : 48));
-  const stretch = Math.max(0.001, depth) / Math.max(0.001, width);
+  const stretch = finiteDimension(depth, 0.001) / finiteDimension(width, 0.001);
   // The profile as rings: (radius, height, tangent) from the bottom edge of the neck to the top.
   const rings: Array<{ r: number; y: number; tr: number; ty: number }> = [];
   section.curves.forEach((curve, index) => {
