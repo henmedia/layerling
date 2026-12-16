@@ -192,7 +192,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_delete_history_steps` | deletes single states of the history for good, never the current one, as the bin beside a step in the History view's list does; needs `steps` and `confirm: true` |
 | `layerling_list_backups` | lists the automatic backups (Earlier versions) of the open design, or with `all: true` of every design in this browser |
 | `layerling_open_backup` | opens a backup by its `id` as a new design, never tied to the original file |
-| `layerling_set_history_view` | looks back at an earlier state of the project, like the History view (the real design stays untouched; changing tools wait until it is closed) |
+| `layerling_set_history_view` | looks back at an earlier state of the project, like the History view (the real design stays untouched; tools that change the design refuse with an error until it is closed) |
 | `layerling_restore_from_history` | brings objects (also parts inside groups) back from an earlier state into the design as copies, as the History view's Bring into design does - one step that undo takes back |
 | `layerling_export_section_svg` | returns the outlines on a cutting plane as an SVG at 1:1, from the same bodies as the export |
 | `layerling_sketch_from_section` | makes a sketch from the outlines on a cutting plane, lying on the cut: opened in the editor to change, or built at once into a body of a given height |

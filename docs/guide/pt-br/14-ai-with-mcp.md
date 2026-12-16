@@ -192,7 +192,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_delete_history_steps` | exclui para sempre estados isolados do histórico, nunca o atual, como faz a lixeira ao lado de um passo na lista da visualização do histórico; precisa de `steps` e `confirm: true` |
 | `layerling_list_backups` | lista os backups automáticos (Versões anteriores) do projeto aberto ou, com `all: true`, de todos os projetos neste navegador |
 | `layerling_open_backup` | abre um backup pelo `id` como um novo projeto, nunca vinculado ao arquivo original |
-| `layerling_set_history_view` | olha para um estado anterior do projeto, como a visualização do histórico (o projeto real permanece intocado; ferramentas de alteração aguardam até ela ser fechada) |
+| `layerling_set_history_view` | olha para um estado anterior do projeto, como a visualização do histórico (o projeto real permanece intocado; ferramentas de alteração recusam com erro até ela ser fechada) |
 | `layerling_restore_from_history` | traz objetos (inclusive partes dentro de grupos) de um estado anterior de volta para o projeto como cópias, como faz Trazer para o projeto na visualização do histórico – um único passo que desfazer reverte |
 | `layerling_export_section_svg` | retorna os contornos em um plano de corte como SVG em 1:1, a partir dos mesmos corpos da exportação |
 | `layerling_sketch_from_section` | faz um esboço a partir dos contornos em um plano de corte, deitado sobre o corte: aberto no editor para alterar, ou transformado na hora em um corpo com a altura informada |

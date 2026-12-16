@@ -192,7 +192,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_delete_history_steps` | poistaa yksittäisiä historian tiloja lopullisesti, ei koskaan nykyistä, kuten Historia-näkymän luettelossa askeleen vieressä oleva roskakori; vaatii parametrin `steps` ja arvon `confirm: true` |
 | `layerling_list_backups` | luettelee avoinna olevan suunnitelman automaattiset varmuuskopiot (Aiemmat versiot), tai parametrilla `all: true` tämän selaimen kaikkien suunnitelmien varmuuskopiot |
 | `layerling_open_backup` | avaa varmuuskopion sen tunnisteella `id` uutena suunnitelmana, ei koskaan alkuperäiseen tiedostoon sidottuna |
-| `layerling_set_history_view` | katsoo taaksepäin projektin aiempaan tilaan kuten Historia-näkymä (varsinainen suunnitelma pysyy koskemattomana; muokkaavat työkalut odottavat, kunnes näkymä suljetaan) |
+| `layerling_set_history_view` | katsoo taaksepäin projektin aiempaan tilaan kuten Historia-näkymä (varsinainen suunnitelma pysyy koskemattomana; muokkaavat työkalut palauttavat virheen, kunnes näkymä suljetaan) |
 | `layerling_restore_from_history` | tuo kohteita (myös ryhmien sisällä olevia osia) aiemmasta tilasta takaisin suunnitelmaan kopioina, kuten Historia-näkymän ”Tuo suunnitelmaan” – yhdessä askeleessa, jonka kumoa peruu |
 | `layerling_export_section_svg` | palauttaa leikkaustasolla olevat ääriviivat SVG-muodossa mittakaavassa 1:1 samoista kappaleista kuin vienti |
 | `layerling_sketch_from_section` | tekee leikkaustasolla olevista ääriviivoista leikkauksessa makaavan luonnoksen: avattuna editoriin muokkausta varten tai suoraan annetun korkuiseksi kappaleeksi rakennettuna |

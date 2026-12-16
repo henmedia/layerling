@@ -5,7 +5,7 @@ summary: Videoita, joita muut ovat tehneet layerlingistä.
 
 ## Muiden tekemiä
 
-Nämä videot eivät ole tämän projektin tekemiä. Linkit avaavat YouTuben uuteen välilehteen; sieltä ei ladata mitään ennen kuin napsautat.
+Nämä videot eivät ole tämän projektin tekemiä. Linkit avaavat YouTuben; sieltä ei ladata mitään ennen kuin napsautat.
 
 - [Layerling Tutorials](https://www.youtube.com/playlist?list=PLZ-ZWS0D1JIk) – HL ModTech (englanniksi). Tinkercad-käyttäjän soittolista, jossa on toistaiseksi noin 23 minuutin katsaus layerlingiin (ilmainen selainpohjainen CAD-ohjelma, joka laajentaa Tinkercadia), syvempi perehtyminen sen ominaisuuksiin sekä lyhyt päivitys tulostetuista kierteistä.
 - [Layerling – Playlist](https://www.youtube.com/playlist?list=PLCsBmX2kOGWs) – Making Layers (englanniksi). layerlingiä käsittelevä videosarja, jossa on toistaiseksi Tinkercadista siirtyville suunnattu yleiskatsaus ”Tinkercad alternative / upgrade? Introducing Layerling!” sekä luonnostyökaluja esittelevä ”Layerling Sketch Tools!”.

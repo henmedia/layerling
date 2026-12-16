@@ -192,7 +192,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_delete_history_steps` | șterge definitiv stări individuale din istoric, niciodată pe cea curentă, ca coșul de lângă un pas din lista vederii Istoric; are nevoie de `steps` și `confirm: true` |
 | `layerling_list_backups` | listează copiile de siguranță automate (Earlier versions) ale proiectului deschis sau, cu `all: true`, ale fiecărui proiect din acest browser |
 | `layerling_open_backup` | deschide o copie de siguranță după `id` ca proiect nou, niciodată legat de fișierul original |
-| `layerling_set_history_view` | privește înapoi la o stare anterioară a proiectului, ca vederea Istoric (proiectul real rămâne neatins; uneltele de modificare așteaptă până când este închisă) |
+| `layerling_set_history_view` | privește înapoi la o stare anterioară a proiectului, ca vederea Istoric (proiectul real rămâne neatins; uneltele de modificare răspund cu o eroare până când este închisă) |
 | `layerling_restore_from_history` | readuce obiecte (și părți din interiorul grupurilor) dintr-o stare anterioară în proiect, ca copii, ca „Bring into design” din vederea Istoric - un singur pas pe care anularea îl poate desface |
 | `layerling_export_section_svg` | returnează conturele de pe un plan de secțiune ca SVG la 1:1, din aceleași corpuri ca exportul |
 | `layerling_sketch_from_section` | face o schiță din conturele de pe un plan de secțiune, așezată pe tăietură: deschisă în editor pentru modificare sau construită direct într-un corp de o înălțime dată |

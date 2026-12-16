@@ -192,7 +192,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_delete_history_steps` | elimina definitivamente estados individuais do histórico, nunca o atual, como o caixote do lixo ao lado de um passo na lista da vista Histórico; requer `steps` e `confirm: true` |
 | `layerling_list_backups` | lista as cópias de segurança automáticas (Versões anteriores) do desenho aberto ou, com `all: true`, de todos os desenhos neste navegador |
 | `layerling_open_backup` | abre uma cópia de segurança pelo seu `id` como um novo desenho, nunca ligado ao ficheiro original |
-| `layerling_set_history_view` | consulta um estado anterior do projeto, como a vista Histórico (o desenho real mantém-se intacto; as ferramentas de alteração aguardam até ser fechada) |
+| `layerling_set_history_view` | consulta um estado anterior do projeto, como a vista Histórico (o desenho real mantém-se intacto; as ferramentas de alteração devolvem um erro até ser fechada) |
 | `layerling_restore_from_history` | traz objetos (também partes dentro de grupos) de um estado anterior de volta para o desenho como cópias, tal como "Trazer para o desenho" na vista Histórico — um único passo que a anulação desfaz |
 | `layerling_export_section_svg` | devolve os contornos num plano de corte como um SVG à escala 1:1, a partir dos mesmos corpos que a exportação |
 | `layerling_sketch_from_section` | cria um esboço a partir dos contornos num plano de corte, assente no corte: aberto no editor para alterar, ou transformado de imediato num corpo com uma altura indicada |

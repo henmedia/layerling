@@ -192,7 +192,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_delete_history_steps` | memadamkan keadaan tunggal dalam sejarah buat selama-lamanya, tidak sesekali keadaan semasa, seperti tong sampah di sebelah langkah dalam senarai paparan Sejarah; memerlukan `steps` dan `confirm: true` |
 | `layerling_list_backups` | menyenaraikan sandaran automatik (Versi terdahulu) bagi reka bentuk yang terbuka, atau dengan `all: true` bagi setiap reka bentuk dalam pelayar ini |
 | `layerling_open_backup` | membuka sandaran mengikut `id` tersebut sebagai reka bentuk baharu, tidak pernah terikat dengan fail asal |
-| `layerling_set_history_view` | meninjau kembali keadaan projek yang terdahulu, seperti paparan Sejarah (reka bentuk sebenar kekal tidak disentuh; alat pengubahsuaian menunggu sehingga ia ditutup) |
+| `layerling_set_history_view` | meninjau kembali keadaan projek yang terdahulu, seperti paparan Sejarah (reka bentuk sebenar kekal tidak disentuh; alat yang mengubah reka bentuk memulangkan ralat sehingga ia ditutup) |
 | `layerling_restore_from_history` | membawa objek (juga bahagian dalam kumpulan) kembali daripada keadaan terdahulu ke dalam reka bentuk sebagai salinan, seperti Bawa ke dalam reka bentuk dalam paparan Sejarah - satu langkah yang boleh dibatalkan oleh buat asal |
 | `layerling_export_section_svg` | mengembalikan garis luar pada satah pemotongan sebagai SVG pada skala 1:1, daripada jasad yang sama seperti eksport |
 | `layerling_sketch_from_section` | membuat lakaran daripada garis luar pada satah pemotongan, terbaring di atas potongan itu: dibuka dalam editor untuk diubah, atau dibina serta-merta menjadi jasad dengan ketinggian yang diberikan |

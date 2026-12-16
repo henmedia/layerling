@@ -192,7 +192,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_delete_history_steps` | tar bort enskilda tillstånd i historiken för gott, aldrig det aktuella, som papperskorgen bredvid ett steg i historikvyns lista; kräver `steps` och `confirm: true` |
 | `layerling_list_backups` | listar de automatiska säkerhetskopiorna (Tidigare versioner) av den öppna designen, eller med `all: true` av alla designer i den här webbläsaren |
 | `layerling_open_backup` | öppnar en säkerhetskopia via dess `id` som en ny design, aldrig kopplad till den ursprungliga filen |
-| `layerling_set_history_view` | blickar tillbaka på ett tidigare tillstånd i projektet, som historikvyn (den riktiga designen förblir orörd; verktyg som ändrar modellen väntar tills den stängs) |
+| `layerling_set_history_view` | blickar tillbaka på ett tidigare tillstånd i projektet, som historikvyn (den riktiga designen förblir orörd; verktyg som ändrar modellen svarar med ett fel tills den stängs) |
 | `layerling_restore_from_history` | hämtar tillbaka objekt (även delar inuti grupper) från ett tidigare tillstånd in i designen som kopierade objekt, som historikvyns ”Hämta till designen” – ett enda steg som Ångra tar tillbaka |
 | `layerling_export_section_svg` | returnerar konturerna på ett snittplan som en SVG i skala 1:1, från samma kroppar som vid export |
 | `layerling_sketch_from_section` | gör en skiss av konturerna på ett snittplan, liggande på snittet: öppnad i redigeraren för att ändra, eller direkt byggd till en kropp med en angiven höjd |

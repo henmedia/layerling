@@ -192,7 +192,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_delete_history_steps` | sletter enkelttilstander i historikken for godt, aldri den nåværende, slik søppelbøtten ved siden av et trinn i listen i historikkvisningen gjør; krever `steps` og `confirm: true` |
 | `layerling_list_backups` | lister opp de automatiske sikkerhetskopiene (Tidligere versjoner) av det åpne designet, eller av alle design i denne nettleseren med `all: true` |
 | `layerling_open_backup` | åpner en sikkerhetskopi ved hjelp av `id`-en dens som et nytt design, aldri knyttet til den opprinnelige filen |
-| `layerling_set_history_view` | ser tilbake på en tidligere tilstand av prosjektet, som historikkvisningen (selve designet forblir urørt; verktøy som gjør endringer, venter til visningen er lukket) |
+| `layerling_set_history_view` | ser tilbake på en tidligere tilstand av prosjektet, som historikkvisningen (selve designet forblir urørt; verktøy som gjør endringer, svarer med en feil til visningen er lukket) |
 | `layerling_restore_from_history` | henter objekter (også deler inni grupper) tilbake fra en tidligere tilstand inn i designet som kopier, slik «Hent inn i designet» i historikkvisningen gjør – ett trinn som angre tar tilbake |
 | `layerling_export_section_svg` | returnerer omrissene på et snittplan som en SVG i 1:1, fra de samme legemene som eksporten |
 | `layerling_sketch_from_section` | lager en skisse av omrissene på et snittplan, liggende på snittet: åpnet i editoren for å endres, eller bygget med én gang til et legeme med en oppgitt høyde |

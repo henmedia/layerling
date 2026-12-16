@@ -192,7 +192,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_delete_history_steps` | Geçmiş görünümü listesindeki bir adımın yanındaki çöp kutusu gibi geçmişin tekil durumlarını kalıcı olarak siler, ancak geçerli olanı asla silmez; `steps` ve `confirm: true` gerektirir |
 | `layerling_list_backups` | açık tasarımın otomatik yedeklerini (Önceki sürümler) veya `all: true` ile bu tarayıcıdaki her tasarımın yedeklerini listeler |
 | `layerling_open_backup` | bir yedeği `id` değerine göre, hiçbir zaman orijinal dosyaya bağlı olmayan yeni bir tasarım olarak açar |
-| `layerling_set_history_view` | Geçmiş görünümü gibi projenin daha önceki bir durumuna bakar (gerçek tasarım dokunulmadan kalır; değişiklik yapan araçlar kapatılana kadar bekler) |
+| `layerling_set_history_view` | Geçmiş görünümü gibi projenin daha önceki bir durumuna bakar (gerçek tasarım dokunulmadan kalır; değişiklik yapan araçlar kapatılana kadar hata döndürür) |
 | `layerling_restore_from_history` | Geçmiş görünümündeki Tasarıma getir gibi nesneleri (grupların içindeki parçalar dahil) daha önceki bir durumdan tasarıma kopya olarak geri getirir - geri almanın geri aldığı tek bir adım |
 | `layerling_export_section_svg` | bir kesme düzlemi üzerindeki dış hatları dışa aktarmadaki aynı gövdelerden 1:1 ölçekli bir SVG olarak döndürür |
 | `layerling_sketch_from_section` | bir kesme düzlemi üzerindeki dış hatlardan kesimin üzerinde yatan bir taslak oluşturur: değiştirmek için düzenleyicide açılır veya hemen belirli bir yükseklikte bir gövdeye dönüştürülür |
