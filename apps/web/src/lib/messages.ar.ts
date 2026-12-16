@@ -3265,7 +3265,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "array.rotateCopies.no": "تحتفظ باتجاهها",
   "array.apply": "إنشاء",
   "array.gridTotal": "{columns} × {rows} = {count}",
-  "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} قطعة",
+  "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count}",
   "array.gridCapped": "{columns} × {rows} = {count}: للنمط {max} نسخة على الأكثر، لذا تُقلَّص الصفوف.",
   "status.arrayStart": "النمط: اضبط العدد والمسافة، والمعاينة تعرض النسخ",
   "status.arrayCancelled": "تم إلغاء النمط",

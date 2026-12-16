@@ -3057,7 +3057,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "array.rotateCopies.no": "Zachowaj orientację",
   "array.apply": "Utwórz",
   "array.gridTotal": "{columns} × {rows} = {count} szt.",
-  "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} elementów",
+  "array.gridTotalLayers": "{columns} × {rows} × {layers} = {count} szt.",
   "array.gridCapped": "{columns} × {rows} = {count} szt.: szyk ma najwyżej {max}, więc rzędy są skracane.",
   "status.arrayStart": "Szyk: ustaw liczbę i odstęp, podgląd pokazuje kopie",
   "status.arrayCancelled": "Szyk anulowany",
