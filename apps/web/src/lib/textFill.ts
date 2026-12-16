@@ -507,12 +507,13 @@ function outlinesStandApart(outlines: [number, number][][][]): boolean {
 /**
  * The text as the union of its letters, extruded by the 2D kernel: one closed body whatever the font's outlines do. Some letters
  * are drawn by outlines that touch or cross themselves - the "#" of most fonts, the "f" of Rounded - and the plain mesh built
- * from them is refused by the 3D kernel as "Not manifold" (#916). Null for curved text, for a text with a bevel (the region
- * cannot carry it) and when the kernel makes nothing of it, and, with `onlyIfOverlapping`, when no letters overlap: strokes that
- * cross make solids that overlap, which the kernel takes but a slice of the mesh (the DXF footprint) leaves open.
+ * from them is refused by the 3D kernel as "Not manifold" (#916). Null for a text with a bevel (the region cannot carry it),
+ * for curved text when `onlyIfOverlapping` is set (solid curved text keeps its plain mesh), when the kernel makes nothing of it,
+ * and, with `onlyIfOverlapping`, when no letters overlap: strokes that cross make solids that overlap, which the kernel takes
+ * but a slice of the mesh (the DXF footprint) leaves open.
  */
 export function textJoinedGeometry(runtime: ManifoldToplevel, shape: WorkplaneShape, onlyIfOverlapping = false): THREE.BufferGeometry | null {
-  if (shape.kind !== "text" || shape.textCurved || (shape.bevel ?? 0) > 0 || shape.height <= 0) return null;
+  if (shape.kind !== "text" || (onlyIfOverlapping && shape.textCurved) || (shape.bevel ?? 0) > 0 || shape.height <= 0) return null;
   const made: { delete: () => void }[] = [];
   const keep = <T extends { delete: () => void }>(item: T): T => {
     made.push(item);
@@ -546,6 +547,46 @@ export function textJoinedGeometry(runtime: ManifoldToplevel, shape: WorkplaneSh
   }
 }
 
+/** Whether a curved plain text's mesh is already closed, remembered by what it is built from (not place, turn or colour). */
+const curvedSolidCache = new Map<string, boolean>();
+const CURVED_SOLID_CACHE_LIMIT = 256;
+
+function curvedSolidKey(shape: WorkplaneShape) {
+  return JSON.stringify([
+    shape.text ?? "",
+    shape.font ?? "Multilanguage",
+    customFontRevision(shape.font),
+    shape.textRadius ?? 30,
+    shape.textSize ?? 10,
+    Boolean(shape.textInward),
+    Boolean(shape.textFlipped),
+    Boolean(shape.textVertical),
+    Boolean(shape.textFullCircle),
+    Boolean(shape.textArcTight),
+    shape.textSpacing ?? 0,
+    Boolean(shape.textKerning),
+    shape.textLetterWidth ?? 100,
+    shape.width,
+    shape.depth,
+    shape.size,
+    shape.height,
+  ]);
+}
+
+function curvedPlainIsSolid(runtime: ManifoldToplevel, shape: WorkplaneShape, plain: THREE.BufferGeometry): boolean {
+  const key = curvedSolidKey(shape);
+  const known = curvedSolidCache.get(key);
+  if (known !== undefined) {
+    curvedSolidCache.delete(key);
+    curvedSolidCache.set(key, known);
+    return known;
+  }
+  const solid = geometryIsSolid(runtime, plain);
+  curvedSolidCache.set(key, solid);
+  if (curvedSolidCache.size > CURVED_SOLID_CACHE_LIMIT) curvedSolidCache.delete(curvedSolidCache.keys().next().value!);
+  return solid;
+}
+
 /**
  * The text's display geometry: the fill path when the text has a fill mode and the 2D kernel is
  * there, else the filled letters. Before the kernel has loaded the text draws plain and asks for
@@ -556,7 +597,24 @@ export function textDisplayGeometry(shape: WorkplaneShape): THREE.BufferGeometry
     const plain = createTextGeometry(shape);
     // A text whose letters the 3D kernel refuses (the "#", #916) is built from the union of its letters instead, once the kernel is there.
     const kernel = loadedManifoldRuntime();
-    if (!kernel || shape.textCurved || (shape.bevel ?? 0) > 0) return plain;
+    if (!kernel) {
+      if ((shape.bevel ?? 0) <= 0) {
+        try {
+          requestManifoldRuntime();
+        } catch {
+          // Keep the plain letters when the runtime cannot be requested (e.g. headless unit tests).
+        }
+      }
+      return plain;
+    }
+    if ((shape.bevel ?? 0) > 0) return plain;
+    if (shape.textCurved) {
+      if (curvedPlainIsSolid(kernel, shape, plain)) return plain;
+      const joined = textJoinedGeometry(kernel, shape, false);
+      if (!joined) return plain;
+      plain.dispose();
+      return joined;
+    }
     const joined = textJoinedGeometry(kernel, shape, geometryIsSolid(kernel, plain));
     if (!joined) return plain;
     plain.dispose();

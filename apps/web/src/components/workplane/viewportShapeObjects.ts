@@ -862,8 +862,8 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     textBack: shape.textBack,
     textBackFill: shape.textBackFill,
     textLogo: shape.textLogo,
-    // A fill is built by the 2D kernel; until it has loaded the text is drawn plain (#215).
-    fillKernel: shape.textStroke || shape.textSilhouette || shape.textKeyring || shape.textKeyring2 || shape.textEdge || shape.textFlush || shape.textBack || shape.textLogo || shape.textPlate ? manifoldRevision() : undefined,
+    // A fill or joined text is built by the 2D kernel; until it has loaded the text is drawn plain (#215, #916).
+    fillKernel: shape.kind === "text" ? manifoldRevision() : undefined,
     textCurved: shape.textCurved,
     textRadius: shape.textRadius,
     textSize: shape.textSize,
@@ -1620,8 +1620,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     textBack: shape.textBack,
     textBackFill: shape.textBackFill,
     textLogo: shape.textLogo,
-    // A fill is built by the 2D kernel; until it has loaded the text is drawn plain (#215).
-    fillKernel: shape.textStroke || shape.textSilhouette || shape.textKeyring || shape.textKeyring2 || shape.textEdge || shape.textFlush || shape.textBack || shape.textLogo || shape.textPlate ? manifoldRevision() : undefined,
+    // A fill or joined text is built by the 2D kernel; until it has loaded the text is drawn plain (#215, #916).
+    fillKernel: shape.kind === "text" ? manifoldRevision() : undefined,
     textCurved: shape.textCurved,
     textRadius: shape.textRadius,
     textSize: shape.textSize,
