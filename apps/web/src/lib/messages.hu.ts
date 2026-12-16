@@ -1132,6 +1132,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "lid.labelTurn.90": "Jobbról",
   "lid.labelTurn.180": "Hátulról",
   "lid.labelTurn.270": "Balról",
+  "lid.labelSizeHint": "0: akkora, amekkorát az egyes rekeszek engednek. Ami nem fér el egy rekeszben, ott kisebb lesz.",
   "lid.labelRoom": "{number}. rekesz",
   "lid.labelsMeasuring": "Rekeszek keresése…",
   "lid.labelsNoRooms": "Ennek a testnek nincs nyílása felül, amit feliratozni lehetne.",

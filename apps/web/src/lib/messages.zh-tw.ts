@@ -1094,6 +1094,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "lid.labelTurn.90": "右側",
   "lid.labelTurn.180": "後方",
   "lid.labelTurn.270": "左側",
+  "lid.labelSizeHint": "0：每個格子能容納的最大尺寸。格子放不下的尺寸會在那裡縮小。",
   "lid.labelRoom": "格子 {number}",
   "lid.labelsMeasuring": "正在尋找格子…",
   "lid.labelsNoRooms": "這個物體頂部沒有可標註的開口。",

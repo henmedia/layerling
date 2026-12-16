@@ -1126,6 +1126,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "lid.labelTurn.90": "Oikealta",
   "lid.labelTurn.180": "Takaa",
   "lid.labelTurn.270": "Vasemmalta",
+  "lid.labelSizeHint": "0: niin suuri kuin kukin lokero sallii. Koko, joka ei mahdu lokeroon, pienennetään siinä.",
   "lid.labelRoom": "Lokero {number}",
   "lid.labelsMeasuring": "Etsitään lokeroita…",
   "lid.labelsNoRooms": "Tässä kappaleessa ei ole yläpäässä aukkoa, jota voisi merkitä.",

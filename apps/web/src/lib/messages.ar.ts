@@ -1262,6 +1262,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.labelTurn.90": "من اليمين",
   "lid.labelTurn.180": "من الخلف",
   "lid.labelTurn.270": "من اليسار",
+  "lid.labelSizeHint": "0: بأكبر حجم تسمح به كل حجرة. الحجم الذي لا يتسع في حجرة يُصغَّر هناك.",
   "lid.labelRoom": "الحجرة {number}",
   "lid.labelsMeasuring": "جارٍ البحث عن الحجرات…",
   "lid.labelsNoRooms": "هذا الجسم ليس له فتحة في الأعلى لتسميتها.",

@@ -1138,6 +1138,7 @@ export const MESSAGES_EN = {
   "lid.labelTurn.90": "Right",
   "lid.labelTurn.180": "Back",
   "lid.labelTurn.270": "Left",
+  "lid.labelSizeHint": "0: as large as each compartment allows. A size that does not fit a compartment is made smaller there.",
   "lid.labelRoom": "Compartment {number}",
   "lid.labelsMeasuring": "Looking for the compartments…",
   "lid.labelsNoRooms": "This body has no opening at the top to label.",

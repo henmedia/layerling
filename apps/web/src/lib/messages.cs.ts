@@ -1364,6 +1364,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "lid.labelTurn.90": "Zprava",
   "lid.labelTurn.180": "Zezadu",
   "lid.labelTurn.270": "Zleva",
+  "lid.labelSizeHint": "0: tak velké, jak každá přihrádka dovolí. Velikost, která se do přihrádky nevejde, se tam zmenší.",
   "lid.labelRoom": "Přihrádka {number}",
   "lid.labelsMeasuring": "Hledám přihrádky…",
   "lid.labelsNoRooms": "Toto těleso nemá nahoře otvor k popsání.",

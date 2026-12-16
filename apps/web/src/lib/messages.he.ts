@@ -1155,6 +1155,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.labelTurn.90": "מימין",
   "lid.labelTurn.180": "מאחור",
   "lid.labelTurn.270": "משמאל",
+  "lid.labelSizeHint": "0: בגודל המרבי שכל תא מאפשר. גודל שאינו נכנס בתא מוקטן שם.",
   "lid.labelRoom": "תא {number}",
   "lid.labelsMeasuring": "מחפשים את התאים…",
   "lid.labelsNoRooms": "בגוף הזה אין פתח למעלה שאפשר לסמן בתוויות.",

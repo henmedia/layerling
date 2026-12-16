@@ -1137,6 +1137,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "lid.labelTurn.90": "Rechts",
   "lid.labelTurn.180": "Hinten",
   "lid.labelTurn.270": "Links",
+  "lid.labelSizeHint": "0: so groß, wie jedes Fach es erlaubt. Passt eine Größe nicht in ein Fach, wird sie dort kleiner.",
   "lid.labelRoom": "Fach {number}",
   "lid.labelsMeasuring": "Die Fächer werden gesucht …",
   "lid.labelsNoRooms": "Dieser Körper hat oben keine Öffnung zum Beschriften.",

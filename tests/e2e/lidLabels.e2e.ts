@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import Module from "manifold-3d";
 import { LID_DEFAULTS, LID_LABEL_DEPTH, lidForSolid, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidRooms, normalizeLidOptions, type LidLabel, type LidOptions } from "@/lib/lidTool";
 import { toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { textLetterSize } from "@/lib/nameTag";
+import { loadTextFonts } from "@/lib/textFonts";
+import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 
 async function runtime() {
   const manifold = await Module();
@@ -211,5 +214,60 @@ describe("labels for the compartments, cut into the lid (real Manifold kernel)",
     expect(across.rotation).toBe(90);
     // With a box standing turned, the two turns add up.
     expect(lidLabelHoles("lid", [{ ...spot, spin: 270, turn: 30 }], text)[0].rotation).toBe(300);
+  }, 60000);
+
+  it("makes the labels' letters as tall as asked, where the compartment has the room, and as far apart", async () => {
+    expect(normalizeLidOptions()).toMatchObject({ labelSize: 0, labelSpacing: 0 });
+    expect([-3, 0, 0.4, 1, 12.34, 30, 99, "8", "x", null].map((labelSize) => normalizeLidOptions({ labelSize }).labelSize)).toEqual([0, 0, 1, 1, 12.3, 30, 30, 8, 0, 0]);
+    expect([-80, -50, 0, 12.34, 300, 500, "x"].map((labelSpacing) => normalizeLidOptions({ labelSpacing }).labelSpacing)).toEqual([-50, -50, 0, 12.3, 300, 300, 0]);
+    // The editor loads the typefaces before it opens; a label with a size is measured by its own letters.
+    await loadTextFonts();
+    const kernel = await runtime();
+    const body = box(kernel, [-10]);
+    const plain = lidOf(kernel, body, { labelSide: "outside", labels: ["A", "B"] }).labels!;
+    expect(plain.map((label) => [label.size, label.spacing])).toEqual([[undefined, undefined], [undefined, undefined]]);
+    const set = lidOf(kernel, body, { labelSide: "inside", labels: ["A", "B"], labelSize: 6, labelSpacing: 20, split: "each" }).labels!;
+    expect(set.map((label) => [label.size, label.spacing])).toEqual([[6, 20], [6, 20]]);
+    const text = toolbarShapeAssets.find((entry) => entry.kind === "text")!;
+    const spot: LidLabel = { index: 0, text: "Screws", point: [0, 0, 0], width: 60, height: 40, depth: 0.6, up: true };
+    // No size: as large as the room allows, the box as before.
+    const [auto] = lidLabelHoles("lid", [spot], text);
+    expect(auto.depth).toBe(12);
+    expect(auto.textSpacing).toBeUndefined();
+    // A size: capitals that tall, in a box laid round the letters.
+    const [six] = lidLabelHoles("lid", [{ ...spot, size: 6 }], text);
+    expect(textLetterSize(six)).toBeCloseTo(6, 2);
+    expect(shapeWidth(six)).toBeLessThan(60);
+    const [three] = lidLabelHoles("lid", [{ ...spot, size: 3 }], text);
+    expect(textLetterSize(three)).toBeCloseTo(3, 2);
+    expect(shapeWidth(three)).toBeCloseTo(shapeWidth(six) / 2, 1);
+    // Spacing moves the letters apart: the same size, a longer line.
+    const [wide] = lidLabelHoles("lid", [{ ...spot, size: 6, spacing: 50 }], text);
+    expect(wide.textSpacing).toBe(50);
+    expect(textLetterSize(wide)).toBeCloseTo(6, 2);
+    expect(shapeWidth(wide)).toBeGreaterThan(shapeWidth(six) + 10);
+    // Spacing without a size: the letters as tall as they are without it, the line longer; smaller only where it no longer fits.
+    const roomy = { ...spot, width: 120 };
+    const [unspaced] = lidLabelHoles("lid", [roomy], text);
+    const [spaced] = lidLabelHoles("lid", [{ ...roomy, spacing: 20 }], text);
+    expect(spaced.textSpacing).toBe(20);
+    expect(textLetterSize(spaced)).toBeCloseTo(textLetterSize(unspaced), 2);
+    expect(shapeWidth(spaced)).toBeGreaterThan(shapeWidth(unspaced) + 5);
+    const [crowded] = lidLabelHoles("lid", [{ ...spot, spacing: 300 }], text);
+    expect(shapeWidth(crowded)).toBeLessThanOrEqual(60 + 1e-6);
+    expect(textLetterSize(crowded)).toBeLessThan(textLetterSize(auto));
+    expect(lidLabelHoles("lid", [{ ...spot, spacing: -20 }], text)[0].textSpacing).toBe(-20);
+    // Too large for the room: as large as fits, in the length and in the height, turned across as well.
+    const [tight] = lidLabelHoles("lid", [{ ...spot, size: 30 }], text);
+    expect(shapeWidth(tight)).toBeLessThanOrEqual(60 + 1e-6);
+    expect(shapeDepth(tight)).toBeLessThanOrEqual(40 + 1e-6);
+    expect(shapeWidth(tight)).toBeGreaterThan(59);
+    expect(textLetterSize(tight)).toBeLessThan(30);
+    const [across] = lidLabelHoles("lid", [{ ...spot, size: 30, spin: 90 }], text);
+    expect(shapeWidth(across)).toBeLessThanOrEqual(40 + 1e-6);
+    expect(shapeWidth(across)).toBeGreaterThan(39);
+    const [low] = lidLabelHoles("lid", [{ ...spot, text: "I", size: 30, height: 10 }], text);
+    expect(shapeDepth(low)).toBeLessThanOrEqual(10 + 1e-6);
+    expect(shapeDepth(low)).toBeGreaterThan(9);
   }, 60000);
 });

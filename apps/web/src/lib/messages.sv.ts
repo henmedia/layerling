@@ -1210,6 +1210,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "lid.labelTurn.90": "Höger",
   "lid.labelTurn.180": "Baksidan",
   "lid.labelTurn.270": "Vänster",
+  "lid.labelSizeHint": "0: så stor som varje fack tillåter. En storlek som inte får plats i ett fack blir mindre där.",
   "lid.labelRoom": "Fack {number}",
   "lid.labelsMeasuring": "Letar efter facken…",
   "lid.labelsNoRooms": "Den här kroppen har ingen öppning upptill att märka.",

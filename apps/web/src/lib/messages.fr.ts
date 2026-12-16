@@ -1128,6 +1128,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "lid.labelTurn.90": "La droite",
   "lid.labelTurn.180": "L'arrière",
   "lid.labelTurn.270": "La gauche",
+  "lid.labelSizeHint": "0 : aussi grand que chaque compartiment le permet. Une taille trop grande pour un compartiment y est réduite.",
   "lid.labelRoom": "Compartiment {number}",
   "lid.labelsMeasuring": "Recherche des compartiments…",
   "lid.labelsNoRooms": "Ce corps n'a pas d'ouverture en haut à étiqueter.",

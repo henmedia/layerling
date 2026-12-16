@@ -1126,6 +1126,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "lid.labelTurn.90": "Kanan",
   "lid.labelTurn.180": "Belakang",
   "lid.labelTurn.270": "Kiri",
+  "lid.labelSizeHint": "0: sebesar yang dibenarkan setiap petak. Saiz yang tidak muat dalam petak dikecilkan di situ.",
   "lid.labelRoom": "Kompartmen {number}",
   "lid.labelsMeasuring": "Sedang mencari kompartmen…",
   "lid.labelsNoRooms": "Badan ini tiada bukaan di bahagian atas untuk dilabel.",

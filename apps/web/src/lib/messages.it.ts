@@ -1208,6 +1208,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "lid.labelTurn.90": "Destra",
   "lid.labelTurn.180": "Dietro",
   "lid.labelTurn.270": "Sinistra",
+  "lid.labelSizeHint": "0: grande quanto consente ogni scomparto. Una dimensione che non entra in uno scomparto lì viene ridotta.",
   "lid.labelRoom": "Scomparto {number}",
   "lid.labelsMeasuring": "Ricerca degli scomparti…",
   "lid.labelsNoRooms": "Questo corpo non ha un'apertura in alto da etichettare.",

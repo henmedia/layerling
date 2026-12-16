@@ -1218,6 +1218,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "lid.labelTurn.90": "La derecha",
   "lid.labelTurn.180": "Detrás",
   "lid.labelTurn.270": "La izquierda",
+  "lid.labelSizeHint": "0: tan grande como permita cada compartimento. Un tamaño que no cabe en un compartimento se reduce ahí.",
   "lid.labelRoom": "Compartimento {number}",
   "lid.labelsMeasuring": "Buscando los compartimentos…",
   "lid.labelsNoRooms": "Este cuerpo no tiene abertura arriba que rotular.",

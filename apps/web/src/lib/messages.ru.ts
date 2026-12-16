@@ -1176,6 +1176,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.labelTurn.90": "Справа",
   "lid.labelTurn.180": "Сзади",
   "lid.labelTurn.270": "Слева",
+  "lid.labelSizeHint": "0: настолько крупно, насколько позволяет каждый отсек. Размер, который не помещается в отсек, там уменьшается.",
   "lid.labelRoom": "Отделение {number}",
   "lid.labelsMeasuring": "Поиск отделений…",
   "lid.labelsNoRooms": "У этого тела нет отверстия сверху для надписей.",

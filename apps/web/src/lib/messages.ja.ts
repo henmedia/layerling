@@ -1134,6 +1134,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "lid.labelTurn.90": "右",
   "lid.labelTurn.180": "奥",
   "lid.labelTurn.270": "左",
+  "lid.labelSizeHint": "0：各仕切りに入る最大の大きさ。仕切りに収まらない大きさは、そこで小さくなります。",
   "lid.labelRoom": "区画 {number}",
   "lid.labelsMeasuring": "区画をさがしています…",
   "lid.labelsNoRooms": "このボディにはラベルを付ける上の開き口がありません。",

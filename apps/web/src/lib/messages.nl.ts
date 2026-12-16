@@ -1137,6 +1137,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "lid.labelTurn.90": "Rechts",
   "lid.labelTurn.180": "Achter",
   "lid.labelTurn.270": "Links",
+  "lid.labelSizeHint": "0: zo groot als elk vak toelaat. Een grootte die niet in een vak past, wordt daar kleiner.",
   "lid.labelRoom": "Vak {number}",
   "lid.labelsMeasuring": "De vakken worden gezocht…",
   "lid.labelsNoRooms": "Dit lichaam heeft bovenaan geen opening om te beschriften.",

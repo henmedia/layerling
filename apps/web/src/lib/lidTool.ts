@@ -17,7 +17,9 @@ import { roundSideCount } from "@/lib/roundSideCount";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { screwBossSize } from "@/lib/screwBoss";
 import { screwHoleFields } from "@/lib/screwHoleSizes";
-import { canonicalizeShape, isNonSolidShape, shapeHasShapeDeform, shapeWidth, shellRebuildEntry, shellSizingBody } from "@/lib/workplaneShapes";
+import { canonicalizeShape, isNonSolidShape, shapeDepth, shapeHasShapeDeform, shapeWidth, shellRebuildEntry, shellSizingBody } from "@/lib/workplaneShapes";
+import { textLetterSize, textLetterSizePatch } from "@/lib/nameTag";
+import { MAX_TEXT_SPACING, MIN_TEXT_SPACING } from "@/lib/textGeometry";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -294,6 +296,13 @@ export type LidOptions = {
    * compartment's depth for its length and its width for its height.
    */
   labelTurn: LidLabelTurn;
+  /**
+   * How tall the labels' capitals stand, in mm, 1 to 30; 0 (the default) for as large as each compartment allows, as
+   * before. A size too large for a compartment is made as small as fits it there.
+   */
+  labelSize: number;
+  /** Room between the labels' letters on top of the font's own, in per cent of the letter size, -50 to 300 (the text shape's spacing). */
+  labelSpacing: number;
   /** The labels, one for each compartment in `lidRooms` order (rows from the back, each from the left); empty for none. */
   labels: string[];
   /**
@@ -351,6 +360,9 @@ export const LID_LABEL_SIDES: readonly LidLabelSide[] = ["none", "outside", "ins
 /** Which way a lid's labels read (see `LidOptions.labelTurn`). */
 export type LidLabelTurn = 0 | 90 | 180 | 270;
 export const LID_LABEL_TURNS: readonly LidLabelTurn[] = [0, 90, 180, 270];
+/** The least and the most a lid's labels' capitals stand tall where their size is set, in mm (0 is automatic). */
+export const MIN_LID_LABEL_SIZE = 1;
+export const MAX_LID_LABEL_SIZE = 30;
 export const MAX_LID_LABELS = 64;
 export const MAX_LID_LABEL_LENGTH = 24;
 /** How deep a label is cut into the plate, in mm, and how much of the plate it leaves at least. */
@@ -411,7 +423,7 @@ export const LID_DEFAULTS: LidOptions = {
   flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, slideSide: "front", slideFrame: 0,
   latches: 0, latchBack: false, latchSides: 0, latchWidth: DEFAULT_LID_LATCH_WIDTH, latchGrip: DEFAULT_LID_LATCH_GRIP, latchInPlace: false,
   latchStyle: "clip", turnLength: DEFAULT_LID_TURN_LENGTH, hookLength: DEFAULT_LID_HOOK_LENGTH, drawClamp: DEFAULT_LID_DRAW_CLAMP, snapUndercut: DEFAULT_LID_SNAP_UNDERCUT, boltDiameter: 6, boltPlay: 0.3, boltTravel: 4, sliderWidth: 22, sliderPlay: 0.3, latchLabel: "OPEN", stackTop: false, leaveOpenings: true,
-  labelSide: "none", labelTurn: 0, labels: [], centreOnPlate: true, split: "none", splitCounts: [],
+  labelSide: "none", labelTurn: 0, labelSize: 0, labelSpacing: 0, labels: [], centreOnPlate: true, split: "none", splitCounts: [],
 };
 /**
  * What a lid starts from with this printer's play (printerPlay.ts): the gap per side and the hinge pin's play take it,
@@ -1161,6 +1173,11 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   // Any angle goes to the nearest quarter turn, a negative one counted the other way round: -90 is 270.
   const labelTurn = finiteNumber(value?.labelTurn);
   if (labelTurn !== null) result.labelTurn = ((((Math.round(labelTurn / 90) * 90) % 360) + 360) % 360) as LidLabelTurn;
+  // Nothing, or less than nothing, is the automatic size; a size is in tenths of a millimetre within its limits.
+  const labelSize = finiteNumber(value?.labelSize);
+  if (labelSize !== null) result.labelSize = labelSize <= 0 ? 0 : clamp(Math.round(labelSize * 10) / 10, MIN_LID_LABEL_SIZE, MAX_LID_LABEL_SIZE);
+  const labelSpacing = finiteNumber(value?.labelSpacing);
+  if (labelSpacing !== null) result.labelSpacing = clamp(Math.round(labelSpacing * 10) / 10, MIN_TEXT_SPACING, MAX_TEXT_SPACING);
   // Never the defaults' own list: one for each compartment, the empty ones at the end left out.
   const labels = (Array.isArray(value?.labels) ? value.labels : result.labels).slice(0, MAX_LID_LABELS)
     .map((label) => (typeof label === "string" || typeof label === "number" ? String(label).replace(/\s+/g, " ").trim().slice(0, MAX_LID_LABEL_LENGTH).trim() : ""));
@@ -4031,9 +4048,11 @@ export type LidLatch = {
  * deep it is cut, and whether that face looks up as the lid lies (`up`) or lies on the plate, where the text is cut
  * mirrored front to back so it reads right once the lid is turned over. `turn`: how far the lid lies turned about the up
  * axis, in degrees (a box standing turned). `spin`: how far the label itself is turned on the lid as it lies, before
- * that, anticlockwise seen from above (`labelTurn`, the other way round in a face that lies on the plate).
+ * that, anticlockwise seen from above (`labelTurn`, the other way round in a face that lies on the plate). `size`: how
+ * tall its capitals are asked to stand, in mm (`labelSize`; none for as large as the room allows); `spacing`: the room
+ * between its letters, in per cent of their size (`labelSpacing`).
  */
-export type LidLabel = { index: number; text: string; point: [number, number, number]; width: number; height: number; depth: number; up: boolean; turn?: number; spin?: number };
+export type LidLabel = { index: number; text: string; point: [number, number, number]; width: number; height: number; depth: number; up: boolean; turn?: number; spin?: number; size?: number; spacing?: number };
 
 export type LidResult = { lid: ManifoldSolid; lids?: number; labels?: LidLabel[]; rooms?: [number, number][]; leaning?: boolean; openings?: number; magnets?: LidMagnets; cornerScrews?: LidCornerScrews; hinge?: LidHinge; latch?: LidLatch; clickBumps?: LidClickBumps; handle?: LidHandleResult; screw?: LidScrew; bayonet?: LidBayonet; slide?: LidSlide; tether?: LidTether; flipTop?: LidFlipTop } | { error: LidError };
 
@@ -6135,7 +6154,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         const faceUp = stackTop || !outside;
         // Turned as read in the face it is cut into: in one that lies on the plate, seen from below, the other way round.
         const spin = options.labelTurn ? (faceUp ? options.labelTurn : 360 - options.labelTurn) : 0;
-        labels.push({ index, text, point: [up[0], up[2], -up[1]], width: Math.max(0, room.width - 2 * inset), height: Math.max(0, room.depth - 2 * inset), depth: cut, up: faceUp, ...(spin ? { spin } : {}) });
+        labels.push({ index, text, point: [up[0], up[2], -up[1]], width: Math.max(0, room.width - 2 * inset), height: Math.max(0, room.depth - 2 * inset), depth: cut, up: faceUp, ...(spin ? { spin } : {}), ...(options.labelSize ? { size: options.labelSize } : {}), ...(options.labelSpacing ? { spacing: options.labelSpacing } : {}) });
       });
     }
     const lid = placed.transform(UP_TO_SCENE);
@@ -6727,7 +6746,9 @@ export async function lidTopForShapes(targets: readonly WorkplaneShape[]): Promi
  * can. A label in the face that lies on the plate is mirrored front to back, so it reads right once the lid is turned
  * over; one on a lid that lies turned (a box standing turned) is turned with it, and one turned to read from another side
  * (`spin`) by that as well. The letters are as high as half the compartment's depth and its width allow, between 2 and
- * 12 mm; for a label turned across, half its width and its depth.
+ * 12 mm; for a label turned across, half its width and its depth. A label with a `size` has capitals that tall, its box
+ * measured from its own letters, or as tall as fit the room where that is less; `spacing` moves its letters apart, and
+ * without a `size` they stay as tall as they are without it, where the longer line still fits.
  */
 export function lidLabelHoles(lidId: string, labels: readonly LidLabel[], asset: Parameters<typeof makeShapeFromAsset>[0]): WorkplaneShape[] {
   return labels.map((spot) => {
@@ -6738,10 +6759,19 @@ export function lidLabelHoles(lidId: string, labels: readonly LidLabel[], asset:
     const height = Math.max(2, Math.min(12, room * 0.5, length / (0.75 * letters)));
     const rotation = ((spot.turn ?? 0) + spin) % 360;
     const text = makeShapeFromAsset(asset, { x: spot.point[0], z: spot.point[2], elevation: spot.up ? spot.point[1] - spot.depth : spot.point[1] - 0.1 });
-    return canonicalizeShape({
+    const plain = canonicalizeShape({
       ...text, id: createLocalId(`${lidId}-label-${spot.index}`), text: spot.text, width: letters * height * 0.75, depth: height, height: spot.depth + 0.1, hole: true,
       ...(spot.up ? {} : { mirrorZ: true }), ...(rotation ? { rotation } : {}), name: spot.text,
     });
+    if (!spot.size && !spot.spacing) return plain;
+    // The size asked for, the box laid round the letters at that size; spacing alone keeps the letters as tall as they
+    // are without it, and the line gets longer. Either way smaller where the room is not that large.
+    const hole = spot.spacing ? canonicalizeShape({ ...plain, textSpacing: spot.spacing }) : plain;
+    const want = spot.size ?? textLetterSize(plain);
+    const sized = (size: number) => canonicalizeShape({ ...hole, ...textLetterSizePatch(hole, size) });
+    const asked = sized(want);
+    const fit = Math.min(1, length / Math.max(1e-6, shapeWidth(asked)), room / Math.max(1e-6, shapeDepth(asked)));
+    return fit < 1 ? sized(want * fit) : asked;
   });
 }
 

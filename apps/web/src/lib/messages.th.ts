@@ -1126,6 +1126,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "lid.labelTurn.90": "ด้านขวา",
   "lid.labelTurn.180": "ด้านหลัง",
   "lid.labelTurn.270": "ด้านซ้าย",
+  "lid.labelSizeHint": "0: ใหญ่เท่าที่แต่ละช่องรับได้ ขนาดที่ใส่ในช่องไม่ได้จะถูกลดลงในช่องนั้น",
   "lid.labelRoom": "ช่อง {number}",
   "lid.labelsMeasuring": "กำลังหาช่อง…",
   "lid.labelsNoRooms": "ชิ้นงานนี้ไม่มีช่องเปิดด้านบนให้ใส่ป้าย",

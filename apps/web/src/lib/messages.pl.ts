@@ -1128,6 +1128,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.labelTurn.90": "Z prawej",
   "lid.labelTurn.180": "Z tyłu",
   "lid.labelTurn.270": "Z lewej",
+  "lid.labelSizeHint": "0: tak duże, jak pozwala każda przegródka. Rozmiar, który nie mieści się w przegródce, jest tam zmniejszany.",
   "lid.labelRoom": "Przegródka {number}",
   "lid.labelsMeasuring": "Szukanie przegródek…",
   "lid.labelsNoRooms": "Ta bryła nie ma u góry otworu do opisania.",

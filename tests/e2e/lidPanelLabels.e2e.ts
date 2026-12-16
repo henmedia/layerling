@@ -107,6 +107,22 @@ describe("the lid's panel with labels for the compartments", () => {
     expect(find(mount({ labelSide: "none" }, TWO).panel, "lid-label-turn")).toBeNull();
   });
 
+  it("takes a letter size and a letter spacing for the labels, once a side is picked", () => {
+    const { panel, changes } = mount({ labelSide: "outside", labels: ["A", "B"], labelSize: 6, labelSpacing: 20 }, TWO);
+    const labels = find(panel, "lid-labels")!;
+    expect(labels.textContent).toContain("Letter size");
+    expect(labels.textContent).toContain("Letter spacing (%)");
+    expect(labels.textContent).toContain("0: as large as each compartment allows");
+    const sliders = [...labels.querySelectorAll<HTMLInputElement>('input[type="range"]')];
+    expect(sliders.map((slider) => [Number(slider.min), Number(slider.max), Number(slider.value)])).toEqual([[0, 30, 6], [-50, 300, 20]]);
+    act(() => type(sliders[0], "8"));
+    expect(changes.at(-1)).toEqual({ labelSize: 8 });
+    act(() => type(sliders[1], "40"));
+    expect(changes.at(-1)).toEqual({ labelSpacing: 40 });
+    act(() => root?.unmount());
+    expect(find(mount({ labelSide: "none" }, TWO).panel, "lid-labels")!.querySelector('input[type="range"]')).toBeNull();
+  });
+
   it("says that it is looking for the compartments, and when the body has none", () => {
     const measuring = mount({ labelSide: "outside" }, undefined);
     // Without the property the panel takes it that there is nothing to measure.

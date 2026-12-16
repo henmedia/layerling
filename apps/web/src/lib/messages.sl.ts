@@ -996,6 +996,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.labelTurn.90": "Z desne",
   "lid.labelTurn.180": "Zadaj",
   "lid.labelTurn.270": "Z leve",
+  "lid.labelSizeHint": "0: tako veliko, kot dopušča vsak predal. Velikost, ki ne gre v predal, se tam zmanjša.",
   "lid.labelRoom": "Predal {number}",
   "lid.labelsMeasuring": "Iščem predale…",
   "lid.labelsNoRooms": "To telo zgoraj nima odprtine za napise.",

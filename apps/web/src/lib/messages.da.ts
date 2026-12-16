@@ -387,6 +387,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "lid.labelTurn.90": "Højre",
   "lid.labelTurn.180": "Bagsiden",
   "lid.labelTurn.270": "Venstre",
+  "lid.labelSizeHint": "0: så stor, som hvert rum tillader. En størrelse, der ikke passer i et rum, bliver mindre dér.",
   "lid.labelRoom": "Rum {number}",
   "lid.labelsMeasuring": "Finder rummene…",
   "lid.labelsNoRooms": "Denne krop har ingen åbning foroven at sætte tekst på.",

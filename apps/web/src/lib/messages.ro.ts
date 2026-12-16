@@ -1144,6 +1144,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.labelTurn.90": "Dreapta",
   "lid.labelTurn.180": "Spate",
   "lid.labelTurn.270": "Stânga",
+  "lid.labelSizeHint": "0: cât de mare permite fiecare compartiment. O mărime care nu încape într-un compartiment este micșorată acolo.",
   "lid.labelRoom": "Compartimentul {number}",
   "lid.labelsMeasuring": "Se caută compartimentele…",
   "lid.labelsNoRooms": "Acest corp nu are sus o deschidere de etichetat.",

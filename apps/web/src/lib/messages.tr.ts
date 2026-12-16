@@ -1126,6 +1126,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "lid.labelTurn.90": "Sağdan",
   "lid.labelTurn.180": "Arkadan",
   "lid.labelTurn.270": "Soldan",
+  "lid.labelSizeHint": "0: her bölmenin izin verdiği kadar büyük. Bir bölmeye sığmayan boyut orada küçültülür.",
   "lid.labelRoom": "Bölme {number}",
   "lid.labelsMeasuring": "Bölmeler aranıyor…",
   "lid.labelsNoRooms": "Bu gövdenin üstünde etiketlenecek bir açıklık yok.",

@@ -1126,6 +1126,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "lid.labelTurn.90": "Høyre",
   "lid.labelTurn.180": "Baksiden",
   "lid.labelTurn.270": "Venstre",
+  "lid.labelSizeHint": "0: så stor som hvert rom tillater. En størrelse som ikke passer i et rom, blir mindre der.",
   "lid.labelRoom": "Rom {number}",
   "lid.labelsMeasuring": "Leter etter rommene…",
   "lid.labelsNoRooms": "Dette legemet har ingen åpning i toppen å merke.",

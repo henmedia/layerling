@@ -1126,6 +1126,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "lid.labelTurn.90": "오른쪽",
   "lid.labelTurn.180": "뒤쪽",
   "lid.labelTurn.270": "왼쪽",
+  "lid.labelSizeHint": "0: 각 칸이 허용하는 만큼 크게. 칸에 맞지 않는 크기는 그 칸에서 작아집니다.",
   "lid.labelRoom": "칸 {number}",
   "lid.labelsMeasuring": "칸을 찾는 중…",
   "lid.labelsNoRooms": "이 바디에는 라벨을 붙일 위쪽 열린 공간이 없습니다.",
