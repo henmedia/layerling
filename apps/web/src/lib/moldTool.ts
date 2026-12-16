@@ -1801,11 +1801,12 @@ function coreMold(
     const normal: [number, number, number] = across === 0 ? [1, 0, 0] : [0, 1, 0];
     let near = k(sleeve.trimByPlane([-normal[0], -normal[1], 0], -middle));
     let far = k(sleeve.trimByPlane(normal, middle));
-    if (options.keys) {
+    const skr = Math.min(options.keySize / 2, (plate - z0) / 2 - KEY_SKIN - options.keyFit, (hi[across] - lo[across]) / 2 - KEY_SKIN - options.keyFit * Math.SQRT2 - 0.01);
+    if (options.keys && skr >= 1.5) {
       const other = 1 - across;
-      const spots = [lo[other] + m / 2, hi[other] - m / 2].flatMap((at) => seamKeyHeights(z0, plate, kr).map((z) => [at, z]));
-      near = k(near.add(unionOf(runtime, created, spots.map(([at, z]) => level(runtime, created, across, middle - 0.01, kr + 0.01, at, z, kr, 0)))));
-      far = k(far.subtract(unionOf(runtime, created, spots.map(([at, z]) => level(runtime, created, across, middle - 0.01, kr + options.keyFit * Math.SQRT2 + 0.01, at, z, kr + options.keyFit, 0)))));
+      const spots = [lo[other] + m / 2, hi[other] - m / 2].flatMap((at) => seamKeyHeights(z0, plate, skr).map((z) => [at, z]));
+      near = k(near.add(unionOf(runtime, created, spots.map(([at, z]) => level(runtime, created, across, middle - 0.01, skr + 0.01, at, z, skr, 0)))));
+      far = k(far.subtract(unionOf(runtime, created, spots.map(([at, z]) => level(runtime, created, across, middle - 0.01, skr + options.keyFit * Math.SQRT2 + 0.01, at, z, skr + options.keyFit, 0)))));
       keys += spots.length;
     }
     parts.push({ role: "sleeveHalf", solid: near, number: 1 }, { role: "sleeveHalf", solid: far, number: 2 });
