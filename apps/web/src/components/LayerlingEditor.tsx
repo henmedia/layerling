@@ -27407,6 +27407,7 @@ export function LayerlingEditor({
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       const key = pressedKey(event);
       const shortcut = event.ctrlKey || event.metaKey;
 

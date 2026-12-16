@@ -11067,6 +11067,7 @@ export function WorkplaneViewport({
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       // An open dialog holds the keys: the view behind it is not turned and nothing in it is moved. Nor behind the start
       // page, where the editor waits mounted (Antigravity, round 20).
       if (editorKeysHeld()) return;
@@ -11339,6 +11340,7 @@ export function WorkplaneViewport({
                             setSectionOffsetDraft(null);
                           }}
                           onKeyDown={(e) => {
+                            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
                             if (e.key === "Enter") e.currentTarget.blur();
                             if (e.key === "Escape") {
                               e.preventDefault();

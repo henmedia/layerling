@@ -268,6 +268,7 @@ export function EdgeModifierSlider({
               commitDraft();
             }}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing || event.keyCode === 229) return;
               if (event.key === "Enter") {
                 event.preventDefault();
                 event.stopPropagation();

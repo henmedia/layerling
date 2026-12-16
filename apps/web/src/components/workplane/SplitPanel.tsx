@@ -208,6 +208,7 @@ function SplitFaceOffsetField({ value, unit, accuracy, step, disabled, onCommit 
           }}
           onBlur={commit}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
             if (event.key === "Enter") {
               event.preventDefault();
               event.stopPropagation();
@@ -532,6 +533,7 @@ export function SplitPanel({
               }}
               onBlur={commitPositionDraft}
               onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                 if (event.key === "Enter") {
                   event.preventDefault();
                   event.stopPropagation();

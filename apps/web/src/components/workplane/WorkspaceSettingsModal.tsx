@@ -1475,6 +1475,7 @@ export function WorkspaceSettingsModal({
                         onChange={(event) => setCustomBooleanLimitDraft(event.currentTarget.value)}
                         onBlur={(event) => setCustomBooleanLimit(event.currentTarget.value)}
                         onKeyDown={(event) => {
+                          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                           if (event.key === "Enter") event.currentTarget.blur();
                         }}
                       />
@@ -1808,6 +1809,7 @@ export function WorkspaceSettingsModal({
                         }}
                         onBlur={(event) => setDimension("width", event.currentTarget.value)}
                         onKeyDown={(event) => {
+                          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                           if (event.key === "Enter") event.currentTarget.blur();
                         }}
                       />
@@ -1825,6 +1827,7 @@ export function WorkspaceSettingsModal({
                         }}
                         onBlur={(event) => setDimension("depth", event.currentTarget.value)}
                         onKeyDown={(event) => {
+                          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                           if (event.key === "Enter") event.currentTarget.blur();
                         }}
                       />
@@ -1872,6 +1875,7 @@ export function WorkspaceSettingsModal({
                           onChange={(event) => setGridBlockSizeDraft(event.currentTarget.value)}
                           onBlur={(event) => setGridBlockSize(event.currentTarget.value)}
                           onKeyDown={(event) => {
+                            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                             if (event.key === "Enter") event.currentTarget.blur();
                           }}
                         />
@@ -2028,6 +2032,7 @@ export function WorkspaceSettingsModal({
                         placeholder={t("workspace.appLimits")}
                         onBlur={(event) => setShapeLimit(event.currentTarget.value)}
                         onKeyDown={(event) => {
+                          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                           if (event.key === "Enter") event.currentTarget.blur();
                         }}
                       />
@@ -2087,6 +2092,7 @@ export function WorkspaceSettingsModal({
                           onChange={(event) => setCustomHistoryDraft(event.currentTarget.value)}
                           onBlur={(event) => setCustomHistoryLimit(event.currentTarget.value)}
                           onKeyDown={(event) => {
+                            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                             if (event.key === "Enter") event.currentTarget.blur();
                           }}
                         />

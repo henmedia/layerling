@@ -385,6 +385,7 @@ export function MeshSimplifyPanel({
     setPercentDraft(null);
   };
   const blurOnEnter = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "Enter") event.currentTarget.blur();
     // Escape belongs to the field while one is being typed into; marked, so the panel's listener on the document leaves it.
     // It puts the value back and leaves the field, so the next Escape closes the panel and keys reach the view again.

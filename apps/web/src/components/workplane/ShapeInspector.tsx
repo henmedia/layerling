@@ -3,6 +3,7 @@
 import { SOLID_COLORS } from "@/lib/solidColors";
 import { displayY, displayYTurn, insideZ, insideZTurn } from "@/lib/displayAxes";
 import { capturePointer } from "@/lib/pointerCapture";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
@@ -10322,10 +10323,13 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
       onChange={(event) => setDraft(event.currentTarget.value)}
       onBlur={commit}
       onKeyDown={(event) => {
+        if (event.nativeEvent.isComposing || event.keyCode === 229) return;
         if (event.key === "Enter") {
           event.currentTarget.blur();
         } else if (event.key === "Escape") {
           event.preventDefault();
+          event.stopPropagation();
+          markEscapeHandled(event.nativeEvent);
           editingTargetRef.current = null;
           cancelledRef.current = true;
           openedWithRef.current = null;
@@ -14717,6 +14721,7 @@ export function RangeProperty({
               commitDraft();
             }}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing || event.keyCode === 229) return;
               if (event.key === "Enter") {
                 // Leaving the field hands the value on. With Shift held, a size takes the other two along (#1872);
                 // with Alt held, it grows round its middle in all three directions (Discussion #2000).
@@ -14728,6 +14733,8 @@ export function RangeProperty({
                 // Escape leaves the field with its value as it was: it stayed in the field, still taking keys, which changed
                 // the hidden draft and were handed on when it was left later (Antigravity, round 21).
                 event.preventDefault();
+                event.stopPropagation();
+                markEscapeHandled(event.nativeEvent);
                 editingTargetRef.current = null;
                 cancelledRef.current = true;
                 setDraft(openingDraft());
