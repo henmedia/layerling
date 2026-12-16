@@ -2866,7 +2866,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "openGridConnector", "tClip", "tClipSeat", "joiner", "edgeJoiner"].includes(definition.skadisPart as string)) {
       throw new Error(`${label}.skadisPart must be hook, bin, cup, board, label, rail, railPeg, openGrid, openGridSnap, openGridConnector, tClip, tClipSeat, joiner or edgeJoiner`);
     }
-    for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisScrewSpacing", "tClipSeatWall", "skadisScrewSize"] as const) {
+    for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed", "skadisScrewSpacing", "tClipSeatWall", "skadisScrewSize", "skadisDividersX", "skadisDividersZ", "skadisDividerThickness", "skadisDividerHeight"] as const) {
       if (definition[key] === undefined) continue;
       const value = finiteNumber(definition[key], `${label}.${key}`);
       if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
@@ -2878,7 +2878,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
     if (definition.skadisScrewHoles !== undefined && typeof definition.skadisScrewHoles !== "boolean") throw new Error(`${label}.skadisScrewHoles must be true or false`);
     // The label holder and the grip notches: a design saved before them has none, off as it was.
-    for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight"] as const) {
+    for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert"] as const) {
       if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
     }
   }

@@ -105,6 +105,14 @@ export const MAX_SKADIS_SCREW_SPACING = 1000;
 /** The smallest and the largest wood screw the Nordic Board's screw holes are made for, its thread's diameter in mm (Discussion #2674). */
 export const MIN_SKADIS_SCREW_SIZE = 3;
 export const MAX_SKADIS_SCREW_SIZE = 6;
+/**
+ * The Nordic Box's dividers (Discussion #2751): at most this many each way, as the Hollow tool's; how thick they are, in
+ * mm; and the least height they stand over the floor.
+ */
+export const MAX_SKADIS_DIVIDERS = 8;
+export const MIN_SKADIS_DIVIDER_THICKNESS = 0.8;
+export const MAX_SKADIS_DIVIDER_THICKNESS = 5;
+export const MIN_SKADIS_DIVIDER_HEIGHT = 3;
 /** The Skadis board's slot is this wide, in mm. */
 export const SKADIS_SLOT_WIDTH = 5;
 /** How tall the hook's tab through the slot is, how thick the lip behind it, and the room left between the top of the plate and the top of the hooks. */
