@@ -701,7 +701,7 @@ export function SplitPanel({
             workspace={workspace}
             length
             disabled={busy}
-            onChange={(value) => onStretchPeriodChange(value > 0 && value < PATTERN_PERIOD_MIN ? (stretchPeriod >= PATTERN_PERIOD_MIN ? 0 : PATTERN_PERIOD_MIN) : value)}
+            onChange={(value) => onStretchPeriodChange(value > 0 && value < PATTERN_PERIOD_MIN ? (stretchPeriod === PATTERN_PERIOD_MIN ? 0 : PATTERN_PERIOD_MIN) : value)}
           />
         ) : null}
         <p className="split-panel-help">{t(stretchFill === "pattern" ? "split.fillPatternHelp" : stretchFill === "replace" ? "split.fillReplaceHelp" : "split.stretchHelp")}</p>
@@ -761,7 +761,8 @@ export function SplitPanel({
             workspace={workspace}
             length
             disabled={busy}
-            onChange={(value) => onConnectorsChange({ lipWidth: value > 0 && value < MIN_LIP_WIDTH ? (connectors.lipWidth >= MIN_LIP_WIDTH ? 0 : MIN_LIP_WIDTH) : value })}
+            // One step below the least width is automatic (0); a width typed too small is the least one.
+            onChange={(value) => onConnectorsChange({ lipWidth: value > 0 && value < MIN_LIP_WIDTH ? (connectors.lipWidth === MIN_LIP_WIDTH ? 0 : MIN_LIP_WIDTH) : value })}
           />
           {connectors.lipWidth === 0 ? <span className="shell-openings-summary">{t("split.lipWidthAuto")}</span> : null}
         </>) : connectors.kind === "dovetail" ? (<>
