@@ -61,6 +61,9 @@ describe("project thumbnails", () => {
       expect(picturedBoxes([box(5000)])).toEqual([0]);
       // Two small parts in opposite corners of a plate.
       expect(picturedBoxes([box(-170, 5), box(170, 5)])).toEqual([0, 1]);
+      // Small parts on the first and the last of five plates, the ones between still empty, and two brackets 0.6 m apart.
+      expect(picturedBoxes([box(0, 15), box(1080, 15)])).toEqual([0, 1]);
+      expect(picturedBoxes([box(0, 30), box(600, 30)])).toEqual([0, 1]);
       // A row of build plates.
       const row = Array.from({ length: 20 }, (_, index) => box(index * 300));
       expect(picturedBoxes(row)).toHaveLength(20);

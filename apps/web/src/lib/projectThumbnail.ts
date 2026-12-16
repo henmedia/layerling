@@ -34,7 +34,7 @@ export function viewCanBePictured(clientWidth: number, clientHeight: number, buf
 }
 
 /**
- * Whether a finished picture is nothing but black. No background of the view is pure black: such a picture comes from a
+ * Whether a finished picture is nothing but black. Unless the user chose a black background, such a picture comes from a
  * graphics card that drew nothing (memory tight, the context about to be lost), copied onto an opaque canvas
  * (Discussion #2622). The card keeps the picture it had instead.
  */
@@ -47,8 +47,8 @@ export function pictureIsBlack(pixels: ArrayLike<number>) {
 
 export type PicturedBox = { min: readonly [number, number, number]; max: readonly [number, number, number] };
 
-/** Bodies with less empty space than this between them belong together, whatever the size of the design (mm). */
-export const PICTURE_STRAY_GAP = 500;
+/** Bodies with less empty space than this between them belong together (mm), as do parts on plates with empty ones between. */
+export const PICTURE_STRAY_GAP = 1500;
 /** Strays are only left out when the rest would be smaller than this share of the picture with them in it. */
 export const PICTURE_STRAY_SHARE = 0.1;
 

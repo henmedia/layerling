@@ -913,7 +913,7 @@ function canvasPngDataUrl(canvas: HTMLCanvasElement) {
 }
 
 /** The small picture of the view, or nothing when the graphics card left it black (Discussion #2622). */
-function thumbnailPngDataUrl(source: HTMLCanvasElement) {
+function thumbnailPngDataUrl(source: HTMLCanvasElement, blackBackground = false) {
   const dimensions = projectThumbnailDimensions(source.width, source.height);
   const thumbnail = document.createElement("canvas");
   thumbnail.width = dimensions.width;
@@ -921,7 +921,7 @@ function thumbnailPngDataUrl(source: HTMLCanvasElement) {
   const context = thumbnail.getContext("2d", { alpha: false });
   if (!context) return Promise.resolve("");
   context.drawImage(source, 0, 0, dimensions.width, dimensions.height);
-  if (pictureIsBlack(context.getImageData(0, 0, dimensions.width, dimensions.height).data)) return Promise.resolve("");
+  if (!blackBackground && pictureIsBlack(context.getImageData(0, 0, dimensions.width, dimensions.height).data)) return Promise.resolve("");
   return canvasPngDataUrl(thumbnail);
 }
 
@@ -4578,53 +4578,58 @@ export function WorkplaneViewport({
       const only = onlyIds?.length ? new Set(onlyIds) : null;
       // A tag shown from its Back is in the picture as it is.
       const turned = tagsShownTurnedNow();
-      if (turned.length) turnTagsShown(state, []);
       const leftOut: THREE.Object3D[] = [];
-      if (only) {
-        state.shapeRecords.forEach((record, id) => {
-          if (only.has(id) || !record.object.visible) return;
-          record.object.visible = false;
-          leftOut.push(record.object);
-        });
-      }
-      // A part far off on its own does not shrink the design to a speck; chosen objects are all shown.
-      const bounds = only
-        ? selectionBounds(state, [...state.shapeRecords.keys()].filter((id) => state.shapeRecords.get(id)?.object.visible))
-        : pictureBounds(state);
-      const saved = bounds
-        ? { position: state.camera.position.clone(), target: state.controls.target.clone(), up: state.camera.up.clone(), zoom: state.camera.zoom, reach: state.focusReach, turn: state.cameraTurn }
-        : null;
-      if (bounds) {
-        frameBounds(state, bounds);
-        fitCameraDepthRange(state.camera, state.controls.target);
-      }
-      state.camera.updateMatrixWorld();
-      renderFrame(state);
-      const picture = thumbnailPngDataUrl(state.renderer.domElement);
-      if (turned.length) turnTagsShown(state, turned);
-      leftOut.forEach((object) => { object.visible = true; });
-      if (leftOut.length) state.needsRender = true;
-      if (saved) {
-        state.camera.position.copy(saved.position);
-        state.controls.target.copy(saved.target);
-        state.camera.up.copy(saved.up);
-        state.camera.zoom = saved.zoom;
-        state.focusReach = saved.reach;
-        state.cameraTurn = saved.turn;
-        state.camera.lookAt(saved.target);
-        state.camera.updateProjectionMatrix();
-        fitCameraDepthRange(state.camera, state.controls.target);
+      const saved = { position: state.camera.position.clone(), target: state.controls.target.clone(), up: state.camera.up.clone(), zoom: state.camera.zoom, reach: state.focusReach, turn: state.cameraTurn };
+      let framed = false;
+      // Whatever fails while the graphics card is in trouble, the view goes back to how it was. Nothing is waited for in
+      // here: the view is put back before the browser draws again.
+      try {
+        if (turned.length) turnTagsShown(state, []);
+        if (only) {
+          state.shapeRecords.forEach((record, id) => {
+            if (only.has(id) || !record.object.visible) return;
+            record.object.visible = false;
+            leftOut.push(record.object);
+          });
+        }
+        // A part far off on its own does not shrink the design to a speck; chosen objects are all shown.
+        const bounds = only
+          ? selectionBounds(state, [...state.shapeRecords.keys()].filter((id) => state.shapeRecords.get(id)?.object.visible))
+          : pictureBounds(state);
+        if (bounds) {
+          framed = true;
+          frameBounds(state, bounds);
+          fitCameraDepthRange(state.camera, state.controls.target);
+        }
         state.camera.updateMatrixWorld();
-        state.needsRender = true;
+        renderFrame(state);
+        const background = state.scene.background;
+        return thumbnailPngDataUrl(state.renderer.domElement, background instanceof THREE.Color && background.getHex() === 0);
+      } finally {
+        leftOut.forEach((object) => { object.visible = true; });
+        if (leftOut.length) state.needsRender = true;
+        if (framed) {
+          state.camera.position.copy(saved.position);
+          state.controls.target.copy(saved.target);
+          state.camera.up.copy(saved.up);
+          state.camera.zoom = saved.zoom;
+          state.focusReach = saved.reach;
+          state.cameraTurn = saved.turn;
+          state.camera.lookAt(saved.target);
+          state.camera.updateProjectionMatrix();
+          fitCameraDepthRange(state.camera, state.controls.target);
+          state.camera.updateMatrixWorld();
+          state.needsRender = true;
+        }
+        if (turned.length) turnTagsShown(state, turned);
       }
-      return picture;
     };
-    // A picture that came out black is taken once more a moment later; without one the card keeps what it had.
+    // A picture that came out black or failed is taken once more a moment later; without one the card keeps what it had.
     window.layerlingCaptureCanvasAsync = async (onlyIds) => {
-      const first = await takeDesignPicture(onlyIds);
+      const first = await takeDesignPicture(onlyIds).catch(() => "");
       if (first || first === null) return first ?? "";
       await new Promise((resolve) => window.setTimeout(resolve, 80));
-      return (await takeDesignPicture(onlyIds)) ?? "";
+      return (await takeDesignPicture(onlyIds).catch(() => "")) ?? "";
     };
     window.layerlingOrbitView = (azimuthDegrees, polarDegrees) => { state.cameraTurn = null; orbitViewBy(state, azimuthDegrees, polarDegrees); state.needsRender = true; };
     window.layerlingPanView = (rightFraction, upFraction) => { state.cameraTurn = null; panViewBy(state, rightFraction, upFraction); state.needsRender = true; };
