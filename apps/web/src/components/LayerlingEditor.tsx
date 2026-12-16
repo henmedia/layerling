@@ -8342,6 +8342,9 @@ export function LayerlingEditor({
       return;
     }
     lastProjectShapesSyncRef.current = incomingSerialized;
+    // What the parent hands over now is an echo too when it comes again: before the first change had reached the parent,
+    // any new render of it (a build plate added, a setting changed) brought the state from opening back and wiped that change.
+    lastProjectShapesEchoRef.current = incomingSerialized;
     if (projectSyncTimerRef.current !== null) {
       window.clearTimeout(projectSyncTimerRef.current);
       projectSyncTimerRef.current = null;
