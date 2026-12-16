@@ -420,6 +420,12 @@ L’avvolgimento trasforma il testo in una mesh: le sue impostazioni di testo sc
 
 Per saperne di più: [Avvolgere una forma attorno a un cilindro](chapter:shapes#avvolgere-una-forma-attorno-a-un-cilindro)
 
+### Non trovo più una parte. Dov’è?
+
+Probabilmente si trova molto lontano dal piano. Apri l’elenco degli oggetti ({{ui:editor.tool.showOutliner}} o [[Ctrl]]+[[Shift]]+[[O]]), fai clic sulla parte e premi [[F]]: la vista la raggiunge, per quanto sia lontana. Per riportarla sul piano, scrivi 0 in {{ui:prop.positionX}} e {{ui:prop.positionY}} sotto {{ui:inspector.position}} nelle sue impostazioni. Se l’occhio accanto al nome è barrato, la parte è solo nascosta; un clic sull’occhio la mostra di nuovo.
+
+Per saperne di più: [L’elenco degli oggetti](chapter:select-and-arrange#the-object-list)
+
 ## Stampa ed esportazione
 
 ### STL, 3MF, OBJ o STEP: quale scelgo?

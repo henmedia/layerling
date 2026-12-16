@@ -420,6 +420,12 @@ L’enroulement fige le texte en un maillage : ses réglages de texte disparaiss
 
 Pour en savoir plus : [Enrouler autour d'un cylindre](chapter:shapes#enrouler-autour-d-un-cylindre)
 
+### Je ne trouve plus une pièce. Où est-elle ?
+
+Elle se trouve sans doute loin à côté du plateau. Ouvrez la liste des objets ({{ui:editor.tool.showOutliner}} ou [[Ctrl]]+[[Shift]]+[[O]]), cliquez sur la pièce et appuyez sur [[F]] : la vue va jusqu’à elle, aussi loin soit-elle. Pour la ramener sur le plateau, saisissez 0 pour {{ui:prop.positionX}} et {{ui:prop.positionY}} sous {{ui:inspector.position}} dans ses réglages. Si l’œil à côté de son nom est barré, la pièce est seulement masquée ; un clic sur l’œil l’affiche de nouveau.
+
+Pour en savoir plus : [La liste des objets](chapter:select-and-arrange#the-object-list)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?

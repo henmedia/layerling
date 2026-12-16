@@ -420,6 +420,12 @@ Het wikkelen bakt de tekst tot een mesh: de tekstinstellingen zijn dan weg en de
 
 Meer: [Om een cilinder wikkelen](chapter:vormen#om-een-cilinder-wikkelen)
 
+### Ik kan een onderdeel niet meer vinden. Waar is het?
+
+Waarschijnlijk ligt het ver naast de plaat. Open de objectlijst ({{ui:editor.tool.showOutliner}} of [[Ctrl]]+[[Shift]]+[[O]]), klik op het onderdeel en druk op [[F]]: de weergave gaat ernaartoe, hoe ver weg het ook is. Om het terug op de plaat te zetten, typ je in de eigenschappen onder {{ui:inspector.position}} een 0 bij {{ui:prop.positionX}} en {{ui:prop.positionY}}. Is het oog naast de naam doorgestreept, dan is het onderdeel alleen verborgen; een klik op het oog toont het weer.
+
+Meer: [De objectlijst](chapter:selecteren-en-schikken#the-object-list)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?

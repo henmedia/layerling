@@ -1,3 +1,4 @@
+import { picturedBoxes } from "@/lib/projectThumbnail";
 import * as THREE from "three";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { orthographicBoxFramingZoom, orthographicFramingZoom, perspectiveBoxFramingDistance, perspectiveFramingDistance, type CameraFramingBasis } from "@/lib/cameraFraming";
@@ -368,6 +369,19 @@ export function selectionBounds(state: Pick<ThreeState, "shapeRecords">, ids: re
     if (record) bounds.expandByObject(record.object);
   });
   return bounds.isEmpty() ? null : bounds;
+}
+
+/** The box a design's picture is framed on: every visible body, without one lying far off on its own (Discussion #2622). */
+export function pictureBounds(state: Pick<ThreeState, "shapeRecords">) {
+  const boxes: THREE.Box3[] = [];
+  state.shapeRecords.forEach((record) => {
+    if (!record.object.visible) return;
+    const box = new THREE.Box3().expandByObject(record.object);
+    if (!box.isEmpty()) boxes.push(box);
+  });
+  const framed = picturedBoxes(boxes.map((box) => ({ min: box.min.toArray(), max: box.max.toArray() })));
+  if (!framed.length) return null;
+  return framed.reduce((bounds, index) => bounds.union(boxes[index]), new THREE.Box3());
 }
 
 /**

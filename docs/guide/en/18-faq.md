@@ -420,6 +420,12 @@ Wrapping bakes the text into a mesh, so its text settings are gone and it can no
 
 More: [Wrapping around a cylinder](chapter:shapes#wrapping-around-a-cylinder)
 
+### I cannot find a part any more. Where is it?
+
+It is probably lying far beside the plate. Open the object list ({{ui:editor.tool.showOutliner}} or [[Ctrl]]+[[Shift]]+[[O]]), click the part and press [[F]]: the view goes to it, however far away it is. To bring it back to the plate, type 0 for {{ui:prop.positionX}} and {{ui:prop.positionY}} under {{ui:inspector.position}} in its settings. If the eye beside its name is crossed out, the part is only hidden; a click on the eye shows it again.
+
+More: [The object list](chapter:select-and-arrange#the-object-list)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?

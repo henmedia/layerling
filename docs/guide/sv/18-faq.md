@@ -420,6 +420,12 @@ Svepningen bakar texten till ett nät: dess textinställningar försvinner och d
 
 Mer: [Svepa runt en cylinder](chapter:shapes#svepa-runt-en-cylinder)
 
+### Jag hittar inte en del längre. Var är den?
+
+Den ligger troligen långt vid sidan av plattan. Öppna objektlistan ({{ui:editor.tool.showOutliner}} eller [[Ctrl]]+[[Shift]]+[[O]]), klicka på delen och tryck på [[F]]: vyn går till den, hur långt bort den än är. För att få tillbaka den till plattan skriver du 0 vid {{ui:prop.positionX}} och {{ui:prop.positionY}} under {{ui:inspector.position}} i dess inställningar. Är ögat bredvid namnet överstruket är delen bara dold; ett klick på ögat visar den igen.
+
+Mer: [Objektlistan](chapter:select-and-arrange#the-object-list)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?

@@ -420,6 +420,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [원기둥에 감싸기](chapter:shapes#wrapping-around-a-cylinder)
 
+### 부품을 더 이상 찾을 수 없습니다. 어디에 있나요?
+
+아마 플레이트에서 멀리 떨어진 곳에 있을 것입니다. 개체 목록({{ui:editor.tool.showOutliner}} 또는 [[Ctrl]]+[[Shift]]+[[O]])을 열고 부품을 클릭한 다음 [[F]]를 누르세요. 아무리 멀리 있어도 화면이 그 부품으로 이동합니다. 플레이트로 다시 가져오려면 설정의 {{ui:inspector.position}}에서 {{ui:prop.positionX}}와 {{ui:prop.positionY}}에 0을 입력하세요. 이름 옆의 눈 아이콘에 줄이 그어져 있으면 숨겨져 있을 뿐이며, 눈을 클릭하면 다시 나타납니다.
+
+자세히 보기: [개체 목록](chapter:select-and-arrange#the-object-list)
+
 ## 출력 및 내보내기
 
 ### STL, 3MF, OBJ, STEP 중 무엇을 써야 하나요?

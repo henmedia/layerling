@@ -420,6 +420,12 @@ A tekerés a szöveget hálóvá égeti, így a szövegbeállításai megszűnne
 
 Bővebben: [Hengerre tekerés](chapter:shapes#hengerre-tekeres)
 
+### Nem találok egy alkatrészt. Hol van?
+
+Valószínűleg messze a lemez mellett fekszik. Nyisd meg az objektumlistát ({{ui:editor.tool.showOutliner}} vagy [[Ctrl]]+[[Shift]]+[[O]]), kattints az alkatrészre, és nyomd meg az [[F]] billentyűt: a nézet odaugrik, bármilyen messze van. Ha vissza akarod hozni a lemezre, a beállításaiban a(z) {{ui:inspector.position}} résznél írj 0-t a(z) {{ui:prop.positionX}} és {{ui:prop.positionY}} mezőbe. Ha a neve melletti szem át van húzva, az alkatrész csak rejtett; a szemre kattintva újra megjelenik.
+
+Bővebben: [Az objektumlista](chapter:select-and-arrange#the-object-list)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?

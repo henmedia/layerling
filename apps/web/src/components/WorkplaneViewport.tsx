@@ -76,7 +76,7 @@ import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
-import { fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, resetCamera, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
+import { fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, pictureBounds, resetCamera, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
 import { currentZeroThresholdMm, displayToMillimeters, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit } from "@/lib/measurementUnits";
@@ -92,7 +92,7 @@ import { originDimensionOrigin, workplaneSnapCenters } from "@/lib/plateOrigins"
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { cameraLooksUp, heightWithFaceOnGrid, liftDeltaOnGrid, liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
 import { slideAxisForHandle, slideAxisVector } from "@/lib/slideArrows";
-import { projectThumbnailDimensions, viewCanBePictured } from "@/lib/projectThumbnail";
+import { pictureIsBlack, projectThumbnailDimensions, viewCanBePictured } from "@/lib/projectThumbnail";
 import { displayShapeName, libraryAssetCustomization, libraryAssetTurnX, makeShapeFromAsset, parseDroppedShapeAsset } from "@/lib/shapeCatalog";
 import { getPrinterPlay, withPrinterPlay } from "@/lib/printerPlay";
 import { planarFaceCentre } from "@/lib/faceCentre";
@@ -912,6 +912,7 @@ function canvasPngDataUrl(canvas: HTMLCanvasElement) {
   });
 }
 
+/** The small picture of the view, or nothing when the graphics card left it black (Discussion #2622). */
 function thumbnailPngDataUrl(source: HTMLCanvasElement) {
   const dimensions = projectThumbnailDimensions(source.width, source.height);
   const thumbnail = document.createElement("canvas");
@@ -920,6 +921,7 @@ function thumbnailPngDataUrl(source: HTMLCanvasElement) {
   const context = thumbnail.getContext("2d", { alpha: false });
   if (!context) return Promise.resolve("");
   context.drawImage(source, 0, 0, dimensions.width, dimensions.height);
+  if (pictureIsBlack(context.getImageData(0, 0, dimensions.width, dimensions.height).data)) return Promise.resolve("");
   return canvasPngDataUrl(thumbnail);
 }
 
@@ -4565,13 +4567,14 @@ export function WorkplaneViewport({
     // the view looks from: not the screen as it stands, which is a close-up or a speck on the plate, depending on how far
     // in or out the work was done. The camera is put back at once; the screen is not shown in between.
     // With ids (a .lyl of only the selected objects) the picture shows just those: the others are left out for it.
-    window.layerlingCaptureCanvasAsync = async (onlyIds?: readonly string[]) => {
+    // Null while there is no view to picture, empty when the picture came out as nothing.
+    const takeDesignPicture = async (onlyIds?: readonly string[]): Promise<string | null> => {
       // Behind the start page the editor stays mounted with display: none, and the view shrinks to one pixel. A picture
       // taken then (the idle one, or the one on the way out after the start page was already shown) was that one pixel
       // of background, and the card showed a plain grey area instead of the design (Discussion #2264). No picture is
       // taken while the view is not on screen; the card keeps the one it had.
       const canvas = state.renderer.domElement;
-      if (!viewCanBePictured(canvas.clientWidth, canvas.clientHeight, canvas.width, canvas.height) || state.renderer.getContext().isContextLost()) return "";
+      if (!viewCanBePictured(canvas.clientWidth, canvas.clientHeight, canvas.width, canvas.height) || state.renderer.getContext().isContextLost()) return null;
       const only = onlyIds?.length ? new Set(onlyIds) : null;
       // A tag shown from its Back is in the picture as it is.
       const turned = tagsShownTurnedNow();
@@ -4584,7 +4587,10 @@ export function WorkplaneViewport({
           leftOut.push(record.object);
         });
       }
-      const bounds = selectionBounds(state, [...state.shapeRecords.keys()].filter((id) => state.shapeRecords.get(id)?.object.visible));
+      // A part far off on its own does not shrink the design to a speck; chosen objects are all shown.
+      const bounds = only
+        ? selectionBounds(state, [...state.shapeRecords.keys()].filter((id) => state.shapeRecords.get(id)?.object.visible))
+        : pictureBounds(state);
       const saved = bounds
         ? { position: state.camera.position.clone(), target: state.controls.target.clone(), up: state.camera.up.clone(), zoom: state.camera.zoom, reach: state.focusReach, turn: state.cameraTurn }
         : null;
@@ -4612,6 +4618,13 @@ export function WorkplaneViewport({
         state.needsRender = true;
       }
       return picture;
+    };
+    // A picture that came out black is taken once more a moment later; without one the card keeps what it had.
+    window.layerlingCaptureCanvasAsync = async (onlyIds) => {
+      const first = await takeDesignPicture(onlyIds);
+      if (first || first === null) return first ?? "";
+      await new Promise((resolve) => window.setTimeout(resolve, 80));
+      return (await takeDesignPicture(onlyIds)) ?? "";
     };
     window.layerlingOrbitView = (azimuthDegrees, polarDegrees) => { state.cameraTurn = null; orbitViewBy(state, azimuthDegrees, polarDegrees); state.needsRender = true; };
     window.layerlingPanView = (rightFraction, upFraction) => { state.cameraTurn = null; panViewBy(state, rightFraction, upFraction); state.needsRender = true; };

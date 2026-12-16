@@ -420,6 +420,12 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[円柱に巻き付ける](chapter:shapes#wrapping-around-a-cylinder)
 
+### 部品が見つからなくなりました。どこにありますか?
+
+おそらくプレートから遠く離れた場所にあります。オブジェクトリスト({{ui:editor.tool.showOutliner}} または [[Ctrl]]+[[Shift]]+[[O]])を開き、部品をクリックして [[F]] を押してください。どれだけ離れていても、ビューがその部品へ移動します。プレートに戻すには、設定の {{ui:inspector.position}} で {{ui:prop.positionX}} と {{ui:prop.positionY}} に 0 を入力します。名前の横の目のアイコンに斜線が付いている場合は、非表示になっているだけです。目をクリックすると再び表示されます。
+
+くわしくは：[オブジェクトリスト](chapter:select-and-arrange#the-object-list)
+
 ## プリントとエクスポート
 
 ### STL、3MF、OBJ、STEP：どれを選べばよいですか？

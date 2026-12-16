@@ -420,6 +420,12 @@ Kiertäminen leipoo tekstin verkoksi, joten sen tekstiasetukset häviävät eik�
 
 Lisätietoja: [Kiertäminen sylinterin ympärille](chapter:shapes#kiertaeminen-sylinterin-ympaerille)
 
+### En löydä enää yhtä osaa. Missä se on?
+
+Se on luultavasti kaukana alustan vieressä. Avaa kohdeluettelo ({{ui:editor.tool.showOutliner}} tai [[Ctrl]]+[[Shift]]+[[O]]), napsauta osaa ja paina [[F]]: näkymä siirtyy sen luo, olipa se kuinka kaukana tahansa. Palauta osa alustalle kirjoittamalla sen asetuksissa kohdassa {{ui:inspector.position}} kenttiin {{ui:prop.positionX}} ja {{ui:prop.positionY}} arvo 0. Jos nimen vieressä oleva silmä on yliviivattu, osa on vain piilotettu; silmän napsautus tuo sen taas näkyviin.
+
+Lisätietoja: [Kohdeluettelo](chapter:select-and-arrange#the-object-list)
+
 ## Tulostaminen ja vienti
 
 ### STL, 3MF, OBJ vai STEP: minkä valitsen?
