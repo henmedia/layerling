@@ -14,6 +14,7 @@ import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
 import { MIN_SKADIS_EDGE_JOINER_HEIGHT, MIN_SKADIS_EDGE_JOINER_WIDTH, MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisEdgeJoinerDepth } from "@/lib/skadisGeometry";
+import { keepsProportionsOnAxis } from "@/lib/keepProportions";
 import { canonicalizeShape, cleanNearZero, keepsRoundFootprint, mirroredAxisCount, mirrorSign, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
 import { type DimensionMark, type RotationAxis, type RotationPlaneView, type RotationWheelView, type TransformHandleKind } from "@/components/workplane/TransformOverlay";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -455,9 +456,10 @@ export function resizeShapeFromFrameHandle(
   step: number,
   maxSize: number,
   freeAxes: readonly ("x" | "z")[] = [],
+  keepOnSides = false,
 ): Partial<WorkplaneShape> {
   // A GT2 pulley (Discussion #1319) takes the size as teeth and belt width.
-  return pulleySizedPatch(transform.startShape, resizeShapeFromFrameHandleBox(transform, point, handleKey, shiftKey, altKey, step, maxSize, freeAxes));
+  return pulleySizedPatch(transform.startShape, resizeShapeFromFrameHandleBox(transform, point, handleKey, shiftKey, altKey, step, maxSize, freeAxes, keepOnSides));
 }
 
 function resizeShapeFromFrameHandleBox(
@@ -469,6 +471,7 @@ function resizeShapeFromFrameHandleBox(
   step: number,
   maxSize: number,
   freeAxes: readonly ("x" | "z")[] = [],
+  keepOnSides = false,
 ): Partial<WorkplaneShape> {
   const shape = transform.startShape;
   const frame = transform.selectionFrame;
@@ -525,6 +528,13 @@ function resizeShapeFromFrameHandleBox(
     uniformScale = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
     // Past the opposite corner both sides cross together.
     flipX = flipZ = flipX || flipZ;
+  } else if (keepOnSides && Boolean(signs.x) !== Boolean(signs.z)) {
+    // With Keep proportions a side handle takes the other side and the height along (Discussion #2758).
+    const scale = sideHandleScale(signs.x ? nextWidth / Math.max(MIN_SHAPE_SIZE, width) : nextDepth / Math.max(MIN_SHAPE_SIZE, depth), width, depth, maxSize);
+    if (signs.x) nextDepth = clamp(depth * scale, MIN_SHAPE_SIZE, maxSize);
+    else nextWidth = clamp(width * scale, MIN_SHAPE_SIZE, maxSize);
+    // A text's height is the thickness of its letters, not a size of its picture (#724).
+    if (keepsProportionsOnAxis(shape, "height")) uniformScale = scale;
   }
   // A Gridfinity bin or baseplate is whole grid units (a tray's size is free): the box is rounded to them before the
   // middle is placed, so the side that is not dragged stays where it is.
@@ -641,6 +651,44 @@ function resizeShapeFromFrameHandleBox(
     }, uniformScale, heightAnchorY);
   }
   return patchWithUniformHeightScale(shape, resizedShapePatchFromFrame(shape, nextCenter, nextWidth, nextDepth), uniformScale, heightAnchorY);
+}
+
+/** The factor a side handle gives with Keep proportions: the side that follows stays within the size limits. */
+function sideHandleScale(scale: number, width: number, depth: number, maxSize: number) {
+  const least = MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, Math.min(width, depth));
+  const most = maxSize / Math.max(MIN_SHAPE_SIZE, width, depth);
+  return clamp(scale, Math.min(least, most), most);
+}
+
+/**
+ * The height handle with Keep proportions (Discussion #2758): every body of the drag grows by one factor in all
+ * directions, the face opposite the handle staying put. Null where the height is not a size of its own picture or the
+ * body's sizes are fixed, so the handle changes the height alone as before.
+ */
+export function resizeKeepingProportionsFromHeight(
+  items: TransformDragItem[],
+  frame: SelectionFrame,
+  nextFrameHeight: number,
+  resizingFromBottom: boolean,
+  maxSize: number,
+) {
+  if (items.some(({ startShape }) => !keepsProportionsOnAxis(startShape, "height") || isParametricPipeClamp(startShape) || startShape.kind === "gridfinity")) return null;
+  const scale = Math.max(MIN_SHAPE_SIZE, nextFrameHeight) / Math.max(MIN_SHAPE_SIZE, frame.height);
+  const largest = Math.max(frame.width, frame.depth, frame.height);
+  const smallest = Math.min(frame.width, frame.depth, frame.height);
+  const factor = clamp(scale, Math.min(1, MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, smallest)), Math.max(1, maxSize / Math.max(MIN_SHAPE_SIZE, largest)));
+  // The middle of the face that stays where it is: everything grows away from it. A body whose height runs along the
+  // plate (a cylinder on its side) keeps its bottom instead, as with a corner handle.
+  const anchor = frame.center.clone().addScaledVector(frame.yAxis, (resizingFromBottom ? frame.max.y : frame.min.y));
+  if (Math.abs(frame.yAxis.clone().normalize().y) < 0.9999) anchor.y = selectionWorldYBounds(frame).min;
+  return items.map((item) => {
+    const center = anchor.clone().add(item.startCenter.clone().sub(anchor).multiplyScalar(factor));
+    const sized = (size: number) => Math.round(clamp(size, MIN_SHAPE_SIZE, maxSize) * 1e6) / 1e6;
+    return {
+      id: item.id,
+      patch: turnedItemScalePatch(item.startShape, frame, factor, factor, factor, center, anchor.y, sized),
+    };
+  });
 }
 
 export function axisScaleMatrix(axis: THREE.Vector3, scale: number, anchor: number) {
@@ -907,6 +955,7 @@ export function resizeSelectionFromHandle(
   step: number,
   maxSize: number,
   freeAxes: readonly ("x" | "z")[] = [],
+  keepOnSides = false,
 ) {
   const frame = transform.selectionFrame;
   const localDelta = transform.scaleStartPoint ? frameLocalDelta(frame, transform.scaleStartPoint, point) : new THREE.Vector3();
@@ -957,6 +1006,12 @@ export function resizeSelectionFromHandle(
     };
     // Shift on a corner keeps every proportion, height included.
     uniformScale = Math.abs(nextX.scale);
+  } else if (keepOnSides && Boolean(signs.x) !== Boolean(signs.z)) {
+    const dragged = signs.x ? nextX : nextZ;
+    const scale = sideHandleScale(Math.abs(dragged.scale), frame.width, frame.depth, maxSize);
+    if (signs.x) nextZ = { size: clamp(frame.depth * scale, MIN_SHAPE_SIZE, maxSize), scale, flipped: false };
+    else nextX = { size: clamp(frame.width * scale, MIN_SHAPE_SIZE, maxSize), scale, flipped: false };
+    uniformScale = scale;
   }
   const heightAnchorY = altKey ? frame.center.y : selectionWorldYBounds(frame).min;
 

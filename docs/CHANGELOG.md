@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Shapes and tools
+
+- **Keep proportions also from the side handles and the height arrow (comment on #2758, @Tournesol01):** With **Keep proportions** on, only the corner handles and typed sizes took all three dimensions along; a handle in the middle of a side or the arrow on top changed one alone. They now scale the other two by the same factor, the opposite side staying put, for one body and for a selection. A body lying on its side stays on its bottom from the arrow. A text's height stays the thickness of its letters, and a Gridfinity bin and a pipe clamp keep their fixed sizes from the arrow. Shift on a corner works as before. Guide chapter 3 in 27 languages; tests in `keepProportionsHandles.test.ts`.
+
 - **AI assistants no longer replace an exported file without saying so:** `layerling_export_mesh` with a `path` wrote over whatever file was there, whatever its ending. As `layerling_save_project` does, it now leaves an existing file alone unless `overwrite` is true, and the ending always fits the format: a missing one is added, one of another format is refused, and without a `format` the ending chooses it, so `part.3mf` is a 3MF and no longer an STL by that name.
 
 - **Whole-project check, sixth pass, part 5 (memory and speed):** memory and speed over a long session, measured in the browser and against 1.175 and 1.190. Going from one design to another no longer keeps the editor of the design before in memory: after three changes the page holds 1,679 elements instead of 4,246. Making and deleting bodies, opening tools, sketches, the second view, undo and redo a hundred times, and a hundred roundings and cuts in both kernels leave nothing behind, and an editor or start page left alone draws nothing. The start page loads about three quarters less than in 1.190.

@@ -43,6 +43,6 @@ describe("a corner handle snaps both sides, in the viewport", () => {
     expect(viewport).toMatch(/worldPoint = worldPoint\.clone\(\)\.add\(snapped\.shift\);/);
     expect(viewport).toMatch(/freeAxes = snapped\.freeAxes;/);
     expect(viewport).toMatch(/guides = snapped\.guides;/);
-    expect(viewport.match(/maxSize, freeAxes\)/g)).toHaveLength(2);
+    expect(viewport.match(/maxSize, freeAxes, proportionLockRef\.current\)/g)).toHaveLength(2);
   });
 });

@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "title": {
+      "en": "Keep proportions now works on every handle",
+      "de": "Proportionen beibehalten gilt jetzt an jedem Griff"
+    },
+    "body": {
+      "en": "With Keep proportions on, the handles in the middle of the sides and the arrow on top now scale width, depth and height together, as the corner handles and typed sizes already did.",
+      "de": "Mit „Proportionen beibehalten“ skalieren jetzt auch die Griffe in der Mitte der Seiten und der Pfeil oben Breite, Tiefe und Höhe gemeinsam, wie bisher schon die Eckgriffe und getippten Maße."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  }
+]
