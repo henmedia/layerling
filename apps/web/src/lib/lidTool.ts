@@ -170,6 +170,8 @@ export type LidTopEdge = "square" | "round" | "chamfer";
  * much narrower its sockets open than the pins.
  * `topEdge` rounds or chamfers the outer top rim of a screw or bayonet cap by `topEdgeSize` mm, at most the plate's
  * thickness (Discussion #1426): the cap is one mesh with its thread, far too many triangles for the edge tool afterwards.
+ * `gripNotches` gives a screw or bayonet cap that many finger notches round its rim (Discussion #2777), 0 for none, each
+ * `gripWidth` mm wide and `gripDepth` mm deep, so it is easier to take hold of and turn (see `lidGripPlan`).
  * With `leaveOpenings` (the default), an opening that goes right through the body stays open in the lid as well
  * (Discussion #1988), as long as the body has another opening for the lid to close.
  */
@@ -231,6 +233,10 @@ export type LidOptions = {
   flipTopOpening: number;
   topEdge: LidTopEdge;
   topEdgeSize: number;
+  /** How many finger notches go round a screw or bayonet cap's rim (Discussion #2777), 0 for none; how wide and deep. */
+  gripNotches: number;
+  gripWidth: number;
+  gripDepth: number;
   slideSide: LidHingeSide;
   slideFrame: number;
   latches: number;
@@ -397,7 +403,7 @@ export const LID_DEFAULTS: LidOptions = {
   hinge: false, hingePin: 1.75, hingeGap: 0.3, hingePinPlay: 0.2, hingeKnuckles: 0, hingePrintPin: false, hingeSide: "back", hingeTeardrop: true, hingeStyle: "outside", hingeEndPlugs: false, hingeWallFill: false, hingeSnap: false,
   clickBumps: false, clickBumpHeight: 0.4, clickBumpsOn: "all", handle: "none", notches: 1, threadPitch: 3, threadTurns: 2, threadOffset: 0, threadStandard: "own", flushBase: false, openThrough: false,
   bayonetLugs: 3, bayonetDepth: 8, bayonetAxialGap: 0.3, bayonetDetent: 0.3, bayonetTurn: 0, tether: false,
-  flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, slideSide: "front", slideFrame: 0,
+  flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, gripNotches: 0, gripWidth: 8, gripDepth: 1.5, slideSide: "front", slideFrame: 0,
   latches: 0, latchBack: false, latchSides: 0, latchWidth: DEFAULT_LID_LATCH_WIDTH, latchGrip: DEFAULT_LID_LATCH_GRIP, latchInPlace: false,
   latchStyle: "clip", turnLength: DEFAULT_LID_TURN_LENGTH, hookLength: DEFAULT_LID_HOOK_LENGTH, drawClamp: DEFAULT_LID_DRAW_CLAMP, snapUndercut: DEFAULT_LID_SNAP_UNDERCUT, boltDiameter: 6, boltPlay: 0.3, boltTravel: 4, sliderWidth: 22, sliderPlay: 0.3, latchLabel: "OPEN", stackTop: false, leaveOpenings: true,
   labelSide: "none", labels: [], centreOnPlate: true, split: "none", splitCounts: [],
@@ -939,6 +945,20 @@ export const MAX_FLIP_TOP_OPENING = 40;
 export const MIN_LID_TOP_EDGE = 0.2;
 export const MAX_LID_TOP_EDGE = 5;
 /**
+ * A cap's finger notches (Discussion #2777): how many at most round its rim, and how wide and deep each one may be asked
+ * for, in mm. A notch is never deeper than half its width, so it stays a shallow round hollow a fingertip fits into, and
+ * the ridges between the notches keep at least GRIP_MIN_RIDGE of the room from one notch to the next.
+ */
+export const MAX_LID_GRIP_NOTCHES = 60;
+export const MIN_LID_GRIP_WIDTH = 2;
+export const MAX_LID_GRIP_WIDTH = 30;
+export const MIN_LID_GRIP_DEPTH = 0.4;
+export const MAX_LID_GRIP_DEPTH = 6;
+const GRIP_MIN_RIDGE = 0.25;
+/** How far the ridges reach into the cap's rim, and how far a notch reaches past the rim's own face, in mm, so they join. */
+const GRIP_OVERLAP = 0.4;
+const GRIP_OVERCUT = 0.05;
+/**
  * How deep the flap's seat reaches into the plate, in mm: the flap narrows at 45 degrees from the plate's top down to the
  * opening, the plate's edge round it alike the gap further out, so pressed down it rests there and cannot be pushed in.
  */
@@ -1112,6 +1132,12 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   if ((LID_TOP_EDGES as readonly string[]).includes(topEdge)) result.topEdge = topEdge as LidTopEdge;
   const topEdgeSize = finiteNumber(value?.topEdgeSize);
   if (topEdgeSize !== null) result.topEdgeSize = clamp(topEdgeSize, MIN_LID_TOP_EDGE, MAX_LID_TOP_EDGE);
+  const gripNotches = finiteNumber(value?.gripNotches);
+  if (gripNotches !== null) result.gripNotches = Math.round(clamp(gripNotches, 0, MAX_LID_GRIP_NOTCHES));
+  const gripWidth = finiteNumber(value?.gripWidth);
+  if (gripWidth !== null) result.gripWidth = clamp(gripWidth, MIN_LID_GRIP_WIDTH, MAX_LID_GRIP_WIDTH);
+  const gripDepth = finiteNumber(value?.gripDepth);
+  if (gripDepth !== null) result.gripDepth = clamp(gripDepth, MIN_LID_GRIP_DEPTH, MAX_LID_GRIP_DEPTH);
   const latches = finiteNumber(value?.latches);
   if (latches !== null) result.latches = Math.round(clamp(latches, 0, MAX_LID_LATCHES));
   if (value?.latchBack === true || value?.latchBack === "true") result.latchBack = true;
@@ -1315,6 +1341,71 @@ function capWithTopEdge(runtime: ManifoldToplevel, cap: ManifoldSolid, centre: P
   const profile = keep(created, new runtime.CrossSection([points], "NonZero"));
   const ring = keep(created, keep(created, profile.revolve(sides)).translate([centre[0], centre[1], 0]));
   return keep(created, cap.subtract(ring));
+}
+
+/**
+ * Whether finger notches go round the cap's rim (Discussion #2777): a screw or bayonet cap, which is turned by hand, but
+ * not with a tether, whose collar goes round that rim, nor on a stacking top, which prints upright with its own foot.
+ */
+export function lidGripFits(options: Pick<LidOptions, "type"> & { tether?: boolean; stackTop?: boolean }) {
+  return (options.type === "screw" || options.type === "bayonet") && !options.tether && !options.stackTop;
+}
+
+/**
+ * A cap's finger notches as they are made (Discussion #2777): how many, how wide each is across at the ridges' outer face
+ * and how deep, in mm, and how far that face reaches from the axis. Null without notches.
+ */
+export type LidGrip = { count: number; width: number; depth: number; outer: number };
+
+/**
+ * The finger notches round a cap whose rim reaches `capRadius` from the axis (Discussion #2777). They are not cut into the
+ * rim, whose wall outside the thread or the lugs is only `wall` thick: ridges stand out of it `gripDepth` far instead, and
+ * the notches lie between them, down to the rim's own face. So the notches can be as deep as a hand wants, and the cap is
+ * as strong as without them. Each notch is a round hollow, an arc as wide as `gripWidth` at the ridges' outer face and
+ * at most half as deep as it is wide. The width is held to what leaves GRIP_MIN_RIDGE of the room from one notch to the
+ * next as a ridge; where that is less than MIN_LID_GRIP_WIDTH, there are as many notches as fit that wide instead.
+ */
+export function lidGripPlan(options: Pick<LidOptions, "gripNotches" | "gripWidth" | "gripDepth">, capRadius: number): LidGrip | null {
+  let count = Math.round(options.gripNotches);
+  if (!(count > 0) || !(capRadius > 0)) return null;
+  // The straight distance between two neighbouring notches' middles on the ridges' outer face is 2 sin(180 / count)
+  // times that face's radius, and a notch may take all but the ridge's share of it: `share` times the radius. The face
+  // lies `depth` out from the rim, and the depth is held to half the width: where that holds, the width is what the
+  // share of the rim's radius and half the width gives, w = share (r + w / 2).
+  const share = (notches: number) => (1 - GRIP_MIN_RIDGE) * 2 * Math.sin(Math.PI / Math.max(notches, 2));
+  const fit = (notches: number) => {
+    const width = Math.min(options.gripWidth, share(notches) * (capRadius + options.gripDepth));
+    if (options.gripDepth <= width / 2) return { width, depth: options.gripDepth };
+    const held = Math.min(options.gripWidth, (share(notches) * capRadius) / (1 - share(notches) / 2));
+    return { width: held, depth: held / 2 };
+  };
+  while (count > 2 && fit(count).width < MIN_LID_GRIP_WIDTH) count -= 1;
+  const { width, depth } = fit(count);
+  return { count, width, depth, outer: capRadius + depth };
+}
+
+/**
+ * A screw or bayonet cap with its finger notches (`lidGripPlan`, Discussion #2777), in the frame where z is up: a ring of
+ * ridges round the rim from the mouth at `low` to the plate's top at `plateTop`, reaching GRIP_OVERLAP into the rim so
+ * the two are one, a round notch between each two ridges, the first on the x axis. The notches stand upright, so the cap
+ * prints turned over on its plate without support.
+ */
+function capWithGrip(runtime: ManifoldToplevel, cap: ManifoldSolid, centre: Point, capRadius: number, low: number, plateTop: number, grip: LidGrip, created: { delete?: () => void }[]) {
+  const sides = Math.min(512, Math.max(96, 4 * Math.ceil((2 * Math.PI * grip.outer) / SCREW_STEP / 4)));
+  // The notch is an arc through the ridges' outer face, `width` apart, that reaches GRIP_OVERCUT past the rim's face.
+  const sag = grip.depth + GRIP_OVERCUT;
+  const half = grip.width / 2;
+  const radius = (half * half + sag * sag) / (2 * sag);
+  const middle = grip.outer - sag + radius;
+  const notchSides = Math.max(24, 4 * Math.ceil((2 * Math.PI * radius) / SCREW_STEP / 4));
+  let ring = keep(created, keep(created, runtime.CrossSection.circle(grip.outer, sides)).subtract(keep(created, runtime.CrossSection.circle(capRadius - GRIP_OVERLAP, sides))));
+  const notches = Array.from({ length: grip.count }, (_unused, index) => {
+    const angle = (index / grip.count) * 2 * Math.PI;
+    return keep(created, keep(created, runtime.CrossSection.circle(radius, notchSides)).translate([middle * Math.cos(angle), middle * Math.sin(angle)]));
+  });
+  ring = keep(created, ring.subtract(keep(created, runtime.CrossSection.union(notches))));
+  const ridges = keep(created, keep(created, ring.extrude(plateTop - low)).translate([centre[0], centre[1], low]));
+  return keep(created, cap.add(ridges));
 }
 
 /**
@@ -2068,6 +2159,7 @@ export type LidError =
   | { code: "tetherNoNeck"; length: number }
   | { code: "tetherCapShort"; depth: number }
   | { code: "flipTopType" | "flipTopNoRoom" }
+  | { code: "gripType" }
   | { code: "flipTopThin"; thickness: number }
   | { code: "flipTopTooLarge"; opening: number }
   | { code: "magnetsThinLid"; thickness: number }
@@ -4020,7 +4112,7 @@ export type LidLatch = {
  */
 export type LidLabel = { index: number; text: string; point: [number, number, number]; width: number; height: number; depth: number; up: boolean; turn?: number };
 
-export type LidResult = { lid: ManifoldSolid; lids?: number; labels?: LidLabel[]; rooms?: [number, number][]; leaning?: boolean; openings?: number; magnets?: LidMagnets; cornerScrews?: LidCornerScrews; hinge?: LidHinge; latch?: LidLatch; clickBumps?: LidClickBumps; handle?: LidHandleResult; screw?: LidScrew; bayonet?: LidBayonet; slide?: LidSlide; tether?: LidTether; flipTop?: LidFlipTop } | { error: LidError };
+export type LidResult = { lid: ManifoldSolid; lids?: number; labels?: LidLabel[]; rooms?: [number, number][]; leaning?: boolean; openings?: number; magnets?: LidMagnets; cornerScrews?: LidCornerScrews; hinge?: LidHinge; latch?: LidLatch; clickBumps?: LidClickBumps; handle?: LidHandleResult; screw?: LidScrew; bayonet?: LidBayonet; slide?: LidSlide; tether?: LidTether; flipTop?: LidFlipTop; grip?: LidGrip } | { error: LidError };
 
 /** Where a lid cuts the body to find its top: just below the rim, so a rim that is a hair uneven still counts as the top. */
 /**
@@ -4635,6 +4727,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     if (options.openThrough && !lidOpenThroughFits(options)) return { error: { code: "openThroughType" } };
     // A flip-top's flap opens in a cap that stays on.
     if (options.flipTop && !lidFlipTopFits(options)) return { error: { code: "flipTopType" } };
+    // Finger notches go round a cap that is turned by hand, and not where a tether's collar or a stacking foot is.
+    if (options.gripNotches > 0 && !lidGripFits(options)) return { error: { code: "gripType" } };
     if (options.hinge && !LID_HINGE_TYPES.includes(options.type)) return { error: { code: "hingeLidType" } };
     // A flush hinge's slots and a pivot lid's pins go where magnets' pockets would sit, in the corners.
     const style: LidHingeStyle = options.hinge ? options.hingeStyle : "outside";
@@ -4830,6 +4924,15 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     let screw: { plan: ScrewPlan; thread: ManifoldSolid | null; flush: boolean } | null = null;
     let screwIn: { plan: ScrewInPlan; thread: ManifoldSolid } | null = null;
     let bayonet: { plan: BayonetPlan; lugs: ManifoldSolid } | null = null;
+    let grip: LidGrip | null = null;
+    // A screw or bayonet cap with its finger notches, if it has any, and then its top rim rounded or chamfered: over the
+    // ridges, so they are rounded too.
+    const finishedCap = (cap: ManifoldSolid, centre: Point, capRadius: number, low: number) => {
+      grip = lidGripPlan(options, capRadius);
+      const plateTop = top + options.thickness;
+      const gripped = grip ? capWithGrip(runtime, cap, centre, capRadius, low, plateTop, grip, created) : cap;
+      return capWithTopEdge(runtime, gripped, centre, grip ? grip.outer : capRadius, plateTop, options, created);
+    };
     let slide: { plan: SlidePlan; cuts: ManifoldSolid; bumps: number } | null = null;
     const sliceAt: LidSlicer = (z) => {
       const cut = keep(created, up.slice(z));
@@ -4923,7 +5026,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const plan = screwPlan(sliceAt, options, top, box.min[2], rim);
       if ("error" in plan) return { error: plan.error };
       const solids = screwSolids(runtime, plan, options, top, created);
-      parts.push(capWithTopEdge(runtime, solids.cap, plan.centre, plan.capRadius, top + options.thickness, options, created));
+      parts.push(finishedCap(solids.cap, plan.centre, plan.capRadius, Math.min(plan.from, plan.mouth)));
       // A flush base is for the body as the thread is: the two are handed on as one solid. A standard's cap made alone
       // leaves the body as it is, so it gets none.
       const base = options.flushBase && solids.thread ? flushBaseSolid(runtime, up, plan, options, box.min[2], created) : null;
@@ -4942,7 +5045,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const plan = bayonetPlan(sliceAt, options, top, box.min[2], rim);
       if ("error" in plan) return { error: plan.error };
       const solids = bayonetSolids(runtime, plan, options, top, created);
-      parts.push(capWithTopEdge(runtime, solids.cap, plan.centre, plan.capRadius, top + options.thickness, options, created));
+      parts.push(finishedCap(solids.cap, plan.centre, plan.capRadius, plan.from));
       bayonet = { plan, lugs: solids.lugs };
     } else if (lidSlides(options)) {
       // Worked out with the box turned back square, if it stands turned on the plate (`slideBoxTurn`), and the wall it
@@ -6314,7 +6417,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     // With labels, every compartment's middle from the middle of the box, x to the right and z to the front: `lidLabelsMoved`
     // finds each label's compartment again by it when the box has other compartments.
     const roomMiddles = labels.length ? rooms.map((room): [number, number] => [room.centre[0] - outlineMiddle[0], -(room.centre[1] - outlineMiddle[1])]) : [];
-    const extras = { ...(labels.length ? { labels, rooms: roomMiddles } : {}), ...(hinge ? { hinge } : {}), ...(latch ? { latch } : {}), ...(clickBumps ? { clickBumps } : {}), ...(handle ? { handle } : {}), ...(screwResult ? { screw: screwResult } : {}), ...(bayonetResult ? { bayonet: bayonetResult } : {}), ...(slideResult ? { slide: slideResult } : {}), ...(tetherResult ? { tether: tetherResult } : {}), ...(flipTopResult ? { flipTop: flipTopResult } : {}), ...(lean ? { leaning: true } : {}), ...(through ? { openings: through.count } : {}) };
+    const gripResult = grip as LidGrip | null;
+    const extras = { ...(gripResult ? { grip: gripResult } : {}), ...(labels.length ? { labels, rooms: roomMiddles } : {}), ...(hinge ? { hinge } : {}), ...(latch ? { latch } : {}), ...(clickBumps ? { clickBumps } : {}), ...(handle ? { handle } : {}), ...(screwResult ? { screw: screwResult } : {}), ...(bayonetResult ? { bayonet: bayonetResult } : {}), ...(slideResult ? { slide: slideResult } : {}), ...(tetherResult ? { tether: tetherResult } : {}), ...(flipTopResult ? { flipTop: flipTopResult } : {}), ...(lean ? { leaning: true } : {}), ...(through ? { openings: through.count } : {}) };
     if (!options.magnets && !screws) return { lid, ...extras };
     handed.add(posts);
     // Back in the scene's frame: up is y, and the frame's y is the scene's z turned round.
@@ -6496,6 +6600,8 @@ export function lidErrorMessage(error: LidError) {
       return t("lid.error.tetherCapShort", { depth: error.depth.toLocaleString(numberLocale()) });
     case "flipTopType":
       return t("lid.error.flipTopType");
+    case "gripType":
+      return t("lid.error.gripType");
     case "flipTopThin":
       return t("lid.error.flipTopThin", { thickness: error.thickness.toLocaleString(numberLocale()) });
     case "flipTopTooLarge":
@@ -6562,7 +6668,7 @@ export type LidShapeTether = { part: WorkplaneShape; bead: WorkplaneShape; strap
 /** With latches, the body's cheeks and pins (grouped with it), the clips (a body of their own beside the lid) and how many. */
 export type LidShapeLatch = { body: WorkplaneShape; clips?: WorkplaneShape; count: number; width: number; pin: number; style?: LidLatchStyle; travel?: number; arm?: number; clamp?: number; inPlace?: boolean; labels?: { point: [number, number, number]; width: number; height: number; turn?: number }[]; boltLabels?: { point: [number, number, number]; normal: [number, number, number]; height: number }[] };
 
-export type LidShapeResult = { lid: WorkplaneShape; lids?: number; labels?: LidLabel[]; rooms?: [number, number][]; leaning?: boolean; openings?: number; magnets?: LidShapeMagnets; hinge?: LidShapeHinge; latch?: LidShapeLatch; clickBumps?: LidShapeClickBumps; handle?: LidShapeHandle; screw?: LidShapeScrew; bayonet?: LidShapeBayonet; slide?: LidShapeSlide; tether?: LidShapeTether; flipTop?: LidFlipTop } | { lid: null; error: string };
+export type LidShapeResult = { lid: WorkplaneShape; lids?: number; labels?: LidLabel[]; rooms?: [number, number][]; leaning?: boolean; openings?: number; magnets?: LidShapeMagnets; hinge?: LidShapeHinge; latch?: LidShapeLatch; clickBumps?: LidShapeClickBumps; handle?: LidShapeHandle; screw?: LidShapeScrew; bayonet?: LidShapeBayonet; slide?: LidShapeSlide; tether?: LidShapeTether; flipTop?: LidFlipTop; grip?: LidGrip } | { lid: null; error: string };
 
 /**
  * What Make lid is asked for from the lid panel's settings: what the panel does not show is not asked for. Click bumps,
@@ -6595,6 +6701,7 @@ export function lidPanelAsk(tool: LidOptions): LidOptions {
     tether: tool.tether && lidTetherFits(tool),
     flipTop: tool.flipTop && lidFlipTopFits(tool),
     topEdge: lidTopEdgeFits(tool) ? tool.topEdge : "square",
+    gripNotches: lidGripFits(tool) ? tool.gripNotches : 0,
     latches: lidLatchesFit(tool) && !(hinge && tool.hingeStyle === "pivot") ? tool.latches : 0,
     latchBack: tool.latchBack && !hinge,
     latchSides: hinge ? 0 : tool.latchSides,
@@ -6948,7 +7055,7 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
       const { side, depth, wall, bumps, frame } = result.slide;
       slide = { cuts, side, depth, wall, bumps, frame };
     }
-    const extras = { ...(result.lids ? { lids: result.lids } : {}), ...(result.labels ? { labels: result.labels, rooms: result.rooms ?? [] } : {}), ...(hinge ? { hinge } : {}), ...(latch ? { latch } : {}), ...(clickBumps ? { clickBumps } : {}), ...(handle ? { handle } : {}), ...(screw ? { screw } : {}), ...(bayonet ? { bayonet } : {}), ...(slide ? { slide } : {}), ...(tether ? { tether } : {}), ...(result.flipTop ? { flipTop: result.flipTop } : {}), ...(result.leaning ? { leaning: true } : {}), ...(result.openings ? { openings: result.openings } : {}) };
+    const extras = { ...(result.lids ? { lids: result.lids } : {}), ...(result.labels ? { labels: result.labels, rooms: result.rooms ?? [] } : {}), ...(hinge ? { hinge } : {}), ...(latch ? { latch } : {}), ...(clickBumps ? { clickBumps } : {}), ...(handle ? { handle } : {}), ...(screw ? { screw } : {}), ...(bayonet ? { bayonet } : {}), ...(slide ? { slide } : {}), ...(tether ? { tether } : {}), ...(result.flipTop ? { flipTop: result.flipTop } : {}), ...(result.grip ? { grip: result.grip } : {}), ...(result.leaning ? { leaning: true } : {}), ...(result.openings ? { openings: result.openings } : {}) };
     if (!result.magnets) return { lid, ...extras };
     const screws = result.cornerScrews;
     const postName = t(screws ? "lid.cornerScrewPosts" : "lid.magnetPosts", { name: source.name });
