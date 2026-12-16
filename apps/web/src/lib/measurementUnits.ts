@@ -75,12 +75,58 @@ export function displayStepFromMillimeters(step: number, workspace: Pick<Workpla
 const VULGAR_FRACTIONS: Record<string, number> = { "½": 1 / 2, "¼": 1 / 4, "¾": 3 / 4, "⅛": 1 / 8, "⅜": 3 / 8, "⅝": 5 / 8, "⅞": 7 / 8 };
 const VULGAR_BY_EIGHTHS: Record<number, string> = { 1: "⅛", 2: "¼", 3: "⅜", 4: "½", 5: "⅝", 6: "¾", 7: "⅞" };
 
+const BIDI_MARKS = /[\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]/g;
+const MINUS_SIGNS = /[\u2212\u2013\u2014\u2010\u2011\uFE63\uFF0D]/g;
+
+/**
+ * Brings digits, signs and separators from Arabic, Persian and full-width keyboards onto ASCII,
+ * and drops invisible directional marks copied alongside right-to-left numbers.
+ */
+function normalizeNumericChars(text: string) {
+  return text
+    .replace(BIDI_MARKS, "")
+    .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/[\uFF10-\uFF19]/g, (digit) => String(digit.charCodeAt(0) - 0xff10))
+    .replace(/\u066B/g, ".")
+    .replace(/\u066C/g, "")
+    .replace(/\u066A/g, "%")
+    .replace(/\uFF0E/g, ".")
+    .replace(/\uFF0C/g, ",")
+    .replace(/\uFF0B/g, "+")
+    .replace(/\uFF0A/g, "*")
+    .replace(/[\uFF0F\u2044]/g, "/")
+    .replace(/\uFF08/g, "(")
+    .replace(/\uFF09/g, ")")
+    .replace(/\uFF05/g, "%")
+    .replace(MINUS_SIGNS, "-");
+}
+
+/** Normalizes decimal and thousands separators in one numeric token while keeping a single comma as decimal. */
+function normalizeNumberToken(token: string) {
+  const commaIndex = token.lastIndexOf(",");
+  const dotIndex = token.lastIndexOf(".");
+  if (commaIndex >= 0 && dotIndex >= 0) {
+    return commaIndex > dotIndex
+      ? token.replace(/\./g, "").replace(",", ".")
+      : token.replace(/,/g, "");
+  }
+  if (commaIndex >= 0) {
+    if (/^[+-]?\d{1,3}(?:,\d{3}){2,}$/.test(token)) return token.replace(/,/g, "");
+    return token.replace(",", ".");
+  }
+  if (dotIndex >= 0 && /^[+-]?\d{1,3}(?:\.\d{3}){2,}$/.test(token)) {
+    return token.replace(/\./g, "");
+  }
+  return token;
+}
+
 /**
  * Reads an inch fraction as typed or as the labels print it: "5/8", "1 5/8",
  * "1-5/8", "1⅝". Returns null for anything else so decimals take their usual path.
  */
 function parseFractionInput(value: string) {
-  const text = value.trim().replace(/ /g, " ").replace(/^[\u2212\u2013]/, "-");
+  const text = normalizeNumericChars(value).trim().replace(/ /g, " ");
   // A whole number and its fraction are joined by spaces or by one hyphen standing alone ("1-5/8"), and the hyphen
   // only before a proper inch fraction: "2 - 5/8", "20-6/2" and "100 - 10/2" are differences (Antigravity round 33).
   const vulgar = /^(-?)(?:(\d+)(\s*|-))?([½¼¾⅛⅜⅝⅞])$/.exec(text);
@@ -120,7 +166,12 @@ export function formatFractionalInches(inches: number) {
  * anything that is not a plain sum of numbers.
  */
 export function evaluateArithmetic(text: string) {
-  const source = withInchFractionsBracketed(text).replace(/[\s\u00a0]/g, "").replace(/,/g, ".").replace(/[\u00d7xX]/g, "*").replace(/\u00f7/g, "/").replace(/[\u2212\u2013]/g, "-");
+  const source = withInchFractionsBracketed(normalizeNumericChars(text))
+    .replace(/[\s\u00a0]/g, "")
+    .replace(/[\u00d7xX]/g, "*")
+    .replace(/\u00f7/g, "/")
+    .replace(/\d[\d.,]*/g, normalizeNumberToken)
+    .replace(/,/g, ".");
   let index = 0;
   const peek = () => source[index];
   const number = (): number => {
@@ -194,31 +245,22 @@ function looksLikeArithmetic(compact: string) {
 
 /** Whether typed text is a calculation worth remembering (#180): arithmetic that works out, not a plain number, fraction or percentage. */
 export function isArithmeticInput(text: string) {
-  const compact = text.trim().replace(/[\s\u00a0]/g, "");
-  if (!compact || compact.endsWith("%") || parseFractionInput(text) !== null || !looksLikeArithmetic(compact)) return false;
-  return Number.isFinite(evaluateArithmetic(text));
+  const normalized = normalizeNumericChars(text);
+  const compact = normalized.trim().replace(/[\s\u00a0]/g, "");
+  if (!compact || compact.endsWith("%") || parseFractionInput(normalized) !== null || !looksLikeArithmetic(compact)) return false;
+  return Number.isFinite(evaluateArithmetic(normalized));
 }
 
 export function parseMeasurementInput(value: string | number) {
   if (typeof value === "number") return Number.isFinite(value) ? value : Number.NaN;
-  const fraction = parseFractionInput(value);
+  const normalizedChars = normalizeNumericChars(value);
+  const fraction = parseFractionInput(normalizedChars);
   if (fraction !== null) return fraction;
-  const compact = value.trim().replace(/[\s\u00a0]/g, "");
+  const compact = normalizedChars.trim().replace(/[\s\u00a0]/g, "");
   if (!compact) return Number.NaN;
-  if (looksLikeArithmetic(compact)) return evaluateArithmetic(value);
+  if (looksLikeArithmetic(compact)) return evaluateArithmetic(normalizedChars);
 
-  const commaIndex = compact.lastIndexOf(",");
-  const dotIndex = compact.lastIndexOf(".");
-  let normalized = compact.replace(/^[\u2212\u2013]/, "-");
-  if (commaIndex >= 0 && dotIndex >= 0) {
-    normalized = commaIndex > dotIndex
-      ? normalized.replace(/\./g, "").replace(",", ".")
-      : normalized.replace(/,/g, "");
-  } else if (commaIndex >= 0) {
-    normalized = normalized.replace(",", ".");
-  }
-
-  const parsed = Number(normalized);
+  const parsed = Number(normalizeNumberToken(compact));
   return Number.isFinite(parsed) ? parsed : Number.NaN;
 }
 
@@ -228,9 +270,10 @@ export function parseMeasurementInput(value: string | number) {
  */
 export function resolveMeasurementInput(raw: string | number, current: number) {
   if (typeof raw !== "string") return parseMeasurementInput(raw);
-  const compact = raw.trim().replace(/[\s\u00a0]/g, "");
-  if (!compact.endsWith("%")) return parseMeasurementInput(raw);
-  const percent = parseMeasurementInput(raw.trim().slice(0, -1));
+  const normalized = normalizeNumericChars(raw);
+  const compact = normalized.trim().replace(/[\s\u00a0]/g, "");
+  if (!compact.endsWith("%")) return parseMeasurementInput(normalized);
+  const percent = parseMeasurementInput(normalized.trim().slice(0, -1));
   if (!Number.isFinite(percent) || !Number.isFinite(current)) return Number.NaN;
   return current * (percent / 100);
 }
@@ -310,7 +353,7 @@ export function parseLengthMm(raw: string | number) {
 
 /** A trailing percent scales the current value (millimetres), anything else is a distance. */
 export function resolveLengthMm(raw: string | number, currentMm: number) {
-  if (typeof raw === "string" && raw.trim().endsWith("%")) return resolveMeasurementInput(raw, currentMm);
+  if (typeof raw === "string" && normalizeNumericChars(raw).trim().endsWith("%")) return resolveMeasurementInput(raw, currentMm);
   return parseLengthMm(raw);
 }
 
