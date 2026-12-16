@@ -8,6 +8,7 @@ import {
   MIN_SKADIS_JOINER_ACROSS,
   MIN_SKADIS_JOINER_PLATE,
   normalizeSkadisPart,
+  SKADIS_BOSS_DIAMETER,
   SKADIS_PART_START,
   SKADIS_SLOT_HEIGHT,
   SKADIS_SLOT_WIDTH,
@@ -135,6 +136,32 @@ describe("Nordic Joiner (Discussion #2533)", () => {
     expect([0, 10, 20, 30, 40, 50, 60, 70].filter(fitsAcross).length).toBeGreaterThan(0);
   });
 
+  it("starts short enough to fit between the screw bosses of two Nordic Boards side by side (Discussion #2749)", () => {
+    // Two new boards next to each other, the seam at x = 0, with their screw holes: the bosses near the seam lie
+    // 120 mm apart up the side and leave 108 mm between them.
+    const start = SKADIS_PART_START.joiner;
+    const size = SKADIS_PART_START.board;
+    const board = skadisBoardLayout(size.width, size.height, 0.2);
+    const shift = (x: number) => (point: { x: number; y: number }) => ({ x: point.x + x, y: point.y });
+    const slots = [...board.slots.map(shift(-size.width / 2)), ...board.slots.map(shift(size.width / 2))];
+    const bosses = [...board.screws.map(shift(-size.width / 2)), ...board.screws.map(shift(size.width / 2))];
+    const near = bosses.filter((boss) => Math.abs(boss.x) - SKADIS_BOSS_DIAMETER / 2 < start.width / 2);
+    expect(near.length).toBeGreaterThan(0);
+    const layout = skadisJoinerLayout(start.width, start.height, 0.2);
+    // It keeps every peg it had at 120 mm.
+    expect(layout.pegs.length).toBe(skadisJoinerLayout(start.width, 120, 0.2).pegs.length);
+    // Somewhere along the seam, in steps of 1 mm, every peg is in a slot and the plate clears every boss.
+    const clear = (bottom: number) => near.every((boss) => boss.y + SKADIS_BOSS_DIAMETER / 2 <= bottom + 1e-6 || boss.y - SKADIS_BOSS_DIAMETER / 2 >= bottom + start.height - 1e-6);
+    const fits = (bottom: number) => clear(bottom) && layout.pegs.every((peg) => inSlot({ x: peg.x, y: peg.y + bottom }, slots, layout.pegWidth, layout.pegHeight));
+    const places = Array.from({ length: size.height - start.height + 1 }, (_, at) => at).filter(fits);
+    expect(places.length).toBeGreaterThan(0);
+    // The old 120 mm joiner found no such place.
+    const old = skadisJoinerLayout(start.width, 120, 0.2);
+    const oldClear = (bottom: number) => near.every((boss) => boss.y + SKADIS_BOSS_DIAMETER / 2 <= bottom + 1e-6 || boss.y - SKADIS_BOSS_DIAMETER / 2 >= bottom + 120 - 1e-6);
+    const oldFits = (bottom: number) => oldClear(bottom) && old.pegs.every((peg) => inSlot({ x: peg.x, y: peg.y + bottom }, slots, old.pegWidth, old.pegHeight));
+    expect(Array.from({ length: size.height - 120 + 1 }, (_, at) => at).filter(oldFits)).toEqual([]);
+  });
+
   it("builds a closed plate with its pegs, the pegs as long as the board is thick", () => {
     const depth = DEFAULT_SKADIS_JOINER_PLATE + 5;
     const geometry = createSkadisGeometry({ width: 60, height: 120, depth, skadisBoard: 5, skadisPart: "joiner" });
@@ -170,9 +197,9 @@ describe("Nordic Joiner (Discussion #2533)", () => {
     expect(skadisNeedsKernel("joiner")).toBe(true);
     expect(skadisFixedSize({ skadisPart: "joiner", width: 60, height: 120, depth: 8 })).toBeNull();
     expect(skadisMinimumSize("joiner")).toEqual({ width: MIN_SKADIS_JOINER, height: MIN_SKADIS_JOINER });
-    expect(SKADIS_PART_START.joiner).toEqual({ width: 60, height: 120, holder: 8 });
+    expect(SKADIS_PART_START.joiner).toEqual({ width: 60, height: 106, holder: 8 });
     const made = makeShapeFromAsset(libraryShapeAssets.find((asset) => asset.id === "skadisJoiner")!, { x: 0, z: 0 });
-    expect(made).toMatchObject({ kind: "skadis", skadisPart: "joiner", width: 60, height: 120, depth: 8, skadisBoard: 5 });
+    expect(made).toMatchObject({ kind: "skadis", skadisPart: "joiner", width: 60, height: 106, depth: 8, skadisBoard: 5 });
     expect(made.skadisFillet).toBeUndefined();
     const thick = makeShapeFromAsset(libraryShapeAssets.find((asset) => asset.id === "skadisJoiner")!, { x: 0, z: 0 }, { skadisBoard: 6 });
     expect(thick.depth).toBe(DEFAULT_SKADIS_JOINER_PLATE + 6);
