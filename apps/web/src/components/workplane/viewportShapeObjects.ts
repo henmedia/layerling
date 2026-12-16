@@ -1873,11 +1873,44 @@ function turnOverIfShown(object: THREE.Object3D, shapeId: string) {
   if (!tagTurnSuspended && tagsShownTurned.has(shapeId)) object.rotateZ(Math.PI);
 }
 
+const tapeTopologyKeyCache = new WeakMap<WorkplaneShape, { rev: string; key: string }>();
+
+function cachedTapeShapeTopologyKey(shape: WorkplaneShape): string {
+  const rev = `${manifoldRevision()}:${fontChangeCount()}`;
+  const cached = tapeTopologyKeyCache.get(shape);
+  if (cached && cached.rev === rev) return cached.key;
+  const key = tapeShapeTopologyKey(shape);
+  tapeTopologyKeyCache.set(shape, { rev, key });
+  return key;
+}
+
+function attachTapeTopologyKey(object: THREE.Object3D, shape: WorkplaneShape) {
+  object.userData._tapeTopologyShape = shape;
+  if (!Object.getOwnPropertyDescriptor(object.userData, "tapeTopologyKey")?.get) {
+    Object.defineProperty(object.userData, "tapeTopologyKey", {
+      enumerable: true,
+      configurable: true,
+      get() {
+        const s = (this as { _tapeTopologyShape?: WorkplaneShape })._tapeTopologyShape;
+        return s ? cachedTapeShapeTopologyKey(s) : undefined;
+      },
+      set(value: string | undefined) {
+        Object.defineProperty(this, "tapeTopologyKey", {
+          value,
+          writable: true,
+          enumerable: true,
+          configurable: true,
+        });
+      },
+    });
+  }
+}
+
 export function updateShapeObjectTransform(object: THREE.Group, shape: WorkplaneShape) {
   object.name = shape.name;
   object.userData.shapeId = shape.id;
   object.userData.tapeDimensions = [shapeWidth(shape), shape.height, shapeDepth(shape)] satisfies [number, number, number];
-  object.userData.tapeTopologyKey = tapeShapeTopologyKey(shape);
+  attachTapeTopologyKey(object, shape);
   object.position.set(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z);
   object.rotation.set(
     THREE.MathUtils.degToRad(shape.rotationX ?? 0),
@@ -1891,7 +1924,7 @@ export function updateShapeObjectTransform(object: THREE.Group, shape: Workplane
 
 export function syncShapeObjectDimensions(object: THREE.Group, shape: WorkplaneShape) {
   object.userData.tapeDimensions = [shapeWidth(shape), shape.height, shapeDepth(shape)] satisfies [number, number, number];
-  object.userData.tapeTopologyKey = tapeShapeTopologyKey(shape);
+  attachTapeTopologyKey(object, shape);
   const surface = object.children.find((child): child is THREE.Mesh => child instanceof THREE.Mesh && Boolean(child.userData.shapeSurface));
   // A painted body's mesh is built at its size (paintedBodyGeometry): it is no unit body to stretch.
   if (!surface || surface.geometry.userData.paintColors) return;
@@ -2895,7 +2928,7 @@ export function createShapeObject(
   group.userData.selectionOutlineColor = selectionOutlineColor;
   group.userData.acceleratedPicking = acceleratedPicking;
   group.userData.tapeDimensions = [shapeWidth(shape), shape.height, shapeDepth(shape)] satisfies [number, number, number];
-  group.userData.tapeTopologyKey = tapeShapeTopologyKey(shape);
+  attachTapeTopologyKey(group, shape);
   group.position.set(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z);
   group.rotation.set(
     THREE.MathUtils.degToRad(shape.rotationX ?? 0),

@@ -810,7 +810,10 @@ export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart"> 
   return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap" || shape.skadisPart === "openGridConnector" || shape.skadisPart === "tClip" || shape.skadisPart === "tClipSeat");
 }
 
+const canonicalShapes = new WeakSet<WorkplaneShape>();
+
 export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
+  if (canonicalShapes.has(unrepaired)) return unrepaired;
   const shape = repairClampedMeshBase(unrepaired);
   const next: WorkplaneShape = {
     ...shape,
@@ -926,6 +929,7 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   if (shape.edgeTreatmentHistory) {
     next.edgeTreatmentHistory = canonicalEdgeTreatmentHistory(shape.edgeTreatmentHistory);
   }
+  canonicalShapes.add(next);
   return next;
 }
 
