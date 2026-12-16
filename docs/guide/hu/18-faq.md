@@ -164,7 +164,7 @@ Bővebben: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### Hogyan frissül a saját példányom?
 
-Ha a „Start layerling” parancsikonnal indítod, minden indításkor letölti a legújabb verziót, az MCP-szerverrel együtt. Ha másképp indult, például az MI indította `npm run dev` paranccsal, akkor úgy marad, ahogy van: ezután a parancsikonnal indítsd, vagy kérd meg az MI-t, hogy frissítse a layerlinget (`git pull` és `npm install`), és indítsa újra. Utána az MI-klienst is indítsd újra, hogy lássa az új eszközöket. Amíg a layerling még fut, a parancsikon csak újra megnyitja: előbb zárd be a „layerling server” ablakot. A parancsikon által megnyitott ablak megmondja, frissített-e, vagy miért hagyta ki a frissítést, például mert a mappában fájlok változtak. A kiadási megjegyzések zip-fájljára nincs szükséged.
+Ha a „Start layerling” parancsikonnal indítod, minden indításkor letölti a legújabb verziót, az MCP-szerverrel együtt. Ha másképp indult, például az MI indította `npm run dev` paranccsal, akkor úgy marad, ahogy van: ezután a parancsikonnal indítsd, vagy kérd meg az MI-t, hogy frissítse a layerlinget (`git pull` és `npm install`), és indítsa újra. Utána az MI-klienst is indítsd újra, hogy lássa az új eszközöket. Amíg a layerling még fut, a parancsikon csak újra megnyitja: előbb zárd be a „layerling server” ablakot. A parancsikon által megnyitott ablak megmondja, frissített-e, vagy miért hagyta ki a frissítést, például mert a mappában fájlok változtak. Ha a verziót úgy tartanád meg, ahogy van, és kihagynád a frissítést, hozz létre egy üres no-update.txt fájlt a layerling mappában; töröld, ha újra frissítéseket szeretnél. A kiadási megjegyzések zip-fájljára nincs szükséged.
 
 Bővebben: [Beállítás](chapter:ai-with-mcp#beallitas)
 
@@ -266,11 +266,11 @@ Bővebben: [Importálás](chapter:files-and-saving#importalas)
 
 A többszínű SVG színenként egy testként érkezik, ezért a kitöltése nem állítható be egyszerre mindegyiknek. Jelöld ki az összes részét, és kattints a nézetsávon erre: {{ui:camera.sketchFromOutline}}. A felülről látott közös körvonaluk új vázlat lesz, és ez testet készít belőle: {{ui:sketch.finishSketch}}. A tulajdonságaiban a(z) {{ui:prop.sketchSilhouette}} kihagyja a lyukakat, a(z) {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} pedig külső vonallá teszi. A színes részek változatlanok maradnak.
 
-Bővebben: [Importálás](chapter:files-and-saving#importalas)
+Bővebben: [Kitöltés és sziluett](chapter:sketches#kitoeltes-es-sziluett)
 
 ### Hogyan tehetek tömörré egy üreges importált modellt?
 
-A fallal és üres belsővel exportált modell két felületből áll: a külső és a belső héjból. Jelöld ki, és kattints a(z) {{ui:inspector.separateParts}} gombra (a jobb gombos menüben is megtalálod): a belső héj önálló testté válik. Jelöld ki és told ki: a külső héj tömör testként marad meg. Vágásra nincs szükség.
+A fallal és üres belsővel exportált modell két felületből áll: a külső és a belső héjból. Jelöld ki, és kattints a(z) {{ui:inspector.separateParts}} gombra (a jobb gombos menüben is megtalálod): a belső héj önálló testté válik. Jelöld ki és töröld ki: a külső héj tömör testként marad meg. Vágásra nincs szükség.
 
 Bővebben: [Részek szétválasztása](chapter:solids-and-holes#reszek-szetvalasztasa)
 
