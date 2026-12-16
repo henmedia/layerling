@@ -6959,6 +6959,10 @@ export function LayerlingEditor({
       setNotice(bodyLockRefusalMessage([selectedShape]));
       return;
     }
+    if (historyViewStateRef.current) {
+      setNotice(t("status.historyViewBlocksEdits"));
+      return;
+    }
     const operation = sketchBodyOperation(selectedShape);
     let initialProfile = selectedShape.sketchProfile;
     let initialRevolve = selectedShape.sketchRevolve;
@@ -7005,52 +7009,54 @@ export function LayerlingEditor({
         : null;
       if (turn) editWorkplane = placementWorkplaneFromSurface({ x: plateX, y: origin.y, z: plateZ }, { x: 0, y: 1, z: 0 }, { x: 1, y: 0, z: 0 });
     } else if (operation === "revolve") {
-      const quaternion = quaternionForShape(selectedShape);
+      // A line drawn with a stroke turns as the band it makes: the height of the sketch needs the runtime, also in a
+      // project that was just opened.
+      const sourceProjectId = projectInfoRef.current.projectId;
+      if (selectedShape.sketchProfile.stroke && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
+      if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyViewStateRef.current) return;
+      const currentTarget = shapesRef.current.find((shape) => shape.id === selectedShape.id);
+      if (!currentTarget?.sketchProfile || bodyLocked(currentTarget)) return;
+      const quaternion = quaternionForShape(currentTarget);
       const normal = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternion).normalize();
       const xAxis = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion).normalize();
       const origin = new THREE.Vector3(
-        selectedShape.x,
-        (selectedShape.elevation ?? 0) + selectedShape.height / 2,
-        selectedShape.z,
-      ).addScaledVector(normal, -selectedShape.height / 2);
+        currentTarget.x,
+        (currentTarget.elevation ?? 0) + currentTarget.height / 2,
+        currentTarget.z,
+      ).addScaledVector(normal, -currentTarget.height / 2);
       editWorkplane = placementWorkplaneFromSurface(
         { x: origin.x, y: origin.y, z: origin.z },
         { x: normal.x, y: normal.y, z: normal.z },
         { x: xAxis.x, y: xAxis.y, z: xAxis.z },
       );
-      // A line drawn with a stroke turns as the band it makes: the height of the sketch needs the runtime, also in a
-      // project that was just opened.
-      const sourceProjectId = projectInfoRef.current.projectId;
-      if (selectedShape.sketchProfile.stroke && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
-      if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current) return;
-      const currentTarget = shapesRef.current.find((shape) => shape.id === selectedShape.id);
-      if (!currentTarget || bodyLocked(currentTarget)) return;
-      const runtime = selectedShape.sketchProfile.stroke ? loadedManifoldRuntime() : null;
-      let built = selectedShape.sketchProfile;
+      initialProfile = currentTarget.sketchProfile;
+      initialRevolve = currentTarget.sketchRevolve;
+      const runtime = currentTarget.sketchProfile.stroke ? loadedManifoldRuntime() : null;
+      let built = currentTarget.sketchProfile;
       try {
-        if (runtime) built = revolveBuildProfile(runtime, selectedShape.sketchProfile);
+        if (runtime) built = revolveBuildProfile(runtime, currentTarget.sketchProfile);
       } catch {
-        built = selectedShape.sketchProfile;
+        built = currentTarget.sketchProfile;
       }
       const bounds = sketchOutlineBounds(built);
-      const zs = selectedShape.sketchProfile.points.map((point) => point.z);
+      const zs = currentTarget.sketchProfile.points.map((point) => point.z);
       const maxZ = bounds
         ? bounds.maxZ
         : zs.length
           // A loop, not a spread: a traced sketch can have more points than a call takes arguments (Antigravity round 32).
-          ? maxOf(zs) + (selectedShape.sketchProfile.stroke ? selectedShape.sketchProfile.stroke.width / 2 : 0)
+          ? maxOf(zs) + (currentTarget.sketchProfile.stroke ? currentTarget.sketchProfile.stroke.width / 2 : 0)
           : 0;
-      const stretch = revolveBodyStretch(selectedShape, { allowTreated: true });
+      const stretch = revolveBodyStretch(currentTarget, { allowTreated: true });
       if (stretch?.kind === "round") {
-        initialProfile = scaledRevolveSketchProfile(selectedShape.sketchProfile, stretch.radiusScale, stretch.heightScale, maxZ);
-        initialRevolve = scaledRevolveSettings(selectedShape.sketchRevolve, stretch.heightScale);
+        initialProfile = scaledRevolveSketchProfile(currentTarget.sketchProfile, stretch.radiusScale, stretch.heightScale, maxZ);
+        initialRevolve = scaledRevolveSettings(currentTarget.sketchRevolve, stretch.heightScale);
         noteScale = [stretch.radiusScale, stretch.heightScale, stretch.radiusScale];
       } else if (stretch?.kind === "unmatched") {
         unmatchedScale = true;
       }
       // Open an upright revolved body's sketch at its current elevation so it lines up with surrounding bodies (#2344).
-      if (revolveBodyStandsUpright(selectedShape) && !selectedShape.mirrorY) {
-        turn = revolveEditVerticalTurn(selectedShape.elevation ?? 0, maxZ);
+      if (revolveBodyStandsUpright(currentTarget) && !currentTarget.mirrorY) {
+        turn = revolveEditVerticalTurn(currentTarget.elevation ?? 0, maxZ);
       }
     }
     beginSketch(operation, initialProfile, selectedShape.id, initialRevolve, editWorkplane, turn, noteScale, unmatchedScale ? t("status.revolveEditScaleLost") : undefined);
