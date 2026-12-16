@@ -982,12 +982,17 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
     // One closed body, its volume what was asked for: a pocket in an open side would leave its lining loose inside.
     const checked = (result: ShapeHandle, wallVolume: number | null): ShapeHandle | null => {
       const solids = cad.isSolid(result) ? [cad.copy(result)] : cad.getSubShapes(result, "solid");
-      const [wall] = solids;
-      const volume = solids.length === 1 ? cad.getVolume(wall) : 0;
-      const good = solids.length === 1 && shapeIsValid(cad, wall) && volume > 0 && reachesOut(wall, flat, openSides.map(([side]) => side), flat ? [] : openNormals.map(({ normal }) => normal))
-        && (wallVolume === null || Math.abs(volume - wallVolume) <= (bodyVolume + wallVolume) * 1e-5);
-      releaseAll(cad, good ? solids.slice(1) : solids);
-      return good ? wall : null;
+      let keep: ShapeHandle | null = null;
+      try {
+        const [wall] = solids;
+        const volume = solids.length === 1 ? cad.getVolume(wall) : 0;
+        const good = solids.length === 1 && shapeIsValid(cad, wall) && volume > 0 && reachesOut(wall, flat, openSides.map(([side]) => side), flat ? [] : openNormals.map(({ normal }) => normal))
+          && (wallVolume === null || Math.abs(volume - wallVolume) <= (bodyVolume + wallVolume) * 1e-5);
+        if (good) keep = wall;
+        return keep;
+      } finally {
+        releaseAll(cad, keep === null ? solids : solids.filter((handle) => handle !== keep));
+      }
     };
     const attempt = (build: (own: (handle: ShapeHandle) => ShapeHandle) => ShapeHandle | null): ShapeHandle | null => {
       const owned: ShapeHandle[] = [];
@@ -1040,9 +1045,13 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
           const result = checked(own(cad.shell(solid, open, -thickness, tolerance, join)), null);
           if (!result) return null;
           // The body is the cavity: no wall may stand in it.
-          if (Math.abs(cad.getVolume(own(cad.common(result, solid)))) <= bodyVolume * 1e-5) return result;
-          cad.release(result);
-          return null;
+          let keep = false;
+          try {
+            keep = Math.abs(cad.getVolume(own(cad.common(result, solid)))) <= bodyVolume * 1e-5;
+          } finally {
+            if (!keep) releaseAll(cad, [result]);
+          }
+          return keep ? result : null;
         });
         if (wall) return wall;
       }
