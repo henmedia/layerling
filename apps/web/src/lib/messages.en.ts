@@ -4559,7 +4559,7 @@ export const MESSAGES_EN = {
   "prop.twistRoundHint": "A round body looks the same when twisted, since every slice of it is a circle. With only a few sides, the twist shows.",
   "prop.widthOffset": "Width Offset",
   "prop.tiltedMeasures": "The body is tilted: Length, Width and Height are its own measures, not the directions in space.",
-  "prop.fieldInputHint": "Number fields also take a percentage (50 %) and sums such as 40+2 or (140+2)/2.",
+  "prop.fieldInputHint": "Number fields also take a percentage (50 %), a unit (1 in, 2.5 cm) and sums such as 40+2 or (140+2)/2.",
   "prop.tiltedOverall": "Overall size in space: {length} long, {width} wide, {height} high ({unit}).",
   "prop.settingsBeforeEdgeFeature": "Made from: {shape}. Its own settings come back when {feature} is taken back: {undo} under \"{list}\".",
   "prop.lengthOffset": "Length Offset",

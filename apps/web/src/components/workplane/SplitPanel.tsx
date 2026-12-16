@@ -4,7 +4,7 @@ import { ArrowLeftRight, Check, LoaderCircle, MousePointerClick, X } from "lucid
 import { useEffect, useRef, useState } from "react";
 import { useWheelField } from "@/lib/useWheelField";
 import { wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
-import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput } from "@/lib/measurementUnits";
+import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput, parseMeasurementInput } from "@/lib/measurementUnits";
 import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxisLabel, splitPositionFromShown, splitRotationAxes, splitShownPosition, type SplitRotation } from "@/lib/modelSplit";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
@@ -151,15 +151,15 @@ export function splitDisplayNumber(value: number): number {
  * How far the plane stands from the face Pick face laid it on (Discussion #2282). It starts at 0; type -25 and the plane
  * goes 25 below the face, while the position above it keeps saying where the plane really is.
  */
-function SplitFaceOffsetField({ value, unit, accuracy, step, disabled, onCommit }: {
+function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit }: {
   value: number;
   unit: string;
-  accuracy: WorkplaneWorkspaceSettings["accuracy"];
+  workspace: WorkplaneWorkspaceSettings;
   step: number;
   disabled: boolean;
   onCommit: (value: number) => void;
 }) {
-  const formatted = formatMeasurementNumber(value, accuracy, step);
+  const formatted = formatMeasurementNumber(value, workspace.accuracy, step);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(formatted);
   useEffect(() => {
@@ -181,7 +181,7 @@ function SplitFaceOffsetField({ value, unit, accuracy, step, disabled, onCommit 
       return;
     }
     openedWithRef.current = null;
-    const parsed = parseMeasurementInput(draft);
+    const parsed = parseLengthInput(draft, workspace);
     if (Number.isFinite(parsed)) onCommit(parsed);
     setEditing(false);
   };
@@ -391,7 +391,7 @@ export function SplitPanel({
   const positionInputRef = useRef<HTMLInputElement>(null);
   const positionWheelShownRef = useRef<string | null>(null);
   useWheelField(positionInputRef, positionEditing && !busy, ({ direction, keys }) => {
-    const parsed = parseMeasurementInput(positionDraft);
+    const parsed = parseLengthInput(positionDraft, workspace);
     const current = Number.isFinite(parsed) ? parsed : displayPosition;
     const next = Math.min(displayMax, Math.max(displayMin, wheelNextValue(current, direction, wheelBaseStep(displayMin, displayMax, displayStep, unit === "in"), keys)));
     const shown = formatMeasurementNumber(next, workspace.accuracy, displayStep);
@@ -413,7 +413,7 @@ export function SplitPanel({
       return;
     }
     positionWheelShownRef.current = null;
-    const value = parseMeasurementInput(positionDraft);
+    const value = parseLengthInput(positionDraft, workspace);
     if (Number.isFinite(value)) applyDisplayPosition(value);
     setPositionEditing(false);
   };
@@ -569,7 +569,7 @@ export function SplitPanel({
           <SplitFaceOffsetField
             value={splitDisplayNumber(displayPosition - displayFace)}
             unit={unit}
-            accuracy={workspace.accuracy}
+            workspace={workspace}
             step={displayStep}
             disabled={positionLocked}
             onCommit={(offset) => applyDisplayPosition(displayFace + offset)}

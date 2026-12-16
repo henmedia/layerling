@@ -105,7 +105,7 @@ import {
 import { numberLocale, t, type MessageKey } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { readStartCornerRulerPlace, readStartWithCornerRuler, writeStartCornerRulerPlace, writeStartWithCornerRuler, type StartCornerRulerPlace } from "@/lib/cornerRulerStore";
-import { measurementOptionLabel, normalizeScaleForUnits, parseMeasurementInput, scaleOptionsForUnits, WORKSPACE_UNIT_OPTIONS } from "@/lib/measurementUnits";
+import { measurementOptionLabel, normalizeScaleForUnits, parseMeasurementInput, scaleOptionsForUnits, WORKSPACE_UNIT_OPTIONS, parseLengthInput } from "@/lib/measurementUnits";
 import { shapeAssetDefaultDimensions, shapeAssetLabel, shapeAssetSpecialDefaults, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { BOOLEAN_TRIANGLE_LIMIT_PRESETS, BOOLEAN_TRIANGLE_LIMIT_STEP, DEFAULT_WORKPLANE_WORKSPACE, HOLE_OPACITY_MAX, HOLE_OPACITY_MIN, effectiveHoleOpacity, ZOOM_SPEED_SLIDER_MAX, PAN_SPEED_SLIDER_MAX, MAX_BOOLEAN_TRIANGLE_LIMIT, MAX_CUSTOM_SHAPE_DIMENSION, MAX_HIGH_RESOLUTION_SIDES, MAX_HIGH_RESOLUTION_STEPS, MIN_BOOLEAN_TRIANGLE_LIMIT, MIN_CUSTOM_SHAPE_DIMENSION, booleanTriangleLimitPreset, workspaceForUnits, snapGridForUnits, type BooleanTriangleLimitPreset, DEFAULT_SNAP_GRID, MAX_CUSTOM_SNAP_GRID, MAX_CUSTOM_SNAP_GRID_NAME, MAX_CUSTOM_SNAP_GRIDS, MIN_CUSTOM_SNAP_GRID, customSnapGridDivisors, customSnapGridLabel, customSnapGridSize, moveCustomSnapGrid, parseCustomSnapGrid, readWorkspaceDefault, resetGridInSavedDefault, snapGridOptions, sortCustomSnapGridsBySize, standardGridSettings, workspaceWithSavedDefault } from "@/lib/workplaneSettings";
 import { DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, IMPERIAL_GRID_BLOCK_PRESETS, inchGridPresetMm, workplaneGridPalette } from "@/lib/workplaneGrid";
@@ -830,7 +830,7 @@ export function WorkspaceSettingsModal({
     patchWorkspace({ shapeCustomizations: nextCustomizations });
   };
   const setShapeDefaultDimension = (key: "width" | "depth" | "height", rawValue: string) => {
-    const parsed = parseMeasurementInput(rawValue);
+    const parsed = parseLengthInput(rawValue);
     if (!Number.isFinite(parsed)) return;
     const nextValue = clamp(parsed, MIN_CUSTOM_SHAPE_DIMENSION, MAX_CUSTOM_SHAPE_DIMENSION);
     patchShapeCustomization(selectedShapeKind, key === "width" && selectedShapeKind === "cone"
@@ -844,7 +844,7 @@ export function WorkspaceSettingsModal({
       patchShapeCustomization(selectedShapeKind, { [field.key]: undefined });
       return;
     }
-    const parsed = parseMeasurementInput(rawValue);
+    const parsed = field.unit === "mm" ? parseLengthInput(rawValue) : parseMeasurementInput(rawValue);
     if (!Number.isFinite(parsed)) return;
     const clamped = clamp(parsed, field.min, field.max);
     const nextValue = field.step === 1 ? Math.round(clamped) : clamped;
@@ -869,7 +869,7 @@ export function WorkspaceSettingsModal({
       patchShapeCustomization(selectedShapeKind, { maxDimension: undefined });
       return;
     }
-    const parsed = parseMeasurementInput(rawValue);
+    const parsed = parseLengthInput(rawValue);
     if (!Number.isFinite(parsed)) return;
     patchShapeCustomization(selectedShapeKind, {
       maxDimension: clamp(parsed, MIN_CUSTOM_SHAPE_DIMENSION, MAX_CUSTOM_SHAPE_DIMENSION),
@@ -881,7 +881,7 @@ export function WorkspaceSettingsModal({
     patchWorkspace({ shapeCustomizations: nextCustomizations });
   };
   const setDimension = (key: "width" | "depth", value: string) => {
-    const parsed = parseMeasurementInput(value);
+    const parsed = parseLengthInput(value);
     const next = clamp(Number.isFinite(parsed) ? parsed : workspace[key], MIN_WORKSPACE_SIZE, MAX_WORKSPACE_SIZE);
     setDimensionDrafts((current) => ({ ...current, [key]: next.toFixed(workspace.accuracy) }));
     // A size typed by hand is no longer the chosen printer's plate.
@@ -915,7 +915,7 @@ export function WorkspaceSettingsModal({
     patchWorkspace({ gridBlockPreset, gridBlockSize: gridBlockSizeForPreset(gridBlockPreset, workspace.gridBlockSize) });
   };
   const setGridBlockSize = (value: string) => {
-    const parsed = parseMeasurementInput(value);
+    const parsed = parseLengthInput(value);
     const next = clamp(Number.isFinite(parsed) ? parsed : workspace.gridBlockSize, MIN_GRID_BLOCK_SIZE, MAX_GRID_BLOCK_SIZE);
     setGridBlockSizeDraft(next.toFixed(workspace.accuracy));
     patchWorkspace({ gridBlockPreset: "Custom", gridBlockSize: next });
@@ -2639,7 +2639,7 @@ function CustomSnapGridList({
     const draft = sizeDrafts[index];
     setSizeDrafts(({ [index]: _committed, ...rest }) => rest);
     if (draft === undefined) return;
-    const parsed = parseMeasurementInput(draft);
+    const parsed = parseLengthInput(draft);
     if (!Number.isFinite(parsed) || parsed <= 0) return;
     const size = Number(clamp(parsed, MIN_CUSTOM_SNAP_GRID, MAX_CUSTOM_SNAP_GRID).toFixed(4));
     const from = grids[index].size;

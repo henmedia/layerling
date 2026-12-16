@@ -4542,7 +4542,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.twistRoundHint": "Et rundt legeme ser likt ut når det vris, fordi hvert snitt av det er en sirkel. Med få sider synes vridningen.",
   "prop.widthOffset": "Breddeforskyvning",
   "prop.tiltedMeasures": "Legemet står på skrå: Lengde, Bredde og Høyde er legemets egne mål, ikke retningene i rommet.",
-  "prop.fieldInputHint": "Tallfelt godtar også prosent (50 %) og regnestykker som 40+2 eller (140+2)/2.",
+  "prop.fieldInputHint": "Tallfelt godtar også prosent (50 %), enheter (1 in, 2,5 cm) og regnestykker som 40+2 eller (140+2)/2.",
   "prop.tiltedOverall": "Total størrelse i rommet: lengde {length}, bredde {width}, høyde {height} ({unit}).",
   "prop.settingsBeforeEdgeFeature": "Laget av: {shape}. Formens egne innstillinger kommer tilbake når {feature} angres: {undo} under «{list}».",
   "prop.lengthOffset": "Lengdeforskyvning",

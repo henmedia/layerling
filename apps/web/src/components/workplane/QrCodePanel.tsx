@@ -7,7 +7,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { numberLocale, t } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
-import { parseMeasurementInput } from "@/lib/measurementUnits";
+import { parseLengthInput } from "@/lib/measurementUnits";
 import {
   DEFAULT_QR_CODE_HEIGHT,
   DEFAULT_QR_PLATE_THICKNESS,
@@ -84,13 +84,13 @@ export function QrCodePanel({ onClose, onCreate }: {
   }, [errorCorrection, fits, text]);
   const onPlate = style !== "code";
   const across = matrix ? matrix.length + (onPlate && quietZone ? 2 * QR_QUIET_MODULES : 0) : 0;
-  const sizeValue = parseMeasurementInput(size);
+  const sizeValue = parseLengthInput(size);
   const width = sizeBy === "width" ? sizeValue : sizeValue * across;
   const widthOk = Number.isFinite(width) && width >= MIN_QR_WIDTH && width <= MAX_QR_WIDTH;
   const moduleSize = matrix && widthOk ? qrModuleSize(matrix.length, width, style, quietZone) : null;
-  const heightValue = parseMeasurementInput(codeHeight);
+  const heightValue = parseLengthInput(codeHeight);
   const heightOk = Number.isFinite(heightValue) && heightValue >= MIN_QR_HEIGHT && heightValue <= MAX_QR_HEIGHT;
-  const plateValue = parseMeasurementInput(plateThickness);
+  const plateValue = parseLengthInput(plateThickness);
   const minPlate = style === "engraved" ? MIN_QR_ENGRAVED_PLATE_THICKNESS : MIN_QR_HEIGHT;
   const plateOk = !onPlate || (Number.isFinite(plateValue) && plateValue >= minPlate && plateValue <= MAX_QR_HEIGHT);
   // An engraving leaves at least a thin floor under it.
@@ -101,7 +101,7 @@ export function QrCodePanel({ onClose, onCreate }: {
   const chooseStyle = (next: QrStyle) => {
     if (next === style) return;
     // The code alone stands 4 mm high; on a plate it is a 1 mm relief. A height typed in stays.
-    const wasDefault = parseMeasurementInput(codeHeight) === (style === "code" ? DEFAULT_QR_CODE_HEIGHT : DEFAULT_QR_RELIEF);
+    const wasDefault = parseLengthInput(codeHeight) === (style === "code" ? DEFAULT_QR_CODE_HEIGHT : DEFAULT_QR_RELIEF);
     if (wasDefault) setCodeHeight(String(next === "code" ? DEFAULT_QR_CODE_HEIGHT : DEFAULT_QR_RELIEF));
     setStyle(next);
   };

@@ -246,12 +246,74 @@ function looksLikeArithmetic(compact: string) {
   return /[*\u00d7\u00f7()xX]/.test(compact) || /.[+\-\u2212\u2013/]/.test(compact.replace(/\d[eE][-+]\d/g, "0"));
 }
 
-/** Whether typed text is a calculation worth remembering (#180): arithmetic that works out, not a plain number, fraction or percentage. */
+/** Whether typed text is a calculation worth remembering (#180): arithmetic that works out, not a plain number, fraction, percentage or one length with its unit. */
 export function isArithmeticInput(text: string) {
-  const normalized = normalizeNumericChars(text);
+  const readable = lengthInputText(text);
+  if (readable !== text && /^\s*[+-]?\s*\([\d.e+-]+\)\s*$/.test(readable)) return false;
+  const normalized = normalizeNumericChars(readable);
   const compact = normalized.trim().replace(/[\s\u00a0]/g, "");
   if (!compact || compact.endsWith("%") || parseFractionInput(normalized) !== null || !looksLikeArithmetic(compact)) return false;
   return Number.isFinite(evaluateArithmetic(normalized));
+}
+
+type LengthWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale">;
+
+const MILLIMETER_WORKSPACE: LengthWorkspace = { units: "Metric (Default)", scale: "1:1 (millimeters)" };
+
+/** The units a length may be typed with, longest spelling first, so that "mm" is not read as metres. */
+const TYPED_LENGTH_UNITS: ReadonlyArray<readonly [spellings: string, millimeters: number]> = [
+  ["inches|inch|zoll|in|''|[\"\\u2033\\u201d]", MILLIMETERS_PER_INCH],
+  ["feet|foot|ft|['\\u2032\\u2019]", MILLIMETERS_PER_FOOT],
+  ["studs|stud", MILLIMETERS_PER_STUD],
+  ["mm|\\u043c\\u043c|\\u0645\\u0645|\\u339c", 1],
+  ["cm|\\u0441\\u043c|\\u0633\\u0645|\\u339d", 10],
+  ["m|\\u043c|\\u0645", 1000],
+];
+const TYPED_UNIT = `(?:${TYPED_LENGTH_UNITS.map(([spellings]) => spellings).join("|")})(?![a-z\\u0430-\\u044f\\u0621-\\u064a])`;
+// 1 5/8, 5/8, 1\u215d, 1 000, 12.5 or .5
+const TYPED_QUANTITY = "(?:(?:\\d+\\s+)?\\d+\\/\\d+|(?:\\d+\\s*)?[\\u00bd\\u00bc\\u00be\\u215b-\\u215e]|\\d{1,3}(?:\\s\\d{3})+(?:[.,]\\d+)?|[.,]?\\d[\\d.,]*)";
+const LENGTHS_WITH_UNITS = new RegExp(`(?<![\\d.,])(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s*)+`, "gi");
+const LENGTH_WITH_UNIT = new RegExp(`(${TYPED_QUANTITY})\\s*(${TYPED_UNIT})`, "gi");
+const BRACKET_WITH_UNIT = new RegExp(`\\)\\s*(${TYPED_UNIT})`, "gi");
+const HAS_UNIT = new RegExp(`[\\d.,)\\u00bd\\u00bc\\u00be\\u215b-\\u215e]\\s*${TYPED_UNIT}`, "i");
+// 1-5/8 in and 5' 6-1/2": the hyphen joins where the length stands alone; inside a sum it is a minus, as without a unit.
+const HYPHENED_FRACTION = new RegExp(`^(\\s*-?\\s*(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s*)?)(\\d+-\\d+\\/\\d+)(?=\\s*${TYPED_UNIT}\\s*$)`, "i");
+
+function typedUnitMillimeters(unit: string) {
+  return TYPED_LENGTH_UNITS.find(([spellings]) => new RegExp(`^(?:${spellings})$`, "i").test(unit))?.[1] ?? Number.NaN;
+}
+
+/**
+ * A length typed or pasted with its unit, written in the field's own one: "1 in" in a millimetre field becomes
+ * "(25.4)", "1 in + 3 mm" a sum that works out, "1 ft 2 in" and 1'2" one length. A number without a unit is in the
+ * field's unit as ever, and text without any unit comes back as it was.
+ */
+export function lengthInputText(text: string, workspace: LengthWorkspace = MILLIMETER_WORKSPACE) {
+  // 1'000 is the Swiss thousand, not one foot and nothing.
+  const source = normalizeNumericChars(text).replace(/(?<=\d)['\u2019](?=\d{3}(?!\d))/g, "");
+  if (!HAS_UNIT.test(source)) return text;
+  const perDisplayUnit = lengthDisplayUnit(workspace).millimetersPerUnit;
+  return source
+    .replace(HYPHENED_FRACTION, (whole: string, before: string, fraction: string) =>
+      parseFractionInput(fraction) === null ? whole : before + fraction.replace("-", " "))
+    .replace(BRACKET_WITH_UNIT, (_whole: string, unit: string) => `)*(${typedUnitMillimeters(unit) / perDisplayUnit})`)
+    .replace(LENGTHS_WITH_UNITS, (run: string) => {
+      let sum = 0;
+      let last = Number.POSITIVE_INFINITY;
+      for (const [, quantity, unit] of run.matchAll(LENGTH_WITH_UNIT)) {
+        const millimeters = typedUnitMillimeters(unit);
+        // "1 m 20 cm" goes on in a smaller unit; "20 mm 30 mm" misses its sign and stays unread.
+        if (!(millimeters < last)) return run;
+        last = millimeters;
+        sum += parseMeasurementInput(quantity) * millimeters;
+      }
+      return Number.isFinite(sum) ? `(${sum / perDisplayUnit})` : run;
+    });
+}
+
+/** What parseMeasurementInput reads, for a field that holds a length: a unit may stand behind a number. In the field's unit, millimetres without a workspace. */
+export function parseLengthInput(value: string | number, workspace: LengthWorkspace = MILLIMETER_WORKSPACE) {
+  return parseMeasurementInput(typeof value === "string" ? lengthInputText(value, workspace) : value);
 }
 
 export function parseMeasurementInput(value: string | number) {
@@ -351,7 +413,7 @@ export function formatLengthMm(value: number, accuracy: number) {
 
 /** What the user types is in the workspace unit; the result is millimetres. */
 export function parseLengthMm(raw: string | number) {
-  return displayToMillimeters(parseMeasurementInput(raw), lengthUnit);
+  return displayToMillimeters(parseLengthInput(raw, lengthUnit), lengthUnit);
 }
 
 /** A trailing percent scales the current value (millimetres), anything else is a distance. */

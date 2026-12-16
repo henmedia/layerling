@@ -4548,7 +4548,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.twistRoundHint": "Egy kerek test elcsavarva is ugyanúgy néz ki, mert minden metszete kör. Kevés oldallal a csavarás látszik.",
   "prop.widthOffset": "Eltolás szélességben",
   "prop.tiltedMeasures": "A test meg van döntve: a Hosszúság, a Szélesség és a Magasság a saját méretei, nem a térbeli irányok.",
-  "prop.fieldInputHint": "A számmezők százalékot (50 %) és számításokat is elfogadnak, például 40+2 vagy (140+2)/2.",
+  "prop.fieldInputHint": "A számmezők százalékot (50 %), mértékegységet (1 in, 2,5 cm) és számításokat is elfogadnak, például 40+2 vagy (140+2)/2.",
   "prop.tiltedOverall": "Teljes méret a térben: {length} hosszú, {width} széles, {height} magas ({unit}).",
   "prop.settingsBeforeEdgeFeature": "Ebből készült: {shape}. A saját beállításai visszajönnek, ha ezt visszavonod: {feature}. {undo} itt: „{list}”.",
   "prop.lengthOffset": "Eltolás hosszban",

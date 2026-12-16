@@ -4701,7 +4701,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.twistRoundHint": "גוף עגול נראה אותו דבר גם כשהוא מפותל, כי כל חתך שלו הוא עיגול. עם מעט צלעות הפיתול נראה.",
   "prop.widthOffset": "היסט רוחב",
   "prop.tiltedMeasures": "הגוף מוטה: אורך, רוחב וגובה הם המידות שלו עצמו, לא הכיוונים במרחב.",
-  "prop.fieldInputHint": "שדות המספרים מקבלים גם אחוזים (50 %) וחישובים כמו 40+2 או (140+2)/2.",
+  "prop.fieldInputHint": "שדות המספרים מקבלים גם אחוזים (50 %), יחידות (1 in, ‏2.5 cm) וחישובים כמו 40+2 או (140+2)/2.",
   "prop.tiltedOverall": "גודל כולל במרחב: אורך {length}, רוחב {width}, גובה {height} ({unit}).",
   "prop.settingsBeforeEdgeFeature": "נוצר מ: {shape}. ההגדרות שלו חוזרות כשמבטלים את: {feature}. {undo} תחת «{list}».",
   "prop.lengthOffset": "היסט אורך",

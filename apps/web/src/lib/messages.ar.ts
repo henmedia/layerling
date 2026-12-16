@@ -5073,7 +5073,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.twistRoundHint": "الجسم المستدير يبدو كما هو عند التوائه، لأن كل مقطع منه دائرة. أما مع عدد قليل من الأضلاع فيظهر الالتواء.",
   "prop.widthOffset": "إزاحة العرض",
   "prop.tiltedMeasures": "الجسم مائل: الطول والعرض والارتفاع هي قياساته الخاصة، وليست الاتجاهات في الفراغ.",
-  "prop.fieldInputHint": "تقبل حقول الأرقام أيضًا نسبة مئوية (50 %) وعمليات حسابية مثل 40+2 أو (140+2)/2.",
+  "prop.fieldInputHint": "تقبل حقول الأرقام أيضًا نسبة مئوية (50 %) ووحدة قياس (1 in، ‏2.5 cm) وعمليات حسابية مثل 40+2 أو (140+2)/2.",
   "prop.tiltedOverall": "الحجم الكلي في الفراغ: الطول {length}، العرض {width}، الارتفاع {height} ({unit}).",
   "prop.settingsBeforeEdgeFeature": "صُنع من: {shape}. تعود إعداداته الخاصة عند التراجع عن: {feature}. {undo} تحت «{list}».",
   "prop.lengthOffset": "إزاحة الطول",

@@ -4542,7 +4542,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.twistRoundHint": "Jasad bulat kelihatan sama apabila dipintal, kerana setiap keratannya ialah bulatan. Dengan hanya beberapa sisi, pintalan itu kelihatan.",
   "prop.widthOffset": "Ofset Lebar",
   "prop.tiltedMeasures": "Badan condong: Panjang, Lebar dan Tinggi ialah ukuran badan itu sendiri, bukan arah dalam ruang.",
-  "prop.fieldInputHint": "Medan nombor juga menerima peratus (50 %) dan pengiraan seperti 40+2 atau (140+2)/2.",
+  "prop.fieldInputHint": "Medan nombor juga menerima peratus (50 %), unit (1 in, 2.5 cm) dan pengiraan seperti 40+2 atau (140+2)/2.",
   "prop.tiltedOverall": "Saiz keseluruhan dalam ruang: panjang {length}, lebar {width}, tinggi {height} ({unit}).",
   "prop.settingsBeforeEdgeFeature": "Dibuat daripada: {shape}. Tetapan asalnya akan dipulihkan apabila {feature} dibatalkan: {undo} di bawah “{list}”.",
   "prop.lengthOffset": "Ofset Panjang",

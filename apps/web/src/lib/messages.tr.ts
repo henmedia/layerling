@@ -4542,7 +4542,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.twistRoundHint": "Yuvarlak bir gövde bükülünce aynı görünür, çünkü her kesiti bir dairedir. Kenar sayısı az olunca burgu görünür.",
   "prop.widthOffset": "Genişlik kayması",
   "prop.tiltedMeasures": "Gövde eğik: Uzunluk, Genişlik ve Yükseklik uzaydaki yönler değil, kendi ölçüleridir.",
-  "prop.fieldInputHint": "Sayı alanları yüzde (50 %) ve 40+2 ya da (140+2)/2 gibi hesaplar da kabul eder.",
+  "prop.fieldInputHint": "Sayı alanları yüzde (50 %), birim (1 in, 2,5 cm) ve 40+2 ya da (140+2)/2 gibi hesaplar da kabul eder.",
   "prop.tiltedOverall": "Uzaydaki toplam boyut: {length} uzunluk, {width} genişlik, {height} yükseklik ({unit}).",
   "prop.settingsBeforeEdgeFeature": "Kaynak: {shape}. {feature} geri alındığında kendi ayarları geri gelir: \"{list}\" altında {undo}.",
   "prop.lengthOffset": "Uzunluk kayması",

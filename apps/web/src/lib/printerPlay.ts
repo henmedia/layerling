@@ -1,4 +1,4 @@
-import { parseMeasurementInput } from "@/lib/measurementUnits";
+import { parseLengthInput } from "@/lib/measurementUnits";
 import type { ShapeCustomization, ShapeKind } from "@/types/layerling";
 
 /*
@@ -40,7 +40,7 @@ export const PRINTER_PLAYS_STORAGE_KEY = "layerling.printerPlays";
 export function normalizePrinterPlay(value: unknown): number | null {
   if (typeof value !== "number" && typeof value !== "string") return null;
   if (typeof value === "string" && !value.trim()) return null;
-  const number = parseMeasurementInput(value);
+  const number = parseLengthInput(value);
   if (!Number.isFinite(number) || number < MIN_PRINTER_PLAY) return null;
   return roundPlay(Math.min(MAX_PRINTER_PLAY, number));
 }
