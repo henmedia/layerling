@@ -7,7 +7,7 @@ summary: Napisi dvignjeni ali vdolbeni, s sedmimi pisavami ali z lastno – in p
 
 V knjižnici oblik izberi {{ui:shape.text}} in ga odloži. V polje {{ui:prop.text}} desno vpišeš, kaj naj tam piše. Nastavitve pod njim:
 
-- **{{ui:prop.font}}:** Na voljo je sedem pisav: Multilanguage, Sans, Serif, Script, Monospace, Rounded in Stencil (črke iz ravnih črt). Novo besedilo se začne v Sans. Šumniki in znaki € so v vsaki pisavi. Lastne pisave se dodajo, glej [Lastne pisave](#lastne-pisave) spodaj.
+- **{{ui:prop.font}}:** Na voljo je osem pisav: Multilanguage, Sans, Serif, Script, Monospace, Rounded, Stencil (črke iz ravnih črt) in Japanese (Zen Maru Gothic). Novo besedilo se začne v Sans. Šumniki in znaki € so v vsaki pisavi, prav tako japonski znaki kana, običajni kanji in veliko redkih za imena, kot so 澤, 槇 in 檜: japonsko ime deluje v vsaki pisavi in na imenski tablici. Japonski znaki se prenesejo, ko jih besedilo prvič potrebuje (redki kanji v drugi datoteki, le ko jih besedilo vsebuje), zato tako besedilo za trenutek pokaže vprašaje; nato ostanejo shranjeni na računalniku in delujejo tudi brez povezave. Deluje tudi kitajščina: poenostavljeni in tradicionalni znaki, kot sta 说明书 in 說明書, prihajajo iz pisave Resource Han Rounded v dodatnih datotekah, ki se prenesejo na enak način, le tiste, ki jih besedilo potrebuje. Lastne pisave se dodajo, glej [Lastne pisave](#lastne-pisave) spodaj.
 - **{{ui:nameTag.letterSize}}:** Kako velike so črke, gledano od zgoraj; {{ui:prop.height}} določa, kako debele so. Drsnik sega do 60 mm; večje črke do 400 mm lahko vpišete neposredno.
 - **{{ui:prop.height}}:** Kako visoko pisava štrli iz ploskve.
 - **{{ui:prop.bevel}}:** Zaobli robove črk, da delujejo mehkeje. Z {{ui:prop.segments}} določiš, v koliko stopnjah.
