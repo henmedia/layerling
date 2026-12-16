@@ -41,4 +41,26 @@ describe("audit gp5-06: editor core", () => {
     expect(labelBlock).toContain("|| historyViewStateRef.current");
     expect(labelBlock).toContain("|| historyIndexRef.current !== historyRef.current.length - 1");
   });
+
+  it("clears keyRunRef on applyHistoryIndex, finalizeInteractionHistory, setActivePlacementWorkplane, and history-limit trim", () => {
+    const trimStart = editorSource.indexOf("const bounded = boundedEditorHistoryState(");
+    expect(trimStart).toBeGreaterThan(-1);
+    const trimBlock = editorSource.slice(trimStart, editorSource.indexOf("const lastHistoryChangeRef = useRef", trimStart));
+    expect(trimBlock).toContain("keyRunRef.current = null;");
+
+    const dragStart = editorSource.indexOf("const finalizeInteractionHistory = useCallback(");
+    expect(dragStart).toBeGreaterThan(-1);
+    const dragBlock = editorSource.slice(dragStart, editorSource.indexOf("const interactionStartShapesRef = useRef", dragStart));
+    expect(dragBlock).toContain("if (appendHistoryEntry(entry)) keyRunRef.current = null;");
+
+    const jumpStart = editorSource.indexOf("const applyHistoryIndex = useCallback(");
+    expect(jumpStart).toBeGreaterThan(-1);
+    const jumpBlock = editorSource.slice(jumpStart, editorSource.indexOf("const undo = useCallback(", jumpStart));
+    expect(jumpBlock).toContain("keyRunRef.current = null;");
+
+    const wpStart = editorSource.indexOf("const setActivePlacementWorkplane = useCallback(");
+    expect(wpStart).toBeGreaterThan(-1);
+    const wpBlock = editorSource.slice(wpStart, editorSource.indexOf("const setViewportPlacementWorkplane = useCallback(", wpStart));
+    expect(wpBlock).toContain("keyRunRef.current = null;");
+  });
 });

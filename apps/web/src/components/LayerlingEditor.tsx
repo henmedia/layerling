@@ -6114,6 +6114,7 @@ export function LayerlingEditor({
     if (bounded.entries !== historyRef.current || bounded.index !== historyIndexRef.current) {
       historyRef.current = bounded.entries;
       historyIndexRef.current = bounded.index;
+      keyRunRef.current = null;
       pruneOpenGroupHistory(bounded.entries);
       setHistory(bounded.entries);
       setHistoryIndex(bounded.index);
@@ -6162,7 +6163,7 @@ export function LayerlingEditor({
       return;
     }
 
-    appendHistoryEntry(entry);
+    if (appendHistoryEntry(entry)) keyRunRef.current = null;
   }, [appendHistoryEntry]);
 
   useEffect(() => {
@@ -9263,6 +9264,7 @@ export function LayerlingEditor({
     // A workplane that comes back or goes away is a step of its own - say so (#246).
     const workplaneChanged = placementWorkplaneFingerprint(resolved.placementWorkplane) !== placementWorkplaneFingerprint(placementWorkplaneRef.current);
     historyIndexRef.current = resolved.index;
+    keyRunRef.current = null;
     shapesRef.current = resolved.shapes;
     selectedIdsRef.current = resolved.selectedIds;
     notesRef.current = resolved.notes;
@@ -16452,7 +16454,9 @@ export function LayerlingEditor({
     placementElevationRef.current = horizontalElevation;
     setPlacementElevation(horizontalElevation);
     if (placementWorkplaneFingerprint(normalizedNext) !== placementWorkplaneFingerprint(previous)) {
-      appendHistoryEntry(editorHistoryEntry(shapesRef.current, selectedIdsRef.current, notesRef.current, normalizedNext));
+      if (appendHistoryEntry(editorHistoryEntry(shapesRef.current, selectedIdsRef.current, notesRef.current, normalizedNext))) {
+        keyRunRef.current = null;
+      }
       syncProjectShapes(shapesRef.current, true);
     }
     setNotice(source === "shape"
