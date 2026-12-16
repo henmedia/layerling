@@ -18958,6 +18958,7 @@ export function LayerlingEditor({
   const iconTagCreateRunRef = useRef(0);
   const qrCodeCreateRunRef = useRef(0);
   const toolInsertCreateRunRef = useRef(0);
+  const toolInsertAbortRef = useRef<AbortController | null>(null);
   useEffect(() => {
     if (!iconTagPanelOpen) iconTagCreateRunRef.current += 1;
   }, [iconTagPanelOpen]);
@@ -18965,8 +18966,16 @@ export function LayerlingEditor({
     if (!qrCodePanelOpen) qrCodeCreateRunRef.current += 1;
   }, [qrCodePanelOpen]);
   useEffect(() => {
-    if (!toolInsertPanelOpen) toolInsertCreateRunRef.current += 1;
+    if (!toolInsertPanelOpen) {
+      toolInsertCreateRunRef.current += 1;
+      toolInsertAbortRef.current?.abort();
+      toolInsertAbortRef.current = null;
+    }
   }, [toolInsertPanelOpen]);
+  useEffect(() => () => {
+    toolInsertAbortRef.current?.abort();
+    toolInsertAbortRef.current = null;
+  }, []);
 
   /** The icon tag window's OK: the SVG (or the traced picture) as a new icon tag on the plate, selected. */
   const createIconTag = useCallback(async (source: IconSource, width: number) => {
@@ -18995,8 +19004,19 @@ export function LayerlingEditor({
   const createToolInsert = useCallback(async (outline: PocketOutline, settings: ToolInsertSettings) => {
     const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++toolInsertCreateRunRef.current;
-    const built = await toolInsertShape(outline, settings, workspaceSettingsRef.current.booleanTriangleLimit);
-    if (toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+    toolInsertAbortRef.current?.abort();
+    const controller = new AbortController();
+    toolInsertAbortRef.current = controller;
+    let built: WorkplaneShape;
+    try {
+      built = await toolInsertShape(outline, settings, workspaceSettingsRef.current.booleanTriangleLimit, controller.signal);
+    } catch (error) {
+      if (controller.signal.aborted || toolInsertCreateRunRef.current !== run) return;
+      throw error;
+    } finally {
+      if (toolInsertAbortRef.current === controller) toolInsertAbortRef.current = null;
+    }
+    if (controller.signal.aborted || toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
     const [shape] = ontoActivePlate([built]);
     commitShapes([...shapesRef.current, shape], [shape.id], t("status.toolInsertAdded"));
     setToolInsertPanelOpen(false);
