@@ -122,5 +122,18 @@
     "guide": {
       "chapter": "threads"
     }
+  },
+  {
+    "title": {
+      "en": "Gridfinity: a rounded floor in plain bins and trays",
+      "de": "Gridfinity: ein verrundeter Boden auch ohne Fächer und Griffmulde"
+    },
+    "body": {
+      "en": "The floor of a bin or tray now meets its walls in a curve as wide as the inner corners, 2.8 mm with the usual wall, so small parts no longer sit in a sharp edge. It used to come only with a finger scoop or compartments. A floor without compartments and with no room for it below the top or the lip's support stays sharp, as in a bin of 1 height unit, and so does the floor of a stacking tray while it lies in the foot.",
+      "de": "Der Boden eines Behälters oder einer Schale geht jetzt in einer Rundung mit dem Radius der Innenecken in die Wände über, 2,8 mm bei der üblichen Wand, sodass kleine Teile nicht mehr in einer scharfen Kante sitzen. Bisher gab es sie nur mit einer Griffmulde oder mit Fächern. Ein Boden ohne Fächer und ohne Platz dafür unter der Oberkante oder der Stütze des Stapelrands bleibt scharfkantig, wie in einem Behälter mit 1 Höheneinheit, und ebenso der Boden einer stapelbaren Schale, solange er in ihrem Fuß liegt."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
   }
 ]

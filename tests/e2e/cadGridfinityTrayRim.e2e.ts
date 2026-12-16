@@ -54,6 +54,20 @@ describe("exact Gridfinity tray with the stacking rim", () => {
     expectBuilt(rim({ width: 10, depth: 10, gridfinityWallThickness: 1.4 }), 0.005);
   });
 
+  it("draws a side open over a floor raised above the foot as the exact body has it, with the floor's rounding (Discussion #2766)", () => {
+    // The rounding's last ring lies on the inner corners' centres, which would leave the cut's rings unmatched and the
+    // mesh 2 to 8 % off.
+    for (const part of [
+      rim({ gridfinityOpenLeft: true, gridfinityFloorHeight: 6 }),
+      rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 6 }),
+      rim({ gridfinityOpenFront: true, gridfinityOpenLeft: true, gridfinityFloorHeight: 8 }),
+      rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 6, gridfinityWallThickness: 0.8 }),
+      rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 6, gridfinityWallThickness: 1.4 }),
+      rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 10, gridfinityCompartmentsX: 2 }),
+      rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 6, width: 41.5, depth: 41.5 }),
+    ]) expectBuilt(part, 0.001);
+  });
+
   it("stands in the lip of a tray of its size: it sinks 0.35 mm into it until the slopes meet, closed or open at the front", () => {
     const lower = gridfinityPartSolid(cad, rim());
     for (const upper of [gridfinityPartSolid(cad, rim()), gridfinityPartSolid(cad, rim({ gridfinityOpenFront: true })), gridfinityPartSolid(cad, rim({ gridfinityOpenFront: true, gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, gridfinityLabelLeft: true }))]) {

@@ -64,10 +64,11 @@ export { MIN_GRIDFINITY_LABEL_TEXT_SIZE, GRIDFINITY_LABEL_FONTS, MIN_GRIDFINITY_
  * quarter circle into the wall, from wall to wall, so small parts can be
  * pushed out. Unless it is set, the radius is half the height from the floor
  * up to where the lip's support leaves the wall, or to the top without the
- * lip. A bin with a scoop has every inner floor edge rounded as much as its
- * inner corners, 2.8 mm with a wall of 0.95 (the wall profile's last step,
- * filleted in the exact body), and the scoop is that rounding made large on its
- * wall.
+ * lip. Every bin and tray has its inner floor edges rounded as much as its
+ * inner corners where there is room above the floor (Discussion #2766), 2.8 mm
+ * with a wall of 0.95 (the wall profile's last step, filleted in the exact
+ * body), but not a rim tray's floor in its foot. A scoop is that rounding made
+ * large on its wall.
  * The scoops come from the same pieces in both kernels (gridfinityScoopPieces):
  * joined like the shelves in the mesh, cut out of the inside in the exact body.
  *
@@ -1477,10 +1478,11 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   const lettered = tray && !lip && gridfinityLabelTextGiven(shape) ? [dividerTop - GRIDFINITY_LABEL_TEXT_HEIGHT, ...lands.map((land) => dividerTop - GRIDFINITY_LABEL_TEXT_HEIGHT - land)] : [];
   const dividerHeightTop = [...lands.map((land) => dividerTop - land), ...(lip ? [top - (LIP[0][0] - wallThickness)] : []), ...lettered, ...(rim ? rimFootCreases(wallThickness) : [])].find((y) => setTop < dividerTop && y - floor >= MIN_GRIDFINITY_DIVIDER_HEIGHT - 1e-9 && Math.abs(setTop - y) < DIVIDER_CREASE_SNAP) ?? setTop;
   const { open, notches } = openingStates({ switched, openings, size, rim, top, dividerTop, dividerHeightTop, lip, floor, wallThickness, lipChamfer, solid });
-  // A bin with a finger scoop has every inner floor edge rounded, and the scoop is the rounding made large on its wall.
-  const scooped = scoopFits({ type, top, lip, floor, wallThickness, rim }) && LABEL_WALLS.some((wall) => shape[GRIDFINITY_SCOOP_WALL_KEYS[wall]] === true && !switched[wall]);
+  // Every inner floor edge is rounded as much as the inner corners (Discussion #2766), a finger scoop being the rounding
+  // made large on its wall; not on a floor in a rim foot, nor without room for the rounding up to the highest floor, which
+  // also leaves out a baseplate and a solid or filled bin.
   const innerRadius = gridfinityInnerRadius(wallThickness);
-  const floorRounding = scooped ? innerRadius : 0;
+  const floorRounding = !gridfinityFloorInRimFoot({ rim, floor, wallThickness }) && floorMaxHeight({ type, top, lip, wallThickness }) - floor - innerRadius >= FLOOR_SNAP - 1e-9 ? innerRadius : 0;
   // The notches' corners, seen from outside the wall: each takes as much of the size as it has room for (gridfinityOpeningCorners).
   const openingCorner: GridfinityLabelCorner = shape.gridfinityOpeningCorner === "chamfer" ? "chamfer" : DEFAULT_GRIDFINITY_LABEL_CORNER;
   const openingCornerSize = Math.round(clampLabel(shape.gridfinityOpeningCornerSize, 0, 0, MAX_GRIDFINITY_LABEL_CORNER_SIZE) * 100) / 100;
@@ -4609,7 +4611,7 @@ export function gridfinityOpeningFrame(plan: GridfinityPlan, notch: GridfinityNo
   return { origin, inward, along: flip ? { x: -along.x, z: -along.z } : along, length: notch.to - notch.from };
 }
 
-/** What a notch's section and corners follow inside the bin (#455): the floor's rounding, a divided bin's, a scooped bin's, or none. */
+/** What a notch's section and corners follow inside the bin (#455): the floor's rounding, a divided bin's or the bin's own, or none. */
 export function gridfinityOpeningInside(plan: GridfinityPlan, compartments: GridfinityCompartmentPieces | null) {
   return { rounding: compartments ? compartments.floorRounding : plan.floorRounding };
 }
@@ -5448,7 +5450,9 @@ export function gridfinityTriangles(shape: GridfinityShapeFields) {
   };
 
   if (plan.type !== "baseplate") {
-    const wall = gridfinityWallProfile(plan);
+    // A divided bin's floor is rounded by its compartments' cutters, as in the exact body: the bin is drawn without it.
+    const counts = compartmentCounts(shape);
+    const wall = gridfinityWallProfile(plan, counts.x > 1 || counts.z > 1 ? 0 : plan.floorRounding);
     // A tray with the rim (Discussion #2399) is drawn closed here, on its foot: Manifold takes its open sides off.
     const opened = !plan.rim && LABEL_WALLS.some((side) => plan.open[side]);
     if (opened) openBin(wall);
@@ -5528,6 +5532,8 @@ const OPENING_MESH_NUDGE: Vec3 = [1.3e-3, 0.9e-3, 0.7e-3];
 const LABEL_OPEN_TRIM = 1e-3;
 /** Slivers thinner than this, left where pieces meet exactly on the bin's own vertices, are removed. */
 const LABEL_SLIVER = 1e-4;
+/** A rim tray's lofted inside is set in at most this much short of the corners' centres (mm), so no ring loses points there. */
+const LOFT_CORNER_GAP = 1e-6;
 /**
  * The letters on a bin's shelves (#1308), made from the fonts on the page (gridfinityLabelText.ts): each glyph's outline
  * and holes in the shape's x and z, inside by the even-odd rule, standing on `top`.
@@ -5688,9 +5694,11 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
   };
   try {
     // A ruled loft through steps of the outline as the mesh draws it, centred on (cx, cz). Its rings match point for point
-    // and every face between two is flat, so it is written as one closed mesh: the sides, and a fan over each end.
+    // and every face between two is flat, so it is written as one closed mesh: the sides, and a fan over each end. The
+    // rounding's last ring lies on the corners' centres (Discussion #2766), where its points would fall together and leave
+    // it shorter than the others; no other ring is set in that far.
     const lofted = (cx: number, cz: number, hx: number, hz: number, steps: GridfinityStep[], open?: Record<GridfinityWall, boolean>) => {
-      const rings = steps.map(([inset, y]) => distinctPoints(roundedLoop(cx, cz, hx, hz, GRIDFINITY_BIN_RADIUS, inset, [], [], open)).map((p): Vec3 => [p.x, y, p.z]));
+      const rings = steps.map(([inset, y]) => distinctPoints(roundedLoop(cx, cz, hx, hz, GRIDFINITY_BIN_RADIUS, Math.min(inset, GRIDFINITY_BIN_RADIUS - LOFT_CORNER_GAP), [], [], open)).map((p): Vec3 => [p.x, y, p.z]));
       const triangles: Vec3[][] = [];
       // Wound so the face points along `want`: out from the middle on the sides, down and up at the ends.
       const face = (a: Vec3, b: Vec3, c: Vec3, want: Vec3) => {
@@ -5711,7 +5719,7 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
     // A tray with the rim (Discussion #2399): its inside, from the floor up the foot and over the lip's top (the wall's
     // second step, its third with a chamfer), run out through the open sides as the exact body's cutter is; `into` the
     // wall and `under` the floor by as much.
-    const rimWall = plan.rim && (opened || inFoot) ? gridfinityWallProfile(plan) : null;
+    const rimWall = plan.rim && (opened || inFoot) ? gridfinityWallProfile(plan, compartments ? 0 : plan.floorRounding) : null;
     const lipTop = plan.lipChamfer > 0 ? 2 : 1;
     const rimInside = (wall: GridfinityStep[], into: number, under: number) => {
       const inner = wall.slice(lipTop).reverse().map(([inset, y]): GridfinityStep => [inset - into, y]);

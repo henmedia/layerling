@@ -216,7 +216,8 @@ describe("labels in a bin's outside wall", () => {
     // A 6-unit bin keeps the 3-unit label at its top, the pad's underside sloping back to the wall at 40 degrees.
     const tall = gridfinityLabelledTriangles(runtime, front({ height: 42 + GRIDFINITY_LIP_HEIGHT }));
     expect(gridfinityLabelOutsidePieces(front({ height: 42 + GRIDFINITY_LIP_HEIGHT }))!.pockets[0].bottom).toBeCloseTo(27, 9);
-    expect(filled(tall, [-15, 15], [6, 22], [face - 2.55, face - 1])).toBeLessThan(1e-6);
+    // Above the floor's 2.8 mm rounding (Discussion #2766), which ends 8.75 mm up.
+    expect(filled(tall, [-15, 15], [8.75, 22], [face - 2.55, face - 1])).toBeLessThan(1e-6);
     // Without the lip a floor raised to the wall's top fills the wall behind the pocket: no pad, and the pocket is drawn.
     const full = front({ gridfinityLip: false, height: 21, gridfinityFloorHeight: 21 });
     expect(gridfinityLabelOutsidePieces(full)!.pockets[0].pad).toBeNull();
@@ -315,8 +316,9 @@ describe("labels in a bin's outside wall: the setting", () => {
   it("carries the wall labels to every place that builds or keeps the bin", async () => {
     const shape = canonicalizeShape({ id: "g", name: "bin", kind: "gridfinity", x: 0, z: 0, elevation: 0, rotation: 0, color: "#4f7fa8", ...front() } as unknown as WorkplaneShape);
     const off = { ...shape, gridfinityLabelOutsideFront: undefined };
-    // The pocket's floor, 6 mm up, is in the mesh and the view only with the label.
-    const floorAt = (ys: number[]) => ys.some((y) => Math.abs(y - 6) < 0.01);
+    // The pocket's floor, 6 mm up (0.0017 mm under it as drawn), is in the mesh and the view only with the label;
+    // the bin's floor rounding (Discussion #2766) has a point 0.0038 mm over it.
+    const floorAt = (ys: number[]) => ys.some((y) => Math.abs(y - 6) < 0.003);
     const viewYs = (s: WorkplaneShape) => {
       const ys: number[] = [];
       createShapeObject(s, false, undefined, false).traverse((child) => {

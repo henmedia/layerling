@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Gridfinity
+
+- **Gridfinity: a rounded floor in plain bins and trays (Discussion #2766, @condorzel45-art):** A bin or tray without compartments or a finger scoop met its walls in a sharp edge, where small parts sat and had to be picked out; only one with a scoop or compartments had its floor edges rounded. Now every floor edge is rounded as much as the inner corners, 2.8 mm with the 0.95 mm wall (3.75 mm less the wall), always, with no setting: a 2 × 1 × 3 bin holds 393 mm³ less inside, an 80 × 40 × 20 mm tray 376 mm³. The edges stay sharp on a floor without compartments less than 2.85 mm below the top or the stacking lip's support (the rounding and 0.05 mm, with the 0.95 mm wall), as in a bin of 1 height unit; on the floor of a tray with the stacking rim while it lies in the foot; and from a wall of 3.75 mm, where the inner corners are square too. A notch to the floor now follows the rounding as it did in a divided or scooped bin: in a bin of 2 height units with the lip, a notch 20 mm wide takes corners of at most 9.65 mm at its top instead of 10, and of 2.8 mm at its bottom instead of 2.45; a larger size saved before is built at the new largest. Guide chapter 9 in 27 languages. Tests in `gridfinityGeometry.test.ts`, `gridfinityLabelOutside.test.ts`, `cadGridfinitySides.e2e.ts`, `cadGridfinityWalls.e2e.ts`, `cadGridfinityDividers.e2e.ts`, `cadGridfinityShape.e2e.ts`, `cadGridfinityTrayRim.e2e.ts` and `cadInnerCornerBudget.e2e.ts`. Contributed by @mlugo-apx.
+
 ### Shapes and tools
 
 - **Round nut (comment on #2775, @fabio-lutz):** A nut came as hexagon, square, flange, wing or star knob nut, so a flat ring with an internal thread had to be put together from a cylinder and a tapped hole. **Nut shape** now also has **Round**: a plain ring round the thread, as wide as the hexagon across flats until **Outer diameter** says otherwise, from just round the bore up to eight times the thread. Exact body, STEP, MCP (`threadHead: "round"`, `threadNutSize`), guide and texts in all 27 languages.

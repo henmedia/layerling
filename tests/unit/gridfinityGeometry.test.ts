@@ -212,6 +212,21 @@ function crossings(triangles: V[][], y: number, z = 0.5) {
   return xs.sort((a, b) => a - b);
 }
 
+/**
+ * The same as the mesh draws it: the quarter circle in eight chords, each ring between them the inside's outline set in
+ * by d, its corners in eight chords too. A band between two rings is a prismatoid, h (A0 + 4 Amid + A1) / 6.
+ */
+function meshedFloorRounded(hx: number, hz: number, r: number) {
+  const area = (d: number) => 4 * (hx - d) * (hz - d) - 4 * (r - d) ** 2 * (1 - 4 * Math.sin(Math.PI / 16));
+  let added = 0;
+  for (let k = 0; k < 8; k += 1) {
+    const [a, b] = [k, k + 1].map((n) => (n / 8) * (Math.PI / 2));
+    const [d0, d1, h] = [r - r * Math.cos(a), r - r * Math.cos(b), r * (Math.sin(b) - Math.sin(a))];
+    added += h * area(0) - (h * (area(d0) + 4 * area((d0 + d1) / 2) + area(d1))) / 6;
+  }
+  return added;
+}
+
 const bin = (fields: Record<string, unknown> = {}) => ({ width: 83.5, depth: 41.5, height: 21 + GRIDFINITY_LIP_HEIGHT, gridfinityType: "bin" as const, gridfinityLip: true, ...fields });
 const plate = (fields: Record<string, unknown> = {}) => ({ width: 84, depth: 42, height: 5, gridfinityType: "baseplate" as const, ...fields });
 /** A bin of 2 x 2 x 3 units: 81.6 mm inside both ways. */
@@ -920,8 +935,14 @@ describe("gridfinity finger scoop", () => {
 
   it("draws the scoops in the viewport once Manifold has loaded", () => {
     rememberManifoldRuntime(runtime);
-    const count = (fields: Record<string, unknown>) => createGridfinityGeometry(bin(fields)).getAttribute("position").count;
-    expect(count({ gridfinityScoopFront: true })).toBeGreaterThan(count({}));
+    // A bin without one has its floor rounded too (Discussion #2766), so it is the scoop's volume that tells.
+    const drawn = (fields: Record<string, unknown>) => {
+      const position = createGridfinityGeometry(bin(fields)).getAttribute("position");
+      return signedVolume(Array.from({ length: position.count / 3 }, (_, t) => [0, 1, 2].map((k): V => [position.getX(3 * t + k), position.getY(3 * t + k), position.getZ(3 * t + k)])));
+    };
+    expect(drawn({ gridfinityScoopFront: true })).toBeCloseTo(signedVolume(gridfinityLabelledTriangles(runtime, bin({ gridfinityScoopFront: true }))), 1);
+    // The scoop's share, as the mesh table below has it: 24251.216 with a front scoop, 23646.8348 without.
+    expect(drawn({ gridfinityScoopFront: true }) - drawn({})).toBeCloseTo(24251.216 - 23646.8348, 2);
     // And in the mesh that booleans and the exact body's check use, with every wall and the radius passed on.
     const all = { gridfinityScoopBack: true, gridfinityScoopFront: true, gridfinityScoopLeft: true, gridfinityScoopRight: true, gridfinityScoopRadius: 4 };
     const mesh = meshForShape(binShape(all));
@@ -955,7 +976,7 @@ describe("gridfinity finger scoop", () => {
     expect(crossings(triangles, 7).at(-2)).toBeCloseTo(40.8 - 0.614, 1);
   });
 
-  it("rounds every floor edge of a bin with a scoop by 2.8 mm, the inner corners' radius, and leaves a bin without one sharp", () => {
+  it("rounds every floor edge of a bin by 2.8 mm, the inner corners' radius, with a scoop or without one (Discussion #2766)", () => {
     // Across the middle of a 2 x 1 x 3 bin with a front scoop, at 1 mm above the floor (5.95): the left and right walls
     // (no scoop) stand 0.95 + 2.8 - sqrt(2.8^2 - 1.8^2) = 1.605 in from the outline at 41.75.
     const rounded = gridfinityLabelledTriangles(runtime, bin({ gridfinityScoopFront: true }));
@@ -964,12 +985,47 @@ describe("gridfinity finger scoop", () => {
     expect(walls.at(-2)).toBeCloseTo(41.75 - 1.605, 1);
     // 3 mm up the walls stand straight again.
     expect(crossings(rounded, 9)[1]).toBeCloseTo(-40.8, 5);
-    // Without a scoop the floor meets the wall in a sharp edge, as before.
-    expect(crossings(gridfinityTriangles(bin()), 6.95)[1]).toBeCloseTo(-40.8, 5);
-    expect(gridfinityPlan(bin()).floorRounding).toBe(0);
+    // Without a scoop the floor's edges are rounded the same, which was sharp before (Discussion #2766).
+    const plain = crossings(gridfinityTriangles(bin()), 6.95);
+    expect(plain[1]).toBeCloseTo(-41.75 + 1.605, 1);
+    expect(plain.at(-2)).toBeCloseTo(41.75 - 1.605, 1);
+    expect(gridfinityPlan(bin()).floorRounding).toBeCloseTo(2.8, 9);
     expect(gridfinityPlan(bin({ gridfinityScoopFront: true })).floorRounding).toBeCloseTo(2.8, 9);
-    // A bin with no room for a scoop is not rounded either.
-    expect(gridfinityPlan(bin({ gridfinityScoopFront: true, gridfinityLip: false, height: 7 })).floorRounding).toBe(0);
+  });
+
+  it("adds the mesh's floor rounding to a plain bin's volume (Discussion #2766)", () => {
+    // A 2 x 1 x 3 bin, inside 81.6 x 39.6: the mesh's chords take 402.11 mm³ off the 23244.7224 of a sharp floor.
+    expect(meshedFloorRounded(40.8, 19.8, 2.8)).toBeCloseTo(402.11, 2);
+    expect(signedVolume(gridfinityTriangles(bin()))).toBeCloseTo(23244.7224 + meshedFloorRounded(40.8, 19.8, 2.8), 3);
+  });
+
+  it("leaves the floor sharp where the rounding has no room above it, and on a baseplate, a solid or filled bin and a square inside", () => {
+    const rounding = (fields: Record<string, unknown>) => gridfinityPlan(bin(fields)).floorRounding;
+    // Without the lip the rounding needs 2.8 + 0.05 mm up to the top: a floor of 18.15 has it, 18.2 not.
+    expect(rounding({ gridfinityLip: false, height: 21, gridfinityFloorHeight: 18.15 })).toBeCloseTo(2.8, 9);
+    expect(rounding({ gridfinityLip: false, height: 21, gridfinityFloorHeight: 18.2 })).toBe(0);
+    // With it, up to where the lip's support leaves the wall, at 21 - 1.65 = 19.35.
+    expect(rounding({ gridfinityFloorHeight: 16.5 })).toBeCloseTo(2.8, 9);
+    expect(rounding({ gridfinityFloorHeight: 16.55 })).toBe(0);
+    // A bin of 1 x 1 x 1 has 1.05 mm above its floor, or none with the lip; one of 2 units high has room.
+    const unit = { width: 41.5, depth: 41.5 };
+    expect(rounding({ ...unit, height: 7 + GRIDFINITY_LIP_HEIGHT })).toBe(0);
+    expect(rounding({ ...unit, height: 7, gridfinityLip: false })).toBe(0);
+    expect(rounding({ ...unit, height: 14 + GRIDFINITY_LIP_HEIGHT })).toBeCloseTo(2.8, 9);
+    // A tray of 4 mm has 2.8 above its 1.2 mm floor, too little; 4.05 is enough.
+    const tray = (height: number) => gridfinityPlan({ width: 80, depth: 40, height, gridfinityType: "tray" }).floorRounding;
+    expect(tray(4)).toBe(0);
+    expect(tray(4.05)).toBeCloseTo(2.8, 9);
+    // The inner corners' radius goes with the wall: 3.75 - 2 = 1.75, and none from a wall of 3.75.
+    expect(rounding({ gridfinityWallThickness: 2 })).toBeCloseTo(1.75, 9);
+    expect(rounding({ gridfinityWallThickness: 3.75 })).toBe(0);
+    expect(gridfinityPlan(plate()).floorRounding).toBe(0);
+    expect(gridfinityPlan(bin({ gridfinityWallThickness: 20.75 })).solid).toBe(true);
+    expect(rounding({ gridfinityWallThickness: 20.75 })).toBe(0);
+    expect(gridfinityPlan(bin({ gridfinityFloorHeight: 25.4 })).filled).toBe(true);
+    expect(rounding({ gridfinityFloorHeight: 25.4 })).toBe(0);
+    // Raised to the highest a stacked bin clears there is no wall left inside to round.
+    expect(rounding({ gridfinityFloorHeight: 19.35 })).toBe(0);
   });
 
   it("tells every scoop setting apart and keeps them all through a saved project", async () => {
@@ -1165,7 +1221,8 @@ describe("gridfinity floor height", () => {
     const plain = signedVolume(gridfinityTriangles(bin()));
     const raised = (gridfinityFloorHeight: number) => signedVolume(gridfinityTriangles(bin({ gridfinityFloorHeight }))) - plain;
     expect(raised(10) / (insideArea * (10 - 5.95))).toBeCloseTo(1, 3);
-    expect(raised(19.35) / (insideArea * (19.35 - 5.95))).toBeCloseTo(1, 3);
+    // At the highest, 19.35, the floor has no room left for the rounding the bin on 5.95 has (Discussion #2766).
+    expect((raised(19.35) + meshedFloorRounded(40.8, 19.8, 2.8)) / (insideArea * (19.35 - 5.95))).toBeCloseTo(1, 3);
   });
 
   it("leaves a bin without the lip raised to the top as one solid block", () => {
@@ -1346,20 +1403,22 @@ describe("gridfinity bins without compartments, unchanged by them", () => {
 
   it("builds the same mesh and shelves for every bin of one compartment and every baseplate as before dividers came in", () => {
     // Taken before dividers came in: triangles and volume of the bin's own mesh and of the display mesh, and the
-    // shelf pieces. A bin without dividers must come out exactly as it did then.
+    // shelf pieces. A bin without dividers must come out exactly as it did then, but for its floor's rounding (Discussion
+    // #2766): its own mesh's volume as then with the rounding added, as calculated by hand; the triangles and the display
+    // mesh, whose shelves stand on the rounding, taken again with it.
     const big = { width: 125.5, depth: 83.5, height: 42 + GRIDFINITY_LIP_HEIGHT };
     for (const [fields, triangles, volume, labelledTriangles, labelledVolume, shelves] of [
-      [{}, 1084, 23244.7224, 1084, 23244.7224, null],
-      [{ gridfinityLip: false, height: 21 }, 832, 21309.5035, 832, 21309.5035, null],
-      [{ gridfinityMagnets: true }, 2108, 22611.6933, 2108, 22611.6933, null],
-      [{ width: 41.5, depth: 41.5 }, 716, 12402.4573, 716, 12402.4573, null],
-      [{ gridfinityHalfGrid: true, width: 20.5, depth: 20.5 }, 716, 3459.6073, 716, 3459.6073, null],
-      [{ gridfinityFloorHeight: 12.5 }, 1084, 44365.0148, 1084, 44365.0148, null],
-      [{ gridfinityScoopFront: true }, 1692, 23646.8348, 1456, 24251.216, null],
-      [{ gridfinityScoopFront: true, gridfinityScoopBack: true, gridfinityScoopLeft: true, gridfinityScoopRight: true }, 1692, 23646.8348, 1328, 25374.4196, null],
+      [{}, 1692, 23244.7224, 1692, 23646.8348, null],
+      [{ gridfinityLip: false, height: 21 }, 1440, 21309.5035, 1440, 21711.6159, null],
+      [{ gridfinityMagnets: true }, 2716, 22611.6933, 2716, 23013.8057, null],
+      [{ width: 41.5, depth: 41.5 }, 1228, 12402.4573, 1228, 12659.9244, null],
+      [{ gridfinityHalfGrid: true, width: 20.5, depth: 20.5 }, 1228, 3459.6073, 1228, 3572.4292, null],
+      [{ gridfinityFloorHeight: 12.5 }, 1692, 44365.0148, 1692, 44767.1272, null],
+      [{ gridfinityScoopFront: true }, 1692, 23244.7224, 1456, 24251.216, null],
+      [{ gridfinityScoopFront: true, gridfinityScoopBack: true, gridfinityScoopLeft: true, gridfinityScoopRight: true }, 1692, 23244.7224, 1328, 25374.4196, null],
       [
         { gridfinityLabelBack: true, gridfinityLabelLeft: true, gridfinityLabelRight: true },
-        1084, 23244.7224, 1316, 35465.5396,
+        1692, 23244.7224, 1828, 35867.6515,
         {
           top: 20.15,
           floor: 5.95,
@@ -1375,7 +1434,7 @@ describe("gridfinity bins without compartments, unchanged by them", () => {
       ],
       [
         { gridfinityLabelFront: true, gridfinityLabelFrontLength: 36, gridfinityLabelFrontOffset: -10, gridfinityLabelCorner: "chamfer" },
-        1084, 23244.7224, 1044, 26443.5113,
+        1692, 23244.7224, 1556, 26845.6233,
         {
           top: 20.15,
           floor: 5.95,
@@ -1389,7 +1448,7 @@ describe("gridfinity bins without compartments, unchanged by them", () => {
       ],
       [
         { gridfinityLabelBack: true, gridfinityLabelBackLength: 30, gridfinityLabelBackOffset: 100 },
-        1084, 23244.7224, 1166, 25861.2635,
+        1692, 23244.7224, 1678, 26263.3754,
         {
           top: 20.15,
           floor: 5.95,
@@ -1403,7 +1462,7 @@ describe("gridfinity bins without compartments, unchanged by them", () => {
       ],
       [
         { gridfinityLabelBack: true, gridfinityLabelLeft: true, gridfinityLabelBackWidth: 6, gridfinityLabelLeftWidth: 16 },
-        1084, 23244.7224, 1252, 28951.8788,
+        1692, 23244.7224, 1732, 29348.3455,
         {
           top: 20.15,
           floor: 5.95,
@@ -1418,7 +1477,7 @@ describe("gridfinity bins without compartments, unchanged by them", () => {
       ],
       [
         { ...big, gridfinityLabelBack: true, gridfinityLabelFront: true, gridfinityLabelLeft: true, gridfinityLabelRight: true },
-        2416, 71039.5996, 2558, 103354.7915,
+        3216, 71039.5996, 3070, 104046.1933,
         {
           top: 41.15,
           floor: 5.95,
@@ -1436,8 +1495,9 @@ describe("gridfinity bins without compartments, unchanged by them", () => {
       const context = JSON.stringify(fields);
       const plain = gridfinityTriangles(bin(fields));
       const labelled = gridfinityLabelledTriangles(runtime, bin(fields));
+      const { size } = gridfinityPlan(bin(fields));
       expect(plain.length, context).toBe(triangles);
-      expect(signedVolume(plain), context).toBeCloseTo(volume, 3);
+      expect(signedVolume(plain), context).toBeCloseTo(volume + meshedFloorRounded(size.width / 2 - 0.95, size.depth / 2 - 0.95, 2.8), 3);
       expect(labelled.length, context).toBe(labelledTriangles);
       expect(signedVolume(labelled), context).toBeCloseTo(labelledVolume, 3);
       expect(shelvesOf(fields), context).toEqual(shelves);
@@ -1466,16 +1526,19 @@ describe("gridfinity bins with every side closed, unchanged by open sides", { ti
 
   it("builds the same compartments, dividers and bounds as before open sides came in, also with every side switched off", () => {
     // Taken before open sides came in (#682): triangles and volume of the display mesh, the dividers' and the floors'
-    // bounds, and each compartment's middle and half sizes.
+    // bounds, and each compartment's middle and half sizes. A scooped bin's floor is rounded by its compartments alone.
     const even = [[-27.6, -10.2, 13.2, 9.6], [0, -10.2, 13.2, 9.6], [27.6, -10.2, 13.2, 9.6], [-27.6, 10.2, 13.2, 9.6], [0, 10.2, 13.2, 9.6], [27.6, 10.2, 13.2, 9.6]];
     for (const [fields, triangles, volume, dividers, floors, cells] of [
-      [{ gridfinityScoopFront: true }, 5052, 28365.4391, 3156.200072676, 1791.343643112, even],
-      [{ gridfinityScoopFront: true, gridfinityCompartmentLabels: [{ column: 1, row: 1, side: "back" }] }, 5170, 29894.8093, 3156.200072676, 1791.343643112, even],
+      [{ gridfinityScoopFront: true }, 3868, 28364.9445, 3156.200072676, 1791.343643112, even],
+      [{ gridfinityScoopFront: true, gridfinityCompartmentLabels: [{ column: 1, row: 1, side: "back" }] }, 3986, 29894.3147, 3156.200072676, 1791.343643112, even],
       [
         { gridfinityDividerPositionsX: [10, 60.3], gridfinityDividerPositionsZ: [25.5] }, 3640, 27274.3485, 3156.200072676, 832.455566956,
         [[-36.1, -7.35, 4.7, 12.45], [-5.65, -7.35, 24.55, 12.45], [30.45, -7.35, 10.35, 12.45], [-36.1, 13.05, 4.7, 6.75], [-5.65, 13.05, 24.55, 6.75], [30.45, 13.05, 10.35, 6.75]],
       ],
       [{ gridfinityLip: false, height: 21 }, 3446, 25348.1282, 3176.959865306, 832.455566956, even],
+      // Divided one way only: the compartments still round the floor, and the bin's own wall does not.
+      [{ gridfinityCompartmentsZ: 1 }, 2308, 25419.7749, 1526.857684369, 622.163139511, [[-27.6, 0, 13.2, 19.8], [0, 0, 13.2, 19.8], [27.6, 0, 13.2, 19.8]]],
+      [{ gridfinityCompartmentsX: 1 }, 1852, 25393.1465, 1479.108842184, 648.976419476, [[0, -10.2, 40.8, 9.6], [0, 10.2, 40.8, 9.6]]],
     ] as const) {
       for (const shape of [bin({ gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, ...fields }), bin({ gridfinityCompartmentsX: 3, gridfinityCompartmentsZ: 2, ...fields, ...closed })]) {
         const context = JSON.stringify(shape);
@@ -2417,7 +2480,7 @@ describe("gridfinity open sides", { timeout: 60_000 }, () => {
       // The mesh that booleans and exports use leaves that side open, as calculated by hand in "takes the wall and the lip off".
       const { vertices, faces } = meshForShape(canonicalizeShape(binShape({ [key]: true })));
       const volume = signedVolume(faces.map((face) => face.map((i) => vertices[i]) as V[]));
-      expect(volume, key).toBeCloseTo(key === "gridfinityOpenBack" || key === "gridfinityOpenFront" ? 21497.68 : 22440.95, 1);
+      expect(volume, key).toBeCloseTo(key === "gridfinityOpenBack" || key === "gridfinityOpenFront" ? 21770.2 : 22785.79, 1);
     }
   });
 
@@ -2439,8 +2502,8 @@ describe("gridfinity open sides", { timeout: 60_000 }, () => {
   it("builds no scoop or shelf on an open side, and keeps their settings for when it is closed again", () => {
     const scooped = { gridfinityScoopFront: true };
     expect(gridfinityScoopPieces(bin({ ...scooped, gridfinityOpenFront: true }))).toBeNull();
-    // Nor the floor's rounding, which only a built scoop brings.
-    expect(gridfinityPlan(bin({ ...scooped, gridfinityOpenFront: true })).floorRounding).toBe(0);
+    // The floor stays rounded, as every bin's is (Discussion #2766).
+    expect(gridfinityPlan(bin({ ...scooped, gridfinityOpenFront: true })).floorRounding).toBeCloseTo(2.8, 9);
     expect(gridfinityScoopPieces(bin({ ...scooped, gridfinityOpenFront: false }))).toStrictEqual(gridfinityScoopPieces(bin(scooped)));
     const shelves = { gridfinityLabelFront: true, gridfinityLabelLeft: true };
     const open = piecesOf({ ...shelves, gridfinityOpenFront: true });
@@ -2528,7 +2591,7 @@ describe("gridfinity open sides", { timeout: 60_000 }, () => {
     // support, 0.15 mm up its 45 degrees from 19.35.
     near(crossings(gridfinityLabelledTriangles(runtime, bin({ gridfinityLabelLeft: true, gridfinityOpenFront: true })) as V[][], 19.5, 20.6), [-41.75, -26.8, 40.65, 41.75]);
     // The left scoop's quarter circle (r 6.7, centre 6.68 out and 12.63 up) at 7 mm: 3.048 mm out from the wall. (The right
-    // wall there stands on the floor's rounding, which the scoop brings.)
+    // wall there stands on the floor's rounding.)
     near(crossings(gridfinityLabelledTriangles(runtime, bin({ gridfinityScoopLeft: true, gridfinityOpenFront: true })) as V[][], 7, 20.6).slice(0, 2), [-41.75, -40.8 + 6.68 - Math.sqrt(6.7 ** 2 - 5.63 ** 2)]);
     // The dividers of 1.2 mm at x = -13.8 and 13.8.
     near(crossings(gridfinityLabelledTriangles(runtime, bin({ gridfinityCompartmentsX: 3, gridfinityOpenFront: true })) as V[][], 12, 20.6), [-41.75, -40.8, -14.4, -13.2, 13.2, 14.4, 40.8, 41.75]);
@@ -2548,15 +2611,20 @@ describe("gridfinity open sides", { timeout: 60_000 }, () => {
     // two inner corners' rounding, 2 k (3.75 - i)² up the wall = 59.3455, go; the two outer corners, square from the feet up,
     // gain 2 k 3.75² x 20.65 = 127.5620. 23244.7224 - 1747.0430 = 21497.6794. Open on the left the same with 41.5 for 83.5.
     // All four open: the feet, 13728.2601, and the floor on them, 83.5 x 41.5 x 1.2.
-    for (const [fields, volume] of [
-      [{}, 23244.7224],
-      [{ gridfinityOpenFront: true }, 21497.6794],
-      [{ gridfinityOpenLeft: true }, 22440.9469],
-      [{ gridfinityOpenFront: true, gridfinityOpenBack: true }, 19750.6363],
-      [{ gridfinityOpenFront: true, gridfinityOpenLeft: true }, 20629.7725],
-      [all, 13728.2601 + 83.5 * 41.5 * 1.2],
+    // The floor's edges along the walls left are rounded (Discussion #2766): in the mesh's chords r² (1 - 4 sin(pi / 16))
+    // in section along them, and at each rounded corner a quarter of what the closed bin's rounding has beyond its 220 mm
+    // of edges. Open at the front: 76 mm along the back, 2 x 37.75 along the sides out to the outline, two corners.
+    const section = 2.8 ** 2 * (1 - 4 * Math.sin(Math.PI / 16));
+    const corner = (meshedFloorRounded(40.8, 19.8, 2.8) - 220 * section) / 4;
+    for (const [fields, volume, along, corners] of [
+      [{}, 23244.7224, 220, 4],
+      [{ gridfinityOpenFront: true }, 21497.6794, 76 + 2 * 37.75, 2],
+      [{ gridfinityOpenLeft: true }, 22440.9469, 34 + 2 * 79.75, 2],
+      [{ gridfinityOpenFront: true, gridfinityOpenBack: true }, 19750.6363, 2 * 41.5, 0],
+      [{ gridfinityOpenFront: true, gridfinityOpenLeft: true }, 20629.7725, 79.75 + 37.75, 1],
+      [all, 13728.2601 + 83.5 * 41.5 * 1.2, 0, 0],
     ] as const) {
-      expect(signedVolume(gridfinityTriangles(bin(fields)) as V[][]), JSON.stringify(fields)).toBeCloseTo(volume, 3);
+      expect(signedVolume(gridfinityTriangles(bin(fields)) as V[][]), JSON.stringify(fields)).toBeCloseTo(volume + along * section + corners * corner, 3);
     }
   });
 
@@ -3132,8 +3200,13 @@ describe("gridfinity wall thickness", { timeout: 60_000 }, () => {
   });
 
   it("runs the support down to a thin wall and stops a wall over 1.75 mm at a ledge 0.85 mm under the top", () => {
-    const profile = (w: number, fields = {}) => gridfinityWallProfile(gridfinityPlan(bin({ ...fields, gridfinityWallThickness: w })));
+    // Down to the floor's edge, left sharp here; the rounding (Discussion #2766) ends the wall 3.75 mm in, the corners' centres.
+    const profile = (w: number, fields = {}) => gridfinityWallProfile(gridfinityPlan(bin({ ...fields, gridfinityWallThickness: w })), 0);
     expect(profile(1).slice(5)).toEqual([[1, top - 1.6], [1, 5.95]]);
+    const rounded = gridfinityWallProfile(gridfinityPlan(bin({ gridfinityWallThickness: 1 })));
+    expect(rounded.slice(5, 7)).toEqual([[1, top - 1.6], [1, 5.95 + 2.75]]);
+    expect(rounded.at(-1)![0]).toBeCloseTo(3.75, 9);
+    expect(rounded.at(-1)![1]).toBeCloseTo(5.95, 9);
     expect(profile(1.75)[5][0]).toBe(1.75);
     expect(profile(1.75)[5][1]).toBeCloseTo(ledge, 9);
     for (const w of [2.5, 5]) expect(profile(w).slice(5), `${w}`).toEqual([[1.75, ledge], [w, ledge], [w, 5.95]]);
@@ -3690,7 +3763,7 @@ describe("gridfinity notch corners", { timeout: 60_000 }, () => {
 
   // A bin of 2 x 1 x 3 units: the lip's top at 25.4, the floor at 5.95, the front's straight part from -38 to 38.
   const opening = (entry: Record<string, unknown>, fields: Record<string, unknown> = {}) => bin({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", ...entry }], ...fields });
-  // What the notch follows inside: the floor's rounding (none on a plain bin, 2.8 mm on a divided or scooped one) and the compartments' edges.
+  // What the notch follows inside: the floor's rounding (2.8 mm with the wall of 0.95, Discussion #2766) and the compartments' edges.
   const insideOf = (fields: ReturnType<typeof bin>) => gridfinityOpeningInside(gridfinityPlan(fields), gridfinityCompartmentPieces(fields));
   const cornersOf = (fields: ReturnType<typeof bin>) => {
     const plan = gridfinityPlan(fields);
@@ -3731,17 +3804,21 @@ describe("gridfinity notch corners", { timeout: 60_000 }, () => {
     // 2 height units: the lip's top at 18.4, a slot to the floor 12.45 deep, the rounding 2.8 mm.
     const low = { height: 14 + GRIDFINITY_LIP_HEIGHT, gridfinityOpeningCornerSize: 10 };
     expect(cornersOf(opening({ width: 20 }, { ...low, gridfinityCompartmentsX: 3 }))).toEqual({ fromTop: 9.65, fromBottom: 2.8, toTop: 9.65, toBottom: 2.8 });
-    // Without a rounding in the section there is nothing to stay above.
-    expect(cornersOf(opening({ width: 20 }, low))).toEqual({ fromTop: 10, fromBottom: 2.45, toTop: 10, toBottom: 2.45 });
+    // A bin without dividers has the same rounding (Discussion #2766); without one in the section there is nothing to stay above.
+    expect(cornersOf(opening({ width: 20 }, low))).toEqual({ fromTop: 9.65, fromBottom: 2.8, toTop: 9.65, toBottom: 2.8 });
+    const plan = gridfinityPlan(opening({ width: 20 }, low));
+    expect(gridfinityOpeningCorners(plan, plan.notches[0], { rounding: 0 })).toEqual({ fromTop: 10, fromBottom: 2.45, toTop: 10, toBottom: 2.45 });
   });
 
   it("brings a corner down 0.01 mm at a time while it would end within 0.01 mm of a crease of the wall's section", () => {
-    // A scooped bin's slot to the floor: its section's rounding turns at 5.95 + 2.8 (1 - cos 56.25 degrees), 1.2444 up.
+    // A bin's slot to the floor: its section's rounding turns at 5.95 + 2.8 (1 - cos 56.25 degrees), 1.2444 up.
     // A corner of 1.25 ends 0.0056 over it, 1.24 0.0044 under it, 1.23 0.0144 under it.
     expect(2.8 * (1 - Math.cos((5 * Math.PI) / 16))).toBeCloseTo(1.2444, 4);
     expect(cornersOf(opening({ width: 20 }, { gridfinityScoopBack: true, gridfinityOpeningCornerSize: 1.25 }))).toMatchObject({ fromBottom: 1.23, toBottom: 1.23 });
+    expect(cornersOf(opening({ width: 20 }, { gridfinityOpeningCornerSize: 1.25 }))).toMatchObject({ fromBottom: 1.23, toBottom: 1.23 });
     // Without that rounding the same corner keeps the size set.
-    expect(cornersOf(opening({ width: 20 }, { gridfinityOpeningCornerSize: 1.25 }))).toMatchObject({ fromBottom: 1.25, toBottom: 1.25 });
+    const plan = gridfinityPlan(opening({ width: 20 }, { gridfinityOpeningCornerSize: 1.25 }));
+    expect(gridfinityOpeningCorners(plan, plan.notches[0], { rounding: 0 })).toMatchObject({ fromBottom: 1.25, toBottom: 1.25 });
   });
 
   it("brings a corner down while it would leave a sliver of wall beside the corner's seam or cross a crease just beside it", () => {
@@ -3940,12 +4017,14 @@ describe("gridfinity tray", { timeout: 60_000 }, () => {
     }
   });
 
-  it("holds the volume of its walls and floor: the outline over its height less the inside over its depth", () => {
+  it("holds the volume of its walls and floor: the outline over its height less the inside over its depth, and the floor's rounding", () => {
+    // The floor's edges rounded by the inner corners' radius (Discussion #2766): 2.8 mm, 1.75 with a wall of 2.
+    const rounded = (wall: number) => meshedFloorRounded(40 - wall, 20 - wall, 3.75 - wall);
     expect(exact(80, 40, 20, 0.95, 1.2)).toBeCloseTo(7943.63, 2);
-    expect(signedVolume(gridfinityTriangles(tray()))).toBeCloseTo(meshed(80, 40, 20, 0.95, 1.2), 6);
-    expect(signedVolume(gridfinityTriangles(tray()))).toBeCloseTo(7940.93, 2);
-    expect(signedVolume(gridfinityTriangles(tray({ gridfinityWallThickness: 2 })))).toBeCloseTo(meshed(80, 40, 20, 2, 1.2), 6);
-    expect(signedVolume(gridfinityTriangles(tray({ gridfinityFloorHeight: 5 })))).toBeCloseTo(meshed(80, 40, 20, 0.95, 5), 6);
+    expect(signedVolume(gridfinityTriangles(tray()))).toBeCloseTo(meshed(80, 40, 20, 0.95, 1.2) + rounded(0.95), 6);
+    expect(signedVolume(gridfinityTriangles(tray()))).toBeCloseTo(7940.93 + 384.89, 2);
+    expect(signedVolume(gridfinityTriangles(tray({ gridfinityWallThickness: 2 })))).toBeCloseTo(meshed(80, 40, 20, 2, 1.2) + rounded(2), 6);
+    expect(signedVolume(gridfinityTriangles(tray({ gridfinityFloorHeight: 5 })))).toBeCloseTo(meshed(80, 40, 20, 0.95, 5) + rounded(0.95), 6);
   });
 
   it("has a flat bottom: one face down at y = 0 over the whole outline", () => {
@@ -5773,7 +5852,9 @@ describe("gridfinity tray with the stacking rim (Discussion #2399)", { timeout: 
     close(gridfinityWallProfile(gridfinityPlan(rim({ gridfinityWallThickness: 0.97 }))).slice(-1), [[3.12, 1.2]], "0.97");
     // A floor raised to 4 meets the upper slope 4.75 - 4 + 0.95 x sqrt2 = 2.0935 in; from the foot's top up the inside is a bin's.
     close(gridfinityWallProfile(gridfinityPlan(rim({ gridfinityFloorHeight: 4 }))).slice(-2), [[0.95, 4.75 + 0.95 * k], [0.75 + 0.95 * Math.SQRT2, 4]], "floor 4");
-    close(gridfinityWallProfile(gridfinityPlan(rim({ gridfinityFloorHeight: 6 }))).slice(-2), [[0.95, 13.95], [0.95, 6]], "floor 6");
+    // Over the foot's top the floor's edge is rounded by 2.8 mm (Discussion #2766), out to the corners' centres 3.75 in.
+    const raised = gridfinityWallProfile(gridfinityPlan(rim({ gridfinityFloorHeight: 6 })));
+    close([raised[5], raised[6], raised.at(-1)!], [[0.95, 13.95], [0.95, 8.8], [3.75, 6]], "floor 6");
     // The thickest wall, 1.4 mm: at the floor the inside is 1.75 + 1.4 x sqrt2 = 3.73 in, within the corners' 3.75.
     close(gridfinityWallProfile(gridfinityPlan(rim({ gridfinityWallThickness: 1.4 }))).slice(-1), [[1.75 + 1.4 * Math.SQRT2, 1.2]], "1.4");
   });
@@ -5870,6 +5951,10 @@ describe("gridfinity tray with the stacking rim (Discussion #2399)", { timeout: 
       const across = crossings(turned(gridfinityLabelledTriangles(runtime, rim({ gridfinityOpenFront: true, ...fields }))), 8, 7);
       expect(Math.max(...across), JSON.stringify(fields)).toBeLessThan(15);
     }
+    // Divided over a floor raised above the foot, its floor is rounded by the compartments alone (exact body 32738.2451 mm³).
+    const divided = gridfinityLabelledTriangles(runtime, rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 10, gridfinityCompartmentsX: 2 })) as V[][];
+    expect(divided).toHaveLength(1028);
+    expect(signedVolume(divided)).toBeCloseTo(32744.58, 3);
     const open = gridfinityLabelledTriangles(runtime, rim({ gridfinityOpenFront: true }));
     // Across the front, 0.5 mm in from its outline, only the floor and the foot's chamfer under it are left.
     const front = crossings(turned(open), 1, 0.5);
@@ -5917,10 +6002,11 @@ describe("gridfinity tray with the stacking rim (Discussion #2399)", { timeout: 
     await expect(importLylProject(await save([{ ...shape, gridfinityTrayRim: "yes" } as unknown as WorkplaneShape]))).rejects.toThrow("gridfinityTrayRim must be true or false");
   });
 
-  it("takes no finger scoop, whose job the foot's slope does, and rounds no compartment's floor while it lies in the foot", () => {
-    for (const floor of [undefined, 6, 13.95]) {
+  it("takes no finger scoop, whose job the foot's slope does, and rounds no floor while it lies in the foot", () => {
+    // Over the foot's top a floor with room above it is rounded as a bin's (Discussion #2766); at 13.95 it has none.
+    for (const [floor, rounding] of [[undefined, 0], [6, 2.8], [13.95, 0]] as const) {
       expect(gridfinityScoopFits(rim({ gridfinityFloorHeight: floor })), `${floor}`).toBe(false);
-      expect(gridfinityPlan(rim({ gridfinityScoopFront: true, gridfinityFloorHeight: floor })).floorRounding, `${floor}`).toBe(0);
+      expect(gridfinityPlan(rim({ gridfinityScoopFront: true, gridfinityFloorHeight: floor })).floorRounding, `${floor}`).toBeCloseTo(rounding, 9);
       expect(gridfinityScoopPieces(rim({ gridfinityScoopFront: true, gridfinityFloorHeight: floor })), `${floor}`).toBeNull();
     }
     expect(gridfinityCompartmentPieces(rim({ gridfinityCompartmentsX: 2 }))!.floorRounding).toBe(0);

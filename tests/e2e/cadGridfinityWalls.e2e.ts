@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { CadModifierGridfinityPart } from "@/lib/cadModifierTypes";
 import { GRIDFINITY_LIP_HEIGHT, GRIDFINITY_OPEN_WALL_KEYS, gridfinityPlan } from "@/lib/gridfinityGeometry";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
-import { cad, bin, meshVolume, meshBounds, overlap, material, expectBuilt } from "./helpers/gridfinityHarness";
+import { cad, bin, meshVolume, meshBounds, overlap, material, expectBuilt, floorRounded } from "./helpers/gridfinityHarness";
 
 
 /*
@@ -93,9 +93,11 @@ describe("exact Gridfinity bins with a set wall", () => {
   });
 
   it("builds the same solid as before with a wall of 0.95 mm set", () => {
+    // As in "builds the same solids as before open sides came in", with the floor's rounding (Discussion #2766).
+    const rounded = floorRounded(40.8, 19.8, 2.8);
     for (const [part, volume, faces, edges] of [
-      [bin({ gridfinityWallThickness: 0.95 }), 23248.7382, 100, 210],
-      [bin({ gridfinityLip: false, height: 21, gridfinityWallThickness: 0.95 }), 21312.6174, 69, 154],
+      [bin({ gridfinityWallThickness: 0.95 }), 23248.7382 + rounded, 108, 226],
+      [bin({ gridfinityLip: false, height: 21, gridfinityWallThickness: 0.95 }), 21312.6174 + rounded, 77, 170],
     ] as const) {
       const context = JSON.stringify(part);
       const solid = gridfinityPartSolid(cad, part);
@@ -160,11 +162,12 @@ describe("exact Gridfinity bins with a lip chamfer", () => {
   });
 
   it("builds the same solid as before with no chamfer, and none without the lip", () => {
-    // As in "builds the same solids as before open sides came in".
+    // As in "builds the same solids as before open sides came in", with the floor's rounding (Discussion #2766).
+    const rounded = floorRounded(40.8, 19.8, 2.8);
     for (const [part, volume, faces, edges] of [
-      [bin({ gridfinityLipChamfer: 0 }), 23248.7382, 100, 210],
-      [bin({ gridfinityLipChamfer: 1e-6 }), 23248.7382, 100, 210],
-      [bin({ gridfinityLip: false, height: 21, gridfinityLipChamfer: 0.5 }), 21312.6174, 69, 154],
+      [bin({ gridfinityLipChamfer: 0 }), 23248.7382 + rounded, 108, 226],
+      [bin({ gridfinityLipChamfer: 1e-6 }), 23248.7382 + rounded, 108, 226],
+      [bin({ gridfinityLip: false, height: 21, gridfinityLipChamfer: 0.5 }), 21312.6174 + rounded, 77, 170],
     ] as const) {
       const context = JSON.stringify(part);
       const solid = gridfinityPartSolid(cad, part);
@@ -417,12 +420,14 @@ describe("exact Gridfinity trays", () => {
   const area = (w: number, d: number, r: number) => w * d - (4 - Math.PI) * r * r;
   /** The outline over the height less the inside over its depth, as calculated by hand. */
   const exact = (w: number, d: number, h: number, wall: number, floor: number) => area(w, d, 3.75) * h - area(w - 2 * wall, d - 2 * wall, Math.max(0, 3.75 - wall)) * (h - floor);
+  /** The floor's edges rounded by the inner corners' radius (Discussion #2766). */
+  const rounded = (wall: number) => floorRounded(40 - wall, 20 - wall, 3.75 - wall);
 
   it("builds a tray as one valid solid with the mesh's volume and box, and the volume calculated by hand", () => {
     for (const [extra, volume] of [
-      [{}, exact(80, 40, 20, 0.95, 1.2)],
-      [{ gridfinityWallThickness: 2 }, exact(80, 40, 20, 2, 1.2)],
-      [{ gridfinityFloorHeight: 5 }, exact(80, 40, 20, 0.95, 5)],
+      [{}, exact(80, 40, 20, 0.95, 1.2) + rounded(0.95)],
+      [{ gridfinityWallThickness: 2 }, exact(80, 40, 20, 2, 1.2) + rounded(2)],
+      [{ gridfinityFloorHeight: 5 }, exact(80, 40, 20, 0.95, 5) + rounded(0.95)],
       [{ gridfinityFloorHeight: 20 }, area(80, 40, 3.75) * 20],
       [{ gridfinityWallThickness: 99 }, area(80, 40, 3.75) * 20],
     ] as const) {

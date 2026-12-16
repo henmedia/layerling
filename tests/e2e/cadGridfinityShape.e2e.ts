@@ -292,8 +292,9 @@ describe("exact Gridfinity bodies", () => {
       const box = cad.getBoundingBox(solid);
       const { min, max } = meshBounds(part);
       [box.xmin - min[0], box.ymin - min[1], box.zmin - min[2], box.xmax - max[0], box.ymax - max[1], box.zmax - max[2]].forEach((d) => expect(Math.abs(d)).toBeLessThan(0.01));
-      // No sliver edges that the STEP file would carry: the mesh's nudge stays out of the exact body.
-      expect(cad.getSubShapes(solid, "edge").filter((edge) => cad.getLength(edge) < 0.01)).toHaveLength(0);
+      // No sliver edges that the STEP file would carry: the mesh's nudge stays out of the exact body. The floor's rounding
+      // (Discussion #2766) ends each corner in an edge of no length, on the corner's centre, as expectBuilt allows.
+      expect(cad.getSubShapes(solid, "edge").filter((edge) => cad.getLength(edge) > 1e-9 && cad.getLength(edge) < 0.01)).toHaveLength(0);
     }
   });
 
