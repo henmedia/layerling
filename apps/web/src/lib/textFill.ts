@@ -684,10 +684,13 @@ export function textEdgeGeometry(runtime: ManifoldToplevel, shape: WorkplaneShap
       const indexed = new THREE.BufferGeometry();
       indexed.setAttribute("position", new THREE.Float32BufferAttribute(skin.positions, 3));
       indexed.setIndex(skin.indices);
-      const geometry = toCreasedNormals(indexed, THREE.MathUtils.degToRad(12));
+      if (geometryIsSolid(runtime, indexed)) {
+        const geometry = toCreasedNormals(indexed, THREE.MathUtils.degToRad(12));
+        indexed.dispose();
+        geometry.computeBoundingBox();
+        return keepEdgeHeight(geometry, edge);
+      }
       indexed.dispose();
-      geometry.computeBoundingBox();
-      return keepEdgeHeight(geometry, edge);
     }
     const slabs = textEdgeSlabGeometry(runtime, keep, edge, size, shape.height, sectionAt);
     return slabs ? keepEdgeHeight(slabs, edge) : null;
