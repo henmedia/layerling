@@ -105,7 +105,8 @@ export function treatFromOtherChainEdge(
       if (body !== null) {
         try {
           cad.release(body);
-        } catch {
+        } catch (releaseError) {
+          if (isFatal(releaseError)) throw releaseError;
           // already gone
         }
       }
