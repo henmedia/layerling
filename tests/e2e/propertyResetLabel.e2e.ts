@@ -54,3 +54,21 @@ describe("a changed value's reset arrow", () => {
     expect(onUpdate).toHaveBeenCalled();
   });
 });
+
+/** A solid box shows none of the open frame's rows (Discussion #2753); a changed one of an open frame still has its arrow. */
+describe("an open frame's opening", () => {
+  for (const kind of ["box", "roundedBox"] as const) {
+    it(`has a reset arrow on a ${kind}`, () => {
+      const asset = toolbarShapeAssets.find((entry) => entry.kind === kind)!;
+      const shape = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), boxFrame: true, boxFrameX: 5 } as WorkplaneShape;
+      container = document.createElement("div");
+      document.body.appendChild(container);
+      root = createRoot(container);
+      act(() => {
+        root!.render(createElement(ShapeInspector, { shape, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate: () => {}, onSnapChange: () => {}, onSnapOpenChange: () => {} }));
+      });
+      const row = [...container.querySelectorAll<HTMLElement>(".range-property")].find((entry) => entry.textContent?.includes("Opening X"));
+      expect(row?.querySelector(".property-reset")).toBeTruthy();
+    });
+  }
+});

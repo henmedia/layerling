@@ -13723,6 +13723,13 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
       main.set("pipeClampSpacer", normalizePipeClampSpacer(fresh.pipeClampSpacer));
       main.set("pipeClampSlots", normalizePipeClampSlots(fresh.pipeClampSlots));
     }
+    // A box made new is solid and shows the switch alone: the rows of an open frame take their defaults from such a frame
+    // (Discussion #2753, Antigravity round 1).
+    if (fresh.kind === "box" || fresh.kind === "roundedBox") {
+      getShapeProperties({ ...fresh, boxFrame: true }, () => undefined, workspace).forEach((property) => {
+        if (property.type !== "text" && !main.has(property.id)) main.set(property.id, property.value);
+      });
+    }
     // The flare's rows start at none; a new Rounded box with rounded ends shows none of them, the style only once one is set.
     if (FLARE_KINDS.has(fresh.kind)) {
       if (!main.has("flareBottom")) main.set("flareBottom", 0);
