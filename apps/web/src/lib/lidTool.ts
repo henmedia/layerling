@@ -2834,11 +2834,20 @@ function flipTopLayout(opening: number, gap: number) {
 }
 
 /**
+ * The least gap round a flip-top's flap, in mm, however tight the lid's gap: printed where it closes, a flap without one
+ * would be one piece with the plate.
+ */
+const FLIP_MIN_PLAY = 0.1;
+function flipTopGap(options: Pick<LidOptions, "gap">) {
+  return Math.max(options.gap, FLIP_MIN_PLAY);
+}
+
+/**
  * The thinnest plate a flip-top goes in with this gap, in mm (to a tenth, up): it holds the V under the strip down to the
  * slit, the seat and the catch below it, and the flap under its groove.
  */
 export function flipTopThickness(options: Pick<LidOptions, "gap">) {
-  const gap = options.gap;
+  const gap = flipTopGap(options);
   const needed = Math.max(FLIP_HINGE_THICKNESS + (FLIP_HINGE_LENGTH - gap) / 2, FLIP_SEAT + gap * Math.SQRT2 + gap + FLIP_SNAP, FLIP_GROOVE + FLIP_GROOVE_SKIN);
   return Math.ceil(needed * 10 - 1e-6) / 10;
 }
@@ -2866,10 +2875,10 @@ export function flipTopPlan(options: LidOptions, centre: Point, opening: readonl
   const thickness = flipTopThickness(options);
   if (options.thickness < thickness - 1e-9) return { error: { code: "flipTopThin", thickness } };
   const room = opening.length && insideOutline(opening, centre) ? nearestOnOutline(opening, centre).distance - FLIP_RIM_MARGIN : 0;
-  const layout = flipTopLayout(options.flipTopOpening, options.gap);
+  const layout = flipTopLayout(options.flipTopOpening, flipTopGap(options));
   if (layout.reach > room + 1e-9) {
     for (let size = Math.floor(options.flipTopOpening * 2) / 2; size >= MIN_FLIP_TOP_OPENING; size -= 0.5) {
-      if (flipTopLayout(size, options.gap).reach <= room + 1e-9) return { error: { code: "flipTopTooLarge", opening: size } };
+      if (flipTopLayout(size, flipTopGap(options)).reach <= room + 1e-9) return { error: { code: "flipTopTooLarge", opening: size } };
     }
     return { error: { code: "flipTopNoRoom" } };
   }
@@ -3849,7 +3858,7 @@ function tetherSolids(runtime: ManifoldToplevel, plan: TetherPlan, options: LidO
  */
 function flipTopSolids(runtime: ManifoldToplevel, plan: FlipTopPlan, options: LidOptions, top: number, created: { delete?: () => void }[]) {
   const [x, y] = plan.centre;
-  const gap = options.gap;
+  const gap = flipTopGap(options);
   const high = top + options.thickness;
   // Every turned part has its points at the same angles round the axis, a point every FLIP_STEP or so, so flap and plate
   // keep their gap between the points too.
