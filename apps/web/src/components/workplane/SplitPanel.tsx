@@ -20,6 +20,7 @@ import {
   MAX_DOVETAIL_ANGLE,
   MAX_DOVETAIL_DEPTH,
   MAX_DOVETAIL_TURN,
+  MAX_DOVETAIL_STOP,
   MAX_DOVETAIL_WIDTH,
   MAX_LIP_WIDTH,
   MIN_CONNECTOR_DEPTH,
@@ -802,6 +803,33 @@ export function SplitPanel({
             <input type="checkbox" checked={connectors.dovetailChamfers} disabled={busy} onChange={(event) => onConnectorsChange({ dovetailChamfers: event.currentTarget.checked })} />
             <span>{t("split.dovetailChamfers")}</span>
           </label>
+          {/* One end closed, so the joint cannot be seen from that side: a stopped dovetail (Discussion #2695). 0 leaves both ends open. */}
+          <EdgeModifierSlider
+            label={t("split.dovetailStop")}
+            value={connectors.dovetailStop}
+            min={0}
+            max={MAX_DOVETAIL_STOP}
+            step={0.5}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ dovetailStop: value })}
+          />
+          {connectors.dovetailStop > 0 ? (
+            <label className="edge-modifier-field">
+              <span>{t("split.dovetailStopEnd")}</span>
+              <select
+                aria-label={t("split.dovetailStopEnd")}
+                value={connectors.dovetailStopEnd}
+                disabled={busy}
+                onChange={(event) => onConnectorsChange({ dovetailStopEnd: event.currentTarget.value === "minus" ? "minus" : "plus" })}
+              >
+                <option value="plus">{t("split.dovetailStopEndPlus")}</option>
+                <option value="minus">{t("split.dovetailStopEndMinus")}</option>
+              </select>
+            </label>
+          ) : null}
+          <span className="shell-openings-summary">{t(connectors.dovetailStop > 0 ? "split.dovetailStopHint" : "split.dovetailStopOpen")}</span>
           {/* A switch of its own, so that 0 can be asked for: lengthwise, whatever the face has room for (Discussion #2201). */}
           <label className="edge-modifier-check" title={t("split.dovetailAutoTurnHint")}>
             <input type="checkbox" checked={connectors.dovetailAutoTurn} disabled={busy} onChange={(event) => onConnectorsChange({ dovetailAutoTurn: event.currentTarget.checked })} />

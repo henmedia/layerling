@@ -23387,6 +23387,10 @@ export function LayerlingEditor({
         // The tongue's ends and the groove's mouth chamfered, or square for a joint that ends flush (Discussion #2258).
         if (params.dovetailChamfers !== undefined && typeof params.dovetailChamfers !== "boolean") throw new Error("dovetailChamfers must be true or false");
         if (params.dovetailChamfers !== undefined && connectorKind !== "dovetail") throw new Error("dovetailChamfers goes with connectors dovetail");
+        // One end of the tongues closed, so the joint is hidden from that side (a stopped dovetail, Discussion #2695).
+        if (params.dovetailStop !== undefined && (typeof params.dovetailStop !== "number" || !Number.isFinite(params.dovetailStop) || params.dovetailStop < 0)) throw new Error("dovetailStop must be 0 or more mm");
+        if (params.dovetailStopEnd !== undefined && params.dovetailStopEnd !== "plus" && params.dovetailStopEnd !== "minus") throw new Error("dovetailStopEnd must be plus or minus");
+        if ((params.dovetailStop !== undefined || params.dovetailStopEnd !== undefined) && connectorKind !== "dovetail") throw new Error("dovetailStop and dovetailStopEnd go with connectors dovetail");
         if (params.dowelBase !== undefined && typeof params.dowelBase !== "boolean") throw new Error("dowelBase must be true or false");
         if (params.dowelBase !== undefined && connectorKind !== "dowels") throw new Error("dowelBase goes with connectors dowels");
         // Pieces of 1.75 mm filament as the dowels, for a plate too thin for a printed one (Discussion #1986).
@@ -23439,6 +23443,8 @@ export function LayerlingEditor({
           // A direction left out is the face's to choose; one given holds, 0 too (Discussion #2201).
           dovetailAutoTurn: params.dovetailDirection === undefined,
           dovetailChamfers: params.dovetailChamfers,
+          dovetailStop: params.dovetailStop,
+          dovetailStopEnd: params.dovetailStopEnd,
           magnetDiameter: params.magnetDiameter,
           magnetHeight: params.magnetHeight,
           magnetWell: params.magnetWell,
@@ -23451,7 +23457,7 @@ export function LayerlingEditor({
               kind: connectors.kind,
               count: connectors.count,
               ...(connectors.kind === "dovetail"
-                ? { width: connectors.dovetailWidth, depth: connectors.dovetailDepth, angle: connectors.dovetailAngle, direction: connectors.dovetailAutoTurn ? "automatic" : connectors.dovetailTurn, chamfers: connectors.dovetailChamfers }
+                ? { width: connectors.dovetailWidth, depth: connectors.dovetailDepth, angle: connectors.dovetailAngle, direction: connectors.dovetailAutoTurn ? "automatic" : connectors.dovetailTurn, chamfers: connectors.dovetailChamfers, ...(connectors.dovetailStop > 0 ? { stop: connectors.dovetailStop, stopEnd: connectors.dovetailStopEnd } : {}) }
                 : connectors.kind === "magnets"
                   ? (() => {
                     const pocket = splitMagnetPocket(connectors);
