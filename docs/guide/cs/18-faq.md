@@ -420,6 +420,12 @@ Obtočení z textu udělá síť, takže jeho nastavení textu zmizí a už se n
 
 Více: [Obtočení kolem válce](chapter:shapes#obtoceni-kolem-valce)
 
+### Nemohu najít jeden díl. Kde je?
+
+Nejspíš leží daleko vedle desky. Otevři seznam objektů ({{ui:editor.tool.showOutliner}} nebo [[Ctrl]]+[[Shift]]+[[O]]), klikni na díl a stiskni [[F]]: pohled se k němu přesune, ať je jakkoli daleko. Na desku ho vrátíš tak, že v jeho nastavení v části {{ui:inspector.position}} zadáš u {{ui:prop.positionX}} a {{ui:prop.positionY}} hodnotu 0. Je-li oko vedle názvu přeškrtnuté, je díl jen skrytý; kliknutím na oko se zase ukáže.
+
+Více: [Seznam objektů](chapter:select-and-arrange#the-object-list)
+
 ## Tisk a export
 
 ### STL, 3MF, OBJ, nebo STEP: co zvolit?

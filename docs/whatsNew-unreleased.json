@@ -97,5 +97,15 @@
     "guide": {
       "section": "tapeMeasure"
     }
+  },
+  {
+    "title": {
+      "en": "No more black or empty design cards",
+      "de": "Keine schwarzen oder leeren Karten mehr"
+    },
+    "body": {
+      "en": "A part lying far beside the plate no longer makes a design's picture on the start page look like an empty workplane, and a picture that came out black no longer replaces the good one.",
+      "de": "Ein Teil weit neben der Platte lässt das Bild eines Entwurfs auf der Startseite nicht mehr wie eine leere Arbeitsfläche aussehen, und ein schwarz geratenes Bild ersetzt das gute nicht mehr."
+    }
   }
 ]

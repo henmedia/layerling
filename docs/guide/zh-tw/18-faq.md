@@ -420,6 +420,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[包覆到圓柱](chapter:shapes#wrapping-around-a-cylinder)
 
+### 我找不到某個零件了，它在哪裡？
+
+它很可能在離平台很遠的地方。開啟物件清單（{{ui:editor.tool.showOutliner}} 或 [[Ctrl]]+[[Shift]]+[[O]]），點擊該零件並按 [[F]]：無論多遠，視圖都會移到它那裡。要把它移回平台，請在其設定的 {{ui:inspector.position}} 中將 {{ui:prop.positionX}} 和 {{ui:prop.positionY}} 填為 0。如果名稱旁的眼睛有斜線，表示該零件只是被隱藏了；點擊眼睛即可重新顯示。
+
+更多：[物件清單](chapter:select-and-arrange#the-object-list)
+
 ## 列印與匯出
 
 ### STL、3MF、OBJ 還是 STEP：該選哪一個？

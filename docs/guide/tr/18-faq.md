@@ -420,6 +420,12 @@ Sarma, metni bir ağa dönüştürür: metin ayarları kaybolur ve metin artık 
 
 Ayrıntılar: [Silindirin etrafına sarma](chapter:shapes#silindirin-etraf-na-sarma)
 
+### Bir parçayı artık bulamıyorum. Nerede?
+
+Büyük olasılıkla plakanın çok uzağında duruyor. Nesne listesini açın ({{ui:editor.tool.showOutliner}} veya [[Ctrl]]+[[Shift]]+[[O]]), parçaya tıklayın ve [[F]] tuşuna basın: görünüm, ne kadar uzakta olursa olsun ona gider. Plakaya geri getirmek için ayarlarındaki {{ui:inspector.position}} bölümünde {{ui:prop.positionX}} ve {{ui:prop.positionY}} alanlarına 0 yazın. Adının yanındaki gözün üstü çiziliyse parça yalnızca gizlidir; göze tıklayınca yeniden görünür.
+
+Ayrıntılar: [Nesne listesi](chapter:select-and-arrange#the-object-list)
+
 ## Yazdırma ve dışa aktarma
 
 ### STL, 3MF, OBJ veya STEP: hangisi?

@@ -420,6 +420,12 @@ Pri ovijanju se besedilo spremeni v mrežo: njegove nastavitve besedila izginejo
 
 Več: [Ovijanje okoli valja](chapter:oblike#ovijanje-okoli-valja)
 
+### Ne najdem več enega dela. Kje je?
+
+Verjetno leži daleč ob plošči. Odpri seznam objektov ({{ui:editor.tool.showOutliner}} ali [[Ctrl]]+[[Shift]]+[[O]]), klikni del in pritisni [[F]]: pogled se premakne do njega, ne glede na to, kako daleč je. Na ploščo ga vrneš tako, da v njegovih nastavitvah v razdelku {{ui:inspector.position}} pri {{ui:prop.positionX}} in {{ui:prop.positionY}} vpišeš 0. Če je oko ob imenu prečrtano, je del samo skrit; s klikom na oko se spet pokaže.
+
+Več: [Seznam objektov](chapter:izbiranje-in-razporejanje#the-object-list)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?

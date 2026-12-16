@@ -420,6 +420,12 @@ Membalut menjadikan teks sebagai jejaring: tetapan teksnya hilang dan ia tidak b
 
 Lagi: [Membalut mengelilingi silinder](chapter:shapes#membalut-mengelilingi-silinder)
 
+### Saya tidak jumpa satu bahagian lagi. Di mana ia?
+
+Mungkin ia berada jauh di luar plat. Buka senarai objek ({{ui:editor.tool.showOutliner}} atau [[Ctrl]]+[[Shift]]+[[O]]), klik bahagian itu dan tekan [[F]]: paparan pergi kepadanya, sejauh mana pun ia berada. Untuk membawanya kembali ke plat, taip 0 pada {{ui:prop.positionX}} dan {{ui:prop.positionY}} di bawah {{ui:inspector.position}} dalam tetapannya. Jika mata di sebelah namanya dipotong garis, bahagian itu hanya tersembunyi; klik pada mata untuk memaparkannya semula.
+
+Lagi: [Senarai objek](chapter:select-and-arrange#the-object-list)
+
 ## Pencetakan dan eksport
 
 ### STL, 3MF, OBJ atau STEP: yang mana satu?

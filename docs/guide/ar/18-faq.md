@@ -420,6 +420,12 @@ Chrome وEdge وFirefox وSafari، على كمبيوتر أو جهاز لوحي 
 
 للمزيد: [اللف حول أسطوانة](chapter:shapes#wrapping-around-a-cylinder)
 
+### لم أعد أجد أحد الأجزاء. أين هو؟
+
+الأرجح أنه بعيد جدًا عن اللوحة. افتح قائمة الأجسام ({{ui:editor.tool.showOutliner}} أو [[Ctrl]]+[[Shift]]+[[O]]) وانقر على الجزء ثم اضغط [[F]]: ينتقل العرض إليه مهما كان بعيدًا. لإعادته إلى اللوحة، اكتب 0 في {{ui:prop.positionX}} و{{ui:prop.positionY}} ضمن {{ui:inspector.position}} في إعداداته. إذا كانت العين بجانب اسمه مشطوبة، فالجزء مخفي فقط؛ وبنقرة على العين يظهر من جديد.
+
+للمزيد: [قائمة الأجسام](chapter:select-and-arrange#the-object-list)
+
 ## الطباعة والتصدير
 
 ### STL أم 3MF أم OBJ أم STEP: أيها أختار؟

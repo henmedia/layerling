@@ -420,6 +420,12 @@ Das Wickeln backt den Text zu einem Netz: Seine Texteinstellungen sind danach we
 
 Mehr dazu: [Um einen Zylinder wickeln](chapter:formen#um-einen-zylinder-wickeln)
 
+### Ich finde ein Teil nicht mehr. Wo ist es?
+
+Wahrscheinlich liegt es weit neben der Platte. Öffne die Objektliste ({{ui:editor.tool.showOutliner}} oder [[Strg]]+[[Umschalt]]+[[O]]), klicke das Teil an und drücke [[F]]: Die Ansicht springt zu ihm, egal wie weit es weg ist. Um es auf die Platte zurückzuholen, trage in seinen Eigenschaften unter {{ui:inspector.position}} bei {{ui:prop.positionX}} und {{ui:prop.positionY}} eine 0 ein. Ist das Auge neben dem Namen durchgestrichen, ist das Teil nur ausgeblendet; ein Klick auf das Auge zeigt es wieder.
+
+Mehr dazu: [Die Objektliste](chapter:auswaehlen-und-anordnen#die-objektliste)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?

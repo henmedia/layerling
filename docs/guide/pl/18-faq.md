@@ -420,6 +420,12 @@ Owijanie zamienia tekst w siatkę: jego ustawienia tekstu znikają i nie można 
 
 Więcej: [Owijanie wokół walca](chapter:shapes#owijanie-wokol-walca)
 
+### Nie mogę znaleźć jednej części. Gdzie ona jest?
+
+Prawdopodobnie leży daleko obok płyty. Otwórz listę obiektów ({{ui:editor.tool.showOutliner}} lub [[Ctrl]]+[[Shift]]+[[O]]), kliknij część i naciśnij [[F]]: widok przejdzie do niej, bez względu na odległość. Aby przenieść ją z powrotem na płytę, w jej ustawieniach w sekcji {{ui:inspector.position}} wpisz 0 w polach {{ui:prop.positionX}} i {{ui:prop.positionY}}. Jeśli oko obok nazwy jest przekreślone, część jest tylko ukryta; kliknięcie oka pokaże ją ponownie.
+
+Więcej: [Lista obiektów](chapter:select-and-arrange#the-object-list)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?

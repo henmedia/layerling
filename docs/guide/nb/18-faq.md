@@ -420,6 +420,12 @@ Viklingen baker teksten til et nett: tekstinnstillingene forsvinner, og den kan 
 
 Mer: [Vikle rundt en sylinder](chapter:shapes#vikle-rundt-en-sylinder)
 
+### Jeg finner ikke en del lenger. Hvor er den?
+
+Den ligger sannsynligvis langt ved siden av platen. Åpne objektlisten ({{ui:editor.tool.showOutliner}} eller [[Ctrl]]+[[Shift]]+[[O]]), klikk på delen og trykk [[F]]: Visningen går til den, uansett hvor langt unna den er. For å få den tilbake på platen skriver du 0 for {{ui:prop.positionX}} og {{ui:prop.positionY}} under {{ui:inspector.position}} i innstillingene. Er øyet ved siden av navnet krysset over, er delen bare skjult; et klikk på øyet viser den igjen.
+
+Mer: [Objektlisten](chapter:select-and-arrange#the-object-list)
+
 ## Utskrift og eksport
 
 ### STL, 3MF, OBJ eller STEP: hva bør jeg velge?

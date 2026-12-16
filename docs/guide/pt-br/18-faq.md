@@ -420,6 +420,12 @@ Ao envolver, o texto vira uma malha: as configurações de texto somem e ele nã
 
 Saiba mais: [Envolvendo em um cilindro](chapter:shapes#envolvendo-em-um-cilindro)
 
+### Não encontro mais uma peça. Onde ela está?
+
+Provavelmente ela está muito longe da placa. Abra a lista de objetos ({{ui:editor.tool.showOutliner}} ou [[Ctrl]]+[[Shift]]+[[O]]), clique na peça e pressione [[F]]: a vista vai até ela, por mais longe que esteja. Para trazê-la de volta à placa, digite 0 em {{ui:prop.positionX}} e {{ui:prop.positionY}}, em {{ui:inspector.position}} nas configurações dela. Se o olho ao lado do nome estiver riscado, a peça está apenas oculta; um clique no olho a mostra de novo.
+
+Saiba mais: [A lista de objetos](chapter:select-and-arrange#the-object-list)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual usar?

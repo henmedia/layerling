@@ -420,6 +420,12 @@ Mai mult: [Loft](chapter:threads-and-mechanics#loft)
 
 Mai mult: [Înfășurarea în jurul unui cilindru](chapter:shapes#infasurarea-in-jurul-unui-cilindru)
 
+### Nu mai găsesc o piesă. Unde este?
+
+Probabil se află departe, în afara plăcii. Deschide lista de obiecte ({{ui:editor.tool.showOutliner}} sau [[Ctrl]]+[[Shift]]+[[O]]), fă clic pe piesă și apasă [[F]]: vederea ajunge la ea, oricât de departe ar fi. Pentru a o aduce înapoi pe placă, scrie 0 la {{ui:prop.positionX}} și {{ui:prop.positionY}}, sub {{ui:inspector.position}} în setările ei. Dacă ochiul de lângă nume este tăiat, piesa este doar ascunsă; un clic pe ochi o arată din nou.
+
+Mai mult: [Lista de obiecte](chapter:select-and-arrange#the-object-list)
+
 ## Printare și export
 
 ### STL, 3MF, OBJ sau STEP: pe care să-l aleg?
