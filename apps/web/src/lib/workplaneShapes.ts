@@ -482,14 +482,22 @@ function edgeTreatmentPreserveZone(shape: WorkplaneShape): number {
 }
 
 /**
- * The walls a hollowing outward put round its cavity (Discussion #2753), along the body's own width, height and depth in
- * the pose it was hollowed in. Nothing for a hollowing inward.
+ * The walls a hollowing outward put round its cavity (Discussion #2753), along the body's own width, height and depth. Nothing for a hollowing inward.
  */
-function shellOutwardWalls(entry: { feature?: EdgeTreatmentHistoryEntry["feature"]; appliedFrame?: EdgeTreatmentHistoryEntry["appliedFrame"] }): [number, number, number] {
-  const applied = entry.appliedFrame;
+function shellOutwardWalls(shape: WorkplaneShape, entry: { id?: string; feature?: EdgeTreatmentHistoryEntry["feature"]; appliedFrame?: EdgeTreatmentHistoryEntry["appliedFrame"] }): [number, number, number] {
+  const history = shape.edgeTreatmentHistory ?? [];
+  const at = history.findIndex((candidate) => candidate.id === entry.id);
+  // The hollowing's own frame: `entry` may carry that of the last fillet after it (`shellRebuildReference`).
+  const applied = (at >= 0 ? history[at] : entry).appliedFrame;
   if (!entry.feature?.shellOutward || !applied) return [0, 0, 0];
   const growth = shellOutwardGrowth(entry.feature);
-  const pose = eulerRotation(applied.rotationX, applied.rotation, applied.rotationZ);
+  let pose = eulerRotation(applied.rotationX, applied.rotation, applied.rotationZ);
+  // A fillet laid on the body turned since has that turn in its mesh, and the body's own axes are new ones.
+  for (const { before, appliedFrame } of at >= 0 ? history.slice(at + 1) : []) {
+    if (!appliedFrame) continue;
+    const baked = multiplyRotations(transposed(eulerRotation(before.rotationX ?? 0, before.rotation ?? 0, before.rotationZ ?? 0)), eulerRotation(appliedFrame.rotationX, appliedFrame.rotation, appliedFrame.rotationZ));
+    pose = multiplyRotations(pose, baked);
+  }
   const along = (axis: number) => {
     const closest = [0, 1, 2].reduce((best, row) => (Math.abs(pose[row][axis]) > Math.abs(pose[best][axis]) + 1e-9 ? row : best), axis);
     return [growth.x, growth.y, growth.z][closest];
@@ -509,7 +517,7 @@ export function hollowStretchSincePicture(shape: WorkplaneShape, entry: NonNulla
   // The body's own stretch along its width, height and depth.
   // With the wall grown outward (Discussion #2753) the walls keep their thickness and only the cavity stretches, so the
   // walls are taken off both sizes first: a 44 mm box with 2 mm walls pulled to 54 mm had a cavity of 40 and gets one of 50.
-  const walls = shellOutwardWalls(entry);
+  const walls = shellOutwardWalls(shape, entry);
   const stretched = (now: number, then: number, wall: number) => (wall > 0 ? Math.max(0.1, now - wall) : now) / Math.max(0.001, then - wall);
   const own = [stretched(shapeWidth(shape), applied.width, walls[0]), stretched(shape.height, applied.height, walls[1]), stretched(shapeDepth(shape), applied.depth, walls[2])];
   // `before`'s axes in the body's frame: a turn about any axis, tipped over too, not only one about the vertical
@@ -636,7 +644,7 @@ export function shellSizingBody(shape: WorkplaneShape): WorkplaneShape {
   const entry = shellRebuildEntry(shape);
   if (!entry?.feature.shellOutward) return shape;
   // In this body's own frame, not the state before's: a body turned before it was hollowed has its turn in its mesh.
-  const [wallX, wallY, wallZ] = shellOutwardWalls(shellRebuildReference(shape, entry));
+  const [wallX, wallY, wallZ] = shellOutwardWalls(shape, entry);
   const width = Math.max(0.1, shapeWidth(shape) - wallX);
   const depth = Math.max(0.1, shapeDepth(shape) - wallZ);
   return { ...shape, width, depth, height: Math.max(0.1, shape.height - wallY), size: resizedShapeSize(width, depth) };

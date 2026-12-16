@@ -9,7 +9,7 @@ import { shellPreviewKey } from "@/lib/shellPreview";
 import { hollowStretchSincePicture, shellSizingBody } from "@/lib/workplaneShapes";
 import { lidNeckFitPatch } from "@/lib/lidTool";
 import { readFileSync } from "node:fs";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 
 // Discussion #2753: Hollow with the wall outward, and the box extras folded away.
 const frame = (width: number, depth: number, height: number, elevation: number) => ({ x: 0, z: 0, elevation, width, depth, height, rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: false, mirrorY: false, mirrorZ: false });
@@ -67,6 +67,20 @@ describe("a wall grown outward", () => {
     expect(lidNeckFitPatch(turned("ellipse", [30, 10, 30], { rotation: 90 }, [40, 60, 45], 15), "pco1881")).toBeNull();
     const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
     expect(editor).toContain("shellGridEstimate(shapeWidth(inner), shapeDepth(inner), thickness).max");
+  });
+
+  it("follows a turn a fillet laid after the hollowing took into its mesh (Antigravity, round 3)", () => {
+    const withFillet = (inner: number[], wall: number, openings: "top" | ShellSide[], outer: number[], turn: Partial<WorkplaneShape>, now: number[]) => {
+      const body = hollowed("box", inner, wall);
+      const entry = { ...body.edgeTreatmentHistory![0], feature: { ...body.edgeTreatmentHistory![0].feature, openings }, appliedFrame: frame(outer[0], outer[1], outer[2], 0) };
+      const size = { width: outer[0], depth: outer[1], height: outer[2] };
+      const fillet = { id: "f", createdAt: 2, feature: { kind: "fillet" as const, amount: 1, edgeCount: 1, edgeIds: ["e1"] }, before: { ...body, ...size, ...turn, edgeTreatmentHistory: [entry] }, appliedFrame: frame(now[0], now[1], now[2], 0) };
+      return { ...body, width: now[0], depth: now[1], height: now[2], edgeTreatments: [entry.feature, fillet.feature], edgeTreatmentHistory: [entry, fillet] } as unknown as WorkplaneShape;
+    };
+    const size = (shape: WorkplaneShape) => { const s = shellSizingBody(shape); return [s.width, s.depth, s.height]; };
+    expect(size(withFillet([30, 30, 10], 15, "top", [60, 60, 25], { rotationX: 90 }, [60, 25, 60]))).toEqual([30, 10, 30]);
+    expect(size(withFillet([25, 10, 30], 15, ["left"], [40, 40, 60], { rotation: 90 }, [40, 40, 60]))).toEqual([10, 25, 30]);
+    expect(size(withFillet([30, 30, 10], 15, "top", [60, 60, 25], {}, [60, 60, 25]))).toEqual([30, 30, 10]);
   });
 
   it("offers no neck fit where the walls alone are wider than the neck (Antigravity, round 1)", () => {
