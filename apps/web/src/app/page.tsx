@@ -629,6 +629,9 @@ function projectShapeSaveContext(project: Pick<DashboardProject, "name" | "creat
   };
 }
 
+/** How long opening the design storage waits for another tab that holds an older version of it. */
+const PROJECT_SHAPES_BLOCKED_WAIT_MS = 15_000;
+
 function openProjectShapesConnection() {
   return new Promise<IDBDatabase>((resolve, reject) => {
     if (typeof window === "undefined" || !window.indexedDB) {
@@ -647,8 +650,21 @@ function openProjectShapesConnection() {
       }
     };
     request.onerror = () => reject(request.error ?? new Error("Could not open project shape storage"));
-    request.onblocked = () => reject(new Error("Project shape storage is busy in another tab"));
-    request.onsuccess = () => resolve(request.result);
+    // Another tab still uses an older version of the database: mostly for a moment, so this waits for it, but not for ever.
+    let gaveUp = false;
+    let blockedTimer: number | undefined;
+    request.onblocked = () => {
+      blockedTimer = window.setTimeout(() => {
+        gaveUp = true;
+        reject(new Error("Project shape storage is busy in another tab"));
+      }, PROJECT_SHAPES_BLOCKED_WAIT_MS);
+    };
+    request.onsuccess = () => {
+      window.clearTimeout(blockedTimer);
+      // Opened after all, once nobody waits for it: left open it would block the next upgrade.
+      if (gaveUp) request.result.close();
+      else resolve(request.result);
+    };
   });
 }
 

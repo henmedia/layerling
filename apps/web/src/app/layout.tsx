@@ -33,6 +33,7 @@ import { WelcomeGuideBody } from "@/components/WelcomeGuide";
 import { LANGUAGES } from "@/lib/languages";
 import { SHAPE_COLORS_BOOT_SCRIPT } from "@/lib/shapeColors";
 import { SIMPLE_MODE_BOOT_SCRIPT } from "@/lib/simpleMode";
+import { STORAGE_STAND_IN_SCRIPT } from "@/lib/storageStandIn";
 import { TOOLBAR_SIZE_BOOT_SCRIPT } from "@/lib/toolbarSize";
 import { VIEW_CUBE_POSITION_BOOT_SCRIPT } from "@/lib/viewCubePosition";
 
@@ -121,6 +122,8 @@ export default function RootLayout({
     // thing, so it does not translate a language into itself, and names people gave stay out of it (translate="no").
     <html lang="en" style={{ colorScheme: "light" }} suppressHydrationWarning>
       <head>
+        {/* First of all: a browser that refuses its storage throws wherever a setting is read. */}
+        <script dangerouslySetInnerHTML={{ __html: STORAGE_STAND_IN_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LANGUAGE_BOOT_SCRIPT }} />
         {/* Before any of React's scripts: a page rearranged by Translate must not crash it (#186). */}
         <script dangerouslySetInnerHTML={{ __html: DOM_MUTATION_GUARD_SCRIPT }} />
