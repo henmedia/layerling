@@ -54,6 +54,21 @@ describe("a wall grown outward", () => {
     expect(editor).toContain("outward ? Math.min(current.thickness, MAX_SHELL_OUTWARD_WALL)");
   });
 
+  it("takes that size in the body's own frame when the body was turned before it was hollowed (Antigravity, round 2)", () => {
+    // 40 wide and 30 deep, turned by 90 degrees: the hollowed mesh has its cavity 30 wide and 40 deep, its own rotation 0.
+    const turned = (kind: string, before: number[], rotation: Partial<WorkplaneShape>, outer: number[], wall: number) => {
+      const body = hollowed(kind, before, wall);
+      const entry = { ...body.edgeTreatmentHistory![0], before: { ...body.edgeTreatmentHistory![0].before, ...rotation }, appliedFrame: frame(outer[0], outer[1], outer[2], -wall) };
+      return { ...body, width: outer[0], depth: outer[1], height: outer[2], size: outer[0], edgeTreatmentHistory: [entry] } as unknown as WorkplaneShape;
+    };
+    const size = (shape: WorkplaneShape) => { const s = shellSizingBody(shape); return [s.width, s.depth, s.height]; };
+    expect(size(turned("box", [40, 30, 20], { rotation: 90 }, [40, 50, 25], 5))).toEqual([30, 40, 20]);
+    expect(size(turned("box", [40, 80, 10], { rotationX: 90 }, [56, 26, 88], 8))).toEqual([40, 10, 80]);
+    expect(lidNeckFitPatch(turned("ellipse", [30, 10, 30], { rotation: 90 }, [40, 60, 45], 15), "pco1881")).toBeNull();
+    const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
+    expect(editor).toContain("shellGridEstimate(shapeWidth(inner), shapeDepth(inner), thickness).max");
+  });
+
   it("offers no neck fit where the walls alone are wider than the neck (Antigravity, round 1)", () => {
     expect(lidNeckFitPatch(hollowed("cylinder", [10, 10, 30], 15), "pco1881")).toBeNull();
     expect(lidNeckFitPatch(hollowed("cylinder", [10, 10, 30], 2), "pco1881")).not.toBeNull();

@@ -12774,14 +12774,15 @@ export function LayerlingEditor({
     const { thickness, openings, edges } = tool;
     const stack = tool.stack ?? 0;
     // The slider at its right end means every cell that fits, kept as that: a body made larger gets more sockets, smaller fewer.
-    const gridMax = shellGridEstimate(shapeWidth(target), shapeDepth(target), thickness).max;
+    const inner = shellSizingBody(target);
+    const gridMax = shellGridEstimate(shapeWidth(inner), shapeDepth(inner), thickness).max;
     const gridCells = tool.gridCells ?? 0;
     const grid = normalizeShellGrid({ cells: gridCells > 0 && gridCells >= gridMax ? MAX_SHELL_GRID_CELLS : gridCells, fit: tool.gridFit, magnets: tool.gridMagnets, screws: tool.gridScrews });
     // Not with a Gridfinity floor: its bins fill the cells.
     const dividers = grid ? null : normalizeShellDividers(tool.dividers);
     const shelf = tool.shelf ? { width: tool.shelf, height: tool.shelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT, ...(tool.shelfSlope ? { slope: true } : {}), ...((tool.shelfCount ?? 1) > 1 ? { count: tool.shelfCount, spacing: tool.shelfSpacing ?? DEFAULT_SHELL_SHELF_SPACING } : {}) } : undefined;
     // The floor as the panel shows it: held to what the body allows once the wall or the open sides change.
-    const floor = tool.floor !== null && tool.floor !== undefined ? shellToolFloor(shellSizingBody(target), tool) : null;
+    const floor = tool.floor !== null && tool.floor !== undefined ? shellToolFloor(inner, tool) : null;
     const extras = { stack, stackFoot: normalizeShellStackFoot(tool.stackFoot), grid, dividers, shelf, floor, outward: tool.outward === true };
     // The cells asked for as a number across and a number along: the body is made as large as holds exactly them (the wall
     // each side and the play the drawer fit leaves), and the floor takes every cell that fits.
@@ -12789,7 +12790,6 @@ export function LayerlingEditor({
     const sized = grid && columns > 0 && rows > 0
       ? (() => {
         // Walls that grew outward come off again before the body is hollowed, so they go on top of the size asked for.
-        const inner = shellSizingBody(target);
         const width = Number((columns * GRIDFINITY_GRID + SHELL_GRID_PLAY + 2 * thickness + shapeWidth(target) - shapeWidth(inner)).toFixed(2));
         const depth = Number((rows * GRIDFINITY_GRID + SHELL_GRID_PLAY + 2 * thickness + shapeDepth(target) - shapeDepth(inner)).toFixed(2));
         return { ...target, width, depth, size: resizedShapeSize(width, depth) };
