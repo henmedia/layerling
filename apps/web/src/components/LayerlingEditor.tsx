@@ -20090,6 +20090,8 @@ export function LayerlingEditor({
     // The one object a tool works on: the id given, or without one the single selected object.
     const mcpTargetShape = (id: unknown) => mcpResolveTargetShape(id, currentShapes(), selectedIdsRef.current);
     const findShape = (id: unknown) => (typeof id === "string" ? currentShapes().find((shape) => shape.id === id) ?? null : null);
+    // Summarize the committed scene shape after commitShapes so folder inheritance (keepListFolders/replaceInFolders) and canonicalization match the scene.
+    const committedSummary = (shape: WorkplaneShape) => mcpShapeSummary(findShape(shape.id) ?? shape);
 
     try {
       lastMcpErrorRef.current = null;
@@ -21631,7 +21633,7 @@ export function LayerlingEditor({
           : tPlural(plan.holes.length, "status.holePatternCreated", "status.holePatternCreated"),
         );
         return {
-          object: mcpShapeSummary(editableGroup),
+          object: committedSummary(editableGroup),
           holes: plan.holes.length,
           ...(arrangement === "random" ? { asked: settings.randomCount } : {}),
           settings,
@@ -21738,7 +21740,7 @@ export function LayerlingEditor({
         );
         return {
           made: true,
-          object: mcpShapeSummary(editableGroup),
+          object: committedSummary(editableGroup),
           ...report,
           normal: [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))),
         };
@@ -23183,7 +23185,7 @@ export function LayerlingEditor({
           throw new Error("The object changed while routing the cable channel; run the command again");
         }
         const { group } = await makeCableChannel(target, result, options);
-        return { object: mcpShapeSummary(group), channel };
+        return { object: committedSummary(group), channel };
       }
 
       if (command.action === "loft_sketches") {
@@ -23775,7 +23777,7 @@ export function LayerlingEditor({
               ...(overBed.length ? { overBed: overBed.map((part) => ({ id: part.id, name: part.name })) } : {}),
               ...(fitted.cut > 0 ? connectorAnswer(fitted.connectors) : {}),
             } : {}),
-            objects: madeParts.map(mcpShapeSummary),
+            objects: madeParts.map(committedSummary),
           };
         }
         if (params.fitPrinter === true) {
@@ -23829,7 +23831,7 @@ export function LayerlingEditor({
             allFit: overBed.length === 0,
             ...(overBed.length ? { overBed: overBed.map((part) => ({ id: part.id, name: part.name })) } : {}),
             ...connectorAnswer(outcome.connectors),
-            objects: parts.map(mcpShapeSummary),
+            objects: parts.map(committedSummary),
           };
         }
         const workplane = placementWorkplaneRef.current;
@@ -23895,7 +23897,7 @@ export function LayerlingEditor({
             ...(outcome.pattern ? { patternSpacing: outcome.pattern.period, patternCopies: outcome.pattern.copies } : {}),
             stretchedIds: [...outcome.replacements.keys()],
             ...(outcome.closedHoles ? { closedHoles: outcome.closedHoles } : {}),
-            objects: parts.map(mcpShapeSummary),
+            objects: parts.map(committedSummary),
           };
         }
         commitShapes(
@@ -23916,7 +23918,7 @@ export function LayerlingEditor({
           splitIds: [...outcome.replacements.keys()],
           ...(outcome.closedHoles ? { closedHoles: outcome.closedHoles } : {}),
           ...connectorAnswer(outcome.connectors),
-          objects: parts.map(mcpShapeSummary),
+          objects: parts.map(committedSummary),
         };
       }
 
@@ -24042,7 +24044,7 @@ export function LayerlingEditor({
         const insertMade = lids.insert === "made" || lids.insert === "remade" ? lids.shapes.find((shape) => shape.insertFor?.body === modifiedShape.id) : undefined;
         // A box a lid's parts were grouped with stands in the design as that group again: the answer names what stands there.
         const standing = lids.shapes.find((shape) => shape.id === modifiedShape.id) ?? modifiedShape;
-        return { object: mcpShapeSummary(standing), ...(lids.remade ? { lidsRemade: lids.remade } : {}), ...(lids.failed !== null ? { lidNotRemade: lids.failed } : {}), ...(insertMade ? { insertId: insertMade.id } : {}), ...(lids.insert === "removed" ? { insertRemoved: true } : {}), ...(lids.insertFailed ? { insertNotMade: lids.insertFailed } : {}), thickness, openings, edges, ...(outward ? { outward: true } : {}), ...(stack > 0 ? { stack } : {}), ...(stackFoot?.hollow ? { stackHollow: true } : {}), ...(stackFoot?.grip ? { stackGrip: stackFoot.grip, stackGripDepth: stackFoot.gripDepth, stackGripSides: stackFoot.gripSides, ...(stackFoot.gripHeight !== undefined ? { stackGripHeight: stackFoot.gripHeight } : {}), ...(stackFoot.gripAt ? { stackGripAt: stackFoot.gripAt } : {}) } : {}), ...(grid ? { gridCells: grid.cells, gridFit: grid.fit, ...(grid.magnets ? { gridMagnets: true } : {}), ...(grid.screws ? { gridScrews: true } : {}) } : {}), ...(dividers ? { dividersX: dividers.x, dividersZ: dividers.z, ...(dividers.height !== undefined ? { dividerHeight: dividers.height } : {}), ...(dividers.thickness !== undefined ? { dividerThickness: dividers.thickness } : {}) } : {}), ...(shelf ? { shelf: shelf.width, shelfHeight: shelf.height, ...(shelf.slope ? { shelfSlope: true } : {}), ...((shelf.count ?? 1) > 1 ? { shelfCount: shelf.count, shelfSpacing: shelf.spacing } : {}) } : {}), ...(floor !== null ? { floor } : {}) };
+        return { object: committedSummary(standing), ...(lids.remade ? { lidsRemade: lids.remade } : {}), ...(lids.failed !== null ? { lidNotRemade: lids.failed } : {}), ...(insertMade ? { insertId: insertMade.id } : {}), ...(lids.insert === "removed" ? { insertRemoved: true } : {}), ...(lids.insertFailed ? { insertNotMade: lids.insertFailed } : {}), thickness, openings, edges, ...(outward ? { outward: true } : {}), ...(stack > 0 ? { stack } : {}), ...(stackFoot?.hollow ? { stackHollow: true } : {}), ...(stackFoot?.grip ? { stackGrip: stackFoot.grip, stackGripDepth: stackFoot.gripDepth, stackGripSides: stackFoot.gripSides, ...(stackFoot.gripHeight !== undefined ? { stackGripHeight: stackFoot.gripHeight } : {}), ...(stackFoot.gripAt ? { stackGripAt: stackFoot.gripAt } : {}) } : {}), ...(grid ? { gridCells: grid.cells, gridFit: grid.fit, ...(grid.magnets ? { gridMagnets: true } : {}), ...(grid.screws ? { gridScrews: true } : {}) } : {}), ...(dividers ? { dividersX: dividers.x, dividersZ: dividers.z, ...(dividers.height !== undefined ? { dividerHeight: dividers.height } : {}), ...(dividers.thickness !== undefined ? { dividerThickness: dividers.thickness } : {}) } : {}), ...(shelf ? { shelf: shelf.width, shelfHeight: shelf.height, ...(shelf.slope ? { shelfSlope: true } : {}), ...((shelf.count ?? 1) > 1 ? { shelfCount: shelf.count, shelfSpacing: shelf.spacing } : {}) } : {}), ...(floor !== null ? { floor } : {}) };
       }
 
       if (command.action === "offset_object") {
@@ -24073,7 +24075,7 @@ export function LayerlingEditor({
         );
         const updatedOriginal = copyRole === "solid" ? nextShapes.find((candidate) => candidate.id === target.id) : undefined;
         // A mesh the kernel could not offset was offset as a mesh, with round edges (Issue #1562).
-        return { object: mcpShapeSummary(offset), ...(updatedOriginal ? { original: mcpShapeSummary(updatedOriginal) } : {}), distance, shrink, sideways, edges: asMesh ? "round" : edges, asHole, ...(copyRole ? { copyAs: copyRole } : {}), ...(asMesh ? { asMesh: true } : {}) };
+        return { object: committedSummary(offset), ...(updatedOriginal ? { original: committedSummary(updatedOriginal) } : {}), distance, shrink, sideways, edges: asMesh ? "round" : edges, asHole, ...(copyRole ? { copyAs: copyRole } : {}), ...(asMesh ? { asMesh: true } : {}) };
       }
 
       if (command.action === "cut_out") {
@@ -24085,8 +24087,8 @@ export function LayerlingEditor({
         const { group, piece, closedHoles } = await cutOutShape(part, host, clearance, keepBoth);
         const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && shape.id === part.id));
         commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, host.listFolder)] : [])], group ? group.id : piece ? piece.id : part.id, withClosedHolesNote(t("status.cutOutMcp", { part: part.name, host: host.name }), closedHoles));
-        if (piece) return { ...(group ? { object: mcpShapeSummary(group) } : { consumed: true }), piece: mcpShapeSummary(piece), cutterRemoved: true, clearance, ...(closedHoles ? { closedHoles } : {}) };
-        return group ? { object: mcpShapeSummary(group), part: mcpShapeSummary(part), clearance, ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, part: mcpShapeSummary(part), clearance };
+        if (piece) return { ...(group ? { object: committedSummary(group) } : { consumed: true }), piece: committedSummary(piece), cutterRemoved: true, clearance, ...(closedHoles ? { closedHoles } : {}) };
+        return group ? { object: committedSummary(group), part: committedSummary(part), clearance, ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, part: committedSummary(part), clearance };
       }
 
       if (command.action === "punch") {
