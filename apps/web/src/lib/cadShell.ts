@@ -1152,6 +1152,8 @@ function checkedOffset(cad: OcctKernel, solid: ShapeHandle, distance: number, sh
   };
   const direct = attempt(solid);
   if (direct) return direct;
+  const sphereOffset = offsetExactSphere(cad, solid, baseBounds, baseVolume, distance, shrink);
+  if (sphereOffset !== null) return sphereOffset;
   if (shrink) {
     // Rounded outside edges no wider than the distance shrink to nothing, and the kernel cannot
     // take them away on its own (#1521: a box rounded by 1 mm shrunk by 2). Shrunk that far, a
@@ -1185,9 +1187,44 @@ function hollowCavity(cad: OcctKernel, body: ShapeHandle, wall: number, toleranc
  * out (#1521).
  */
 function reachesOffsetBounds(bounds: BoundingBox, base: BoundingBox, distance: number, shrink: boolean) {
+  if (shrink && (bounds.xmax - bounds.xmin <= 1e-4 || bounds.ymax - bounds.ymin <= 1e-4 || bounds.zmax - bounds.zmin <= 1e-4)) {
+    return false;
+  }
   const slack = Math.max(1e-3, distance * 1e-3);
   const outward = [base.xmin - bounds.xmin, base.ymin - bounds.ymin, base.zmin - bounds.zmin, bounds.xmax - base.xmax, bounds.ymax - base.ymax, bounds.zmax - base.zmax];
   return outward.every((move) => (shrink ? -move : move) >= distance - slack);
+}
+
+/**
+ * Exact offset of a single-face sphere solid when OCCT's BRepOffset fails (e.g. spheres imported from STEP
+ * with rotated pole seams). A sphere has no edges, so round and sharp joins are identical: a sphere of
+ * radius `r +/- distance` at the same centre.
+ */
+function offsetExactSphere(cad: OcctKernel, solid: ShapeHandle, baseBounds: BoundingBox, baseVolume: number, distance: number, shrink: boolean): ShapeHandle | null {
+  const faces = cad.getSubShapes(solid, "face");
+  try {
+    if (faces.length !== 1 || cad.surfaceType(faces[0]) !== "sphere") return null;
+  } finally {
+    releaseAll(cad, faces);
+  }
+  const dx = baseBounds.xmax - baseBounds.xmin;
+  const dy = baseBounds.ymax - baseBounds.ymin;
+  const dz = baseBounds.zmax - baseBounds.zmin;
+  const radius = dx / 2;
+  if (!(radius > 0) || Math.abs(dy - dx) > 1e-4 * dx || Math.abs(dz - dx) > 1e-4 * dx) return null;
+  if (Math.abs(baseVolume - (4 / 3) * Math.PI * radius ** 3) > baseVolume * 1e-3) return null;
+  const nextRadius = shrink ? radius - distance : radius + distance;
+  if (!(nextRadius > 1e-4)) return null;
+  const cx = (baseBounds.xmin + baseBounds.xmax) / 2;
+  const cy = (baseBounds.ymin + baseBounds.ymax) / 2;
+  const cz = (baseBounds.zmin + baseBounds.zmax) / 2;
+  const sphere = cad.makeSphere(nextRadius);
+  if (cx === 0 && cy === 0 && cz === 0) return sphere;
+  try {
+    return cad.translate(sphere, cx, cy, cz);
+  } finally {
+    cad.release(sphere);
+  }
 }
 
 /**
