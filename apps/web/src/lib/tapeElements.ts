@@ -94,7 +94,13 @@ function segmentThrough(a: Vec3, b: Vec3, triangle: Triangle): Vec3 | null {
   return footInTriangle(hit, triangle) ? hit : null;
 }
 
-const segmentsOf = (path: Vec3[]): Segment[] => path.slice(1).map((end, index) => [path[index], end]);
+/** The pieces of a path, the same array each time: what is found for them against a face is kept by it. */
+const pathSegments = new WeakMap<Vec3[], Segment[]>();
+const segmentsOf = (path: Vec3[]): Segment[] => {
+  let segments = pathSegments.get(path);
+  if (!segments) pathSegments.set(path, (segments = path.slice(1).map((end, index): Segment => [path[index], end])));
+  return segments;
+};
 
 function pointToPath(p: Vec3, path: Vec3[]): Vec3 {
   let best: Pair | null = null;

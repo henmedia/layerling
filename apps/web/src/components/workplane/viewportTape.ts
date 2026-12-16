@@ -728,7 +728,8 @@ export function tapeElementOf(state: ThreeState, candidate: TapeCandidate, clien
   const edge = candidate.circleEdge ?? candidate.edge;
   if (edge) {
     const points = tapeEdgeWorldPoints(state, edge);
-    if (points.length < 2) return { kind: "point", at };
+    // An edge the section view cuts into reaches where nothing is seen, as a face does: only the point is taken.
+    if (points.length < 2 || (hasActiveClipping(state) && points.some((point) => pointCutAway(state, point)))) return { kind: "point", at };
     const path = points.map((point): Vec3 => [point.x, point.y, point.z]);
     const circle = points[0].distanceTo(points[points.length - 1]) < 1e-3 ? circleOfEdgePoints(points) : null;
     // Between two elements the circle stands for its centre; a point of an ordinary measurement stays where it was put.
