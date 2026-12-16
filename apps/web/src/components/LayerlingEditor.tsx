@@ -6846,6 +6846,7 @@ export function LayerlingEditor({
     const initial = cloneSketchProfile(turn ? turnedSketchProfile(own, turn, "toPlate") : own);
     // A split, the edge tool, or any 3D panel left open would stay mounted over the 2D sketch or hold keys (Antigravity round 32).
     splitRunRef.current += 1;
+    splitAbortRef.current?.abort();
     setSplitSession(null);
     invalidateCadModifierSession();
     setCruiseAsset(null);
@@ -9679,6 +9680,7 @@ export function LayerlingEditor({
         setMirrorMode(false);
         setMirrorPreviewAxis(null);
         splitRunRef.current += 1;
+        splitAbortRef.current?.abort();
         setSplitSession(null);
       }
       setNotice(next ? t("status.alignStart") : t("status.alignCancelled"));
@@ -9792,6 +9794,7 @@ export function LayerlingEditor({
         setAlignAnchorId(null);
         setAlignPreview(null);
         splitRunRef.current += 1;
+        splitAbortRef.current?.abort();
         setSplitSession(null);
       }
       setNotice(next ? t("status.mirrorStart") : t("status.mirrorCancelled"));
@@ -10155,6 +10158,7 @@ export function LayerlingEditor({
     };
     if (!sourceContextIsCurrent()) {
       splitRunRef.current += 1;
+      splitAbortRef.current?.abort();
       setSplitSession(null);
       setNotice(t("status.splitCancelledChanged"));
       return;
@@ -10239,9 +10243,7 @@ export function LayerlingEditor({
       : await splitShapesByPlaneOffThread(splitTargetShapes, stretchPlane ? stretchPlane.plane : plane, stillCurrent, splitAbort.signal, connectors, stretch, rebuildStretchedGroupRef.current, stretchOptions);
     if (splitRunRef.current !== runId) return;
     if (outcome.status === "stale" || !sourceContextIsCurrent()) {
-      splitRunRef.current += 1;
-      setSplitSession(null);
-      setNotice(t("status.splitCancelledProcessing"));
+      cancelledMeanwhile();
       return;
     }
     if (outcome.status === "failed") {
@@ -10520,6 +10522,7 @@ export function LayerlingEditor({
     setAlignMode(false);
     setMirrorMode(false);
     splitRunRef.current += 1;
+    splitAbortRef.current?.abort();
     setSplitSession(null);
     const meshPart = partInputs.find((part) => Boolean(part.mesh));
     const facePickDisabledReason = meshPart
@@ -27877,6 +27880,7 @@ export function LayerlingEditor({
     if (edgeModifier) invalidateCadModifierSession();
     if (splitSession) {
       splitRunRef.current += 1;
+      splitAbortRef.current?.abort();
       setSplitSession(null);
     }
   }, [closeThreadInsert, edgeModifier, invalidateCadModifierSession, selectedShapes, selectionBodyLocked, selectionLocked, splitSession]);
