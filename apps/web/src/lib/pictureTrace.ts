@@ -178,8 +178,9 @@ function resampled(ring: readonly TracePoint[], step: number): TracePoint[] {
     const a = ring[index];
     const b = ring[(index + 1) % ring.length];
     const side = distance(a, b);
+    // Two points on one spot have no way between them: a step rounded to just before the first divided by zero.
     if (side === 0) continue;
-    let along = Math.max(0, step - carried);
+    let along = step - carried;
     while (along < side) {
       const t = along / side;
       out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
