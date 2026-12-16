@@ -747,12 +747,17 @@ function hollowedThroughOutline(
     const rebuilt = rebuildPrism ? [keep(cad.extrude(base, 0, bounds.ymax - bounds.ymin, 0))] : [];
     const prisms = asPolygon ? (rebuildPrism ? rebuilt : [solid]) : [solid, ...rebuilt];
     for (const prism of prisms) {
-      // The cut comes back as a compound around the one solid; the hollowed body is that solid.
-      const solids = cad.getSubShapes(cavities.reduce((body, cavity) => keep(cad.cut(body, cavity)), prism), "solid");
+      // The cut comes back as a compound around the one solid; the hollowed body is that solid. Open at both ends,
+      // nothing joins the wall round the outline to the walls round its holes (a letter with a counter), nor the two
+      // sides of a neck: then one wall for the outline and one for each hole is the hollowed body (Discussion #2591).
+      const cut = cavities.reduce((body, cavity) => keep(cad.cut(body, cavity)), prism);
+      const solids = cad.getSubShapes(cut, "solid");
       made.push(...solids);
-      if (solids.length !== 1) continue;
-      const volume = shapeIsValid(cad, solids[0]) ? cad.getVolume(solids[0]) : 0;
-      if (volume > 0 && volume < cad.getVolume(solid) * (1 - 1e-6)) return solids[0];
+      const parted = solids.length > 1 && sides.includes("top") && sides.includes("bottom") && solids.length <= outlines.length;
+      if (solids.length !== 1 && !parted) continue;
+      const whole = solids.every((part) => shapeIsValid(cad, part) && cad.getVolume(part) > 0);
+      const volume = whole ? solids.reduce((sum, part) => sum + cad.getVolume(part), 0) : 0;
+      if (volume > 0 && volume < cad.getVolume(solid) * (1 - 1e-6)) return parted ? cad.makeCompound(solids) : solids[0];
     }
     return null;
   };
@@ -766,7 +771,9 @@ function hollowedThroughOutline(
   };
   const result = tried(false) ?? tried(true);
   if (!result) return null;
-  made.splice(made.indexOf(result), 1);
+  // A compound of separate walls is not one of the pieces noted to let go of.
+  const kept = made.indexOf(result);
+  if (kept >= 0) made.splice(kept, 1);
   return result;
 }
 

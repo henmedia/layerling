@@ -224,5 +224,24 @@
     "guide": {
       "chapter": "edges"
     }
+  },
+  {
+    "topic": {
+      "en": "Hollow",
+      "de": "Aushöhlen"
+    },
+    "title": {
+      "en": "Hollow lettering with both ends open",
+      "da": "Udhul bogstaver med åben top og bund",
+      "de": "Schrift oben und unten offen aushöhlen"
+    },
+    "body": {
+      "en": "Letters with a counter, such as o or e, could run for minutes and then give up when Top and Bottom were both open. They now hollow directly: a large lettering that failed after more than ten minutes is done in about two. The walls round the counters are separate rings, since nothing joins them to the outer wall.",
+      "da": "Bogstaver med et lukket indre, som o eller e, kunne regne i flere minutter og så give op, når både top og bund var åbne. Nu udhules de direkte: en stor skrifttekst, der fejlede efter mere end ti minutter, er færdig på cirka to. Væggene omkring det indre er separate ringe, da intet forbinder dem med ydervæggen.",
+      "de": "Buchstaben mit Innenfläche wie o oder e rechneten minutenlang und gaben dann auf, wenn oben und unten offen waren. Jetzt werden sie direkt ausgehöhlt: Ein großer Schriftzug, der nach über zehn Minuten scheiterte, ist in rund zwei Minuten fertig. Die Wände um die Innenflächen sind eigene Ringe, weil sie nichts mit der Außenwand verbindet."
+    },
+    "guide": {
+      "section": "edges"
+    }
   }
 ]
