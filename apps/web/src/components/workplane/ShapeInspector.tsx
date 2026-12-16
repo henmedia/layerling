@@ -558,6 +558,7 @@ import {
   gridfinitySwapLabels,
   gridfinityLabelWidth,
   gridfinityLipChamfer,
+  gridfinityLipStoppers,
   gridfinityMaxUnits,
   gridfinityBedReach,
   gridfinityTrayMax,
@@ -4317,10 +4318,14 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       const wedgeKept = atThree !== null && Object.values(gridfinityLabelWedgeReach(shape)).some((reach) => reach > 0);
       const tooLow = wallsTooLow ? t("gridfinity.labelOutsideHeightHint") : shelvesTooLow ? t("gridfinity.labelHeightHint") : undefined;
       const unitsHint = wedgeKept ? [...(tooLow ? [tooLow] : []), t("gridfinity.labelWedgeHeightHint")].join(" ") : tooLow;
+      // Lip stoppers switched on where every unit line is left out build no stop: a note under the switch says so, as Half cells' does.
+      const noStoppers = shape.gridfinityLipStoppers === true && plan.lip && !plan.filled && plan.cells.length >= 2 && gridfinityLipStoppers({ ...shape, depth }) === null;
       properties.push(
         { id: "gridfinityUnitsY", label: t("prop.gridfinityUnitsY"), value: plan.count.y, min: MIN_GRIDFINITY_UNITS, max: MAX_GRIDFINITY_HEIGHT_UNITS, step: 1, hint: unitsHint, showHint: true, onChange: (value) => apply({ y: Math.round(value) }) },
         { type: "toggle", id: "gridfinityLip", label: t("prop.gridfinityLip"), value: plan.lip, onChange: (value) => apply({ lip: value }) },
-        ...(plan.lip && !plan.filled ? [lipChamfer()] : []),
+        // A stop on the lip at every unit line (Discussion #2724), on a bin's lip only: a tray of its size would not seat on a rim
+        // with them. A bin of one cell has no unit line, so no row; its setting is kept.
+        ...(plan.lip && !plan.filled ? [lipChamfer(), ...(plan.cells.length >= 2 ? [{ type: "toggle" as const, id: "gridfinityLipStoppers", label: t("prop.gridfinityLipStoppers"), value: shape.gridfinityLipStoppers === true, hint: noStoppers ? t("gridfinity.lipStoppersNone") : t("gridfinity.lipStoppersHint"), showHint: noStoppers, onChange: (value: boolean) => onUpdate({ gridfinityLipStoppers: value }) }] : [])] : []),
         { type: "toggle", id: "gridfinityMagnets", label: t("prop.gridfinityMagnets"), value: plan.magnets, onChange: (value) => onUpdate({ gridfinityMagnets: value }) },
       );
       // The outer corners above the feet (#856), down to square; no row where open sides leave every corner square.
@@ -13862,7 +13867,7 @@ const NO_RESET_PROPERTY_IDS = new Set(["color", "name", "boreShaft"]);
  */
 function gridfinityBinSections(properties: ShapePropertyConfig[]): ShapePropertyConfig[] {
   const sectionOf = (id: string): MessageKey | undefined => {
-    if (id === "gridfinityLip" || id === "gridfinityLipChamfer" || id === "gridfinityMagnets" || id === "gridfinityBinCornerRadius") return "gridfinity.sectionLip";
+    if (id === "gridfinityLip" || id === "gridfinityLipChamfer" || id === "gridfinityLipStoppers" || id === "gridfinityMagnets" || id === "gridfinityBinCornerRadius") return "gridfinity.sectionLip";
     if (id.startsWith("gridfinityLabel")) return "gridfinity.sectionLabels";
     if (id.startsWith("gridfinityOpen")) return "gridfinity.sectionOpenSides";
     if (id.startsWith("gridfinityOverhang")) return "gridfinity.sectionOverhang";
