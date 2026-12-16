@@ -10,7 +10,7 @@ import type { SurfaceTextureFace, SurfaceTextureRegion, SurfaceTextureSettings }
 import { blurActiveTextField } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { shouldOpenRightClickMenu, startRightPress, trackRightPressMove, type RightPress } from "@/lib/rightClick";
-import { ArrowDownToLine, Axis3d, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Download, Eye, EyeOff, FlipHorizontal, GripVertical, Home, Layers, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
+import { ArrowDownToLine, Axis3d, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Download, Eye, EyeOff, FlipHorizontal, FoldHorizontal, GripVertical, Home, Layers, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
 import { loadTouchHandleMode, nextTouchHandleMode, saveTouchHandleMode, touchModeMovesBody, type TouchHandleMode, type TransformHandleMode } from "@/lib/touchHandleMode";
 import { gridfinitySizeLabelArrows } from "@/lib/gridfinitySizeLabel";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type DragEvent, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type SetStateAction, type WheelEvent as ReactWheelEvent } from "react";
@@ -71,7 +71,8 @@ import { onCustomFontsChanged } from "@/lib/textFonts";
 import { MOVE_DIMENSIONS_ENABLED_STORAGE_KEY, ORIGIN_DIMENSIONS_ENABLED_STORAGE_KEY, readMoveDimensionsEnabled, readOriginDimensionsEnabled, readStartInPerspective, START_IN_PERSPECTIVE_STORAGE_KEY, writeEditorViewPreference } from "@/lib/editorViewPreferences";
 import { readSavedViews, readStartView, SAVED_VIEW_KEYS, savedViewForKey, writeStartView } from "@/lib/designView";
 import { readCornerRulers, writeCornerRulers } from "@/lib/cornerRulerStore";
-import { highestTapeIdNumber, readTape, readTapeWholeEdges, savedTape, writeTape, writeTapeWholeEdges } from "@/lib/tapeStore";
+import { highestTapeIdNumber, readTape, readTapeElements, readTapeWholeEdges, savedTape, writeTape, writeTapeElements, writeTapeWholeEdges } from "@/lib/tapeStore";
+import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
@@ -162,7 +163,7 @@ import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./work
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
-import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
+import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
 import { MIN_ELEVATION, MAX_ELEVATION, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
@@ -2439,6 +2440,7 @@ export function WorkplaneViewport({
   const [tapeMode, setTapeMode] = useState(false);
   // A click on an edge measures the whole edge (the length of a circle, say); off, it sets a point on the edge (#308).
   const [tapeWholeEdges, setTapeWholeEdges] = useState(true);
+  const [tapeElements, setTapeElements] = useState(false);
   const [tapeDeleteMode, setTapeDeleteMode] = useState(false);
   const [tapeQuickDelete, setTapeQuickDelete] = useState(false);
   const lastTapePointerRef = useRef<{ clientX: number; clientY: number } | null>(null);
@@ -2894,8 +2896,11 @@ export function WorkplaneViewport({
   const mirrorOverlayRef = useRef<MirrorOverlayState | null>(null);
   const tapeModeRef = useRef(false);
   const tapeWholeEdgesRef = useRef(true);
+  const tapeElementsRef = useRef(false);
   // The switch is kept in the browser, so it is not on again after the sketch or a reload (#1805).
   useEffect(() => {
+    tapeElementsRef.current = readTapeElements();
+    setTapeElements(tapeElementsRef.current);
     const stored = readTapeWholeEdges();
     tapeWholeEdgesRef.current = stored;
     setTapeWholeEdges(stored);
@@ -5439,7 +5444,7 @@ export function WorkplaneViewport({
       setTapeQuickDelete(false);
       lastTapePointerRef.current = null;
       const current = tapeModelRef.current;
-      storeTapeModel({ ...current, startPointId: null, startEdge: null, startNormal: null, hover: null });
+      storeTapeModel({ ...current, startPointId: null, startEdge: null, startNormal: null, hover: null, startElement: null, hoverElement: null });
     }
   }, [storeTapeModel]);
 
@@ -5608,14 +5613,19 @@ export function WorkplaneViewport({
 
       const selectedShapeIds = selectedIdsRef.current.filter((id) => shapesRef.current.some((shape) => shape.id === id && !shape.hidden));
       const visibleShapeIds = shapesRef.current.filter((shape) => !shape.hidden).map((shape) => shape.id);
-      const measuresWholeEdge = wholeEdges && !activeStartPoint && !ignoredPointId;
+      // Between two elements a click takes a whole edge whatever "Measure whole edges" says.
+      const measuresWholeEdge = (wholeEdges || tapeElementsRef.current) && !activeStartPoint && !ignoredPointId;
       // A corner or an edge a body hides is left out: on a part full of holes, the corners of the holes in a wall behind
       // took the click from the rim in front (Discussion #2464).
       // The middle of the face under the pointer and of a round edge near it (Discussion #610), each with its mark;
       // while Shift holds the second point square or straight, that wins and the centres stay out of the way.
       const pickOn = (shapeIds: string[]) => {
-        const near = shiftKey && startWorld ? null : tapeCentresNear(state, shapeIds, clientX, clientY);
-        return { centres: near, candidate: pickModelTapeCandidate(state, shapeIds, clientX, clientY, startWorld, startNormal, shiftKey, true, measuresWholeEdge, near?.snap ?? null) };
+        let near = shiftKey && startWorld ? null : tapeCentresNear(state, shapeIds, clientX, clientY, tapeElementsRef.current);
+        // Between two elements a face is taken as a whole: its middle does not catch the pointer, a hole's still does.
+        if (near && tapeElementsRef.current) {
+          near = { offers: near.offers.filter((offer) => offer.kind !== "face"), snap: near.snap?.candidate.centre === "face" ? null : near.snap };
+        }
+        return { centres: near, candidate: pickModelTapeCandidate(state, shapeIds, clientX, clientY, startWorld, startNormal, shiftKey, true, measuresWholeEdge, near?.snap ?? null, tapeElementsRef.current) };
       };
       // The selected bodies come first. Where the pointer finds nothing on them, the other bodies count too, so a
       // point over a body that is not selected lands on it, not on the plate under it (Discussion #2123).
@@ -5667,8 +5677,11 @@ export function WorkplaneViewport({
     [toRawPlanePoint],
   );
 
+  /** The body the first element of a distance between two elements belongs to. */
+  const tapeElementStartRef = useRef<{ owner: string | null } | null>(null);
+
   const selectTapeCandidate = useCallback(
-    (candidate: TapeCandidate) => {
+    (candidate: TapeCandidate, pick?: { clientX: number; clientY: number }) => {
       const current = tapeModelRef.current;
       const sameAttachment = (point: TapePoint, attachment: TapeAttachment | undefined) => Boolean(
         attachment
@@ -5689,9 +5702,45 @@ export function WorkplaneViewport({
         z: value.z,
         attachment: value.attachment,
       };
+      const state = threeRef.current;
+
+      // Distance between two elements: the first click takes one, the second measures from it to the one clicked.
+      if (tapeElementsRef.current) {
+        if (!state) return;
+        const element: TapeElement = pick
+          ? tapeElementOf(state, candidate, pick.clientX, pick.clientY)
+          : { kind: "point", at: [candidate.x, candidate.y, candidate.z] };
+        // The body an end of the measurement stays on: a circle's centre keeps the attachment the click made.
+        const owner = candidate.attachment?.shapeId ?? candidate.circleEdge?.shapeId ?? null;
+        const first = tapeElementStartRef.current;
+        if (!current.startElement || !first) {
+          tapeElementStartRef.current = { owner };
+          storeTapeModel({ ...current, elements: true, startPointId: null, startElement: element, hoverElement: null, hover: candidate });
+          return;
+        }
+        const between = distanceBetweenElements(current.startElement, element);
+        if (between.distance < 1e-6) {
+          onNotice?.(t("status.tapeElementsTouch"));
+          return;
+        }
+        const end = ([x, y, z]: [number, number, number], shapeId: string | null) => {
+          const world = new THREE.Vector3(x, y, z);
+          const attachment = shapeId ? tapeAttachmentFromWorld(state, shapeId, world, "surface") ?? undefined : undefined;
+          return makePoint({ x, y, z, attachment });
+        };
+        const start = end(between.from, first.owner);
+        const finish = end(between.to, owner);
+        const points = [...current.points];
+        if (!points.some((point) => point.id === start.id)) points.push(start);
+        if (!points.some((point) => point.id === finish.id)) points.push(finish);
+        const segments = current.segments.some((segment) => !segment.edge && ((segment.startId === start.id && segment.endId === finish.id) || (segment.startId === finish.id && segment.endId === start.id)))
+          ? current.segments
+          : [...current.segments, { id: `tape-segment-${++tapeIdRef.current}`, startId: start.id, endId: finish.id }];
+        storeTapeModel({ points, segments, startPointId: null, startEdge: null, startNormal: null, hover: null, startElement: null, hoverElement: null });
+        return;
+      }
 
       if (candidate.edge && !current.startPointId) {
-        const state = threeRef.current;
         const worldPoints = state ? tapeEdgeWorldPoints(state, candidate.edge) : [];
         if (worldPoints.length >= 2) {
           const firstAttachment: TapeAttachment = {
@@ -5730,6 +5779,8 @@ export function WorkplaneViewport({
           startEdge: candidate.circleEdge ?? null,
           startNormal: candidate.surfaceNormal ?? null,
           hover: { x: point.x, y: point.y, z: point.z, attachment: point.attachment },
+          startElement: state && pick ? tapeElementOf(state, candidate, pick.clientX, pick.clientY) : null,
+          hoverElement: null,
         });
         // A first point a little off the middle gives a slanted line; Shift keeps it straight (#589),
         // which nobody finds by chance (#963). Said once per visit, at the moment it helps.
@@ -5771,14 +5822,20 @@ export function WorkplaneViewport({
       );
       const current = tapeModelRef.current;
       const hover = candidate;
+      const state = threeRef.current;
+      // What a click would take, highlighted: always between two elements, else once the first point is placed.
+      const hoverElement = hover && state && !quickDeleteModifier && (tapeElementsRef.current || current.startPointId)
+        ? tapeElementOf(state, hover, clientX, clientY)
+        : null;
       if ((!current.hover && !hover) || (current.hover && hover
         && current.hover.edge?.key === hover.edge?.key
         && current.hover.centre === hover.centre
         && sameTapeCentres(current.hover.centres, hover.centres)
+        && current.hoverElement?.kind === hoverElement?.kind
         && Math.hypot(current.hover.x - hover.x, current.hover.y - hover.y, current.hover.z - hover.z) < 0.0001)) {
         return;
       }
-      storeTapeModel({ ...current, hover });
+      storeTapeModel({ ...current, hover, hoverElement, elements: tapeElementsRef.current });
     },
     [resolveTapeCandidate, storeTapeModel],
   );
@@ -8837,7 +8894,7 @@ export function WorkplaneViewport({
           event.shiftKey,
         );
         if (candidate) {
-          selectTapeCandidate(candidate);
+          selectTapeCandidate(candidate, { clientX: event.clientX, clientY: event.clientY });
         } else {
           turnInTool();
         }
@@ -10549,6 +10606,15 @@ export function WorkplaneViewport({
     setTapeHidden(!tapeModelRef.current.hidden);
   }, [setTapeActive, setTapeHidden]);
 
+  const toggleTapeElements = useCallback(() => {
+    const next = !tapeElementsRef.current;
+    tapeElementsRef.current = next;
+    setTapeElements(next);
+    writeTapeElements(next);
+    tapeElementStartRef.current = null;
+    storeTapeModel({ ...tapeModelRef.current, elements: next, startPointId: null, startEdge: null, startNormal: null, hover: null, startElement: null, hoverElement: null });
+  }, [storeTapeModel]);
+
   const toggleTapeWholeEdges = useCallback(() => {
     const next = !tapeWholeEdgesRef.current;
     tapeWholeEdgesRef.current = next;
@@ -11024,7 +11090,7 @@ export function WorkplaneViewport({
         event.shiftKey,
       );
       if (candidate) {
-        selectTapeCandidate(candidate);
+        selectTapeCandidate(candidate, { clientX: event.clientX, clientY: event.clientY });
       }
     },
     [removeTapeSegment, resolveTapeCandidate, selectTapeCandidate],
@@ -11607,6 +11673,9 @@ export function WorkplaneViewport({
           </button>
           <button className={tapeWholeEdges ? "active" : ""} aria-label={t("camera.tapeWholeEdges")} title={t("camera.tapeWholeEdgesHint")} aria-pressed={tapeWholeEdges} onClick={toggleTapeWholeEdges}>
             <Spline size={20} strokeWidth={2.25} aria-hidden="true" />
+          </button>
+          <button className={tapeElements ? "active" : ""} aria-label={t("camera.tapeElements")} title={t("camera.tapeElementsHint")} aria-pressed={tapeElements} onClick={toggleTapeElements}>
+            <FoldHorizontal size={20} strokeWidth={2.25} aria-hidden="true" />
           </button>
           <button className={tapeModel.hidden ? "active" : ""} aria-label={tapeModel.hidden ? t("camera.showMeasurements") : t("camera.hideMeasurements")} title={tapeModel.hidden ? t("camera.showMeasurements") : t("camera.hideMeasurements")} aria-pressed={Boolean(tapeModel.hidden)} disabled={tapeModel.segments.length === 0} onClick={toggleTapeHidden}>
             {tapeModel.hidden ? <EyeOff size={20} strokeWidth={2.25} aria-hidden="true" /> : <Eye size={20} strokeWidth={2.25} aria-hidden="true" />}

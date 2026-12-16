@@ -174,6 +174,25 @@ export function readTapeWholeEdges() {
   }
 }
 
+const TAPE_ELEMENTS_STORAGE_KEY = "layerling.editor.tapeElements";
+
+/** The tape measure's "distance between two elements" switch, kept in the browser as "Measure edges" is. Off until switched on. */
+export function readTapeElements() {
+  try {
+    return window.localStorage.getItem(TAPE_ELEMENTS_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function writeTapeElements(elements: boolean) {
+  try {
+    window.localStorage.setItem(TAPE_ELEMENTS_STORAGE_KEY, String(elements));
+  } catch {
+    // Without storage the switch lasts until the 3D view is built again.
+  }
+}
+
 export function writeTapeWholeEdges(wholeEdges: boolean) {
   try {
     window.localStorage.setItem(TAPE_WHOLE_EDGES_STORAGE_KEY, String(wholeEdges));
