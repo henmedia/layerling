@@ -428,6 +428,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     taperTopScale: shape.taperTopScale,
     taperBottomScale: shape.taperBottomScale,
     extrudeTwist: shape.extrudeTwist,
+    twistPivot: extrudeTwistPivot(shape) ? [shape.rotationPivot![0], shape.rotationPivot![2]] : undefined,
     extrudeTopOffsetX: shape.extrudeTopOffsetX,
     extrudeTopOffsetZ: shape.extrudeTopOffsetZ,
     slopeEnd: shape.slopeEnd,
@@ -871,6 +872,8 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     textArcTight: shape.textArcTight,
     // A flare moves the foot/top outline outward and changes the edge topology (shapeFlare.ts).
     flare: shapeFlare(shape) ?? undefined,
+    // Corner relief replaces a box hole's sharp corners with 3/4-circle cutouts (cornerRelief.ts).
+    cornerRelief: shapeCornerReliefDiameter(shape) || undefined,
     mesh: [positions.length, positionSample],
     brep: [brep.length, brepSample],
     treatments: shape.edgeTreatments,
