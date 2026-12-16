@@ -819,6 +819,11 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         skadisSplitBed: shape.skadisSplitBed,
         skadisScrewSpacing: shape.skadisScrewSpacing,
         skadisScrewSize: shape.skadisScrewSize,
+        skadisDividersX: shape.skadisDividersX,
+        skadisDividersZ: shape.skadisDividersZ,
+        skadisDividerThickness: shape.skadisDividerThickness,
+        skadisDividerHeight: shape.skadisDividerHeight,
+        skadisDividerInsert: shape.skadisDividerInsert,
         skadisOpenEdges: shape.skadisOpenEdges,
         tClipSeatCut: shape.tClipSeatCut,
       });

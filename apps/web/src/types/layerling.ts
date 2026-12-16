@@ -741,6 +741,21 @@ export type ShapeCustomization = {
    */
   skadisScrewSize?: number;
   /**
+   * Nordic Box: dividers on its floor, evenly spaced (Discussion #2751). X stands from the back to the front and parts
+   * the width, Z from side to side and parts the depth; 0 to 8 each, unset none.
+   */
+  skadisDividersX?: number;
+  skadisDividersZ?: number;
+  /** Nordic Box: how thick its dividers are, in mm (0.8 to 5); unset 1.2 mm. */
+  skadisDividerThickness?: number;
+  /** Nordic Box: how high its dividers stand over the floor, in mm, at least 3; unset up to the rim. */
+  skadisDividerHeight?: number;
+  /**
+   * Nordic Box: the dividers as a loose insert, a tray of their own with a thin plate and wall that lies in the box and
+   * comes out with Separate parts.
+   */
+  skadisDividerInsert?: boolean;
+  /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
    * with labels, the middles of the box's compartments then (from the box's middle), so each label finds its compartment again.
@@ -2192,6 +2207,21 @@ export type WorkplaneShape = {
    * the hole and the countersink for the head follow it. Unset is a 4 mm screw.
    */
   skadisScrewSize?: number;
+  /**
+   * Nordic Box: dividers on its floor, evenly spaced (Discussion #2751). X stands from the back to the front and parts
+   * the width, Z from side to side and parts the depth; 0 to 8 each, unset none.
+   */
+  skadisDividersX?: number;
+  skadisDividersZ?: number;
+  /** Nordic Box: how thick its dividers are, in mm (0.8 to 5); unset 1.2 mm. */
+  skadisDividerThickness?: number;
+  /** Nordic Box: how high its dividers stand over the floor, in mm, at least 3; unset up to the rim. */
+  skadisDividerHeight?: number;
+  /**
+   * Nordic Box: the dividers as a loose insert, a tray of their own with a thin plate and wall that lies in the box and
+   * comes out with Separate parts.
+   */
+  skadisDividerInsert?: boolean;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,

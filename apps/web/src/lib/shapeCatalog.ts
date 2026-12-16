@@ -173,7 +173,7 @@ import {
   normalizeDovetailClearance,
   normalizeDovetailNeckWidth,
 } from "@/lib/dovetailGeometry";
-import { normalizeTClipSeatWall, DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_JOINER_PLATE, skadisEdgeJoinerDepth, skadisPartWithoutHooks, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisHookStyle, skadisArmReach, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, normalizeSkadisScrewSpacing, normalizeSkadisScrewSize, DEFAULT_SKADIS_SCREW_SIZE, normalizeSkadisOpenEdges, skadisOpenEdgesValue, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, type SkadisPart } from "@/lib/skadisGeometry";
+import { normalizeSkadisDividers, normalizeSkadisDividerThickness, MIN_SKADIS_DIVIDER_HEIGHT, normalizeTClipSeatWall, DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_JOINER_PLATE, skadisEdgeJoinerDepth, skadisPartWithoutHooks, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisHookStyle, skadisArmReach, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, normalizeSkadisScrewSpacing, normalizeSkadisScrewSize, DEFAULT_SKADIS_SCREW_SIZE, normalizeSkadisOpenEdges, skadisOpenEdgesValue, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, type SkadisPart } from "@/lib/skadisGeometry";
 import {
   DEFAULT_HINGE_CLEARANCE,
   DEFAULT_HINGE_DEPTH,
@@ -1653,6 +1653,11 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     skadisSplitBed: shape.skadisSplitBed,
     skadisScrewSpacing: shape.skadisScrewSpacing,
     skadisScrewSize: shape.skadisScrewSize,
+    skadisDividersX: shape.skadisDividersX,
+    skadisDividersZ: shape.skadisDividersZ,
+    skadisDividerThickness: shape.skadisDividerThickness,
+    skadisDividerHeight: shape.skadisDividerHeight,
+    skadisDividerInsert: shape.skadisDividerInsert,
     skadisOpenEdges: shape.skadisOpenEdges,
     loftBottomOutline: shape.loftBottomOutline,
     loftTopOutline: shape.loftTopOutline,
@@ -2451,6 +2456,16 @@ export function makeShapeFromAsset(
     skadisNotchRight: (skadisPart === "bin" || skadisPart === "cup") && customization.skadisNotchRight === true ? true : undefined,
     skadisNotchWidth: (skadisPart === "bin" || skadisPart === "cup") && customization.skadisNotchWidth !== undefined ? normalizeSkadisNotchWidth(customization.skadisNotchWidth) : undefined,
     skadisNotchDepth: (skadisPart === "bin" || skadisPart === "cup") && customization.skadisNotchDepth !== undefined ? normalizeSkadisNotchDepth(customization.skadisNotchDepth) : undefined,
+    // The Nordic Box's dividers (Discussion #2751), only on the box and only with at least one divider.
+    ...(skadisPart === "bin" && normalizeSkadisDividers(customization.skadisDividersX) + normalizeSkadisDividers(customization.skadisDividersZ) > 0
+      ? {
+        skadisDividersX: normalizeSkadisDividers(customization.skadisDividersX) || undefined,
+        skadisDividersZ: normalizeSkadisDividers(customization.skadisDividersZ) || undefined,
+        skadisDividerThickness: customization.skadisDividerThickness !== undefined ? normalizeSkadisDividerThickness(customization.skadisDividerThickness) : undefined,
+        skadisDividerHeight: Number.isFinite(customization.skadisDividerHeight) ? Math.max(MIN_SKADIS_DIVIDER_HEIGHT, customization.skadisDividerHeight as number) : undefined,
+        skadisDividerInsert: customization.skadisDividerInsert === true ? true : undefined,
+      }
+      : {}),
     // The board's slot chamfer and its split for a print bed, off unless asked for.
     skadisSlotChamfer: skadisPart === "board" && normalizeSkadisSlotChamfer(customization.skadisSlotChamfer, customization.skadisBoard) > 0 ? normalizeSkadisSlotChamfer(customization.skadisSlotChamfer, customization.skadisBoard) : undefined,
     skadisSplitBed: skadisPart === "board" && normalizeSkadisSplitBed(customization.skadisSplitBed) > 0 ? normalizeSkadisSplitBed(customization.skadisSplitBed) : undefined,

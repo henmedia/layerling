@@ -283,6 +283,8 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 {{ui:prop.skadisNotchLeft}}, {{ui:prop.skadisNotchFront}}, {{ui:prop.skadisNotchRight}}는 수납함이나 컵에 손잡이 홈을 냅니다(켜지 않으면 꺼져 있음). 가장자리에서 아래로 내려가는 바닥이 둥근 U자로, 벽 가운데에 있어 종이나 작은 부품을 꺼내기 쉽습니다. {{ui:prop.skadisNotchWidth}}(20 mm)와 {{ui:prop.skadisNotchDepth}}(15 mm)는 모두에 적용되며 벽 안과 바닥 위에 머뭅니다. 라벨 홀더가 있는 수납함은 앞쪽 홈이 없고, 그 자리에 주머니가 있습니다.
 
+{{ui:prop.skadisDividersAcross}}와 {{ui:prop.skadisDividersAlong}}는 {{ui:editor.tool.hollow}}로 속을 비운 상자처럼 상자를 칸으로 나눕니다. 바닥에 방향마다 최대 8개의 벽이 고르게 서며, 가로 칸막이는 뒤에서 앞으로, 세로 칸막이는 옆에서 옆으로 지납니다. 둥근 앞 모서리와 라벨 홀더 주머니를 따라가며, 아래 줄에 칸 수와 크기가 표시됩니다. {{ui:prop.skadisDividerThickness}}는 바꾸지 않으면 1.2 mm이고, {{ui:prop.skadisDividerHeight}}는 낮추지 않으면 테두리까지 올라갑니다. {{ui:prop.skadisDividerInsert}}를 켜면 칸막이가 얇은 바닥과 벽을 가진, 안쪽보다 둘레가 0.25 mm 작은 별도의 꺼낼 수 있는 트레이가 됩니다. 상자 안에 놓이며 {{ui:inspector.separateParts}}로 인쇄용으로 배치됩니다. 손잡이 홈은 트레이 벽도 지나갑니다.
+
 타공판에는 5 × 15 mm 슬롯이 20 mm 간격의 열로 배치되고, 한 열 걸러 20 mm씩 높게 엇갈리며, 한 열 안의 슬롯은 40 mm 간격입니다. 일반적인 타공판과 같은 배치이므로 여기에 맞는 매장 고리도, 라이브러리의 고리도 걸 수 있습니다. 너비와 높이는 타공판의 크기이며, 슬롯은 가장자리에서 7.5 mm 이상 떨어진 범위를 가운데 정렬로 채웁니다. {{ui:prop.skadisBoard}} 값은 일반적인 타공판과 같은 5 mm입니다. {{ui:prop.skadisScrewHoles}} 값을 켜면 네 모서리 중 열에 슬롯이 없는 자리에 4 mm 나사용 카운터싱크 구멍이 뚫리고, 그 뒤에는 타공판을 벽에서 띄워 주는 둥근 스페이서가 생깁니다. {{ui:prop.skadisSpacer}} 값은 바꾸지 않으면 8 mm입니다. 고리가 타공판 뒤로 약 4 mm 들어가므로 그만큼 공간이 필요합니다. {{ui:prop.skadisClearance}} 값은 출력한 구멍이 조금 작게 나오는 것을 감안해 슬롯을 면마다 그만큼 넓힙니다. 프린터 베드보다 큰 타공판은 {{ui:editor.tool.split}} 도구로 나눌 수 있습니다. 타공판은 앞면을 바닥에 눕히고 스페이서가 위를 향하게 출력하세요.
 
 큰 보드에서는 {{ui:prop.skadisScrewSpacing}}로 네 모서리 외에 나사 구멍을 더 넣을 수 있습니다. 가로와 세로로 대략 그 mm 간격이며, 바깥쪽 열과 행 사이에 고르게 배치됩니다. 각 구멍은 모서리처럼 그 열에 슬롯이 없는 자리에 있어 슬롯을 막지 않습니다. 0이면 네 모서리만 남습니다. 아래 줄에 나사 구멍 수가 표시됩니다.

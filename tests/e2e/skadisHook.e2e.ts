@@ -319,3 +319,23 @@ describe("openGrid connectors between two boards in the editor's kernel (Discuss
     expect(volume(tight.group!)).toBeLessThan(expected - 1);
   }, 120_000);
 });
+
+describe("the Nordic Box's dividers in the editor's kernel (Discussion #2751)", () => {
+  it("joins fixed dividers to the box and keeps a loose insert a part of its own", async () => {
+    const { meshForShape } = await import("@/lib/editorMeshCore");
+    const { meshPartCount } = await import("@/lib/meshPartCount");
+    const { requestManifoldRuntime, loadedManifoldRuntime } = await import("@/lib/manifoldHandle");
+    requestManifoldRuntime();
+    for (let wait = 0; wait < 200 && !loadedManifoldRuntime(); wait += 1) await new Promise((done) => setTimeout(done, 50));
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisBin")!;
+    const make = (customization: Record<string, unknown>, id: string) => ({ ...makeShapeFromAsset(asset, { x: 0, z: 0 }, customization), id, elevation: 0 }) as WorkplaneShape;
+    const plain = make({}, "bin-plain");
+    const fixed = make({ skadisDividersX: 2, skadisDividersZ: 1 }, "bin-fixed");
+    const insert = make({ skadisDividersX: 2, skadisDividersZ: 1, skadisDividerInsert: true }, "bin-insert");
+    expect(fixed.skadisDividersX).toBe(2);
+    expect(meshPartCount(meshForShape(plain), 0.0005)).toBe(1);
+    expect(meshPartCount(meshForShape(fixed), 0.0005)).toBe(1);
+    expect(meshPartCount(meshForShape(insert), 0.0005)).toBe(2);
+    expect(meshForShape(fixed).faces.length).toBeGreaterThan(meshForShape(plain).faces.length);
+  });
+});
