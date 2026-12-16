@@ -2209,7 +2209,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "supportRib.filletRadius": "Ayakta yuvarlatma",
   "supportRib.topRadius": "Üstte yuvarlatma",
   "supportRib.derivedHint": "Sen ayarlayana kadar nozula ve katmanlara göre belirlenir.",
-  "supportRib.bundle": "Parçayla grupla",
+  "supportRib.bundle": "Parçayla paketle",
   "supportRib.bundleHint": "Nervür ve parça birlikte hareket eder ve dilimleyiciye yan yana gider; köprüler baskıda onları birleştirir.",
   "supportRib.repick": "Başka yüzey",
   "supportRib.apply": "Oluştur",

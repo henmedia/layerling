@@ -2209,7 +2209,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "supportRib.filletRadius": "Arredondamento no pé",
   "supportRib.topRadius": "Arredondamento em cima",
   "supportRib.derivedHint": "Segue o bico e as camadas até o definires tu.",
-  "supportRib.bundle": "Agrupar com a peça",
+  "supportRib.bundle": "Reunir com a peça",
   "supportRib.bundleHint": "Nervura e peça movem-se juntas e vão lado a lado para o fatiador; as pontes unem-nas na impressão.",
   "supportRib.repick": "Outra face",
   "supportRib.apply": "Criar",
