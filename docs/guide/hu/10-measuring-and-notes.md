@@ -69,7 +69,7 @@ Egy kész szög utáni következő kattintás újat kezd, a {{ui:camera.protract
 
 A beállításokban a {{ui:workspace.appearance}} alatt két kapcsoló van az élő méretekhez:
 
-- A {{ui:workspace.showMoveDimensions}} húzás közben mutatja, mennyit mozdulsz. Ez a test feletti kék nyíllal való emelésre is érvényes; az utat az elülső sarkánál mutatja. Elengedés után kattints egy ilyen számra, és írd be a pontos távolságot; a negatív érték lefelé visz.
+- A {{ui:workspace.showMoveDimensions}} húzás közben mutatja, mennyit mozdulsz. Ez a test feletti kék nyíllal való emelésre is érvényes; az utat az elülső sarkánál mutatja. A nyílbillentyűk is mutatják az utat: a lenyomások összeadódnak, amíg mást nem jelölsz ki vagy nem húzol, a [[Ctrl]]+[[↑]] és [[Ctrl]]+[[↓]] pedig a felfelé vagy lefelé tett utat mutatja. Elengedés után kattints egy ilyen számra, és írd be a pontos távolságot; a negatív érték lefelé visz.
 - Az {{ui:workspace.showOriginDimensions}} a kijelölés távolságait mutatja a tárgyasztal origójától, több kijelölt testnél is. Ha a kijelölés nem a tárgyasztalon vagy a munkasíkon áll, a fölötte lévő magasságát is mutatja, ott, ahol a két távolság találkozik. Alatta a szám negatív: azt mutatja, milyen mélyen van a teteje, vagy az alja, ha átnyúlik rajta.
 
 A {{ui:workspace.dimensionsAlwaysVisible}} beállítással a méretek állandóan láthatók maradnak. Ha egy test nem a munkasíkon áll, a fölötte lévő magassága is látszik; a számra kattintva újat írhatsz be. A(z) {{ui:detail.title}} panelen ez a magasság a(z) {{ui:detail.distances}} alá tartozik.

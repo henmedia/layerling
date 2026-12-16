@@ -69,7 +69,7 @@ Další kliknutí po hotovém úhlu začne nový a {{ui:camera.protractorClear}}
 
 V nastavení {{ui:workspace.appearance}} jsou dva přepínače průběžného kótování:
 
-- {{ui:workspace.showMoveDimensions}} zobrazuje posunutí během tažení. Patří sem i zvedání modrou šipkou nad tělesem, měřené podél jeho přední hrany. Po puštění klikni na takové číslo a napiš přesnou vzdálenost; záporná hodnota jde dolů.
+- {{ui:workspace.showMoveDimensions}} zobrazuje posunutí během tažení. Patří sem i zvedání modrou šipkou nad tělesem, měřené podél jeho přední hrany. Svůj posun ukazují i klávesy se šipkami: stisky se sčítají, dokud nevybereš něco jiného nebo nezačneš táhnout, a [[Ctrl]]+[[↑]] a [[Ctrl]]+[[↓]] ukazují posun nahoru nebo dolů. Po puštění klikni na takové číslo a napiš přesnou vzdálenost; záporná hodnota jde dolů.
 - {{ui:workspace.showOriginDimensions}} zobrazuje vzdálenosti výběru od počátku podložky, i při výběru více těles. Výběr, který nestojí na podložce ani na pracovní rovině, ukazuje navíc svou výšku nad ní, v místě, kde se obě vzdálenosti setkávají. Pod ní je číslo záporné: jak hluboko leží jeho horní strana, nebo spodní strana, když jí prochází skrz.
 
 {{ui:workspace.dimensionsAlwaysVisible}} ponechá rozměry zobrazené trvale. Když těleso nestojí na pracovní rovině, zobrazí se i jeho výška nad ní; kliknutím na číslo zadáš novou. V {{ui:detail.title}} patří tato výška pod {{ui:detail.distances}}.
