@@ -142,4 +142,27 @@ describe("audit gp5-37: lid status messages", () => {
     expect(EDITOR_SOURCE).toContain('"status.lidLatchesInPlace"');
     expect(EDITOR_SOURCE).toContain("const message = withExtras(screw?.capOnly");
   });
+
+  it("says a stacking lid stands upright, a four-part mold has four parts, and four corners got a hole each", () => {
+    const keys: Array<[string, string]> = [
+      ["status.lidMadeUpright", "status.lidMade"],
+      ["status.lidMadeHingeUpright", "status.lidMadeHinge"],
+      ["mold.made.fourPart", "mold.made.tray"],
+      ["threadInsert.status.createdCorners", "threadInsert.status.created"],
+      ["magnetPocket.status.createdCorners", "magnetPocket.status.created"],
+    ];
+    const fields = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort().join();
+    for (const language of LANGUAGES) {
+      const cat = catalogueOf(language)!;
+      for (const [key, like] of keys) {
+        expect(cat[key], `${language}:${key}`).toBeTruthy();
+        expect(fields(cat[key]), `${language}:${key}`).toBe(fields(cat[like]));
+      }
+    }
+    expect(EDITOR_SOURCE.split('options.stackTop ? "status.lidMadeUpright" : "status.lidMade"').length - 1).toBe(2);
+    expect(EDITOR_SOURCE).toContain('options.stackTop ? "status.lidMadeHingeUpright" : "status.lidMadeHinge"');
+    expect(EDITOR_SOURCE).toContain('options.pieces === "four" ? "mold.made.fourPart"');
+    expect(EDITOR_SOURCE).toContain('holes.length > 1 ? "threadInsert.status.createdCorners"');
+    expect(EDITOR_SOURCE).toContain('threadInsertFourCorners ? "magnetPocket.status.createdCorners"');
+  });
 });

@@ -11973,7 +11973,7 @@ export function LayerlingEditor({
         ? screw.capOnly.reason === "size"
           ? t("status.lidMadeScrewCapOnly", { standard: standardName, diameter: millimetres(screw.diameter), measured: millimetres(screw.capOnly.diameter), neck: lidStandardThread(screw.standard as Exclude<LidThreadStandard, "own">).minor.toLocaleString(numberLocale()) })
           : t("status.lidMadeScrewCapOnlyNotRound", { standard: standardName, diameter: millimetres(screw.diameter) })
-        : t("status.lidMade", { type }));
+        : t(options.stackTop ? "status.lidMadeUpright" : "status.lidMade", { type }));
       lid = linked(lid, targets[0], []);
       if (into) into({ body: null, lid, loose: [], onBox: [], message });
       else {
@@ -12075,14 +12075,14 @@ export function LayerlingEditor({
           // With end plugs the pin is shorter than the hinge, and with end knuckles in rounded corners shorter than its
           // hole: how long it is, for a piece of filament cut to fit.
           ? t(hinge.plugs ? "status.lidMadeHingeFlushPlugs" : "status.lidMadeHingeFlushCorners", { type, count: hinge.count, pin, length: (Math.round(hinge.pinLength * 10) / 10).toLocaleString(numberLocale()) })
-          : t(magnetCount ? "status.lidMadeHingeMagnets" : hinge.style === "flush" ? "status.lidMadeHingeFlush" : "status.lidMadeHinge", { type, count: hinge.count, pin, magnets: magnetCount })) + cornerScrewNote
+          : t(magnetCount ? "status.lidMadeHingeMagnets" : hinge.style === "flush" ? "status.lidMadeHingeFlush" : options.stackTop ? "status.lidMadeHingeUpright" : "status.lidMadeHinge", { type, count: hinge.count, pin, magnets: magnetCount })) + cornerScrewNote
       : cornerScrews && cornerScrewValues
         ? options.cornerScrewFastener === "insert"
           ? tPlural(cornerScrewCount, "status.lidMadeCornerScrewsInsert", "status.lidMadeCornerScrewsInsert", { type, ...cornerScrewValues })
           : tPlural(cornerScrewCount, "status.lidMadeCornerScrewsPlastic", "status.lidMadeCornerScrewsPlastic", { type, ...cornerScrewValues })
       : magnetCount
         ? t(posts.length ? "status.lidMadeMagnetsPosts" : "status.lidMadeMagnets", { type, count: magnetCount })
-        : t("status.lidMade", { type });
+        : t(options.stackTop ? "status.lidMadeUpright" : "status.lidMade", { type });
     // A pin printed apart, end plugs and a tether are bodies of their own beside the lid.
     let loose = [...(hinge?.pin ? [hinge.pin] : []), ...(hinge?.plugs ? [hinge.plugs] : []), ...(latch?.clips ? [latch.clips] : []), ...(tether ? [tether.part] : [])];
     // Latches' bolts, bars and levers are printed on the box, not beside the lid (PR #2340).
@@ -12466,7 +12466,7 @@ export function LayerlingEditor({
       shift = Math.max(...blocking.map((box) => box.x1)) + 15 - own.x0;
     }
     const parts = shift ? result.parts.map((part) => ({ ...part, x: part.x + shift })) : result.parts;
-    const message = [replaceGroup ? t("mold.made.again") : t(`mold.made.${options.kind}`, { count: parts.length }), ...result.notes].join(" ");
+    const message = [replaceGroup ? t("mold.made.again") : t(options.kind === "twoPart" && options.pieces === "four" ? "mold.made.fourPart" : `mold.made.${options.kind}`, { count: parts.length }), ...result.notes].join(" ");
     writeMoldSettings(options);
     commitShapes([...kept, ...parts], parts.map((part) => part.id), message);
     return { ok: true as const, ids: parts.map((part) => part.id), notes: result.notes, kind: options.kind, analysis: result.analysis ?? null, figures: result.figures ?? null };
@@ -14952,7 +14952,7 @@ export function LayerlingEditor({
           ? t("magnetPocket.status.createdBoth", { size, partner: displayShapeName(partner!.live) })
           : asked
             ? t("magnetPocket.status.createdPartnerSkipped", { size })
-            : t("magnetPocket.status.created", { size }),
+            : t(threadInsertFourCorners ? "magnetPocket.status.createdCorners" : "magnetPocket.status.created", { size }),
       );
     } catch (error) {
       if (threadInsertRunRef.current !== run) return;
@@ -15012,7 +15012,7 @@ export function LayerlingEditor({
       commitShapes(
         [...shapesRef.current.filter((shape) => shape.id !== live.id), group],
         group.id,
-        t("threadInsert.status.created", { size: spec.name === CUSTOM_THREAD_INSERT ? `Ø${spec.d3}` : spec.name, diameter: spec.d3, depth: spec.L }),
+        t(holes.length > 1 ? "threadInsert.status.createdCorners" : "threadInsert.status.created", { size: spec.name === CUSTOM_THREAD_INSERT ? `Ø${spec.d3}` : spec.name, diameter: spec.d3, depth: spec.L }),
       );
     } catch (error) {
       if (threadInsertRunRef.current !== run) return;
