@@ -44,5 +44,7 @@ export async function listServerDesigns(path: string): Promise<ServerDesignFolde
 export async function fetchServerDesignFile(path: string, fileName: string): Promise<File | null> {
   const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(path, fileName)}`, { cache: "no-store" }).catch(() => null);
   if (!response?.ok) return null;
-  return new File([await response.blob()], fileName, { type: LYL_MEDIA_TYPE });
+  const blob = await response.blob().catch(() => null);
+  if (!blob) return null;
+  return new File([blob], fileName, { type: LYL_MEDIA_TYPE });
 }

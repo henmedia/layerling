@@ -210,8 +210,9 @@ type StoreDesign = { fileName: string; name: string; path?: string; revision?: s
  */
 export async function writeServerBackup(writer: BackupWriter, fallbackName: string, onProgress: (index: number, total: number, name: string) => void) {
   const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?all=1`, { cache: "no-store" });
-  const payload = await response.json() as { projects?: StoreDesign[]; emptyFolders?: string[]; truncated?: boolean; error?: string };
-  if (!response.ok) throw new Error(payload.error ?? `HTTP ${response.status}`);
+  const payload = await response.json().catch(() => null) as { projects?: StoreDesign[]; emptyFolders?: string[]; truncated?: boolean; error?: string } | null;
+  if (!response.ok) throw new Error(payload?.error ?? `HTTP ${response.status}`);
+  if (!payload) throw new Error(`HTTP ${response.status}`);
   // An older server answers `all=1` with the top folder only: a backup of that would quietly leave out the folders.
   if (!Array.isArray(payload.emptyFolders)) throw new Error("This server cannot list all of its designs yet");
   const designs = Array.isArray(payload.projects) ? payload.projects : [];
@@ -227,7 +228,12 @@ export async function writeServerBackup(writer: BackupWriter, fallbackName: stri
       skipped.push(designs[index].name);
       continue;
     }
-    writer.add(names[index], new Uint8Array(await file.arrayBuffer()));
+    const bytes = await file.arrayBuffer().then((buffer) => new Uint8Array(buffer), () => null);
+    if (!bytes) {
+      skipped.push(designs[index].name);
+      continue;
+    }
+    writer.add(names[index], bytes);
     // Ask for the picture at the revision just fetched: a save between `?all=1` and here makes the listed
     // thumbnailUrl a 404, which would quietly drop the picture from the backup.
     const revision = file.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "");

@@ -32,6 +32,10 @@ export async function registerAndWatchOfflineReady(container: OfflineContainer, 
     return;
   }
   if (hadCopy) return;
-  await container.ready;
-  onReady();
+  try {
+    await container.ready;
+    onReady();
+  } catch {
+    // Offline copy did not activate; stay quiet and leave the app running.
+  }
 }
