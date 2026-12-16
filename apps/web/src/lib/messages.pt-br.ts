@@ -4554,7 +4554,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.twistRoundHint": "Um corpo redondo fica igual quando torcido, porque cada corte dele é um círculo. Com poucos lados, a torção aparece.",
   "prop.widthOffset": "Deslocamento na largura",
   "prop.tiltedMeasures": "O sólido está inclinado: Comprimento, Largura e Altura são as medidas dele, não as direções no espaço.",
-  "prop.fieldInputHint": "Os campos numéricos também aceitam porcentagem (50 %) e contas como 40+2 ou (140+2)/2.",
+  "prop.fieldInputHint": "Os campos numéricos também aceitam porcentagem (50 %), unidades (1 in, 2,5 cm) e contas como 40+2 ou (140+2)/2.",
   "prop.tiltedOverall": "Tamanho total no espaço: {length} de comprimento, {width} de largura, {height} de altura ({unit}).",
   "prop.settingsBeforeEdgeFeature": "Feito a partir de: {shape}. Suas próprias configurações voltam ao desfazer {feature}: {undo} em \"{list}\".",
   "prop.lengthOffset": "Deslocamento no comprimento",

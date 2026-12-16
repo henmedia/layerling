@@ -4548,7 +4548,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.twistRoundHint": "둥근 형태는 모든 단면이 원이어서 비틀어도 똑같아 보입니다. 면 수가 적으면 비틀림이 보입니다.",
   "prop.widthOffset": "너비 오프셋",
   "prop.tiltedMeasures": "바디가 기울어져 있습니다. 길이, 너비, 높이는 공간상의 축 방향이 아니라 바디 자체의 치수입니다.",
-  "prop.fieldInputHint": "숫자 입력란에서는 백분율(50 %)이나 40+2, (140+2)/2 같은 수식도 입력할 수 있습니다.",
+  "prop.fieldInputHint": "숫자 입력란에서는 백분율(50 %), 단위(1 in, 2.5 cm), 40+2나 (140+2)/2 같은 수식도 입력할 수 있습니다.",
   "prop.tiltedOverall": "공간상 전체 크기: 길이 {length}, 너비 {width}, 높이 {height} ({unit}).",
   "prop.settingsBeforeEdgeFeature": "원본 도형: {shape}. {feature} 작업을 되돌리면 원래 설정이 다시 나타납니다(“{list}” 아래의 {undo}).",
   "prop.lengthOffset": "길이 오프셋",

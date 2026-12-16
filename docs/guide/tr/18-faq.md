@@ -372,6 +372,12 @@ Daha fazla bilgi: [Geriye bakış: geçmiş görünümü](chapter:select-and-arr
 
 Daha fazla bilgi: [Şekilleri yerleştirme ve ayarlama](chapter:shapes#adding-a-shape)
 
+### Eskiz çizgilerim neden ince ve kesikli, bunlardan neden gövde oluşmuyor?
+
+{{ui:sketch.group.draw}} grubunda {{ui:sketch.construction}} açık: yeni çizgiler yardımcı çizgi olur, ince ve kesikli çizilir ve asla gövdenin parçası olmaz. Düğmesiyle ya da [[6]] tuşuyla (çizgi çizilmiyorken) kapatın. Çizilmiş bir çizgi, üzerine tıklayıp {{ui:sketch.makeSolid}} seçildiğinde normal çizgiye döner; birden çok çizgi için önce {{ui:sketch.select}} ile çevrelerine bir çerçeve çekin. Ardından dış hattı kapatın ve {{ui:sketch.finishSketch}} düğmesine tıklayın.
+
+Daha fazla bilgi: [Yardımcı çizgiler](chapter:sketches#construction-lines)
+
 ### Bir eskizden oluşturulan gövde ne kadar yüksek olur ve bunu nasıl değiştiririm?
 
 Dış hattı yukarı çekmek için ayrı bir adım yoktur. {{ui:sketch.extrude}} yalnızca dış hattın neye dönüşeceğini belirler ve {{ui:sketch.finishSketch}} ardından gövdeyi 10 mm yüksekliğinde oluşturur. Diğer tüm şekillerde olduğu gibi gövdeyi seçin ve özelliklerinden {{ui:prop.height}} değerini değiştirin.
@@ -419,6 +425,12 @@ Ayrıntılar: [Geçiş (loft)](chapter:threads-and-mechanics#gecis-loft)
 Sarma, metni bir ağa dönüştürür: metin ayarları kaybolur ve metin artık düzenlenemez. Sarmayı {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]) ile geri alın, düz metni değiştirin ve aynı çapla yeniden sarın; geçmiş görünümü daha eskiye bakmanızı sağlar. Güvenlik için sarmadan önce düz metni çoğaltın ve kopyayı gizleyin: böylece ona her zaman dönebilirsiniz.
 
 Ayrıntılar: [Silindirin etrafına sarma](chapter:shapes#silindirin-etraf-na-sarma)
+
+### Bir parçayı artık bulamıyorum. Nerede?
+
+Büyük olasılıkla plakanın çok uzağında duruyor. Nesne listesini açın ({{ui:editor.tool.showOutliner}} veya [[Ctrl]]+[[Shift]]+[[O]]), parçaya tıklayın ve [[F]] tuşuna basın: görünüm, ne kadar uzakta olursa olsun ona gider. Plakaya geri getirmek için ayarlarındaki {{ui:inspector.position}} bölümünde {{ui:prop.positionX}} ve {{ui:prop.positionY}} alanlarına 0 yazın. Adının yanındaki gözün üstü çiziliyse parça yalnızca gizlidir; göze tıklayınca yeniden görünür.
+
+Ayrıntılar: [Nesne listesi](chapter:select-and-arrange#the-object-list)
 
 ## Yazdırma ve dışa aktarma
 

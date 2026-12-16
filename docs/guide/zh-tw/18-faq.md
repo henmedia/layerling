@@ -372,6 +372,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[放置與調整形狀](chapter:shapes#adding-a-shape)
 
+### 為什麼我的草圖線條又細又是虛線，而且產生不出實體？
+
+{{ui:sketch.group.draw}}群組中的{{ui:sketch.construction}}處於開啟狀態：此時新畫的線是構造線，以細虛線顯示，永遠不會成為實體的一部分。用它的按鈕或按 [[6]]（沒有正在畫線時）將其關閉。已經畫好的線，點一下並選擇{{ui:sketch.makeSolid}}即可變回一般線；多條線請先用{{ui:sketch.select}}框選。然後封閉輪廓，點選{{ui:sketch.finishSketch}}。
+
+更多：[構造線](chapter:sketches#construction-lines)
+
 ### 由草圖產生的實體有多高，要怎麼修改？
 
 沒有另外把輪廓向上拉伸的步驟。{{ui:sketch.extrude}}只決定輪廓會變成什麼，接著{{ui:sketch.finishSketch}}會建立高 10 mm 的實體。選取它，在屬性中修改{{ui:prop.height}}，和其他形狀一樣。
@@ -419,6 +425,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 包覆會把文字烘焙成網格，文字設定隨之消失，也就無法再編輯。用 {{ui:editor.tool.undo}}（[[Ctrl]]+[[Z]]）復原包覆，修改平面文字，再以相同的直徑重新包覆；歷程檢視可以回看更早的步驟。為求保險，包覆前先複製一份平面文字並隱藏副本，這樣隨時都能回到它。
 
 更多：[包覆到圓柱](chapter:shapes#wrapping-around-a-cylinder)
+
+### 我找不到某個零件了，它在哪裡？
+
+它很可能在離平台很遠的地方。開啟物件清單（{{ui:editor.tool.showOutliner}} 或 [[Ctrl]]+[[Shift]]+[[O]]），點擊該零件並按 [[F]]：無論多遠，視圖都會移到它那裡。要把它移回平台，請在其設定的 {{ui:inspector.position}} 中將 {{ui:prop.positionX}} 和 {{ui:prop.positionY}} 填為 0。如果名稱旁的眼睛有斜線，表示該零件只是被隱藏了；點擊眼睛即可重新顯示。
+
+更多：[物件清單](chapter:select-and-arrange#the-object-list)
 
 ## 列印與匯出
 

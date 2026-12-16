@@ -4987,7 +4987,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.twistRoundHint": "Круглое тело при скручивании выглядит так же, потому что каждое его сечение — круг. Если сторон мало, скручивание видно.",
   "prop.widthOffset": "Смещение по ширине",
   "prop.tiltedMeasures": "Тело наклонено: длина, ширина и высота — его собственные размеры, а не направления в пространстве.",
-  "prop.fieldInputHint": "Числовые поля принимают и проценты (50 %), и выражения вроде 40+2 или (140+2)/2.",
+  "prop.fieldInputHint": "Числовые поля принимают и проценты (50 %), и единицы (1 in, 2,5 cm), и выражения вроде 40+2 или (140+2)/2.",
   "prop.tiltedOverall": "Общий размер в пространстве: длина {length}, ширина {width}, высота {height} ({unit}).",
   "prop.settingsBeforeEdgeFeature": "Сделано из: {shape}. Собственные настройки вернутся, если отменить: {feature}. {undo} в разделе «{list}».",
   "prop.lengthOffset": "Смещение по длине",

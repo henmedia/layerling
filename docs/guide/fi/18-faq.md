@@ -372,6 +372,12 @@ Työkalu {{ui:editor.tool.align}} keskittää muodon sitä ympäröivän suoraku
 
 Lisätietoja: [Muotojen asettaminen ja säätäminen](chapter:shapes#adding-a-shape)
 
+### Miksi luonnoksen viivat ovat ohuita katkoviivoja, eikä niistä synny kappaletta?
+
+{{ui:sketch.construction}} on päällä ryhmässä {{ui:sketch.group.draw}}: uudet viivat ovat silloin apuviivoja, jotka piirretään ohuina katkoviivoina eivätkä koskaan kuulu kappaleeseen. Kytke se pois sen painikkeella tai näppäimellä [[6]] (kun viivaa ei olla piirtämässä). Jo piirretty viiva muuttuu tavalliseksi, kun napsautat sitä ja valitset {{ui:sketch.makeSolid}}; useaa viivaa varten vedä ensin kehys niiden ympärille työkalulla {{ui:sketch.select}}. Sulje sitten ääriviiva ja napsauta {{ui:sketch.finishSketch}}.
+
+Lisätietoja: [Apuviivat](chapter:sketches#construction-lines)
+
 ### Kuinka korkea luonnoksesta tehty kappale on, ja miten muutan sitä?
 
 Ääriviivan nostamiseen ylös ei ole erillistä vaihetta. Valinta {{ui:sketch.extrude}} kertoo vain, mitä ääriviivasta tulee, ja {{ui:sketch.finishSketch}} rakentaa kappaleesta 10 mm korkean. Valitse kappale ja muuta sen ominaisuuksissa kenttää {{ui:prop.height}}, aivan kuten millä tahansa muulla muodolla.
@@ -419,6 +425,12 @@ Lisätietoja: [Loft](chapter:threads-and-mechanics#loft)
 Kiertäminen leipoo tekstin verkoksi, joten sen tekstiasetukset häviävät eikä sitä voi enää muokata. Kumoa kiertäminen painikkeella {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), muuta litteää tekstiä ja kierrä se uudelleen samalla halkaisijalla; historianäkymällä pääsee katsomaan kauemmas taaksepäin. Varmuuden vuoksi monista litteä teksti ennen kiertämistä ja piilota kopio: silloin voit aina palata siihen.
 
 Lisätietoja: [Kiertäminen sylinterin ympärille](chapter:shapes#kiertaeminen-sylinterin-ympaerille)
+
+### En löydä enää yhtä osaa. Missä se on?
+
+Se on luultavasti kaukana alustan vieressä. Avaa kohdeluettelo ({{ui:editor.tool.showOutliner}} tai [[Ctrl]]+[[Shift]]+[[O]]), napsauta osaa ja paina [[F]]: näkymä siirtyy sen luo, olipa se kuinka kaukana tahansa. Palauta osa alustalle kirjoittamalla sen asetuksissa kohdassa {{ui:inspector.position}} kenttiin {{ui:prop.positionX}} ja {{ui:prop.positionY}} arvo 0. Jos nimen vieressä oleva silmä on yliviivattu, osa on vain piilotettu; silmän napsautus tuo sen taas näkyviin.
+
+Lisätietoja: [Kohdeluettelo](chapter:select-and-arrange#the-object-list)
 
 ## Tulostaminen ja vienti
 

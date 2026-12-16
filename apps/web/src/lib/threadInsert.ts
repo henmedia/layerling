@@ -5,7 +5,7 @@
  * `d3` is the diameter of the hole, `L` the length of the insert and so the depth of the hole, `W` the wall the insert
  * wants round it, measured from the hole's edge.
  */
-import { parseMeasurementInput } from "@/lib/measurementUnits";
+import { parseLengthInput } from "@/lib/measurementUnits";
 
 export type ThreadInsertSpec = {
   /** What the list shows; also the id of the size. */
@@ -42,7 +42,7 @@ export function customThreadInsert(d3: number, L: number): ThreadInsertSpec {
 /** The spec for the chosen entry of the list, or the typed numbers for the custom one; null while they are no numbers. */
 export function threadInsertSpec(preset: string, customDiameter: string, customLength: string): ThreadInsertSpec | null {
   if (preset === CUSTOM_THREAD_INSERT) {
-    const spec = customThreadInsert(parseMeasurementInput(customDiameter), parseMeasurementInput(customLength));
+    const spec = customThreadInsert(parseLengthInput(customDiameter), parseLengthInput(customLength));
     return Number.isFinite(spec.d3) && Number.isFinite(spec.L) && spec.d3 >= THREAD_INSERT_MIN_SIZE && spec.L >= THREAD_INSERT_MIN_SIZE ? spec : null;
   }
   return THREAD_INSERT_SIZES.find((size) => size.name === preset) ?? null;

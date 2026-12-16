@@ -372,6 +372,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [도형 추가하기](chapter:shapes#adding-a-shape)
 
+### 스케치 선이 가늘고 점선으로 그려지고 바디가 생기지 않는 이유는 무엇인가요?
+
+{{ui:sketch.group.draw}} 그룹의 {{ui:sketch.construction}}이(가) 켜져 있습니다. 그러면 새 선은 보조선이 되어 가는 점선으로 그려지며 바디에 포함되지 않습니다. 버튼이나 [[6]] 키(선을 그리는 중이 아닐 때)로 끄세요. 이미 그린 선은 클릭한 뒤 {{ui:sketch.makeSolid}}을(를) 선택하면 일반 선이 됩니다. 여러 선은 먼저 {{ui:sketch.select}}(으)로 테두리를 끌어 감싸세요. 그런 다음 윤곽선을 닫고 {{ui:sketch.finishSketch}}을(를) 클릭합니다.
+
+자세히 보기: [보조선](chapter:sketches#construction-lines)
+
 ### 스케치로 만든 바디의 높이는 얼마이며, 어떻게 바꾸나요?
 
 윤곽선을 위로 끌어올리는 별도의 단계는 없습니다. {{ui:sketch.extrude}} 옵션은 윤곽선이 어떤 형태가 될지만 정하고, {{ui:sketch.finishSketch}} 버튼을 누르면 높이 10 mm의 바디가 생성됩니다. 다른 도형과 마찬가지로 바디를 선택한 뒤 속성에서 {{ui:prop.height}} 값을 변경하세요.
@@ -419,6 +425,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 감싸면 텍스트가 메시로 구워져 텍스트 설정이 사라지고 더 이상 편집할 수 없습니다. {{ui:editor.tool.undo}}([[Ctrl]]+[[Z]])로 감싸기를 취소하고, 평평한 텍스트를 바꾼 다음 같은 지름으로 다시 감싸세요. 더 앞으로 돌아가려면 기록 보기를 쓰세요. 안전하게 하려면 감싸기 전에 평평한 텍스트를 복제해 복사본을 숨겨 두면 언제든 돌아갈 수 있습니다.
 
 자세히 보기: [원기둥에 감싸기](chapter:shapes#wrapping-around-a-cylinder)
+
+### 부품을 더 이상 찾을 수 없습니다. 어디에 있나요?
+
+아마 플레이트에서 멀리 떨어진 곳에 있을 것입니다. 개체 목록({{ui:editor.tool.showOutliner}} 또는 [[Ctrl]]+[[Shift]]+[[O]])을 열고 부품을 클릭한 다음 [[F]]를 누르세요. 아무리 멀리 있어도 화면이 그 부품으로 이동합니다. 플레이트로 다시 가져오려면 설정의 {{ui:inspector.position}}에서 {{ui:prop.positionX}}와 {{ui:prop.positionY}}에 0을 입력하세요. 이름 옆의 눈 아이콘에 줄이 그어져 있으면 숨겨져 있을 뿐이며, 눈을 클릭하면 다시 나타납니다.
+
+자세히 보기: [개체 목록](chapter:select-and-arrange#the-object-list)
 
 ## 출력 및 내보내기
 

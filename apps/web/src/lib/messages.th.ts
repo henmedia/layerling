@@ -4548,7 +4548,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.twistRoundHint": "รูปทรงกลมมนดูเหมือนเดิมเมื่อบิด เพราะหน้าตัดทุกชั้นเป็นวงกลม หากมีจำนวนด้านน้อย จะมองเห็นการบิด",
   "prop.widthOffset": "ค่าเยื้องความกว้าง",
   "prop.tiltedMeasures": "ชิ้นงานเอียงอยู่ ความยาว ความกว้าง และความสูงเป็นขนาดของตัวชิ้นงานเอง ไม่ใช่ทิศทางในอวกาศ",
-  "prop.fieldInputHint": "ช่องตัวเลขรับค่าเปอร์เซ็นต์ (50 %) และผลรวม เช่น 40+2 หรือ (140+2)/2 ได้ด้วย",
+  "prop.fieldInputHint": "ช่องตัวเลขรับค่าเปอร์เซ็นต์ (50 %) หน่วย (1 in, 2.5 cm) และผลรวม เช่น 40+2 หรือ (140+2)/2 ได้ด้วย",
   "prop.tiltedOverall": "ขนาดรวมในอวกาศ: ยาว {length} กว้าง {width} สูง {height} ({unit})",
   "prop.settingsBeforeEdgeFeature": "สร้างจาก: {shape} การตั้งค่าเดิมของมันจะกลับมาเมื่อยกเลิก {feature}: {undo} ใต้ \"{list}\"",
   "prop.lengthOffset": "ค่าเยื้องความยาว",

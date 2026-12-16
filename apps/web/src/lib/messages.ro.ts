@@ -4722,7 +4722,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.twistRoundHint": "Un corp rotund arată la fel când este răsucit, pentru că fiecare secțiune a lui este un cerc. Cu doar câteva laturi, răsucirea se vede.",
   "prop.widthOffset": "Decalaj pe lățime",
   "prop.tiltedMeasures": "Corpul este înclinat: Lungimea, Lățimea și Înălțimea sunt dimensiunile lui proprii, nu direcțiile din spațiu.",
-  "prop.fieldInputHint": "Câmpurile numerice acceptă și un procent (50 %) și sume precum 40+2 sau (140+2)/2.",
+  "prop.fieldInputHint": "Câmpurile numerice acceptă și un procent (50 %), o unitate (1 in, 2,5 cm) și calcule precum 40+2 sau (140+2)/2.",
   "prop.tiltedOverall": "Dimensiunea totală în spațiu: {length} lungime, {width} lățime, {height} înălțime ({unit}).",
   "prop.settingsBeforeEdgeFeature": "Creat din: {shape}. Setările lui proprii revin când {feature} este anulat: {undo} în „{list}”.",
   "prop.lengthOffset": "Decalaj pe lungime",

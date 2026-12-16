@@ -372,6 +372,12 @@ Saiba mais: [Olhando para trás: a visualização do histórico](chapter:select-
 
 Saiba mais: [Formas](chapter:shapes#adding-a-shape)
 
+### Por que as linhas do meu esboço ficam finas e tracejadas, e por que não sai nenhum corpo delas?
+
+{{ui:sketch.construction}} está ativado no grupo {{ui:sketch.group.draw}}: as linhas novas são então linhas de construção, desenhadas finas e tracejadas, e nunca fazem parte do corpo. Desative pelo botão ou com [[6]] (enquanto nenhuma linha estiver sendo desenhada). Uma linha já desenhada volta a ser normal quando você clica nela e escolhe {{ui:sketch.makeSolid}}; para várias linhas, primeiro puxe uma moldura em volta delas com {{ui:sketch.select}}. Depois feche o contorno e clique em {{ui:sketch.finishSketch}}.
+
+Saiba mais: [Linhas de construção](chapter:sketches#construction-lines)
+
 ### Que altura tem um corpo feito de um esboço, e como mudo isso?
 
 Não há uma etapa separada para puxar o contorno para cima. {{ui:sketch.extrude}} só define no que o contorno vai se transformar, e {{ui:sketch.finishSketch}} então cria o corpo com 10 mm de altura. Selecione-o e mude {{ui:prop.height}} nas propriedades, como em qualquer outra forma.
@@ -419,6 +425,12 @@ Saiba mais: [Transição](chapter:threads-and-mechanics#transicao)
 Ao envolver, o texto vira uma malha: as configurações de texto somem e ele não pode mais ser editado. Desfaça o envolvimento com {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), altere o texto plano e envolva-o de novo com o mesmo diâmetro; a visualização do histórico permite olhar mais para trás. Por segurança, duplique o texto plano antes de envolver e oculte a cópia: assim você sempre pode voltar a ele.
 
 Saiba mais: [Envolvendo em um cilindro](chapter:shapes#envolvendo-em-um-cilindro)
+
+### Não encontro mais uma peça. Onde ela está?
+
+Provavelmente ela está muito longe da placa. Abra a lista de objetos ({{ui:editor.tool.showOutliner}} ou [[Ctrl]]+[[Shift]]+[[O]]), clique na peça e pressione [[F]]: a vista vai até ela, por mais longe que esteja. Para trazê-la de volta à placa, digite 0 em {{ui:prop.positionX}} e {{ui:prop.positionY}}, em {{ui:inspector.position}} nas configurações dela. Se o olho ao lado do nome estiver riscado, a peça está apenas oculta; um clique no olho a mostra de novo.
+
+Saiba mais: [A lista de objetos](chapter:select-and-arrange#the-object-list)
 
 ## Impressão e exportação
 

@@ -4516,7 +4516,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.twistRoundHint": "圓形實體扭轉後看起來不變，因為它的每個截面都是圓。邊數較少時才看得出扭轉。",
   "prop.widthOffset": "寬度偏移",
   "prop.tiltedMeasures": "實體已傾斜：長度、寬度與高度是它自身的尺寸，而非空間方向上的尺寸。",
-  "prop.fieldInputHint": "數字欄也可以輸入百分比（50 %）和算式，例如 40+2 或 (140+2)/2。",
+  "prop.fieldInputHint": "數字欄也可以輸入百分比（50 %）、單位（1 in、2.5 cm）和算式，例如 40+2 或 (140+2)/2。",
   "prop.tiltedOverall": "空間中的總尺寸：長 {length}、寬 {width}、高 {height}（{unit}）。",
   "prop.settingsBeforeEdgeFeature": "原始形狀：{shape}。復原「{feature}」後，它自己的設定就會回來：在「{list}」下點{undo}。",
   "prop.lengthOffset": "長度偏移",

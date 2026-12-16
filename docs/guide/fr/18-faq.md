@@ -372,6 +372,12 @@ Pour en savoir plus : [Rétrospective : la vue historique](chapter:select-and-a
 
 Pour en savoir plus : [Placer et ajuster les formes](chapter:shapes#ajouter-une-forme)
 
+### Pourquoi les lignes de mon esquisse sont-elles fines et en pointillés, et pourquoi n’en sort-il aucun corps ?
+
+{{ui:sketch.construction}} est activé dans le groupe {{ui:sketch.group.draw}} : les nouvelles lignes sont alors des lignes de construction, tracées fines et en pointillés, qui ne font jamais partie du corps. Désactivez-le avec son bouton ou avec [[6]] (tant qu’aucune ligne n’est en cours de tracé). Une ligne déjà tracée redevient normale si vous cliquez dessus et choisissez {{ui:sketch.makeSolid}} ; pour plusieurs lignes, entourez-les d’abord d’un cadre avec {{ui:sketch.select}}. Fermez ensuite le contour et cliquez sur {{ui:sketch.finishSketch}}.
+
+Pour en savoir plus : [Lignes de construction](chapter:sketches#lignes-de-construction)
+
 ### Quelle est la hauteur d'un corps issu d'un croquis, et comment la changer ?
 
 Il n'y a pas d'étape à part pour tirer le contour vers le haut. {{ui:sketch.extrude}} indique seulement ce que devient le contour, puis {{ui:sketch.finishSketch}} crée le corps avec 10 mm de hauteur. Sélectionnez-le et changez {{ui:prop.height}} dans ses propriétés, comme pour toute autre forme.
@@ -419,6 +425,12 @@ Pour en savoir plus : [Lissage](chapter:threads-and-mechanics#lissage)
 L’enroulement fige le texte en un maillage : ses réglages de texte disparaissent et il ne peut plus être modifié. Annulez l’enroulement avec {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), modifiez le texte à plat et enroulez-le de nouveau avec le même diamètre ; la vue de l’historique permet de remonter plus loin. Par précaution, dupliquez le texte à plat avant d’enrouler et masquez la copie : vous pourrez toujours y revenir.
 
 Pour en savoir plus : [Enrouler autour d'un cylindre](chapter:shapes#enrouler-autour-d-un-cylindre)
+
+### Je ne trouve plus une pièce. Où est-elle ?
+
+Elle se trouve sans doute loin à côté du plateau. Ouvrez la liste des objets ({{ui:editor.tool.showOutliner}} ou [[Ctrl]]+[[Shift]]+[[O]]), cliquez sur la pièce et appuyez sur [[F]] : la vue va jusqu’à elle, aussi loin soit-elle. Pour la ramener sur le plateau, saisissez 0 pour {{ui:prop.positionX}} et {{ui:prop.positionY}} sous {{ui:inspector.position}} dans ses réglages. Si l’œil à côté de son nom est barré, la pièce est seulement masquée ; un clic sur l’œil l’affiche de nouveau.
+
+Pour en savoir plus : [La liste des objets](chapter:select-and-arrange#the-object-list)
 
 ## Impression et export
 

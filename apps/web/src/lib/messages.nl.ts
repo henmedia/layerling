@@ -4565,7 +4565,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.twistRoundHint": "Een rond lichaam ziet er getordeerd hetzelfde uit, omdat elke doorsnede een cirkel is. Met weinig zijden zie je de torsie.",
   "prop.widthOffset": "Breedteverschuiving",
   "prop.tiltedMeasures": "Het lichaam is gekanteld: lengte, breedte en hoogte zijn zijn eigen maten, niet de richtingen in de ruimte.",
-  "prop.fieldInputHint": "Getalvelden nemen ook een percentage (50 %) en sommen zoals 40+2 of (140+2)/2.",
+  "prop.fieldInputHint": "Getalvelden nemen ook een percentage (50 %), een eenheid (1 in, 2,5 cm) en sommen zoals 40+2 of (140+2)/2.",
   "prop.tiltedOverall": "Totale afmeting in de ruimte: {length} lang, {width} breed, {height} hoog ({unit}).",
   "prop.settingsBeforeEdgeFeature": "Gemaakt van: {shape}. De eigen instellingen komen terug als {feature} ongedaan wordt gemaakt: {undo} onder \"{list}\".",
   "prop.lengthOffset": "Lengteverschuiving",

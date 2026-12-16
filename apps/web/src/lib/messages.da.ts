@@ -4982,7 +4982,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.twistRoundHint": "Et rundt legeme ser ens ud, når det snoes, fordi hvert snit af det er en cirkel. Med få sider kan snoningen ses.",
   "prop.widthOffset": "Breddeoffset",
   "prop.tiltedMeasures": "Formen er tiltet: Længde, Bredde og Højde er dens egne mål, ikke retningerne i rummet.",
-  "prop.fieldInputHint": "Talfelterne tager også procent (50 %) og regnestykker som 40+2 eller (140+2)/2.",
+  "prop.fieldInputHint": "Talfelterne tager også procent (50 %), enheder (1 in, 2,5 cm) og regnestykker som 40+2 eller (140+2)/2.",
   "prop.tiltedOverall": "Samlet størrelse i rummet: {length} lang, {width} bred, {height} høj ({unit}).",
   "prop.settingsBeforeEdgeFeature": "Lavet af: {shape}. Dens egne indstillinger kommer tilbage, når {feature} fortrydes: {undo} under \"{list}\".",
   "prop.lengthOffset": "Længdeoffset",

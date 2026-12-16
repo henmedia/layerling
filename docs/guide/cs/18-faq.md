@@ -372,6 +372,12 @@ Více: [Prohlížení historie](chapter:select-and-arrange#prohlizeni-historie)
 
 Více: [Vkládání a úpravy tvarů](chapter:shapes#pridani-tvaru)
 
+### Proč jsou čáry mého náčrtu tenké a přerušované a proč z nich nevznikne těleso?
+
+Ve skupině {{ui:sketch.group.draw}} je zapnuté {{ui:sketch.construction}}: nové čáry jsou pak pomocné, kreslí se tence a přerušovaně a nikdy nejsou součástí tělesa. Vypněte to tlačítkem nebo klávesou [[6]] (dokud nekreslíte čáru). Už nakreslená čára bude zase obyčejná, když na ni kliknete a zvolíte {{ui:sketch.makeSolid}}; u více čar je nejprve obtáhněte rámečkem nástrojem {{ui:sketch.select}}. Pak obrys uzavřete a klikněte na {{ui:sketch.finishSketch}}.
+
+Více: [Pomocné konstrukční čáry](chapter:sketches#pomocne-konstrukcni-cary)
+
 ### Jak vysoké je těleso z náčrtu a jak to změním?
 
 Samostatný krok pro vytažení obrysu nahoru neexistuje. {{ui:sketch.extrude}} jen určuje, co z obrysu bude, a {{ui:sketch.finishSketch}} pak vytvoří těleso vysoké 10 mm. Vyberte ho a ve vlastnostech změňte {{ui:prop.height}}, jako u každého jiného tvaru.
@@ -419,6 +425,12 @@ Více: [Propojení profilů](chapter:threads-and-mechanics#propojeni-profilu)
 Obtočení z textu udělá síť, takže jeho nastavení textu zmizí a už se nedá upravovat. Obtočení vraťte krokem {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), změňte plochý text a obtočte ho znovu se stejným průměrem; dál do minulosti vás dovede zobrazení historie. Pro jistotu si před obtočením plochý text zduplikujte a kopii skryjte: vždy se k němu můžete vrátit.
 
 Více: [Obtočení kolem válce](chapter:shapes#obtoceni-kolem-valce)
+
+### Nemohu najít jeden díl. Kde je?
+
+Nejspíš leží daleko vedle desky. Otevři seznam objektů ({{ui:editor.tool.showOutliner}} nebo [[Ctrl]]+[[Shift]]+[[O]]), klikni na díl a stiskni [[F]]: pohled se k němu přesune, ať je jakkoli daleko. Na desku ho vrátíš tak, že v jeho nastavení v části {{ui:inspector.position}} zadáš u {{ui:prop.positionX}} a {{ui:prop.positionY}} hodnotu 0. Je-li oko vedle názvu přeškrtnuté, je díl jen skrytý; kliknutím na oko se zase ukáže.
+
+Více: [Seznam objektů](chapter:select-and-arrange#the-object-list)
 
 ## Tisk a export
 

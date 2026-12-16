@@ -4637,7 +4637,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.twistRoundHint": "En rund kropp ser likadan ut när den vrids, eftersom varje snitt genom den är en cirkel. Med bara några få sidor syns vridningen.",
   "prop.widthOffset": "Förskjutning i bredd",
   "prop.tiltedMeasures": "Kroppen lutar: längd, bredd och höjd är dess egna mått, inte riktningarna i rummet.",
-  "prop.fieldInputHint": "Sifferfälten tar också procent (50 %) och uträkningar som 40+2 eller (140+2)/2.",
+  "prop.fieldInputHint": "Sifferfälten tar också procent (50 %), enheter (1 in, 2,5 cm) och uträkningar som 40+2 eller (140+2)/2.",
   "prop.tiltedOverall": "Total storlek i rummet: {length} lång, {width} bred, {height} hög ({unit}).",
   "prop.settingsBeforeEdgeFeature": "Gjord av: {shape}. Dess egna inställningar kommer tillbaka när {feature} ångras: {undo} under \"{list}\".",
   "prop.lengthOffset": "Förskjutning i längd",

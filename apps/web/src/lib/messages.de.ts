@@ -4564,7 +4564,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.twistRoundHint": "Ein runder Körper sieht verdreht genauso aus, weil jeder Schnitt durch ihn ein Kreis ist. Mit wenigen Seiten sieht man die Verdrehung.",
   "prop.widthOffset": "Breitenversatz",
   "prop.tiltedMeasures": "Der Körper steht schräg: Länge, Breite und Höhe sind seine eigenen Maße, nicht die Richtungen im Raum.",
-  "prop.fieldInputHint": "Zahlenfelder nehmen auch Prozent (50 %) und Rechnungen wie 40+2 oder (140+2)/2.",
+  "prop.fieldInputHint": "Zahlenfelder nehmen auch Prozent (50 %), Einheiten (1 in, 2,5 cm) und Rechnungen wie 40+2 oder (140+2)/2.",
   "prop.tiltedOverall": "Gesamtgröße im Raum: {length} lang, {width} breit, {height} hoch ({unit}).",
   "prop.settingsBeforeEdgeFeature": "Entstanden aus: {shape}. Ihre eigenen Einstellungen kommen zurück, wenn {feature} zurückgenommen wird: {undo} unter „{list}“.",
   "prop.lengthOffset": "Längenversatz",

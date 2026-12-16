@@ -372,6 +372,12 @@ More: [Looking back: the history view](chapter:select-and-arrange#looking-back-t
 
 More: [Placing and adjusting shapes](chapter:shapes#adding-a-shape)
 
+### Why are my sketch lines thin and dashed, and why does no body come out of them?
+
+{{ui:sketch.construction}} is switched on in the {{ui:sketch.group.draw}} group: new lines are then construction lines, which are drawn thin and dashed and are never part of the body. Switch it off with its button or with [[6]] (while no line is being drawn). A line you have drawn already becomes a normal one when you click it and choose {{ui:sketch.makeSolid}}; for several lines, first pull a frame round them with {{ui:sketch.select}}. Then close the outline and click {{ui:sketch.finishSketch}}.
+
+More: [Construction lines](chapter:sketches#construction-lines)
+
 ### How tall is a body from a sketch, and how do I change that?
 
 There is no separate step for pulling the outline up. {{ui:sketch.extrude}} only says what the outline becomes, and {{ui:sketch.finishSketch}} then builds the body 10 mm tall. Select it and change {{ui:prop.height}} in its properties, as with any other shape.
@@ -419,6 +425,12 @@ More: [Loft](chapter:threads-and-mechanics#loft)
 Wrapping bakes the text into a mesh, so its text settings are gone and it can no longer be edited. Undo the wrapping with {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), change the flat text, and wrap it again with the same diameter; the history view lets you look back further. To be safe, duplicate the flat text before you wrap and hide the copy: then you can always come back to it.
 
 More: [Wrapping around a cylinder](chapter:shapes#wrapping-around-a-cylinder)
+
+### I cannot find a part any more. Where is it?
+
+It is probably lying far beside the plate. Open the object list ({{ui:editor.tool.showOutliner}} or [[Ctrl]]+[[Shift]]+[[O]]), click the part and press [[F]]: the view goes to it, however far away it is. To bring it back to the plate, type 0 for {{ui:prop.positionX}} and {{ui:prop.positionY}} under {{ui:inspector.position}} in its settings. If the eye beside its name is crossed out, the part is only hidden; a click on the eye shows it again.
+
+More: [The object list](chapter:select-and-arrange#the-object-list)
 
 ## Printing and export
 

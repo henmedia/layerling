@@ -31,6 +31,19 @@
   },
   {
     "title": {
+      "en": "Type lengths with their unit",
+      "de": "Längen mit Einheit eintippen"
+    },
+    "body": {
+      "en": "Every field for a length now takes a unit: \"25 mm\", \"2.5 cm\", \"5/8 in\" or \"1 ft 2 in\", typed or pasted, also inside a calculation such as \"1 in + 3 mm\". layerling converts it to the unit of your design.",
+      "de": "Jedes Feld für eine Länge nimmt jetzt auch eine Einheit: „25 mm“, „2,5 cm“, „5/8 in“ oder „1 ft 2 in“, getippt oder eingefügt, auch in einer Rechnung wie „1 in + 3 mm“. layerling rechnet sie in die Einheit deines Entwurfs um."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "title": {
       "en": "Steep threads with a matching nut",
       "da": "Stejle gevinde med en passende møtrik",
       "de": "Steile Gewinde mit passender Mutter"
@@ -83,6 +96,16 @@
     },
     "guide": {
       "section": "tapeMeasure"
+    }
+  },
+  {
+    "title": {
+      "en": "No more black or empty design cards",
+      "de": "Keine schwarzen oder leeren Karten mehr"
+    },
+    "body": {
+      "en": "A part lying far beside the plate no longer makes a design's picture on the start page look like an empty workplane, and a picture that came out black no longer replaces the good one.",
+      "de": "Ein Teil weit neben der Platte lässt das Bild eines Entwurfs auf der Startseite nicht mehr wie eine leere Arbeitsfläche aussehen, und ein schwarz geratenes Bild ersetzt das gute nicht mehr."
     }
   }
 ]
