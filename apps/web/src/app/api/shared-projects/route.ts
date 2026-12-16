@@ -614,9 +614,10 @@ export async function GET(request: Request) {
           headers: {
             // A picture found by size only (#1874) may be replaced by the exact one once the sync program has
             // brought it, under the same address - so the browser must not keep that one for a year.
-            "Cache-Control": found.exact ? "public, max-age=31536000, immutable" : "no-store",
+            "Cache-Control": found.exact ? "private, max-age=31536000, immutable" : "no-store",
             "Content-Length": String(imageStat.size),
             "Content-Type": "image/png",
+            "X-Content-Type-Options": "nosniff",
             ETag: `"${revision}"`,
           },
         });
@@ -628,6 +629,7 @@ export async function GET(request: Request) {
           "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(fileName)}`,
           "Content-Length": String(stat.size),
           "Content-Type": LYL_MEDIA_TYPE,
+          "X-Content-Type-Options": "nosniff",
           ETag: `"${revisionForStat(stat)}"`,
         },
       });

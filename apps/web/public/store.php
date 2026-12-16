@@ -104,6 +104,7 @@ function send_json(array $payload, int $status = 200, array $headers = []): void
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
+    header('X-Content-Type-Options: nosniff');
     foreach ($headers as $name => $value) {
         header($name . ': ' . $value);
     }
@@ -1474,10 +1475,11 @@ function handle_download(string $root, string $folder, string $requested): void
             fail('Shared project thumbnail was not found', 404);
         }
         header('Content-Type: image/png');
+        header('X-Content-Type-Options: nosniff');
         // A picture found by size only (#1874) may be replaced by the exact one once the sync program has
         // brought it, under the same address - so the browser must not keep that one for a year.
         $exactPicture = $imagePath === thumbnail_path($folder, $fileName, $revision);
-        header('Cache-Control: ' . ($exactPicture ? 'public, max-age=31536000, immutable' : 'no-store'));
+        header('Cache-Control: ' . ($exactPicture ? 'private, max-age=31536000, immutable' : 'no-store'));
         header('ETag: "' . $revision . '"');
         header('Content-Length: ' . (string) filesize($imagePath));
         stream_file($imagePath);
@@ -1485,6 +1487,7 @@ function handle_download(string $root, string $folder, string $requested): void
     }
 
     header('Content-Type: ' . LYL_MEDIA_TYPE);
+    header('X-Content-Type-Options: nosniff');
     header('Cache-Control: no-store');
     header('ETag: "' . $revision . '"');
     header('Content-Length: ' . (string) $stat['size']);
