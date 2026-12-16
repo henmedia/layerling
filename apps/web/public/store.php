@@ -808,7 +808,8 @@ function same_origin(): bool
 {
     $origin = $_SERVER['HTTP_ORIGIN'] ?? null;
     if ($origin === null || $origin === '') {
-        return true;
+        $fetchSite = strtolower(trim((string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '')));
+        return $fetchSite === '' || $fetchSite === 'same-origin' || $fetchSite === 'none';
     }
     if (preg_match('#^https?://#i', $origin) !== 1) {
         return false;
