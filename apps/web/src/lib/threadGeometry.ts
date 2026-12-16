@@ -1145,7 +1145,8 @@ export function threadCollarDiameterLimits(settings: CollarShape) {
     const mouth = settings.diameter + (settings.clearance ?? 0) + 2 * (settings.chamfer ?? 0);
     const walled = settings.diameter * 1.3 + 0.4;
     // Never closer than 0.05 mm to the rim: a round nut's rim is a polygon, whose edges lie a little inside its circle.
-    const min = Math.max(Math.min(walled, widest - 0.05), Math.min(widest, mouth + 0.1));
+    const round = threadNutShape(settings.head) === "round";
+    const min = Math.max(round || walled >= widest ? Math.min(walled, widest - 0.05) : walled, Math.min(widest, mouth + 0.1));
     return { min, max: Math.max(min, widest - 0.4) };
   }
   // A small star knob's notches come closer to the shaft than that (Discussion #2498): the collar stays within them.
