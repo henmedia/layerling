@@ -1115,7 +1115,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.clickDimplesName": "{name} zagłębienia zatrzasków",
   "lid.error.clickBumpsNoLip": "Wypustki zatrzaskowe potrzebują kołnierza lub obrzeża: wybierz pokrywkę wciskaną, nakładaną albo z obu stron, bez sworzni obrotowych.",
   "lid.error.clickBumpsNoRoom": "Nie ma miejsca na wypustki zatrzaskowe: z dala od zawiasu i wgłębienia na palec kołnierz lub obrzeże potrzebuje prostego boku o długości co najmniej 12 mm albo okrągłego obrysu.",
-  "lid.error.clickBumpsNoDivider": "Na przegrodach nie ma miejsca na wypustki zatrzaskowe: przegroda potrzebuje prostego boku o długości co najmniej 12 mm i grubości około 1,5 mm, przy wyższych wypustkach większej.",
+  "lid.error.clickBumpsNoDivider": "Na przegrodach nie ma miejsca na wypustki zatrzaskowe: przegroda potrzebuje prostego boku o długości co najmniej 12 mm i grubości około 1 mm, przy wyższych wypustkach większej.",
   "lid.handle": "Uchwyt",
   "lid.replacesHint": "Ta bryła ma już pokrywkę. Zastosuj zmienia tę pokrywkę na jej miejscu, zamiast robić drugą.",
   "lid.otherEndHint": "Ta bryła ma pokrywkę na drugim końcu. Zastosuj robi drugą pokrywkę dla tego końca; pierwsza zostaje taka, jaka jest.",

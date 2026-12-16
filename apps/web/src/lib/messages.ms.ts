@@ -1113,7 +1113,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "lid.clickDimplesName": "Lekuk klik {name}",
   "lid.error.clickBumpsNoLip": "Bonjolan klik memerlukan bibir atau rim sebagai tempat duduk. Pilih penutup masuk tekan, menutupi bahagian atas atau kedua-duanya, dan jangan gunakan pin pangsi.",
   "lid.error.clickBumpsNoRoom": "Tiada ruang untuk bonjolan klik: jauh daripada engsel dan takuk jari, bibir atau rim memerlukan sisi lurus sekurang-kurangnya 12 mm, atau garis luar bulat.",
-  "lid.error.clickBumpsNoDivider": "Tiada ruang untuk bonjol klik pada pembahagi: pembahagi memerlukan sisi lurus 12 mm atau lebih dan tebal kira-kira 1.5 mm, lebih lagi untuk bonjol yang lebih tinggi.",
+  "lid.error.clickBumpsNoDivider": "Tiada ruang untuk bonjol klik pada pembahagi: pembahagi memerlukan sisi lurus 12 mm atau lebih dan tebal kira-kira 1 mm, lebih lagi untuk bonjol yang lebih tinggi.",
   "lid.handle": "Pemegang",
   "lid.replacesHint": "Badan ini sudah mempunyai penutup. Guna akan mengubah penutup itu, menggantikannya, bukannya membuat penutup kedua.",
   "lid.otherEndHint": "Badan ini mempunyai penutup di hujung yang satu lagi. Guna akan membuat penutup kedua untuk hujung ini; penutup pertama kekal.",

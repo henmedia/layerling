@@ -189,24 +189,33 @@ describe("click bumps that snap the lid in (real Manifold kernel, #1234)", () =>
     }
   });
 
-  it("keep a wall between two parts of the opening whole, with dimples from both sides only where it is thick enough", async () => {
+  it("keep a wall between two parts of the opening whole, with dimples from both sides: facing each other where it is thick enough, aside from each other where it is thin", async () => {
     const kernel = await runtime();
     const created: Solid[] = [];
     try {
-      for (const [thickness, count] of [[1, 6], [1.6, 8]] as const) {
+      for (const [thickness, count] of [[0.8, 6], [1, 8], [1.6, 8]] as const) {
         const divider = kernel.Manifold.cube([thickness, 30, 40], true).translate([0, 15, 0]);
         const body = openBox(kernel, created).add(divider);
         created.push(divider, body);
         const result = lidForSolid(kernel, body, normalizeLidOptions({ ...PLUG, clickBumps: true }));
         if ("error" in result) throw new Error(JSON.stringify(result.error));
         created.push(result.lid, result.clickBumps!.dimples);
-        // Each part gets one at its front, back and outer side; a 1.6 mm wall between them one from each side too.
+        // Each part gets one at its front, back and outer side; a wall between them one from each side too, down to
+        // 0.9 mm: the dimple's 0.5 mm and the 0.4 mm it leaves. A 0.8 mm wall gets none.
         expect(result.clickBumps!.count, `wall ${thickness}`).toBe(count);
         const cut = body.subtract(result.clickBumps!.dimples);
         created.push(cut);
         expect(cut.decompose().length).toBe(1);
-        // The middle of the wall between them stays: with dimples from both sides, the 0.6 mm between them.
+        // The middle of the wall between them stays: with dimples facing each other, the 0.6 mm between them.
         for (const x of [-0.2, 0, 0.2]) expect(solidAt(kernel, cut, [x, MIDDLE, 0], created), `wall ${thickness} at ${x}`).toBe(true);
+        if (thickness === 1) {
+          // The 1 mm wall's two dimples lie 2 mm to either side of its middle, one from each side: across from each, the
+          // wall's other half is whole.
+          const open = (x: number, z: number) => !solidAt(kernel, cut, [x, MIDDLE, z], created);
+          expect(open(-0.3, 2)).not.toBe(open(0.3, 2));
+          expect(open(-0.3, -2)).not.toBe(open(0.3, -2));
+          expect(open(-0.3, 2)).not.toBe(open(-0.3, -2));
+        }
         const closed = closing(body, result.lid, 2, created);
         const overlap = closed.intersect(cut);
         created.push(overlap);
@@ -313,9 +322,10 @@ describe("click bumps that snap the lid in (real Manifold kernel, #1234)", () =>
       expect(solidAt(kernel, cut, [0, MIDDLE, 19.55], created)).toBe(false);
       expect(solidAt(kernel, cut, [0, MIDDLE, 19.65], created)).toBe(true);
       expect(overlap.volume()).toBeLessThan(0.01);
-      // A wall between two parts of the opening takes dimples from both sides where it keeps 0.4 mm between them: a
-      // 1.2 mm one with bumps of 0.2 mm (0.3 mm deep dimples), not a 1.6 mm one with bumps of 0.8 mm (0.9 mm deep).
-      for (const [thickness, height, count] of [[1.2, 0.2, 8], [1.2, 0.4, 6], [1.6, 0.4, 8], [1.6, 0.8, 6]] as const) {
+      // A wall between two parts of the opening takes dimples from both sides: facing each other where it keeps 0.4 mm
+      // between them, as a 1.2 mm one with bumps of 0.2 mm (0.3 mm deep dimples); aside from each other where it keeps
+      // 0.4 mm behind the one, as a 1.6 mm one with bumps of 0.8 mm (0.9 mm deep). A 1.2 mm one with those gets none.
+      for (const [thickness, height, count] of [[1.2, 0.2, 8], [1.2, 0.4, 8], [1.6, 0.4, 8], [1.6, 0.8, 8], [1.2, 0.8, 6]] as const) {
         const divider = kernel.Manifold.cube([thickness, 30, 40], true).translate([0, 15, 0]);
         const parted = openBox(kernel, created).add(divider);
         created.push(divider, parted);

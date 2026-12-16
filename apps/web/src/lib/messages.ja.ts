@@ -1121,7 +1121,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "lid.clickDimplesName": "{name}のクリック用のくぼみ",
   "lid.error.clickBumpsNoLip": "クリック用の出っぱりには、付けるふちが必要です。差しこむ、かぶせる、両側のどれかのふたにしてください。軸ピンには使えません。",
   "lid.error.clickBumpsNoRoom": "クリック用の出っぱりの場所がありません。ヒンジと指かけからはなれたところに、長さ12 mm以上のまっすぐなふちか、丸い輪郭が必要です。",
-  "lid.error.clickBumpsNoDivider": "仕切りにクリック突起を置く場所がありません。仕切りには12 mm以上の直線部と約1.5 mmの厚さが必要です（突起が高いほど厚く）。",
+  "lid.error.clickBumpsNoDivider": "仕切りにクリック突起を置く場所がありません。仕切りには12 mm以上の直線部と約1 mmの厚さが必要です（突起が高いほど厚く）。",
   "lid.handle": "取っ手",
   "lid.replacesHint": "このボディにはもうふたがあります。「ふたを作る」を押すと、2つ目を作らずに今のふたをその場で作り直します。",
   "lid.otherEndHint": "このボディの反対側にはもうふたがあります。「ふたを作る」を押すと、こちら側にも2つ目のふたを作ります。最初のふたはそのまま残ります。",

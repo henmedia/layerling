@@ -1351,7 +1351,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "lid.clickDimplesName": "{name} důlky pro zacvaknutí",
   "lid.error.clickBumpsNoLip": "Zacvakávací výstupky potřebují límec nebo okraj: vezmi víko zasunuté, nasazené nebo z obou stran, bez otočných čepů.",
   "lid.error.clickBumpsNoRoom": "Pro zacvakávací výstupky není místo: mimo pant a prohlubeň pro prst potřebuje límec nebo okraj rovnou stranu alespoň 12 mm, nebo kulatý obrys.",
-  "lid.error.clickBumpsNoDivider": "Na přepážkách není místo pro zacvakávací výstupky: přepážka potřebuje rovnou stranu alespoň 12 mm a tloušťku asi 1,5 mm, u vyšších výstupků více.",
+  "lid.error.clickBumpsNoDivider": "Na přepážkách není místo pro zacvakávací výstupky: přepážka potřebuje rovnou stranu alespoň 12 mm a tloušťku asi 1 mm, u vyšších výstupků více.",
   "lid.handle": "Úchyt",
   "lid.replacesHint": "Toto těleso už víko má. Použít změní toto víko na jeho místě, místo aby vyrobilo druhé.",
   "lid.otherEndHint": "Toto těleso má víko na svém druhém konci. Použít vyrobí druhé víko pro tento konec; první zůstane, jak je.",

@@ -1124,7 +1124,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "lid.clickDimplesName": "{name} klikkuiltjes",
   "lid.error.clickBumpsNoLip": "Kliknokjes hebben een lip of een rand nodig: neem een deksel dat erin gaat, eroverheen of beide, zonder draaipennen.",
   "lid.error.clickBumpsNoRoom": "Er is geen plaats voor kliknokjes: buiten het scharnier en de vingergreep heeft de lip of rand een rechte kant van minstens 12 mm nodig, of een ronde omtrek.",
-  "lid.error.clickBumpsNoDivider": "Geen plaats voor klikbolletjes op de tussenwanden: een tussenwand heeft een rechte kant van minstens 12 mm nodig en ongeveer 1,5 mm dikte, meer bij hogere bolletjes.",
+  "lid.error.clickBumpsNoDivider": "Geen plaats voor klikbolletjes op de tussenwanden: een tussenwand heeft een rechte kant van minstens 12 mm nodig en ongeveer 1 mm dikte, meer bij hogere bolletjes.",
   "lid.handle": "Greep",
   "lid.replacesHint": "Dit lichaam heeft al een deksel. Toepassen wijzigt dat deksel op zijn plaats, in plaats van een tweede te maken.",
   "lid.otherEndHint": "Dit lichaam heeft een deksel aan zijn andere uiteinde. Toepassen maakt een tweede deksel voor dit uiteinde; het eerste blijft zoals het is.",

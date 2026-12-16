@@ -1197,7 +1197,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "lid.clickDimplesName": "{name} klickgropar",
   "lid.error.clickBumpsNoLip": "Klickknölar behöver en läpp eller en kant att sitta på: välj ett lock för instick, över kanten eller båda sidor, och inga vridtappar.",
   "lid.error.clickBumpsNoRoom": "Det finns inte plats för klickknölar: bortsett från gångjärnet och fingerurtaget behöver läppen eller kanten en rak sida på minst 12 mm, eller en rund kontur.",
-  "lid.error.clickBumpsNoDivider": "Det finns inte plats för klickknoppar på skiljeväggarna: en skiljevägg behöver en rak sida på minst 12 mm och cirka 1,5 mm tjocklek, mer med högre knoppar.",
+  "lid.error.clickBumpsNoDivider": "Det finns inte plats för klickknoppar på skiljeväggarna: en skiljevägg behöver en rak sida på minst 12 mm och cirka 1 mm tjocklek, mer med högre knoppar.",
   "lid.handle": "Handtag",
   "lid.replacesHint": "Den här kroppen har redan ett lock. Verkställ ändrar det locket på dess plats i stället för att göra ett till.",
   "lid.otherEndHint": "Den här kroppen har ett lock i sin andra ände. Verkställ gör ett lock till för den här änden; det första blir kvar som det är.",

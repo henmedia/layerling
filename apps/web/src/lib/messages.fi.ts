@@ -1113,7 +1113,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "lid.clickDimplesName": "{name} – napsautuskuopat",
   "lid.error.clickBumpsNoLip": "Napsautuskyhmyt tarvitsevat sisä- tai ulkoreunuksen: valitse sisään painettava, päälle asettuva tai molemminpuolinen kansi, äläkä tappisaranaa.",
   "lid.error.clickBumpsNoRoom": "Napsautuskyhmyille ei ole tilaa: saranasta ja sormikolosta erillään sisä- tai ulkoreunuksessa on oltava vähintään 12 mm suoraa sivua tai pyöreä muoto.",
-  "lid.error.clickBumpsNoDivider": "Väliseinillä ei ole tilaa napsautusnystyille: väliseinässä tarvitaan vähintään 12 mm suora sivu ja noin 1,5 mm paksuus, korkeammilla nystyillä enemmän.",
+  "lid.error.clickBumpsNoDivider": "Väliseinillä ei ole tilaa napsautusnystyille: väliseinässä tarvitaan vähintään 12 mm suora sivu ja noin 1 mm paksuus, korkeammilla nystyillä enemmän.",
   "lid.handle": "Kahva",
   "lid.replacesHint": "Tällä kappaleella on jo kansi. ”Käytä” muokkaa olemassa olevaa kantta sen paikalla toisen luomisen sijaan.",
   "lid.otherEndHint": "Tällä kappaleella on kansi toisessa päässä. ”Käytä” tekee toisen kannen tähän päähän; ensimmäinen jää ennalleen.",

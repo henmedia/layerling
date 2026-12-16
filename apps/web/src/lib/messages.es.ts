@@ -1205,7 +1205,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "lid.clickDimplesName": "{name} hoyuelos de clic",
   "lid.error.clickBumpsNoLip": "Los resaltes de clic necesitan un labio o un borde: usa una tapa por dentro, por fuera o de ambos lados, sin pasadores de giro.",
   "lid.error.clickBumpsNoRoom": "No hay sitio para resaltes de clic: lejos de la bisagra y de la muesca para el dedo, el labio o el borde necesita un lado recto de al menos 12 mm, o un contorno redondo.",
-  "lid.error.clickBumpsNoDivider": "No hay sitio para resaltes de clic en los separadores: un separador necesita un lado recto de 12 mm o más y unos 1,5 mm de grosor, más con resaltes más altos.",
+  "lid.error.clickBumpsNoDivider": "No hay sitio para resaltes de clic en los separadores: un separador necesita un lado recto de 12 mm o más y unos 1 mm de grosor, más con resaltes más altos.",
   "lid.handle": "Agarre",
   "lid.replacesHint": "Este cuerpo ya tiene una tapa. Aplicar cambia esa tapa en su sitio, en lugar de hacer una segunda.",
   "lid.otherEndHint": "Este cuerpo tiene una tapa en su otro extremo. Aplicar hace una segunda tapa para este extremo; la primera se queda como está.",

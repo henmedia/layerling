@@ -620,6 +620,12 @@ const BUMP_TWO_FROM = 80;
 const BUMP_ROUND_COUNT = 4;
 /** How far from the end of a straight side a bump moved off a finger notch stays, in mm: short of where the corner starts to turn. */
 const BUMP_SIDE_KEEP = 3;
+/**
+ * How far a bump facing a thin divider moves along its side, in mm, the way the outline runs there: the two compartments'
+ * outlines run opposite ways along their divider, so the bumps on its two sides come to lie twice that apart, and
+ * each dimple has the divider's whole thickness behind it but DIMPLE_SKIN.
+ */
+const BUMP_ASIDE = 2;
 /** How far inside the lip or rim a bump's cut-off back lies, in mm, so it does not lie in the lip's or rim's own face. */
 const FACE_HAIR = 0.05;
 /** How many sides a bump's and a dimple's ball has round. */
@@ -6008,15 +6014,47 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const hingeWay: Point = [Math.sin((turn * Math.PI) / 180), Math.cos((turn * Math.PI) / 180)];
       const round = (offset: number) => keep(created, opening.offset(offset, "Round", 2, 48));
       // The faces they stand on: the lip in each part of the opening, or the rim's inside. A bump facing a wall between two
-      // parts is left out where that wall could not keep DIMPLE_SKIN with a dimple from the other side as well.
+      // parts stays in the side's middle where that wall keeps DIMPLE_SKIN with a dimple from the other side as well
+      // (`others`). Where the wall is too thin for that, the bump moves BUMP_ASIDE along its side, so the dimples on the
+      // wall's two sides do not meet, and the wall only has to keep DIMPLE_SKIN behind the one (`thin`).
       const pieces = onLip ? opening.decompose().map((piece) => keep(created, piece)) : [];
-      const faces: { contour: CrossSection; others: CrossSection | null }[] = !onLip
-        ? [{ contour: inner, others: null }]
-        : pieces.length > 1
-          ? pieces.map((piece) => ({ contour: keep(created, piece.offset(-options.gap, "Round", 2, 48)), others: keep(created, keep(created, neighbours ? keep(created, opening.subtract(piece)).add(neighbours) : opening.subtract(piece)).offset(DIMPLE_SKIN + reach + DIMPLE_PLAY, "Round", 2, 48)) }))
-          : [{ contour: round(-options.gap), others: neighbours && neighbours.area() > 1e-6 ? keep(created, neighbours.offset(DIMPLE_SKIN + reach + DIMPLE_PLAY, "Round", 2, 48)) : null }];
+      // Every compartment of the whole box, this lid's first: a split lid's piece reckons with its neighbours' as well.
+      const rooms = neighbours && neighbours.area() > 1e-6 ? [...pieces, ...neighbours.decompose().map((piece) => keep(created, piece))] : pieces;
+      const everything = neighbours ? keep(created, opening.add(neighbours)) : opening;
+      const wallsOf = (room: CrossSection) => {
+        const rest = keep(created, everything.subtract(room));
+        return { others: keep(created, rest.offset(DIMPLE_SKIN + reach + DIMPLE_PLAY, "Round", 2, 48)), thin: keep(created, rest.offset(DIMPLE_SKIN, "Round", 2, 48)) };
+      };
+      const faces: { contour: CrossSection; others: CrossSection | null; thin: CrossSection | null }[] = !onLip
+        ? [{ contour: inner, others: null, thin: null }]
+        : rooms.length > 1 && pieces.length
+          ? pieces.map((piece) => ({ contour: pieces.length > 1 ? keep(created, piece.offset(-options.gap, "Round", 2, 48)) : round(-options.gap), ...wallsOf(piece) }))
+          : [{ contour: round(-options.gap), others: null, thin: null }];
       const clearOfNotch = notch ? keep(created, notch.area.offset(NOTCH_SKIN, "Round", 2, 48)) : null;
       const dimpleReach = BUMP_RADIUS + DIMPLE_PLAY;
+      const dimpleAt = (centre: Point) => keep(created, keep(created, runtime.CrossSection.circle(dimpleReach, BUMP_SIDES)).translate([centre[0], centre[1]]));
+      const meets = (centre: Point, area: CrossSection | null) => !!area && keep(created, dimpleAt(centre).intersect(area)).area() > 1e-3;
+      // Where a bump facing a thin divider goes: moved along its side, as far as the side goes on, or nowhere.
+      const aside = (place: { point: Point; outward: Point; along: Point; reach: number }, walls: { others: CrossSection | null; thin: CrossSection | null }): Point | null => {
+        if (!walls.thin || place.reach - BUMP_SIDE_KEEP < BUMP_ASIDE) return null;
+        const centre: Point = [place.point[0] + place.along[0] * BUMP_ASIDE + place.outward[0] * inward, place.point[1] + place.along[1] * BUMP_ASIDE + place.outward[1] * inward];
+        return meets(centre, walls.thin) ? null : centre;
+      };
+      // The bumps moved aside in every other compartment: where the sides of two compartments along one divider are not
+      // as long as each other, two of them could still meet, and then both are left out. Found once, when first asked for.
+      let movedAside: Point[][] | null = null;
+      const asideElsewhere = (number: number) => {
+        movedAside ??= rooms.map((room) => {
+          const walls = wallsOf(room);
+          return clickBumpPlaces(keep(created, room.offset(-options.gap, "Round", 2, 48)).toPolygons() as Point[][])
+            .flatMap((place) => {
+              const middle: Point = [place.point[0] + place.outward[0] * inward, place.point[1] + place.outward[1] * inward];
+              const centre = meets(middle, walls.others) ? aside(place, walls) : null;
+              return centre ? [centre] : [];
+            });
+        });
+        return movedAside.flatMap((centres, room) => (room === number ? [] : centres));
+      };
       const besideNotch = notch ? middle - dimpleReach < notch.high + NOTCH_SKIN && middle + dimpleReach > notch.low - NOTCH_SKIN : false;
       const centres: Point[] = [];
       // With `dividers` a bump stays only where another compartment lies across its wall: looking out from its place,
@@ -6047,7 +6085,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
             .some((look) => across([point[0] + along[0] * way * look, point[1] + along[1] * way * look], outward));
           return across(point, outward) || (aside(1) && aside(-1));
         };
-        for (const { point, outward, along, reach: sideReach } of clickBumpPlaces(face.contour.toPolygons() as Point[][])) {
+        for (const place of clickBumpPlaces(face.contour.toPolygons() as Point[][])) {
+          const { point, outward, along, reach: sideReach } = place;
           if (dividersOnly && !onDivider(point, outward, along, sideReach)) continue;
           // The lid turns on the hinge's side, so none goes there.
           if (options.hinge && outward[0] * hingeWay[0] + outward[1] * hingeWay[1] > Math.SQRT1_2) continue;
@@ -6055,14 +6094,19 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
           // `null` where it cannot go; `"notch"` where only a finger notch is in the way.
           const clear = (spot: Point): Point | null | "notch" => {
             const centre: Point = [spot[0] + way[0] * inward, spot[1] + way[1] * inward];
-            const room = keep(created, keep(created, runtime.CrossSection.circle(dimpleReach, BUMP_SIDES)).translate([centre[0], centre[1]]));
-            if (face.others && keep(created, room.intersect(face.others)).area() > 1e-3) return null;
+            if (meets(centre, face.others)) return null;
             // A dimple in the wall behind a finger notch would leave less of it than either keeps.
-            if (clearOfNotch && besideNotch && keep(created, room.intersect(clearOfNotch)).area() > 1e-3) return "notch";
+            if (besideNotch && meets(centre, clearOfNotch)) return "notch";
             return centre;
           };
           let found = clear(point);
           let centre: Point | null = found === "notch" || found === null ? null : found;
+          // A divider too thin for a dimple from each side in one place: the bump goes aside, clear of a finger notch and of
+          // the ones moved aside in the other compartments.
+          if (found === null && onLip) {
+            const moved = aside(place, face);
+            if (moved && !(besideNotch && meets(moved, clearOfNotch)) && asideElsewhere(number).every((other) => Math.hypot(other[0] - moved[0], other[1] - moved[1]) >= 2 * dimpleReach + DIMPLE_SKIN)) centre = moved;
+          }
           // A notch in the middle of this side: the bump moves along the side, the way the outline runs, to just clear of the
           // notch, so a lid with a notch in every side still has a bump on every side (Discussion #2378).
           for (let shift = 1; found === "notch" && !centre && shift <= sideReach - BUMP_SIDE_KEEP; shift += 0.5) {

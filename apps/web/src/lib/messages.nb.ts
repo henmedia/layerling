@@ -1113,7 +1113,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "lid.clickDimplesName": "{name} klikkfordypninger",
   "lid.error.clickBumpsNoLip": "Klikknaster trenger en leppe eller kant å sitte på: velg et lokk som trykkes inn, går over kanten eller gjør begge deler, og ingen svingtapper.",
   "lid.error.clickBumpsNoRoom": "Det er ikke plass til klikknaster: bortsett fra hengslet og fingergrepet trenger leppen eller kanten en rett side på minst 12 mm, eller et rundt omriss.",
-  "lid.error.clickBumpsNoDivider": "Det er ikke plass til klikknotter på skilleveggene: en skillevegg må ha en rett side på minst 12 mm og være omtrent 1,5 mm tykk, mer med høyere knotter.",
+  "lid.error.clickBumpsNoDivider": "Det er ikke plass til klikknotter på skilleveggene: en skillevegg må ha en rett side på minst 12 mm og være omtrent 1 mm tykk, mer med høyere knotter.",
   "lid.handle": "Håndtak",
   "lid.replacesHint": "Dette legemet har allerede et lokk. Når du bekrefter, endres det lokket på plassen sin i stedet for å lage et nytt.",
   "lid.otherEndHint": "Dette legemet har et lokk i den andre enden. Når du bekrefter, lages det et nytt lokk for denne enden; det første forblir som det er.",

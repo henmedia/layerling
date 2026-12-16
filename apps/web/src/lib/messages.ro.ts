@@ -1131,7 +1131,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.clickDimplesName": "{name} adânciturile de clic",
   "lid.error.clickBumpsNoLip": "Proeminențele de clic au nevoie de un guler sau o margine pe care să stea: alege un capac care se împinge înăuntru, trece peste margine sau face amândouă, și fără pivoți.",
   "lid.error.clickBumpsNoRoom": "Nu este loc pentru proeminențe de clic: departe de balama și de decupajul pentru deget, gulerul sau marginea au nevoie de o latură dreaptă de cel puțin 12 mm sau de un contur rotund.",
-  "lid.error.clickBumpsNoDivider": "Nu este loc pentru proeminențe de clic pe despărțitori: un despărțitor are nevoie de o latură dreaptă de cel puțin 12 mm și de circa 1,5 mm grosime, mai mult la proeminențe mai înalte.",
+  "lid.error.clickBumpsNoDivider": "Nu este loc pentru proeminențe de clic pe despărțitori: un despărțitor are nevoie de o latură dreaptă de cel puțin 12 mm și de circa 1 mm grosime, mai mult la proeminențe mai înalte.",
   "lid.handle": "Mâner",
   "lid.replacesHint": "Acest corp are deja un capac. Aplică schimbă acel capac, în locul lui, în loc să facă un al doilea.",
   "lid.otherEndHint": "Acest corp are un capac la celălalt capăt. Aplică face un al doilea capac, pentru acest capăt; primul rămâne cum este.",

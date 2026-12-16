@@ -1119,7 +1119,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "lid.clickDimplesName": "Cavidades de clique de {name}",
   "lid.error.clickBumpsNoLip": "Ressaltos de clique precisam de uma aba interna ou externa onde ficar: escolha uma tampa de encaixe interno, sobreposta ou dos dois lados, e sem pinos pivô.",
   "lid.error.clickBumpsNoRoom": "Não há espaço para ressaltos de clique: longe da dobradiça e do entalhe para dedo, a aba precisa de um lado reto de pelo menos 12 mm ou de um contorno redondo.",
-  "lid.error.clickBumpsNoDivider": "Não há espaço para ressaltos de clique nas divisórias: uma divisória precisa de um lado reto de 12 mm ou mais e cerca de 1,5 mm de espessura, mais com ressaltos mais altos.",
+  "lid.error.clickBumpsNoDivider": "Não há espaço para ressaltos de clique nas divisórias: uma divisória precisa de um lado reto de 12 mm ou mais e cerca de 1 mm de espessura, mais com ressaltos mais altos.",
   "lid.handle": "Puxador",
   "lid.replacesHint": "Este corpo já tem uma tampa. Aplicar altera essa tampa no lugar dela, em vez de criar uma segunda.",
   "lid.otherEndHint": "Este corpo já tem uma tampa na outra extremidade. Aplicar cria uma segunda tampa, para esta extremidade; a primeira fica como está.",

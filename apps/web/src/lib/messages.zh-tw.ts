@@ -1081,7 +1081,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "lid.clickDimplesName": "{name} 卡扣凹坑",
   "lid.error.clickBumpsNoLip": "卡扣凸點需要唇緣或扣緣：請選擇壓入、套在外面或內外兩側的蓋子，且不用轉軸銷。",
   "lid.error.clickBumpsNoRoom": "沒有放卡扣凸點的位置：避開鉸鏈和指槽後，唇緣或扣緣需要一條至少 12 mm 的直邊，或是圓形輪廓。",
-  "lid.error.clickBumpsNoDivider": "隔板上放不下卡扣凸點：隔板需要有 12 公釐以上的直邊，厚度約 1.5 公釐，凸點越高需越厚。",
+  "lid.error.clickBumpsNoDivider": "隔板上放不下卡扣凸點：隔板需要有 12 公釐以上的直邊，厚度約 1 公釐，凸點越高需越厚。",
   "lid.handle": "把手",
   "lid.replacesHint": "這個物體已經有蓋子了。「套用」會在原位修改這個蓋子，而不是再做一個。",
   "lid.otherEndHint": "這個物體的另一端已經有蓋子了。「套用」會為這一端再做一個蓋子，第一個保持不變。",

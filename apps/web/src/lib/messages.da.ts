@@ -374,7 +374,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "lid.clickDimplesName": "{name} klikfordybninger",
   "lid.error.clickBumpsNoLip": "Klikknopper skal have en læbe eller en kant at sidde på: tag et låg, der stikkes ind, går over ydersiden eller begge dele, og ingen drejestifter.",
   "lid.error.clickBumpsNoRoom": "Der er ikke plads til klikknopper: væk fra hængslet og fingergrebet skal læben eller kanten have en lige side på mindst 12 mm eller et rundt omrids.",
-  "lid.error.clickBumpsNoDivider": "Der er ikke plads til klikknopper på skillevæggene: en skillevæg skal have en lige side på mindst 12 mm og være cirka 1,5 mm tyk, mere ved højere knopper.",
+  "lid.error.clickBumpsNoDivider": "Der er ikke plads til klikknopper på skillevæggene: en skillevæg skal have en lige side på mindst 12 mm og være cirka 1 mm tyk, mere ved højere knopper.",
   "lid.handle": "Greb",
   "lid.replacesHint": "Denne krop har allerede et låg. Anvend ændrer det låg på dets plads i stedet for at lave et nyt.",
   "lid.otherEndHint": "Denne krop har et låg i den anden ende. Anvend laver et låg mere til denne ende; det første bliver, som det er.",

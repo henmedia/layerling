@@ -1125,7 +1125,7 @@ export const MESSAGES_EN = {
   "lid.clickDimplesName": "{name} click dimples",
   "lid.error.clickBumpsNoLip": "Click bumps need a lip or a rim to sit on: take a lid that pushes in, goes over the top or does both, and no pivot pins.",
   "lid.error.clickBumpsNoRoom": "There is no room for click bumps: away from the hinge and the finger notch, the lip or rim needs a straight side of at least 12 mm, or a round outline.",
-  "lid.error.clickBumpsNoDivider": "No room for click bumps on the dividers: a divider needs a straight side of 12 mm or more and about 1.5 mm of thickness, more with higher bumps.",
+  "lid.error.clickBumpsNoDivider": "No room for click bumps on the dividers: a divider needs a straight side of 12 mm or more and about 1 mm of thickness, more with higher bumps.",
   "lid.handle": "Handle",
   "lid.replacesHint": "This body has a lid already. Apply changes that lid, in its place, instead of making a second one.",
   "lid.otherEndHint": "This body has a lid on its other end. Apply makes a second lid, for this end; the first one stays as it is.",

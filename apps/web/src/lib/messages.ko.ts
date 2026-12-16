@@ -1113,7 +1113,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "lid.clickDimplesName": "{name} 딸깍 홈",
   "lid.error.clickBumpsNoLip": "딸깍 돌기는 끼움 턱이나 덮는 테두리가 필요합니다. 회전 핀 없이 끼움, 덮개형 또는 양쪽 결합형 뚜껑을 선택하세요.",
   "lid.error.clickBumpsNoRoom": "딸깍 돌기를 배치할 공간이 없습니다. 경첩과 손가락 홈을 제외한 끼움 턱 또는 테두리에 최소 12 mm 이상의 직선 구간이나 원형 윤곽이 필요합니다.",
-  "lid.error.clickBumpsNoDivider": "칸막이에 클릭 돌기를 놓을 자리가 없습니다. 칸막이에는 12 mm 이상의 직선 면과 약 1.5 mm의 두께가 필요하며, 돌기가 높을수록 더 두꺼워야 합니다.",
+  "lid.error.clickBumpsNoDivider": "칸막이에 클릭 돌기를 놓을 자리가 없습니다. 칸막이에는 12 mm 이상의 직선 면과 약 1 mm의 두께가 필요하며, 돌기가 높을수록 더 두꺼워야 합니다.",
   "lid.handle": "손잡이",
   "lid.replacesHint": "이 바디에는 이미 뚜껑이 있습니다. 적용을 누르면 두 번째 뚜껑을 새로 만드는 대신 기존 뚜껑을 그 자리에서 수정합니다.",
   "lid.otherEndHint": "이 바디의 반대쪽 끝에 이미 뚜껑이 있습니다. 적용을 누르면 이쪽 끝을 위한 두 번째 뚜껑이 생성되며 기존 뚜껑은 그대로 유지됩니다.",

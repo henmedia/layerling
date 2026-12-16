@@ -1113,7 +1113,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "lid.clickDimplesName": "Reentrâncias de encaixe de {name}",
   "lid.error.clickBumpsNoLip": "Os ressaltos de encaixe precisam de um bordo interior ou exterior: usa uma tampa de encaixe interior, exterior ou dos dois lados, sem pinos de rotação.",
   "lid.error.clickBumpsNoRoom": "Não há espaço para ressaltos de encaixe: longe da dobradiça e da reentrância para o dedo, o bordo interior ou exterior precisa de um lado reto com pelo menos 12 mm ou de um contorno redondo.",
-  "lid.error.clickBumpsNoDivider": "Não há espaço para ressaltos de clique nas divisórias: uma divisória precisa de um lado reto de 12 mm ou mais e cerca de 1,5 mm de espessura, mais com ressaltos mais altos.",
+  "lid.error.clickBumpsNoDivider": "Não há espaço para ressaltos de clique nas divisórias: uma divisória precisa de um lado reto de 12 mm ou mais e cerca de 1 mm de espessura, mais com ressaltos mais altos.",
   "lid.handle": "Pega",
   "lid.replacesHint": "Este corpo já tem uma tampa. Aplicar altera essa tampa, no seu lugar, em vez de criar uma segunda.",
   "lid.otherEndHint": "Este corpo tem uma tampa na outra extremidade. Aplicar cria uma segunda tampa, para esta extremidade; a primeira mantém-se como está.",
