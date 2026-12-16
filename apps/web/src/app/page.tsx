@@ -647,6 +647,7 @@ function openProjectShapesConnection() {
       }
     };
     request.onerror = () => reject(request.error ?? new Error("Could not open project shape storage"));
+    request.onblocked = () => reject(new Error("Project shape storage is busy in another tab"));
     request.onsuccess = () => resolve(request.result);
   });
 }

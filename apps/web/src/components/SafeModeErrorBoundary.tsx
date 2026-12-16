@@ -21,14 +21,18 @@ async function storedProjectPackage(projectId: string): Promise<Uint8Array | nul
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = window.indexedDB.open(PROJECT_SHAPES_DB_NAME);
       request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
+      request.onerror = () => reject(request.error ?? new Error("Could not open project shape storage"));
+      request.onblocked = () => reject(new Error("Project shape storage is busy in another tab"));
     });
     try {
       if (!db.objectStoreNames.contains("projectShapes")) return null;
       const record = await new Promise<ProjectRecord | undefined>((resolve, reject) => {
-        const request = db.transaction("projectShapes", "readonly").objectStore("projectShapes").get(projectId);
+        const transaction = db.transaction("projectShapes", "readonly");
+        const request = transaction.objectStore("projectShapes").get(projectId);
         request.onsuccess = () => resolve(request.result as ProjectRecord | undefined);
-        request.onerror = () => reject(request.error);
+        request.onerror = () => reject(request.error ?? new Error("Could not read project shape storage"));
+        transaction.onerror = () => reject(transaction.error ?? new Error("Could not read project shape storage"));
+        transaction.onabort = () => reject(transaction.error ?? new Error("Project shape storage read was aborted"));
       });
       const stored = record?.lylPackage ?? record?.skfPackage;
       if (!stored) return null;
