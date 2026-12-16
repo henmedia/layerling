@@ -4326,7 +4326,7 @@ export function lidForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, give
   // Only a lid laid or pushed on is split; a slide-in lid would not even get as far as the split.
   if (options.split !== "none" && !lidSplitFits(options)) return { error: { code: "splitType" } };
   // A split lid is cut along the box's own sides too.
-  const turn = (options.hinge || options.latches > 0 || options.handle !== "none" || options.magnets || labelled || options.split !== "none") && !lidSlides(options) ? lidBoxTurn(runtime, body) : 0;
+  const turn = (options.hinge || options.latches > 0 || options.handle !== "none" || options.magnets || options.cornerScrews || labelled || options.split !== "none") && !lidSlides(options) ? lidBoxTurn(runtime, body) : 0;
   if (!turn) return lidSlides(options) ? slideLidForSolid(runtime, body, given) : splitLidForStandingSolid(runtime, body, given);
   const square = body.rotate([0, -turn, 0]);
   try {
