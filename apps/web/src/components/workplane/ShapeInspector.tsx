@@ -1247,8 +1247,8 @@ function roundSideProperties(
  * stays as set when the box is resized.
  */
 /**
- * A box as an open frame, its edges only: the switch, and under it the opening cut through the box in all three
- * directions - greyed out while the box is solid. A sloped, narrowed or tapered box cannot be a frame, nor a Rounded
+ * A box as an open frame, its edges only: the switch, and under it, once it is on, the opening cut through the box
+ * in all three directions (Discussion #2753: a solid box shows none of them). A sloped, narrowed or tapered box cannot be a frame, nor a Rounded
  * box with a rounded top or bottom: the switch is greyed out then too. A Rounded box's corners keep the openings
  * across that far from its sides.
  */
@@ -1262,22 +1262,23 @@ function boxFrameProperties(shape: WorkplaneShape, width: number, depth: number,
     min: 0,
     max: maxBoxFrameOpening(size, boxFrameOpeningRadius(shape, id)),
     step: 0.1,
-    disabled: !on,
     onChange: (value) => onUpdate({ [id]: normalizeBoxFrameOpening(value, size, boxFrameOpeningRadius(shape, id)) }),
   });
+  const toggle: ShapePropertyConfig = {
+    type: "toggle",
+    id: "boxFrame",
+    label: t("prop.boxFrame"),
+    value: on,
+    disabled: !takes,
+    onChange: (frame) => onUpdate({ boxFrame: frame || undefined }),
+  };
+  if (!on) return [toggle];
   return [
-    {
-      type: "toggle",
-      id: "boxFrame",
-      label: t("prop.boxFrame"),
-      value: on,
-      disabled: !takes,
-      onChange: (frame) => onUpdate({ boxFrame: frame || undefined }),
-    },
+    toggle,
     opening("boxFrameX", "prop.boxFrameX", width),
     opening("boxFrameY", "prop.boxFrameY", depth),
     opening("boxFrameZ", "prop.boxFrameZ", shape.height),
-    ...boxFrameInnerProperties(shape, on, onUpdate),
+    ...boxFrameInnerProperties(shape, onUpdate),
   ];
 }
 
@@ -1286,8 +1287,8 @@ function boxFrameProperties(shape: WorkplaneShape, width: number, depth: number,
  * by default like the outside corners (the switch under it on, the slider showing it but greyed out); off, the
  * slider sets one of their own, each opening up to half its narrower side. Greyed out without any opening.
  */
-function boxFrameInnerProperties(shape: WorkplaneShape, on: boolean, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
-  const frame = on ? shapeBoxFrame(shape) : null;
+function boxFrameInnerProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
+  const frame = shapeBoxFrame(shape);
   // Any opening at all: from above, from the front or from the side.
   const largest = frame ? maxBoxFrameOpeningCornerRadius(frame) : 0;
   const fromAbove = largest > 0;
