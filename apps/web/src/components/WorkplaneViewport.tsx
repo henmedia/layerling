@@ -3506,7 +3506,7 @@ export function WorkplaneViewport({
       const session = moveDimensionSessionRef.current;
       const lift = session?.lift;
       const typed = parseMeasureMm(rawValue);
-      if (!session || !lift || !Number.isFinite(typed)) {
+      if (!session || !lift || !Number.isFinite(typed) || lift.items.some((item) => shapesRef.current.find((entry) => entry.id === item.id)?.locked)) {
         return;
       }
       // No body goes below the lowest or above the highest elevation the lift arrow allows.
@@ -3558,7 +3558,7 @@ export function WorkplaneViewport({
       // A typed Y move counts towards the back (#182); inside it moves along minus z.
       const typed = parseMeasureMm(rawValue);
       const value = axis === "z" ? insideZ(typed) : typed;
-      if (!session || !Number.isFinite(value)) {
+      if (!session || !Number.isFinite(value) || session.items.some((item) => shapesRef.current.find((entry) => entry.id === item.id)?.locked)) {
         return;
       }
 
@@ -8035,6 +8035,7 @@ export function WorkplaneViewport({
     x: number,
     y: number,
   ) => {
+    if (shapeIds.some((id) => shapesRef.current.find((entry) => entry.id === id)?.locked)) return;
     setRulerCoordinateEditing({
       rulerId,
       shapeIds,
@@ -8053,7 +8054,7 @@ export function WorkplaneViewport({
     const moved = shapesRef.current.filter((entry) => wanted.has(entry.id));
     const ruler = cornerRulerModelRef.current.find((entry) => entry.id === edit.rulerId);
     const value = parseMeasureMm(edit.value);
-    if (!moved.length || !ruler || !Number.isFinite(value)) return;
+    if (!moved.length || moved.some((entry) => entry.locked) || !ruler || !Number.isFinite(value)) return;
 
     const { frame } = ruler;
     const xAxis = new THREE.Vector3(frame.xAxis.x, frame.xAxis.y, frame.xAxis.z).normalize();
