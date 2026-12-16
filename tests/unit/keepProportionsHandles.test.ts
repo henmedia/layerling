@@ -185,4 +185,18 @@ describe("Keep proportions at the limits and with special bodies (review of #275
     expect(first.height).toBeCloseTo(text.height, 6);
     expect(second.height).toBeGreaterThan(box.height);
   });
+
+  it("stops the arrow at a pulley's least height, the fixed face staying", () => {
+    const pulley = made("pulley", { elevation: 30 });
+    const [pulled] = heightDrag([pulley], -2)!;
+    expect(pulled.elevation! + pulled.height).toBeCloseTo(30, 6);
+  });
+
+  it("keeps the thickness of a text lying on its side in a selection", () => {
+    const text = made("text", { rotationX: 90 }, "a");
+    const box = made("box", { x: 80 }, "b");
+    const [first] = sideDrag([text, box], "right", 40, true);
+    expect(first.height).toBeCloseTo(text.height, 6);
+    expect(shapeDepth(first)).toBeGreaterThan(shapeDepth(text));
+  });
 });

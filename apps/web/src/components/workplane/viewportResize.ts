@@ -693,7 +693,14 @@ export function resizeKeepingProportionsFromHeight(
   // The height has the arrow's limit, the other two that of the handles across the plate; a body beyond one of them
   // already is not shrunk by it.
   const largest = Math.min(maxHeight / Math.max(MIN_SHAPE_SIZE, frame.height), maxAcross / Math.max(MIN_SHAPE_SIZE, frame.width, frame.depth));
-  const factor = clamp(scale, Math.min(1, MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, smallest)), Math.max(1, largest));
+  // A pulley (its belt) and a tray are no lower than their least height: the arrow stops there, not below.
+  const least = Math.max(0, ...items.map(({ startShape }) => {
+    const height = startShape.kind === "pulley"
+      ? pulleyFootprint({ ...startShape, ...pulleyFromSize(startShape, { height: MIN_SHAPE_SIZE }) }).height
+      : startShape.kind === "gridfinity" ? gridfinityFootprintPatch({ ...startShape, height: MIN_SHAPE_SIZE }).height : 0;
+    return height / Math.max(MIN_SHAPE_SIZE, startShape.height);
+  }));
+  const factor = clamp(scale, Math.min(1, Math.max(least, MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, smallest))), Math.max(1, largest));
   // The middle of the face that stays where it is: everything grows away from it. A body whose height runs along the
   // plate (a cylinder on its side) keeps its bottom instead, as with a corner handle.
   const anchor = frame.center.clone().addScaledVector(frame.yAxis, (resizingFromBottom ? frame.max.y : frame.min.y));
@@ -1069,7 +1076,8 @@ export function scaleSelectionItems(
   heightFollows?: (shape: WorkplaneShape) => boolean,
 ) {
   return items.map((item) => {
-    const itemUniformScale = heightFollows && !heightFollows(item.startShape) ? 1 : uniformScale;
+    const ownHeightStays = Boolean(heightFollows && !heightFollows(item.startShape));
+    const itemUniformScale = ownHeightStays ? 1 : uniformScale;
     const localCenter = frameLocalPoint(frame, item.startCenter);
     const nextItemCenter = nextCenter
       .clone()
@@ -1084,7 +1092,8 @@ export function scaleSelectionItems(
     if (shapeIsTurned(item.startShape)) {
       return {
         id: item.id,
-        patch: turnedItemScalePatch(item.startShape, frame, Math.abs(nextX.scale), Math.abs(nextZ.scale), itemUniformScale, nextItemCenter, heightAnchorY, sized),
+        // Turned, a text's thickness lies along another axis than the frame's height: its own is held.
+        patch: turnedItemScalePatch(item.startShape, frame, Math.abs(nextX.scale), Math.abs(nextZ.scale), uniformScale, nextItemCenter, heightAnchorY, sized, ownHeightStays),
       };
     }
     const width = sized(shapeWidth(item.startShape) * Math.abs(nextX.scale));
@@ -1192,6 +1201,7 @@ export function turnedItemScalePatch(
   center: THREE.Vector3,
   heightAnchorY: number,
   sized: (size: number) => number,
+  ownHeightStays = false,
 ): Partial<WorkplaneShape> {
   const turn = quaternionForShape(shape);
   const stretch = (own: THREE.Vector3) => {
@@ -1199,7 +1209,7 @@ export function turnedItemScalePatch(
     return Math.hypot(axis.dot(frame.xAxis) * scaleX, axis.dot(frame.yAxis) * uniformScale, axis.dot(frame.zAxis) * scaleZ);
   };
   let widthScale = stretch(new THREE.Vector3(1, 0, 0));
-  const heightScale = stretch(new THREE.Vector3(0, 1, 0));
+  const heightScale = ownHeightStays ? 1 : stretch(new THREE.Vector3(0, 1, 0));
   let depthScale = stretch(new THREE.Vector3(0, 0, 1));
   if (keepsRoundFootprint(shape)) {
     // The diameter takes the side that changes the most; the other one, across the stretch, keeps its size otherwise.
