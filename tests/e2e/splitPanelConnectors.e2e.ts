@@ -159,11 +159,26 @@ describe("the Split panel's connectors", () => {
     expect(changes.at(-1)).toEqual({ magnetDiameter: 3, magnetHeight: 1 });
   });
 
+  it("closes one end of the dovetail and lets the end be chosen (Discussion #2695)", () => {
+    const { panel, changes } = mount({ kind: "dovetail", dovetailStop: 4 }, done({ placed: 1, faces: 1 }));
+    expect(text(panel)).toContain("The grooves stop this far short of the face's edge");
+    const end = panel.querySelector<HTMLSelectElement>(".split-panel select[aria-label='Closed at']")!;
+    expect(end.value).toBe("plus");
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(end, "minus");
+      end.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(changes.at(-1)).toEqual({ dovetailStopEnd: "minus" });
+  });
+
   it("shows the dovetail's measures, and says in its own words when a cut face has no room for one", () => {
     const { panel, changes } = mount({ kind: "dovetail" }, done({ placed: 1, faces: 2, tooSmall: 1 }));
     expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "false", "false", "false", "true", "false"]);
-    expect(fieldLabels(panel)).toEqual(["Per cut face (0 = automatic)", "Width at the cut face", "Depth into the other half", "Flank angle", "Clearance per side"]);
+    expect(fieldLabels(panel)).toEqual(["Per cut face (0 = automatic)", "Width at the cut face", "Depth into the other half", "Flank angle", "Closed end", "Clearance per side"]);
     expect(text(panel)).toContain("Slide the halves together from the side");
+    // Both ends open to begin with, and no choice of end until one is closed (Discussion #2695).
+    expect(text(panel)).toContain("0 leaves both ends open");
+    expect(panel.querySelector(".split-panel select[aria-label='Closed at']")).toBeNull();
     expect(summary(panel)).toEqual(["Room for 1 on 2 cut faces.", "One cut face is too small for a dovetail."]);
     // Automatic to begin with; the slider comes with the switch off, so that 0 can be asked for (Discussion #2201).
     const auto = [...panel.querySelectorAll<HTMLLabelElement>(".split-panel label.edge-modifier-check")].find((label) => label.textContent === "Automatic direction")!.querySelector("input")!;
@@ -177,7 +192,7 @@ describe("the Split panel's connectors", () => {
     expect(changes).toContainEqual({ dovetailChamfers: false });
     act(() => root?.unmount());
     const own = mount({ kind: "dovetail", dovetailAutoTurn: false }, done({ placed: 1, faces: 2, tooSmall: 1 }));
-    expect(fieldLabels(own.panel)).toEqual(["Per cut face (0 = automatic)", "Width at the cut face", "Depth into the other half", "Flank angle", "Direction", "Clearance per side"]);
+    expect(fieldLabels(own.panel)).toEqual(["Per cut face (0 = automatic)", "Width at the cut face", "Depth into the other half", "Flank angle", "Closed end", "Direction", "Clearance per side"]);
     const direction = [...own.panel.querySelectorAll<HTMLInputElement>(".split-panel input[type=range]")].find((input) => input.min === "-90");
     expect(direction?.max).toBe("90");
     act(() => {
