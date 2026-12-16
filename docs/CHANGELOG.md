@@ -10,6 +10,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Whole-project check, sixth pass, part 4 (security):** the program was looked at as an attacker would: files from strangers, pages that embed or call it, the bridge for AI assistants, the server part. An SVG stored on one's own server is checked more strictly, the server's answers keep a browser from guessing a file's type, a preview picture is only kept by the browser it was sent to, and writing calls from another site are refused in one more case. ZIP-based files (LYL, 3MF, backups, ZIP imports) that hold more than they say are refused at once instead of filling the memory or holding up the page.
 
+- **Whole-project check, sixth pass, part 7 (translations):** the check for outdated translations now covers all 26 languages. In the twelve it had left out (Finnish, Hebrew, Hungarian, Japanese, Korean, Malay, Norwegian, Brazilian and European Portuguese, Romanian, Thai, Turkish) 257 texts were compared with the English ones, and 99 that lacked a newer sentence, a file format or a setting were brought up to date. Comparing numbers, units and keys in all languages corrected 24 more, such as the keys to lock a picture in Italian and Portuguese sketches and a doubled "mm" in Japanese.
+
 ## 1.204.0
 
 ### Gridfinity
