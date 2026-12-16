@@ -2915,6 +2915,8 @@ function boundsOf(polygons: readonly (readonly Point[])[]): [number, number, num
 
 /** Whether the segments from `a` to `b` and from `c` to `d` cross (touching counts). */
 function segmentsCross(a: Point, b: Point, c: Point, d: Point) {
+  if (Math.max(a[0], b[0]) < Math.min(c[0], d[0]) || Math.max(c[0], d[0]) < Math.min(a[0], b[0])
+    || Math.max(a[1], b[1]) < Math.min(c[1], d[1]) || Math.max(c[1], d[1]) < Math.min(a[1], b[1])) return false;
   const side = (p: Point, q: Point, r: Point) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
   return side(a, b, c) * side(a, b, d) <= 0 && side(c, d, a) * side(c, d, b) <= 0;
 }
