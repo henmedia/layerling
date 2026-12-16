@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import type { ManifoldToplevel } from "manifold-3d";
 import { MeshBVH } from "three-mesh-bvh";
+import { EdgeTable } from "@/lib/edgeTable";
+import { weldOnGrid } from "@/lib/gridWeld";
 import type { Vec3 } from "@/lib/editorMeshCore";
 
 /*
@@ -65,26 +67,21 @@ type Patch = { color: string; faces: number[]; area: number; box: THREE.Box3; de
 
 /** The colour of every face lower case, and the corners joined where they meet a rounding apart. */
 function weldedMesh(mesh: ColorSplitMesh) {
-  const index = new Map<string, number>();
-  const vertices: Vec3[] = [];
-  const remap = mesh.vertices.map(([x, y, z]) => {
-    const key = `${Math.round(x / WELD)},${Math.round(y / WELD)},${Math.round(z / WELD)}`;
-    let at = index.get(key);
-    if (at === undefined) {
-      at = vertices.length;
-      index.set(key, at);
-      vertices.push([x, y, z]);
-    }
-    return at;
-  });
+  const { ids, first, count } = weldOnGrid(mesh.vertices, WELD);
+  const vertices: Vec3[] = new Array(count);
+  for (let i = 0; i < count; i += 1) {
+    const vertex = mesh.vertices[first[i]];
+    vertices[i] = [vertex[0], vertex[1], vertex[2]];
+  }
   const faces: [number, number, number][] = [];
   const colors: string[] = [];
-  mesh.faces.forEach(([a, b, c], face) => {
-    const [i, j, k] = [remap[a], remap[b], remap[c]];
-    if (i === j || j === k || k === i) return;
+  for (let face = 0; face < mesh.faces.length; face += 1) {
+    const [a, b, c] = mesh.faces[face];
+    const i = ids[a], j = ids[b], k = ids[c];
+    if (i === j || j === k || k === i) continue;
     faces.push([i, j, k]);
     colors.push((mesh.colors[face] ?? "").toLowerCase());
-  });
+  }
   return { vertices, faces, colors };
 }
 
@@ -97,7 +94,9 @@ function triangleArea(a: Vec3, b: Vec3, c: Vec3) {
 /** The faces of one colour joined by an edge, each with its area, box and depth. */
 export function colorPatches(mesh: ColorSplitMesh, depth = 0): Patch[] {
   const { vertices, faces, colors } = mesh;
-  const parent = faces.map((_, face) => face);
+  const faceCount = faces.length;
+  const parent = new Int32Array(faceCount);
+  for (let face = 0; face < faceCount; face += 1) parent[face] = face;
   const find = (face: number): number => {
     while (parent[face] !== face) {
       parent[face] = parent[parent[face]];
@@ -105,21 +104,27 @@ export function colorPatches(mesh: ColorSplitMesh, depth = 0): Patch[] {
     }
     return face;
   };
-  const edges = new Map<string, number>();
-  faces.forEach((corners, face) => {
+  const edges = new EdgeTable(faceCount * 3);
+  const firstFace = new Int32Array(edges.capacity);
+  for (let face = 0; face < faceCount; face += 1) {
+    const corners = faces[face];
     for (let side = 0; side < 3; side += 1) {
       const a = corners[side], b = corners[(side + 1) % 3];
-      const key = a < b ? `${a},${b}` : `${b},${a}`;
-      const other = edges.get(key);
-      if (other === undefined) {
-        edges.set(key, face);
-      } else if (colors[other] === colors[face]) {
-        parent[find(face)] = find(other);
+      const slot = edges.slot(a, b);
+      if (edges.added) {
+        firstFace[slot] = face;
+      } else {
+        const other = firstFace[slot];
+        if (colors[other] === colors[face]) {
+          parent[find(face)] = find(other);
+        }
       }
     }
-  });
+  }
   const byRoot = new Map<number, Patch>();
-  faces.forEach(([a, b, c], face) => {
+  const cornerPoint = new THREE.Vector3();
+  for (let face = 0; face < faceCount; face += 1) {
+    const [a, b, c] = faces[face];
     const root = find(face);
     let patch = byRoot.get(root);
     if (!patch) {
@@ -127,9 +132,12 @@ export function colorPatches(mesh: ColorSplitMesh, depth = 0): Patch[] {
       byRoot.set(root, patch);
     }
     patch.faces.push(face);
-    patch.area += triangleArea(vertices[a], vertices[b], vertices[c]);
-    for (const corner of [a, b, c]) patch.box.expandByPoint(new THREE.Vector3(...vertices[corner]));
-  });
+    const va = vertices[a], vb = vertices[b], vc = vertices[c];
+    patch.area += triangleArea(va, vb, vc);
+    patch.box.expandByPoint(cornerPoint.set(va[0], va[1], va[2]));
+    patch.box.expandByPoint(cornerPoint.set(vb[0], vb[1], vb[2]));
+    patch.box.expandByPoint(cornerPoint.set(vc[0], vc[1], vc[2]));
+  }
   const patches = [...byRoot.values()];
   patches.forEach((patch) => {
     patch.depth = depth > 0 ? Math.min(depth, COLOR_SPLIT_DEPTH_MAX) : Math.min(AUTO_DEPTH_MAX, Math.max(AUTO_DEPTH_MIN, Math.sqrt(patch.area) / 2));
