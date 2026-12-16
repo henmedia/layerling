@@ -137,13 +137,14 @@ export function mcpGridfinityPaddingPatch(target: WorkplaneShape, patch: Partial
   if (type === "baseplate" && normalizeGridfinityOutline(target.gridfinityOutline)) return {};
   // An overhang or a wedge (Discussion #2509) makes a bin's box larger than its units, so a change from or to such a
   // bin counts the units as the panel does; read as they stand, the box came out a unit off.
-  const reachKeys = [...Object.values(GRIDFINITY_OVERHANG_KEYS), ...Object.values(GRIDFINITY_LABEL_OUTSIDE_KEYS), "gridfinityLabelWedgeAngle"] as const;
-  const after = { ...target, ...Object.fromEntries(reachKeys.flatMap((key) => (patch[key] === undefined ? [] : [[key, patch[key]]]))) };
+  const reachKeys = [...Object.values(GRIDFINITY_OVERHANG_KEYS), ...Object.values(GRIDFINITY_LABEL_OUTSIDE_KEYS), ...Object.values(GRIDFINITY_OPEN_WALL_KEYS), "gridfinityLabelWedgeAngle"] as const;
+  // A key in the patch counts also when it is undefined: that is how "none" takes a wedge away.
+  const after = { ...target, ...Object.fromEntries(reachKeys.flatMap((key) => (key in patch ? [[key, patch[key]]] : []))) };
   const reaches = [target, after].some((shape) => Object.values(GRIDFINITY_OVERHANG_KEYS).some((key) => (shape[key] ?? 0) > 0) || Object.values(GRIDFINITY_LABEL_OUTSIDE_KEYS).some((key) => shape[key] === "wedge"));
   const retype = type !== normalizeGridfinityType(target.gridfinityType) && (given.length > 0 || reaches || Object.values(GRIDFINITY_PADDING_KEYS).some((key) => target[key] !== undefined));
   if (!given.length && !retype) return {};
-  // Read as the type it was, with the reach it gets as the new one.
-  const retyped = retype ? gridfinityShapePatch(after, { type }) : undefined;
+  // A bin's units are read with the reach its box has now; a plate that becomes a bin gets the reach it will have.
+  const retyped = retype ? gridfinityShapePatch(type === "bin" ? after : target, { type }) : undefined;
   const box = retyped ? { width: retyped.width, depth: retyped.depth } : {};
   const sized: Partial<WorkplaneShape> = type === "baseplate" ? { ...box, ...gridfinityPaddingPatch({ ...target, ...box, gridfinityType: type }, Object.fromEntries(given.map((wall) => [wall, params[GRIDFINITY_PADDING_KEYS[wall]]]))) } : box;
   // A size given is the whole plate on its own axis.

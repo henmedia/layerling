@@ -608,6 +608,16 @@ describe("a change of type with wedges through the MCP", () => {
     expect(mcpGridfinityPaddingPatch(target, patch, patch)).toMatchObject({ width: 84, depth: 84 });
   });
 
+  it("keeps the units when the same call takes the wedges away", () => {
+    const binWith = shape({ width: 83.5, depth: 83.5 + 2 * MEASURES[45].reach, ...wedges });
+    const toPlate = { gridfinityType: "baseplate" as const, gridfinityLabelOutsideFront: "wall" as const, gridfinityLabelOutsideBack: "wall" as const };
+    expect(mcpGridfinityPaddingPatch(binWith, toPlate, toPlate)).toMatchObject({ width: 84, depth: 84 });
+
+    const plate = shape({ gridfinityType: "baseplate", width: 84, depth: 84, ...wedges });
+    const toBin = { gridfinityType: "bin" as const, gridfinityLabelOutsideFront: undefined, gridfinityLabelOutsideBack: undefined };
+    expect(mcpGridfinityPaddingPatch(plate, toBin, toBin).depth).toBeCloseTo(83.5, 5);
+  });
+
   it("turns a 2 x 2 baseplate into a 2 x 2 bin given wedges with it", () => {
     const target = shape({ gridfinityType: "baseplate", width: 84, depth: 84 });
     const patch = { gridfinityType: "bin" as const, ...wedges };
