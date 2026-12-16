@@ -67,6 +67,14 @@ describe("a finely resolved wheel sends a notch in parts (Issue #2756)", () => {
     expect(wheelZoomDelta(part(0.4, 0), 500, false, 2)).toBe(0.4);
   });
 
+  it("takes the pixel ratio of the window the event came from, also for a copy sent on", () => {
+    const whole = { ...part(66.7, -80), view: { devicePixelRatio: 1.5 } };
+    expect(wheelZoomDelta(whole, 500, false)).toBe(WHEEL_NOTCH_DELTA);
+    const copy = part(66.7, 0);
+    noteForwardedWheel(copy, whole);
+    expect(wheelZoomDelta(copy, 500, false)).toBe(WHEEL_NOTCH_DELTA);
+  });
+
   it("keeps the notch of a plain mouse on a Mac, which is small in wheelDeltaY too (#331)", () => {
     expect(wheelZoomDelta(part(12, -36), 500, true)).toBe(WHEEL_NOTCH_DELTA);
   });
