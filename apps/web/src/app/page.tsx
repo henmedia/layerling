@@ -2009,13 +2009,17 @@ export default function Home() {
   // Closing the window while a save is still being written would lose it; the
   // browser asks first. A save takes well under a second, so this rarely shows.
   useEffect(() => {
+    const hasPendingSave = () => (
+      Object.keys(projectShapeSaveQueuesRef.current).length > 0
+      || Object.keys(sharedSavesRef.current).length > 0
+    );
     const warnWhileSaving = (event: BeforeUnloadEvent) => {
       // A change of the last moment has not reached the save queue yet (the editor gathers changes for a moment
       // before it hands them on), so the tab would close without a word. Asking the editor to hand them on now
       // is done at once and does nothing when nothing waits.
       window.dispatchEvent(new Event(SAVE_NOW_EVENT));
       // Also once a save has failed: the newest state lives only in this tab then (#1652).
-      if (Object.keys(projectShapeSaveQueuesRef.current).length === 0 && unsavedProjectsRef.current.size === 0) return;
+      if (!hasPendingSave() && unsavedProjectsRef.current.size === 0) return;
       // "Reload anyway" in the update notice was the answer already (#1639).
       if (leaveGuardReleased()) return;
       event.preventDefault();
@@ -2024,7 +2028,7 @@ export default function Home() {
     window.addEventListener("beforeunload", warnWhileSaving);
     // A reload layerling starts itself waits for this and does not throw an unstored design away (#1639).
     provideDesignSaveState(() => ({
-      saving: Object.keys(projectShapeSaveQueuesRef.current).length > 0,
+      saving: hasPendingSave(),
       unsaved: unsavedProjectsRef.current.size > 0,
     }));
     return () => window.removeEventListener("beforeunload", warnWhileSaving);
