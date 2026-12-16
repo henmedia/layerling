@@ -482,6 +482,25 @@ describe("making a mesh exact", () => {
     expect(Math.abs(cad.getVolume(exact!.solid) / expectedVolume - 1)).toBeLessThan(1e-4);
   });
 
+  it("rebuilds a cylinder cut by a slightly slanted plane meeting a flat top without dropping ellipse wire edges (Discussion #2709)", () => {
+    const cyl = cad.makeCylinder(25, 20);
+    const flatCut = cad.translate(cad.makeBox(100, 100, 20), -50, -50, 10);
+    const slantBox = cad.translate(cad.makeBox(100, 100, 20), -50, -50, 0);
+    const slantCut = cad.translate(
+      cad.rotate(slantBox, { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 1, z: 0 } }, -Math.PI / 180),
+      15, 0, 10,
+    );
+    const source = cad.cut(cad.cut(cyl, flatCut), slantCut);
+    const mesh = cad.tessellate(source, { linearDeflection: 0.05, angularDeflection: 0.2 });
+    const exact = exactSolidFromMesh(cad, mesh.positions, mesh.indices, { refuseFreeform: true });
+    expect(exact).not.toBeNull();
+    expect(cad.isSolid(exact!.solid) && cad.isValid(exact!.solid)).toBe(true);
+    expect(exact!.report).toMatchObject({ plane: 3, cylinder: 1, facets: 0, faces: 4 });
+    expect(faceKinds(exact!.solid)).toEqual({ plane: 3, cylinder: 1 });
+    expectEveryFaceMeshed(exact!.solid);
+    expect(Math.abs(cad.getVolume(exact!.solid) / cad.getVolume(source) - 1)).toBeLessThan(1e-3);
+  });
+
   it("reads only the messages it gave as free-form", () => {
     expect(exactMeshFreeformShare(`${EXACT_MESH_FREEFORM_MESSAGE} (12 %)`)).toBe(12);
     expect(exactMeshFreeformShare("Timed out waiting for the CAD worker")).toBeNull();
