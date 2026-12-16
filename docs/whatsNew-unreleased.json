@@ -2,10 +2,12 @@
   {
     "title": {
       "en": "Keep proportions now works on every handle",
+      "da": "Bevar proportioner virker nu på alle håndtag",
       "de": "Proportionen beibehalten gilt jetzt an jedem Griff"
     },
     "body": {
       "en": "With Keep proportions on, the handles in the middle of the sides and the arrow on top now scale width, depth and height together, as the corner handles and typed sizes already did.",
+      "da": "Med \"Bevar proportioner\" slået til skalerer håndtagene midt på siderne og pilen øverst nu bredde, dybde og højde sammen, som hjørnehåndtagene og indtastede mål allerede gjorde.",
       "de": "Mit „Proportionen beibehalten“ skalieren jetzt auch die Griffe in der Mitte der Seiten und der Pfeil oben Breite, Tiefe und Höhe gemeinsam, wie bisher schon die Eckgriffe und getippten Maße."
     },
     "guide": {
@@ -15,10 +17,12 @@
   {
     "title": {
       "en": "Sizes first, flare behind a switch",
+      "da": "Målene først, afrundingen bag en kontakt",
       "de": "Maße zuerst, Rundung hinter einem Schalter"
     },
     "body": {
       "en": "The settings of the plain shapes now all start with length, width and height, or with diameter and height. The flare at foot and top only shows its sliders once you switch it on.",
+      "da": "Indstillingerne for grundformerne starter nu alle med længde, bredde og højde, eller med diameter og højde. \"Afrunding ved fod eller top\" viser først sine skydere, når du tænder den.",
       "de": "Die Einstellungen der Grundformen beginnen jetzt alle mit Länge, Breite und Höhe oder mit Durchmesser und Höhe. Die Rundung am Fuß und oben zeigt ihre Regler erst, wenn du sie einschaltest."
     },
     "guide": {
@@ -28,10 +32,12 @@
   {
     "title": {
       "en": "Steep threads with a matching nut",
+      "da": "Stejle gevinde med en passende møtrik",
       "de": "Steile Gewinde mit passender Mutter"
     },
     "body": {
       "en": "Threads with several starts can now rise up to 45 degrees instead of 27. So a steep worm works as a threaded rod, and the nut for it takes the same values.",
+      "da": "Gevinde med flere gænger kan nu stige op til 45 grader i stedet for 27. Så virker en stejl snekke som en gevindstang, og møtrikken til den får de samme værdier.",
       "de": "Gewinde mit mehreren Gängen steigen jetzt bis zu 45 statt 27 Grad an. So geht eine steile Schnecke als Gewindestange, und die Mutter dazu bekommt dieselben Werte."
     },
     "guide": {
@@ -41,10 +47,12 @@
   {
     "title": {
       "en": "Concentric circles in Pattern",
+      "da": "Koncentriske cirkler i Mønster",
       "de": "Konzentrische Kreise im Muster"
     },
     "body": {
       "en": "The circle layout of Pattern can now make several rings around one centre. Set the number of rings and their spacing; outer rings hold more copies, or the same number if you like.",
+      "da": "Layoutet \"Cirkel\" i værktøjet Mønster kan nu lave flere ringe omkring ét centrum. Sæt antallet af ringe og deres afstand; de ydre ringe rummer flere kopier, eller det samme antal, hvis du vil.",
       "de": "Die Anordnung „Kreis“ im Muster-Werkzeug kann jetzt mehrere Ringe um eine Mitte legen. Du stellst Anzahl und Abstand ein; äußere Ringe bekommen mehr Kopien oder auf Wunsch gleich viele."
     },
     "guide": {
