@@ -38,7 +38,7 @@ Um grupo de união pode ser tratado como uma forma: mover, girar, mudar a cor, a
 
 ### Um pé arredondado que fica com a forma
 
-Quando um pino está sobre uma placa, a ferramenta de arestas pode arredondar a aresta entre eles depois de agrupados, mas esse arredondamento pertence ao grupo e some quando você desagrupa. Em vez disso, dê ao próprio pino um {{ui:prop.flareBottom}}: o pé dele então se abre em uma curva côncava na face em que se apoia, e isso fica com o pino quando você agrupa, desagrupa, copia ou redimensiona. {{ui:prop.flareTop}} faz o mesmo no topo; num furo cujo topo está rente a uma face, arredonda a borda do furo. Com {{ui:prop.flareStyle}} os dois viram um chanfro de 45°. A caixa, o cilindro, a elipse, o polígono, o rasgo e uma caixa arredondada com topo e base planos aceitam. O tamanho da forma continua sendo o do corpo; o arredondamento passa para fora dele.
+Quando um pino está sobre uma placa, a ferramenta de arestas pode arredondar a aresta entre eles depois de agrupados, mas esse arredondamento pertence ao grupo e some quando você desagrupa. Em vez disso, dê ao próprio pino um {{ui:prop.flareBottom}}: o pé dele então se abre em uma curva côncava na face em que se apoia, e isso fica com o pino quando você agrupa, desagrupa, copia ou redimensiona. {{ui:prop.flareTop}} faz o mesmo no topo; num furo cujo topo está rente a uma face, arredonda a borda do furo. Com {{ui:prop.flareStyle}} os dois viram um chanfro de 45°. A caixa, o cilindro, a elipse, o polígono, a cápsula e uma caixa arredondada com topo e base planos aceitam. O tamanho da forma continua sendo o do corpo; o arredondamento passa para fora dele.
 
 ### Transformando um grupo de união em buraco
 

@@ -38,7 +38,7 @@ Un grupo se maneja como cualquier forma: puedes moverlo, girarlo, darle color o 
 
 ### Un pie redondeado que se queda con la forma
 
-Cuando un tetón se apoya en una placa, la herramienta de aristas puede redondear la arista entre ambos una vez agrupados, pero ese redondeo pertenece al grupo y desaparece al desagrupar. Dale en su lugar al propio tetón un {{ui:prop.flareBottom}}: su pie se abre entonces en una curva cóncava hacia la cara en la que se apoya, y se queda con el tetón al agrupar, desagrupar, copiar o cambiar el tamaño. {{ui:prop.flareTop}} hace lo mismo arriba; en un agujero cuya parte superior está a ras de una cara, redondea el borde del agujero. Con {{ui:prop.flareStyle}} ambos pasan a ser un chaflán de 45°. Lo admiten la caja, el cilindro, la elipse, el polígono, la ranura y una caja redondeada con tapa y base planas. El tamaño de la forma sigue siendo el de su cuerpo; el redondeo sobresale de él.
+Cuando un tetón se apoya en una placa, la herramienta de aristas puede redondear la arista entre ambos una vez agrupados, pero ese redondeo pertenece al grupo y desaparece al desagrupar. Dale en su lugar al propio tetón un {{ui:prop.flareBottom}}: su pie se abre entonces en una curva cóncava hacia la cara en la que se apoya, y se queda con el tetón al agrupar, desagrupar, copiar o cambiar el tamaño. {{ui:prop.flareTop}} hace lo mismo arriba; en un agujero cuya parte superior está a ras de una cara, redondea el borde del agujero. Con {{ui:prop.flareStyle}} ambos pasan a ser un chaflán de 45°. Lo admiten la caja, el cilindro, la elipse, el polígono, la cápsula y una caja redondeada con tapa y base planas. El tamaño de la forma sigue siendo el de su cuerpo; el redondeo sobresale de él.
 
 ### Convertir un grupo en orificio
 

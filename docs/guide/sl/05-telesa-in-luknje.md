@@ -38,7 +38,7 @@ Skupino smeš obravnavati naprej kot obliko: premikati, vrteti, barvati, spet zd
 
 ### Zaobljeno vznožje, ki ostane pri obliki
 
-Kadar na plošči stoji čep, lahko orodje za robove po združitvi zaobli rob med njima, vendar to zaobljenje pripada skupini in izgine, ko skupino razdružite. Namesto tega dajte samemu čepu {{ui:prop.flareBottom}}: njegovo vznožje se nato v vbočenem loku izteče v ploskev, na kateri stoji, in ostane pri čepu, ko združite, razdružite, kopirate ali spremenite velikost. {{ui:prop.flareTop}} naredi enako zgoraj; pri luknji, katere vrh je poravnan s ploskvijo, zaobli rob luknje. Z {{ui:prop.flareStyle}} postaneta obe posnetje pod 45°. Imajo ga kvader, valj, elipsa, mnogokotnik, utor in zaobljen kvader z ravnim vrhom in dnom. Velikost oblike ostane velikost njenega telesa; zaobljenje sega čez.
+Kadar na plošči stoji čep, lahko orodje za robove po združitvi zaobli rob med njima, vendar to zaobljenje pripada skupini in izgine, ko skupino razdružite. Namesto tega dajte samemu čepu {{ui:prop.flareBottom}}: njegovo vznožje se nato v vbočenem loku izteče v ploskev, na kateri stoji, in ostane pri čepu, ko združite, razdružite, kopirate ali spremenite velikost. {{ui:prop.flareTop}} naredi enako zgoraj; pri luknji, katere vrh je poravnan s ploskvijo, zaobli rob luknje. Z {{ui:prop.flareStyle}} postaneta obe posnetje pod 45°. Imajo ga kvader, valj, elipsa, mnogokotnik, kapsula in zaobljen kvader z ravnim vrhom in dnom. Velikost oblike ostane velikost njenega telesa; zaobljenje sega čez.
 
 ### Skupino spremeniti v luknjo
 

@@ -38,7 +38,7 @@ Z grupą możesz postępować jak z kształtem: przesuwać, obracać, kolorować
 
 ### Zaokrąglona podstawa, która zostaje przy kształcie
 
-Gdy kołek stoi na płycie, narzędzie krawędzi może po zgrupowaniu zaokrąglić krawędź między nimi, ale to zaokrąglenie należy do grupy i znika po rozgrupowaniu. Zamiast tego nadaj samemu kołkowi {{ui:prop.flareBottom}}: jego podstawa przechodzi wtedy wklęsłym łukiem w ścianę, na której stoi, i zostaje przy kołku, gdy grupujesz, rozgrupowujesz, kopiujesz lub zmieniasz rozmiar. {{ui:prop.flareTop}} robi to samo u góry; przy otworze, którego góra jest równo z powierzchnią, zaokrągla krawędź otworu. Z {{ui:prop.flareStyle}} oba stają się fazą 45°. Mają je prostopadłościan, walec, elipsa, wielokąt, otwór podłużny i zaokrąglony prostopadłościan z płaską górą i spodem. Rozmiar kształtu pozostaje rozmiarem jego bryły; zaokrąglenie wystaje poza nią.
+Gdy kołek stoi na płycie, narzędzie krawędzi może po zgrupowaniu zaokrąglić krawędź między nimi, ale to zaokrąglenie należy do grupy i znika po rozgrupowaniu. Zamiast tego nadaj samemu kołkowi {{ui:prop.flareBottom}}: jego podstawa przechodzi wtedy wklęsłym łukiem w ścianę, na której stoi, i zostaje przy kołku, gdy grupujesz, rozgrupowujesz, kopiujesz lub zmieniasz rozmiar. {{ui:prop.flareTop}} robi to samo u góry; przy otworze, którego góra jest równo z powierzchnią, zaokrągla krawędź otworu. Z {{ui:prop.flareStyle}} oba stają się fazą 45°. Mają je prostopadłościan, walec, elipsa, wielokąt, kapsuła i zaokrąglony prostopadłościan z płaską górą i spodem. Rozmiar kształtu pozostaje rozmiarem jego bryły; zaokrąglenie wystaje poza nią.
 
 ### Grupa jako otwór
 

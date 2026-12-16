@@ -38,7 +38,7 @@ Du kan behandle en gruppe som en vanlig form: flytte, rotere, fargelegge og grup
 
 ### En avrundet fot som blir på formen
 
-Når en tapp står på en plate, kan kantverktøyet runde kanten mellom dem når de er gruppert, men den avrundingen hører til gruppen og forsvinner når du løser den opp. Gi heller selve tappen en {{ui:prop.flareBottom}}: foten løper da ut i en hulkil i flaten den står på, og den blir på tappen når du grupperer, løser opp, kopierer eller endrer størrelse. {{ui:prop.flareTop}} gjør det samme oppe; på et hull der toppen ligger i flukt med en flate, runder den kanten av hullet. Med {{ui:prop.flareStyle}} blir begge en fas på 45°. Boksen, sylinderen, ellipsen, mangekanten, sporhullet og en avrundet boks med flat topp og bunn har den. Formens størrelse forblir kroppens; avrundingen når utenfor den.
+Når en tapp står på en plate, kan kantverktøyet runde kanten mellom dem når de er gruppert, men den avrundingen hører til gruppen og forsvinner når du løser den opp. Gi heller selve tappen en {{ui:prop.flareBottom}}: foten løper da ut i en hulkil i flaten den står på, og den blir på tappen når du grupperer, løser opp, kopierer eller endrer størrelse. {{ui:prop.flareTop}} gjør det samme oppe; på et hull der toppen ligger i flukt med en flate, runder den kanten av hullet. Med {{ui:prop.flareStyle}} blir begge en fas på 45°. Boksen, sylinderen, ellipsen, polygonet, kapselen og en avrundet boks med flat topp og bunn har den. Formens størrelse forblir kroppens; avrundingen når utenfor den.
 
 ### Gjøre en gruppe til et hull
 
