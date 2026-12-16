@@ -140,6 +140,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
+- **Whole-project check, fifth pass, part 33 (lids, Gridfinity, wall systems):** A slide-in lid is no longer refused on a box with a flange outside whose edge lies in line with the edge of the opening.
 - **Whole-project check, fifth pass, part 28 (lids and molds):** In a core mold whose sleeve comes in two halves, the seam's cones no longer stick out above and below a low sleeve. A lid with screws in two corners only has them along the long side on a turned box too, as with magnets. Two or four finger notches stay as chosen when a hinge is still set from another kind of lid.
 - **Whole-project check, fifth pass, part 30 (random editing, undone, redone and saved):** Splitting a group whose hole is a group itself, or carries a fillet, no longer gives both halves parts with the same ids.
 - **Whole-project check, fifth pass, part 31 (the English guide against the code):** 25 statements in chapters 3, 4, 6, 9 and 12 corrected in all 27 languages, among them the pattern of up to 3,000 holes, closed hollowing of a cone, the barrel bolt of a lid, the bore of a hinge without a pin, and what Undo takes back after a baseplate is split onto plates of its own.
