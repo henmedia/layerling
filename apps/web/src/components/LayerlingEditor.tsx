@@ -163,6 +163,7 @@ import { CLEARANCE_THRESHOLD_LIMITS, clearanceMeshShape, clearanceSourceShapes, 
 import type { LayerCheckSettings, LayerCheckToolState, LayerViewState } from "./workplane/LayerCheckPanel";
 import type { LayerView } from "./workplane/LayerViewOverlay";
 import { readLayerCheckSettings, writeLayerCheckSettings } from "@/lib/layerCheckSettings";
+import { normalizeLayerCheckOptions } from "@/lib/layerCheck";
 import { filterFindings, stepFinding, type Finding, type FindingKind } from "@/lib/findings";
 import { findingLine, findingRemedy } from "./workplane/findingText";
 import { printCheckOverhangs, type PrintCheckOverhangs } from "@/lib/printCheckOverhangs";
@@ -11616,6 +11617,9 @@ export function LayerlingEditor({
       return;
     }
     const { axis, bend, joints, clearance, swing, autoSize, size, evenLinks, start, end } = flexiTool;
+    const extent = flexiExtent(targets);
+    const length = axis === "x" ? extent.x : axis === "z" ? extent.z : Math.max(extent.x, extent.z);
+    const endMax = Math.max(1, Math.floor(length / 2));
     setFlexiTool((current) => current ? { ...current, busy: true, error: null } : current);
     const run = flexiApplyRunRef.current;
     const stillWanted = () => flexiApplyRunRef.current === run;
@@ -11626,8 +11630,8 @@ export function LayerlingEditor({
       clearance,
       swing,
       size: autoSize ? undefined : size,
-      start: evenLinks ? undefined : start,
-      end: evenLinks ? undefined : end,
+      start: evenLinks ? undefined : Math.min(start, endMax),
+      end: evenLinks ? undefined : Math.min(end, endMax),
     }, targets, stillWanted).then((result) => {
       if (!stillWanted()) return;
       if (result.ok) setFlexiTool(null);
@@ -11639,7 +11643,7 @@ export function LayerlingEditor({
       setNotice(message, true);
       setFlexiTool((current) => current ? { ...current, busy: false, error: message } : current);
     });
-  }, [flexiTool, makeFlexi]);
+  }, [flexiExtent, flexiTool, makeFlexi]);
   const flexiToolOpen = Boolean(flexiTool);
   useEffect(() => {
     if (!flexiToolOpen) flexiApplyRunRef.current += 1;
@@ -11647,8 +11651,9 @@ export function LayerlingEditor({
 
   // The panel belongs to the bodies it was opened for; another selection closes it.
   useEffect(() => {
-    setFlexiTool((current) => current && !current.busy && (!(selectedIds.length === current.targetIds.length && current.targetIds.every((id) => selectedIds.includes(id))) || toolTargetsGone(current.targetIds, shapes, true)) ? null : current);
-  }, [flexiTool?.busy, selectedIds, shapes]);
+    const eligible = selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden);
+    setFlexiTool((current) => current && !current.busy && (!(eligible.length === current.targetIds.length && current.targetIds.every((id) => eligible.some((shape) => shape.id === id))) || toolTargetsGone(current.targetIds, shapes, true)) ? null : current);
+  }, [flexiTool?.busy, selectedShapes, shapes]);
 
   /**
    * The mesh lid built again as an exact body (#1154), so its edges round like any other: for one body the CAD kernel
@@ -15093,7 +15098,15 @@ export function LayerlingEditor({
     holePatternPickRunRef.current += 1;
     // The cable channel's end picks take the same face clicks: it gives way (Antigravity round 34).
     setCableTool(null);
-    setHolePatternTool({ sourceId: source.id, step: "pick", face: null, settings: holePatternSettingsRef.current, busy: false });
+    let initialSettings = holePatternSettingsRef.current;
+    if (initialSettings.form === "custom" && !holePatternCustomShape(shapesRef.current, source.id, initialSettings.customId)) {
+      const fallback = holePatternCustomChoices(shapesRef.current, source.id).at(-1) ?? null;
+      if (fallback) {
+        initialSettings = normalizeHolePattern({ ...initialSettings, ...holePatternCustomFootprint(fallback) });
+        holePatternSettingsRef.current = initialSettings;
+      }
+    }
+    setHolePatternTool({ sourceId: source.id, step: "pick", face: null, settings: initialSettings, busy: false });
     setNotice(t("status.holePatternStart"));
   }, [refuseLockedSelection, deleteFaceTool, edgeModifier, holePatternTool, selectedShapes, shellTool, simplifyToolId, splitSession, stopCruise, refuseBodyLockedSelection]);
 
@@ -15188,12 +15201,12 @@ export function LayerlingEditor({
     const netMesh = meshForShape(upper);
     const netPositions = netMesh.faces.flatMap((face) => face.flatMap((index) => netMesh.vertices[index]));
     const cut = clearanceMeshShape(createLocalId("top-layer-cut"), layerName, plan.topLayer.color, netPositions);
-    if (!cut) return { ...inner, group: null };
+    if (!cut) return { ...inner, group: null, failureNotice: t("status.intersectionEmpty") };
     const below = await buildGroupedShapeOffThread([source, withHoleMode(cut, true)], limit, geometryAbortRef.current?.signal);
     if (!below.group) return below;
     const lower = canonicalizeShape({ ...below.group, name: source.name, color: source.color, groupOperation: "group" });
     const bundle = groupedShape([lower, upper]);
-    if (!bundle) return { ...inner, group: null };
+    if (!bundle) return { ...inner, group: null, failureNotice: t("status.intersectionEmpty") };
     return { ...inner, group: canonicalizeShape({ ...bundle, name: source.name, groupOperation: "bundle" }) };
   }, []);
 
@@ -16829,6 +16842,17 @@ export function LayerlingEditor({
    */
   const runPrintCheck = useCallback(async (settings: PrintCheckSettings, scopeIds: readonly string[] | null) => {
     const source = scopeIds ? shapesRef.current.filter((shape) => scopeIds.includes(shape.id)) : shapesRef.current;
+    if (!clearanceSourceShapes(source).length) {
+      printCheckAbortRef.current?.abort();
+      printCheckAbortRef.current = null;
+      setPrintCheckTool(null);
+      if (printCheckOverhangsRef.current?.close(overhangsVisibleRef.current)) {
+        setOverhangsVisible(false);
+        overhangsVisibleRef.current = false;
+      }
+      setNotice(t("printCheck.nothing"));
+      return;
+    }
     printCheckAbortRef.current?.abort();
     const controller = new AbortController();
     printCheckAbortRef.current = controller;
@@ -16932,6 +16956,13 @@ export function LayerlingEditor({
   }, [layerCheckTool?.checked, layerCheckTool?.scopeIds, shapes]);
   const runLayerCheck = useCallback(async (settings: LayerCheckSettings, scopeIds: readonly string[] | null) => {
     const source = scopeIds ? shapesRef.current.filter((shape) => scopeIds.includes(shape.id)) : shapesRef.current;
+    if (!clearanceSourceShapes(source).length) {
+      layerCheckAbortRef.current?.abort();
+      layerCheckAbortRef.current = null;
+      setLayerCheckTool(null);
+      setNotice(t("layerCheck.nothing"));
+      return;
+    }
     layerCheckAbortRef.current?.abort();
     const controller = new AbortController();
     layerCheckAbortRef.current = controller;
@@ -16995,7 +17026,10 @@ export function LayerlingEditor({
   }, [closeClearanceCheck, closeLayerCheck, closePrintCheck, layerCheckTool, otherToolPanelOpen, runLayerCheck, selectedIds, selectedShapes, shapes]);
   const changeLayerCheckSettings = useCallback((patch: Partial<LayerCheckSettings>) => {
     if (!layerCheckTool) return;
-    const settings = { ...layerCheckTool.settings, ...patch };
+    const raw = { ...layerCheckTool.settings, ...patch };
+    if (patch.overhangProblem !== undefined && patch.overhangHint === undefined && raw.overhangProblem < raw.overhangHint) raw.overhangHint = raw.overhangProblem;
+    if (patch.overhangHint !== undefined && patch.overhangProblem === undefined && raw.overhangHint > raw.overhangProblem) raw.overhangProblem = raw.overhangHint;
+    const { buildVolume: _volume, plateCenters: _plates, ...settings } = normalizeLayerCheckOptions(raw);
     writeLayerCheckSettings(settings);
     void runLayerCheck(settings, layerCheckTool.scopeIds);
   }, [layerCheckTool, runLayerCheck]);
@@ -17417,8 +17451,9 @@ export function LayerlingEditor({
   }, [cookieCutterToolOpen]);
   // The panel belongs to the bodies it was opened for; another selection closes it.
   useEffect(() => {
-    setCookieCutterTool((current) => current && !current.busy && (!(selectedIds.length === current.targetIds.length && current.targetIds.every((id) => selectedIds.includes(id))) || toolTargetsGone(current.targetIds, shapes, true)) ? null : current);
-  }, [cookieCutterTool?.busy, selectedIds, shapes]);
+    const eligible = selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden);
+    setCookieCutterTool((current) => current && !current.busy && (!(eligible.length === current.targetIds.length && current.targetIds.every((id) => eligible.some((shape) => shape.id === id))) || toolTargetsGone(current.targetIds, shapes, true)) ? null : current);
+  }, [cookieCutterTool?.busy, selectedShapes, shapes]);
 
   // Each step answers with what happened, so the buttons can show it and MCP can pass it on.
   const refuseOpenGroupStep = useCallback((message: string): OpenGroupOutcome => {
@@ -29223,6 +29258,7 @@ export function LayerlingEditor({
           busy={holePatternTool.busy}
           onChange={changeHolePatternSettings}
           onRepick={() => {
+            if (holePatternTool.busy) return;
             holePatternPickRunRef.current += 1;
             setHolePatternTool({ ...holePatternTool, step: "pick", face: null });
             setNotice(t("status.holePatternStart"));
@@ -29363,11 +29399,15 @@ export function LayerlingEditor({
             error={flexiTool.error}
             onChange={(patch) => setFlexiTool((current) => {
               if (!current) return current;
+              const nextAxis = patch.axis ?? current.axis;
+              const nextLength = nextAxis === "x" ? extent.x : nextAxis === "z" ? extent.z : Math.max(extent.x, extent.z);
+              const endMax = Math.max(1, Math.floor(nextLength / 2));
               // Another way of bending suggests its own joints and angle.
               const turned = patch.bend && patch.bend !== current.bend
-                ? { joints: patch.bend === "fold" ? automaticFoldJoints(length) : automaticFlexiJoints(length, flexiTool.axis === "x" ? extent.z : flexiTool.axis === "z" ? extent.x : Math.min(extent.x, extent.z)), swing: patch.bend === "fold" ? DEFAULT_FLEXI_FOLD : FLEXI_DEFAULTS.swing }
+                ? { joints: patch.bend === "fold" ? automaticFoldJoints(nextLength) : automaticFlexiJoints(nextLength, nextAxis === "x" ? extent.z : nextAxis === "z" ? extent.x : Math.min(extent.x, extent.z)), swing: patch.bend === "fold" ? DEFAULT_FLEXI_FOLD : FLEXI_DEFAULTS.swing }
                 : {};
-              return { ...current, ...turned, ...patch, error: null };
+              const next = { ...current, ...turned, ...patch, error: null };
+              return { ...next, start: Math.min(next.start, endMax), end: Math.min(next.end, endMax) };
             })}
             onApply={applyFlexiTool}
             onCancel={() => setFlexiTool(null)}
