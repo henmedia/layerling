@@ -188,6 +188,12 @@ function metadataOf(element: Element, key: string) {
   return entry?.getAttribute("value") ?? undefined;
 }
 
+function requiredAttrNumber(el: Element, name: string) {
+  const raw = el.getAttribute(name);
+  if (raw === null || !raw.trim()) return Number.NaN;
+  return Number(raw);
+}
+
 function extruderOf(element: Element) {
   const value = Number(metadataOf(element, "extruder"));
   return Number.isInteger(value) && value > 0 ? value : 0;
@@ -246,8 +252,8 @@ function readSlicerFilaments(files: Record<string, Uint8Array>): SlicerFilaments
         const name = metadataOf(object, "name");
         if (name) result.objectNames.set(id, name);
         const volumes = [...object.children].filter((child) => localName(child) === "volume").map((volume) => ({
-          first: Number(volume.getAttribute("firstid")),
-          last: Number(volume.getAttribute("lastid")),
+          first: requiredAttrNumber(volume, "firstid"),
+          last: requiredAttrNumber(volume, "lastid"),
           extruder: extruderOf(volume),
           skip: prusaVolumeSkipped(volume),
         })).filter((volume) => Number.isInteger(volume.first) && Number.isInteger(volume.last));
@@ -399,9 +405,9 @@ function extractObjectMesh(
   for (let i = 0; i < vertexCount; i++) {
     const el = vertexEls[i];
     // In millimetres before the transform, whose offset is in millimetres too.
-    const x = Number(el.getAttribute("x")) * unitScale;
-    const y = Number(el.getAttribute("y")) * unitScale;
-    const z = Number(el.getAttribute("z")) * unitScale;
+    const x = requiredAttrNumber(el, "x") * unitScale;
+    const y = requiredAttrNumber(el, "y") * unitScale;
+    const z = requiredAttrNumber(el, "z") * unitScale;
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
       throw new Error("3MF contains a non-finite vertex");
     }
@@ -461,9 +467,9 @@ function extractObjectMesh(
   }
   for (let i = 0; i < triangleEls.length; i++) {
     const el = triangleEls[i];
-    const v1 = Number(el.getAttribute("v1"));
-    const second = Number(el.getAttribute("v2"));
-    const third = Number(el.getAttribute("v3"));
+    const v1 = requiredAttrNumber(el, "v1");
+    const second = requiredAttrNumber(el, "v2");
+    const third = requiredAttrNumber(el, "v3");
     const v2 = mirrored ? third : second;
     const v3 = mirrored ? second : third;
     // A corner that is no whole number (a word, a fraction) names no vertex either.
