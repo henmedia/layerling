@@ -372,6 +372,12 @@ Mai mult: [Privire înapoi: vederea istoricului](chapter:select-and-arrange#look
 
 Mai mult: [Plasarea și ajustarea formelor](chapter:shapes#adding-a-shape)
 
+### De ce liniile schiței mele sunt subțiri și întrerupte și de ce nu rezultă din ele niciun corp?
+
+{{ui:sketch.construction}} este activat în grupul {{ui:sketch.group.draw}}: liniile noi sunt atunci linii de construcție, desenate subțiri și întrerupte, și nu fac niciodată parte din corp. Dezactivați-l din butonul său sau cu [[6]] (cât timp nu desenați o linie). O linie deja desenată redevine normală dacă faceți clic pe ea și alegeți {{ui:sketch.makeSolid}}; pentru mai multe linii, trageți mai întâi un cadru în jurul lor cu {{ui:sketch.select}}. Apoi închideți conturul și faceți clic pe {{ui:sketch.finishSketch}}.
+
+Mai mult: [Linii de construcție](chapter:sketches#construction-lines)
+
 ### Cât de înalt este un corp dintr-o schiță și cum schimb asta?
 
 Nu există un pas separat pentru ridicarea conturului. {{ui:sketch.extrude}} spune doar în ce se transformă conturul, iar {{ui:sketch.finishSketch}} construiește apoi corpul cu înălțimea de 10 mm. Selectează-l și schimbă {{ui:prop.height}} în proprietățile lui, ca la orice altă formă.

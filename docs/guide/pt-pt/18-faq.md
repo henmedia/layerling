@@ -372,6 +372,12 @@ Mais informações: [Olhar para trás: a vista do histórico](chapter:select-and
 
 Mais informações: [Formas](chapter:shapes#adding-a-shape)
 
+### Porque é que as linhas do meu esboço ficam finas e tracejadas, e porque não sai delas nenhum corpo?
+
+{{ui:sketch.construction}} está ativado no grupo {{ui:sketch.group.draw}}: as linhas novas são então linhas de construção, desenhadas finas e tracejadas, e nunca fazem parte do corpo. Desative no botão ou com [[6]] (enquanto não estiver a desenhar uma linha). Uma linha já desenhada volta a ser normal quando clica nela e escolhe {{ui:sketch.makeSolid}}; para várias linhas, arraste primeiro uma moldura à volta delas com {{ui:sketch.select}}. Depois feche o contorno e clique em {{ui:sketch.finishSketch}}.
+
+Mais informações: [Linhas de construção](chapter:sketches#construction-lines)
+
 ### Que altura tem um corpo feito a partir de um esboço, e como a altero?
 
 Não há um passo à parte para puxar o contorno para cima. {{ui:sketch.extrude}} define apenas em que se transforma o contorno, e {{ui:sketch.finishSketch}} cria então o corpo com 10 mm de altura. Selecione-o e altere {{ui:prop.height}} nas propriedades, como em qualquer outra forma.

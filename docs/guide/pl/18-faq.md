@@ -372,6 +372,12 @@ Więcej: [Spojrzenie wstecz: widok historii](chapter:select-and-arrange#spojrzen
 
 Więcej: [Umieszczanie i dopasowywanie kształtów](chapter:shapes#dodawanie-ksztaltu)
 
+### Dlaczego linie w moim szkicu są cienkie i przerywane i dlaczego nie powstaje z nich bryła?
+
+W grupie {{ui:sketch.group.draw}} włączone jest {{ui:sketch.construction}}: nowe linie są wtedy liniami konstrukcyjnymi, rysowanymi cienko i przerywaną kreską, i nigdy nie należą do bryły. Wyłącz to przyciskiem lub klawiszem [[6]] (gdy nie rysujesz akurat linii). Narysowana już linia znów będzie zwykła, gdy ją klikniesz i wybierzesz {{ui:sketch.makeSolid}}; dla kilku linii najpierw obrysuj je ramką narzędziem {{ui:sketch.select}}. Potem zamknij kontur i kliknij {{ui:sketch.finishSketch}}.
+
+Więcej: [Linie konstrukcyjne](chapter:sketches#linie-konstrukcyjne)
+
 ### Jak wysoka jest bryła ze szkicu i jak to zmienić?
 
 Nie ma osobnego kroku wyciągania konturu w górę. {{ui:sketch.extrude}} określa tylko, czym stanie się kontur, a {{ui:sketch.finishSketch}} buduje potem bryłę o wysokości 10 mm. Zaznacz ją i zmień {{ui:prop.height}} we właściwościach, jak przy każdym innym kształcie.

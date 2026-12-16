@@ -372,6 +372,12 @@ Työkalu {{ui:editor.tool.align}} keskittää muodon sitä ympäröivän suoraku
 
 Lisätietoja: [Muotojen asettaminen ja säätäminen](chapter:shapes#adding-a-shape)
 
+### Miksi luonnoksen viivat ovat ohuita katkoviivoja, eikä niistä synny kappaletta?
+
+{{ui:sketch.construction}} on päällä ryhmässä {{ui:sketch.group.draw}}: uudet viivat ovat silloin apuviivoja, jotka piirretään ohuina katkoviivoina eivätkä koskaan kuulu kappaleeseen. Kytke se pois sen painikkeella tai näppäimellä [[6]] (kun viivaa ei olla piirtämässä). Jo piirretty viiva muuttuu tavalliseksi, kun napsautat sitä ja valitset {{ui:sketch.makeSolid}}; useaa viivaa varten vedä ensin kehys niiden ympärille työkalulla {{ui:sketch.select}}. Sulje sitten ääriviiva ja napsauta {{ui:sketch.finishSketch}}.
+
+Lisätietoja: [Apuviivat](chapter:sketches#construction-lines)
+
 ### Kuinka korkea luonnoksesta tehty kappale on, ja miten muutan sitä?
 
 Ääriviivan nostamiseen ylös ei ole erillistä vaihetta. Valinta {{ui:sketch.extrude}} kertoo vain, mitä ääriviivasta tulee, ja {{ui:sketch.finishSketch}} rakentaa kappaleesta 10 mm korkean. Valitse kappale ja muuta sen ominaisuuksissa kenttää {{ui:prop.height}}, aivan kuten millä tahansa muulla muodolla.

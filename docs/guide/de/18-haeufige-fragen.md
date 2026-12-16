@@ -372,6 +372,12 @@ Mehr dazu: [Zurückschauen: die Verlaufsansicht](chapter:auswaehlen-und-anordnen
 
 Mehr dazu: [Formen setzen und einstellen](chapter:formen#eine-form-hinzufuegen)
 
+### Warum sind meine Skizzenlinien dünn und gestrichelt, und warum entsteht daraus kein Körper?
+
+In der Gruppe {{ui:sketch.group.draw}} ist {{ui:sketch.construction}} eingeschaltet: Neue Linien sind dann Hilfslinien. Sie werden dünn und gestrichelt gezeichnet und gehören nie zum Körper. Schalte das mit dem Knopf oder mit [[6]] wieder aus (solange keine Linie gezeichnet wird). Eine schon gezeichnete Linie wird wieder normal, wenn du sie anklickst und {{ui:sketch.makeSolid}} wählst; für mehrere Linien ziehst du vorher mit {{ui:sketch.select}} einen Rahmen darum. Schließe dann den Umriss und klicke auf {{ui:sketch.finishSketch}}.
+
+Mehr dazu: [Hilfslinien](chapter:skizzen#hilfslinien)
+
 ### Wie hoch wird ein Körper aus einer Skizze, und wie ändere ich das?
 
 Einen eigenen Schritt zum Hochziehen gibt es nicht. {{ui:sketch.extrude}} legt nur fest, was aus dem Umriss wird, und {{ui:sketch.finishSketch}} baut den Körper dann 10 mm hoch. Wähle ihn aus und ändere in seinen Eigenschaften {{ui:prop.height}}, wie bei jeder anderen Form.

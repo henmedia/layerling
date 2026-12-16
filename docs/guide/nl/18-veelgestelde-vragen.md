@@ -372,6 +372,12 @@ Meer: [Terugkijken: de geschiedenisweergave](chapter:selecteren-en-schikken#teru
 
 Meer: [Vormen plaatsen en aanpassen](chapter:vormen#een-vorm-toevoegen)
 
+### Waarom zijn mijn schetslijnen dun en gestreept, en waarom ontstaat er geen lichaam uit?
+
+In de groep {{ui:sketch.group.draw}} staat {{ui:sketch.construction}} aan: nieuwe lijnen zijn dan hulplijnen. Ze worden dun en gestreept getekend en horen nooit bij het lichaam. Zet het uit met de knop of met [[6]] (zolang er geen lijn wordt getekend). Een al getekende lijn wordt weer gewoon als je erop klikt en {{ui:sketch.makeSolid}} kiest; bij meerdere lijnen trek je er eerst met {{ui:sketch.select}} een kader omheen. Sluit daarna de omtrek en klik op {{ui:sketch.finishSketch}}.
+
+Meer: [Hulplijnen](chapter:schetsen#hulplijnen)
+
 ### Hoe hoog wordt een lichaam uit een schets, en hoe verander ik dat?
 
 Er is geen aparte stap om de omtrek omhoog te trekken. {{ui:sketch.extrude}} bepaalt alleen wat er van de omtrek wordt, en {{ui:sketch.finishSketch}} bouwt het lichaam daarna 10 mm hoog. Selecteer het en pas bij de eigenschappen {{ui:prop.height}} aan, zoals bij elke andere vorm.
