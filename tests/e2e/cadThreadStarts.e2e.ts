@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import manifoldModule from "manifold-3d";
 import type { WorkplaneShape } from "@/types/layerling";
 import { cadModifierThreadForShape, cadProfileExpectation } from "@/lib/cadProfileExtrusion";
 import { cadProfileSolidMismatch } from "@/lib/cadProfileSolid";
@@ -99,5 +100,28 @@ describe("a thread of several starts", () => {
     // 12 mm of rod at pitch 2: six teeth, each entered and left once.
     expect(changes).toBeGreaterThanOrEqual(11);
     expect(changes).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("a steep rod and its nut (Discussion #2770)", () => {
+  it.each(["right", "left"] as const)("turn through each other without touching, %s hand", async (threadHand) => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    const solid = (shape: WorkplaneShape) => {
+      const mesh = displayMesh(shape);
+      const vertProperties = new Float32Array(mesh.faces.flat().flatMap((index) => mesh.vertices[index]));
+      const joined = new runtime.Mesh({ numProp: 3, vertProperties, triVerts: Uint32Array.from({ length: vertProperties.length / 3 }, (_, i) => i) });
+      joined.merge();
+      return new runtime.Manifold(joined);
+    };
+    const rod = solid(thread({ ...STEEP, threadHand }));
+    const nut = solid(thread({ ...STEEP, threadHand, threadRole: "nut", height: 12, threadClearance: 0.4, elevation: 23.25 }));
+    const sign = threadHand === "right" ? 1 : -1;
+    for (const angle of [0, 3, 7, 25, 61]) {
+      const turned = rod.rotate([0, angle, 0]).translate([0, (sign * angle * 31) / 360, 0]);
+      expect(turned.intersect(nut).volume()).toBeLessThan(1e-3);
+    }
+    // Without the climb that belongs to the turn they do collide, so the check sees the flanks.
+    expect(rod.rotate([0, 25, 0]).intersect(nut).volume()).toBeGreaterThan(1);
   });
 });

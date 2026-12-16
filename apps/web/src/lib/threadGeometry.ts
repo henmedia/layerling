@@ -2053,7 +2053,12 @@ function threadWall(
     const here = columns[column];
     const next = columns[column + 1];
     for (let row = 0; row < here.length - 1; row += 1) {
-      if (inward) quad(builder, here[row], next[row], next[row + 1], here[row + 1]);
+      // A left-hand thread is the mirror of a right-hand one, so its facets are split along the other diagonal: along
+      // the same one they stood out of a steep flank and a printed pair had less play (Discussion #2770).
+      if (handSign > 0) {
+        if (inward) quad(builder, next[row], next[row + 1], here[row + 1], here[row]);
+        else quad(builder, here[row + 1], next[row + 1], next[row], here[row]);
+      } else if (inward) quad(builder, here[row], next[row], next[row + 1], here[row + 1]);
       else quad(builder, here[row], here[row + 1], next[row + 1], next[row]);
     }
   }
