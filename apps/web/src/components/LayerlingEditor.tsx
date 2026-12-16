@@ -16293,7 +16293,12 @@ export function LayerlingEditor({
         replacements.set(shape.id, canonicalizeShape({ ...result.group, id: shape.id, name: shape.name, color: shape.color, locked: shape.locked, groupOperation: "group", pinnedSizes: shape.pinnedSizes, pinnedSelections: shape.pinnedSelections }));
       }
       if (replacements.size === 0) return;
-      if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return;
+      if (
+        projectInfoRef.current.projectId !== sourceProjectId
+        || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint
+        || historyViewStateRef.current
+        || historyIndexRef.current !== historyRef.current.length - 1
+      ) return;
       commitShapes(
         shapesRef.current.map((shape) => (shape.kind === "honeycomb" ? replacements.get(shape.id) ?? shape : shape)),
         selectedIdsRef.current,
@@ -16322,7 +16327,12 @@ export function LayerlingEditor({
         if (recut) replacements.set(shape.id, recut);
       }
       if (replacements.size === 0) return;
-      if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return;
+      if (
+        projectInfoRef.current.projectId !== sourceProjectId
+        || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint
+        || historyViewStateRef.current
+        || historyIndexRef.current !== historyRef.current.length - 1
+      ) return;
       replacements.forEach((shape) => threadRecutRef.current.add(recutKey(shape)));
       commitShapes(shapesRef.current.map((shape) => replacements.get(shape.id) ?? shape), selectedIdsRef.current, undefined, undefined, true);
     })();
@@ -17716,7 +17726,12 @@ export function LayerlingEditor({
         if (result.shrunk > 0) shrunkName ||= displayShapeName(group);
         shrunkCount += result.shrunk;
       }
-      if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return;
+      if (
+        projectInfoRef.current.projectId !== sourceProjectId
+        || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint
+        || historyViewStateRef.current
+        || historyIndexRef.current !== historyRef.current.length - 1
+      ) return;
       // A group that could not be built again stays stretched, and the notice says why.
       const message = failure || mergeWarning || (shrunkCount > 0 ? t("status.groupPartsShrunk", { name: shrunkName, count: shrunkCount }) : "");
       if (replacements.size === 0) {
@@ -17821,7 +17836,13 @@ export function LayerlingEditor({
       await new Promise((resolve) => window.setTimeout(resolve, 0));
       try {
         const built = await Promise.all(changed.map(({ bin }) => gridfinitySwapLabelPlates(bin)));
-        if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint || historyViewStateRef.current || openGroupsRef.current.length) return null;
+        if (
+          projectInfoRef.current.projectId !== sourceProjectId
+          || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint
+          || historyViewStateRef.current
+          || openGroupsRef.current.length
+          || historyIndexRef.current !== historyRef.current.length - 1
+        ) return null;
         settle();
         let next = shapesRef.current;
         let locked: WorkplaneShape | undefined;
