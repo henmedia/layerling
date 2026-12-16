@@ -206,7 +206,7 @@ describe("Keep proportions at the limits and with special bodies (review of #275
     expect(shapeDepth(low)).toBeGreaterThanOrEqual(10 - 1e-6);
     expect(low.height / shapeWidth(low)).toBeCloseTo(1, 5);
     expect(bottomOf(low)).toBeCloseTo(bottomOf(tray), 5);
-    const pulley = made("pulley", { pulleyTeeth: 12, pulleyBeltWidth: 30 });
+    const pulley = made("pulley", { teeth: 12, pulleyBeltWidth: 30 });
     const [small] = heightDrag([pulley], 2)!;
     expect(small.height / shapeWidth(small)).toBeCloseTo(pulley.height / shapeWidth(pulley), 2);
   });
