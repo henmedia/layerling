@@ -228,7 +228,7 @@ import { CAD_MODIFIER_MAX_SHARP_ANGLE, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIE
 import { cadFaceWall, toggledFaces } from "@/lib/cadFaceWall";
 import { isThinFace, thinFacesWith } from "@/lib/cadThinFaces";
 import { createCadPreviewQueue } from "@/lib/cadPreviewQueue";
-import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, edgeTreatmentAppliedFrame, edgeTreatmentsToRelay, newerEdgeTreatmentsToRelay, restoreShapeBeforeEdgeTreatment, sketchRebuildDropsTreatments, tubeBeforeEdgeTreatments, wasGroupBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
+import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, edgeTreatmentAppliedFrame, edgeTreatmentsToRelay, laidTurned, newerEdgeTreatmentsToRelay, restoreShapeBeforeEdgeTreatment, sketchRebuildDropsTreatments, tubeBeforeEdgeTreatments, wasGroupBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { rebuiltInPoseOf, shapeInHollowingPose } from "@/lib/shellRebuildPose";
 import { hasGroupsInside, ungroupAllLevels, ungroupedParts } from "@/lib/ungroupAllLevels";
 import { describeHistoryStep, historyStepsAround } from "@/lib/historyStepDescription";
@@ -13204,6 +13204,20 @@ export function LayerlingEditor({
     return true;
   }, [appendHistoryEntry, pruneOpenGroupHistory, setOpenGroupHistoryFor, syncProjectShapes]);
 
+  /** A fillet or chamfer laid after the hollowing, on the body hollowed again. */
+  const relaidAfterShell = useCallback(async (body: WorkplaneShape, later: NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number], newSettings: boolean) => {
+    try {
+      return await relaidEdgeTreatment(body, later);
+    } catch (error) {
+      // Hollowed again with other settings (a collar, a floor, dividers), the edges of an old rounding may not be there any more:
+      // that rounding is left out, and the new settings still apply. After a resize it stays an error.
+      if (!newSettings) throw error;
+      setNotice(t("status.shellRoundingSkipped"));
+      return body;
+    }
+  }, [relaidEdgeTreatment]);
+
+  const rehollowedShapeRef = useRef<((stale: WorkplaneShape, watched: WorkplaneShape | null, replace?: Parameters<NonNullable<typeof rehollowRef.current>>[2]) => Promise<WorkplaneShape | null>) | null>(null);
   /**
    * A hollowed body that has been resized, hollowed again from its state before the hollowing, brought to its new size,
    * so its walls stay as thick as they were; fillets and chamfers laid after the hollowing go on again. `watched` is the
@@ -13215,6 +13229,16 @@ export function LayerlingEditor({
     // hollowed once more from its hollow walls fails with walls too thick).
     const entry = replace ? shellRebuildEntry(stale) : shellNeedingRebuild(stale);
     if (!entry) return replace ? null : stale;
+    // A fillet laid on the body turned since has that turn in its mesh, and the open sides, the floor and the dividers
+    // would go by the axes of today: a box tipped on its side, filleted and then resized was opened at its new top. So
+    // that fillet comes off first, the body is hollowed again as it stood under it, and the fillet goes on again.
+    const newest = edgeTreatmentsAfterShell(stale)?.at(-1);
+    if (newest && edgeTreatmentsAfterShell(stale)?.some(laidTurned)) {
+      const under = await rehollowedShapeRef.current?.(restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(stale, newest.appliedFrame), newest), watched, replace);
+      if (!under) return null;
+      const placed = canonicalizeShape(rebuiltInPoseOf(await relaidAfterShell(under, newest, replace !== undefined), stale, newest.appliedFrame));
+      return { ...placed, paint: stale.paint?.length && canPaintShape(placed) ? rebasePaintStrokes(stale.paint, stale, placed) : undefined };
+    }
     const { amount, openings, shellEdges } = replace ? { amount: replace.amount, openings: replace.openings, shellEdges: replace.edges } : entry.feature;
     // Measured from where the last fillet after the hollowing left the body, if there is one (forum, 621472).
     const reference = shellRebuildReference(stale, entry);
@@ -13231,22 +13255,14 @@ export function LayerlingEditor({
     // Fillets and chamfers laid after the hollowing go on again, on the same edges of the fresh walls.
     const after = edgeTreatmentsAfterShell(stale) ?? [];
     let rebuilt = await shellShape(before, amount, openings ?? "none", shellEdges ?? "round", watched, undefined, replace ? replace.extras : { stack: entry.feature.shellStack ?? 0, stackFoot: entry.feature.shellStackFoot ?? null, grid: normalizeShellGrid(entry.feature.shellGrid), dividers: normalizeShellDividers(entry.feature.shellDividers), shelf: entry.feature.shellShelf ? { width: entry.feature.shellShelf, height: entry.feature.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT, ...(entry.feature.shellShelfSlope ? { slope: true } : {}), ...(entry.feature.shellShelfCount ? { count: entry.feature.shellShelfCount, spacing: entry.feature.shellShelfSpacing } : {}) } : undefined, floor: entry.feature.shellFloor ?? null, outward: entry.feature.shellOutward === true });
-    for (const later of after) {
-      try {
-        rebuilt = await relaidEdgeTreatment(rebuilt, later);
-      } catch (error) {
-        // Hollowed again with other settings (a collar, a floor, dividers), the edges of an old rounding may not be there any more:
-        // that rounding is left out, and the new settings still apply. After a resize it stays an error.
-        if (!replace) throw error;
-        setNotice(t("status.shellRoundingSkipped"));
-      }
-    }
+    for (const later of after) rebuilt = await relaidAfterShell(rebuilt, later, replace !== undefined);
     const placed = canonicalizeShape(rebuiltInPoseOf(rebuilt, stale, reference.appliedFrame));
     // The paint the body has now, where it lies on it: the picture before the hollowing has only the paint of that time,
     // so a painted box that was resized lost every stroke when its walls were built again (Antigravity round 39).
     return { ...placed, paint: stale.paint?.length && canPaintShape(placed) ? rebasePaintStrokes(stale.paint, stale, placed) : undefined };
-  }, [relaidEdgeTreatment, shellShape]);
+  }, [relaidAfterShell, shellShape]);
 
+  rehollowedShapeRef.current = rehollowedShape;
   rehollowRef.current = rehollowedShape;
   const shellRebuildBusyRef = useRef(false);
   const shellRebuildFailedRef = useRef(new Set<string>());

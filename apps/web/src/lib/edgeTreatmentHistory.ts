@@ -190,7 +190,7 @@ function appliedFrameCarriedThroughLaterFeatures(history: readonly EdgeTreatment
 }
 
 /** Whether this entry was laid on a body that was turned at the time: the kernel baked the turn into the mesh (#2190). */
-function laidTurned(entry: EdgeTreatmentHistoryEntry) {
+export function laidTurned(entry: EdgeTreatmentHistoryEntry) {
   const frame = entry.appliedFrame;
   if (!frame) return false;
   return Math.abs(frame.rotation - (entry.before.rotation ?? 0)) > 1e-6
@@ -211,7 +211,8 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     for (let index = history.length - 1; index > entryIndex; index -= 1) {
       current = restoreShapeBeforeEdgeTreatment(current, history[index]);
     }
-    return restoreShapeBeforeEdgeTreatment(current, entry);
+    // `entry` may carry the last fillet's frame (`shellRebuildReference`), which these steps have just taken off again.
+    return restoreShapeBeforeEdgeTreatment(current, { ...entry, appliedFrame: history[entryIndex].appliedFrame });
   }
   const before = cloneWorkplaneShapeSnapshot(entry.before);
   const earlierHistory = entryIndex > 0
