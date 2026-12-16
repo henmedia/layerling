@@ -38,7 +38,7 @@ You can treat a group like a shape: move, rotate, colour, group again. {{ui:edit
 
 ### A rounded foot that stays with the shape
 
-Where a post stands on a plate, the edge tool can round the edge between them once they are grouped, but that rounding belongs to the group and is gone when you ungroup it. Give the post itself a {{ui:prop.flareBottom}} instead: its foot then runs out in a hollow curve into the face it stands on, and it stays with the post when you group, ungroup, copy or resize it. {{ui:prop.flareTop}} does the same at the top; on a hole whose top is flush with a face, it rounds the rim of the hole. With {{ui:prop.flareStyle}} both become a 45° chamfer. The box, cylinder, ellipse, polygon, slot and a rounded box with a flat top and bottom take it. The shape's size stays the size of its body; the flare reaches outside it.
+Where a post stands on a plate, the edge tool can round the edge between them once they are grouped, but that rounding belongs to the group and is gone when you ungroup it. Give the post itself a {{ui:prop.flareBottom}} instead: its foot then runs out in a hollow curve into the face it stands on, and it stays with the post when you group, ungroup, copy or resize it. {{ui:prop.flareTop}} does the same at the top; on a hole whose top is flush with a face, it rounds the rim of the hole. With {{ui:prop.flareStyle}} both become a 45° chamfer. The box, cylinder, ellipse, polygon, capsule and a rounded box with a flat top and bottom take it. The shape's size stays the size of its body; the flare reaches outside it.
 
 ### Making a group a hole
 

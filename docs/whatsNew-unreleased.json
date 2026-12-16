@@ -65,9 +65,9 @@
       "de": "Verrundung oder Fase am Fuß, die an der Form bleibt"
     },
     "body": {
-      "en": "Box, cylinder, ellipse, polygon, slot and Rounded box with flat ends have Foot flare and Top flare now, rounded or as a 45° chamfer. The flare runs out into the face the shape stands on and stays when you ungroup, copy or resize. On a flush hole it rounds or chamfers the rim.",
-      "da": "Kasse, cylinder, ellipse, polygon, langhul og Afrundet kasse med flade ender har nu en udkragning ved foden og i toppen, afrundet eller som 45°-fas. Den løber ud i fladen, formen står på, og bliver, når du ophæver gruppen, kopierer eller ændrer størrelsen. På et hul i plan med fladen afrunder eller afaser den kanten.",
-      "de": "Quader, Zylinder, Ellipse, Vieleck, Langloch und Abgerundeter Quader mit flachen Enden haben jetzt einen Fuß- und Kopfauslauf, rund oder als 45°-Fase. Der Auslauf läuft in die Fläche aus, auf der die Form steht, und bleibt beim Aufheben der Gruppe, beim Kopieren und beim Ändern der Größe. An einer bündigen Bohrung verrundet oder fast er den Rand."
+      "en": "Box, cylinder, ellipse, polygon, capsule and Rounded box with flat ends have Foot flare and Top flare now, rounded or as a 45° chamfer. The flare runs out into the face the shape stands on and stays when you ungroup, copy or resize. On a flush hole it rounds or chamfers the rim.",
+      "da": "Kasse, cylinder, ellipse, polygon, kapsel og Afrundet kasse med flade ender har nu en udkragning ved foden og i toppen, afrundet eller som 45°-fas. Den løber ud i fladen, formen står på, og bliver, når du ophæver gruppen, kopierer eller ændrer størrelsen. På et hul i plan med fladen afrunder eller afaser den kanten.",
+      "de": "Quader, Zylinder, Ellipse, Mehrkant, Kapsel und Abgerundeter Quader mit flachen Enden haben jetzt Fußrundung und Rundung oben, rund oder als 45°-Fase. Die Rundung läuft in die Fläche aus, auf der die Form steht, und bleibt beim Aufheben der Gruppe, beim Kopieren und beim Ändern der Größe. An einer bündigen Bohrung verrundet oder fast sie den Rand."
     },
     "guide": {
       "chapter": "solids"
@@ -181,7 +181,7 @@
     "body": {
       "en": "In the history list every step now has a tick. Tick several steps (Shift+click for a range, Ctrl+click for single ones) and Delete selected removes them together, after a question that says how much it frees. That is the finer way to make a heavy design lighter, between one bin per step and Delete history.",
       "da": "I historiklisten har hvert trin nu et afkrydsningsfelt. Afkryds flere trin (Shift+klik for et område, Ctrl+klik for enkelte trin), og \"Slet valgte\" sletter dem sammen, efter et spørgsmål, der siger, hvor meget det frigør. Det er den finere måde at gøre et tungt design lettere, mellem en papirkurv pr. trin og \"Slet historik\".",
-      "de": "In der Verlaufsliste hat jetzt jeder Schritt ein Kästchen. Hake mehrere Schritte an (Shift+Klick für einen Bereich, Strg+Klick für einzelne) und „Ausgewählte löschen“ entfernt sie gemeinsam, nach einer Rückfrage, die sagt, wie viel Platz das bringt. So wird ein schwerer Entwurf feiner leichter, zwischen einem Papierkorb je Schritt und „Verlauf löschen“."
+      "de": "In der Verlaufsliste hat jetzt jeder Schritt ein Kästchen. Hake mehrere Schritte an (Umschalt+Klick für einen Bereich, Strg+Klick für einzelne) und „Ausgewählte löschen“ entfernt sie gemeinsam, nach einer Rückfrage, die sagt, wie viel Platz das bringt. So wird ein schwerer Entwurf feiner leichter, zwischen einem Papierkorb je Schritt und „Verlauf löschen“."
     },
     "guide": {
       "section": "historyView"
