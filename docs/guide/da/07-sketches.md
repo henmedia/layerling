@@ -36,7 +36,7 @@ Klik de to ender af buen.
 Klik et tredje punkt, som buen løber gennem.
 => Indtil det tredje klik følger en forhåndsvisning markøren, og beskeden nævner radius.
 => En ende, der klikkes på et eksisterende punkt, slutter sig til det, så en bue kan lukke et omrids.
-[[Esc]] kaster de klikkede punkter væk og går tilbage til {{ui:sketch.select}}.
+[[Esc]] kaster de klikkede punkter væk; endnu et tryk på [[Esc]] går tilbage til {{ui:sketch.select}}.
 > Når den er tegnet, er buen almindelig geometri lavet af punkter og kurver: flyt, skær eller slet den som enhver anden linje.
 :::
 
@@ -147,6 +147,7 @@ Klik på en sektion for at tilføje et punkt.
 Med {{ui:sketch.select}} tilføjer et dobbeltklik på en linje også et punkt dér.
 Klik på et punkt for at fjerne det.
 => layerling samler dets to naboer, så omridset forbliver lukket.
+=> Ved et kryds, som dér hvor en linje skærer en cirkel, samles de sider der løber lige videre: bue med bue, linje med linje, og cirklen forbliver rund.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +161,6 @@ Vil du kun af med en del af en cirkel, fx til et rundet hjørne, klikker du præ
 ::: Luk en åbning
 Træk den ene åbne ende hen på den anden, for eksempel efter at du har slettet en side af en sekskant.
 => Den snapper derhen, og de to bliver til ét punkt, så omridset er lukket igen.
-=> Ved et kryds, som dér hvor en linje skærer en cirkel, samles de sider der løber lige videre: bue med bue, linje med linje, og cirklen forbliver rund.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -283,7 +283,7 @@ Med {{ui:inspector.editSketch}} kan du vende tilbage til skitsen når som helst 
 
 En skitse med flere omrids giver ét legeme, og omrids, der overlapper, smelter sammen i det. Skal hvert omrids stå for sig, så vælg legemet og klik på {{ui:inspector.separateParts}}: hvert ydre omrids bliver et legeme for sig med de huller, der ligger i det, og beholder legemets højde, farve og plads. Hver del har sin egen skitse at redigere, med hjælpelinjerne, så du kan hæve eller sænke delene én ad gangen og bagefter samle eller trække dem fra hinanden. Kantbehandlinger forhindrer det: legemet deles så som et mesh.
 
-**En anden slags legeme fra samme skitse:** mærket øverst i skitsen siger, hvad den bliver til: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} eller {{ui:sketch.modeBadgeSweep}}. Klik på det og vælg en anden, også mens du redigerer et eksisterende legeme: en importeret SVG, der kommer ind ekstruderet, bliver til en vase eller en knop, når du skifter den til {{ui:sketch.modeBadgeRevolve}}. En kontur, der går over aksen, flyttes til venstre, til dens højre kant ligger på aksen; [[Ctrl]]+[[Z]] fortryder flytningen. Når du afslutter, træder det nye legeme i det gamles sted med samme navn og farve og foden i samme højde. Kantbehandlinger forsvinder, som ved enhver ændring af en skitse.
+**En anden slags legeme fra samme skitse:** mærket øverst i skitsen siger, hvad den bliver til: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} eller {{ui:sketch.modeBadgeSweep}}. Klik på det og vælg en anden, også mens du redigerer et eksisterende legeme: en importeret SVG, der kommer ind ekstruderet, bliver til en vase eller en knop, når du skifter den til {{ui:sketch.modeBadgeRevolve}}. En kontur, der går over aksen, flyttes til venstre, til dens højre kant ligger på aksen; [[Ctrl]]+[[Z]] fortryder flytningen. Når du afslutter, træder det nye legeme i det gamles sted med samme navn og farve og foden i samme højde. Kantbehandlinger forsvinder.
 
 ### Revolvering
 
@@ -328,7 +328,7 @@ Du kan sætte stregen uden at åbne skitsen også: i egenskaberne for en skitsef
 
 {{ui:prop.sketchSilhouette}} udelader hvert omrids der ligger inden i et andet: huller og hvad der ligger i dem. Kun det ydre omrids bevares. Sammen med {{ui:prop.sketchFill.outside}} laver det en småkageudstikker: importér en SVG to gange, én med silhuetten som areal til basen og én med silhuetten og 1 til 2 mm streg udenpå som væggen. Kontakten er også i {{ui:sketch.stroke}}-vinduet i skitsetilstand.
 
-Fas og rund på kanterne forsvinder når formen bygges igen, som når skitsen redigeres. {{ui:inspector.taper}} og {{ui:inspector.twist}} bliver; en tilspidsning vokser eller skrumper med omridset.
+Fas og rund på kanterne forsvinder, når formen bygges igen. {{ui:inspector.taper}} og {{ui:inspector.twist}} bliver; en tilspidsning vokser eller skrumper med omridset.
 
 ## Skrå vægge, til stempler
 

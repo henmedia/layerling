@@ -36,7 +36,7 @@ Click the two ends of the arc.
 Click a third point the arc runs through.
 => Until that third click a preview follows the pointer, and the message names the radius.
 => An end clicked on an existing point joins it, so an arc can close an outline.
-[[Esc]] drops the points clicked so far and goes back to {{ui:sketch.select}}.
+[[Esc]] drops the points clicked so far; a second [[Esc]] goes back to {{ui:sketch.select}}.
 > Once drawn, the arc is ordinary geometry made of points and curves: move, cut or erase it like any other line.
 :::
 
@@ -147,6 +147,7 @@ Click a section to add a point.
 With {{ui:sketch.select}}, a double click on a line adds a point there as well.
 Click a point to remove it.
 => layerling joins its two neighbours, so the outline stays closed.
+=> At a crossing, such as where a line cuts a circle, the sides that run straight on are joined: arc with arc, line with line, and the circle stays round.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +161,6 @@ To get rid of only a piece of a circle, for a rounded corner say, click exactly 
 ::: Closing a gap
 Drag one open end onto the other, for example after erasing one side of a hexagon.
 => It snaps there and the two become one point, so the outline is closed again.
-=> At a crossing, such as where a line cuts a circle, the sides that run straight on are joined: arc with arc, line with line, and the circle stays round.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -283,7 +283,7 @@ With {{ui:inspector.editSketch}} you can return to the sketch at any time to cha
 
 A sketch with several outlines makes one body, and outlines that overlap merge in it. To have every outline on its own, select the body and click {{ui:inspector.separateParts}}: each outer outline becomes a body of its own, with the holes that lie in it, and keeps the body's height, colour and place. Each part has its own sketch to edit, with the construction lines, so you can raise or lower the parts one by one and join or cut them afterwards. Edge treatments block this: it is then taken apart as a mesh.
 
-**Another kind of body from the same sketch:** the badge at the top of the sketch says what it becomes, {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} or {{ui:sketch.modeBadgeSweep}}. Click it and pick another, also while you edit an existing body: an imported SVG, which comes in extruded, becomes a vase or a knob when you switch it to {{ui:sketch.modeBadgeRevolve}}. An outline reaching across the axis moves left until its right edge lies on the axis, so the half cross-section of an SVG turns about its straight side; [[Ctrl]]+[[Z]] takes the move back. When you finish, the new body takes the old one's place, name and colour, its foot at the same height. Edge treatments go, as with every edit of a sketch.
+**Another kind of body from the same sketch:** the badge at the top of the sketch says what it becomes, {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} or {{ui:sketch.modeBadgeSweep}}. Click it and pick another, also while you edit an existing body: an imported SVG, which comes in extruded, becomes a vase or a knob when you switch it to {{ui:sketch.modeBadgeRevolve}}. An outline reaching across the axis moves left until its right edge lies on the axis, so the half cross-section of an SVG turns about its straight side; [[Ctrl]]+[[Z]] takes the move back. When you finish, the new body takes the old one's place, name and colour, its foot at the same height. Edge treatments go.
 
 ### Revolving
 
@@ -328,7 +328,7 @@ You can set the stroke without opening the sketch too: in the properties of a sk
 
 {{ui:prop.sketchSilhouette}} leaves out every outline lying inside another: holes and whatever lies in them. Only the outer outline stays. Together with {{ui:prop.sketchFill.outside}} it makes a cookie cutter: import an SVG twice, once with the silhouette as an area for the base and once with the silhouette and 1 to 2 mm of stroke outside as the wall. The switch is in the {{ui:sketch.stroke}} window in sketch mode as well.
 
-Fillets and chamfers on the edges go when the body is built again, as when the sketch is edited. {{ui:inspector.taper}} and {{ui:inspector.twist}} stay; a taper grows or shrinks with the outline.
+Fillets and chamfers on the edges go when the body is built again. {{ui:inspector.taper}} and {{ui:inspector.twist}} stay; a taper grows or shrinks with the outline.
 
 ## Slanted walls, for stamps
 

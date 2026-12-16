@@ -36,7 +36,7 @@ Klikk på de to endepunktene for buen.
 Klikk på et tredje punkt som buen skal gå gjennom.
 => Frem til det tredje klikket følger en forhåndsvisning pekeren, og meldingen oppgir radiusen.
 => Et endepunkt som klikkes på et eksisterende punkt, kobles til det, slik at en bue kan lukke et omriss.
-[[Esc]] forkaster punktene du har klikket så langt, og går tilbake til {{ui:sketch.select}}.
+[[Esc]] forkaster punktene du har klikket så langt; et nytt trykk på [[Esc]] går tilbake til {{ui:sketch.select}}.
 > Når buen er tegnet, er den vanlig geometri laget av punkter og kurver: flytt, klipp eller visk den ut som enhver annen linje.
 :::
 
@@ -147,6 +147,7 @@ Klikk på et linjestykke for å legge til et punkt.
 Med verktøyet {{ui:sketch.select}} legger et dobbeltklikk på en linje også til et punkt der.
 Klikk på et punkt for å fjerne det.
 => layerling kobler sammen de to nabopunktene, slik at omrisset forblir lukket.
+=> I et kryss, som der en linje skjærer en sirkel, kobles sidene som fortsetter rett frem sammen: bue med bue, linje med linje, og sirkelen forblir rund.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +161,6 @@ For å fjerne bare en del av en sirkel, for eksempel et avrundet hjørne, klikke
 ::: Lukke en åpning
 Dra den ene åpne enden over på den andre, for eksempel etter at du har visket ut én side av en sekskant.
 => Den fester seg der, og de to blir til ett punkt, slik at omrisset blir lukket igjen.
-=> I et kryss, som der en linje skjærer en sirkel, kobles sidene som fortsetter rett frem sammen: bue med bue, linje med linje, og sirkelen forblir rund.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -283,7 +283,7 @@ Med {{ui:inspector.editSketch}} kan du når som helst gå tilbake til skissen fo
 
 En skisse med flere omriss gir ett legeme, og omriss som overlapper hverandre, smelter sammen i det. For å få hvert omriss for seg velger du legemet og klikker på {{ui:inspector.separateParts}}: hvert ytre omriss blir et eget legeme, med hullene som ligger inni det, og beholder legemets høyde, farge og plass. Hver del har sin egen skisse å redigere, med konstruksjonslinjene, slik at du kan heve eller senke delene én etter én og slå sammen eller skjære ut etterpå. Kantbehandlinger hindrer dette: legemet deles da opp som et nett.
 
-**En annen type legeme fra den samme skissen:** merket øverst i skissen sier hva den blir: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} eller {{ui:sketch.modeBadgeSweep}}. Klikk på det og velg en annen, også mens du redigerer et eksisterende legeme: en importert SVG, som kommer inn som ekstrudert, blir en vase eller en knott når du bytter den til {{ui:sketch.modeBadgeRevolve}}. Et omriss som når over aksen, flyttes mot venstre til høyre kant ligger på aksen, slik at det halve tverrsnittet av en SVG dreies rundt den rette siden sin; [[Ctrl]]+[[Z]] tar flyttingen tilbake. Når du fullfører, tar det nye legemet plassen, navnet og fargen til det gamle, med foten i samme høyde. Kantbehandlinger forsvinner, som ved enhver redigering av en skisse.
+**En annen type legeme fra den samme skissen:** merket øverst i skissen sier hva den blir: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} eller {{ui:sketch.modeBadgeSweep}}. Klikk på det og velg en annen, også mens du redigerer et eksisterende legeme: en importert SVG, som kommer inn som ekstrudert, blir en vase eller en knott når du bytter den til {{ui:sketch.modeBadgeRevolve}}. Et omriss som når over aksen, flyttes mot venstre til høyre kant ligger på aksen, slik at det halve tverrsnittet av en SVG dreies rundt den rette siden sin; [[Ctrl]]+[[Z]] tar flyttingen tilbake. Når du fullfører, tar det nye legemet plassen, navnet og fargen til det gamle, med foten i samme høyde. Kantbehandlinger forsvinner.
 
 ### Rotere
 
@@ -328,7 +328,7 @@ Du kan også stille inn streken uten å åpne skissen: i egenskapene til et skis
 
 {{ui:prop.sketchSilhouette}} utelater alle omriss som ligger inni et annet: hull og alt som ligger i dem. Bare det ytterste omrisset blir igjen. Sammen med {{ui:prop.sketchFill.outside}} gir dette en pepperkakeform: importer en SVG to ganger, én gang med silhuetten som område til bunnen og én gang med silhuetten og 1 til 2 mm strek utenfor som vegg. Bryteren finnes også i vinduet {{ui:sketch.stroke}} i skissemodus.
 
-Avrundinger og faser på kantene forsvinner når legemet bygges på nytt, akkurat som når skissen redigeres. {{ui:inspector.taper}} og {{ui:inspector.twist}} blir værende; en koning vokser eller krymper sammen med omrisset.
+Avrundinger og faser på kantene forsvinner når legemet bygges på nytt. {{ui:inspector.taper}} og {{ui:inspector.twist}} blir værende; en koning vokser eller krymper sammen med omrisset.
 
 ## Skrå vegger til stempler
 

@@ -36,7 +36,7 @@ Klikněte na oba konce oblouku.
 Klikněte na třetí bod, kterým oblouk prochází.
 => Do třetího kliknutí sleduje ukazatel náhled a zpráva uvádí poloměr.
 => Konec kliknutý na existující bod se k němu připojí, takže oblouk může uzavřít obrys.
-[[Esc]] zahodí dosud kliknuté body a vrátí se k {{ui:sketch.select}}.
+[[Esc]] zahodí dosud kliknuté body; druhé [[Esc]] se vrátí k {{ui:sketch.select}}.
 > Potom je oblouk běžná geometrie z bodů a křivek: posouvejte, řežte nebo mažte ho jako každou jinou čáru.
 :::
 
@@ -147,6 +147,7 @@ Kliknutím na úsek přidáte bod.
 S nástrojem {{ui:sketch.select}} přidá bod i dvojité kliknutí na čáru.
 Kliknutím na bod ho odstraníte.
 => layerling spojí jeho dva sousedy, aby obrys zůstal uzavřený.
+=> Na křížení, třeba tam, kde čára protíná kruh, se spojí strany, které pokračují rovně: oblouk s obloukem, čára s čárou, a kruh zůstane kulatý.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +161,6 @@ Chcete-li odstranit jen kus kruhu, třeba pro zaoblený roh, klikněte přesně 
 ::: Uzavření mezery
 Přetáhněte jeden otevřený konec na druhý, například po smazání jedné strany šestiúhelníku.
 => Přichytí se a oba se stanou jedním bodem, takže je obrys znovu uzavřený.
-=> Na křížení, třeba tam, kde čára protíná kruh, se spojí strany, které pokračují rovně: oblouk s obloukem, čára s čárou, a kruh zůstane kulatý.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -283,7 +283,7 @@ Tlačítko s vrstvami v liště pohledu má tři stavy: díly se všemi hranami,
 
 Náčrt s několika obrysy dává jedno těleso a obrysy, které se překrývají, v něm splynou. Chcete-li mít každý obrys zvlášť, vyberte těleso a klikněte na {{ui:inspector.separateParts}}: každý vnější obrys se stane samostatným tělesem s otvory, které v něm leží, a zachová si výšku, barvu a místo tělesa. Každá část má vlastní náčrt k úpravám, i s pomocnými čarami, takže můžete části zvedat nebo snižovat jednotlivě a potom je spojit nebo odečíst. Úpravy hran tomu brání: těleso se pak rozdělí jako síť.
 
-**Jiný druh tělesa ze stejného náčrtu:** štítek nahoře v náčrtu říká, čím se stane: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} nebo {{ui:sketch.modeBadgeSweep}}. Klikni na něj a vyber jiný, i když upravuješ existující těleso: importované SVG, které přijde vysunuté, se po přepnutí na {{ui:sketch.modeBadgeRevolve}} stane vázou nebo knoflíkem. Obrys, který přesahuje přes osu, se posune doleva, až jeho pravý okraj leží na ose; [[Ctrl]]+[[Z]] posun vrátí. Po dokončení nastoupí nové těleso na místo starého, se stejným jménem a barvou a patou ve stejné výšce. Úpravy hran se ztratí, jako při každé změně náčrtu.
+**Jiný druh tělesa ze stejného náčrtu:** štítek nahoře v náčrtu říká, čím se stane: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} nebo {{ui:sketch.modeBadgeSweep}}. Klikni na něj a vyber jiný, i když upravuješ existující těleso: importované SVG, které přijde vysunuté, se po přepnutí na {{ui:sketch.modeBadgeRevolve}} stane vázou nebo knoflíkem. Obrys, který přesahuje přes osu, se posune doleva, až jeho pravý okraj leží na ose; [[Ctrl]]+[[Z]] posun vrátí. Po dokončení nastoupí nové těleso na místo starého, se stejným jménem a barvou a patou ve stejné výšce. Úpravy hran se ztratí.
 
 ### Rotace profilu
 
@@ -328,7 +328,7 @@ Obrys nastavíte i bez otevření náčrtu: ve vlastnostech tělesa z náčrtu v
 
 {{ui:prop.sketchSilhouette}} vynechá všechny vnitřní obrysy, tedy otvory i prvky uvnitř nich, a zachová jen vnější siluetu. S {{ui:prop.sketchFill.outside}} vytvoří vykrajovátko: importujte SVG dvakrát, jednou jako vyplněnou siluetu pro základnu a podruhé jako siluetu s vnější čárou 1 až 2 mm pro stěnu. Přepínač je i v okně {{ui:sketch.stroke}} v náčrtu.
 
-Přestavění tělesa zruší předchozí zkosení a zaoblení hran stejně jako úprava samotného náčrtu. {{ui:inspector.taper}} a {{ui:inspector.twist}} zůstávají; zúžení se zvětší nebo zmenší spolu s obrysem.
+Přestavění tělesa zruší předchozí zkosení a zaoblení hran. {{ui:inspector.taper}} a {{ui:inspector.twist}} zůstávají; zúžení se zvětší nebo zmenší spolu s obrysem.
 
 ## Šikmé stěny pro razítka
 

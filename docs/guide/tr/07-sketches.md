@@ -36,7 +36,7 @@ Yayın iki ucuna tıklayın.
 Yayın içinden geçeceği üçüncü bir noktaya tıklayın.
 => Bu üçüncü tıklamaya kadar işaretçiyi bir önizleme takip eder ve mesajda yarıçap belirtilir.
 => Mevcut bir noktaya tıklanan uç onunla birleşir; böylece bir yay dış hattı kapatabilir.
-[[Esc]] şu ana kadar tıklanan noktaları iptal eder ve {{ui:sketch.select}} aracına geri döner.
+[[Esc]] şu ana kadar tıklanan noktaları iptal eder; ikinci bir [[Esc]] {{ui:sketch.select}} aracına geri döner.
 > Çizildikten sonra yay, noktalardan ve eğrilerden oluşan sıradan bir geometridir: diğer herhangi bir çizgi gibi taşıyabilir, kesebilir veya silebilirsiniz.
 :::
 
@@ -147,6 +147,7 @@ Bir nokta eklemek için bir bölüme tıklayın.
 {{ui:sketch.select}} ile bir çizgiye çift tıklamak da oraya bir nokta ekler.
 Kaldırmak için bir noktaya tıklayın.
 => layerling iki komşusunu birleştirir, böylece dış hat kapalı kalır.
+=> Bir çizginin bir daireyi kestiği yer gibi bir kesişimde, düz devam eden kenarlar birleştirilir: yay yayla, çizgi çizgiyle birleşir ve daire yuvarlak kalır.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +161,6 @@ Bir şey seçiliyken bu düğme seçimi siler.
 ::: Boşluğu kapatma
 Örneğin bir altıgenin bir kenarını sildikten sonra açık bir ucu diğerinin üzerine sürükleyin.
 => Oraya yakalanır ve ikisi tek bir nokta olur, böylece dış hat tekrar kapanır.
-=> Bir çizginin bir daireyi kestiği yer gibi bir kesişimde, düz devam eden kenarlar birleştirilir: yay yayla, çizgi çizgiyle birleşir ve daire yuvarlak kalır.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -283,7 +283,7 @@ Görünüm çubuğundaki katmanlar simgeli düğmenin üç durumu vardır: tüm 
 
 Birden fazla dış hat içeren bir eskiz tek bir gövde oluşturur ve çakışan dış hatlar bu gövdede birleşir. Her dış hattı ayrı ayrı elde etmek için gövdeyi seçip {{ui:inspector.separateParts}} düğmesine tıklayın: Her dış hat, içindeki deliklerle birlikte kendi başına bir gövde olur ve gövdenin yüksekliğini, rengini ve konumunu korur. Her parçanın yardımcı çizgileriyle birlikte düzenlenebilen kendi eskizi vardır; böylece parçaları tek tek yükseltip alçaltabilir, sonrasında birleştirebilir veya kesebilirsiniz. Kenar işlemleri bunu engeller: Bu durumda gövde ağ (mesh) olarak parçalarına ayrılır.
 
-**Aynı eskizden başka bir gövde türü:** Eskizin üst kısmındaki rozet eskizin neye dönüşeceğini gösterir: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} veya {{ui:sketch.modeBadgeSweep}}. Mevcut bir gövdeyi düzenlerken bile buna tıklayıp başka birini seçebilirsiniz: Ekstrüde olarak içe aktarılan bir SVG, {{ui:sketch.modeBadgeRevolve}} seçeneğine geçtiğinizde bir vazoya veya topuza dönüşür. Eksenin diğer tarafına taşan bir dış hat, sağ kenarı eksenin üzerine gelene kadar sola kaydırılır; böylece bir SVG'nin yarım kesiti düz kenarı etrafında döner; [[Ctrl]]+[[Z]] bu kaydırmayı geri alır. Bitirdiğinizde yeni gövde, tabanı aynı yükseklikte olacak şekilde eski gövdenin yerini, adını ve rengini alır. Her eskiz düzenlemesinde olduğu gibi kenar işlemleri kaybolur.
+**Aynı eskizden başka bir gövde türü:** Eskizin üst kısmındaki rozet eskizin neye dönüşeceğini gösterir: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} veya {{ui:sketch.modeBadgeSweep}}. Mevcut bir gövdeyi düzenlerken bile buna tıklayıp başka birini seçebilirsiniz: Ekstrüde olarak içe aktarılan bir SVG, {{ui:sketch.modeBadgeRevolve}} seçeneğine geçtiğinizde bir vazoya veya topuza dönüşür. Eksenin diğer tarafına taşan bir dış hat, sağ kenarı eksenin üzerine gelene kadar sola kaydırılır; böylece bir SVG'nin yarım kesiti düz kenarı etrafında döner; [[Ctrl]]+[[Z]] bu kaydırmayı geri alır. Bitirdiğinizde yeni gövde, tabanı aynı yükseklikte olacak şekilde eski gövdenin yerini, adını ve rengini alır. Kenar işlemleri kaybolur.
 
 ### Döndürme
 
@@ -328,7 +328,7 @@ Konturu eskizi açmadan da ayarlayabilirsiniz: Bir eskiz gövdesinin özellikler
 
 {{ui:prop.sketchSilhouette}}, başka bir dış hattın içinde kalan her dış hattı (delikleri ve içlerindeki her şeyi) dışarıda bırakır. Yalnızca en dıştaki dış hat kalır. {{ui:prop.sketchFill.outside}} ile birlikte bir kurabiye kalıbı oluşturur: Bir SVG'yi iki kez içe aktarın; bir kez taban için alan olarak siluetle, bir kez de duvar için siluet ve dışa doğru 1 ila 2 mm kontur ile. Bu anahtar eskiz modundaki {{ui:sketch.stroke}} penceresinde de bulunur.
 
-Eskiz düzenlendiğinde olduğu gibi, gövde yeniden oluşturulduğunda kenarlardaki yuvarlatmalar ve pahlar kaybolur. {{ui:inspector.taper}} ve {{ui:inspector.twist}} kalır; koniklik, dış hatla birlikte büyür veya küçülür.
+Gövde yeniden oluşturulduğunda kenarlardaki yuvarlatmalar ve pahlar kaybolur. {{ui:inspector.taper}} ve {{ui:inspector.twist}} kalır; koniklik, dış hatla birlikte büyür veya küçülür.
 
 ## Damgalar için eğimli duvarlar
 

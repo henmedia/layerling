@@ -36,7 +36,7 @@ Klikni oba konca loka.
 Klikni tretjo točko, skozi katero naj teče lok.
 => Do tretjega klika kazalcu sledi predogled, sporočilo pa navede polmer.
 => Konec, kliknjen na obstoječo točko, se poveže z njo, tako da lok lahko sklene obris.
-[[Esc]] zavrže doslej kliknjene točke in se vrne na {{ui:sketch.select}}.
+[[Esc]] zavrže doslej kliknjene točke; drugi [[Esc]] se vrne na {{ui:sketch.select}}.
 > Ko je lok narisan, je navadna geometrija iz točk in krivulj: premikaj, reži ali briši ga kot vsako drugo črto.
 :::
 
@@ -147,6 +147,7 @@ Klikni odsek, da dodaš točko.
 Z orodjem {{ui:sketch.select}} točko doda tudi dvojni klik na črto.
 Klikni točko, da jo odstraniš.
 => layerling poveže njeni sosedi, tako da obris ostane sklenjen.
+=> Na križišču, na primer kjer črta prereže krog, se povežejo stranice, ki tečejo naravnost naprej: lok z lokom, črta s črto, in krog ostane okrogel.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +161,6 @@ Povleci okno čez več elementov, da odstraniš vse v njem.
 ::: Zapiranje vrzeli
 Povleci en odprt konec na drugega, na primer po brisanju ene stranice šestkotnika.
 => Pripne se tja in oba postaneta ena točka, zato je obris spet sklenjen.
-=> Na križišču, na primer kjer črta prereže krog, se povežejo stranice, ki tečejo naravnost naprej: lok z lokom, črta s črto, in krog ostane okrogel.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -283,7 +283,7 @@ Z {{ui:inspector.editSketch}} se kadarkoli vrneš v skico, da jo spremeniš. Dvo
 
 Skica z več obrisi da eno telo, obrisi, ki se prekrivajo, pa se v njem zlijejo. Če želiš vsak obris posebej, izberi telo in klikni {{ui:inspector.separateParts}}: vsak zunanji obris postane samostojno telo z luknjami, ki ležijo v njem, in obdrži višino, barvo in mesto telesa. Vsak del ima svojo skico za urejanje, s pomožnimi črtami, tako da lahko dele dvigaš ali spuščaš enega za drugim in jih nato združiš ali odšteješ. Obdelave robov to preprečijo: telo se potem razstavi kot mreža.
 
-**Druga vrsta telesa iz iste skice:** oznaka na vrhu skice pove, kaj bo iz nje: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} ali {{ui:sketch.modeBadgeSweep}}. Klikni nanjo in izberi drugo, tudi med urejanjem obstoječega telesa: uvoženi SVG, ki pride izvlečen, postane vaza ali gumb, ko ga preklopiš na {{ui:sketch.modeBadgeRevolve}}. Obris, ki sega čez os, se premakne levo, dokler njegov desni rob ne leži na osi; [[Ctrl]]+[[Z]] premik razveljavi. Ob zaključku novo telo stopi na mesto starega, z njegovim imenom in barvo ter vznožjem na isti višini. Obdelave robov se izgubijo, kot pri vsaki spremembi skice.
+**Druga vrsta telesa iz iste skice:** oznaka na vrhu skice pove, kaj bo iz nje: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} ali {{ui:sketch.modeBadgeSweep}}. Klikni nanjo in izberi drugo, tudi med urejanjem obstoječega telesa: uvoženi SVG, ki pride izvlečen, postane vaza ali gumb, ko ga preklopiš na {{ui:sketch.modeBadgeRevolve}}. Obris, ki sega čez os, se premakne levo, dokler njegov desni rob ne leži na osi; [[Ctrl]]+[[Z]] premik razveljavi. Ob zaključku novo telo stopi na mesto starega, z njegovim imenom in barvo ter vznožjem na isti višini. Obdelave robov se izgubijo.
 
 ### Vrtenje
 
@@ -328,7 +328,7 @@ Konturo nastaviš tudi, ne da bi odprl skico: v lastnostih skiciranega telesa po
 
 {{ui:prop.sketchSilhouette}} izpusti vse obrise, ki ležijo v drugem: luknje in kar je v njih. Ostane samo zunanji obris. Skupaj z {{ui:prop.sketchFill.outside}} iz tega nastane modelček za izrezovanje: uvozi SVG dvakrat, enkrat s silhueto kot ploskev za dno in enkrat s silhueto in 1 do 2 mm konture zunaj kot steno. Stikalo je tudi v oknu {{ui:sketch.stroke}} v skicirnem načinu.
 
-Zaokrožitve in posnetja na robovih se pri ponovni gradnji izgubijo, kot pri urejanju skice. {{ui:inspector.taper}} in {{ui:inspector.twist}} ostaneta; zožitev se poveča ali zmanjša skupaj z obrisom.
+Zaokrožitve in posnetja na robovih se pri ponovni gradnji izgubijo. {{ui:inspector.taper}} in {{ui:inspector.twist}} ostaneta; zožitev se poveča ali zmanjša skupaj z obrisom.
 
 ## Poševne stene, za štampiljke
 

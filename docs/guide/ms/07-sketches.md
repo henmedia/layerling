@@ -36,7 +36,7 @@ Klik kedua-dua hujung lengkok.
 Klik titik ketiga yang dilalui lengkok.
 => Sebelum klik ketiga itu, pratonton mengikut penunjuk dan mesej menyatakan jejarinya.
 => Hujung yang diklik pada titik sedia ada menyambung dengannya, jadi lengkok boleh menutup garis luar.
-[[Esc]] menggugurkan titik yang telah diklik dan kembali ke {{ui:sketch.select}}.
+[[Esc]] menggugurkan titik yang telah diklik; [[Esc]] kedua kembali ke {{ui:sketch.select}}.
 > Setelah dilukis, lengkok ialah geometri biasa yang terdiri daripada titik dan lengkung: alih, potong atau padamkannya seperti garis lain.
 :::
 
@@ -147,6 +147,7 @@ Klik satu bahagian untuk menambah titik.
 Dengan {{ui:sketch.select}}, klik dua kali pada garis turut menambah titik di situ.
 Klik titik untuk membuangnya.
 => layerling menyambungkan dua titik jirannya, jadi garis luar kekal tertutup.
+=> Pada persilangan, seperti tempat garis memotong bulatan, sisi yang menerus lurus disambungkan: lengkok dengan lengkok, garis dengan garis, dan bulatan kekal bulat.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +161,6 @@ Untuk membuang hanya sebahagian daripada bulatan, misalnya untuk bucu bulat, kli
 ::: Menutup jurang
 Seret satu hujung terbuka ke atas hujung yang satu lagi, contohnya selepas memadamkan satu sisi heksagon.
 => Ia menjajar di situ dan kedua-duanya menjadi satu titik, jadi garis luar tertutup semula.
-=> Pada persilangan, seperti tempat garis memotong bulatan, sisi yang menerus lurus disambungkan: lengkok dengan lengkok, garis dengan garis, dan bulatan kekal bulat.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -283,7 +283,7 @@ Dengan {{ui:inspector.editSketch}} anda boleh kembali ke lakaran pada bila-bila 
 
 Lakaran dengan beberapa garisan luar menghasilkan satu jasad, dan garisan luar yang bertindih bercantum di dalamnya. Untuk menjadikan setiap garisan luar berdiri sendiri, pilih jasad itu dan klik {{ui:inspector.separateParts}}: setiap garisan luar bahagian luar menjadi jasadnya sendiri, bersama lubang-lubang yang terletak di dalamnya, dan mengekalkan ketinggian, warna dan tempat jasad tersebut. Setiap bahagian mempunyai lakarannya sendiri untuk diedit, bersama garisan binaan, jadi anda boleh menaikkan atau menurunkan bahagian itu satu demi satu serta mencantumkan atau memotongnya selepas itu. Rawatan tepi menghalang perkara ini: jasad itu kemudiannya diasingkan sebagai jaringan (mesh).
 
-**Jenis jasad lain daripada lakaran yang sama:** lencana di bahagian atas lakaran menyatakan ia menjadi apa, {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} atau {{ui:sketch.modeBadgeSweep}}. Klik padanya dan pilih yang lain, termasuk semasa anda mengedit jasad sedia ada: SVG yang diimport, yang masuk secara tersemperit, menjadi pasu atau tombol apabila anda menukarnya kepada {{ui:sketch.modeBadgeRevolve}}. Garisan luar yang merentasi paksi bergerak ke kiri sehingga tepi kanannya terletak pada paksi, supaya separuh keratan rentas SVG berpusing mengelilingi sisi lurusnya; [[Ctrl]]+[[Z]] membatalkan pergerakan itu. Apabila anda selesai, jasad baharu mengambil tempat, nama dan warna jasad lama, dengan tapaknya pada ketinggian yang sama. Rawatan tepi hilang, seperti pada setiap pengeditan lakaran.
+**Jenis jasad lain daripada lakaran yang sama:** lencana di bahagian atas lakaran menyatakan ia menjadi apa, {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} atau {{ui:sketch.modeBadgeSweep}}. Klik padanya dan pilih yang lain, termasuk semasa anda mengedit jasad sedia ada: SVG yang diimport, yang masuk secara tersemperit, menjadi pasu atau tombol apabila anda menukarnya kepada {{ui:sketch.modeBadgeRevolve}}. Garisan luar yang merentasi paksi bergerak ke kiri sehingga tepi kanannya terletak pada paksi, supaya separuh keratan rentas SVG berpusing mengelilingi sisi lurusnya; [[Ctrl]]+[[Z]] membatalkan pergerakan itu. Apabila anda selesai, jasad baharu mengambil tempat, nama dan warna jasad lama, dengan tapaknya pada ketinggian yang sama. Rawatan tepi hilang.
 
 ### Pemutaran
 
@@ -328,7 +328,7 @@ Anda boleh menetapkan lejang tanpa membuka lakaran juga: dalam sifat jasad lakar
 
 {{ui:prop.sketchSilhouette}} meninggalkan setiap garisan luar yang terletak di dalam garisan luar lain: lubang dan apa sahaja yang terletak di dalamnya. Hanya garisan luar bahagian luar yang kekal. Bersama-sama dengan {{ui:prop.sketchFill.outside}}, ia menghasilkan pemotong biskut: import SVG dua kali, sekali dengan siluet sebagai kawasan untuk tapak dan sekali dengan siluet serta 1 hingga 2 mm lejang di luar sebagai dinding. Suis ini juga ada dalam tetingkap {{ui:sketch.stroke}} dalam mod lakaran.
 
-Fillet dan serong pada tepi akan hilang apabila jasad dibina semula, seperti apabila lakaran diedit. {{ui:inspector.taper}} dan {{ui:inspector.twist}} kekal; tirus membesar atau mengecut bersama garisan luar.
+Fillet dan serong pada tepi akan hilang apabila jasad dibina semula. {{ui:inspector.taper}} dan {{ui:inspector.twist}} kekal; tirus membesar atau mengecut bersama garisan luar.
 
 ## Dinding condong, untuk cop
 
