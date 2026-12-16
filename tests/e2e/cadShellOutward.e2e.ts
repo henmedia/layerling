@@ -73,4 +73,26 @@ describe("a wall grown outward with the real OCCT kernel", () => {
     expect(() => shellSolidOutward(kernel, pocket, 2, "top", "sharp")).toThrow(CANNOT_HOLLOW_OUTWARD_MESSAGE);
     expect(() => shellSolidOutward(kernel, kernel.makeSphere(15), 2, ["top"])).toThrow("no flat top face");
   });
+
+  it("keeps the wall over a cone's tip when top and bottom are asked for (Antigravity, round 1)", () => {
+    const cone = up(kernel.makeCone(15, 0, 30));
+    const wall = shellSolidOutward(kernel, cone, 3, "top-bottom", "round");
+    const [, , low, high] = size(wall);
+    expect(low).toBeCloseTo(0, 3);
+    expect(high).toBeCloseTo(33, 2);
+  });
+
+  it("opens a side of a turned box, whose neighbour then reaches less far out (Antigravity, round 1)", () => {
+    for (const [degrees, side] of [[30, "front"], [45, "left"], [-20, "right"]] as const) {
+      const a = (degrees * Math.PI) / 180;
+      const turned = kernel.transform(box(), [Math.cos(a), 0, Math.sin(a), 0, 0, 1, 0, 0, -Math.sin(a), 0, Math.cos(a), 0]);
+      const wall = shellSolidOutward(kernel, turned, 2, [side], "sharp");
+      expect(kernel.isValid(wall)).toBe(true);
+      // One of the two long or short upright sides is open, all else has its wall.
+      const volume = kernel.getVolume(wall);
+      const expected = [44 * 24 * 32 - 24000, 42 * 24 * 34 - 24000];
+      expect(Math.min(...expected.map((one) => Math.abs(one - volume)))).toBeLessThan(1);
+      expect(Math.abs(kernel.getVolume(kernel.common(wall, turned)))).toBeLessThan(0.1);
+    }
+  });
 });
