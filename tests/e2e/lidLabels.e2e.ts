@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import Module from "manifold-3d";
-import { LID_DEFAULTS, LID_LABEL_DEPTH, lidForSolid, lidLabelsFit, lidLabelsMoved, lidRooms, normalizeLidOptions, type LidOptions } from "@/lib/lidTool";
+import { LID_DEFAULTS, LID_LABEL_DEPTH, lidForSolid, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidRooms, normalizeLidOptions, type LidLabel, type LidOptions } from "@/lib/lidTool";
+import { toolbarShapeAssets } from "@/lib/shapeCatalog";
 
 async function runtime() {
   const manifold = await Module();
@@ -172,5 +173,43 @@ describe("labels for the compartments, cut into the lid (real Manifold kernel)",
     // Nothing to go by: the labels stay as they are.
     expect(lidLabelsMoved(["a", "b"], [], three)).toEqual([]);
     expect(lidLabelsMoved(["a", "b"], made.rooms!, { outline: [], rooms: [] })).toEqual(["a", "b"]);
+  }, 60000);
+
+  it("turns the labels to read from the right, the back or the left, on the closed lid as on the lid as it lies", async () => {
+    expect(normalizeLidOptions().labelTurn).toBe(0);
+    expect([90, -90, 100, 450, 180, 271, "270", "x", null].map((labelTurn) => normalizeLidOptions({ labelTurn }).labelTurn)).toEqual([90, 270, 90, 90, 180, 270, 270, 0, 0]);
+    const kernel = await runtime();
+    const body = box(kernel, [-10]);
+    const spins = (options: Partial<LidOptions>) => lidOf(kernel, body, { labels: ["A", "B"], ...options }).labels!.map((label) => label.spin);
+    expect(spins({ labelSide: "outside" })).toEqual([undefined, undefined]);
+    // Outside, in the face that lies on the plate: the other way round as it lies, so it reads the way asked once closed.
+    expect(spins({ labelSide: "outside", labelTurn: 90 })).toEqual([270, 270]);
+    expect(spins({ labelSide: "inside", labelTurn: 90 })).toEqual([90, 90]);
+    expect(spins({ labelSide: "inside", labelTurn: 180, stackTop: true })).toEqual([180, 180]);
+    const text = toolbarShapeAssets.find((entry) => entry.kind === "text")!;
+    // The way a label's letters run, and the way their tops point, on the closed box seen from above (x right, z to the
+    // front): the text's own x and -z, mirrored front to back where it is, turned about the up axis, and turned back over.
+    const reading = (hole: { rotation?: number; mirrorZ?: boolean }, outside: boolean) => {
+      const rad = ((hole.rotation ?? 0) * Math.PI) / 180;
+      const turn = ([x, z]: [number, number]): [number, number] => [x * Math.cos(rad) + z * Math.sin(rad), -x * Math.sin(rad) + z * Math.cos(rad)];
+      const mirror = ([x, z]: [number, number]): [number, number] => [x, hole.mirrorZ ? -z : z];
+      const over = ([x, z]: [number, number]): [number, number] => [Math.round(x) + 0, Math.round(outside ? -z : z) + 0];
+      return [over(turn(mirror([1, 0]))), over(turn(mirror([0, -1])))];
+    };
+    // Read from the front: letters to the right, tops to the back; from the right: letters to the back, tops to the left.
+    const expected: Record<number, [number, number][]> = { 0: [[1, 0], [0, -1]], 90: [[0, -1], [-1, 0]], 180: [[-1, 0], [0, 1]], 270: [[0, 1], [1, 0]] };
+    for (const labelTurn of [0, 90, 180, 270] as const) {
+      const made = lidOf(kernel, body, { labelSide: "outside", labels: ["A"], labelTurn });
+      const [hole] = lidLabelHoles("lid", made.labels!, text);
+      expect(reading(hole, true)).toEqual(expected[labelTurn]);
+    }
+    // A label turned across takes the compartment's depth for its length: a long text in a narrow, deep compartment.
+    const spot: LidLabel = { index: 0, text: "ABCDEFGH", point: [0, 0, 0], width: 20, height: 60, depth: 0.6, up: true };
+    expect(lidLabelHoles("lid", [spot], text)[0].depth).toBeCloseTo(20 / 6, 6);
+    const [across] = lidLabelHoles("lid", [{ ...spot, spin: 90 }], text);
+    expect(across.depth).toBeCloseTo(10, 6);
+    expect(across.rotation).toBe(90);
+    // With a box standing turned, the two turns add up.
+    expect(lidLabelHoles("lid", [{ ...spot, spin: 270, turn: 30 }], text)[0].rotation).toBe(300);
   }, 60000);
 });

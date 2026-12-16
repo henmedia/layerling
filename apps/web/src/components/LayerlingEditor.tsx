@@ -23102,6 +23102,7 @@ export function LayerlingEditor({
           leaveOpenings: params.leaveOpenings,
           centreOnPlate: params.centreOnPlate,
           labelSide: params.labelSide,
+          labelTurn: params.labelTurn,
           labels: params.labels,
           split: params.split,
           splitCounts: params.splitCounts,

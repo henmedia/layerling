@@ -111,6 +111,7 @@ import {
   slideFrameNeeded,
   type LidOptions,
   LID_LABEL_SIDES,
+  LID_LABEL_TURNS,
   MAX_LID_LABEL_LENGTH,
   lidLabelsFit,
   LID_SPLITS,
@@ -1214,7 +1215,7 @@ export function LidPanel({
           </div>
           {settings.labelSide !== "none" ? (<>
             {rooms === undefined ? <span className="shell-openings-summary" role="status">{t("lid.labelsMeasuring")}</span> : !rooms?.rooms.length ? <span className="shell-openings-summary" role="status">{t("lid.labelsNoRooms")}</span> : (<>
-              <LidRoomsPlan rooms={rooms} labels={settings.labels} />
+              <LidRoomsPlan rooms={rooms} labels={settings.labels} turn={settings.labelSide === "outside" || settings.stackTop ? settings.labelTurn : 0} />
               {rooms.rooms.map((_, index) => (
                 <label className="lid-label-row" key={index}>
                   <span>{t("lid.labelRoom", { number: index + 1 })}</span>
@@ -1232,6 +1233,24 @@ export function LidPanel({
                 </label>
               ))}
             </>)}
+            {/* Which way the labels read: from the front, as before, or turned a quarter turn at a time (from the right, the back, the left). */}
+            <span>{t("lid.labelTurn")}</span>
+            <div className="shell-opening-options" role="radiogroup" aria-label={t("lid.labelTurn")} data-testid="lid-label-turn">
+              {LID_LABEL_TURNS.map((turn) => (
+                <button
+                  key={turn}
+                  type="button"
+                  role="radio"
+                  data-testid={`lid-label-turn-${turn}`}
+                  aria-checked={settings.labelTurn === turn}
+                  className={settings.labelTurn === turn ? "active" : ""}
+                  disabled={busy}
+                  onClick={() => onChange({ labelTurn: turn })}
+                >
+                  {t(`lid.labelTurn.${turn}`)}
+                </button>
+              ))}
+            </div>
             <span className="shell-openings-summary">{t(settings.stackTop ? "lid.labelsHintStack" : settings.labelSide === "outside" ? "lid.labelsHintOutside" : "lid.labelsHintInside")}</span>
           </>) : null}
           {onChangeRooms ? (
@@ -1282,8 +1301,11 @@ export function LidPanel({
   );
 }
 
-/** The body from above with its compartments numbered as their labels are, each with its label where it has one. */
-function LidRoomsPlan({ rooms, labels }: { rooms: { outline: [number, number][][]; rooms: { points: [number, number][]; centre: [number, number] }[] }; labels: readonly string[] }) {
+/**
+ * The body from above with its compartments numbered as their labels are, each with its label where it has one; turned
+ * anticlockwise by `turn` degrees where the labels read from another side on the lid's top.
+ */
+function LidRoomsPlan({ rooms, labels, turn = 0 }: { rooms: { outline: [number, number][][]; rooms: { points: [number, number][]; centre: [number, number] }[] }; labels: readonly string[]; turn?: number }) {
   const all = [...rooms.outline.flat(), ...rooms.rooms.flatMap((room) => room.points)];
   const minX = Math.min(...all.map(([x]) => x));
   const maxX = Math.max(...all.map(([x]) => x));
@@ -1300,7 +1322,7 @@ function LidRoomsPlan({ rooms, labels }: { rooms: { outline: [number, number][][
       {rooms.rooms.map((room, index) => (
         <g key={index}>
           <path className="lid-rooms-plan-room" d={path(room.points)} />
-          <text x={room.centre[0] - minX} y={room.centre[1] - minZ} fontSize={letter} textAnchor="middle" dominantBaseline="central">
+          <text x={room.centre[0] - minX} y={room.centre[1] - minZ} fontSize={letter} textAnchor="middle" dominantBaseline="central" transform={turn ? `rotate(${-turn} ${(room.centre[0] - minX).toFixed(2)} ${(room.centre[1] - minZ).toFixed(2)})` : undefined}>
             {labels[index]?.trim() ? `${index + 1} · ${labels[index].trim()}` : index + 1}
           </text>
         </g>

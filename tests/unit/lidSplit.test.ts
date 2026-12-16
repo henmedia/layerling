@@ -158,4 +158,18 @@ describe("lids split over a box's compartments", () => {
     expect(labels[1].point[0]).toBeLessThan(labels[2].point[0]);
     expect(result.rooms).toHaveLength(3);
   });
+
+  it("gives the lids click bumps as deep at the dividers they were cut along as one lid has there", { timeout: 120_000 }, async () => {
+    const { kernel, body } = await box();
+    // The dimples in the body: one in each divider face for every bump, each as wide (x) as it reaches into the wall.
+    const dimples = (options: Partial<LidOptions>) => pieces(lid(kernel, body, { clickBumps: true, ...options }).clickBumps!.dimples)
+      .map((bounds) => [bounds.min[0], bounds.max[0]].map((value) => Math.round(value * 100) / 100));
+    const one = dimples({});
+    expect(one).toHaveLength(12);
+    // Each lid of a split one clicks in at the dividers as firmly as the one lid: the same dimples, the inner lid's too.
+    expect(dimples({ split: "each" })).toEqual(one);
+    expect(dimples({ split: "custom", splitCounts: [2, 1] })).toEqual(one);
+    // With a hinge at the back, every lid has none on that side, and the rest as the one lid has them.
+    expect(dimples({ split: "each", hinge: true, hingeSide: "back" })).toEqual(dimples({ hinge: true, hingeSide: "back" }));
+  });
 });

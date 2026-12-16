@@ -286,6 +286,13 @@ export type LidOptions = {
    * the compartment; `none` for no labels. Cut in, never raised: the lid lies flat as it prints and stacks as before.
    */
   labelSide: LidLabelSide;
+  /**
+   * Which way the labels read, turned anticlockwise by this many degrees: 0, 90, 180 or 270. Looking at the face they are
+   * cut into, outside on the closed box from above, inside on the lid as it lies to print: 0 reads from the front as
+   * before, 90 from the right, 180 from the back, 270 from the left. Turned across, a label takes the compartment's
+   * depth for its length and its width for its height.
+   */
+  labelTurn: LidLabelTurn;
   /** The labels, one for each compartment in `lidRooms` order (rows from the back, each from the left); empty for none. */
   labels: string[];
   /**
@@ -340,6 +347,9 @@ export const LID_CORNER_SCREW_HEADS: readonly LidCornerScrewHead[] = ["countersu
 
 export type LidLabelSide = "none" | "outside" | "inside";
 export const LID_LABEL_SIDES: readonly LidLabelSide[] = ["none", "outside", "inside"];
+/** Which way a lid's labels read (see `LidOptions.labelTurn`). */
+export type LidLabelTurn = 0 | 90 | 180 | 270;
+export const LID_LABEL_TURNS: readonly LidLabelTurn[] = [0, 90, 180, 270];
 export const MAX_LID_LABELS = 64;
 export const MAX_LID_LABEL_LENGTH = 24;
 /** How deep a label is cut into the plate, in mm, and how much of the plate it leaves at least. */
@@ -400,7 +410,7 @@ export const LID_DEFAULTS: LidOptions = {
   flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, slideSide: "front", slideFrame: 0,
   latches: 0, latchBack: false, latchSides: 0, latchWidth: DEFAULT_LID_LATCH_WIDTH, latchGrip: DEFAULT_LID_LATCH_GRIP, latchInPlace: false,
   latchStyle: "clip", turnLength: DEFAULT_LID_TURN_LENGTH, hookLength: DEFAULT_LID_HOOK_LENGTH, drawClamp: DEFAULT_LID_DRAW_CLAMP, snapUndercut: DEFAULT_LID_SNAP_UNDERCUT, boltDiameter: 6, boltPlay: 0.3, boltTravel: 4, sliderWidth: 22, sliderPlay: 0.3, latchLabel: "OPEN", stackTop: false, leaveOpenings: true,
-  labelSide: "none", labels: [], centreOnPlate: true, split: "none", splitCounts: [],
+  labelSide: "none", labelTurn: 0, labels: [], centreOnPlate: true, split: "none", splitCounts: [],
 };
 /**
  * What a lid starts from with this printer's play (printerPlay.ts): the gap per side and the hinge pin's play take it,
@@ -1147,6 +1157,9 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   if (typeof value?.latchLabel === "string") result.latchLabel = value.latchLabel.replace(/\s+/g, " ").trim().slice(0, MAX_LID_LATCH_LABEL).trim();
   const labelSide = typeof value?.labelSide === "string" ? value.labelSide.trim().toLowerCase() : "";
   if ((LID_LABEL_SIDES as readonly string[]).includes(labelSide)) result.labelSide = labelSide as LidLabelSide;
+  // Any angle goes to the nearest quarter turn, a negative one counted the other way round: -90 is 270.
+  const labelTurn = finiteNumber(value?.labelTurn);
+  if (labelTurn !== null) result.labelTurn = ((((Math.round(labelTurn / 90) * 90) % 360) + 360) % 360) as LidLabelTurn;
   // Never the defaults' own list: one for each compartment, the empty ones at the end left out.
   const labels = (Array.isArray(value?.labels) ? value.labels : result.labels).slice(0, MAX_LID_LABELS)
     .map((label) => (typeof label === "string" || typeof label === "number" ? String(label).replace(/\s+/g, " ").trim().slice(0, MAX_LID_LABEL_LENGTH).trim() : ""));
@@ -4016,9 +4029,10 @@ export type LidLatch = {
  * middle of the label on the lid's face (scene frame), how wide and how high (front to back) the room for it is, how
  * deep it is cut, and whether that face looks up as the lid lies (`up`) or lies on the plate, where the text is cut
  * mirrored front to back so it reads right once the lid is turned over. `turn`: how far the lid lies turned about the up
- * axis, in degrees (a box standing turned).
+ * axis, in degrees (a box standing turned). `spin`: how far the label itself is turned on the lid as it lies, before
+ * that, anticlockwise seen from above (`labelTurn`, the other way round in a face that lies on the plate).
  */
-export type LidLabel = { index: number; text: string; point: [number, number, number]; width: number; height: number; depth: number; up: boolean; turn?: number };
+export type LidLabel = { index: number; text: string; point: [number, number, number]; width: number; height: number; depth: number; up: boolean; turn?: number; spin?: number };
 
 export type LidResult = { lid: ManifoldSolid; lids?: number; labels?: LidLabel[]; rooms?: [number, number][]; leaning?: boolean; openings?: number; magnets?: LidMagnets; cornerScrews?: LidCornerScrews; hinge?: LidHinge; latch?: LidLatch; clickBumps?: LidClickBumps; handle?: LidHandleResult; screw?: LidScrew; bayonet?: LidBayonet; slide?: LidSlide; tether?: LidTether; flipTop?: LidFlipTop } | { error: LidError };
 
@@ -4157,7 +4171,8 @@ function splitLidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
         labels = owner.map((index) => (index >= 0 ? options.labels[index] ?? "" : ""));
       }
       owners.push(owner);
-      const result = lidForStandingSolid(runtime, piece, { ...options, clickBumpsOn: "all", split: "none", splitCounts: [], labels, labelSide: labelled ? options.labelSide : "none" });
+      // The piece's click bumps go into the whole divider at its cut, not just the half the piece has of it.
+      const result = lidForStandingSolid(runtime, piece, { ...options, clickBumpsOn: "all", split: "none", splitCounts: [], labels, labelSide: labelled ? options.labelSide : "none" }, undefined, { outline, opening });
       if ("error" in result) return result;
       results.push(result);
     }
@@ -4581,8 +4596,11 @@ function rimOpenAtSide(rim: CrossSection, created: { delete?: () => void }[]) {
  * `lidForSolid` for a body as it stands: a box's sides run across and front to back. With `slope`, the body is a box with
  * a rim that slopes, sheared level (`slideLidForSolid`), and `tilt` that rim's rise per mm along x and y: the lid is
  * sheared back by it before it is laid down to print.
+ * With `whole`, the body is one piece of a box split for several lids (`splitLidForStandingSolid`), and `whole` that
+ * box's outline and opening at the rim (z up): the click bumps reach into the dividers the piece was cut through as far
+ * as into any other wall, the dimples of the lid on the other side kept apart from its own.
  */
-function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions, tilt?: { a: number; b: number }): LidResult {
+function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions, tilt?: { a: number; b: number }, whole?: { outline: CrossSection; opening: CrossSection }): LidResult {
   const created: { delete?: () => void }[] = [];
   // What is handed back is not deleted with the rest.
   const handed = new Set<unknown>();
@@ -5953,8 +5971,13 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       outer: bumpLevel && lean?.rim ? keep(created, bumpLevel.clear.offset(options.gap + options.wall, "Round", 2, 48)) : outer,
     };
     if (options.clickBumps && !slide) {
-      const { opening, outline, inner, outer } = atBumps;
+      const { opening, outline: own, inner, outer } = atBumps;
       const onLip = options.type !== "cap";
+      // A piece of a split box: its cuts lie in the middle of dividers, which go on into the next piece. The bumps and
+      // dimples are kept within the whole box's walls, and apart from the next piece's compartments beyond them.
+      const split = onLip && whole && !bumpLevel ? whole : null;
+      const outline = split ? split.outline : own;
+      const neighbours = split ? keep(created, split.opening.subtract(keep(created, opening.offset(options.gap, "Round", 2, 48)))) : null;
       const middle = top - options.depth / 2;
       const reach = options.clickBumpHeight;
       const inward = options.gap + reach - BUMP_RADIUS;
@@ -5966,8 +5989,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const faces: { contour: CrossSection; others: CrossSection | null }[] = !onLip
         ? [{ contour: inner, others: null }]
         : pieces.length > 1
-          ? pieces.map((piece) => ({ contour: keep(created, piece.offset(-options.gap, "Round", 2, 48)), others: keep(created, keep(created, opening.subtract(piece)).offset(DIMPLE_SKIN + reach + DIMPLE_PLAY, "Round", 2, 48)) }))
-          : [{ contour: round(-options.gap), others: null }];
+          ? pieces.map((piece) => ({ contour: keep(created, piece.offset(-options.gap, "Round", 2, 48)), others: keep(created, keep(created, neighbours ? keep(created, opening.subtract(piece)).add(neighbours) : opening.subtract(piece)).offset(DIMPLE_SKIN + reach + DIMPLE_PLAY, "Round", 2, 48)) }))
+          : [{ contour: round(-options.gap), others: neighbours && neighbours.area() > 1e-6 ? keep(created, neighbours.offset(DIMPLE_SKIN + reach + DIMPLE_PLAY, "Round", 2, 48)) : null }];
       const clearOfNotch = notch ? keep(created, notch.area.offset(NOTCH_SKIN, "Round", 2, 48)) : null;
       const dimpleReach = BUMP_RADIUS + DIMPLE_PLAY;
       const besideNotch = notch ? middle - dimpleReach < notch.high + NOTCH_SKIN && middle + dimpleReach > notch.low - NOTCH_SKIN : false;
@@ -6104,7 +6127,10 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         const inset = (outside || !lipped ? 0 : hollow ? ring : options.gap) + LID_LABEL_MARGIN;
         const [x, y] = room.centre;
         const up: [number, number, number] = stackTop ? [x + shift[0], y + shift[1], z + shift[2]] : [x + shift[0], -y + shift[1], -z + shift[2]];
-        labels.push({ index, text, point: [up[0], up[2], -up[1]], width: Math.max(0, room.width - 2 * inset), height: Math.max(0, room.depth - 2 * inset), depth: cut, up: stackTop || !outside });
+        const faceUp = stackTop || !outside;
+        // Turned as read in the face it is cut into: in one that lies on the plate, seen from below, the other way round.
+        const spin = options.labelTurn ? (faceUp ? options.labelTurn : 360 - options.labelTurn) : 0;
+        labels.push({ index, text, point: [up[0], up[2], -up[1]], width: Math.max(0, room.width - 2 * inset), height: Math.max(0, room.depth - 2 * inset), depth: cut, up: faceUp, ...(spin ? { spin } : {}) });
       });
     }
     const lid = placed.transform(UP_TO_SCENE);
@@ -6694,17 +6720,22 @@ export async function lidTopForShapes(targets: readonly WorkplaneShape[]): Promi
  * The compartments' labels as texts to cut into the lid `lidId` as it lies (`labels` from `lidForSolid`), made from
  * `asset`, the shape library's text: each a hole as deep as the label is cut, so it can be changed later as any text
  * can. A label in the face that lies on the plate is mirrored front to back, so it reads right once the lid is turned
- * over; one on a lid that lies turned (a box standing turned) is turned with it. The letters are as high as half the
- * compartment's depth and its width allow, between 2 and 12 mm.
+ * over; one on a lid that lies turned (a box standing turned) is turned with it, and one turned to read from another side
+ * (`spin`) by that as well. The letters are as high as half the compartment's depth and its width allow, between 2 and
+ * 12 mm; for a label turned across, half its width and its depth.
  */
 export function lidLabelHoles(lidId: string, labels: readonly LidLabel[], asset: Parameters<typeof makeShapeFromAsset>[0]): WorkplaneShape[] {
   return labels.map((spot) => {
     const letters = Math.max(1, spot.text.length);
-    const height = Math.max(2, Math.min(12, spot.height * 0.5, spot.width / (0.75 * letters)));
+    const spin = spot.spin ?? 0;
+    const across = spin % 180 !== 0;
+    const [length, room] = across ? [spot.height, spot.width] : [spot.width, spot.height];
+    const height = Math.max(2, Math.min(12, room * 0.5, length / (0.75 * letters)));
+    const rotation = ((spot.turn ?? 0) + spin) % 360;
     const text = makeShapeFromAsset(asset, { x: spot.point[0], z: spot.point[2], elevation: spot.up ? spot.point[1] - spot.depth : spot.point[1] - 0.1 });
     return canonicalizeShape({
       ...text, id: createLocalId(`${lidId}-label-${spot.index}`), text: spot.text, width: letters * height * 0.75, depth: height, height: spot.depth + 0.1, hole: true,
-      ...(spot.up ? {} : { mirrorZ: true }), ...(spot.turn ? { rotation: spot.turn } : {}), name: spot.text,
+      ...(spot.up ? {} : { mirrorZ: true }), ...(rotation ? { rotation } : {}), name: spot.text,
     });
   });
 }

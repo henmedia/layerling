@@ -86,6 +86,27 @@ describe("the lid's panel with labels for the compartments", () => {
     expect(empty.panel.textContent).toContain("underside");
   });
 
+  it("turns the labels to read from another side, and draws them turned on the box seen from above", () => {
+    const { panel, changes } = mount({ labelSide: "outside", labels: ["A", "B"] }, TWO);
+    const turns = [...find(panel, "lid-label-turn")!.querySelectorAll("button")];
+    expect(turns.map((button) => button.textContent)).toEqual(["Front", "Right", "Back", "Left"]);
+    expect(find(panel, "lid-label-turn-0")!.getAttribute("aria-checked")).toBe("true");
+    expect(find(panel, "lid-rooms-plan")!.querySelector("text")!.getAttribute("transform")).toBeNull();
+    act(() => find(panel, "lid-label-turn-90")!.click());
+    expect(changes.at(-1)).toEqual({ labelTurn: 90 });
+    act(() => root?.unmount());
+    // Read from the right: the plan's texts turned a quarter anticlockwise; inside labels are not drawn turned.
+    const right = mount({ labelSide: "outside", labels: ["A", "B"], labelTurn: 90 }, TWO);
+    expect(find(right.panel, "lid-label-turn-90")!.getAttribute("aria-checked")).toBe("true");
+    expect(find(right.panel, "lid-rooms-plan")!.querySelector("text")!.getAttribute("transform")).toBe("rotate(-90 20.50 35.00)");
+    act(() => root?.unmount());
+    const inside = mount({ labelSide: "inside", labels: ["A", "B"], labelTurn: 90 }, TWO);
+    expect(find(inside.panel, "lid-rooms-plan")!.querySelector("text")!.getAttribute("transform")).toBeNull();
+    act(() => root?.unmount());
+    // No labels, no choice of their way.
+    expect(find(mount({ labelSide: "none" }, TWO).panel, "lid-label-turn")).toBeNull();
+  });
+
   it("says that it is looking for the compartments, and when the body has none", () => {
     const measuring = mount({ labelSide: "outside" }, undefined);
     // Without the property the panel takes it that there is nothing to measure.
