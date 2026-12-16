@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { toCreasedNormals } from "@/lib/creasedNormals";
 import { flareOutlineLoop } from "@/lib/cadProfileExtrusion";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { shapeFlare, type ShapeFlare } from "@/lib/shapeFlare";
@@ -110,10 +111,40 @@ export function createFlaredShapeGeometry(shape: WorkplaneShape): THREE.BufferGe
   const flare = shapeFlare(shape);
   const loop = flare ? flareOutlineLoop(shape) : null;
   if (!flare || !loop) return null;
-  const sides = roundSideCount(shape.sides, shapeWidth(shape), shapeDepth(shape));
-  const outline = sampledFlareOutline(loop, sides);
+  const outline = flareMeshOutline(shape, loop);
   if (outline.length < 3) return null;
   return flaredPrismGeometry(outline, shape.height, flare);
+}
+
+/**
+ * The sampled outline of a flared shape. Only a cylinder or ellipse takes its own `sides` for the arcs: on a polygon
+ * that number is its corners, and a triangle's rounded corner would be drawn as one straight chord.
+ */
+function flareMeshOutline(shape: WorkplaneShape, loop: CadModifierProfileLoop) {
+  const own = shape.kind === "cylinder" || shape.kind === "ellipse" ? shape.sides : undefined;
+  return sampledFlareOutline(loop, roundSideCount(own, shapeWidth(shape), shapeDepth(shape)));
+}
+
+/**
+ * How far a flared shape reaches from its middle in x and z, in its own frame: its outline moved out by the larger
+ * flare, mitred, so a sharp tip reaches further than the flare's size. The same both ways, so a mirrored shape is
+ * held too. Null for a shape without a flare.
+ */
+export function flaredHalfExtents(shape: WorkplaneShape): { x: number; z: number } | null {
+  const flare = shapeFlare(shape);
+  const loop = flare ? flareOutlineLoop(shape) : null;
+  if (!flare || !loop) return null;
+  const outline = flareMeshOutline(shape, loop);
+  if (outline.length < 3) return null;
+  const steps = mitreSteps(outline);
+  const out = Math.max(flare.bottom, flare.top);
+  let x = 0;
+  let z = 0;
+  outline.forEach((point, index) => {
+    x = Math.max(x, Math.abs(point.x + steps[index].x * out));
+    z = Math.max(z, Math.abs(point.z + steps[index].z * out));
+  });
+  return { x, z };
 }
 
 /** The outline pushed up from y = 0 to `height` with the flare's rings, closed by a flat foot and top. */
@@ -152,9 +183,8 @@ export function flaredPrismGeometry(outline: Point[], height: number, flare: Sha
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices);
-  // The caps and the walls meet at sharp edges: drawn without an index, each face keeps its own normals.
-  const flat = geometry.toNonIndexed();
-  geometry.dispose();
-  flat.computeVertexNormals();
-  return flat;
+  // Round walls and the fillet's rings are shaded smoothly; the caps, a chamfer and real corners keep their edge.
+  const shaded = toCreasedNormals(geometry, THREE.MathUtils.degToRad(25));
+  if (shaded !== geometry) geometry.dispose();
+  return shaded;
 }

@@ -19,6 +19,9 @@ import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import { workplaneShapesEqual } from "@/lib/workplaneShapes";
+import { bedOverhangs, shapeBedFootprint } from "@/lib/printBed";
+import { createFlaredShapeGeometry, flaredHalfExtents } from "@/lib/flaredShapeGeometry";
+import { surfaceTextureMaskOf } from "@/lib/surfaceTextureShape";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -253,5 +256,56 @@ describe("the flare in the catalogue, the saved defaults and a saved design", ()
     expect(meshForShape(restored.get("flared")!)).toEqual(meshForShape(flared));
     await expect(importLylProject(await project([{ ...flared, flareBottom: "wide" }] as unknown as WorkplaneShape[]))).rejects.toThrow(/flareBottom/);
     await expect(importLylProject(await project([{ ...flared, flareChamfer: "yes" }] as unknown as WorkplaneShape[]))).rejects.toThrow(/flareChamfer/);
+  });
+});
+
+describe("what reads a flared shape's reach (review of PR #2758)", () => {
+  const triangle = { sides: 3, width: 20, depth: 20, size: 20, flareBottom: 5 };
+
+  it("warns about a flare that hangs over the bed", () => {
+    const box = shape("box", { x: 100, width: 20, depth: 20, flareBottom: 10 });
+    expect(shapeBedFootprint(box).maxX).toBeCloseTo(120, 0);
+    expect(bedOverhangs([box], 220, 220)).toHaveLength(1);
+  });
+
+  it("holds the mitred tips in the extents and in the STEP box", () => {
+    const polygon = shape("polygon", triangle);
+    const mesh = meshForShape(polygon);
+    const reachX = Math.max(...mesh.vertices.map((vertex) => Math.abs(vertex[0])));
+    const reachZ = Math.max(...mesh.vertices.map((vertex) => Math.abs(vertex[2])));
+    const extents = flaredHalfExtents(polygon)!;
+    expect(extents.x).toBeGreaterThanOrEqual(reachX - 1e-6);
+    expect(extents.z).toBeGreaterThanOrEqual(reachZ - 1e-6);
+    expect(worldAabb(polygon).max[2]).toBeGreaterThanOrEqual(reachZ - 1e-6);
+  });
+
+  it("is no convex texture mask", () => {
+    const mask = surfaceTextureMaskOf(shape("box", { flareBottom: 4, flareChamfer: true }), "inside");
+    expect(mask?.planes?.length ?? 0).toBe(0);
+  });
+
+  it("draws a triangle's rounded corners as round as the exact body", () => {
+    const polygon = shape("polygon", { sides: 3, width: 20, depth: 20, size: 20, cornerFillet: 2, flareBottom: 3 });
+    expect(meshVolume(polygon) / exactVolume(polygon)).toBeCloseTo(1, 2);
+  });
+
+  it("builds the exact body at a sharp tip", () => {
+    for (const extra of [{ width: 10, depth: 20, flareBottom: 3 }, { width: 5, depth: 40, flareBottom: 3, flareChamfer: true }]) {
+      expect(exactVolume(shape("polygon", { sides: 3, height: 10, ...extra }))).toBeGreaterThan(0);
+    }
+  });
+
+  it("shades a flared cylinder's wall smoothly", () => {
+    const geometry = createFlaredShapeGeometry(shape("cylinder", { width: 20, depth: 20, sides: 64, flareBottom: 4 }))!;
+    const normal = geometry.getAttribute("normal");
+    const position = geometry.getAttribute("position");
+    // One corner of the wall at the top has one normal, shared by the faces on both sides of it.
+    const seen = new Set<string>();
+    for (let index = 0; index < position.count; index += 1) {
+      if (Math.abs(position.getY(index) - 10) < 1e-6 && Math.abs(position.getX(index) - 10) < 1e-6 && Math.abs(position.getZ(index)) < 1e-6 && Math.abs(normal.getY(index)) < 0.5) {
+        seen.add(`${normal.getX(index).toFixed(4)},${normal.getZ(index).toFixed(4)}`);
+      }
+    }
+    expect(seen.size).toBe(1);
   });
 });

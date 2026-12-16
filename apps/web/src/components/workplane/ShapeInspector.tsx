@@ -263,7 +263,7 @@ import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { MAX_SCREW_HOLE_ANGLE, MIN_SCREW_HOLE_ANGLE, maxScrewHoleChamfer, maxScrewHoleRecess, normalizeScrewHoleAngle, normalizeScrewHoleChamfer, normalizeScrewHoleHeadDepth, normalizeScrewHoleRecess, normalizeScrewHoleShaft, screwHoleHeightForLengthBelowHead, screwHoleLengthBelowHead, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
 import { DEFAULT_DRILL_POINT_ANGLE, DRILL_POINT_ANGLES, MAX_DRILL_POINT_ANGLE, MIN_DRILL_POINT_ANGLE, normalizeDrillPointAngle, shapeDrillPointLength, shapeTakesDrillPoint } from "@/lib/drillPoint";
 import { DEFAULT_CORNER_RELIEF, MAX_CORNER_RELIEF, MIN_CORNER_RELIEF, normalizeCornerRelief, shapeTakesCornerRelief } from "@/lib/cornerRelief";
-import { MAX_SHAPE_FLARE, MIN_SHAPE_FLARE, normalizeShapeFlare, shapeTakesFlare } from "@/lib/shapeFlare";
+import { FLARE_KINDS, MAX_SHAPE_FLARE, MIN_SHAPE_FLARE, normalizeShapeFlare, shapeTakesFlare } from "@/lib/shapeFlare";
 import { MAX_TEARDROP_TIP_ANGLE, MIN_TEARDROP_TIP_ANGLE, normalizeTeardropTipAngle, teardropHeightForTipAngle, teardropTipAngle } from "@/lib/teardropGeometry";
 import { coveLand, coveMaxLand, coveMinRadius, coveRadius, normalizeCoveLand, normalizeCoveRadius } from "@/lib/coveGeometry";
 import { ARCH_PART_CATEGORIES, ARCH_PART_LIMITS, ARCH_PART_MAX_TEXT, ARCH_PART_MODELS, archPartHasCutout, archPartModelOf, archPartAutoBarWidth, archPartBarWidthMax, archPartShowsBarWidth, archPartModelText, archPartOffers, archPartParams } from "@/lib/archPartShape";
@@ -1439,7 +1439,12 @@ function flareProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate):
     max,
     step: 0.1,
     hint: t(id === "flareBottom" ? "prop.flareBottomHint" : "prop.flareTopHint"),
-    onChange: (next) => onUpdate({ [id]: normalizeShapeFlare(next) }),
+    onChange: (next) => {
+      const size = normalizeShapeFlare(next);
+      // With both ends back at 0 the style goes too, so no chamfer is left behind unseen.
+      const none = size === undefined && (id === "flareBottom" ? top : bottom) <= 0;
+      onUpdate(none ? { [id]: size, flareChamfer: undefined } : { [id]: size });
+    },
   });
   const fields = [size("flareBottom", bottom), size("flareTop", top)];
   if (bottom <= 0 && top <= 0) return fields;
@@ -13687,6 +13692,12 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
       }
       main.set("pipeClampSpacer", normalizePipeClampSpacer(fresh.pipeClampSpacer));
       main.set("pipeClampSlots", normalizePipeClampSlots(fresh.pipeClampSlots));
+    }
+    // The flare's rows start at none; a new Rounded box with rounded ends shows none of them, the style only once one is set.
+    if (FLARE_KINDS.has(fresh.kind)) {
+      if (!main.has("flareBottom")) main.set("flareBottom", 0);
+      if (!main.has("flareTop")) main.set("flareTop", 0);
+      if (!main.has("flareStyle")) main.set("flareStyle", fresh.flareChamfer ? "chamfer" : "fillet");
     }
     const taperSize = shapeTaperDimensions(fresh);
     const taper = new Map<string, number | string | boolean>([

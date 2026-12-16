@@ -33,8 +33,9 @@ function isValid(cad: OcctKernel, candidate: ShapeHandle) {
 
 function flaredEnd(cad: OcctKernel, body: ShapeHandle, height: number, atTop: boolean, size: number, chamfer: boolean) {
   const box = cad.getBoundingBox(body);
-  // The slab reaches well past the flare on every side, so its own edges lie far from the ones to round.
-  const spare = size * 2 + 1;
+  // The slab reaches well past the flare on every side, so its own edges lie far from the ones to round. At a sharp
+  // tip the mitred flare runs many times its size beyond the body (8 times at 14 degrees), hence the wide margin.
+  const spare = size * 40 + 1;
   const level = atTop ? height : 0;
   const thickness = Math.max(1, size);
   const slab = cad.makeBoxFromCorners(

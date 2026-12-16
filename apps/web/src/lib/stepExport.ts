@@ -1,3 +1,4 @@
+import { flaredHalfExtents } from "@/lib/flaredShapeGeometry";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import type { WorkplaneShape } from "@/types/layerling";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
@@ -638,11 +639,10 @@ export type Aabb = { min: [number, number, number]; max: [number, number, number
 // when the hole is mirrored upside down), and a turned one round a body with a tip at both ends, which holds it however
 // it is turned. A flare at the foot or top (shapeFlare.ts) widens it by the flare all round.
 export function worldAabb(shape: WorkplaneShape): Aabb {
-  // A flare (shapeFlare.ts) reaches out from the walls by its size, at the foot or top.
-  const flare = shapeFlare(shape);
-  const reach = flare ? Math.max(flare.bottom, flare.top) : 0;
-  const w = shapeWidth(shape) + 2 * reach;
-  const d = shapeDepth(shape) + 2 * reach;
+  // A flare (shapeFlare.ts) reaches out from the walls, further than its size at a sharp mitred tip.
+  const flared = flaredHalfExtents(shape);
+  const w = flared ? 2 * flared.x : shapeWidth(shape);
+  const d = flared ? 2 * flared.z : shapeDepth(shape);
   const h = shape.height;
   const tip = shapeDrillPointLength(shape);
   const cx = shape.x;
