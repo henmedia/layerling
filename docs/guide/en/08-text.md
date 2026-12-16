@@ -87,6 +87,8 @@ For lettering on a side face, first put the workplane on that face, see [View an
 
 Cut through a plate, letters like O, A and B lose their middle: it lies loose inside the letter and falls out. {{ui:stencilBridges.title}} holds it to the plate with small bridges, as on a stencil.
 
+![A stencil: small bridges hold the middles of B, O and A.](shot:stencil)
+
 1. Switch the text to {{ui:inspector.hole}}, let it reach through the plate and select both, grouped or not.
 2. Click {{ui:stencilBridges.title}} in the {{ui:editor.section.splitShape}} group of the ribbon, right-click the selection, or find it with [[Ctrl]]+[[K]]. The bridges show in orange where they will go.
 3. Set {{ui:stencilBridges.width}} and {{ui:stencilBridges.count}}. {{ui:stencilBridges.height}} starts at the plate's thickness; lower bridges sit flush with the bottom, in the middle or flush with the top of the plate, as {{ui:stencilBridges.position}} says. On a spray stencil, bridges at the top leave room under them for the paint.
@@ -142,6 +144,8 @@ Type the names into {{ui:textLayers.names}}, one per line, up to a hundred. The 
 ## Icon tags
 
 An icon tag is the same tag with an SVG icon instead of letters: a heart, a cloud, a club's logo. The icon on top, under it the same outline a little wider in a second colour, at the bottom a plate without holes.
+
+![An icon tag: a heart on top, a wider rim in a second colour and the plate with a key ring hole.](shot:icon-tag)
 
 - **A new icon tag:** choose {{ui:shape.iconTag}} in the shape library. A small window opens: click {{ui:iconTag.browse}}, pick an SVG, PNG or JPG file, check the picture, type the {{ui:iconTag.width}} of the tag (at its widest point, without the key ring tab: the icon is worked out from it) and click {{ui:iconTag.ok}}. The tag stands in the middle of the plate, in the same layers as a new name tag.
 - **From a sketch body:** an imported SVG, or a sketch you drew, has {{ui:nameTag.makeLayers}} at the top of its settings.

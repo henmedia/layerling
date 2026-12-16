@@ -133,6 +133,8 @@ If you resize a hollowed body later, layerling hollows it again at the new size 
 
 {{ui:editor.tool.lid}} makes the lid for a body that is open at the top: a box you hollowed with its top open, a pot, a tray. Select the body and click {{ui:editor.tool.lid}}. In the window you choose the kind:
 
+![A hollowed box and its lid, turned over with the lip up, ready to print.](shot:lid)
+
 - {{ui:lid.type.plug}}: a plate as large as the body with a lip below it that goes into the opening.
 - {{ui:lid.type.cap}}: a plate a wall wider than the body with a rim below it that goes over the outside.
 - {{ui:lid.type.both}}: a plate a wall wider than the body with both: a lip into the opening and a rim over the outside. The body's wall sits in a groove between them, like on a food container.
@@ -222,6 +224,8 @@ Pick {{ui:lid.type.slideOver}} for a box that stands outside, such as one on a b
 ## Molds and dies
 
 {{ui:editor.tool.mold}} turns a body into a mold to cast it, or into a stamp and die to press it into sheet. The body is the master, the shape you want to copy. Select it and click {{ui:editor.tool.mold}}. In the window you choose what to make:
+
+![A ball and the two halves of its mold, with cone keys in the corners.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: a rigid mold in two halves, printed and cast in directly: resin, plaster, wax, soap, chocolate or concrete. Cone keys line the halves up (one is smaller, so the mold closes only one way), a funnel and a sprue lead the material in at the master's highest point, and vents let the air out where it would be trapped. Pry slots on the seam help to part the halves, and clamp ears with bolt holes hold them together if you like.
 - {{ui:mold.kind.box}}: a frame and a base plate to pour silicone round the printed master. The master sits in a shallow seat, the frame stands in a groove so nothing runs out. The window says how much silicone it takes.

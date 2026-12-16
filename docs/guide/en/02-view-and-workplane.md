@@ -147,6 +147,8 @@ To look straight at the workplane, press [[P]] or click {{ui:camera.lookOntoWork
 
 When a design holds more than one plate can print, a box with its lid and inserts for example, it can have several build plates. Click {{ui:editor.tool.buildPlates}} in the {{ui:editor.group.arrange}} group, or choose {{ui:plates.moveTo}} in the menu of a right click on a body. A bar appears at the foot of the view with one button per plate; the number on it says how many bodies stand on the plate.
 
+![Two build plates side by side, with one body on each.](shot:build-plates)
+
 - Every plate is as large as the workplane, and the plates lie side by side to the right of the first one, 20 mm apart. A body belongs to the plate the middle of its footprint stands on, so dragging it across puts it on the other plate. A design holds up to 12 plates.
 - A click on a plate in the bar looks at it, and new shapes, imported files and pasted parts then land on it. {{ui:plates.showAll}} looks at all of them. A double click on a plate, or {{ui:plates.rename}}, gives it a name such as "Lid", which is written on the plate.
 - {{ui:plates.selectBodies}}, the button after {{ui:plates.remove}}, selects every visible body on the active plate. That is how a whole plate goes into another design: select it, press [[Ctrl]]+[[C]] to copy it or [[Ctrl]]+[[X]] to take it out, open the other design, click the plate it should go on and press [[Ctrl]]+[[V]]. The parts land on that plate laid out as they were. [[Delete]] empties the plate instead.

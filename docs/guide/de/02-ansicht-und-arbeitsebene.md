@@ -147,6 +147,8 @@ Um gerade auf die Arbeitsebene zu schauen, drücke [[P]] oder klicke in der Ansi
 
 Passt ein Entwurf nicht auf eine Platte, etwa eine Dose mit Deckel und Einsätzen, bekommt er mehrere Druckplatten. Klicke {{ui:editor.tool.buildPlates}} in der Gruppe {{ui:editor.group.arrange}} oder wähle {{ui:plates.moveTo}} im Menü eines Rechtsklicks auf einen Körper. Am unteren Rand der Ansicht erscheint eine Leiste mit einem Knopf je Platte; die Zahl darauf sagt, wie viele Körper auf der Platte stehen.
 
+![Zwei Druckplatten nebeneinander, auf jeder ein Körper.](shot:build-plates)
+
 - Jede Platte ist so groß wie die Arbeitsfläche, die Platten liegen rechts neben der ersten, 20 mm auseinander. Ein Körper gehört zu der Platte, auf der die Mitte seiner Grundfläche steht; zieht man ihn hinüber, steht er auf der anderen Platte. Ein Entwurf hat bis zu 12 Platten.
 - Ein Klick auf eine Platte in der Leiste zeigt sie, und neue Formen, importierte Dateien und eingefügte Teile landen dann auf ihr. {{ui:plates.showAll}} zeigt alle. Ein Doppelklick auf eine Platte oder {{ui:plates.rename}} gibt ihr einen Namen wie „Deckel“, der auf der Platte steht.
 - {{ui:plates.selectBodies}}, der Knopf hinter {{ui:plates.remove}}, wählt jeden sichtbaren Körper auf der aktiven Platte aus. So kommt eine ganze Platte in einen anderen Entwurf: auswählen, mit [[Strg]]+[[C]] kopieren oder mit [[Strg]]+[[X]] herausnehmen, den anderen Entwurf öffnen, die Platte anklicken, auf die sie soll, und [[Strg]]+[[V]] drücken. Die Teile landen auf dieser Platte, so angeordnet wie vorher. Mit [[Entf]] leerst du die Platte stattdessen.

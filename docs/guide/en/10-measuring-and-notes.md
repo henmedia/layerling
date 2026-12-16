@@ -102,6 +102,8 @@ The check measures the triangle mesh the slicer gets. A round axle and its bore 
 
 A note records what the geometry does not say: "This screw is 0.3 mm too tight", "print the lid yet", "dimension from Peter". Place one with {{ui:editor.tool.note}} or the [[N]] key.
 
+![A note pinned to a body shows as a numbered pin.](shot:notes)
+
 - If you place the note **on a body**, it travels with it.
 - If you place it **beside**, it stays on the workplane ({{ui:note.free}}).
 - {{ui:note.detach}} releases an attached note from the body.

@@ -52,6 +52,8 @@ How steep your printer manages is set in the settings under {{ui:workspace.appea
 
 A part printed tilted on one edge, at 45° say, often needs no supports: its faces are steep enough. But it stands on a thin edge and can fall over. The {{ui:supportRib.title}} holds it: a thin rib stands under its lower face a small gap away, on an oval foot, and tiny bridges hold the part to it. Turn the part onto its edge first and let it stand on the plate.
 
+![A plate printed standing at 45°, held by a support rib under its lower face.](shot:support-rib)
+
 1. Select the part and click {{ui:supportRib.title}} in the {{ui:editor.section.splitShape}} group of the ribbon, right-click the part, or find it with [[Ctrl]]+[[K]].
 2. Click the lower face where the rib should stand. The face must look down, slope between 15° and 75° and reach down to the plate; the rib stands straight down the face from your click. If the part's bottom edge is rounded or chamfered, the face may stop up to 3 mm above the plate: click the flat face above the rounding.
 3. Set {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} and {{ui:supportRib.firstLayer}} as in your slicer. The rib is two lines of the nozzle thick, the gap to the part half a line; each bridge is one line wide and exactly one layer high and lies on a layer of the print, so the slicer prints it as one thin line that breaks off cleanly. {{ui:supportRib.height}} is how high the rib reaches up the face (half way to start), {{ui:supportRib.bridgeSpacing}} how far apart the bridges are, in whole layers.
@@ -107,6 +109,8 @@ What the paper cannot show is how your printer deviates: the plastic shrinks a l
 ### Print analysis and layer view
 
 {{ui:editor.tool.layerCheck}}, next to {{ui:editor.tool.printCheck}}, goes one step further: it cuts the selected objects (or every visible one) into the layers your printer lays down and compares each layer with the one below, all in one go. You do not have to page through layers to find a problem: the window lists its **findings**, problems (red) first, then hints (yellow), from the bottom up. Each line says where and how bad, for example "Layer 83–97 (16.6–19.4 mm): Overhang 62°, 1.4 cm²", and what helps. Layers in a row with the same problem at the same place make one finding.
+
+![The print analysis of a ball.](shot:layer-view)
 
 Before it looks at layers it checks the whole: a part that reaches into the print bed ({{ui:finding.kind.inBed}}; layers below the workplane are not counted), a part that floats above it, a mesh that is not closed, a part larger than the printer chosen in the settings. Then, layer by layer: {{ui:finding.kind.unsupported}} (a place that starts with nothing under it, such as the arms of a T), {{ui:finding.kind.overhang}} (a hint from 45°, a problem from 60° from the vertical), {{ui:finding.kind.bridge}} (a hint from a span of 10 mm), {{ui:finding.kind.thinWall}} (under two lines of the nozzle), {{ui:finding.kind.smallIsland}} (a separate place under 2 mm² that goes on for 2 mm or more) and {{ui:finding.kind.adhesion}}. Choose {{ui:layerCheck.layerHeight}} and {{ui:layerCheck.nozzle}} at the top; the limits are under {{ui:layerCheck.advanced}}. Places under 0.05 mm², such as a tip or the last layer, are not rated. The check runs in the background with a bar; {{ui:layerCheck.stop}} stops it at once.
 

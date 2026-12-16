@@ -87,6 +87,8 @@ Für Beschriftungen auf einer Seitenfläche legst du vorher die Arbeitsebene auf
 
 Durch eine Platte geschnitten, verlieren Buchstaben wie O, A und B ihre Mitte: Sie liegt lose im Buchstaben und fällt heraus. {{ui:stencilBridges.title}} hält sie mit kleinen Stegen an der Platte, wie bei einer Schablone.
 
+![Eine Schablone: Kleine Stege halten die Innenteile von B, O und A.](shot:stencil)
+
 1. Schalte den Text auf {{ui:inspector.hole}}, lass ihn durch die Platte reichen und wähle beides aus, gruppiert oder nicht.
 2. Klicke im Menüband in der Gruppe {{ui:editor.section.splitShape}} auf {{ui:stencilBridges.title}}, mach einen Rechtsklick auf die Auswahl oder finde es mit [[Strg]]+[[K]]. Die Stege erscheinen orange dort, wo sie hinkommen.
 3. Stelle {{ui:stencilBridges.width}} und {{ui:stencilBridges.count}} ein. {{ui:stencilBridges.height}} beginnt bei der Dicke der Platte; niedrigere Stege sitzen bündig unten, in der Mitte oder bündig oben, wie es {{ui:stencilBridges.position}} sagt. Bei einer Sprühschablone lassen Stege oben darunter Platz für die Farbe.
@@ -142,6 +144,8 @@ Tippe die Namen in die {{ui:textLayers.names}}, einen je Zeile, bis zu hundert. 
 ## Symbolschilder
 
 Ein Symbolschild ist dasselbe Schild mit einem SVG-Symbol statt Buchstaben: ein Herz, eine Wolke, das Logo eines Vereins. Oben das Symbol, darunter derselbe Umriss etwas breiter in einer zweiten Farbe, zuunterst eine Platte ohne Löcher.
+
+![Ein Symbolschild: oben ein Herz, darunter ein breiterer Rand in einer zweiten Farbe und die Platte mit Loch für den Schlüsselring.](shot:icon-tag)
 
 - **Ein neues Symbolschild:** Wähle in der Formenbibliothek {{ui:shape.iconTag}}. Ein kleines Fenster öffnet sich: Klicke auf {{ui:iconTag.browse}}, wähle eine SVG-, PNG- oder JPG-Datei, prüfe das Bild, tippe die {{ui:iconTag.width}} des Schilds ein (an der breitesten Stelle, ohne Lasche: das Symbol wird daraus berechnet) und klicke auf {{ui:iconTag.ok}}. Das Schild steht in der Mitte der Platte, in denselben Schichten wie ein neues Namensschild.
 - **Aus einem Skizzenkörper:** Eine importierte SVG oder eine selbst gezeichnete Skizze hat oben in ihren Einstellungen {{ui:nameTag.makeLayers}}.

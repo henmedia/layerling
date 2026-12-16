@@ -133,6 +133,8 @@ Auch ein Körper mit einer Tasche lässt sich aushöhlen, etwa ein Block mit ein
 
 {{ui:editor.tool.lid}} macht den Deckel für einen Körper, der oben offen ist: eine Kiste, die du mit offener Oberseite ausgehöhlt hast, einen Topf, eine Schale. Wähle den Körper und klicke auf {{ui:editor.tool.lid}}. Im Fenster wählst du die Art:
 
+![Eine ausgehöhlte Schachtel und ihr Deckel, umgedreht mit der Lippe nach oben, fertig zum Drucken.](shot:lid)
+
 - {{ui:lid.type.plug}}: eine Platte so groß wie der Körper, darunter eine Lippe, die in die Öffnung greift.
 - {{ui:lid.type.cap}}: eine Platte eine Wand breiter als der Körper, darunter ein Rand, der außen herum greift.
 - {{ui:lid.type.both}}: eine Platte eine Wand breiter als der Körper mit beidem: einer Lippe in die Öffnung und einem Rand außen herum. Die Wand des Körpers sitzt dazwischen in einer Nut, wie bei einer Frischhaltedose.
@@ -222,6 +224,8 @@ Wähle {{ui:lid.type.slideOver}} für eine Kiste, die draußen steht, etwa auf d
 ## Gussformen und Stanzwerkzeuge
 
 {{ui:editor.tool.mold}} macht aus einem Körper eine Form, um ihn abzugießen, oder einen Stempel mit Matrize, um ihn in dünnes Material zu pressen. Der Körper ist das Urmodell, die Form, die du kopieren willst. Wähle es aus und klicke auf {{ui:editor.tool.mold}}. Im Fenster wählst du, was entstehen soll:
+
+![Eine Kugel und die zwei Hälften ihrer Gussform, mit Kegeln in den Ecken.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: eine feste Form aus zwei Hälften, gedruckt und direkt zum Gießen: Harz, Gips, Wachs, Seife, Schokolade oder Beton. Zentrierkegel richten die Hälften aus (einer ist kleiner, die Form schließt nur in einer Richtung), Trichter und Einguss führen das Material an der höchsten Stelle des Urmodells hinein, und Entlüftungen lassen die Luft dort hinaus, wo sie eingeschlossen wäre. Hebelschlitze an der Trennfuge helfen beim Öffnen, und auf Wunsch halten Spannlaschen mit Schraubenlöchern die Hälften zusammen.
 - {{ui:mold.kind.box}}: ein Rahmen mit Bodenplatte, um Silikon um das gedruckte Urmodell zu gießen. Das Urmodell sitzt in einer flachen Vertiefung, der Rahmen steht in einer Nut, damit nichts ausläuft. Das Fenster sagt, wie viel Silikon nötig ist.
