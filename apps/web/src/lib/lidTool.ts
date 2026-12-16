@@ -1366,15 +1366,21 @@ export type LidGrip = { count: number; width: number; depth: number; outer: numb
  * next as a ridge; where that is less than MIN_LID_GRIP_WIDTH, there are as many notches as fit that wide instead.
  */
 export function lidGripPlan(options: Pick<LidOptions, "gripNotches" | "gripWidth" | "gripDepth">, capRadius: number): LidGrip | null {
-  if (!(options.gripNotches > 0) || !(capRadius > 0)) return null;
   let count = Math.round(options.gripNotches);
-  const outer = capRadius + options.gripDepth;
-  // The straight distance between two neighbouring notches' middles on the ridges' outer face, of which a notch may take
-  // all but the ridge's share.
-  const room = (notches: number) => (1 - GRIP_MIN_RIDGE) * 2 * outer * Math.sin(Math.PI / Math.max(notches, 2));
-  while (count > 2 && room(count) < MIN_LID_GRIP_WIDTH) count -= 1;
-  const width = Math.min(options.gripWidth, room(count));
-  const depth = Math.min(options.gripDepth, width / 2);
+  if (!(count > 0) || !(capRadius > 0)) return null;
+  // The straight distance between two neighbouring notches' middles on the ridges' outer face is 2 sin(180 / count)
+  // times that face's radius, and a notch may take all but the ridge's share of it: `share` times the radius. The face
+  // lies `depth` out from the rim, and the depth is held to half the width: where that holds, the width is what the
+  // share of the rim's radius and half the width gives, w = share (r + w / 2).
+  const share = (notches: number) => (1 - GRIP_MIN_RIDGE) * 2 * Math.sin(Math.PI / Math.max(notches, 2));
+  const fit = (notches: number) => {
+    const width = Math.min(options.gripWidth, share(notches) * (capRadius + options.gripDepth));
+    if (options.gripDepth <= width / 2) return { width, depth: options.gripDepth };
+    const held = Math.min(options.gripWidth, (share(notches) * capRadius) / (1 - share(notches) / 2));
+    return { width: held, depth: held / 2 };
+  };
+  while (count > 2 && fit(count).width < MIN_LID_GRIP_WIDTH) count -= 1;
+  const { width, depth } = fit(count);
   return { count, width, depth, outer: capRadius + depth };
 }
 

@@ -100,6 +100,15 @@ describe("finger notches round a screw or bayonet cap", () => {
     expect(small.count).toBeLessThan(60);
     expect(small.width).toBeGreaterThanOrEqual(2 - 1e-9);
     expect(lidGripPlan({ gripNotches: 0, gripWidth: 8, gripDepth: 1.5 }, 30)).toBeNull();
+    expect(lidGripPlan({ gripNotches: 0.4, gripWidth: 8, gripDepth: 1.5 }, 30)).toBeNull();
+    // Where the depth is held to half a held width, the ridges' face comes nearer the axis, and the room there is what
+    // counts: every notch still leaves a quarter of it as a ridge (round 1 of the review).
+    for (const [notches, width, depth, radius] of [[24, 8, 6, 7.6], [60, 30, 6, 10], [12, 30, 6, 30], [8, 4, 6, 20], [3, 30, 6, 5]]) {
+      const plan = lidGripPlan({ gripNotches: notches, gripWidth: width, gripDepth: depth }, radius)!;
+      expect(plan.width).toBeLessThanOrEqual(0.75 * 2 * plan.outer * Math.sin(Math.PI / Math.max(plan.count, 2)) + 1e-9);
+      expect(plan.depth).toBeLessThanOrEqual(plan.width / 2 + 1e-9);
+      expect(plan.outer).toBeCloseTo(radius + plan.depth, 9);
+    }
   });
 
   it("reads and clamps its settings, none unless asked", () => {
