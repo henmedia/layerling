@@ -137,7 +137,7 @@ Klik på den tomme plade i stedet, og arbejdsplanet er det normale igen: hele pl
 
 På en flade snapper arbejdsplanets nulpunkt ellers til gitteret. Klik tæt på et hjørne af fladen og det sidder præcis på det hjørne. Tæt på en kant ligger det på kanten, og gitteret flugter med det; det er sådan du med vilje vælger gitterets vinkel. Uden et hjørne eller en kant løber gitteret på en liggende flade parallelt med formen, så på en vendt kasse er det vendt med den.
 
-Et klik ved siden af pladen eller [[Esc]] returnerer arbejdsplanet til grundpladen. Hurtigere er {{ui:camera.resetWorkplane}}: knappen med pilen nedad sidder i visningsbjælken under øjet mens arbejdsplanet ligger på en flade. [[Shift]]+[[W]] lægger det direkte på den aktuelt valgte flade. [[Alt]]+[[W]] lægger det altid tilbage på grundpladen, uanset om noget er valgt. Holder du [[Shift]] mens du klikker, peger planet den anden vej.
+Et klik ved siden af pladen eller [[Esc]] returnerer arbejdsplanet til grundpladen. Hurtigere er {{ui:camera.resetWorkplane}}: knappen med pilen nedad sidder i visningsbjælken under øjet mens arbejdsplanet ligger på en flade. [[Shift]]+[[W]] lægger det direkte på oversiden af det valgte legeme. [[Alt]]+[[W]] lægger det altid tilbage på grundpladen, uanset om noget er valgt. Holder du [[Shift]] mens du klikker, peger planet den anden vej.
 
 Mens et arbejdsplan ligger på en flade, dukker et øje op ved siden af {{ui:camera.placeWorkplane}}. Det skjuler arbejdsplanet uden at droppe det, for et klart blik på designet: nye former lander stadig på den flade, og rotation drejer stadig omkring det. Et klik på øjet viser det igen, og det samme gør et nyt arbejdsplan. En kasses størrelseshåndtag følger også et arbejdsplan, der står på en af dens sider: hjørne- og sidehåndtagene ligger på den flade, og hvert af dem ændrer det mål af kassen, der løber langs det. Håndtaget midt på fladen ændrer målet på tværs.
 
@@ -146,6 +146,8 @@ Vil du se lige ind på arbejdsplanet, så tryk [[P]] eller klik på {{ui:camera.
 ## Byggeplader
 
 Når et design rummer mere, end én plade kan printe, for eksempel en æske med låg og indsatser, kan det få flere byggeplader. Klik på {{ui:editor.tool.buildPlates}} i gruppen {{ui:editor.group.arrange}}, eller vælg {{ui:plates.moveTo}} i menuen ved et højreklik på et legeme. Nederst i visningen kommer en linje med én knap pr. plade; tallet på den siger, hvor mange legemer der står på pladen.
+
+![To byggeplader ved siden af hinanden, med ét legeme på hver.](shot:build-plates)
 
 - Hver plade er lige så stor som arbejdsfladen, og pladerne ligger side om side til højre for den første, 20 mm fra hinanden. Et legeme hører til den plade, midten af dets grundflade står på, så trækker man det over, står det på den anden plade. Et design har op til 12 plader.
 - Et klik på en plade i linjen viser den, og nye former, importerede filer og indsatte dele lander så på den. {{ui:plates.showAll}} viser dem alle. Et dobbeltklik på en plade eller {{ui:plates.rename}} giver den et navn som "Låg", der står skrevet på pladen.
@@ -157,7 +159,7 @@ Når et design rummer mere, end én plade kan printe, for eksempel en æske med 
 - {{ui:plates.perRow}}, listen ved siden af, bestemmer, hvor mange plader der står i en række: otte plader kan stå som to rækker med fire. Næste række ligger foran, og legemerne flytter med deres plade; Fortryd gendanner rækkerne og legemerne samlet.
 - {{ui:plates.export}} skriver den aktive plade som 3MF med ét klik, under pladens navn og uanset hvad der er markeret. [[Shift]] og et klik åbner eksportvinduet med den plade valgt, til et andet format.
 - Med en valgt printer kontrolleres hvert legeme mod sin egen plade, og byggehøjden regnes fra det laveste legeme på den plade. En plade med et legeme, der ikke passer, viser sit tal med rødt.
-- I egenskaberne regnes X fra midten af legemets egen plade.
+- I egenskaberne regnes både X og Y fra midten af legemets egen plade.
 
 Eksportvinduet tilbyder så {{ui:export.plates}}: alle plader i én fil, side om side som i designet; én fil pr. plade, samlet i en ZIP (STL, 3MF og OBJ); eller en enkelt plade, sat hvor den første plade er. En slicer åbner hver fil som én plade, så vil man printe pladerne efter hinanden, tager man filerne pr. plade. I OrcaSlicer lægger “Arrange” i en 3MF med alle plader legemer, der ikke kan stå sammen på én plade, på hver sin plade. At flytte legemer mellem plader, fordele dem, ændre rækkefølgen og fjerne en plade kan fortrydes; at tilføje en tom plade og navngive en plade gemmes med designet uden et fortryd-trin.
 
@@ -219,7 +221,7 @@ Skitsevisningen har sine egne farver: {{ui:workspace.sketchBackground}} for vind
 
 ### Udseende: aksepile og kantlinjer
 
-{{ui:workspace.showAxes}} (til som standard) tegner tre pile ved pladens bagerste venstre hjørne: **X** i rød til højre, **Y** i grøn bagud og **Z** i blå opad, den måde positionsfelterne tæller på. Det er højrehåndsreglen Tinkercad, CAD-programmer og slicerne også bruger. Med arbejdsplanet på en flade følger de den. Slå dem fra her hvis de er i vejen. Så længe pilene er slået til, får gitterets midterkors også deres farver: linjen langs X rød, den langs Y grøn, så du selv på en lille del straks kan se, hvilken vej hver akse går. I skitsen får de to nullinjer også disse farver.
+{{ui:workspace.showAxes}} (til som standard) tegner tre pile ved pladens forreste venstre hjørne: **X** i rød til højre, **Y** i grøn bagud og **Z** i blå opad, den måde positionsfelterne tæller på. Det er højrehåndsreglen Tinkercad, CAD-programmer og slicerne også bruger. Med arbejdsplanet på en flade følger de den. Slå dem fra her hvis de er i vejen. Så længe pilene er slået til, får gitterets midterkors også deres farver: linjen langs X rød, den langs Y grøn, så du selv på en lille del straks kan se, hvilken vej hver akse går. I skitsen får de to nullinjer også disse farver.
 
 {{ui:workspace.edgeLines}} tegner et omrids på hvert legeme, i farven {{ui:workspace.edgeColor}} (sort til at begynde med, som i Tinkercad): det hjælper når mørke farver løber sammen. Det er fra som standard, og meget store importerede meshes udelades.
 
@@ -281,7 +283,7 @@ Under {{ui:workspace.measurement}} i indstillingerne sætter du {{ui:workspace.u
 
 Under {{ui:workspace.customSnapGrids}} samme sted tilføjer du dine egne snap-trin: et navn og en størrelse i millimeter, for eksempel "Pin pitch 2,54 mm" for afstanden mellem DIP-chips, pin headers og perfboard-huller, eller "MX Key Unit" med 19,05 mm for afstanden mellem tastaturtaster. Snap-trinsmenuen tilbyder så det mål helt, halvt og kvart (1 ×, ½ × og ¼ ×), så former kan flyttes med en pitch, en halv pitch eller en kvart pitch. Vil du kun have målet selv, fjerner du flueben ved {{ui:workspace.customSnapGridParts}} ved siden af det; menuen har så kun det ene trin. Brugerdefinerede trin gemmes med designet og følger med {{ui:workspace.makeDefault}}. Menuen viser dem efter standardtrinene, i listens rækkefølge: træk et trin i grebet foran det, flyt det med pilene ved siden af grebet, eller sæt dem alle på én gang fra små til store med {{ui:workspace.customSnapGridSort}}.
 
-{{ui:workspace.startWithCornerRuler}}: hvert nyt design i denne browser starter så med en vinkelmåler i nulpunktet, se [Måling og noter](chapter:measuring-and-notes). Designs, du allerede har, forbliver som de er, og en vinkelmåler, du fjerner fra et design, forbliver væk. Nedenunder giver {{ui:workspace.startCornerRulerPlace}} valget {{ui:workspace.startCornerRulerPlace.origin}} eller {{ui:workspace.startCornerRulerPlace.plateCorner}}: vinkelmåleren dækker så pladen på printeren, der er valgt i indstillingerne, med hjørnet forrest til venstre.
+{{ui:workspace.startWithCornerRuler}}: hvert nyt design i denne browser starter så med en vinkelmåler i nulpunktet, se [Måling og noter](chapter:measuring-and-notes). Designs, du allerede har, forbliver som de er, og en vinkelmåler, du fjerner fra et design, forbliver væk. Nedenunder giver {{ui:workspace.startCornerRulerPlace}} valget {{ui:workspace.startCornerRulerPlace.origin}} eller {{ui:workspace.startCornerRulerPlace.plateCorner}}: vinkelmåleren dækker så designets plade med hjørnet forrest til venstre.
 
 ### Arbejdsplan: plade og printer
 

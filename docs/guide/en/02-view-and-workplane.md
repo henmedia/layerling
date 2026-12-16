@@ -137,7 +137,7 @@ Click on the empty plate instead, and the workplane is the normal one again: the
 
 On a face the origin of the workplane otherwise snaps to the grid. Click close to a corner of the face and it sits exactly on that corner. Close to an edge it lies on the edge, and the grid lines up with it; that is how you choose the angle of the grid on purpose. Without a corner or an edge, the grid on a lying face runs parallel to the body, so on a turned box it is turned with it.
 
-A click beside the plate or [[Esc]] returns the workplane to the base plate. Quicker still is {{ui:camera.resetWorkplane}}: the button with the downward arrow sits in the view bar below the eye while the workplane lies on a face. [[Shift]]+[[W]] puts it directly on the currently selected face. [[Alt]]+[[W]] puts it back on the base plate at any time, whether something is selected or not. If you hold [[Shift]] while clicking, the plane points the other way.
+A click beside the plate or [[Esc]] returns the workplane to the base plate. Quicker still is {{ui:camera.resetWorkplane}}: the button with the downward arrow sits in the view bar below the eye while the workplane lies on a face. [[Shift]]+[[W]] puts it directly on the top face of the selected body. [[Alt]]+[[W]] puts it back on the base plate at any time, whether something is selected or not. If you hold [[Shift]] while clicking, the plane points the other way.
 
 While a workplane sits on a face, an eye appears next to {{ui:camera.placeWorkplane}}. It hides the workplane without dropping it, for a clear look at the design: new shapes still land on that face, and rotating still turns about it. A click on the eye shows it again, and so does setting a new workplane. A box's size handles follow a workplane that stands on one of its sides too: the corner and edge handles lie on that face, and each one changes the box's own width, length or height that runs along it. The handle in the middle of the face changes the size across it.
 
@@ -146,6 +146,8 @@ To look straight at the workplane, press [[P]] or click {{ui:camera.lookOntoWork
 ## Build plates
 
 When a design holds more than one plate can print, a box with its lid and inserts for example, it can have several build plates. Click {{ui:editor.tool.buildPlates}} in the {{ui:editor.group.arrange}} group, or choose {{ui:plates.moveTo}} in the menu of a right click on a body. A bar appears at the foot of the view with one button per plate; the number on it says how many bodies stand on the plate.
+
+![Two build plates side by side, with one body on each.](shot:build-plates)
 
 - Every plate is as large as the workplane, and the plates lie side by side to the right of the first one, 20 mm apart. A body belongs to the plate the middle of its footprint stands on, so dragging it across puts it on the other plate. A design holds up to 12 plates.
 - A click on a plate in the bar looks at it, and new shapes, imported files and pasted parts then land on it. {{ui:plates.showAll}} looks at all of them. A double click on a plate, or {{ui:plates.rename}}, gives it a name such as "Lid", which is written on the plate.
@@ -157,7 +159,7 @@ When a design holds more than one plate can print, a box with its lid and insert
 - {{ui:plates.perRow}}, the list beside it, sets how many plates stand in a row: eight plates can stand as two rows of four. The next row lies in front, and the bodies move with their plates; Undo restores the rows and the bodies together.
 - {{ui:plates.export}} writes the active plate as a 3MF in one click, under the plate's name and whatever is selected. [[Shift]] and a click opens the export window with that plate chosen, for another format.
 - With a printer chosen, every body is checked against its own plate, and the build height counts from the lowest body on that plate. A plate with a body that does not fit shows its number in red.
-- In the properties, X counts from the middle of the body's own plate.
+- In the properties, X and Y count from the middle of the body's own plate.
 
 The export window then offers {{ui:export.plates}}: all plates in one file, side by side as in the design; one file per plate, packed in a ZIP (STL, 3MF and OBJ); or a single plate, set where the first plate is. A slicer opens every file as one plate, so to print the plates one after another, take the files per plate. In OrcaSlicer, Arrange on a 3MF of all plates puts bodies too large to share a plate one to a plate. Moving bodies between plates, arranging them, ordering plates and removing a plate can be undone; adding an empty plate and naming a plate are kept with the design without an undo step.
 
@@ -220,7 +222,7 @@ The sketch view has its own colours: {{ui:workspace.sketchBackground}} for the w
 
 ### Appearance: axis arrows and edge lines
 
-{{ui:workspace.showAxes}} (on by default) draws three arrows at the back left corner of the plate: **X** in red to the right, **Y** in green to the back and **Z** in blue upwards, the way the position fields count. That is the right-hand rule Tinkercad, CAD programs and the slicers use too. With the workplane on a face they follow it. Switch them off here if they are in your way. While the arrows are on, the centre cross of the grid takes their colours too: the line along X red, the one along Y green, so on a small part you see at once which way each axis runs. In the sketch, the two zero lines take these colours too.
+{{ui:workspace.showAxes}} (on by default) draws three arrows at the front left corner of the plate: **X** in red to the right, **Y** in green to the back and **Z** in blue upwards, the way the position fields count. That is the right-hand rule Tinkercad, CAD programs and the slicers use too. With the workplane on a face they follow it. Switch them off here if they are in your way. While the arrows are on, the centre cross of the grid takes their colours too: the line along X red, the one along Y green, so on a small part you see at once which way each axis runs. In the sketch, the two zero lines take these colours too.
 
 {{ui:workspace.edgeLines}} draws an outline on every body, in the colour of {{ui:workspace.edgeColor}} (black to begin with, as in Tinkercad): it helps when dark colours run into each other. It is off by default, and very large imported meshes are left out.
 
@@ -282,7 +284,7 @@ Under {{ui:workspace.measurement}} in the settings you set the {{ui:workspace.un
 
 Under {{ui:workspace.customSnapGrids}} in the same place you add snap steps of your own: a name and a size in millimetres, for example "Pin pitch 2.54 mm" for the spacing of DIP chips, pin headers and perfboard holes, or "MX Key Unit" with 19.05 mm for the spacing of keyboard keys. The snap step menu then offers that measure whole, halved and quartered (1 ×, ½ × and ¼ ×), so shapes can be moved by one pitch, half a pitch or a quarter pitch. If you want just the measure itself, untick {{ui:workspace.customSnapGridParts}} beside it; the menu then has only that one step. Custom steps are kept with the design and go along with {{ui:workspace.makeDefault}}. The menu lists them after the standard steps, in the order of the list: drag one by the grip in front of it, move it with the arrows beside the grip, or put them all from small to large at once with {{ui:workspace.customSnapGridSort}}.
 
-{{ui:workspace.startWithCornerRuler}}: every new design in this browser then starts with a framing square at the origin, see [Measuring and notes](chapter:measuring-and-notes). Designs you already have stay as they are, and a square you remove from a design stays removed. Below it, {{ui:workspace.startCornerRulerPlace}} offers {{ui:workspace.startCornerRulerPlace.origin}} or {{ui:workspace.startCornerRulerPlace.plateCorner}}: the square then spans the plate of the printer chosen in the settings, with its corner at the front left.
+{{ui:workspace.startWithCornerRuler}}: every new design in this browser then starts with a framing square at the origin, see [Measuring and notes](chapter:measuring-and-notes). Designs you already have stay as they are, and a square you remove from a design stays removed. Below it, {{ui:workspace.startCornerRulerPlace}} offers {{ui:workspace.startCornerRulerPlace.origin}} or {{ui:workspace.startCornerRulerPlace.plateCorner}}: the square then spans the design's build plate, with its corner at the front left.
 
 ### Workplane: plate and printer
 

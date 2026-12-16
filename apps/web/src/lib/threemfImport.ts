@@ -1,4 +1,4 @@
-import { unzipSync } from "fflate";
+import { unzipBoundedEntries } from "@/lib/boundedUnzip";
 import { importedMeshName, importedShapeFromTriangleSoup, type MeshPlacement } from "@/lib/stlImport";
 import type { WorkplaneShape } from "@/types/layerling";
 import { normalizeHexColor, placeColoredParts } from "@/lib/coloredImport";
@@ -74,7 +74,7 @@ type PropertyGroups = {
 };
 
 /** One model file of the package, with its objects by id and the millimetres one of its units is long. */
-type ModelPart = { objects: Map<string, Element>; doc: Document; properties: PropertyGroups; unitScale: number };
+type ModelPart = { objects: Map<string, Element>; doc: Document; properties: PropertyGroups; unitScale: number; saved: boolean };
 
 export type ThreeMfReadOptions = {
   /**
@@ -82,6 +82,8 @@ export type ThreeMfReadOptions = {
    * A design keeps the file and reads it again when it opens; one saved with that reading opens with it.
    */
   ignoreUnit?: boolean;
+  /** The file kept in a saved design: a number left out counts as 0, as when it was imported, so the design still opens. */
+  saved?: boolean;
 };
 
 /** How deep components may nest before we assume a loop. */
@@ -146,7 +148,7 @@ function parseModelPart(bytes: Uint8Array, options: ThreeMfReadOptions): ModelPa
     const id = el.getAttribute("id");
     if (id) objects.set(id, el);
   });
-  return { doc, objects, properties: parseProperties(doc), unitScale: options.ignoreUnit ? 1 : modelUnitScale(doc) };
+  return { doc, objects, properties: parseProperties(doc), unitScale: options.ignoreUnit ? 1 : modelUnitScale(doc), saved: options.saved === true };
 }
 
 /** Normalizes a ZIP entry or 3MF internal path to forward slashes without leading slashes, lowercase. */
@@ -186,6 +188,13 @@ function fileByName(files: Record<string, Uint8Array>, name: string) {
 function metadataOf(element: Element, key: string) {
   const entry = [...element.children].find((child) => localName(child) === "metadata" && child.getAttribute("key") === key);
   return entry?.getAttribute("value") ?? undefined;
+}
+
+function requiredAttrNumber(el: Element, name: string, missingIsZero = false) {
+  const raw = el.getAttribute(name);
+  if (missingIsZero) return Number(raw);
+  if (raw === null || !raw.trim()) return Number.NaN;
+  return Number(raw);
 }
 
 function extruderOf(element: Element) {
@@ -246,8 +255,8 @@ function readSlicerFilaments(files: Record<string, Uint8Array>): SlicerFilaments
         const name = metadataOf(object, "name");
         if (name) result.objectNames.set(id, name);
         const volumes = [...object.children].filter((child) => localName(child) === "volume").map((volume) => ({
-          first: Number(volume.getAttribute("firstid")),
-          last: Number(volume.getAttribute("lastid")),
+          first: requiredAttrNumber(volume, "firstid"),
+          last: requiredAttrNumber(volume, "lastid"),
           extruder: extruderOf(volume),
           skip: prusaVolumeSkipped(volume),
         })).filter((volume) => Number.isInteger(volume.first) && Number.isInteger(volume.last));
@@ -399,9 +408,9 @@ function extractObjectMesh(
   for (let i = 0; i < vertexCount; i++) {
     const el = vertexEls[i];
     // In millimetres before the transform, whose offset is in millimetres too.
-    const x = Number(el.getAttribute("x")) * unitScale;
-    const y = Number(el.getAttribute("y")) * unitScale;
-    const z = Number(el.getAttribute("z")) * unitScale;
+    const x = requiredAttrNumber(el, "x", part.saved) * unitScale;
+    const y = requiredAttrNumber(el, "y", part.saved) * unitScale;
+    const z = requiredAttrNumber(el, "z", part.saved) * unitScale;
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
       throw new Error("3MF contains a non-finite vertex");
     }
@@ -461,9 +470,9 @@ function extractObjectMesh(
   }
   for (let i = 0; i < triangleEls.length; i++) {
     const el = triangleEls[i];
-    const v1 = Number(el.getAttribute("v1"));
-    const second = Number(el.getAttribute("v2"));
-    const third = Number(el.getAttribute("v3"));
+    const v1 = requiredAttrNumber(el, "v1", part.saved);
+    const second = requiredAttrNumber(el, "v2", part.saved);
+    const third = requiredAttrNumber(el, "v3", part.saved);
     const v2 = mirrored ? third : second;
     const v3 = mirrored ? second : third;
     // A corner that is no whole number (a word, a fraction) names no vertex either.
@@ -616,26 +625,23 @@ function readPackage(buffer: ArrayBuffer, options: ThreeMfReadOptions = {}) {
   // 1. Unzip. A file of 0 bytes is not damaged but empty: Chrome and Edge make the file when it is picked, and an export
   // that gave up after that left it so (#2510).
   if (buffer.byteLength === 0) throw new Error("3MF file is empty (0 bytes)");
-  let files: ReturnType<typeof unzipSync>;
+  let files: Record<string, Uint8Array>;
   // Only what is read below: the model files and the slicer's settings. A sliced project (Bambu's .gcode.3mf) carries
-  // its G-code and plate pictures as well, often more than the model, and fflate makes room for each file at the size
-  // its directory gives before inflating it: unpacked, they cost memory for nothing, and a package whose directory
-  // claims gigabytes took the page down (Antigravity round 32).
-  let claimed = 0;
-  let tooLarge = false;
+  // its G-code and plate pictures as well, often more than the model, and bounding both directory sizes and actual
+  // inflated output stops both oversized claims and false-size streams.
+  const TOO_LARGE = Symbol("tooLarge");
   try {
-    files = unzipSync(new Uint8Array(buffer), {
-      filter: (entry) => {
-        if (!THREE_MF_READ_ENTRY.test(normalizePackagePath(entry.name))) return false;
-        claimed += entry.originalSize;
-        if (claimed > THREE_MF_UNPACKED_BYTES) tooLarge = true;
-        return !tooLarge;
-      },
+    files = unzipBoundedEntries(new Uint8Array(buffer), {
+      filter: (entry) => THREE_MF_READ_ENTRY.test(normalizePackagePath(entry.name)),
+      maxTotalBytes: THREE_MF_UNPACKED_BYTES,
+      onTooLarge: () => Object.assign(new Error("3MF file unpacks to more than 1 GB"), { [TOO_LARGE]: true }),
     });
-  } catch {
+  } catch (error) {
+    if (error && typeof error === "object" && TOO_LARGE in error) {
+      throw error;
+    }
     throw new Error("3MF file could not be unzipped — is the file corrupt?");
   }
-  if (tooLarge) throw new Error("3MF file unpacks to more than 1 GB");
 
   // 2. Find the model file (case-insensitive; may be in a subdirectory)
   const modelKey = Object.keys(files).find(

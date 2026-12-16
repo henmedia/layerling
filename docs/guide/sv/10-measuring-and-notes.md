@@ -102,6 +102,8 @@ Kontrollen mäter det triangelnät som slicern får. En rund axel och dess hål 
 
 En anteckning dokumenterar det som geometrin inte säger själv: ”Den här skruven är 0,3 mm för trång”, ”skriv ut locket senare”, ”mått från Peter”. Placera en med {{ui:editor.tool.note}} eller tangenten [[N]].
 
+![En anteckning fäst vid en kropp visas som en numrerad nål.](shot:notes)
+
 - Placerar du anteckningen **på en kropp** följer den med kroppen.
 - Placerar du den **bredvid** stannar den på arbetsytan ({{ui:note.free}}).
 - {{ui:note.detach}} kopplar loss en fäst anteckning från kroppen.

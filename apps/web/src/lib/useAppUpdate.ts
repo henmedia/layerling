@@ -36,6 +36,8 @@ export function useAppUpdate(currentVersion: string, enabled: boolean = true) {
 
     return () => {
       cancelled = true;
+      // Switched off while asking: the answer is dropped, and nothing is being checked any more.
+      setIsChecking(false);
     };
   }, [currentVersion, enabled]);
 

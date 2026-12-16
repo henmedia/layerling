@@ -28,14 +28,17 @@ const asset = toolbarShapeAssets.find((entry) => entry.kind === "thread")!;
 const T8x8 = { threadProfile: "trapezoidal", threadDiameter: 8, threadPitch: 2, threadStarts: 4 } as const;
 
 describe("the starts of a thread", () => {
-  it("are whole, one by default, at most eight and at most a lead of half the circumference", () => {
+  it("are whole, one by default, at most eight and at most a lead of the circumference", () => {
     expect(threadSettings({}).starts).toBe(1);
     expect(normalizeThreadStarts(undefined, 8, 2)).toBe(1);
     expect(normalizeThreadStarts(3.6, 8, 2)).toBe(4);
     expect(normalizeThreadStarts(0, 8, 2)).toBe(1);
-    // 8 mm round: half the circumference is 12.6 mm, six starts of 2 mm.
-    expect(threadStartsLimit(8, 2)).toBe(6);
-    expect(normalizeThreadStarts(8, 8, 2)).toBe(6);
+    // 8 mm round: the circumference is 25.1 mm, six starts of 4 mm.
+    expect(threadStartsLimit(8, 4)).toBe(6);
+    expect(normalizeThreadStarts(8, 8, 4)).toBe(6);
+    // The steep worm of Discussion #2770: 12 mm round, four starts of 7.75 mm, 31 mm a turn.
+    expect(normalizeThreadStarts(4, 12, 7.75)).toBe(4);
+    expect(threadStartsLimit(12, 7.75)).toBe(4);
     expect(threadStartsLimit(40, 1)).toBe(8);
     // A tapered thread has one.
     expect(normalizeThreadStarts(4, 8, 2, true)).toBe(1);

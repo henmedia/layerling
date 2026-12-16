@@ -137,7 +137,7 @@ Nove oblike se ravnajo po delovni ravnini. Na začetku je to osnovna plošča z 
 
 Na ploskvi se izhodišče delovne ravnine sicer zaskoči na mrežo. Če klikneš blizu oglišča ploskve, sedi natanko na tem ogliščku. Blizu roba leži na robu, mreža pa se uskladi z njim; tako zavestno izbereš kot mreže. Brez oglišča ali roba mreža na ležeči ploskvi teče vzporedno s telesom, pri zavrtenem kvadru torej zavrtena z njim.
 
-Klik ob ploščo ali [[Esc]] vrne delovno ravnino na osnovno ploščo. Hitreje gre z {{ui:camera.resetWorkplane}}: gumb s puščico navzdol je v vrstici pogleda pod očesom, dokler ravnina leži na ploskvi. S [[Shift]]+[[W]] jo položiš neposredno na trenutno izbrano ploskev. [[Alt]]+[[W]] jo kadar koli vrne na osnovno ploščo, ne glede na to, ali je kaj izbrano. Če pri kliku držiš [[Shift]], ravnina kaže v drugo smer.
+Klik ob ploščo ali [[Esc]] vrne delovno ravnino na osnovno ploščo. Hitreje gre z {{ui:camera.resetWorkplane}}: gumb s puščico navzdol je v vrstici pogleda pod očesom, dokler ravnina leži na ploskvi. S [[Shift]]+[[W]] jo položiš neposredno na zgornjo ploskev izbranega telesa. [[Alt]]+[[W]] jo kadar koli vrne na osnovno ploščo, ne glede na to, ali je kaj izbrano. Če pri kliku držiš [[Shift]], ravnina kaže v drugo smer.
 
 Dokler delovna ravnina leži na ploskvi, se ob {{ui:camera.placeWorkplane}} pokaže oko. Skrije ravnino, ne da bi jo odstranilo, da imaš prost pogled na načrt: nove oblike še naprej pristanejo na tej ploskvi, vrti pa se še naprej okoli nje. Klik na oko jo spet prikaže, prav tako postavitev nove delovne ravnine. Tudi ročaji velikosti kvadra sledijo delovni ravnini, ki stoji na eni od njegovih stranic: vogalni in robni ročaji ležijo na tej ploskvi in vsak spreminja lastno širino, dolžino ali višino kvadra vzdolž nje. Ročaj na sredini ploskve spreminja mero prečno nanjo.
 
@@ -146,6 +146,8 @@ Dokler delovna ravnina leži na ploskvi, se ob {{ui:camera.placeWorkplane}} poka
 ## Tiskalne plošče
 
 Ko načrt vsebuje več, kot se natisne na eno ploščo, na primer škatlo s pokrovom in vložki, ima lahko več tiskalnih plošč. Kliknite {{ui:editor.tool.buildPlates}} v skupini {{ui:editor.group.arrange}} ali izberite {{ui:plates.moveTo}} v meniju desnega klika na telo. Na dnu pogleda se pojavi vrstica z gumbom za vsako ploščo; število na njem pove, koliko teles stoji na plošči.
+
+![Dve tiskalni plošči druga ob drugi, na vsaki po eno telo.](shot:build-plates)
 
 - Vsaka plošča je velika kot delovna ravnina, plošče pa ležijo druga ob drugi desno od prve, 20 mm narazen. Telo spada k plošči, na kateri stoji sredina njegovega tlorisa, zato ga z vlečenjem na drugo stran postavite na drugo ploščo. Načrt ima do 12 plošč.
 - Klik na ploščo v vrstici jo pokaže in nove oblike, uvožene datoteke in prilepljeni deli nato pristanejo na njej. {{ui:plates.showAll}} pokaže vse. Dvojni klik na ploščo ali {{ui:plates.rename}} ji da ime, na primer »Pokrov«, ki je napisano na plošči.
@@ -157,7 +159,7 @@ Ko načrt vsebuje več, kot se natisne na eno ploščo, na primer škatlo s pokr
 - {{ui:plates.perRow}}, seznam zraven, določi, koliko plošč stoji v vrsti: osem plošč lahko stoji v dveh vrstah po štiri. Naslednja vrsta leži spredaj, telesa se premaknejo s svojo ploščo; Razveljavi vrne vrste in telesa skupaj.
 - {{ui:plates.export}} z enim klikom zapiše aktivno ploščo kot 3MF, pod imenom plošče in ne glede na izbor. [[Shift]] in klik odpre okno za izvoz s to ploščo, za drugo obliko.
 - Z izbranim tiskalnikom se vsako telo preveri glede na svojo ploščo, višina tiska pa se šteje od najnižjega telesa na tej plošči. Plošča s telesom, ki ne gre nanjo, pokaže svoje število rdeče.
-- V lastnostih se X šteje od sredine lastne plošče telesa.
+- V lastnostih se X in Y štejeta od sredine lastne plošče telesa.
 
 Okno za izvoz nato ponudi {{ui:export.plates}}: vse plošče v eni datoteki, druga ob drugi kot v načrtu; eno datoteko na ploščo, zbrane v ZIP (STL, 3MF in OBJ); ali eno samo ploščo, postavljeno na mesto prve. Rezalnik odpre vsako datoteko kot eno ploščo, zato za tisk plošč eno za drugo vzemite datoteke po ploščah. V OrcaSlicerju ukaz »Arrange« v datoteki 3MF vseh plošč postavi telesa, ki ne gredo skupaj na eno ploščo, po eno na ploščo. Premikanje teles med ploščami, razporejanje, spreminjanje vrstnega reda plošč in odstranjevanje plošče je mogoče razveljaviti; dodajanje prazne plošče in poimenovanje plošče se shranita z načrtom brez koraka razveljavitve.
 
@@ -220,7 +222,7 @@ Skicirni pogled ima lastne barve: {{ui:workspace.sketchBackground}} za okno okol
 
 ### Videz: puščice osi in robne črte
 
-{{ui:workspace.showAxes}} (sprva vklopljeno) nariše v zadnjem levem kotu plošče tri puščice: **X** rdeče v desno, **Y** zeleno nazaj in **Z** modro navzgor, tako kot štejejo polja za lego. To je pravilo desne roke, ki ga uporabljajo tudi Tinkercad, CAD-programi in rezalniki. Če delovna ravnina leži na ploskvi, se puščice premaknejo z njo. Tu jih izklopiš, če te motijo. Dokler so puščice vklopljene, ima tudi sredinski križ mreže njihove barve: črta vzdolž X rdečo, črta vzdolž Y zeleno, tako da tudi pri majhnem delu takoj vidite, kam gre katera os. Tudi v skici imata ničelni črti ti barvi.
+{{ui:workspace.showAxes}} (sprva vklopljeno) nariše v sprednjem levem kotu plošče tri puščice: **X** rdeče v desno, **Y** zeleno nazaj in **Z** modro navzgor, tako kot štejejo polja za lego. To je pravilo desne roke, ki ga uporabljajo tudi Tinkercad, CAD-programi in rezalniki. Če delovna ravnina leži na ploskvi, se puščice premaknejo z njo. Tu jih izklopiš, če te motijo. Dokler so puščice vklopljene, ima tudi sredinski križ mreže njihove barve: črta vzdolž X rdečo, črta vzdolž Y zeleno, tako da tudi pri majhnem delu takoj vidite, kam gre katera os. Tudi v skici imata ničelni črti ti barvi.
 
 {{ui:workspace.edgeLines}} nariše na vsakem telesu obrisno črto v barvi {{ui:workspace.edgeColor}} (sprva črno, kot v Tinkercadu): to pomaga, ko se temne barve zlijejo. Sprva je izklopljeno, zelo veliki uvoženi modeli (mreže) pa so izvzeti.
 
@@ -282,7 +284,7 @@ Pod {{ui:workspace.measurement}} v nastavitvah nastaviš {{ui:workspace.units}}.
 
 Pod {{ui:workspace.customSnapGrids}} na istem mestu ustvariš lastne korake pripenjanja: ime in velikost v milimetrih, na primer »Rastrski korak 2,54 mm« za razmik DIP vezij, pinskih letvic in perforiranih plošč ali »MX Key Unit« z 19,05 mm za razmik tipk na tipkovnici. Meni pripenjanja ta korak potem ponudi celega, razpolovljenega in razčetverjenega (1 ×, ½ × in ¼ ×), tako da lahko oblike premakneš za cel, pol ali četrt koraka. Če želiš samo mero samo, odkljukaj {{ui:workspace.customSnapGridParts}} ob njej; meni ima potem samo ta en korak. Lastni koraki ostanejo pri načrtu in gredo zraven z {{ui:workspace.makeDefault}}. Meni jih prikaže za standardnimi koraki, v vrstnem redu seznama: korak povleci za ročaj pred njim, ga premakni s puščicama ob ročaju ali jih vse naenkrat razvrsti od najmanjšega do največjega z {{ui:workspace.customSnapGridSort}}.
 
-{{ui:workspace.startWithCornerRuler}}: vsak nov osnutek v tem brskalniku se potem začne s kotnikom v izhodišču, glej [Merjenje in opombe](chapter:merjenje-in-opombe). Obstoječi osnutki ostanejo, kot so, in kotnik, ki ga odstraniš iz osnutka, se ne vrne. Pod tem {{ui:workspace.startCornerRulerPlace}} ponuja {{ui:workspace.startCornerRulerPlace.origin}} ali {{ui:workspace.startCornerRulerPlace.plateCorner}}: kotnik potem zajame ploščo tiskalnika, izbranega v nastavitvah, z vogalom spredaj levo.
+{{ui:workspace.startWithCornerRuler}}: vsak nov osnutek v tem brskalniku se potem začne s kotnikom v izhodišču, glej [Merjenje in opombe](chapter:merjenje-in-opombe). Obstoječi osnutki ostanejo, kot so, in kotnik, ki ga odstraniš iz osnutka, se ne vrne. Pod tem {{ui:workspace.startCornerRulerPlace}} ponuja {{ui:workspace.startCornerRulerPlace.origin}} ali {{ui:workspace.startCornerRulerPlace.plateCorner}}: kotnik potem zajame ploščo osnutka, z vogalom spredaj levo.
 
 ### Delovna ravnina: plošča in tiskalnik
 

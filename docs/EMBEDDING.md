@@ -108,6 +108,32 @@ window.addEventListener("message", (event) => {
 });
 ```
 
+## Shell page for the OrcaSlicer plugin (`orca-shell.html`)
+
+The unofficial [OrcaSlicer plugin](https://github.com/joaobordignon/orca-layerling) shows layerling
+in a tab of the slicer. If the plugin's own page frames the editor, the web view keeps the framed
+site's storage in memory only, and designs are lost when the slicer closes. The plugin therefore
+puts `orca-shell.html`, served by layerling itself, on top of its tab. The editor it frames is then
+same-origin and keeps its storage.
+
+The page:
+
+- does nothing in a normal browser (it needs `window.orca`, which the slicer provides) and nothing
+  when another site frames it;
+- frames the editor from its own origin; the editor speaks protocol v1 above, unchanged;
+- shows the plugin's toolbar in a frame with `sandbox="allow-scripts"` only, so the toolbar cannot
+  read layerling's storage. The toolbar's code comes only from the plugin, through `window.orca`
+  (as `srcdoc`), never from a URL;
+- relays messages between the toolbar, the editor and the slicer.
+
+`orca-shell-marker.png` sits next to it: the plugin loads that image to see whether this layerling
+has the page, because a cross-origin script cannot read the page without CORS.
+
+The token in the address fragment identifies this page load to the plugin. The page removes it from
+the address at once. Code in the editor shares the page's origin and could read it, so the plugin
+accepts only toolbar actions with it: send a model, copy one already sent, confirm a download. It
+cannot change the plugin's settings or start programs.
+
 ## Versioning
 
 Every message in this specification carries `version: 1`. The editor ignores messages with any other version number. Optional fields may be added in version 1 when old hosts and editors can safely ignore them; any incompatible change will use a new `version` number.

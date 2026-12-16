@@ -1470,7 +1470,13 @@ export function svgSketchPaths(paths: readonly THREE.ShapePath[]): SvgSketchSubP
 export function parseSvgForImport(raw: string) {
   const source = resolveSvgTextEntities(raw);
   validateSvgSourcePreflight(source);
-  const parsed = svgLoader.parse(resolveSvgStylesAndRects(expandSvgUseElements(normalizeSvgUseReferences(withSvgNamespace(normalizeSvgDocumentType(source))))));
+  const prepared = resolveSvgStylesAndRects(expandSvgUseElements(normalizeSvgUseReferences(withSvgNamespace(normalizeSvgDocumentType(source)))));
+  let parsed: ReturnType<typeof svgLoader.parse>;
+  try {
+    parsed = svgLoader.parse(prepared);
+  } catch {
+    throw new Error("SVG has no readable visible filled or closed-stroke paths");
+  }
   const parsedXml = parsed.xml as unknown as XMLDocument | Element;
   const root = "documentElement" in parsedXml ? parsedXml.documentElement : parsedXml;
   if (root.localName !== "svg" || root.querySelector("parsererror")) {
@@ -1734,7 +1740,16 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
     throw new Error("SVG has no readable visible filled or closed-stroke paths");
   }
 
-  const sourceShapes = profilePaths.flatMap((path) => SVGLoader.createShapes(path));
+  // A damaged path that cannot be read is left out and counted with the others below.
+  let unreadablePaths = 0;
+  const sourceShapes = profilePaths.flatMap((path) => {
+    try {
+      return SVGLoader.createShapes(path);
+    } catch {
+      unreadablePaths += 1;
+      return [];
+    }
+  });
   const shapes = composeNestedRings(sourceShapes);
   const rawPositions: number[] = [];
   const acceptedAnalyses: TriangleSoupAnalysis[] = [];
@@ -1811,7 +1826,7 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
   const rawNormals: number[] = [];
   for (let index = 0; index < normal.count; index += 1) rawNormals.push(normal.getX(index), normal.getY(index), normal.getZ(index));
   geometry.dispose();
-  return { rawPositions, rawNormals, analysis, skippedShapes };
+  return { rawPositions, rawNormals, analysis, skippedShapes: skippedShapes + unreadablePaths };
 }
 
 export function importedShapeFromSvg(fileName: string, source: string): WorkplaneShape {
@@ -1864,14 +1879,22 @@ export function importedShapeFromSvgWithReport(
   let pageKept: boolean | null = null;
   if (options.keepPagePosition) {
     const page = svgPageOfDrawing(source);
-    pageKept = page !== null;
     if (page) {
       // The drawing's middle, and the middle of its page, in the drawing's own units with y running
       // down; the page's middle goes where a centred drawing's middle goes, so every file of a page
       // meets there and the drawing sits where it was drawn. The mesh lies mirrored (z = -y) until
       // the import turns it back, so a drawing's y is the shape's z.
-      shape.x += middle.x - (page.x + page.width / 2);
-      shape.z += middle.y - (page.y + page.height / 2);
+      const dx = middle.x - (page.x + page.width / 2);
+      const dz = middle.y - (page.y + page.height / 2);
+      if (Number.isFinite(dx) && Number.isFinite(dz)) {
+        shape.x += dx;
+        shape.z += dz;
+        pageKept = true;
+      } else {
+        pageKept = false;
+      }
+    } else {
+      pageKept = false;
     }
   }
   return { shape, skippedShapes, pageKept, middle };

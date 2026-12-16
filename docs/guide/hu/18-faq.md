@@ -96,7 +96,7 @@ Bővebben: [Telepítés alkalmazásként](chapter:offline-and-install#telepites-
 
 ### Működik a layerling internet nélkül?
 
-Igen, az első látogatás után hálózat nélkül is elindul, legjobb alkalmazásként telepítve. Egy dolog csak akkor töltődik be, amikor először szükség van rá: a CAD-mag az első STEP-exporthoz, körülbelül 22 MB.
+Igen, az első látogatás után hálózat nélkül is elindul, legjobb alkalmazásként telepítve – amint az offline másolat a háttérben eltárolódott, a CAD-mag is a gépeden marad. Csak a japán és kínai karakterkészletek, valamint az útmutató képei töltődnek le szükség esetén.
 
 Bővebben: [Telepítés alkalmazásként](chapter:offline-and-install#telepites-alkalmazaskent)
 
@@ -258,7 +258,7 @@ Bővebben: [A nyomtatás ellenőrzése](chapter:printing#a-nyomtatas-ellenorzese
 
 ### Hogyan importáljak helyesen egy SVG-t?
 
-Az SVG 4 mm magas vázlattestként érkezik, és a pontjai vázlatmódban módosíthatók. Importálás előtt írd be az importablakba a szélességet milliméterben; szám nélkül megtartja a saját méretét. Az önmagukat keresztező körvonalakból nem lehet test, ezért kimaradnak, és a program megszámolja őket: a rajzprogramban egyesítsd az átfedő darabokat, zárd be a körvonalakat, majd importáld újra. Ha a körvonalakból nem épül pontos test, az SVG hálóként érkezik, és a szerkesztő ezt jelzi: a hálónak nincs kitöltési beállítása és nincs {{ui:nameTag.makeLayers}}.
+Az SVG 4 mm magas vázlattestként érkezik, és a pontjai vázlatmódban módosíthatók. Importálás előtt írd be az importablakba a szélességet milliméterben; szám nélkül megtartja a saját méretét. Az önmagukat keresztező körvonalakból nem lehet test, ezért kimaradnak, és a program megszámolja őket: a rajzprogramban egyesítsd az átfedő darabokat, zárd be a körvonalakat, majd importáld újra. Ha a körvonalakból nem épül pontos test, az SVG hálóként érkezik, és a szerkesztő ezt jelzi: a hálónak nincs kitöltési beállítása és nincs {{ui:nameTag.makeLayers}}. A szöveget előbb alakítsd görbékké a rajzprogramban: a szövegként maradt betűket a program nem olvassa be.
 
 Bővebben: [Importálás](chapter:files-and-saving#importalas)
 
@@ -318,7 +318,7 @@ Bővebben: [Csoport átméretezése: a lyukak és kis részek megmaradnak](chapt
 
 ### Miért marad kerek a hengerem, ha az egyik oldalát húzom?
 
-A hengernek egyetlen átmérője van, ezért minden fogantyú egyszerre változtatja mindkét oldalt, akár be van kapcsolva a(z) {{ui:inspector.keepProportions}}, akár nem. Oválishoz jelöld ki a hengert, és a tulajdonságai között kattints a(z) {{ui:inspector.makeEllipse}} gombra: {{ui:shape.ellipse}} lesz belőle, ugyanaz a test, amelynek hosszát és szélességét ezután külön állítod be. Letöréssel, lekerekítéssel vagy fallal ellátott, illetve elforgatott vagy csoportosított henger így nem alakítható át; ezekhez eleve a(z) {{ui:shape.ellipse}} alakzatot használd.
+A hengernek egyetlen átmérője van, ezért minden fogantyú egyszerre változtatja mindkét oldalt, akár be van kapcsolva a(z) {{ui:inspector.keepProportions}}, akár nem. Oválishoz jelöld ki a hengert, és a tulajdonságai között kattints a(z) {{ui:inspector.makeEllipse}} gombra: {{ui:shape.ellipse}} lesz belőle, ugyanaz a test, amelynek hosszát és szélességét ezután külön állítod be. Letöréssel, lekerekítéssel vagy fallal ellátott, rátekert, szeletelt vagy csoportosított, illetve már hálóvá alakított henger így nem alakítható át; ezekhez eleve a(z) {{ui:shape.ellipse}} alakzatot használd.
 
 Bővebben: [Az alakzat beállításai](chapter:shapes#az-alakzat-beallitasai)
 
@@ -425,6 +425,12 @@ Bővebben: [Hengerre tekerés](chapter:shapes#hengerre-tekeres)
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?
 
 A nyomtatóhoz 3MF vagy STL. A 3MF minden testet névvel és színnel ellátott részként őriz meg; az STL egyetlen háló egyetlen színben. Az OBJ is viszi a színeket. A STEP más CAD-programoknak való: a pontos geometriát tartalmazza a lekerekítésekkel és letörésekkel együtt.
+
+Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
+
+### Miért tízszer nagyobb vagy kisebb az STL-em?
+
+Az STL fájlban nincs mértékegység, csak számok. A layerling milliméterben írja őket. Az a program, amely centiméternek olvassa, tízszer nagyobbnak mutatja a modellt. Importáláskor ott válaszd a millimétert, vagy exportálj 3MF-et, amely megadja az egységét. Ha a 3MF is túl nagy, ellenőrizd a mértékegységet a layerlingben: {{ui:scale.centimeters}} beállítással a {{ui:workspace.title}} alatt a 10 valójában 100 mm.
 
 Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 

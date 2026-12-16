@@ -5,7 +5,7 @@ summary: 其他人制作的关于 layerling 的视频。
 
 ## 其他创作者制作
 
-这些视频并非来自本项目。链接会在新标签页中打开 YouTube；在你点击之前，不会从那里加载任何内容。
+这些视频并非来自本项目。链接会打开 YouTube；在你点击之前，不会从那里加载任何内容。
 
 - [Layerling Tutorials](https://www.youtube.com/playlist?list=PLZ-ZWS0D1JIk) – HL ModTech（英语）。一位 Tinkercad 用户的播放列表，目前包含约 23 分钟的 layerling 概览（在浏览器中免费使用、对 Tinkercad 加以扩展的 CAD）、对其功能的深入介绍，以及关于打印螺纹的简短更新。
 - [Layerling – Playlist](https://www.youtube.com/playlist?list=PLCsBmX2kOGWs) – Making Layers（英语）。一个关于 layerling 的系列，目前包含“Tinkercad alternative / upgrade? Introducing Layerling!”——面向从 Tinkercad 转来的用户的概览，以及讲解草图工具的“Layerling Sketch Tools!”。

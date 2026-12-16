@@ -63,4 +63,19 @@ describe("audit gp5-02: useAppUpdate and AppFooter duplicate GitHub fetch", () =
     });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
+
+  it("does not stay checking when it is switched off while the answer is still out", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(() => new Promise<Response>(() => undefined));
+    const seen: boolean[] = [];
+    function Probe({ enabled }: { enabled: boolean }) {
+      seen.push(useAppUpdate("1.0.0", enabled).isChecking);
+      return null;
+    }
+    container = document.createElement("div");
+    root = createRoot(container);
+    await act(async () => root!.render(createElement(Probe, { enabled: true })));
+    expect(seen.at(-1)).toBe(true);
+    await act(async () => root!.render(createElement(Probe, { enabled: false })));
+    expect(seen.at(-1)).toBe(false);
+  });
 });

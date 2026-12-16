@@ -2607,6 +2607,11 @@ html[data-theme="dark"] .announcement-body li::marker {
   text-align: left;
 }
 
+/* A short name beside a long one stays right under its picture. */
+.project-grid .project-card-open {
+  align-content: start;
+}
+
 .project-list .project-card-open {
   grid-template-columns: 126px minmax(0, 1fr);
   grid-template-rows: auto auto;
@@ -3043,6 +3048,14 @@ html[data-theme="dark"] .height-colours-swatch {
   text-align: start;
 }
 
+.design-description-name {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 /* One view for each block the empty lines cut the text into; inside one, a line typed is a line. */
 .design-description-popover .markdown-view {
   font-size: 13px;
@@ -3159,14 +3172,17 @@ html[data-theme="dark"] .dashboard-description-hint {
   background: #fff0f0;
 }
 
+/* Two lines before a name is cut, so a design and its copy can be told apart (Discussion #2763). */
 .project-card-title {
+  display: -webkit-box;
   min-width: 0;
   overflow: hidden;
   color: #573f26;
   font-size: 15px;
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .project-card-meta {

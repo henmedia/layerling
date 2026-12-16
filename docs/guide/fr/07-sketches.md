@@ -36,7 +36,7 @@ Cliquez les deux extrémités de l'arc.
 Cliquez un troisième point par lequel passe l'arc.
 => Jusqu'à ce troisième clic, un aperçu suit le pointeur, et le message indique le rayon.
 => Une extrémité cliquée sur un point existant s'y joint, si bien qu'un arc peut fermer un contour.
-[[Esc]] abandonne les points cliqués jusque-là et revient à {{ui:sketch.select}}.
+[[Esc]] abandonne les points cliqués jusque-là ; un deuxième [[Esc]] revient à {{ui:sketch.select}}.
 > Une fois tracé, l'arc est une géométrie ordinaire faite de points et de courbes : déplacez-le, coupez-le ou effacez-le comme toute autre ligne.
 :::
 
@@ -147,6 +147,7 @@ Cliquez sur une section pour ajouter un point.
 Avec {{ui:sketch.select}}, un double-clic sur une ligne y ajoute aussi un point.
 Cliquez sur un point pour le supprimer.
 => layerling relie ses deux voisins pour que le contour reste fermé.
+=> À un croisement, comme là où une ligne coupe un cercle, les côtés qui continuent tout droit sont reliés : arc avec arc, ligne avec ligne, et le cercle reste rond.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +161,6 @@ Pour enlever seulement un morceau de cercle, pour un coin arrondi par exemple, c
 ::: Fermer un écart
 Tirez une extrémité ouverte sur l'autre, par exemple après avoir effacé un côté d'un hexagone.
 => Elle s'y accroche et les deux deviennent un seul point, le contour est donc de nouveau fermé.
-=> À un croisement, comme là où une ligne coupe un cercle, les côtés qui continuent tout droit sont reliés : arc avec arc, ligne avec ligne, et le cercle reste rond.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -283,7 +283,7 @@ Avec {{ui:inspector.editSketch}} vous pouvez revenir à l'esquisse à tout momen
 
 Une esquisse à plusieurs contours donne un seul corps, et les contours qui se chevauchent y fusionnent. Pour garder chaque contour à part, sélectionnez le corps et cliquez sur {{ui:inspector.separateParts}} : chaque contour extérieur devient un corps à lui, avec les trous qui s'y trouvent, et garde la hauteur, la couleur et la place du corps. Chaque partie a sa propre esquisse à modifier, avec les lignes de construction, de sorte que vous pouvez monter ou descendre les parties une à une, puis les unir ou les soustraire. Les traitements d'arêtes l'empêchent : le corps est alors séparé comme un maillage.
 
-**Un autre type de corps à partir de la même esquisse :** le badge en haut de l'esquisse indique ce qu'elle devient : {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} ou {{ui:sketch.modeBadgeSweep}}. Cliquez dessus et choisissez-en un autre, aussi pendant que vous modifiez un corps existant : un SVG importé, qui arrive extrudé, devient un vase ou un bouton quand vous le passez en {{ui:sketch.modeBadgeRevolve}}. Un contour qui dépasse l'axe glisse vers la gauche jusqu'à ce que son bord droit soit sur l'axe ; [[Ctrl]]+[[Z]] annule ce déplacement. À la fin, le nouveau corps prend la place de l'ancien, avec son nom et sa couleur, le pied à la même hauteur. Les traitements d'arêtes sont perdus, comme à chaque modification d'une esquisse.
+**Un autre type de corps à partir de la même esquisse :** le badge en haut de l'esquisse indique ce qu'elle devient : {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} ou {{ui:sketch.modeBadgeSweep}}. Cliquez dessus et choisissez-en un autre, aussi pendant que vous modifiez un corps existant : un SVG importé, qui arrive extrudé, devient un vase ou un bouton quand vous le passez en {{ui:sketch.modeBadgeRevolve}}. Un contour qui dépasse l'axe glisse vers la gauche jusqu'à ce que son bord droit soit sur l'axe ; [[Ctrl]]+[[Z]] annule ce déplacement. À la fin, le nouveau corps prend la place de l'ancien, avec son nom et sa couleur, le pied à la même hauteur. Les traitements d'arêtes sont perdus.
 
 ### Tournant
 
@@ -328,7 +328,7 @@ Vous pouvez également définir le trait sans ouvrir l'esquisse : dans les propr
 
 {{ui:prop.sketchSilhouette}} laisse de côté tous les contours qui se trouvent à l'intérieur d'un autre : les trous et tout ce qui s'y trouve. Seul le contour extérieur reste. Avec {{ui:prop.sketchFill.outside}}, cela crée un emporte-pièce : importez un SVG deux fois, une fois avec la silhouette comme zone pour la base et une fois avec la silhouette et 1 à 2 mm de trait à l'extérieur comme mur. Le commutateur se trouve également dans la fenêtre {{ui:sketch.stroke}} en mode esquisse.
 
-Les congés et les chanfreins sur les arêtes disparaissent lorsque le corps est reconstruit, comme lorsque l'esquisse est modifiée. {{ui:inspector.taper}} et {{ui:inspector.twist}} restent ; un galbage grandit ou diminue avec le contour.
+Les congés et les chanfreins sur les arêtes disparaissent lorsque le corps est reconstruit. {{ui:inspector.taper}} et {{ui:inspector.twist}} restent ; un galbage grandit ou diminue avec le contour.
 
 ## Murs inclinés, pour les tampons
 

@@ -36,7 +36,7 @@ Clica nas duas extremidades do arco.
 Clica num terceiro ponto pelo qual o arco passa.
 => Até esse terceiro clique, uma pré-visualização segue o ponteiro e a mensagem indica o raio.
 => Uma extremidade clicada num ponto existente junta-se a ele, pelo que um arco pode fechar um contorno.
-[[Esc]] descarta os pontos clicados até ao momento e regressa a {{ui:sketch.select}}.
+[[Esc]] descarta os pontos clicados até ao momento; um segundo [[Esc]] regressa a {{ui:sketch.select}}.
 > Depois de desenhado, o arco é geometria normal composta por pontos e curvas: move-o, corta-o ou apaga-o como qualquer outra linha.
 :::
 
@@ -147,6 +147,7 @@ Clica num segmento para adicionar um ponto.
 Com {{ui:sketch.select}}, um duplo clique numa linha também adiciona aí um ponto.
 Clica num ponto para o remover.
 => O layerling une os dois vizinhos, pelo que o contorno se mantém fechado.
+=> Num cruzamento, como onde uma linha corta um círculo, os lados que seguem em frente são unidos: arco com arco, linha com linha, e o círculo mantém-se redondo.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +161,6 @@ Para eliminar apenas um pedaço de um círculo, por exemplo para um canto arredo
 ::: Fechar uma abertura
 Arrasta uma extremidade aberta para cima da outra, por exemplo depois de apagar um lado de um hexágono.
 => Encaixa aí e os dois tornam-se um só ponto, pelo que o contorno fica novamente fechado.
-=> Num cruzamento, como onde uma linha corta um círculo, os lados que seguem em frente são unidos: arco com arco, linha com linha, e o círculo mantém-se redondo.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -283,7 +283,7 @@ Com {{ui:inspector.editSketch}} podes voltar ao esboço a qualquer momento para 
 
 Um esboço com vários contornos cria um único corpo, e os contornos que se sobrepõem fundem-se nele. Para ter cada contorno separado, seleciona o corpo e clica em {{ui:inspector.separateParts}}: cada contorno exterior torna-se um corpo próprio, com os furos que estão dentro dele, e mantém a altura, a cor e o lugar do corpo. Cada peça tem o seu próprio esboço para editar, com as linhas de construção, pelo que podes subir ou descer as peças uma a uma e uni-las ou cortá-las depois. Os tratamentos de arestas impedem isto: nesse caso o corpo é separado como uma malha.
 
-**Outro tipo de corpo a partir do mesmo esboço:** o indicador no topo do esboço diz em que se transforma, {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} ou {{ui:sketch.modeBadgeSweep}}. Clica nele e escolhe outro, inclusive enquanto editas um corpo existente: um SVG importado, que entra extrudido, torna-se uma jarra ou um puxador quando o mudas para {{ui:sketch.modeBadgeRevolve}}. Um contorno que atravesse o eixo move-se para a esquerda até a sua extremidade direita assentar no eixo, pelo que a meia secção transversal de um SVG roda em torno do seu lado reto; [[Ctrl]]+[[Z]] anula o movimento. Quando terminas, o novo corpo ocupa o lugar, o nome e a cor do antigo, com a base à mesma altura. Os tratamentos de arestas desaparecem, como em qualquer edição de um esboço.
+**Outro tipo de corpo a partir do mesmo esboço:** o indicador no topo do esboço diz em que se transforma, {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} ou {{ui:sketch.modeBadgeSweep}}. Clica nele e escolhe outro, inclusive enquanto editas um corpo existente: um SVG importado, que entra extrudido, torna-se uma jarra ou um puxador quando o mudas para {{ui:sketch.modeBadgeRevolve}}. Um contorno que atravesse o eixo move-se para a esquerda até a sua extremidade direita assentar no eixo, pelo que a meia secção transversal de um SVG roda em torno do seu lado reto; [[Ctrl]]+[[Z]] anula o movimento. Quando terminas, o novo corpo ocupa o lugar, o nome e a cor do antigo, com a base à mesma altura. Os tratamentos de arestas desaparecem.
 
 ### Revolução
 
@@ -328,7 +328,7 @@ Também podes definir o traço sem abrir o esboço: nas propriedades de um corpo
 
 {{ui:prop.sketchSilhouette}} omite todos os contornos que estejam dentro de outro: furos e tudo o que estiver dentro deles. Apenas fica o contorno exterior. Em conjunto com {{ui:prop.sketchFill.outside}}, cria um cortador de bolachas: importa um SVG duas vezes, uma com a silhueta como área para a base e outra com a silhueta e 1 a 2 mm de traço por fora como parede. O interruptor também está na janela {{ui:sketch.stroke}} no modo de esboço.
 
-Os arredondamentos e chanfros nas arestas desaparecem quando o corpo é reconstruído, tal como quando o esboço é editado. {{ui:inspector.taper}} e {{ui:inspector.twist}} mantêm-se; uma conicidade cresce ou encolhe com o contorno.
+Os arredondamentos e chanfros nas arestas desaparecem quando o corpo é reconstruído. {{ui:inspector.taper}} e {{ui:inspector.twist}} mantêm-se; uma conicidade cresce ou encolhe com o contorno.
 
 ## Paredes inclinadas, para carimbos
 

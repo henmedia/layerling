@@ -3,7 +3,7 @@ import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { isThreadProfile } from "@/lib/threadProfiles";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { holdsShapeLock } from "@/lib/shapeLock";
-import { GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, gridfinityLabelTextPatch, gridfinityListPatch, normalizeGridfinityStrip, normalizeGridfinityPuzzleSides, gridfinityOverhangPatch, gridfinityOutlineFit, gridfinityOutlineLimit, gridfinityOutlineNeedsLargePlate, gridfinityOutlineRemovalPatch, gridfinityPaddingPatch, gridfinityPlateSplit, gridfinityPlateToWorld, gridfinityShapePatch, normalizeGridfinityOutline, normalizeGridfinityType, type GridfinityWall } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_OPEN_WALL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityLabelOutside, gridfinityLabelTextPatch, gridfinityLabelWedgePatch, normalizeGridfinityLabelWedgeAngle, gridfinityListPatch, normalizeGridfinityStrip, normalizeGridfinityPuzzleSides, gridfinityOverhangPatch, gridfinityOutlineFit, gridfinityOutlineLimit, gridfinityOutlineNeedsLargePlate, gridfinityOutlineRemovalPatch, gridfinityPaddingPatch, gridfinityPlateSplit, gridfinityPlateToWorld, gridfinityShapePatch, normalizeGridfinityOutline, normalizeGridfinityType, type GridfinityWall } from "@/lib/gridfinityGeometry";
 import { loftFrameSize, loftMeasuresPatch, loftShapePatch, loftStoredMeasures, type LoftMeasures } from "@/lib/loftGeometry";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { footprintFollowerPatch } from "@/lib/scaleByPercent";
@@ -45,7 +45,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "crescentThickness", "crescentTipFillet", "crescentQuality", "sectorAngle", "sectorInnerDiameter", "sectorEndRadius",
   "tubeBoreHole", "tClipSeatWall", "hingeKnuckles", "hingeKnuckleWidth", "hingeStyle", "hingeConeSize", "hingeSnapGrip", "hingeTeardrop", "hingePinTight", "hingePinDiameter", "hingeLeafThickness", "hingeClearance", "hingePinless", "hingeAngle", "hingeScrewHoles", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeScrewCountersink", "hingeCornerRadius", "hingeLeafStyle", "hingeScrewHead", "hingeNutWidth",
   "gridfinityType", "gridfinityLip", "gridfinityMagnets", "gridfinityHalfGrid", "gridfinityLargePlate", "gridfinitySwallowtail", "gridfinitySwallowtailClearance", "gridfinitySwallowtailCorners", "gridfinityTrayRim", "gridfinityClipNotches", "gridfinityClipCount", "gridfinityHalfCells", "gridfinityPuzzle", "gridfinityPuzzleSides", "gridfinityPuzzleFit", "gridfinityStrip",
-  "gridfinityLabelBack", "gridfinityLabelFront", "gridfinityLabelLeft", "gridfinityLabelRight", "gridfinityLabelBackWidth", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelFrontWidth", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelLeftWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelRightWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelCorner", "gridfinityLabelCornerSize", "gridfinityLabelSwap", "gridfinityLabelOutsideBack", "gridfinityLabelOutsideFront", "gridfinityLabelOutsideLeft", "gridfinityLabelOutsideRight",
+  "gridfinityLabelBack", "gridfinityLabelFront", "gridfinityLabelLeft", "gridfinityLabelRight", "gridfinityLabelBackWidth", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelFrontWidth", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelLeftWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelRightWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelCorner", "gridfinityLabelCornerSize", "gridfinityLabelSwap", "gridfinityLabelOutsideBack", "gridfinityLabelOutsideFront", "gridfinityLabelOutsideLeft", "gridfinityLabelOutsideRight", "gridfinityLabelWedgeAngle", "gridfinityLabelWedgePullBack", "gridfinityLabelWedgePullFront", "gridfinityLabelWedgePullLeft", "gridfinityLabelWedgePullRight",
   "gridfinityLabelBackText", "gridfinityLabelFrontText", "gridfinityLabelLeftText", "gridfinityLabelRightText", "gridfinityLabelFont", "gridfinityLabelColor", "gridfinityLabelTextSize",
   "gridfinityScoopBack", "gridfinityScoopFront", "gridfinityScoopLeft", "gridfinityScoopRight", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityOpenBack", "gridfinityOpenFront", "gridfinityOpenLeft", "gridfinityOpenRight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityOverhangSolid", "gridfinityOverhangLipOnGrid", "gridfinityCornerRadius", "gridfinityBinCornerRadius",
   "gridfinityCompartmentsX", "gridfinityCompartmentsZ", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionsX", "gridfinityDividerPositionsZ", "gridfinityCompartmentLabels", "gridfinityCompartmentSplits", "gridfinityOpenings", "gridfinityOpeningCorner", "gridfinityOpeningCornerSize", "gridfinityOutline",
@@ -135,9 +135,16 @@ export function mcpGridfinityPaddingPatch(target: WorkplaneShape, patch: Partial
   const type = normalizeGridfinityType(patch.gridfinityType ?? target.gridfinityType);
   // Padding does not apply to a plate fitted into an outline (#1061), as its panel shows no padding.
   if (type === "baseplate" && normalizeGridfinityOutline(target.gridfinityOutline)) return {};
-  const retype = type !== normalizeGridfinityType(target.gridfinityType) && (given.length > 0 || Object.values(GRIDFINITY_PADDING_KEYS).some((key) => target[key] !== undefined));
+  // An overhang or a wedge (Discussion #2509) makes a bin's box larger than its units, so a change from or to such a
+  // bin counts the units as the panel does; read as they stand, the box came out a unit off.
+  const reachKeys = [...Object.values(GRIDFINITY_OVERHANG_KEYS), ...Object.values(GRIDFINITY_LABEL_OUTSIDE_KEYS), ...Object.values(GRIDFINITY_OPEN_WALL_KEYS), "gridfinityLabelWedgeAngle"] as const;
+  // A key in the patch counts also when it is undefined: that is how "none" takes a wedge away.
+  const after = { ...target, ...Object.fromEntries(reachKeys.flatMap((key) => (key in patch ? [[key, patch[key]]] : []))) };
+  const reaches = [target, after].some((shape) => Object.values(GRIDFINITY_OVERHANG_KEYS).some((key) => (shape[key] ?? 0) > 0) || Object.values(GRIDFINITY_LABEL_OUTSIDE_KEYS).some((key) => shape[key] === "wedge"));
+  const retype = type !== normalizeGridfinityType(target.gridfinityType) && (given.length > 0 || reaches || Object.values(GRIDFINITY_PADDING_KEYS).some((key) => target[key] !== undefined));
   if (!given.length && !retype) return {};
-  const retyped = retype ? gridfinityShapePatch(target, { type }) : undefined;
+  // A bin's units are read with the reach its box has now; a plate that becomes a bin gets the reach it will have.
+  const retyped = retype ? gridfinityShapePatch(type === "bin" ? after : target, { type }) : undefined;
   const box = retyped ? { width: retyped.width, depth: retyped.depth } : {};
   const sized: Partial<WorkplaneShape> = type === "baseplate" ? { ...box, ...gridfinityPaddingPatch({ ...target, ...box, gridfinityType: type }, Object.fromEntries(given.map((wall) => [wall, params[GRIDFINITY_PADDING_KEYS[wall]]]))) } : box;
   // A size given is the whole plate on its own axis.
@@ -157,9 +164,41 @@ export function mcpGridfinityOverhangPatch(target: WorkplaneShape, patch: Partia
   const number = (value: unknown) => typeof value === "number" && Number.isFinite(value);
   const given = (Object.keys(GRIDFINITY_OVERHANG_KEYS) as GridfinityWall[]).filter((wall) => number(params[GRIDFINITY_OVERHANG_KEYS[wall]]));
   if (!given.length) return {};
-  const overhang = gridfinityOverhangPatch(target, Object.fromEntries(given.map((wall) => [wall, params[GRIDFINITY_OVERHANG_KEYS[wall]]])));
-  const move = shapeLocalOffset(target, overhang.shift.x, overhang.shift.z);
-  const sized: Partial<WorkplaneShape> = { width: overhang.width, depth: overhang.depth, size: resizedShapeSize(overhang.width, overhang.depth), x: target.x + move.x, z: target.z + move.z };
+  return mcpGrownBin(target, gridfinityOverhangPatch(target, Object.fromEntries(given.map((wall) => [wall, params[GRIDFINITY_OVERHANG_KEYS[wall]]]))), params);
+}
+
+/**
+ * What an update writes for a bin given a wall label, the wedges' angle or a side's open switch (Discussion #2509), as
+ * the settings panel writes it: the box with the wedges' reach, after any overhang given with it, and the bin moved by
+ * half the change, so its feet stay where they are. A pocket or a wedge given turns its side's open switch off, unless
+ * the same update switches it on. Nothing for anything but a bin, nor for a wall label other than "none", "wall" or
+ * "wedge" or an angle that is no number; a size or place given is the whole bin's.
+ */
+export function mcpGridfinityLabelWedgePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "gridfinity") return {};
+  if (normalizeGridfinityType(patch.gridfinityType ?? target.gridfinityType) !== "bin" || normalizeGridfinityType(target.gridfinityType) !== "bin") return {};
+  const number = (value: unknown) => typeof value === "number" && Number.isFinite(value);
+  const walls = Object.keys(GRIDFINITY_LABEL_OUTSIDE_KEYS) as GridfinityWall[];
+  const keys = Object.values(GRIDFINITY_LABEL_OUTSIDE_KEYS).filter((key) => params[key] === "none" || normalizeGridfinityLabelOutside(params[key]) !== undefined);
+  // A side switched open whose wall is given a pocket or a wedge, and no switch, is switched off.
+  const closed = walls.filter((wall) => normalizeGridfinityLabelOutside(params[GRIDFINITY_LABEL_OUTSIDE_KEYS[wall]]) !== undefined && target[GRIDFINITY_OPEN_WALL_KEYS[wall]] === true && typeof params[GRIDFINITY_OPEN_WALL_KEYS[wall]] !== "boolean");
+  const opens = Object.values(GRIDFINITY_OPEN_WALL_KEYS).filter((key) => typeof params[key] === "boolean");
+  const angle = number(params.gridfinityLabelWedgeAngle);
+  if (!keys.length && !opens.length && !angle) return {};
+  const change = { ...Object.fromEntries(keys.map((key) => [key, normalizeGridfinityLabelOutside(params[key])])), ...Object.fromEntries(opens.map((key) => [key, params[key] === true])), ...Object.fromEntries(closed.map((wall) => [GRIDFINITY_OPEN_WALL_KEYS[wall], false])), ...(angle ? { gridfinityLabelWedgeAngle: normalizeGridfinityLabelWedgeAngle(params.gridfinityLabelWedgeAngle) } : {}) };
+  // The bin as it was, after anything else this update sizes it by.
+  const before = { ...target, ...patch, ...Object.fromEntries([...keys, ...opens].map((key) => [key, target[key]])), gridfinityLabelWedgeAngle: target.gridfinityLabelWedgeAngle };
+  return { ...change, ...mcpGrownBin(before, gridfinityLabelWedgePatch(before, change), params) };
+}
+
+/**
+ * The box and place a bin grows or shrinks to, as the settings panel writes them: the bin moved by half the change in its
+ * own turned frame, so its feet stay where they are. A size or place given in the same call is the whole bin's.
+ */
+function mcpGrownBin(bin: WorkplaneShape, grown: { width: number; depth: number; shift: { x: number; z: number } }, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  const number = (value: unknown) => typeof value === "number" && Number.isFinite(value);
+  const move = shapeLocalOffset(bin, grown.shift.x, grown.shift.z);
+  const sized: Partial<WorkplaneShape> = { width: grown.width, depth: grown.depth, size: resizedShapeSize(grown.width, grown.depth), x: bin.x + move.x, z: bin.z + move.z };
   if (number(params.width)) delete sized.width;
   if (number(params.depth)) delete sized.depth;
   if (number(params.x)) delete sized.x;

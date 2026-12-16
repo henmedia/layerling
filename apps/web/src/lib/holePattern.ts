@@ -1527,7 +1527,15 @@ function perimeterRing(
   // A hole sloping through the wall is longer on the face and comes out shifted; the ring keeps clear of both ends.
   const squash = tiltSquash(settings);
   const shift = Math.abs(holeExitShift(settings, wall).v);
-  const inset = Math.max(0, settings.margin) + Math.max(size.width, size.height / squash) / 2 + shift;
+  // A turned square or rectangle reaches further out at its corners than half its unturned side; keeping the ring clear
+  // of the turned footprint prevents every diamond hole from being rejected against the face's margin.
+  let reach = Math.max(size.width, size.height / squash) / 2;
+  if (holeTurn(settings) !== 0) {
+    for (const point of holeFootprintPolygon(settings)) {
+      reach = Math.max(reach, Math.abs(point.u), Math.abs(point.v));
+    }
+  }
+  const inset = Math.max(0, settings.margin) + reach + shift;
   const made: { delete(): void }[] = [];
   let polygons: Point2[][];
   try {

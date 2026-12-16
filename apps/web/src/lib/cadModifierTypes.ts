@@ -463,6 +463,11 @@ export type CadModifierGridfinityPart = {
   gridfinityLabelOutsideFront?: GridfinityLabelOutside;
   gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
   gridfinityLabelOutsideRight?: GridfinityLabelOutside;
+  gridfinityLabelWedgeAngle?: number;
+  gridfinityLabelWedgePullBack?: number;
+  gridfinityLabelWedgePullFront?: number;
+  gridfinityLabelWedgePullLeft?: number;
+  gridfinityLabelWedgePullRight?: number;
   gridfinityLabelBackText?: string;
   gridfinityLabelFrontText?: string;
   gridfinityLabelLeftText?: string;

@@ -96,7 +96,7 @@ Mer: [Installere som app](chapter:offline-and-install#installing-as-an-app) og [
 
 ### Fungerer layerling uten internett?
 
-Ja, etter det første besøket starter det uten nettverk, helst installert som en app. Én ting lastes bare inn første gang den trengs: CAD-kjernen for den første STEP-eksporten, omtrent 22 MB.
+Ja, etter det første besøket starter det uten nettverk, helst installert som en app – så snart frakoblet-kopien er lagret i bakgrunnen, ligger også CAD-kjernen på datamaskinen din. Bare de japanske og kinesiske tegnsettene og bildene i veiledningen hentes ved behov.
 
 Mer: [Installere som app](chapter:offline-and-install#installing-as-an-app)
 
@@ -258,7 +258,7 @@ Mer: [Kontrollere utskriften](chapter:printing#checking-the-print)
 
 ### Hvordan importerer jeg en SVG på riktig måte?
 
-En SVG kommer inn som et skisselegeme, 4 mm høyt, og punktene kan endres i skissemodus. Skriv inn bredden i millimeter i importvinduet før du importerer; uten et tall beholder den sin egen størrelse. Omriss som krysser seg selv, kan ikke bli et massivt legeme og blir utelatt og talt opp: slå sammen overlappende deler og lukk omrissene i tegneprogrammet, og importer på nytt. Omriss som ikke lar seg bygge til et eksakt legeme, tar SVG-en inn som et nett, og editoren sier fra om det: et nett har ingen fyllinnstillinger og har ikke knappen {{ui:nameTag.makeLayers}}.
+En SVG kommer inn som et skisselegeme, 4 mm høyt, og punktene kan endres i skissemodus. Skriv inn bredden i millimeter i importvinduet før du importerer; uten et tall beholder den sin egen størrelse. Omriss som krysser seg selv, kan ikke bli et massivt legeme og blir utelatt og talt opp: slå sammen overlappende deler og lukk omrissene i tegneprogrammet, og importer på nytt. Omriss som ikke lar seg bygge til et eksakt legeme, tar SVG-en inn som et nett, og editoren sier fra om det: et nett har ingen fyllinnstillinger og har ikke knappen {{ui:nameTag.makeLayers}}. Gjør tekst om til baner i tegneprogrammet først: bokstaver som fortsatt er tekst, blir ikke lest.
 
 Mer: [Importere](chapter:files-and-saving#importing)
 
@@ -318,7 +318,7 @@ Mer: [Endre størrelse på en gruppe: beholde hull og små deler](chapter:solids
 
 ### Hvorfor forblir sylinderen min rund når jeg drar i én side?
 
-En sylinder har én diameter, så hvert håndtak endrer begge sider samtidig, enten {{ui:inspector.keepProportions}} er på eller av. For å få en oval velger du sylinderen og klikker på {{ui:inspector.makeEllipse}} i egenskapene: den blir formen {{ui:shape.ellipse}}, det samme legemet, der du så stiller inn lengde og bredde hver for seg. En sylinder med fas, avrunding eller vegg, eller én som er dreid eller gruppert, kan ikke gjøres om på denne måten; velg {{ui:shape.ellipse}} fra starten av for dem.
+En sylinder har én diameter, så hvert håndtak endrer begge sider samtidig, enten {{ui:inspector.keepProportions}} er på eller av. For å få en oval velger du sylinderen og klikker på {{ui:inspector.makeEllipse}} i egenskapene: den blir formen {{ui:shape.ellipse}}, det samme legemet, der du så stiller inn lengde og bredde hver for seg. En sylinder med fas, avrunding eller vegg, én som er viklet, skåret til et stykke eller gruppert, eller én som allerede er gjort om til et nett, kan ikke gjøres om på denne måten; velg {{ui:shape.ellipse}} fra starten av for dem.
 
 Mer: [Innstillingene til formen](chapter:shapes#the-shape-s-settings)
 
@@ -425,6 +425,12 @@ Mer: [Vikle rundt en sylinder](chapter:shapes#vikle-rundt-en-sylinder)
 ### STL, 3MF, OBJ eller STEP: hva bør jeg velge?
 
 Til skriveren: 3MF eller STL. 3MF beholder hvert legeme som en del med navn og farge; STL er ett nett i én farge. OBJ tar også med farger. STEP er til andre CAD-programmer: det inneholder den eksakte geometrien med avrundinger og faser.
+
+Mer: [Eksportere](chapter:files-and-saving#exporting)
+
+### Hvorfor er STL-en min ti ganger for stor eller for liten?
+
+En STL-fil har ingen enhet, bare tall. layerling skriver dem i millimeter. Et program som leser dem som centimeter, viser modellen ti ganger for stor. Velg millimeter når du importerer filen der, eller eksporter 3MF, som oppgir enheten. Er 3MF-filen også for stor, sjekk enheten i layerling: med {{ui:scale.centimeters}} under {{ui:workspace.title}} betyr 10 altså 100 mm.
 
 Mer: [Eksportere](chapter:files-and-saving#exporting)
 

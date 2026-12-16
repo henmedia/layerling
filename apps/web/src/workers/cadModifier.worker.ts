@@ -22,7 +22,7 @@ import { DEFAULT_SHELL_SHELF_HEIGHT, clampShellShelfHeight, shellShelfEntry, she
 import { shellOpenSides } from "@/lib/shellLimits";
 import { offsetTorusRadii, torusSolid } from "@/lib/cadTorus";
 import { boxFrameSolid } from "@/lib/cadBoxFrame";
-import { CANNOT_OFFSET_MESSAGE, offsetSolid, offsetSolidSideways, orientedFaceNormal, shellLoftByCavity, shellSolid, shellSolidOutward, shellThreadByCore, threadShellCoreOf, type ThreadShellCore } from "@/lib/cadShell";
+import { CANNOT_OFFSET_MESSAGE, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, shellLoftByCavity, shellSolid, shellSolidOutward, shellThreadByCore, threadShellCoreOf, type ThreadShellCore } from "@/lib/cadShell";
 import { chamfilletSolid } from "@/lib/cadChamfillet";
 import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
 import { isBundleScopeKey } from "@/lib/cadModifierGroups";
@@ -935,6 +935,32 @@ function tidiedKeepingMeshClosed(cad: OcctKernel, body: ShapeHandle) {
   return withoutOpenedMesh(cad, cad.unifySameDomain(cad.simplify(body)), body);
 }
 
+/**
+ * The group held now grown part by part (lib/cadShell.ts, offsetPartsJoined), when the kernel cannot grow it as one body
+ * (Discussion #2761). Null for a single part, for a shrink, and for a group that mixes solids and holes.
+ */
+function offsetGroupByParts(cad: OcctKernel, request: Extract<CadModifierWorkerRequest, { type: "preview" }>) {
+  const parts = lastPrepare?.parts ?? [];
+  const holes = parts.filter((part) => part.hole).length;
+  if (request.offsetShrink || baseShape === null || parts.length < 2 || (holes > 0 && holes < parts.length)) return null;
+  try {
+    const toruses = new Map<ShapeHandle, ShapeHandle>();
+    const solids = parts.flatMap((part) => {
+      const built = reconstructSolid(cad, { ...part, hole: false });
+      const torus = request.offsetSideways ? null : plainTorusOf([part]);
+      const radii = torus ? offsetTorusRadii(torus.primitive.majorRadius, torus.primitive.minorRadius, request.amount, false, torus.scale) : null;
+      if (torus && radii) toruses.set(built, reconstructPrimitiveSolid(cad, { ...torus.primitive, ...radii }));
+      return cad.isSolid(built) ? [built] : cad.getSubShapes(built, "solid");
+    });
+    return offsetPartsJoined(cad, baseShape, solids, request.amount, request.offsetSideways === true,
+      (solid) => toruses.get(solid) ?? (request.offsetSideways ? offsetSolidSideways : offsetSolid)(cad, solid, request.amount, false, request.shellEdges),
+      (a, b) => tidiedIfValid(cad, fuzzyFuse(cad, a, b, cadShapeIsValid), cadShapeIsValid));
+  } catch (error) {
+    if (isFatalKernelFault(error)) throw error;
+    return null;
+  }
+}
+
 function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[], guardedFuse = false): ShapeHandle {
   // Each try counts its own parts: a retry after releaseSession rebuilds them all again (Antigravity round 33).
   exactReports = [];
@@ -1721,7 +1747,17 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
         if (!radii) throw new Error(CANNOT_OFFSET_MESSAGE);
         component = reconstructPrimitiveSolid(activeCad, { ...primitive, ...radii });
       } else if (request.kind === "offset") {
-        component = (request.offsetSideways ? offsetSolidSideways : offsetSolid)(activeCad, solid, request.amount, request.offsetShrink === true, request.shellEdges);
+        try {
+          component = (request.offsetSideways ? offsetSolidSideways : offsetSolid)(activeCad, solid, request.amount, request.offsetShrink === true, request.shellEdges);
+        } catch (error) {
+          if (isFatalKernelFault(error)) throw error;
+          const joined = offsetGroupByParts(activeCad, request);
+          if (joined === null) throw error;
+          // The whole group at once, whatever solids of it were done before.
+          releaseHandles(activeCad, componentResults.splice(0));
+          componentResults.push(...(activeCad.isSolid(joined) ? [joined] : activeCad.getSubShapes(joined, "solid")));
+          break;
+        }
       } else if (request.kind === "deleteFace") {
         const componentFaces = selectedFaces.filter((entry) => entry.owner === owner).map((entry) => entry.face);
         component = componentFaces.length ? deleteFacesSolid(activeCad, solid, componentFaces) : activeCad.copy(solid);

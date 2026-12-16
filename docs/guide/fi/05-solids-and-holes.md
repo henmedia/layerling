@@ -38,7 +38,7 @@ Voit käsitellä ryhmää kuin tavallista muotoa: siirtää, kiertää, väritt�
 
 ### Pyöristetty jalka, joka pysyy muodossa
 
-Kun tappi seisoo levyllä, reunatyökalu voi ryhmittämisen jälkeen pyöristää niiden välisen reunan, mutta pyöristys kuuluu ryhmälle ja katoaa, kun purat ryhmän. Anna sen sijaan tapille itselleen {{ui:prop.flareBottom}}: sen jalka kaartuu silloin koveralla kaarella pintaan, jolla se seisoo, ja pysyy tapissa, kun ryhmität, purat ryhmän, kopioit tai muutat kokoa. {{ui:prop.flareTop}} tekee saman ylhäällä; reiässä, jonka yläreuna on pinnan tasalla, se pyöristää reiän reunan. {{ui:prop.flareStyle}} tekee molemmista 45°:n viisteen. Sen voi antaa laatikolle, sylinterille, ellipsille, monikulmiolle, kapselille ja pyöristetylle laatikolle, jonka ylä- ja alapinta ovat tasaiset. Muodon koko pysyy sen kappaleen kokona; pyöristys ulottuu sen ulkopuolelle.
+Kun tappi seisoo levyllä, reunatyökalu voi ryhmittämisen jälkeen pyöristää niiden välisen reunan, mutta pyöristys kuuluu ryhmälle ja katoaa, kun purat ryhmän. Anna sen sijaan tapille itselleen {{ui:prop.flareBottom}}: sen jalka kaartuu silloin koveralla kaarella pintaan, jolla se seisoo, ja pysyy tapissa, kun ryhmität, purat ryhmän, kopioit tai muutat kokoa. {{ui:prop.flareTop}} tekee saman ylhäällä; reiässä, jonka yläreuna on pinnan tasalla, se pyöristää reiän reunan. {{ui:prop.flareStyle}} tekee molemmista 45°:n viisteen. Sen voi antaa laatikolle, sylinterille, ellipsille, monikulmiolle, kapselille ja pyöristetylle laatikolle, jonka ylä- ja alapinta ovat tasaiset. Muodon koko pysyy sen kappaleen kokona; pyöristys ulottuu sen ulkopuolelle. Molemmat asetukset tulevat näkyviin, kun {{ui:prop.flare}} on päällä.
 
 ### Ryhmän muuttaminen reiäksi
 

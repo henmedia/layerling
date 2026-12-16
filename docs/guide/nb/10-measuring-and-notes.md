@@ -102,6 +102,8 @@ Kontrollen måler trekantnettet som sliceren får. En rund aksling og boringen d
 
 Et notat tar vare på det geometrien ikke sier selv: «Denne skruen er 0,3 mm for trang», «skriv ut lokket også», «mål fra Peter». Plasser et notat med {{ui:editor.tool.note}} eller tasten [[N]].
 
+![Et notat festet til et legeme vises som en nummerert nål.](shot:notes)
+
 - Hvis du plasserer notatet **på et legeme**, følger det med legemet.
 - Hvis du plasserer det **ved siden av**, blir det liggende på arbeidsplanet ({{ui:note.free}}).
 - {{ui:note.detach}} frigjør et festet notat fra legemet.

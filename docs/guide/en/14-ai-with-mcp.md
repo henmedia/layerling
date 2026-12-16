@@ -192,14 +192,14 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_delete_history_steps` | deletes single states of the history for good, never the current one, as the bin beside a step in the History view's list does; needs `steps` and `confirm: true` |
 | `layerling_list_backups` | lists the automatic backups (Earlier versions) of the open design, or with `all: true` of every design in this browser |
 | `layerling_open_backup` | opens a backup by its `id` as a new design, never tied to the original file |
-| `layerling_set_history_view` | looks back at an earlier state of the project, like the History view (the real design stays untouched; changing tools wait until it is closed) |
+| `layerling_set_history_view` | looks back at an earlier state of the project, like the History view (the real design stays untouched; tools that change the design refuse with an error until it is closed) |
 | `layerling_restore_from_history` | brings objects (also parts inside groups) back from an earlier state into the design as copies, as the History view's Bring into design does - one step that undo takes back |
 | `layerling_export_section_svg` | returns the outlines on a cutting plane as an SVG at 1:1, from the same bodies as the export |
 | `layerling_sketch_from_section` | makes a sketch from the outlines on a cutting plane, lying on the cut: opened in the editor to change, or built at once into a body of a given height |
 | `layerling_sketch_from_face` | makes a sketch from the outline of one flat side of an object, holes included, lying on that side: opened in the editor to change, or built at once into a body of a given height |
 | `layerling_sketch_from_outline` | makes a sketch from the outline of whole objects seen straight onto the current workplane, lying on it: opened in the editor to change, or built at once into a body of a given height |
 | `layerling_export_drawing` | makes the workshop drawing of the "2D" export: three views at 1:1 on an ISO sheet with overall sizes and a table of the round bores, as SVG text or PDF |
-| `layerling_export_mesh` | writes the file of the export window as STL, 3MF, OBJ, STEP, SVG (top view, footprint, visible edges or the current view as lines) or DXF for laser cutting, from the same bodies; to a path on this computer, or as base64 |
+| `layerling_export_mesh` | writes the file of the export window as STL, 3MF, OBJ, STEP, SVG (top view, footprint, visible edges or the current view as lines) or DXF for laser cutting, from the same bodies; to a path on this computer, or as base64; an existing file is only replaced with `overwrite` |
 | `layerling_save_project` | saves the whole editable design as a .lyl file at a path on the computer where the MCP server runs, without a dialog; an existing file is only replaced with `overwrite`, it is written through a temporary file, and the target of Ctrl+S in the editor stays as it is |
 | `layerling_open_project` | opens a saved .lyl file from a path on the computer where the MCP server runs as a new design, as when you open the file yourself; the new design is not tied to the file, so changes are written back with `layerling_save_project` to the same path with `overwrite` |
 | `layerling_list_attachments` | lists the files attached to the design (name, type, size), as the Attachments panel shows them |

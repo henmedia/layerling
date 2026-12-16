@@ -38,7 +38,7 @@ Bir grubu da tıpkı bir şekil gibi kullanabilirsiniz: taşıyabilir, döndüre
 
 ### Şekilde kalan yuvarlatılmış bir taban
 
-Bir pim bir plakanın üzerinde durduğunda, gruplandıktan sonra kenar aracı ikisi arasındaki kenarı yuvarlatabilir; ancak bu yuvarlatma gruba aittir ve grubu çözdüğünüzde kaybolur. Bunun yerine pimin kendisine {{ui:prop.flareBottom}} verin: tabanı o zaman üzerinde durduğu yüzeye içbükey bir eğriyle açılır ve gruplarken, grubu çözerken, kopyalarken veya boyutlandırırken pimde kalır. {{ui:prop.flareTop}} aynısını üstte yapar; üstü bir yüzeyle aynı hizada olan bir delikte deliğin kenarını yuvarlatır. {{ui:prop.flareStyle}} ile ikisi de 45° pah olur. Kutu, silindir, elips, çokgen, kapsül ve üstü ile altı düz olan yuvarlatılmış kutu bunu alır. Şeklin boyutu gövdesinin boyutu olarak kalır; yuvarlatma onun dışına taşar.
+Bir pim bir plakanın üzerinde durduğunda, gruplandıktan sonra kenar aracı ikisi arasındaki kenarı yuvarlatabilir; ancak bu yuvarlatma gruba aittir ve grubu çözdüğünüzde kaybolur. Bunun yerine pimin kendisine {{ui:prop.flareBottom}} verin: tabanı o zaman üzerinde durduğu yüzeye içbükey bir eğriyle açılır ve gruplarken, grubu çözerken, kopyalarken veya boyutlandırırken pimde kalır. {{ui:prop.flareTop}} aynısını üstte yapar; üstü bir yüzeyle aynı hizada olan bir delikte deliğin kenarını yuvarlatır. {{ui:prop.flareStyle}} ile ikisi de 45° pah olur. Kutu, silindir, elips, çokgen, kapsül ve üstü ile altı düz olan yuvarlatılmış kutu bunu alır. Şeklin boyutu gövdesinin boyutu olarak kalır; yuvarlatma onun dışına taşar. Her iki ayar da {{ui:prop.flare}} açıldığında görünür.
 
 ### Bir grubu delik yapma
 

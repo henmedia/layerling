@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
-import { randomUUID } from "node:crypto";
 import http from "node:http";
 import https from "node:https";
-import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
-import { basename, dirname, resolve as resolvePath } from "node:path";
+import { readFile } from "node:fs/promises";
+import { basename, resolve as resolvePath } from "node:path";
 import { creatableShapeKinds, lookupSettingSchema, tools } from "./layerling-mcp-tools.mjs";
 import { flattenShapeSettings, lookupShapeSettings, unknownShapeSettings } from "./layerling-mcp-shape-settings.mjs";
 import { isLocalBridgeUrl, openEditorAndWait, singleOpening } from "./layerling-mcp-open.mjs";
+import { checkTarget, meshExportTarget, writeTarget } from "./layerling-mcp-files.mjs";
 import { createNotesSeen, notesWaitMs, waitForNotes } from "./layerling-mcp-notes-wait.mjs";
 
 const DEFAULT_BASE_URL = "http://127.0.0.1:3000";
@@ -374,24 +374,15 @@ async function callTool(name, args) {
       return bridgeCommand("export_drawing", args, 120000);
     case "layerling_export_mesh": {
       // With a path the file is written here, by this server, and the answer carries no file content.
-      const { path: outputPath, ...rest } = args || {};
-      const data = await bridgeCommand("export_mesh", rest, 180000);
-      if (typeof outputPath !== "string" || !outputPath.trim()) return data;
-      const { base64, ...summary } = data || {};
+      const { path: outputPath, overwrite, ...rest } = args || {};
+      if (typeof outputPath !== "string" || !outputPath.trim()) return bridgeCommand("export_mesh", rest, 180000);
+      const { target, format } = meshExportTarget(outputPath, rest.format);
+      // Before the editor works on it: a big design takes a while.
+      await checkTarget(target, overwrite);
+      const { base64, ...summary } = (await bridgeCommand("export_mesh", { ...rest, format }, 180000)) || {};
       if (typeof base64 !== "string") throw new Error("The editor sent no file to write");
-      const target = resolvePath(outputPath.trim());
-      await mkdir(dirname(target), { recursive: true });
-      // Written beside it first and then put in its place, as save_project does: a file cut short never takes the place
-      // of the one there was.
-      const temporary = `${target}.${process.pid}.${randomUUID()}.tmp`;
-      try {
-        await writeFile(temporary, Buffer.from(base64, "base64"));
-        await rename(temporary, target);
-      } catch (error) {
-        await rm(temporary, { force: true }).catch(() => undefined);
-        throw new Error(`Could not write ${target}: ${error instanceof Error ? error.message : String(error)}`);
-      }
-      return { ...summary, path: target };
+      const overwritten = await writeTarget(target, Buffer.from(base64, "base64"), overwrite);
+      return { ...summary, path: target, overwritten };
     }
     case "layerling_save_project": {
       // The editor packs the project; this server writes it, so the path is one on this computer (#494).
@@ -399,20 +390,11 @@ async function callTool(name, args) {
       if (typeof outputPath !== "string" || !outputPath.trim()) throw new Error("path is required");
       let target = resolvePath(outputPath.trim());
       if (!/\.lyl$/i.test(target)) target += ".lyl";
-      const exists = await stat(target).then((info) => info.isFile(), () => false);
-      if (exists && overwrite !== true) throw new Error(`${target} already exists; pass overwrite: true to replace it`);
-      const data = await bridgeCommand("save_project", rest, 180000);
-      const { base64, ...summary } = data;
-      await mkdir(dirname(target), { recursive: true });
-      const temporary = `${target}.${process.pid}.${randomUUID()}.tmp`;
-      try {
-        await writeFile(temporary, Buffer.from(base64, "base64"));
-        await rename(temporary, target);
-      } catch (error) {
-        await rm(temporary, { force: true }).catch(() => undefined);
-        throw new Error(`Could not write ${target}: ${error instanceof Error ? error.message : String(error)}`);
-      }
-      return { ...summary, path: target, overwritten: exists };
+      await checkTarget(target, overwrite);
+      const { base64, ...summary } = (await bridgeCommand("save_project", rest, 180000)) || {};
+      if (typeof base64 !== "string") throw new Error("The editor sent no file to write");
+      const overwritten = await writeTarget(target, Buffer.from(base64, "base64"), overwrite);
+      return { ...summary, path: target, overwritten };
     }
     case "layerling_open_project": {
       // The counterpart of save_project: this server reads the file, so the path is one on this computer, and the

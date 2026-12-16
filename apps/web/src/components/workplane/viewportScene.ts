@@ -1717,3 +1717,23 @@ export function disposeViewportScene(scene: THREE.Object3D, renderer: Pick<THREE
   renderer.dispose();
   renderer.forceContextLoss();
 }
+
+/**
+ * Three.js OrbitControls.disconnect() removes its capture-phase keydown listener from `domElement.getRootNode()`.
+ * When React runs a useEffect cleanup on unmount, `domElement` has already been detached from the document, so
+ * `getRootNode()` returns the detached subtree root instead of `ownerDocument`, leaking the listener on `document`
+ * and retaining the entire detached viewport/editor DOM tree. Remove from `ownerDocument` as well.
+ */
+export function disposeOrbitControls(controls: OrbitControls) {
+  const dom = controls.domElement as HTMLElement | null;
+  const doc = dom?.ownerDocument ?? null;
+  const internal = controls as unknown as {
+    _interceptControlDown?: EventListener;
+    _interceptControlUp?: EventListener;
+  };
+  controls.dispose();
+  if (doc) {
+    if (internal._interceptControlDown) doc.removeEventListener("keydown", internal._interceptControlDown, { capture: true });
+    if (internal._interceptControlUp) doc.removeEventListener("keyup", internal._interceptControlUp, { capture: true });
+  }
+}

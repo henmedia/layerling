@@ -1568,6 +1568,11 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     gridfinityLabelOutsideFront: shape.gridfinityLabelOutsideFront,
     gridfinityLabelOutsideLeft: shape.gridfinityLabelOutsideLeft,
     gridfinityLabelOutsideRight: shape.gridfinityLabelOutsideRight,
+    gridfinityLabelWedgeAngle: shape.gridfinityLabelWedgeAngle,
+    gridfinityLabelWedgePullBack: shape.gridfinityLabelWedgePullBack,
+    gridfinityLabelWedgePullFront: shape.gridfinityLabelWedgePullFront,
+    gridfinityLabelWedgePullLeft: shape.gridfinityLabelWedgePullLeft,
+    gridfinityLabelWedgePullRight: shape.gridfinityLabelWedgePullRight,
     gridfinityLabelBackText: shape.gridfinityLabelBackText,
     gridfinityLabelFrontText: shape.gridfinityLabelFrontText,
     gridfinityLabelLeftText: shape.gridfinityLabelLeftText,
@@ -1963,8 +1968,17 @@ export function makeShapeFromAsset(
     gridfinityOverhangChamfer: customization.gridfinityOverhangChamfer,
     gridfinityOverhangSolid: customization.gridfinityOverhangSolid,
     gridfinityOverhangLipOnGrid: customization.gridfinityOverhangLipOnGrid,
+    gridfinityLabelOutsideBack: customization.gridfinityLabelOutsideBack,
+    gridfinityLabelOutsideFront: customization.gridfinityLabelOutsideFront,
+    gridfinityLabelOutsideLeft: customization.gridfinityLabelOutsideLeft,
+    gridfinityLabelOutsideRight: customization.gridfinityLabelOutsideRight,
+    gridfinityLabelWedgeAngle: customization.gridfinityLabelWedgeAngle,
+    gridfinityOpenBack: customization.gridfinityOpenBack,
+    gridfinityOpenFront: customization.gridfinityOpenFront,
+    gridfinityOpenLeft: customization.gridfinityOpenLeft,
+    gridfinityOpenRight: customization.gridfinityOpenRight,
   };
-  // An overhung bin's overhang likewise (gridfinityGrowth).
+  // An overhung bin's overhang likewise, and a wall label's wedge where its side is not open (gridfinityGrowth).
   const gridfinityPaddingSize = gridfinityGrowth(gridfinityPaddingFields);
   // A new tray (#837) has a tray's size, not the bin's.
   const gridfinityDefaults = normalizeGridfinityType(customization.gridfinityType) === "tray" ? DEFAULT_GRIDFINITY_TRAY_SIZE : defaults;
@@ -2333,6 +2347,11 @@ export function makeShapeFromAsset(
     gridfinityLabelOutsideFront: asset.kind === "gridfinity" ? customization.gridfinityLabelOutsideFront : undefined,
     gridfinityLabelOutsideLeft: asset.kind === "gridfinity" ? customization.gridfinityLabelOutsideLeft : undefined,
     gridfinityLabelOutsideRight: asset.kind === "gridfinity" ? customization.gridfinityLabelOutsideRight : undefined,
+    gridfinityLabelWedgeAngle: asset.kind === "gridfinity" ? customization.gridfinityLabelWedgeAngle : undefined,
+    gridfinityLabelWedgePullBack: asset.kind === "gridfinity" ? customization.gridfinityLabelWedgePullBack : undefined,
+    gridfinityLabelWedgePullFront: asset.kind === "gridfinity" ? customization.gridfinityLabelWedgePullFront : undefined,
+    gridfinityLabelWedgePullLeft: asset.kind === "gridfinity" ? customization.gridfinityLabelWedgePullLeft : undefined,
+    gridfinityLabelWedgePullRight: asset.kind === "gridfinity" ? customization.gridfinityLabelWedgePullRight : undefined,
     gridfinityLabelFont: asset.kind === "gridfinity" ? customization.gridfinityLabelFont : undefined,
     gridfinityLabelColor: asset.kind === "gridfinity" ? customization.gridfinityLabelColor : undefined,
     gridfinityLabelTextSize: asset.kind === "gridfinity" ? customization.gridfinityLabelTextSize : undefined,

@@ -5,7 +5,7 @@ summary: 다른 사람들이 제작한 layerling 관련 영상입니다.
 
 ## 다른 사람들이 만든 영상
 
-이 영상들은 본 프로젝트에서 제작한 것이 아닙니다. 링크를 클릭하면 새 탭에서 YouTube가 열리며, 클릭하기 전까지는 해당 사이트에서 아무 내용도 불러오지 않습니다.
+이 영상들은 본 프로젝트에서 제작한 것이 아닙니다. 링크를 클릭하면 YouTube가 열리며, 클릭하기 전까지는 해당 사이트에서 아무 내용도 불러오지 않습니다.
 
 - [Layerling Tutorials](https://www.youtube.com/playlist?list=PLZ-ZWS0D1JIk) – HL ModTech (영어). Tinkercad 사용자가 만든 재생목록으로, 현재까지 약 23분 분량의 layerling 살펴보기(Tinkercad를 확장한 무료 브라우저 기반 CAD), 기능 심층 탐구, 그리고 3D 출력 나사산에 관한 짧은 업데이트 영상이 포함되어 있습니다.
 - [Layerling – Playlist](https://www.youtube.com/playlist?list=PLCsBmX2kOGWs) – Making Layers (영어). layerling에 관한 시리즈로, 현재까지 Tinkercad에서 넘어오는 사용자를 위한 개요 영상인 “Tinkercad alternative / upgrade? Introducing Layerling!”과 스케치 도구를 다루는 “Layerling Sketch Tools!”가 올라와 있습니다.

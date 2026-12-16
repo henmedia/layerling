@@ -137,7 +137,7 @@ Klik je in plaats daarvan op de lege plaat, dan is het werkvlak weer het gewone:
 
 Op een vlak klikt de oorsprong van het werkvlak verder vast aan het raster. Klik dicht bij een hoek van het vlak en hij zit precies op die hoek. Dicht bij een rand ligt hij op de rand en lijnt het raster ermee uit; zo kies je bewust de hoek van het raster. Zonder hoek of rand loopt het raster op een liggend vlak evenwijdig aan het lichaam, dus op een gedraaide kubus is het mee gedraaid.
 
-Een klik naast de plaat of [[Esc]] zet het werkvlak terug op de grondplaat. Nog sneller is {{ui:camera.resetWorkplane}}: de knop met het pijltje omlaag staat in de weergavebalk onder het oog, zolang het werkvlak op een vlak ligt. [[Shift]]+[[W]] legt het direct op het geselecteerde vlak. [[Alt]]+[[W]] zet het altijd terug op de grondplaat, of er nu iets geselecteerd is of niet. Houd je [[Shift]] ingedrukt tijdens het klikken, dan wijst het vlak de andere kant op.
+Een klik naast de plaat of [[Esc]] zet het werkvlak terug op de grondplaat. Nog sneller is {{ui:camera.resetWorkplane}}: de knop met het pijltje omlaag staat in de weergavebalk onder het oog, zolang het werkvlak op een vlak ligt. [[Shift]]+[[W]] legt het direct op de bovenkant van het geselecteerde lichaam. [[Alt]]+[[W]] zet het altijd terug op de grondplaat, of er nu iets geselecteerd is of niet. Houd je [[Shift]] ingedrukt tijdens het klikken, dan wijst het vlak de andere kant op.
 
 Zolang een werkvlak op een vlak ligt, verschijnt er een oog naast {{ui:camera.placeWorkplane}}. Dat verbergt het werkvlak zonder het los te laten, voor een vrij zicht op het ontwerp: nieuwe vormen komen nog steeds op dat vlak terecht, en draaien gebeurt nog steeds daaromheen. Een klik op het oog toont het weer, en een nieuw werkvlak neerleggen ook. Ook de maatgrepen van een balk volgen een werkvlak dat op een van zijn zijvlakken staat: de hoek- en randgrepen liggen op dat vlak en veranderen elk de eigen breedte, lengte of hoogte van de balk langs dat vlak. De greep in het midden van het vlak verandert de maat er dwars op.
 
@@ -146,6 +146,8 @@ Om recht op het werkvlak te kijken, druk je op [[P]] of klik je in de weergaveba
 ## Bouwplaten
 
 Als een ontwerp meer bevat dan één plaat kan printen, bijvoorbeeld een doos met deksel en inzetstukken, kan het meerdere bouwplaten krijgen. Klik op {{ui:editor.tool.buildPlates}} in de groep {{ui:editor.group.arrange}}, of kies {{ui:plates.moveTo}} in het menu van een rechtsklik op een lichaam. Onderaan de weergave verschijnt een balk met één knop per plaat; het getal erop zegt hoeveel lichamen op de plaat staan.
+
+![Twee bouwplaten naast elkaar, met op elk één lichaam.](shot:build-plates)
 
 - Elke plaat is zo groot als het werkvlak, en de platen liggen naast elkaar rechts van de eerste, 20 mm uit elkaar. Een lichaam hoort bij de plaat waarop het midden van zijn voetafdruk staat; sleep je het naar de overkant, dan staat het op de andere plaat. Een ontwerp heeft tot 12 platen.
 - Een klik op een plaat in de balk toont die, en nieuwe vormen, geïmporteerde bestanden en geplakte delen komen er dan op. {{ui:plates.showAll}} toont ze allemaal. Een dubbelklik op een plaat, of {{ui:plates.rename}}, geeft haar een naam zoals "Deksel", die op de plaat staat.
@@ -157,7 +159,7 @@ Als een ontwerp meer bevat dan één plaat kan printen, bijvoorbeeld een doos me
 - {{ui:plates.perRow}}, de lijst ernaast, bepaalt hoeveel platen in een rij staan: acht platen kunnen in twee rijen van vier staan. De volgende rij ligt ervoor en de lichamen gaan met hun plaat mee; Ongedaan maken herstelt de rijen en de lichamen samen.
 - {{ui:plates.export}} schrijft de actieve plaat met één klik als 3MF, onder de naam van de plaat en ongeacht wat er geselecteerd is. [[Shift]] en een klik opent het exportvenster met die plaat gekozen, voor een ander formaat.
 - Met een gekozen printer wordt elk lichaam tegen zijn eigen plaat gecontroleerd, en de bouwhoogte telt vanaf het laagste lichaam op die plaat. Een plaat met een lichaam dat niet past, toont haar getal in rood.
-- In de eigenschappen telt X vanaf het midden van de eigen plaat van het lichaam.
+- In de eigenschappen tellen X en Y vanaf het midden van de eigen plaat van het lichaam.
 
 Het exportvenster biedt dan {{ui:export.plates}}: alle platen in één bestand, naast elkaar zoals in het ontwerp; één bestand per plaat, samen in een ZIP (STL, 3MF en OBJ); of één enkele plaat, gezet waar de eerste plaat ligt. Een slicer opent elk bestand als één plaat; wie de platen na elkaar print, neemt dus de bestanden per plaat. In OrcaSlicer zet ‘Rangschikken’ in een 3MF van alle platen lichamen die niet samen op één plaat passen, elk op een eigen plaat. Lichamen tussen platen verplaatsen en verdelen, platen ordenen en een plaat verwijderen kun je ongedaan maken; een lege plaat toevoegen en een plaat benoemen worden zonder stap voor ongedaan maken met het ontwerp bewaard.
 
@@ -220,7 +222,7 @@ De schetsweergave heeft eigen kleuren: {{ui:workspace.sketchBackground}} voor he
 
 ### Weergave: aspijlen en randlijnen
 
-{{ui:workspace.showAxes}} (standaard aan) tekent drie pijlen in de linkerachterhoek van de plaat: **X** in rood naar rechts, **Y** in groen naar achteren en **Z** in blauw omhoog, zoals de positievelden tellen. Dat is de rechterhandregel die ook Tinkercad, CAD-programma's en de slicers gebruiken. Met het werkvlak op een vlak volgen ze dat. Zet ze hier uit als ze je in de weg zitten. Zolang de pijlen aan staan, krijgt ook het middenkruis van het raster hun kleuren: de lijn langs X rood, die langs Y groen. Zo zie je ook bij een klein onderdeel meteen welke kant elke as op loopt. Ook in de schets krijgen de twee nullijnen deze kleuren.
+{{ui:workspace.showAxes}} (standaard aan) tekent drie pijlen in de linkervoorhoek van de plaat: **X** in rood naar rechts, **Y** in groen naar achteren en **Z** in blauw omhoog, zoals de positievelden tellen. Dat is de rechterhandregel die ook Tinkercad, CAD-programma's en de slicers gebruiken. Met het werkvlak op een vlak volgen ze dat. Zet ze hier uit als ze je in de weg zitten. Zolang de pijlen aan staan, krijgt ook het middenkruis van het raster hun kleuren: de lijn langs X rood, die langs Y groen. Zo zie je ook bij een klein onderdeel meteen welke kant elke as op loopt. Ook in de schets krijgen de twee nullijnen deze kleuren.
 
 {{ui:workspace.edgeLines}} tekent een omtrek op elk lichaam, in de kleur van {{ui:workspace.edgeColor}} (eerst zwart, zoals in Tinkercad): dat helpt als donkere kleuren in elkaar overlopen. Het staat standaard uit, en zeer grote geïmporteerde meshes worden overgeslagen.
 
@@ -282,7 +284,7 @@ Onder {{ui:workspace.measurement}} in de instellingen stel je de {{ui:workspace.
 
 Onder {{ui:workspace.customSnapGrids}} op dezelfde plek voeg je eigen snapstappen toe: een naam en een grootte in millimeters, bijvoorbeeld "Pinafstand 2,54 mm" voor de steek van DIP-chips, pinheaders en gaatjesprint, of "MX Key Unit" met 19,05 mm voor de afstand tussen toetsenbordtoetsen. Het snapstapmenu biedt die maat dan heel, gehalveerd en in vieren (1 ×, ½ × en ¼ ×), zodat je vormen een hele, halve of kwart steek kunt verplaatsen. Wil je alleen de maat zelf, haal dan het vinkje bij {{ui:workspace.customSnapGridParts}} ernaast weg; het menu heeft dan alleen die ene stap. Eigen stappen worden bij het ontwerp bewaard en gaan mee met {{ui:workspace.makeDefault}}. Het menu toont ze na de vaste stappen, in de volgorde van de lijst: sleep een stap aan de greep ervoor, verplaats hem met de pijltjes naast de greep, of zet ze in één keer van klein naar groot met {{ui:workspace.customSnapGridSort}}.
 
-{{ui:workspace.startWithCornerRuler}}: elk nieuw ontwerp in deze browser begint dan met een winkelhaak in de oorsprong, zie [Meten en notities](chapter:meten-en-notities). Ontwerpen die je al hebt blijven zoals ze zijn, en een winkelhaak die je uit een ontwerp verwijdert, blijft weg. Daaronder kies je bij {{ui:workspace.startCornerRulerPlace}} {{ui:workspace.startCornerRulerPlace.origin}} of {{ui:workspace.startCornerRulerPlace.plateCorner}}: de winkelhaak beslaat dan het bed van de printer uit de instellingen, met de hoek linksvoor.
+{{ui:workspace.startWithCornerRuler}}: elk nieuw ontwerp in deze browser begint dan met een winkelhaak in de oorsprong, zie [Meten en notities](chapter:meten-en-notities). Ontwerpen die je al hebt blijven zoals ze zijn, en een winkelhaak die je uit een ontwerp verwijdert, blijft weg. Daaronder kies je bij {{ui:workspace.startCornerRulerPlace}} {{ui:workspace.startCornerRulerPlace.origin}} of {{ui:workspace.startCornerRulerPlace.plateCorner}}: de winkelhaak beslaat dan de bouwplaat van het ontwerp, met de hoek linksvoor.
 
 ### Werkvlak: plaat en printer
 

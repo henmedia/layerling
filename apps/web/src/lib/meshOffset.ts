@@ -16,9 +16,12 @@ export const MESH_OFFSET_MAX_TRIANGLES = 3000;
 /** Up to this many triangles the ball is rounder (16 segments); above it 8, which is four times faster. */
 const MESH_OFFSET_FINE_BALL_TRIANGLES = 1000;
 
-/** Whether a body can go the mesh way when the kernel's offset fails: one plain mesh, not a group or text. */
+/**
+ * Whether a body can go the mesh way when the kernel's offset fails: a plain mesh, or a group joined to one mesh, its
+ * holes cut (Discussion #2761). Not a bundle, whose parts are no one body, and not a text.
+ */
 export function offersMeshOffset(shape: WorkplaneShape) {
-  return shape.kind === "mesh" && Boolean(shape.importedMesh) && !shape.groupedShapes?.length;
+  return shape.kind === "mesh" && Boolean(shape.importedMesh) && shape.groupOperation !== "bundle";
 }
 
 export type MeshOffsetResult =

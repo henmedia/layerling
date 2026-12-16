@@ -2241,7 +2241,7 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   if (![width, depth, shape.height].every((value) => Number.isFinite(value) && value > 0)) return null;
-  const plan = gridfinityPlan({ width, depth, height: shape.height, gridfinityType: shape.gridfinityType, gridfinityLip: shape.gridfinityLip, gridfinityMagnets: shape.gridfinityMagnets, gridfinityHalfGrid: shape.gridfinityHalfGrid, gridfinityLargePlate: shape.gridfinityLargePlate, gridfinitySwallowtail: shape.gridfinitySwallowtail, gridfinityClipNotches: shape.gridfinityClipNotches, gridfinityHalfCells: shape.gridfinityHalfCells, gridfinityPuzzle: shape.gridfinityPuzzle, gridfinityPuzzleSides: shape.gridfinityPuzzleSides, gridfinityPuzzleFit: shape.gridfinityPuzzleFit, gridfinityStrip: shape.gridfinityStrip, gridfinityPaddingBack: shape.gridfinityPaddingBack, gridfinityPaddingFront: shape.gridfinityPaddingFront, gridfinityPaddingLeft: shape.gridfinityPaddingLeft, gridfinityPaddingRight: shape.gridfinityPaddingRight, gridfinityOverhangBack: shape.gridfinityOverhangBack, gridfinityOverhangFront: shape.gridfinityOverhangFront, gridfinityOverhangLeft: shape.gridfinityOverhangLeft, gridfinityOverhangRight: shape.gridfinityOverhangRight, gridfinityOverhangChamfer: shape.gridfinityOverhangChamfer, gridfinityOverhangSolid: shape.gridfinityOverhangSolid, gridfinityOverhangLipOnGrid: shape.gridfinityOverhangLipOnGrid, gridfinityOutline: shape.gridfinityOutline });
+  const plan = gridfinityPlan({ width, depth, height: shape.height, gridfinityType: shape.gridfinityType, gridfinityLip: shape.gridfinityLip, gridfinityMagnets: shape.gridfinityMagnets, gridfinityHalfGrid: shape.gridfinityHalfGrid, gridfinityLargePlate: shape.gridfinityLargePlate, gridfinitySwallowtail: shape.gridfinitySwallowtail, gridfinityClipNotches: shape.gridfinityClipNotches, gridfinityHalfCells: shape.gridfinityHalfCells, gridfinityPuzzle: shape.gridfinityPuzzle, gridfinityPuzzleSides: shape.gridfinityPuzzleSides, gridfinityPuzzleFit: shape.gridfinityPuzzleFit, gridfinityStrip: shape.gridfinityStrip, gridfinityPaddingBack: shape.gridfinityPaddingBack, gridfinityPaddingFront: shape.gridfinityPaddingFront, gridfinityPaddingLeft: shape.gridfinityPaddingLeft, gridfinityPaddingRight: shape.gridfinityPaddingRight, gridfinityOverhangBack: shape.gridfinityOverhangBack, gridfinityOverhangFront: shape.gridfinityOverhangFront, gridfinityOverhangLeft: shape.gridfinityOverhangLeft, gridfinityOverhangRight: shape.gridfinityOverhangRight, gridfinityOverhangChamfer: shape.gridfinityOverhangChamfer, gridfinityOverhangSolid: shape.gridfinityOverhangSolid, gridfinityOverhangLipOnGrid: shape.gridfinityOverhangLipOnGrid, gridfinityLabelOutsideBack: shape.gridfinityLabelOutsideBack, gridfinityLabelOutsideFront: shape.gridfinityLabelOutsideFront, gridfinityLabelOutsideLeft: shape.gridfinityLabelOutsideLeft, gridfinityLabelOutsideRight: shape.gridfinityLabelOutsideRight, gridfinityLabelWedgeAngle: shape.gridfinityLabelWedgeAngle, gridfinityOpenBack: shape.gridfinityOpenBack, gridfinityOpenFront: shape.gridfinityOpenFront, gridfinityOpenLeft: shape.gridfinityOpenLeft, gridfinityOpenRight: shape.gridfinityOpenRight, gridfinityOutline: shape.gridfinityOutline });
   // Label shelves, finger scoops and dividers, an outline plate's sockets, a Swallowtail plate's pockets and half cells in a plate's padding, are in the display mesh only once Manifold has loaded; until then the body would not match it (#455, #554, #1061, Discussion #2078).
   if (!loadedManifoldRuntime() && gridfinityHasPieces({ ...shape, width, depth })) return null;
   // The letters on the shelves (#1308) with the font's own curves, laid out where the display mesh has them.
@@ -2256,9 +2256,9 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
       return outer && holes.every((hole) => hole !== null) ? [[outer, ...(holes as CadModifierProfileLoop[])]] : [];
     }),
   }));
-  // An overhang built as a ring (solid, or the lip kept on the grid) plans the bin without it: the part is the whole box.
-  // A plate with the GridFlock puzzle is its box, the tabs in it.
-  const box = plan.overhang?.outer ?? plan.box;
+  // The part is the whole box: an overhang built as a ring (solid, or the lip kept on the grid) around the bin planned
+  // without it, a plate with the GridFlock puzzle with its tabs, a bin with its wall labels' wedges.
+  const { box } = plan;
   return {
     width: box.width,
     depth: box.depth,
@@ -2300,6 +2300,11 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
     gridfinityLabelOutsideFront: shape.gridfinityLabelOutsideFront,
     gridfinityLabelOutsideLeft: shape.gridfinityLabelOutsideLeft,
     gridfinityLabelOutsideRight: shape.gridfinityLabelOutsideRight,
+    gridfinityLabelWedgeAngle: shape.gridfinityLabelWedgeAngle,
+    gridfinityLabelWedgePullBack: shape.gridfinityLabelWedgePullBack,
+    gridfinityLabelWedgePullFront: shape.gridfinityLabelWedgePullFront,
+    gridfinityLabelWedgePullLeft: shape.gridfinityLabelWedgePullLeft,
+    gridfinityLabelWedgePullRight: shape.gridfinityLabelWedgePullRight,
     // The texts lower a tray's shelves under them (#1501); normalised, so a blank one gives the same part as none. The letters come as outlines below.
     gridfinityLabelBackText: gridfinityLabelText(shape.gridfinityLabelBackText),
     gridfinityLabelFrontText: gridfinityLabelText(shape.gridfinityLabelFrontText),

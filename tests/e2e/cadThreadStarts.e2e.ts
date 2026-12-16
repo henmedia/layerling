@@ -13,6 +13,8 @@ import type { Vec3 } from "./helpers/threadHarness";
  * also tell a thread half a turn out of phase or of the wrong hand.
  */
 
+/** A steep worm (Discussion #2770): 12 mm, four starts, 31 mm a turn, 39 degrees at the crest. */
+const STEEP: Partial<WorkplaneShape> = { threadProfile: "trapezoidal", threadDiameter: 12, threadPitch: 7.75, threadStarts: 4, height: 59 };
 const T8: Partial<WorkplaneShape> = { threadProfile: "trapezoidal", threadDiameter: 8, threadPitch: 2, height: 20 };
 
 describe("a thread of several starts", () => {
@@ -24,6 +26,17 @@ describe("a thread of several starts", () => {
     ["M6 rod, three starts", { threadStarts: 3, height: 14 }],
     ["screw with two starts", { threadRole: "screw", threadStarts: 2 }],
     ["T8 rod, as many starts as it takes", { ...T8, threadStarts: 99, height: 16 }],
+    ["steep worm rod", STEEP],
+    ["steep worm rod, left hand", { ...STEEP, threadHand: "left" }],
+    ["steep worm rod, custom profile", { ...STEEP, threadProfile: "custom", threadDepth: 3, threadFlankAngle: 60 }],
+    ["steep worm rod, round profile", { ...STEEP, threadProfile: "round" }],
+    ["steep worm rod, V profile", { ...STEEP, threadProfile: "v" }],
+    ["steep worm nut", { ...STEEP, threadRole: "nut", height: 40 }],
+    ["steep worm nut with play along the axis", { ...STEEP, threadRole: "nut", height: 40, threadAxialClearance: 0.5 }],
+    ["steep worm tapped hole", { ...STEEP, threadRole: "bore", hole: true, height: 40 }],
+    ["steep worm screw", { ...STEEP, threadRole: "screw", height: 60 }],
+    ["four starts at 44 degrees", { ...STEEP, threadPitch: 9, threadStarts: 4, threadDiameter: 12, height: 60 }],
+    ["fine thread of eight starts at 42 degrees", { threadProfile: "trapezoidal", threadDiameter: 20, threadPitch: 7, threadStarts: 8, height: 60 }],
   ];
 
   it.each(cases)("matches the drawn %s", (_name, extra) => {
@@ -35,7 +48,9 @@ describe("a thread of several starts", () => {
     const mesh = displayMesh(shape);
     const expected = cadProfileExpectation(mesh.vertices, mesh.faces);
     expect(cadProfileSolidMismatch(cad, solid, expected)).toBeNull();
-    expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume).toBeLessThan(0.01);
+    // The drawn facets lie up to about 0.02 mm inside a steep deep flank, which is more of a thin core (Discussion #2770).
+    const steep = settings.pitch * settings.starts > (Math.PI * settings.diameter) / 2;
+    expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume).toBeLessThan(steep ? 0.03 : 0.01);
     const part = cadModifierThreadForShape(shape)!;
     const depth = settings.pitch * 0.06;
     const tris = triangles(solid, depth * 0.1);

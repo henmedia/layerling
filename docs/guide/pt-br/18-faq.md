@@ -96,7 +96,7 @@ Saiba mais: [Instalando como app](chapter:offline-and-install#instalando-como-ap
 
 ### O layerling funciona sem internet?
 
-Sim, depois da primeira visita ele abre sem rede, de preferência instalado como app. Só uma coisa é carregada apenas quando é necessária pela primeira vez: o núcleo CAD para a primeira exportação STEP, cerca de 22 MB.
+Sim, depois da primeira visita ele abre sem rede, de preferência instalado como app — assim que a cópia offline é guardada em segundo plano, o núcleo CAD também fica no seu computador. Só os conjuntos de caracteres japoneses e chineses e as imagens do guia são baixados quando necessários.
 
 Saiba mais: [Instalando como app](chapter:offline-and-install#instalando-como-app)
 
@@ -258,7 +258,7 @@ Saiba mais: [Verificar a impressão](chapter:printing#verificar-a-impressao)
 
 ### Como importo um SVG do jeito certo?
 
-Um SVG entra como um sólido de esboço, com 4 mm de altura, e os pontos dele podem ser alterados no modo de esboço. Digite a largura em milímetros na janela de importação antes de importar; sem um número, ele mantém o próprio tamanho. Contornos que cruzam a si mesmos não podem virar um sólido; eles ficam de fora e são contados: una os pedaços sobrepostos e feche os contornos no programa de desenho, depois importe de novo. Se os contornos não formam um corpo exato, o SVG entra como malha, e o editor avisa: uma malha não tem ajustes de preenchimento nem {{ui:nameTag.makeLayers}}.
+Um SVG entra como um sólido de esboço, com 4 mm de altura, e os pontos dele podem ser alterados no modo de esboço. Digite a largura em milímetros na janela de importação antes de importar; sem um número, ele mantém o próprio tamanho. Contornos que cruzam a si mesmos não podem virar um sólido; eles ficam de fora e são contados: una os pedaços sobrepostos e feche os contornos no programa de desenho, depois importe de novo. Se os contornos não formam um corpo exato, o SVG entra como malha, e o editor avisa: uma malha não tem ajustes de preenchimento nem {{ui:nameTag.makeLayers}}. Converta antes o texto em caminhos no programa de desenho: letras que continuam como texto não são lidas.
 
 Saiba mais: [Importando](chapter:files-and-saving#importing)
 
@@ -318,7 +318,7 @@ Saiba mais: [Redimensionando um grupo de união: mantendo furos e peças pequena
 
 ### Por que meu cilindro continua redondo quando puxo um lado?
 
-Um cilindro tem um só diâmetro, então cada alça muda os dois lados juntos, com {{ui:inspector.keepProportions}} ligado ou não. Para um oval, selecione o cilindro e clique em {{ui:inspector.makeEllipse}} nas propriedades dele: ele vira uma {{ui:shape.ellipse}}, o mesmo corpo, cujo comprimento e largura você ajusta separadamente. Um cilindro com chanfro, arredondamento ou parede, ou girado ou agrupado, não pode ser mudado assim; nesses casos, use a {{ui:shape.ellipse}} desde o início.
+Um cilindro tem um só diâmetro, então cada alça muda os dois lados juntos, com {{ui:inspector.keepProportions}} ligado ou não. Para um oval, selecione o cilindro e clique em {{ui:inspector.makeEllipse}} nas propriedades dele: ele vira uma {{ui:shape.ellipse}}, o mesmo corpo, cujo comprimento e largura você ajusta separadamente. Um cilindro com chanfro, arredondamento ou parede, envolvido, fatiado ou agrupado, ou já transformado em malha, não pode ser mudado assim; nesses casos, use a {{ui:shape.ellipse}} desde o início.
 
 Saiba mais: [As configurações da forma](chapter:shapes#the-shape-s-settings)
 
@@ -425,6 +425,12 @@ Saiba mais: [Envolvendo em um cilindro](chapter:shapes#envolvendo-em-um-cilindro
 ### STL, 3MF, OBJ ou STEP: qual usar?
 
 Para a impressora, 3MF ou STL. O 3MF mantém cada sólido como uma peça com nome e cor; o STL é uma única malha de uma só cor. O OBJ também leva cores. O STEP é para outros programas CAD: ele contém a geometria exata, com arredondamentos e chanfros.
+
+Saiba mais: [Exportando](chapter:files-and-saving#exporting)
+
+### Por que meu STL fica dez vezes maior ou menor?
+
+Um arquivo STL não tem unidade, só números. O layerling os grava em milímetros. Um programa que os leia como centímetros mostra o modelo dez vezes maior. Escolha milímetros ao importar nele, ou exporte 3MF, que informa a unidade. Se o 3MF também ficar grande, verifique a unidade no layerling: com {{ui:scale.centimeters}} em {{ui:workspace.title}}, 10 significa 100 mm.
 
 Saiba mais: [Exportando](chapter:files-and-saving#exporting)
 

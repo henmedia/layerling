@@ -36,7 +36,7 @@ Napsauta kaaren kaksi päätepistettä.
 Napsauta kolmas piste, jonka kautta kaari kulkee.
 => Kolmanteen napsautukseen asti esikatselu seuraa osoitinta, ja ilmoitus kertoo säteen.
 => Olemassa olevaan pisteeseen napsautettu päätepiste liittyy siihen, joten kaarella voi myös sulkea ääriviivan.
-[[Esc]] hylkää tähän mennessä napsautetut pisteet ja palaa työkaluun {{ui:sketch.select}}.
+[[Esc]] hylkää tähän mennessä napsautetut pisteet; toinen [[Esc]] palaa työkaluun {{ui:sketch.select}}.
 > Piirtämisen jälkeen kaari on tavallista pisteistä ja käyristä koostuvaa geometriaa: siirrä, leikkaa tai pyyhi sitä kuten mitä tahansa muutakin viivaa.
 :::
 
@@ -147,6 +147,7 @@ Napsauta viivaosuutta lisätäksesi siihen pisteen.
 Kun työkalu {{ui:sketch.select}} on käytössä, myös viivan kaksoisnapsautus lisää siihen pisteen.
 Napsauta pistettä poistaaksesi sen.
 => layerling yhdistää sen kaksi naapuripistettä, joten ääriviiva pysyy suljettuna.
+=> Risteyskohdassa – esimerkiksi kun viiva leikkaa ympyrän – suoraan jatkuvat puolet liittyvät toisiinsa: kaari kaareen ja viiva viivaan, joten ympyrä pysyy pyöreänä.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +161,6 @@ Jos haluat poistaa ympyrästä vain yhden pätkän – esimerkiksi pyöristetty�
 ::: Raon sulkeminen
 Vedä toinen avoin pää toisen päälle, esimerkiksi kun olet pyyhkinyt yhden sivun kuusikulmiosta.
 => Se napsahtaa kiinni ja päistä tulee yksi piste, jolloin ääriviiva on taas suljettu.
-=> Risteyskohdassa – esimerkiksi kun viiva leikkaa ympyrän – suoraan jatkuvat puolet liittyvät toisiinsa: kaari kaareen ja viiva viivaan, joten ympyrä pysyy pyöreänä.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -283,7 +283,7 @@ Toiminnolla {{ui:inspector.editSketch}} voit palata luonnokseen milloin tahansa 
 
 Useita ääriviivoja sisältävä luonnos muodostaa yhden kappaleen, ja päällekkäiset ääriviivat sulautuvat siinä yhteen. Jos haluat kunkin ääriviivan erilleen, valitse kappale ja napsauta {{ui:inspector.separateParts}}: jokaisesta ulkoääriviivasta tulee oma kappaleensa sisällä olevine reikineen, ja se säilyttää kappaleen korkeuden, värin ja paikan. Jokaisella osalla on oma muokattava luonnoksensa apuviivoineen, joten voit nostaa tai laskea osia yksi kerrallaan ja yhdistää tai leikata niitä jälkikäteen. Särmäkäsittelyt estävät tämän: tällöin kappale irrotetaan verkkona.
 
-**Toisenlainen kappale samasta luonnoksesta:** luonnoksen yläreunan tunnus kertoo, mitä siitä tehdään: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} tai {{ui:sketch.modeBadgeSweep}}. Napsauta sitä ja valitse toinen, myös muokatessasi olemassa olevaa kappaletta: tuotu SVG, joka tulee pursotettuna, muuttuu maljakoksi tai nupiksi, kun vaihdat tilaksi {{ui:sketch.modeBadgeRevolve}}. Akselin yli ulottuva ääriviiva siirtyy vasemmalle, kunnes sen oikea reuna on akselilla, joten SVG:n puolikas poikkileikkaus pyörähtää suoran sivunsa ympäri; [[Ctrl]]+[[Z]] peruu siirron. Kun viimeistelet, uusi kappale ottaa vanhan paikan, nimen ja värin, ja sen alaosa jää samalle korkeudelle. Särmäkäsittelyt poistuvat, kuten aina luonnosta muokatessa.
+**Toisenlainen kappale samasta luonnoksesta:** luonnoksen yläreunan tunnus kertoo, mitä siitä tehdään: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} tai {{ui:sketch.modeBadgeSweep}}. Napsauta sitä ja valitse toinen, myös muokatessasi olemassa olevaa kappaletta: tuotu SVG, joka tulee pursotettuna, muuttuu maljakoksi tai nupiksi, kun vaihdat tilaksi {{ui:sketch.modeBadgeRevolve}}. Akselin yli ulottuva ääriviiva siirtyy vasemmalle, kunnes sen oikea reuna on akselilla, joten SVG:n puolikas poikkileikkaus pyörähtää suoran sivunsa ympäri; [[Ctrl]]+[[Z]] peruu siirron. Kun viimeistelet, uusi kappale ottaa vanhan paikan, nimen ja värin, ja sen alaosa jää samalle korkeudelle. Särmäkäsittelyt poistuvat.
 
 ### Pyöräytys
 
@@ -328,7 +328,7 @@ Voit asettaa viivan myös avaamatta luonnosta: valitse luonnoskappaleen ominaisu
 
 Asetus {{ui:prop.sketchSilhouette}} jättää pois jokaisen toisen sisällä olevan ääriviivan: reiät ja kaiken niiden sisällä olevan. Vain uloin ääriviiva jää jäljelle. Yhdessä valinnan {{ui:prop.sketchFill.outside}} kanssa sillä tehdään piparkakkumuotti: tuo SVG kahdesti – kerran siluettina alueena pohjalevyä varten ja kerran siluettina 1–2 mm ulkopuolisella viivalla seinämää varten. Sama kytkin löytyy myös luonnostilan ikkunasta {{ui:sketch.stroke}}.
 
-Särmien pyöristykset ja viisteet katoavat, kun kappale rakennetaan uudelleen, kuten luonnosta muokatessakin. Toiminnot {{ui:inspector.taper}} ja {{ui:inspector.twist}} säilyvät; kavennus kasvaa tai kapenee ääriviivan mukana.
+Särmien pyöristykset ja viisteet katoavat, kun kappale rakennetaan uudelleen. Toiminnot {{ui:inspector.taper}} ja {{ui:inspector.twist}} säilyvät; kavennus kasvaa tai kapenee ääriviivan mukana.
 
 ## Vinot seinämät leimasimia varten
 

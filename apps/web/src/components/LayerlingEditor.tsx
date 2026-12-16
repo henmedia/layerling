@@ -163,6 +163,7 @@ import { CLEARANCE_THRESHOLD_LIMITS, clearanceMeshShape, clearanceSourceShapes, 
 import type { LayerCheckSettings, LayerCheckToolState, LayerViewState } from "./workplane/LayerCheckPanel";
 import type { LayerView } from "./workplane/LayerViewOverlay";
 import { readLayerCheckSettings, writeLayerCheckSettings } from "@/lib/layerCheckSettings";
+import { normalizeLayerCheckOptions } from "@/lib/layerCheck";
 import { filterFindings, stepFinding, type Finding, type FindingKind } from "@/lib/findings";
 import { findingLine, findingRemedy } from "./workplane/findingText";
 import { printCheckOverhangs, type PrintCheckOverhangs } from "@/lib/printCheckOverhangs";
@@ -310,7 +311,7 @@ import { DEFAULT_TAPER_DIMENSION_MAX, keyboardNudgeCoarseFactor, keyboardNudgeSt
 import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/latchShape";
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
-import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { createNoteId, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
 import { findShapeInHistoryState } from "@/lib/historyRestore";
 import { noteAnchorFromWorld, notesAfterShapeChange, notesPinnedTo, notesPutBack } from "@/lib/noteAnchoring";
@@ -552,12 +553,11 @@ function shellToolFloor(body: Pick<WorkplaneShape, "height">, tool: ShellFloorTo
   const own = normalizeShellFloor(tool.floor, tool.thickness, tool.openings);
   return own === null ? tool.thickness : Math.min(own, shellMaxFloor(body.height, tool.thickness, tool.openings));
 }
-/** About how high dividers stand at full height in a body hollowed with these settings, over the floor, in mm. */
-function shellDividerFullHeight(body: Pick<WorkplaneShape, "height">, tool: ShellFloorTool & { shelf?: number; shelfHeight?: number; gridMagnets?: boolean; gridScrews?: boolean }) {
+/** About how high dividers stand from the floor to the rim in a body hollowed with these settings, in mm. */
+function shellDividerFullHeight(body: Pick<WorkplaneShape, "height">, tool: ShellFloorTool & { gridMagnets?: boolean; gridScrews?: boolean }) {
   const own = shellToolFloor(body, tool);
-  const top = Math.min(body.height, (tool.shelf ?? 0) > 0 ? own + (tool.shelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT) : Infinity);
   const floor = (tool.gridCells ?? 0) > 0 ? shellGridFloor({ magnets: tool.gridMagnets, screws: tool.gridScrews }) : own;
-  return Math.max(0, Math.round((top - floor) * 10) / 10);
+  return Math.max(0, Math.round((body.height - floor) * 10) / 10);
 }
 
 /** A status line with what became of the body's lids and of its loose insert: made again, taken away, or why not. */
@@ -3121,7 +3121,7 @@ function mcpLoftChange(params: Record<string, unknown>): Partial<LoftMeasures> {
 
 const MCP_GRIDFINITY_KEYS_NEEDS = "gridfinityKeys needs a Gridfinity baseplate with gridfinitySwallowtail and pockets at its back or right, sides without padding or with exactly 21 mm of padding and gridfinityHalfCells";
 const MCP_GRIDFINITY_CLIPS_NEEDS = "gridfinityClips needs a Gridfinity baseplate with gridfinityClipNotches, not fitted to an outline";
-const MCP_GRIDFINITY_LABELS_NEEDS = "gridfinityLabels needs a Gridfinity bin or tray with gridfinityLabelSwap and a label shelf or compartment label with a slot, or a bin with a wall label whose pocket is built (gridfinityLabelOutsideBack, gridfinityLabelOutsideFront, gridfinityLabelOutsideLeft or gridfinityLabelOutsideRight)";
+const MCP_GRIDFINITY_LABELS_NEEDS = "gridfinityLabels needs a Gridfinity bin or tray with gridfinityLabelSwap and a label shelf or compartment label with a slot, or a bin with a wall label whose pocket or wedge is built (gridfinityLabelOutsideBack, gridfinityLabelOutsideFront, gridfinityLabelOutsideLeft or gridfinityLabelOutsideRight)";
 const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments"] as const;
 
 /**
@@ -3938,6 +3938,8 @@ export function LayerlingEditor({
     // The picked face's triangles likewise (Antigravity round 31).
     if (!threadInsertOpen) threadInsertTrianglesRef.current = null;
     if (!threadInsertOpen) {
+      // However the tool was closed: a read on the page does not stop when asked, so its run no longer counts either.
+      threadInsertRunRef.current += 1;
       threadInsertPickAbortRef.current?.abort();
       threadInsertPickAbortRef.current = null;
     }
@@ -8340,6 +8342,9 @@ export function LayerlingEditor({
       return;
     }
     lastProjectShapesSyncRef.current = incomingSerialized;
+    // What the parent hands over now is an echo too when it comes again: before the first change had reached the parent,
+    // any new render of it (a build plate added, a setting changed) brought the state from opening back and wiped that change.
+    lastProjectShapesEchoRef.current = incomingSerialized;
     if (projectSyncTimerRef.current !== null) {
       window.clearTimeout(projectSyncTimerRef.current);
       projectSyncTimerRef.current = null;
@@ -11140,7 +11145,10 @@ export function LayerlingEditor({
       }
       // The mesh keeps how the body looks and the point it turns about, as the kernel's way does.
       // Its folder in the object list and its links too: it is built again under the same id (Antigravity round 33).
-      return meshed ? carryPreservedShapeMetadata(source, canonicalizeShape(carryShapePivot(source, meshed))) : null;
+      if (!meshed) return null;
+      const offset = carryPreservedShapeMetadata(source, canonicalizeShape(carryShapePivot(source, meshed)));
+      // Its paint as well, laid on the grown surface as the kernel's way lays it.
+      return source.paint?.length && canPaintShape(offset) ? { ...offset, paint: rebasePaintStrokes(source.paint, source, offset) } : offset;
     };
     // A surface texture is a relief of triangles with no exact body behind it: the kernel spent 3 to 8 s on one of a few
     // hundred triangles before it gave up, so it goes the mesh way at once.
@@ -11616,6 +11624,9 @@ export function LayerlingEditor({
       return;
     }
     const { axis, bend, joints, clearance, swing, autoSize, size, evenLinks, start, end } = flexiTool;
+    const extent = flexiExtent(targets);
+    const length = axis === "x" ? extent.x : axis === "z" ? extent.z : Math.max(extent.x, extent.z);
+    const endMax = Math.max(1, Math.floor(length / 2));
     setFlexiTool((current) => current ? { ...current, busy: true, error: null } : current);
     const run = flexiApplyRunRef.current;
     const stillWanted = () => flexiApplyRunRef.current === run;
@@ -11626,8 +11637,8 @@ export function LayerlingEditor({
       clearance,
       swing,
       size: autoSize ? undefined : size,
-      start: evenLinks ? undefined : start,
-      end: evenLinks ? undefined : end,
+      start: evenLinks ? undefined : Math.min(start, endMax),
+      end: evenLinks ? undefined : Math.min(end, endMax),
     }, targets, stillWanted).then((result) => {
       if (!stillWanted()) return;
       if (result.ok) setFlexiTool(null);
@@ -11639,7 +11650,7 @@ export function LayerlingEditor({
       setNotice(message, true);
       setFlexiTool((current) => current ? { ...current, busy: false, error: message } : current);
     });
-  }, [flexiTool, makeFlexi]);
+  }, [flexiExtent, flexiTool, makeFlexi]);
   const flexiToolOpen = Boolean(flexiTool);
   useEffect(() => {
     if (!flexiToolOpen) flexiApplyRunRef.current += 1;
@@ -11647,8 +11658,9 @@ export function LayerlingEditor({
 
   // The panel belongs to the bodies it was opened for; another selection closes it.
   useEffect(() => {
-    setFlexiTool((current) => current && !current.busy && (!(selectedIds.length === current.targetIds.length && current.targetIds.every((id) => selectedIds.includes(id))) || toolTargetsGone(current.targetIds, shapes, true)) ? null : current);
-  }, [flexiTool?.busy, selectedIds, shapes]);
+    const eligible = selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden);
+    setFlexiTool((current) => current && !current.busy && (!(eligible.length === current.targetIds.length && current.targetIds.every((id) => eligible.some((shape) => shape.id === id))) || toolTargetsGone(current.targetIds, shapes, true)) ? null : current);
+  }, [flexiTool?.busy, selectedShapes, shapes]);
 
   /**
    * The mesh lid built again as an exact body (#1154), so its edges round like any other: for one body the CAD kernel
@@ -11928,8 +11940,10 @@ export function LayerlingEditor({
         ? tPlural(latch.count, "status.lidHookClaspsOne", "status.lidHookClasps")
         : latch.style === "slider"
         ? tPlural(latch.count, "status.lidSlidersOne", "status.lidSliders", { travel: (latch.travel ?? 0).toLocaleString(numberLocale()) })
+        : latch.inPlace
+        ? tPlural(latch.count, "status.lidLatchesInPlaceOne", "status.lidLatchesInPlace", { pin: (Math.round(latch.pin * 10) / 10).toLocaleString(numberLocale()) })
         : tPlural(latch.count, "status.lidLatchesOne", "status.lidLatches", { pin: (Math.round(latch.pin * 10) / 10).toLocaleString(numberLocale()) })] : []),
-      ...(result.clickBumps ? [t("status.lidClickBumps", { count: result.clickBumps.count })] : slide?.bumps ? [t("status.lidSlideBump")] : []),
+      ...(result.clickBumps ? [t("status.lidClickBumps", { count: result.clickBumps.count })] : slide?.bumps ? [options.type === "slideOver" ? t("status.lidClickBumps", { count: slide.bumps }) : t("status.lidSlideBump")] : []),
       ...(result.handle?.style === "tab" ? [t("status.lidHandleTab")] : result.handle?.style === "notch" ? [t(slide ? "status.lidSlideGrip" : "status.lidHandleNotch")] : []),
       ...(screw?.flushBase ? [t("status.lidFlushBase", { diameter: (Math.round(screw.diameter * 100) / 100).toLocaleString(numberLocale()) })] : []),
       ...(tether ? [t("status.lidTether", { length: tether.strap.toLocaleString(numberLocale()) })] : []),
@@ -11958,13 +11972,16 @@ export function LayerlingEditor({
         };
       })()),
     } : null;
+    const flipTopAnswer = flipTop ? {
+      opening: flipTop.opening, flapDiameter: Math.round(flipTop.flap * 1000) / 1000, hingeWidth: Math.round(flipTop.hingeWidth * 1000) / 1000, hingeLength: flipTop.hingeLength, hingeThickness: flipTop.hingeThickness,
+    } : null;
     if (!result.magnets && !hinge && !latch && !bodyCuts.length && !screwThread && !bayonet && !slide) {
       const standardName = screw && screw.standard !== "own" ? lidStandardThread(screw.standard).name : "";
-      const message = screw?.capOnly
+      const message = withExtras(screw?.capOnly
         ? screw.capOnly.reason === "size"
           ? t("status.lidMadeScrewCapOnly", { standard: standardName, diameter: millimetres(screw.diameter), measured: millimetres(screw.capOnly.diameter), neck: lidStandardThread(screw.standard as Exclude<LidThreadStandard, "own">).minor.toLocaleString(numberLocale()) })
           : t("status.lidMadeScrewCapOnlyNotRound", { standard: standardName, diameter: millimetres(screw.diameter) })
-        : withExtras(t("status.lidMade", { type }));
+        : t(options.stackTop ? "status.lidMadeUpright" : "status.lidMade", { type }));
       lid = linked(lid, targets[0], []);
       if (into) into({ body: null, lid, loose: [], onBox: [], message });
       else {
@@ -11981,7 +11998,7 @@ export function LayerlingEditor({
         }
         commitShapes(toPlateMiddle(list, targets, [lid]), lid.id, said);
       }
-      return { ok: true as const, id: lid.id, type: options.type, handle, ...(result.lids && result.lids > 1 ? { lids: result.lids } : {}), ...(screwAnswer ? { screw: screwAnswer } : {}), ...(centred.dx || centred.dz ? { moved: centred } : {}) };
+      return { ok: true as const, id: lid.id, type: options.type, handle, ...(result.lids && result.lids > 1 ? { lids: result.lids } : {}), ...(screwAnswer ? { screw: screwAnswer } : {}), ...(flipTopAnswer ? { flipTop: flipTopAnswer } : {}), ...(centred.dx || centred.dz ? { moved: centred } : {}) };
     }
     const posts = result.magnets?.posts ?? [];
     // A flush hinge's slots, a pivot lid's pin holes and a slide-in lid's grooves are cut into the body as the magnets'
@@ -12025,6 +12042,15 @@ export function LayerlingEditor({
     const pin = options.hingePin.toLocaleString(numberLocale());
     // Screws in the corners come as the magnets do, their holes in the pockets' place (Discussion #1938).
     const cornerScrews = result.magnets?.cornerScrews;
+    const cornerScrewCount = cornerScrews ? result.magnets?.pockets.length ?? 0 : 0;
+    const cornerScrewValues = cornerScrews
+      ? { size: options.cornerScrewSize, diameter: millimetres(Number(options.cornerScrewSize.slice(1))), hole: millimetres(cornerScrews.hole), depth: millimetres(cornerScrews.depth) }
+      : null;
+    const cornerScrewNote = hinge && cornerScrews && cornerScrewCount > 0 && cornerScrewValues
+      ? options.cornerScrewFastener === "insert"
+        ? ` ${tPlural(cornerScrewCount, "status.lidCornerScrewsInsert", "status.lidCornerScrewsInsert", cornerScrewValues)}`
+        : ` ${tPlural(cornerScrewCount, "status.lidCornerScrewsPlastic", "status.lidCornerScrewsPlastic", cornerScrewValues)}`
+      : "";
     const magnetCount = cornerScrews ? 0 : result.magnets?.pockets.length ?? 0;
     // A turn set by hand that does not fit round the body is held to what fits (bayonetPlan): said after the rest.
     const turnFitted = bayonet && options.bayonetTurn > 0 && bayonet.turn !== options.bayonetTurn ? options.bayonetTurn : null;
@@ -12045,22 +12071,26 @@ export function LayerlingEditor({
         ...(turnFitted !== null ? [t("status.lidBayonetTurnFitted", { asked: millimetres(turnFitted), turn: millimetres(bayonet.turn) })] : []),
       ].join(" ")
       : slide
-      ? slide.frame > 0
+      ? options.type === "slideOver"
+        ? t("status.lidMadeSlideOver", { depth: millimetres(slide.depth) })
+        : slide.frame > 0
         ? t("status.lidMadeSlideFrame", { depth: millimetres(slide.depth), frame: millimetres(slide.frame) })
         : t("status.lidMadeSlide", { depth: millimetres(slide.depth) })
       : hinge
-      ? hinge.style === "pivot"
+      ? (hinge.style === "pivot"
         ? t("status.lidMadePivot", { pin })
         : hinge.pinLength !== null
           // With end plugs the pin is shorter than the hinge, and with end knuckles in rounded corners shorter than its
           // hole: how long it is, for a piece of filament cut to fit.
           ? t(hinge.plugs ? "status.lidMadeHingeFlushPlugs" : "status.lidMadeHingeFlushCorners", { type, count: hinge.count, pin, length: (Math.round(hinge.pinLength * 10) / 10).toLocaleString(numberLocale()) })
-          : t(magnetCount ? "status.lidMadeHingeMagnets" : hinge.style === "flush" ? "status.lidMadeHingeFlush" : "status.lidMadeHinge", { type, count: hinge.count, pin, magnets: magnetCount })
-      : cornerScrews
-        ? t(options.cornerScrewFastener === "insert" ? "status.lidMadeCornerScrewsInsert" : "status.lidMadeCornerScrewsPlastic", { type, size: options.cornerScrewSize, diameter: millimetres(Number(options.cornerScrewSize.slice(1))), hole: millimetres(cornerScrews.hole), depth: millimetres(cornerScrews.depth) })
+          : t(magnetCount ? "status.lidMadeHingeMagnets" : hinge.style === "flush" ? "status.lidMadeHingeFlush" : options.stackTop ? "status.lidMadeHingeUpright" : "status.lidMadeHinge", { type, count: hinge.count, pin, magnets: magnetCount })) + cornerScrewNote
+      : cornerScrews && cornerScrewValues
+        ? options.cornerScrewFastener === "insert"
+          ? tPlural(cornerScrewCount, "status.lidMadeCornerScrewsInsert", "status.lidMadeCornerScrewsInsert", { type, ...cornerScrewValues })
+          : tPlural(cornerScrewCount, "status.lidMadeCornerScrewsPlastic", "status.lidMadeCornerScrewsPlastic", { type, ...cornerScrewValues })
       : magnetCount
         ? t(posts.length ? "status.lidMadeMagnetsPosts" : "status.lidMadeMagnets", { type, count: magnetCount })
-        : t("status.lidMade", { type });
+        : t(options.stackTop ? "status.lidMadeUpright" : "status.lidMade", { type });
     // A pin printed apart, end plugs and a tether are bodies of their own beside the lid.
     let loose = [...(hinge?.pin ? [hinge.pin] : []), ...(hinge?.plugs ? [hinge.plugs] : []), ...(latch?.clips ? [latch.clips] : []), ...(tether ? [tether.part] : [])];
     // Latches' bolts, bars and levers are printed on the box, not beside the lid (PR #2340).
@@ -12104,9 +12134,7 @@ export function LayerlingEditor({
         rimRounding: Math.round(bayonet.rimRounding * 100) / 100,
       } } : {}),
       ...(tether ? { tether: { partId: tether.part.id, strap: tether.strap, neckRing: Math.round(tether.neckRing * 1000) / 1000, capRing: Math.round(tether.capRing * 1000) / 1000 } } : {}),
-      ...(flipTop ? { flipTop: {
-        opening: flipTop.opening, flapDiameter: Math.round(flipTop.flap * 1000) / 1000, hingeWidth: Math.round(flipTop.hingeWidth * 1000) / 1000, hingeLength: flipTop.hingeLength, hingeThickness: flipTop.hingeThickness,
-      } } : {}),
+      ...(flipTopAnswer ? { flipTop: flipTopAnswer } : {}),
       ...(slide ? { slide: { side: slide.side, grooveDepth: Math.round(slide.depth * 1000) / 1000, wall: Math.round(slide.wall * 1000) / 1000, ...(slide.frame > 0 ? { frame: slide.frame } : {}) } } : {}),
     };
   }, [commitShapes, exactLid, lidGeometryTargets, selectedShapes, withInsertRemade]);
@@ -12444,7 +12472,7 @@ export function LayerlingEditor({
       shift = Math.max(...blocking.map((box) => box.x1)) + 15 - own.x0;
     }
     const parts = shift ? result.parts.map((part) => ({ ...part, x: part.x + shift })) : result.parts;
-    const message = [replaceGroup ? t("mold.made.again") : t(`mold.made.${options.kind}`, { count: parts.length }), ...result.notes].join(" ");
+    const message = [replaceGroup ? t("mold.made.again") : t(options.kind === "twoPart" && options.pieces === "four" ? "mold.made.fourPart" : `mold.made.${options.kind}`, { count: parts.length }), ...result.notes].join(" ");
     writeMoldSettings(options);
     commitShapes([...kept, ...parts], parts.map((part) => part.id), message);
     return { ok: true as const, ids: parts.map((part) => part.id), notes: result.notes, kind: options.kind, analysis: result.analysis ?? null, figures: result.figures ?? null };
@@ -14930,7 +14958,7 @@ export function LayerlingEditor({
           ? t("magnetPocket.status.createdBoth", { size, partner: displayShapeName(partner!.live) })
           : asked
             ? t("magnetPocket.status.createdPartnerSkipped", { size })
-            : t("magnetPocket.status.created", { size }),
+            : t(threadInsertFourCorners ? "magnetPocket.status.createdCorners" : "magnetPocket.status.created", { size }),
       );
     } catch (error) {
       if (threadInsertRunRef.current !== run) return;
@@ -14990,7 +15018,7 @@ export function LayerlingEditor({
       commitShapes(
         [...shapesRef.current.filter((shape) => shape.id !== live.id), group],
         group.id,
-        t("threadInsert.status.created", { size: spec.name === CUSTOM_THREAD_INSERT ? `Ø${spec.d3}` : spec.name, diameter: spec.d3, depth: spec.L }),
+        t(holes.length > 1 ? "threadInsert.status.createdCorners" : "threadInsert.status.created", { size: spec.name === CUSTOM_THREAD_INSERT ? `Ø${spec.d3}` : spec.name, diameter: spec.d3, depth: spec.L }),
       );
     } catch (error) {
       if (threadInsertRunRef.current !== run) return;
@@ -15093,7 +15121,15 @@ export function LayerlingEditor({
     holePatternPickRunRef.current += 1;
     // The cable channel's end picks take the same face clicks: it gives way (Antigravity round 34).
     setCableTool(null);
-    setHolePatternTool({ sourceId: source.id, step: "pick", face: null, settings: holePatternSettingsRef.current, busy: false });
+    let initialSettings = holePatternSettingsRef.current;
+    if (initialSettings.form === "custom" && !holePatternCustomShape(shapesRef.current, source.id, initialSettings.customId)) {
+      const fallback = holePatternCustomChoices(shapesRef.current, source.id).at(-1) ?? null;
+      if (fallback) {
+        initialSettings = normalizeHolePattern({ ...initialSettings, ...holePatternCustomFootprint(fallback) });
+        holePatternSettingsRef.current = initialSettings;
+      }
+    }
+    setHolePatternTool({ sourceId: source.id, step: "pick", face: null, settings: initialSettings, busy: false });
     setNotice(t("status.holePatternStart"));
   }, [refuseLockedSelection, deleteFaceTool, edgeModifier, holePatternTool, selectedShapes, shellTool, simplifyToolId, splitSession, stopCruise, refuseBodyLockedSelection]);
 
@@ -15188,12 +15224,12 @@ export function LayerlingEditor({
     const netMesh = meshForShape(upper);
     const netPositions = netMesh.faces.flatMap((face) => face.flatMap((index) => netMesh.vertices[index]));
     const cut = clearanceMeshShape(createLocalId("top-layer-cut"), layerName, plan.topLayer.color, netPositions);
-    if (!cut) return { ...inner, group: null };
+    if (!cut) return { ...inner, group: null, failureNotice: t("status.intersectionEmpty") };
     const below = await buildGroupedShapeOffThread([source, withHoleMode(cut, true)], limit, geometryAbortRef.current?.signal);
     if (!below.group) return below;
     const lower = canonicalizeShape({ ...below.group, name: source.name, color: source.color, groupOperation: "group" });
     const bundle = groupedShape([lower, upper]);
-    if (!bundle) return { ...inner, group: null };
+    if (!bundle) return { ...inner, group: null, failureNotice: t("status.intersectionEmpty") };
     return { ...inner, group: canonicalizeShape({ ...bundle, name: source.name, groupOperation: "bundle" }) };
   }, []);
 
@@ -16829,6 +16865,17 @@ export function LayerlingEditor({
    */
   const runPrintCheck = useCallback(async (settings: PrintCheckSettings, scopeIds: readonly string[] | null) => {
     const source = scopeIds ? shapesRef.current.filter((shape) => scopeIds.includes(shape.id)) : shapesRef.current;
+    if (!clearanceSourceShapes(source).length) {
+      printCheckAbortRef.current?.abort();
+      printCheckAbortRef.current = null;
+      setPrintCheckTool(null);
+      if (printCheckOverhangsRef.current?.close(overhangsVisibleRef.current)) {
+        setOverhangsVisible(false);
+        overhangsVisibleRef.current = false;
+      }
+      setNotice(t("printCheck.nothing"));
+      return;
+    }
     printCheckAbortRef.current?.abort();
     const controller = new AbortController();
     printCheckAbortRef.current = controller;
@@ -16932,6 +16979,13 @@ export function LayerlingEditor({
   }, [layerCheckTool?.checked, layerCheckTool?.scopeIds, shapes]);
   const runLayerCheck = useCallback(async (settings: LayerCheckSettings, scopeIds: readonly string[] | null) => {
     const source = scopeIds ? shapesRef.current.filter((shape) => scopeIds.includes(shape.id)) : shapesRef.current;
+    if (!clearanceSourceShapes(source).length) {
+      layerCheckAbortRef.current?.abort();
+      layerCheckAbortRef.current = null;
+      setLayerCheckTool(null);
+      setNotice(t("layerCheck.nothing"));
+      return;
+    }
     layerCheckAbortRef.current?.abort();
     const controller = new AbortController();
     layerCheckAbortRef.current = controller;
@@ -16995,7 +17049,10 @@ export function LayerlingEditor({
   }, [closeClearanceCheck, closeLayerCheck, closePrintCheck, layerCheckTool, otherToolPanelOpen, runLayerCheck, selectedIds, selectedShapes, shapes]);
   const changeLayerCheckSettings = useCallback((patch: Partial<LayerCheckSettings>) => {
     if (!layerCheckTool) return;
-    const settings = { ...layerCheckTool.settings, ...patch };
+    const raw = { ...layerCheckTool.settings, ...patch };
+    if (patch.overhangProblem !== undefined && patch.overhangHint === undefined && raw.overhangProblem < raw.overhangHint) raw.overhangHint = raw.overhangProblem;
+    if (patch.overhangHint !== undefined && patch.overhangProblem === undefined && raw.overhangHint > raw.overhangProblem) raw.overhangProblem = raw.overhangHint;
+    const { buildVolume: _volume, plateCenters: _plates, ...settings } = normalizeLayerCheckOptions(raw);
     writeLayerCheckSettings(settings);
     void runLayerCheck(settings, layerCheckTool.scopeIds);
   }, [layerCheckTool, runLayerCheck]);
@@ -17417,8 +17474,9 @@ export function LayerlingEditor({
   }, [cookieCutterToolOpen]);
   // The panel belongs to the bodies it was opened for; another selection closes it.
   useEffect(() => {
-    setCookieCutterTool((current) => current && !current.busy && (!(selectedIds.length === current.targetIds.length && current.targetIds.every((id) => selectedIds.includes(id))) || toolTargetsGone(current.targetIds, shapes, true)) ? null : current);
-  }, [cookieCutterTool?.busy, selectedIds, shapes]);
+    const eligible = selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden);
+    setCookieCutterTool((current) => current && !current.busy && (!(eligible.length === current.targetIds.length && current.targetIds.every((id) => eligible.some((shape) => shape.id === id))) || toolTargetsGone(current.targetIds, shapes, true)) ? null : current);
+  }, [cookieCutterTool?.busy, selectedShapes, shapes]);
 
   // Each step answers with what happened, so the buttons can show it and MCP can pass it on.
   const refuseOpenGroupStep = useCallback((message: string): OpenGroupOutcome => {
@@ -20035,6 +20093,8 @@ export function LayerlingEditor({
     // The one object a tool works on: the id given, or without one the single selected object.
     const mcpTargetShape = (id: unknown) => mcpResolveTargetShape(id, currentShapes(), selectedIdsRef.current);
     const findShape = (id: unknown) => (typeof id === "string" ? currentShapes().find((shape) => shape.id === id) ?? null : null);
+    // Summarize the committed scene shape after commitShapes so folder inheritance (keepListFolders/replaceInFolders) and canonicalization match the scene.
+    const committedSummary = (shape: WorkplaneShape) => mcpShapeSummary(findShape(shape.id) ?? shape);
 
     try {
       lastMcpErrorRef.current = null;
@@ -20905,6 +20965,8 @@ export function LayerlingEditor({
         Object.assign(patch, mcpGridfinityPaddingPatch(target, patch, params));
         // An overhang (bins only) moves the bin so its feet stay where they are, as the settings panel does.
         Object.assign(patch, mcpGridfinityOverhangPatch(target, patch, params));
+        // A wall label's wedge (Discussion #2509) likewise, after the overhang it may give way to.
+        Object.assign(patch, mcpGridfinityLabelWedgePatch(target, patch, params));
         // An outline (#1061) sets the plate's box and place after everything else that sizes it.
         Object.assign(patch, mcpGridfinityOutlinePatch({ ...target, ...patch }, params));
         if ((target.kind === "tube" || target.kind === "ring") && (params.bentTubeProfile !== undefined || params.bentTubeInnerProfile !== undefined)) {
@@ -21574,7 +21636,7 @@ export function LayerlingEditor({
           : tPlural(plan.holes.length, "status.holePatternCreated", "status.holePatternCreated"),
         );
         return {
-          object: mcpShapeSummary(editableGroup),
+          object: committedSummary(editableGroup),
           holes: plan.holes.length,
           ...(arrangement === "random" ? { asked: settings.randomCount } : {}),
           settings,
@@ -21681,7 +21743,7 @@ export function LayerlingEditor({
         );
         return {
           made: true,
-          object: mcpShapeSummary(editableGroup),
+          object: committedSummary(editableGroup),
           ...report,
           normal: [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))),
         };
@@ -23038,7 +23100,7 @@ export function LayerlingEditor({
         const moved = "moved" in result && result.moved ? { moved: result.moved } : {};
         // A lid that was there already and was made again, as the tool says (Antigravity round 27).
         const changed = "changed" in result && result.changed ? { changed: true } : {};
-        if (!("bodyId" in result)) return { object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, ...changed, ...moved, ...("lids" in result && result.lids ? { lids: result.lids } : {}), ...(result.handle !== "none" ? { handle: result.handle } : {}), ...("screw" in result && result.screw ? { screw: result.screw } : {}), ...fitted };
+        if (!("bodyId" in result)) return { object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, ...changed, ...moved, ...("lids" in result && result.lids ? { lids: result.lids } : {}), ...(result.handle !== "none" ? { handle: result.handle } : {}), ...("screw" in result && result.screw ? { screw: result.screw } : {}), ...("flipTop" in result && result.flipTop ? { flipTop: result.flipTop } : {}), ...fitted };
         const body = currentShapes().find((shape) => shape.id === result.bodyId);
         const pin = "hinge" in result && result.hinge?.pinId ? currentShapes().find((shape) => shape.id === result.hinge!.pinId) : null;
         const plugs = "hinge" in result && result.hinge?.plugsId ? currentShapes().find((shape) => shape.id === result.hinge!.plugsId) : null;
@@ -23126,7 +23188,7 @@ export function LayerlingEditor({
           throw new Error("The object changed while routing the cable channel; run the command again");
         }
         const { group } = await makeCableChannel(target, result, options);
-        return { object: mcpShapeSummary(group), channel };
+        return { object: committedSummary(group), channel };
       }
 
       if (command.action === "loft_sketches") {
@@ -23718,7 +23780,7 @@ export function LayerlingEditor({
               ...(overBed.length ? { overBed: overBed.map((part) => ({ id: part.id, name: part.name })) } : {}),
               ...(fitted.cut > 0 ? connectorAnswer(fitted.connectors) : {}),
             } : {}),
-            objects: madeParts.map(mcpShapeSummary),
+            objects: madeParts.map(committedSummary),
           };
         }
         if (params.fitPrinter === true) {
@@ -23772,7 +23834,7 @@ export function LayerlingEditor({
             allFit: overBed.length === 0,
             ...(overBed.length ? { overBed: overBed.map((part) => ({ id: part.id, name: part.name })) } : {}),
             ...connectorAnswer(outcome.connectors),
-            objects: parts.map(mcpShapeSummary),
+            objects: parts.map(committedSummary),
           };
         }
         const workplane = placementWorkplaneRef.current;
@@ -23838,7 +23900,7 @@ export function LayerlingEditor({
             ...(outcome.pattern ? { patternSpacing: outcome.pattern.period, patternCopies: outcome.pattern.copies } : {}),
             stretchedIds: [...outcome.replacements.keys()],
             ...(outcome.closedHoles ? { closedHoles: outcome.closedHoles } : {}),
-            objects: parts.map(mcpShapeSummary),
+            objects: parts.map(committedSummary),
           };
         }
         commitShapes(
@@ -23859,7 +23921,7 @@ export function LayerlingEditor({
           splitIds: [...outcome.replacements.keys()],
           ...(outcome.closedHoles ? { closedHoles: outcome.closedHoles } : {}),
           ...connectorAnswer(outcome.connectors),
-          objects: parts.map(mcpShapeSummary),
+          objects: parts.map(committedSummary),
         };
       }
 
@@ -23985,7 +24047,7 @@ export function LayerlingEditor({
         const insertMade = lids.insert === "made" || lids.insert === "remade" ? lids.shapes.find((shape) => shape.insertFor?.body === modifiedShape.id) : undefined;
         // A box a lid's parts were grouped with stands in the design as that group again: the answer names what stands there.
         const standing = lids.shapes.find((shape) => shape.id === modifiedShape.id) ?? modifiedShape;
-        return { object: mcpShapeSummary(standing), ...(lids.remade ? { lidsRemade: lids.remade } : {}), ...(lids.failed !== null ? { lidNotRemade: lids.failed } : {}), ...(insertMade ? { insertId: insertMade.id } : {}), ...(lids.insert === "removed" ? { insertRemoved: true } : {}), ...(lids.insertFailed ? { insertNotMade: lids.insertFailed } : {}), thickness, openings, edges, ...(outward ? { outward: true } : {}), ...(stack > 0 ? { stack } : {}), ...(stackFoot?.hollow ? { stackHollow: true } : {}), ...(stackFoot?.grip ? { stackGrip: stackFoot.grip, stackGripDepth: stackFoot.gripDepth, stackGripSides: stackFoot.gripSides, ...(stackFoot.gripHeight !== undefined ? { stackGripHeight: stackFoot.gripHeight } : {}), ...(stackFoot.gripAt ? { stackGripAt: stackFoot.gripAt } : {}) } : {}), ...(grid ? { gridCells: grid.cells, gridFit: grid.fit, ...(grid.magnets ? { gridMagnets: true } : {}), ...(grid.screws ? { gridScrews: true } : {}) } : {}), ...(dividers ? { dividersX: dividers.x, dividersZ: dividers.z, ...(dividers.height !== undefined ? { dividerHeight: dividers.height } : {}), ...(dividers.thickness !== undefined ? { dividerThickness: dividers.thickness } : {}) } : {}), ...(shelf ? { shelf: shelf.width, shelfHeight: shelf.height, ...(shelf.slope ? { shelfSlope: true } : {}), ...((shelf.count ?? 1) > 1 ? { shelfCount: shelf.count, shelfSpacing: shelf.spacing } : {}) } : {}), ...(floor !== null ? { floor } : {}) };
+        return { object: committedSummary(standing), ...(lids.remade ? { lidsRemade: lids.remade } : {}), ...(lids.failed !== null ? { lidNotRemade: lids.failed } : {}), ...(insertMade ? { insertId: insertMade.id } : {}), ...(lids.insert === "removed" ? { insertRemoved: true } : {}), ...(lids.insertFailed ? { insertNotMade: lids.insertFailed } : {}), thickness, openings, edges, ...(outward ? { outward: true } : {}), ...(stack > 0 ? { stack } : {}), ...(stackFoot?.hollow ? { stackHollow: true } : {}), ...(stackFoot?.grip ? { stackGrip: stackFoot.grip, stackGripDepth: stackFoot.gripDepth, stackGripSides: stackFoot.gripSides, ...(stackFoot.gripHeight !== undefined ? { stackGripHeight: stackFoot.gripHeight } : {}), ...(stackFoot.gripAt ? { stackGripAt: stackFoot.gripAt } : {}) } : {}), ...(grid ? { gridCells: grid.cells, gridFit: grid.fit, ...(grid.magnets ? { gridMagnets: true } : {}), ...(grid.screws ? { gridScrews: true } : {}) } : {}), ...(dividers ? { dividersX: dividers.x, dividersZ: dividers.z, ...(dividers.height !== undefined ? { dividerHeight: dividers.height } : {}), ...(dividers.thickness !== undefined ? { dividerThickness: dividers.thickness } : {}) } : {}), ...(shelf ? { shelf: shelf.width, shelfHeight: shelf.height, ...(shelf.slope ? { shelfSlope: true } : {}), ...((shelf.count ?? 1) > 1 ? { shelfCount: shelf.count, shelfSpacing: shelf.spacing } : {}) } : {}), ...(floor !== null ? { floor } : {}) };
       }
 
       if (command.action === "offset_object") {
@@ -24016,7 +24078,7 @@ export function LayerlingEditor({
         );
         const updatedOriginal = copyRole === "solid" ? nextShapes.find((candidate) => candidate.id === target.id) : undefined;
         // A mesh the kernel could not offset was offset as a mesh, with round edges (Issue #1562).
-        return { object: mcpShapeSummary(offset), ...(updatedOriginal ? { original: mcpShapeSummary(updatedOriginal) } : {}), distance, shrink, sideways, edges: asMesh ? "round" : edges, asHole, ...(copyRole ? { copyAs: copyRole } : {}), ...(asMesh ? { asMesh: true } : {}) };
+        return { object: committedSummary(offset), ...(updatedOriginal ? { original: committedSummary(updatedOriginal) } : {}), distance, shrink, sideways, edges: asMesh ? "round" : edges, asHole, ...(copyRole ? { copyAs: copyRole } : {}), ...(asMesh ? { asMesh: true } : {}) };
       }
 
       if (command.action === "cut_out") {
@@ -24028,8 +24090,8 @@ export function LayerlingEditor({
         const { group, piece, closedHoles } = await cutOutShape(part, host, clearance, keepBoth);
         const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && shape.id === part.id));
         commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, host.listFolder)] : [])], group ? group.id : piece ? piece.id : part.id, withClosedHolesNote(t("status.cutOutMcp", { part: part.name, host: host.name }), closedHoles));
-        if (piece) return { ...(group ? { object: mcpShapeSummary(group) } : { consumed: true }), piece: mcpShapeSummary(piece), cutterRemoved: true, clearance, ...(closedHoles ? { closedHoles } : {}) };
-        return group ? { object: mcpShapeSummary(group), part: mcpShapeSummary(part), clearance, ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, part: mcpShapeSummary(part), clearance };
+        if (piece) return { ...(group ? { object: committedSummary(group) } : { consumed: true }), piece: committedSummary(piece), cutterRemoved: true, clearance, ...(closedHoles ? { closedHoles } : {}) };
+        return group ? { object: committedSummary(group), part: committedSummary(part), clearance, ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, part: committedSummary(part), clearance };
       }
 
       if (command.action === "punch") {
@@ -29223,6 +29285,7 @@ export function LayerlingEditor({
           busy={holePatternTool.busy}
           onChange={changeHolePatternSettings}
           onRepick={() => {
+            if (holePatternTool.busy) return;
             holePatternPickRunRef.current += 1;
             setHolePatternTool({ ...holePatternTool, step: "pick", face: null });
             setNotice(t("status.holePatternStart"));
@@ -29363,11 +29426,15 @@ export function LayerlingEditor({
             error={flexiTool.error}
             onChange={(patch) => setFlexiTool((current) => {
               if (!current) return current;
+              const nextAxis = patch.axis ?? current.axis;
+              const nextLength = nextAxis === "x" ? extent.x : nextAxis === "z" ? extent.z : Math.max(extent.x, extent.z);
+              const endMax = Math.max(1, Math.floor(nextLength / 2));
               // Another way of bending suggests its own joints and angle.
               const turned = patch.bend && patch.bend !== current.bend
-                ? { joints: patch.bend === "fold" ? automaticFoldJoints(length) : automaticFlexiJoints(length, flexiTool.axis === "x" ? extent.z : flexiTool.axis === "z" ? extent.x : Math.min(extent.x, extent.z)), swing: patch.bend === "fold" ? DEFAULT_FLEXI_FOLD : FLEXI_DEFAULTS.swing }
+                ? { joints: patch.bend === "fold" ? automaticFoldJoints(nextLength) : automaticFlexiJoints(nextLength, nextAxis === "x" ? extent.z : nextAxis === "z" ? extent.x : Math.min(extent.x, extent.z)), swing: patch.bend === "fold" ? DEFAULT_FLEXI_FOLD : FLEXI_DEFAULTS.swing }
                 : {};
-              return { ...current, ...turned, ...patch, error: null };
+              const next = { ...current, ...turned, ...patch, error: null };
+              return { ...next, start: Math.min(next.start, endMax), end: Math.min(next.end, endMax) };
             })}
             onApply={applyFlexiTool}
             onCancel={() => setFlexiTool(null)}

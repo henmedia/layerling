@@ -1,7 +1,10 @@
-import { strFromU8, strToU8, unzipSync } from "fflate";
+import { strFromU8, strToU8 } from "fflate";
+import { unzipBoundedEntries } from "@/lib/boundedUnzip";
 
 // Apart from the backups' rules (fileBackupRules.ts), which the start page reads at once: this one unpacks a package.
 const PACKAGE_PICTURE = "thumbnail.png";
+// As much as a .lyl may unpack to when it is opened: a design let in there is compared by its content here too.
+const MAX_CONTENT_UNPACKED_BYTES = 1024 * 1024 * 1024;
 
 /**
  * What a .lyl package holds of the design, to tell two saves apart: every file in it by name, without the picture
@@ -11,7 +14,10 @@ const PACKAGE_PICTURE = "thumbnail.png";
 export function designContentOf(bytes: Uint8Array): Uint8Array {
   let files: Record<string, Uint8Array>;
   try {
-    files = unzipSync(bytes, { filter: (file) => file.name !== PACKAGE_PICTURE });
+    files = unzipBoundedEntries(bytes, {
+      filter: (file) => file.name !== PACKAGE_PICTURE,
+      maxTotalBytes: MAX_CONTENT_UNPACKED_BYTES,
+    });
   } catch {
     return bytes;
   }

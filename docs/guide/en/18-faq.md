@@ -96,7 +96,7 @@ More: [Installing as an app](chapter:offline-and-install#installing-as-an-app) a
 
 ### Does layerling work without internet?
 
-Yes, after the first visit it starts without a network, best installed as an app. One thing is loaded only when it is first needed: the CAD kernel for the first STEP export, about 22 MB.
+Yes, after the first visit it starts without a network, best installed as an app — once the offline copy is stored in the background, the CAD kernel is kept on your computer too. Only the Japanese and Chinese character sets and the guide's pictures are fetched on demand.
 
 More: [Installing as an app](chapter:offline-and-install#installing-as-an-app)
 
@@ -258,7 +258,7 @@ More: [Checking the print](chapter:printing#checking-the-print)
 
 ### How do I import an SVG the right way?
 
-An SVG comes in as a sketch body, 4 mm high, and its points can be changed in sketch mode. Type the width in millimetres into the import window before importing; without a number it keeps its own size. Outlines that cross themselves cannot become a solid and are left out and counted: join overlapping pieces and close the outlines in the drawing program, then import again. Outlines that do not build into an exact body bring the SVG in as a mesh, and the editor says so: a mesh has no fill settings and no {{ui:nameTag.makeLayers}}.
+An SVG comes in as a sketch body, 4 mm high, and its points can be changed in sketch mode. Type the width in millimetres into the import window before importing; without a number it keeps its own size. Outlines that cross themselves cannot become a solid and are left out and counted: join overlapping pieces and close the outlines in the drawing program, then import again. Outlines that do not build into an exact body bring the SVG in as a mesh, and the editor says so: a mesh has no fill settings and no {{ui:nameTag.makeLayers}}. Convert text to paths in the drawing program first: letters kept as text are not read.
 
 More: [Importing](chapter:files-and-saving#importing)
 
@@ -318,7 +318,7 @@ More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes
 
 ### Why does my cylinder stay round when I pull one side?
 
-A cylinder has one diameter, so every handle changes both sides together, whether {{ui:inspector.keepProportions}} is on or off. For an oval, select the cylinder and click {{ui:inspector.makeEllipse}} in its properties: it becomes an {{ui:shape.ellipse}}, the same body, whose length and width you then set one by one. A cylinder with a chamfer, a fillet or a wall, or a turned or grouped one, cannot be changed this way; take the {{ui:shape.ellipse}} from the start for those.
+A cylinder has one diameter, so every handle changes both sides together, whether {{ui:inspector.keepProportions}} is on or off. For an oval, select the cylinder and click {{ui:inspector.makeEllipse}} in its properties: it becomes an {{ui:shape.ellipse}}, the same body, whose length and width you then set one by one. A cylinder with a chamfer, a fillet or a wall, a wrapped, sliced or grouped one, or one already turned into a mesh cannot be changed this way; take the {{ui:shape.ellipse}} from the start for those.
 
 More: [The shape's settings](chapter:shapes#the-shape-s-settings)
 
@@ -425,6 +425,12 @@ More: [Wrapping around a cylinder](chapter:shapes#wrapping-around-a-cylinder)
 ### STL, 3MF, OBJ or STEP: which one?
 
 For the printer, 3MF or STL. 3MF keeps every body as a part with its name and colour; STL is one mesh in one colour. OBJ carries colours too. STEP is for other CAD programs: it holds the exact geometry with fillets and chamfers.
+
+More: [Exporting](chapter:files-and-saving#exporting)
+
+### Why is my STL ten times too big or too small?
+
+An STL file carries no unit, only plain numbers. layerling writes them in millimetres. A program that reads them as centimetres shows the model ten times too big. Choose millimetres when you import the file there, or export 3MF, which says its unit. If the 3MF is too big as well, check the unit in layerling: with {{ui:scale.centimeters}} under {{ui:workspace.title}}, 10 means 100 mm.
 
 More: [Exporting](chapter:files-and-saving#exporting)
 

@@ -363,9 +363,9 @@ export function checkLayersOfSolid(
       const close = within(0.02);
       return close.length ? close : within(0.5);
     };
-    // A part of its own that floats above the plate with nothing under it (round 23): with another part standing on the
-    // plate the whole design starts there, and only the part itself shows it floats.
-    const floating = floats ? [] : pieces.filter(({ box }, index) => box.min[2] > OVERHANG_PLATE_TOLERANCE && !pieces.some((other, at) => at !== index
+    // A part of its own that floats above the plate with nothing under it (round 23): compute per piece even when the
+    // whole design floats so every floating part gets its own finding and Drop-to-plate action.
+    const floating = pieces.filter(({ box }, index) => box.min[2] > OVERHANG_PLATE_TOLERANCE && !pieces.some((other, at) => at !== index
       && other.box.min[2] < box.min[2] && other.box.min[0] < box.max[0] && other.box.max[0] > box.min[0] && other.box.min[1] < box.max[1] && other.box.max[1] > box.min[1]));
 
     // The whole first.
@@ -379,7 +379,7 @@ export function checkLayersOfSolid(
           box: { min: [box.min[0], box.min[2], -box.max[1]], max: [box.max[0], 0, -box.min[1]] }, action: "dropToPlate",
         });
       }
-    } else if (floats) {
+    } else if (floats && !floating.length) {
       add({ kind: "floatsAbove", level: "problem", areaMm2: 0, value: z0, unit: "mm", point: scenePoint((x0 + x1) / 2, (y0 + y1) / 2, z0), box: result.box, action: "dropToPlate" });
     }
     for (const { box } of floating) {

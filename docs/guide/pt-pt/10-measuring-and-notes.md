@@ -102,6 +102,8 @@ A verificação mede a malha de triângulos que o fatiador recebe. Um eixo redon
 
 Uma nota regista o que a geometria não diz: "Este parafuso está 0,3 mm apertado de mais", "ainda falta imprimir a tampa", "medida do Pedro". Coloca uma com {{ui:editor.tool.note}} ou com a tecla [[N]].
 
+![Uma nota afixada num corpo aparece como um alfinete numerado.](shot:notes)
+
 - Se colocares a nota **num corpo**, ela desloca-se com ele.
 - Se a colocares **ao lado**, fica no plano de trabalho ({{ui:note.free}}).
 - {{ui:note.detach}} solta do corpo uma nota presa a ele.

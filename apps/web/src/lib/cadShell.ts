@@ -747,12 +747,17 @@ function hollowedThroughOutline(
     const rebuilt = rebuildPrism ? [keep(cad.extrude(base, 0, bounds.ymax - bounds.ymin, 0))] : [];
     const prisms = asPolygon ? (rebuildPrism ? rebuilt : [solid]) : [solid, ...rebuilt];
     for (const prism of prisms) {
-      // The cut comes back as a compound around the one solid; the hollowed body is that solid.
-      const solids = cad.getSubShapes(cavities.reduce((body, cavity) => keep(cad.cut(body, cavity)), prism), "solid");
+      // The cut comes back as a compound around the one solid; the hollowed body is that solid. Open at both ends,
+      // nothing joins the wall round the outline to the walls round its holes (a letter with a counter), nor the two
+      // sides of a neck: then one wall for the outline and one for each hole is the hollowed body (Discussion #2591).
+      const cut = cavities.reduce((body, cavity) => keep(cad.cut(body, cavity)), prism);
+      const solids = cad.getSubShapes(cut, "solid");
       made.push(...solids);
-      if (solids.length !== 1) continue;
-      const volume = shapeIsValid(cad, solids[0]) ? cad.getVolume(solids[0]) : 0;
-      if (volume > 0 && volume < cad.getVolume(solid) * (1 - 1e-6)) return solids[0];
+      const parted = solids.length > 1 && sides.includes("top") && sides.includes("bottom") && solids.length <= outlines.length;
+      if (solids.length !== 1 && !parted) continue;
+      const whole = solids.every((part) => shapeIsValid(cad, part) && cad.getVolume(part) > 0);
+      const volume = whole ? solids.reduce((sum, part) => sum + cad.getVolume(part), 0) : 0;
+      if (volume > 0 && volume < cad.getVolume(solid) * (1 - 1e-6)) return parted ? cad.makeCompound(solids) : solids[0];
     }
     return null;
   };
@@ -766,7 +771,9 @@ function hollowedThroughOutline(
   };
   const result = tried(false) ?? tried(true);
   if (!result) return null;
-  made.splice(made.indexOf(result), 1);
+  // A compound of separate walls is not one of the pieces noted to let go of.
+  const kept = made.indexOf(result);
+  if (kept >= 0) made.splice(kept, 1);
   return result;
 }
 
@@ -1082,6 +1089,37 @@ export function offsetSolid(cad: OcctKernel, solid: ShapeHandle, distance: numbe
   const result = checkedOffset(cad, solid, distance, shrink, joinTypes, [1e-6, 1e-3]);
   if (result) return result;
   throw new Error(CANNOT_OFFSET_MESSAGE);
+}
+
+/** How long the parts of a group are grown one by one before the offset is given up. */
+const OFFSET_PARTS_BUDGET_MS = 25_000;
+
+/**
+ * A group of solids grown part by part and joined again (Discussion #2761): two parts that end flush in one plane leave
+ * the joined body with faces the kernel's offset cannot follow, while each part alone grows without trouble. The room
+ * round a union is the union of the rooms round its parts, so this is the same body; it holds neither for a group with
+ * holes in it nor for a shrink, and the caller keeps to that. `grow` offsets one part, `join` unites two bodies. Null
+ * when a part does not grow, the time is up, or what comes out is not closed or does not reach as far as it must.
+ */
+export function offsetPartsJoined(cad: OcctKernel, whole: ShapeHandle, parts: ShapeHandle[], distance: number, sideways: boolean, grow: (part: ShapeHandle) => ShapeHandle, join: (a: ShapeHandle, b: ShapeHandle) => ShapeHandle) {
+  const deadline = performance.now() + OFFSET_PARTS_BUDGET_MS;
+  try {
+    let joined: ShapeHandle | null = null;
+    for (const part of parts) {
+      if (performance.now() > deadline) return null;
+      const grown = grow(part);
+      joined = joined === null ? grown : join(joined, grown);
+    }
+    if (joined === null || !isClosedSolid(cad, joined)) return null;
+    const bounds = cad.getBoundingBox(joined, false);
+    const base = cad.getBoundingBox(whole, false);
+    // Sideways the height stays, so only the four sides have to move.
+    const reach = sideways ? { ...bounds, ymin: base.ymin - distance, ymax: base.ymax + distance } : bounds;
+    return reachesOffsetBounds(reach, base, distance, false) && cad.getVolume(joined) > cad.getVolume(whole) ? joined : null;
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    return null;
+  }
 }
 
 /**

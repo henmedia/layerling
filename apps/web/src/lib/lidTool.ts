@@ -2834,11 +2834,20 @@ function flipTopLayout(opening: number, gap: number) {
 }
 
 /**
+ * The least gap round a flip-top's flap, in mm, however tight the lid's gap: printed where it closes, a flap without one
+ * would be one piece with the plate.
+ */
+const FLIP_MIN_PLAY = 0.1;
+function flipTopGap(options: Pick<LidOptions, "gap">) {
+  return Math.max(options.gap, FLIP_MIN_PLAY);
+}
+
+/**
  * The thinnest plate a flip-top goes in with this gap, in mm (to a tenth, up): it holds the V under the strip down to the
  * slit, the seat and the catch below it, and the flap under its groove.
  */
 export function flipTopThickness(options: Pick<LidOptions, "gap">) {
-  const gap = options.gap;
+  const gap = flipTopGap(options);
   const needed = Math.max(FLIP_HINGE_THICKNESS + (FLIP_HINGE_LENGTH - gap) / 2, FLIP_SEAT + gap * Math.SQRT2 + gap + FLIP_SNAP, FLIP_GROOVE + FLIP_GROOVE_SKIN);
   return Math.ceil(needed * 10 - 1e-6) / 10;
 }
@@ -2866,10 +2875,10 @@ export function flipTopPlan(options: LidOptions, centre: Point, opening: readonl
   const thickness = flipTopThickness(options);
   if (options.thickness < thickness - 1e-9) return { error: { code: "flipTopThin", thickness } };
   const room = opening.length && insideOutline(opening, centre) ? nearestOnOutline(opening, centre).distance - FLIP_RIM_MARGIN : 0;
-  const layout = flipTopLayout(options.flipTopOpening, options.gap);
+  const layout = flipTopLayout(options.flipTopOpening, flipTopGap(options));
   if (layout.reach > room + 1e-9) {
     for (let size = Math.floor(options.flipTopOpening * 2) / 2; size >= MIN_FLIP_TOP_OPENING; size -= 0.5) {
-      if (flipTopLayout(size, options.gap).reach <= room + 1e-9) return { error: { code: "flipTopTooLarge", opening: size } };
+      if (flipTopLayout(size, flipTopGap(options)).reach <= room + 1e-9) return { error: { code: "flipTopTooLarge", opening: size } };
     }
     return { error: { code: "flipTopNoRoom" } };
   }
@@ -2915,6 +2924,8 @@ function boundsOf(polygons: readonly (readonly Point[])[]): [number, number, num
 
 /** Whether the segments from `a` to `b` and from `c` to `d` cross (touching counts). */
 function segmentsCross(a: Point, b: Point, c: Point, d: Point) {
+  if (Math.max(a[0], b[0]) < Math.min(c[0], d[0]) || Math.max(c[0], d[0]) < Math.min(a[0], b[0])
+    || Math.max(a[1], b[1]) < Math.min(c[1], d[1]) || Math.max(c[1], d[1]) < Math.min(a[1], b[1])) return false;
   const side = (p: Point, q: Point, r: Point) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
   return side(a, b, c) * side(a, b, d) <= 0 && side(c, d, a) * side(c, d, b) <= 0;
 }
@@ -3565,11 +3576,15 @@ function slideSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: LidOpt
     const height = options.clickBumpHeight;
     const radius = Math.max(BUMP_RADIUS, gap + height);
     const centre: [number, number, number] = [middle, inner + Math.sqrt((radius + gap) ** 2 - (radius - height) ** 2), underside + radius - gap - height];
-    const ball = keep(created, keep(created, runtime.Manifold.sphere(radius, BUMP_SIDES)).translate(centre));
-    // What stands out of the underside, reaching FACE_HAIR into the plate, so the two are one.
-    const below = keep(created, keep(created, runtime.Manifold.cube([2 * radius + 2, 2 * radius + 2, 2 * radius + 2])).translate([centre[0] - radius - 1, centre[1] - radius - 1, underside + FACE_HAIR - 2 * radius - 2]));
-    lid = keep(created, lid.add(keep(created, ball.intersect(below))));
-    bumps = 1;
+    // Keep the bump inside the opening's back and side clearance so it does not protrude into the walls on a very short box.
+    const foot = Math.sqrt(Math.max(0, radius ** 2 - (radius - gap - height) ** 2));
+    if (centre[1] + foot <= openingBounds.max[1] - gap + 1e-6 && middle - foot >= openingBounds.min[0] + gap - 1e-6 && middle + foot <= openingBounds.max[0] - gap + 1e-6) {
+      const ball = keep(created, keep(created, runtime.Manifold.sphere(radius, BUMP_SIDES)).translate(centre));
+      // What stands out of the underside, reaching FACE_HAIR into the plate, so the two are one.
+      const below = keep(created, keep(created, runtime.Manifold.cube([2 * radius + 2, 2 * radius + 2, 2 * radius + 2])).translate([centre[0] - radius - 1, centre[1] - radius - 1, underside + FACE_HAIR - 2 * radius - 2]));
+      lid = keep(created, lid.add(keep(created, ball.intersect(below))));
+      bumps = 1;
+    }
   }
   if (options.handle === "notch") {
     const plateBounds = plate.bounds();
@@ -3843,7 +3858,7 @@ function tetherSolids(runtime: ManifoldToplevel, plan: TetherPlan, options: LidO
  */
 function flipTopSolids(runtime: ManifoldToplevel, plan: FlipTopPlan, options: LidOptions, top: number, created: { delete?: () => void }[]) {
   const [x, y] = plan.centre;
-  const gap = options.gap;
+  const gap = flipTopGap(options);
   const high = top + options.thickness;
   // Every turned part has its points at the same angles round the axis, a point every FLIP_STEP or so, so flap and plate
   // keep their gap between the points too.
@@ -4326,7 +4341,7 @@ export function lidForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, give
   // Only a lid laid or pushed on is split; a slide-in lid would not even get as far as the split.
   if (options.split !== "none" && !lidSplitFits(options)) return { error: { code: "splitType" } };
   // A split lid is cut along the box's own sides too.
-  const turn = (options.hinge || options.latches > 0 || options.handle !== "none" || options.magnets || labelled || options.split !== "none") && !lidSlides(options) ? lidBoxTurn(runtime, body) : 0;
+  const turn = (options.hinge || options.latches > 0 || options.handle !== "none" || options.magnets || options.cornerScrews || labelled || options.split !== "none") && !lidSlides(options) ? lidBoxTurn(runtime, body) : 0;
   if (!turn) return lidSlides(options) ? slideLidForSolid(runtime, body, given) : splitLidForStandingSolid(runtime, body, given);
   const square = body.rotate([0, -turn, 0]);
   try {
@@ -6560,12 +6575,13 @@ export type LidShapeResult = { lid: WorkplaneShape; lids?: number; labels?: LidL
 export function lidPanelAsk(tool: LidOptions): LidOptions {
   // A cap's hinge is always outside: a flush or pivot setting left over from another lid type does not count.
   const hingeStyle = lidHingeStyle(tool);
+  const hinge = tool.hinge && LID_HINGE_TYPES.includes(tool.type);
   return {
     ...tool,
     magnets: tool.magnets && lidTakesMagnets(tool),
     cornerScrews: tool.cornerScrews && lidTakesMagnets(tool),
     twoCorners: tool.twoCorners && (tool.magnets || tool.cornerScrews) && lidTakesMagnets(tool),
-    hinge: tool.hinge && LID_HINGE_TYPES.includes(tool.type),
+    hinge,
     hingeEndPlugs: tool.hingeEndPlugs && hingeStyle === "flush",
     hingeWallFill: tool.hingeWallFill && hingeStyle === "flush",
     hingeSnap: tool.hingeSnap && hingeStyle === "outside",
@@ -6573,15 +6589,15 @@ export function lidPanelAsk(tool: LidOptions): LidOptions {
     clickBumps: tool.clickBumps && lidClickBumpsFit(tool),
     clickBumpsOn: tool.clickBumps && lidClickBumpsOnFits(tool) ? tool.clickBumpsOn : "all",
     handle: lidHandleFits(tool) ? tool.handle : "none",
-    notches: lidHandleFits(tool) && tool.handle === "notch" && !tool.hinge && !lidSlides(tool) ? tool.notches : 1,
+    notches: lidHandleFits(tool) && tool.handle === "notch" && !hinge && !lidSlides(tool) ? tool.notches : 1,
     flushBase: tool.flushBase && lidFlushBaseFits(tool) && !tool.tether,
     openThrough: tool.openThrough && lidOpenThroughFits(tool),
     tether: tool.tether && lidTetherFits(tool),
     flipTop: tool.flipTop && lidFlipTopFits(tool),
     topEdge: lidTopEdgeFits(tool) ? tool.topEdge : "square",
-    latches: lidLatchesFit(tool) && !(tool.hinge && tool.hingeStyle === "pivot") ? tool.latches : 0,
-    latchBack: tool.latchBack && !tool.hinge,
-    latchSides: tool.hinge ? 0 : tool.latchSides,
+    latches: lidLatchesFit(tool) && !(hinge && tool.hingeStyle === "pivot") ? tool.latches : 0,
+    latchBack: tool.latchBack && !hinge,
+    latchSides: hinge ? 0 : tool.latchSides,
     latchInPlace: tool.latchInPlace && !tool.stackTop,
     stackTop: tool.stackTop && lidStackTopFits(tool),
     labelSide: lidLabelsFit(tool) ? tool.labelSide : "none",

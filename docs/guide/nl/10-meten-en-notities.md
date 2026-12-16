@@ -102,6 +102,8 @@ De controle meet het driehoeksnet dat ook de slicer krijgt. Een ronde as en zijn
 
 Een notitie legt vast wat de geometrie niet zegt: "Deze schroef zit 0,3 mm te krap", "het deksel nog printen", "maat van Peter". Plaats er een met {{ui:editor.tool.note}} of de toets [[N]].
 
+![Een notitie op een lichaam verschijnt als een genummerde speld.](shot:notes)
+
 - Plaats je de notitie **op een lichaam**, dan reist ze mee.
 - Plaats je haar **ernaast**, dan blijft ze op het werkvlak ({{ui:note.free}}).
 - {{ui:note.detach}} maakt een vastgemaakte notitie los van het lichaam.

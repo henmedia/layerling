@@ -71,4 +71,10 @@ describe("audit gp5-16: editor tool handlers", () => {
     expect(pickBlock).toContain("threadInsertPickAbortRef.current?.abort()");
     expect(pickBlock).toContain("threadInsertPickAbortRef.current = pickAbort;");
   });
+
+  it("no longer counts a thread-insert read once the tool is closed in whatever way", () => {
+    const start = editorSource.indexOf("const threadInsertOpen = threadInsertTool !== null;");
+    const block = editorSource.slice(start, editorSource.indexOf("}, [threadInsertOpen]);", start));
+    expect(block).toContain("threadInsertRunRef.current += 1;");
+  });
 });

@@ -614,9 +614,10 @@ export async function GET(request: Request) {
           headers: {
             // A picture found by size only (#1874) may be replaced by the exact one once the sync program has
             // brought it, under the same address - so the browser must not keep that one for a year.
-            "Cache-Control": found.exact ? "public, max-age=31536000, immutable" : "no-store",
+            "Cache-Control": found.exact ? "private, max-age=31536000, immutable" : "no-store",
             "Content-Length": String(imageStat.size),
             "Content-Type": "image/png",
+            "X-Content-Type-Options": "nosniff",
             ETag: `"${revision}"`,
           },
         });
@@ -628,6 +629,7 @@ export async function GET(request: Request) {
           "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(fileName)}`,
           "Content-Length": String(stat.size),
           "Content-Type": LYL_MEDIA_TYPE,
+          "X-Content-Type-Options": "nosniff",
           ETag: `"${revisionForStat(stat)}"`,
         },
       });
@@ -1138,15 +1140,22 @@ function exportBytesAcceptable(extension: string, bytes: Uint8Array): boolean {
     case "stp":
       return head.startsWith("ISO-10303-21");
     case "svg":
-      return svgIsPlainDrawing(Buffer.from(bytes).toString("latin1"));
+      return svgIsPlainDrawing(bytes);
     default:
       return head !== "" && head[0] !== "<";
   }
 }
 
 /** An SVG made only of shapes, text and their descriptions, with nothing in it that runs or loads. */
-function svgIsPlainDrawing(svg: string) {
-  if (/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet|javascript\s*:|\son[a-z]+\s*=|href\s*=|url\s*\(/i.test(svg)) return false;
+function svgIsPlainDrawing(bytes: Uint8Array) {
+  let svg: string;
+  try {
+    svg = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return false;
+  }
+  if (svg.includes("\0")) return false;
+  if (/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet|javascript\s*:|(?:^|[\s/"'>])on[a-z]+\s*=|href\s*=|url\s*\(/i.test(svg)) return false;
   const allowed = new Set(["svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "title", "desc", "metadata"]);
   const tags = Array.from(svg.matchAll(/<\s*([A-Za-z_][\w:.\-]*)/g), (match) => match[1].toLowerCase());
   return tags.every((tag) => allowed.has(tag)) && tags.includes("svg");

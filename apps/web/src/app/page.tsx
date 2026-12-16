@@ -5,7 +5,7 @@ import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
 import { editorAddress } from "@/lib/editorAddress";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
-import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
+import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileSpreadsheet, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
 import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
@@ -20,6 +20,7 @@ import { runsOnThisComputer } from "@/lib/appUpdate";
 import { guideHref } from "@/lib/guideLinks";
 import { sharedProjectSaveTarget, sharedProjectThumbnailUrl } from "@/lib/sharedProjectTarget";
 import { storeFolderMoveProblem, storeFolderMoveTargets, storeFolderNameProblem, suggestStoreFolderName } from "@/lib/storeFolderName";
+import { cardTooltip } from "@/lib/cardTooltip";
 import { folderNameParts } from "@/lib/folderEmoji";
 import {
   DESIGN_FOLDERS_STORAGE_KEY,
@@ -110,6 +111,7 @@ import type { FileBackupsScope } from "@/components/FileBackupsDialog";
 import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSupported, backupFolderWritable, chooseBackupFolder, FILE_BACKUP_SETTINGS_EVENT, FILE_BACKUPS_CHANGED_EVENT, pickBackupFromFolder, readFileBackupSettings, writeFullBackupIntoFolder, type BackupFolderState } from "@/lib/fileBackups";
 import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FULL_BACKUP_INTERVAL_MS, folderBackupStale, fullBackupDue } from "@/lib/fileBackupRules";
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
+import { csvSeparator, designListCsv } from "@/lib/designList";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { createEmbedHostLink, fetchEmbedHostOrigins, type EmbedHost, type EmbedHostLink, type EmbedHostOpenRequest } from "@/lib/embedHost";
@@ -3762,6 +3764,43 @@ export default function Home() {
   }, [designFolders, localDesigns, noticeNoBackupChosen, handOverBackup, oneBackupAtATime, packBackup]);
   const backupAllProjects = useCallback(() => oneBackupAtATime(() => backupProjects(null)), [backupProjects, oneBackupAtATime]);
 
+  // The designs of this browser as a table for a spreadsheet (Discussion #2763), from what the start page holds
+  // anyway: no design has to be opened for it.
+  const saveDesignList = useCallback(async () => {
+    const rows = localDesigns.map((project) => {
+      return {
+        name: project.name,
+        folder: folderPathNames(designFolders, project.folderId).join(" / "),
+        createdAt: project.createdAt,
+        updatedAt: project.updatedAt,
+        shapes: project.shapes,
+        plates: Math.max(1, project.workspace?.plates?.length ?? 1),
+        plateNames: project.workspace?.plates ?? [],
+        description: readDesignDescription(project.id),
+      };
+    });
+    const csv = designListCsv(rows, {
+      name: t("dashboard.sortName"),
+      folder: t("myShapes.folderLabel"),
+      createdAt: t("dashboard.sortCreated"),
+      updatedAt: t("designList.changed"),
+      shapes: t("editor.group.shapes"),
+      plates: t("editor.tool.buildPlates"),
+      plateNames: t("designList.plateNames"),
+      description: t("dashboard.description"),
+    }, csvSeparator(navigator.language));
+    const day = new Date();
+    const stamp = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+    const fileName = `layerling-designs-${stamp}.csv`;
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    // On an iPhone or iPad through the share sheet, as a backup goes; closing the sheet saves nothing.
+    const file = backupShareFile(blob, fileName);
+    const shared = file ? await shareBackupFile(file) : "failed";
+    if (shared === "cancelled") return;
+    if (shared !== "saved") downloadBackup(blob, fileName);
+    setDashboardNotice(t("notice.designList", { count: rows.length }));
+  }, [designFolders, localDesigns]);
+
   // All designs together go into the backup folder by themselves, once an hour and only when one changed since the
   // last time; the last three stay. It asks nothing and says nothing: a folder the browser wants to be asked about
   // again waits for the button on the start page, because only a click may ask. A manual backup is never interrupted.
@@ -4818,6 +4857,7 @@ export default function Home() {
           onDescriptionsChanged={() => setDescriptionsChanged((count) => count + 1)}
           onImportFile={() => void pickDashboardImport()}
           onBackupAll={() => void backupAllProjects()}
+          onSaveDesignList={() => void saveDesignList()}
           onBackupProjects={(designIds) => void oneBackupAtATime(() => backupProjects({ designIds }))}
           onBackupFolder={(folderId) => void oneBackupAtATime(() => backupProjects({ folderId }))}
           onBackupAllServer={() => void oneBackupAtATime(() => backupAllServerDesigns())}
@@ -5167,6 +5207,7 @@ function Dashboard({
   onBackupProjects,
   onBackupFolder,
   onBackupAllServer,
+  onSaveDesignList,
   onRestoreBackup,
   openingSharedKey = null,
   newDesignsOnServer,
@@ -5263,6 +5304,7 @@ function Dashboard({
   onBackupProjects: (designIds: string[]) => void;
   onBackupFolder: (folderId: string) => void;
   onBackupAllServer: () => void;
+  onSaveDesignList: () => void;
   onRestoreBackup: () => void;
   openingSharedKey?: string | null;
   newDesignsOnServer: boolean;
@@ -6068,6 +6110,12 @@ function Dashboard({
               <Archive size={17} />
               <span>{t("dashboard.backupAll")}</span>
             </button>
+            {activeSection !== "shared" && localDesigns.length > 0 ? (
+              <button className="dashboard-select dashboard-backup-button" type="button" title={t("dashboard.designListTitle")} onClick={onSaveDesignList}>
+                <FileSpreadsheet size={17} />
+                <span>{t("dashboard.designList")}</span>
+              </button>
+            ) : null}
             {/* Also there with no designs yet: a new computer is where a backup is restored. */}
             <button className="dashboard-select dashboard-backup-button" type="button" title={t("dashboard.restoreBackupTitle")} onClick={onRestoreBackup}>
               <ArchiveRestore size={17} />
@@ -6176,7 +6224,7 @@ function Dashboard({
                       className={`project-card server-folder-card${draggedStoreFolderPath === folderPath ? " dragging" : ""}${dropFolderPath === folderPath ? " drop-target" : ""}`}
                       key={`folder-${folderPath}`}
                       draggable={canMoveFolder}
-                      title={canMoveFolder ? t("dashboard.folderDragHint") : undefined}
+                      title={cardTooltip(studentsFolder ? nameParts.label : folder.name, canMoveFolder && t("dashboard.folderDragHint"))}
                       onDragStart={(event) => {
                         if (!canMoveFolder) return;
                         event.dataTransfer.effectAllowed = "move";
@@ -6203,7 +6251,7 @@ function Dashboard({
                               ? <span className="folder-emoji" aria-hidden="true">{nameParts.emoji}</span>
                               : <FolderKanban aria-hidden="true" />}
                         </span>
-                        <span className="project-card-title" translate="no" title={nameParts.emoji ? folder.name : undefined}>{nameParts.label}</span>
+                        <span className="project-card-title" translate="no">{nameParts.label}</span>
                         <span className="project-card-meta">{searchResults
                           ? (folder.path ? t("shared.searchFolderIn", { name: folder.path }) : t("shared.searchFolderRoot"))
                           : studentsFolder ? t("shared.studentsFolderMeta") : t("shared.folderMeta")}</span>
@@ -6283,7 +6331,8 @@ function Dashboard({
                       className={`project-card shared-project-card${isOpening ? " is-opening" : ""}${draggedSharedKey === key ? " dragging" : ""}${selecting ? " selectable" : ""}${selecting && selectedKeys.has(serverDesignKey(key)) ? " selected" : ""}`}
                       key={key}
                       draggable={!searchResults && !selecting && !isOpening && !studentDesign}
-                      title={studentDesign ? t("shared.studentDesignHint") : searchResults || project.description ? undefined : t(canTakeIntoBrowser ? "shared.dragHintBrowserTab" : "shared.dragHint")}
+                      // With a description the box beside the card takes the place of the browser's own tooltip, and names the design too.
+                      title={project.description ? (studentDesign ? t("shared.studentDesignHint") : undefined) : cardTooltip(project.name, studentDesign ? t("shared.studentDesignHint") : !searchResults && !selecting && t(canTakeIntoBrowser ? "shared.dragHintBrowserTab" : "shared.dragHint"))}
                       onContextMenu={(event) => {
                         // A right click opens the card's menu, as on a design of this browser (Discussion #2278).
                         if (selecting || studentDesign) return;
@@ -6341,6 +6390,7 @@ function Dashboard({
                       </button>
                       {project.description ? (
                         <DesignDescriptionPopover
+                          name={project.name}
                           text={project.description}
                           disabled={openSharedProjectMenuKey === key || sharedDescriptionEdit !== null || draggedSharedKey !== null || isOpening}
                         />
@@ -6548,7 +6598,7 @@ function Dashboard({
                         className={`project-card server-folder-card local-folder-card${localDropTarget === folder.id ? " drop-target" : ""}${draggedFolderId === folder.id ? " dragging" : ""}`}
                         key={`local-folder-${folder.id}`}
                         draggable={!localSearch}
-                        title={localSearch ? undefined : sharedProjectsEnabled ? t("dashboard.folderDragHintServerTab") : t("dashboard.folderDragHint")}
+                        title={cardTooltip(folder.name, !localSearch && t(sharedProjectsEnabled ? "dashboard.folderDragHintServerTab" : "dashboard.folderDragHint"))}
                         onDragStart={(event) => {
                           event.dataTransfer.effectAllowed = "move";
                           event.dataTransfer.setData("text/plain", folder.name);
@@ -6570,7 +6620,7 @@ function Dashboard({
                               ? <span className="folder-emoji" aria-hidden="true">{nameParts.emoji}</span>
                               : <Folder aria-hidden="true" />}
                           </span>
-                          <span className="project-card-title" translate="no" title={nameParts.emoji ? folder.name : undefined}>{nameParts.label}</span>
+                          <span className="project-card-title" translate="no">{nameParts.label}</span>
                           <span className="project-card-meta">{localSearch && where.length
                             ? t("shared.searchFolderIn", { name: where.join(" / ") })
                             : contents.designs === 0 && contents.folders === 0
@@ -6658,8 +6708,8 @@ function Dashboard({
                       className={`project-card${draggedProjectId === project.id ? " dragging" : ""}${selecting ? " selectable" : ""}${selecting && selectedKeys.has(localDesignKey(project.id)) ? " selected" : ""}`}
                       key={project.id}
                       draggable={!selecting}
-                      // With a description the box beside the card takes the place of the browser's own tooltip.
-                      title={projectDescriptions.get(project.id) ? undefined : sharedProjectsEnabled ? t("dashboard.dragHintServerTab") : t("shared.dragHint")}
+                      // With a description the box beside the card takes the place of the browser's own tooltip, and names the design too.
+                      title={projectDescriptions.get(project.id) ? undefined : cardTooltip(project.name, !selecting && t(sharedProjectsEnabled ? "dashboard.dragHintServerTab" : "shared.dragHint"))}
                       onDragStart={(event) => {
                         event.dataTransfer.effectAllowed = "move";
                         event.dataTransfer.setData("text/plain", project.name);
@@ -6695,6 +6745,7 @@ function Dashboard({
                       </button>
                       {projectDescriptions.get(project.id) ? (
                         <DesignDescriptionPopover
+                          name={project.name}
                           text={projectDescriptions.get(project.id) ?? ""}
                           disabled={openProjectMenuId === project.id || projectDescriptionId !== null || draggedProjectId !== null}
                         />

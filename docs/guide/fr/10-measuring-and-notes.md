@@ -102,6 +102,8 @@ La vérification mesure le maillage de triangles que reçoit le trancheur. Un ax
 
 Une note enregistre ce que la géométrie ne dit pas : "Cette vis est trop serrée de 0,3 mm", "imprimez encore le couvercle", "cote de Peter". Placez-en un avec {{ui:editor.tool.note}} ou la clé [[N]].
 
+![Une note épinglée sur un corps apparaît sous forme d'épingle numérotée.](shot:notes)
+
 - Si vous placez le billet **sur un corps**, il voyage avec lui.
 - Si vous le placez **à côté**, il reste sur le plan de travail ({{ui:note.free}}).
 - {{ui:note.detach}} libère une note jointe du corps.

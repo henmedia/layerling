@@ -5,7 +5,7 @@ summary: Videa, která o Layerlingu vytvořili další autoři.
 
 ## Od dalších autorů
 
-Tato videa nepocházejí od autorů projektu. Odkazy otevřou YouTube v nové kartě. Dokud na odkaz nekliknete, nic se z YouTube nenačítá.
+Tato videa nepocházejí od autorů projektu. Odkazy vedou na YouTube. Dokud na odkaz nekliknete, nic se z YouTube nenačítá.
 
 - [Layerling Tutorials](https://www.youtube.com/playlist?list=PLZ-ZWS0D1JIk) – HL ModTech, anglicky. Seznam videí od uživatele Tinkercadu: zatím přibližně 23minutové představení bezplatného CADu v prohlížeči, podrobnější průzkum funkcí a krátká aktualizace o tištěných závitech.
 - [Layerling – Playlist](https://www.youtube.com/playlist?list=PLCsBmX2kOGWs) – Making Layers, anglicky. Série o Layerlingu, zatím s videi „Tinkercad alternative / upgrade? Introducing Layerling!“ pro zájemce přicházející z Tinkercadu a „Layerling Sketch Tools!“ o práci s náčrty.

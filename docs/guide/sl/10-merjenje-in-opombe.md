@@ -102,6 +102,8 @@ Preverjanje meri trikotniško mrežo, ki jo dobi tudi rezalnik. Okrogla os in nj
 
 Opomba zabeleži, česar geometrija ne pove: »Tu je vijak 0,3 mm preozek«, »Pokrov še natisniti«, »Mera od Petra«. Postaviš jo z {{ui:editor.tool.note}} ali s tipko [[N]].
 
+![Opomba, pripeta na telo, se pokaže kot oštevilčena bucika.](shot:notes)
+
 - Če opombo postaviš **na telo**, potuje z njim.
 - Če jo postaviš **zraven**, ostane na delovni ravnini ({{ui:note.free}}).
 - {{ui:note.detach}} prikovano opombo loči od telesa.

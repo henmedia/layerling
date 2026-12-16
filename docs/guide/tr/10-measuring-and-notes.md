@@ -102,6 +102,8 @@ Kontrol, dilimleyicinin aldığı üçgen ağı ölçer. Yuvarlak bir mil ve yuv
 
 Bir not, geometrinin tek başına söylemediği şeyleri kaydeder: "Bu vida 0,3 mm fazla sıkı", "kapağı henüz basma", "ölçü Peter'dan". {{ui:editor.tool.note}} aracıyla veya [[N]] tuşuyla bir not yerleştirin.
 
+![Bir gövdeye iliştirilmiş not, numaralı bir raptiye olarak görünür.](shot:notes)
+
 - Notu **bir gövdenin üzerine** yerleştirirseniz gövdeyle birlikte hareket eder.
 - **Yanına** yerleştirirseniz çalışma düzlemi üzerinde kalır ({{ui:note.free}}).
 - {{ui:note.detach}} bağlı bir notu gövdeden ayırır.

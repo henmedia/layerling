@@ -662,10 +662,13 @@ function CustomKeysSection({ query }: { query: string }) {
 }
 
 /** Your keys on the printed sheet, as a group of their own. */
-function CustomKeysPrint() {
+function CustomKeysPrint({ query }: { query: string }) {
   const apple = appleKeyboard();
   const shortcuts = useCustomShortcuts();
-  const rows = customRows(shortcuts, customShortcutCommands<PaletteCommand>());
+  const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const rows = customRows(shortcuts, customShortcutCommands<PaletteCommand>()).filter((row) =>
+    terms.every((term) => `${row.label} ${row.combo} ${comboLabel(row.combo, apple)}`.toLocaleLowerCase().includes(term)),
+  );
   if (rows.length === 0) return null;
   return (
     <div className="shortcuts-groups">
@@ -817,7 +820,7 @@ export function ShortcutsModal({ sketchMode, onClose }: { sketchMode: boolean; o
         : createPortal(
             <div className="shortcuts-print-sheet" aria-hidden="true">
               <h1>{t("shortcuts.title")}</h1>
-              <CustomKeysPrint />
+              <CustomKeysPrint query={query} />
               <ShortcutGroups groups={groups} />
             </div>,
             document.body,

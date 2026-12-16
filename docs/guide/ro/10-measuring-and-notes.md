@@ -102,6 +102,8 @@ Verificarea măsoară plasa de triunghiuri pe care o primește slicerul. O axă 
 
 O notiță consemnează ce nu spune geometria: „Acest șurub este cu 0,3 mm prea strâns”, „printează capacul încă o dată”, „cotează de la Peter”. Plasează una cu {{ui:editor.tool.note}} sau cu tasta [[N]].
 
+![O notă fixată pe un corp apare ca un ac numerotat.](shot:notes)
+
 - Dacă plasezi notița **pe un corp**, ea îl însoțește.
 - Dacă o plasezi **alături**, rămâne pe planul de lucru ({{ui:note.free}}).
 - {{ui:note.detach}} eliberează o notiță atașată de corp.
