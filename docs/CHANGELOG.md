@@ -41,6 +41,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Interface
 
+- **Start page: long names in full (Discussion #2763, PabloJonesUK):** A card cut a long name after one line, so a design and its copy could look the same, and hovering only said that the card can be dragged. A name now takes up to two lines, and hovering over a design or folder shows the whole name first. For a design with a description, the name is the heading of the description box.
 - **Italian: Group and Bundle no longer share a word (Discussion #2762, Bensisko61):** Several Bundle texts used "raggruppare", the verb of Group, and others called a bundle by four different names. A bundle is now "insieme" everywhere, and the button reads "Crea un insieme". The same mix-up is gone from the "Bundle with the part" switch of the support rib in French, Spanish, Polish, both Portuguese versions, Turkish and Slovenian. In French the Bundle button was called "Forfait", a package price; it is now "Créer un lot". In Czech the message about a lid with magnets named the wrong command.
 
 ### Under the hood

@@ -20,6 +20,7 @@ import { runsOnThisComputer } from "@/lib/appUpdate";
 import { guideHref } from "@/lib/guideLinks";
 import { sharedProjectSaveTarget, sharedProjectThumbnailUrl } from "@/lib/sharedProjectTarget";
 import { storeFolderMoveProblem, storeFolderMoveTargets, storeFolderNameProblem, suggestStoreFolderName } from "@/lib/storeFolderName";
+import { cardTooltip } from "@/lib/cardTooltip";
 import { folderNameParts } from "@/lib/folderEmoji";
 import {
   DESIGN_FOLDERS_STORAGE_KEY,
@@ -6176,7 +6177,7 @@ function Dashboard({
                       className={`project-card server-folder-card${draggedStoreFolderPath === folderPath ? " dragging" : ""}${dropFolderPath === folderPath ? " drop-target" : ""}`}
                       key={`folder-${folderPath}`}
                       draggable={canMoveFolder}
-                      title={canMoveFolder ? t("dashboard.folderDragHint") : undefined}
+                      title={cardTooltip(studentsFolder ? nameParts.label : folder.name, canMoveFolder && t("dashboard.folderDragHint"))}
                       onDragStart={(event) => {
                         if (!canMoveFolder) return;
                         event.dataTransfer.effectAllowed = "move";
@@ -6203,7 +6204,7 @@ function Dashboard({
                               ? <span className="folder-emoji" aria-hidden="true">{nameParts.emoji}</span>
                               : <FolderKanban aria-hidden="true" />}
                         </span>
-                        <span className="project-card-title" translate="no" title={nameParts.emoji ? folder.name : undefined}>{nameParts.label}</span>
+                        <span className="project-card-title" translate="no">{nameParts.label}</span>
                         <span className="project-card-meta">{searchResults
                           ? (folder.path ? t("shared.searchFolderIn", { name: folder.path }) : t("shared.searchFolderRoot"))
                           : studentsFolder ? t("shared.studentsFolderMeta") : t("shared.folderMeta")}</span>
@@ -6283,7 +6284,8 @@ function Dashboard({
                       className={`project-card shared-project-card${isOpening ? " is-opening" : ""}${draggedSharedKey === key ? " dragging" : ""}${selecting ? " selectable" : ""}${selecting && selectedKeys.has(serverDesignKey(key)) ? " selected" : ""}`}
                       key={key}
                       draggable={!searchResults && !selecting && !isOpening && !studentDesign}
-                      title={studentDesign ? t("shared.studentDesignHint") : searchResults || project.description ? undefined : t(canTakeIntoBrowser ? "shared.dragHintBrowserTab" : "shared.dragHint")}
+                      // With a description the box beside the card takes the place of the browser's own tooltip, and names the design too.
+                      title={project.description ? undefined : cardTooltip(project.name, studentDesign ? t("shared.studentDesignHint") : !searchResults && t(canTakeIntoBrowser ? "shared.dragHintBrowserTab" : "shared.dragHint"))}
                       onContextMenu={(event) => {
                         // A right click opens the card's menu, as on a design of this browser (Discussion #2278).
                         if (selecting || studentDesign) return;
@@ -6341,6 +6343,7 @@ function Dashboard({
                       </button>
                       {project.description ? (
                         <DesignDescriptionPopover
+                          name={project.name}
                           text={project.description}
                           disabled={openSharedProjectMenuKey === key || sharedDescriptionEdit !== null || draggedSharedKey !== null || isOpening}
                         />
@@ -6548,7 +6551,7 @@ function Dashboard({
                         className={`project-card server-folder-card local-folder-card${localDropTarget === folder.id ? " drop-target" : ""}${draggedFolderId === folder.id ? " dragging" : ""}`}
                         key={`local-folder-${folder.id}`}
                         draggable={!localSearch}
-                        title={localSearch ? undefined : sharedProjectsEnabled ? t("dashboard.folderDragHintServerTab") : t("dashboard.folderDragHint")}
+                        title={cardTooltip(folder.name, !localSearch && t(sharedProjectsEnabled ? "dashboard.folderDragHintServerTab" : "dashboard.folderDragHint"))}
                         onDragStart={(event) => {
                           event.dataTransfer.effectAllowed = "move";
                           event.dataTransfer.setData("text/plain", folder.name);
@@ -6570,7 +6573,7 @@ function Dashboard({
                               ? <span className="folder-emoji" aria-hidden="true">{nameParts.emoji}</span>
                               : <Folder aria-hidden="true" />}
                           </span>
-                          <span className="project-card-title" translate="no" title={nameParts.emoji ? folder.name : undefined}>{nameParts.label}</span>
+                          <span className="project-card-title" translate="no">{nameParts.label}</span>
                           <span className="project-card-meta">{localSearch && where.length
                             ? t("shared.searchFolderIn", { name: where.join(" / ") })
                             : contents.designs === 0 && contents.folders === 0
@@ -6658,8 +6661,8 @@ function Dashboard({
                       className={`project-card${draggedProjectId === project.id ? " dragging" : ""}${selecting ? " selectable" : ""}${selecting && selectedKeys.has(localDesignKey(project.id)) ? " selected" : ""}`}
                       key={project.id}
                       draggable={!selecting}
-                      // With a description the box beside the card takes the place of the browser's own tooltip.
-                      title={projectDescriptions.get(project.id) ? undefined : sharedProjectsEnabled ? t("dashboard.dragHintServerTab") : t("shared.dragHint")}
+                      // With a description the box beside the card takes the place of the browser's own tooltip, and names the design too.
+                      title={projectDescriptions.get(project.id) ? undefined : cardTooltip(project.name, t(sharedProjectsEnabled ? "dashboard.dragHintServerTab" : "shared.dragHint"))}
                       onDragStart={(event) => {
                         event.dataTransfer.effectAllowed = "move";
                         event.dataTransfer.setData("text/plain", project.name);
@@ -6695,6 +6698,7 @@ function Dashboard({
                       </button>
                       {projectDescriptions.get(project.id) ? (
                         <DesignDescriptionPopover
+                          name={project.name}
                           text={projectDescriptions.get(project.id) ?? ""}
                           disabled={openProjectMenuId === project.id || projectDescriptionId !== null || draggedProjectId !== null}
                         />
