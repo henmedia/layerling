@@ -693,12 +693,14 @@ export function resizeKeepingProportionsFromHeight(
   // The height has the arrow's limit, the other two that of the handles across the plate; a body beyond one of them
   // already is not shrunk by it.
   const largest = Math.min(maxHeight / Math.max(MIN_SHAPE_SIZE, frame.height), maxAcross / Math.max(MIN_SHAPE_SIZE, frame.width, frame.depth));
-  // A pulley (its belt) and a tray are no lower than their least height: the arrow stops there, not below.
+  // A pulley (its belt and fewest teeth) and a tray have least sizes: the arrow stops where the first one is reached.
   const least = Math.max(0, ...items.map(({ startShape }) => {
-    const height = startShape.kind === "pulley"
-      ? pulleyFootprint({ ...startShape, ...pulleyFromSize(startShape, { height: MIN_SHAPE_SIZE }) }).height
-      : startShape.kind === "gridfinity" ? gridfinityFootprintPatch({ ...startShape, height: MIN_SHAPE_SIZE }).height : 0;
-    return height / Math.max(MIN_SHAPE_SIZE, startShape.height);
+    if (startShape.kind !== "pulley" && startShape.kind !== "gridfinity") return 0;
+    const small = { width: MIN_SHAPE_SIZE, depth: MIN_SHAPE_SIZE, height: MIN_SHAPE_SIZE };
+    const size = startShape.kind === "pulley"
+      ? pulleyFootprint({ ...startShape, ...pulleyFromSize(startShape, small) })
+      : gridfinityFootprintPatch({ ...startShape, ...small });
+    return Math.max(size.height / startShape.height, size.width / shapeWidth(startShape), size.depth / shapeDepth(startShape));
   }));
   const factor = clamp(scale, Math.min(1, Math.max(least, MIN_SHAPE_SIZE / Math.max(MIN_SHAPE_SIZE, smallest))), Math.max(1, largest));
   // The middle of the face that stays where it is: everything grows away from it. A body whose height runs along the

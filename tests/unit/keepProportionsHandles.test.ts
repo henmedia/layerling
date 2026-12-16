@@ -199,4 +199,15 @@ describe("Keep proportions at the limits and with special bodies (review of #275
     expect(first.height).toBeCloseTo(text.height, 6);
     expect(shapeDepth(first)).toBeGreaterThan(shapeDepth(text));
   });
+
+  it("stops a lying tray and a wide pulley at their least width, the proportions staying", () => {
+    const tray = made("gridfinity", { gridfinityType: "tray", width: 40, depth: 15, height: 40, rotationX: 90 });
+    const [low] = heightDrag([tray], 2)!;
+    expect(shapeDepth(low)).toBeGreaterThanOrEqual(10 - 1e-6);
+    expect(low.height / shapeWidth(low)).toBeCloseTo(1, 5);
+    expect(bottomOf(low)).toBeCloseTo(bottomOf(tray), 5);
+    const pulley = made("pulley", { pulleyTeeth: 12, pulleyBeltWidth: 30 });
+    const [small] = heightDrag([pulley], 2)!;
+    expect(small.height / shapeWidth(small)).toBeCloseTo(pulley.height / shapeWidth(pulley), 2);
+  });
 });
