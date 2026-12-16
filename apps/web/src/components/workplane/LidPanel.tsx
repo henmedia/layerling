@@ -1226,7 +1226,7 @@ export function LidPanel({
       </label>
       {settings.centreOnPlate && !replaces ? <span className="shell-openings-summary">{t("lid.centreOnPlateHint")}</span> : null}
       {/* The half turn with the hinge comes with or without the move to the middle (lidTurnsWithHinge). */}
-      {lidTurnsWithHinge(settings.hinge, settings.hingeSide, settings.stackTop) ? <span className="shell-openings-summary" data-testid="lid-hinge-turn-hint">{t("lid.hingeTurnHint")}</span> : null}
+      {lidTurnsWithHinge(settings.hinge && hingeFits, settings.hingeSide, settings.stackTop) ? <span className="shell-openings-summary" data-testid="lid-hinge-turn-hint">{t("lid.hingeTurnHint")}</span> : null}
 
       {preview ? (
         <div className="lid-preview" data-testid="lid-preview">
