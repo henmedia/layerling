@@ -1801,6 +1801,7 @@ function coreMold(
     const normal: [number, number, number] = across === 0 ? [1, 0, 0] : [0, 1, 0];
     let near = k(sleeve.trimByPlane([-normal[0], -normal[1], 0], -middle));
     let far = k(sleeve.trimByPlane(normal, middle));
+    // The seam's cones lie on their side: no wider than the sleeve is high, no deeper than its half; under 3 mm there are none.
     const skr = Math.min(options.keySize / 2, (plate - z0) / 2 - KEY_SKIN - options.keyFit, (hi[across] - lo[across]) / 2 - KEY_SKIN - options.keyFit * Math.SQRT2 - 0.01);
     if (options.keys && skr >= 1.5) {
       const other = 1 - across;
