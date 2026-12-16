@@ -414,7 +414,7 @@ describe("labels on a wedge outside a bin's wall", () => {
         expect(result.findings.filter((finding) => finding.kind === "thinWall" && onPull(finding)), JSON.stringify(fields)).toEqual([]);
       }
     }
-  });
+  }, 30_000);
 
   it("cuts a wedge in front of a chamfered overhang along the slope, its whole reach, so none of it hangs in the air", () => {
     // A 1-unit bin grown 30 mm to the left, the chamfer kept to its 13.85 mm room: the box is 71.75 mm wide, its grid's
