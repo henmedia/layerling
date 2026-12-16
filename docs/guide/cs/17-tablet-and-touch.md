@@ -10,7 +10,7 @@ layerling běží v prohlížeči tabletu i jako aplikace z domovské obrazovky.
 | Chcete | Na tabletu |
 | --- | --- |
 | Vybrat těleso | Klepnout na něj. |
-| Vybrat více těles | Podržte prst půl sekundy nehybně, zvolte {{ui:contextMenu.selectMultiple}} a pak klepejte na jedno těleso po druhém. Klepnutí na vybrané těleso ho z výběru zase vyjme. |
+| Vybrat více těles | Klepněte na těleso: vlevo dole se objeví kulaté tlačítko. Klepněte na něj a každé další těleso, na které klepnete, se přidá do výběru; klepnutí na vybrané těleso ho z výběru zase vyjme. Klepnutí na prázdné místo nic nezmění; druhé klepnutí na tlačítko režim ukončí a zruší výběr. Nebo podržte prst půl sekundy nehybně, zvolte {{ui:contextMenu.selectMultiple}} a pak klepejte na jedno těleso po druhém. |
 | Vybrat všechna tělesa | Podržte prst půl sekundy nehybně na prázdném místě a zvolte {{ui:contextMenu.selectAll}}. |
 | Otevřít nabídku pravého kliknutí | Podržte prst půl sekundy nehybně na tělese nebo na prázdném místě. |
 | Přesunout těleso | Přetáhnout ho. |
@@ -45,7 +45,7 @@ Pokud se tělesa posouvají, protože se jich dotknou děti nebo spěchající r
 ## Na iPadu nebo iPhonu
 
 - **Nainstalujte jako aplikaci.** V Safari klepněte na ikonu sdílení a zvolte „Přidat na plochu“. Aplikace se otevře ve vlastním okně bez adresního řádku a funguje i bez připojení, viz [Offline a instalace](chapter:offline-and-install).
-- **Vaše projekty jsou v prohlížeči.** Nemáte účet a nic se nenahrává. Safari má vlastní pravidlo proti sledování: smaže, co si web uložil, pokud jste ho sedm dní nenavštívili v Safari. Webová aplikace na ploše je z tohoto pravidla vyňata, jak ho popisuje WebKit. To je další důvod používat aplikaci z plochy a zálohovat důležitou práci: {{ui:dashboard.backupAll}} na úvodní stránce sbalí všechny projekty do jednoho souboru.
+- **Vaše projekty jsou v prohlížeči** (pokud si layerling neprovozujete sami a nenastavíte serverovou složku). Nemáte účet a nic se nenahrává. Safari má vlastní pravidlo proti sledování: smaže, co si web uložil, pokud jste ho sedm dní nenavštívili v Safari. Webová aplikace na ploše je z tohoto pravidla vyňata, jak ho popisuje WebKit. To je další důvod používat aplikaci z plochy a zálohovat důležitou práci: {{ui:dashboard.backupAll}} na úvodní stránce sbalí všechny projekty do jednoho souboru.
 - **Soubory.** Safari nechá stránku zapisovat do souboru jen přes stažení, proto {{ui:editor.export}} uloží soubor do Stažených v aplikaci Soubory a [[Ctrl]]+[[S]] na klávesnici ho stáhne znovu; viz [Soubory a ukládání](chapter:files-and-saving).
 - **Zálohy.** {{ui:dashboard.backupAll}} předá soubor ZIP nabídce sdílení; „Uložit do Souborů“ ho uloží do zvolené složky.
 - **Klávesnice není potřeba.** Každý nástroj má tlačítko na pásu karet a číselné pole otevře klávesnici na obrazovce. Klávesnice u iPadu přidá [klávesové zkratky](chapter:shortcuts). Políčko s hodnotou vedle tělesa otevře své číselné pole až druhým klepnutím: první ho jen označí, takže prst, který na něj omylem dopadne, nevyvolá klávesnici.
