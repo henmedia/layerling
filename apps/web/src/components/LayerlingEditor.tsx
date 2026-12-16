@@ -11143,7 +11143,10 @@ export function LayerlingEditor({
       }
       // The mesh keeps how the body looks and the point it turns about, as the kernel's way does.
       // Its folder in the object list and its links too: it is built again under the same id (Antigravity round 33).
-      return meshed ? carryPreservedShapeMetadata(source, canonicalizeShape(carryShapePivot(source, meshed))) : null;
+      if (!meshed) return null;
+      const offset = carryPreservedShapeMetadata(source, canonicalizeShape(carryShapePivot(source, meshed)));
+      // Its paint as well, laid on the grown surface as the kernel's way lays it.
+      return source.paint?.length && canPaintShape(offset) ? { ...offset, paint: rebasePaintStrokes(source.paint, source, offset) } : offset;
     };
     // A surface texture is a relief of triangles with no exact body behind it: the kernel spent 3 to 8 s on one of a few
     // hundred triangles before it gave up, so it goes the mesh way at once.
