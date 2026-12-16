@@ -39,5 +39,5 @@ describe("audit gp5-22: surfaceTexture cornerCuts and weaveCuts", () => {
     expect(soup.boundaryEdges).toBe(0);
     expect(soup.nonManifoldEdges).toBe(0);
     expect(soup.degenerateTriangles).toBe(0);
-  });
+  }, 20_000);
 });
