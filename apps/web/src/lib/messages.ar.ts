@@ -8829,6 +8829,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.pattiesGap": "عرض الجسر",
   "patties.gapHint": "لا يوجد جسر أرقّ من هذا في أي مكان، فيبقى اللوح قطعة واحدة ويمكن طباعته.",
   "patties.gapPetalsHint": "بين زهرتين. الجسور بين بتلات الزهرة الواحدة بنصف العرض، و0.4 مم على الأقل.",
+  "patties.gapRaisedHint": "تقف الأشكال على اللوح، فالجسور مجرد أخاديد بينها ولا تُطبع: تنزل حتى 0.2 مم، لفواصل دقيقة بين الطوب.",
   "prop.pattiesCell": "الشكل",
   "patties.cell.pill": "مستطيل",
   "patties.cell.ellipse": "قطع ناقص",

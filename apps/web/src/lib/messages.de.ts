@@ -8228,6 +8228,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.pattiesGap": "Stegbreite",
   "patties.gapHint": "Kein Steg ist irgendwo dünner. So bleibt die Platte in einem Stück und lässt sich drucken.",
   "patties.gapPetalsHint": "Zwischen zwei Blüten. Die Stege zwischen den Blättern einer Blüte sind halb so breit, mindestens 0,4 mm.",
+  "patties.gapRaisedHint": "Die Figuren stehen auf der Platte, die Stege sind also nur Rillen dazwischen und werden nicht gedruckt: Sie gehen bis 0,2 mm, für feine Fugen zwischen Ziegeln.",
   "prop.pattiesCell": "Figur",
   "patties.cell.pill": "Rechteck",
   "patties.cell.ellipse": "Ellipse",

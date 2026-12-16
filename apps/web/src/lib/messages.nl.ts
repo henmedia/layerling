@@ -8229,6 +8229,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.pattiesGap": "Brugbreedte",
   "patties.gapHint": "Geen brug is ergens dunner dan dit: de plaat blijft uit één stuk en is te printen.",
   "patties.gapPetalsHint": "Tussen twee bloemen. De spaken tussen de blaadjes van één bloem zijn half zo breed, minstens 0,4 mm.",
+  "patties.gapRaisedHint": "De figuren staan op de plaat, dus de stegen zijn alleen groeven ertussen en worden niet geprint: ze gaan tot 0,2 mm, voor fijne voegen tussen bakstenen.",
   "prop.pattiesCell": "Figuur",
   "patties.cell.pill": "Rechthoek",
   "patties.cell.ellipse": "Ellips",

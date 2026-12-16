@@ -8206,6 +8206,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.pattiesGap": "Ponticello",
   "patties.gapHint": "Nessun ponticello è più sottile di così, in nessun punto: la piastra resta in un pezzo solo e si può stampare.",
   "patties.gapPetalsHint": "Tra due fiori. I raggi tra i petali di un fiore sono larghi la metà, almeno 0,4 mm.",
+  "patties.gapRaisedHint": "Le figure stanno sulla piastra, quindi le barre sono solo scanalature tra di esse e non vengono stampate: scendono fino a 0,2 mm, per fughe sottili tra i mattoni.",
   "prop.pattiesCell": "Figura",
   "patties.cell.pill": "Rettangolo",
   "patties.cell.ellipse": "Ellisse",

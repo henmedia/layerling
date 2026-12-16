@@ -8201,6 +8201,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.pattiesGap": "Lebar jalur",
   "patties.gapHint": "Tiada jalur yang lebih nipis daripada nilai ini di mana-mana, supaya plat kekal bersatu dan boleh dicetak.",
   "patties.gapPetalsHint": "Jarak antara dua bunga. Jejari di antara kelopak bagi satu bunga adalah separuh lebar, sekurang-kurangnya 0.4 mm.",
+  "patties.gapRaisedHint": "Bentuk berdiri di atas plat, jadi palang hanyalah alur di antaranya dan tidak dicetak: ia boleh turun hingga 0.2 mm, untuk sambungan halus antara bata.",
   "prop.pattiesCell": "Bentuk",
   "patties.cell.pill": "Segi empat tepat",
   "patties.cell.ellipse": "Elips",

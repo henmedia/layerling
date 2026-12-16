@@ -8629,6 +8629,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.pattiesGap": "Szerokość mostka",
   "patties.gapHint": "Żaden mostek nie jest nigdzie cieńszy: płytka zostaje w jednym kawałku i da się ją wydrukować.",
   "patties.gapPetalsHint": "Między dwoma kwiatami. Mostki między płatkami jednego kwiatu są o połowę węższe, co najmniej 0,4 mm.",
+  "patties.gapRaisedHint": "Figury stoją na płycie, więc mostki są tylko rowkami między nimi i nie są drukowane: mogą mieć nawet 0,2 mm, na cienkie fugi między cegłami.",
   "prop.pattiesCell": "Figura",
   "patties.cell.pill": "Prostokąt",
   "patties.cell.ellipse": "Elipsa",

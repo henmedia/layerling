@@ -8434,6 +8434,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.pattiesGap": "Lățimea barei",
   "patties.gapHint": "Nicio bară nu este nicăieri mai subțire decât aceasta, astfel încât placa rămâne dintr-o singură bucată și se printează.",
   "patties.gapPetalsHint": "Între două flori. Spițele dintre petalele unei flori sunt pe jumătate de late, cel puțin 0,4 mm.",
+  "patties.gapRaisedHint": "Figurile stau pe placă, deci punțile sunt doar șanțuri între ele și nu se imprimă: pot coborî până la 0,2 mm, pentru rosturi fine între cărămizi.",
   "prop.pattiesCell": "Figură",
   "patties.cell.pill": "Dreptunghi",
   "patties.cell.ellipse": "Elipsă",

@@ -316,7 +316,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 - {{ui:prop.pattiesPattern}}: {{ui:patties.pattern.warp}}, {{ui:patties.pattern.dots}}, {{ui:patties.pattern.petals}}, {{ui:patties.pattern.scales}}, {{ui:patties.pattern.waves}}, {{ui:patties.pattern.cells}}, {{ui:patties.pattern.bricks}}, {{ui:patties.pattern.triangles}}, {{ui:patties.pattern.diamonds}}, {{ui:patties.pattern.weave}}, {{ui:patties.pattern.herringbone}}, {{ui:patties.pattern.rays}}, {{ui:patties.pattern.pegboard}}. {{ui:patties.group.patterns}} 아래의 패턴은 모양이 서로 맞물리고, {{ui:patties.group.figures}} 아래에는 하트, 물방울, 달, 십자, 잎, 발바닥, 육각형, 별이 있으며 각각 독립된 도형입니다. 패턴을 선택하면 알맞은 기본값으로 세팅되며, 아래쪽에는 그 패턴이 사용하는 옵션 줄만 표시됩니다. 항목 아래의 한 줄 안내는 판에 몇 개의 무늬가 들어갔는지와 전체 면적 중 차지하는 비율을 알려 줍니다.
 - {{ui:prop.pattiesMode}}: 무늬를 판에 관통하여 뚫거나, 판 위에 양각으로 올리거나, 판에 음각으로 파내거나, 판 없이 무늬 도형만 단독으로 생성합니다. 판 없이 생성한 무늬를 구멍(Hole)으로 바꿔 다른 바디와 그룹화하면 그 바디에 해당 패턴을 깎아낼 수 있습니다.
-- {{ui:prop.pattiesGap}}: 무늬와 무늬 사이에 남는 판 살의 최소 폭(mm)입니다. 어느 곳에서도 이 폭보다 얇아지지 않으므로 스텐실이 조각나지 않고 하나로 연결된 채 출력됩니다. 일반 노즐의 한 줄 폭은 0.4 mm입니다. {{ui:prop.pattiesFrame}} 값은 패턴 둘레의 솔리드 테두리 폭입니다.
+- {{ui:prop.pattiesGap}}: 무늬와 무늬 사이에 남는 판 살의 최소 폭(mm)입니다. 어느 곳에서도 이 폭보다 얇아지지 않으므로 스텐실이 조각나지 않고 하나로 연결된 채 출력됩니다. 일반 노즐의 한 줄 폭은 0.4 mm입니다. {{ui:patties.mode.raised}}에서는 살이 도형 사이의 홈일 뿐 출력되지 않으므로 0.05 mm 단위로 0.2 mm까지 좁힐 수 있습니다. 철도 모형의 벽돌 사이 가는 줄눈에 알맞습니다. {{ui:prop.pattiesFrame}} 값은 패턴 둘레의 솔리드 테두리 폭입니다.
 - {{ui:prop.pattiesBulge}}: 0보다 크면 한 초점을 기준으로 무늬가 가장 크고 멀어질수록 작아지며, 0보다 작으면 그 반대로 변합니다. 아래의 두 초점 행으로 그 기준점 위치를 옮깁니다.
 - {{ui:prop.pattiesLayout}}: {{ui:patties.layout.straight}} 또는 {{ui:patties.layout.polar}} 중 고릅니다. 원형 배열에서는 바깥쪽 고리로 갈수록 각 무늬가 형태를 유지한 채 커지며, 사이의 살 폭은 테두리 쪽이나 중앙 쪽이나 일정하게 유지됩니다.
 - {{ui:patties.pattern.pegboard}}: {{ui:patties.pegboardHint}}

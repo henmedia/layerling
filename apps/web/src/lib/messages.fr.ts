@@ -8205,6 +8205,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.pattiesGap": "Largeur des barres",
   "patties.gapHint": "Aucune barre n'est plus fine que cela, nulle part : la plaque reste d'une seule pièce et s'imprime.",
   "patties.gapPetalsHint": "Entre deux fleurs. Les rayons entre les pétales d'une fleur sont deux fois moins larges, 0,4 mm au moins.",
+  "patties.gapRaisedHint": "Les figures sont posées sur la plaque : les barres ne sont que des rainures entre elles et ne s'impriment pas. Elles descendent jusqu'à 0,2 mm, pour de fins joints entre les briques.",
   "prop.pattiesCell": "Figure",
   "patties.cell.pill": "Rectangle",
   "patties.cell.ellipse": "Ellipse",

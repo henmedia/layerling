@@ -8210,6 +8210,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.pattiesGap": "連筋寬度",
   "patties.gapHint": "任何位置的連筋都不會比這更細，板子保持一整塊並能列印。",
   "patties.gapPetalsHint": "指兩朵花之間。同一朵花的花瓣之間的連筋寬度減半，最小 0.4 mm。",
+  "patties.gapRaisedHint": "圖形立在板上，連筋只是它們之間的凹槽，不會被列印：最小可到 0.2 mm，適合磚塊之間的細灰縫。",
   "prop.pattiesCell": "圖形",
   "patties.cell.pill": "矩形",
   "patties.cell.ellipse": "橢圓",

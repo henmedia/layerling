@@ -8209,6 +8209,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.pattiesGap": "橋の幅",
   "patties.gapHint": "どこでも橋がこれより細くなることはありません。プレートは一枚につながったままで、印刷できます。",
   "patties.gapPetalsHint": "花と花のあいだの幅です。1つの花の花びらのあいだの橋は半分の幅で、最小 0.4 mm です。",
+  "patties.gapRaisedHint": "図形はプレートの上に立つので、橋は図形のあいだの溝にすぎず印刷されません。0.2 mm まで細くでき、レンガの細い目地に使えます。",
   "prop.pattiesCell": "図形",
   "patties.cell.pill": "長方形",
   "patties.cell.ellipse": "楕円",

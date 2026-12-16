@@ -8201,6 +8201,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.pattiesGap": "Stegbredde",
   "patties.gapHint": "Intet steg er tynnere enn dette noe sted, slik at platen holder sammen i ett stykke og lar seg skrive ut.",
   "patties.gapPetalsHint": "Mellom to blomster. Eikene mellom kronbladene i én blomst er halvparten så brede, minst 0,4 mm.",
+  "patties.gapRaisedHint": "Figurene står på platen, så stagene er bare riller mellom dem og blir ikke skrevet ut: de kan gå ned til 0,2 mm, for fine fuger mellom murstein.",
   "prop.pattiesCell": "Figur",
   "patties.cell.pill": "Rektangel",
   "patties.cell.ellipse": "Ellipse",

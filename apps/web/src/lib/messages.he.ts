@@ -8415,6 +8415,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.pattiesGap": "רוחב הגשר",
   "patties.gapHint": "שום גשר אינו דק מזה בשום מקום, כך שהלוח נשאר חלק אחד וניתן להדפסה.",
   "patties.gapPetalsHint": "בין שני פרחים. החישורים בין עלי הכותרת של פרח אחד ברוחב חצי, לפחות 0.4 מ״מ.",
+  "patties.gapRaisedHint": "הצורות עומדות על הלוח, כך שהגשרים הם רק חריצים ביניהן ואינם מודפסים: הם יורדים עד 0.2 מ\"מ, לחריצי טיח דקים בין לבנים.",
   "prop.pattiesCell": "צורה",
   "patties.cell.pill": "מלבן",
   "patties.cell.ellipse": "אליפסה",
