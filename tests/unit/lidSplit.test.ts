@@ -157,6 +157,9 @@ describe("lids split over a box's compartments", () => {
     expect(labels[0].point[0]).toBeLessThan(labels[1].point[0]);
     expect(labels[1].point[0]).toBeLessThan(labels[2].point[0]);
     expect(result.rooms).toHaveLength(3);
+    // Labels turned to read from another side stay turned on every lid of the split one.
+    expect(lid(kernel, body, { split: "each", labelSide: "outside", labels: ["A", "B", "C"], labelTurn: 90 }).labels!.map((label) => label.spin)).toEqual([270, 270, 270]);
+    expect(lid(kernel, body, { split: "custom", splitCounts: [1, 2], labelSide: "inside", labels: ["A", "B", "C"], labelTurn: 270 }).labels!.map((label) => label.spin)).toEqual([270, 270, 270]);
   });
 
   it("gives the lids click bumps as deep at the dividers they were cut along as one lid has there", { timeout: 120_000 }, async () => {
@@ -171,5 +174,7 @@ describe("lids split over a box's compartments", () => {
     expect(dimples({ split: "custom", splitCounts: [2, 1] })).toEqual(one);
     // With a hinge at the back, every lid has none on that side, and the rest as the one lid has them.
     expect(dimples({ split: "each", hinge: true, hingeSide: "back" })).toEqual(dimples({ hinge: true, hingeSide: "back" }));
+    // A loose gap, the lids a millimetre apart over the divider: still the one lid's dimples.
+    expect(dimples({ split: "each", gap: 0.5 })).toEqual(dimples({ gap: 0.5 }));
   });
 });

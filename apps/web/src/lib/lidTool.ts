@@ -288,9 +288,10 @@ export type LidOptions = {
   labelSide: LidLabelSide;
   /**
    * Which way the labels read, turned anticlockwise by this many degrees: 0, 90, 180 or 270. Looking at the face they are
-   * cut into, outside on the closed box from above, inside on the lid as it lies to print: 0 reads from the front as
-   * before, 90 from the right, 180 from the back, 270 from the left. Turned across, a label takes the compartment's
-   * depth for its length and its width for its height.
+   * cut into, outside on the closed box from above, inside on the lid opened over the back, as one hinged there opens
+   * (and as it is turned over to print, before a lid hinged at the back or the front is laid half round): 0 reads from
+   * the front as before, 90 from the right, 180 from the back, 270 from the left. Turned across, a label takes the
+   * compartment's depth for its length and its width for its height.
    */
   labelTurn: LidLabelTurn;
   /** The labels, one for each compartment in `lidRooms` order (rows from the back, each from the left); empty for none. */
@@ -4171,8 +4172,11 @@ function splitLidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
         labels = owner.map((index) => (index >= 0 ? options.labels[index] ?? "" : ""));
       }
       owners.push(owner);
-      // The piece's click bumps go into the whole divider at its cut, not just the half the piece has of it.
-      const result = lidForStandingSolid(runtime, piece, { ...options, clickBumpsOn: "all", split: "none", splitCounts: [], labels, labelSide: labelled ? options.labelSide : "none" }, undefined, { outline, opening });
+      // The piece's click bumps go into the whole divider at its cut, not just the half the piece has of it: they keep to
+      // the whole box's outline, and clear of what is open beyond the piece's cuts, the other lids' compartments.
+      const footprint = keep(created, keep(created, runtime.CrossSection.square([max[0] - min[0], max[1] - min[1]])).translate([min[0], min[1]]));
+      const beyond = keep(created, opening.subtract(footprint));
+      const result = lidForStandingSolid(runtime, piece, { ...options, clickBumpsOn: "all", split: "none", splitCounts: [], labels, labelSide: labelled ? options.labelSide : "none" }, undefined, { outline, beyond });
       if ("error" in result) return result;
       results.push(result);
     }
@@ -4596,11 +4600,12 @@ function rimOpenAtSide(rim: CrossSection, created: { delete?: () => void }[]) {
  * `lidForSolid` for a body as it stands: a box's sides run across and front to back. With `slope`, the body is a box with
  * a rim that slopes, sheared level (`slideLidForSolid`), and `tilt` that rim's rise per mm along x and y: the lid is
  * sheared back by it before it is laid down to print.
- * With `whole`, the body is one piece of a box split for several lids (`splitLidForStandingSolid`), and `whole` that
- * box's outline and opening at the rim (z up): the click bumps reach into the dividers the piece was cut through as far
- * as into any other wall, the dimples of the lid on the other side kept apart from its own.
+ * With `whole`, the body is one piece of a box split for several lids (`splitLidForStandingSolid`): `outline` is that
+ * box's outline at the rim (z up) and `beyond` what is open of it outside the piece, the other lids' compartments. The
+ * click bumps then reach into the dividers the piece was cut through as far as into any other wall, the dimples of the
+ * lid on the other side kept apart from its own.
  */
-function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions, tilt?: { a: number; b: number }, whole?: { outline: CrossSection; opening: CrossSection }): LidResult {
+function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions, tilt?: { a: number; b: number }, whole?: { outline: CrossSection; beyond: CrossSection }): LidResult {
   const created: { delete?: () => void }[] = [];
   // What is handed back is not deleted with the rest.
   const handed = new Set<unknown>();
@@ -5977,7 +5982,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       // dimples are kept within the whole box's walls, and apart from the next piece's compartments beyond them.
       const split = onLip && whole && !bumpLevel ? whole : null;
       const outline = split ? split.outline : own;
-      const neighbours = split ? keep(created, split.opening.subtract(keep(created, opening.offset(options.gap, "Round", 2, 48)))) : null;
+      const neighbours = split ? split.beyond : null;
       const middle = top - options.depth / 2;
       const reach = options.clickBumpHeight;
       const inward = options.gap + reach - BUMP_RADIUS;
