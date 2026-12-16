@@ -65,7 +65,7 @@ En egen skrifttype blir lagret **i denne nettleseren på denne datamaskinen**. E
 
 ### Dele design videre med en egen skrifttype
 
-Et design **lagrer ikke skriftfilen**, bare omrissene av bokstavene som tekstene bruker, inkludert de fra tidligere trinn i historikken. Hvis en tekst sier «Hei», følger bare H, e og i med. Det gjelder for alle måter et design lagres på: i nettleseren, på din egen server, som en `.lyl`-fil og i {{ui:myShapes.title}}.
+Et design **lagrer ikke skriftfilen**, bare omrissene av A til Z og a til z, som bokstavene måles og fordeles etter, og av de andre tegnene som tekstene bruker, inkludert de fra tidligere trinn i historikken. Hvis en tekst sier «Café 2», følger de latinske bokstavene, é og 2 med. Det gjelder for alle måter et design lagres på: i nettleseren, på din egen server, som en `.lyl`-fil og i {{ui:myShapes.title}}.
 
 Derfor:
 
