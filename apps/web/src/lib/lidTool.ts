@@ -6560,12 +6560,13 @@ export type LidShapeResult = { lid: WorkplaneShape; lids?: number; labels?: LidL
 export function lidPanelAsk(tool: LidOptions): LidOptions {
   // A cap's hinge is always outside: a flush or pivot setting left over from another lid type does not count.
   const hingeStyle = lidHingeStyle(tool);
+  const hinge = tool.hinge && LID_HINGE_TYPES.includes(tool.type);
   return {
     ...tool,
     magnets: tool.magnets && lidTakesMagnets(tool),
     cornerScrews: tool.cornerScrews && lidTakesMagnets(tool),
     twoCorners: tool.twoCorners && (tool.magnets || tool.cornerScrews) && lidTakesMagnets(tool),
-    hinge: tool.hinge && LID_HINGE_TYPES.includes(tool.type),
+    hinge,
     hingeEndPlugs: tool.hingeEndPlugs && hingeStyle === "flush",
     hingeWallFill: tool.hingeWallFill && hingeStyle === "flush",
     hingeSnap: tool.hingeSnap && hingeStyle === "outside",
@@ -6573,15 +6574,15 @@ export function lidPanelAsk(tool: LidOptions): LidOptions {
     clickBumps: tool.clickBumps && lidClickBumpsFit(tool),
     clickBumpsOn: tool.clickBumps && lidClickBumpsOnFits(tool) ? tool.clickBumpsOn : "all",
     handle: lidHandleFits(tool) ? tool.handle : "none",
-    notches: lidHandleFits(tool) && tool.handle === "notch" && !tool.hinge && !lidSlides(tool) ? tool.notches : 1,
+    notches: lidHandleFits(tool) && tool.handle === "notch" && !hinge && !lidSlides(tool) ? tool.notches : 1,
     flushBase: tool.flushBase && lidFlushBaseFits(tool) && !tool.tether,
     openThrough: tool.openThrough && lidOpenThroughFits(tool),
     tether: tool.tether && lidTetherFits(tool),
     flipTop: tool.flipTop && lidFlipTopFits(tool),
     topEdge: lidTopEdgeFits(tool) ? tool.topEdge : "square",
-    latches: lidLatchesFit(tool) && !(tool.hinge && tool.hingeStyle === "pivot") ? tool.latches : 0,
-    latchBack: tool.latchBack && !tool.hinge,
-    latchSides: tool.hinge ? 0 : tool.latchSides,
+    latches: lidLatchesFit(tool) && !(hinge && tool.hingeStyle === "pivot") ? tool.latches : 0,
+    latchBack: tool.latchBack && !hinge,
+    latchSides: hinge ? 0 : tool.latchSides,
     latchInPlace: tool.latchInPlace && !tool.stackTop,
     stackTop: tool.stackTop && lidStackTopFits(tool),
     labelSide: lidLabelsFit(tool) ? tool.labelSide : "none",
