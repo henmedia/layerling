@@ -27,6 +27,7 @@ import {
   MIN_DOVETAIL_ANGLE,
   MIN_DOVETAIL_DEPTH,
   MIN_DOVETAIL_WIDTH,
+  MIN_LIP_WIDTH,
   SPLIT_CONNECTOR_KINDS,
   filamentDowelLength,
   filamentDowels,
@@ -42,7 +43,7 @@ import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { selectWholeValue } from "@/lib/numberField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import type { AlignAxis, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { PATTERN_PERIOD_MAX, type StretchFill } from "@/lib/stretchPattern";
+import { PATTERN_PERIOD_MAX, PATTERN_PERIOD_MIN, type StretchFill } from "@/lib/stretchPattern";
 import { COLOR_SPLIT_DEPTH_MAX, MAX_COLOR_SPLIT_COLORS } from "@/lib/colorSplit";
 
 export type SplitWorkplaneDirection = "parallel" | "acrossX" | "acrossY";
@@ -700,7 +701,7 @@ export function SplitPanel({
             workspace={workspace}
             length
             disabled={busy}
-            onChange={onStretchPeriodChange}
+            onChange={(value) => onStretchPeriodChange(value > 0 && value < PATTERN_PERIOD_MIN ? (stretchPeriod >= PATTERN_PERIOD_MIN ? 0 : PATTERN_PERIOD_MIN) : value)}
           />
         ) : null}
         <p className="split-panel-help">{t(stretchFill === "pattern" ? "split.fillPatternHelp" : stretchFill === "replace" ? "split.fillReplaceHelp" : "split.stretchHelp")}</p>
@@ -760,7 +761,7 @@ export function SplitPanel({
             workspace={workspace}
             length
             disabled={busy}
-            onChange={(value) => onConnectorsChange({ lipWidth: value })}
+            onChange={(value) => onConnectorsChange({ lipWidth: value > 0 && value < MIN_LIP_WIDTH ? (connectors.lipWidth >= MIN_LIP_WIDTH ? 0 : MIN_LIP_WIDTH) : value })}
           />
           {connectors.lipWidth === 0 ? <span className="shell-openings-summary">{t("split.lipWidthAuto")}</span> : null}
         </>) : connectors.kind === "dovetail" ? (<>
