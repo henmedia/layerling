@@ -260,6 +260,7 @@ export function HistoryViewOverlay({
     }
     pickAnchorRef.current = state;
   };
+  const pickedSet = useMemo(() => new Set(picked), [picked]);
   const pickedSorted = useMemo(() => [...picked].filter((step) => step !== liveIndex).sort((a, b) => a - b), [picked, liveIndex]);
   const listRef = useRef<HTMLOListElement>(null);
   useEffect(() => {
@@ -413,7 +414,7 @@ export function HistoryViewOverlay({
                 <input
                   type="checkbox"
                   className="history-view-list-pick"
-                  checked={picked.includes(state) && !live}
+                  checked={pickedSet.has(state) && !live}
                   disabled={live || count <= 1}
                   aria-label={t("historyView.stepPick", { number: state + 1 })}
                   title={live ? t("historyView.stepDeleteNow") : t("historyView.stepPick", { number: state + 1 })}
