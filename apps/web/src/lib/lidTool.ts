@@ -312,7 +312,7 @@ export const LID_CLICK_BUMPS_ON: readonly LidClickBumpsOn[] = ["all", "dividers"
 /** The step in mm in which `dividers` looks from a bump's place through the wall for another compartment. */
 const DIVIDER_STEP = 0.2;
 /** How far to each side of a bump's place `dividers` looks as well, in mm, past a divider running on behind the wall. */
-const DIVIDER_LOOKS = [0, -1.5, 1.5, -3, 3, -5, 5];
+const DIVIDER_LOOKS = [1.5, 3, 5];
 
 /** How a lid is split over the compartments of a box (see `LidOptions.split`). */
 export type LidSplit = "none" | "each" | "custom";
@@ -5978,11 +5978,13 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
           }
           return false;
         };
-        // Also a little to each side: where another divider runs on behind the wall, the look straight out goes along its
-        // middle and meets no compartment.
-        const onDivider = (point: Point, outward: Point, along: Point, sideReach: number) =>
-          DIVIDER_LOOKS.filter((aside) => aside === 0 || Math.abs(aside) <= sideReach - 0.5)
-            .some((aside) => across([point[0] + along[0] * aside, point[1] + along[1] * aside], outward));
+        // Where another divider runs on behind the wall, the look straight out goes along its middle and meets no
+        // compartment: then there must be one a little to each side. One side alone is an outer wall beside a step.
+        const onDivider = (point: Point, outward: Point, along: Point, sideReach: number) => {
+          const aside = (way: number) => DIVIDER_LOOKS.filter((look) => look <= sideReach - 0.5)
+            .some((look) => across([point[0] + along[0] * way * look, point[1] + along[1] * way * look], outward));
+          return across(point, outward) || (aside(1) && aside(-1));
+        };
         for (const { point, outward, along, reach: sideReach } of clickBumpPlaces(face.contour.toPolygons() as Point[][])) {
           if (dividersOnly && !onDivider(point, outward, along, sideReach)) continue;
           // The lid turns on the hinge's side, so none goes there.

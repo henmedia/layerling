@@ -76,6 +76,17 @@ describe("click bumps only on the dividers", () => {
     expect(some.every(({ x }) => Math.abs(x) < 4)).toBe(true);
   });
 
+  it("leaves an outer wall beside a step into another compartment alone", { timeout: 60_000 }, async () => {
+    // An L: the right arm begins just behind the middle of the left arm's right wall, which is an outer wall in front.
+    const kernel = await Module();
+    kernel.setup();
+    const cube = (x0: number, x1: number, z0: number, z1: number, y0 = 0, y1 = 30) => kernel.Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0]);
+    const body = cube(-30, 1, -30, 30).add(cube(-1, 30, 2, 30)).subtract(cube(-28, -1, -28, 28, 2, 31)).subtract(cube(1, 28, 4, 28, 2, 31));
+    const some = dimples({ kernel, body }, { clickBumpsOn: "dividers" });
+    if (typeof some === "string") throw new Error(some);
+    expect(some.some(({ x, z }) => x < 0 && Math.abs(z) < 2)).toBe(false);
+  });
+
   it("reads only the two known choices", () => {
     expect(normalizeLidOptions({ clickBumpsOn: "dividers" }).clickBumpsOn).toBe("dividers");
     expect(normalizeLidOptions({ clickBumpsOn: "corners" as LidOptions["clickBumpsOn"] }).clickBumpsOn).toBe("all");
