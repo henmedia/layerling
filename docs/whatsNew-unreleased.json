@@ -75,6 +75,23 @@
       "de": "Aushöhlen"
     },
     "title": {
+      "en": "Hollow outward, with a tidier panel",
+      "de": "Nach außen aushöhlen, mit aufgeräumtem Fenster"
+    },
+    "body": {
+      "en": "Hollow can now grow its walls outward as well. Choose Outward under Direction: the body keeps its place and becomes the cavity, so you draw the space you need and get the wall round it. The open sides work as before, and the outer corners can be sharp or rounded.\n\nThe settings for boxes (loose tray, Gridfinity floor, dividers, stacking and shelf ledges) now sit in a section of their own, Box extras. It is folded at first and opens by itself when one of them is in use.",
+      "de": "Aushöhlen kann die Wände jetzt auch nach außen wachsen lassen. Wähle unter Richtung „Nach außen“: Der Körper bleibt an seinem Platz und wird zum Hohlraum. Du zeichnest also den Platz, den du brauchst, und bekommst die Wand drumherum. Die offenen Seiten funktionieren wie bisher, und die äußeren Ecken sind wahlweise scharfkantig oder gerundet.\n\nDie Einstellungen für Boxen (loser Einsatz, Gridfinity-Boden, Trennstege, Stapeln und Ablagekanten) haben jetzt einen eigenen Abschnitt, Box-Extras. Er ist anfangs eingeklappt und geht von selbst auf, wenn etwas davon benutzt wird."
+    },
+    "guide": {
+      "section": "hollowing"
+    }
+  },
+  {
+    "topic": {
+      "en": "Hollowing",
+      "de": "Aushöhlen"
+    },
+    "title": {
       "en": "A finger scoop on several sides of a compartment",
       "da": "En gribefordybning på flere sider af et rum",
       "de": "Griffmulde an mehreren Seiten eines Fachs"

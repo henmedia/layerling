@@ -83,7 +83,11 @@ Le pareti si sviluppano verso l’interno. L’esterno resta invariato.
 
 {{ui:shell.edges}} conta solo nei punti in cui le pareti interne si allontanano, cioè in corrispondenza di un gradino del corpo o attorno a un’apertura. Gli angoli interni di una scatola semplice restano sempre vivi con entrambe le impostazioni. Per ottenere un interno arrotondato, arrotonda prima gli spigoli esterni del corpo (vedi sopra) e poi svuotalo: all’interno il raggio sarà quello esterno meno lo spessore della parete. Se non è possibile creare il raccordo interno — può capitare con un contorno composto da moltissimi brevi segmenti, per esempio un disegno ricalcato — layerling crea lo stesso corpo cavo con angoli interni vivi.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 Quando la parte superiore è l'unico lato aperto, {{ui:shell.stack}} rende la scatola impilabile come i contenitori Gridfinity: il fondo diventa un piede, più stretto della parete e di 0,25 mm per lato, che entra nell'apertura della scatola sottostante ({{ui:shell.stackHeight}}, all'inizio 3 mm). Sopra il piede la scatola si allarga a 45 gradi fino alle dimensioni piene, così si stampa in piedi sul piede senza supporti, e il fondo interno viene rialzato sopra il piede, che è pieno. La parte superiore resta com'è, quindi ogni coperchio dello strumento Coperchio si adatta. Con {{ui:lid.stackTop}} nello strumento Coperchio, un coperchio porta una scatola così in un vassoio sopra; una scatola senza piede entra nel vassoio con tutto il fondo e il gioco del coperchio tutt'intorno, dove il coperchio è più largo della scatola (a calotta, a vite o a baionetta). {{ui:shell.stackLid}} crea accanto alla scatola un coperchio piatto con lo stesso piede: il suo piede entra nella scatola e la scatola successiva poggia nel suo bordo. Servono pareti dritte e un corpo nettamente più alto del piede e del fondo sopra di esso; se non funziona, la finestra dello strumento ne spiega il motivo.
 

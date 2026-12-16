@@ -83,7 +83,11 @@ The walls grow inward. The outside stays as it is.
 
 The {{ui:shell.edges}} only matter where the inner walls move apart - at a step in the body or around an opening. The corners of the cavity of a plain box are always sharp, with both settings. For a rounded inside, round the outside edges of the body first (see above), then hollow it: the inside follows with the radius minus the wall thickness. If the rounded inside cannot be built, which can happen with an outline made of very many short straight pieces such as a traced drawing, layerling builds the same hollow body with sharp inner corners instead.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 With the top as the only open side, {{ui:shell.stack}} makes the box stackable the way Gridfinity bins stack: its bottom becomes a foot, narrower by the wall and 0.25 mm per side, that goes into the opening of the box below ({{ui:shell.stackHeight}}, 3 mm to begin with). Above the foot the box widens to its full size at 45 degrees, so it prints standing on its foot without support, and the floor is raised over the foot, which is solid. The top stays as it is, so every lid of the Lid tool fits. With {{ui:lid.stackTop}} in the Lid tool a lid carries such a box in a tray on top; a box without a foot goes into that tray with its whole bottom and the lid's gap all round, where the lid is wider than the box (a cap, a screw or a bayonet lid). {{ui:shell.stackLid}} makes a flat lid with the same foot beside the box: its foot goes into the box and the next box stands in its rim. It needs walls that go straight up and a body clearly taller than the foot and the floor over it; if it does not work, the tool window says why.
 

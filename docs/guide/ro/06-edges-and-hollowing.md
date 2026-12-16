@@ -83,7 +83,11 @@ Pereții cresc spre interior. Exteriorul rămâne așa cum este.
 
 {{ui:shell.edges}} contează doar acolo unde pereții interiori se depărtează unul de altul - la o treaptă în corp sau în jurul unei deschideri. Colțurile cavității unei cutii simple sunt întotdeauna ascuțite, cu ambele setări. Pentru un interior rotunjit, rotunjește mai întâi muchiile exterioare ale corpului (vezi mai sus), apoi scobește-l: interiorul urmează cu raza minus grosimea peretelui. Dacă interiorul rotunjit nu poate fi construit, ceea ce se poate întâmpla la un contur format din foarte multe segmente drepte scurte, cum este un desen vectorizat, layerling construiește același corp scobit cu colțuri interioare ascuțite.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 Când partea de sus este singura latură deschisă, {{ui:shell.stack}} face cutia stivuibilă așa cum se stivuiesc casetele Gridfinity: fundul ei devine o talpă, mai îngustă cu grosimea peretelui și cu 0,25 mm pe latură, care intră în deschiderea cutiei de dedesubt ({{ui:shell.stackHeight}}, la început 3 mm). Deasupra tălpii, cutia se lărgește la dimensiunea completă la 45 de grade, astfel încât se printează în picioare pe talpă fără suport, iar podeaua este ridicată deasupra tălpii, care este plină. Partea de sus rămâne așa cum este, deci orice capac al instrumentului Capac se potrivește. Cu {{ui:lid.stackTop}} în unealta Capac, un capac poartă o astfel de cutie într-o tavă deasupra; o cutie fără picior intră în tavă cu toată baza și jocul capacului de jur împrejur, acolo unde capacul e mai lat decât cutia (capac peste, cu filet sau cu baionetă). {{ui:shell.stackLid}} face alături de cutie un capac plat cu aceeași talpă: talpa lui intră în cutie, iar următoarea cutie stă în marginea lui. Are nevoie de pereți care urcă drept și de un corp clar mai înalt decât talpa și podeaua de deasupra ei; dacă nu merge, fereastra instrumentului spune de ce.
 

@@ -16,6 +16,7 @@ import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { pictureFrameSettingsEqual } from "@/lib/pictureFrame/frameSettings";
 import { resourceSignatureCache } from "@/lib/resourceSignature";
+import { shellOutwardGrowth } from "@/lib/shellLimits";
 import type { EdgeTreatmentHistoryEntry, GroupResizeMode, SketchStroke, WorkplaneShape } from "@/types/layerling";
 
 /** Bauwerte der Wabengitter, die es nur noch in alten Entwuerfen gibt: Die Form wird nicht mehr angeboten (#223), bleibt aber bearbeitbar. */
@@ -490,7 +491,17 @@ export function hollowStretchSincePicture(shape: WorkplaneShape, entry: NonNulla
   const applied = entry.appliedFrame;
   if (!applied) return { x: 1, z: 1, height: 1 };
   // The body's own stretch along its width, height and depth.
-  const own = [shapeWidth(shape) / Math.max(0.001, applied.width), shape.height / Math.max(0.001, applied.height), shapeDepth(shape) / Math.max(0.001, applied.depth)];
+  // With the wall grown outward (Discussion #2753) the walls keep their thickness and only the cavity stretches, so the
+  // walls are taken off both sizes first: a 44 mm box with 2 mm walls pulled to 54 mm had a cavity of 40 and gets one of 50.
+  const growth = entry.feature?.shellOutward ? shellOutwardGrowth(entry.feature) : null;
+  const pose = growth ? eulerRotation(applied.rotationX, applied.rotation, applied.rotationZ) : null;
+  const walls = (axis: number) => {
+    if (!growth || !pose) return 0;
+    const closest = [0, 1, 2].reduce((best, row) => (Math.abs(pose[row][axis]) > Math.abs(pose[best][axis]) + 1e-9 ? row : best), axis);
+    return [growth.x, growth.y, growth.z][closest];
+  };
+  const stretched = (now: number, then: number, wall: number) => (wall > 0 ? Math.max(0.1, now - wall) : now) / Math.max(0.001, then - wall);
+  const own = [stretched(shapeWidth(shape), applied.width, walls(0)), stretched(shape.height, applied.height, walls(1)), stretched(shapeDepth(shape), applied.depth, walls(2))];
   // `before`'s axes in the body's frame: a turn about any axis, tipped over too, not only one about the vertical
   // (Discussion #1150: a teardrop stood up and hollowed grew in its depth when its height was pulled, an oval).
   const before = entry.before;

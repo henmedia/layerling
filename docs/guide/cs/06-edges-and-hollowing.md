@@ -83,7 +83,11 @@ Stěny vznikají směrem dovnitř. Vnější povrch zůstává zachovaný.
 
 Volba {{ui:shell.edges}} se projeví pouze tam, kde se vnitřní stěny rozestupují, například u stupně nebo kolem otvoru. Rohy dutiny jednoduchého kvádru zůstávají v obou režimech ostré. Pro zaoblený vnitřek nejprve zaoblete vnější hrany a poté vytvořte dutinu. Vnitřní poloměr odpovídá vnějšímu poloměru zmenšenému o tloušťku stěny. Pokud takový vnitřek nelze sestavit, například u obrysu z mnoha krátkých úseček, vytvoří Layerling stejnou dutinu s ostrými rohy.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 Když je nahoře jediná otevřená strana, {{ui:shell.stack}} udělá krabici stohovatelnou tak, jak se stohují nádoby Gridfinity: její spodek se stane nožkou, užší o stěnu a 0,25 mm na každou stranu, která zapadne do otvoru krabice pod ní ({{ui:shell.stackHeight}}, zpočátku 3 mm). Nad nožkou se krabice pod úhlem 45 stupňů rozšíří na plnou velikost, takže se tiskne postavená na nožce bez podpor, a dno je zvednuté nad nožku, která je plná. Horní strana zůstane, jak je, takže pasuje každé víko z nástroje Víko. S {{ui:lid.stackTop}} v nástroji Víko nese víko takovou krabici nahoře ve vaničce; krabice bez nožky do ní vejde celým dnem s mezerou víka dokola, tam kde je víko širší než krabice (přesahující, šroubovací nebo bajonetové víko). {{ui:shell.stackLid}} vytvoří vedle krabice ploché víko se stejnou nožkou: jeho nožka zapadne do krabice a další krabice stojí v jeho okraji. Je potřeba svislých stěn a tělesa znatelně vyššího než nožka a dno nad ní; nejde-li to, okno nástroje řekne proč.
 

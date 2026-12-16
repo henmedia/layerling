@@ -83,7 +83,11 @@ A falak befelé nőnek. A külső oldal változatlan marad.
 
 A {{ui:shell.edges}} csak ott számítanak, ahol a belső falak eltávolodnak egymástól – a test egy lépcsőjénél vagy egy nyílás körül. Egy egyszerű doboz üregének sarkai mindkét beállításnál élesek. Lekerekített belsőhöz előbb kerekítsd le a test külső éleit (lásd fent), aztán üregeld ki: a belső a sugár mínusz a falvastagság értékével követi. Ha a lekerekített belső nem építhető fel – ez nagyon sok rövid egyenes darabból álló körvonalnál, például egy körvonallá alakított rajznál előfordulhat –, a layerling ugyanazt az üreges testet éles belső sarkokkal építi meg.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 Ha a teteje az egyetlen nyitott oldal, a {{ui:shell.stack}} úgy teszi egymásra rakhatóvá a dobozt, ahogy a Gridfinity-tárolók rakhatók egymásra: az alja talppá válik, amely a fallal és oldalanként 0,25 mm-rel keskenyebb, és az alatta lévő doboz nyílásába illeszkedik ({{ui:shell.stackHeight}}, kezdetben 3 mm). A talp fölött a doboz 45 fokban szélesedik ki a teljes méretére, így támasz nélkül, a talpán állva nyomtatható, a fenék pedig a tömör talp fölé emelkedik. A teteje változatlan marad, így a Fedél eszköz minden fedele ráillik. A(z) A Fedél eszköz {{ui:lid.stackTop}} beállításával a fedél egy tálcában hordoz egy ilyen dobozt; a talp nélküli doboz teljes aljával, körben a fedél résével kerül a tálcába, ha a fedél szélesebb a doboznál (ráhúzható, csavaros vagy bajonettzáras fedél). {{ui:shell.stackLid}} ugyanilyen talpú lapos fedelet készít a doboz mellé: a talpa a dobozba illeszkedik, a következő doboz pedig a peremébe áll. Egyenesen felfelé futó falak és a talpnál és a fölötte lévő fenéknél határozottan magasabb test kell hozzá; ha nem megy, az eszközablak megmondja, miért.
 

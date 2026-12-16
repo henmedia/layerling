@@ -83,7 +83,11 @@ Väggarna växer inåt. Utsidan förblir densamma.
 
 {{ui:shell.edges}} spelar bara roll där innerväggarna går isär – vid ett trappsteg i kroppen eller runt en öppning. Hörnen inuti hålrummet på en enkel låda blir alltid skarpa med båda valen. För rundad insida avrundar du först kroppens ytterkanter (se ovan) och gröper sedan ur den: insidan följer då med radien minus väggtjockleken. Om den rundade insidan inte kan byggas, vilket kan hända med en kontur av väldigt många korta raka bitar som en spårad teckning, bygger layerling samma ihåliga kropp med skarpa innerhörn i stället.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 När toppen är den enda öppna sidan gör {{ui:shell.stack}} lådan stapelbar på samma sätt som Gridfinity-lådor staplas: dess botten blir en fot, smalare med väggen och 0,25 mm per sida, som går ner i öppningen på lådan under ({{ui:shell.stackHeight}}, till att börja med 3 mm). Ovanför foten vidgas lådan till full storlek i 45 grader, så att den skrivs ut stående på foten utan stöd, och botten lyfts upp över foten, som är massiv. Toppen förblir som den är, så alla lock från verktyget Lock passar. Med {{ui:lid.stackTop}} i Lock-verktyget bär ett lock en sådan låda i en bricka ovanpå; en låda utan fot går ner i brickan med hela botten och lockets spel runt om, där locket är bredare än lådan (ett hatt-, skruv- eller bajonettlock). {{ui:shell.stackLid}} gör ett platt lock med samma fot bredvid lådan: dess fot går ner i lådan och nästa låda står i dess kant. Det krävs väggar som går rakt upp och en kropp som är tydligt högre än foten och botten ovanför den; fungerar det inte säger verktygsfönstret varför.
 

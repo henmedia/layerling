@@ -83,7 +83,11 @@ Stene rastejo navznoter. Zunaj ostane vse, kot je.
 
 {{ui:shell.edges}} štejejo samo tam, kjer se notranje stene razmaknejo: pri stopnici v telesu ali okoli odprtine. Vogali votline preproste škatle so z obema nastavitvama vedno ostri. Za zaobljeno notranjost najprej zaobli zunanje robove telesa (glej zgoraj), nato ga izdolbi: notranjost sledi z radijem, zmanjšanim za debelino stene. Če zaobljene notranjosti ni mogoče zgraditi, kar se lahko zgodi pri obrisu iz zelo veliko kratkih ravnih koščkov, na primer pri izrisani sliki, layerling zgradi isto izdolbeno telo z ostrimi notranjimi vogali.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 Če je zgornja stran edina odprta, {{ui:shell.stack}} naredi škatlo zložljivo na kup tako, kot se zlagajo zabojniki Gridfinity: njeno dno postane noga, ožja za steno in 0,25 mm na stran, ki gre v odprtino spodnje škatle ({{ui:shell.stackHeight}}, na začetku 3 mm). Nad nogo se škatla pod kotom 45 stopinj razširi na polno velikost, zato se tiska stoje na nogi brez podpor, dno pa je dvignjeno nad nogo, ki je polna. Vrh ostane, kakršen je, zato pristaja vsak pokrov orodja Pokrov. Z {{ui:lid.stackTop}} v orodju Pokrov pokrov nosi tako škatlo v pladnju na vrhu; škatla brez noge gre v pladenj s celim dnom in režo pokrova naokoli, kjer je pokrov širši od škatle (povezni, navojni ali bajonetni pokrov). {{ui:shell.stackLid}} naredi poleg škatle raven pokrov z enako nogo: njegova noga gre v škatlo, naslednja škatla pa stoji v njegovem robu. Potrebne so stene, ki gredo naravnost navzgor, in telo, ki je jasno višje od noge in dna nad njo; če ne gre, okno orodja pove zakaj.
 

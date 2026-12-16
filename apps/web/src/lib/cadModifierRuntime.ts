@@ -1,5 +1,6 @@
 import { CONCAVE_FILLET_STRAIGHT_MESSAGE } from "@/lib/cadConcaveFillet";
 import { DIVIDERS_FAILED_MESSAGE, DIVIDERS_NEEDS_TOP_MESSAGE, GRID_FAILED_MESSAGE, GRID_NEEDS_TOP_MESSAGE, GRID_NO_CELL_MESSAGE, GRID_TOO_LOW_MESSAGE } from "@/lib/shellGridLimits";
+import { CANNOT_HOLLOW_OUTWARD_MESSAGE } from "@/lib/shellLimits";
 import { FLOOR_FAILED_MESSAGE, FLOOR_NEEDS_BOTTOM_MESSAGE, FLOOR_TOO_THICK_MESSAGE } from "@/lib/shellFloor";
 import { SHELF_FAILED_MESSAGE, SHELF_HEIGHT_MESSAGE, SHELF_NEEDS_TOP_MESSAGE, SHELF_NOT_STRAIGHT_MESSAGE } from "@/lib/shellShelfMessages";
 import { STACK_FAILED_MESSAGE, STACK_NEEDS_TOP_MESSAGE, STACK_NOT_STRAIGHT_MESSAGE, STACK_TOO_LOW_MESSAGE, STACK_WALL_THIN_MESSAGE } from "@/lib/shellStackMessages";
@@ -456,6 +457,7 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   if (rawError.includes(SHELF_HEIGHT_MESSAGE)) return t("shell.errorShelfHeight");
   if (rawError.includes(SHELF_NOT_STRAIGHT_MESSAGE)) return t("shell.errorShelfNotStraight");
   if (rawError.includes(SHELF_FAILED_MESSAGE)) return t("shell.errorShelfFailed");
+  if (rawError.includes(CANNOT_HOLLOW_OUTWARD_MESSAGE)) return t("shell.errorOutward");
   if (rawError.includes(FLOOR_NEEDS_BOTTOM_MESSAGE)) return t("shell.errorFloorNeedsBottom");
   if (rawError.includes(FLOOR_TOO_THICK_MESSAGE)) return t("shell.errorFloorTooThick");
   if (rawError.includes(FLOOR_FAILED_MESSAGE)) return t("shell.errorFloorFailed");

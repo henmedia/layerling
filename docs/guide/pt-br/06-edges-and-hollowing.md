@@ -83,7 +83,11 @@ As paredes crescem para dentro. O lado de fora fica como está.
 
 As {{ui:shell.edges}} só importam onde as paredes internas se afastam - em um degrau no corpo ou em volta de uma abertura. Os cantos da cavidade de uma caixa simples ficam sempre vivos, com qualquer uma das duas opções. Para um interior arredondado, arredonde antes as arestas externas do corpo (veja acima) e depois vaze: o interior acompanha com o raio menos a espessura da parede. Se o interior arredondado não puder ser construído, o que pode acontecer com um contorno formado por muitíssimos trechos retos curtos como um desenho vetorizado, o layerling constrói o mesmo corpo vazado com cantos internos vivos em vez disso.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 Com apenas o topo aberto, {{ui:shell.stack}} torna a caixa empilhável do jeito que os bins Gridfinity se empilham: o fundo dela vira um pé, mais estreito pela parede e 0,25 mm de cada lado, que entra na abertura da caixa de baixo ({{ui:shell.stackHeight}}, 3 mm no início). Acima do pé, a caixa se alarga até o tamanho total a 45 graus, para imprimir apoiada no pé sem suporte, e o fundo fica elevado sobre o pé, que é maciço. O topo fica como está, então toda tampa da ferramenta Tampa serve. Com {{ui:lid.stackTop}} na ferramenta Tampa, uma tampa leva uma caixa assim numa bandeja em cima; uma caixa sem pé entra nessa bandeja com toda a base e a folga da tampa em volta, quando a tampa é mais larga que a caixa (sobreposta, de rosca ou de baioneta). {{ui:shell.stackLid}} cria uma tampa plana com o mesmo pé ao lado da caixa: o pé dela entra na caixa e a próxima caixa assenta na borda dela. Ela precisa de paredes que subam retas e de um corpo claramente mais alto que o pé e o fundo acima dele; se não funcionar, a janela da ferramenta diz o motivo.
 
