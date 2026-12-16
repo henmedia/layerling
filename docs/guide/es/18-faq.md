@@ -96,7 +96,7 @@ Más información: [Instalar como aplicación](chapter:offline-and-install#insta
 
 ### ¿Funciona layerling sin internet?
 
-Sí, después de la primera visita arranca sin red, mejor si está instalado como aplicación. Solo hay una cosa que se carga cuando se necesita por primera vez: el núcleo CAD para la primera exportación STEP, unos 22 MB.
+Sí, después de la primera visita arranca sin red, mejor si está instalado como aplicación: en cuanto se guarda en segundo plano la copia sin conexión, el núcleo CAD también queda guardado en tu ordenador. Solo se descargan cuando hacen falta los juegos de caracteres japoneses y chinos y las imágenes de la guía.
 
 Más información: [Instalar como aplicación](chapter:offline-and-install#instalar-como-aplicacion)
 
@@ -318,7 +318,7 @@ Más información: [Cambiar el tamaño de un grupo: mantener orificios y piezas 
 
 ### ¿Por qué mi cilindro sigue redondo cuando tiro de un lado?
 
-Un cilindro tiene un solo diámetro, así que cada tirador cambia los dos lados a la vez, esté {{ui:inspector.keepProportions}} activado o no. Para un óvalo, selecciona el cilindro y haz clic en {{ui:inspector.makeEllipse}} en sus propiedades: se convierte en una {{ui:shape.ellipse}}, el mismo cuerpo, cuyo largo y ancho ajustas luego por separado. Un cilindro con chaflán, redondeo o pared, o uno girado o agrupado, no se puede cambiar así; para esos usa la {{ui:shape.ellipse}} desde el principio.
+Un cilindro tiene un solo diámetro, así que cada tirador cambia los dos lados a la vez, esté {{ui:inspector.keepProportions}} activado o no. Para un óvalo, selecciona el cilindro y haz clic en {{ui:inspector.makeEllipse}} en sus propiedades: se convierte en una {{ui:shape.ellipse}}, el mismo cuerpo, cuyo largo y ancho ajustas luego por separado. Un cilindro con chaflán, redondeo o pared, uno envuelto, en porción o agrupado, o uno ya convertido en malla, no se puede cambiar así; para esos usa la {{ui:shape.ellipse}} desde el principio.
 
 Más información: [Los ajustes de la forma](chapter:shapes#los-ajustes-de-la-forma)
 

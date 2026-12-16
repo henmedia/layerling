@@ -96,7 +96,7 @@ Per saperne di più: [Installare come app](chapter:offline-and-install#installar
 
 ### layerling funziona senza internet?
 
-Sì, dopo la prima visita si avvia senza rete, meglio se installato come app. Una sola cosa viene caricata solo quando serve per la prima volta: il kernel CAD per la prima esportazione STEP, circa 22 MB.
+Sì, dopo la prima visita si avvia senza rete, meglio se installato come app: una volta salvata in background la copia offline, anche il kernel CAD resta sul tuo computer. Solo i set di caratteri giapponesi e cinesi e le immagini della guida vengono scaricati su richiesta.
 
 Per saperne di più: [Installare come app](chapter:offline-and-install#installare-come-app)
 
@@ -318,7 +318,7 @@ Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](
 
 ### Perché il mio cilindro resta rotondo quando tiro un lato?
 
-Un cilindro ha un solo diametro, quindi ogni maniglia cambia entrambi i lati insieme, che {{ui:inspector.keepProportions}} sia attivo o no. Per un ovale seleziona il cilindro e fai clic su {{ui:inspector.makeEllipse}} nelle sue proprietà: diventa un'{{ui:shape.ellipse}}, lo stesso corpo, di cui poi imposti lunghezza e larghezza separatamente. Un cilindro con smusso, raccordo o parete, oppure ruotato o raggruppato, non si può cambiare così; in quel caso prendi subito l'{{ui:shape.ellipse}}.
+Un cilindro ha un solo diametro, quindi ogni maniglia cambia entrambi i lati insieme, che {{ui:inspector.keepProportions}} sia attivo o no. Per un ovale seleziona il cilindro e fai clic su {{ui:inspector.makeEllipse}} nelle sue proprietà: diventa un'{{ui:shape.ellipse}}, lo stesso corpo, di cui poi imposti lunghezza e larghezza separatamente. Un cilindro con smusso, raccordo o parete, uno avvolto, tagliato a fetta o raggruppato, oppure uno già trasformato in mesh, non si può cambiare così; in quel caso prendi subito l'{{ui:shape.ellipse}}.
 
 Per saperne di più: [Le impostazioni della forma](chapter:shapes#le-impostazioni-della-forma)
 

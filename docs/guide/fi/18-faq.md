@@ -96,7 +96,7 @@ Lisätietoja: [Asentaminen sovellukseksi](chapter:offline-and-install#installing
 
 ### Toimiiko layerling ilman internetiä?
 
-Kyllä, ensimmäisen käynnin jälkeen se käynnistyy ilman verkkoyhteyttä, ja se toimii parhaiten sovelluksena asennettuna. Yksi osa ladataan vasta ensimmäisen tarpeen yhteydessä: ensimmäistä STEP-vientiä varten tarvittava CAD-ydin, kooltaan noin 22 MB.
+Kyllä, ensimmäisen käynnin jälkeen se käynnistyy ilman verkkoyhteyttä, ja se toimii parhaiten sovelluksena asennettuna – kun offline-kopio on tallennettu taustalla, myös CAD-ydin pysyy tietokoneella. Vain japanin- ja kiinankieliset merkistöt sekä oppaan kuvat haetaan vasta tarvittaessa.
 
 Lisätietoja: [Asentaminen sovellukseksi](chapter:offline-and-install#installing-as-an-app)
 
@@ -318,7 +318,7 @@ Lisätietoja: [Ryhmän koon muuttaminen: reikien ja pienten osien säilyttämine
 
 ### Miksi sylinterini pysyy pyöreänä, kun vedän yhdestä reunasta?
 
-Sylinterillä on yksi halkaisija, joten jokainen kahva muuttaa molempia puolia yhdessä riippumatta siitä, onko valinta {{ui:inspector.keepProportions}} päällä vai pois. Jos haluat soikion, valitse sylinteri ja napsauta sen ominaisuuksissa painiketta {{ui:inspector.makeEllipse}}: siitä tulee muoto {{ui:shape.ellipse}}, sama kappale, jonka pituuden ja leveyden voit asettaa erikseen. Jos sylinterissä on viiste, pyöristys tai seinämä tai jos se on käännetty tai ryhmitetty, sitä ei voi muuttaa näin; käytä sellaisissa tapauksissa muotoa {{ui:shape.ellipse}} alusta alkaen.
+Sylinterillä on yksi halkaisija, joten jokainen kahva muuttaa molempia puolia yhdessä riippumatta siitä, onko valinta {{ui:inspector.keepProportions}} päällä vai pois. Jos haluat soikion, valitse sylinteri ja napsauta sen ominaisuuksissa painiketta {{ui:inspector.makeEllipse}}: siitä tulee muoto {{ui:shape.ellipse}}, sama kappale, jonka pituuden ja leveyden voit asettaa erikseen. Jos sylinterissä on viiste, pyöristys tai seinämä, jos se on ympärille kierretty, palaksi leikattu tai ryhmitetty tai jos se on jo muutettu verkoksi, sitä ei voi muuttaa näin; käytä sellaisissa tapauksissa muotoa {{ui:shape.ellipse}} alusta alkaen.
 
 Lisätietoja: [Muodon asetukset](chapter:shapes#the-shape-s-settings)
 

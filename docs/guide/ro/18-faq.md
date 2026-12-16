@@ -96,7 +96,7 @@ Mai mult: [Instalarea ca aplicație](chapter:offline-and-install#installing-as-a
 
 ### Funcționează layerling fără internet?
 
-Da, după prima vizită pornește fără rețea, cel mai bine instalat ca aplicație. Un singur lucru se încarcă abia când este nevoie de el prima dată: nucleul CAD, pentru prima exportare STEP, cam 22 MB.
+Da, după prima vizită pornește fără rețea, cel mai bine instalat ca aplicație — odată ce copia offline a fost salvată în fundal, și nucleul CAD rămâne pe computerul tău. Doar seturile de caractere japoneze și chinezești și imaginile ghidului se descarcă la nevoie.
 
 Mai mult: [Instalarea ca aplicație](chapter:offline-and-install#installing-as-an-app)
 
@@ -318,7 +318,7 @@ Mai mult: [Redimensionarea unui grup: păstrarea găurilor și a pieselor mici](
 
 ### De ce cilindrul meu rămâne rotund când trag de o latură?
 
-Un cilindru are un singur diametru, deci orice mâner schimbă ambele laturi odată, indiferent dacă {{ui:inspector.keepProportions}} este activat sau nu. Pentru un oval, selectează cilindrul și fă clic pe {{ui:inspector.makeEllipse}} în proprietățile lui: devine o {{ui:shape.ellipse}}, același corp, a cărui lungime și lățime le stabilești apoi separat. Un cilindru cu teșitură, rotunjire sau perete, ori unul rotit sau grupat, nu poate fi schimbat astfel; pentru acestea ia {{ui:shape.ellipse}} de la început.
+Un cilindru are un singur diametru, deci orice mâner schimbă ambele laturi odată, indiferent dacă {{ui:inspector.keepProportions}} este activat sau nu. Pentru un oval, selectează cilindrul și fă clic pe {{ui:inspector.makeEllipse}} în proprietățile lui: devine o {{ui:shape.ellipse}}, același corp, a cărui lungime și lățime le stabilești apoi separat. Un cilindru cu teșitură, rotunjire sau perete, unul înfășurat, tăiat în felie sau grupat, ori unul transformat deja într-o plasă, nu poate fi schimbat astfel; pentru acestea ia {{ui:shape.ellipse}} de la început.
 
 Mai mult: [Setările formei](chapter:shapes#the-shape-s-settings)
 

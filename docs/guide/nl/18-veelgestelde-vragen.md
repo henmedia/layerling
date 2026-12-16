@@ -96,7 +96,7 @@ Meer: [Installeren als app](chapter:offline-en-installeren#installeren-als-app) 
 
 ### Werkt layerling zonder internet?
 
-Ja, na het eerste bezoek start het zonder netwerk, het best als geïnstalleerde app. Eén ding wordt pas geladen als het voor het eerst nodig is: de CAD-kernel voor de eerste STEP-export, ongeveer 22 MB.
+Ja, na het eerste bezoek start het zonder netwerk, het best als geïnstalleerde app – zodra de offline kopie op de achtergrond is opgeslagen, staat ook de CAD-kernel op je computer. Alleen de Japanse en Chinese tekensets en de afbeeldingen van de handleiding worden pas bij gebruik opgehaald.
 
 Meer: [Installeren als app](chapter:offline-en-installeren#installeren-als-app)
 
@@ -318,7 +318,7 @@ Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](ch
 
 ### Waarom blijft mijn cilinder rond als ik aan één kant trek?
 
-Een cilinder heeft één diameter, dus elke greep verandert beide zijden tegelijk, of {{ui:inspector.keepProportions}} nu aan staat of niet. Voor een ovaal selecteer je de cilinder en klik je in de eigenschappen op {{ui:inspector.makeEllipse}}: hij wordt een {{ui:shape.ellipse}}, hetzelfde lichaam, waarvan je lengte en breedte daarna los instelt. Een cilinder met een afschuining, afronding of wand, of een gedraaide of gegroepeerde, kan zo niet worden omgezet; neem daarvoor meteen de {{ui:shape.ellipse}}.
+Een cilinder heeft één diameter, dus elke greep verandert beide zijden tegelijk, of {{ui:inspector.keepProportions}} nu aan staat of niet. Voor een ovaal selecteer je de cilinder en klik je in de eigenschappen op {{ui:inspector.makeEllipse}}: hij wordt een {{ui:shape.ellipse}}, hetzelfde lichaam, waarvan je lengte en breedte daarna los instelt. Een cilinder met een afschuining, afronding of wand, een omwikkelde, teruggesneden of gegroepeerde, of een die al een mesh is geworden, kan zo niet worden omgezet; neem daarvoor meteen de {{ui:shape.ellipse}}.
 
 Meer: [De instellingen van de vorm](chapter:vormen#de-instellingen-van-de-vorm)
 

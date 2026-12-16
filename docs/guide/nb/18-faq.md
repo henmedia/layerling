@@ -96,7 +96,7 @@ Mer: [Installere som app](chapter:offline-and-install#installing-as-an-app) og [
 
 ### Fungerer layerling uten internett?
 
-Ja, etter det første besøket starter det uten nettverk, helst installert som en app. Én ting lastes bare inn første gang den trengs: CAD-kjernen for den første STEP-eksporten, omtrent 22 MB.
+Ja, etter det første besøket starter det uten nettverk, helst installert som en app – så snart frakoblet-kopien er lagret i bakgrunnen, ligger også CAD-kjernen på datamaskinen din. Bare de japanske og kinesiske tegnsettene og bildene i veiledningen hentes ved behov.
 
 Mer: [Installere som app](chapter:offline-and-install#installing-as-an-app)
 
@@ -318,7 +318,7 @@ Mer: [Endre størrelse på en gruppe: beholde hull og små deler](chapter:solids
 
 ### Hvorfor forblir sylinderen min rund når jeg drar i én side?
 
-En sylinder har én diameter, så hvert håndtak endrer begge sider samtidig, enten {{ui:inspector.keepProportions}} er på eller av. For å få en oval velger du sylinderen og klikker på {{ui:inspector.makeEllipse}} i egenskapene: den blir formen {{ui:shape.ellipse}}, det samme legemet, der du så stiller inn lengde og bredde hver for seg. En sylinder med fas, avrunding eller vegg, eller én som er dreid eller gruppert, kan ikke gjøres om på denne måten; velg {{ui:shape.ellipse}} fra starten av for dem.
+En sylinder har én diameter, så hvert håndtak endrer begge sider samtidig, enten {{ui:inspector.keepProportions}} er på eller av. For å få en oval velger du sylinderen og klikker på {{ui:inspector.makeEllipse}} i egenskapene: den blir formen {{ui:shape.ellipse}}, det samme legemet, der du så stiller inn lengde og bredde hver for seg. En sylinder med fas, avrunding eller vegg, én som er viklet, skåret til et stykke eller gruppert, eller én som allerede er gjort om til et nett, kan ikke gjøres om på denne måten; velg {{ui:shape.ellipse}} fra starten av for dem.
 
 Mer: [Innstillingene til formen](chapter:shapes#the-shape-s-settings)
 

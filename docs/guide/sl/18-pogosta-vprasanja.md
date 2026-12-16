@@ -96,7 +96,7 @@ Več: [Namestitev kot aplikacije](chapter:offline-in-namestitev#namestitev-kot-a
 
 ### Ali layerling deluje brez interneta?
 
-Da, po prvem obisku se zažene brez omrežja, najbolje nameščen kot aplikacija. Ena stvar se naloži šele, ko je prvič potrebna: jedro CAD za prvi izvoz STEP, približno 22 MB.
+Da, po prvem obisku se zažene brez omrežja, najbolje nameščen kot aplikacija — ko je kopija brez povezave shranjena v ozadju, je na računalniku tudi jedro CAD. Šele ob potrebi se prenesejo le japonski in kitajski nabori znakov ter slike priročnika.
 
 Več: [Namestitev kot aplikacije](chapter:offline-in-namestitev#namestitev-kot-aplikacije)
 
@@ -318,7 +318,7 @@ Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:t
 
 ### Zakaj moj valj ostane okrogel, ko vlečem eno stran?
 
-Valj ima en sam premer, zato vsaka ročica spremeni obe strani hkrati, ne glede na to, ali je {{ui:inspector.keepProportions}} vklopljeno. Za oval izberi valj in v njegovih lastnostih klikni {{ui:inspector.makeEllipse}}: postane {{ui:shape.ellipse}}, isto telo, ki mu nato dolžino in širino nastaviš posebej. Valja s posnetjem, zaokrožitvijo ali steno ali zasukanega ali združenega v skupino ni mogoče tako spremeniti; zanje že na začetku vzemi {{ui:shape.ellipse}}.
+Valj ima en sam premer, zato vsaka ročica spremeni obe strani hkrati, ne glede na to, ali je {{ui:inspector.keepProportions}} vklopljeno. Za oval izberi valj in v njegovih lastnostih klikni {{ui:inspector.makeEllipse}}: postane {{ui:shape.ellipse}}, isto telo, ki mu nato dolžino in širino nastaviš posebej. Valja s posnetjem, zaokrožitvijo ali steno, ovitega, prirezanega ali združenega v skupino ter takega, ki je že spremenjen v mrežo, ni mogoče tako spremeniti; zanje že na začetku vzemi {{ui:shape.ellipse}}.
 
 Več: [Nastavitve oblike](chapter:oblike#nastavitve-oblike)
 

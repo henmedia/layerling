@@ -96,7 +96,7 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 ### layerling 没有网络能用吗？
 
-能。首次访问之后，没有网络也能启动，最好安装为应用。只有一样东西要到第一次需要时才加载：首次导出 STEP 时用到的 CAD 内核，约 22 MB。
+能。首次访问之后，没有网络也能启动，最好安装为应用——离线副本在后台保存完毕后，CAD 内核也会保留在你的电脑上。只有日文和中文字符集以及指南中的图片会按需获取。
 
 更多：[安装为应用](chapter:offline-and-install#installing-as-an-app)
 
@@ -318,7 +318,7 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 ### 为什么拉一侧时圆柱仍然是圆的？
 
-圆柱只有一个直径，所以每个手柄都会同时改变两侧，无论 {{ui:inspector.keepProportions}} 是否开启。要得到椭圆，选中圆柱，在它的属性中点击 {{ui:inspector.makeEllipse}}：它会变成 {{ui:shape.ellipse}}，仍是同一个实体，之后可以分别设置长度和宽度。带倒角、圆角或壁厚的圆柱，以及旋转过或已分组的圆柱，不能这样转换；这些情况请一开始就使用 {{ui:shape.ellipse}}。
+圆柱只有一个直径，所以每个手柄都会同时改变两侧，无论 {{ui:inspector.keepProportions}} 是否开启。要得到椭圆，选中圆柱，在它的属性中点击 {{ui:inspector.makeEllipse}}：它会变成 {{ui:shape.ellipse}}，仍是同一个实体，之后可以分别设置长度和宽度。带倒角、圆角或壁厚的圆柱，经过包裹、切块或分组的圆柱，以及已经转为网格的圆柱，不能这样转换；这些情况请一开始就使用 {{ui:shape.ellipse}}。
 
 更多：[形状的设置](chapter:shapes#the-shape-s-settings)
 

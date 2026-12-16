@@ -96,7 +96,7 @@ Ayrıntılar: [Uygulama olarak yükleme](chapter:offline-and-install#installing-
 
 ### layerling internet olmadan çalışır mı?
 
-Evet, ilk ziyaretten sonra ağ olmadan başlar; en iyisi uygulama olarak yüklemektir. Yalnızca bir şey ilk kez gerektiğinde yüklenir: ilk STEP dışa aktarımı için yaklaşık 22 MB boyutundaki CAD çekirdeği.
+Evet, ilk ziyaretten sonra ağ olmadan başlar; en iyisi uygulama olarak yüklemektir — çevrimdışı kopya arka planda saklandıktan sonra CAD çekirdeği de bilgisayarınızda tutulur. Yalnızca Japonca ve Çince karakter kümeleri ile kılavuzun görselleri gerektiğinde indirilir.
 
 Ayrıntılar: [Uygulama olarak yükleme](chapter:offline-and-install#installing-as-an-app)
 
@@ -318,7 +318,7 @@ Daha fazla bilgi: [Grubu yeniden boyutlandırma: delikleri ve küçük parçalar
 
 ### Bir kenarını çektiğimde silindirim neden yuvarlak kalıyor?
 
-Bir silindirin tek bir çapı vardır; bu nedenle {{ui:inspector.keepProportions}} açık veya kapalı olsun, her tutamaç iki tarafı birlikte değiştirir. Oval bir şekil için silindiri seçin ve özelliklerinde {{ui:inspector.makeEllipse}} düğmesine tıklayın: aynı gövde olan bir {{ui:shape.ellipse}} şekline dönüşür ve uzunluğu ile genişliğini tek tek ayarlayabilirsiniz. Pahlı, yuvarlatmalı veya duvarlı ya da döndürülmüş veya gruplanmış bir silindir bu şekilde değiştirilemez; bunlar için baştan {{ui:shape.ellipse}} kullanın.
+Bir silindirin tek bir çapı vardır; bu nedenle {{ui:inspector.keepProportions}} açık veya kapalı olsun, her tutamaç iki tarafı birlikte değiştirir. Oval bir şekil için silindiri seçin ve özelliklerinde {{ui:inspector.makeEllipse}} düğmesine tıklayın: aynı gövde olan bir {{ui:shape.ellipse}} şekline dönüşür ve uzunluğu ile genişliğini tek tek ayarlayabilirsiniz. Pahlı, yuvarlatmalı veya duvarlı, sarılmış, dilimlenmiş ya da gruplanmış bir silindir veya zaten bir ağa dönüştürülmüş bir silindir bu şekilde değiştirilemez; bunlar için baştan {{ui:shape.ellipse}} kullanın.
 
 Daha fazla bilgi: [Şeklin ayarları](chapter:shapes#the-shape-s-settings)
 

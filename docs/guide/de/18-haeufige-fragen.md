@@ -96,7 +96,7 @@ Mehr dazu: [Als App installieren](chapter:offline-und-installieren#als-app-insta
 
 ### Läuft layerling ohne Internet?
 
-Ja, nach dem ersten Besuch startet es ohne Netz, am besten als App installiert. Eines wird erst geladen, wenn es zum ersten Mal gebraucht wird: der CAD-Kern für den ersten STEP-Export, rund 22 MB.
+Ja, nach dem ersten Besuch startet es ohne Netz, am besten als App installiert – sobald die Offline-Kopie im Hintergrund gespeichert ist, liegt auch der CAD-Kern auf dem Rechner. Erst bei Bedarf geholt werden nur die japanischen und chinesischen Zeichensätze und die Bilder der Anleitung.
 
 Mehr dazu: [Als App installieren](chapter:offline-und-installieren#als-app-installieren)
 
@@ -318,7 +318,7 @@ Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:koe
 
 ### Warum bleibt mein Zylinder rund, wenn ich an einer Seite ziehe?
 
-Ein Zylinder hat nur einen Durchmesser, darum ändert jeder Griff beide Seiten zugleich, ob {{ui:inspector.keepProportions}} an ist oder nicht. Für ein Oval wähle den Zylinder und klicke in seinen Eigenschaften auf {{ui:inspector.makeEllipse}}: Er wird zur {{ui:shape.ellipse}}, derselbe Körper, deren Länge und Breite du dann einzeln einstellst. Ein Zylinder mit Fase, Verrundung oder Wand oder ein gedrehter oder gruppierter lässt sich so nicht umwandeln; nimm dafür gleich die {{ui:shape.ellipse}}.
+Ein Zylinder hat nur einen Durchmesser, darum ändert jeder Griff beide Seiten zugleich, ob {{ui:inspector.keepProportions}} an ist oder nicht. Für ein Oval wähle den Zylinder und klicke in seinen Eigenschaften auf {{ui:inspector.makeEllipse}}: Er wird zur {{ui:shape.ellipse}}, derselbe Körper, deren Länge und Breite du dann einzeln einstellst. Ein Zylinder mit Fase, Verrundung oder Wand, ein gewickelter, angeschnittener oder gruppierter oder einer, der schon zu einem Netz geworden ist, lässt sich so nicht umwandeln; nimm dafür gleich die {{ui:shape.ellipse}}.
 
 Mehr dazu: [Die Einstellungen der Form](chapter:formen#die-einstellungen-der-form)
 

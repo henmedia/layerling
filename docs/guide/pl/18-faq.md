@@ -96,7 +96,7 @@ Więcej: [Instalacja jako aplikacja](chapter:offline-and-install#instalacja-jako
 
 ### Czy layerling działa bez internetu?
 
-Tak, po pierwszej wizycie uruchamia się bez sieci, najlepiej zainstalowany jako aplikacja. Jedna rzecz jest wczytywana dopiero wtedy, gdy jest po raz pierwszy potrzebna: jądro CAD do pierwszego eksportu STEP, około 22 MB.
+Tak, po pierwszej wizycie uruchamia się bez sieci, najlepiej zainstalowany jako aplikacja — gdy kopia offline zapisze się w tle, na komputerze jest też jądro CAD. Dopiero w razie potrzeby pobierane są wyłącznie zestawy znaków japońskich i chińskich oraz ilustracje podręcznika.
 
 Więcej: [Instalacja jako aplikacja](chapter:offline-and-install#instalacja-jako-aplikacja)
 
@@ -318,7 +318,7 @@ Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solid
 
 ### Dlaczego mój walec zostaje okrągły, gdy ciągnę za jeden bok?
 
-Walec ma jedną średnicę, więc każdy uchwyt zmienia oba boki naraz, niezależnie od tego, czy {{ui:inspector.keepProportions}} jest włączone. Aby uzyskać owal, zaznacz walec i kliknij {{ui:inspector.makeEllipse}} w jego właściwościach: staje się {{ui:shape.ellipse}}, tą samą bryłą, której długość i szerokość ustawiasz potem osobno. Walca z fazą, zaokrągleniem lub ścianką ani obróconego czy zgrupowanego nie da się tak zmienić; w takim przypadku od razu użyj {{ui:shape.ellipse}}.
+Walec ma jedną średnicę, więc każdy uchwyt zmienia oba boki naraz, niezależnie od tego, czy {{ui:inspector.keepProportions}} jest włączone. Aby uzyskać owal, zaznacz walec i kliknij {{ui:inspector.makeEllipse}} w jego właściwościach: staje się {{ui:shape.ellipse}}, tą samą bryłą, której długość i szerokość ustawiasz potem osobno. Walca z fazą, zaokrągleniem lub ścianką, owiniętego, przyciętego lub zgrupowanego, a także zamienionego już w siatkę, nie da się tak zmienić; w takim przypadku od razu użyj {{ui:shape.ellipse}}.
 
 Więcej: [Ustawienia kształtu](chapter:shapes#ustawienia-ksztaltu)
 

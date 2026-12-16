@@ -96,7 +96,7 @@ Mere: [Installér som app](chapter:offline-and-install#installer-som-app) og [K�
 
 ### Virker layerling uden internet?
 
-Ja, efter det første besøg starter det uden netværk, bedst installeret som app. Én ting hentes først, når der er brug for den første gang: CAD-kernen til den første STEP-eksport, omkring 22 MB.
+Ja, efter det første besøg starter det uden netværk, bedst installeret som app – når offline-kopien er gemt i baggrunden, er CAD-kernen også gemt på din computer. Kun de japanske og kinesiske tegnsæt og vejledningens billeder hentes efter behov.
 
 Mere: [Installér som app](chapter:offline-and-install#installer-som-app)
 
@@ -318,7 +318,7 @@ Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:sol
 
 ### Hvorfor forbliver min cylinder rund, når jeg trækker i én side?
 
-En cylinder har kun én diameter, så hvert håndtag ændrer begge sider på én gang, uanset om {{ui:inspector.keepProportions}} er slået til. Vil du have en oval, så vælg cylinderen og klik på {{ui:inspector.makeEllipse}} i dens egenskaber: den bliver til en {{ui:shape.ellipse}}, det samme legeme, hvis længde og bredde du derefter indstiller hver for sig. En cylinder med affasning, runding eller væg, eller en drejet eller grupperet cylinder, kan ikke ændres sådan; brug {{ui:shape.ellipse}} fra starten i de tilfælde.
+En cylinder har kun én diameter, så hvert håndtag ændrer begge sider på én gang, uanset om {{ui:inspector.keepProportions}} er slået til. Vil du have en oval, så vælg cylinderen og klik på {{ui:inspector.makeEllipse}} i dens egenskaber: den bliver til en {{ui:shape.ellipse}}, det samme legeme, hvis længde og bredde du derefter indstiller hver for sig. En cylinder med affasning, runding eller væg, en viklet, opskåret eller grupperet cylinder, eller en der allerede er gjort til et mesh, kan ikke ændres sådan; brug {{ui:shape.ellipse}} fra starten i de tilfælde.
 
 Mere: [Formens indstillinger](chapter:shapes#formens-indstillinger)
 

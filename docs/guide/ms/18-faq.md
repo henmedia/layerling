@@ -96,7 +96,7 @@ Lagi: [Memasang sebagai aplikasi](chapter:offline-and-install#installing-as-an-a
 
 ### Adakah layerling berfungsi tanpa internet?
 
-Ya, selepas lawatan pertama ia boleh dimulakan tanpa rangkaian, dan paling baik dipasang sebagai aplikasi. Satu sahaja perkara yang dimuatkan hanya apabila ia diperlukan buat kali pertama: kernel CAD untuk eksport STEP pertama, sekitar 22 MB.
+Ya, selepas lawatan pertama ia boleh dimulakan tanpa rangkaian, dan paling baik dipasang sebagai aplikasi — sebaik sahaja salinan luar talian disimpan di latar belakang, kernel CAD turut disimpan pada komputer anda. Hanya set aksara Jepun dan Cina serta gambar panduan diambil apabila diperlukan.
 
 Lagi: [Memasang sebagai aplikasi](chapter:offline-and-install#installing-as-an-app)
 
@@ -318,7 +318,7 @@ Lagi: [Mengubah saiz kumpulan: mengekalkan lubang dan bahagian kecil](chapter:so
 
 ### Mengapa silinder saya kekal bulat apabila saya menarik satu sisi?
 
-Silinder mempunyai satu diameter, jadi setiap pemegang mengubah kedua-dua sisi bersama-sama, sama ada {{ui:inspector.keepProportions}} dihidupkan atau dimatikan. Untuk bentuk bujur, pilih silinder dan klik {{ui:inspector.makeEllipse}} dalam sifatnya: ia menjadi {{ui:shape.ellipse}}, badan yang sama, yang panjang dan lebarnya kemudian boleh anda tetapkan satu demi satu. Silinder yang mempunyai chamfer, fillet atau dinding, atau yang telah diputar atau dikumpulkan, tidak boleh diubah dengan cara ini; gunakan {{ui:shape.ellipse}} dari awal untuk keadaan tersebut.
+Silinder mempunyai satu diameter, jadi setiap pemegang mengubah kedua-dua sisi bersama-sama, sama ada {{ui:inspector.keepProportions}} dihidupkan atau dimatikan. Untuk bentuk bujur, pilih silinder dan klik {{ui:inspector.makeEllipse}} dalam sifatnya: ia menjadi {{ui:shape.ellipse}}, badan yang sama, yang panjang dan lebarnya kemudian boleh anda tetapkan satu demi satu. Silinder yang mempunyai chamfer, fillet atau dinding, yang dibalut, dihiris atau dikumpulkan, atau yang telah ditukar menjadi jejaring, tidak boleh diubah dengan cara ini; gunakan {{ui:shape.ellipse}} dari awal untuk keadaan tersebut.
 
 Lagi: [Tetapan bentuk](chapter:shapes#the-shape-s-settings)
 

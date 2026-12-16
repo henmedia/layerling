@@ -96,7 +96,7 @@ Bővebben: [Telepítés alkalmazásként](chapter:offline-and-install#telepites-
 
 ### Működik a layerling internet nélkül?
 
-Igen, az első látogatás után hálózat nélkül is elindul, legjobb alkalmazásként telepítve. Egy dolog csak akkor töltődik be, amikor először szükség van rá: a CAD-mag az első STEP-exporthoz, körülbelül 22 MB.
+Igen, az első látogatás után hálózat nélkül is elindul, legjobb alkalmazásként telepítve – amint az offline másolat a háttérben eltárolódott, a CAD-mag is a gépeden marad. Csak a japán és kínai karakterkészletek, valamint az útmutató képei töltődnek le szükség esetén.
 
 Bővebben: [Telepítés alkalmazásként](chapter:offline-and-install#telepites-alkalmazaskent)
 
@@ -318,7 +318,7 @@ Bővebben: [Csoport átméretezése: a lyukak és kis részek megmaradnak](chapt
 
 ### Miért marad kerek a hengerem, ha az egyik oldalát húzom?
 
-A hengernek egyetlen átmérője van, ezért minden fogantyú egyszerre változtatja mindkét oldalt, akár be van kapcsolva a(z) {{ui:inspector.keepProportions}}, akár nem. Oválishoz jelöld ki a hengert, és a tulajdonságai között kattints a(z) {{ui:inspector.makeEllipse}} gombra: {{ui:shape.ellipse}} lesz belőle, ugyanaz a test, amelynek hosszát és szélességét ezután külön állítod be. Letöréssel, lekerekítéssel vagy fallal ellátott, illetve elforgatott vagy csoportosított henger így nem alakítható át; ezekhez eleve a(z) {{ui:shape.ellipse}} alakzatot használd.
+A hengernek egyetlen átmérője van, ezért minden fogantyú egyszerre változtatja mindkét oldalt, akár be van kapcsolva a(z) {{ui:inspector.keepProportions}}, akár nem. Oválishoz jelöld ki a hengert, és a tulajdonságai között kattints a(z) {{ui:inspector.makeEllipse}} gombra: {{ui:shape.ellipse}} lesz belőle, ugyanaz a test, amelynek hosszát és szélességét ezután külön állítod be. Letöréssel, lekerekítéssel vagy fallal ellátott, rátekert, szeletelt vagy csoportosított, illetve már hálóvá alakított henger így nem alakítható át; ezekhez eleve a(z) {{ui:shape.ellipse}} alakzatot használd.
 
 Bővebben: [Az alakzat beállításai](chapter:shapes#az-alakzat-beallitasai)
 

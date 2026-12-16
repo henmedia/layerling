@@ -96,7 +96,7 @@ Pour en savoir plus : [Installation en tant qu'application](chapter:offline-and-
 
 ### layerling fonctionne-t-il sans internet ?
 
-Oui, après la première visite il démarre sans réseau, de préférence installé comme application. Une seule chose n'est chargée qu'au moment où elle sert pour la première fois : le noyau CAO pour le premier export STEP, environ 22 Mo.
+Oui, après la première visite il démarre sans réseau, de préférence installé comme application — une fois la copie hors ligne enregistrée en arrière-plan, le noyau CAO est lui aussi conservé sur votre ordinateur. Seuls les jeux de caractères japonais et chinois et les images du guide sont chargés à la demande.
 
 Pour en savoir plus : [Installation en tant qu'application](chapter:offline-and-install#installation-en-tant-qu-application)
 
@@ -318,7 +318,7 @@ Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièce
 
 ### Pourquoi mon cylindre reste-t-il rond quand je tire sur un côté ?
 
-Un cylindre n'a qu'un diamètre : chaque poignée change donc les deux côtés à la fois, que {{ui:inspector.keepProportions}} soit activé ou non. Pour un ovale, sélectionnez le cylindre et cliquez sur {{ui:inspector.makeEllipse}} dans ses propriétés : il devient une {{ui:shape.ellipse}}, le même corps, dont vous réglez ensuite la longueur et la largeur séparément. Un cylindre avec un chanfrein, un congé ou une paroi, ou un cylindre tourné ou groupé, ne peut pas être changé ainsi ; prenez alors l'{{ui:shape.ellipse}} dès le départ.
+Un cylindre n'a qu'un diamètre : chaque poignée change donc les deux côtés à la fois, que {{ui:inspector.keepProportions}} soit activé ou non. Pour un ovale, sélectionnez le cylindre et cliquez sur {{ui:inspector.makeEllipse}} dans ses propriétés : il devient une {{ui:shape.ellipse}}, le même corps, dont vous réglez ensuite la longueur et la largeur séparément. Un cylindre avec un chanfrein, un congé ou une paroi, un cylindre enroulé, coupé en part ou groupé, ou déjà converti en maillage, ne peut pas être changé ainsi ; prenez alors l'{{ui:shape.ellipse}} dès le départ.
 
 Pour en savoir plus : [Les paramètres de la forme](chapter:shapes#les-parametres-de-la-forme)
 

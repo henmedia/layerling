@@ -96,7 +96,7 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 ### layerling 沒有網路能用嗎？
 
-可以。第一次造訪之後，沒有網路也能啟動，最好安裝為應用程式。只有一樣東西要到第一次需要時才載入：第一次匯出 STEP 時用到的 CAD 核心，約 22 MB。
+可以。第一次造訪之後，沒有網路也能啟動，最好安裝為應用程式——離線副本在背景儲存完畢後，CAD 核心也會保留在你的電腦上。只有日文與中文字元集以及指南中的圖片會依需求下載。
 
 更多：[安裝為應用程式](chapter:offline-and-install#installing-as-an-app)
 
@@ -318,7 +318,7 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 為什麼拉一側時圓柱仍然是圓的？
 
-圓柱只有一個直徑，所以每個控點都會同時改變兩側，無論 {{ui:inspector.keepProportions}} 是否開啟。要得到橢圓，選取圓柱，在它的屬性中點選 {{ui:inspector.makeEllipse}}：它會變成 {{ui:shape.ellipse}}，仍是同一個實體，之後可以分別設定長度和寬度。帶倒角、圓角或壁厚的圓柱，以及旋轉過或已群組的圓柱，無法這樣轉換；這些情況請一開始就使用 {{ui:shape.ellipse}}。
+圓柱只有一個直徑，所以每個控點都會同時改變兩側，無論 {{ui:inspector.keepProportions}} 是否開啟。要得到橢圓，選取圓柱，在它的屬性中點選 {{ui:inspector.makeEllipse}}：它會變成 {{ui:shape.ellipse}}，仍是同一個實體，之後可以分別設定長度和寬度。帶倒角、圓角或壁厚的圓柱，經過包覆、切塊或群組的圓柱，以及已經轉成網格的圓柱，無法這樣轉換；這些情況請一開始就使用 {{ui:shape.ellipse}}。
 
 更多：[形狀的設定](chapter:shapes#the-shape-s-settings)
 
