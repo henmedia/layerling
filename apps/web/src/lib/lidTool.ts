@@ -1386,11 +1386,12 @@ export function lidGripPlan(options: Pick<LidOptions, "gripNotches" | "gripWidth
 
 /**
  * A screw or bayonet cap with its finger notches (`lidGripPlan`, Discussion #2777), in the frame where z is up: a ring of
- * ridges round the rim from the mouth at `low` to the plate's top at `plateTop`, reaching GRIP_OVERLAP into the rim so
+ * ridges round the rim from the mouth at `low` to the plate's top at `plateTop`, reaching GRIP_OVERLAP (at most half of a
+ * thin `wall`, so not into the thread or a bayonet's slot) into the rim so
  * the two are one, a round notch between each two ridges, the first on the x axis. The notches stand upright, so the cap
  * prints turned over on its plate without support.
  */
-function capWithGrip(runtime: ManifoldToplevel, cap: ManifoldSolid, centre: Point, capRadius: number, low: number, plateTop: number, grip: LidGrip, created: { delete?: () => void }[]) {
+function capWithGrip(runtime: ManifoldToplevel, cap: ManifoldSolid, centre: Point, capRadius: number, low: number, plateTop: number, grip: LidGrip, wall: number, created: { delete?: () => void }[]) {
   const sides = Math.min(512, Math.max(96, 4 * Math.ceil((2 * Math.PI * grip.outer) / SCREW_STEP / 4)));
   // The notch is an arc through the ridges' outer face, `width` apart, that reaches GRIP_OVERCUT past the rim's face.
   const sag = grip.depth + GRIP_OVERCUT;
@@ -1398,7 +1399,7 @@ function capWithGrip(runtime: ManifoldToplevel, cap: ManifoldSolid, centre: Poin
   const radius = (half * half + sag * sag) / (2 * sag);
   const middle = grip.outer - sag + radius;
   const notchSides = Math.max(24, 4 * Math.ceil((2 * Math.PI * radius) / SCREW_STEP / 4));
-  let ring = keep(created, keep(created, runtime.CrossSection.circle(grip.outer, sides)).subtract(keep(created, runtime.CrossSection.circle(capRadius - GRIP_OVERLAP, sides))));
+  let ring = keep(created, keep(created, runtime.CrossSection.circle(grip.outer, sides)).subtract(keep(created, runtime.CrossSection.circle(capRadius - Math.min(GRIP_OVERLAP, wall / 2), sides))));
   const notches = Array.from({ length: grip.count }, (_unused, index) => {
     const angle = (index / grip.count) * 2 * Math.PI;
     return keep(created, keep(created, runtime.CrossSection.circle(radius, notchSides)).translate([middle * Math.cos(angle), middle * Math.sin(angle)]));
@@ -4930,7 +4931,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     const finishedCap = (cap: ManifoldSolid, centre: Point, capRadius: number, low: number) => {
       grip = lidGripPlan(options, capRadius);
       const plateTop = top + options.thickness;
-      const gripped = grip ? capWithGrip(runtime, cap, centre, capRadius, low, plateTop, grip, created) : cap;
+      const gripped = grip ? capWithGrip(runtime, cap, centre, capRadius, low, plateTop, grip, options.wall, created) : cap;
       return capWithTopEdge(runtime, gripped, centre, grip ? grip.outer : capRadius, plateTop, options, created);
     };
     let slide: { plan: SlidePlan; cuts: ManifoldSolid; bumps: number } | null = null;

@@ -314,6 +314,7 @@ import {
   normalizeSkadisDividerThickness,
   skadisDividerPlan,
   DEFAULT_SKADIS_DIVIDER_THICKNESS,
+  SKADIS_INSERT_PLATE,
   SKADIS_INSERT_PLAY,
   MAX_SKADIS_DIVIDERS,
   MIN_SKADIS_DIVIDER_THICKNESS,
@@ -2418,7 +2419,9 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
   ];
   if (countX + countZ === 0) return rows;
   const floor = normalizeSkadisFloor(shape.skadisFloor, "bin");
-  const highest = Math.max(MIN_SKADIS_DIVIDER_HEIGHT, shape.height - floor);
+  // A loose insert stands on its own plate, which counts in the height (as skadisDividerPlan has it).
+  const lowest = MIN_SKADIS_DIVIDER_HEIGHT + (shape.skadisDividerInsert === true ? SKADIS_INSERT_PLATE : 0);
+  const highest = Math.max(lowest, shape.height - floor);
   const thickness = normalizeSkadisDividerThickness(shape.skadisDividerThickness);
   rows.push(
     {
@@ -2437,12 +2440,12 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
       id: "skadisDividerHeight",
       label: t("prop.skadisDividerHeight"),
       value: plan ? plan.top - floor : Math.min(highest, shape.skadisDividerHeight ?? highest),
-      min: MIN_SKADIS_DIVIDER_HEIGHT,
+      min: lowest,
       max: highest,
       step: 0.5,
       hint: t("skadis.dividerHeightHint"),
       // Pulled all the way up, the dividers reach the rim and follow it when the box grows taller.
-      onChange: (value) => onUpdate({ skadisDividerHeight: value >= highest - 1e-6 ? undefined : Math.max(MIN_SKADIS_DIVIDER_HEIGHT, value) }),
+      onChange: (value) => onUpdate({ skadisDividerHeight: value >= highest - 1e-6 ? undefined : Math.max(lowest, value) }),
     },
     { type: "toggle", id: "skadisDividerInsert", label: t("prop.skadisDividerInsert"), value: shape.skadisDividerInsert === true, hint: t("skadis.dividerInsertHint", { play: SKADIS_INSERT_PLAY }), onChange: (value) => onUpdate({ skadisDividerInsert: value ? true : undefined }) },
   );

@@ -27,6 +27,7 @@ import {
   MIN_CONNECTOR_DIAMETER,
   MIN_DOVETAIL_ANGLE,
   MIN_DOVETAIL_DEPTH,
+  MIN_DOVETAIL_STOP,
   MIN_DOVETAIL_WIDTH,
   MIN_LIP_WIDTH,
   SPLIT_CONNECTOR_KINDS,
@@ -817,7 +818,8 @@ export function SplitPanel({
             workspace={workspace}
             length
             disabled={busy}
-            onChange={(value) => onConnectorsChange({ dovetailStop: value })}
+            // Below the smallest stop it snaps: stepping down from it opens the end again, anything else goes up to it.
+            onChange={(value) => onConnectorsChange({ dovetailStop: value > 0 && value < MIN_DOVETAIL_STOP ? (connectors.dovetailStop === MIN_DOVETAIL_STOP ? 0 : MIN_DOVETAIL_STOP) : value })}
           />
           {connectors.dovetailStop > 0 ? (
             <label className="edge-modifier-field">

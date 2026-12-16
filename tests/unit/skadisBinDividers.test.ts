@@ -137,6 +137,8 @@ describe("Nordic Box dividers (Discussion #2751)", () => {
     expect(saved.skadisDividersZ).toBe(2);
     expect(saved.skadisDividerThickness).toBe(0.8);
     expect(saved.skadisDividerInsert).toBe(true);
+    // A tall box keeps its divider height as a saved default.
+    expect(normalizeShapeCustomizations({ skadis: { skadisDividersX: 1, skadisDividerHeight: 600 } }).skadis!.skadisDividerHeight).toBe(600);
   });
 
   it("names every new setting in English", () => {
