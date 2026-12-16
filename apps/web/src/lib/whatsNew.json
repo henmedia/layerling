@@ -9,10 +9,12 @@
         },
         "title": {
           "en": "Gridfinity: a label on a wedge",
+          "da": "Gridfinity: en etiket på en kile",
           "de": "Gridfinity: ein Etikett auf einem Keil"
         },
         "body": {
           "en": "Set Wall label at the front, or at the back, on the left or on the right, to On a wedge: the bin gets a wedge outside that wall with a sloping face for a label printed apart, readable from above as well as from the front. Slide the label in from the top; Wedge angle sets the slope, and Pull adds a ridge to pull the bin out by.\n\nThe bin's feet stay on the grid, and it prints without supports. Leave the next cell on that side free for the wedge.",
+          "da": "Sæt \"Vægetiket fortil\" — eller bagtil, til venstre eller til højre — til \"På en kile\": bakken får en kile uden for den væg, med et skråt flade til en etiket, der printes for sig, og som kan læses fra oven såvel som forfra. Skub etiketten ned fra oven; \"Kilevinkel\" sætter hældningen, og \"Greb\" tilføjer en kant, du kan trække bakken ud med.\n\nBakken fødder bliver på gitteret, og den printer uden støtter. Lad den næste celle på den side være fri til kilen.",
           "de": "Stell „Wandetikett vorne“ (oder hinten, links, rechts) auf „Auf einem Keil“: Der Behälter bekommt außen an dieser Wand einen Keil mit schräger Fläche für ein getrennt gedrucktes Etikett, das sich von oben wie von vorn lesen lässt. Schieb das Etikett von oben hinein; „Keilwinkel“ stellt die Schräge ein, und „Griffkante“ setzt eine Kante an, an der du den Behälter herausziehst.\n\nDie Füße des Behälters bleiben im Raster, und er lässt sich ohne Stützen drucken. Lass die Zelle daneben auf dieser Seite für den Keil frei."
         },
         "guide": {
@@ -102,10 +104,12 @@
         },
         "title": {
           "en": "Trapezohedron: from the ten-sided die to a roller with many faces",
+          "da": "Trapezoeder: fra den tisidede terning til en rulle med mange flader",
           "de": "Trapezoeder: vom zehnseitigen Würfel bis zur Rolle mit vielen Flächen"
         },
         "body": {
           "en": "A new shape next to the pyramid with 3 to 24 sides and twice as many flat, kite-shaped faces. It starts with five sides, the ten-sided die; with three sides and the right height it is a cube standing on its corner. It is an exact body, so you can fillet, hollow out and cut it and export it as STEP.",
+          "da": "En ny form ved siden af pyramiden med 3 til 24 sider og dobbelt så mange flade drageflader. Den starter med fem sider, den tisidede terning; med tre sider og den rette højde er den en terning, der står på sit hjørne. Det er et eksakt legeme, så du kan afrunde det, udhule det og skære med det og eksportere det som STEP.",
           "de": "Eine neue Form neben der Pyramide mit 3 bis 24 Seiten und doppelt so vielen flachen, drachenförmigen Flächen. Sie beginnt mit fünf Seiten, also dem zehnseitigen Würfel; mit drei Seiten und der passenden Höhe ist sie ein Würfel, der auf der Ecke steht. Sie ist ein exakter Körper: Du kannst sie verrunden, aushöhlen, schneiden und als STEP ausgeben."
         },
         "guide": {
@@ -176,10 +180,12 @@
         },
         "title": {
           "en": "Dividers in stackable boxes fit better",
+          "da": "Skillevægge i stabelbare kasser passer bedre",
           "de": "Trennwände in stapelbaren Boxen passen besser"
         },
         "body": {
           "en": "In a stackable box with a hollow foot, dividers no longer stick out of the foot's wall, so the boxes stack as they should. The Divider height slider now ends where the dividers really end, and a line under it says why.",
+          "da": "I en stabelbar kasse med hul fod stikker skillevæggene ikke længere ud af fodens væg, så kasserne stables, som de skal. Skyderen for \"Skillevægshøjde\" slutter nu, hvor skillevæggene virkelig slutter, og en linje under den forklarer hvorfor.",
           "de": "In einer stapelbaren Box mit hohlem Fuß ragen die Trennwände nicht mehr aus der Fußwand, die Boxen lassen sich also wieder stapeln. Der Regler Trennwandhöhe endet jetzt dort, wo die Wände wirklich enden, und eine Zeile darunter sagt, warum."
         }
       },
@@ -304,10 +310,12 @@
         },
         "title": {
           "en": "Smaller fixes",
+          "da": "Mindre rettelser",
           "de": "Kleinere Behebungen"
         },
         "body": {
           "en": "– Cut out with a clearance now also works for groups whose parts end flush.\n– Make exact keeps round walls whole where thin triangles lay along the seam.\n– Taking steps back after turning or mirroring puts the body where it belongs.\n– Long design names show in full on the start page when you hover over them.\n– Calibrating a reference image uses the unit of your workplane.",
+          "da": "– Skær ud med spillerum virker nu også på grupper, hvis dele ender i flugt med kanten.\n– Gør eksakt lader runde vægge være hele, hvor tynde trekanter lå langs sømmen.\n– Fortryd efter drejning eller spejling lægger legemet på sin rette plads.\n– Lange designnavne vises i fuld længde på startsiden, når du holder musen over dem.\n– Kalibrering af et referencebillede bruger din arbejdsplans enhed.",
           "de": "– Aussparen mit Spielraum geht jetzt auch bei Gruppen, deren Teile bündig enden.\n– Exakt machen lässt runde Wände ganz, auch wo schmale Dreiecke an der Naht lagen.\n– Schritte zurücknehmen nach Drehen oder Spiegeln setzt den Körper richtig hin.\n– Lange Entwurfsnamen zeigt die Startseite beim Zeigen ganz.\n– Das Kalibrieren eines Referenzbilds nutzt die Einheit der Arbeitsfläche."
         }
       }
