@@ -30,7 +30,7 @@ const unit = (a: Vec3): Vec3 => {
 /** The sine of the angle under which two directions count as parallel: a little under a degree. */
 const PARALLEL = 0.01;
 /** Pairs of edges looked at for two faces or an edge and a face; above it the pointer's own point is measured. */
-const MAX_PAIRS = 400_000;
+const MAX_PAIRS = 100_000;
 
 type Pair = { from: Vec3; to: Vec3 };
 const shorter = (best: Pair | null, from: Vec3, to: Vec3): Pair =>
@@ -111,8 +111,19 @@ function straight(path: Vec3[]): Vec3 | null {
 
 const ontoPlane = (p: Vec3, at: Vec3, normal: Vec3): Vec3 => sub(p, scale(normal, dot(sub(p, at), normal)));
 
-/** The shortest way from a set of edges to a face: their ends and crossings against its triangles, and edge to rim. */
+/** Found once for the same edges against the same face: the overlay asks again with every frame the view turns. */
+const facePairs = new WeakMap<Segment[], WeakMap<Triangle[], Pair | null>>();
+
 function edgesToFace(edges: Segment[], face: Extract<TapeElement, { kind: "face" }>): Pair | null {
+  let byFace = facePairs.get(edges);
+  if (!byFace) facePairs.set(edges, (byFace = new WeakMap()));
+  let found = byFace.get(face.triangles);
+  if (found === undefined) byFace.set(face.triangles, (found = findEdgesToFace(edges, face)));
+  return found;
+}
+
+/** The shortest way from a set of edges to a face: their ends and crossings against its triangles, and edge to rim. */
+function findEdgesToFace(edges: Segment[], face: Extract<TapeElement, { kind: "face" }>): Pair | null {
   if (edges.length * (face.triangles.length + face.boundary.length) > MAX_PAIRS) return null;
   let best: Pair | null = null;
   for (const [a, b] of edges) {

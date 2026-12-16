@@ -10,6 +10,7 @@ import { pointerReach } from "@/lib/pointerReach";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import { axisLockedPoint, axisPointsOnPlane, axisPointsOnSegment, circleOfEdgePoints, TAPE_AXIS_TOLERANCE, closedRoundEdge, cornerOnRoundEdge, perpendicularFootOnPlane, perpendicularFootOnSegment, perpendicularPointsOnCircle, pointAcrossCircle, regularPolygonLoops, roundArcsOfEdgePath, roundEdgeMeasure } from "@/lib/tapeCircle";
 import { planarFaces } from "@/lib/faceCentre";
+import { fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 import { wallThicknessAt } from "@/lib/tapeThickness";
 import { triangleRim, type TapeElement, type Triangle, type Vec3 } from "@/lib/tapeElements";
 import { aimPickRay, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
@@ -673,7 +674,9 @@ function straightOnFace(state: ThreeState, targets: THREE.Object3D[], clientX: n
 
 /** A mesh of more triangles than this gets no edges made for measuring: they would take too long to find. */
 const TAPE_EDGES_MAX_TRIANGLES = 200_000;
-const tapeMadeEdges = new WeakMap<THREE.BufferGeometry, THREE.LineSegments>();
+// Plain bodies share one unit geometry: its edges are found once, each mesh gets a line of its own to stand where it does.
+const tapeMadeEdges = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+const tapeMadeLines = new WeakMap<THREE.Mesh, THREE.LineSegments>();
 
 /**
  * The lines the tape measure catches on: the edge lines a body shows. With `allEdges`, a body that shows none - a plain
@@ -691,18 +694,25 @@ function tapeLinesOf(target: THREE.Object3D, allEdges: boolean): THREE.Line[] {
     const geometry = mesh.geometry as THREE.BufferGeometry;
     const triangles = (geometry.index?.count ?? geometry.getAttribute("position")?.count ?? 0) / 3;
     if (triangles === 0 || triangles > TAPE_EDGES_MAX_TRIANGLES) continue;
-    let edges = tapeMadeEdges.get(geometry);
-    if (!edges) {
-      edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 25));
-      edges.matrixAutoUpdate = false;
-      edges.matrixWorldAutoUpdate = false;
-      tapeMadeEdges.set(geometry, edges);
+    let edgeGeometry = tapeMadeEdges.get(geometry);
+    if (!edgeGeometry) {
+      edgeGeometry = fastEdgesGeometry(geometry, 25);
+      tapeMadeEdges.set(geometry, edgeGeometry);
     }
-    edges.matrixWorld.copy(mesh.matrixWorld);
-    lines.push(edges);
+    let line = tapeMadeLines.get(mesh);
+    if (!line || line.geometry !== edgeGeometry) {
+      line = new THREE.LineSegments(edgeGeometry);
+      line.matrixAutoUpdate = false;
+      line.matrixWorldAutoUpdate = false;
+      tapeMadeLines.set(mesh, line);
+    }
+    line.matrixWorld.copy(mesh.matrixWorld);
+    lines.push(line);
   }
   return lines;
 }
+
+const tapeFaceElements = new WeakMap<readonly number[], { place: string; triangles: Triangle[]; boundary: Array<[Vec3, Vec3]> }>();
 
 /** A face of more triangles than this is taken as the point pointed at: its rim would take too long on every move. */
 const TAPE_ELEMENT_MAX_TRIANGLES = 20_000;
@@ -712,7 +722,7 @@ const TAPE_ELEMENT_MAX_TRIANGLES = 20_000;
  * was put on: the whole edge, the whole flat face, or the point itself. A full circle stands for its centre, as the
  * measure tools of slicers and CAD programs take it.
  */
-export function tapeElementOf(state: ThreeState, candidate: TapeCandidate, clientX: number, clientY: number): TapeElement {
+export function tapeElementOf(state: ThreeState, candidate: TapeCandidate, clientX: number, clientY: number, between: boolean): TapeElement {
   const at: Vec3 = [candidate.x, candidate.y, candidate.z];
   if (candidate.centre || candidate.pointId || candidate.attachment?.kind === "vertex") return { kind: "point", at };
   const edge = candidate.circleEdge ?? candidate.edge;
@@ -721,7 +731,8 @@ export function tapeElementOf(state: ThreeState, candidate: TapeCandidate, clien
     if (points.length < 2) return { kind: "point", at };
     const path = points.map((point): Vec3 => [point.x, point.y, point.z]);
     const circle = points[0].distanceTo(points[points.length - 1]) < 1e-3 ? circleOfEdgePoints(points) : null;
-    if (circle) return { kind: "point", at: [circle.center.x, circle.center.y, circle.center.z], outline: path };
+    // Between two elements the circle stands for its centre; a point of an ordinary measurement stays where it was put.
+    if (circle) return { kind: "point", at: between ? [circle.center.x, circle.center.y, circle.center.z] : at, outline: path };
     return { kind: "line", at, path };
   }
   if (candidate.attachment?.kind !== "surface") return { kind: "point", at };
@@ -746,10 +757,18 @@ export function tapeElementOf(state: ThreeState, candidate: TapeCandidate, clien
     corner.fromBufferAttribute(position, index ? index.getX(slot) : slot).applyMatrix4(mesh.matrixWorld);
     return [corner.x, corner.y, corner.z];
   };
-  const triangles = indices.map((triangle): Triangle => [vertex(triangle, 0), vertex(triangle, 1), vertex(triangle, 2)]);
+  const place = mesh.matrixWorld.elements.join(",");
+  let made = tapeFaceElements.get(indices);
+  if (!made || made.place !== place) {
+    const triangles = indices.map((triangle): Triangle => [vertex(triangle, 0), vertex(triangle, 1), vertex(triangle, 2)]);
+    made = { place, triangles, boundary: triangleRim(triangles) };
+    tapeFaceElements.set(indices, made);
+  }
+  // A face the section view cuts into reaches where nothing is seen: only the point pointed at is taken.
+  if (hasActiveClipping(state) && made.boundary.some(([end]) => pointCutAway(state, corner.set(...end)))) return { kind: "point", at };
   const normal = surfaceHitWorldNormal(state, hit);
   if (!normal) return { kind: "point", at };
-  return { kind: "face", at, normal: [normal.x, normal.y, normal.z], triangles, boundary: triangleRim(triangles) };
+  return { kind: "face", at, normal: [normal.x, normal.y, normal.z], triangles: made.triangles, boundary: made.boundary };
 }
 
 export function pickModelTapeCandidate(

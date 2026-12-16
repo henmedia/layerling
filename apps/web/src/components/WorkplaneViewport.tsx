@@ -2897,6 +2897,8 @@ export function WorkplaneViewport({
   const tapeModeRef = useRef(false);
   const tapeWholeEdgesRef = useRef(true);
   const tapeElementsRef = useRef(false);
+  /** The body the first element of a distance between two elements belongs to. */
+  const tapeElementStartRef = useRef<{ owner: string | null; shape: WorkplaneShape | null } | null>(null);
   // The switch is kept in the browser, so it is not on again after the sketch or a reload (#1805).
   useEffect(() => {
     tapeElementsRef.current = readTapeElements();
@@ -5427,13 +5429,20 @@ export function WorkplaneViewport({
       !shapeIds.has(current.hover.attachment.shapeId)
       || (state && !shapeById.get(current.hover.attachment.shapeId)?.hidden && !tapeAttachmentMatchesTopology(state, current.hover.attachment))
     ));
-    if (removedPointIds.size === 0 && invalidEdgeSegments.size === 0 && !hoverRemoved && !metadataChanged) return;
+    // The element a measurement under way started on is highlighted where it lay: gone with any change to its body.
+    const picked = tapeElementStartRef.current;
+    const elementStale = Boolean(current.startElement && picked?.owner
+      && (shapeById.get(picked.owner) !== picked.shape || shapeById.get(picked.owner)?.hidden));
+    if (removedPointIds.size === 0 && invalidEdgeSegments.size === 0 && !hoverRemoved && !metadataChanged && !elementStale) return;
     if (tapePointDragRef.current && removedPointIds.has(tapePointDragRef.current.pointId)) tapePointDragRef.current = null;
     storeTapeModel({
       points,
       segments,
       startPointId: current.startPointId && !removedPointIds.has(current.startPointId) ? current.startPointId : null,
       hover: hoverRemoved ? null : current.hover,
+      elements: current.elements,
+      startElement: elementStale || (current.startPointId && removedPointIds.has(current.startPointId)) ? null : current.startElement,
+      hoverElement: hoverRemoved || elementStale ? null : current.hoverElement,
     });
   }, [shapes, storeTapeModel]);
 
@@ -5677,9 +5686,6 @@ export function WorkplaneViewport({
     [toRawPlanePoint],
   );
 
-  /** The body the first element of a distance between two elements belongs to. */
-  const tapeElementStartRef = useRef<{ owner: string | null } | null>(null);
-
   const selectTapeCandidate = useCallback(
     (candidate: TapeCandidate, pick?: { clientX: number; clientY: number }) => {
       const current = tapeModelRef.current;
@@ -5708,13 +5714,13 @@ export function WorkplaneViewport({
       if (tapeElementsRef.current) {
         if (!state) return;
         const element: TapeElement = pick
-          ? tapeElementOf(state, candidate, pick.clientX, pick.clientY)
+          ? tapeElementOf(state, candidate, pick.clientX, pick.clientY, true)
           : { kind: "point", at: [candidate.x, candidate.y, candidate.z] };
         // The body an end of the measurement stays on: a circle's centre keeps the attachment the click made.
         const owner = candidate.attachment?.shapeId ?? candidate.circleEdge?.shapeId ?? null;
         const first = tapeElementStartRef.current;
         if (!current.startElement || !first) {
-          tapeElementStartRef.current = { owner };
+          tapeElementStartRef.current = { owner, shape: shapesRef.current.find((shape) => shape.id === owner) ?? null };
           storeTapeModel({ ...current, elements: true, startPointId: null, startElement: element, hoverElement: null, hover: candidate });
           return;
         }
@@ -5772,6 +5778,8 @@ export function WorkplaneViewport({
       const point = existing ?? makePoint(candidate);
       const points = existing ? current.points : [...current.points, point];
       if (!current.startPointId) {
+        const owner = candidate.attachment?.shapeId ?? candidate.circleEdge?.shapeId ?? null;
+        tapeElementStartRef.current = { owner, shape: shapesRef.current.find((shape) => shape.id === owner) ?? null };
         storeTapeModel({
           ...current,
           points,
@@ -5779,7 +5787,7 @@ export function WorkplaneViewport({
           startEdge: candidate.circleEdge ?? null,
           startNormal: candidate.surfaceNormal ?? null,
           hover: { x: point.x, y: point.y, z: point.z, attachment: point.attachment },
-          startElement: state && pick ? tapeElementOf(state, candidate, pick.clientX, pick.clientY) : null,
+          startElement: state && pick ? tapeElementOf(state, candidate, pick.clientX, pick.clientY, false) : null,
           hoverElement: null,
         });
         // A first point a little off the middle gives a slanted line; Shift keeps it straight (#589),
@@ -5825,7 +5833,7 @@ export function WorkplaneViewport({
       const state = threeRef.current;
       // What a click would take, highlighted: always between two elements, else once the first point is placed.
       const hoverElement = hover && state && !quickDeleteModifier && (tapeElementsRef.current || current.startPointId)
-        ? tapeElementOf(state, hover, clientX, clientY)
+        ? tapeElementOf(state, hover, clientX, clientY, tapeElementsRef.current)
         : null;
       if ((!current.hover && !hover) || (current.hover && hover
         && current.hover.edge?.key === hover.edge?.key
@@ -5886,6 +5894,8 @@ export function WorkplaneViewport({
         startPointId: removedStart ? null : current.startPointId,
         startEdge: removedStart ? null : current.startEdge,
         startNormal: removedStart ? null : current.startNormal,
+        startElement: removedStart ? null : current.startElement,
+        hoverElement: removedStart ? null : current.hoverElement,
       });
     },
     [storeTapeModel],
@@ -5897,8 +5907,8 @@ export function WorkplaneViewport({
     const current = tapeModelRef.current;
     if (current.segments.length > 0) {
       setTapeClearPending(true);
-    } else if (current.points.length > 0) {
-      storeTapeModel({ ...current, points: [], segments: [], startPointId: null });
+    } else if (current.points.length > 0 || current.startElement) {
+      storeTapeModel({ ...current, points: [], segments: [], startPointId: null, startElement: null, hoverElement: null });
     }
   }, [storeTapeModel]);
 
