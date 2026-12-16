@@ -107,6 +107,12 @@ import {
   lidThread,
   lidTopEdgeFits,
   lidTopEdgeSize,
+  lidGripFits,
+  MAX_LID_GRIP_NOTCHES,
+  MIN_LID_GRIP_WIDTH,
+  MAX_LID_GRIP_WIDTH,
+  MIN_LID_GRIP_DEPTH,
+  MAX_LID_GRIP_DEPTH,
   normalizeLidOptions,
   slideFrameNeeded,
   type LidOptions,
@@ -642,6 +648,45 @@ export function LidPanel({
               <span className="shell-openings-summary" role="status">{t("lid.error.flipTopThin", { thickness: millimetres(flipTopNeeds) })}</span>
             ) : null}
             <span className="shell-openings-summary">{t("lid.flipTopHint")}</span>
+          </>) : null}
+        </>) : null}
+        {/* Finger notches round a cap that is turned by hand, so it is easier to take hold of (Discussion #2777). */}
+        {lidGripFits(settings) ? (<>
+          <EdgeModifierSlider
+            label={t("lid.gripNotches")}
+            value={settings.gripNotches}
+            min={0}
+            max={MAX_LID_GRIP_NOTCHES}
+            step={1}
+            workspace={workspace}
+            decimals={0}
+            disabled={busy}
+            onChange={(value) => onChange({ gripNotches: normalizeLidOptions({ gripNotches: value }).gripNotches })}
+          />
+          {settings.gripNotches > 0 ? (<>
+            <EdgeModifierSlider
+              label={t("lid.gripWidth")}
+              value={settings.gripWidth}
+              min={MIN_LID_GRIP_WIDTH}
+              max={MAX_LID_GRIP_WIDTH}
+              step={0.5}
+              workspace={workspace}
+              length
+              disabled={busy}
+              onChange={(value) => onChange({ gripWidth: value })}
+            />
+            <EdgeModifierSlider
+              label={t("lid.gripDepth")}
+              value={settings.gripDepth}
+              min={MIN_LID_GRIP_DEPTH}
+              max={MAX_LID_GRIP_DEPTH}
+              step={0.1}
+              workspace={workspace}
+              length
+              disabled={busy}
+              onChange={(value) => onChange({ gripDepth: value })}
+            />
+            <span className="shell-openings-summary">{t("lid.gripHint")}</span>
           </>) : null}
         </>) : null}
         {/* A cap's top rim rounded or chamfered as it is made: afterwards it is one mesh with its thread, too large for the edge tool (Discussion #1426). */}
