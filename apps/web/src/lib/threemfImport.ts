@@ -1,4 +1,4 @@
-import { unzipSync } from "fflate";
+import { unzipBoundedEntries } from "@/lib/boundedUnzip";
 import { importedMeshName, importedShapeFromTriangleSoup, type MeshPlacement } from "@/lib/stlImport";
 import type { WorkplaneShape } from "@/types/layerling";
 import { normalizeHexColor, placeColoredParts } from "@/lib/coloredImport";
@@ -625,26 +625,23 @@ function readPackage(buffer: ArrayBuffer, options: ThreeMfReadOptions = {}) {
   // 1. Unzip. A file of 0 bytes is not damaged but empty: Chrome and Edge make the file when it is picked, and an export
   // that gave up after that left it so (#2510).
   if (buffer.byteLength === 0) throw new Error("3MF file is empty (0 bytes)");
-  let files: ReturnType<typeof unzipSync>;
+  let files: Record<string, Uint8Array>;
   // Only what is read below: the model files and the slicer's settings. A sliced project (Bambu's .gcode.3mf) carries
-  // its G-code and plate pictures as well, often more than the model, and fflate makes room for each file at the size
-  // its directory gives before inflating it: unpacked, they cost memory for nothing, and a package whose directory
-  // claims gigabytes took the page down (Antigravity round 32).
-  let claimed = 0;
-  let tooLarge = false;
+  // its G-code and plate pictures as well, often more than the model, and bounding both directory sizes and actual
+  // inflated output stops both oversized claims and false-size streams.
+  const TOO_LARGE = Symbol("tooLarge");
   try {
-    files = unzipSync(new Uint8Array(buffer), {
-      filter: (entry) => {
-        if (!THREE_MF_READ_ENTRY.test(normalizePackagePath(entry.name))) return false;
-        claimed += entry.originalSize;
-        if (claimed > THREE_MF_UNPACKED_BYTES) tooLarge = true;
-        return !tooLarge;
-      },
+    files = unzipBoundedEntries(new Uint8Array(buffer), {
+      filter: (entry) => THREE_MF_READ_ENTRY.test(normalizePackagePath(entry.name)),
+      maxTotalBytes: THREE_MF_UNPACKED_BYTES,
+      onTooLarge: () => Object.assign(new Error("3MF file unpacks to more than 1 GB"), { [TOO_LARGE]: true }),
     });
-  } catch {
+  } catch (error) {
+    if (error && typeof error === "object" && TOO_LARGE in error) {
+      throw error;
+    }
     throw new Error("3MF file could not be unzipped — is the file corrupt?");
   }
-  if (tooLarge) throw new Error("3MF file unpacks to more than 1 GB");
 
   // 2. Find the model file (case-insensitive; may be in a subdirectory)
   const modelKey = Object.keys(files).find(

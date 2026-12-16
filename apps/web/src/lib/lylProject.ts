@@ -6,7 +6,8 @@ export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
 import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
-import { Inflate, inflate, inflateSync, strFromU8, strToU8 } from "fflate";
+import { inflate, strFromU8, strToU8 } from "fflate";
+import { inflateBounded } from "@/lib/boundedUnzip";
 import { boundedProjectZip, forgetDeflatedProjectEntries, type LazyZipFile } from "@/lib/boundedProjectZip";
 import { editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, normalizeHistoryPlateChange, onHistoryMeshAdoption, withHistoryPlateChange, type EditorHistoryEntry, type HistoryPlateChange } from "@/lib/editorHistory";
 import { normalizePlacementWorkplane, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -1384,7 +1385,7 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
         seen.add(name);
         if (method === 0) files[name] = bytes.slice(start, start + packedSize);
         else if (method !== 8) throw new Error(`unknown compression type ${method}`);
-        else if (expanded < 524_288 || packedSize > 0.8 * expanded) files[name] = inflateSync(bytes.subarray(start, start + packedSize), { out: new Uint8Array(expanded) });
+        else if (expanded < 524_288 || packedSize > 0.8 * expanded) files[name] = inflateBounded(bytes.subarray(start, start + packedSize), expanded, name);
         else large.push({ name, packed: bytes.slice(start, start + packedSize), expanded });
       }
     } catch (error) {
@@ -1739,30 +1740,7 @@ function unzipBounded(bytes: Uint8Array): ArchiveFiles {
       files[name] = data.slice();
       continue;
     }
-    const chunks: Uint8Array[] = [];
-    let filled = 0;
-    const inflater = new Inflate((chunk) => {
-      if (filled + chunk.byteLength > expanded) throw new Error(`'${name}' holds more than its directory says`);
-      if (chunk.byteLength > 0) {
-        chunks.push(chunk);
-        filled += chunk.byteLength;
-      }
-    });
-    // 16 KB of a stream inflate to at most about 17 MB: no piece runs long before it is checked.
-    const piece = 16 * 1024;
-    for (let at = 0; at < data.byteLength; at += piece) inflater.push(data.subarray(at, Math.min(data.byteLength, at + piece)), at + piece >= data.byteLength);
-    if (data.byteLength === 0) inflater.push(new Uint8Array(0), true);
-    if (chunks.length === 1) {
-      files[name] = chunks[0];
-    } else {
-      const out = new Uint8Array(filled);
-      let cursor = 0;
-      for (const chunk of chunks) {
-        out.set(chunk, cursor);
-        cursor += chunk.byteLength;
-      }
-      files[name] = out;
-    }
+    files[name] = inflateBounded(data, expanded, name);
   }
   return files;
 }
