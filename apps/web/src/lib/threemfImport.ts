@@ -373,6 +373,13 @@ function stripFastMeshBlocks(xml: string, saved: boolean) {
   let cursor = 0;
   let pos = 0;
   let nextId = 0;
+  const placeFrom = (text: string, from: number) => {
+    const at = xml.indexOf(text, from);
+    return at < 0 ? Number.POSITIVE_INFINITY : at;
+  };
+  let nextBang = -1;
+  let nextPi = -1;
+  let nextAmp = -1;
 
   while (pos < xml.length) {
     const lt = xml.indexOf("<", pos);
@@ -404,14 +411,12 @@ function stripFastMeshBlocks(xml: string, saved: boolean) {
       continue;
     }
     // Any XML comment/CDATA/PI or entity inside the block -> leave for DOMParser.
-    const nextBang = xml.indexOf("<!", innerStart);
-    const nextPi = xml.indexOf("<?", innerStart);
-    const nextAmp = xml.indexOf("&", innerStart);
-    if (
-      (nextBang >= 0 && nextBang < closeAt)
-      || (nextPi >= 0 && nextPi < closeAt)
-      || (nextAmp >= 0 && nextAmp < closeAt)
-    ) {
+    // Each place is looked for again only once passed: from every block to the end of the file, a package of thousands
+    // of small objects was read through thousands of times.
+    if (nextBang < innerStart) nextBang = placeFrom("<!", innerStart);
+    if (nextPi < innerStart) nextPi = placeFrom("<?", innerStart);
+    if (nextAmp < innerStart) nextAmp = placeFrom("&", innerStart);
+    if (nextBang < closeAt || nextPi < closeAt || nextAmp < closeAt) {
       pos = closeAt + closeTag.length;
       continue;
     }
