@@ -32,6 +32,8 @@ describe("the full name of a design on its card (Discussion #2763)", () => {
     });
     const box = document.body.querySelector(".design-description-popover")!;
     expect(box.firstElementChild!.textContent).toBe(name);
+    // Without its own dir, a name in Latin letters would turn an Arabic description left to right.
+    expect(box.firstElementChild!.getAttribute("dir")).toBe("auto");
     expect(box.querySelector("strong")!.textContent).toBe("PETG");
     act(() => root.unmount());
   });

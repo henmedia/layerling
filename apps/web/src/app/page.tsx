@@ -6285,7 +6285,7 @@ function Dashboard({
                       key={key}
                       draggable={!searchResults && !selecting && !isOpening && !studentDesign}
                       // With a description the box beside the card takes the place of the browser's own tooltip, and names the design too.
-                      title={project.description ? undefined : cardTooltip(project.name, studentDesign ? t("shared.studentDesignHint") : !searchResults && t(canTakeIntoBrowser ? "shared.dragHintBrowserTab" : "shared.dragHint"))}
+                      title={project.description ? (studentDesign ? t("shared.studentDesignHint") : undefined) : cardTooltip(project.name, studentDesign ? t("shared.studentDesignHint") : !searchResults && !selecting && t(canTakeIntoBrowser ? "shared.dragHintBrowserTab" : "shared.dragHint"))}
                       onContextMenu={(event) => {
                         // A right click opens the card's menu, as on a design of this browser (Discussion #2278).
                         if (selecting || studentDesign) return;
@@ -6662,7 +6662,7 @@ function Dashboard({
                       key={project.id}
                       draggable={!selecting}
                       // With a description the box beside the card takes the place of the browser's own tooltip, and names the design too.
-                      title={projectDescriptions.get(project.id) ? undefined : cardTooltip(project.name, t(sharedProjectsEnabled ? "dashboard.dragHintServerTab" : "shared.dragHint"))}
+                      title={projectDescriptions.get(project.id) ? undefined : cardTooltip(project.name, !selecting && t(sharedProjectsEnabled ? "dashboard.dragHintServerTab" : "shared.dragHint"))}
                       onDragStart={(event) => {
                         event.dataTransfer.effectAllowed = "move";
                         event.dataTransfer.setData("text/plain", project.name);

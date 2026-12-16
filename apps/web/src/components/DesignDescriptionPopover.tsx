@@ -134,7 +134,8 @@ export function DesignDescriptionPopover({ name, text, disabled = false }: { nam
           onContextMenu={(event) => event.stopPropagation()}
           onDragStart={(event) => event.stopPropagation()}
         >
-          {name ? <p className="design-description-name">{name}</p> : null}
+          {/* Its own direction: the box takes the one of the description, past an element with a dir. */}
+          {name ? <p className="design-description-name" dir="auto">{name}</p> : null}
           {blocks.map((block, index) => <MarkdownView key={index} blocks={block} />)}
         </div>,
         document.body,

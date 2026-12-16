@@ -163,7 +163,7 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
         onPointerDown={(event) => event.stopPropagation()}
       >
         <header className="workspace-modal-header movable" title={t("panel.moveHint")} {...movable.handleProps}>
-          <strong>
+          <strong title={scope ? t("backups.titleOf", { name: scope.name }) : undefined}>
             <History size={18} aria-hidden="true" />
             {scope ? t("backups.titleOf", { name: scope.name }) : t("backups.title")}
           </strong>
@@ -187,7 +187,7 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
                       : <span className="file-backup-picture" aria-hidden="true" />}
                     <span className="file-backup-text">
                       <strong>{when(backup.createdAt)}</strong>
-                      <span>
+                      <span title={fileBackupName(backup)}>
                         {backup.kind === "overwrite" ? t("backups.kindOverwrite") : t("backups.kindSnapshot")}
                         {" · "}
                         {fileBackupName(backup)}
