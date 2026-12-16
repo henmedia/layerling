@@ -235,6 +235,7 @@ export const settingKinds = {
   gridfinityOpeningCorner: ["gridfinity"],
   gridfinityOpeningCornerSize: ["gridfinity"],
   gridfinityLipChamfer: ["gridfinity"],
+  gridfinityLipStoppers: ["gridfinity"],
   gridfinityWallThickness: ["gridfinity"],
   gridfinityPaddingBack: ["gridfinity"],
   gridfinityPaddingFront: ["gridfinity"],
