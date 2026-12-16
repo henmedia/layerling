@@ -13,11 +13,11 @@ Avec la souris :
 | cliquez sur le bouton droit | sur un corps, un menu avec les commandes les plus utilisées : dupliquer, percer ou solide, grouper, masquer, verrouiller, supprimer et plus encore ; sur un espace vide Coller et tout sélectionner |
 | faites glisser avec le bouton du milieu | déplacer la vue |
 | molette de la souris | zoomer et dézoomer |
-| maintenez [[Ctrl]] / [[Cmd]] et faites glisser avec le bouton gauche | déplace également la vue |
+| maintenez [[Ctrl]] / [[Cmd]] et faites glisser avec le bouton gauche | déplace également la vue (sur un trackpad MacBook : maintenez [[Cmd]], appuyez et faites glisser) ; sur Mac, maintenir Control fait plutôt tourner la vue, car Contrôle-clic est le clic droit du Mac |
 | double-clic sur un endroit vide du plan de travail ou à côté de la plaque | déplace la vue pour amener cet endroit au milieu ; la vue tourne ensuite autour de lui |
 | clic droit, puis {{ui:contextMenu.centreView}} | déplace la vue pour que l'endroit sous le pointeur, sur un corps ou sur le plan de travail, vienne au centre ; la vue tourne ensuite autour de lui |
 
-La vitesse de zoom de la molette se règle avec {{ui:workspace.zoomSpeed}} dans les paramètres, sous {{ui:workspace.controls}} : un curseur de 1 à 14, réglé sur 5 au départ ; au-dessus de 10, seule la molette devient plus rapide. Juste en dessous, {{ui:workspace.panSpeed}} règle la vitesse à laquelle la vue suit la souris quand vous la décalez : un curseur de 1 à 9 ; à 5, sa valeur de départ, le point saisi reste sous le pointeur.
+La vitesse de zoom de la molette se règle avec {{ui:workspace.zoomSpeed}} dans les paramètres, sous {{ui:workspace.controls}} : un curseur de 1 à 14, réglé sur 5 au départ. Il ne règle que la molette et le trackpad : les boutons et les touches [[+]] et [[−]] zooment toujours par les mêmes petits pas. Un cran de molette zoome de la même façon dans chaque navigateur, un trackpad zoome selon la distance glissée. Juste en dessous, {{ui:workspace.panSpeed}} règle la vitesse à laquelle la vue suit la souris quand vous la décalez : un curseur de 1 à 9 ; à 5, sa valeur de départ, le point saisi reste sous le pointeur.
 
 **Boutons de la souris comme dans votre trancheur.** Si vous êtes habitué à Bambu Studio ou OrcaSlicer, réglez {{ui:workspace.mouseScheme}} dans les réglages, sous {{ui:workspace.controls}}, sur {{ui:workspace.mouseSchemeSlicer}}. Un glissement gauche dans le vide fait alors tourner la vue, le bouton droit la décale comme le bouton du milieu, et Maj avec un glissement gauche trace le cadre de sélection. Un glissement sur un corps le déplace toujours, et un clic droit bref ouvre toujours le menu. Dans une esquisse, le bouton droit décale aussi la vue.
 
@@ -74,7 +74,7 @@ Certains boutons n'apparaissent que là où ils servent : les deux pour les doig
 Plus en détail :
 
 - {{ui:camera.home}} ramène toute la scène en vue. La touche est [[Home]] ; [[F]] le fait aussi quand rien n'est sélectionné.
-- {{ui:camera.focusSelection}} effectue un zoom sur la sélection ([[F]] ou [[Shift]]+[[F]]).
+- {{ui:camera.focusSelection}} effectue un zoom sur la sélection ([[F]] ou [[Shift]]+[[F]]) ; sans sélection, il affiche toute la scène, comme [[F]].
 - {{ui:camera.zoomIn}} et {{ui:camera.zoomOut}} zooment pas à pas, tout comme les touches [[+]] et [[−]].
 - {{ui:camera.orthographic}} passe à une vue plate dans laquelle les bords parallèles restent parallèles. Pour mesurer et aligner les bords, c'est souvent plus confortable que la vue en perspective. [[O]] bascule d'avant en arrière et un deuxième clic revient.
 - {{ui:camera.secondView}} ouvre une deuxième vue du design dans une fenêtre à part, décrite plus bas. Un second clic la ferme.
@@ -139,7 +139,7 @@ Sur une face, l'origine du plan de travail s'accroche autrement à la grille. Cl
 
 Un clic à côté de la plaque ou [[Esc]] ramène le plan de travail à la plaque de base. {{ui:camera.resetWorkplane}} est encore plus rapide : le bouton avec la flèche vers le bas se trouve dans la barre de vue sous l'œil tandis que le plan de travail se trouve sur un visage. [[Shift]]+[[W]] le place directement sur la face actuellement sélectionnée. [[Alt]]+[[W]] le ramène sur la plaque de base à tout moment, qu'il y ait une sélection ou non. Si vous maintenez [[Shift]] tout en cliquant, le plan pointe dans l'autre sens.
 
-Lorsqu'un plan de travail repose sur une face, un œil apparaît à côté de {{ui:camera.placeWorkplane}}. Il masque le plan de travail sans le faire tomber, pour une vision claire du design : de nouvelles formes se posent toujours sur cette face, et la rotation tourne toujours autour d'elle. Un clic sur l'œil le montre à nouveau, tout comme la définition d'un nouveau plan de travail.
+Lorsqu'un plan de travail repose sur une face, un œil apparaît à côté de {{ui:camera.placeWorkplane}}. Il masque le plan de travail sans le faire tomber, pour une vision claire du design : de nouvelles formes se posent toujours sur cette face, et la rotation tourne toujours autour d'elle. Un clic sur l'œil le montre à nouveau, tout comme la définition d'un nouveau plan de travail. Les poignées de taille d'une boîte suivent aussi un plan de travail posé sur l'un de ses côtés : les poignées de coin et d'arête se trouvent sur cette face, et chacune modifie la largeur, la longueur ou la hauteur de la boîte qui court le long d'elle. La poignée au milieu de la face modifie la taille perpendiculairement à elle.
 
 Pour regarder le plan de travail de face, appuie sur [[P]] ou clique sur {{ui:camera.lookOntoWorkplane}} à côté de {{ui:camera.placeWorkplane}} dans la barre de vue. La vue tourne jusqu'à ce que tu voies le plan de face, du côté vers lequel poussent les nouvelles formes, avec son origine au milieu. Sur la plaque de base, c'est la vue de dessus.
 
@@ -190,7 +190,7 @@ La roue dentée dans la ligne du titre ({{ui:editor.workspaceSettings}}) ouvre l
 
 ### Ruban : taille et boutons
 
-{{ui:workspace.toolbarSize}} sous {{ui:workspace.ribbon}} rend les boutons du ruban en haut, son menu de forme, la barre de vue à gauche et le panneau des propriétés à droite plus petits ou plus grands : {{ui:workspace.toolbarSizeSmall}}, {{ui:workspace.toolbarSizeMedium}} (comme toujours) ou {{ui:workspace.toolbarSizeLarge}}. Small laisse plus de place pour le plan de travail sur un ordinateur portable ; grand est plus facile à frapper sur un grand écran ou avec un doigt. Avec de gros boutons, les groupes du ruban passent sur une deuxième rangée lorsque la fenêtre est trop étroite pour eux. La taille se règle dans l'onglet {{ui:workspace.ribbon}} des réglages ; elle est conservée dans ce navigateur et s'applique à chaque conception.
+{{ui:workspace.toolbarSize}} sous {{ui:workspace.ribbon}} rend les boutons du ruban en haut, son menu de forme, la barre de vue à gauche et le panneau des propriétés à droite plus petits ou plus grands : {{ui:workspace.toolbarSizeSmall}}, {{ui:workspace.toolbarSizeMedium}} (comme toujours) ou {{ui:workspace.toolbarSizeLarge}}. Petit laisse plus de place pour le plan de travail sur un ordinateur portable ; grand est plus facile à frapper sur un grand écran ou avec un doigt. Avec de gros boutons, les groupes du ruban passent sur une deuxième rangée lorsque la fenêtre est trop étroite pour eux. La taille se règle dans l'onglet {{ui:workspace.ribbon}} des réglages ; elle est conservée dans ce navigateur et s'applique à chaque conception.
 
 {{ui:workspace.ribbonButtons}} retire du ruban les groupes et les boutons que vous n'utilisez jamais. Cliquez sur un groupe pour ouvrir sa liste : {{ui:workspace.ribbonGroupShown}} retire tout le groupe, la coche à côté d'un bouton seulement ce bouton. {{ui:workspace.ribbonShowAll}} remet tout. Un groupe sans bouton disparaît et les autres se resserrent, si bien qu'une plus grande partie du ruban tient sur une ligne.
 
