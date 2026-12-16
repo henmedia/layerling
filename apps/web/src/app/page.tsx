@@ -112,7 +112,6 @@ import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSuppor
 import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FULL_BACKUP_INTERVAL_MS, folderBackupStale, fullBackupDue } from "@/lib/fileBackupRules";
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { csvSeparator, designListCsv } from "@/lib/designList";
-import { plateCount } from "@/lib/buildPlates";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { createEmbedHostLink, fetchEmbedHostOrigins, type EmbedHost, type EmbedHostLink, type EmbedHostOpenRequest } from "@/lib/embedHost";
@@ -3769,14 +3768,13 @@ export default function Home() {
   // anyway: no design has to be opened for it.
   const saveDesignList = useCallback(() => {
     const rows = localDesigns.map((project) => {
-      const plates = project.workspace ? plateCount(project.workspace) : 1;
       return {
         name: project.name,
         folder: folderPathNames(designFolders, project.folderId).join(" / "),
         createdAt: project.createdAt,
         updatedAt: project.updatedAt,
         shapes: project.shapes,
-        plates,
+        plates: Math.max(1, project.workspace?.plates?.length ?? 1),
         plateNames: project.workspace?.plates ?? [],
         description: readDesignDescription(project.id),
       };
