@@ -3664,6 +3664,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shape.sphere": "Pallo",
   "shape.cone": "Kartio",
   "shape.pyramid": "Pyramidi",
+  "shape.trapezohedron": "Trapetsoedri",
   "shape.wedge": "Kiila",
   "shape.cove": "Kouru",
   "shape.archPart": "Rakennusosa",

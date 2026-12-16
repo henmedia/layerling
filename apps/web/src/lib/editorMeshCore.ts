@@ -58,6 +58,7 @@ import { createBooleanHalfSphereGeometry, createBooleanHollowCylinderGeometry, c
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { createHeadGeometry } from "@/lib/headShape";
+import { createTrapezohedronGeometry } from "@/lib/trapezohedronShape";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
 import { createSnapFitGeometry } from "@/lib/snapFit";
 import { createLatchGeometry } from "@/lib/latchShape";
@@ -521,6 +522,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
     }
     case "pyramid":
       geometry = createPyramidGeometry(width, height, depth, shape.sides ?? 4, shape.topWidth, shape.topDepth);
+      break;
+    case "trapezohedron":
+      geometry = createTrapezohedronGeometry(width, height, depth, shape.sides);
       break;
     case "roof":
       geometry = createBooleanRoofGeometry(width, height, depth);

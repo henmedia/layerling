@@ -3680,6 +3680,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shape.sphere": "Kugel",
   "shape.cone": "Kegel",
   "shape.pyramid": "Pyramide",
+  "shape.trapezohedron": "Trapezoeder",
   "shape.wedge": "Keil",
   "shape.cove": "Hohlkehle",
   "shape.archPart": "Bauteil fürs Haus",

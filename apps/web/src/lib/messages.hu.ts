@@ -3670,6 +3670,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "shape.sphere": "Gömb",
   "shape.cone": "Kúp",
   "shape.pyramid": "Gúla",
+  "shape.trapezohedron": "Trapezoéder",
   "shape.wedge": "Ék",
   "shape.cove": "Holker",
   "shape.archPart": "Épületelem",

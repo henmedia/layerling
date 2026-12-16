@@ -3672,6 +3672,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shape.sphere": "球",
   "shape.cone": "円錐",
   "shape.pyramid": "角錐",
+  "shape.trapezohedron": "ねじれ双角錐",
   "shape.wedge": "くさび",
   "shape.cove": "コーブ",
   "shape.archPart": "建物パーツ",

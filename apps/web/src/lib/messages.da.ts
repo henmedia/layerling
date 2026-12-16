@@ -4188,6 +4188,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shape.sphere": "Kugle",
   "shape.cone": "Kegle",
   "shape.pyramid": "Pyramide",
+  "shape.trapezohedron": "Trapezoeder",
   "shape.wedge": "Kile",
   "shape.cove": "Hulkehl",
   "shape.archPart": "Husdel",

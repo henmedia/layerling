@@ -3664,6 +3664,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shape.sphere": "구",
   "shape.cone": "원뿔",
   "shape.pyramid": "피라미드",
+  "shape.trapezohedron": "엇쌍각뿔",
   "shape.wedge": "쐐기",
   "shape.cove": "오목 곡면",
   "shape.archPart": "건물 부품",

@@ -3632,6 +3632,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "shape.sphere": "球体",
   "shape.cone": "圆锥",
   "shape.pyramid": "棱锥",
+  "shape.trapezohedron": "偏方面体",
   "shape.wedge": "楔形",
   "shape.cove": "凹圆角条",
   "shape.archPart": "建筑构件",

@@ -3910,6 +3910,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "shape.sphere": "Koule",
   "shape.cone": "Kužel",
   "shape.pyramid": "Jehlan",
+  "shape.trapezohedron": "Trapezoedr",
   "shape.wedge": "Klín",
   "shape.cove": "Výžlabek",
   "shape.archPart": "Stavební díl",

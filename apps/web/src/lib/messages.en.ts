@@ -3681,6 +3681,7 @@ export const MESSAGES_EN = {
   "shape.sphere": "Sphere",
   "shape.cone": "Cone",
   "shape.pyramid": "Pyramid",
+  "shape.trapezohedron": "Trapezohedron",
   "shape.wedge": "Wedge",
   "shape.cove": "Cove",
   "shape.archPart": "Building part",

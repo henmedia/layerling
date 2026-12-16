@@ -3815,6 +3815,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shape.sphere": "Sferă",
   "shape.cone": "Con",
   "shape.pyramid": "Piramidă",
+  "shape.trapezohedron": "Trapezoedru",
   "shape.wedge": "Pană",
   "shape.cove": "Scotie",
   "shape.archPart": "Element de casă",

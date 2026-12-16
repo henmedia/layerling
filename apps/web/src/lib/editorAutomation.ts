@@ -198,6 +198,7 @@ const booleanAutomationShapeConfigs: Record<
   sphere: { name: "Sphere", kind: "sphere", color: "#0098c7", props: { steps: 28, sides: 56 } },
   cone: { name: "Cone", kind: "cone", color: "#6e2786", props: { sides: 96, topRadius: 0, baseRadius: 14 } },
   pyramid: { name: "Pyramid", kind: "pyramid", color: "#f2cf10", props: { sides: 4 } },
+  trapezohedron: { name: "Trapezohedron", kind: "trapezohedron", color: "#e6a817", width: 20, depth: 20 * Math.cos(Math.PI / 10), height: 20, props: { sides: 5 } },
   wedge: { name: "Wedge", kind: "wedge", color: "#33983d" },
   cove: { name: "Cove", kind: "cove", color: "#2f8f83" },
   text: { name: "Text", kind: "text", color: "#cf101b", width: 34, depth: 18, height: 28, props: { text: "T", font: "Sans" } },

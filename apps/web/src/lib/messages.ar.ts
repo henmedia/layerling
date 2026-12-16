@@ -4149,6 +4149,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shape.sphere": "كرة",
   "shape.cone": "مخروط",
   "shape.pyramid": "هرم",
+  "shape.trapezohedron": "متعدد الوجوه شبه المنحرف",
   "shape.wedge": "إسفين",
   "shape.cove": "حلية مقعّرة",
   "shape.archPart": "جزء معماري",

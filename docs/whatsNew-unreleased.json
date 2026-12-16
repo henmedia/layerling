@@ -43,6 +43,23 @@
       "de": "Formen"
     },
     "title": {
+      "en": "Trapezohedron: from the ten-sided die to a roller with many faces",
+      "de": "Trapezoeder: vom zehnseitigen Würfel bis zur Rolle mit vielen Flächen"
+    },
+    "body": {
+      "en": "A new shape next to the pyramid with 3 to 24 sides and twice as many flat, kite-shaped faces. It starts with five sides, the ten-sided die; with three sides and the right height it is a cube standing on its corner. It is an exact body, so you can fillet, hollow out and cut it and export it as STEP.",
+      "de": "Eine neue Form neben der Pyramide mit 3 bis 24 Seiten und doppelt so vielen flachen, drachenförmigen Flächen. Sie beginnt mit fünf Seiten, also dem zehnseitigen Würfel; mit drei Seiten und der passenden Höhe ist sie ein Würfel, der auf der Ecke steht. Sie ist ein exakter Körper: Du kannst sie verrunden, aushöhlen, schneiden und als STEP ausgeben."
+    },
+    "guide": {
+      "section": "addShape"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen"
+    },
+    "title": {
       "en": "A fillet or chamfer at the foot that stays with the shape",
       "da": "En afrunding eller fas ved foden, der bliver på formen",
       "de": "Verrundung oder Fase am Fuß, die an der Form bleibt"

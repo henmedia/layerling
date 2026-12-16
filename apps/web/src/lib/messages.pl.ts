@@ -3901,6 +3901,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shape.sphere": "Kula",
   "shape.cone": "Stożek",
   "shape.pyramid": "Piramida",
+  "shape.trapezohedron": "Trapezoedr",
   "shape.wedge": "Klin",
   "shape.cove": "Wklęska",
   "shape.archPart": "Element domu",

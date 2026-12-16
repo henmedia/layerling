@@ -3808,6 +3808,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shape.sphere": "כדור",
   "shape.cone": "חרוט",
   "shape.pyramid": "פירמידה",
+  "shape.trapezohedron": "טרפזוהדרון",
   "shape.wedge": "טריז",
   "shape.cove": "פינה קעורה",
   "shape.archPart": "רכיב בניין",

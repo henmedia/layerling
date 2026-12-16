@@ -4058,6 +4058,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shape.sphere": "Сфера",
   "shape.cone": "Конус",
   "shape.pyramid": "Пирамида",
+  "shape.trapezohedron": "Трапецоэдр",
   "shape.wedge": "Клин",
   "shape.cove": "Галтель",
   "shape.archPart": "Деталь дома",

@@ -3752,6 +3752,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shape.sphere": "Sfär",
   "shape.cone": "Kon",
   "shape.pyramid": "Pyramid",
+  "shape.trapezohedron": "Trapetsoeder",
   "shape.wedge": "Kil",
   "shape.cove": "Hålkäl",
   "shape.archPart": "Husdel",

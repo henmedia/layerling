@@ -3681,6 +3681,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shape.sphere": "Bol",
   "shape.cone": "Kegel",
   "shape.pyramid": "Piramide",
+  "shape.trapezohedron": "Trapezoëder",
   "shape.wedge": "Wig",
   "shape.cove": "Holle hoeklijst",
   "shape.archPart": "Bouwdeel",

@@ -23,7 +23,7 @@ export const editorTargetSchema = {
  * aus der Formenbibliothek (#1931): ein Mehrkant mit drei Seiten, auf eine Seite gelegt.
  */
 export const creatableShapeKinds = [
-  "box", "roundedBox", "cube", "cylinder", "slot", "ellipse", "polygon", "roof", "sphere", "cone", "pyramid", "wedge", "cove", "archPart",
+  "box", "roundedBox", "cube", "cylinder", "slot", "ellipse", "polygon", "roof", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "cove", "archPart",
   "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "loft", "vase", "tube", "bentTube", "star", "heart", "crescent", "sector", "text", "thread", "spring", "gridfinity", "gear", "hirth", "pulley", "patties", "pictureFrame", "windowFrame", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "pipeClamp",
   "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "ruler", "sketch",
 ];
@@ -66,7 +66,7 @@ export const threadSizeSetting = {
  * geprueft wie in den Einstellungen; was daneben liegt, wird eingefangen.
  */
 export const shapeSettingSchema = {
-  sides: { type: "number", description: "Cylinder, ellipse, finishing washer, slot, cone, curved cone, head, tube, polygon, pyramid, round roof, teardrop, counterbore, countersink, doubleCountersink, torus (around the ring), sector (3 to 64: its circles become polygons with a corner at twelve o'clock; left out, the sector stays round). Left out on a round body, the side count follows the diameter." },
+  sides: { type: "number", description: "Cylinder, ellipse, finishing washer, slot, cone, curved cone, head, tube, polygon, pyramid, trapezohedron (3 to 24, default 5: 2n kite faces), round roof, teardrop, counterbore, countersink, doubleCountersink, torus (around the ring), sector (3 to 64: its circles become polygons with a corner at twelve o'clock; left out, the sector stays round). Left out on a round body, the side count follows the diameter." },
   steps: { type: "number", description: "Sphere, half sphere and paraboloid: how finely the surface is divided. Torus: how finely the tube is divided; left out, it follows the size." },
   bevel: { type: "number", description: "Tube: wall thickness. Text: rounding of the lettering." },
   segments: { type: "number", description: "Text only: steps in the rounding." },
@@ -105,7 +105,7 @@ export const shapeSettingSchema = {
   headTop: { type: "number", description: "Head only: the diameter of a flat top as a share of the width, 0 to 0.9; 0 is a round dome (an egg), higher values give a straighter, tube-like helmet. Default 0." },
   topWidth: { type: "number", description: "Pyramid only: width of the flat top. 0 runs to a point." },
   topDepth: { type: "number", description: "Pyramid only: depth of the flat top. 0 runs to a point." },
-  taperTopWidth: { type: "number", description: "Taper, on every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, bentTube, loft, vase, teardrop, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, patties and ruler: width of the top face. Setting one value of a face pins the other." },
+  taperTopWidth: { type: "number", description: "Taper, on every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, trapezohedron, bentTube, loft, vase, teardrop, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, patties and ruler: width of the top face. Setting one value of a face pins the other." },
   taperTopDepth: { type: "number", description: "Taper, on every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, bentTube, loft, vase, teardrop, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, patties and ruler: depth of the top face." },
   taperBottomWidth: { type: "number", description: "Taper, on every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, bentTube, loft, vase, teardrop, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, patties and ruler: width of the bottom face." },
   taperBottomDepth: { type: "number", description: "Taper, on every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, bentTube, loft, vase, teardrop, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, patties and ruler: depth of the bottom face." },

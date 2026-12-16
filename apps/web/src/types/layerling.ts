@@ -9,6 +9,7 @@ export type ShapeKind =
   | "scribble"
   | "cone"
   | "pyramid"
+  | "trapezohedron"
   | "roof"
   | "text"
   | "roundRoof"

@@ -136,10 +136,14 @@ export type CadModifierProfilePart = {
    * tapered or leaning extrusion. Each loop is joined to its partner by
    * straight lines (a ruled loft), which is exactly what the display's taper
    * and lean do between the two ends.
+   * "polyhedron": `faces` holds the closed planar polygons in the shape's own
+   * frame (y up, bottom at y = 0), sewn into a solid of plane faces.
    * Either way `transform` places the result on the shape (for the teardrop it
    * also lays the extrusion on its side).
    */
-  kind: "extrusion" | "revolution" | "sweep" | "loft";
+  kind: "extrusion" | "revolution" | "sweep" | "loft" | "polyhedron";
+  /** Polyhedron only: the closed planar faces (each >= 3 corners) in the shape's own frame. */
+  faces?: Array<Array<{ x: number; y: number; z: number }>>;
   /**
    * Revolution only: a slotted screw hole (Discussion #1531). The half-section is turned whole at each end of a slot
    * `length` long, and the whole section, both halves, is pushed along the slot between them. The slot runs along
