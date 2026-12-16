@@ -2,6 +2,7 @@ import { shaftBoreCutter } from "@/lib/shaftBoreSolid";
 import { loftEaseShare, LOFT_SMOOTH_SECTIONS } from "@/lib/loftEase";
 import { JoinType, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import type { CadModifierProfileLoop, CadModifierProfilePart, CadModifierProfileSegment } from "@/lib/cadModifierTypes";
+import { flaredSolid } from "@/lib/cadFlare";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 /*
@@ -90,6 +91,25 @@ export function profileArea(profile: CadModifierProfilePart) {
 }
 
 function profileExtent(profile: CadModifierProfilePart) {
+  if (profile.kind === "polyhedron" && profile.faces?.length) {
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    let minZ = Infinity;
+    let maxZ = -Infinity;
+    for (const face of profile.faces) {
+      for (const point of face) {
+        minX = Math.min(minX, point.x);
+        maxX = Math.max(maxX, point.x);
+        minY = Math.min(minY, point.y);
+        maxY = Math.max(maxY, point.y);
+        minZ = Math.min(minZ, point.z);
+        maxZ = Math.max(maxZ, point.z);
+      }
+    }
+    return Math.max(maxX - minX, maxY - minY, maxZ - minZ, profile.height, 1e-3);
+  }
   const bounds = profileLoopBounds(profile.loops[0]);
   return Math.max(bounds[2] - bounds[0], bounds[3] - bounds[1], profile.height, 1e-3);
 }
@@ -109,8 +129,21 @@ export function isWholeEllipse(segment: CadModifierProfileSegment) {
 
 /** Throws unless every number is finite, every loop closes and every arc ends where it says. */
 export function validateCadProfile(profile: CadModifierProfilePart) {
-  if (profile.kind !== "extrusion" && profile.kind !== "revolution" && profile.kind !== "sweep" && profile.kind !== "loft") throw new Error(`Unsupported CAD profile: ${String((profile as { kind: unknown }).kind)}`);
+  if (profile.kind !== "extrusion" && profile.kind !== "revolution" && profile.kind !== "sweep" && profile.kind !== "loft" && profile.kind !== "polyhedron") throw new Error(`Unsupported CAD profile: ${String((profile as { kind: unknown }).kind)}`);
   if (!Number.isFinite(profile.height) || profile.height <= 0) throw new Error("The profile has no height");
+  if (profile.kind === "polyhedron") {
+    const faces = profile.faces ?? [];
+    if (faces.length < 4) throw new Error("The polyhedron needs at least four faces");
+    for (const face of faces) {
+      if (face.length < 3) throw new Error("A polyhedron face needs at least three corners");
+      for (const point of face) {
+        if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || !Number.isFinite(point.z)) {
+          throw new Error("A polyhedron face has an invalid corner");
+        }
+      }
+    }
+    return;
+  }
   if (!profile.loops.length) throw new Error("The profile has no outline");
   if (profile.kind === "sweep") validateSweepPath(profile.path);
   if (profile.kind === "loft" && profile.apex) {
@@ -1336,6 +1369,25 @@ function roundedTrimmedEnds(cad: OcctKernel, solid: ShapeHandle, top: number, bo
   return rounded;
 }
 
+/**
+ * A closed polyhedron of planar faces (such as the trapezohedron), built face by face
+ * so every face is an exact plane and sewn into one outward-facing valid solid.
+ */
+function polyhedronSolid(cad: OcctKernel, profile: CadModifierProfilePart, tolerance: number) {
+  const polygons = profile.faces ?? [];
+  const faces = polygons.map((points) => {
+    const edges = points.map((point, index) => cad.makeLineEdge(point, points[(index + 1) % points.length]));
+    return cad.makeFace(cad.makeWire(edges));
+  });
+  const sewn = cad.sew(faces, tolerance * 100);
+  const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell");
+  if (shells.length !== 1) throw new Error(`The polyhedron faces did not close into one shell (${shells.length})`);
+  let solid = cad.makeSolid(shells[0]);
+  if (!(cad.getVolume(solid) > 0)) solid = cad.makeSolid(cad.reverseShape(shells[0]));
+  if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The polyhedron faces did not make a valid solid");
+  return solid;
+}
+
 export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfilePart, options: ProfileSolidOptions = {}): ShapeHandle {
   if (profile.trim && profile.kind === "extrusion") {
     // Slope along: the plain body, and what of it lies inside the side outline pushed across.
@@ -1360,6 +1412,7 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
     }
   }
   const tolerance = profileExtent(profile) * 1e-6;
+  if (profile.kind === "polyhedron") return polyhedronSolid(cad, profile, tolerance);
   if (profile.kind === "loft") {
     const solid = loftSolid(cad, profile, tolerance);
     if (!cad.isSolid(solid) || !cad.isValid(solid)) throw new Error("The lofted profile solid is not valid");
@@ -1404,6 +1457,8 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
     solid = repairedSolids[0];
   }
   if (!(cad.getVolume(solid) > 0)) throw new Error("The profile solid is inside out");
+  // A flare at the foot or top (shapeFlare.ts) runs out from the walls of the plain extrusion.
+  if (profile.flare && profile.kind === "extrusion") return flaredSolid(cad, solid, profile.height, profile.flare);
   const topFillet = profile.capFillet ?? 0;
   const bottomFillet = profile.capFilletBottom ?? topFillet;
   if ((topFillet > 1e-4 || bottomFillet > 1e-4) && profile.kind === "extrusion") {

@@ -21,7 +21,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 形状库提供：
 
-- **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（三到二十四条边）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（侧面向内弯成像伪球面那样的喇叭形，或向外鼓成圆顶；由 {{ui:prop.curvedConeTop}} 和 {{ui:prop.curvedConeBend}} 设置，并且像所有精确实体一样可以抽壳和倒圆角）、{{ui:shape.pyramid}}（三到二十四条边，因此也有三棱锥）、{{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（收窄成圆头的穹顶，高度随离轴距离的平方下降）、{{ui:shape.head}}（没有脸、面罩和眼洞的光滑头部或头盔毛坯，可用来做角色扮演头盔或人台；{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}} 和 {{ui:prop.headTop}} 能把它从蛋形经钟形调成笔直的管，长度随你定，也能像任何精确实体一样被掏空、偏移和用来切割）、{{ui:shape.torus}} 和 {{ui:shape.sector}}。
+- **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（三到二十四条边）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（侧面向内弯成像伪球面那样的喇叭形，或向外鼓成圆顶；由 {{ui:prop.curvedConeTop}} 和 {{ui:prop.curvedConeBend}} 设置，并且像所有精确实体一样可以抽壳和倒圆角）、{{ui:shape.pyramid}}（三到二十四条边，因此也有三棱锥）、{{ui:shape.trapezohedron}}（3 至 24 边，拥有两倍数量的平面鸢形面；默认 5 边为十面骰子，设为 3 边且高度约为宽度的 1.0607 倍时即为角尖立起的立方体）、{{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（收窄成圆头的穹顶，高度随离轴距离的平方下降）、{{ui:shape.head}}（没有脸、面罩和眼洞的光滑头部或头盔毛坯，可用来做角色扮演头盔或人台；{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}} 和 {{ui:prop.headTop}} 能把它从蛋形经钟形调成笔直的管，长度随你定，也能像任何精确实体一样被掏空、偏移和用来切割）、{{ui:shape.torus}} 和 {{ui:shape.sector}}。
 - **{{ui:library.section.vessels}}：** 从一个轮廓过渡到另一个轮廓的 {{ui:shape.loft}}，比如从方形到圆形，{{ui:shape.tube}}，由最多十二段直管及之间的弯头组成的 {{ui:shape.bentTube}}，以及 {{ui:shape.vase}}、{{ui:vase.purposePot}} 和 {{ui:prop.vaseLamp}}。
 - **{{ui:library.section.holes}}：** 用于螺钉头的 {{ui:shape.counterbore}} 和 {{ui:shape.countersink}}、用于水平孔的 {{ui:shape.teardrop}}，以及用于 USB、HDMI、DisplayPort 和 RJ45 插座的 {{ui:shape.port}}。{{ui:threadInsert.title}} 和 {{ui:magnetPocket.title}} 直接在你选中的实体上打出孔；它们不能拖入设计。
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（螺杆、螺钉、螺母和螺纹孔）、沉头螺钉下的 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、一体打印的 {{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（可折平的提手，一体打印）、{{ui:shape.dovetail}} 和 {{ui:shape.pipeClamp}}。更多见[螺纹与机械件](chapter:threads-and-mechanics)。
@@ -34,7 +34,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}，它只是测量工具，永远不会出现在导出文件中。
 - **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（提供九种风格，用于窗户、门、屋顶和招牌）、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}} 和 {{ui:shape.gratingPlatform}}。
 
-有两种方式可以得到三角形：三边的 {{ui:shape.polygon}} 是等腰三角形，也就是 Tinkercad 的“Roof”；{{ui:shape.wedge}} 是直角三角形。两者都是真正的三棱柱。要挖出三角形孔，复制该形状，把副本缩小，标记为孔，然后用 {{ui:editor.tool.centerOnWorkplane}} 或 {{ui:editor.tool.align}} 对齐。两者都按形状的边界框工作，也就是包围它的最小方框，所以被切掉一半的正方形仍按完整正方形计算。命令搜索（[[Ctrl]]+[[K]]）在“triangle”或“roof”下也能找到这两种形状。楔形的属性里还有{{ui:prop.wedgeAngle}}，即其斜面与平台的夹角。输入一个角度，高度会在宽度不变的情况下随之改变，便于把面上的工作平面设成一定的倾角。
+有两种方式可以得到三角形：三边的 {{ui:shape.polygon}} 是等腰三角形，也就是 Tinkercad 的“Roof”；{{ui:shape.wedge}} 是直角三角形。两者都是真正的三棱柱。要挖出三角形孔，复制该形状，把副本缩小，标记为孔，然后用 {{ui:editor.tool.centerOnWorkplane}} 或 {{ui:editor.tool.align}} 对齐。两者都按形状的边界框工作，也就是包围它的最小方框，所以被切掉一半的正方形仍按完整正方形计算。命令搜索（[[Ctrl]]+[[K]]）在“triangle”下也能找到这两种形状，在“roof”下则能找到多边形。楔形的属性里还有{{ui:prop.wedgeAngle}}，即其斜面与平台的夹角。输入一个角度，高度会在宽度不变的情况下随之改变，便于把面上的工作平面设成一定的倾角。
 
 {{ui:shape.cove}}是用于内角的条：两个平面贴在两面壁上，它们之间的一面是凹的。当{{ui:prop.width}}和{{ui:prop.height}}相等时，凹面是四分之一圆，平滑地过渡到两面壁，就像倒圆的内棱；{{ui:prop.coveRadius}}让它更平。凹面本身在两端收尖到零；{{ui:prop.coveLand}}把两个薄端切成平口，这样才能打印，圆角也有边可用。它像{{ui:shape.wedge}}一样沿长度方向平放，并且是精确实体，因此倒角、圆角和 STEP 导出都可以用在它上面。
 
@@ -65,7 +65,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - **{{ui:inspector.finish}}：** 在颜色下方，用于展示模型：{{ui:finish.matte}}、{{ui:finish.glossy}}、{{ui:finish.metal}}、{{ui:finish.brushed}}、{{ui:finish.wood}} 或 {{ui:finish.stone}}。颜色仍由你决定：灰色金属看起来像钢，金色像黄铜；木材沿长度方向显示年轮，石材显示带纹理的斑点。下方的 {{ui:inspector.finishPresets}}（如 {{ui:finishPreset.steel}}、{{ui:finishPreset.brass}} 或 {{ui:finishPreset.oak}}）一键设置外观和合适的颜色。{{ui:finish.standard}} 取消外观。它和 {{ui:inspector.transparent}} 一样只影响显示：打印、文件中的颜色和所有导出都不变。
 - **{{ui:inspector.multicolor}}：** 用于分组或捆绑；[[Shift]]+[[M]] 可切换。开启后，分组中的每个部件都显示自己的颜色，被孔挖成单一实体的分组也一样（孔留下的壁采用被挖实体的颜色）。两个部件平齐叠在一起时，重叠处取对象列表中位置较高的那个部件的颜色。为分组选择颜色会关闭它，并给整个分组上色；各部件自己的颜色仍保留在下面，所以再次开启时会恢复。捆绑一开始就是开启的；关闭后，捆绑会以单一颜色显示和导出。你新建的纯实体分组一开始是关闭的，显示为一个整体；之前建立的分组仍显示各部件的颜色。为某个分组开启后，之后新建的分组也会一开始就开启，直到你再次为某个分组关闭它；浏览器会记住这一选择。导出 3MF 时，每个部件都保留自己的颜色，切片软件可据此把部件映射到耗材；OBJ 把颜色记录在顶点上，所以两种颜色的交界在那里会略显粗糙。开关下方的 {{ui:inspector.partColors}} 列出分组或捆绑中的实体部件（最多 12 个；孔不列出，被挖成单一网格的分组没有此列表），每个部件带一个色块：选一次颜色只给该部件重新上色，无需打开分组，并算作一个撤销步骤。
 - **{{ui:inspector.properties}}：** 尺寸以及属于这个形状的一切。圆柱体有直径、高度和边数。圆管或圆环有 {{ui:prop.outerDiameter}}、{{ui:prop.innerDiameter}}（用于已知轴径的衬套）和壁厚：任意两个值可得出第三个，输入顺序不限。最后输入的值保持不变，第三个随之改变：壁厚 1 毫米，再输入外径 30 毫米，内径就是 28 毫米。尚未输入任何一个时：设置外径时内孔保持不变，壁厚随之改变；设置内径时外径保持不变，壁厚随之改变；内孔比管更宽时，外径会按壁厚增大。管的长度就是它的高度。被拉过一条边的非圆管，会用“长度”和“宽度”两个值代替原来的外径；在那里改变宽度时壁厚保持不变。在 {{ui:prop.bentTubeProfile}} 和 {{ui:prop.bentTubeInnerProfile}} 下，直管也能像 {{ui:shape.bentTube}} 一样，在外部或内部采用 {{ui:bentTube.profileSquare}}、{{ui:bentTube.profileHexagon}} 或 {{ui:bentTube.profileOctagon}}（按对边距离测量），或选择 {{ui:bentTube.innerNone}} 做成实心棒。齿轮有齿数，弹簧有圈数。离开默认值的数值名称旁会出现一个小箭头：单击只恢复这个数值，无论你之后还做了什么，这一点与撤销不同。双击滑块也一样，这里以及工作区设置中的滑块都是如此。用鼠标拖动时，长度滑块会吸附到吸附步距，因此高度会得到整毫米值（网格关闭时以及短滑块上不会）；输入的值和滑块上的方向键仍保持精确。底部的 {{ui:inspector.saveDefaults}} 会把当前值设为这类形状的起始值（与设置中的 {{ui:workspace.shapeDefaults}} 相同），{{ui:inspector.resetDefaults}} 则恢复应用的默认值。 开启{{ui:prop.tubeBoreHole}}后，管子编组时其孔算作空洞：它也会切开与管子编组在一起的物体的壁，于是T形相接的两根管子彼此贯通。有开口的弯管也有同样的开关。
-- **{{ui:inspector.makeEllipse}}：** 仅用于圆柱体。圆柱体始终是圆的：它只有一个直径，每个手柄都会同时改变两侧。要得到椭圆，单击此项，它就会变成 {{ui:shape.ellipse}}——同一个实体，之后你可以分别设置它的长度和宽度。带有倒角、圆角或壁的圆柱体，以及旋转过或分组过的圆柱体，不能这样转换；这些情况请从一开始就使用 {{ui:shape.ellipse}}。
+- **{{ui:inspector.makeEllipse}}：** 仅用于圆柱体。圆柱体始终是圆的：它只有一个直径，每个手柄都会同时改变两侧。要得到椭圆，单击此项，它就会变成 {{ui:shape.ellipse}}——同一个实体，之后你可以分别设置它的长度和宽度。带有倒角、圆角或壁的圆柱体，经过包裹、切块或分组的圆柱体，以及已经转为网格的圆柱体，不能这样转换；这些情况请从一开始就使用 {{ui:shape.ellipse}}。
 - **{{ui:inspector.taper}}：** 顶部和底部尺寸不同，例如用于斜面或漏斗。打开 {{ui:inspector.keepProportions}} 后，同一端的长度和宽度按当前比例一起变化，方形顶部仍是方形；顶部和底部互不影响。
 - **{{ui:inspector.twist}}：** 让顶部相对底部扭转或横向偏移。这样可以做出扭转的柱子和倾斜的塔。{{ui:prop.twistRoundHint}}
 - **{{ui:inspector.slope}}：** 让顶部朝一端倾斜下降。{{ui:prop.slopeSide}} 选择哪一端，{{ui:prop.slopeEnd}} 或 {{ui:prop.slopeAngle}} 决定降多低，{{ui:prop.slopeCurve}} 决定顶部是直的（0）、向上鼓起（大于 0）还是下凹（小于 0）。另一端保持物体的高度。设定后，低端顶部会出现一个橙色圆点，可像调整高度一样上下拖动。适合沿长度方向降低的屋顶、坡道或斜切的管端。
@@ -83,7 +83,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 锥形或倾斜的长方体、圆柱体、椭圆、多边形、管或圆环保持精确形状；胶囊、星形、心形、月牙、燕尾、顶部和底部边缘未倒圆的圆角长方体，以及直的或圆的滚花（其倒角端也随之收窄）同样如此：倒角和圆角可以像在普通形状上一样作用于它，STEP 导出也会写出它。扭曲的形状同样如此：它的截面随高度精确旋转，侧面从底部到顶部均匀盘旋。
 
-{{ui:inspector.slope}} 提供于长方体、圆角长方体、圆柱体、椭圆、多边形、管、圆环、楔形和圆屋顶。楔形和圆屋顶沿深度方向放置，因此只能向前或向后倾斜。倾斜后的实体保持精确形状，所以倒角、圆角和 STEP 导出都可以像在普通形状上一样使用；只有顶部和底部边缘已倒圆的圆角长方体，以及同时带有锥度、扭曲或倾斜的斜坡，会停留在显示网格上。
+{{ui:inspector.slope}} 提供于长方体、圆角长方体、圆柱体、椭圆、多边形、管、圆环、楔形和圆屋顶。楔形和圆屋顶沿深度方向放置，因此只能向前或向后倾斜。倾斜后的实体保持精确形状，所以倒角、圆角和 STEP 导出都可以像在普通形状上一样使用；同时带有锥度、扭曲或倾斜的斜坡、对称斜坡、切出的圆柱块，以及低端留给顶部和底部圆角空间过小的圆角长方体，会停留在显示网格上。
 
 {{ui:inspector.narrow}} 提供于除管和圆环以外的相同形状（管和圆环的壁在横向会比纵向变薄）。收窄的长方体，以及收窄、倾斜或两者兼有的楔形和圆屋顶，同样保持精确形状。其余形状目前仅以显示网格呈现：收窄的圆柱体、椭圆、多边形或圆角长方体，以及同时倾斜又收窄的长方体。此时倒角、圆角和 STEP 导出作用于该网格，而非精确实体。
 
@@ -134,12 +134,12 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 除了设置之外，形状本身也有手柄：
 
-- **角和边**用于放大或缩小形状。把其中一个拖过对侧，形状会在该边的另一侧继续增大。顶部的箭头在底面下方做同样的事。拖动角时按住 [[Shift]] 可同时缩放宽度、深度和高度并保持比例；按住 [[Alt]] 则从中心缩放，而不是从对角缩放。没有键盘，或者不想按键时，可开启属性顶部的 {{ui:inspector.keepProportions}}：此后角始终保持比例，输入宽度、深度或高度之一，另外两个会按相同比例缩放。该设置会被记住。
+- **角和边**用于放大或缩小形状。把其中一个拖过对侧，形状会在该边的另一侧继续增大。顶部的箭头在底面下方做同样的事。拖动角时按住 [[Shift]] 可同时缩放宽度、深度和高度并保持比例；按住 [[Alt]] 则从中心缩放，而不是从对角缩放。没有键盘，或者不想按键时，可开启属性顶部的 {{ui:inspector.keepProportions}}：此后角始终保持比例，输入宽度、深度或高度之一，另外两个会按相同比例缩放。该设置会被记住。勾选后，各边中间的控制点和顶部的箭头也会同时改变另外两个尺寸。
 - 在属性中打开{{ui:inspector.growFromCenter}}后，无论用滑块、鼠标滚轮、输入的数字还是手柄改变尺寸，形状的中心都保持不动，无需按住 [[Alt]]。该设置会被记住。
 - 形状**上方的蓝色箭头**抬高或降低形状；从一开始按住 [[Alt]]，会在松开处生成一个副本，方便叠放。**顶面上的白色手柄**改变高度。
-- 顶部的**红色和绿色箭头**只沿 X 或只沿 Y 移动形状。形状会沿这条线跟随鼠标，即使从很低的角度看平台也是如此，而自由拖动在那里会跑得很远。它像拖动时一样吸附到其他形状，之后可以点击移动的距离并输入精确值。如果碍事，可在设置中关闭 {{ui:workspace.showSlideArrows}}。
-- **弧形箭头**旋转它。
-- **形状旁的数值**显示尺寸。单击其中一个会打开字段，可输入想要的数字。按 [[Enter]] 时，形状从该数字对面的边开始增大，与拖动时相同；按 [[Alt]]+[[Enter]] 时，它围绕自己的中心增大，因此与另一个形状对齐过的形状仍保持对齐。不按 [[Alt]] 时，底面保持不动，高度向上增大；按 [[Alt]]+[[Enter]] 时，中心在上下方向也保持不动，所以侧躺的形状（例如管子上的横向孔）仍然居中。右侧属性中的字段不用按键就在水平方向保持中心，按 [[Alt]]+[[Enter]] 时上下方向也保持。侧放的圆形形状（如圆柱、管、圆锥或椭圆）的直径，在这些字段中无需按键就会围绕其轴线变化。如果它放在平台上，则会留在平台上。[[Tab]] 保留数字并打开下一个（宽度、深度、高度）；[[Shift]]+[[Tab]] 返回上一个。在已单击过的属性字段中，鼠标滚轮也会改变数值：一格一个单位，按住 [[Shift]] 为十倍，[[Ctrl]] 为十分之一，[[Alt]] 为百分之一。未单击过的字段把滚轮留给面板，由面板滚动。
+- 顶部的**红色和绿色箭头**只沿 X 或只沿 Y 移动形状。形状会沿这条线跟随鼠标，即使从很低的角度看平台也是如此，而自由拖动在那里会跑得很远。它像拖动时一样吸附到其他形状，之后可以点击移动的距离并输入精确值。从头按住 [[Alt]] 拖动时，移动的是副本，原形状留在原地，与蓝色箭头相同；按住 [[Alt]] 也会让副本不受吸附约束。如果碍事，可在设置中关闭 {{ui:workspace.showSlideArrows}}。
+- **弧形箭头**旋转它。从头按住 [[Alt]] 拖动时，原形状保持不动，旋转的是副本，因此一根长条和它旋转 90° 的副本就能组成十字。
+- **形状旁的数值**显示尺寸。单击其中一个会打开字段，可输入想要的数字。按 [[Enter]] 时，形状从该数字对面的边开始增大，与拖动时相同；按 [[Alt]]+[[Enter]] 时，它围绕自己的中心增大，因此与另一个形状对齐过的形状仍保持对齐。如果在属性中勾选了 {{ui:inspector.keepProportions}}，或按 [[Shift]]+[[Enter]]，另外两个尺寸会按相同比例随之变化。不按 [[Alt]] 时，底面保持不动，高度向上增大；按 [[Alt]]+[[Enter]] 时，中心在上下方向也保持不动，所以侧躺的形状（例如管子上的横向孔）仍然居中。右侧属性中的字段不用按键就在水平方向保持中心，按 [[Alt]]+[[Enter]] 时上下方向也保持；在那里按 [[Shift]]+[[Enter]] 同样会让另外两个尺寸随之变化。侧放的圆形形状（如圆柱、管、圆锥或椭圆）的直径，在这些字段中无需按键就会围绕其轴线变化。如果它放在平台上，则会留在平台上。[[Tab]] 保留数字并打开下一个（宽度、深度、高度）；[[Shift]]+[[Tab]] 返回上一个。在已单击过的属性字段中，鼠标滚轮也会改变数值：一格一个单位，按住 [[Shift]] 为十倍（在尺寸或位置字段中为吸附网格步长），[[Ctrl]] 为十分之一，[[Alt]] 为百分之一。未单击过的字段把滚轮留给面板，由面板滚动。
 - **单击一个角**（不拖动）会同时打开宽度和深度。输入第一个，按 [[Tab]] 切到第二个，按 [[Enter]] 应用两者。[[Esc]] 取消。
 - 当你指向、拖动某个控制柄或数字，或在数字中输入时，右侧属性中对应的字段会加上橙色边框，让你看清正在更改哪个值。如果该字段所在的卡片已折叠，则边框加在卡片标题上。抓住控制柄或打开数字时，面板会滚动到该字段，按键仍作用于形状。单击（不拖动）顶部的手柄、一条边或 X、Y 箭头，会把光标放进对应字段并选中其中的数字：这时方向键 [[↑]] 和 [[↓]] 改变数值，按住 [[Shift]]、[[Ctrl]] 或 [[Alt]] 则按其他步长变化，与鼠标滚轮相同。[[Esc]] 或在视图中单击会把按键交还给形状。
 
@@ -153,7 +153,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ## 复制与重复
 
-{{ui:editor.tool.copy}}、{{ui:editor.tool.paste}} 和 {{ui:editor.tool.duplicate}} 位于功能区（{{ui:editor.group.clipboard}}）。[[Ctrl]]+[[D]] 复制选中项。layerling 会记住你上次如何移动或旋转副本，并在下次复制时再次应用。这样几下按键就能做出一排孔或一排台阶。同时选中多个零件也可以：复制整层，把副本抬高，之后每按一次 [[Ctrl]]+[[D]] 都会以相同间距叠上下一层。规则排列还可以使用阵列，见[选择与排列](chapter:select-and-arrange)。 如果你还调整了副本的大小，之后的每个副本都会再按同样的比例缩放，和 Tinkercad 一样。
+{{ui:editor.tool.copy}}、{{ui:editor.tool.paste}} 和 {{ui:editor.tool.duplicate}} 位于功能区（{{ui:editor.group.clipboard}}）。[[Ctrl]]+[[D]] 复制选中项。layerling 会记住你上次如何移动或旋转副本，并在下次复制时再次应用。这样几下按键就能做出一排孔或一排台阶。同时选中多个零件也可以：复制整层，把副本抬高，之后每按一次 [[Ctrl]]+[[D]] 都会以相同间距叠上下一层。规则排列还可以使用阵列，见[选择与排列](chapter:select-and-arrange)。 如果你还调整了副本的大小，之后的每个副本都会再按同样的比例缩放，和 Tinkercad 一样。你自己命名的形状复制后会沿用原名，如“支架（副本）”，接着是“支架（副本 2）”等，以便对象列表保持清晰；只使用 layerling 默认名称（如“长方体”）的形状则保持原名。
 
 > **提示：** 如果某个形状不肯接受你想要的尺寸，通常是新形状的限制所致。在设置的 {{ui:workspace.shapeDefaults}} 下，你可以决定每种形状如何开始，以及最大能有多大。
 
@@ -213,6 +213,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 在实体上加凹槽、滚花、蜂窝或凸点，让它更好握或更好看：在形状设置中打开 {{ui:inspector.surfaceTexture}}。顶部 {{ui:editor.section.surface}} 组里的 {{ui:inspector.surfaceTexture}} 按钮作用相同：它为选中的实体打开或关闭这张卡片，卡片打开时按钮保持高亮。 与其他卡片不同，layerling 不会记住它：选择其他实体或不选任何实体时，它会重新关闭。
 
+![带有表面纹理的两个圆柱体：蜂巢和滚花。](shot:surface-texture)
+
 1. 选择 {{ui:inspector.surfacePattern}}、它的 {{ui:inspector.surfaceSpacing}} 和 {{ui:inspector.surfaceDepth}}。{{ui:inspector.surfaceDirection}} 决定纹理是压进实体还是凸出实体。对于 {{ui:surfaceTexture.bumps}}，{{ui:inspector.surfaceBumpShape}} 可在 {{ui:surfaceTexture.bumpDome}}、{{ui:surfaceTexture.bumpCone}}、{{ui:surfaceTexture.bumpSoft}} 和 {{ui:surfaceTexture.bumpFlat}} 之间选择。在 {{ui:inspector.surfaceBumpGrid}} 下，它们可以 {{ui:surfaceTexture.bumpGridStaggered}}（每隔一行错开半个间距），或排成 {{ui:surfaceTexture.bumpGridStraight}}。
 2. 在 {{ui:inspector.surfaceProjection}} 下，杯子、旋钮或把手等圆形实体选 {{ui:surfaceTexture.cylinder}}。图案绕 {{ui:inspector.surfaceAxis}} 一圈，间距会略作取整，使一圈正好是整数个凹槽或单元：图案闭合，没有接缝。{{ui:surfaceTexture.allRound}} 适合不是圆形的实体，{{ui:surfaceTexture.flatProjection}} 适合从上方看的盖子或平板。保持 {{ui:surfaceTexture.auto}}，Layerling 会替你选择：圆形实体以及像盒子这样直立的棱角实体用 {{ui:surfaceTexture.cylinder}}（图案随外轮廓走，无接缝地绕过棱边，凸起的图案会顺着棱边弯过去），其他棱角实体用 {{ui:surfaceTexture.allRound}}。在球体或其他各个方向都圆的物体上，绕轴铺设的图案越往上越被挤压，并在顶部汇成星形。对于 {{ui:surfaceTexture.honeycomb}}、{{ui:surfaceTexture.bumps}}、{{ui:surfaceTexture.cells}}、{{ui:surfaceTexture.hammered}} 和 {{ui:surfaceTexture.topographic}}，可以改用 {{ui:surfaceTexture.even}}，在球体和类似的穹顶状物体上 {{ui:surfaceTexture.auto}} 也会自动选用它：图案均匀分布在表面本身，顶部与中间一样大。将 {{ui:inspector.surfaceTopFree}} 设为 0，图案就能一直铺到顶端。
 3. 单击 {{ui:inspector.surfaceApply}}。大的实体需要几秒钟，期间可以继续工作。
@@ -245,7 +247,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 {{ui:surfaceTexture.siding}}用木板包覆墙面，同样是为模型建筑准备的。在{{ui:inspector.surfaceSidingBoards}}下，木板可以一块压一块地横放（{{ui:surfaceTexture.sidingLevel}}），也可以并排竖放（{{ui:surfaceTexture.sidingUpright}}）；{{ui:inspector.surfaceSpacingSiding}}决定一块木板有多宽。{{ui:inspector.surfaceSidingLap}}让木板斜着互相搭接：100 % 时每块木板从墙面一直伸到完整深度，像鱼鳞板那样；0 % 时木板平放，中间只有缝，缝宽由{{ui:inspector.surfaceSidingGap}}决定。水平木板从底边开始，因此底边上是一整块木板。
 
-{{ui:surfaceTexture.roof}}为模型建筑铺设屋面。在{{ui:inspector.surfaceRoofType}}中可选{{ui:surfaceTexture.roofShingles}}, {{ui:surfaceTexture.roofShakes}}, {{ui:surfaceTexture.roofSlate}}, {{ui:surfaceTexture.roofTiles}}, {{ui:surfaceTexture.roofBeaver}} 或{{ui:surfaceTexture.roofMetal}}。瓦片从最低的边缘（檐口）开始，沿每个面的坡度逐排向上铺设，因此双坡屋顶两侧较厚的下边缘都在下方。{{ui:inspector.surfaceSpacingRoof}}是每片外露的部分；{{ui:inspector.surfaceRoofWidth}}为 0 时使用该屋面自身的宽度，{{ui:inspector.surfaceRoofGap}}是两片之间的缝。深度表示一片在下端凸出多少。金属屋顶则是凸起的咬合缝。接近水平的面保持光滑。
+{{ui:surfaceTexture.roof}}为模型建筑铺设屋面。在{{ui:inspector.surfaceRoofType}}中可选{{ui:surfaceTexture.roofShingles}}, {{ui:surfaceTexture.roofShakes}}, {{ui:surfaceTexture.roofSlate}}, {{ui:surfaceTexture.roofTiles}}, {{ui:surfaceTexture.roofBeaver}} 或{{ui:surfaceTexture.roofMetal}}。瓦片从最低的边缘（檐口）开始，沿每个面的坡度逐排向上铺设，因此双坡屋顶两侧较厚的下边缘都在下方。{{ui:inspector.surfaceSpacingRoof}}是每片外露的部分；{{ui:inspector.surfaceRoofWidth}}为 0 时使用该屋面自身的宽度，{{ui:inspector.surfaceRoofGap}}是两片之间的缝。深度表示一片在下端凸出多少。金属屋顶则是凸起的咬合缝，间距为 {{ui:inspector.surfaceSpacingRoof}}。接近水平的面保持光滑；围绕圆锥形塔顶会排布整数片。
 
 {{ui:surfaceTexture.cracks}} 图案让裂纹像金缮那样在表面蔓延，带有转折、分叉，宽度向末端逐渐变细。{{ui:inspector.surfaceCrackStart}} 决定裂纹从哪里开始：花瓶或杯子的上沿、底部、从盘子边缘向中心，或任意位置；在 {{ui:inspector.surfaceCrackStyle}} 下它们会变成闪电。选 {{ui:inspector.surfaceCrackGold}} 时，凹痕由一个单独的金色零件填满，可用第二种耗材打印；更改或移除纹理时它会一起变化。在 {{ui:inspector.more}} 下设置分叉、锯齿和崩边，换一个 {{ui:inspector.surfaceCrackSeed}} 就重新生成裂纹。
 
@@ -265,7 +267,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 - {{ui:paint.mode.fill}}：点击一下，把面一直填充到它的锐利边缘，就像画图软件里的油漆桶：长方体的顶面、圆柱的侧壁、凹槽的底面或孔的内壁，各点一下即可。{{ui:paint.angle}} 决定边缘要多锐利才会让填充停下；设为 90° 时会越过长方体的棱边。
 - {{ui:paint.mode.circle}}：点击一下，在表面上放一个设定 {{ui:paint.diameter}} 的圆斑，圆心就在点击处，曲面上也可以。它会在实体的锐利边缘停下，也不会透到壁的背面。
-- {{ui:paint.mode.brush}}：在物体上按住鼠标键或笔，画出一条宽 {{ui:paint.diameter}} 的线。线条沿表面越过曲面和边缘，绝不会透到墙的背面。使用笔或数位板时，{{ui:paint.pressure}} 让轻触画得更细，最细为直径的五分之一：适合画眼睛、牙齿和细线。开启 {{ui:paint.ball}} 后，圆形和画笔会像切片软件的球体一样，涂满球内的一切，也包括边缘周围和凹处。
+- {{ui:paint.mode.brush}}：在物体上按住鼠标键或笔，画出一条宽 {{ui:paint.diameter}} 的线。线条沿表面越过曲面和边缘，绝不会透到墙的背面。使用笔或数位板时，{{ui:paint.pressure}} 让轻触画得更细，最细为直径的五分之一：适合画眼睛、牙齿和细线。按住 [[Ctrl]] 滚动鼠标滚轮，或按 [ 和 ] 键，可放大或缩小画笔和圆圈；物体上的半透明球体显示涂抹范围。开启 {{ui:paint.ball}} 后，圆形和画笔会像切片软件的球体一样，涂满球内的一切，也包括边缘周围和凹处。
 - {{ui:paint.mode.height}}：点击即在该高度绕整个物体画一条高 {{ui:paint.band}} 的水平带，像头带一样；半透明的环显示它经过的位置。
 - {{ui:paint.mode.lasso}}：按住鼠标键圈出一块区域。区域内看得见的部分会被上色，实体背后的背面不会。
 - {{ui:paint.mode.magnet}}：大致沿边缘点击，线会自动找到边缘：表面转折处、物体相对背后的轮廓，或已有颜色的边界。点击第一个点、双击或按 [[Enter]] 闭合；[[Backspace]] 撤回最后一个点，[[Esc]] 放弃这条线。内部可见的部分会被上色，与套索相同：要填满用画笔勾过边的眼睛，沿它的边缘点一圈即可。它也能感知雕刻表面的柔和起伏，例如眼窝的边缘。{{ui:paint.smooth}} 会在应用前把线条抹平，套索也一样；角保持不变。
@@ -281,6 +283,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 ## 花瓶
 
 {{ui:shape.vase}}是用于花瓶、花盆和灯罩的独立形体。它的尺寸在{{ui:inspector.properties}}下，造型在{{ui:inspector.vaseForm}}卡片上，图案在{{ui:inspector.vasePattern}}卡片上；所有设置随时都能更改，保存后也可以：
+
+![花瓶及其设置：先是直径和高度，下方各自的卡片上是造型和图案。](shot:vase)
 
 - {{ui:prop.vaseProfile}}：瓶形、鼓肚、带颈的碗、桶形、圆柱或漏斗。高度和最大直径是该形状自己的尺寸：拖动手柄，或输入 {{ui:prop.vaseDiameter}} 和 {{ui:prop.height}}。
 - {{ui:prop.vaseSection}}：圆、圆角多边形或波浪（柔和、尖形、拱形或鳍形）。{{ui:prop.vaseTwist}} 让截面沿高度旋转，{{ui:prop.vaseSway}} 让它来回摆动。
@@ -333,6 +337,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 ## 相框
 
 {{ui:shape.pictureFrame}} 是用来装照片或印刷画的框，背面有裁口，用来放玻璃、图片、卡纸和背板。它在库的 {{ui:library.section.decorative}} 中。它背面朝下平躺，正面朝上，这样打印不需要支撑。相框每次都由它的设置生成，所以一切随时都能更改：
+
+![按打印方式背面朝下、正面朝上平放的相框。](shot:picture-frame)
 
 - {{ui:pictureFrame.format}}：常见尺寸，如 13 × 18 cm 或 A4，或者选 {{ui:pictureFrame.formatOwn}}，再填 {{ui:pictureFrame.artWidth}} 和 {{ui:pictureFrame.artHeight}}。{{ui:pictureFrame.overlap}} 是相框正面压住图片边缘的宽度。
 - {{ui:pictureFrame.glass}}、{{ui:pictureFrame.artThickness}} 和 {{ui:pictureFrame.backerThickness}} 决定裁口有多深。打开 {{ui:pictureFrame.mat}} 后，照片前面会放一张卡纸；{{ui:pictureFrame.matBorder}} 是卡纸在照片四周露出的宽度，相框也随之变大同样的尺寸。
@@ -419,6 +425,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 ## 管夹
 
 {{ui:shape.pipeClamp}}包住管子或圆杆，用螺丝和螺母拧紧，位于{{ui:library.section.connections}}中。它按打印方向平放，管轴竖直，螺丝水平。
+
+![单片式管夹，其中一个安装耳上带有螺母槽。](shot:pipe-clamp)
 
 - {{ui:pipeClamp.parts}}在{{ui:pipeClamp.onePiece}}与{{ui:pipeClamp.twoHalves}}（两个相对的开口缝和两颗螺丝）之间切换。{{ui:pipeClamp.strap}}会生成带两个平面墙面耳片、通孔和可选沉头的半环（无螺母槽，仅支持单管）。开启{{ui:pipeClamp.singleEar}}可生成仅一侧带耳片的单孔管卡。开启{{ui:pipeClamp.slots}}（仅限单根管子）后，会在孔内沿整个宽度切出窄槽，这样把圆环套到大管子上时它会弯曲而不是受力；{{ui:pipeClamp.slotWidth}}、{{ui:pipeClamp.slotPitch}}和{{ui:pipeClamp.slotDepth}}可调节，外侧壁始终至少保留 1.2 mm。 {{ui:pipeClamp.pClip}} 会生成几乎完整环绕线缆或管子的薄带，两端在同一侧叠放为圆角耳板并留出 {{ui:pipeClamp.gap}}，一颗墙面螺丝穿过两片耳板固定到墙面（仅单管，无沉孔与螺母槽）。
 - {{ui:pipeClamp.spacer}}（仅用于{{ui:pipeClamp.strap}}）会添加一块放在管卡与墙面之间的独立垫板，使管子离开墙面，距离为{{ui:pipeClamp.spacerThickness}}。它的外形和螺丝孔与管卡相同，并排放在管卡旁边，可直接打印。请选用相应加长的螺丝。

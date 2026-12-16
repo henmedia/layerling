@@ -36,7 +36,7 @@ Klik de twee uiteinden van de boog aan.
 Klik een derde punt aan waar de boog doorheen loopt.
 => Tot die derde klik volgt een voorbeeld de aanwijzer, en de melding noemt de straal.
 => Een uiteinde dat je op een bestaand punt klikt sluit erop aan, zodat een boog een omtrek kan sluiten.
-[[Esc]] laat de tot dan toe geklikte punten vallen en gaat terug naar {{ui:sketch.select}}.
+[[Esc]] laat de tot dan toe geklikte punten vallen; een tweede [[Esc]] gaat terug naar {{ui:sketch.select}}.
 > Eenmaal getekend is de boog gewone geometrie van punten en krommen: verplaats, knip of wis hem zoals elke andere lijn.
 :::
 
@@ -147,6 +147,7 @@ Klik op een stuk om een punt toe te voegen.
 Met {{ui:sketch.select}} voegt een dubbelklik op een lijn daar ook een punt toe.
 Klik op een punt om het weg te halen.
 => layerling verbindt zijn twee buren, zodat de omtrek gesloten blijft.
+=> Bij een kruising, zoals waar een lijn een cirkel snijdt, worden de zijden die rechtdoor lopen verbonden: boog met boog, lijn met lijn, en de cirkel blijft rond.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +161,6 @@ Om alleen een stuk van een cirkel kwijt te raken, voor een afgeronde hoek bijvoo
 ::: Een gat dichten
 Sleep het ene open uiteinde op het andere, bijvoorbeeld na het wissen van één zijde van een zeshoek.
 => Het klikt daar vast en de twee worden één punt, zodat de omtrek weer gesloten is.
-=> Bij een kruising, zoals waar een lijn een cirkel snijdt, worden de zijden die rechtdoor lopen verbonden: boog met boog, lijn met lijn, en de cirkel blijft rond.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -283,11 +283,11 @@ Met {{ui:inspector.editSketch}} kun je op elk moment terug naar de schets om hem
 
 Een schets met meerdere omtrekken geeft één lichaam, en omtrekken die overlappen, versmelten erin. Wil je elke omtrek apart, selecteer dan het lichaam en klik op {{ui:inspector.separateParts}}: elke buitenste omtrek wordt een eigen lichaam met de gaten die erin liggen, en houdt de hoogte, kleur en plaats van het lichaam. Elk deel heeft zijn eigen schets om te bewerken, met de hulplijnen, zodat je de delen een voor een kunt optillen of laten zakken en ze daarna samenvoegen of aftrekken. Randbewerkingen verhinderen dat: het lichaam wordt dan als net gescheiden.
 
-**Een ander soort lichaam uit dezelfde schets:** het label bovenaan de schets zegt wat hij wordt: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} of {{ui:sketch.modeBadgeSweep}}. Klik erop en kies een ander, ook terwijl je een bestaand lichaam bewerkt: een geïmporteerde SVG, die geëxtrudeerd binnenkomt, wordt een vaas of een knop als je hem op {{ui:sketch.modeBadgeRevolve}} zet. Een omtrek die over de as reikt, schuift naar links tot zijn rechterrand op de as ligt; [[Ctrl]]+[[Z]] draait het verschuiven terug. Bij het afronden neemt het nieuwe lichaam de plaats van het oude in, met zijn naam en kleur en de voet op dezelfde hoogte. Randbewerkingen gaan verloren, zoals bij elke wijziging van een schets.
+**Een ander soort lichaam uit dezelfde schets:** het label bovenaan de schets zegt wat hij wordt: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} of {{ui:sketch.modeBadgeSweep}}. Klik erop en kies een ander, ook terwijl je een bestaand lichaam bewerkt: een geïmporteerde SVG, die geëxtrudeerd binnenkomt, wordt een vaas of een knop als je hem op {{ui:sketch.modeBadgeRevolve}} zet. Een omtrek die over de as reikt, schuift naar links tot zijn rechterrand op de as ligt; [[Ctrl]]+[[Z]] draait het verschuiven terug. Bij het afronden neemt het nieuwe lichaam de plaats van het oude in, met zijn naam en kleur en de voet op dezelfde hoogte. Randbewerkingen gaan verloren.
 
 ### Omwentelen
 
-Bij draaien teken je de halve doorsnede **links van de as** die in de schets getoond wordt. Daarnaast zie je een 3D-voorbeeld van het draaien. Dat laat meteen zien hoe het lichaam eruit gaat zien. De omtrek moet gesloten zijn, of je bouwt een open lijn als lijn met dikte, zie hieronder. Klik aan het eind op {{ui:sketch.finishRevolve}}. De andere lichamen van het ontwerp worden van voren getoond, in dezelfde weergave als het profiel, met de as in het midden: teken het profiel naast of boven ze. Het lichaam staat waar je het getekend hebt, en de horizontale lijn door het midden van de schets is de grond: een profiel erboven geeft een lichaam dat hoger staat, en het laagste punt is de voet van het lichaam.
+Bij draaien teken je de halve doorsnede **links van de as** die in de schets getoond wordt. Daarnaast zie je een 3D-voorbeeld van het draaien. Dat laat meteen zien hoe het lichaam eruit gaat zien. Je kunt het met de muis draaien, verschuiven en zoomen; het kleine knopje rechtsboven, of een dubbelklik erop, brengt de beginweergave terug. De omtrek moet gesloten zijn, of je bouwt een open lijn als lijn met dikte, zie hieronder. Klik aan het eind op {{ui:sketch.finishRevolve}}. De andere lichamen van het ontwerp worden van voren getoond, in dezelfde weergave als het profiel, met de as in het midden: teken het profiel naast of boven ze. Het lichaam staat waar je het getekend hebt, en de horizontale lijn door het midden van de schets is de grond: een profiel erboven geeft een lichaam dat hoger staat, en het laagste punt is de voet van het lichaam. Voor een grotere straal schuif je het profiel verder van de as af, zo nodig voorbij de rand van de plaat: de plaat groeit mee met de schets, het raster volgt wanneer je loslaat en de minknop zoomt uit tot alles past.
 
 Een gedraaid lichaam is een exact lichaam, net als een geëxtrudeerd: het neemt afschuiningen en afrondingen aan, en je kunt het uithollen, voor een beker of een vaas. Een lichaam dat met een oudere layerling gedraaid is, is een mesh; open {{ui:inspector.editSketch}} en voltooi het opnieuw om het exact te maken. Een profiel dat over de as heen reikt, kan niet exact gebouwd worden en wordt, zoals voorheen, een mesh. Schaal je een gedraaid lichaam in de 3D-editor rondom of in de hoogte, dan neemt de schets de nieuwe maat over: het profiel wordt dwars op de as en in de hoogte vanaf zijn voet geschaald, zodat het lichaam zo groot blijft als je het maakte wanneer je de schets opnieuw bewerkt. Een schaling die het profiel niet kan volgen, bijvoorbeeld een ovale, laat het lichaam zoals het is, en een melding zegt dat.
 
@@ -328,7 +328,7 @@ Je kunt de lijn ook instellen zonder de schets te openen: kies in de eigenschapp
 
 {{ui:prop.sketchSilhouette}} laat elke omtrek weg die binnen een andere ligt: gaten en wat erin ligt. Alleen de buitenste omtrek blijft over. Samen met {{ui:prop.sketchFill.outside}} maakt het een koekjesvorm: importeer een SVG twee keer, een keer met het silhouet als vlak voor de basis en een keer met het silhouet en 1 tot 2 mm lijn buiten als wand. De schakelaar zit ook in het venster {{ui:sketch.stroke}} in de schetsmodus.
 
-Afrondingen en afschuiningen op de randen verdwijnen wanneer het lichaam opnieuw wordt opgebouwd, net als bij het bewerken van de schets. {{ui:inspector.taper}} en {{ui:inspector.twist}} blijven; een tapsheid groeit of krimpt mee met de omtrek.
+Afrondingen en afschuiningen op de randen verdwijnen wanneer het lichaam opnieuw wordt opgebouwd. {{ui:inspector.taper}} en {{ui:inspector.twist}} blijven; een tapsheid groeit of krimpt mee met de omtrek.
 
 ## Schuine wanden, voor stempels
 

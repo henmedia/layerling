@@ -36,7 +36,7 @@ Klicka ut bågens två ändpunkter.
 Klicka ut en tredje punkt som bågen går igenom.
 => Fram till det tredje klicket följer en förhandsgranskning med pekaren, och statusmeddelandet anger radien.
 => En ändpunkt som klickas på en befintlig punkt kopplas ihop med den, så en båge kan stänga en kontur.
-[[Esc]] släpper de punkter som klickats hittills och går tillbaka till {{ui:sketch.select}}.
+[[Esc]] släpper de punkter som klickats hittills; ett andra [[Esc]] går tillbaka till {{ui:sketch.select}}.
 > När bågen väl är ritad är den vanlig geometri av punkter och kurvor: flytta, dela eller radera den som vilken annan linje som helst.
 :::
 
@@ -44,8 +44,10 @@ Klicka ut en tredje punkt som bågen går igenom.
 Klicka på en punkt och dra i den riktning linjen ska fortsätta, som med pennverktyget i Illustrator eller Inkscape.
 => Ju längre du drar, desto mer böjs kurvan.
 => Sträckan till den nya punkten böjer sig samtidigt som du drar, så du ser direkt vad du får.
+=> När du släpper böjer sig den streckade linjen till pekaren också: den visar nästa sträcka så som ett klick skulle rita den.
 > Kommer du från Tinkercad och vill bara klicka ut punkter? Välj {{ui:sketch.smooth}}.
 > Den första sträckan böjs bara i sin startpunkt om du drar även i den första punkten. Med bara ett klick lämnar linjen den punkten rakt; för att böja den senare markerar du punkten med {{ui:sketch.select}} och drar i dess handtag.
+> En punkt som du bara klickar drar ingenting: mellan två klickade punkter förblir linjen rak, som i Tinkercad. Dess handtag visas ändå, så du kan böja den senare.
 > Med {{ui:sketch.bezierSplit}} ([[8]]) påslagen i ritgruppen får nya dragna Bézier-punkter delade handtag direkt: medan du drar kommer båda fortfarande ut symmetriskt, sedan justeras varje sida för sig, och layerling kommer ihåg brytaren.
 :::
 
@@ -145,6 +147,7 @@ Klicka på en sträcka för att lägga till en punkt.
 Med {{ui:sketch.select}} lägger ett dubbelklick på en linje också till en punkt där.
 Klicka på en punkt för att ta bort den.
 => layerling binder samman dess två grannar, så att konturen förblir sluten.
+=> Vid en korsning, som där en linje skär en cirkel, förenas de sidor som fortsätter rakt fram: båge med båge, linje med linje, och cirkeln förblir rund.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -158,7 +161,6 @@ För att bara ta bort en del av en cirkel, exempelvis för ett rundat hörn, kli
 ::: Sluta ett mellanrum
 Dra den ena öppna änden till den andra, till exempel efter att ha raderat ena sidan av en sexhörning.
 => Den fäster där och de två blir till en enda punkt, så att konturen är sluten igen.
-=> Vid en korsning, som där en linje skär en cirkel, förenas de sidor som fortsätter rakt fram: båge med båge, linje med linje, och cirkeln förblir rund.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -281,7 +283,7 @@ Med {{ui:inspector.editSketch}} kan du när som helst gå tillbaka till skissen 
 
 En skiss med flera konturer blir en enda kropp, och konturer som överlappar smälter samman i den. Vill du ha varje kontur för sig markerar du kroppen och klickar på {{ui:inspector.separateParts}}: varje yttre kontur blir då en egen kropp med de hål som ligger i den, och behåller kroppens höjd, färg och plats. Varje del får sin egen skiss att redigera, inklusive konstruktionslinjerna, så att du kan höja eller sänka delarna en i taget och sedan sätta ihop eller skära dem. Kantbearbetningar hindrar detta: då delas kroppen i stället upp som ett nät.
 
-**En annan sorts kropp från samma skiss:** märket överst i skissen visar vad den blir, {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} eller {{ui:sketch.modeBadgeSweep}}. Klicka på det och välj ett annat, även medan du redigerar en befintlig kropp: en importerad SVG som kommer in extruderad blir till en vas eller en knopp när du byter den till {{ui:sketch.modeBadgeRevolve}}. En kontur som når över axeln flyttas åt vänster tills dess högra kant ligger på axeln, så att den halva tvärsnittsprofilen från en SVG roterar runt sin raka sida; [[Ctrl]]+[[Z]] tar tillbaka flytten. När du slutför tar den nya kroppen den gamlas plats, namn och färg, med foten på samma höjd. Kantbearbetningar försvinner, som vid varje redigering av en skiss.
+**En annan sorts kropp från samma skiss:** märket överst i skissen visar vad den blir, {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} eller {{ui:sketch.modeBadgeSweep}}. Klicka på det och välj ett annat, även medan du redigerar en befintlig kropp: en importerad SVG som kommer in extruderad blir till en vas eller en knopp när du byter den till {{ui:sketch.modeBadgeRevolve}}. En kontur som når över axeln flyttas åt vänster tills dess högra kant ligger på axeln, så att den halva tvärsnittsprofilen från en SVG roterar runt sin raka sida; [[Ctrl]]+[[Z]] tar tillbaka flytten. När du slutför tar den nya kroppen den gamlas plats, namn och färg, med foten på samma höjd. Kantbearbetningar försvinner.
 
 ### Rotera
 
@@ -326,7 +328,7 @@ Du kan ställa in linjen även utan att öppna skissen: i egenskaperna för en s
 
 {{ui:prop.sketchSilhouette}} utelämnar varje kontur som ligger inuti en annan: hål och allt som ligger i dem. Bara den yttersta konturen blir kvar. Tillsammans med {{ui:prop.sketchFill.outside}} ger det en pepparkaksform: importera en SVG två gånger, en gång med silhuetten som yta för bottenplattan och en gång med silhuetten och 1 till 2 mm linje utanför som vägg. Omkopplaren finns även i fönstret för {{ui:sketch.stroke}} i skissläget.
 
-Avrundningar och fasningar på kanterna försvinner när kroppen byggs om, precis som när skissen redigeras. {{ui:inspector.taper}} och {{ui:inspector.twist}} behålls; en avsmalning växer eller krymper med konturen.
+Avrundningar och fasningar på kanterna försvinner när kroppen byggs om. {{ui:inspector.taper}} och {{ui:inspector.twist}} behålls; en avsmalning växer eller krymper med konturen.
 
 ## Lutande väggar, för stämplar
 

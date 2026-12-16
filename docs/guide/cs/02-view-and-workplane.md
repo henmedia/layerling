@@ -13,11 +13,11 @@ Ovládání myší:
 | kliknutí pravým tlačítkem | na tělese nabídka nejčastějších příkazů: duplikování, plné těleso/výřez, sloučení, skrytí, zamknutí, smazání a další; na prázdném místě vložení a výběr všeho |
 | tažení prostředním tlačítkem | posun pohledu |
 | kolečko | přiblížení a oddálení |
-| [[Ctrl]] / [[Cmd]] a tažení levým tlačítkem | také posun pohledu |
+| [[Ctrl]] / [[Cmd]] a tažení levým tlačítkem | také posun pohledu (na trackpadu MacBooku podržte [[Cmd]], stiskněte a táhněte); na Macu podržení Control místo toho otáčí pohledem, protože Control-klik je pravé kliknutí Macu |
 | dvojklik na prázdné místo pracovní roviny nebo mimo podložku | posune pohled tak, aby to místo bylo uprostřed; pohled se pak otáčí kolem něj |
 | pravé tlačítko, pak {{ui:contextMenu.centreView}} | posune pohled tak, aby místo pod ukazatelem, na tělese nebo na pracovní rovině, bylo uprostřed; pohled se pak otáčí kolem něj |
 
-Rychlost přiblížení nastavuje {{ui:workspace.zoomSpeed}} v části {{ui:workspace.controls}}. Posuvník má rozsah 1 až 14, výchozí je 5; nad 10 se zrychluje jen kolečko. Hned pod ním {{ui:workspace.panSpeed}} nastavuje, jak rychle pohled při posouvání sleduje myš: posuvník od 1 do 9; na výchozí hodnotě 5 zůstává uchopený bod pod kurzorem.
+Rychlost přiblížení nastavuje {{ui:workspace.zoomSpeed}} v části {{ui:workspace.controls}}: posuvník má rozsah 1 až 14, výchozí je 5. Ovlivňuje jen kolečko a trackpad: tlačítka a klávesy [[+]] a [[−]] přibližují vždy stejnými malými kroky. Jeden zub kolečka myši přibližuje stejně v každém prohlížeči, trackpad přibližuje podle délky tahu. Hned pod ním {{ui:workspace.panSpeed}} nastavuje, jak rychle pohled při posouvání sleduje myš: posuvník od 1 do 9; na výchozí hodnotě 5 zůstává uchopený bod pod kurzorem.
 
 **Tlačítka myši jako ve sliceru.** Pokud jste zvyklí na Bambu Studio nebo OrcaSlicer, nastavte v nastavení, v {{ui:workspace.controls}}, {{ui:workspace.mouseScheme}} na {{ui:workspace.mouseSchemeSlicer}}. Tažení levým tlačítkem po prázdném místě pak otáčí pohled, pravé tlačítko ho posouvá jako prostřední a Shift s tažením levým kreslí výběrový rámeček. Tažení tělesa ho stále posouvá a krátké kliknutí pravým stále otevře nabídku. V náčrtu posouvá pohled i pravé tlačítko.
 
@@ -74,7 +74,7 @@ Některá tlačítka jsou jen tam, kde fungují: dvě pro prsty na dotykové obr
 Podrobněji:
 
 - {{ui:camera.home}} zobrazí celou scénu; klávesa [[Home]]; [[F]] to udělá také, když není nic vybráno.
-- {{ui:camera.focusSelection}} přiblíží výběr, [[F]] nebo [[Shift]]+[[F]].
+- {{ui:camera.focusSelection}} přiblíží výběr ([[F]] nebo [[Shift]]+[[F]]); bez výběru zobrazí celou scénu, stejně jako [[F]].
 - {{ui:camera.zoomIn}} a {{ui:camera.zoomOut}} mění přiblížení po krocích, stejně jako [[+]] a [[−]].
 - {{ui:camera.orthographic}} zapne rovnoběžné promítání bez perspektivy. Rovnoběžné hrany zůstávají rovnoběžné, což usnadňuje měření a zarovnávání. Přepíná je i [[O]]; dalším kliknutím se vrátíte.
 - {{ui:camera.secondView}} otevře druhý pohled na projekt ve vlastním okně, popsaném níže. Druhé kliknutí ho zavře.
@@ -114,11 +114,11 @@ Pod posuvníkem má každá z těchto věcí vlastní přepínač; po změně se
 - {{ui:camera.sectionTop}} a {{ui:camera.sectionBottom}} vedle polohy posunou rovinu těsně pod horní nebo nad spodní okraj výběru, bez výběru celého návrhu, třeba pro měření přesně na okraji. U X a Y a s osami pohledu se jmenují {{ui:camera.sectionMax}} a {{ui:camera.sectionMin}}.
 - Tlačítko vedle os obrátí zobrazovanou stranu řezu, {{ui:camera.sectionReset}} vrátí rovinu doprostřed a {{ui:camera.sectionShowPlane}} skryje modrou rovinu.
 - Odkryté části včetně vnitřních stěn lze vybírat kliknutím.
-- {{ui:camera.sectionWorkplane}} umístí pracovní rovinu na rovinu řezu.
+- {{ui:camera.sectionWorkplane}} umístí pracovní rovinu na rovinu řezu. Leží v rovině řezu a směřuje ven ze zachovaného tělesa, jako plocha po řezu. Když pak přepnete do náčrtu, začne přesně tam a jemný obrys ukáže řez, podle kterého můžete kreslit a přichytávat se k němu. Tak nakreslíte třeba víko, které přesně sedí na dutinu otevřenou řezem. Tlačítko vedle os volí, která strana zůstane, a tím i kam pracovní rovina směřuje. Na základní podložku ji vrátíte jako obvykle.
 - {{ui:camera.sectionSketch}} začne nový náčrt přímo na řezu, ve kterém už jsou obrysy řezu jako čáry: díra přijde jako skutečná kružnice, zaoblený roh jako oblouk. Upravte je, smažte, co nepotřebujete, kreslete dál a dokončete: těleso vyroste z řezu na stranu, která je odříznutá, takže díl, který musí sedět na jiný, například víko, vložka nebo těsnění, začíná přímo obrysem toho dílu. Tlačítko vedle os volí tuto stranu. Stejně jako u SVG se počítají jen viditelná tělesa a díry jsou už odečtené.
 - {{ui:camera.sketchFromFace}}, tlačítko vedle {{ui:camera.placeWorkplane}}, udělá totéž jedním kliknutím, bez řezu: klikněte na něj a pak na rovnou plochu dílu. Na této ploše začne nová skica s jejím obrysem a každým otvorem v ní, otvory jako skutečné kružnice; počítá se jen díl, na který jste klikli. Po dokončení těleso vyroste z plochy ven, takže deska nebo víko, které musí lícovat s otvory pro šrouby jiného dílu, začíná přímo od nich. [[Esc]] nebo druhé kliknutí na tlačítko akci zruší. K ploše patří to, co spolu souvisí přes hrany: co jiného leží ve stejné rovině, třeba druhá plocha, která se jí dotýká jen rohem, nebo řez, který by rovina udělala dál uvnitř dílu, zůstane mimo.
 - {{ui:camera.sketchFromOutline}} vedle něj vezme celé objekty místo jedné plochy: vyberte jeden nebo více a klikněte na něj. Jejich obrys při pohledu kolmo na pracovní rovinu se stane novou skicou na pracovní rovině, včetně otvorů, které vedou skrz. Leží-li pracovní rovina na podložce, je to obrys shora; pro pohled z boku nejprve položte pracovní rovinu na boční plochu. Skryté objekty zůstanou mimo a vybraný otvor řeže ostatní jako při exportu.
-- {{ui:camera.sectionMeasure}} měří v řezu dvěma kliknutími. Body se přichytávají k obrysu, přednostně k rohům. Druhý bod na protější stěně se umístí kolmo proti prvnímu. Bez přesného míření tak změříte tloušťku stěny, mezeru nebo vůli. Třetí kliknutí začne další měření, [[Esc]] měření ukončí. Tím zmizí i body, a příště se už neobjeví; tlačítko s košem vedle čísla body smaže, aniž by měření skončilo. Posun řezné roviny měření vymaže.
+- {{ui:camera.sectionMeasure}} měří přímo v řezu: obrys se ukáže modře a dvě kliknutí dají vzdálenost i její složky podél obou os roviny. Body se přichytávají k obrysu, přednostně k rohům. Druhý bod na protější stěně se umístí kolmo proti prvnímu. Bez přesného míření tak změříte tloušťku stěny, mezeru nebo vůli. Třetí kliknutí začne další měření, [[Esc]] měření ukončí. Tím zmizí i body, a příště se už neobjeví; tlačítko s košem vedle čísla body smaže, aniž by měření skončilo. Posun řezné roviny měření vymaže. Na kulatém obrysu, třeba v řezu válcem nebo otvorem, označí malý křížek střed a přichytává se i ten. Klikněte na bod na kružnici a pak zamiřte k protějšímu bodu: druhé kliknutí padne přesně přes střed a číslo ukáže Ø, tedy průměr. Ze středu na bod kružnice dostanete R, tedy poloměr. Po prvním bodu na kružnici označí přerušovaný kroužek protější bod a přitáhne ukazatel z o něco větší dálky.
 - {{ui:camera.sectionExportSvg}} uloží obrysy v řezu jako SVG v měřítku 1:1 pro laser, plotr, šablonu nebo těsnění. Řez X je viděn zprava, Y zepředu a Z shora. Zahrnou se jen viditelná tělesa s již odečtenými výřezy. Tělesa stejné barvy se sjednotí do jednoho obrysu. Každá barva zůstává samostatnou nevyplněnou cestou pro oddělené vrstvy v laserovém programu.
 
 Okno nástroje je u svého tlačítka. Přetažením záhlaví ho přesunete kamkoliv na pracovní plochu a příště se tam otevře znovu. Dvojklik nebo vrácení k tlačítku obnoví jeho ukotvení.
@@ -137,15 +137,17 @@ Kliknete-li místo toho na prázdnou podložku, rovina je zase normální: celá
 
 Na ploše se počátek roviny běžně přichytává k mřížce. Kliknutím poblíž rohu jej umístíte přesně do rohu. U hrany se přichytí na hranu a mřížka se s ní zarovná. Tak můžete záměrně zvolit její natočení. Mimo rohy a hrany je mřížka vodorovné plochy rovnoběžná s tělesem; natočení kvádru tedy přebírá.
 
-Kliknutí mimo podložku nebo [[Esc]] vrátí rovinu na základní podložku. Rychlejší je {{ui:camera.resetWorkplane}}, tlačítko se šipkou dolů pod okem, dostupné při umístění roviny na ploše. [[Shift]]+[[W]] ji položí přímo na právě vybranou plochu. [[Alt]]+[[W]] ji kdykoli vrátí na základní podložku, ať je něco vybráno, nebo ne. Přidržení [[Shift]] při kliknutí obrátí směr roviny.
+Kliknutí mimo podložku nebo [[Esc]] vrátí rovinu na základní podložku. Rychlejší je {{ui:camera.resetWorkplane}}, tlačítko se šipkou dolů pod okem, dostupné při umístění roviny na ploše. [[Shift]]+[[W]] ji položí přímo na horní plochu vybraného tělesa. [[Alt]]+[[W]] ji kdykoli vrátí na základní podložku, ať je něco vybráno, nebo ne. Přidržení [[Shift]] při kliknutí obrátí směr roviny.
 
-Při umístění na ploše se vedle {{ui:camera.placeWorkplane}} objeví oko. Skryje rovinu bez zrušení jejího umístění: nové tvary dál dopadají na příslušnou plochu a otáčení používá její orientaci. Znovu ji ukáže oko nebo nastavení nové roviny.
+Při umístění na ploše se vedle {{ui:camera.placeWorkplane}} objeví oko. Skryje rovinu bez zrušení jejího umístění: nové tvary dál dopadají na příslušnou plochu a otáčení používá její orientaci. Znovu ji ukáže oko nebo nastavení nové roviny. Pracovní rovinou na jedné ze svých bočních stěn se řídí i úchyty velikosti kvádru: rohové a hranové úchyty leží na této ploše a každý mění šířku, délku nebo výšku kvádru, která podél ní běží. Úchyt uprostřed plochy mění rozměr kolmo k ní.
 
 Chceš-li se na pracovní rovinu podívat kolmo, stiskni [[P]] nebo klikni na {{ui:camera.lookOntoWorkplane}} vedle {{ui:camera.placeWorkplane}} v liště pohledu. Pohled se otočí, až rovinu vidíš zpříma, ze strany, kam rostou nové tvary, s jejím počátkem uprostřed. Na základní desce je to pohled shora.
 
 ## Tiskové podložky
 
 Když se návrh nevejde na jednu podložku, třeba krabička s víkem a vložkami, může mít více tiskových podložek. Klikněte na {{ui:editor.tool.buildPlates}} ve skupině {{ui:editor.group.arrange}} nebo zvolte {{ui:plates.moveTo}} v nabídce pravého kliknutí na těleso. Dole v pohledu se objeví lišta s tlačítkem pro každou podložku; číslo na něm udává, kolik těles na podložce stojí.
+
+![Dvě tiskové podložky vedle sebe, na každé jedno těleso.](shot:build-plates)
 
 - Každá podložka je velká jako pracovní plocha a podložky leží vedle sebe vpravo od první, 20 mm od sebe. Těleso patří k podložce, na které stojí střed jeho půdorysu, takže přetažením na druhou stranu se dostane na jinou podložku. Návrh má nejvýše 12 podložek.
 - Kliknutí na podložku v liště ji ukáže a nové tvary, importované soubory i vložené díly pak přistanou na ní. {{ui:plates.showAll}} ukáže všechny. Dvojklik na podložku nebo {{ui:plates.rename}} jí dá název, třeba „Víko“, který je na podložce napsán.
@@ -157,7 +159,7 @@ Když se návrh nevejde na jednu podložku, třeba krabička s víkem a vložkam
 - {{ui:plates.perRow}}, seznam vedle, určuje, kolik podložek stojí v řadě: osm podložek může stát ve dvou řadách po čtyřech. Další řada leží před ní a tělesa se posouvají se svou podložkou; Zpět vrátí řady i tělesa dohromady.
 - {{ui:plates.export}} zapíše aktivní podložku jedním kliknutím jako 3MF, pod jménem podložky a bez ohledu na výběr. [[Shift]] a kliknutí otevře okno exportu s touto podložkou, pro jiný formát.
 - Se zvolenou tiskárnou se každé těleso kontroluje proti své podložce a výška tisku se počítá od nejnižšího tělesa na ní. Podložka s tělesem, které se nevejde, ukáže své číslo červeně.
-- Ve vlastnostech se X počítá od středu vlastní podložky tělesa.
+- Ve vlastnostech se X i Y počítají od středu vlastní podložky tělesa.
 
 Okno exportu pak nabízí {{ui:export.plates}}: všechny podložky v jednom souboru, vedle sebe jako v návrhu; jeden soubor na podložku, zabalené v ZIP (STL, 3MF a OBJ); nebo jedinou podložku, umístěnou na místo první. Slicer otevře každý soubor jako jednu podložku, takže pro tisk podložek jedné po druhé použijte soubory po podložkách. V OrcaSliceru rozmístí příkaz „Rozložit“ v souboru 3MF všech podložek tělesa, která se nevejdou společně na jednu podložku, po jednom na podložku. Přesun těles mezi podložkami, jejich rozmístění, změnu pořadí podložek a odebrání podložky lze vrátit zpět; přidání prázdné podložky a pojmenování podložky se ukládá s návrhem bez kroku zpět.
 
@@ -220,7 +222,7 @@ Pohled náčrtu má vlastní barvy: {{ui:workspace.sketchBackground}} pro okno k
 
 ### Vzhled: šipky os a obrysy
 
-{{ui:workspace.showAxes}}, výchozí zapnuto, kreslí v rohu podložky tři šipky: **X** červeně doprava, **Y** zeleně dozadu a **Z** modře vzhůru, podle údajů polohy. Jde o pravotočivou soustavu jako v Tinkercadu, CAD programech a slicerech. Na pracovní rovině umístěné na ploše se osy přizpůsobí její orientaci. Pokud překážejí, vypněte je. Dokud jsou šipky zapnuté, nese jejich barvy i středový kříž mřížky: čára podél X červenou, čára podél Y zelenou, takže i u malého dílu hned vidíte, kam která osa vede. Ve skice mají tyto barvy i obě nulové linie.
+{{ui:workspace.showAxes}}, výchozí zapnuto, kreslí v levém předním rohu podložky tři šipky: **X** červeně doprava, **Y** zeleně dozadu a **Z** modře vzhůru, podle údajů polohy. Jde o pravotočivou soustavu jako v Tinkercadu, CAD programech a slicerech. Na pracovní rovině umístěné na ploše se osy přizpůsobí její orientaci. Pokud překážejí, vypněte je. Dokud jsou šipky zapnuté, nese jejich barvy i středový kříž mřížky: čára podél X červenou, čára podél Y zelenou, takže i u malého dílu hned vidíte, kam která osa vede. Ve skice mají tyto barvy i obě nulové linie.
 
 {{ui:workspace.edgeLines}} kreslí obrys na každém tělese barvou {{ui:workspace.edgeColor}} (nejprve černou, jako v Tinkercadu): pomáhá, když tmavé barvy splývají. Ve výchozím stavu je vypnuto a velmi velké importované sítě se vynechávají.
 
@@ -282,7 +284,7 @@ V části {{ui:workspace.measurement}} nastavíte {{ui:workspace.units}}. Při {
 
 V {{ui:workspace.customSnapGrids}} přidáte vlastní pojmenovanou rozteč v milimetrech, například „Rozteč vývodů 2,54 mm“ pro pouzdra DIP, kolíkové lišty a univerzální desky nebo „Jednotka klávesy MX“ s 19,05 mm. Nabídka přichytávání pak obsahuje celý krok, polovinu a čtvrtinu, tedy 1 ×, ½ × a ¼ ×. Chcete-li nabízet pouze celý krok, vypněte u příslušné rozteče {{ui:workspace.customSnapGridParts}}. U již uložených roztečí zůstává volba zapnutá. Vlastní kroky se ukládají s projektem i přes {{ui:workspace.makeDefault}}. Nabídka je ukazuje za standardními kroky, v pořadí seznamu: krok přetáhněte za úchyt před ním, posuňte ho šipkami vedle úchytu, nebo je všechny najednou seřaďte od nejmenšího po největší tlačítkem {{ui:workspace.customSnapGridSort}}.
 
-{{ui:workspace.startWithCornerRuler}}: každý nový návrh v tomto prohlížeči pak začne s úhelníkem v počátku souřadnic, viz [Měření a poznámky](chapter:measuring-and-notes). Stávající návrhy zůstanou, jak jsou, a úhelník, který z návrhu odstraníte, se už nevrátí. Pod tím nabízí {{ui:workspace.startCornerRulerPlace}} volbu {{ui:workspace.startCornerRulerPlace.origin}} nebo {{ui:workspace.startCornerRulerPlace.plateCorner}}: úhelník pak pokryje podložku tiskárny zvolené v nastavení, s rohem vpředu vlevo.
+{{ui:workspace.startWithCornerRuler}}: každý nový návrh v tomto prohlížeči pak začne s úhelníkem v počátku souřadnic, viz [Měření a poznámky](chapter:measuring-and-notes). Stávající návrhy zůstanou, jak jsou, a úhelník, který z návrhu odstraníte, se už nevrátí. Pod tím nabízí {{ui:workspace.startCornerRulerPlace}} volbu {{ui:workspace.startCornerRulerPlace.origin}} nebo {{ui:workspace.startCornerRulerPlace.plateCorner}}: úhelník pak pokryje podložku návrhu, s rohem vpředu vlevo.
 
 ### Pracovní rovina: podložka a tiskárna
 

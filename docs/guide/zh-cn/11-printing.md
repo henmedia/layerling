@@ -52,13 +52,15 @@ FLSun、SeeMeCNC 等品牌的三角洲（Delta）打印机以及 Anycubic Predat
 
 以一条棱边倾斜打印的零件（例如 45°）往往完全不需要支撑：它的面足够陡。但它立在一条细棱上，可能会倒。{{ui:supportRib.title}} 可以托住它：在它的下表面下方留一点间隙立起一条薄肋，站在椭圆底座上，再用细小的连接桥把零件固定住。请先把零件转到棱边上，让它立在打印板上。
 
+![以 45° 倾斜立着打印的平板，由下表面下方的支撑肋托住。](shot:support-rib)
+
 1. 选中零件，在功能区的 {{ui:editor.section.splitShape}} 组中单击 {{ui:supportRib.title}}，或右键单击零件，或用 [[Ctrl]]+[[K]] 查找。
 2. 单击下表面上要放支撑肋的位置。该面必须朝下、倾斜 15° 到 75°，并一直延伸到打印板；支撑肋从你单击处沿该面笔直向下。如果零件的底部棱边已倒圆或倒角，该面可以在打印板上方最多 3 mm 处结束：请单击圆角上方的平面。
 3. 按照切片软件设置 {{ui:supportRib.nozzle}}、{{ui:supportRib.layerHeight}} 和 {{ui:supportRib.firstLayer}}。支撑肋厚度为两条喷嘴线宽，与零件的间隙为半条线宽；每个连接桥宽一条线、高正好一层，并落在打印的某一层上，因此切片软件会把它打印成一条细线，能干净地掰掉。{{ui:supportRib.height}} 表示支撑肋沿该面向上到达多高（开始时为一半），{{ui:supportRib.bridgeSpacing}} 表示连接桥之间的距离，以整层计。
 4. 在 {{ui:supportRib.more}} 中可以手动设置厚度、间隙、连接桥宽度和底座厚度（在此之前它们跟随喷嘴和层高），以及底座宽度、底部和顶部的圆角。当{{ui:supportRib.bridgeGap}}大于 0 时，连接桥不再伸入零件，而是在零件前这么远处停止（在层内测量）：切片软件会把每座桥打印成独立路径，它靠线条的挤压托住零件，取下时不留痕迹（半条线宽，即 0.4 mm 喷嘴的 0.2 mm，是不错的起点）。同时加大{{ui:supportRib.gap}}，让连接桥仍然跨过其中一段。
 5. {{ui:supportRib.apply}} 添加支撑肋。勾选 {{ui:supportRib.bundle}}（初始为开）时，支撑肋与零件捆绑在一起：它们一起移动，作为并排的两个实体进入切片软件，打印时由连接桥连接。
 
-支撑肋是网格实体：要修改它，请删除后重新创建。每次单击生成一条支撑肋；要更多，请单击 {{ui:supportRib.repick}}，或用 {{ui:editor.tool.array}} 重复。支撑肋不能伸入零件的任何地方，零件也必须立在打印板上，否则窗口会说明原因。你的设置会保存在这个浏览器中，供下一条支撑肋使用。
+支撑肋是网格实体：要修改它，请删除后重新创建。每次使用生成一条支撑肋；创建前要改选另一面请单击 {{ui:supportRib.repick}}，要更多支撑肋请再次打开该工具，或用 {{ui:editor.tool.array}} 重复该支撑肋。支撑肋不能伸入零件的任何地方，零件也必须立在打印板上，否则窗口会说明原因。你的设置会保存在这个浏览器中，供下一条支撑肋使用。
 
 {{ui:clearance.title}}和{{ui:printCheck.title}}认得支撑肋：连接桥伸入零件，支撑肋和连接桥很薄、以一层的高度跨过间隙，这些都是有意为之，不会报告。用 layerling 1.148.0 制作的支撑肋还没有这个标记；重新创建一次，检查就会略过它。
 
@@ -107,6 +109,8 @@ FLSun、SeeMeCNC 等品牌的三角洲（Delta）打印机以及 Anycubic Predat
 ### 打印分析与分层视图
 
 {{ui:editor.tool.layerCheck}} 位于 {{ui:editor.tool.printCheck}} 旁边，更进一步：它把选中的对象（或所有可见对象）切成打印机逐层打印的层，并把每一层与下面一层比较，一次完成。你不必逐层翻看来寻找问题：窗口会列出它的**发现项**，先是问题（红色），再是提示（黄色），从下往上排列。每一行说明位置和严重程度，例如“第 83–97 层（16.6–19.4 mm）：悬垂 62°，1.4 cm²”，以及怎样补救。连续多层在同一位置有相同问题时，合并为一个发现项。
+
+![球体的打印分析。](shot:layer-view)
 
 在查看各层之前，它先检查整体：伸进打印平台的零件（{{ui:finding.kind.inBed}}；工作平面以下的层不计入）、悬浮在平台上方的零件、不封闭的网格、比设置中所选打印机更大的零件。然后逐层检查：{{ui:finding.kind.unsupported}}（下面什么都没有就开始的地方，例如 T 形的两臂）、{{ui:finding.kind.overhang}}（与竖直方向夹角 45° 起为提示，60° 起为问题）、{{ui:finding.kind.bridge}}（跨度 10 mm 起为提示）、{{ui:finding.kind.thinWall}}（小于喷嘴的两条线宽）、{{ui:finding.kind.smallIsland}}（小于 2 mm² 且延续 2 mm 或以上的独立区域）以及 {{ui:finding.kind.adhesion}}。在顶部选择 {{ui:layerCheck.layerHeight}} 和 {{ui:layerCheck.nozzle}}；各项界限在 {{ui:layerCheck.advanced}} 下。小于 0.05 mm² 的地方（例如尖端或最后一层）不作评估。检查在后台运行并显示进度条；{{ui:layerCheck.stop}} 会立即停止它。
 

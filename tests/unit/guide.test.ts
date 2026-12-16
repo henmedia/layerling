@@ -307,7 +307,7 @@ describe("guide content", () => {
 
   it("has a scene for every picture", async () => {
     const scenes = readFileSync(join(root, "scripts", "guide-scenes.mjs"), "utf8");
-    const taken = new Set([...scenes.matchAll(/ctx\.shot\("([\w-]+)"/g)].map((match) => match[1]));
+    const taken = new Set([...scenes.matchAll(/(?:ctx\.shot|shapeScene)\("([\w-]+)"/g)].map((match) => match[1]));
     for (const chapter of await readChapters("de")) {
       for (const match of chapter.body.matchAll(/\(shot:([\w-]+)\)/g)) {
         expect(taken.has(match[1]), `no scene takes the picture ${match[1]}`).toBe(true);

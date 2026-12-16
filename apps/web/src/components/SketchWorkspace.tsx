@@ -491,7 +491,7 @@ function isRoundReference(shape: WorkplaneShape) {
   // A straight tube or ring with a square, hexagonal or octagonal outside (#2556) is not round: its outline comes from its mesh,
   // with its corners to snap to (Antigravity, round 34).
   if (shape.kind === "tube" || shape.kind === "ring") return tubeProfilesOf(shape).profile === "round";
-  return ["cylinder", "sphere", "cone", "torus", "halfSphere"].includes(shape.kind);
+  return ["cylinder", "sphere", "cone", "torus", "halfSphere", "head"].includes(shape.kind);
 }
 
 /** The middle, the four corners and the middles of the four sides of a rectangular body shown underneath (#624). */
@@ -1606,6 +1606,7 @@ export function SketchWorkspace({
   useEffect(() => {
     setEditingDimension(null);
     setEditingAngle(null);
+    setEditingBoxSize(null);
   }, [selected, tool]);
   useEffect(() => {
     setTypedLine(null);
@@ -3022,7 +3023,7 @@ export function SketchWorkspace({
         onRelateLine(relateSegmentId, segment.id, relatePicking);
         if (segment.id !== relateSegmentId) setRelatePicking(null);
       }
-      else if (tool === "erase") onDeleteSegment(segment.id);
+      else if (event.button === 0 && tool === "erase") onDeleteSegment(segment.id);
       else if (event.button === 0 && tool === "refine" && point) {
         const start = pointById.get(segment.startId);
         const end = pointById.get(segment.endId);
@@ -3072,7 +3073,7 @@ export function SketchWorkspace({
       } else if (event.button === 0 && tool === "arc") {
         // An end on an existing point joins it; as the third click it only gives the bend.
         pickArcPoint({ x: point.x, z: point.z, pointId: point.id });
-      } else if (tool === "erase" || tool === "refine") {
+      } else if (event.button === 0 && (tool === "erase" || tool === "refine")) {
         onDeletePoint(point.id);
       } else if (event.button === 0 && tool === "select" && event.shiftKey) {
         // No drag here: Shift only changes what is selected.

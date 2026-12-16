@@ -136,10 +136,14 @@ export type CadModifierProfilePart = {
    * tapered or leaning extrusion. Each loop is joined to its partner by
    * straight lines (a ruled loft), which is exactly what the display's taper
    * and lean do between the two ends.
+   * "polyhedron": `faces` holds the closed planar polygons in the shape's own
+   * frame (y up, bottom at y = 0), sewn into a solid of plane faces.
    * Either way `transform` places the result on the shape (for the teardrop it
    * also lays the extrusion on its side).
    */
-  kind: "extrusion" | "revolution" | "sweep" | "loft";
+  kind: "extrusion" | "revolution" | "sweep" | "loft" | "polyhedron";
+  /** Polyhedron only: the closed planar faces (each >= 3 corners) in the shape's own frame. */
+  faces?: Array<Array<{ x: number; y: number; z: number }>>;
   /**
    * Revolution only: a slotted screw hole (Discussion #1531). The half-section is turned whole at each end of a slot
    * `length` long, and the whole section, both halves, is pushed along the slot between them. The slot runs along
@@ -198,6 +202,11 @@ export type CadModifierProfilePart = {
    * turning centre, after its twist (a transition's tilted top, #205).
    */
   tilt?: { x: number; z: number };
+  /**
+   * Extrusion only (shapeFlare.ts): a fillet (or with `chamfer` a 45-degree chamfer) `bottom` mm running outward from
+   * the walls at the foot (y = 0) and `top` mm at the top, as the kernel rounds the edge where a wall meets a face.
+   */
+  flare?: { bottom: number; top: number; chamfer: boolean };
   /** Extrusion only: round every edge of the two flat ends by this radius (a rounded box). */
   capFillet?: number;
   /**
@@ -454,6 +463,11 @@ export type CadModifierGridfinityPart = {
   gridfinityLabelOutsideFront?: GridfinityLabelOutside;
   gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
   gridfinityLabelOutsideRight?: GridfinityLabelOutside;
+  gridfinityLabelWedgeAngle?: number;
+  gridfinityLabelWedgePullBack?: number;
+  gridfinityLabelWedgePullFront?: number;
+  gridfinityLabelWedgePullLeft?: number;
+  gridfinityLabelWedgePullRight?: number;
   gridfinityLabelBackText?: string;
   gridfinityLabelFrontText?: string;
   gridfinityLabelLeftText?: string;
@@ -634,6 +648,8 @@ export type CadModifierWorkerRequest =
       shellEdges?: ShellEdges;
       // Only for "shell" with the bottom closed (#2466): the floor this thick (mm) instead of `amount`.
       shellFloor?: number;
+      // Only for "shell" (Discussion #2753): the wall grown outward, the body itself the cavity.
+      shellOutward?: boolean;
       // Only for "shell" with the top open: the collar round the top and the groove under the wall, this high (mm).
       shellStack?: number;
       shellStackFoot?: { hollow?: boolean; grip?: number; gripDepth?: number };

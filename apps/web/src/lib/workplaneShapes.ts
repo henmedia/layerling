@@ -5,7 +5,7 @@ import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
 import { threadFootprintPatch } from "@/lib/threadGeometry";
 import { pulleyFootprint } from "@/lib/pulleyGeometry";
-import { GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_WEDGE_PULL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, normalizeGridfinityLabelWedgeAngle, normalizeGridfinityLabelWedgePull, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { bentTubeSegmentsEqual, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
 import { vaseSettingsEqual } from "@/lib/vaseSettings";
@@ -16,6 +16,7 @@ import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { pictureFrameSettingsEqual } from "@/lib/pictureFrame/frameSettings";
 import { resourceSignatureCache } from "@/lib/resourceSignature";
+import { shellOutwardGrowth } from "@/lib/shellLimits";
 import type { EdgeTreatmentHistoryEntry, GroupResizeMode, SketchStroke, WorkplaneShape } from "@/types/layerling";
 
 /** Bauwerte der Wabengitter, die es nur noch in alten Entwuerfen gibt: Die Form wird nicht mehr angeboten (#223), bleibt aber bearbeitbar. */
@@ -267,7 +268,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -481,6 +482,39 @@ function edgeTreatmentPreserveZone(shape: WorkplaneShape): number {
 }
 
 /**
+ * How the axes of the body as it is now lie in the world the hollowing was done in. A fillet or chamfer laid on the body
+ * turned since has that turn in its mesh, and the body's own axes are new ones from then on. Null without a frame.
+ */
+function hollowingPose(shape: WorkplaneShape, entry: { id?: string; appliedFrame?: EdgeTreatmentHistoryEntry["appliedFrame"] }): Rotation | null {
+  const history = shape.edgeTreatmentHistory ?? [];
+  const at = history.findIndex((candidate) => candidate.id === entry.id);
+  // The hollowing's own frame: `entry` may carry that of the last fillet after it (`shellRebuildReference`).
+  const applied = (at >= 0 ? history[at] : entry).appliedFrame;
+  if (!applied) return null;
+  let pose = eulerRotation(applied.rotationX, applied.rotation, applied.rotationZ);
+  for (const { before, appliedFrame } of at >= 0 ? history.slice(at + 1) : []) {
+    if (!appliedFrame) continue;
+    const baked = multiplyRotations(transposed(eulerRotation(before.rotationX ?? 0, before.rotation ?? 0, before.rotationZ ?? 0)), eulerRotation(appliedFrame.rotationX, appliedFrame.rotation, appliedFrame.rotationZ));
+    pose = multiplyRotations(pose, baked);
+  }
+  return pose;
+}
+
+/**
+ * The walls a hollowing outward put round its cavity (Discussion #2753), along the body's own width, height and depth.
+ * Nothing for a hollowing inward.
+ */
+function shellOutwardWalls(entry: { feature?: EdgeTreatmentHistoryEntry["feature"] }, pose: Rotation | null): [number, number, number] {
+  if (!entry.feature?.shellOutward || !pose) return [0, 0, 0];
+  const growth = shellOutwardGrowth(entry.feature);
+  const along = (axis: number) => {
+    const closest = [0, 1, 2].reduce((best, row) => (Math.abs(pose[row][axis]) > Math.abs(pose[best][axis]) + 1e-9 ? row : best), axis);
+    return [growth.x, growth.y, growth.z][closest];
+  };
+  return [along(0), along(1), along(2)];
+}
+
+/**
  * How far the body has been stretched since the hollowing, in the axes of the shape it was hollowed from. A hollowed
  * body is often baked in the pose of the moment (its turn becomes its mesh, width and depth change places), while
  * `before` keeps the pose it had: with the two a quarter turn apart, the body's width is `before`'s depth, and
@@ -490,11 +524,16 @@ export function hollowStretchSincePicture(shape: WorkplaneShape, entry: NonNulla
   const applied = entry.appliedFrame;
   if (!applied) return { x: 1, z: 1, height: 1 };
   // The body's own stretch along its width, height and depth.
-  const own = [shapeWidth(shape) / Math.max(0.001, applied.width), shape.height / Math.max(0.001, applied.height), shapeDepth(shape) / Math.max(0.001, applied.depth)];
+  // With the wall grown outward (Discussion #2753) the walls keep their thickness and only the cavity stretches, so the
+  // walls are taken off both sizes first: a 44 mm box with 2 mm walls pulled to 54 mm had a cavity of 40 and gets one of 50.
+  const pose = hollowingPose(shape, entry) ?? eulerRotation(applied.rotationX, applied.rotation, applied.rotationZ);
+  const walls = shellOutwardWalls(entry, pose);
+  const stretched = (now: number, then: number, wall: number) => (wall > 0 ? Math.max(0.1, now - wall) : now) / Math.max(0.001, then - wall);
+  const own = [stretched(shapeWidth(shape), applied.width, walls[0]), stretched(shape.height, applied.height, walls[1]), stretched(shapeDepth(shape), applied.depth, walls[2])];
   // `before`'s axes in the body's frame: a turn about any axis, tipped over too, not only one about the vertical
   // (Discussion #1150: a teardrop stood up and hollowed grew in its depth when its height was pulled, an oval).
   const before = entry.before;
-  const turn = multiplyRotations(transposed(eulerRotation(applied.rotationX, applied.rotation, applied.rotationZ)), eulerRotation(before.rotationX ?? 0, before.rotation ?? 0, before.rotationZ ?? 0));
+  const turn = multiplyRotations(transposed(pose), eulerRotation(before.rotationX ?? 0, before.rotation ?? 0, before.rotationZ ?? 0));
   // Each of its axes takes the stretch of the body's axis it lies closest to: exact for quarter turns, and a turn by a
   // few degrees keeps its axes as they are.
   const along = (axis: number) => {
@@ -605,6 +644,20 @@ export function shellRebuildEntry(shape: WorkplaneShape) {
   const stretched = Math.abs(stretch.x - stretch.z) > 1e-3;
   if (stretched && (last.before.kind === "star" || last.before.kind === "knurl" || last.before.kind === "thread")) return null;
   return last;
+}
+
+/**
+ * The body the Hollow tool starts from when it hollows this one again, as far as its size goes: the cavity of a body whose
+ * walls grew outward (Discussion #2753), since the walls are taken off before it is hollowed anew; any other body itself.
+ */
+export function shellSizingBody(shape: WorkplaneShape): WorkplaneShape {
+  const entry = shellRebuildEntry(shape);
+  if (!entry?.feature.shellOutward) return shape;
+  // In this body's own frame, not the state before's: a body turned before it was hollowed has its turn in its mesh.
+  const [wallX, wallY, wallZ] = shellOutwardWalls(entry, hollowingPose(shape, entry));
+  const width = Math.max(0.1, shapeWidth(shape) - wallX);
+  const depth = Math.max(0.1, shapeDepth(shape) - wallZ);
+  return { ...shape, width, depth, height: Math.max(0.1, shape.height - wallY), size: resizedShapeSize(width, depth) };
 }
 
 /** The hollowing to redo, when the body has been resized since it was hollowed. */
@@ -791,6 +844,10 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     // A padding strip's joins as the geometry reads them (Discussion #2236), on a baseplate alone.
     if (next.gridfinityStrip !== undefined) next.gridfinityStrip = normalizeGridfinityType(next.gridfinityType) === "baseplate" ? normalizeGridfinityStrip(next.gridfinityStrip) : undefined;
     if (typeof next.gridfinityOverhangChamfer === "number") next.gridfinityOverhangChamfer = Number.isFinite(next.gridfinityOverhangChamfer) ? Math.max(0, Math.round(next.gridfinityOverhangChamfer * 100) / 100) : 0;
+    // A wall label's wedges at a whole step of 5 degrees (Discussion #2509), as their box is made.
+    if (typeof next.gridfinityLabelWedgeAngle === "number") next.gridfinityLabelWedgeAngle = normalizeGridfinityLabelWedgeAngle(next.gridfinityLabelWedgeAngle);
+    // A pull's height as the settings row stores it, none for 0 or anything but a number.
+    for (const key of Object.values(GRIDFINITY_LABEL_WEDGE_PULL_KEYS)) if (next[key] !== undefined) next[key] = normalizeGridfinityLabelWedgePull(next[key]) || undefined;
     const footprint = gridfinityFootprintPatch(next);
     Object.assign(next, footprint);
     next.size = resizedShapeSize(footprint.width, footprint.depth);
@@ -1180,6 +1237,11 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityLabelOutsideFront === b.gridfinityLabelOutsideFront &&
     a.gridfinityLabelOutsideLeft === b.gridfinityLabelOutsideLeft &&
     a.gridfinityLabelOutsideRight === b.gridfinityLabelOutsideRight &&
+    a.gridfinityLabelWedgeAngle === b.gridfinityLabelWedgeAngle &&
+    a.gridfinityLabelWedgePullBack === b.gridfinityLabelWedgePullBack &&
+    a.gridfinityLabelWedgePullFront === b.gridfinityLabelWedgePullFront &&
+    a.gridfinityLabelWedgePullLeft === b.gridfinityLabelWedgePullLeft &&
+    a.gridfinityLabelWedgePullRight === b.gridfinityLabelWedgePullRight &&
     a.gridfinityLabelBackText === b.gridfinityLabelBackText &&
     a.gridfinityLabelFrontText === b.gridfinityLabelFrontText &&
     a.gridfinityLabelLeftText === b.gridfinityLabelLeftText &&
@@ -1404,6 +1466,9 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.screwHoleAngle === b.screwHoleAngle &&
     a.drillPointAngle === b.drillPointAngle &&
     a.cornerRelief === b.cornerRelief &&
+    a.flareBottom === b.flareBottom &&
+    a.flareTop === b.flareTop &&
+    Boolean(a.flareChamfer) === Boolean(b.flareChamfer) &&
     Boolean(a.screwHoleSlot) === Boolean(b.screwHoleSlot) &&
     (a.screwHoleRecess ?? 0) === (b.screwHoleRecess ?? 0) &&
     (a.screwHoleChamfer ?? 0) === (b.screwHoleChamfer ?? 0) &&

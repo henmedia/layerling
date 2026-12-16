@@ -5,7 +5,7 @@ summary: Video su layerling realizzati da altri.
 
 ## Realizzati da altri
 
-Questi video non fanno parte del progetto. I link aprono YouTube in una nuova scheda; non viene caricato nulla finché non fai clic.
+Questi video non fanno parte del progetto. I link aprono YouTube; non viene caricato nulla finché non fai clic.
 
 - [Layerling Tutorials](https://www.youtube.com/playlist?list=PLZ-ZWS0D1JIk) – HL ModTech (inglese). Una playlist realizzata da un utente di Tinkercad. Per ora include una presentazione di layerling di circa 23 minuti (un CAD gratuito nel browser che amplia le possibilità di Tinkercad), un approfondimento sulle sue funzioni e un breve aggiornamento sulle filettature stampate.
 - [Layerling – Playlist](https://www.youtube.com/playlist?list=PLCsBmX2kOGWs) – Making Layers (inglese). Una serie su layerling che per ora comprende «Tinkercad alternative / upgrade? Introducing Layerling!», una panoramica per chi arriva da Tinkercad, e «Layerling Sketch Tools!», dedicato agli strumenti per gli schizzi.

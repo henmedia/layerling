@@ -14,13 +14,13 @@ function asksGitHubForUpdates() {
   return typeof window === "undefined" || !PUBLISHED_HOSTS.has(window.location.hostname.toLowerCase());
 }
 
-export function useAppUpdate(currentVersion: string) {
+export function useAppUpdate(currentVersion: string, enabled: boolean = true) {
   const [update, setUpdate] = useState<AppUpdateInfo | null>(null);
   const [isDismissed, setIsDismissed] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
 
   useEffect(() => {
-    if (!asksGitHubForUpdates()) return;
+    if (!enabled || !asksGitHubForUpdates()) return;
     let cancelled = false;
     setIsChecking(true);
     checkAppUpdate(currentVersion)
@@ -36,8 +36,10 @@ export function useAppUpdate(currentVersion: string) {
 
     return () => {
       cancelled = true;
+      // Switched off while asking: the answer is dropped, and nothing is being checked any more.
+      setIsChecking(false);
     };
-  }, [currentVersion]);
+  }, [currentVersion, enabled]);
 
   const dismiss = () => {
     if (update) {

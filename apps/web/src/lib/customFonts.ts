@@ -391,9 +391,9 @@ export class CustomFontError extends Error {}
 
 function coverageGlyphs(coverage: GsubSubtable["coverage"]): number[] {
   if (!coverage) return [];
-  if (coverage.format === 1) return coverage.glyphs;
+  if (coverage.format === 1) return coverage.glyphs ?? [];
   const glyphs: number[] = [];
-  coverage.ranges.forEach((range) => {
+  (coverage.ranges ?? []).forEach((range) => {
     for (let glyph = range.start; glyph <= range.end; glyph += 1) glyphs.push(glyph);
   });
   return glyphs;
@@ -466,7 +466,7 @@ function addArabicForms(font: OpentypeFont, byCharacter: Map<number, OpentypeGly
     if (!base) continue;
     forms.forEach((code, formIndex) => {
       const index = formIndex > 0 && code ? byForm[formIndex]?.get(base) : undefined;
-      if (index) byCharacter.set(code, font.glyphs.get(index));
+      if (index && index > 0 && index < font.glyphs.length) byCharacter.set(code, font.glyphs.get(index));
     });
   }
   const ligatures = pairLigatures(gsub, ["rlig", "liga", "calt"]);
@@ -478,8 +478,8 @@ function addArabicForms(font: OpentypeFont, byCharacter: Map<number, OpentypeGly
     if (!alefIndex) continue;
     const isolated = ligatures.get(`${init.get(lam)},${fina.get(alefIndex)}`) ?? ligatures.get(`${lam},${alefIndex}`);
     const final = ligatures.get(`${medi.get(lam)},${fina.get(alefIndex)}`);
-    if (isolated) byCharacter.set(forms[0], font.glyphs.get(isolated));
-    if (final) byCharacter.set(forms[1], font.glyphs.get(final));
+    if (isolated && isolated > 0 && isolated < font.glyphs.length) byCharacter.set(forms[0], font.glyphs.get(isolated));
+    if (final && final > 0 && final < font.glyphs.length) byCharacter.set(forms[1], font.glyphs.get(final));
   }
 }
 
@@ -626,16 +626,29 @@ export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string,
     throw new CustomFontError("font-unreadable");
   }
   const englishOrFirst = (record: Record<string, string> | undefined) => record?.en ?? (record ? Object.values(record)[0] : undefined);
-  const name = customFontName(englishOrFirst(font.names.fullName) ?? englishOrFirst(font.names.fontFamily), fileName);
+  const name = customFontName(englishOrFirst(font.names?.fullName) ?? englishOrFirst(font.names?.fontFamily), fileName);
   const resolution = typeof font.unitsPerEm === "number" && Number.isFinite(font.unitsPerEm) && font.unitsPerEm > 0 ? font.unitsPerEm : 1000;
   const byCharacter = new Map<number, ReturnType<typeof font.glyphs.get>>();
-  for (let index = 0; index < font.glyphs.length; index += 1) {
-    const glyph = font.glyphs.get(index);
+  const glyphCount = font.glyphs?.length ?? 0;
+  let unreadableGlyphs = 0;
+  for (let index = 0; index < glyphCount; index += 1) {
+    let glyph: ReturnType<typeof font.glyphs.get>;
+    try {
+      glyph = font.glyphs.get(index);
+    } catch {
+      unreadableGlyphs += 1;
+      continue;
+    }
+    if (!glyph) continue;
     for (const code of glyph.unicodes ?? (glyph.unicode !== undefined ? [glyph.unicode] : [])) {
       if (!byCharacter.has(code)) byCharacter.set(code, glyph);
     }
   }
-  addArabicForms(font, byCharacter);
+  try {
+    addArabicForms(font, byCharacter);
+  } catch {
+    // A damaged GSUB table must not stop an otherwise readable font.
+  }
   // A character map may name numbers that are no character (a 32-bit cmap allows them): String.fromCodePoint threw a
   // bare RangeError for them instead of "font-unreadable" (Antigravity round 32). They are left out.
   for (const code of [...byCharacter.keys()]) {
@@ -647,7 +660,16 @@ export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string,
   for (const code of codes) {
     const glyph = byCharacter.get(code);
     if (!glyph) continue;
-    const rawContours = contoursFromCommands(glyph.path.commands);
+    // opentype.js parses TTF glyf/loca outlines lazily when glyph.path is read; a broken table offset or
+    // out-of-range composite reference throws RangeError/TypeError here rather than in parse(bytes).
+    let commands: ReturnType<typeof font.glyphs.get>["path"]["commands"];
+    try {
+      commands = glyph.path?.commands ?? [];
+    } catch {
+      unreadableGlyphs += 1;
+      continue;
+    }
+    const rawContours = contoursFromCommands(commands);
     let contours = normalizeGlyphContours(rawContours, runtime);
     let o = outlineString(contours);
     // Merging overlapping strokes replaces curves with straight steps; if one complex ornament or distressed
@@ -666,17 +688,19 @@ export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string,
       o,
     };
   }
-  if (!Object.values(glyphs).some((glyph) => glyph.o.length > 0)) throw new CustomFontError("font-no-letters");
+  if (!Object.values(glyphs).some((glyph) => glyph.o.length > 0)) {
+    throw new CustomFontError(unreadableGlyphs > 0 ? "font-unreadable" : "font-no-letters");
+  }
   const ascender = finiteOr(font.ascender, Math.round(resolution * 0.8));
   const descender = finiteOr(font.descender, -Math.round(resolution * 0.2));
-  const head = font.tables.head;
+  const head = font.tables?.head;
   const data = {
     glyphs,
     familyName: name,
     ascender,
     descender,
-    underlinePosition: finiteOr(font.tables.post?.underlinePosition, -100),
-    underlineThickness: finiteOr(font.tables.post?.underlineThickness, 50),
+    underlinePosition: finiteOr(font.tables?.post?.underlinePosition, -100),
+    underlineThickness: finiteOr(font.tables?.post?.underlineThickness, 50),
     boundingBox: {
       xMin: finiteOr(head?.xMin, 0),
       yMin: finiteOr(head?.yMin, descender),

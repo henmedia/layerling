@@ -257,7 +257,8 @@ export function planarMeshFaces(cad: OcctKernel, positions: ArrayLike<number>, i
     for (const face of faces) {
       try {
         cad.release(face);
-      } catch {
+      } catch (releaseError) {
+        if (isKernelMemoryFault(releaseError)) throw releaseError;
         // Gone already.
       }
     }

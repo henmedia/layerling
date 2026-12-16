@@ -7810,12 +7810,21 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const d = U[j] - U[i];
       return d - turn * Math.round(d / turn);
     };
-    const across = WEAVE_STAKE_PLACES.flatMap((t) => [t * r, S - t * r]);
+    const unique = (places: number[], P: number) => {
+      const eps = Math.min(SURFACE_MIN_EDGE, P / 4);
+      const out: number[] = [];
+      for (const place of places) {
+        const o = ((place % P) + P) % P;
+        if (!out.some((known) => Math.abs(known - o) < eps || Math.abs(known - o) > P - eps)) out.push(o);
+      }
+      return out.sort((a, b) => a - b);
+    };
+    const across = unique(WEAVE_STAKE_PLACES.flatMap((t) => [t * r, S - t * r]), S);
     const stakes = soundOr(mesh, sliceByField(mesh, U, du, S, across, sides(mesh)));
     v = stakes.vertices;
     const V = Float64Array.from({ length: v.length / 3 }, (_, i) => v[i * 3 + ax]);
     const rows = (places: readonly number[]) => {
-      const along = [0, ...places.flatMap((t) => [rowH * (0.5 - 0.5 * t), rowH * (0.5 + 0.5 * t)])];
+      const along = unique([0, ...places.flatMap((t) => [rowH * (0.5 - 0.5 * t), rowH * (0.5 + 0.5 * t)])], rowH);
       return soundOr(stakes, sliceByField(stakes, V, (i, j) => V[j] - V[i], rowH, along, sides(stakes)));
     };
     // Every place within the budget; else the bands' first places alone, as they were cut before; else the stakes alone
@@ -7874,12 +7883,17 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       return u - turn * Math.floor(u / turn);
     };
     const levels: number[] = [];
+    const eps = Math.min(SURFACE_MIN_EDGE, turn / 4);
     for (const c of layout.outline?.corners ?? []) {
       const reach = Math.min(c.reach, Math.max(1, s.depth));
       for (const away of [[c.before[1], -c.before[0]], [-c.after[1], c.after[0]]]) {
-        for (let k = 1; k <= CORNER_STEPS; k += 1) levels.push(around(c.at[0] + ((k * reach) / CORNER_STEPS) * away[0], c.at[1] + ((k * reach) / CORNER_STEPS) * away[1]));
+        for (let k = 1; k <= CORNER_STEPS; k += 1) {
+          const o = around(c.at[0] + ((k * reach) / CORNER_STEPS) * away[0], c.at[1] + ((k * reach) / CORNER_STEPS) * away[1]);
+          if (!levels.some((known) => Math.abs(known - o) < eps || Math.abs(known - o) > turn - eps)) levels.push(o);
+        }
       }
     }
+    levels.sort((a, b) => a - b);
     if (!levels.length) return mesh;
     const v = mesh.vertices;
     const U = Float64Array.from({ length: v.length / 3 }, (_, i) => around(v[i * 3 + i1], v[i * 3 + i2]));

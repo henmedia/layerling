@@ -18,7 +18,7 @@ Si tu navegador lo permite, en la página de inicio aparece un aviso con {{ui:in
 
 Puedes cerrar el aviso de la página de inicio con {{ui:installHint.dismiss}}. Si abres por segunda vez la aplicación instalada en Chrome o Edge, trae al frente la ventana que ya está abierta en lugar de abrir otra.
 
-En un ordenador, un layerling instalado con Chrome o Edge se registra además como programa para los archivos `.lyl`: un doble clic en un diseño, en el explorador de archivos, lo abre en layerling, y [[Ctrl]]+[[S]] guarda en ese mismo archivo. En Android no funciona, porque allí el navegador no permite asociar tipos de archivo a las aplicaciones web instaladas; abre el diseño con {{ui:dashboard.importGeometry}} en la página de inicio.
+En un ordenador, un layerling instalado con Chrome o Edge se registra además como programa para los archivos `.lyl`: un doble clic en un diseño, en el explorador de archivos, lo abre en layerling, y [[Ctrl]]+[[S]] guarda en ese mismo archivo. Hace lo mismo con los archivos `.stl` y `.3mf`, que se abren como un diseño nuevo, igual que con {{ui:dashboard.importGeometry}} en la página de inicio. Para que layerling sea el programa predeterminado para ellos, elígelo en Abrir con y deja que el sistema lo use siempre. En Android no funciona, porque allí el navegador no permite asociar tipos de archivo a las aplicaciones web instaladas; abre el diseño con {{ui:dashboard.importGeometry}} en la página de inicio.
 
 ## Actualizaciones
 

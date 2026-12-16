@@ -339,13 +339,15 @@ export type FlatSpringGeometryOptions = FlatSpringShapeFields & { width: number;
 
 /** The band's outline (and the eyes' holes) in the plate's x/z plane, centred on the origin. */
 export function flatSpringProfileLoops(options: FlatSpringGeometryOptions): CadModifierProfileLoop[] {
-  if (normalizeFlatSpringPattern(options.springPattern) === "spiral") return spiralSpringProfileLoops(options);
-  const settings = flatSpringSettings(options, Math.max(0.2, options.width), Math.max(0.2, options.depth));
+  const rawWidth = Math.max(0.2, finite(options.width, FLAT_SPRING_DIMENSIONS.width));
+  const rawDepth = Math.max(0.2, finite(options.depth, FLAT_SPRING_DIMENSIONS.depth));
+  if (normalizeFlatSpringPattern(options.springPattern) === "spiral") return spiralSpringProfileLoops({ ...options, width: rawWidth, depth: rawDepth });
+  const settings = flatSpringSettings(options, rawWidth, rawDepth);
   const { wire, turns, pattern, ends } = settings;
   // Where the band does not fit the box, it is laid out in the smallest box of the same proportions that holds it and brought down to size below.
-  const grown = fittingScale(Math.max(0.2, options.width), Math.max(0.2, options.depth), wire, turns, pattern, ends);
-  const width = Math.max(0.2, options.width) * grown;
-  const depth = Math.max(0.2, options.depth) * grown;
+  const grown = fittingScale(rawWidth, rawDepth, wire, turns, pattern, ends);
+  const width = rawWidth * grown;
+  const depth = rawDepth * grown;
   const half = wire / 2;
   const layout = centreLine(width, depth, wire, turns, pattern, ends);
   const left = bandSide(layout, half);
@@ -411,7 +413,7 @@ export function createFlatSpringGeometry(options: FlatSpringGeometryOptions & { 
   const quality = Math.max(12, Math.min(96, finite(options.springQuality, 36)));
   const shape = new THREE.Shape(sampleLoop(outer, quality));
   holes.forEach((hole) => shape.holes.push(new THREE.Path(sampleLoop(hole, quality))));
-  const extruded = new THREE.ExtrudeGeometry(shape, { depth: Math.max(0.01, options.height), bevelEnabled: false, curveSegments: 1, steps: 1 });
+  const extruded = new THREE.ExtrudeGeometry(shape, { depth: Math.max(0.01, finite(options.height, FLAT_SPRING_DIMENSIONS.height)), bevelEnabled: false, curveSegments: 1, steps: 1 });
   // The shape is drawn in x/-z and pushed along +z: turned down, that push runs up +y.
   extruded.rotateX(-Math.PI / 2);
   const geometry = toCreasedNormals(extruded, THREE.MathUtils.degToRad(35));

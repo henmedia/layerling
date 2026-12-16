@@ -52,13 +52,15 @@ Mezní úhel nastavíte v části {{ui:workspace.appearance}}, od 30° pro opatr
 
 Díl tištěný šikmo na hraně, třeba pod 45°, často žádné podpěry nepotřebuje: jeho plochy jsou dost strmé. Stojí ale na úzké hraně a může se převrhnout. {{ui:supportRib.title}} ho drží: pod jeho spodní plochou stojí s malou mezerou tenké žebro na oválné patce a drobné můstky díl přidržují. Díl nejdřív otočte na hranu a nechte ho stát na podložce.
 
+![Deska tištěná nastojato pod 45°, držená podpěrným žebrem pod svou spodní plochou.](shot:support-rib)
+
 1. Vyberte díl a klikněte na {{ui:supportRib.title}} ve skupině {{ui:editor.section.splitShape}} na pásu, klikněte na díl pravým tlačítkem nebo nástroj najděte přes [[Ctrl]]+[[K]].
 2. Klikněte na spodní plochu tam, kde má žebro stát. Plocha musí mířit dolů, být skloněná mezi 15° a 75° a sahat až na podložku; žebro vede od místa kliknutí rovně dolů po ploše. Je-li spodní hrana dílu zaoblená nebo sražená, smí plocha končit až 3 mm nad podložkou: klikněte na rovnou plochu nad zaoblením.
 3. Nastavte {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} a {{ui:supportRib.firstLayer}} jako ve svém sliceru. Žebro je silné dvě dráhy trysky, mezera k dílu půl dráhy; každý můstek je široký jednu dráhu a vysoký přesně jednu vrstvu a leží na vrstvě tisku, takže ho slicer vytiskne jako jednu tenkou dráhu, která se čistě odlomí. {{ui:supportRib.height}} udává, jak vysoko žebro sahá po ploše (zpočátku do poloviny), {{ui:supportRib.bridgeSpacing}}, jak daleko od sebe jsou můstky, v celých vrstvách.
 4. V {{ui:supportRib.more}} lze ručně nastavit tloušťku, mezeru, šířku můstků a tloušťku patky (do té doby se řídí tryskou a vrstvami), a také šířku patky a zaoblení u patky a nahoře. Když je {{ui:supportRib.bridgeGap}} větší než 0, můstky už nezasahují do dílu, ale končí o tolik před ním, měřeno ve vrstvě: slicer pak každý vytiskne jako samostatnou dráhu, která drží díl rozmáčknutou linkou a oddělí se beze stopy (polovina linky, 0,2 mm u trysky 0,4 mm, je dobrý začátek). Zvětšete k tomu {{ui:supportRib.gap}}, aby můstky stále překlenuly její část.
-5. {{ui:supportRib.apply}} žebro přidá. S {{ui:supportRib.bundle}} (zpočátku zapnuto) jsou žebro a díl sdružené: pohybují se spolu a jdou do sliceru jako dvě tělesa vedle sebe, při tisku spojená můstky.
+5. {{ui:supportRib.apply}} žebro přidá. S {{ui:supportRib.bundle}} (zpočátku zapnuto) jsou žebro a díl seskupené: pohybují se spolu a jdou do sliceru jako dvě tělesa vedle sebe, při tisku spojená můstky.
 
-Žebro je síťové těleso: chcete-li ho změnit, smažte ho a vytvořte znovu. Každé kliknutí vytvoří jedno žebro; pro další klikněte na {{ui:supportRib.repick}} nebo ho opakujte pomocí {{ui:editor.tool.array}}. Žebro nesmí nikde vniknout do dílu a díl musí stát na podložce - jinak okno řekne proč. Nastavení si tento prohlížeč pamatuje pro další žebro.
+Žebro je síťové těleso: chcete-li ho změnit, smažte ho a vytvořte znovu. Každé použití vytvoří jedno žebro; před jeho vytvořením můžete zvolit jinou plochu tlačítkem {{ui:supportRib.repick}}, pro další žebra otevřete nástroj znovu nebo žebro opakujte pomocí {{ui:editor.tool.array}}. Žebro nesmí nikde vniknout do dílu a díl musí stát na podložce - jinak okno řekne proč. Nastavení si tento prohlížeč pamatuje pro další žebro.
 
 {{ui:clearance.title}} a {{ui:printCheck.title}} žebro znají: to, že jeho můstky zasahují do dílu a že žebro i můstky jsou tenké a leží jednu vrstvu vysoko přes mezeru, je záměr a nehlásí se. Žebro vytvořené v layerling 1.148.0 toto označení ještě nemá; vytvořte ho znovu a kontroly ho vynechají.
 
@@ -107,6 +109,8 @@ Papír neukáže odchylky vaší 3D tiskárny: plast se trochu smrští a otvory
 ### Analýza tisku a zobrazení vrstev
 
 {{ui:editor.tool.layerCheck}} vedle {{ui:editor.tool.printCheck}} jde o krok dál: rozřeže vybrané objekty (nebo všechny viditelné) na vrstvy, které tiskárna klade, a porovná každou vrstvu s tou pod ní, a to najednou. Nemusíte listovat vrstvami, abyste problém našli: okno vypíše své **nálezy**, nejprve problémy (červeně), pak upozornění (žlutě), odspodu nahoru. Každý řádek říká kde a jak vážné, například „Vrstva 83–97 (16,6–19,4 mm): Převis 62°, 1,4 cm²“, a co pomůže. Vrstvy za sebou se stejným problémem na stejném místě tvoří jeden nález.
+
+![Analýza tisku koule.](shot:layer-view)
 
 Než se podívá na vrstvy, zkontroluje celek: díl, který zasahuje do tiskové podložky ({{ui:finding.kind.inBed}}; vrstvy pod pracovní rovinou se nepočítají), díl, který se nad ní vznáší, síť, která není uzavřená, díl větší než tiskárna zvolená v nastavení. Pak vrstvu po vrstvě: {{ui:finding.kind.unsupported}} (místo, které začíná bez ničeho pod sebou, třeba ramena písmene T), {{ui:finding.kind.overhang}} (upozornění od 45°, problém od 60° od svislice), {{ui:finding.kind.bridge}} (upozornění od rozpětí 10 mm), {{ui:finding.kind.thinWall}} (pod dvě šířky čáry trysky), {{ui:finding.kind.smallIsland}} (samostatné místo pod 2 mm², které pokračuje 2 mm nebo víc) a {{ui:finding.kind.adhesion}}. {{ui:layerCheck.layerHeight}} a {{ui:layerCheck.nozzle}} zvolíte nahoře; meze jsou pod {{ui:layerCheck.advanced}}. Místa pod 0,05 mm², třeba špička nebo poslední vrstva, se nehodnotí. Kontrola běží na pozadí s ukazatelem průběhu; {{ui:layerCheck.stop}} ji hned zastaví.
 

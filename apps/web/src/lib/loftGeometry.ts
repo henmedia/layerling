@@ -1018,7 +1018,7 @@ function loftTurnFromSections(
   const { bottom, top, measures } = sections;
   const bottomMiddle = sectionMiddle(bottom);
   const topMiddle = sectionMiddle(top);
-  const height = Math.max(0.01, shapeHeight);
+  const height = Math.max(0.01, finite(shapeHeight, DEFAULT_LOFT.height));
   const { bottomLip, topLip } = loftEffectiveLips(measures, height);
   if (!loftIsTurned(measures)) {
     return { measures, bottomMiddle, topMiddle, lift: Math.max(0.01, height - bottomLip - topLip), bottomLip, topLip, turned: false };
@@ -1040,7 +1040,7 @@ export function loftTurn(shape: LoftShapeFields) {
 export function loftFittedTilt(measures: LoftMeasures, height: number) {
   if (!loftIsTurned(measures)) return measures;
   const { bottom, top } = sectionsAt(measures, 0, 0);
-  return fittedTiltWithRings(measures, Math.max(0.01, height), sampledRings(pairSections(bottom, top)), sectionMiddle(bottom), sectionMiddle(top)).turned;
+  return fittedTiltWithRings(measures, Math.max(0.01, finite(height, DEFAULT_LOFT.height)), sampledRings(pairSections(bottom, top)), sectionMiddle(bottom), sectionMiddle(top)).turned;
 }
 
 /**
@@ -1447,7 +1447,7 @@ function addLoftCap(positions: number[], indices: number[], contour: Point[], co
  * sections the body is lofted through, each sampled the same way.
  */
 function createLoftChainGeometry(shape: LoftShapeFields): THREE.BufferGeometry {
-  const height = Math.max(0.01, shape.height);
+  const height = Math.max(0.01, finite(shape.height, DEFAULT_LOFT.height));
   const { outer, inner, at, measures } = loftChainPieces(shape);
   const { bottomLip, topLip } = loftEffectiveLips(measures, height);
   const transHeight = Math.max(0.01, height - bottomLip - topLip);

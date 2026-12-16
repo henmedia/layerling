@@ -96,7 +96,7 @@ Więcej: [Instalacja jako aplikacja](chapter:offline-and-install#instalacja-jako
 
 ### Czy layerling działa bez internetu?
 
-Tak, po pierwszej wizycie uruchamia się bez sieci, najlepiej zainstalowany jako aplikacja. Jedna rzecz jest wczytywana dopiero wtedy, gdy jest po raz pierwszy potrzebna: jądro CAD do pierwszego eksportu STEP, około 22 MB.
+Tak, po pierwszej wizycie uruchamia się bez sieci, najlepiej zainstalowany jako aplikacja — gdy kopia offline zapisze się w tle, na komputerze jest też jądro CAD. Dopiero w razie potrzeby pobierane są wyłącznie zestawy znaków japońskich i chińskich oraz ilustracje podręcznika.
 
 Więcej: [Instalacja jako aplikacja](chapter:offline-and-install#instalacja-jako-aplikacja)
 
@@ -258,7 +258,7 @@ Więcej: [Sprawdzanie wydruku](chapter:printing#sprawdzanie-wydruku)
 
 ### Jak poprawnie zaimportować SVG?
 
-SVG trafia do projektu jako bryła ze szkicu o wysokości 4 mm, a jej punkty można zmieniać w trybie szkicu. Przed importem wpisz w oknie importu szerokość w milimetrach; bez liczby zachowa własny rozmiar. Kontury, które przecinają same siebie, nie mogą stać się bryłą, więc są pomijane i liczone: połącz nakładające się kawałki i zamknij kontury w programie graficznym, a potem zaimportuj ponownie. Jeśli z konturów nie da się zbudować dokładnej bryły, SVG wczytuje się jako siatka, a edytor o tym mówi: siatka nie ma ustawień wypełnienia ani opcji {{ui:nameTag.makeLayers}}.
+SVG trafia do projektu jako bryła ze szkicu o wysokości 4 mm, a jej punkty można zmieniać w trybie szkicu. Przed importem wpisz w oknie importu szerokość w milimetrach; bez liczby zachowa własny rozmiar. Kontury, które przecinają same siebie, nie mogą stać się bryłą, więc są pomijane i liczone: połącz nakładające się kawałki i zamknij kontury w programie graficznym, a potem zaimportuj ponownie. Jeśli z konturów nie da się zbudować dokładnej bryły, SVG wczytuje się jako siatka, a edytor o tym mówi: siatka nie ma ustawień wypełnienia ani opcji {{ui:nameTag.makeLayers}}. Najpierw zamień tekst na ścieżki w programie graficznym: litery, które pozostały tekstem, nie są odczytywane.
 
 Więcej: [Import](chapter:files-and-saving#import)
 
@@ -318,7 +318,7 @@ Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solid
 
 ### Dlaczego mój walec zostaje okrągły, gdy ciągnę za jeden bok?
 
-Walec ma jedną średnicę, więc każdy uchwyt zmienia oba boki naraz, niezależnie od tego, czy {{ui:inspector.keepProportions}} jest włączone. Aby uzyskać owal, zaznacz walec i kliknij {{ui:inspector.makeEllipse}} w jego właściwościach: staje się {{ui:shape.ellipse}}, tą samą bryłą, której długość i szerokość ustawiasz potem osobno. Walca z fazą, zaokrągleniem lub ścianką ani obróconego czy zgrupowanego nie da się tak zmienić; w takim przypadku od razu użyj {{ui:shape.ellipse}}.
+Walec ma jedną średnicę, więc każdy uchwyt zmienia oba boki naraz, niezależnie od tego, czy {{ui:inspector.keepProportions}} jest włączone. Aby uzyskać owal, zaznacz walec i kliknij {{ui:inspector.makeEllipse}} w jego właściwościach: staje się {{ui:shape.ellipse}}, tą samą bryłą, której długość i szerokość ustawiasz potem osobno. Walca z fazą, zaokrągleniem lub ścianką, owiniętego, przyciętego lub zgrupowanego, a także zamienionego już w siatkę, nie da się tak zmienić; w takim przypadku od razu użyj {{ui:shape.ellipse}}.
 
 Więcej: [Ustawienia kształtu](chapter:shapes#ustawienia-ksztaltu)
 
@@ -425,6 +425,12 @@ Więcej: [Owijanie wokół walca](chapter:shapes#owijanie-wokol-walca)
 ### STL, 3MF, OBJ czy STEP: co wybrać?
 
 Dla drukarki 3MF albo STL. 3MF zachowuje każdą bryłę jako część z nazwą i kolorem; STL to jedna siatka w jednym kolorze. OBJ też przenosi kolory. STEP jest dla innych programów CAD: zawiera dokładną geometrię z zaokrągleniami i fazkami.
+
+Więcej: [Eksport](chapter:files-and-saving#eksport)
+
+### Dlaczego mój STL jest dziesięć razy za duży lub za mały?
+
+Plik STL nie zawiera jednostki, tylko same liczby. layerling zapisuje je w milimetrach. Program, który odczytuje je jako centymetry, pokazuje model dziesięć razy za duży. Wybierz tam milimetry przy imporcie albo wyeksportuj 3MF, który podaje swoją jednostkę. Jeśli 3MF też jest za duży, sprawdź jednostkę w layerlingu: przy {{ui:scale.centimeters}} w {{ui:workspace.title}} liczba 10 oznacza 100 mm.
 
 Więcej: [Eksport](chapter:files-and-saving#eksport)
 

@@ -20,6 +20,7 @@ import {
   type GridfinityLabelPieces,
   type GridfinityLabelPocket,
   type GridfinityLabelProfile,
+  type GridfinityLabelWedge,
   type GridfinityNotch,
   type GridfinityOpeningInside,
   type GridfinityOverhangBox,
@@ -479,25 +480,37 @@ function sideSection(cad: OcctKernel, side: GridfinityWall, polygon: Array<[numb
 }
 
 /**
- * A bin with the pockets for its labels on the outside (Discussion #2509), as the display mesh has it
- * (gridfinityInnerLabelledTriangles): the pads joined to the walls behind them, then each pocket and the lip over it cut.
- * A cut the kernel misses throws, as the STEP export would lose the pockets without a word.
+ * A bin with the pockets and wedges for its labels on the outside (Discussion #2509), as the display mesh has it
+ * (gridfinityInnerLabelledTriangles): the pads joined to the walls behind them and the wedges outside them, then each
+ * pocket and the lip over it cut, and each wedge's channel, then the wedges' pulls joined. A join or cut the kernel
+ * misses throws, as the STEP export would lose the pockets or wedges without a word.
  */
-function withOutsideLabels(cad: OcctKernel, pockets: GridfinityLabelPocket[], body: ShapeHandle) {
+function withOutsideLabels(cad: OcctKernel, { pockets, labelWedges }: { pockets: GridfinityLabelPocket[]; labelWedges: GridfinityLabelWedge[] }, body: ShapeHandle) {
   const standing = (outline: Array<{ x: number; z: number }>, from: number, to: number) => cad.extrude(polygonFace(cad, outline.map(({ x, z }) => ({ x, y: from, z }))), 0, to - from, 0);
-  const pads = pockets.flatMap(({ wall, pad }) => (pad ? [sideSection(cad, wall, pad.section, pad.along)] : []));
-  const padded = pads.length > 0 ? oneSolid(cad, cad.fuseAll([body, ...pads]), "bin with its label pads") : body;
+  const pieces = [...pockets.flatMap(({ wall, pad }) => (pad ? [sideSection(cad, wall, pad.section, pad.along)] : [])), ...labelWedges.map(({ wall, section, along }) => sideSection(cad, wall, section, along))];
+  const padded = pieces.length > 0 ? oneSolid(cad, cad.fuseAll([body, ...pieces]), "bin with its label pads and wedges") : body;
   let volume = cad.getVolume(padded);
-  if (pads.length > 0 && volume - cad.getVolume(body) < PIECE_MISSED) throw new Error("The Gridfinity bin's label pads could not be joined");
-  // One pocket at a time, so that one the kernel misses is not hidden by the others.
-  const result = pockets.reduce((solid, { outline, bottom, above, notch }) => {
-    const cut = oneSolid(cad, cad.cutAll(solid, [standing(outline, bottom, above), ...(notch ? [standing(notch.outline, notch.from, above)] : [])]), "bin with its label pockets");
+  if (pieces.length > 0 && volume - cad.getVolume(body) < PIECE_MISSED) throw new Error("The Gridfinity bin's label pads or wedges could not be joined");
+  // The wedges' channels, each the slot's section pushed down its slope.
+  const channel = ({ channel: { outline, origin, across, out, down, length } }: GridfinityLabelWedge) => {
+    const at = (a: number, t: number) => ({ x: origin[0] + across[0] * a + out[0] * t, y: origin[1] + across[1] * a + out[1] * t, z: origin[2] + across[2] * a + out[2] * t });
+    return cad.extrude(polygonFace(cad, outline.map(([a, t]) => at(a, t))), down[0] * length, down[1] * length, down[2] * length);
+  };
+  // One pocket or channel at a time, so that one the kernel misses is not hidden by the others.
+  const cutters = [...pockets.map(({ outline, bottom, above, notch }) => [standing(outline, bottom, above), ...(notch ? [standing(notch.outline, notch.from, above)] : [])]), ...labelWedges.map((wedge) => [channel(wedge)])];
+  const result = cutters.reduce((solid, tools) => {
+    const cut = oneSolid(cad, cad.cutAll(solid, tools), "bin with its label pockets and channels");
     const after = cad.getVolume(cut);
-    if (volume - after < PIECE_MISSED) throw new Error("The Gridfinity bin's label pockets could not be cut");
+    if (volume - after < PIECE_MISSED) throw new Error("The Gridfinity bin's label pockets or channels could not be cut");
     volume = after;
     return cut;
   }, padded);
-  const unified = cad.unifySameDomain(result);
+  // The wedges' pulls after their channels, which they roof at the stop at steep angles.
+  const pulls = labelWedges.flatMap(({ wall, pull, along }) => (pull ? [sideSection(cad, wall, pull, along)] : []));
+  const pulled = pulls.length > 0 ? oneSolid(cad, cad.fuseAll([result, ...pulls]), "bin with its pulls") : result;
+  // A short wall's lowest pull is under PIECE_MISSED, so only no gain at all is a pull the kernel lost.
+  if (pulls.length > 0 && cad.getVolume(pulled) - volume < SCOOP_MISSED) throw new Error("The Gridfinity bin's pulls could not be joined");
+  const unified = cad.unifySameDomain(pulled);
   if (!cad.isValid(unified)) throw new Error("The Gridfinity body is not a valid solid");
   return unified;
 }
@@ -528,9 +541,10 @@ function withOverhang(cad: OcctKernel, plan: GridfinityPlan, pieces: GridfinityO
     result = cad.fuse(result, solid);
     if (ring.trim !== null) result = cad.cut(result, block(overhangTrim(envelope, ring.trim)));
     if (ring.keeper) {
-      const { radius, steps, foot } = ring.keeper;
+      const { radius, steps, foot, labelWedges } = ring.keeper;
       let keeper = cad.transform(steppedSolid(cad, 0, 0, envelope.hx, envelope.hz, radius, steps), Z_TO_Y_UP);
       if (foot !== null) keeper = oneSolid(cad, cad.fuse(keeper, block({ x0: -envelope.hx - 1, x1: envelope.hx + 1, z0: -envelope.hz - 1, z1: envelope.hz + 1, y0: steps[0][1], y1: foot })), "overhang chamfer keeper");
+      if (labelWedges.length > 0) keeper = oneSolid(cad, cad.fuseAll([keeper, ...labelWedges.map(block)]), "overhang chamfer keeper");
       result = cad.common(result, keeper);
     }
     result = oneSolid(cad, result, "bin with its overhang");
@@ -558,14 +572,17 @@ function withOverhang(cad: OcctKernel, plan: GridfinityPlan, pieces: GridfinityO
 /** The Gridfinity part's exact solid in the shape's own frame, y up. Throws when the kernel cannot build it. */
 export function gridfinityPartSolid(cad: OcctKernel, part: CadModifierGridfinityPart): ShapeHandle {
   const plan = gridfinityPlan(part);
-  const overhang = gridfinityOverhangPieces(plan);
   const outside = gridfinityLabelOutsidePieces(part);
+  const overhang = gridfinityOverhangPieces(plan, outside?.labelWedges);
   const built = gridfinityInnerPartSolid(cad, part, plan);
-  const inner = outside ? withOutsideLabels(cad, outside.pockets, built) : built;
-  if (!overhang || (!overhang.ring && overhang.wedges.length === 0)) return inner;
+  const inner = outside ? withOutsideLabels(cad, outside, built) : built;
+  // A plate with the GridFlock puzzle, or a bin with a wall label's wedge, is built round its body's middle and set off
+  // in its box, which takes the tabs or the wedges in.
+  const placed = (solid: ShapeHandle) => (plan.offset.x !== 0 || plan.offset.z !== 0 ? cad.translate(solid, plan.offset.x, 0, plan.offset.z) : solid);
+  if (!overhang || (!overhang.ring && overhang.wedges.length === 0)) return placed(inner);
   const solid = withOverhang(cad, plan, overhang, inner);
   if (!cad.isValid(solid)) throw new Error("The Gridfinity body is not a valid solid");
-  return solid;
+  return placed(solid);
 }
 
 function gridfinityInnerPartSolid(cad: OcctKernel, part: CadModifierGridfinityPart, plan: GridfinityPlan): ShapeHandle {
@@ -575,9 +592,7 @@ function gridfinityInnerPartSolid(cad: OcctKernel, part: CadModifierGridfinityPa
   // A tray (#837) is built as a bin, standing on y = 0.
   const { body: solid, inside, block } = plan.type === "baseplate" ? { body: baseplateSolid(cad, plan), inside: null, block: null } : binSolid(cad, plan, compartments ? null : scoopPieces, compartments);
   if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The Gridfinity body is not a valid solid");
-  // A plate with the GridFlock puzzle is built round its body's middle and set off in its box, which takes the tabs in.
-  const turned = cad.transform(solid, Z_TO_Y_UP);
-  const standing = plan.offset.x !== 0 || plan.offset.z !== 0 ? cad.translate(turned, plan.offset.x, 0, plan.offset.z) : turned;
+  const standing = cad.transform(solid, Z_TO_Y_UP);
   // A rim's foot narrows the inside down to a floor in it: the label shelves are cut to the inside's loft too, and under an
   // open side, where the floor stands back on the foot, to the block (Discussion #2399).
   const within = () => (inside && block && gridfinityFloorInRimFoot(plan) ? cad.transform(gridfinityRimOpen(plan) ? cad.common(inside, block) : inside, Z_TO_Y_UP) : null);

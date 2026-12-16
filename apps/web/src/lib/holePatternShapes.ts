@@ -673,6 +673,7 @@ export function holePatternShapes(
         ...copy,
         ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}),
         name: `${name} ${index + 1}`,
+        hidden: false,
         locked: false,
         ...placementPatchForNewShape(copy, workplane, base),
       };
@@ -910,6 +911,7 @@ function roundWallHoleShapes(
         ...copy,
         ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}),
         name: `${name} ${index + 1}`,
+        hidden: false,
         locked: false,
         ...placementPatchForNewShape(copy, place.workplane, place.at(foot)),
       };

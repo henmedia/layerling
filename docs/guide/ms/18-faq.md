@@ -96,7 +96,7 @@ Lagi: [Memasang sebagai aplikasi](chapter:offline-and-install#installing-as-an-a
 
 ### Adakah layerling berfungsi tanpa internet?
 
-Ya, selepas lawatan pertama ia boleh dimulakan tanpa rangkaian, dan paling baik dipasang sebagai aplikasi. Satu sahaja perkara yang dimuatkan hanya apabila ia diperlukan buat kali pertama: kernel CAD untuk eksport STEP pertama, sekitar 22 MB.
+Ya, selepas lawatan pertama ia boleh dimulakan tanpa rangkaian, dan paling baik dipasang sebagai aplikasi — sebaik sahaja salinan luar talian disimpan di latar belakang, kernel CAD turut disimpan pada komputer anda. Hanya set aksara Jepun dan Cina serta gambar panduan diambil apabila diperlukan.
 
 Lagi: [Memasang sebagai aplikasi](chapter:offline-and-install#installing-as-an-app)
 
@@ -258,7 +258,7 @@ Lagi: [Memeriksa cetakan](chapter:printing#checking-the-print)
 
 ### Bagaimanakah cara mengimport SVG dengan betul?
 
-SVG masuk sebagai badan lakaran setinggi 4 mm, dan titik-titiknya boleh diubah dalam mod lakaran. Taipkan lebar dalam milimeter ke dalam tetingkap import sebelum mengimport; tanpa nombor, ia mengekalkan saiznya sendiri. Garis luar yang bersilang dengan dirinya sendiri tidak boleh menjadi pepejal lalu dikecualikan dan dikira: cantumkan bahagian yang bertindih dan tutup garis luar dalam program lukisan, kemudian import semula. Garis luar yang tidak dapat dibina menjadi badan tepat akan memasukkan SVG sebagai mesh, dan editor akan memaklumkannya: mesh tidak mempunyai tetapan isi dan tiada {{ui:nameTag.makeLayers}}.
+SVG masuk sebagai badan lakaran setinggi 4 mm, dan titik-titiknya boleh diubah dalam mod lakaran. Taipkan lebar dalam milimeter ke dalam tetingkap import sebelum mengimport; tanpa nombor, ia mengekalkan saiznya sendiri. Garis luar yang bersilang dengan dirinya sendiri tidak boleh menjadi pepejal lalu dikecualikan dan dikira: cantumkan bahagian yang bertindih dan tutup garis luar dalam program lukisan, kemudian import semula. Garis luar yang tidak dapat dibina menjadi badan tepat akan memasukkan SVG sebagai mesh, dan editor akan memaklumkannya: mesh tidak mempunyai tetapan isi dan tiada {{ui:nameTag.makeLayers}}. Tukar teks kepada laluan dalam program lukisan dahulu: huruf yang kekal sebagai teks tidak dibaca.
 
 Lagi: [Mengimport](chapter:files-and-saving#importing)
 
@@ -318,7 +318,7 @@ Lagi: [Mengubah saiz kumpulan: mengekalkan lubang dan bahagian kecil](chapter:so
 
 ### Mengapa silinder saya kekal bulat apabila saya menarik satu sisi?
 
-Silinder mempunyai satu diameter, jadi setiap pemegang mengubah kedua-dua sisi bersama-sama, sama ada {{ui:inspector.keepProportions}} dihidupkan atau dimatikan. Untuk bentuk bujur, pilih silinder dan klik {{ui:inspector.makeEllipse}} dalam sifatnya: ia menjadi {{ui:shape.ellipse}}, badan yang sama, yang panjang dan lebarnya kemudian boleh anda tetapkan satu demi satu. Silinder yang mempunyai chamfer, fillet atau dinding, atau yang telah diputar atau dikumpulkan, tidak boleh diubah dengan cara ini; gunakan {{ui:shape.ellipse}} dari awal untuk keadaan tersebut.
+Silinder mempunyai satu diameter, jadi setiap pemegang mengubah kedua-dua sisi bersama-sama, sama ada {{ui:inspector.keepProportions}} dihidupkan atau dimatikan. Untuk bentuk bujur, pilih silinder dan klik {{ui:inspector.makeEllipse}} dalam sifatnya: ia menjadi {{ui:shape.ellipse}}, badan yang sama, yang panjang dan lebarnya kemudian boleh anda tetapkan satu demi satu. Silinder yang mempunyai chamfer, fillet atau dinding, yang dibalut, dihiris atau dikumpulkan, atau yang telah ditukar menjadi jejaring, tidak boleh diubah dengan cara ini; gunakan {{ui:shape.ellipse}} dari awal untuk keadaan tersebut.
 
 Lagi: [Tetapan bentuk](chapter:shapes#the-shape-s-settings)
 
@@ -425,6 +425,12 @@ Lagi: [Membalut mengelilingi silinder](chapter:shapes#membalut-mengelilingi-sili
 ### STL, 3MF, OBJ atau STEP: yang mana satu?
 
 Untuk pencetak, pilih 3MF atau STL. 3MF mengekalkan setiap badan sebagai satu bahagian dengan nama dan warnanya; STL ialah satu mesh dalam satu warna. OBJ turut membawa warna. STEP adalah untuk program CAD lain: ia menyimpan geometri tepat bersama fillet dan chamfer.
+
+Lagi: [Mengeksport](chapter:files-and-saving#exporting)
+
+### Mengapa STL saya sepuluh kali terlalu besar atau terlalu kecil?
+
+Fail STL tidak membawa unit, hanya nombor. layerling menulisnya dalam milimeter. Program yang membacanya sebagai sentimeter memaparkan model sepuluh kali lebih besar. Pilih milimeter semasa mengimport di situ, atau eksport 3MF, yang menyatakan unitnya. Jika 3MF juga terlalu besar, semak unit dalam layerling: dengan {{ui:scale.centimeters}} di bawah {{ui:workspace.title}}, 10 bermaksud 100 mm.
 
 Lagi: [Mengeksport](chapter:files-and-saving#exporting)
 

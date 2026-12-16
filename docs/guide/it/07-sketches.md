@@ -36,7 +36,7 @@ Fai clic sulle due estremità dell’arco.
 Fai clic su un terzo punto attraverso cui deve passare l’arco.
 => Fino al terzo clic un’anteprima segue il puntatore e il messaggio indica il raggio.
 => Un’estremità cliccata su un punto esistente si unisce a esso, così un arco può chiudere un contorno.
-[[Esc]] elimina i punti inseriti finora e torna a {{ui:sketch.select}}.
+[[Esc]] elimina i punti inseriti finora; un secondo [[Esc]] torna a {{ui:sketch.select}}.
 > Una volta disegnato, l’arco è geometria normale composta da punti e curve: puoi spostarlo, tagliarlo o cancellarlo come qualsiasi altra linea.
 :::
 
@@ -147,6 +147,7 @@ Fai clic su un tratto per aggiungere un punto.
 Con {{ui:sketch.select}}, anche un doppio clic su una linea aggiunge lì un punto.
 Fai clic su un punto per rimuoverlo.
 => layerling unisce i due punti vicini, mantenendo chiuso il contorno.
+=> A un’intersezione, per esempio dove una linea taglia un cerchio, vengono uniti i tratti che proseguono diritti: arco con arco, linea con linea, e il cerchio resta rotondo.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +161,6 @@ Per eliminare solo un tratto di cerchio, per esempio per un angolo arrotondato, 
 ::: Chiudere una fessura
 Trascina un’estremità aperta sull’altra, per esempio dopo aver cancellato un lato di un esagono.
 => Vi si aggancia e le due diventano un unico punto, così il contorno è di nuovo chiuso.
-=> A un’intersezione, per esempio dove una linea taglia un cerchio, vengono uniti i tratti che proseguono diritti: arco con arco, linea con linea, e il cerchio resta rotondo.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -283,11 +283,11 @@ Con {{ui:inspector.editSketch}} puoi tornare allo schizzo in qualsiasi momento p
 
 Uno schizzo con più contorni crea un solo corpo e i contorni sovrapposti vengono uniti. Per ottenere un corpo separato per ciascun contorno, seleziona il corpo e fai clic su {{ui:inspector.separateParts}}: ogni contorno esterno diventa un corpo autonomo insieme ai fori che contiene e mantiene altezza, colore e posizione del corpo originale. Ogni parte ha uno schizzo modificabile, complete delle linee di costruzione; puoi quindi alzarle o abbassarle singolarmente e poi unirle o sottrarle. I trattamenti degli spigoli impediscono questa operazione: in quel caso il corpo viene separato come mesh.
 
-**Creare un altro tipo di corpo dallo stesso schizzo:** l’etichetta in cima allo schizzo indica il risultato, {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} o {{ui:sketch.modeBadgeSweep}}. Fai clic sull’etichetta e scegli un’altra modalità, anche mentre modifichi un corpo esistente. Per esempio, un SVG importato, che inizialmente viene estruso, diventa un vaso o una manopola se lo converti in {{ui:sketch.modeBadgeRevolve}}. Se un contorno oltrepassa l’asse, viene spostato a sinistra finché il suo bordo destro coincide con l’asse: così la sezione di metà di un SVG ruota attorno al proprio lato rettilineo. [[Ctrl]]+[[Z]] annulla lo spostamento. Quando completi l’operazione, il nuovo corpo sostituisce quello precedente mantenendone nome, colore e altezza della base. Come per qualsiasi modifica allo schizzo, i trattamenti degli spigoli vengono rimossi.
+**Creare un altro tipo di corpo dallo stesso schizzo:** l’etichetta in cima allo schizzo indica il risultato, {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} o {{ui:sketch.modeBadgeSweep}}. Fai clic sull’etichetta e scegli un’altra modalità, anche mentre modifichi un corpo esistente. Per esempio, un SVG importato, che inizialmente viene estruso, diventa un vaso o una manopola se lo converti in {{ui:sketch.modeBadgeRevolve}}. Se un contorno oltrepassa l’asse, viene spostato a sinistra finché il suo bordo destro coincide con l’asse: così la sezione di metà di un SVG ruota attorno al proprio lato rettilineo. [[Ctrl]]+[[Z]] annulla lo spostamento. Quando completi l’operazione, il nuovo corpo sostituisce quello precedente mantenendone nome, colore e altezza della base. I trattamenti degli spigoli vengono rimossi.
 
 ### Ruotare un profilo
 
-Per creare un corpo mediante rotazione, disegna **la metà della sezione trasversale a sinistra dell’asse** visualizzato nello schizzo. Accanto compare un’anteprima 3D della rotazione, che mostra subito l’aspetto del corpo. Il contorno deve essere chiuso, oppure puoi creare una linea aperta da usare come traccia, come descritto più sotto. Al termine, fai clic su {{ui:sketch.finishRevolve}}. Gli altri corpi del progetto sono mostrati frontalmente, nella stessa vista del profilo e con l’asse al centro: puoi disegnare il profilo accanto o sopra di loro. Il corpo viene posizionato dove l’hai disegnato e la linea orizzontale al centro dello schizzo rappresenta il pavimento: un profilo disegnato sopra di essa crea un corpo più alto, il cui punto più basso è la base.
+Per creare un corpo mediante rotazione, disegna **la metà della sezione trasversale a sinistra dell’asse** visualizzato nello schizzo. Accanto compare un’anteprima 3D della rotazione, che mostra subito l’aspetto del corpo. Puoi ruotarla, spostarla e ingrandirla con il mouse; il piccolo pulsante nell'angolo in alto a destra, o un doppio clic su di essa, riporta alla vista iniziale. Il contorno deve essere chiuso, oppure puoi creare una linea aperta da usare come traccia, come descritto più sotto. Al termine, fai clic su {{ui:sketch.finishRevolve}}. Gli altri corpi del progetto sono mostrati frontalmente, nella stessa vista del profilo e con l’asse al centro: puoi disegnare il profilo accanto o sopra di loro. Il corpo viene posizionato dove l’hai disegnato e la linea orizzontale al centro dello schizzo rappresenta il pavimento: un profilo disegnato sopra di essa crea un corpo più alto, il cui punto più basso è la base. Per un raggio maggiore, allontana il profilo dall'asse, anche oltre il bordo della piastra se serve: la piastra cresce con lo schizzo, la sua griglia la segue quando rilasci e il pulsante meno rimpicciolisce finché entra tutto.
 
 Un corpo ottenuto con una rotazione è una geometria esatta, come quello estruso: puoi applicare smussi e raccordi e svuotarlo per creare una tazza o un vaso. Un corpo ruotato con una versione precedente di layerling è una mesh; apri {{ui:inspector.editSketch}} e completa di nuovo lo schizzo per renderlo esatto. Come in precedenza, un profilo che attraversa l’asse non può essere creato come geometria esatta e diventa una mesh. Se scali un corpo ottenuto con una rotazione nell'editor 3D, tutto intorno o in altezza, il suo schizzo prende la nuova misura: il profilo viene scalato trasversalmente all'asse e in altezza a partire dalla sua base, così il corpo resta grande quanto l'hai fatto quando modifichi di nuovo lo schizzo. Una scalatura che il profilo non può seguire, per esempio ovale, lascia il corpo com'è, e un avviso lo segnala.
 
@@ -327,7 +327,7 @@ Puoi impostare la traccia anche senza aprire lo schizzo: nelle proprietà di un 
 
 {{ui:prop.sketchSilhouette}} esclude tutti i contorni interamente contenuti in un altro, quindi i fori e tutto ciò che si trova al loro interno. Rimane solo il contorno esterno. Insieme a {{ui:prop.sketchFill.outside}}, permette di creare un tagliabiscotti: importa due volte lo stesso SVG, una con la sagoma come area per la base e l’altra con la sagoma e una traccia esterna da 1 a 2 mm per le pareti. L’interruttore è disponibile anche nella finestra {{ui:sketch.stroke}} in modalità Schizzo.
 
-Quando il corpo viene ricreato, i raccordi e gli smussi applicati agli spigoli vengono rimossi, come quando modifichi lo schizzo. {{ui:inspector.taper}} e {{ui:inspector.twist}} restano; una rastremazione cresce o si riduce con il contorno.
+Quando il corpo viene ricreato, i raccordi e gli smussi applicati agli spigoli vengono rimossi. {{ui:inspector.taper}} e {{ui:inspector.twist}} restano; una rastremazione cresce o si riduce con il contorno.
 
 ## Pareti inclinate per stampi
 

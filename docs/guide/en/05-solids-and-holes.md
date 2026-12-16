@@ -36,6 +36,10 @@ With large meshes, such as an imported STL with hundreds of thousands of triangl
 
 You can treat a group like a shape: move, rotate, colour, group again. {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) dissolves it and the individual parts are back. With groups inside the group, {{ui:contextMenu.ungroupAll}} in the right-click menu or the command search ([[Ctrl]]+[[K]]) takes them all apart in one step; bundles and locked groups inside stay whole.
 
+### A rounded foot that stays with the shape
+
+Where a post stands on a plate, the edge tool can round the edge between them once they are grouped, but that rounding belongs to the group and is gone when you ungroup it. Give the post itself a {{ui:prop.flareBottom}} instead: its foot then runs out in a hollow curve into the face it stands on, and it stays with the post when you group, ungroup, copy or resize it. {{ui:prop.flareTop}} does the same at the top; on a hole whose top is flush with a face, it rounds the rim of the hole. With {{ui:prop.flareStyle}} both become a 45° chamfer. The box, cylinder, ellipse, polygon, capsule and a rounded box with a flat top and bottom take it. The shape's size stays the size of its body; the flare reaches outside it. Both settings appear once {{ui:prop.flare}} is switched on.
+
 ### Making a group a hole
 
 A whole group can also be a solid or a hole. A simple rule applies:

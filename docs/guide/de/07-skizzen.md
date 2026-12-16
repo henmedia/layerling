@@ -36,7 +36,7 @@ Die beiden Enden des Bogens anklicken.
 Einen dritten Punkt anklicken, durch den der Bogen laufen soll.
 => Bis zu diesem dritten Klick folgt eine Vorschau dem Zeiger, und die Meldung nennt den Radius.
 => Ein Ende auf einem vorhandenen Punkt hängt sich an ihn an, so kann ein Bogen einen Umriss schließen.
-[[Esc]] verwirft die bisher geklickten Punkte und kehrt zu {{ui:sketch.select}} zurück.
+[[Esc]] verwirft die bisher geklickten Punkte; ein zweites [[Esc]] kehrt zu {{ui:sketch.select}} zurück.
 > Danach ist der Bogen gewöhnliche Geometrie aus Punkten und Kurven: verschieben, teilen oder radieren wie jede andere Linie.
 :::
 
@@ -147,6 +147,7 @@ Einen Abschnitt anklicken, um einen Punkt zu setzen.
 Mit {{ui:sketch.select}} setzt auch ein Doppelklick auf eine Linie dort einen Punkt.
 Einen Punkt anklicken, um ihn zu entfernen.
 => layerling verbindet seine beiden Nachbarn, damit der Umriss geschlossen bleibt.
+=> An einem Kreuzungspunkt, etwa wo eine Linie einen Kreis schneidet, werden die Seiten verbunden, die geradeaus durchlaufen: Bogen mit Bogen, Linie mit Linie, und der Kreis bleibt rund.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +161,6 @@ Willst du nur ein Stück eines Kreises loswerden, etwa für eine abgerundete Eck
 ::: Eine Lücke schließen
 Ein offenes Ende auf das andere ziehen, etwa nachdem du eine Seite eines Sechsecks gelöscht hast.
 => Es rastet dort ein, und beide werden zu einem Punkt, der Umriss ist wieder geschlossen.
-=> An einem Kreuzungspunkt, etwa wo eine Linie einen Kreis schneidet, werden die Seiten verbunden, die geradeaus durchlaufen: Bogen mit Bogen, Linie mit Linie, und der Kreis bleibt rund.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -283,7 +283,7 @@ Mit {{ui:inspector.editSketch}} kehrst du jederzeit in die Skizze zurück, um si
 
 Eine Skizze mit mehreren Umrissen ergibt einen Körper, und Umrisse, die sich überlappen, verschmelzen darin. Sollen die Umrisse einzeln bleiben, wähle den Körper und klicke {{ui:inspector.separateParts}}: Jeder äußere Umriss wird ein eigener Körper mit den Löchern, die in ihm liegen, und behält Höhe, Farbe und Platz. Jedes Teil hat seine eigene Skizze zum Bearbeiten, mit den Hilfslinien, so dass du die Teile einzeln anheben oder absenken und danach verbinden oder abziehen kannst. Kantenbearbeitungen verhindern das: Er wird dann als Netz zerlegt.
 
-**Eine andere Körperart aus derselben Skizze:** Das Schild oben in der Skizze sagt, was aus ihr wird: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} oder {{ui:sketch.modeBadgeSweep}}. Klicke darauf und wähle eine andere, auch während du einen vorhandenen Körper bearbeitest: Ein importiertes SVG, das extrudiert hereinkommt, wird zur Vase oder zum Knauf, wenn du es auf {{ui:sketch.modeBadgeRevolve}} umstellst. Ein Umriss, der über die Achse reicht, rückt nach links, bis sein rechter Rand auf der Achse liegt; so dreht sich der halbe Querschnitt eines SVG um seine gerade Seite. [[Strg]]+[[Z]] nimmt das Verschieben zurück. Beim Abschließen tritt der neue Körper an die Stelle des alten, mit dessen Namen und Farbe und dem Fuß auf derselben Höhe. Kantenbearbeitungen gehen dabei verloren, wie bei jeder Änderung einer Skizze.
+**Eine andere Körperart aus derselben Skizze:** Das Schild oben in der Skizze sagt, was aus ihr wird: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} oder {{ui:sketch.modeBadgeSweep}}. Klicke darauf und wähle eine andere, auch während du einen vorhandenen Körper bearbeitest: Ein importiertes SVG, das extrudiert hereinkommt, wird zur Vase oder zum Knauf, wenn du es auf {{ui:sketch.modeBadgeRevolve}} umstellst. Ein Umriss, der über die Achse reicht, rückt nach links, bis sein rechter Rand auf der Achse liegt; so dreht sich der halbe Querschnitt eines SVG um seine gerade Seite. [[Strg]]+[[Z]] nimmt das Verschieben zurück. Beim Abschließen tritt der neue Körper an die Stelle des alten, mit dessen Namen und Farbe und dem Fuß auf derselben Höhe. Kantenbearbeitungen gehen dabei verloren.
 
 ### Rotieren
 
@@ -328,7 +328,7 @@ Die Kontur stellst du auch ein, ohne die Skizze zu öffnen: In den Eigenschaften
 
 {{ui:prop.sketchSilhouette}} lässt alle Umrisse weg, die in einem anderen liegen: Löcher und was in ihnen liegt. Übrig bleibt nur der äußere Umriss. Zusammen mit {{ui:prop.sketchFill.outside}} wird daraus ein Ausstecher: Importiere ein SVG zweimal, einmal mit Silhouette als Fläche für den Boden und einmal mit Silhouette und 1 bis 2 mm Kontur außen als Wand. Den Schalter gibt es auch im Fenster {{ui:sketch.stroke}} im Skizzenmodus.
 
-Verrundungen und Fasen an den Kanten gehen beim Neubau verloren, wie beim Bearbeiten der Skizze. {{ui:inspector.taper}} und {{ui:inspector.twist}} bleiben; eine Verjüngung wächst oder schrumpft mit dem Umriss.
+Verrundungen und Fasen an den Kanten gehen beim Neubau verloren. {{ui:inspector.taper}} und {{ui:inspector.twist}} bleiben; eine Verjüngung wächst oder schrumpft mit dem Umriss.
 
 ## Schräge Wände, für Stempel
 

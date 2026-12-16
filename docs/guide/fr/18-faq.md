@@ -96,7 +96,7 @@ Pour en savoir plus : [Installation en tant qu'application](chapter:offline-and-
 
 ### layerling fonctionne-t-il sans internet ?
 
-Oui, après la première visite il démarre sans réseau, de préférence installé comme application. Une seule chose n'est chargée qu'au moment où elle sert pour la première fois : le noyau CAO pour le premier export STEP, environ 22 Mo.
+Oui, après la première visite il démarre sans réseau, de préférence installé comme application — une fois la copie hors ligne enregistrée en arrière-plan, le noyau CAO est lui aussi conservé sur votre ordinateur. Seuls les jeux de caractères japonais et chinois et les images du guide sont chargés à la demande.
 
 Pour en savoir plus : [Installation en tant qu'application](chapter:offline-and-install#installation-en-tant-qu-application)
 
@@ -258,7 +258,7 @@ Pour en savoir plus : [Vérifier l'impression](chapter:printing#verifier-l-impre
 
 ### Comment bien importer un SVG ?
 
-Un SVG arrive sous forme de corps d'esquisse, haut de 4 mm, et ses points peuvent être modifiés en mode esquisse. Saisissez la largeur en millimètres dans la fenêtre d'import avant d'importer ; sans nombre, il garde sa propre taille. Les contours qui se croisent eux-mêmes ne peuvent pas devenir un solide ; ils sont laissés de côté et comptés : réunissez les morceaux qui se chevauchent et fermez les contours dans le logiciel de dessin, puis importez de nouveau. Si les contours ne forment pas un corps exact, le SVG arrive sous forme de maillage, et l'éditeur le signale : un maillage n'a ni réglages de remplissage ni {{ui:nameTag.makeLayers}}.
+Un SVG arrive sous forme de corps d'esquisse, haut de 4 mm, et ses points peuvent être modifiés en mode esquisse. Saisissez la largeur en millimètres dans la fenêtre d'import avant d'importer ; sans nombre, il garde sa propre taille. Les contours qui se croisent eux-mêmes ne peuvent pas devenir un solide ; ils sont laissés de côté et comptés : réunissez les morceaux qui se chevauchent et fermez les contours dans le logiciel de dessin, puis importez de nouveau. Si les contours ne forment pas un corps exact, le SVG arrive sous forme de maillage, et l'éditeur le signale : un maillage n'a ni réglages de remplissage ni {{ui:nameTag.makeLayers}}. Convertissez d'abord le texte en tracés dans le logiciel de dessin : les lettres restées du texte ne sont pas lues.
 
 Pour en savoir plus : [Importation](chapter:files-and-saving#importation)
 
@@ -318,7 +318,7 @@ Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièce
 
 ### Pourquoi mon cylindre reste-t-il rond quand je tire sur un côté ?
 
-Un cylindre n'a qu'un diamètre : chaque poignée change donc les deux côtés à la fois, que {{ui:inspector.keepProportions}} soit activé ou non. Pour un ovale, sélectionnez le cylindre et cliquez sur {{ui:inspector.makeEllipse}} dans ses propriétés : il devient une {{ui:shape.ellipse}}, le même corps, dont vous réglez ensuite la longueur et la largeur séparément. Un cylindre avec un chanfrein, un congé ou une paroi, ou un cylindre tourné ou groupé, ne peut pas être changé ainsi ; prenez alors l'{{ui:shape.ellipse}} dès le départ.
+Un cylindre n'a qu'un diamètre : chaque poignée change donc les deux côtés à la fois, que {{ui:inspector.keepProportions}} soit activé ou non. Pour un ovale, sélectionnez le cylindre et cliquez sur {{ui:inspector.makeEllipse}} dans ses propriétés : il devient une {{ui:shape.ellipse}}, le même corps, dont vous réglez ensuite la longueur et la largeur séparément. Un cylindre avec un chanfrein, un congé ou une paroi, un cylindre enroulé, coupé en part ou groupé, ou déjà converti en maillage, ne peut pas être changé ainsi ; prenez alors l'{{ui:shape.ellipse}} dès le départ.
 
 Pour en savoir plus : [Les paramètres de la forme](chapter:shapes#les-parametres-de-la-forme)
 
@@ -425,6 +425,12 @@ Pour en savoir plus : [Enrouler autour d'un cylindre](chapter:shapes#enrouler-au
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?
 
 Pour l'imprimante, 3MF ou STL. 3MF garde chaque corps comme une pièce avec son nom et sa couleur ; STL est un seul maillage d'une seule couleur. OBJ transporte aussi les couleurs. STEP est destiné à d'autres logiciels de CAO : il contient la géométrie exacte avec les congés et les chanfreins.
+
+Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
+
+### Pourquoi mon STL est-il dix fois trop grand ou trop petit ?
+
+Un fichier STL ne porte aucune unité, seulement des nombres. layerling les écrit en millimètres. Un programme qui les lit comme des centimètres affiche le modèle dix fois trop grand. Choisissez les millimètres à l'import dans ce programme, ou exportez en 3MF, qui indique son unité. Si le 3MF est lui aussi trop grand, vérifiez l'unité dans layerling : avec {{ui:scale.centimeters}} dans {{ui:workspace.title}}, 10 signifie 100 mm.
 
 Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 

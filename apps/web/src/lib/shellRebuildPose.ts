@@ -38,6 +38,27 @@ function poseOfMatrix(matrix: THREE.Matrix4): Pose {
 }
 
 /**
+ * The pose of a body before a step, with the turns and mirrorings since that step (`applied` to `shape`) on top of it.
+ * Null where adding the angles and swapping the mirrorings one by one says the same: the angles then stay as they were
+ * typed. A body turned, then mirrored, is not the same as one mirrored, then turned (Discussion #2753).
+ */
+export function poseCarriedSince(before: Pose, applied: Pose, shape: Pose, byParts: Pose): Pose | null {
+  if (samePose(shape, applied)) return null;
+  const carried = poseMatrix(shape).multiply(poseMatrix(applied).invert()).multiply(poseMatrix(before));
+  const parts = poseMatrix(byParts).elements;
+  return carried.elements.every((value, index) => Math.abs(value - parts[index]) < 1e-6) ? null : poseFields(poseOfMatrix(carried));
+}
+
+/**
+ * How far the middle of a body before a step lay from its middle after it, turned and mirrored as the body has been since:
+ * a wall grown outward on one side only moves the middle, and the offset belongs to the body (Discussion #2753).
+ */
+export function offsetCarriedSince(offset: { x: number; y: number; z: number }, applied: Pose, shape: Pose) {
+  if (samePose(shape, applied)) return offset;
+  return new THREE.Vector3(offset.x, offset.y, offset.z).applyMatrix4(poseMatrix(shape).multiply(poseMatrix(applied).invert()));
+}
+
+/**
  * A hollow body as it stands without the turns and mirrorings since its hollowing, round its middle (#2024). The sides
  * left open, the stacking rim, the floor and the dividers belong to the body: hollowed again as it stands now, a tube
  * laid down after its hollowing was opened at the sides that point up and down today.

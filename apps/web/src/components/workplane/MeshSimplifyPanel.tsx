@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { installSafariBufferUploads } from "@/lib/safariBufferUploads";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { disposeOrbitControls } from "@/components/workplane/viewportScene";
 import { leftButtonCameraAction } from "@/lib/cameraMouseButtons";
 import { AlertTriangle, Check, LoaderCircle, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
@@ -285,7 +286,7 @@ export function MeshSimplifyPanel({
       observer.disconnect();
       canvas.removeEventListener("pointerdown", onPointerDown, { capture: true });
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
-      controls.dispose();
+      disposeOrbitControls(controls);
       state.sides.forEach((group) => setSideGeometry(group, null).dispose());
       solid.dispose();
       wire.dispose();

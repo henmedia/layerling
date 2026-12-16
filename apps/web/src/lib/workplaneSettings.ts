@@ -7,6 +7,7 @@ import {
   MAX_CORNER_RELIEF,
   MAX_DRILL_POINT_ANGLE,
   MAX_GEAR_TEETH,
+  MAX_GRIDFINITY_LABEL_WEDGE_ANGLE,
   MAX_RATCHET_TOOTH_DEPTH,
   MAX_HIRTH_STEEP_FLANK,
   MAX_HIRTH_TEETH,
@@ -36,9 +37,14 @@ import {
   MAX_SKADIS_TIP,
   MIN_CORNER_RELIEF,
   MIN_DRILL_POINT_ANGLE,
+  MIN_SHAPE_FLARE,
+  MAX_SHAPE_FLARE,
+  FLARE_KINDS,
   MIN_GEAR_TEETH,
   MIN_RATCHET_TOOTH_DEPTH,
   MIN_GRIDFINITY_LABEL_TEXT_SIZE,
+  MIN_GRIDFINITY_LABEL_WEDGE_ANGLE,
+  normalizeGridfinityLabelWedgePull,
   MIN_HIRTH_STEEP_FLANK,
   MIN_HIRTH_TEETH,
   MIN_HIRTH_TOOTH_HEIGHT,
@@ -429,7 +435,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
   return units === "Imperial" ? "1/8 in" : DEFAULT_SNAP_GRID;
 }
 const customizableShapeKinds: ShapeKind[] = [
-  "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
+  "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
   "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "gratingPlatform", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
@@ -523,7 +529,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
     }
     if (kind === "cylinder" || kind === "ellipse" || kind === "slot" || kind === "cone" || kind === "curvedCone" || kind === "head" || kind === "tube" || kind === "ring" || kind === "counterbore" || kind === "countersink" || kind === "doubleCountersink" || kind === "finishingWasher" || kind === "teardrop") {
       entry.sides = optionalShapeNumber(source.sides, fallbackEntry?.sides, 3, MAX_HIGH_RESOLUTION_SIDES, true);
-    } else if (kind === "pyramid" || kind === "polygon") {
+    } else if (kind === "pyramid" || kind === "polygon" || kind === "trapezohedron") {
       entry.sides = optionalShapeNumber(source.sides, fallbackEntry?.sides, 3, 24, true);
       // A polygon's rounded corners (roundedPolygonGeometry.ts), one radius for all.
       if (kind === "polygon") entry.cornerFillet = optionalShapeNumber(source.cornerFillet, fallbackEntry?.cornerFillet, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
@@ -719,6 +725,15 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
         ? 0
         : optionalShapeNumber(source.cornerRelief, fallbackEntry?.cornerRelief, MIN_CORNER_RELIEF, MAX_CORNER_RELIEF);
     }
+    if (FLARE_KINDS.has(kind)) {
+      // A flare at the foot or top (#2486); 0 or less stands for none, so a patch can switch it off.
+      for (const key of ["flareBottom", "flareTop"] as const) {
+        entry[key] = typeof source[key] === "number" && source[key] <= 0
+          ? 0
+          : optionalShapeNumber(source[key], fallbackEntry?.[key], MIN_SHAPE_FLARE, MAX_SHAPE_FLARE);
+      }
+      entry.flareChamfer = typeof source.flareChamfer === "boolean" ? source.flareChamfer : fallbackEntry?.flareChamfer;
+    }
     if (kind === "hinge") {
       entry.hingeKnuckles = optionalShapeNumber(source.hingeKnuckles, fallbackEntry?.hingeKnuckles, 3, 15, true);
       entry.hingeKnuckleWidth = optionalShapeNumber(source.hingeKnuckleWidth, fallbackEntry?.hingeKnuckleWidth, 1, MAX_CUSTOM_SHAPE_DIMENSION);
@@ -776,10 +791,16 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.gridfinityLabelCorner = source.gridfinityLabelCorner === "round" || source.gridfinityLabelCorner === "chamfer" ? source.gridfinityLabelCorner : fallbackEntry?.gridfinityLabelCorner;
       entry.gridfinityLabelCornerSize = optionalShapeNumber(source.gridfinityLabelCornerSize, fallbackEntry?.gridfinityLabelCornerSize, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.gridfinityLabelSwap = typeof source.gridfinityLabelSwap === "boolean" ? source.gridfinityLabelSwap : fallbackEntry?.gridfinityLabelSwap;
-      entry.gridfinityLabelOutsideBack = source.gridfinityLabelOutsideBack === "wall" ? "wall" : fallbackEntry?.gridfinityLabelOutsideBack;
-      entry.gridfinityLabelOutsideFront = source.gridfinityLabelOutsideFront === "wall" ? "wall" : fallbackEntry?.gridfinityLabelOutsideFront;
-      entry.gridfinityLabelOutsideLeft = source.gridfinityLabelOutsideLeft === "wall" ? "wall" : fallbackEntry?.gridfinityLabelOutsideLeft;
-      entry.gridfinityLabelOutsideRight = source.gridfinityLabelOutsideRight === "wall" ? "wall" : fallbackEntry?.gridfinityLabelOutsideRight;
+      entry.gridfinityLabelOutsideBack = source.gridfinityLabelOutsideBack === "wall" || source.gridfinityLabelOutsideBack === "wedge" ? source.gridfinityLabelOutsideBack : fallbackEntry?.gridfinityLabelOutsideBack;
+      entry.gridfinityLabelOutsideFront = source.gridfinityLabelOutsideFront === "wall" || source.gridfinityLabelOutsideFront === "wedge" ? source.gridfinityLabelOutsideFront : fallbackEntry?.gridfinityLabelOutsideFront;
+      entry.gridfinityLabelOutsideLeft = source.gridfinityLabelOutsideLeft === "wall" || source.gridfinityLabelOutsideLeft === "wedge" ? source.gridfinityLabelOutsideLeft : fallbackEntry?.gridfinityLabelOutsideLeft;
+      entry.gridfinityLabelOutsideRight = source.gridfinityLabelOutsideRight === "wall" || source.gridfinityLabelOutsideRight === "wedge" ? source.gridfinityLabelOutsideRight : fallbackEntry?.gridfinityLabelOutsideRight;
+      entry.gridfinityLabelWedgeAngle = optionalShapeNumber(source.gridfinityLabelWedgeAngle, fallbackEntry?.gridfinityLabelWedgeAngle, MIN_GRIDFINITY_LABEL_WEDGE_ANGLE, MAX_GRIDFINITY_LABEL_WEDGE_ANGLE);
+      // A pull's height, 0 for none (Discussion #2509); MCP comes through here too, so 0 is kept to clear a pull.
+      entry.gridfinityLabelWedgePullBack = typeof source.gridfinityLabelWedgePullBack === "number" ? normalizeGridfinityLabelWedgePull(source.gridfinityLabelWedgePullBack) : fallbackEntry?.gridfinityLabelWedgePullBack;
+      entry.gridfinityLabelWedgePullFront = typeof source.gridfinityLabelWedgePullFront === "number" ? normalizeGridfinityLabelWedgePull(source.gridfinityLabelWedgePullFront) : fallbackEntry?.gridfinityLabelWedgePullFront;
+      entry.gridfinityLabelWedgePullLeft = typeof source.gridfinityLabelWedgePullLeft === "number" ? normalizeGridfinityLabelWedgePull(source.gridfinityLabelWedgePullLeft) : fallbackEntry?.gridfinityLabelWedgePullLeft;
+      entry.gridfinityLabelWedgePullRight = typeof source.gridfinityLabelWedgePullRight === "number" ? normalizeGridfinityLabelWedgePull(source.gridfinityLabelWedgePullRight) : fallbackEntry?.gridfinityLabelWedgePullRight;
       entry.gridfinityLabelFont = typeof source.gridfinityLabelFont === "string" && GRIDFINITY_LABEL_FONTS.includes(source.gridfinityLabelFont) ? source.gridfinityLabelFont : fallbackEntry?.gridfinityLabelFont;
       entry.gridfinityLabelColor = normalizeHexColor(typeof source.gridfinityLabelColor === "string" ? source.gridfinityLabelColor : undefined) ?? fallbackEntry?.gridfinityLabelColor;
       // A letter size under 3 mm is stored as 3, as the settings row stores it (#1308); MCP comes through here too.
@@ -1029,7 +1050,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.threadClearance = optionalShapeNumber(source.threadClearance, fallbackEntry?.threadClearance, 0, 1.5);
       entry.threadBoltClearance = optionalShapeNumber(source.threadBoltClearance, fallbackEntry?.threadBoltClearance, 0, 1);
       entry.threadAxialClearance = optionalShapeNumber(source.threadAxialClearance, fallbackEntry?.threadAxialClearance, 0, 1);
-      entry.threadStarts = optionalShapeNumber(source.threadStarts, fallbackEntry?.threadStarts, 1, 8);
+      entry.threadStarts = optionalShapeNumber(source.threadStarts, fallbackEntry?.threadStarts, 1, 8, true);
       entry.threadDepth = optionalShapeNumber(source.threadDepth, fallbackEntry?.threadDepth, 0.01, 40);
       entry.threadFlankAngle = optionalShapeNumber(source.threadFlankAngle, fallbackEntry?.threadFlankAngle, 10, 90);
       entry.threadQuality = optionalShapeNumber(source.threadQuality, fallbackEntry?.threadQuality, 12, 96, true);

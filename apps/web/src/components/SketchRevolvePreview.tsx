@@ -7,6 +7,7 @@ import { useLanguage } from "@/lib/useLanguage";
 import * as THREE from "three";
 import { installSafariBufferUploads } from "@/lib/safariBufferUploads";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { disposeOrbitControls } from "@/components/workplane/viewportScene";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { wheelZoomDelta } from "@/lib/wheelZoom";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
@@ -102,7 +103,7 @@ export function SketchRevolvePreview({ positions }: { positions: number[] | null
       canvas.removeEventListener("wheel", countWheel, { capture: true });
       canvas.removeEventListener("wheel", endWheel);
       canvas.removeEventListener("webglcontextrestored", render);
-      controls.dispose();
+      disposeOrbitControls(controls);
       observer.disconnect();
       mesh.geometry.dispose();
       material.dispose();

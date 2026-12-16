@@ -275,8 +275,11 @@ function base64(bytes: Uint8Array) {
 /** The picture in a .lyl package, as a data URL, or null for a package without one (or an old JSON design). */
 export async function thumbnailOfPackage(bytes: Uint8Array): Promise<string | null> {
   try {
-    const { unzipSync } = await import("fflate");
-    const files = unzipSync(bytes, { filter: (file) => file.name === LYL_THUMBNAIL_FILE });
+    const { unzipBoundedEntries } = await import("@/lib/boundedUnzip");
+    const files = unzipBoundedEntries(bytes, {
+      filter: (file) => file.name === LYL_THUMBNAIL_FILE,
+      maxTotalBytes: 16 * 1024 * 1024,
+    });
     const png = files[LYL_THUMBNAIL_FILE];
     return png && png.byteLength > 0 ? `data:image/png;base64,${base64(png)}` : null;
   } catch {

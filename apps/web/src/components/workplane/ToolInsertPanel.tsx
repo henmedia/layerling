@@ -178,10 +178,13 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
   const pictureUrl = useMemo(() => (picture ? pixelsUrl(picture.pixels) : null), [picture]);
   const pictureSize = picture ? { width: picture.pixels.width / picture.pixelsPerMm, height: picture.pixels.height / picture.pixelsPerMm } : null;
 
+  const outlineInputsRef = useRef<{ picture: ToolPicture; sensitivity: number; clearance: number; smoothing: number } | null>(null);
+
   // The pockets, found again a moment after the picture, the sensitivity or the clearance last changed.
   useEffect(() => {
     if (!picture) {
       fieldRef.current = null;
+      outlineInputsRef.current = null;
       setOutline(null);
       return;
     }
@@ -189,6 +192,7 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
       const kept = fieldRef.current;
       const field = kept && kept.picture === picture && kept.sensitivity === settings.sensitivity ? kept.field : toolField(picture, settings.sensitivity);
       fieldRef.current = { picture, sensitivity: settings.sensitivity, field };
+      outlineInputsRef.current = { picture, sensitivity: settings.sensitivity, clearance: settings.clearance, smoothing: settings.smoothing };
       setOutline(pocketOutline(field, settings.clearance, settings.smoothing));
     }, OUTLINE_PAUSE);
     return () => window.clearTimeout(timer);
@@ -245,11 +249,23 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
   const ready = Boolean(kept?.rings.length) && !problem && !busy;
   const create = async () => {
     if (!kept || !ready || creatingRef.current) return;
+    let activeKept = kept;
+    const last = outlineInputsRef.current;
+    if (picture && (!last || last.picture !== picture || last.sensitivity !== settings.sensitivity || last.clearance !== settings.clearance || last.smoothing !== settings.smoothing)) {
+      const cached = fieldRef.current;
+      const field = cached && cached.picture === picture && cached.sensitivity === settings.sensitivity ? cached.field : toolField(picture, settings.sensitivity);
+      fieldRef.current = { picture, sensitivity: settings.sensitivity, field };
+      const fresh = pocketOutline(field, settings.clearance, settings.smoothing);
+      outlineInputsRef.current = { picture, sensitivity: settings.sensitivity, clearance: settings.clearance, smoothing: settings.smoothing };
+      setOutline(fresh);
+      activeKept = pocketsWithout(fresh, dropped);
+      if (!activeKept.rings.length || toolInsertProblemText(toolInsertPlan(settings, activeKept.box))) return;
+    }
     creatingRef.current = true;
     setBusy(true);
     setError("");
     try {
-      await onCreate(kept, settings);
+      await onCreate(activeKept, settings);
     } catch (reason) {
       if (mountedRef.current) setError(errorText(reason));
     } finally {

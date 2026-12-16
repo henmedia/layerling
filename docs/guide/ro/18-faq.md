@@ -96,7 +96,7 @@ Mai mult: [Instalarea ca aplicație](chapter:offline-and-install#installing-as-a
 
 ### Funcționează layerling fără internet?
 
-Da, după prima vizită pornește fără rețea, cel mai bine instalat ca aplicație. Un singur lucru se încarcă abia când este nevoie de el prima dată: nucleul CAD, pentru prima exportare STEP, cam 22 MB.
+Da, după prima vizită pornește fără rețea, cel mai bine instalat ca aplicație — odată ce copia offline a fost salvată în fundal, și nucleul CAD rămâne pe computerul tău. Doar seturile de caractere japoneze și chinezești și imaginile ghidului se descarcă la nevoie.
 
 Mai mult: [Instalarea ca aplicație](chapter:offline-and-install#installing-as-an-app)
 
@@ -258,7 +258,7 @@ Mai mult: [Verificarea printării](chapter:printing#checking-the-print)
 
 ### Cum import corect un SVG?
 
-Un SVG intră ca un corp de schiță, înalt de 4 mm, iar punctele lui pot fi modificate în modul schiță. Scrie lățimea în milimetri în fereastra de import înainte de a importa; fără un număr, își păstrează propria dimensiune. Conturile care se intersectează cu ele însele nu pot deveni un corp solid, sunt lăsate deoparte și numărate: unește piesele care se suprapun și închide conturile în programul de desen, apoi importă din nou. Conturile care nu se construiesc într-un corp exact aduc SVG-ul ca plasă, iar editorul spune asta: o plasă nu are setări de umplere și nici {{ui:nameTag.makeLayers}}.
+Un SVG intră ca un corp de schiță, înalt de 4 mm, iar punctele lui pot fi modificate în modul schiță. Scrie lățimea în milimetri în fereastra de import înainte de a importa; fără un număr, își păstrează propria dimensiune. Conturile care se intersectează cu ele însele nu pot deveni un corp solid, sunt lăsate deoparte și numărate: unește piesele care se suprapun și închide conturile în programul de desen, apoi importă din nou. Conturile care nu se construiesc într-un corp exact aduc SVG-ul ca plasă, iar editorul spune asta: o plasă nu are setări de umplere și nici {{ui:nameTag.makeLayers}}. Transformă mai întâi textul în trasee în programul de desen: literele rămase text nu sunt citite.
 
 Mai mult: [Importul](chapter:files-and-saving#importing)
 
@@ -318,7 +318,7 @@ Mai mult: [Redimensionarea unui grup: păstrarea găurilor și a pieselor mici](
 
 ### De ce cilindrul meu rămâne rotund când trag de o latură?
 
-Un cilindru are un singur diametru, deci orice mâner schimbă ambele laturi odată, indiferent dacă {{ui:inspector.keepProportions}} este activat sau nu. Pentru un oval, selectează cilindrul și fă clic pe {{ui:inspector.makeEllipse}} în proprietățile lui: devine o {{ui:shape.ellipse}}, același corp, a cărui lungime și lățime le stabilești apoi separat. Un cilindru cu teșitură, rotunjire sau perete, ori unul rotit sau grupat, nu poate fi schimbat astfel; pentru acestea ia {{ui:shape.ellipse}} de la început.
+Un cilindru are un singur diametru, deci orice mâner schimbă ambele laturi odată, indiferent dacă {{ui:inspector.keepProportions}} este activat sau nu. Pentru un oval, selectează cilindrul și fă clic pe {{ui:inspector.makeEllipse}} în proprietățile lui: devine o {{ui:shape.ellipse}}, același corp, a cărui lungime și lățime le stabilești apoi separat. Un cilindru cu teșitură, rotunjire sau perete, unul înfășurat, tăiat în felie sau grupat, ori unul transformat deja într-o plasă, nu poate fi schimbat astfel; pentru acestea ia {{ui:shape.ellipse}} de la început.
 
 Mai mult: [Setările formei](chapter:shapes#the-shape-s-settings)
 
@@ -425,6 +425,12 @@ Mai mult: [Înfășurarea în jurul unui cilindru](chapter:shapes#infasurarea-in
 ### STL, 3MF, OBJ sau STEP: pe care să-l aleg?
 
 Pentru imprimantă, 3MF sau STL. 3MF păstrează fiecare corp ca piesă separată, cu numele și culoarea ei; STL este o singură plasă (mesh) într-o singură culoare. OBJ poartă și el culorile. STEP este pentru alte programe CAD: conține geometria exactă, cu rotunjiri și teșituri.
+
+Mai mult: [Exportul](chapter:files-and-saving#exporting)
+
+### De ce este STL-ul meu de zece ori prea mare sau prea mic?
+
+Un fișier STL nu conține nicio unitate, doar numere. layerling le scrie în milimetri. Un program care le citește ca centimetri arată modelul de zece ori prea mare. Alege milimetri la import în acel program sau exportă 3MF, care își precizează unitatea. Dacă și 3MF-ul este prea mare, verifică unitatea în layerling: cu {{ui:scale.centimeters}} în {{ui:workspace.title}}, 10 înseamnă 100 mm.
 
 Mai mult: [Exportul](chapter:files-and-saving#exporting)
 

@@ -36,7 +36,7 @@ Kattints az ív két végére.
 Kattints egy harmadik pontra, amelyen az ív átfut.
 => A harmadik kattintásig előnézet követi a mutatót, az üzenet pedig megadja a sugarat.
 => Egy meglévő pontra kattintott vég hozzákapcsolódik, így egy ív lezárhat egy körvonalat.
-Az [[Esc]] elveti az eddig kattintott pontokat, és visszatér a {{ui:sketch.select}} eszközhöz.
+Az [[Esc]] elveti az eddig kattintott pontokat; egy második [[Esc]] visszatér a {{ui:sketch.select}} eszközhöz.
 > Ha elkészült, az ív pontokból és görbékből álló közönséges geometria: mozgasd, vágd vagy töröld, mint bármely más vonalat.
 :::
 
@@ -147,6 +147,7 @@ Kattints egy szakaszra pont hozzáadásához.
 A {{ui:sketch.select}} eszközzel egy vonalra duplán kattintva is pont kerül oda.
 Kattints egy pontra az eltávolításához.
 => A layerling összeköti a két szomszédját, így a körvonal zárva marad.
+=> Egy kereszteződésnél, például ahol egy vonal átvág egy kört, az egyenesen továbbfutó oldalak kapcsolódnak össze: ív az ívvel, vonal a vonallal, és a kör kerek marad.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +161,6 @@ Ha egy körnek csak egy darabját távolítanád el, mondjuk egy lekerekített s
 ::: Rés bezárása
 Húzd az egyik nyitott véget a másikra, például egy hatszög egyik oldalának törlése után.
 => Odailleszkedik, és a kettőből egy pont lesz, így a körvonal ismét zárt.
-=> Egy kereszteződésnél, például ahol egy vonal átvág egy kört, az egyenesen továbbfutó oldalak kapcsolódnak össze: ív az ívvel, vonal a vonallal, és a kör kerek marad.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -223,7 +223,7 @@ A szöget jobbról, az óramutató járásával ellentétesen számolja: 0° job
 
 ## Egyenes oldal görbítése
 
-Jelölj ki egy egyenes vonalat, és kattints a megjelenő sávon a {{ui:sketch.curveLine}} gombra: az oldal görbévé hajlik, mint a Tinkercadben, és megmutatja a két fogantyúját. Húzd őket a görbe alakításához; minél kijjebb áll egy fogantyú, annál erősebb a hajlás. A mutató alatt a fogantyú narancssárga lesz, és a közvetlenül mellé eső kattintást is elkapja, így az alatta lévő mintakép nem mozdul el véletlenül. Az {{ui:sketch.straightenLine}} újra egyenessé teszi az oldalt. Egy kijelölt pontot a {{ui:sketch.smooth}} gombbal tehetsz kereknek: saját fogantyúkat kap, a mellette lévő vonalak pedig görbék lesznek. Ha három vagy több pont van kijelölve, a sávon a {{ui:sketch.curveThroughPoints}} egyetlen sima görbét fektet az elsőtől az utolsóig, minden közbülső ponton át, ahogy a {{ui:sketch.smooth}} eszköz rajzolja; a két végen túli vonalak változatlanok maradnak. Más programokban ennek „Fit curve” vagy „Fit point spline” a neve. A különbség: a {{ui:sketch.curveLine}} minden kijelölt oldalt külön hajlít, és megtartja a köztük lévő sarkokat, így egy oldalon lévő ívhez való; a {{ui:sketch.curveThroughPoints}} egyetlen görbét vezet át a pontokon sarkok nélkül, így egy átrajzolt, recés szél simításához való. A sávban lévő {{ui:sketch.flipCurve}} a görbe oldal ívét a végpontjait összekötő egyenes másik oldalára teszi, ha rossz irányba domborodik. {{ui:sketch.splitHandles}} egyetlen visszavonási lépésben választja szét egy kijelölt ívpont vagy több kijelölt pont és vonal fogantyúit az alak megváltoztatása nélkül; a fogantyú nélküli éles sarkok és a zárolt pontok érintetlenek maradnak.
+Jelölj ki egy egyenes vonalat, és kattints a megjelenő sávon a {{ui:sketch.curveLine}} gombra: az oldal görbévé hajlik, mint a Tinkercadben, és megmutatja a két fogantyúját. Húzd őket a görbe alakításához; minél kijjebb áll egy fogantyú, annál erősebb a hajlás. A mutató alatt a fogantyú narancssárga lesz, és a közvetlenül mellé eső kattintást is elkapja, így az alatta lévő mintakép nem mozdul el véletlenül. Az {{ui:sketch.straightenLine}} újra egyenessé teszi az oldalt. Egy kijelölt pontot a {{ui:sketch.smooth}} gombbal tehetsz kereknek: saját fogantyúkat kap, a mellette lévő vonalak pedig görbék lesznek. Ha három vagy több pont van kijelölve, a sávon a {{ui:sketch.curveThroughPoints}} egyetlen sima görbét fektet az elsőtől az utolsóig, minden közbülső ponton át, ahogy a {{ui:sketch.smooth}} eszköz rajzolja; a két végen túli vonalak változatlanok maradnak. Más programokban ennek „Fit curve” vagy „Fit point spline” a neve. A különbség: a {{ui:sketch.curveLine}} minden kijelölt oldalt külön hajlít, és megtartja a köztük lévő sarkokat, így egy oldalon lévő ívhez való; a {{ui:sketch.curveThroughPoints}} egyetlen görbét vezet át a pontokon sarkok nélkül, így egy átrajzolt, recés szél simításához való. Kattints egy fogantyúra, és az kivilágosodik: a nyílbillentyűk ekkor egy rácslépéssel, a [[Shift]] billentyűvel nagyobb lépéssel mozgatják, így pontosan beállíthatsz egy görbét. A sávban lévő {{ui:sketch.flipCurve}} a görbe oldal ívét a végpontjait összekötő egyenes másik oldalára teszi, ha rossz irányba domborodik. {{ui:sketch.splitHandles}} egyetlen visszavonási lépésben választja szét egy kijelölt ívpont vagy több kijelölt pont és vonal fogantyúit az alak megváltoztatása nélkül; a fogantyú nélküli éles sarkok és a zárolt pontok érintetlenek maradnak.
 
 A pont az alakjával mutatja a fajtáját: a **kör** sima pont, a **négyzet** olyan pont, amelynek fogantyúi külön mozognak (osztott fogantyúk), a **rombusz** fogantyú nélküli sarok.
 
@@ -283,11 +283,11 @@ A {{ui:inspector.editSketch}} gombbal bármikor visszatérhetsz a vázlathoz, ho
 
 A több körvonalas vázlatból egy test lesz, és az egymást átfedő körvonalak összeolvadnak benne. Ha minden körvonalat külön szeretnél, jelöld ki a testet, és kattints a(z) {{ui:inspector.separateParts}} gombra: minden külső körvonal önálló test lesz a benne fekvő lyukakkal, és megtartja a test magasságát, színét és helyét. Minden résznek saját szerkeszthető vázlata van a segédvonalakkal együtt, így a részeket egyenként emelheted vagy süllyesztheted, majd egyesítheted vagy kivonhatod. Az élkezelések ezt megakadályozzák: ilyenkor a testet hálóként bontja szét.
 
-**Másfajta test ugyanabból a vázlatból:** a vázlat tetején lévő címke mutatja, mi lesz belőle: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} vagy {{ui:sketch.modeBadgeSweep}}. Kattints rá és válassz másikat, akkor is, ha egy meglévő testet szerkesztesz: egy importált SVG, amely kihúzva érkezik, vázává vagy gombbá válik, ha {{ui:sketch.modeBadgeRevolve}} lesz belőle. A tengelyen átnyúló körvonal balra csúszik, amíg a jobb széle a tengelyre nem kerül; a [[Ctrl]]+[[Z]] visszavonja az eltolást. Befejezéskor az új test a régi helyére kerül, annak nevével és színével, a talpa ugyanazon a magasságon. Az élkezelések elvesznek, mint a vázlat minden módosításánál.
+**Másfajta test ugyanabból a vázlatból:** a vázlat tetején lévő címke mutatja, mi lesz belőle: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} vagy {{ui:sketch.modeBadgeSweep}}. Kattints rá és válassz másikat, akkor is, ha egy meglévő testet szerkesztesz: egy importált SVG, amely kihúzva érkezik, vázává vagy gombbá válik, ha {{ui:sketch.modeBadgeRevolve}} lesz belőle. A tengelyen átnyúló körvonal balra csúszik, amíg a jobb széle a tengelyre nem kerül; a [[Ctrl]]+[[Z]] visszavonja az eltolást. Befejezéskor az új test a régi helyére kerül, annak nevével és színével, a talpa ugyanazon a magasságon. Az élkezelések elvesznek.
 
 ### Forgatás
 
-Forgatásnál a keresztmetszet felét **a vázlatban látható tengelytől balra** rajzolod. Mellette a forgatás 3D előnézetét látod. Azonnal mutatja, hogyan fog kinézni a test. A körvonalnak zártnak kell lennie, vagy egy nyitott vonalat vonalként építesz meg, lásd lent. A végén kattints a {{ui:sketch.finishRevolve}} gombra. A terv többi teste elölnézetben látszik, ugyanabban a nézetben, mint a profil, a tengellyel középen: rajzold a profilt melléjük vagy föléjük. A test ott áll, ahová rajzoltad, és a vázlat közepén átmenő vízszintes vonal a talaj: a fölötte rajzolt profil magasabban álló testet ad, a legalsó pontja pedig a test talpa.
+Forgatásnál a keresztmetszet felét **a vázlatban látható tengelytől balra** rajzolod. Mellette a forgatás 3D előnézetét látod. Azonnal mutatja, hogyan fog kinézni a test. Egérrel forgathatod, eltolhatod és nagyíthatod; a jobb felső sarkában lévő kis gomb vagy egy dupla kattintás visszaállítja az első nézetet. A körvonalnak zártnak kell lennie, vagy egy nyitott vonalat vonalként építesz meg, lásd lent. A végén kattints a {{ui:sketch.finishRevolve}} gombra. A terv többi teste elölnézetben látszik, ugyanabban a nézetben, mint a profil, a tengellyel középen: rajzold a profilt melléjük vagy föléjük. A test ott áll, ahová rajzoltad, és a vázlat közepén átmenő vízszintes vonal a talaj: a fölötte rajzolt profil magasabban álló testet ad, a legalsó pontja pedig a test talpa. Nagyobb sugárhoz told a profilt távolabb a tengelytől, ha kell, a tárgyasztal szélén túlra is: a tárgyasztal együtt nő a vázlattal, a rácsa elengedéskor követi, a mínusz gomb pedig addig kicsinyít, amíg minden belefér.
 
 A forgatott test pontos test, mint a kihúzott: fogadja az élletörést és a lekerekítést, és kiüregelheted, egy pohárhoz vagy vázához. Egy régebbi layerlinggel forgatott test háló; nyisd meg a {{ui:inspector.editSketch}} gombbal, és fejezd be újra, hogy pontos legyen. Egy tengelyen átnyúló profil nem építhető fel pontosan, és háló lesz belőle, mint korábban. Ha egy forgatott testet a 3D-szerkesztőben körben vagy magasságban átméretezel, a vázlata átveszi az új méretet: a profil a tengelyre merőlegesen és a talpától felfelé magasságban méreteződik, így a test akkora marad, amekkorára tetted, amikor újra szerkeszted a vázlatot. Az olyan átméretezés, amelyet a profil nem tud követni, például az ovális, a testet változatlanul hagyja, és egy üzenet jelzi ezt.
 
@@ -328,7 +328,7 @@ A vonalat a vázlat megnyitása nélkül is beállíthatod: egy vázlattest tula
 
 A {{ui:prop.sketchSilhouette}} kihagy minden olyan körvonalat, amely egy másikon belül fekszik: a lyukakat és mindent, ami bennük van. Csak a külső körvonal marad. A {{ui:prop.sketchFill.outside}} beállítással együtt sütikiszúrót ad: importálj egy SVG-t kétszer, egyszer a sziluettel felületként az alaphoz, egyszer pedig a sziluettel és 1–2 mm-es külső vonallal a falhoz. A kapcsoló vázlatmódban a {{ui:sketch.stroke}} ablakban is megtalálható.
 
-Az éleken lévő lekerekítések és élletörések elvesznek, amikor a test újraépül, mint a vázlat szerkesztésekor. A(z) {{ui:inspector.taper}} és a(z) {{ui:inspector.twist}} megmarad; a kúposítás a körvonallal együtt nő vagy csökken.
+Az éleken lévő lekerekítések és élletörések elvesznek, amikor a test újraépül. A(z) {{ui:inspector.taper}} és a(z) {{ui:inspector.twist}} megmarad; a kúposítás a körvonallal együtt nő vagy csökken.
 
 ## Ferde falak, bélyegzőkhöz
 

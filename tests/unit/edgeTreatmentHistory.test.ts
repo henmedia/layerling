@@ -175,10 +175,11 @@ describe("edge treatment history restoration", () => {
 
     const restored = restoreShapeBeforeEdgeTreatment(current, entry);
 
+    // The feature moved the middle by half a millimetre; turned by 20 degrees since, that offset turns along (Discussion #2753).
+    expect(restored.x).toBeCloseTo(17.5 + 0.5 * Math.cos(Math.PI / 9), 6);
+    expect(restored.z).toBeCloseTo(-2 - 0.5 * Math.sin(Math.PI / 9), 6);
     expect(restored).toMatchObject({
       kind: "box",
-      x: 18,
-      z: -2,
       width: 80,
       depth: 30,
       height: 45,

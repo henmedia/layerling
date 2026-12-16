@@ -36,7 +36,7 @@ Kliknij dwa końce łuku.
 Kliknij trzeci punkt, przez który ma przechodzić łuk.
 => Do trzeciego kliknięcia za wskaźnikiem podąża podgląd, a komunikat podaje promień.
 => Koniec kliknięty na istniejącym punkcie łączy się z nim, więc łuk może zamknąć kontur.
-[[Esc]] porzuca kliknięte dotąd punkty i wraca do {{ui:sketch.select}}.
+[[Esc]] porzuca kliknięte dotąd punkty; drugie [[Esc]] wraca do {{ui:sketch.select}}.
 > Narysowany łuk jest zwykłą geometrią z punktów i krzywych: przesuwasz go, tniesz i wymazujesz jak każdą inną linię.
 :::
 
@@ -44,7 +44,9 @@ Kliknij trzeci punkt, przez który ma przechodzić łuk.
 Kliknij punkt i przeciągnij w kierunku, w którym linia ma biec dalej, jak narzędziem pióra w Illustratorze albo Inkscape.
 => Im dalej przeciągniesz, tym mocniej się wygina.
 => Odcinek do nowego punktu wygina się w trakcie przeciągania, więc widzisz, co dostaniesz.
+=> Po puszczeniu przerywana linia do wskaźnika też się wygina: pokazuje następny odcinek tak, jak narysowałoby go kliknięcie.
 > Przychodzisz z Tinkercada i chcesz tylko klikać punkty? Weź {{ui:sketch.smooth}}.
+> Punkt, który tylko klikniesz, niczego nie ciągnie: między dwoma klikniętymi punktami linia zostaje prosta, jak w Tinkercadzie. Jego uchwyty nadal widać, więc możesz ją wygiąć później.
 > Pierwszy odcinek wygina się na początku tylko wtedy, gdy przeciągasz też przy pierwszym punkcie. Tylko kliknięta linia wychodzi z niego prosto; aby wygiąć ją później, zaznacz punkt narzędziem {{ui:sketch.select}} i przeciągnij jego uchwyt.
 > Gdy {{ui:sketch.bezierSplit}} ([[8]]) w grupie rysowania jest włączone, nowe przeciągane punkty Béziera od razu mają rozdzielone uchwyty: podczas przeciągania oba wysuwają się jeszcze symetrycznie, a potem każdą stronę reguluje się osobno; layerling zapamiętuje ten przełącznik.
 :::
@@ -145,6 +147,7 @@ Kliknij odcinek, aby dodać punkt.
 Z narzędziem {{ui:sketch.select}} dwukrotne kliknięcie linii też dodaje tam punkt.
 Kliknij punkt, aby go usunąć.
 => layerling łączy jego dwóch sąsiadów, więc kontur zostaje zamknięty.
+=> Na przecięciu, na przykład tam, gdzie linia przecina okrąg, łączą się boki biegnące prosto dalej: łuk z łukiem, linia z linią, a okrąg zostaje okrągły.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -158,7 +161,6 @@ Aby pozbyć się tylko kawałka okręgu, na przykład do zaokrąglonego narożni
 ::: Zamykanie luki
 Przeciągnij jeden otwarty koniec na drugi, na przykład po wymazaniu jednego boku sześciokąta.
 => Przyciąga się tam, a oba stają się jednym punktem, więc kontur znów jest zamknięty.
-=> Na przecięciu, na przykład tam, gdzie linia przecina okrąg, łączą się boki biegnące prosto dalej: łuk z łukiem, linia z linią, a okrąg zostaje okrągły.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -281,7 +283,7 @@ Przez {{ui:inspector.editSketch}} możesz w każdej chwili wrócić do szkicu, �
 
 Szkic z kilkoma konturami daje jedną bryłę, a nakładające się kontury łączą się w niej. Aby każdy kontur był osobno, zaznacz bryłę i kliknij {{ui:inspector.separateParts}}: każdy zewnętrzny kontur staje się osobną bryłą z otworami, które w nim leżą, i zachowuje wysokość, kolor i miejsce bryły. Każda część ma własny szkic do edycji, razem z liniami pomocniczymi, więc możesz podnosić lub obniżać części pojedynczo, a potem je połączyć lub odjąć. Przeszkadzają w tym obróbki krawędzi: wtedy bryła jest rozdzielana jak siatka.
 
-**Inny rodzaj bryły z tego samego szkicu:** plakietka u góry szkicu mówi, czym on się stanie: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} lub {{ui:sketch.modeBadgeSweep}}. Kliknij ją i wybierz inny, także podczas edycji istniejącej bryły: zaimportowany SVG, który wchodzi wyciągnięty, po przełączeniu na {{ui:sketch.modeBadgeRevolve}} staje się wazonem lub gałką. Kontur sięgający za oś przesuwa się w lewo, aż jego prawa krawędź leży na osi; [[Ctrl]]+[[Z]] cofa to przesunięcie. Po zakończeniu nowa bryła zajmuje miejsce starej, z jej nazwą i kolorem, ze stopą na tej samej wysokości. Obróbki krawędzi przepadają, jak przy każdej zmianie szkicu.
+**Inny rodzaj bryły z tego samego szkicu:** plakietka u góry szkicu mówi, czym on się stanie: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} lub {{ui:sketch.modeBadgeSweep}}. Kliknij ją i wybierz inny, także podczas edycji istniejącej bryły: zaimportowany SVG, który wchodzi wyciągnięty, po przełączeniu na {{ui:sketch.modeBadgeRevolve}} staje się wazonem lub gałką. Kontur sięgający za oś przesuwa się w lewo, aż jego prawa krawędź leży na osi; [[Ctrl]]+[[Z]] cofa to przesunięcie. Po zakończeniu nowa bryła zajmuje miejsce starej, z jej nazwą i kolorem, ze stopą na tej samej wysokości. Obróbki krawędzi przepadają.
 
 ### Obracanie szkicu
 
@@ -326,7 +328,7 @@ Obrys możesz też ustawić bez otwierania szkicu: we właściwościach bryły z
 
 {{ui:prop.sketchSilhouette}} pomija każdy kontur leżący wewnątrz innego: otwory i wszystko, co w nich leży. Zostaje tylko kontur zewnętrzny. Razem z {{ui:prop.sketchFill.outside}} daje to foremkę do ciastek: zaimportuj SVG dwa razy, raz z sylwetką jako powierzchnią na podstawę, a raz z sylwetką i obrysem 1 do 2 mm na zewnątrz jako ściankę. Przełącznik jest też w oknie {{ui:sketch.stroke}} w trybie szkicu.
 
-Zaokrąglenia i fazki na krawędziach znikają, gdy bryła jest budowana ponownie, tak jak przy edycji szkicu. {{ui:inspector.taper}} i {{ui:inspector.twist}} zostają; zwężenie rośnie lub maleje razem z konturem.
+Zaokrąglenia i fazki na krawędziach znikają, gdy bryła jest budowana ponownie. {{ui:inspector.taper}} i {{ui:inspector.twist}} zostają; zwężenie rośnie lub maleje razem z konturem.
 
 ## Skośne ścianki do stempli
 

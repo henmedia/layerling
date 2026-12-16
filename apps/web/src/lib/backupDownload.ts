@@ -1,4 +1,4 @@
-import { listServerCustomShapes, readServerCustomShape } from "@/lib/customShapesServer";
+import { CUSTOM_SHAPES_FOLDER, listServerCustomShapes, readServerCustomShapeWithRevision } from "@/lib/customShapesServer";
 import { isAppleTouchDevice } from "@/lib/fileAccept";
 import { packCustomShapesBackup, type CustomShapeBackupItem } from "@/lib/myShapes";
 import type { createBackupWriter } from "@/lib/projectBackup";
@@ -156,7 +156,8 @@ export function downloadBackup(zip: Blob, fileName: string) {
 export function backupShareFile(zip: Blob, fileName: string, nav: Navigator | undefined = typeof navigator === "undefined" ? undefined : navigator): File | null {
   if (!nav || !isAppleTouchDevice(nav.userAgent, nav.maxTouchPoints)) return null;
   if (typeof nav.share !== "function" || typeof nav.canShare !== "function") return null;
-  const file = new File([zip], fileName, { type: "application/zip" });
+  // A backup is a ZIP; the design list (Discussion #2763) says it is a CSV.
+  const file = new File([zip], fileName, { type: zip.type || "application/zip" });
   try {
     return nav.canShare({ files: [file] }) ? file : null;
   } catch {
@@ -257,17 +258,26 @@ export async function serverCustomShapesBackupEntries() {
     // One shape that cannot be read (damaged, or deleted meanwhile) is left out and named, as a design is in
     // writeServerBackup; before, it cost the backup every other shape (Antigravity round 31).
     let bytes: Uint8Array;
+    let revision: string | undefined;
     let bodies: WorkplaneShape[];
     try {
-      bytes = await readServerCustomShape(shape);
+      const downloaded = await readServerCustomShapeWithRevision(shape);
+      bytes = downloaded.bytes;
+      revision = downloaded.revision;
       const { importLylProject } = await import("@/lib/lylProject");
       bodies = (await importLylProject(bytes)).shapes;
     } catch {
       skipped.push(shape.name);
       continue;
     }
-    // Without its picture it is still kept.
-    const thumbnail = await projectThumbnailPngBytes(shape.thumbnailUrl).catch(() => null);
+    // Without its picture it is still kept. Ask for the picture at the revision just fetched, as writeServerBackup
+    // does: a save between listing and here makes shape.thumbnailUrl a 404.
+    const listedUrl = shape.thumbnailUrl;
+    const shapePath = shape.folder ? `${CUSTOM_SHAPES_FOLDER}/${shape.folder}` : CUSTOM_SHAPES_FOLDER;
+    const thumbnailUrl = revision && (listedUrl || (shape.revision && revision !== shape.revision))
+      ? sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName: shape.fileName, path: shapePath, revision })
+      : listedUrl;
+    const thumbnail = await projectThumbnailPngBytes(thumbnailUrl).catch(() => null);
     shapes.push({
       bytes,
       name: shape.name,

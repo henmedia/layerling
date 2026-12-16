@@ -96,7 +96,7 @@ Lisätietoja: [Asentaminen sovellukseksi](chapter:offline-and-install#installing
 
 ### Toimiiko layerling ilman internetiä?
 
-Kyllä, ensimmäisen käynnin jälkeen se käynnistyy ilman verkkoyhteyttä, ja se toimii parhaiten sovelluksena asennettuna. Yksi osa ladataan vasta ensimmäisen tarpeen yhteydessä: ensimmäistä STEP-vientiä varten tarvittava CAD-ydin, kooltaan noin 22 MB.
+Kyllä, ensimmäisen käynnin jälkeen se käynnistyy ilman verkkoyhteyttä, ja se toimii parhaiten sovelluksena asennettuna – kun offline-kopio on tallennettu taustalla, myös CAD-ydin pysyy tietokoneella. Vain japanin- ja kiinankieliset merkistöt sekä oppaan kuvat haetaan vasta tarvittaessa.
 
 Lisätietoja: [Asentaminen sovellukseksi](chapter:offline-and-install#installing-as-an-app)
 
@@ -258,7 +258,7 @@ Lisätietoja: [Tulostuksen tarkistaminen](chapter:printing#checking-the-print)
 
 ### Miten tuon SVG-tiedoston oikein?
 
-SVG tuodaan 4 mm korkeana luonnoskappaleena, jonka pisteitä voi muokata luonnostilassa. Kirjoita leveys millimetreinä tuonti-ikkunaan ennen tuontia; ilman lukua se säilyttää oman kokonsa. Itseään leikkaavista ääriviivoista ei voi tehdä kiinteää kappaletta, joten ne jätetään pois ja lasketaan: yhdistä päällekkäiset osat ja sulje ääriviivat piirto-ohjelmassa ja tuo sitten uudelleen. Jos ääriviivoista ei pystytä rakentamaan tarkkaa kappaletta, SVG tuodaan verkkona, ja editori ilmoittaa siitä: verkossa ei ole täyttöasetuksia eikä toimintoa {{ui:nameTag.makeLayers}}.
+SVG tuodaan 4 mm korkeana luonnoskappaleena, jonka pisteitä voi muokata luonnostilassa. Kirjoita leveys millimetreinä tuonti-ikkunaan ennen tuontia; ilman lukua se säilyttää oman kokonsa. Itseään leikkaavista ääriviivoista ei voi tehdä kiinteää kappaletta, joten ne jätetään pois ja lasketaan: yhdistä päällekkäiset osat ja sulje ääriviivat piirto-ohjelmassa ja tuo sitten uudelleen. Jos ääriviivoista ei pystytä rakentamaan tarkkaa kappaletta, SVG tuodaan verkkona, ja editori ilmoittaa siitä: verkossa ei ole täyttöasetuksia eikä toimintoa {{ui:nameTag.makeLayers}}. Muunna teksti ensin poluiksi piirto-ohjelmassa: tekstinä säilyneitä kirjaimia ei lueta.
 
 Lisätietoja: [Tuonti](chapter:files-and-saving#importing)
 
@@ -318,7 +318,7 @@ Lisätietoja: [Ryhmän koon muuttaminen: reikien ja pienten osien säilyttämine
 
 ### Miksi sylinterini pysyy pyöreänä, kun vedän yhdestä reunasta?
 
-Sylinterillä on yksi halkaisija, joten jokainen kahva muuttaa molempia puolia yhdessä riippumatta siitä, onko valinta {{ui:inspector.keepProportions}} päällä vai pois. Jos haluat soikion, valitse sylinteri ja napsauta sen ominaisuuksissa painiketta {{ui:inspector.makeEllipse}}: siitä tulee muoto {{ui:shape.ellipse}}, sama kappale, jonka pituuden ja leveyden voit asettaa erikseen. Jos sylinterissä on viiste, pyöristys tai seinämä tai jos se on käännetty tai ryhmitetty, sitä ei voi muuttaa näin; käytä sellaisissa tapauksissa muotoa {{ui:shape.ellipse}} alusta alkaen.
+Sylinterillä on yksi halkaisija, joten jokainen kahva muuttaa molempia puolia yhdessä riippumatta siitä, onko valinta {{ui:inspector.keepProportions}} päällä vai pois. Jos haluat soikion, valitse sylinteri ja napsauta sen ominaisuuksissa painiketta {{ui:inspector.makeEllipse}}: siitä tulee muoto {{ui:shape.ellipse}}, sama kappale, jonka pituuden ja leveyden voit asettaa erikseen. Jos sylinterissä on viiste, pyöristys tai seinämä, jos se on ympärille kierretty, palaksi leikattu tai ryhmitetty tai jos se on jo muutettu verkoksi, sitä ei voi muuttaa näin; käytä sellaisissa tapauksissa muotoa {{ui:shape.ellipse}} alusta alkaen.
 
 Lisätietoja: [Muodon asetukset](chapter:shapes#the-shape-s-settings)
 
@@ -425,6 +425,12 @@ Lisätietoja: [Kiertäminen sylinterin ympärille](chapter:shapes#kiertaeminen-s
 ### STL, 3MF, OBJ vai STEP: minkä valitsen?
 
 Tulostimelle 3MF tai STL. 3MF säilyttää jokaisen kappaleen omana osanaan nimineen ja väreineen; STL on yksi verkko yhdessä värissä. Myös OBJ säilyttää värit. STEP on tarkoitettu muihin CAD-ohjelmiin: se sisältää tarkan geometrian pyöristyksineen ja viisteineen.
+
+Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
+
+### Miksi STL-tiedostoni on kymmenen kertaa liian suuri tai pieni?
+
+STL-tiedostossa ei ole yksikköä, vain pelkkiä lukuja. layerling kirjoittaa ne millimetreinä. Ohjelma, joka lukee ne senttimetreinä, näyttää mallin kymmenen kertaa liian suurena. Valitse millimetrit, kun tuot tiedoston siihen, tai vie 3MF, joka kertoo yksikkönsä. Jos 3MF:kin on liian suuri, tarkista yksikkö layerlingissä: kun {{ui:workspace.title}} on {{ui:scale.centimeters}}, luku 10 tarkoittaa 100 mm.
 
 Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
 

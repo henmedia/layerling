@@ -36,7 +36,7 @@ Fă clic pe cele două capete ale arcului.
 Fă clic pe un al treilea punct prin care trece arcul.
 => Până la al treilea clic, o previzualizare urmărește cursorul, iar mesajul indică raza.
 => Un capăt pe care faci clic peste un punct existent se unește cu el, deci un arc poate închide un contur.
-[[Esc]] renunță la punctele pe care ai făcut clic până acum și revine la {{ui:sketch.select}}.
+[[Esc]] renunță la punctele pe care ai făcut clic până acum; un al doilea [[Esc]] revine la {{ui:sketch.select}}.
 > Odată desenat, arcul este geometrie obișnuită, alcătuită din puncte și curbe: mută-l, taie-l sau șterge-l ca pe orice altă linie.
 :::
 
@@ -147,6 +147,7 @@ Fă clic pe o porțiune ca să adaugi un punct.
 Cu {{ui:sketch.select}}, un dublu clic pe o linie adaugă și el un punct acolo.
 Fă clic pe un punct ca să-l elimini.
 => layerling unește cei doi vecini ai lui, așa că conturul rămâne închis.
+=> La o intersecție, cum ar fi acolo unde o linie taie un cerc, laturile care merg drept mai departe sunt unite: arc cu arc, linie cu linie, iar cercul rămâne rotund.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +161,6 @@ Ca să scapi doar de o bucată dintr-un cerc, de exemplu pentru un colț rotunji
 ::: Închiderea unui gol
 Trage un capăt deschis peste celălalt, de exemplu după ce ai șters o latură a unui hexagon.
 => Se fixează acolo și cele două devin un singur punct, deci conturul este din nou închis.
-=> La o intersecție, cum ar fi acolo unde o linie taie un cerc, laturile care merg drept mai departe sunt unite: arc cu arc, linie cu linie, iar cercul rămâne rotund.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -283,7 +283,7 @@ Cu {{ui:inspector.editSketch}} poți reveni oricând la schiță ca s-o modifici
 
 O schiță cu mai multe contururi creează un singur corp, iar contururile care se suprapun se îmbină în el. Ca să ai fiecare contur separat, selectează corpul și fă clic pe {{ui:inspector.separateParts}}: fiecare contur exterior devine un corp de sine stătător, cu găurile care se află în el, și păstrează înălțimea, culoarea și locul corpului. Fiecare piesă are propria schiță de editat, cu liniile de construcție, așa că poți ridica sau coborî piesele una câte una și le poți uni sau tăia ulterior. Tratamentele de muchii blochează asta: corpul este atunci desfăcut ca plasă.
 
-**Alt fel de corp din aceeași schiță:** insigna din partea de sus a schiței spune ce devine, {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} sau {{ui:sketch.modeBadgeSweep}}. Fă clic pe ea și alege alta, și în timp ce editezi un corp existent: un SVG importat, care vine extrudat, devine o vază sau un buton când îl comuți la {{ui:sketch.modeBadgeRevolve}}. Un contur care trece peste axă se mută la stânga până când marginea lui din dreapta se află pe axă, așa că jumătatea de secțiune transversală a unui SVG se rotește în jurul laturii ei drepte; [[Ctrl]]+[[Z]] anulează mutarea. Când termini, noul corp preia locul, numele și culoarea celui vechi, cu baza la aceeași înălțime. Tratamentele de muchii dispar, ca la orice editare a unei schițe.
+**Alt fel de corp din aceeași schiță:** insigna din partea de sus a schiței spune ce devine, {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} sau {{ui:sketch.modeBadgeSweep}}. Fă clic pe ea și alege alta, și în timp ce editezi un corp existent: un SVG importat, care vine extrudat, devine o vază sau un buton când îl comuți la {{ui:sketch.modeBadgeRevolve}}. Un contur care trece peste axă se mută la stânga până când marginea lui din dreapta se află pe axă, așa că jumătatea de secțiune transversală a unui SVG se rotește în jurul laturii ei drepte; [[Ctrl]]+[[Z]] anulează mutarea. Când termini, noul corp preia locul, numele și culoarea celui vechi, cu baza la aceeași înălțime. Tratamentele de muchii dispar.
 
 ### Rotirea
 
@@ -328,7 +328,7 @@ Poți seta linia groasă și fără a deschide schița: în proprietățile unui
 
 {{ui:prop.sketchSilhouette}} omite orice contur aflat în interiorul altuia: găurile și tot ce se află în ele. Rămâne doar conturul exterior. Împreună cu {{ui:prop.sketchFill.outside}} formează o tăietoare de fursecuri: importă un SVG de două ori, o dată cu silueta ca suprafață pentru bază și o dată cu silueta și 1 până la 2 mm de linie groasă în exterior ca perete. Comutatorul se află și în fereastra {{ui:sketch.stroke}} din modul schiță.
 
-Rotunjirile și teșiturile de pe muchii dispar când corpul este construit din nou, ca atunci când se editează schița. {{ui:inspector.taper}} și {{ui:inspector.twist}} rămân; o conicitate crește sau se micșorează odată cu conturul.
+Rotunjirile și teșiturile de pe muchii dispar când corpul este construit din nou. {{ui:inspector.taper}} și {{ui:inspector.twist}} rămân; o conicitate crește sau se micșorează odată cu conturul.
 
 ## Pereți înclinați, pentru ștampile
 

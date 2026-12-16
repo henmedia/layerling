@@ -5,7 +5,7 @@ summary: Filmy, które inni ludzie nagrali o layerling.
 
 ## Nagrane przez innych
 
-Te filmy nie pochodzą z tego projektu. Odnośniki otwierają YouTube w nowej karcie. Nic nie jest stamtąd wczytywane, dopóki nie klikniesz.
+Te filmy nie pochodzą z tego projektu. Odnośniki prowadzą do YouTube. Nic nie jest stamtąd wczytywane, dopóki nie klikniesz.
 
 - [Layerling Tutorials](https://www.youtube.com/playlist?list=PLZ-ZWS0D1JIk) - HL ModTech (po angielsku). Playlista użytkownika Tinkercada, na razie z około 23-minutowym spojrzeniem na layerling (darmowy CAD w przeglądarce, który rozszerza Tinkercada), głębszym omówieniem jego funkcji i krótką aktualizacją o drukowanych gwintach.
 - [Layerling - Playlist](https://www.youtube.com/playlist?list=PLCsBmX2kOGWs) - Making Layers (po angielsku). Seria o layerling, na razie z odcinkami „Tinkercad alternative / upgrade? Introducing Layerling!”, czyli przeglądem dla osób przechodzących z Tinkercada, oraz „Layerling Sketch Tools!” o narzędziach szkicu.

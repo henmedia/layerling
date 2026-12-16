@@ -18,7 +18,7 @@ layerling 可以像普通程序一样安装。安装后它会有自己的图标�
 
 起始页上的提示可用 {{ui:installHint.dismiss}} 关闭。在 Chrome 或 Edge 中再次启动已安装的应用时，会把已打开的窗口带到前台，而不是再开一个。
 
-在电脑上，Chrome 或 Edge 中安装的 layerling 还会注册为 `.lyl` 文件的程序：在文件管理器中双击设计，即可在 layerling 中打开，[[Ctrl]]+[[S]] 会保存回该文件。在 Android 上这行不通，那里的浏览器不为已安装的 Web 应用提供文件关联；请在起始页用 {{ui:dashboard.importGeometry}} 打开设计。
+在电脑上，Chrome 或 Edge 中安装的 layerling 还会注册为 `.lyl` 文件的程序：在文件管理器中双击设计，即可在 layerling 中打开，[[Ctrl]]+[[S]] 会保存回该文件。对 `.stl` 和 `.3mf` 文件也是如此，它们会像起始页的 {{ui:dashboard.importGeometry}} 一样作为新设计打开。要将 layerling 设为它们的默认程序，请在“打开方式”中选择它并让系统始终使用。在 Android 上这行不通，那里的浏览器不为已安装的 Web 应用提供文件关联；请在起始页用 {{ui:dashboard.importGeometry}} 打开设计。
 
 ## 更新
 

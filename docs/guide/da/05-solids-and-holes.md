@@ -36,6 +36,10 @@ Med store meshes, som et importeret STL med hundredvis af tusinde trekanter, tag
 
 Du kan behandle en gruppe som en form: flytte, rotere, farve, gruppere igen. {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) opløser den og de enkelte dele er tilbage. Ligger der grupper i gruppen, opløser {{ui:contextMenu.ungroupAll}} i højrekliksmenuen eller kommandosøgningen ([[Ctrl]]+[[K]]) dem alle i ét trin; bundter og låste grupper forbliver hele.
 
+### En afrundet fod, der bliver på formen
+
+Står en tap på en plade, kan kantværktøjet runde kanten mellem dem, når de er grupperet, men den afrunding hører til gruppen og forsvinder, når du opløser den. Giv i stedet selve tappen en {{ui:prop.flareBottom}}: dens fod løber så ud i en hulkehl i fladen, den står på, og den bliver på tappen, når du grupperer, opløser, kopierer eller ændrer størrelse. {{ui:prop.flareTop}} gør det samme foroven; på et hul, hvis top flugter med en flade, runder den hullets kant. Med {{ui:prop.flareStyle}} bliver begge en affasning på 45°. Kassen, cylinderen, ellipsen, polygonen, kapslen og en afrundet kasse med flad top og bund har den. Formens størrelse forbliver kroppens; afrundingen rækker ud over den. Begge indstillinger vises, når {{ui:prop.flare}} er slået til.
+
 ### Gøre en gruppe til et hul
 
 En hel gruppe kan også være en solid eller et hul. En simpel regel gælder:
@@ -109,7 +113,7 @@ En bemærkning: fas og rund du har lagt på **hele** gruppen mistes ved genopbyg
 
 {{ui:editor.tool.split}} i {{ui:editor.section.splitShape}}-området skærer markeringen over i to med et plan - en del der er for stor til printlejet for eksempel, eller en du vil se indersiden af. Vælg en eller flere solider eller huller og klik det. Et gennemsigtigt plan viser præcis hvor snittet vil gå, og en hvid linje markerer det på formerne selv, der hvor planet møder dem; intet ændres før du anvender det.
 
-- {{ui:split.orientation}}: **X** laver et lodret snit mellem venstre og højre, **Y** mellem for og bag, **Z** et vandret snit mellem top og bund. Akserne er navngivet som på Positionskortet, med Z op; Z er der planet starter.
+- {{ui:split.orientation}}: **X** laver et lodret snit mellem venstre og højre, **Y** mellem for og bag, **Z** et vandret snit mellem top og bund. Akserne er navngivet som på Positionskortet, med Z op. Planet starter parallelt med arbejdsplanet, altså på byggepladen med Z.
 - {{ui:split.workplane}}: {{ui:split.workplaneParallel}} lægger planet parallelt med arbejdsplanet, {{ui:split.workplaneAcrossX}} og {{ui:split.workplaneAcrossY}} stiller det vinkelret på det, på tværs af dets X- eller Y-retning. Skærer arbejdsplanets origo markeringen, går planet gennem det, ellers gennem midten. Rækken vises kun, når du har flyttet eller drejet arbejdsplanet: på grundpladen ville den bare gøre det samme som X, Y og Z. Så lægger du arbejdsplanet på en skrå flade med [[W]] og skærer præcis der, uden at dreje på drejeskyderne.
 - {{ui:split.position}}: hvor planet skærer, med skyderen eller tastet ind. Det starter i midten. Du kan også trække pilens hoved på planet; planet flytter sig langs pilen i 0,1 mm-trin.
 - {{ui:split.seeThrough}}: Vis de dele, der skal deles, gennemsigtige, kun i visningen: projektet ændres ikke. Tast [[T]].

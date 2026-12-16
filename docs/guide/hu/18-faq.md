@@ -96,7 +96,7 @@ Bővebben: [Telepítés alkalmazásként](chapter:offline-and-install#telepites-
 
 ### Működik a layerling internet nélkül?
 
-Igen, az első látogatás után hálózat nélkül is elindul, legjobb alkalmazásként telepítve. Egy dolog csak akkor töltődik be, amikor először szükség van rá: a CAD-mag az első STEP-exporthoz, körülbelül 22 MB.
+Igen, az első látogatás után hálózat nélkül is elindul, legjobb alkalmazásként telepítve – amint az offline másolat a háttérben eltárolódott, a CAD-mag is a gépeden marad. Csak a japán és kínai karakterkészletek, valamint az útmutató képei töltődnek le szükség esetén.
 
 Bővebben: [Telepítés alkalmazásként](chapter:offline-and-install#telepites-alkalmazaskent)
 
@@ -164,7 +164,7 @@ Bővebben: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### Hogyan frissül a saját példányom?
 
-Ha a „Start layerling” parancsikonnal indítod, minden indításkor letölti a legújabb verziót, az MCP-szerverrel együtt. Ha másképp indult, például az MI indította `npm run dev` paranccsal, akkor úgy marad, ahogy van: ezután a parancsikonnal indítsd, vagy kérd meg az MI-t, hogy frissítse a layerlinget (`git pull` és `npm install`), és indítsa újra. Utána az MI-klienst is indítsd újra, hogy lássa az új eszközöket. Amíg a layerling még fut, a parancsikon csak újra megnyitja: előbb zárd be a „layerling server” ablakot. A parancsikon által megnyitott ablak megmondja, frissített-e, vagy miért hagyta ki a frissítést, például mert a mappában fájlok változtak. A kiadási megjegyzések zip-fájljára nincs szükséged.
+Ha a „Start layerling” parancsikonnal indítod, minden indításkor letölti a legújabb verziót, az MCP-szerverrel együtt. Ha másképp indult, például az MI indította `npm run dev` paranccsal, akkor úgy marad, ahogy van: ezután a parancsikonnal indítsd, vagy kérd meg az MI-t, hogy frissítse a layerlinget (`git pull` és `npm install`), és indítsa újra. Utána az MI-klienst is indítsd újra, hogy lássa az új eszközöket. Amíg a layerling még fut, a parancsikon csak újra megnyitja: előbb zárd be a „layerling server” ablakot. A parancsikon által megnyitott ablak megmondja, frissített-e, vagy miért hagyta ki a frissítést, például mert a mappában fájlok változtak. Ha a verziót úgy tartanád meg, ahogy van, és kihagynád a frissítést, hozz létre egy üres no-update.txt fájlt a layerling mappában; töröld, ha újra frissítéseket szeretnél. A kiadási megjegyzések zip-fájljára nincs szükséged.
 
 Bővebben: [Beállítás](chapter:ai-with-mcp#beallitas)
 
@@ -258,7 +258,7 @@ Bővebben: [A nyomtatás ellenőrzése](chapter:printing#a-nyomtatas-ellenorzese
 
 ### Hogyan importáljak helyesen egy SVG-t?
 
-Az SVG 4 mm magas vázlattestként érkezik, és a pontjai vázlatmódban módosíthatók. Importálás előtt írd be az importablakba a szélességet milliméterben; szám nélkül megtartja a saját méretét. Az önmagukat keresztező körvonalakból nem lehet test, ezért kimaradnak, és a program megszámolja őket: a rajzprogramban egyesítsd az átfedő darabokat, zárd be a körvonalakat, majd importáld újra. Ha a körvonalakból nem épül pontos test, az SVG hálóként érkezik, és a szerkesztő ezt jelzi: a hálónak nincs kitöltési beállítása és nincs {{ui:nameTag.makeLayers}}.
+Az SVG 4 mm magas vázlattestként érkezik, és a pontjai vázlatmódban módosíthatók. Importálás előtt írd be az importablakba a szélességet milliméterben; szám nélkül megtartja a saját méretét. Az önmagukat keresztező körvonalakból nem lehet test, ezért kimaradnak, és a program megszámolja őket: a rajzprogramban egyesítsd az átfedő darabokat, zárd be a körvonalakat, majd importáld újra. Ha a körvonalakból nem épül pontos test, az SVG hálóként érkezik, és a szerkesztő ezt jelzi: a hálónak nincs kitöltési beállítása és nincs {{ui:nameTag.makeLayers}}. A szöveget előbb alakítsd görbékké a rajzprogramban: a szövegként maradt betűket a program nem olvassa be.
 
 Bővebben: [Importálás](chapter:files-and-saving#importalas)
 
@@ -266,11 +266,11 @@ Bővebben: [Importálás](chapter:files-and-saving#importalas)
 
 A többszínű SVG színenként egy testként érkezik, ezért a kitöltése nem állítható be egyszerre mindegyiknek. Jelöld ki az összes részét, és kattints a nézetsávon erre: {{ui:camera.sketchFromOutline}}. A felülről látott közös körvonaluk új vázlat lesz, és ez testet készít belőle: {{ui:sketch.finishSketch}}. A tulajdonságaiban a(z) {{ui:prop.sketchSilhouette}} kihagyja a lyukakat, a(z) {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} pedig külső vonallá teszi. A színes részek változatlanok maradnak.
 
-Bővebben: [Importálás](chapter:files-and-saving#importalas)
+Bővebben: [Kitöltés és sziluett](chapter:sketches#kitoeltes-es-sziluett)
 
 ### Hogyan tehetek tömörré egy üreges importált modellt?
 
-A fallal és üres belsővel exportált modell két felületből áll: a külső és a belső héjból. Jelöld ki, és kattints a(z) {{ui:inspector.separateParts}} gombra (a jobb gombos menüben is megtalálod): a belső héj önálló testté válik. Jelöld ki és told ki: a külső héj tömör testként marad meg. Vágásra nincs szükség.
+A fallal és üres belsővel exportált modell két felületből áll: a külső és a belső héjból. Jelöld ki, és kattints a(z) {{ui:inspector.separateParts}} gombra (a jobb gombos menüben is megtalálod): a belső héj önálló testté válik. Jelöld ki és töröld ki: a külső héj tömör testként marad meg. Vágásra nincs szükség.
 
 Bővebben: [Részek szétválasztása](chapter:solids-and-holes#reszek-szetvalasztasa)
 
@@ -318,7 +318,7 @@ Bővebben: [Csoport átméretezése: a lyukak és kis részek megmaradnak](chapt
 
 ### Miért marad kerek a hengerem, ha az egyik oldalát húzom?
 
-A hengernek egyetlen átmérője van, ezért minden fogantyú egyszerre változtatja mindkét oldalt, akár be van kapcsolva a(z) {{ui:inspector.keepProportions}}, akár nem. Oválishoz jelöld ki a hengert, és a tulajdonságai között kattints a(z) {{ui:inspector.makeEllipse}} gombra: {{ui:shape.ellipse}} lesz belőle, ugyanaz a test, amelynek hosszát és szélességét ezután külön állítod be. Letöréssel, lekerekítéssel vagy fallal ellátott, illetve elforgatott vagy csoportosított henger így nem alakítható át; ezekhez eleve a(z) {{ui:shape.ellipse}} alakzatot használd.
+A hengernek egyetlen átmérője van, ezért minden fogantyú egyszerre változtatja mindkét oldalt, akár be van kapcsolva a(z) {{ui:inspector.keepProportions}}, akár nem. Oválishoz jelöld ki a hengert, és a tulajdonságai között kattints a(z) {{ui:inspector.makeEllipse}} gombra: {{ui:shape.ellipse}} lesz belőle, ugyanaz a test, amelynek hosszát és szélességét ezután külön állítod be. Letöréssel, lekerekítéssel vagy fallal ellátott, rátekert, szeletelt vagy csoportosított, illetve már hálóvá alakított henger így nem alakítható át; ezekhez eleve a(z) {{ui:shape.ellipse}} alakzatot használd.
 
 Bővebben: [Az alakzat beállításai](chapter:shapes#az-alakzat-beallitasai)
 
@@ -425,6 +425,12 @@ Bővebben: [Hengerre tekerés](chapter:shapes#hengerre-tekeres)
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?
 
 A nyomtatóhoz 3MF vagy STL. A 3MF minden testet névvel és színnel ellátott részként őriz meg; az STL egyetlen háló egyetlen színben. Az OBJ is viszi a színeket. A STEP más CAD-programoknak való: a pontos geometriát tartalmazza a lekerekítésekkel és letörésekkel együtt.
+
+Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
+
+### Miért tízszer nagyobb vagy kisebb az STL-em?
+
+Az STL fájlban nincs mértékegység, csak számok. A layerling milliméterben írja őket. Az a program, amely centiméternek olvassa, tízszer nagyobbnak mutatja a modellt. Importáláskor ott válaszd a millimétert, vagy exportálj 3MF-et, amely megadja az egységét. Ha a 3MF is túl nagy, ellenőrizd a mértékegységet a layerlingben: {{ui:scale.centimeters}} beállítással a {{ui:workspace.title}} alatt a 10 valójában 100 mm.
 
 Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 

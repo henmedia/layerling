@@ -221,6 +221,7 @@ export function TransformOverlay({
   };
   const finishTransform = (event: Parameters<typeof onFinishTransform>[0]) => {
     if (foreignPointer(event)) return;
+    if (event.type === "lostpointercapture") dragPointerRef.current = null;
     // A handle can be drawn anew under the pointer while it is dragged, so its hover is let go too.
     setLinkedFields("hover", []);
     setLinkedFields("drag", []);
@@ -305,6 +306,11 @@ export function TransformOverlay({
           onPointerMove={moveTransform}
           onPointerUp={(event) => !foreignPointer(event) && onFinishTransform(event)}
           onPointerCancel={(event) => !foreignPointer(event) && onFinishTransform(event)}
+          onLostPointerCapture={(event) => {
+            if (foreignPointer(event)) return;
+            dragPointerRef.current = null;
+            onFinishTransform(event);
+          }}
         >
           <g transform={`matrix(${plane.a} ${plane.b} ${plane.c} ${plane.d} ${plane.x} ${plane.y})`}>
             <circle className="rotation-protractor-outer" cx="0" cy="0" r="94" />
@@ -503,6 +509,7 @@ export function TransformOverlay({
           onPointerMove={moveTransform}
           onPointerUp={finishTransform}
           onPointerCancel={finishTransform}
+          onLostPointerCapture={finishTransform}
           onClick={(event) => {
             if (locked) {
               event.stopPropagation();
@@ -541,6 +548,7 @@ export function TransformOverlay({
           onPointerMove={moveTransform}
           onPointerUp={finishTransform}
           onPointerCancel={finishTransform}
+          onLostPointerCapture={finishTransform}
           onClick={(event) => {
             event.stopPropagation();
             if (!locked) {
@@ -586,6 +594,7 @@ export function TransformOverlay({
           onPointerMove={moveTransform}
           onPointerUp={finishTransform}
           onPointerCancel={finishTransform}
+          onLostPointerCapture={finishTransform}
           onClick={(event) => event.stopPropagation()}
         >
           <MoveArrowIcon />

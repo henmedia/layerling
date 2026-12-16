@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { JoinType, OcctKernel, type ShapeHandle } from "occt-wasm";
@@ -109,6 +109,24 @@ describe("hollowing a solid with the real OCCT kernel", () => {
     expectHollow(result, 40 * 20 * 30 - 36 * 18 * 26);
     kernel.release(result);
     kernel.release(solid);
+  });
+
+  // Discussion #2591: a letter with a counter. Open at both ends nothing joins the wall round the outline to the
+  // wall round the counter, so two pieces are the right answer, not a failure.
+  it("hollows a body with a hole, open at both ends, into two separate walls", () => {
+    const outer = yUp(kernel.makeBox(40, 30, 10));
+    const hole = kernel.translate(yUp(kernel.makeBox(20, 10, 14)), 10, -2, -10);
+    const cut = kernel.cut(outer, hole);
+    const [body] = kernel.getSubShapes(cut, "solid");
+    // Through the outline, not the kernel's thick solid, which ran for minutes and gave up on real lettering.
+    const thickSolid = vi.spyOn(kernel, "shell");
+    const result = shellSolid(kernel, body, 2, "top-bottom", "sharp");
+    expect(thickSolid).not.toHaveBeenCalled();
+    thickSolid.mockRestore();
+    expect(kernel.isValid(result)).toBe(true);
+    expect(kernel.getSubShapes(result, "solid")).toHaveLength(2);
+    // The outer wall of 40 x 30 and the wall round the 20 x 10 hole, both 2 mm thick and 10 mm high.
+    expect(kernel.getVolume(result)).toBeCloseTo((40 * 30 - 36 * 26 + 24 * 14 - 20 * 10) * 10, 3);
   });
 
   it("opens top and bottom into a frame", () => {

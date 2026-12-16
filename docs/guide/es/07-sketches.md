@@ -36,7 +36,7 @@ Haz clic en los dos extremos del arco.
 Haz clic en un tercer punto por el que pase el arco.
 => Hasta ese tercer clic, una vista previa sigue al puntero y el mensaje indica el radio.
 => Si colocas un extremo sobre un punto que ya existe, se une a él, así que un arco puede cerrar un contorno.
-[[Esc]] descarta los puntos marcados hasta ese momento y vuelve a {{ui:sketch.select}}.
+[[Esc]] descarta los puntos marcados hasta ese momento; un segundo [[Esc]] vuelve a {{ui:sketch.select}}.
 > Una vez dibujado, el arco es geometría normal hecha de puntos y curvas: muévelo, córtalo o bórralo como cualquier otra línea.
 :::
 
@@ -147,6 +147,7 @@ Haz clic en un tramo para añadir un punto.
 Con {{ui:sketch.select}}, un doble clic en una línea también añade un punto ahí.
 Haz clic en un punto para quitarlo.
 => layerling une sus dos vecinos para que el contorno siga cerrado.
+=> En un cruce, como donde una línea corta un círculo, se unen los tramos que continúan en la misma dirección: arco con arco, línea con línea, y el círculo sigue siendo redondo.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
@@ -160,7 +161,6 @@ Para quitar solo un trozo de un círculo, por ejemplo para una esquina redondead
 ::: Cerrar un hueco
 Arrastra un extremo abierto hasta el otro, por ejemplo después de borrar un lado de un hexágono.
 => Se engancha ahí y los dos se convierten en un solo punto, así que el contorno vuelve a quedar cerrado.
-=> En un cruce, como donde una línea corta un círculo, se unen los tramos que continúan en la misma dirección: arco con arco, línea con línea, y el círculo sigue siendo redondo.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
@@ -283,11 +283,11 @@ Con {{ui:inspector.editSketch}} puedes volver al boceto en cualquier momento par
 
 Un boceto con varios contornos da un solo cuerpo, y los contornos que se superponen se fusionan en él. Para que cada contorno vaya por su cuenta, selecciona el cuerpo y haz clic en {{ui:inspector.separateParts}}: cada contorno exterior pasa a ser un cuerpo independiente, con los orificios que tiene dentro, y conserva la altura, el color y la posición del cuerpo. Cada pieza tiene su propio boceto para editar, con las líneas de construcción, así que puedes subir o bajar las piezas una a una y después unirlas o restarlas. Los chaflanes y redondeos lo impiden: en ese caso se separa como malla.
 
-**Otro tipo de cuerpo a partir del mismo boceto:** el indicador de la parte de arriba del boceto dice en qué se va a convertir: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} o {{ui:sketch.modeBadgeSweep}}. Haz clic en él y elige otro, también mientras editas un cuerpo existente: un SVG importado, que llega extruido, se convierte en un jarrón o en un pomo si lo cambias a {{ui:sketch.modeBadgeRevolve}}. Un contorno que cruza el eje se desplaza a la izquierda hasta que su extremo derecho queda sobre el eje, así que la media sección de un SVG gira alrededor de su lado recto; [[Ctrl]]+[[Z]] deshace el desplazamiento. Al terminar, el cuerpo nuevo ocupa el lugar del anterior, con su nombre y su color, y con la base a la misma altura. Los chaflanes y redondeos se pierden, como en cualquier edición de un boceto.
+**Otro tipo de cuerpo a partir del mismo boceto:** el indicador de la parte de arriba del boceto dice en qué se va a convertir: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} o {{ui:sketch.modeBadgeSweep}}. Haz clic en él y elige otro, también mientras editas un cuerpo existente: un SVG importado, que llega extruido, se convierte en un jarrón o en un pomo si lo cambias a {{ui:sketch.modeBadgeRevolve}}. Un contorno que cruza el eje se desplaza a la izquierda hasta que su extremo derecho queda sobre el eje, así que la media sección de un SVG gira alrededor de su lado recto; [[Ctrl]]+[[Z]] deshace el desplazamiento. Al terminar, el cuerpo nuevo ocupa el lugar del anterior, con su nombre y su color, y con la base a la misma altura. Los chaflanes y redondeos se pierden.
 
 ### Revolución
 
-En una revolución, dibujas media sección **a la izquierda del eje** que aparece en el boceto. Al lado ves una vista previa en 3D de la revolución, que muestra al instante cómo será el cuerpo. Puedes girarla, desplazarla y acercarla con el ratón; el botoncito de su esquina superior derecha, o un doble clic sobre ella, recupera la vista inicial. El contorno tiene que estar cerrado; si no, construye la línea abierta como trazo (lo verás más abajo). Al final, haz clic en {{ui:sketch.finishRevolve}}. Los demás cuerpos del diseño se ven de frente, en la misma vista que el perfil, con el eje en el centro: dibuja el perfil al lado o encima de ellos. El cuerpo queda donde lo dibujaste, y la línea horizontal que pasa por el centro del boceto es el suelo: un perfil dibujado por encima de ella da un cuerpo que queda más alto, y su punto más bajo es la base del cuerpo.
+En una revolución, dibujas media sección **a la izquierda del eje** que aparece en el boceto. Al lado ves una vista previa en 3D de la revolución, que muestra al instante cómo será el cuerpo. Puedes girarla, desplazarla y acercarla con el ratón; el botoncito de su esquina superior derecha, o un doble clic sobre ella, recupera la vista inicial. El contorno tiene que estar cerrado; si no, construye la línea abierta como trazo (lo verás más abajo). Al final, haz clic en {{ui:sketch.finishRevolve}}. Los demás cuerpos del diseño se ven de frente, en la misma vista que el perfil, con el eje en el centro: dibuja el perfil al lado o encima de ellos. El cuerpo queda donde lo dibujaste, y la línea horizontal que pasa por el centro del boceto es el suelo: un perfil dibujado por encima de ella da un cuerpo que queda más alto, y su punto más bajo es la base del cuerpo. Para un radio mayor, aleja el perfil del eje, más allá del borde de la placa si hace falta: la placa crece con el boceto, su cuadrícula la sigue al soltar y el botón menos aleja la vista hasta que cabe todo.
 
 Un cuerpo de revolución es un cuerpo exacto, igual que uno extruido: admite chaflanes y redondeos, y puedes vaciarlo para hacer un vaso o un jarrón. Un cuerpo de revolución hecho con una versión antigua de layerling es una malla; abre {{ui:inspector.editSketch}} y vuelve a terminarlo para que sea exacto. Un perfil que cruza el eje no se puede construir de forma exacta y se convierte en una malla, como antes. Si escalas un cuerpo de revolución en el editor 3D, en redondo o en altura, su boceto toma el nuevo tamaño: el perfil se escala a lo ancho del eje y en altura desde su pie, así el cuerpo conserva el tamaño que le diste cuando vuelves a editar el boceto. Un escalado que el perfil no puede seguir, uno ovalado por ejemplo, deja el cuerpo como está, y un aviso lo indica.
 
@@ -328,7 +328,7 @@ También puedes fijar el trazo sin abrir el boceto: en las propiedades de un cue
 
 {{ui:prop.sketchSilhouette}} deja fuera todos los contornos que quedan dentro de otro: los orificios y lo que haya dentro de ellos. Solo queda el contorno exterior. Junto con {{ui:prop.sketchFill.outside}} sirve para hacer un cortador de galletas: importa un SVG dos veces, una con la silueta como superficie para la base y otra con la silueta y entre 1 y 2 mm de trazo exterior para la pared. Esta opción también está en la ventana {{ui:sketch.stroke}} del modo de boceto.
 
-Los redondeos y chaflanes de las aristas se pierden cuando el cuerpo se vuelve a construir, igual que al editar el boceto. {{ui:inspector.taper}} y {{ui:inspector.twist}} se mantienen; un estrechamiento crece o se reduce con el contorno.
+Los redondeos y chaflanes de las aristas se pierden cuando el cuerpo se vuelve a construir. {{ui:inspector.taper}} y {{ui:inspector.twist}} se mantienen; un estrechamiento crece o se reduce con el contorno.
 
 ## Paredes inclinadas, para sellos
 

@@ -5,7 +5,7 @@ summary: Video yang dihasilkan oleh orang lain tentang layerling.
 
 ## Dihasilkan oleh orang lain
 
-Video ini bukan daripada projek ini. Pautan akan membuka YouTube dalam tab baharu; tiada apa-apa yang dimuatkan dari sana sehingga anda mengkliknya.
+Video ini bukan daripada projek ini. Pautan akan membuka YouTube; tiada apa-apa yang dimuatkan dari sana sehingga anda mengkliknya.
 
 - [Layerling Tutorials](https://www.youtube.com/playlist?list=PLZ-ZWS0D1JIk) – HL ModTech (Bahasa Inggeris). Senarai main oleh pengguna Tinkercad, setakat ini memaparkan pengenalan kepada layerling selama kira-kira 23 minit (CAD berasaskan pelayar percuma yang memperluas Tinkercad), penerokaan lebih mendalam tentang ciri-cirinya serta kemas kini ringkas mengenai bebenang bercetak.
 - [Layerling – Playlist](https://www.youtube.com/playlist?list=PLCsBmX2kOGWs) – Making Layers (Bahasa Inggeris). Siri video tentang layerling, setakat ini dengan "Tinkercad alternative / upgrade? Introducing Layerling!", gambaran keseluruhan untuk pengguna yang datang daripada Tinkercad, dan "Layerling Sketch Tools!" mengenai alat lakaran.

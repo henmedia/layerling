@@ -1,3 +1,4 @@
+import { flaredHalfExtents } from "@/lib/flaredShapeGeometry";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import type { WorkplaneShape } from "@/types/layerling";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
@@ -21,6 +22,7 @@ import { expandBundles, exportBundleScopeOf, groupOpensAsDrawn, restoreGroupedCh
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
+import { shapeFlare } from "@/lib/shapeFlare";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { exactMeshFreeformShare, exactSolidFromMesh } from "@/lib/cadMeshExact";
@@ -188,7 +190,9 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   const roundedLegacyBox = shape.kind === "box" && (shape.radius ?? 0) > 0;
   // A slice of a cylinder goes out as its outline pushed up.
   const sliced = shapeCylinderSlice(shape) !== undefined;
-  if (EXACT_KINDS.has(shape.kind) && !oval && !drilled && !relieved && !roundedLegacyBox && !sliced) return "primitive";
+  // A flared shape (shapeFlare.ts) goes out as its outline pushed up with the flare run out from its walls.
+  const flared = shapeFlare(shape) !== null;
+  if (EXACT_KINDS.has(shape.kind) && !oval && !drilled && !relieved && !roundedLegacyBox && !sliced && !flared) return "primitive";
   if (exactTorusPart(shape) || exactBoxFramePart(shape)) return "primitive";
   if (shape.cadBrep) return "baked";
   if (hasExactProfile(shape)) return "profile";
@@ -633,10 +637,12 @@ export type Aabb = { min: [number, number, number]; max: [number, number, number
 //
 // A drill point (Discussion #621) reaches past the frame by its tip: the box grows by it at the bottom (at the top
 // when the hole is mirrored upside down), and a turned one round a body with a tip at both ends, which holds it however
-// it is turned.
+// it is turned. A flare at the foot or top (shapeFlare.ts) widens it by the flare all round.
 export function worldAabb(shape: WorkplaneShape): Aabb {
-  const w = shapeWidth(shape);
-  const d = shapeDepth(shape);
+  // A flare (shapeFlare.ts) reaches out from the walls, further than its size at a sharp mitred tip.
+  const flared = flaredHalfExtents(shape);
+  const w = flared ? 2 * flared.x : shapeWidth(shape);
+  const d = flared ? 2 * flared.z : shapeDepth(shape);
   const h = shape.height;
   const tip = shapeDrillPointLength(shape);
   const cx = shape.x;

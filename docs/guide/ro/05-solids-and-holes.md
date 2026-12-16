@@ -36,6 +36,10 @@ La plasele mari, cum ar fi un STL importat cu sute de mii de triunghiuri, tăier
 
 Poți trata un grup ca pe o formă: îl muți, îl rotești, îl colorezi, îl grupezi din nou. {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) îl desface și piesele individuale revin. Când în grup sunt alte grupuri, {{ui:contextMenu.ungroupAll}} din meniul clic dreapta sau din căutarea de comenzi ([[Ctrl]]+[[K]]) le desface pe toate dintr-o dată; pachetele și grupurile blocate dinăuntru rămân întregi.
 
+### O bază racordată care rămâne la formă
+
+Când un știft stă pe o placă, instrumentul pentru muchii poate rotunji muchia dintre ele după grupare, dar acea rotunjire aparține grupului și dispare când desfaci grupul. Dă în schimb știftului însuși o {{ui:prop.flareBottom}}: baza lui se lărgește atunci într-un arc concav în fața pe care stă și rămâne la știft când grupezi, desfaci grupul, copiezi sau redimensionezi. {{ui:prop.flareTop}} face același lucru sus; la o gaură al cărei capăt este la nivel cu o față, rotunjește marginea găurii. Cu {{ui:prop.flareStyle}} ambele devin o teșitură de 45°. O acceptă cutia, cilindrul, elipsa, poligonul, capsula și o cutie rotunjită cu partea de sus și de jos plate. Mărimea formei rămâne cea a corpului; racordarea iese în afara lui. Ambele setări apar după ce activezi {{ui:prop.flare}}.
+
 ### Transformarea unui grup în gaură
 
 Un grup întreg poate fi, de asemenea, corp sau gaură. Se aplică o regulă simplă:

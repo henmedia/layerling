@@ -10,7 +10,7 @@ layerling teče v brskalniku tablice in kot aplikacija z domačega zaslona. Prst
 | Želite | Na tablici |
 | --- | --- |
 | Izbrati telo | Tapniti nanj. |
-| Izbrati več teles | Pol sekunde držite prst pri miru, izberite {{ui:contextMenu.selectMultiple}}, nato tapnite telo za telesom. Tap na izbrano telo ga spet odstrani iz izbora. |
+| Izbrati več teles | Tapnite telo: spodaj levo se pokaže okrogel gumb. Tapnite ga in vsako naslednje telo, ki ga tapnete, se pridruži izboru; tap na izbrano telo ga spet odstrani. Tap na prazen prostor ne spremeni ničesar; drugi tap na gumb izbor konča in ga počisti. Ali pa pol sekunde držite prst pri miru, izberite {{ui:contextMenu.selectMultiple}}, nato tapnite telo za telesom. |
 | Izbrati vsa telesa | Pol sekunde držite prst pri miru na praznem mestu, izberite {{ui:contextMenu.selectAll}}. |
 | Odpreti meni desnega klika | Pol sekunde držite prst pri miru na telesu ali na praznem mestu. |
 | Premakniti telo | Ga povleči. |
@@ -45,7 +45,7 @@ V načinu skice {{ui:sketch.freehand}} riše s pisalom ali prstom kot na papir; 
 ## Na iPadu ali iPhonu
 
 - **Namestite jo kot aplikacijo.** V Safariju tapnite ikono za deljenje in izberite „Dodaj na začetni zaslon“. Aplikacija se odpre v lastnem oknu brez naslovne vrstice in deluje tudi brez povezave, glejte [Brez povezave in namestitev](chapter:offline-in-namestitev).
-- **Vaši načrti so v brskalniku.** Računa ni in nič se ne nalaga. Safari ima lastno pravilo proti sledenju: izbriše, kar je spletno mesto shranilo, če ga sedem dni niste obiskali v Safariju. Spletna aplikacija na začetnem zaslonu je iz tega pravila izvzeta, kot ga opisuje WebKit. To je še en razlog, da uporabljate aplikacijo z začetnega zaslona in varnostno shranite pomembno delo: {{ui:dashboard.backupAll}} na začetni strani zapakira vse načrte v eno datoteko.
+- **Vaši načrti so v brskalniku** (razen če layerling gostite sami in nastavite strežniško mapo). Računa ni in nič se ne nalaga. Safari ima lastno pravilo proti sledenju: izbriše, kar je spletno mesto shranilo, če ga sedem dni niste obiskali v Safariju. Spletna aplikacija na začetnem zaslonu je iz tega pravila izvzeta, kot ga opisuje WebKit. To je še en razlog, da uporabljate aplikacijo z začetnega zaslona in varnostno shranite pomembno delo: {{ui:dashboard.backupAll}} na začetni strani zapakira vse načrte v eno datoteko.
 - **Datoteke.** Safari pusti strani pisati v datoteko samo prek prenosa, zato {{ui:editor.export}} da datoteko med prenose aplikacije Datoteke, [[Ctrl]]+[[S]] na tipkovnici pa jo prenese še enkrat; glejte [Datoteke in shranjevanje](chapter:datoteke-in-shranjevanje).
 - **Varnostne kopije.** {{ui:dashboard.backupAll}} preda datoteko ZIP meniju za deljenje; »Shrani v Datoteke« jo shrani v mapo po vaši izbiri.
 - **Tipkovnica ni potrebna.** Vsako orodje ima gumb na traku, številsko polje pa odpre zaslonsko tipkovnico. Tipkovnica ob iPadu doda [bližnjice](chapter:bliznjice). Polje z vrednostjo ob telesu odpre svoje številsko polje šele z drugim dotikom: prvi ga samo označi, tako da prst, ki nanj pomotoma pade, ne prikliče tipkovnice.

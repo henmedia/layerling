@@ -36,6 +36,10 @@ Con mallas grandes, como un STL importado con cientos de miles de triángulos, e
 
 Un grupo se maneja como cualquier forma: puedes moverlo, girarlo, darle color o volver a agruparlo. {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Mayús]]+[[G]]) lo deshace y vuelves a tener las piezas sueltas. Si dentro hay más grupos, {{ui:contextMenu.ungroupAll}} en el menú del clic derecho o en la búsqueda de comandos ([[Ctrl]]+[[K]]) los deshace todos en un paso; los conjuntos y los grupos bloqueados quedan enteros.
 
+### Un pie redondeado que se queda con la forma
+
+Cuando un tetón se apoya en una placa, la herramienta de aristas puede redondear la arista entre ambos una vez agrupados, pero ese redondeo pertenece al grupo y desaparece al desagrupar. Dale en su lugar al propio tetón un {{ui:prop.flareBottom}}: su pie se abre entonces en una curva cóncava hacia la cara en la que se apoya, y se queda con el tetón al agrupar, desagrupar, copiar o cambiar el tamaño. {{ui:prop.flareTop}} hace lo mismo arriba; en un agujero cuya parte superior está a ras de una cara, redondea el borde del agujero. Con {{ui:prop.flareStyle}} ambos pasan a ser un chaflán de 45°. Lo admiten la caja, el cilindro, la elipse, el polígono, la cápsula y una caja redondeada con tapa y base planas. El tamaño de la forma sigue siendo el de su cuerpo; el redondeo sobresale de él. Ambos ajustes aparecen al activar {{ui:prop.flare}}.
+
 ### Convertir un grupo en orificio
 
 Un grupo entero también puede ser un sólido o un orificio. Para eso hay una regla sencilla:
@@ -92,7 +96,7 @@ Para cortar el contorno de un cuerpo en línea recta a través de otro, seleccio
 
 ## Editar un grupo
 
-Si un taladro te ha quedado demasiado pequeño, no hace falta deshacer el grupo y volver a construirlo. Selecciona el grupo y haz clic en {{ui:group.edit}} en sus ajustes o en el icono de carpeta de la lista de objetos, o pulsa [[E]]. Un doble clic sobre el grupo hace lo mismo, como en Tinkercad, también en un conjunto; si no te gusta, desactiva {{ui:workspace.doubleClickOpensGroup}} en los ajustes. Por cierto, una pieza solo empieza a moverse cuando el puntero se ha arrastrado unos cuantos píxeles, así que un clic o un doble clic con el pulso tembloroso no la desplaza. Ahora las piezas están sueltas y las cambias con cualquier herramienta: agrandar un orificio, mover un cuerpo, añadir un orificio.
+Si un taladro te ha quedado demasiado pequeño, no hace falta deshacer el grupo y volver a construirlo. Selecciona el grupo y haz clic en {{ui:group.edit}} en sus ajustes o en el icono de carpeta de la lista de objetos, o pulsa [[E]]. En la lista de objetos también puedes abrir el grupo con su flecha y hacer clic en una de sus piezas: el grupo se abre con esa pieza seleccionada. Un doble clic sobre el grupo hace lo mismo, como en Tinkercad, también en un conjunto; si no te gusta, desactiva {{ui:workspace.doubleClickOpensGroup}} en los ajustes. Por cierto, una pieza solo empieza a moverse cuando el puntero se ha arrastrado unos cuantos píxeles, así que un clic o un doble clic con el pulso tembloroso no la desplaza. Ahora las piezas están sueltas y las cambias con cualquier herramienta: agrandar un orificio, mover un cuerpo, añadir un orificio.
 
 ![El grupo en edición: abajo está la barra con Cancelar y Listo, y la lista de objetos muestra las piezas.](shot:open-group)
 

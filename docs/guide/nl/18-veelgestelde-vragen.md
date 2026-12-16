@@ -96,7 +96,7 @@ Meer: [Installeren als app](chapter:offline-en-installeren#installeren-als-app) 
 
 ### Werkt layerling zonder internet?
 
-Ja, na het eerste bezoek start het zonder netwerk, het best als geïnstalleerde app. Eén ding wordt pas geladen als het voor het eerst nodig is: de CAD-kernel voor de eerste STEP-export, ongeveer 22 MB.
+Ja, na het eerste bezoek start het zonder netwerk, het best als geïnstalleerde app – zodra de offline kopie op de achtergrond is opgeslagen, staat ook de CAD-kernel op je computer. Alleen de Japanse en Chinese tekensets en de afbeeldingen van de handleiding worden pas bij gebruik opgehaald.
 
 Meer: [Installeren als app](chapter:offline-en-installeren#installeren-als-app)
 
@@ -258,7 +258,7 @@ Meer: [De print controleren](chapter:printen#de-print-controleren)
 
 ### Hoe importeer ik een SVG op de juiste manier?
 
-Een SVG komt binnen als schetslichaam van 4 mm hoog, en de punten ervan kun je in de schetsmodus wijzigen. Typ vóór het importeren de breedte in millimeters in het importvenster; zonder getal houdt het zijn eigen grootte. Omtrekken die zichzelf kruisen, kunnen geen massief lichaam worden; ze worden weggelaten en geteld: voeg overlappende stukken in het tekenprogramma samen, sluit de omtrekken en importeer opnieuw. Vormen de omtrekken geen exact lichaam, dan komt de SVG binnen als mesh, en de editor meldt dat: een mesh heeft geen vulinstellingen en geen {{ui:nameTag.makeLayers}}.
+Een SVG komt binnen als schetslichaam van 4 mm hoog, en de punten ervan kun je in de schetsmodus wijzigen. Typ vóór het importeren de breedte in millimeters in het importvenster; zonder getal houdt het zijn eigen grootte. Omtrekken die zichzelf kruisen, kunnen geen massief lichaam worden; ze worden weggelaten en geteld: voeg overlappende stukken in het tekenprogramma samen, sluit de omtrekken en importeer opnieuw. Vormen de omtrekken geen exact lichaam, dan komt de SVG binnen als mesh, en de editor meldt dat: een mesh heeft geen vulinstellingen en geen {{ui:nameTag.makeLayers}}. Zet tekst eerst in het tekenprogramma om in paden: letters die tekst zijn gebleven, worden niet gelezen.
 
 Meer: [Importeren](chapter:bestanden-en-opslaan#importeren)
 
@@ -318,7 +318,7 @@ Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](ch
 
 ### Waarom blijft mijn cilinder rond als ik aan één kant trek?
 
-Een cilinder heeft één diameter, dus elke greep verandert beide zijden tegelijk, of {{ui:inspector.keepProportions}} nu aan staat of niet. Voor een ovaal selecteer je de cilinder en klik je in de eigenschappen op {{ui:inspector.makeEllipse}}: hij wordt een {{ui:shape.ellipse}}, hetzelfde lichaam, waarvan je lengte en breedte daarna los instelt. Een cilinder met een afschuining, afronding of wand, of een gedraaide of gegroepeerde, kan zo niet worden omgezet; neem daarvoor meteen de {{ui:shape.ellipse}}.
+Een cilinder heeft één diameter, dus elke greep verandert beide zijden tegelijk, of {{ui:inspector.keepProportions}} nu aan staat of niet. Voor een ovaal selecteer je de cilinder en klik je in de eigenschappen op {{ui:inspector.makeEllipse}}: hij wordt een {{ui:shape.ellipse}}, hetzelfde lichaam, waarvan je lengte en breedte daarna los instelt. Een cilinder met een afschuining, afronding of wand, een omwikkelde, teruggesneden of gegroepeerde, of een die al een mesh is geworden, kan zo niet worden omgezet; neem daarvoor meteen de {{ui:shape.ellipse}}.
 
 Meer: [De instellingen van de vorm](chapter:vormen#de-instellingen-van-de-vorm)
 
@@ -425,6 +425,12 @@ Meer: [Om een cilinder wikkelen](chapter:vormen#om-een-cilinder-wikkelen)
 ### STL, 3MF, OBJ of STEP: welke kies ik?
 
 Voor de printer 3MF of STL. 3MF bewaart elk lichaam als onderdeel met naam en kleur; STL is één mesh in één kleur. OBJ bevat ook kleuren. STEP is voor andere CAD-programma's: het bevat de exacte geometrie met afrondingen en afschuiningen.
+
+Meer: [Exporteren](chapter:bestanden-en-opslaan#exporteren)
+
+### Waarom is mijn STL tien keer te groot of te klein?
+
+Een STL-bestand kent geen eenheid, alleen getallen. layerling schrijft ze in millimeters. Een programma dat ze als centimeters leest, toont het model tien keer te groot. Kies daar bij het importeren millimeters, of exporteer 3MF, dat zijn eenheid vermeldt. Is de 3MF ook te groot, controleer dan de eenheid in layerling: met {{ui:scale.centimeters}} bij {{ui:workspace.title}} betekent 10 dus 100 mm.
 
 Meer: [Exporteren](chapter:bestanden-en-opslaan#exporteren)
 

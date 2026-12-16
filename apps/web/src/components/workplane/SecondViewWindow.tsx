@@ -21,7 +21,7 @@ import {
 } from "@/components/workplane/cameraRig";
 import { saveViewInSlot, showViewInSlot } from "@/components/workplane/cameraViews";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
-import { viewPixelRatioFor } from "@/components/workplane/viewportScene";
+import { disposeOrbitControls, viewPixelRatioFor } from "@/components/workplane/viewportScene";
 import { SecondViewCameraBar } from "@/components/workplane/SecondViewCameraBar";
 import { ViewCube } from "@/components/workplane/ViewCube";
 import { RENDER_LAYER_HELPERS, type ThreeState } from "@/components/workplane/ViewportOverlays";
@@ -414,7 +414,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       resizeObserver.disconnect();
       popup.removeEventListener("resize", resize);
       popup.removeEventListener("keydown", handleKeyDown);
-      controls.dispose();
+      disposeOrbitControls(controls);
       disposeCutPreviewResources(renderer);
       renderer.dispose();
       // Browsers keep only a handful of WebGL contexts: this one is given up at once, not when the canvas is collected.

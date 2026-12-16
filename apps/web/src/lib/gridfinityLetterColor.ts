@@ -46,13 +46,14 @@ export function gridfinityBuiltLabelColor(shape: WorkplaneShape) {
 
 /**
  * A bin's letters where they stand in its box. They are laid out on the bin planned on the grid, which is the box's
- * middle but for a solid overhang or one with the lip kept on the grid: that bin is moved to its place in the box,
- * letters and all, so the letters' colour moves with it. The body itself is built from the letters as they are.
+ * middle but for a solid overhang, one with the lip kept on the grid, or a wall label's wedge (Discussion #2509): that
+ * bin is moved to its place in the box, letters and all, so the letters' colour moves with it. The body itself is built
+ * from the letters as they are.
  */
 export function gridfinityLettersInBox(shape: GridfinityShapeFields, letters: GridfinityLabelLetters): GridfinityLabelLetters {
-  const overhang = gridfinityPlan(shape).overhang;
-  if (overhang?.mode !== "ring" || (overhang.offset.x === 0 && overhang.offset.z === 0)) return letters;
-  const { x, z } = overhang.offset;
+  const { overhang, offset } = gridfinityPlan(shape);
+  const [x, z] = [(overhang?.offset.x ?? 0) + offset.x, (overhang?.offset.z ?? 0) + offset.z];
+  if (x === 0 && z === 0) return letters;
   return letters.map(({ top, glyphs }) => ({ top, glyphs: glyphs.map((rings) => rings.map((ring) => ring.map(([px, pz]): [number, number] => [px + x, pz + z]))) }));
 }
 

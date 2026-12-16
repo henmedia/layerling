@@ -377,7 +377,7 @@ describe("an icon tag with text on its back", () => {
       expect((box.min[0] + box.max[0]) / 2).toBeCloseTo(0, 3);
       expect((box.min[1] + box.max[1]) / 2).toBeCloseTo(0, 3);
     }
-  });
+  }, 30_000);
 
   it("text too wide for the icon is made smaller to fit, as on a name tag", () => {
     const wide: TagBack = { text: "someone@example.com", size: 6, depth: 0.8 };

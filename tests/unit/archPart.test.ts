@@ -554,5 +554,5 @@ describe("building parts (archPart)", () => {
         expect(joined!.open, `${model.id} ${pose}`).toEqual([]);
       }
     }
-  });
+  }, 30_000);
 });

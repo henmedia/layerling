@@ -52,13 +52,15 @@ Kako strmo zmore tvoj tiskalnik, nastaviš v nastavitvah pod {{ui:workspace.appe
 
 Del, ki ga tiskaš poševno na robu, na primer pod 45°, pogosto ne potrebuje podpor: njegove ploskve so dovolj strme. Stoji pa na tankem robu in se lahko prevrne. {{ui:supportRib.title}} ga drži: pod njegovo spodnjo ploskvijo z majhno režo stoji tanko rebro na ovalni nogi, drobni mostički pa del pridržijo. Del najprej obrni na rob in naj stoji na podlagi.
 
+![Plošča, ki se tiska poševno pod 45°, podprta s podpornim rebrom pod njeno spodnjo ploskvijo.](shot:support-rib)
+
 1. Izberi del in klikni {{ui:supportRib.title}} v skupini {{ui:editor.section.splitShape}} na traku, desno klikni del ali ga poišči s [[Ctrl]]+[[K]].
 2. Klikni spodnjo ploskev tam, kjer naj stoji rebro. Ploskev mora gledati navzdol, biti nagnjena med 15° in 75° in segati do podlage; rebro gre od tvojega klika naravnost navzdol po ploskvi. Če je spodnji rob dela zaobljen ali posnet, sme ploskev končati do 3 mm nad podlago: klikni ravno ploskev nad zaobljenjem.
 3. Nastavi {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} in {{ui:supportRib.firstLayer}} kot v svojem rezalniku. Rebro je debelo dve progi šobe, reža do dela pol proge; vsak mostiček je širok eno progo in visok natanko eno plast ter leži na plasti tiska, da ga rezalnik natisne kot eno tanko progo, ki se čisto odlomi. {{ui:supportRib.height}} pove, kako visoko rebro seže po ploskvi (na začetku do polovice), {{ui:supportRib.bridgeSpacing}} pa, kako narazen so mostički, v celih plasteh.
 4. Pod {{ui:supportRib.more}} lahko ročno nastaviš debelino, režo, širino mostičkov in debelino noge (do takrat sledijo šobi in plastem), pa tudi širino noge in zaobljenji pri nogi in zgoraj. Če je {{ui:supportRib.bridgeGap}} večja od 0, mostički ne segajo več v del, ampak se končajo toliko pred njim, merjeno v plasti: rezalnik tedaj vsakega natisne kot svojo pot, ki drži del s stisnjeno črto in se loči brez sledi (pol črte, 0,2 mm pri šobi 0,4 mm, je dober začetek). Ob tem povečaj {{ui:supportRib.gap}}, da mostički še vedno premostijo del nje.
 5. {{ui:supportRib.apply}} doda rebro. Z {{ui:supportRib.bundle}} (na začetku vklopljeno) sta rebro in del v svežnju: premikata se skupaj in gresta v rezalnik kot dve telesi drug ob drugem, pri tisku povezani z mostički.
 
-Rebro je mrežno telo: če ga želiš spremeniti, ga izbriši in ustvari znova. Vsak klik ustvari eno rebro; za več klikni {{ui:supportRib.repick}} ali ga ponovi z {{ui:editor.tool.array}}. Rebro nikjer ne sme teči v del, del pa mora stati na podlagi - sicer okno pove, zakaj ne gre. Nastavitve si ta brskalnik zapomni za naslednje rebro.
+Rebro je mrežno telo: če ga želiš spremeniti, ga izbriši in ustvari znova. Vsaka uporaba ustvari eno rebro; če želiš pred ustvarjanjem izbrati drugo ploskev, klikni {{ui:supportRib.repick}}, za več reber pa znova odpri orodje ali rebro ponovi z {{ui:editor.tool.array}}. Rebro nikjer ne sme teči v del, del pa mora stati na podlagi - sicer okno pove, zakaj ne gre. Nastavitve si ta brskalnik zapomni za naslednje rebro.
 
 {{ui:clearance.title}} in {{ui:printCheck.title}} poznata rebro: da njegovi mostički segajo v del ter da sta rebro in mostički tanka in ležita eno plast visoko čez režo, je namenoma in se ne sporoča. Rebro, narejeno v layerling 1.148.0, te oznake še nima; naredi ga znova in preverjanji ga izpustita.
 
@@ -107,6 +109,8 @@ Papir ne pokaže odstopanj vašega 3D-tiskalnika: plastika se malo skrči, luknj
 ### Analiza tiska in pogled plasti
 
 {{ui:editor.tool.layerCheck}} ob {{ui:editor.tool.printCheck}} gre korak dlje: izbrane predmete (ali vse vidne) razreže na plasti, ki jih nanaša tvoj tiskalnik, in vsako plast primerja s plastjo pod njo, vse naenkrat. Plasti ti ni treba listati, da bi našel težavo: okno našteje svoje **ugotovitve**, najprej težave (rdeče), nato namige (rumene), od spodaj navzgor. Vsaka vrstica pove, kje in kako hudo, na primer »Plasti 83–97 (16,6–19,4 mm): Previs 62°, 1,4 cm²«, in kaj pomaga. Zaporedne plasti z isto težavo na istem mestu dajo eno ugotovitev.
+
+![Analiza tiska krogle.](shot:layer-view)
 
 Preden pogleda plasti, preveri celoto: del, ki sega v tiskalno podlago ({{ui:finding.kind.inBed}}; plasti pod delovno ravnino se ne štejejo), del, ki lebdi nad njo, mrežo, ki ni zaprta, del, večji od tiskalnika, izbranega v nastavitvah. Nato plast za plastjo: {{ui:finding.kind.unsupported}} (mesto, ki se začne brez česar koli pod sabo, na primer kraka črke T), {{ui:finding.kind.overhang}} (namig od 45°, težava od 60° od navpičnice), {{ui:finding.kind.bridge}} (namig od razpona 10 mm), {{ui:finding.kind.thinWall}} (pod dvema linijama šobe), {{ui:finding.kind.smallIsland}} (ločeno mesto pod 2 mm², ki se nadaljuje 2 mm ali več) in {{ui:finding.kind.adhesion}}. Na vrhu izberi {{ui:layerCheck.layerHeight}} in {{ui:layerCheck.nozzle}}; meje so pod {{ui:layerCheck.advanced}}. Mesta pod 0,05 mm², na primer konica ali zadnja plast, se ne ocenjujejo. Preverjanje teče v ozadju z vrstico napredka; {{ui:layerCheck.stop}} ga takoj ustavi.
 

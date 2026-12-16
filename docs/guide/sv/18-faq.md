@@ -96,7 +96,7 @@ Mer: [Installera som app](chapter:offline-and-install#installera-som-app) och [K
 
 ### Fungerar layerling utan internet?
 
-Ja, efter det första besöket startar det utan nätverk, helst installerat som app. En sak laddas först när den behövs för första gången: CAD-kärnan för den första STEP-exporten, cirka 22 MB.
+Ja, efter det första besöket startar det utan nätverk, helst installerat som app – när offlinekopian väl har sparats i bakgrunden finns även CAD-kärnan lagrad på datorn. Bara de japanska och kinesiska teckenuppsättningarna och bilderna i handboken hämtas vid behov.
 
 Mer: [Installera som app](chapter:offline-and-install#installera-som-app)
 
@@ -258,7 +258,7 @@ Mer: [Kontrollera utskriften](chapter:printing#kontrollera-utskriften)
 
 ### Hur importerar jag en SVG på rätt sätt?
 
-En SVG kommer in som en skisskropp, 4 mm hög, och dess punkter kan ändras i skissläget. Skriv in bredden i millimeter i importfönstret före importen; utan ett tal behåller den sin egen storlek. Konturer som korsar sig själva kan inte bli en solid; de utelämnas och räknas: slå ihop överlappande delar och slut konturerna i ritprogrammet, och importera sedan igen. Går konturerna inte att bygga till en exakt kropp kommer SVG-filen in som ett nät, och redigeraren säger det: ett nät har inga fyllningsinställningar och inget {{ui:nameTag.makeLayers}}.
+En SVG kommer in som en skisskropp, 4 mm hög, och dess punkter kan ändras i skissläget. Skriv in bredden i millimeter i importfönstret före importen; utan ett tal behåller den sin egen storlek. Konturer som korsar sig själva kan inte bli en solid; de utelämnas och räknas: slå ihop överlappande delar och slut konturerna i ritprogrammet, och importera sedan igen. Går konturerna inte att bygga till en exakt kropp kommer SVG-filen in som ett nät, och redigeraren säger det: ett nät har inga fyllningsinställningar och inget {{ui:nameTag.makeLayers}}. Gör om text till banor i ritprogrammet först: bokstäver som fortfarande är text läses inte in.
 
 Mer: [Importera](chapter:files-and-saving#importera)
 
@@ -318,7 +318,7 @@ Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-
 
 ### Varför förblir min cylinder rund när jag drar i en sida?
 
-En cylinder har bara en diameter, så varje handtag ändrar båda sidorna samtidigt, oavsett om {{ui:inspector.keepProportions}} är på eller av. För en oval markerar du cylindern och klickar på {{ui:inspector.makeEllipse}} i dess egenskaper: den blir en {{ui:shape.ellipse}}, samma kropp, vars längd och bredd du sedan ställer in var för sig. En cylinder med fas, avrundning eller vägg, eller en vriden eller grupperad, kan inte ändras så; ta {{ui:shape.ellipse}} från början för dem.
+En cylinder har bara en diameter, så varje handtag ändrar båda sidorna samtidigt, oavsett om {{ui:inspector.keepProportions}} är på eller av. För en oval markerar du cylindern och klickar på {{ui:inspector.makeEllipse}} i dess egenskaper: den blir en {{ui:shape.ellipse}}, samma kropp, vars längd och bredd du sedan ställer in var för sig. En cylinder med fas, avrundning eller vägg, en som är lindad, skuren till en bit eller grupperad, eller en som redan gjorts om till ett nät, kan inte ändras så; ta {{ui:shape.ellipse}} från början för dem.
 
 Mer: [Formens inställningar](chapter:shapes#formens-instaellningar)
 
@@ -425,6 +425,12 @@ Mer: [Svepa runt en cylinder](chapter:shapes#svepa-runt-en-cylinder)
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?
 
 Till skrivaren 3MF eller STL. 3MF behåller varje kropp som en del med namn och färg; STL är en enda mesh i en färg. OBJ har också med färger. STEP är för andra CAD-program: den innehåller den exakta geometrin med avrundningar och fasningar.
+
+Mer: [Exportera](chapter:files-and-saving#exportera)
+
+### Varför är min STL tio gånger för stor eller för liten?
+
+En STL-fil har ingen enhet, bara tal. layerling skriver dem i millimeter. Ett program som läser dem som centimeter visar modellen tio gånger för stor. Välj millimeter när du importerar filen där, eller exportera 3MF, som anger sin enhet. Är 3MF-filen också för stor, kontrollera enheten i layerling: med {{ui:scale.centimeters}} under {{ui:workspace.title}} betyder 10 alltså 100 mm.
 
 Mer: [Exportera](chapter:files-and-saving#exportera)
 

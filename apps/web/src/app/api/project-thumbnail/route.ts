@@ -106,6 +106,7 @@ export async function GET(request: Request) {
       headers: {
         "Cache-Control": "no-store",
         "Content-Type": "image/png",
+        "X-Content-Type-Options": "nosniff",
       },
     });
   } catch {

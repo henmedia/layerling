@@ -129,8 +129,8 @@ async function registerStoredFonts(onlyMissing: boolean) {
 
 /** Keeps a font in this browser and makes it usable at once. */
 export async function storeCustomFont(typeface: CustomTypeface) {
-  registerCustomFont(typeface, true);
   await withStore("readwrite", (store) => store.put({ id: typeface.id, name: typeface.name, addedAt: Date.now(), data: typeface.data } satisfies StoredFont));
+  registerCustomFont(typeface, true);
   announceChange();
 }
 

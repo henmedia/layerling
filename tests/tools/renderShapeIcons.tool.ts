@@ -11,6 +11,7 @@ import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createHeadGeometry } from "@/lib/headShape";
+import { createTrapezohedronGeometry, trapezohedronDefaultDimensions } from "@/lib/trapezohedronShape";
 import { createBooleanHollowCylinderGeometry, createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCoveGeometry } from "@/lib/coveGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
@@ -568,6 +569,18 @@ describe("palette icons", () => {
       azimuth: 35,
       elevation: 20,
       build: () => createHeadGeometry(15, 23, 19, 0.45, 0.72, 0.62, 0, 96),
+    });
+    render({
+      // Five-sided trapezohedron (ten-sided die), seen slightly from above so the kites read clearly.
+      name: "apps/web/public/assets/editor/shape-icons-gray/trapezohedron.png",
+      height: 20,
+      lay: false,
+      azimuth: 32,
+      elevation: 24,
+      build: () => {
+        const size = trapezohedronDefaultDimensions(5);
+        return createTrapezohedronGeometry(size.width, size.height, size.depth, 5);
+      },
     });
     render({
       // Steiler von oben, damit das Trapez als Schwalbenschwanz zu lesen ist.

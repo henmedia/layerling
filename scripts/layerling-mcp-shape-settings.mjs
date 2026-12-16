@@ -11,7 +11,7 @@
 export const bodySettingKeys = ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth", "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart"];
 
 export const settingKinds = {
-  sides: ["cylinder", "slot", "ellipse", "polygon", "roof", "cone", "pyramid", "roundRoof", "curvedCone", "head", "torus", "tube", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "sector"],
+  sides: ["cylinder", "slot", "ellipse", "polygon", "roof", "cone", "pyramid", "trapezohedron", "roundRoof", "curvedCone", "head", "torus", "tube", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "sector"],
   steps: ["sphere", "halfSphere", "paraboloid", "torus"],
   washer: ["tube"],
   bevel: ["tube", "text"],
@@ -208,6 +208,11 @@ export const settingKinds = {
   gridfinityLabelOutsideFront: ["gridfinity"],
   gridfinityLabelOutsideLeft: ["gridfinity"],
   gridfinityLabelOutsideRight: ["gridfinity"],
+  gridfinityLabelWedgeAngle: ["gridfinity"],
+  gridfinityLabelWedgePullBack: ["gridfinity"],
+  gridfinityLabelWedgePullFront: ["gridfinity"],
+  gridfinityLabelWedgePullLeft: ["gridfinity"],
+  gridfinityLabelWedgePullRight: ["gridfinity"],
   gridfinityLabelBackText: ["gridfinity"],
   gridfinityLabelFrontText: ["gridfinity"],
   gridfinityLabelLeftText: ["gridfinity"],
@@ -259,6 +264,9 @@ export const settingKinds = {
   screwHoleAngle: ["counterbore", "countersink", "doubleCountersink", "finishingWasher"],
   drillPointAngle: ["cylinder", "counterbore", "countersink"],
   cornerRelief: ["box", "cube"],
+  flareBottom: ["box", "cube", "cylinder", "ellipse", "polygon", "roof", "roundedBox", "slot"],
+  flareTop: ["box", "cube", "cylinder", "ellipse", "polygon", "roof", "roundedBox", "slot"],
+  flareChamfer: ["box", "cube", "cylinder", "ellipse", "polygon", "roof", "roundedBox", "slot"],
   screwHoleSlot: ["counterbore", "countersink", "doubleCountersink"],
   screwHoleRecess: ["countersink", "doubleCountersink"],
   screwHoleChamfer: ["counterbore"],

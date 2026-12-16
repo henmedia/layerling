@@ -18,7 +18,7 @@ Podporuje-li to prohlížeč, zobrazí se na úvodní stránce nabídka {{ui:ins
 
 Nabídku instalace zavřete pomocí {{ui:installHint.dismiss}}. Opětovné spuštění nainstalované aplikace v Chrome nebo Edge přenese dopředu její otevřené okno místo vytváření dalšího.
 
-Na počítači se nainstalovaný layerling v Chrome nebo Edge také zaregistruje jako program pro soubory `.lyl`: dvojklik na projekt ve správci souborů ho otevře v layerlingu a [[Ctrl]]+[[S]] ukládá zpět do tohoto souboru. Na Androidu to nefunguje, tam prohlížeč pro nainstalované webové aplikace přiřazení souborů nenabízí; projekt otevřete přes {{ui:dashboard.importGeometry}} na úvodní stránce.
+Na počítači se nainstalovaný layerling v Chrome nebo Edge také zaregistruje jako program pro soubory `.lyl`: dvojklik na projekt ve správci souborů ho otevře v layerlingu a [[Ctrl]]+[[S]] ukládá zpět do tohoto souboru. Totéž dělá pro soubory `.stl` a `.3mf`, které se otevřou jako nový návrh, stejně jako přes {{ui:dashboard.importGeometry}} na úvodní stránce. Chcete-li nastavit layerling jako výchozí aplikaci pro tyto soubory, vyberte ho v nabídce Otevřít v programu a nechte systém jej používat vždy. Na Androidu to nefunguje, tam prohlížeč pro nainstalované webové aplikace přiřazení souborů nenabízí; projekt otevřete přes {{ui:dashboard.importGeometry}} na úvodní stránce.
 
 ## Aktualizace
 
@@ -39,7 +39,7 @@ Pokud potřebujete jen několik, ponechá {{ui:common.languageChoose}} na konci 
 Layerling je svobodný software pod licencí AGPL-3.0. Můžete jej provozovat na vlastním počítači nebo serveru, například v dílně, kroužku či škole. Možnosti podrobně popisuje [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.md#getting-started):
 
 - **Rychlé spuštění ve Windows:** jediný příkaz PowerShellu nainstaluje potřebné součásti a vytvoří zástupce na ploše. Pokud už server běží, další dvojklik otevře pouze stránku, nikoli druhý server.
-- **Docker:** pro NAS a domácí servery bez samostatné instalace Node.js. Každé vydání má připravený obraz `henmedia/layerling` na Docker Hubu i `ghcr.io/henmedia/layerling`, pro amd64 a arm64. Spustíte jej příkazem `docker run -d -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails henmedia/layerling:latest`; na NASu jej vyhledejte v registru správce kontejnerů.
+- **Docker:** pro NAS a domácí servery bez samostatné instalace Node.js. Každé vydání má připravený obraz `henmedia/layerling` na Docker Hubu i `ghcr.io/henmedia/layerling`, pro amd64 a arm64. Spustíte jej příkazem `docker run -d -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails henmedia/layerling:latest`; na NASu jej vyhledejte v registru správce kontejnerů. Svazek `layerling-thumbnails` uchovává náhledové obrázky úvodní stránky i přes aktualizaci; bez něj po každém novém vytvoření kontejneru chybí, dokud návrh neotevřete.
 - **Statický export:** výsledkem jsou běžné soubory pro webový server. Patří do kořene adresy, například `https://layerling.example.com/` nebo `http://192.168.0.5:8080/`, nikoli do podsložky a nikoli k přímému otevření z disku. Postup je v README. Se zapisovatelnou složkou `store` vedle `index.html` a podporou PHP lze používat i sdílené ukládání projektů.
 
 Most MCP pro AI asistenty je dostupný pouze ve vývojovém serveru nebo v kopii, kterou provozuješ sám a ve které ho zapneš, viz [Modelování s AI](chapter:ai-with-mcp).

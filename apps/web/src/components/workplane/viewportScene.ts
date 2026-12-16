@@ -10,7 +10,7 @@ import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { type AppThemePalette, type ResolvedAppTheme } from "@/lib/appTheme";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import { planeCrossingSegments } from "@/lib/splitCutLine";
-import { pinchWheelDelta, wheelZoomDelta } from "@/lib/wheelZoom";
+import { askWheelMode, pinchWheelDelta, wheelZoomDelta } from "@/lib/wheelZoom";
 import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, updateCameraViewport } from "@/components/workplane/cameraRig";
 import { horizontalPlacementWorkplane, placementWorkplaneIsBase, placementWorkplaneLiesOnBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { printerPresetById } from "@/lib/printBed";
@@ -389,8 +389,9 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   renderer.domElement.addEventListener("pointercancel", resetLayerlingMouseButtons);
   renderer.domElement.addEventListener("contextmenu", preventContextMenu);
   renderer.domElement.addEventListener("wheel", requestRender, { passive: true });
-  renderer.domElement.addEventListener("wheel", pullPivotToSurface, { passive: true, capture: true });
+  // Counted first: it has to read deltaMode before anything reads deltaY, see wheelZoomDelta.
   renderer.domElement.addEventListener("wheel", countWheelNotch, { passive: true, capture: true });
+  renderer.domElement.addEventListener("wheel", pullPivotToSurface, { passive: true, capture: true });
   renderer.domElement.addEventListener("wheel", endWheelNotch, { passive: true });
   renderer.domElement.addEventListener("pointerdown", requestRender);
   // A lost context (the GPU reset, the machine slept, a tab put away on an iPad) is kept by three.js itself, which
@@ -400,9 +401,15 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   const ownWindow = renderer.domElement.ownerDocument.defaultView;
   ownWindow?.addEventListener("pointermove", releaseLostCameraDrags, { capture: true });
   ownWindow?.addEventListener("blur", releaseAllCameraDrags);
+  // Over an overlay of the view React gets the wheel first and sends it on from there, see askWheelMode.
+  const askModeBeforeReact = (event: WheelEvent) => {
+    if (event.target instanceof Node && renderer.domElement.closest(".workplane-wrap")?.contains(event.target)) askWheelMode(event);
+  };
+  ownWindow?.addEventListener("wheel", askModeBeforeReact, { capture: true, passive: true });
   state.disposeInteractionListeners = () => {
     ownWindow?.removeEventListener("pointermove", releaseLostCameraDrags, { capture: true });
     ownWindow?.removeEventListener("blur", releaseAllCameraDrags);
+    ownWindow?.removeEventListener("wheel", askModeBeforeReact, { capture: true });
     renderer.domElement.removeEventListener("wheel", pullPivotToSurface, { capture: true });
     renderer.domElement.removeEventListener("wheel", countWheelNotch, { capture: true });
     renderer.domElement.removeEventListener("wheel", endWheelNotch);
@@ -1709,4 +1716,24 @@ export function disposeViewportScene(scene: THREE.Object3D, renderer: Pick<THREE
   unwatchCachedGeometries(scene);
   renderer.dispose();
   renderer.forceContextLoss();
+}
+
+/**
+ * Three.js OrbitControls.disconnect() removes its capture-phase keydown listener from `domElement.getRootNode()`.
+ * When React runs a useEffect cleanup on unmount, `domElement` has already been detached from the document, so
+ * `getRootNode()` returns the detached subtree root instead of `ownerDocument`, leaking the listener on `document`
+ * and retaining the entire detached viewport/editor DOM tree. Remove from `ownerDocument` as well.
+ */
+export function disposeOrbitControls(controls: OrbitControls) {
+  const dom = controls.domElement as HTMLElement | null;
+  const doc = dom?.ownerDocument ?? null;
+  const internal = controls as unknown as {
+    _interceptControlDown?: EventListener;
+    _interceptControlUp?: EventListener;
+  };
+  controls.dispose();
+  if (doc) {
+    if (internal._interceptControlDown) doc.removeEventListener("keydown", internal._interceptControlDown, { capture: true });
+    if (internal._interceptControlUp) doc.removeEventListener("keyup", internal._interceptControlUp, { capture: true });
+  }
 }

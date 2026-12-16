@@ -39,6 +39,9 @@ function projectedFace(points: readonly THREE.Vector3[], normal: THREE.Vector3) 
   return points.map((point) => new THREE.Vector2(point.x, point.y));
 }
 
+/** Up to here a face that repeats its points is still cut into triangles in a few seconds. */
+const MAX_REPEATED_FACE_CORNERS = 10_000;
+
 function triangulateFace(points: readonly THREE.Vector3[]) {
   if (points.length === 3) return [[0, 1, 2] as const];
 
@@ -129,8 +132,8 @@ function importedObjShapeFromTriangles(
   const maxDimension = Math.max(sizeX, sizeY, sizeZ);
   if (!Number.isFinite(maxDimension) || maxDimension <= 0) throw new Error("OBJ geometry is empty");
 
-  const centerX = (minX + maxX) / 2;
-  const centerZ = (minZ + maxZ) / 2;
+  const centerX = minX / 2 + maxX / 2;
+  const centerZ = minZ / 2 + maxZ / 2;
   // At its full length from the start: a list that grows is copied over and over on the way.
   const positions = new Array<number>(rawPositions.length);
   for (let index = 0; index < rawPositions.length; index += 3) {
@@ -337,7 +340,7 @@ function parseObjParts(
     if (keyword !== "f") return;
     if (fields.length < 4) throw new Error("OBJ contains a face with fewer than three vertices");
 
-    const refs: ObjFaceVertex[] = fields.slice(1).map((token) => {
+    const rawRefs: ObjFaceVertex[] = fields.slice(1).map((token) => {
       const indices = token.split("/");
       const vertexIndex = resolveObjIndex(indices[0], vertices.length, "vertex");
       const normalIndex = indices.length >= 3 && indices[2]
@@ -346,9 +349,11 @@ function parseObjParts(
       return { vertexIndex, normalIndex };
     });
     // A corner named twice in a row, also last and first, is one corner; a face left with fewer than three is skipped.
-    const corners = refs.filter((ref, index) => ref.vertexIndex !== refs[(index + refs.length - 1) % refs.length].vertexIndex);
-    if (corners.length < 3) return;
-    refs.splice(0, refs.length, ...corners);
+    const refs = rawRefs.filter((ref, index) => ref.vertexIndex !== rawRefs[(index + rawRefs.length - 1) % rawRefs.length].vertexIndex);
+    if (refs.length < 3) return;
+    // A damaged face that names the same few points over and over: cutting it into triangles grows with the square of its
+    // corners, minutes at 150,000. Holes joined to the outline name a point twice, never this often. Left out like others.
+    if (refs.length > MAX_REPEATED_FACE_CORNERS && refs.length > 3 * vertices.length) return;
 
     const vertexColor = vertexColors[refs[0].vertexIndex];
     const faceMaterial = ignoreMaterials ? undefined : material;

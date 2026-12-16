@@ -18,7 +18,7 @@ Se il browser lo consente, nella pagina iniziale compare l’avviso {{ui:install
 
 Puoi chiudere l’avviso nella pagina iniziale con {{ui:installHint.dismiss}}. Se avvii una seconda volta layerling installato in Chrome o Edge, la finestra già aperta torna in primo piano invece di aprirne un’altra.
 
-Su computer, layerling installato con Chrome o Edge si registra anche come programma per i file `.lyl`: facendo doppio clic su un progetto nel gestore file, questo si apre in layerling e [[Ctrl]]+[[S]] lo salva di nuovo nello stesso file. Su Android non è possibile, perché il browser non offre l’associazione dei file alle app web installate; per aprire un progetto, usa {{ui:dashboard.importGeometry}} nella pagina iniziale.
+Su computer, layerling installato con Chrome o Edge si registra anche come programma per i file `.lyl`: facendo doppio clic su un progetto nel gestore file, questo si apre in layerling e [[Ctrl]]+[[S]] lo salva di nuovo nello stesso file. Fa lo stesso per i file `.stl` e `.3mf`, che si aprono come un nuovo progetto, come con {{ui:dashboard.importGeometry}} nella pagina iniziale. Per rendere layerling il programma predefinito per questi file, sceglilo in Apri con e lascia che il sistema lo usi sempre. Su Android non è possibile, perché il browser non offre l’associazione dei file alle app web installate; per aprire un progetto, usa {{ui:dashboard.importGeometry}} nella pagina iniziale.
 
 ## Aggiornamenti
 

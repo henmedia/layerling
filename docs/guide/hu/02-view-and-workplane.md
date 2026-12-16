@@ -74,7 +74,7 @@ Néhány gomb csak ott látszik, ahol használható: a két ujjas gomb érintők
 Részletesebben:
 
 - A {{ui:camera.home}} az egész jelenetet visszahozza a képbe. A billentyűje a [[Home]]; az [[F]] is ezt teszi, ha nincs semmi kijelölve.
-- A {{ui:camera.focusSelection}} a kijelölésre nagyít ([[F]] vagy [[Shift]]+[[F]]).
+- A {{ui:camera.focusSelection}} a kijelölésre nagyít ([[F]] vagy [[Shift]]+[[F]]); kijelölés nélkül az egész jelenetet a képbe hozza, mint az [[F]].
 - A {{ui:camera.zoomIn}} és a {{ui:camera.zoomOut}} lépésenként nagyít és kicsinyít, ahogy a [[+]] és a [[−]] billentyű is.
 - Az {{ui:camera.orthographic}} lapos nézetre vált, amelyben a párhuzamos élek párhuzamosak maradnak. Méréshez és élek egymáshoz igazításához ez gyakran kényelmesebb, mint a perspektivikus nézet. Az [[O]] oda-vissza vált, és egy második kattintás visszavált.
 - A {{ui:camera.secondView}} a terv második nézetét nyitja meg egy saját ablakban, lásd lent. Egy második kattintás bezárja.
@@ -137,15 +137,17 @@ Ha ehelyett az üres tárgyasztalra kattintasz, a munkasík újra a megszokott l
 
 Egy lapon a munkasík origója egyébként a rácshoz illeszkedik. Ha a lap egyik sarka közelébe kattintasz, pontosan arra a sarokra kerül. Egy él közelében az élre fekszik, és a rács hozzá igazodik; így szándékosan választhatod meg a rács szögét. Sarok vagy él nélkül egy fekvő lapon a rács a testtel párhuzamosan fut, így egy elforgatott dobozon vele együtt el van forgatva.
 
-Egy kattintás a tárgyasztal mellé vagy az [[Esc]] visszateszi a munkasíkot az alaplapra. Még gyorsabb a {{ui:camera.resetWorkplane}}: a lefelé mutató nyilas gomb a nézetsávon a szem alatt van, amíg a munkasík egy lapon fekszik. A [[Shift]]+[[W]] közvetlenül az épp kijelölt lapra teszi. Az [[Alt]]+[[W]] bármikor visszateszi az alaplapra, akár van kijelölés, akár nincs. Ha kattintás közben a [[Shift]] billentyűt nyomva tartod, a sík a másik irányba néz.
+Egy kattintás a tárgyasztal mellé vagy az [[Esc]] visszateszi a munkasíkot az alaplapra. Még gyorsabb a {{ui:camera.resetWorkplane}}: a lefelé mutató nyilas gomb a nézetsávon a szem alatt van, amíg a munkasík egy lapon fekszik. A [[Shift]]+[[W]] közvetlenül a kijelölt test felső lapjára teszi. Az [[Alt]]+[[W]] bármikor visszateszi az alaplapra, akár van kijelölés, akár nincs. Ha kattintás közben a [[Shift]] billentyűt nyomva tartod, a sík a másik irányba néz.
 
-Amíg a munkasík egy lapon van, a {{ui:camera.placeWorkplane}} mellett megjelenik egy szem. Elrejti a munkasíkot anélkül, hogy eldobná, hogy tisztán lásd a tervet: az új alakzatok továbbra is arra a lapra kerülnek, és a forgatás is körülötte történik. A szemre kattintva újra megjelenik, és egy új munkasík megadása is megjeleníti.
+Amíg a munkasík egy lapon van, a {{ui:camera.placeWorkplane}} mellett megjelenik egy szem. Elrejti a munkasíkot anélkül, hogy eldobná, hogy tisztán lásd a tervet: az új alakzatok továbbra is arra a lapra kerülnek, és a forgatás is körülötte történik. A szemre kattintva újra megjelenik, és egy új munkasík megadása is megjeleníti. Egy doboz méretfogantyúi is követik az egyik oldalán álló munkasíkot: a sarok- és élfogantyúk ezen a lapon fekszenek, és mindegyik a doboz saját, rajta futó szélességét, hosszát vagy magasságát változtatja. A lap közepén lévő fogantyú a rajta áthaladó méretet változtatja.
 
 Ha merőlegesen akarsz a munkasíkra nézni, nyomd meg a [[P]] billentyűt, vagy kattints a nézetsávban a {{ui:camera.placeWorkplane}} melletti {{ui:camera.lookOntoWorkplane}} gombra. A nézet addig fordul, amíg szemből látod a síkot, arról az oldalról, amerre az új alakzatok nőnek, a kezdőpontjával középen. Az alaplapon ez a felülnézet.
 
 ## Nyomtatótálcák
 
 Ha egy terv több alkatrészt tartalmaz, mint amennyi egy tálcára fér, például egy doboz a fedelével és betéteivel, több nyomtatótálcája is lehet. Kattints a {{ui:editor.tool.buildPlates}} gombra az {{ui:editor.group.arrange}} csoportban, vagy válaszd a {{ui:plates.moveTo}} pontot egy testen jobb kattintással nyíló menüben. A nézet alján megjelenik egy sáv, tálcánként egy gombbal; a rajta lévő szám megmutatja, hány test áll a tálcán.
+
+![Két nyomtatótálca egymás mellett, mindegyiken egy testtel.](shot:build-plates)
 
 - Minden tálca akkora, mint a munkasík, és a tálcák egymás mellett fekszenek az első jobb oldalán, 20 mm-re egymástól. Egy test ahhoz a tálcához tartozik, amelyen az alapterülete közepe áll, így áthúzva a másik tálcára kerül. Egy tervnek legfeljebb 12 tálcája lehet.
 - A sávban egy tálcára kattintva az megjelenik, és az új alakzatok, az importált fájlok és a beillesztett részek ezután rá kerülnek. A {{ui:plates.showAll}} mindet megmutatja. Dupla kattintás egy tálcán vagy a {{ui:plates.rename}} nevet ad neki, például „Fedél”, ami a tálcára is kiíródik.
@@ -157,13 +159,13 @@ Ha egy terv több alkatrészt tartalmaz, mint amennyi egy tálcára fér, péld�
 - {{ui:plates.perRow}}, a mellette lévő lista, megadja, hány tárgyasztal áll egy sorban: nyolc állhat két sorban, négyesével. A következő sor előtte fekszik, a testek a tárgyasztalukkal mozognak; a visszavonás a sorokat és a testeket együtt állítja vissza.
 - Az {{ui:plates.export}} egy kattintással 3MF-be írja az aktív tálcát, a tálca nevén és a kijelöléstől függetlenül. A [[Shift]] és kattintás megnyitja az exportablakot ezzel a tálcával, más formátumhoz.
 - Kiválasztott nyomtatóval minden test a saját tálcájához mérve ellenőrződik, és a nyomtatási magasság a tálca legalsó testétől számít. Az a tálca, amelyen egy test nem fér el, pirosan mutatja a számát.
-- A tulajdonságokban az X a test saját tálcájának közepétől számít.
+- A tulajdonságokban az X és az Y is a test saját tálcájának közepétől számít.
 
 Az exportálási ablak ekkor felkínálja: {{ui:export.plates}}: minden tálca egy fájlban, egymás mellett, mint a tervben; tálcánként egy fájl, egy ZIP-be csomagolva (STL, 3MF és OBJ); vagy egyetlen tálca, az első tálca helyére téve. A szeletelő minden fájlt egy tálcaként nyit meg, így ha a tálcákat egymás után nyomtatod, a tálcánkénti fájlokat válaszd. Az OrcaSlicerben az „Elrendezés” egy minden tálcát tartalmazó 3MF-fájlban külön tálcára teszi egyenként azokat a testeket, amelyek nem férnek el együtt egy tálcán. A testek tálcák közötti áthelyezése, elrendezése, a tálcák sorrendjének módosítása és egy tálca eltávolítása visszavonható; üres tálca hozzáadása és egy tálca elnevezése visszavonási lépés nélkül mentődik a tervvel.
 
 ## Rács és illesztés
 
-A rács a tárgyasztal méretét mutatja. Jobbra lent van az **illesztési lépés**: a mozgatás és a méretezés ekkora lépésekben illeszkedik, például 1 mm-esekben. Finom munkához vedd kisebbre, durva elrendezéshez nagyobbra. A szalagon a {{ui:editor.tool.snapToGrid}} utólag a legközelebbi rácspontra helyezi a kijelölt alakzatokat. Mozgatás közben az alakzatok más alakzatokhoz is illeszkednek, lásd a [Kijelölés és elrendezés](chapter:select-and-arrange) fejezetet.
+A rács a tárgyasztal méretét mutatja. Jobbra lent van az **illesztési lépés**: a mozgatás és a méretezés ekkora lépésekben illeszkedik, például 1 mm-esekben. Finom munkához vedd kisebbre, durva elrendezéshez nagyobbra. A szalagon a {{ui:editor.tool.snapToGrid}} utólag a legközelebbi rácspontra helyezi a kijelölt alakzatokat. Mozgatás közben az alakzatok más alakzatokhoz is illeszkednek, lásd a [Kijelölés és elrendezés](chapter:select-and-arrange) fejezetet. Egér nélkül: az [[Alt]]+[[1]]–[[Alt]]+[[0]] billentyűkombinációk a menü megfelelő pontját választják (az [[Alt]]+[[1]] kikapcsolja az illesztést), a [[,]] és a [[.]] pedig egy fokozattal finomabbá vagy durvábbá teszi a lépést. Ez vázlatban is működik.
 Egy rövid kattintás a középső egérgombbal, az egér mozgatása nélkül, közvetlenül a mutatónál nyitja meg az illesztési lépés menüjét, vázlatban is; a középső gombot lenyomva tartva a húzás továbbra is a nézetet mozgatja. A 3D-szerkesztőben a címsorában az mm / in kapcsoló is ott van, így bezárás nélkül válthatsz milliméter és hüvelyk között.
 
 > **Tipp:** Amikor részeket pontosan illesztesz egymáshoz, ne forgasd a nézetet. A számbillentyűkkel válts felül- vagy elölnézetre, és nyomd meg az [[O]] billentyűt a lapos megjelenítéshez. Így azonnal látod, hogy két él tényleg egy síkban van-e.
@@ -220,7 +222,7 @@ A(z) {{ui:workspace.classicLook}} úgy állítja be a munkaterületet, ahogy a T
 
 ### Megjelenés: tengelynyilak és élvonalak
 
-A {{ui:workspace.showAxes}} (alapból bekapcsolva) három nyilat rajzol a tárgyasztal bal hátsó sarkába: az **X** pirosan jobbra, az **Y** zölden hátra, a **Z** kéken felfelé mutat, ahogy a helyzetmezők számolnak. Ez a jobbkéz-szabály, amelyet a Tinkercad, a CAD-programok és a szeletelők is használnak. Ha a munkasík egy lapon van, követik. Itt kapcsolhatod ki őket, ha útban vannak. Amíg a nyilak be vannak kapcsolva, a rács középkeresztje is az ő színüket kapja: az X menti vonal piros, az Y menti zöld, így egy kis alkatrésznél is rögtön látod, merre fut melyik tengely. A vázlatban a két nullvonal is ezeket a színeket kapja.
+A {{ui:workspace.showAxes}} (alapból bekapcsolva) három nyilat rajzol a tárgyasztal bal első sarkába: az **X** pirosan jobbra, az **Y** zölden hátra, a **Z** kéken felfelé mutat, ahogy a helyzetmezők számolnak. Ez a jobbkéz-szabály, amelyet a Tinkercad, a CAD-programok és a szeletelők is használnak. Ha a munkasík egy lapon van, követik. Itt kapcsolhatod ki őket, ha útban vannak. Amíg a nyilak be vannak kapcsolva, a rács középkeresztje is az ő színüket kapja: az X menti vonal piros, az Y menti zöld, így egy kis alkatrésznél is rögtön látod, merre fut melyik tengely. A vázlatban a két nullvonal is ezeket a színeket kapja.
 
 A(z) {{ui:workspace.edgeLines}} minden testre körvonalat rajzol {{ui:workspace.edgeColor}} színnel (először feketével, mint a Tinkercad): segít, ha a sötét színek összefolynak. Alapból ki van kapcsolva, a nagyon nagy importált hálók pedig kimaradnak.
 
@@ -282,7 +284,7 @@ A beállításokban a {{ui:workspace.measurement}} alatt adod meg a {{ui:workspa
 
 Ugyanitt a {{ui:workspace.customSnapGrids}} alatt saját illesztési lépéseket adhatsz hozzá: egy nevet és egy méretet milliméterben, például „Tűosztás 2,54 mm” a DIP chipek, tüskesorok és próbapanel-furatok osztásához, vagy „MX Key Unit” 19,05 mm-rel a billentyűzetgombok osztásához. Az illesztési lépés menüje ezután ezt a méretet egészben, felezve és negyedelve kínálja fel (1 ×, ½ × és ¼ ×), így az alakzatokat egy, fél vagy negyed osztással mozgathatod. Ha csak magát a méretet szeretnéd, vedd ki mellette a pipát a {{ui:workspace.customSnapGridParts}} elől; a menüben ekkor csak ez az egy lépés lesz. A saját lépések a tervvel együtt mentődnek, és a {{ui:workspace.makeDefault}} gombbal is továbbvihetők. A menü a szabványos lépések után, a lista sorrendjében mutatja őket: húzz egy lépést az előtte lévő fogantyúnál, mozgasd a fogantyú melletti nyilakkal, vagy rendezd mindet egyszerre a legkisebbtől a legnagyobbig a {{ui:workspace.customSnapGridSort}} gombbal.
 
-{{ui:workspace.startWithCornerRuler}}: ebben a böngészőben ekkor minden új terv derékszögvonalzóval indul az origóban, lásd [Mérés és jegyzetek](chapter:measuring-and-notes). A meglévő tervek változatlanok maradnak, és ha egy tervből eltávolítod a vonalzót, az nem jön vissza. Alatta a {{ui:workspace.startCornerRulerPlace}} választása {{ui:workspace.startCornerRulerPlace.origin}} vagy {{ui:workspace.startCornerRulerPlace.plateCorner}}: a vonalzó ekkor a beállításokban választott nyomtató asztalát fogja át, a sarka elöl balra van.
+{{ui:workspace.startWithCornerRuler}}: ebben a böngészőben ekkor minden új terv derékszögvonalzóval indul az origóban, lásd [Mérés és jegyzetek](chapter:measuring-and-notes). A meglévő tervek változatlanok maradnak, és ha egy tervből eltávolítod a vonalzót, az nem jön vissza. Alatta a {{ui:workspace.startCornerRulerPlace}} választása {{ui:workspace.startCornerRulerPlace.origin}} vagy {{ui:workspace.startCornerRulerPlace.plateCorner}}: a vonalzó ekkor a terv tárgyasztalát fogja át, a sarka elöl balra van.
 
 ### Munkasík: tárgyasztal és nyomtató
 

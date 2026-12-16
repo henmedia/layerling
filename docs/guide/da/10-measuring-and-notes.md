@@ -102,6 +102,8 @@ Tjekket måler det trekantsnet, som sliceren også får. En rund aksel og dens h
 
 En note registrerer hvad geometrien ikke siger: "Denne skrue er 0,3 mm for stram", "print låget endnu", "mål fra Peter". Placér en med {{ui:editor.tool.note}} eller [[N]]-tasten.
 
+![En note sat fast på et legeme vises som en nummereret nål.](shot:notes)
+
 - Hvis du placerer noten **på en form**, følger den med den.
 - Hvis du placerer den **ved siden af**, bliver den på arbejdsplanet ({{ui:note.free}}).
 - {{ui:note.detach}} frigør en vedhæftet note fra formen.
