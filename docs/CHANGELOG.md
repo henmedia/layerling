@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **AI assistants no longer replace an exported file without saying so:** `layerling_export_mesh` with a `path` wrote over whatever file was there, whatever its ending. As `layerling_save_project` does, it now leaves an existing file alone unless `overwrite` is true, and the ending always fits the format: a missing one is added, one of another format is refused, and without a `format` the ending chooses it, so `part.3mf` is a 3MF and no longer an STL by that name.
+
 - **Whole-project check, sixth pass, part 5 (memory and speed):** memory and speed over a long session, measured in the browser and against 1.175 and 1.190. Going from one design to another no longer keeps the editor of the design before in memory: after three changes the page holds 1,679 elements instead of 4,246. Making and deleting bodies, opening tools, sketches, the second view, undo and redo a hundred times, and a hundred roundings and cuts in both kernels leave nothing behind, and an editor or start page left alone draws nothing. The start page loads about three quarters less than in 1.190.
 
 - **Whole-project check, sixth pass, part 6 (completeness):** the first change to a design is no longer lost when a build plate is added or a setting changed within the same moment: the page then put the design back as it was opened, empty for a new one, history included. It mostly met AI assistants, which work that fast. Twenty sections of the guide that had no picture got one, among them build plates, lids, molds, stencils, gears, Gridfinity, hinges, vases and picture frames. The FAQ on importing an SVG now says that text has to be turned into paths first.
