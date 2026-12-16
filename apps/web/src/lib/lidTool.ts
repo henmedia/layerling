@@ -3567,11 +3567,15 @@ function slideSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: LidOpt
     const height = options.clickBumpHeight;
     const radius = Math.max(BUMP_RADIUS, gap + height);
     const centre: [number, number, number] = [middle, inner + Math.sqrt((radius + gap) ** 2 - (radius - height) ** 2), underside + radius - gap - height];
-    const ball = keep(created, keep(created, runtime.Manifold.sphere(radius, BUMP_SIDES)).translate(centre));
-    // What stands out of the underside, reaching FACE_HAIR into the plate, so the two are one.
-    const below = keep(created, keep(created, runtime.Manifold.cube([2 * radius + 2, 2 * radius + 2, 2 * radius + 2])).translate([centre[0] - radius - 1, centre[1] - radius - 1, underside + FACE_HAIR - 2 * radius - 2]));
-    lid = keep(created, lid.add(keep(created, ball.intersect(below))));
-    bumps = 1;
+    // Keep the bump inside the opening's back and side clearance so it does not protrude into the walls on a very short box.
+    const foot = Math.sqrt(Math.max(0, radius ** 2 - (radius - gap - height) ** 2));
+    if (centre[1] + foot <= openingBounds.max[1] - gap + 1e-6 && middle - foot >= openingBounds.min[0] + gap - 1e-6 && middle + foot <= openingBounds.max[0] - gap + 1e-6) {
+      const ball = keep(created, keep(created, runtime.Manifold.sphere(radius, BUMP_SIDES)).translate(centre));
+      // What stands out of the underside, reaching FACE_HAIR into the plate, so the two are one.
+      const below = keep(created, keep(created, runtime.Manifold.cube([2 * radius + 2, 2 * radius + 2, 2 * radius + 2])).translate([centre[0] - radius - 1, centre[1] - radius - 1, underside + FACE_HAIR - 2 * radius - 2]));
+      lid = keep(created, lid.add(keep(created, ball.intersect(below))));
+      bumps = 1;
+    }
   }
   if (options.handle === "notch") {
     const plateBounds = plate.bounds();
