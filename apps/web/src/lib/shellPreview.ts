@@ -14,6 +14,8 @@ export type ShellPreviewSettings = {
   thickness: number;
   openings: unknown;
   edges: string;
+  /** The wall grown outward instead of inward (Discussion #2753). */
+  outward?: boolean;
   stack?: number;
   stackFoot?: unknown;
   gridCells?: number;
@@ -43,6 +45,7 @@ export function shellPreviewKey(fingerprint: string, settings: ShellPreviewSetti
     settings.thickness,
     settings.openings,
     settings.edges,
+    settings.outward === true,
     settings.stack ?? 0,
     settings.stackFoot ?? null,
     settings.gridCells ?? 0,

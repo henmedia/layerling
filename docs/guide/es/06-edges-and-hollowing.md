@@ -83,7 +83,11 @@ Las paredes crecen hacia dentro. El exterior se queda como está.
 
 Lo que elijas en {{ui:shell.edges}} solo importa donde las paredes interiores se separan: en un escalón del cuerpo o alrededor de una abertura. Las esquinas de la cavidad de una caja sencilla son siempre vivas, con cualquiera de los dos ajustes. Para un interior redondeado, redondea primero las aristas exteriores del cuerpo (ver más arriba) y luego vacíalo: el interior sigue la forma con el radio menos el grosor de pared. Si no se puede construir el interior redondeado, algo que puede pasar con un contorno hecho de muchísimos tramos rectos cortos, como un dibujo vectorizado, layerling construye en su lugar el mismo cuerpo hueco con esquinas interiores vivas.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 Cuando la parte superior es el único lado abierto, {{ui:shell.stack}} hace la caja apilable como se apilan las cajas Gridfinity: su parte inferior pasa a ser un pie, más estrecho en el grosor de la pared y 0,25 mm por lado, que entra en la abertura de la caja de abajo ({{ui:shell.stackHeight}}, al principio 3 mm). Por encima del pie, la caja se ensancha hasta su tamaño completo a 45 grados, así que se imprime de pie sobre su pie sin soportes, y el fondo queda elevado sobre el pie, que es macizo. La parte superior se queda como está, de modo que encaja cualquier tapa de la herramienta de tapas. Con {{ui:lid.stackTop}} en la herramienta Tapa, una tapa lleva una caja así en una bandeja arriba; una caja sin pie entra en esa bandeja con toda su base y la holgura de la tapa alrededor, donde la tapa es más ancha que la caja (una tapa envolvente, de rosca o de bayoneta). {{ui:shell.stackLid}} crea junto a la caja una tapa plana con el mismo pie: su pie entra en la caja y la caja siguiente se apoya en su borde. Hacen falta paredes rectas y un cuerpo claramente más alto que el pie y el fondo que hay sobre él; si no funciona, la ventana de la herramienta dice por qué.
 

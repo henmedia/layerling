@@ -83,7 +83,11 @@ Veggene vokser innover. Utsiden forblir som den er.
 
 Innstillingen {{ui:shell.edges}} har bare betydning der de innvendige veggene går fra hverandre – ved et trinn i legemet eller rundt en åpning. Hjørnene i hulrommet i en vanlig boks er alltid skarpe, med begge innstillingene. For en avrundet innside runder du av de utvendige kantene på legemet først (se ovenfor) og huler det ut etterpå: innsiden følger med radiusen minus veggtykkelsen. Hvis den avrundede innsiden ikke kan bygges, noe som kan skje med et omriss som består av veldig mange korte rette stykker som en sporet tegning, bygger layerling det samme uthulede legemet med skarpe innvendige hjørner i stedet.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 Når toppen er den eneste åpne siden, gjør innstillingen {{ui:shell.stack}} boksen stabelbar slik Gridfinity-bokser stables: bunnen blir en fot, smalere med veggtykkelsen og 0,25 mm per side, som går ned i åpningen på boksen under ({{ui:shell.stackHeight}}, 3 mm til å begynne med). Over foten vider boksen seg ut til full størrelse i 45 grader, slik at den skrives ut stående på foten uten støtte, og gulvet er løftet over foten, som er massiv. Toppen forblir som den er, så alle lokk fra Lokk-verktøyet passer. Valget Med {{ui:lid.stackTop}} i Lokk-verktøyet bærer et lokk en slik boks i en fordypning oppå; en boks uten fot går ned i fordypningen med hele bunnen og lokkets spalte rundt, der lokket er bredere enn boksen (et hette-, skru- eller bajonettlokk). {{ui:shell.stackLid}} lager et flatt lokk med den samme foten ved siden av boksen: foten går ned i boksen, og neste boks står i kanten på det. Det krever vegger som går rett opp og et legeme som er tydelig høyere enn foten og gulvet over den; hvis det ikke går, sier verktøyvinduet hvorfor.
 

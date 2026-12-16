@@ -83,7 +83,11 @@ Dopóki okno narzędzia jest otwarte, bryła jest już pokazywana jako wydrążo
 
 {{ui:shell.edges}} mają znaczenie tylko tam, gdzie wewnętrzne ścianki się rozchodzą, czyli na stopniu bryły albo wokół otworu. Narożniki wnęki zwykłego prostopadłościanu są zawsze ostre, przy obu ustawieniach. Aby uzyskać zaokrąglone wnętrze, najpierw zaokrąglij zewnętrzne krawędzie bryły (zobacz wyżej), a potem ją wydrąż: wnętrze podąży za nimi z promieniem pomniejszonym o grubość ścianki. Jeśli zaokrąglonego wnętrza nie da się zbudować, co może się zdarzyć przy konturze z bardzo wielu krótkich prostych odcinków, na przykład obrysowanym rysunku, layerling buduje zamiast tego tę samą wydrążoną bryłę z ostrymi narożnikami wewnątrz.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 Gdy góra jest jedyną otwartą stroną, {{ui:shell.stack}} sprawia, że pudełko można układać w stos tak jak pojemniki Gridfinity: jego spód staje się stopką, węższą o grubość ścianki i 0,25 mm na stronę, która wchodzi w otwór pudełka poniżej ({{ui:shell.stackHeight}}, na początku 3 mm). Nad stopką pudełko rozszerza się pod kątem 45 stopni do pełnego rozmiaru, więc drukuje się stojąc na stopce bez podpór, a dno jest podniesione nad stopkę, która jest pełna. Góra pozostaje bez zmian, więc pasuje każda pokrywka z narzędzia Pokrywka. Z {{ui:lid.stackTop}} w narzędziu Pokrywka pokrywka niesie takie pudełko w tacy na górze; pudełko bez stopki wchodzi do tacy całym dnem z luzem pokrywki dookoła, tam gdzie pokrywka jest szersza od pudełka (nakładana, zakręcana lub bagnetowa). {{ui:shell.stackLid}} tworzy obok pudełka płaską pokrywę z taką samą stopką: jej stopka wchodzi w pudełko, a następne pudełko stoi w jej obrzeżu. Potrzebne są proste ścianki i bryła wyraźnie wyższa niż stopka razem z dnem nad nią; jeśli się nie da, okno narzędzia podaje powód.
 

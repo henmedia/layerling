@@ -32,8 +32,9 @@ function shellErrorMessage(error: string, roundedEdgesHint?: boolean) {
 }
 
 /**
- * Hollowing a body: one wall thickness and which side stays open. The walls
- * grow inward, so the outside of the body does not move.
+ * Hollowing a body: one wall thickness, which side stays open, and which way the walls grow: inward, so the outside of
+ * the body does not move, or outward round it, so the body becomes the cavity (Discussion #2753). What makes a box of it
+ * (a tray, a Gridfinity floor, dividers, stacking, ledges) waits folded away under "Box extras".
  */
 export function ShellPanel({
   targetName,
@@ -44,6 +45,8 @@ export function ShellPanel({
   onFloorChange,
   openings,
   edges,
+  outward = false,
+  onOutwardChange,
   stack,
   stackOffered,
   stackFoot = null,
@@ -110,6 +113,9 @@ export function ShellPanel({
   onFloorChange?: (value: number | null) => void;
   openings: ShellOpenings;
   edges: ShellEdges;
+  /** The walls grow outward round the body instead of inward (Discussion #2753). */
+  outward?: boolean;
+  onOutwardChange?: (value: boolean) => void;
   /** The height in mm of the collar and the groove that let one box stand on the next; 0 for none. */
   stack: number;
   /** Stacking is offered only with the top as the one open side. */
@@ -202,7 +208,7 @@ export function ShellPanel({
   const shelfEntry = shellShelfEntry(openSides) ?? "top";
   // A box open at one upright side, with the top open as well or closed: its loose tray closes that side and is a drawer
   // (Discussions #2221, #2256). Closed at the top, it slides in at that side under the top.
-  const drawerOffered = !stackOffered && shellDrawerOffered(openSides);
+  const drawerOffered = !outward && !stackOffered && shellDrawerOffered(openSides);
   // In a stackable box the dividers end where the foot of the box above ends, so they reach no higher than this (#2738).
   const dividerCap = stack > 0 ? Math.max(MIN_SHELL_DIVIDER_HEIGHT, dividerFullHeight - shellStackRoom(stack)) : dividerFullHeight;
   const roofed = drawerOffered && !openSides.includes("top");
@@ -289,6 +295,16 @@ export function ShellPanel({
         })() : <span className="shell-openings-summary">{t("shell.trayDrawerHint")}</span>}
       </>) : null}
     </>) : null;
+  // The box extras are folded away until one of them is in use. Switching one on (or opening a box that has some) unfolds
+  // them; switching the last one off leaves them open, so nothing closes under the pointer.
+  const extrasOffered = drawerOffered || stackOffered || shelfOffered;
+  const extrasUsed = gridCells > 0 || stack > 0 || shelf > 0 || dividers !== null;
+  const [extrasOpen, setExtrasOpen] = useState(extrasUsed);
+  const [extrasWereUsed, setExtrasWereUsed] = useState(extrasUsed);
+  if (extrasUsed !== extrasWereUsed) {
+    setExtrasWereUsed(extrasUsed);
+    if (extrasUsed) setExtrasOpen(true);
+  }
   const title = t("shell.title");
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel" ariaLabel={title}>
@@ -306,7 +322,7 @@ export function ShellPanel({
 
       <div className="edge-modifier-target">
         <strong>{targetName}</strong>
-        <span>{t("shell.help")}</span>
+        <span>{t(outward ? "shell.helpOutward" : "shell.help")}</span>
       </div>
 
       <EdgeFeatureHistory
@@ -318,6 +334,20 @@ export function ShellPanel({
       />
 
       <>
+        {onOutwardChange ? (
+          <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("offset.direction")} data-testid="shell-direction">
+            <span>{t("offset.direction")}</span>
+            <div className="shell-opening-options">
+              {[false, true].map((option) => (
+                <button key={String(option)} type="button" role="radio" aria-checked={outward === option} className={outward === option ? "active" : ""} disabled={busy} onClick={() => (outward === option ? undefined : onOutwardChange(option))}>
+                  {t(option ? "shell.direction.outward" : "shell.direction.inward")}
+                </button>
+              ))}
+            </div>
+            {outward ? <span className="shell-openings-summary">{t("shell.outwardHint")}</span> : null}
+          </div>
+        ) : null}
+
         <EdgeModifierSlider
           label={t("shell.wall")}
           value={thickness}
@@ -398,6 +428,10 @@ export function ShellPanel({
         ) : null}
       </>
 
+      {extrasOffered ? (
+      <details className="edge-modifier-field shell-extras" data-testid="shell-extras" open={extrasOpen} onToggle={(event) => setExtrasOpen(event.currentTarget.open)}>
+        <summary>{t("shell.extras")}</summary>
+        <span className="shell-openings-summary">{t("shell.extrasHint")}</span>
       {drawerOffered ? (
         <div className="edge-modifier-field shell-openings shell-dividers" role="group" aria-label={t("shell.tray")} data-testid="shell-drawer">
           {trayFields}
@@ -937,6 +971,9 @@ export function ShellPanel({
         </div>
       ) : null}
 
+      </details>
+      ) : null}
+
       {onOpenWallChange ? (
         <div className="edge-modifier-field shell-openings shell-open-wall" role="group" aria-label={t("shell.openWall")}>
           <span>{t("shell.openWall")}</span>
@@ -1004,9 +1041,9 @@ export function ShellPanel({
       ) : null}
 
       <details className="edge-modifier-field">
-          <summary>{t("shell.edges")}</summary>
-        <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("shell.edges")}>
-          <span>{t("shell.edges")}</span>
+          <summary>{t(outward ? "offset.edges" : "shell.edges")}</summary>
+        <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t(outward ? "offset.edges" : "shell.edges")}>
+          <span>{t(outward ? "offset.edges" : "shell.edges")}</span>
           <div className="shell-opening-options">
             {SHELL_EDGES.map((option) => (
               <button
@@ -1022,7 +1059,7 @@ export function ShellPanel({
               </button>
             ))}
           </div>
-          <span className="shell-openings-summary">{t("shell.edgesHint")}</span>
+          <span className="shell-openings-summary">{t(outward ? "shell.outwardEdgesHint" : "shell.edgesHint")}</span>
         </div>
       </details>
 

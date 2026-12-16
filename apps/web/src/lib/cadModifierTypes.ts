@@ -634,6 +634,8 @@ export type CadModifierWorkerRequest =
       shellEdges?: ShellEdges;
       // Only for "shell" with the bottom closed (#2466): the floor this thick (mm) instead of `amount`.
       shellFloor?: number;
+      // Only for "shell" (Discussion #2753): the wall grown outward, the body itself the cavity.
+      shellOutward?: boolean;
       // Only for "shell" with the top open: the collar round the top and the groove under the wall, this high (mm).
       shellStack?: number;
       shellStackFoot?: { hollow?: boolean; grip?: number; gripDepth?: number };

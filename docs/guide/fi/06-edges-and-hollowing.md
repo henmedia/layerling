@@ -83,7 +83,11 @@ Seinämät kasvavat sisäänpäin. Ulkopuoli pysyy ennallaan.
 
 Asetuksella {{ui:shell.edges}} on merkitystä vain kohdissa, joissa sisäseinämät erkanevat toisistaan – kappaleen portaassa tai aukon ympärillä. Tavallisen laatikon ontelon kulmat ovat aina teräviä molemmilla asetuksilla. Jos haluat pyöristetyn sisäpuolen, pyöristä ensin kappaleen ulkosärmät (katso yllä) ja koverra se vasta sitten: sisäpuoli seuraa säteellä, josta on vähennetty seinämän paksuus. Jos pyöristettyä sisäpuolta ei voida rakentaa – mikä voi tapahtua hyvin monesta lyhyestä suorasta palasta koostuvalla ääriviivalla, kuten jäljitetyssä piirroksessa – layerling rakentaa saman onton kappaleen sen sijaan terävillä sisäkulmilla.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 Kun vain yläpuoli on auki, valinta {{ui:shell.stack}} tekee laatikosta pinottavan samalla tavalla kuin Gridfinity-laatikot pinoutuvat: sen pohjasta tulee seinämän ja 0,25 mm per puoli verran kapeampi jalka, joka menee alla olevan laatikon aukkoon ({{ui:shell.stackHeight}}, aluksi 3 mm). Jalan yläpuolella laatikko levenee täyteen kokoonsa 45 asteen kulmassa, joten se tulostuu jalallaan seisten ilman tukia, ja pohja nousee umpinaisen jalan yläpuolelle. Yläosa pysyy ennallaan, joten kaikki Kansi-työkalun kannet sopivat. Valinta Kansityökalun {{ui:lid.stackTop}} tekee kanteen kaukalon, joka kantaa tällaista laatikkoa; laatikko ilman jalkaa menee kaukaloon koko pohjallaan, kannen rako joka puolella, kun kansi on laatikkoa leveämpi (hattu-, kierre- tai bajonettikansi). {{ui:shell.stackLid}} luo laatikon viereen litteän kannen, jossa on samanlainen jalka: sen jalka menee laatikkoon ja seuraava laatikko seisoo sen reunuksen sisällä. Se vaatii suoraan ylös nousevat seinämät ja kappaleen, joka on selvästi korkeampi kuin jalka ja sen yläpuolella oleva pohja; jos se ei onnistu, työkaluikkuna kertoo syyn.
 

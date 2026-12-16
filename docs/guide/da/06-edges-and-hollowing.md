@@ -83,7 +83,11 @@ Væggene vokser indad. Ydersiden forbliver som den er.
 
 {{ui:shell.edges}} betyder kun noget hvor de indvendige vægge går fra hinanden - ved et trin i formen eller omkring en åbning. Hjørnerne på hulrummet i en almindelig kasse er altid skarpe, med begge indstillinger. For en rundet inderside, rund formens ydre kanter først (se ovenfor), så hul den ud: indersiden følger med radius minus vægtykkelsen. Hvis den rundede inderside ikke kan bygges, hvilket kan ske med et omrids lavet af meget mange korte lige stykker såsom en tegnet skitse, bygger layerling den samme udhulede form med skarpe indvendige hjørner i stedet.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 Når toppen er den eneste åbne side, gør {{ui:shell.stack}} æsken stabelbar, som Gridfinity-bakker stables: bunden bliver en fod, smallere med væggen og 0,25 mm pr. side, der går ned i åbningen på æsken under ({{ui:shell.stackHeight}}, til at begynde med 3 mm). Over foden bliver æsken bredere i 45°, så den printes stående på foden uden support, og bunden ligger over foden, som er massiv. Toppen forbliver som den er, så alle låg passer. Med {{ui:lid.stackTop}} i Låg-værktøjet bærer et låg sådan en kasse i en bakke foroven; en kasse uden fod går ned i bakken med hele bunden og lågets spalte hele vejen rundt, hvor låget er bredere end kassen (et hætte-, skrue- eller bajonetlåg). {{ui:shell.stackLid}} laver et fladt låg med samme fod ved siden af æsken: foden går ned i æsken, og den næste æske står i dens kant. Det kræver vægge, der går lige op, og en krop, der er tydeligt højere end foden og bunden over den; virker det ikke, siger værktøjsvinduet hvorfor.
 

@@ -83,7 +83,11 @@ Dinding tumbuh ke arah dalam. Bahagian luar kekal seperti sedia ada.
 
 {{ui:shell.edges}} hanya penting di tempat dinding dalaman terpisah - pada bahagian bertingkat pada badan atau di sekeliling bukaan. Bucu rongga bagi kotak biasa sentiasa tajam bagi kedua-dua tetapan. Untuk bahagian dalam yang bulat, bulatkan tepi luar badan terlebih dahulu (lihat di atas), kemudian kosongkannya: bahagian dalam akan mengikutinya dengan jejari ditolak ketebalan dinding. Jika bahagian dalam yang bulat tidak dapat dibina, yang boleh berlaku apabila garis luar terdiri daripada terlalu banyak bahagian lurus yang pendek seperti lukisan yang disurih, layerling akan membina badan kosong yang sama dengan bucu dalam yang tajam sebagai gantinya.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 Dengan bahagian atas sebagai satu-satunya sisi yang terbuka, {{ui:shell.stack}} menjadikan kotak boleh disusun bertingkat seperti bekas Gridfinity: bahagian bawahnya menjadi tapak kaki yang lebih sempit mengikut ketebalan dinding dan 0.25 mm bagi setiap sisi, yang masuk ke dalam bukaan kotak di bawahnya ({{ui:shell.stackHeight}}, bermula pada 3 mm). Di atas tapak kaki itu, kotak melebar kepada saiz penuhnya pada sudut 45 darjah supaya ia boleh dicetak berdiri di atas tapak kakinya tanpa sokongan, dan lantainya dinaikkan di atas tapak kaki yang padu. Bahagian atas kekal seperti sedia ada, jadi setiap penutup daripada alat Penutup muat padanya. Dengan {{ui:lid.stackTop}} dalam alat Penutup, penutup membawa kotak sebegini dalam dulang di atasnya; kotak tanpa kaki masuk ke dulang itu dengan seluruh tapaknya dan celah penutup di sekeliling, jika penutup lebih lebar daripada kotak (penutup tudung, skru atau bayonet). {{ui:shell.stackLid}} menghasilkan penutup rata dengan tapak kaki yang sama di sebelah kotak: tapak kakinya masuk ke dalam kotak dan kotak seterusnya berdiri di dalam bingkainya. Ia memerlukan dinding yang menegak lurus dan badan yang jelas lebih tinggi daripada tapak kaki serta lantai di atasnya; jika tidak berjaya, tetingkap alat akan menyatakan sebabnya.
 

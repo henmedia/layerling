@@ -83,7 +83,11 @@ Die Wände wachsen nach innen. Außen bleibt alles, wie es ist.
 
 Die {{ui:shell.edges}} wirken nur dort, wo die Innenwände auseinanderlaufen - an einer Stufe im Körper oder rund um eine Öffnung. Die Ecken des Hohlraums eines einfachen Quaders sind mit beiden Einstellungen immer scharf. Für ein rundes Innere rundest du zuerst die Außenkanten des Körpers (siehe oben) und höhlst ihn dann aus: Das Innere folgt mit dem Radius minus der Wandstärke. Lässt sich das runde Innere nicht bauen, was bei einem Umriss aus sehr vielen kurzen geraden Stücken wie einer nachgezeichneten Zeichnung vorkommen kann, baut layerling denselben Hohlkörper stattdessen mit scharfen Innenecken.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 Ist oben die einzige offene Seite, macht {{ui:shell.stack}} die Box stapelbar, so wie Gridfinity-Boxen stapeln: Der Boden wird ein Fuß, um die Wand und 0,25 mm je Seite schmaler, der in die Öffnung der Box darunter greift ({{ui:shell.stackHeight}}, zu Beginn 3 mm). Über dem Fuß wird die Box unter 45° wieder voll breit, sie druckt also auf dem Fuß stehend ohne Stütze, und der Boden liegt über dem Fuß, der voll ist. Oben bleibt alles, wie es ist, deshalb passt jeder Deckel des Deckel-Werkzeugs. Mit {{ui:lid.stackTop}} im Deckel-Werkzeug trägt ein Deckel so eine Box oben in einer Mulde; eine Box ohne Fuß steht mit ihrem ganzen Boden und ringsum dem Spalt des Deckels darin, wo der Deckel breiter ist als die Box (Stülp-, Schraub- oder Bajonettdeckel). {{ui:shell.stackLid}} legt einen flachen Deckel mit demselben Fuß neben die Box: Sein Fuß greift in die Box, und die nächste Box steht in seinem Rand. Es braucht gerade Wände und einen Körper, der deutlich höher ist als Fuß und Boden darüber; geht es nicht, sagt das Werkzeugfenster warum.
 

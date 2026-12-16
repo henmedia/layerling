@@ -83,7 +83,11 @@ De wanden groeien naar binnen. De buitenkant blijft zoals hij is.
 
 De {{ui:shell.edges}} doen er alleen toe waar de binnenwanden uit elkaar gaan: bij een trede in het lichaam of rond een opening. De hoeken van de holte in een gewoon blok zijn altijd scherp, bij beide instellingen. Wil je een afgeronde binnenkant, rond dan eerst de buitenranden van het lichaam af (zie hierboven) en hol het daarna uit: de binnenkant volgt met de straal min de wanddikte. Kan de afgeronde binnenkant niet worden gebouwd, wat kan gebeuren bij een omtrek uit heel veel korte rechte stukjes zoals een overgetrokken tekening, dan bouwt layerling hetzelfde holle lichaam met scherpe binnenhoeken.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 Als de bovenkant de enige open zijde is, maakt {{ui:shell.stack}} de doos stapelbaar zoals Gridfinity-bakjes stapelen: de onderkant wordt een voet, smaller met de wand en 0,25 mm per kant, die in de opening van de doos eronder valt ({{ui:shell.stackHeight}}, in het begin 3 mm). Boven de voet wordt de doos onder 45 graden breder tot zijn volle maat, zodat hij op zijn voet staand zonder steun geprint wordt, en de bodem ligt hoger, boven de voet, die massief is. De bovenkant blijft zoals hij is, dus elk deksel van het gereedschap Deksel past. Met {{ui:lid.stackTop}} in het Deksel-gereedschap draagt een deksel zo'n doos in een bak bovenop; een doos zonder voet gaat met zijn hele bodem en de speling van het deksel rondom in die bak, waar het deksel breder is dan de doos (een opzet-, schroef- of bajonetdeksel). {{ui:shell.stackLid}} maakt naast de doos een plat deksel met dezelfde voet: zijn voet valt in de doos, en de volgende doos staat in zijn rand. Er zijn rechtopstaande wanden nodig en een lichaam dat duidelijk hoger is dan de voet en de bodem erboven; lukt het niet, dan zegt het gereedschapsvenster waarom.
 

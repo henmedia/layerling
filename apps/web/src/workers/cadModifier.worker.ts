@@ -22,7 +22,7 @@ import { DEFAULT_SHELL_SHELF_HEIGHT, clampShellShelfHeight, shellShelfEntry, she
 import { shellOpenSides } from "@/lib/shellLimits";
 import { offsetTorusRadii, torusSolid } from "@/lib/cadTorus";
 import { boxFrameSolid } from "@/lib/cadBoxFrame";
-import { CANNOT_OFFSET_MESSAGE, offsetSolid, offsetSolidSideways, orientedFaceNormal, shellLoftByCavity, shellSolid, shellThreadByCore, threadShellCoreOf, type ThreadShellCore } from "@/lib/cadShell";
+import { CANNOT_OFFSET_MESSAGE, offsetSolid, offsetSolidSideways, orientedFaceNormal, shellLoftByCavity, shellSolid, shellSolidOutward, shellThreadByCore, threadShellCoreOf, type ThreadShellCore } from "@/lib/cadShell";
 import { chamfilletSolid } from "@/lib/cadChamfillet";
 import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
 import { isBundleScopeKey } from "@/lib/cadModifierGroups";
@@ -1630,7 +1630,13 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
       // The edges a plain chamfer or fillet went over, for the check on faces it had no business with (#1503).
       let treatedEdges: ShapeHandle[] | null = null;
       let secondTry = false;
-      if (request.kind === "shell") {
+      if (request.kind === "shell" && request.shellOutward) {
+        // The wall grown outward (Discussion #2753); a torus grows by its tube, as with Offset (#2187).
+        const torus = offsetTorus && baseSolids.length === 1 ? offsetTorus : null;
+        const radii = torus ? offsetTorusRadii(torus.primitive.majorRadius, torus.primitive.minorRadius, request.amount, false, torus.scale) : null;
+        component = shellSolidOutward(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges,
+          torus && radii ? () => reconstructPrimitiveSolid(activeCad, { ...torus.primitive, ...radii }) : undefined);
+      } else if (request.kind === "shell") {
         // A threaded rod or screw is hollowed through its core, a loft through its own cavity; the floor of its own
         // hollows them the same way (Antigravity round 34: the plain shell over a thread ran past the time limit).
         const core = threadShellCore;

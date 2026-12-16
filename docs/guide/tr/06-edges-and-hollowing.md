@@ -83,7 +83,11 @@ Duvarlar içe doğru büyür. Dış yüzey olduğu gibi kalır.
 
 {{ui:shell.edges}}, yalnızca iç duvarların birbirinden ayrıldığı yerlerde — gövdedeki bir basamakta veya bir açıklığın çevresinde — önem taşır. Düz bir kutunun iç boşluğundaki köşeler her iki ayarda da daima keskindir. Yuvarlatılmış bir iç kısım için önce gövdenin dış kenarlarını yuvarlatın (yukarıya bakın), ardından içini boşaltın: iç kısım, yarıçap eksi duvar kalınlığıyla bunu takip eder. Yuvarlatılmış iç kısım oluşturulamazsa — örneğin üzerinden çizilmiş bir eskiz gibi çok sayıda kısa düz parçadan oluşan bir dış hatta bu durum yaşanabilir — layerling bunun yerine aynı boşaltılmış gövdeyi keskin iç köşelerle oluşturur.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 Açık kalan tek yüzey üst olduğunda, {{ui:shell.stack}} kutuyu Gridfinity kutularının istiflendiği şekilde istiflenebilir hale getirir: tabanı, duvar kalınlığı ve her yandan 0.25 mm kadar daha dar bir ayak olur ve alttaki kutunun ağzına oturur ({{ui:shell.stackHeight}}, başlangıçta 3 mm). Ayağın üzerinde kutu 45 derecelik açıyla tam boyutuna genişler; böylece destek olmadan ayağı üzerinde dik durarak yazdırılır ve taban, dolu olan ayağın üzerinde yükselir. Üst kısım olduğu gibi kalır; bu nedenle Kapak aracının tüm kapakları uymaya devam eder. Kapak aracındaki {{ui:lid.stackTop}} ile kapak böyle bir kutuyu üstündeki tablada taşır; ayağı olmayan bir kutu, kapak kutudan geniş olduğunda (geçme, vidalı veya süngü kapak) tüm tabanıyla ve çevresinde kapağın boşluğuyla bu tablaya oturur. {{ui:shell.stackLid}}, kutunun yanında aynı ayağa sahip düz bir kapak oluşturur: kapağın ayağı kutunun içine girer ve bir sonraki kutu kapağın kenar çıkıntısına oturur. Bunun için dik yükselen duvarlar ile ayaktan ve üzerindeki tabandan belirgin şekilde daha yüksek bir gövde gerekir; çalışmadığında araç penceresi nedenini bildirir.
 

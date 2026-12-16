@@ -83,7 +83,11 @@ Les murs grandissent vers l’intérieur. L’extérieur reste tel quel.
 
 Le {{ui:shell.edges}} n'a d'importance que là où les parois intérieures s'écartent - à un niveau du corps ou autour d'une ouverture. Les coins de la cavité d'une boîte ordinaire sont toujours pointus, avec les deux réglages. Pour un intérieur arrondi, arrondissez d'abord les bords extérieurs du corps (voir ci-dessus), puis creusez-le : l'intérieur suit avec le rayon moins l'épaisseur de paroi. Si l'intérieur arrondi ne peut pas être construit, ce qui peut arriver avec un contour composé de très nombreuses pièces droites courtes telles qu'un dessin tracé, layerling construit à la place le même corps creux avec des coins intérieurs pointus.
 
+**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
+
+**{{ui:shell.extras}}:** {{ui:shell.extrasHint}}
 
 Quand le haut est le seul côté ouvert, {{ui:shell.stack}} rend la boîte empilable à la manière des bacs Gridfinity : son dessous devient un pied, plus étroit de l'épaisseur de la paroi et de 0,25 mm par côté, qui entre dans l'ouverture de la boîte du dessous ({{ui:shell.stackHeight}}, 3 mm au départ). Au-dessus du pied, la boîte s'élargit jusqu'à sa pleine taille à 45 degrés, si bien qu'elle s'imprime debout sur son pied sans supports, et le fond est surélevé au-dessus du pied, qui est plein. Le haut reste tel quel, donc tout couvercle de l'outil Couvercle s'adapte. Avec {{ui:lid.stackTop}} dans l'outil Couvercle, un couvercle porte une telle boîte dans un plateau au-dessus ; une boîte sans pied entre dans ce plateau par tout son fond, avec le jeu du couvercle tout autour, là où le couvercle est plus large que la boîte (couvercle emboîtant, à vis ou à baïonnette). {{ui:shell.stackLid}} crée à côté de la boîte un couvercle plat avec le même pied : son pied entre dans la boîte et la boîte suivante se pose dans son rebord. Il faut des parois bien droites et un corps nettement plus haut que le pied et le fond au-dessus ; si cela ne marche pas, la fenêtre de l'outil en donne la raison.
 
