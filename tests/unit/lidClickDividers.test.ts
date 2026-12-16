@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import Module from "manifold-3d";
+import { lidForSolid, normalizeLidOptions, type LidOptions } from "@/lib/lidTool";
+
+/* Click bumps only on the dividers (Discussion #2378): the outer walls stay free, for finger notches say. */
+
+type Kernel = Awaited<ReturnType<typeof Module>>;
+
+/** A box 90 wide (x), 40 deep, 30 tall (y up) with 2 mm walls, in `columns` compartments, divided by walls `divider` thick. */
+async function box(columns: number, divider = 2) {
+  const kernel = await Module();
+  kernel.setup();
+  let body = kernel.Manifold.cube([90, 30, 40], true).translate([0, 15, 0]).subtract(kernel.Manifold.cube([86, 30, 36], true).translate([0, 17, 0]));
+  for (let index = 1; index < columns; index += 1) {
+    body = body.add(kernel.Manifold.cube([divider, 30, 36.2], true).translate([-43 + (86 * index) / columns, 15, 0]));
+  }
+  return { kernel, body };
+}
+
+/** The dimples' middles in the scene (x across, z front to back), or the error's code. */
+function dimples({ kernel, body }: { kernel: Kernel; body: import("manifold-3d").Manifold }, options: Partial<LidOptions>) {
+  const result = lidForSolid(kernel, body, normalizeLidOptions({ type: "plug", clickBumps: true, ...options }));
+  if ("error" in result) return result.error.code;
+  return result.clickBumps!.dimples.decompose().map((dimple) => {
+    const { min, max } = dimple.boundingBox();
+    return { x: (min[0] + max[0]) / 2, z: (min[2] + max[2]) / 2 };
+  });
+}
+
+/** Whether a dimple sits in one of the two dividers of a box with three compartments, not in an outer wall. */
+const inDivider = ({ x, z }: { x: number; z: number }) => Math.abs(Math.abs(x) - 43 / 3) < 2.5 && Math.abs(z) < 17;
+
+describe("click bumps only on the dividers", () => {
+  it("puts them all against the walls between compartments, fewer than all round", { timeout: 60_000 }, async () => {
+    const three = await box(3);
+    const all = dimples(three, {});
+    const some = dimples(three, { clickBumpsOn: "dividers" });
+    if (typeof all === "string" || typeof some === "string") throw new Error(`${all} ${some}`);
+    expect(some.length).toBeGreaterThan(0);
+    expect(some.every(inDivider)).toBe(true);
+    expect(all.some((dimple) => !inDivider(dimple))).toBe(true);
+    expect(all.length).toBeGreaterThan(some.length);
+  });
+
+  it("keeps them there beside finger notches in the front and back", { timeout: 60_000 }, async () => {
+    const some = dimples(await box(3), { clickBumpsOn: "dividers", handle: "notch", notches: 2 });
+    if (typeof some === "string") throw new Error(some);
+    expect(some.every(inDivider)).toBe(true);
+  });
+
+  it("refuses dividers too thin for a dimple", { timeout: 60_000 }, async () => {
+    expect(dimples(await box(3, 0.8), { clickBumpsOn: "dividers" })).toBe("clickBumpsNoDivider");
+  });
+
+  it("goes all round in a box without dividers", { timeout: 60_000 }, async () => {
+    const one = await box(1);
+    expect(dimples(one, { clickBumpsOn: "dividers" })).toEqual(dimples(one, {}));
+  });
+
+  it("reads only the two known choices", () => {
+    expect(normalizeLidOptions({ clickBumpsOn: "dividers" }).clickBumpsOn).toBe("dividers");
+    expect(normalizeLidOptions({ clickBumpsOn: "corners" as LidOptions["clickBumpsOn"] }).clickBumpsOn).toBe("all");
+  });
+});

@@ -205,5 +205,24 @@
     "guide": {
       "section": "settingsControls"
     }
+  },
+  {
+    "topic": {
+      "en": "Make lid",
+      "de": "Deckel erstellen"
+    },
+    "title": {
+      "en": "Click bumps only on the dividers",
+      "da": "Klikknopper kun på skillevæggene",
+      "de": "Rastnoppen nur an den Trennwänden"
+    },
+    "body": {
+      "en": "In a box with compartments, Click bumps on can now be set to Dividers only. The bumps then sit against the walls between the compartments and the outer walls stay free, for example for finger notches.",
+      "da": "I en kasse med rum kan \"Klikknopper på\" nu sættes til \"Kun skillevægge\". Knopperne sidder så mod væggene mellem rummene, og ydervæggene forbliver fri, fx til fingergreb.",
+      "de": "Bei einer Box mit Fächern lässt sich „Rastnoppen an“ jetzt auf „Nur Trennwände“ stellen. Die Noppen sitzen dann an den Wänden zwischen den Fächern, und die Außenwände bleiben frei, zum Beispiel für Griffmulden."
+    },
+    "guide": {
+      "chapter": "edges"
+    }
   }
 ]

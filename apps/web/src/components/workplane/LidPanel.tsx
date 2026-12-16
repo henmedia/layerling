@@ -71,7 +71,7 @@ import {
   bayonetTurn,
   flipTopThickness,
   hingeKnuckleRadius,
-  lidClickBumpsFit,
+  lidClickBumpsOnFits, LID_CLICK_BUMPS_ON, lidClickBumpsFit,
   lidFlipTopFits,
   lidHandleFits,
   lidHingeStyle,
@@ -1075,6 +1075,29 @@ export function LidPanel({
           onChange={(value) => onChange({ clickBumpHeight: value })}
         />
         {slide ? null : <span className="shell-openings-summary">{t("lid.clickBumpHeightHint")}</span>}
+        {/* Only the walls between compartments (Discussion #2378), offered where the body has some. */}
+        {lidClickBumpsOnFits(settings) && (rooms?.rooms.length ?? 0) > 1 ? (
+          <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("lid.clickBumpsOn")} data-testid="lid-click-bumps-on">
+            <span>{t("lid.clickBumpsOn")}</span>
+            <div className="shell-opening-options">
+              {LID_CLICK_BUMPS_ON.map((where) => (
+                <button
+                  key={where}
+                  type="button"
+                  role="radio"
+                  data-testid={`lid-click-bumps-${where}`}
+                  aria-checked={settings.clickBumpsOn === where}
+                  className={settings.clickBumpsOn === where ? "active" : ""}
+                  disabled={busy}
+                  onClick={() => onChange({ clickBumpsOn: where })}
+                >
+                  {t(`lid.clickBumpsOn.${where}`)}
+                </button>
+              ))}
+            </div>
+            {settings.clickBumpsOn === "dividers" ? <span className="shell-openings-summary">{t("lid.clickBumpsOnHint")}</span> : null}
+          </div>
+        ) : null}
       </>) : null}
 
       {/* On the side the lid opens at: the front, or opposite the hinge; a slide-in lid's on its end at the cut wall. */}

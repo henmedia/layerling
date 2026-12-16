@@ -205,6 +205,12 @@ export type LidOptions = {
   hingeSnap: boolean;
   clickBumps: boolean;
   clickBumpHeight: number;
+  /**
+   * Which walls the click bumps of a lip go against (Discussion #2378): `all`, every side of every compartment, or
+   * `dividers`, only the walls between two compartments, which leaves the outer walls free. A box with one opening has no
+   * dividers and gets them all round either way, and so does a cap, whose rim goes round the outside.
+   */
+  clickBumpsOn: LidClickBumpsOn;
   handle: LidHandle;
   /** How many finger notches a lid without a hinge gets (Discussion #2378): front; front and back; or every side. */
   notches: LidNotchCount;
@@ -300,6 +306,12 @@ export type LidOptions = {
   splitCounts: number[];
 };
 
+/** Which walls a lip's click bumps go against (see `LidOptions.clickBumpsOn`). */
+export type LidClickBumpsOn = "all" | "dividers";
+export const LID_CLICK_BUMPS_ON: readonly LidClickBumpsOn[] = ["all", "dividers"];
+/** The step in mm in which `dividers` looks from a bump's place through the wall for another compartment. */
+const DIVIDER_STEP = 0.2;
+
 /** How a lid is split over the compartments of a box (see `LidOptions.split`). */
 export type LidSplit = "none" | "each" | "custom";
 export const LID_SPLITS: readonly LidSplit[] = ["none", "each", "custom"];
@@ -381,7 +393,7 @@ export const LID_DEFAULTS: LidOptions = {
   type: "plug", thickness: 2, gap: 0.2, depth: 4, wall: 1.6, magnets: false, magnetDiameter: 6, magnetHeight: 2, magnetGap: 0.1,
   cornerScrews: false, cornerScrewSize: "M3", cornerScrewFastener: "insert", cornerScrewHead: "countersunk", twoCorners: false,
   hinge: false, hingePin: 1.75, hingeGap: 0.3, hingePinPlay: 0.2, hingeKnuckles: 0, hingePrintPin: false, hingeSide: "back", hingeTeardrop: true, hingeStyle: "outside", hingeEndPlugs: false, hingeWallFill: false, hingeSnap: false,
-  clickBumps: false, clickBumpHeight: 0.4, handle: "none", notches: 1, threadPitch: 3, threadTurns: 2, threadOffset: 0, threadStandard: "own", flushBase: false, openThrough: false,
+  clickBumps: false, clickBumpHeight: 0.4, clickBumpsOn: "all", handle: "none", notches: 1, threadPitch: 3, threadTurns: 2, threadOffset: 0, threadStandard: "own", flushBase: false, openThrough: false,
   bayonetLugs: 3, bayonetDepth: 8, bayonetAxialGap: 0.3, bayonetDetent: 0.3, bayonetTurn: 0, tether: false,
   flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, slideSide: "front", slideFrame: 0,
   latches: 0, latchBack: false, latchSides: 0, latchWidth: DEFAULT_LID_LATCH_WIDTH, latchGrip: DEFAULT_LID_LATCH_GRIP, latchInPlace: false,
@@ -1050,6 +1062,8 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   if (value?.clickBumps === true || value?.clickBumps === "true") result.clickBumps = true;
   const clickBumpHeight = finiteNumber(value?.clickBumpHeight);
   if (clickBumpHeight !== null) result.clickBumpHeight = clamp(clickBumpHeight, MIN_CLICK_BUMP_HEIGHT, MAX_CLICK_BUMP_HEIGHT);
+  const clickBumpsOn = typeof value?.clickBumpsOn === "string" ? value.clickBumpsOn.trim().toLowerCase() : "";
+  if ((LID_CLICK_BUMPS_ON as readonly string[]).includes(clickBumpsOn)) result.clickBumpsOn = clickBumpsOn as LidClickBumpsOn;
   const handle = typeof value?.handle === "string" ? value.handle.trim().toLowerCase() : "";
   if ((LID_HANDLES as readonly string[]).includes(handle)) result.handle = handle as LidHandle;
   const notches = finiteNumber(value?.notches);
@@ -1513,6 +1527,11 @@ export function lidNeckFitPatch(shape: WorkplaneShape, standard: Exclude<LidThre
   const inner = (diameter / 2) * Math.cos(Math.PI / sides);
   if (diameter / 2 - inner > SCREW_ROUND || lidNeckFit(standard, { outer: diameter / 2, inner })) return null;
   return { width: diameter, depth: diameter, size: diameter };
+}
+
+/** Whether the walls of the click bumps can be picked: a lip's bumps under one lid; a cap's go round its outside. */
+export function lidClickBumpsOnFits(options: Pick<LidOptions, "type" | "split">) {
+  return (options.type === "plug" || options.type === "both") && options.split === "none";
 }
 
 /**
@@ -2021,7 +2040,7 @@ export type LidError =
   | { code: "notClosed" | "notOpen" | "sideOpen" | "rimNotLevel" | "tooSmall" | "tooShallow" | "empty" | "magnetsNoRoom" | "hingeLidType" | "hingeNoBack" | "hingeTooLow" | "hingeStyleStraight" | "hingeStyleMagnets" | "pivotNoSides" }
   | { code: "endPlugsFlush" | "endPlugsShort" | "hingeSnapOutside" }
   | { code: "stackTopType" | "stackTopExtras" }
-  | { code: "clickBumpsNoLip" | "clickBumpsNoRoom" | "handlePivot" | "handleSideShort" | "handleNotchNoRoom" | "handleNotchesTouch" }
+  | { code: "clickBumpsNoLip" | "clickBumpsNoRoom" | "clickBumpsNoDivider" | "handlePivot" | "handleSideShort" | "handleNotchNoRoom" | "handleNotchesTouch" }
   | { code: "screwExtras" | "screwNotRound" | "screwThinWall" }
   | { code: "screwTooLow" | "screwRimRound"; height: number }
   | { code: "screwGapDeep" | "screwStandardGapDeep"; gap: number }
@@ -4121,7 +4140,7 @@ function splitLidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
         labels = owner.map((index) => (index >= 0 ? options.labels[index] ?? "" : ""));
       }
       owners.push(owner);
-      const result = lidForStandingSolid(runtime, piece, { ...options, split: "none", splitCounts: [], labels, labelSide: labelled ? options.labelSide : "none" });
+      const result = lidForStandingSolid(runtime, piece, { ...options, clickBumpsOn: "all", split: "none", splitCounts: [], labels, labelSide: labelled ? options.labelSide : "none" });
       if ("error" in result) return result;
       results.push(result);
     }
@@ -5936,8 +5955,23 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const dimpleReach = BUMP_RADIUS + DIMPLE_PLAY;
       const besideNotch = notch ? middle - dimpleReach < notch.high + NOTCH_SKIN && middle + dimpleReach > notch.low - NOTCH_SKIN : false;
       const centres: Point[] = [];
-      for (const face of faces) {
+      // With `dividers` a bump stays only where another compartment lies across its wall: looking out from its place,
+      // that compartment comes before the body's outline ends.
+      const dividersOnly = options.clickBumpsOn === "dividers" && pieces.length > 1;
+      const body = dividersOnly ? (outline.toPolygons() as Point[][]) : [];
+      const far = dividersOnly ? Math.hypot(outline.bounds().max[0] - outline.bounds().min[0], outline.bounds().max[1] - outline.bounds().min[1]) : 0;
+      for (const [number, face] of faces.entries()) {
+        const beyond = dividersOnly ? (keep(created, opening.subtract(pieces[number])).toPolygons() as Point[][]) : [];
+        const onDivider = (point: Point, outward: Point) => {
+          for (let distance = DIVIDER_STEP; distance <= far; distance += DIVIDER_STEP) {
+            const spot: Point = [point[0] + outward[0] * distance, point[1] + outward[1] * distance];
+            if (insideOutline(beyond, spot)) return true;
+            if (!insideOutline(body, spot)) return false;
+          }
+          return false;
+        };
         for (const { point, outward, along, reach: sideReach } of clickBumpPlaces(face.contour.toPolygons() as Point[][])) {
+          if (dividersOnly && !onDivider(point, outward)) continue;
           // The lid turns on the hinge's side, so none goes there.
           if (options.hinge && outward[0] * hingeWay[0] + outward[1] * hingeWay[1] > Math.SQRT1_2) continue;
           const way = onLip ? outward : [-outward[0], -outward[1]];
@@ -5962,7 +5996,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
           if (centre) centres.push(centre);
         }
       }
-      if (!centres.length) return { error: { code: "clickBumpsNoRoom" } };
+      if (!centres.length) return { error: { code: dividersOnly ? "clickBumpsNoDivider" : "clickBumpsNoRoom" } };
       const balls = (radius: number) => unionOf(centres.map(([x, y]) => keep(created, keep(created, runtime.Manifold.sphere(radius, BUMP_SIDES)).translate([x, y, middle]))));
       const low = middle - dimpleReach - 1;
       const high = middle + dimpleReach + 1;
@@ -6328,6 +6362,8 @@ export function lidErrorMessage(error: LidError) {
       return t("lid.error.clickBumpsNoLip");
     case "clickBumpsNoRoom":
       return t("lid.error.clickBumpsNoRoom");
+    case "clickBumpsNoDivider":
+      return t("lid.error.clickBumpsNoDivider");
     case "handlePivot":
       return t("lid.error.handlePivot");
     case "handleSideShort":
@@ -6520,6 +6556,7 @@ export function lidPanelAsk(tool: LidOptions): LidOptions {
     hingeSnap: tool.hingeSnap && hingeStyle === "outside",
     hingePrintPin: tool.hingePrintPin && !(tool.hingeSnap && hingeStyle === "outside"),
     clickBumps: tool.clickBumps && lidClickBumpsFit(tool),
+    clickBumpsOn: tool.clickBumps && lidClickBumpsOnFits(tool) ? tool.clickBumpsOn : "all",
     handle: lidHandleFits(tool) ? tool.handle : "none",
     notches: lidHandleFits(tool) && tool.handle === "notch" && !tool.hinge && !lidSlides(tool) ? tool.notches : 1,
     flushBase: tool.flushBase && lidFlushBaseFits(tool) && !tool.tether,
