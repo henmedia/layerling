@@ -1,4 +1,4 @@
-import { poseCarriedSince } from "@/lib/shellRebuildPose";
+import { offsetCarriedSince, poseCarriedSince } from "@/lib/shellRebuildPose";
 import { bentTubeSettings, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
 import { PRESERVED_SHAPE_METADATA_KEYS } from "@/lib/shapeMetadataCarry";
 import { canonicalizeShape, hollowStretchSincePicture, withHoleMode } from "@/lib/workplaneShapes";
@@ -230,6 +230,13 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
   const toggleMirror = (beforeValue: boolean | undefined, currentValue: boolean | undefined, appliedValue: boolean | undefined) => (
     Boolean(beforeValue) !== (Boolean(currentValue) !== Boolean(appliedValue))
   ) || undefined;
+  const offset = applied
+    ? offsetCarriedSince({
+      x: before.x - applied.x,
+      y: (before.elevation ?? 0) + before.height / 2 - (applied.elevation + applied.height / 2),
+      z: before.z - applied.z,
+    }, applied, shape)
+    : null;
   const restored: WorkplaneShape = {
     ...before,
     id: shape.id,
@@ -239,12 +246,12 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     // How it is drawn and filed now, its locks, pins and links, not as they were when the step was laid: a body
     // locked or linked after its fillet lost that again when the fillet was taken back (Antigravity round 31, 38, 35).
     ...currentMetadata(shape),
-    x: applied ? before.x + shape.x - applied.x : before.x,
-    z: applied ? before.z + shape.z - applied.z : before.z,
+    x: offset ? shape.x + offset.x : before.x,
+    z: offset ? shape.z + offset.z : before.z,
     // Kept by its middle, as x and z are: a body turned before it was baked has its bottom elsewhere, and kept by
     // the bottom a teardrop stood up and hollowed sank 28 mm into the plate when it was made bigger (Discussion #1150).
-    elevation: applied
-      ? (before.elevation ?? 0) + before.height / 2 + ((shape.elevation ?? 0) + shape.height / 2) - (applied.elevation + applied.height / 2) - height / 2
+    elevation: offset
+      ? (shape.elevation ?? 0) + shape.height / 2 + offset.y - height / 2
       : before.elevation,
     width,
     depth,

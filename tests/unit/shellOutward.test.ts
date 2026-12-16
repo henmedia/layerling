@@ -120,6 +120,21 @@ describe("a wall grown outward", () => {
     expect(restoreShapeBeforeEdgeTreatment({ ...once, rotation: 300 }, first).rotation).toBe(30);
   });
 
+  it("comes back in its cavity when the hollowing is taken off a body mirrored or turned since (Antigravity, round 7)", () => {
+    // A 30 x 20 x 10 box open to the left: the wall on the right moves the middle from 0 to 1.
+    const body = hollowed("box", [30, 20, 10], 2);
+    const entry = { ...body.edgeTreatmentHistory![0], before: { ...body.edgeTreatmentHistory![0].before, x: 0, z: 0, elevation: 0 }, appliedFrame: { ...frame(32, 24, 14, 0), x: 1, z: 0, elevation: -2 } };
+    const now = { ...body, x: 1, z: 0, elevation: -2, width: 32, depth: 24, height: 14, edgeTreatmentHistory: [entry] } as unknown as WorkplaneShape;
+    const place = (change: Partial<WorkplaneShape>) => {
+      const back = restoreShapeBeforeEdgeTreatment({ ...now, ...change }, entry);
+      return [back.x, back.z, back.elevation ?? 0].map((value) => Number(value.toFixed(4)) + 0);
+    };
+    expect(place({})).toEqual([0, 0, 0]);
+    expect(place({ mirrorX: true })).toEqual([2, 0, 0]);
+    expect(place({ rotation: 90 })).toEqual([1, 1, 0]);
+    expect(place({ x: 11, mirrorX: true })).toEqual([12, 0, 0]);
+  });
+
   it("offers no neck fit where the walls alone are wider than the neck (Antigravity, round 1)", () => {
     expect(lidNeckFitPatch(hollowed("cylinder", [10, 10, 30], 15), "pco1881")).toBeNull();
     expect(lidNeckFitPatch(hollowed("cylinder", [10, 10, 30], 2), "pco1881")).not.toBeNull();
