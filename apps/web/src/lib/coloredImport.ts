@@ -64,8 +64,8 @@ export function placeColoredParts(
   const file = bounds(...parts.map((part) => part.positions));
   let fallback = 0;
   return parts.map((part, index): WorkplaneShape => {
-    const shape = build(part.positions, part.normals);
     const own = bounds(part.positions);
+    const shape = build(part.positions, part.normals);
     // Kept where the file puts it (Issue #1939), every part stands at its own place in the file's frame.
     const position = placement.keepPosition
       ? { x: own.centerX, z: own.centerZ, elevation: own.minY }
