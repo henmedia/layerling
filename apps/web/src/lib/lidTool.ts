@@ -3586,10 +3586,10 @@ export const SLIDE_OVER_ABOVE = 3;
 const SLIDE_OVER_BUMP_IN = 1.5;
 /** A slide-over lid's click bump is a piece of a ball of this radius at least, in mm, so it fits the band above the groove. */
 const SLIDE_OVER_BUMP_RADIUS = 1;
-/** A side wall's edges that turn off the way the lid slides by no more than this (the tangent, about 1.5 degrees) are its straight part. */
-const SLIDE_RUN_TURN = 0.026;
-/** How far in from the outermost point of its side such an edge may lie, in mm. */
-const SLIDE_RUN_NEAR = 1.5;
+/** Where a slide-over lid's click bumps may sit is looked up every this many mm along the walls. */
+const SLIDE_BUMP_STEP = 0.1;
+/** A wall no further in than this, in mm, is as good as on the line through its outermost point. */
+const SLIDE_BUMP_FLAT = 0.005;
 
 /**
  * A lid that slides over the outside of a box (`slideOver`), worked out as `slidePlan` is, with the wall it slides in
@@ -3634,20 +3634,39 @@ export function slideOverPlan(sliceAt: LidSlicer, options: LidOptions, top: numb
 }
 
 /**
- * From where to where (y) the outline's side wall at `x` runs straight: its edges within SLIDE_RUN_TURN of the way the lid
- * slides, so a wall standing a little askew counts whole, and the edges of a rounding do not. Null when it has none.
+ * Where along the side walls (y) a slide-over lid's two click bumps sit, or null where they would not reach both walls.
+ * The skirts run straight past whatever the walls do, so a bump only holds where its wall comes close to the outermost
+ * line of its side. The place nearest the front is taken, SLIDE_OVER_BUMP_IN behind where the walls start to: first where
+ * both stay on that line as far as the bump reaches, else where neither is further in than half the bump's height, else
+ * the same without the room in front.
  */
-function straightRun(outline: readonly (readonly Point[])[], x: number): [number, number] | null {
-  let run: [number, number] | null = null;
-  for (const polygon of outline) {
-    polygon.forEach((a, index) => {
-      const b = polygon[(index + 1) % polygon.length];
-      const along = Math.abs(b[1] - a[1]);
-      if (Math.abs(b[0] - a[0]) > along * SLIDE_RUN_TURN || Math.max(Math.abs(a[0] - x), Math.abs(b[0] - x)) > SLIDE_RUN_NEAR) return;
-      run = [Math.min(run?.[0] ?? Infinity, a[1], b[1]), Math.max(run?.[1] ?? -Infinity, a[1], b[1])];
-    });
+function slideOverBumpPlace(outline: readonly (readonly Point[])[], radius: number, height: number): number | null {
+  const [left, front, right, back] = boundsOf(outline);
+  // How far in the walls are at one place, the worse of the two; a hair behind it, so an edge across is not its wall.
+  const insetAt = (at: number) => {
+    const y = at + 1e-6;
+    let [low, high] = [Infinity, -Infinity];
+    for (const polygon of outline) {
+      polygon.forEach((a, index) => {
+        const b = polygon[(index + 1) % polygon.length];
+        if ((a[1] <= y) === (b[1] <= y)) return;
+        const x = a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0]);
+        low = Math.min(low, x);
+        high = Math.max(high, x);
+      });
+    }
+    return Math.max(low - left, right - high);
+  };
+  const insets = Array.from({ length: Math.ceil((back - front) / SLIDE_BUMP_STEP) }, (_, index) => insetAt(front + index * SLIDE_BUMP_STEP));
+  for (const [before, reach] of [[SLIDE_OVER_BUMP_IN, SLIDE_BUMP_FLAT], [SLIDE_OVER_BUMP_IN, height / 2], [0, height / 2]]) {
+    const span = Math.ceil((before + 2 * radius) / SLIDE_BUMP_STEP - 1e-6);
+    let good = 0;
+    for (let index = 0; index < insets.length; index += 1) {
+      good = insets[index] <= reach ? good + 1 : 0;
+      if (good > span) return front + (index - span) * SLIDE_BUMP_STEP + before + radius;
+    }
   }
-  return run;
+  return null;
 }
 
 /**
@@ -3664,6 +3683,7 @@ function straightRun(outline: readonly (readonly Point[])[], x: number): [number
  * - With click bumps, one bump on the inner face of each side skirt near its front, in the middle of the band of wall
  *   above the groove, and a dimple for it in the wall: on the last millimetres of its way the skirt bends out as the bump
  *   rides on the wall, and it clicks in, so the lid does not slide out by itself on a bumpy road.
+ *   There are none on a box whose walls leave them no place to hold (`slideOverBumpPlace`).
  * - With a finger notch, SLIDE_GRIP_GROOVES grooves across the roof near its front; with a pull tab, the tab on its front,
  *   as thick as the roof.
  */
@@ -3717,12 +3737,9 @@ function slideOverSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: Li
     const radius = Math.max(SLIDE_OVER_BUMP_RADIUS, gap + height);
     const grooveTop = floor + tip + slant + depth;
     const z = (grooveTop + top) / 2;
-    // Behind the front where the walls run straight, so the bump rides on a flat wall and not past a rounded corner; in
-    // the middle of the straight stretch where that is too short.
-    const [rightRun, leftRun] = [right, left].map((x) => straightRun(plan.outline, x) ?? [front, back]);
-    const [from, to] = [Math.max(rightRun[0], leftRun[0]), Math.min(rightRun[1], leftRun[1])];
-    const y = Math.min(from + SLIDE_OVER_BUMP_IN + radius, (from + to) / 2);
-    for (const side of [1, -1] as const) {
+    const place = slideOverBumpPlace(plan.outline, radius, height);
+    const y = place ?? 0;
+    for (const side of place === null ? [] : [1, -1] as const) {
       // The ball's middle outside the skirt's inner face, so that the gap and the bump's height of it stand in from it.
       const face = side > 0 ? right + gap : left - gap;
       const middle = face + side * (radius - gap - height);
@@ -3732,7 +3749,7 @@ function slideOverSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: Li
       // The dimple: the same ball the gap larger, in the wall.
       cutParts.push(keep(created, keep(created, runtime.Manifold.sphere(radius + gap, BUMP_SIDES)).translate([middle, y, z])));
     }
-    bumps = 2;
+    bumps = place === null ? 0 : 2;
   }
   let lid = keep(created, runtime.Manifold.union(lidParts));
   const cuts = keep(created, runtime.Manifold.union(cutParts));
