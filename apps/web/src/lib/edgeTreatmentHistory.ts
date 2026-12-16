@@ -189,13 +189,16 @@ function appliedFrameCarriedThroughLaterFeatures(history: readonly EdgeTreatment
   return { ...applied, width, depth, height, x, z, elevation: center - height / 2 };
 }
 
-/** Whether this entry was laid on a body that was turned at the time: the kernel baked the turn into the mesh (#2190). */
+/** Whether this entry was laid on a body turned or mirrored at the time: the kernel baked that into the mesh (#2190). */
 export function laidTurned(entry: EdgeTreatmentHistoryEntry) {
   const frame = entry.appliedFrame;
   if (!frame) return false;
   return Math.abs(frame.rotation - (entry.before.rotation ?? 0)) > 1e-6
     || Math.abs(frame.rotationX - (entry.before.rotationX ?? 0)) > 1e-6
-    || Math.abs(frame.rotationZ - (entry.before.rotationZ ?? 0)) > 1e-6;
+    || Math.abs(frame.rotationZ - (entry.before.rotationZ ?? 0)) > 1e-6
+    || Boolean(frame.mirrorX) !== Boolean(entry.before.mirrorX)
+    || Boolean(frame.mirrorY) !== Boolean(entry.before.mirrorY)
+    || Boolean(frame.mirrorZ) !== Boolean(entry.before.mirrorZ);
 }
 
 export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: EdgeTreatmentHistoryEntry): WorkplaneShape {

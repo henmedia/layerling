@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ShellPanel } from "@/components/workplane/ShellPanel";
-import { restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
+import { laidTurned, restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { shellInwardThickness, shellOutwardGrowth } from "@/lib/shellLimits";
 import { shellPreviewKey } from "@/lib/shellPreview";
@@ -98,6 +98,12 @@ describe("a wall grown outward", () => {
     // The editor takes such a fillet off first, so the body is hollowed again in its own pose and the open side stays (inward too).
     const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
     expect(editor).toContain("edgeTreatmentsAfterShell(stale)?.some(laidTurned)");
+  });
+
+  it("takes a fillet laid on a mirrored body off as one laid on a turned one (Antigravity, round 5)", () => {
+    const body = hollowed("box", [30, 30, 10], 2);
+    const laid = (before: Partial<WorkplaneShape>) => laidTurned({ id: "f", createdAt: 2, feature: { kind: "fillet", amount: 1, edgeCount: 1, edgeIds: ["e1"] }, before: { ...body, ...before }, appliedFrame: frame(34, 34, 12, 0) } as never);
+    expect([laid({}), laid({ mirrorX: true }), laid({ mirrorZ: true }), laid({ rotation: 90 })]).toEqual([false, true, true, true]);
   });
 
   it("offers no neck fit where the walls alone are wider than the neck (Antigravity, round 1)", () => {
