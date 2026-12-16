@@ -1,13 +1,21 @@
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // @ts-expect-error a plain module without types
 import { checkTarget, meshExportTarget, writeTarget } from "../../scripts/layerling-mcp-files.mjs";
+
+// A drive without hard links, as FAT and some network shares are, when the flag is set.
+const drive = vi.hoisted(() => ({ noLinks: false }));
+vi.mock("node:fs/promises", async (original) => {
+  const real = await original<typeof import("node:fs/promises")>();
+  const link: typeof real.link = (from, to) => drive.noLinks ? Promise.reject(Object.assign(new Error("no links"), { code: "ENOTSUP" })) : real.link(from, to);
+  return { ...real, default: { ...real, link }, link };
+});
 
 let folder = "";
 beforeEach(() => { folder = mkdtempSync(join(tmpdir(), "layerling-export-")); });
@@ -37,11 +45,32 @@ describe("where layerling_export_mesh writes", () => {
     expect(readdirSync(join(folder, "sub"))).toEqual(["part.stl"]);
   });
 
-  it("lets only one of two exports at once have the place", async () => {
+  it.each([false, true])("lets only one of two exports at once have the place (drive without links: %s)", async (noLinks) => {
+    drive.noLinks = noLinks;
     const target = join(folder, "part.stl");
     const done = await Promise.allSettled(["one", "two"].map((text) => writeTarget(target, Buffer.from(text), false)));
+    drive.noLinks = false;
     expect(done.map((entry) => entry.status).sort()).toEqual(["fulfilled", "rejected"]);
     expect(readdirSync(folder)).toEqual(["part.stl"]);
+    expect(readFileSync(target, "utf8")).toBe(done[0].status === "fulfilled" ? "one" : "two");
+  });
+
+  it("names what is in the way: a file as the folder, a write-protected file, a link to nowhere", async () => {
+    writeFileSync(join(folder, "plain"), "x");
+    await expect(writeTarget(join(folder, "plain", "part.stl"), Buffer.from("a"), true)).rejects.toThrow(/Could not write/);
+    const locked = join(folder, "locked.stl");
+    writeFileSync(locked, "old");
+    chmodSync(locked, 0o444);
+    // Root may write anything.
+    if (process.getuid?.() !== 0) await expect(checkTarget(locked, true)).rejects.toThrow(/Could not write/);
+    chmodSync(locked, 0o666);
+    symlinkSync(join(folder, "nowhere"), join(folder, "lost.stl"), "junction");
+    await expect(checkTarget(join(folder, "lost.stl"), false)).rejects.toThrow(/already exists/);
+  });
+
+  it.runIf(process.platform === "win32")("leaves no file behind for a name with a colon", async () => {
+    await expect(writeTarget(join(folder, "a.txt:b.stl"), Buffer.from("a"), false)).rejects.toThrow(/colon/);
+    expect(readdirSync(folder)).toEqual([]);
   });
 
   it("refuses a folder", async () => {

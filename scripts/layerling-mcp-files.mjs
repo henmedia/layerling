@@ -2,7 +2,8 @@
 // path stands for, whether it may take the place of a file that is there, and the write itself.
 
 import { randomUUID } from "node:crypto";
-import { link, mkdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { access, copyFile, link, lstat, mkdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, extname, resolve as resolvePath } from "node:path";
 
 const MESH_FORMATS = ["stl", "3mf", "obj", "step", "svg", "dxf"];
@@ -24,12 +25,26 @@ export function meshExportTarget(outputPath, format) {
 
 const alreadyThere = (target) => new Error(`${target} already exists; pass overwrite: true to replace it`);
 
-/** Whether a file is at the target. Throws when there is one and it may not be replaced, or when a folder is there. */
+const couldNotWrite = (target, error) => new Error(`Could not write ${target}: ${error instanceof Error ? error.message : String(error)}`);
+
+/**
+ * Whether a file is at the target. Throws when there is one and it may not be replaced, when a folder is there, and for
+ * a name Windows would take as a stream inside another file ("a.txt:b.stl").
+ */
 export async function checkTarget(target, overwrite) {
-  const info = await stat(target).catch(() => null);
-  if (!info) return false;
-  if (info.isDirectory()) throw new Error(`${target} is a folder; path must name a file`);
+  if (process.platform === "win32" && target.slice(2).includes(":")) throw new Error(`${target} is no file name: a colon only follows the drive letter`);
+  const missing = (error) => {
+    if (error?.code === "ENOENT") return null;
+    throw couldNotWrite(target, error);
+  };
+  // The entry itself, so a link that leads nowhere counts as there; then what it leads to.
+  const entry = await lstat(target).catch(missing);
+  if (!entry) return false;
+  const info = entry.isSymbolicLink() ? await stat(target).catch(missing) : entry;
+  if (info?.isDirectory()) throw new Error(`${target} is a folder; path must name a file`);
   if (overwrite !== true) throw alreadyThere(target);
+  // A write-protected file is not replaced, and says so before the editor starts.
+  if (info) await access(target, constants.W_OK).catch((error) => { throw couldNotWrite(target, error); });
   return true;
 }
 
@@ -39,28 +54,26 @@ export async function checkTarget(target, overwrite) {
  */
 export async function writeTarget(target, bytes, overwrite) {
   const exists = await checkTarget(target, overwrite);
+  await mkdir(dirname(target), { recursive: true }).catch((error) => { throw couldNotWrite(target, error); });
   const temporary = `${target}.${process.pid}.${randomUUID()}.tmp`;
   try {
-    await mkdir(dirname(target), { recursive: true });
     await writeFile(temporary, bytes);
     if (overwrite === true) await rename(temporary, target);
     else await placeNew(temporary, target);
   } catch (error) {
+    throw error?.code === "EEXIST" ? alreadyThere(target) : couldNotWrite(target, error);
+  } finally {
     await rm(temporary, { force: true }).catch(() => undefined);
-    if (error?.code === "EEXIST") throw alreadyThere(target);
-    throw new Error(`Could not write ${target}: ${error instanceof Error ? error.message : String(error)}`);
   }
   return exists;
 }
 
-/** A rename replaces what is there; a link does not. Drives without links (FAT, some network shares) get the rename. */
+/** A rename replaces what is there; a link does not, nor does the copy for drives without links (FAT, some shares). */
 async function placeNew(temporary, target) {
   try {
     await link(temporary, target);
   } catch (error) {
     if (error?.code === "EEXIST") throw error;
-    await rename(temporary, target);
-    return;
+    await copyFile(temporary, target, constants.COPYFILE_EXCL);
   }
-  await rm(temporary, { force: true }).catch(() => undefined);
 }
