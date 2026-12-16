@@ -262,5 +262,22 @@
     "guide": {
       "section": "backingUp"
     }
+  },
+  {
+    "topic": {
+      "en": "Gridfinity",
+      "de": "Gridfinity"
+    },
+    "title": {
+      "en": "Gridfinity: a label on a wedge",
+      "de": "Gridfinity: ein Etikett auf einem Keil"
+    },
+    "body": {
+      "en": "Set Wall label at the front, or at the back, on the left or on the right, to On a wedge: the bin gets a wedge outside that wall with a sloping face for a label printed apart, readable from above as well as from the front. Slide the label in from the top; Wedge angle sets the slope, and Pull adds a ridge to pull the bin out by.\n\nThe bin's feet stay on the grid, and it prints without supports. Leave the next cell on that side free for the wedge.",
+      "de": "Stell „Wandetikett vorne“ (oder hinten, links, rechts) auf „Auf einem Keil“: Der Behälter bekommt außen an dieser Wand einen Keil mit schräger Fläche für ein getrennt gedrucktes Etikett, das sich von oben wie von vorn lesen lässt. Schieb das Etikett von oben hinein; „Keilwinkel“ stellt die Schräge ein, und „Griffkante“ setzt eine Kante an, an der du den Behälter herausziehst.\n\nDie Füße des Behälters bleiben im Raster, und er lässt sich ohne Stützen drucken. Lass die Zelle daneben auf dieser Seite für den Keil frei."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
   }
 ]

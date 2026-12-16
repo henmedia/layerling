@@ -94,6 +94,25 @@ describe("gridfinity divider grips", () => {
     expect(grown.compartments.map((cell) => Number(cell.width.toFixed(6)))).toEqual([29.816667, 29.816667, 29.816667]);
   });
 
+  it("sets everything off by the room a wall label's wedge takes in the box (Discussion #2509)", () => {
+    // A wedge at the front at 45 degrees stands 10.8 mm out: the box is 52.3 deep and the bin sits 5.4 towards the back.
+    const wedged = gridfinityDividerGrips(bin({ ...three, depth: 52.3, gridfinityLabelOutsideFront: "wedge" }))!;
+    expect(wedged.dividers.map((divider) => [divider.axis, point(divider.from), point(divider.to)])).toEqual([
+      ["x", [-13.8, -25.2], [-13.8, 14.4]],
+      ["x", [13.8, -25.2], [13.8, 14.4]],
+      ["z", [-40.8, -5.4], [40.8, -5.4]],
+    ]);
+    expect(wedged.compartments.map((cell) => point(cell.centre))).toEqual([[-27.6, -15.6], [0, -15.6], [27.6, -15.6], [-27.6, 4.8], [0, 4.8], [27.6, 4.8]]);
+    // One on the left: the box is 94.3 wide and the bin sits 5.4 towards the right.
+    const left = gridfinityDividerGrips(bin({ ...three, width: 94.3, gridfinityLabelOutsideLeft: "wedge" }))!;
+    expect(left.dividers.map((divider) => [divider.axis, point(divider.from), point(divider.to)])).toEqual([
+      ["x", [-8.4, -19.8], [-8.4, 19.8]],
+      ["x", [19.2, -19.8], [19.2, 19.8]],
+      ["z", [-35.4, 0], [46.2, 0]],
+    ]);
+    expect(left.compartments.map((cell) => point(cell.centre))).toEqual([[-22.2, -10.2], [5.4, -10.2], [33, -10.2], [-22.2, 10.2], [5.4, 10.2], [33, 10.2]]);
+  });
+
   it("takes the depth as the Compartments card does, from the footprint, for a shape that keeps only its size", () => {
     // No depth of its own and a size of 41.5: the footprint is 83.5 x 41.5, the bin of the other cases.
     const grips = gridfinityDividerGrips(bin({ ...three, depth: undefined, size: 41.5 }))!;

@@ -131,12 +131,14 @@ describe("labels in a bin's outside wall", () => {
 
   it("leaves a wall without its pocket under 3 units, on a side switched open or with an overhang, and beside a label shelf", () => {
     // 2 units, as for label shelves: the label would stand on 14 + 2 - 17 = -1 mm, under the feet. Such a wall shows no
-    // switch for it.
+    // choice for it.
     expect(gridfinityLabelOutsidePieces(front({ height: 14 + GRIDFINITY_LIP_HEIGHT }))).toBeNull();
     expect(stateOf(front({ height: 14 + GRIDFINITY_LIP_HEIGHT }), "front")).toBe("unfit");
-    expect(stateOf(front({ gridfinityOpenFront: true }), "front")).toBe("unfit");
+    // Switched open or with an overhang, the side has no wall of the bin's own outline to put it in, and its row says so;
+    // the other sides keep theirs.
+    expect(stateOf(front({ gridfinityOpenFront: true }), "front")).toBe("blocked");
     expect(gridfinityLabelOutsidePieces(front({ gridfinityOpenFront: true }))).toBeNull();
-    // A side with an overhang has no wall of the bin's own outline to put it in; the other sides keep theirs.
+    expect(stateOf(front({ gridfinityOverhangFront: 10 }), "front")).toBe("blocked");
     expect(gridfinityLabelOutsidePieces(front({ gridfinityOverhangFront: 10 }))).toBeNull();
     expect(gridfinityLabelOutsidePieces(front({ gridfinityOverhangBack: 10 }))!.pockets).toHaveLength(1);
     // A label shelf on the same wall: the pad would fill its slot, so the wall takes one or the other.
@@ -165,7 +167,7 @@ describe("labels in a bin's outside wall", () => {
     expect(stateOf(bin({ ...rows, gridfinityCompartmentLabels: [{ column: 0, row: 0, side: "back" }] }), "back")).toBe("shelf");
   });
 
-  it("builds a pocket where label shelves have no room inside, with its switch", () => {
+  it("builds a pocket where label shelves have no room inside, with its choice", () => {
     // A floor raised to 16 mm or a 6 mm wall leaves no room for a shelf; the wall's outside still takes its label.
     const raised = front({ gridfinityFloorHeight: 16 });
     const thick = bin({ width: 20.5, depth: 41.5, gridfinityHalfGrid: true, gridfinityWallThickness: 6, gridfinityLabelOutsideLeft: "wall" });
@@ -305,7 +307,7 @@ describe("labels in a bin's outside wall: laid out and following the bin", () =>
 describe("labels in a bin's outside wall: the setting", () => {
   it("is offered to an AI client for each wall of a Gridfinity bin, with none to take it off", () => {
     for (const wall of ["Back", "Front", "Left", "Right"]) {
-      expect(lookupSettingSchema[`gridfinityLabelOutside${wall}`].enum).toEqual(["none", "wall"]);
+      expect(lookupSettingSchema[`gridfinityLabelOutside${wall}`].enum).toEqual(["none", "wall", "wedge"]);
       expect(lookupShapeSettings(lookupSettingSchema, creatableShapeKinds, ["gridfinity"]).kinds.gridfinity).toContain(`gridfinityLabelOutside${wall}`);
     }
   });

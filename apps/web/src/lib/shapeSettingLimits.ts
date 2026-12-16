@@ -81,6 +81,18 @@ export const MIN_GRIDFINITY_LABEL_TEXT_SIZE = 3;
  * the fonts. A font of one's own is taken too (gridfinityLabelFont), but never as a shape default.
  */
 export const GRIDFINITY_LABEL_FONTS = ["Multilanguage", "Sans", "Serif", "Script", "Monospace", "Rounded", "Stencil", "Japanese"];
+/** A wall label's wedge angle (Discussion #2509): its face from flat, in degrees. */
+export const MIN_GRIDFINITY_LABEL_WEDGE_ANGLE = 30;
+export const MAX_GRIDFINITY_LABEL_WEDGE_ANGLE = 60;
+/** The height of a wedge's pull over its foot, in mm: two 0.2 mm layers at least, and a small ridge for a nail at most. */
+export const MIN_GRIDFINITY_LABEL_WEDGE_PULL = 0.4;
+export const MAX_GRIDFINITY_LABEL_WEDGE_PULL = 2;
+
+/** A wedge's pull as stored, to 0.1 mm: 0 for none, also for anything but a number above 0, then 0.4 to 2 mm. */
+export function normalizeGridfinityLabelWedgePull(value: unknown) {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return 0;
+  return Math.min(MAX_GRIDFINITY_LABEL_WEDGE_PULL, Math.max(MIN_GRIDFINITY_LABEL_WEDGE_PULL, Math.round(value * 10) / 10));
+}
 
 // Skadis (skadisGeometry.ts)
 export const MIN_SKADIS_ARM = 5;

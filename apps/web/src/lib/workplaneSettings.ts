@@ -7,6 +7,7 @@ import {
   MAX_CORNER_RELIEF,
   MAX_DRILL_POINT_ANGLE,
   MAX_GEAR_TEETH,
+  MAX_GRIDFINITY_LABEL_WEDGE_ANGLE,
   MAX_RATCHET_TOOTH_DEPTH,
   MAX_HIRTH_STEEP_FLANK,
   MAX_HIRTH_TEETH,
@@ -42,6 +43,8 @@ import {
   MIN_GEAR_TEETH,
   MIN_RATCHET_TOOTH_DEPTH,
   MIN_GRIDFINITY_LABEL_TEXT_SIZE,
+  MIN_GRIDFINITY_LABEL_WEDGE_ANGLE,
+  normalizeGridfinityLabelWedgePull,
   MIN_HIRTH_STEEP_FLANK,
   MIN_HIRTH_TEETH,
   MIN_HIRTH_TOOTH_HEIGHT,
@@ -788,10 +791,16 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.gridfinityLabelCorner = source.gridfinityLabelCorner === "round" || source.gridfinityLabelCorner === "chamfer" ? source.gridfinityLabelCorner : fallbackEntry?.gridfinityLabelCorner;
       entry.gridfinityLabelCornerSize = optionalShapeNumber(source.gridfinityLabelCornerSize, fallbackEntry?.gridfinityLabelCornerSize, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.gridfinityLabelSwap = typeof source.gridfinityLabelSwap === "boolean" ? source.gridfinityLabelSwap : fallbackEntry?.gridfinityLabelSwap;
-      entry.gridfinityLabelOutsideBack = source.gridfinityLabelOutsideBack === "wall" ? "wall" : fallbackEntry?.gridfinityLabelOutsideBack;
-      entry.gridfinityLabelOutsideFront = source.gridfinityLabelOutsideFront === "wall" ? "wall" : fallbackEntry?.gridfinityLabelOutsideFront;
-      entry.gridfinityLabelOutsideLeft = source.gridfinityLabelOutsideLeft === "wall" ? "wall" : fallbackEntry?.gridfinityLabelOutsideLeft;
-      entry.gridfinityLabelOutsideRight = source.gridfinityLabelOutsideRight === "wall" ? "wall" : fallbackEntry?.gridfinityLabelOutsideRight;
+      entry.gridfinityLabelOutsideBack = source.gridfinityLabelOutsideBack === "wall" || source.gridfinityLabelOutsideBack === "wedge" ? source.gridfinityLabelOutsideBack : fallbackEntry?.gridfinityLabelOutsideBack;
+      entry.gridfinityLabelOutsideFront = source.gridfinityLabelOutsideFront === "wall" || source.gridfinityLabelOutsideFront === "wedge" ? source.gridfinityLabelOutsideFront : fallbackEntry?.gridfinityLabelOutsideFront;
+      entry.gridfinityLabelOutsideLeft = source.gridfinityLabelOutsideLeft === "wall" || source.gridfinityLabelOutsideLeft === "wedge" ? source.gridfinityLabelOutsideLeft : fallbackEntry?.gridfinityLabelOutsideLeft;
+      entry.gridfinityLabelOutsideRight = source.gridfinityLabelOutsideRight === "wall" || source.gridfinityLabelOutsideRight === "wedge" ? source.gridfinityLabelOutsideRight : fallbackEntry?.gridfinityLabelOutsideRight;
+      entry.gridfinityLabelWedgeAngle = optionalShapeNumber(source.gridfinityLabelWedgeAngle, fallbackEntry?.gridfinityLabelWedgeAngle, MIN_GRIDFINITY_LABEL_WEDGE_ANGLE, MAX_GRIDFINITY_LABEL_WEDGE_ANGLE);
+      // A pull's height, 0 for none (Discussion #2509); MCP comes through here too, so 0 is kept to clear a pull.
+      entry.gridfinityLabelWedgePullBack = typeof source.gridfinityLabelWedgePullBack === "number" ? normalizeGridfinityLabelWedgePull(source.gridfinityLabelWedgePullBack) : fallbackEntry?.gridfinityLabelWedgePullBack;
+      entry.gridfinityLabelWedgePullFront = typeof source.gridfinityLabelWedgePullFront === "number" ? normalizeGridfinityLabelWedgePull(source.gridfinityLabelWedgePullFront) : fallbackEntry?.gridfinityLabelWedgePullFront;
+      entry.gridfinityLabelWedgePullLeft = typeof source.gridfinityLabelWedgePullLeft === "number" ? normalizeGridfinityLabelWedgePull(source.gridfinityLabelWedgePullLeft) : fallbackEntry?.gridfinityLabelWedgePullLeft;
+      entry.gridfinityLabelWedgePullRight = typeof source.gridfinityLabelWedgePullRight === "number" ? normalizeGridfinityLabelWedgePull(source.gridfinityLabelWedgePullRight) : fallbackEntry?.gridfinityLabelWedgePullRight;
       entry.gridfinityLabelFont = typeof source.gridfinityLabelFont === "string" && GRIDFINITY_LABEL_FONTS.includes(source.gridfinityLabelFont) ? source.gridfinityLabelFont : fallbackEntry?.gridfinityLabelFont;
       entry.gridfinityLabelColor = normalizeHexColor(typeof source.gridfinityLabelColor === "string" ? source.gridfinityLabelColor : undefined) ?? fallbackEntry?.gridfinityLabelColor;
       // A letter size under 3 mm is stored as 3, as the settings row stores it (#1308); MCP comes through here too.
