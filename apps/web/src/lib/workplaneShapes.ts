@@ -1439,6 +1439,9 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.screwHoleAngle === b.screwHoleAngle &&
     a.drillPointAngle === b.drillPointAngle &&
     a.cornerRelief === b.cornerRelief &&
+    a.flareBottom === b.flareBottom &&
+    a.flareTop === b.flareTop &&
+    Boolean(a.flareChamfer) === Boolean(b.flareChamfer) &&
     Boolean(a.screwHoleSlot) === Boolean(b.screwHoleSlot) &&
     (a.screwHoleRecess ?? 0) === (b.screwHoleRecess ?? 0) &&
     (a.screwHoleChamfer ?? 0) === (b.screwHoleChamfer ?? 0) &&

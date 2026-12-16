@@ -1,3 +1,5 @@
+import { flaredHalfExtents } from "@/lib/flaredShapeGeometry";
+import { shapeFlare } from "@/lib/shapeFlare";
 import * as THREE from "three";
 import { boundsForShapesOfVertices, forEachImportedMeshWorldPoint, meshAabb, meshForShape } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
@@ -24,8 +26,10 @@ const TWIST_STEP_RADIANS = Math.PI / 90;
  * A slope along only lowers the top, so the box still holds it. A body that does not fill its box stays inside it.
  */
 function shapeBoxCorners(shape: WorkplaneShape): THREE.Vector3[] {
-  const halfWidth = shapeWidth(shape) / 2;
-  const halfDepth = shapeDepth(shape) / 2;
+  // A flare at the foot or top reaches outside the body's box (shapeFlare.ts).
+  const flared = flaredHalfExtents(shape);
+  const halfWidth = flared?.x ?? shapeWidth(shape) / 2;
+  const halfDepth = flared?.z ?? shapeDepth(shape) / 2;
   const halfHeight = shape.height / 2;
   const turn = quaternionForShape(shape);
   const corners: THREE.Vector3[] = [];
@@ -256,7 +260,7 @@ export function bedOverhangs(shapes: readonly WorkplaneShape[], width: number, d
     let top = height ? Math.max(0, shapeBounds.maxY - boxBase - height) : 0;
     // An upright body turned by quarters fills its box out to its sides on a square plate: only a round plate, a
     // body turned at a slant, a deformed body or a cylinder-wrapped arc can gain from its mesh, which is costly to measure on a large one.
-    if (Math.max(sides.left, sides.right, sides.back, sides.front, edge, top) > BED_EDGE_TOLERANCE && (round || turnedAtASlant(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape) || Boolean(shape.cylinderWrap))) {
+    if (Math.max(sides.left, sides.right, sides.back, sides.front, edge, top) > BED_EDGE_TOLERANCE && (round || turnedAtASlant(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape) || Boolean(shape.cylinderWrap) || Boolean(shapeFlare(shape)))) {
       const mesh = meshOf(shape);
       if (mesh) {
         if (!round) {

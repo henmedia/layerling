@@ -1,4 +1,5 @@
 import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
+import { shapeFlare } from "@/lib/shapeFlare";
 import * as THREE from "three";
 import { taperedSlotOutline } from "@/lib/slotGeometry";
 import { weldOnGrid } from "@/lib/gridWeld";
@@ -1110,7 +1111,7 @@ function bentTubeSweep(shape: WorkplaneShape, width: number, depth: number, desi
  * once round, which the kernel builds as one closed edge - one rim to pick,
  * as on the round cylinder, instead of two halves.
  */
-function ellipseLoop(rx: number, rz: number): CadModifierProfileLoop {
+export function ellipseLoop(rx: number, rz: number): CadModifierProfileLoop {
   return { x: rx, z: 0, segments: [arcSegment({ cx: 0, cz: 0, rx, rz, start: 0, end: Math.PI * 2 })] };
 }
 
@@ -1136,7 +1137,7 @@ export function cornerReliefLoop(width: number, depth: number, diameter: number)
 }
 
 /** A rectangle with all four corners rounded by `radius`, counter-clockwise from the lower right. */
-function roundedRectLoop(width: number, depth: number, radius: number, own?: readonly number[]): CadModifierProfileLoop {
+export function roundedRectLoop(width: number, depth: number, radius: number, own?: readonly number[]): CadModifierProfileLoop {
   const hw = width / 2;
   const hd = depth / 2;
   // Own radii come back left, back right, front right, front left; the loop runs back right, front right, front left, back left.
@@ -1212,6 +1213,39 @@ function portProfileLoop(width: number, height: number, corner: number, chamfer:
 /** Frame that lays an outline built in the profile's x/z plane along the shape's depth: solid (x, e, z) -> local (x, z, depth / 2 - e). */
 function alongDepthFrame(depth: number): ProfileFrame {
   return { kind: "extrusion", height: depth, local: new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, depth / 2, 0, 0, 0, 1) };
+}
+
+/**
+ * The outline a flared shape's walls stand on (shapeFlare.ts), one closed loop in the local X/Z plane, as the shape's
+ * own exact body draws it: a rectangle for the box, a circle or ellipse for a round cylinder or ellipse (a polygon of
+ * its corners when it is drawn with few sides), the polygon and rounded box with their rounded corners, the slot with
+ * its round ends. The flare is this outline moved outward; null for a shape that takes none.
+ */
+export function flareOutlineLoop(shape: WorkplaneShape): CadModifierProfileLoop | null {
+  if (!shapeFlare(shape)) return null;
+  const width = shapeWidth(shape);
+  const depth = shapeDepth(shape);
+  if (![width, depth].every((value) => Number.isFinite(value) && value > 0)) return null;
+  switch (shape.kind) {
+    case "box":
+      return roundedRectLoop(width, depth, 0);
+    case "cylinder":
+    case "ellipse": {
+      const count = Math.max(3, Math.round(roundSideCount(shape.sides, width, depth)));
+      if (!drawnRound(shape.sides, ROUND_FROM_SIDES, count, width, depth)) return polygonProfileLoops(width, depth, count)[0];
+      return ellipseLoop(width / 2, depth / 2);
+    }
+    case "polygon":
+      return polygonProfileLoops(width, depth, shape.sides ?? 6, shape.cornerFillet ?? 0, Boolean(shape.polygonFlat))[0];
+    case "roundedBox": {
+      const corner = normalizeCornerFillet(shape.cornerFillet ?? DEFAULT_ROUNDED_BOX_CORNER_FILLET, Math.min(width, depth) / 2);
+      return roundedRectLoop(width, depth, corner, normalizeCornerFillets(shape.cornerFillets, Math.min(width, depth) / 2));
+    }
+    case "slot":
+      return slotProfileLoops(width, depth, shape.slotEndRatio)[0];
+    default:
+      return null;
+  }
 }
 
 export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = false): { loops: CadModifierProfileLoop[]; frame?: ProfileFrame; capFillet?: number; capFilletBottom?: number; capChamfer?: { radius: number; size: number }; grow?: CadModifierProfilePart["grow"] } | null {
@@ -1944,6 +1978,19 @@ function alongRoofProfile(shape: WorkplaneShape, depth: number, designedRound?: 
 }
 
 export function cadModifierProfileForShape(shape: WorkplaneShape, options: { designedRound?: boolean } = {}): CadModifierProfilePart | null {
+  // A flared shape (shapeFlare.ts) is its outline pushed up with the flare run out from its walls at the foot and top.
+  const flare = shapeFlare(shape);
+  if (flare) {
+    try {
+      const outline = flareOutlineLoop(shape);
+      if (!outline || ![shape.height].every((value) => Number.isFinite(value) && value > 0)) return null;
+      const part: CadModifierProfilePart = { kind: "extrusion", loops: [outline], height: shape.height, transform: profileTransformForShape(shape), flare };
+      validateCadProfile(part);
+      return part;
+    } catch {
+      return null;
+    }
+  }
   if (!CAD_PROFILE_SHAPE_KINDS.has(shape.kind) && !LOFTABLE_KINDS.has(shape.kind) && !shapeHasAlongDeform(shape)) return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate) return null;
   const width = shapeWidth(shape);

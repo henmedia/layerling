@@ -14,16 +14,20 @@ import type { WorkplaneShape } from "@/types/layerling";
  * to find in it.
  */
 
-const occtDir = dirname(fileURLToPath(import.meta.resolve("occt-wasm")));
+// A function, not only a constant: the mocks below are hoisted above it and may run while an import is still loading.
+function occtDirectory() {
+  return dirname(fileURLToPath(import.meta.resolve("occt-wasm")));
+}
+const occtDir = occtDirectory();
 
 vi.mock("@/lib/cadModifierRuntime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/cadModifierRuntime")>()),
-  CAD_MODIFIER_RUNTIME_BASE: pathToFileURL(occtDir).href,
+  CAD_MODIFIER_RUNTIME_BASE: pathToFileURL(occtDirectory()).href,
 }));
 vi.mock("occt-wasm", async (importOriginal) => {
   const original = await importOriginal<typeof import("occt-wasm")>();
   const init = original.OcctKernel.init.bind(original.OcctKernel);
-  original.OcctKernel.init = ((options: object) => init({ ...options, wasm: join(occtDir, "occt-wasm.wasm") })) as typeof original.OcctKernel.init;
+  original.OcctKernel.init = ((options: object) => init({ ...options, wasm: join(occtDirectory(), "occt-wasm.wasm") })) as typeof original.OcctKernel.init;
   return original;
 });
 

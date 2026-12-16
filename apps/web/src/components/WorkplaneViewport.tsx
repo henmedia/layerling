@@ -1,4 +1,5 @@
 "use client";
+import { shapeFlare } from "@/lib/shapeFlare";
 import { useViewBarHidden, VIEW_BAR_COMMAND_EVENT } from "@/lib/viewBarHidden";
 import { useViewBarTwoColumns } from "@/lib/viewBarLayout";
 import { pressedKey } from "@/lib/keyPressed";
@@ -1800,6 +1801,10 @@ function resizeDragPlaneForFrame(state: ThreeState | null | undefined, frame: Se
   return { plane: axisDragPlaneForCamera(state, foot.normal, framePoint(frame, 0, localY, 0)), foot };
 }
 
+function boxCorners(box: THREE.Box3) {
+  return [box.min.x, box.max.x].flatMap((x) => [box.min.y, box.max.y].flatMap((y) => [box.min.z, box.max.z].map((z) => new THREE.Vector3(x, y, z))));
+}
+
 function shapeScreenBounds(state: ThreeState, shape: WorkplaneShape) {
   const frame = selectionFrameForShapes([shape], [shape.id]);
   if (!frame) {
@@ -1814,7 +1819,9 @@ function shapeScreenBounds(state: ThreeState, shape: WorkplaneShape) {
   let minY = Infinity;
   let maxY = -Infinity;
   let inFrontCount = 0;
-  const corners = selectionFrameCorners(frame);
+  // A flare reaches outside the body's frame: a marquee then goes by the box of the body as drawn.
+  const drawn = shapeFlare(shape) ? state.shapeRecords.get(shape.id)?.object : undefined;
+  const corners = drawn ? boxCorners(new THREE.Box3().setFromObject(drawn)) : selectionFrameCorners(frame);
   for (const corner of corners) {
     projected.copy(corner).project(state.camera);
     if (!Number.isFinite(projected.x) || !Number.isFinite(projected.y) || projected.z < -1 || projected.z > 1) {

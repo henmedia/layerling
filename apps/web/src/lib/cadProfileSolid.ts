@@ -2,6 +2,7 @@ import { shaftBoreCutter } from "@/lib/shaftBoreSolid";
 import { loftEaseShare, LOFT_SMOOTH_SECTIONS } from "@/lib/loftEase";
 import { JoinType, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import type { CadModifierProfileLoop, CadModifierProfilePart, CadModifierProfileSegment } from "@/lib/cadModifierTypes";
+import { flaredSolid } from "@/lib/cadFlare";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 /*
@@ -1404,6 +1405,8 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
     solid = repairedSolids[0];
   }
   if (!(cad.getVolume(solid) > 0)) throw new Error("The profile solid is inside out");
+  // A flare at the foot or top (shapeFlare.ts) runs out from the walls of the plain extrusion.
+  if (profile.flare && profile.kind === "extrusion") return flaredSolid(cad, solid, profile.height, profile.flare);
   const topFillet = profile.capFillet ?? 0;
   const bottomFillet = profile.capFilletBottom ?? topFillet;
   if ((topFillet > 1e-4 || bottomFillet > 1e-4) && profile.kind === "extrusion") {

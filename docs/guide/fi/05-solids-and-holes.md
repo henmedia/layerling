@@ -36,6 +36,10 @@ Suurilla verkoilla, kuten satojatuhansia kolmioita sisältävällä tuodulla STL
 
 Voit käsitellä ryhmää kuin tavallista muotoa: siirtää, kiertää, värittää ja ryhmittää sen uudelleen. Toiminto {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) purkaa ryhmän ja palauttaa yksittäiset osat. Jos ryhmän sisällä on muita ryhmiä, hiiren oikean painikkeen valikosta tai komentohausta ([[Ctrl]]+[[K]]) löytyvä {{ui:contextMenu.ungroupAll}} purkaa ne kaikki kerralla; sisällä olevat niput ja lukitut ryhmät pysyvät kuitenkin kokonaisina.
 
+### Pyöristetty jalka, joka pysyy muodossa
+
+Kun tappi seisoo levyllä, reunatyökalu voi ryhmittämisen jälkeen pyöristää niiden välisen reunan, mutta pyöristys kuuluu ryhmälle ja katoaa, kun purat ryhmän. Anna sen sijaan tapille itselleen {{ui:prop.flareBottom}}: sen jalka kaartuu silloin koveralla kaarella pintaan, jolla se seisoo, ja pysyy tapissa, kun ryhmität, purat ryhmän, kopioit tai muutat kokoa. {{ui:prop.flareTop}} tekee saman ylhäällä; reiässä, jonka yläreuna on pinnan tasalla, se pyöristää reiän reunan. {{ui:prop.flareStyle}} tekee molemmista 45°:n viisteen. Sen voi antaa laatikolle, sylinterille, ellipsille, monikulmiolle, pitkänomaiselle reiälle ja pyöristetylle laatikolle, jonka ylä- ja alapinta ovat tasaiset. Muodon koko pysyy sen kappaleen kokona; pyöristys ulottuu sen ulkopuolelle.
+
 ### Ryhmän muuttaminen reiäksi
 
 Myös koko ryhmä voi olla kiinteä tai reikä. Tähän pätee yksinkertainen sääntö:

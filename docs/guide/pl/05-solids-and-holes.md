@@ -36,6 +36,10 @@ Przy dużych siatkach, takich jak zaimportowany STL z setkami tysięcy trójkąt
 
 Z grupą możesz postępować jak z kształtem: przesuwać, obracać, kolorować, grupować dalej. {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) ją rozwiązuje i pojedyncze części wracają. Jeśli w grupie są kolejne grupy, {{ui:contextMenu.ungroupAll}} w menu prawego przycisku lub w wyszukiwarce poleceń ([[Ctrl]]+[[K]]) rozwiązuje je wszystkie w jednym kroku; wiązki i zablokowane grupy pozostają w całości.
 
+### Zaokrąglona podstawa, która zostaje przy kształcie
+
+Gdy kołek stoi na płycie, narzędzie krawędzi może po zgrupowaniu zaokrąglić krawędź między nimi, ale to zaokrąglenie należy do grupy i znika po rozgrupowaniu. Zamiast tego nadaj samemu kołkowi {{ui:prop.flareBottom}}: jego podstawa przechodzi wtedy wklęsłym łukiem w ścianę, na której stoi, i zostaje przy kołku, gdy grupujesz, rozgrupowujesz, kopiujesz lub zmieniasz rozmiar. {{ui:prop.flareTop}} robi to samo u góry; przy otworze, którego góra jest równo z powierzchnią, zaokrągla krawędź otworu. Z {{ui:prop.flareStyle}} oba stają się fazą 45°. Mają je prostopadłościan, walec, elipsa, wielokąt, otwór podłużny i zaokrąglony prostopadłościan z płaską górą i spodem. Rozmiar kształtu pozostaje rozmiarem jego bryły; zaokrąglenie wystaje poza nią.
+
 ### Grupa jako otwór
 
 Cała grupa też może być bryłą albo otworem. Obowiązuje prosta zasada:

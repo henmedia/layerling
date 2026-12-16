@@ -35,7 +35,9 @@ const SHAPE_DEFAULT_FIELDS = [
   // A Rounded box's own corner radii (Discussion #1470); dropped until Antigravity round 35.
   "cornerFillets",
   // A text's spacing, letter width, column, full circle, stretch and letter edge; dropped until Antigravity round 37.
-  "textSpacing", "textLetterWidth", "textVertical", "textFullCircle", "textStretch", "textEdge"
+  "textSpacing", "textLetterWidth", "textVertical", "textFullCircle", "textStretch", "textEdge",
+  // A flare at the foot or top (#2486).
+  "flareBottom", "flareTop", "flareChamfer"
 ] as const;
 
 function sameValue(a: unknown, b: unknown): boolean {

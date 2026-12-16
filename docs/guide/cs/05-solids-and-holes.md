@@ -36,6 +36,10 @@ U velkých sítí, například u importovaného STL se stovkami tisíc trojúhel
 
 Se sloučeným celkem pracujete jako s běžným tvarem: přesouváte ho, otáčíte, měníte barvu nebo znovu slučujete. Příkaz {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) sloučení rozloží na původní části. Jsou-li uvnitř další sloučení, {{ui:contextMenu.ungroupAll}} v nabídce pravého tlačítka nebo ve vyhledávání příkazů ([[Ctrl]]+[[K]]) rozloží všechna v jednom kroku; svazky a zamčená sloučení zůstanou celé.
 
+### Zaoblená pata, která zůstane u tvaru
+
+Když na desce stojí čep, nástroj hran může po seskupení zaoblit hranu mezi nimi, ale to zaoblení patří skupině a po zrušení skupiny zmizí. Dejte místo toho samotnému čepu {{ui:prop.flareBottom}}: jeho pata pak vybíhá vydutým obloukem do plochy, na které stojí, a zůstane u čepu, když seskupíte, zrušíte skupinu, zkopírujete nebo změníte velikost. {{ui:prop.flareTop}} dělá totéž nahoře; u díry, jejíž horní okraj lícuje s plochou, zaoblí okraj díry. S {{ui:prop.flareStyle}} se z obou stane zkosení 45°. Má ho kvádr, válec, elipsa, mnohoúhelník, drážka a zaoblený kvádr s plochým vrchem i spodkem. Velikost tvaru zůstává velikostí jeho tělesa; zaoblení přesahuje ven.
+
 ### Změna sloučeného celku na výřez
 
 I celý sloučený tvar může být plným tělesem nebo výřezem. Platí jednoduché pravidlo:

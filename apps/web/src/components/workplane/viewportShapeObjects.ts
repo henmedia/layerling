@@ -101,6 +101,8 @@ import { cadFacePickMesh, disposeCadFacePickMesh } from "@/lib/cadFacePickMesh";
 import { referenceImageOpacity } from "@/lib/referenceImage";
 import { RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
 import { fastCalmEdgesGeometry, fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
+import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
+import { shapeFlare } from "@/lib/shapeFlare";
 import { buildImportedMeshGeometry, computeImportedBoundsTree, putGeometryOnBase, takePreparedImportedMeshGeometry } from "@/lib/importedMeshDisplay";
 import { RENDER_LAYER_HELPERS, sharedOverlayLineMaterial, sharedShapeGeometryCache, sharedEdgesGeometryCache, sharedShapeMaterialCache, type ThreeState, quaternionForShape, shapeCenter, projectShapeExtent, setObjectRenderLayer, freezeStaticObjectMatrices, trimSharedShapeGeometryCache, releaseSharedShapeGeometry, trimSharedShapeMaterialCache, releaseSharedShapeMaterials, disposeMaterialResource, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 
@@ -1051,6 +1053,17 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     );
   }
 
+  // A flared shape is built at its size from its outline (flaredShapeGeometry.ts).
+  const flare = shapeFlare(shape);
+  if (flare) {
+    return JSON.stringify({
+      kind: shape.kind,
+      flare,
+      size: [shapeWidth(shape), shapeDepth(shape), shape.height],
+      outline: [shape.sides, shape.polygonFlat, shape.cornerFillet, shape.cornerFillets, shape.slotEndRatio],
+    });
+  }
+
   if (shape.importedMesh) {
     return JSON.stringify({
       kind: "mesh",
@@ -1866,6 +1879,9 @@ export function syncShapeObjectDimensions(object: THREE.Group, shape: WorkplaneS
   const surface = object.children.find((child): child is THREE.Mesh => child instanceof THREE.Mesh && Boolean(child.userData.shapeSurface));
   // A painted body's mesh is built at its size (paintedBodyGeometry): it is no unit body to stretch.
   if (!surface || surface.geometry.userData.paintColors) return;
+  // A flared shape's mesh is built at its size too (flaredShapeGeometry.ts): stretched like a unit body, a 12 mm post
+  // was drawn twelve times too wide.
+  if (shapeFlare(shape)) return;
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   let scale: THREE.Vector3 | null = null;
@@ -2952,7 +2968,12 @@ export function createShapeObject(
     }
   }
 
-  switch (shape.kind) {
+  // A flared shape (shapeFlare.ts) is built at its size: the flare reaches outside the frame by millimetres, so a
+  // body stretched into the frame would stretch the flare with it.
+  const flared = shapeFlare(shape) ? sharedShapeGeometry(geometryCacheKey, () => createFlaredShapeGeometry(shape) ?? new THREE.BufferGeometry()) : null;
+  if (flared?.getAttribute("position")) {
+    addMesh(group, flared, material, shape);
+  } else switch (shape.kind) {
     case "box": {
       // A box hole with corner relief (Discussion #2296) is built at its size, like the old rounded box.
       const relief = shapeCornerReliefDiameter(shape);
@@ -4069,7 +4090,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
       // A slope along folds its curved top in short pieces the same way.
       // A part of a twisted group or bundle is cut into the group's bands (applyGroupedContentTaper) and folds the same way.
       const twisted = Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape) || Boolean(prepared.userData.twistBanded);
-      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "sector" || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || (shape.transparent && !shape.hole) ? 25 : 1;
+      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "sector" || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
       // A part-coloured group's surface can carry extra corners for its colour boundaries; its lines follow the plain mesh.
       const edgeSource = (prepared.userData.edgesSource as THREE.BufferGeometry | undefined) ?? prepared;
       const edgesGeometry = !selectedOutline && allEdgeLines

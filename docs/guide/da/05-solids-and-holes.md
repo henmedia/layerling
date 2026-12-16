@@ -36,6 +36,10 @@ Med store meshes, som et importeret STL med hundredvis af tusinde trekanter, tag
 
 Du kan behandle en gruppe som en form: flytte, rotere, farve, gruppere igen. {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) opløser den og de enkelte dele er tilbage. Ligger der grupper i gruppen, opløser {{ui:contextMenu.ungroupAll}} i højrekliksmenuen eller kommandosøgningen ([[Ctrl]]+[[K]]) dem alle i ét trin; bundter og låste grupper forbliver hele.
 
+### En afrundet fod, der bliver på formen
+
+Står en tap på en plade, kan kantværktøjet runde kanten mellem dem, når de er grupperet, men den afrunding hører til gruppen og forsvinder, når du opløser den. Giv i stedet selve tappen en {{ui:prop.flareBottom}}: dens fod løber så ud i en hulkehl i fladen, den står på, og den bliver på tappen, når du grupperer, opløser, kopierer eller ændrer størrelse. {{ui:prop.flareTop}} gør det samme foroven; på et hul, hvis top flugter med en flade, runder den hullets kant. Med {{ui:prop.flareStyle}} bliver begge en affasning på 45°. Kassen, cylinderen, ellipsen, polygonen, langhullet og en afrundet kasse med flad top og bund har den. Formens størrelse forbliver kroppens; afrundingen rækker ud over den.
+
 ### Gøre en gruppe til et hul
 
 En hel gruppe kan også være en solid eller et hul. En simpel regel gælder:
