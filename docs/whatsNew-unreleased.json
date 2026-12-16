@@ -37,5 +37,18 @@
     "guide": {
       "chapter": "threads"
     }
+  },
+  {
+    "title": {
+      "en": "Concentric circles in Pattern",
+      "de": "Konzentrische Kreise im Muster"
+    },
+    "body": {
+      "en": "The circle layout of Pattern can now make several rings around one centre. Set the number of rings and their spacing; outer rings hold more copies, or the same number if you like.",
+      "de": "Die Anordnung „Kreis“ im Muster-Werkzeug kann jetzt mehrere Ringe um eine Mitte legen. Du stellst Anzahl und Abstand ein; äußere Ringe bekommen mehr Kopien oder auf Wunsch gleich viele."
+    },
+    "guide": {
+      "section": "pattern"
+    }
   }
 ]

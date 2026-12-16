@@ -6,7 +6,7 @@ import { Check, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
-import { ARRAY_MAX_COUNT, ARRAY_MIN_COUNT, arrayGridSize, arrayGroupsCopies, arrayLayerCount, clampArrayCount, type ArrayMode, type ArraySettings } from "@/lib/shapeArray";
+import { ARRAY_MAX_COUNT, ARRAY_MIN_COUNT, arrayGridSize, arrayGroupsCopies, arrayLayerCount, arrayPieceCount, arrayRings, type ArrayMode, type ArraySettings } from "@/lib/shapeArray";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 const ARRAY_MODES: readonly ArrayMode[] = ["row", "grid", "circle"];
@@ -14,6 +14,7 @@ const ARRAY_MODES: readonly ArrayMode[] = ["row", "grid", "circle"];
 const FIT_OPTIONS = [null, "x", "y"] as const;
 const MAX_SPACING = 300;
 const MAX_SPIRAL_STEP = 100;
+const MAX_RINGS = 20;
 /** The row steps along all three axes at once; each has its own spacing. */
 const ROW_AXES = [
   { key: "spacingX", label: "array.spacingX" },
@@ -78,7 +79,9 @@ export function ArrayPanel({
   const centerYRange = arrayCenterRange(centerY, workspace.depth);
   const grid = settings.mode === "grid" ? arrayGridSize(settings) : null;
   // Layers one above the other for a grid and a circle (#2740): as many as the pattern's piece limit leaves room for.
-  const perLayer = grid ? grid.columns * grid.rows : clampArrayCount(settings.count);
+  const rings = settings.mode === "circle" ? arrayRings(settings) : null;
+  const perLayer = grid ? grid.columns * grid.rows : (rings?.rings ?? []).reduce((sum, ring) => sum + ring.count, 0);
+  const ringsAsked = settings.rings ?? 1;
   const layers = arrayLayerCount(settings);
   // Over half the limit in one layer, a second does not fit: the slider is off (Antigravity round 1).
   const maxLayers = Math.max(1, Math.floor(ARRAY_MAX_COUNT / perLayer));
@@ -271,6 +274,36 @@ export function ArrayPanel({
         </>
       ) : (
         <>
+          <EdgeModifierSlider
+            label={t("array.rings")}
+            value={ringsAsked}
+            min={1}
+            max={MAX_RINGS}
+            step={1}
+            workspace={workspace}
+            onChange={(value) => onChange({ rings: Math.round(value) })}
+          />
+          {ringsAsked > 1 && rings ? (
+            <>
+              <EdgeModifierSlider
+                label={t("array.ringSpacing")}
+                value={settings.ringSpacing ?? 0}
+                min={-MAX_SPACING}
+                max={MAX_SPACING}
+                step={0.5}
+                workspace={workspace}
+                length
+                onChange={(value) => onChange({ ringSpacing: value })}
+              />
+              <label className="edge-modifier-check">
+                <input type="checkbox" checked={Boolean(settings.ringsSameCount)} onChange={(event) => onChange({ ringsSameCount: event.currentTarget.checked })} />
+                <span>{t("array.ringsSameCount")}</span>
+              </label>
+              <span className="shell-openings-summary">
+                {t(rings.capped ? "array.ringCapped" : "array.ringTotal", { rings: rings.rings.length, count: arrayPieceCount(settings), max: ARRAY_MAX_COUNT })}
+              </span>
+            </>
+          ) : null}
           <EdgeModifierSlider
             label={t("array.angle")}
             value={settings.angle}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARRAY_AUTO_GROUP_ABOVE, arrayFitGap, arrayFitShift, arrayFitStep, arrayGridSize, arrayGroupsCopies, arrayLayerCount, arrayLayerLifts, arrayPieceCount, arrayWithFit, circleStepDegrees, clampArrayCount, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing } from "@/lib/shapeArray";
+import { ARRAY_AUTO_GROUP_ABOVE, arrayFitGap, arrayFitShift, arrayFitStep, arrayGridSize, arrayGroupsCopies, arrayLayerCount, arrayLayerLifts, arrayPieceCount, arrayWithFit, circleStepDegrees, clampArrayCount, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, arrayRings, arrayWithRingRadius, ringStepDegrees, type ArraySettings } from "@/lib/shapeArray";
 
 describe("shape arrays", () => {
   it("lays a grid of columns along X and rows along Y (#1227)", () => {
@@ -149,5 +149,39 @@ describe("pattern layers", () => {
     expect(arrayLayerLifts({ mode: "grid", count: 2, rows: 2, layers: 3, layerSpacing: 12 })).toEqual([0, 12, 24]);
     expect(arrayLayerLifts({ mode: "circle", count: 4, layers: 2, layerSpacing: -5 })).toEqual([0, -5]);
     expect(arrayLayerLifts({ mode: "grid", count: 2, rows: 2 })).toEqual([0]);
+  });
+});
+
+describe("concentric rings (#2774)", () => {
+  const circle = { mode: "circle" as const, count: 6, rings: 3, ringSpacing: 20, ringRadius: 20, angle: 360 };
+
+  it("gives a longer ring more pieces, or the same count when asked", () => {
+    expect(arrayRings(circle).rings).toEqual([{ shift: 0, count: 6 }, { shift: 20, count: 12 }, { shift: 40, count: 18 }]);
+    expect(arrayRings({ ...circle, ringsSameCount: true }).rings.map((ring) => ring.count)).toEqual([6, 6, 6]);
+    expect(arrayPieceCount(circle)).toBe(36);
+  });
+
+  it("keeps a piece on the centre alone and grows the rings round it", () => {
+    expect(arrayRings({ ...circle, ringRadius: 0 }).rings.map((ring) => ring.count)).toEqual([1, 6, 12]);
+    expect(arrayRings({ ...circle, ringRadius: 0, ringSpacing: -20 }).rings.map((ring) => ring.shift)).toEqual([0, 20, 40]);
+  });
+
+  it("stops an inward ring short of the centre and rings past the piece limit", () => {
+    expect(arrayRings({ ...circle, ringSpacing: -10 })).toEqual({ rings: [{ shift: 0, count: 6 }, { shift: -10, count: 3 }], capped: true });
+    const many = arrayRings({ ...circle, rings: 10 });
+    expect(many.capped).toBe(true);
+    expect(many.rings.reduce((sum, ring) => sum + ring.count, 0)).toBe(90);
+  });
+
+  it("keeps both ends on every ring of an arc, and one ring without a spacing", () => {
+    expect(arrayRings({ ...circle, angle: 90, count: 3, rings: 2 }).rings.map((ring) => ring.count)).toEqual([3, 5]);
+    expect(ringStepDegrees(5, 90)).toBe(22.5);
+    expect(arrayRings({ ...circle, ringSpacing: 0 }).rings).toEqual([{ shift: 0, count: 6 }]);
+  });
+
+  it("caps the layers by the pieces of all rings, and measures the radius from the centre", () => {
+    expect(arrayLayerCount({ ...circle, layers: 10 })).toBe(2);
+    const settings = { ...circle, centerX: 0, centerY: 0 } as unknown as ArraySettings;
+    expect(arrayWithRingRadius(settings, { minX: 25, maxX: 35, minZ: -45, maxZ: -35 }).ringRadius).toBeCloseTo(50, 6);
   });
 });

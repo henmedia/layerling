@@ -185,7 +185,7 @@ import { DEFAULT_SHELL_SHELF_HEIGHT, DEFAULT_SHELL_SHELF_SPACING, clampShellShel
 import { loftShellCavity } from "@/lib/loftShellCavity";
 import { MAX_SHELL_OUTWARD_WALL, SHELL_SIDES, shellInwardThickness, shellMaxThickness, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
 import { createLatestJobRunner, shellPreviewKey } from "@/lib/shellPreview";
-import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerLifts, arrayWithFit, circleStepDegrees, clampArrayCount, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
+import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerLifts, arrayRings, arrayWithFit, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
 import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateRowsZ, platesLieAlike, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
@@ -2233,7 +2233,8 @@ function arrayFitBodyFor(pieces: WorkplaneShape[], shapes: WorkplaneShape[]) {
 /** The pattern's settings with a fit to a body worked out into spacings; the body gone, they stay as they are. */
 function arraySettingsResolved(settings: ArraySettings, sources: WorkplaneShape[], shapes: WorkplaneShape[]): ArraySettings {
   const body = settings.fit ? shapes.find((shape) => shape.id === settings.fit?.bodyId) : undefined;
-  return arrayWithFit(settings, boundsForShapes(sources), body ? boundsForShapes([body]) : null);
+  const pieces = boundsForShapes(sources);
+  return arrayWithRingRadius(arrayWithFit(settings, pieces, body ? boundsForShapes([body]) : null), pieces);
 }
 
 /**
@@ -2248,18 +2249,25 @@ function arrayCopies(sources: WorkplaneShape[], settings: ArraySettings): Workpl
     return arrayLayerLifts(settings).flatMap((lift, layer) => cells.flatMap(({ dx, dz }, cell) => (layer === 0 && cell === 0 ? [] : cloneWorkplaneShapesWithFreshIds(sources, "copy")
       .map((clone) => ({ ...clone, x: clone.x + dx, z: clone.z + dz, elevation: lift ? (clone.elevation ?? 0) + lift : clone.elevation })))));
   }
-  const count = clampArrayCount(settings.count);
-  const step = circleStepDegrees(count, settings.angle);
+  // A circle may be several concentric rings (#2774); a row is one run of `count` pieces.
+  const rings = settings.mode === "circle" ? arrayRings(settings).rings : [{ shift: 0, count: clampArrayCount(settings.count) }];
+  // A ring's place is its angle's: from the line out of the centre through the pieces' middle, turned with the copy.
+  const middle = boundsForShapes(sources);
+  const baseDegrees = (settings.ringRadius ?? 0) < 0.01 ? 0
+    : THREE.MathUtils.radToDeg(Math.atan2(-(middle.minZ + middle.maxZ) / 2 - settings.centerY, (middle.minX + middle.maxX) / 2 - settings.centerX));
   const center = { x: settings.centerX, y: settings.centerY };
   const copies: WorkplaneShape[] = [];
   // A circle in layers (#2740): the ring again above itself, so index 0 of a later layer is the original's place, lifted.
   const lifts = settings.mode === "circle" ? arrayLayerLifts(settings) : [0];
-  for (const [layer, lift] of lifts.entries()) for (let index = layer === 0 ? 1 : 0; index < count; index += 1) {
+  for (const [layer, lift] of lifts.entries()) for (const [ring, { shift, count }] of rings.entries()) for (let index = layer === 0 && ring === 0 ? 1 : 0; index < count; index += 1) {
+    const step = ringStepDegrees(count, settings.angle);
+    const outwards = THREE.MathUtils.degToRad(baseDegrees + step * index);
+    const out = { x: shift * Math.cos(outwards), z: -shift * Math.sin(outwards) || 0 };
     const clones = cloneWorkplaneShapesWithFreshIds(sources, "copy");
     sources.forEach((_source, at) => {
       const clone = clones[at]!;
       if (index === 0) {
-        copies.push({ ...clone, elevation: (clone.elevation ?? 0) + lift });
+        copies.push({ ...clone, x: clone.x + out.x, z: clone.z + out.z, elevation: (clone.elevation ?? 0) + lift });
         return;
       }
       if (settings.mode === "row") {
@@ -2275,7 +2283,7 @@ function arrayCopies(sources: WorkplaneShape[], settings: ArraySettings): Workpl
       if (!settings.rotateCopies) {
         const turned = rotateAroundVertical(clone, center, degrees);
         const next = moveAlongRadius(turned, center, degrees, radiusChange);
-        copies.push({ ...clone, x: next.x, z: next.z, elevation: (clone.elevation ?? 0) + rise });
+        copies.push({ ...clone, x: next.x + out.x, z: next.z + out.z, elevation: (clone.elevation ?? 0) + rise });
         return;
       }
       // Same rotation as the R key and the pivot tool: about the vertical
@@ -2284,8 +2292,8 @@ function arrayCopies(sources: WorkplaneShape[], settings: ArraySettings): Workpl
       const pivot = new THREE.Vector3(center.x, (clone.elevation ?? 0) + clone.height / 2, -center.y);
       const rotated = canonicalizeShape({ ...clone, ...rotatedGeometryShapePatch(clone, delta, pivot) });
       const placed = moveAlongRadius(rotated, center, degrees, radiusChange);
-      const lifted = rise || radiusChange
-        ? canonicalizeShape({ ...rotated, x: placed.x, z: placed.z, elevation: (rotated.elevation ?? 0) + rise })
+      const lifted = rise || radiusChange || shift
+        ? canonicalizeShape({ ...rotated, x: placed.x + out.x, z: placed.z + out.z, elevation: (rotated.elevation ?? 0) + rise })
         : rotated;
       copies.push(canonicalizeShape(bakeShapeTransformIntoMesh(lifted)));
     });
@@ -5866,6 +5874,10 @@ export function LayerlingEditor({
       rotateCopies: true,
       rise: 0,
       radiusChange: 0,
+      // A circle's rings (#2774): one to begin with, the next a piece and a little air further out.
+      rings: 1,
+      ringSpacing: Math.round((Math.max(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ) + 5) * 2) / 2,
+      ringsSameCount: false,
     });
     setNotice(t("status.arrayStart"));
   }, [refuseLockedSelection, activeRotationPivot, arrayTool, closeSplit, selectedShapes]);
@@ -9092,13 +9104,14 @@ export function LayerlingEditor({
     if (!arrayTool || selectedShapes.length === 0) return;
     // A body locked (Ctrl+L) while the window was open: the pattern neither moves nor groups it (Antigravity round 36).
     if (refuseLockedSelection()) return;
-    const copies = arrayCopies(selectedShapes, arraySettingsResolved(arrayTool, selectedShapes, shapes));
+    const resolved = arraySettingsResolved(arrayTool, selectedShapes, shapes);
+    const copies = arrayCopies(selectedShapes, resolved);
     // A grid of one column and one row is the original alone.
     if (copies.length === 0) {
       setNotice(t("status.arrayNothing"));
       return;
     }
-    const groupPieces = arrayGroupsCopies(arrayTool) && !selectedShapes.some((shape) => isNonSolidShape(shape));
+    const groupPieces = arrayGroupsCopies(resolved) && !selectedShapes.some((shape) => isNonSolidShape(shape));
     // A circle leaves its centre as the pieces' pivot, to align another part to or mark it (#990).
     const piecesBounds = boundsForShapes([...selectedShapes, ...copies]);
     const circlePivot = arrayCirclePivot(arrayTool, piecesBounds.minY, piecesBounds.maxY, activeRotationPivot);
@@ -24162,6 +24175,12 @@ export function LayerlingEditor({
           rotateCopies: params.rotateCopies !== false,
           rise: mcpNumber(params.rise, 0),
           radiusChange: mcpNumber(params.radiusChange, 0),
+          // Concentric rings (#2774), a circle only.
+          ...(mode === "circle" ? {
+            rings: Math.max(1, Math.round(mcpNumber(params.rings, 1))),
+            ringSpacing: mcpNumber(params.ringSpacing, Math.max(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ) + 5),
+            ringsSameCount: params.ringsSameCount === true,
+          } : {}),
           fit,
         }, sources, currentShapes());
         const copies = arrayCopies(sources, settings);
@@ -24170,8 +24189,10 @@ export function LayerlingEditor({
         const circlePivot = arrayCirclePivot(settings, piecesBounds.minY, piecesBounds.maxY);
         // A grid says what it made: the rows are cut back past 100 pieces.
         const gridSize = grid ? arrayGridSize(settings) : null;
+        // With rings asked for, what each holds: rings are left out past 100 pieces.
+        const made = mode === "circle" && (settings.rings ?? 1) > 1 ? arrayRings(settings) : null;
         const pivotAnswer = circlePivot
-          ? { pivot: { x: circlePivot.x, y: -circlePivot.z, z: circlePivot.y } }
+          ? { pivot: { x: circlePivot.x, y: -circlePivot.z, z: circlePivot.y }, ...(made ? { rings: { pieces: made.rings.map((ring) => ring.count), ...(made.capped ? { capped: true } : {}) } } : {}) }
           : gridSize ? { grid: { columns: gridSize.columns, rows: gridSize.rows, ...(gridSize.capped ? { capped: true } : {}) } } : {};
         const looseResult = (message: string, warning?: string) => {
           const ids = [...sources.map((shape) => shape.id), ...copies.map((shape) => shape.id)];

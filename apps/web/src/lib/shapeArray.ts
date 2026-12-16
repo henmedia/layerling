@@ -43,6 +43,16 @@ export type ArraySettings = {
   /** Circle: distance from the centre gained per copy; positive widens, negative tightens (a spiral). */
   radiusChange: number;
   /**
+   * Circle: concentric rings (#2774), the original's included; `ringSpacing` is the step outwards from ring to ring,
+   * negative runs towards the centre. Every ring starts over: its own angle step, rise and radius change.
+   */
+  rings?: number;
+  ringSpacing?: number;
+  /** Circle with rings: every ring holds `count` pieces; off, a ring holds more the longer it is. */
+  ringsSameCount?: boolean;
+  /** Circle with rings: how far the pieces' middle stands from the centre; worked out, not set (arrayWithRingRadius). */
+  ringRadius?: number;
+  /**
    * Group the pieces into one object when the pattern is created. Left out, it follows the count: off for a few pieces,
    * on above ARRAY_AUTO_GROUP_ABOVE. Once the person ticks or unticks the box, their choice stays.
    */
@@ -86,14 +96,68 @@ export function arrayFitShift(piece: ArraySpan, body: ArraySpan, gap: number) {
 export const ARRAY_AUTO_GROUP_ABOVE = 5;
 
 /** Whether creating the pattern also groups its pieces: the person's choice, or by count while there is none. */
-export function arrayGroupsCopies(settings: Pick<ArraySettings, "count" | "groupCopies"> & Partial<Pick<ArraySettings, "mode" | "rows" | "layers">>) {
+export function arrayGroupsCopies(settings: ArrayCountSettings & Partial<Pick<ArraySettings, "groupCopies">>) {
   return settings.groupCopies ?? arrayPieceCount(settings) > ARRAY_AUTO_GROUP_ABOVE;
 }
 
-/** How many pieces the pattern makes, the original included: a grid's columns times its rows, else the count. */
-export function arrayPieceCount(settings: Pick<ArraySettings, "count"> & Partial<Pick<ArraySettings, "mode" | "rows" | "layers">>) {
+/** What the number of pieces depends on. */
+export type ArrayCountSettings = Pick<ArraySettings, "count"> & Partial<Pick<ArraySettings, "mode" | "rows" | "layers" | "rings" | "ringSpacing" | "ringsSameCount" | "ringRadius" | "angle">>;
+
+/** A piece nearer to the centre than this stands on it: it has no circle of its own to grow the rings from. */
+const ON_CENTRE = 0.01;
+
+const fullCircle = (angle: number) => Math.abs(Math.abs(angle) - 360) < 1e-9 || Math.abs(angle) > 360;
+
+/**
+ * The rings of a circle pattern (#2774): how far each is moved out from the original's circle and how many pieces it
+ * holds, the original counted in the first. All rings of one layer together hold at most ARRAY_MAX_COUNT pieces, and
+ * an inward ring stops short of the centre: past either, the rest is left out (`capped`).
+ * A piece on the centre has no circle: with rings, it stays alone and the rings around it hold `count` pieces per step.
+ */
+export function arrayRings(settings: ArrayCountSettings) {
+  const count = clampArrayCount(settings.count);
+  const spacing = Number.isFinite(settings.ringSpacing) ? (settings.ringSpacing as number) : 0;
+  const asked = settings.mode === "circle" && spacing && Number.isFinite(settings.rings)
+    ? Math.min(ARRAY_MAX_COUNT, Math.max(1, Math.round(settings.rings as number)))
+    : 1;
+  if (asked === 1) return { rings: [{ shift: 0, count }], capped: false };
+  const radius = Math.max(0, settings.ringRadius ?? 0);
+  const centred = radius < ON_CENTRE;
+  const full = fullCircle(settings.angle ?? 360);
+  const rings = [{ shift: 0, count: centred ? 1 : count }];
+  let total = rings[0]!.count;
+  for (let ring = 1; ring < asked; ring += 1) {
+    const shift = (centred ? Math.abs(spacing) : spacing) * ring;
+    if (!centred && radius + shift < ON_CENTRE) break;
+    // Gaps between neighbours: as many as pieces on a closed circle, one fewer on an arc with its two ends.
+    const gaps = settings.ringsSameCount ? (full ? count : count - 1) : (full ? count : count - 1) * (centred ? ring : (radius + shift) / radius);
+    const pieces = settings.ringsSameCount ? count : Math.max(full ? 1 : 2, Math.round(gaps) + (full ? 0 : 1));
+    if (total + pieces > ARRAY_MAX_COUNT) break;
+    rings.push({ shift, count: pieces });
+    total += pieces;
+  }
+  return { rings, capped: rings.length < asked };
+}
+
+/** Angle between neighbours of one ring; a ring of one piece has none. */
+export function ringStepDegrees(count: number, angle: number) {
+  if (count < 2) return 0;
+  return fullCircle(angle) ? 360 / count * Math.sign(angle || 1) : angle / (count - 1);
+}
+
+const ringsTotal = (settings: ArrayCountSettings) => arrayRings(settings).rings.reduce((sum, ring) => sum + ring.count, 0);
+
+/** The settings with the rings' starting radius: from the centre to the middle of the pieces (scene coordinates). */
+export function arrayWithRingRadius<T extends ArraySettings>(settings: T, pieces: { minX: number; maxX: number; minZ: number; maxZ: number }): T {
+  if (settings.mode !== "circle") return settings;
+  // Y points to the back, -z in the scene.
+  return { ...settings, ringRadius: Math.hypot((pieces.minX + pieces.maxX) / 2 - settings.centerX, -(pieces.minZ + pieces.maxZ) / 2 - settings.centerY) };
+}
+
+/** How many pieces the pattern makes, the original included: a grid's columns times its rows, a circle's rings. */
+export function arrayPieceCount(settings: ArrayCountSettings) {
   if (settings.mode === "row") return settings.count;
-  if (settings.mode !== "grid") return settings.count * arrayLayerCount(settings);
+  if (settings.mode !== "grid") return (settings.mode === "circle" ? ringsTotal(settings) : settings.count) * arrayLayerCount(settings);
   const { columns, rows } = arrayGridSize(settings);
   return columns * rows * arrayLayerCount(settings);
 }
@@ -102,15 +166,15 @@ export function arrayPieceCount(settings: Pick<ArraySettings, "count"> & Partial
  * The layers of a grid or circle pattern (#2740), at least 1 and together with the pieces of one layer at most
  * ARRAY_MAX_COUNT, as many as a row may have: past that the layers are cut back. A row has none.
  */
-export function arrayLayerCount(settings: Pick<ArraySettings, "count"> & Partial<Pick<ArraySettings, "mode" | "rows" | "layers">>) {
+export function arrayLayerCount(settings: ArrayCountSettings) {
   if (settings.mode === "row") return 1;
   const asked = Number.isFinite(settings.layers) ? Math.max(1, Math.round(settings.layers as number)) : 1;
-  const perLayer = settings.mode === "grid" ? (({ columns, rows }) => columns * rows)(arrayGridSize(settings)) : clampArrayCount(settings.count);
+  const perLayer = settings.mode === "grid" ? (({ columns, rows }) => columns * rows)(arrayGridSize(settings)) : ringsTotal(settings);
   return Math.min(asked, Math.max(1, Math.floor(ARRAY_MAX_COUNT / perLayer)));
 }
 
 /** The height each layer stands above the first, the first at 0. */
-export function arrayLayerLifts(settings: Pick<ArraySettings, "count"> & Partial<Pick<ArraySettings, "mode" | "rows" | "layers" | "layerSpacing">>) {
+export function arrayLayerLifts(settings: ArrayCountSettings & Partial<Pick<ArraySettings, "layerSpacing">>) {
   const spacing = Number.isFinite(settings.layerSpacing) ? (settings.layerSpacing as number) : 0;
   return Array.from({ length: arrayLayerCount(settings) }, (_value, layer) => spacing * layer || 0);
 }
