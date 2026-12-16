@@ -27,14 +27,14 @@ afterEach(() => {
   root = null;
 });
 
-function mount(kind: WorkplaneShape["kind"], fields: Partial<WorkplaneShape>, onUpdate: (patch: Partial<WorkplaneShape>) => void = () => {}) {
+function mount(kind: WorkplaneShape["kind"], fields: Partial<WorkplaneShape>, onUpdate: (patch: Partial<WorkplaneShape>) => void = () => {}, saved?: Partial<WorkplaneShape>) {
   const asset = toolbarShapeAssets.find((entry) => entry.kind === kind)!;
   const shape = { ...makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }), ...fields } as WorkplaneShape;
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
   act(() => {
-    root!.render(createElement(ShapeInspector, { shape, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate, onSnapChange: () => {}, onSnapOpenChange: () => {} }));
+    root!.render(createElement(ShapeInspector, { shape, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: saved ? { ...DEFAULT_WORKPLANE_WORKSPACE, shapeCustomizations: { [kind]: saved } } : DEFAULT_WORKPLANE_WORKSPACE, onUpdate, onSnapChange: () => {}, onSnapOpenChange: () => {} }));
   });
   return container;
 }
@@ -85,6 +85,33 @@ describe("the flare at the foot and top in the settings panel", () => {
     expect(flare.checked).toBe(true);
     act(() => flare.click());
     expect(patches).toEqual([{ flareBottom: undefined, flareTop: undefined, flareChamfer: undefined }]);
+  });
+
+  it("resets a flare within its range: none for the last one left, none right after switching on, never above the height", () => {
+    const reset = (panel: HTMLElement, name: string) => rowNamed(panel, name)!.querySelector<HTMLElement>(".property-reset");
+    expect(reset(mount("box", { flareTop: 1 }), "Top flare")).toBeNull();
+    act(() => root?.unmount());
+    expect(reset(mount("box", { height: 1, flareBottom: 0.5 }), "Foot flare")).toBeNull();
+    act(() => root?.unmount());
+    const patches: Partial<WorkplaneShape>[] = [];
+    const panel = mount("box", { height: 1, flareBottom: 0.7 }, (patch) => patches.push(patch));
+    act(() => reset(panel, "Foot flare")!.click());
+    expect(patches.at(-1)).toEqual({ flareBottom: 0.5 });
+    act(() => root?.unmount());
+    const low = mount("box", { height: 1, flareBottom: 0.5 }, (patch) => patches.push(patch), { flareBottom: 3 });
+    act(() => reset(low, "Foot flare")!.click());
+    expect(patches.at(-1)).toEqual({ flareBottom: 1 });
+  });
+
+  it("starts with the flare saved as the default, by the switch and by its reset arrow", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const panel = mount("box", { flareBottom: undefined, flareTop: undefined, flareChamfer: undefined }, (patch) => patches.push(patch), { flareBottom: 3, flareTop: 1.5, flareChamfer: true });
+    const row = [...panel.querySelectorAll<HTMLLabelElement>("label.check-property")].find((entry) => entry.textContent?.startsWith(FLARE))!;
+    act(() => row.querySelector<HTMLElement>(".property-reset")!.click());
+    expect(patches.at(-1)).toEqual({ flareBottom: 3, flareTop: 1.5, flareChamfer: true });
+    act(() => row.querySelector<HTMLInputElement>("input")!.click());
+    expect(patches).toHaveLength(2);
+    expect(patches[1]).toEqual(patches[0]);
   });
 
   it("chooses a fillet or a chamfer once a flare is set; one of two goes at 0, the last one only with the switch", () => {

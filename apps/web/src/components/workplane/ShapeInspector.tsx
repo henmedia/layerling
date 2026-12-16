@@ -1000,6 +1000,8 @@ type RangePropertyConfig = {
   /** Highest value accepted when typed, when wider than the slider's `max`. */
   typedMax?: number;
   step?: number;
+  /** What the row starts with on this very shape, where no default is saved. Its reset stays within the row's range. */
+  startsWith?: number;
   /** Zusaetzlich zur Sperre des ganzen Objekts, etwa bei automatischen Werten. */
   disabled?: boolean;
   /** A line under the row saying what the value measures (#215). */
@@ -1440,21 +1442,25 @@ function drillPointProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpd
 /**
  * The flare at the shape's foot and top (#2486): a fillet or chamfer running outward from the wall into the face the
  * shape stands on, kept with the shape through grouping and ungrouping. A shape without one shows the switch alone
- * (Discussion #2753); on, it starts with a small one at the foot, off takes both away. The last one left cannot be
- * dragged to 0, as its slider would go from under the pointer: the switch takes it away.
+ * (Discussion #2753); on, it starts with the flare saved as the default or a small one at the foot, off takes both
+ * away. The last one left cannot be dragged to 0, as its slider would go from under the pointer: the switch takes it away.
  */
-function flareProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
+function flareProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate, saved: ShapeFlareFields = {}): ShapePropertyConfig[] {
   if (!shapeTakesFlare(shape)) return [];
   const bottom = normalizeShapeFlare(shape.flareBottom) ?? 0;
   const top = normalizeShapeFlare(shape.flareTop) ?? 0;
   const max = Math.min(MAX_SHAPE_FLARE, Math.max(MIN_SHAPE_FLARE, shape.height));
   const on = bottom > 0 || top > 0;
+  const start = { flareBottom: normalizeShapeFlare(saved.flareBottom), flareTop: normalizeShapeFlare(saved.flareTop) };
+  const savedOne = start.flareBottom !== undefined || start.flareTop !== undefined;
   const toggle: ShapePropertyConfig = {
     type: "toggle",
     id: "flare",
     label: t("prop.flare"),
     value: on,
-    onChange: (next) => onUpdate(next ? { flareBottom: startingShapeFlare(shape.height) } : { flareBottom: undefined, flareTop: undefined, flareChamfer: undefined }),
+    onChange: (next) => onUpdate(next
+      ? savedOne ? { ...start, flareChamfer: saved.flareChamfer || undefined } : { flareBottom: startingShapeFlare(shape.height) }
+      : { flareBottom: undefined, flareTop: undefined, flareChamfer: undefined }),
   };
   if (!on) return [toggle];
   const size = (id: "flareBottom" | "flareTop", value: number): ShapePropertyConfig => ({
@@ -1463,6 +1469,7 @@ function flareProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate):
     value,
     min: (id === "flareBottom" ? top : bottom) > 0 ? 0 : MIN_SHAPE_FLARE,
     max,
+    startsWith: id === "flareBottom" ? startingShapeFlare(shape.height) : 0,
     step: 0.1,
     hint: t(id === "flareBottom" ? "prop.flareBottomHint" : "prop.flareTopHint"),
     onChange: (next) => {
@@ -1534,9 +1541,12 @@ function torusSideProperties(
 }
 
 /** What the panel shows of a body that only the panel keeps: which section of a loft (#1034) its rows are about. */
+type ShapeFlareFields = Pick<WorkplaneShape, "flareBottom" | "flareTop" | "flareChamfer">;
 type ShapePropertyView = {
   loftSection: number;
   setLoftSection: (index: number) => void;
+  /** The flare saved as the default of this kind, which the flare's switch then starts with. */
+  savedFlare?: ShapeFlareFields;
   /** Sets a socket that has screw holes (D-Sub 9) on the opening and groups it with them, where the editor can. */
   portPresetWithScrewHoles?: (patch: Partial<WorkplaneShape>) => void;
   /** The bed of the printer chosen in the workspace settings, which a Gridfinity bin or tray may reach across (#1917). */
@@ -2484,7 +2494,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       ...cornerReliefProperties(shape, onUpdate),
       ...boxFrameProperties(shape, width, depth, onUpdate),
       // A rounded or chamfered foot or top that runs outward, kept with the box (#2486).
-      ...flareProperties(shape, onUpdate),
+      ...flareProperties(shape, onUpdate, view.savedFlare),
     ];
   }
 
@@ -2510,7 +2520,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       },
       // Set as a hole, its bottom may be a drill point (Discussion #621).
       ...drillPointProperties(shape, onUpdate),
-      ...flareProperties(shape, onUpdate),
+      ...flareProperties(shape, onUpdate, view.savedFlare),
     ];
   }
 
@@ -3505,7 +3515,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
       // An open frame, as on the Box: with a flat top and bottom; the corners round its upright outer edges.
       ...boxFrameProperties(shape, width, depth, onUpdate),
-      ...flareProperties(shape, onUpdate),
+      ...flareProperties(shape, onUpdate, view.savedFlare),
     ];
   }
 
@@ -5382,7 +5392,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         onChange: (value) => setLong(value + large / 2 + small / 2),
       },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
-      ...flareProperties(shape, onUpdate),
+      ...flareProperties(shape, onUpdate, view.savedFlare),
     ];
   }
 
@@ -5392,7 +5402,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
       { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
-      ...flareProperties(shape, onUpdate),
+      ...flareProperties(shape, onUpdate, view.savedFlare),
     ];
   }
 
@@ -5682,7 +5692,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
       { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
-      ...flareProperties(shape, onUpdate),
+      ...flareProperties(shape, onUpdate, view.savedFlare),
     ];
   }
 
@@ -8256,7 +8266,7 @@ function getShapeProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
   // A body turned by right angles names its measures by the way they run now (#230).
   const oriented = orientedMeasures(shape);
   const printer = printerPresetById(workspace.printer);
-  const own = sizesFirst(shape.kind, getShapePropertiesWithAppLimits(shape, onUpdate, { ...view, bed: printer ? { width: printer.width, depth: printer.depth } : null }));
+  const own = sizesFirst(shape.kind, getShapePropertiesWithAppLimits(shape, onUpdate, { ...view, savedFlare: workspace.shapeCustomizations[shape.kind], bed: printer ? { width: printer.width, depth: printer.depth } : null }));
   // Each size says which way it runs now, so the handle that changes it finds its row (Discussion #2245).
   const properties = withOrientedMeasures(own, oriented, MEASURE_LABELS()).map((property) => {
     if (property.type && property.type !== "range") return property;
@@ -13808,11 +13818,9 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
         if (property.type !== "text" && !main.has(property.id)) main.set(property.id, property.value);
       });
     }
-    // The flare starts switched off, its rows as the switch sets them; a new Rounded box with rounded ends shows none of them.
+    // The flare starts switched off; without a saved one its sizes start by the shape's own height (startsWith).
     if (FLARE_KINDS.has(fresh.kind)) {
       if (!main.has("flare")) main.set("flare", false);
-      if (!main.has("flareBottom")) main.set("flareBottom", startingShapeFlare(fresh.height));
-      if (!main.has("flareTop")) main.set("flareTop", 0);
       if (!main.has("flareStyle")) main.set("flareStyle", fresh.flareChamfer ? "chamfer" : "fillet");
     }
     const taperSize = shapeTaperDimensions(fresh);
@@ -13875,6 +13883,14 @@ function PropertySection({ title, children }: { title: string; children: ReactNo
   );
 }
 
+/** What a row's reset arrow sets: its default, or for a row with `startsWith` one within its range, none below it. */
+function propertyFallback(property: ShapePropertyConfig, defaults?: PropertyDefaultValues | null) {
+  const saved = defaults?.get(property.id);
+  if (property.type === "text" || property.type === "select" || property.type === "toggle" || property.type === "color" || property.startsWith === undefined || !defaults) return saved;
+  const value = typeof saved === "number" ? saved : property.startsWith;
+  return value < property.min ? undefined : Math.min(value, property.max);
+}
+
 function ShapePropertyRows({
   properties,
   defaults,
@@ -13917,7 +13933,7 @@ function ShapePropertyRows({
     if (property.type === "color") {
       return <ColorProperty {...property} key={property.id} disabled={disabled} onReset={disabled ? undefined : property.onReset} onInteractionActiveChange={onInteractionActiveChange} />;
     }
-    const fallback = disabled || NO_RESET_PROPERTY_IDS.has(property.id) ? undefined : defaults?.get(property.id);
+    const fallback = disabled || NO_RESET_PROPERTY_IDS.has(property.id) ? undefined : propertyFallback(property, defaults);
     if (property.type === "select") {
       const onReset = typeof fallback === "string" && fallback !== property.value ? () => property.onChange(fallback) : undefined;
       const select = <SelectProperty {...property} key={property.id} disabled={disabled || property.disabled} onReset={property.disabled ? undefined : onReset} />;
