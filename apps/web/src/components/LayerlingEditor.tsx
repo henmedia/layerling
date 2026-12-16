@@ -3939,6 +3939,8 @@ export function LayerlingEditor({
     // The picked face's triangles likewise (Antigravity round 31).
     if (!threadInsertOpen) threadInsertTrianglesRef.current = null;
     if (!threadInsertOpen) {
+      // However the tool was closed: a read on the page does not stop when asked, so its run no longer counts either.
+      threadInsertRunRef.current += 1;
       threadInsertPickAbortRef.current?.abort();
       threadInsertPickAbortRef.current = null;
     }
