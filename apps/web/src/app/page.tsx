@@ -3766,7 +3766,7 @@ export default function Home() {
 
   // The designs of this browser as a table for a spreadsheet (Discussion #2763), from what the start page holds
   // anyway: no design has to be opened for it.
-  const saveDesignList = useCallback(() => {
+  const saveDesignList = useCallback(async () => {
     const rows = localDesigns.map((project) => {
       return {
         name: project.name,
@@ -3791,7 +3791,13 @@ export default function Home() {
     }, csvSeparator(navigator.language));
     const day = new Date();
     const stamp = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
-    downloadBackup(new Blob([csv], { type: "text/csv;charset=utf-8" }), `layerling-designs-${stamp}.csv`);
+    const fileName = `layerling-designs-${stamp}.csv`;
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    // On an iPhone or iPad through the share sheet, as a backup goes; closing the sheet saves nothing.
+    const file = backupShareFile(blob, fileName);
+    const shared = file ? await shareBackupFile(file) : "failed";
+    if (shared === "cancelled") return;
+    if (shared !== "saved") downloadBackup(blob, fileName);
     setDashboardNotice(t("notice.designList", { count: rows.length }));
   }, [designFolders, localDesigns]);
 
@@ -4851,7 +4857,7 @@ export default function Home() {
           onDescriptionsChanged={() => setDescriptionsChanged((count) => count + 1)}
           onImportFile={() => void pickDashboardImport()}
           onBackupAll={() => void backupAllProjects()}
-          onSaveDesignList={saveDesignList}
+          onSaveDesignList={() => void saveDesignList()}
           onBackupProjects={(designIds) => void oneBackupAtATime(() => backupProjects({ designIds }))}
           onBackupFolder={(folderId) => void oneBackupAtATime(() => backupProjects({ folderId }))}
           onBackupAllServer={() => void oneBackupAtATime(() => backupAllServerDesigns())}

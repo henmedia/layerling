@@ -156,7 +156,8 @@ export function downloadBackup(zip: Blob, fileName: string) {
 export function backupShareFile(zip: Blob, fileName: string, nav: Navigator | undefined = typeof navigator === "undefined" ? undefined : navigator): File | null {
   if (!nav || !isAppleTouchDevice(nav.userAgent, nav.maxTouchPoints)) return null;
   if (typeof nav.share !== "function" || typeof nav.canShare !== "function") return null;
-  const file = new File([zip], fileName, { type: "application/zip" });
+  // A backup is a ZIP; the design list (Discussion #2763) says it is a CSV.
+  const file = new File([zip], fileName, { type: zip.type || "application/zip" });
   try {
     return nav.canShare({ files: [file] }) ? file : null;
   } catch {
