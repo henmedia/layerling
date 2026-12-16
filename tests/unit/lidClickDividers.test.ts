@@ -57,6 +57,25 @@ describe("click bumps only on the dividers", () => {
     expect(dimples(one, { clickBumpsOn: "dividers" })).toEqual(dimples(one, {}));
   });
 
+  it("finds a divider with another one running on behind it", { timeout: 60_000 }, async () => {
+    // One compartment over the whole depth on the left, two on the right: the wall between the right ones meets the
+    // middle of the left one's divider.
+    const { kernel, body } = await box(2);
+    const tee = body.add(kernel.Manifold.cube([43, 30, 2], true).translate([21.5, 15, 0]));
+    const some = dimples({ kernel, body: tee }, { clickBumpsOn: "dividers" });
+    if (typeof some === "string") throw new Error(some);
+    expect(some.some(({ x, z }) => x < -1 && x > -4 && Math.abs(z) < 3)).toBe(true);
+  });
+
+  it("leaves a tongue of wall inside one compartment alone", { timeout: 60_000 }, async () => {
+    // A tongue reaching from the front wall into the left compartment, which is open behind it.
+    const { kernel, body } = await box(2);
+    const tongue = body.add(kernel.Manifold.cube([3, 30, 28], true).translate([-22, 15, 4]));
+    const some = dimples({ kernel, body: tongue }, { clickBumpsOn: "dividers" });
+    if (typeof some === "string") throw new Error(some);
+    expect(some.every(({ x }) => Math.abs(x) < 4)).toBe(true);
+  });
+
   it("reads only the two known choices", () => {
     expect(normalizeLidOptions({ clickBumpsOn: "dividers" }).clickBumpsOn).toBe("dividers");
     expect(normalizeLidOptions({ clickBumpsOn: "corners" as LidOptions["clickBumpsOn"] }).clickBumpsOn).toBe("all");

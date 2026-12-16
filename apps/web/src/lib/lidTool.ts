@@ -311,6 +311,8 @@ export type LidClickBumpsOn = "all" | "dividers";
 export const LID_CLICK_BUMPS_ON: readonly LidClickBumpsOn[] = ["all", "dividers"];
 /** The step in mm in which `dividers` looks from a bump's place through the wall for another compartment. */
 const DIVIDER_STEP = 0.2;
+/** How far to each side of a bump's place `dividers` looks as well, in mm, past a divider running on behind the wall. */
+const DIVIDER_LOOKS = [0, -1.5, 1.5, -3, 3, -5, 5];
 
 /** How a lid is split over the compartments of a box (see `LidOptions.split`). */
 export type LidSplit = "none" | "each" | "custom";
@@ -5962,16 +5964,27 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const far = dividersOnly ? Math.hypot(outline.bounds().max[0] - outline.bounds().min[0], outline.bounds().max[1] - outline.bounds().min[1]) : 0;
       for (const [number, face] of faces.entries()) {
         const beyond = dividersOnly ? (keep(created, opening.subtract(pieces[number])).toPolygons() as Point[][]) : [];
-        const onDivider = (point: Point, outward: Point) => {
+        const own = dividersOnly ? (pieces[number].toPolygons() as Point[][]) : [];
+        // Looking out from `start` through the wall: another compartment comes before the body's outline ends and before
+        // the compartment's own space again (a tongue of wall standing into it is no divider).
+        const across = (start: Point, outward: Point) => {
+          let left = false;
           for (let distance = DIVIDER_STEP; distance <= far; distance += DIVIDER_STEP) {
-            const spot: Point = [point[0] + outward[0] * distance, point[1] + outward[1] * distance];
+            const spot: Point = [start[0] + outward[0] * distance, start[1] + outward[1] * distance];
             if (insideOutline(beyond, spot)) return true;
             if (!insideOutline(body, spot)) return false;
+            if (!insideOutline(own, spot)) left = true;
+            else if (left) return false;
           }
           return false;
         };
+        // Also a little to each side: where another divider runs on behind the wall, the look straight out goes along its
+        // middle and meets no compartment.
+        const onDivider = (point: Point, outward: Point, along: Point, sideReach: number) =>
+          DIVIDER_LOOKS.filter((aside) => aside === 0 || Math.abs(aside) <= sideReach - 0.5)
+            .some((aside) => across([point[0] + along[0] * aside, point[1] + along[1] * aside], outward));
         for (const { point, outward, along, reach: sideReach } of clickBumpPlaces(face.contour.toPolygons() as Point[][])) {
-          if (dividersOnly && !onDivider(point, outward)) continue;
+          if (dividersOnly && !onDivider(point, outward, along, sideReach)) continue;
           // The lid turns on the hinge's side, so none goes there.
           if (options.hinge && outward[0] * hingeWay[0] + outward[1] * hingeWay[1] > Math.SQRT1_2) continue;
           const way = onLip ? outward : [-outward[0], -outward[1]];
