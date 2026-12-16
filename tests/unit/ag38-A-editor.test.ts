@@ -70,7 +70,7 @@ describe("Antigravity round 38, fork A: editor", () => {
   it("M16: fixing a key ring tab refuses a locked tag and a tag changed meanwhile", () => {
     const fix = callback("fixKeyringTab");
     expect(fix).toMatch(/if \(bodyLocked\(tag\)\) \{\s*setNotice\(bodyLockRefusalMessage\(\[tag\]\)\);/);
-    expect(fix).toContain("if (projectInfoRef.current.projectId !== sourceProjectId || tagNow !== tag) {");
+    expect(fix).toContain("if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current || tagNow !== tag || tabNow !== tab) {");
   });
 
   it("M17: MCP layer_icon and paint_object check the body after their awaits; paint refuses a hidden one", () => {

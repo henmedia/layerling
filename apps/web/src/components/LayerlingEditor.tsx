@@ -3936,8 +3936,8 @@ export function LayerlingEditor({
     // The faces read for the magnet's partner are whole meshes: kept while the tool is open (clicking face after face), let go after.
     if (!threadInsertOpen) magnetPartnerTrianglesRef.current.clear();
     // The picked face's triangles likewise (Antigravity round 31).
+    if (!threadInsertOpen) threadInsertTrianglesRef.current = null;
     if (!threadInsertOpen) {
-      threadInsertTrianglesRef.current = null;
       threadInsertPickAbortRef.current?.abort();
       threadInsertPickAbortRef.current = null;
     }
@@ -19032,7 +19032,8 @@ export function LayerlingEditor({
     } finally {
       if (toolInsertAbortRef.current === controller) toolInsertAbortRef.current = null;
     }
-    if (controller.signal.aborted || toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+    if (controller.signal.aborted) return;
+    if (toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
     const [shape] = ontoActivePlate([built]);
     commitShapes([...shapesRef.current, shape], [shape.id], t("status.toolInsertAdded"));
     setToolInsertPanelOpen(false);
