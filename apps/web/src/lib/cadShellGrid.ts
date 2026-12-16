@@ -109,6 +109,16 @@ function oneSolid(cad: OcctKernel, shape: ShapeHandle, message: string) {
   return solids[0];
 }
 
+/** Simplifies `shape` when that leaves one valid solid, otherwise keeps the valid unsimplified solid. */
+function simplifiedOneSolid(cad: OcctKernel, shape: ShapeHandle, message: string) {
+  try {
+    return oneSolid(cad, cad.simplify(shape), message);
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return oneSolid(cad, shape, message);
+  }
+}
+
 /** The cavity of a box open on top as its outline in the rim's plane (one face with one opening), or throws `message`. */
 function cavityOutline(cad: OcctKernel, body: ShapeHandle, message: string) {
   const box = cad.getBoundingBox(body);
@@ -315,8 +325,7 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
     // clipped to what the stacked body really takes up, not to the body before (forum 51057).
     const envelope = stackRoom > 0 ? outlineOfStackedBody(cad, original, body, top) : original;
     const standing = pieces.length > 0 ? cad.common(envelope, cad.fuseAll(pieces)) : null;
-    let joined = standing ? cad.simplify(cad.fuseAll([body, standing])) : body;
-    if (pieces.length > 0) joined = oneSolid(cad, joined, DIVIDERS_FAILED_MESSAGE);
+    let joined = standing ? simplifiedOneSolid(cad, cad.fuseAll([body, standing]), DIVIDERS_FAILED_MESSAGE) : body;
     const scoops = dividers.scoops ?? [];
     if (scoops.length > 0) {
       // The compartments are what the body leaves open of the body before it: each a solid of its own. Worked in the
@@ -373,7 +382,7 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
         }
         added.push(cad.common(forth(cad.cut(corner, round)), standing[rooms.indexOf(room)]));
       }
-      if (added.length > 0) joined = oneSolid(cad, cad.simplify(cad.fuseAll([joined, ...added])), SCOOPS_FAILED_MESSAGE);
+      if (added.length > 0) joined = simplifiedOneSolid(cad, cad.fuseAll([joined, ...added]), SCOOPS_FAILED_MESSAGE);
     }
     const pockets = dividers.pockets ?? [];
     if (pockets.length > 0) {
@@ -402,7 +411,7 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
         return cad.extrude(face, 0, top - low + 1, 0);
       }).filter((prism): prism is ShapeHandle => prism !== null);
       const cut = prisms.length === 0 ? filling : cad.cut(filling, prisms.length === 1 ? prisms[0] : cad.fuseAll(prisms));
-      joined = oneSolid(cad, cad.simplify(cad.fuseAll([joined, cut])), POCKETS_FAILED_MESSAGE);
+      joined = simplifiedOneSolid(cad, cad.fuseAll([joined, cut]), POCKETS_FAILED_MESSAGE);
     }
     result = joined;
     return result;
