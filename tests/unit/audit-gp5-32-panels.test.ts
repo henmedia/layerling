@@ -23,12 +23,12 @@ describe("Audit gp5-32: panel interaction guards", () => {
     const source = readFileSync(join(process.cwd(), "apps/web/src/components/workplane/SplitPanel.tsx"), "utf8");
     const lipIdx = source.indexOf('label={t("split.lipWidth")}');
     expect(lipIdx).toBeGreaterThan(-1);
-    const lipBlock = source.slice(lipIdx, lipIdx + 420);
-    expect(lipBlock).toContain("MIN_LIP_WIDTH");
+    const lipBlock = source.slice(lipIdx, lipIdx + 700);
+    expect(lipBlock).toContain("connectors.lipWidth === MIN_LIP_WIDTH ? 0 : MIN_LIP_WIDTH");
 
     const periodIdx = source.indexOf('label={t("split.patternPeriod")}');
     expect(periodIdx).toBeGreaterThan(-1);
-    const periodBlock = source.slice(periodIdx, periodIdx + 420);
-    expect(periodBlock).toContain("PATTERN_PERIOD_MIN");
+    const periodBlock = source.slice(periodIdx, periodIdx + 700);
+    expect(periodBlock).toContain("stretchPeriod === PATTERN_PERIOD_MIN ? 0 : PATTERN_PERIOD_MIN");
   });
 });
