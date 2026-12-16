@@ -184,3 +184,28 @@ html[data-theme="dark"] .focus-mode-bar .action-icon-button {
 html[data-theme="dark"] .focus-mode-bar .action-icon-button:hover:not(:disabled) {
   color: #f7f2ea;
 }
+
+/* A phone, or a very narrow window: the settings, the help and the way out of focus mode lay beyond the right edge, where
+   nothing reached them. The name gives way first, then the bar is pushed sideways with the finger. */
+@media (max-width: 560px) {
+  .focus-mode-bar {
+    max-width: calc(100% - 8px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .focus-mode-bar > * {
+    flex-shrink: 0;
+  }
+
+  .focus-mode-bar .focus-mode-bar-name {
+    width: auto;
+    min-width: 72px;
+    flex: 1 1 72px;
+  }
+
+  .focus-mode-bar .focus-mode-bar-tabs button {
+    padding: 0 7px;
+  }
+}

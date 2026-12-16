@@ -5070,6 +5070,58 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
   }
 }
 
+/* A tablet held upright is narrower than the row, and a phone much more: the help and the settings lay beyond the right
+   edge, where nothing reached them. The brand keeps its mark only and the name gives way; what still does not fit is
+   pushed sideways with the finger. The two menus in the row hang from the window: the row would cut them off. */
+@media (max-width: 900px) {
+  .toolbar-title-row {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .toolbar-title-row > * {
+    flex-shrink: 0;
+  }
+
+  .toolbar-title-row .toolbar-brand {
+    padding: 0 8px;
+  }
+
+  .toolbar-title-row .toolbar-brand-text {
+    display: none;
+  }
+
+  .toolbar-title-row .toolbar-workspace-tabs button {
+    padding-inline: 7px;
+  }
+
+  /* The language shows its sign only, like the colour scheme. */
+  .toolbar-title-row-actions .language-switch .theme-switch-label {
+    display: none;
+  }
+
+  .toolbar-title-row .toolbar-project-name {
+    width: 0;
+    min-width: 110px;
+    padding-inline: 6px;
+    flex: 1 1 0;
+  }
+
+  .toolbar-title-row-actions {
+    margin-right: 8px;
+    gap: 4px;
+  }
+
+  .toolbar-title-row .theme-dropdown-menu {
+    position: fixed;
+    top: calc(var(--editor-toolbar-title-height) + 2px);
+    right: 8px;
+    left: auto;
+  }
+}
+
 .toolbar-title-help .action-icon-button svg {
   width: 22px;
   height: 22px;
