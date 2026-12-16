@@ -7587,7 +7587,7 @@ export function WorkplaneViewport({
   useEffect(() => {
     const state = threeRef.current;
     if (state) syncCurvedTextCircleOverlay(state, showsCurvedTextCircle(selectedShape) ? selectedShape : null);
-  }, [selectedShape]);
+  }, [selectedShape, drawRound]);
   // The wrap card's cylinder while the card is open.
   useEffect(() => {
     const state = threeRef.current;

@@ -279,10 +279,9 @@ export function FontManagerPanel({
                   title={t("font.remove")}
                   onClick={() => {
                     void deleteStoredCustomFont(font.id).then(() => {
-                      if (!mountedRef.current) return;
-                      setStoredIds((current) => new Set([...current].filter((id) => id !== font.id)));
                       if (fontsInUseRef.current && !fontsInUseRef.current().has(font.id)) unregisterCustomFont(font.id);
                       onNoticeRef.current(t("font.removed", { name: font.name }));
+                      if (mountedRef.current) setStoredIds((current) => new Set([...current].filter((id) => id !== font.id)));
                     }).catch((caught) => {
                       if (mountedRef.current) setError(customFontErrorMessage(caught));
                     });
