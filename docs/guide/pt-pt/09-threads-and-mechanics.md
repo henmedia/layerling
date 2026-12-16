@@ -309,15 +309,15 @@ O {{ui:shape.skadisTClip}} e o {{ui:shape.skadisTClipSeat}} prendem uma peça ao
 
 É mais fácil com {{ui:prop.tClipSeatHole}} nas propriedades do assento: ajusta {{ui:prop.tClipSeatWall}} à espessura da peça nesse ponto, coloca o assento com a traseira rente à traseira da peça e agrupa os dois uma vez. O assento corta então sozinho o furo redondo através da peça, sem ser preciso fazer um furo antes.
 
-## VESA plate
+## Placa VESA
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+A {{ui:shape.vesaPlate}} (biblioteca de formas, em {{ui:library.section.systems}}) é uma placa plana com os quatro furos do padrão de montagem VESA MIS-D (FDMI) que os monitores e ecrãs têm na traseira: 75 × 75 mm ou 100 × 100 mm, medidos de centro a centro, para parafusos M4. Uma placa nova começa com o padrão de 75 mm; {{ui:vesaPlate.pattern}} nas definições muda para 100, e a placa cresce ou encolhe pela diferença para manter a margem à volta dos furos. A placa fica deitada, tal como é impressa.
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- {{ui:prop.width}} e {{ui:prop.length}} são o tamanho da placa, e {{ui:vesaPlate.thickness}} a sua espessura (5 mm para começar). Uma placa nova estende-se 10 mm para lá dos furos exteriores: 95 × 95 mm para 75 e 120 × 120 mm para 100.
+- {{ui:vesaPlate.hole}} começa em 4,5 mm, para um parafuso M4 com alguma folga para a impressão. Para M3 experimenta 3,4 mm e para M5 5,5 mm; as impressoras variam, por isso imprime primeiro uma placa e verifica os parafusos antes de imprimires a peça grande.
+- {{ui:vesaPlate.corner}} arredonda os quatro cantos, nunca ao ponto de deixar um furo com menos de 2 mm de placa.
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+Os furos ficam sempre no padrão exato em torno do centro da placa, seja qual for o tamanho. Uma placa menor do que o padrão mais o furo e 4 mm em cada direção fica fechada, e a linha por baixo de {{ui:vesaPlate.hole}} indica o tamanho mínimo necessário. Desenha sobre ela o que a placa deve suportar e combina os dois, ou copia a placa para fazer um adaptador entre dois suportes.
 
 ## Dobradiça
 

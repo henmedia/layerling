@@ -310,15 +310,15 @@ Il {{ui:shape.skadisTClip}} e la {{ui:shape.skadisTClipSeat}} tengono un pezzo s
 
 È più semplice con {{ui:prop.tClipSeatHole}} nelle proprietà della sede: imposta {{ui:prop.tClipSeatWall}} sullo spessore del pezzo in quel punto, metti la sede con il retro a filo del retro del pezzo e raggruppa i due una volta. La sede taglia allora da sé il suo foro tondo attraverso il pezzo, senza dover fare prima un foro.
 
-## VESA plate
+## Piastra VESA
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+La {{ui:shape.vesaPlate}} (libreria delle forme, sotto {{ui:library.section.systems}}) è una piastra piatta con i quattro fori dello schema di montaggio VESA MIS-D (FDMI) presente sul retro di monitor e schermi: 75 × 75 mm o 100 × 100 mm, misurati da centro a centro, per viti M4. Una nuova piastra parte dallo schema 75 mm; {{ui:vesaPlate.pattern}} nelle impostazioni passa a 100, e la piastra si ingrandisce o si rimpicciolisce della differenza così da mantenere il margine intorno ai fori. La piastra giace piatta, così come si stampa.
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- {{ui:prop.width}} e {{ui:prop.length}} sono le dimensioni della piastra, {{ui:vesaPlate.thickness}} il suo spessore (5 mm all'inizio). Una nuova piastra sporge di 10 mm oltre i fori esterni: 95 × 95 mm per 75, 120 × 120 mm per 100.
+- {{ui:vesaPlate.hole}} parte da 4,5 mm, per una vite M4 con un po' di gioco per la stampa. Per M3 prova 3,4 mm, per M5 5,5 mm; le stampanti variano, quindi stampa prima una piastra e prova le viti prima di stampare il pezzo grande.
+- {{ui:vesaPlate.corner}} arrotonda i quattro angoli, ma mai al punto da lasciare meno di 2 mm di piastra attorno a un foro.
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+I fori restano sempre esattamente sullo schema attorno al centro della piastra, qualunque sia la sua dimensione. Una piastra più piccola dello schema più il foro e 4 mm per lato resta chiusa, e la riga sotto {{ui:vesaPlate.hole}} indica quanto deve essere grande. Disegna sulla piastra ciò che deve sostenere e combina i due pezzi, oppure copia la piastra per creare un adattatore tra due supporti.
 
 ## Cerniera
 

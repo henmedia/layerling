@@ -309,15 +309,15 @@ summary: สกรู น็อต และรูต๊าปเกลียว
 
 ง่ายกว่าด้วย {{ui:prop.tClipSeatHole}} ในคุณสมบัติของฐาน: ตั้ง {{ui:prop.tClipSeatWall}} เป็นความหนาของชิ้นงานตรงนั้น วางฐานให้ด้านหลังเสมอกับด้านหลังของชิ้นงาน แล้วจัดกลุ่มทั้งสองครั้งเดียว ฐานจะตัดรูกลมทะลุชิ้นงานเอง ไม่ต้องทำรูก่อน
 
-## VESA plate
+## แผ่น VESA
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+{{ui:shape.vesaPlate}} (ในคลังรูปทรง ใต้ {{ui:library.section.systems}}) คือแผ่นเรียบที่มีรู 4 รูตามมาตรฐานการยึด VESA MIS-D (FDMI) ด้านหลังจอมอนิเตอร์และจอแสดงผล: 75 × 75 mm หรือ 100 × 100 mm วัดจากจุดกึ่งกลางถึงจุดกึ่งกลาง สำหรับสกรู M4 แผ่นใหม่เริ่มที่แพตเทิร์น 75 mm โดย {{ui:vesaPlate.pattern}} ในการตั้งค่าจะสลับเป็น 100 และแผ่นจะขยายหรือหดตามส่วนต่างเพื่อให้ขอบรอบรูคงเดิม แผ่นวางราบในท่าที่พร้อมพิมพ์
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- {{ui:prop.width}} และ {{ui:prop.length}} คือขนาดของแผ่น ส่วน {{ui:vesaPlate.thickness}} คือความหนา (เริ่มต้น 5 mm) แผ่นใหม่จะยื่นเลยรูด้านนอกออกไป 10 mm คือ 95 × 95 mm สำหรับ 75 และ 120 × 120 mm สำหรับ 100
+- {{ui:vesaPlate.hole}} เริ่มต้นที่ 4.5 mm สำหรับสกรู M4 พร้อมเผื่อระยะสำหรับการพิมพ์ สำหรับ M3 ลองใช้ 3.4 mm และสำหรับ M5 ใช้ 5.5 mm เครื่องพิมพ์แต่ละเครื่องต่างกัน จึงควรพิมพ์แผ่นลองก่อนหนึ่งแผ่นเพื่อตรวจสอบสกรูก่อนพิมพ์ชิ้นงานใหญ่
+- {{ui:vesaPlate.corner}} ลบมุมโค้งทั้งสี่มุม แต่จะไม่โค้งมากจนเหลือเนื้อแผ่นรอบรูน้อยกว่า 2 mm
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+รูจะอยู่ตรงตามแพตเทิร์นรอบกึ่งกลางแผ่นเสมอ ไม่ว่าแผ่นจะใหญ่แค่ไหน หากแผ่นเล็กกว่าแพตเทิร์นบวกขนาดรูและเผื่อด้านละ 4 mm แผ่นจะยังปิดทึบ และบรรทัดใต้ {{ui:vesaPlate.hole}} จะบอกว่าต้องใหญ่แค่ไหน วาดชิ้นส่วนที่ต้องการให้แผ่นรองรับลงไปแล้วรวมเข้าด้วยกัน หรือคัดลอกแผ่นเพื่อทำตัวแปลงระหว่างตัวยึดสองแบบ
 
 ## บานพับ
 

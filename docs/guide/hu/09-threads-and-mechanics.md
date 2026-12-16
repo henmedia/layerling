@@ -309,15 +309,15 @@ A {{ui:shape.skadisTClip}} és a {{ui:shape.skadisTClipSeat}} kampók nélkül t
 
 Egyszerűbb az ülék tulajdonságaiban a(z) {{ui:prop.tClipSeatHole}} kapcsolóval: állítsd a(z) {{ui:prop.tClipSeatWall}} értéket az alkatrész ottani vastagságára, tedd a helyére az üléket a hátoldalával az alkatrész hátoldalával egy síkban, és csoportosítsd a kettőt egyszer. Az ülék ekkor maga vágja ki kerek lyukát az alkatrészen át, előtte nem kell lyukat készíteni.
 
-## VESA plate
+## VESA-lap
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+A {{ui:shape.vesaPlate}} (alakzatkönyvtár, {{ui:library.section.systems}} alatt) egy lapos lemez a monitorok és kijelzők hátulján található VESA MIS-D (FDMI) rögzítési minta négy furatával: 75 × 75 mm vagy 100 × 100 mm, középponttól középpontig mérve, M4-es csavarokhoz. Egy új lap a 75 mm-es mintával indul; a beállításokban a {{ui:vesaPlate.pattern}} 100-ra vált, és a lap a különbséggel nő vagy csökken, hogy a furatok körüli perem megmaradjon. A lap laposan fekszik, úgy, ahogy kinyomtatod.
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- A {{ui:prop.width}} és a {{ui:prop.length}} a lap mérete, a {{ui:vesaPlate.thickness}} pedig a vastagsága (kezdetben 5 mm). Egy új lap 10 mm-rel nyúlik túl a külső furatokon: 95 × 95 mm a 75-ösnél, 120 × 120 mm a 100-asnál.
+- A {{ui:vesaPlate.hole}} 4,5 mm-ről indul, ami M4-es csavarhoz hagy némi játékot a nyomtatáshoz. M3-hoz próbálj 3,4 mm-t, M5-höz 5,5 mm-t; a nyomtatók eltérnek, ezért előbb nyomtass egy lapot és próbáld ki a csavarokat, mielőtt a nagy alkatrészt kinyomtatod.
+- A {{ui:vesaPlate.corner}} lekerekíti a négy sarkot, de soha nem annyira, hogy egy furat körül 2 mm-nél kevesebb anyag maradjon.
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+A furatok mindig pontosan a mintán ülnek a lap közepe körül, akármekkora is a lap. Ha a lap kisebb, mint a minta plusz a furat és irányonként 4 mm, akkor zárva marad, és a {{ui:vesaPlate.hole}} alatti sor megmutatja, mekkorának kell lennie. Rajzold rá, amit a lapnak tartania kell, és egyesítsd a kettőt, vagy másold le a lapot két tartó közötti adapterhez.
 
 ## Zsanér
 

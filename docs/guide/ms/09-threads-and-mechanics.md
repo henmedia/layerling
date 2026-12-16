@@ -309,15 +309,15 @@ Jika pasak penyambung akan mengambil slot yang anda mahu guna, {{ui:shape.skadis
 
 Lebih mudah dengan {{ui:prop.tClipSeatHole}} dalam sifat tapak: tetapkan {{ui:prop.tClipSeatWall}} kepada ketebalan bahagian anda di situ, letakkan tapak dengan belakangnya rata dengan belakang bahagian, dan gabungkan kedua-duanya sekali. Tapak kemudian memotong sendiri lubang bulatnya menembusi bahagian, tanpa perlu membuat lubang dahulu.
 
-## VESA plate
+## Plat VESA
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+{{ui:shape.vesaPlate}} (pustaka bentuk, di bawah {{ui:library.section.systems}}) ialah plat rata dengan empat lubang mengikut corak pemasangan VESA MIS-D (FDMI) di belakang monitor dan paparan: 75 × 75 mm atau 100 × 100 mm, diukur dari pusat ke pusat, untuk skru M4. Plat baharu bermula dengan corak 75 mm; {{ui:vesaPlate.pattern}} dalam tetapan menukarnya kepada 100, dan plat membesar atau mengecil mengikut perbezaannya supaya jidar di sekeliling lubang kekal. Plat terletak rata seperti mana ia dicetak.
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- {{ui:prop.width}} dan {{ui:prop.length}} ialah saiz plat, manakala {{ui:vesaPlate.thickness}} ialah ketebalannya (5 mm pada mulanya). Plat baharu menjangkau 10 mm melepasi lubang luar: 95 × 95 mm untuk 75, dan 120 × 120 mm untuk 100.
+- {{ui:vesaPlate.hole}} bermula pada 4.5 mm, sesuai untuk skru M4 dengan sedikit ruang kelegaan cetakan. Untuk M3 cuba 3.4 mm, dan untuk M5 cuba 5.5 mm; setiap pencetak berbeza, jadi cetak satu plat dahulu dan uji skru sebelum mencetak bahagian yang besar.
+- {{ui:vesaPlate.corner}} membulatkan keempat-empat bucu, tetapi tidak pernah terlalu jauh sehingga lubang tinggal kurang daripada 2 mm plat.
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+Lubang sentiasa berada pada corak tepat di sekitar tengah plat, tidak kira sebesar mana pun plat itu. Plat yang lebih kecil daripada corak ditambah lubang dan 4 mm pada setiap arah akan kekal tertutup, dan baris di bawah {{ui:vesaPlate.hole}} menyatakan saiz minimum yang diperlukan. Lukis apa sahaja yang perlu disokong di atas plat dan gabungkan kedua-duanya, atau salin plat untuk membuat penyesuai antara dua pelekap.
 
 ## Engsel
 

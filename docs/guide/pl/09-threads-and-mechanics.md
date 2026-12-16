@@ -309,15 +309,15 @@ Jeśli kołki łącznika zajęłyby otwory, których chcesz używać, {{ui:shape
 
 Prościej z {{ui:prop.tClipSeatHole}} we właściwościach gniazda: ustaw {{ui:prop.tClipSeatWall}} na grubość części w tym miejscu, umieść gniazdo tyłem równo z tyłem części i zgrupuj oba raz. Gniazdo samo wytnie wtedy okrągły otwór przez część i nie trzeba robić otworu wcześniej.
 
-## VESA plate
+## Płytka VESA
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+{{ui:shape.vesaPlate}} (biblioteka kształtów, w {{ui:library.section.systems}}) to płaska płytka z czterema otworami w układzie montażowym VESA MIS-D (FDMI), który mają z tyłu monitory i wyświetlacze: 75 × 75 mm lub 100 × 100 mm, mierzone od środka do środka, pod śruby M4. Nowa płytka zaczyna od układu 75 mm; {{ui:vesaPlate.pattern}} w ustawieniach przełącza na 100, a płytka rośnie lub kurczy się o tę różnicę, aby margines wokół otworów pozostał taki sam. Płytka leży płasko, tak jak jest drukowana.
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- {{ui:prop.width}} i {{ui:prop.length}} to wymiary płytki, a {{ui:vesaPlate.thickness}} to jej grubość (na początek 5 mm). Nowa płytka sięga 10 mm poza zewnętrzne otwory: 95 × 95 mm dla 75 oraz 120 × 120 mm dla 100.
+- {{ui:vesaPlate.hole}} zaczyna się od 4,5 mm — to otwór pod śrubę M4 z niewielkim luzem na wydruk. Dla M3 wypróbuj 3,4 mm, a dla M5 5,5 mm; drukarki różnią się od siebie, więc wydrukuj najpierw jedną płytkę i sprawdź śruby przed wydrukiem dużej części.
+- {{ui:vesaPlate.corner}} zaokrągla cztery narożniki, ale nigdy tak bardzo, aby przy otworze zostało mniej niż 2 mm płytki.
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+Otwory zawsze leżą w dokładnym układzie wokół środka płytki, niezależnie od jej rozmiaru. Płytka mniejsza niż układ plus średnica otworu i po 4 mm w każdą stronę pozostaje pełna, a wiersz pod {{ui:vesaPlate.hole}} podaje minimalny wymagany rozmiar. Narysuj na płytce to, co ma podtrzymywać, i połącz obie części, albo skopiuj płytkę, aby zrobić adapter między dwoma uchwytami.
 
 ## Zawias
 

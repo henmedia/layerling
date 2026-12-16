@@ -309,15 +309,15 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 시트 속성의 {{ui:prop.tClipSeatHole}}를 쓰면 더 쉽습니다. {{ui:prop.tClipSeatWall}}를 그 위치의 부품 두께로 맞추고, 시트 뒷면을 부품 뒷면과 맞춰 놓은 뒤 둘을 한 번 그룹화하세요. 시트가 둥근 구멍을 부품에 스스로 뚫으므로 먼저 구멍을 만들 필요가 없습니다.
 
-## VESA plate
+## VESA 플레이트
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+{{ui:shape.vesaPlate}}(도형 라이브러리의 {{ui:library.section.systems}} 아래)는 모니터와 디스플레이 뒷면의 VESA MIS-D(FDMI) 마운트 패턴에 맞는 네 개의 구멍이 뚫린 평평한 판입니다. 구멍 중심 간격은 75 × 75 mm 또는 100 × 100 mm이며 M4 나사용입니다. 새 플레이트는 75 mm 패턴으로 시작하고, 설정의 {{ui:vesaPlate.pattern}}으로 100으로 바꾸면 구멍 주변 여백이 유지되도록 그 차이만큼 플레이트가 커지거나 작아집니다. 플레이트는 출력할 때 그대로 평평하게 놓입니다.
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- {{ui:prop.width}}와 {{ui:prop.length}}는 플레이트 크기이며, {{ui:vesaPlate.thickness}}는 두께(기본 5 mm)입니다. 새 플레이트는 바깥쪽 구멍에서 10 mm 더 뻗어 75에서는 95 × 95 mm, 100에서는 120 × 120 mm가 됩니다.
+- {{ui:vesaPlate.hole}}는 4.5 mm에서 시작해 M4 나사에 출력 여유를 둡니다. M3은 3.4 mm, M5는 5.5 mm를 시도해 보세요. 프린터마다 다르므로 큰 부품을 출력하기 전에 플레이트를 하나 먼저 출력해 나사를 확인하세요.
+- {{ui:vesaPlate.corner}}는 네 모서리를 둥글게 깎지만, 구멍 주변에 2 mm 미만의 판만 남을 정도로 깎지는 않습니다.
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+플레이트가 아무리 커져도 구멍은 항상 플레이트 중앙을 기준으로 정확한 패턴에 놓입니다. 패턴에 구멍 지름과 각 방향 4 mm를 더한 것보다 작은 플레이트는 구멍이 뚫리지 않으며, {{ui:vesaPlate.hole}} 아래 줄에 필요한 크기가 표시됩니다. 플레이트가 지지할 부품을 위에 그려 둘을 합치거나, 플레이트를 복사해 두 마운트 사이의 어댑터로 쓰세요.
 
 ## 경첩
 

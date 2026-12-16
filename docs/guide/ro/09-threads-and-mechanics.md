@@ -309,15 +309,15 @@ Dacă știfturile conectorului ar ocupa fante pe care vreți să le folosiți, {
 
 Mai simplu este cu {{ui:prop.tClipSeatHole}} în proprietățile scaunului: setează {{ui:prop.tClipSeatWall}} la grosimea piesei în acel loc, pune scaunul cu spatele la nivel cu spatele piesei și grupează-le o dată. Scaunul își taie atunci singur gaura rotundă prin piesă, fără să mai faci o gaură înainte.
 
-## VESA plate
+## Placă VESA
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+{{ui:shape.vesaPlate}} (biblioteca de forme, sub {{ui:library.section.systems}}) este o placă plată cu cele patru găuri ale modelului de montare VESA MIS-D (FDMI) de pe spatele monitoarelor și ecranelor: 75 × 75 mm sau 100 × 100 mm, măsurate din centru în centru, pentru șuruburi M4. O placă nouă începe cu modelul de 75 mm; {{ui:vesaPlate.pattern}} din setări comută la 100, iar placa crește sau se micșorează cu diferența, astfel încât marginea din jurul găurilor rămâne aceeași. Placa stă întinsă, așa cum se printează.
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- {{ui:prop.width}} și {{ui:prop.length}} sunt dimensiunile plăcii, iar {{ui:vesaPlate.thickness}} este grosimea ei (5 mm la început). O placă nouă trece cu 10 mm dincolo de găurile exterioare: 95 × 95 mm pentru 75 și 120 × 120 mm pentru 100.
+- {{ui:vesaPlate.hole}} pornește de la 4,5 mm, potrivit pentru un șurub M4 cu puțin joc pentru printare. Pentru M3 încearcă 3,4 mm, iar pentru M5 5,5 mm; imprimantele diferă, așa că printează o placă și verifică șuruburile înainte de a printa piesa mare.
+- {{ui:vesaPlate.corner}} rotunjește cele patru colțuri, dar niciodată atât de mult încât o gaură să rămână cu mai puțin de 2 mm de placă.
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+Găurile stau mereu exact pe model, în jurul centrului plăcii, indiferent cât de mare este aceasta. O placă mai mică decât modelul plus gaura și câte 4 mm în fiecare direcție rămâne plină, iar rândul de sub {{ui:vesaPlate.hole}} arată cât de mare trebuie să fie. Desenează pe placă ce trebuie să susțină și combină cele două piese, sau copiază placa pentru un adaptor între două suporturi.
 
 ## Balama
 

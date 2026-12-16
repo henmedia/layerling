@@ -309,15 +309,15 @@ El {{ui:shape.skadisTClip}} y el {{ui:shape.skadisTClipSeat}} sujetan una pieza 
 
 Es más fácil con {{ui:prop.tClipSeatHole}} en las propiedades del asiento: ajusta {{ui:prop.tClipSeatWall}} al grosor de tu pieza en ese punto, coloca el asiento con su parte trasera enrasada con la de la pieza y agrupa ambos una vez. El asiento corta entonces por sí solo su orificio redondo a través de la pieza, sin tener que hacer antes un orificio.
 
-## VESA plate
+## Placa VESA
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+La {{ui:shape.vesaPlate}} (biblioteca de formas, en {{ui:library.section.systems}}) es una placa plana con los cuatro agujeros del patrón de montaje VESA MIS-D (FDMI) que llevan detrás los monitores y pantallas: 75 × 75 mm o 100 × 100 mm, medidos de centro a centro, para tornillos M4. Una placa nueva empieza con el patrón de 75 mm; {{ui:vesaPlate.pattern}} en los ajustes cambia a 100, y la placa crece o encoge esa diferencia para mantener el margen alrededor de los agujeros. La placa queda tumbada, tal como se imprime.
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- {{ui:prop.width}} y {{ui:prop.length}} son el tamaño de la placa, y {{ui:vesaPlate.thickness}} su grosor (5 mm al principio). Una placa nueva sobresale 10 mm más allá de los agujeros exteriores: 95 × 95 mm para 75 y 120 × 120 mm para 100.
+- {{ui:vesaPlate.hole}} empieza en 4,5 mm, para un tornillo M4 con algo de holgura para la impresión. Para M3 prueba 3,4 mm y para M5 5,5 mm; cada impresora es distinta, así que imprime una placa y comprueba los tornillos antes de imprimir la pieza grande.
+- {{ui:vesaPlate.corner}} redondea las cuatro esquinas, pero nunca tanto que un agujero quede con menos de 2 mm de placa.
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+Los agujeros siempre quedan en el patrón exacto alrededor del centro de la placa, sea cual sea su tamaño. Una placa más pequeña que el patrón más el agujero y 4 mm en cada dirección permanece cerrada, y la línea bajo {{ui:vesaPlate.hole}} indica cuánto debe medir. Dibuja encima lo que deba sujetar la placa y combina ambos, o copia la placa para hacer un adaptador entre dos soportes.
 
 ## Bisagra
 

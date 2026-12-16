@@ -309,15 +309,15 @@ summary: ברגים, אומים וחורים מוברגים שמתאימים ז�
 
 פשוט יותר עם {{ui:prop.tClipSeatHole}} במאפייני המושב: הגדר את {{ui:prop.tClipSeatWall}} לעובי החלק באותו מקום, הנח את המושב כשגבו בקו אחד עם גב החלק, וקבץ את שניהם פעם אחת. המושב חותך אז בעצמו את החור העגול שלו דרך החלק, ואין צורך ליצור חור קודם.
 
-## VESA plate
+## לוח VESA
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+ה-{{ui:shape.vesaPlate}} (בספריית הצורות, תחת {{ui:library.section.systems}}) הוא לוח שטוח עם ארבעת החורים של תקן התלייה VESA MIS-D (FDMI) שבגב מסכים וצגים: 75 × 75 mm או 100 × 100 mm, ממרכז למרכז, לברגי M4. לוח חדש מתחיל בדוגמת 75 mm; {{ui:vesaPlate.pattern}} בהגדרות מחליף ל-100, והלוח גדל או קטן בהפרש כך שהשוליים סביב החורים נשארים. הלוח שוכב שטוח כפי שהוא מודפס.
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- {{ui:prop.width}} ו-{{ui:prop.length}} קובעים את גודל הלוח, ו-{{ui:vesaPlate.thickness}} את העובי שלו (5 mm בהתחלה). לוח חדש משתרע 10 mm מעבר לחורים החיצוניים: 95 × 95 mm ל-75, ו-120 × 120 mm ל-100.
+- {{ui:vesaPlate.hole}} מתחיל ב-4.5 mm, לבורג M4 עם מעט מרווח להדפסה. ל-M3 נסו 3.4 mm, ול-M5 נסו 5.5 mm; מדפסות שונות זו מזו, אז הדפיסו קודם לוח אחד ובדקו את הברגים לפני שמדפיסים את החלק הגדול.
+- {{ui:vesaPlate.corner}} מעגל את ארבע הפינות, אף פעם לא כל כך הרבה שיישארו לחור פחות מ-2 mm של לוח.
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+החורים יושבים תמיד בדיוק לפי הדוגמה סביב אמצע הלוח, בכל גודל. לוח שקטן יותר מהדוגמה ועוד החור ו-4 mm לכל כיוון נשאר סגור, והשורה שמתחת ל-{{ui:vesaPlate.hole}} אומרת מה הגודל הנדרש. ציירו על הלוח את מה שהוא צריך לשאת וקבצו את השניים, או העתיקו את הלוח למתאם בין שני מתקנים.
 
 ## Hinge
 

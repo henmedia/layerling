@@ -309,15 +309,15 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 更簡單的做法是使用底座屬性中的 {{ui:prop.tClipSeatHole}}：把 {{ui:prop.tClipSeatWall}} 設為零件在該處的厚度，將底座背面與零件背面齊平放好，再把兩者群組一次。底座會自行在零件上切出圓孔，無需事先開孔。
 
-## VESA plate
+## VESA 板
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+{{ui:shape.vesaPlate}}（形狀庫中位於 {{ui:library.section.systems}} 下）是一塊帶四個孔的平板，對應螢幕背面常見的 VESA MIS-D（FDMI）安裝孔距：75 × 75 mm 或 100 × 100 mm（中心到中心），適用於 M4 螺絲。新建板預設採用 75 mm 孔距；在設定中透過 {{ui:vesaPlate.pattern}} 切換為 100 時，板會依差值放大或縮小，讓孔周圍的邊距保持不變。板平放著，與列印時的擺放方式一致。
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- {{ui:prop.width}} 與 {{ui:prop.length}} 是板的尺寸，{{ui:vesaPlate.thickness}} 是厚度（初始為 5 mm）。新建板在外側孔之外延伸 10 mm：75 對應 95 × 95 mm，100 對應 120 × 120 mm。
+- {{ui:vesaPlate.hole}} 初始為 4.5 mm，給 M4 螺絲留出列印餘量。M3 可試 3.4 mm，M5 可試 5.5 mm；不同印表機略有差異，列印大件前先印一塊板試試螺絲。
+- {{ui:vesaPlate.corner}} 為四個角倒圓，但不會大到讓孔周圍剩下不到 2 mm 的板料。
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+無論板有多大，四個孔始終依精確孔距居中分布。如果板小於孔距加上孔徑再加各方向 4 mm，板會保持實心不開孔，{{ui:vesaPlate.hole}} 下方的一行會提示所需最小尺寸。在板上畫出要承載的結構並與之組合，或複製一塊板做成兩種支架之間的轉接板。
 
 ## 鉸鏈
 
