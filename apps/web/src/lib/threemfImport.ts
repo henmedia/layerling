@@ -73,8 +73,25 @@ type PropertyGroups = {
   baseMaterials: Map<string, Array<{ name?: string; color?: string }>>;
 };
 
+type FastVertices = { coords: Float64Array; count: number };
+type FastTriangles = {
+  v: Int32Array;
+  count: number;
+  pid: Array<string | null> | null;
+  p1: Array<string | null> | null;
+  paintedMask: Uint8Array | null;
+};
+
 /** One model file of the package, with its objects by id and the millimetres one of its units is long. */
-type ModelPart = { objects: Map<string, Element>; doc: Document; properties: PropertyGroups; unitScale: number; saved: boolean };
+type ModelPart = {
+  objects: Map<string, Element>;
+  doc: Document;
+  properties: PropertyGroups;
+  unitScale: number;
+  saved: boolean;
+  fastVertices: Map<string, FastVertices>;
+  fastTriangles: Map<string, FastTriangles>;
+};
 
 export type ThreeMfReadOptions = {
   /**
@@ -133,22 +150,318 @@ function parseProperties(doc: Document): PropertyGroups {
   return { colorGroups, baseMaterials };
 }
 
-function parseXml(bytes: Uint8Array, what: string) {
-  const xml = new TextDecoder("utf-8").decode(bytes);
+function isXmlWs(code: number) {
+  return code === 32 || code === 9 || code === 10 || code === 13;
+}
+
+function parseFastNonNegInt(xml: string, start: number, end: number, saved: boolean): number {
+  let at = start;
+  while (at < end && isXmlWs(xml.charCodeAt(at))) at += 1;
+  let stop = end;
+  while (stop > at && isXmlWs(xml.charCodeAt(stop - 1))) stop -= 1;
+  if (at >= stop) return saved ? 0 : -1;
+  let value = 0;
+  for (let i = at; i < stop; i += 1) {
+    const c = xml.charCodeAt(i);
+    if (c < 48 || c > 57) {
+      const n = Number(xml.slice(at, stop));
+      return Number.isInteger(n) && n >= 0 && n <= 0x7fffffff ? n : -1;
+    }
+    value = value * 10 + (c - 48);
+    if (value > 0x7fffffff) return -1;
+  }
+  return value;
+}
+
+function parseFastAttrNumber(xml: string, start: number, end: number, saved: boolean): number {
+  let at = start;
+  while (at < end && isXmlWs(xml.charCodeAt(at))) at += 1;
+  if (at >= end) return saved ? 0 : Number.NaN;
+  return Number(xml.slice(start, end));
+}
+
+function parseFastVerticesBlock(xml: string, from: number, to: number, saved: boolean): FastVertices | null {
+  let cap = 1024;
+  let coords = new Float64Array(cap * 3);
+  let count = 0;
+  let at = from;
+  while (at < to) {
+    while (at < to && isXmlWs(xml.charCodeAt(at))) at += 1;
+    if (at >= to) break;
+    // Must be `<vertex ` (followed by whitespace)
+    if (xml.charCodeAt(at) !== 60 || !xml.startsWith("<vertex", at)) return null;
+    at += 7;
+    if (at >= to || !isXmlWs(xml.charCodeAt(at))) return null;
+    let x = saved ? 0 : Number.NaN;
+    let y = saved ? 0 : Number.NaN;
+    let z = saved ? 0 : Number.NaN;
+    let seenX = false, seenY = false, seenZ = false;
+    let closed = false;
+    while (at < to) {
+      while (at < to && isXmlWs(xml.charCodeAt(at))) at += 1;
+      if (at >= to) return null;
+      const ch = xml.charCodeAt(at);
+      if (ch === 47) { // '/'
+        if (at + 1 >= to || xml.charCodeAt(at + 1) !== 62) return null;
+        at += 2;
+        closed = true;
+        break;
+      }
+      if (ch === 62) return null; // non-self-closing -> let DOMParser handle
+      const nameStart = at;
+      while (at < to) {
+        const c = xml.charCodeAt(at);
+        if (c === 61 || isXmlWs(c) || c === 47 || c === 62) break;
+        at += 1;
+      }
+      const nameEnd = at;
+      if (nameEnd === nameStart) return null;
+      while (at < to && isXmlWs(xml.charCodeAt(at))) at += 1;
+      if (at >= to || xml.charCodeAt(at) !== 61) return null; // '='
+      at += 1;
+      while (at < to && isXmlWs(xml.charCodeAt(at))) at += 1;
+      if (at >= to) return null;
+      const quote = xml.charCodeAt(at);
+      if (quote !== 34 && quote !== 39) return null; // '"' or '\''
+      at += 1;
+      const valStart = at;
+      const valEnd = xml.indexOf(quote === 34 ? "\"" : "'", at);
+      if (valEnd < 0 || valEnd >= to) return null;
+      at = valEnd + 1;
+      if (nameEnd - nameStart === 1) {
+        const nc = xml.charCodeAt(nameStart);
+        if (nc === 120) { if (seenX) return null; seenX = true; x = parseFastAttrNumber(xml, valStart, valEnd, saved); }
+        else if (nc === 121) { if (seenY) return null; seenY = true; y = parseFastAttrNumber(xml, valStart, valEnd, saved); }
+        else if (nc === 122) { if (seenZ) return null; seenZ = true; z = parseFastAttrNumber(xml, valStart, valEnd, saved); }
+      }
+    }
+    if (!closed) return null;
+    if (count === cap) {
+      cap *= 2;
+      const next = new Float64Array(cap * 3);
+      next.set(coords);
+      coords = next;
+    }
+    coords[count * 3] = x;
+    coords[count * 3 + 1] = y;
+    coords[count * 3 + 2] = z;
+    count += 1;
+  }
+  return { coords, count };
+}
+
+function parseFastTrianglesBlock(xml: string, from: number, to: number, saved: boolean): FastTriangles | null {
+  let cap = 1024;
+  let v = new Int32Array(cap * 3);
+  let pid: Array<string | null> | null = null;
+  let p1: Array<string | null> | null = null;
+  let paintedMask: Uint8Array | null = null;
+  let count = 0;
+  let at = from;
+  while (at < to) {
+    while (at < to && isXmlWs(xml.charCodeAt(at))) at += 1;
+    if (at >= to) break;
+    if (xml.charCodeAt(at) !== 60 || !xml.startsWith("<triangle", at)) return null;
+    at += 9;
+    if (at >= to || !isXmlWs(xml.charCodeAt(at))) return null;
+    let v1 = saved ? 0 : -1;
+    let v2 = saved ? 0 : -1;
+    let v3 = saved ? 0 : -1;
+    let seenV1 = false, seenV2 = false, seenV3 = false, seenPid = false, seenP1 = false;
+    let triPid: string | null = null;
+    let triP1: string | null = null;
+    let triPainted = false;
+    let closed = false;
+    while (at < to) {
+      while (at < to && isXmlWs(xml.charCodeAt(at))) at += 1;
+      if (at >= to) return null;
+      const ch = xml.charCodeAt(at);
+      if (ch === 47) {
+        if (at + 1 >= to || xml.charCodeAt(at + 1) !== 62) return null;
+        at += 2;
+        closed = true;
+        break;
+      }
+      if (ch === 62) return null;
+      const nameStart = at;
+      while (at < to) {
+        const c = xml.charCodeAt(at);
+        if (c === 61 || isXmlWs(c) || c === 47 || c === 62) break;
+        at += 1;
+      }
+      const nameEnd = at;
+      const nameLen = nameEnd - nameStart;
+      if (nameLen === 0) return null;
+      while (at < to && isXmlWs(xml.charCodeAt(at))) at += 1;
+      if (at >= to || xml.charCodeAt(at) !== 61) return null;
+      at += 1;
+      while (at < to && isXmlWs(xml.charCodeAt(at))) at += 1;
+      if (at >= to) return null;
+      const quote = xml.charCodeAt(at);
+      if (quote !== 34 && quote !== 39) return null;
+      at += 1;
+      const valStart = at;
+      const valEnd = xml.indexOf(quote === 34 ? "\"" : "'", at);
+      if (valEnd < 0 || valEnd >= to) return null;
+      at = valEnd + 1;
+      const n0 = xml.charCodeAt(nameStart);
+      if (nameLen === 2 && n0 === 118) { // v1, v2, v3
+        const n1 = xml.charCodeAt(nameStart + 1);
+        if (n1 === 49) { if (seenV1) return null; seenV1 = true; v1 = parseFastNonNegInt(xml, valStart, valEnd, saved); }
+        else if (n1 === 50) { if (seenV2) return null; seenV2 = true; v2 = parseFastNonNegInt(xml, valStart, valEnd, saved); }
+        else if (n1 === 51) { if (seenV3) return null; seenV3 = true; v3 = parseFastNonNegInt(xml, valStart, valEnd, saved); }
+      } else if (nameLen === 3 && n0 === 112 && xml.charCodeAt(nameStart + 1) === 105 && xml.charCodeAt(nameStart + 2) === 100) { // pid
+        if (seenPid) return null;
+        seenPid = true;
+        triPid = xml.slice(valStart, valEnd);
+      } else if (nameLen === 2 && n0 === 112 && xml.charCodeAt(nameStart + 1) === 49) { // p1
+        if (seenP1) return null;
+        seenP1 = true;
+        triP1 = xml.slice(valStart, valEnd);
+      } else if (
+        (nameLen === 11 && n0 === 112 && xml.startsWith("paint_color", nameStart))
+        || (nameLen === 25 && n0 === 115 && xml.startsWith("slic3rpe:mmu_segmentation", nameStart))
+      ) {
+        triPainted = true;
+      }
+    }
+    if (!closed) return null;
+    if (count === cap) {
+      cap *= 2;
+      const nextV = new Int32Array(cap * 3);
+      nextV.set(v);
+      v = nextV;
+      if (paintedMask) {
+        const nextM = new Uint8Array(cap);
+        nextM.set(paintedMask);
+        paintedMask = nextM;
+      }
+    }
+    v[count * 3] = v1;
+    v[count * 3 + 1] = v2;
+    v[count * 3 + 2] = v3;
+    if (triPid !== null) {
+      if (!pid) pid = new Array<string | null>(count).fill(null);
+      pid.push(triPid);
+    } else if (pid) {
+      pid.push(null);
+    }
+    if (triP1 !== null) {
+      if (!p1) p1 = new Array<string | null>(count).fill(null);
+      p1.push(triP1);
+    } else if (p1) {
+      p1.push(null);
+    }
+    if (triPainted) {
+      if (!paintedMask) paintedMask = new Uint8Array(cap);
+      paintedMask[count] = 1;
+    }
+    count += 1;
+  }
+  return { v, count, pid, p1, paintedMask };
+}
+
+/**
+ * Extracts plain `<vertices>...</vertices>` and `<triangles>...</triangles>` blocks directly into typed arrays before
+ * handing the tiny structural XML skeleton to DOMParser. Any block containing comments, CDATA, entities, or unusual
+ * markup is left untouched for DOMParser so edge cases and XML errors behave identically.
+ */
+function stripFastMeshBlocks(xml: string, saved: boolean) {
+  const fastVertices = new Map<string, FastVertices>();
+  const fastTriangles = new Map<string, FastTriangles>();
+  const chunks: string[] = [];
+  let cursor = 0;
+  let pos = 0;
+  let nextId = 0;
+
+  while (pos < xml.length) {
+    const lt = xml.indexOf("<", pos);
+    if (lt < 0) break;
+    if (xml.charCodeAt(lt + 1) === 33) { // '!' comment or CDATA
+      if (xml.startsWith("<!--", lt)) {
+        const end = xml.indexOf("-->", lt + 4);
+        pos = end < 0 ? xml.length : end + 3;
+        continue;
+      }
+      if (xml.startsWith("<![CDATA[", lt)) {
+        const end = xml.indexOf("]]>", lt + 9);
+        pos = end < 0 ? xml.length : end + 3;
+        continue;
+      }
+    }
+    const isVerts = xml.startsWith("<vertices>", lt);
+    const isTris = !isVerts && xml.startsWith("<triangles>", lt);
+    if (!isVerts && !isTris) {
+      pos = lt + 1;
+      continue;
+    }
+    const openLen = isVerts ? 10 : 11;
+    const closeTag = isVerts ? "</vertices>" : "</triangles>";
+    const innerStart = lt + openLen;
+    const closeAt = xml.indexOf(closeTag, innerStart);
+    if (closeAt < 0) {
+      pos = innerStart;
+      continue;
+    }
+    // Any XML comment/CDATA/PI or entity inside the block -> leave for DOMParser.
+    const nextBang = xml.indexOf("<!", innerStart);
+    const nextPi = xml.indexOf("<?", innerStart);
+    const nextAmp = xml.indexOf("&", innerStart);
+    if (
+      (nextBang >= 0 && nextBang < closeAt)
+      || (nextPi >= 0 && nextPi < closeAt)
+      || (nextAmp >= 0 && nextAmp < closeAt)
+    ) {
+      pos = closeAt + closeTag.length;
+      continue;
+    }
+    if (isVerts) {
+      const parsed = parseFastVerticesBlock(xml, innerStart, closeAt, saved);
+      if (parsed) {
+        const id = String(nextId++);
+        fastVertices.set(id, parsed);
+        chunks.push(xml.slice(cursor, lt), `<vertices data-lyl-v="${id}"/>`);
+        cursor = closeAt + closeTag.length;
+      }
+    } else {
+      const parsed = parseFastTrianglesBlock(xml, innerStart, closeAt, saved);
+      if (parsed) {
+        const id = String(nextId++);
+        fastTriangles.set(id, parsed);
+        chunks.push(xml.slice(cursor, lt), `<triangles data-lyl-t="${id}"/>`);
+        cursor = closeAt + closeTag.length;
+      }
+    }
+    pos = closeAt + closeTag.length;
+  }
+
+  if (!chunks.length) return { xml, fastVertices, fastTriangles };
+  chunks.push(xml.slice(cursor));
+  return { xml: chunks.join(""), fastVertices, fastTriangles };
+}
+
+function parseXmlString(xml: string, what: string) {
   const doc = new DOMParser().parseFromString(xml, "application/xml");
   const parseError = doc.querySelector("parsererror");
   if (parseError) throw new Error(`${what} is invalid: ${parseError.textContent?.slice(0, 120)}`);
   return doc;
 }
 
+function parseXml(bytes: Uint8Array, what: string) {
+  return parseXmlString(new TextDecoder("utf-8").decode(bytes), what);
+}
+
 function parseModelPart(bytes: Uint8Array, options: ThreeMfReadOptions): ModelPart {
-  const doc = parseXml(bytes, "3MF XML");
+  const saved = options.saved === true;
+  const rawXml = new TextDecoder("utf-8").decode(bytes);
+  const { xml, fastVertices, fastTriangles } = stripFastMeshBlocks(rawXml, saved);
+  const doc = parseXmlString(xml, "3MF XML");
   const objects = new Map<string, Element>();
   doc.querySelectorAll("object").forEach((el) => {
     const id = el.getAttribute("id");
     if (id) objects.set(id, el);
   });
-  return { doc, objects, properties: parseProperties(doc), unitScale: options.ignoreUnit ? 1 : modelUnitScale(doc), saved: options.saved === true };
+  return { doc, objects, properties: parseProperties(doc), unitScale: options.ignoreUnit ? 1 : modelUnitScale(doc), saved, fastVertices, fastTriangles };
 }
 
 /** Normalizes a ZIP entry or 3MF internal path to forward slashes without leading slashes, lowercase. */
@@ -399,18 +712,27 @@ function extractObjectMesh(
   if (!meshEl) return;
 
   const unitScale = part.unitScale;
-  const vertexEls = meshEl.querySelectorAll("vertices > vertex");
+  const verticesEl = meshEl.querySelector("vertices");
+  const fastV = verticesEl ? part.fastVertices.get(verticesEl.getAttribute("data-lyl-v") ?? "") : undefined;
+  const vertexEls = fastV ? null : meshEl.querySelectorAll("vertices > vertex");
   // Three numbers per vertex in one list, already turned to layerling's Y up (zUpToLayerling): a list per vertex
   // and three more per triangle were millions of small arrays for a large mesh.
-  const vertexCount = vertexEls.length;
+  const vertexCount = fastV ? fastV.count : vertexEls!.length;
   const vertices = new Float64Array(vertexCount * 3);
   const plain = isIdentity(transform);
   for (let i = 0; i < vertexCount; i++) {
-    const el = vertexEls[i];
-    // In millimetres before the transform, whose offset is in millimetres too.
-    const x = requiredAttrNumber(el, "x", part.saved) * unitScale;
-    const y = requiredAttrNumber(el, "y", part.saved) * unitScale;
-    const z = requiredAttrNumber(el, "z", part.saved) * unitScale;
+    let x: number, y: number, z: number;
+    if (fastV) {
+      x = fastV.coords[i * 3] * unitScale;
+      y = fastV.coords[i * 3 + 1] * unitScale;
+      z = fastV.coords[i * 3 + 2] * unitScale;
+    } else {
+      const el = vertexEls![i];
+      // In millimetres before the transform, whose offset is in millimetres too.
+      x = requiredAttrNumber(el, "x", part.saved) * unitScale;
+      y = requiredAttrNumber(el, "y", part.saved) * unitScale;
+      z = requiredAttrNumber(el, "z", part.saved) * unitScale;
+    }
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
       throw new Error("3MF contains a non-finite vertex");
     }
@@ -454,25 +776,45 @@ function extractObjectMesh(
     return color ? { key: `rgb:${color}`, color } : { key: `filament:${extruder}`, color: undefined };
   };
 
-  const triangleEls = meshEl.querySelectorAll("triangles > triangle");
+  const trianglesEl = meshEl.querySelector("triangles");
+  const fastT = trianglesEl ? part.fastTriangles.get(trianglesEl.getAttribute("data-lyl-t") ?? "") : undefined;
+  const triangleEls = fastT ? null : meshEl.querySelectorAll("triangles > triangle");
+  const triangleCount = fastT ? fastT.count : triangleEls!.length;
   // The slicer's volume of each triangle, looked up once: the first entry whose range holds it, as find() gave,
   // without walking all volumes again for every triangle (Antigravity, round 40). Filled from the last entry to the
   // first, so where ranges overlap the earlier entry wins.
   let volumeOf: Int32Array | null = null;
   if (volumes?.length) {
-    volumeOf = new Int32Array(triangleEls.length).fill(-1);
+    volumeOf = new Int32Array(triangleCount).fill(-1);
     for (let index = volumes.length - 1; index >= 0; index--) {
       const { first, last } = volumes[index];
       const from = Math.max(0, Math.ceil(first));
-      const to = Math.min(triangleEls.length - 1, Math.floor(last));
+      const to = Math.min(triangleCount - 1, Math.floor(last));
       for (let i = from; i <= to; i++) volumeOf[i] = index;
     }
   }
-  for (let i = 0; i < triangleEls.length; i++) {
-    const el = triangleEls[i];
-    const v1 = requiredAttrNumber(el, "v1", part.saved);
-    const second = requiredAttrNumber(el, "v2", part.saved);
-    const third = requiredAttrNumber(el, "v3", part.saved);
+  const objectOwn = colorFor(objectPid, objectPindex);
+  for (let i = 0; i < triangleCount; i++) {
+    let v1: number, second: number, third: number;
+    let trianglePid: string | null;
+    let p1: string | null;
+    let hasPaint: boolean;
+    if (fastT) {
+      v1 = fastT.v[i * 3];
+      second = fastT.v[i * 3 + 1];
+      third = fastT.v[i * 3 + 2];
+      trianglePid = fastT.pid ? fastT.pid[i] : null;
+      p1 = fastT.p1 ? fastT.p1[i] : null;
+      hasPaint = fastT.paintedMask ? fastT.paintedMask[i] === 1 : false;
+    } else {
+      const el = triangleEls![i];
+      v1 = requiredAttrNumber(el, "v1", part.saved);
+      second = requiredAttrNumber(el, "v2", part.saved);
+      third = requiredAttrNumber(el, "v3", part.saved);
+      trianglePid = el.getAttribute("pid");
+      p1 = el.getAttribute("p1");
+      hasPaint = el.hasAttribute("paint_color") || el.hasAttribute("slic3rpe:mmu_segmentation");
+    }
     const v2 = mirrored ? third : second;
     const v3 = mirrored ? second : third;
     // A corner that is no whole number (a word, a fraction) names no vertex either.
@@ -492,12 +834,12 @@ function extractObjectMesh(
 
     // Erst die Farbe am Dreieck, dann die am Objekt, dann das Filament aus
     // dem Slicer-Projekt.
-    const trianglePid = el.getAttribute("pid");
-    const p1 = el.getAttribute("p1");
-    const own = colorFor(trianglePid ?? objectPid, Number(p1 ?? (trianglePid ? 0 : objectPindex)));
+    const own = trianglePid === null && p1 === null
+      ? objectOwn
+      : colorFor(trianglePid ?? objectPid, Number(p1 ?? (trianglePid ? 0 : objectPindex)));
     const found = own ?? extruderFor(volume);
     // Bemalt zaehlt nur, wo das Dreieck keine eigene Farbe traegt: layerling schreibt zur Farbe auch die Bemalung (#1308).
-    if (!(trianglePid && own) && (el.hasAttribute("paint_color") || el.hasAttribute("slic3rpe:mmu_segmentation"))) out.painted += 1;
+    if (!(trianglePid && own) && hasPaint) out.painted += 1;
     const key = found?.key ?? "";
     out.keys.push(key);
     if (found && !out.colors.has(key)) out.colors.set(key, { color: found.color, label: found.label });
