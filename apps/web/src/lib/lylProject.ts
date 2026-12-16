@@ -586,9 +586,6 @@ function decodeMeshCache(bytes: Uint8Array) {
   if (positionLength > LYL_LIMITS.meshNumbers || normalLength > LYL_LIMITS.meshNumbers) {
     throw new Error("A derived mesh asset exceeds the supported coordinate limit");
   }
-  if (positionLength === 0 || positionLength % 9 !== 0 || (normalLength !== 0 && normalLength !== positionLength)) {
-    throw new Error("A derived mesh asset is truncated or malformed");
-  }
   const expected = 16 + (positionLength + normalLength) * 8;
   if (expected !== bytes.byteLength) throw new Error("A derived mesh asset is truncated or malformed");
   const positions = new Array<number>(positionLength);
@@ -3082,10 +3079,10 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
       if (node.cadDisplayEdgesAssetId && assetById.get(node.cadDisplayEdgesAssetId)?.kind !== "display-edges") {
         throw new Error(`Object '${objectId}' has a missing display edge asset`);
       }
-      if (node.groupedShapeNodeIds !== undefined) {
+      if (node.groupedShapeNodeIds != null) {
         stringArray(node.groupedShapeNodeIds, `node '${nodeId}'.groupedShapeNodeIds`);
       }
-      if (node.edgeTreatmentHistory !== undefined) {
+      if (node.edgeTreatmentHistory != null) {
         if (!Array.isArray(node.edgeTreatmentHistory)) throw new Error(`node '${nodeId}'.edgeTreatmentHistory must be a list`);
         node.edgeTreatmentHistory.forEach((entry, entryIndex) => {
           const record = objectRecord(entry, `node '${nodeId}'.edgeTreatmentHistory[${entryIndex}]`);
@@ -3257,13 +3254,15 @@ function sameMeshBase(a: MeshBase, b: MeshBase) {
 }
 
 async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlReadOptions; threemf?: ThreeMfReadOptions } = {}) {
+  // `saved`: the file comes from a design that was saved with it. Whatever an import refuses today, the design must open.
   if (asset.sourceFormat === "stl") {
+    const stl = { ...options.stl, saved: true };
     // In the browser the file is read off the page (lib/geometryWorker.ts); the server reads it here.
     if (typeof window !== "undefined") {
       const { importedShapeFromStlOffThread } = await import("@/lib/geometryWorker");
-      return (await importedShapeFromStlOffThread(asset.name, exactArrayBuffer(asset.bytes), options.stl)).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
+      return (await importedShapeFromStlOffThread(asset.name, exactArrayBuffer(asset.bytes), stl)).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
     }
-    return importedShapeFromStl(asset.name, exactArrayBuffer(asset.bytes), options.stl).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
+    return importedShapeFromStl(asset.name, exactArrayBuffer(asset.bytes), stl).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
   }
   // The readers are loaded only when a mesh has to be built again from its file (Antigravity round 31): every other
   // reader of a package (backups, the start page's cards, custom shapes) does without them.
@@ -3278,7 +3277,7 @@ async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlRe
   }
   if (asset.sourceFormat === "3mf") {
     const { importedShapeFrom3mf } = await import("@/lib/threemfImport");
-    return importedShapeFrom3mf(asset.name, exactArrayBuffer(asset.bytes), options.threemf).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
+    return importedShapeFrom3mf(asset.name, exactArrayBuffer(asset.bytes), { ...options.threemf, saved: true }).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
   }
   if (asset.sourceFormat === "step") {
     const { importedShapeFromStep } = await import("@/lib/stepImport");
@@ -3517,16 +3516,17 @@ function migrateV0(raw: Record<string, unknown>): LylRestoredProject {
   const shapes = Array.isArray(raw.shapes) ? raw.shapes as WorkplaneShape[] : [];
   assertUniqueRuntimeObjectIds(shapes, "Legacy project");
   shapes.forEach((shape, index) => validateLegacyRuntimeShape(shape, `shapes[${index}]`));
-  if (raw.history !== undefined && !Array.isArray(raw.history)) {
-    throw new Error("Legacy project history must be a list");
+  let historyRaw = Array.isArray(raw.history) ? raw.history as EditorHistoryEntry[] : undefined;
+  // The shapes are sound: a damaged history is left out, and the design opens as it stands.
+  try {
+    historyRaw?.forEach((rawEntry, index) => {
+      const entry = objectRecord(rawEntry, `history[${index}]`);
+      if (!Array.isArray(entry.shapes)) throw new Error(`history[${index}].shapes must be a list`);
+      (entry.shapes as WorkplaneShape[]).forEach((shape, shapeIndex) => validateLegacyRuntimeShape(shape, `history[${index}].shapes[${shapeIndex}]`));
+    });
+  } catch {
+    historyRaw = undefined;
   }
-  const historyRaw = Array.isArray(raw.history) ? raw.history as EditorHistoryEntry[] : undefined;
-  historyRaw?.forEach((rawEntry, index) => {
-    const entry = objectRecord(rawEntry, `history[${index}]`);
-    if (!Array.isArray(entry.shapes)) throw new Error(`history[${index}].shapes must be a list`);
-    assertUniqueRuntimeObjectIds(entry.shapes as WorkplaneShape[], `Legacy project history[${index}]`);
-    (entry.shapes as WorkplaneShape[]).forEach((shape, shapeIndex) => validateLegacyRuntimeShape(shape, `history[${index}].shapes[${shapeIndex}]`));
-  });
   const requestedIndex = typeof raw.historyIndex === "number" ? raw.historyIndex : undefined;
   const placementElevation = typeof raw.placementElevation === "number" && Number.isFinite(raw.placementElevation) ? raw.placementElevation : 0;
   const placementWorkplane = normalizePlacementWorkplane(

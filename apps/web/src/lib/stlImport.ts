@@ -48,9 +48,6 @@ export function importedShapeFromTriangleSoup(
   // Each number as it was kept in a Float32 buffer before (the box, the positions and normals are worked out from
   // those), now without making the buffer and a geometry round it: one copy of the mesh less while a file is read.
   const f32 = Math.fround;
-  if (rawPositions.length < 9 || rawPositions.length % 9 !== 0) {
-    throw new Error("STL geometry is empty");
-  }
   const count = rawPositions.length / 3;
   // Normals are kept only when the file brought its own (an OBJ's smooth ones). Without, each triangle's flat
   // normal used to be worked out here and stored with the mesh: as many numbers again as the positions, in
@@ -138,8 +135,10 @@ export function importExtensionSupported(fileName: string) {
 /**
  * How an STL is read. `yUp` reads it in layerling's own Y-up frame whatever its header says: a design saved before
  * 1.151.0 had some STLs read that way (see `stlReadBeforeZUp`), and keeps them so when it opens again (Issue #1518).
+ * `saved` reads the file kept in a saved design: as it was read when it was imported, so the design still opens even if
+ * the file has a facet that an import refuses today.
  */
-export type StlReadOptions = { yUp?: boolean; keepPosition?: boolean; color?: string };
+export type StlReadOptions = { yUp?: boolean; saved?: boolean; keepPosition?: boolean; color?: string };
 
 const STL_BINARY_HEADER_BYTES = 84;
 const STL_BINARY_TRIANGLE_BYTES = 50;
@@ -271,70 +270,64 @@ function isAsciiStlFloat(bytes: Uint8Array, start: number, end: number) {
   return at === end;
 }
 
-function asciiWordEquals(bytes: Uint8Array, start: number, end: number, word: string) {
-  if (end - start !== word.length) return false;
-  for (let i = 0; i < word.length; i += 1) {
-    if ((bytes[start + i] | 0x20) !== word.charCodeAt(i)) return false;
-  }
+const isStlSpace = (byte: number) => byte === 0x20 || (byte >= 0x09 && byte <= 0x0d);
+
+/** Whether the word `bytes[start..end)` is `word`, or begins with it (some programs run the name into "endsolid"). */
+function stlWordIs(bytes: Uint8Array, start: number, end: number, word: string, prefix = false) {
+  if (prefix ? end - start < word.length : end - start !== word.length) return false;
+  for (let index = 0; index < word.length; index += 1) if (bytes[start + index] !== word.charCodeAt(index)) return false;
   return true;
 }
 
 /**
- * Checks an ASCII STL's solid/facet/vertex structure directly on its bytes before STLLoader parses it: STLLoader
- * silently emits facets with missing/extra/NaN vertices (shifting every following triangle) and silently drops an
- * unclosed solid.
+ * Checks a text STL (its keywords in lower case) before STLLoader reads it: STLLoader takes a facet with a corner
+ * missing, one too many or one that is not a number, and every triangle after it is put together wrongly; a last solid
+ * cut off is dropped without a word. Word by word, not line by line: several words may stand on one line. A name may hold
+ * any word, so a "facet" counts only once corners follow it.
  */
 function validateAsciiStlBytes(bytes: Uint8Array) {
-  let inSolid = false;
+  const corrupt = () => new Error("STL file is truncated or corrupt");
+  let at = 0;
+  let start = 0;
+  const next = () => {
+    while (at < bytes.length && isStlSpace(bytes[at])) at += 1;
+    start = at;
+    while (at < bytes.length && !isStlSpace(bytes[at])) at += 1;
+    return at > start;
+  };
   let inFacet = false;
-  let verticesInFacet = 0;
-  let facetCount = 0;
-  let pos = 0;
-  while (pos < bytes.length) {
-    let lineEnd = pos;
-    while (lineEnd < bytes.length && bytes[lineEnd] !== 0x0a && bytes[lineEnd] !== 0x0d) lineEnd += 1;
-    let at = pos;
-    while (at < lineEnd && (bytes[at] === 0x20 || bytes[at] === 0x09)) at += 1;
-    if (at < lineEnd) {
-      let wordEnd = at;
-      while (wordEnd < lineEnd && isStlLetter(bytes[wordEnd])) wordEnd += 1;
-      if (wordEnd === lineEnd || bytes[wordEnd] === 0x20 || bytes[wordEnd] === 0x09) {
-        if (asciiWordEquals(bytes, at, wordEnd, "solid")) {
-          if (inSolid) throw new Error("STL file is truncated or corrupt");
-          inSolid = true;
-        } else if (asciiWordEquals(bytes, at, wordEnd, "endsolid")) {
-          if (!inSolid || inFacet) throw new Error("STL file is truncated or corrupt");
-          inSolid = false;
-        } else if (asciiWordEquals(bytes, at, wordEnd, "facet")) {
-          if (!inSolid || inFacet) throw new Error("STL file is truncated or corrupt");
-          inFacet = true;
-          verticesInFacet = 0;
-        } else if (asciiWordEquals(bytes, at, wordEnd, "endfacet")) {
-          if (!inSolid || !inFacet || verticesInFacet !== 3) throw new Error("STL file is truncated or corrupt");
-          inFacet = false;
-          facetCount += 1;
-        } else if (asciiWordEquals(bytes, at, wordEnd, "vertex")) {
-          if (!inSolid || !inFacet) throw new Error("STL file is truncated or corrupt");
-          let cursor = wordEnd;
-          let coords = 0;
-          while (coords < 3) {
-            while (cursor < lineEnd && (bytes[cursor] === 0x20 || bytes[cursor] === 0x09)) cursor += 1;
-            const numStart = cursor;
-            while (cursor < lineEnd && bytes[cursor] !== 0x20 && bytes[cursor] !== 0x09) cursor += 1;
-            if (cursor === numStart || !isAsciiStlFloat(bytes, numStart, cursor)) {
-              throw new Error("STL file is truncated or corrupt");
-            }
-            coords += 1;
-          }
-          verticesInFacet += 1;
+  let corners = 0;
+  // Facets since the last "endsolid": STLLoader reads only those an "endsolid" follows.
+  let openFacets = 0;
+  let facets = 0;
+  while (next()) {
+    const first = bytes[start];
+    if (first === 0x76 /* v */) {
+      if (!inFacet || !stlWordIs(bytes, start, at, "vertex")) continue;
+      for (let axis = 0; axis < 3; axis += 1) if (!next() || !isAsciiStlFloat(bytes, start, at)) throw corrupt();
+      corners += 1;
+    } else if (first === 0x66 /* f */) {
+      if (!stlWordIs(bytes, start, at, "facet")) continue;
+      if (inFacet && corners > 0) throw corrupt();
+      inFacet = true;
+      corners = 0;
+    } else if (first === 0x65 /* e */) {
+      if (stlWordIs(bytes, start, at, "endfacet")) {
+        if (corners % 3 !== 0) throw corrupt();
+        if (corners > 0) {
+          openFacets += 1;
+          facets += 1;
         }
+        inFacet = false;
+        corners = 0;
+      } else if (stlWordIs(bytes, start, at, "endsolid", true)) {
+        if (inFacet && corners > 0) throw corrupt();
+        openFacets = 0;
       }
     }
-    pos = lineEnd + 1;
-    if (pos < bytes.length && bytes[lineEnd] === 0x0d && bytes[pos] === 0x0a) pos += 1;
   }
-  if (inSolid || inFacet) throw new Error("STL file is truncated or corrupt");
-  if (facetCount === 0) throw new Error("STL geometry is empty");
+  if (openFacets > 0 || corners > 0) throw corrupt();
+  if (facets === 0) throw new Error("STL geometry is empty");
 }
 
 export function importedShapeFromStl(fileName: string, buffer: ArrayBuffer, options: StlReadOptions = {}): WorkplaneShape {
@@ -360,7 +353,7 @@ export function importedShapeFromStl(fileName: string, buffer: ArrayBuffer, opti
     if (asciiInput.byteLength < STL_BINARY_HEADER_BYTES) {
       throw new Error("STL geometry is empty");
     }
-    validateAsciiStlBytes(new Uint8Array(asciiInput));
+    if (!options.saved) validateAsciiStlBytes(new Uint8Array(asciiInput));
     const rawGeometry = stlLoader.parse(asciiInput);
     // Only read: the loader's own geometry, not a copy of it.
     const geometry = rawGeometry.index ? rawGeometry.toNonIndexed() : rawGeometry;

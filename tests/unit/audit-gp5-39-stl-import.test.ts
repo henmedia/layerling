@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { importedShapeFromStl, importedShapeFromTriangleSoup } from "@/lib/stlImport";
+import { importedShapeFromStl } from "@/lib/stlImport";
 import { localizedError } from "@/lib/userErrors";
 import { setLanguage, t } from "@/lib/i18n";
 
@@ -53,9 +53,21 @@ describe("Audit gp5-39: damaged STL files are rejected cleanly without corrupt g
     expect(() => importedShapeFromStl("cut-second.stl", toBuf(VALID_ASCII_CUBE + "\n" + VALID_ASCII_CUBE.slice(0, 120)))).toThrow(/truncated or corrupt/i);
   });
 
-  it("rejects incomplete triangle soups with fewer than 3 vertices or a non-multiple-of-9 coordinate list", () => {
-    expect(() => importedShapeFromTriangleSoup("two.stl", [0, 0, 0, 10, 0, 0], undefined, "stl")).toThrow(/empty/i);
-    expect(() => importedShapeFromTriangleSoup("five.stl", [0, 0, 0, 10, 0, 0, 0, 10, 0, 1, 2, 3, 4, 5, 6], undefined, "stl")).toThrow(/empty/i);
+  it("still reads sloppy but complete ASCII STLs as before", () => {
+    const base = importedShapeFromStl("cube.stl", toBuf(VALID_ASCII_CUBE)).importedMesh?.positions;
+    const variants = {
+      oneLine: VALID_ASCII_CUBE.replace("solid cube\n", "solid cube facet ").replace(/\n\s*/g, " "),
+      nameGluedToEnd: VALID_ASCII_CUBE.replace("endsolid cube", "endsolid_cube"),
+      keywordsInName: VALID_ASCII_CUBE.replace("solid cube", "solid my solid facet part"),
+      secondSolidWithoutEnd: VALID_ASCII_CUBE.replace("  endfacet\n  facet", "  endfacet\nsolid two\n  facet"),
+      comment: VALID_ASCII_CUBE.replace("    endloop", "    ; vertices above\n    endloop"),
+      numbers: VALID_ASCII_CUBE.replace("vertex 10 0 0", "vertex +1.0E+01 -0. .0"),
+      noNormal: VALID_ASCII_CUBE.replace("facet normal 0 0 1", "facet"),
+    };
+    for (const [name, text] of Object.entries(variants)) {
+      const positions = importedShapeFromStl("cube.stl", toBuf(text)).importedMesh?.positions;
+      expect(positions?.map((value) => value + 0), name).toEqual(base?.map((value) => value + 0));
+    }
   });
 
   it("still reads valid ASCII STLs (single solid, multiple solids, CRLF, BOM, uppercase) with identical geometry", () => {

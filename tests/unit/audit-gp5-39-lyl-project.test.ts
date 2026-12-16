@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { zipSync, unzipSync, strToU8, strFromU8 } from "fflate";
 import { exportLylProject, importLylProject, LYL_SCHEMA_ID } from "@/lib/lylProject";
+import { importedShapeFromStl } from "@/lib/stlImport";
 import type { WorkplaneShape, EditorHistoryEntry } from "@/types/layerling";
 
 function makeBox(id: string, x = 0): WorkplaneShape {
@@ -132,29 +133,7 @@ describe("Audit gp5-39: damaged .lyl projects are rejected cleanly without openi
     }
   });
 
-  it("rejects a derived mesh asset whose coordinate count is not a positive multiple of 9 or whose normal count mismatches", async () => {
-    const validBytes = await makeValidPackage();
-
-    for (const [posLen, normLen] of [[5, 0], [0, 0], [9, 3]] as const) {
-      const meshBytes = new Uint8Array(16 + (posLen + normLen) * 8);
-      meshBytes.set(strToU8("LYLMSH1\0"), 0);
-      const dv = new DataView(meshBytes.buffer);
-      dv.setUint32(8, posLen, true);
-      dv.setUint32(12, normLen, true);
-      const digestBuf = await crypto.subtle.digest("SHA-256", meshBytes);
-      const sha256 = Array.from(new Uint8Array(digestBuf), (b) => b.toString(16).padStart(2, "0")).join("");
-      const withBadMesh = repack(validBytes, (doc, files) => {
-        const path = "assets/derived/bad.mesh";
-        files[path] = meshBytes;
-        (doc.assets as unknown[]).push({ id: "mesh-asset-1", kind: "derived-mesh", path, mediaType: "application/octet-stream", byteLength: meshBytes.byteLength, sha256 });
-        const states = doc.states as Array<{ nodes: Array<Record<string, unknown>> }>;
-        states[1].nodes[1].importedMesh = { meshAssetId: "mesh-asset-1", baseWidth: 10, baseDepth: 10, baseHeight: 10, triangleCount: 1, sourceFormat: "json" };
-      });
-      await expect(importLylProject(withBadMesh)).rejects.toThrow(/truncated or malformed/i);
-    }
-  });
-
-  it("rejects legacy v0 JSON projects with damaged or invalid history entries instead of crashing or opening corrupted shapes", async () => {
+  it("opens a legacy v0 project with a damaged history as it stands, without that history", async () => {
     const box1 = makeBox("box-1", 0);
     const badV0Cases = [
       {
@@ -184,14 +163,30 @@ describe("Audit gp5-39: damaged .lyl projects are rejected cleanly without openi
     ];
 
     for (const doc of badV0Cases) {
-      let caught: unknown;
-      try {
-        await importLylProject(strToU8(JSON.stringify(doc)));
-      } catch (err) {
-        caught = err;
-      }
-      expect(caught).toBeInstanceOf(Error);
-      expect(caught).not.toBeInstanceOf(TypeError);
+      const restored = await importLylProject(strToU8(JSON.stringify(doc)));
+      expect(restored.shapes.map((shape) => shape.id)).toEqual(["box-1"]);
+      expect(restored.history).toHaveLength(1);
+      expect(restored.history?.[0].shapes.map((shape) => shape.kind)).toEqual(["box"]);
     }
+  });
+
+  it("opens a design whose kept STL has a facet that an import refuses today", async () => {
+    const facet = (third: string) => `facet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 10 0 0\n${third}endloop\nendfacet\n`;
+    const text = `solid part\n${facet("vertex 10 10 5\n")}${facet("vertex 0 10 5\nvertex 1 1 1\nvertex 2 2 2\nvertex 3 1 2\n")}endsolid part\n`;
+    const bytes = strToU8(text);
+    expect(() => importedShapeFromStl("part.stl", bytes.slice().buffer as ArrayBuffer)).not.toThrow();
+    const damaged = strToU8(text.replace("vertex 3 1 2\n", "vertex nan 1 2\nvertex 4 4 4\nvertex 5 4 4\nvertex 5 5 4\nvertex 6 1 1\n"));
+    const buffer = damaged.slice().buffer as ArrayBuffer;
+    expect(() => importedShapeFromStl("part.stl", buffer)).toThrow(/truncated or corrupt/i);
+    const shape = importedShapeFromStl("part.stl", buffer, { saved: true });
+    const asset = { id: "asset-stl", name: "part.stl", sourceFormat: "stl" as const, mimeType: "model/stl", byteLength: damaged.byteLength, bytes: damaged, createdAt: 1700000000000 };
+    const kept: WorkplaneShape = { ...shape, importedMesh: { ...shape.importedMesh!, assetId: asset.id } };
+    const file = await exportLylProject({
+      projectId: "proj-2", projectName: "Kept", createdAt: 1700000000000, modifiedAt: 1700000001000,
+      shapes: [kept], history: [{ shapes: [kept], selectedIds: [] }], historyIndex: 0, assets: [asset],
+      workspace: { units: "mm", plateWidth: 200, plateDepth: 200, plateHeight: 200 }, snapGrid: 1, placementElevation: 0,
+    } as unknown as Parameters<typeof exportLylProject>[0]);
+    const restored = await importLylProject(file);
+    expect(restored.shapes[0].importedMesh?.positions).toEqual(shape.importedMesh?.positions);
   });
 });

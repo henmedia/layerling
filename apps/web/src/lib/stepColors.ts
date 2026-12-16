@@ -87,17 +87,19 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
     else if (/^PRODUCT\s*\(/.test(body)) products.push([id, body]);
   }
 
-  const colorOf = (id: number, depth = 0, seen = new Set<number>()): string | undefined => {
-    if (seen.has(id)) return undefined;
+  // `tried`: how near the top an entity was already looked through without a colour. Nothing more is found in it from as
+  // deep or deeper; without this, a style that names itself several times was followed five to the ninth times.
+  const colorOf = (id: number, depth = 0, tried = new Map<number, number>()): string | undefined => {
+    if ((tried.get(id) ?? Infinity) <= depth) return undefined;
     const body = entities.get(id);
     if (!body || depth > 8) return undefined;
-    seen.add(id);
+    tried.set(id, depth);
     const rgb = COLOUR_RGB.exec(body);
     if (rgb) return normalizeHexColor(`#${channel(Number(rgb[2]))}${channel(Number(rgb[3]))}${channel(Number(rgb[4]))}`);
     const named = /^DRAUGHTING_PRE_DEFINED_COLOUR\s*\(\s*'([^']*)'\s*\)/i.exec(body);
     if (named) return NAMED_COLORS[named[1].toLowerCase()];
     for (const reference of references(body)) {
-      const found = colorOf(reference, depth + 1, seen);
+      const found = colorOf(reference, depth + 1, tried);
       if (found) return found;
     }
     return undefined;

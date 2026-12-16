@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { strToU8, zipSync } from "fflate";
-import { importedShapesFrom3mf } from "@/lib/threemfImport";
+import { importedShapeFrom3mf, importedShapesFrom3mf } from "@/lib/threemfImport";
 
 const VALID_3MF_XML = `<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
@@ -40,6 +40,13 @@ describe("audit gp5-29: threemfImport missing required attributes", () => {
   it("rejects a triangle missing a vertex index attribute instead of treating it as 0", () => {
     const damaged = VALID_3MF_XML.replace('v3="2"', "");
     expect(() => importedShapesFrom3mf("missing-v3.3mf", zip3mf(damaged))).toThrow(/out-of-range vertex/i);
+  });
+
+  it("still reads such a file kept in a saved design as it was imported", () => {
+    const damaged = zip3mf(VALID_3MF_XML.replace('<vertex x="0" y="10"', '<vertex y="10"'));
+    expect(() => importedShapeFrom3mf("kept.3mf", damaged)).toThrow(/non-finite vertex/i);
+    expect(importedShapeFrom3mf("kept.3mf", damaged, { saved: true }).importedMesh?.positions)
+      .toEqual(importedShapeFrom3mf("kept.3mf", zip3mf(VALID_3MF_XML)).importedMesh?.positions);
   });
 
   it("ignores a PrusaSlicer modifier volume missing firstid/lastid instead of skipping triangle 0", () => {
