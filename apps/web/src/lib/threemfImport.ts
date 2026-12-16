@@ -74,7 +74,7 @@ type PropertyGroups = {
 };
 
 /** One model file of the package, with its objects by id and the millimetres one of its units is long. */
-type ModelPart = { objects: Map<string, Element>; doc: Document; properties: PropertyGroups; unitScale: number };
+type ModelPart = { objects: Map<string, Element>; doc: Document; properties: PropertyGroups; unitScale: number; saved: boolean };
 
 export type ThreeMfReadOptions = {
   /**
@@ -82,6 +82,8 @@ export type ThreeMfReadOptions = {
    * A design keeps the file and reads it again when it opens; one saved with that reading opens with it.
    */
   ignoreUnit?: boolean;
+  /** The file kept in a saved design: a number left out counts as 0, as when it was imported, so the design still opens. */
+  saved?: boolean;
 };
 
 /** How deep components may nest before we assume a loop. */
@@ -146,7 +148,7 @@ function parseModelPart(bytes: Uint8Array, options: ThreeMfReadOptions): ModelPa
     const id = el.getAttribute("id");
     if (id) objects.set(id, el);
   });
-  return { doc, objects, properties: parseProperties(doc), unitScale: options.ignoreUnit ? 1 : modelUnitScale(doc) };
+  return { doc, objects, properties: parseProperties(doc), unitScale: options.ignoreUnit ? 1 : modelUnitScale(doc), saved: options.saved === true };
 }
 
 /** Normalizes a ZIP entry or 3MF internal path to forward slashes without leading slashes, lowercase. */
@@ -188,8 +190,9 @@ function metadataOf(element: Element, key: string) {
   return entry?.getAttribute("value") ?? undefined;
 }
 
-function requiredAttrNumber(el: Element, name: string) {
+function requiredAttrNumber(el: Element, name: string, missingIsZero = false) {
   const raw = el.getAttribute(name);
+  if (missingIsZero) return Number(raw);
   if (raw === null || !raw.trim()) return Number.NaN;
   return Number(raw);
 }
@@ -405,9 +408,9 @@ function extractObjectMesh(
   for (let i = 0; i < vertexCount; i++) {
     const el = vertexEls[i];
     // In millimetres before the transform, whose offset is in millimetres too.
-    const x = requiredAttrNumber(el, "x") * unitScale;
-    const y = requiredAttrNumber(el, "y") * unitScale;
-    const z = requiredAttrNumber(el, "z") * unitScale;
+    const x = requiredAttrNumber(el, "x", part.saved) * unitScale;
+    const y = requiredAttrNumber(el, "y", part.saved) * unitScale;
+    const z = requiredAttrNumber(el, "z", part.saved) * unitScale;
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
       throw new Error("3MF contains a non-finite vertex");
     }
@@ -467,9 +470,9 @@ function extractObjectMesh(
   }
   for (let i = 0; i < triangleEls.length; i++) {
     const el = triangleEls[i];
-    const v1 = requiredAttrNumber(el, "v1");
-    const second = requiredAttrNumber(el, "v2");
-    const third = requiredAttrNumber(el, "v3");
+    const v1 = requiredAttrNumber(el, "v1", part.saved);
+    const second = requiredAttrNumber(el, "v2", part.saved);
+    const third = requiredAttrNumber(el, "v3", part.saved);
     const v2 = mirrored ? third : second;
     const v3 = mirrored ? second : third;
     // A corner that is no whole number (a word, a fraction) names no vertex either.
