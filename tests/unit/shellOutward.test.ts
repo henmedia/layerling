@@ -6,7 +6,7 @@ import { restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { shellInwardThickness, shellOutwardGrowth } from "@/lib/shellLimits";
 import { shellPreviewKey } from "@/lib/shellPreview";
-import { hollowStretchSincePicture, shellSizingBody } from "@/lib/workplaneShapes";
+import { hollowStretchSincePicture, shellRebuildReference, shellSizingBody } from "@/lib/workplaneShapes";
 import { lidNeckFitPatch } from "@/lib/lidTool";
 import { readFileSync } from "node:fs";
 import type { ShellSide, WorkplaneShape } from "@/types/layerling";
@@ -81,6 +81,23 @@ describe("a wall grown outward", () => {
     expect(size(withFillet([30, 30, 10], 15, "top", [60, 60, 25], { rotationX: 90 }, [60, 25, 60]))).toEqual([30, 10, 30]);
     expect(size(withFillet([25, 10, 30], 15, ["left"], [40, 40, 60], { rotation: 90 }, [40, 40, 60]))).toEqual([10, 25, 30]);
     expect(size(withFillet([30, 30, 10], 15, "top", [60, 60, 25], {}, [60, 60, 25]))).toEqual([30, 30, 10]);
+  });
+
+  it("stretches the right axis after such a fillet, and comes back to the cavity at its new size (Antigravity, round 4)", () => {
+    const body = hollowed("box", [30, 30, 10], 15);
+    const entry = { ...body.edgeTreatmentHistory![0], appliedFrame: frame(60, 60, 25, 0) };
+    const tipped = { ...body, width: 60, depth: 60, height: 25, elevation: 0, rotationX: 90, edgeTreatmentHistory: [entry] };
+    const fillet = { id: "f", createdAt: 2, feature: { kind: "fillet" as const, amount: 1, edgeCount: 1, edgeIds: ["e1"] }, before: tipped, appliedFrame: frame(60, 25, 60, 0) };
+    // Tipped on its side it is 25 deep; pulled to 35, the cavity's height goes from 10 to 20.
+    const pulled = { ...body, width: 60, depth: 35, height: 60, elevation: 0, edgeTreatments: [entry.feature, fillet.feature], edgeTreatmentHistory: [entry, fillet] } as unknown as WorkplaneShape;
+    const reference = shellRebuildReference(pulled, entry);
+    const stretch = hollowStretchSincePicture(pulled, reference);
+    expect([stretch.x, stretch.z, stretch.height].map((value) => Number(value.toFixed(6)))).toEqual([1, 1, 2]);
+    const before = restoreShapeBeforeEdgeTreatment(pulled, reference);
+    expect([before.width, before.depth, before.height].map((value) => Number(value!.toFixed(6)))).toEqual([30, 30, 20]);
+    // The editor takes such a fillet off first, so the body is hollowed again in its own pose and the open side stays (inward too).
+    const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
+    expect(editor).toContain("edgeTreatmentsAfterShell(stale)?.some(laidTurned)");
   });
 
   it("offers no neck fit where the walls alone are wider than the neck (Antigravity, round 1)", () => {
