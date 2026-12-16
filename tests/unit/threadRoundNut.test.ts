@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createThreadGeometry, threadNaturalFootprint, threadNaturalHeight, threadNutSizeLimits, threadSettings, type ThreadShapeFields } from "@/lib/threadGeometry";
+import { createThreadGeometry, threadCollarDiameterLimits, threadFootprintPatch, threadNaturalFootprint, threadNaturalHeight, threadNutSizeLimits, threadSettings, type ThreadShapeFields } from "@/lib/threadGeometry";
 
 /* A round nut (Discussion #2775): a plain ring round the thread, with a diameter of its own. */
 
@@ -48,6 +48,22 @@ describe("round nut", () => {
       }
     }
   }, 60_000);
+
+  it("stays unstretched after a pull at its handles, its width never set", () => {
+    for (const [threadDiameter, factor] of [[3, 5], [8, 2], [20, 0.25]]) {
+      const fields = { ...nut, threadDiameter };
+      const natural = threadNaturalFootprint(threadSettings(fields));
+      const patch = threadFootprintPatch({ ...fields, width: natural.width * factor, depth: natural.depth * factor })!;
+      expect(threadNaturalFootprint(threadSettings({ ...fields, ...patch })).width).toBeCloseTo(patch.width!, 6);
+    }
+  });
+
+  it("keeps the collar inside its rim when it is barely wider than the wall round the collar", () => {
+    for (const threadDiameter of [8, 40]) {
+      const fields = { ...nut, threadDiameter, threadCollarHeight: 2, threadNutSize: threadDiameter * 1.3 + 0.4001, threadChamfer: 0 };
+      expect(threadCollarDiameterLimits(threadSettings(fields)).min).toBeLessThanOrEqual(threadSettings(fields).nutSize - 0.05 + 1e-9);
+    }
+  });
 
   it("leaves a screw with the cylinder head", () => {
     expect(threadSettings({ threadRole: "screw", threadHead: "round" }).head).toBe("cylinder");

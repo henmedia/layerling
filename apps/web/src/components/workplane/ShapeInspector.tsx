@@ -6455,6 +6455,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
      */
     const applyThread = (patch: Partial<ThreadSettings>, nextLength?: number, resetHeight = false) => {
       const next: ThreadSettings = { ...settings, ...patch };
+      // "round" is a nut's shape only, as in threadSettings.
+      if (next.role === "screw" && next.head === "round") next.head = "cylinder";
       next.diameter = normalizeThreadDiameter(next.diameter);
       next.pitch = normalizeThreadPitch(next.pitch, next.diameter);
       next.clearance = normalizeThreadClearance(next.clearance, next);

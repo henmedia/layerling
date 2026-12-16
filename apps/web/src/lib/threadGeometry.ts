@@ -1144,7 +1144,8 @@ export function threadCollarDiameterLimits(settings: CollarShape) {
     // top face over (Runde 17): there the walled minimum stops 0.05 mm within the flats. Every larger nut is as before.
     const mouth = settings.diameter + (settings.clearance ?? 0) + 2 * (settings.chamfer ?? 0);
     const walled = settings.diameter * 1.3 + 0.4;
-    const min = Math.max(walled < widest ? walled : widest - 0.05, Math.min(widest, mouth + 0.1));
+    // Never closer than 0.05 mm to the rim: a round nut's rim is a polygon, whose edges lie a little inside its circle.
+    const min = Math.max(Math.min(walled, widest - 0.05), Math.min(widest, mouth + 0.1));
     return { min, max: Math.max(min, widest - 0.4) };
   }
   // A small star knob's notches come closer to the shaft than that (Discussion #2498): the collar stays within them.
@@ -2250,8 +2251,9 @@ export function threadFootprintPatch(shape: ThreadShapeFields & { width?: number
     ...(drift < 1e-6
       ? { threadHeadDiameter: shape.threadHeadDiameter, threadDrive: shape.threadDrive, threadDriveSize: shape.threadDriveSize, threadDriveDepth: shape.threadDriveDepth }
       : { threadHeadDiameter: scaled.headDiameter, threadDrive: scaled.drive, threadDriveSize: scaled.driveSize, threadDriveDepth: scaled.driveDepth }),
-    // The wings and the knob: a measure of its own grows with a pull, one never set goes on following the size.
-    ...(shape.threadNutSize === undefined ? {} : { threadNutSize: scaled.nutSize }),
+    // The wings and the knob: a measure of its own grows with a pull, one never set goes on following the size. A round
+    // nut's own width does not grow in step with the thread, so a pull writes it down.
+    ...(shape.threadNutSize === undefined && !(drift >= 1e-6 && scaled.role === "nut" && threadNutShape(scaled.head) === "round") ? {} : { threadNutSize: scaled.nutSize }),
     ...(shape.threadWingWidth === undefined ? {} : { threadWingWidth: scaled.wingWidth }),
     ...(shape.threadKnobLobes === undefined ? {} : { threadKnobLobes: scaled.knobLobes }),
     ...(shape.threadKnobNotch === undefined ? {} : { threadKnobNotch: scaled.knobNotch }),
