@@ -3,7 +3,8 @@ import { unzipBoundedEntries } from "@/lib/boundedUnzip";
 
 // Apart from the backups' rules (fileBackupRules.ts), which the start page reads at once: this one unpacks a package.
 const PACKAGE_PICTURE = "thumbnail.png";
-const MAX_CONTENT_UNPACKED_BYTES = 256 * 1024 * 1024;
+// As much as a .lyl may unpack to when it is opened: a design let in there is compared by its content here too.
+const MAX_CONTENT_UNPACKED_BYTES = 1024 * 1024 * 1024;
 
 /**
  * What a .lyl package holds of the design, to tell two saves apart: every file in it by name, without the picture

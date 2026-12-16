@@ -1,4 +1,4 @@
-import { Inflate, strFromU8 } from "fflate";
+import { Inflate, inflateSync, strFromU8 } from "fflate";
 
 export type BoundedZipEntry = {
   name: string;
@@ -12,14 +12,22 @@ export type BoundedUnzipOptions = {
   onTooLarge?: () => Error;
 };
 
-const INFLATE_CHUNK_BYTES = 16 * 1024;
+// 64 KB of a deflate stream inflate to at most about 66 MB: no piece runs long before it is checked.
+const INFLATE_CHUNK_BYTES = 64 * 1024;
 
 /**
- * Inflates a raw deflate stream without trusting its declared size: fed in 16 KB pieces and stopped
+ * Inflates a raw deflate stream without trusting its declared size: fed in 64 KB pieces and stopped
  * as soon as the output would exceed `maxBytes`. A stream that inflates past what its ZIP directory
  * declared fails at once instead of holding the thread busy for the whole bomb.
  */
 export function inflateBounded(packed: Uint8Array, maxBytes: number, name: string): Uint8Array {
+  if (packed.byteLength <= INFLATE_CHUNK_BYTES) {
+    // One piece: at once, several times as fast for the many small files of a package. What does not fit the room is
+    // dropped while it inflates, and the byte of room too many tells that there was more.
+    const data = inflateSync(packed, { out: new Uint8Array(maxBytes + 1) });
+    if (data.byteLength > maxBytes) throw new Error(`'${name}' holds more than its directory says`);
+    return data;
+  }
   const chunks: Uint8Array[] = [];
   let filled = 0;
   const inflater = new Inflate((chunk) => {
@@ -37,7 +45,6 @@ export function inflateBounded(packed: Uint8Array, maxBytes: number, name: strin
       at + INFLATE_CHUNK_BYTES >= packed.byteLength,
     );
   }
-  if (packed.byteLength === 0) inflater.push(new Uint8Array(0), true);
   if (chunks.length === 1) return chunks[0];
   const out = new Uint8Array(filled);
   let cursor = 0;
@@ -46,6 +53,10 @@ export function inflateBounded(packed: Uint8Array, maxBytes: number, name: strin
     cursor += chunk.byteLength;
   }
   return out;
+}
+
+function readUint64(view: DataView, at: number) {
+  return view.getUint32(at, true) + view.getUint32(at + 4, true) * 4_294_967_296;
 }
 
 /**
@@ -65,13 +76,18 @@ export function unzipBoundedEntries(bytes: Uint8Array, options: BoundedUnzipOpti
     }
   }
   if (eocd < 0) throw new Error("invalid zip data");
-  const entryCount = view.getUint16(eocd + 10, true);
-  const centralSize = view.getUint32(eocd + 12, true);
-  const centralOffset = view.getUint32(eocd + 16, true);
-  if (entryCount === 0xffff || centralSize === 0xffffffff || centralOffset === 0xffffffff) {
-    throw new Error("ZIP64 archives are not supported");
+  let entryCount = view.getUint16(eocd + 10, true);
+  let centralOffset = view.getUint32(eocd + 16, true);
+  // ZIP64: some 3MF writers use it for files of any size (lib3mf does), and then the directory's place and the entries'
+  // sizes may stand in the records made for it.
+  const locator = eocd - 20;
+  if (locator >= 0 && view.getUint32(locator, true) === 0x07064b50) {
+    const record = readUint64(view, locator + 8);
+    if (record + 56 <= bytes.byteLength && view.getUint32(record, true) === 0x06064b50) {
+      entryCount = readUint64(view, record + 32);
+      centralOffset = readUint64(view, record + 48);
+    }
   }
-  if (centralOffset + centralSize > bytes.byteLength) throw new Error("invalid zip data");
 
   const files: Record<string, Uint8Array> = Object.create(null);
   const maxTotal = options.maxTotalBytes ?? Infinity;
@@ -85,15 +101,33 @@ export function unzipBoundedEntries(bytes: Uint8Array, options: BoundedUnzipOpti
     }
     const flags = view.getUint16(offset + 8, true);
     const method = view.getUint16(offset + 10, true);
-    const packed = view.getUint32(offset + 20, true);
-    const expanded = view.getUint32(offset + 24, true);
+    let packed = view.getUint32(offset + 20, true);
+    let expanded = view.getUint32(offset + 24, true);
     const nameLength = view.getUint16(offset + 28, true);
     const extraLength = view.getUint16(offset + 30, true);
     const commentLength = view.getUint16(offset + 32, true);
-    const local = view.getUint32(offset + 42, true);
+    let local = view.getUint32(offset + 42, true);
     const end = offset + 46 + nameLength + extraLength + commentLength;
     if (end > bytes.byteLength) throw new Error("invalid zip data");
     const name = strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength), !(flags & 2048));
+    // The sizes and the place too large for their field, or written as ZIP64 anyway, in this order in the extra field 1.
+    if (packed === 0xffffffff || expanded === 0xffffffff || local === 0xffffffff) {
+      const extraEnd = offset + 46 + nameLength + extraLength;
+      for (let at = offset + 46 + nameLength; at + 4 <= extraEnd; at += 4 + view.getUint16(at + 2, true)) {
+        if (view.getUint16(at, true) !== 1) continue;
+        const fieldEnd = Math.min(extraEnd, at + 4 + view.getUint16(at + 2, true));
+        let value = at + 4;
+        const next = () => {
+          if (value + 8 > fieldEnd) throw new Error("invalid zip data");
+          value += 8;
+          return readUint64(view, value - 8);
+        };
+        if (expanded === 0xffffffff) expanded = next();
+        if (packed === 0xffffffff) packed = next();
+        if (local === 0xffffffff) local = next();
+        break;
+      }
+    }
     offset = end;
 
     if (options.filter && !options.filter({ name, originalSize: expanded, size: packed })) continue;
@@ -112,7 +146,6 @@ export function unzipBoundedEntries(bytes: Uint8Array, options: BoundedUnzipOpti
 
     let data: Uint8Array;
     if (method === 0) {
-      if (packed !== expanded) throw new Error(`'${name}' holds more than its directory says`);
       data = bytes.slice(start, start + packed);
     } else if (method === 8) {
       data = inflateBounded(bytes.subarray(start, start + packed), expanded, name);
