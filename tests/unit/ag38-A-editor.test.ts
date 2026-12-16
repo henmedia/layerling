@@ -62,15 +62,15 @@ describe("Antigravity round 38, fork A: editor", () => {
   });
 
   it("M15: a sketch fill or revolve rebuilt after its wait does not land on a locked body or another design", () => {
-    expect(callback("scheduleSketchFillUpdate").match(/rebuiltBodyMayLand\(id, sourceProjectId\)/g)?.length).toBe(2);
-    expect(callback("scheduleRevolveShapeUpdate").match(/rebuiltBodyMayLand\(id, sourceProjectId\)/g)?.length).toBe(2);
+    expect(callback("scheduleSketchFillUpdate").match(/rebuiltBodyMayLand\(id, sourceProjectId\b/g)?.length).toBe(2);
+    expect(callback("scheduleRevolveShapeUpdate").match(/rebuiltBodyMayLand\(id, sourceProjectId\b/g)?.length).toBe(2);
     expect(editor).toContain("sketchFillUpdateTimerRef.current.forEach((timer) => window.clearTimeout(timer));");
   });
 
   it("M16: fixing a key ring tab refuses a locked tag and a tag changed meanwhile", () => {
     const fix = callback("fixKeyringTab");
     expect(fix).toMatch(/if \(bodyLocked\(tag\)\) \{\s*setNotice\(bodyLockRefusalMessage\(\[tag\]\)\);/);
-    expect(fix).toContain("if (projectInfoRef.current.projectId !== sourceProjectId || tagNow !== tag) {");
+    expect(fix).toContain("if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current || tagNow !== tag || tabNow !== tab) {");
   });
 
   it("M17: MCP layer_icon and paint_object check the body after their awaits; paint refuses a hidden one", () => {

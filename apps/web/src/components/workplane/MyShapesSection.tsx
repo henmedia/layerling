@@ -110,6 +110,7 @@ export function MyShapesSection(props: MyShapesSectionProps) {
   const [saveLocation, setSaveLocation] = useState<CustomShapeLocation>(serverAvailable ? "server" : "browser");
   const [saveFolder, setSaveFolder] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const [newFolder, setNewFolder] = useState<{ name: string; location: CustomShapeLocation; parentId: string | null } | null>(null);
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const [renamingFolder, setRenamingFolder] = useState<{ id: string; name: string } | null>(null);
@@ -196,9 +197,10 @@ export function MyShapesSection(props: MyShapesSectionProps) {
 
   const submitSave = async (event: FormEvent) => {
     event.preventDefault();
-    if (saveName === null || saving) return;
+    if (saveName === null || saving || savingRef.current) return;
     const location = serverAvailable ? saveLocation : "browser";
     const folderId = saveFolder && foldersAt(location).some((folder) => folder.id === saveFolder) ? saveFolder : null;
+    savingRef.current = true;
     setSaving(true);
     try {
       if (await onSave(cleanMyShapeName(saveName, defaultName), location, folderId)) {
@@ -206,6 +208,7 @@ export function MyShapesSection(props: MyShapesSectionProps) {
         if (folderId) setFolderOpen(folderId, true);
       }
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -221,7 +224,8 @@ export function MyShapesSection(props: MyShapesSectionProps) {
   const newFolderProblem = newFolder ? folderProblemMessage(newFolder.name, siblingNames(newFolder.location, newFolder.parentId)) : "";
   const submitNewFolder = async (event: FormEvent) => {
     event.preventDefault();
-    if (!newFolder || saving || newFolderProblem || !newFolder.name.trim()) return;
+    if (!newFolder || saving || savingRef.current || newFolderProblem || !newFolder.name.trim()) return;
+    savingRef.current = true;
     setSaving(true);
     try {
       const id = await onCreateFolder(newFolder.name.trim(), serverAvailable ? newFolder.location : "browser", newFolder.parentId);
@@ -230,6 +234,7 @@ export function MyShapesSection(props: MyShapesSectionProps) {
         setFolderOpen(id, true);
       }
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };

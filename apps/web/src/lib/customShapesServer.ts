@@ -125,10 +125,15 @@ export async function saveServerCustomShape(name: string, bytes: Uint8Array, thu
 
 type ServerShapeRef = Pick<ServerCustomShape, "fileName" | "folder" | "revision">;
 
-export async function readServerCustomShape(shape: Pick<ServerCustomShape, "fileName" | "folder">) {
+export async function readServerCustomShapeWithRevision(shape: Pick<ServerCustomShape, "fileName" | "folder">) {
   const response = await fetch(query(shape.folder, shape.fileName), { cache: "no-store" });
   if (!response.ok) throw await failure(response, "This shape is no longer on the server");
-  return new Uint8Array(await response.arrayBuffer());
+  const revision = response.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "") || undefined;
+  return { bytes: new Uint8Array(await response.arrayBuffer()), revision };
+}
+
+export async function readServerCustomShape(shape: Pick<ServerCustomShape, "fileName" | "folder">) {
+  return (await readServerCustomShapeWithRevision(shape)).bytes;
 }
 
 export async function deleteServerCustomShape(shape: ServerShapeRef) {

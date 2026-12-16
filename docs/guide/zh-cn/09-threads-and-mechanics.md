@@ -13,7 +13,7 @@ summary: 相互配合的螺钉、螺母与螺纹孔，以及齿轮、弹簧、�
 - **{{ui:thread.screw}}：** 带头部。你可以选择 {{ui:inspector.threadHead}}：{{ui:thread.headCylinder}}、{{ui:thread.headCountersunk}} 或 {{ui:thread.headHex}}。另有{{ui:thread.headSquare}}、{{ui:thread.headFlange}}（六角下带一个圆盘）、{{ui:thread.headWing}}和{{ui:thread.headKnob}}：后两种用手拧，初始宽度为螺纹直径的五倍，可平放打印、无需支撑；其{{ui:prop.headDiameter}}（蝶形头为{{ui:prop.headSpan}}）为螺纹直径的两倍（蝶形头为 2.4 倍）到八倍。
   再往下可以设置{{ui:prop.headDiameter}}(六角头为{{ui:prop.headAcrossFlats}};沉头的直径随高度而定)以及头部端面的{{ui:inspector.threadDrive}}:{{ui:thread.driveHex}}、{{ui:thread.driveTorx}}、{{ui:thread.drivePhillips}}、{{ui:thread.driveSlot}}、{{ui:thread.driveRobertson}},或用手或扳手拧的螺丝选{{ui:thread.driveNone}}。{{ui:prop.driveSize}}是内六角的对边宽度、梅花星形的外径或十字的跨度;{{ui:prop.driveDepth}}是它的深度,最多为头部的十分之九,0 表示不要。只要不改动,这些值就随尺寸变化;六角头默认没有驱动。驱动属于精确实体,因此也会出现在 STEP 导出中。选择{{ui:thread.driveSlot}}时，{{ui:prop.driveSize}}是槽的长度，宽度为长度的五分之一，一字螺丝刀或硬币都能拧；初始长度为头部允许的最大值。 {{ui:thread.driveRobertson}}是加拿大常见的方头驱动：{{ui:prop.driveSize}}是方孔的对边宽度，默认取与规格相配的批头，M4 和 M5 为 2 号（2.84 毫米）。
   {{ui:prop.collarHeight}} 在头部与螺纹之间加一个圆形轴肩，例如作为星形旋钮下的垫块，或让头部离开零件的台阶；0 表示不加。{{ui:prop.collarDiameter}} 起始为螺纹直径的两倍，并始终在头部之内，因此轴肩无需支撑就能打印在头部上；螺纹保持原长。沉头没有轴肩。螺母有相同的两个字段：它的轴肩立在上表面上，比螺母窄，螺纹从中穿过，高度只计算主体。
-- **{{ui:thread.nut}}：** 配套的螺母。配套的垫圈是一个{{ui:shape.washer}} ({{ui:library.section.connections}})：在{{ui:prop.washerSize}}中选择螺钉规格，外径、内径和厚度即按 ISO 7089 设置。在{{ui:inspector.threadNutShape}}中还可选{{ui:thread.nutSquare}}、{{ui:thread.nutFlange}}（六角下带圆盘）、{{ui:thread.nutWing}}或用手拧的{{ui:thread.nutKnob}}；蝶翼平放，所以蝶形螺母无需支撑即可打印。调整握持部分时螺纹保持不变：蝶形螺母有{{ui:prop.headSpan}}和{{ui:prop.wingWidth}}，星形旋钮螺母有{{ui:prop.knobDiameter}}、{{ui:prop.knobLobes}}（3 到 12）和{{ui:prop.knobNotch}}；蝶形头和星形头螺丝同样可以设置宽度、角数和缺口。
+- **{{ui:thread.nut}}：** 配套的螺母。配套的垫圈是一个{{ui:shape.washer}}（{{ui:library.section.connections}}，从 M6 起）：在{{ui:prop.washerSize}}中选择螺钉规格，外径、内径和厚度即按 ISO 7089 设置。在{{ui:inspector.threadNutShape}}中还可选{{ui:thread.nutSquare}}、{{ui:thread.nutFlange}}（六角下带圆盘）、{{ui:thread.nutWing}}或用手拧的{{ui:thread.nutKnob}}；蝶翼平放，所以蝶形螺母无需支撑即可打印。调整握持部分时螺纹保持不变：蝶形螺母有{{ui:prop.headSpan}}和{{ui:prop.wingWidth}}，星形旋钮螺母有{{ui:prop.knobDiameter}}、{{ui:prop.knobLobes}}（3 到 12）和{{ui:prop.knobNotch}}；蝶形头和星形头螺丝同样可以设置宽度、角数和缺口。
 - **{{ui:thread.bore}}：** 螺纹孔。它属于孔。把它拖进零件，将两者分组，零件就有内螺纹。 要做拧螺栓的孔，请始终使用{{ui:thread.bore}}：{{ui:thread.rod}}或{{ui:thread.screw}}作为孔时是螺栓的完整尺寸，没有间隙，会太紧。如果仍把它设为孔，layerling 会提示你，点击{{ui:inspector.threadMakeTappedHole}}即可改为{{ui:thread.bore}}。
 
 ![一个带圆柱头的螺钉。右侧：类型和头部形状，往下是规格、螺距和牙型。](shot:thread-screw)
@@ -164,7 +164,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 - **{{ui:gridfinity.baseplate}}：** 收纳盒所站的底板，高 5 mm，每个网格单元有一个插槽。它是没有底面的开放框架；开启 {{ui:prop.gridfinityMagnets}} 或 {{ui:prop.gridfinitySwallowtail}} 后，它立在底面上（见下文）。
 - **{{ui:gridfinity.tray}}：** 任意尺寸的平底托盘，用于桌游收纳和不需要网格的零件。{{ui:prop.length}}、{{ui:prop.width}} 和 {{ui:prop.height}} 可以自由设置（mm）：长宽 10 到 252 mm，高 3 到 140 mm。它没有底脚、堆叠卡边和磁铁孔，因此不能放进底板，也不能堆叠；它的四角与收纳盒一样，按 3.75 mm 半径倒圆。下文关于收纳盒内部的内容同样适用于托盘：底面厚 1.2 mm，可以设置；隔板和标签台一直延伸到顶部；它们和取物口在任何留有空间的高度都可以使用；隔间数量以每个至少 6 mm 宽为限，每边最多 24 个，总共最多 40 个。收纳盒改为托盘时保持尺寸，底板改为托盘时高 20 mm，托盘改回收纳盒或底板时取整到整网格单元；在 {{ui:workspace.title}} 的 {{ui:workspace.shapeDefaults}} 中把类型设为 {{ui:gridfinity.tray}} 时，新托盘起始为宽 80 mm、长 40 mm、高 20 mm。打开高度下方的 {{ui:prop.gridfinityTrayRim}} 后，托盘也能堆叠：它获得收纳盒的堆叠卡边（计入高度，此时高度至少 11.4 mm）和空心底脚，同尺寸的托盘或收纳盒能卡进它的卡边，它也能卡进对方的卡边；只有一个单元大小（41.5 × 41.5 mm）时才能放进底板。壁厚最多 1.4 mm，内侧沿底脚一直延伸到底面，因此在 1.2 mm 的底面上、壁厚 0.95 mm 时，内部每侧比底脚上方窄 2.15 mm。隔板和标签台像收纳盒一样止于卡边下方，并会出现 {{ui:prop.gridfinityLipChamfer}}；底脚的斜面代替取物口。底脚在敞开的一侧下方照常延续；四面都设为打开时无法打开 {{ui:prop.gridfinityTrayRim}}。
 
-收纳盒和底板的尺寸始终是整数网格单元（或下文半尺寸网格的 21 mm 单元），最大 6 × 6（252 mm，适合 256 mm 的打印床）；拖动手柄会吸附到最近的单元。打印床更大时，可以打开 {{ui:prop.gridfinityLargePlate}}，底板最多 12 × 12 个单元（504 mm）；在 {{ui:workspace.title}} 中选好打印机后，比打印床大的底板会被标出。关闭后，更大的底板会回到 6 个单元并保留留边；12 × 12 时，计算它的边或导出 STEP 大约需要半分钟。壁厚（0.95 mm）、底面（1.2 mm）和磁铁孔深度（2.4 mm）不在规范中；孔深固定，壁厚可以设置，底面可以抬高（见下文）。规范中的 M3 螺钉孔不会做出。卡边顶部是尖的，与规范画法一致；如果你的打印机打出来有毛边，用边缘工具倒圆或倒角。收纳盒、底板和托盘是精确实体，所以圆角、倒角和 STEP 导出都能用。要给收纳盒分格，把薄长方体作为隔墙分组进去：让它们立在底面上，即高 5.95 mm 处（或抬高的底面上），对于带卡边的收纳盒，顶部至少保持在每个高度单元 7 mm 下方 0.5 mm 处，从收纳盒底面量起（3 单元为 20.5 mm），因为下一个收纳盒的支脚会向下伸入收纳盒 0.35 mm。打印收纳盒和底板时无需支撑，按它们在打印床上的姿态直立打印。
+收纳盒和底板的尺寸始终是整数网格单元（或下文半尺寸网格的 21 mm 单元），最大 6 × 6（252 mm，适合 256 mm 的打印床）；拖动手柄会吸附到最近的单元。打印床更大时，可以打开 {{ui:prop.gridfinityLargePlate}}，底板最多 12 × 12 个单元（504 mm）；在 {{ui:workspace.title}} 中选好打印机后，比打印床大的底板会被标出。关闭后，更大的底板会回到 6 个单元并保留留边；12 × 12 时，计算它的边或导出 STEP 大约需要半分钟。壁厚（0.95 mm）、底面（1.2 mm）和磁铁孔深度（2.4 mm）不在规范中；孔深固定，壁厚可以设置，底面可以抬高（见下文）。本节中的尺寸均以 0.95 mm 壁厚为准。规范中的 M3 螺钉孔不会做出。卡边顶部是尖的，与规范画法一致；如果你的打印机打出来有毛边，可用 {{ui:prop.gridfinityLipChamfer}} 倒角（最大 1 mm，即内置的同尺寸边缘倒角），或用边缘工具倒圆。叠在上面的收纳盒靠在卡边斜面上一直到顶部，因此倒角会削去顶部一部分：0.25 mm 时约十分之一，1 mm 时超过三分之一。收纳盒、底板和托盘是精确实体，所以圆角、倒角和 STEP 导出都能用。要给收纳盒分格，把薄长方体作为隔墙分组进去：让它们立在底面上，即高 5.95 mm 处（托盘中为 1.2 mm，或立在抬高的底面上），对于带卡边的收纳盒，顶部至少保持在每个高度单元 7 mm 下方 0.5 mm 处，从收纳盒底面量起（3 单元为 20.5 mm），因为下一个收纳盒的支脚会向下伸入收纳盒 0.35 mm。打印收纳盒和底板时无需支撑，按它们在打印床上的姿态直立打印，带平底悬挑的收纳盒除外（见下文）。
 
 在 {{ui:workspace.title}} 中选了打印机后，收纳盒和托盘可以更大，最大到打印平台的范围：在 320 × 330 mm 的平台上，收纳盒最多 7 个单元（293.5 mm），托盘最多 330 mm。未选打印机时仍为 6 个单元和 252 mm。底板保持 6 个单元（开启 {{ui:prop.gridfinityLargePlate}} 时为 12 个）。
 
@@ -311,21 +311,21 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 更简单的做法是使用底座属性中的 {{ui:prop.tClipSeatHole}}：把 {{ui:prop.tClipSeatWall}} 设为零件在该处的厚度，将底座背面与零件背面齐平放好，再把两者编组一次。底座会自行在零件上切出圆孔，无需事先开孔。
 
-## VESA plate
+## VESA 板
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+{{ui:shape.vesaPlate}}（形状库中位于 {{ui:library.section.systems}} 下）是一块带四个孔的平板，对应显示器背面常见的 VESA MIS-D（FDMI）安装孔距：75 × 75 mm 或 100 × 100 mm（中心到中心），适用于 M4 螺丝。新建板默认采用 75 mm 孔距；在设置中通过 {{ui:vesaPlate.pattern}} 切换为 100 时，板会按差值放大或缩小，使孔周围的边距保持不变。板平放着，与打印时的摆放方式一致。
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- {{ui:prop.width}} 和 {{ui:prop.length}} 是板的尺寸，{{ui:vesaPlate.thickness}} 是厚度（初始为 5 mm）。新建板在外侧孔之外留出 10 mm：75 对应 95 × 95 mm，100 对应 120 × 120 mm。
+- {{ui:vesaPlate.hole}} 初始为 4.5 mm，给 M4 螺丝留出打印余量。M3 可试 3.4 mm，M5 可试 5.5 mm；不同打印机略有差异，打印大件前先打一块板试一下螺丝。
+- {{ui:vesaPlate.corner}} 为四个角倒圆，但不会大到让孔周围剩余不到 2 mm 的板料。
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+无论板有多大，四个孔始终按精确孔距居中分布。如果板小于孔距加上孔径再加各方向 4 mm，板会保持实心不开孔，{{ui:vesaPlate.hole}} 下方的一行会提示所需最小尺寸。在板上画出要承载的结构并与之组合，或复制一块板做成两种支架之间的转接板。
 
 ## 铰链
 
 {{ui:shape.hinge}} 一次打印成型，之后可以活动（打印即组装）：两片叶片平摊在平台上，中间沿一根轴交替排列铰链节。销属于后片，并带间隙穿过前片的铰链节。你设置 {{ui:prop.hingeLength}}、{{ui:prop.hingeOpenWidth}} 和 {{ui:prop.hingeKnuckleDiameter}}，还有 {{ui:prop.hingeKnuckles}} 的数量（奇数，这样销两端都被固定）、{{ui:prop.hingePinDiameter}} 和 {{ui:prop.hingeLeafThickness}}。
 
-{{ui:prop.hingeClearance}} 是活动部件之间的间隙：销周围、铰链节之间以及叶片前方。0.4 mm 时，调校良好的打印机通常轻轻一扭就能松开；如果部件粘在一起，就加大；如果晃得太厉害，就减小。按平台上的姿态平放打印铰链，不要支撑（下文的抬高叶片则需要在下方加支撑）。如果你更想用自己的销，例如一段耗材或铁丝，在小铰链上它比打印的销更光滑，就开启 {{ui:prop.hingePinless}}：打印的销被略去，孔径等于销直径加间隙，贯穿每个铰链节，包括两端。用 {{ui:prop.hingeAngle}} 你让第二片绕销折起，把铰链摆成设计中的姿态：0° 平躺如打印时，180° 为闭合，低于 0° 时则越过平躺继续向下折，最多到 -180°。角度不会在两片相碰处停下；用 {{ui:editor.tool.clearance}} 并开启 {{ui:clearance.splitParts}} 可以看出它们是否接触。铰链节保持原位，铰链仍是一体；在就地打印前记得设回 0°。你可以给叶片加孔，或把它们分组进更大的零件，例如盖子。
+{{ui:prop.hingeClearance}} 是活动部件之间的间隙：销周围、铰链节之间以及叶片前方。0.4 mm 时，调校良好的打印机通常轻轻一扭就能松开；如果部件粘在一起，就加大；如果晃得太厉害，就减小。按平台上的姿态平放打印铰链，不要支撑（下文的抬高叶片则需要在下方加支撑）。如果你更想用自己的销，例如一段耗材或铁丝，在小铰链上它比打印的销更光滑，就在 {{ui:prop.hingeStyle}} 中选择 {{ui:prop.hingePinless}}：打印的销被略去，孔径等于销直径加间隙，贯穿每个铰链节，包括两端。用 {{ui:prop.hingeAngle}} 你让第二片绕销折起，把铰链摆成设计中的姿态：0° 平躺如打印时，180° 为闭合，低于 0° 时则越过平躺继续向下折，最多到 -180°。角度不会在两片相碰处停下；用 {{ui:editor.tool.clearance}} 并开启 {{ui:clearance.splitParts}} 可以看出它们是否接触。铰链节保持原位，铰链仍是一体；在就地打印前记得设回 0°。你可以给叶片加孔，或把它们分组进更大的零件，例如盖子。
 
 铰链也可以做成{{ui:hinge.styleCone}}（在{{ui:prop.hingeStyle}}下）：每隔一个关节的两端是圆锥，嵌入相邻关节的锥形凹坑。没有销，也没有可能下垂的长悬空桥，所以可以平放打印；圆锥为 45°。和其他样式一样，它是精确实体，因此倒角和圆角对它有效，STEP 导出包含它真正的圆锥；关节对圆锥来说太短时，会做得更少。除了关节数量，也可以指定{{ui:prop.hingeKnuckleWidth}}：关节不会比它更宽，数量由长度决定；输入关节数量会取消宽度。
 
@@ -341,7 +341,7 @@ The holes always sit on the exact pattern about the middle of the plate, however
 
 在 {{ui:prop.hingeLeafStyle}} 下，{{ui:hinge.leafFingers}} 让每个铰节有自己的指片，宽度与铰节相同，而不是每侧一片整板；两侧的指片像两把梳子一样交错。由于没有指片位于另一侧铰节的下方，铰链可以完全翻转，使用 {{ui:hinge.styleCone}} 样式且指片与铰节一样厚（{{ui:prop.hingeLeafThickness}} 达到 {{ui:prop.hingeKnuckleDiameter}}）时，它能平平地合上，一侧的指片夹在另一侧的指片之间。没有板把一侧的指片连起来：用打印销轴时它们挂在销轴上，用锥体或在装上你自己的销轴之前，它们是松散的零件。把每一侧连接到你的模型上，例如一把梳子连到盒子，另一把连到盒盖，或与模型分组。这时 {{ui:prop.hingeCornerRadius}} 会把指尖倒圆；指片不带螺钉孔。
 
-{{ui:hinge.leafRaised}} 把前片抬高，使铰链合上时它平贴在后片上，中间留出 {{ui:prop.hingeClearance}}：它抬高的量为 {{ui:prop.hingeKnuckleDiameter}} 减去两倍 {{ui:prop.hingeLeafThickness}} 再减去间隙，并且起点离轴稍远一些，以保持与其他铰节之间的间隙。这样的铰链在两片相碰之前能打开到远远越过平躺的位置：铰节 6 mm、叶片 1.1 mm 时，低于 0° 约 125°，也就是从闭合算起约 305°，而普通铰链在 84° 左右就会停住。抬高的叶片是悬空打印的，所以要从平台开始给它加支撑。螺钉孔、沉头和螺母槽随它一起移动，合上时仍朝向另一片。使用 {{ui:hinge.styleCone}} 样式时，两片叶片及其间的间隙必须容纳在铰节直径之内，因此较厚的叶片会被调薄。
+{{ui:hinge.leafRaised}} 把前片抬高，使铰链合上时它平贴在后片上，中间留出 {{ui:prop.hingeClearance}}：它抬高的量为 {{ui:prop.hingeKnuckleDiameter}} 减去两倍 {{ui:prop.hingeLeafThickness}} 再减去间隙，并且起点离轴稍远一些，以保持与其他铰节之间的间隙。这样的铰链在两片相碰之前能打开到远远越过平躺的位置：铰节 6 mm、叶片 1.1 mm 时，低于 0° 约 125°，也就是从闭合算起约 305°，而普通铰链在低于 0° 约 84° 处就会停住。抬高的叶片是悬空打印的，所以要从平台开始给它加支撑。螺钉孔、沉头和螺母槽随它一起移动，合上时仍朝向另一片。使用 {{ui:hinge.styleCone}} 样式时，两片叶片及其间的间隙必须容纳在铰节直径之内，因此较厚的叶片会被调薄。
 
 ## 折叠提手
 

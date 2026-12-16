@@ -3,6 +3,7 @@
 import { OcctKernel, type OcctModuleFactory, type ShapeHandle } from "occt-wasm";
 import { CAD_MODIFIER_RUNTIME_BASE } from "@/lib/cadModifierRuntime";
 import { announceKernel } from "@/lib/cadKernelGate";
+import { assertCadKernelRunnable } from "@/lib/wasmSupport";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { sketchCadDeflection, sketchRevolveCadDeflection } from "@/lib/sketchCadDeflection";
 import { cadSketchRegions } from "@/lib/sketchCadProfile";
@@ -23,6 +24,8 @@ const LARGE_SKETCH_EDGES = 1500;
 let kernelPromise: Promise<OcctKernel> | null = null;
 
 function kernel() {
+  // Without WebAssembly SIMD the kernel cannot even compile; say so instead of failing inside it (#350).
+  assertCadKernelRunnable();
   const moduleUrl = `${CAD_MODIFIER_RUNTIME_BASE}/occt-wasm.js`;
   // Drop a rejected attempt so a transient failure (e.g. a network blip
   // fetching the 22 MB wasm) can be retried on the next call instead of

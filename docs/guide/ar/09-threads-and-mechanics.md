@@ -311,15 +311,15 @@ summary: براغي وصواميل وثقوب ملولبة تتطابق معًا
 
 الأسهل هو {{ui:prop.tClipSeatHole}} في خصائص المقعد: اضبط {{ui:prop.tClipSeatWall}} على سُمك القطعة في ذلك الموضع، وضع المقعد وظهره مستوٍ مع ظهر القطعة، ثم جمّع الاثنين مرة واحدة. يقطع المقعد عندها ثقبه الدائري عبر القطعة بنفسه، ولا حاجة لعمل ثقب مسبقًا.
 
-## VESA plate
+## لوحة VESA
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+تُعدّ {{ui:shape.vesaPlate}} (في مكتبة الأشكال، ضمن {{ui:library.section.systems}}) لوحةً مسطّحةً تحتوي على الثقوب الأربعة لنمط التثبيت VESA MIS-D (FDMI) الموجود خلف الشاشات: 75 × 75 mm أو 100 × 100 mm، مقاسةً من المركز إلى المركز، لبراغي M4. تبدأ اللوحة الجديدة بنمط 75 mm؛ ويبدّل {{ui:vesaPlate.pattern}} في الإعدادات إلى 100، فتكبر اللوحة أو تصغر بمقدار الفرق ليبقى الهامش حول الثقوب كما هو. وتستلقي اللوحة مسطّحةً كما تُطبع.
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- يحدّد {{ui:prop.width}} و{{ui:prop.length}} مقاس اللوحة، و{{ui:vesaPlate.thickness}} سماكتها (5 mm في البداية). وتمتد اللوحة الجديدة 10 mm بعد الثقوب الخارجية: 95 × 95 mm لنمط 75، و120 × 120 mm لنمط 100.
+- يبدأ {{ui:vesaPlate.hole}} عند 4.5 mm، وهو يناسب برغي M4 مع هامش بسيط للطباعة. لبرغي M3 جرّب 3.4 mm، ولبرغي M5 جرّب 5.5 mm؛ تختلف الطابعات عن بعضها، لذا اطبع لوحةً واحدةً وتحقّق من البراغي قبل طباعة القطعة الكبيرة.
+- يدوّر {{ui:vesaPlate.corner}} الزوايا الأربع، لكن ليس إلى حدّ يترك لأي ثقب أقل من 2 mm من اللوحة.
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+تقع الثقوب دائمًا في النمط الدقيق حول منتصف اللوحة، مهما كان حجمها. وإذا كانت اللوحة أصغر من النمط مضافًا إليه قطر الثقب و4 mm في كل اتجاه، تبقى مغلقةً، ويوضح السطر أسفل {{ui:vesaPlate.hole}} الحجم المطلوب. ارسم على اللوحة ما يجب أن تحمله وجمّع الاثنين معًا، أو انسخ اللوحة لصنع محوّل بين حاملين.
 
 ## المفصلة
 

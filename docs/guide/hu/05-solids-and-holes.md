@@ -36,6 +36,10 @@ Nagy hálóknál, például egy több százezer háromszögből álló importál
 
 Egy csoportot úgy kezelhetsz, mint egy alakzatot: mozgathatod, forgathatod, színezheted, újra csoportosíthatod. A {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) feloldja, és visszakapod az egyes részeket. Ha a csoportban további csoportok vannak, a {{ui:contextMenu.ungroupAll}} a jobb gombos menüben vagy a parancskeresőben ([[Ctrl]]+[[K]]) egy lépésben mindet felbontja; a kötegek és a zárolt csoportok egyben maradnak.
 
+### Lekerekített talp, amely az alakzaton marad
+
+Ha egy csap egy lapon áll, az élszerszám csoportosítás után lekerekítheti a köztük lévő élt, de ez a lekerekítés a csoporté, és eltűnik, ha bontod a csoportot. Adj inkább magának a csapnak {{ui:prop.flareBottom}} értéket: a talpa ekkor homorú ívben fut ki abba a felületbe, amelyen áll, és a csapon marad csoportosításkor, bontáskor, másoláskor és átméretezéskor. A {{ui:prop.flareTop}} ugyanezt teszi felül; egy olyan furatnál, amelynek teteje egy síkban van egy felülettel, lekerekíti a furat peremét. A {{ui:prop.flareStyle}} beállítással mindkettő 45°-os élletörés lesz. A doboz, a henger, az ellipszis, a sokszög, a kapszula és a lapos tetejű és aljú lekerekített doboz kaphatja meg. Az alakzat mérete a teste mérete marad; a lekerekítés azon kívülre nyúlik.
+
 ### Csoport lyukká tétele
 
 Egy egész csoport is lehet tömör vagy lyuk. Egy egyszerű szabály érvényes:
@@ -59,10 +63,10 @@ Egy lap, amelyben minden saroktól 5 mm-re van egy lyuk és középen egy horony
 Néha a részeknek csak együtt kell maradniuk anélkül, hogy eggyé válnának – mondjuk egy fehér logónak egy fekete lapon, többszínű nyomtatáshoz. Erre való a {{ui:editor.tool.bundle}} ([[Ctrl]]+[[B]]), mint a Tinkercadben. Egy köteg úgy mozog, fordul és méreteződik, mint egy alakzat, de semmi sem egyesül:
 
 - Minden rész megtartja a színét, és tömör test vagy lyuk marad. A köteg beállításaiban ugyanazok a kártyák vannak, mint egy csoportnál: {{ui:inspector.solid}} és {{ui:inspector.hole}} az egész kötegre (a részek színe megmarad), {{ui:inspector.transparent}} ([[T]]) és {{ui:inspector.multicolor}} ([[Shift]]+[[M]]); kikapcsolt többszínűséggel a köteg egy színben jelenik meg és exportálódik. A(z) {{ui:inspector.separateParts}} szétszedi a köteget, ahogy a [[Ctrl]]+[[Shift]]+[[G]] is.
-- A lyukak nem vágnak semmit.
+- A lyukak nem vágnak semmit. Ha a köteget más részekkel csoportosítod, a lyukai azokat a részeket vágják, de a köteg saját testeit továbbra sem, mint a Tinkercadben. Így például egy csap a mellette lévő lyukával újra és újra használható kötegként.
 - STL-, 3MF- vagy OBJ-exportban minden rész önálló test; 3MF-ben és OBJ-ben a színével együtt.
 
-A {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) újra szétszedi a köteget, az [[E]] pedig szerkesztésre nyitja meg, mint egy csoportot. Az élletörés, a lekerekítés és a kiüregelés nem működik kötegen, mert az nem egyetlen test: ehhez csoportosítsd, vagy dolgozz a részein egyenként. Ha a kötegben lévő lyuknak mégis vágnia kellene, csoportosítsd a köteget (Ctrl+G).
+A {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) újra szétszedi a köteget, az [[E]] pedig szerkesztésre nyitja meg, mint egy csoportot. Az élletörés, a lekerekítés és a kiüregelés nem működik kötegen, mert az nem egyetlen test: ehhez csoportosítsd, vagy dolgozz a részein egyenként. Ha a kötegben lévő lyuknak a köteg saját testeit is vágnia kellene, szedd szét a köteget, és csoportosítsd a részeit ([[Ctrl]]+[[G]]).
 
 ## Metszet
 
@@ -92,7 +96,7 @@ Ha egy test körvonalát egyenesen át akarod vágni egy másikon, először a l
 
 ## Csoport szerkesztése
 
-Ha egy furat túl kicsire sikerült, nem kell feloldanod a csoportot és újraépítened. Jelöld ki a csoportot, és kattints a beállításaiban a {{ui:group.edit}} gombra, az objektumlistában a mappa ikonra, vagy nyomd meg az [[E]] billentyűt. A csoportra dupla kattintás ugyanezt teszi, mint a Tinkercadben, kötegen is; ha ezt nem szeretnéd, kapcsold ki a beállításokban a {{ui:workspace.doubleClickOpensGroup}} kapcsolót. Egy rész csak akkor kezd mozogni, ha a mutatót néhány pixellel elhúztad, így egy remegős kattintás vagy dupla kattintás nem mozdítja el. A részek most külön fekszenek, és bármelyik eszközzel módosíthatod őket: nagyobbíthatsz egy lyukat, elmozdíthatsz egy testet, hozzáadhatsz egy lyukat.
+Ha egy furat túl kicsire sikerült, nem kell feloldanod a csoportot és újraépítened. Jelöld ki a csoportot, és kattints a beállításaiban a {{ui:group.edit}} gombra, az objektumlistában a mappa ikonra, vagy nyomd meg az [[E]] billentyűt. Az objektumlistában a nyilával is kinyithatod a csoportot, és rákattinthatsz az egyik részére: a csoport azzal a résszel kijelölve nyílik meg. A csoportra dupla kattintás ugyanezt teszi, mint a Tinkercadben, kötegen is; ha ezt nem szeretnéd, kapcsold ki a beállításokban a {{ui:workspace.doubleClickOpensGroup}} kapcsolót. Egy rész csak akkor kezd mozogni, ha a mutatót néhány pixellel elhúztad, így egy remegős kattintás vagy dupla kattintás nem mozdítja el. A részek most külön fekszenek, és bármelyik eszközzel módosíthatod őket: nagyobbíthatsz egy lyukat, elmozdíthatsz egy testet, hozzáadhatsz egy lyukat.
 
 ![A szerkesztés alatt álló csoport: alul a sávon a Mégse és a Kész, az objektumlista pedig a részeket mutatja.](shot:open-group)
 
@@ -108,7 +112,7 @@ Egy megjegyzés: az **egész** csoportra tett lekerekítések és élletörések
 
 A {{ui:editor.section.splitShape}} területen lévő {{ui:editor.tool.split}} egy síkkal kettévágja a kijelölést – mondjuk egy alkatrészt, amely túl nagy a tárgyasztalhoz, vagy amelynek a belsejét látni szeretnéd. Jelölj ki egy vagy több tömör testet vagy lyukat, és kattints rá. Egy áttetsző sík pontosan mutatja, hová kerül a vágás; semmi sem változik, amíg nem alkalmazod.
 
-- {{ui:split.orientation}}: az **X** függőleges vágást ad bal és jobb között, az **Y** elöl és hátul között, a **Z** vízszintes vágást felül és alul között. A tengelyek ugyanúgy vannak elnevezve, mint a Helyzet kártyán, a Z felfelé mutat; a sík a Z-n indul.
+- {{ui:split.orientation}}: az **X** függőleges vágást ad bal és jobb között, az **Y** elöl és hátul között, a **Z** vízszintes vágást felül és alul között. A tengelyek ugyanúgy vannak elnevezve, mint a Helyzet kártyán, a Z felfelé mutat. A sík a munkasíkkal párhuzamosan indul, tehát az alaplapon a Z-vel.
 - {{ui:split.workplane}}: a {{ui:split.workplaneParallel}} a munkasíkkal párhuzamosan fekteti a síkot, a {{ui:split.workplaneAcrossX}} és a {{ui:split.workplaneAcrossY}} merőlegesen állítja rá, keresztben az X vagy Y irányára. Ha a munkasík origója átmegy a kijelölésen, a sík rajta halad át, különben a közepén. A sor csak akkor jelenik meg, ha elmozdítottad vagy elforgattad a munkasíkot: az alaplapon csak ugyanazt tenné, mint az X, Y és Z. Így a [[W]] billentyűvel egy ferde lapra teszed a munkasíkot, és pontosan ott vágsz, a forgatócsúszkák állítása nélkül.
 - {{ui:split.position}}: ahol a sík átmegy, csúszkával vagy begépelve. Középen indul. A síkon lévő nyílhegyet is húzhatod; a sík a nyíl mentén 0,1 mm-es lépésekben mozog.
 - {{ui:split.seeThrough}}: A vágandó részek átlátszó megjelenítése, csak a nézetben: a projekt nem változik. [[T]] billentyű.

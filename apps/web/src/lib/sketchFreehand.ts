@@ -1,4 +1,5 @@
 import { fittedCurves, runsStraight, type Cubic, type TracePoint } from "@/lib/pictureTrace";
+import { isConstructionSegment } from "@/lib/sketchConstruction";
 import { orderedPaths } from "@/lib/sketchPaths";
 import { joinOpenEnds } from "@/lib/sketchPointJoin";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
@@ -309,14 +310,20 @@ function movedTo(point: SketchPoint, to: { x: number; z: number }): SketchPoint 
   return moved;
 }
 
-/** The open ends of a sketch: points with one side, not locked. */
-function openEnds(profile: SketchProfile): SketchPoint[] {
+/** The open ends of a sketch: points with one side of the same kind (outline or construction), not locked. */
+function openEnds(profile: SketchProfile, construction: boolean): SketchPoint[] {
+  const solidEnds = new Set<string>();
   const used = new Map<string, number>();
   profile.segments.forEach((segment) => {
+    if (!isConstructionSegment(segment)) {
+      solidEnds.add(segment.startId);
+      solidEnds.add(segment.endId);
+    }
+    if (isConstructionSegment(segment) !== construction) return;
     used.set(segment.startId, (used.get(segment.startId) ?? 0) + 1);
     used.set(segment.endId, (used.get(segment.endId) ?? 0) + 1);
   });
-  return profile.points.filter((point) => !point.locked && used.get(point.id) === 1);
+  return profile.points.filter((point) => !point.locked && used.get(point.id) === 1 && !(construction && solidEnds.has(point.id)));
 }
 
 /**
@@ -330,7 +337,7 @@ function openEnds(profile: SketchProfile): SketchPoint[] {
 export function addFreehandStroke(profile: SketchProfile, stroke: FreehandStroke, reach: number): { profile: SketchProfile; joined: number; closed: boolean; points: number } {
   const appended = (piece: FreehandStroke): SketchProfile => ({ ...profile, points: [...profile.points, ...piece.points], segments: [...profile.segments, ...piece.segments] });
   if (stroke.closed) return { profile: appended(stroke), joined: 0, closed: true, points: stroke.points.length };
-  const ends = openEnds(profile);
+  const ends = openEnds(profile, Boolean(stroke.segments[0]?.construction));
   const nearest = (point: SketchPoint, except: string | null) => {
     let best: SketchPoint | null = null;
     let bestDistance = reach;

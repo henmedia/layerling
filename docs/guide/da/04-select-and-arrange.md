@@ -206,7 +206,7 @@ Hullet er en almindelig hulform grupperet med formen, ligesom hullerne i hulmøn
 
 Figurmalere sætter små runde magneter i samlingerne på en figur i flere dele i stedet for at lime den: så kan den skilles ad til maling og forsendelse; æsker og låg holder på samme måde. Værktøjet {{ui:magnetPocket.title}} skærer lommen: lige så dyb som magneten plus 0,2 mm, så den sidder lige under fladen, og under den en smallere limbrønd, så limen har plads, og magneten hviler på en kant og ikke glider ind i et hult print. Lomme og brønd er en omvendt høj hat. Vælg præcis ét legeme, åbn formbiblioteket og klik på {{ui:magnetPocket.title}} under {{ui:library.section.holes}}, eller find det med [[Ctrl]]+[[K]].
 
-1. Vælg {{ui:magnetPocket.size}}, fra 2 × 1 til 12 × 3 mm, eller skriv magnetens diameter og højde. {{ui:magnetPocket.gap}} starter på 0,1 mm; {{ui:magnetPocket.well}} er slået til.
+1. Vælg {{ui:magnetPocket.size}}, fra 2 × 1 til 12 × 3 mm, eller skriv magnetens diameter og højde. {{ui:magnetPocket.gap}} er pladsen rundt om magneten på hver side, 0,1 mm fra start. {{ui:magnetPocket.well}} er slået til fra start. Vinduet viser lommens mål.
 2. Klik på stedet, en plan flade eller ydervæggen på en cylinder eller et rør, som ved gevindindsatsen. En ring viser lommen: grøn, hvor delen har 1 mm væg ved siden af og dybden bagved, rød, hvor ikke, med grunden. Træk den, skriv dens placering eller flyt den til midten af fladen.
 3. {{ui:magnetPocket.both}} (slået til fra start) leder efter den del, der ligger op ad fladen dér, højst 1 mm væk: den anden halvdel af samlingen, placeret som den passer. Den får samme lomme lige overfor, så magneterne mødes; en anden ring viser den, og en linje siger, hvorfor en del ingen får. For at nå en flade, som den anden del dækker, så skjul den del: den får stadig sin lomme. Den forbliver skjult, indtil du viser den igen.
 4. Først {{ui:magnetPocket.apply}} skærer lommerne. {{ui:threadInsert.repick}} vælger et andet sted. Bagefter bliver værktøjet åbent på delen til den næste lomme, i denne eller en anden størrelse, så alle en dels magneter kommer i på én gang; hver lomme er sit eget trin at fortryde. {{ui:threadInsert.done}} eller [[Esc]] lukker det. Er intet valgt, venter værktøjet på, at du klikker på delen.
@@ -254,10 +254,9 @@ For at holde ét sted på en del præcis som det er - en flaskes hals og gevind,
 
 Zoner virker også, når du strækker og deformerer. En strækning i {{ui:split.modeStretch}}, hvis plan går gennem en zone, laves lige ved siden af zonen, på den nærmeste side, så delen i zonen kun flyttes; statuslinjen siger det. Ved {{ui:inspector.taper}} og {{ui:inspector.twist}} indstiller du tilspidsning, vridning eller hældning som sædvanlig og trykker derefter på {{ui:inspector.deformKeepingZones}} i samme kort: det, der ligger i en zone, beholder størrelse og form og flyttes og drejes kun med legemet, og et smalt bånd rundt om zonen går blødt over i den deformerede rest. Zonerne tæller, hvor legemet ville være uden tilspidsning og vridning. Legemet bliver et mesh.
 
-Kun {{ui:scalePercent.apply}} ændrer designet, og ét skridt tilbage fortryder det. Med en låst del i markeringen åbner det ikke.
+Procentfeltet har fokus, når vinduet åbner, så fra tastaturet er det [[Ctrl]]+[[K]], procenten, [[Enter]]; [[Esc]] lukker vinduet. Kun {{ui:scalePercent.apply}} (eller [[Enter]] i feltet) ændrer designet, og ét skridt tilbage fortryder det. Med en låst del i markeringen åbner det ikke.
 
 Skal kun ét mål ændres, bredden eller længden, og midten blive hvor den er, så klik på tallet ved siden af formen, tast for eksempel "20/2" og afslut med [[Alt]]+[[Enter]]. Med [[Enter]] alene vokser eller krymper formen fra den modsatte kant. Mere om det under "Arbejde med håndtagene" i [Former](chapter:shapes).
-Procentfeltet har fokus, når vinduet åbner, så fra tastaturet er det [[Ctrl]]+[[K]], procenten, [[Enter]]; [[Esc]] lukker vinduet.
 
 ## Fortryd
 

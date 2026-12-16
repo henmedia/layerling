@@ -18,7 +18,7 @@ layerling 可以像一般程式一樣安裝。安裝後它會有自己的圖示�
 
 起始頁上的提示可以用 {{ui:installHint.dismiss}} 關閉。在 Chrome 或 Edge 中第二次啟動已安裝的應用程式時，會把已開啟的視窗帶到最前面，而不是再開一個。
 
-在電腦上，Chrome 或 Edge 中安裝的 layerling 也會註冊為 `.lyl` 檔案的程式：在檔案管理員中雙擊設計，就會在 layerling 中開啟，而 [[Ctrl]]+[[S]] 會存回該檔案。在 Android 上這行不通，那裡的瀏覽器不為已安裝的網頁應用程式提供檔案關聯；請在起始頁用 {{ui:dashboard.importGeometry}} 開啟設計。
+在電腦上，Chrome 或 Edge 中安裝的 layerling 也會註冊為 `.lyl` 檔案的程式：在檔案管理員中雙擊設計，就會在 layerling 中開啟，而 [[Ctrl]]+[[S]] 會存回該檔案。對 `.stl` 和 `.3mf` 檔案也是如此，它們會像起始頁的 {{ui:dashboard.importGeometry}} 一樣作為新設計開啟。要將 layerling 設為它們的預設程式，請在「開啟檔案」中選擇它並讓系統一律使用。在 Android 上這行不通，那裡的瀏覽器不為已安裝的網頁應用程式提供檔案關聯；請在起始頁用 {{ui:dashboard.importGeometry}} 開啟設計。
 
 ## 更新
 

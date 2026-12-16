@@ -38,6 +38,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 import type { HeightColourPlan } from "@/lib/threemfImport";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { pointInDrillPoint, shapeDrillPointAngle } from "@/lib/drillPoint";
+import { shapeFlare, shapeFlareReachAt } from "@/lib/shapeFlare";
 import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
@@ -297,8 +298,10 @@ function pointInsideHoleShape(point: Vec3, shape: WorkplaneShape, strictInterior
   local.z *= mirrorSign(shape.mirrorZ);
   const localY = local.y + centerY;
   if (shapeBoxFrame(shape) || shapeCylinderSlice(shape) !== undefined) return pointInsidePartialHole(shape, local, localY, strictInterior);
-  const halfWidth = shapeWidth(shape) / 2;
-  const halfDepth = shapeDepth(shape) / 2;
+  // A flare (shapeFlare.ts) widens the hole near its foot and top: as far out as it reaches at this height.
+  const flareReach = shapeFlareReachAt(shape, localY);
+  const halfWidth = shapeWidth(shape) / 2 + flareReach;
+  const halfDepth = shapeDepth(shape) / 2 + flareReach;
   if (strictInterior) {
     const yInset = Math.min(CUTTER_RESIDUAL_INSET, shape.height * 0.25);
     const xInset = Math.min(CUTTER_RESIDUAL_INSET, halfWidth * 0.25);
@@ -402,7 +405,8 @@ function isAxisAlignedBoxCutter(shape: WorkplaneShape) {
   // treat it as one dropped the deformation when grouping (Eichhornkobel,
   // forum, 27.09.2026).
   // A box hole with corner relief (Discussion #2296) is no cuboid either, nor is a box with a rounded radius.
-  return shape.kind === "box" && straightX && straightY && straightZ && !shapeHasShapeDeform(shape) && shapeCornerReliefDiameter(shape) === 0 && !isRoundedLegacyBox(shape) && !shapeBoxFrame(shape);
+  // Nor is a flared box (shapeFlare.ts).
+  return shape.kind === "box" && straightX && straightY && straightZ && !shapeHasShapeDeform(shape) && shapeCornerReliefDiameter(shape) === 0 && !isRoundedLegacyBox(shape) && !shapeBoxFrame(shape) && !shapeFlare(shape);
 }
 
 function cuboidsToMesh(name: string, cuboids: Cuboid[], centerX: number, centerZ: number, baseY = 0): MeshData {
@@ -833,8 +837,8 @@ function transformedPrimitiveManifold(primitive: ManifoldSolid, matrix: THREE.Ma
 
 function primitiveManifoldForShape(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[]) {
   // Taper, twist and lean are not part of the analytic primitives; the mesh
-  // carries them.
-  if (shapeHasShapeDeform(shape)) {
+  // carries them. So does a flare at the foot or top (shapeFlare.ts).
+  if (shapeHasShapeDeform(shape) || shapeFlare(shape)) {
     return null;
   }
   const width = shapeWidth(shape);
@@ -4230,8 +4234,8 @@ function importedBooleanMeshShape(selection: WorkplaneShape[], groupChildren?: W
 }
 
 function boxedBooleanMeshShape(selection: WorkplaneShape[], groupChildren?: WorkplaneShape[]): WorkplaneShape | null {
-  // An open box frame is no cuboid: it takes the general cut.
-  if (selection.some((shape) => shapeBoxFrame(shape))) {
+  // An open box frame is no cuboid: it takes the general cut. Nor is a box with a flare (shapeFlare.ts).
+  if (selection.some((shape) => shapeBoxFrame(shape) || shapeFlare(shape))) {
     return null;
   }
   const solids = selection.filter((shape) => !shape.hole && shape.kind === "box" && !shape.locked);

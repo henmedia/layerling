@@ -311,17 +311,17 @@ summary: ברגים, אומים וחורים מוברגים שמתאימים ז�
 
 פשוט יותר עם {{ui:prop.tClipSeatHole}} במאפייני המושב: הגדר את {{ui:prop.tClipSeatWall}} לעובי החלק באותו מקום, הנח את המושב כשגבו בקו אחד עם גב החלק, וקבץ את שניהם פעם אחת. המושב חותך אז בעצמו את החור העגול שלו דרך החלק, ואין צורך ליצור חור קודם.
 
-## VESA plate
+## לוח VESA
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+ה-{{ui:shape.vesaPlate}} (בספריית הצורות, תחת {{ui:library.section.systems}}) הוא לוח שטוח עם ארבעת החורים של תקן התלייה VESA MIS-D (FDMI) שבגב מסכים וצגים: 75 × 75 mm או 100 × 100 mm, ממרכז למרכז, לברגי M4. לוח חדש מתחיל בדוגמת 75 mm; {{ui:vesaPlate.pattern}} בהגדרות מחליף ל-100, והלוח גדל או קטן בהפרש כך שהשוליים סביב החורים נשארים. הלוח שוכב שטוח כפי שהוא מודפס.
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- {{ui:prop.width}} ו-{{ui:prop.length}} קובעים את גודל הלוח, ו-{{ui:vesaPlate.thickness}} את העובי שלו (5 mm בהתחלה). לוח חדש משתרע 10 mm מעבר לחורים החיצוניים: 95 × 95 mm ל-75, ו-120 × 120 mm ל-100.
+- {{ui:vesaPlate.hole}} מתחיל ב-4.5 mm, לבורג M4 עם מעט מרווח להדפסה. ל-M3 נסו 3.4 mm, ול-M5 נסו 5.5 mm; מדפסות שונות זו מזו, אז הדפיסו קודם לוח אחד ובדקו את הברגים לפני שמדפיסים את החלק הגדול.
+- {{ui:vesaPlate.corner}} מעגל את ארבע הפינות, אף פעם לא כל כך הרבה שיישארו לחור פחות מ-2 mm של לוח.
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+החורים יושבים תמיד בדיוק לפי הדוגמה סביב אמצע הלוח, בכל גודל. לוח שקטן יותר מהדוגמה ועוד החור ו-4 mm לכל כיוון נשאר סגור, והשורה שמתחת ל-{{ui:vesaPlate.hole}} אומרת מה הגודל הנדרש. ציירו על הלוח את מה שהוא צריך לשאת וקבצו את השניים, או העתיקו את הלוח למתאם בין שני מתקנים.
 
-## Hinge
+## ציר
 
 ה-{{ui:shape.hinge}} מודפס בחתיכה אחת ונע אחר כך (print-in-place): שני כנפיים השוכבות פתוחות ושטוחות על המשטח, ביניהן חוליות מתחלפות על ציר אחד. הסיכה שייכת לכנף האחורית ועוברת עם מרווח דרך החוליות של הקדמית. קובעים את {{ui:prop.hingeLength}}, את {{ui:prop.hingeOpenWidth}} ואת {{ui:prop.hingeKnuckleDiameter}}, וכן את מספר {{ui:prop.hingeKnuckles}} (אי-זוגי, כדי שהסיכה תוחזק בשני הקצוות), את {{ui:prop.hingePinDiameter}} ואת {{ui:prop.hingeLeafThickness}}.
 
@@ -343,13 +343,13 @@ The holes always sit on the exact pattern about the middle of the plate, however
 
 כמו בציר המכסה, {{ui:prop.hingeTeardrop}} נותן לחורים חוד של 45° למעלה, כך שאינם שוקעים כשהציר מודפס שוכב. החוד פונה תמיד למעלה, גם כשהכנף הקדמית מקופלת ב-{{ui:prop.hingeAngle}}, ומשאיר מעליו לפחות 0.8 מ״מ של החוליה; עם פין עבה בחוליה קטנה הוא מתחיל מעט נמוך יותר. זה עובד בכל הסגנונות חוץ מ-{{ui:hinge.styleCone}}, שאין בו חור, ו-{{ui:hinge.styleSnap}}, שהתפסים שלו פתוחים למעלה. לחתיכת פילמנט כפין, בחרו {{ui:prop.hingePinless}}, קבעו את {{ui:prop.hingePinDiameter}} לפילמנט שלכם (1.75 מ״מ) והפעילו את {{ui:prop.hingePinTight}}: החורים בכנף האחורית גדולים אז מהפין רק בחצי מהמרווח לכל צד (לפחות 0.05 מ״מ), כך שהוא נתפס בהם ולא מחליק החוצה, והכנף הקדמית מסתובבת עליו עם המרווח המלא, לפי אותו כלל כמו בציר המכסה. אם הפילמנט לא נכנס, הגדילו את {{ui:prop.hingeClearance}}.
 
-## Folding handle
+## ידית מתקפלת
 
 ה-{{ui:shape.foldingHandle}} ב-{{ui:library.section.connections}} הוא ידית נשיאה שמתקפלת שטוחה, מודפסת במקום בבת אחת: מוט עם זרוע בכל קצה, וכל זרוע מסתיימת בעין עגולה שמסתובבת על סיכה שבולטת מאוזן שלידה. היא נוצרת מקופלת. אוזניים וסיכות עומדות על הפאה, והידית שוכבת {{ui:foldingHandle.play}} מעליה, הרווח שסלייסר משאיר בין חלק לבין התמיכות שלו: אחרי ההדפסה דוחפים אותה פעם אחת כלפי מעלה והיא משתחררת ומסתובבת. הכרטיס שלה קובע את {{ui:foldingHandle.span}} (המקום בין הזרועות), {{ui:foldingHandle.reach}} (מהסיכות עד הצד הרחוק של המוט), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} ו-{{ui:foldingHandle.pin}}; הסיכה נשארת דקה מספיק כדי להשאיר לעין טבעת של 1.2 mm. {{ui:foldingHandle.play}} הוא הרווח סביב כל סיכה, לצד כל עין ומתחת לידית המקופלת, 0.3 mm בהתחלה; אם מדדתם את המרווח של המדפסת שלכם, הידית מתחילה איתו.
 
 תחת {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} מציב את האוזניים על הפאה שהידית מונחת עליה: קבצו אותה עם הגוף והאוזניים מצטרפות אליו, בעוד הידית נשארת חופשית. {{ui:foldingHandle.mount.recessed}} מציב את הידית במגש משלה, רצפה ושפה סביב כיס שהידית המקופלת שוכבת בו, חלקה העליון ישר עם השפה ועם מקום לאצבעות לפני המוט. הכרטיס מראה את גודל המגש: שקעו אותו בדופן עבה באותה מידה, או חתכו פתח בגודל הזה עם חור קופסה והציבו בו את המגש. כל שינוי יוצר מחדש את הידית סביב הסיכות שלה, ולכן היא נשארת במקומה.
 
-## Flexi joints
+## מפרקים גמישים
 
 {{ui:editor.tool.flexi}} הופך גוף שטוח לדמות שנעה, כמו דג, נחש או דרקון, מודפסת בחתיכה אחת (print in place). אתם מציירים או בונים את הגוף בעצמכם, למשל מסקיצה או מ-SVG ששולפים. הכלי חותך אותו לרוחב האורך שלו לחוליות ומציב מפרק בכל חיתוך: חוליה אחת נושאת פרק זקוף שעבה באמצעו יותר מבקצותיו, והבאה עוטפת אותו עם מרווח. כך המפרק מחזיק בלי להתאחות, וכל שיפוע הוא ב-45°, ולכן מודפס בלי תמיכה. בין החוליות נשאר פתוח טריז, רחב כפי שהחוליות אמורות להתנדנד לצד.
 
@@ -359,19 +359,19 @@ The holes always sit on the exact pattern about the middle of the plate, however
 
 התוצאה היא חבילה של חוליות (רשתות משולשים) שמדפיסים כפי שהיא שוכבת. אם החיתוך לא מוצא חן בעיניכם, בטלו אותו ונסו ערכים אחרים. הדפסת ניסיון ראשונה עם שניים או שלושה מפרקים מראה אם המרווח מתאים למדפסת שלכם.
 
-## Knurling
+## חירוץ
 
 ה-{{ui:shape.knurl}} הוא אחיזה עגולה עם חריצים מסביב, לידיות סיבוב, גלגלי אגודל וידיות כלים. תחת {{ui:prop.knurlPattern}} בוחרים {{ui:knurl.straight}}, חריצים לאורך הציר כמו בכפתור בקרה, {{ui:knurl.diamond}}: שתי שורות חריצים משופעות נחתכות ליהלומים קטנים, או {{ui:knurl.round}}: חריצים ורכסים לאורך הציר כגל רך של קשתות, אחיזה נעימה בלי רכסים חדים. חריצים עגולים נשארים רדודים מחצי פסיעה, אחרת הרכסים היו מתנפחים בבסיסם; עומק גדול מדי מוותר. קובעים את {{ui:prop.diameter}} ואת {{ui:prop.height}}, את מספר {{ui:prop.knurlCount}} ואת {{ui:prop.knurlDepth}}; לגלגול משונן צולב גם את {{ui:prop.knurlAngle}} לציר. {{ui:prop.knurlChamfer}} שובר את שני הקצוות ב-45 מעלות, כמו בידית מחוטת; 0 משאיר אותם חדים.
 
 גלגול ישר ועגול הם גופים מדויקים, ולכן אפשר לשבור ולעגל את הקצוות שלהם. גלגול צולב נשאר רשת משולשים, כי כגוף מדויק הוא היה לוקח כמעט דקה לחישוב עם 30 חריצים. לידית על ציר, קבצו את הגלגול עם חור, כמו {{ui:shape.thread}} שמוגדר כחור מוברג. חריצים רדודים מ-0.4 mm כמעט שאין מדפסת שמדפיסה נקי, ו-layerling אינו מציב אותם קרובים מ-0.8 mm סביב האחיזה: אחיזה דקה מקבלת פחות מהם.
 
-## Dovetail
+## זנב יונה
 
 ה-{{ui:shape.dovetail}} הוא החיבור שבו שני חלקים ננעלים זה בזה וניתן רק להחליק אותם יחד הצידה. קובעים את הרוחב בקצה הרחב, את {{ui:prop.dovetailNeckWidth}} ואת אורך הזנב. העתיקו את הזנב לצד השני והפכו את ההעתק לחור: {{ui:prop.dovetailClearance}} נותן אז מעט מרווח כדי שהחיבור לא יתקע אחרי ההדפסה.
 
 > **טיפ:** חור מוברג חותך לתוך החלק שהוא חופף כשהם מקובצים. לכן הציבו אותו מעט בתוך החומר ולא רק נוגע במשטח.
 
-## Teardrop hole
+## חור טיפה
 
 חור ששוכב על צדו מקבל בהדפסה גשר לרוחב החלק העליון שלו, והגשר שוקע. ל-{{ui:shape.teardrop}} לכן יש קצה מחודד למעלה: כל שכבה נשענת על זו שמתחתיה, והחור יוצא עגול מספיק בלי תמיכות. קבעו את {{ui:prop.teardropDiameter}} לגודל החור, כ-3.4 mm לבורג M3, ואת {{ui:prop.teardropLength}} ארוך מספיק כדי לעבור דרך החלק. {{ui:prop.teardropTipAngle}} הוא 90°, כך שהדפנות נפגשות ב-45°. רוב המדפסות מתמודדות עם זה נקי; קצה שטוח יותר צריך יותר גובה, תלול יותר חוסך אותו.
 
@@ -379,7 +379,7 @@ The holes always sit on the exact pattern about the middle of the plate, however
 
 **חור מוברג** על צדו שוקע למעלה באותו אופן. תנו לו טיפה משלו: הוסיפו חור {{ui:shape.teardrop}} שה-{{ui:prop.teardropDiameter}} שלו הוא ליבת ההברגה, הקוטר שהשיניים שלה משאירות חופשי (כ-8.4 mm ל-M10), באותו אורך כמו החור המוברג, ובחרו את שניהם. לחצו על {{ui:editor.tool.align}} והביאו אותם ליישור באמצע - אמצע הטיפה הוא אמצע חלקה העגול, לא של התיבה שלה עם הקצה, כך ששני המעגלים שוכבים זה על זה - וקבצו את שניהם עם החלק. ההברגה נחתכת כרגיל והקצה פותח את החלק העליון של החור, כך שהוא מודפס בלי תמיכות.
 
-## Port openings
+## פתחי מחברים
 
 קופסה לאלקטרוניקה צריכה פתח לכבל. ה-{{ui:shape.port}} הוא הפתח הזה: חור ששוכב על צדו, עם פינות מעוגלות. בחרו את השקע תחת {{ui:prop.portPreset}} - {{ui:port.usbC}}, {{ui:port.microUsb}} או {{ui:port.usbA}} - והוא מקבל את גודל השקע ועוד כ-0.25 mm מרווח מכל צד. {{ui:port.usbCPlug}} מיועד לשקע שיושב מאחורי הדופן, כשהמארז של התקע צריך להגיע פנימה. את הרוחב, הגובה ואת {{ui:prop.portCorner}} אפשר לשנות ביד; הרשימה מציגה אז {{ui:port.custom}}. ל-{{ui:port.hdmi}}, {{ui:port.miniHdmi}}, {{ui:port.microHdmi}}, {{ui:port.displayPort}} ו-{{ui:port.miniDisplayPort}} הפינות התחתונות חתוכות באלכסון כמו השקע, ב-DisplayPort רק השמאלית, ו-{{ui:port.rj45}} מתאים לשקע רשת; הגדלים האלה באים מחיתוכי הפאנל המומלצים של היצרנים ומשרטוטי VESA. {{ui:prop.portClearance}} מוסיף עוד מרווח מכל צד מעבר לזה, והרשימה עדיין מראה את השקע: לקופסה מודפסת 0.2 עד 0.5 mm, כך שהלוח מחליק פנימה.
 
@@ -389,7 +389,7 @@ The holes always sit on the exact pattern about the middle of the plate, however
 
 הוא מגיע כחור, פונה קדימה. קבעו את {{ui:prop.portDepth}} מעט יותר מעובי הדופן, הזיזו אותו למקום שבו השקע יושב על הלוח וקבצו אותו עם הקופסה. לדופן צד, סובבו אותו ב-90° סביב הציר האנכי.
 
-### SBC boards
+### לוחות SBC
 
 ה-{{ui:shape.sbcBoard}} הוא מחשב לוח יחיד בגודל אמיתי, לבניית מארז סביבו: הלוח עם ארבעת חורי ההרכבה שלו, וחלקיו, כל אחד בצבע משלו: השקעים בקווי המתאר שלהם - USB-C עם קצוות עגולים, שקעי HDMI עם פינות תחתונות חתוכות - מארזי ה-USB והרשת עם הפתחים שלהם, שקע האודיו עם הצווארון העגול שלו, מחברי הפינים עם נקודה לכל פין, השבבים הגדולים כגושים. בוחרים אותו תחת {{ui:sbcBoard.board}}: Raspberry Pi 5, 4 Model B, 3 Model B+ או Zero 2 W, BIGTREETECH Pi V1.2, FriendlyELEC NanoPi NEO3 Plus (מקובץ ה-PCB CAD של FriendlyELEC; הגבהים משוערים), או אחד מלוחות ה-ESP32 הקטנים: Seeed Studio XIAO ESP32-C6, ESP32-C3 Super Mini, ESP32-C6 Super Mini או Waveshare ESP32-S3-Zero (מהדגם התלת-ממדי ושרטוט המידות של Waveshare) - אלה ללא חורי הרכבה, ה-USB-C שלהם בקצה הימני, והפינים המחורצים או חורי הפינים שלהם מופיעים כנקודות; לשני ה-Super Mini אין שרטוט של היצרן, ולכן הגדלים שלהם באים מדגמי קהילה שפורסמו וכולם משוערים, ואחריהם בא ה-Waveshare ESP32-P4-NANO (50 × 50 mm עם ארבעה חורי הרכבה, מהדגם התלת-ממדי והשרטוט של Waveshare). או אחד מלוחות המיקרו-בקר: Adafruit ESP32-S3 Feather, Arduino UNO R3, Arduino MEGA 2560 Rev3, Arduino Nano, Arduino Pro Mini (מקובץ הלוח של SparkFun; הגבהים משוערים) או LOLIN (WEMOS) D1 mini V4.0.0 - שקע ה-USB שלהם (במקום שיש להם אחד) נמצא בקצה השמאלי, כמו בקובצי ה-PCB של היצרנים עצמם, וה-UNO וה-MEGA שומרים על קו המתאר המדורג שלהם. הגבהים של ה-Feather באים מהדגם התלת-ממדי של Adafruit; הקבצים של Arduino אינם נותנים כאלה, ולכן ב-UNO, ב-MEGA וב-Nano הם משוערים. ה-D1 mini עוקב אחר שרטוט המידות של Wemos, בלי שני חורי ההרכבה שלו; גדלי החלקים והגבהים שלו משוערים. ה-Raspberry Pi Pico, Pico W, Pico 2 ו-Pico 2 W באים מהדגמים התלת-ממדיים של Raspberry Pi עצמה, עם micro-USB בקצה השמאלי; ל-Pico 2 W אין דגם משלו והוא לוקח את חלקי ה-Pico W, משוערים. אחריהם שני לוחות מצלמה: ה-ESP32-CAM (AI-Thinker) עם לוח המתכנת ESP32-CAM-MB USB שמתחתיו, וה-nulllab ESP32-S3-CAM עם USB-C; אף יצרן אינו נותן את מקומות החלקים וגבהיהם, ולכן הם משוערים, וחריץ כרטיס ה-microSD הוא מחבר בקצה ב-ESP32-CAM. בשניהם, {{ui:sbcBoard.lensUp}} גורם לעדשה להגיע למעלה דרך מכסה במרחק {{ui:sbcBoard.upReach}}. אחר כך באים לוחות ה-ESP32 עם מודול WROOM: ה-ESP32-DevKitC V4 של Espressif (38 פינים) משרטוט המידות של Espressif עצמה, וה-ESP32 DevKit V1 בן 30 הפינים, שנמכר ללא מותג, משרטוט בגודל אמיתי שפורסם ולכן הכול משוער, ואחריהם שני לוחות מסך המגע ESP32-2432S028R ("Cheap Yellow Display"), עם micro-USB או עם micro-USB ו-USB-C, מונחים עם המסך כלפי מעלה והמחברים שלהם מתחת (המיקומים והגבהים משוערים). בכל לוח עם כפתורים, {{ui:sbcBoard.buttonReach}} (0 בהתחלה, עד 100 mm) גורם ל-RESET, ל-BOOT, ל-USER, ל-MASK ולכפתור ההפעלה להגיע כפי שלוחצים עליהם: למעלה דרך מכסה, או החוצה דרך הדופן במקום שבו לוחצים על כפתור מהצד (כפתור ההפעלה של ה-Pi 5, ה-RESET של ה-D1 mini ושל ה-ESP32-CAM-MB, ה-USER וה-MASK של ה-NanoPi NEO3 Plus, וה-BOOT וה-RESET של ה-ESP32-P4-NANO). הקצה הקדמי שלו, עם USB-C ו-HDMI בלוחות ה-Pi, פונה אליכם. קו המתאר והחורים באים משרטוטי היצרנים ומהדגמים שלהם; גובה שאף שרטוט אינו נותן משוער.
 
@@ -397,7 +397,7 @@ The holes always sit on the exact pattern about the middle of the plate, however
 
 חריץ כרטיס ה-microSD הוא גם מחבר בקצה השמאלי, מתחת ללוח (ב-Zero 2 W למעלה), ולכן ההגעה חותכת את דרך הכרטיס דרך הדופן; הלוח עומד אז על החריץ, 1.4 mm מתחת לתחתיתו. גם כבלי הסרט יכולים לצאת: {{ui:sbcBoard.ribbonUp}} פותח את מחברי המצלמה, התצוגה וה-PCIe למעלה דרך מכסה, {{ui:sbcBoard.ribbonSide}} מניח פתח מכל אחד לרוחב הצד הארוך שלו - הכיוון שבו הכבל עוזב אותו - עד לקצה הקרוב וממשיך לפי ההגעה; ב-Raspberry Pi 5 כבלי המצלמה והתצוגה יוצאים בקצה ה-PCIe, שלושת הפתחים זה מעל זה, ב-Pi 4 וב-3 B+ זה של המצלמה מעל זה של התצוגה. {{ui:sbcBoard.gpioUp}} לוקח את מחבר הפינים למעלה דרך המכסה, ל-HAT או לחוטי חיבור. מה שעולה מגיע {{ui:sbcBoard.upReach}} מעל חלקו העליון, לפחות 20 mm, ומקבל את המרווח סביבו.
 
-## Counterbore and countersink
+## שקיעה ושקיעה קונית
 
 לעיתים קרובות ראש הבורג לא צריך לבלוט החוצה. {{ui:shape.counterbore}} חותך שקע עגול לבורג עם ראש גליל פנימי (DIN 912), ו-{{ui:shape.countersink}} חותך חרוט לבורג שקוע (DIN 7991). שניהם עומדים כשקצה הראש כלפי מעלה: {{ui:prop.screwHoleHead}} הוא הקוטר של השקע או של החרוט, {{ui:prop.screwHoleShaft}} הוא החור שמתחתיו, ו-{{ui:prop.screwHoleLength}} הוא האורך הכולל. בחור עם שקע מגדירים את {{ui:prop.screwHoleHeadDepth}}, ובחור שקוע את {{ui:prop.screwHoleAngle}} (90° מתאים לברגים שקועים). ערכי ברירת המחדל מתאימים לבורג M3.
 
@@ -417,7 +417,7 @@ The holes always sit on the exact pattern about the middle of the plate, however
 
 {{ui:shape.finishingWasher}} (רוזטה, דיון #1131) היא דיסקית מקומרת שנכנסת מתחת לבורג שקוע או שקוע מוגבה, למראה מסודר על עץ או על מכסה. זהו חלק מלא, שטוח מלמטה; משפה נמוכה עולה כיפה אל מושב הבורג, חרוט לראש הבורג, ומתחתיו החור. תחת {{ui:prop.screwHoleSize}} בוחרים מ-M2 עד M20: החור הוא חור המעבר והמושב הוא החרוט של אותו גודל, ו-{{ui:prop.diameter}} ו-{{ui:prop.height}} נגזרים מהם (M3: 10.3 על 2.95 מ"מ, M6: 16.6 על 4.5 מ"מ). אפשר גם להגדיר בעצמכם את {{ui:prop.diameter}}, {{ui:prop.height}}, {{ui:prop.centerHole}}, את {{ui:prop.screwHoleHead}} בראש המושב ואת {{ui:prop.screwHoleAngle}} שלו. הוא נשאר עגול, והוא גוף מדויק, ולכן כלי הקצוות ו-STEP פועלים עליו.
 
-## Screw boss
+## עמוד בורג
 
 {{ui:shape.screwBoss}} הוא העמוד שאליו מברגים מכסה או לוח במארז: עמוד עגול עם חור מלמעלה. תחת {{ui:prop.screwBossFastener}} בוחרים מה נכנס אליו. {{ui:screwBoss.insert}} הוא תוספת פליז שנלחצת פנימה בעזרת מלחם: {{ui:prop.screwBossSize}} מציע M2 עד M5 ו-#2-56 עד 1/4-20, החור כפי שתוספות נפוצות דורשות (M3: 4.0 מ"מ לתוספת באורך 5.7 מ"מ), עמוק במילימטר מהתוספת כדי שיהיה מקום לפלסטיק שהיא דוחקת הצידה, והעמוד בערך פי שניים מהחור. {{ui:screwBoss.selfTapping}} חותך הברגה בעצמו: ST2.2 עד ST4.2 (DIN 7981), ברגי פלסטיק של 2.5 עד 5 מ"מ (K25–K50) או #2 עד #10, עם חור מקדים של בערך פי 0.8 מהבורג, עמוד פי 2.5 ממנו וחור בעומק 2.5 ברגים. {{ui:screwBoss.custom}} לוקח את הקוטר והעומק שאתם מקלידים.
 
@@ -425,7 +425,7 @@ The holes always sit on the exact pattern about the middle of the plate, however
 
 הציבו את העמוד על רצפת קופסה חלולה וקבצו אותו עם הקופסה; במכסה, {{ui:shape.counterbore}} כחור מעליו מקבל את ראש הבורג. כשהוא מוגדר כחור ומקובץ עם חלק מלא, העמוד חותך רק את החור שלו – השקע לתוספת או לבורג, עם השיפוע שלו – כך שגוש או עמוד משלכם מקבלים חור עיוור לתוספת; החור נפתח במקום שבו נמצא ראש העמוד. חורים מודפסים יוצאים מעט קטנים ממה שצוייר: הדפיסו קודם עמוד אחד והתאימו את {{ui:prop.screwBossHole}} בעשירית או שתיים.
 
-## Snap-fit
+## תפס נעילה
 
 מכסה שננעל בנקישה לא צריך ברגים. {{ui:shape.snapFit}} הוא וו על בסיס עם הצד המקביל לו, התפס. כש-{{ui:prop.snapFitPart}} מוגדר ל-{{ui:snapFit.both}}, השניים עומדים במקום שבו הם יושבים כשהם נעולים, כך שמציבים אותם יחד על המכסה ועל הקופסה; {{ui:snapFit.hook}} או {{ui:snapFit.catch}} יוצר אחד מהם. לשן יש מדרון מתחתיה שמאפשר לה להחליק פנימה, {{ui:prop.snapFitLeadAngle}} (30° נכנס בקלות), ומעליה הפאה שמחזיקה: ב-{{ui:prop.snapFitRetainAngle}} של 90° היא מחזיקה לתמיד, וב-45° אפשר להפריד שוב. {{ui:prop.snapFitUndercut}} הוא כמה השן מגיעה מתחת לתפס, ו-{{ui:prop.snapFitClearance}} הוא המרווח בין השניים.
 
@@ -433,13 +433,13 @@ The holes always sit on the exact pattern about the middle of the plate, however
 
 הציבו את הזוג במקום שבו המכסה פוגש את דופן הקופסה: בסיס הוו מתחת למכסה, גב התפס צמוד לפנים הדופן. {{ui:inspector.separateParts}} מפצל אותם אז לשני גופים; קבצו את הוו עם המכסה ואת התפס עם הקופסה. אם אפשר, הדפיסו את המכסה כך שהזרוע שוכבת שטוחה: זרוע זקופה מתכופפת לרוחב השכבות שלה ונשברת בקלות רבה יותר.
 
-## Latch
+## בריח
 
 תפס מהסוג שיש בקופסת סוללה של מצלמה, שאפשר להרכיב בעצמכם על כל קופסה או מכסה. {{ui:shape.latch}} הוא שני סיכות, כל אחת מוחזקת בשני לחיים, וקליפ עם שקע בכל קצה שננעל על שתיהן. כש-{{ui:prop.snapFitPart}} מוגדר ל-{{ui:latch.both}}, הוא עומד כפי שהוא יושב כשהוא סגור, המכסה למעלה: הציבו אותו על הדופן כך שהתפר בין הקופסה למכסה עובר בין שתי הסיכות, ואז {{ui:inspector.separateParts}} נותן את סיכת הקופסה, סיכת המכסה והקליפ. קבצו כל סיכה עם החלק שלה. {{ui:latch.pins}} משאיר את הקליפ בחוץ; {{ui:latch.clip}} הוא הקליפ לבדו, שוכב על צדו כפי שהוא מודפס.
 
 {{ui:lid.latchWidth}} ו-{{ui:lid.latchGrip}} פועלים כמו בכלי המכסה, כך שקליפ מתאים לכל תפס שנוצר עם אותם שניים, גם של כלי המכסה. {{ui:prop.latchSpacing}} הוא המרחק בין שתי הסיכות: קליפ ארוך יותר מגיע מעל מכסה עבה יותר. הלחיים נכנסות לדופן ב-45°, כך שהן מודפסות על דופן זקופה ללא תמיכות; אלה של המכסה הפוכות, למכסה שמודפס הפוך.
 
-## Ribs
+## צלעות
 
 {{ui:shape.rib}} מקשיח רצפה או דופן. כ-{{ui:rib.straight}} הוא באורך, בגובה ובעובי שהגדרתם, ו-{{ui:prop.ribTop}} שלו שטוח, עגול או משופע. כ-{{ui:rib.gusset}} הוא משולש שמחזק דופן מול הרצפה: {{ui:prop.ribGussetFoot}} לאורך הרצפה, {{ui:prop.ribGussetLeg}} במעלה הדופן, ושני הקצוות חתוכים קצרים כדי שיודפסו נקי.
 

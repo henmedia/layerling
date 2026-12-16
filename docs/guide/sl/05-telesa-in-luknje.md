@@ -36,6 +36,10 @@ Pri velikih mrežah, na primer pri uvoženem STL s stotisoči trikotnikov, rez t
 
 Skupino smeš obravnavati naprej kot obliko: premikati, vrteti, barvati, spet združevati. Z {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) jo razdružiš in posamezni deli so spet tu. Če so v skupini še druge skupine, jih {{ui:contextMenu.ungroupAll}} v meniju desnega klika ali v iskanju ukazov ([[Ctrl]]+[[K]]) razdruži vse v enem koraku; svežnji in zaklenjene skupine ostanejo celi.
 
+### Zaobljeno vznožje, ki ostane pri obliki
+
+Kadar na plošči stoji čep, lahko orodje za robove po združitvi zaobli rob med njima, vendar to zaobljenje pripada skupini in izgine, ko skupino razdružite. Namesto tega dajte samemu čepu {{ui:prop.flareBottom}}: njegovo vznožje se nato v vbočenem loku izteče v ploskev, na kateri stoji, in ostane pri čepu, ko združite, razdružite, kopirate ali spremenite velikost. {{ui:prop.flareTop}} naredi enako zgoraj; pri luknji, katere vrh je poravnan s ploskvijo, zaobli rob luknje. Z {{ui:prop.flareStyle}} postaneta obe posnetje pod 45°. Imajo ga kvader, valj, elipsa, mnogokotnik, kapsula in zaobljen kvader z ravnim vrhom in dnom. Velikost oblike ostane velikost njenega telesa; zaobljenje sega čez.
+
 ### Skupino spremeniti v luknjo
 
 Tudi cela skupina je lahko telo ali luknja. Pri tem velja preprosto pravilo:
@@ -59,14 +63,14 @@ Plošča z luknjo 5 mm od vsakega vogala in utorom na sredini, podaljšana za 40
 Včasih naj deli samo ostanejo skupaj, ne da bi postali eno – na primer bel logotip na črni plošči za večbarvni tisk. Za to je {{ui:editor.tool.bundle}} ([[Ctrl]]+[[B]]), kot v Tinkercadu. Sveženj lahko premikaš, vrtiš in mu spreminjaš velikost kot obliki, a nič se ne izračuna:
 
 - Vsak del obdrži svojo barvo in ostane telo ali luknja. Nastavitve svežnja imajo iste kartice kot skupina: {{ui:inspector.solid}} in {{ui:inspector.hole}} za cel sveženj (ki obdržita barve delov), {{ui:inspector.transparent}} ([[T]]) in {{ui:inspector.multicolor}} ([[Shift]]+[[M]]); z izklopljeno večbarvnostjo se sveženj prikaže in izvozi v eni barvi. {{ui:inspector.separateParts}} sveženj razdre, kot [[Ctrl]]+[[Shift]]+[[G]].
-- Luknje ne režejo.
+- Luknje ne režejo. Ko sveženj združiš v skupino z drugimi deli, njegove luknje režejo te dele, še vedno pa ne lastnih teles svežnja, kot v Tinkercadu. Tako lahko na primer čep z luknjo ob sebi kot sveženj uporabljaš znova in znova.
 - Pri izvozu kot STL, 3MF ali OBJ je vsak del svoje telo; v 3MF in OBJ s svojo barvo.
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) sveženj spet razdruži, [[E]] ga odpre za urejanje kot skupino. Posnetja, zaokrožitve in izdolbljenje na svežnju ne gredo, ker ni eno samo telo: za to ga združi v skupino ali urejaj njegove dele posamezno. Če naj luknja v svežnju vseeno reže, sveženj združi v skupino (Ctrl+G).
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) sveženj spet razdruži, [[E]] ga odpre za urejanje kot skupino. Posnetja, zaokrožitve in izdolbljenje na svežnju ne gredo, ker ni eno samo telo: za to ga združi v skupino ali urejaj njegove dele posamezno. Če naj luknja v svežnju reže tudi lastna telesa svežnja, sveženj razdruži in njegove dele združi v skupino ([[Ctrl]]+[[G]]).
 
 ## Presek
 
-{{ui:editor.tool.intersect}} obdrži samo to, kar imata dve ali več teles skupnega. Gumb je na traku v skupini {{ui:editor.group.combine}} in ostane siv, dokler ne označiš vsaj dveh oblik. Položi dve prekrivajoči se obliki drugo čez drugo, označi obe in klikni nanj. Tako na primer iz valja in kvadra nastane kos z okroglo in ravno stranjo. Skupina pri tem šteje tako, kot izgleda, torej z izvrtinami. Če je označena tudi luknja, ostane to, kar imajo vsa telesa skupnega z vsemi luknjami.
+{{ui:editor.tool.intersect}} obdrži samo to, kar imata dve ali več teles skupnega. Gumb je na traku v skupini {{ui:editor.group.combine}} in ostane siv, dokler ne označiš vsaj dveh oblik. Položi dve prekrivajoči se obliki drugo čez drugo, označi obe in klikni nanj. Tako na primer iz valja in kvadra nastane kos z okroglo in ravno stranjo. Skupina pri tem šteje tako, kot izgleda, torej z izvrtinami. Če je označena tudi luknja, ostane to, kar imajo vsa telesa skupnega z vsemi luknjami. Če si obliki ne delita ničesar, se nič ne spremeni in sporočilo to pove. Prvi klik pokaže skupni del, preden se uveljavi: izbrani obliki postaneta prosojni, skupni del pa je narisan zeleno. Vsako obliko lahko izbereš in premakneš posebej, zeleni del pa ji sledi; drugi klik na {{ui:editor.tool.intersect}} ga uveljavi, [[Esc]] zapre predogled. Oblike s preveč trikotniki za predogled, na primer velike uvožene mreže, se presekajo že ob prvem kliku.
 
 {{ui:editor.tool.hull}} ovije izbrane oblike v eno konveksno telo, kot bi jih zavil v skrčljivo folijo: najmanjše telo brez vdolbin, ki jih vse zajame. Polkrogla na valju postane kupola brez stopnice, štirje valji v vogalih škatla z zaobljenimi vogali, dve krogli kapsula. Luknje v izboru se iz ovojnice izrežejo potem. Deli ostanejo v njej: {{ui:group.edit}} odpre ovojnico kot skupino, premik dela v njej in zaprtje pa ovojnico zgradi na novo. Ovojnica je mreža, zato so na okroglih oblikah vidne ploskvice, orodja za robove pa z njo delajo kot z vsako mrežo. Če so izbrane samo luknje, je ovojnica sama luknja: dve valjasti luknji izrežeta režo. Ovojnica zapolni vse, kar je v njenih delih votlo: cev, valj, izvotljen z orodjem {{ui:editor.tool.hollow}}, del, združen s svojimi luknjami. V Lastnostih vklopite {{ui:inspector.hullKeepHoles}}, da ostanejo odprte: ovojnica tedaj zapolni le prostor med deli, vdolbina ob strani dela pa prav tako ostane.
 

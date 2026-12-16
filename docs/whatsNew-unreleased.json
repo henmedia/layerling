@@ -25,14 +25,52 @@
     },
     "title": {
       "en": "A blank head for cosplay helmets and mannequins",
+      "da": "Et glat hoved- eller hjelmemne til cosplay-hjelme og mannequins",
       "de": "Ein Rohling-Kopf für Cosplay-Helme und Puppen"
     },
     "body": {
       "en": "The shape library has a new shape, Head: a plain, smooth head or helmet blank without face, visor or eyeholes. Top to brow, Jaw width, Neck width and Flat top take it from an egg over a bell to a straight, tube-like helmet, and width, length and height are free. It is an exact body, so you can hollow it out, offset it and cut with it, for example to make the shell and the insets of a helmet.",
+      "da": "Formbiblioteket har en ny form, \"Hoved\": et glat hoved- eller hjelmemne uden ansigt, visir og øjnehuller. \"Top til bryn\", \"Kæbebredde\", \"Halsbredde\" og \"Flad top\" former det fra et æg over en klokke til en lige, rørlignende hjelm, og bredde, længde og højde er frie. Det er et eksakt legeme, så du kan udhule det, forskyde det og skære med det, for eksempel til at lave skallen og indlæggene i en hjelm.",
       "de": "Die Formenbibliothek hat eine neue Form, Kopf: ein schlichter, glatter Kopf- oder Helm-Rohling ohne Gesicht, Visier und Augenöffnungen. Scheitel bis Braue, Kieferbreite, Halsbreite und Flache Oberseite machen daraus ein Ei, eine Glocke oder einen geraden, röhrenartigen Helm, Breite, Länge und Höhe sind frei. Es ist ein exakter Körper, du kannst ihn also aushöhlen, versetzen und damit schneiden, zum Beispiel für die Schale und die Einsätze eines Helms."
     },
     "guide": {
       "section": "addShape"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen"
+    },
+    "title": {
+      "en": "Trapezohedron: from the ten-sided die to a roller with many faces",
+      "de": "Trapezoeder: vom zehnseitigen Würfel bis zur Rolle mit vielen Flächen"
+    },
+    "body": {
+      "en": "A new shape next to the pyramid with 3 to 24 sides and twice as many flat, kite-shaped faces. It starts with five sides, the ten-sided die; with three sides and the right height it is a cube standing on its corner. It is an exact body, so you can fillet, hollow out and cut it and export it as STEP.",
+      "de": "Eine neue Form neben der Pyramide mit 3 bis 24 Seiten und doppelt so vielen flachen, drachenförmigen Flächen. Sie beginnt mit fünf Seiten, also dem zehnseitigen Würfel; mit drei Seiten und der passenden Höhe ist sie ein Würfel, der auf der Ecke steht. Sie ist ein exakter Körper: Du kannst sie verrunden, aushöhlen, schneiden und als STEP ausgeben."
+    },
+    "guide": {
+      "section": "addShape"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen"
+    },
+    "title": {
+      "en": "A fillet or chamfer at the foot that stays with the shape",
+      "da": "En afrunding eller fas ved foden, der bliver på formen",
+      "de": "Verrundung oder Fase am Fuß, die an der Form bleibt"
+    },
+    "body": {
+      "en": "Box, cylinder, ellipse, polygon, capsule and Rounded box with flat ends have Foot flare and Top flare now, rounded or as a 45° chamfer. The flare runs out into the face the shape stands on and stays when you ungroup, copy or resize. On a flush hole it rounds or chamfers the rim.",
+      "da": "Kasse, cylinder, ellipse, polygon, kapsel og Afrundet kasse med flade ender har nu en udkragning ved foden og i toppen, afrundet eller som 45°-fas. Den løber ud i fladen, formen står på, og bliver, når du ophæver gruppen, kopierer eller ændrer størrelsen. På et hul i plan med fladen afrunder eller afaser den kanten.",
+      "de": "Quader, Zylinder, Ellipse, Mehrkant, Kapsel und Abgerundeter Quader mit flachen Enden haben jetzt Fußrundung und Rundung oben, rund oder als 45°-Fase. Die Rundung läuft in die Fläche aus, auf der die Form steht, und bleibt beim Aufheben der Gruppe, beim Kopieren und beim Ändern der Größe. An einer bündigen Bohrung verrundet sie den Rand oder fast ihn an."
+    },
+    "guide": {
+      "chapter": "solids"
     }
   },
   {
@@ -42,10 +80,12 @@
     },
     "title": {
       "en": "Fold all sections, and hide the ones you never use",
+      "da": "Fold alle sektioner sammen, og skjul dem, du aldrig bruger",
       "de": "Alle Abschnitte einklappen und ungenutzte ausblenden"
     },
     "body": {
       "en": "The shape library has two new buttons under its search field. Fold all folds every section at once, and Open all brings them back. Choose sections lets you tick which sections the library shows at all, so the ones you never use are out of the way. A hidden section stays in the search, so its shapes are still easy to find.",
+      "da": "Formbiblioteket har to nye knapper under søgefeltet. \"Fold alle sammen\" folder alle sektioner på én gang, og \"Fold alle ud\" folder dem ud igen. \"Vælg sektioner\" lader dig sætte flueben ved, hvilke sektioner biblioteket overhovedet viser, så de du aldrig bruger er ude af vejen. En skjult sektion bliver i søgningen, så dens former stadig er lette at finde.",
       "de": "Die Formenbibliothek hat zwei neue Knöpfe unter dem Suchfeld. Alle einklappen klappt jeden Abschnitt auf einmal zu, Alle aufklappen holt sie zurück. Mit Abschnitte wählen hakst du an, welche Abschnitte die Bibliothek überhaupt zeigt, damit die, die du nie brauchst, aus dem Weg sind. Ein ausgeblendeter Abschnitt bleibt in der Suche, seine Formen sind also leicht zu finden."
     },
     "guide": {
@@ -59,14 +99,35 @@
     },
     "title": {
       "en": "Split: By colour, one piece per colour",
+      "da": "Del: Efter farve, ét stykke pr. farve",
       "de": "Teilen: Nach Farben, ein Teil je Farbe"
     },
     "body": {
       "en": "Split has a new mode, By colour. It cuts a painted or multicoloured body into one solid piece per colour, for a printer without a filament changer: print each piece in its filament and glue them together. A colour goes as deep as its painted area suggests, or as deep as you set under Depth, and a spot becomes a plug that sits in a socket of the rest. Pieces still too large for the plate are cut to fit with Fit printer in the same step.",
+      "da": "Del har nu en ny tilstand, \"Efter farve\". Den skærer et malet eller flerfarvet legeme i ét massivt stykke pr. farve, til en printer uden filamentskifter: print hvert stykke i sit filament og lim dem sammen. En farve går så dybt ind, som dens malede flade antyder, eller så dybt som du sætter under \"Dybde (0 = automatisk)\", og en plet bliver en prop, der sidder i en fordybning i resten. Stykker, der stadig er for store til pladen, skæres til med \"Til printeren\" i det samme trin.",
       "de": "Teilen hat einen neuen Modus, Nach Farben. Er schneidet einen bemalten oder mehrfarbigen Körper in je ein festes Teil pro Farbe, für Drucker ohne Filamentwechsel: Jedes Teil im eigenen Filament drucken und die Teile zusammenkleben. Eine Farbe geht so tief, wie ihre bemalte Fläche nahelegt, oder so tief, wie du unter Tiefe einstellst, und ein Fleck wird ein Stopfen, der in einer Aussparung des Restes sitzt. Teile, die noch zu groß für die Platte sind, werden im selben Schritt mit Zum Drucker zugeschnitten."
     },
     "guide": {
       "section": "splitting"
+    }
+  },
+  {
+    "topic": {
+      "en": "Hollowing",
+      "de": "Aushöhlen"
+    },
+    "title": {
+      "en": "Hollow outward, with a tidier panel",
+      "da": "Udhuling udad, med et renere panel",
+      "de": "Nach außen aushöhlen, mit aufgeräumtem Fenster"
+    },
+    "body": {
+      "en": "Hollow can now grow its walls outward as well. Choose Outward under Direction: the body keeps its place and becomes the cavity, so you draw the space you need and get the wall round it. The open sides work as before, and the outer corners can be sharp or rounded.\n\nThe settings for boxes (loose tray, Gridfinity floor, dividers, stacking and shelf ledges) now sit in a section of their own, Box extras. It is folded at first and opens by itself when one of them is in use.",
+      "da": "Udhuling kan nu også få væggene til at vokse udad. Vælg \"Udad\" som retning: legemet bliver på sin plads og bliver til hulrummet, så du tegner det rum, du har brug for, og får væggen omkring. De åbne sider virker som før, og de ydre hjørner kan være skarpe eller runde.\n\nIndstillingerne for kasser (løs bakke, Gridfinity-bund, skillevægge, stabling og hyldekanter) ligger nu i en sektion af deres egen, \"Kasse-tilbehør\". Den er foldet sammen fra starten og åbner sig af sig selv, når en af dem bruges.",
+      "de": "Aushöhlen kann die Wände jetzt auch nach außen wachsen lassen. Wähle unter Richtung „Nach außen“: Der Körper bleibt an seinem Platz und wird zum Hohlraum. Du zeichnest also den Platz, den du brauchst, und bekommst die Wand drumherum. Die offenen Seiten funktionieren wie bisher, und die äußeren Ecken sind wahlweise scharfkantig oder gerundet.\n\nDie Einstellungen für Boxen (loser Einsatz, Gridfinity-Boden, Trennstege, Stapeln und Ablagekanten) haben jetzt einen eigenen Abschnitt, Box-Extras. Er ist anfangs eingeklappt und geht von selbst auf, wenn etwas davon benutzt wird."
+    },
+    "guide": {
+      "section": "hollowing"
     }
   },
   {
@@ -114,14 +175,54 @@
     },
     "title": {
       "en": "Delete several history steps at once",
+      "da": "Slet flere trin i historikken på én gang",
       "de": "Mehrere Verlaufsschritte auf einmal löschen"
     },
     "body": {
       "en": "In the history list every step now has a tick. Tick several steps (Shift+click for a range, Ctrl+click for single ones) and Delete selected removes them together, after a question that says how much it frees. That is the finer way to make a heavy design lighter, between one bin per step and Delete history.",
-      "de": "In der Verlaufsliste hat jetzt jeder Schritt ein Kästchen. Hake mehrere Schritte an (Shift+Klick für einen Bereich, Strg+Klick für einzelne) und „Ausgewählte löschen“ entfernt sie gemeinsam, nach einer Rückfrage, die sagt, wie viel Platz das bringt. So wird ein schwerer Entwurf feiner leichter, zwischen einem Papierkorb je Schritt und „Verlauf löschen“."
+      "da": "I historiklisten har hvert trin nu et afkrydsningsfelt. Afkryds flere trin (Shift+klik for et område, Ctrl+klik for enkelte trin), og \"Slet valgte\" sletter dem sammen, efter et spørgsmål, der siger, hvor meget det frigør. Det er den finere måde at gøre et tungt design lettere, mellem en papirkurv pr. trin og \"Slet historik\".",
+      "de": "In der Verlaufsliste hat jetzt jeder Schritt ein Kästchen. Hake mehrere Schritte an (Umschalt+Klick für einen Bereich, Strg+Klick für einzelne) und „Ausgewählte löschen“ entfernt sie gemeinsam, nach einer Rückfrage, die sagt, wie viel Platz das bringt. So wird ein schwerer Entwurf feiner leichter, zwischen einem Papierkorb je Schritt und „Verlauf löschen“."
     },
     "guide": {
       "section": "historyView"
+    }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht"
+    },
+    "title": {
+      "en": "Even zoom steps with a finely resolved mouse wheel",
+      "da": "Lige zoomtrin på ethvert musehjul",
+      "de": "Gleichmäßiger Zoom mit fein auflösendem Mausrad"
+    },
+    "body": {
+      "en": "Some mice send one notch of the wheel as several small steps. The view then zoomed about twice as far as meant, and further still when the wheel was turned slowly. Together the steps now zoom about as far as one notch. How far a notch zooms is set with Zoom speed in the settings, under Controls.",
+      "da": "Nogle muse sender ét hak på hjulet som flere små trin. Visningen zoomede så omkring dobbelt så langt som det skulle, og endnu længere, når hjulet blev drejet langsomt. Sammen zoomer trinene nu omkring så langt som ét hak. Hvor langt ét hak zoomer, sættes med \"Zoomhastighed\" i indstillingerne, under \"Betjening\".",
+      "de": "Manche Mäuse schicken eine Raste des Rads als mehrere kleine Schritte. Die Ansicht zoomte dann etwa doppelt so weit wie gedacht, beim langsamen Drehen noch weiter. Jetzt zoomen die Schritte zusammen etwa so weit wie eine Raste. Wie weit eine Raste zoomt, stellst du in den Einstellungen unter Bedienung mit Zoomgeschwindigkeit ein."
+    },
+    "guide": {
+      "section": "settingsControls"
+    }
+  },
+  {
+    "topic": {
+      "en": "Make lid",
+      "de": "Deckel erstellen"
+    },
+    "title": {
+      "en": "Click bumps only on the dividers",
+      "da": "Klikknopper kun på skillevæggene",
+      "de": "Rastnoppen nur an den Trennwänden"
+    },
+    "body": {
+      "en": "In a box with compartments, Click bumps on can now be set to Dividers only. The bumps then sit against the walls between the compartments and the outer walls stay free, for example for finger notches.",
+      "da": "I en kasse med rum kan \"Klikknopper på\" nu sættes til \"Kun skillevægge\". Knopperne sidder så mod væggene mellem rummene, og ydervæggene forbliver fri, fx til fingergreb.",
+      "de": "Bei einer Box mit Fächern lässt sich „Rastnoppen an“ jetzt auf „Nur Trennwände“ stellen. Die Noppen sitzen dann an den Wänden zwischen den Fächern, und die Außenwände bleiben frei, zum Beispiel für Griffmulden."
+    },
+    "guide": {
+      "chapter": "edges"
     }
   }
 ]

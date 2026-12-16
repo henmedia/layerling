@@ -266,7 +266,7 @@ Více: [Import](chapter:files-and-saving#import)
 
 Vícebarevné SVG se načte jako jedno těleso pro každou barvu, takže jeho výplň nejde nastavit všem najednou. Vyberte všechny jeho části a klikněte na {{ui:camera.sketchFromOutline}} v liště zobrazení: jejich společný obrys při pohledu shora se stane novým náčrtem a {{ui:sketch.finishSketch}} z něj udělá těleso. V jeho vlastnostech {{ui:prop.sketchSilhouette}} vynechá otvory a {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} z něj udělá vnější čáru. Barevné části zůstanou, jak jsou.
 
-Více: [Import](chapter:files-and-saving#import)
+Více: [Výplň a silueta](chapter:sketches#vypln-a-silueta)
 
 ### Jak udělám dutý importovaný model plný?
 
@@ -358,7 +358,7 @@ Více: [Současná změna více dílů](chapter:select-and-arrange#soucasna-zmen
 
 Ochranná zóna funguje jen s příkazy, které díl kolem ní zvětšují nebo deformují: {{ui:scalePercent.title}} (klikněte na díl pravým tlačítkem), natažení a {{ui:inspector.deformKeepingZones}} pro zúžení, zkroucení nebo naklonění. Když přetáhnete úchyt nebo zadáte velikost, layerling jako vždy změní velikost celého dílu a zóna nemá žádný účinek. Zkontrolujte také, že zóna zasahuje do dílu a že je ve vlastnostech zóny zaškrtnuto {{ui:inspector.keepShapeZone}}.
 
-Více: [Zpět a znovu](chapter:select-and-arrange#zpet-a-znovu)
+Více: [Změna velikosti o procenta](chapter:select-and-arrange#zmena-velikosti-o-procenta)
 
 ### Jak získám zpět jeden díl z dřívějšího stavu?
 

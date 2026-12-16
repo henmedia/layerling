@@ -1,0 +1,148 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { describe, expect, it, vi } from "vitest";
+import { TransformOverlay } from "@/components/workplane/TransformOverlay";
+import type { TransformOverlayState } from "@/components/workplane/transformOverlayTypes";
+
+const noop = () => {};
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+function pointerEvent(type: string, init: { button?: number; pointerId?: number; clientX?: number; clientY?: number } = {}) {
+  const event = new MouseEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    button: init.button ?? 0,
+    clientX: init.clientX ?? 100,
+    clientY: init.clientY ?? 100,
+  });
+  Object.defineProperty(event, "pointerId", { value: init.pointerId ?? 1 });
+  Object.defineProperty(event, "pointerType", { value: "touch" });
+  return event;
+}
+
+function makeBox(): TransformOverlayState {
+  const wheel = { x: 400, y: 300, radius: 94 };
+  const plane = { a: 1, b: 0, c: 0, d: 1, x: 400, y: 300 };
+  return {
+    id: "shape-1",
+    width: 800,
+    height: 600,
+    guides: [],
+    handles: [
+      { key: "near-left", className: "corner", kind: "scale", x: 100, y: 400, title: "Resize" },
+    ],
+    rotateHandles: [
+      { key: "rotate-y", className: "axis-y", x: 200, y: 300, room: 40, arc: "M 0 0", heads: "M 0 0" },
+    ],
+    slideHandles: [
+      { key: "slide-x", className: "axis-x", x: 250, y: 300, angle: 0, title: "Move X" },
+    ],
+    dimensions: {},
+    alwaysVisibleDimensionKeys: [],
+    pinnedDimensionKeys: [],
+    boreMark: null,
+    rotationWheel: wheel,
+    rotationWheels: { x: wheel, y: wheel, z: wheel },
+    rotationPlaneCenters: { x: { x: 400, y: 300 }, y: { x: 400, y: 300 }, z: { x: 400, y: 300 } },
+    rotationPlanes: { x: plane, y: plane, z: plane },
+    pivotMarker: null,
+  };
+}
+
+describe("lostpointercapture cleanup on TransformOverlay and WorkplaneViewport (Audit gp5-07)", () => {
+  it.each([
+    ["scale handle", ".transform-handle"],
+    ["rotate handle", ".rotate-handle"],
+    ["slide handle", ".slide-handle"],
+    ["rotation wheel", ".rotation-protractor-plane"],
+  ])("finishes drag and clears dragPointerRef on lostpointercapture for %s", (_label, selector) => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const began: number[] = [];
+    const finished: Array<{ type: string; pointerId: number }> = [];
+
+    const onBeginTransform = vi.fn((_kind, _key, event: { preventDefault: () => void; pointerId: number }) => {
+      event.preventDefault();
+      began.push(event.pointerId);
+    });
+    const onFinishTransform = vi.fn((event: { type: string; pointerId: number }) => {
+      finished.push({ type: event.type, pointerId: event.pointerId });
+    });
+
+    try {
+      act(() => {
+        root.render(createElement(TransformOverlay, {
+          box: makeBox(),
+          measureKey: null,
+          editingDimension: null,
+          editingCorner: null,
+          editingRotation: null,
+          rotationReadout: null,
+          showRotationWheel: true,
+          showSlideArrows: true,
+          hideSelectionChrome: false,
+          hideDimensionMarks: true,
+          rotationWheelAxis: "y",
+          pinnedRotationWheelView: null,
+          onBeginCameraDrag: noop,
+          onCameraWheel: noop,
+          onBeginPivotDrag: noop,
+          onBeginTransform,
+          onMoveTransform: noop,
+          onFinishTransform,
+          onHoverMeasure: noop,
+          onPinMeasure: noop,
+          onBeginDimensionEdit: noop,
+          onTogglePin: noop,
+          onBeginLiftEdit: noop,
+          onBeginCornerEdit: noop,
+          onEditingCornerChange: noop,
+          onCommitCornerEdit: noop,
+          onCancelCornerEdit: noop,
+          onEditingDimensionChange: noop,
+          onCommitDimensionEdit: noop,
+          onTabDimensionEdit: noop,
+          onCancelDimensionEdit: noop,
+          onBeginRotationEdit: noop,
+          onEditingRotationChange: noop,
+          onCommitRotationEdit: noop,
+          onCancelRotationEdit: noop,
+        } as never));
+      });
+
+      const target = host.querySelector(selector);
+      expect(target).not.toBeNull();
+
+      // Start drag with pointer 1, then lose pointer capture without pointerup/pointercancel.
+      act(() => {
+        target!.dispatchEvent(pointerEvent("pointerdown", { button: 0, pointerId: 1 }));
+      });
+      expect(began).toEqual([1]);
+
+      act(() => {
+        target!.dispatchEvent(pointerEvent("lostpointercapture", { button: 0, pointerId: 1 }));
+      });
+      expect(finished).toEqual([{ type: "lostpointercapture", pointerId: 1 }]);
+
+      // A subsequent drag with pointer 2 must not be blocked by a stale dragPointerRef.
+      act(() => {
+        target!.dispatchEvent(pointerEvent("pointerdown", { button: 0, pointerId: 2 }));
+      });
+      expect(began).toEqual([1, 2]);
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("WorkplaneViewport cancels active drags on lostpointercapture in finishTransform, finishDrag, and three-workplane-host", () => {
+    const source = readFileSync(resolve(process.cwd(), "apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
+    expect(source).toContain('if (event.type === "pointercancel" || event.type === "lostpointercapture")');
+    expect(source).toContain('const cancelled = event.type === "pointercancel" || event.type === "lostpointercapture";');
+    expect(source).toContain("onLostPointerCapture={pickOnly ? pickOnlyPointer.onPointerCancel : finishDrag}");
+  });
+});

@@ -311,15 +311,15 @@ Birleştiricinin pimleri kullanmak istediğiniz yuvaları işgal edecekse, {{ui:
 
 Yuvanın özelliklerindeki {{ui:prop.tClipSeatHole}} ile daha kolay: {{ui:prop.tClipSeatWall}} değerini parçanın oradaki kalınlığına ayarlayın, yuvayı arkası parçanın arkasıyla aynı hizada yerleştirin ve ikisini bir kez gruplayın. Yuva yuvarlak deliğini parçanın içinden kendisi keser, önceden delik açmak gerekmez.
 
-## VESA plate
+## VESA plakası
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+{{ui:shape.vesaPlate}} (şekil kütüphanesi, {{ui:library.section.systems}} altında), monitörlerin ve ekranların arkasında bulunan VESA MIS-D (FDMI) montaj deseninin dört deliğine sahip düz bir plakadır: M4 vidalar için merkezden merkeze 75 × 75 mm veya 100 × 100 mm. Yeni bir plaka 75 mm deseniyle başlar; ayarlardaki {{ui:vesaPlate.pattern}} bunu 100'e geçirir ve deliklerin etrafındaki kenar payı korunacak şekilde plaka aradaki fark kadar büyür veya küçülür. Plaka, basılacağı gibi düz durur.
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- {{ui:prop.width}} ve {{ui:prop.length}} plakanın boyutudur, {{ui:vesaPlate.thickness}} ise kalınlığıdır (başlangıçta 5 mm). Yeni bir plaka dıştaki deliklerin 10 mm ötesine uzanır: 75 için 95 × 95 mm, 100 için 120 × 120 mm.
+- {{ui:vesaPlate.hole}} 4,5 mm ile başlar; bu, baskı payıyla birlikte bir M4 vida içindir. M3 için 3,4 mm, M5 için 5,5 mm deneyin; yazıcılar farklılık gösterir, bu yüzden büyük parçayı basmadan önce bir plaka basıp vidaları kontrol edin.
+- {{ui:vesaPlate.corner}} dört köşeyi yuvarlatır, ancak hiçbir zaman bir deliğin etrafında 2 mm'den az plaka bırakacak kadar ileri gitmez.
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+Plaka ne kadar büyük olursa olsun, delikler her zaman plakanın ortasına göre tam desende durur. Desen artı delik çapı ve her yönde 4 mm'den küçük bir plaka kapalı kalır; {{ui:vesaPlate.hole}} altındaki satır ne kadar büyük olması gerektiğini söyler. Plakanın taşıması gereken parçayı üzerine çizip ikisini birleştirin veya iki montaj arasında bir adaptör yapmak için plakayı kopyalayın.
 
 ## Menteşe
 

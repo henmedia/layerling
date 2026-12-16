@@ -44,7 +44,9 @@ Kliknij trzeci punkt, przez który ma przechodzić łuk.
 Kliknij punkt i przeciągnij w kierunku, w którym linia ma biec dalej, jak narzędziem pióra w Illustratorze albo Inkscape.
 => Im dalej przeciągniesz, tym mocniej się wygina.
 => Odcinek do nowego punktu wygina się w trakcie przeciągania, więc widzisz, co dostaniesz.
+=> Po puszczeniu przerywana linia do wskaźnika też się wygina: pokazuje następny odcinek tak, jak narysowałoby go kliknięcie.
 > Przychodzisz z Tinkercada i chcesz tylko klikać punkty? Weź {{ui:sketch.smooth}}.
+> Punkt, który tylko klikniesz, niczego nie ciągnie: między dwoma klikniętymi punktami linia zostaje prosta, jak w Tinkercadzie. Jego uchwyty nadal widać, więc możesz ją wygiąć później.
 > Pierwszy odcinek wygina się na początku tylko wtedy, gdy przeciągasz też przy pierwszym punkcie. Tylko kliknięta linia wychodzi z niego prosto; aby wygiąć ją później, zaznacz punkt narzędziem {{ui:sketch.select}} i przeciągnij jego uchwyt.
 > Gdy {{ui:sketch.bezierSplit}} ([[8]]) w grupie rysowania jest włączone, nowe przeciągane punkty Béziera od razu mają rozdzielone uchwyty: podczas przeciągania oba wysuwają się jeszcze symetrycznie, a potem każdą stronę reguluje się osobno; layerling zapamiętuje ten przełącznik.
 :::

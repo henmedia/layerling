@@ -181,13 +181,21 @@ export type CableGrid = {
 export function cableGrid(triangles: ArrayLike<number>, finest = GRID_FINEST, holes: readonly ArrayLike<number>[] = []): CableGrid | null {
   if (triangles.length < 9) return null;
   const min: Vec3 = [Infinity, Infinity, Infinity], max: Vec3 = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < triangles.length; i += 1) {
-    const axis = i % 3;
-    if (triangles[i] < min[axis]) min[axis] = triangles[i];
-    if (triangles[i] > max[axis]) max[axis] = triangles[i];
+  for (let t = 0; t + 8 < triangles.length; t += 9) {
+    let finite = true;
+    for (let k = 0; k < 9; k += 1) {
+      if (!Number.isFinite(triangles[t + k])) { finite = false; break; }
+    }
+    if (!finite) continue;
+    for (let k = 0; k < 9; k += 1) {
+      const value = triangles[t + k];
+      const axis = k % 3;
+      if (value < min[axis]) min[axis] = value;
+      if (value > max[axis]) max[axis] = value;
+    }
   }
   const longest = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
-  if (!(longest > 0)) return null;
+  if (!Number.isFinite(longest) || !(longest > 0)) return null;
   const step = Math.max(finest, longest / GRID_CELLS);
   // One empty cube all round, so every inside cube has an outside one to measure against.
   const origin: Vec3 = [min[0] - step, min[1] - step, min[2] - step];
@@ -218,6 +226,11 @@ function fillColumns(triangles: ArrayLike<number>, origin: Vec3, step: number, [
     const ax = triangles[t], ay = triangles[t + 1], az = triangles[t + 2];
     const bx = triangles[t + 3], by = triangles[t + 4], bz = triangles[t + 5];
     const cx = triangles[t + 6], cy = triangles[t + 7], cz = triangles[t + 8];
+    if (
+      !Number.isFinite(ax) || !Number.isFinite(ay) || !Number.isFinite(az)
+      || !Number.isFinite(bx) || !Number.isFinite(by) || !Number.isFinite(bz)
+      || !Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(cz)
+    ) continue;
     const det = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
     if (Math.abs(det) < 1e-14) continue;
     const i0 = Math.max(0, Math.floor((Math.min(ax, bx, cx) - origin[0]) / step - 0.5));
@@ -384,13 +397,13 @@ const PULL = 40;
  * never reaches. The price is the same for every lead (same diameter and wall), so it is worked out once per cube, when
  * the walk first comes to it; the other tables are emptied for each lead.
  */
-type WalkTables = { radius: number; need: number; cost: Float32Array; g: Float64Array; came: Int32Array; done: Uint8Array };
+type WalkTables = { radius: number; need: number; cost: Float32Array; g: Float64Array; came: Int32Array; done: Uint8Array; failedComponent: boolean };
 const walkTablesOf = new WeakMap<object, WalkTables>();
 
 function walkTables(owner: object, total: number, radius: number, need: number): WalkTables {
   let tables = walkTablesOf.get(owner);
   if (!tables || tables.cost.length !== total || tables.radius !== radius || tables.need !== need) {
-    tables = { radius, need, cost: new Float32Array(total).fill(Number.NaN), g: new Float64Array(total), came: new Int32Array(total), done: new Uint8Array(total) };
+    tables = { radius, need, cost: new Float32Array(total).fill(Number.NaN), g: new Float64Array(total), came: new Int32Array(total), done: new Uint8Array(total), failedComponent: false };
     walkTablesOf.set(owner, tables);
   }
   return tables;
@@ -400,7 +413,8 @@ function walkTables(owner: object, total: number, radius: number, need: number):
 function cheapestWalk(grid: CableGrid, from: number, to: number, radius: number, need: number, owner: object = {}): number[] | null {
   const [nx, ny, nz] = grid.n;
   const total = nx * ny * nz;
-  const { cost, g, came, done } = walkTables(owner, total, radius, need);
+  const tables = walkTables(owner, total, radius, need);
+  const { cost, g, came, done } = tables;
   // A cube's price, kept as the 32-bit table holds it.
   const costOf = (index: number) => {
     let price = cost[index];
@@ -412,6 +426,10 @@ function cheapestWalk(grid: CableGrid, from: number, to: number, radius: number,
     return price;
   };
   if (!Number.isFinite(costOf(from)) || !Number.isFinite(costOf(to))) return null;
+  // If an earlier lead with the same (radius, need) exhausted one connected component, any later lead with one end
+  // inside that component and the other outside cannot reach across either (the walkable graph is undirected).
+  if (tables.failedComponent && done[from] !== done[to]) return null;
+  tables.failedComponent = false;
   g.fill(Infinity);
   came.fill(-1);
   done.fill(0);
@@ -473,7 +491,10 @@ function cheapestWalk(grid: CableGrid, from: number, to: number, radius: number,
       }
     }
   }
-  if (came[to] < 0 && to !== from) return null;
+  if (came[to] < 0 && to !== from) {
+    tables.failedComponent = true;
+    return null;
+  }
   const walk = [to];
   while (walk[walk.length - 1] !== from) walk.push(came[walk[walk.length - 1]]);
   return walk.reverse();
@@ -818,9 +839,10 @@ export function levelCableEnd(triangles: ArrayLike<number>, entry: CableEnd, exi
     const b: Vec3 = [triangles[t + 3], triangles[t + 4], triangles[t + 5]];
     const c: Vec3 = [triangles[t + 6], triangles[t + 7], triangles[t + 8]];
     const facing = unit(cross(sub(b, a), sub(c, a)));
-    if (dot(facing, normal) < 0.7) continue;
+    if (!(dot(facing, normal) >= 0.7)) continue;
     const onTriangle = closestPointOnTriangle(moved, a, b, c);
     const distance = len(sub(moved, onTriangle));
+    if (!Number.isFinite(distance)) continue;
     if (!best || distance < best.distance - 1e-9) best = { distance, point: onTriangle, normal: facing };
   }
   return best ? { point: best.point, normal: best.normal } : exit;
@@ -880,9 +902,10 @@ export function cableEndNear(triangles: ArrayLike<number>, point: Vec3): CableEn
     const b: Vec3 = [triangles[t + 3], triangles[t + 4], triangles[t + 5]];
     const c: Vec3 = [triangles[t + 6], triangles[t + 7], triangles[t + 8]];
     const normal = unit(cross(sub(b, a), sub(c, a)));
-    if (len(normal) < 0.5) continue;
+    if (!(len(normal) >= 0.5)) continue;
     const onTriangle = closestPointOnTriangle(point, a, b, c);
     const distance = len(sub(point, onTriangle));
+    if (!Number.isFinite(distance)) continue;
     if (!best || distance < best.distance - 1e-9) best = { distance, point: onTriangle, normal };
   }
   return best ? { point: best.point, normal: best.normal } : null;

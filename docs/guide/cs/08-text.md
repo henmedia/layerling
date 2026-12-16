@@ -143,7 +143,7 @@ Do {{ui:textLayers.names}} zadejte nejvýše sto jmen, každé na samostatný ř
 
 Štítek používá místo textu SVG symbol, například srdce, mrak nebo logo kroužku. Nahoře je symbol, pod ním širší obrys druhé barvy a dole souvislá podložka.
 
-- **Nový štítek:** vyberte {{ui:shape.iconTag}}. V okně zvolte {{ui:iconTag.browse}}, soubor SVG, PNG nebo JPG, zkontrolujte obrázek, nastavte {{ui:iconTag.width}} a potvrďte {{ui:iconTag.ok}}. Štítek vznikne uprostřed podložky se stejnými vrstvami jako nová jmenovka.
+- **Nový štítek:** vyberte {{ui:shape.iconTag}}. V okně zvolte {{ui:iconTag.browse}}, soubor SVG, PNG nebo JPG, zkontrolujte obrázek, nastavte {{ui:iconTag.width}} (v nejširším místě, bez ouška pro kroužek: ikona se z ní dopočítá) a potvrďte {{ui:iconTag.ok}}. Štítek vznikne uprostřed podložky se stejnými vrstvami jako nová jmenovka.
 - **Z tělesa náčrtu:** importované SVG i vlastní náčrt nabízí nahoře {{ui:nameTag.makeLayers}}.
 
 Karta {{ui:iconTag.title}} obsahuje:

@@ -1,6 +1,6 @@
 import { JoinType, type BoundingBox, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
-import { shellOpenSides } from "@/lib/shellLimits";
+import { CANNOT_HOLLOW_OUTWARD_MESSAGE, SHELL_SIDES, shellOpenSides } from "@/lib/shellLimits";
 import type { ShellEdges, ShellOpenings, ShellSide } from "@/types/layerling";
 import type { CadModifierMeshPart, CadModifierProfilePart } from "@/lib/cadModifierTypes";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
@@ -945,6 +945,125 @@ export function shellSolid(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
     return shellBody(cad, cleaned ?? solid, thickness, openings, edges, cleaned === null ? { value: outlined } : undefined);
   } finally {
     if (cleaned !== null) cad.release(cleaned);
+  }
+}
+
+/**
+ * Hollows one solid with the wall grown outward (Discussion #2753): the body keeps its place and size and becomes the
+ * cavity. The body grown by the wall, cut off level with each open side, with the body taken out of it; where a side's
+ * opening slopes, or the growing fails, the kernel's thick solid outward. `grownBody` grows bodies the kernel's own
+ * offset cannot do (a torus, #2187). Sharp outer corners the kernel cannot build come out rounded.
+ */
+export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", grownBody?: () => ShapeHandle | null) {
+  const faces = cad.getSubShapes(solid, "face");
+  const box = cad.getBoundingBox(solid, false);
+  const bodyVolume = cad.getVolume(solid);
+  // A closed side lies a wall further out, an open one where the body's own was: anything else is no wall round it.
+  // A slanting or turned opening cuts into the sides next to it, which then reach less far out, but never less than the body.
+  const reachesOut = (result: ShapeHandle, flat: boolean, open: readonly ShellSide[], normals: Array<{ x: number; y: number; z: number }>) => {
+    const now = cad.getBoundingBox(result, false);
+    const slack = Math.max(1e-3, thickness * 1e-3);
+    return SHELL_SIDES.every((side) => {
+      const { axis, sign } = SIDE_AXES[side];
+      const moved = sign > 0 ? now[`${axis}max`] - box[`${axis}max`] : box[`${axis}min`] - now[`${axis}min`];
+      if (open.includes(side)) {
+        if (!flat) return true;
+        // When every perpendicular side is open too (only the opposite side stays closed), no wall reaches this side.
+        const noSideWall = SHELL_SIDES.every((other) => SIDE_AXES[other].axis === axis || open.includes(other));
+        return noSideWall ? moved <= slack : Math.abs(moved) <= slack;
+      }
+      return moved >= (normals.some((normal) => normal[axis] * sign > 1e-3) ? 0 : thickness) - slack;
+    });
+  };
+  try {
+    const bySide = shellOpeningFacesBySide(cad, solid, faces, openings);
+    const open = [...bySide.values()].flat();
+    const missing = [...bySide.entries()].find(([, sideFaces]) => sideFaces.length === 0)?.[0];
+    if (missing && (Array.isArray(openings) || open.length === 0)) throw new Error(`This body has no flat ${missing} face to leave open`);
+    // "Top and bottom" on a cone: only the bottom has a face to leave open, so the tip keeps its wall.
+    const openSides = [...bySide.entries()].filter(([, sideFaces]) => sideFaces.length > 0);
+    const openNormals = openSides.flatMap(([side, sideFaces]) => sideFaces.map((face) => ({ side, normal: orientedFaceNormal(cad, face, cad.getSurfaceCenterOfMass(face)) })));
+    const flat = openNormals.every(({ side, normal }) => normal[SIDE_AXES[side].axis] * SIDE_AXES[side].sign > 0.999);
+    // One closed body, its volume what was asked for: a pocket in an open side would leave its lining loose inside.
+    const checked = (result: ShapeHandle, wallVolume: number | null): ShapeHandle | null => {
+      const solids = cad.isSolid(result) ? [cad.copy(result)] : cad.getSubShapes(result, "solid");
+      let keep: ShapeHandle | null = null;
+      try {
+        const [wall] = solids;
+        const volume = solids.length === 1 ? cad.getVolume(wall) : 0;
+        const good = solids.length === 1 && shapeIsValid(cad, wall) && volume > 0 && reachesOut(wall, flat, openSides.map(([side]) => side), flat ? [] : openNormals.map(({ normal }) => normal))
+          && (wallVolume === null || Math.abs(volume - wallVolume) <= (bodyVolume + wallVolume) * 1e-5);
+        if (good) keep = wall;
+        return keep;
+      } finally {
+        releaseAll(cad, keep === null ? solids : solids.filter((handle) => handle !== keep));
+      }
+    };
+    const attempt = (build: (own: (handle: ShapeHandle) => ShapeHandle) => ShapeHandle | null): ShapeHandle | null => {
+      const owned: ShapeHandle[] = [];
+      try {
+        return build((handle) => {
+          owned.push(handle);
+          return handle;
+        });
+      } catch (error) {
+        if (mustSurface(error)) throw error;
+        return null;
+      } finally {
+        releaseAll(cad, owned);
+      }
+    };
+    const joins = edges === "sharp" ? [JoinType.Intersection, JoinType.Arc] as const : [JoinType.Arc, JoinType.Intersection] as const;
+    for (const join of joins) {
+      if (flat) {
+        const wall = attempt((own) => {
+          let grown = grownBody?.() ?? checkedOffset(cad, solid, thickness, false, [join], [1e-6, 1e-3]);
+          if (!grown) {
+            // Parts grouped into one body keep seams across their flat faces, which sharp corners cannot run over. A body
+            // without any is not grown a second time: on a smooth head that alone took ten seconds and more.
+            const joined = own(cad.unifySameDomain(solid));
+            const joinedFaces = cad.getSubShapes(joined, "face");
+            const seams = joinedFaces.length < faces.length;
+            releaseAll(cad, joinedFaces);
+            if (seams) grown = checkedOffset(cad, joined, thickness, false, [join], [1e-6, 1e-3]);
+          }
+          if (!grown) return null;
+          own(grown);
+          const reach = cad.getBoundingBox(grown, false);
+          const low = { x: reach.xmin - 1, y: reach.ymin - 1, z: reach.zmin - 1 };
+          const high = { x: reach.xmax + 1, y: reach.ymax + 1, z: reach.zmax + 1 };
+          for (const [side] of openSides) {
+            const { axis, sign } = SIDE_AXES[side];
+            if (sign > 0) high[axis] = box[`${axis}max`];
+            else low[axis] = box[`${axis}min`];
+          }
+          const room = open.length > 0
+            ? own(cad.common(grown, own(cad.translate(own(cad.makeBox(high.x - low.x, high.y - low.y, high.z - low.z)), low.x, low.y, low.z))))
+            : grown;
+          return checked(own(cad.cut(room, solid)), cad.getVolume(room) - bodyVolume);
+        });
+        if (wall) return wall;
+      }
+      if (open.length === 0) continue;
+      for (const tolerance of [1e-6, 1e-3]) {
+        const wall = attempt((own) => {
+          const result = checked(own(cad.shell(solid, open, -thickness, tolerance, join)), null);
+          if (!result) return null;
+          // The body is the cavity: no wall may stand in it.
+          let keep = false;
+          try {
+            keep = Math.abs(cad.getVolume(own(cad.common(result, solid)))) <= bodyVolume * 1e-5;
+          } finally {
+            if (!keep) releaseAll(cad, [result]);
+          }
+          return keep ? result : null;
+        });
+        if (wall) return wall;
+      }
+    }
+    throw new Error(CANNOT_HOLLOW_OUTWARD_MESSAGE);
+  } finally {
+    releaseAll(cad, faces);
   }
 }
 

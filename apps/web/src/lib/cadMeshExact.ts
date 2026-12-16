@@ -695,6 +695,13 @@ function ellipseEdges(cad: OcctKernel, e: Ellipse, pts: V3[], closed: boolean): 
     const d = sub(p, e.center);
     return Math.atan2(dot(d, e.yDir) / e.minor, dot(d, e.xDir) / e.major);
   };
+  const at = (t: number): V3 => add(e.center, add(scale(e.xDir, e.major * Math.cos(t)), scale(e.yDir, e.minor * Math.sin(t))));
+  // An open ellipse edge must meet its neighbours at the chain's exact corners (well inside OCCT's 1e-7 vertex
+  // tolerance), otherwise makeWire drops the disconnected edges and breaks the face.
+  if (!closed) {
+    const start = pts[0], end = pts[pts.length - 1];
+    if (norm(sub(start, at(param(start)))) > 1e-8 || norm(sub(end, at(param(end)))) > 1e-8) return null;
+  }
   const TWO_PI = 2 * Math.PI;
   const arc = (from: V3, through: V3, to: V3) => {
     const t0 = param(from), tm = param(through), t1 = param(to);

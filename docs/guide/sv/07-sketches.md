@@ -44,8 +44,10 @@ Klicka ut en tredje punkt som bågen går igenom.
 Klicka på en punkt och dra i den riktning linjen ska fortsätta, som med pennverktyget i Illustrator eller Inkscape.
 => Ju längre du drar, desto mer böjs kurvan.
 => Sträckan till den nya punkten böjer sig samtidigt som du drar, så du ser direkt vad du får.
+=> När du släpper böjer sig den streckade linjen till pekaren också: den visar nästa sträcka så som ett klick skulle rita den.
 > Kommer du från Tinkercad och vill bara klicka ut punkter? Välj {{ui:sketch.smooth}}.
 > Den första sträckan böjs bara i sin startpunkt om du drar även i den första punkten. Med bara ett klick lämnar linjen den punkten rakt; för att böja den senare markerar du punkten med {{ui:sketch.select}} och drar i dess handtag.
+> En punkt som du bara klickar drar ingenting: mellan två klickade punkter förblir linjen rak, som i Tinkercad. Dess handtag visas ändå, så du kan böja den senare.
 > Med {{ui:sketch.bezierSplit}} ([[8]]) påslagen i ritgruppen får nya dragna Bézier-punkter delade handtag direkt: medan du drar kommer båda fortfarande ut symmetriskt, sedan justeras varje sida för sig, och layerling kommer ihåg brytaren.
 :::
 

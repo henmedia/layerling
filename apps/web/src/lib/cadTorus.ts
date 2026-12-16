@@ -74,7 +74,8 @@ function onlyOne(cad: OcctKernel, shape: ShapeHandle, kind: "solid" | "face"): S
   } catch (error) {
     try {
       cad.release(shape);
-    } catch {
+    } catch (releaseError) {
+      if (isKernelMemoryFault(releaseError)) throw releaseError;
       // already gone
     }
     throw error;

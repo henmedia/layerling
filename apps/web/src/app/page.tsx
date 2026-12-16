@@ -1641,11 +1641,16 @@ export default function Home() {
   };
   /** Saves of working copies inside a server folder still on their way, waited for before the folder is renamed or removed. */
   const settledSavesUnder = async (folderPath: string) => {
-    const inside = projectsRef.current.filter((project) => {
-      const where = project.sharedProject?.path ?? "";
-      return Boolean(project.sharedProject) && (where === folderPath || where.startsWith(`${folderPath}/`));
-    });
-    await Promise.all(inside.map((project) => sharedSavesRef.current[project.id]?.catch(() => undefined)));
+    for (let round = 0; round < 8; round += 1) {
+      const pending = projectsRef.current
+        .filter((project) => {
+          const where = project.sharedProject?.path ?? "";
+          return Boolean(project.sharedProject) && (where === folderPath || where.startsWith(`${folderPath}/`)) && Boolean(sharedSavesRef.current[project.id]);
+        })
+        .map((project) => sharedSavesRef.current[project.id]?.catch(() => undefined));
+      if (pending.length === 0) return;
+      await Promise.all(pending);
+    }
   };
   const [projectSaveFailure, setProjectSaveFailure] = useState<{ message: string; at: number; historyTrimmed?: boolean } | null>(null);
   // Designs whose newest state could not be stored (#1652): the revision that failed, until a newer save gets through. While
@@ -2009,13 +2014,17 @@ export default function Home() {
   // Closing the window while a save is still being written would lose it; the
   // browser asks first. A save takes well under a second, so this rarely shows.
   useEffect(() => {
+    const hasPendingSave = () => (
+      Object.keys(projectShapeSaveQueuesRef.current).length > 0
+      || Object.keys(sharedSavesRef.current).length > 0
+    );
     const warnWhileSaving = (event: BeforeUnloadEvent) => {
       // A change of the last moment has not reached the save queue yet (the editor gathers changes for a moment
       // before it hands them on), so the tab would close without a word. Asking the editor to hand them on now
       // is done at once and does nothing when nothing waits.
       window.dispatchEvent(new Event(SAVE_NOW_EVENT));
       // Also once a save has failed: the newest state lives only in this tab then (#1652).
-      if (Object.keys(projectShapeSaveQueuesRef.current).length === 0 && unsavedProjectsRef.current.size === 0) return;
+      if (!hasPendingSave() && unsavedProjectsRef.current.size === 0) return;
       // "Reload anyway" in the update notice was the answer already (#1639).
       if (leaveGuardReleased()) return;
       event.preventDefault();
@@ -2024,7 +2033,7 @@ export default function Home() {
     window.addEventListener("beforeunload", warnWhileSaving);
     // A reload layerling starts itself waits for this and does not throw an unstored design away (#1639).
     provideDesignSaveState(() => ({
-      saving: Object.keys(projectShapeSaveQueuesRef.current).length > 0,
+      saving: hasPendingSave(),
       unsaved: unsavedProjectsRef.current.size > 0,
     }));
     return () => window.removeEventListener("beforeunload", warnWhileSaving);
@@ -2843,7 +2852,7 @@ export default function Home() {
     forgetUnsavedDesigns(projectIds);
     // Every save in the queue, not only the one there now: a save queued behind it would write the design back.
     await Promise.all(projectIds.map((projectId) => settledProjectSaves(projectShapeSaveQueuesRef.current, projectId)));
-    setProjects((current) => current.filter((project) => !projectIds.includes(project.id)));
+    updateProjectsNow((current) => current.filter((project) => !projectIds.includes(project.id)));
     setProjectShapesById((current) => {
       const next = { ...current };
       projectIds.forEach((projectId) => delete next[projectId]);
@@ -2976,12 +2985,21 @@ export default function Home() {
       // place is written at once for the save queued next (Antigravity round 35).
       const { live, workingId } = await settledSharedCard(sharedProject);
       const from = live.path ?? "";
+      let alreadyThere = false;
       const step = async (): Promise<SharedProject | undefined> => {
-        const query = new URLSearchParams({ fileName: live.fileName, moveTo: targetPath });
-        if (from) query.set("path", from);
+        const currentBinding = workingId ? projectsRef.current.find((project) => project.id === workingId)?.sharedProject : undefined;
+        const activeFileName = currentBinding?.fileName ?? live.fileName;
+        const activeFrom = currentBinding ? (currentBinding.path ?? "") : from;
+        const activeRevision = currentBinding?.revision ?? live.revision;
+        if (activeFrom === targetPath) {
+          alreadyThere = true;
+          return undefined;
+        }
+        const query = new URLSearchParams({ fileName: activeFileName, moveTo: targetPath });
+        if (activeFrom) query.set("path", activeFrom);
         const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${query.toString()}`, {
           method: "POST",
-          headers: { "If-Match": `"${live.revision}"` },
+          headers: { "If-Match": `"${activeRevision}"` },
         });
         const payload = await response.json().catch(() => ({})) as { error?: string; project?: SharedProject; currentRevision?: string };
         if (!response.ok || !payload.project) {
@@ -2995,13 +3013,14 @@ export default function Home() {
         // save still writes where the project now lives.
         updateProjectsNow((current) => current.map((project) => {
           const binding = project.sharedProject;
-          if (!binding || binding.fileName !== done.fileName || (binding.path ?? "") !== from) return project;
-          return { ...project, sharedProject: { ...binding, path: done.path ?? targetPath, revision: done.revision } };
+          if (!binding || (binding.fileName !== done.fileName && binding.fileName !== activeFileName) || (binding.path ?? "") !== activeFrom) return project;
+          return { ...project, sharedProject: { ...binding, fileName: done.fileName, path: done.path ?? targetPath, revision: done.revision } };
         }));
         return done;
       };
       if (from === targetPath) return;
       const moved = await (workingId ? queueSharedStep(workingId, step) : step());
+      if (alreadyThere) return;
       if (!moved) throw new Error(t("notice.moveSharedFailed"));
       await refreshSharedProjects();
       // "in Server" reads like a folder nobody named that way, so the top of
@@ -3164,6 +3183,13 @@ export default function Home() {
       // the design stays tied to that one (Antigravity round 30).
       // Packed before a rename that has run since: the file it meant now has the new name (Antigravity round 35).
       const own = activeProject.sharedProject;
+      // An automatic save meant for a server file after "Take into browser" unbound it must not recreate the deleted
+      // file with If-None-Match: "*" and re-bind the local design back to the server.
+      if (targetFileName && !detached && !own) {
+        failure = new Error(t("status.sharedNoProject"));
+        failure.conflict = true;
+        return undefined;
+      }
       const meantFile = !detached && own && targetFileName && renamedAwayRef.current[projectId]?.has(targetFileName) ? own.fileName : targetFileName;
       const { fileName, saveBackToSource } = sharedProjectSaveTarget({
         projectName: activeProject.name,

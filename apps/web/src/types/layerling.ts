@@ -9,6 +9,7 @@ export type ShapeKind =
   | "scribble"
   | "cone"
   | "pyramid"
+  | "trapezohedron"
   | "roof"
   | "text"
   | "roundRoof"
@@ -836,6 +837,11 @@ export type ShapeCustomization = {
   drillPointAngle?: number;
   /** Box set as a hole: corner relief (Discussion #2296), the diameter of the round hole on each corner, as on the shape. */
   cornerRelief?: number;
+  /** Box, cylinder, ellipse, polygon, rounded box and slot: the flare at the foot and the top in mm, as on the shape. */
+  flareBottom?: number;
+  flareTop?: number;
+  /** Both flares a 45-degree chamfer, as on the shape. */
+  flareChamfer?: boolean;
   /** Counterbore, countersink and double countersink: a slotted hole (Discussion #1531), as on the shape. */
   screwHoleSlot?: boolean;
   /** Countersink and double countersink: how far in mm the head sits below the face (Discussion #1531), as on the shape. */
@@ -1368,6 +1374,8 @@ export type EdgeTreatmentFeature = {
   shellShelfSpacing?: number;
   /** Only for "shell" with the bottom closed (#2466): the floor's thickness in mm, measured from the underside of the body to the inside of the floor; missing means as thick as the wall. Not with `shellStack` or `shellGrid`, which set the floor themselves. */
   shellFloor?: number;
+  /** Only for "shell" (Discussion #2753): the wall grown outward round the body, which becomes the cavity; missing means inward. Not with a floor of its own, stacking, a Gridfinity floor, dividers or ledges. */
+  shellOutward?: boolean;
   /** Only for "offset": the faces moved inward, the body shrunk; missing means grown. */
   offsetShrink?: boolean;
   /** Only for "offset" (#1057): only the sides moved, flat tops and bottoms kept at their heights; missing means every face. */
@@ -2348,6 +2356,17 @@ export type WorkplaneShape = {
    * a solid box keeps it and builds sharp (cornerRelief.ts).
    */
   cornerRelief?: number;
+  /**
+   * A flare at the shape's foot (a comment on PR #2486): a fillet in mm that runs outward from the walls into the face
+   * the shape stands on, as the edge tool rounds the edge where two grouped parts meet, but kept by the shape through
+   * grouping and ungrouping. The box, cylinder, ellipse, polygon, rounded box with flat ends and slot take it; the
+   * shape's size stays its body's, the flare reaches outside it (shapeFlare.ts). Missing or 0 means none.
+   */
+  flareBottom?: number;
+  /** The same flare at the shape's top in mm: on a hole whose top is flush with a face, it rounds the hole's rim. */
+  flareTop?: number;
+  /** Both flares a 45-degree chamfer instead of a fillet. */
+  flareChamfer?: boolean;
   /**
    * Counterbore, countersink and double countersink: a slotted hole (Discussion #1531). The head and the shaft run
    * along a slot instead of standing round, so the part can still be moved a little before the screw is tightened.

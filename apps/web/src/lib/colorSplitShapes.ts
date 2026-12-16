@@ -39,7 +39,7 @@ export function colorSplitSource(targets: readonly WorkplaneShape[]): ColorSplit
     const painted = canPaintShape(shape) ? paintedWorldMesh(shape) : null;
     const mesh = painted?.mesh ?? meshForShape(shape);
     const offset = vertices.length;
-    vertices.push(...mesh.vertices);
+    for (let i = 0; i < mesh.vertices.length; i += 1) vertices.push(mesh.vertices[i]);
     mesh.faces.forEach(([a, b, c], face) => {
       faces.push([a + offset, b + offset, c + offset]);
       colors.push((painted?.faceColors[face] ?? shape.color).toLowerCase());

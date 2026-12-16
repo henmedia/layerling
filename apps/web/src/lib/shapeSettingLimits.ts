@@ -15,6 +15,13 @@ export const MIN_SLOT_END_RATIO = 0.1;
 export const MIN_DRILL_POINT_ANGLE = 60;
 export const MAX_DRILL_POINT_ANGLE = 150;
 
+// Flare at a shape's foot and top (shapeFlare.ts)
+/** A tenth of a millimetre is about the finest a printer shows; 50 mm is a flare far wider than any foot needs. */
+export const MIN_SHAPE_FLARE = 0.1;
+export const MAX_SHAPE_FLARE = 50;
+/** The shapes whose walls can stand straight up between a flat foot and a flat top, so they take a flare. */
+export const FLARE_KINDS: ReadonlySet<string> = new Set(["box", "cylinder", "ellipse", "polygon", "roundedBox", "slot"]);
+
 // Corner relief (cornerRelief.ts)
 export const MIN_CORNER_RELIEF = 0.1;
 export const MAX_CORNER_RELIEF = 5;

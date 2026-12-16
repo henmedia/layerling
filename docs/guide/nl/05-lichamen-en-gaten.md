@@ -36,6 +36,10 @@ Bij grote meshes, zoals een geïmporteerde STL met honderdduizenden driehoeken, 
 
 Je kunt een groep behandelen als een vorm: verplaatsen, draaien, kleuren, opnieuw groeperen. {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) heft de groep op en de losse onderdelen zijn terug. Zitten er groepen in de groep, dan heft {{ui:contextMenu.ungroupAll}} in het rechtsklikmenu of in het zoeken naar opdrachten ([[Ctrl]]+[[K]]) ze allemaal in één stap op; bundels en vergrendelde groepen blijven heel.
 
+### Een afgeronde voet die bij de vorm blijft
+
+Staat een pen op een plaat, dan kan het randgereedschap de rand tussen beide afronden zodra ze gegroepeerd zijn, maar die afronding hoort bij de groep en is weg als je de groep opheft. Geef in plaats daarvan de pen zelf een {{ui:prop.flareBottom}}: de voet loopt dan in een holle boog uit in het vlak waarop hij staat, en dat blijft bij de pen als je groepeert, de groep opheft, kopieert of van formaat verandert. {{ui:prop.flareTop}} doet hetzelfde aan de bovenkant; bij een gat dat bovenaan gelijk ligt met een vlak rondt het de rand van het gat af. Met {{ui:prop.flareStyle}} worden beide een afschuining van 45°. Het blok, de cilinder, de ellips, de veelhoek, de capsule en een afgerond blok met vlakke boven- en onderkant hebben het. De maat van de vorm blijft die van het lichaam; de afronding steekt erbuiten.
+
 ### Een groep een gat maken
 
 Ook een hele groep kan een lichaam of een gat zijn. Daarbij geldt een eenvoudige regel:

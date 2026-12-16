@@ -65,7 +65,7 @@ Un font propriu rămâne **în acest browser, pe acest computer**. Alt browser s
 
 ### Transmiterea proiectelor cu un font propriu
 
-Un proiect **nu păstrează fișierul de font**, ci doar conturul literelor pe care le folosesc textele lui, inclusiv cele din pașii anteriori ai istoricului. Dacă un text spune „Hello”, merg odată cu el doar H, e, l și o. Asta este valabil pentru orice mod de salvare a unui proiect: în browser, pe propriul server, ca fișier `.lyl` și în {{ui:myShapes.title}}.
+Un proiect **nu păstrează fișierul de font**, ci doar contururile literelor de la A la Z și de la a la z, după care sunt dimensionate și spațiate literele, precum și ale celorlalte caractere folosite de textele lui, inclusiv cele din pașii anteriori ai istoricului. Dacă un text spune „Café 2”, merg odată cu el literele latine, é și 2. Asta este valabil pentru orice mod de salvare a unui proiect: în browser, pe propriul server, ca fișier `.lyl` și în {{ui:myShapes.title}}.
 
 Deci:
 

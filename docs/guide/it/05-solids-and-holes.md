@@ -36,6 +36,10 @@ Se il gruppo contiene più solidi, questi vengono uniti. Due solidi a contatto d
 
 Puoi trattare un gruppo come una forma: spostarlo, ruotarlo, cambiarne il colore e raggrupparlo di nuovo. {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) scioglie il gruppo e ripristina le singole parti. Se il gruppo contiene altri gruppi, {{ui:contextMenu.ungroupAll}} nel menu del clic destro o nella ricerca dei comandi ([[Ctrl]]+[[K]]) li scioglie tutti in un passaggio; i fasci e i gruppi bloccati restano interi.
 
+### Un piede raccordato che resta con la forma
+
+Quando un perno poggia su una piastra, lo strumento spigoli può raccordare lo spigolo tra i due una volta raggruppati, ma quel raccordo appartiene al gruppo e sparisce quando lo separi. Dai invece al perno stesso un {{ui:prop.flareBottom}}: il suo piede si allarga allora con una curva concava nella faccia su cui poggia, e resta con il perno quando raggruppi, separi, copi o ridimensioni. {{ui:prop.flareTop}} fa lo stesso in alto; su un foro la cui parte superiore è a filo con una faccia, arrotonda il bordo del foro. Con {{ui:prop.flareStyle}} entrambi diventano uno smusso a 45°. Lo accettano il parallelepipedo, il cilindro, l'ellisse, il poligono, la capsula e un parallelepipedo arrotondato con sopra e sotto piatti. La dimensione della forma resta quella del suo corpo; il raccordo sporge oltre.
+
 ### Trasformare un gruppo in un foro
 
 Anche un intero gruppo può essere solido o foro. Si applica una regola semplice:

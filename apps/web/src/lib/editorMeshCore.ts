@@ -56,7 +56,9 @@ import { createRoundedPolygonGeometry } from "@/lib/roundedPolygonGeometry";
 import { shapeHasAlongDeform, slopeMesh } from "@/lib/slopeAlong";
 import { createBooleanHalfSphereGeometry, createBooleanHollowCylinderGeometry, createBooleanRoundRoofGeometry, createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
+import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { createHeadGeometry } from "@/lib/headShape";
+import { createTrapezohedronGeometry } from "@/lib/trapezohedronShape";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
 import { createSnapFitGeometry } from "@/lib/snapFit";
 import { createLatchGeometry } from "@/lib/latchShape";
@@ -473,6 +475,10 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
   const size = Math.min(width, depth);
   let geometry: THREE.BufferGeometry | null = null;
 
+  // A flared shape (shapeFlare.ts): its outline pushed up and run out at the foot and top, built at its size.
+  const flared = createFlaredShapeGeometry(shape);
+  if (flared) return bufferGeometryToMeshData(sanitizeName(shape.name), flared);
+
   switch (shape.kind) {
     case "box":
       geometry = shape.radius && shape.radius > 0
@@ -516,6 +522,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
     }
     case "pyramid":
       geometry = createPyramidGeometry(width, height, depth, shape.sides ?? 4, shape.topWidth, shape.topDepth);
+      break;
+    case "trapezohedron":
+      geometry = createTrapezohedronGeometry(width, height, depth, shape.sides);
       break;
     case "roof":
       geometry = createBooleanRoofGeometry(width, height, depth);

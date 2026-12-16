@@ -29,8 +29,10 @@ vi.mock("fflate", async (original) => {
 
 const customShapes = vi.hoisted(() => ({ list: null as unknown, read: (() => Promise.reject(new Error("unset"))) as (shape: { fileName: string }) => Promise<Uint8Array> }));
 vi.mock("@/lib/customShapesServer", () => ({
+  CUSTOM_SHAPES_FOLDER: "Custom shapes",
   listServerCustomShapes: () => Promise.resolve(customShapes.list),
   readServerCustomShape: (shape: { fileName: string }) => customShapes.read(shape),
+  readServerCustomShapeWithRevision: async (shape: { fileName: string }) => ({ bytes: await customShapes.read(shape) }),
 }));
 
 import { exportLylProject, readLylCardText, withLylProjectName, withLylThumbnail } from "@/lib/lylProject";

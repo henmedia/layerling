@@ -311,15 +311,15 @@ Jos liittimen tapit veisivät rakoja, joita haluat käyttää, {{ui:shape.skadis
 
 Helpommin onnistuu istukan ominaisuuksien kohdalla {{ui:prop.tClipSeatHole}}: aseta {{ui:prop.tClipSeatWall}} osan paksuudeksi siinä kohdassa, aseta istukka takapinta osan takapinnan tasalle ja ryhmitä ne kerran. Istukka leikkaa silloin itse pyöreän reikänsä osan läpi, eikä reikää tarvitse tehdä ensin.
 
-## VESA plate
+## VESA-levy
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+{{ui:shape.vesaPlate}} (muotokirjasto, kohdassa {{ui:library.section.systems}}) on litteä levy, jossa on näyttöjen takapuolella käytettävän VESA MIS-D (FDMI) -kiinnityksen neljä reikää: 75 × 75 mm tai 100 × 100 mm keskipisteestä keskipisteeseen M4-ruuveille. Uusi levy alkaa 75 mm:n kuviolla; asetusten {{ui:vesaPlate.pattern}} vaihtaa sen 100:aan, ja levy kasvaa tai kutistuu erotuksen verran, jotta reuna reikien ympärillä säilyy. Levy makaa litteänä niin kuin se tulostetaan.
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- {{ui:prop.width}} ja {{ui:prop.length}} määräävät levyn koon, ja {{ui:vesaPlate.thickness}} sen paksuuden (aluksi 5 mm). Uusi levy ulottuu 10 mm ulompien reikien ohi: 95 × 95 mm (75) ja 120 × 120 mm (100).
+- {{ui:vesaPlate.hole}} on aluksi 4,5 mm, mikä antaa M4-ruuville hieman pelivaraa tulostukseen. Kokeile M3-ruuville 3,4 mm ja M5-ruuville 5,5 mm; tulostimet eroavat toisistaan, joten tulosta yksi levy ja kokeile ruuveja ennen ison osan tulostamista.
+- {{ui:vesaPlate.corner}} pyöristää neljä kulmaa, mutta ei koskaan niin paljon, että reiän ympärille jäisi alle 2 mm levyä.
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+Reiät pysyvät aina tarkasti kuviossaan levyn keskikohdan ympärillä koosta riippumatta. Jos levy on pienempi kuin kuvio plus reikä ja 4 mm kumpaankin suuntaan, se jää umpinaiseksi, ja {{ui:vesaPlate.hole}}-kentän alla oleva rivi kertoo tarvittavan koon. Piirrä levylle se, mitä sen tulee kannatella, ja yhdistä ne, tai kopioi levy sovittimeksi kahden kiinnikkeen väliin.
 
 ## Sarana
 
@@ -395,7 +395,7 @@ Muoto tulee reikänä eteenpäin suunnattuna. Aseta {{ui:prop.portDepth}} hieman
 
 Kortti näyttää, mihin sen ruuvipylväät tulevat ja kuinka korkean kotelon täytyy olla. Aukkoja varten anna liittimille tilaa asetuksella {{ui:sbcBoard.clearance}} – 0,2–0,5 mm tulostetulle kotelolle – muuta kortin kopio reiäksi, sijoita se kohtaan, jossa kortti kotelossa istuu, ja ryhmitä se kotelon kanssa: jokainen reunan liitin leikkaa oman aukkonsa seinämän läpi. Oikeat liittimet työntyvät ulos kortista vain 1–3 mm eli vähemmän kuin monet seinämät ovat paksuja: {{ui:sbcBoard.reach}} saa jokaisen reunan liittimen ulottumaan tämän verran pidemmälle sivullaan, joten se leikkaa suoraan läpi – hieman seinämän paksuutta enemmän. Toinen kortti tai asetus luo sen uudelleen paikalleen. Jokainen kortti ottaa molemmat asetukset vastaan samalla tavalla.
 
-Myös microSD-korttipaikka on vasemman reunan liitin piirilevyn alla (Zero 2 W:ssä päällä), joten ulottuma leikkaa kortin kulkutien seinämän läpi; piirilevy seisoo tällöin korttipaikan varassa 1,4 mm alapintansa yläpuolella. Myös lattakaapelit voidaan tuoda ulos: {{ui:sbcBoard.ribbonUp}} avaa kamera-, näyttö- ja PCIe-liittimet ylös kannen läpi, ja {{ui:sbcBoard.ribbonSide}} vetää jokaisesta aukon sen pitkän sivun poikki – kaapelin lähtösuuntaan – lähemmälle reunalle ja siitä edelleen ulottuman verran; Raspberry Pi 5:ssä kamera- ja näyttökaapelit tulevat ulos PCIe-päästä kolmena aukkona päällekkäin, kun taas Pi 4:ssä ja 3 B+:ssa kameran aukko on näytön yläpuolella. {{ui:sbcBoard.gpioUp}} tuo nastariman ylös kannen läpi HAT-lisäkorttia tai hyppylankoja varten. Ylöspäin menevät osat ulottuvat mitan {{ui:sbcBoard.upReach}} verran yläpinnan yli, vähintään 20 mm, ja saavat väljyyden ympärilleen.
+Myös microSD-korttipaikka on vasemman reunan liitin piirilevyn alla (Zero 2 W:ssä päällä), joten ulottuma leikkaa kortin kulkutien seinämän läpi; piirilevy seisoo tällöin korttipaikan varassa, joka on 1,4 mm sen alapinnan alla. Myös lattakaapelit voidaan tuoda ulos: {{ui:sbcBoard.ribbonUp}} avaa kamera-, näyttö- ja PCIe-liittimet ylös kannen läpi, ja {{ui:sbcBoard.ribbonSide}} vetää jokaisesta aukon sen pitkän sivun poikki – kaapelin lähtösuuntaan – lähemmälle reunalle ja siitä edelleen ulottuman verran; Raspberry Pi 5:ssä kamera- ja näyttökaapelit tulevat ulos PCIe-päästä kolmena aukkona päällekkäin, kun taas Pi 4:ssä ja 3 B+:ssa kameran aukko on näytön yläpuolella. {{ui:sbcBoard.gpioUp}} tuo nastariman ylös kannen läpi HAT-lisäkorttia tai hyppylankoja varten. Ylöspäin menevät osat ulottuvat mitan {{ui:sbcBoard.upReach}} verran yläpinnan yli, vähintään 20 mm, ja saavat väljyyden ympärilleen.
 
 ## Tasaupotus ja kartioupotus
 

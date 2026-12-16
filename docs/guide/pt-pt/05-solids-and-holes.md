@@ -36,6 +36,10 @@ Com malhas grandes, como um ficheiro STL importado com centenas de milhares de t
 
 Podes tratar um grupo como uma forma: mover, rodar, colorir, voltar a agrupar. {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) dissolve-o e as peças individuais voltam a aparecer. Quando há grupos dentro do grupo, {{ui:contextMenu.ungroupAll}} no menu de contexto ou na pesquisa de comandos ([[Ctrl]]+[[K]]) separa-os a todos num só passo; os conjuntos e os grupos bloqueados no interior mantêm-se inteiros.
 
+### Um pé arredondado que fica com a forma
+
+Quando um pino assenta numa placa, a ferramenta de arestas pode arredondar a aresta entre eles depois de agrupados, mas esse arredondamento pertence ao grupo e desaparece quando desagrupa. Em vez disso, dê ao próprio pino um {{ui:prop.flareBottom}}: o pé abre-se então numa curva côncava na face em que assenta, e fica com o pino quando agrupa, desagrupa, copia ou redimensiona. {{ui:prop.flareTop}} faz o mesmo no topo; num furo cujo topo está à face de uma superfície, arredonda o rebordo do furo. Com {{ui:prop.flareStyle}} ambos passam a ser um chanfro de 45°. A caixa, o cilindro, a elipse, o polígono, a cápsula e uma caixa arredondada com topo e base planos aceitam-no. O tamanho da forma continua a ser o do corpo; o arredondamento vai além dele.
+
 ### Tornar um grupo num furo
 
 Um grupo inteiro também pode ser um sólido ou um furo. Aplica-se uma regra simples:

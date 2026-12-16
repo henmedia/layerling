@@ -1,4 +1,5 @@
 "use client";
+import { shapeFlare } from "@/lib/shapeFlare";
 import { useViewBarHidden, VIEW_BAR_COMMAND_EVENT } from "@/lib/viewBarHidden";
 import { useViewBarTwoColumns } from "@/lib/viewBarLayout";
 import { pressedKey } from "@/lib/keyPressed";
@@ -98,6 +99,7 @@ import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { displayYTurn, insideZ } from "@/lib/displayAxes";
 import { boundsInsideRect, marqueeMode } from "@/lib/marqueeSelection";
 import { slicerLeftTurn } from "@/lib/cameraMouseButtons";
+import { noteForwardedWheel } from "@/lib/wheelZoom";
 import { useSpaceMouse } from "@/components/workplane/useSpaceMouse";
 import { canBeginShapeDrag, handleDimensionLimit, heightHandleLimit, typedDimensionLimit, DEFAULT_SNAP_GRID, effectiveViewSettings, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveShapeDefaultsForNewDesigns, saveWorkspaceDefault, customSnapGridLabel, snapGridForShortcut, snapGridForUnits, snapGridOptions, snapGridStep as snapStep, workplaneSettingsFingerprint, workspaceForUnits, workspaceHydrationSyncDecision, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
@@ -1799,6 +1801,10 @@ function resizeDragPlaneForFrame(state: ThreeState | null | undefined, frame: Se
   return { plane: axisDragPlaneForCamera(state, foot.normal, framePoint(frame, 0, localY, 0)), foot };
 }
 
+function boxCorners(box: THREE.Box3) {
+  return [box.min.x, box.max.x].flatMap((x) => [box.min.y, box.max.y].flatMap((y) => [box.min.z, box.max.z].map((z) => new THREE.Vector3(x, y, z))));
+}
+
 function shapeScreenBounds(state: ThreeState, shape: WorkplaneShape) {
   const frame = selectionFrameForShapes([shape], [shape.id]);
   if (!frame) {
@@ -1813,7 +1819,9 @@ function shapeScreenBounds(state: ThreeState, shape: WorkplaneShape) {
   let minY = Infinity;
   let maxY = -Infinity;
   let inFrontCount = 0;
-  const corners = selectionFrameCorners(frame);
+  // A flare reaches outside the body's frame: a marquee then goes by the box of the body as drawn.
+  const drawn = shapeFlare(shape) ? state.shapeRecords.get(shape.id)?.object : undefined;
+  const corners = drawn ? boxCorners(new THREE.Box3().setFromObject(drawn)) : selectionFrameCorners(frame);
   for (const corner of corners) {
     projected.copy(corner).project(state.camera);
     if (!Number.isFinite(projected.x) || !Number.isFinite(projected.y) || projected.z < -1 || projected.z > 1) {
@@ -3498,7 +3506,7 @@ export function WorkplaneViewport({
       const session = moveDimensionSessionRef.current;
       const lift = session?.lift;
       const typed = parseMeasureMm(rawValue);
-      if (!session || !lift || !Number.isFinite(typed)) {
+      if (!session || !lift || !Number.isFinite(typed) || lift.items.some((item) => shapesRef.current.find((entry) => entry.id === item.id)?.locked)) {
         return;
       }
       // No body goes below the lowest or above the highest elevation the lift arrow allows.
@@ -3550,7 +3558,7 @@ export function WorkplaneViewport({
       // A typed Y move counts towards the back (#182); inside it moves along minus z.
       const typed = parseMeasureMm(rawValue);
       const value = axis === "z" ? insideZ(typed) : typed;
-      if (!session || !Number.isFinite(value)) {
+      if (!session || !Number.isFinite(value) || session.items.some((item) => shapesRef.current.find((entry) => entry.id === item.id)?.locked)) {
         return;
       }
 
@@ -6273,25 +6281,25 @@ export function WorkplaneViewport({
     event.preventDefault();
     event.stopPropagation();
     const source = event.nativeEvent;
-    canvas.dispatchEvent(
-      new WheelEventConstructor("wheel", {
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-        deltaX: source.deltaX,
-        deltaY: source.deltaY,
-        deltaZ: source.deltaZ,
-        deltaMode: source.deltaMode,
-        clientX: source.clientX,
-        clientY: source.clientY,
-        screenX: source.screenX,
-        screenY: source.screenY,
-        ctrlKey: source.ctrlKey,
-        shiftKey: source.shiftKey,
-        altKey: source.altKey,
-        metaKey: source.metaKey,
-      }),
-    );
+    const copy = new WheelEventConstructor("wheel", {
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+      deltaX: source.deltaX,
+      deltaY: source.deltaY,
+      deltaZ: source.deltaZ,
+      deltaMode: source.deltaMode,
+      clientX: source.clientX,
+      clientY: source.clientY,
+      screenX: source.screenX,
+      screenY: source.screenY,
+      ctrlKey: source.ctrlKey,
+      shiftKey: source.shiftKey,
+      altKey: source.altKey,
+      metaKey: source.metaKey,
+    });
+    noteForwardedWheel(copy, source);
+    canvas.dispatchEvent(copy);
   }, []);
 
   /** The shapes one move of a handle changes, given in one go (Antigravity, round 22); in turn where the editor takes no batch. */
@@ -6759,9 +6767,9 @@ export function WorkplaneViewport({
     if (event.currentTarget.hasPointerCapture(transform.pointerId)) {
       event.currentTarget.releasePointerCapture(transform.pointerId);
     }
-    // A cancelled drag (the palm taken for a touch, a gesture of the system) is taken back as Esc does:
+    // A cancelled drag (the palm taken for a touch, a gesture of the system, or lost pointer capture) is taken back as Esc does:
     // the shapes go back where they were and an Alt drag makes no copy (#2403, Antigravity round 28).
-    if (event.type === "pointercancel") {
+    if (event.type === "pointercancel" || event.type === "lostpointercapture") {
       cancelActiveDragRef.current();
       return;
     }
@@ -8027,6 +8035,7 @@ export function WorkplaneViewport({
     x: number,
     y: number,
   ) => {
+    if (shapeIds.some((id) => shapesRef.current.find((entry) => entry.id === id)?.locked)) return;
     setRulerCoordinateEditing({
       rulerId,
       shapeIds,
@@ -8045,7 +8054,7 @@ export function WorkplaneViewport({
     const moved = shapesRef.current.filter((entry) => wanted.has(entry.id));
     const ruler = cornerRulerModelRef.current.find((entry) => entry.id === edit.rulerId);
     const value = parseMeasureMm(edit.value);
-    if (!moved.length || !ruler || !Number.isFinite(value)) return;
+    if (!moved.length || moved.some((entry) => entry.locked) || !ruler || !Number.isFinite(value)) return;
 
     const { frame } = ruler;
     const xAxis = new THREE.Vector3(frame.xAxis.x, frame.xAxis.y, frame.xAxis.z).normalize();
@@ -10013,6 +10022,7 @@ export function WorkplaneViewport({
 
   const finishDrag = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
+      const cancelled = event.type === "pointercancel" || event.type === "lostpointercapture";
       const brush = paintBrushRef.current;
       if (brush && brush.pointerId === event.pointerId) {
         paintBrushRef.current = null;
@@ -10021,7 +10031,7 @@ export function WorkplaneViewport({
         const state = threeRef.current;
         if (state) state.controls.enabled = true;
         // A cancelled press (the browser took the pen for a gesture) paints nothing; a circle that was not dragged is one patch.
-        if (event.type !== "pointercancel") {
+        if (!cancelled) {
           const first = brush.marks[0];
           const dragged = brush.marks.some((mark) => Math.hypot(mark.x - first.x, mark.y - first.y) > 4);
           if (brush.press && !dragged) onPaintPickRef.current?.(brush.press);
@@ -10048,7 +10058,7 @@ export function WorkplaneViewport({
             if (y > maxY) maxY = y;
           }
           // A cancelled press paints nothing, as for the brush (Antigravity, round 28).
-          if (event.type !== "pointercancel" && lasso.points.length >= 3 && maxX - minX + maxY - minY > 6) {
+          if (!cancelled && lasso.points.length >= 3 && maxX - minX + maxY - minY > 6) {
             // A lasso of the paint tool is smoothed as its panel says; a surface texture's region is laid as drawn.
             const smooth = !lasso.region ? paintPickRef.current?.smooth ?? 0 : 0;
             const drawn = paintLassoInView(state, smooth ? smoothOutline(lasso.points, smooth, true) : lasso.points);
@@ -10060,9 +10070,9 @@ export function WorkplaneViewport({
         return;
       }
       const rightPress = rightPressRef.current;
-      if (rightPress && (event.button === 2 || event.type === "pointercancel") && event.pointerId === rightPress.pointerId) {
+      if (rightPress && (event.button === 2 || cancelled) && event.pointerId === rightPress.pointerId) {
         rightPressRef.current = null;
-        if (onShapeContextMenu && shouldOpenRightClickMenu(rightPress, event, event.nativeEvent)) {
+        if (!cancelled && onShapeContextMenu && shouldOpenRightClickMenu(rightPress, event, event.nativeEvent)) {
           const shapeId = pickShape(event.clientX, event.clientY, event.pointerType);
           if (shapeId && !selectedIdsRef.current.includes(shapeId)) onSelectShape(shapeId);
           onShapeContextMenu({ shapeId, clientX: event.clientX, clientY: event.clientY, stackIds: shapeStackAt(event.clientX, event.clientY), inSelection: !shapeId && insideSelectionFrame(event.clientX, event.clientY), ...menuPointsAt(event.clientX, event.clientY, shapeId) });
@@ -10078,7 +10088,7 @@ export function WorkplaneViewport({
         const emptyTap = touchEmptyTapRef.current;
         if (emptyTap && emptyTap.pointerId === event.pointerId) {
           touchEmptyTapRef.current = null;
-          if (event.type !== "pointercancel" && touchPointersRef.current.size === 1 && Math.hypot(event.clientX - emptyTap.x, event.clientY - emptyTap.y) < 8) {
+          if (!cancelled && touchPointersRef.current.size === 1 && Math.hypot(event.clientX - emptyTap.x, event.clientY - emptyTap.y) < 8) {
             // Locked Select multiple keeps the selection and its button; the other Select
             // multiple ends here on empty space, and a plain tap clears the selection.
             if (!touchMultiSelectActiveRef.current) {
@@ -10095,7 +10105,7 @@ export function WorkplaneViewport({
         slicerEmptyPressRef.current = null;
         // A click on empty space that did not turn the view clears the selection, as a click there always did;
         // in Align that ends it too (#1340). The plate becomes Align's reference with Shift, which draws the box here.
-        if (event.type !== "pointercancel" && Math.hypot(event.clientX - slicerEmptyPress.x, event.clientY - slicerEmptyPress.y) < 5) {
+        if (!cancelled && Math.hypot(event.clientX - slicerEmptyPress.x, event.clientY - slicerEmptyPress.y) < 5) {
           if (slicerEmptyPress.onClick) slicerEmptyPress.onClick();
           else if (multiSelectRef.current) onMultiSelectEndRef.current?.();
           else onSelectShape(null);
@@ -10132,7 +10142,7 @@ export function WorkplaneViewport({
         if (event.currentTarget.hasPointerCapture(transform.pointerId)) {
           event.currentTarget.releasePointerCapture(transform.pointerId);
         }
-        if (event.type === "pointercancel") {
+        if (cancelled) {
           cancelActiveDragRef.current();
           return;
         }
@@ -10184,7 +10194,7 @@ export function WorkplaneViewport({
         if (event.currentTarget.hasPointerCapture(marquee.pointerId)) {
           event.currentTarget.releasePointerCapture(marquee.pointerId);
         }
-        if (event.type === "pointercancel") {
+        if (cancelled) {
           // A cancelled box selects nothing and clears nothing.
           cancelGestureForCamera();
           if (state) state.controls.enabled = true;
@@ -10244,7 +10254,7 @@ export function WorkplaneViewport({
       if (event.currentTarget.hasPointerCapture(drag.pointerId)) {
         event.currentTarget.releasePointerCapture(drag.pointerId);
       }
-      if (event.type === "pointercancel") {
+      if (cancelled) {
         // A cancelled move puts the bodies back where they were, as Esc does (Antigravity, round 28).
         onCancelInteraction?.();
         cancelGestureForCamera();
@@ -11920,6 +11930,7 @@ export function WorkplaneViewport({
             onPointerMove={handlePointerMove}
             onPointerUp={pickOnly ? pickOnlyPointer.onPointerUp : finishDrag}
             onPointerCancel={pickOnly ? pickOnlyPointer.onPointerCancel : finishDrag}
+            onLostPointerCapture={pickOnly ? pickOnlyPointer.onPointerCancel : finishDrag}
             onPointerLeave={handlePointerLeave}
           />
           {!workplaneMode && !splitActive ? <SelectionCounter count={selectedIds.length} hostRef={hostRef} /> : null}

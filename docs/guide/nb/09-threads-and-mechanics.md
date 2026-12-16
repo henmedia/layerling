@@ -311,15 +311,15 @@ Hvis skjøtens tapper ville ta opp spalter du vil bruke, skjøter {{ui:shape.ska
 
 Det er enklere med {{ui:prop.tClipSeatHole}} i setets egenskaper: sett {{ui:prop.tClipSeatWall}} til hvor tykk delen er der, sett setet på plass med baksiden i flukt med delens bakside, og grupper de to én gang. Setet skjærer da selv sitt runde hull gjennom delen, og det trengs ikke noe hull først.
 
-## VESA plate
+## VESA-plate
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+{{ui:shape.vesaPlate}} (formbiblioteket, under {{ui:library.section.systems}}) er en flat plate med de fire hullene i VESA MIS-D (FDMI)-festemønsteret som skjermer har på baksiden: 75 × 75 mm eller 100 × 100 mm, målt fra senter til senter, for M4-skruer. En ny plate starter med 75 mm-mønsteret; {{ui:vesaPlate.pattern}} i innstillingene bytter til 100, og platen vokser eller krymper med forskjellen slik at kanten rundt hullene beholdes. Platen ligger flatt, slik den skrives ut.
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- {{ui:prop.width}} og {{ui:prop.length}} er størrelsen på platen, og {{ui:vesaPlate.thickness}} er tykkelsen (5 mm til å begynne med). En ny plate går 10 mm forbi de ytre hullene: 95 × 95 mm for 75, og 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starter på 4,5 mm, som gir en M4-skrue litt spillerom for utskriften. For M3 kan du prøve 3,4 mm, og for M5 5,5 mm; skrivere er forskjellige, så skriv ut én plate og sjekk skruene før du skriver ut den store delen.
+- {{ui:vesaPlate.corner}} runder av de fire hjørnene, aldri så mye at et hull sitter igjen med mindre enn 2 mm plate.
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+Hullene sitter alltid nøyaktig i mønsteret rundt midten av platen, uansett hvor stor den er. En plate som er mindre enn mønsteret pluss hullet og 4 mm i hver retning forblir lukket, og linjen under {{ui:vesaPlate.hole}} sier hvor stor den må være. Tegn det platen skal bære på den og kombiner de to, eller kopier platen for å lage en adapter mellom to fester.
 
 ## Hengsel
 

@@ -26,15 +26,17 @@ export function normalizeCurvedConeBend(value: number | undefined) {
 
 /** The section of the side in the plane through the axis: from the bottom rim (base, 0) to the top rim (top, height), and the control point. */
 export function curvedConeSection(width: number, height: number, top: number | undefined, bend: number | undefined) {
-  const base = Math.max(0.001, width / 2);
+  const safeWidth = Number.isFinite(width) ? width : 0;
+  const safeHeight = Math.max(0.001, Number.isFinite(height) ? height : 0);
+  const base = Math.max(0.001, safeWidth / 2);
   const topRadius = base * normalizeCurvedConeTop(top);
   const amount = normalizeCurvedConeBend(bend);
-  const middle = { x: (base + topRadius) / 2, z: height / 2 };
+  const middle = { x: (base + topRadius) / 2, z: safeHeight / 2 };
   // Inward the side first runs in along the bottom, outward it first rises along the bottom's rim.
-  const corner = amount < 0 ? { x: topRadius, z: 0 } : { x: base, z: height };
+  const corner = amount < 0 ? { x: topRadius, z: 0 } : { x: base, z: safeHeight };
   const share = Math.abs(amount);
   const control = { x: middle.x + (corner.x - middle.x) * share, z: middle.z + (corner.z - middle.z) * share };
-  return { base, top: topRadius, height, control };
+  return { base, top: topRadius, height: safeHeight, control };
 }
 
 type Section = ReturnType<typeof curvedConeSection>;
@@ -74,9 +76,11 @@ export function curvedConeRings(section: Section, stretch = 1): number {
 
 /** The curved cone's display mesh, standing from y = 0 to its height, oval when the depth differs from the width. */
 export function createCurvedConeGeometry(width: number, height: number, depth: number, top: number | undefined, bend: number | undefined, sides: number) {
-  const section = curvedConeSection(width, Math.max(0.001, height), top, bend);
+  const safeWidth = Math.max(0.001, Number.isFinite(width) ? width : 0);
+  const safeDepth = Math.max(0.001, Number.isFinite(depth) ? depth : 0);
+  const section = curvedConeSection(safeWidth, height, top, bend);
   const around = Math.max(3, Math.round(Number.isFinite(sides) ? sides : CURVED_CONE_RINGS));
-  const stretch = Math.max(0.001, depth) / Math.max(0.001, width);
+  const stretch = safeDepth / safeWidth;
   const invStretch = 1 / Math.max(0.001, stretch);
   const rings = curvedConeRings(section, stretch);
   const cosStep = new Float64Array(around + 1);

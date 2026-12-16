@@ -13,7 +13,7 @@ summary: 서로 맞물리는 나사, 너트, 탭 구멍뿐만 아니라 기어, 
 - **{{ui:thread.screw}}:** 머리가 있는 나사입니다. {{ui:inspector.threadHead}} 옵션에서 {{ui:thread.headCylinder}}, {{ui:thread.headCountersunk}} 또는 {{ui:thread.headHex}} 중에서 선택합니다. 이 외에도 {{ui:thread.headSquare}}, {{ui:thread.headFlange}}(육각형 아래에 원반이 달린 형태), {{ui:thread.headWing}} 및 {{ui:thread.headKnob}}도 있습니다. 마지막 두 가지는 손으로 돌리는 형태이며, 나사산 지름의 5배 너비로 시작하고 바닥에 눕혀서 서포트 없이 출력합니다. 이들의 {{ui:prop.headDiameter}}(날개 머리의 경우 {{ui:prop.headSpan}}) 값은 나사산 지름의 2배(날개 머리는 2.4배)에서 8배까지 설정할 수 있습니다.
   아래쪽에서는 머리의 {{ui:prop.headDiameter}}(육각 머리에서는 {{ui:prop.headAcrossFlats}}, 접시 머리의 지름은 높이에 따라 결정됨)와 머리 윗면의 {{ui:inspector.threadDrive}} 형태를 설정합니다. {{ui:thread.driveHex}}, {{ui:thread.driveTorx}}, {{ui:thread.drivePhillips}}, {{ui:thread.driveSlot}}, {{ui:thread.driveRobertson}} 중에서 선택하거나, 손이나 스패너로 돌리는 나사라면 {{ui:thread.driveNone}} 옵션을 선택하세요. {{ui:prop.driveSize}} 값은 육각 소켓의 대변 거리, Torx 별 모양의 바깥지름 또는 십자 홈의 폭을 뜻합니다. {{ui:prop.driveDepth}} 값은 홈의 깊이로 최대 머리 높이의 10분의 9까지 가능하며, 0으로 두면 홈을 파지 않습니다. 값을 바꾸기 전까지는 나사 규격에 맞춰 자동 설정되며, 육각 머리는 홈 없이 시작합니다. 드라이브 홈은 정밀 바디의 일부이므로 STEP 내보내기에서도 그대로 유지됩니다. {{ui:thread.driveSlot}}에서는 {{ui:prop.driveSize}} 값이 일자 홈의 길이가 되고 너비는 그 5분의 1이 되어 일자 드라이버나 동전으로 나사를 돌릴 수 있으며, 초기값은 머리가 허용하는 최대 길이입니다. {{ui:thread.driveRobertson}} 옵션은 캐나다에서 널리 쓰이는 사각 드라이브로, {{ui:prop.driveSize}} 값은 사각형의 대변 거리이며 규격에 맞는 비트 크기(M4 및 M5에서는 #2, 즉 2.84 mm)로 시작합니다.
   {{ui:prop.collarHeight}} 값은 머리와 나사산 사이에 둥근 칼라(턱)를 추가합니다. 예를 들어 별형 손잡이 아래의 스페이서나 부품을 누르지 않고 머리를 띄워 주는 단차로 활용할 수 있으며, 0으로 두면 생략됩니다. {{ui:prop.collarDiameter}} 값은 나사산 지름의 2배로 시작하고 머리 안쪽에 머무르므로 칼라가 머리 위에서 서포트 없이 출력되며, 나사산 길이는 그대로 유지됩니다. 접시 머리에는 칼라가 없습니다. 너트에도 같은 두 필드가 있으며, 칼라는 너트의 윗면에 너트보다 좁게 서 있고 나사산이 그 안을 관통하며, 너트 높이는 본체만 계산합니다.
-- **{{ui:thread.nut}}:** 짝이 되는 너트입니다. 함께 사용할 와셔는 {{ui:shape.washer}} ({{ui:library.section.connections}}) 도형을 사용하세요. {{ui:prop.washerSize}} 항목에서 나사 규격을 고르면 바깥지름, 안지름 및 두께가 ISO 7089 규격에 따라 설정됩니다. {{ui:inspector.threadNutShape}} 설정에서는 {{ui:thread.nutSquare}}, {{ui:thread.nutFlange}}(육각형 아래 원반 포함), {{ui:thread.nutWing}} 또는 손으로 돌리는 {{ui:thread.nutKnob}} 모양도 선택할 수 있습니다. 날개가 바닥에 평평하게 놓이므로 날개 너트도 서포트 없이 출력됩니다. 나사산은 그대로 두고 손잡이 모양만 바꿀 수 있습니다. 날개 너트에는 {{ui:prop.headSpan}}과 {{ui:prop.wingWidth}}, 별 노브 너트에는 {{ui:prop.knobDiameter}}, {{ui:prop.knobLobes}}(3~12), {{ui:prop.knobNotch}}가 있으며, 날개 머리와 별 노브 머리 나사에서도 너비, 돌기, 홈을 정할 수 있습니다.
+- **{{ui:thread.nut}}:** 짝이 되는 너트입니다. 함께 사용할 와셔는 {{ui:shape.washer}}({{ui:library.section.connections}}, M6부터) 도형을 사용하세요. {{ui:prop.washerSize}} 항목에서 나사 규격을 고르면 바깥지름, 안지름 및 두께가 ISO 7089 규격에 따라 설정됩니다. {{ui:inspector.threadNutShape}} 설정에서는 {{ui:thread.nutSquare}}, {{ui:thread.nutFlange}}(육각형 아래 원반 포함), {{ui:thread.nutWing}} 또는 손으로 돌리는 {{ui:thread.nutKnob}} 모양도 선택할 수 있습니다. 날개가 바닥에 평평하게 놓이므로 날개 너트도 서포트 없이 출력됩니다. 나사산은 그대로 두고 손잡이 모양만 바꿀 수 있습니다. 날개 너트에는 {{ui:prop.headSpan}}과 {{ui:prop.wingWidth}}, 별 노브 너트에는 {{ui:prop.knobDiameter}}, {{ui:prop.knobLobes}}(3~12), {{ui:prop.knobNotch}}가 있으며, 날개 머리와 별 노브 머리 나사에서도 너비, 돌기, 홈을 정할 수 있습니다.
 - **{{ui:thread.bore}}:** 암나사산이 가공된 탭 구멍입니다. 기본적으로 구멍 속성이므로 부품 안으로 끌어다 놓고 두 개체를 그룹화하면 부품에 암나사산이 만들어집니다. 볼트를 체결할 구멍을 만들 때는 반드시 {{ui:thread.bore}} 유형을 사용하세요. {{ui:thread.rod}} 또는 {{ui:thread.screw}} 도형을 구멍으로 바꾸면 볼트의 실제 치수 그대로 여유 공간 없이 깎이므로 너무 빡빡하게 출력됩니다. 실수로 그렇게 설정하면 layerling이 이를 안내해 주며, {{ui:inspector.threadMakeTappedHole}} 버튼을 누르면 {{ui:thread.bore}} 유형으로 변환됩니다.
 
 ![원통형 머리가 있는 나사. 오른쪽에는 종류와 머리 모양, 그 아래에는 규격, 피치 및 나사산 프로파일이 표시됩니다.](shot:thread-screw)
@@ -311,15 +311,15 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 시트 속성의 {{ui:prop.tClipSeatHole}}를 쓰면 더 쉽습니다. {{ui:prop.tClipSeatWall}}를 그 위치의 부품 두께로 맞추고, 시트 뒷면을 부품 뒷면과 맞춰 놓은 뒤 둘을 한 번 그룹화하세요. 시트가 둥근 구멍을 부품에 스스로 뚫으므로 먼저 구멍을 만들 필요가 없습니다.
 
-## VESA plate
+## VESA 플레이트
 
-The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+{{ui:shape.vesaPlate}}(도형 라이브러리의 {{ui:library.section.systems}} 아래)는 모니터와 디스플레이 뒷면의 VESA MIS-D(FDMI) 마운트 패턴에 맞는 네 개의 구멍이 뚫린 평평한 판입니다. 구멍 중심 간격은 75 × 75 mm 또는 100 × 100 mm이며 M4 나사용입니다. 새 플레이트는 75 mm 패턴으로 시작하고, 설정의 {{ui:vesaPlate.pattern}}으로 100으로 바꾸면 구멍 주변 여백이 유지되도록 그 차이만큼 플레이트가 커지거나 작아집니다. 플레이트는 출력할 때 그대로 평평하게 놓입니다.
 
-- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
-- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
-- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+- {{ui:prop.width}}와 {{ui:prop.length}}는 플레이트 크기이며, {{ui:vesaPlate.thickness}}는 두께(기본 5 mm)입니다. 새 플레이트는 바깥쪽 구멍에서 10 mm 더 뻗어 75에서는 95 × 95 mm, 100에서는 120 × 120 mm가 됩니다.
+- {{ui:vesaPlate.hole}}는 4.5 mm에서 시작해 M4 나사에 출력 여유를 둡니다. M3은 3.4 mm, M5는 5.5 mm를 시도해 보세요. 프린터마다 다르므로 큰 부품을 출력하기 전에 플레이트를 하나 먼저 출력해 나사를 확인하세요.
+- {{ui:vesaPlate.corner}}는 네 모서리를 둥글게 깎지만, 구멍 주변에 2 mm 미만의 판만 남을 정도로 깎지는 않습니다.
 
-The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+플레이트가 아무리 커져도 구멍은 항상 플레이트 중앙을 기준으로 정확한 패턴에 놓입니다. 패턴에 구멍 지름과 각 방향 4 mm를 더한 것보다 작은 플레이트는 구멍이 뚫리지 않으며, {{ui:vesaPlate.hole}} 아래 줄에 필요한 크기가 표시됩니다. 플레이트가 지지할 부품을 위에 그려 둘을 합치거나, 플레이트를 복사해 두 마운트 사이의 어댑터로 쓰세요.
 
 ## 경첩
 

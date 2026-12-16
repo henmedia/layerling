@@ -9,6 +9,7 @@
  * seconds, and the editor stays usable meanwhile.
  */
 
+import { shapeFlare } from "@/lib/shapeFlare";
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, edgeTreatmentAppliedFrame, restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
 import { MIN_SHAPE_DIMENSION, cleanModelDimension, getManifoldRuntime, meshAabb, meshForShape } from "@/lib/editorMeshCore";
@@ -336,6 +337,7 @@ function isConvexMask(shape: WorkplaneShape) {
     !shapeHasTaper(shape) &&
     !shapeHasExtrudeDeform(shape) &&
     !shapeBoxFrame(shape) &&
+    !shapeFlare(shape) &&
     (shapeCylinderSlice(shape) ?? 0) <= 180 &&
     !(shapeCornerReliefDiameter(shape) > 0)
   );

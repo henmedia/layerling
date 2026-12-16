@@ -36,6 +36,10 @@ U velkých sítí, například u importovaného STL se stovkami tisíc trojúhel
 
 Se sloučeným celkem pracujete jako s běžným tvarem: přesouváte ho, otáčíte, měníte barvu nebo znovu slučujete. Příkaz {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) sloučení rozloží na původní části. Jsou-li uvnitř další sloučení, {{ui:contextMenu.ungroupAll}} v nabídce pravého tlačítka nebo ve vyhledávání příkazů ([[Ctrl]]+[[K]]) rozloží všechna v jednom kroku; svazky a zamčená sloučení zůstanou celé.
 
+### Zaoblená pata, která zůstane u tvaru
+
+Když na desce stojí čep, nástroj hran může po seskupení zaoblit hranu mezi nimi, ale to zaoblení patří skupině a po zrušení skupiny zmizí. Dejte místo toho samotnému čepu {{ui:prop.flareBottom}}: jeho pata pak vybíhá vydutým obloukem do plochy, na které stojí, a zůstane u čepu, když seskupíte, zrušíte skupinu, zkopírujete nebo změníte velikost. {{ui:prop.flareTop}} dělá totéž nahoře; u díry, jejíž horní okraj lícuje s plochou, zaoblí okraj díry. S {{ui:prop.flareStyle}} se z obou stane zkosení 45°. Má ho kvádr, válec, elipsa, mnohoúhelník, kapsle a zaoblený kvádr s plochým vrchem i spodkem. Velikost tvaru zůstává velikostí jeho tělesa; zaoblení přesahuje ven.
+
 ### Změna sloučeného celku na výřez
 
 I celý sloučený tvar může být plným tělesem nebo výřezem. Platí jednoduché pravidlo:
@@ -62,7 +66,7 @@ Někdy mají díly jen držet pohromadě, aniž by se spojila jejich geometrie. 
 - Výřezy nic neodebírají. Když seskupení sloučíte s jinými díly, jeho výřezy je proříznou, ale vlastní plná tělesa seskupení stále ne, jako v Tinkercadu. Kolík s otvorem vedle sebe tak můžete jako seskupení používat stále znovu.
 - V exportu STL, 3MF a OBJ zůstává každá část samostatným tělesem; 3MF a OBJ zachovávají také barvy.
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) skupinu znovu rozloží. Klávesa [[E]] ji otevře pro úpravy stejně jako sloučení. Na skupinu nelze použít zkosení, zaoblení ani vytvoření dutiny, protože netvoří jediné těleso. Nejprve ji slučte nebo upravujte její části samostatně. Má-li výřez uvnitř skupiny skutečně odebrat materiál, skupinu slučte pomocí Ctrl+G.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) skupinu znovu rozloží. Klávesa [[E]] ji otevře pro úpravy stejně jako sloučení. Na skupinu nelze použít zkosení, zaoblení ani vytvoření dutiny, protože netvoří jediné těleso. Nejprve ji slučte nebo upravujte její části samostatně. Má-li výřez uvnitř skupiny skutečně odebrat materiál, skupinu slučte pomocí [[Ctrl]]+[[G]].
 
 ## Průnik
 
@@ -92,7 +96,7 @@ Chcete-li vyříznout obrys jednoho tělesa rovně skrz druhé, vyberte nejprve 
 
 ## Úprava sloučení
 
-Příliš malý otvor nemusíte opravovat rozložením a novým sestavením celého dílu. Vyberte sloučený celek a použijte {{ui:group.edit}} v jeho nastavení, ikonu složky v seznamu objektů nebo klávesu [[E]]. Totéž provede dvojklik na celek, stejně jako v Tinkercadu; funguje i pro skupinu. Pokud dvojklik nechcete používat, vypněte {{ui:workspace.doubleClickOpensGroup}}. Těleso se začne přesouvat až po tažení o několik pixelů, takže nepřesný klik ani dvojklik neposune jeho polohu. Jednotlivé části nyní můžete upravovat všemi nástroji: zvětšit otvor, přesunout těleso nebo přidat výřez.
+Příliš malý otvor nemusíte opravovat rozložením a novým sestavením celého dílu. Vyberte sloučený celek a použijte {{ui:group.edit}} v jeho nastavení, ikonu složky v seznamu objektů nebo klávesu [[E]]. V seznamu objektů můžete sloučený celek také rozbalit šipkou a kliknout na některou jeho část: celek se otevře s touto částí vybranou. Totéž provede dvojklik na celek, stejně jako v Tinkercadu; funguje i pro skupinu. Pokud dvojklik nechcete používat, vypněte {{ui:workspace.doubleClickOpensGroup}}. Těleso se začne přesouvat až po tažení o několik pixelů, takže nepřesný klik ani dvojklik neposune jeho polohu. Jednotlivé části nyní můžete upravovat všemi nástroji: zvětšit otvor, přesunout těleso nebo přidat výřez.
 
 ![Úprava sloučení: spodní lišta obsahuje Zrušit a Hotovo, seznam objektů ukazuje jednotlivé části.](shot:open-group)
 
@@ -106,9 +110,9 @@ Upozornění: zkosení a zaoblení provedená na **celém** sloučeném tělese 
 
 ## Rozdělení
 
-{{ui:editor.tool.split}} v části {{ui:editor.section.splitShape}} rozdělí výběr rovinou na dvě části. Hodí se pro díl přesahující tiskovou podložku nebo pro prohlédnutí jeho vnitřku. Vyberte jedno či více plných těles nebo výřezů a spusťte nástroj. Průsvitná rovina ukazuje místo řezu; do potvrzení se nic nemění.
+{{ui:editor.tool.split}} v části {{ui:editor.section.splitShape}} rozdělí výběr rovinou na dvě části. Hodí se pro díl přesahující tiskovou podložku nebo pro prohlédnutí jeho vnitřku. Vyberte jedno či více plných těles nebo výřezů a spusťte nástroj. Průsvitná rovina ukazuje přesně místo řezu a bílá čára ho vyznačuje přímo na tělesech, kde je rovina protíná; do potvrzení se nic nemění.
 
-- {{ui:split.orientation}}: **X** znamená svislý řez mezi levou a pravou stranou, **Y** mezi přední a zadní stranou a **Z** vodorovný řez mezi horní a spodní částí. Osy odpovídají panelu polohy, Z míří vzhůru. Výchozí řez je v ose Z.
+- {{ui:split.orientation}}: **X** znamená svislý řez mezi levou a pravou stranou, **Y** mezi přední a zadní stranou a **Z** vodorovný řez mezi horní a spodní částí. Osy odpovídají panelu polohy, Z míří vzhůru. Rovina začíná rovnoběžně s pracovní rovinou, na základní podložce tedy v ose Z.
 - {{ui:split.workplane}}: {{ui:split.workplaneParallel}} položí rovinu rovnoběžně s pracovní rovinou, {{ui:split.workplaneAcrossX}} a {{ui:split.workplaneAcrossY}} ji postaví kolmo k ní, napříč jejím směrem X nebo Y. Protíná-li počátek pracovní roviny výběr, vede rovina přes něj, jinak středem. Řada se zobrazí jen tehdy, když pracovní rovinu posuneš nebo otočíš: na základní podložce by dělala jen totéž co X, Y a Z. Tak položíš pracovní rovinu pomocí [[W]] na šikmou plochu a řízneš přesně tam, bez otáčení posuvníků.
 - {{ui:split.position}} určuje polohu roviny pomocí posuvníku nebo číselného zadání. Začíná uprostřed výběru. Rovinou lze také posouvat za hrot šipky, v krocích 0,1 mm.
 - {{ui:split.seeThrough}}: Zobrazit dělené díly průhledně, jen v pohledu: projekt se nemění. Klávesa [[T]].

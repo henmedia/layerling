@@ -1,3 +1,5 @@
+import { isMacPointer } from "@/lib/cameraMouseButtons";
+
 /**
  * What one mouse-wheel notch counts for in the zoom (#331).
  *
@@ -28,6 +30,46 @@ export const WHEEL_PAGE_DELTA = WHEEL_NOTCH_DELTA;
 export const WHEEL_ALONE_GAP_MS = 80;
 
 /**
+ * What wheelDeltaY counts for a notch, whatever the lines set per notch. A finely resolved wheel sends a
+ * notch in parts, each with its share of it (Issue #2756). Chrome and Edge divide the number by the device
+ * pixel ratio and cut it to a whole one: a notch is 80 on a screen at 150 %.
+ */
+export const WHEEL_DELTA_NOTCH = 120;
+
+export type WheelZoomInput = { deltaY: number; deltaMode: number; ctrlKey: boolean; wheelDeltaY?: number; view?: object | null };
+
+/**
+ * Whether a small pixel step is a part of a notch, or a step of a trackpad, rather than a whole notch.
+ * Not asked on a Mac: a whole notch of a plain mouse is that small there (#331).
+ */
+function isPartOfNotch(event: WheelZoomInput, mac: boolean, pixelRatio: number) {
+  if (mac || event.wheelDeltaY === undefined) return false;
+  // One more than received, for what was cut off: a whole notch always comes out above 120 then.
+  return (Math.abs(event.wheelDeltaY) + 1) * pixelRatio <= WHEEL_DELTA_NOTCH;
+}
+
+/** The pixel ratio of the window the event came from: the second view can stand on a screen of another scale. */
+function pixelRatioOf(event: WheelZoomInput) {
+  const own = (event.view as { devicePixelRatio?: number } | null | undefined)?.devicePixelRatio;
+  return own || (typeof window !== "undefined" && window.devicePixelRatio) || 1;
+}
+
+/**
+ * Asks a wheel event for its mode before anything reads its step, so that Firefox gives it in lines: React reads
+ * deltaY first when it makes its own event. A call, so that the build does not drop the read as unused.
+ */
+export function askWheelMode(event: WheelZoomInput): number {
+  return Reflect.get(event, "deltaMode");
+}
+
+const forwardedFrom = new WeakMap<object, WheelZoomInput>();
+
+/** Notes which wheel step of the browser a copy sent on to the view stands for: wheelDeltaY is lost in the copy. */
+export function noteForwardedWheel(copy: object, source: WheelZoomInput) {
+  forwardedFrom.set(copy, source);
+}
+
+/**
  * The wheel step that zooms as far as a pinch on a trackpad did (#439 forum): Safari on a Mac sends no wheel steps
  * for a pinch, only a gesture with a scale, so the scale it grew by since the last event is turned into the step
  * OrbitControls would have read, which scales the distance by 0.95 ^ (zoom speed * step / 100). Spreading
@@ -40,13 +82,20 @@ export function pinchWheelDelta(ratio: number, zoomSpeed: number): number | null
   return Math.abs(step) < 1e-3 ? null : -step;
 }
 
-export function wheelZoomDelta(event: { deltaY: number; deltaMode: number; ctrlKey: boolean }, msSinceLastWheel: number): number {
-  if (event.ctrlKey && event.deltaMode === 0 && Math.abs(event.deltaY) < WHEEL_NOTCH_DELTA) return event.deltaY * PINCH_WHEEL_FACTOR;
-  if (event.deltaMode === 1) return event.deltaY * WHEEL_LINE_DELTA;
-  if (event.deltaMode === 2) return event.deltaY * WHEEL_PAGE_DELTA;
-  if (event.ctrlKey) return event.deltaY;
-  const size = Math.abs(event.deltaY);
-  if (size === 0 || size >= WHEEL_NOTCH_DELTA) return event.deltaY;
-  if (!(msSinceLastWheel >= WHEEL_ALONE_GAP_MS)) return event.deltaY;
-  return Math.sign(event.deltaY) * WHEEL_NOTCH_DELTA;
+/**
+ * The step OrbitControls should count for this wheel event. deltaMode is read before deltaY on purpose: Firefox
+ * gives a mouse wheel in lines only to a page that asks for the mode first, and in pixels of the font size otherwise.
+ */
+export function wheelZoomDelta(received: WheelZoomInput, msSinceLastWheel: number, mac = isMacPointer(), pixelRatio?: number): number {
+  const event = forwardedFrom.get(received) ?? received;
+  const mode = event.deltaMode;
+  const deltaY = event.deltaY;
+  if (event.ctrlKey && mode === 0 && Math.abs(deltaY) < WHEEL_NOTCH_DELTA) return deltaY * PINCH_WHEEL_FACTOR;
+  if (mode === 1) return deltaY * WHEEL_LINE_DELTA;
+  if (mode === 2) return deltaY * WHEEL_PAGE_DELTA;
+  if (event.ctrlKey) return deltaY;
+  const size = Math.abs(deltaY);
+  if (size === 0 || size >= WHEEL_NOTCH_DELTA) return deltaY;
+  if (!(msSinceLastWheel >= WHEEL_ALONE_GAP_MS) || isPartOfNotch(event, mac, pixelRatio ?? pixelRatioOf(event))) return deltaY;
+  return Math.sign(deltaY) * WHEEL_NOTCH_DELTA;
 }
