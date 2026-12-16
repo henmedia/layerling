@@ -243,5 +243,24 @@
     "guide": {
       "section": "hollowing"
     }
+  },
+  {
+    "topic": {
+      "en": "Start page",
+      "de": "Startseite"
+    },
+    "title": {
+      "en": "Your designs as a list for Excel",
+      "da": "Dine design som en liste til Excel",
+      "de": "Deine Entwürfe als Liste für Excel"
+    },
+    "body": {
+      "en": "Design list on the start page saves a CSV file with every design of this browser: name, folder, dates, number of shapes and build plates, plate names and description. Open it in Excel or another spreadsheet and add your own columns, such as material or print time.",
+      "da": "Designliste på startsiden gemmer en CSV-fil med alle design i denne browser: navn, mappe, datoer, antal former og byggeplader, pladenavne og beskrivelse. Åbn den i Excel eller et andet regneark og tilføj dine egne kolonner, for eksempel materiale eller printtid.",
+      "de": "Entwurfsliste auf der Startseite speichert eine CSV-Datei mit allen Entwürfen dieses Browsers: Name, Ordner, Daten, Zahl der Formen und Druckplatten, Plattennamen und Beschreibung. Öffne sie in Excel oder einer anderen Tabellenkalkulation und ergänze eigene Spalten wie Material oder Druckzeit."
+    },
+    "guide": {
+      "section": "backingUp"
+    }
   }
 ]
