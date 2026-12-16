@@ -244,6 +244,49 @@ describe("a lid that slides over a box (real Manifold kernel, drucktipps3d.de fo
     }
   });
 
+  it("rounds its corners as the box's are, and clicks in where the walls run straight (drucktipps3d.de forum)", async () => {
+    const kernel = await runtime();
+    const created: Solid[] = [];
+    try {
+      const rounded = roundedBox(kernel, created);
+      const { lid, cut } = made(kernel, rounded, {}, created);
+      expect(lid.decompose().length).toBe(1);
+      const closed = closing(rounded, lid, "front", 0.2, 2, created);
+      expect(shared(closed, cut, created)).toBeLessThan(1e-6);
+      expect(closed.minGap(cut, 1)).toBeGreaterThan(0.199);
+      // The roof reaches 1.8 mm past the box at the front and the sides, and ends flush with the back...
+      expect(within(kernel, closed, [-1, 31, 21.5], [1, 32, 21.7], created)).toBeCloseTo(2 * 1 * 0.2, 6);
+      expect(within(kernel, closed, [31.5, 31, -1], [31.7, 32, 1], created)).toBeCloseTo(0.2 * 1 * 2, 6);
+      expect(within(kernel, closed, [-1, 31, -20], [1, 32, -19.8], created)).toBeCloseTo(2 * 1 * 0.2, 6);
+      // ...but no square corner stands out over the box's round ones, at the front or at the back, nor any tongue.
+      for (const x of [31, -31.8]) {
+        expect(within(kernel, closed, [x, 20, 21], [x + 0.8, 33, 21.8], created), `${x}, front`).toBeLessThan(1e-6);
+        expect(within(kernel, closed, [x, 20, -20], [x + 0.8, 33, -16.6], created), `${x}, back`).toBeLessThan(1e-6);
+      }
+      // A square box keeps its square lid.
+      const square = openBox(kernel, created);
+      const plain = made(kernel, square, {}, created);
+      const shut = closing(square, plain.lid, "front", 0.2, 2, created);
+      expect(within(kernel, shut, [31, 31, 21], [31.8, 32, 21.8], created)).toBeCloseTo(0.8 * 1 * 0.8, 6);
+      // The click bumps sit behind the front corners' rounding, 5 mm deep, on the straight walls.
+      const bumped = made(kernel, rounded, { clickBumps: true }, created);
+      expect(bumped.slide.bumps).toBe(2);
+      const bumps = bumped.lid.subtract(lid);
+      created.push(bumps);
+      const shutBumped = closing(rounded, bumped.lid, "front", 0.2, 2, created);
+      expect(shared(shutBumped, bumped.cut, created)).toBeLessThan(1e-6);
+      const bumpsClosed = shutBumped.subtract(closed);
+      created.push(bumpsClosed);
+      expect(bumpsClosed.volume()).toBeGreaterThan(0.01);
+      const box = bumpsClosed.boundingBox();
+      expect(box.max[2]).toBeLessThan(15);
+      expect(box.min[0]).toBeLessThan(-29.9);
+      expect(box.max[0]).toBeGreaterThan(29.9);
+    } finally {
+      dispose(created);
+    }
+  });
+
   it("reaches further down when asked, and takes a pull tab or a finger grip at its front", async () => {
     const kernel = await runtime();
     const created: Solid[] = [];

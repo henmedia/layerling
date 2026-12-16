@@ -3510,7 +3510,32 @@ function slideSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: LidOpt
   const framed = plan.frame > 0;
   const standing = framed ? [keep(created, keep(created, room.extrude(top + 1 - ceiling)).translate([0, 0, ceiling]))] : [];
   const cutPieces = [swept([[groove, floor], [groove, grooveEnd], [room, ceiling]]), sweptUpright(room, ceiling, framed ? lidTop + slideSlotRoom(options) : top + 1), ...standing];
-  const cuts = keep(created, keep(created, runtime.Manifold.union(cutPieces)).intersect(front));
+  // A box with rounded corners at the front (drucktipps3d.de forum): the lid's end, cut to the outline, would lose its
+  // corners to the rounding, and slivers of wall would stand beside it, the grooves breaking through them. Without a frame, its end then reaches across the
+  // whole front instead, cut to the outline, so its corners are the box's; the
+  // walls are cut down to the grooves' floor there too, the gap behind it larger. It only ever passes in front of the
+  // box, so it slides as the rest does.
+  // The end reaches back to the wall's inner face, or if that is further, to where the rounding leaves SLIDE_WALL_KEEP of
+  // wall outside the grooves again, so they do not break through the wall's outside behind it. Measured from the front's
+  // line through two points a quarter of the way in from each side, so a front standing turned a little, too little to
+  // see, is not taken for a rounded one.
+  const [low, high] = [grooveBounds.min[0] - SLIDE_WALL_KEEP + SLIDE_HAIR, grooveBounds.max[0] + SLIDE_WALL_KEEP - SLIDE_HAIR];
+  const [quarterLow, quarterHigh] = [low + (high - low) / 4, high - (high - low) / 4];
+  const [frontLow, frontHigh] = [frontAt(plan.outline, quarterLow) ?? outlineFront, frontAt(plan.outline, quarterHigh) ?? outlineFront];
+  const frontLine = (x: number) => frontLow + ((x - quarterLow) / (quarterHigh - quarterLow)) * (frontHigh - frontLow);
+  const rounded = [low, high].some((x) => (frontAt(plan.outline, x) ?? Infinity) > frontLine(x) + FACE_HAIR);
+  const cutTo = Math.max(...[low, high].map((x) => frontAt(plan.outline, x) ?? Infinity));
+  let endCut: ManifoldSolid | null = null;
+  if (!framed && rounded) {
+    const inner = Number.isFinite(cutTo) ? Math.max(opening.bounds().min[1], cutTo) : opening.bounds().min[1];
+    const [outlineLow, outlineHigh] = [outline.bounds().min, outline.bounds().max];
+    const strip = (to: number) => keep(created, keep(created, runtime.CrossSection.square([outlineHigh[0] - outlineLow[0] + 2, to - outlineFront + 1])).translate([outlineLow[0] - 1, outlineFront - 1]));
+    const end = keep(created, outline.intersect(strip(inner - gap)));
+    lid = keep(created, lid.add(keep(created, keep(created, end.extrude(lidTop - underside)).translate([0, 0, underside]))));
+      endCut = keep(created, keep(created, strip(inner + SLIDE_HAIR).extrude(top - floor + 1)).translate([0, 0, floor]));
+  }
+  const kept = keep(created, keep(created, runtime.Manifold.union(cutPieces)).intersect(front));
+  const cuts = endCut ? keep(created, kept.add(endCut)) : kept;
   const openingBounds = opening.bounds();
   const middle = (openingBounds.min[0] + openingBounds.max[0]) / 2;
   let bumps = 0;
@@ -3576,7 +3601,7 @@ const SLIDE_OVER_BUMP_RADIUS = 1;
  * stands upright from the rim down to below the grooves' floor. A groove goes SLIDE_MAX_GROOVE into the thinner of the
  * left and right walls at most, leaving SLIDE_WALL_KEEP of it; a tongue that would reach less than SLIDE_MIN_HOLD past
  * the gap refuses the body for its walls. The plan's `lidTop` is the roof's top, `underside` the roof's underside and
- * `floor` the grooves' floor; `outline` is the rectangle round the outline, `opening` the opening's convex hull.
+ * `floor` the grooves' floor; `outline` is the body's outline at the rim, `opening` the opening's convex hull.
  */
 export function slideOverPlan(sliceAt: LidSlicer, options: LidOptions, top: number, rim: number, bottom: number): SlidePlan | { error: LidError } {
   const atRim = sliceAt(rim);
@@ -3601,15 +3626,15 @@ export function slideOverPlan(sliceAt: LidSlicer, options: LidOptions, top: numb
   if (floor - SLIDE_BELOW <= bottom) return { error: { code: "tooShallow" } };
   const low = sliceAt(floor - SLIDE_BELOW);
   if (!low.outline.length || boundsOf(low.outline).some((value, index) => Math.abs(value - [left, front, right, back][index]) > SLIDE_UPRIGHT)) return { error: { code: "slideNotBox" } };
-  const outline: Point[] = [[left, front], [right, front], [right, back], [left, back]];
-  return { outline: [outline], opening, wall, depth, lidTop: top + gap + options.thickness, frame: 0, underside: top + gap, floor };
+  return { outline: atRim.outline.map((polygon) => [...polygon]), opening, wall, depth, lidTop: top + gap + options.thickness, frame: 0, underside: top + gap, floor };
 }
 
 /**
  * The two parts of a lid that slides over a box (`slideOverPlan`), in the frame where z is up, turned as it works them
  * out (the wall the lid slides in from at the front, the least y): the lid where it sits closed, and the cut for the body.
  * - The lid: the roof, `options.wall` wider than the box and the gap all round but at the back, where it ends flush with
- *   the back wall; skirts that wall thick down the left, right and front, their inner faces the gap from the walls; at
+ *   the back wall, its corners rounded as the box's are; skirts that wall thick down the left, right and front, their
+ *   inner faces the gap from the walls, round the box's corners too; at
  *   the foot of the left and right skirts a tongue the length of the lid, its underside level with the skirts' foot, an
  *   upright tip SLIDE_EDGE tall, and its top sloping up at 45 degrees to the skirt.
  * - The cut: a groove in the outside of the left wall and of the right one, along their whole length, the tongue's shape
@@ -3648,13 +3673,21 @@ function slideOverSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: Li
   const tongues = alongWalls(tongueProfile, front - gap, back);
   const cutParts = [grooves.right, grooves.left];
   const outer = gap + skirt;
+  // Seen from above, the roof is the body's outline grown by the skirt and the gap, moved that far to the front so that
+  // its back ends flush with the back wall: on a box with rounded corners its corners are rounded as the box's are, the
+  // same middle in front, and they do not stand out as square corners over round ones (drucktipps3d.de forum). Mitred,
+  // so a square box keeps a square lid. The room inside the skirts is the outline the gap larger, open at the back.
+  const body = keep(created, new runtime.CrossSection(plan.outline as [number, number][][], "Positive"));
+  const grown = keep(created, body.offset(outer, "Miter", 2, 48));
+  const roof = keep(created, grown.intersect(keep(created, grown.translate([0, -outer]))));
+  const clear = keep(created, body.offset(gap, "Miter", 2, 48));
+  const room = keep(created, runtime.CrossSection.hull([clear, keep(created, clear.translate([0, back - front + 2 * outer + 2]))]));
+  const skirts = keep(created, roof.subtract(room));
   const lidParts = [
-    cube(left - outer, front - outer, underside, right + outer, back, lidTop),
-    cube(right + gap, front - outer, foot, right + outer, back, underside + FACE_HAIR),
-    cube(left - outer, front - outer, foot, left - gap, back, underside + FACE_HAIR),
-    cube(left - outer, front - outer, foot, right + outer, front - gap, underside + FACE_HAIR),
-    tongues.right,
-    tongues.left,
+    keep(created, keep(created, roof.extrude(lidTop - underside)).translate([0, 0, underside])),
+    keep(created, keep(created, skirts.extrude(underside + FACE_HAIR - foot)).translate([0, 0, foot])),
+    // Kept within the roof seen from above, so where it is rounded they do not stand out at the corners.
+    ...[tongues.right, tongues.left].map((tongue) => keep(created, tongue.intersect(keep(created, keep(created, roof.extrude(lidTop - floor + 2)).translate([0, 0, floor - 1]))))),
   ];
   let bumps = 0;
   if (options.clickBumps) {
@@ -3662,7 +3695,9 @@ function slideOverSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: Li
     const radius = Math.max(SLIDE_OVER_BUMP_RADIUS, gap + height);
     const grooveTop = floor + tip + slant + depth;
     const z = (grooveTop + top) / 2;
-    const y = front + SLIDE_OVER_BUMP_IN + radius;
+    // Behind the front where the walls run straight, so the bump rides on a flat wall and not past a rounded corner.
+    const straight = (x: number) => Math.min(...plan.outline.flat().filter(([px]) => Math.abs(px - x) <= SLIDE_UPRIGHT).map(([, py]) => py));
+    const y = Math.max(front, straight(right), straight(left)) + SLIDE_OVER_BUMP_IN + radius;
     for (const side of [1, -1] as const) {
       // The ball's middle outside the skirt's inner face, so that the gap and the bump's height of it stand in from it.
       const face = side > 0 ? right + gap : left - gap;
@@ -3692,7 +3727,6 @@ function slideOverSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: Li
     });
     lid = keep(created, lid.subtract(keep(created, runtime.Manifold.union(grooves))));
   } else if (options.handle === "tab") {
-    const roof = keep(created, keep(created, runtime.CrossSection.square([right - left + 2 * outer, back - front + outer])).translate([left - outer, front - outer]));
     const tab = pullTabArea(runtime, roof, created);
     if ("error" in tab) return { error: tab.error };
     lid = keep(created, lid.add(keep(created, keep(created, tab.area.extrude(lidTop - underside)).translate([0, 0, underside]))));
