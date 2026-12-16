@@ -9985,7 +9985,7 @@ export function LayerlingEditor({
     if (projectInteractionActiveRef.current) return;
     setSplitSession((current) => {
       if (!current || current.busy || current.picking) return current;
-      if (current.mode === "fit" || (current.mode === "split" && current.pieces > 2)) return current;
+      if (current.mode === "fit" || current.mode === "colors" || (current.mode === "split" && current.pieces > 2)) return current;
       const currentPlane = modelSplitPlane(splitTargetPoints, current.axis, current.position, current.rotation);
       if (!currentPlane) return current;
       const nextPosition = nudgeSplitPosition(current.axis, currentPlane.position, currentPlane.min, currentPlane.max, shownDelta);
@@ -27333,7 +27333,7 @@ export function LayerlingEditor({
           setSplitSeeThrough((current) => !current);
           return;
         }
-        if (!shortcut && !splitSession.busy && !splitSession.picking && splitSession.mode !== "fit" && !(splitSession.mode === "split" && splitSession.pieces > 2)) {
+        if (!shortcut && !splitSession.busy && !splitSession.picking && splitSession.mode !== "fit" && splitSession.mode !== "colors" && !(splitSession.mode === "split" && splitSession.pieces > 2)) {
           const direction = splitArrowDirection(event.key);
           if (direction !== 0) {
             event.preventDefault();
