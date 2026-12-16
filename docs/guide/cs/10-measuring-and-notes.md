@@ -7,7 +7,7 @@ Přesné modelování vyžaduje měření. Layerling nabízí několik nástroj�
 
 ## Měření vzdáleností
 
-Nástroj je ve spodní části levé lišty pohledu, {{ui:camera.tapeTools}}. Měří vzdálenosti mezi rohy, hranami a plochami. Kliknutím otevřete nabídku šesti tlačítek. {{ui:camera.addMeasurement}} je hned zapnuté, takže další dvě kliknutí v pohledu už měří; druhé kliknutí na toto tlačítko nástroj odloží a nabídka zůstane otevřená. Jsou-li měření skrytá, zůstane vypnuté, dokud na něj nekliknete. Překáží-li, přetáhněte ji za úchyt vlevo na jiné místo. Dvojklik na úchyt ji vrátí.
+Nástroj je ve spodní části levé lišty pohledu, {{ui:camera.tapeTools}}. Měří vzdálenosti mezi rohy, hranami a plochami. Kliknutím otevřete nabídku sedmi tlačítek. {{ui:camera.addMeasurement}} je hned zapnuté, takže další dvě kliknutí v pohledu už měří; druhé kliknutí na toto tlačítko nástroj odloží a nabídka zůstane otevřená. Jsou-li měření skrytá, zůstane vypnuté, dokud na něj nekliknete. Překáží-li, přetáhněte ji za úchyt vlevo na jiné místo. Dvojklik na úchyt ji vrátí.
 
 ![Nabídka měření: přidání, přesunutí bodů, odebrání, celé hrany, zobrazení nebo skrytí měření a odstranění všech měření.](shot:tape-menu)
 
@@ -16,6 +16,8 @@ Nástroj je ve spodní části levé lišty pohledu, {{ui:camera.tapeTools}}. M�
 2. **{{ui:camera.moveMeasurement}}:** Přetáhněte měřicí body; hodnota se průběžně mění.
 3. **{{ui:camera.deleteMeasurement}}:** Po zapnutí klikněte na měření, které chcete odstranit. Dokud je aktivní **{{ui:camera.addMeasurement}}**, podržením [[Shift]] nebo [[Ctrl]] (na Macu [[Cmd]]) a kliknutím na měřicí bod nebo čáru ji odstraníte hned bez přepínání režimu.
 4. **{{ui:camera.tapeWholeEdges}}:** Kliknutí na hranu změří celou její délku. Kulatá hrana ukáže svůj průměr (Ø), například okraj otvoru nebo válce, a oblouk svůj poloměr (R); najetím na číslo zobrazíte délku podél hrany. Při vypnutí se na hranu umístí bod a druhý můžete zvolit kdekoliv. Změříte tak průměr i jiné vzdálenosti. [[Alt]] režim pro jedno kliknutí obrátí. Na kružnici se při přiblížení ukazatele přichytí bod protilehlý prvnímu. Body leží na skutečné kružnici, takže průměr vyjde přesně. Průměr změřený na celé hraně zůstane, i když otvor nebo válec dostane jiný průměr kolem téhož středu, třeba přes průměr otvorů skupiny: přesune se na novou hranu a ukáže novou hodnotu.
+
+   **{{ui:camera.tapeElements}}:** Je-li zapnuto, první kliknutí vybere hranu, plochu, roh nebo střed a druhé ten druhý prvek a změří se nejkratší vzdálenost mezi nimi, bez [[Alt]] a [[Shift]]. Kruhový okraj zastupuje svůj střed. Co by kliknutí vzalo a co už je vybráno, svítí světle modře; světle modrá čára ukazuje, kde se měří.
 5. **{{ui:camera.hideMeasurements}} / {{ui:camera.showMeasurements}}:** Skryje umístěná měření bez jejich smazání, nebo je znovu zobrazí.
 6. **{{ui:camera.deleteAllMeasurements}}:** Odstraní všechna měření. Protože operaci nelze vrátit, program si vyžádá potvrzení. Bez měření nemá příkaz co odstranit.
 7. **{{ui:camera.tapeMarkMiddle}}:** Uprostřed každého měření je malá kulatá značka se spodní polovinou vyplněnou. Vytvoří [referenční bod](#referencni-body) ve středu měření. U kruhové hrany, například okraje otvoru, je to střed kružnice, a to i u importované sítě. U průměru nebo přímého měření vznikne bod v polovině úsečky. Přetahovaný tvar se na něj přichytí svým středem. Již existující bod se nevytváří znovu. Měřicí pásmo se k referenčním bodům přichytává stejně jako k rohům. Chcete-li měřit od středu kružnice nebo úsečky, nejprve jej označte a potom na bod klikněte.

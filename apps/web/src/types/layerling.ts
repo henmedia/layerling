@@ -613,6 +613,8 @@ export type ShapeCustomization = {
   gridfinityOpenRight?: boolean;
   /** Gridfinity bin with the lip: a chamfer on the lip's top in mm, down the outer wall and down the slope, as the edge tool's; missing is none, sharp as the specification draws it, at most 1 (#780). */
   gridfinityLipChamfer?: number;
+  /** Gridfinity bin with the lip: lip stoppers (Discussion #2724), a stop on the lip at every unit line so a smaller bin stacked on it cannot slide along it; missing is off. */
+  gridfinityLipStoppers?: boolean;
   /** Gridfinity bin: the wall's thickness in mm, set in from an outline that never changes; missing is 0.95, at least 0.8, at most where the walls meet, which builds the bin solid (#455). */
   gridfinityWallThickness?: number;
   /** Gridfinity bin: the corners of its partly open sides' notches, seen from outside the wall, rounded or chamfered; missing is rounded (#455). */
@@ -738,6 +740,21 @@ export type ShapeCustomization = {
    * the hole and the countersink for the head follow it. Unset is a 4 mm screw.
    */
   skadisScrewSize?: number;
+  /**
+   * Nordic Box: dividers on its floor, evenly spaced (Discussion #2751). X stands from the back to the front and parts
+   * the width, Z from side to side and parts the depth; 0 to 8 each, unset none.
+   */
+  skadisDividersX?: number;
+  skadisDividersZ?: number;
+  /** Nordic Box: how thick its dividers are, in mm (0.8 to 5); unset 1.2 mm. */
+  skadisDividerThickness?: number;
+  /** Nordic Box: how high its dividers stand over the floor, in mm, at least 3; unset up to the rim. */
+  skadisDividerHeight?: number;
+  /**
+   * Nordic Box: the dividers as a loose insert, a tray of their own with a thin plate and wall that lies in the box and
+   * comes out with Separate parts.
+   */
+  skadisDividerInsert?: boolean;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
@@ -2051,6 +2068,8 @@ export type WorkplaneShape = {
   gridfinityOpenRight?: boolean;
   /** Gridfinity bin with the lip: a chamfer on the lip's top in mm, down the outer wall and down the slope, as the edge tool's; missing is none, sharp as the specification draws it, at most 1 (#780). */
   gridfinityLipChamfer?: number;
+  /** Gridfinity bin with the lip: lip stoppers (Discussion #2724), a stop on the lip at every unit line so a smaller bin stacked on it cannot slide along it; missing is off. */
+  gridfinityLipStoppers?: boolean;
   /** Gridfinity bin: the wall's thickness in mm, set in from an outline that never changes; missing is 0.95, at least 0.8, at most where the walls meet, which builds the bin solid (#455). */
   gridfinityWallThickness?: number;
   /** Gridfinity baseplate: a solid border at the plate's height along the back, in mm, outside the grid and inside the box; missing is none, at most 41 (#455). */
@@ -2188,6 +2207,21 @@ export type WorkplaneShape = {
    * the hole and the countersink for the head follow it. Unset is a 4 mm screw.
    */
   skadisScrewSize?: number;
+  /**
+   * Nordic Box: dividers on its floor, evenly spaced (Discussion #2751). X stands from the back to the front and parts
+   * the width, Z from side to side and parts the depth; 0 to 8 each, unset none.
+   */
+  skadisDividersX?: number;
+  skadisDividersZ?: number;
+  /** Nordic Box: how thick its dividers are, in mm (0.8 to 5); unset 1.2 mm. */
+  skadisDividerThickness?: number;
+  /** Nordic Box: how high its dividers stand over the floor, in mm, at least 3; unset up to the rim. */
+  skadisDividerHeight?: number;
+  /**
+   * Nordic Box: the dividers as a loose insert, a tray of their own with a thin plate and wall that lies in the box and
+   * comes out with Separate parts.
+   */
+  skadisDividerInsert?: boolean;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,

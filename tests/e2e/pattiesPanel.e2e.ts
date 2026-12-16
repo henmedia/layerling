@@ -270,4 +270,19 @@ describe("Patties in the settings panel", () => {
     act(() => root?.unmount());
     expect(rangeNames(mount({ pattern: "pegboard", shakeMove: 50 }))).not.toContain("Shift at random");
   });
+
+  it("lets the bars of raised figures go down to 0.2 mm, as fine joints between bricks (Discussion #2676)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const raised = mount({ ...PATTIES_PRESETS.bricks, pattern: "bricks", mode: "raised" }, (patch) => patches.push(patch));
+    expect(text(raised)).toContain("they go down to 0.2 mm");
+    type(field(raised, "Bar width"), "0.25");
+    expect(patches.at(-1)?.patties?.gap).toBe(0.25);
+    type(field(raised, "Bar width"), "0.1");
+    expect(patches.at(-1)?.patties?.gap).toBe(0.2);
+    act(() => root?.unmount());
+    const stencil = mount({ ...PATTIES_PRESETS.bricks, pattern: "bricks" }, (patch) => patches.push(patch));
+    expect(text(stencil)).not.toContain("they go down to 0.2 mm");
+    type(field(stencil, "Bar width"), "0.25");
+    expect(patches.at(-1)?.patties?.gap).toBe(0.4);
+  });
 });

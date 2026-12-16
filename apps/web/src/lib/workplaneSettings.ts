@@ -65,7 +65,7 @@ import {
   MIN_SKADIS_FORK_GAP,
   MIN_SKADIS_LABEL,
   MIN_SKADIS_LABEL_THICKNESS,
-  MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE,
+  MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE, MAX_SKADIS_DIVIDERS, MIN_SKADIS_DIVIDER_THICKNESS, MAX_SKADIS_DIVIDER_THICKNESS, MIN_SKADIS_DIVIDER_HEIGHT,
   MIN_SKADIS_NOTCH_WIDTH,
   MIN_SKADIS_OPENING,
   MIN_SLOT_END_RATIO,
@@ -817,6 +817,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.gridfinityOpenLeft = typeof source.gridfinityOpenLeft === "boolean" ? source.gridfinityOpenLeft : fallbackEntry?.gridfinityOpenLeft;
       entry.gridfinityOpenRight = typeof source.gridfinityOpenRight === "boolean" ? source.gridfinityOpenRight : fallbackEntry?.gridfinityOpenRight;
       entry.gridfinityLipChamfer = optionalShapeNumber(source.gridfinityLipChamfer, fallbackEntry?.gridfinityLipChamfer, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.gridfinityLipStoppers = typeof source.gridfinityLipStoppers === "boolean" ? source.gridfinityLipStoppers : fallbackEntry?.gridfinityLipStoppers;
       entry.gridfinityWallThickness = optionalShapeNumber(source.gridfinityWallThickness, fallbackEntry?.gridfinityWallThickness, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.gridfinityOpeningCorner = source.gridfinityOpeningCorner === "round" || source.gridfinityOpeningCorner === "chamfer" ? source.gridfinityOpeningCorner : fallbackEntry?.gridfinityOpeningCorner;
       entry.gridfinityOpeningCornerSize = optionalShapeNumber(source.gridfinityOpeningCornerSize, fallbackEntry?.gridfinityOpeningCornerSize, 0, MAX_CUSTOM_SHAPE_DIMENSION);
@@ -928,7 +929,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       const screwHoles = source.skadisScrewHoles ?? fallbackEntry?.skadisScrewHoles;
       entry.skadisScrewHoles = typeof screwHoles === "boolean" ? screwHoles : undefined;
       // The bin's label holder and the bin's and cup's grip notches: off and their defaults unless set.
-      for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight"] as const) {
+      for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert"] as const) {
         const value = source[key] ?? fallbackEntry?.[key];
         entry[key] = typeof value === "boolean" ? value : undefined;
       }
@@ -937,6 +938,13 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.skadisLabelThickness = optionalShapeNumber(source.skadisLabelThickness, fallbackEntry?.skadisLabelThickness, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS);
       entry.skadisNotchWidth = optionalShapeNumber(source.skadisNotchWidth, fallbackEntry?.skadisNotchWidth, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH);
       entry.skadisNotchDepth = optionalShapeNumber(source.skadisNotchDepth, fallbackEntry?.skadisNotchDepth, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH);
+      // The Nordic Box's dividers (Discussion #2751): counts held to whole numbers in range, thickness and height to theirs.
+      for (const key of ["skadisDividersX", "skadisDividersZ"] as const) {
+        const count = optionalShapeNumber(source[key], fallbackEntry?.[key], 0, MAX_SKADIS_DIVIDERS);
+        entry[key] = count === undefined ? undefined : Math.round(count);
+      }
+      entry.skadisDividerThickness = optionalShapeNumber(source.skadisDividerThickness, fallbackEntry?.skadisDividerThickness, MIN_SKADIS_DIVIDER_THICKNESS, MAX_SKADIS_DIVIDER_THICKNESS);
+      entry.skadisDividerHeight = optionalShapeNumber(source.skadisDividerHeight, fallbackEntry?.skadisDividerHeight, MIN_SKADIS_DIVIDER_HEIGHT, MAX_SKADIS_NOTCH_DEPTH);
       // The board's slot chamfer and its split for a print bed (Discussion #2478): 0 is none and not split.
       entry.skadisSlotChamfer = optionalShapeNumber(source.skadisSlotChamfer, fallbackEntry?.skadisSlotChamfer, 0, MAX_SKADIS_SLOT_CHAMFER);
       entry.skadisSplitBed = optionalShapeNumber(source.skadisSplitBed, fallbackEntry?.skadisSplitBed, 0, MAX_SKADIS_SPLIT_BED);

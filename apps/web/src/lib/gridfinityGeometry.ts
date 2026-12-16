@@ -555,6 +555,7 @@ export type GridfinityShapeFields = Pick<WorkplaneShape, "width" | "height"> & {
   gridfinityOpenLeft?: boolean;
   gridfinityOpenRight?: boolean;
   gridfinityLipChamfer?: number;
+  gridfinityLipStoppers?: boolean;
   gridfinityWallThickness?: number;
   gridfinityPaddingBack?: number;
   gridfinityPaddingFront?: number;
@@ -4792,10 +4793,101 @@ export function gridfinityCompartmentSplitsEqual(a: readonly GridfinityCompartme
   return a.every((split, i) => split.column === b[i].column && split.row === b[i].row && split.x === b[i].x && split.z === b[i].z && gridfinityDividerPositionsEqual(split.positionsX, b[i].positionsX) && gridfinityDividerPositionsEqual(split.positionsZ, b[i].positionsZ));
 }
 
-/** Whether the bin has pieces joined to it, label shelves, finger scoops or dividers, pockets for labels in its walls, or a side opened partly or on a tray with the rim, or the plate is fitted into an outline or has Swallowtail pockets, clip notches or half cells in its padding: all need Manifold for the display mesh. */
+/** Lip stoppers (Discussion #2724): how far a stacked bin's feet stay from a stopper (mm), sideways at every height. */
+const LIP_STOPPER_CLEARANCE = 0.3;
+/** Half a stopper's length along the wall (mm): the gap between two cells' feet at the lip's outer face is 8 mm. */
+const LIP_STOPPER_HALF = 3;
+/** How far in from the outer face a stopper reaches (mm): where the lip's lower slope is 0.05 mm over its base, so its inner face rises from the slope. */
+const LIP_STOPPER_REACH = 2.55;
+/** The rounding of a stopper's upright corners (mm). */
+const LIP_STOPPER_ROUND = 1;
+/** How far under the lip's top a stopper ends (mm), or under a chamfer's inner edge, chamfer / sqrt 2 under the top, where that is lower. */
+const LIP_STOPPER_DROP = 0.3;
+/** How far under the inner edge of a lip chamfer a stopper ends (mm). */
+const LIP_STOPPER_CHAMFER_DROP = 0.1;
+/** How far a stopper's back lies inside the lip's face at its top (mm), so the two never meet. */
+const LIP_STOPPER_INTO = 0.1;
+
+/** A stop on the lip at a unit line: its outline seen from above, the arcs as `middle` points for the exact body and as points for the mesh, and the two cells beside it. */
+export type GridfinityLipStopper = { wall: GridfinityWall; at: number; outline: FlatPoint[]; segments: Array<{ from: FlatPoint; to: FlatPoint; middle?: FlatPoint }>; cells: [FlatPoint, FlatPoint] };
+/** The stoppers, standing from `bottom` to `top`, each less the feet of the cells beside it (`feet` of a cell reaching `cellHalf` either side of its middle) as a bin stacked on it has them, grown by the clearance. */
+export type GridfinityLipStoppers = { bottom: number; top: number; cellHalf: number; feet: GridfinityStep[]; stoppers: GridfinityLipStopper[] };
+
+/**
+ * A bin's lip stoppers (Discussion #2724): at every unit line of every side with the lip, a block standing on the lip
+ * from inside the wall inwards to LIP_STOPPER_REACH from the outer face, less the feet of a bin stacked on it
+ * grown sideways by the clearance, so a bin of one unit cannot slide along a larger bin's lip, while a bin of its size,
+ * or of one unit in either cell, still seats; on the half-size grid a bin of the 42 mm grid no longer does. Its
+ * underside lies in the lip and every face the feet leave faces up or stands upright, so it prints without supports.
+ * None on a side switched open, on an overhung side unless its lip is kept on the grid, or at a line within
+ * LIP_STOPPER_HALF of a partial opening, its top corners included, or of a wall label's pocket, which cut the lip away;
+ * none without the lip or filled to its top. A tray's stacking rim takes none: a tray of the same size would no longer
+ * seat on it.
+ */
+export function gridfinityLipStoppers(shape: GridfinityShapeFields): GridfinityLipStoppers | null {
+  if (shape.gridfinityLipStoppers !== true) return null;
+  const plan = gridfinityPlan(shape);
+  if (plan.type !== "bin" || !plan.lip || plan.filled) return null;
+  const lipTop = plan.top + GRIDFINITY_LIP_HEIGHT;
+  const drop = Math.max(LIP_STOPPER_DROP, plan.lipChamfer * Math.SQRT1_2 + LIP_STOPPER_CHAMFER_DROP);
+  const back = drop - LIP_STOPPER_INTO;
+  const cellHalf = plan.pitch / 2 - GRIDFINITY_CLEARANCE;
+  const lipOnGrid = shape.gridfinityOverhangLipOnGrid === true;
+  const pockets = gridfinityLabelOutsidePieces(shape)?.pockets ?? [];
+  // A notch's top corners, rounded or chamfered, cut the lip away further along than its ends.
+  const inside = plan.notches.length > 0 ? gridfinityOpeningInside(plan, gridfinityCompartmentPieces(shape)) : null;
+  const gaps = [...(inside ? plan.notches.map((notch) => {
+    const { fromTop, toTop } = gridfinityOpeningCorners(plan, notch, inside);
+    return { wall: notch.side, from: notch.from - fromTop, to: notch.to + toTop };
+  }) : []), ...pockets];
+  const xs = [...new Set(plan.cells.map((cell) => cell.x))].sort((a, b) => a - b);
+  const zs = [...new Set(plan.cells.map((cell) => cell.z))].sort((a, b) => a - b);
+  const lines = (values: number[]) => values.slice(1).map((value, k) => (values[k] + value) / 2);
+  const stoppers: GridfinityLipStopper[] = [];
+  for (const wall of LABEL_WALLS) {
+    if (plan.open[wall] || ((plan.overhang?.sides[wall] ?? 0) > 0 && !lipOnGrid)) continue;
+    const across = wall === "back" || wall === "front";
+    // The row of cells along the wall, and where its outer face is: the cells' outline, as the stacked bin's feet have it.
+    const row = across ? (wall === "back" ? zs[0] : zs[zs.length - 1]) : (wall === "left" ? xs[0] : xs[xs.length - 1]);
+    const { normal, along } = OVERHANG_SIDE_FRAME[wall];
+    const face = (normal[0] + normal[1]) * row + cellHalf;
+    // A point `a` along the wall and `d` in from its outer face.
+    const point = (a: number, d: number): FlatPoint => ({ x: normal[0] * (face - d) + along[0] * a, z: normal[1] * (face - d) + along[1] * a });
+    const cuts = gaps.filter((gap) => gap.wall === wall);
+    for (const at of lines(across ? xs : zs)) {
+      if (cuts.some(({ from, to }) => at + LIP_STOPPER_HALF >= from && at - LIP_STOPPER_HALF <= to)) continue;
+      const [a0, a1, r] = [at - LIP_STOPPER_HALF, at + LIP_STOPPER_HALF, LIP_STOPPER_REACH - LIP_STOPPER_ROUND];
+      // In (along, in) order round the outline; a rounded corner gives its arc's centre and the angles it runs between.
+      type Arc = { centre: [number, number]; start: number; end: number };
+      const edges: Array<{ from: [number, number]; to: [number, number]; arc?: Arc }> = [
+        { from: [a0, back], to: [a1, back] },
+        { from: [a1, back], to: [a1, r] },
+        { from: [a1, r], to: [a1 - LIP_STOPPER_ROUND, LIP_STOPPER_REACH], arc: { centre: [a1 - LIP_STOPPER_ROUND, r], start: 0, end: Math.PI / 2 } },
+        { from: [a1 - LIP_STOPPER_ROUND, LIP_STOPPER_REACH], to: [a0 + LIP_STOPPER_ROUND, LIP_STOPPER_REACH] },
+        { from: [a0 + LIP_STOPPER_ROUND, LIP_STOPPER_REACH], to: [a0, r], arc: { centre: [a0 + LIP_STOPPER_ROUND, r], start: Math.PI / 2, end: Math.PI } },
+        { from: [a0, r], to: [a0, back] },
+      ];
+      const onArc = ({ centre: [ca, cd], start, end }: Arc, t: number) => {
+        const angle = start + (end - start) * t;
+        return point(ca + LIP_STOPPER_ROUND * Math.cos(angle), cd + LIP_STOPPER_ROUND * Math.sin(angle));
+      };
+      const segments = edges.map(({ from, to, arc }) => ({ from: point(...from), to: point(...to), ...(arc ? { middle: onArc(arc, 0.5) } : {}) }));
+      // The arcs as the mesh draws a corner, in CORNER_STEPS a quarter.
+      const outline = edges.flatMap(({ from, arc }) => (arc ? Array.from({ length: CORNER_STEPS }, (_, step) => onArc(arc, step / CORNER_STEPS)) : [point(...from)]));
+      const beside = (sign: number): FlatPoint => (across ? { x: at + (sign * plan.pitch) / 2, z: row } : { x: row, z: at + (sign * plan.pitch) / 2 });
+      stoppers.push({ wall, at, outline, segments, cells: [beside(-1), beside(1)] });
+    }
+  }
+  if (stoppers.length === 0) return null;
+  // The stacked bin's feet stand GRIDFINITY_FOOT_HEIGHT under its underside's place on the lip's top; grown sideways.
+  const feet = GRIDFINITY_FOOT.map(([inset, y]): GridfinityStep => [inset - LIP_STOPPER_CLEARANCE, lipTop - GRIDFINITY_FOOT_HEIGHT + y]);
+  return { bottom: plan.top, top: lipTop - drop, cellHalf, feet, stoppers };
+}
+
+/** Whether the bin has pieces joined to it, label shelves, finger scoops or dividers, pockets for labels in its walls, lip stoppers, or a side opened partly or on a tray with the rim, or the plate is fitted into an outline or has Swallowtail pockets, clip notches or half cells in its padding: all need Manifold for the display mesh. */
 export function gridfinityHasPieces(shape: GridfinityShapeFields) {
   const plan = gridfinityPlan(shape);
-  return Boolean(gridfinityLabelPieces(shape) || gridfinityScoopPieces(shape) || gridfinityCompartments(shape) || plan.notches.length > 0 || gridfinityRimOpen(plan) || plan.outline || plan.pockets.length > 0 || (plan.overhang && (plan.overhang.mode === "ring" || plan.overhang.chamfer > 0)) || plan.clips.length > 0 || plan.halfCells.length > 0 || gridfinityHasPuzzle(plan) || gridfinityLabelOutsidePieces(shape));
+  return Boolean(gridfinityLabelPieces(shape) || gridfinityScoopPieces(shape) || gridfinityCompartments(shape) || plan.notches.length > 0 || gridfinityRimOpen(plan) || plan.outline || plan.pockets.length > 0 || (plan.overhang && (plan.overhang.mode === "ring" || plan.overhang.chamfer > 0)) || plan.clips.length > 0 || plan.halfCells.length > 0 || gridfinityHasPuzzle(plan) || gridfinityLabelOutsidePieces(shape) || gridfinityLipStoppers(shape));
 }
 
 /** The highest a bin's overhang can be chamfered (mm), 0 for a bin without overhang. */
@@ -5572,7 +5664,7 @@ function gridfinityOverhangTriangles(runtime: ManifoldToplevel, plan: Gridfinity
   }
 }
 
-/** The bin's triangles with its label shelves, finger scoops, dividers, notches and wall labels' pockets, before any overhang. */
+/** The bin's triangles with its label shelves, finger scoops, dividers, notches, wall labels' pockets and lip stoppers, before any overhang. */
 function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: GridfinityShapeFields, letters: GridfinityLabelLetters = []): Vec3[][] {
   const base = gridfinityTriangles(shape);
   const plan = gridfinityPlan(shape);
@@ -5586,7 +5678,8 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
   const opened = gridfinityRimOpen(plan);
   const inFoot = gridfinityFloorInRimFoot(plan);
   const outside = gridfinityLabelOutsidePieces(shape, labelShelfWalls(compartments, pieces));
-  if (!pieces && !scoopPieces && !compartments && notches.length === 0 && !opened && !outside) return base;
+  const stoppers = gridfinityLipStoppers(shape);
+  if (!pieces && !scoopPieces && !compartments && notches.length === 0 && !opened && !outside && !stoppers) return base;
   const { Manifold } = runtime;
   const made: Array<{ delete: () => void }> = [];
   const keep = <T extends { delete: () => void }>(value: T) => {
@@ -5747,8 +5840,19 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
       const [x, y, z] = origin;
       return keep(keep(Manifold.extrude([counterClockwise(outline)], length)).transform([...across, 0, ...out, 0, ...down, 0, x + LABEL_MESH_NUDGE[0], y + LABEL_MESH_NUDGE[1], z + LABEL_MESH_NUDGE[2], 1]));
     });
+    // The lip stoppers (Discussion #2724), each less the feet of a bin stacked on it, grown by the clearance. The stoppers
+    // along a wall are one shape moved along it: each wall's first is built and moved to the other lines.
+    const firstOnWall = new Map<GridfinityWall, { origin: FlatPoint; body: InstanceType<ManifoldToplevel["Manifold"]> }>();
+    const stopperBodies = stoppers ? stoppers.stoppers.map(({ wall, outline, cells }) => {
+      const first = firstOnWall.get(wall);
+      if (first) return keep(first.body.translate([outline[0].x - first.origin.x, 0, outline[0].z - first.origin.z]));
+      const block = standingPrism(Manifold, keep, outline.map(({ x, z }): [number, number] => [x, -z]), stoppers.bottom, stoppers.top);
+      const body = keep(block.subtract(keep(Manifold.union(cells.map(({ x, z }) => lofted(x, z, stoppers.cellHalf, stoppers.cellHalf, stoppers.feet))))));
+      firstOnWall.set(wall, { origin: outline[0], body });
+      return body;
+    }) : [];
     const cuts = [...notchPrisms, ...pockets.flatMap(({ outline, bottom, above, notch }) => [pocketPrism(outline, bottom, above), ...(notch ? [pocketPrism(notch.outline, notch.from, above)] : [])]), ...channels];
-    const joined = keep(Manifold.union([bin, ...parts, ...pads, ...wedgeBodies]));
+    const joined = keep(Manifold.union([bin, ...parts, ...pads, ...wedgeBodies, ...stopperBodies]));
     const notched = cuts.length > 0 ? keep(joined.subtract(keep(Manifold.union(cuts)))) : joined;
     // The wedges' pulls after their channels, which they roof at the stop at steep angles.
     const pulls = labelWedges.flatMap(({ wall, pull, along }) => (pull ? [keep(sideSection(Manifold, keep, wall, pull, along).translate(LABEL_MESH_NUDGE))] : []));
@@ -5764,7 +5868,7 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
     const result = keep(lettered.simplify(LABEL_SLIVER));
     return result.status() === "NoError" ? trianglesOfManifold(result) : base;
   } catch {
-    // The bin is drawn without its shelves, scoops, notches and pockets, a rim tray closed, rather than not at all.
+    // The bin is drawn without its shelves, scoops, notches, pockets and stoppers, a rim tray closed, rather than not at all.
     return base;
   } finally {
     new Set(made).forEach((value) => value.delete());

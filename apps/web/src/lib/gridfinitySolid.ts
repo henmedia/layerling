@@ -21,6 +21,8 @@ import {
   type GridfinityLabelPocket,
   type GridfinityLabelProfile,
   type GridfinityLabelWedge,
+  type GridfinityLipStopper,
+  type GridfinityLipStoppers,
   type GridfinityNotch,
   type GridfinityOpeningInside,
   type GridfinityOverhangBox,
@@ -42,6 +44,7 @@ import {
   gridfinityLabelPieces,
   gridfinityLabelProfileEnds,
   gridfinityLabelSlotCuts,
+  gridfinityLipStoppers,
   gridfinityOpenCorners,
   gridfinityOpenGrown,
   gridfinityOpeningFloorCut,
@@ -91,7 +94,8 @@ import {
  *
  * A chamfer on the lip's top (#780) is cut once the inside is out and checked,
  * by keeping what lies under its face, so everything before it is built and
- * checked as on a sharp lip.
+ * checked as on a sharp lip. The lip stoppers (Discussion #2724) are fused just
+ * before it, their tops under the chamfer's face.
  *
  * A wall thicker than 1.75 mm stops at a ledge 0.85 mm under the top, which a
  * loft cannot step across: below it the inside is a prism of the wall's inset,
@@ -182,7 +186,7 @@ function prism(cad: OcctKernel, hx: number, hz: number, radius: number, from: nu
 }
 
 /** The bin, and its whole inside's loft and its block before the cut, which a rim tray's label shelves are cut to (Discussion #2399). */
-function binSolid(cad: OcctKernel, plan: GridfinityPlan, scoops: GridfinityScoopPieces | null, compartments: GridfinityCompartmentPieces | null) {
+function binSolid(cad: OcctKernel, plan: GridfinityPlan, scoops: GridfinityScoopPieces | null, compartments: GridfinityCompartmentPieces | null, stoppers: GridfinityLipStoppers | null) {
   const hx = plan.size.width / 2;
   const hz = plan.size.depth / 2;
   const cellHalf = plan.pitch / 2 - GRIDFINITY_CLEARANCE;
@@ -253,12 +257,44 @@ function binSolid(cad: OcctKernel, plan: GridfinityPlan, scoops: GridfinityScoop
     const plain = notches.length > 0 ? cad.getVolume(cad.cut(block, cad.fuseAll([loft, ...notches]))) : opened ? cad.getVolume(cad.cut(block, loft)) : cad.getVolume(block) - cad.getVolume(loft) + over;
     if (cad.getVolume(body) < plain + bound - PIECE_MISSED) throw new Error("The Gridfinity bin's dividers could not be cut");
   }
+  if (stoppers) {
+    const before = cad.getVolume(body);
+    body = oneSolid(cad, cad.fuseAll([body, ...lipStopperSolids(cad, stoppers)]), "bin with its lip stoppers");
+    // A fuse that lost the stoppers would leave the lip without them in the STEP export, without a word.
+    if (cad.getVolume(body) - before < PIECE_MISSED) throw new Error("The Gridfinity bin's lip stoppers could not be joined");
+  }
   if (plan.lipChamfer > 0) body = oneSolid(cad, cad.common(body, lipChamferKeeper(cad, plan, hx, hz, wallTop)), "bin");
   if (plan.magnetHoles.length > 0) {
     const holes = plan.magnetHoles.map((hole) => cad.translate(cad.makeCylinder(GRIDFINITY_MAGNET_DIAMETER / 2, GRIDFINITY_MAGNET_DEPTH + PAST), hole.x, -hole.z, -PAST));
     body = oneSolid(cad, cad.cutAll(body, holes), "bin");
   }
   return { body, inside: loft, block };
+}
+
+/**
+ * The lip stoppers (gridfinityLipStoppers) in the kernel's frame: each outline, with true arcs at its rounded corners,
+ * pushed up from the lip's base, less the feet of the two cells beside it as a bin stacked on it has them, grown. The
+ * stoppers along a wall are one shape moved along it, so each wall's first is built and moved to the other lines.
+ */
+function lipStopperSolids(cad: OcctKernel, stoppers: GridfinityLipStoppers) {
+  const at = ({ x, z }: { x: number; z: number }) => ({ x, y: -z, z: stoppers.bottom });
+  const build = ({ segments, cells }: GridfinityLipStopper) => {
+    // Counter-clockwise in the kernel's plane: a face that runs the other way makes a solid turned inside out.
+    const area = segments.reduce((sum, { from, to }) => sum + from.x * -to.z - to.x * -from.z, 0);
+    const turned = area < 0 ? [...segments].reverse().map(({ from, to, middle }) => ({ from: to, to: from, middle })) : segments;
+    const edges = turned.map(({ from, to, middle }) => (middle ? cad.makeArcEdge(at(from), at(middle), at(to)) : cad.makeLineEdge(at(from), at(to))));
+    const block = cad.extrude(cad.makeFace(cad.makeWire(edges)), 0, 0, stoppers.top - stoppers.bottom);
+    return cad.cutAll(block, cells.map((cell) => steppedSolid(cad, cell.x, cell.z, stoppers.cellHalf, stoppers.cellHalf, GRIDFINITY_BIN_RADIUS, stoppers.feet)));
+  };
+  const first = new Map<GridfinityWall, { origin: { x: number; z: number }; solid: ShapeHandle }>();
+  return stoppers.stoppers.map((stopper) => {
+    const origin = stopper.segments[0].from;
+    const built = first.get(stopper.wall);
+    if (built) return cad.translate(built.solid, origin.x - built.origin.x, built.origin.z - origin.z, 0);
+    const solid = build(stopper);
+    first.set(stopper.wall, { origin, solid });
+    return solid;
+  });
 }
 
 /** A notch's section (#455) run along it, in the kernel's frame: x as the shape's, y as its -z, z up. */
@@ -590,7 +626,7 @@ function gridfinityInnerPartSolid(cad: OcctKernel, part: CadModifierGridfinityPa
   const compartments = gridfinityCompartmentPieces(part);
   // A bin with dividers has its scoops in its compartments.
   // A tray (#837) is built as a bin, standing on y = 0.
-  const { body: solid, inside, block } = plan.type === "baseplate" ? { body: baseplateSolid(cad, plan), inside: null, block: null } : binSolid(cad, plan, compartments ? null : scoopPieces, compartments);
+  const { body: solid, inside, block } = plan.type === "baseplate" ? { body: baseplateSolid(cad, plan), inside: null, block: null } : binSolid(cad, plan, compartments ? null : scoopPieces, compartments, gridfinityLipStoppers(part));
   if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The Gridfinity body is not a valid solid");
   const standing = cad.transform(solid, Z_TO_Y_UP);
   // A rim's foot narrows the inside down to a floor in it: the label shelves are cut to the inside's loft too, and under an

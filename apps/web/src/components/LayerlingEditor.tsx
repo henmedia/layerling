@@ -11961,6 +11961,8 @@ export function LayerlingEditor({
       ...(screw?.flushBase ? [t("status.lidFlushBase", { diameter: (Math.round(screw.diameter * 100) / 100).toLocaleString(numberLocale()) })] : []),
       ...(tether ? [t("status.lidTether", { length: tether.strap.toLocaleString(numberLocale()) })] : []),
       ...(flipTop ? [t("status.lidFlipTop", { opening: flipTop.opening.toLocaleString(numberLocale()) })] : []),
+      // Finger notches round the cap (Discussion #2777), as wide and deep as they were made.
+      ...(result.grip ? [t("status.lidGrip", { count: result.grip.count, width: (Math.round(result.grip.width * 10) / 10).toLocaleString(numberLocale()), depth: (Math.round(result.grip.depth * 10) / 10).toLocaleString(numberLocale()) })] : []),
       ...(labelled ? [t(options.labelSide === "inside" && !options.stackTop ? "status.lidLabelsInside" : "status.lidLabelsOutside", { count: labelled })] : []),
       // Split over the compartments: how many lids, and with hinges that one pin goes through them all.
       ...(result.lids && result.lids > 1 ? [t(hinge ? "status.lidSplitHinge" : "status.lidSplit", { count: result.lids })] : []),
@@ -11984,6 +11986,10 @@ export function LayerlingEditor({
           bodyThread: !screw.capOnly, ...(screw.capOnly?.reason === "size" ? { bodyDiameter: screw.capOnly.diameter } : screw.capOnly ? { bodyRound: false } : {}),
         };
       })()),
+    } : null;
+    // The finger notches as made: the width and depth may be held to what fits round the cap, and how far the ridges reach.
+    const gripAnswer = result.grip ? {
+      count: result.grip.count, width: Math.round(result.grip.width * 1000) / 1000, depth: Math.round(result.grip.depth * 1000) / 1000, outerDiameter: Math.round(2 * result.grip.outer * 1000) / 1000,
     } : null;
     const flipTopAnswer = flipTop ? {
       opening: flipTop.opening, flapDiameter: Math.round(flipTop.flap * 1000) / 1000, hingeWidth: Math.round(flipTop.hingeWidth * 1000) / 1000, hingeLength: flipTop.hingeLength, hingeThickness: flipTop.hingeThickness,
@@ -12011,7 +12017,7 @@ export function LayerlingEditor({
         }
         commitShapes(toPlateMiddle(list, targets, [lid]), lid.id, said);
       }
-      return { ok: true as const, id: lid.id, type: options.type, handle, ...(result.lids && result.lids > 1 ? { lids: result.lids } : {}), ...(screwAnswer ? { screw: screwAnswer } : {}), ...(flipTopAnswer ? { flipTop: flipTopAnswer } : {}), ...(centred.dx || centred.dz ? { moved: centred } : {}) };
+      return { ok: true as const, id: lid.id, type: options.type, handle, ...(result.lids && result.lids > 1 ? { lids: result.lids } : {}), ...(screwAnswer ? { screw: screwAnswer } : {}), ...(flipTopAnswer ? { flipTop: flipTopAnswer } : {}), ...(gripAnswer ? { grip: gripAnswer } : {}), ...(centred.dx || centred.dz ? { moved: centred } : {}) };
     }
     const posts = result.magnets?.posts ?? [];
     // A flush hinge's slots, a pivot lid's pin holes and a slide-in lid's grooves are cut into the body as the magnets'
@@ -12148,6 +12154,7 @@ export function LayerlingEditor({
       } } : {}),
       ...(tether ? { tether: { partId: tether.part.id, strap: tether.strap, neckRing: Math.round(tether.neckRing * 1000) / 1000, capRing: Math.round(tether.capRing * 1000) / 1000 } } : {}),
       ...(flipTopAnswer ? { flipTop: flipTopAnswer } : {}),
+      ...(gripAnswer ? { grip: gripAnswer } : {}),
       ...(slide ? { slide: { side: slide.side, grooveDepth: Math.round(slide.depth * 1000) / 1000, wall: Math.round(slide.wall * 1000) / 1000, ...(slide.frame > 0 ? { frame: slide.frame } : {}) } } : {}),
     };
   }, [commitShapes, exactLid, lidGeometryTargets, selectedShapes, withInsertRemade]);
@@ -23081,6 +23088,9 @@ export function LayerlingEditor({
           slideFrame: params.slideFrame,
           topEdge: params.topEdge,
           topEdgeSize: params.topEdgeSize,
+          gripNotches: params.gripNotches,
+          gripWidth: params.gripWidth,
+          gripDepth: params.gripDepth,
           latches: params.latches,
           latchBack: params.latchBack,
           latchSides: params.latchSides,
@@ -23113,7 +23123,7 @@ export function LayerlingEditor({
         const moved = "moved" in result && result.moved ? { moved: result.moved } : {};
         // A lid that was there already and was made again, as the tool says (Antigravity round 27).
         const changed = "changed" in result && result.changed ? { changed: true } : {};
-        if (!("bodyId" in result)) return { object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, ...changed, ...moved, ...("lids" in result && result.lids ? { lids: result.lids } : {}), ...(result.handle !== "none" ? { handle: result.handle } : {}), ...("screw" in result && result.screw ? { screw: result.screw } : {}), ...("flipTop" in result && result.flipTop ? { flipTop: result.flipTop } : {}), ...fitted };
+        if (!("bodyId" in result)) return { object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, ...changed, ...moved, ...("lids" in result && result.lids ? { lids: result.lids } : {}), ...(result.handle !== "none" ? { handle: result.handle } : {}), ...("screw" in result && result.screw ? { screw: result.screw } : {}), ...("flipTop" in result && result.flipTop ? { flipTop: result.flipTop } : {}), ...("grip" in result && result.grip ? { grip: result.grip } : {}), ...fitted };
         const body = currentShapes().find((shape) => shape.id === result.bodyId);
         const pin = "hinge" in result && result.hinge?.pinId ? currentShapes().find((shape) => shape.id === result.hinge!.pinId) : null;
         const plugs = "hinge" in result && result.hinge?.plugsId ? currentShapes().find((shape) => shape.id === result.hinge!.plugsId) : null;
@@ -23144,6 +23154,7 @@ export function LayerlingEditor({
             part: tether ? mcpShapeSummary(tether) : { id: result.tether.partId }, strapLength: result.tether.strap, neckRing: result.tether.neckRing, capRing: result.tether.capRing,
           } } : {}),
           ...("flipTop" in result && result.flipTop ? { flipTop: result.flipTop } : {}),
+          ...("grip" in result && result.grip ? { grip: result.grip } : {}),
           ...("slide" in result && result.slide ? { slide: result.slide } : {}),
           ...fitted,
         };
@@ -23633,6 +23644,10 @@ export function LayerlingEditor({
         // The tongue's ends and the groove's mouth chamfered, or square for a joint that ends flush (Discussion #2258).
         if (params.dovetailChamfers !== undefined && typeof params.dovetailChamfers !== "boolean") throw new Error("dovetailChamfers must be true or false");
         if (params.dovetailChamfers !== undefined && connectorKind !== "dovetail") throw new Error("dovetailChamfers goes with connectors dovetail");
+        // One end of the tongues closed, so the joint is hidden from that side (a stopped dovetail, Discussion #2695).
+        if (params.dovetailStop !== undefined && (typeof params.dovetailStop !== "number" || !Number.isFinite(params.dovetailStop) || params.dovetailStop < 0)) throw new Error("dovetailStop must be 0 or more mm");
+        if (params.dovetailStopEnd !== undefined && params.dovetailStopEnd !== "plus" && params.dovetailStopEnd !== "minus") throw new Error("dovetailStopEnd must be plus or minus");
+        if ((params.dovetailStop !== undefined || params.dovetailStopEnd !== undefined) && connectorKind !== "dovetail") throw new Error("dovetailStop and dovetailStopEnd go with connectors dovetail");
         if (params.dowelBase !== undefined && typeof params.dowelBase !== "boolean") throw new Error("dowelBase must be true or false");
         if (params.dowelBase !== undefined && connectorKind !== "dowels") throw new Error("dowelBase goes with connectors dowels");
         // Pieces of 1.75 mm filament as the dowels, for a plate too thin for a printed one (Discussion #1986).
@@ -23685,6 +23700,8 @@ export function LayerlingEditor({
           // A direction left out is the face's to choose; one given holds, 0 too (Discussion #2201).
           dovetailAutoTurn: params.dovetailDirection === undefined,
           dovetailChamfers: params.dovetailChamfers,
+          dovetailStop: params.dovetailStop,
+          dovetailStopEnd: params.dovetailStopEnd,
           magnetDiameter: params.magnetDiameter,
           magnetHeight: params.magnetHeight,
           magnetWell: params.magnetWell,
@@ -23697,7 +23714,7 @@ export function LayerlingEditor({
               kind: connectors.kind,
               count: connectors.count,
               ...(connectors.kind === "dovetail"
-                ? { width: connectors.dovetailWidth, depth: connectors.dovetailDepth, angle: connectors.dovetailAngle, direction: connectors.dovetailAutoTurn ? "automatic" : connectors.dovetailTurn, chamfers: connectors.dovetailChamfers }
+                ? { width: connectors.dovetailWidth, depth: connectors.dovetailDepth, angle: connectors.dovetailAngle, direction: connectors.dovetailAutoTurn ? "automatic" : connectors.dovetailTurn, chamfers: connectors.dovetailChamfers, ...(connectors.dovetailStop > 0 ? { stop: connectors.dovetailStop, stopEnd: connectors.dovetailStopEnd } : {}) }
                 : connectors.kind === "magnets"
                   ? (() => {
                     const pocket = splitMagnetPocket(connectors);

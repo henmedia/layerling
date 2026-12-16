@@ -25,6 +25,7 @@ import {
   orderedPieces,
   placeConnectorsOnPiece,
   placeSplitDovetails,
+  closeSplitTongues,
   uprightTongueAngle,
   plugHeight,
   splitMagnetPocket,
@@ -1146,7 +1147,11 @@ function tongueBox(runtime: ManifoldToplevel, tongue: SplitTongue, position: num
  * `room.keepSides` (Split to fit) they never change.
  */
 function planSplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid, negative: ManifoldSolid, frame: SplitPlaneFrame, position: number, pieces: SectionRing[][], options: SplitConnectorOptions, created: Disposable[], room?: SplitConnectorRoom): SplitConnectorPlan {
-  const found = placeSplitDovetails(pieces, options, uprightTongueAngle(frame));
+  const placed = placeSplitDovetails(pieces, options, uprightTongueAngle(frame));
+  // A closed end cuts the tongues back here, in the plane's own frame, so the same end is closed whichever half gets the
+  // grooves (Discussion #2695); a tongue it leaves no stretch counts as one the face had no room for.
+  const closed = closeSplitTongues(placed.tongues, frame, options);
+  const found = { ...placed, tongues: closed, tooSmall: placed.tooSmall + placed.tongues.length - closed.length };
   const measures = { ...options, dovetailWidth: found.dovetailWidth, dovetailDepth: found.dovetailDepth };
   const half = dovetailTopWidth(measures) / 2 + options.clearance / Math.cos((options.dovetailAngle * Math.PI) / 180) + HOLE_SIDE_WALL;
   const height = dovetailGrooveDepth(measures) + CONNECTOR_FLOOR_SKIN;
@@ -1230,9 +1235,13 @@ function applySplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid,
   const box = framedPositive.boundingBox();
   const reach = Math.hypot(box.max[0] - box.min[0], box.max[1] - box.min[1]) / 2 + 1;
   const middle: FramePoint = [(box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2];
+  // A closed end's groove stops the end play past the tongue's end, so the edge of the face there stays whole (Discussion #2695).
+  const endPlay = connectorEndPlay(options.clearance);
   const grooves = unionOf(runtime, plan.tongues.map((tongue) => {
     const [along] = alongTongues(tongue.angle, middle);
-    return grooveSolid(runtime, tongue, along - reach, along + reach, plan.position, options, created);
+    const start = tongue.closed?.side === "start" ? tongue.closed.at - endPlay : along - reach;
+    const end = tongue.closed?.side === "end" ? tongue.closed.at + endPlay : along + reach;
+    return grooveSolid(runtime, tongue, start, end, plan.position, options, created);
   }), created);
   // Only the stretches of the half the tongues lie in: the groove's other pieces, in parts of the half they never reach, stay.
   const cut = framedPositive.intersect(grooves);
@@ -1274,7 +1283,12 @@ function applySplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid,
  * would leave a loose piece there. Where no end goes on, the tongues stay as they were.
  */
 function tonguesGoingOn(runtime: ManifoldToplevel, plan: SplitConnectorPlan, framedPositive: ManifoldSolid, framedNegative: ManifoldSolid, tongues: ManifoldSolid, taken: ManifoldSolid, reach: number, options: SplitConnectorOptions, created: Disposable[]) {
-  const ends = plan.tongues.map((tongue) => tongue.segments.map((segment) => tongueEndsGoingOn(runtime, framedPositive, tongue, segment, plan.position, options, created)));
+  // A closed end is never carried on: it stops short of the face's edge on purpose (Discussion #2695).
+  const ends = plan.tongues.map((tongue) => tongue.segments.map((segment) => {
+    const goesOn = tongueEndsGoingOn(runtime, framedPositive, tongue, segment, plan.position, options, created);
+    const closedHere = (side: "start" | "end") => tongue.closed?.side === side && Math.abs(segment[side === "start" ? 0 : 1] - tongue.closed.at) < 1e-6;
+    return { start: goesOn.start && !closedHere("start"), end: goesOn.end && !closedHere("end") };
+  }));
   if (!ends.some((segments) => segments.some((end) => end.start || end.end))) return tongues;
   const far = 2 * reach;
   const carried = unionOf(runtime, plan.tongues.flatMap((tongue, index) => tongue.segments.map((segment, part) => {

@@ -164,6 +164,35 @@
   stroke-width: 2;
 }
 
+/* The measurement under way, in light blue: the line to the pointer and the edges, faces and points it runs between. */
+.tape-pending {
+  pointer-events: none;
+}
+
+.tape-pending-line {
+  stroke: #1f9fe8;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.tape-element path {
+  fill: none;
+  stroke: #35b0f2;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tape-element.target path {
+  stroke: #8fd3fb;
+}
+
+.tape-element circle {
+  fill: rgba(53, 176, 242, 0.35);
+  stroke: #1f9fe8;
+  stroke-width: 2;
+}
+
 .tape-hover-edge {
   fill: none;
   stroke: #e17709;

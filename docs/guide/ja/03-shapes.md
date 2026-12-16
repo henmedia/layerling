@@ -316,7 +316,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 - {{ui:prop.pattiesPattern}}：{{ui:patties.pattern.warp}}、{{ui:patties.pattern.dots}}、{{ui:patties.pattern.petals}}、{{ui:patties.pattern.scales}}、{{ui:patties.pattern.waves}}、{{ui:patties.pattern.cells}}、{{ui:patties.pattern.bricks}}、{{ui:patties.pattern.triangles}}、{{ui:patties.pattern.diamonds}}、{{ui:patties.pattern.weave}}、{{ui:patties.pattern.herringbone}}、{{ui:patties.pattern.rays}}、{{ui:patties.pattern.pegboard}}。{{ui:patties.group.patterns}}の下では形が互いにかみ合い、{{ui:patties.group.figures}}の下ではハート、しずく、月、十字、葉、足あと、六角形、星から選べて、それぞれが独立した図形です。模様を選ぶとちょうどよい最初の値になり、その下の行にはその模様で使う項目だけが表示されます。らんの下の行には、プレートに何個の図形が入り、プレートのどれくらいの割合を占めるかが書かれます。
 - {{ui:prop.pattiesMode}}：図形でプレートをくり抜くか、プレートの上に立てるか、プレートにへこませるか、プレートなしで図形だけを出すかを選べます。図形だけにして「穴」に変え、ほかのボディとグループ化すると、そのボディに模様を切り抜けます。
-- {{ui:prop.pattiesGap}}：2 つの図形のあいだに残るプレートのいちばんせまい幅（mm）です。どこもこれより細くならないので、ステンシルがバラバラにならず橋の部分もちゃんと印刷できます（0.4 mm は一般的なノズル 1 本分の幅です）。{{ui:prop.pattiesFrame}}は模様のまわりのつまったふちの幅です。
+- {{ui:prop.pattiesGap}}：2 つの図形のあいだに残るプレートのいちばんせまい幅（mm）です。どこもこれより細くならないので、ステンシルがバラバラにならず橋の部分もちゃんと印刷できます（0.4 mm は一般的なノズル 1 本分の幅です）。{{ui:patties.mode.raised}} では橋は図形のあいだの溝にすぎず印刷されないので、0.05 mm 刻みで 0.2 mm まで細くできます。鉄道模型のレンガの細い目地に使えます。{{ui:prop.pattiesFrame}}は模様のまわりのつまったふちの幅です。
 - {{ui:prop.pattiesBulge}}：0 より大きくすると、ある 1 点のところで図形がいちばん大きく、そこから離れるほど小さくなります。0 より小さくすると逆になります。中心を決める 2 つの行でその点を動かせます。
 - {{ui:prop.pattiesLayout}}：{{ui:patties.layout.straight}}か{{ui:patties.layout.polar}}を選びます。輪に並べるときは、どの図形も形を保ったまま外側の輪に行くほど大きくなり、橋の幅は外ふちでも真ん中でも同じ太さになります。
 - {{ui:patties.pattern.pegboard}}：{{ui:patties.pegboardHint}}
