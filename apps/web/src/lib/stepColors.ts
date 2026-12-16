@@ -87,15 +87,17 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
     else if (/^PRODUCT\s*\(/.test(body)) products.push([id, body]);
   }
 
-  const colorOf = (id: number, depth = 0): string | undefined => {
+  const colorOf = (id: number, depth = 0, seen = new Set<number>()): string | undefined => {
+    if (seen.has(id)) return undefined;
     const body = entities.get(id);
     if (!body || depth > 8) return undefined;
+    seen.add(id);
     const rgb = COLOUR_RGB.exec(body);
     if (rgb) return normalizeHexColor(`#${channel(Number(rgb[2]))}${channel(Number(rgb[3]))}${channel(Number(rgb[4]))}`);
     const named = /^DRAUGHTING_PRE_DEFINED_COLOUR\s*\(\s*'([^']*)'\s*\)/i.exec(body);
     if (named) return NAMED_COLORS[named[1].toLowerCase()];
     for (const reference of references(body)) {
-      const found = colorOf(reference, depth + 1);
+      const found = colorOf(reference, depth + 1, seen);
       if (found) return found;
     }
     return undefined;
