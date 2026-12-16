@@ -4506,7 +4506,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           // Nothing between none and the lowest pull: stepping and dragging jump across, and a height typed inside it is the lowest.
           properties.push({ id: pull, label: t("prop.gridfinityLabelWedgePull"), value: normalizeGridfinityLabelWedgePull(shape[pull]), min: 0, max: MAX_GRIDFINITY_LABEL_WEDGE_PULL, step: 0.1, gap: { from: 0, to: MIN_GRIDFINITY_LABEL_WEDGE_PULL, typedUp: true }, hint: t("gridfinity.labelWedgePullHint"), onChange: (value) => onUpdate({ [pull]: normalizeGridfinityLabelWedgePull(value) || undefined }) });
         }
-        properties.push(gridfinityLabelTextProperty(fields, { outside: wall }, shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]], (text) => onUpdate({ [GRIDFINITY_LABEL_TEXT_KEYS[wall]]: text }), swapLabels));
+        // A shelf on the same wall has a row for the same text: the outside one needs an id of its own.
+        properties.push({ ...gridfinityLabelTextProperty(fields, { outside: wall }, shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]], (text) => onUpdate({ [GRIDFINITY_LABEL_TEXT_KEYS[wall]]: text }), swapLabels), id: `${GRIDFINITY_LABEL_TEXT_KEYS[wall]}Outside` });
       });
       // One angle for all the bin's wedges, once a wall has one.
       if (walls.some(({ wall }) => outsideStates[wall] !== "unfit" && reach[wall] > 0)) {

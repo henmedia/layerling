@@ -65,6 +65,14 @@ describe("exact Gridfinity bodies with labels on wedges", () => {
     }
   });
 
+  // Antigravity on #2767: on a short wall the lowest pull is under 1 mm³, which was taken for one the kernel lost.
+  it("joins the small pull of a short wall", () => {
+    for (const corner of [0, 2, 3.5]) {
+      // Valid is what is asked here: at a corner radius of 3.5 two edges under 0.01 mm remain.
+      expect(cad.isValid(gridfinityPartSolid(cad, wedged({ width: 20.5, gridfinityHalfGrid: true, gridfinityBinCornerRadius: corner }, { gridfinityLabelOutsideFront: "wedge", gridfinityLabelWedgeAngle: 60, gridfinityLabelWedgePullFront: 0.4 }))), `${corner}`).toBe(true);
+    }
+  });
+
   it("builds a bin whose wedges' sides are switched open on its own units, without their room", () => {
     const plain = { id: "g", name: "bin", kind: "gridfinity", x: 0, z: 0, elevation: 0, size: 41.5, rotation: 0, color: "#4f7fa8", ...bin({ width: 41.5 }) } as WorkplaneShape;
     for (const angle of [30, 45, 60]) {

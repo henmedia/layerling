@@ -135,9 +135,15 @@ export function mcpGridfinityPaddingPatch(target: WorkplaneShape, patch: Partial
   const type = normalizeGridfinityType(patch.gridfinityType ?? target.gridfinityType);
   // Padding does not apply to a plate fitted into an outline (#1061), as its panel shows no padding.
   if (type === "baseplate" && normalizeGridfinityOutline(target.gridfinityOutline)) return {};
-  const retype = type !== normalizeGridfinityType(target.gridfinityType) && (given.length > 0 || Object.values(GRIDFINITY_PADDING_KEYS).some((key) => target[key] !== undefined));
+  // An overhang or a wedge (Discussion #2509) makes a bin's box larger than its units, so a change from or to such a
+  // bin counts the units as the panel does; read as they stand, the box came out a unit off.
+  const reachKeys = [...Object.values(GRIDFINITY_OVERHANG_KEYS), ...Object.values(GRIDFINITY_LABEL_OUTSIDE_KEYS), "gridfinityLabelWedgeAngle"] as const;
+  const after = { ...target, ...Object.fromEntries(reachKeys.flatMap((key) => (patch[key] === undefined ? [] : [[key, patch[key]]]))) };
+  const reaches = [target, after].some((shape) => Object.values(GRIDFINITY_OVERHANG_KEYS).some((key) => (shape[key] ?? 0) > 0) || Object.values(GRIDFINITY_LABEL_OUTSIDE_KEYS).some((key) => shape[key] === "wedge"));
+  const retype = type !== normalizeGridfinityType(target.gridfinityType) && (given.length > 0 || reaches || Object.values(GRIDFINITY_PADDING_KEYS).some((key) => target[key] !== undefined));
   if (!given.length && !retype) return {};
-  const retyped = retype ? gridfinityShapePatch(target, { type }) : undefined;
+  // Read as the type it was, with the reach it gets as the new one.
+  const retyped = retype ? gridfinityShapePatch(after, { type }) : undefined;
   const box = retyped ? { width: retyped.width, depth: retyped.depth } : {};
   const sized: Partial<WorkplaneShape> = type === "baseplate" ? { ...box, ...gridfinityPaddingPatch({ ...target, ...box, gridfinityType: type }, Object.fromEntries(given.map((wall) => [wall, params[GRIDFINITY_PADDING_KEYS[wall]]]))) } : box;
   // A size given is the whole plate on its own axis.

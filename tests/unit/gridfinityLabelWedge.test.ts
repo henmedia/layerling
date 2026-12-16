@@ -35,7 +35,7 @@ import { checkLayersOfSolid } from "@/lib/layerCheck";
 import { makeShapeFromAsset, sceneShape, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { loadTextFonts } from "@/lib/textFonts";
-import { mcpGridfinityLabelWedgePatch, mcpGridfinityOverhangPatch } from "@/lib/mcpShapeSettings";
+import { mcpGridfinityLabelWedgePatch, mcpGridfinityOverhangPatch, mcpGridfinityPaddingPatch } from "@/lib/mcpShapeSettings";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import { canonicalizeShape, workplaneShapesEqual } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -594,5 +594,25 @@ describe("labels on a wedge: the setting", () => {
     files["project.json"] = strToU8(JSON.stringify(project));
     await expect(importLylProject(zipSync(files))).rejects.toThrow("gridfinityLabelWedgePullFront must be a finite number");
     await expect(importLylProject(await save([{ ...shape, gridfinityLabelWedgeAngle: "45" } as unknown as WorkplaneShape]))).rejects.toThrow("gridfinityLabelWedgeAngle must be a finite number");
+  });
+});
+
+// Antigravity on #2767: a change of type through the MCP keeps the units, with the wedges' reach counted as the panel does.
+describe("a change of type with wedges through the MCP", () => {
+  const shape = (fields: Record<string, unknown>) => ({ id: "g", name: "bin", kind: "gridfinity", x: 0, z: 0, elevation: 0, size: 83.5, rotation: 0, color: "#4f7fa8", ...bin(fields) }) as WorkplaneShape;
+  const wedges = { gridfinityLabelOutsideFront: "wedge", gridfinityLabelOutsideBack: "wedge" } as const;
+
+  it("turns a 2 x 2 bin with wedges into a 2 x 2 baseplate", () => {
+    const target = shape({ width: 83.5, depth: 83.5 + 2 * MEASURES[45].reach, ...wedges });
+    const patch = { gridfinityType: "baseplate" as const };
+    expect(mcpGridfinityPaddingPatch(target, patch, patch)).toMatchObject({ width: 84, depth: 84 });
+  });
+
+  it("turns a 2 x 2 baseplate into a 2 x 2 bin given wedges with it", () => {
+    const target = shape({ gridfinityType: "baseplate", width: 84, depth: 84 });
+    const patch = { gridfinityType: "bin" as const, ...wedges };
+    const sized = mcpGridfinityPaddingPatch(target, patch, patch);
+    expect(sized.width).toBeCloseTo(83.5, 5);
+    expect(sized.depth).toBeCloseTo(83.5 + 2 * MEASURES[45].reach, 0);
   });
 });

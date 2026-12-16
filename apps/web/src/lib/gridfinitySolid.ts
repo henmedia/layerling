@@ -508,7 +508,8 @@ function withOutsideLabels(cad: OcctKernel, { pockets, labelWedges }: { pockets:
   // The wedges' pulls after their channels, which they roof at the stop at steep angles.
   const pulls = labelWedges.flatMap(({ wall, pull, along }) => (pull ? [sideSection(cad, wall, pull, along)] : []));
   const pulled = pulls.length > 0 ? oneSolid(cad, cad.fuseAll([result, ...pulls]), "bin with its pulls") : result;
-  if (pulls.length > 0 && cad.getVolume(pulled) - volume < PIECE_MISSED) throw new Error("The Gridfinity bin's pulls could not be joined");
+  // A short wall's lowest pull is under PIECE_MISSED, so only no gain at all is a pull the kernel lost.
+  if (pulls.length > 0 && cad.getVolume(pulled) - volume < SCOOP_MISSED) throw new Error("The Gridfinity bin's pulls could not be joined");
   const unified = cad.unifySameDomain(pulled);
   if (!cad.isValid(unified)) throw new Error("The Gridfinity body is not a valid solid");
   return unified;
