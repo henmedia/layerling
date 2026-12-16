@@ -1134,6 +1134,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.lidMadeBayonet": "Bajonetni pokrov narejen: na vrhu telesa zunaj štrlijo zatiči ({count}) za {height} mm, pokrov s premerom {diameter} mm pa leži obrnjen poleg njega, pripravljen za tisk. Natakni ga in zasukaj za {turn}° v smeri urinega kazalca, da se zaklene.",
   "status.lidMadeSlide": "Drsni pokrov narejen: utori, globoki {depth} mm, v treh stenah telesa, četrta pa znižana, da pokrov zdrsne čeznjo noter. Pokrov leži obrnjen poleg telesa, pripravljen za tisk.",
   "status.lidMadeSlideFrame": "Drsni pokrov narejen, {frame} mm pod robom: utori, globoki {depth} mm, v treh stenah telesa in prorez v četrti, skozi katerega pokrov zdrsne noter. Pokrov leži obrnjen poleg telesa, pripravljen za tisk.",
+  "status.lidMadeSlideOver": "Nasunjen pokrov narejen: utori, globoki {depth} mm, na zunanji strani dveh sten telesa, pokrov pa se nasune čez zunanjost. Pokrov leži poleg telesa na strehi, pripravljen za tisk.",
   "status.lidSlideBump": "Izboklina pod pokrovom ga zaskoči.",
   "status.lidSlideGrip": "Žlebički prečno čez vrh pokrova dajo palcu oprijem.",
   "status.lidBayonetTurnFitted": "Zasuk za {asked}° s temi zatiči ne gre okoli tega telesa: zasuk je {turn}°.",

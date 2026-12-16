@@ -1276,6 +1276,7 @@ export const MESSAGES_EN = {
   "status.lidMadeBayonet": "Bayonet lid made: {count} lugs stand {height} mm out of the outside of the body's top, and the cap, {diameter} mm across, lies turned over beside it, ready to print. Push it on and turn it {turn}° clockwise to lock it.",
   "status.lidMadeSlide": "Slide-in lid made: grooves {depth} mm deep in three walls of the body, and the fourth cut down for the lid to slide in over it. The lid lies beside the body, turned over, ready to print.",
   "status.lidMadeSlideFrame": "Slide-in lid made, {frame} mm below the rim: grooves {depth} mm deep in three walls of the body, and a slot through the fourth for the lid to slide in through. The lid lies beside the body, turned over, ready to print.",
+  "status.lidMadeSlideOver": "Slide-over lid made: grooves {depth} mm deep in the outside of two walls of the body, and the lid slides on over the outside. The lid lies beside the body on its roof, ready to print.",
   "status.lidSlideBump": "A bump under the lid clicks it shut.",
   "status.lidSlideGrip": "Grooves across the lid's top give a thumb a grip.",
   "status.lidBayonetTurnFitted": "A turn of {asked}° does not fit round this body with these lugs: it is {turn}°.",

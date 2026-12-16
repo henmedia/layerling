@@ -1266,6 +1266,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.lidMadeBayonet": "Couvercle à baïonnette créé : le corps a en haut, à l'extérieur, {count} ergots qui dépassent de {height} mm, et le couvercle, {diameter} mm de large, est posé retourné à côté, prêt à imprimer. Enfonce-le et tourne-le de {turn}° dans le sens des aiguilles d'une montre pour le verrouiller.",
   "status.lidMadeSlide": "Couvercle coulissant créé : des rainures de {depth} mm de profondeur dans trois parois du corps, et la quatrième abaissée pour que le couvercle glisse par-dessus. Le couvercle est posé retourné à côté du corps, prêt à imprimer.",
   "status.lidMadeSlideFrame": "Couvercle coulissant créé, {frame} mm sous le bord : des rainures de {depth} mm de profondeur dans trois parois du corps, et une fente dans la quatrième par où le couvercle glisse. Le couvercle est posé retourné à côté du corps, prêt à imprimer.",
+  "status.lidMadeSlideOver": "Couvercle coulissant par-dessus créé : des rainures de {depth} mm de profondeur à l’extérieur de deux parois du corps, et le couvercle se glisse par-dessus à l’extérieur. Le couvercle est posé sur son toit à côté du corps, prêt à imprimer.",
   "status.lidSlideBump": "Un picot sous le couvercle le fait se clipser.",
   "status.lidSlideGrip": "Des rainures en travers du dessus du couvercle offrent une prise au pouce.",
   "status.lidBayonetTurnFitted": "Une rotation de {asked}° ne tient pas autour de ce corps avec ces ergots : elle est de {turn}°.",

@@ -1264,6 +1264,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.lidMadeBayonet": "바요넷 뚜껑을 만들었습니다: 바디 상단 바깥쪽에 걸림 돌기 {count}개(높이 {height} mm)가 생성되었고, 지름 {diameter} mm 캡이 옆에 뒤집혀 출력 가능한 상태로 놓였습니다. 눌러 끼운 뒤 시계 방향으로 {turn}° 돌려 잠급니다.",
   "status.lidMadeSlide": "슬라이드 뚜껑을 만들었습니다: 바디의 세 벽면에 깊이 {depth} mm 홈을 파고, 네 번째 벽을 낮춰 그 위로 뚜껑이 미끄러져 들어가도록 했습니다. 뚜껑은 바디 옆에 뒤집혀 출력 가능한 상태로 놓였습니다.",
   "status.lidMadeSlideFrame": "테두리 {frame} mm 아래에 들어가는 슬라이드 뚜껑을 만들었습니다: 바디의 세 벽면에 깊이 {depth} mm 홈을 파고, 네 번째 벽을 관통하는 슬롯을 내어 뚜껑이 미끄러져 들어가도록 했습니다. 뚜껑은 바디 옆에 뒤집혀 출력 가능한 상태로 놓였습니다.",
+  "status.lidMadeSlideOver": "덮어 미는 뚜껑을 만들었습니다: 바디의 두 벽면 바깥쪽에 깊이 {depth} mm 홈을 팠고, 뚜껑이 바깥쪽을 덮어 미끄러져 끼워집니다. 뚜껑은 바디 옆에 지붕을 바닥에 두고 출력 가능한 상태로 놓였습니다.",
   "status.lidSlideBump": "뚜껑 아래쪽의 돌기가 딸깍 소리를 내며 닫히도록 고정합니다.",
   "status.lidSlideGrip": "뚜껑 윗면의 가로 홈으로 엄지손가락이 미끄러지지 않고 밀 수 있습니다.",
   "status.lidBayonetTurnFitted": "요청한 {asked}° 회전은 이 걸림 돌기 배치에서 이 바디 둘레에 맞지 않아 {turn}°로 설정되었습니다.",

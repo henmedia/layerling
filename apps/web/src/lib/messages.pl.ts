@@ -1266,6 +1266,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.lidMadeBayonet": "Pokrywka bagnetowa gotowa: bryła ma u góry na zewnątrz {count} występy wystające na {height} mm, a pokrywka o średnicy {diameter} mm leży obok, odwrócona, gotowa do druku. Nasuń ją i obróć o {turn}° zgodnie z ruchem wskazówek zegara, żeby ją zablokować.",
   "status.lidMadeSlide": "Pokrywka wsuwana gotowa: rowki o głębokości {depth} mm w trzech ściankach bryły, a czwarta obniżona, żeby pokrywka wsuwała się nad nią. Pokrywka leży obok bryły, odwrócona, gotowa do druku.",
   "status.lidMadeSlideFrame": "Pokrywka wsuwana gotowa, {frame} mm poniżej krawędzi: rowki o głębokości {depth} mm w trzech ściankach bryły i otwór w czwartej, przez który pokrywka się wsuwa. Pokrywka leży obok bryły, odwrócona, gotowa do druku.",
+  "status.lidMadeSlideOver": "Pokrywka nasuwana gotowa: rowki o głębokości {depth} mm na zewnątrz dwóch ścianek bryły, a pokrywka nasuwa się na nią z zewnątrz. Pokrywka leży obok bryły na daszku, gotowa do druku.",
   "status.lidSlideBump": "Wypustka pod pokrywką zatrzaskuje ją.",
   "status.lidSlideGrip": "Rowki w poprzek górnej strony pokrywki dają oparcie kciukowi.",
   "status.lidBayonetTurnFitted": "Obrót o {asked}° nie mieści się wokół tej bryły z tymi występami: wynosi {turn}°.",

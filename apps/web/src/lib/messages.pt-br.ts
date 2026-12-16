@@ -1270,6 +1270,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "status.lidMadeBayonet": "Tampa baioneta criada: {count} travas sobressaem {height} mm do lado de fora do topo do corpo, e a tampa, com {diameter} mm de diâmetro, está virada ao contrário ao lado dele, pronta para imprimir. Empurre e gire {turn}° no sentido horário para travar.",
   "status.lidMadeSlide": "Tampa deslizante criada: ranhuras de {depth} mm de profundidade em três paredes do corpo, e a quarta rebaixada para a tampa deslizar por cima. A tampa está ao lado do corpo, virada ao contrário e pronta para imprimir.",
   "status.lidMadeSlideFrame": "Tampa deslizante criada, {frame} mm abaixo da borda: ranhuras de {depth} mm de profundidade em três paredes do corpo, e uma fenda pela quarta para a tampa deslizar por ela. A tampa está ao lado do corpo, virada ao contrário e pronta para imprimir.",
+  "status.lidMadeSlideOver": "Tampa deslizante por cima criada: ranhuras de {depth} mm de profundidade no lado de fora de duas paredes do corpo, e a tampa desliza por fora sobre ele. A tampa está ao lado do corpo sobre o teto, pronta para imprimir.",
   "status.lidSlideBump": "Um ressalto sob a tampa fecha com um clique.",
   "status.lidSlideGrip": "Ranhuras no topo da tampa dão firmeza para o polegar.",
   "status.lidBayonetTurnFitted": "Um giro de {asked}° não cabe em volta deste corpo com estas travas: ficou em {turn}°.",

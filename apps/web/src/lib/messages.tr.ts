@@ -1264,6 +1264,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.lidMadeBayonet": "Bayonet kapak oluşturuldu: gövdenin üst dış yüzeyinden {height} mm dışarı çıkan {count} tırnak bulunur ve {diameter} mm çapındaki kapak, yazdırılmaya hazır biçimde ters çevrilmiş olarak yanında duruyor. Bastırıp takın ve kilitlemek için saat yönünde {turn}° çevirin.",
   "status.lidMadeSlide": "Sürgülü kapak oluşturuldu: gövdenin üç duvarında {depth} mm derinliğinde oluklar açıldı ve kapağın üzerinden kayarak girmesi için dördüncü duvar alçaltıldı. Kapak, yazdırılmaya hazır biçimde ters çevrilmiş olarak gövdenin yanında duruyor.",
   "status.lidMadeSlideFrame": "Ağız kenarının {frame} mm altında sürgülü kapak oluşturuldu: gövdenin üç duvarında {depth} mm derinliğinde oluklar ve kapağın içinden kayarak girmesi için dördüncü duvarda yarık açıldı. Kapak, yazdırılmaya hazır biçimde ters çevrilmiş olarak gövdenin yanında duruyor.",
+  "status.lidMadeSlideOver": "Üstten sürgülü kapak oluşturuldu: gövdenin iki duvarının dışında {depth} mm derinliğinde oluklar açıldı ve kapak dışarıdan üzerinden sürülerek geçer. Kapak, yazdırılmaya hazır biçimde çatısı üzerinde gövdenin yanında duruyor.",
   "status.lidSlideBump": "Kapağın altındaki bir çıkıntı kapağı çıt diye kapatır.",
   "status.lidSlideGrip": "Kapağın üst yüzündeki oluklar başparmak için tutuş sağlar.",
   "status.lidBayonetTurnFitted": "{asked}° dönüş açısı bu tırnaklarla bu gövde çevresine sığmıyor: {turn}° olarak ayarlandı.",

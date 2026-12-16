@@ -1345,6 +1345,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.lidMadeBayonet": "Coperchio a baionetta creato: il corpo ha in alto, all'esterno, {count} nottolini che sporgono di {height} mm, e il coperchio, largo {diameter} mm, è posizionato accanto, capovolto e pronto per la stampa. Spingilo sopra e giralo di {turn}° in senso orario per bloccarlo.",
   "status.lidMadeSlide": "Coperchio scorrevole creato: scanalature profonde {depth} mm in tre pareti del corpo, e la quarta abbassata perché il coperchio vi scorra sopra per entrare. Il coperchio è accanto al corpo, capovolto e pronto per la stampa.",
   "status.lidMadeSlideFrame": "Coperchio scorrevole creato, {frame} mm sotto il bordo: scanalature profonde {depth} mm in tre pareti del corpo, e una fessura nella quarta da cui il coperchio entra. Il coperchio è accanto al corpo, capovolto e pronto per la stampa.",
+  "status.lidMadeSlideOver": "Coperchio scorrevole sopra creato: scanalature profonde {depth} mm all’esterno di due pareti del corpo, e il coperchio vi scorre sopra dall’esterno. Il coperchio è accanto al corpo sul tetto, pronto per la stampa.",
   "status.lidSlideBump": "Un dentino sotto il coperchio lo fa chiudere a scatto.",
   "status.lidSlideGrip": "Scanalature di traverso sulla faccia superiore del coperchio danno presa al pollice.",
   "status.lidBayonetTurnFitted": "Una rotazione di {asked}° non ci sta attorno a questo corpo con questi nottolini: è di {turn}°.",

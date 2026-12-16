@@ -1355,6 +1355,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.lidMadeBayonet": "Tapa de bayoneta creada: el cuerpo tiene arriba, por fuera, {count} tetones que sobresalen {height} mm, y la tapa, de {diameter} mm de ancho, está a su lado, dada la vuelta, lista para imprimir. Encájala y gírala {turn}° en el sentido de las agujas del reloj para bloquearla.",
   "status.lidMadeSlide": "Tapa de corredera creada: ranuras de {depth} mm de profundidad en tres paredes del cuerpo, y la cuarta rebajada para que la tapa entre deslizándose por encima. La tapa está junto al cuerpo, dada la vuelta, lista para imprimir.",
   "status.lidMadeSlideFrame": "Tapa de corredera creada, {frame} mm por debajo del borde: ranuras de {depth} mm de profundidad en tres paredes del cuerpo, y una rendija en la cuarta por la que entra la tapa. La tapa está junto al cuerpo, dada la vuelta, lista para imprimir.",
+  "status.lidMadeSlideOver": "Tapa deslizante por encima creada: ranuras de {depth} mm de profundidad en el exterior de dos paredes del cuerpo, y la tapa se desliza por fuera sobre él. La tapa está junto al cuerpo sobre su techo, lista para imprimir.",
   "status.lidSlideBump": "Un resalte bajo la tapa la hace encajar con un clic.",
   "status.lidSlideGrip": "Unas ranuras a lo ancho de la cara superior de la tapa dan agarre al pulgar.",
   "status.lidBayonetTurnFitted": "Un giro de {asked}° no cabe alrededor de este cuerpo con estos tetones: es de {turn}°.",

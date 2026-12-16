@@ -1264,6 +1264,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.lidMadeBayonet": "Penutup bayonet dibuat: {count} lug menonjol {height} mm dari bahagian luar atas badan, dan penutup berdiameter {diameter} mm diletakkan terbalik di sebelahnya, sedia untuk dicetak. Tekan dan putar {turn}° mengikut arah jam untuk menguncinya.",
   "status.lidMadeSlide": "Penutup gelongsor dibuat: alur sedalam {depth} mm pada tiga dinding badan, manakala dinding keempat dipotong ke bawah supaya penutup boleh meluncur masuk. Penutup diletakkan terbalik di sebelah badan, sedia untuk dicetak.",
   "status.lidMadeSlideFrame": "Penutup gelongsor dibuat, {frame} mm di bawah rim: alur sedalam {depth} mm pada tiga dinding badan, dan slot menembusi dinding keempat untuk laluan penutup. Penutup diletakkan terbalik di sebelah badan, sedia untuk dicetak.",
+  "status.lidMadeSlideOver": "Penutup sorong atas dibuat: alur sedalam {depth} mm di luar dua dinding badan, dan penutup disorong masuk dari luar. Penutup diletakkan di sebelah badan di atas bumbungnya, sedia untuk dicetak.",
   "status.lidSlideBump": "Bonjolan di bawah penutup mengkliknya hingga tertutup.",
   "status.lidSlideGrip": "Alur melintasi bahagian atas penutup memberi cengkaman untuk ibu jari.",
   "status.lidBayonetTurnFitted": "Putaran {asked}° tidak muat mengelilingi badan ini dengan lug tersebut: putaran yang muat ialah {turn}°.",

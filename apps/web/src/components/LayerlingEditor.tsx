@@ -11934,7 +11934,7 @@ export function LayerlingEditor({
         : latch.style === "slider"
         ? tPlural(latch.count, "status.lidSlidersOne", "status.lidSliders", { travel: (latch.travel ?? 0).toLocaleString(numberLocale()) })
         : tPlural(latch.count, "status.lidLatchesOne", "status.lidLatches", { pin: (Math.round(latch.pin * 10) / 10).toLocaleString(numberLocale()) })] : []),
-      ...(result.clickBumps ? [t("status.lidClickBumps", { count: result.clickBumps.count })] : slide?.bumps ? [t("status.lidSlideBump")] : []),
+      ...(result.clickBumps ? [t("status.lidClickBumps", { count: result.clickBumps.count })] : slide?.bumps ? [options.type === "slideOver" ? t("status.lidClickBumps", { count: slide.bumps }) : t("status.lidSlideBump")] : []),
       ...(result.handle?.style === "tab" ? [t("status.lidHandleTab")] : result.handle?.style === "notch" ? [t(slide ? "status.lidSlideGrip" : "status.lidHandleNotch")] : []),
       ...(screw?.flushBase ? [t("status.lidFlushBase", { diameter: (Math.round(screw.diameter * 100) / 100).toLocaleString(numberLocale()) })] : []),
       ...(tether ? [t("status.lidTether", { length: tether.strap.toLocaleString(numberLocale()) })] : []),
@@ -12050,7 +12050,9 @@ export function LayerlingEditor({
         ...(turnFitted !== null ? [t("status.lidBayonetTurnFitted", { asked: millimetres(turnFitted), turn: millimetres(bayonet.turn) })] : []),
       ].join(" ")
       : slide
-      ? slide.frame > 0
+      ? options.type === "slideOver"
+        ? t("status.lidMadeSlideOver", { depth: millimetres(slide.depth) })
+        : slide.frame > 0
         ? t("status.lidMadeSlideFrame", { depth: millimetres(slide.depth), frame: millimetres(slide.frame) })
         : t("status.lidMadeSlide", { depth: millimetres(slide.depth) })
       : hinge

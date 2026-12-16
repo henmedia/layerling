@@ -1347,6 +1347,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.lidMadeBayonet": "Bajonettlock skapat: {count} klackar sticker ut {height} mm på utsidan av kroppens topp, och locket, {diameter} mm i diameter, ligger upp och ner bredvid, klart att skriva ut. Tryck på det och vrid {turn}° medurs för att låsa.",
   "status.lidMadeSlide": "Skjutlock skapat: {depth} mm djupa spår i tre av kroppens väggar, och den fjärde nedsänkt så att locket skjuts in över den. Locket ligger upp och ner bredvid kroppen, klart att skriva ut.",
   "status.lidMadeSlideFrame": "Skjutlock skapat, {frame} mm under överkanten: {depth} mm djupa spår i tre av kroppens väggar, och en springa genom den fjärde för locket att skjutas in genom. Locket ligger upp och ner bredvid kroppen, klart att skriva ut.",
+  "status.lidMadeSlideOver": "Överskjutet lock skapat: {depth} mm djupa spår utvändigt i två av kroppens väggar, och locket skjuts på utanpå. Locket ligger på taket bredvid kroppen, klart att skriva ut.",
   "status.lidSlideBump": "En knöl under locket klickar fast det i stängt läge.",
   "status.lidSlideGrip": "Spår tvärs över lockets ovansida ger tummen grepp.",
   "status.lidBayonetTurnFitted": "En vridning på {asked}° får inte plats runt den här kroppen med de här klackarna: den blir {turn}°.",

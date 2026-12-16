@@ -1264,6 +1264,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.lidMadeBayonet": "Bajonettikansi tehty: {count} lukituskynttä ulkonee {height} mm kappaleen yläosan ulkopinnasta, ja korkki (halkaisija {diameter} mm) on käännettynä sen vieressä valmiina tulostukseen. Paina päälle ja lukitse kiertämällä {turn}° myötäpäivään.",
   "status.lidMadeSlide": "Liukukansi tehty: {depth} mm syvät urat kolmessa kappaleen seinämässä, ja neljäs seinämä on madallettu, jotta kansi liukuu sisään sen yli. Kansi on käännettynä kappaleen vieressä valmiina tulostukseen.",
   "status.lidMadeSlideFrame": "Liukukansi tehty {frame} mm yläreunan alapuolelle: {depth} mm syvät urat kolmessa kappaleen seinämässä ja rako neljännessä seinämässä, jotta kansi liukuu sisään sen läpi. Kansi on käännettynä kappaleen vieressä valmiina tulostukseen.",
+  "status.lidMadeSlideOver": "Päälle liukuva kansi tehty: {depth} mm syvät urat kahden kappaleen seinämän ulkopinnassa, ja kansi liu’utetaan ulkopuolelta sen päälle. Kansi on katollaan kappaleen vieressä valmiina tulostukseen.",
   "status.lidSlideBump": "Kannen alla oleva kyhmy napsauttaa sen kiinni.",
   "status.lidSlideGrip": "Kannen yläpinnan urat antavat peukalolle otetta.",
   "status.lidBayonetTurnFitted": "{asked}° kierto ei mahdu tämän kappaleen ympärille näillä kynsillä: kiertokulma on {turn}°.",

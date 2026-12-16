@@ -1275,6 +1275,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.lidMadeBayonet": "Bajonettdeckel gemacht: Oben außen am Körper stehen {count} Nocken {height} mm heraus, und der Deckel mit {diameter} mm Durchmesser liegt umgedreht daneben, fertig zum Drucken. Aufstecken und {turn}° im Uhrzeigersinn drehen, dann ist er verriegelt.",
   "status.lidMadeSlide": "Schiebedeckel gemacht: Nuten, {depth} mm tief, in drei Wänden des Körpers, und die vierte abgesenkt, damit der Deckel über sie hineingleitet. Der Deckel liegt umgedreht neben dem Körper, fertig zum Drucken.",
   "status.lidMadeSlideFrame": "Schiebedeckel gemacht, {frame} mm unter dem Rand: Nuten, {depth} mm tief, in drei Wänden des Körpers, und ein Schlitz durch die vierte, durch den der Deckel hineingleitet. Der Deckel liegt umgedreht neben dem Körper, fertig zum Drucken.",
+  "status.lidMadeSlideOver": "Übergeschobener Deckel gemacht: Nuten, {depth} mm tief, außen in zwei Wänden des Körpers, und der Deckel wird außen über ihn geschoben. Der Deckel liegt auf seinem Dach neben dem Körper, fertig zum Drucken.",
   "status.lidSlideBump": "Eine Noppe unter dem Deckel lässt ihn einrasten.",
   "status.lidSlideGrip": "Rillen quer über die Oberseite des Deckels geben dem Daumen Halt.",
   "status.lidBayonetTurnFitted": "Ein Drehwinkel von {asked}° passt mit diesen Nocken nicht um diesen Körper: Es sind {turn}°.",

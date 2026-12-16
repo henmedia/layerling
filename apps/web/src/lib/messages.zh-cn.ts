@@ -1232,6 +1232,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.lidMadeBayonet": "卡口盖已生成：实体顶部外侧有 {count} 个凸耳，伸出 {height} 毫米，直径 {diameter} 毫米的盖子已翻转放在旁边，可以直接打印。套上后顺时针转 {turn}° 即可锁紧。",
   "status.lidMadeSlide": "滑盖已生成：在实体的三面壁上开了 {depth} 毫米深的槽，第四面壁已降低，盖子可以从它上方滑进去。盖子躺在实体旁边，已翻转，可以直接打印。",
   "status.lidMadeSlideFrame": "滑盖已生成，低于边沿 {frame} 毫米：在实体的三面壁上开了 {depth} 毫米深的槽，第四面壁上开了一道缝，盖子从缝里滑进去。盖子躺在实体旁边，已翻转，可以直接打印。",
+  "status.lidMadeSlideOver": "外套滑盖已生成：在实体两面壁的外侧开了 {depth} 毫米深的槽，盖子从外侧套上滑动。盖子顶面朝下躺在实体旁边，可以直接打印。",
   "status.lidSlideBump": "盖子下面的凸点能让它咔嗒一声扣上。",
   "status.lidSlideGrip": "盖子顶面的横向细槽方便拇指推动。",
   "status.lidBayonetTurnFitted": "配这些凸耳，这个实体放不下 {asked}° 的旋转：改为 {turn}°。",

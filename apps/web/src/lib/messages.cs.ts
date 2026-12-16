@@ -1502,6 +1502,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "status.lidMadeBayonet": "Bajonetové víko vytvořeno: těleso má nahoře zvenku {count} ozuby vyčnívající o {height} mm a víko o průměru {diameter} mm leží otočené vedle něj, připravené k tisku. Nasaď ho a otoč o {turn}° po směru hodinových ručiček, tím se zajistí.",
   "status.lidMadeSlide": "Posuvné víko vytvořeno: drážky hluboké {depth} mm ve třech stěnách tělesa a čtvrtá snížená, aby po ní víko zajelo dovnitř. Víko leží otočené vedle tělesa, připravené k tisku.",
   "status.lidMadeSlideFrame": "Posuvné víko vytvořeno, {frame} mm pod okrajem: drážky hluboké {depth} mm ve třech stěnách tělesa a štěrbina ve čtvrté, kterou víko zajede dovnitř. Víko leží otočené vedle tělesa, připravené k tisku.",
+  "status.lidMadeSlideOver": "Přesuvné víko vytvořeno: drážky hluboké {depth} mm na vnější straně dvou stěn tělesa a víko se nasouvá zvenčí přes ně. Víko leží vedle tělesa na stříšce, připravené k tisku.",
   "status.lidSlideBump": "Výstupek pod víkem ho zacvakne.",
   "status.lidSlideGrip": "Drážky napříč horní stranou víka dávají palci oporu.",
   "status.lidBayonetTurnFitted": "Otočení o {asked}° se s těmito ozuby kolem tohoto tělesa nevejde: bude o {turn}°.",

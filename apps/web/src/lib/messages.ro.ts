@@ -1282,6 +1282,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.lidMadeBayonet": "Capac cu baionetă făcut: {count} crampoane ies {height} mm din exteriorul părții de sus a corpului, iar dopul, de {diameter} mm lățime, stă întors lângă el, gata de printat. Pune-l și rotește-l {turn}° în sensul acelor de ceasornic ca să-l blochezi.",
   "status.lidMadeSlide": "Capac glisant făcut: caneluri de {depth} mm adâncime în trei pereți ai corpului, iar al patrulea tăiat în jos ca să alunece capacul peste el. Capacul stă lângă corp, întors, gata de printat.",
   "status.lidMadeSlideFrame": "Capac glisant făcut, la {frame} mm sub margine: caneluri de {depth} mm adâncime în trei pereți ai corpului și o fantă prin al patrulea, prin care alunecă capacul. Capacul stă lângă corp, întors, gata de printat.",
+  "status.lidMadeSlideOver": "Capac glisant peste făcut: caneluri de {depth} mm adâncime pe exteriorul a doi pereți ai corpului, iar capacul se glisează pe deasupra, pe exterior. Capacul stă lângă corp pe acoperiș, gata de printat.",
   "status.lidSlideBump": "O proeminență de sub capac îl închide cu un clic.",
   "status.lidSlideGrip": "Canelurile de pe partea de sus a capacului dau degetului mare o priză.",
   "status.lidBayonetTurnFitted": "O rotire de {asked}° nu încape în jurul acestui corp cu aceste crampoane: este de {turn}°.",

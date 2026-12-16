@@ -1270,6 +1270,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.lidMadeBayonet": "Bajonettzáras fedél kész: bütykök: {count}, {height} mm-re állnak ki a test tetejének külsejéből, a {diameter} mm átmérőjű kupak pedig megfordítva fekszik mellette, nyomtatásra készen. Nyomd rá, és fordítsd el {turn}°-kal az óramutató járásával megegyezően a záráshoz.",
   "status.lidMadeSlide": "Becsúsztatható fedél kész: {depth} mm mély hornyok a test három falában, a negyedik pedig levágva, hogy a fedél felette becsússzon. A fedél megfordítva fekszik a test mellett, nyomtatásra készen.",
   "status.lidMadeSlideFrame": "Becsúsztatható fedél kész, {frame} mm-rel a perem alatt: {depth} mm mély hornyok a test három falában, és egy rés a negyediken át, amelyen a fedél becsúszik. A fedél megfordítva fekszik a test mellett, nyomtatásra készen.",
+  "status.lidMadeSlideOver": "Rátolós fedél kész: {depth} mm mély hornyok a test két falának külső oldalán, és a fedél kívülről tolható rá. A fedél a tetején fekszik a test mellett, nyomtatásra készen.",
   "status.lidSlideBump": "A fedél alatti bütyök kattanva zárja.",
   "status.lidSlideGrip": "A fedél tetején keresztirányú hornyok adnak fogást a hüvelykujjnak.",
   "status.lidBayonetTurnFitted": "{asked}° fordulat ezekkel a bütykökkel nem fér el a test körül: {turn}° lett.",

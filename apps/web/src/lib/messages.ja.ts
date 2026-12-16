@@ -1272,6 +1272,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.lidMadeBayonet": "バヨネットのふたができました。ボディの上の外側に{count}個のつめが{height} mm出ていて、直径{diameter} mmのキャップがひっくり返して横に置いてあります。そのままプリントできます。押しこんで右に{turn}°回すと止まります。",
   "status.lidMadeSlide": "スライド式のふたができました。ボディの3つの壁に深さ{depth} mmのみぞがあり、4つ目の壁はふたが上をすべって入るように低くしてあります。ふたはボディの横にひっくり返して置いてあり、そのままプリントできます。",
   "status.lidMadeSlideFrame": "スライド式のふたができました。ふちから{frame} mm下にあり、ボディの3つの壁に深さ{depth} mmのみぞ、4つ目の壁にふたを差しこむすき間があります。ふたはボディの横にひっくり返して置いてあり、そのままプリントできます。",
+  "status.lidMadeSlideOver": "かぶせスライド式のふたができました。ボディの2つの壁の外側に深さ{depth} mmの溝があり、ふたは外側からかぶせてスライドさせます。ふたはボディの横に屋根を下にして置いてあり、そのままプリントできます。",
   "status.lidSlideBump": "ふたの下の出っぱりで、カチッと閉まります。",
   "status.lidSlideGrip": "ふたの上のみぞに、親指がかかります。",
   "status.lidBayonetTurnFitted": "このボディとこのつめでは{asked}°回す場所がないので、{turn}°にしました。",

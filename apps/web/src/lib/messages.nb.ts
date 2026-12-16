@@ -1264,6 +1264,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "status.lidMadeBayonet": "Bajonettlokk laget: {count} stk. klakker stikker {height} mm ut fra utsiden øverst på legemet, og lokket på {diameter} mm i diameter ligger snudd opp ned ved siden av, klart til utskrift. Trykk det ned og vri {turn}° med klokken for å låse det.",
   "status.lidMadeSlide": "Skyvelokk laget: {depth} mm dype spor i tre av veggene på legemet, og den fjerde skåret ned slik at lokket glir inn over den. Lokket ligger ved siden av legemet, snudd opp ned, klart til utskrift.",
   "status.lidMadeSlideFrame": "Skyvelokk laget, {frame} mm under kanten: {depth} mm dype spor i tre av veggene på legemet, og en spalte gjennom den fjerde slik at lokket glir inn der. Lokket ligger ved siden av legemet, snudd opp ned, klart til utskrift.",
+  "status.lidMadeSlideOver": "Overskjøvet lokk laget: {depth} mm dype spor utvendig i to av veggene på legemet, og lokket skyves på utenpå. Lokket ligger ved siden av legemet på taket, klart til utskrift.",
   "status.lidSlideBump": "En knast under lokket klikker det fast når det er lukket.",
   "status.lidSlideGrip": "Riller tvers over oversiden av lokket gir tommelen grep.",
   "status.lidBayonetTurnFitted": "En dreining på {asked}° får ikke plass rundt dette legemet med disse klakkene: den blir {turn}°.",

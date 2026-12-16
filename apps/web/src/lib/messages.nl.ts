@@ -1275,6 +1275,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.lidMadeBayonet": "Bajonetdeksel gemaakt: de vorm heeft bovenaan aan de buitenkant {count} nokken die {height} mm uitsteken, en het deksel, {diameter} mm breed, ligt omgedraaid ernaast, klaar om te printen. Druk het erop en draai het {turn}° met de klok mee om het te vergrendelen.",
   "status.lidMadeSlide": "Schuifdeksel gemaakt: groeven van {depth} mm diep in drie wanden van het lichaam, en de vierde verlaagd zodat het deksel er overheen naar binnen schuift. Het deksel ligt omgedraaid naast het lichaam, klaar om te printen.",
   "status.lidMadeSlideFrame": "Schuifdeksel gemaakt, {frame} mm onder de rand: groeven van {depth} mm diep in drie wanden van het lichaam, en een sleuf in de vierde waardoor het deksel naar binnen schuift. Het deksel ligt omgedraaid naast het lichaam, klaar om te printen.",
+  "status.lidMadeSlideOver": "Overschuivend deksel gemaakt: groeven van {depth} mm diep aan de buitenkant van twee wanden van het lichaam, en het deksel schuift er buitenom overheen. Het deksel ligt op zijn dak naast het lichaam, klaar om te printen.",
   "status.lidSlideBump": "Een nokje onder het deksel laat het vastklikken.",
   "status.lidSlideGrip": "Groefjes dwars over de bovenkant van het deksel geven een duim houvast.",
   "status.lidBayonetTurnFitted": "Een draaihoek van {asked}° past met deze nokken niet rond deze vorm: het wordt {turn}°.",

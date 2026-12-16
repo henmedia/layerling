@@ -529,6 +529,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.lidMadeBayonet": "Bajonetlåg lavet: legemet har {count} knaster udvendigt foroven, der står {height} mm ud, og låget, {diameter} mm bredt, ligger vendt om ved siden af, klar til at printe. Tryk det på og drej det {turn}° med uret for at låse det.",
   "status.lidMadeSlide": "Skydelåg lavet: noter, {depth} mm dybe, i tre af legemets vægge, og den fjerde sænket, så låget glider ind over den. Låget ligger ved siden af legemet, vendt om, klar til at printe.",
   "status.lidMadeSlideFrame": "Skydelåg lavet, {frame} mm under kanten: noter, {depth} mm dybe, i tre af legemets vægge, og en slids i den fjerde, som låget glider ind gennem. Låget ligger ved siden af legemet, vendt om, klar til at printe.",
+  "status.lidMadeSlideOver": "Overskudt låg lavet: riller, {depth} mm dybe, udvendigt i to af legemets vægge, og låget skubbes på udefra over dem. Låget ligger ved siden af legemet på sit tag, klar til at printe.",
   "status.lidSlideBump": "En knop under låget får det til at klikke fast.",
   "status.lidSlideGrip": "Riller på tværs af lågets overside giver tommelfingeren greb.",
   "status.lidBayonetTurnFitted": "En drejning på {asked}° passer ikke rundt om dette legeme med disse knaster: den er {turn}°.",
