@@ -700,8 +700,9 @@ export function normalizeThreadPitch(value: number | undefined, diameter: number
  * Starts (#1348): a lead screw such as T8x8 has four threads side by side, each one pitch (2 mm)
  * from the next, and every one of them climbs the lead - starts times the pitch, 8 mm - in a turn.
  * The pitch stays what sets the profile and its depth; only how far a thread climbs in a turn grows.
- * Up to eight starts, and a lead of at most half the circumference, so the thread rises at most
- * about 27 degrees a turn - a lead screw's is far less. A tapered thread has one start.
+ * Up to eight starts, and a lead of at most the circumference, so the thread rises at most 45
+ * degrees at its outer diameter (Discussion #2770: a steep worm of 12 mm climbs 31 mm a turn with
+ * four starts; the limit was half of it before). A tapered thread has one start.
  */
 export const DEFAULT_THREAD_STARTS = 1;
 export const MIN_THREAD_STARTS = 1;
@@ -709,7 +710,7 @@ export const MAX_THREAD_STARTS = 8;
 
 export function threadStartsLimit(diameter: number, pitch: number, taper = false) {
   if (taper) return MIN_THREAD_STARTS;
-  const room = Math.floor((Math.PI * normalizeThreadDiameter(diameter)) / 2 / Math.max(MIN_THREAD_PITCH, pitch) + 1e-9);
+  const room = Math.floor((Math.PI * normalizeThreadDiameter(diameter)) / Math.max(MIN_THREAD_PITCH, pitch) + 1e-9);
   return clamp(room, MIN_THREAD_STARTS, MAX_THREAD_STARTS);
 }
 

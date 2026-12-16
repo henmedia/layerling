@@ -24,5 +24,18 @@
     "guide": {
       "chapter": "shapes"
     }
+  },
+  {
+    "title": {
+      "en": "Steep threads with a matching nut",
+      "de": "Steile Gewinde mit passender Mutter"
+    },
+    "body": {
+      "en": "Threads with several starts can now rise up to 45 degrees instead of 27. So a steep worm works as a threaded rod, and the nut for it takes the same values.",
+      "de": "Gewinde mit mehreren Gängen steigen jetzt bis zu 45 statt 27 Grad an. So geht eine steile Schnecke als Gewindestange, und die Mutter dazu bekommt dieselben Werte."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
   }
 ]
