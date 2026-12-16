@@ -389,8 +389,9 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   renderer.domElement.addEventListener("pointercancel", resetLayerlingMouseButtons);
   renderer.domElement.addEventListener("contextmenu", preventContextMenu);
   renderer.domElement.addEventListener("wheel", requestRender, { passive: true });
-  renderer.domElement.addEventListener("wheel", pullPivotToSurface, { passive: true, capture: true });
+  // Counted first: it has to read deltaMode before anything reads deltaY, see wheelZoomDelta.
   renderer.domElement.addEventListener("wheel", countWheelNotch, { passive: true, capture: true });
+  renderer.domElement.addEventListener("wheel", pullPivotToSurface, { passive: true, capture: true });
   renderer.domElement.addEventListener("wheel", endWheelNotch, { passive: true });
   renderer.domElement.addEventListener("pointerdown", requestRender);
   // A lost context (the GPU reset, the machine slept, a tab put away on an iPad) is kept by three.js itself, which

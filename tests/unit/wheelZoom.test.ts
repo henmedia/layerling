@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { wheelZoomDelta, WHEEL_ALONE_GAP_MS, WHEEL_NOTCH_DELTA, PINCH_WHEEL_FACTOR, pinchWheelDelta } from "@/lib/wheelZoom";
+import { noteForwardedWheel, wheelZoomDelta, WHEEL_ALONE_GAP_MS, WHEEL_NOTCH_DELTA, PINCH_WHEEL_FACTOR, pinchWheelDelta } from "@/lib/wheelZoom";
 
 const pixels = (deltaY: number, ctrlKey = false) => ({ deltaY, deltaMode: 0, ctrlKey });
 
@@ -38,6 +38,40 @@ describe("wheelZoomDelta (#331)", () => {
   it("does not turn a step of zero into a notch, and takes the first step ever as one that stands alone", () => {
     expect(wheelZoomDelta(pixels(0), 500)).toBe(0);
     expect(wheelZoomDelta(pixels(-12), Number.POSITIVE_INFINITY)).toBe(-WHEEL_NOTCH_DELTA);
+  });
+});
+
+describe("a finely resolved wheel sends a notch in parts (Issue #2756)", () => {
+  const part = (deltaY: number, wheelDeltaY: number) => ({ deltaY, deltaMode: 0, ctrlKey: false, wheelDeltaY });
+
+  it("adds the parts up to one notch, turned quickly or slowly", () => {
+    for (const gap of [12, 300]) {
+      let sum = 0;
+      for (let step = 0; step < 8; step += 1) sum += wheelZoomDelta(part(12.5, -15), step ? gap : 500, false);
+      expect(sum).toBeCloseTo(WHEEL_NOTCH_DELTA);
+    }
+  });
+
+  it("still counts a whole notch with a small step as one: zoomed page, fewer lines per notch", () => {
+    expect(wheelZoomDelta(part(66.7, -120), 500, false)).toBe(WHEEL_NOTCH_DELTA);
+    expect(wheelZoomDelta(part(-33, 120), 500, false)).toBe(-WHEEL_NOTCH_DELTA);
+  });
+
+  it("keeps the notch of a plain mouse on a Mac, which is small in wheelDeltaY too (#331)", () => {
+    expect(wheelZoomDelta(part(12, -36), 500, true)).toBe(WHEEL_NOTCH_DELTA);
+  });
+
+  it("asks for the mode before the step, as Firefox gives lines only then", () => {
+    const asked: string[] = [];
+    const event = { ctrlKey: false, get deltaMode() { asked.push("mode"); return 1; }, get deltaY() { asked.push("step"); return 3; } };
+    expect(wheelZoomDelta(event, 500, false)).toBeCloseTo(WHEEL_NOTCH_DELTA);
+    expect(asked[0]).toBe("mode");
+  });
+
+  it("counts a copy sent on from an overlay as the step it stands for", () => {
+    const copy = part(12.5, -120);
+    noteForwardedWheel(copy, part(12.5, -15));
+    expect(wheelZoomDelta(copy, 500, false)).toBe(12.5);
   });
 });
 
