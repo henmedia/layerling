@@ -966,7 +966,12 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
     return SHELL_SIDES.every((side) => {
       const { axis, sign } = SIDE_AXES[side];
       const moved = sign > 0 ? now[`${axis}max`] - box[`${axis}max`] : box[`${axis}min`] - now[`${axis}min`];
-      if (open.includes(side)) return !flat || Math.abs(moved) <= slack;
+      if (open.includes(side)) {
+        if (!flat) return true;
+        // When every perpendicular side is open too (only the opposite side stays closed), no wall reaches this side.
+        const noSideWall = SHELL_SIDES.every((other) => SIDE_AXES[other].axis === axis || open.includes(other));
+        return noSideWall ? moved <= slack : Math.abs(moved) <= slack;
+      }
       return moved >= (normals.some((normal) => normal[axis] * sign > 1e-3) ? 0 : thickness) - slack;
     });
   };
