@@ -25,7 +25,12 @@ export function TabPresenceNotice({ version, projectId }: { version: string; pro
 
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
-    const channel = new BroadcastChannel(TAB_PRESENCE_CHANNEL);
+    let channel: BroadcastChannel;
+    try {
+      channel = new BroadcastChannel(TAB_PRESENCE_CHANNEL);
+    } catch {
+      return;
+    }
     channelRef.current = channel;
     startedAtRef.current = Date.now();
     tabIdRef.current = `${startedAtRef.current.toString(36)}-${Math.random().toString(36).slice(2, 10)}`;

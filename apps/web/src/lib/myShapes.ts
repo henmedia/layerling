@@ -150,9 +150,13 @@ function announceChange() {
 /** Calls back when another tab saved, renamed, moved or deleted one of the custom shapes or folders. */
 export function onMyShapesChanged(listener: () => void) {
   if (typeof BroadcastChannel === "undefined") return () => undefined;
-  const channel = new BroadcastChannel(CHANGE_CHANNEL);
-  channel.onmessage = () => listener();
-  return () => channel.close();
+  try {
+    const channel = new BroadcastChannel(CHANGE_CHANNEL);
+    channel.onmessage = () => listener();
+    return () => channel.close();
+  } catch {
+    return () => undefined;
+  }
 }
 
 function isMeta(value: unknown): value is MyShapeMeta {

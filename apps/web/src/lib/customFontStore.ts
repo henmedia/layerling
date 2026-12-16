@@ -146,7 +146,11 @@ export async function deleteStoredCustomFont(id: string) {
 /** Calls back when another tab added or removed a font. */
 export function onStoredCustomFontsChanged(listener: () => void) {
   if (typeof BroadcastChannel === "undefined") return () => undefined;
-  const channel = new BroadcastChannel(CHANGE_CHANNEL);
-  channel.onmessage = () => listener();
-  return () => channel.close();
+  try {
+    const channel = new BroadcastChannel(CHANGE_CHANNEL);
+    channel.onmessage = () => listener();
+    return () => channel.close();
+  } catch {
+    return () => undefined;
+  }
 }

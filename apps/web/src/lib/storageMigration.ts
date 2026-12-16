@@ -34,7 +34,8 @@ function copy(storage: Storage, legacyKey: string, currentKey: string) {
   if (storage.getItem(currentKey) === null) storage.setItem(currentKey, legacyValue);
 }
 
-export function migrateLegacyStorageKeys(storage: Storage) {
+export function migrateLegacyStorageKeys(storage: Storage | null | undefined) {
+  if (!storage) return;
   try {
     for (const key of RENAMED_KEYS) {
       copy(storage, `${LEGACY_PREFIX}${key}`, `${CURRENT_PREFIX}${key}`);

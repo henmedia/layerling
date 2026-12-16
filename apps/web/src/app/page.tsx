@@ -353,6 +353,14 @@ function backupDoneNotice(count: number, shapes: number, name: string) {
   return tPlural(count, key, key, { shapes, name });
 }
 
+function safeLocalStorage(): Storage | null {
+  try {
+    return typeof window !== "undefined" ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
 function writeBackupProgress(progress: BackupProgress | null) {
   try {
     if (progress) window.localStorage.setItem(BACKUP_PROGRESS_KEY, JSON.stringify(progress));
@@ -1802,8 +1810,9 @@ export default function Home() {
   }, [query, sharedProjectsEnabled, sharedSearchNonce]);
 
   useEffect(() => {
+    const storage = safeLocalStorage();
     // Vor allem anderen: Einstellungen aus der Zeit vor der Umbenennung holen.
-    migrateLegacyStorageKeys(window.localStorage);
+    migrateLegacyStorageKeys(storage);
     // Die erste Darstellung ist immer englisch, damit sie zum ausgelieferten
     // HTML passt; die gespeicherte oder erkannte Sprache greift direkt danach.
     // Every language but English is a file of its own (German too since Antigravity round 31): the start page waits
@@ -1812,14 +1821,18 @@ export default function Home() {
       setLanguage(detectLanguage(), false),
       new Promise<void>((resolve) => window.setTimeout(resolve, LANGUAGE_WAIT_MS)),
     ]);
-    // Left behind by the retired Challenges tutorials; nothing reads it now.
-    window.localStorage.removeItem("layerling.activeChallengeTutorial");
-    // The design name stays in the toolbar; the old switch is gone.
-    window.localStorage.removeItem("layerling.showProjectNameInToolbar");
-    const storedTheme = readStoredAppTheme(window.localStorage);
+    try {
+      // Left behind by the retired Challenges tutorials; nothing reads it now.
+      storage?.removeItem("layerling.activeChallengeTutorial");
+      // The design name stays in the toolbar; the old switch is gone.
+      storage?.removeItem("layerling.showProjectNameInToolbar");
+    } catch {
+      // Ignore storage write refusal in private/restricted browsers.
+    }
+    const storedTheme = readStoredAppTheme(storage);
     // A first visit takes the theme the server suggests (LAYERLING_DEFAULT_THEME), if it has one;
     // a browser that already has a theme on record keeps it. A static copy has no server to ask.
-    const themeOnRecord = hasStoredAppTheme(window.localStorage);
+    const themeOnRecord = hasStoredAppTheme(storage);
     if (!STATIC_EXPORT_BUILD) {
       void fetchServerDefaults().then((defaults) => {
         serverNewDesignsRef.current = defaults.newDesignsOnServer;
@@ -1831,7 +1844,7 @@ export default function Home() {
       serverAnswer.defaults();
     }
     // "Make default" kept in the server store comes back to a browser that forgot it.
-    void syncWorkspaceDefaultWithServer(window.localStorage).finally(serverAnswer.settings);
+    void syncWorkspaceDefaultWithServer(storage).finally(serverAnswer.settings);
     setAppTheme(storedTheme, false);
     setThemePreference(storedTheme);
     const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -1935,11 +1948,14 @@ export default function Home() {
   }, [startEditorTransition]);
 
   // And a default saved here goes to the store, for the other browsers.
-  useEffect(() => sendSavedWorkspaceDefaultsToServer(window.localStorage), []);
+  useEffect(() => sendSavedWorkspaceDefaultsToServer(safeLocalStorage()), []);
 
   // Closed or reloaded in the usual way: nothing crashed while a design opened (#1157).
   useEffect(() => {
-    const forget = () => forgetDesignOpening(window.localStorage);
+    const forget = () => {
+      const storage = safeLocalStorage();
+      if (storage) forgetDesignOpening(storage);
+    };
     window.addEventListener("pagehide", forget);
     return () => window.removeEventListener("pagehide", forget);
   }, []);
@@ -1962,7 +1978,7 @@ export default function Home() {
       setResolvedTheme(resolveAppTheme(themePreference, media.matches));
       applyAppTheme(themePreference, media.matches);
     };
-    storeAppTheme(window.localStorage, themePreference);
+    storeAppTheme(safeLocalStorage(), themePreference);
     applyCurrentTheme();
     if (themePreference !== "system") return;
     media.addEventListener("change", applyCurrentTheme);

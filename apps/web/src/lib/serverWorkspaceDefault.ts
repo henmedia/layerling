@@ -24,7 +24,8 @@ const settingsUrl = () => `${SHARED_PROJECTS_ENDPOINT}?settings=default`;
 
 type StoredDefault = { workspace: unknown; snap: unknown };
 
-function storedDefault(storage: Storage): StoredDefault | null {
+function storedDefault(storage: Storage | null | undefined): StoredDefault | null {
+  if (!storage) return null;
   try {
     const parsed = JSON.parse(storage.getItem(WORKSPACE_DEFAULT_STORAGE_KEY) ?? "null") as StoredDefault | null;
     return parsed && typeof parsed === "object" ? parsed : null;
@@ -34,7 +35,7 @@ function storedDefault(storage: Storage): StoredDefault | null {
 }
 
 /** Sends this browser's default to the store. False when there is none, or no store took it. */
-export async function pushWorkspaceDefaultToServer(storage: Storage, fetchImpl: typeof fetch = fetch) {
+export async function pushWorkspaceDefaultToServer(storage: Storage | null | undefined, fetchImpl: typeof fetch = fetch) {
   const local = storedDefault(storage);
   if (!local) return false;
   try {
@@ -53,7 +54,8 @@ export async function pushWorkspaceDefaultToServer(storage: Storage, fetchImpl: 
  * Brings this browser and the store together, as described above. Says what happened: "pulled" (the
  * store's default is now this browser's), "pushed", or "none" (no store, nothing to share, or a failure).
  */
-export async function syncWorkspaceDefaultWithServer(storage: Storage, fetchImpl: typeof fetch = fetch): Promise<"pulled" | "pushed" | "none"> {
+export async function syncWorkspaceDefaultWithServer(storage: Storage | null | undefined, fetchImpl: typeof fetch = fetch): Promise<"pulled" | "pushed" | "none"> {
+  if (!storage) return "none";
   let payload: { enabled?: boolean; settings?: { workspace?: unknown; snap?: unknown } | null } | null;
   try {
     const response = await fetchImpl(settingsUrl(), { cache: "no-store" });
@@ -81,7 +83,8 @@ export async function syncWorkspaceDefaultWithServer(storage: Storage, fetchImpl
 }
 
 /** From now on, every default saved in this browser also goes to the store. Returns the way to stop. */
-export function sendSavedWorkspaceDefaultsToServer(storage: Storage) {
+export function sendSavedWorkspaceDefaultsToServer(storage: Storage | null | undefined) {
+  if (!storage) return () => undefined;
   const send = () => void pushWorkspaceDefaultToServer(storage);
   window.addEventListener(WORKSPACE_DEFAULT_SAVED_EVENT, send);
   return () => window.removeEventListener(WORKSPACE_DEFAULT_SAVED_EVENT, send);

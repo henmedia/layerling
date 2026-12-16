@@ -108,9 +108,17 @@ function ensurePaletteStylesheet(id: string, href: string) {
   document.head.appendChild(link);
 }
 
+function browserLocalStorage(): Storage | null {
+  try {
+    return typeof window !== "undefined" ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
 const themeListeners = new Set<() => void>();
 let currentThemePreference: AppThemePreference =
-  typeof window !== "undefined" ? readStoredAppTheme(window.localStorage) : "system";
+  readStoredAppTheme(browserLocalStorage());
 
 if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
   const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -141,7 +149,7 @@ export function getAppThemePreference(): AppThemePreference {
 export function setAppTheme(preference: AppThemePreference, persist = true) {
   currentThemePreference = preference;
   if (persist && typeof window !== "undefined") {
-    storeAppTheme(window.localStorage, preference);
+    storeAppTheme(browserLocalStorage(), preference);
   }
   applyAppTheme(preference);
   themeListeners.forEach((listener) => listener());
