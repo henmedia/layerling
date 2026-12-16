@@ -3586,6 +3586,10 @@ export const SLIDE_OVER_ABOVE = 3;
 const SLIDE_OVER_BUMP_IN = 1.5;
 /** A slide-over lid's click bump is a piece of a ball of this radius at least, in mm, so it fits the band above the groove. */
 const SLIDE_OVER_BUMP_RADIUS = 1;
+/** A side wall's edges that turn off the way the lid slides by no more than this (the tangent, about 1.5 degrees) are its straight part. */
+const SLIDE_RUN_TURN = 0.026;
+/** How far in from the outermost point of its side such an edge may lie, in mm. */
+const SLIDE_RUN_NEAR = 1.5;
 
 /**
  * A lid that slides over the outside of a box (`slideOver`), worked out as `slidePlan` is, with the wall it slides in
@@ -3627,6 +3631,23 @@ export function slideOverPlan(sliceAt: LidSlicer, options: LidOptions, top: numb
   const low = sliceAt(floor - SLIDE_BELOW);
   if (!low.outline.length || boundsOf(low.outline).some((value, index) => Math.abs(value - [left, front, right, back][index]) > SLIDE_UPRIGHT)) return { error: { code: "slideNotBox" } };
   return { outline: atRim.outline.map((polygon) => [...polygon]), opening, wall, depth, lidTop: top + gap + options.thickness, frame: 0, underside: top + gap, floor };
+}
+
+/**
+ * From where to where (y) the outline's side wall at `x` runs straight: its edges within SLIDE_RUN_TURN of the way the lid
+ * slides, so a wall standing a little askew counts whole, and the edges of a rounding do not. Null when it has none.
+ */
+function straightRun(outline: readonly (readonly Point[])[], x: number): [number, number] | null {
+  let run: [number, number] | null = null;
+  for (const polygon of outline) {
+    polygon.forEach((a, index) => {
+      const b = polygon[(index + 1) % polygon.length];
+      const along = Math.abs(b[1] - a[1]);
+      if (Math.abs(b[0] - a[0]) > along * SLIDE_RUN_TURN || Math.max(Math.abs(a[0] - x), Math.abs(b[0] - x)) > SLIDE_RUN_NEAR) return;
+      run = [Math.min(run?.[0] ?? Infinity, a[1], b[1]), Math.max(run?.[1] ?? -Infinity, a[1], b[1])];
+    });
+  }
+  return run;
 }
 
 /**
@@ -3677,7 +3698,8 @@ function slideOverSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: Li
   // its back ends flush with the back wall: on a box with rounded corners its corners are rounded as the box's are, the
   // same middle in front, and they do not stand out as square corners over round ones (drucktipps3d.de forum). Mitred,
   // so a square box keeps a square lid. The room inside the skirts is the outline the gap larger, open at the back.
-  const body = keep(created, new runtime.CrossSection(plan.outline as [number, number][][], "Positive"));
+  // Recesses in the walls are bridged: the skirts run straight past them, as thick as elsewhere, and slide on freely.
+  const body = keep(created, runtime.CrossSection.hull([plan.outline.flat() as [number, number][]]));
   const grown = keep(created, body.offset(outer, "Miter", 2, 48));
   const roof = keep(created, grown.intersect(keep(created, grown.translate([0, -outer]))));
   const clear = keep(created, body.offset(gap, "Miter", 2, 48));
@@ -3695,9 +3717,11 @@ function slideOverSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: Li
     const radius = Math.max(SLIDE_OVER_BUMP_RADIUS, gap + height);
     const grooveTop = floor + tip + slant + depth;
     const z = (grooveTop + top) / 2;
-    // Behind the front where the walls run straight, so the bump rides on a flat wall and not past a rounded corner.
-    const straight = (x: number) => Math.min(...plan.outline.flat().filter(([px]) => Math.abs(px - x) <= SLIDE_UPRIGHT).map(([, py]) => py));
-    const y = Math.max(front, straight(right), straight(left)) + SLIDE_OVER_BUMP_IN + radius;
+    // Behind the front where the walls run straight, so the bump rides on a flat wall and not past a rounded corner; in
+    // the middle of the straight stretch where that is too short.
+    const [rightRun, leftRun] = [right, left].map((x) => straightRun(plan.outline, x) ?? [front, back]);
+    const [from, to] = [Math.max(rightRun[0], leftRun[0]), Math.min(rightRun[1], leftRun[1])];
+    const y = Math.min(from + SLIDE_OVER_BUMP_IN + radius, (from + to) / 2);
     for (const side of [1, -1] as const) {
       // The ball's middle outside the skirt's inner face, so that the gap and the bump's height of it stand in from it.
       const face = side > 0 ? right + gap : left - gap;
