@@ -978,6 +978,7 @@ const THREAD_NUT_SHAPE_OPTIONS: Array<{ value: ThreadHead; label: MessageKey }> 
   { value: "flange", label: "thread.nutFlange" },
   { value: "wing", label: "thread.nutWing" },
   { value: "knob", label: "thread.nutKnob" },
+  { value: "round", label: "thread.nutRound" },
 ];
 const THREAD_DRIVE_OPTIONS: Array<{ value: ThreadDrive; label: MessageKey }> = [
   { value: "hex", label: "thread.driveHex" },
@@ -6683,16 +6684,16 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         });
       }
     };
-    if (settings.role === "nut" && (settings.head === "wing" || settings.head === "knob")) {
+    if (settings.role === "nut" && (settings.head === "wing" || settings.head === "knob" || settings.head === "round")) {
       const limits = threadNutSizeLimits(settings);
       properties.push({
         id: "nutSize",
-        label: t(settings.head === "wing" ? "prop.headSpan" : "prop.knobDiameter"),
+        label: t(settings.head === "wing" ? "prop.headSpan" : settings.head === "round" ? "prop.outerDiameter" : "prop.knobDiameter"),
         value: settings.nutSize,
         min: limits.min,
         max: limits.max,
         step: 0.1,
-        hint: t("prop.nutSizeHint"),
+        hint: t(settings.head === "round" ? "prop.roundNutSizeHint" : "prop.nutSizeHint"),
         onChange: (nutSize) => applyThread({ nutSize }),
       });
       pushGrip();
@@ -15068,6 +15069,7 @@ function ThreadNutShapePreview({ shape }: { shape: ThreadHead }) {
   const common = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinejoin: "round" as const, "aria-hidden": true };
   const bore = <circle cx="12" cy="12" r="3" />;
   if (shape === "square") return <svg {...common}><path d="M5 5h14v14H5z" />{bore}</svg>;
+  if (shape === "round") return <svg {...common}><circle cx="12" cy="12" r="8.5" />{bore}</svg>;
   if (shape === "flange") return <svg {...common}><circle cx="12" cy="12" r="10" /><path d="M16.2 4.7L20.3 12l-4.1 7.3H7.8L3.7 12l4.1-7.3z" />{bore}</svg>;
   if (shape === "wing") return <svg {...common}><path d="M8.3 9.5H4a2.5 2.5 0 0 0 0 5h4.3M15.7 9.5H20a2.5 2.5 0 0 1 0 5h-4.3" /><circle cx="12" cy="12" r="4.5" />{bore}</svg>;
   if (shape === "knob") {

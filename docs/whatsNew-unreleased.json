@@ -107,5 +107,20 @@
       "en": "A part lying far beside the plate no longer makes a design's picture on the start page look like an empty workplane, and a picture that came out black no longer replaces the good one.",
       "de": "Ein Teil weit neben der Platte lässt das Bild eines Entwurfs auf der Startseite nicht mehr wie eine leere Arbeitsfläche aussehen, und ein schwarz geratenes Bild ersetzt das gute nicht mehr."
     }
+  },
+  {
+    "title": {
+      "en": "Round nuts",
+      "da": "Runde møtrikker",
+      "de": "Runde Muttern"
+    },
+    "body": {
+      "en": "A nut can now be a plain ring: choose \"Round\" under the nut shape and set its outer diameter.",
+      "da": "En møtrik kan nu være en glat ring: vælg \"Rund\" under møtrikkens form, og indstil den ydre diameter.",
+      "de": "Eine Mutter kann jetzt ein glatter Ring sein: Wähle bei der Mutterform „Rund“ und stelle den Außendurchmesser ein."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
   }
 ]
