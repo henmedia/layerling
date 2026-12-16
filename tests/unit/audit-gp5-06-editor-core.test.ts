@@ -63,4 +63,14 @@ describe("audit gp5-06: editor core", () => {
     const wpBlock = editorSource.slice(wpStart, editorSource.indexOf("const setViewportPlacementWorkplane = useCallback(", wpStart));
     expect(wpBlock).toContain("keyRunRef.current = null;");
   });
+
+  it("flushes live arrow-key runs and pending interaction history before saving in saveProjectShapesNow", () => {
+    const saveStart = editorSource.indexOf("const saveProjectShapesNow = useCallback(");
+    expect(saveStart).toBeGreaterThan(-1);
+    const saveBlock = editorSource.slice(saveStart, editorSource.indexOf("const saveOnHidden =", saveStart));
+    expect(saveBlock).toContain("flushLiveKeyRunRef.current();");
+    expect(saveBlock).toContain("interactionHistoryFlushRef.current();");
+    expect(saveBlock.indexOf("flushLiveKeyRunRef.current();")).toBeLessThan(saveBlock.indexOf("emitProjectShapes("));
+    expect(saveBlock.indexOf("interactionHistoryFlushRef.current();")).toBeLessThan(saveBlock.indexOf("emitProjectShapes("));
+  });
 });

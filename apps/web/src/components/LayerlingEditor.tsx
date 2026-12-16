@@ -6072,8 +6072,11 @@ export function LayerlingEditor({
   const cancelPendingNoteCommitRef = useRef<() => void>(() => undefined);
   const pendingNoteValueRef = useRef<{ current: WorkplaneNote[] | null } | null>(null);
   const flushLiveKeyRunRef = useRef<() => void>(() => undefined);
+  const interactionHistoryFlushRef = useRef<() => void>(() => undefined);
 
   const saveProjectShapesNow = useCallback(() => {
+    flushLiveKeyRunRef.current();
+    interactionHistoryFlushRef.current();
     flushPendingNoteCommitRef.current();
     if (projectSyncTimerRef.current !== null) {
       window.clearTimeout(projectSyncTimerRef.current);
@@ -6200,6 +6203,7 @@ export function LayerlingEditor({
       finalizeInteractionHistory();
     }
   }, [finalizeInteractionHistory]);
+  interactionHistoryFlushRef.current = flushPendingInteractionHistory;
 
   /**
    * A commit right after a drag (the rotation baked in when the wheel is let go) already holds what the drag did:
