@@ -647,8 +647,10 @@ export const SKADIS_PART_START: Record<Exclude<SkadisPart, "hook">, { width: num
   // The standard T-Clip lying flat for a 5 mm board, and its seat standing as it hangs.
   tClip: { width: 28.27, height: 4.8, holder: 18.6 },
   tClipSeat: { width: 28.28, height: 28.28, holder: 5.4 },
-  // A joiner for two boards side by side: two columns of slots, three slots high, behind a 5 mm board.
-  joiner: { width: 60, height: 120, holder: DEFAULT_SKADIS_JOINER_PLATE + DEFAULT_SKADIS_BOARD },
+  // A joiner for two boards side by side: two columns of slots, three slots high, behind a 5 mm board. It is 106 mm tall
+  // (Discussion #2749), so it fits between the bosses behind two Nordic Boards: their screw holes lie 120 mm apart up
+  // the side, and the 12 mm bosses leave 108 mm free. It still has all its pegs, as many as at 120 mm.
+  joiner: { width: 60, height: 106, holder: DEFAULT_SKADIS_JOINER_PLATE + DEFAULT_SKADIS_BOARD },
   // An edge joiner 60 mm along the edge, its back reaching 25 mm down behind a 5 mm board.
   edgeJoiner: { width: 60, height: 25, holder: DEFAULT_SKADIS_JOINER_PLATE + DEFAULT_SKADIS_BOARD + DEFAULT_SKADIS_CLEARANCE + SKADIS_EDGE_JOINER_FRONT },
 };

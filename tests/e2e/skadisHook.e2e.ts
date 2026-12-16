@@ -235,7 +235,7 @@ describe("a Nordic Joiner in the editor's kernel (Discussion #2533)", () => {
     // The joiner whole, through the kernel with the same hole moved clear of it.
     const clear = await buildGroupedShapeFromSelection([joiner, { ...hole, id: "clear", x: 200 } as WorkplaneShape], 250_000);
     const whole = volume(clear.group!);
-    expect(whole).toBeGreaterThan(60 * 120 * plate);
+    expect(whole).toBeGreaterThan(joiner.width! * joiner.height! * plate);
     expect(volume(result.group!)).toBeCloseTo(whole - 4 * 4 * plate, 0);
   });
 });
