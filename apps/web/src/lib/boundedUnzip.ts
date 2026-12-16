@@ -14,6 +14,9 @@ export type BoundedUnzipOptions = {
 
 // 64 KB of a deflate stream inflate to at most about 66 MB: no piece runs long before it is checked.
 const INFLATE_CHUNK_BYTES = 64 * 1024;
+const INFLATE_AT_ONCE_BYTES = 16 * 1024;
+/** Deflate packs no more than 1032 bytes into one. */
+const MAX_DEFLATE_RATIO = 1032;
 
 /**
  * Inflates a raw deflate stream without trusting its declared size: fed in 64 KB pieces and stopped
@@ -21,9 +24,9 @@ const INFLATE_CHUNK_BYTES = 64 * 1024;
  * declared fails at once instead of holding the thread busy for the whole bomb.
  */
 export function inflateBounded(packed: Uint8Array, maxBytes: number, name: string): Uint8Array {
-  if (packed.byteLength <= INFLATE_CHUNK_BYTES) {
-    // One piece: at once, several times as fast for the many small files of a package. What does not fit the room is
-    // dropped while it inflates, and the byte of room too many tells that there was more.
+  if (packed.byteLength <= INFLATE_AT_ONCE_BYTES && maxBytes <= INFLATE_AT_ONCE_BYTES * MAX_DEFLATE_RATIO) {
+    // A small file at once, several times as fast for the many small ones of a package. What does not fit the room is
+    // dropped while it inflates, at most 16 MB of it, and the byte of room too many tells that there was more.
     const data = inflateSync(packed, { out: new Uint8Array(maxBytes + 1) });
     if (data.byteLength > maxBytes) throw new Error(`'${name}' holds more than its directory says`);
     return data;
