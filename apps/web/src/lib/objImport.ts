@@ -132,8 +132,8 @@ function importedObjShapeFromTriangles(
   const maxDimension = Math.max(sizeX, sizeY, sizeZ);
   if (!Number.isFinite(maxDimension) || maxDimension <= 0) throw new Error("OBJ geometry is empty");
 
-  const centerX = minX + sizeX / 2;
-  const centerZ = minZ + sizeZ / 2;
+  const centerX = minX / 2 + maxX / 2;
+  const centerZ = minZ / 2 + maxZ / 2;
   // At its full length from the start: a list that grows is copied over and over on the way.
   const positions = new Array<number>(rawPositions.length);
   for (let index = 0; index < rawPositions.length; index += 3) {

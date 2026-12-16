@@ -779,8 +779,8 @@ export function sketchProfileFromDxf(text: string): DxfImportResult {
   // Units and nested block scales multiply (up to 16 deep): numbers that run past what a double holds come out as
   // infinite and the middle as NaN, a sketch of points nowhere (Antigravity round 32).
   if (![minX, maxX, minY, maxY, width, depth].every(Number.isFinite)) throw new DxfImportError("unreadable", "The DXF holds coordinates too large to read");
-  const centreX = minX + width / 2;
-  const centreY = minY + depth / 2;
+  const centreX = minX / 2 + maxX / 2;
+  const centreY = minY / 2 + maxY / 2;
   // DXF's y runs to the back, the plate's z to the front.
   const place = ({ x, y }: DxfImportPoint) => ({ x: x - centreX, z: centreY - y });
   const points: SketchPoint[] = [];
