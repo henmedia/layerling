@@ -19667,12 +19667,18 @@ export function LayerlingEditor({
       setNotice(t("status.sectionSketchFinishFirst"), true);
       return;
     }
+    const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(t("status.buildingSectionSketch"), true);
     try {
       const made = await sectionSketchAt(settings);
-      // The History view may have been opened while the sketch was worked out (Antigravity round 26).
+      if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      // The History view or another sketch may have been opened while the sketch was worked out (Antigravity round 26).
       if (historyViewStateRef.current) {
         setNotice(t("status.historyViewBlocksEdits"));
+        return;
+      }
+      if (sketchActiveRef.current) {
+        setNotice(t("status.sectionSketchFinishFirst"), true);
         return;
       }
       beginSketch("extrude", made.profile, null, undefined, made.workplane);
@@ -19680,7 +19686,9 @@ export function LayerlingEditor({
       if (made.openLeftOut > 0) parts.push(t("status.sectionSketchOpen", { count: made.openLeftOut }));
       setNotice(parts.join(" "), made.openLeftOut > 0);
     } catch (error) {
-      setNotice(error instanceof Error ? localizedError(error.message) : t("status.sectionSketchFailed"), true);
+      if (projectInfoRef.current.projectId === sourceProjectId) {
+        setNotice(error instanceof Error ? localizedError(error.message) : t("status.sectionSketchFailed"), true);
+      }
     }
   }, [beginSketch, sectionSketchAt, sketchActive]);
 
@@ -19734,12 +19742,18 @@ export function LayerlingEditor({
       setNotice(t("status.sectionSketchFinishFirst"), true);
       return;
     }
+    const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(t("status.buildingSectionSketch"), true);
     try {
       const made = await faceSketchAt(workplane, shapeId, point);
-      // The History view may have been opened while the sketch was worked out (Antigravity round 26).
+      if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      // The History view or another sketch may have been opened while the sketch was worked out (Antigravity round 26).
       if (historyViewStateRef.current) {
         setNotice(t("status.historyViewBlocksEdits"));
+        return;
+      }
+      if (sketchActiveRef.current) {
+        setNotice(t("status.sectionSketchFinishFirst"), true);
         return;
       }
       beginSketch("extrude", made.profile, null, undefined, made.workplane);
@@ -19747,7 +19761,9 @@ export function LayerlingEditor({
       if (made.openLeftOut > 0) parts.push(t("status.sectionSketchOpen", { count: made.openLeftOut }));
       setNotice(parts.join(" "), made.openLeftOut > 0);
     } catch (error) {
-      setNotice(error instanceof Error ? localizedError(error.message) : t("status.sectionSketchFailed"), true);
+      if (projectInfoRef.current.projectId === sourceProjectId) {
+        setNotice(error instanceof Error ? localizedError(error.message) : t("status.sectionSketchFailed"), true);
+      }
     }
   }, [beginSketch, faceSketchAt, sketchActive]);
 
@@ -19785,18 +19801,26 @@ export function LayerlingEditor({
       setNotice(t("status.outlineSketchSelect"), true);
       return;
     }
+    const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(t("status.buildingSectionSketch"), true);
     try {
       const made = await outlineSketchAt(ids, placementWorkplaneRef.current);
-      // The History view may have been opened while the sketch was worked out (Antigravity round 26).
+      if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      // The History view or another sketch may have been opened while the sketch was worked out (Antigravity round 26).
       if (historyViewStateRef.current) {
         setNotice(t("status.historyViewBlocksEdits"));
+        return;
+      }
+      if (sketchActiveRef.current) {
+        setNotice(t("status.sectionSketchFinishFirst"), true);
         return;
       }
       beginSketch("extrude", made.profile, null, undefined, made.workplane);
       setNotice(t("status.outlineSketchStarted", { count: made.outlines }));
     } catch (error) {
-      setNotice(error instanceof Error ? localizedError(error.message) : t("status.sectionSketchFailed"), true);
+      if (projectInfoRef.current.projectId === sourceProjectId) {
+        setNotice(error instanceof Error ? localizedError(error.message) : t("status.sectionSketchFailed"), true);
+      }
     }
   }, [beginSketch, outlineSketchAt, sketchActive]);
 
