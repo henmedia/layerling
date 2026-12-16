@@ -147,6 +147,8 @@ Katsoaksesi suoraan työtasoon paina [[P]]-näppäintä tai napsauta näkymäpal
 
 Kun suunnitelmassa on enemmän kuin yhdelle alustalle mahtuu tulostumaan – esimerkiksi laatikko kansineen ja sisäosineen – siinä voi olla useita tulostusalustoja. Napsauta painiketta {{ui:editor.tool.buildPlates}} ryhmässä {{ui:editor.group.arrange}}, tai valitse {{ui:plates.moveTo}} kappaleen päällä oikealla painikkeella avautuvasta valikosta. Näkymän alareunaan ilmestyy palkki, jossa on yksi painike kullekin tulostusalustalle; siinä oleva numero kertoo, kuinka monta kappaletta alustalla on.
 
+![Kaksi tulostusalustaa vierekkäin, kummallakin yksi kappale.](shot:build-plates)
+
 - Jokainen alusta on yhtä suuri kuin työtaso, ja alustat sijaitsevat rinnakkain ensimmäisen oikealla puolella 20 mm:n välein. Kappale kuuluu alustalle, jonka päällä sen pohjan keskikohta on, joten vetämällä sen rajan yli se siirtyy toiselle alustalle. Suunnitelmassa voi olla enintään 12 alustaa.
 - Alustan napsautus palkissa kääntää näkymän siihen, ja uudet muodot, tuodut tiedostot ja liitetyt osat laskeutuvat tällöin sille. {{ui:plates.showAll}} näyttää ne kaikki. Kaksoisnapsautus alustaan tai {{ui:plates.rename}} antaa sille nimen, kuten ”Kansi”, joka kirjoitetaan alustaan.
 - Painikkeen {{ui:plates.remove}} jäljessä oleva painike {{ui:plates.selectBodies}} valitsee kaikki näkyvät kappaleet aktiiviselta alustalta. Näin koko alustan voi viedä toiseen suunnitelmaan: valitse se, kopioi painamalla [[Ctrl]]+[[C]] tai leikkaa painamalla [[Ctrl]]+[[X]], avaa toinen suunnitelma, napsauta alustaa, jolle osat halutaan, ja paina [[Ctrl]]+[[V]]. Osat laskeutuvat sille samassa järjestyksessä kuin ne olivat. [[Delete]] puolestaan tyhjentää alustan.

@@ -147,6 +147,8 @@ Pour regarder le plan de travail de face, appuie sur [[P]] ou clique sur {{ui:ca
 
 Quand un design contient plus qu'un plateau ne peut imprimer, une boîte avec son couvercle et ses inserts par exemple, il peut avoir plusieurs plateaux d'impression. Cliquez sur {{ui:editor.tool.buildPlates}} dans le groupe {{ui:editor.group.arrange}}, ou choisissez {{ui:plates.moveTo}} dans le menu du clic droit sur un corps. Une barre apparaît au pied de la vue, avec un bouton par plateau ; le nombre indique combien de corps s'y trouvent.
 
+![Deux plateaux d'impression côte à côte, avec un corps sur chacun.](shot:build-plates)
+
 - Chaque plateau est aussi grand que le plan de travail, et les plateaux sont côte à côte à droite du premier, à 20 mm l'un de l'autre. Un corps appartient au plateau sur lequel se trouve le milieu de son empreinte ; en le faisant glisser de l'autre côté, il passe sur l'autre plateau. Un design compte jusqu'à 12 plateaux.
 - Un clic sur un plateau dans la barre l'affiche, et les nouvelles formes, les fichiers importés et les pièces collées s'y posent alors. {{ui:plates.showAll}} les affiche tous. Un double-clic sur un plateau, ou {{ui:plates.rename}}, lui donne un nom comme « Couvercle », écrit sur le plateau.
 - {{ui:plates.selectBodies}}, le bouton après {{ui:plates.remove}}, sélectionne tous les corps visibles du plateau actif. C'est ainsi qu'un plateau entier passe dans un autre design : sélectionnez-le, appuyez sur [[Ctrl]]+[[C]] pour le copier ou sur [[Ctrl]]+[[X]] pour le retirer, ouvrez l'autre design, cliquez sur le plateau où il doit aller et appuyez sur [[Ctrl]]+[[V]]. Les pièces arrivent sur ce plateau disposées comme avant. [[Delete]] vide le plateau à la place.

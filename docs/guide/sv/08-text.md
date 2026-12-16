@@ -87,6 +87,8 @@ För text på en sidoyta lägger du först arbetsytan på den ytan, se [Vy och a
 
 Skär du rakt igenom en platta tappar bokstäver som O, A och B sina mittdelar: de ligger löst inuti bokstaven och faller ut. {{ui:stencilBridges.title}} håller fast dem vid plattan med små bryggor, som på en schablon.
 
+![En schablon: små bryggor håller fast mittdelarna i B, O och A.](shot:stencil)
+
 1. Byt texten till {{ui:inspector.hole}}, låt den gå rakt igenom plattan och markera båda, grupperade eller inte.
 2. Klicka på {{ui:stencilBridges.title}} i gruppen {{ui:editor.section.splitShape}} i verktygsfältet, högerklicka på markeringen eller sök upp det med [[Ctrl]]+[[K]]. Bryggorna syns i orange där de kommer att hamna.
 3. Ställ in {{ui:stencilBridges.width}} och {{ui:stencilBridges.count}}. {{ui:stencilBridges.height}} börjar vid plattans tjocklek; lägre bryggor ligger jämns med botten, i mitten eller jämns med ovansidan av plattan enligt {{ui:stencilBridges.position}}. På en spraymall lämnar bryggor i ovankant fritt utrymme under för färgen.
@@ -142,6 +144,8 @@ Skriv namnen i {{ui:textLayers.names}}, ett per rad, upp till hundra stycken. Kn
 ## Ikonskyltar
 
 En ikonskylt är samma typ av skylt fast med en SVG-ikon i stället för bokstäver: ett hjärta, ett moln eller ett föreningsmärke. Ikonen överst, under den samma kontur en aning bredare i en andra färg, och längst ned en platta utan hål.
+
+![En ikonskylt: ett hjärta överst, en bredare kant i en andra färg och plattan med hål för nyckelring.](shot:icon-tag)
 
 - **En ny ikonskylt:** välj {{ui:shape.iconTag}} i formbiblioteket. Ett litet fönster öppnas: klicka på {{ui:iconTag.browse}}, välj en SVG-, PNG- eller JPG-fil, kontrollera bilden, ange {{ui:iconTag.width}} på skylten (på det bredaste stället, utan flik: ikonen räknas fram ur den) och klicka på {{ui:iconTag.ok}}. Skylten hamnar mitt på plattan med samma lager som en ny namnskylt.
 - **Från en skisskropp:** en importerad SVG, eller en skiss du själv ritat, har {{ui:nameTag.makeLayers}} överst i sina egenskaper.

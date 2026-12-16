@@ -213,6 +213,8 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 חריצים, גלגול משונן, חלת דבש או בליטות על גוף, לאחיזה טובה יותר או למראה: פתחו את {{ui:inspector.surfaceTexture}} בהגדרות הצורה. הכפתור {{ui:inspector.surfaceTexture}} בקבוצה {{ui:editor.section.surface}} למעלה עושה את אותו הדבר: הוא פותח וסוגר את הכרטיס עבור הגוף הנבחר ונשאר מואר כל עוד הכרטיס פתוח. בניגוד לכרטיסים האחרים, הכרטיס אינו נשמר: כשבוחרים גוף אחר, או אף גוף, הוא נסגר שוב.
 
+![שני גלילים עם מרקם משטח: חלת דבש וחירוץ.](shot:surface-texture)
+
 1. בחרו את {{ui:inspector.surfacePattern}}, את {{ui:inspector.surfaceSpacing}} ואת {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} קובע אם הדגם חודר לתוך הגוף או בולט ממנו. עבור {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} בוחר בין {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} ו-{{ui:surfaceTexture.bumpFlat}}. תחת {{ui:inspector.surfaceBumpGrid}} הן ממוקמות {{ui:surfaceTexture.bumpGridStaggered}}, כשכל שורה שנייה מוזזת בחצי מרווח, או ב-{{ui:surfaceTexture.bumpGridStraight}}.
 2. תחת {{ui:inspector.surfaceProjection}}, בחרו {{ui:surfaceTexture.cylinder}} עבור גופים עגולים כמו כוס, ידית סיבובית או ידית. הדגם עובר סביב ה-{{ui:inspector.surfaceAxis}}, והמרווח מעוגל מעט כך שמספר שלם של חריצים או תאים מקיף את הגוף: הדגם נסגר ללא תפר. {{ui:surfaceTexture.allRound}} מתאים לגופים שאינם עגולים, {{ui:surfaceTexture.flatProjection}} למכסה או ללוח הנראים מלמעלה. השאירו על {{ui:surfaceTexture.auto}} ו-layerling יבחר עבורכם: {{ui:surfaceTexture.cylinder}} בגופים עגולים ובגופים זוויתיים העומדים זקופים, כמו קופסה - הדגם עוקב אז אחרי המתאר ועובר סביב הקצוות ללא תפר, ודגם בולט מתכופף סביבם -, {{ui:surfaceTexture.allRound}} בגופים זוויתיים אחרים. על כדור או על גוף אחר שעגול מכל הצדדים, דוגמה שמונחת סביב הציר נדחסת כלפי מעלה ונפגשת שם בצורת כוכב. עבור {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} ו-{{ui:surfaceTexture.topographic}} יש לכן {{ui:surfaceTexture.even}}, ש-{{ui:surfaceTexture.auto}} כבר בוחר על כדור ועל גופים כיפתיים דומים: הדוגמה מתפזרת באופן אחיד על פני המשטח עצמו, גדולה למעלה כמו באמצע. כשהערך של {{ui:inspector.surfaceTopFree}} הוא 0, היא מגיעה עד לראש.
 3. לחצו על {{ui:inspector.surfaceApply}}. גוף גדול לוקח כמה שניות; אפשר להמשיך לעבוד בינתיים.
@@ -282,6 +284,8 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 {{ui:shape.vase}} הוא גוף בפני עצמו לאגרטלים, עציצים ואהילז מנורה. המידות שלו נמצאות תחת {{ui:inspector.properties}}, הצורה שלו בכרטיס {{ui:inspector.vaseForm}} והדגם שלו בכרטיס {{ui:inspector.vasePattern}}; אפשר לשנות הכול בכל עת, גם אחרי השמירה:
 
+![אגרטל עם ההגדרות שלו: קודם קוטר וגובה, ומתחתיהם הצורה והדוגמה בכרטיסים נפרדים.](shot:vase)
+
 - {{ui:prop.vaseProfile}}: בקבוק, בטנית, קערה עם צוואר, חבית, גליל או משפך. הגובה והקוטר הרחב ביותר הם המידות של הצורה עצמה: גררו את הידיות, או הקלידו {{ui:prop.vaseDiameter}} ו-{{ui:prop.height}}.
 - {{ui:prop.vaseSection}}: עיגול, מצולע עם פינות מעוגלות או גל (רך, מחודד, קשתות או סנפירים). {{ui:prop.vaseTwist}} מסובב אותו לאורך הגובה, {{ui:prop.vaseSway}} גורם לו להתנדנד קדימה ואחורה.
 - {{ui:prop.vaseVaseMode}}: כשהאפשרות מופעלת, האגרטל הוא גוף מלא עבור מצב האגרטל של הסלייסר (נקרא גם spiralize): הסלייסר מדפיס דופן אחת בספירלה ומשמיט את החלק העליון ואת המילוי. {{ui:prop.vasePrintView}} מציג אותו כפי שיודפס, כלי דק הפתוח בחלקו העליון; כשהאפשרות כבויה רואים את הגוף המלא. כש-{{ui:prop.vaseVaseMode}} כבוי, האגרטל מקבל דופן ותחתית אמיתיות להדפסה רגילה. כש-{{ui:prop.vaseBottom}} הוא 0 מ"מ, לאגרטל החלול אין תחתית: צינור פתוח בשני קצותיו, לפעמונים, פיות ולצינורות. {{ui:prop.vaseRimEdge}} ו-{{ui:prop.vaseBaseEdge}} מעגלים או משפעים את השפה העליונה ואת הקצה החיצוני של התחתית, לכל אחד {{ui:lid.topEdgeSize}} משלו. באגרטל חלול השפה מעוצבת מבחוץ ומבפנים, לכל היותר חצי דופן מכל צד, וכך מתקבלת שפה עגולה לגמרי; דגם על הדופן ומרקם פני שטח נשארים כפי שהם.
@@ -333,6 +337,8 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 ## מסגרת לתמונה
 
 {{ui:shape.pictureFrame}} היא מסגרת לתצלום או להדפס, עם שקע מאחור לזכוכית, לתמונה, לפספרטו ולגב. אפשר למצוא אותה בספרייה תחת {{ui:library.section.decorative}}. היא שוכבת על הגב, עם החזית כלפי מעלה, כי כך היא מודפסת בלי תמיכות. המסגרת נבנית מההגדרות שלה בכל פעם, ולכן אפשר לשנות הכול בכל עת:
+
+![מסגרת לתמונה השוכבת על הגב, עם החזית כלפי מעלה, כפי שהיא מודפסת.](shot:picture-frame)
 
 - {{ui:pictureFrame.format}}: גודל נפוץ כמו 13 × 18 ס״מ או A4, או {{ui:pictureFrame.formatOwn}} עם {{ui:pictureFrame.artWidth}} ו-{{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} הוא כמה המסגרת עולה מלפנים על שולי התמונה.
 - {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} ו-{{ui:pictureFrame.backerThickness}} קובעים כמה עמוק השקע. עם {{ui:pictureFrame.mat}} מונח פספרטו לפני התצלום; {{ui:pictureFrame.matBorder}} הוא הרוחב שבו הוא נראה סביב התצלום, והמסגרת גדלה באותה מידה.
@@ -419,6 +425,8 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 ## מהדק צינור
 
 {{ui:shape.pipeClamp}} עוטף צינור או מוט ומתהדק באמצעות בורג ואום. תמצאו אותו תחת {{ui:library.section.connections}}. הוא שוכב שטוח כפי שהוא מודפס, עם ציר הצינור אנכי והבורג אופקי.
+
+![מהדק צינור בחלק אחד, עם שקע לאום באחת האוזניים שלו.](shot:pipe-clamp)
 
 - {{ui:pipeClamp.parts}} מחליף בין {{ui:pipeClamp.onePiece}} ל-{{ui:pipeClamp.twoHalves}} (שני חריצים מנוגדים ושני ברגים). {{ui:pipeClamp.strap}} יוצר חצי טבעת עם שתי אוזניים שטוחות לקיר, חורים עוברים ושקע אופציונלי לראש הבורג (ללא כיס אום, לצינור אחד בלבד). הפעלת {{ui:pipeClamp.singleEar}} יוצרת חבק עם חור אחד ואוזן בצד אחד בלבד. הפעלת {{ui:pipeClamp.slots}} (לצינור אחד בלבד) חותכת חריצים צרים בחור לכל הרוחב, כך שהטבעת מתכופפת במקום להיות מועמסת כשמלבישים אותה על צינור גדול; {{ui:pipeClamp.slotWidth}}, {{ui:pipeClamp.slotPitch}} ו{{ui:pipeClamp.slotDepth}} קובעים אותם, והדופן החיצונית שומרת תמיד לפחות 1.2 מ״מ. {{ui:pipeClamp.pClip}} בונה רצועה דקה כמעט סביב כל הכבל או הצינור, עם שתי לשוניות מעוגלות זו מעל זו באותו צד המופרדות ב-{{ui:pipeClamp.gap}}; בורג קיר אחד עובר דרך שתיהן אל הקיר (צינור אחד בלבד, ללא שקע ראש או כיס אום).
 - {{ui:pipeClamp.spacer}} (רק עם {{ui:pipeClamp.strap}}) מוסיף לוח נפרד שבא בין החבק לקיר, כך שהצינור מתרחק מהקיר לפי {{ui:pipeClamp.spacerThickness}}. יש לו אותו קו מתאר ואותם חורי ברגים כמו לחבק, והוא מונח לצידו מוכן להדפסה. בחרו ברגים ארוכים יותר בהתאם.

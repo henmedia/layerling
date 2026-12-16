@@ -133,6 +133,8 @@ Jeśli później zmienisz rozmiar wydrążonej bryły, layerling od razu wydrą�
 
 {{ui:editor.tool.lid}} tworzy pokrywkę do bryły otwartej u góry: pudełka wydrążonego z otwartą górą, doniczki, tacki. Zaznacz bryłę i kliknij {{ui:editor.tool.lid}}. W oknie wybierasz rodzaj:
 
+![Wydrążone pudełko i jego pokrywka, odwrócona kołnierzem do góry, gotowa do druku.](shot:lid)
+
 - {{ui:lid.type.plug}}: płyta tak duża jak bryła, a pod nią kołnierz, który wchodzi w otwór.
 - {{ui:lid.type.cap}}: płyta szersza od bryły o grubość ścianki, a pod nią obrzeże, które obejmuje ją z zewnątrz.
 - {{ui:lid.type.both}}: płyta szersza od bryły o grubość ścianki, a pod nią jedno i drugie: kołnierz w otworze i obrzeże na zewnątrz. Ścianka bryły siedzi między nimi w rowku, jak w pojemniku na żywność.
@@ -222,6 +224,8 @@ Wybierz {{ui:lid.type.slideOver}} dla pudełka, które stoi na zewnątrz, na prz
 ## Formy i matryce
 
 {{ui:editor.tool.mold}} zamienia bryłę w formę, żeby ją odlać, albo w stempel i matrycę, żeby wytłoczyć ją w cienkim materiale. Bryła jest wzorcem, kształtem, który chcesz skopiować. Zaznacz ją i kliknij {{ui:editor.tool.mold}}. W oknie wybierasz, co ma powstać:
+
+![Kula i dwie połówki jej formy, ze stożkami ustalającymi w narożnikach.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: sztywna forma z dwóch połówek, wydrukowana i gotowa do bezpośredniego odlewania: żywica, gips, wosk, mydło, czekolada albo beton. Stożki centrujące ustawiają połówki względem siebie (jeden jest mniejszy, więc forma zamyka się tylko w jeden sposób), lejek i wlew doprowadzają materiał w najwyższym punkcie wzorca, a odpowietrzenia wypuszczają powietrze tam, gdzie zostałoby uwięzione. Szczeliny do podważania na łączeniu pomagają rozdzielić połówki, a uszy do ściskania z otworami na śruby mogą je trzymać razem.
 - {{ui:mold.kind.box}}: rama i płyta podstawy do zalania silikonem wydrukowanego wzorca. Wzorzec siedzi w płytkim gnieździe, a rama stoi w rowku, więc nic nie wycieka. Okno podaje, ile silikonu potrzeba.

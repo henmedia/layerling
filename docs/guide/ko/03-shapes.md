@@ -213,6 +213,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 미끄럼 방지나 미관을 위해 바디 표면에 홈, 널링, 벌집 무늬 또는 돌기를 입히려면 도형 설정에서 {{ui:inspector.surfaceTexture}} 카드를 여세요. 상단 {{ui:editor.section.surface}} 그룹의 {{ui:inspector.surfaceTexture}} 버튼도 같은 역할을 하며, 선택한 바디의 카드를 열고 닫는 동안 불이 들어옵니다. 다른 카드와 달리 이 카드는 열림 상태가 유지되지 않아 다른 도형을 선택하거나 선택을 해제하면 자동으로 닫힙니다.
 
+![표면 텍스처가 적용된 원기둥 두 개: 벌집과 널링.](shot:surface-texture)
+
 1. {{ui:inspector.surfacePattern}}, {{ui:inspector.surfaceSpacing}} 및 {{ui:inspector.surfaceDepth}} 값을 선택합니다. {{ui:inspector.surfaceDirection}} 옵션으로 표면 안으로 팔지 바깥으로 돌출시킬지 정합니다. {{ui:surfaceTexture.bumps}} 패턴의 경우 {{ui:inspector.surfaceBumpShape}}에서 {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}}, {{ui:surfaceTexture.bumpFlat}} 중 돌기 모양을 고를 수 있습니다. {{ui:inspector.surfaceBumpGrid}}에서는 한 줄 걸러 반 간격씩 어긋나게 배치하는 {{ui:surfaceTexture.bumpGridStaggered}} 방식과 격자로 나란히 배치하는 {{ui:surfaceTexture.bumpGridStraight}} 방식 중 선택합니다.
 2. {{ui:inspector.surfaceProjection}} 아래에서 컵, 손잡이, 노브 같은 둥근 바디에는 {{ui:surfaceTexture.cylinder}} 방식을 선택하세요. 무늬가 {{ui:inspector.surfaceAxis}} 축을 따라 한 바퀴 감싸며, 이음새 없이 깔끔하게 이어지도록 홈이나 칸의 수가 정수로 딱 떨어지게 간격이 미세 조정됩니다. 둥글지 않은 바디에는 {{ui:surfaceTexture.allRound}} 방식이, 위에서 내려다보는 뚜껑이나 판에는 {{ui:surfaceTexture.flatProjection}} 방식이 알맞습니다. {{ui:surfaceTexture.auto}} 상태로 두면 layerling이 형태에 맞게 자동으로 골라 줍니다. 둥근 바디나 상자처럼 똑바로 선 각진 바디에는 {{ui:surfaceTexture.cylinder}} 방식을 적용해 무늬가 외곽선을 따라 모서리를 부드럽게 돌아가며 이음새 없이 이어지고(양각 무늬는 모서리를 감싸며 꺾입니다), 그 외 각진 바디에는 {{ui:surfaceTexture.allRound}} 방식을 적용합니다. 구처럼 모든 방향으로 둥근 물체에서는 축을 따라 두른 무늬가 위로 갈수록 눌려 꼭대기에서 별 모양으로 모입니다. {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}}, {{ui:surfaceTexture.topographic}} 무늬에는 대신 {{ui:surfaceTexture.even}} 설정이 있으며, 구나 비슷한 돔 형태 바디에서는 {{ui:surfaceTexture.auto}} 상태에서도 이 방식이 자동으로 선택됩니다. 무늬를 표면 자체에 고르게 분포시켜 위쪽에서도 가운데와 같은 크기가 됩니다. {{ui:inspector.surfaceTopFree}} 값을 0으로 하면 맨 위까지 닿습니다.
 3. {{ui:inspector.surfaceApply}} 버튼을 클릭합니다. 큰 바디는 몇 초 정도 걸릴 수 있으며, 처리되는 동안에도 다른 작업을 계속할 수 있습니다.
@@ -282,6 +284,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 {{ui:shape.vase}} 도형은 화병, 화분, 전등갓 등을 만들기 위한 전용 바디입니다. 전체 치수는 {{ui:inspector.properties}}, 전체적인 외형은 {{ui:inspector.vaseForm}} 카드, 표면 무늬는 {{ui:inspector.vasePattern}} 카드에서 설정하며, 저장한 뒤에도 언제든지 모든 설정을 다시 수정할 수 있습니다.
 
+![꽃병과 그 설정: 지름과 높이가 먼저 나오고, 아래에 형태와 패턴이 각각 별도 카드로 배치됩니다.](shot:vase)
+
 - {{ui:prop.vaseProfile}}: 병, 배부른 항아리, 목이 있는 그릇, 통형, 원기둥, 깔때기 형태 중 선택합니다. 높이와 가장 넓은 곳의 지름이 도형의 기본 치수이므로 핸들을 드래그하거나 {{ui:prop.vaseDiameter}} 및 {{ui:prop.height}} 값을 입력하세요.
 - {{ui:prop.vaseSection}}: 원형, 모서리가 둥근 다각형, 물결 무늬(부드러운 파형, 뾰족한 파형, 아치형, 날개형) 중 선택합니다. {{ui:prop.vaseTwist}}는 높이에 따라 단면을 비틀고, {{ui:prop.vaseSway}}는 중심축이 좌우로 물결치듯 휘어지게 만듭니다.
 - {{ui:prop.vaseVaseMode}}: 이 옵션을 켜면 슬라이서의 화병 모드(Spiralize, 나선형 출력)에 맞춘 속이 꽉 찬(Solid) 바디로 생성됩니다. 슬라이서가 윗면과 내부 채움을 생략하고 외벽 한 줄만 나선형으로 출력하게 됩니다. {{ui:prop.vasePrintView}} 옵션을 켜면 실제 출력될 윗면이 열린 얇은 용기 형태로 미리 볼 수 있고, 끄면 솔리드 바디 상태로 보입니다. {{ui:prop.vaseVaseMode}} 옵션을 끄면 일반 출력을 위해 실제 두께를 가진 벽과 바닥이 생성됩니다. {{ui:prop.vaseBottom}} 값을 0 mm로 두면 바닥이 없는 속 빈 화병, 즉 종이나 마우스피스, 파이프처럼 양끝이 뚫린 관 형태가 됩니다. {{ui:prop.vaseRimEdge}}와 {{ui:prop.vaseBaseEdge}}는 각각 상단 입구 테두리와 바닥 바깥 모서리를 둥글게(모깎기) 하거나 각지게 깎으며(모따기), 각각의 {{ui:lid.topEdgeSize}} 값으로 크기를 정합니다. 속이 빈 화병의 경우 상단 입구는 안쪽과 바깥쪽 양쪽 모서리가 최대 벽 두께의 절반씩 깎이므로 완전히 둥근 입술 모양의 테두리를 만들 수 있으며, 벽면의 패턴이나 표면 텍스처도 손상되지 않고 유지됩니다.
@@ -333,6 +337,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 ## 사진 액자
 
 {{ui:shape.pictureFrame}} 도형은 사진이나 인쇄물을 넣는 액자로, 뒤쪽에 유리, 사진, 매트, 뒤판을 넣는 턱이 있습니다. 라이브러리의 {{ui:library.section.decorative}} 섹션에 있습니다. 앞면이 위를 향하도록 뒤로 누워 있는데, 이렇게 두어야 서포트 없이 출력할 수 있기 때문입니다. 액자는 설정값에 따라 매번 새로 생성되므로 언제든지 모든 것을 바꿀 수 있습니다.
+
+![출력되는 방향 그대로 앞면이 위를 향하도록 뒤로 누워 있는 사진 액자.](shot:picture-frame)
 
 - {{ui:pictureFrame.format}}: 13 × 18 cm나 A4 같은 일반적인 크기, 또는 {{ui:pictureFrame.artWidth}}와 {{ui:pictureFrame.artHeight}}를 입력하는 {{ui:pictureFrame.formatOwn}}. {{ui:pictureFrame.overlap}}은 앞면에서 액자가 사진 가장자리를 덮는 폭입니다.
 - {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}}, {{ui:pictureFrame.backerThickness}}로 턱의 깊이가 정해집니다. {{ui:pictureFrame.mat}}을 켜면 사진 앞에 매트가 들어가며, {{ui:pictureFrame.matBorder}}는 사진 둘레에 보이는 매트의 폭이고 액자도 그만큼 커집니다.
@@ -419,6 +425,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 ## 파이프 클램프
 
 {{ui:shape.pipeClamp}}는 파이프나 봉을 감싸고 나사와 너트로 조이는 클램프입니다. {{ui:library.section.connections}}에 있습니다. 출력 방향 그대로 평평하게 놓이며 파이프 축은 수직, 나사 축은 수평입니다.
+
+![일체형 파이프 클램프, 한쪽 날개에 너트가 들어가는 홈이 파여 있습니다.](shot:pipe-clamp)
 
 - {{ui:pipeClamp.parts}}에서 {{ui:pipeClamp.onePiece}}과 {{ui:pipeClamp.twoHalves}}를 전환합니다. {{ui:pipeClamp.strap}}은 벽 고정용 평면 귀 2개, 관통 구멍, 선택적 머리 카운터보어가 있는 반고리를 만듭니다(너트 포켓 없음, 단일 파이프 전용). {{ui:pipeClamp.singleEar}}를 켜면 한쪽에만 귀가 있는 1홀 새들이 됩니다. {{ui:pipeClamp.slots}}(파이프 하나일 때만)을 켜면 구멍 안쪽에 전체 너비에 걸쳐 좁은 슬롯이 파여, 굵은 파이프에 끼울 때 링이 무리한 힘을 받지 않고 휘어집니다. {{ui:pipeClamp.slotWidth}}, {{ui:pipeClamp.slotPitch}}, {{ui:pipeClamp.slotDepth}}로 조절하며, 바깥쪽 벽은 항상 1.2 mm 이상 남습니다. {{ui:pipeClamp.pClip}}은 케이블이나 파이프를 거의 한 바퀴 감싸는 얇은 밴드로, 양 끝이 같은 쪽에 둥근 탭으로 {{ui:pipeClamp.gap}}만큼 띄워 겹쳐 나오며 벽면 나사 하나로 두 탭을 함께 관통해 고정합니다(파이프 1개 전용, 머리 카운터보어 및 너트 포켓 없음).
 - {{ui:pipeClamp.spacer}}({{ui:pipeClamp.strap}}일 때만)을 켜면 새들과 벽 사이에 들어가는 별도의 판이 추가되어 파이프가 {{ui:pipeClamp.spacerThickness}}만큼 벽에서 떨어집니다. 윤곽과 나사 구멍이 새들과 같고, 바로 출력할 수 있게 새들 옆에 놓입니다. 그만큼 더 긴 나사를 고르세요.

@@ -147,6 +147,8 @@ Per guardare il piano di lavoro di fronte, premi [[P]] o fai clic su {{ui:camera
 
 Quando un progetto contiene più di quanto un piatto possa stampare, per esempio una scatola con il coperchio e gli inserti, può avere più piatti di stampa. Fai clic su {{ui:editor.tool.buildPlates}} nel gruppo {{ui:editor.group.arrange}}, oppure scegli {{ui:plates.moveTo}} nel menu del clic destro su un corpo. In fondo alla vista compare una barra con un pulsante per piatto; il numero indica quanti corpi ci sono sopra.
 
+![Due piatti di stampa affiancati, con un corpo su ciascuno.](shot:build-plates)
+
 - Ogni piatto è grande quanto il piano di lavoro, e i piatti stanno uno accanto all'altro a destra del primo, a 20 mm di distanza. Un corpo appartiene al piatto su cui si trova il centro della sua base, quindi trascinandolo dall'altra parte passa sull'altro piatto. Un progetto ha fino a 12 piatti.
 - Un clic su un piatto nella barra lo mostra, e le nuove forme, i file importati e le parti incollate finiscono poi su di esso. {{ui:plates.showAll}} li mostra tutti. Un doppio clic su un piatto, o {{ui:plates.rename}}, gli dà un nome come «Coperchio», scritto sul piatto.
 - {{ui:plates.selectBodies}}, il pulsante dopo {{ui:plates.remove}}, seleziona tutti i corpi visibili sul piatto attivo. Così un piatto intero passa in un altro progetto: selezionalo, premi [[Ctrl]]+[[C]] per copiarlo o [[Ctrl]]+[[X]] per toglierlo, apri l'altro progetto, fai clic sul piatto dove deve andare e premi [[Ctrl]]+[[V]]. I pezzi arrivano su quel piatto disposti come prima. [[Delete]] invece svuota il piatto.

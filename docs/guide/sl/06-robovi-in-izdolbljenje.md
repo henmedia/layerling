@@ -133,6 +133,8 @@ Izdolbiš lahko tudi telo z žepom, na primer kvader z luknjo, ki ne gre skozi d
 
 {{ui:editor.tool.lid}} naredi pokrov za telo, ki je zgoraj odprto: škatlo, ki si jo izdolbel z odprto zgornjo stranjo, lonček, pladenj. Izberi telo in klikni {{ui:editor.tool.lid}}. V oknu izbereš vrsto:
 
+![Izdolbena škatla in njen pokrov, obrnjen z ustnico navzgor, pripravljen za tisk.](shot:lid)
+
 - {{ui:lid.type.plug}}: plošča, velika kot telo, pod njo ustnica, ki seže v odprtino.
 - {{ui:lid.type.cap}}: plošča, za steno širša od telesa, pod njo rob, ki objame zunanjost.
 - {{ui:lid.type.both}}: plošča, za steno širša od telesa, pod njo oboje: ustnica v odprtino in rob okoli zunanjosti. Stena telesa sedi med njima v utoru, kot pri posodi za živila.
@@ -222,6 +224,8 @@ Izberite {{ui:lid.type.slideOver}} za škatlo, ki stoji zunaj, na primer na prtl
 ## Kalupi in matrice
 
 {{ui:editor.tool.mold}} iz telesa naredi kalup, da ga uliješ, ali pestič in matrico, da ga vtisneš v tanek material. Telo je izvirnik, oblika, ki jo želiš kopirati. Izberi ga in klikni {{ui:editor.tool.mold}}. V oknu izbereš, kaj naj nastane:
+
+![Krogla in obe polovici njenega kalupa s stožčastimi čepi v kotih.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: trden kalup iz dveh polovic, natisnjen in pripravljen za neposredno vlivanje: smola, mavec, vosek, milo, čokolada ali beton. Centrirni stožci poravnajo polovici (eden je manjši, zato se kalup zapre le na en način), lijak in ulivnik vodita material noter na najvišji točki izvirnika, zračniki pa spustijo ven zrak tam, kjer bi ostal ujet. Reže za vzvod na stiku pomagajo ločiti polovici, vpenjalna ušesa z luknjami za vijake pa ju po želji držijo skupaj.
 - {{ui:mold.kind.box}}: okvir z osnovno ploščo za vlivanje silikona okoli natisnjenega izvirnika. Izvirnik sedi v plitvem ležišču, okvir stoji v utoru, da nič ne izteče. Okno pove, koliko silikona potrebuješ.

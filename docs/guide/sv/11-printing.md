@@ -52,6 +52,8 @@ Hur branta överhäng just din skrivare klarar ställs in i inställningarna und
 
 En del som skrivs ut lutad på en kant, exempelvis i 45°, behöver ofta inget stöd: dess ytor är tillräckligt branta. Däremot balanserar den på en smal kant och kan välta. {{ui:supportRib.title}} stöttar upp den: en tunn ribba ställer sig ett litet mellanrum under den nedre ytan på en oval fot, med pyttesmå bryggor som håller fast delen. Vrid delen på kant först så att den står på plattan.
 
+![En platta som skrivs ut stående i 45°, hållen av en stödribba under den nedre ytan.](shot:support-rib)
+
 1. Markera delen och klicka på {{ui:supportRib.title}} i gruppen {{ui:editor.section.splitShape}} i verktygsfältet, högerklicka på delen eller sök upp den med [[Ctrl]]+[[K]].
 2. Klicka på den nedre ytan där ribban ska stötta. Ytan måste peka nedåt, luta mellan 15° och 75° och nå ända ned till plattan; ribban placerar sig rakt nedför ytan från stället där du klickade. Om delens nederkant är avrundad eller fasad får ytan sluta upp till 3 mm ovanför plattan: klicka då på den plana ytan ovanför avrundningen.
 3. Ställ in {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} och {{ui:supportRib.firstLayer}} som i din slicer. Ribban blir två munstycksbredder tjock med ett halvlinjers mellanrum till delen; varje brygga blir en sträng bred och exakt ett lager hög på ett riktigt utskriftslager, så att slicern skriver ut den som en enda tunn linje som lätt knäcks loss. {{ui:supportRib.height}} styr hur högt upp längs ytan ribban når (halva vägen som startvärde), och {{ui:supportRib.bridgeSpacing}} anger avståndet mellan bryggorna i hela lager.
@@ -107,6 +109,8 @@ Pappret visar inte hur din 3D-skrivare avviker: plasten krymper lite och hål bl
 ### Utskriftsanalys och lagervy
 
 {{ui:editor.tool.layerCheck}}, bredvid {{ui:editor.tool.printCheck}}, går ett steg längre: den delar de markerade objekten (eller alla synliga) i de lager som skrivaren lägger och jämför varje lager med lagret under, allt i ett svep. Du behöver inte bläddra igenom lagren för att hitta ett problem: fönstret listar sina **fynd**, problem (röda) först, sedan tips (gula), nerifrån och upp. Varje rad säger var och hur illa, till exempel ”Lager 83–97 (16,6–19,4 mm): Överhäng 62°, 1,4 cm²”, och vad som hjälper. Lager i följd med samma problem på samma ställe blir ett enda fynd.
+
+![Utskriftsanalysen av en kula.](shot:layer-view)
 
 Innan den tittar på lagren kontrollerar den helheten: en del som når ner i byggplattan ({{ui:finding.kind.inBed}}; lager under arbetsplanet räknas inte), en del som svävar ovanför den, ett nät som inte är slutet, en del som är större än skrivaren som valts i inställningarna. Sedan, lager för lager: {{ui:finding.kind.unsupported}} (ett ställe som börjar utan något under sig, som armarna på ett T), {{ui:finding.kind.overhang}} (tips från 45°, problem från 60° från lodrätt), {{ui:finding.kind.bridge}} (tips från en spännvidd på 10 mm), {{ui:finding.kind.thinWall}} (under två linjer från munstycket), {{ui:finding.kind.smallIsland}} (ett separat ställe under 2 mm² som fortsätter i 2 mm eller mer) och {{ui:finding.kind.adhesion}}. Välj {{ui:layerCheck.layerHeight}} och {{ui:layerCheck.nozzle}} överst; gränserna finns under {{ui:layerCheck.advanced}}. Ställen under 0,05 mm², som en spets eller det sista lagret, bedöms inte. Kontrollen körs i bakgrunden med en förloppsindikator; {{ui:layerCheck.stop}} stoppar den direkt.
 

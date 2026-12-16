@@ -87,6 +87,8 @@ Pentru scris pe o față laterală, pune mai întâi planul de lucru pe acea fa�
 
 Când sunt decupate printr-o placă, litere ca O, A și B își pierd mijlocul: acesta stă liber în interiorul literei și cade. {{ui:stencilBridges.title}} îl ține de placă cu punți mici, ca pe un șablon.
 
+![Un șablon: punți mici țin mijlocul literelor B, O și A.](shot:stencil)
+
 1. Comută textul pe {{ui:inspector.hole}}, lasă-l să treacă prin placă și selectează-le pe amândouă, grupate sau nu.
 2. Fă clic pe {{ui:stencilBridges.title}} în grupul {{ui:editor.section.splitShape}} al panglicii, fă clic dreapta pe selecție sau caută-l cu [[Ctrl]]+[[K]]. Punțile apar în portocaliu acolo unde vor ajunge.
 3. Setează {{ui:stencilBridges.width}} și {{ui:stencilBridges.count}}. {{ui:stencilBridges.height}} începe la grosimea plăcii; punțile mai joase stau la nivelul de jos, la mijloc sau la nivelul de sus al plăcii, după cum spune {{ui:stencilBridges.position}}. La un șablon pentru spray, punțile de sus lasă sub ele loc pentru vopsea.
@@ -142,6 +144,8 @@ Scrie numele în {{ui:textLayers.names}}, câte unul pe rând, până la o sută
 ## Etichete cu pictogramă
 
 O etichetă cu pictogramă este aceeași etichetă, cu o pictogramă SVG în loc de litere: o inimă, un nor, sigla unui club. Pictograma deasupra, sub ea același contur puțin mai lat într-o a doua culoare, jos o placă fără găuri.
+
+![O etichetă cu pictogramă: o inimă deasupra, o margine mai lată într-o a doua culoare și placa cu gaură pentru inelul de chei.](shot:icon-tag)
 
 - **O etichetă nouă cu pictogramă:** alege {{ui:shape.iconTag}} în biblioteca de forme. Se deschide o fereastră mică: fă clic pe {{ui:iconTag.browse}}, alege un fișier SVG, PNG sau JPG, verifică imaginea, scrie {{ui:iconTag.width}} etichetei (în cel mai lat punct al ei, fără urechea pentru breloc: pictograma se calculează după ea) și fă clic pe {{ui:iconTag.ok}}. Eticheta stă în mijlocul plăcii, în aceleași straturi ca o etichetă nouă cu nume.
 - **Dintr-un corp de schiță:** un SVG importat sau o schiță desenată de tine are {{ui:nameTag.makeLayers}} în partea de sus a setărilor.

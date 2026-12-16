@@ -133,6 +133,8 @@ Verander je later de maat van een uitgehold lichaam, dan holt layerling het mete
 
 {{ui:editor.tool.lid}} maakt het deksel voor een vorm die bovenaan open is: een doos die je met open bovenkant hebt uitgehold, een pot, een bakje. Selecteer de vorm en klik op {{ui:editor.tool.lid}}. In het venster kies je de soort:
 
+![Een uitgeholde doos en het deksel, omgedraaid met de lip naar boven, klaar om te printen.](shot:lid)
+
 - {{ui:lid.type.plug}}: een plaat zo groot als de vorm met eronder een lip die in de opening grijpt.
 - {{ui:lid.type.cap}}: een plaat een wand breder dan de vorm met eronder een rand die om de buitenkant grijpt.
 - {{ui:lid.type.both}}: een plaat een wand breder dan de vorm met allebei: een lip in de opening en een rand om de buitenkant. De wand van de vorm zit daartussen in een groef, zoals bij een vershouddoos.
@@ -222,6 +224,8 @@ Kies {{ui:lid.type.slideOver}} voor een doos die buiten staat, zoals op de bagag
 ## Gietmallen en stansen
 
 {{ui:editor.tool.mold}} maakt van een lichaam een mal om het af te gieten, of een stempel met matrijs om het in dun materiaal te persen. Het lichaam is het origineel, de vorm die je wilt kopiëren. Selecteer het en klik op {{ui:editor.tool.mold}}. In het venster kies je wat er gemaakt wordt:
+
+![Een bol en de twee helften van zijn gietmal, met kegels in de hoeken.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: een stevige mal in twee helften, geprint en direct klaar om in te gieten: hars, gips, was, zeep, chocolade of beton. Centreerkegels lijnen de helften uit (één is kleiner, zodat de mal maar op één manier sluit), een trechter en een gietkanaal leiden het materiaal naar het hoogste punt van het origineel, en ontluchtingen laten de lucht ontsnappen waar die anders opgesloten zou zitten. Wrikgleuven op de naad helpen de helften uit elkaar te halen, en klemlippen met boutgaten houden ze desgewenst bij elkaar.
 - {{ui:mold.kind.box}}: een kader met bodemplaat om siliconen rond het geprinte origineel te gieten. Het origineel zit in een ondiepe uitsparing, het kader staat in een groef, zodat er niets uitloopt. Het venster vertelt hoeveel siliconen nodig zijn.

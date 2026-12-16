@@ -147,6 +147,8 @@ Pentru a privi drept spre planul de lucru, apasă [[P]] sau fă clic pe {{ui:cam
 
 Când un proiect conține mai mult decât poate printa o platformă, de exemplu o cutie cu capacul și inserțiile ei, el poate avea mai multe platforme de printare. Fă clic pe {{ui:editor.tool.buildPlates}} în grupul {{ui:editor.group.arrange}} sau alege {{ui:plates.moveTo}} în meniul unui clic dreapta pe un corp. O bară apare la baza vizualizării, cu câte un buton pentru fiecare platformă; numărul de pe el spune câte corpuri stau pe platformă.
 
+![Două platforme de printare una lângă alta, cu câte un corp pe fiecare.](shot:build-plates)
+
 - Fiecare platformă este la fel de mare ca planul de lucru, iar platformele stau una lângă alta, la dreapta primei, la 20 mm distanță. Un corp aparține platformei pe care stă mijlocul amprentei sale, așa că tragerea lui peste granița dintre platforme îl pune pe cealaltă platformă. Un proiect conține până la 12 platforme.
 - Un clic pe o platformă din bară o privește, iar formele noi, fișierele importate și piesele lipite aterizează atunci pe ea. {{ui:plates.showAll}} le privește pe toate. Un dublu clic pe o platformă sau {{ui:plates.rename}} îi dă un nume, cum ar fi „Capac”, care se scrie pe platformă.
 - {{ui:plates.selectBodies}}, butonul de după {{ui:plates.remove}}, selectează fiecare corp vizibil de pe platforma activă. Așa ajunge o platformă întreagă într-un alt proiect: selecteaz-o, apasă [[Ctrl]]+[[C]] pentru a o copia sau [[Ctrl]]+[[X]] pentru a o scoate, deschide celălalt proiect, fă clic pe platforma pe care trebuie să ajungă și apasă [[Ctrl]]+[[V]]. Piesele aterizează pe acea platformă așezate cum erau. [[Delete]] golește în schimb platforma.

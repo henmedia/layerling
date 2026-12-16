@@ -147,6 +147,8 @@ For å se rett mot arbeidsplanet trykker du på [[P]] eller klikker på {{ui:cam
 
 Når et design inneholder mer enn én plate kan skrive ut, for eksempel en boks med lokk og innsatser, kan det ha flere utskriftsplater. Klikk på {{ui:editor.tool.buildPlates}} i gruppen {{ui:editor.group.arrange}}, eller velg {{ui:plates.moveTo}} i menyen når du høyreklikker på et legeme. En linje dukker opp nederst i visningen med én knapp per plate; tallet på den viser hvor mange legemer som står på platen.
 
+![To utskriftsplater ved siden av hverandre, med ett legeme på hver.](shot:build-plates)
+
 - Hver plate er like stor som arbeidsplanet, og platene ligger side om side til høyre for den første, med 20 mm mellomrom. Et legeme tilhører platen der midten av grunnflaten står, så å dra det over til siden flytter det til den andre platen. Et design kan ha opptil 12 plater.
 - Et klikk på en plate i linjen ser på den, og nye former, importerte filer og innlimte deler lander da på den. {{ui:plates.showAll}} viser alle sammen. Et dobbeltklikk på en plate, eller {{ui:plates.rename}}, gir den et navn som «Lokk», som skrives på platen.
 - {{ui:plates.selectBodies}}, knappen etter {{ui:plates.remove}}, velger alle synlige legemer på den aktive platen. Slik flytter du en hel plate over til et annet design: velg den, trykk [[Ctrl]]+[[C]] for å kopiere eller [[Ctrl]]+[[X]] for å klippe ut, åpne det andre designet, klikk på platen de skal ligge på, og trykk [[Ctrl]]+[[V]]. Delene lander på den platen lagt ut slik de sto. [[Delete]] tømmer platen i stedet.

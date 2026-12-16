@@ -102,6 +102,8 @@ A verificação mede a malha de triângulos que o fatiador recebe. Um eixo redon
 
 Uma anotação registra o que a geometria não diz: "Este parafuso está 0,3 mm apertado demais", "ainda falta imprimir a tampa", "medida do Pedro". Coloque uma com {{ui:editor.tool.note}} ou a tecla [[N]].
 
+![Uma anotação presa a um corpo aparece como um pino numerado.](shot:notes)
+
 - Se você colocar a anotação **em um sólido**, ela anda com ele.
 - Se você a colocar **ao lado**, ela fica no plano de trabalho ({{ui:note.free}}).
 - {{ui:note.detach}} solta do sólido uma anotação presa a ele.

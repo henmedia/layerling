@@ -102,6 +102,8 @@ Pemeriksaan ini mengukur jejaring segi tiga yang diterima oleh penghiris. Gandar
 
 Nota merekodkan apa yang tidak dinyatakan oleh geometri: "Skru ini 0.3 mm terlalu ketat", "belum cetak penutup", "ukuran daripada Peter". Letakkan satu dengan {{ui:editor.tool.note}} atau kekunci [[N]].
 
+![Nota yang disematkan pada jasad dipaparkan sebagai pin bernombor.](shot:notes)
+
 - Jika anda meletakkan nota **pada sesuatu jasad**, ia bergerak bersamanya.
 - Jika anda meletakkannya **di sebelah**, ia kekal pada satah kerja ({{ui:note.free}}).
 - {{ui:note.detach}} melepaskan nota yang terlekat daripada jasad.

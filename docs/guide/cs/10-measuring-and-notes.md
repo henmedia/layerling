@@ -102,6 +102,8 @@ Kontrola měří trojúhelníkovou síť, kterou dostane i slicer. Kulatá osa a
 
 Poznámka zachytí informace, které geometrie nevyjadřuje: „Šroub je o 0,3 mm těsný“, „Ještě vytisknout víko“ nebo „Rozměr od Petra“. Vložíte ji pomocí {{ui:editor.tool.note}} nebo klávesy [[N]].
 
+![Poznámka připnutá k tělesu se zobrazí jako očíslovaný špendlík.](shot:notes)
+
 - Poznámka umístěná **na těleso** se pohybuje spolu s ním.
 - Poznámka **vedle tělesa** zůstává na pracovní rovině, {{ui:note.free}}.
 - {{ui:note.detach}} odpojí poznámku od tělesa.

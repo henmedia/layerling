@@ -213,6 +213,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 在實體上加凹槽、滾花、蜂巢或凸點，讓它更好握或更好看：在形狀設定中開啟 {{ui:inspector.surfaceTexture}}。上方 {{ui:editor.section.surface}} 群組裡的 {{ui:inspector.surfaceTexture}} 按鈕作用相同：它為選取的實體開啟或關閉這張卡片，卡片開啟時按鈕保持亮起。 與其他卡片不同，layerling 不會記住它：選取其他實體或不選取任何實體時，它會重新關閉。
 
+![帶有表面紋理的兩個圓柱：蜂巢與滾花。](shot:surface-texture)
+
 1. 選擇 {{ui:inspector.surfacePattern}}、它的 {{ui:inspector.surfaceSpacing}} 和 {{ui:inspector.surfaceDepth}}。{{ui:inspector.surfaceDirection}} 決定紋理是壓進實體還是凸出實體。對於 {{ui:surfaceTexture.bumps}}，{{ui:inspector.surfaceBumpShape}} 可在 {{ui:surfaceTexture.bumpDome}}、{{ui:surfaceTexture.bumpCone}}、{{ui:surfaceTexture.bumpSoft}} 和 {{ui:surfaceTexture.bumpFlat}} 之間選擇。在 {{ui:inspector.surfaceBumpGrid}} 下，它們可以 {{ui:surfaceTexture.bumpGridStaggered}}（每隔一列錯開半個間距），或排成 {{ui:surfaceTexture.bumpGridStraight}}。
 2. 在 {{ui:inspector.surfaceProjection}} 下，杯子、旋鈕或把手等圓形實體選 {{ui:surfaceTexture.cylinder}}。圖案繞 {{ui:inspector.surfaceAxis}} 一圈，間距會略作取整，使一圈正好是整數個凹槽或單元：圖案閉合，沒有接縫。{{ui:surfaceTexture.allRound}} 適合不是圓形的實體，{{ui:surfaceTexture.flatProjection}} 適合從上方看的蓋子或平板。保持 {{ui:surfaceTexture.auto}}，Layerling 會替你選擇：圓形實體以及像盒子這樣直立的稜角實體用 {{ui:surfaceTexture.cylinder}}（圖案沿外輪廓走，無接縫地繞過稜邊，凸起的圖案會順著稜邊彎過去），其他稜角實體用 {{ui:surfaceTexture.allRound}}。在球體或其他各個方向都圓的物體上，繞軸鋪設的圖案越往上越被擠壓，並在頂部匯成星形。對於 {{ui:surfaceTexture.honeycomb}}、{{ui:surfaceTexture.bumps}}、{{ui:surfaceTexture.cells}}、{{ui:surfaceTexture.hammered}} 和 {{ui:surfaceTexture.topographic}}，可以改用 {{ui:surfaceTexture.even}}，在球體和類似的穹頂狀物體上 {{ui:surfaceTexture.auto}} 也會自動選用它：圖案均勻分布在表面本身，頂部與中間一樣大。將 {{ui:inspector.surfaceTopFree}} 設為 0，圖案就能一直鋪到頂端。
 3. 點擊 {{ui:inspector.surfaceApply}}。大的實體需要幾秒鐘，期間可以繼續工作。
@@ -282,6 +284,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 {{ui:shape.vase}}是用於花瓶、花盆和燈罩的獨立形體。它的尺寸在{{ui:inspector.properties}}下，造型在{{ui:inspector.vaseForm}}卡片上，圖案在{{ui:inspector.vasePattern}}卡片上；所有設定隨時都能更改，儲存後也可以：
 
+![花瓶及其設定：先是直徑與高度，下方各自的卡片上是造型與圖樣。](shot:vase)
+
 - {{ui:prop.vaseProfile}}：瓶形、鼓肚、帶頸的碗、桶形、圓柱或漏斗。高度和最大直徑是該形狀自己的尺寸：拖曳控制點，或輸入 {{ui:prop.vaseDiameter}} 和 {{ui:prop.height}}。
 - {{ui:prop.vaseSection}}：圓、圓角多邊形或波浪（柔和、尖形、拱形或鰭形）。{{ui:prop.vaseTwist}} 讓截面沿高度旋轉，{{ui:prop.vaseSway}} 讓它來回擺動。
 - {{ui:prop.vaseVaseMode}}：開啟時，花瓶是供切片軟體花瓶模式（也叫螺旋化）使用的實心體：切片軟體以螺旋方式只列印一層壁，省去頂面和填充。{{ui:prop.vasePrintView}}按列印出來的樣子顯示它，即頂部開口的薄壁容器；關閉後顯示實心體。關閉{{ui:prop.vaseVaseMode}}時，花瓶有真正的瓶壁和瓶底，按一般方式列印。{{ui:prop.vaseBottom}}為 0 mm 時，空心花瓶沒有底：兩端開口的管子，可做喇叭口、吹嘴和管道。{{ui:prop.vaseRimEdge}}和{{ui:prop.vaseBaseEdge}}可將上緣和底部的外邊緣倒圓或倒角，各有自己的{{ui:lid.topEdgeSize}}。空心花瓶的上緣內外兩側都會成形，每側最多取壁厚的一半，這樣就是完全圓潤的瓶口；壁上的圖案和表面紋理保持不變。
@@ -333,6 +337,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 ## 相框
 
 {{ui:shape.pictureFrame}} 是用來裝照片或印刷畫的框，背面有裁口，用來放玻璃、圖片、卡紙和背板。它在資料庫的 {{ui:library.section.decorative}} 中。它背面朝下平躺，正面朝上，這樣列印不需要支撐。相框每次都由它的設定產生，所以一切隨時都能更改：
+
+![依列印方式背面朝下、正面朝上平放的相框。](shot:picture-frame)
 
 - {{ui:pictureFrame.format}}：常見尺寸，如 13 × 18 cm 或 A4，或者選 {{ui:pictureFrame.formatOwn}}，再填 {{ui:pictureFrame.artWidth}} 和 {{ui:pictureFrame.artHeight}}。{{ui:pictureFrame.overlap}} 是相框正面壓住圖片邊緣的寬度。
 - {{ui:pictureFrame.glass}}、{{ui:pictureFrame.artThickness}} 和 {{ui:pictureFrame.backerThickness}} 決定裁口有多深。開啟 {{ui:pictureFrame.mat}} 後，照片前面會放一張卡紙；{{ui:pictureFrame.matBorder}} 是卡紙在照片四周露出的寬度，相框也隨之變大同樣的尺寸。
@@ -419,6 +425,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 ## 管夾
 
 {{ui:shape.pipeClamp}}包住管子或圓桿，用螺絲與螺帽鎖緊，位於{{ui:library.section.connections}}中。它依列印方向平放，管軸垂直，螺絲水平。
+
+![單片式管夾，其中一個固定耳上帶有螺帽槽。](shot:pipe-clamp)
 
 - {{ui:pipeClamp.parts}}在{{ui:pipeClamp.onePiece}}與{{ui:pipeClamp.twoHalves}}（兩個相對的開口縫與兩顆螺絲）之間切換。{{ui:pipeClamp.strap}}會產生帶兩個平面牆面耳片、通孔和可選沉頭的半環（無螺帽槽，僅支援單管）。開啟{{ui:pipeClamp.singleEar}}可產生僅一側帶耳片的單孔管夾。開啟{{ui:pipeClamp.slots}}（僅限單根管子）後，會在孔內沿整個寬度切出窄槽，這樣把圓環套到大管子上時它會彎曲而不是受力；{{ui:pipeClamp.slotWidth}}、{{ui:pipeClamp.slotPitch}}和{{ui:pipeClamp.slotDepth}}可調整，外側壁始終至少保留 1.2 mm。 {{ui:pipeClamp.pClip}} 會生成幾乎完整環繞線纜或管子的薄帶，兩端在同一側疊放為圓角耳板並留出 {{ui:pipeClamp.gap}}，一顆牆面螺絲穿過兩片耳板固定到牆面（僅單管，無沉孔與螺母槽）。
 - {{ui:pipeClamp.spacer}}（僅用於{{ui:pipeClamp.strap}}）會新增一塊放在管夾與牆面之間的獨立墊板，使管子離開牆面，距離為{{ui:pipeClamp.spacerThickness}}。它的外形和螺絲孔與管夾相同，並排放在管夾旁邊，可直接列印。請選用相應加長的螺絲。

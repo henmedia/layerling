@@ -87,6 +87,8 @@ layerling 无法读取 WOFF2 文件（几乎总能找到 TTF 或 OTF 版本）�
 
 文字穿透板时，O、A、B 等字母会失去中间部分：它松散地留在字母里并掉出。{{ui:stencilBridges.title}} 用小连接桥把它固定在板上，就像镂空模板一样。
 
+![镂空模板：小连接桥固定住 B、O 和 A 的中间部分。](shot:stencil)
+
 1. 把文字切换为{{ui:inspector.hole}}，让它穿透板，然后选中两者，组合与否均可。
 2. 单击功能区 {{ui:editor.section.splitShape}} 组中的 {{ui:stencilBridges.title}}，或右键单击所选对象，或用 [[Ctrl]]+[[K]] 查找。连接桥会以橙色显示在将要放置的位置。
 3. 设置 {{ui:stencilBridges.width}} 和 {{ui:stencilBridges.count}}。{{ui:stencilBridges.height}} 从板的厚度开始；较矮的连接桥按 {{ui:stencilBridges.position}} 与板底齐平、位于中间或与板顶齐平。用于喷漆的模板，顶部的连接桥下方会给油漆留出空间。
@@ -142,6 +144,8 @@ layerling 无法读取 WOFF2 文件（几乎总能找到 TTF 或 OTF 版本）�
 ## 图标牌
 
 图标牌是同样的名牌，只是用 SVG 图标代替字母：一颗心、一朵云、俱乐部的标志。最上面是图标，下面是用第二种颜色、略宽一些的相同轮廓，最底层是不带孔的底板。
+
+![图标牌：顶部是一颗心，下方是第二种颜色的较宽外圈，以及带钥匙环孔的底板。](shot:icon-tag)
 
 - **新建图标牌：** 在形状库中选择 {{ui:shape.iconTag}}。会打开一个小窗口：点击 {{ui:iconTag.browse}}，选择 SVG、PNG 或 JPG 文件，检查图片，输入图标牌的 {{ui:iconTag.width}}（最宽处，不含钥匙环耳片），然后点击 {{ui:iconTag.ok}}。图标牌会立在平台中央，分层与新名牌相同。
 - **从草图实体生成：** 导入的 SVG 或你自己绘制的草图，其设置顶部有 {{ui:nameTag.makeLayers}}。

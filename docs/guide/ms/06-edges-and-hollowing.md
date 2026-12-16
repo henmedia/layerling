@@ -133,6 +133,8 @@ Jika anda mengubah saiz badan yang telah dikosongkan kemudian, layerling akan me
 
 {{ui:editor.tool.lid}} menghasilkan penutup untuk jasad yang terbuka di bahagian atas: kotak yang anda geronggangkan dengan bahagian atas terbuka, pasu, atau dulang. Pilih jasad tersebut dan klik {{ui:editor.tool.lid}}. Dalam tetingkap yang muncul, anda boleh memilih jenisnya:
 
+![Kotak yang dironggakkan dan penutupnya, diterbalikkan dengan bibir menghadap ke atas, sedia untuk dicetak.](shot:lid)
+
 - {{ui:lid.type.plug}}: plat sebesar jasad dengan bibir di bawahnya yang masuk ke dalam bukaan.
 - {{ui:lid.type.cap}}: plat yang lebih lebar satu ketebalan dinding daripada jasad dengan birai di bawahnya yang menyarung bahagian luar.
 - {{ui:lid.type.both}}: plat yang lebih lebar satu ketebalan dinding daripada jasad dengan kedua-duanya: bibir ke dalam bukaan dan birai di bahagian luar. Dinding jasad terletak di dalam alur di antara kedua-duanya, seperti pada bekas makanan.
@@ -222,6 +224,8 @@ Pilih {{ui:lid.type.slideOver}} untuk kotak yang diletakkan di luar, contohnya p
 ## Acuan dan dai
 
 {{ui:editor.tool.mold}} menukarkan jasad kepada acuan untuk menuangnya, atau kepada penekan dan dai untuk menekannya ke dalam kepingan. Jasad itu ialah induk, iaitu bentuk yang ingin anda salin. Pilihnya dan klik {{ui:editor.tool.mold}}. Di dalam tetingkap, anda memilih apa yang hendak dibuat:
+
+![Bola dan dua belah acuannya, dengan kunci kon di sudut-sudutnya.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: acuan tegar dalam dua belah, dicetak dan dituang terus: resin, plaster, lilin, sabun, coklat atau konkrit. Kekunci kon menyelaraskan kedua-dua belah (satu lebih kecil, jadi acuan hanya tertutup pada satu arah), corong dan saluran tuang mengalirkan bahan masuk pada titik tertinggi induk, dan bolong udara mengeluarkan udara di tempat ia boleh terperangkap. Slot cungkil pada sambungan membantu memisahkan kedua-dua belah, dan telinga pengapit dengan lubang bolt menahannya bersama jika anda mahu.
 - {{ui:mold.kind.box}}: bingkai dan plat tapak untuk menuang silikon di sekeliling induk yang dicetak. Induk diletakkan di dalam dudukan cetek, dan bingkai berdiri di dalam alur supaya tiada bahan meleleh keluar. Tetingkap menyatakan jumlah silikon yang diperlukan.

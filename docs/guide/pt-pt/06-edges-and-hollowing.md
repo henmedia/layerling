@@ -133,6 +133,8 @@ Se redimensionares um corpo esvaziado mais tarde, o layerling volta a esvaziá-l
 
 {{ui:editor.tool.lid}} cria a tampa para um corpo aberto no topo: uma caixa que tornaste oca com o topo aberto, um pote, um tabuleiro. Seleciona o corpo e clica em {{ui:editor.tool.lid}}. Na janela, escolhes o tipo:
 
+![Uma caixa oca e a sua tampa, virada com o bordo interior para cima, pronta para imprimir.](shot:lid)
+
 - {{ui:lid.type.plug}}: uma placa do mesmo tamanho do corpo com uma aba por baixo que entra na abertura.
 - {{ui:lid.type.cap}}: uma placa mais larga do que o corpo pela espessura de uma parede, com um rebordo por baixo que passa por fora.
 - {{ui:lid.type.both}}: uma placa mais larga do que o corpo pela espessura de uma parede, com ambos: uma aba para dentro da abertura e um rebordo por fora. A parede do corpo assenta numa ranhura entre ambos, como numa caixa de comida.
@@ -222,6 +224,8 @@ Escolha {{ui:lid.type.slideOver}} para uma caixa que fica ao ar livre, por exemp
 ## Moldes e matrizes
 
 {{ui:editor.tool.mold}} transforma um corpo num molde para o vazar, ou num punção e numa matriz para o prensar em folha. O corpo é o modelo mestre, a forma que queres copiar. Seleciona-o e clica em {{ui:editor.tool.mold}}. Na janela escolhes o que fazer:
+
+![Uma esfera e as duas metades do seu molde, com cones de alinhamento nos cantos.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: um molde rígido em duas metades, impresso e usado diretamente para vazar: resina, gesso, cera, sabão, chocolate ou betão. Guias cónicas alinham as metades (uma é mais pequena, para que o molde só feche num sentido), um funil e um canal de enchimento conduzem o material até ao ponto mais alto do modelo mestre, e os respiros deixam sair o ar onde ficaria preso. Ranhuras na linha de junção ajudam a separar as metades, e abas de aperto com furos para parafusos mantêm-nas juntas, se quiseres.
 - {{ui:mold.kind.box}}: uma moldura e uma placa de base para verter silicone à volta do modelo mestre impresso. O modelo mestre assenta num rebaixo pouco profundo e a moldura encaixa numa ranhura para que nada escorra. A janela indica quanto silicone é necessário.

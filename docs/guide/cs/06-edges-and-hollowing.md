@@ -133,6 +133,8 @@ Při pozdější změně velikosti se dutina ihned přepočítá. Zadaná tlouš
 
 {{ui:editor.tool.lid}} vytvoří víko pro těleso otevřené nahoře: krabičku vydlabanou s otevřenou horní stranou, nádobu, misku. Vyber těleso a klikni na {{ui:editor.tool.lid}}. V okně zvolíš druh:
 
+![Vydlabaná krabička a její víko, otočené límcem nahoru, připravené k tisku.](shot:lid)
+
 - {{ui:lid.type.plug}}: deska velká jako těleso a pod ní límec, který zapadne do otvoru.
 - {{ui:lid.type.cap}}: deska o stěnu širší než těleso a pod ní okraj, který obejme vnějšek.
 - {{ui:lid.type.both}}: deska o stěnu širší než těleso a pod ní obojí: límec do otvoru a okraj kolem vnějšku. Stěna tělesa sedí mezi nimi v drážce, jako u dózy na potraviny.
@@ -222,6 +224,8 @@ Zvolte {{ui:lid.type.slideOver}} pro krabičku, která stojí venku, třeba na n
 ## Formy a raznice
 
 {{ui:editor.tool.mold}} udělá z tělesa formu, do které ho odlijete, nebo razník s matricí, kterými ho vylisujete do tenkého materiálu. Těleso je vzor, tvar, který chcete zkopírovat. Vyberte ho a klikněte na {{ui:editor.tool.mold}}. V okně zvolíte, co má vzniknout:
+
+![Koule a dvě poloviny její formy s kuželovými zámky v rozích.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: pevná forma ze dvou polovin, vytištěná a připravená k přímému odlévání: pryskyřice, sádra, vosk, mýdlo, čokoláda nebo beton. Středicí kužely srovnají poloviny (jeden je menší, takže se forma zavře jen jedním způsobem), nálevka a vtok přivádějí materiál v nejvyšším bodě vzoru a odvzdušnění vypouštějí vzduch tam, kde by zůstal uvězněný. Páčicí drážky ve spáře pomáhají poloviny rozdělit a upínací oka s otvory pro šrouby je podle potřeby drží pohromadě.
 - {{ui:mold.kind.box}}: rámeček se základovou deskou k zalití vytištěného vzoru silikonem. Vzor sedí v mělkém lůžku a rámeček stojí v drážce, aby nic nevyteklo. Okno ukáže, kolik silikonu je potřeba.

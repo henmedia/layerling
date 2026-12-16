@@ -147,6 +147,8 @@ Para olhar de frente para o plano de trabalho, prime [[P]] ou clica em {{ui:came
 
 Quando um projeto contém mais peças do que cabem numa única base de impressão — por exemplo, uma caixa com tampa e insertos — podes usar várias bases. Clica em {{ui:editor.tool.buildPlates}}, no grupo {{ui:editor.group.arrange}}, ou escolhe {{ui:plates.moveTo}} no menu aberto com o botão direito sobre um sólido. Aparece uma barra na parte inferior da vista, com um botão por base; o número indica quantos sólidos estão em cada uma.
 
+![Duas bases de impressão lado a lado, com um sólido em cada uma.](shot:build-plates)
+
 - Todas as bases têm as dimensões do plano de trabalho e ficam lado a lado, à direita da primeira, separadas por 20 mm. Um sólido pertence à base sobre a qual se encontra o centro da sua projeção horizontal; arrastá-lo para outra base muda-o para essa base. Um projeto pode ter até 12 bases.
 - Clicar numa base na barra enquadra-a na vista; as novas formas, os ficheiros importados e as peças coladas passam a ser colocados nessa base. {{ui:plates.showAll}} enquadra todas as bases. Um duplo clique numa base, ou {{ui:plates.rename}}, permite dar-lhe um nome, como «Tampa», que aparece escrito na base.
 - {{ui:plates.selectBodies}}, o botão depois de {{ui:plates.remove}}, seleciona todos os corpos visíveis na placa ativa. É assim que uma placa inteira passa para outro design: seleciona-a, prime [[Ctrl]]+[[C]] para a copiar ou [[Ctrl]]+[[X]] para a retirar, abre o outro design, clica na placa onde deve ficar e prime [[Ctrl]]+[[V]]. As peças ficam nessa placa dispostas como estavam. [[Delete]] esvazia a placa em vez disso.

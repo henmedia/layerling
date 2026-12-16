@@ -147,6 +147,8 @@ Om recht op het werkvlak te kijken, druk je op [[P]] of klik je in de weergaveba
 
 Als een ontwerp meer bevat dan één plaat kan printen, bijvoorbeeld een doos met deksel en inzetstukken, kan het meerdere bouwplaten krijgen. Klik op {{ui:editor.tool.buildPlates}} in de groep {{ui:editor.group.arrange}}, of kies {{ui:plates.moveTo}} in het menu van een rechtsklik op een lichaam. Onderaan de weergave verschijnt een balk met één knop per plaat; het getal erop zegt hoeveel lichamen op de plaat staan.
 
+![Twee bouwplaten naast elkaar, met op elk één lichaam.](shot:build-plates)
+
 - Elke plaat is zo groot als het werkvlak, en de platen liggen naast elkaar rechts van de eerste, 20 mm uit elkaar. Een lichaam hoort bij de plaat waarop het midden van zijn voetafdruk staat; sleep je het naar de overkant, dan staat het op de andere plaat. Een ontwerp heeft tot 12 platen.
 - Een klik op een plaat in de balk toont die, en nieuwe vormen, geïmporteerde bestanden en geplakte delen komen er dan op. {{ui:plates.showAll}} toont ze allemaal. Een dubbelklik op een plaat, of {{ui:plates.rename}}, geeft haar een naam zoals "Deksel", die op de plaat staat.
 - {{ui:plates.selectBodies}}, de knop achter {{ui:plates.remove}}, selecteert elk zichtbaar lichaam op de actieve plaat. Zo gaat een hele plaat naar een ander ontwerp: selecteer hem, druk op [[Ctrl]]+[[C]] om te kopiëren of [[Ctrl]]+[[X]] om hem eruit te halen, open het andere ontwerp, klik op de plaat waar hij op moet en druk op [[Ctrl]]+[[V]]. De onderdelen komen op die plaat terecht, geordend zoals ze waren. [[Delete]] maakt de plaat in plaats daarvan leeg.

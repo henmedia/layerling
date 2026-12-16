@@ -87,6 +87,8 @@ Aby umieścić napis na bocznej ścianie, najpierw połóż na niej płaszczyzn�
 
 Po przecięciu płyty litery takie jak O, A i B tracą środek: leży luźno w literze i wypada. {{ui:stencilBridges.title}} utrzymuje go przy płycie małymi mostkami, jak w szablonie.
 
+![Szablon: małe mostki utrzymują środki liter B, O i A.](shot:stencil)
+
 1. Przełącz tekst na {{ui:inspector.hole}}, niech przechodzi przez płytę, i zaznacz oba obiekty, zgrupowane lub nie.
 2. Kliknij {{ui:stencilBridges.title}} w grupie {{ui:editor.section.splitShape}} na wstążce, kliknij prawym przyciskiem zaznaczenie albo znajdź to przez [[Ctrl]]+[[K]]. Mostki pojawiają się na pomarańczowo tam, gdzie będą.
 3. Ustaw {{ui:stencilBridges.width}} i {{ui:stencilBridges.count}}. {{ui:stencilBridges.height}} zaczyna się od grubości płyty; niższe mostki leżą równo z dołem, pośrodku albo równo z górą płyty, zgodnie z {{ui:stencilBridges.position}}. W szablonie do malowania sprayem mostki u góry zostawiają pod sobą miejsce na farbę.
@@ -142,6 +144,8 @@ Wpisz imiona w {{ui:textLayers.names}}, jedno w wierszu, do stu. Przycisk poniż
 ## Plakietki z ikoną
 
 Plakietka z ikoną to ta sama plakietka, ale z ikoną SVG zamiast liter: serce, chmurka, logo klubu. Ikona na górze, pod nią ten sam kontur trochę szerszy w drugim kolorze, na dole płytka bez otworów.
+
+![Plakietka z ikoną: serce na górze, szersze obramowanie w drugim kolorze i płytka z otworem na kółko do kluczy.](shot:icon-tag)
 
 - **Nowa plakietka z ikoną:** wybierz {{ui:shape.iconTag}} w bibliotece kształtów. Otworzy się małe okno: kliknij {{ui:iconTag.browse}}, wybierz plik SVG, PNG albo JPG, sprawdź obraz, wpisz {{ui:iconTag.width}} plakietki (w najszerszym miejscu, bez uszka) i kliknij {{ui:iconTag.ok}}. Plakietka stanie na środku płyty, w tych samych warstwach co nowa plakietka z imieniem.
 - **Z bryły ze szkicu:** zaimportowany SVG albo narysowany szkic ma {{ui:nameTag.makeLayers}} na górze swoich ustawień.

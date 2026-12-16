@@ -102,6 +102,8 @@ Az ellenőrzés azt a háromszöghálót méri, amelyet a szeletelő is megkap. 
 
 Egy jegyzet azt rögzíti, amit a geometria nem mond el: „Ez a csavar 0,3 mm-rel túl szoros”, „a fedelet még ki kell nyomtatni”, „méret Pétertől”. A {{ui:editor.tool.note}} gombbal vagy az [[N]] billentyűvel helyezel el egyet.
 
+![Egy testre tűzött jegyzet számozott tűként jelenik meg.](shot:notes)
+
 - Ha a jegyzetet **egy testre** teszed, vele együtt utazik.
 - Ha **mellé** teszed, a munkasíkon marad ({{ui:note.free}}).
 - A {{ui:note.detach}} leválasztja a testről a hozzá csatolt jegyzetet.

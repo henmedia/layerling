@@ -52,6 +52,8 @@ Hvor stejlt din printer klarer sættes i indstillingerne under {{ui:workspace.ap
 
 En del, der printes skråt på en kant, for eksempel ved 45°, behøver ofte ingen støtter: dens flader er stejle nok. Men den står på en smal kant og kan vælte. {{ui:supportRib.title}} holder den: under dens nederste flade står en tynd ribbe med lidt afstand på en oval fod, og bittesmå broer holder delen fast. Vend først delen om på kanten, og lad den stå på pladen.
 
+![En plade, der printes stående ved 45°, holdt af en støtteribbe under dens nederste flade.](shot:support-rib)
+
 1. Vælg delen og klik {{ui:supportRib.title}} i gruppen {{ui:editor.section.splitShape}} i båndet, højreklik på delen, eller find den med [[Ctrl]]+[[K]].
 2. Klik den nederste flade, hvor ribben skal stå. Fladen skal vende nedad, hælde mellem 15° og 75° og nå ned til pladen; ribben står fra dit klik lige ned ad fladen. Er delens nederste kant afrundet eller affaset, må fladen ende op til 3 mm over pladen: klik den plane flade over afrundingen.
 3. Indstil {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} og {{ui:supportRib.firstLayer}} som i din slicer. Ribben er to dysebaner tyk, afstanden til delen en halv bane; hver bro er én bane bred og præcis ét lag høj og ligger på et lag i printet, så sliceren printer den som én tynd bane, der knækker rent af. {{ui:supportRib.height}} er, hvor højt ribben når op ad fladen (først halvvejs), {{ui:supportRib.bridgeSpacing}}, hvor langt broerne ligger fra hinanden, i hele lag.
@@ -107,6 +109,8 @@ Papiret viser ikke, hvordan din 3D-printer afviger: plasten krymper lidt, og hul
 ### Printanalyse og lagvisning
 
 {{ui:editor.tool.layerCheck}}, ved siden af {{ui:editor.tool.printCheck}}, går et skridt videre: den skærer de valgte objekter (eller alle synlige) i de lag, din printer lægger, og sammenligner hvert lag med laget nedenunder, alt sammen på én gang. Du behøver ikke bladre gennem lagene for at finde en fejl: vinduet lister sine **fund**, fejlene (røde) først og så bemærkningerne (gule), fra bunden og op. Hver linje siger hvor og hvor slemt, for eksempel "Lag 83–97 (16,6–19,4 mm): Overhæng 62°, 1,4 cm²", og hvad der hjælper. Lag efter hinanden med samme problem på samme sted bliver til ét fund.
+
+![Printanalysen af en kugle.](shot:layer-view)
 
 Før den ser på lagene tjekker den det hele: en del, der rækker ned i printpladen ({{ui:finding.kind.inBed}}; lag under arbejdsplanet tælles ikke med), en del, der svæver over arbejdsplanet, et mesh, der ikke er lukket, en del, der er større end printeren i indstillingerne. Så, lag for lag: {{ui:finding.kind.unsupported}} (et sted, der begynder med intet under sig, som armene på et T), {{ui:finding.kind.overhang}} (en bemærkning fra 45°, en fejl fra 60° fra lodret), {{ui:finding.kind.bridge}} (en bemærkning fra en spændvidde på 10 mm), {{ui:finding.kind.thinWall}} (under to linjer fra dysen), {{ui:finding.kind.smallIsland}} (et løst stykke under 2 mm², der fortsætter i 2 mm eller mere) og {{ui:finding.kind.adhesion}}. Vælg {{ui:layerCheck.layerHeight}} og {{ui:layerCheck.nozzle}} øverst; grænserne står under {{ui:layerCheck.advanced}}. Steder under 0,05 mm², som en spids eller det sidste lag, vurderes ikke. Tjekket kører i baggrunden med en bjælke; {{ui:layerCheck.stop}} stopper det med det samme.
 

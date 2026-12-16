@@ -87,6 +87,8 @@ For skrift på en sideflate legger du først arbeidsplanet på den flaten, se [V
 
 Skjærer du gjennom en plate, mister bokstaver som O, A og B midten sin: den ligger løst inni bokstaven og faller ut. Verktøyet {{ui:stencilBridges.title}} holder den fast til platen med små broer, som på en sjablong.
 
+![En sjablong: små broer holder midten av B, O og A på plass.](shot:stencil)
+
 1. Bytt teksten til {{ui:inspector.hole}}, la den gå tvers gjennom platen og merk begge, gruppert eller ikke.
 2. Klikk på {{ui:stencilBridges.title}} i gruppen {{ui:editor.section.splitShape}} i verktøybåndet, høyreklikk på utvalget, eller finn verktøyet med [[Ctrl]]+[[K]]. Broene vises i oransje der de kommer til å ligge.
 3. Still inn {{ui:stencilBridges.width}} og {{ui:stencilBridges.count}}. Innstillingen {{ui:stencilBridges.height}} starter på platens tykkelse; lavere broer sitter i flukt med bunnen, i midten eller i flukt med toppen av platen, slik {{ui:stencilBridges.position}} angir. På en spraysjablong gir broer øverst plass under seg for malingen.
@@ -142,6 +144,8 @@ Skriv inn navnene i feltet {{ui:textLayers.names}}, ett per linje, opptil hundre
 ## Ikonskilt
 
 Et ikonskilt er det samme skiltet, bare med et SVG-ikon i stedet for bokstaver: et hjerte, en sky eller en klubblogo. Ikonet øverst, under det samme omriss litt bredere i en annen farge, og nederst en plate uten hull.
+
+![Et ikonskilt: et hjerte øverst, en bredere kant i en annen farge og platen med hull til nøkkelring.](shot:icon-tag)
 
 - **Et nytt ikonskilt:** velg {{ui:shape.iconTag}} i formbiblioteket. Et lite vindu åpnes: klikk på {{ui:iconTag.browse}}, velg en SVG-, PNG- eller JPG-fil, kontroller bildet, skriv inn {{ui:iconTag.width}} for skiltet (på det bredeste punktet, uten nøkkelringøret: ikonet beregnes ut fra den) og klikk på {{ui:iconTag.ok}}. Skiltet står midt på utskriftsplaten, i de samme lagene som et nytt navneskilt.
 - **Fra et skisselegeme:** en importert SVG, eller en skisse du har tegnet, har knappen {{ui:nameTag.makeLayers}} øverst i innstillingene.

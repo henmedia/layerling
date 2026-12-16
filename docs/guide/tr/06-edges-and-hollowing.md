@@ -133,6 +133,8 @@ Açık bırakılan her yüzey için gövdenin o taraftaki en dış kenarında d�
 
 {{ui:editor.tool.lid}}, üstü açık bir gövde için kapak oluşturur: üstünü açık bırakarak içini boşalttığınız bir kutu, bir saksı ya da bir tepsi için. Gövdeyi seçin ve {{ui:editor.tool.lid}} öğesine tıklayın. Açılan pencerede türü seçin:
 
+![İçi boşaltılmış bir kutu ve baskıya hazır biçimde iç kenarı yukarı bakacak şekilde ters çevrilmiş kapağı.](shot:lid)
+
 - {{ui:lid.type.plug}}: gövdeyle aynı boyutta bir plaka ve altında açıklığın içine giren bir dudak.
 - {{ui:lid.type.cap}}: gövdeden bir duvar kalınlığı kadar daha geniş bir plaka ve altında dış kenarın üzerine oturan bir etek.
 - {{ui:lid.type.both}}: gövdeden bir duvar kalınlığı kadar daha geniş bir plaka ve altında her ikisi birden: açıklığın içine giren bir dudak ve dış kenarın üzerine oturan bir etek. Gövdenin duvarı, tıpkı bir saklama kabında olduğu gibi ikisinin arasındaki kanala oturur.
@@ -222,6 +224,8 @@ Dışarıda duran bir kutu için, örneğin bisiklet bagajındaki bir kutu için
 ## Kalıplar ve pres kalıpları
 
 {{ui:editor.tool.mold}}, bir gövdeyi döküm yapmak için kalıba ya da levha malzemeye basmak için zımba ve dişi kalıba dönüştürür. Gövde, kopyalamak istediğiniz şekil olan modeldir. Gövdeyi seçin ve {{ui:editor.tool.mold}} aracına tıklayın. Açılan pencerede ne oluşturacağınızı seçersiniz:
+
+![Bir küre ve köşelerinde konik kılavuzlar bulunan kalıbının iki yarısı.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: doğrudan basılıp içine döküm yapılan iki yarımlı sert kalıp: reçine, alçı, mum, sabun, çikolata veya beton için. Konik hizalama pimleri yarımları hizalar (biri daha küçüktür, böylece kalıp yalnızca tek yönde kapanır), bir huni ve yolluk malzemeyi modelin en yüksek noktasından içeri taşır ve hava kanalları havanın sıkışabileceği yerlerden dışarı çıkmasını sağlar. Birleşim yerindeki ayırma yuvaları yarımları ayırmaya yardımcı olur ve dilerseniz cıvata delikli sıkıştırma kulakları yarımları bir arada tutar.
 - {{ui:mold.kind.box}}: basılmış modelin çevresine silikon dökmek için bir çerçeve ve taban plakası. Model sığ bir yuvaya oturur, çerçeve ise hiçbir şeyin sızmaması için bir oluğun içine yerleşir. Pencere ne kadar silikon gerektiğini gösterir.

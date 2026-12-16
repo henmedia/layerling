@@ -87,6 +87,8 @@ Voor belettering op een zijvlak zet je eerst het werkvlak op dat vlak, zie [Weer
 
 Door een plaat gesneden verliezen letters als O, A en B hun midden: het ligt los in de letter en valt eruit. {{ui:stencilBridges.title}} houdt het met kleine bruggen aan de plaat vast, zoals bij een stencil.
 
+![Een stencil: kleine bruggen houden het midden van B, O en A vast.](shot:stencil)
+
 1. Zet de tekst op {{ui:inspector.hole}}, laat hem door de plaat gaan en selecteer beide, gegroepeerd of niet.
 2. Klik op {{ui:stencilBridges.title}} in de groep {{ui:editor.section.splitShape}} van het lint, klik met rechts op de selectie of zoek het met [[Ctrl]]+[[K]]. De bruggen verschijnen in oranje waar ze komen.
 3. Stel {{ui:stencilBridges.width}} en {{ui:stencilBridges.count}} in. {{ui:stencilBridges.height}} begint bij de dikte van de plaat; lagere bruggen zitten gelijk met de onderkant, in het midden of gelijk met de bovenkant, zoals {{ui:stencilBridges.position}} zegt. Bij een spuitstencil laten bruggen bovenaan ruimte eronder voor de verf.
@@ -142,6 +144,8 @@ Typ de namen in de {{ui:textLayers.names}}, één per regel, tot honderd. De kno
 ## Icoonbordjes
 
 Een icoonbordje is hetzelfde bordje met een SVG-icoon in plaats van letters: een hartje, een wolk, het logo van een club. Het icoon bovenop, daaronder dezelfde contour iets breder in een tweede kleur, onderaan een plaat zonder gaten.
+
+![Een icoonbordje: bovenop een hartje, een bredere rand in een tweede kleur en de plaat met een gat voor een sleutelring.](shot:icon-tag)
 
 - **Een nieuw icoonbordje:** kies {{ui:shape.iconTag}} in de vormenbibliotheek. Er opent een klein venster: klik op {{ui:iconTag.browse}}, kies een SVG-, PNG- of JPG-bestand, controleer de afbeelding, typ de {{ui:iconTag.width}} van het bordje (op het breedste punt, zonder lip: het icoon wordt daaruit berekend) en klik op {{ui:iconTag.ok}}. Het bordje staat midden op de plaat, in dezelfde lagen als een nieuw naambordje.
 - **Vanuit een schetslichaam:** een geïmporteerde SVG, of een schets die je zelf hebt getekend, heeft {{ui:nameTag.makeLayers}} bovenaan zijn instellingen.

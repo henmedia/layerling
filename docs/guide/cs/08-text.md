@@ -87,6 +87,8 @@ Pro nápis na boční stěně nejprve položte pracovní rovinu na tuto plochu, 
 
 Když se text prořízne deskou, písmena jako O, A a B ztratí střed: leží volně v písmenu a vypadne. {{ui:stencilBridges.title}} ho přidrží k desce malými můstky, jako u šablony.
 
+![Šablona: malé můstky drží středy písmen B, O a A.](shot:stencil)
+
 1. Přepněte text na {{ui:inspector.hole}}, nechte ho projít deskou a vyberte obojí, seskupené nebo ne.
 2. Klikněte na {{ui:stencilBridges.title}} ve skupině {{ui:editor.section.splitShape}} na pásu, klikněte pravým tlačítkem na výběr nebo to najděte přes [[Ctrl]]+[[K]]. Můstky se oranžově ukážou tam, kam přijdou.
 3. Nastavte {{ui:stencilBridges.width}} a {{ui:stencilBridges.count}}. {{ui:stencilBridges.height}} začíná na tloušťce desky; nižší můstky leží zarovnané se spodkem, uprostřed nebo zarovnané s vrchem desky, podle {{ui:stencilBridges.position}}. U šablony na sprej nechají můstky nahoře pod sebou místo pro barvu.
@@ -142,6 +144,8 @@ Do {{ui:textLayers.names}} zadejte nejvýše sto jmen, každé na samostatný ř
 ## Štítky se symbolem
 
 Štítek používá místo textu SVG symbol, například srdce, mrak nebo logo kroužku. Nahoře je symbol, pod ním širší obrys druhé barvy a dole souvislá podložka.
+
+![Štítek se symbolem: nahoře srdce, širší okraj v druhé barvě a podložka s otvorem pro kroužek na klíče.](shot:icon-tag)
 
 - **Nový štítek:** vyberte {{ui:shape.iconTag}}. V okně zvolte {{ui:iconTag.browse}}, soubor SVG, PNG nebo JPG, zkontrolujte obrázek, nastavte {{ui:iconTag.width}} (v nejširším místě, bez ouška pro kroužek: ikona se z ní dopočítá) a potvrďte {{ui:iconTag.ok}}. Štítek vznikne uprostřed podložky se stejnými vrstvami jako nová jmenovka.
 - **Z tělesa náčrtu:** importované SVG i vlastní náčrt nabízí nahoře {{ui:nameTag.makeLayers}}.

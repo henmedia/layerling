@@ -147,6 +147,8 @@ Para mirar el plano de trabajo de frente, pulsa [[P]] o haz clic en {{ui:camera.
 
 Cuando un diseño contiene más de lo que cabe en una placa, por ejemplo una caja con su tapa y sus insertos, puede tener varias placas de impresión. Haz clic en {{ui:editor.tool.buildPlates}} en el grupo {{ui:editor.group.arrange}}, o elige {{ui:plates.moveTo}} en el menú del clic derecho sobre un cuerpo. Al pie de la vista aparece una barra con un botón por placa; el número indica cuántos cuerpos hay en ella.
 
+![Dos placas de impresión una al lado de la otra, con un cuerpo en cada una.](shot:build-plates)
+
 - Cada placa es tan grande como el plano de trabajo, y las placas están una junto a otra a la derecha de la primera, a 20 mm. Un cuerpo pertenece a la placa en la que está el centro de su base, así que al arrastrarlo al otro lado pasa a la otra placa. Un diseño tiene hasta 12 placas.
 - Un clic en una placa de la barra la muestra, y las formas nuevas, los archivos importados y las piezas pegadas aparecen entonces en ella. {{ui:plates.showAll}} las muestra todas. Un doble clic en una placa, o {{ui:plates.rename}}, le da un nombre como «Tapa», que aparece escrito en la placa.
 - {{ui:plates.selectBodies}}, el botón después de {{ui:plates.remove}}, selecciona todos los cuerpos visibles de la placa activa. Así pasa una placa entera a otro diseño: selecciónala, pulsa [[Ctrl]]+[[C]] para copiarla o [[Ctrl]]+[[X]] para sacarla, abre el otro diseño, haz clic en la placa donde debe ir y pulsa [[Ctrl]]+[[V]]. Las piezas quedan en esa placa colocadas como estaban. [[Supr]] vacía la placa en su lugar.

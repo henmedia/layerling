@@ -213,6 +213,8 @@ Výsledek je síť jako importovaný model. Vlastní nastavení tvaru jsou tím 
 
 Drážky, vroubkování, plástev nebo výstupky na tělese, pro lepší úchop nebo pro vzhled: v nastavení tvaru rozbalte {{ui:inspector.surfaceTexture}}. Totéž umí tlačítko {{ui:inspector.surfaceTexture}} nahoře ve skupině {{ui:editor.section.surface}}: kartu pro vybrané těleso rozbalí i sbalí a svítí, dokud je otevřená. Na rozdíl od ostatních karet si ji layerling nepamatuje: když vyberete jiné těleso nebo žádné, znovu se sbalí.
 
+![Dva válce s povrchovou texturou: plástev a vroubkování.](shot:surface-texture)
+
 1. Zvolte {{ui:inspector.surfacePattern}}, jeho {{ui:inspector.surfaceSpacing}} a {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} určuje, zda vzor jde do tělesa, nebo z něj vystupuje. U vzoru {{ui:surfaceTexture.bumps}} zvolíte v položce {{ui:inspector.surfaceBumpShape}} mezi {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} a {{ui:surfaceTexture.bumpFlat}}. V poli {{ui:inspector.surfaceBumpGrid}} jsou {{ui:surfaceTexture.bumpGridStaggered}}, každá druhá řada o polovinu rozestupu dál, nebo {{ui:surfaceTexture.bumpGridStraight}}.
 2. V položce {{ui:inspector.surfaceProjection}} zvolte {{ui:surfaceTexture.cylinder}} pro kulatá tělesa, jako je hrnek, knoflík nebo rukojeť. Vzor obíhá kolem zvolené {{ui:inspector.surfaceAxis}} a rozteč se mírně zaokrouhlí, aby se po obvodu vešel celý počet drážek nebo buněk: vzor se uzavře bez švu. {{ui:surfaceTexture.allRound}} se hodí pro tělesa, která nejsou kulatá, {{ui:surfaceTexture.flatProjection}} pro víčko nebo desku při pohledu shora. Když ponecháte {{ui:surfaceTexture.auto}}, Layerling zvolí sám: {{ui:surfaceTexture.cylinder}} u kulatých těles a u stojících hranatých, jako je krabice – vzor pak sleduje obrys a bez švu obíhá hrany, vystouplý vzor se kolem nich zaoblí –, {{ui:surfaceTexture.allRound}} u ostatních hranatých. Na kouli nebo jiném tělese oblém ze všech stran se vzor vedený kolem osy směrem nahoru stlačuje a sbíhá se tam do hvězdy. Pro {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} a {{ui:surfaceTexture.topographic}} je proto k dispozici {{ui:surfaceTexture.even}}, které {{ui:surfaceTexture.auto}} na kouli a podobných klenutých tělesech zvolí samo: vzor se rovnoměrně rozloží po samotném povrchu, nahoře stejně velký jako uprostřed. S {{ui:inspector.surfaceTopFree}} na 0 dosáhne až úplně nahoru.
 3. Klikněte na {{ui:inspector.surfaceApply}}. Velké těleso potřebuje několik sekund; mezitím můžete pracovat dál.
@@ -282,6 +284,8 @@ Skupina vyříznutá do jednoho tělesa, třeba kvádr s otvory, se maluje jako 
 
 {{ui:shape.vase}} je samostatné těleso pro vázy, květináče a stínidla. Její rozměry jsou pod {{ui:inspector.properties}}, tvar na kartě {{ui:inspector.vaseForm}} a vzor na kartě {{ui:inspector.vasePattern}}; vše lze kdykoli změnit, i po uložení:
 
+![Váza se svým nastavením: nejprve průměr a výška, pod nimi tvar a vzor na vlastních kartách.](shot:vase)
+
 - {{ui:prop.vaseProfile}}: láhev, baňatá, mísa s hrdlem, sud, válec nebo trychtýř. Výška a největší průměr jsou rozměry samotného tvaru: táhněte za úchyty nebo zadejte {{ui:prop.vaseDiameter}} a {{ui:prop.height}}.
 - {{ui:prop.vaseSection}}: kruh, mnohoúhelník se zaoblenými rohy nebo vlna (měkká, špičatá, oblouky nebo lamely). {{ui:prop.vaseTwist}} ho po výšce stáčí, {{ui:prop.vaseSway}} ho nechá kývat sem a tam.
 - {{ui:prop.vaseVaseMode}}: zapnutý znamená, že váza je plné těleso pro vázový režim sliceru (také spiralizace): slicer tiskne jednu stěnu ve spirále a vynechá horní plochu i výplň. {{ui:prop.vasePrintView}} ji ukazuje tak, jak se vytiskne, jako tenkou nádobu otevřenou nahoře; vypnutý ukazuje plné těleso. S vypnutým {{ui:prop.vaseVaseMode}} dostane váza skutečnou stěnu a dno pro běžný tisk. S {{ui:prop.vaseBottom}} na 0 mm nemá dutá váza dno: trubka otevřená na obou koncích, pro ozvučnice, náustky a trubky. {{ui:prop.vaseRimEdge}} a {{ui:prop.vaseBaseEdge}} zaoblí nebo zkosí horní okraj a vnější hranu dna, každá má vlastní {{ui:lid.topEdgeSize}}. U duté vázy se okraj tvaruje zvenku i zevnitř, z každé strany nejvýše o polovinu stěny, což dá zcela kulatý okraj; vzor na stěně a textura povrchu zůstávají, jak jsou.
@@ -333,6 +337,8 @@ Deska se vzorem je síť jako importovaný model: dá se seskupit, řezat a expo
 ## Rámeček na obrázky
 
 {{ui:shape.pictureFrame}} je rámeček pro fotografii nebo tisk, se zadní polodrážkou pro sklo, obrázek, paspartu a zadní desku. Najdete ho v knihovně pod {{ui:library.section.decorative}}. Leží na zádech, přední stranou nahoru, protože tak se tiskne bez podpěr. Rámeček se pokaždé staví ze svého nastavení, takže vše lze kdykoli změnit:
+
+![Rámeček ležící na zádech přední stranou nahoru, přesně tak, jak se tiskne.](shot:picture-frame)
 
 - {{ui:pictureFrame.format}}: běžná velikost jako 13 × 18 cm nebo A4, nebo {{ui:pictureFrame.formatOwn}} s hodnotami {{ui:pictureFrame.artWidth}} a {{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} udává, jak daleko rámeček vpředu zasahuje přes okraj obrázku.
 - {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}} a {{ui:pictureFrame.backerThickness}} určují, jak hluboká je polodrážka. S volbou {{ui:pictureFrame.mat}} leží před fotografií pasparta; {{ui:pictureFrame.matBorder}} je šířka, ve které je vidět kolem fotografie, a o tolik se rámeček zvětší.
@@ -419,6 +425,8 @@ Příklad (měřítko N): 12 × 8 mm s rámem 0,8 mm, zábradlí na všech čty�
 ## Trubková objímka
 
 {{ui:shape.pipeClamp}} obepíná trubku nebo tyč a stahuje se šroubem a maticí. Najdeš ji v {{ui:library.section.connections}}. Leží naplocho tak, jak se tiskne: osa trubky vede svisle a šroub vodorovně.
+
+![Trubková objímka v jednom kuse, s kapsou pro matici v jednom z oušek.](shot:pipe-clamp)
 
 - {{ui:pipeClamp.parts}} přepíná mezi {{ui:pipeClamp.onePiece}} a {{ui:pipeClamp.twoHalves}} (dvě protilehlé mezery a dva šrouby). {{ui:pipeClamp.strap}} vytvoří půlkruh se dvěma plochými úchyty na zeď, průchozími otvory a volitelným zahloubením hlavy (bez kapsy na matici, jen pro jednu trubku). Zapnutím {{ui:pipeClamp.singleEar}} vznikne jednootvorová objímka s úchytem jen na jedné straně. Volba {{ui:pipeClamp.slots}} (jen pro jednu trubku) vyřízne do otvoru úzké drážky po celé šířce, takže se prstenec při nasazování na velkou trubku ohne, místo aby se namáhal; {{ui:pipeClamp.slotWidth}}, {{ui:pipeClamp.slotPitch}} a {{ui:pipeClamp.slotDepth}} je nastavují a vnější stěna si vždy zachová alespoň 1,2 mm. {{ui:pipeClamp.pClip}} vytvoří tenký pásek téměř kolem dokola kabelu nebo trubky se dvěma zaoblenými jazýčky nad sebou a mezerou {{ui:pipeClamp.gap}} mezi nimi; skrz oba prochází jeden vrut do zdi (jen jedna trubka, bez zahloubení a kapsy pro matici).
 - {{ui:pipeClamp.spacer}} (jen u volby {{ui:pipeClamp.strap}}) přidá samostatnou desku, která přijde mezi objímku a zeď, takže trubka je od zdi odsazená o hodnotu {{ui:pipeClamp.spacerThickness}}. Má stejný obrys a stejné otvory pro šrouby jako objímka a leží vedle ní připravená k tisku. Zvolte o to delší šrouby.

@@ -87,6 +87,8 @@ layerling 無法讀取 WOFF2 檔案（幾乎總是有 TTF 或 OTF 版本）、�
 
 文字穿透板時，O、A、B 等字母會失去中間部分：它鬆散地留在字母裡並掉出。{{ui:stencilBridges.title}} 用小連接橋把它固定在板上，就像鏤空模板一樣。
 
+![鏤空模板：小連接橋固定住 B、O 與 A 的中間部分。](shot:stencil)
+
 1. 把文字切換為{{ui:inspector.hole}}，讓它穿透板，然後選取兩者，組合與否皆可。
 2. 點擊功能區 {{ui:editor.section.splitShape}} 群組中的 {{ui:stencilBridges.title}}，或在選取範圍上按右鍵，或用 [[Ctrl]]+[[K]] 搜尋。連接橋會以橘色顯示在將要放置的位置。
 3. 設定 {{ui:stencilBridges.width}} 和 {{ui:stencilBridges.count}}。{{ui:stencilBridges.height}} 從板的厚度開始；較矮的連接橋依 {{ui:stencilBridges.position}} 與板底齊平、位於中間或與板頂齊平。用於噴漆的模板，頂部的連接橋下方會給油漆留出空間。
@@ -142,6 +144,8 @@ layerling 無法讀取 WOFF2 檔案（幾乎總是有 TTF 或 OTF 版本）、�
 ## 圖示牌
 
 圖示牌是相同的名牌，只是以 SVG 圖示取代字母：一顆心、一朵雲、社團標誌。最上層是圖示，下面是用第二種顏色、稍微加寬的相同輪廓，最底層則是沒有孔的底板。
+
+![圖示牌：頂部是一顆心，下方是第二種顏色的較寬外框，以及帶鑰匙環孔的底板。](shot:icon-tag)
 
 - **新圖示牌：** 在形狀庫中選擇 {{ui:shape.iconTag}}。會開啟一個小視窗：點擊 {{ui:iconTag.browse}}，選擇 SVG、PNG 或 JPG 檔案，確認圖片，輸入圖示牌的 {{ui:iconTag.width}}（最寬處，不含鑰匙圈耳片），再點擊 {{ui:iconTag.ok}}。圖示牌會立在平台中央，分層與新名牌相同。
 - **從草圖實體：** 匯入的 SVG，或你自己畫的草圖，其設定最上方有 {{ui:nameTag.makeLayers}}。

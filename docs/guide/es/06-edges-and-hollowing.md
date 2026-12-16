@@ -133,6 +133,8 @@ Si más adelante cambias el tamaño de un cuerpo vaciado, layerling lo vuelve a 
 
 {{ui:editor.tool.lid}} crea la tapa de un cuerpo abierto por arriba: una caja que vaciaste con la parte de arriba abierta, una maceta, una bandeja. Selecciona el cuerpo y haz clic en {{ui:editor.tool.lid}}. En la ventana eliges el tipo:
 
+![Una caja vaciada y su tapa, dada la vuelta con el labio hacia arriba, lista para imprimir.](shot:lid)
+
 - {{ui:lid.type.plug}}: una placa tan grande como el cuerpo con un labio debajo que entra en la abertura.
 - {{ui:lid.type.cap}}: una placa que sobresale del cuerpo el grosor de una pared, con un borde debajo que abraza el exterior.
 - {{ui:lid.type.both}}: una placa que sobresale del cuerpo el grosor de una pared, con las dos cosas: un labio dentro de la abertura y un borde por fuera. La pared del cuerpo queda en una ranura entre ambos, como en un táper.
@@ -222,6 +224,8 @@ Elige {{ui:lid.type.slideOver}} para una caja que está a la intemperie, por eje
 ## Moldes y troqueles
 
 {{ui:editor.tool.mold}} convierte un cuerpo en un molde para colarlo, o en un punzón y una matriz para prensarlo en lámina. El cuerpo es el modelo maestro, la forma que quieres copiar. Selecciónalo y haz clic en {{ui:editor.tool.mold}}. En la ventana eliges qué crear:
+
+![Una esfera y las dos mitades de su molde, con llaves cónicas en las esquinas.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: un molde rígido en dos mitades, impreso y listo para colar directamente: resina, yeso, cera, jabón, chocolate u hormigón. Unos conos de centrado alinean las mitades (uno es más pequeño, así el molde solo cierra en un sentido), un embudo y un bebedero llevan el material al punto más alto del modelo maestro, y unos respiraderos dejan salir el aire donde quedaría atrapado. Unas ranuras de palanca en la junta ayudan a separar las mitades y, si quieres, unas orejetas de apriete con agujeros para tornillos las mantienen unidas.
 - {{ui:mold.kind.box}}: un marco y una placa base para verter silicona alrededor del modelo maestro impreso. El modelo se asienta en un hueco poco profundo y el marco encaja en una ranura para que no se escape nada. La ventana indica cuánta silicona hace falta.

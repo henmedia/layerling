@@ -147,6 +147,8 @@ Chceš-li se na pracovní rovinu podívat kolmo, stiskni [[P]] nebo klikni na {{
 
 Když se návrh nevejde na jednu podložku, třeba krabička s víkem a vložkami, může mít více tiskových podložek. Klikněte na {{ui:editor.tool.buildPlates}} ve skupině {{ui:editor.group.arrange}} nebo zvolte {{ui:plates.moveTo}} v nabídce pravého kliknutí na těleso. Dole v pohledu se objeví lišta s tlačítkem pro každou podložku; číslo na něm udává, kolik těles na podložce stojí.
 
+![Dvě tiskové podložky vedle sebe, na každé jedno těleso.](shot:build-plates)
+
 - Každá podložka je velká jako pracovní plocha a podložky leží vedle sebe vpravo od první, 20 mm od sebe. Těleso patří k podložce, na které stojí střed jeho půdorysu, takže přetažením na druhou stranu se dostane na jinou podložku. Návrh má nejvýše 12 podložek.
 - Kliknutí na podložku v liště ji ukáže a nové tvary, importované soubory i vložené díly pak přistanou na ní. {{ui:plates.showAll}} ukáže všechny. Dvojklik na podložku nebo {{ui:plates.rename}} jí dá název, třeba „Víko“, který je na podložce napsán.
 - {{ui:plates.selectBodies}}, tlačítko za {{ui:plates.remove}}, vybere všechna viditelná tělesa na aktivní desce. Tak se celá deska dostane do jiného návrhu: vyberte ji, stiskněte [[Ctrl]]+[[C]] pro kopírování nebo [[Ctrl]]+[[X]] pro vyjmutí, otevřete druhý návrh, klikněte na desku, kam má jít, a stiskněte [[Ctrl]]+[[V]]. Díly přistanou na té desce rozložené jako předtím. [[Delete]] desku místo toho vyprázdní.

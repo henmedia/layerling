@@ -15,6 +15,8 @@ Feltet øverst i vinduet søker i listen: det beholder bare hurtigtastene der se
 
 Finner du ikke et verktøy? Trykk [[Ctrl]]+[[K]] eller klikk på forstørrelsesglasset i området {{ui:editor.group.help}}, og skriv det du leter etter: et verktøy («avrunding», «speil»), en form («sylinder») eller en kommando («eksporter», «angre»). Flytt med piltastene og trykk [[Enter]], eller klikk på oppføringen.
 
+![Kommandosøket, åpent over redigeringsvinduet.](shot:command-search)
+
 - Søket forstår både norske, engelske og tyske ord og bryr seg ikke om store og små bokstaver eller omlyder: «aushoehlen» finner {{ui:editor.tool.hollow}}. Søket fungerer med alle skriftsystemer: et navn finnes slik det vises på språket i grensesnittet («円柱» på japansk). Tegn med full og halv bredde, katakana og hiragana og aksenter regnes som like.
 - Hver oppføring viser tastene som gjør det samme, og gruppen på verktøybåndet den ligger i, slik at du lærer hvor den er.
 - Oppføringer som er grået ut, kan ikke kjøres akkurat nå, som oftest fordi ingenting er valgt. De blir likevel stående i listen slik at søket fortsatt forteller deg hvor verktøyet ligger.

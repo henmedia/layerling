@@ -133,6 +133,8 @@ Jos muutat ontoksi koverretun kappaleen kokoa myöhemmin, layerling kovertaa sen
 
 Työkalu {{ui:editor.tool.lid}} tekee kannen ylhäältä avoimelle kappaleelle: laatikolle, jonka koverroit yläpuoli avoimena, purkille tai kaukalolle. Valitse kappale ja napsauta työkalua {{ui:editor.tool.lid}}. Valitse ikkunassa tyyppi:
 
+![Koverrettu laatikko ja sen kansi käännettynä sisäreunus ylöspäin, valmiina tulostettavaksi.](shot:lid)
+
 - {{ui:lid.type.plug}}: kappaleen kokoinen levy, jonka alapuolella on aukkoon menevä sisäreunus.
 - {{ui:lid.type.cap}}: seinämän paksuuden verran kappaletta leveämpi levy, jonka alapuolella on ulkopuolen päälle menevä reunus.
 - {{ui:lid.type.both}}: seinämän paksuuden verran kappaletta leveämpi levy, jossa on molemmat: aukkoon menevä sisäreunus ja ulkopuolelle menevä ulkoreunus. Kappaleen seinämä asettuu niiden väliseen uraan kuten eväsrasiassa.
@@ -222,6 +224,8 @@ Valitse {{ui:lid.type.slideOver}} laatikolle, joka on ulkona, esimerkiksi polkup
 ## Muotit ja leimasimet
 
 Työkalu {{ui:editor.tool.mold}} muuttaa kappaleen valumuotiksi valamista varten tai leimasimeksi ja vastinmuotiksi levyn puristamista varten. Kappale on mallikappale, eli muoto, jonka haluat kopioida. Valitse se ja napsauta työkalua {{ui:editor.tool.mold}}. Ikkunassa valitset, mitä tehdään:
+
+![Pallo ja sen muotin kaksi puolikasta, kulmissa kartiomaiset kohdistustapit.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: jäykkä kaksiosainen muotti, joka tulostetaan ja johon valetaan suoraan: hartsia, kipsiä, vahaa, saippuaa, suklaata tai betonia. Kartionmuotoiset kohdistustapit asettavat puolikkaat kohdakkain (yksi on pienempi, joten muotti sulkeutuu vain oikein päin), suppilo ja valukanava johdattavat materiaalin sisään mallikappaleen korkeimpaan kohtaan, ja ilmausaukot päästävät ilman ulos kohdista, joihin se muuten jäisi loukkuun. Sauman vääntökolot auttavat avaamaan puolikkaat, ja halutessasi pultinrei'illä varustetut puristuskorvakkeet pitävät ne yhdessä.
 - {{ui:mold.kind.box}}: kehys ja pohjalevy silikonin valamiseen tulostetun mallikappaleen ympärille. Mallikappale lepää matalassa syvennyksessä, ja kehys seisoo urassa, jottei mitään vuoda ulos. Ikkuna kertoo, kuinka paljon silikonia tarvitaan.

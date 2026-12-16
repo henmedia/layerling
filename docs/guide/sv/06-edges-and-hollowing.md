@@ -133,6 +133,8 @@ Om du ändrar storlek på en urgröpt kropp senare gröper layerling om den till
 
 {{ui:editor.tool.lid}} gör locket till en kropp som är öppen upptill: en låda du gröpt ur med öppen topp, en burk eller en bricka. Markera kroppen och klicka på {{ui:editor.tool.lid}}. I fönstret väljer du typ:
 
+![En urgröpt låda och dess lock, vänt upp och ned med läppen uppåt, färdigt att skriva ut.](shot:lid)
+
 - {{ui:lid.type.plug}}: en platta lika stor som kroppen med en kant nedanför som skjuts in i öppningen.
 - {{ui:lid.type.cap}}: en platta en väggtjocklek bredare än kroppen med en sarg nedanför som träs över utsidan.
 - {{ui:lid.type.both}}: en platta en väggtjocklek bredare än kroppen med bådadera: en kant in i öppningen och en sarg över utsidan. Kroppens vägg kläms in i spåret däremellan, som på en matlåda.
@@ -222,6 +224,8 @@ Välj {{ui:lid.type.slideOver}} för en låda som står ute, till exempel på pa
 ## Gjutformar och stansar
 
 {{ui:editor.tool.mold}} gör om en kropp till en form att gjuta den i, eller till en stämpel och en matris för att pressa in den i tunt material. Kroppen är originalet, formen du vill kopiera. Markera den och klicka på {{ui:editor.tool.mold}}. I fönstret väljer du vad som ska skapas:
+
+![En kula och de två halvorna av dess gjutform, med styrkoner i hörnen.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: en styv form i två halvor, utskriven och klar att gjuta i direkt: harts, gips, vax, tvål, choklad eller betong. Styrkoner riktar in halvorna (en är mindre, så formen bara stängs på ett sätt), en tratt och ett ingöt leder in materialet vid originalets högsta punkt, och luftkanaler släpper ut luften där den annars skulle stängas inne. Bändspår i skarven hjälper till att dela halvorna, och spännöron med bulthål håller ihop dem om du vill.
 - {{ui:mold.kind.box}}: en ram och en bottenplatta för att gjuta silikon runt det utskrivna originalet. Originalet sitter i en grund fördjupning och ramen står i ett spår, så att inget rinner ut. Fönstret visar hur mycket silikon som behövs.

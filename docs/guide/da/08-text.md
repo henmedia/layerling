@@ -87,6 +87,8 @@ Til bogstaver på en sidevæg, læg først arbejdsplanet på den væg, se [Visni
 
 Skåret gennem en plade mister bogstaver som O, A og B deres midte: den ligger løst inde i bogstavet og falder ud. {{ui:stencilBridges.title}} holder den fast til pladen med små broer, som på en stencil.
 
+![En stencil: små broer holder midten af B, O og A på plads.](shot:stencil)
+
 1. Skift teksten til {{ui:inspector.hole}}, lad den gå gennem pladen, og vælg begge, grupperet eller ej.
 2. Klik på {{ui:stencilBridges.title}} i gruppen {{ui:editor.section.splitShape}} i båndet, højreklik på markeringen, eller find det med [[Ctrl]]+[[K]]. Broerne vises i orange, hvor de kommer til at sidde.
 3. Indstil {{ui:stencilBridges.width}} og {{ui:stencilBridges.count}}. {{ui:stencilBridges.height}} starter ved pladens tykkelse; lavere broer sidder i flugt med bunden, i midten eller i flugt med toppen af pladen, som {{ui:stencilBridges.position}} angiver. På en sprøjtestencil giver broer øverst plads til malingen under dem.
@@ -142,6 +144,8 @@ Tast navnene ind i {{ui:textLayers.names}}, ét pr. linje, op til hundrede. Knap
 ## Ikon-tags
 
 Et ikon-tag er det samme tag med et SVG-ikon i stedet for bogstaver: et hjerte, en sky, en klubs logo. Ikonet øverst, under det det samme omrids lidt bredere i en anden farve, nederst en plade uden huller.
+
+![Et ikon-tag: et hjerte øverst, en bredere kant i en anden farve og pladen med hul til nøglering.](shot:icon-tag)
 
 - **Et nyt ikon-tag:** vælg {{ui:shape.iconTag}} i formbiblioteket. Et lille vindue åbnes: klik på {{ui:iconTag.browse}}, vælg en SVG-fil, tjek billedet, tast {{ui:iconTag.width}} for tagget (på det bredeste sted, uden fligen til nøgleringen) og klik på {{ui:iconTag.ok}}. Tagget står i midten af pladen, i de samme lag som et nyt navneskilt.
 - **Fra en skitseform:** en importeret SVG, eller en skitse du tegnede, har {{ui:nameTag.makeLayers}} øverst i dens indstillinger.

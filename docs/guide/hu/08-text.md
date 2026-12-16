@@ -87,6 +87,8 @@ Egy oldallapon lévő felirathoz előbb tedd a munkasíkot arra a lapra, lásd a
 
 Ha a szöveg átvágja a lemezt, az olyan betűk, mint az O, A és B, elveszítik a közepüket: lazán fekszik a betűben, és kiesik. A {{ui:stencilBridges.title}} kis hidakkal a lemezhez rögzíti, mint egy sablonon.
 
+![Egy sablon: kis hidak tartják a B, O és A betűk közepét.](shot:stencil)
+
 1. Állítsd a szöveget {{ui:inspector.hole}} módba, vezesd át a lemezen, és jelöld ki mindkettőt, csoportosítva vagy anélkül.
 2. Kattints a {{ui:stencilBridges.title}} gombra a szalag {{ui:editor.section.splitShape}} csoportjában, kattints jobb gombbal a kijelölésre, vagy keresd meg a [[Ctrl]]+[[K]] billentyűkkel. A hidak narancssárgán jelennek meg ott, ahová kerülnek.
 3. Állítsd be a {{ui:stencilBridges.width}} és a {{ui:stencilBridges.count}} értékét. A {{ui:stencilBridges.height}} a lemez vastagságáról indul; az alacsonyabb hidak az alsó lappal egy síkban, középen vagy a felső lappal egy síkban ülnek, ahogy a {{ui:stencilBridges.position}} mondja. Festékszórós sablonon a felül lévő hidak alatt marad hely a festéknek.
@@ -142,6 +144,8 @@ Gépeld be a neveket a {{ui:textLayers.names}} mezőbe, soronként egyet, legfel
 ## Ikoncímkék
 
 Az ikoncímke ugyanaz a címke betűk helyett egy SVG-ikonnal: egy szívvel, egy felhővel, egy klub logójával. Felül az ikon, alatta ugyanaz a körvonal kicsit szélesebben egy második színben, legalul egy lyukak nélküli lap.
+
+![Egy ikoncímke: felül egy szív, alatta szélesebb perem egy második színben és a lap kulcskarika-lyukkal.](shot:icon-tag)
 
 - **Új ikoncímke:** válaszd az alakzattárban az {{ui:shape.iconTag}} alakzatot. Megnyílik egy kis ablak: kattints a {{ui:iconTag.browse}} gombra, válassz egy SVG-, PNG- vagy JPG-fájlt, ellenőrizd a képet, gépeld be a címke {{ui:iconTag.width}} értékét (a legszélesebb pontján, kulcstartófül nélkül: az ikon méretét a program számolja ki belőle), és kattints az {{ui:iconTag.ok}} gombra. A címke a tárgyasztal közepén áll, ugyanazokkal a rétegekkel, mint egy új névcímke.
 - **Vázlattestből:** egy importált SVG-nek vagy egy általad rajzolt vázlatnak a beállításai tetején ott a {{ui:nameTag.makeLayers}} gomb.

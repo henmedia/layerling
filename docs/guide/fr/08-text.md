@@ -87,6 +87,8 @@ Pour lettrage sur une face latérale, placez d'abord le plan de travail sur cett
 
 Découpées à travers une plaque, les lettres comme O, A et B perdent leur centre : il reste libre dans la lettre et tombe. {{ui:stencilBridges.title}} le retient à la plaque par de petits ponts, comme sur un pochoir.
 
+![Un pochoir : de petits ponts retiennent le centre des lettres B, O et A.](shot:stencil)
+
 1. Basculez le texte sur {{ui:inspector.hole}}, faites-lui traverser la plaque et sélectionnez les deux, regroupés ou non.
 2. Cliquez sur {{ui:stencilBridges.title}} dans le groupe {{ui:editor.section.splitShape}} du ruban, faites un clic droit sur la sélection ou trouvez-le avec [[Ctrl]]+[[K]]. Les ponts apparaissent en orange là où ils seront.
 3. Réglez {{ui:stencilBridges.width}} et {{ui:stencilBridges.count}}. {{ui:stencilBridges.height}} commence à l'épaisseur de la plaque ; des ponts plus bas se placent au ras du dessous, au milieu ou au ras du dessus de la plaque, selon {{ui:stencilBridges.position}}. Sur un pochoir pour peinture en bombe, des ponts en haut laissent passer la peinture dessous.
@@ -142,6 +144,8 @@ Tapez les noms dans {{ui:textLayers.names}}, un par ligne, jusqu'à cent. Le bou
 ## Badges d'icône
 
 Une balise icône est la même balise avec une icône SVG au lieu de lettres : un cœur, un nuage, le logo d'un club. L'icône en haut, en dessous le même contour un peu plus large dans une seconde couleur, en bas une plaque sans trous.
+
+![Un badge d'icône : un cœur en haut, un bord plus large dans une seconde couleur et la plaque avec un trou pour porte-clés.](shot:icon-tag)
 
 - **Une nouvelle balise icône :** choisissez {{ui:shape.iconTag}} dans la bibliothèque de formes. Une petite fenêtre s'ouvre : cliquez sur {{ui:iconTag.browse}}, choisissez un fichier SVG, vérifiez l'image, tapez la {{ui:iconTag.width}} du badge (au point le plus large, sans la languette : l'icône en est déduite) et cliquez sur {{ui:iconTag.ok}}. L'étiquette se trouve au milieu de l'assiette, dans les mêmes couches qu'une nouvelle étiquette nominative.
 - **À partir d'un corps d'esquisse :** un SVG importé ou une esquisse que vous avez dessinée a {{ui:nameTag.makeLayers}} en haut de ses paramètres.

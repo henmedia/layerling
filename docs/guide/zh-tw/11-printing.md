@@ -52,6 +52,8 @@ FLSun、SeeMeCNC 等品牌的三角洲（Delta）印表機以及 Anycubic Predat
 
 以一條稜邊傾斜列印的零件（例如 45°）往往完全不需要支撐：它的面夠陡。但它立在一條細稜上，可能會倒。{{ui:supportRib.title}} 可以撐住它：在它的下表面下方留一點間隙立起一條薄肋，站在橢圓底座上，再用細小的連接橋把零件固定住。請先把零件轉到稜邊上，讓它立在列印板上。
 
+![以 45° 傾斜立著列印的平板，由下表面下方的支撐肋撐住。](shot:support-rib)
+
 1. 選取零件，在功能區的 {{ui:editor.section.splitShape}} 群組中點擊 {{ui:supportRib.title}}，或在零件上按右鍵，或用 [[Ctrl]]+[[K]] 尋找。
 2. 點擊下表面上要放支撐肋的位置。該面必須朝下、傾斜 15° 到 75°，並一直延伸到列印板；支撐肋從你點擊處沿該面筆直向下。如果零件的底部稜邊已倒圓或倒角，該面可以在列印板上方最多 3 mm 處結束：請點擊圓角上方的平面。
 3. 依照切片軟體設定 {{ui:supportRib.nozzle}}、{{ui:supportRib.layerHeight}} 和 {{ui:supportRib.firstLayer}}。支撐肋厚度為兩條噴嘴線寬，與零件的間隙為半條線寬；每個連接橋寬一條線、高正好一層，並落在列印的某一層上，因此切片軟體會把它印成一條細線，能乾淨地折斷。{{ui:supportRib.height}} 表示支撐肋沿該面向上到達多高（開始時為一半），{{ui:supportRib.bridgeSpacing}} 表示連接橋之間的距離，以整層計。
@@ -107,6 +109,8 @@ FLSun、SeeMeCNC 等品牌的三角洲（Delta）印表機以及 Anycubic Predat
 ### 列印分析與分層檢視
 
 {{ui:editor.tool.layerCheck}} 位於 {{ui:editor.tool.printCheck}} 旁邊，更進一步：它把選取的物件（或所有可見物件）切成印表機逐層列印的層，並把每一層與下面一層比較，一次完成。你不必逐層翻看來尋找問題：視窗會列出它的**發現項目**，先是問題（紅色），再是提示（黃色），由下往上排列。每一行說明位置與嚴重程度，例如「第 83–97 層（16.6–19.4 mm）：懸垂 62°，1.4 cm²」，以及怎樣補救。連續多層在同一位置有相同問題時，合併為一個發現項目。
+
+![球體的列印分析。](shot:layer-view)
 
 在查看各層之前，它先檢查整體：伸進列印平台的零件（{{ui:finding.kind.inBed}}；工作平面以下的層不計入）、懸浮在平台上方的零件、不封閉的網格、比設定中所選印表機更大的零件。接著逐層檢查：{{ui:finding.kind.unsupported}}（下面什麼都沒有就開始的地方，例如 T 形的兩臂）、{{ui:finding.kind.overhang}}（與垂直方向夾角 45° 起為提示，60° 起為問題）、{{ui:finding.kind.bridge}}（跨距 10 mm 起為提示）、{{ui:finding.kind.thinWall}}（小於噴嘴的兩條線寬）、{{ui:finding.kind.smallIsland}}（小於 2 mm² 且延續 2 mm 或以上的獨立區域）以及 {{ui:finding.kind.adhesion}}。在頂部選擇 {{ui:layerCheck.layerHeight}} 與 {{ui:layerCheck.nozzle}}；各項界限在 {{ui:layerCheck.advanced}} 下。小於 0.05 mm² 的地方（例如尖端或最後一層）不作評估。檢查在背景執行並顯示進度列；{{ui:layerCheck.stop}} 會立即停止它。
 

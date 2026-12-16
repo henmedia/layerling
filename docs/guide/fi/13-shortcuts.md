@@ -15,6 +15,8 @@ Ikkunan yläreunan kentällä haet luettelosta: se näyttää vain ne pikanäpp�
 
 Etkö löydä työkalua? Paina [[Ctrl]]+[[K]] tai napsauta suurennuslasia ryhmässä {{ui:editor.group.help}} ja kirjoita sitten etsimäsi: työkalu (”pyöristys”, ”peilaa”), muoto (”sylinteri”) tai komento (”vie”, ”kumoa”). Liiku nuolinäppäimillä ja paina [[Enter]], tai napsauta kohdetta.
 
+![Komentohaku avattuna editorin päällä.](shot:command-search)
+
 - Haku ymmärtää englannin- ja saksankieliset sanat yhtä lailla ja jättää isot ja pienet kirjaimet sekä umlaut-merkit huomiotta: ”aushoehlen” löytää työkalun {{ui:editor.tool.hollow}}. Haku toimii kaikilla kirjaimistoilla: nimi löytyy sellaisena kuin se näkyy käyttöliittymän kielellä (”円柱” japaniksi). Täysileveät ja puolileveät merkit, katakana ja hiragana sekä tarkemerkit katsotaan samoiksi.
 - Jokainen kohde näyttää saman tekevät näppäimet sekä valintanauhan ryhmän, jossa se sijaitsee, joten opit, missä työkalu on.
 - Harmaana olevia kohteita ei voi suorittaa juuri nyt, useimmiten siksi, ettei mitään ole valittu. Ne jäävät kuitenkin luetteloon, jotta haku kertoo yhä, missä työkalu sijaitsee.

@@ -52,6 +52,8 @@ Hvor bratt skriveren din klarer, stiller du inn i innstillingene under {{ui:work
 
 En del som skrives ut på skrå på én kant, for eksempel i 45°, trenger ofte ingen støtte: flatene er bratte nok. Men den står på en tynn kant og kan velte. Verktøyet {{ui:supportRib.title}} holder den oppe: en tynn ribbe står under den nedre flaten med en liten avstand på en oval fot, og bittesmå broer holder delen fast til den. Drei delen opp på kanten først, og la den stå på platen.
 
+![En plate skrevet ut stående i 45°, holdt oppe av en støtteribbe under den nedre flaten.](shot:support-rib)
+
 1. Velg delen og klikk på {{ui:supportRib.title}} i gruppen {{ui:editor.section.splitShape}} i verktøybåndet, høyreklikk på delen, eller finn verktøyet med [[Ctrl]]+[[K]].
 2. Klikk på den nedre flaten der ribben skal stå. Flaten må peke nedover, helle mellom 15° og 75° og nå ned til platen; ribben går rett nedover langs flaten fra punktet der du klikker. Hvis bunnkanten på delen er avrundet eller faset, kan flaten slutte opptil 3 mm over platen: klikk da på den plane flaten over avrundingen.
 3. Still inn {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} og {{ui:supportRib.firstLayer}} slik de er i sliceren din. Ribben har en tykkelse på to linjer fra dysen, og avstanden til delen er en halv linje; hver bro er én linje bred og nøyaktig ett lag høy og ligger på et lag i utskriften, slik at sliceren skriver den ut som én tynn linje som knekkes rent av. {{ui:supportRib.height}} angir hvor langt opp langs flaten ribben når (halvveis til å begynne med), og {{ui:supportRib.bridgeSpacing}} hvor langt det er mellom broene, i hele lag.
@@ -107,6 +109,8 @@ Knappen {{ui:printCheck.show}} på en linje tar kameraet dit; den velger de svev
 ### Utskriftsanalyse og lagvisning
 
 Verktøyet {{ui:editor.tool.layerCheck}}, ved siden av {{ui:editor.tool.printCheck}}, går ett skritt videre: det deler de valgte objektene (eller alle synlige) inn i lagene skriveren din legger ut, og sammenligner hvert lag med laget under, alt i én omgang. Du trenger ikke å bla gjennom lag for å finne et problem: vinduet lister opp **funnene**, med problemer (rødt) først, deretter tips (gult), nedenfra og opp. Hver linje forteller hvor og hvor alvorlig det er, for eksempel «Lag 83–97 (16,6–19,4 mm): Overheng 62°, 1,4 cm²», og hva som hjelper. Lag etter hverandre med det samme problemet på samme sted blir til ett funn.
+
+![Utskriftsanalysen av en kule.](shot:layer-view)
 
 Før verktøyet ser på lagene, kontrollerer det helheten: en del som stikker ned i utskriftsplaten ({{ui:finding.kind.inBed}}; lag under arbeidsplanet telles ikke med), en del som svever over den, et nett som ikke er lukket, og en del som er større enn skriveren som er valgt i innstillingene. Deretter, lag for lag: {{ui:finding.kind.unsupported}} (et sted som begynner uten noe under seg, for eksempel armene på en T), {{ui:finding.kind.overhang}} (et tips fra 45°, et problem fra 60° fra loddlinjen), {{ui:finding.kind.bridge}} (et tips fra et spenn på 10 mm), {{ui:finding.kind.thinWall}} (under to linjer fra dysen), {{ui:finding.kind.smallIsland}} (et atskilt område under 2 mm² som fortsetter i 2 mm eller mer) og {{ui:finding.kind.adhesion}}. Øverst velger du {{ui:layerCheck.layerHeight}} og {{ui:layerCheck.nozzle}}; grensene ligger under {{ui:layerCheck.advanced}}. Steder under 0,05 mm², som en spiss eller det siste laget, vurderes ikke. Kontrollen kjører i bakgrunnen med en fremdriftslinje; knappen {{ui:layerCheck.stop}} stopper den med det samme.
 

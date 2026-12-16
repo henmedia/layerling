@@ -87,6 +87,8 @@ Za napise na stranski ploskvi najprej položi delovno ravnino na to ploskev, gle
 
 Ko besedilo izrežeš skozi ploščo, črke, kot so O, A in B, izgubijo sredino: ohlapno leži v črki in izpade. {{ui:stencilBridges.title}} jo z majhnimi mostički drži na plošči, kot pri šabloni.
 
+![Šablona: majhni mostički držijo sredino črk B, O in A.](shot:stencil)
+
 1. Besedilo preklopi na {{ui:inspector.hole}}, naj gre skozi ploščo, in izberi oboje, združeno ali ne.
 2. Klikni {{ui:stencilBridges.title}} v skupini {{ui:editor.section.splitShape}} na traku, desno klikni izbor ali ga poišči z [[Ctrl]]+[[K]]. Mostički se oranžno pokažejo tam, kamor pridejo.
 3. Nastavi {{ui:stencilBridges.width}} in {{ui:stencilBridges.count}}. {{ui:stencilBridges.height}} se začne pri debelini plošče; nižji mostički so poravnani s spodnjo stranjo, na sredini ali poravnani z zgornjo stranjo plošče, kot pove {{ui:stencilBridges.position}}. Pri šabloni za razpršilno barvo mostički zgoraj pod seboj pustijo prostor za barvo.
@@ -142,6 +144,8 @@ Imena vpiši v {{ui:textLayers.names}}, eno na vrstico, do sto. Gumb pod njim po
 ## Simbolne oznake
 
 Simbolna oznaka je ista oznaka s simbolom SVG namesto črk: srček, oblak, logotip društva. Zgoraj simbol, pod njim isti obris malo širši v drugi barvi, čisto spodaj plošča brez lukenj.
+
+![Simbolna oznaka: zgoraj srček, širši rob v drugi barvi in plošča z luknjo za obroček za ključe.](shot:icon-tag)
 
 - **Nova simbolna oznaka:** v knjižnici oblik izberi {{ui:shape.iconTag}}. Odpre se majhno okno: klikni {{ui:iconTag.browse}}, izberi datoteko SVG, PNG ali JPG, preveri sliko, vpiši {{ui:iconTag.width}} oznake (na najširšem mestu, brez jezička: simbol se izračuna iz nje) in klikni {{ui:iconTag.ok}}. Oznaka stoji na sredini plošče, v enakih plasteh kot nov napis z imenom.
 - **Iz telesa skice:** uvožena datoteka SVG ali skica, ki si jo narisal, ima na vrhu nastavitev {{ui:nameTag.makeLayers}}.

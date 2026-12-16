@@ -147,6 +147,8 @@ Doğrudan çalışma düzlemine bakmak için [[P]] tuşuna basın veya görünü
 
 Bir tasarım tek bir tablanın basabileceğinden fazlasını içerdiğinde — örneğin kapağı ve ek parçalarıyla bir kutu — birden fazla baskı tablasına sahip olabilir. {{ui:editor.group.arrange}} grubundaki {{ui:editor.tool.buildPlates}} öğesine tıklayın veya bir gövdeye sağ tıklayıp açılan menüden {{ui:plates.moveTo}} seçeneğini seçin. Görünümün alt kısmında her tabla için bir düğme içeren bir çubuk belirir; üzerindeki sayı tablada kaç gövde durduğunu gösterir.
 
+![Yan yana iki baskı tablası, her birinin üzerinde bir gövde.](shot:build-plates)
+
 - Her tabla çalışma düzlemi kadar büyüktür ve tablalar ilkinin sağında, aralarında 20 mm boşlukla yan yana durur. Bir gövde, taban izinin ortasının üzerinde durduğu tablaya aittir; bu yüzden onu sürükleyip geçirerek diğer tablaya koyarsınız. Bir tasarım en fazla 12 tabla tutabilir.
 - Çubuktaki bir tablaya tıklamak ona odaklanır; yeni şekiller, içe aktarılan dosyalar ve yapıştırılan parçalar artık onun üzerine konur. {{ui:plates.showAll}} hepsini birden gösterir. Bir tablaya çift tıklamak veya {{ui:plates.rename}} öğesini seçmek, tablaya üzerine yazılan "Kapak" gibi bir ad verir.
 - {{ui:plates.remove}} düğmesinden sonraki {{ui:plates.selectBodies}} düğmesi, etkin tabladaki tüm görünür gövdeleri seçer. Bütün bir tabla başka bir tasarıma böyle aktarılır: tablayı seçin, kopyalamak için [[Ctrl]]+[[C]] veya kesip almak için [[Ctrl]]+[[X]] tuşlarına basın, diğer tasarımı açın, gitmesi gereken tablaya tıklayın ve [[Ctrl]]+[[V]] tuşlarına basın. Parçalar o tablaya önceki yerleşimleriyle konur. [[Delete]] ise bunun yerine tablayı boşaltır.

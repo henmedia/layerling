@@ -147,6 +147,8 @@ Ha merőlegesen akarsz a munkasíkra nézni, nyomd meg a [[P]] billentyűt, vagy
 
 Ha egy terv több alkatrészt tartalmaz, mint amennyi egy tálcára fér, például egy doboz a fedelével és betéteivel, több nyomtatótálcája is lehet. Kattints a {{ui:editor.tool.buildPlates}} gombra az {{ui:editor.group.arrange}} csoportban, vagy válaszd a {{ui:plates.moveTo}} pontot egy testen jobb kattintással nyíló menüben. A nézet alján megjelenik egy sáv, tálcánként egy gombbal; a rajta lévő szám megmutatja, hány test áll a tálcán.
 
+![Két nyomtatótálca egymás mellett, mindegyiken egy testtel.](shot:build-plates)
+
 - Minden tálca akkora, mint a munkasík, és a tálcák egymás mellett fekszenek az első jobb oldalán, 20 mm-re egymástól. Egy test ahhoz a tálcához tartozik, amelyen az alapterülete közepe áll, így áthúzva a másik tálcára kerül. Egy tervnek legfeljebb 12 tálcája lehet.
 - A sávban egy tálcára kattintva az megjelenik, és az új alakzatok, az importált fájlok és a beillesztett részek ezután rá kerülnek. A {{ui:plates.showAll}} mindet megmutatja. Dupla kattintás egy tálcán vagy a {{ui:plates.rename}} nevet ad neki, például „Fedél”, ami a tálcára is kiíródik.
 - A {{ui:plates.selectBodies}}, a {{ui:plates.remove}} utáni gomb, kijelöli az aktív lap minden látható testét. Így kerül egy egész lap egy másik tervbe: jelöld ki, nyomd meg a [[Ctrl]]+[[C]]-t a másoláshoz vagy a [[Ctrl]]+[[X]]-et a kivételhez, nyisd meg a másik tervet, kattints arra a lapra, ahová kerülnie kell, és nyomd meg a [[Ctrl]]+[[V]]-t. Az alkatrészek azon a lapon landolnak, ugyanúgy elrendezve. A [[Delete]] ehelyett kiüríti a lapot.

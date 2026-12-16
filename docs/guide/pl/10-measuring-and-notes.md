@@ -102,6 +102,8 @@ Sprawdzenie mierzy siatkę trójkątów, którą dostaje też slicer. Okrągła 
 
 Notatka zapisuje to, czego geometria nie mówi: „Ta śruba jest o 0,3 mm za ciasna”, „jeszcze wydrukować pokrywkę”, „wymiar od Piotra”. Umieść ją przez {{ui:editor.tool.note}} albo klawiszem [[N]].
 
+![Notatka przypięta do bryły wyświetla się jako ponumerowana pinezka.](shot:notes)
+
 - Jeśli umieścisz notatkę **na bryle**, porusza się razem z nią.
 - Jeśli umieścisz ją **obok**, zostaje na płaszczyźnie roboczej ({{ui:note.free}}).
 - {{ui:note.detach}} odpina przypiętą notatkę od bryły.

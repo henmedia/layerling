@@ -133,6 +133,8 @@ Dacă redimensionezi mai târziu un corp scobit, layerling îl scobește din nou
 
 {{ui:editor.tool.lid}} face capacul pentru un corp deschis sus: o cutie pe care ai scobit-o cu partea de sus deschisă, un ghiveci, o tavă. Selectează corpul și fă clic pe {{ui:editor.tool.lid}}. În fereastră alegi tipul:
 
+![O cutie scobită și capacul ei, întors cu gulerul în sus, gata de printat.](shot:lid)
+
 - {{ui:lid.type.plug}}: o placă la fel de mare ca și corpul, cu o buză dedesubt care intră în deschidere.
 - {{ui:lid.type.cap}}: o placă cu un perete mai lată decât corpul, cu un cant dedesubt care trece peste exterior.
 - {{ui:lid.type.both}}: o placă cu un perete mai lată decât corpul, cu ambele: o buză în deschidere și un cant peste exterior. Peretele corpului stă într-un canal între ele, ca la o cutie pentru alimente.
@@ -222,6 +224,8 @@ Alege {{ui:lid.type.slideOver}} pentru o cutie care stă afară, de exemplu pe p
 ## Matrițe și matrițe de ștanțare
 
 {{ui:editor.tool.mold}} transformă un corp într-o matriță în care îl poți turna sau într-un poanson și o matriță de ștanțare cu care îl presezi în tablă. Corpul este modelul-master, forma pe care vrei s-o copiezi. Selectează-l și fă clic pe {{ui:editor.tool.mold}}. În fereastră alegi ce vrei să faci:
+
+![O bilă și cele două jumătăți ale matriței ei, cu conuri de centrare în colțuri.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: o matriță rigidă în două jumătăți, printată și folosită direct la turnare: rășină, ipsos, ceară, săpun, ciocolată sau beton. Conuri de ghidare aliniază jumătățile (unul este mai mic, deci matrița se închide într-un singur fel), o pâlnie și o canală de turnare introduc materialul în cel mai înalt punct al modelului-master, iar canalele de aerisire lasă aerul să iasă acolo unde ar rămâne prins. Fante de desfacere pe linia de separare ajută la despărțirea jumătăților, iar urechile de prindere cu găuri pentru șuruburi le țin împreună, dacă vrei.
 - {{ui:mold.kind.box}}: un cadru și o placă de bază în care torni silicon în jurul modelului-master printat. Modelul-master stă într-un locaș puțin adânc, iar cadrul stă într-un canal, ca să nu curgă nimic afară. Fereastra îți spune cât silicon este nevoie.

@@ -147,6 +147,8 @@ Aby spojrzeć prostopadle na płaszczyznę roboczą, naciśnij [[P]] albo klikni
 
 Gdy projekt zawiera więcej, niż zmieści jeden stół, na przykład pudełko z pokrywką i wkładkami, może mieć kilka stołów roboczych. Kliknij {{ui:editor.tool.buildPlates}} w grupie {{ui:editor.group.arrange}} albo wybierz {{ui:plates.moveTo}} w menu prawego kliknięcia na bryłę. U dołu widoku pojawia się pasek z jednym przyciskiem na stół; liczba na nim mówi, ile brył stoi na stole.
 
+![Dwa stoły robocze obok siebie, na każdym po jednej bryle.](shot:build-plates)
+
 - Każdy stół jest tak duży jak płaszczyzna robocza, a stoły leżą obok siebie na prawo od pierwszego, 20 mm od siebie. Bryła należy do stołu, na którym stoi środek jej podstawy, więc po przeciągnięciu na drugą stronę trafia na inny stół. Projekt ma do 12 stołów.
 - Kliknięcie stołu na pasku pokazuje go, a nowe kształty, importowane pliki i wklejone części trafiają potem na niego. {{ui:plates.showAll}} pokazuje wszystkie. Dwukrotne kliknięcie stołu lub {{ui:plates.rename}} nadaje mu nazwę, np. „Pokrywka”, która jest napisana na stole.
 - {{ui:plates.selectBodies}}, przycisk za {{ui:plates.remove}}, zaznacza wszystkie widoczne bryły na aktywnej płycie. Tak cała płyta trafia do innego projektu: zaznacz ją, naciśnij [[Ctrl]]+[[C]], aby skopiować, lub [[Ctrl]]+[[X]], aby wyjąć, otwórz drugi projekt, kliknij płytę, na którą ma trafić, i naciśnij [[Ctrl]]+[[V]]. Części lądują na tej płycie ułożone jak wcześniej. [[Delete]] zamiast tego opróżnia płytę.

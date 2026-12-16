@@ -87,6 +87,8 @@ Para rotular una cara lateral, coloca antes el plano de trabajo sobre esa cara: 
 
 Recortadas a través de una placa, letras como O, A y B pierden su centro: queda suelto dentro de la letra y se cae. {{ui:stencilBridges.title}} lo sujeta a la placa con pequeños puentes, como en una plantilla.
 
+![Una plantilla: pequeños puentes sujetan el centro de B, O y A.](shot:stencil)
+
 1. Cambia el texto a {{ui:inspector.hole}}, haz que atraviese la placa y selecciona ambos, agrupados o no.
 2. Haz clic en {{ui:stencilBridges.title}} en el grupo {{ui:editor.section.splitShape}} de la cinta, haz clic derecho en la selección o búscalo con [[Ctrl]]+[[K]]. Los puentes aparecen en naranja donde irán.
 3. Ajusta {{ui:stencilBridges.width}} y {{ui:stencilBridges.count}}. {{ui:stencilBridges.height}} empieza en el grosor de la placa; los puentes más bajos quedan a ras de la cara inferior, en medio o a ras de la cara superior, según {{ui:stencilBridges.position}}. En una plantilla para pintura en spray, los puentes arriba dejan pasar la pintura por debajo.
@@ -142,6 +144,8 @@ Escribe los nombres en {{ui:textLayers.names}}, uno por línea, hasta cien. El b
 ## Placas con icono
 
 Una placa con icono es la misma placa, pero con un icono SVG en lugar de letras: un corazón, una nube, el logotipo de un club. Arriba, el icono; debajo, el mismo contorno un poco más ancho en un segundo color, y abajo del todo, una placa sin huecos.
+
+![Una placa con icono: un corazón arriba, un borde más ancho en un segundo color y la placa con orificio para llavero.](shot:icon-tag)
 
 - **Una placa con icono nueva:** Elige {{ui:shape.iconTag}} en la biblioteca de formas. Se abre una ventana pequeña: haz clic en {{ui:iconTag.browse}}, elige un archivo SVG, PNG o JPG, comprueba la imagen, escribe la {{ui:iconTag.width}} de la placa (en su punto más ancho, sin la pestaña del llavero) y haz clic en {{ui:iconTag.ok}}. La placa aparece en el centro de la placa base, con las mismas capas que una placa con nombre nueva.
 - **A partir de un cuerpo de boceto:** Un SVG importado, o un boceto que hayas dibujado, tiene {{ui:nameTag.makeLayers}} en la parte de arriba de sus ajustes.

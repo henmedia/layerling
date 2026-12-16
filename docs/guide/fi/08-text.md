@@ -87,6 +87,8 @@ Jos haluat tekstiä sivupinnalle, aseta ensin työtaso kyseiselle pinnalle, kats
 
 Kun teksti leikataan levyn läpi, O:n, A:n ja B:n kaltaisten kirjainten keskiosa irtoaa: se jää irralleen kirjaimen sisään ja putoaa pois. Työkalu {{ui:stencilBridges.title}} pitää sen kiinni levyssä pienillä silloilla sapluunan tapaan.
 
+![Sapluuna: pienet sillat pitävät kirjainten B, O ja A keskiosat paikoillaan.](shot:stencil)
+
 1. Vaihda tekstin tilaksi {{ui:inspector.hole}}, anna sen ulottua levyn läpi ja valitse molemmat – olivatpa ne ryhmitettyjä tai eivät.
 2. Napsauta valintanauhan ryhmässä {{ui:editor.section.splitShape}} työkalua {{ui:stencilBridges.title}}, napsauta valintaa hiiren oikealla painikkeella tai etsi se pikanäppäimellä [[Ctrl]]+[[K]]. Sillat näkyvät oranssina tulevilla paikoillaan.
 3. Aseta {{ui:stencilBridges.width}} ja {{ui:stencilBridges.count}}. {{ui:stencilBridges.height}} alkaa levyn paksuudesta; matalammat sillat asettuvat tasan levyn alareunan kanssa, keskelle tai tasan yläreunan kanssa sen mukaan, mitä {{ui:stencilBridges.position}} sanoo. Maalaussapluunassa ylhäällä olevat sillat jättävät alapuolelleen tilaa maalille.
@@ -142,6 +144,8 @@ Kirjoita nimet kenttään {{ui:textLayers.names}}, yksi riviä kohden, enintää
 ## Kuvakekyltit
 
 Kuvakekyltti on sama kyltti, mutta kirjainten sijaan siinä on SVG-kuvake: sydän, pilvi tai seuran logo. Päällä on kuvake, sen alla sama ääriviiva hieman leveämpänä toisella värillä ja alimpana reiätön levy.
+
+![Kuvakekyltti: päällä sydän, leveämpi reuna toisella värillä ja levy, jossa on reikä avainrenkaalle.](shot:icon-tag)
 
 - **Uusi kuvakekyltti:** valitse muotokirjastosta {{ui:shape.iconTag}}. Pieni ikkuna avautuu: napsauta {{ui:iconTag.browse}}, valitse SVG-, PNG- tai JPG-tiedosto, tarkista kuva, kirjoita kyltin {{ui:iconTag.width}} (leveimmästä kohdasta ilman avaimenperän korvaketta: kuvakkeen koko lasketaan siitä) ja napsauta {{ui:iconTag.ok}}. Kyltti asetetaan tulostusalustan keskelle samoilla kerroksilla kuin uusi nimikyltti.
 - **Luonnoskappaleesta:** tuodun SVG-tiedoston tai itse piirtämäsi luonnoksen asetusten yläosassa on painike {{ui:nameTag.makeLayers}}.

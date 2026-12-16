@@ -133,6 +133,8 @@ Si vous redimensionnez un corps évidé ultérieurement, layerling le creuse imm
 
 {{ui:editor.tool.lid}} crée le couvercle d'un corps ouvert en haut : une boîte évidée avec le dessus ouvert, un pot, un plateau. Sélectionne le corps et clique sur {{ui:editor.tool.lid}}. Dans la fenêtre, tu choisis le type :
 
+![Une boîte évidée et son couvercle, retourné avec la lèvre vers le haut, prêt à imprimer.](shot:lid)
+
 - {{ui:lid.type.plug}} : une plaque aussi grande que le corps avec en dessous une lèvre qui entre dans l'ouverture.
 - {{ui:lid.type.cap}} : une plaque plus large que le corps d'une paroi avec en dessous un rebord qui passe par-dessus l'extérieur.
 - {{ui:lid.type.both}} : une plaque plus large que le corps d'une paroi avec les deux : une lèvre dans l'ouverture et un rebord par-dessus l'extérieur. La paroi du corps se loge entre les deux dans une rainure, comme sur une boîte alimentaire.
@@ -222,6 +224,8 @@ Choisissez {{ui:lid.type.slideOver}} pour une boîte qui reste dehors, par exemp
 ## Moules et matrices
 
 {{ui:editor.tool.mold}} transforme un corps en moule pour le couler, ou en tampon et matrice pour l'imprimer dans une feuille. Le corps est le modèle maître, la forme que vous voulez copier. Sélectionnez-le et cliquez sur {{ui:editor.tool.mold}}. Dans la fenêtre, vous choisissez ce qui doit être créé :
+
+![Une boule et les deux moitiés de son moule, avec des cônes de centrage dans les coins.](shot:mold)
 
 - {{ui:mold.kind.twoPart}} : un moule rigide en deux moitiés, imprimé puis rempli directement : résine, plâtre, cire, savon, chocolat ou béton. Des cônes de centrage alignent les moitiés (l'un est plus petit, le moule ne se ferme donc que dans un sens), un entonnoir et un trou de coulée amènent la matière au point le plus haut du modèle maître, et des évents laissent sortir l'air là où il resterait piégé. Des encoches de levier sur le joint aident à séparer les moitiés, et des pattes de serrage avec trous de vis les maintiennent ensemble si vous le souhaitez.
 - {{ui:mold.kind.box}} : un cadre et une plaque de base pour couler du silicone autour du modèle maître imprimé. Le modèle repose dans un logement peu profond, le cadre se tient dans une rainure pour que rien ne fuie. La fenêtre indique la quantité de silicone nécessaire.

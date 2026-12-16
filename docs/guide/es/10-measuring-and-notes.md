@@ -102,6 +102,8 @@ La comprobación mide la malla de triángulos que recibe también el laminador. 
 
 Una nota recoge lo que la geometría no dice: «Este tornillo va 0,3 mm demasiado justo», «falta imprimir la tapa», «medida de Pedro». Coloca una con {{ui:editor.tool.note}} o con la tecla [[N]].
 
+![Una nota fijada a un cuerpo aparece como una chincheta numerada.](shot:notes)
+
 - Si colocas la nota **sobre un cuerpo**, se desplaza con él.
 - Si la colocas **al lado**, se queda en el plano de trabajo ({{ui:note.free}}).
 - {{ui:note.detach}} suelta del cuerpo una nota unida a él.

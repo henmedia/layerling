@@ -87,6 +87,8 @@ Para letras numa face lateral, coloca primeiro o plano de trabalho nessa face, v
 
 Quando cortadas através de uma placa, letras como O, A e B perdem o centro: este fica solto dentro da letra e cai. {{ui:stencilBridges.title}} segura-o à placa com pequenas pontes, como num estêncil.
 
+![Um estêncil: pequenas pontes seguram o centro das letras B, O e A.](shot:stencil)
+
 1. Muda o texto para {{ui:inspector.hole}}, deixa-o atravessar a placa e seleciona ambos, agrupados ou não.
 2. Clica em {{ui:stencilBridges.title}} no grupo {{ui:editor.section.splitShape}} do friso, clica com o botão direito na seleção ou encontra-o com [[Ctrl]]+[[K]]. As pontes aparecem a laranja no local onde vão ficar.
 3. Define {{ui:stencilBridges.width}} e {{ui:stencilBridges.count}}. {{ui:stencilBridges.height}} começa com a espessura da placa; pontes mais baixas ficam alinhadas à face inferior, a meio ou alinhadas à face superior da placa, conforme indica {{ui:stencilBridges.position}}. Num estêncil de spray, pontes no topo deixam espaço por baixo para a tinta.
@@ -142,6 +144,8 @@ Escreve os nomes em {{ui:textLayers.names}}, um por linha, até cem. O botão po
 ## Placas com ícone
 
 Uma placa com ícone é a mesma placa, mas com um ícone SVG em vez de letras: um coração, uma nuvem, o logótipo de um clube. O ícone em cima, por baixo o mesmo contorno um pouco mais largo numa segunda cor e, no fundo, uma placa sem furos.
+
+![Uma placa com ícone: um coração em cima, um rebordo mais largo numa segunda cor e a placa com furo para porta-chaves.](shot:icon-tag)
 
 - **Uma nova placa com ícone:** escolhe {{ui:shape.iconTag}} na biblioteca de formas. Abre-se uma pequena janela: clica em {{ui:iconTag.browse}}, escolhe um ficheiro SVG, PNG ou JPG, verifica a imagem, escreve a {{ui:iconTag.width}} da placa (no ponto mais largo, sem o ressalto da argola: o ícone é calculado a partir daí) e clica em {{ui:iconTag.ok}}. A placa fica no meio da plataforma, com as mesmas camadas de uma nova placa de identificação.
 - **A partir de um corpo de esboço:** um SVG importado, ou um esboço que desenhaste, tem {{ui:nameTag.makeLayers}} no topo das respetivas definições.

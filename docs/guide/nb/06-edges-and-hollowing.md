@@ -133,6 +133,8 @@ Hvis du endrer størrelsen på et uthulet legeme senere, huler layerling det ut 
 
 Verktøyet {{ui:editor.tool.lid}} lager lokket til et legeme som er åpent øverst: en boks du har hulet ut med åpen topp, en krukke, et brett. Velg legemet og klikk på {{ui:editor.tool.lid}}. I vinduet velger du typen:
 
+![En uthulet boks og lokket dens, snudd med innerkanten opp, klar til utskrift.](shot:lid)
+
 - {{ui:lid.type.plug}}: en plate like stor som legemet med en leppe under som går ned i åpningen.
 - {{ui:lid.type.cap}}: en plate én veggtykkelse bredere enn legemet med en kant under som går utenpå.
 - {{ui:lid.type.both}}: en plate én veggtykkelse bredere enn legemet med begge deler: en leppe ned i åpningen og en kant utenpå. Veggen på legemet sitter i et spor mellom dem, som på en matboks.
@@ -222,6 +224,8 @@ Velg {{ui:lid.type.slideOver}} for en boks som står ute, for eksempel på bagas
 ## Støpeformer og stempler
 
 Verktøyet {{ui:editor.tool.mold}} gjør et legeme om til en støpeform for å støpe det, eller til et stempel og en matrise for å presse det i plater. Legemet er originalmodellen – formen du vil kopiere. Velg det og klikk på {{ui:editor.tool.mold}}. I vinduet velger du hva som skal lages:
+
+![En kule og de to halvdelene av støpeformen dens, med kjegler i hjørnene.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: en stiv form i to halvdeler som skrives ut og støpes direkte i: resin, gips, voks, såpe, sjokolade eller betong. Kjegleformede styretapper retter inn halvdelene (én er mindre, slik at formen bare kan lukkes én vei), en trakt og et innløp leder massen inn på originalmodellens høyeste punkt, og luftekanaler slipper luften ut der den ellers ville blitt fanget. Brekkspor i skjøten hjelper til med å skille halvdelene, og klemmeører med bolthull holder dem sammen hvis du ønsker det.
 - {{ui:mold.kind.box}}: en ramme og en bunnplate for å helle silikon rundt den utskrevne originalmodellen. Originalmodellen sitter i en grunn fordypning, og rammen står i et spor slik at ingenting renner ut. Vinduet forteller hvor mye silikon som går med.

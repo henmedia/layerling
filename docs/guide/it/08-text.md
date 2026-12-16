@@ -87,6 +87,8 @@ Per scrivere su una faccia laterale, prima posiziona il piano di lavoro su quell
 
 Tagliate attraverso una piastra, lettere come O, A e B perdono il loro centro: resta libero dentro la lettera e cade. {{ui:stencilBridges.title}} lo trattiene alla piastra con piccoli ponticelli, come su uno stencil.
 
+![Uno stencil: piccoli ponticelli trattengono il centro delle lettere B, O e A.](shot:stencil)
+
 1. Imposta il testo su {{ui:inspector.hole}}, fallo passare attraverso la piastra e seleziona entrambi, raggruppati o no.
 2. Fai clic su {{ui:stencilBridges.title}} nel gruppo {{ui:editor.section.splitShape}} della barra, fai clic destro sulla selezione o cercalo con [[Ctrl]]+[[K]]. I ponticelli appaiono in arancione dove andranno.
 3. Imposta {{ui:stencilBridges.width}} e {{ui:stencilBridges.count}}. {{ui:stencilBridges.height}} parte dallo spessore della piastra; i ponticelli più bassi stanno a filo con il fondo, al centro o a filo con la cima della piastra, come indica {{ui:stencilBridges.position}}. Su uno stencil per vernice spray, i ponticelli in alto lasciano passare la vernice sotto.
@@ -142,6 +144,8 @@ Digita i nomi in {{ui:textLayers.names}}, uno per riga, fino a un massimo di cen
 ## Cartellini con icona
 
 Un cartellino con icona è uguale a un cartellino con nome, ma al posto delle lettere ha un’icona SVG, per esempio un cuore, una nuvola o il logo di un club. In cima c’è l’icona, sotto la stessa sagoma leggermente più larga in un secondo colore e, in basso, una piastra senza fori.
+
+![Una targhetta con icona: un cuore in cima, un bordo più largo in un secondo colore e la piastra con foro per portachiavi.](shot:icon-tag)
 
 - **Nuovo cartellino con icona:** scegli {{ui:shape.iconTag}} nella libreria delle forme. Si apre una piccola finestra: fai clic su {{ui:iconTag.browse}}, scegli un file SVG, PNG o JPG, controlla l’anteprima, inserisci {{ui:iconTag.width}} del cartellino (nel punto più largo, senza la linguetta) e fai clic su {{ui:iconTag.ok}}. Il cartellino appare al centro della piastra con gli stessi livelli di un nuovo cartellino con nome.
 - **Da un corpo creato con uno schizzo:** un SVG importato o uno schizzo disegnato da te offre {{ui:nameTag.makeLayers}} in cima alle impostazioni.

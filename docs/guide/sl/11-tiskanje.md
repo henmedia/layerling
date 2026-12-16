@@ -52,6 +52,8 @@ Kako strmo zmore tvoj tiskalnik, nastaviš v nastavitvah pod {{ui:workspace.appe
 
 Del, ki ga tiskaš poševno na robu, na primer pod 45°, pogosto ne potrebuje podpor: njegove ploskve so dovolj strme. Stoji pa na tankem robu in se lahko prevrne. {{ui:supportRib.title}} ga drži: pod njegovo spodnjo ploskvijo z majhno režo stoji tanko rebro na ovalni nogi, drobni mostički pa del pridržijo. Del najprej obrni na rob in naj stoji na podlagi.
 
+![Plošča, ki se tiska poševno pod 45°, podprta s podpornim rebrom pod njeno spodnjo ploskvijo.](shot:support-rib)
+
 1. Izberi del in klikni {{ui:supportRib.title}} v skupini {{ui:editor.section.splitShape}} na traku, desno klikni del ali ga poišči s [[Ctrl]]+[[K]].
 2. Klikni spodnjo ploskev tam, kjer naj stoji rebro. Ploskev mora gledati navzdol, biti nagnjena med 15° in 75° in segati do podlage; rebro gre od tvojega klika naravnost navzdol po ploskvi. Če je spodnji rob dela zaobljen ali posnet, sme ploskev končati do 3 mm nad podlago: klikni ravno ploskev nad zaobljenjem.
 3. Nastavi {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} in {{ui:supportRib.firstLayer}} kot v svojem rezalniku. Rebro je debelo dve progi šobe, reža do dela pol proge; vsak mostiček je širok eno progo in visok natanko eno plast ter leži na plasti tiska, da ga rezalnik natisne kot eno tanko progo, ki se čisto odlomi. {{ui:supportRib.height}} pove, kako visoko rebro seže po ploskvi (na začetku do polovice), {{ui:supportRib.bridgeSpacing}} pa, kako narazen so mostički, v celih plasteh.
@@ -107,6 +109,8 @@ Papir ne pokaže odstopanj vašega 3D-tiskalnika: plastika se malo skrči, luknj
 ### Analiza tiska in pogled plasti
 
 {{ui:editor.tool.layerCheck}} ob {{ui:editor.tool.printCheck}} gre korak dlje: izbrane predmete (ali vse vidne) razreže na plasti, ki jih nanaša tvoj tiskalnik, in vsako plast primerja s plastjo pod njo, vse naenkrat. Plasti ti ni treba listati, da bi našel težavo: okno našteje svoje **ugotovitve**, najprej težave (rdeče), nato namige (rumene), od spodaj navzgor. Vsaka vrstica pove, kje in kako hudo, na primer »Plasti 83–97 (16,6–19,4 mm): Previs 62°, 1,4 cm²«, in kaj pomaga. Zaporedne plasti z isto težavo na istem mestu dajo eno ugotovitev.
+
+![Analiza tiska krogle.](shot:layer-view)
 
 Preden pogleda plasti, preveri celoto: del, ki sega v tiskalno podlago ({{ui:finding.kind.inBed}}; plasti pod delovno ravnino se ne štejejo), del, ki lebdi nad njo, mrežo, ki ni zaprta, del, večji od tiskalnika, izbranega v nastavitvah. Nato plast za plastjo: {{ui:finding.kind.unsupported}} (mesto, ki se začne brez česar koli pod sabo, na primer kraka črke T), {{ui:finding.kind.overhang}} (namig od 45°, težava od 60° od navpičnice), {{ui:finding.kind.bridge}} (namig od razpona 10 mm), {{ui:finding.kind.thinWall}} (pod dvema linijama šobe), {{ui:finding.kind.smallIsland}} (ločeno mesto pod 2 mm², ki se nadaljuje 2 mm ali več) in {{ui:finding.kind.adhesion}}. Na vrhu izberi {{ui:layerCheck.layerHeight}} in {{ui:layerCheck.nozzle}}; meje so pod {{ui:layerCheck.advanced}}. Mesta pod 0,05 mm², na primer konica ali zadnja plast, se ne ocenjujejo. Preverjanje teče v ozadju z vrstico napredka; {{ui:layerCheck.stop}} ga takoj ustavi.
 

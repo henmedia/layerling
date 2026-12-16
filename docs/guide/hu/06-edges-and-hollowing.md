@@ -133,6 +133,8 @@ Ha egy kiüregelt testet később átméretezel, a layerling azonnal újra kiür
 
 A(z) {{ui:editor.tool.lid}} fedelet készít egy felül nyitott testhez: egy nyitott tetővel kiüregelt dobozhoz, cseréphez, tálcához. Jelöld ki a testet, és kattints a(z) {{ui:editor.tool.lid}} gombra. Az ablakban kiválasztod a fajtát:
 
+![Egy kiüregelt doboz és a fedele, megfordítva, peremmel felfelé, nyomtatásra készen.](shot:lid)
+
 - {{ui:lid.type.plug}}: a testtel azonos méretű lap, alatta perem, amely a nyílásba illeszkedik.
 - {{ui:lid.type.cap}}: a testnél egy falvastagsággal szélesebb lap, alatta perem, amely kívülről öleli körbe.
 - {{ui:lid.type.both}}: a testnél egy falvastagsággal szélesebb lap, alatta mindkettő: perem a nyílásba és perem kívül körbe. A test fala a kettő közötti horonyban ül, mint egy ételtároló dobozon.
@@ -222,6 +224,8 @@ Válaszd a {{ui:lid.type.slideOver}} típust egy kint álló dobozhoz, például
 ## Öntőformák és matricák
 
 Az {{ui:editor.tool.mold}} egy testből formát készít, hogy kiöntsd, vagy bélyeget és matricát, hogy vékony anyagba préseld. A test a mesterminta, az alak, amelyet le szeretnél másolni. Jelöld ki, és kattints az {{ui:editor.tool.mold}} gombra. Az ablakban kiválasztod, mi készüljön:
+
+![Egy gömb és az öntőformájának két fele, a sarkokban illesztőkúpokkal.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: merev, kétfeles forma, kinyomtatva és közvetlenül önthető: gyanta, gipsz, viasz, szappan, csokoládé vagy beton. Központosító kúpok illesztik a feleket (az egyik kisebb, így a forma csak egyféleképpen zárul), egy tölcsér és egy beömlő a mesterminta legmagasabb pontján vezeti be az anyagot, a légzők pedig ott engedik ki a levegőt, ahol bennrekedne. Az illesztésen lévő feszítőnyílások segítenek szétválasztani a feleket, és ha szeretnéd, csavarfuratos szorítófülek tartják őket össze.
 - {{ui:mold.kind.box}}: keret és alaplap, hogy szilikont önts a kinyomtatott mesterminta köré. A mesterminta egy sekély fészekben ül, a keret egy horonyban áll, így semmi sem folyik ki. Az ablak megmutatja, mennyi szilikon kell.

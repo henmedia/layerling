@@ -102,6 +102,8 @@ Tarkistus mittaa kolmioverkkoa, jonka viipalointiohjelma saa. Pyöreä akseli ja
 
 Muistiinpano tallentaa sen, mitä geometria ei kerro: ”Tämä ruuvi on 0,3 mm liian tiukka”, ”tulosta kansi vielä”, ”mitta Pekalta”. Lisää muistiinpano työkalulla {{ui:editor.tool.note}} tai näppäimellä [[N]].
 
+![Kappaleeseen kiinnitetty muistiinpano näkyy numeroituna nastana.](shot:notes)
+
 - Jos asetat muistiinpanon **kappaleen päälle**, se liikkuu kappaleen mukana.
 - Jos asetat sen **viereen**, se pysyy työtasolla ({{ui:note.free}}).
 - {{ui:note.detach}} irrottaa kiinnitetyn muistiinpanon kappaleesta.

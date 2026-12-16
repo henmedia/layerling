@@ -87,6 +87,8 @@ Bir yan yüze yazı eklemek için önce çalışma düzlemini o yüze yerleştir
 
 Bir plakayı boydan boya kestiğinizde O, A ve B gibi harfler orta kısımlarını kaybeder: orta parça harfin içinde gevşek kalır ve düşer. {{ui:stencilBridges.title}} onu bir şablondaki gibi küçük köprülerle plakaya tutturur.
 
+![Bir şablon: küçük köprüler B, O ve A harflerinin orta kısımlarını tutar.](shot:stencil)
+
 1. Metni {{ui:inspector.hole}} olarak değiştirin, plakayı boydan boya geçmesini sağlayın ve gruplanmış olsun ya da olmasın ikisini birden seçin.
 2. Şeridin {{ui:editor.section.splitShape}} grubundaki {{ui:stencilBridges.title}} öğesine tıklayın, seçime sağ tıklayın veya [[Ctrl]]+[[K]] ile bulun. Köprüler yerleştirilecekleri yerde turuncu renkte görünür.
 3. {{ui:stencilBridges.width}} ve {{ui:stencilBridges.count}} değerlerini ayarlayın. {{ui:stencilBridges.height}} plakanın kalınlığıyla başlar; daha alçak köprüler, {{ui:stencilBridges.position}} ayarının belirttiği şekilde plakanın altıyla hizalı, ortada veya üstüyle hizalı durur. Sprey şablonunda üstte yer alan köprüler altlarında boya için yer bırakır.
@@ -142,6 +144,8 @@ Her değişiklik anında görünür. Etiket bir pakettir: tek parça hâlinde ha
 ## Simge etiketleri
 
 Simge etiketi, harfler yerine bir SVG simgesi içeren aynı etikettir: bir kalp, bir bulut, bir kulüp logosu. Üstte simge, altında ikinci bir renkte biraz daha geniş aynı dış hat, en altta ise deliksiz bir plaka.
+
+![Bir simge etiketi: üstte bir kalp, ikinci bir renkte daha geniş bir kenar ve anahtarlık delikli plaka.](shot:icon-tag)
 
 - **Yeni bir simge etiketi:** şekil kütüphanesinden {{ui:shape.iconTag}} öğesini seçin. Küçük bir pencere açılır: {{ui:iconTag.browse}} düğmesine tıklayın, bir SVG, PNG veya JPG dosyası seçin, resmi kontrol edin, etiketin (anahtarlık kulakçığı hariç en geniş noktasındaki) {{ui:iconTag.width}} değerini girin ve {{ui:iconTag.ok}} düğmesine tıklayın. Etiket, yeni bir isimlikle aynı katmanlara sahip olarak baskı tablasının ortasına yerleşir.
 - **Bir çizim gövdesinden:** içe aktarılmış bir SVG veya kendi çizdiğiniz bir çizim gövdesinin ayarlarının en üstünde {{ui:nameTag.makeLayers}} düğmesi bulunur.

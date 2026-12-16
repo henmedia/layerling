@@ -87,6 +87,8 @@ Untuk tulisan pada permukaan sisi, letakkan satah kerja pada permukaan itu terle
 
 Apabila memotong menembusi plat, huruf seperti O, A dan B kehilangan bahagian tengahnya: ia terletak longgar di dalam huruf dan terjatuh. {{ui:stencilBridges.title}} menahannya pada plat dengan jambatan kecil, seperti pada stensil.
 
+![Stensil: jambatan kecil menahan bahagian tengah huruf B, O dan A.](shot:stencil)
+
 1. Tukar teks kepada {{ui:inspector.hole}}, biarkan ia menembusi plat dan pilih kedua-duanya, sama ada dihimpunkan atau tidak.
 2. Klik {{ui:stencilBridges.title}} dalam kumpulan {{ui:editor.section.splitShape}} pada reben, klik kanan pilihan itu, atau carinya dengan [[Ctrl]]+[[K]]. Jambatan dipaparkan dalam warna jingga di tempat ia akan diletakkan.
 3. Tetapkan {{ui:stencilBridges.width}} dan {{ui:stencilBridges.count}}. {{ui:stencilBridges.height}} bermula pada ketebalan plat; jambatan yang lebih rendah terletak rata dengan bahagian bawah, di tengah atau rata dengan bahagian atas plat, seperti yang dinyatakan oleh {{ui:stencilBridges.position}}. Pada stensil semburan, jambatan di bahagian atas meninggalkan ruang di bawahnya untuk cat.
@@ -142,6 +144,8 @@ Taipkan nama-nama ke dalam {{ui:textLayers.names}}, satu nama bagi setiap baris,
 ## Tag ikon
 
 Tag ikon ialah tag yang sama dengan ikon SVG dan bukannya huruf: bentuk hati, awan, atau logo kelab. Ikon di bahagian atas, di bawahnya garis luar yang sama sedikit lebih lebar dalam warna kedua, dan di bahagian paling bawah ialah plat tanpa lubang.
+
+![Tag ikon: bentuk hati di bahagian atas, bingkai lebih lebar dalam warna kedua dan plat dengan lubang cincin kunci.](shot:icon-tag)
 
 - **Tag ikon baharu:** pilih {{ui:shape.iconTag}} dalam pustaka bentuk. Satu tetingkap kecil akan terbuka: klik {{ui:iconTag.browse}}, pilih fail SVG, PNG, atau JPG, semak gambar tersebut, taipkan {{ui:iconTag.width}} bagi tag itu (pada titik terlebarnya, tanpa tab gelang kunci: saiz ikon dikira daripadanya) dan klik {{ui:iconTag.ok}}. Tag akan diletakkan di tengah-tengah plat, dalam lapisan yang sama seperti tag nama baharu.
 - **Daripada jasad lakaran:** SVG yang diimport, atau lakaran yang anda lukis, mempunyai {{ui:nameTag.makeLayers}} di bahagian atas tetapannya.

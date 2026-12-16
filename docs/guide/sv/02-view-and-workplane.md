@@ -147,6 +147,8 @@ För att titta rakt mot arbetsytan trycker du [[P]] eller klickar på {{ui:camer
 
 När en design innehåller mer än en enda byggplatta rymmer – till exempel en låda med lock och insatser – kan den ha flera byggplattor. Klicka på {{ui:editor.tool.buildPlates}} i gruppen {{ui:editor.group.arrange}} eller välj {{ui:plates.moveTo}} i högerklicksmenyn på en kropp. En list dyker upp längst ned i vyn med en knapp för varje platta; siffran anger hur många kroppar som står på den.
 
+![Två byggplattor bredvid varandra, med en kropp på varje.](shot:build-plates)
+
 - Varje platta är lika stor som arbetsytan, och plattorna ligger bredvid varandra till höger om den första med 20 mm mellanrum. En kropp hör till den platta där mitten av dess fotavtryck står, så att dra över den flyttar den till den andra plattan. En design rymmer upp till 12 plattor.
 - Ett klick på en platta i listen centrerar vyn på den, och nya former, importerade filer och inklistrade delar landar då på den. {{ui:plates.showAll}} visar alla på en gång. Ett dubbelklick på en platta, eller {{ui:plates.rename}}, ger den ett namn som ”Lock”, vilket skrivs ut på plattan.
 - {{ui:plates.selectBodies}}, knappen efter {{ui:plates.remove}}, markerar alla synliga kroppar på den aktiva plattan. Så flyttas en hel platta till en annan design: markera den, tryck [[Ctrl]]+[[C]] för att kopiera eller [[Ctrl]]+[[X]] för att ta ut den, öppna den andra designen, klicka på plattan den ska till och tryck [[Ctrl]]+[[V]]. Delarna hamnar på den plattan ordnade som förut. [[Delete]] tömmer plattan i stället.

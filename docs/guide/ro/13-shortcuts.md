@@ -15,6 +15,8 @@ Caseta din partea de sus a ferestrei caută în listă: păstrează doar comenzi
 
 Nu găsești o unealtă? Apasă [[Ctrl]]+[[K]] sau fă clic pe lupa din zona {{ui:editor.group.help}}, apoi scrie ce cauți: o unealtă („rotunjire”, „oglindire”), o formă („cilindru”) sau o comandă („export”, „anulare”). Deplasează-te cu tastele săgeți și apasă [[Enter]], sau fă clic pe intrare.
 
+![Căutarea de comenzi, deschisă peste editor.](shot:command-search)
+
 - Căutarea înțelege deopotrivă cuvântul englezesc și pe cel nemțesc și ignoră literele mari și umlauturile: „aushoehlen” găsește {{ui:editor.tool.hollow}}. Căutarea funcționează în orice scriere: un nume este găsit așa cum este afișat în limba interfeței („円柱” în japoneză). Literele cu lățime completă și cele cu lățime pe jumătate, katakana și hiragana, precum și diacriticele se consideră la fel.
 - Fiecare intrare arată tastele care fac același lucru și grupul din panglică în care se află, ca să înveți unde este.
 - Intrările estompate nu pot rula acum, de obicei pentru că nu este selectat nimic. Rămân în listă, astfel că și așa căutarea îți spune unde se află unealta.

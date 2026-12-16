@@ -133,6 +133,8 @@ Se você redimensionar um corpo vazado depois, o layerling o vaza de novo no nov
 
 {{ui:editor.tool.lid}} cria a tampa para um corpo aberto em cima: uma caixa que você vazou com o topo aberto, um pote, uma bandeja. Selecione o corpo e clique em {{ui:editor.tool.lid}}. Na janela você escolhe o tipo:
 
+![Uma caixa vazada e sua tampa, virada com a aba interna para cima, pronta para imprimir.](shot:lid)
+
 - {{ui:lid.type.plug}}: uma placa do tamanho do corpo com uma aba interna por baixo que entra na abertura.
 - {{ui:lid.type.cap}}: uma placa mais larga que o corpo em uma espessura de parede, com uma aba externa por baixo que passa por fora.
 - {{ui:lid.type.both}}: uma placa mais larga que o corpo em uma espessura de parede, com ambas: uma aba interna que entra na abertura e uma aba externa que passa por fora. A parede do corpo assenta num sulco entre elas, como em um pote de alimentos.
@@ -222,6 +224,8 @@ Escolha {{ui:lid.type.slideOver}} para uma caixa que fica ao ar livre, por exemp
 ## Moldes e matrizes
 
 {{ui:editor.tool.mold}} transforma um corpo em um molde para fundi-lo, ou em um cunho e matriz para prensá-lo em chapa. O corpo é o modelo mestre, a forma que você quer copiar. Selecione-o e clique em {{ui:editor.tool.mold}}. Na janela você escolhe o que criar:
+
+![Uma esfera e as duas metades do seu molde, com cones de alinhamento nos cantos.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: um molde rígido em duas metades, impresso e fundido direto nele: resina, gesso, cera, sabão, chocolate ou concreto. Cones de encaixe alinham as metades (um é menor, para o molde fechar de um jeito só), um funil e um canal de vazamento conduzem o material pelo ponto mais alto do modelo mestre, e respiros deixam o ar sair onde ficaria preso. Fendas de alavanca na junta ajudam a separar as metades, e orelhas de fixação com furos para parafusos as mantêm unidas se você quiser.
 - {{ui:mold.kind.box}}: uma moldura e uma placa de base para despejar silicone em volta do modelo mestre impresso. O modelo mestre assenta em um berço raso, a moldura encaixa numa ranhura para nada vazar. A janela diz quanto silicone é necessário.

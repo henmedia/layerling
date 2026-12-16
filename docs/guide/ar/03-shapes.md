@@ -213,6 +213,8 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 أخاديد أو تخريش أو خلايا نحل أو نتوءات على جسم، لقبضة أفضل أو للمظهر: افتح {{ui:inspector.surfaceTexture}} في إعدادات الشكل. الزر {{ui:inspector.surfaceTexture}} في مجموعة {{ui:editor.section.surface}} في الأعلى يفعل الشيء نفسه: يفتح البطاقة للجسم المحدد ويغلقها، ويبقى مضاءً ما دامت البطاقة مفتوحة. على خلاف البطاقات الأخرى لا يتذكرها layerling: عندما تختار جسمًا آخر أو لا تختار شيئًا، تُغلق مجددًا.
 
+![أسطوانتان بنسيج سطح: خلايا نحل وتخريش.](shot:surface-texture)
+
 1. اختر {{ui:inspector.surfacePattern}} و{{ui:inspector.surfaceSpacing}} و{{ui:inspector.surfaceDepth}}. يحدد {{ui:inspector.surfaceDirection}} هل يدخل النقش في الجسم أم يبرز منه. لـ{{ui:surfaceTexture.bumps}} يختار {{ui:inspector.surfaceBumpShape}} بين {{ui:surfaceTexture.bumpDome}} و{{ui:surfaceTexture.bumpCone}} و{{ui:surfaceTexture.bumpSoft}} و{{ui:surfaceTexture.bumpFlat}}. وتحت {{ui:inspector.surfaceBumpGrid}} تكون {{ui:surfaceTexture.bumpGridStaggered}}، كل صف ثانٍ مزاح بنصف مسافة، أو في {{ui:surfaceTexture.bumpGridStraight}}.
 2. تحت {{ui:inspector.surfaceProjection}} خذ {{ui:surfaceTexture.cylinder}} للأجسام المستديرة مثل كوب أو مقبض دوّار أو يد. يدور النقش حول {{ui:inspector.surfaceAxis}}، وتُقرّب المسافة قليلًا كي يدور عدد صحيح من الأخاديد أو الخلايا: فينغلق النقش دون درز. يناسب {{ui:surfaceTexture.allRound}} الأجسام غير المستديرة، و{{ui:surfaceTexture.flatProjection}} غطاءً أو لوحًا يُرى من الأعلى. اتركه على {{ui:surfaceTexture.auto}} فيختار Layerling عنك: {{ui:surfaceTexture.cylinder}} على الأجسام المستديرة وعلى الأجسام ذات الزوايا القائمة مثل صندوق (يتبع النقش عندئذ المحيط ويلتف حول الحواف دون درز، والنقش البارز ينثني حولها)، و{{ui:surfaceTexture.allRound}} على الأجسام ذات الزوايا الأخرى. على الكرة أو أي جسم آخر مستدير من كل الجهات ينضغط النقش الملتف حول المحور كلما اتجه إلى الأعلى ويلتقي هناك على شكل نجمة. لهذا يوجد {{ui:surfaceTexture.even}} للأنماط {{ui:surfaceTexture.honeycomb}} و {{ui:surfaceTexture.bumps}} و {{ui:surfaceTexture.cells}} و {{ui:surfaceTexture.hammered}} و {{ui:surfaceTexture.topographic}}، ويختاره {{ui:surfaceTexture.auto}} تلقائيًا على الكرة والأجسام المقبّبة المماثلة: يُوزَّع النقش بالتساوي على السطح نفسه، بالحجم نفسه في الأعلى كما في الوسط. عند ضبط {{ui:inspector.surfaceTopFree}} على 0 يصل إلى أعلى القمة.
 3. انقر على {{ui:inspector.surfaceApply}}. يستغرق الجسم الكبير بضع ثوانٍ، ويمكنك متابعة العمل في أثناء ذلك.
@@ -282,6 +284,8 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 {{ui:shape.vase}} جسم قائم بذاته للمزهريات والأصص وأغطية المصابيح. مقاساتها تحت {{ui:inspector.properties}}، وهيئتها في بطاقة {{ui:inspector.vaseForm}} ونقشها في بطاقة {{ui:inspector.vasePattern}}؛ ويمكن تغيير كل ذلك في أي وقت، حتى بعد الحفظ:
 
+![مزهرية مع إعداداتها: القطر والارتفاع أولًا، وأسفلهما الهيئة والنقش في بطاقتين منفصلتين.](shot:vase)
+
 - {{ui:prop.vaseProfile}}: زجاجة، منتفخ، وعاء بعنق، برميل، أسطوانة أو قمع. الارتفاع وأكبر قطر هما المقاسان الخاصان بالشكل: اسحب المقابض، أو اكتب {{ui:prop.vaseDiameter}} و{{ui:prop.height}}.
 - {{ui:prop.vaseSection}}: دائرة، أو مضلع بزوايا مدوّرة، أو موجة (ناعمة، مدببة، أقواس أو زعانف). يديره {{ui:prop.vaseTwist}} على طول الارتفاع، ويجعله {{ui:prop.vaseSway}} يتأرجح ذهابًا وإيابًا.
 - {{ui:prop.vaseVaseMode}}: عند تشغيله تكون المزهرية جسمًا مصمتًا لوضع المزهرية في برنامج التقطيع (ويسمى أيضًا الطباعة الحلزونية): يطبع البرنامج جدارًا واحدًا في حلزون ويترك القمة والحشو. يعرضها {{ui:prop.vasePrintView}} كما ستُطبع، وعاءً رقيقًا مفتوحًا من الأعلى؛ وعند إيقافه ترى الجسم المصمت. ومع إيقاف {{ui:prop.vaseVaseMode}} تحصل المزهرية على جدار وقاعدة حقيقيين لطباعة عادية. ومع {{ui:prop.vaseBottom}} عند 0 مم لا يكون للمزهرية المجوفة قاع: أنبوب مفتوح من الطرفين، للأجراس والمباسم والأنابيب. {{ui:prop.vaseRimEdge}} و{{ui:prop.vaseBaseEdge}} يدوّران أو يشطفان حافة الفوهة في الأعلى والحافة الخارجية للقاع، ولكل منهما {{ui:lid.topEdgeSize}} خاص به. في المزهرية المجوفة تُشكَّل الحافة من الخارج والداخل، بنصف الجدار على الأكثر من كل جهة، فتنتج شفة مستديرة تمامًا؛ ويبقى النقش على الجدار ونسيج السطح كما هما.
@@ -333,6 +337,8 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 ## إطار صورة
 
 {{ui:shape.pictureFrame}} إطار لصورة فوتوغرافية أو مطبوعة، وفي ظهره تجويف للزجاج والصورة والإطار الداخلي (باس-بارتو) واللوح الخلفي. تجده في المكتبة تحت {{ui:library.section.decorative}}. يستلقي على ظهره ووجهه إلى الأعلى، لأنه هكذا يُطبع دون دعامات. يُبنى الإطار من إعداداته في كل مرة، ولذلك يمكن تغيير كل شيء فيه في أي وقت:
+
+![إطار صورة مستلقٍ على ظهره ووجهه إلى الأعلى، كما يُطبع.](shot:picture-frame)
 
 - {{ui:pictureFrame.format}}: مقاس شائع مثل 13 × 18 سم أو A4، أو {{ui:pictureFrame.formatOwn}} مع {{ui:pictureFrame.artWidth}} و{{ui:pictureFrame.artHeight}}. {{ui:pictureFrame.overlap}} هو المسافة التي يغطي بها الإطار حافة الصورة من الأمام.
 - {{ui:pictureFrame.glass}} و{{ui:pictureFrame.artThickness}} و{{ui:pictureFrame.backerThickness}} تحدد عمق التجويف. مع {{ui:pictureFrame.mat}} يوضع إطار داخلي أمام الصورة؛ و{{ui:pictureFrame.matBorder}} هو العرض الذي يظهر منه حول الصورة، ويكبر الإطار بالقدر نفسه.
@@ -419,6 +425,8 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 ## مشبك أنبوب
 
 يلتف {{ui:shape.pipeClamp}} حول أنبوب أو قضيب ويُشدّ ببرغي وصامولة. تجده ضمن {{ui:library.section.connections}}. يوضع مسطحًا كما يُطبع، بحيث يكون محور الأنبوب عموديًا والبرغي أفقيًا.
+
+![مشبك أنبوب من قطعة واحدة، مع جيب للصامولة في إحدى عروتيه.](shot:pipe-clamp)
 
 - يبدّل {{ui:pipeClamp.parts}} بين {{ui:pipeClamp.onePiece}} و{{ui:pipeClamp.twoHalves}} (فجوتان متقابلتان وبرغيان). ويبني {{ui:pipeClamp.strap}} نصف حلقة مع أذنين مسطحتين للتثبيت على الجدار وثقوب نافذة وتجويف اختياري لرأس البرغي (دون جيب صامولة ولأنبوب واحد فقط). فعّل {{ui:pipeClamp.singleEar}} للحصول على مشبك بثقب واحد وأذن على جانب واحد فقط. يؤدي تشغيل {{ui:pipeClamp.slots}} (لأنبوب واحد فقط) إلى قطع فتحات ضيقة في التجويف على كامل العرض، فتنثني الحلقة بدل أن تتعرض للإجهاد عند دفعها فوق أنبوب كبير؛ وتضبطها {{ui:pipeClamp.slotWidth}} و{{ui:pipeClamp.slotPitch}} و{{ui:pipeClamp.slotDepth}}، ويبقى الجدار الخارجي دائمًا بسماكة 1.2 مم على الأقل. أما {{ui:pipeClamp.pClip}} فيصنع شريطاً رفيعاً يلتف حول الأنبوب أو الكابل بالكامل تقريباً مع لسانين مسطحين مستديرين أحدهما فوق الآخر وبينهما {{ui:pipeClamp.gap}}، ويمر برغي جداري واحد عبر اللسانين معاً (لأنبوب واحد فقط، بدون تجويف رأس أو صامولة).
 - يضيف {{ui:pipeClamp.spacer}} (مع {{ui:pipeClamp.strap}} فقط) لوحًا منفصلًا يوضع بين المشبك والجدار، فيبتعد الأنبوب عن الجدار بمقدار {{ui:pipeClamp.spacerThickness}}. له محيط المشبك نفسه وثقوب البراغي نفسها، ويوضع بجانب المشبك جاهزًا للطباعة. اختر براغي أطول بهذا المقدار.

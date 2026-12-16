@@ -147,6 +147,8 @@ Vil du se lige ind på arbejdsplanet, så tryk [[P]] eller klik på {{ui:camera.
 
 Når et design rummer mere, end én plade kan printe, for eksempel en æske med låg og indsatser, kan det få flere byggeplader. Klik på {{ui:editor.tool.buildPlates}} i gruppen {{ui:editor.group.arrange}}, eller vælg {{ui:plates.moveTo}} i menuen ved et højreklik på et legeme. Nederst i visningen kommer en linje med én knap pr. plade; tallet på den siger, hvor mange legemer der står på pladen.
 
+![To byggeplader ved siden af hinanden, med ét legeme på hver.](shot:build-plates)
+
 - Hver plade er lige så stor som arbejdsfladen, og pladerne ligger side om side til højre for den første, 20 mm fra hinanden. Et legeme hører til den plade, midten af dets grundflade står på, så trækker man det over, står det på den anden plade. Et design har op til 12 plader.
 - Et klik på en plade i linjen viser den, og nye former, importerede filer og indsatte dele lander så på den. {{ui:plates.showAll}} viser dem alle. Et dobbeltklik på en plade eller {{ui:plates.rename}} giver den et navn som "Låg", der står skrevet på pladen.
 - {{ui:plates.selectBodies}}, knappen efter {{ui:plates.remove}}, vælger alle synlige legemer på den aktive plade. Sådan kommer en hel plade over i et andet design: vælg den, tryk [[Ctrl]]+[[C]] for at kopiere eller [[Ctrl]]+[[X]] for at tage den ud, åbn det andet design, klik på pladen, den skal på, og tryk [[Ctrl]]+[[V]]. Delene lander på den plade, lagt ud som før. [[Delete]] tømmer pladen i stedet.

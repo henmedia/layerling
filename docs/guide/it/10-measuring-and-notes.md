@@ -102,6 +102,8 @@ Il controllo misura la mesh di triangoli che riceve anche lo slicer. Un perno ro
 
 Una nota registra informazioni che la geometria non può esprimere: “Questa vite è troppo stretta di 0,3 mm”, “stampare il coperchio?” oppure “misura presa da Peter”. Inseriscila con {{ui:editor.tool.note}} o premendo [[N]].
 
+![Una nota fissata a un corpo appare come una puntina numerata.](shot:notes)
+
 - Se posizioni la nota **su un corpo**, si sposta insieme a esso.
 - Se la posizioni **accanto a un corpo**, resta sul piano di lavoro ({{ui:note.free}}).
 - {{ui:note.detach}} stacca dal corpo una nota associata.

@@ -147,6 +147,8 @@ Para olhar direto para o plano de trabalho, pressione [[P]] ou clique em {{ui:ca
 
 Quando um projeto tem mais peças do que cabem em uma mesa — uma caixa com a tampa e divisórias, por exemplo —, ele pode ter várias mesas de impressão. Clique em {{ui:editor.tool.buildPlates}} no grupo {{ui:editor.group.arrange}}, ou escolha {{ui:plates.moveTo}} no menu de um clique direito em um corpo. Aparece uma barra na parte inferior da vista com um botão por mesa; o número nela indica quantos corpos estão nessa mesa.
 
+![Duas mesas de impressão lado a lado, com um corpo em cada uma.](shot:build-plates)
+
 - Cada mesa tem o mesmo tamanho do plano de trabalho, e as mesas ficam lado a lado à direita da primeira, com 20 mm de distância entre elas. Um corpo pertence à mesa onde fica o centro da base dele, então arrastá-lo para o lado o coloca na outra mesa. Um projeto comporta até 12 mesas.
 - Um clique em uma mesa na barra olha para ela, e novas formas, arquivos importados e peças coladas passam a cair nela. {{ui:plates.showAll}} mostra todas elas. Um clique duplo em uma mesa, ou {{ui:plates.rename}}, dá a ela um nome como "Tampa", que fica escrito na mesa.
 - {{ui:plates.selectBodies}}, o botão depois de {{ui:plates.remove}}, seleciona todos os corpos visíveis da mesa ativa. É assim que uma mesa inteira vai para outro projeto: selecione-a, pressione [[Ctrl]]+[[C]] para copiar ou [[Ctrl]]+[[X]] para recortar, abra o outro projeto, clique na mesa onde ela deve ir e pressione [[Ctrl]]+[[V]]. As peças caem naquela mesa dispostas como estavam. Em vez disso, [[Delete]] esvazia a mesa.

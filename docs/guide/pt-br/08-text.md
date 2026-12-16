@@ -87,6 +87,8 @@ Para colocar texto em uma face lateral, primeiro apoie o plano de trabalho nessa
 
 Quando atravessam uma placa de ponta a ponta, letras como O, A e B perdem o miolo: ele fica solto dentro da letra e cai. {{ui:stencilBridges.title}} prende esse miolo à placa com pequenas pontes, como em um estêncil.
 
+![Um estêncil: pequenas pontes seguram o miolo das letras B, O e A.](shot:stencil)
+
 1. Passe o texto para {{ui:inspector.hole}}, deixe-o atravessar a placa e selecione os dois, agrupados ou não.
 2. Clique em {{ui:stencilBridges.title}} no grupo {{ui:editor.section.splitShape}} da barra de opções, clique com o botão direito na seleção ou encontre a ferramenta com [[Ctrl]]+[[K]]. As pontes aparecem em laranja onde vão ficar.
 3. Defina {{ui:stencilBridges.width}} e {{ui:stencilBridges.count}}. {{ui:stencilBridges.height}} começa com a espessura da placa; pontes mais baixas ficam rentes à parte de baixo, no meio ou rentes ao topo da placa, conforme o ajuste em {{ui:stencilBridges.position}}. Em um estêncil para spray, pontes no topo deixam espaço por baixo para a tinta.
@@ -142,6 +144,8 @@ Digite os nomes em {{ui:textLayers.names}}, um por linha, até cem. O botão aba
 ## Etiquetas de ícone
 
 Uma etiqueta de ícone é a mesma etiqueta, mas com um ícone SVG em vez de letras: um coração, uma nuvem, o logotipo de um clube. O ícone em cima, por baixo dele o mesmo contorno um pouco mais largo em uma segunda cor e, no fundo, uma placa sem furos.
+
+![Uma etiqueta de ícone: um coração em cima, uma borda mais larga em uma segunda cor e a placa com furo para chaveiro.](shot:icon-tag)
 
 - **Uma nova etiqueta de ícone:** escolha {{ui:shape.iconTag}} na biblioteca de formas. Uma janelinha se abre: clique em {{ui:iconTag.browse}}, escolha um arquivo SVG, PNG ou JPG, confira a imagem, digite a {{ui:iconTag.width}} da etiqueta (no ponto mais largo, sem a aba do chaveiro: o ícone é calculado a partir dela) e clique em {{ui:iconTag.ok}}. A etiqueta aparece no meio da mesa, com as mesmas camadas de uma etiqueta de nome nova.
 - **A partir de um corpo de esboço:** um SVG importado, ou um esboço que você desenhou, tem {{ui:nameTag.makeLayers}} no alto das configurações.

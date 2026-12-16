@@ -134,6 +134,8 @@ Hvis du ændrer størrelse på en udhulet form senere, udhuler layerling den ige
 
 {{ui:editor.tool.lid}} laver låget til et legeme, der er åbent foroven: en kasse, du har udhulet med åben top, en potte, en bakke. Vælg legemet og klik på {{ui:editor.tool.lid}}. I vinduet vælger du typen:
 
+![En udhulet kasse og dens låg, vendt om med læben opad, klar til print.](shot:lid)
+
 - {{ui:lid.type.plug}}: en plade så stor som legemet med en læbe nedenunder, der går ind i åbningen.
 - {{ui:lid.type.cap}}: en plade en væg bredere end legemet med en kant nedenunder, der går uden om.
 - {{ui:lid.type.both}}: en plade en væg bredere end legemet med begge dele: en læbe ned i åbningen og en kant uden om. Legemets væg sidder i en rille mellem dem, som på en madkasse.
@@ -223,6 +225,8 @@ Vælg {{ui:lid.type.slideOver}} til en kasse, der står udendørs, fx på en cyk
 ## Støbeforme og stanseværktøj
 
 {{ui:editor.tool.mold}} laver et legeme om til en form, så du kan støbe det, eller til et stempel og en matrice, så du kan presse det ind i tyndt materiale. Legemet er originalen, den form du vil kopiere. Vælg det, og klik på {{ui:editor.tool.mold}}. I vinduet vælger du, hvad der skal laves:
+
+![En kugle og de to halvdele af dens støbeform, med keglestyr i hjørnerne.](shot:mold)
 
 - {{ui:mold.kind.twoPart}}: en fast form i to halvdele, printet og klar til at støbe i direkte: harpiks, gips, voks, sæbe, chokolade eller beton. Centreringskegler retter halvdelene ind (den ene er mindre, så formen kun lukker på én måde), en tragt og et indløb leder materialet ind ved originalens højeste punkt, og luftkanaler lukker luften ud, hvor den ellers ville blive fanget. Brækslidser i samlingen hjælper med at skille halvdelene ad, og spændeører med bolthuller holder dem sammen, hvis du vil.
 - {{ui:mold.kind.box}}: en ramme og en bundplade til at hælde silikone omkring den printede original. Originalen sidder i en lav fordybning, og rammen står i en rille, så intet løber ud. Vinduet fortæller, hvor meget silikone der skal bruges.

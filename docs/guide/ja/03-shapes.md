@@ -213,6 +213,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 持ちやすくしたり見た目をよくしたりするために、ボディにみぞ、ローレット、ハニカム、つぶなどを付けたいときは、シェイプの設定で{{ui:inspector.surfaceTexture}}を開きます。上の{{ui:editor.section.surface}}グループにある{{ui:inspector.surfaceTexture}}ボタンも同じ働きをします。選んだボディのカードを開いたり閉じたりでき、カードが開いているあいだボタンが明るく光ります。ほかのカードとちがって開いたままには記憶されないので、別のボディを選んだり何も選ばなかったりすると閉じます。
 
+![表面テクスチャを付けた 2 つの円柱。ハニカムとローレットです。](shot:surface-texture)
+
 1. {{ui:inspector.surfacePattern}}、{{ui:inspector.surfaceSpacing}}、{{ui:inspector.surfaceDepth}}を選びます。{{ui:inspector.surfaceDirection}}ではボディの内側へへこませるか、外側へ出っ張らせるかを決めます。{{ui:surfaceTexture.bumps}}を選んだときは、{{ui:inspector.surfaceBumpShape}}で{{ui:surfaceTexture.bumpDome}}、{{ui:surfaceTexture.bumpCone}}、{{ui:surfaceTexture.bumpSoft}}、{{ui:surfaceTexture.bumpFlat}}から選べます。{{ui:inspector.surfaceBumpGrid}}では、1 行おきに半ぶんずらす{{ui:surfaceTexture.bumpGridStaggered}}か、そろえて並べる{{ui:surfaceTexture.bumpGridStraight}}を選べます。
 2. {{ui:inspector.surfaceProjection}}では、コップやツマミ、持ち手のような丸いボディには{{ui:surfaceTexture.cylinder}}を選びます。模様が{{ui:inspector.surfaceAxis}}のまわりを一周し、1 周にぴったり整数個のみぞやセルが並ぶように間かくが少しだけ調整されるので、つなぎ目なくきれいにつながります。丸くないボディには{{ui:surfaceTexture.allRound}}が合い、上から見るふたやプレートには{{ui:surfaceTexture.flatProjection}}が合います。{{ui:surfaceTexture.auto}}のままにしておくと layerling が自動で選びます。丸いボディや直方体のようにまっすぐ立った角ばったボディには{{ui:surfaceTexture.cylinder}}（模様が輪郭に沿って角を切れ目なく回り、出っ張る模様も角に合わせて曲がります）を、そのほかの角ばったボディには{{ui:surfaceTexture.allRound}}を使います。球や、どの方向にも丸い立体では、軸のまわりに巻いた模様は上に行くほど押しつぶされ、頂上で星形に集まります。{{ui:surfaceTexture.honeycomb}}、{{ui:surfaceTexture.bumps}}、{{ui:surfaceTexture.cells}}、{{ui:surfaceTexture.hammered}}、{{ui:surfaceTexture.topographic}} には {{ui:surfaceTexture.even}} があり、球や同様のドーム状の立体では {{ui:surfaceTexture.auto}} がこれを自動で選びます。模様を表面そのものに均等に配置するので、上でも中央と同じ大きさになります。{{ui:inspector.surfaceTopFree}} を 0 にすると、いちばん上まで届きます。
 3. {{ui:inspector.surfaceApply}}をクリックします。大きなボディでは数秒かかりますが、そのあいだも作業を続けられます。
@@ -282,6 +284,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 {{ui:shape.vase}}は、花びん、植木鉢、ランプシェードのための特別なボディです。大きさは{{ui:inspector.properties}}、全体の形は{{ui:inspector.vaseForm}}カード、模様は{{ui:inspector.vasePattern}}カードにあり、保存したあとでもいつでも直せます。
 
+![花びんとその設定。最初に直径と高さがあり、その下に形と模様がそれぞれのカードで並びます。](shot:vase)
+
 - {{ui:prop.vaseProfile}}：ボトル、ふくらみ、くびれ鉢、たる、円柱、じょうごから選べます。高さといちばん広い部分の直径がこのシェイプ自身のサイズなので、ハンドルをドラッグするか、{{ui:prop.vaseDiameter}}と{{ui:prop.height}}に入力します。
 - {{ui:prop.vaseSection}}：円、角丸多角形、波型（やわらか・とがった・アーチ・ひれ）があります。{{ui:prop.vaseTwist}}で上に向かってねじり、{{ui:prop.vaseSway}}で行ったり来たりゆらせます。
 - {{ui:prop.vaseVaseMode}}：オンにすると、スライサーの花びんモード（らせんモードとも呼ばれます）向けの中身のつまったボディになります。スライサーが 1 本の壁をらせん状に積み上げて、上面とインフィルを省いて印刷します。{{ui:prop.vasePrintView}}をオンにすると実際に印刷されるとおりの上があいたうすい容器として見え、オフにすると中身のつまったボディで見えます。{{ui:prop.vaseVaseMode}}をオフにすると、ふつうに印刷するための本物の壁と底がつきます。{{ui:prop.vaseBottom}}を 0 mm にすると底のない中空の花びん（ベル、吹き口、パイプのように両はしがあいた筒）になります。{{ui:prop.vaseRimEdge}}と{{ui:prop.vaseBaseEdge}}で上のふちと底の外側の角をそれぞれ{{ui:lid.topEdgeSize}}で丸めたり面取りしたりできます。中空の花びんでは、上のふちが外側と内側の両方から（それぞれ最大で壁の厚さの半分まで）形作られるので、完全に丸いふちになります。壁の模様や表面テクスチャはそのまますべて保たれます。
@@ -333,6 +337,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 ## フォトフレーム
 
 {{ui:shape.pictureFrame}}は写真や版画を入れるフレームで、裏側にガラス・写真・マット・裏板を入れる欠き込みがあります。ライブラリの{{ui:library.section.decorative}}にあります。前面を上にしてあおむけに置かれます。この向きならサポートなしで印刷できるからです。フレームは毎回設定から作り直されるので、いつでも全部変えられます。
+
+![前面を上にしてあおむけに置かれたフォトフレーム。印刷するときの向きそのままです。](shot:picture-frame)
 
 - {{ui:pictureFrame.format}}：13 × 18 cm や A4 などのよく使うサイズ、または{{ui:pictureFrame.artWidth}}と{{ui:pictureFrame.artHeight}}を入れる{{ui:pictureFrame.formatOwn}}。{{ui:pictureFrame.overlap}}は、フレームが前面で写真のふちにかぶさる幅です。
 - {{ui:pictureFrame.glass}}、{{ui:pictureFrame.artThickness}}、{{ui:pictureFrame.backerThickness}}で欠き込みの深さが決まります。{{ui:pictureFrame.mat}}をオンにすると写真の前にマットが入ります。{{ui:pictureFrame.matBorder}}は写真のまわりに見えるマットの幅で、フレームもその分大きくなります。
@@ -419,6 +425,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 ## パイプクランプ
 
 {{ui:shape.pipeClamp}}はパイプや棒を包み、ねじとナットで締め付けるクランプです。{{ui:library.section.connections}}にあります。印刷時の向きで平らに置かれ、パイプ軸が垂直、ねじ軸が水平になります。
+
+![一体型のパイプクランプ。片方の耳の部分にナット用のくぼみがあります。](shot:pipe-clamp)
 
 - {{ui:pipeClamp.parts}}で{{ui:pipeClamp.onePiece}}と{{ui:pipeClamp.twoHalves}}（反対側にもスリットとねじが付いた2分割型）を切り替えます。{{ui:pipeClamp.strap}}は壁付け用の平らな耳が2つ付いた半リングを作り、貫通穴と任意のザグリを備えます（ナットポケットなし、単管専用）。{{ui:pipeClamp.singleEar}}をオンにすると、片側だけに耳が付いた片サドルになります。{{ui:pipeClamp.slots}}（パイプ1本用のみ）をオンにすると、穴の内側に幅全体にわたって細いスリットが入り、太いパイプに被せるときもリングは無理な力がかからずにたわみます。{{ui:pipeClamp.slotWidth}}、{{ui:pipeClamp.slotPitch}}、{{ui:pipeClamp.slotDepth}}で調整でき、外側の壁は常に1.2 mm以上残ります。 {{ui:pipeClamp.pClip}} はケーブルやパイプをほぼ一周する薄いバンドで、同じ側に丸いタブを {{ui:pipeClamp.gap}} だけ離して上下に重ね、1本の壁ネジで両方のタブを通して壁に固定します（パイプ1本のみ、座ぐり・ナットポケットなし）。
 - {{ui:pipeClamp.spacer}}（{{ui:pipeClamp.strap}}のときのみ）をオンにすると、サドルと壁の間に入る別体のプレートが追加され、パイプが{{ui:pipeClamp.spacerThickness}}の分だけ壁から離れます。外形とねじ穴はサドルと同じで、そのまま印刷できるようにサドルの横に並びます。その分だけ長いねじを選んでください。

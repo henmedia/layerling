@@ -52,6 +52,8 @@ Z jak stromymi nawisami radzi sobie Twoja drukarka, ustawiasz w ustawieniach w s
 
 Część drukowana pochylona na krawędzi, na przykład pod kątem 45°, często nie potrzebuje podpór: jej ściany są wystarczająco strome. Stoi jednak na wąskiej krawędzi i może się przewrócić. {{ui:supportRib.title}} ją trzyma: pod jej dolną ścianą w małej odległości stoi cienkie żebro na owalnej stopie, a maleńkie mostki przytrzymują część. Najpierw obróć część na krawędź i postaw ją na stole.
 
+![Płyta drukowana na stojąco pod kątem 45°, podtrzymywana przez żebro podporowe pod jej dolną ścianą.](shot:support-rib)
+
 1. Zaznacz część i kliknij {{ui:supportRib.title}} w grupie {{ui:editor.section.splitShape}} na wstążce, kliknij część prawym przyciskiem albo znajdź narzędzie przez [[Ctrl]]+[[K]].
 2. Kliknij dolną ścianę tam, gdzie ma stanąć żebro. Ściana musi być skierowana w dół, nachylona od 15° do 75° i sięgać do stołu; żebro biegnie od miejsca kliknięcia prosto w dół ściany. Jeśli dolna krawędź części jest zaokrąglona lub sfazowana, ściana może kończyć się do 3 mm nad stołem: kliknij płaską ścianę nad zaokrągleniem.
 3. Ustaw {{ui:supportRib.nozzle}}, {{ui:supportRib.layerHeight}} i {{ui:supportRib.firstLayer}} tak jak w slicerze. Żebro ma grubość dwóch ścieżek dyszy, szczelina do części pół ścieżki; każdy mostek ma szerokość jednej ścieżki i wysokość dokładnie jednej warstwy i leży na warstwie wydruku, więc slicer drukuje go jako jedną cienką ścieżkę, która czysto się odłamuje. {{ui:supportRib.height}} określa, jak wysoko żebro sięga po ścianie (na początku do połowy), a {{ui:supportRib.bridgeSpacing}}, jak daleko od siebie są mostki, w całych warstwach.
@@ -107,6 +109,8 @@ Papier nie pokaże odchyłek drukarki 3D: plastik nieco się kurczy, a otwory wy
 ### Analiza wydruku i widok warstw
 
 {{ui:editor.tool.layerCheck}} obok {{ui:editor.tool.printCheck}} idzie o krok dalej: tnie zaznaczone obiekty (albo wszystkie widoczne) na warstwy, które układa twoja drukarka, i porównuje każdą warstwę z tą pod nią, wszystko za jednym razem. Nie musisz przeglądać warstw, żeby znaleźć problem: okno wymienia swoje **wyniki**, najpierw problemy (czerwone), potem wskazówki (żółte), od dołu do góry. Każdy wiersz mówi, gdzie i jak poważnie, na przykład „Warstwy 83–97 (16,6–19,4 mm): Nawis 62°, 1,4 cm²”, i co pomaga. Kolejne warstwy z tym samym problemem w tym samym miejscu tworzą jeden wynik.
+
+![Analiza wydruku kuli.](shot:layer-view)
 
 Zanim przejdzie do warstw, sprawdza całość: część, która wchodzi w stół drukarki ({{ui:finding.kind.inBed}}; warstwy poniżej płaszczyzny roboczej nie są liczone), część unoszącą się nad nim, niezamkniętą siatkę, część większą niż drukarka wybrana w ustawieniach. Potem warstwa po warstwie: {{ui:finding.kind.unsupported}} (miejsce, które zaczyna się bez niczego pod spodem, jak ramiona litery T), {{ui:finding.kind.overhang}} (wskazówka od 45°, problem od 60° od pionu), {{ui:finding.kind.bridge}} (wskazówka od rozpiętości 10 mm), {{ui:finding.kind.thinWall}} (poniżej dwóch ścieżek dyszy), {{ui:finding.kind.smallIsland}} (osobne miejsce poniżej 2 mm², które ciągnie się przez 2 mm lub więcej) i {{ui:finding.kind.adhesion}}. U góry wybierz {{ui:layerCheck.layerHeight}} i {{ui:layerCheck.nozzle}}; limity są w {{ui:layerCheck.advanced}}. Miejsca poniżej 0,05 mm², jak czubek albo ostatnia warstwa, nie są oceniane. Sprawdzanie działa w tle z paskiem postępu; {{ui:layerCheck.stop}} od razu je przerywa.
 
