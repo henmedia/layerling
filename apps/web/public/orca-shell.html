@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<title>layerling in OrcaSlicer</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  iframe { position: absolute; left: 0; width: 100%; border: 0; }
+  #app { top: 0; height: 100%; }
+  #bar { top: 0; height: 0; z-index: 1; color-scheme: dark; }
+</style>
+</head>
+<body>
+<script>
+// The page the OrcaSlicer plugin puts on top of its tab, so that layerling, framed
+// from this same origin, keeps its storage. It does nothing in a normal browser
+// or inside another site's frame. See docs/EMBEDDING.md.
+(() => {
+  'use strict';
+  const bridge = window.orca;
+  if (window.top !== window || !bridge || typeof bridge.postMessage !== 'function') return;
+  // Out of the address at once, but kept in this history entry so a reload works.
+  const token = new URLSearchParams(location.hash.slice(1)).get('t') || (history.state && history.state.orcaShell);
+  history.replaceState({ orcaShell: token }, '', location.pathname + location.search);
+  if (!token) return;
+
+  // The plugin's toolbar: its code comes only through window.orca, and it cannot
+  // reach this origin (no allow-same-origin), so it cannot read any design.
+  const bar = document.createElement('iframe');
+  bar.id = 'bar';
+  bar.setAttribute('sandbox', 'allow-scripts');
+  bar.setAttribute('allow', 'clipboard-write');
+  const app = document.createElement('iframe');
+  app.id = 'app';
+  app.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen');
+  app.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-downloads allow-forms allow-popups allow-modals');
+  document.body.append(app, bar);
+
+  const send = (message) => bridge.postMessage({ ...message, token });
+  const toBar = (message) => bar.contentWindow && bar.contentWindow.postMessage(message, '*');
+  let editorUrl = null;
+
+  app.addEventListener('load', () => toBar({ k: 'frame-load' }));
+
+  window.addEventListener('message', (event) => {
+    const m = event.data;
+    if (event.source === app.contentWindow) {
+      // Only layerling itself: a frame that went to another site is not the editor.
+      if (event.origin === location.origin) toBar({ k: 'from-editor', origin: event.origin, data: m });
+      return;
+    }
+    if (event.source !== bar.contentWindow || !m) return;
+    if (m.k === 'orca' && m.message) {
+      send(m.message);
+    } else if (m.k === 'editor' && app.contentWindow) {
+      const transfer = m.data && m.data.data instanceof ArrayBuffer ? [m.data.data] : [];
+      app.contentWindow.postMessage(m.data, location.origin, transfer);
+    } else if (m.k === 'load' && editorUrl) {
+      app.src = editorUrl;
+    } else if (m.k === 'layout') {
+      const top = Math.max(0, Number(m.top) || 0);
+      const total = Math.max(top, Number(m.total) || 0);
+      const left = Number(m.left) || 0;
+      const right = Number(m.right) || 0;
+      bar.style.height = total + 'px';
+      // Below the toolbar only the toast takes clicks; the rest reaches layerling.
+      bar.style.clipPath = total > top && right > left
+        ? `polygon(0 0, 100% 0, 100% ${top}px, ${right}px ${top}px, ${right}px ${total}px, ${left}px ${total}px, ${left}px ${top}px, 0 ${top}px)`
+        : 'none';
+      app.style.top = top + 'px';
+      app.style.height = `calc(100% - ${top}px)`;
+    }
+  });
+
+  bridge.onMessage((message) => {
+    if (message && message.type === 'shell_toolbar') {
+      const url = new URL(String(message.url), location.href);
+      if (url.origin !== location.origin || typeof message.html !== 'string') return;
+      editorUrl = url.href;
+      bar.srcdoc = message.html;
+      return;
+    }
+    toBar({ k: 'plugin', message });
+  });
+  window.addEventListener('pagehide', () => send({ action: 'bye' }));
+  window.addEventListener('pageshow', (event) => { if (event.persisted) send({ action: 'resume' }); });
+  send({ action: 'shell_ready' });
+})();
+</script>
+</body>
+</html>
