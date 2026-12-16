@@ -810,6 +810,10 @@ export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart"> 
   return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap" || shape.skadisPart === "openGridConnector" || shape.skadisPart === "tClip" || shape.skadisPart === "tClipSeat");
 }
 
+/**
+ * Bodies that came out of canonicalizeShape: going through again gives them back as they are, so that the bodies a step
+ * leaves alone stay the same objects and the view skips them. Nothing may be set on such a body afterwards, only on a copy.
+ */
 const canonicalShapes = new WeakSet<WorkplaneShape>();
 
 export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {

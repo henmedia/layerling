@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import type { WorkplaneShape } from "@/types/layerling";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalShapeList } from "@/lib/editorHistory";
 import { selectionPinnedAxes, toggleSelectionPinChanges } from "@/lib/pinnedSizes";
 import {
@@ -58,10 +59,6 @@ describe("Audit gp7-07: 512-body edit speed & identity", () => {
     syncShapeObjectDimensions(obj, beveled);
     expect(obj.userData.tapeTopologyKey).toBe(tapeShapeTopologyKey(beveled));
     expect(obj.userData.tapeTopologyKey).not.toBe(tapeShapeTopologyKey(box));
-
-    // Manual override still works
-    obj.userData.tapeTopologyKey = "manual-override";
-    expect(obj.userData.tapeTopologyKey).toBe("manual-override");
   });
 
   it("computes selectionPinnedAxes identically with linear lookup on 512 shapes", () => {
@@ -74,5 +71,18 @@ describe("Audit gp7-07: 512-body edit speed & identity", () => {
     const pinned = shapes.map((s) => (byId.has(s.id) ? { ...s, ...byId.get(s.id) } : s));
     expect(selectionPinnedAxes(pinned, [ids[0], ids[1]])).toEqual(["width"]);
     expect(selectionPinnedAxes(pinned, ids)).toEqual([]);
+  });
+
+  // A body that went through is not looked at again: that is only right when a second time changes nothing.
+  it("a second time through changes nothing, for every shape of the library, resized and turned", () => {
+    for (const asset of toolbarShapeAssets) {
+      const made = makeShapeFromAsset(asset);
+      const odd = { ...made, width: made.width * 1.37, depth: made.depth * 0.61, height: made.height * 0.83, rotation: 33.3333333, rotationX: 725 };
+      for (const shape of [made, odd]) {
+        const once = canonicalizeShape({ ...shape });
+        expect(canonicalizeShape(once)).toBe(once);
+        expect(canonicalizeShape({ ...once }), asset.id).toEqual(once);
+      }
+    }
   });
 });

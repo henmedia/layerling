@@ -1873,37 +1873,27 @@ function turnOverIfShown(object: THREE.Object3D, shapeId: string) {
   if (!tagTurnSuspended && tagsShownTurned.has(shapeId)) object.rotateZ(Math.PI);
 }
 
-const tapeTopologyKeyCache = new WeakMap<WorkplaneShape, { rev: string; key: string }>();
+const tapeTopologyKeys = new WeakMap<WorkplaneShape, string>();
 
-function cachedTapeShapeTopologyKey(shape: WorkplaneShape): string {
-  const rev = `${manifoldRevision()}:${fontChangeCount()}`;
-  const cached = tapeTopologyKeyCache.get(shape);
-  if (cached && cached.rev === rev) return cached.key;
-  const key = tapeShapeTopologyKey(shape);
-  tapeTopologyKeyCache.set(shape, { rev, key });
-  return key;
-}
-
+/**
+ * What the tape compares to see whether a measurement still fits the body, worked out when it is asked for: at every
+ * move of every body it took 60 ms of a key press with 512 of them, with no measurement in the design. The key says
+ * nothing but what the shape holds, so it is the same later; the shape itself is not kept in userData, which three.js
+ * writes out as text to copy an object.
+ */
 function attachTapeTopologyKey(object: THREE.Object3D, shape: WorkplaneShape) {
-  object.userData._tapeTopologyShape = shape;
-  if (!Object.getOwnPropertyDescriptor(object.userData, "tapeTopologyKey")?.get) {
-    Object.defineProperty(object.userData, "tapeTopologyKey", {
-      enumerable: true,
-      configurable: true,
-      get() {
-        const s = (this as { _tapeTopologyShape?: WorkplaneShape })._tapeTopologyShape;
-        return s ? cachedTapeShapeTopologyKey(s) : undefined;
-      },
-      set(value: string | undefined) {
-        Object.defineProperty(this, "tapeTopologyKey", {
-          value,
-          writable: true,
-          enumerable: true,
-          configurable: true,
-        });
-      },
-    });
-  }
+  Object.defineProperty(object.userData, "tapeTopologyKey", {
+    enumerable: true,
+    configurable: true,
+    get() {
+      let key = tapeTopologyKeys.get(shape);
+      if (key === undefined) {
+        key = tapeShapeTopologyKey(shape);
+        tapeTopologyKeys.set(shape, key);
+      }
+      return key;
+    },
+  });
 }
 
 export function updateShapeObjectTransform(object: THREE.Group, shape: WorkplaneShape) {
