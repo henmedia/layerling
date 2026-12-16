@@ -6006,6 +6006,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.cornerReliefHint": "En skrivare rundar av de inre hörnen i ett hål, så en del med skarpa hörn passar inte. Detta lägger ett litet runt hål på varje hörn så att hörnen får plats.",
   "prop.cornerReliefDiameter": "Diameter på hörnhålen",
   "prop.cornerReliefDiameterHint": "Ungefär munstyckets storlek plus 0,1 mm: 0,5 mm för ett munstycke på 0,4 mm. Den ändras inte när du ändrar boxens storlek.",
+  "prop.flare": "Avrundning vid fot eller topp",
   "prop.flareBottom": "Fotavrundning",
   "prop.flareBottomHint": "Rundar eller fasar foten utåt in i ytan den står på: så långt ut och så högt upp. Till skillnad från kantverktyget stannar den kvar på formen när du delar upp gruppen. 0 är ingen.",
   "prop.flareTop": "Avrundning upptill",

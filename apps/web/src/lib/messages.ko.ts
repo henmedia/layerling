@@ -5917,6 +5917,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.cornerReliefHint": "3D 프린터는 사각 구멍의 안쪽 모서리를 둥글게 출력하므로 각진 부품이 맞지 않을 수 있습니다. 이 옵션은 각 모서리에 작은 원형 구멍을 추가해 여유 공간을 확보합니다.",
   "prop.cornerReliefDiameter": "모서리 구멍 지름",
   "prop.cornerReliefDiameterHint": "노즐 크기에 약 0.1 mm를 더한 값(0.4 mm 노즐의 경우 0.5 mm)이 적당합니다. 상자 크기를 조절해도 이 지름은 그대로 유지됩니다.",
+  "prop.flare": "밑면 또는 윗면 필렛",
   "prop.flareBottom": "밑면 필렛",
   "prop.flareBottomHint": "밑면을 서 있는 면 쪽으로 바깥으로 둥글리거나 모따기합니다: 이만큼 바깥으로, 이만큼 위로. 모서리 도구와 달리 그룹을 해제해도 도형에 남습니다. 0은 없음입니다.",
   "prop.flareTop": "윗면 필렛",

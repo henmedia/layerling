@@ -6149,6 +6149,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.cornerReliefHint": "Drukarka zaokrągla wewnętrzne narożniki otworu, więc część o ostrych narożnikach nie wejdzie. Ta opcja dodaje na każdym narożniku mały okrągły otwór, aby dać im miejsce.",
   "prop.cornerReliefDiameter": "Średnica otworów w narożnikach",
   "prop.cornerReliefDiameterHint": "Mniej więcej rozmiar dyszy plus 0,1 mm: 0,5 mm dla dyszy 0,4 mm. Nie zmienia się przy zmianie rozmiaru prostopadłościanu.",
+  "prop.flare": "Zaokrąglenie u podstawy lub góry",
   "prop.flareBottom": "Zaokrąglenie u podstawy",
   "prop.flareBottomHint": "Zaokrągla lub fazuje podstawę na zewnątrz, w ścianę, na której stoi: tyle na zewnątrz i tyle w górę. W przeciwieństwie do narzędzia krawędzi zostaje przy kształcie po rozgrupowaniu. 0 to brak.",
   "prop.flareTop": "Zaokrąglenie u góry",

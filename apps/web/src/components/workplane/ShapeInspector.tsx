@@ -263,7 +263,8 @@ import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { MAX_SCREW_HOLE_ANGLE, MIN_SCREW_HOLE_ANGLE, maxScrewHoleChamfer, maxScrewHoleRecess, normalizeScrewHoleAngle, normalizeScrewHoleChamfer, normalizeScrewHoleHeadDepth, normalizeScrewHoleRecess, normalizeScrewHoleShaft, screwHoleHeightForLengthBelowHead, screwHoleLengthBelowHead, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
 import { DEFAULT_DRILL_POINT_ANGLE, DRILL_POINT_ANGLES, MAX_DRILL_POINT_ANGLE, MIN_DRILL_POINT_ANGLE, normalizeDrillPointAngle, shapeDrillPointLength, shapeTakesDrillPoint } from "@/lib/drillPoint";
 import { DEFAULT_CORNER_RELIEF, MAX_CORNER_RELIEF, MIN_CORNER_RELIEF, normalizeCornerRelief, shapeTakesCornerRelief } from "@/lib/cornerRelief";
-import { FLARE_KINDS, MAX_SHAPE_FLARE, MIN_SHAPE_FLARE, normalizeShapeFlare, shapeTakesFlare } from "@/lib/shapeFlare";
+import { FLARE_KINDS, MAX_SHAPE_FLARE, MIN_SHAPE_FLARE, normalizeShapeFlare, shapeTakesFlare, startingShapeFlare } from "@/lib/shapeFlare";
+import { sizesFirst } from "@/lib/shapePropertyOrder";
 import { MAX_TEARDROP_TIP_ANGLE, MIN_TEARDROP_TIP_ANGLE, normalizeTeardropTipAngle, teardropHeightForTipAngle, teardropTipAngle } from "@/lib/teardropGeometry";
 import { coveLand, coveMaxLand, coveMinRadius, coveRadius, normalizeCoveLand, normalizeCoveRadius } from "@/lib/coveGeometry";
 import { ARCH_PART_CATEGORIES, ARCH_PART_LIMITS, ARCH_PART_MAX_TEXT, ARCH_PART_MODELS, archPartHasCutout, archPartModelOf, archPartAutoBarWidth, archPartBarWidthMax, archPartShowsBarWidth, archPartModelText, archPartOffers, archPartParams } from "@/lib/archPartShape";
@@ -1438,18 +1439,29 @@ function drillPointProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpd
 
 /**
  * The flare at the shape's foot and top (#2486): a fillet or chamfer running outward from the wall into the face the
- * shape stands on, kept with the shape through grouping and ungrouping. 0 is none; the style shows once one is set.
+ * shape stands on, kept with the shape through grouping and ungrouping. A shape without one shows the switch alone
+ * (Discussion #2753); on, it starts with a small one at the foot, off takes both away. The last one left cannot be
+ * dragged to 0, as its slider would go from under the pointer: the switch takes it away.
  */
 function flareProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
   if (!shapeTakesFlare(shape)) return [];
   const bottom = normalizeShapeFlare(shape.flareBottom) ?? 0;
   const top = normalizeShapeFlare(shape.flareTop) ?? 0;
   const max = Math.min(MAX_SHAPE_FLARE, Math.max(MIN_SHAPE_FLARE, shape.height));
+  const on = bottom > 0 || top > 0;
+  const toggle: ShapePropertyConfig = {
+    type: "toggle",
+    id: "flare",
+    label: t("prop.flare"),
+    value: on,
+    onChange: (next) => onUpdate(next ? { flareBottom: startingShapeFlare(shape.height) } : { flareBottom: undefined, flareTop: undefined, flareChamfer: undefined }),
+  };
+  if (!on) return [toggle];
   const size = (id: "flareBottom" | "flareTop", value: number): ShapePropertyConfig => ({
     id,
     label: t(id === "flareBottom" ? "prop.flareBottom" : "prop.flareTop"),
     value,
-    min: 0,
+    min: (id === "flareBottom" ? top : bottom) > 0 ? 0 : MIN_SHAPE_FLARE,
     max,
     step: 0.1,
     hint: t(id === "flareBottom" ? "prop.flareBottomHint" : "prop.flareTopHint"),
@@ -1460,10 +1472,10 @@ function flareProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate):
       onUpdate(none ? { [id]: size, flareChamfer: undefined } : { [id]: size });
     },
   });
-  const fields = [size("flareBottom", bottom), size("flareTop", top)];
-  if (bottom <= 0 && top <= 0) return fields;
   return [
-    ...fields,
+    toggle,
+    size("flareBottom", bottom),
+    size("flareTop", top),
     {
       type: "select",
       id: "flareStyle",
@@ -8244,7 +8256,7 @@ function getShapeProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
   // A body turned by right angles names its measures by the way they run now (#230).
   const oriented = orientedMeasures(shape);
   const printer = printerPresetById(workspace.printer);
-  const own = getShapePropertiesWithAppLimits(shape, onUpdate, { ...view, bed: printer ? { width: printer.width, depth: printer.depth } : null });
+  const own = sizesFirst(shape.kind, getShapePropertiesWithAppLimits(shape, onUpdate, { ...view, bed: printer ? { width: printer.width, depth: printer.depth } : null }));
   // Each size says which way it runs now, so the handle that changes it finds its row (Discussion #2245).
   const properties = withOrientedMeasures(own, oriented, MEASURE_LABELS()).map((property) => {
     if (property.type && property.type !== "range") return property;
@@ -13796,9 +13808,10 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
         if (property.type !== "text" && !main.has(property.id)) main.set(property.id, property.value);
       });
     }
-    // The flare's rows start at none; a new Rounded box with rounded ends shows none of them, the style only once one is set.
+    // The flare starts switched off, its rows as the switch sets them; a new Rounded box with rounded ends shows none of them.
     if (FLARE_KINDS.has(fresh.kind)) {
-      if (!main.has("flareBottom")) main.set("flareBottom", 0);
+      if (!main.has("flare")) main.set("flare", false);
+      if (!main.has("flareBottom")) main.set("flareBottom", startingShapeFlare(fresh.height));
       if (!main.has("flareTop")) main.set("flareTop", 0);
       if (!main.has("flareStyle")) main.set("flareStyle", fresh.flareChamfer ? "chamfer" : "fillet");
     }

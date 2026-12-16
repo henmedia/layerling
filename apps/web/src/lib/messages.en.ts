@@ -5934,6 +5934,7 @@ export const MESSAGES_EN = {
   "prop.cornerReliefHint": "A printer rounds the inside corners of a hole, so a part with sharp corners does not fit. This puts a small round hole on each corner to give them room.",
   "prop.cornerReliefDiameter": "Corner hole diameter",
   "prop.cornerReliefDiameterHint": "About the nozzle size plus 0.1 mm: 0.5 mm for a 0.4 mm nozzle. It stays the same when you resize the box.",
+  "prop.flare": "Flare at foot or top",
   "prop.flareBottom": "Foot flare",
   "prop.flareBottomHint": "Rounds or chamfers the foot outward into the face it stands on: this far out and this far up. Unlike the edge tool, it stays with the shape when you ungroup. 0 is none.",
   "prop.flareTop": "Top flare",

@@ -5917,6 +5917,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.cornerReliefHint": "En skriver runder av de innvendige hjørnene i et hull, slik at en del med skarpe hjørner ikke passer. Dette setter et lite rundt hull i hvert hjørne for å gi dem plass.",
   "prop.cornerReliefDiameter": "Diameter på hjørnehull",
   "prop.cornerReliefDiameterHint": "Omtrent dysestørrelsen pluss 0,1 mm: 0,5 mm for en 0,4 mm dyse. Den forblir den samme når du endrer størrelsen på boksen.",
+  "prop.flare": "Avrunding ved fot eller topp",
   "prop.flareBottom": "Fotavrunding",
   "prop.flareBottomHint": "Runder eller faser foten utover inn i flaten den står på: så langt ut og så høyt opp. I motsetning til kantverktøyet blir den værende på formen når du løser opp gruppen. 0 er ingen.",
   "prop.flareTop": "Avrunding oppe",

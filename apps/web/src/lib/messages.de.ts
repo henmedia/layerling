@@ -5933,6 +5933,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.cornerReliefHint": "Ein Drucker rundet die Innenecken einer Aussparung ab, so passt ein Teil mit scharfen Ecken nicht hinein. Das setzt auf jede Ecke ein kleines rundes Loch, damit die Ecken Platz haben.",
   "prop.cornerReliefDiameter": "Durchmesser der Ecklöcher",
   "prop.cornerReliefDiameterHint": "Etwa die Düsengröße plus 0,1 mm: 0,5 mm bei einer 0,4-mm-Düse. Er bleibt gleich, wenn du den Quader größer oder kleiner ziehst.",
+  "prop.flare": "Rundung am Fuß oder oben",
   "prop.flareBottom": "Fußrundung",
   "prop.flareBottomHint": "Rundet oder fast den Fuß nach außen in die Fläche aus, auf der er steht: so weit hinaus und so weit hoch. Anders als beim Kantenwerkzeug bleibt sie beim Gruppe-Auflösen an der Form. 0 ist keine.",
   "prop.flareTop": "Rundung oben",

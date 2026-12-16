@@ -6076,6 +6076,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.cornerReliefHint": "מדפסת מעגלת את הפינות הפנימיות של חור, ולכן חלק עם פינות חדות לא נכנס. כאן נוסף חור עגול קטן בכל פינה כדי לתת להן מקום.",
   "prop.cornerReliefDiameter": "קוטר חור הפינה",
   "prop.cornerReliefDiameterHint": "בערך גודל הנחיר ועוד 0.1 מ״מ: 0.5 מ״מ לנחיר של 0.4 מ״מ. הערך נשאר זהה כששינוי גודל הקופסה.",
+  "prop.flare": "עיגול בבסיס או למעלה",
   "prop.flareBottom": "עיגול בבסיס",
   "prop.flareBottomHint": "מעגל או משפע את הבסיס החוצה אל הפאה שעליה הצורה עומדת: כך וכך החוצה וכך וכך למעלה. בניגוד לכלי הקצוות, הוא נשאר עם הצורה כשמפרקים את הקבוצה. 0 פירושו ללא.",
   "prop.flareTop": "עיגול למעלה",

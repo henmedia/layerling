@@ -5917,6 +5917,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.cornerReliefHint": "Tulostin pyöristää reiän sisäkulmat, joten teräväkulmainen osa ei mahdu sisään. Tämä lisää jokaiseen kulmaan pienen pyöreän reiän tilan antamiseksi.",
   "prop.cornerReliefDiameter": "Kulmareiän halkaisija",
   "prop.cornerReliefDiameterHint": "Noin suuttimen koko plus 0.1 mm: 0.5 mm 0.4 mm suuttimelle. Koko pysyy samana, kun muutat laatikon kokoa.",
+  "prop.flare": "Pyöristys jalassa tai ylhäällä",
   "prop.flareBottom": "Jalan pyöristys",
   "prop.flareBottomHint": "Pyöristää tai viistää jalan ulospäin pintaan, jolla muoto seisoo: näin paljon ulos ja ylös. Toisin kuin reunatyökalulla, se pysyy muodossa, kun purat ryhmän. 0 on ei mitään.",
   "prop.flareTop": "Pyöristys ylhäällä",

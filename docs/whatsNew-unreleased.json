@@ -11,5 +11,18 @@
     "guide": {
       "chapter": "shapes"
     }
+  },
+  {
+    "title": {
+      "en": "Sizes first, flare behind a switch",
+      "de": "Maße zuerst, Rundung hinter einem Schalter"
+    },
+    "body": {
+      "en": "The settings of the plain shapes now all start with length, width and height, or with diameter and height. The flare at foot and top only shows its sliders once you switch it on.",
+      "de": "Die Einstellungen der Grundformen beginnen jetzt alle mit Länge, Breite und Höhe oder mit Durchmesser und Höhe. Die Rundung am Fuß und oben zeigt ihre Regler erst, wenn du sie einschaltest."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
   }
 ]

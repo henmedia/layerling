@@ -5850,6 +5850,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.cornerReliefHint": "打印机会把孔的内角打成圆角，因此带尖角的零件放不进去。此选项在每个角上加一个小圆孔，给尖角留出空间。",
   "prop.cornerReliefDiameter": "角孔直径",
   "prop.cornerReliefDiameterHint": "大约为喷嘴尺寸加 0.1 mm：0.4 mm 喷嘴用 0.5 mm。调整长方体大小时保持不变。",
+  "prop.flare": "底部或顶部外圆角",
   "prop.flareBottom": "底部外圆角",
   "prop.flareBottomHint": "将底部向外圆角或倒角，延伸到形状所站立的面上：向外和向上各这么多。与边缘工具不同，取消组合时它仍保留在形状上。0 表示无。",
   "prop.flareTop": "顶部外圆角",

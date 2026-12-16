@@ -5923,6 +5923,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.cornerReliefHint": "A nyomtató lekerekíti a nyílások belső sarkait, így egy éles sarkú alkatrész nem fér bele. Ez minden sarokba tesz egy kis kerek furatot, hogy legyen helyük.",
   "prop.cornerReliefDiameter": "Sarokfurat átmérője",
   "prop.cornerReliefDiameterHint": "Nagyjából a fúvókaméret plusz 0,1 mm: 0,4 mm-es fúvókához 0,5 mm. A doboz átméretezésekor változatlan marad.",
+  "prop.flare": "Lekerekítés a talpon vagy felül",
   "prop.flareBottom": "Talpi lekerekítés",
   "prop.flareBottomHint": "Kifelé lekerekíti vagy letöri a talpat abba a felületbe, amelyen áll: ennyire kifelé és ennyire felfelé. Az élszerszámmal ellentétben a csoport bontásakor is az alakzaton marad. 0 = nincs.",
   "prop.flareTop": "Felső lekerekítés",

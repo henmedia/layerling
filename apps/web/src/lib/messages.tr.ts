@@ -5917,6 +5917,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.cornerReliefHint": "Yazıcı bir deliğin iç köşelerini yuvarlatır, bu yüzden keskin köşeli bir parça içeri oturmaz. Bu seçenek, yer açmak için her köşeye küçük yuvarlak bir delik ekler.",
   "prop.cornerReliefDiameter": "Köşe deliği çapı",
   "prop.cornerReliefDiameterHint": "Yaklaşık nozul çapı artı 0,1 mm: 0,4 mm nozul için 0,5 mm. Kutuyu yeniden boyutlandırdığınızda aynı kalır.",
+  "prop.flare": "Tabanda veya üstte yuvarlatma",
   "prop.flareBottom": "Taban yuvarlatma",
   "prop.flareBottomHint": "Tabanı, üzerinde durduğu yüzeye doğru dışa yuvarlatır veya pah kırar: bu kadar dışa ve bu kadar yukarı. Kenar aracının aksine, grubu çözdüğünüzde şekilde kalır. 0 yok demektir.",
   "prop.flareTop": "Üst yuvarlatma",

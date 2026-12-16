@@ -6091,6 +6091,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.cornerReliefHint": "O imprimantă rotunjește colțurile interioare ale unei găuri, așa că o piesă cu colțuri ascuțite nu se potrivește. Aceasta pune câte o gaură mică rotundă în fiecare colț pentru a le da loc.",
   "prop.cornerReliefDiameter": "Diametrul găurii din colț",
   "prop.cornerReliefDiameterHint": "Aproximativ dimensiunea duzei plus 0,1 mm: 0,5 mm pentru o duză de 0,4 mm. Rămâne la fel când redimensionezi caseta.",
+  "prop.flare": "Racordare la bază sau sus",
   "prop.flareBottom": "Racordare la bază",
   "prop.flareBottomHint": "Rotunjește sau teșește baza spre exterior, în fața pe care stă: atât spre exterior și atât în sus. Spre deosebire de instrumentul pentru muchii, rămâne la formă când desfaci grupul. 0 înseamnă fără.",
   "prop.flareTop": "Racordare sus",

@@ -6141,6 +6141,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.cornerReliefHint": "Tiskárna zaobluje vnitřní rohy otvoru, takže díl s ostrými rohy nepasuje. Tato volba přidá na každý roh malý kulatý otvor, aby rohy měly místo.",
   "prop.cornerReliefDiameter": "Průměr rohových otvorů",
   "prop.cornerReliefDiameterHint": "Přibližně velikost trysky plus 0,1 mm: 0,5 mm pro trysku 0,4 mm. Při změně velikosti kvádru zůstává stejný.",
+  "prop.flare": "Zaoblení u paty nebo nahoře",
   "prop.flareBottom": "Zaoblení u paty",
   "prop.flareBottomHint": "Zaoblí nebo zkosí patu směrem ven do plochy, na které stojí: tak daleko ven a tak vysoko. Na rozdíl od nástroje hran zůstane u tvaru i po zrušení skupiny. 0 = žádné.",
   "prop.flareTop": "Zaoblení nahoře",

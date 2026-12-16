@@ -38,6 +38,11 @@ export function normalizeShapeFlare(value: unknown): number | undefined {
   return Math.min(MAX_SHAPE_FLARE, Math.max(MIN_SHAPE_FLARE, value));
 }
 
+/** The flare at the foot the switch in the settings starts with: 2 mm, less on a low shape. */
+export function startingShapeFlare(height: number) {
+  return Math.max(MIN_SHAPE_FLARE, Math.min(2, Math.round(height * 5) / 10));
+}
+
 /** Whether the shape's walls stand straight up between a flat foot and a flat top, so a flare can run out from them. */
 export function shapeTakesFlare(shape: WorkplaneShape) {
   if (!FLARE_KINDS.has(shape.kind)) return false;

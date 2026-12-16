@@ -5999,6 +5999,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.cornerReliefHint": "Una stampante arrotonda gli angoli interni di un foro, quindi un pezzo con angoli vivi non entra. Questa opzione mette un piccolo foro tondo su ogni angolo per lasciargli spazio.",
   "prop.cornerReliefDiameter": "Diametro dei fori d'angolo",
   "prop.cornerReliefDiameterHint": "Circa la dimensione dell'ugello più 0,1 mm: 0,5 mm per un ugello da 0,4 mm. Resta uguale quando ridimensioni il parallelepipedo.",
+  "prop.flare": "Raccordo al piede o in alto",
   "prop.flareBottom": "Raccordo al piede",
   "prop.flareBottomHint": "Arrotonda o smussa il piede verso l'esterno, nella faccia su cui poggia: di tanto verso l'esterno e di tanto in alto. A differenza dello strumento spigoli, resta con la forma quando separi il gruppo. 0 è nessuno.",
   "prop.flareTop": "Raccordo in alto",

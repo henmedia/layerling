@@ -5917,6 +5917,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.cornerReliefHint": "Uma impressora arredonda os cantos interiores de um furo, pelo que uma peça com cantos vivos não encaixa. Isto coloca um pequeno furo redondo em cada canto para lhes dar folga.",
   "prop.cornerReliefDiameter": "Diâmetro do furo de canto",
   "prop.cornerReliefDiameterHint": "Cerca do tamanho do bico mais 0,1 mm: 0,5 mm para um bico de 0,4 mm. Mantém-se igual quando redimensionas a caixa.",
+  "prop.flare": "Arredondamento no pé ou no topo",
   "prop.flareBottom": "Arredondamento no pé",
   "prop.flareBottomHint": "Arredonda ou chanfra o pé para fora, na face em que assenta: esta distância para fora e para cima. Ao contrário da ferramenta de arestas, fica com a forma ao desagrupar. 0 é nenhum.",
   "prop.flareTop": "Arredondamento no topo",

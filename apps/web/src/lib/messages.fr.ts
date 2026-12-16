@@ -5920,6 +5920,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.cornerReliefHint": "Une imprimante arrondit les coins intérieurs d'un trou, si bien qu'une pièce aux coins vifs n'y entre pas. Cette option place un petit trou rond sur chaque coin pour leur laisser de la place.",
   "prop.cornerReliefDiameter": "Diamètre des trous de coin",
   "prop.cornerReliefDiameterHint": "Environ la taille de la buse plus 0,1 mm : 0,5 mm pour une buse de 0,4 mm. Il reste le même quand vous redimensionnez la boîte.",
+  "prop.flare": "Congé au pied ou en haut",
   "prop.flareBottom": "Congé au pied",
   "prop.flareBottomHint": "Arrondit ou chanfreine le pied vers l'extérieur, dans la face sur laquelle il repose : cette distance vers l'extérieur et vers le haut. Contrairement à l'outil d'arêtes, il reste avec la forme quand vous dissociez le groupe. 0 = aucun.",
   "prop.flareTop": "Congé en haut",

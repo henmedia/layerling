@@ -5691,6 +5691,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.cornerReliefHint": "En printer runder de indvendige hjørner af et hul, så en del med skarpe hjørner ikke passer. Dette sætter et lille rundt hul på hvert hjørne, så hjørnerne får plads.",
   "prop.cornerReliefDiameter": "Diameter af hjørnehullerne",
   "prop.cornerReliefDiameterHint": "Omtrent dysens størrelse plus 0,1 mm: 0,5 mm til en 0,4 mm-dyse. Den forbliver den samme, når du ændrer kassens størrelse.",
+  "prop.flare": "Afrunding ved fod eller top",
   "prop.flareBottom": "Fodafrunding",
   "prop.flareBottomHint": "Runder eller affaser foden udad ind i fladen, den står på: så langt ud og så højt op. I modsætning til kantværktøjet bliver den på formen, når du opløser gruppen. 0 er ingen.",
   "prop.flareTop": "Afrunding foroven",

@@ -4827,6 +4827,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.cornerReliefHint": "Tiskalnik zaobli notranje vogale luknje, zato del z ostrimi vogali ne gre noter. To na vsak vogal doda majhno okroglo luknjo, da imajo vogali prostor.",
   "prop.cornerReliefDiameter": "Premer vogalnih lukenj",
   "prop.cornerReliefDiameterHint": "Približno velikost šobe plus 0,1 mm: 0,5 mm za šobo 0,4 mm. Ostane enak, ko spremeniš velikost kvadra.",
+  "prop.flare": "Zaobljenje ob vznožju ali zgoraj",
   "prop.flareBottom": "Zaobljenje ob vznožju",
   "prop.flareBottomHint": "Zaobli ali posname vznožje navzven v ploskev, na kateri stoji: toliko navzven in toliko navzgor. Za razliko od orodja za robove ostane pri obliki, ko razdružite skupino. 0 pomeni brez.",
   "prop.flareTop": "Zaobljenje zgoraj",

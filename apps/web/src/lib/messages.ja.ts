@@ -5925,6 +5925,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.cornerReliefHint": "プリンターは穴の内側の角を丸くするため、角がとがったパーツは入りません。それぞれの角に小さな丸い穴をあけてすき間を作ります。",
   "prop.cornerReliefDiameter": "角の穴の直径",
   "prop.cornerReliefDiameterHint": "ノズルの大きさ＋0.1 mm くらいです：0.4 mm のノズルなら 0.5 mm。箱のサイズを変えてもこの大きさはそのままです。",
+  "prop.flare": "根元または上部のフィレット",
   "prop.flareBottom": "根元のフィレット",
   "prop.flareBottomHint": "足元を、立っている面へ向かって外側に丸めるか面取りします：この長さだけ外へ、この長さだけ上へ。エッジツールと違い、グループを解除しても形に残ります。0 でなし。",
   "prop.flareTop": "上部のフィレット",
