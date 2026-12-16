@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, sixth pass, part 2 (lids and answers to AI assistants):** the lid builder from its middle to its end, the mold's settings for an AI assistant and what the editor answers one were read line by line. A slide-in lid on a very short box no longer gets a click bump that stood in the box's back wall; a box with room for it keeps it. A flip-top keeps at least 0.1 mm of play round its flap, also when the lid's gap is set to 0: before, flap and plate ran into each other and the lid fell into eight pieces. An AI assistant now gets the flip-top's sizes for a cap made on its own as well, and the list folder of what it split, hollowed, offset, cut out or gave holes.
+
 ## 1.204.0
 
 ### Gridfinity
