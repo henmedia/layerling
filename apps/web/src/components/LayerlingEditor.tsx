@@ -22649,6 +22649,7 @@ export function LayerlingEditor({
         for (const key of ["clear", "makeFitTest", "pinBase"] as const) {
           if (params[key] !== undefined && typeof params[key] !== "boolean") throw new Error(`${key} must be true or false`);
         }
+        if (params.pinBase !== undefined && params.makeFitTest !== true) throw new Error("pinBase goes with makeFitTest");
         if (params.play !== undefined) {
           if (params.clear === true) throw new Error("Pass play or clear, not both");
           const play = typeof params.play === "number" && params.play <= MAX_PRINTER_PLAY ? normalizePrinterPlay(params.play) : null;
@@ -22658,7 +22659,6 @@ export function LayerlingEditor({
           setPrinterPlay(null);
         }
         let fitTest: Record<string, unknown> | null = null;
-        if (params.pinBase !== undefined && params.makeFitTest !== true) throw new Error("pinBase goes with makeFitTest");
         if (params.makeFitTest === true) {
           // The pin on its breakaway base as asked, or as the settings window's box last had it (breakawayBase.ts).
           const made = await placeFitTest(params.pinBase === undefined ? undefined : params.pinBase === true);
@@ -24172,6 +24172,7 @@ export function LayerlingEditor({
 
       if (command.action === "show_overhangs") {
         // Wie "Ueberhaenge zeigen" im Sichtbarkeitsmenue, dazu die Flaechen je Koerper.
+        const requestedIds = mcpObjectIds(params.ids ?? params.id, "ids", viewedShapes());
         if (params.angle !== undefined) {
           if (historyViewStateRef.current) throw new Error("The history view is open. Close it with layerling_set_history_view (open: false) before changing the design.");
           const angle = normalizeOverhangAngle(mcpNumber(params.angle, DEFAULT_OVERHANG_ANGLE));
@@ -24182,7 +24183,6 @@ export function LayerlingEditor({
           overhangsVisibleRef.current = params.enabled;
         }
         const angle = viewedWorkspace().overhangAngle;
-        const requestedIds = mcpObjectIds(params.ids ?? params.id, "ids", viewedShapes());
         // Every visible body covers the others, also when only some of them are asked for (#2139).
         const cover = overhangCover(viewedShapes());
         const objects = overhangBodies(viewedShapes(), requestedIds).map((shape) => {
