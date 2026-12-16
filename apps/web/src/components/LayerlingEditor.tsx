@@ -18229,6 +18229,8 @@ export function LayerlingEditor({
     if (shapesRef.current.find((shape) => shape.id === current.id) !== current) {
       return t("status.surfaceOutdated");
     }
+    const lockedGoldNow = shapesRef.current.find((shape) => shape.surfaceFillOf === current.id && bodyLocked(shape));
+    if (lockedGoldNow) return bodyLockRefusalMessage([lockedGoldNow]);
     // With the pattern as a part of its own: the body and the pattern in a bundle (Discussion #1347).
     const textured = surfaceTextureResultShape(source, current, outcome, used, usedLayers, `${displayShapeName(source)} – ${t("surfaceTexture.patternPart")}`);
     if (!textured) {
