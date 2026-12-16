@@ -317,7 +317,8 @@ Enklare är det med {{ui:prop.tClipSeatHole}} i sätets egenskaper: ställ in {{
 - {{ui:vesaPlate.hole}} börjar på 4,5 mm, en M4-skruv med lite spel för utskriften. För M3 prova 3,4 mm, för M5 5,5 mm; skrivare skiljer sig, så skriv först ut en provplatta.
 - {{ui:vesaPlate.corner}} rundar de fyra hörnen, aldrig så långt att ett hål får mindre än 2 mm platta kvar.
 
-Hålen ligger alltid exakt på mönstret kring plattans mitt, hur stor plattan än är. En platta som är mindre än mönstret plus hålet och 4 mm åt varje håll förblir sluten, och raden under {{ui:vesaPlate.hole}} säger hur stor den måste vara.
+Hålen ligger alltid exakt på mönstret kring plattans mitt, hur stor plattan än är. En platta som är mindre än mönstret plus hålet och 4 mm åt varje håll förblir sluten, och raden under {{ui:vesaPlate.hole}} säger hur stor den måste vara. Rita det som plattan ska bära på den och förena de två, eller kopiera plattan för en adapter mellan två fästen.
+
 ## Gångjärn
 
 {{ui:shape.hinge}} skrivs ut i ett stycke och går att röra efteråt (print-in-place): två blad som ligger utbredda plant på plattan, med varannat ledstycke (knoge) på en gemensam axel däremellan. Sprinten hör till det bakre bladet och löper med spel genom det främres leder. Du ställer in {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} och {{ui:prop.hingeKnuckleDiameter}}, samt antalet {{ui:prop.hingeKnuckles}} (udda, så att sprinten hålls i båda ändar), {{ui:prop.hingePinDiameter}} och {{ui:prop.hingeLeafThickness}}.
