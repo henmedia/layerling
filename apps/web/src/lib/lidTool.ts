@@ -6870,9 +6870,10 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
     const meshPost = result.magnets.posts
       ? splitShapeFromWorldPositions(source, positionsOf(result.magnets.posts.getMesh()), createLocalId(`${partId}-magnet-posts`), postName)
       : null;
-    const posts = meshPost
-      ? [canonicalizeShape({ ...meshPost, hidden: false })]
-      : result.magnets.postParts.map((part) => sceneShape({
+    // A split lid can have mesh posts from one piece (e.g. a tapered outer wall) and exact postParts from another.
+    const posts = [
+      ...(meshPost ? [canonicalizeShape({ ...meshPost, hidden: false })] : []),
+      ...result.magnets.postParts.map((part) => sceneShape({
         id: createLocalId(`${partId}-magnet-post`),
         name: postName,
         kind: part.kind,
@@ -6885,7 +6886,8 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
         height: part.height,
         rotation: part.rotation,
         ...(part.kind === "cylinder" ? { sides: MAGNET_SIDES } : {}),
-      }));
+      })),
+    ];
     const pockets = result.magnets.pockets.map((pocket, index) => sceneShape({
       id: createLocalId(`${partId}-magnet`),
       name: t(screws ? "lid.cornerScrewHole" : "lid.magnetPocket", { number: index + 1 }),
