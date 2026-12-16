@@ -7,6 +7,7 @@ import { polygonCornerDragPatch } from "@/lib/roundedPolygonGeometry";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import type { TextBlockOptions } from "@/lib/textBlock";
 import type { SurfaceTextureFace, SurfaceTextureRegion, SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { blurActiveTextField } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { shouldOpenRightClickMenu, startRightPress, trackRightPressMove, type RightPress } from "@/lib/rightClick";
 import { ArrowDownToLine, Axis3d, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Download, Eye, EyeOff, FlipHorizontal, GripVertical, Home, Layers, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
@@ -8629,12 +8630,10 @@ export function WorkplaneViewport({
       // Wer auf die Arbeitsflaeche klickt, ist mit dem Schreiben fertig. Von
       // allein passiert das hier nicht: Mehrere Werkzeuge fangen den
       // Zeigerdruck ab, und damit nimmt der Browser auch den Fokuswechsel
-      // zurueck - der Schreibzeiger blinkte in der Notiz weiter.
-      // The field of a tape measurement's length the same: leaving it applies what was typed (#823).
-      const typing = document.activeElement;
-      if (typing instanceof HTMLElement && (typing.classList.contains("note-text") || typing.closest(".tape-length-field"))) {
-        typing.blur();
-      }
+      // zurueck - der Schreibzeiger blinkte in der Notiz weiter, und
+      // Inspektor-Felder verloren ihren Entwurf, wenn ein anderer Koerper
+      // vor dem Blur ausgewaehlt wurde (#823, Audit gp7-02).
+      blurActiveTextField();
       const state = threeRef.current;
       if (!state) {
         return;

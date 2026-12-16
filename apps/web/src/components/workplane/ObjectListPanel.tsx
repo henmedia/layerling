@@ -1,6 +1,7 @@
 "use client";
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { blurActiveTextField } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { capturePointer } from "@/lib/pointerCapture";
 import { SelectionSetsSection } from "@/components/workplane/SelectionSetsSection";
@@ -881,7 +882,10 @@ export function ObjectListPanel({
         role="option"
         aria-selected={allSelected}
         onMouseDown={(e) => {
-          if ((e.shiftKey || e.ctrlKey || e.metaKey) && !(e.target instanceof HTMLInputElement)) e.preventDefault();
+          if ((e.shiftKey || e.ctrlKey || e.metaKey) && !(e.target instanceof HTMLInputElement)) {
+            blurActiveTextField(e.currentTarget);
+            e.preventDefault();
+          }
         }}
         onClick={(e) => {
           // The folder's row selects what it lists; Ctrl, Cmd, Shift or Select multiple adds them, or takes them out again.
@@ -1046,7 +1050,10 @@ export function ObjectListPanel({
         aria-selected={isSelected}
         onMouseDown={(e) => {
           // Shift- and Ctrl-click would otherwise highlight text across the rows.
-          if ((e.shiftKey || e.ctrlKey || e.metaKey) && !(e.target instanceof HTMLInputElement)) e.preventDefault();
+          if ((e.shiftKey || e.ctrlKey || e.metaKey) && !(e.target instanceof HTMLInputElement)) {
+            blurActiveTextField(e.currentTarget);
+            e.preventDefault();
+          }
         }}
         onClick={(e) => {
           // Not on to the folder's row around it, which would select the whole folder.
