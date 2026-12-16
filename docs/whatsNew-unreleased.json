@@ -70,6 +70,19 @@
     },
     "guide": {
       "section": "gridfinity"
+      }
+    },
+    {
+      "title": {
+      "en": "Measure from edge to edge",
+      "de": "Von Kante zu Kante messen"
+    },
+    "body": {
+      "en": "The tape measure has a new button, Distance between two elements: click an edge, a face or a hole, then the second one, and read the shortest distance. A light blue preview shows what you pick.",
+      "de": "Das Maßband hat eine neue Schaltfläche, „Abstand zwischen zwei Elementen“: Kante, Fläche oder Loch anklicken, dann das zweite, und der kürzeste Abstand steht da. Eine hellblaue Vorschau zeigt, was du auswählst."
+    },
+    "guide": {
+      "section": "tapeMeasure"
     }
   }
 ]
