@@ -8207,6 +8207,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.pattiesGap": "Híd szélessége",
   "patties.gapHint": "Sehol nincs ennél vékonyabb híd: a lap egy darabban marad, és nyomtatható.",
   "patties.gapPetalsHint": "Két virág között. Egy virág szirmai között a hidak fele ilyen szélesek, de legalább 0,4 mm.",
+  "patties.gapRaisedHint": "Az alakzatok a lapon állnak, így a hidak csak hornyok közöttük, és nem nyomtatódnak: 0,2 mm-ig mehetnek, finom fugákhoz a téglák között.",
   "prop.pattiesCell": "Alakzat",
   "patties.cell.pill": "Téglalap",
   "patties.cell.ellipse": "Ellipszis",

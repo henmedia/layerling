@@ -8201,6 +8201,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.pattiesGap": "Kannaksen leveys",
   "patties.gapHint": "Mikään kannas ei ole missään tätä kapeampi, joten levy pysyy yhtenä kappaleena ja tulostuu.",
   "patties.gapPetalsHint": "Kahden kukan välillä. Yhden kukan terälehtien väliset puolat ovat puolet kapeampia, vähintään 0.4 mm.",
+  "patties.gapRaisedHint": "Kuviot seisovat levyn päällä, joten palkit ovat vain uria niiden välissä eikä niitä tulosteta: ne voivat olla 0,2 mm asti, hienoihin saumoihin tiilten välissä.",
   "prop.pattiesCell": "Hahmo",
   "patties.cell.pill": "Suorakulmio",
   "patties.cell.ellipse": "Ellipsi",

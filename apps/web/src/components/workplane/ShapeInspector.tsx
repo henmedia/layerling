@@ -441,7 +441,8 @@ import {
   PATTIES_MIN_BASE,
   PATTIES_MIN_COUNT,
   PATTIES_MIN_FAN,
-  PATTIES_MIN_GAP,
+  PATTIES_GAP_STEP,
+  pattiesMinGap,
   PATTIES_MODES,
   PATTIES_MOTIFS,
   PATTIES_MAX_CORNERS,
@@ -7274,11 +7275,12 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         id: "pattiesGap",
         label: t("prop.pattiesGap"),
         value: settings.gap,
-        min: PATTIES_MIN_GAP,
+        // Grooves between raised figures are not printed, so they go thinner than a printed bar (Discussion #2676).
+        min: pattiesMinGap(settings.mode),
         max: 6,
-        step: 0.1,
-        hint: t(settings.pattern === "petals" ? "patties.gapPetalsHint" : "patties.gapHint"),
-        onChange: (value) => set({ gap: clamp(value, PATTIES_MIN_GAP, PATTIES_MAX_GAP) }),
+        step: PATTIES_GAP_STEP,
+        hint: t(settings.pattern === "petals" ? "patties.gapPetalsHint" : settings.mode === "raised" ? "patties.gapRaisedHint" : "patties.gapHint"),
+        onChange: (value) => set({ gap: clamp(value, pattiesMinGap(settings.mode), PATTIES_MAX_GAP) }),
       });
     }
     if (uses("alternate")) {

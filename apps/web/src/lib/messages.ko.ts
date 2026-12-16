@@ -8201,6 +8201,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.pattiesGap": "살 두께",
   "patties.gapHint": "어느 부분도 이 값보다 얇아지지 않아 플레이트가 한 덩어리로 유지되며 안정적으로 출력됩니다.",
   "patties.gapPetalsHint": "두 꽃 사이의 간격입니다. 한 꽃의 꽃잎 사이 살은 이 값의 절반이며 최소 0.4 mm입니다.",
+  "patties.gapRaisedHint": "도형이 판 위에 서 있으므로 살은 그 사이의 홈일 뿐 출력되지 않습니다. 0.2 mm까지 좁힐 수 있어 벽돌 사이의 가는 줄눈에 쓸 수 있습니다.",
   "prop.pattiesCell": "도형",
   "patties.cell.pill": "직사각형",
   "patties.cell.ellipse": "타원",

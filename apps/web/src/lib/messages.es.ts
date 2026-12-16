@@ -8231,6 +8231,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.pattiesGap": "Ancho del puente",
   "patties.gapHint": "Ningún puente es más fino que esto en ningún sitio: la placa queda de una pieza y se puede imprimir.",
   "patties.gapPetalsHint": "Entre dos flores. Los radios entre los pétalos de una flor miden la mitad, 0,4 mm como mínimo.",
+  "patties.gapRaisedHint": "Las figuras están sobre la placa, así que las barras solo son ranuras entre ellas y no se imprimen: bajan hasta 0,2 mm, para juntas finas entre ladrillos.",
   "prop.pattiesCell": "Figura",
   "patties.cell.pill": "Rectángulo",
   "patties.cell.ellipse": "Elipse",

@@ -8799,6 +8799,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.pattiesGap": "Širina mostička",
   "patties.gapHint": "Noben mostiček ni nikjer tanjši: plošča ostane v enem kosu in jo je mogoče natisniti.",
   "patties.gapPetalsHint": "Med dvema cvetovoma. Mostički med venčnimi listi enega cveta so pol ožji, najmanj 0,4 mm.",
+  "patties.gapRaisedHint": "Liki stojijo na plošči, zato so mostički le utori med njimi in se ne natisnejo: gredo do 0,2 mm, za fine fuge med opekami.",
   "prop.pattiesCell": "Lik",
   "patties.cell.pill": "Pravokotnik",
   "patties.cell.ellipse": "Elipsa",

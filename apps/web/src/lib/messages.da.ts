@@ -8203,6 +8203,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.pattiesGap": "Brobredde",
   "patties.gapHint": "Ingen bro er tyndere end det noget sted: pladen bliver i ét stykke og kan printes.",
   "patties.gapPetalsHint": "Mellem to blomster. Egerne mellem kronbladene i én blomst er halvt så brede, mindst 0,4 mm.",
+  "patties.gapRaisedHint": "Figurerne står på pladen, så stregerne er kun riller mellem dem og bliver ikke printet: de kan gå ned til 0,2 mm, til fine fuger mellem mursten.",
   "prop.pattiesCell": "Figur",
   "patties.cell.pill": "Rektangel",
   "patties.cell.ellipse": "Ellipse",

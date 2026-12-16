@@ -81,6 +81,14 @@ export const PATTIES_MAX_COUNT = 60;
 export const PATTIES_MAX_ROWS = 60;
 /** The thinnest bar a 0.4 mm nozzle lays down in one line. */
 export const PATTIES_MIN_GAP = 0.4;
+/**
+ * The thinnest bar of a plate with raised figures (Discussion #2676). There the bars are only grooves between the
+ * figures and nothing is printed in them, so they may be thinner than one line: fine mortar joints between bricks
+ * for a model railway in H0 are 0.2 to 0.25 mm wide.
+ */
+export const PATTIES_MIN_GAP_RAISED = 0.2;
+/** The step the bar width is kept in, so a joint of 0.25 mm can be set. */
+export const PATTIES_GAP_STEP = 0.05;
 export const PATTIES_MAX_GAP = 20;
 export const PATTIES_MAX_FRAME = 50;
 export const PATTIES_MIN_BASE = 0.2;
@@ -139,8 +147,16 @@ export function normalizePattiesCount(value: unknown): number {
 export function normalizePattiesRows(value: unknown): number {
   return numberIn(value, DEFAULT_PATTIES.rows, 0, PATTIES_MAX_ROWS, 1);
 }
-export function normalizePattiesGap(value: unknown): number {
-  return Math.round(numberIn(value, DEFAULT_PATTIES.gap, PATTIES_MIN_GAP, PATTIES_MAX_GAP, 0.1) * 10) / 10;
+/** The thinnest bar a plate built this way allows: grooves between raised figures may be thinner than a printed bar. */
+export function pattiesMinGap(mode: PattiesMode) {
+  return mode === "raised" ? PATTIES_MIN_GAP_RAISED : PATTIES_MIN_GAP;
+}
+/**
+ * The bar width, checked against the thinnest bar the way of building allows. A thin joint set on raised figures
+ * grows back to a printable bar when the plate becomes a stencil, sunk or loose pieces.
+ */
+export function normalizePattiesGap(value: unknown, mode: PattiesMode = DEFAULT_PATTIES.mode): number {
+  return Math.round(numberIn(value, DEFAULT_PATTIES.gap, pattiesMinGap(mode), PATTIES_MAX_GAP, PATTIES_GAP_STEP) * 100) / 100;
 }
 export function normalizePattiesBulge(value: unknown): number {
   return numberIn(value, DEFAULT_PATTIES.bulge, -100, 100, 1);
@@ -195,7 +211,7 @@ export function normalizePatties(input: Partial<Record<keyof PattiesSettings, un
     cell: normalizePattiesCell(raw.cell),
     count: normalizePattiesCount(raw.count),
     rows: normalizePattiesRows(raw.rows),
-    gap: normalizePattiesGap(raw.gap),
+    gap: normalizePattiesGap(raw.gap, normalizePattiesMode(raw.mode)),
     bulge: normalizePattiesBulge(raw.bulge),
     focusX: normalizePattiesFocus(raw.focusX),
     focusY: normalizePattiesFocus(raw.focusY),

@@ -8426,6 +8426,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.pattiesGap": "Šířka můstku",
   "patties.gapHint": "Žádný můstek není nikde tenčí: deska zůstane v jednom kuse a dá se vytisknout.",
   "patties.gapPetalsHint": "Mezi dvěma květy. Můstky mezi okvětními lístky jednoho květu jsou poloviční, nejméně 0,4 mm.",
+  "patties.gapRaisedHint": "Tvary stojí na desce, takže příčky jsou jen drážky mezi nimi a netisknou se: jdou až na 0,2 mm, pro jemné spáry mezi cihlami.",
   "prop.pattiesCell": "Tvar",
   "patties.cell.pill": "Obdélník",
   "patties.cell.ellipse": "Elipsa",

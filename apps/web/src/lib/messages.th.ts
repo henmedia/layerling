@@ -8201,6 +8201,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.pattiesGap": "ความกว้างของคาน",
   "patties.gapHint": "ไม่มีคานตรงไหนบางกว่านี้ แผ่นจึงยังเป็นชิ้นเดียวและพิมพ์ได้",
   "patties.gapPetalsHint": "ระหว่างดอกไม้สองดอก ก้านระหว่างกลีบของดอกเดียวกันกว้างครึ่งหนึ่ง อย่างน้อย 0.4 มม.",
+  "patties.gapRaisedHint": "รูปตั้งอยู่บนแผ่น แถบจึงเป็นเพียงร่องระหว่างรูปและไม่ถูกพิมพ์ ลดได้ถึง 0.2 มม. สำหรับร่องปูนละเอียดระหว่างอิฐ",
   "prop.pattiesCell": "ตัวลาย",
   "patties.cell.pill": "สี่เหลี่ยมผืนผ้า",
   "patties.cell.ellipse": "วงรี",

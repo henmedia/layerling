@@ -8201,6 +8201,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.pattiesGap": "Köprü genişliği",
   "patties.gapHint": "Hiçbir köprü hiçbir yerde bundan ince olmaz: plaka tek parça kalır ve basılabilir.",
   "patties.gapPetalsHint": "İki çiçek arasında. Bir çiçeğin yaprakları arasındaki köprüler bunun yarısı kadardır, en az 0,4 mm.",
+  "patties.gapRaisedHint": "Şekiller plakanın üstünde durur, bu yüzden köprüler yalnızca aralarındaki oluklardır ve basılmaz: 0,2 mm'ye kadar inebilir, tuğlalar arasındaki ince derzler için.",
   "prop.pattiesCell": "Şekil",
   "patties.cell.pill": "Dikdörtgen",
   "patties.cell.ellipse": "Elips",

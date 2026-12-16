@@ -8808,6 +8808,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.pattiesGap": "Ширина перемычки",
   "patties.gapHint": "Нигде перемычка не тоньше этого: пластина остаётся цельной и печатается.",
   "patties.gapPetalsHint": "Между двумя цветками. Перемычки между лепестками одного цветка вдвое уже, но не меньше 0,4 мм.",
+  "patties.gapRaisedHint": "Фигуры стоят на пластине, поэтому перемычки — лишь канавки между ними и не печатаются: они могут быть до 0,2 мм, для тонких швов между кирпичами.",
   "prop.pattiesCell": "Фигура",
   "patties.cell.pill": "Прямоугольник",
   "patties.cell.ellipse": "Эллипс",

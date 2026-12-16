@@ -783,3 +783,35 @@ describe("Patties: openings that slope through the plate", () => {
     expect(reach(thick.figures).x).toBeCloseTo(38, 6);
   });
 });
+
+describe("Patties: thin joints between raised figures (Discussion #2676)", () => {
+  it("lets the bars go down to 0.2 mm only where they are grooves between raised figures", () => {
+    expect(settingsFor("bricks", { mode: "raised", gap: 0.2 }).gap).toBe(0.2);
+    expect(settingsFor("bricks", { mode: "raised", gap: 0.25 }).gap).toBe(0.25);
+    expect(settingsFor("bricks", { mode: "raised", gap: 0.05 }).gap).toBe(0.2);
+    // Where the bars are printed they stay one nozzle line wide.
+    for (const mode of ["stencil", "sunk", "pieces"] as const) {
+      expect(settingsFor("bricks", { mode, gap: 0.25 }).gap, mode).toBe(0.4);
+    }
+    // The width is kept in steps of 0.05 mm, so what was set in tenths before stays as it was.
+    expect(settingsFor("bricks", { mode: "stencil", gap: 1.23 }).gap).toBe(1.25);
+    expect(settingsFor("bricks", { mode: "stencil", gap: 1.2 }).gap).toBe(1.2);
+  });
+
+  it("widens a thin joint to a printable bar when the plate becomes a stencil", () => {
+    const raised = settingsFor("bricks", { mode: "raised", gap: 0.25 });
+    expect(pattiesShapePatch({ patties: raised, width: 30, depth: 12 }, { mode: "stencil" }).patties.gap).toBe(0.4);
+    expect(pattiesShapePatch({ patties: raised, width: 30, depth: 12 }, { count: 10 }).patties.gap).toBe(0.25);
+  });
+
+  it("lays H0 bricks with joints no thinner than asked for", () => {
+    // Bricks of 2.9 x 1 mm on a wall of 30 x 12 mm, as on a model house in H0.
+    const settings = settingsFor("bricks", { mode: "raised", gap: 0.25, count: 10, rows: 11, frame: 0, roundness: 0 });
+    const plan = pattiesPlan(settings, 30, 12);
+    expect(plan.figures.length).toBeGreaterThan(80);
+    const result = bars(plan.outline, plan.figures, 1);
+    expect(result.crossing).toBe(false);
+    expect(result.between).toBeGreaterThanOrEqual(0.25 * 0.97);
+    expect(result.between).toBeLessThan(0.4);
+  });
+});

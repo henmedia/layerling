@@ -8223,6 +8223,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.pattiesGap": "Bryggbredd",
   "patties.gapHint": "Ingen brygga är tunnare än så någonstans: plattan håller ihop i ett stycke och går att skriva ut.",
   "patties.gapPetalsHint": "Mellan två blommor. Ekrarna mellan kronbladen i en blomma är hälften så breda, minst 0,4 mm.",
+  "patties.gapRaisedHint": "Figurerna står på plattan, så stagen är bara spår mellan dem och skrivs inte ut: de kan gå ner till 0,2 mm, för fina fogar mellan tegelstenar.",
   "prop.pattiesCell": "Figur",
   "patties.cell.pill": "Rektangel",
   "patties.cell.ellipse": "Ellips",

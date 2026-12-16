@@ -8229,6 +8229,7 @@ export const MESSAGES_EN = {
   "prop.pattiesGap": "Bar width",
   "patties.gapHint": "No bar is thinner than this anywhere, so the plate stays in one piece and prints.",
   "patties.gapPetalsHint": "Between two flowers. The spokes between the petals of one flower are half as wide, 0.4 mm at least.",
+  "patties.gapRaisedHint": "The figures stand on the plate, so the bars are only grooves between them and are not printed: they go down to 0.2 mm, for fine mortar joints between bricks.",
   "prop.pattiesCell": "Figure",
   "patties.cell.pill": "Rectangle",
   "patties.cell.ellipse": "Ellipse",
