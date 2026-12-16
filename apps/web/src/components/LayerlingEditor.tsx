@@ -12030,6 +12030,15 @@ export function LayerlingEditor({
     const pin = options.hingePin.toLocaleString(numberLocale());
     // Screws in the corners come as the magnets do, their holes in the pockets' place (Discussion #1938).
     const cornerScrews = result.magnets?.cornerScrews;
+    const cornerScrewCount = cornerScrews ? result.magnets?.pockets.length ?? 0 : 0;
+    const cornerScrewValues = cornerScrews
+      ? { size: options.cornerScrewSize, diameter: millimetres(Number(options.cornerScrewSize.slice(1))), hole: millimetres(cornerScrews.hole), depth: millimetres(cornerScrews.depth) }
+      : null;
+    const cornerScrewNote = hinge && cornerScrews && cornerScrewCount > 0 && cornerScrewValues
+      ? options.cornerScrewFastener === "insert"
+        ? ` ${tPlural(cornerScrewCount, "status.lidCornerScrewsInsert", "status.lidCornerScrewsInsert", cornerScrewValues)}`
+        : ` ${tPlural(cornerScrewCount, "status.lidCornerScrewsPlastic", "status.lidCornerScrewsPlastic", cornerScrewValues)}`
+      : "";
     const magnetCount = cornerScrews ? 0 : result.magnets?.pockets.length ?? 0;
     // A turn set by hand that does not fit round the body is held to what fits (bayonetPlan): said after the rest.
     const turnFitted = bayonet && options.bayonetTurn > 0 && bayonet.turn !== options.bayonetTurn ? options.bayonetTurn : null;
@@ -12056,15 +12065,17 @@ export function LayerlingEditor({
         ? t("status.lidMadeSlideFrame", { depth: millimetres(slide.depth), frame: millimetres(slide.frame) })
         : t("status.lidMadeSlide", { depth: millimetres(slide.depth) })
       : hinge
-      ? hinge.style === "pivot"
+      ? (hinge.style === "pivot"
         ? t("status.lidMadePivot", { pin })
         : hinge.pinLength !== null
           // With end plugs the pin is shorter than the hinge, and with end knuckles in rounded corners shorter than its
           // hole: how long it is, for a piece of filament cut to fit.
           ? t(hinge.plugs ? "status.lidMadeHingeFlushPlugs" : "status.lidMadeHingeFlushCorners", { type, count: hinge.count, pin, length: (Math.round(hinge.pinLength * 10) / 10).toLocaleString(numberLocale()) })
-          : t(magnetCount ? "status.lidMadeHingeMagnets" : hinge.style === "flush" ? "status.lidMadeHingeFlush" : "status.lidMadeHinge", { type, count: hinge.count, pin, magnets: magnetCount })
-      : cornerScrews
-        ? t(options.cornerScrewFastener === "insert" ? "status.lidMadeCornerScrewsInsert" : "status.lidMadeCornerScrewsPlastic", { type, size: options.cornerScrewSize, diameter: millimetres(Number(options.cornerScrewSize.slice(1))), hole: millimetres(cornerScrews.hole), depth: millimetres(cornerScrews.depth) })
+          : t(magnetCount ? "status.lidMadeHingeMagnets" : hinge.style === "flush" ? "status.lidMadeHingeFlush" : "status.lidMadeHinge", { type, count: hinge.count, pin, magnets: magnetCount })) + cornerScrewNote
+      : cornerScrews && cornerScrewValues
+        ? options.cornerScrewFastener === "insert"
+          ? tPlural(cornerScrewCount, "status.lidMadeCornerScrewsInsert", "status.lidMadeCornerScrewsInsert", { type, ...cornerScrewValues })
+          : tPlural(cornerScrewCount, "status.lidMadeCornerScrewsPlastic", "status.lidMadeCornerScrewsPlastic", { type, ...cornerScrewValues })
       : magnetCount
         ? t(posts.length ? "status.lidMadeMagnetsPosts" : "status.lidMadeMagnets", { type, count: magnetCount })
         : t("status.lidMade", { type });
