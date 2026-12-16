@@ -108,7 +108,8 @@ describe("29 sketch picture fields and keys", () => {
   });
 
   it("throws the typed text away on Escape, also on the blur after it", () => {
-    expect(source.match(/cancelledRef\.current = true;/g)?.length).toBe(2);
+    // The two fields of a picture, and the end size of a sweep.
+    expect(source.match(/cancelledRef\.current = true;/g)?.length).toBe(3);
   });
 
   it("frames a turned picture by its corners", () => {
