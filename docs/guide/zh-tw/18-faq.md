@@ -372,6 +372,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[放置與調整形狀](chapter:shapes#adding-a-shape)
 
+### 為什麼我的草圖線條又細又是虛線，而且產生不出實體？
+
+{{ui:sketch.group.draw}}群組中的{{ui:sketch.construction}}處於開啟狀態：此時新畫的線是構造線，以細虛線顯示，永遠不會成為實體的一部分。用它的按鈕或按 [[6]]（沒有正在畫線時）將其關閉。已經畫好的線，點一下並選擇{{ui:sketch.makeSolid}}即可變回一般線；多條線請先用{{ui:sketch.select}}框選。然後封閉輪廓，點選{{ui:sketch.finishSketch}}。
+
+更多：[構造線](chapter:sketches#construction-lines)
+
 ### 由草圖產生的實體有多高，要怎麼修改？
 
 沒有另外把輪廓向上拉伸的步驟。{{ui:sketch.extrude}}只決定輪廓會變成什麼，接著{{ui:sketch.finishSketch}}會建立高 10 mm 的實體。選取它，在屬性中修改{{ui:prop.height}}，和其他形狀一樣。

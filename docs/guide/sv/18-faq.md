@@ -372,6 +372,12 @@ Mer: [Se bakåt: historikvyn](chapter:select-and-arrange#se-bakat-historikvyn)
 
 Mer: [Placera och anpassa former](chapter:shapes#laegga-till-en-form)
 
+### Varför är mina skisslinjer tunna och streckade, och varför blir det ingen kropp av dem?
+
+{{ui:sketch.construction}} är påslaget i gruppen {{ui:sketch.group.draw}}: nya linjer är då konstruktionslinjer. De ritas tunna och streckade och ingår aldrig i kroppen. Stäng av det med knappen eller med [[6]] (när ingen linje ritas). En linje du redan har ritat blir vanlig igen när du klickar på den och väljer {{ui:sketch.makeSolid}}; för flera linjer drar du först en ram runt dem med {{ui:sketch.select}}. Slut sedan konturen och klicka på {{ui:sketch.finishSketch}}.
+
+Mer: [Konstruktionslinjer](chapter:sketches#konstruktionslinjer)
+
 ### Hur hög blir en kropp från en skiss, och hur ändrar jag det?
 
 Det finns inget eget steg för att dra upp konturen. {{ui:sketch.extrude}} anger bara vad konturen ska bli, och {{ui:sketch.finishSketch}} bygger sedan kroppen 10 mm hög. Markera den och ändra {{ui:prop.height}} bland dess egenskaper, som för vilken annan form som helst.

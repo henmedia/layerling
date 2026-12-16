@@ -372,6 +372,12 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[シェイプを追加する](chapter:shapes#adding-a-shape)
 
+### スケッチの線が細い破線になり、ボディができないのはなぜですか？
+
+{{ui:sketch.group.draw}}グループの{{ui:sketch.construction}}がオンになっています。この状態で引いた線は補助線になり、細い破線で表示され、ボディには含まれません。ボタンか[[6]]キー（線を引いている最中でないとき）でオフにしてください。すでに引いた線は、クリックして{{ui:sketch.makeSolid}}を選ぶと通常の線に戻ります。複数の線は、先に{{ui:sketch.select}}で枠を引いて囲みます。そのあと輪郭を閉じて{{ui:sketch.finishSketch}}をクリックします。
+
+くわしくは：[補助線](chapter:sketches#construction-lines)
+
 ### スケッチから作ったボディの高さはいくつですか？また、どうやって変えますか？
 
 輪郭を上に引きのばす別のステップはありません。{{ui:sketch.extrude}}は輪郭から何を作るかを決めるだけで、{{ui:sketch.finishSketch}}を押すと高さ 10 mm のボディができます。そのボディを選び、ほかのシェイプと同じようにプロパティで{{ui:prop.height}}を変えてください。

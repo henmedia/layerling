@@ -372,6 +372,12 @@ Mere: [Se tilbage: historikvisningen](chapter:select-and-arrange#se-tilbage-hist
 
 Mere: [Placering og justering af former](chapter:shapes#tilf-j-en-form)
 
+### Hvorfor er mine skitselinjer tynde og stiplede, og hvorfor kommer der ingen form ud af dem?
+
+{{ui:sketch.construction}} er slået til i gruppen {{ui:sketch.group.draw}}: nye linjer er så konstruktionslinjer. De tegnes tynde og stiplede og er aldrig en del af formen. Slå det fra med knappen eller med [[6]] (når der ikke tegnes en linje). En linje, du allerede har tegnet, bliver almindelig igen, når du klikker på den og vælger {{ui:sketch.makeSolid}}; ved flere linjer trækker du først en ramme om dem med {{ui:sketch.select}}. Luk derefter omridset, og klik på {{ui:sketch.finishSketch}}.
+
+Mere: [Konstruktionslinjer](chapter:sketches#konstruktionslinjer)
+
 ### Hvor højt bliver et legeme fra en skitse, og hvordan ændrer jeg det?
 
 Der er ikke et særskilt trin, hvor man trækker omridset op. {{ui:sketch.extrude}} bestemmer kun, hvad omridset bliver til, og {{ui:sketch.finishSketch}} bygger så legemet 10 mm højt. Markér det, og ret {{ui:prop.height}} under dets egenskaber, som ved enhver anden form.

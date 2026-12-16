@@ -372,6 +372,12 @@ Pour en savoir plus : [Rétrospective : la vue historique](chapter:select-and-a
 
 Pour en savoir plus : [Placer et ajuster les formes](chapter:shapes#ajouter-une-forme)
 
+### Pourquoi les lignes de mon esquisse sont-elles fines et en pointillés, et pourquoi n’en sort-il aucun corps ?
+
+{{ui:sketch.construction}} est activé dans le groupe {{ui:sketch.group.draw}} : les nouvelles lignes sont alors des lignes de construction, tracées fines et en pointillés, qui ne font jamais partie du corps. Désactivez-le avec son bouton ou avec [[6]] (tant qu’aucune ligne n’est en cours de tracé). Une ligne déjà tracée redevient normale si vous cliquez dessus et choisissez {{ui:sketch.makeSolid}} ; pour plusieurs lignes, entourez-les d’abord d’un cadre avec {{ui:sketch.select}}. Fermez ensuite le contour et cliquez sur {{ui:sketch.finishSketch}}.
+
+Pour en savoir plus : [Lignes de construction](chapter:sketches#lignes-de-construction)
+
 ### Quelle est la hauteur d'un corps issu d'un croquis, et comment la changer ?
 
 Il n'y a pas d'étape à part pour tirer le contour vers le haut. {{ui:sketch.extrude}} indique seulement ce que devient le contour, puis {{ui:sketch.finishSketch}} crée le corps avec 10 mm de hauteur. Sélectionnez-le et changez {{ui:prop.height}} dans ses propriétés, comme pour toute autre forme.

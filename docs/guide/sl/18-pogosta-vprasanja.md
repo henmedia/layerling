@@ -372,6 +372,12 @@ Več: [Pogled nazaj: pogled zgodovine](chapter:izbiranje-in-razporejanje#pogled-
 
 Več: [Postavljanje in nastavljanje oblik](chapter:oblike#dodaj-obliko)
 
+### Zakaj so črte moje skice tanke in črtkane in zakaj iz njih ne nastane telo?
+
+V skupini {{ui:sketch.group.draw}} je vklopljeno {{ui:sketch.construction}}: nove črte so takrat pomožne, narisane tanko in črtkano, in nikoli niso del telesa. Izklopite to z gumbom ali s tipko [[6]] (dokler ne rišete črte). Že narisana črta spet postane navadna, ko jo kliknete in izberete {{ui:sketch.makeSolid}}; za več črt jih najprej obkrožite z okvirjem z orodjem {{ui:sketch.select}}. Nato zaprite obris in kliknite {{ui:sketch.finishSketch}}.
+
+Več: [Pomožne črte](chapter:skice#pomozne-crte)
+
 ### Kako visoko je telo iz skice in kako to spremenim?
 
 Posebnega koraka za vlečenje obrisa navzgor ni. {{ui:sketch.extrude}} določi le, kaj bo nastalo iz obrisa, {{ui:sketch.finishSketch}} pa nato naredi 10 mm visoko telo. Izberi ga in v lastnostih spremeni {{ui:prop.height}}, kot pri vsaki drugi obliki.

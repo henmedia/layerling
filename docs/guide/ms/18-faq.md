@@ -372,6 +372,12 @@ Lagi: [Melihat semula: paparan sejarah](chapter:select-and-arrange#looking-back-
 
 Lagi: [Meletakkan dan melaraskan bentuk](chapter:shapes#adding-a-shape)
 
+### Mengapa garisan lakaran saya nipis dan putus-putus, dan mengapa tiada badan terhasil?
+
+{{ui:sketch.construction}} dihidupkan dalam kumpulan {{ui:sketch.group.draw}}: garisan baharu ialah garisan binaan, dilukis nipis dan putus-putus serta tidak pernah menjadi sebahagian daripada badan. Matikannya dengan butangnya atau dengan [[6]] (semasa tiada garisan sedang dilukis). Garisan yang sudah dilukis menjadi biasa apabila anda mengklik padanya dan memilih {{ui:sketch.makeSolid}}; untuk beberapa garisan, tarik bingkai mengelilinginya dahulu dengan {{ui:sketch.select}}. Kemudian tutup garis luar dan klik {{ui:sketch.finishSketch}}.
+
+Lagi: [Garisan binaan](chapter:sketches#construction-lines)
+
 ### Berapakah ketinggian badan daripada lakaran, dan bagaimanakah cara mengubahnya?
 
 Tiada langkah berasingan untuk menarik garis luar ke atas. {{ui:sketch.extrude}} hanya menentukan bentuk yang akan terhasil daripada garis luar, dan {{ui:sketch.finishSketch}} kemudian membina badan setinggi 10 mm. Pilihnya dan ubah {{ui:prop.height}} dalam sifatnya, sama seperti bentuk lain.
