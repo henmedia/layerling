@@ -1,5 +1,11 @@
 import type { PlacementWorkplane } from "@/lib/placementWorkplane";
 import type { GridSize, GroupResizeMode, ShapeKind, TagBack, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
+export type {
+  LayerlingMcpSketchCircleInput,
+  LayerlingMcpSketchPointInput,
+  LayerlingMcpSketchProfileInput,
+  LayerlingMcpSketchSegmentInput,
+} from "@/lib/mcpSketchProfile";
 
 export const LAYERLING_MCP_ROUTE = "/api/layerling-mcp";
 export const LAYERLING_MCP_STALE_MS = 15_000;

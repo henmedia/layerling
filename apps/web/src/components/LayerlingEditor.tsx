@@ -411,6 +411,7 @@ import { booleanAutomationScene } from "@/lib/editorAutomation";
 import { debugShapeSummary, mcpFacePoint, mcpPivotRequest, mcpPushFaceTargets, compactShapeSummary, mcpGridfinityLabelFont, mcpShapeSummary, mcpSketchFillProfile, mcpTextFont, type McpFacePoint } from "@/lib/editorMcpSummary";
 import { sweepAnchorFromParams, sweepEndSizeFromParams, sweepPathFromParams, sweepSectionFromParams, sweepSketchProfile } from "@/lib/sweepSketch";
 import { emptySketchProfile, cadShapeFromSketchProfile, cadShapeFromSketchSweep, revolveBuildProfile, shapeFromRevolvedSketchProfile, shapeFromCadMesh, sketchBodyAsOperation, sketchBodyOperation, sketchProfileLeftOfAxis, sketchReferenceShapeOnWorkplane, defaultMcpSketchProfile, type SketchMirrorAbout } from "@/lib/editorSketchCad";
+import { parseMcpSketchProfile } from "@/lib/mcpSketchProfile";
 import { drawingInfoFor, drawingPrintPaper, normalizeDrawingDimensions, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import { DEFAULT_TEXT_BLOCK_GAP, offersTextBlock, TEXT_BLOCK_ALIGNS, textBlockFor, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
@@ -20493,22 +20494,37 @@ export function LayerlingEditor({
         });
         mcpCheckRange([["width", requestedWidth], ["depth", requestedDepth], ["height", requestedHeight]], MCP_MAX_DIMENSION, false);
         mcpCheckRange([["x", params.x], ["z", params.z], ["elevation", params.elevation]], MCP_MAX_POSITION, true);
+        if (kind !== "sketch" && params.sketchProfile !== undefined) {
+          throw new Error("sketchProfile is only supported for kind \"sketch\"");
+        }
+        let placeX = x;
+        let placeZ = z;
         let shape: WorkplaneShape;
         if (kind === "sketch") {
           const sourceProjectId = projectInfoRef.current.projectId;
           // A stroke builds the outline as a frame, as the editor's Stroke does (#154).
-          const stroke = normalizeSketchStroke(params.stroke);
-          const profile = { ...defaultMcpSketchProfile(width, depth), ...(stroke ? { stroke } : {}), ...(params.silhouette === true ? { silhouette: true } : {}) };
+          const strokeRequested = params.stroke !== undefined && params.stroke !== null && params.stroke !== false;
+          const stroke = strokeRequested ? normalizeSketchStroke(params.stroke) : undefined;
+          if (strokeRequested && !stroke) throw new Error("stroke needs a width above 0, or leave it out for a filled area");
+          const baseProfile = params.sketchProfile !== undefined
+            ? parseMcpSketchProfile(params.sketchProfile, { allowOpen: Boolean(stroke) })
+            : defaultMcpSketchProfile(width, depth);
+          const profile = { ...baseProfile, ...(stroke ? { stroke } : {}), ...(params.silhouette === true ? { silhouette: true } : {}) };
           const extruded = await cadShapeFromSketchProfile(profile, height);
           if (projectInfoRef.current.projectId !== sourceProjectId) {
             throw new Error("The project changed while creating the shape");
+          }
+          if (params.sketchProfile !== undefined) {
+            if (params.x === undefined) placeX = extruded.x;
+            if (params.z === undefined) placeZ = extruded.z;
+            mcpCheckRange([["x", placeX], ["z", placeZ]], MCP_MAX_POSITION, true);
           }
           shape = canonicalizeShape({
             ...extruded,
             name,
             color,
-            x,
-            z,
+            x: placeX,
+            z: placeZ,
             elevation,
             rotation: mcpNumber(params.rotation, 0),
             rotationX: mcpNumber(params.rotationX, 0),
@@ -20679,7 +20695,7 @@ export function LayerlingEditor({
         const activeWorkplane = placementWorkplaneRef.current;
         const explicitTransform = [params.elevation, params.rotation, params.rotationX, params.rotationZ].some((value) => value !== undefined);
         if ((roof || !placementWorkplaneIsBase(activeWorkplane)) && !explicitTransform) {
-          const point = placementWorkplanePoint(activeWorkplane, x, z);
+          const point = placementWorkplanePoint(activeWorkplane, placeX, placeZ);
           shape = canonicalizeShape({ ...shape, ...placementPatchForNewShape(shape, activeWorkplane, point, false, roof ? libraryAssetTurnX(roofAsset) : 0) });
         } else if (roof && params.rotationX === undefined) {
           // A roof asked for at a height or with a turn about the upright still lies on its flat side, its underside
@@ -21361,8 +21377,69 @@ export function LayerlingEditor({
         if (params.gridfinityClips === true && !(updated.kind === "gridfinity" && gridfinityPlan({ ...updated, depth: shapeDepth(updated) }).clipNotches)) throw new Error(MCP_GRIDFINITY_CLIPS_NEEDS);
         if (params.gridfinityLabels === true && !(updated.kind === "gridfinity" && gridfinitySwapLabels({ ...updated, depth: shapeDepth(updated) }).length)) throw new Error(MCP_GRIDFINITY_LABELS_NEEDS);
         const sourceProjectId = projectInfoRef.current.projectId;
-        const labelled = gridfinityLabelsToFollow(new Map(currentShapes().map((shape) => [shape.id, shape])), nextShapes);
-        commitShapes(nextShapes, target.id, t("status.shapeUpdatedMcp", { name: displayShapeName(updated) }));
+        // Replacing a sketch body's outline (#2802): validate and rebuild before committing so a bad outline
+        // or failed kernel build never half-applies the update or pollutes undo history.
+        let sketchProfileReplaced = false;
+        let sketchProfileDroppedEdges = false;
+        if (params.sketchProfile !== undefined) {
+          if (!target.sketchProfile) throw new Error("sketchProfile can only be updated on a sketch body");
+          const operationParam = params.sketchOperation;
+          if (operationParam !== undefined && operationParam !== "extrude" && operationParam !== "revolve" && operationParam !== "sweep") {
+            throw new Error("sketchOperation must be extrude, revolve or sweep");
+          }
+          const targetOperation = operationParam ?? sketchBodyOperation(target);
+          let nextStroke = target.sketchProfile.stroke;
+          if (params.stroke !== undefined) {
+            if (params.stroke === null || params.stroke === false) {
+              nextStroke = undefined;
+            } else {
+              const normalized = normalizeSketchStroke({ ...DEFAULT_SKETCH_STROKE, ...target.sketchProfile.stroke, ...(params.stroke as object) });
+              if (!normalized) throw new Error("stroke needs a width above 0, or null for an area");
+              nextStroke = normalized;
+            }
+          }
+          const nextSilhouette = typeof params.silhouette === "boolean" ? (params.silhouette || undefined) : target.sketchProfile.silhouette;
+          const parsedProfile = parseMcpSketchProfile(params.sketchProfile, { allowOpen: Boolean(nextStroke) });
+          const nextProfile: SketchProfile = {
+            ...parsedProfile,
+            ...(nextStroke ? { stroke: nextStroke } : {}),
+            ...(nextSilhouette ? { silhouette: true } : {}),
+            ...(target.sketchProfile.sweepAnchor ? { sweepAnchor: target.sketchProfile.sweepAnchor } : {}),
+            ...(target.sketchProfile.sweepEndSize !== undefined ? { sweepEndSize: target.sketchProfile.sweepEndSize } : {}),
+          };
+          const poseSource = sketchPoseOf(updated);
+          const switchingToExtrude = targetOperation === "extrude" && sketchBodyOperation(target) !== "extrude";
+          let rebuilt: WorkplaneShape | null;
+          if (targetOperation === "extrude") {
+            const extrudeHeight = switchingToExtrude && params.height === undefined ? 10 : updated.height;
+            const extrusion = await cadShapeFromSketchProfile(nextProfile, extrudeHeight, poseSource);
+            const placed = placedLikeExisting(extrusion, poseSource);
+            rebuilt = canonicalizeShape(carryShapePivot(updated, carryPreservedShapeMetadata(updated, placed)));
+          } else if (targetOperation === "revolve") {
+            rebuilt = await sketchBodyAsOperation(poseSource, nextProfile, "revolve", updated.sketchRevolve ?? {});
+          } else {
+            rebuilt = await sketchBodyAsOperation(poseSource, nextProfile, "sweep");
+          }
+          if (!rebuilt) throw new Error(t("status.closeProfile"));
+          if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while updating the object");
+          const live = findShape(target.id);
+          if (!live || bodyLocked(live)) throw new Error("The object changed while updating");
+          sketchProfileDroppedEdges = sketchRebuildDropsTreatments(updated) && !rebuilt.edgeTreatments?.length;
+          updated = rebuilt;
+          sketchProfileReplaced = true;
+        }
+        const committedNextShapes = sketchProfileReplaced
+          ? currentShapes().map((shape) => (shape.id === target.id ? updated : shape))
+          : nextShapes;
+        const labelled = gridfinityLabelsToFollow(new Map(currentShapes().map((shape) => [shape.id, shape])), committedNextShapes);
+        commitShapes(
+          committedNextShapes,
+          target.id,
+          sketchProfileReplaced
+            ? t(sketchProfileDroppedEdges ? "status.sketchUpdatedEdgesLost" : "status.sketchUpdated")
+            : t("status.shapeUpdatedMcp", { name: displayShapeName(updated) }),
+        );
+        if (sketchProfileDroppedEdges) setNotice(t("status.sketchUpdatedEdgesLost"), true);
         // A bin's swappable labels follow its change (Discussion #2509), before any are laid out anew; the answer waits for them.
         const followed = labelled.length ? await followGridfinityLabels(labelled) : null;
         // A group that keeps its holes and small parts is built again at its new size (#526); the answer waits for it.
@@ -21377,7 +21454,7 @@ export function LayerlingEditor({
           if (!live || bodyLocked(live)) throw new Error("The object changed while updating");
         };
         // The fill of an extruded sketch (#197): built again from its sketch, as the inspector does.
-        const fillProfile = updated.sketchProfile && updated.sketchOperation !== "revolve" && updated.sketchOperation !== "sweep"
+        const fillProfile = updated.sketchProfile && !sketchProfileReplaced && updated.sketchOperation !== "revolve" && updated.sketchOperation !== "sweep"
           ? mcpSketchFillProfile(updated.sketchProfile, params)
           : null;
         if (fillProfile) {
@@ -21390,7 +21467,7 @@ export function LayerlingEditor({
         }
         // Another kind of body from the same sketch (#655), as the sketch's badge makes it.
         const operationRequest = params.sketchOperation;
-        if (operationRequest !== undefined) {
+        if (!sketchProfileReplaced && operationRequest !== undefined) {
           if (operationRequest !== "extrude" && operationRequest !== "revolve" && operationRequest !== "sweep") throw new Error("sketchOperation must be extrude, revolve or sweep");
           if (!updated.sketchProfile) throw new Error(t("status.selectSketchShape"));
           if (sketchBodyOperation(updated) !== operationRequest) {

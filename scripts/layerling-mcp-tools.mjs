@@ -670,6 +670,68 @@ const settingsProperty = {
   properties: { teeth: { type: "number" }, threadPitch: { type: "number" } },
   description: "Every further setting of the kind, by name, for example {\"teeth\": 20} for a gear. Call layerling_shape_settings with the kind before the first use to get its names, units and limits. A settings block read back from an object goes here as it is.",
 };
+const sketchProfileProperty = {
+  type: "object",
+  description: "Custom 2D sketch outline in mm on the active workplane (kind sketch only in create_shape; sketch bodies only in update_object). Provide points + segments and/or circles. Point and segment ids are only references within the request (fresh internal ids are assigned). Segments connect startId to endId as \"line\" (default), \"bezier\" (using start point's handleOut and end point's handleIn), or \"arc\" (circular arc through `through: { x, z }`, converted to exact Bezier pieces like the sketch arc tool); construction: true marks a construction line (dashed, not extruded; used as the path for sketchOperation \"sweep\"). circles: [{ x, z, radius, construction? }] adds exact 4-arc circles (outer contour or hole by editor nesting rules). Outlines must close into loops unless stroke is set. In create_shape: width and depth follow from the outline and are ignored; omitting x/z places the outline at its own coordinates on the active workplane (body centre at the outline's bounding-box centre), while passing x and/or z places the body's centre at that coordinate. In update_object: replaces the sketch body's outline in place (keeping position, rotation and height; works with stroke, silhouette and sketchOperation extrude/revolve/sweep in one undo step).",
+  properties: {
+    points: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          x: { type: "number" },
+          z: { type: "number" },
+          handleIn: {
+            type: "object",
+            properties: { x: { type: "number" }, z: { type: "number" } },
+            required: ["x", "z"],
+          },
+          handleOut: {
+            type: "object",
+            properties: { x: { type: "number" }, z: { type: "number" } },
+            required: ["x", "z"],
+          },
+          mode: { type: "string", enum: ["corner", "smooth", "split"] },
+        },
+        required: ["id", "x", "z"],
+      },
+    },
+    segments: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          startId: { type: "string" },
+          endId: { type: "string" },
+          kind: { type: "string", enum: ["line", "bezier", "arc"] },
+          through: {
+            type: "object",
+            properties: { x: { type: "number" }, z: { type: "number" } },
+            required: ["x", "z"],
+            description: "Third point on the circular arc (required when kind is \"arc\").",
+          },
+          construction: { type: "boolean", description: "true marks a construction line (not extruded; used as the path for sketchOperation \"sweep\")." },
+        },
+        required: ["startId", "endId"],
+      },
+    },
+    circles: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          x: { type: "number" },
+          z: { type: "number" },
+          radius: { type: "number", exclusiveMinimum: 0 },
+          construction: { type: "boolean" },
+        },
+        required: ["x", "z", "radius"],
+      },
+    },
+  },
+};
 
 export const tools = [
   {
@@ -787,7 +849,7 @@ export const tools = [
   },
   {
     name: "layerling_create_shape",
-    description: "Create any of Layerling's shapes: boxes, cylinders, slots, polygons, spheres, cones, pyramids, wedges, coves (a strip with a hollow side for an inside corner), roofs, tori, tubes, stars, hearts, crescents, print-in-place hinges, Gridfinity bins and baseplates, knurled grips, raised text, threads (rod, screw, nut, tapped hole), springs, gears, Hirth joints (face teeth that lock two parts at any multiple of one tooth), GT2, V-groove and round rope pulleys (groove kind, teeth or diameter, flanges, hub, thrust rings, shaft bore or ball bearing seat), pattern plates (kind patties: a stencil, stamp or mould with one of thirteen patterns - dots, flowers, scales, waves, cells, bricks, a weave, rays, or a figure of one's own from an SVG - flat or as the unrolled side of a pot), port openings for USB, HDMI, DisplayPort and RJ45 sockets, or a simple extruded sketch. Width, depth and height default to what the editor uses for that shape; everything a shape has beyond its size is optional and falls back to the same defaults as a shape placed by hand. With a workplane set on a face (layerling_set_workplane), the shape stands on that face and x and z count on it (0, 0 is where the workplane sits) - unless elevation or a rotation is given, which mean the base plate.",
+    description: "Create any of Layerling's shapes: boxes, cylinders, slots, polygons, spheres, cones, pyramids, wedges, coves (a strip with a hollow side for an inside corner), roofs, tori, tubes, stars, hearts, crescents, print-in-place hinges, Gridfinity bins and baseplates, knurled grips, raised text, threads (rod, screw, nut, tapped hole), springs, gears, Hirth joints (face teeth that lock two parts at any multiple of one tooth), GT2, V-groove and round rope pulleys (groove kind, teeth or diameter, flanges, hub, thrust rings, shaft bore or ball bearing seat), pattern plates (kind patties: a stencil, stamp or mould with one of thirteen patterns - dots, flowers, scales, waves, cells, bricks, a weave, rays, or a figure of one's own from an SVG - flat or as the unrolled side of a pot), port openings for USB, HDMI, DisplayPort and RJ45 sockets, or an extruded sketch (a rectangle by width/depth, or any custom 2D outline via sketchProfile with lines, Bezier curves, three-point arcs and circles). Width, depth and height default to what the editor uses for that shape; everything a shape has beyond its size is optional and falls back to the same defaults as a shape placed by hand. With a workplane set on a face (layerling_set_workplane), the shape stands on that face and x and z count on it (0, 0 is where the workplane sits) - unless elevation or a rotation is given, which mean the base plate.",
     inputSchema: {
       ...editorTargetSchema,
       required: ["kind"],
@@ -820,6 +882,7 @@ export const tools = [
           required: ["width"],
         },
         silhouette: { type: "boolean", description: "For kind sketch and kind text: leave out every outline inside another - holes, and islands in them; on a text the counters of O, A and e - so only the outermost outlines count, as Tinkercad's Silhouette." },
+        sketchProfile: sketchProfileProperty,
         ...directSettings,
         settings: settingsProperty,
         washer: { type: "string", enum: ["M1.6", "M2", "M2.5", "M3", "M3.5", "M4", "M5", "M6", "M8", "M10", "M12", "M14", "M16", "M20", "M24", "M30"], description: "Tube (kind tube) only, when creating: a washer for this screw size to ISO 7089, normal series - outer diameter, bore and thickness, e.g. M5 is 10 mm across with a 5.3 mm bore, 1 mm thick. A width, depth, height or bevel given as well wins over the standard measure." },
@@ -898,7 +961,7 @@ export const tools = [
   },
   {
     name: "layerling_update_object",
-    description: "Update one object: exact dimensions, position, color, name, hole state, see-through display, material look (finish), rotations, locked, shape-locked and hidden state, and everything the shape has beyond its size - the side count of a cylinder, the diameter of a thread, the turns of a spring, the lettering of a text. Changing a thread's diameter or pitch moves width and depth with it.",
+    description: "Update one object: exact dimensions, position, color, name, hole state, see-through display, material look (finish), rotations, locked, shape-locked and hidden state, a sketch body's outline (sketchProfile), fill or operation, and everything the shape has beyond its size - the side count of a cylinder, the diameter of a thread, the turns of a spring, the lettering of a text. Changing a thread's diameter or pitch moves width and depth with it.",
     inputSchema: {
       ...editorTargetSchema,
       required: ["id"],
@@ -948,6 +1011,7 @@ export const tools = [
           description: "Extruded sketch bodies (an imported SVG among them) and texts: how the body is filled. An object builds the outline as a frame - align outside is Tinkercad's outer line, inside its inner line, center on the line - or with align grow keeps the area and widens it by width all round; width in mm; join miter (sharp), round or bevel; edge a cutting edge on top of a sketch body's wall; values left out keep the current ones. null makes it a filled area again. A sketch body is built again from its sketch, where it stands; a text keeps its letters and its box grows by the stroke's reach (outside and grow by width, center by half).",
         },
         silhouette: { type: "boolean", description: "Extruded sketch bodies and texts: true leaves out every outline inside another - holes, and islands in them; on a text the counters of its letters - false brings them back. With an outside stroke this makes a cookie cutter from one SVG; with grow, a base layer under a text." },
+        sketchProfile: sketchProfileProperty,
         sketchOperation: { type: "string", enum: ["extrude", "revolve", "sweep"], description: "Sketch bodies only: make the body again from its sketch as another kind - an imported SVG comes in extruded, revolve turns its outline about the sketch's vertical axis (x = 0) into a round body, as the sketch's badge does in the editor. The new body keeps the id, name and colour and stands where the old one stood, its foot at the same height; an extrusion made from another kind is 10 mm high. Edge treatments go. For a revolve an outline reaching across the axis is first moved left until its right edge lies on it, so the half cross-section of an SVG turns about its straight side; sweep needs a construction line as the path." },
         revolveSmoothness: { type: "string", enum: ["standard", "fine", "extraFine"], description: "Exact revolved sketch bodies only (Discussion #1426): how finely the round faces are cut into facets, as the Smoothness field sets it. standard: within 0.05 mm and about 9 degrees; fine: 0.02 mm and 4.6 degrees; extraFine: 0.01 mm and 2.3 degrees, for a large pot whose facets show on a print. Finer means more triangles. A helix or an older mesh revolve has sides instead and refuses it." },
         stretch: { type: "boolean", description: "Straight text only: true stretches the letters to fill the whole box in both directions, so a capital can be made lower or narrower as in Tinkercad; false (the default) fits them into the box with their proportions kept, centred. Set the box with width and depth." },
