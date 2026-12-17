@@ -24,6 +24,23 @@ describe("a surface texture with far more cells than the budget holds", () => {
     });
   }
 
+  // Over the budget only the sides along x were cut, and those along y and z stayed coarse beside them.
+  for (const spacing of [6, 1]) {
+    it(`cuts all sides or none all round, ${spacing} mm`, { timeout: 60_000 }, () => {
+      const settings = normalizeSurfaceTexture({ pattern: "honeycomb", spacing, depth: 0.3, profile: "round", projection: "allRound", bottomFree: 0, topFree: 0 });
+      const { vertices, indices } = applySurfaceTexture(box(50, 50, 50), settings, { preview: true, maxTriangles: 30_000 });
+      const sides = [0, 0, 0];
+      for (let f = 0; f < indices.length; f += 3) {
+        const [x, y, z] = [0, 1, 2].map((k) => (vertices[indices[f] * 3 + k] + vertices[indices[f + 1] * 3 + k] + vertices[indices[f + 2] * 3 + k]) / 3);
+        const gap = [25 - Math.abs(x), Math.min(y, 50 - y), 25 - Math.abs(z)];
+        sides[gap.indexOf(Math.min(...gap))] += 1;
+      }
+      expect(Math.max(...sides) / Math.min(...sides)).toBeLessThan(1.3);
+      if (spacing === 6) expect(indices.length / 3).toBeGreaterThan(30_000);
+      else expect(indices.length / 3).toBeLessThanOrEqual(30_000);
+    });
+  }
+
   it("still cuts a pattern a little over the budget", { timeout: 60_000 }, () => {
     const settings = normalizeSurfaceTexture({ pattern: "honeycomb", spacing: 4, depth: 0.3, profile: "round" });
     const result = applySurfaceTexture(box(50, 50, 50), settings, { preview: true, maxTriangles: 50_000 });

@@ -162,3 +162,23 @@ describe("hollow, dividers set by hand", () => {
     expect(normalizeShellDividers({ x: 0, z: 0, pockets: [] })).toBeNull();
   });
 });
+
+describe("finger scoops set before, the inside now too small for the plan (Discussion #2232)", () => {
+  it("can still be taken away, as their error asks for", () => {
+    let scoops: ShellScoop[] = [{ x: 18, z: 13, side: "front" }];
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    const render = () => root!.render(createElement(ShellScoopsEditor, {
+      width: 3, depth: 26, across: 0, along: 0, walls: null, scoops, thickness: 1.2, workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      onChange: (next: ShellScoop[]) => {
+        scoops = next;
+        render();
+      },
+    }));
+    act(render);
+    click(all(container, "shell-scoops-none")[0]);
+    expect(scoops).toEqual([]);
+    expect(container.childElementCount).toBe(0);
+  });
+});
