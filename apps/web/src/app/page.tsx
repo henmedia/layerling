@@ -94,7 +94,8 @@ import { useAnnouncements } from "@/lib/useAnnouncements";
 import { TabPresenceNotice } from "@/components/TabPresenceNotice";
 import { SafeModeErrorBoundary } from "@/components/SafeModeErrorBoundary";
 import { duplicateName, type DuplicateNamePatterns } from "@/lib/duplicateName";
-import { LEGACY_PROJECT_SHAPES_MIGRATED_KEY, migrateLegacyProjectShapes, migrateLegacyStorageKeys, PROJECT_SHAPES_DB_NAME } from "@/lib/storageMigration";
+import { openProjectShapesDatabase, PROJECT_SHAPE_RESOURCES_STORE_NAME, PROJECT_SHAPES_STORE_NAME } from "@/lib/projectShapesDb";
+import { LEGACY_PROJECT_SHAPES_MIGRATED_KEY, migrateLegacyProjectShapes, migrateLegacyStorageKeys } from "@/lib/storageMigration";
 import { useLanguage } from "@/lib/useLanguage";
 import { waitForInputPause, watchUserInput } from "@/lib/inputPause";
 import { createLocalId } from "@/lib/localIds";
@@ -428,8 +429,6 @@ function serverAnswerGate() {
 const PROJECT_NAME_LIMIT = 80;
 /** Und so lang der Dateiname auf dem Server, ohne Endung: beide Speicher kuerzen dort. */
 const SHARED_PROJECT_NAME_LIMIT = 115;
-const PROJECT_SHAPES_STORE_NAME = "projectShapes";
-const PROJECT_SHAPE_RESOURCES_STORE_NAME = "projectShapeResources";
 const PROJECT_ACCENTS: DashboardProject["accent"][] = ["cyan", "green", "gold", "red"];
 const STATIC_EXPORT_BUILD = process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
 const EDITOR_SKELETON_MIN_DURATION_MS = 320;
@@ -652,43 +651,11 @@ function projectShapeSaveContext(project: Pick<DashboardProject, "name" | "creat
   };
 }
 
-/** How long opening the design storage waits for another tab that holds an older version of it. */
-const PROJECT_SHAPES_BLOCKED_WAIT_MS = 15_000;
-
 function openProjectShapesConnection() {
-  return new Promise<IDBDatabase>((resolve, reject) => {
-    if (typeof window === "undefined" || !window.indexedDB) {
-      reject(new Error("Project shape storage is unavailable"));
-      return;
-    }
-
-    const request = window.indexedDB.open(PROJECT_SHAPES_DB_NAME, 3);
-    request.onupgradeneeded = () => {
-      const database = request.result;
-      if (!database.objectStoreNames.contains(PROJECT_SHAPES_STORE_NAME)) {
-        database.createObjectStore(PROJECT_SHAPES_STORE_NAME, { keyPath: "id" });
-      }
-      if (!database.objectStoreNames.contains(PROJECT_SHAPE_RESOURCES_STORE_NAME)) {
-        database.createObjectStore(PROJECT_SHAPE_RESOURCES_STORE_NAME, { keyPath: "id" });
-      }
-    };
-    request.onerror = () => reject(request.error ?? new Error("Could not open project shape storage"));
-    // Another tab still uses an older version of the database: mostly for a moment, so this waits for it, but not for ever.
-    let gaveUp = false;
-    let blockedTimer: number | undefined;
-    request.onblocked = () => {
-      blockedTimer = window.setTimeout(() => {
-        gaveUp = true;
-        reject(new Error("Project shape storage is busy in another tab"));
-      }, PROJECT_SHAPES_BLOCKED_WAIT_MS);
-    };
-    request.onsuccess = () => {
-      window.clearTimeout(blockedTimer);
-      // Opened after all, once nobody waits for it: left open it would block the next upgrade.
-      if (gaveUp) request.result.close();
-      else resolve(request.result);
-    };
-  });
+  if (typeof window === "undefined" || !window.indexedDB) {
+    return Promise.reject<IDBDatabase>(new Error("Project shape storage is unavailable"));
+  }
+  return openProjectShapesDatabase(window.indexedDB);
 }
 
 /**

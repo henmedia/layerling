@@ -176,5 +176,20 @@
     "guide": {
       "section": "edgeTreatment"
     }
+  },
+  {
+    "title": {
+      "en": "Moving the section plane: smoother with large bodies",
+      "da": "Flyt snitplanet: mere jævnt ved store emner",
+      "de": "Schnittebene verschieben: flüssiger bei großen Körpern"
+    },
+    "body": {
+      "en": "Moving the section plane through a body with very many triangles runs more smoothly: the outline of the cut is worked out about three times faster (300,000 triangles: 6 instead of 17 milliseconds per step). 3MF files with thousands of separate parts open a little faster too.",
+      "da": "Det går mere jævnt at flytte snitplanet gennem et emne med rigtig mange trekanter: Snittets omrids beregnes omkring tre gange hurtigere (300.000 trekanter: 6 i stedet for 17 millisekunder pr. trin). 3MF-filer med tusindvis af enkelte dele åbner også lidt hurtigere.",
+      "de": "Die Schnittebene lässt sich flüssiger durch Körper mit sehr vielen Dreiecken schieben: Der Umriss des Schnitts wird etwa dreimal schneller berechnet (300.000 Dreiecke: 6 statt 17 Millisekunden je Schritt). Auch 3MF-Dateien mit Tausenden einzelner Teile öffnen etwas schneller."
+    },
+    "guide": {
+      "section": "sectionView"
+    }
   }
 ]
