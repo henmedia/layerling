@@ -3288,7 +3288,10 @@ function applyMcpThreadSettings(
   headFollowsStandard: boolean,
 ): WorkplaneShape {
   const requestedHead = mcpOptionalNumber(params.threadHeadHeight);
-  const merged = threadSettings({ ...shape, threadHeadHeight: requestedHead ?? shape.threadHeadHeight });
+  // A standard size from mcpThreadSizeParams clears multi-start threads via `{ threadStarts: undefined }`,
+  // which mcpShapeCustomization drops; forward the reset here so update_object matches the Inspector size menu.
+  const resetStarts = "threadStarts" in params && params.threadStarts === undefined ? { threadStarts: undefined } : {};
+  const merged = threadSettings({ ...shape, ...resetStarts, threadHeadHeight: requestedHead ?? shape.threadHeadHeight });
   // Stand der Kopf auf seinem Normmass, waechst er mit dem Durchmesser mit -
   // sonst saesse nach einem Wechsel von M8 auf M5 der Kopf einer M8 auf einer
   // duenneren Schraube. Wer die Hoehe selbst angibt, behaelt sie.
