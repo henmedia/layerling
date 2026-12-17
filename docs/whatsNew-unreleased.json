@@ -32,10 +32,12 @@
   {
     "title": {
       "en": "Type lengths with their unit",
+      "da": "Skriv længder med deres enhed",
       "de": "Längen mit Einheit eintippen"
     },
     "body": {
       "en": "Every field for a length now takes a unit: \"25 mm\", \"2.5 cm\", \"5/8 in\" or \"1 ft 2 in\", typed or pasted, also inside a calculation such as \"1 in + 3 mm\". layerling converts it to the unit of your design.",
+      "da": "Ethvert felt for en længde tager nu en enhed: \"25 mm\", \"2,5 cm\", \"5/8 in\" eller \"1 ft 2 in\", tastet eller indsat, også i en regnestykke som \"1 in + 3 mm\". layerling omregner den til enheden i dit design.",
       "de": "Jedes Feld für eine Länge nimmt jetzt auch eine Einheit: „25 mm“, „2,5 cm“, „5/8 in“ oder „1 ft 2 in“, getippt oder eingefügt, auch in einer Rechnung wie „1 in + 3 mm“. layerling rechnet sie in die Einheit deines Entwurfs um."
     },
     "guide": {
@@ -75,10 +77,12 @@
   {
     "title": {
       "en": "Gridfinity: lip stoppers",
+      "da": "Gridfinity: stop på stabelkraven",
       "de": "Gridfinity: Anschläge am Stapelrand"
     },
     "body": {
       "en": "Switch on Lip stoppers, under Lip chamfer, and a bin's stacking lip gets a stop at every unit line, so a smaller bin stood in it can no longer slide along it. A bin of the same size, or of one unit beside a stop, still seats; on the half-size grid a bin of the 42 mm grid no longer does.\n\nThe bin still prints without supports. Open sides, partial openings and wall label pockets get no stop.",
+      "da": "Slå \"Stop på stabelkraven\" til under \"Fas på stabelkraven\", så får en bakkes stabelkrave et stop ved hver gitterlinje, så en mindre bakke, der står i kraven, ikke længere kan glide langs den. En bakke af samme størrelse, eller på én enhed ved siden af et stop, sidder stadig fast; på det halve gitter sidder en bakke i gitteret på 42 mm ikke længere fast.\n\nBakken printes stadig uden støtter. Åbne sider, delvise åbninger og lommer til vægetiketter får intet stop.",
       "de": "Schalte „Anschläge am Stapelrand“ unter „Fase am Stapelrand“ ein, und der Stapelrand eines Behälters bekommt an jeder Linie zwischen zwei Einheiten einen Anschlag, sodass ein kleinerer Behälter darin nicht mehr am Rand entlangrutscht. Ein Behälter gleicher Größe oder einer von einer Einheit neben einem Anschlag sitzt weiter fest; beim halben Raster sitzt ein Behälter des 42-mm-Rasters nicht mehr darauf.\n\nDer Behälter lässt sich weiter ohne Stützen drucken. Offene Seiten, teilweise Öffnungen und die Taschen von Wandetiketten bekommen keinen Anschlag."
     },
     "guide": {
@@ -88,10 +92,12 @@
     {
       "title": {
       "en": "Measure from edge to edge",
+      "da": "Mål fra kant til kant",
       "de": "Von Kante zu Kante messen"
     },
     "body": {
       "en": "The tape measure has a new button, Distance between two elements: click an edge, a face or a hole, then the second one, and read the shortest distance. A light blue preview shows what you pick.",
+      "da": "Målebåndet har fået en ny knap, \"Afstand mellem to elementer\": klik på en kant, en flade eller et hul, derefter på det andet, og læs den korteste afstand. En lyseblå forhåndsvisning viser, hvad du vælger.",
       "de": "Das Maßband hat eine neue Schaltfläche, „Abstand zwischen zwei Elementen“: Kante, Fläche oder Loch anklicken, dann das zweite, und der kürzeste Abstand steht da. Eine hellblaue Vorschau zeigt, was du auswählst."
     },
     "guide": {
@@ -101,10 +107,12 @@
   {
     "title": {
       "en": "No more black or empty design cards",
+      "da": "Ingen sorte eller tomme designkort mere",
       "de": "Keine schwarzen oder leeren Karten mehr"
     },
     "body": {
       "en": "A part lying far beside the plate no longer makes a design's picture on the start page look like an empty workplane, and a picture that came out black no longer replaces the good one.",
+      "da": "En del, der ligger langt ved siden af pladen, får længere designets billede på startsiden til at se ud som en tom arbejdsplan, og et billede, der kom ud sort, erstatter ikke længere det gode.",
       "de": "Ein Teil weit neben der Platte lässt das Bild eines Entwurfs auf der Startseite nicht mehr wie eine leere Arbeitsfläche aussehen, und ein schwarz geratenes Bild ersetzt das gute nicht mehr."
     }
   },
@@ -126,10 +134,12 @@
   {
     "title": {
       "en": "Gridfinity: a rounded floor in plain bins and trays",
+      "da": "Gridfinity: en rundet bund i almindelige bakker og skåle",
       "de": "Gridfinity: ein verrundeter Boden auch ohne Fächer und Griffmulde"
     },
     "body": {
       "en": "The floor of a bin or tray now meets its walls in a curve as wide as the inner corners, 2.8 mm with the usual wall, so small parts no longer sit in a sharp edge. It used to come only with a finger scoop or compartments. A floor without compartments and with no room for it below the top or the lip's support stays sharp, as in a bin of 1 height unit, and so does the floor of a stacking tray while it lies in the foot.",
+      "da": "Bunden i en bakke eller skål møder nu væggene i en kurve så bred som de indvendige hjørner, 2,8 mm med den sædvanlige væg, så små dele ikke længere sidder i en skarp kant. Den runding kom kun før med et fingergreb eller rum. En bund uden rum og uden plads til den runding under toppen eller stabelkantens støtte beholder skarpe kanter, som i en bakke på 1 højdeenhed, og det samme gør bunden i en skål med \"Stabelbar\", mens den ligger nede i foden.",
       "de": "Der Boden eines Behälters oder einer Schale geht jetzt in einer Rundung mit dem Radius der Innenecken in die Wände über, 2,8 mm bei der üblichen Wand, sodass kleine Teile nicht mehr in einer scharfen Kante sitzen. Bisher gab es sie nur mit einer Griffmulde oder mit Fächern. Ein Boden ohne Fächer und ohne Platz dafür unter der Oberkante oder der Stütze des Stapelrands bleibt scharfkantig, wie in einem Behälter mit 1 Höheneinheit, und ebenso der Boden einer stapelbaren Schale, solange er in ihrem Fuß liegt."
     },
     "guide": {
