@@ -82,8 +82,19 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
   // on malformed STEP files with many `#id=` headers and missing semicolons.
   let pos = 0;
   const len = cleaned.length;
+  let outerInQuote = false;
   while (pos < len) {
-    const hash = cleaned.indexOf("#", pos);
+    let hash = -1;
+    while (pos < len) {
+      const ch = cleaned.charCodeAt(pos);
+      if (ch === 39) { // '\''
+        outerInQuote = !outerInQuote;
+      } else if (ch === 35 && !outerInQuote) { // '#'
+        hash = pos;
+        break;
+      }
+      pos += 1;
+    }
     if (hash === -1) break;
     let cur = hash + 1;
     const idStart = cur;
