@@ -1395,7 +1395,7 @@ export function placeSplitDovetails(pieces: ReadonlyArray<readonly SectionRing[]
   const ordered = orderedPieces(pieces);
   const longWay = cutFaceLongWay(ordered);
   const turns = options.dovetailAutoTurn ? [0, 90] : [options.dovetailTurn];
-  type Placed = { angle: number; tongues: SplitTongue[]; faces: number; tooSmall: number; spotsOnFace: number; spotsWithoutRoom: number; dovetailWidth: number; dovetailDepth: number; turned: boolean; upright: boolean };
+  type Placed = { angle: number; tongues: SplitTongue[]; faces: number; tooSmall: number; dovetailWidth: number; dovetailDepth: number; turned: boolean; upright: boolean; spotsOnFace?: number; spotsWithoutRoom?: number };
   let best: Placed | null = null;
   const own = ordered.map((rings) => spotsOnPiece(rings, spots));
   const spotsOnFace = own.reduce((sum, list) => sum + list.length, 0);
@@ -1410,15 +1410,16 @@ export function placeSplitDovetails(pieces: ReadonlyArray<readonly SectionRing[]
       spotsWithoutRoom += own[index].length ? own[index].length - placed.length : 0;
       tongues.push(...placed);
     });
-    return { tongues, tooSmall, spotsOnFace, spotsWithoutRoom };
+    return { tongues, tooSmall, spots: spots.length ? { spotsOnFace, spotsWithoutRoom } : {} };
   };
-  const better = (tried: Placed) => !best || tried.tooSmall < best.tooSmall || (tried.tooSmall === best.tooSmall && tried.spotsWithoutRoom < best.spotsWithoutRoom);
+  const better = (tried: Placed) => !best || tried.tooSmall < best.tooSmall || (tried.tooSmall === best.tooSmall && (tried.spotsWithoutRoom ?? 0) < (best.spotsWithoutRoom ?? 0));
   if (options.dovetailAutoTurn && upright !== null) {
     const angle = foldLineAngle(upright);
     for (const size of dovetailSizesToTry(options)) {
       const measures = { ...options, ...size };
-      const tried: Placed = { angle, ...placeAll(measures, angle), faces: ordered.length, ...size, turned: false, upright: true };
-      if (tried.tooSmall === 0 && tried.spotsWithoutRoom === 0) return tried;
+      const all = placeAll(measures, angle);
+      const tried: Placed = { angle, tongues: all.tongues, faces: ordered.length, tooSmall: all.tooSmall, ...size, turned: false, upright: true, ...all.spots };
+      if (tried.tooSmall === 0 && !tried.spotsWithoutRoom) return tried;
       if (better(tried)) best = tried;
     }
   }
@@ -1426,8 +1427,9 @@ export function placeSplitDovetails(pieces: ReadonlyArray<readonly SectionRing[]
     for (const turn of turns) {
       const measures = { ...options, ...size };
       const angle = foldLineAngle(longWay + turn);
-      const tried: Placed = { angle, ...placeAll(measures, angle), faces: ordered.length, ...size, turned: options.dovetailAutoTurn && turn !== 0, upright: false };
-      if (tried.tooSmall === 0 && tried.spotsWithoutRoom === 0) return tried;
+      const all = placeAll(measures, angle);
+      const tried: Placed = { angle, tongues: all.tongues, faces: ordered.length, tooSmall: all.tooSmall, ...size, turned: options.dovetailAutoTurn && turn !== 0, upright: false, ...all.spots };
+      if (tried.tooSmall === 0 && !tried.spotsWithoutRoom) return tried;
       if (better(tried)) best = tried;
     }
   }

@@ -1208,7 +1208,7 @@ function planSplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid, 
     tongues: plan.tongues,
     dovetail: { dovetailWidth: found.dovetailWidth, dovetailDepth: found.dovetailDepth, turned: found.turned, upright: found.upright },
     ...(plan.swapped ? { swapped: true } : {}),
-    tally: { placed: plan.tongues.length, faces: found.faces, tooSmall: found.tooSmall, tooThin: found.tongues.length - plan.tongues.length, ...(options.spots?.length ? { spotsOnFace: placed.spotsOnFace, spotsWithoutRoom: placed.spotsWithoutRoom } : {}) },
+    tally: { placed: plan.tongues.length, faces: found.faces, tooSmall: found.tooSmall, tooThin: found.tongues.length - plan.tongues.length, ...(options.spots?.length ? { spotsOnFace: placed.spotsOnFace ?? 0, spotsWithoutRoom: placed.spotsWithoutRoom ?? 0 } : {}) },
   };
 }
 
