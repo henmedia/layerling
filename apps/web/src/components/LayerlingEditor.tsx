@@ -63,6 +63,7 @@ import { fitTestPinBaseChosen } from "@/lib/breakawayBase";
 import { CABLE_DEFAULTS, cableChannelShapeFields, cableEndNear, cableGrid, findCableChannel, levelCableEnd, normalizeCableOptions, type CableChannelError, type CableChannelOptions, type CableChannelResult, type CableEnd, type CableGrid, type Vec3 as CableVec3 } from "@/lib/cableChannel";
 import type { CableChannelEndName, CableChannelPanelResult } from "./workplane/CableChannelPanel";
 import type { CadLidRequest } from "@/lib/cadLid";
+import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
 import { cookieCutterFillets, cookieCutterProfiles, normalizeCookieCutterOptions, outlineFromCurves, outlineFromLoops, sampledCurveLoop, unitedFootprint, type CookieCutterOptions, type CurveLoop } from "@/lib/cookieCutter";
 import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, ReferenceImageControls, TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
@@ -4507,6 +4508,9 @@ export function LayerlingEditor({
     };
     const reportWorkerFailure = (worker: Worker | null) => {
       if (worker && cadModifierWorkerRef.current !== worker) return;
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: "cadModifier worker failed to start" }));
+      }
       clearCadModifierWatchdog();
       worker?.terminate();
       cadModifierWorkerRef.current = null;

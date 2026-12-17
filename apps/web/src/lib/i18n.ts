@@ -1,4 +1,5 @@
 import { MESSAGES_EN, type MessageKey } from "@/lib/messages.en";
+import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
 import {
   DEFAULT_LANGUAGE,
   LANGUAGE_INFO,
@@ -225,7 +226,10 @@ export function setLanguage(language: Language, persist = true): Promise<void> {
     .then(() => {
       if (requested === language) applyLanguage(language, persist);
     })
-    .catch(() => {
+    .catch((error: unknown) => {
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(error) }));
+      }
       if (requested === language) {
         requested = current;
         if (typeof document !== "undefined") {

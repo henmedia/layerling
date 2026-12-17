@@ -2,6 +2,7 @@
 import { flushSketchSolid } from "@/lib/flushSketch";
 import { t, tPlural } from "@/lib/i18n";
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
+import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
 import { createKernelGate, isKernelStatusMessage, type KernelGate } from "@/lib/cadKernelGate";
 import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
 import { canonicalizeShape, cleanNearZero, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
@@ -65,6 +66,9 @@ function ensureSketchCadWorker() {
   };
   const failWorker = () => {
     if (sketchCadWorker !== worker) return;
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: "sketchCad worker failed to start" }));
+    }
     sketchCadPending.forEach((pending) => {
       pending.cancelTimer();
       // Most often the page outlived an update and its worker file is gone.
