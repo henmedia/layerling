@@ -120,6 +120,7 @@ import {
   LID_LABEL_SIDES,
   LID_LABEL_TURNS,
   MAX_LID_LABEL_SIZE,
+  MIN_LID_LABEL_SIZE,
   MAX_LID_LABEL_LENGTH,
   lidLabelsFit,
   LID_SPLITS,
@@ -1308,7 +1309,8 @@ export function LidPanel({
               workspace={workspace}
               length
               disabled={busy}
-              onChange={(value) => onChange({ labelSize: value })}
+              // Between 0 (automatic) and the smallest size there is nothing: a step goes over the gap.
+              onChange={(value) => onChange({ labelSize: value > 0 && value < MIN_LID_LABEL_SIZE ? (settings.labelSize >= MIN_LID_LABEL_SIZE ? 0 : MIN_LID_LABEL_SIZE) : value })}
             />
             <span className="shell-openings-summary">{t("lid.labelSizeHint")}</span>
             <EdgeModifierSlider
