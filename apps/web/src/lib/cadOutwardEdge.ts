@@ -20,17 +20,14 @@ function edgeMiddle(cad: OcctKernel, edge: ShapeHandle): Vec3 {
 }
 
 /**
- * The plane of a flat face, its normal turned to point out of the body: the kernel's normal follows the surface, which
- * a reversed face turns against the body's outside, so a point just off the face's middle tells which way is out.
+ * The plane of a flat face, its normal pointing out of the body. The kernel's normal already follows the face's
+ * orientation (as orientedFaceNormal in cadShell.ts relies on); it is read at the picked edge's middle, a point that
+ * lies on the face whatever its shape. The face's centre of mass could lie in its hole, on the rim of a tube or a
+ * washer.
  */
-function outwardPlane(cad: OcctKernel, solid: ShapeHandle, face: ShapeHandle, size: number): Plane {
-  const bounds = cad.uvBounds(face);
-  const point = cad.getSurfaceCenterOfMass(face);
+function outwardPlane(cad: OcctKernel, face: ShapeHandle, point: Vec3): Plane {
   const { u, v } = cad.uvFromPoint(face, point);
-  const normal = unit(cad.surfaceNormal(face, Number.isFinite(u) ? u : (bounds.uMin + bounds.uMax) / 2, Number.isFinite(v) ? v : (bounds.vMin + bounds.vMax) / 2));
-  const step = Math.max(1e-4, Math.min(size, 1) * 1e-2);
-  const inside = cad.containsPoint(solid, add(point, normal, step), 1e-7);
-  return { point, normal: inside ? { x: -normal.x, y: -normal.y, z: -normal.z } : normal };
+  return { point, normal: unit(cad.surfaceNormal(face, u, v)) };
 }
 
 function samePlane(a: Plane, b: Plane, tolerance: number) {
@@ -43,9 +40,10 @@ function samePlane(a: Plane, b: Plane, tolerance: number) {
  * top. So the bottom edges of a box flare out into a foot over the plate, and its top edges into a brim, the way the
  * shape's Foot and Top Flare do (Discussion #2753); a wall's upright edge runs out along the first of its two walls.
  */
-function runOutPlane(cad: OcctKernel, solid: ShapeHandle, faces: ShapeHandle[], edge: ShapeHandle, size: number): Plane {
+function runOutPlane(cad: OcctKernel, faces: ShapeHandle[], edge: ShapeHandle): Plane {
   const touching = faces.filter((face) => cad.getSubShapes(face, "edge").some((candidate) => cad.isSame(candidate, edge)));
-  const flat = touching.filter((face) => cad.surfaceType(face) === "plane").map((face) => outwardPlane(cad, solid, face, size));
+  const middle = edgeMiddle(cad, edge);
+  const flat = touching.filter((face) => cad.surfaceType(face) === "plane").map((face) => outwardPlane(cad, face, middle));
   if (flat.length === 0) throw new Error(OUTWARD_EDGE_FLAT_FACE_MESSAGE);
   return flat.reduce((best, plane) => (Math.abs(plane.normal.y) > Math.abs(best.normal.y) + 1e-9 ? plane : best), flat[0]);
 }
@@ -97,7 +95,7 @@ export function outwardEdgeSolid(cad: OcctKernel, solid: ShapeHandle, edges: Sha
   const faces = cad.getSubShapes(solid, "face");
   const groups: { plane: Plane; middles: Vec3[] }[] = [];
   for (const edge of edges) {
-    const plane = runOutPlane(cad, solid, faces, edge, size);
+    const plane = runOutPlane(cad, faces, edge);
     const middle = edgeMiddle(cad, edge);
     const group = groups.find((candidate) => samePlane(candidate.plane, plane, tolerance));
     if (group) group.middles.push(middle);

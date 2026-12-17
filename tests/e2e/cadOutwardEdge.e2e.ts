@@ -90,6 +90,29 @@ describe("an outward fillet or chamfer runs an edge out into a foot with the rea
     expect(kernel.getVolume(result) - kernel.getVolume(cylinder)).toBeCloseTo(2 * Math.PI * (10 + centroid) * area, 1);
   });
 
+  it("finds the outside of a flat face with a hole in it, the foot of a tube, and of a mirrored body", () => {
+    // The ring at the tube's foot has its centre of mass in the hole: the side must come from the face itself.
+    const tube = kernel.cut(kernel.makeCylinder(10, 20), kernel.makeCylinder(6, 20));
+    const outerRim = kernel.getSubShapes(tube, "edge").filter((edge) => {
+      const b = kernel.getBoundingBox(edge, false);
+      return kernel.curveType(edge) !== "line" && Math.abs(b.zmax) < 1e-6 && b.xmax > 9;
+    });
+    expect(outerRim).toHaveLength(1);
+    const foot = outwardEdgeSolid(kernel, tube, outerRim, 2, true);
+    expect(kernel.isValid(foot)).toBe(true);
+    const footBounds = kernel.getBoundingBox(foot);
+    expect(footBounds.xmax).toBeCloseTo(12, 2);
+    expect(footBounds.zmin).toBeCloseTo(0, 6);
+    // A mirrored box: its faces come out reversed, and the foot still goes out over the plate.
+    const mirrored = kernel.mirror(kernel.makeBoxFromCorners({ x: 0, y: 0, z: 0 }, { x: 30, y: 10, z: 20 }), { x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 });
+    const result = outwardEdgeSolid(kernel, mirrored, edgesAt(mirrored, 0), 3, true);
+    expect(kernel.isValid(result)).toBe(true);
+    const bounds = kernel.getBoundingBox(result);
+    expect(bounds.xmin).toBeCloseTo(-33, 2);
+    expect(bounds.xmax).toBeCloseTo(3, 2);
+    expect(bounds.ymin).toBeCloseTo(0, 6);
+  });
+
   it("refuses an edge with no flat face beside it", () => {
     // A torus has no flat face at all.
     const torus = kernel.makeTorus(10, 3);

@@ -7273,6 +7273,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.revertOutwardFilletMany": "עיגול (-{size} מ״מ, {count} קצוות)",
   "edge.revertOutwardChamferOne": "שיפוע (-{size} מ״מ, קצה אחד)",
   "edge.revertOutwardChamferMany": "שיפוע (-{size} מ״מ, {count} קצוות)",
+  "edge.revertOutwardFilletMany.two": "עיגול (-{size} מ״מ, שני קצוות · {count})",
+  "edge.revertOutwardChamferMany.two": "שיפוע (-{size} מ״מ, שני קצוות · {count})",
   "edge.distance": "מרחק",
   "edge.angle": "זווית",
   "edge.sharpThreshold": "סף קצה חד",

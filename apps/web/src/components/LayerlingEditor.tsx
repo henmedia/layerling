@@ -13761,6 +13761,8 @@ export function LayerlingEditor({
       passOverUnselectable: true,
       // An outward one keeps its negative size unless a new size is given: a positive one cuts the edges back again.
       amount: params.amount ?? (feature.outward ? -feature.amount : feature.amount),
+      // "largest" has no sign: an outward one searched for its largest size stays outward.
+      ...(feature.outward && params.amount === "largest" ? { outward: true } : {}),
       ...(params.maxAmount !== undefined ? { maxAmount: params.maxAmount } : {}),
       ...(feature.kind !== "fillet" ? { chamferAngle: params.chamferAngle ?? feature.chamferAngle ?? 45 } : {}),
       // 0 (or null) takes the second radius away again: the fillet then has one radius along the whole edge.

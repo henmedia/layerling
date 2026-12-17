@@ -7255,6 +7255,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "edge.revertOutwardFilletMany": "Zaoblení (-{size} mm, počet hran: {count})",
   "edge.revertOutwardChamferOne": "Zkosení (-{size} mm, 1 hrana)",
   "edge.revertOutwardChamferMany": "Zkosení (-{size} mm, počet hran: {count})",
+  "edge.revertOutwardFilletMany.few": "Zaoblení (-{size} mm, {count} hrany)",
+  "edge.revertOutwardChamferMany.few": "Zkosení (-{size} mm, {count} hrany)",
   "edge.distance": "Vzdálenost",
   "edge.angle": "Úhel",
   "edge.sharpThreshold": "Mezní úhel ostrých hran",

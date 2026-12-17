@@ -7289,6 +7289,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.revertOutwardFilletMany": "Rotunjire (-{size} mm, {count} de muchii)",
   "edge.revertOutwardChamferOne": "Teșitură (-{size} mm, 1 muchie)",
   "edge.revertOutwardChamferMany": "Teșitură (-{size} mm, {count} de muchii)",
+  "edge.revertOutwardFilletMany.few": "Rotunjire (-{size} mm, {count} muchii)",
+  "edge.revertOutwardChamferMany.few": "Teșitură (-{size} mm, {count} muchii)",
   "edge.distance": "Distanță",
   "edge.angle": "Unghi",
   "edge.sharpThreshold": "Pragul muchiilor ascuțite",
