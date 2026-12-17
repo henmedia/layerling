@@ -995,6 +995,8 @@ function turnedCountPitches(settings: HolePatternSettings) {
   };
   // A grid's rows have to keep clear of each other by themselves; a staggered one grows with its holes in the row.
   const across = (along: number) => (staggered ? between(along) : Math.max(between(along), wide));
+  // The steps as asked may clear already: a slot turned in the face lies closer than it is wide.
+  if (clear(inRow, between(inRow))) return { inRow, between: between(inRow) };
   if (clear(inRow, across(inRow))) return { inRow, between: across(inRow) };
   let low = inRow;
   let enough = Math.max(high, wide, inRow) * 4;
@@ -1031,10 +1033,12 @@ function countedLattice(
   // Which rows are the long ones: with both numbers given the first; with the rows left to the face, whichever fits more.
   const parities = staggered && perRow && !rowCount ? [0, 1] : [0];
   const offsetsU = perRow ? [0] : [0, pitchU / 2];
+  // A single hole per row with the rows left to the face: where only one row fits, it stands straight in the middle.
+  const aligns = staggered && perRow === 1 && !rowCount ? [false, true] : [false];
   let best: { centers: Point2[]; rows: number; short: boolean } | null = null;
   for (const lines of rows) {
     for (const parity of parities) {
-      for (const offset of offsetsU) {
+      for (const [offset, straight] of offsetsU.flatMap((offset) => aligns.map((straight) => [offset, straight] as const))) {
         const centers: Point2[] = [];
         let used = 0;
         let partial = false;
@@ -1043,7 +1047,7 @@ function countedLattice(
           const before = centers.length;
           const wanted = perRow ? (second && perRow > 1 ? perRow - 1 : perRow) : 0;
           // A single hole per row still zigzags when staggered, about the middle.
-          const zigzag = staggered && perRow === 1 && rowCount !== 1 ? (second ? pitchU : -pitchU) / 4 : 0;
+          const zigzag = staggered && perRow === 1 && rowCount !== 1 && !straight ? (second ? pitchU : -pitchU) / 4 : 0;
           if (perRow) {
             for (let i = 0; i < wanted; i += 1) {
               const c = { u: centerU + zigzag + (i - (wanted - 1) / 2) * pitchU, v: line.v };
@@ -1060,7 +1064,8 @@ function countedLattice(
           if (made > 0 && made < wanted) partial = true;
         }
         const short = partial || centers.length === 0 || (rowCount > 0 && used < rowCount) || (perRow > 0 && rowCount > 0 && partial);
-        if (!best || centers.length > best.centers.length) best = { centers, rows: used, short };
+        if (straight && used > 1) continue;
+        if (!best || centers.length > best.centers.length || (straight && centers.length === best.centers.length && best.rows <= 1)) best = { centers, rows: used, short };
       }
     }
   }

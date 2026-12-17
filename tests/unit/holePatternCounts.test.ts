@@ -92,4 +92,14 @@ describe("hole pattern by number (Discussion #2803)", () => {
     const { centers } = holePatternCenters(rect(180, 90), settings({ size: 10, spacing: 20, perRow: 1, rowCount: 2 }));
     expect(centers.reduce((sum, c) => sum + c.u, 0)).toBeCloseTo(0);
   });
+
+  it("stands a single row of one in the middle, and leaves a clear turned slot grid as asked (review)", () => {
+    for (const face of [rect(100, 14), rect(18, 14), rect(14, 18)]) {
+      const { centers } = holePatternCenters(face, settings({ size: 6, spacing: 20, perRow: 1 }));
+      expect(centers).toHaveLength(1);
+      expect(Math.hypot(centers[0].u, centers[0].v)).toBeCloseTo(0);
+    }
+    const slots = settings({ form: "slot", arrangement: "grid", size: 20, height: 4, holeAngle: 45, spacing: 6.223, rowSpacing: 16.405, perRow: 3, rowCount: 4 });
+    expect(holePatternCenters(rect(50, 100), slots).centers).toHaveLength(12);
+  });
 });
