@@ -119,6 +119,8 @@ layerling 会提醒你。上一次 {{ui:dashboard.backupAll}} 越久远，此浏
 
 3MF 还会带一张设计的小方形预览图，由放进该文件的形状生成（每块打印板一个文件时，只含该打印板）。如果无法生成这张图，文件就不带预览图。
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 没有分组的孔在导出时会从它触及的每个实体上挖掉，与视图显示的一致。所以不必在每次导出前先分组。有选中项时，只有选中的孔才计入。孔不能单独导出；layerling 会提示这一点。
 
 STEP 只携带精确的 CAD 实体。导入的网格会像{{ui:editor.tool.makeExact}}那样为文件转为精确实体（见下文“将导入的网格转为精确实体”），因此导出可能需要最多一分钟；大部分为自由曲面的网格（如人偶）以及其他无法精确写出的内容会被略过。导出后的消息会列出这些实体并说明原因。给打印机用时，请选择 STL 或 3MF，它们能携带所有内容。组中相互接触的部分会作为一个实体写入文件，与你看到的一样；开启 {{ui:inspector.multicolor}} 时，每个部分保持为独立的实体并保留自己的颜色。
@@ -149,8 +151,6 @@ PDF 按 {{ui:export.drawing.paper}} 中选择的纸张绘制，A4、A3、US Lett
 
 ### 需要多少耗材？
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 对 STL、3MF、OBJ 和 STEP，{{ui:export.estimateTitle}} 框会显示所导出内容的体积、重量和 1.75 mm 耗材长度。它的计算方式与文件一致：只算可见实体，减去孔，重叠只算一次。右侧选择耗材——PLA、PETG、ABS、ASA、TPU 或 PA（尼龙）——重量随其密度变化。体积是实体本身的体积。重量和耗材是按带壁和填充的打印做出的粗略估计：在标题下设置 {{ui:export.estimateInfillLabel}}（初始为 15 %）和 {{ui:export.estimateWallsLabel}}（2），框里会说明它计算了什么，以及同一个零件实心时会有多重。真正的数字由切片软件自己的设置决定，所以把它当作参考：适合比较设计，也适合判断线轴够不够用。填充为 100 % 时，框会把零件当作实心计算，这是上限。 框会在你按下 {{ui:export.estimateCalculate}} 时才计算数字，因此即使是精细描摹的模型，导出窗口也会立即打开。
 
 ### 发送到切片软件
@@ -172,7 +172,7 @@ layerling 可以在切片软件内部运行，显示在由切片软件插件添�
 
   字段留空时，以毫米、厘米、英寸或点写明页面尺寸的图纸（`width="14.9906mm"`，CorelDRAW、Illustrator 和 Inkscape 导出的文件就是这样）会正好按这个尺寸导入；没有这种尺寸的图纸按一个单位等于一毫米读取。
 
-  这个输入框下面有两个勾选项（讨论 #2121）：勾选{{ui:import.svgSizeAsHeight}}后，数值是图纸在其页面上的高度而不是宽度；{{ui:import.svgSizeKeep}}让数值留在输入框里，之后的每张图纸都按同样的尺寸导入，下次打开 layerling 时也一样。
+  这个输入框下面有两个勾选项：勾选{{ui:import.svgSizeAsHeight}}后，数值是图纸在其页面上的高度而不是宽度；{{ui:import.svgSizeKeep}}让数值留在输入框里，之后的每张图纸都按同样的尺寸导入，下次打开 layerling 时也一样。
   带有扫描分辨率的 PNG 或 JPG(扫描仪会写入例如 300 dpi)在输入栏为空时按纸面上的宽度导入;没有分辨率或为 72、96 dpi 的图片仍按原来的 50 毫米宽导入。
 - **DXF：** 激光切割加工厂或供应商发来的零件轮廓 DXF，会作为可以继续编辑的零件导入：每条闭合轮廓变成一个高 4 mm 的实体，其中的每个孔变成旁边一个独立的孔（圆孔为圆柱），所以在 3D 编辑器中可以像其他孔一样移动孔、改变孔的大小；要移动整个零件，请全部选中。单位为毫米（英寸文件会换算，没有单位的文件按毫米读取），圆弧和圆保持为真正的圆弧。读取直线、圆弧、圆、椭圆、多段线、样条曲线和块；文字、尺寸标注和填充图案会被略过，未闭合的轮廓也会被略过——提示信息会说明有多少个。厚度在属性面板中设置。
 - **来自 Tinkercad：** 从 Tinkercad 导出的 STL 或 OBJ 会像其他网格一样作为几何体导入，OBJ 会保留颜色。真正的形状则可以通过社区的一个免费工具带过来：taylormadearmy 的 [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/)，这是一个书签，能在你的浏览器里把 Tinkercad 设计转换成 `.lyl` 文件，然后在这里用 {{ui:import.openProject}} 打开。你也可以直接从导入窗口的 {{ui:import.fromTinkercad}} 打开该链接。它不属于 layerling，我们未对其进行测试，也不承担任何责任；作者在 Windows 的 Chrome 上测试过。

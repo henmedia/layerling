@@ -119,6 +119,8 @@ layerling 也會自動保留以下備份，且無法關閉：
 
 3MF 還會附上一張設計的小方形預覽圖，由放進該檔案的形狀產生（每塊列印板一個檔案時，只含該列印板）。如果無法產生這張圖，檔案就不帶預覽圖。
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 沒有群組的孔，在你匯出時會從它接觸到的每個實體上挖除，與視圖顯示的一致。所以不必在每次匯出前先群組。有選取項目時，只有選取的孔會計入。孔不能單獨匯出；layerling 會指出這一點。
 
 STEP 只包含精確的 CAD 實體。匯入的網格會像{{ui:editor.tool.makeExact}}那樣為檔案轉為精確實體（見下文「將匯入的網格轉為精確實體」），因此匯出可能需要最多一分鐘；大部分為自由曲面的網格（如公仔）以及其他無法精確寫出的內容會被略過。匯出後的訊息會列出這些實體並說明原因。要給印表機使用時，請選擇 STL 或 3MF，它們能包含所有內容。群組中相互接觸的部分會作為一個實體寫入檔案，與你看到的一樣；開啟 {{ui:inspector.multicolor}} 時，每個部分保持為獨立的實體並保留自己的顏色。
@@ -149,8 +151,6 @@ PDF 依 {{ui:export.drawing.paper}} 中選擇的紙張繪製，A4、A3、US Lett
 
 ### 需要多少線材？
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 對 STL、3MF、OBJ 與 STEP，{{ui:export.estimateTitle}} 方塊會顯示所匯出內容的體積、重量與 1.75 mm 線材長度。它的計算方式與檔案一致：只算可見實體、扣掉孔、重疊只算一次。右側選擇線材——PLA、PETG、ABS、ASA、TPU 或 PA（尼龍）——重量會依其密度而定。體積是實體本身的體積。重量與線材用量是針對帶壁與填充的列印所做的粗略估計：在標題底下設定 {{ui:export.estimateInfillLabel}}（初始 15 %）與 {{ui:export.estimateWallsLabel}}（2），方塊會說明它計算了什麼，以及同一個零件實心時會有多重。實際數字由切片軟體自己的設定決定，所以把它當作參考：適合用來比較設計，也適合判斷線軸夠不夠用。填充 100 % 時，方塊會把零件當成實心計算，這是上限。 框會在你按下 {{ui:export.estimateCalculate}} 時才計算數字，因此即使是精細描摹的模型，匯出視窗也會立即開啟。
 
 ### 傳送到切片軟體
@@ -172,7 +172,7 @@ layerling 可以在切片軟體內部執行，顯示在由切片軟體外掛新�
 
   欄位留空時，以公釐、公分、英寸或點寫明頁面尺寸的圖紙（`width="14.9906mm"`，CorelDRAW、Illustrator 和 Inkscape 匯出的檔案就是這樣）會正好按這個尺寸匯入；沒有這種尺寸的圖紙按一個單位等於一公釐讀取。
 
-  這個欄位下面有兩個勾選項（討論 #2121）：勾選{{ui:import.svgSizeAsHeight}}後，數值是圖面在其頁面上的高度而不是寬度；{{ui:import.svgSizeKeep}}讓數值留在欄位裡，之後的每張圖面都依同樣的尺寸匯入，下次開啟 layerling 時也一樣。
+  這個欄位下面有兩個勾選項：勾選{{ui:import.svgSizeAsHeight}}後，數值是圖面在其頁面上的高度而不是寬度；{{ui:import.svgSizeKeep}}讓數值留在欄位裡，之後的每張圖面都依同樣的尺寸匯入，下次開啟 layerling 時也一樣。
   帶有掃描解析度的 PNG 或 JPG(掃描器會寫入例如 300 dpi)在輸入欄為空時會依紙面上的寬度匯入;沒有解析度或為 72、96 dpi 的圖片仍依原來的 50 公釐寬匯入。
 - **DXF：** 雷射切割加工廠或供應商寄來的零件輪廓 DXF，會以可以繼續編輯的零件匯入：每條封閉輪廓會變成一個高 4 mm 的實體，其中的每個孔會變成旁邊一個獨立的孔（圓孔為圓柱），因此在 3D 編輯器中可以像其他孔一樣移動孔、調整孔的大小；要移動整個零件，請全部選取。單位為公釐（英吋檔案會換算，沒有單位的檔案以公釐讀取），圓弧與圓會保持為真正的圓弧。會讀取直線、圓弧、圓、橢圓、聚合線、雲形線與圖塊；文字、尺寸標註與剖面線會被略過，未封閉的輪廓也會被略過——提示訊息會說明有多少個。厚度在屬性面板中設定。
 - **來自 Tinkercad：** 從 Tinkercad 匯出的 STL 或 OBJ 會像其他網格一樣作為幾何體匯入，OBJ 會保留顏色。真正的形狀則可以透過社群的一個免費工具帶過來：taylormadearmy 的 [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/)，這是一個書籤，能在你的瀏覽器裡把 Tinkercad 設計轉換成 `.lyl` 檔案，然後在這裡用 {{ui:import.openProject}} 開啟。你也可以直接從匯入視窗的 {{ui:import.fromTinkercad}} 開啟該連結。它不屬於 layerling，我們未對其進行測試，也不承擔任何責任；作者在 Windows 的 Chrome 上測試過。

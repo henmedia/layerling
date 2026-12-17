@@ -119,6 +119,8 @@ Di bahagian atas ialah nama fail, dan di bawahnya anda memilih format. Nama yang
 
 Fail 3MF turut membawa gambar segi empat sama kecil bagi reka bentuk sebagai pratontonnya, yang dihasilkan daripada bentuk yang dimasukkan ke dalam fail itu (jika satu fail bagi setiap plat, plat tersebutlah). Jika gambar tidak dapat dihasilkan, fail akan dikeluarkan tanpanya.
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 Lubang yang belum anda kumpulkan akan ditolak daripada setiap jasad yang disentuhnya apabila anda mengeksport, sebagaimana yang dipaparkan oleh pandangan. Jadi tidak perlu membuat kumpulan sebelum setiap eksport. Jika ada pilihan dibuat, hanya lubang yang dipilih sahaja diambil kira. Lubang tidak boleh dieksport bersendirian; layerling akan memaklumkan perkara itu.
 
 STEP hanya membawa jasad CAD yang tepat. Jaringan yang diimport akan dijadikan tepat untuk fail tersebut, sebagaimana yang dilakukan oleh {{ui:editor.tool.makeExact}} (lihat "Menjadikan jaringan yang diimport tepat" di bawah), yang boleh menyebabkan eksport mengambil masa sehingga seminit; jaringan yang kebanyakannya berbentuk bebas, seperti figura, akan ditinggalkan, begitu juga apa-apa sahaja yang tidak dapat ditulis secara tepat. Mesej selepas eksport akan menamakan jasad-jasad tersebut dan menyatakan sebabnya. Untuk pencetak, gunakan STL atau 3MF, yang membawa semuanya. Satu kumpulan masuk ke dalam fail sebagai satu jasad di tempat bahagiannya bertemu, seperti yang anda lihat; apabila {{ui:inspector.multicolor}} dihidupkan, setiap bahagian kekal sebagai jasad tersendiri dalam warnanya.
@@ -149,8 +151,6 @@ Unjuran ini berasaskan hasil kerja lukisan Cadverix-3D oleh WC3D.
 
 ### Berapa banyak filamen yang diperlukan?
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 Bagi STL, 3MF, OBJ dan STEP, kotak {{ui:export.estimateTitle}} menunjukkan isi padu, berat dan panjang filamen 1.75 mm bagi apa yang dieksport. Ia mengira sama seperti fail: jasad yang kelihatan sahaja, lubang ditolak, dan pertindihan dikira sekali sahaja. Di sebelah kanan anda memilih filamen - PLA, PETG, ABS, ASA, TPU atau PA (nilon) - dan beratnya mengikut ketumpatan bahan tersebut. Isi padu ialah isi padu jasad itu sendiri. Berat dan panjang filamen ialah anggaran kasar untuk cetakan berdinding dan berisian dalam: anda menetapkan {{ui:export.estimateInfillLabel}} (15 % sebagai permulaan) dan {{ui:export.estimateWallsLabel}} (2) di bawah tajuknya, dan kotak itu menyatakan apa yang dikira serta berat bahagian yang sama jika dicetak padu. Tetapan slicer anda sendiri yang menentukan angka sebenar, jadi anggap ia sebagai panduan: berguna untuk membandingkan reka bentuk dan menilai sama ada gelendong masih mencukupi. Pada isian 100 %, kotak mengira bahagian tersebut sebagai padu, iaitu had atas. Kotak ini mengira angkanya apabila anda menekan {{ui:export.estimateCalculate}}, supaya tetingkap eksport terbuka serta-merta walaupun untuk model yang dihalusi dengan terperinci.
 
 ### Menghantar ke slicer
@@ -173,7 +173,7 @@ Dengan {{ui:editor.import}} atau [[Ctrl]]+[[I]], anda boleh membawa masuk fail l
 
   Biarkan medan itu kosong dan lukisan yang menyatakan saiz halamannya dalam milimeter, sentimeter, inci atau mata (`width="14.9906mm"`, seperti eksport daripada CorelDRAW, Illustrator dan Inkscape) masuk tepat pada saiz itu; lukisan tanpa saiz sedemikian dibaca dengan satu unit sebagai satu milimeter.
 
-  Dua kotak pilihan di bawah medan tersebut (Discussion #2121): dengan {{ui:import.svgSizeAsHeight}}, nombor itu ialah tinggi lukisan pada halamannya dan bukannya lebarnya, manakala {{ui:import.svgSizeKeep}} mengekalkan nombor tersebut dalam medan, supaya setiap lukisan berikutnya masuk pada saiz yang sama, termasuk pada kali seterusnya anda membuka layerling.
+  Dua kotak pilihan di bawah medan tersebut: dengan {{ui:import.svgSizeAsHeight}}, nombor itu ialah tinggi lukisan pada halamannya dan bukannya lebarnya, manakala {{ui:import.svgSizeKeep}} mengekalkan nombor tersebut dalam medan, supaya setiap lukisan berikutnya masuk pada saiz yang sama, termasuk pada kali seterusnya anda membuka layerling.
   PNG atau JPG yang membawa resolusi imbasan (pengimbas menulis 300 dpi, misalnya) masuk selebar saiznya di atas kertas apabila medan kosong; gambar tanpa resolusi, atau dengan 72 atau 96 dpi, masuk selebar 50 mm seperti sebelumnya.
 - **Daripada Tinkercad:** Eksport STL atau OBJ daripada Tinkercad masuk sebagai geometri seperti mesh lain, dan OBJ mengekalkan warnanya. Bentuk sebenar boleh dibawa masuk dengan alat percuma daripada komuniti: [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) oleh taylormadearmy, iaitu penanda buku yang menukar reka bentuk Tinkercad dalam pelayar anda menjadi fail `.lyl`, yang kemudian anda buka di sini dengan {{ui:import.openProject}}. Anda juga boleh membuka pautan itu terus daripada tetingkap import melalui {{ui:import.fromTinkercad}}. Ia bukan sebahagian daripada layerling, kami tidak mengujinya dan tidak bertanggungjawab terhadapnya; pengarangnya mengujinya pada Windows dengan Chrome.
 

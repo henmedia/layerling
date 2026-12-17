@@ -119,6 +119,8 @@ Arriba está el nombre del archivo y, debajo, eliges el formato. El nombre propu
 
 Un 3MF lleva además una pequeña imagen cuadrada del diseño como vista previa, hecha con las formas que entran en ese archivo (con un archivo por placa, esa placa). Si no se puede crear la imagen, el archivo sale sin ella.
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 Al exportar, un orificio que no hayas agrupado se resta de todos los cuerpos a los que llega, tal como lo muestra la vista. Así que no hace falta agrupar antes de cada exportación. Con una selección, solo cuentan los orificios seleccionados. Un orificio no se puede exportar solo; layerling te lo indica.
 
 STEP solo admite cuerpos CAD exactos. Una malla importada se hace exacta para el archivo, como hace {{ui:editor.tool.makeExact}} (ver «Hacer exacta una malla importada» más abajo), por lo que la exportación puede tardar hasta un minuto; una malla sobre todo de forma libre, como una figura, se queda fuera, igual que todo lo que no se puede escribir de forma exacta. El mensaje que aparece tras exportar nombra esos cuerpos y explica por qué. Para la impresora, usa STL o 3MF, que lo llevan todo. Un grupo entra en el archivo como un solo cuerpo donde sus partes se tocan, tal como lo ves; con {{ui:inspector.multicolor}} activado, cada parte sigue siendo un cuerpo propio en su color.
@@ -149,8 +151,6 @@ La proyección se basa en el trabajo de planos de Cadverix-3D, de WC3D.
 
 ### ¿Cuánto filamento hace falta?
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 En STL, 3MF, OBJ y STEP, el recuadro {{ui:export.estimateTitle}} muestra el volumen, el peso y la longitud de filamento de 1,75 mm de lo que se exporta. Cuenta igual que el archivo: solo los cuerpos visibles, con los orificios restados y los solapamientos una sola vez. A la derecha eliges el filamento: PLA, PETG, ABS, ASA, TPU o PA (nailon); el peso se ajusta a su densidad. El volumen es el del propio cuerpo. El peso y el filamento son una estimación aproximada para una impresión con paredes y relleno: bajo el título ajustas {{ui:export.estimateInfillLabel}} (15 % para empezar) y {{ui:export.estimateWallsLabel}} (2), y el recuadro te dice qué ha contado y cuánto pesaría la misma pieza maciza. Los ajustes de tu laminador deciden la cifra real, así que tómala como orientación: sirve para comparar diseños y para saber si te llegará la bobina. Con un relleno del 100 %, el recuadro cuenta la pieza como maciza, el límite superior. El recuadro calcula sus cifras cuando pulsas {{ui:export.estimateCalculate}}, así que la ventana de exportación se abre al momento incluso con un modelo calcado con mucho detalle.
 
 ### Enviar a un laminador
@@ -173,7 +173,7 @@ Con {{ui:editor.import}} o [[Ctrl]]+[[I]] traes archivos externos al diseño.
 
   Si dejas el campo vacío, un dibujo que indica el tamaño de su página en milímetros, centímetros, pulgadas o puntos (`width="14.9906mm"`, como hacen las exportaciones de CorelDRAW, Illustrator e Inkscape) entra exactamente a ese tamaño; uno sin ese tamaño se lee con una unidad como un milímetro.
 
-  Dos marcas debajo de ese campo (discusión #2121): con {{ui:import.svgSizeAsHeight}} el número es la altura del dibujo en su página en lugar de su anchura, y {{ui:import.svgSizeKeep}} deja el número en el campo, de modo que cada dibujo siguiente entra con el mismo tamaño, también la próxima vez que abras layerling.
+  Dos marcas debajo de ese campo: con {{ui:import.svgSizeAsHeight}} el número es la altura del dibujo en su página en lugar de su anchura, y {{ui:import.svgSizeKeep}} deja el número en el campo, de modo que cada dibujo siguiente entra con el mismo tamaño, también la próxima vez que abras layerling.
   Un PNG o JPG con resolución de escaneo (un escáner escribe, por ejemplo, 300 dpi) entra con el ancho que tiene en papel cuando el campo está vacío; una imagen sin resolución o con 72 o 96 dpi entra con 50 mm de ancho, como antes.
 - **Desde Tinkercad:** Una exportación STL u OBJ de Tinkercad entra como geometría, igual que cualquier malla; un OBJ conserva los colores. Las formas reales pasan con una herramienta gratuita de la comunidad: [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) de taylormadearmy, un marcador que convierte un diseño de Tinkercad en tu navegador en un archivo `.lyl`, que abres aquí con {{ui:import.openProject}}. También puedes abrir el enlace directamente desde la ventana de importación en {{ui:import.fromTinkercad}}. No forma parte de layerling, no la hemos probado y no asumimos ninguna responsabilidad por ella; su autor lo probó en Windows con Chrome.
 

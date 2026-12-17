@@ -119,6 +119,8 @@ Sus se află numele fișierului, sub el alegi formatul. Numele propus este cel a
 
 Un fișier 3MF conține și o mică imagine pătrată a designului ca previzualizare, făcută din formele care intră în acel fișier (cu un fișier pe placă, placa respectivă). Dacă imaginea nu poate fi făcută, fișierul iese fără ea.
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 O gaură pe care nu ai grupat-o este scoasă din fiecare corp pe care îl atinge la export, așa cum arată vederea. Deci nu este nevoie să grupezi înainte de fiecare export. Când există o selecție, contează doar găurile selectate. O gaură nu poate fi exportată singură; layerling te atenționează.
 
 STEP poartă doar corpuri CAD exacte. O plasă importată este făcută exactă pentru fișier, așa cum face {{ui:editor.tool.makeExact}} (vezi „Transformarea unei plase importate în corp exact” mai jos), ceea ce poate face ca exportul să dureze până la un minut; o plasă care este în mare parte de formă liberă, cum ar fi o figurină, este lăsată deoparte, la fel ca orice altceva ce nu poate fi scris exact. Mesajul de după export numește acele corpuri și spune de ce. Pentru imprimantă, folosește STL sau 3MF, care poartă tot. Un grup intră în fișier ca un singur corp acolo unde piesele sale se întâlnesc, așa cum îl vezi; cu {{ui:inspector.multicolor}} activat, fiecare piesă rămâne un corp separat, în culoarea ei.
@@ -149,8 +151,6 @@ Proiecția se bazează pe lucrarea de desen a Cadverix-3D de WC3D.
 
 ### Cât filament consumă?
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 Pentru STL, 3MF, OBJ și STEP, caseta {{ui:export.estimateTitle}} arată volumul, greutatea și lungimea de filament de 1,75 mm pentru ce se exportă. Numără ca fișierul: doar corpurile vizibile, cu găurile scăzute, suprapunerile o singură dată. În dreapta alegi filamentul - PLA, PETG, ABS, ASA, TPU sau PA (nailon) - iar greutatea urmează densitatea lui. Volumul este cel al corpului însuși. Greutatea și filamentul sunt o estimare aproximativă pentru un print cu pereți și umplere: setezi {{ui:export.estimateInfillLabel}} (15 % la început) și {{ui:export.estimateWallsLabel}} (2) sub titlu, iar caseta spune ce a numărat și cât ar cântări aceeași piesă plină. Setările propriului slicer decid numărul real, așa că ia-l ca reper: bun pentru a compara proiecte și pentru a vedea dacă ajunge bobina. La 100 % umplere, caseta numără piesa ca plină, limita superioară. Caseta își calculează cifrele când apeși {{ui:export.estimateCalculate}}, așa că fereastra de export se deschide imediat chiar și pentru un model trasat fin.
 
 ### Trimiterea către un slicer
@@ -173,7 +173,7 @@ Cu {{ui:editor.import}} sau [[Ctrl]]+[[I]] aduci fișiere străine în proiect.
 
   Lasă câmpul gol și un desen care își declară dimensiunea paginii în milimetri, centimetri, inchi sau puncte (`width="14.9906mm"`, cum fac exporturile din CorelDRAW, Illustrator și Inkscape) intră exact la acea dimensiune; unul fără o astfel de dimensiune este citit cu o unitate drept un milimetru.
 
-  Două bife sub acel câmp (Discussion #2121): cu {{ui:import.svgSizeAsHeight}}, numărul este înălțimea desenului pe pagina lui în loc de lățimea lui, iar {{ui:import.svgSizeKeep}} lasă numărul în câmp, astfel încât fiecare desen următor intră la aceeași dimensiune, și data viitoare când deschizi layerling.
+  Două bife sub acel câmp: cu {{ui:import.svgSizeAsHeight}}, numărul este înălțimea desenului pe pagina lui în loc de lățimea lui, iar {{ui:import.svgSizeKeep}} lasă numărul în câmp, astfel încât fiecare desen următor intră la aceeași dimensiune, și data viitoare când deschizi layerling.
   Un PNG sau JPG care poartă o rezoluție de scanare (un scaner scrie, de exemplu, 300 dpi) intră, cu câmpul gol, la lățimea pe care o are pe hârtie; o imagine fără rezoluție sau cu 72 ori 96 dpi intră ca până acum, cu lățimea de 50 mm.
 - **Din Tinkercad:** Un export STL sau OBJ din Tinkercad intră ca geometrie, ca orice altă plasă, iar un OBJ păstrează culorile. Formele reale trec cu un instrument gratuit din comunitate: [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) de taylormadearmy, un semn de carte care convertește în browser un proiect Tinkercad într-un fișier `.lyl`, pe care îl deschizi aici cu {{ui:import.openProject}}. Poți deschide linkul și direct din fereastra de import prin {{ui:import.fromTinkercad}}. Nu face parte din layerling, nu am testat-o și nu ne asumăm nicio responsabilitate pentru ea; autorul lui l-a testat pe Windows cu Chrome.
 

@@ -121,6 +121,8 @@ Oben steht der Dateiname, darunter wählst du das Format. Vorgeschlagen wird der
 
 Eine 3MF enthält außerdem ein kleines quadratisches Bild des Entwurfs als Vorschau, gemacht aus den Formen, die in dieser Datei stecken (bei einer Datei pro Platte aus dieser Platte). Lässt sich das Bild nicht machen, entsteht die Datei ohne.
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 Eine Aussparung, die du nicht gruppiert hast, zieht der Export von jedem Körper ab, den sie berührt, so wie die Ansicht es zeigt. Du musst also nicht vor jedem Export gruppieren. Mit einer Auswahl zählen nur die ausgewählten Aussparungen. Allein lässt sich eine Aussparung nicht exportieren; darauf weist dich layerling hin.
 
 STEP enthält nur exakte CAD-Körper. Ein importiertes Netz wird für die Datei exakt gemacht, wie es {{ui:editor.tool.makeExact}} tut (siehe „Ein importiertes Netz exakt machen“ weiter unten); dadurch kann der Export bis zu einer Minute dauern. Ein überwiegend freiförmiges Netz wie eine Figur bleibt draußen, ebenso alles andere, was sich nicht exakt abbilden lässt. Die Meldung nach dem Export nennt diese Körper beim Namen und sagt, warum. Für den Drucker nimmst du dann STL oder 3MF, die tragen alles. Eine Gruppe kommt als ein Körper in die Datei, wo ihre Teile sich berühren, so wie du sie siehst; mit {{ui:inspector.multicolor}} bleibt jedes Teil ein eigener Körper in seiner Farbe.
@@ -151,8 +153,6 @@ Die Projektion beruht auf der Zeichnungsarbeit von Cadverix-3D von WC3D.
 
 ### Wie viel Filament braucht das?
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 Bei STL, 3MF, OBJ und STEP zeigt das Feld {{ui:export.estimateTitle}} Volumen, Gewicht und Filamentlänge (1,75 mm) dessen, was exportiert wird. Gezählt wird wie in der Datei: nur sichtbare Körper, Aussparungen abgezogen, Überlappungen nur einmal. Rechts wählst du das Filament – PLA, PETG, ABS, ASA, TPU oder PA (Nylon) –, das Gewicht folgt seiner Dichte. Das Volumen ist das des Körpers. Gewicht und Filament sind eine grobe Schätzung für einen Druck mit Wänden und Füllung: Unter der Überschrift stellst du die {{ui:export.estimateInfillLabel}} (zu Beginn 15 %) und die {{ui:export.estimateWallsLabel}} (2) ein, und das Feld sagt, was es gezählt hat und wie viel dasselbe Teil massiv wöge. Die Einstellungen deines Slicers entscheiden über die echte Zahl, nimm sie also als Richtwert, gut zum Vergleichen von Entwürfen und dafür, ob die Rolle noch reicht. Bei 100 % Füllung zählt das Feld das Teil als massiv, die Obergrenze und taugt gut zum Vergleichen und dafür, ob die Rolle noch reicht. Das Feld rechnet erst, wenn du auf {{ui:export.estimateCalculate}} drückst, damit sich das Export-Fenster auch bei einem fein nachgezeichneten Modell sofort öffnet.
 
 ### An einen Slicer senden
@@ -175,7 +175,7 @@ Welche Slicer das heute können: **OrcaSlicer** ab Version 2.5, dessen Plugins e
 
   Bleibt das Feld leer und nennt eine Zeichnung ihre Seitengröße in Millimetern, Zentimetern, Zoll oder Punkten (`width="14.9906mm"`, wie es Exporte aus CorelDRAW, Illustrator und Inkscape tun), kommt sie genau in dieser Größe an; eine ohne solche Angabe wird mit einer Einheit als ein Millimeter gelesen.
 
-  Zwei Haken unter diesem Feld (Diskussion #2121): Mit {{ui:import.svgSizeAsHeight}} ist die Zahl die Höhe der Zeichnung auf ihrer Seite statt ihrer Breite, und {{ui:import.svgSizeKeep}} lässt die Zahl im Feld stehen, sodass jede weitere Zeichnung in derselben Größe hereinkommt, auch beim nächsten Öffnen von layerling.
+  Zwei Haken unter diesem Feld: Mit {{ui:import.svgSizeAsHeight}} ist die Zahl die Höhe der Zeichnung auf ihrer Seite statt ihrer Breite, und {{ui:import.svgSizeKeep}} lässt die Zahl im Feld stehen, sodass jede weitere Zeichnung in derselben Größe hereinkommt, auch beim nächsten Öffnen von layerling.
   Ein PNG oder JPG mit Scanauflösung (ein Scanner schreibt zum Beispiel 300 dpi) kommt bei leerem Feld so breit herein, wie es auf Papier ist; ein Bild ohne Auflösung oder mit 72 oder 96 dpi kommt wie bisher 50 mm breit herein.
 - **Aus Tinkercad:** Ein STL- oder OBJ-Export aus Tinkercad kommt wie jedes Netz als Geometrie herein, ein OBJ behält die Farben. Die echten Formen kommen mit einem kostenlosen Werkzeug aus der Community: [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) von taylormadearmy, ein Lesezeichen, das ein Tinkercad-Design in deinem Browser in eine `.lyl`-Datei umwandelt, die du hier mit {{ui:import.openProject}} öffnest. Den Link findest du auch direkt im Importfenster unter {{ui:import.fromTinkercad}}. Das Werkzeug gehört nicht zu layerling, wir haben es nicht getestet und übernehmen keine Verantwortung dafür; der Autor hat es unter Windows mit Chrome getestet.
 

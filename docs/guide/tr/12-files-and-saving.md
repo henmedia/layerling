@@ -119,6 +119,8 @@ En üstte dosya adı yer alır, altında ise biçimi seçersiniz. Önerilen ad t
 
 Bir 3MF dosyası ayrıca o dosyaya giren şekillerden (plaka başına bir dosya seçiliyse o plakadan) oluşturulmuş, tasarımın küçük kare bir önizleme resmini de taşır. Resim oluşturulamazsa dosya önizleme olmadan kaydedilir.
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 Gruplamadığınız bir delik, dışa aktardığınızda görünümde gördüğünüz gibi ulaştığı her gövdeden çıkarılır. Bu nedenle her dışa aktarmadan önce gruplamanıza gerek yoktur. Bir seçim yapıldığında yalnızca seçili delikler hesaba katılır. Bir delik tek başına dışa aktarılamaz; layerling bunu size bildirir.
 
 STEP yalnızca tam CAD gövdelerini taşır. İçe aktarılan bir ağ, tıpkı {{ui:editor.tool.makeExact}} aracının yaptığı gibi dosya için tam geometriye dönüştürülür (aşağıdaki "İçe aktarılan bir ağı tam geometriye dönüştürme" bölümüne bakın); bu da dışa aktarmanın bir dakikaya kadar sürmesine neden olabilir. Bir figür gibi çoğunlukla serbest biçimli olan bir ağ ve tam olarak yazılamayan diğer her şey dosya dışında bırakılır. Dışa aktarma sonrasındaki mesaj bu gövdeleri adlandırır ve nedenini belirtir. Yazıcı için her şeyi taşıyan STL veya 3MF biçimlerini kullanın. Bir grup, parçalarının buluştuğu yerlerde gördüğünüz gibi dosyaya tek bir gövde olarak girer; {{ui:inspector.multicolor}} açıkken her parça kendi renginde ayrı bir gövde olarak kalır.
@@ -149,8 +151,6 @@ Yazdırırken %100 veya "gerçek boyut" seçeneğini kullanın, aksi halde uzunl
 
 ### Ne kadar filament gerekir?
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 STL, 3MF, OBJ ve STEP için {{ui:export.estimateTitle}} kutusu, dışa aktarılanların hacmini, ağırlığını ve 1,75 mm filament uzunluğunu gösterir. Dosyayla aynı şekilde hesaplar: yalnızca görünür gövdeler, delikler çıkarılmış ve çakışmalar yalnızca bir kez sayılmış olarak. Sağ tarafta filamenti — PLA, PETG, ABS, ASA, TPU veya PA (naylon) — seçersiniz ve ağırlık onun yoğunluğuna göre hesaplanır. Hacim gövdenin kendi hacmidir. Ağırlık ve filament, duvarlı ve dolgulu bir baskı için kabaca bir tahmindir: başlığın altında {{ui:export.estimateInfillLabel}} (başlangıçta %15) ve {{ui:export.estimateWallsLabel}} (2) değerlerini ayarlarsınız; kutu ne hesapladığını ve aynı parçanın tam dolu (katı) halde ne kadar ağırlıkta olacağını belirtir. Gerçek değeri dilimleyicinizin kendi ayarları belirler, bu yüzden bunu bir rehber olarak görün: tasarımları karşılaştırmak ve makaranın yetip yetmeyeceğini anlamak için kullanışlıdır. %100 dolulukta kutu parçayı üst sınır olan tam dolu olarak hesaplar. Kutu, sayılarını {{ui:export.estimateCalculate}} düğmesine bastığınızda hesaplar; böylece ince ayrıntılı bir model için bile dışa aktarma penceresi anında açılır.
 
 ### Dilimleyiciye gönderme
@@ -173,7 +173,7 @@ Bugün bunu yapabilen dilimleyiciler: Eklentileri kendi sekmesinde bir web sayfa
 
   Alanı boş bırakırsanız sayfa boyutunu milimetre, santimetre, inç veya punto olarak belirten bir çizim (`width="14.9906mm"`, CorelDRAW, Illustrator ve Inkscape dışa aktarımlarının yaptığı gibi) tam bu boyutta gelir; böyle bir boyutu olmayan çizim bir birim bir milimetre olarak okunur.
 
-  Bu alanın altındaki iki onay kutusu (Tartışma #2121): {{ui:import.svgSizeAsHeight}} ile girilen sayı, çizimin sayfasındaki genişliği yerine yüksekliği olur ve {{ui:import.svgSizeKeep}} sayıyı alanda tutar; böylece sonraki her çizim, ayrıca layerling'i bir sonraki açışınızda da aynı boyutta gelir.
+  Bu alanın altındaki iki onay kutusu: {{ui:import.svgSizeAsHeight}} ile girilen sayı, çizimin sayfasındaki genişliği yerine yüksekliği olur ve {{ui:import.svgSizeKeep}} sayıyı alanda tutar; böylece sonraki her çizim, ayrıca layerling'i bir sonraki açışınızda da aynı boyutta gelir.
   Tarama çözünürlüğü taşıyan bir PNG veya JPG (bir tarayıcı örneğin 300 dpi yazar), alan boşken kağıtta olduğu genişlikte gelir; çözünürlüğü olmayan veya 72 ya da 96 dpi olan bir resim eskisi gibi 50 mm genişliğinde gelir.
 - **Tinkercad'den:** Tinkercad'den yapılan bir STL veya OBJ dışa aktarımı diğer tüm ağlar gibi geometri olarak gelir ve bir OBJ renklerini korur. Gerçek şekiller ise topluluktan ücretsiz bir araçla aktarılabilir: taylormadearmy tarafından geliştirilen [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/), tarayıcınızdaki bir Tinkercad tasarımını `.lyl` dosyasına dönüştüren bir yer imidir; bunu burada {{ui:import.openProject}} ile açabilirsiniz. Bağlantıyı doğrudan içe aktarma penceresindeki {{ui:import.fromTinkercad}} üzerinden de açabilirsiniz. Bu araç layerling'in bir parçası değildir, test etmedik ve hiçbir sorumluluk kabul etmiyoruz; geliştiricisi Windows üzerinde Chrome ile test etmiştir.
 

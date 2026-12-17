@@ -119,6 +119,8 @@ Om fönstret skymmer något drar du det i namnlisten till en annan plats; fönst
 
 En 3MF innehåller också en liten kvadratisk bild av designen som förhandsvisning, gjord av formerna som ingår i filen (med en fil per platta: den plattan). Går bilden inte att göra skrivs filen utan den.
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 Ett hål som du inte har grupperat skärs ut ur varje kropp det når när du exporterar, precis som vyn visar det. Du behöver alltså inte gruppera före varje export. Med en markering räknas bara de markerade hålen. Ett hål kan inte exporteras för sig självt; det påpekar layerling.
 
 STEP tar bara med exakta CAD-kroppar. En importerad mesh görs exakt för filen, så som {{ui:editor.tool.makeExact}} gör (se ”Göra en importerad mesh exakt” nedan), vilket kan göra att exporten tar upp till en minut; en mesh som mestadels är friform, exempelvis en figur, utelämnas, liksom allt annat som inte kan skrivas exakt. Meddelandet efter exporten namnger de kropparna och berättar varför. Till skrivaren använder du STL eller 3MF, som tar med allting. En grupp hamnar i filen som en kropp där dess delar möts, så som du ser den; med {{ui:inspector.multicolor}} påslaget förblir varje del en egen kropp i sin färg.
@@ -149,8 +151,6 @@ Projektionen bygger på ritningsarbetet i Cadverix-3D av WC3D.
 
 ### Hur mycket filament går det åt?
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 För STL, 3MF, OBJ och STEP visar rutan {{ui:export.estimateTitle}} volym, vikt och längd på 1,75 mm filament för det som exporteras. Den räknar precis som filen: bara synliga kroppar, hål bortdragna, överlappningar bara en gång. Till höger väljer du filament – PLA, PETG, ABS, ASA, TPU eller PA (nylon) – och vikten följer dess densitet. Volymen är kroppens egen. Vikt och filament är en grov uppskattning för en utskrift med väggar och fyllning: under rubriken ställer du in {{ui:export.estimateInfillLabel}} (15 % från början) och {{ui:export.estimateWallsLabel}} (2), och rutan visar vad den räknat fram och vad samma del skulle väga massiv. Din slicers egna inställningar avgör den verkliga siffran, så ta den som ett riktvärde: bra för att jämföra designer och se om rullen räcker. Vid 100 % fyllning räknas delen som massiv, den övre gränsen. Rutan räknar ut siffrorna först när du trycker på {{ui:export.estimateCalculate}}, så att exportfönstret öppnas direkt även för en fint spårad modell.
 
 ### Skicka till en slicer
@@ -173,7 +173,7 @@ Med {{ui:editor.import}} eller [[Ctrl]]+[[I]] tar du in främmande filer i desig
 
   Lämnar du fältet tomt kommer en ritning som anger sin sidstorlek i millimeter, centimeter, tum eller punkter (`width="14.9906mm"`, som exporter från CorelDRAW, Illustrator och Inkscape gör) in i exakt den storleken; en utan en sådan storlek läses med en enhet som en millimeter.
 
-  Två bockar under fältet (diskussion #2121): med {{ui:import.svgSizeAsHeight}} är talet ritningens höjd på dess sida i stället för bredden, och {{ui:import.svgSizeKeep}} låter talet stå kvar i fältet, så att varje ritning som följer kommer in i samma storlek, även nästa gång du öppnar layerling.
+  Två bockar under fältet: med {{ui:import.svgSizeAsHeight}} är talet ritningens höjd på dess sida i stället för bredden, och {{ui:import.svgSizeKeep}} låter talet stå kvar i fältet, så att varje ritning som följer kommer in i samma storlek, även nästa gång du öppnar layerling.
   En PNG eller JPG med skanningsupplösning (en skanner skriver till exempel 300 dpi) kommer in lika bred som den är på papper när fältet är tomt; en bild utan upplösning eller med 72 eller 96 dpi kommer som förut in 50 mm bred.
 - **Från Tinkercad:** En STL- eller OBJ-export från Tinkercad kommer in som geometri precis som vilken annan mesh som helst, och en OBJ behåller färgerna. De riktiga formerna följer med genom ett gratisverktyg från communityn: [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) av taylormadearmy, ett bokmärke som omvandlar en Tinkercad-design i din webbläsare till en `.lyl`-fil som du öppnar här med {{ui:import.openProject}}. Du kan också öppna länken direkt från importfönstret via {{ui:import.fromTinkercad}}. Det ingår inte i layerling, vi har inte testat det och tar inget ansvar för det; upphovspersonen har testat det i Windows med Chrome.
 

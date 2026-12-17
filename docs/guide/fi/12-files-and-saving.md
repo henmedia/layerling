@@ -119,6 +119,8 @@ Ylhäällä on tiedostonimi, ja sen alla valitset tiedostomuodon. Ehdotettu nimi
 
 3MF sisältää myös pienen neliönmuotoisen kuvan mallista esikatseluna. Se tehdään muodoista, jotka tulevat tähän tiedostoon (yksi tiedosto levyä kohti: kyseinen levy). Jos kuvaa ei voi tehdä, tiedosto syntyy ilman sitä.
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 Reikä, jota et ole ryhmittänyt, leikataan viennin yhteydessä pois jokaisesta kappaleesta, johon se ulottuu, aivan kuten näkymäkin näyttää. Ennen jokaista vientiä ei siis tarvitse ryhmittää. Kun jotain on valittuna, vain valitut reiät lasketaan mukaan. Reikää ei voi viedä yksinään; layerling huomauttaa siitä.
 
 STEP sisältää vain tarkkoja CAD-kappaleita. Tuotu verkko muutetaan tiedostoa varten tarkaksi samoin kuin toiminnolla {{ui:editor.tool.makeExact}} (katso ”Tuodun verkon muuttaminen tarkaksi” alla), minkä vuoksi vienti voi kestää enintään minuutin; enimmäkseen vapaamuotoinen verkko, kuten hahmo, jätetään pois, kuten kaikki muukin, mitä ei voida kirjoittaa tarkkana. Viennin jälkeinen ilmoitus nimeää kyseiset kappaleet ja kertoo syyn. Tulostinta varten käytä STL- tai 3MF-muotoa, jotka vievät kaiken. Ryhmä tallentuu tiedostoon yhtenä kappaleena siitä, missä sen osat kohtaavat, sellaisena kuin sen näet; kun {{ui:inspector.multicolor}} on päällä, jokainen osa pysyy omana kappaleenaan omassa värissään.
@@ -149,8 +151,6 @@ Projektio perustuu WC3D:n Cadverix-3D-piirustustyöhön.
 
 ### Kuinka paljon filamenttia kuluu?
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 STL-, 3MF-, OBJ- ja STEP-muodoille ruutu {{ui:export.estimateTitle}} näyttää viedyn kokonaisuuden tilavuuden, painon sekä 1,75 mm:n filamentin pituuden. Se laskee samoin kuin tiedosto: vain näkyvät kappaleet, reiät vähennettyinä ja päällekkäisyydet vain kerran. Oikealta valitset filamentin – PLA, PETG, ABS, ASA, TPU tai PA (nailon) –, ja paino määräytyy sen tiheyden mukaan. Tilavuus on kappaleen oma tilavuus. Paino ja filamenttimäärä ovat karkea arvio seinämillä ja täytöllä tulostettavalle osalle: asetat otsikon alta arvot {{ui:export.estimateInfillLabel}} (aluksi 15 %) ja {{ui:export.estimateWallsLabel}} (2), ja ruutu kertoo, millä arvoilla se laski ja paljonko sama osa painaisi umpinaisena. Viipalointiohjelmasi omat asetukset määräävät todellisen luvun, joten ota tämä suuntaa antavana arviona: se sopii hyvin suunnitelmien vertailuun ja sen arviointiin, riittääkö kela. 100 % täytöllä ruutu laskee osan umpinaisena eli ylärajana. Ruutu laskee lukunsa vasta, kun painat painiketta {{ui:export.estimateCalculate}}, joten vienti-ikkuna avautuu heti myös tiheäksi jäljitetylle mallille.
 
 ### Lähettäminen viipalointiohjelmaan
@@ -173,7 +173,7 @@ Toiminnolla {{ui:editor.import}} tai näppäinyhdistelmällä [[Ctrl]]+[[I]] tuo
 
   Jos jätät kentän tyhjäksi, piirros, joka ilmoittaa sivukokonsa millimetreinä, senttimetreinä, tuumina tai pisteinä (`width="14.9906mm"`, kuten CorelDRAW-, Illustrator- ja Inkscape-viennit tekevät), tulee juuri siinä koossa; piirros ilman tällaista kokoa luetaan niin, että yksi yksikkö on yksi millimetri.
 
-  Kyseisen kentän alla olevat kaksi valintaruutua (Discussion #2121): valinnalla {{ui:import.svgSizeAsHeight}} luku tarkoittaa leveyden sijaan piirustuksen korkeutta sivullaan, ja {{ui:import.svgSizeKeep}} jättää luvun kenttään, jolloin jokainen seuraava piirustus tulee samassa koossa, myös seuraavalla kerralla kun avaat layerling-ohjelman.
+  Kyseisen kentän alla olevat kaksi valintaruutua: valinnalla {{ui:import.svgSizeAsHeight}} luku tarkoittaa leveyden sijaan piirustuksen korkeutta sivullaan, ja {{ui:import.svgSizeKeep}} jättää luvun kenttään, jolloin jokainen seuraava piirustus tulee samassa koossa, myös seuraavalla kerralla kun avaat layerling-ohjelman.
   PNG tai JPG, jossa on skannausresoluutio (skanneri kirjoittaa esimerkiksi 300 dpi), tulee tyhjällä kentällä sisään yhtä leveänä kuin paperilla; kuva ilman resoluutiota tai resoluutiolla 72 tai 96 dpi tulee kuten ennenkin 50 mm leveänä.
 - **Tinkercadista:** Tinkercadista viety STL tai OBJ tuodaan geometriana kuten mikä tahansa muu verkko, ja OBJ säilyttää värit. Varsinaiset muodot siirtyvät ilmaisella yhteisötyökalulla: taylormadearmyn [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) on kirjanmerkki, joka muuntaa Tinkercad-suunnitelman selaimessasi `.lyl`-tiedostoksi, jonka avaat täällä toiminnolla {{ui:import.openProject}}. Linkin voi avata myös suoraan tuonti-ikkunasta kohdasta {{ui:import.fromTinkercad}}. Se ei ole osa layerling-ohjelmaa, emme ole testanneet sitä emmekä ota siitä mitään vastuuta; sen tekijä testasi sen Windowsilla ja Chromella.
 

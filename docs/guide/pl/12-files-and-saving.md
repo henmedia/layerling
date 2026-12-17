@@ -119,6 +119,8 @@ Na górze jest nazwa pliku, pod nią wybierasz format. Proponowana nazwa to nazw
 
 Plik 3MF zawiera też mały kwadratowy obraz projektu jako podgląd, zrobiony z kształtów, które trafiają do tego pliku (przy jednym pliku na płytę: z tej płyty). Jeśli obrazu nie da się wykonać, plik powstaje bez niego.
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 Otwór, którego nie zgrupowałeś, jest przy eksporcie wycinany z każdej bryły, do której sięga, tak jak pokazuje to widok. Nie trzeba więc grupować przed każdym eksportem. Przy zaznaczeniu liczą się tylko zaznaczone otwory. Otworu nie da się wyeksportować samego, o czym layerling informuje.
 
 STEP niesie tylko dokładne bryły CAD. Zaimportowana siatka jest na potrzeby pliku zamieniana na dokładną bryłę, tak jak robi to {{ui:editor.tool.makeExact}} (zobacz „Zamiana zaimportowanej siatki na dokładną bryłę” niżej), więc eksport może potrwać do minuty; siatka o głównie swobodnym kształcie, jak figurka, zostaje pominięta, podobnie jak wszystko inne, czego nie da się zapisać dokładnie. Komunikat po eksporcie wymienia te bryły i mówi dlaczego. Do drukarki używaj STL albo 3MF, które niosą wszystko. Grupa trafia do pliku jako jedna bryła tam, gdzie jej części się stykają, tak jak ją widzisz; z włączonym {{ui:inspector.multicolor}} każda część pozostaje osobną bryłą w swoim kolorze.
@@ -149,8 +151,6 @@ Rzutowanie opiera się na pracy nad rysunkami w Cadverix-3D autorstwa WC3D.
 
 ### Ile filamentu to zużyje?
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 Dla STL, 3MF, OBJ i STEP pole {{ui:export.estimateTitle}} pokazuje objętość, masę i długość filamentu 1,75 mm dla tego, co jest eksportowane. Liczy tak jak plik: tylko widoczne bryły, z odjętymi otworami, części wspólne tylko raz. Po prawej wybierasz filament (PLA, PETG, ABS, ASA, TPU albo PA, czyli nylon), a masa wynika z jego gęstości. Objętość to objętość samej bryły. Masa i filament to zgrubne oszacowanie dla wydruku ze ściankami i wypełnieniem: pod nagłówkiem ustawiasz {{ui:export.estimateInfillLabel}} (na początek 15 %) i {{ui:export.estimateWallsLabel}} (2), a pole mówi, co policzyło i ile ta sama część ważyłaby jako pełna. O prawdziwej liczbie decydują ustawienia Twojego slicera, więc traktuj to jako orientację: dobre do porównywania projektów i do oceny, czy szpula wystarczy. Przy wypełnieniu 100 % pole liczy część jako pełną, czyli górną granicę. Pole oblicza swoje liczby po naciśnięciu {{ui:export.estimateCalculate}}, więc okno eksportu otwiera się od razu, nawet przy dokładnie obrysowanym modelu.
 
 ### Wysyłanie do slicera
@@ -173,7 +173,7 @@ Przez {{ui:editor.import}} albo [[Ctrl]]+[[I]] wprowadzasz do projektu obce plik
 
   Jeśli zostawisz pole puste, rysunek, który podaje rozmiar strony w milimetrach, centymetrach, calach lub punktach (`width="14.9906mm"`, jak robią to eksporty z CorelDRAW, Illustratora i Inkscape'a), wchodzi dokładnie w tym rozmiarze; rysunek bez takiego rozmiaru jest czytany tak, że jedna jednostka to jeden milimetr.
 
-  Dwa zaznaczenia pod tym polem (dyskusja #2121): z {{ui:import.svgSizeAsHeight}} liczba jest wysokością rysunku na jego stronie zamiast szerokością, a {{ui:import.svgSizeKeep}} zostawia liczbę w polu, więc każdy kolejny rysunek trafia w tym samym rozmiarze, także przy następnym otwarciu layerlinga.
+  Dwa zaznaczenia pod tym polem: z {{ui:import.svgSizeAsHeight}} liczba jest wysokością rysunku na jego stronie zamiast szerokością, a {{ui:import.svgSizeKeep}} zostawia liczbę w polu, więc każdy kolejny rysunek trafia w tym samym rozmiarze, także przy następnym otwarciu layerlinga.
   PNG lub JPG z rozdzielczością skanowania (skaner zapisuje na przykład 300 dpi) wchodzi przy pustym polu tak szeroki, jak jest na papierze; obraz bez rozdzielczości lub z 72 albo 96 dpi wchodzi jak dotąd o szerokości 50 mm.
 - **Z Tinkercada:** Eksport STL lub OBJ z Tinkercada wczytuje się jako geometria, jak każda inna siatka; OBJ zachowuje kolory. Prawdziwe kształty przenosi darmowe narzędzie od społeczności: [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) autorstwa taylormadearmy, zakładka, która w przeglądarce zamienia projekt z Tinkercada na plik `.lyl`, który otwierasz tutaj przez {{ui:import.openProject}}. Link znajdziesz też bezpośrednio w oknie importu pod {{ui:import.fromTinkercad}}. Nie jest częścią layerlinga, nie testowaliśmy go i nie ponosimy za niego żadnej odpowiedzialności; autor testował je w Windows z Chrome.
 

@@ -119,6 +119,8 @@ En haut se trouve le nom du fichier, en dessous vous choisissez le format. Le no
 
 Un 3MF contient aussi une petite image carrée de la conception comme aperçu, faite à partir des formes qui vont dans ce fichier (avec un fichier par plateau, ce plateau). Si l'image ne peut pas être créée, le fichier est écrit sans elle.
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 Un trou que vous n'avez pas regroupé est retiré de chaque corps qu'il atteint lors de l'exportation, comme le montre la vue. Il n’est donc pas nécessaire de regrouper avant chaque export. Avec une sélection, seuls les trous sélectionnés comptent. Un trou ne peut pas être exporté seul ; layerling le signale.
 
 STEP ne propose que des corps CAO exacts. Un maillage importé est rendu exact pour le fichier, comme le fait {{ui:editor.tool.makeExact}} (voir "Rendre exact un maillage importé" plus bas), ce qui peut faire durer l'exportation jusqu'à une minute ; un maillage surtout de forme libre, comme une figurine, est laissé de côté, comme tout ce qui ne peut pas être écrit exactement. Le message après l'exportation nomme ces corps et explique pourquoi. Pour l'imprimante, utilisez STL ou 3MF, qui transportent tout. Un groupe entre dans le fichier comme un seul corps là où ses parties se touchent, tel que tu le vois ; avec {{ui:inspector.multicolor}} activé, chaque partie reste un corps à part dans sa couleur.
@@ -149,8 +151,6 @@ La projection est basée sur le travail de dessin de Cadverix-3D de WC3D.
 
 ### Combien de filament faut-il ?
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 Pour STL, 3MF, OBJ et STEP, la case {{ui:export.estimateTitle}} indique le volume, le poids et la longueur de filament de 1,75 mm de ce qui est exporté. Elle compte comme le fichier : corps visibles seulement, trous déduits, chevauchements une seule fois. À droite, vous choisissez le filament - PLA, PETG, ABS, ASA, TPU ou PA (nylon) - et le poids suit sa densité. Le volume est celui du corps. Poids et filament sont une estimation grossière pour une impression avec parois et remplissage : vous réglez le {{ui:export.estimateInfillLabel}} (15 % au départ) et les {{ui:export.estimateWallsLabel}} (2) sous le titre, et la case dit ce qu'elle a compté et ce que la même pièce pèserait pleine. Les réglages de votre trancheur décident du vrai chiffre, prenez-le donc comme repère : bon pour comparer des conceptions et pour savoir si la bobine suffira. À 100 % de remplissage, la case compte la pièce comme pleine, la limite haute. La case calcule ses chiffres quand vous appuyez sur {{ui:export.estimateCalculate}}, si bien que la fenêtre d'export s'ouvre tout de suite même pour un modèle finement tracé.
 
 ### Envoyer à un trancheur
@@ -173,7 +173,7 @@ Avec {{ui:editor.import}} ou [[Ctrl]]+[[I]], vous intégrez des fichiers étrang
 
   Laissez le champ vide et un dessin qui indique la taille de sa page en millimètres, centimètres, pouces ou points (`width="14.9906mm"`, comme le font les exports de CorelDRAW, Illustrator et Inkscape) arrive exactement à cette taille ; un dessin sans une telle taille est lu avec une unité pour un millimètre.
 
-  Deux coches sous ce champ (discussion #2121) : avec {{ui:import.svgSizeAsHeight}}, le nombre est la hauteur du dessin sur sa page au lieu de sa largeur, et {{ui:import.svgSizeKeep}} laisse le nombre dans le champ, si bien que chaque dessin suivant arrive à la même taille, aussi à la prochaine ouverture de layerling.
+  Deux coches sous ce champ : avec {{ui:import.svgSizeAsHeight}}, le nombre est la hauteur du dessin sur sa page au lieu de sa largeur, et {{ui:import.svgSizeKeep}} laisse le nombre dans le champ, si bien que chaque dessin suivant arrive à la même taille, aussi à la prochaine ouverture de layerling.
   Un PNG ou JPG qui porte une résolution de numérisation (un scanner écrit par exemple 300 dpi) arrive, quand le champ est vide, aussi large qu'il l'est sur papier ; une image sans résolution ou à 72 ou 96 dpi arrive comme avant sur 50 mm de large.
 - **Depuis Tinkercad :** Un export STL ou OBJ de Tinkercad arrive comme géométrie, comme n'importe quel maillage ; un OBJ garde les couleurs. Les vraies formes passent avec un outil gratuit de la communauté : [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) de taylormadearmy, un favori qui convertit un design Tinkercad dans votre navigateur en fichier `.lyl`, que vous ouvrez ici avec {{ui:import.openProject}}. Vous trouvez aussi le lien directement dans la fenêtre d'importation sous {{ui:import.fromTinkercad}}. Il ne fait pas partie de layerling, nous ne l'avons pas testé et nous n'assumons aucune responsabilité à son sujet ; son auteur l'a testé sous Windows avec Chrome.
 

@@ -119,6 +119,8 @@ In alto trovi il nome del file; sotto puoi scegliere il formato. Il nome propost
 
 Un 3MF contiene anche una piccola immagine quadrata del progetto come anteprima, creata con le forme che finiscono in quel file (con un file per piatto, quel piatto). Se l'immagine non si può creare, il file viene scritto senza.
 
+**{{ui:export.keepOverlaps}} (STL, 3MF, OBJ):** {{ui:export.keepOverlapsHint}}
+
 Un foro non raggruppato viene sottratto da tutti i corpi che interseca quando esporti, proprio come nella vista: non serve quindi raggrupparlo prima di ogni esportazione. Se c’è una selezione, vengono considerati solo i fori selezionati. Non puoi esportare un foro da solo; layerling te lo segnala.
 
 STEP include solo i corpi CAD esatti. Una mesh importata viene resa esatta per il file, come fa {{ui:editor.tool.makeExact}} (vedi «Rendere esatta una mesh importata» più sotto), quindi l'esportazione può durare fino a un minuto; una mesh per lo più a forma libera, come una figura, viene esclusa, come tutto ciò che non può essere rappresentato con precisione. Il messaggio al termine dell’esportazione indica quali corpi sono stati esclusi e il motivo. Per la stampante usa STL o 3MF, che includono tutto. Un gruppo entra nel file come un solo corpo dove le sue parti si toccano, così come lo vedi; con {{ui:inspector.multicolor}} attivo, ogni parte resta un corpo a sé nel suo colore.
@@ -149,8 +151,6 @@ La proiezione si basa sul lavoro di disegno di Cadverix-3D di WC3D.
 
 ### Quanto filamento serve?
 
-**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
-
 Per i formati STL, 3MF, OBJ e STEP, il riquadro {{ui:export.estimateTitle}} mostra volume, peso e lunghezza del filamento da 1,75 mm necessario per ciò che viene esportato. Il calcolo segue il contenuto del file: solo i corpi visibili, con i fori sottratti e le sovrapposizioni conteggiate una volta sola. A destra scegli il materiale — PLA, PETG, ABS, ASA, TPU o PA (nylon) — e il peso viene calcolato in base alla sua densità. Il volume corrisponde a quello del corpo. Peso e lunghezza del filamento sono stime approssimative per una stampa con pareti e riempimento: sotto l’intestazione imposti {{ui:export.estimateInfillLabel}} (15% come valore iniziale) e {{ui:export.estimateWallsLabel}} (2); il riquadro indica cosa è stato conteggiato e quanto peserebbe lo stesso pezzo se fosse pieno. Le impostazioni dello slicer determinano il valore effettivo, quindi considera questa stima come un riferimento utile per confrontare i progetti e valutare se il filamento sulla bobina sarà sufficiente. Con un riempimento al 100%, il riquadro considera il pezzo pieno: è il limite massimo. Il riquadro calcola i suoi numeri quando premi {{ui:export.estimateCalculate}}, così la finestra di esportazione si apre subito anche per un modello ricalcato finemente.
 
 ### Inviare a uno slicer
@@ -173,7 +173,7 @@ Con {{ui:editor.import}} o [[Ctrl]]+[[I]] puoi importare file esterni nel proget
 
   Lascia vuoto il campo e un disegno che indica la dimensione della pagina in millimetri, centimetri, pollici o punti (`width="14.9906mm"`, come fanno le esportazioni di CorelDRAW, Illustrator e Inkscape) entra esattamente a quella dimensione; uno senza tale dimensione viene letto con un'unità pari a un millimetro.
 
-  Due spunte sotto quel campo (discussione #2121): con {{ui:import.svgSizeAsHeight}} il numero è l'altezza del disegno sulla sua pagina invece della larghezza, e {{ui:import.svgSizeKeep}} lascia il numero nel campo, così ogni disegno successivo entra con la stessa misura, anche alla prossima apertura di layerling.
+  Due spunte sotto quel campo: con {{ui:import.svgSizeAsHeight}} il numero è l'altezza del disegno sulla sua pagina invece della larghezza, e {{ui:import.svgSizeKeep}} lascia il numero nel campo, così ogni disegno successivo entra con la stessa misura, anche alla prossima apertura di layerling.
   Un PNG o JPG che porta una risoluzione di scansione (uno scanner scrive per esempio 300 dpi) entra, con il campo vuoto, largo quanto è su carta; un'immagine senza risoluzione o con 72 o 96 dpi entra come prima larga 50 mm.
 - **Da Tinkercad:** Un'esportazione STL o OBJ da Tinkercad arriva come geometria, come qualsiasi altra mesh, e un OBJ mantiene i colori. Le forme vere arrivano con uno strumento gratuito della community: [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) di taylormadearmy, un segnalibro che converte un design di Tinkercad nel tuo browser in un file `.lyl`, che apri qui con {{ui:import.openProject}}. Puoi aprire il link anche direttamente dalla finestra di importazione tramite {{ui:import.fromTinkercad}}. Non fa parte di layerling, non lo abbiamo testato e non ci assumiamo alcuna responsabilità al riguardo; l'autore l'ha provato su Windows con Chrome.
 
