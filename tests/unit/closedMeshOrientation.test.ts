@@ -65,7 +65,9 @@ function reference(vertices: ReadonlyArray<readonly [number, number, number]>, f
         const a = ids[face[corner]];
         const b = ids[face[(corner + 1) % 3]];
         if (a === b) continue;
-        (edgeFaces.get(edgeKey(a, b)) ?? []).forEach((neighbour) => {
+        const around = edgeFaces.get(edgeKey(a, b)) ?? [];
+        if (around.length !== 2) continue;
+        around.forEach((neighbour) => {
           if (orientation[neighbour] !== 0) return;
           const direction = runs(neighbour, a, b);
           if (direction === 0) return;

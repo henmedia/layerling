@@ -2808,18 +2808,20 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
         if (a === b) continue;
         const slot = slotOf(a, b);
         const rest = edgeSecond[slot] === -1 ? undefined : more.get(slot);
-        const around = 2 + (rest ? rest.length : 0);
-        if (edgeSecond[slot] === -1 || rest) closed = false;
-        for (let place = 0; place < around; place += 1) {
-          const neighbour = place === 0 ? edgeFirst[slot] : place === 1 ? edgeSecond[slot] : (rest as number[])[place - 2];
-          if (neighbour < 0 || orientation[neighbour] !== 0) continue;
-          // Agreeing neighbours run a shared edge in opposite directions.
-          const direction = runs(neighbour, a, b);
-          if (direction === 0) continue;
-          orientation[neighbour] = -direction * orientation[current];
-          pieceOf[neighbour] = pieceIndex;
-          stack[height++] = neighbour;
+        // Only propagate orientation across manifold edges (two faces): walking across a non-manifold edge
+        // (three or more faces, where two sheets kiss or grid welding collapsed a sliver) flips the other sheet.
+        if (edgeSecond[slot] === -1 || rest) {
+          closed = false;
+          continue;
         }
+        const neighbour = edgeFirst[slot] === current ? edgeSecond[slot] : edgeFirst[slot];
+        if (neighbour < 0 || orientation[neighbour] !== 0) continue;
+        // Agreeing neighbours run a shared edge in opposite directions.
+        const direction = runs(neighbour, a, b);
+        if (direction === 0) continue;
+        orientation[neighbour] = -direction * orientation[current];
+        pieceOf[neighbour] = pieceIndex;
+        stack[height++] = neighbour;
       }
     }
     pieceVolume.push(piece);

@@ -63,7 +63,9 @@ function orientationWithLists(vertices: Vec3[], faces: Face[]) {
         const a = ids[face[corner]];
         const b = ids[face[(corner + 1) % 3]];
         if (a === b) continue;
-        (edgeFaces.get(edgeKey(a, b)) ?? []).forEach((neighbour) => {
+        const around = edgeFaces.get(edgeKey(a, b)) ?? [];
+        if (around.length !== 2) continue;
+        around.forEach((neighbour) => {
           if (orientation[neighbour] !== 0) return;
           const direction = runs(neighbour, a, b);
           if (direction === 0) return;
@@ -161,7 +163,7 @@ describe("the faces at each edge in a flat table", () => {
     expect(now.pieceVolume.length).toBe(3);
   });
 
-  it("walks an edge with more than two faces in the order the faces come", () => {
+  it("does not cross an edge with more than two faces", () => {
     // Two boxes that touch along one edge: four faces meet there.
     const touching = joined(box(0, 0, 0), box(1, 1, 0));
     expectSame("boxes touching along an edge", touching.vertices, touching.faces);
