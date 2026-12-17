@@ -458,7 +458,7 @@ Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
 Diğer herhangi iki renk ise {{ui:export.colors.combine}} altında birleştirilir: kaldırılacak rengi ve dönüşeceği rengi seçin. Bu işlem, hemen her yerinin üzerini boyadığınız ancak son birkaç küçük lekesi hâlâ kendi başına bir filament oluşturan bir rengi de temizler.
 3MF'yi zaten açık olan bir Bambu Studio projesine mi içe aktarıyorsun? O zaman Bambu Studio projenin filamentlerini korur ve boyalı yüzleri dosyadaki numaralarla boyar: dosyada filament 2 olan pembe, projenin filament 2'sine gelir. Bu yüzden dışa aktarma penceresinde her renk için yazıcında bulunduğu filamentin numarasını seç. Tasarım bu numaraları saklar; hiçbir rengin almadığı bir numara dosyada kullanılmayan bir filament olur ve {{ui:export.colors.renumber}} renkleri yeniden sırasına koyar.
 
-Creality Print gibi dilimleyiciniz ayrı gövdelerin renklerini devralmıyorsa tüm parçaları seçin, {{ui:editor.tool.group}} düğmesine tıklayın, {{ui:inspector.multicolor}} seçeneğini açın ([[Shift+M]]) ve 3MF'yi yeniden dışa aktarın.
+Creality Print gibi dilimleyiciniz ayrı gövdelerin renklerini devralmıyorsa tüm parçaları seçin, {{ui:editor.tool.group}} düğmesine tıklayın, {{ui:inspector.multicolor}} seçeneğini açın ([[Shift+M]]) ve 3MF'yi yeniden dışa aktarın. Düz renk katmanları üst üste duruyorsa, onları ayrı gövdeler veya paket olarak bırakın: bir grupta renk, dilimleyicide alttaki katmanlara sızabilir.
 
 Daha fazla bilgi: [Birden fazla renkte boyama](chapter:shapes#painting-in-several-colours)
 

@@ -458,7 +458,7 @@ Exportera 3MF. Varje kropp behåller sin färg, och en kropp som är målad i fl
 Två valfria andra slår du ihop under {{ui:export.colors.combine}}: välj färgen som försvinner och den den blir. Så försvinner också en färg som du har målat över nästan överallt men vars sista fläckar ändå blev ett eget filament.
 Importerar du 3MF-filen i ett Bambu Studio-projekt som redan är öppet? Då behåller Bambu Studio projektets filament och målar de målade ytorna med filens nummer: en rosa som är filament 2 i filen hamnar på projektets filament 2. Välj därför i exportfönstret för varje färg numret på det filament den ligger på i din skrivare. Designen minns numren; ett nummer som ingen färg har blir ett oanvänt filament i filen, och {{ui:export.colors.renumber}} sätter tillbaka färgerna i sin ordning.
 
-Om din slicer, till exempel Creality Print, inte tar över färgerna från separata kroppar, markera alla delar, klicka på {{ui:editor.tool.group}}, slå på {{ui:inspector.multicolor}} ([[Shift+M]]) och exportera 3MF igen.
+Om din slicer, till exempel Creality Print, inte tar över färgerna från separata kroppar, markera alla delar, klicka på {{ui:editor.tool.group}}, slå på {{ui:inspector.multicolor}} ([[Shift+M]]) och exportera 3MF igen. Ligger platta färglager ovanpå varandra, låt dem hellre vara separata kroppar eller en bunt: i en grupp kan färgen i slicern blöda ner i lagren under.
 
 Mer: [Måla i flera färger](chapter:shapes#mala-i-flera-faerger)
 

@@ -458,7 +458,7 @@ Exportálj 3MF-et. Minden test megtartja a színét, a több színnel festett te
 Bármely két másik színt a {{ui:export.colors.combine}} alatt vonhatsz össze: válaszd ki a megszűnő színt és azt, amivé válik. Így eltűnik az a szín is, amelyet szinte mindenhol átfestettél, de az utolsó morzsái mégis külön filamentet kaptak.
 Egy már megnyitott Bambu Studio projektbe importálod a 3MF-et? Ekkor a Bambu Studio megtartja a projekt filamentjeit, és a festett felületeket a fájl számaival festi: a fájlban 2-es filamentként szereplő rózsaszín a projekt 2-es filamentjére kerül. Ezért az exportálás ablakában minden színhez válaszd ki annak a filamentnek a számát, amelyen a nyomtatódban van. A terv megjegyzi ezeket a számokat; az a szám, amelyet egyik szín sem kap, a fájlban nem használt filament lesz, és a(z) {{ui:export.colors.renumber}} visszaállítja a színek sorrendjét.
 
-Ha a szeletelője, például a Creality Print, nem veszi át a különálló testek színeit, jelölje ki az összes alkatrészt, kattintson a {{ui:editor.tool.group}} gombra, kapcsolja be a {{ui:inspector.multicolor}} beállítást ([[Shift+M]]), és exportálja újra 3MF-ként.
+Ha a szeletelője, például a Creality Print, nem veszi át a különálló testek színeit, jelölje ki az összes alkatrészt, kattintson a {{ui:editor.tool.group}} gombra, kapcsolja be a {{ui:inspector.multicolor}} beállítást ([[Shift+M]]), és exportálja újra 3MF-ként. Ha lapos színrétegek vannak egymáson, inkább hagyja őket külön testekként vagy kötegként: csoportnál a szín a szeletelőben átütheti az alatta lévő rétegeket.
 
 Bővebben: [Festés több színben](chapter:shapes#festes-toebb-szinben)
 

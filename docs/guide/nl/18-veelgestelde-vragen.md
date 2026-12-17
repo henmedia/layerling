@@ -458,7 +458,7 @@ Exporteer 3MF. Elk lichaam houdt zijn kleur, en een lichaam dat in meerdere kleu
 Twee willekeurige andere voeg je samen onder {{ui:export.colors.combine}}: kies de kleur die verdwijnt en de kleur die het wordt. Zo verdwijnt ook een kleur die je bijna overal hebt overgeschilderd, maar waarvan de laatste spikkels toch een eigen filament werden.
 Importeer je de 3MF in een Bambu Studio-project dat al open is? Dan houdt Bambu Studio de filamenten van het project en schildert het de beschilderde vlakken met de nummers uit het bestand: een roze dat in het bestand filament 2 is, komt op filament 2 van het project. Kies daarom in het exportvenster voor elke kleur het nummer van het filament waarop die in je printer zit. Het ontwerp onthoudt deze nummers; een nummer dat geen kleur heeft, wordt in het bestand een ongebruikt filament, en {{ui:export.colors.renumber}} zet de kleuren terug in hun volgorde.
 
-Neemt je slicer, bijvoorbeeld Creality Print, de kleuren van losse lichamen niet over, selecteer dan alle onderdelen, klik op {{ui:editor.tool.group}}, zet {{ui:inspector.multicolor}} aan ([[Shift+M]]) en exporteer opnieuw als 3MF.
+Neemt je slicer, bijvoorbeeld Creality Print, de kleuren van losse lichamen niet over, selecteer dan alle onderdelen, klik op {{ui:editor.tool.group}}, zet {{ui:inspector.multicolor}} aan ([[Shift+M]]) en exporteer opnieuw als 3MF. Liggen er vlakke kleurlagen op elkaar, houd ze dan liever als losse lichamen of als bundel: bij een groep kan de kleur in de slicer doorlopen in de lagen eronder.
 
 Meer: [In meerdere kleuren beschilderen](chapter:vormen#in-meerdere-kleuren-beschilderen)
 

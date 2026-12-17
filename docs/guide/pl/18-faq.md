@@ -458,7 +458,7 @@ Wyeksportuj 3MF. Każda bryła zachowuje swój kolor, a bryła pomalowana w kilk
 Dowolne dwa inne połączysz w {{ui:export.colors.combine}}: wybierz kolor, który znika, i ten, którym się stanie. Tak znika też kolor zamalowany prawie wszędzie, którego ostatnie okruchy i tak stawały się osobnym filamentem.
 Importujesz 3MF do projektu Bambu Studio, który jest już otwarty? Wtedy Bambu Studio zachowuje filamenty projektu i maluje pomalowane ściany numerami z pliku: róż, który w pliku jest filamentem 2, trafia na filament 2 projektu. Dlatego w oknie eksportu wybierz dla każdego koloru numer filamentu, na którym jest w twojej drukarce. Projekt zapamiętuje te numery; numer, którego nie ma żaden kolor, staje się w pliku nieużywanym filamentem, a {{ui:export.colors.renumber}} przywraca kolory do ich kolejności.
 
-Jeśli twój slicer, na przykład Creality Print, nie przejmuje kolorów osobnych brył, zaznacz wszystkie części, kliknij {{ui:editor.tool.group}}, włącz {{ui:inspector.multicolor}} ([[Shift+M]]) i wyeksportuj ponownie do 3MF.
+Jeśli twój slicer, na przykład Creality Print, nie przejmuje kolorów osobnych brył, zaznacz wszystkie części, kliknij {{ui:editor.tool.group}}, włącz {{ui:inspector.multicolor}} ([[Shift+M]]) i wyeksportuj ponownie do 3MF. Jeśli płaskie warstwy kolorów leżą jedna na drugiej, lepiej zostaw je jako osobne bryły lub pakiet: w grupie kolor może w slicerze przenikać do warstw poniżej.
 
 Więcej: [Malowanie w wielu kolorach](chapter:shapes#malowanie-w-wielu-kolorach)
 

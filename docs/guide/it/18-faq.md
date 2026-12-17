@@ -458,7 +458,7 @@ Esporta in 3MF. Ogni corpo mantiene il suo colore, e un corpo dipinto in più co
 Altri due colori qualsiasi si uniscono sotto {{ui:export.colors.combine}}: scegli il colore che sparisce e quello che diventa. Così sparisce anche un colore ridipinto quasi ovunque i cui ultimi residui diventavano ancora un filamento a sé.
 Importi il 3MF in un progetto di Bambu Studio già aperto? Allora Bambu Studio tiene i filamenti del progetto e dipinge le facce dipinte con i numeri del file: un rosa che nel file è il filamento 2 arriva sul filamento 2 del progetto. Nella finestra di esportazione scegli quindi per ogni colore il numero del filamento su cui si trova nella tua stampante. Il progetto conserva questi numeri; un numero che nessun colore prende diventa un filamento non usato nel file, e {{ui:export.colors.renumber}} rimette i colori nel loro ordine.
 
-Se il tuo slicer, per esempio Creality Print, non riprende i colori di corpi separati, seleziona tutte le parti, fai clic su {{ui:editor.tool.group}}, attiva {{ui:inspector.multicolor}} ([[Shift+M]]) ed esporta di nuovo in 3MF.
+Se il tuo slicer, per esempio Creality Print, non riprende i colori di corpi separati, seleziona tutte le parti, fai clic su {{ui:editor.tool.group}}, attiva {{ui:inspector.multicolor}} ([[Shift+M]]) ed esporta di nuovo in 3MF. Se ci sono strati piatti di colore uno sopra l'altro, meglio lasciarli come corpi separati o come insieme: in un gruppo il colore può penetrare, nello slicer, negli strati sottostanti.
 
 Per saperne di più: [Dipingere in più colori](chapter:shapes#dipingere-in-piu-colori)
 

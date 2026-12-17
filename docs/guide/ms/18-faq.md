@@ -458,7 +458,7 @@ Eksport 3MF. Setiap badan mengekalkan warnanya, dan badan yang dicat dengan bebe
 Mana-mana dua warna lain boleh disatukan di bawah {{ui:export.colors.combine}}: pilih warna yang mahu diganti dan warna yang menjadi gantinya. Ini juga membersihkan warna yang hampir seluruhnya telah anda cat semula, yang beberapa titik terakhirnya masih menghasilkan filamen tersendiri.
 Mengimport 3MF ke dalam projek Bambu Studio yang sudah dibuka? Maka Bambu Studio mengekalkan filamen projek dan mewarna permukaan yang diwarnakan dengan nombor dalam fail: merah jambu yang menjadi filamen 2 dalam fail masuk pada filamen 2 projek. Jadi dalam tetingkap eksport, pilih bagi setiap warna nombor filamen tempat warna itu berada dalam pencetak anda. Reka bentuk menyimpan nombor ini; nombor yang tidak diambil oleh mana-mana warna menjadi filamen yang tidak digunakan dalam fail, dan {{ui:export.colors.renumber}} mengembalikan warna mengikut tertibnya.
 
-Jika slicer anda, seperti Creality Print, tidak mengambil alih warna badan berasingan, pilih semua bahagian, klik {{ui:editor.tool.group}}, hidupkan {{ui:inspector.multicolor}} ([[Shift+M]]) dan eksport 3MF semula.
+Jika slicer anda, seperti Creality Print, tidak mengambil alih warna badan berasingan, pilih semua bahagian, klik {{ui:editor.tool.group}}, hidupkan {{ui:inspector.multicolor}} ([[Shift+M]]) dan eksport 3MF semula. Jika lapisan warna rata bertindan, lebih baik kekalkannya sebagai badan berasingan atau berkas: pada kumpulan, warna boleh meresap ke lapisan di bawah dalam slicer.
 
 Lagi: [Mengecat dalam beberapa warna](chapter:shapes#painting-in-several-colours)
 

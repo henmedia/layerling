@@ -458,7 +458,7 @@ Exporta en 3MF. Cada cuerpo conserva su color, y un cuerpo pintado de varios col
 Otros dos cualesquiera se unen en {{ui:export.colors.combine}}: elige el color que desaparece y el color en que se convierte. Así también desaparece un color que pintaste encima casi en todas partes y cuyos últimos restos seguían siendo un filamento propio.
 ¿Importas el 3MF en un proyecto de Bambu Studio que ya está abierto? Entonces Bambu Studio conserva los filamentos del proyecto y pinta las caras pintadas con los números del archivo: un rosa que es el filamento 2 en el archivo llega al filamento 2 del proyecto. Por eso, en la ventana de exportación elige para cada color el número del filamento en el que está en tu impresora. El diseño guarda estos números; un número que ningún color tiene se convierte en un filamento sin usar en el archivo, y {{ui:export.colors.renumber}} devuelve los colores a su orden.
 
-Si tu laminador, por ejemplo Creality Print, no toma los colores de cuerpos separados, selecciona todas las piezas, haz clic en {{ui:editor.tool.group}}, activa {{ui:inspector.multicolor}} ([[Mayús+M]]) y vuelve a exportar en 3MF.
+Si tu laminador, por ejemplo Creality Print, no toma los colores de cuerpos separados, selecciona todas las piezas, haz clic en {{ui:editor.tool.group}}, activa {{ui:inspector.multicolor}} ([[Mayús+M]]) y vuelve a exportar en 3MF. Si hay capas planas de color una encima de otra, es mejor dejarlas como cuerpos separados o un conjunto: en un grupo, el color puede traspasar en el laminador a las capas de abajo.
 
 Más información: [Pintar en varios colores](chapter:shapes#pintar-en-varios-colores)
 

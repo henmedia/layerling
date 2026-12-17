@@ -458,7 +458,7 @@ Exportă 3MF. Fiecare corp își păstrează culoarea, iar un corp pictat în ma
 Orice alte două se pot uni sub {{ui:export.colors.combine}}: alege culoarea care dispare și pe cea în care se transformă. Asta elimină și o culoare pe care ai acoperit-o aproape peste tot, dar ale cărei ultime puncte rămase tot formau un filament separat.
 Imporți fișierul 3MF într-un proiect Bambu Studio deja deschis? Atunci Bambu Studio păstrează filamentele proiectului și pictează fețele pictate cu numerele din fișier: un roz care e filamentul 2 în fișier ajunge pe filamentul 2 al proiectului. De aceea, în fereastra de export alege pentru fiecare culoare numărul filamentului pe care se află în imprimanta ta. Designul păstrează aceste numere; un număr pe care nu îl ia nicio culoare devine în fișier un filament nefolosit, iar {{ui:export.colors.renumber}} readuce culorile în ordinea lor.
 
-Dacă slicerul tău, de exemplu Creality Print, nu preia culorile corpurilor separate, selectează toate piesele, fă clic pe {{ui:editor.tool.group}}, activează {{ui:inspector.multicolor}} ([[Shift+M]]) și exportă din nou 3MF.
+Dacă slicerul tău, de exemplu Creality Print, nu preia culorile corpurilor separate, selectează toate piesele, fă clic pe {{ui:editor.tool.group}}, activează {{ui:inspector.multicolor}} ([[Shift+M]]) și exportă din nou 3MF. Dacă straturi plate de culoare stau unul peste altul, mai bine le păstrați ca obiecte separate sau ca pachet: într-un grup, culoarea poate pătrunde în slicer în straturile de dedesubt.
 
 Mai mult: [Pictarea în mai multe culori](chapter:shapes#painting-in-several-colours)
 

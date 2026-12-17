@@ -458,7 +458,7 @@ Izvozi 3MF. Vsako telo ohrani svojo barvo, telo, pobarvano z več barvami, pa im
 Kateri koli drugi dve barvi združiš pod {{ui:export.colors.combine}}: izberi barvo, ki izgine, in tisto, v katero se spremeni. Tako izgine tudi barva, ki si jo skoraj povsod prebarval, a so njeni zadnji ostanki še vedno postali svoj filament.
 Uvažaš 3MF v projekt Bambu Studia, ki je že odprt? Potem Bambu Studio obdrži filamente projekta in pobarvane ploskve barva s številkami iz datoteke: roza, ki je v datoteki filament 2, pride na filament 2 projekta. Zato v oknu za izvoz za vsako barvo izberi številko filamenta, na katerem je v tvojem tiskalniku. Model si te številke zapomni; številka, ki je nima nobena barva, postane v datoteki neuporabljen filament, {{ui:export.colors.renumber}} pa barve vrne v njihov vrstni red.
 
-Če vaš rezalnik, na primer Creality Print, ne prevzame barv ločenih teles, izberite vse dele, kliknite {{ui:editor.tool.group}}, vklopite {{ui:inspector.multicolor}} ([[Shift+M]]) in znova izvozite v 3MF.
+Če vaš rezalnik, na primer Creality Print, ne prevzame barv ločenih teles, izberite vse dele, kliknite {{ui:editor.tool.group}}, vklopite {{ui:inspector.multicolor}} ([[Shift+M]]) in znova izvozite v 3MF. Če so ploske barvne plasti ena na drugi, jih raje pustite kot ločena telesa ali sveženj: pri skupini lahko barva v rezalniku prodre v plasti pod njimi.
 
 Več: [Barvanje v več barvah](chapter:oblike#barvanje-v-vec-barvah)
 

@@ -458,7 +458,7 @@ Vie 3MF-muodossa. Jokainen kappale säilyttää värinsä, ja usealla värillä 
 Mitkä tahansa kaksi muuta väriä voit yhdistää kohdassa {{ui:export.colors.combine}}, jossa valitset poistuvan värin ja värin, joksi se muuttuu. Samalla pääset eroon myös melkein kokonaan päällemaalatusta väristä, jonka viimeiset pilkut muodostivat yhä oman filamentin.
 Tuotko 3MF:n Bambu Studion projektiin, joka on jo auki? Silloin Bambu Studio pitää projektin filamentit ja maalaa maalatut pinnat tiedoston numeroilla: pinkki, joka on tiedostossa filamentti 2, tulee projektin filamentille 2. Valitse siksi vientiikkunassa jokaiselle värille sen filamentin numero, jolla väri on tulostimessasi. Malli muistaa numerot; numero, jota millään värillä ei ole, on tiedostossa käyttämätön filamentti, ja {{ui:export.colors.renumber}} palauttaa värit järjestykseensä.
 
-Jos viipalointiohjelmasi, kuten Creality Print, ei ota erillisten kappaleiden värejä suoraan mukaan, valitse kaikki osat, napsauta työkalua {{ui:editor.tool.group}}, kytke asetus {{ui:inspector.multicolor}} päälle ([[Shift+M]]) ja vie 3MF uudelleen.
+Jos viipalointiohjelmasi, kuten Creality Print, ei ota erillisten kappaleiden värejä suoraan mukaan, valitse kaikki osat, napsauta työkalua {{ui:editor.tool.group}}, kytke asetus {{ui:inspector.multicolor}} päälle ([[Shift+M]]) ja vie 3MF uudelleen. Jos litteät värikerrokset ovat päällekkäin, pidä ne mieluummin erillisinä kappaleina tai nippuna: ryhmässä väri voi viipalointiohjelmassa valua alla oleviin kerroksiin.
 
 Lisätietoja: [Maalaaminen usealla värillä](chapter:shapes#painting-in-several-colours)
 

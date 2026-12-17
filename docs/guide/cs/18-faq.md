@@ -458,7 +458,7 @@ Exportujte 3MF. Každé těleso si ponechá barvu a těleso pomalované více ba
 Jakékoli jiné dvě barvy spojíš pod {{ui:export.colors.combine}}: vyber barvu, která zmizí, a tu, kterou se stane. Tak zmizí i barva, kterou jsi skoro všude přemaloval a jejíž poslední drobky přesto tvořily vlastní filament.
 Importuješ 3MF do projektu v Bambu Studiu, který už je otevřený? Pak Bambu Studio ponechá filamenty projektu a namalované plochy maluje čísly ze souboru: růžová, která je v souboru filament 2, přijde na filament 2 projektu. V okně exportu proto u každé barvy vyber číslo filamentu, na kterém je ve tvé tiskárně. Návrh si tato čísla pamatuje; číslo, které nemá žádná barva, je v souboru nepoužitý filament, a {{ui:export.colors.renumber}} vrátí barvy do jejich pořadí.
 
-Pokud váš slicer, například Creality Print, nepřevezme barvy samostatných těles, vyberte všechny díly, klikněte na {{ui:editor.tool.group}}, zapněte {{ui:inspector.multicolor}} ([[Shift+M]]) a znovu exportujte 3MF.
+Pokud váš slicer, například Creality Print, nepřevezme barvy samostatných těles, vyberte všechny díly, klikněte na {{ui:editor.tool.group}}, zapněte {{ui:inspector.multicolor}} ([[Shift+M]]) a znovu exportujte 3MF. Pokud jsou ploché barevné vrstvy na sobě, ponechte je raději jako samostatná tělesa nebo svazek: u skupiny může barva ve sliceru prosáknout do vrstev pod nimi.
 
 Více: [Malování více barvami](chapter:shapes#malovani-vice-barvami)
 

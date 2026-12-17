@@ -458,7 +458,7 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 任意另外兩種顏色可在 {{ui:export.colors.combine}} 下合併：選擇要去掉的顏色和它變成的顏色。這樣也能去掉一種幾乎處處都被塗蓋、最後一點殘留卻仍成為單獨線材的顏色。
 要把 3MF 匯入已經開啟的 Bambu Studio 專案嗎？這時 Bambu Studio 會保留專案的線材，並依檔案中的編號替上色的面上色：檔案中為線材 2 的粉紅色，會落在專案的線材 2 上。所以請在匯出視窗中為每種顏色選擇它在印表機中所在線材的編號。設計會記住這些編號；沒有顏色使用的編號在檔案中成為未使用的線材，{{ui:export.colors.renumber}} 會把顏色恢復為原本的順序。
 
-如果您的切片軟體（例如 Creality Print）沒有讀取各個獨立實體的顏色，請選取所有零件，點選{{ui:editor.tool.group}}，開啟{{ui:inspector.multicolor}}（[[Shift+M]]），然後重新匯出 3MF。
+如果您的切片軟體（例如 Creality Print）沒有讀取各個獨立實體的顏色，請選取所有零件，點選{{ui:editor.tool.group}}，開啟{{ui:inspector.multicolor}}（[[Shift+M]]），然後重新匯出 3MF。如果扁平的彩色層上下疊放，最好保持為獨立實體或綁定：群組後，切片軟體中的顏色可能滲到下面的層。
 
 更多：[多色上色](chapter:shapes#painting-in-several-colours)
 

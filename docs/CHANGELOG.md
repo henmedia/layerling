@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **FAQ: flat colour layers and grouping (Discussion #2806, microenh):** The answer on colours in the slicer now says to keep flat colour layers that lie on each other as separate bodies or a bundle: on a group, which is one body with painted faces, the slicer can carry the paint into the layers below.
+
 ### Changed
 
 - **Ribbon: Check clearance, Print check and Print analysis have a group of their own (Discussion #2805):** They stood under Combine although none of them joins bodies. They are now in a new group, Print, before File. It moves, folds and can be taken out like every group; the buttons keep their ids, so favourites, hidden buttons and keys stay. Idea by @Elkniwt.
