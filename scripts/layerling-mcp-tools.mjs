@@ -66,7 +66,7 @@ export const threadSizeSetting = {
  * geprueft wie in den Einstellungen; was daneben liegt, wird eingefangen.
  */
 export const shapeSettingSchema = {
-  sides: { type: "number", description: "Cylinder, ellipse, finishing washer, slot, cone, curved cone, head, tube, polygon, pyramid, trapezohedron (3 to 24, default 5: 2n kite faces), round roof, teardrop, counterbore, countersink, doubleCountersink, torus (around the ring), sector (3 to 64: its circles become polygons with a corner at twelve o'clock; left out, the sector stays round). Left out on a round body, the side count follows the diameter. Changed on a pyramid without width, depth or size, its width and depth follow, so equal sides stay equal." },
+  sides: { type: "number", description: "Cylinder, ellipse, finishing washer, slot, cone, curved cone, head, tube, hinge, polygon, pyramid, trapezohedron (3 to 24, default 5: 2n kite faces), round roof, teardrop, counterbore, countersink, doubleCountersink, torus (around the ring), sector (3 to 64: its circles become polygons with a corner at twelve o'clock; left out, the sector stays round). Left out on a round body, the side count follows the diameter. Changed on a pyramid, polygon or trapezohedron without width, depth or size, its width and depth follow, so equal sides stay equal." },
   steps: { type: "number", description: "Sphere, half sphere and paraboloid: how finely the surface is divided. Torus: how finely the tube is divided; left out, it follows the size." },
   bevel: { type: "number", description: "Tube: wall thickness. Text: rounding of the lettering." },
   segments: { type: "number", description: "Text only: steps in the rounding." },
