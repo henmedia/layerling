@@ -1,6 +1,44 @@
+import type * as THREE from "three";
 import type { CadModifierEdge } from "@/lib/cadModifierTypes";
 
 type Point = [number, number, number];
+
+/**
+ * The edges of a saved body turned and mirrored by `change` around their bounding box's middle,
+ * so `matchingEdgeIds` compares them against a body that was turned or mirrored since the step was laid
+ * without re-preparing the old body in another pose (keeping its stored `edgeIds` exact).
+ */
+export function edgesCarriedByPose(edges: readonly CadModifierEdge[], change: THREE.Matrix4 | null): CadModifierEdge[] {
+  if (!change || !edges.length) return edges as CadModifierEdge[];
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (const edge of edges) {
+    for (let i = 0; i + 2 < edge.points.length; i += 3) {
+      const x = edge.points[i], y = edge.points[i + 1], z = edge.points[i + 2];
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      if (z < minZ) minZ = z;
+      if (z > maxZ) maxZ = z;
+    }
+  }
+  if (!Number.isFinite(minX)) return edges as CadModifierEdge[];
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, cz = (minZ + maxZ) / 2;
+  const e = change.elements;
+  return edges.map((edge) => {
+    const points = new Array<number>(edge.points.length);
+    for (let i = 0; i + 2 < edge.points.length; i += 3) {
+      const dx = edge.points[i] - cx;
+      const dy = edge.points[i + 1] - cy;
+      const dz = edge.points[i + 2] - cz;
+      points[i] = cx + e[0] * dx + e[4] * dy + e[8] * dz;
+      points[i + 1] = cy + e[1] * dx + e[5] * dy + e[9] * dz;
+      points[i + 2] = cz + e[2] * dx + e[6] * dy + e[10] * dz;
+    }
+    return { ...edge, points };
+  });
+}
 
 function edgePoints(edge: CadModifierEdge): Point[] {
   const points: Point[] = [];

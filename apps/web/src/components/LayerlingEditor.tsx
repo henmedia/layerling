@@ -219,7 +219,7 @@ import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhang";
 import { bodyOverhang, overhangBodies, overhangCover, overhangFiguresText, plateEdgeOverhang, type OverhangFigures } from "@/lib/overhangFigures";
 import { sectionMeasurement, sectionPointToWorld, snapSectionPoint } from "@/lib/sectionMeasure";
 import { DEFAULT_INFILL_PERCENT, DEFAULT_WALLS, PRINT_MATERIAL_DENSITY, PRINT_MATERIALS, FILAMENT_DIAMETER_MM, normalizePrintMaterial, printEstimate, printEstimateWithInfill } from "@/lib/printEstimate";
-import { matchingEdgeIds, sameNumberedEdgeIds } from "@/lib/edgeMatching";
+import { edgesCarriedByPose, matchingEdgeIds, sameNumberedEdgeIds } from "@/lib/edgeMatching";
 import { readEdgeModifierSettings, rememberEdgeModifierSetting, startingEdgeModifierAmount, type EdgeModifierSettings } from "@/lib/edgeModifierMemory";
 import { getEditorProfile, profileBooleanValue, profileToolVisible } from "@/lib/editorProfile";
 import { simpleModeKeepsTool } from "@/lib/simpleMode";
@@ -230,7 +230,7 @@ import { cadFaceWall, toggledFaces } from "@/lib/cadFaceWall";
 import { isThinFace, thinFacesWith } from "@/lib/cadThinFaces";
 import { createCadPreviewQueue } from "@/lib/cadPreviewQueue";
 import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, edgeTreatmentAppliedFrame, edgeTreatmentsToRelay, laidTurned, newerEdgeTreatmentsToRelay, restoreShapeBeforeEdgeTreatment, sketchRebuildDropsTreatments, tubeBeforeEdgeTreatments, wasGroupBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
-import { rebuiltInPoseOf, shapeInHollowingPose } from "@/lib/shellRebuildPose";
+import { poseChangeMatrix, rebuiltInPoseOf, shapeInHollowingPose } from "@/lib/shellRebuildPose";
 import { hasGroupsInside, ungroupAllLevels, ungroupedParts } from "@/lib/ungroupAllLevels";
 import { describeHistoryStep, historyStepsAround } from "@/lib/historyStepDescription";
 import { objectStepTouch } from "@/lib/historyObjectSteps";
@@ -4414,10 +4414,11 @@ export function LayerlingEditor({
   useEffect(() => onManifoldReady(() => setCustomFontRound((round) => round + 1)), []);
   const edgeModifierRef = useRef<EdgeModifierSession | null>(null);
   // "Edit" on a stored fillet or chamfer (#227): the body is taken back first, then the tool opens with these.
-  const edgeEditRequestRef = useRef<{ shapeId: string; historyLength: number; preset: { kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; edgeIds: number[] }; relay?: EdgeTreatmentHistoryEntry[] } | null>(null);
+  const edgeEditRequestRef = useRef<{ shapeId: string; historyLength: number; preset: { kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; edgeIds: number[] }; relay?: EdgeTreatmentHistoryEntry[]; relayPoseTarget?: WorkplaneShape } | null>(null);
   // The newer fillets and chamfers an "Edit" took back with its entry, to lay again when the changed one is applied
   // (Discussion #175). They belong to the tool that "Edit" opened: opened any other way, the tool has none.
-  const edgeRelayRef = useRef<{ shapeId: string; historyLength: number; entries: EdgeTreatmentHistoryEntry[] } | null>(null);
+  const edgeRelayRef = useRef<{ shapeId: string; historyLength: number; entries: EdgeTreatmentHistoryEntry[]; poseTarget?: WorkplaneShape } | null>(null);
+  const resolveEditedEdgeIdsRef = useRef<((target: WorkplaneShape, restored: WorkplaneShape, entry: EdgeTreatmentHistoryEntry) => Promise<number[]>) | null>(null);
   // Lays a body's fillets and chamfers again after its sketch was finished anew; set further down, where the edge tools are.
   const sketchEdgeRelayRef = useRef<((shapeId: string, entries: EdgeTreatmentHistoryEntry[]) => void) | null>(null);
   const edgeModifierPresetRef = useRef<{ kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; edgeIds: number[] } | null>(null);
@@ -6748,12 +6749,25 @@ export function LayerlingEditor({
       return;
     }
     if (sketchActiveRef.current) return;
+    const feature = entry.feature;
+    let resolvedEdgeIds = feature.edgeIds ?? [];
+    if ((feature.kind === "fillet" || feature.kind === "chamfer" || feature.kind === "chamfillet") && resolvedEdgeIds.length && resolveEditedEdgeIdsRef.current) {
+      try {
+        resolvedEdgeIds = await resolveEditedEdgeIdsRef.current(selectedShape, restored.shape, entry);
+      } catch {
+        // Keep stored edgeIds as fallback if rematching fails.
+      }
+      const afterMatch = shapesRef.current.find((shape) => shape.id === selectedShape.id);
+      if (projectInfoRef.current.projectId !== sourceProjectId || !afterMatch || projectShapesFingerprint([afterMatch]) !== sourceFingerprint) {
+        setNotice(t("status.edgeRemoveChanged"));
+        return;
+      }
+    }
     invalidateCadModifierSession();
     if (!commitShapes(
       shapesRef.current.map((shape) => shape.id === selectedShape.id ? restored.shape : shape),
       restored.shape.id,
     )) return;
-    const feature = entry.feature;
     // The newer fillets and chamfers come back once the changed one is applied (Discussion #175).
     const relay = feature.kind === "fillet" || feature.kind === "chamfer" || feature.kind === "chamfillet" ? newerEdgeTreatmentsToRelay(selectedShape, entry.id) : null;
     if (feature.kind === "shell") {
@@ -6764,8 +6778,8 @@ export function LayerlingEditor({
       edgeEditRequestRef.current = {
         shapeId: restored.shape.id,
         historyLength: restored.shape.edgeTreatmentHistory?.length ?? 0,
-        preset: { kind: feature.kind, amount: feature.amount, chamferAngle: feature.chamferAngle ?? 45, endAmount: feature.endAmount ?? null, concave: feature.concave === true, edgeIds: feature.edgeIds ?? [] },
-        ...(relay ? { relay } : {}),
+        preset: { kind: feature.kind, amount: feature.amount, chamferAngle: feature.chamferAngle ?? 45, endAmount: feature.endAmount ?? null, concave: feature.concave === true, edgeIds: resolvedEdgeIds },
+        ...(relay ? { relay, relayPoseTarget: selectedShape } : {}),
       };
       setEdgeEditRound((round) => round + 1);
     }
@@ -10666,7 +10680,7 @@ export function LayerlingEditor({
     edgeModifierPresetRef.current = request.preset;
     startEdgeModifier(request.preset.kind);
     // After the start, which forgets what an earlier "Edit" left.
-    edgeRelayRef.current = request.relay?.length ? { shapeId: request.shapeId, historyLength: request.historyLength, entries: request.relay } : null;
+    edgeRelayRef.current = request.relay?.length ? { shapeId: request.shapeId, historyLength: request.historyLength, entries: request.relay, poseTarget: request.relayPoseTarget } : null;
   }, [edgeEditRound, selectedShape, startEdgeModifier]);
 
   // faces: for Delete face (#451) - the worker also sends the body's faces (faceMesh: with their
@@ -10958,11 +10972,34 @@ export function LayerlingEditor({
     if (!result) throw new Error("The edge treatment returned nothing");
     return result;
   }, [edgeTreatedShape]);
+  /**
+   * Resolves a stored treatment's `edgeIds` onto `restored` when the body was resized since `entry.appliedFrame`
+   * (e.g. a round cylinder stretched to an oval, where edge 0 becomes the unselectable seam). Unchanged sizes
+   * return `feature.edgeIds` directly with no extra kernel work.
+   */
+  const resolveEditedEdgeIds = useCallback(async (target: WorkplaneShape, restored: WorkplaneShape, entry: NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number]) => {
+    const storedIds = entry.feature.edgeIds ?? [];
+    if (!storedIds.length) return storedIds;
+    const resized = Math.abs(shapeWidth(restored) - shapeWidth(entry.before)) > 1e-4
+      || Math.abs(shapeDepth(restored) - shapeDepth(entry.before)) > 1e-4
+      || Math.abs(restored.height - entry.before.height) > 1e-4;
+    if (!resized) return storedIds;
+    const sharpAngle = 25;
+    const [{ response: old }, { response: fresh }] = [
+      await prepareCadModifierForMcp(entry.before, sharpAngle),
+      await prepareCadModifierForMcp(restored, sharpAngle),
+    ];
+    const oldEdges = edgesCarriedByPose(old.edges, poseChangeMatrix(entry.appliedFrame, target));
+    const selectable = fresh.edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id);
+    return matchingEdgeIds(oldEdges, storedIds, fresh.edges, selectable) ?? storedIds;
+  }, [prepareCadModifierForMcp]);
+  resolveEditedEdgeIdsRef.current = resolveEditedEdgeIds;
+
   // `along`: an older fillet or chamfer of the body got another size, so its edges are the old ones cut shorter or longer (Discussion #175).
   // `sameEdges`: the body was built anew from a changed sketch. Only when it has as many edges as the old one had is
   // it the same body moved and stretched; with a corner more or less, an edge found "where the old one lay" may be
   // another one, and a rim would come out rounded on some of its sides only.
-  const relaidEdgeTreatment = useCallback(async (shape: WorkplaneShape, entry: NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number], along = false, sameEdges = false) => {
+  const relaidEdgeTreatment = useCallback(async (shape: WorkplaneShape, entry: NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number], along = false, sameEdges = false, poseTarget?: WorkplaneShape) => {
     const { feature } = entry;
     // The edges are found again by where they lie, not by their numbers, which a stretched body changes.
     const sharpAngle = 25;
@@ -10972,9 +11009,10 @@ export function LayerlingEditor({
     ];
     if (sameEdges && old.edges.length !== fresh.edges.length) throw new Error("The rebuilt body has other edges than the body the fillet was laid on");
     const selectable = (edges: typeof fresh.edges) => edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id);
+    const oldEdges = edgesCarriedByPose(old.edges, poseChangeMatrix(entry.appliedFrame, poseTarget));
     // Built anew from a changed sketch, the edges are taken by their numbers: a corner dragged elsewhere took its edges along.
-    const edgeIds = (sameEdges ? sameNumberedEdgeIds(old.edges, feature.edgeIds ?? [], fresh.edges, selectable(fresh.edges), selectable(old.edges)) : null)
-      ?? matchingEdgeIds(old.edges, feature.edgeIds ?? [], fresh.edges, selectable(fresh.edges), along);
+    const edgeIds = (sameEdges ? sameNumberedEdgeIds(oldEdges, feature.edgeIds ?? [], fresh.edges, selectable(fresh.edges), selectable(oldEdges)) : null)
+      ?? matchingEdgeIds(oldEdges, feature.edgeIds ?? [], fresh.edges, selectable(fresh.edges), along);
     if (!edgeIds) throw new Error("The edges of the fillet were not found again on the rebuilt body");
     let laid: WorkplaneShape | null = null;
     await edgeTreatedShape(shape, {
@@ -13744,10 +13782,11 @@ export function LayerlingEditor({
     const fingerprint = projectShapesFingerprint([target]);
     const projectId = projectInfoRef.current.projectId;
     const restored = restoreShapeBeforeEdgeTreatment(target, entry);
+    const resolvedEdgeIds = await resolveEditedEdgeIds(target, restored, entry);
     let rebuilt: WorkplaneShape | null = null;
     await edgeTreatedShape(restored, {
       kind: feature.kind,
-      edgeIds: feature.edgeIds,
+      edgeIds: resolvedEdgeIds,
       passOverUnselectable: true,
       amount: params.amount ?? feature.amount,
       ...(params.maxAmount !== undefined ? { maxAmount: params.maxAmount } : {}),
@@ -13762,7 +13801,7 @@ export function LayerlingEditor({
     let skipped = 0;
     for (const later of newer) {
       try {
-        changed = await relaidEdgeTreatment(changed, later, true);
+        changed = await relaidEdgeTreatment(changed, later, true, false, target);
       } catch {
         skipped += 1;
       }
@@ -13786,7 +13825,7 @@ export function LayerlingEditor({
       relaid: newer.length - skipped,
       skipped,
     };
-  }, [commitShapes, edgeTreatedShape, relaidEdgeTreatment]);
+  }, [commitShapes, edgeTreatedShape, relaidEdgeTreatment, resolveEditedEdgeIds]);
 
   /**
    * Lays fillets and chamfers again on a body whose older fillet or chamfer was just changed (Discussion #175): each on
@@ -13794,7 +13833,7 @@ export function LayerlingEditor({
    * history step. One whose edges are not there any more - the changed size took them, or moved them too far - is
    * left out and said so. The edge tool opens again on the result, as after any fillet.
    */
-  const relayNewerEdgeTreatments = useCallback(async (shapeId: string, entries: EdgeTreatmentHistoryEntry[], preset: { kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; edgeIds: number[] }) => {
+  const relayNewerEdgeTreatments = useCallback(async (shapeId: string, entries: EdgeTreatmentHistoryEntry[], preset: { kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; edgeIds: number[] }, poseTarget?: WorkplaneShape) => {
     const applied = shapesRef.current.find((shape) => shape.id === shapeId);
     if (!applied) return;
     const sourceProjectId = projectInfoRef.current.projectId;
@@ -13804,7 +13843,7 @@ export function LayerlingEditor({
     let skipped = 0;
     for (const entry of entries) {
       try {
-        rebuilt = await relaidEdgeTreatment(rebuilt, entry, true);
+        rebuilt = await relaidEdgeTreatment(rebuilt, entry, true, false, poseTarget);
       } catch {
         skipped += 1;
       }
@@ -13930,7 +13969,7 @@ export function LayerlingEditor({
     edgeRelayRef.current = null;
     if (relay && !groupedModifiedShape && relay.shapeId === base.id && (base.edgeTreatmentHistory?.length ?? 0) === relay.historyLength
       && shapesRef.current.some((shape) => shape.id === base.id && (shape.edgeTreatmentHistory?.length ?? 0) === relay.historyLength + 1)) {
-      void relayNewerEdgeTreatments(base.id, relay.entries, preset);
+      void relayNewerEdgeTreatments(base.id, relay.entries, preset, relay.poseTarget);
       return;
     }
     // The tool stays open for the next feature (#538): again on the new body, with the same kind and size and no edge

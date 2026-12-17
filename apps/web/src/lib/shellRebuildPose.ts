@@ -30,6 +30,12 @@ function poseMatrix(pose: Pose) {
   return new THREE.Matrix4().makeRotationFromQuaternion(quaternionForShape(pose)).multiply(mirror);
 }
 
+/** The turn and mirroring from `applied` to `shape` as a 4x4 matrix, or null when the pose did not change. */
+export function poseChangeMatrix(applied: Pose | undefined, shape: Pose | undefined): THREE.Matrix4 | null {
+  if (!applied || !shape || samePose(shape, applied)) return null;
+  return poseMatrix(shape).multiply(poseMatrix(applied).invert());
+}
+
 /** A matrix of turns and mirrorings read back as a pose; a mirrored one as one mirroring along x and a turn. */
 function poseOfMatrix(matrix: THREE.Matrix4): Pose {
   const mirrorX = matrix.determinant() < 0;
