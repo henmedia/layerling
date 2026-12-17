@@ -6442,6 +6442,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.designNotSavedTitle": "Ta načrt ni shranjen",
   "notice.designNotSavedHint": "Najnovejše spremembe so samo v tem zavihku: ne zapri ga in ga ne naloži znova. Velike mreže olajšaj s Poenostavi mrežo ali shrani kopijo z Izvozi → LYL.",
   "notice.designNotSavedHintCopy": "Najnovejše spremembe so samo v tem zavihku: ne zapri ga in ga ne naloži znova. Shrani kopijo z Izvozi → LYL.",
+  "notice.designNotSavedSaveCopy": "Shrani kopijo v ta računalnik",
+  "notice.designNotSavedSaveCopyHint": "Kopija vsebuje načrt, kot je zdaj, brez korakov za razveljavitev, kot datoteko LYL med prenosi. V brskalniku se nič ne spremeni.",
   "notice.storageBroken": "Brskalnik za layerling ne shrani ničesar, čeprav je večina prostora prosta: njegova shramba za to spletno mesto je poškodovana in brisanje modelov ne bo pomagalo. Ta model shranite z Export → LYL, ostale pa z »{backupAll}« na začetni strani. Nato v nastavitvah brskalnika izbrišite podatke spletnega mesta layerling.com (v Chromu: chrome://settings/content/all), znova odprite layerling in obnovite varnostno kopijo.",
   "notice.designNotSavedDetail": "Podrobnosti: {detail}",
   "notice.designNotSavedFold": "Skrči",

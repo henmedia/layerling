@@ -196,7 +196,7 @@ More: [Saved history](chapter:view-and-workplane#saved-history)
 
 ### What do I do when the browser's storage is full?
 
-Do not close or reload the tab: your newest changes are only there. Keep a copy first with the export as .lyl. Then make room: delete steps in the history view, remove designs you no longer need, or back them up and delete them.
+Do not close or reload the tab: your newest changes are only there. Keep a copy first with the export as .lyl. The red note in the editor has the button {{ui:notice.designNotSavedSaveCopy}} for this: it downloads the design as it is now, without its history, so it works even when the storage is full. Then make room: delete steps in the history view, remove designs you no longer need, or back them up and delete them.
 
 More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
 

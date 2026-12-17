@@ -196,7 +196,7 @@ Lisätietoja: [Tallennettu historia](chapter:view-and-workplane#saved-history)
 
 ### Mitä teen, kun selaimen tallennustila on täynnä?
 
-Älä sulje äläkä lataa välilehteä uudelleen: uusimmat muutoksesi ovat vain siellä. Ota ensin kopio viemällä suunnitelma .lyl-tiedostona. Vapauta sitten tilaa: poista vaiheita historianäkymässä, poista tarpeettomat suunnitelmat tai varmuuskopioi ja poista ne.
+Älä sulje äläkä lataa välilehteä uudelleen: uusimmat muutoksesi ovat vain siellä. Ota ensin kopio viemällä suunnitelma .lyl-tiedostona. Editorin punaisessa ilmoituksessa on tätä varten painike {{ui:notice.designNotSavedSaveCopy}}: se lataa suunnitelman sellaisena kuin se on nyt, ilman historiaa, ja se toimii myös, kun tallennustila on täynnä. Vapauta sitten tilaa: poista vaiheita historianäkymässä, poista tarpeettomat suunnitelmat tai varmuuskopioi ja poista ne.
 
 Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#your-designs-your-backup)
 

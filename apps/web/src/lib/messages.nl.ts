@@ -7638,6 +7638,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "notice.designNotSavedTitle": "Dit ontwerp is niet opgeslagen",
   "notice.designNotSavedHint": "Je nieuwste wijzigingen staan alleen in dit tabblad: sluit het niet en laad het niet opnieuw. Maak grote meshes lichter met Mesh vereenvoudigen, of bewaar een kopie met Exporteren → LYL.",
   "notice.designNotSavedHintCopy": "Je nieuwste wijzigingen staan alleen in dit tabblad: sluit het niet en laad het niet opnieuw. Bewaar een kopie met Exporteren → LYL.",
+  "notice.designNotSavedSaveCopy": "Kopie op deze computer opslaan",
+  "notice.designNotSavedSaveCopyHint": "De kopie bevat het ontwerp zoals het nu is, zonder de stappen om ongedaan te maken, als LYL-bestand in je downloads. In de browser verandert niets.",
   "notice.storageBroken": "De browser slaat niets meer op voor layerling, hoewel de meeste ruimte vrij is: de opslag voor deze site is beschadigd, en ontwerpen verwijderen helpt niet. Bewaar dit ontwerp met Export → LYL en de andere met \"{backupAll}\" op de startpagina. Verwijder daarna in de instellingen van de browser de sitegegevens van layerling.com (in Chrome: chrome://settings/content/all), open layerling opnieuw en zet de back-up terug.",
   "notice.designNotSavedDetail": "Details: {detail}",
   "notice.designNotSavedFold": "Inklappen",

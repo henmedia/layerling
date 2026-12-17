@@ -196,7 +196,7 @@ Mere: [Gemt historik](chapter:view-and-workplane#gemt-historik)
 
 ### Hvad gør jeg, når browserens lager er fuldt?
 
-Luk eller genindlæs ikke fanen: dine nyeste ændringer findes kun dér. Gem først en kopi ved at eksportere som .lyl. Skaf så plads: slet trin i historikvisningen, fjern designs, du ikke længere har brug for, eller sikkerhedskopiér dem og slet dem.
+Luk eller genindlæs ikke fanen: dine nyeste ændringer findes kun dér. Gem først en kopi ved at eksportere som .lyl. Den røde besked i editoren har knappen {{ui:notice.designNotSavedSaveCopy}} til det: den downloader designet, som det er nu, uden historik, og det virker også, når lageret er fuldt. Skaf så plads: slet trin i historikvisningen, fjern designs, du ikke længere har brug for, eller sikkerhedskopiér dem og slet dem.
 
 Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
 

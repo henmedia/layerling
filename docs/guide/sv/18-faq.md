@@ -196,7 +196,7 @@ Mer: [Sparad historik](chapter:view-and-workplane#sparad-historik)
 
 ### Vad gör jag när webbläsarens lagring är full?
 
-Stäng inte fliken och ladda inte om den: dina senaste ändringar finns bara där. Spara först en kopia genom att exportera som .lyl. Skaffa sedan plats: ta bort steg i historikvyn, ta bort designer som du inte längre behöver, eller säkerhetskopiera dem och ta bort dem.
+Stäng inte fliken och ladda inte om den: dina senaste ändringar finns bara där. Spara först en kopia genom att exportera som .lyl. Det röda meddelandet i redigeraren har knappen {{ui:notice.designNotSavedSaveCopy}} för detta: den laddar ner designen som den är nu, utan historik, och det fungerar även när lagringen är full. Skaffa sedan plats: ta bort steg i historikvyn, ta bort designer som du inte längre behöver, eller säkerhetskopiera dem och ta bort dem.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 

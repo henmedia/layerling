@@ -196,7 +196,7 @@ Per saperne di più: [Cronologia salvata](chapter:view-and-workplane#cronologia-
 
 ### Che cosa faccio quando lo spazio di archiviazione del browser è pieno?
 
-Non chiudere e non ricaricare la scheda: le tue ultime modifiche sono solo lì. Metti prima al sicuro una copia con l’esportazione in .lyl. Poi libera spazio: elimina passaggi nella vista cronologia, rimuovi i progetti che non ti servono più, oppure fanne il backup ed eliminali.
+Non chiudere e non ricaricare la scheda: le tue ultime modifiche sono solo lì. Metti prima al sicuro una copia con l’esportazione in .lyl. L'avviso rosso nell'editor ha per questo il pulsante {{ui:notice.designNotSavedSaveCopy}}: scarica il progetto così com'è ora, senza la cronologia, e funziona anche quando lo spazio è pieno. Poi libera spazio: elimina passaggi nella vista cronologia, rimuovi i progetti che non ti servono più, oppure fanne il backup ed eliminali.
 
 Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
 

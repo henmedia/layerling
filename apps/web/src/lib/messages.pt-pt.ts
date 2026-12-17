@@ -7611,6 +7611,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedTitle": "Este projeto não está guardado",
   "notice.designNotSavedHint": "As alterações mais recentes estão apenas neste separador: não o feches nem o recarregues. Reduz as malhas grandes com Simplificar malha ou guarda uma cópia com Exportar → LYL.",
   "notice.designNotSavedHintCopy": "As alterações mais recentes estão apenas neste separador: não o feches nem o recarregues. Guarda uma cópia com Exportar → LYL.",
+  "notice.designNotSavedSaveCopy": "Guardar uma cópia neste computador",
+  "notice.designNotSavedSaveCopyHint": "A cópia contém o projeto tal como está agora, sem os passos de anular, como ficheiro LYL nas suas transferências. Nada muda no navegador.",
   "notice.storageBroken": "O navegador recusa-se a guardar dados do layerling, apesar de ter a maior parte do espaço livre: o armazenamento deste site está danificado e eliminar projetos não resolve o problema. Guarda este projeto com Exportar → LYL e os restantes com «{backupAll}» na página inicial. Depois, elimina os dados do site layerling.com nas definições do navegador (no Chrome: chrome://settings/content/all), volta a abrir o layerling e restaura a cópia de segurança.",
   "notice.designNotSavedDetail": "Detalhes: {detail}",
   "notice.designNotSavedFold": "Recolher",

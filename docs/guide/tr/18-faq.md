@@ -196,7 +196,7 @@ Ayrıntılar: [Kaydedilen geçmiş](chapter:view-and-workplane#saved-history)
 
 ### Tarayıcının depolama alanı dolduğunda ne yapmalıyım?
 
-Sekmeyi kapatmayın veya yeniden yüklemeyin: en yeni değişiklikleriniz yalnızca oradadır. Önce .lyl olarak dışa aktarmayla bir kopya alın. Ardından yer açın: geçmiş görünümünde adımları silin, artık ihtiyacınız olmayan tasarımları kaldırın veya yedekleyip silin.
+Sekmeyi kapatmayın veya yeniden yüklemeyin: en yeni değişiklikleriniz yalnızca oradadır. Önce .lyl olarak dışa aktarmayla bir kopya alın. Düzenleyicideki kırmızı uyarıda bunun için {{ui:notice.designNotSavedSaveCopy}} düğmesi vardır: tasarımı geçmişi olmadan şu anki hâliyle indirir ve depolama alanı dolu olsa bile çalışır. Ardından yer açın: geçmiş görünümünde adımları silin, artık ihtiyacınız olmayan tasarımları kaldırın veya yedekleyip silin.
 
 Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-designs-your-backup)
 

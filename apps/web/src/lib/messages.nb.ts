@@ -7611,6 +7611,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedTitle": "Dette designet er ikke lagret",
   "notice.designNotSavedHint": "De nyeste endringene dine finnes bare i denne fanen: ikke lukk eller last inn fanen på nytt. Gjør store nett lettere med «Forenkle nett», eller ta vare på en kopi med Eksporter → LYL.",
   "notice.designNotSavedHintCopy": "De nyeste endringene dine finnes bare i denne fanen: ikke lukk eller last inn fanen på nytt. Ta vare på en kopi med Eksporter → LYL.",
+  "notice.designNotSavedSaveCopy": "Lagre en kopi på denne datamaskinen",
+  "notice.designNotSavedSaveCopyHint": "Kopien inneholder designet slik det er nå, uten angretrinn, som en LYL-fil i nedlastingene dine. Ingenting endres i nettleseren.",
   "notice.storageBroken": "Nettleseren nekter å lagre noe for layerling, selv om mesteparten av plassen er ledig: lagringen for dette nettstedet er skadet, og det hjelper ikke å slette design. Ta vare på dette designet med Eksporter → LYL og de andre med «{backupAll}» på startsiden. Slett deretter nettstedsdataene for layerling.com i innstillingene for nettleseren (i Chrome: chrome://settings/content/all), åpne layerling på nytt og gjenopprett sikkerhetskopien.",
   "notice.designNotSavedDetail": "Detaljer: {detail}",
   "notice.designNotSavedFold": "Brett sammen",

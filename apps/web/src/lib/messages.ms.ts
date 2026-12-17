@@ -7611,6 +7611,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedTitle": "Reka bentuk ini belum disimpan",
   "notice.designNotSavedHint": "Perubahan terkini hanya terdapat dalam tab ini: jangan tutup atau muat semula tab. Ringankan mesh besar dengan Ringkaskan mesh, atau simpan salinan melalui Eksport → LYL.",
   "notice.designNotSavedHintCopy": "Perubahan terkini hanya terdapat dalam tab ini: jangan tutup atau muat semula tab. Simpan salinan melalui Eksport → LYL.",
+  "notice.designNotSavedSaveCopy": "Simpan salinan ke komputer ini",
+  "notice.designNotSavedSaveCopyHint": "Salinan itu mengandungi reka bentuk seperti sekarang, tanpa langkah buat asal, sebagai fail LYL dalam muat turun anda. Tiada apa-apa yang berubah dalam pelayar.",
   "notice.storageBroken": "Pelayar enggan menyimpan apa-apa untuk layerling walaupun kebanyakan ruang masih kosong: storan untuk laman ini rosak dan memadam reka bentuk tidak akan membantu. Simpan reka bentuk ini melalui Eksport → LYL dan reka bentuk lain menggunakan \"{backupAll}\" pada halaman mula. Kemudian padamkan data laman layerling.com dalam tetapan pelayar (Chrome: chrome://settings/content/all), buka Layerling semula dan pulihkan sandaran.",
   "notice.designNotSavedDetail": "Butiran: {detail}",
   "notice.designNotSavedFold": "Lipat",
