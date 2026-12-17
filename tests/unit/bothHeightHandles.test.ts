@@ -96,6 +96,23 @@ describe("a height handle on the top and on the underside (Discussion #2710)", (
     }
   });
 
+  it("keeps its place when the near one leaves the view during a drag", () => {
+    const body = shape({ kind: "box", width: 100, depth: 100, height: 100 });
+    const before = overlayFor(body, [0, 260, 300]);
+    expect(keys(before)).toEqual(["bottom-height", "top-height"]);
+    // So close that the middle of the top lies behind the camera, while other handles after the two stay in view.
+    const places = ([[0, 95, 10], [30, 98, 30], [20, 99, 60], [60, 97, 20], [45, 99, 45]] as [number, number, number][])
+      .map((position) => overlayFor(body, position, undefined, before, true).handles)
+      .filter((list) => list.some((handle) => handle.key === "bottom-height") && !list.some((handle) => handle.key === "top-height"));
+    expect(places.length).toBeGreaterThan(0);
+    expect(places.some((list) => list[list.length - 1].key !== "bottom-height")).toBe(true);
+    for (const list of places) {
+      const at = list.findIndex((handle) => handle.key === "bottom-height");
+      expect(list.slice(0, at).every((handle) => handle.kind === "scale")).toBe(true);
+      expect(list.slice(at + 1).some((handle) => handle.kind === "scale")).toBe(false);
+    }
+  });
+
   it("stays while a drag runs that pulls the body thin, and goes when it ends", () => {
     const before = overlayFor(shape(), FROM_ABOVE);
     const during = overlayFor(shape({ height: 1 }), FROM_ABOVE, undefined, before, true);

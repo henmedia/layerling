@@ -882,8 +882,10 @@ export function syncTransformOverlay(
   if (farHeightDrawn) {
     // Beside the near one and always the top before the underside: a view tipped over the level during a drag makes the near one
     // the far one, and a button moved in the page loses the pointer it holds. The style sheet puts the far one below the others.
-    const nearAt = handles.findIndex((handle) => handle.key === heightHandleKey);
-    const place = nearAt < 0 ? handles.length : nearAt + (farHeightHandleKey === "top-height" ? 0 : 1);
+    // Their place is right after the size handles, also once the near one has left the view.
+    const afterSizes = handles.findIndex((handle) => handle.kind !== "scale");
+    const start = afterSizes < 0 ? handles.length : afterSizes;
+    const place = handles[start]?.key === heightHandleKey && farHeightHandleKey === "bottom-height" ? start + 1 : start;
     handles.splice(place, 0, { key: farHeightHandleKey, className: "height-top axis-z height-far", kind: "height" as const, x: farHeightDrawn.x, y: farHeightDrawn.y, title: t("transform.height") });
   }
 
