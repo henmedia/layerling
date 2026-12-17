@@ -130,6 +130,12 @@ Oben dreht die Ansicht immer so, dass die Vorderseite der Platte unten liegt. Ha
 
 Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellung-die-ansicht)
 
+### Maße oder Griffe verdecken mein kleines Teil. Wie blende ich sie aus?
+
+[[Q]] blendet die Maße aus und [[Umschalt+Q]] die Griffe um die Auswahl; dieselbe Taste holt sie zurück. Pfeiltasten und Ziehen gehen weiter, und wer [[V]] gedrückt hält, sieht kurz wieder alles. Soll mehr verschwinden, etwa das Raster oder die Hilfslinien, nimm {{ui:detail.title}} in der Ansichtsleiste.
+
+Mehr dazu: [Detailgrad](chapter:ansicht-und-arbeitsebene#detailgrad)
+
 ## KI
 
 ### Wie richte ich eine KI am einfachsten ein?

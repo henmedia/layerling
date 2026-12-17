@@ -130,6 +130,12 @@ Sus rotește întotdeauna vederea astfel încât partea din față a platformei 
 
 Mai mult: [Aspect: vederea](chapter:view-and-workplane#appearance-the-view)
 
+### Cotele sau mânerele acoperă piesa mea mică. Cum le ascund?
+
+[[Q]] ascunde dimensiunile, iar [[Shift+Q]] mânerele din jurul selecției; aceeași tastă le aduce înapoi. Săgețile și tragerea funcționează în continuare, iar ținând [[V]] apăsat se vede totul o clipă. Pentru a ascunde mai mult, de exemplu grila sau liniile de ghidare, folosește {{ui:detail.title}} din bara de vizualizare.
+
+Mai mult: [Nivelul de detaliu](chapter:view-and-workplane#nivelul-de-detaliu)
+
 ## IA
 
 ### Care este cea mai simplă cale de a configura o IA?

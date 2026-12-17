@@ -130,6 +130,12 @@ Top always turns the view so the front of the plate is at the bottom. If you wer
 
 More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
 
+### Measurements or handles cover my small part. How do I hide them?
+
+[[Q]] hides the measurements and [[Shift+Q]] the handles around the selection; the same key brings them back. The arrow keys and dragging still work meanwhile, and holding [[V]] shows everything for a moment. To put away more, such as the grid or the guide lines, use {{ui:detail.title}} in the view bar.
+
+More: [Detail level](chapter:view-and-workplane#detail-level)
+
 ## AI
 
 ### What is the easiest way to set up an AI?

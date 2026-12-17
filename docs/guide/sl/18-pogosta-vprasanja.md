@@ -130,6 +130,12 @@ Zgoraj pogled vedno zavrti tako, da je sprednja stran plošče spodaj. Če si pr
 
 Več: [Videz: pogled](chapter:pogled-in-delovna-ravnina#videz-pogled)
 
+### Mere ali ročaji prekrivajo moj majhen del. Kako jih skrijem?
+
+[[Q]] skrije mere, [[Shift+Q]] pa ročaje okoli izbora; ista tipka jih vrne. Puščične tipke in vlečenje še naprej delujejo, z držanjem [[V]] pa se za trenutek pokaže vse. Če naj izgine še kaj, na primer mreža ali vodila, uporabi {{ui:detail.title}} v vrstici pogleda.
+
+Več: [Raven podrobnosti](chapter:pogled-in-delovna-ravnina#raven-podrobnosti)
+
 ## Umetna inteligenca
 
 ### Kako najlažje nastavim umetno inteligenco?

@@ -130,6 +130,12 @@ Ayrıntılar: [Etrafta gezinme](chapter:view-and-workplane#moving-around)
 
 Ayrıntılar: [Görünüm: bakış açısı](chapter:view-and-workplane#appearance-the-view)
 
+### Ölçüler veya tutamaçlar küçük parçamı kapatıyor. Nasıl gizlerim?
+
+[[Q]] ölçüleri, [[Shift+Q]] seçimin çevresindeki tutamaçları gizler; aynı tuş geri getirir. Bu sırada ok tuşları ve sürükleme çalışmaya devam eder, [[V]] tuşunu basılı tutunca her şey bir anlığına görünür. Izgara veya kılavuz çizgileri gibi daha fazlasını kaldırmak için görünüm çubuğundaki {{ui:detail.title}} menüsünü kullan.
+
+Ayrıntılar: [Ayrıntı düzeyi](chapter:view-and-workplane#ayr-nt-duezeyi)
+
 ## Yapay zeka
 
 ### Bir yapay zekayı kurmanın en kolay yolu nedir?

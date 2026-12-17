@@ -130,6 +130,12 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 
 更多： [外觀：檢視](chapter:view-and-workplane#appearance-the-view)
 
+### 尺寸或控制點擋住了我的小零件，要怎麼隱藏？
+
+按 [[Q]] 隱藏尺寸，按 [[Shift+Q]] 隱藏選取項目周圍的控制點；再按一次即可恢復。此時方向鍵與拖曳仍可使用，按住 [[V]] 可暫時顯示全部內容。若要隱藏更多內容（例如格線或參考線），請使用檢視列中的{{ui:detail.title}}。
+
+更多：[細節等級](chapter:view-and-workplane#detail-level)
+
 ## AI
 
 ### 設定 AI 最簡單的方法是什麼？

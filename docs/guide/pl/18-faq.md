@@ -130,6 +130,12 @@ Góra zawsze obraca widok tak, żeby przód płyty był na dole. Jeśli wcześni
 
 Więcej: [Wygląd: widok](chapter:view-and-workplane#appearance-the-view)
 
+### Wymiary albo uchwyty zasłaniają mój mały element. Jak je ukryć?
+
+[[Q]] ukrywa wymiary, a [[Shift+Q]] uchwyty wokół zaznaczenia; ten sam klawisz je przywraca. Strzałki i przeciąganie nadal działają, a przytrzymanie [[V]] na chwilę pokazuje wszystko. Aby schować więcej, np. siatkę czy linie pomocnicze, użyj {{ui:detail.title}} na pasku widoku.
+
+Więcej: [Poziom szczegółów](chapter:view-and-workplane#poziom-szczegolow)
+
 ## AI
 
 ### Jak najprościej skonfigurować AI?

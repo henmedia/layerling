@@ -130,6 +130,12 @@ Haut tourne toujours la vue pour que l'avant du plateau soit en bas. Si vous reg
 
 Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance-the-view)
 
+### Les cotes ou les poignées cachent ma petite pièce. Comment les masquer ?
+
+[[Q]] masque les cotes et [[Shift+Q]] les poignées autour de la sélection ; la même touche les fait revenir. Les flèches du clavier et le glisser fonctionnent toujours, et maintenir [[V]] montre tout un instant. Pour en masquer davantage, comme la grille ou les lignes guides, utilise {{ui:detail.title}} dans la barre de vue.
+
+Pour en savoir plus : [Niveau de détail](chapter:view-and-workplane#niveau-de-detail)
+
 ## IA
 
 ### Quelle est la façon la plus simple de mettre en place une IA ?

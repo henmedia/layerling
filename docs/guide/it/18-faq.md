@@ -130,6 +130,12 @@ Alto gira sempre la vista in modo che il fronte del piatto stia in basso. Se pri
 
 Per saperne di più: [Aspetto: vista](chapter:view-and-workplane#appearance-the-view)
 
+### Le quote o le maniglie coprono il mio pezzo piccolo. Come le nascondo?
+
+[[Q]] nasconde le misure e [[Shift+Q]] le maniglie intorno alla selezione; lo stesso tasto le riporta. Le frecce e il trascinamento continuano a funzionare, e tenendo premuto [[V]] si vede tutto per un momento. Per togliere altro, come la griglia o le linee guida, usa {{ui:detail.title}} nella barra di visualizzazione.
+
+Per saperne di più: [Livello di dettaglio](chapter:view-and-workplane#livello-di-dettaglio)
+
 ## IA
 
 ### Qual è il modo più semplice per configurare un’IA?

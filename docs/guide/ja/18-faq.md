@@ -130,6 +130,12 @@ Chrome または Edge で設定を開き、{{ui:workspace.controls}}の下にあ
 
 くわしくは：[外観：ビュー](chapter:view-and-workplane#appearance-the-view)
 
+### 寸法やハンドルが小さいパーツを隠してしまいます。非表示にするには？
+
+[[Q]] で寸法、[[Shift+Q]] で選択のまわりのハンドルを非表示にできます。同じキーで元に戻ります。そのあいだも矢印キーやドラッグは使え、[[V]] を押しているあいだはすべて表示されます。グリッドやガイド線なども消したいときは、表示バーの {{ui:detail.title}} を使います。
+
+くわしくは：[表示の詳細レベル](chapter:view-and-workplane#detail-level)
+
 ## AI
 
 ### AI を準備するいちばん簡単な方法は何ですか？

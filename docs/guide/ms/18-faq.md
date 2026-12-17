@@ -130,6 +130,12 @@ Top sentiasa memutarkan paparan supaya bahagian hadapan plat berada di bahagian 
 
 Lagi: [Penampilan: paparan](chapter:view-and-workplane#appearance-the-view)
 
+### Ukuran atau pemegang menutup bahagian kecil saya. Bagaimana menyembunyikannya?
+
+[[Q]] menyembunyikan ukuran dan [[Shift+Q]] pemegang di sekeliling pilihan; kekunci yang sama memaparkannya semula. Kekunci anak panah dan seretan masih berfungsi, dan menahan [[V]] menunjukkan semuanya seketika. Untuk menyembunyikan lebih banyak, seperti grid atau garis panduan, gunakan {{ui:detail.title}} pada bar paparan.
+
+Lagi: [Tahap perincian](chapter:view-and-workplane#tahap-perincian)
+
 ## AI
 
 ### Apakah cara paling mudah untuk menyediakan AI?

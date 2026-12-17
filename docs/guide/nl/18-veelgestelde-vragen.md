@@ -130,6 +130,12 @@ Boven draait de weergave altijd zo dat de voorkant van de plaat onderaan ligt. K
 
 Meer: [Weergave: het beeld](chapter:weergave-en-werkvlak#weergave-het-beeld)
 
+### Maten of hendels bedekken mijn kleine onderdeel. Hoe verberg ik ze?
+
+[[Q]] verbergt de maten en [[Shift+Q]] de hendels rond de selectie; dezelfde toets haalt ze terug. De pijltjestoetsen en slepen blijven werken, en zolang je [[V]] ingedrukt houdt, zie je alles even. Moet er meer weg, zoals het raster of de hulplijnen, gebruik dan {{ui:detail.title}} in de weergavebalk.
+
+Meer: [Detailniveau](chapter:weergave-en-werkvlak#detailniveau)
+
 ## AI
 
 ### Wat is de makkelijkste manier om een AI in te stellen?

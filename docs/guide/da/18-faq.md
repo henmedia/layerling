@@ -130,6 +130,12 @@ Top drejer altid visningen, så pladens forside er nederst. Kiggede du før bagf
 
 Mere: [Udseende: visningen](chapter:view-and-workplane#appearance-the-view)
 
+### Mål eller håndtag dækker min lille del. Hvordan skjuler jeg dem?
+
+[[Q]] skjuler målene og [[Shift+Q]] håndtagene omkring markeringen; samme tast henter dem tilbage. Piletasterne og træk virker stadig, og holder du [[V]] nede, ses alt et øjeblik. Skal mere væk, for eksempel gitteret eller hjælpelinjerne, så brug {{ui:detail.title}} i visningslinjen.
+
+Mere: [Detaljeniveau](chapter:view-and-workplane#detaljeniveau)
+
 ## AI
 
 ### Hvad er den nemmeste måde at sætte en AI op på?

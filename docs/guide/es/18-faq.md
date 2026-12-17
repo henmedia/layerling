@@ -130,6 +130,12 @@ Superior siempre gira la vista para que el frente de la placa quede abajo. Si an
 
 Más información: [Aspecto: la vista](chapter:view-and-workplane#appearance-the-view)
 
+### Las cotas o los tiradores tapan mi pieza pequeña. ¿Cómo los oculto?
+
+[[Q]] oculta las medidas y [[Shift+Q]] los tiradores alrededor de la selección; la misma tecla los devuelve. Las flechas y el arrastre siguen funcionando, y si mantienes [[V]] se ve todo un momento. Para quitar más cosas, como la cuadrícula o las líneas guía, usa {{ui:detail.title}} en la barra de vista.
+
+Más información: [Nivel de detalle](chapter:view-and-workplane#nivel-de-detalle)
+
 ## IA
 
 ### ¿Cuál es la forma más fácil de configurar una IA?

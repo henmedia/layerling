@@ -130,6 +130,12 @@ Topp dreier alltid visningen slik at forsiden av platen ligger nederst. Hvis du 
 
 Mer: [Utseende: visningen](chapter:view-and-workplane#appearance-the-view)
 
+### Mål eller håndtak dekker den lille delen min. Hvordan skjuler jeg dem?
+
+[[Q]] skjuler målene og [[Shift+Q]] håndtakene rundt utvalget; samme tast henter dem tilbake. Piltastene og draing virker fortsatt, og holder du [[V]] inne, vises alt et øyeblikk. Skal mer bort, for eksempel rutenettet eller hjelpelinjene, bruk {{ui:detail.title}} i visningslinjen.
+
+Mer: [Detaljnivå](chapter:view-and-workplane#detaljniva)
+
 ## KI
 
 ### Hva er den enkleste måten å sette opp en KI på?

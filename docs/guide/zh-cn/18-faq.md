@@ -130,6 +130,12 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 更多： [外观：视图](chapter:view-and-workplane#appearance-the-view)
 
+### 尺寸或手柄挡住了我的小零件，怎样隐藏？
+
+按 [[Q]] 隐藏尺寸，按 [[Shift+Q]] 隐藏选中项周围的手柄；再按一次即可恢复。此时方向键和拖动仍然可用，按住 [[V]] 可暂时显示全部内容。如需隐藏更多内容（如网格或参考线），请使用视图栏中的{{ui:detail.title}}。
+
+更多：[细节级别](chapter:view-and-workplane#detail-level)
+
 ## AI
 
 ### 设置 AI 最简单的方法是什么？

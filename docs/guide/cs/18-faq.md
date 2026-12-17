@@ -130,6 +130,12 @@ Shora vždy otočí pohled tak, aby přední strana desky byla dole. Pokud ses p
 
 Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
 
+### Rozměry nebo úchyty zakrývají můj malý díl. Jak je skryju?
+
+[[Q]] skryje rozměry a [[Shift+Q]] úchyty kolem výběru; stejná klávesa je vrátí. Šipky a tažení fungují dál a podržením [[V]] se na chvíli ukáže všechno. Když má zmizet víc, třeba mřížka nebo vodicí čáry, použij {{ui:detail.title}} v liště zobrazení.
+
+Více: [Úroveň detailů](chapter:view-and-workplane#uroven-detailu)
+
 ## AI
 
 ### Jak AI nastavím nejsnáze?

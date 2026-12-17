@@ -130,6 +130,12 @@ Cima sempre gira a vista para que a frente da mesa fique embaixo. Se você estav
 
 Saiba mais: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
 
+### As medidas ou as alças cobrem minha peça pequena. Como ocultá-las?
+
+[[Q]] oculta as medidas e [[Shift+Q]] as alças em volta da seleção; a mesma tecla as traz de volta. As setas e o arrastar continuam funcionando, e segurando [[V]] tudo aparece por um momento. Para esconder mais, como a grade ou as linhas-guia, use {{ui:detail.title}} na barra de visualização.
+
+Saiba mais: [Nível de detalhe](chapter:view-and-workplane#nivel-de-detalhe)
+
 ## IA
 
 ### Qual é o jeito mais fácil de configurar uma IA?

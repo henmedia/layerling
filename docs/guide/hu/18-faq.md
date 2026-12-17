@@ -130,6 +130,12 @@ A Felül mindig úgy fordítja a nézetet, hogy a tálca eleje legyen alul. Ha e
 
 Bővebben: [Megjelenés: a nézet](chapter:view-and-workplane#appearance-the-view)
 
+### A méretek vagy a fogantyúk eltakarják a kis alkatrészemet. Hogyan rejthetem el őket?
+
+A [[Q]] elrejti a méreteket, a [[Shift+Q]] a kijelölés körüli fogantyúkat; ugyanaz a billentyű visszahozza őket. A nyílbillentyűk és a húzás közben is működnek, a [[V]] nyomva tartása pedig egy pillanatra mindent megmutat. Ha többet rejtenél el, például a rácsot vagy a segédvonalakat, használd a nézetsávon a(z) {{ui:detail.title}} menüt.
+
+Bővebben: [Részletesség](chapter:view-and-workplane#reszletesseg)
+
 ## MI
 
 ### Hogyan állíthatok be egy MI-t a legegyszerűbben?

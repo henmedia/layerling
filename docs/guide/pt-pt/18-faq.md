@@ -130,6 +130,12 @@ Cima roda sempre a vista para que a frente da base fique em baixo. Se estava a o
 
 Mais informações: [Aspeto: a vista](chapter:view-and-workplane#appearance-the-view)
 
+### As medidas ou as pegas tapam a minha peça pequena. Como as oculto?
+
+[[Q]] oculta as medidas e [[Shift+Q]] as pegas à volta da seleção; a mesma tecla volta a mostrá-las. As setas e o arrastar continuam a funcionar, e mantendo [[V]] premido vê-se tudo por um momento. Para esconder mais, como a grelha ou as linhas-guia, usa {{ui:detail.title}} na barra de vista.
+
+Mais informações: [Nível de detalhe](chapter:view-and-workplane#nivel-de-detalhe)
+
 ## IA
 
 ### Qual é a forma mais fácil de configurar uma IA?

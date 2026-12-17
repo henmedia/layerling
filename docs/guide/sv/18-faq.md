@@ -130,6 +130,12 @@ Ovan vrider alltid vyn så att plattans framsida hamnar nederst. Tittade du inna
 
 Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
 
+### Mått eller handtag täcker min lilla del. Hur döljer jag dem?
+
+[[Q]] döljer måtten och [[Shift+Q]] handtagen runt markeringen; samma tangent tar fram dem igen. Piltangenterna och dragning fungerar fortfarande, och håller du ner [[V]] syns allt en stund. Ska mer bort, till exempel rutnätet eller hjälplinjerna, använd {{ui:detail.title}} i vyfältet.
+
+Mer: [Detaljnivå](chapter:view-and-workplane#detaljniva)
+
 ## AI
 
 ### Vad är det enklaste sättet att ställa in en AI?

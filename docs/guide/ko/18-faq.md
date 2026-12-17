@@ -130,6 +130,12 @@ Chrome 또는 Edge에서 설정을 열고 {{ui:workspace.controls}} 항목 아�
 
 자세히 보기: [모양: 보기](chapter:view-and-workplane#appearance-the-view)
 
+### 치수나 핸들이 작은 부품을 가립니다. 어떻게 숨기나요?
+
+[[Q]] 키는 치수를, [[Shift+Q]] 키는 선택 항목 주위의 핸들을 숨기며, 같은 키를 다시 누르면 돌아옵니다. 그동안에도 화살표 키와 끌기는 작동하고, [[V]] 키를 누르고 있으면 잠시 모두 표시됩니다. 격자나 안내선처럼 더 많이 숨기려면 보기 막대의 {{ui:detail.title}} 메뉴를 사용하세요.
+
+자세히 보기: [상세 수준](chapter:view-and-workplane#detail-level)
+
 ## AI
 
 ### AI를 설정하는 가장 쉬운 방법은 무엇인가요?
