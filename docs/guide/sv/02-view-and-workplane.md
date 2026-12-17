@@ -90,7 +90,7 @@ När vyn inte är hög nog för fältet i en kolumn ställer sig fältet i två,
 
 En design öppnas precis som du lämnade den: vinkel, zoom och position sparas med den i webbläsaren så att du fortsätter där du slutade, även efter att ha gått hem eller stängt sidan. En sparad `.lyl`-fil tar med sig vyn så att den öppnas likadant på andra håll. Vyn ingår inte i ångra-historiken.
 
-Du kan dessutom spara fyra egna vyer i varje design. [[Shift]]+[[7]], [[Shift]]+[[8]], [[Shift]]+[[9]] eller [[Shift]]+[[0]] sparar vyn precis som den är – vinkel, position, zoom samt ortografisk eller perspektiv – på den tangenten, och själva siffertangenten ([[7]], [[8]], [[9]] eller [[0]]) tar fram den igen. Ett meddelande längst ned bekräftar att vyn sparats; att spara på samma tangent igen skriver över den gamla. Precis som den senast visade vyn stannar de sparade vyerna kvar med designen i webbläsaren, följer med i `.lyl`-filen och ingår inte i ångra-historiken.
+Du kan dessutom spara fyra egna vyer i varje design. [[Shift]]+[[7]], [[Shift]]+[[8]], [[Shift]]+[[9]] eller [[Shift]]+[[0]] sparar vyn precis som den är – vinkel, position, zoom samt ortografisk eller perspektiv – på den tangenten, och själva siffertangenten ([[7]], [[8]], [[9]] eller [[0]]) tar fram den igen. Ett meddelande uppe till vänster bekräftar att vyn sparats; att spara på samma tangent igen skriver över den gamla. Precis som den senast visade vyn stannar de sparade vyerna kvar med designen i webbläsaren, följer med i `.lyl`-filen och ingår inte i ångra-historiken.
 
 ### Detaljnivå
 
@@ -137,7 +137,7 @@ Klickar du i stället på den tomma plattan är arbetsytan den vanliga igen: hel
 
 På en kroppsyta fäster annars arbetsytans origo mot rutnätet. Klicka nära ett hörn på ytan så hamnar det exakt i hörnet. Nära en kant lägger det sig på kanten med rutnätet riktat längs kanten; så styr du rutnätets vinkel medvetet. Utan hörn eller kant nära löper rutnätet på en liggande yta parallellt med kroppen, så på en vriden låda följer rutnätet med i vridningen.
 
-Ett klick vid sidan av plattan eller [[Esc]] flyttar tillbaka arbetsytan till grundplattan. Ännu snabbare går {{ui:camera.resetWorkplane}}: knappen med pilen nedåt syns i vyfältet under ögat så länge arbetsytan ligger på en yta. [[Shift]]+[[W]] lägger den direkt på ovansidan av den markerade kroppen. [[Alt]]+[[W]] flyttar alltid tillbaka den till grundplattan, oavsett om något är markerat eller inte. Håller du ned [[Shift]] när du klickar pekar planet åt motsatt håll.
+Medan du placerar den flyttar ett klick vid sidan av plattan eller [[Esc]] tillbaka arbetsytan till grundplattan. Ännu snabbare går {{ui:camera.resetWorkplane}}: knappen med pilen nedåt syns i vyfältet under ögat så länge arbetsytan ligger på en yta. [[Shift]]+[[W]] lägger den direkt på ovansidan av den markerade kroppen. [[Alt]]+[[W]] flyttar alltid tillbaka den till grundplattan, oavsett om något är markerat eller inte. Håller du ned [[Shift]] när du klickar pekar planet åt motsatt håll.
 
 När en arbetsyta ligger på en kroppsyta visas ett öga bredvid {{ui:camera.placeWorkplane}}. Det döljer arbetsytan utan att släppa den, för fri sikt över designen: nya former landar fortfarande på den ytan och vridning utgår fortfarande från den. Ett klick på ögat visar den igen, liksom att lägga en ny arbetsyta. Storlekshandtagen på en kub följer också en arbetsyta som står på en av dess sidor: hörn- och kanthandtagen ligger på den ytan och varje handtag ändrar kubens egen bredd, längd eller höjd längs just den ytan. Handtaget mitt på ytan ändrar måttet tvärs ut från den.
 
