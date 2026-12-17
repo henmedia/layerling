@@ -578,17 +578,17 @@ function buildHingeBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
     (part.hole ? own.holes : own.solids).push(built.solid);
   }
   for (const knuckle of knuckles.values()) {
-    const joined = brep.fuseAll(knuckle.solids as Parameters<Brep["fuseAll"]>[0]);
-    if (!joined.ok) return { skip: "a knuckle of the hinge could not be joined" };
-    const cut = brep.cutAll(joined.value as BrepSolid, knuckle.holes);
-    if (!cut.ok) return { skip: "the hinge's recesses could not be cut" };
-    solids.push(cut.value as BrepSolid);
+    const joined = fuseBodies(brep, knuckle.solids);
+    if (!joined) return { skip: "a knuckle of the hinge could not be joined" };
+    const cut = cutBodies(brep, joined, knuckle.holes);
+    if (!cut) return { skip: "the hinge's recesses could not be cut" };
+    solids.push(cut);
   }
-  const fused = brep.fuseAll(solids as Parameters<Brep["fuseAll"]>[0]);
-  if (!fused.ok) return { skip: "the hinge's parts could not be joined" };
-  if (holes.length === 0) return { solid: fused.value as BrepSolid };
-  const cut = brep.cutAll(fused.value as BrepSolid, holes);
-  return cut.ok ? { solid: cut.value as BrepSolid } : { skip: "the hinge's screw holes could not be cut" };
+  const fused = fuseBodies(brep, solids);
+  if (!fused) return { skip: "the hinge's parts could not be joined" };
+  if (holes.length === 0) return { solid: fused };
+  const cut = cutBodies(brep, fused, holes);
+  return cut ? { solid: cut } : { skip: "the hinge's screw holes could not be cut" };
 }
 
 /**
@@ -608,8 +608,8 @@ function buildTextBody(brep: Brep, shape: WorkplaneShape): BuildOutcome | null {
     solids.push(built.solid);
   }
   if (solids.length === 1) return { solid: solids[0] };
-  const fused = brep.fuseAll(solids as Parameters<Brep["fuseAll"]>[0]);
-  return fused.ok ? { solid: fused.value as BrepSolid } : { skip: "the letters could not be joined" };
+  const fused = fuseBodies(brep, solids);
+  return fused ? { solid: fused } : { skip: "the letters could not be joined" };
 }
 
 export function skipCodeFor(shape: WorkplaneShape, reason: string): SkipCode {
@@ -929,9 +929,18 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
     parts.push({ solid: built.solid, box: builtAabb(built.solid, shape), name: shape.name, kind: shape.kind, color: shape.color, bundle, boreOwner, fromBundle });
   }
 
+  // A hole that belongs to a bundle with solids or to a tube's bore only cuts when its owning body was built:
+  // if that body was skipped, its hole must not leave a phantom cut in sibling parts.
+  const presentBundles = new Set(parts.flatMap((part) => (part.bundle === undefined ? [] : [part.bundle])));
+  const presentBoreOwners = new Set(parts.flatMap((part) => (part.boreOwner === undefined ? [] : [part.boreOwner])));
+  const activeHoles = holes.filter((hole) =>
+    (hole.bundle === undefined || presentBundles.has(hole.bundle))
+    && (hole.boreOwner === undefined || presentBoreOwners.has(hole.boreOwner)),
+  );
+
   // The number of a bundle, and of a tube's bore, counts in this scope only.
   const cutParts = parts.flatMap((part) => {
-    const overlapping = holes.filter((hole) => (hole.bundle === undefined || hole.bundle !== part.bundle)
+    const overlapping = activeHoles.filter((hole) => (hole.bundle === undefined || hole.bundle !== part.bundle)
       && (hole.boreOwner === undefined || hole.boreOwner !== part.boreOwner)
       && aabbsOverlap(part.box, hole.box));
     if (overlapping.length === 0) return [part];
