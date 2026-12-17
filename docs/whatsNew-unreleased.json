@@ -16,6 +16,21 @@
   },
   {
     "title": {
+      "en": "Two textures on one body",
+      "da": "To teksturer på én krop",
+      "de": "Zwei Texturen auf einem Körper"
+    },
+    "body": {
+      "en": "If the first texture is very dense, a second one on another face used to be missing. It now gets its share of the triangles. Small holes that could appear beside edges kept smooth are gone too.",
+      "da": "Hvis den første tekstur er meget tæt, manglede en anden på en anden flade. Nu får den sin del af trekanterne. Små huller, der kunne opstå ved siden af glatte kanter, er også væk.",
+      "de": "War die erste Textur sehr dicht, fehlte eine zweite auf einer anderen Fläche bisher. Jetzt bekommt sie ihren Anteil an den Dreiecken. Auch kleine Löcher, die neben glatt gelassenen Kanten entstehen konnten, sind weg."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "title": {
       "en": "Print checks have their own group",
       "da": "Printtjek har fået deres egen gruppe",
       "de": "Druckprüfungen in eigener Gruppe"

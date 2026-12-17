@@ -4869,7 +4869,8 @@ function sliceCells(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: Surfac
     const skip0 = skipOf(start.vertices, rec0, start.indices, start.parents);
     const cells = new Set<number>();
     for (let f = 0; f < skip0.length; f += 1) if (!skip0[f]) cells.add(rec0[start.indices[f * 3] * REC + 1]);
-    const room = share ? share.room : Math.max(0, maxTriangles - 2 * start.indices.length / 3);
+    // The grid left between the bumps counts twice, as its cuts add to it; faces without bumps once.
+    const room = share ? share.room : Math.max(0, maxTriangles - start.indices.length / 3 - skip0.reduce((sum, off) => sum + 1 - off, 0));
     const wanted = s.profile === "pointed" ? 1 : s.profile === "flat" ? 2 : steps;
     let rings = wanted;
     let rimEdge = hw / BUMP_RIM_STEPS[s.detail];
@@ -8506,7 +8507,10 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     } else {
       // Honeycomb is cut along its joints afterwards and bumps get their flanks refined: they leave half the budget for that.
       // Wrinkle paint's flanks are not refined (see targetEdge): its even grid takes the whole budget.
-      const budget = s.pattern === "wrinkle" ? maxTriangles : Math.floor(maxTriangles / 2);
+      // A body that comes with many triangles (a layer of texture before this one) is past the half already, and its faces
+      // stayed plain: then it gets a quarter of what is left on top of its own.
+      const own = base.indices.length / 3;
+      const budget = s.pattern === "wrinkle" ? maxTriangles : Math.floor(Math.max(maxTriangles / 2, own + (maxTriangles - own) / 4));
       // A flat top or bottom round the axis that is not cut: refined in the plane with flips (see refinePlanar), not
       // by halving the strips CAD gives it in.
       const capFree = caps && !straight ? Uint8Array.from(caps, (k) => (k === 255 ? 0 : 1)) : null;
@@ -8616,9 +8620,11 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         raised = true;
       } else {
         const count = before.indices.length / 3;
+        let toCut = 0;
+        for (let f = 0; f < count; f += 1) if (!smooth.faces[before.parents[f]]) toCut += 1;
         shareOf = (skip) => {
           const part = cutArea(before, flat, skip) / (area || 1);
-          return { grow: part * Math.max(0, maxTriangles - count), room: part * Math.max(0, maxTriangles - 2 * count) };
+          return { grow: part * Math.max(0, maxTriangles - count), room: part * Math.max(0, maxTriangles - count - toCut) };
         };
       }
     }
