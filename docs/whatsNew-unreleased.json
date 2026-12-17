@@ -12,213 +12,51 @@
     },
     "guide": {
       "chapter": "solids"
+    },
+    "topic": {
+      "en": "Splitting and lids",
+      "da": "Deling og låg",
+      "de": "Teilen und Deckel"
     }
   },
   {
     "title": {
-      "en": "Text along your own curve",
-      "da": "Tekst langs din egen kurve",
-      "de": "Text auf eigener Kurve"
+      "en": "A dovetail with a closed end",
+      "da": "En svalehale med lukket ende",
+      "de": "Schwalbenschwanz mit geschlossenem Ende"
     },
     "body": {
-      "en": "Text can now follow a line you draw: a wave, the edge of a part, any shape you like. Switch on \"On your own curve\" in the text's settings, then click \"Edit curve\". If you prefer, the letters stay upright.",
-      "da": "Tekst kan nu følge en linje, du selv tegner: en bølge, kanten af en del, lige hvad du vil. Slå \"På din egen kurve\" til i tekstens indstillinger, og klik på \"Redigér kurve\". Bogstaverne kan også stå oprejst.",
-      "de": "Text kann jetzt einer Linie folgen, die du zeichnest: einer Welle, dem Rand eines Teils, ganz wie du magst. Schalte in den Einstellungen des Textes „Auf eigener Kurve“ ein und klicke auf „Kurve bearbeiten“. Auf Wunsch bleiben die Buchstaben aufrecht."
+      "en": "Split's dovetail can now stop short of one edge of the cut face, so the joint can't be seen from that side. Set Closed end in mm (0 keeps both ends open) and pick under Closed at which end stays shut. The halves slide together from the open end.",
+      "da": "Svalehalen i Del kan nu stoppe før den ene kant af snitfladen, så samlingen ikke kan ses fra den side. Indstil Lukket ende i mm (0 holder begge ender åbne), og vælg under Lukket ved, hvilken ende der skal være lukket. Halvdelene skydes sammen fra den åbne ende.",
+      "de": "Der Schwalbenschwanz beim Teilen kann jetzt kurz vor einer Kante der Schnittfläche enden, sodass man die Verbindung von dieser Seite nicht sieht. Stelle „Geschlossenes Ende“ in mm ein (0 lässt beide Enden offen) und wähle unter „Geschlossen bei“, welches Ende zu bleibt. Die Hälften werden vom offenen Ende her zusammengeschoben."
     },
     "guide": {
-      "chapter": "text"
+      "section": "splitting"
+    },
+    "topic": {
+      "en": "Splitting and lids",
+      "da": "Deling og låg",
+      "de": "Teilen und Deckel"
     }
   },
   {
     "title": {
-      "en": "Turn the view as in Fusion or SolidWorks",
-      "da": "Drej visningen som i Fusion eller SolidWorks",
-      "de": "Ansicht drehen wie in Fusion oder SolidWorks"
+      "en": "Grip notches on screw caps",
+      "da": "Grebsriller på skruelåg",
+      "de": "Griffmulden am Schraubdeckel"
     },
     "body": {
-      "en": "In the settings under Controls, the mouse buttons can now work as in Fusion or SolidWorks: the middle button turns, shifts and zooms the view, with Shift and Ctrl. Used to Tinkercad or Onshape? layerling's own buttons already match those.",
-      "da": "I indstillingerne under Betjening kan musknapperne nu virke som i Fusion eller SolidWorks: Midterknappen drejer, flytter og zoomer visningen, med Shift og Ctrl. Vant til Tinkercad eller Onshape? layerlings egne knapper svarer allerede til dem.",
-      "de": "In den Einstellungen unter Bedienung können die Maustasten jetzt wie in Fusion oder SolidWorks arbeiten: Die mittlere Taste dreht, verschiebt und zoomt die Ansicht, mit Umschalt und Strg. Tinkercad oder Onshape gewohnt? Dazu passt die Standardbelegung schon."
+      "en": "A smooth screw or bayonet cap is hard to turn. Make lid can now give it ridges with round notches between them: set how many, how wide and how deep. The rim's wall keeps its full strength.",
+      "da": "Et glat skrue- eller bajonetlåg er svært at dreje. Lav låg kan nu give det ribber med runde riller imellem: indstil antal, bredde og dybde. Kantens væg beholder sin fulde styrke.",
+      "de": "Ein glatter Schraub- oder Bajonettdeckel lässt sich schlecht drehen. „Deckel erstellen“ kann ihm jetzt Rippen mit runden Mulden dazwischen geben: Anzahl, Breite und Tiefe stellst du ein. Die Wand des Randes bleibt voll stark."
     },
     "guide": {
-      "chapter": "view"
-    }
-  },
-  {
-    "title": {
-      "en": "Gears that fit on a servo",
-      "da": "Tandhjul, der passer på en servo",
-      "de": "Zahnräder, die auf ein Servo passen"
+      "section": "lid"
     },
-    "body": {
-      "en": "The hole of a gear, pulley or Hirth joint can now be splined for a servo's toothed shaft. Pick 25, 24 or 21 splines from the list, or type your own measures; print a thin test piece first.",
-      "da": "Hullet i et tandhjul, en remskive eller et Hirth-led kan nu være fortandet til en servos aksel. Vælg 25, 24 eller 21 tænder på listen, eller skriv dine egne mål; print først et tyndt prøvestykke.",
-      "de": "Die Bohrung von Zahnrad, Riemenscheibe und Hirth-Verzahnung kann jetzt für die Welle eines Servos verzahnt sein. Wähle 25, 24 oder 21 Zähne aus der Liste oder gib eigene Maße ein; drucke zuerst ein dünnes Probestück."
-    },
-    "guide": {
-      "chapter": "threads"
-    }
-  },
-  {
-    "title": {
-      "en": "Pull the height from below, too",
-      "da": "Træk også i højden nedefra",
-      "de": "Höhe auch von unten ziehen"
-    },
-    "body": {
-      "en": "A selected shape now has a height handle on the top and on the underside at the same time. The lower one moves the bottom while the top stays where it is, without turning the view first.",
-      "da": "En valgt form har nu et højdehåndtag på oversiden og på undersiden på samme tid. Det nederste flytter bunden, mens toppen bliver stående, uden at du først skal dreje visningen.",
-      "de": "Eine ausgewählte Form hat jetzt oben und unten gleichzeitig einen Griff für die Höhe. Der untere verschiebt die Unterseite, die Oberseite bleibt stehen, ohne dass du erst die Ansicht drehen musst."
-    },
-    "guide": {
-      "chapter": "shapes"
-    }
-  },
-  {
-    "title": {
-      "en": "Keep proportions now works on every handle",
-      "da": "Bevar proportioner virker nu på alle håndtag",
-      "de": "Proportionen beibehalten gilt jetzt an jedem Griff"
-    },
-    "body": {
-      "en": "With Keep proportions on, the handles in the middle of the sides and the arrow on top now scale width, depth and height together, as the corner handles and typed sizes already did.",
-      "da": "Med \"Bevar proportioner\" slået til skalerer håndtagene midt på siderne og pilen øverst nu bredde, dybde og højde sammen, som hjørnehåndtagene og indtastede mål allerede gjorde.",
-      "de": "Mit „Proportionen beibehalten“ skalieren jetzt auch die Griffe in der Mitte der Seiten und der Pfeil oben Breite, Tiefe und Höhe gemeinsam, wie bisher schon die Eckgriffe und getippten Maße."
-    },
-    "guide": {
-      "chapter": "shapes"
-    }
-  },
-  {
-    "title": {
-      "en": "Sizes first, flare behind a switch",
-      "da": "Målene først, afrundingen bag en kontakt",
-      "de": "Maße zuerst, Rundung hinter einem Schalter"
-    },
-    "body": {
-      "en": "The settings of the plain shapes now all start with length, width and height, or with diameter and height. The flare at foot and top only shows its sliders once you switch it on.",
-      "da": "Indstillingerne for grundformerne starter nu alle med længde, bredde og højde, eller med diameter og højde. \"Afrunding ved fod eller top\" viser først sine skydere, når du tænder den.",
-      "de": "Die Einstellungen der Grundformen beginnen jetzt alle mit Länge, Breite und Höhe oder mit Durchmesser und Höhe. Die Rundung am Fuß und oben zeigt ihre Regler erst, wenn du sie einschaltest."
-    },
-    "guide": {
-      "chapter": "shapes"
-    }
-  },
-  {
-    "title": {
-      "en": "Type lengths with their unit",
-      "da": "Skriv længder med deres enhed",
-      "de": "Längen mit Einheit eintippen"
-    },
-    "body": {
-      "en": "Every field for a length now takes a unit: \"25 mm\", \"2.5 cm\", \"5/8 in\" or \"1 ft 2 in\", typed or pasted, also inside a calculation such as \"1 in + 3 mm\". layerling converts it to the unit of your design.",
-      "da": "Ethvert felt for en længde tager nu en enhed: \"25 mm\", \"2,5 cm\", \"5/8 in\" eller \"1 ft 2 in\", tastet eller indsat, også i et regnestykke som \"1 in + 3 mm\". layerling omregner den til enheden i dit design.",
-      "de": "Jedes Feld für eine Länge nimmt jetzt auch eine Einheit: „25 mm“, „2,5 cm“, „5/8 in“ oder „1 ft 2 in“, getippt oder eingefügt, auch in einer Rechnung wie „1 in + 3 mm“. layerling rechnet sie in die Einheit deines Entwurfs um."
-    },
-    "guide": {
-      "chapter": "shapes"
-    }
-  },
-  {
-    "title": {
-      "en": "Steep threads with a matching nut",
-      "da": "Stejle gevinde med en passende møtrik",
-      "de": "Steile Gewinde mit passender Mutter"
-    },
-    "body": {
-      "en": "Threads with several starts can now rise up to 45 degrees instead of 27. So a steep worm works as a threaded rod, and the nut for it takes the same values.",
-      "da": "Gevinde med flere gænger kan nu stige op til 45 grader i stedet for 27. Så virker en stejl snekke som en gevindstang, og møtrikken til den får de samme værdier.",
-      "de": "Gewinde mit mehreren Gängen steigen jetzt bis zu 45 statt 27 Grad an. So geht eine steile Schnecke als Gewindestange, und die Mutter dazu bekommt dieselben Werte."
-    },
-    "guide": {
-      "chapter": "threads"
-    }
-  },
-  {
-    "title": {
-      "en": "Concentric circles in Pattern",
-      "da": "Koncentriske cirkler i Mønster",
-      "de": "Konzentrische Kreise im Muster"
-    },
-    "body": {
-      "en": "The circle layout of Pattern can now make several rings around one centre. Set the number of rings and their spacing; outer rings hold more copies, or the same number if you like.",
-      "da": "Layoutet \"Cirkel\" i værktøjet Mønster kan nu lave flere ringe omkring ét centrum. Sæt antallet af ringe og deres afstand; de ydre ringe rummer flere kopier, eller det samme antal, hvis du vil.",
-      "de": "Die Anordnung „Kreis“ im Muster-Werkzeug kann jetzt mehrere Ringe um eine Mitte legen. Du stellst Anzahl und Abstand ein; äußere Ringe bekommen mehr Kopien oder auf Wunsch gleich viele."
-    },
-    "guide": {
-      "section": "pattern"
-    }
-  },
-  {
-    "title": {
-      "en": "Gridfinity: lip stoppers",
-      "da": "Gridfinity: stop på stabelkraven",
-      "de": "Gridfinity: Anschläge am Stapelrand"
-    },
-    "body": {
-      "en": "Switch on Lip stoppers, under Lip chamfer, and a bin's stacking lip gets a stop at every unit line, so a smaller bin stood in it can no longer slide along it. A bin of the same size, or of one unit beside a stop, still seats; on the half-size grid a bin of the 42 mm grid no longer does.\n\nThe bin still prints without supports. Open sides, partial openings and wall label pockets get no stop.",
-      "da": "Slå \"Stop på stabelkraven\" til under \"Fas på stabelkraven\", så får en bakkes stabelkrave et stop ved hver gitterlinje, så en mindre bakke, der står i kraven, ikke længere kan glide langs den. En bakke af samme størrelse, eller på én enhed ved siden af et stop, sidder stadig fast; på det halve gitter sidder en bakke i gitteret på 42 mm ikke længere fast.\n\nBakken printes stadig uden støtter. Åbne sider, delvise åbninger og lommer til vægetiketter får intet stop.",
-      "de": "Schalte „Anschläge am Stapelrand“ unter „Fase am Stapelrand“ ein, und der Stapelrand eines Behälters bekommt an jeder Linie zwischen zwei Einheiten einen Anschlag, sodass ein kleinerer Behälter darin nicht mehr am Rand entlangrutscht. Ein Behälter gleicher Größe oder einer von einer Einheit neben einem Anschlag sitzt weiter fest; beim halben Raster sitzt ein Behälter des 42-mm-Rasters nicht mehr darauf.\n\nDer Behälter lässt sich weiter ohne Stützen drucken. Offene Seiten, teilweise Öffnungen und die Taschen von Wandetiketten bekommen keinen Anschlag."
-    },
-    "guide": {
-      "section": "gridfinity"
-    }
-  },
-  {
-    "title": {
-      "en": "Measure from edge to edge",
-      "da": "Mål fra kant til kant",
-      "de": "Von Kante zu Kante messen"
-    },
-    "body": {
-      "en": "The tape measure has a new button, Distance between two elements: click an edge, a face or a hole, then the second one, and read the shortest distance. A light blue preview shows what you pick.",
-      "da": "Målebåndet har fået en ny knap, \"Afstand mellem to elementer\": klik på en kant, en flade eller et hul, derefter på det andet, og læs den korteste afstand. En lyseblå forhåndsvisning viser, hvad du vælger.",
-      "de": "Das Maßband hat eine neue Schaltfläche, „Abstand zwischen zwei Elementen“: Kante, Fläche oder Loch anklicken, dann das zweite, und der kürzeste Abstand steht da. Eine hellblaue Vorschau zeigt, was du auswählst."
-    },
-    "guide": {
-      "section": "tapeMeasure"
-    }
-  },
-  {
-    "title": {
-      "en": "No more black or empty design cards",
-      "da": "Ingen sorte eller tomme designkort mere",
-      "de": "Keine schwarzen oder leeren Karten mehr"
-    },
-    "body": {
-      "en": "A part lying far beside the plate no longer makes a design's picture on the start page look like an empty workplane, and a picture that came out black no longer replaces the good one.",
-      "da": "En del, der ligger langt ved siden af pladen, får ikke længere designets billede på startsiden til at se ud som en tom arbejdsplan, og et billede, der kom ud sort, erstatter ikke længere det gode.",
-      "de": "Ein Teil weit neben der Platte lässt das Bild eines Entwurfs auf der Startseite nicht mehr wie eine leere Arbeitsfläche aussehen, und ein schwarz geratenes Bild ersetzt das gute nicht mehr."
-    }
-  },
-  {
-    "title": {
-      "en": "Round nuts",
-      "da": "Runde møtrikker",
-      "de": "Runde Muttern"
-    },
-    "body": {
-      "en": "A nut can now be a plain ring: choose \"Round\" under the nut shape and set its outer diameter.",
-      "da": "En møtrik kan nu være en glat ring: vælg \"Rund\" under møtrikkens form, og indstil den ydre diameter.",
-      "de": "Eine Mutter kann jetzt ein glatter Ring sein: Wähle bei der Mutterform „Rund“ und stelle den Außendurchmesser ein."
-    },
-    "guide": {
-      "chapter": "threads"
-    }
-  },
-  {
-    "title": {
-      "en": "Gridfinity: a rounded floor in plain bins and trays",
-      "da": "Gridfinity: en rundet bund i almindelige bakker og skåle",
-      "de": "Gridfinity: ein verrundeter Boden auch ohne Fächer und Griffmulde"
-    },
-    "body": {
-      "en": "The floor of a bin or tray now meets its walls in a curve as wide as the inner corners, 2.8 mm with the usual wall, so small parts no longer sit in a sharp edge. It used to come only with a finger scoop or compartments. A floor without compartments and with no room for it below the top or the lip's support stays sharp, as in a bin of 1 height unit, and so does the floor of a stacking tray while it lies in the foot.",
-      "da": "Bunden i en bakke eller skål møder nu væggene i en kurve så bred som de indvendige hjørner, 2,8 mm med den sædvanlige væg, så små dele ikke længere sidder i en skarp kant. Den runding kom kun før med et fingergreb eller rum. En bund uden rum og uden plads til den runding under toppen eller stabelkantens støtte beholder skarpe kanter, som i en bakke på 1 højdeenhed, og det samme gør bunden i en skål med \"Stabelbar\", mens den ligger nede i foden.",
-      "de": "Der Boden eines Behälters oder einer Schale geht jetzt in einer Rundung mit dem Radius der Innenecken in die Wände über, 2,8 mm bei der üblichen Wand, sodass kleine Teile nicht mehr in einer scharfen Kante sitzen. Bisher gab es sie nur mit einer Griffmulde oder mit Fächern. Ein Boden ohne Fächer und ohne Platz dafür unter der Oberkante oder der Stütze des Stapelrands bleibt scharfkantig, wie in einem Behälter mit 1 Höheneinheit, und ebenso der Boden einer stapelbaren Schale, solange er in ihrem Fuß liegt."
-    },
-    "guide": {
-      "section": "gridfinity"
+    "topic": {
+      "en": "Splitting and lids",
+      "da": "Deling og låg",
+      "de": "Teilen und Deckel"
     }
   },
   {
@@ -234,6 +72,303 @@
     },
     "guide": {
       "section": "lid"
+    },
+    "topic": {
+      "en": "Splitting and lids",
+      "da": "Deling og låg",
+      "de": "Teilen und Deckel"
+    }
+  },
+  {
+    "title": {
+      "en": "Text along your own curve",
+      "da": "Tekst langs din egen kurve",
+      "de": "Text auf eigener Kurve"
+    },
+    "body": {
+      "en": "Text can now follow a line you draw: a wave, the edge of a part, any shape you like. Switch on \"On your own curve\" in the text's settings, then click \"Edit curve\". If you prefer, the letters stay upright.",
+      "da": "Tekst kan nu følge en linje, du selv tegner: en bølge, kanten af en del, lige hvad du vil. Slå \"På din egen kurve\" til i tekstens indstillinger, og klik på \"Redigér kurve\". Bogstaverne kan også stå oprejst.",
+      "de": "Text kann jetzt einer Linie folgen, die du zeichnest: einer Welle, dem Rand eines Teils, ganz wie du magst. Schalte in den Einstellungen des Textes „Auf eigener Kurve“ ein und klicke auf „Kurve bearbeiten“. Auf Wunsch bleiben die Buchstaben aufrecht."
+    },
+    "guide": {
+      "chapter": "text"
+    },
+    "topic": {
+      "en": "Text",
+      "da": "Tekst",
+      "de": "Text"
+    }
+  },
+  {
+    "title": {
+      "en": "Steep threads with a matching nut",
+      "da": "Stejle gevinde med en passende møtrik",
+      "de": "Steile Gewinde mit passender Mutter"
+    },
+    "body": {
+      "en": "Threads with several starts can now rise up to 45 degrees instead of 27. So a steep worm works as a threaded rod, and the nut for it takes the same values.",
+      "da": "Gevinde med flere gænger kan nu stige op til 45 grader i stedet for 27. Så virker en stejl snekke som en gevindstang, og møtrikken til den får de samme værdier.",
+      "de": "Gewinde mit mehreren Gängen steigen jetzt bis zu 45 statt 27 Grad an. So geht eine steile Schnecke als Gewindestange, und die Mutter dazu bekommt dieselben Werte."
+    },
+    "guide": {
+      "chapter": "threads"
+    },
+    "topic": {
+      "en": "Shapes and parts",
+      "da": "Former og dele",
+      "de": "Formen und Bauteile"
+    }
+  },
+  {
+    "title": {
+      "en": "Gears that fit on a servo",
+      "da": "Tandhjul, der passer på en servo",
+      "de": "Zahnräder, die auf ein Servo passen"
+    },
+    "body": {
+      "en": "The hole of a gear, pulley or Hirth joint can now be splined for a servo's toothed shaft. Pick 25, 24 or 21 splines from the list, or type your own measures; print a thin test piece first.",
+      "da": "Hullet i et tandhjul, en remskive eller et Hirth-led kan nu være fortandet til en servos aksel. Vælg 25, 24 eller 21 tænder på listen, eller skriv dine egne mål; print først et tyndt prøvestykke.",
+      "de": "Die Bohrung von Zahnrad, Riemenscheibe und Hirth-Verzahnung kann jetzt für die Welle eines Servos verzahnt sein. Wähle 25, 24 oder 21 Zähne aus der Liste oder gib eigene Maße ein; drucke zuerst ein dünnes Probestück."
+    },
+    "guide": {
+      "chapter": "threads"
+    },
+    "topic": {
+      "en": "Shapes and parts",
+      "da": "Former og dele",
+      "de": "Formen und Bauteile"
+    }
+  },
+  {
+    "title": {
+      "en": "Round nuts",
+      "da": "Runde møtrikker",
+      "de": "Runde Muttern"
+    },
+    "body": {
+      "en": "A nut can now be a plain ring: choose \"Round\" under the nut shape and set its outer diameter.",
+      "da": "En møtrik kan nu være en glat ring: vælg \"Rund\" under møtrikkens form, og indstil den ydre diameter.",
+      "de": "Eine Mutter kann jetzt ein glatter Ring sein: Wähle bei der Mutterform „Rund“ und stelle den Außendurchmesser ein."
+    },
+    "guide": {
+      "chapter": "threads"
+    },
+    "topic": {
+      "en": "Shapes and parts",
+      "da": "Former og dele",
+      "de": "Formen und Bauteile"
+    }
+  },
+  {
+    "title": {
+      "en": "Concentric circles in Pattern",
+      "da": "Koncentriske cirkler i Mønster",
+      "de": "Konzentrische Kreise im Muster"
+    },
+    "body": {
+      "en": "The circle layout of Pattern can now make several rings around one centre. Set the number of rings and their spacing; outer rings hold more copies, or the same number if you like.",
+      "da": "Layoutet \"Cirkel\" i værktøjet Mønster kan nu lave flere ringe omkring ét centrum. Sæt antallet af ringe og deres afstand; de ydre ringe rummer flere kopier, eller det samme antal, hvis du vil.",
+      "de": "Die Anordnung „Kreis“ im Muster-Werkzeug kann jetzt mehrere Ringe um eine Mitte legen. Du stellst Anzahl und Abstand ein; äußere Ringe bekommen mehr Kopien oder auf Wunsch gleich viele."
+    },
+    "guide": {
+      "section": "pattern"
+    },
+    "topic": {
+      "en": "Shapes and parts",
+      "da": "Former og dele",
+      "de": "Formen und Bauteile"
+    }
+  },
+  {
+    "title": {
+      "en": "Sizes first, flare behind a switch",
+      "da": "Målene først, afrundingen bag en kontakt",
+      "de": "Maße zuerst, Rundung hinter einem Schalter"
+    },
+    "body": {
+      "en": "The settings of the plain shapes now all start with length, width and height, or with diameter and height. The flare at foot and top only shows its sliders once you switch it on.",
+      "da": "Indstillingerne for grundformerne starter nu alle med længde, bredde og højde, eller med diameter og højde. \"Afrunding ved fod eller top\" viser først sine skydere, når du tænder den.",
+      "de": "Die Einstellungen der Grundformen beginnen jetzt alle mit Länge, Breite und Höhe oder mit Durchmesser und Höhe. Die Rundung am Fuß und oben zeigt ihre Regler erst, wenn du sie einschaltest."
+    },
+    "guide": {
+      "chapter": "shapes"
+    },
+    "topic": {
+      "en": "Shapes and parts",
+      "da": "Former og dele",
+      "de": "Formen und Bauteile"
+    }
+  },
+  {
+    "title": {
+      "en": "Three-sided pyramids are no longer lopsided",
+      "de": "Dreiseitige Pyramiden sind nicht mehr schief"
+    },
+    "body": {
+      "en": "Change the number of sides of a pyramid and length and width follow, so all sides of the base stay equally long. The tip now stands over the middle of the base with three, five or any odd number of sides as well.\n\nPyramids in your saved designs stay as they are. To straighten one, change its number of sides once and set it back.",
+      "de": "Änderst du die Seitenzahl einer Pyramide, gehen Länge und Breite mit, sodass alle Seiten der Grundfläche gleich lang bleiben. Die Spitze steht jetzt auch bei drei, fünf oder jeder anderen ungeraden Seitenzahl über der Mitte der Grundfläche.\n\nPyramiden in deinen gespeicherten Entwürfen bleiben, wie sie sind. Um eine geradezurücken, ändere ihre Seitenzahl einmal und stelle sie zurück."
+    },
+    "guide": {
+      "chapter": "shapes"
+    },
+    "topic": {
+      "en": "Shapes and parts",
+      "da": "Former og dele",
+      "de": "Formen und Bauteile"
+    }
+  },
+  {
+    "title": {
+      "en": "Gridfinity: lip stoppers",
+      "da": "Gridfinity: stop på stabelkraven",
+      "de": "Gridfinity: Anschläge am Stapelrand"
+    },
+    "body": {
+      "en": "Switch on Lip stoppers, under Lip chamfer, and a bin's stacking lip gets a stop at every unit line, so a smaller bin stood in it can no longer slide along it. A bin of the same size, or of one unit beside a stop, still seats; on the half-size grid a bin of the 42 mm grid no longer does.\n\nThe bin still prints without supports. Open sides, partial openings and wall label pockets get no stop.",
+      "da": "Slå \"Stop på stabelkraven\" til under \"Fas på stabelkraven\", så får en bakkes stabelkrave et stop ved hver gitterlinje, så en mindre bakke, der står i kraven, ikke længere kan glide langs den. En bakke af samme størrelse, eller på én enhed ved siden af et stop, sidder stadig fast; på det halve gitter sidder en bakke i gitteret på 42 mm ikke længere fast.\n\nBakken printes stadig uden støtter. Åbne sider, delvise åbninger og lommer til vægetiketter får intet stop.",
+      "de": "Schalte „Anschläge am Stapelrand“ unter „Fase am Stapelrand“ ein, und der Stapelrand eines Behälters bekommt an jeder Linie zwischen zwei Einheiten einen Anschlag, sodass ein kleinerer Behälter darin nicht mehr am Rand entlangrutscht. Ein Behälter gleicher Größe oder einer von einer Einheit neben einem Anschlag sitzt weiter fest; beim halben Raster sitzt ein Behälter des 42-mm-Rasters nicht mehr darauf.\n\nDer Behälter lässt sich weiter ohne Stützen drucken. Offene Seiten, teilweise Öffnungen und die Taschen von Wandetiketten bekommen keinen Anschlag."
+    },
+    "guide": {
+      "section": "gridfinity"
+    },
+    "topic": {
+      "en": "Gridfinity",
+      "da": "Gridfinity",
+      "de": "Gridfinity"
+    }
+  },
+  {
+    "title": {
+      "en": "Gridfinity: a rounded floor in plain bins and trays",
+      "da": "Gridfinity: en rundet bund i almindelige bakker og skåle",
+      "de": "Gridfinity: ein verrundeter Boden auch ohne Fächer und Griffmulde"
+    },
+    "body": {
+      "en": "The floor of a bin or tray now meets its walls in a curve as wide as the inner corners, 2.8 mm with the usual wall, so small parts no longer sit in a sharp edge. It used to come only with a finger scoop or compartments. A floor without compartments and with no room for it below the top or the lip's support stays sharp, as in a bin of 1 height unit, and so does the floor of a stacking tray while it lies in the foot.",
+      "da": "Bunden i en bakke eller skål møder nu væggene i en kurve så bred som de indvendige hjørner, 2,8 mm med den sædvanlige væg, så små dele ikke længere sidder i en skarp kant. Den runding kom kun før med et fingergreb eller rum. En bund uden rum og uden plads til den runding under toppen eller stabelkantens støtte beholder skarpe kanter, som i en bakke på 1 højdeenhed, og det samme gør bunden i en skål med \"Stabelbar\", mens den ligger nede i foden.",
+      "de": "Der Boden eines Behälters oder einer Schale geht jetzt in einer Rundung mit dem Radius der Innenecken in die Wände über, 2,8 mm bei der üblichen Wand, sodass kleine Teile nicht mehr in einer scharfen Kante sitzen. Bisher gab es sie nur mit einer Griffmulde oder mit Fächern. Ein Boden ohne Fächer und ohne Platz dafür unter der Oberkante oder der Stütze des Stapelrands bleibt scharfkantig, wie in einem Behälter mit 1 Höheneinheit, und ebenso der Boden einer stapelbaren Schale, solange er in ihrem Fuß liegt."
+    },
+    "guide": {
+      "section": "gridfinity"
+    },
+    "topic": {
+      "en": "Gridfinity",
+      "da": "Gridfinity",
+      "de": "Gridfinity"
+    }
+  },
+  {
+    "title": {
+      "en": "Nordic Box with compartments",
+      "da": "Nordic Box med rum",
+      "de": "Nordic Box mit Fächern"
+    },
+    "body": {
+      "en": "The Nordic Box now has dividers: up to 8 across and 8 along, evenly spaced, either fixed or as a loose insert that prints on its own.",
+      "da": "Nordic Box har nu skillevægge: op til 8 på tværs og 8 på langs med lige stor afstand, enten faste eller som en løs indsats, der printes for sig.",
+      "de": "Die Nordic Box hat jetzt Trennwände: bis zu 8 quer und 8 längs in gleichem Abstand, entweder fest oder als loser Einsatz, der für sich gedruckt wird."
+    },
+    "topic": {
+      "en": "Nordic boards",
+      "da": "Nordic-plader",
+      "de": "Nordic-Bauteile"
+    }
+  },
+  {
+    "title": {
+      "en": "Nordic Joiner fits between the screws",
+      "da": "Nordic Joiner passer mellem skruerne",
+      "de": "Nordic Joiner passt zwischen die Schrauben"
+    },
+    "body": {
+      "en": "A new Nordic Joiner now starts 106 mm tall instead of 120, so it fits between the screw bosses of two Nordic Boards. It keeps all six pegs.",
+      "da": "En ny Nordic Joiner starter nu 106 mm høj i stedet for 120, så den passer mellem skrueforstærkningerne på to Nordic Boards. Den har stadig alle seks tappe.",
+      "de": "Ein neuer Nordic Joiner ist jetzt 106 mm statt 120 mm hoch und passt damit zwischen die Schraubdome zweier Nordic Boards. Alle sechs Zapfen bleiben."
+    },
+    "topic": {
+      "en": "Nordic boards",
+      "da": "Nordic-plader",
+      "de": "Nordic-Bauteile"
+    }
+  },
+  {
+    "title": {
+      "en": "Measure from edge to edge",
+      "da": "Mål fra kant til kant",
+      "de": "Von Kante zu Kante messen"
+    },
+    "body": {
+      "en": "The tape measure has a new button, Distance between two elements: click an edge, a face or a hole, then the second one, and read the shortest distance. A light blue preview shows what you pick.",
+      "da": "Målebåndet har fået en ny knap, \"Afstand mellem to elementer\": klik på en kant, en flade eller et hul, derefter på det andet, og læs den korteste afstand. En lyseblå forhåndsvisning viser, hvad du vælger.",
+      "de": "Das Maßband hat eine neue Schaltfläche, „Abstand zwischen zwei Elementen“: Kante, Fläche oder Loch anklicken, dann das zweite, und der kürzeste Abstand steht da. Eine hellblaue Vorschau zeigt, was du auswählst."
+    },
+    "guide": {
+      "section": "tapeMeasure"
+    },
+    "topic": {
+      "en": "Editing and measuring",
+      "da": "Redigering og måling",
+      "de": "Bearbeiten und Messen"
+    }
+  },
+  {
+    "title": {
+      "en": "Keep proportions now works on every handle",
+      "da": "Bevar proportioner virker nu på alle håndtag",
+      "de": "Proportionen beibehalten gilt jetzt an jedem Griff"
+    },
+    "body": {
+      "en": "With Keep proportions on, the handles in the middle of the sides and the arrow on top now scale width, depth and height together, as the corner handles and typed sizes already did.",
+      "da": "Med \"Bevar proportioner\" slået til skalerer håndtagene midt på siderne og pilen øverst nu bredde, dybde og højde sammen, som hjørnehåndtagene og indtastede mål allerede gjorde.",
+      "de": "Mit „Proportionen beibehalten“ skalieren jetzt auch die Griffe in der Mitte der Seiten und der Pfeil oben Breite, Tiefe und Höhe gemeinsam, wie bisher schon die Eckgriffe und getippten Maße."
+    },
+    "guide": {
+      "chapter": "shapes"
+    },
+    "topic": {
+      "en": "Editing and measuring",
+      "da": "Redigering og måling",
+      "de": "Bearbeiten und Messen"
+    }
+  },
+  {
+    "title": {
+      "en": "Pull the height from below, too",
+      "da": "Træk også i højden nedefra",
+      "de": "Höhe auch von unten ziehen"
+    },
+    "body": {
+      "en": "A selected shape now has a height handle on the top and on the underside at the same time. The lower one moves the bottom while the top stays where it is, without turning the view first.",
+      "da": "En valgt form har nu et højdehåndtag på oversiden og på undersiden på samme tid. Det nederste flytter bunden, mens toppen bliver stående, uden at du først skal dreje visningen.",
+      "de": "Eine ausgewählte Form hat jetzt oben und unten gleichzeitig einen Griff für die Höhe. Der untere verschiebt die Unterseite, die Oberseite bleibt stehen, ohne dass du erst die Ansicht drehen musst."
+    },
+    "guide": {
+      "chapter": "shapes"
+    },
+    "topic": {
+      "en": "Editing and measuring",
+      "da": "Redigering og måling",
+      "de": "Bearbeiten und Messen"
+    }
+  },
+  {
+    "title": {
+      "en": "Type lengths with their unit",
+      "da": "Skriv længder med deres enhed",
+      "de": "Längen mit Einheit eintippen"
+    },
+    "body": {
+      "en": "Every field for a length now takes a unit: \"25 mm\", \"2.5 cm\", \"5/8 in\" or \"1 ft 2 in\", typed or pasted, also inside a calculation such as \"1 in + 3 mm\". layerling converts it to the unit of your design.",
+      "da": "Ethvert felt for en længde tager nu en enhed: \"25 mm\", \"2,5 cm\", \"5/8 in\" eller \"1 ft 2 in\", tastet eller indsat, også i et regnestykke som \"1 in + 3 mm\". layerling omregner den til enheden i dit design.",
+      "de": "Jedes Feld für eine Länge nimmt jetzt auch eine Einheit: „25 mm“, „2,5 cm“, „5/8 in“ oder „1 ft 2 in“, getippt oder eingefügt, auch in einer Rechnung wie „1 in + 3 mm“. layerling rechnet sie in die Einheit deines Entwurfs um."
+    },
+    "guide": {
+      "chapter": "shapes"
+    },
+    "topic": {
+      "en": "Editing and measuring",
+      "da": "Redigering og måling",
+      "de": "Bearbeiten und Messen"
     }
   },
   {
@@ -249,19 +384,11 @@
     },
     "guide": {
       "chapter": "printing"
-    }
-  },
-  {
-    "title": {
-      "en": "Three-sided pyramids are no longer lopsided",
-      "de": "Dreiseitige Pyramiden sind nicht mehr schief"
     },
-    "body": {
-      "en": "Change the number of sides of a pyramid and length and width follow, so all sides of the base stay equally long. The tip now stands over the middle of the base with three, five or any odd number of sides as well.\n\nPyramids in your saved designs stay as they are. To straighten one, change its number of sides once and set it back.",
-      "de": "Änderst du die Seitenzahl einer Pyramide, gehen Länge und Breite mit, sodass alle Seiten der Grundfläche gleich lang bleiben. Die Spitze steht jetzt auch bei drei, fünf oder jeder anderen ungeraden Seitenzahl über der Mitte der Grundfläche.\n\nPyramiden in deinen gespeicherten Entwürfen bleiben, wie sie sind. Um eine geradezurücken, ändere ihre Seitenzahl einmal und stelle sie zurück."
-    },
-    "guide": {
-      "chapter": "shapes"
+    "topic": {
+      "en": "Editing and measuring",
+      "da": "Redigering og måling",
+      "de": "Bearbeiten und Messen"
     }
   },
   {
@@ -275,6 +402,65 @@
     },
     "guide": {
       "chapter": "select"
+    },
+    "topic": {
+      "en": "Editing and measuring",
+      "da": "Redigering og måling",
+      "de": "Bearbeiten und Messen"
+    }
+  },
+  {
+    "title": {
+      "en": "Turn the view as in Fusion or SolidWorks",
+      "da": "Drej visningen som i Fusion eller SolidWorks",
+      "de": "Ansicht drehen wie in Fusion oder SolidWorks"
+    },
+    "body": {
+      "en": "In the settings under Controls, the mouse buttons can now work as in Fusion or SolidWorks: the middle button turns, shifts and zooms the view, with Shift and Ctrl. Used to Tinkercad or Onshape? layerling's own buttons already match those.",
+      "da": "I indstillingerne under Betjening kan musknapperne nu virke som i Fusion eller SolidWorks: Midterknappen drejer, flytter og zoomer visningen, med Shift og Ctrl. Vant til Tinkercad eller Onshape? layerlings egne knapper svarer allerede til dem.",
+      "de": "In den Einstellungen unter Bedienung können die Maustasten jetzt wie in Fusion oder SolidWorks arbeiten: Die mittlere Taste dreht, verschiebt und zoomt die Ansicht, mit Umschalt und Strg. Tinkercad oder Onshape gewohnt? Dazu passt die Standardbelegung schon."
+    },
+    "guide": {
+      "chapter": "view"
+    },
+    "topic": {
+      "en": "View and start page",
+      "da": "Visning og startside",
+      "de": "Ansicht und Startseite"
+    }
+  },
+  {
+    "title": {
+      "en": "No more black or empty design cards",
+      "da": "Ingen sorte eller tomme designkort mere",
+      "de": "Keine schwarzen oder leeren Karten mehr"
+    },
+    "body": {
+      "en": "A part lying far beside the plate no longer makes a design's picture on the start page look like an empty workplane, and a picture that came out black no longer replaces the good one.",
+      "da": "En del, der ligger langt ved siden af pladen, får ikke længere designets billede på startsiden til at se ud som en tom arbejdsplan, og et billede, der kom ud sort, erstatter ikke længere det gode.",
+      "de": "Ein Teil weit neben der Platte lässt das Bild eines Entwurfs auf der Startseite nicht mehr wie eine leere Arbeitsfläche aussehen, und ein schwarz geratenes Bild ersetzt das gute nicht mehr."
+    },
+    "topic": {
+      "en": "View and start page",
+      "da": "Visning og startside",
+      "de": "Ansicht und Startseite"
+    }
+  },
+  {
+    "title": {
+      "en": "Large files: less memory, shorter waits",
+      "da": "Store filer: mindre hukommelse, kortere ventetid",
+      "de": "Große Dateien: weniger Speicher, weniger Warten"
+    },
+    "body": {
+      "en": "Single steps with large models got faster, not layerling as a whole:\n– an OBJ file with a million triangles opens about twice as fast and needs a third less memory\n– a 3MF file with 200,000 triangles is read in half a second instead of more than 9\n– the measuring tape needs a quarter of the memory to find the edges of a large mesh\n– switching designs no longer keeps the previous one in memory",
+      "da": "Enkelte trin med store modeller er blevet hurtigere, ikke layerling som helhed:\n– en OBJ-fil med en million trekanter åbner cirka dobbelt så hurtigt og bruger en tredjedel mindre hukommelse\n– en 3MF-fil med 200.000 trekanter læses på et halvt sekund i stedet for over 9\n– målebåndet bruger en fjerdedel af hukommelsen til at finde kanterne på et stort net\n– ved skift mellem design bliver det forrige ikke længere i hukommelsen",
+      "de": "Einzelne Schritte mit großen Modellen sind schneller geworden, nicht layerling insgesamt:\n– eine OBJ-Datei mit einer Million Dreiecken öffnet etwa doppelt so schnell und braucht ein Drittel weniger Speicher\n– eine 3MF-Datei mit 200.000 Dreiecken wird in einer halben Sekunde statt in über 9 gelesen\n– das Maßband braucht ein Viertel des Speichers, um die Kanten eines großen Netzes zu finden\n– beim Wechsel des Entwurfs bleibt der vorige nicht mehr im Speicher"
+    },
+    "topic": {
+      "en": "Under the hood",
+      "da": "Under motorhjelmen",
+      "de": "Unter der Haube"
     }
   }
 ]
