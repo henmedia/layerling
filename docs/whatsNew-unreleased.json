@@ -71,7 +71,7 @@
       "de": "Auf einer ebenen Fläche nimmt ein Lochmuster im Raster oder versetzt jetzt Löcher je Reihe und die Zahl der Reihen. Versetzt ergeben 10 und 5 genau 48, etwa für eine Kiste mit AA-Zellen."
     },
     "guide": {
-      "section": "hole-pattern-on-a-face"
+      "section": "holePattern"
     }
   }
 ]
