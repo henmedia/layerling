@@ -73,15 +73,19 @@ type OrbitDolly = {
  */
 export function installDragZoom(controls: OrbitControls) {
   const orbit = controls as unknown as OrbitDolly;
+  const pressed = new THREE.Vector2();
   orbit._handleMouseDownDolly = (event) => {
-    orbit._updateZoomParameters(event.clientX, event.clientY);
+    pressed.set(event.clientX, event.clientY);
     orbit._dollyStart.set(event.clientX, event.clientY);
   };
   orbit._handleMouseMoveDolly = (event) => {
     const down = event.clientY - orbit._dollyStart.y;
+    if (down === 0) return;
+    // Each update() forgets the place to zoom to (Antigravity), so every step names it again.
+    orbit._updateZoomParameters(pressed.x, pressed.y);
     const scale = Math.pow(0.95, orbit.zoomSpeed * (Math.abs(down) / DRAG_ZOOM_NOTCH_PX));
     if (down > 0) orbit._dollyOut(scale);
-    else if (down < 0) orbit._dollyIn(scale);
+    else orbit._dollyIn(scale);
     orbit._dollyStart.set(event.clientX, event.clientY);
     controls.update();
   };
