@@ -13,6 +13,13 @@ import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { normalizeTrapezohedronSides, trapezohedronSizeForSides } from "@/lib/trapezohedronShape";
 import { snapFitCatchBox, snapFitPlan } from "@/lib/snapFit";
 import { normalizeRibStyle, ribBoxWidth } from "@/lib/rib";
+import { normalizePortClearance, normalizePortCorner } from "@/lib/portGeometry";
+import { MAX_SCREW_BOSS_GUSSETS, normalizeScrewBossFastener, screwBossFootprint, screwBossPlan, screwBossSize } from "@/lib/screwBoss";
+import { DEFAULT_SPRING_TURNS, DEFAULT_SPRING_WIRE } from "@/lib/springGeometry";
+import { DEFAULT_FLAT_SPRING_TURNS, DEFAULT_FLAT_SPRING_WIRE, FLAT_SPRING_DIMENSIONS, normalizeFlatSpringEnds, normalizeSpringForm } from "@/lib/flatSpringGeometry";
+import { DEFAULT_SPIRAL_SPRING_INNER, DEFAULT_SPIRAL_SPRING_TURNS, DEFAULT_SPIRAL_SPRING_WIRE, spiralSpringDimensions } from "@/lib/spiralSpringGeometry";
+import { finishingWasherLimits, finishingWasherMeasures, finishingWasherSeatDepthFor } from "@/lib/finishingWasherGeometry";
+import { normalizeScrewHoleAngle } from "@/lib/screwHoleGeometry";
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 
 /**
@@ -556,4 +563,182 @@ export function mcpScrewHoleSlotPatch(target: WorkplaneShape, params: Record<str
     out.size = resizedShapeSize(nextWidth, roundHead);
   }
   return out;
+}
+
+/**
+ * update_object's portClearance on a port opening: grows width, height, cornerFillet and adjusts elevation
+ * when upright so the opening stays centred on the socket, matching ShapeInspector.tsx.
+ */
+export function mcpPortClearancePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "port" || typeof params.portClearance !== "number" || !Number.isFinite(params.portClearance)) return {};
+  const oldClearance = normalizePortClearance(target.portClearance);
+  const next = normalizePortClearance(params.portClearance);
+  const change = next - oldClearance;
+  const out: Partial<WorkplaneShape> = { portClearance: next > 0 ? next : undefined };
+  if (Math.abs(change) <= 1e-9) return out;
+  const width = shapeWidth(target);
+  const depth = shapeDepth(target);
+  const profile = patch.portProfile ?? target.portProfile;
+  const corner = normalizePortCorner(target.cornerFillet, width, target.height, profile);
+  const widthGiven = params.width !== undefined || params.size !== undefined;
+  const heightGiven = params.height !== undefined || params.size !== undefined;
+  const nextWidth = widthGiven ? (patch.width ?? width) : Math.max(0.01, width + 2 * change);
+  const nextHeight = heightGiven ? (patch.height ?? target.height) : Math.max(0.01, target.height + 2 * change);
+  if (!widthGiven) {
+    out.width = nextWidth;
+    out.size = resizedShapeSize(nextWidth, depth);
+  }
+  if (!heightGiven) out.height = nextHeight;
+  if (params.cornerFillet === undefined) out.cornerFillet = normalizePortCorner(corner + change, nextWidth, nextHeight, profile);
+  const upright = Math.abs(target.rotationX ?? 0) < 1e-6 && Math.abs(target.rotationZ ?? 0) < 1e-6;
+  if (upright && params.elevation === undefined && !heightGiven) {
+    out.elevation = (target.elevation ?? 0) - (nextHeight - target.height) / 2;
+  }
+  return out;
+}
+
+/**
+ * update_object's screwBossFastener, screwBossSize, screwBossDiameter or screwBossGussets on a screw boss:
+ * keeps the boss footprint and height in sync with its post diameter and gussets, matching ShapeInspector.tsx.
+ */
+export function mcpScrewBossPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "screwBoss") return {};
+  const width = shapeWidth(target);
+  const depth = shapeDepth(target);
+  const plan = screwBossPlan({ ...target, width, depth });
+  const outer = plan.radius * 2;
+  const sizeGiven = params.width !== undefined || params.depth !== undefined || params.size !== undefined;
+  const out: Partial<WorkplaneShape> = {};
+  let nextOuter = outer;
+  let nextGussets = plan.gussets;
+  let nextFootprint = width;
+
+  const fastenerChanged = patch.screwBossFastener !== undefined && normalizeScrewBossFastener(patch.screwBossFastener) !== plan.fastener;
+  const sizeChanged = patch.screwBossSize !== undefined && patch.screwBossSize !== plan.size.id;
+  if (fastenerChanged || sizeChanged) {
+    const fastener = normalizeScrewBossFastener(patch.screwBossFastener ?? plan.fastener);
+    if (fastener !== "custom") {
+      const id = sizeChanged ? String(patch.screwBossSize) : (fastener === "selfTapping" ? "K30" : "M3");
+      const chosen = screwBossSize(fastener, id);
+      const reach = plan.gussets > 0 ? Math.max(0.5, width / 2 - outer / 2) : 0;
+      nextOuter = params.screwBossDiameter !== undefined && typeof patch.screwBossDiameter === "number" ? patch.screwBossDiameter : chosen.outer;
+      nextFootprint = screwBossFootprint(nextOuter, plan.gussets, nextOuter / 2 + reach);
+      out.screwBossFastener = fastener;
+      out.screwBossSize = chosen.id;
+      if (params.screwBossHole === undefined) out.screwBossHole = undefined;
+      if (params.screwBossHoleDepth === undefined) out.screwBossHoleDepth = undefined;
+      if (params.screwBossDiameter === undefined) out.screwBossDiameter = chosen.outer;
+      if (!sizeGiven) {
+        out.width = nextFootprint;
+        out.depth = nextFootprint;
+        out.size = nextFootprint;
+      }
+      if (params.height === undefined && params.size === undefined) {
+        out.height = Math.max(target.height, Math.round((chosen.length + 2.5) * 10) / 10);
+      }
+    }
+  } else if (typeof patch.screwBossDiameter === "number" && Math.abs(patch.screwBossDiameter - outer) > 1e-9) {
+    nextOuter = patch.screwBossDiameter;
+    const reach = plan.gussets > 0 ? Math.max(0.5, width / 2 - outer / 2) : 0;
+    nextFootprint = screwBossFootprint(nextOuter, plan.gussets, nextOuter / 2 + reach);
+    if (!sizeGiven) {
+      out.width = nextFootprint;
+      out.depth = nextFootprint;
+      out.size = nextFootprint;
+    }
+  }
+
+  if (typeof patch.screwBossGussets === "number") {
+    const count = Math.max(0, Math.min(MAX_SCREW_BOSS_GUSSETS, Math.round(patch.screwBossGussets)));
+    if (count !== plan.gussets) {
+      nextGussets = count;
+      const footprint = count > 0 ? Math.max(nextFootprint, nextOuter + 6) : nextOuter;
+      out.screwBossGussets = count;
+      if (!sizeGiven) {
+        out.width = footprint;
+        out.depth = footprint;
+        out.size = footprint;
+      }
+    }
+  }
+  void nextGussets;
+  return out;
+}
+
+/**
+ * update_object's springForm switch between coil, flat and spiral springs: applies the natural box and
+ * default wire/turns of the chosen form, matching ShapeInspector.tsx, unless explicitly given.
+ */
+export function mcpSpringFormPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "spring") return {};
+  if (params.springForm === undefined && params.springPattern === undefined) return {};
+  const oldForm = target.springForm === "flat" && target.springPattern === "spiral" ? "spiral" : normalizeSpringForm(target.springForm);
+  const rawNextForm = params.springForm === "spiral"
+    ? "spiral"
+    : ((patch.springForm ?? target.springForm) === "flat" && (patch.springPattern ?? target.springPattern) === "spiral")
+      ? "spiral"
+      : normalizeSpringForm(patch.springForm ?? target.springForm);
+  if (rawNextForm === oldForm) return {};
+  const sizeGiven = params.width !== undefined || params.depth !== undefined || params.size !== undefined;
+  const heightGiven = params.height !== undefined || params.size !== undefined;
+  if (rawNextForm === "spiral") {
+    const next = {
+      springEnds: normalizeFlatSpringEnds(patch.springEnds ?? target.springEnds),
+      springWire: typeof patch.springWire === "number" ? patch.springWire : DEFAULT_SPIRAL_SPRING_WIRE,
+      springTurns: typeof patch.springTurns === "number" ? patch.springTurns : DEFAULT_SPIRAL_SPRING_TURNS,
+      springInner: typeof patch.springInner === "number" ? patch.springInner : DEFAULT_SPIRAL_SPRING_INNER,
+    };
+    const box = spiralSpringDimensions(next);
+    return {
+      springForm: "flat",
+      springPattern: "spiral",
+      ...next,
+      ...(!sizeGiven ? { width: box.width, depth: box.depth, size: resizedShapeSize(box.width, box.depth) } : {}),
+      ...(!heightGiven ? { height: box.height } : {}),
+    };
+  }
+  if (rawNextForm === "flat") {
+    const { width, depth, height } = FLAT_SPRING_DIMENSIONS;
+    return {
+      springForm: "flat",
+      springPattern: undefined,
+      ...(params.springWire === undefined ? { springWire: DEFAULT_FLAT_SPRING_WIRE } : {}),
+      ...(params.springTurns === undefined ? { springTurns: DEFAULT_FLAT_SPRING_TURNS } : {}),
+      ...(!sizeGiven ? { width, depth, size: resizedShapeSize(width, depth) } : {}),
+      ...(!heightGiven ? { height } : {}),
+    };
+  }
+  // Back to coil spring defaults (20 x 20 x 30, matching shapeCatalog spring asset).
+  return {
+    springForm: undefined,
+    springPattern: undefined,
+    ...(params.springWire === undefined ? { springWire: DEFAULT_SPRING_WIRE } : {}),
+    ...(params.springTurns === undefined ? { springTurns: DEFAULT_SPRING_TURNS } : {}),
+    ...(!sizeGiven ? { width: 20, depth: 20, size: 20 } : {}),
+    ...(!heightGiven ? { height: 30 } : {}),
+  };
+}
+
+/**
+ * update_object's screwHoleShaft or screwHoleAngle on a finishing washer: keeps the seat's head diameter
+ * by updating screwHoleHeadDepth when screwHoleHeadDepth is not explicitly given, matching ShapeInspector.tsx.
+ */
+export function mcpFinishingWasherPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "finishingWasher" || params.screwHoleHeadDepth !== undefined) return {};
+  if (params.screwHoleShaft === undefined && params.screwHoleAngle === undefined) return {};
+  const width = patch.width ?? shapeWidth(target);
+  const height = patch.height ?? target.height;
+  const oldMeasures = finishingWasherMeasures({ width: shapeWidth(target), height: target.height, screwHoleShaft: target.screwHoleShaft, screwHoleHeadDepth: target.screwHoleHeadDepth, screwHoleAngle: target.screwHoleAngle });
+  const oldLimits = finishingWasherLimits({ width, height, screwHoleShaft: target.screwHoleShaft, screwHoleAngle: target.screwHoleAngle });
+  const nextShaft = patch.screwHoleShaft !== undefined
+    ? Math.min(oldLimits.shaft.max, Math.max(oldLimits.shaft.min, patch.screwHoleShaft))
+    : oldMeasures.shaft * 2;
+  const nextAngle = normalizeScrewHoleAngle(patch.screwHoleAngle ?? target.screwHoleAngle);
+  const nextLimits = finishingWasherLimits({ width, height, screwHoleShaft: nextShaft, screwHoleAngle: nextAngle });
+  const nextHead = Math.min(nextLimits.head.max, Math.max(nextLimits.head.min, oldMeasures.seat * 2));
+  return {
+    ...(patch.screwHoleShaft !== undefined ? { screwHoleShaft: nextShaft } : {}),
+    ...(patch.screwHoleAngle !== undefined ? { screwHoleAngle: nextAngle } : {}),
+    screwHoleHeadDepth: finishingWasherSeatDepthFor(nextHead, nextShaft, nextAngle),
+  };
 }
