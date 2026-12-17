@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_HOLE_PATTERN, holePatternCenters, holePatternCutsAtEdge, normalizeHolePattern, type FaceOutline, type HolePatternSettings } from "@/lib/holePattern";
+import { DEFAULT_HOLE_PATTERN, holeCrossSection, holePatternCenters, holePatternCutsAtEdge, normalizeHolePattern, type FaceOutline, type HolePatternSettings } from "@/lib/holePattern";
 
 const rect = (width: number, depth: number): FaceOutline => ({
   loops: [[{ u: -width / 2, v: -depth / 2 }, { u: width / 2, v: -depth / 2 }, { u: width / 2, v: depth / 2 }, { u: -width / 2, v: depth / 2 }]],
@@ -55,5 +55,41 @@ describe("hole pattern by number (Discussion #2803)", () => {
     expect(normalizeHolePattern({ ...DEFAULT_HOLE_PATTERN })).not.toHaveProperty("perRow");
     expect(normalizeHolePattern({ ...DEFAULT_HOLE_PATTERN, perRow: 0, rowCount: 0 })).not.toHaveProperty("rowCount");
     expect(normalizeHolePattern({ ...DEFAULT_HOLE_PATTERN, perRow: 10, rowCount: 5 })).toMatchObject({ perRow: 10, rowCount: 5 });
+  });
+
+  it("keeps the wall when the rows are turned, for slots and for sloping holes (review)", () => {
+    const cases: Partial<HolePatternSettings>[] = [
+      { form: "slot", size: 12, height: 4, spacing: 22, rowSpacing: 3.19, perRow: 5, rowCount: 3 },
+      { form: "rectangle", size: 4, height: 20, spacing: 10, rowSpacing: 10.2, perRow: 4, rowCount: 3 },
+      { size: 10, spacing: 16, holeTilt: 60, perRow: 4, rowCount: 3 },
+    ];
+    for (const extra of cases) {
+      const asked = settings(extra);
+      const { centers } = holePatternCenters(rect(120, 240), asked);
+      expect(centers.length).toBeGreaterThan(1);
+      const section = holeCrossSection(asked);
+      const squash = Math.cos(((asked.holeTilt ?? 0) * Math.PI) / 180);
+      const width = Math.max(...section.map((p) => p.u)) - Math.min(...section.map((p) => p.u));
+      const height = Math.max(...section.map((p) => p.v)) - Math.min(...section.map((p) => p.v));
+      for (const a of centers) {
+        for (const b of centers) {
+          if (a === b) continue;
+          // Far enough apart one way or the other, square to the holes (their round ends only add to it).
+          const free = Math.max(Math.abs(a.u - b.u) - width, Math.abs(a.v - b.v) * squash - height);
+          if (extra.form) expect(free).toBeGreaterThan(0.39);
+          else expect(Math.hypot(a.u - b.u, (a.v - b.v) * squash) - width).toBeGreaterThan(0.39);
+        }
+      }
+    }
+  });
+
+  it("does not let the slope's way through the wall widen the turned steps (review)", () => {
+    const asked = settings({ arrangement: "grid", size: 6, spacing: 10, holeTilt: 45, perRow: 6, rowCount: 3 });
+    expect(holePatternCenters(rect(80, 120), asked, 20).countShort).toBeUndefined();
+  });
+
+  it("zigzags a single staggered hole per row about the middle (review)", () => {
+    const { centers } = holePatternCenters(rect(180, 90), settings({ size: 10, spacing: 20, perRow: 1, rowCount: 2 }));
+    expect(centers.reduce((sum, c) => sum + c.u, 0)).toBeCloseTo(0);
   });
 });

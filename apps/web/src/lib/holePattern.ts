@@ -962,6 +962,51 @@ export function normalizeHoleCount(value: unknown) {
 }
 
 /**
+ * The steps of a counted pattern whose rows run up a face (along `v`): the holes themselves stay as they are, so the
+ * steps are tried against them and grown until a wall is left. A rectangle or slot swaps its two spacings; a slope
+ * through the wall shortens what lies along `v` (see holePatternMinSpacing). A pattern the person set to overlap is
+ * left that way.
+ */
+function turnedCountPitches(settings: HolePatternSettings) {
+  const swaps = holePatternHasRowSpacing(settings.form);
+  const staggered = settings.arrangement === "staggered";
+  const spacing = Math.max(HOLE_PATTERN_MIN_SIZE, settings.spacing);
+  const rows = holePatternRowSpacing(settings);
+  const inRow = swaps ? rows : spacing;
+  const between = (along: number) => (swaps ? spacing : staggered ? along * STAGGER_ROW_RATIO : rows);
+  if (holePatternWall(settings) <= EPSILON) return { inRow, between: between(inRow) };
+  const polygon = holeCrossSection(settings);
+  const squash = tiltSquash(settings);
+  const us = polygon.map((point) => point.u);
+  const vs = polygon.map((point) => point.v);
+  const wide = Math.max(...us) - Math.min(...us) + HOLE_PATTERN_MIN_WALL;
+  const high = (Math.max(...vs) - Math.min(...vs) + HOLE_PATTERN_MIN_WALL) / squash;
+  const clear = (along: number, across: number) => {
+    const rowReach = Math.ceil(wide / across);
+    const reach = Math.ceil(high / along) + 1;
+    for (let row = 0; row <= rowReach; row += 1) {
+      const shift = staggered && row % 2 === 1 ? along / 2 : 0;
+      for (let i = -reach; i <= reach; i += 1) {
+        if (row === 0 && i <= 0) continue;
+        if (footprintGap(polygon, row * across, (i * along + shift) * squash) < HOLE_PATTERN_MIN_WALL - 1e-6) return false;
+      }
+    }
+    return true;
+  };
+  // A grid's rows have to keep clear of each other by themselves; a staggered one grows with its holes in the row.
+  const across = (along: number) => (staggered ? between(along) : Math.max(between(along), wide));
+  if (clear(inRow, across(inRow))) return { inRow, between: across(inRow) };
+  let low = inRow;
+  let enough = Math.max(high, wide, inRow) * 4;
+  for (let step = 0; step < 40; step += 1) {
+    const middle = (low + enough) / 2;
+    if (clear(middle, across(middle))) enough = middle;
+    else low = middle;
+  }
+  return { inRow: enough, between: across(enough) };
+}
+
+/**
  * A grid or staggered lattice of a given number of holes per row, of rows, or both (Discussion #2803), about the middle
  * of the face. Only holes that fit are made; `short` says that fewer came out than were asked for.
  */
@@ -997,8 +1042,8 @@ function countedLattice(
           const second = staggered && Math.abs(line.index + parity) % 2 === 1;
           const before = centers.length;
           const wanted = perRow ? (second && perRow > 1 ? perRow - 1 : perRow) : 0;
-          // A single hole per row still zigzags when staggered.
-          const zigzag = second && perRow === 1 ? pitchU / 2 : 0;
+          // A single hole per row still zigzags when staggered, about the middle.
+          const zigzag = staggered && perRow === 1 && rowCount !== 1 ? (second ? pitchU : -pitchU) / 4 : 0;
           if (perRow) {
             for (let i = 0; i < wanted; i += 1) {
               const c = { u: centerU + zigzag + (i - (wanted - 1) / 2) * pitchU, v: line.v };
@@ -1337,16 +1382,7 @@ export function holePatternCenters(
   if (perRow > 0 || rowCount > 0) {
     // The rows run along the face's longer side. Turned that way, holes higher than wide still keep a wall between them.
     const turned = maxV - minV > maxU - minU + 1e-6;
-    let inRow = pitchU;
-    let between = pitchV;
-    if (turned && holePatternHasRowSpacing(settings.form)) {
-      inRow = pitchV;
-      between = pitchU;
-    } else if (turned) {
-      const reach = (side: "u" | "v") => Math.max(...footprint.map((point) => point[side])) - Math.min(...footprint.map((point) => point[side]));
-      inRow = Math.max(pitchU, reach("v") + HOLE_PATTERN_MIN_WALL);
-      between = staggered ? inRow * STAGGER_ROW_RATIO : Math.max(pitchV, reach("u") + HOLE_PATTERN_MIN_WALL);
-    }
+    const { inRow, between } = turned ? turnedCountPitches(settings) : { inRow: pitchU, between: pitchV };
     const flip = (point: Point2): Point2 => (turned ? { u: point.v, v: point.u } : point);
     const counted = countedLattice(turned ? { minU: minV, maxU: maxV, minV: minU, maxV: maxU } : { minU, maxU, minV, maxV }, inRow, between, staggered, perRow, rowCount, (c) => fits(flip(c)));
     if (!counted || counted.centers.length > (settings.allowMany ? HOLE_PATTERN_MANY_HOLES : HOLE_PATTERN_MAX_HOLES)) return { ...empty, tooMany: true };
