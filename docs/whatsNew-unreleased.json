@@ -135,5 +135,20 @@
     "guide": {
       "section": "gridfinity"
     }
+  },
+  {
+    "title": {
+      "en": "Lid labels: turn and size them",
+      "da": "Tekst på låg: drej og skalér",
+      "de": "Deckelbeschriftung: drehen und Größe wählen"
+    },
+    "body": {
+      "en": "The labels of a lid's compartments can read from any side, with a letter size and spacing of your own. Click bumps now also fit on thin dividers, about 1 mm and up.",
+      "da": "Teksterne til lågets rum kan læses fra enhver side, med din egen bogstavstørrelse og -afstand. Klikknopper passer nu også på tynde skillevægge fra cirka 1 mm.",
+      "de": "Die Beschriftungen der Deckelfächer lassen sich von jeder Seite lesbar drehen, mit eigener Buchstabengröße und -abstand. Rastnoppen passen jetzt auch an dünne Trennwände ab etwa 1 mm."
+    },
+    "guide": {
+      "section": "lid"
+    }
   }
 ]
