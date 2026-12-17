@@ -210,14 +210,15 @@ export function scaleShapesByPercent(
     const rebuilt = plain && shape.kind === "cagedLadder" ? cagedLadderScaledPatch(shape, factor)
       : plain && shape.kind === "pipeClamp" ? pipeClampScaledPatch(shape, factor, height)
         : null;
-    if (rebuilt) {
+    if (rebuilt || shape.kind === "pulley") {
       // Its sizes are not quite the box's times the factor where a setting reached its limit (or, on a clamp, the
-      // screws set the least height): the middle stays where the scale puts it, and the bottom is set as the scale
-      // says, so a turned one neither floats nor sinks under the plate.
-      const sized = { ...shape, ...patch, ...rebuilt, elevation: next.y - (rebuilt.height ?? height) / 2 };
+      // screws set the least height, or, on a pulley, teeth or belt width snap): the middle stays where the scale puts
+      // it, and the bottom is set as the scale says, so a turned one neither floats nor sinks under the plate.
+      const nextHeight = rebuilt?.height ?? patch.height ?? height;
+      const sized = { ...shape, ...patch, ...(rebuilt ?? {}), elevation: next.y - nextHeight / 2 };
       const bottom = worldBoxOfShapes([sized]).min.y;
       const wanted = from.y + (worldBoxOfShapes([shape]).min.y - from.y) * factor;
-      Object.assign(patch, rebuilt, { elevation: cleanNearZero(sized.elevation + wanted - bottom, 0.0005) });
+      Object.assign(patch, rebuilt ?? {}, { elevation: cleanNearZero(sized.elevation + wanted - bottom, 0.0005) });
     }
     patches.push({ id: shape.id, patch });
   }
