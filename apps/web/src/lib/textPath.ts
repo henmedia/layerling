@@ -42,6 +42,13 @@ export function normalizeTextPath(value: unknown): TextPath | undefined {
   return textPathLength(path) >= MIN_TEXT_PATH_LENGTH ? path : undefined;
 }
 
+/** How far a curve can be scaled, from `least` to `most`, and still be one a text can run along and a file can hold. */
+export function textPathScaleRange(path: TextPath): { least: number; most: number } {
+  const reach = Math.max(...path.points.flatMap((point) => [point, point.in, point.out].flatMap((at) => (at ? [Math.abs(at.x), Math.abs(at.z)] : []))));
+  // A hair inside both limits, so rounding does not carry it over.
+  return { least: (MIN_TEXT_PATH_LENGTH * 1.01) / Math.max(1e-9, textPathLength(path)), most: (MAX_TEXT_PATH_COORDINATE * 0.99) / Math.max(1e-9, reach) };
+}
+
 /** The same curve, every point and handle times `factor`. */
 export function scaledTextPath(path: TextPath, factor: number): TextPath {
   const scaled = (point: Vec) => ({ x: point.x * factor, z: point.z * factor });
@@ -166,7 +173,7 @@ export function textPathRun(path: TextPath, turned: boolean): TextPathRun {
   for (let index = 1; index < line.length; index += 1) along.push(along[index - 1] + Math.hypot(line[index].x - line[index - 1].x, line[index].z - line[index - 1].z));
   const length = along[along.length - 1];
   const at = (distance: number): Vec => {
-    const s = path.closed ? ((distance % length) + length) % length : distance;
+    const s = path.closed && length > 0 ? ((distance % length) + length) % length : distance;
     let low = 1;
     let high = along.length - 1;
     while (low < high) {

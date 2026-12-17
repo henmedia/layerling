@@ -4327,6 +4327,8 @@ export function LayerlingEditor({
   const [sketchMeasureStart, setSketchMeasureStart] = useState<SketchPoint | null>(null);
   const [sketchMeasurement, setSketchMeasurement] = useState<SketchMeasurement>(null);
   const [editingSketchShapeId, setEditingSketchShapeId] = useState<string | null>(null);
+  /** The open sketch was opened as the curve of a text (Discussion #1853); it stays one also when the text goes meanwhile. */
+  const [sketchOfText, setSketchOfText] = useState(false);
   const [sketchCornerDialog, setSketchCornerDialog] = useState<"fillet" | "chamfer" | null>(null);
   // The sides of the polygon and star and the inner size of the star, set in the sketch shapes menu (#280).
   const [sketchShapeOptions, setSketchShapeOptions] = useState<SketchShapeOptions>({
@@ -5581,7 +5583,7 @@ export function LayerlingEditor({
     [editedRevolveShape, revolvePlateShift, revolveSketchFront],
   );
   /** The open sketch is the curve of a text (Discussion #1853), not the outline of a body. */
-  const editingTextPath = useMemo(() => sketchActive && editingSketchShapeId !== null && Boolean(shapes.find((shape) => shape.id === editingSketchShapeId)?.textPath), [editingSketchShapeId, shapes, sketchActive]);
+  const editingTextPath = sketchActive && sketchOfText;
   // The sketch of a mirrored body opens as it was drawn; the bodies around it are shown mirrored to match (#896).
   const sketchMirrorAbout = useMemo((): SketchMirrorAbout | null => {
     const edited = sketchActive && !revolveSketchFront && editingSketchShapeId ? shapes.find((shape) => shape.id === editingSketchShapeId) : undefined;
@@ -6973,7 +6975,8 @@ export function LayerlingEditor({
     setEditingSketchShapeId(editingId);
     // A face tool body shows the face's outline; the body is built set in from it, which the sketch does not draw.
     // Finishing builds the body anew, without what the edge tools did to it: said before the work is put in (#1804).
-    if (body?.textPath) setNotice(t("status.editingTextPath"), true);
+    setSketchOfText(body?.kind === "text");
+    if (body?.kind === "text") setNotice(t("status.editingTextPath"), true);
     else if (body && sketchRebuildDropsTreatments(body)) {
       const treatments = t(edgeTreatmentsToRelay(body) ? "status.editingProfileEdgesKept" : "status.editingProfileEdgesLost");
       setNotice(extraNotice ? `${treatments} ${extraNotice}` : treatments, true);
@@ -8166,8 +8169,26 @@ export function LayerlingEditor({
     const { notes: sketchNotes, ...drawnProfile } = turn ? turnedSketchProfile(sketchProfile, turn, "toBody") : sketchProfile;
     const editedBody = editingSketchShapeId ? shapesRef.current.find((shape) => shape.id === editingSketchShapeId) ?? null : null;
     // A text's own curve (Discussion #1853): the text takes the one line that is drawn, and stays the text it is.
-    if (editedBody?.kind === "text" && editedBody.textPath) {
-      const drawn = textPathFromSketch(drawnProfile, Boolean(editedBody.textPath.upright));
+    if (sketchOfText) {
+      const closeSketch = () => {
+        setSketchOpenEnds(null);
+        setSketchActive(false);
+        setNoteMode(false);
+        setSketchStrokePanelOpen(false);
+        setSketchRevolvePreview(null);
+        setEditingSketchShapeId(null);
+        sketchEditAnchorRef.current = null;
+        sketchEditTurnRef.current = null;
+        sketchOperationSwitchRef.current = null;
+        setToolbarMode("geometry");
+      };
+      // The text is gone, deleted over MCP for one: its curve makes no body of its own.
+      if (editedBody?.kind !== "text") {
+        closeSketch();
+        setNotice(t("status.sketchCancelled"));
+        return;
+      }
+      const drawn = textPathFromSketch(drawnProfile, Boolean(editedBody.textPath?.upright));
       if ("problem" in drawn) {
         setNotice(t(drawn.problem === "many" ? "status.textPathMany" : "status.textPathNone"), true);
         return;
@@ -8184,16 +8205,7 @@ export function LayerlingEditor({
       // Refused (History view): the sketch stays open with what was drawn.
       if (commitRefusalRef.current !== null) return;
       commitRefusalRef.current = earlierRefusal;
-      setSketchOpenEnds(null);
-      setSketchActive(false);
-      setNoteMode(false);
-      setSketchStrokePanelOpen(false);
-      setSketchRevolvePreview(null);
-      setEditingSketchShapeId(null);
-      sketchEditAnchorRef.current = null;
-      sketchEditTurnRef.current = null;
-      sketchOperationSwitchRef.current = null;
-      setToolbarMode("geometry");
+      closeSketch();
       return;
     }
     // A body baked by an edge treatment is built again where its sketch lay, turned as it was (#1006).
@@ -8372,7 +8384,7 @@ export function LayerlingEditor({
     sketchEditTurnRef.current = null;
     sketchOperationSwitchRef.current = null;
     setToolbarMode("geometry");
-  }, [activeSketchWorkplane, commitShapes, editingSketchShapeId, ontoActivePlate, shapes, sketchOperation, sketchProfile, sketchRevolveSettings]);
+  }, [activeSketchWorkplane, commitShapes, editingSketchShapeId, ontoActivePlate, shapes, sketchOfText, sketchOperation, sketchProfile, sketchRevolveSettings]);
 
   useEffect(() => {
     if (!projectId) {

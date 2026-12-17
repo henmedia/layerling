@@ -3291,6 +3291,8 @@ async function restoreShapeFromNode(
   const definition = withSettingPicturesRestored({ ...node.definition } as Record<string, unknown>, assetById, files, node.objectId);
   // A name tag's logo comes back as the normal form, so a file with a short ring or a wild size cannot reach the layout (Discussion #2604).
   if (definition.textLogo !== undefined) definition.textLogo = normalizeTextLogo(definition.textLogo);
+  // A text's own curve too: points written as [x, z] are read as such, but the layout only knows { x, z } (Discussion #1853).
+  if (definition.textPath !== undefined) definition.textPath = normalizeTextPath(definition.textPath);
   const serializedPlate = definition.imagePlate as (Record<string, unknown> & { assetId?: string }) | undefined;
   if (serializedPlate?.assetId) {
     const record = assetById.get(serializedPlate.assetId);

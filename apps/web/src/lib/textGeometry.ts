@@ -9,7 +9,7 @@ import { isCustomFontId } from "@/lib/customFonts";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { kernBetween, kernedFont } from "@/lib/textKerning";
 import { textLogoBridge, textLogoOf, textLogoShapes, textLogoSplit } from "@/lib/textLogo";
-import { scaledTextPath, textPathRun, waveTextPath, type TextPathRun } from "@/lib/textPath";
+import { scaledTextPath, textPathScaleRange, textPathRun, waveTextPath, type TextPathRun } from "@/lib/textPath";
 import type { FreeKeyring, TextKeyring, TextKeyringSide, TextPath, WorkplaneShape } from "@/types/layerling";
 
 /** Font size the straight text is laid out at before it is fitted into its box. */
@@ -249,8 +249,11 @@ export function curvedRadius(shape: WorkplaneShape) {
   return clamp(shape.textRadius ?? 30, MIN_TEXT_RADIUS, MAX_TEXT_RADIUS);
 }
 
+/** The smallest letters on a circle or a curve, in mm. */
+const MIN_CURVED_TEXT_SIZE = 0.5;
+
 function curvedSize(shape: WorkplaneShape) {
-  return Math.max(0.5, shape.textSize ?? DEFAULT_TEXT_SIZE);
+  return Math.max(MIN_CURVED_TEXT_SIZE, shape.textSize ?? DEFAULT_TEXT_SIZE);
 }
 
 /**
@@ -1070,11 +1073,15 @@ function curvedTextBoxPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape
     ].filter((factor): factor is number => factor !== null && Number.isFinite(factor) && factor > 0);
     // One handle pulled: follow it. Both: the smaller step, so the text still fits.
     const factor = factors.length ? Math.min(...factors) : 1;
-    const textSize = Number((curvedSize(shape) * factor).toFixed(2));
     if (shape.textPath) {
+      // Letters and curve shrink and grow by the same factor, so both stop where one of them ends: the smallest letter, the shortest and the widest curve.
+      const { least, most } = textPathScaleRange(shape.textPath);
+      const kept = Math.min(most, Math.max(least, MIN_CURVED_TEXT_SIZE / curvedSize(shape), factor));
+      const textSize = Math.max(MIN_CURVED_TEXT_SIZE, Number((curvedSize(shape) * kept).toFixed(2)));
       const textPath = scaledTextPath(shape.textPath, textSize / curvedSize(shape));
       return { ...patch, textSize, textPath, ...boxOf(curvedTextFootprint({ ...next, textSize, textPath })) };
     }
+    const textSize = Number((curvedSize(shape) * factor).toFixed(2));
     const textRadius = Number(clamp(curvedRadius(shape) * factor, MIN_TEXT_RADIUS, MAX_TEXT_RADIUS).toFixed(2));
     return { ...patch, textSize, textRadius, ...boxOf(curvedTextFootprint({ ...next, textSize, textRadius })) };
   }

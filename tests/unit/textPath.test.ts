@@ -202,6 +202,13 @@ describe("text on its own curve (Discussion #1853)", () => {
     const back = restored.shapes.find((entry) => entry.kind === "text")!;
     expect(back.textPath).toEqual(shape.textPath);
     expect(back.width).toBeCloseTo(shape.width, 3);
+    // A file written elsewhere may hold its points as [x, z]: they come back as the points the layout reads.
+    const short = { ...shape, textPath: { points: [[0, 0], [40, 0]] } as unknown as TextPath };
+    const foreign = await importLylProject(await exportLylProject({
+      projectId: "p", projectName: "Curve", createdAt: 1, modifiedAt: 2, shapes: [short], history: [editorHistoryEntry([short], [])], historyIndex: 0,
+      assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+    }));
+    expect(foreign.shapes.find((entry) => entry.kind === "text")!.textPath).toEqual({ points: [{ x: 0, z: 0 }, { x: 40, z: 0 }] });
   });
 
   it("joins letters that overlap in a tight bend, and draws an outline on the curve", async () => {
@@ -226,5 +233,17 @@ describe("text on its own curve (Discussion #1853)", () => {
     plain.computeBoundingBox();
     expect(Math.abs(outline.boundingBox!.max.x - plain.boundingBox!.max.x)).toBeLessThan(1);
     expect(Math.abs(outline.boundingBox!.min.z - plain.boundingBox!.min.z)).toBeLessThan(1);
+  });
+
+  it("stays a curve a file can hold, however small or large the box is pulled", () => {
+    const closed = onPath({ points: [{ x: -6, z: 4 }, { x: 0, z: -6 }, { x: 6, z: 4 }], closed: true });
+    for (const factor of [0.0001, 0.01, 1e8]) {
+      const scaled = { ...closed, ...curvedTextPatch(closed, { width: closed.width! * factor, depth: closed.depth! * factor }) };
+      expect(normalizeTextPath(scaled.textPath)).toEqual(scaled.textPath);
+      expect(scaled.textSize).toBeGreaterThanOrEqual(0.5);
+      expect(places(scaled).flat().every(Number.isFinite)).toBe(true);
+    }
+    const at = textPathRun({ points: [{ x: 0, z: 0 }, { x: 0, z: 0 }], closed: true }, false).at(0);
+    expect(at).toEqual({ x: 0, z: 0 });
   });
 });
