@@ -602,17 +602,39 @@ export function tessellateCappingFlatGaps(cad: OcctKernel, shape: ShapeHandle, o
   return emptyCurvedFace(cad, shape, options) ? mesh : closeFlatMeshGaps(mesh);
 }
 
-/** Whether a curved face of the shape, larger than a sliver, has no triangles in the kernel's mesh of it. */
+/** The summed area of the triangles. */
+function areaOf(positions: ArrayLike<number>, triangles: ArrayLike<number>) {
+  let sum = 0;
+  for (let corner = 0; corner + 2 < triangles.length; corner += 3) {
+    sum += Math.hypot(...areaVector([triangles[corner], triangles[corner + 1], triangles[corner + 2]], (vertex) => pointAt(positions, vertex)));
+  }
+  return sum;
+}
+
+/**
+ * Whether a curved face of the shape, larger than a sliver, has no triangles in the kernel's mesh of it, or only a few:
+ * less than half its area. A merged cone came out with 11 of its 146 triangles, and capping the rims round that gap
+ * closed the countersunk hole (Discussion #2794). Chords lie inside their arc, so a whole mesh is never that small.
+ */
 function emptyCurvedFace(cad: OcctKernel, shape: ShapeHandle, options: { linearDeflection: number; angularDeflection: number }) {
   // Meshed already by the strips with these settings: the kernel gives back the triangulation it keeps.
   const mesh = cad.meshShape(shape, options);
   const indexed = mesh.faceGroupsIndexed;
   if (!indexed) return false;
-  const meshed = new Set<number>();
-  for (let g = 0; g < indexed.length; g += 1) if ((mesh.faceGroups?.[g * 3 + 1] ?? 0) > 0) meshed.add(indexed[g]);
+  const meshedArea = new Map<number, number>();
+  for (let g = 0; g < indexed.length; g += 1) {
+    const start = mesh.faceGroups?.[g * 3] ?? 0;
+    const count = mesh.faceGroups?.[g * 3 + 1] ?? 0;
+    const area = areaOf(mesh.positions, mesh.indices.subarray(start, start + count));
+    meshedArea.set(indexed[g], (meshedArea.get(indexed[g]) ?? 0) + area);
+  }
   const faces = cad.getSubShapes(shape, "face");
   try {
-    return faces.some((face, i) => !meshed.has(i) && cad.surfaceType(face) !== "plane" && cad.getSurfaceArea(face) > 0.05);
+    return faces.some((face, i) => {
+      if (cad.surfaceType(face) === "plane") return false;
+      const area = cad.getSurfaceArea(face);
+      return area > 0.05 && (meshedArea.get(i) ?? 0) < area / 2;
+    });
   } finally {
     releaseAll(cad, faces);
   }

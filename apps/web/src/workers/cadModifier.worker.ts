@@ -36,7 +36,7 @@ import { importedStepBody } from "@/lib/cadImportedStep";
 import { threadPartSolid } from "@/lib/threadSolid";
 import { springPartSolid } from "@/lib/springSolid";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
-import { checkedHoleCut, fuzzyFuse, tidiedIfValid } from "@/lib/cadFuzzyCut";
+import { checkedHoleCut, fuzzyFuse, tidiedIfValid, withoutOpenedMesh } from "@/lib/cadFuzzyCut";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
 import { ENCLOSURE_PART_NAMES, enclosurePartSolid } from "@/lib/enclosureSolid";
@@ -900,39 +900,9 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
   return result;
 }
 
-/**
- * Merging the faces of one surface (simplify, unifySameDomain) can leave a body the kernel meshes with gaps: the halves of
- * each countersink's cone of a grouped plate joined into one cone came out with a handful of triangles, so the mesh stood
- * open along the circles it meets the plane in, and no fillet of the body got past the editor's check for gaps (Issue
- * #2646: 139 open edges, every size refused). The body before the merge is taken when the merge is what opened its mesh.
- */
-function withoutOpenedMesh(cad: OcctKernel, merged: ShapeHandle, unmerged: ShapeHandle) {
-  const copies: ShapeHandle[] = [];
-  const openIn = (body: ShapeHandle) => {
-    const copy = cad.copy(body);
-    copies.push(copy);
-    return openMeshEdges(cad, copy);
-  };
-  try {
-    const faces = cad.subShapeCount(merged, "face");
-    // Nothing was merged: nothing to take back. Large bodies are not meshed twice for it.
-    const before = cad.subShapeCount(unmerged, "face");
-    if (faces > 400 || before > 400 || faces === before) return merged;
-    const open = openIn(merged);
-    if (open <= 4) return merged;
-    // Taken back only when it is a valid body with a closed mesh (a few stray open edges are the kernel's, #2195).
-    return cadShapeIsValid(cad, unmerged) && openIn(unmerged) <= 4 ? unmerged : merged;
-  } catch (error) {
-    if (isFatalKernelFault(error)) throw error;
-    return merged;
-  } finally {
-    releaseHandles(cad, copies);
-  }
-}
-
 /** The faces of a body merged (simplify, unifySameDomain), the body as it was if the merge opened its mesh (#2646). */
 function tidiedKeepingMeshClosed(cad: OcctKernel, body: ShapeHandle) {
-  return withoutOpenedMesh(cad, cad.unifySameDomain(cad.simplify(body)), body);
+  return withoutOpenedMesh(cad, cad.unifySameDomain(cad.simplify(body)), body, cadShapeIsValid);
 }
 
 /**

@@ -52,6 +52,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Whole-project check, sixth pass, part 7 (translations):** the check for outdated translations now covers all 26 languages. In the twelve it had left out (Finnish, Hebrew, Hungarian, Japanese, Korean, Malay, Norwegian, Brazilian and European Portuguese, Romanian, Thai, Turkish) 257 texts were compared with the English ones, and 99 that lacked a newer sentence, a file format or a setting were brought up to date. Comparing numbers, units and keys in all languages corrected 24 more, such as the keys to lock a picture in Italian and Portuguese sketches and a doubled "mm" in Japanese.
 
+### Fixes
+
+- **A screw hole no longer closes when edges elsewhere are rounded (Discussion #2794, @Cowski4444):** On a Nordic board with an octagon cut out of its middle, rounding the octagon's edges put a lid over one of the four countersunk screw holes, and in standard quality every chamfer and fillet of the board was refused for gaps in the surface. Cutting a hole by grouping now keeps the faces of the body apart when joining them would leave gaps in its mesh, and a curved face meshed only in part is never capped.
+
 ## 1.204.0
 
 ### Gridfinity
