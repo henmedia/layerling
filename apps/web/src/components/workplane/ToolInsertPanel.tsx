@@ -379,6 +379,7 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
       onPointerMove={moveCorner}
       onPointerUp={dropCorner}
       onPointerCancel={dropCorner}
+      onLostPointerCapture={dropCorner}
     >
       <rect x={room.left - handle} y={room.top - handle} width={room.right - room.left + 2 * handle} height={room.bottom - room.top + 2 * handle} fill="#9aa1a8" opacity={0.35} />
       {source?.kind === "photo" && source.url ? <image href={source.url} x={0} y={0} width={photo.width} height={photo.height} preserveAspectRatio="none" /> : null}
@@ -408,6 +409,7 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
       onPointerLeave={() => setHover(null)}
       onPointerUp={dropGrip}
       onPointerCancel={dropGrip}
+      onLostPointerCapture={() => setGripDrag(null)}
     >
       <rect className="tool-insert-ground" x={0} y={0} width={pictureSize.width} height={pictureSize.height} onPointerDown={addGrip} />
       {pictureUrl ? <image href={pictureUrl} x={0} y={0} width={pictureSize.width} height={pictureSize.height} preserveAspectRatio="none" pointerEvents="none" /> : null}

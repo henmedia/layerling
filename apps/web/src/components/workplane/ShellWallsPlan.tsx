@@ -208,6 +208,7 @@ export function ShellWallsPlan({
       onPointerMove={move}
       onPointerUp={end}
       onPointerCancel={end}
+      onLostPointerCapture={end}
     >
       <defs>
         <clipPath id={clipId}><polygon points={points(room.outline)} /></clipPath>

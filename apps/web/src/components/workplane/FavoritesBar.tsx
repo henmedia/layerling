@@ -213,6 +213,7 @@ export function FavoritesRibbonGroup({ items, foldBox, sectionProps }: {
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={() => { pressRef.current = null; }}
+        onLostPointerCapture={() => { pressRef.current = null; }}
       >
         {t("favorites.title")}
       </div>
