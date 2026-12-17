@@ -513,7 +513,9 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
         c.full = trial.tris.length >= limit;
       }
       const top = Math.max(...contenders.map((c) => c.area));
-      contenders = contenders.filter((c) => c.area >= top * 0.95);
+      // A contender still at the trial triangle cap has not finished growing (e.g. a cylinder expanding into adjacent
+      // smaller triangles has less partial area at 300 tris than a sphere trapped in the tall band): keep it for the next round.
+      contenders = contenders.filter((c) => c.full || c.area >= top * 0.95);
       if (limit > T) break;
     }
     contenders.sort((a, b) => a.candidate.chord - b.candidate.chord);
