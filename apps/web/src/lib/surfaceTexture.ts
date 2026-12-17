@@ -4557,8 +4557,14 @@ function tooManyCells(s: SurfaceTextureSettings, cells: number, maxTriangles: nu
   return cells * (CELL_COST[s.pattern] ?? 0) > CELL_CUT_LIMIT * maxTriangles;
 }
 
-/** The same for the faces sliceCells would cut: how many cells they hold, by their area. `skipBase` as there. */
-function tooFineToCut(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, maxTriangles: number, skipBase: Uint8Array) {
+/**
+ * What one side of a body may add in triangles when its sides are cut one after the other (see sliceCells): its part of
+ * the budget by its area, so like sides come out alike however many were cut before. `room` is what bumps plan with.
+ */
+type CutShare = { grow: number; room: number };
+
+/** The area of the faces sliceCells would cut. `skipBase` as there. */
+function cutArea(mesh: SurfaceMesh, s: SurfaceTextureSettings, skipBase: Uint8Array) {
   const ax = AXIS_INDEX[s.axis];
   let area = 0;
   for (let f = 0; f < mesh.indices.length / 3; f += 1) {
@@ -4567,6 +4573,11 @@ function tooFineToCut(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: Surf
     const l = Math.hypot(n[0], n[1], n[2]);
     if (!(s.projection === "cylinder" && Math.abs(n[ax]) > 0.8 * l)) area += l / 2;
   }
+  return area;
+}
+
+/** Whether this area holds far more cells than the budget (see tooManyCells). */
+function tooFineToCut(area: number, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, maxTriangles: number) {
   const cellArea = layout.cell * layout.cell * (s.pattern === "cells" || (s.pattern === "bumps" && s.bumpGrid === "straight") ? 1 : SQRT3 / 2);
   return tooManyCells(s, area / cellArea, maxTriangles);
 }
@@ -4587,8 +4598,9 @@ function tooFineToCut(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: Surf
  *    down to 2 when the triangles would not fit `maxTriangles` - counted before cutting, since
  *    the cut is the dear part). Every flank gets rows of points exactly on its contour lines.
  * `skipBase`: input triangles that surely stay smooth. Parents point at the input mesh.
+ * `share`: one of several sides, and whether to cut them at all was decided for all of them together.
  */
-function sliceCells(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, steps: number, maxTriangles: number, skipBase: Uint8Array): { mesh: SurfaceMesh; reduced: boolean; fixed?: Float32Array | null } {
+function sliceCells(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, steps: number, maxTriangles: number, skipBase: Uint8Array, share: CutShare | null = null): { mesh: SurfaceMesh; reduced: boolean; fixed?: Float32Array | null } {
   const ax = AXIS_INDEX[s.axis];
   const [i1, i2] = acrossAxes(s.axis);
   const cyl = s.projection === "cylinder";
@@ -4774,7 +4786,7 @@ function sliceCells(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: Surfac
     return { vertices: Float64Array.from(verts), indices: Uint32Array.from(out), parents: Uint32Array.from(outParents), limited: Boolean(mesh.limited) };
   };
   // Far more cells than the budget holds are not cut at all, as with tiles: the grid stays as it is, coarse.
-  if (tooFineToCut(mesh, s, layout, maxTriangles, skipBase)) return { mesh: { ...mesh, limited: true }, reduced: true, fixed: null };
+  if (!share && tooFineToCut(cutArea(mesh, s, skipBase), s, layout, maxTriangles)) return { mesh: { ...mesh, limited: true }, reduced: true, fixed: null };
   // 1. Cell borders: the cut lies on the line halfway between the two cell middles. Twice: an edge across two borders
   // (near a corner of three cells) was cut at the wrong one in the first round; its pieces then lie right.
   const border: CutAt = (rec, a, b, ua, va, ub, vb, shift) => {
@@ -4857,7 +4869,7 @@ function sliceCells(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: Surfac
     const skip0 = skipOf(start.vertices, rec0, start.indices, start.parents);
     const cells = new Set<number>();
     for (let f = 0; f < skip0.length; f += 1) if (!skip0[f]) cells.add(rec0[start.indices[f * 3] * REC + 1]);
-    const room = Math.max(0, maxTriangles - 2 * start.indices.length / 3);
+    const room = share ? share.room : Math.max(0, maxTriangles - 2 * start.indices.length / 3);
     const wanted = s.profile === "pointed" ? 1 : s.profile === "flat" ? 2 : steps;
     let rings = wanted;
     let rimEdge = hw / BUMP_RIM_STEPS[s.detail];
@@ -4894,7 +4906,7 @@ function sliceCells(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: Surfac
       describe(mu, mv, own, 0);
       return Math.abs(Math.hypot(mu - own[3], mv - own[4]) - hw) < 0.25 * hw;
     };
-    const fine = subdivide(start, rimEdge, maxTriangles, null, null, nearRim);
+    const fine = subdivide(start, rimEdge, share ? start.indices.length / 3 + share.grow : maxTriangles, null, null, nearRim);
     let cur: SurfaceMesh = { vertices: fine.vertices, indices: fine.indices, parents: Uint32Array.from(fine.parents, (f) => start.parents[f]), limited: Boolean(fine.limited) };
     // 2. The rims (chords first, see rim). Cut finely: a rim point snapped onto a grid line flattened the rim
     // there, and the next ring inwards stuck out of it.
@@ -5227,7 +5239,7 @@ function sliceCells(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: Surfac
   };
   let count = Math.max(2, steps);
   let levels = levelsFor(count);
-  while (s.profile === "round" && count > 2 && estimate(levels) > maxTriangles) levels = levelsFor((count -= 1));
+  while (s.profile === "round" && count > 2 && estimate(levels) > (share ? mesh.indices.length / 3 + share.grow : maxTriangles)) levels = levelsFor((count -= 1));
   let gap = levels[0];
   for (let k = 1; k < levels.length; k += 1) gap = Math.min(gap, levels[k] - levels[k - 1]);
   const snap = Math.min(0.2 * gap, SNAP);
@@ -8591,6 +8603,25 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       mesh = { ...cut.mesh, limited: Boolean(mesh.limited || cut.mesh.indices.length / 3 > maxTriangles) };
       cellSliced = true;
     }
+    // Honeycomb, cells and bumps: all sides are cut or none, a cylinder's side and its flat ends too. Asked side by side,
+    // one could be cut and the next not, and with the first side over the budget the others were left coarse beside it
+    // (Discussion #2232).
+    const allCells = Boolean(straight) && (s.pattern === "honeycomb" || s.pattern === "cells" || s.pattern === "bumps");
+    let shareOf = (_skip: Uint8Array): CutShare | null => null;
+    if (allCells && !mesh.limited) {
+      const before = mesh, flat = axisSettings(AXIS_INDEX[s.axis]);
+      const area = cutArea(before, flat, Uint8Array.from(smooth.faces, (sm, f) => (sm || (s.projection === "allRound" && straight![f] === 255) ? 1 : 0)));
+      if (tooFineToCut(area, s, layout, maxTriangles)) {
+        mesh = { ...mesh, limited: true };
+        raised = true;
+      } else {
+        const count = before.indices.length / 3;
+        shareOf = (skip) => {
+          const part = cutArea(before, flat, skip) / (area || 1);
+          return { grow: part * Math.max(0, maxTriangles - count), room: part * Math.max(0, maxTriangles - 2 * count) };
+        };
+      }
+    }
     if (cellsAreCut(s) && !mesh.limited) {
       const cut = s.pattern === "bricks"
         ? sliceBricks(mesh, s, layout, cellSteps(), maxTriangles, roundSkip)
@@ -8598,10 +8629,10 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           ? sliceTimber(mesh, s, layout, cellSteps(), maxTriangles, roundSkip)
           : tilePattern(s)
           ? sliceTiles(mesh, s, layout, cellSteps(), maxTriangles, roundSkip)
-          : sliceCells(mesh, s, layout, cellSteps(), maxTriangles, roundSkip);
+          : sliceCells(mesh, s, layout, cellSteps(), maxTriangles, roundSkip, shareOf(roundSkip));
       if (cut.reduced) raised = true;
       fixed = cut.fixed ?? null;
-      mesh = { ...cut.mesh, limited: Boolean(mesh.limited || cut.mesh.indices.length / 3 > maxTriangles) };
+      mesh = { ...cut.mesh, limited: Boolean(mesh.limited || (straight && cut.mesh.limited) || cut.mesh.indices.length / 3 > maxTriangles) };
       cellSliced = true;
     }
     // All round on straight faces: each axis' faces cut as flat ones. Points keep their numbers from cut to cut, so the
@@ -8627,14 +8658,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       }
       return cut;
     };
-    // Honeycomb, cells and bumps: all sides are cut or none. Asked side by side, one could be cut and the next not, and
-    // with the first side over the budget the others were left coarse beside it (Discussion #2232).
-    const allCells = Boolean(straight) && (s.pattern === "honeycomb" || s.pattern === "cells" || s.pattern === "bumps");
-    if (allCells && !mesh.limited && tooFineToCut(mesh, axisSettings(AXIS_INDEX[s.axis]), layout, maxTriangles, Uint8Array.from(smooth.faces, (sm, f) => (sm || straight![f] === 255 ? 1 : 0)))) {
-      mesh = { ...mesh, limited: true };
-      raised = true;
-    }
-    if (straight && !mesh.limited) {
+    if (straight && (!mesh.limited || (allCells && cellSliced))) {
       straightCut = true;
       for (let k = 0; k < 3; k += 1) {
         if (!straight.includes(k)) continue;
@@ -8666,7 +8690,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           fixed = merged;
           mesh = cut.mesh;
         } else {
-          const cut = sliceCells(mesh, sk, layout, cellSteps(), maxTriangles, skip);
+          const cut = sliceCells(mesh, sk, layout, cellSteps(), maxTriangles, skip, shareOf(skip));
           if (cut.reduced) raised = true;
           if (cut.fixed) {
             const merged = new Float32Array(cut.fixed.length);
