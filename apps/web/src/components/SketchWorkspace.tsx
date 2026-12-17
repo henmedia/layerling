@@ -3249,6 +3249,11 @@ export function SketchWorkspace({
             if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
             setPointerAction(null);
           }}
+          onLostPointerCapture={(event) => {
+            endFreehand(event, false);
+            if (pointerAction?.pointerId !== event.pointerId) return;
+            setPointerAction(null);
+          }}
           onPointerLeave={() => {
             lastPointerRef.current = null;
             if (!pointerAction && !keyboardCursorRef.current) setHover(null);

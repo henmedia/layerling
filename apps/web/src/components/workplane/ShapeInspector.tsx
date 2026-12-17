@@ -14674,12 +14674,12 @@ export function RangeProperty({
   };
   // Dragging the field's name to the left or right changes the value, as in Blender or Figma: a wheel notch for every few pixels,
   // with the same keys as the wheel. A drag that moved does not then put the cursor into the field, as a click on the name does.
-  const scrubRef = useRef<{ x: number; start: number; moved: boolean } | null>(null);
+  const scrubRef = useRef<{ pointerId: number; x: number; start: number; moved: boolean } | null>(null);
   const scrubbedRef = useRef(false);
   const scrubbable = !disabled && !editing && !mixed;
   const endScrub = (event: ReactPointerEvent<HTMLSpanElement>) => {
     const scrub = scrubRef.current;
-    if (!scrub) return;
+    if (!scrub || scrub.pointerId !== event.pointerId) return;
     scrubRef.current = null;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     if (!scrub.moved) return;
@@ -14805,11 +14805,11 @@ export function RangeProperty({
           onPointerDown={(event) => {
             if (!scrubbable || event.button !== 0 || (event.target as HTMLElement).closest("button")) return;
             capturePointer(event.currentTarget, event.pointerId);
-            scrubRef.current = { x: event.clientX, start: controlValue, moved: false };
+            scrubRef.current = { pointerId: event.pointerId, x: event.clientX, start: controlValue, moved: false };
           }}
           onPointerMove={(event) => {
             const scrub = scrubRef.current;
-            if (!scrub) return;
+            if (!scrub || scrub.pointerId !== event.pointerId) return;
             const dx = event.clientX - scrub.x;
             if (!scrub.moved) {
               if (Math.abs(dx) < SCRUB_START_PX) return;
@@ -14823,6 +14823,7 @@ export function RangeProperty({
           }}
           onPointerUp={endScrub}
           onPointerCancel={endScrub}
+          onLostPointerCapture={endScrub}
           onClick={(event) => {
             if (!scrubbedRef.current) return;
             scrubbedRef.current = false;

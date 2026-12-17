@@ -2686,6 +2686,7 @@ function CustomSnapGridList({
                   move(index, dropIndexAt(event.clientY, index));
                 }}
                 onPointerCancel={() => setDrag(null)}
+                onLostPointerCapture={() => setDrag(null)}
                 onKeyDown={(event) => {
                   if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
                   event.preventDefault();
