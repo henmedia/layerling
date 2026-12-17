@@ -20,7 +20,7 @@ import { DEFAULT_FLAT_SPRING_TURNS, DEFAULT_FLAT_SPRING_WIRE, FLAT_SPRING_DIMENS
 import { DEFAULT_SPIRAL_SPRING_INNER, DEFAULT_SPIRAL_SPRING_TURNS, DEFAULT_SPIRAL_SPRING_WIRE, spiralSpringDimensions } from "@/lib/spiralSpringGeometry";
 import { finishingWasherLimits, finishingWasherMeasures, finishingWasherSeatDepthFor } from "@/lib/finishingWasherGeometry";
 import { normalizeScrewHoleAngle } from "@/lib/screwHoleGeometry";
-import { DEFAULT_GEAR_RIM, DEFAULT_GEAR_TEETH, gearModuleOf, gearSizeForModule, gearToothProfile, involuteGearModule, normalizeGearCenterHoleSize, normalizeGearTeeth, normalizeGearType, rackToothHeight } from "@/lib/gearGeometry";
+import { DEFAULT_GEAR_RIM, DEFAULT_GEAR_TEETH, DEFAULT_WORM_DIAMETER_FACTOR, gearModuleOf, gearSizeForModule, gearToothProfile, involuteGearModule, normalizeGearCenterHoleSize, normalizeGearTeeth, normalizeGearType, rackToothHeight } from "@/lib/gearGeometry";
 import { normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeometry";
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 
@@ -476,6 +476,8 @@ export function mcpFootprintSizePatch(target: WorkplaneShape, patch: Partial<Wor
  */
 export function mcpPolygonTrapezohedronPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
   const sizeGiven = params.width !== undefined || params.depth !== undefined || params.size !== undefined;
+  // A roof profile's width and depth are its own measures: no equal sides to keep, and none to make.
+  if (target.polygonRoof || typeof params.polygonRoof === "boolean") return {};
   if (target.kind === "polygon") {
     const oldSides = Math.max(3, Math.round(target.sides ?? 6));
     const oldFlat = Boolean(target.polygonFlat);
@@ -513,10 +515,11 @@ export function mcpPolygonTrapezohedronPatch(target: WorkplaneShape, patch: Part
 export function mcpSnapFitPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>, isCreate = false): Partial<WorkplaneShape> {
   if (target.kind !== "snapFit") return {};
   if (params.depth !== undefined || params.height !== undefined || params.size !== undefined) return {};
-  const beforePart = snapFitPlan(target).part;
+  const before = snapFitPlan(target);
+  const beforePart = before.part;
   const after = { ...target, ...patch };
   const afterPlan = snapFitPlan(after);
-  if (afterPlan.part === "catch" && (isCreate || beforePart !== "catch" || params.snapFitUndercut !== undefined || params.snapFitRetainAngle !== undefined)) {
+  if (afterPlan.part === "catch" && (isCreate || beforePart !== "catch" || Math.abs(afterPlan.undercut - before.undercut) > 1e-9 || Math.abs(afterPlan.retain - before.retain) > 1e-9)) {
     const box = snapFitCatchBox(afterPlan.undercut, afterPlan.retain);
     return { ...box, size: resizedShapeSize(shapeWidth(after), box.depth) };
   }
@@ -765,6 +768,9 @@ export function mcpGearHirthPatch(target: WorkplaneShape, patch: Partial<Workpla
     const nextProfile = gearToothProfile(nextShape);
     if (nextType === "ratchet" || nextProfile === "simple") return {};
     const nextTeeth = normalizeGearTeeth(patch.teeth ?? oldTeeth);
+    // The same values sent again leave a gear resized by hand as it is.
+    if (nextType === oldType && nextProfile === oldProfile && nextTeeth === normalizeGearTeeth(oldTeeth)
+      && (nextShape.wormDiameterFactor ?? DEFAULT_WORM_DIAMETER_FACTOR) === (target.wormDiameterFactor ?? DEFAULT_WORM_DIAMETER_FACTOR)) return {};
     const mod = oldProfile !== "simple"
       ? gearModuleOf({ ...target, width: oldWidth, depth: oldDepth })
       : Math.max(0.1, Math.round(involuteGearModule(oldWidth, oldDepth, oldTeeth, nextProfile) * 10) / 10);

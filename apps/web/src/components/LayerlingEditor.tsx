@@ -21138,8 +21138,9 @@ export function LayerlingEditor({
           });
           // A rod and a tapped hole keep their length when switching between them; switching to/from nut or screw takes its standard height (ShapeInspector.tsx).
           const freeLength = (role: string) => role === "rod" || role === "bore";
-          if (params.height === undefined && threaded.threadRole !== before.role && !(freeLength(before.role) && freeLength(threaded.threadRole ?? ""))) {
-            patch.height = threadNaturalHeight(threadSettings(threaded));
+          const after = threadSettings(threaded);
+          if (params.height === undefined && after.role !== before.role && !(freeLength(before.role) && freeLength(after.role))) {
+            patch.height = threadNaturalHeight(after);
           }
           // Ein Gewindeloch ist zum Abziehen da; wer die Art wechselt, meint das.
           if (typeof params.hole !== "boolean" && threaded.threadRole !== target.threadRole) {

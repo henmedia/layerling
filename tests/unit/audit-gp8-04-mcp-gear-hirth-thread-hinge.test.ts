@@ -38,6 +38,10 @@ describe("Audit gp8-04: MCP matches panel for gear, hirth, threadRole height, an
     const round = mcpGearHirthPatch(base, { gearProfile: "round" }, { gearProfile: "round" });
     expect(round.width).toBeCloseTo(26.4, 2);
     expect(editorSource).toContain("mcpGearHirthPatch(target, patch, params)");
+    // Sent again with the values it has, a gear resized by hand keeps its size.
+    const stretched = canonicalizeShape({ ...base, width: 40, depth: 22 });
+    const same = { teeth: stretched.teeth, gearType: stretched.gearType ?? "spur" };
+    expect(mcpGearHirthPatch(stretched, same, same)).toEqual({});
   });
 
   it("scales hirth toothSize when teeth changes without explicit toothSize", () => {
@@ -60,6 +64,6 @@ describe("Audit gp8-04: MCP matches panel for gear, hirth, threadRole height, an
     const base = makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 });
     const nutHeight = threadNaturalHeight(threadSettings({ ...base, threadRole: "nut" }));
     expect(nutHeight).toBe(5);
-    expect(editorSource).toContain("patch.height = threadNaturalHeight(threadSettings(threaded));");
+    expect(editorSource).toContain("patch.height = threadNaturalHeight(after);");
   });
 });

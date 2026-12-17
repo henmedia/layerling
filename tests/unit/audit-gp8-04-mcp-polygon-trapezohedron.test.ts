@@ -42,6 +42,10 @@ describe("Audit gp8-04: MCP update_object keeps equal sides on polygon and trape
 
     // Explicit width/depth/size overrides automatic aspect follow
     expect(mcpPolygonTrapezohedronPatch(base, { sides: 3, width: 30 }, { sides: 3, width: 30 })).toEqual({});
+
+    // Turned into a roof profile, or a roof already: width and depth are its own measures.
+    expect(mcpPolygonTrapezohedronPatch(base, { polygonRoof: true, sides: 3, polygonFlat: false }, { polygonRoof: true })).toEqual({});
+    expect(mcpPolygonTrapezohedronPatch({ ...base, polygonRoof: true, sides: 3 }, { sides: 6 }, { sides: 6 })).toEqual({});
   });
 
   it("scales trapezohedron footprint when sides changes without explicit size", () => {

@@ -32,6 +32,8 @@ describe("Audit gp8-04: MCP matches panel sizing for snapFit catch, rib style, a
     expect(toCatch.height).toBeCloseTo(expected.height, 4);
 
     const catchShape = canonicalizeShape({ ...base, snapFitPart: "catch", ...toCatch });
+    // The same undercut sent again leaves a catch resized by hand as it is.
+    expect(mcpSnapFitPatch({ ...catchShape, height: 5 }, { snapFitUndercut: plan.undercut }, { snapFitUndercut: plan.undercut })).toEqual({});
     const backToHook = mcpSnapFitPatch(catchShape, { snapFitPart: "hook" }, { snapFitPart: "hook" });
     expect(backToHook.depth).toBe(9);
     expect(backToHook.height).toBe(16);
