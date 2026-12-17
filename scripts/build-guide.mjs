@@ -623,7 +623,7 @@ export async function readShortcutGroups() {
   const source = await readFile(join(root, "apps", "web", "src", "components", "workplane", "ShortcutsModal.tsx"), "utf8");
   const groups = [];
   // A group's title is any message key (the split and paint tools take their own names), and a combo may be "[" or "]".
-  const token = /title:\s*"([\w.]+)"|\{\s*combos:\s*\[((?:\s*"[^"]*"\s*,?)*)\],\s*label:\s*"((?:shortcuts|sketch)\.\w+)"\s*\}/g;
+  const token = /title:\s*"([\w.]+)"|\{\s*combos:\s*\[((?:\s*"[^"]*"\s*,?)*)\],\s*label:\s*"((?:shortcuts|sketch|split)\.\w+)"\s*\}/g;
   for (const match of source.matchAll(token)) {
     if (match[1]) {
       groups.push({ title: match[1], entries: [] });
