@@ -33,4 +33,22 @@ describe("audit gp9-07: technical drawing bore touching another vertical wall at
     expect(rows[0]!.x).toBeCloseTo(35, 1);
     expect(rows[0]!.y).toBeCloseTo(10, 1);
   });
+
+  it("keeps a bore whose halves hang together by corners only, as in an imported mesh", () => {
+    // Half of the wall is one band high, the other half two: along the seam no edge is shared, only the end corners.
+    const vertices: [number, number, number][] = [];
+    const faces: [number, number, number][] = [];
+    const at = (step: number, y: number) => vertices.push([5 * Math.cos((step * Math.PI) / 8), y, 5 * Math.sin((step * Math.PI) / 8)]) - 1;
+    const band = (step: number, from: number, to: number) => {
+      const a = at(step, from), b = at(step + 1, from), c = at(step + 1, to), d = at(step, to);
+      faces.push([a, b, c], [a, c, d]);
+    };
+    for (let step = 0; step < 16; step += 1) {
+      if (step < 8) band(step, 0, 10);
+      else { band(step, 0, 4); band(step, 4, 10); }
+    }
+    const holes = generateDrawing([{ vertices, faces }], "halves").views.find((view) => view.id === "T")!.holes;
+    expect(holes).toHaveLength(1);
+    expect(holes[0]!.diameter).toBeCloseTo(10, 6);
+  });
 });
