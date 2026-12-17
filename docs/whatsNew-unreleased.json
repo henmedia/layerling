@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Pull the height from below, too",
+      "da": "Træk også i højden nedefra",
+      "de": "Höhe auch von unten ziehen"
+    },
+    "body": {
+      "en": "A selected shape now has a height handle on the top and on the underside at the same time. The lower one moves the bottom while the top stays where it is, without turning the view first.",
+      "da": "En valgt form har nu et højdehåndtag på oversiden og på undersiden på samme tid. Det nederste flytter bunden, mens toppen bliver stående, uden at du først skal dreje visningen.",
+      "de": "Eine ausgewählte Form hat jetzt oben und unten gleichzeitig einen Griff für die Höhe. Der untere verschiebt die Unterseite, die Oberseite bleibt stehen, ohne dass du erst die Ansicht drehen musst."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "title": {
       "en": "Keep proportions now works on every handle",
       "da": "Bevar proportioner virker nu på alle håndtag",
       "de": "Proportionen beibehalten gilt jetzt an jedem Griff"

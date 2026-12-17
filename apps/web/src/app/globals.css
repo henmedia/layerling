@@ -10628,6 +10628,13 @@ html[data-theme="dark"] .mirror-handle.axis-z, html[data-theme="dark"] .mirror-g
   }
 }
 
+/* The height handle of the face turned away stands on the front of the body, where a finger moves it: a smaller zone (Discussion #2710). */
+@media (pointer: coarse) {
+  .transform-handle.height-far::before {
+    inset: -7px;
+  }
+}
+
 /* A small body: the wide zones of its handles would cover all of it and every touch would grab one (#574). */
 @media (pointer: coarse) {
   .transform-overlay.small-body .transform-handle::before {

@@ -9,7 +9,7 @@ import { type ResolvedAppTheme } from "@/lib/appTheme";
 import { t } from "@/lib/i18n";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { cameraLooksUp, liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
-import { CORNER_DOT_MIN_SCREEN_DISTANCE, getElevationMeasureKey, handleClearOfOthers, liftHandleScreenPoint } from "@/components/workplane/transformOverlayTypes";
+import { CORNER_DOT_MIN_SCREEN_DISTANCE, farHeightHandlePoint, getElevationMeasureKey, handleClearOfOthers, liftHandleScreenPoint } from "@/components/workplane/transformOverlayTypes";
 import { SLIDE_AXES, SLIDE_HANDLE_KEYS, slideArrowLayout, slideAxisVector } from "@/lib/slideArrows";
 import { dimensionMarkNeedsScreenLayout, dimensionMarkScreenPush, isPointInsideTransformBounds, screenSpaceDimensionMark, rotateHandleArrow, rotationPlaneDirectionSign, transformBoundsIntersectClipVolume, transformOverlayScreenPoint, type DimensionMark, type RotationAxis, type RotationPlaneView, type TransformOverlayState } from "@/components/workplane/TransformOverlay";
 import { cuboidCorners, pointAlongAxes } from "@/lib/alignFrame";
@@ -495,6 +495,8 @@ export function syncTransformOverlay(
     left: project(footprintWorld.left),
   };
   const heightPoint = project(showLowerHandles ? lowerCenterWorld : upperCenterWorld);
+  // The middle of the face turned away from the camera, for the second height handle (Discussion #2710).
+  const farHeightPoint = project(showLowerHandles ? upperCenterWorld : lowerCenterWorld);
   // The dots of a body's own settings (slope, narrowing, corner radius) sit on the body itself: for one lying on its
   // side (Discussion #1838), whose handles stand upright on the workplane, they keep the body's own frame.
   const dotFrame = (frame.lying ? selectionFrameForShapes(shapes, selectedIds) : null) ?? frame;
@@ -605,6 +607,7 @@ export function syncTransformOverlay(
   const rightOut = xFootAxis;
   const leftOut = xFootAxis.clone().multiplyScalar(-1);
   const heightHandleKey = showLowerHandles ? "bottom-height" : "top-height";
+  const farHeightHandleKey = showLowerHandles ? "top-height" : "bottom-height";
   const liftHandleKey = showLowerLiftHandle ? "lower-shape" : "lift-shape";
   const liftAnchor = lift.pointAt(0);
   const liftTarget = lift.pointAt(lift.elevation);
@@ -671,20 +674,25 @@ export function syncTransformOverlay(
     const outward = xFootAxis.clone().multiplyScalar(Math.sign(cornerX)).addScaledVector(zFootAxis, Math.sign(cornerZ));
     heightEdge = { low, high, outward: outward.lengthSq() > 1e-9 ? outward.normalize() : rightOut, screenX };
   }
-  const heightMark = makeDimensionMark("height", heightHandleKey, "height", heightLabel, heightEdge?.low ?? lowerCenterWorld, heightEdge?.high ?? upperCenterWorld, heightEdge?.outward ?? rightOut, project);
+  const heightMarkFor = (handleKey: string) => makeDimensionMark("height", handleKey, "height", heightLabel, heightEdge?.low ?? lowerCenterWorld, heightEdge?.high ?? upperCenterWorld, heightEdge?.outward ?? rightOut, project);
   // The height value stands at the edge, off the body (DrJones). Pulling the handle far from that edge - or zoomed
   // in so that the edge is out of view - left the value somewhere else or nowhere (#488), so it stands at the
   // handle too, above it (below, for the lower handle), and can be clicked and typed there as well.
-  const heightAtHandle: DimensionMark = {
-    ...heightMark,
-    key: "height-at-handle",
-    labelOnly: true,
-    labelX: heightPoint.x,
-    labelY: heightPoint.y + (showLowerHandles ? 30 : -30),
+  // Each of the two handles has its own pair: a height typed there keeps the face opposite that handle.
+  const heightMarksFor = (handleKey: string, point: { x: number; y: number }): DimensionMark[] => {
+    const heightMark = heightMarkFor(handleKey);
+    return [heightMark, {
+      ...heightMark,
+      key: "height-at-handle",
+      labelOnly: true,
+      labelX: point.x,
+      labelY: point.y + (handleKey === "bottom-height" ? 30 : -30),
+    }];
   };
   const dimensionMarks = {
     ...footprintDimensionMarks,
-    [heightHandleKey]: [heightMark, heightAtHandle],
+    [heightHandleKey]: heightMarksFor(heightHandleKey, heightPoint),
+    [farHeightHandleKey]: heightMarksFor(farHeightHandleKey, farHeightPoint),
     [liftHandleKey]: [makeDimensionMark("elevation", liftHandleKey, "elevation", liftLabel, liftAnchor, liftTarget, liftDimensionOutward, project)],
   };
   // The rotation arrows have a frame of their own when they are to stay with the plate; the size handles keep the body's.
@@ -855,6 +863,26 @@ export function syncTransformOverlay(
         title: t(placement.axis === "x" ? "transform.slideX" : "transform.slideY"),
       }))
     : [];
+
+  // The height handle of the face turned away (Discussion #2710): from above the underside's, which pulls the bottom while the top
+  // stays, from below the top's. Every other handle goes before it. One that is there stays there while a drag runs: taken
+  // out of the page under the pointer, a body pulled thin would never hear the button let go.
+  const farHeightSpot = farHeightPoint.visible
+    ? farHeightHandlePoint(farHeightPoint, heightPoint, [
+        ...handles,
+        ...rotateHandles.map(({ x, y }) => ({ x, y, room: 30 })),
+        ...slideHandles.map(({ x, y }) => ({ x, y, room: 30 })),
+      ])
+    : null;
+  const previous = overlayRef.current;
+  const farHeightHeld = keepVisibleDuringInteraction
+    && previous?.id === frame.ids.join("|")
+    && previous.handles.some((handle) => handle.key === farHeightHandleKey);
+  const farHeightDrawn = farHeightSpot ?? (farHeightHeld ? farHeightPoint : null);
+  if (farHeightDrawn) {
+    // Before the others in the page, so one of them that comes to lie on it during a drag is on top.
+    handles.unshift({ key: farHeightHandleKey, className: "height-top axis-z height-far", kind: "height" as const, x: farHeightDrawn.x, y: farHeightDrawn.y, title: t("transform.height") });
+  }
 
   // Which mid-edge handle sits on the side of the shape currently facing the
   // camera - same sign convention as showLowerHandles above, so always-visible
