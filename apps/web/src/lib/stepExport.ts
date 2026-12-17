@@ -26,6 +26,7 @@ import { shapeFlare } from "@/lib/shapeFlare";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { exactMeshFreeformShare, exactSolidFromMesh } from "@/lib/cadMeshExact";
+import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
 
 /**
  * Why a body did not go into the STEP file, in a word the editor can say in the user's language
@@ -471,6 +472,8 @@ const EXACT_EXPORT_BUDGET_MS = 60_000;
 const EXACT_EXPORT_MESH_BUDGET_MS = 20_000;
 /** A denser mesh is left out: Make exact in the editor takes up to 400,000 triangles with more time. */
 const EXACT_EXPORT_TRIANGLE_LIMIT = 200_000;
+/** Corners of a mesh this close are one, when its loose pieces are told apart: as fine as Make exact welds them. */
+const MESH_PIECE_TOLERANCE = 1e-4;
 const FREEFORM_REASON = "mostly free-form mesh";
 const MESH_NOT_EXACT_REASON = "mesh not made exact";
 
@@ -492,12 +495,22 @@ function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
   mesh.vertices.forEach((vertex, index) => positions.set(vertex, index * 3));
   const indices = new Uint32Array(mesh.faces.length * 3);
   mesh.faces.forEach((face, index) => indices.set(face, index * 3));
-  let solid: ShapeHandle | null = null;
+  // One mesh can hold several bodies (the four corner posts a lid gives a bin, issue #2792), and only one body at a
+  // time closes into a solid: each loose piece is made exact on its own, a closed cavity with the body round it.
+  const pieces = withCavitiesJoined(mesh, meshFaceComponents(mesh, MESH_PIECE_TOLERANCE), MESH_PIECE_TOLERANCE);
+  const until = performance.now() + Math.min(EXACT_EXPORT_MESH_BUDGET_MS, left);
+  const handles: ShapeHandle[] = [];
   try {
-    const exact = exactSolidFromMesh(kernel, positions, indices, { budgetMs: Math.min(EXACT_EXPORT_MESH_BUDGET_MS, left), refuseFreeform: true, maxTriangles: EXACT_EXPORT_TRIANGLE_LIMIT });
-    if (!exact) return { skip: `${MESH_NOT_EXACT_REASON}: its faces did not close into a solid` };
-    solid = exact.solid;
-    const text = kernel.toBREP(exact.solid);
+    for (const piece of pieces.length > 1 ? pieces : [null]) {
+      const budgetMs = until - performance.now();
+      if (budgetMs <= 0) return { skip: `${MESH_NOT_EXACT_REASON}: its ${pieces.length} pieces took too long` };
+      const corners = piece ? Uint32Array.from(piece.flatMap((face) => mesh.faces[face])) : indices;
+      const exact = exactSolidFromMesh(kernel, positions, corners, { budgetMs, refuseFreeform: true, maxTriangles: EXACT_EXPORT_TRIANGLE_LIMIT });
+      if (!exact) return { skip: `${MESH_NOT_EXACT_REASON}: its faces did not close into a solid` };
+      handles.push(exact.solid);
+    }
+    if (handles.length > 1) handles.push(kernel.makeCompound([...handles]));
+    const text = kernel.toBREP(handles[handles.length - 1]);
     const restored = brep.fromBREP(text);
     if (!restored.ok) return { skip: `${MESH_NOT_EXACT_REASON}: ${String(restored.error.message ?? restored.error)}` };
     return { solid: restored.value as unknown as BrepSolid };
@@ -507,7 +520,7 @@ function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
     if (exactMeshFreeformShare(message) !== null) return { skip: FREEFORM_REASON };
     return { skip: `${MESH_NOT_EXACT_REASON}: ${message}` };
   } finally {
-    if (occtKernel() === kernel) releaseKernelHandles(kernel, [solid]);
+    if (occtKernel() === kernel) releaseKernelHandles(kernel, handles);
   }
 }
 
@@ -926,11 +939,65 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
   return joined.map(({ bundle: _bundle, boreOwner: _boreOwner, ...part }) => part);
 }
 
+/** The bodies joined, or null where the kernel cannot: it may say so, or throw (issue #2792, where that lost the file). */
+function fuseBodies(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
+  try {
+    const fused = brep.fuseAll(bodies as Parameters<Brep["fuseAll"]>[0]);
+    return fused.ok ? fused.value as BrepSolid : null;
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return null;
+  }
+}
+
+/** More bodies than this are not joined one by one: each join takes as long as the whole did. */
+const JOIN_ONE_BY_ONE_LIMIT = 16;
+
+/**
+ * A cluster the kernel could not join in one go, joined body by body: one post that will not join leaves the others
+ * joined and stays a body of its own.
+ */
+function joinOneByOne(brep: Brep, cluster: ScopePart[], name: string): ScopePart[] {
+  const bodies: ScopePart[] = [];
+  for (const part of cluster) {
+    const solids = brep.getSolids(part.solid);
+    if (solids.length < 2) {
+      bodies.push(part);
+      continue;
+    }
+    // Cloned, as the solids belong to the compound.
+    for (const solid of solids) {
+      const own = brep.clone(solid);
+      if (!own.ok) return cluster;
+      bodies.push({ ...part, solid: own.value as BrepSolid, box: solidAabb(own.value as BrepSolid) ?? part.box });
+    }
+  }
+  if (bodies.length > JOIN_ONE_BY_ONE_LIMIT) return cluster;
+  const joined: ScopePart[] = [];
+  for (const body of bodies) {
+    let current = body;
+    // A body that joins one of those before it may bridge it to another.
+    for (let index = joined.length - 1; index >= 0; index -= 1) {
+      const other = joined[index];
+      if (!aabbsOverlap(current.box, other.box)) continue;
+      const fused = fuseBodies(brep, [other.solid, current.solid]);
+      if (!fused || brep.getSolids(fused).length !== 1) continue;
+      joined.splice(index, 1);
+      current = { ...other, name, solid: fused, box: solidAabb(fused) ?? {
+        min: [0, 1, 2].map((axis) => Math.min(other.box.min[axis], current.box.min[axis])) as Aabb["min"],
+        max: [0, 1, 2].map((axis) => Math.max(other.box.max[axis], current.box.max[axis])) as Aabb["max"],
+      } };
+    }
+    joined.push(current);
+  }
+  return joined;
+}
+
 /**
  * The solids of a plain group joined where they meet, as the editor and the STL show the group: one body, not an
  * assembly of overlapping parts (#2372: two overlapping boxes went to a CNC service as two bodies). Parts whose boxes
  * meet are joined; parts apart from the rest stay bodies of their own. The parts of a bundle in the group stay apart,
- * as a bundle keeps them. Where the kernel cannot join them, they go out as they were. Boxes can meet where the bodies
+ * as a bundle keeps them. Where the kernel cannot join them all, those it can are joined (joinOneByOne). Boxes can meet where the bodies
  * do not (two turned bars side by side, boxes touching at an edge): the kernel then hands back a compound of the
  * bodies it could not join, which the file would carry as one assembly entry without its colour. Such a cluster goes
  * out as its parts, or, where some of them joined, as the bodies that came out of it.
@@ -948,15 +1015,15 @@ function joinTouchingParts(brep: Brep, parts: ScopePart[], name: string): ScopeP
   }
   const joined = clusters.map((cluster) => {
     if (cluster.length === 1) return cluster[0];
-    const fused = brep.fuseAll(cluster.map((part) => part.solid) as Parameters<Brep["fuseAll"]>[0]);
-    if (!fused.ok) return cluster;
+    const fused = fuseBodies(brep, cluster.map((part) => part.solid));
+    if (!fused) return joinOneByOne(brep, cluster, name);
     const box: Aabb = {
       min: [0, 1, 2].map((axis) => Math.min(...cluster.map((part) => part.box.min[axis]))) as Aabb["min"],
       max: [0, 1, 2].map((axis) => Math.max(...cluster.map((part) => part.box.max[axis]))) as Aabb["max"],
     };
     const joinedPart = { box, name, kind: cluster[0].kind, color: cluster[0].color };
-    const solids = brep.getSolids(fused.value);
-    if (solids.length <= 1) return { ...joinedPart, solid: fused.value as BrepSolid };
+    const solids = brep.getSolids(fused);
+    if (solids.length <= 1) return { ...joinedPart, solid: fused };
     // A text of several letters or a hinge is several solids already: nothing joined unless the count went down.
     const given = cluster.reduce((sum, part) => sum + Math.max(1, brep.getSolids(part.solid).length), 0);
     if (solids.length >= given) return cluster;

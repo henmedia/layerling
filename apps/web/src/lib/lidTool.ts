@@ -4044,6 +4044,34 @@ function flipTopSolids(runtime: ManifoldToplevel, plan: FlipTopPlan, options: Li
   };
 }
 
+/** How far above the end of a foot that draws in the posts start, in mm, so that no face of theirs lies on its edge. */
+const POST_FOOT_CLEARANCE = 0.1;
+
+/**
+ * The height the corner posts start at as upright pieces, in the frame where z is up, or null where they cannot be
+ * upright. That is the body's bottom where the whole `column` stays within its `hull`. A Gridfinity bin draws in at its
+ * foot: there it is just above the foot, as long as the body is solid under the posts at that height, so they stand on
+ * its floor and leave the foot as it is. As one mesh cut to the hull they were left out of a STEP file, and filled the
+ * foot's hollow profile in its corners (issue #2792).
+ */
+function magnetPostFoot(up: ManifoldSolid, column: ManifoldSolid, hull: ManifoldSolid, bottom: number, top: number, created: { delete?: () => void }[]): number | null {
+  const outside = keep(created, column.subtract(hull));
+  if (outside.volume() < 0.01) return bottom;
+  const outsideAbove = (z: number) => keep(created, outside.trimByPlane([0, 0, 1], z)).volume();
+  // The lowest height above which nothing sticks out, halved down to a hundredth of a millimetre.
+  let low = bottom;
+  let high = top;
+  while (high - low > 0.01) {
+    const middle = (low + high) / 2;
+    if (outsideAbove(middle) < 0.001) high = middle;
+    else low = middle;
+  }
+  const foot = high + POST_FOOT_CLEARANCE;
+  if (foot + 1 > top) return null;
+  const slice = keep(created, keep(created, column.trimByPlane([0, 0, 1], foot)).trimByPlane([0, 0, -1], -(foot + POST_FOOT_CLEARANCE)));
+  return keep(created, slice.subtract(up)).volume() < 0.001 ? foot : null;
+}
+
 /** A pocket for a magnet in the body, in the scene's frame: a hole cylinder of this diameter whose bottom lies at `elevation`. */
 export type MagnetPocket = { x: number; z: number; elevation: number; height: number; diameter: number };
 
@@ -4055,8 +4083,8 @@ export type MagnetPostPart = { kind: "cylinder" | "box"; x: number; z: number; e
 
 /**
  * With magnets: the pockets the body needs, and its posts - as exact pieces (`postParts`) where a cylinder and a box
- * fill each corner within the body, or else as one mesh (`posts`) cut to the body's hull, for a tapering pot or an
- * inner corner.
+ * fill each corner within the body, from its bottom or from its floor above a foot that draws in (magnetPostFoot), or
+ * else as one mesh (`posts`) cut to the body's hull, for a tapering pot or an inner corner.
  */
 export type LidMagnets = { posts: ManifoldSolid | null; postParts: MagnetPostPart[]; pockets: MagnetPocket[] };
 
@@ -4902,13 +4930,15 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         if (through) opening = keep(created, opening.subtract(through.area));
         const column = keep(created, keep(created, footprint.extrude(height)).translate([0, 0, box.min[2]]));
         const hull = keep(created, up.hull());
-        // Straight up from the bottom, the column stays within a body with upright walls; a pot that tapers cuts it.
-        if (exactInside && keep(created, column.subtract(hull)).volume() < 0.01) {
+        // Straight up from the bottom, the column stays within a body with upright walls; a pot that tapers cuts it. A
+        // body that only draws in at its foot (a Gridfinity bin) has its posts stand on the floor above that.
+        const foot = exactInside ? magnetPostFoot(up, column, hull, box.min[2], top, created) : null;
+        if (foot !== null) {
           const toScene = ([x, y]: Point) => ({ x, z: -y });
           postParts = pieces.flatMap(({ centre, square }) => [
-            { kind: "cylinder" as const, ...toScene(centre), elevation: box.min[2], height, width: 2 * reach, depth: 2 * reach, rotation: 0 },
+            { kind: "cylinder" as const, ...toScene(centre), elevation: foot, height: top - foot, width: 2 * reach, depth: 2 * reach, rotation: 0 },
             ...(square.width > 0.01 && square.depth > 0.01
-              ? [{ kind: "box" as const, ...toScene(square.middle), elevation: box.min[2], height, width: square.width, depth: square.depth, rotation: (square.turn * 180) / Math.PI }]
+              ? [{ kind: "box" as const, ...toScene(square.middle), elevation: foot, height: top - foot, width: square.width, depth: square.depth, rotation: (square.turn * 180) / Math.PI }]
               : []),
           ]);
         } else {
