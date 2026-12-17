@@ -259,7 +259,7 @@ import { VasePrintReport } from "@/components/workplane/VasePrintReport";
 import { vaseNote } from "@/lib/vaseNotes";
 import { shapeDefaultsAsset, shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { fromPrinterPlay, printerPlayShapeRows, withPrinterPlay } from "@/lib/printerPlay";
-import { MAX_BORE_CLEARANCE, normalizeBoreClearance, normalizeBoreFlat, normalizeShaftBoreForm, SHAFT_PRESETS, shaftPresetOf, type ShaftBoreForm } from "@/lib/shaftBore";
+import { MAX_BORE_CLEARANCE, MAX_BORE_TEETH, MIN_BORE_TEETH, normalizeBoreClearance, normalizeBoreFlat, normalizeBoreTeeth, normalizeShaftBoreForm, SHAFT_PRESETS, shaftPresetOf, type ShaftBoreForm } from "@/lib/shaftBore";
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { MAX_SCREW_HOLE_ANGLE, MIN_SCREW_HOLE_ANGLE, maxScrewHoleChamfer, maxScrewHoleRecess, normalizeScrewHoleAngle, normalizeScrewHoleChamfer, normalizeScrewHoleHeadDepth, normalizeScrewHoleRecess, normalizeScrewHoleShaft, screwHoleHeightForLengthBelowHead, screwHoleLengthBelowHead, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
 import { DEFAULT_DRILL_POINT_ANGLE, DRILL_POINT_ANGLES, MAX_DRILL_POINT_ANGLE, MIN_DRILL_POINT_ANGLE, normalizeDrillPointAngle, shapeDrillPointLength, shapeTakesDrillPoint } from "@/lib/drillPoint";
@@ -1171,7 +1171,7 @@ function shaftBoreProperties(shape: WorkplaneShape, diameter: number, maxDiamete
   if (!(diameter > 0)) return [];
   const form = normalizeShaftBoreForm(shape.boreForm);
   const preset = shaftPresetOf(diameter, shape);
-  const formLabel = (value: ShaftBoreForm) => t(value === "d" ? "prop.boreFormD" : value === "doubleD" ? "prop.boreFormDoubleD" : "prop.boreFormRound");
+  const formLabel = (value: ShaftBoreForm) => t(value === "d" ? "prop.boreFormD" : value === "doubleD" ? "prop.boreFormDoubleD" : value === "spline" ? "prop.boreFormSpline" : "prop.boreFormRound");
   const rows: ShapePropertyConfig[] = [
     {
       type: "select",
@@ -1180,12 +1180,13 @@ function shaftBoreProperties(shape: WorkplaneShape, diameter: number, maxDiamete
       value: preset?.id ?? "own",
       options: [
         { value: "own", label: t("prop.boreShaftOwn") },
-        ...SHAFT_PRESETS.filter((entry) => entry.diameter <= maxDiameter + 1e-9).map((entry) => ({ value: entry.id, label: t("prop.boreShaftOption", { name: entry.name, diameter: plainNumber(entry.diameter), form: formLabel(entry.form) }) })),
+        ...SHAFT_PRESETS.filter((entry) => entry.diameter <= maxDiameter + 1e-9).map((entry) => ({ value: entry.id, label: t("prop.boreShaftOption", { name: entry.name, diameter: plainNumber(entry.diameter), form: entry.form === "spline" ? "" : formLabel(entry.form) }).trim() })),
       ],
-      hint: t("prop.boreShaftHint"),
+      // A servo's splines come from no data sheet: there the hint says to count and measure.
+      hint: t(form === "spline" ? "prop.boreTeethHint" : "prop.boreShaftHint"),
       onChange: (value) => {
         const chosen = SHAFT_PRESETS.find((entry) => entry.id === value);
-        if (chosen) apply({ centerHoleSize: chosen.diameter, boreForm: chosen.form, boreFlat: chosen.flat });
+        if (chosen) apply({ centerHoleSize: chosen.diameter, boreForm: chosen.form, boreFlat: chosen.flat, boreTeeth: chosen.teeth });
       },
     },
     {
@@ -1193,16 +1194,36 @@ function shaftBoreProperties(shape: WorkplaneShape, diameter: number, maxDiamete
       id: "boreForm",
       label: t("prop.boreForm"),
       value: form,
-      options: (["round", "d", "doubleD"] as const).map((value) => ({ value, label: formLabel(value) })),
+      options: (["round", "d", "doubleD", "spline"] as const).map((value) => ({ value, label: formLabel(value) })),
       hint: t("prop.boreFormHint"),
       // A width across a flat means something else on the other form: the new one starts from its own.
       onChange: (value) => {
         const next = normalizeShaftBoreForm(value);
-        apply({ boreForm: next === "round" ? undefined : next, boreFlat: next === form ? shape.boreFlat : undefined });
+        apply({ boreForm: next === "round" ? undefined : next, boreFlat: next === form ? shape.boreFlat : undefined, boreTeeth: next === form ? shape.boreTeeth : undefined });
       },
     },
   ];
-  if (form !== "round") {
+  if (form === "spline") {
+    rows.push({
+      id: "boreTeeth",
+      label: t("prop.boreTeeth"),
+      value: normalizeBoreTeeth(shape.boreTeeth),
+      min: MIN_BORE_TEETH,
+      max: MAX_BORE_TEETH,
+      step: 1,
+      hint: t("prop.boreTeethHint"),
+      onChange: (value) => apply({ boreTeeth: normalizeBoreTeeth(value) }),
+    }, {
+      id: "boreFlat",
+      label: t("prop.boreFlatSpline"),
+      value: normalizeBoreFlat(shape.boreFlat, diameter, form, shape.boreTeeth),
+      min: normalizeBoreFlat(0.0001, diameter, form, shape.boreTeeth),
+      max: diameter,
+      step: 0.05,
+      hint: t("prop.boreFlatSplineHint"),
+      onChange: (value) => apply({ boreFlat: normalizeBoreFlat(value, diameter, form, shape.boreTeeth) }),
+    });
+  } else if (form !== "round") {
     const double = form === "doubleD";
     rows.push({
       id: "boreFlat",
@@ -8740,7 +8761,7 @@ export function ShapeInspector({
   const primaryProperties = shape.kind === "vase"
     ? properties.filter((property) => !property.id.startsWith("vase"))
     : shape.kind === "gear"
-    ? properties.filter((property) => ["centerHole", "boreShaft", "boreForm", "boreFlat", "boreClearance", "length", "width", "height"].includes(property.id))
+    ? properties.filter((property) => ["centerHole", "boreShaft", "boreForm", "boreTeeth", "boreFlat", "boreClearance", "length", "width", "height"].includes(property.id))
     : isThread
       ? properties.filter((property) => ["threadSize", "diameter", "threadLength", "headHeight", "headDiameter", "nutSize", "wingWidth", "knobLobes", "knobNotch", "collarHeight", "collarDiameter", "driveSize", "driveDepth", "headChamfer"].includes(property.id))
       : properties.filter((property) => shape.kind !== "text" || !TEXT_FILL_MORE_IDS.has(property.id));

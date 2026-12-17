@@ -2100,6 +2100,7 @@ export function createGearGeometry({
   ratchetDirection,
   boreForm,
   boreFlat,
+  boreTeeth,
   boreClearance,
 }: GearGeometryOptions) {
   const safeWidth = Math.max(0.01, width);
@@ -2111,7 +2112,7 @@ export function createGearGeometry({
   if (type === "worm") {
     const measures = wormMeasures(safeWidth, safeDepth, safeHeight, { gearPressureAngle, gearBacklash, wormStarts, wormDiameterFactor, wormHand });
     const bore = gearShaftBore(
-      { centerHoleSize: requestedCenterHoleSize, toothSize: requestedToothSize, boreForm, boreFlat, boreClearance },
+      { centerHoleSize: requestedCenterHoleSize, toothSize: requestedToothSize, boreForm, boreFlat, boreTeeth, boreClearance },
       safeWidth,
       safeDepth,
       { gearType: "worm", gearPressureAngle, gearBacklash, wormStarts, wormDiameterFactor, wormHand },
@@ -2141,7 +2142,7 @@ export function createGearGeometry({
   if (type === "wormWheel") {
     const measures = wormWheelMeasures(safeWidth, safeDepth, { teeth, gearPressureAngle, gearBacklash, wormStarts, wormDiameterFactor, wormHand, wormThroated });
     const bore = gearShaftBore(
-      { centerHoleSize: requestedCenterHoleSize, toothSize: requestedToothSize, boreForm, boreFlat, boreClearance },
+      { centerHoleSize: requestedCenterHoleSize, toothSize: requestedToothSize, boreForm, boreFlat, boreTeeth, boreClearance },
       safeWidth,
       safeDepth,
       { teeth, gearType: "wormWheel", gearPressureAngle, gearBacklash, wormStarts, wormDiameterFactor, wormHand, wormThroated },
@@ -2289,7 +2290,7 @@ export function createGearGeometry({
   const involute = isRatchet ? null : involuteOutlineStretch(safeWidth, safeDepth, profile);
   // Round, or with the flats of a motor shaft (Discussion #2436), the clearance included.
   const bore = gearShaftBore(
-    { centerHoleSize: requestedCenterHoleSize, toothSize: requestedToothSize, boreForm, boreFlat, boreClearance },
+    { centerHoleSize: requestedCenterHoleSize, toothSize: requestedToothSize, boreForm, boreFlat, boreTeeth, boreClearance },
     safeWidth,
     safeDepth,
     { ...profile, gearType: requestedType, ratchetToothDepth, ratchetDirection },

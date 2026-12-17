@@ -87,7 +87,7 @@ describe("shaft bore measures (Discussion #2436)", () => {
   });
 
   it("knows the motors' shafts as presets and finds them again", () => {
-    for (const preset of SHAFT_PRESETS) expect(shaftPresetOf(preset.diameter, { boreForm: preset.form, boreFlat: preset.flat })).toBe(preset);
+    for (const preset of SHAFT_PRESETS) expect(shaftPresetOf(preset.diameter, { boreForm: preset.form, boreFlat: preset.flat, boreTeeth: preset.teeth })).toBe(preset);
     expect(shaftPresetOf(5, { boreForm: "d", boreFlat: 4.4 })).toBeUndefined();
     expect(shaftPresetOf(5, {})).toBeUndefined();
   });

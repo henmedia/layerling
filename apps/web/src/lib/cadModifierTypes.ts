@@ -97,7 +97,15 @@ export type CadModifierProfileSegment =
  * The flats of a bore for a motor shaft (shaftBore.ts, Discussion #2436): a flat square to x at this distance
  * from the axis on +x, and with `double` a second on -x.
  */
-export type CadModifierBoreFlat = { offset: number; double: boolean };
+export type CadModifierBoreFlat = {
+  offset: number;
+  double: boolean;
+  /**
+   * A splined bore instead of flats (Discussion #1681); `offset` is then the radius between the splines. Each groove of the
+   * bore is as wide as +/- `tip` round its middle (radians), its straight flanks end at +/- `foot`; the first lies on +x.
+   */
+  spline?: { teeth: number; tip: number; foot: number };
+};
 
 export type CadModifierProfileLoop = {
   x: number;

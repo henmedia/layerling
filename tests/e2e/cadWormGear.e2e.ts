@@ -48,6 +48,7 @@ describe("worm and worm wheel exact CAD bodies and meshing (Discussion #2603)", 
     ["1-start right worm with round bore", { wormStarts: 1, wormHand: "right", centerHoleSize: 6 }],
     ["2-start left worm without bore", { wormStarts: 2, wormHand: "left", centerHoleSize: 0 }],
     ["4-start right worm with D-bore", { wormStarts: 4, wormHand: "right", centerHoleSize: 6, boreForm: "d" }],
+    ["1-start right worm with a splined bore", { wormStarts: 1, wormHand: "right", centerHoleSize: 5.92, boreForm: "spline", boreFlat: 5.32, boreTeeth: 25, boreClearance: 0.1 }],
     ["turned and lifted worm", { wormStarts: 1, wormHand: "right", rotationZ: -90, rotationX: 25, elevation: 3, x: 5, z: 31 }],
   ])("builds exact CAD worm matching display mesh: %s", (_name, extra) => {
     const d = wormOuterDiameter(2, DEFAULT_WORM_DIAMETER_FACTOR);
@@ -76,6 +77,7 @@ describe("worm and worm wheel exact CAD bodies and meshing (Discussion #2603)", 
     ["throated 1-start right worm wheel", { wormThroated: true, wormStarts: 1, wormHand: "right", centerHoleSize: 6 }],
     ["cylindrical 1-start right worm wheel", { wormThroated: false, wormStarts: 1, wormHand: "right", centerHoleSize: 6 }],
     ["throated 2-start left worm wheel with D-bore", { wormThroated: true, wormStarts: 2, wormHand: "left", centerHoleSize: 6, boreForm: "d" }],
+    ["throated 1-start right worm wheel with a splined bore", { wormThroated: true, wormStarts: 1, wormHand: "right", centerHoleSize: 5.92, boreForm: "spline", boreFlat: 5.32, boreTeeth: 25, boreClearance: 0.1 }],
     ["throated 4-start right worm wheel", { wormThroated: true, wormStarts: 4, wormHand: "right", centerHoleSize: 5 }],
   ])("builds exact CAD worm wheel matching display mesh: %s", (_name, extra) => {
     const throated = extra.wormThroated !== false;

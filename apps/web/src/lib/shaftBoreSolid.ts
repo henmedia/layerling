@@ -1,4 +1,6 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import type { CadModifierBoreFlat } from "@/lib/cadModifierTypes";
+import { shaftBoreLoop } from "@/lib/shaftBore";
 
 /** z up to y up: (x, y, z) -> (x, z, -y). x stays, so a flat on +x stays on +x. */
 const Z_TO_Y_UP = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
@@ -7,9 +9,26 @@ const Z_TO_Y_UP = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
  * The body a pulley's, gear's or Hirth joint's bore is cut with (shaftBore.ts, Discussion #2436), stood up on
  * y from 1 below the foot to 1 above `height`: a cylinder of the bore's radius, and for a motor shaft the
  * part beyond each flat taken off it - the same radius and flat offset the display mesh draws its ring from.
- * A round bore is the plain cylinder, as before.
+ * A round bore is the plain cylinder, as before; a splined one (Discussion #1681) its outline pushed up.
  */
-export function shaftBoreCutter(cad: OcctKernel, radius: number, flat: { offset: number; double: boolean } | undefined, height: number): ShapeHandle {
+export function shaftBoreCutter(cad: OcctKernel, radius: number, flat: CadModifierBoreFlat | undefined, height: number): ShapeHandle {
+  if (flat?.spline) {
+    if (!(flat.offset > 0 && flat.offset < radius)) throw new Error("The bore's splines lie outside it");
+    const loop = shaftBoreLoop({ radius, flat });
+    let from = { x: loop.x, y: -1, z: loop.z };
+    const edges = loop.segments.map((segment) => {
+      const to = { x: segment.x, y: -1, z: segment.z };
+      const middle = segment.kind === "arc" ? (segment.start + segment.end) / 2 : 0;
+      const edge = segment.kind === "arc"
+        ? cad.makeArcEdge(from, { x: segment.rx * Math.cos(middle), y: -1, z: segment.rx * Math.sin(middle) }, to)
+        : cad.makeLineEdge(from, to);
+      from = to;
+      return edge;
+    });
+    const solid = cad.extrude(cad.makeFace(cad.makeWire(edges)), 0, height + 2, 0);
+    if (!cad.isValid(solid)) throw new Error("The splined bore did not close into a valid solid");
+    return solid;
+  }
   let cutter = cad.translate(cad.makeCylinder(radius, height + 2), 0, 0, -1);
   if (flat) {
     if (!(flat.offset < radius && flat.offset > -radius)) throw new Error("The bore's flat lies outside it");

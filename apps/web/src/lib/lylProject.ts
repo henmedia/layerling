@@ -2615,7 +2615,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     // The centre hole's form (lib/shaftBore) and a Hirth joint's or pulley's teeth are brought within their limits, and a form it
     // does not know reads as round, when the body is built; so only a value of the wrong type is refused (Antigravity round 38).
     // Null reads as not set (a number that was NaN is written as null). A gear's teeth and hole are checked above.
-    const numbers = kind === "gear" ? (["boreFlat", "boreClearance"] as const) : (["teeth", "toothSize", "centerHoleSize", "boreFlat", "boreClearance", "hirthSteepFlank"] as const);
+    const numbers = kind === "gear" ? (["boreFlat", "boreTeeth", "boreClearance"] as const) : (["teeth", "toothSize", "centerHoleSize", "boreFlat", "boreTeeth", "boreClearance", "hirthSteepFlank"] as const);
     for (const key of numbers) {
       if (definition[key] !== undefined && definition[key] !== null) finiteNumber(definition[key], `${label}.${key}`);
     }

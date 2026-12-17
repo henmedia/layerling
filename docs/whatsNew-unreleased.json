@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Gears that fit on a servo",
+      "da": "Tandhjul, der passer på en servo",
+      "de": "Zahnräder, die auf ein Servo passen"
+    },
+    "body": {
+      "en": "The hole of a gear, pulley or Hirth joint can now be splined for a servo's toothed shaft. Pick 25, 24 or 21 splines from the list, or type your own measures; print a thin test piece first.",
+      "da": "Hullet i et tandhjul, en remskive eller et Hirth-led kan nu være fortandet til en servos aksel. Vælg 25, 24 eller 21 tænder på listen, eller skriv dine egne mål; print først et tyndt prøvestykke.",
+      "de": "Die Bohrung von Zahnrad, Riemenscheibe und Hirth-Verzahnung kann jetzt für die Welle eines Servos verzahnt sein. Wähle 25, 24 oder 21 Zähne aus der Liste oder gib eigene Maße ein; drucke zuerst ein dünnes Probestück."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
+  },
+  {
+    "title": {
       "en": "Pull the height from below, too",
       "da": "Træk også i højden nedefra",
       "de": "Höhe auch von unten ziehen"
@@ -102,10 +117,10 @@
     },
     "guide": {
       "section": "gridfinity"
-      }
-    },
-    {
-      "title": {
+    }
+  },
+  {
+    "title": {
       "en": "Measure from edge to edge",
       "da": "Mål fra kant til kant",
       "de": "Von Kante zu Kante messen"

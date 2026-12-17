@@ -60,6 +60,7 @@ export const settingKinds = {
   centerHoleSize: ["gear", "hirth", "pulley"],
   boreForm: ["gear", "hirth", "pulley"],
   boreFlat: ["gear", "hirth", "pulley"],
+  boreTeeth: ["gear", "hirth", "pulley"],
   boreClearance: ["gear", "hirth", "pulley"],
   pulleyBeltWidth: ["pulley"],
   pulleyFlange: ["pulley"],

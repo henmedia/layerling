@@ -303,6 +303,12 @@ export function createHirthGeometry(width: number, height: number, depth: number
   // has to pass through. Fanned from the bottom corner across from that side.
   const wall = (b1: P, b2: P, t1: P, t2: P, sign: number, low1?: P, low2?: P) => {
     const polygon: P[] = low1 ? [b2, t2, t1, low1, b1] : low2 ? [b1, b2, low2, t2, t1] : [b1, b2, t2, t1];
+    if (sign < 0 && shapedBore?.flat?.spline) {
+      // A splined bore (Discussion #1681): every piece of its wall faces as it lies, towards the axis.
+      const inward: P = [-(b1[0] + b2[0]), 0, -(b1[2] + b2[2])];
+      for (let corner = 1; corner + 1 < polygon.length; corner += 1) flat(polygon[0], polygon[corner], polygon[corner + 1], inward);
+      return;
+    }
     const side = sign < 0 ? flatSide(b1, b2) : 0;
     const a = polygon[0];
     for (let corner = 1; corner + 1 < polygon.length; corner += 1) {
