@@ -2782,11 +2782,13 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
     const [cx, cy, cz] = vertices[faces[faceIndex][2]];
     return (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
   };
+  const hasNonManifold = more.size > 0;
   const orientation = new Int8Array(faceCount);
   const pieceOf = new Int32Array(faceCount).fill(-1);
-  const pieceVolume: number[] = [];
-  /** A piece every edge of which has exactly two faces: only such a shell can enclose a cavity or hold one. */
-  const pieceClosed: boolean[] = [];
+  let pieceVolume: number[] = [];
+  /** A piece every edge of which is balanced by its own faces: only such a shell can enclose a cavity or hold one. */
+  let pieceClosed: boolean[] = [];
+  const pieceHasBoundary: boolean[] = [];
   // Each face is put on the stack once, when it gets its orientation.
   const stack = new Int32Array(faceCount);
   for (let seed = 0; seed < faceCount; seed += 1) {
@@ -2798,6 +2800,7 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
     stack[height++] = seed;
     let piece = 0;
     let closed = true;
+    let hasBoundary = false;
     while (height > 0) {
       const current = stack[--height];
       piece += orientation[current] * signedVolume(current);
@@ -2807,10 +2810,13 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
         const b = ids[face[(corner + 1) % 3]];
         if (a === b) continue;
         const slot = slotOf(a, b);
-        const rest = edgeSecond[slot] === -1 ? undefined : more.get(slot);
-        // Only propagate orientation across manifold edges (two faces): walking across a non-manifold edge
-        // (three or more faces, where two sheets kiss or grid welding collapsed a sliver) flips the other sheet.
-        if (edgeSecond[slot] === -1 || rest) {
+        if (edgeSecond[slot] === -1) {
+          closed = false;
+          hasBoundary = true;
+          continue;
+        }
+        // Only walk manifold edges (two faces) first; non-manifold edges (3+ faces) are resolved below.
+        if (hasNonManifold && more.has(slot)) {
           closed = false;
           continue;
         }
@@ -2826,6 +2832,217 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
     }
     pieceVolume.push(piece);
     pieceClosed.push(closed);
+    if (hasNonManifold) pieceHasBoundary.push(hasBoundary);
+  }
+  if (hasNonManifold) {
+    const pieceCount = pieceVolume.length;
+    // A piece with no boundary edges whose own faces balance (as many a -> b as b -> a) at every non-manifold edge
+    // is a complete closed shell on its own and keeps its own volume sign.
+    const selfClosed = new Uint8Array(pieceCount);
+    for (let p = 0; p < pieceCount; p += 1) {
+      if (!pieceHasBoundary[p]) selfClosed[p] = 1;
+    }
+    const edgeBalance = new Map<number, number>();
+    for (const [slot, rest] of more) {
+      edgeBalance.clear();
+      const low = edgeLow[slot];
+      const high = edgeHigh[slot];
+      const addFace = (f: number) => {
+        const p = pieceOf[f];
+        if (!selfClosed[p]) return;
+        const d = orientation[f] * runs(f, low, high);
+        edgeBalance.set(p, (edgeBalance.get(p) ?? 0) + d);
+      };
+      addFace(edgeFirst[slot]);
+      addFace(edgeSecond[slot]);
+      for (let i = 0; i < rest.length; i += 1) addFace(rest[i]);
+      for (const [p, sum] of edgeBalance) {
+        if (sum !== 0) selfClosed[p] = 0;
+      }
+    }
+    for (let p = 0; p < pieceCount; p += 1) {
+      if (selfClosed[p]) pieceClosed[p] = true;
+    }
+    // Join open pieces that meet at non-manifold edges.
+    const parent = new Int32Array(pieceCount);
+    for (let p = 0; p < pieceCount; p += 1) parent[p] = p;
+    const find = (x: number): number => {
+      let r = x;
+      while (parent[r] !== r) r = parent[r];
+      while (parent[x] !== r) {
+        const next = parent[x];
+        parent[x] = r;
+        x = next;
+      }
+      return r;
+    };
+    const unite = (a: number, b: number) => {
+      const ra = find(a);
+      const rb = find(b);
+      if (ra !== rb) {
+        if (ra < rb) parent[rb] = ra;
+        else parent[ra] = rb;
+      }
+    };
+    const openEdgeSlots: number[] = [];
+    for (const [slot, rest] of more) {
+      let firstOpen = -1;
+      let openCount = 0;
+      const checkFace = (f: number) => {
+        const p = pieceOf[f];
+        if (selfClosed[p]) return;
+        openCount += 1;
+        if (firstOpen === -1) firstOpen = p;
+        else unite(firstOpen, p);
+      };
+      checkFace(edgeFirst[slot]);
+      checkFace(edgeSecond[slot]);
+      for (let i = 0; i < rest.length; i += 1) checkFace(rest[i]);
+      if (openCount >= 2) openEdgeSlots.push(slot);
+    }
+    if (openEdgeSlots.length > 0) {
+      // Group old pieces by their union-find root.
+      const groupMembers = new Map<number, number[]>();
+      for (let p = 0; p < pieceCount; p += 1) {
+        if (selfClosed[p]) continue;
+        const r = find(p);
+        let list = groupMembers.get(r);
+        if (!list) {
+          list = [];
+          groupMembers.set(r, list);
+        }
+        list.push(p);
+      }
+      // Majority sign of each open piece relative to stored winding.
+      const storedVote = new Int32Array(pieceCount);
+      for (let f = 0; f < faceCount; f += 1) {
+        const p = pieceOf[f];
+        if (!selfClosed[p]) storedVote[p] += orientation[f];
+      }
+      const storedAlign = new Int8Array(pieceCount);
+      for (let p = 0; p < pieceCount; p += 1) storedAlign[p] = storedVote[p] >= 0 ? 1 : -1;
+      // Check whether stored winding (with each piece aligned to its stored majority) balances at every
+      // non-manifold edge of each multi-piece open group.
+      const groupBalanced = new Map<number, boolean>();
+      for (const [r, members] of groupMembers) {
+        if (members.length > 1) groupBalanced.set(r, true);
+      }
+      for (let i = 0; i < openEdgeSlots.length; i += 1) {
+        const slot = openEdgeSlots[i];
+        const rest = more.get(slot)!;
+        const low = edgeLow[slot];
+        const high = edgeHigh[slot];
+        let root = -1;
+        let sum = 0;
+        const accum = (f: number) => {
+          const p = pieceOf[f];
+          if (selfClosed[p]) return;
+          if (root === -1) root = find(p);
+          sum += storedAlign[p] * orientation[f] * runs(f, low, high);
+        };
+        accum(edgeFirst[slot]);
+        accum(edgeSecond[slot]);
+        for (let j = 0; j < rest.length; j += 1) accum(rest[j]);
+        if (root !== -1 && groupBalanced.get(root) && sum !== 0) {
+          groupBalanced.set(root, false);
+        }
+      }
+      // Assign compact piece indices in ascending order of first piece index.
+      const newPieceOfOld = new Int32Array(pieceCount).fill(-1);
+      const nextPieceVolume: number[] = [];
+      const nextPieceClosed: boolean[] = [];
+      const pieceAlign = new Int8Array(pieceCount).fill(1);
+      const unbalancedRoots = new Set<number>();
+      for (let p = 0; p < pieceCount; p += 1) {
+        if (newPieceOfOld[p] !== -1) continue;
+        const newIndex = nextPieceVolume.length;
+        if (selfClosed[p]) {
+          newPieceOfOld[p] = newIndex;
+          nextPieceVolume.push(pieceVolume[p]);
+          nextPieceClosed.push(true);
+          continue;
+        }
+        const r = find(p);
+        const members = groupMembers.get(r)!;
+        if (members.length === 1) {
+          newPieceOfOld[p] = newIndex;
+          nextPieceVolume.push(pieceVolume[p]);
+          nextPieceClosed.push(false);
+          continue;
+        }
+        for (let i = 0; i < members.length; i += 1) newPieceOfOld[members[i]] = newIndex;
+        if (groupBalanced.get(r)) {
+          let vol = 0;
+          let closed = true;
+          for (let i = 0; i < members.length; i += 1) {
+            const m = members[i];
+            pieceAlign[m] = storedAlign[m];
+            vol += storedAlign[m] * pieceVolume[m];
+            if (pieceHasBoundary[m]) closed = false;
+          }
+          nextPieceVolume.push(vol);
+          nextPieceClosed.push(closed);
+        } else {
+          unbalancedRoots.add(r);
+          nextPieceVolume.push(0);
+          nextPieceClosed.push(false);
+        }
+      }
+      // Update pieceOf and orientation for balanced / unchanged pieces; collect faces of unbalanced groups.
+      const unbalancedFaces = new Map<number, number[]>();
+      for (let f = 0; f < faceCount; f += 1) {
+        const oldP = pieceOf[f];
+        const newP = newPieceOfOld[oldP];
+        pieceOf[f] = newP;
+        if (!selfClosed[oldP] && unbalancedRoots.has(find(oldP))) {
+          orientation[f] = 0;
+          let list = unbalancedFaces.get(newP);
+          if (!list) {
+            list = [];
+            unbalancedFaces.set(newP, list);
+          }
+          list.push(f);
+        } else {
+          orientation[f] *= pieceAlign[oldP];
+        }
+      }
+      // Unbalanced open groups fall back to the original DFS walk across all their edges in face-list order.
+      for (const [newP, faceList] of unbalancedFaces) {
+        let vol = 0;
+        for (let k = 0; k < faceList.length; k += 1) {
+          const seed = faceList[k];
+          if (orientation[seed] !== 0) continue;
+          orientation[seed] = 1;
+          let height = 0;
+          stack[height++] = seed;
+          while (height > 0) {
+            const current = stack[--height];
+            vol += orientation[current] * signedVolume(current);
+            const face = faces[current];
+            for (let corner = 0; corner < 3; corner += 1) {
+              const a = ids[face[corner]];
+              const b = ids[face[(corner + 1) % 3]];
+              if (a === b) continue;
+              const slot = slotOf(a, b);
+              const visit = (neighbour: number) => {
+                if (neighbour < 0 || pieceOf[neighbour] !== newP || orientation[neighbour] !== 0) return;
+                const direction = runs(neighbour, a, b);
+                if (direction === 0) return;
+                orientation[neighbour] = -direction * orientation[current];
+                stack[height++] = neighbour;
+              };
+              visit(edgeFirst[slot]);
+              visit(edgeSecond[slot]);
+              const rest = edgeSecond[slot] === -1 ? undefined : more.get(slot);
+              if (rest) for (let i = 0; i < rest.length; i += 1) visit(rest[i]);
+            }
+          }
+        }
+        nextPieceVolume[newP] = vol;
+      }
+      pieceVolume = nextPieceVolume;
+      pieceClosed = nextPieceClosed;
+    }
   }
   /** Whether a closed piece's faces, turned as the walk turned them, agree across every edge (an orientable shell). */
   const agreesEverywhere = (faceList: readonly number[]) => {
@@ -2997,7 +3214,6 @@ function enclosedCavities(
   for (let piece = 0; piece < pieceCount; piece += 1) bounds.set([Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity], piece * 6);
   /** Which way each piece is wound as stored: + where most of its area runs the way the walk turned it to enclose a positive volume. */
   const agreement = new Float64Array(pieceCount);
-  const firstFace = new Int32Array(pieceCount).fill(-1);
   const facesOf = new Map<number, number[]>();
   shells.forEach((piece) => facesOf.set(piece, []));
   for (let index = 0; index < faces.length; index += 1) {
@@ -3005,7 +3221,6 @@ function enclosedCavities(
     const list = facesOf.get(piece);
     if (!list) continue;
     list.push(index);
-    if (firstFace[piece] === -1) firstFace[piece] = index;
     const [a, b, c] = faces[index].map((corner) => vertices[corner]);
     for (const point of [a, b, c]) {
       for (let axis = 0; axis < 3; axis += 1) {
@@ -3025,8 +3240,8 @@ function enclosedCavities(
     }
     return true;
   };
-  /** Whether `point` lies inside the closed shell `piece`, by its winding number (solid angles summed). */
-  const insideBySolidAngle = (point: readonly [number, number, number], piece: number) => {
+  /** Absolute winding number of the closed shell `piece` around `point` (solid angles summed). */
+  const solidAngleWinding = (point: readonly [number, number, number], piece: number) => {
     let sum = 0;
     for (const index of facesOf.get(piece) as number[]) {
       const face = faces[index];
@@ -3041,7 +3256,7 @@ function enclosedCavities(
       const below = la * lb * lc + (ax * bx + ay * by + az * bz) * lc + (ax * cx + ay * cy + az * cz) * lb + (bx * cx + by * cy + bz * cz) * la;
       sum += 2 * Math.atan2(triple, below);
     }
-    return Math.abs(sum / (4 * Math.PI)) > 0.5;
+    return Math.abs(sum / (4 * Math.PI));
   };
   /*
    * A large orientable shell asked about more than once (a fine outer hull round many small cavities) answers by a ray
@@ -3050,7 +3265,7 @@ function enclosedCavities(
    * lies on a face, the solid angles decide as before (round 35, 12).
    */
   const grids = new Map<number, RayGrid | null>();
-  const inside = (point: readonly [number, number, number], piece: number) => {
+  const windingAt = (point: readonly [number, number, number], piece: number) => {
     let grid = grids.get(piece);
     if (grid === undefined) {
       const list = facesOf.get(piece) as number[];
@@ -3059,19 +3274,34 @@ function enclosedCavities(
     }
     if (grid) {
       const winding = rayGridWinding(grid, point);
-      if (winding !== null) return Math.abs(winding) > 0.5;
+      if (winding !== null) return Math.abs(winding);
     }
-    return insideBySolidAngle(point, piece);
+    return solidAngleWinding(point, piece);
+  };
+  const centroidOf = (faceIndex: number): [number, number, number] => {
+    const face = faces[faceIndex];
+    return [
+      (vertices[face[0]][0] + vertices[face[1]][0] + vertices[face[2]][0]) / 3,
+      (vertices[face[0]][1] + vertices[face[1]][1] + vertices[face[2]][1]) / 3,
+      (vertices[face[0]][2] + vertices[face[1]][2] + vertices[face[2]][2]) / 3,
+    ];
+  };
+  /** Whether `inner` lies inside `outer`; skips a face of `inner` that sits directly on `outer`'s wall (winding ~ 0.5). */
+  const shellInside = (inner: number, outer: number) => {
+    const list = facesOf.get(inner) as number[];
+    let last = 0;
+    for (let k = 0; k < list.length; k += 1) {
+      last = windingAt(centroidOf(list[k]), outer);
+      if (Math.abs(last - 0.5) >= 0.05) return last > 0.5;
+    }
+    return last > 0.5;
   };
   for (const piece of shells) {
-    // The middle of the piece's first face stands for it: shells that are walls of one solid do not cross.
-    const face = faces[firstFace[piece]];
-    const point: [number, number, number] = [0, 1, 2].map((axis) => (vertices[face[0]][axis] + vertices[face[1]][axis] + vertices[face[2]][axis]) / 3) as [number, number, number];
     let depth = 0;
     let around = -1;
     for (const other of shells) {
       if (other === piece || !within(piece, other) || Math.abs(pieceVolume[other]) <= Math.abs(pieceVolume[piece])) continue;
-      if (!inside(point, other)) continue;
+      if (!shellInside(piece, other)) continue;
       depth += 1;
       if (around === -1 || Math.abs(pieceVolume[other]) < Math.abs(pieceVolume[around])) around = other;
     }
