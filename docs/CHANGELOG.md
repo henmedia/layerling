@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, tenth pass, part 3 (the day of an update):** What happens on the day of an update was gone through with stored data of 1.195.0 and 1.204.0, an old tab still open, and an older server. When the browser's storage is full, an update that cannot be stored takes its half-written files away again, so there is room for saving designs. One damaged entry in the list of designs no longer hides all the others on the start page, and damaged settings of the cookie cutter fall back to sound ones. A tab from before the update that cannot load a language or the CAD program any more now offers the reload at once.
+
 - **Whole-project check, tenth pass, part 1 (the latest additions together):** Split with interlocking teeth cut flat instead of toothed wherever the plane met more than one separate piece, as with the letters of a text, the legs of a stool or a group of several bodies, although the message counted the teeth. Every piece gets its teeth now. The new text curves, the AI bridge's sketch outlines, the cove clearance and the new standard measures were tried together and with the older tools; designs saved before keep their nuts, screw heads and countersinks.
 
 - **FAQ: flat colour layers and grouping (Discussion #2806, microenh):** The answer on colours in the slicer now says to keep flat colour layers that lie on each other as separate bodies or a bundle: on a group, which is one body with painted faces, the slicer can carry the paint into the layers below.
