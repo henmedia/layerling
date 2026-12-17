@@ -341,3 +341,81 @@ export function splitSolidByColors(runtime: ManifoldToplevel, input: ColorSplitM
   if (pieces.length < 2) return { error: "oneColor" };
   return { pieces, base, fine: [...fine] };
 }
+
+/**
+ * Several bodies, each closed by itself (a green box set on a red one, a lid on its box): every body keeps its own shape
+ * and is cut by its own paint only. Read as one mesh, the faces where two bodies touch would lie inside it and count as
+ * paint: the level sets would draw a jagged seam between them and push the one colour into the other (Discussion #2798).
+ * So a body of one colour is a piece of that colour as it is, a painted one is cut as splitSolidByColors cuts it, and the
+ * pieces of one colour are joined. Where bodies of two colours overlap, the colour with less area keeps the overlap, as a
+ * painted spot is cut out of what is round it; the colour with the most area is what is left. Null when a body is not
+ * closed by itself, as the parts of a coloured 3MF (one open shell per colour): those close only together, as one mesh.
+ */
+export function splitBodiesByColors(runtime: ManifoldToplevel, inputs: readonly ColorSplitMesh[], options: ColorSplitOptions, created: Disposable[]): ColorSplitResult | null {
+  if (inputs.length < 2) return null;
+  const regions: ColorSplitPiece[] = [];
+  const areas = new Map<string, number>();
+  const fine = new Set<string>();
+  for (const input of inputs) {
+    const mesh = weldedMesh(input);
+    if (!mesh.faces.length) continue;
+    const body = bodyOf(runtime, mesh, created);
+    if (!body) return null;
+    const own = colorAreas(mesh);
+    own.forEach((entry) => areas.set(entry.color, (areas.get(entry.color) ?? 0) + entry.area));
+    if (own.length < 2) {
+      regions.push({ color: own[0].color, solid: body });
+      continue;
+    }
+    const cut = splitSolidByColors(runtime, input, options, created);
+    if ("error" in cut) {
+      // All its paint too fine to cut: the body stays whole, in the colour with the most area.
+      own.slice(1).forEach((entry) => fine.add(entry.color));
+      regions.push({ color: own[0].color, solid: body });
+      continue;
+    }
+    regions.push(...cut.pieces);
+    cut.fine.forEach((color) => fine.add(color));
+  }
+  const ranked = [...areas.entries()].sort((left, right) => right[1] - left[1]).map(([color]) => color);
+  if (ranked.length < 2) return { error: "oneColor" };
+  const base = ranked[0];
+  // Past the most colours one split makes, a colour joins the colour with the most area, as its paint does in one body.
+  const order = ranked.slice(1, MAX_COLOR_SPLIT_COLORS);
+  ranked.slice(MAX_COLOR_SPLIT_COLORS).forEach((color) => fine.add(color));
+  const colorOf = (color: string) => (order.includes(color) ? color : base);
+  const joined = new Map<string, Solid>();
+  for (const region of regions) {
+    const color = colorOf(region.color);
+    const before = joined.get(color);
+    if (!before) {
+      joined.set(color, region.solid);
+      continue;
+    }
+    const both = before.add(region.solid);
+    created.push(both);
+    joined.set(color, both);
+  }
+  // The colour with the least area first: what it covers is taken out of every colour after it.
+  const solids = new Map<string, Solid>();
+  let taken: Solid | null = null;
+  for (const color of [...order].reverse().concat(base)) {
+    const whole = joined.get(color);
+    if (!whole) continue;
+    let own = whole;
+    if (taken) {
+      own = whole.subtract(taken);
+      created.push(own);
+      const grown: Solid = taken.add(whole);
+      created.push(grown);
+      taken = grown;
+    } else {
+      taken = whole;
+    }
+    if (!own.isEmpty()) solids.set(color, own);
+  }
+  const pieces = [...order, base].filter((color) => solids.has(color)).map((color) => ({ color, solid: solids.get(color)! }));
+  pieces.forEach((piece) => fine.delete(piece.color));
+  if (pieces.length < 2) return { error: "oneColor" };
+  return { pieces, base, fine: [...fine] };
+}
