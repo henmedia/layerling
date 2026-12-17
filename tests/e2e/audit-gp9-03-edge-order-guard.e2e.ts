@@ -104,6 +104,22 @@ async function prepareShape(shape: WorkplaneShape) {
 
 const base = { color: "#3b82f6", x: 0, z: 0, elevation: 0, rotation: 0, locked: false, hidden: false } as const;
 
+/** Number and place only. */
+const PLATE_WITH_POCKETS_EDGES: readonly (readonly [id: number, x: number, y: number, z: number])[] = [
+  [0, -30, 0, 0], [1, -30, 5, 20], [2, -30, 10, 0], [3, -30, 5, -20],
+  [4, 0, 0, -20], [5, 30, 0, 0], [6, 0, 0, 20], [7, 0, 10, 20],
+  [8, 30, 5, 20], [9, 0, 10, -20], [10, 30, 10, 0], [11, -19.84, 10, -10],
+  [12, 0.17, 10, -10], [13, -19.86, 10, 10], [14, 0, 10, 13.5], [15, -3.5, 10, 10],
+  [16, 3.5, 10, 10], [17, 0, 10, 6.5], [18, 20.18, 10, -10], [19, 20, 10, 15.5],
+  [20, 25.5, 10, 10], [21, 20, 10, 4.5], [22, 14.5, 10, 10], [23, 30, 5, -20],
+  [24, -16, 8, -10], [25, -19.84, 6, -10], [26, 4.5, 8, -10], [27, 0.17, 6, -10],
+  [28, -17, 7, 10], [29, -19.86, 4, 10], [30, -3.5, 8, 13.5], [31, 3.5, 8, 13.5],
+  [32, 0, 6, 13.5], [33, -3.5, 8, 6.5], [34, -3.5, 6, 10], [35, 3.5, 8, 6.5],
+  [36, 3.5, 6, 10], [37, 0, 6, 6.5], [38, 25, 8, -10], [39, 20.18, 6, -10],
+  [40, 14.5, 8, 15.5], [41, 25.5, 8, 15.5], [42, 20, 6, 15.5], [43, 25.5, 8, 4.5],
+  [44, 25.5, 6, 10], [45, 14.5, 8, 4.5], [46, 20, 6, 4.5], [47, 14.5, 6, 10],
+];
+
 const PLATE_WITH_HOLES_EDGES: readonly EdgePlace[] = [
   [0, 1, -30, 0, 0], [1, 1, -30, 5, 20], [2, 1, -30, 10, 0], [3, 1, -30, 5, -20],
   [4, 1, 0, 0, -20], [5, 1, 0, 0, 20], [6, 1, 30, 0, 0], [7, 1, -14.82, 0, 0],
@@ -197,5 +213,30 @@ describe("edge-number order guard for stored edge references (Audit gp9-03)", ()
     const stepText = cad.exportStep(rawSolid);
     const stepShape = await importedShapeFromStep("guard.step", new TextEncoder().encode(stepText).buffer as ArrayBuffer);
     expectEdgeOrder(await prepareShape(stepShape), IMPORTED_STEP_EDGES);
+  });
+
+  // Holes cut in one batch instead of one by one gave these edges other numbers, with the same volume and counts (pass 8).
+  it("keeps the numbers of a plate with many pockets", async () => {
+    const { groupedShape } = await import("@/lib/editorBooleans");
+    const pockets: readonly (readonly ["cylinder" | "box", number, number, number, number])[] = [
+      ["cylinder", -20, -10, 8, 6],
+      ["cylinder", -20, 10, 6, 4],
+      ["cylinder", 0, -10, 9, 6],
+      ["box", 0, 10, 7, 6],
+      ["box", 0, 10, 4, 6],
+      ["cylinder", 20, -10, 10, 6],
+      ["box", 20, 10, 11, 6],
+      ["cylinder", 20, 10, 6, 6],
+    ];
+    const plate = groupedShape([
+      { ...base, id: "plate", name: "Plate", kind: "box", width: 60, depth: 40, height: 10, size: 60 },
+      ...pockets.map(([kind, x, z, width, elevation], index) => ({ ...base, id: `p${index}`, name: "Pocket", kind, hole: true, x, z, width, depth: width, height: 12, elevation, size: width })),
+    ])!;
+    const edges = await prepareShape(plate);
+    expect(edges.map((edge) => edge.id)).toEqual(PLATE_WITH_POCKETS_EDGES.map(([id]) => id));
+    PLATE_WITH_POCKETS_EDGES.forEach(([id, ...place], index) => {
+      const at = edgeMean(edges[index]);
+      expect(Math.hypot(at[0] - place[0], at[1] - place[1], at[2] - place[2]), `edge #${id} is now at ${at.map((value) => value.toFixed(2)).join(", ")}`).toBeLessThan(0.02);
+    });
   });
 });
