@@ -19,7 +19,8 @@ import type { Vec3 } from "@/lib/editorMeshCore";
  *   f(p) = min(depth - d_patch(p), d_rest(p) - d_patch(p)) > 0
  *
  * with d_patch the distance to the patch and d_rest the distance to the faces not handed out yet; the solid is then cut
- * out of what is left of the body. Patches handed out earlier count for neither, so two colours' common border is drawn
+ * out of the body, less what the patches before it took there, and what is left at the end is the body less all of them.
+ * Patches handed out earlier count for neither, so two colours' common border is drawn
  * only once and no sliver of the one is left along the other. Outside, every piece is the body's own surface (it is cut
  * out of the body); only the seams inside come from the level set's grid, with their corners refined onto the true
  * border, so a seam on the surface follows the paint's edge within a fraction of a millimetre.
@@ -239,6 +240,12 @@ export function splitSolidByColors(runtime: ManifoldToplevel, input: ColorSplitM
   const bodyBox = new THREE.Box3();
   mesh.vertices.forEach((vertex) => bodyBox.expandByPoint(new THREE.Vector3(...vertex)));
   const madeOf = new Map<string, Solid[]>();
+  // What each set took, with its box (a hair larger, for solids that only touch), in the order they were handed out.
+  const takenSoFar: { solid: Solid; box: THREE.Box3 }[] = [];
+  const boxOf = (solid: Solid) => {
+    const { min, max } = solid.boundingBox();
+    return new THREE.Box3(new THREE.Vector3(...min), new THREE.Vector3(...max)).expandByScalar(1e-3);
+  };
   let rest = body;
   const point = new THREE.Vector3();
   const hit = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
@@ -282,8 +289,19 @@ export function splitSolidByColors(runtime: ManifoldToplevel, input: ColorSplitM
       fine.add(color);
       continue;
     }
-    const piece = rest.intersect(region);
+    // What this set may take: the body within its region, less what the sets before it took there. Only those whose
+    // boxes reach into the region count, and the body is cut down to the region first: taking each set out of the whole
+    // rest in turn made the rest ever larger, and forty painted dots ran the kernel out of memory.
+    const regionBox = boxOf(region);
+    let piece = body.intersect(region);
     created.push(piece);
+    const before = takenSoFar.filter((entry) => entry.box.intersectsBox(regionBox)).map((entry) => entry.solid);
+    if (before.length) {
+      const earlier = before.length === 1 ? before[0] : runtime.Manifold.union(before);
+      if (earlier !== before[0]) created.push(earlier);
+      piece = piece.subtract(earlier);
+      created.push(piece);
+    }
     // Slivers the grid leaves along a border stay with the rest: an island far smaller than the patch's own solid.
     const islands = piece.decompose();
     created.push(...islands);
@@ -295,10 +313,15 @@ export function splitSolidByColors(runtime: ManifoldToplevel, input: ColorSplitM
     }
     const taken = solids.length === islands.length ? piece : runtime.Manifold.compose(solids);
     if (taken !== piece) created.push(taken);
-    const next = rest.subtract(taken);
-    created.push(next);
-    rest = next;
+    takenSoFar.push({ solid: taken, box: boxOf(taken) });
     madeOf.set(color, [...(madeOf.get(color) ?? []), taken]);
+  }
+  // The rest: the body less everything taken, in one go.
+  if (takenSoFar.length) {
+    const all = takenSoFar.length === 1 ? takenSoFar[0].solid : runtime.Manifold.union(takenSoFar.map((entry) => entry.solid));
+    if (all !== takenSoFar[0].solid) created.push(all);
+    rest = body.subtract(all);
+    created.push(rest);
   }
 
   // Of the rest, slivers left between two colours' solids join the colour they touch.
