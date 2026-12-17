@@ -4660,7 +4660,7 @@ function curvedTextPartPatch(child: WorkplaneShape, scaleX: number, scaleZ: numb
  * Whether a resized group holds curved text that only a mesh can show as it is drawn: letters on a circle or a curve have
  * one size, so stretched more one way than the other they keep the smaller one once the group is opened.
  */
-function stretchesCurvedText(group: WorkplaneShape): boolean {
+export function stretchesCurvedText(group: WorkplaneShape): boolean {
   if (!group.groupedShapes?.length || !groupIsResized(group)) return false;
   const stretch = groupedContentScale(group, localGroupBounds(group.groupedShapes));
   return group.groupedShapes.some((child) => {

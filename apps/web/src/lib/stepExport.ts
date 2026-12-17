@@ -18,7 +18,7 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { applyCadTransform, isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
 import { hingeWorldParts } from "@/lib/hingeParts";
-import { expandBundles, exportBundleScopeOf, groupOpensAsDrawn, restoreGroupedChildren, splitBoreTube } from "@/lib/editorBooleans";
+import { expandBundles, exportBundleScopeOf, groupOpensAsDrawn, restoreGroupedChildren, splitBoreTube, stretchesCurvedText } from "@/lib/editorBooleans";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
 import { groupedContentScale } from "@/lib/groupScale";
@@ -944,6 +944,12 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
       const children = restoreGroupedChildren(shape).filter((child) => !child.hidden);
       if (children.some((child) => !child.hole)) {
         const inner = await buildOpenableGroupScope(brep, shape, skipped, budget);
+        holes.push(...inner.map((part) => ({ box: part.box, solid: part.solid })));
+      } else if (stretchesCurvedText(shape) && !shape.groupedShapes!.some((child) => child.groupedShapes?.length)) {
+        // The editor cuts with such a group as it is drawn, its letters stretched along: its parts are built as bodies
+        // at their own size, and what comes out is stretched (opened, the hole was up to 28 % off).
+        const solid = { ...shape, hole: false, groupedShapes: shape.groupedShapes!.map((child) => ({ ...child, hole: false })) };
+        const inner = await buildOpenableGroupScope(brep, solid, skipped, budget);
         holes.push(...inner.map((part) => ({ box: part.box, solid: part.solid })));
       } else {
         await collectHoles(brep, children, skipped, holes, budget);

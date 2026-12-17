@@ -134,4 +134,22 @@ describe("stretched group with textPath STEP export (audit gp10-08)", () => {
     const actualVol = stepVol?.ok ? stepVol.value : 0;
     expect(Math.abs(actualVol - expectedVol) / expectedVol).toBeLessThan(0.01);
   }, 60_000);
+
+  it("cuts a plate with such a group as a hole as the editor does, whether its parts are solids or holes", async () => {
+    const box = (id: string, fields: Partial<WorkplaneShape>) => canonicalizeShape({ id, name: id, kind: "box", color: "#888888", x: 0, z: 0, elevation: 0, size: 4, width: 4, depth: 4, height: 4, rotation: 0, ...fields } as WorkplaneShape);
+    for (const hole of [false, true]) {
+      const group = (await buildGroupedShapeFromSelection([{ ...makeTextPathShape(), hole }, box("pin", { hole })], 500_000)).group!;
+      const stretched = canonicalizeShape({ ...group, hole: true, elevation: 2, width: group.width * 1.4, depth: group.depth * 0.8, height: group.height * 1.2, rotation: 25, mirrorX: true });
+      const plate = box("plate", { size: 120, width: 120, depth: 120, height: 30 });
+      const cut = (await buildGroupedShapeFromSelection([plate, stretched], 500_000)).group!;
+      const result = await exportShapesToStep([cut]);
+      expect(result.skipped).toEqual([]);
+      const back = await brepApi.importSTEP(result.blob);
+      const volume = back.ok ? brepApi.measureVolume(back.value) : null;
+      const removed = 120 * 120 * 30 - (volume?.ok ? volume.value : 0);
+      const drawn = 120 * 120 * 30 - designVolume(cut);
+      expect(drawn).toBeGreaterThan(500);
+      expect(Math.abs(removed - drawn) / drawn, `parts as ${hole ? "holes" : "solids"}`).toBeLessThan(0.01);
+    }
+  }, 60_000);
 });
