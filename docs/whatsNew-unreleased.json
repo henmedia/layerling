@@ -1,6 +1,18 @@
 [
   {
     "title": {
+      "en": "Please save and reload all open layerling tabs",
+      "da": "Gem og genindlæs alle åbne layerling-faner",
+      "de": "Bitte alle offenen layerling-Tabs speichern und neu laden"
+    },
+    "body": {
+      "en": "One of the next versions changes how designs are stored in your browser, so that large designs save faster. A tab that still runs version 1.205.0 or older may then no longer be able to save. Designs that are already saved are not affected. To be safe, save your work, close all layerling tabs and windows and open layerling again. Tabs opened from this version on cope with the change.",
+      "da": "En af de næste versioner ændrer, hvordan design gemmes i din browser, så store design gemmes hurtigere. En fane, der stadig kører version 1.205.0 eller ældre, kan så måske ikke længere gemme. Design, der allerede er gemt, påvirkes ikke. For en sikkerheds skyld: Gem dit arbejde, luk alle layerling-faner og -vinduer, og åbn layerling igen. Faner, der åbnes fra og med denne version, kan håndtere ændringen.",
+      "de": "Eine der nächsten Versionen ändert, wie Entwürfe in deinem Browser gespeichert werden, damit große Entwürfe schneller gespeichert sind. Ein Tab, in dem noch Version 1.205.0 oder älter läuft, kann dann womöglich nicht mehr speichern. Bereits gespeicherte Entwürfe sind nicht betroffen. Geh auf Nummer sicher: Speichere deine Arbeit, schließe alle Tabs und Fenster mit layerling und öffne layerling neu. Tabs, die ab dieser Version geöffnet werden, kommen mit der Umstellung zurecht."
+    }
+  },
+  {
+    "title": {
       "en": "Favourites in the shape library, and more sections to fold or hide",
       "da": "Favoritter i formbiblioteket og flere afsnit at folde eller skjule",
       "de": "Favoriten in der Formenbibliothek und mehr Abschnitte zum Ein- und Ausblenden"

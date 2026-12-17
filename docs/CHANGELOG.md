@@ -6,6 +6,12 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+> [!IMPORTANT]
+> **Please save and reload all open layerling tabs.** One of the next releases changes how designs are stored in your
+> browser, so that large designs save faster. A tab that still runs version 1.205.0 or older may then no longer be able
+> to save. Designs that are already saved are not affected. To be safe: save your work, close all layerling tabs and
+> windows and open layerling again. Tabs opened from this version on cope with the change.
+
 - **Split: connectors placed by hand (PR #2815, marcus040473; Discussion #2695, JIMPFF):** Place by hand in the Split panel sets spots on the plane for dowels, plugs, magnets and dovetail tongues; a piece of the cut face without a spot keeps the automatic layout. The AI bridge takes them as `connectorSpots`. Not with a lip or interlocking teeth, which run along the whole cut.
 
 - **Negative fillet and chamfer run the edge outward (PR #2816, marcus040473; Discussion #2775):** A negative size, or the Outward switch, adds a cove or a 45° wedge along the flat face beside each picked edge, a foot at the bottom and a brim at the top. In all 27 languages, with the guide.
