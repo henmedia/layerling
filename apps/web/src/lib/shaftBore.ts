@@ -57,6 +57,8 @@ const DEFAULT_SPLINE_DEPTH_PER_PITCH = 0.4;
 const MAX_DEFAULT_SPLINE_DEPTH_SHARE = 0.1;
 /** The flanks of neighbouring splines take at most this share of the pitch; what is left is the crest and the gap. */
 const SPLINE_FLANK_SHARE = 0.85;
+/** The shortest arc the wall between two grooves is drawn with, in mm. */
+const MIN_SPLINE_ARC = 1e-5;
 
 /** A motor shaft as its maker draws it: the presets the inspector offers. */
 export type ShaftPreset = { id: string; name: string; diameter: number; form: Exclude<ShaftBoreForm, "round">; flat: number; teeth?: number };
@@ -157,8 +159,10 @@ function splineWall(outer: number, root: number, teeth: number, room: number): C
   const ray = { x: Math.cos(half), z: Math.sin(half) };
   const peak = (start.x * along.z - start.z * along.x) / (ray.x * along.z - ray.z * along.x);
   if (!(peak < (outer + room) * (1 - FLAT_EPSILON))) return undefined;
-  const pointed = peak >= root + room - 1e-9;
-  return { offset: pointed ? peak : root + room, double: false, spline: { teeth, tip: crossing(outer + room), foot: pointed ? half : Math.min(half, crossing(root + room)) } };
+  const foot = Math.min(half, crossing(root + room));
+  // A round bit between them too short to draw is the point already: the kernel makes no arc of 1e-7 mm (Antigravity).
+  const pointed = peak >= root + room || 2 * (half - foot) * (root + room) < MIN_SPLINE_ARC;
+  return { offset: pointed ? peak : root + room, double: false, spline: { teeth, tip: crossing(outer + room), foot: pointed ? half : foot } };
 }
 
 /** The corners round a splined bore from +x on: crest end, foot, next foot (none where the two meet in a point), next crest, for every groove. */

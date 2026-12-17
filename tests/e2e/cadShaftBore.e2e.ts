@@ -9,7 +9,8 @@ import { hirthPartSolid } from "@/lib/hirthSolid";
 import { createHirthGeometry, hirthMeasures, hirthSurfaceY } from "@/lib/hirthGeometry";
 import { createPulleyGeometry, pulleyMeasures } from "@/lib/pulleyGeometry";
 import { gearShaftBore, gearSettings } from "@/lib/gearGeometry";
-import { shaftBoreArea, shaftBoreRadiusAt, type ShaftBore } from "@/lib/shaftBore";
+import { shaftBoreCutter } from "@/lib/shaftBoreSolid";
+import { shaftBore, shaftBoreArea, shaftBoreRadiusAt, type ShaftBore } from "@/lib/shaftBore";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { cad, gear, placer, displayMesh as gearMesh, body as gearBody } from "./helpers/gearHarness";
 import type { Vec3 } from "./helpers/gearHarness";
@@ -170,5 +171,13 @@ describe("a bore for a motor shaft in the exact bodies (Discussion #2436)", () =
     const body = hirthBody(joint);
     one(body);
     expect(cadProfileSolidMismatch(cad, body, placed(joint, createHirthGeometry(joint.width, joint.height, joint.depth ?? joint.width, joint)))).toBeNull();
+  });
+
+  it("cuts a splined bore whose ridges are about to come to a point (Antigravity)", () => {
+    for (const eps of [1e-9, 1e-8, 2e-7, 1e-6, 1e-4]) {
+      const bore = shaftBore(5.92, { boreForm: "spline", boreFlat: 5.32, boreTeeth: 25, boreClearance: 1 }, 6.053869440964 - eps)!;
+      const cutter = shaftBoreCutter(cad, bore.radius, bore.flat, 5);
+      expect(cad.getVolume(cutter) / (7 * shaftBoreArea(bore))).toBeCloseTo(1, 5);
+    }
   });
 });

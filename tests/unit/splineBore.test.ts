@@ -113,6 +113,13 @@ describe("splined bore measures (Discussion #1681)", () => {
     }
   });
 
+  it("has no arc too short for the kernel just before the ridges come to a point (Antigravity)", () => {
+    for (let eps = 1e-10; eps < 1e-2; eps *= 2) {
+      const loop = shaftBoreLoop(shaftBore(5.92, { ...futaba, boreClearance: 1 }, 6.053869440964 - eps)!);
+      for (const segment of loop.segments) if (segment.kind === "arc") expect(segment.rx * (segment.end - segment.start)).toBeGreaterThan(9e-6);
+    }
+  });
+
   it("is a round hole where the clearance leaves nothing of the splines, or there is no depth", () => {
     expect(shaftBore(5.92, { ...futaba, boreClearance: 1 })).toEqual({ radius: expect.closeTo(3.96, 9) });
     expect(shaftBore(5.92, { ...futaba, boreFlat: 5.92 })).toEqual({ radius: 2.96 });
