@@ -137,7 +137,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   const freeform = doubtful > 0.5;
   // The search had all its time (three quarters of the whole): what it had not reached yet is facets, and so is in
   // doubt. That says nothing about the mesh, only that the time was short.
-  const searchCut = options.budgetMs !== undefined && Date.now() - startedAt >= options.budgetMs * 0.75;
+  const searchCut = found.seg.timedOut === true || (options.budgetMs !== undefined && Date.now() - startedAt >= options.budgetMs * 0.75);
   if (freeform && options.refuseFreeform) {
     if (searchCut) throw new Error(EXACT_MESH_TIME_MESSAGE);
     throw new Error(`${EXACT_MESH_FREEFORM_MESSAGE} (${Math.floor(100 * (1 - doubtful))} %)`);

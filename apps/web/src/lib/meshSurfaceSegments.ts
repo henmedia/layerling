@@ -59,6 +59,8 @@ export type MeshSegmentation = {
   normals: V3[];
   areas: number[];
   tolerance: number;
+  /** True when the search hit its time budget and stopped early, leaving remaining triangles as facets. */
+  timedOut?: boolean;
 };
 
 export type SegmentationOptions = {
@@ -151,7 +153,14 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
   const T = mesh.triangles.length;
   if (T < 4) return null;
   const startedAt = Date.now();
-  const overdue = () => options.budgetMs !== undefined && Date.now() - startedAt > options.budgetMs;
+  let timedOut = false;
+  const overdue = () => {
+    if (options.budgetMs !== undefined && Date.now() - startedAt > options.budgetMs) {
+      timedOut = true;
+      return true;
+    }
+    return false;
+  };
   const neighbors = adjacency(mesh);
   if (!neighbors) return null;
   const P = mesh.points;
@@ -944,7 +953,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
 
   // 6. A flat side that runs into a cylinder at almost no angle (a hull's, a slot's) set onto it exactly (#1442).
   touchPlanesToCylinders(kept, regionOfTriangle, neighbors, crease, (t) => mesh.triangles[t].map((v) => P[v]), tolerance);
-  return { mesh, regions: kept, regionOfTriangle, neighbors, normals, areas, tolerance };
+  return { mesh, regions: kept, regionOfTriangle, neighbors, normals, areas, tolerance, ...(timedOut ? { timedOut: true } : {}) };
 }
 
 function distanceTo(s: AnalyticSurface, p: V3) {
