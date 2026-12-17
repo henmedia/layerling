@@ -76,6 +76,8 @@ describe("STEP export cuts exact mesh holes (Audit gp8-02)", () => {
     expect(exportedCount).toBe(1);
     const read = kernel.importStep(await blob.text());
     const drawn = drawnVolume(body);
+    // The plain cut left a body the kernel calls broken here.
+    expect(kernel.isValid(read)).toBe(true);
     expect(kernel.subShapeCount(read, "solid")).toBe(1);
     expect(Math.abs(kernel.getVolume(read) - drawn) / drawn).toBeLessThan(0.005);
   });

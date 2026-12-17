@@ -26,6 +26,7 @@ import { shapeFlare } from "@/lib/shapeFlare";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { exactMeshFreeformShare, exactSolidFromMesh } from "@/lib/cadMeshExact";
+import { checkedHoleCut } from "@/lib/cadFuzzyCut";
 import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
 
 /**
@@ -712,8 +713,8 @@ function solidAabb(solid: BrepSolid): Aabb | null {
 }
 
 type ScopePart = { solid: BrepSolid; box: Aabb; name: string; kind: WorkplaneShape["kind"]; color: string; bundle?: number; boreOwner?: number; fromBundle?: boolean };
-/** `bundle`: the hole of a bundle, passing its own solids by (#646); `boreOwner`: a tube's bore, passing its tube by (#892). */
-type ScopeHole = { box: Aabb; solid: BrepSolid; bundle?: number; boreOwner?: number };
+/** `bundle`: the hole of a bundle, passing its own solids by (#646); `boreOwner`: a tube's bore, passing its tube by (#892); `madeFrom`: the mesh it was made exact from, as it is named when left out. */
+type ScopeHole = { box: Aabb; solid: BrepSolid; bundle?: number; boreOwner?: number; madeFrom?: SkippedShape };
 type ScopeEntry = { shape: WorkplaneShape; bundle?: number; boreOwner?: number; fromBundle?: boolean };
 
 /**
@@ -861,18 +862,15 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
       skipped.push(describe(shape, `hole ${built?.skip ?? unsupportedReason()}; cut omitted`));
       continue;
     }
-    const solids = brep.getSolids(built.solid);
-    if (solids.length > 1) {
-      for (const solid of solids) {
-        const own = brep.clone(solid);
-        if (own.ok) {
-          const cloned = own.value as BrepSolid;
-          holes.push({ box: solidAabb(cloned) ?? builtAabb(built.solid, shape), solid: cloned });
-        }
-      }
+    if (sourced) {
+      holes.push({ box: builtAabb(built.solid, shape), solid: built.solid });
       continue;
     }
-    holes.push({ box: builtAabb(built.solid, shape), solid: built.solid });
+    // The pieces of a mesh cut one by one, cloned, as they belong to the compound.
+    const madeFrom = describe(shape, `hole ${MESH_NOT_EXACT_REASON}: no sound body came out of its cut; cut omitted`);
+    const pieces = brep.getSolids(built.solid).map((solid) => brep.clone(solid));
+    const bodies = pieces.length > 1 && pieces.every((piece) => piece.ok) ? pieces.map((piece) => (piece as { value: unknown }).value as BrepSolid) : [built.solid];
+    holes.push(...bodies.map((solid) => ({ box: builtAabb(solid, shape), solid, madeFrom })));
   }
 }
 
@@ -929,22 +927,15 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
     parts.push({ solid: built.solid, box: builtAabb(built.solid, shape), name: shape.name, kind: shape.kind, color: shape.color, bundle, boreOwner, fromBundle });
   }
 
-  // A hole that belongs to a bundle with solids or to a tube's bore only cuts when its owning body was built:
-  // if that body was skipped, its hole must not leave a phantom cut in sibling parts.
-  const presentBundles = new Set(parts.flatMap((part) => (part.bundle === undefined ? [] : [part.bundle])));
-  const presentBoreOwners = new Set(parts.flatMap((part) => (part.boreOwner === undefined ? [] : [part.boreOwner])));
-  const activeHoles = holes.filter((hole) =>
-    (hole.bundle === undefined || presentBundles.has(hole.bundle))
-    && (hole.boreOwner === undefined || presentBoreOwners.has(hole.boreOwner)),
-  );
-
   // The number of a bundle, and of a tube's bore, counts in this scope only.
   const cutParts = parts.flatMap((part) => {
-    const overlapping = activeHoles.filter((hole) => (hole.bundle === undefined || hole.bundle !== part.bundle)
+    const overlapping = holes.filter((hole) => (hole.bundle === undefined || hole.bundle !== part.bundle)
       && (hole.boreOwner === undefined || hole.boreOwner !== part.boreOwner)
       && aabbsOverlap(part.box, hole.box));
     if (overlapping.length === 0) return [part];
-    const cut = cutBodies(brep, part.solid, overlapping.map((hole) => hole.solid));
+    const cut = overlapping.some((hole) => hole.madeFrom)
+      ? cutWithMeshHoles(brep, part.solid, overlapping, skipped)
+      : cutBodies(brep, part.solid, overlapping.map((hole) => hole.solid));
     if (cut) {
       // A hole that takes the body away whole leaves nothing to write, not an empty entry (Antigravity round 37).
       if (brep.getSolids(cut).length === 0) return [];
@@ -968,6 +959,61 @@ function cutBodies(brep: Brep, body: BrepSolid, cutters: BrepSolid[]): BrepSolid
     throwIfKernelBroken(error);
     return null;
   }
+}
+
+/** Whether the kernel finds a body sound; a body it cannot judge counts as not. */
+function isSound(solid: BrepSolid): boolean {
+  const kernel = occtKernel();
+  const id = (solid as { wrapped?: { id?: unknown } }).wrapped?.id;
+  if (!kernel || typeof id !== "number") return false;
+  try {
+    return Boolean(kernel.isValid(id as ShapeHandle));
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return false;
+  }
+}
+
+/**
+ * The body less cutters some of which are meshes made exact. Such a cutter lies a few ten-thousandths off the faces it
+ * meets, and the plain cut then left a box with a slide lid's grooves a body the kernel itself calls broken: it is cut
+ * once more as the edge tool cuts, checked and with that much play. Where that gives no sound body either, the holes
+ * from meshes stay out and are named.
+ */
+function cutWithMeshHoles(brep: Brep, body: BrepSolid, cutters: ScopeHole[], skipped: SkippedShape[]): BrepSolid | null {
+  const plain = cutBodies(brep, body, cutters.map((hole) => hole.solid));
+  if (plain && (brep.getSolids(plain).length === 0 || isSound(plain) || !isSound(body))) return plain;
+  const checked = checkedCut(brep, body, cutters.map((hole) => hole.solid));
+  if (checked) return checked;
+  for (const name of new Set(cutters.flatMap((hole) => (hole.madeFrom ? [hole.madeFrom] : [])))) {
+    if (!skipped.includes(name)) skipped.push(name);
+  }
+  const exact = cutters.filter((hole) => !hole.madeFrom).map((hole) => hole.solid);
+  return exact.length > 0 ? cutBodies(brep, body, exact) : body;
+}
+
+/** The body less the cutters one after another, each cut checked (checkedHoleCut), or null where one does not come out sound. */
+function checkedCut(brep: Brep, body: BrepSolid, cutters: BrepSolid[]): BrepSolid | null {
+  const kernel = occtKernel();
+  const ids = [body, ...cutters].map((solid) => (solid as { wrapped?: { id?: unknown } }).wrapped?.id);
+  if (!kernel || !ids.every((id) => typeof id === "number")) return null;
+  const [start, ...tools] = ids as number[];
+  // As in buildPlacedBody: out of the kernel as BREP text, so that everything made on the way can go.
+  const mark = kernel.checkpoint();
+  let text: string;
+  try {
+    const merges = {};
+    let current = start as ShapeHandle;
+    for (const tool of tools) current = checkedHoleCut(kernel, current, tool as ShapeHandle, (cad, shape) => Boolean(cad.isValid(shape)), merges);
+    text = kernel.toBREP(current);
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return null;
+  } finally {
+    if (occtKernel() === kernel) releaseKernelSince(kernel, mark);
+  }
+  const restored = brep.fromBREP(text);
+  return restored.ok ? restored.value as unknown as BrepSolid : null;
 }
 
 /** The bodies joined, or null where the kernel cannot: it may say so, or throw (issue #2792, where that lost the file). */

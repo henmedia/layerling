@@ -8,8 +8,8 @@ import { sceneShape } from "@/lib/shapeCatalog";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 
 /*
- * When a bundle's own solid is skipped in STEP (e.g. a free-form mesh), its companion holes
- * must not still cut sibling bodies in the same group.
+ * A bundle's solid the STEP file cannot hold (a free-form mesh) is named as left out; its hole still cuts what the
+ * bundle is grouped with, as the editor and the STL show it: a seat without its magnet is still a seat.
  */
 
 (globalThis as unknown as { window: unknown }).window = { location: { href: pathToFileURL(resolve("apps/web/public") + "/").href } };
@@ -55,8 +55,8 @@ function freeformMeshShape(id: string): WorkplaneShape {
   } as WorkplaneShape);
 }
 
-describe("STEP export skips holes whose owning body was skipped (Audit gp8-02)", () => {
-  it("does not let a bundle's hole cut a sibling box when the bundle's solid was skipped", async () => {
+describe("STEP export of a bundle whose own solid is left out (Audit gp8-02)", () => {
+  it("keeps the seat the bundle's hole cut into its neighbour", async () => {
     const plate = sceneShape({ id: "plate", name: "Plate", kind: "box", color: "#4f7fa8", x: 0, z: 0, elevation: 0, width: 40, depth: 40, height: 10 });
     const knot = freeformMeshShape("Knot");
     const hole = sceneShape({ id: "bundle-hole", name: "BundleHole", kind: "cylinder", color: "#3366cc", hole: true, x: 0, z: 0, elevation: -1, width: 12, depth: 12, height: 14 });
@@ -78,7 +78,7 @@ describe("STEP export skips holes whose owning body was skipped (Audit gp8-02)",
     expect(exportedCount).toBe(1);
     expect(skipped.some((s) => s.name === "Knot" && s.code === "freeform")).toBe(true);
     const read = kernel.importStep(await blob.text());
-    // Plate is 40 * 40 * 10 = 16000 mm³; without the orphan hole cutting it, full volume stays 16000.
-    expect(kernel.getVolume(read)).toBeCloseTo(16000, 0);
+    // The plate is 16000 mm³; the hole, 14.4 mm wide in the bundle's frame, takes 1629 of them.
+    expect(Math.abs(kernel.getVolume(read) - (16000 - Math.PI * 7.2 * 7.2 * 10))).toBeLessThan(5);
   });
 });
