@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { OcctKernel, type ShapeHandle } from "occt-wasm";
-import { OUTWARD_EDGE_FLAT_FACE_MESSAGE, outwardEdgeSolid } from "@/lib/cadOutwardEdge";
+import { OUTWARD_EDGE_FAILED_MESSAGE, OUTWARD_EDGE_FLAT_FACE_MESSAGE, outwardEdgeSolid } from "@/lib/cadOutwardEdge";
 
 describe("an outward fillet or chamfer runs an edge out into a foot with the real OCCT kernel (Discussion #2775)", () => {
   let kernel: OcctKernel;
@@ -83,6 +83,26 @@ describe("an outward fillet or chamfer runs an edge out into a foot with the rea
     expect(kernel.isValid(result)).toBe(true);
     expect(kernel.getBoundingBox(result).ymax).toBeCloseTo(23, 6);
     expect(kernel.getVolume(result) - kernel.getVolume(body)).toBeCloseTo(2 * (2 * (40 + 30) + 8 * (2 / 3)), 0);
+  });
+
+  it("keeps a tiny boss on a large plate", () => {
+    const boss = kernel.translate(kernel.makeBox(2, 1.5, 2), 50, 20, 50);
+    const body = kernel.getSubShapes(kernel.fuse(kernel.makeBox(200, 20, 100), boss), "solid")[0];
+    const long = edgesAt(body, 20).filter((edge) => {
+      const b = kernel.getBoundingBox(edge, false);
+      return b.xmax - b.xmin > 199;
+    });
+    const result = outwardEdgeSolid(kernel, body, long, 2, true);
+    expect(kernel.getBoundingBox(result).ymax).toBeCloseTo(21.5, 6);
+  });
+
+  it("refuses an edge whose wall goes on flush above, where the run-out would follow it under the step", () => {
+    // A 40 x 20 x 30 base with a step on its left half, flush with the front and back walls.
+    const step = kernel.translate(kernel.makeBox(20, 10, 30), 0, 20, 0);
+    const body = kernel.getSubShapes(kernel.unifySameDomain(kernel.fuse(kernel.makeBox(40, 20, 30), step)), "solid")[0];
+    const lower = edgeAlongX(body, 20, 30).filter((edge) => kernel.getBoundingBox(edge, false).xmin > 19);
+    expect(lower).toHaveLength(1);
+    expect(() => outwardEdgeSolid(kernel, body, lower, 2, true)).toThrow(OUTWARD_EDGE_FAILED_MESSAGE);
   });
 
   it("flares the foot of a cylinder round its whole rim", () => {

@@ -48,6 +48,31 @@ function runOutPlane(cad: OcctKernel, faces: ShapeHandle[], edge: ShapeHandle): 
   return flat.reduce((best, plane) => (Math.abs(plane.normal.y) > Math.abs(best.normal.y) + 1e-9 ? plane : best), flat[0]);
 }
 
+/** An edge's two ends, each with the direction it runs there. */
+function edgeEnds(cad: OcctKernel, edge: ShapeHandle) {
+  const { first, last } = cad.curveParameters(edge);
+  return [first, last].map((param) => ({ point: cad.curvePointAtParam(edge, param), direction: unit(cad.curveTangent(edge, param)) }));
+}
+
+/**
+ * Whether the kernel would carry the fillet on from a picked edge along an edge the body never had: where a wall goes on
+ * flush above the face (a step or a boss on one side), the slab makes a corner along that whole wall, tangent to the
+ * picked edge, and the run-out would follow it under the step. `original` are the body's own edges.
+ */
+function runsOnAlongWall(cad: OcctKernel, plane: Plane, targets: ShapeHandle[], others: ShapeHandle[], original: ShapeHandle[], tolerance: number) {
+  const ends = targets.flatMap((target) => edgeEnds(cad, target));
+  return others.some((edge) => {
+    const middle = edgeMiddle(cad, edge);
+    if (Math.abs(dot(add(middle, plane.point, -1), plane.normal)) > tolerance * 10) return false;
+    const carriesOn = edgeEnds(cad, edge).some((end) => ends.some((from) =>
+      Math.hypot(end.point.x - from.point.x, end.point.y - from.point.y, end.point.z - from.point.z) < tolerance * 10
+      && Math.abs(dot(end.direction, from.direction)) > 1 - 1e-6));
+    if (!carriesOn) return false;
+    const vertex = cad.makeVertex(middle.x, middle.y, middle.z);
+    return !original.some((candidate) => cad.distanceBetween(candidate, vertex) < tolerance * 10);
+  });
+}
+
 /**
  * A slab laid against the body beyond `plane`: a square far wider than the body, in the plane, pushed out along the
  * plane's outward normal.
@@ -108,12 +133,15 @@ export function outwardEdgeSolid(cad: OcctKernel, solid: ShapeHandle, edges: Sha
     // The picked edges, found again on the fused body by their middles: the fuse keeps them where they were.
     const vertexAt = (point: Vec3) => cad.makeVertex(point.x, point.y, point.z);
     const probes = middles.map(vertexAt);
-    const targets = cad.getSubShapes(fused, "edge").filter((edge) => {
+    const fusedEdges = cad.getSubShapes(fused, "edge");
+    const targets = fusedEdges.filter((edge) => {
       const middle = edgeMiddle(cad, edge);
       if (Math.abs(dot(add(middle, plane.point, -1), plane.normal)) > tolerance * 10) return false;
       return probes.some((probe) => cad.distanceBetween(edge, probe) < tolerance * 10);
     });
     if (targets.length === 0) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
+    const others = fusedEdges.filter((edge) => !targets.includes(edge));
+    if (runsOnAlongWall(cad, plane, targets, others, cad.getSubShapes(body, "edge"), tolerance)) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
     let filled: ShapeHandle;
     try {
       filled = onlySolid(cad, chamfer ? cad.chamfer(fused, targets, size) : cad.fillet(fused, targets, size));
@@ -124,7 +152,9 @@ export function outwardEdgeSolid(cad: OcctKernel, solid: ShapeHandle, edges: Sha
     // Cut the slab away again: a slab a little larger on every side.
     // Where the body itself stands beyond the plane (a boss beside the picked edge), that part is not the slab's to take.
     let cutter = slabBeyond(cad, plane, centre, half + 1, thickness + 1);
-    if (cad.getVolume(cad.common(body, cutter)) > tolerance * extent * extent) cutter = cad.cut(cutter, body);
+    // However small beside a large body: a shared volume there is a part of the body, never just the touching face.
+    const overlap = cad.common(body, cutter);
+    if (cad.getSubShapes(overlap, "solid").length > 0 && cad.getVolume(overlap) > 1e-6) cutter = cad.cut(cutter, body);
     const cut = onlySolid(cad, cad.cut(filled, cutter));
     if (!cad.isValid(cut) || !(cad.getVolume(cut) > cad.getVolume(body))) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
     body = cut;
