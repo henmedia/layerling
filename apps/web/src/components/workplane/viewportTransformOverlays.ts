@@ -681,12 +681,16 @@ export function syncTransformOverlay(
   // Each of the two handles has its own pair: a height typed there keeps the face opposite that handle.
   const heightMarksFor = (handleKey: string, point: { x: number; y: number }): DimensionMark[] => {
     const heightMark = heightMarkFor(handleKey);
+    const other = handleKey === heightHandleKey ? farHeightPoint : heightPoint;
+    const awayY = Math.abs(point.y - other.y) > 1
+      ? (point.y > other.y ? 30 : -30)
+      : (handleKey === "bottom-height" ? 30 : -30);
     return [heightMark, {
       ...heightMark,
       key: "height-at-handle",
       labelOnly: true,
       labelX: point.x,
-      labelY: point.y + (handleKey === "bottom-height" ? 30 : -30),
+      labelY: point.y + awayY,
     }];
   };
   const dimensionMarks = {
@@ -880,6 +884,7 @@ export function syncTransformOverlay(
     && previous.handles.some((handle) => handle.key === farHeightHandleKey);
   const farHeightDrawn = farHeightSpot ?? (farHeightHeld ? farHeightPoint : null);
   if (farHeightDrawn) {
+    dimensionMarks[farHeightHandleKey] = heightMarksFor(farHeightHandleKey, farHeightDrawn);
     // Beside the near one and always the top before the underside: a view tipped over the level during a drag makes the near one
     // the far one, and a button moved in the page loses the pointer it holds. The style sheet puts the far one below the others.
     // Their place is right after the size handles, also once the near one has left the view.
