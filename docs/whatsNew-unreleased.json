@@ -37,7 +37,7 @@
     },
     "body": {
       "en": "Every field for a length now takes a unit: \"25 mm\", \"2.5 cm\", \"5/8 in\" or \"1 ft 2 in\", typed or pasted, also inside a calculation such as \"1 in + 3 mm\". layerling converts it to the unit of your design.",
-      "da": "Ethvert felt for en længde tager nu en enhed: \"25 mm\", \"2,5 cm\", \"5/8 in\" eller \"1 ft 2 in\", tastet eller indsat, også i en regnestykke som \"1 in + 3 mm\". layerling omregner den til enheden i dit design.",
+      "da": "Ethvert felt for en længde tager nu en enhed: \"25 mm\", \"2,5 cm\", \"5/8 in\" eller \"1 ft 2 in\", tastet eller indsat, også i et regnestykke som \"1 in + 3 mm\". layerling omregner den til enheden i dit design.",
       "de": "Jedes Feld für eine Länge nimmt jetzt auch eine Einheit: „25 mm“, „2,5 cm“, „5/8 in“ oder „1 ft 2 in“, getippt oder eingefügt, auch in einer Rechnung wie „1 in + 3 mm“. layerling rechnet sie in die Einheit deines Entwurfs um."
     },
     "guide": {
@@ -112,7 +112,7 @@
     },
     "body": {
       "en": "A part lying far beside the plate no longer makes a design's picture on the start page look like an empty workplane, and a picture that came out black no longer replaces the good one.",
-      "da": "En del, der ligger langt ved siden af pladen, får længere designets billede på startsiden til at se ud som en tom arbejdsplan, og et billede, der kom ud sort, erstatter ikke længere det gode.",
+      "da": "En del, der ligger langt ved siden af pladen, får ikke længere designets billede på startsiden til at se ud som en tom arbejdsplan, og et billede, der kom ud sort, erstatter ikke længere det gode.",
       "de": "Ein Teil weit neben der Platte lässt das Bild eines Entwurfs auf der Startseite nicht mehr wie eine leere Arbeitsfläche aussehen, und ein schwarz geratenes Bild ersetzt das gute nicht mehr."
     }
   },
