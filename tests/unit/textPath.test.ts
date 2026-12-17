@@ -274,6 +274,10 @@ describe("text on its own curve (Discussion #1853)", () => {
     expect(opened.depth! / child.depth!).toBeCloseTo(2, 2);
     expect(groupOpensAsDrawn(group(2, 2))).toBe(true);
     expect(groupOpensAsDrawn(group(2, 1))).toBe(false);
+    // Also when the text stands in a group of its own inside the stretched one.
+    const inner = group(1, 1);
+    expect(groupOpensAsDrawn(group(2, 2, inner as typeof child))).toBe(true);
+    expect(groupOpensAsDrawn(group(2, 1, inner as typeof child))).toBe(false);
     // Letters on a circle stop at 0.5 mm, as they are drawn.
     const ring = { ...text(), ...curvedTextPatch(text(), { textCurved: true, textRadius: 30, textSize: 0.8 }) };
     expect({ ...ring, ...curvedTextPatch(ring, { width: ring.width * 0.5, depth: ring.depth! * 0.5 }) }.textSize).toBe(0.5);

@@ -4627,8 +4627,14 @@ function stretchesCurvedText(group: WorkplaneShape): boolean {
   if (!group.groupedShapes?.length || !groupIsResized(group)) return false;
   const stretch = groupedContentScale(group, localGroupBounds(group.groupedShapes));
   return group.groupedShapes.some((child) => {
-    if (child.hidden || child.kind !== "text" || !child.textCurved) return false;
-    const { width, depth } = groupedPartSizeScale(groupPartAxes(child), stretch);
+    if (child.hidden) return false;
+    const { width, height, depth } = groupedPartSizeScale(groupPartAxes(child), stretch);
+    // A group in the group is opened in its turn, at the size it gets here; one that is a single body is drawn as that body.
+    if (child.groupedShapes?.length) {
+      return !child.importedMesh && !shapeHasShapeDeform(child)
+        && stretchesCurvedText({ ...child, width: shapeWidth(child) * width, height: child.height * height, depth: shapeDepth(child) * depth });
+    }
+    if (child.kind !== "text" || !child.textCurved) return false;
     return Math.abs(width - depth) > 1e-6 * Math.max(width, depth);
   });
 }
