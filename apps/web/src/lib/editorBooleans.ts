@@ -45,6 +45,7 @@ import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
+import { curvedTextPatch } from "@/lib/textGeometry";
 import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, transformMesh, meshForShape, groupedContentMesh, groupedThreadAtStretch, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
 
 export type GroupBuildResult = {
@@ -4587,6 +4588,7 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       // A taper and a lean are kept in millimetres: they stretch with the part, or a tapered top fell back to its
       // old size when a widened group was cut with a hole or opened (#893).
       ...taperedPartPatch(child, partScale.width, partScale.depth),
+      ...curvedTextPartPatch(child, partScale.width, partScale.depth),
       rotation: childRotation.rotation,
       rotationX: childRotation.rotationX,
       rotationZ: childRotation.rotationZ,
@@ -4597,6 +4599,16 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
     };
     return canonicalizeShape(group.hole && !children.some(cutsAsHoleInGroup) ? withHoleMode(restored, true) : restored);
   });
+}
+
+/**
+ * Curved text is its letter size and its circle or curve, and its box follows them: with the box alone stretched, a text
+ * taken out of a resized group was drawn to fit, showed its old size in the fields and fell back to it at the next change.
+ */
+function curvedTextPartPatch(child: WorkplaneShape, scaleX: number, scaleZ: number): Partial<WorkplaneShape> {
+  if (child.kind !== "text" || !child.textCurved || !textFontsLoaded() || (Math.abs(scaleX - 1) <= 1e-6 && Math.abs(scaleZ - 1) <= 1e-6)) return {};
+  const { width, depth, size, textSize, textRadius, textPath } = { ...child, ...curvedTextPatch(child, { width: shapeWidth(child) * scaleX, depth: shapeDepth(child) * scaleZ }) };
+  return { width, depth, size, textSize, textRadius, textPath };
 }
 
 /**

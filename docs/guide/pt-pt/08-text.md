@@ -209,9 +209,9 @@ Enquanto o texto está selecionado, um círculo azul fino mostra a circunferênc
 
 > **Dica:** Na parte superior do círculo, as letras ficam do lado de fora da linha de base; com {{ui:prop.textInward}}, ficam do lado de dentro, com o topo virado para o centro. Para que o texto caiba num disco, o raio somado ao tamanho das letras deve ser inferior ao raio do disco.
 
-## Texto na sua própria curva
+## Texto na tua própria curva
 
-O texto deve seguir uma onda ou o contorno de uma peça em vez de um círculo? Ative {{ui:prop.textPath}} nas definições do texto. No início, o texto segue uma onda suave. Clique em {{ui:inspector.editTextPath}} ou faça duplo clique no texto, e a linha abre na vista de esboço, com os outros corpos à volta. Desenhe-a como quiser, com retas, arcos ou curvas, e conclua o esboço.
+O texto deve seguir uma onda ou o contorno de uma peça em vez de um círculo? Ativa {{ui:prop.textPath}} nas definições do texto. No início, o texto segue uma onda suave. Clica em {{ui:inspector.editTextPath}} ou faz duplo clique no texto, e a linha abre na vista de esboço, com os outros corpos à volta. Desenha-a como quiseres, com retas, arcos ou curvas, e conclui o esboço.
 
 - Tem de ser uma única linha, aberta ou fechada.
 - O texto fica centrado na linha e lê-se da esquerda para a direita. Numa linha fechada, corre por fora no sentido dos ponteiros do relógio, com o meio em cima.
@@ -219,4 +219,4 @@ O texto deve seguir uma onda ou o contorno de uma peça em vez de um círculo? A
 - **{{ui:prop.textPathOtherSide}}:** Coloca o texto do outro lado da linha; corre então no sentido contrário.
 - Um texto demasiado longo para a linha recebe letras mais pequenas. Em curvas apertadas, as letras podem tocar-se ou sobrepor-se; uma curva mais larga ou mais {{ui:prop.textSpacing}} ajuda.
 
-A linha fica no lugar quando muda as palavras ou o tamanho das letras. Só se vê enquanto o texto está selecionado e nunca faz parte do modelo.
+A linha fica no lugar quando mudas as palavras ou o tamanho das letras. Só se vê enquanto o texto está selecionado e nunca faz parte do modelo.

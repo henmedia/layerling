@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import manifoldModule from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
+import { restoreGroupedChildren } from "@/lib/editorBooleans";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { shapeGeometrySignature } from "@/components/workplane/viewportShapeObjects";
@@ -245,5 +246,19 @@ describe("text on its own curve (Discussion #1853)", () => {
     }
     const at = textPathRun({ points: [{ x: 0, z: 0 }, { x: 0, z: 0 }], closed: true }, false).at(0);
     expect(at).toEqual({ x: 0, z: 0 });
+  });
+
+  it.each(["curve", "circle"])("comes out of a resized group with letters and %s of the new size", (along) => {
+    const part = along === "curve" ? onPath(waveTextPath(60)) : { ...text(), ...curvedTextPatch(text(), { textCurved: true, textRadius: 30, textSize: 6 }) };
+    const child = { ...part, x: 0, z: 0 };
+    const group = { ...child, id: "g", kind: "group", textCurved: undefined, textPath: undefined, width: child.width * 2, depth: child.depth * 2, groupedShapes: [child] } as unknown as WorkplaneShape;
+    const [opened] = restoreGroupedChildren(group);
+    expect(opened.width / child.width).toBeCloseTo(2, 2);
+    expect(opened.textSize).toBeCloseTo(child.textSize! * 2, 2);
+    if (child.textPath) expect(textPathLength(opened.textPath!) / textPathLength(child.textPath)).toBeCloseTo(2, 2);
+    else expect(opened.textRadius).toBeCloseTo(60, 2);
+    // And the next change of the words keeps that size.
+    expect({ ...opened, ...curvedTextPatch(opened, { text: "Along AV." }) }.width).toBeGreaterThan(child.width * 1.9);
+    expect(restoreGroupedChildren({ ...group, width: child.width, depth: child.depth })[0].textSize).toBe(child.textSize);
   });
 });
