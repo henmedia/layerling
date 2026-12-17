@@ -36,7 +36,7 @@ import { importedStepBody } from "@/lib/cadImportedStep";
 import { threadPartSolid } from "@/lib/threadSolid";
 import { springPartSolid } from "@/lib/springSolid";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
-import { checkedHoleCuts, fuzzyFuse, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CutMerges } from "@/lib/cadFuzzyCut";
+import { checkedHoleCut, fuzzyFuse, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CutMerges } from "@/lib/cadFuzzyCut";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
 import { ENCLOSURE_PART_NAMES, enclosurePartSolid } from "@/lib/enclosureSolid";
@@ -893,13 +893,11 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
   };
   let result: ShapeHandle | null = solids.length ? fused(solids) : null;
   const merges: CutMerges = {};
-  if (result !== null && bundleHoles.length > 0) {
-    result = checkedHoleCuts(cad, result, bundleHoles, cadShapeIsValid, merges);
+  if (result !== null) {
+    for (const hole of bundleHoles) result = checkedHoleCut(cad, result, hole, cadShapeIsValid, merges);
   }
   if (bundleSolids.length) result = fused(result === null ? bundleSolids : [result, ...bundleSolids]);
-  if (result !== null && holes.length > 0) {
-    result = checkedHoleCuts(cad, result, holes, cadShapeIsValid, merges);
-  }
+  for (const hole of holes) result = checkedHoleCut(cad, result as ShapeHandle, hole, cadShapeIsValid, merges);
   return result;
 }
 
