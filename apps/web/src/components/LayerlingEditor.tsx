@@ -10131,10 +10131,10 @@ export function LayerlingEditor({
   const pickSplitSpot = useCallback((point: [number, number, number]) => {
     setSplitSession((current) => {
       if (!current || current.busy || !current.spotPicking) return current;
-      const spots = toggleConnectorSpot(current.connectors, point);
+      const spots = toggleConnectorSpot(current.connectors, point, splitPlane ? [splitPlane, ...(splitPlane.others ?? [])] : []);
       return spots ? { ...current, connectors: { ...current.connectors, spots }, error: null } : current;
     });
-  }, []);
+  }, [splitPlane]);
   const clearSplitSpots = useCallback(() => {
     setSplitSession((current) => current && !current.busy ? { ...current, connectors: withoutConnectorSpots(current.connectors), error: null } : current);
   }, []);
@@ -23738,8 +23738,8 @@ export function LayerlingEditor({
           return spot;
         }) : undefined;
         if (mcpSpots && mcpSpots.length > MAX_CONNECTOR_SPOTS) throw new Error(`connectorSpots takes at most ${MAX_CONNECTOR_SPOTS} points`);
-        if (mcpSpots && (connectorKind === "none" || connectorKind === "lip")) throw new Error("connectorSpots goes with connectors dowels, plugs, dovetail or magnets");
-        if (mcpSpots && (params.fitPrinter === true || params.byColor === true)) throw new Error("connectorSpots goes with a split by axis and position or pieces - with fitPrinter or byColor the plate puts the planes");
+        if (mcpSpots?.length && (connectorKind === "none" || connectorKind === "lip")) throw new Error("connectorSpots goes with connectors dowels, plugs, dovetail or magnets");
+        if (mcpSpots?.length && (params.fitPrinter === true || params.byColor === true)) throw new Error("connectorSpots goes with a split by axis and position or pieces - with fitPrinter or byColor the plate puts the planes");
         const connectors = normalizeSplitConnectorOptions({
           spots: mcpSpots,
           dowelBase: params.dowelBase,

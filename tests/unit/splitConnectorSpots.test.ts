@@ -62,6 +62,14 @@ describe("connector spots set by hand", () => {
     expect(toggleConnectorSpot(options, [Number.NaN, 0, 0])).toBeNull();
   });
 
+  it("are taken away by a click on their cross after the plane was moved (Antigravity round 1)", () => {
+    // Set on the plane at y 0, which then moved to y 10: the cross is drawn at y 10, and a click there takes the spot away.
+    const options = normalizeSplitConnectorOptions({ kind: "dowels", spots: [[10, 0, 10]] });
+    expect(toggleConnectorSpot(options, [10, 10, 10], [{ normal: [0, 1, 0], position: 10 }])).toEqual([]);
+    // Without the planes the click 10 mm away would have set a second spot.
+    expect(toggleConnectorSpot(options, [10, 10, 10])).toHaveLength(2);
+  });
+
   it("each belong to the nearest plane and are drawn on it", () => {
     const frame = splitPlaneFrame([0, 1, 0]);
     const spots: Array<[number, number, number]> = [[10, 2, 5], [20, 18, 5]];

@@ -822,15 +822,18 @@ export function splitSpotsOnPlane(spots: readonly (readonly [number, number, num
 /**
  * The spots after a click at `point` on the plane (Discussion #2695): the spot the click lands on is taken away - within
  * the connector's radius and a millimetre, at least 2 mm - and otherwise a spot is set there. Null when nothing changes:
- * MAX_CONNECTOR_SPOTS are set already, or the point is no point.
+ * MAX_CONNECTOR_SPOTS are set already, or the point is no point. With `planes` the spots are measured where the view
+ * draws them, each on the plane nearest it (connectorSpotsOnPlanes): a spot set before the plane was moved is still taken
+ * away by a click on its cross (Antigravity round 1).
  */
-export function toggleConnectorSpot(options: Pick<SplitConnectorOptions, "kind" | "spots" | "diameter" | "dovetailWidth" | "magnetDiameter" | "magnetHeight" | "magnetWell" | "clearance" | "dowelFilament">, point: readonly [number, number, number]): Vec3[] | null {
+export function toggleConnectorSpot(options: Pick<SplitConnectorOptions, "kind" | "spots" | "diameter" | "dovetailWidth" | "magnetDiameter" | "magnetHeight" | "magnetWell" | "clearance" | "dowelFilament">, point: readonly [number, number, number], planes: ReadonlyArray<{ normal: readonly [number, number, number]; position: number }> = []): Vec3[] | null {
   if (!point.every(Number.isFinite)) return null;
   const radius = options.kind === "dovetail" ? options.dovetailWidth / 2 : connectorFootprint(options) / 2;
   const reach = Math.max(2, radius + 1);
   let nearest = -1;
   let nearestDistance = Number.POSITIVE_INFINITY;
-  options.spots.forEach((spot, index) => {
+  const shown = planes.length ? connectorSpotsOnPlanes(options.spots, planes) : options.spots;
+  shown.forEach((spot, index) => {
     const distance = Math.hypot(spot[0] - point[0], spot[1] - point[1], spot[2] - point[2]);
     if (distance <= reach && distance < nearestDistance) {
       nearest = index;
