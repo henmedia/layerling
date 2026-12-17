@@ -22381,10 +22381,18 @@ html[data-theme="dark"] .name-tag-logo-header {
   color: #c9ccd1;
 }
 
+@keyframes spinner-breathe {
+  50% { opacity: 0.35; }
+}
+
+/* A circle standing still would read as a program that hangs: without motion it fades in and out instead of turning. */
 @media (prefers-reduced-motion: reduce) {
   .project-preview-spinner,
   .edge-modifier-spinner,
-  .split-panel-spinner,
+  .split-panel-spinner {
+    animation: spinner-breathe 1.8s ease-in-out infinite;
+  }
+
   .tape-tool-popover,
   .section-tool-popover,
   .outliner-panel {

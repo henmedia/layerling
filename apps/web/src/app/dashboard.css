@@ -396,7 +396,7 @@ html[data-theme="dark"] .dashboard-welcome-guide-link:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .dashboard-backup-button .spinning {
-    animation: none;
+    animation: spinner-breathe 1.8s ease-in-out infinite;
   }
 }
 

@@ -29,6 +29,10 @@ describe("Audit gp10-06: prefers-reduced-motion disables UI animations", () => {
       expect(gReduce).toContain(sel);
     }
 
+    // A circle standing still would read as a hang: the spinners fade instead of turning.
+    expect(globals).toContain("@keyframes spinner-breathe");
+    for (const css of [globals, dashboard, historyView]) expect(reduceBlock(css)).toContain("animation: spinner-breathe");
+
     expect(reduceBlock(dashboard)).toContain(".dashboard-backup-button .spinning");
     expect(reduceBlock(historyView)).toContain(".history-view-spinner");
   });

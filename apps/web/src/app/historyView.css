@@ -549,7 +549,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .history-view-spinner {
-    animation: none;
+    animation: spinner-breathe 1.8s ease-in-out infinite;
   }
 }
 

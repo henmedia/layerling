@@ -15,7 +15,7 @@ describe("Audit gp10-06: SnapGridControl and SnapGridMenu ARIA state and Escape 
     expect(snippet).toContain('className="snap-select"');
     expect(snippet).toContain('aria-label={`${t("inspector.snapGrid")}: ${label(snap)}`}');
     expect(snippet).toContain("aria-expanded={snapOpen}");
-    expect(snippet).toContain('aria-haspopup="menu"');
+    expect(snippet).toContain('aria-haspopup="dialog"');
     expect(snippet).toContain('event.key !== "Escape"');
     expect(snippet).toContain("markEscapeHandled(event)");
     expect(snippet).toContain("onSnapOpenChange(false)");

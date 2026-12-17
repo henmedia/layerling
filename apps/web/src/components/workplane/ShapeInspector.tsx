@@ -14192,7 +14192,7 @@ export function SnapGridControl({
   useEffect(() => {
     if (!snapOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys()) return;
+      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229 || event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys()) return;
       event.preventDefault();
       markEscapeHandled(event);
       onSnapOpenChange(false);
@@ -14210,7 +14210,7 @@ export function SnapGridControl({
         className="snap-select"
         aria-label={`${t("inspector.snapGrid")}: ${label(snap)}`}
         aria-expanded={snapOpen}
-        aria-haspopup="menu"
+        aria-haspopup="dialog"
         data-help={t("inspector.snapGrid")}
         onClick={() => onSnapOpenChange((value) => !value)}
       >
