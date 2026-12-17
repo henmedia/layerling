@@ -38,6 +38,15 @@ describe("closed meshes under surface textures", () => {
     }
   });
 
+  it("leaves a body that comes open as it is, flat triangles on its rim left out", () => {
+    // A box without its top, and a triangle without area across two of its rim's edges.
+    const open = box(10, 10, 10).filter((_, i) => i < 18 || i >= 36);
+    const base = prepareSurfaceBase([...open, -5, 10, -5, 0, 10, -5, 5, 10, -5]);
+    expect(base.indices.length / 3).toBe(prepareSurfaceBase(open).indices.length / 3);
+    expect(base.removed.degenerate).toBe(1);
+    expect(surfaceMeshReport(base.indices, base.vertices.length / 3)).toEqual({ shells: 1, openEdges: 4, nonManifoldEdges: 0 });
+  });
+
   it("stays closed under three layers", { timeout: 60_000 }, () => {
     let positions: ArrayLike<number> = box(50, 50, 50);
     const layers = [{ pattern: "honeycomb", spacing: 4, exceptFaces: ["top", "front"] }, { pattern: "bumps", spacing: 3, faces: ["top"] }, { pattern: "knurl", spacing: 3, faces: ["front"] }];
