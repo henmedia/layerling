@@ -54,7 +54,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Fixes
 
-- **A screw hole no longer closes when edges elsewhere are rounded (Discussion #2794, @Cowski4444):** On a Nordic board with an octagon cut out of its middle, rounding the octagon's edges put a lid over one of the four countersunk screw holes, and in standard quality every chamfer and fillet of the board was refused for gaps in the surface. Cutting a hole by grouping now keeps the faces of the body apart when joining them would leave gaps in its mesh, and a curved face meshed only in part is never capped.
+- **Chamfer / Fillet: a countersunk screw hole no longer closes when edges elsewhere are rounded (Discussion #2794, @Cowski4444):** On a Nordic board with an octagon cut out of its middle, rounding the octagon's edges put a lid over one of the four countersunk screw holes, and in standard quality every chamfer and fillet of the board was refused for gaps in the surface. Cutting a hole by grouping now keeps the faces of the body apart when joining them would leave gaps in its mesh, and a curved face meshed only in part is never capped.
 
 ## 1.204.0
 
