@@ -293,9 +293,9 @@ const DIVISOR_WITH_UNIT = new RegExp(`(${TYPED_VULGAR}|${TYPED_NUMBER})\\s*(${TY
 const PLAIN_QUANTITY = new RegExp(`(?:\\d+\\s+[1-9]\\d?\\/\\d+(?![\\d/])|${TYPED_VULGAR}|${TYPED_NUMBER})\\s*`, "y");
 const UNIT_BEHIND_BRACKET = new RegExp(`(${TYPED_UNIT})\\s*`, "iy");
 const HAS_UNIT = new RegExp(`[\\d.,)\\u00bd\\u00bc\\u00be\\u215b-\\u215e]\\s*${TYPED_UNIT}`, "i");
-const LENGTH_ALONE = new RegExp(`^(?:[+-]\\s*)?(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}(?:\\s+|$))+$`, "i");
+const LENGTH_ALONE = new RegExp(`^(?:[+-]\\s*)?(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s*)+$`, "i");
 // 1-5/8 in and 5' 6-1/2": the hyphen joins where the length stands alone; inside a sum it is a minus, as without a unit.
-const HYPHENED_FRACTION = new RegExp(`^((?:-\\s*)?(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s+)?)(\\d+-(?:\\d+\\/\\d+|[\\u00bd\\u00bc\\u00be\\u215b-\\u215e]))(?=\\s*${TYPED_UNIT}$)`, "i");
+const HYPHENED_FRACTION = new RegExp(`^((?:-\\s*)?(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s*)?)(\\d+-(?:\\d+\\/\\d+|[\\u00bd\\u00bc\\u00be\\u215b-\\u215e]))(?=\\s*${TYPED_UNIT}$)`, "i");
 
 function typedUnitMillimeters(unit: string) {
   return TYPED_LENGTH_UNITS.find(([spellings]) => new RegExp(`^(?:${spellings})$`, "i").test(unit))?.[1] ?? Number.NaN;
