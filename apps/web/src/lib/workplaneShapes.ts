@@ -17,6 +17,7 @@ import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { pictureFrameSettingsEqual } from "@/lib/pictureFrame/frameSettings";
 import { resourceSignatureCache } from "@/lib/resourceSignature";
 import { shellOutwardGrowth } from "@/lib/shellLimits";
+import { sameTextPath } from "@/lib/textPath";
 import type { EdgeTreatmentHistoryEntry, GroupResizeMode, SketchStroke, WorkplaneShape } from "@/types/layerling";
 
 /** Bauwerte der Wabengitter, die es nur noch in alten Entwuerfen gibt: Die Form wird nicht mehr angeboten (#223), bleibt aber bearbeitbar. */
@@ -1530,6 +1531,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityLabelShelf === b.gridfinityLabelShelf &&
     a.gridfinityLabelOwnText === b.gridfinityLabelOwnText &&
     a.textRadius === b.textRadius &&
+    sameTextPath(a.textPath, b.textPath) &&
     a.textSize === b.textSize &&
     a.textInward === b.textInward &&
     a.textFlipped === b.textFlipped &&

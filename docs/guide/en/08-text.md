@@ -1,6 +1,6 @@
 ---
 title: Text and curved lettering
-summary: Raised or engraved lettering in eight typefaces or one of your own, and if you like along a circular arc, such as on a coin, a lid or a ring.
+summary: Raised or engraved lettering in eight typefaces or one of your own, and if you like along a curve of your own or a circular arc, such as on a coin, a lid or a ring.
 ---
 
 ## Adding text
@@ -208,3 +208,15 @@ While the text is selected, a thin blue circle shows the circle the baseline run
 **The box fits the letters.** Its size and its middle are those of the lettering, so the measures, the handles, aligning and the check against the printer's build volume all refer to what is printed. A text that closes its circle ({{ui:prop.textFullCircle}}) keeps the centre of the circle as its middle: centred with a cylinder or ring, it sits concentric on it. When you pull a handle, radius and letter size grow together, so the lettering is not distorted. Curved text from designs saved earlier opens with this box; its letters stay where they were. Any other curved text goes round a disc or ring with {{ui:inspector.textCentreOnCircle}} in its settings: lay the text on the body, click it, and the text moves so its circle is centred on that body.
 
 > **Tip:** At the top of the circle the letters stand outside the baseline; with {{ui:prop.textInward}} they stand inside, heads towards the centre. For the lettering to fit on a disc, the radius plus the letter size should be smaller than the disc's radius.
+
+## Text on your own curve
+
+Should the lettering follow a wave or the outline of a part instead of a circle? Switch on {{ui:prop.textPath}} in the text's settings. The text first follows a gentle wave. Click {{ui:inspector.editTextPath}}, or double-click the text, and the line opens in the sketch view with the other bodies around it. Draw it as you like, with straight lines, arcs or curves, and finish the sketch.
+
+- It must be a single line, open or closed.
+- The text is centred on the line and reads from left to right. On a closed line it runs clockwise round the outside, its middle at the top.
+- **{{ui:prop.textPathUpright}}:** The letters stay upright instead of leaning along the line.
+- **{{ui:prop.textPathOtherSide}}:** Puts the text on the other side of the line; it then runs in the opposite direction.
+- A text too long for the line gets smaller letters. In tight bends letters can touch or overlap; a wider bend or more {{ui:prop.textSpacing}} helps.
+
+The line stays where it is when you change the words or the letter size. It shows only while the text is selected and is never part of the model.

@@ -1,6 +1,6 @@
 ---
 title: Teks dan huruf melengkung
-summary: Huruf timbul atau terukir dalam lapan rupa taip atau fon anda sendiri, dan jika mahu di sepanjang lengkok bulatan, seperti pada syiling, penutup atau cincin.
+summary: Huruf timbul atau terukir dalam lapan rupa taip atau fon anda sendiri, dan jika mahu di sepanjang lengkung anda sendiri atau lengkok bulatan, seperti pada syiling, penutup atau cincin.
 ---
 
 ## Menambah teks
@@ -208,3 +208,15 @@ Selagi teks dipilih, bulatan biru nipis menunjukkan bulatan yang diikuti garis d
 **Kotak sempadan mengikut huruf.** Saiz dan titik tengahnya ialah saiz dan titik tengah tulisan tersebut, jadi ukuran, pemegang, penjajaran, dan semakan terhadap isi padu binaan pencetak semuanya merujuk kepada apa yang dicetak. Teks yang menutup bulatannya ({{ui:prop.textFullCircle}}) mengekalkan pusat bulatan sebagai titik tengahnya: apabila dipusatkan dengan silinder atau gelang, ia duduk sepusat di atasnya. Apabila anda menarik pemegang, jejari dan saiz huruf membesar bersama-sama, supaya tulisan tidak terherot. Teks melengkung daripada reka bentuk yang disimpan lebih awal dibuka dengan kotak ini; hurufnya kekal di tempat asalnya. Mana-mana teks melengkung lain mengelilingi cakera atau gelang dengan {{ui:inspector.textCentreOnCircle}} dalam tetapannya: letakkan teks di atas jasad, kliknya, dan teks bergerak supaya bulatannya berpusat pada jasad itu.
 
 > **Petua:** Di bahagian atas bulatan, huruf berdiri di luar garis dasar; dengan {{ui:prop.textInward}} ia berdiri di dalam, bahagian atas huruf menghadap ke pusat. Agar tulisan muat pada cakera, jejari ditambah saiz huruf hendaklah lebih kecil daripada jejari cakera.
+
+## Teks pada lengkung sendiri
+
+Adakah tulisan perlu mengikut ombak atau garis luar sesuatu bahagian, bukannya bulatan? Hidupkan {{ui:prop.textPath}} dalam tetapan teks. Pada mulanya teks mengikut ombak yang lembut. Klik {{ui:inspector.editTextPath}}, atau dwiklik teks, dan garisan dibuka dalam paparan lakaran dengan jasad lain di sekelilingnya. Lukis mengikut kehendak anda, dengan garis lurus, lengkok atau lengkung, kemudian selesaikan lakaran.
+
+- Ia mesti satu garisan sahaja, terbuka atau tertutup.
+- Teks berada di tengah garisan dan dibaca dari kiri ke kanan. Pada garisan tertutup, teks bergerak ikut arah jam di bahagian luar, dengan bahagian tengahnya di atas.
+- **{{ui:prop.textPathUpright}}:** Huruf kekal tegak dan tidak condong mengikut garisan.
+- **{{ui:prop.textPathOtherSide}}:** Meletakkan teks di sebelah lain garisan; teks kemudian bergerak ke arah bertentangan.
+- Teks yang terlalu panjang untuk garisan mendapat huruf yang lebih kecil. Pada selekoh tajam, huruf boleh bersentuhan atau bertindih; selekoh yang lebih luas atau lebih banyak {{ui:prop.textSpacing}} membantu.
+
+Garisan kekal di tempatnya apabila anda menukar perkataan atau saiz huruf. Ia hanya kelihatan semasa teks dipilih dan tidak pernah menjadi sebahagian daripada model.

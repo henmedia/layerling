@@ -1074,6 +1074,17 @@ export type AlignHandleStatus = {
 /** Equal gaps on the align dots: null spreads them evenly, a number is the gap typed in, in millimetres. */
 export type AlignSpread = { gap: number | null };
 
+/** A point of a text's curve, with the Bezier handles before and after it; a side without both its handles is straight. */
+export type TextPathPoint = { x: number; z: number; in?: { x: number; z: number }; out?: { x: number; z: number } };
+
+/** The curve a text's baseline follows (Discussion #1853), in mm, x and z as the text lies. */
+export type TextPath = {
+  points: TextPathPoint[];
+  closed?: boolean;
+  /** The letters stand upright instead of leaning along the curve. */
+  upright?: boolean;
+};
+
 export type SketchPoint = {
   id: string;
   x: number;
@@ -2444,6 +2455,11 @@ export type WorkplaneShape = {
   textCurved?: boolean;
   /** Curved text: radius of the circle the baseline follows, in mm. */
   textRadius?: number;
+  /**
+   * Curved text on a curve of its own instead of the circle (Discussion #1853), drawn in the sketch view. textRadius,
+   * textVertical and textFullCircle do not count then; textInward puts the letters on the curve's other side.
+   */
+  textPath?: TextPath;
   /** Curved text: letter size (em) in mm. Straight text just fills its box. */
   textSize?: number;
   /** Curved text: run along the bottom of the circle, letters pointing at the centre. */

@@ -1,6 +1,6 @@
 ---
 title: Text och text längs en båge
-summary: Upphöjd eller graverad text i åtta typsnitt eller ditt eget, och om du vill längs en cirkelbåge – som på ett mynt, ett lock eller en ring.
+summary: Upphöjd eller graverad text i åtta typsnitt eller ditt eget, och om du vill längs en egen kurva eller en cirkelbåge – som på ett mynt, ett lock eller en ring.
 ---
 
 ## Lägga till text
@@ -208,3 +208,15 @@ Så länge texten är markerad visar en tunn blå cirkel den cirkel som baslinje
 **Ramen sluter om bokstäverna.** Dess storlek och mitt är textens, så mått, handtag, justering och kontrollen mot skrivarens byggvolym gäller det som skrivs ut. En text som sluter sin cirkel ({{ui:prop.textFullCircle}}) behåller cirkelns centrum som sin mitt: centrerad mot en cylinder eller ring sitter den koncentriskt på den. När du drar i ett handtag växer radie och bokstavsstorlek tillsammans, så att texten inte förvrängs. Böjd text från tidigare sparade designer öppnas med den här ramen; bokstäverna stannar där de var. All annan böjd text löper runt en skiva eller ring med {{ui:inspector.textCentreOnCircle}} i dess inställningar: lägg texten på kroppen, klicka, så flyttas texten så att dess cirkel är centrerad på kroppen.
 
 > **Tips:** Längs cirkelns överkant står bokstäverna utanför baslinjen; med {{ui:prop.textInward}} står de innanför med toppen inåt mot centrum. För att texten ska rymmas på en bricka bör radien plus bokstavsstorleken vara mindre än brickans radie.
+
+## Text på egen kurva
+
+Ska texten följa en våg eller konturen av en del i stället för en cirkel? Slå på {{ui:prop.textPath}} i textens inställningar. Texten följer först en mjuk våg. Klicka på {{ui:inspector.editTextPath}} eller dubbelklicka på texten, så öppnas linjen i skissvyn med de andra kropparna runt omkring. Rita den som du vill, med raka linjer, bågar eller kurvor, och avsluta skissen.
+
+- Det måste vara en enda linje, öppen eller sluten.
+- Texten står mitt på linjen och läses från vänster till höger. På en sluten linje löper den medurs längs utsidan, med mitten överst.
+- **{{ui:prop.textPathUpright}}:** Bokstäverna står upprätt i stället för att luta med linjen.
+- **{{ui:prop.textPathOtherSide}}:** Sätter texten på andra sidan av linjen; den löper då åt motsatt håll.
+- En text som är för lång för linjen får mindre bokstäver. I snäva böjar kan bokstäver vidröra eller överlappa varandra; en vidare böj eller mer {{ui:prop.textSpacing}} hjälper.
+
+Linjen ligger kvar när du ändrar orden eller bokstavsstorleken. Den visas bara medan texten är markerad och är aldrig en del av modellen.

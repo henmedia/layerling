@@ -75,6 +75,9 @@ export function shapeDefaultsAsset(kind: WorkplaneShape["kind"], vesaSpacing?: n
 export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCustomizationMap = {}, printerPlay: number | null = null): ShapeCustomization | null {
   const asset = shapeDefaultsAsset(shape.kind, shape.vesaSpacing);
   if (!asset) return null;
+  // A text's own curve (Discussion #1853) belongs to that one text: new ones start straight, at the size of a new text.
+  const onPath = Boolean(shape.textPath);
+  if (onPath) shape = { ...shape, textPath: undefined, textCurved: undefined, textRadius: undefined, textSize: undefined, textInward: undefined, textFlipped: undefined, textLetterWidth: undefined };
   const app = makeShapeFromAsset(asset, undefined, printerPlayShapeStart(shape.kind, printerPlay));
   const picked: Record<string, unknown> = {};
   const appValues: Record<string, unknown> = {};
@@ -87,7 +90,7 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   take("color", normalizeHexColor(shape.color), normalizeHexColor(app.color));
   // A VESA plate's size follows its pattern (95 or 120 mm to begin with): the card of the other pattern would take the wrong one.
   // A latch's box follows its part, width, grip and spacing (Discussion #2063): saving its box would lock an old "pins" box onto new latches.
-  if (shape.kind !== "vesaPlate" && shape.kind !== "latch") {
+  if (shape.kind !== "vesaPlate" && shape.kind !== "latch" && !onPath) {
     take("width", shapeWidth(shape), shapeWidth(app));
     take("depth", shapeDepth(shape), shapeDepth(app));
   }

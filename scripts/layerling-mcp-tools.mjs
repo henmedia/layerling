@@ -955,6 +955,22 @@ export const tools = [
         spacing: { type: "number", minimum: -50, maximum: 300, description: "Text only: the space between the letters on top of the font's own, in per cent of the letter size - 0 as the font has it, above it wider, below it tighter (down to -50), up to 300. Straight and curved text; the letters keep their size and the box follows. Not applied to Arabic and Hebrew, whose letters join up." },
         kerning: { type: "boolean", description: "Text only: automatic kerning - true moves pairs of letters that leave too much room between them (AY, AV, LT, To) closer, measured from the letters' shapes, in every font; false sets every letter at the font's own width. New texts start with it on, texts made before it existed have it off. Straight and curved text; the letters keep their size and the box follows. Not for vertical text, Arabic, Hebrew or Japanese." },
         letterWidth: { type: "number", minimum: 25, maximum: 400, description: "Curved text only: how wide each letter is drawn, in per cent of its own width - 100 as the font has it, below narrower (down to 25), above wider (up to 400). The letters keep their height and the arc they take grows or shrinks with them; the box follows. For straight text use stretch with width and depth instead." },
+        textPath: {
+          anyOf: [
+            { type: "null" },
+            {
+              type: "object",
+              properties: {
+                points: { type: "array", items: {}, description: "2 to 1000 points in mm, each [x, z], or { x, z, in: { x, z }, out: { x, z } } with Bezier handles; z grows towards the front." },
+                smooth: { type: "boolean", description: "For points without handles: true (the default) runs a smooth curve through them, false joins them with straight lines." },
+                closed: { type: "boolean", description: "true joins the last point to the first." },
+                upright: { type: "boolean", description: "true keeps every letter upright; false (the default) lets it lean along the curve." },
+              },
+              required: ["points"],
+            },
+          ],
+          description: "Text only: a curve of its own that the baseline follows instead of a circle. The text is centred on it, read from left to right (round a closed one clockwise, letters outside); textInward puts it on the other side. Letters too long for the curve get smaller. The first curve is laid with the lettering where the text is; a later one uses the same coordinates as the one it replaces. null lays the text straight again.",
+        },
         fullCircle: { type: "boolean", description: "Curved text only (not a vertical column): true closes the circle - the letters are spread evenly all the way round, so the gap between the last and the first is the same as between the others (a date ring \"1 2 3 ... 31\", a dial, a scale); when the text has spaces, a space lies at the join too. The join lies opposite the middle of the line. Text too long for the circle gets smaller letters. false or left out: the line takes at most 84% of the circle." },
         letterEdge: {
           anyOf: [

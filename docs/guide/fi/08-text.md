@@ -1,6 +1,6 @@
 ---
 title: Teksti ja kaareva teksti
-summary: Kohotettua tai kaiverrettua tekstiä kahdeksalla fontilla tai omallasi – ja halutessasi ympyrän kaarta pitkin, esimerkiksi kolikossa, kannessa tai sormuksessa.
+summary: Kohotettua tai kaiverrettua tekstiä kahdeksalla fontilla tai omallasi – ja halutessasi omaa käyrää tai ympyrän kaarta pitkin, esimerkiksi kolikossa, kannessa tai sormuksessa.
 ---
 
 ## Tekstin lisääminen
@@ -208,3 +208,15 @@ Kun teksti on valittuna, ohut sininen ympyrä näyttää ympyrän, jolla perusli
 **Kehys mukautuu kirjaimiin.** Sen koko ja keskipiste ovat tekstin koko ja keskipiste, joten mitat, kahvat, tasaus ja tulostimen tulostustilaa vasten tehtävä tarkistus koskevat kaikki sitä, mitä tulostetaan. Ympyrän sulkeva teksti ({{ui:prop.textFullCircle}}) pitää ympyrän keskipisteen omana keskipisteenään: kun tasaat sen lieriön tai renkaan kanssa keskelle, se asettuu samankeskisesti sen päälle. Kun vedät kahvasta, säde ja kirjainkoko kasvavat yhdessä, jotta teksti ei vääristy. Aiemmin tallennettujen suunnitelmien kaareva teksti avautuu tällä kehyksellä; sen kirjaimet pysyvät paikoillaan. Mikä tahansa muu kaareva teksti asettuu kiekon tai renkaan ympärille asetuksissa olevalla painikkeella {{ui:inspector.textCentreOnCircle}}: aseta teksti kappaleen päälle ja napsauta painiketta, niin teksti siirtyy siten, että sen ympyrän keskipiste on kyseisen kappaleen keskellä.
 
 > **Vinkki:** Ympyrän yläosassa kirjaimet seisovat perusviivan ulkopuolella; asetuksella {{ui:prop.textInward}} ne ovat sisäpuolella yläpäät kohti keskustaa. Jotta teksti mahtuu kiekolle, säteen ja kirjainkoon summan tulee olla pienempi kuin kiekon säde.
+
+## Teksti omalla käyrällä
+
+Pitäisikö tekstin seurata aaltoa tai osan ääriviivaa ympyrän sijaan? Kytke {{ui:prop.textPath}} päälle tekstin asetuksissa. Aluksi teksti seuraa loivaa aaltoa. Napsauta {{ui:inspector.editTextPath}} tai kaksoisnapsauta tekstiä, niin viiva avautuu luonnosnäkymässä muiden kappaleiden keskellä. Piirrä se haluamallasi tavalla suorista, kaarista tai käyristä ja viimeistele luonnos.
+
+- Viivoja saa olla vain yksi, avoin tai suljettu.
+- Teksti on viivan keskellä ja luetaan vasemmalta oikealle. Suljetulla viivalla se kulkee ulkopuolella myötäpäivään, keskikohta ylhäällä.
+- **{{ui:prop.textPathUpright}}:** Kirjaimet pysyvät pystyssä eivätkä kallistu viivan mukana.
+- **{{ui:prop.textPathOtherSide}}:** Siirtää tekstin viivan toiselle puolelle; se kulkee silloin vastakkaiseen suuntaan.
+- Viivalle liian pitkä teksti saa pienemmät kirjaimet. Tiukoissa mutkissa kirjaimet voivat koskettaa toisiaan tai mennä päällekkäin; loivempi mutka tai suurempi {{ui:prop.textSpacing}} auttaa.
+
+Viiva pysyy paikallaan, kun muutat sanoja tai kirjainkokoa. Se näkyy vain, kun teksti on valittuna, eikä se ole koskaan osa mallia.

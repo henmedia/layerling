@@ -79,6 +79,8 @@ export type LayerlingMcpShapeSummary = {
   textKerning?: boolean;
   textLetterWidth?: number;
   textFullCircle?: boolean;
+  /** The curve of its own a text runs along (Discussion #1853); null on a circle or straight. */
+  textPath?: WorkplaneShape["textPath"] | null;
   textEdge?: WorkplaneShape["textEdge"] | null;
   textKeyring?: WorkplaneShape["textKeyring"];
   textKeyring2?: WorkplaneShape["textKeyring2"];

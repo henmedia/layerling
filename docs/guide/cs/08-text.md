@@ -1,6 +1,6 @@
 ---
 title: Text a nápisy po oblouku
-summary: Vystouplé a zahloubené nápisy ve vestavěném či vlastním písmu, případně po kružnici na minci, víčku nebo prstenci.
+summary: Vystouplé a zahloubené nápisy ve vestavěném či vlastním písmu, případně po vlastní křivce nebo po kružnici, třeba na minci, víčku nebo prstenci.
 ---
 
 ## Vložení textu
@@ -208,3 +208,15 @@ Dokud je text vybraný, ukazuje tenký modrý kruh kružnici, po které běží 
 **Rámeček obepíná písmena.** Jeho velikost a střed jsou velikostí a středem nápisu, takže míry, úchyty, zarovnání i kontrola tiskového prostoru tiskárny se vztahují k tomu, co se vytiskne. Text, který uzavírá svou kružnici ({{ui:prop.textFullCircle}}), si ponechává střed kružnice jako svůj střed: zarovnaný na střed s válcem nebo prstencem na něm sedí soustředně. Když táhnete za úchyt, roste poloměr i velikost písmen společně, takže se nápis nezkreslí. Zakřivený text z dříve uložených návrhů se otevře s tímto rámečkem; jeho písmena zůstanou, kde byla. Jakýkoli jiný zakřivený text obejde kotouč nebo prstenec tlačítkem {{ui:inspector.textCentreOnCircle}} v nastavení: položte text na těleso, klikněte a text se posune tak, aby jeho kružnice byla na tělese vystředěná.
 
 > **Tip:** Nahoře stojí písmena vně účaří. S {{ui:prop.textInward}} jsou uvnitř a míří hlavami ke středu. Aby se nápis vešel na kotouč, součet poloměru textu a velikosti písmen má být menší než poloměr kotouče.
+
+## Text po vlastní křivce
+
+Má nápis vést po vlně nebo po obrysu dílu místo po kružnici? Zapněte {{ui:prop.textPath}} v nastavení textu. Text nejprve vede po mírné vlně. Klikněte na {{ui:inspector.editTextPath}} nebo na text poklepejte a čára se otevře v pohledu náčrtu s ostatními tělesy okolo. Nakreslete ji, jak chcete, z úseček, oblouků nebo křivek, a náčrt dokončete.
+
+- Musí to být jediná čára, otevřená nebo uzavřená.
+- Text stojí uprostřed čáry a čte se zleva doprava. Na uzavřené čáře vede po vnější straně ve směru hodinových ručiček, středem nahoře.
+- **{{ui:prop.textPathUpright}}:** Písmena zůstávají svisle, místo aby se nakláněla podle čáry.
+- **{{ui:prop.textPathOtherSide}}:** Přesune text na druhou stranu čáry; vede pak opačným směrem.
+- Text příliš dlouhý pro čáru dostane menší písmena. V těsných ohybech se písmena mohou dotýkat nebo překrývat; pomůže mírnější ohyb nebo větší {{ui:prop.textSpacing}}.
+
+Čára zůstává na místě, když změníte slova nebo velikost písmen. Je vidět, jen když je text vybraný, a nikdy není součástí modelu.

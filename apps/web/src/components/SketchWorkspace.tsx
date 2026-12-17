@@ -100,6 +100,8 @@ type SketchWorkspaceProps = {
   operation?: SketchOperation;
   /** What the sketch becomes changed from the badge at the top (#655). */
   onOperationChange?: (operation: SketchOperation) => void;
+  /** What the sketch is for, instead of the kind of body it makes: the curve of a text (Discussion #1853). */
+  modeBadge?: string;
   /** Which edge of a swept section runs along the path, from the badge at the top (#732). */
   onSweepAnchorChange?: (anchor: SweepAnchor) => void;
   onSweepEndSizeChange?: (size: number) => void;
@@ -864,6 +866,7 @@ export function SketchWorkspace({
   profile,
   operation = "extrude",
   onOperationChange,
+  modeBadge,
   onSweepAnchorChange,
   onSweepEndSizeChange,
   revolvePreviewPositions = null,
@@ -3120,7 +3123,7 @@ export function SketchWorkspace({
           ) : null}
         </div>
       ) : (
-        <div className="sketch-mode-badge">{operation === "revolve" ? t("sketch.modeBadgeRevolve") : operation === "sweep" ? t("sketch.modeBadgeSweep") : t("sketch.modeBadge")}</div>
+        <div className="sketch-mode-badge">{modeBadge ? modeBadge : operation === "revolve" ? t("sketch.modeBadgeRevolve") : operation === "sweep" ? t("sketch.modeBadgeSweep") : t("sketch.modeBadge")}</div>
       )}
       {operation === "revolve" ? <SketchRevolvePreview positions={revolvePreviewPositions} mouseScheme={workspace.mouseScheme} /> : null}
       <div

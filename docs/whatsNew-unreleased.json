@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Text along your own curve",
+      "da": "Tekst langs din egen kurve",
+      "de": "Text auf eigener Kurve"
+    },
+    "body": {
+      "en": "Text can now follow a line you draw: a wave, the edge of a part, any shape you like. Switch on \"On your own curve\" in the text's settings, then click \"Edit curve\". If you prefer, the letters stay upright.",
+      "da": "Tekst kan nu følge en linje, du selv tegner: en bølge, kanten af en del, lige hvad du vil. Slå \"På din egen kurve\" til i tekstens indstillinger, og klik på \"Redigér kurve\". Bogstaverne kan også stå oprejst.",
+      "de": "Text kann jetzt einer Linie folgen, die du zeichnest: einer Welle, dem Rand eines Teils, ganz wie du magst. Schalte in den Einstellungen des Textes „Auf eigener Kurve“ ein und klicke auf „Kurve bearbeiten“. Auf Wunsch bleiben die Buchstaben aufrecht."
+    },
+    "guide": {
+      "chapter": "text"
+    }
+  },
+  {
+    "title": {
       "en": "Turn the view as in Fusion or SolidWorks",
       "da": "Drej visningen som i Fusion eller SolidWorks",
       "de": "Ansicht drehen wie in Fusion oder SolidWorks"

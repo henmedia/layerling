@@ -420,7 +420,7 @@ import { TEXT_FILL_CHOICES, textFillChoice, textLineSettingsInView, textStrokeFo
 import { apartAlong, MAX_TEXT_LAYERS, MAX_TEXT_LAYER_GROW, MIN_TEXT_LAYER_HEIGHT, nameTagKeyringAlongLimit, namesFromList, spreadSameSideKeyrings, type NameTagKeyring, type TagFlush, type TextLayer } from "@/lib/textLayers";
 import { DEFAULT_FLUSH_DEPTH, flushDepthFor, MAX_FLUSH_DEPTH, MIN_FLUSH_DEPTH, MIN_FLUSH_FLOOR } from "@/lib/flushLayers";
 import { iconKeyringAlongLimit } from "@/lib/sketchKeyring";
-import { DEFAULT_KEYRING_DIAMETER, curvedRadiusPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_KEYRING_DIAMETER, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, oppositeKeyringSide, TEXT_KEYRING_SIDES } from "@/lib/textGeometry";
+import { DEFAULT_KEYRING_DIAMETER, curvedRadiusPatch, startingTextPath, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_KEYRING_DIAMETER, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, oppositeKeyringSide, TEXT_KEYRING_SIDES } from "@/lib/textGeometry";
 import { DEFAULT_TEXT_BLOCK_GAP, MAX_TEXT_BLOCK_GAP, MAX_TEXT_BLOCK_LINES, MAX_TEXT_BLOCK_STEP, MIN_TEXT_BLOCK_STEP, TEXT_BLOCK_ALIGNS, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { limitedText, MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { addTextLayer, MAX_LETTER_SIZE, MIN_LETTER_SIZE, MIN_NAME_TAG_LAYERS, NAME_TAG_GAP, NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, nameTagFinishedWidth, nameTagLetterSizeFor, removeTextLayer, tagHasLayerSteps, textBaselineKeepShift, textLetterSize, textLetterSizePatch, textKerningPatch, textSpacingPatch, textWordsPatch, type NameTagStack } from "@/lib/nameTag";
@@ -7956,6 +7956,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
 
   if (shape.kind === "text") {
     const isCurved = Boolean(shape.textCurved);
+    // On a curve of its own (Discussion #1853): no circle, so no radius, no column and no closed ring.
+    const ownPath = isCurved ? shape.textPath : undefined;
     const properties: ShapePropertyConfig[] = [
       {
         type: "text",
@@ -8007,7 +8009,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       } satisfies ShapePropertyConfig]),
       // The letters stacked top to bottom (#981). Straight: the box turns upright and the letters keep their size. Curved: the
       // column runs along the circle at its left side, the letters standing upright; the box follows in curvedTextPatch.
-      {
+      ...(ownPath ? [] : [{
         type: "toggle",
         id: "textVertical",
         label: t("prop.textVertical"),
@@ -8020,7 +8022,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           const next = { ...shape, textVertical: vertical || undefined } as WorkplaneShape;
           onUpdate({ textVertical: vertical || undefined, ...(shape.textStretch ? {} : textLetterSizePatch(next, textLetterSize(shape))) });
         },
-      } satisfies ShapePropertyConfig,
+      } satisfies ShapePropertyConfig]),
       // Straight text (#382): the letters keep their proportions in the box, or are stretched to fill it.
       ...(isCurved ? [] : [{
         type: "toggle",
@@ -8033,14 +8035,22 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         type: "toggle",
         id: "textCurved",
         label: t("prop.textCurved"),
-        value: isCurved,
+        value: isCurved && !ownPath,
         // Radius, letter size and the box follow in curvedTextPatch.
-        onChange: (textCurved) => onUpdate({ textCurved }),
+        onChange: (textCurved) => onUpdate({ textCurved, ...(ownPath ? { textPath: undefined } : {}) }),
+      },
+      {
+        type: "toggle",
+        id: "textPath",
+        label: t("prop.textPath"),
+        value: Boolean(ownPath),
+        hint: ownPath ? t("prop.textPathHint") : undefined,
+        onChange: (on) => onUpdate(on ? { textPath: startingTextPath(shape), textInward: undefined } : { textPath: undefined, textCurved: false }),
       },
     ];
     if (isCurved) {
       properties.push(
-        {
+        ...(ownPath ? [] : [{
           id: "textRadius",
           label: t("prop.textRadius"),
           value: shape.textRadius ?? 30,
@@ -8048,8 +8058,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           max: 500,
           step: 1,
           // The letters stay where they sit; only their bend changes (#981).
-          onChange: (textRadius) => onUpdate(curvedRadiusPatch(shape, textRadius)),
-        },
+          onChange: (textRadius: number) => onUpdate(curvedRadiusPatch(shape, textRadius)),
+        } satisfies ShapePropertyConfig]),
         // Narrower or wider letters on the arc (#1196); straight text stretches with its box instead.
         {
           id: "textLetterWidth",
@@ -8066,23 +8076,31 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           },
         },
         // All the way round (#1840): the line closes the circle, every gap alike; a column of upright letters has no such thing.
-        ...(shape.textVertical ? [] : [{
+        ...(shape.textVertical || ownPath ? [] : [{
           type: "toggle",
           id: "textFullCircle",
           label: t("prop.textFullCircle"),
           value: Boolean(shape.textFullCircle),
           onChange: (textFullCircle: boolean) => onUpdate({ textFullCircle: textFullCircle || undefined }),
         } satisfies ShapePropertyConfig]),
-        {
+        ...(ownPath ? [{
+          type: "toggle",
+          id: "textPathUpright",
+          label: t("prop.textPathUpright"),
+          value: Boolean(ownPath.upright),
+          onChange: (upright: boolean) => onUpdate({ textPath: { points: ownPath.points, ...(ownPath.closed ? { closed: true } : {}), ...(upright ? { upright: true } : {}) } }),
+        } satisfies ShapePropertyConfig] : []),
+        // Upright letters have no other side of the curve and no upside down.
+        ...(ownPath?.upright ? [] : [{
           type: "toggle",
           id: "textInward",
           // A column of upright letters (#981) runs along the circle's left side, or its right side with this on.
-          label: shape.textVertical ? t("prop.textInwardColumn") : t("prop.textInward"),
+          label: ownPath ? t("prop.textPathOtherSide") : shape.textVertical ? t("prop.textInwardColumn") : t("prop.textInward"),
           value: Boolean(shape.textInward),
-          onChange: (textInward) => onUpdate({ textInward }),
-        },
+          onChange: (textInward: boolean) => onUpdate({ textInward }),
+        } satisfies ShapePropertyConfig]),
         // Upside down turns a line of letters round; a column of upright letters has no such thing.
-        ...(shape.textVertical ? [] : [{
+        ...(shape.textVertical || ownPath?.upright ? [] : [{
           type: "toggle",
           id: "textFlipped",
           label: t("prop.textFlipped"),
@@ -9433,9 +9451,9 @@ export function ShapeInspector({
         <VaseDrawingWindow key={shape.id} shape={shape} disabled={frozen} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} onClose={() => setVaseDrawOpen(false)} />
       ) : null}
 
-      {shape.sketchProfile && onEditSketch ? (
+      {(shape.sketchProfile || (shape.kind === "text" && shape.textPath)) && onEditSketch ? (
         <button className="edit-sketch-button" type="button" disabled={frozen} onClick={onEditSketch}>
-          {t("inspector.editSketch")}
+          {t(shape.textPath ? "inspector.editTextPath" : "inspector.editSketch")}
         </button>
       ) : null}
 
@@ -9454,7 +9472,7 @@ export function ShapeInspector({
         </div>
       ) : null}
 
-      {shape.kind === "text" && shape.textCurved && onCentreTextOnCircle ? (
+      {shape.kind === "text" && shape.textCurved && !shape.textPath && onCentreTextOnCircle ? (
         <button className="inspector-action-button" type="button" disabled={frozen} title={t("inspector.textCentreOnCircleHint")} onClick={onCentreTextOnCircle}>
           {t("inspector.textCentreOnCircle")}
         </button>

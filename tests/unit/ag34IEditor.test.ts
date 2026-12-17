@@ -60,8 +60,8 @@ describe("locks, tools and the History view (round 34, 14, 21, 23, 25, 27)", () 
   });
 
   it("a locked body's sketch is not opened", () => {
-    expect(editor).toContain("canEditSketch={selectedShapes.length === 1 && Boolean(selectedShape?.sketchProfile) && !bodyLocked(selectedShape)}");
-    expect(editor).toMatch(/const beginSketchEdit = useCallback\(async \(\) => \{[\s\S]{0,400}if \(bodyLocked\(selectedShape\)\) \{/);
+    expect(editor).toContain("canEditSketch={selectedShapes.length === 1 && Boolean(selectedShape?.sketchProfile || selectedShape?.textPath) && !bodyLocked(selectedShape)}");
+    expect(editor).toMatch(/const beginSketchEdit = useCallback\(async \(\) => \{[\s\S]{0,800}if \(bodyLocked\(selectedShape\)\) \{/);
   });
 
   it("the cable channel respects locks and shares the face clicks with the other face tools", () => {

@@ -883,6 +883,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     textInward: shape.textInward,
     textFlipped: shape.textFlipped,
     textArcTight: shape.textArcTight,
+    textPath: shape.textPath,
     // A flare moves the foot/top outline outward and changes the edge topology (shapeFlare.ts).
     flare: shapeFlare(shape) ?? undefined,
     // Corner relief replaces a box hole's sharp corners with 3/4-circle cutouts (cornerRelief.ts).
@@ -1654,6 +1655,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     textInward: shape.textInward,
     textFlipped: shape.textFlipped,
     textArcTight: shape.textArcTight,
+    textPath: shape.textPath,
   });
 }
 

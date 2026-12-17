@@ -40,7 +40,8 @@ import { shellWallsSource } from "@/components/workplane/ShellWallsOverlay";
 import { forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
 import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadNaturalFootprint, threadNaturalHeight, threadSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { textOffsetAsFill } from "@/lib/textFillChoice";
-import { curvedTextCentredOn, curvedTextCircleCentre, curvedTextPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING } from "@/lib/textGeometry";
+import { curvedTextCentredOn, curvedTextCircleCentre, curvedTextPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, textPathAsDrawn, textPathMiddle } from "@/lib/textGeometry";
+import { textPathFromParams, textPathFromSketch, textPathSketch } from "@/lib/textPath";
 import { isTextEdgeSide, normalizeTextEdge } from "@/lib/textEdge";
 import { tagBackArgument } from "@/lib/tagBack";
 import { DEFAULT_TEXT_LAYERS, layerTextKeyringArgument, placedKeyring, layerTextLayersError, normalizeTextLayers, resolveLayerTextKeyrings, tagFlushArgument, type NameTagKeyring, type TextLayer } from "@/lib/textLayers";
@@ -5579,13 +5580,15 @@ export function LayerlingEditor({
       : revolveSketchFront && revolvePlateShift ? revolveReferenceWorkplaneFor(revolvePlateShift) : REVOLVE_REFERENCE_WORKPLANE),
     [editedRevolveShape, revolvePlateShift, revolveSketchFront],
   );
+  /** The open sketch is the curve of a text (Discussion #1853), not the outline of a body. */
+  const editingTextPath = useMemo(() => sketchActive && editingSketchShapeId !== null && Boolean(shapes.find((shape) => shape.id === editingSketchShapeId)?.textPath), [editingSketchShapeId, shapes, sketchActive]);
   // The sketch of a mirrored body opens as it was drawn; the bodies around it are shown mirrored to match (#896).
   const sketchMirrorAbout = useMemo((): SketchMirrorAbout | null => {
     const edited = sketchActive && !revolveSketchFront && editingSketchShapeId ? shapes.find((shape) => shape.id === editingSketchShapeId) : undefined;
-    if (!edited?.sketchProfile || !(edited.mirrorX || edited.mirrorZ)) return null;
+    if (!(edited?.sketchProfile || edited?.textPath) || !(edited.mirrorX || edited.mirrorZ)) return null;
     const operation = sketchBodyOperation(edited);
     if (operation !== "extrude" && operation !== "sweep") return null;
-    const anchor = sketchBodyAnchor(edited);
+    const anchor = edited.textPath ? textPathMiddle(edited) : sketchBodyAnchor(edited);
     return { ...(edited.mirrorX ? { x: anchor.x } : {}), ...(edited.mirrorZ ? { z: anchor.z } : {}) };
   }, [editingSketchShapeId, revolveSketchFront, shapes, sketchActive]);
   const sketchReferenceShapes = useMemo(() => {
@@ -6890,7 +6893,7 @@ export function LayerlingEditor({
     const body = editingId ? shapesRef.current.find((shape) => shape.id === editingId) : undefined;
     const drawn = profile ?? emptySketchProfile();
     // The body's notes come along, shown on the sketch, and go back to the body when it is finished.
-    const own = { ...drawn, notes: body ? sketchNotesFromBody(notesRef.current, body, sketchNoteFrame(body, operation, drawn, revolveSettings, noteScale)) : drawn.notes ?? [] };
+    const own = body?.textPath ? { ...drawn, notes: [] } : { ...drawn, notes: body ? sketchNotesFromBody(notesRef.current, body, sketchNoteFrame(body, operation, drawn, revolveSettings, noteScale)) : drawn.notes ?? [] };
     sketchEditTurnRef.current = turn ?? null;
     const initial = cloneSketchProfile(turn ? turnedSketchProfile(own, turn, "toPlate") : own);
     // A split, the edge tool, or any 3D panel left open would stay mounted over the 2D sketch or hold keys (Antigravity round 32).
@@ -6970,7 +6973,8 @@ export function LayerlingEditor({
     setEditingSketchShapeId(editingId);
     // A face tool body shows the face's outline; the body is built set in from it, which the sketch does not draw.
     // Finishing builds the body anew, without what the edge tools did to it: said before the work is put in (#1804).
-    if (body && sketchRebuildDropsTreatments(body)) {
+    if (body?.textPath) setNotice(t("status.editingTextPath"), true);
+    else if (body && sketchRebuildDropsTreatments(body)) {
       const treatments = t(edgeTreatmentsToRelay(body) ? "status.editingProfileEdgesKept" : "status.editingProfileEdgesLost");
       setNotice(extraNotice ? `${treatments} ${extraNotice}` : treatments, true);
     } else if (extraNotice) setNotice(extraNotice, true);
@@ -6982,7 +6986,10 @@ export function LayerlingEditor({
   }, [invalidateCadModifierSession, sketchWorkplaneOnActivePlate]);
 
   const beginSketchEdit = useCallback(async () => {
-    if (selectedShapes.length !== 1 || !selectedShape?.sketchProfile) {
+    // A text's own curve (Discussion #1853) opens as a sketch of one line, over the letters that run along it.
+    const textPath = selectedShapes.length === 1 && selectedShape?.kind === "text" ? textPathAsDrawn(selectedShape) : null;
+    const openedProfile = textPath ? textPathSketch(textPath.path, createLocalId) : selectedShape?.sketchProfile;
+    if (selectedShapes.length !== 1 || !selectedShape || !openedProfile) {
       setNotice(t("status.selectSketchShape"));
       return;
     }
@@ -6996,7 +7003,7 @@ export function LayerlingEditor({
       return;
     }
     const operation = sketchBodyOperation(selectedShape);
-    let initialProfile = selectedShape.sketchProfile;
+    let initialProfile = openedProfile;
     let initialRevolve = selectedShape.sketchRevolve;
     let unmatchedScale = false;
     let noteScale: [number, number, number] | undefined;
@@ -7011,7 +7018,7 @@ export function LayerlingEditor({
       const xAxis = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion).normalize();
       const zAxis = new THREE.Vector3(0, 0, 1).applyQuaternion(quaternion).normalize();
       // The sketch is drawn over the body: the point of the outline under the body's middle goes there.
-      const anchor = sketchBodyAnchor(body);
+      const anchor = textPath ? textPathMiddle(selectedShape) : sketchBodyAnchor(body);
       sketchEditAnchorRef.current = anchor;
       const profileCenterX = anchor.x;
       const profileCenterZ = anchor.z;
@@ -7036,7 +7043,7 @@ export function LayerlingEditor({
       // outline lay out of reach beside it (Discussion #1887).
       const plateX = plateCenterX(workspaceSettingsRef.current, plateOfShape(workspaceSettingsRef.current, selectedShape));
       const plateZ = plateCenterZ(workspaceSettingsRef.current, plateOfShape(workspaceSettingsRef.current, selectedShape));
-      turn = upright && !selectedShape.sketchProfile.keyring
+      turn = upright && !openedProfile.keyring
         ? sketchEditTurnOnPlate(sketchEditTurn({ x: origin.x, z: origin.z }, { x: xAxis.x, z: xAxis.z }, { x: zAxis.x, z: zAxis.z }), plateX, plateZ)
         : null;
       if (turn) editWorkplane = placementWorkplaneFromSurface({ x: plateX, y: origin.y, z: plateZ }, { x: 0, y: 1, z: 0 }, { x: 1, y: 0, z: 0 });
@@ -7044,7 +7051,7 @@ export function LayerlingEditor({
       // A line drawn with a stroke turns as the band it makes: the height of the sketch needs the runtime, also in a
       // project that was just opened.
       const sourceProjectId = projectInfoRef.current.projectId;
-      if (selectedShape.sketchProfile.stroke && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
+      if (openedProfile.stroke && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
       if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyViewStateRef.current) return;
       const currentTarget = shapesRef.current.find((shape) => shape.id === selectedShape.id);
       if (!currentTarget?.sketchProfile || bodyLocked(currentTarget)) return;
@@ -8158,6 +8165,37 @@ export function LayerlingEditor({
     // The notes are not part of the body's sketch: they become the body's own.
     const { notes: sketchNotes, ...drawnProfile } = turn ? turnedSketchProfile(sketchProfile, turn, "toBody") : sketchProfile;
     const editedBody = editingSketchShapeId ? shapesRef.current.find((shape) => shape.id === editingSketchShapeId) ?? null : null;
+    // A text's own curve (Discussion #1853): the text takes the one line that is drawn, and stays the text it is.
+    if (editedBody?.kind === "text" && editedBody.textPath) {
+      const drawn = textPathFromSketch(drawnProfile, Boolean(editedBody.textPath.upright));
+      if ("problem" in drawn) {
+        setNotice(t(drawn.problem === "many" ? "status.textPathMany" : "status.textPathNone"), true);
+        return;
+      }
+      if (bodyLocked(editedBody)) {
+        setNotice(t("status.objectLocked"));
+        return;
+      }
+      const fit = textPathAsDrawn(editedBody)?.fit ?? 1;
+      const patch: Partial<WorkplaneShape> = { textPath: drawn.path, ...(fit === 1 ? {} : { textSize: Number(((editedBody.textSize ?? 10) * fit).toFixed(3)) }) };
+      const earlierRefusal = commitRefusalRef.current;
+      commitRefusalRef.current = null;
+      commitShapes(shapesRef.current.map((shape) => (shape.id === editedBody.id ? shapeWithInspectorPatch(shape, patch) : shape)), editedBody.id, t("status.textPathUpdated"));
+      // Refused (History view): the sketch stays open with what was drawn.
+      if (commitRefusalRef.current !== null) return;
+      commitRefusalRef.current = earlierRefusal;
+      setSketchOpenEnds(null);
+      setSketchActive(false);
+      setNoteMode(false);
+      setSketchStrokePanelOpen(false);
+      setSketchRevolvePreview(null);
+      setEditingSketchShapeId(null);
+      sketchEditAnchorRef.current = null;
+      sketchEditTurnRef.current = null;
+      sketchOperationSwitchRef.current = null;
+      setToolbarMode("geometry");
+      return;
+    }
     // A body baked by an edge treatment is built again where its sketch lay, turned as it was (#1006).
     const edited = editedBody ? sketchPoseOf(editedBody) : null;
     // Switched to another kind of body (#655): a new body of that kind takes the edited one's place.
@@ -21260,6 +21298,10 @@ export function LayerlingEditor({
           }
           // Curved text (#1840): the line closes the circle, the letters spread evenly all the way round; the box follows in curvedTextPatch.
           if (typeof params.fullCircle === "boolean") patch.textFullCircle = params.fullCircle || undefined;
+          // A curve of the text's own (Discussion #1853), or null for a straight line again; the box follows in curvedTextPatch.
+          if (params.textPath === null) {
+            if (target.textPath) Object.assign(patch, { textPath: undefined, textCurved: false });
+          } else if (params.textPath !== undefined) patch.textPath = textPathFromParams(params.textPath);
           // The edge of the letters (#225): { kind: "round" | "chamfer", size, side?: "top" | "bottom" | "both" } or null for none.
           if (params.letterEdge !== undefined) {
             if (params.letterEdge === null || params.letterEdge === false) {
@@ -27370,7 +27412,7 @@ export function LayerlingEditor({
   // on the rim. This moves its circle's centre onto the middle of the body it lies on: the one whose outline holds the
   // letters' middle, of several the one whose middle is nearest the circle's centre now.
   const centreCurvedTextOnBody = useMemo(() => {
-    if (!selectedShape || selectedShapes.length !== 1 || selectedShape.kind !== "text" || !selectedShape.textCurved || selectedShape.locked) return undefined;
+    if (!selectedShape || selectedShapes.length !== 1 || selectedShape.kind !== "text" || !selectedShape.textCurved || selectedShape.textPath || selectedShape.locked) return undefined;
     const text = selectedShape;
     return () => {
       const centre = curvedTextCircleCentre(text);
@@ -28524,7 +28566,7 @@ export function LayerlingEditor({
         sketchCanRedo={sketchHistoryIndex < sketchHistory.length - 1}
         sketchHasSelection={sketchSelection !== null}
         sketchHasClipboard={sketchClipboard !== null}
-        canEditSketch={selectedShapes.length === 1 && Boolean(selectedShape?.sketchProfile) && !bodyLocked(selectedShape)}
+        canEditSketch={selectedShapes.length === 1 && Boolean(selectedShape?.sketchProfile || selectedShape?.textPath) && !bodyLocked(selectedShape)}
         canFilletSketchPoint={canFilletSketchPoint}
         sketchCornerDialog={sketchCornerDialog}
         onSketchCornerDialog={setSketchCornerDialog}
@@ -28789,7 +28831,8 @@ export function LayerlingEditor({
           <SketchWorkspace
             profile={sketchProfile}
             operation={sketchOperation}
-            onOperationChange={switchSketchOperation}
+            onOperationChange={editingTextPath ? undefined : switchSketchOperation}
+            modeBadge={editingTextPath ? t("sketch.modeBadgeTextPath") : undefined}
             onSweepAnchorChange={setSketchSweepAnchor}
             onSweepEndSizeChange={setSketchSweepEndSize}
             revolvePreviewPositions={sketchRevolvePreview?.positions ?? null}
@@ -28813,7 +28856,7 @@ export function LayerlingEditor({
             noteMode={noteMode}
             notesVisible={notesVisible}
             noteCount={sketchNotes.notes.length}
-            onNoteTool={toggleNoteTool}
+            onNoteTool={editingTextPath ? undefined : toggleNoteTool}
             onToggleNotes={toggleNotesVisible}
             onAddNote={sketchNotes.add}
             onUpdateNote={sketchNotes.update}

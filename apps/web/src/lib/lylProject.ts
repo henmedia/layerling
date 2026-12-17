@@ -35,6 +35,7 @@ import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS } from "@/lib/foldingHandl
 import { pattiesSettingsProblem } from "@/lib/pattiesPattern";
 import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER } from "@/lib/sbcBoards";
 import { importedShapeFromStl, stlReadBeforeZUp, type StlReadOptions } from "@/lib/stlImport";
+import { MAX_TEXT_PATH_POINTS, normalizeTextPath } from "@/lib/textPath";
 import type { ThreeMfReadOptions } from "@/lib/threemfImport";
 import { normalizeSelectionSets, readSelectionSets, type SelectionSet } from "@/lib/selectionSets";
 import { normalizeDesignView, normalizeSavedViews, readDesignView, readSavedViews, type DesignView, type SavedDesignViews } from "@/lib/designView";
@@ -1977,6 +1978,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   // Curved text that closes its circle (#1840).
   if (definition.textFullCircle !== undefined && typeof definition.textFullCircle !== "boolean") {
     throw new Error(`${label}.textFullCircle must be true or false`);
+  }
+  // A text's own curve (Discussion #1853).
+  if (definition.textPath !== undefined && !normalizeTextPath(definition.textPath)) {
+    throw new Error(`${label}.textPath must have 2 to ${MAX_TEXT_PATH_POINTS} points and some length`);
   }
   // The edge of a text's letters (#225): round or chamfer, with a size, on the top unless its side says the bottom or both.
   if (definition.textEdge !== undefined && !normalizeTextEdge(definition.textEdge)) {

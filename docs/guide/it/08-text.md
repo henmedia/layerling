@@ -1,6 +1,6 @@
 ---
 title: Testo e scritte curve
-summary: Testo in rilievo o inciso, con otto caratteri tipografici o uno personalizzato, anche disposto lungo un arco circolare, per esempio su una moneta, un coperchio o un anello.
+summary: Testo in rilievo o inciso, con otto caratteri tipografici o uno personalizzato, anche disposto lungo una curva propria o un arco circolare, per esempio su una moneta, un coperchio o un anello.
 ---
 
 ## Aggiungere testo
@@ -208,3 +208,15 @@ Finché il testo è selezionato, un sottile cerchio azzurro mostra la circonfere
 **Il riquadro avvolge le lettere.** Le sue dimensioni e il suo centro sono quelli della scritta, quindi misure, maniglie, allineamento e il controllo del volume di stampa si riferiscono a ciò che viene stampato. Un testo che chiude il suo cerchio ({{ui:prop.textFullCircle}}) mantiene il centro del cerchio come proprio centro: allineato al centro con un cilindro o un anello, vi si posa concentrico. Quando trascini una maniglia, raggio e dimensione delle lettere crescono insieme, così la scritta non si deforma. Il testo curvo dei progetti salvati in precedenza si apre con questo riquadro; le sue lettere restano dov'erano. Qualsiasi altro testo curvo gira intorno a un disco o a un anello con {{ui:inspector.textCentreOnCircle}} nelle sue impostazioni: posa il testo sul corpo, fai clic e il testo si sposta in modo che il suo cerchio sia centrato su quel corpo.
 
 > **Suggerimento:** nella parte superiore del cerchio, le lettere si trovano all’esterno della linea di base; con {{ui:prop.textInward}} si spostano all’interno, rivolte verso il centro. Per far stare il testo su un disco, la somma del raggio e dell’altezza delle lettere deve essere inferiore al raggio del disco.
+
+## Testo su una curva propria
+
+La scritta deve seguire un'onda o il contorno di un pezzo invece di un cerchio? Attiva {{ui:prop.textPath}} nelle impostazioni del testo. All'inizio il testo segue un'onda dolce. Fai clic su {{ui:inspector.editTextPath}} o doppio clic sul testo: la linea si apre nella vista schizzo, con gli altri corpi intorno. Disegnala come vuoi, con rette, archi o curve, e termina lo schizzo.
+
+- Deve essere una sola linea, aperta o chiusa.
+- Il testo è centrato sulla linea e si legge da sinistra a destra. Su una linea chiusa corre all'esterno in senso orario, con il centro in alto.
+- **{{ui:prop.textPathUpright}}:** Le lettere restano diritte invece di inclinarsi con la linea.
+- **{{ui:prop.textPathOtherSide}}:** Mette il testo dall'altro lato della linea; allora corre nella direzione opposta.
+- Un testo troppo lungo per la linea riceve lettere più piccole. Nelle curve strette le lettere possono toccarsi o sovrapporsi; aiuta una curva più ampia o più {{ui:prop.textSpacing}}.
+
+La linea resta dov'è quando cambi le parole o la dimensione delle lettere. Si vede solo finché il testo è selezionato e non fa mai parte del modello.

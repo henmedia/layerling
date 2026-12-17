@@ -1,6 +1,6 @@
 ---
 title: Texto e letras curvas
-summary: Letras em relevo ou gravadas em oito tipos de letra ou num tipo de letra próprio, e se quiseres ao longo de um arco circular, como numa moeda, numa tampa ou num anel.
+summary: Letras em relevo ou gravadas em oito tipos de letra ou num tipo de letra próprio, e se quiseres ao longo de uma curva tua ou de um arco circular, como numa moeda, numa tampa ou num anel.
 ---
 
 ## Adicionar texto
@@ -208,3 +208,15 @@ Enquanto o texto está selecionado, um círculo azul fino mostra a circunferênc
 **A caixa ajusta-se às letras.** O tamanho e o centro passam a ser os do próprio texto, pelo que as medidas, as pegas, o alinhamento e a verificação face ao volume de impressão da impressora referem-se todos ao que vai ser impresso. Um texto que fecha o círculo ({{ui:prop.textFullCircle}}) mantém o centro do círculo como o seu centro: alinhado ao centro com um cilindro ou um anel, fica concêntrico com ele. Quando puxas uma pega, o raio e o tamanho das letras aumentam em conjunto, para que o texto não fique distorcido. Textos em arco de projetos guardados anteriormente abrem já com esta caixa; as letras mantêm-se onde estavam. Qualquer outro texto em arco contorna um disco ou anel com {{ui:inspector.textCentreOnCircle}} nas suas definições: pousa o texto sobre o corpo, clica na opção e o texto move-se para que o respetivo círculo fique centrado nesse corpo.
 
 > **Dica:** Na parte superior do círculo, as letras ficam do lado de fora da linha de base; com {{ui:prop.textInward}}, ficam do lado de dentro, com o topo virado para o centro. Para que o texto caiba num disco, o raio somado ao tamanho das letras deve ser inferior ao raio do disco.
+
+## Texto na sua própria curva
+
+O texto deve seguir uma onda ou o contorno de uma peça em vez de um círculo? Ative {{ui:prop.textPath}} nas definições do texto. No início, o texto segue uma onda suave. Clique em {{ui:inspector.editTextPath}} ou faça duplo clique no texto, e a linha abre na vista de esboço, com os outros corpos à volta. Desenhe-a como quiser, com retas, arcos ou curvas, e conclua o esboço.
+
+- Tem de ser uma única linha, aberta ou fechada.
+- O texto fica centrado na linha e lê-se da esquerda para a direita. Numa linha fechada, corre por fora no sentido dos ponteiros do relógio, com o meio em cima.
+- **{{ui:prop.textPathUpright}}:** As letras ficam na vertical em vez de se inclinarem com a linha.
+- **{{ui:prop.textPathOtherSide}}:** Coloca o texto do outro lado da linha; corre então no sentido contrário.
+- Um texto demasiado longo para a linha recebe letras mais pequenas. Em curvas apertadas, as letras podem tocar-se ou sobrepor-se; uma curva mais larga ou mais {{ui:prop.textSpacing}} ajuda.
+
+A linha fica no lugar quando muda as palavras ou o tamanho das letras. Só se vê enquanto o texto está selecionado e nunca faz parte do modelo.

@@ -1,6 +1,6 @@
 ---
 title: Texto y letras en arco
-summary: Letras en relieve o grabadas, con ocho tipos de letra o uno tuyo y, si quieres, siguiendo un arco de circunferencia, como en una moneda, una tapa o un anillo.
+summary: Letras en relieve o grabadas, con ocho tipos de letra o uno tuyo y, si quieres, siguiendo tu propia curva o un arco de circunferencia, como en una moneda, una tapa o un anillo.
 ---
 
 ## Añadir texto
@@ -208,3 +208,15 @@ Mientras el texto está seleccionado, un círculo azul fino muestra la circunfer
 **El marco se ajusta a las letras.** Su tamaño y su centro son los del texto, así que las medidas, los tiradores, la alineación y la comprobación del volumen de impresión se refieren a lo que se imprime. Un texto que cierra su círculo ({{ui:prop.textFullCircle}}) conserva el centro del círculo como su centro: alineado al centro con un cilindro o un anillo, queda concéntrico sobre él. Al tirar de un tirador, el radio y el tamaño de letra crecen juntos, así que el texto no se deforma. El texto curvo de diseños guardados antes se abre con este marco; sus letras se quedan donde estaban. Cualquier otro texto curvo rodea un disco o un anillo con {{ui:inspector.textCentreOnCircle}} en sus ajustes: coloca el texto sobre el cuerpo, haz clic y el texto se mueve para que su círculo quede centrado en ese cuerpo.
 
 > **Consejo:** En la parte de arriba del círculo, las letras quedan por fuera de la línea base; con {{ui:prop.textInward}} quedan por dentro, con la cabeza hacia el centro. Para que las letras quepan en un disco, el radio más el tamaño de letra debe ser menor que el radio del disco.
+
+## Texto en tu propia curva
+
+¿El texto debe seguir una onda o el contorno de una pieza en lugar de un círculo? Activa {{ui:prop.textPath}} en los ajustes del texto. Al principio el texto sigue una onda suave. Haz clic en {{ui:inspector.editTextPath}} o doble clic en el texto y la línea se abre en la vista de boceto, con los demás cuerpos alrededor. Dibújala como quieras, con rectas, arcos o curvas, y termina el boceto.
+
+- Debe ser una sola línea, abierta o cerrada.
+- El texto queda centrado en la línea y se lee de izquierda a derecha. En una línea cerrada corre por fuera en el sentido de las agujas del reloj, con su centro arriba.
+- **{{ui:prop.textPathUpright}}:** Las letras se mantienen verticales en lugar de inclinarse con la línea.
+- **{{ui:prop.textPathOtherSide}}:** Pone el texto al otro lado de la línea; entonces corre en sentido contrario.
+- Un texto demasiado largo para la línea recibe letras más pequeñas. En curvas cerradas las letras pueden tocarse o solaparse; ayuda una curva más amplia o más {{ui:prop.textSpacing}}.
+
+La línea se queda en su sitio cuando cambias las palabras o el tamaño de letra. Solo se ve mientras el texto está seleccionado y nunca forma parte del modelo.

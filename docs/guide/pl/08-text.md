@@ -1,6 +1,6 @@
 ---
 title: Tekst i napisy na łuku
-summary: Wypukłe albo grawerowane napisy w ośmiu krojach pisma lub we własnej czcionce, a jeśli chcesz, także wzdłuż łuku okręgu, na przykład na monecie, pokrywce albo pierścieniu.
+summary: Wypukłe albo grawerowane napisy w ośmiu krojach pisma lub we własnej czcionce, a jeśli chcesz, także wzdłuż własnej krzywej lub łuku okręgu, na przykład na monecie, pokrywce albo pierścieniu.
 ---
 
 ## Dodawanie tekstu
@@ -208,3 +208,15 @@ Dopóki tekst jest zaznaczony, cienkie niebieskie koło pokazuje okrąg, po któ
 **Ramka obejmuje litery.** Jej rozmiar i środek to rozmiar i środek napisu, więc wymiary, uchwyty, wyrównywanie i sprawdzanie przestrzeni roboczej drukarki dotyczą tego, co zostanie wydrukowane. Tekst zamykający swój okrąg ({{ui:prop.textFullCircle}}) zachowuje środek okręgu jako swój środek: wyrównany do środka z walcem lub pierścieniem siedzi na nim współśrodkowo. Gdy ciągniesz za uchwyt, promień i rozmiar liter rosną razem, więc napis się nie zniekształca. Zakrzywiony tekst z wcześniej zapisanych projektów otwiera się z tą ramką; jego litery zostają tam, gdzie były. Każdy inny zakrzywiony tekst obiegnie tarczę lub pierścień przyciskiem {{ui:inspector.textCentreOnCircle}} w jego ustawieniach: połóż tekst na bryle, kliknij, a tekst przesunie się tak, by jego okrąg był wyśrodkowany na tej bryle.
 
 > **Wskazówka:** na górze okręgu litery stoją na zewnątrz linii bazowej, a z {{ui:prop.textInward}} stoją wewnątrz, głowami do środka. Aby napis zmieścił się na krążku, promień plus wielkość liter powinny być mniejsze niż promień krążka.
+
+## Tekst na własnej krzywej
+
+Napis ma biec po fali albo po obrysie części zamiast po okręgu? Włącz {{ui:prop.textPath}} w ustawieniach tekstu. Najpierw tekst biegnie po łagodnej fali. Kliknij {{ui:inspector.editTextPath}} albo kliknij dwukrotnie tekst, a linia otworzy się w widoku szkicu, z pozostałymi bryłami dookoła. Narysuj ją, jak chcesz, z odcinków, łuków lub krzywych, i zakończ szkic.
+
+- Musi to być jedna linia, otwarta lub zamknięta.
+- Tekst stoi na środku linii i czyta się go od lewej do prawej. Na zamkniętej linii biegnie na zewnątrz zgodnie z ruchem wskazówek zegara, ze środkiem u góry.
+- **{{ui:prop.textPathUpright}}:** Litery stoją pionowo, zamiast pochylać się wraz z linią.
+- **{{ui:prop.textPathOtherSide}}:** Umieszcza tekst po drugiej stronie linii; biegnie on wtedy w przeciwnym kierunku.
+- Tekst za długi dla linii dostaje mniejsze litery. Na ciasnych zakrętach litery mogą się stykać lub nachodzić na siebie; pomaga łagodniejszy zakręt albo większy {{ui:prop.textSpacing}}.
+
+Linia zostaje na miejscu, gdy zmieniasz słowa lub wielkość liter. Widać ją tylko, gdy tekst jest zaznaczony, i nigdy nie jest częścią modelu.

@@ -115,7 +115,7 @@ export function useViewportDoubleClick(options: ViewportDoubleClickOptions) {
       if (!shape || shape.locked) return;
       const selected = selectedIdsRef.current;
       if (selected.length !== 1 || selected[0] !== shape.id) return;
-      if (shape.sketchProfile && settings.doubleClickOpensSketch !== false) {
+      if ((shape.sketchProfile || shape.textPath) && settings.doubleClickOpensSketch !== false) {
         // A body of locked shape keeps its sketch shut: Done could not write it back.
         if (!bodyLocked(shape)) onEditSketch?.();
       }

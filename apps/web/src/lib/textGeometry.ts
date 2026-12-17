@@ -9,7 +9,8 @@ import { isCustomFontId } from "@/lib/customFonts";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { kernBetween, kernedFont } from "@/lib/textKerning";
 import { textLogoBridge, textLogoOf, textLogoShapes, textLogoSplit } from "@/lib/textLogo";
-import type { FreeKeyring, TextKeyring, TextKeyringSide, WorkplaneShape } from "@/types/layerling";
+import { scaledTextPath, textPathRun, waveTextPath, type TextPathRun } from "@/lib/textPath";
+import type { FreeKeyring, TextKeyring, TextKeyringSide, TextPath, WorkplaneShape } from "@/types/layerling";
 
 /** Font size the straight text is laid out at before it is fitted into its box. */
 const LAYOUT_SIZE = 20;
@@ -20,8 +21,8 @@ export const MAX_TEXT_RADIUS = 500;
 const MAX_ARC_SHARE = 0.84;
 
 /** Curved text that closes its circle (#1840): a line of letters only, a column of upright letters has no such thing. */
-export function textClosesCircle(shape: Pick<WorkplaneShape, "textCurved" | "textVertical" | "textFullCircle">): boolean {
-  return Boolean(shape.textCurved && shape.textFullCircle && !shape.textVertical);
+export function textClosesCircle(shape: Pick<WorkplaneShape, "textCurved" | "textVertical" | "textFullCircle" | "textPath">): boolean {
+  return Boolean(shape.textCurved && shape.textFullCircle && !shape.textVertical && !shape.textPath);
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -565,7 +566,7 @@ export function curvedTextLayout(shape: WorkplaneShape) {
   const text = displayTextOf(shape);
   const radius = curvedRadius(shape);
   const baseFont = textFont(shape.font ?? "Multilanguage");
-  if (shape.textVertical) return curvedColumnLayout(shape, text, radius, baseFont);
+  if (shape.textVertical && !shape.textPath) return curvedColumnLayout(shape, text, radius, baseFont);
   // The spacing (#594) goes into the advances; a glyph still sits in the middle of its own natural width.
   const font = textLayoutFont(shape);
   let size = curvedSize(shape);
@@ -585,8 +586,10 @@ export function curvedTextLayout(shape: WorkplaneShape) {
   const closing = textClosesCircle(shape);
   const joinSpace = (letterSize: number) => (closing && chars.some((char) => !char.trim()) ? advanceAt(" ", letterSize) : 0);
   const circle = 2 * Math.PI * radius;
+  // A curve of its own (Discussion #1853) takes the whole of its length.
+  const run = shape.textPath ? textPathRun(shape.textPath, Boolean(shape.textInward) && !shape.textPath.upright) : null;
   const naturalLength = lineLength(size) + joinSpace(size);
-  const maxLength = closing ? circle : circle * MAX_ARC_SHARE;
+  const maxLength = run ? run.length : closing ? circle : circle * MAX_ARC_SHARE;
   if (naturalLength > maxLength) size *= maxLength / naturalLength;
   const slots = chars.length + (joinSpace(size) > 0 ? 1 : 0);
   const spread = closing ? Math.max(0, circle - lineLength(size) - joinSpace(size)) / Math.max(1, slots) : 0;
@@ -594,7 +597,7 @@ export function curvedTextLayout(shape: WorkplaneShape) {
   // Upside down: the straight line turned over before it is bent - the letters
   // swap order and each turns half round about the middle of the capital band,
   // so the line keeps its place on the circle and reads from the other side.
-  const flipped = Boolean(shape.textFlipped);
+  const flipped = Boolean(shape.textFlipped) && !shape.textPath?.upright;
   const ordered = flipped ? [...chars].reverse() : chars;
   const advances = ordered.map((char) => advanceAt(char, size) + spread);
   // Kerning (#1297) between neighbours, taken in reading order: upside down the line runs the other way round.
@@ -609,16 +612,38 @@ export function curvedTextLayout(shape: WorkplaneShape) {
   const options = textOptions(shape, size);
   const glyphs: Array<{ char: string; matrix: THREE.Matrix4 }> = [];
 
-  let run = -totalLength / 2;
+  if (run && shape.textPath?.upright) {
+    const placed = uprightPlaces(run, (scale) => advances.map((advance) => advance * scale), (scale) => kerns.map((kern) => kern * scale), bandMiddle * 2);
+    const letterSize = size * placed.scale;
+    ordered.forEach((char, index) => {
+      if (!char.trim()) return;
+      const place = run.at(placed.centres[index]);
+      const matrix = new THREE.Matrix4().makeTranslation(place.x - (stretch * advanceOf(baseFont, char, letterSize)) / 2, 0, place.z);
+      matrix.multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2));
+      if (stretch !== 1) matrix.multiply(new THREE.Matrix4().makeScale(stretch, 1, 1));
+      glyphs.push({ char, matrix });
+    });
+    return { options: textOptions(shape, letterSize), glyphs };
+  }
+
+  let along = -totalLength / 2;
   ordered.forEach((char, index) => {
     const advance = advances[index];
-    const angle = (run + advance / 2) / radius;
-    run += advance + kerns[index];
+    const centre = along + advance / 2;
+    const angle = centre / radius;
+    along += advance + kerns[index];
     if (!char.trim()) return;
 
     // Built right to left: the first factor is the last step.
     const matrix = new THREE.Matrix4();
-    if (inward) {
+    if (run) {
+      // On its own curve: the letter stands on the curve's point, leaning as the curve runs under its width, so a
+      // letter over a corner leans half-way.
+      const at = run.middle + centre;
+      const place = run.at(at);
+      const way = run.direction(at - advance / 2, at + advance / 2);
+      matrix.makeTranslation(place.x, 0, place.z).multiply(new THREE.Matrix4().makeRotationY(Math.atan2(-way.z, way.x)));
+    } else if (inward) {
       // Along the bottom of the circle, read left to right, letters pointing at the centre.
       matrix.makeTranslation(radius * Math.sin(angle), 0, radius * Math.cos(angle)).multiply(new THREE.Matrix4().makeRotationY(angle));
     } else {
@@ -640,6 +665,51 @@ export function curvedTextLayout(shape: WorkplaneShape) {
     glyphs.push({ char, matrix });
   });
   return { options, glyphs };
+}
+
+/** How far upright letters above each other stand apart, as a share of a capital's height. */
+const UPRIGHT_LINE = 1.35;
+
+/**
+ * Where upright letters stand along a curve of their own (Discussion #1853), as distances along it. On a level stretch they
+ * follow each other as on a line; where the curve climbs they need only their width across or their height up, whichever
+ * is reached first, so they neither overlap nor drift apart. `scale` is below 1 when they had to shrink to fit.
+ */
+function uprightPlaces(run: TextPathRun, advancesAt: (scale: number) => number[], kernsAt: (scale: number) => number[], capHeight: number): { centres: number[]; scale: number } {
+  const lay = (scale: number) => {
+    const advances = advancesAt(scale);
+    const kerns = kernsAt(scale);
+    const line = capHeight * UPRIGHT_LINE * scale;
+    const room = (width: number, at: number) => {
+      const way = run.direction(at - width / 2, at + width / 2);
+      return Math.min(width / Math.max(1e-6, Math.abs(way.x)), Math.max(line, 1e-3) / Math.max(1e-6, Math.abs(way.z)));
+    };
+    // The room depends on where the line starts, and the start on the room: a few rounds settle it.
+    let start = run.middle - advances.reduce((sum, advance) => sum + advance, 0) / 2;
+    let centres: number[] = [];
+    let total = 0;
+    for (let round = 0; round < 12; round += 1) {
+      centres = [];
+      let at = start;
+      advances.forEach((advance, index) => {
+        const half = room(Math.max(1e-3, advance), at + advance / 2) / 2;
+        centres.push(at + half);
+        at += 2 * half + kerns[index];
+      });
+      total = at - start;
+      const next = run.middle - total / 2;
+      if (Math.abs(next - start) < 1e-3) break;
+      start = (start + next) / 2;
+    }
+    return { centres, total };
+  };
+  let scale = 1;
+  let placed = lay(scale);
+  for (let round = 0; round < 8 && placed.total > run.length * 1.001; round += 1) {
+    scale *= run.length / placed.total;
+    placed = lay(scale);
+  }
+  return { centres: placed.centres, scale };
 }
 
 /**
@@ -713,8 +783,8 @@ export function buildCurvedText(shape: WorkplaneShape): THREE.BufferGeometry | n
  * closes its circle (#1840) keeps the circle's centre as its middle - its box is the ring's anyway, and centring it on
  * a round body is what such a ring is for.
  */
-export function curvedTextTight(shape: Pick<WorkplaneShape, "textArcTight" | "textCurved" | "textVertical" | "textFullCircle">): boolean {
-  return Boolean(shape.textArcTight) && !textClosesCircle(shape);
+export function curvedTextTight(shape: Pick<WorkplaneShape, "textArcTight" | "textCurved" | "textVertical" | "textFullCircle" | "textPath">): boolean {
+  return Boolean(shape.textPath) || (Boolean(shape.textArcTight) && !textClosesCircle(shape));
 }
 
 /**
@@ -759,7 +829,7 @@ const footprintCache = new Map<string, CurvedMeasure>();
 
 /** The box curved text takes at its own radius and letter size, and its middle about the circle's centre. */
 function curvedTextMeasure(shape: WorkplaneShape, tight = curvedTextTight(shape)): CurvedMeasure {
-  const key = JSON.stringify([textOf(shape), shape.font ?? "Multilanguage", customFontRevision(shape.font), curvedSize(shape), curvedRadius(shape), Boolean(shape.textInward), Boolean(shape.textFlipped), Boolean(shape.textVertical), shape.bevel ?? 0, shape.bevel ? (shape.segments ?? 0) : 0, textSpacingOf(shape), Boolean(shape.textKerning), textLetterWidthOf(shape), textClosesCircle(shape), tight]);
+  const key = JSON.stringify([textOf(shape), shape.font ?? "Multilanguage", customFontRevision(shape.font), curvedSize(shape), curvedRadius(shape), Boolean(shape.textInward), Boolean(shape.textFlipped), Boolean(shape.textVertical), shape.bevel ?? 0, shape.bevel ? (shape.segments ?? 0) : 0, textSpacingOf(shape), Boolean(shape.textKerning), textLetterWidthOf(shape), textClosesCircle(shape), tight, shape.textPath ?? null]);
   const cached = footprintCache.get(key);
   if (cached) return cached;
   const geometry = buildCurvedText({ ...shape, height: 1 });
@@ -849,7 +919,7 @@ export function curvedTextCentredOn(shape: WorkplaneShape, target: { x: number; 
  * letters cannot be measured - it is moved over the next time it passes through, once they can.
  */
 export function curvedTextMovedOver(shape: WorkplaneShape): WorkplaneShape {
-  if (shape.kind !== "text" || !shape.textCurved || shape.textArcTight) return shape;
+  if (shape.kind !== "text" || !shape.textCurved || shape.textArcTight || shape.textPath) return shape;
   if (textClosesCircle(shape)) return { ...shape, textArcTight: true };
   if (shape.edgeTreatments?.length || shape.edgeTreatmentHistory?.length || shape.cadBrep || shape.importedMesh) return shape;
   if (!textFontsLoaded() || (isCustomFontId(shape.font) && !customFontEntry(shape.font as string))) return shape;
@@ -890,7 +960,7 @@ function straightTextExtent(shape: WorkplaneShape) {
   return extent;
 }
 
-const CURVE_KEYS = ["textCurved", "textVertical", "textRadius", "textInward", "textFlipped", "textSize", "text", "font", "bevel", "textStroke", "textSpacing", "textKerning", "textLetterWidth", "textFullCircle"] as const;
+const CURVE_KEYS = ["textCurved", "textVertical", "textRadius", "textInward", "textFlipped", "textSize", "text", "font", "bevel", "textStroke", "textSpacing", "textKerning", "textLetterWidth", "textFullCircle", "textPath"] as const;
 
 /**
  * Keeps curved text and its box in step. Straight text simply fills its box;
@@ -901,8 +971,70 @@ const CURVE_KEYS = ["textCurved", "textVertical", "textRadius", "textInward", "t
  * - changing text, font, radius or size re-measures the box,
  * - pulling a handle scales radius and letter size together, so the values in
  *   the inspector always match what is drawn.
+ *
+ * A text on a curve of its own (Discussion #1853) keeps that curve where it lies while words, size or the curve itself
+ * change: the box moves with the letters, the shape's place with the box.
  */
 export function curvedTextPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (shape.kind !== "text") return patch;
+  const switched = pathSwitchPatch(shape, patch);
+  const boxed = curvedTextBoxPatch(shape, switched);
+  return CURVE_KEYS.some((key) => key in switched) ? pathKeptPatch(shape, boxed) : boxed;
+}
+
+/** Settings that go together with a curve of one's own: it is curved text, and neither a column nor a closed ring. */
+function pathSwitchPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (patch.textPath) return { ...patch, textCurved: true, textArcTight: true, textVertical: undefined, textFullCircle: undefined };
+  if (!shape.textPath || "textPath" in patch) return patch;
+  // Straight again, a column or a ring: the curve goes.
+  return patch.textCurved === false || patch.textVertical || patch.textFullCircle ? { ...patch, textPath: undefined } : patch;
+}
+
+/** Moves the shape with its letters' middle, so the curve under them stays where it is - unless the box was resized or the shape placed. */
+function pathKeptPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  const next = { ...shape, ...patch } as WorkplaneShape;
+  if (!shape.textCurved || !shape.textPath || !next.textCurved || !next.textPath) return patch;
+  if ("x" in patch || "z" in patch || "elevation" in patch) return patch;
+  const before = textPathMiddle(shape);
+  const after = textPathMiddle(next);
+  const move = shapeFrameVector(shape, after.x - before.x, 0, after.z - before.z);
+  const round = (value: number) => Number(value.toFixed(4));
+  if (Math.hypot(move.x, move.y, move.z) < 1e-4) return patch;
+  return {
+    ...patch,
+    x: round(shape.x + move.x),
+    z: round(shape.z + move.z),
+    ...(Math.abs(move.y) > 1e-9 ? { elevation: round((shape.elevation ?? 0) + move.y) } : {}),
+  };
+}
+
+/** The point of a text's own curve, as drawn, that lies in the middle of its box. */
+export function textPathMiddle(shape: WorkplaneShape): { x: number; z: number } {
+  const fit = curvedFitFromMeasure(shape);
+  const { x, z } = curvedTextMeasure(shape);
+  return { x: x * fit, z: z * fit };
+}
+
+/** A text's own curve at the size it is drawn at (its box normally fits it, so this is the curve itself). */
+export function textPathAsDrawn(shape: WorkplaneShape): { path: TextPath; fit: number } | null {
+  if (!shape.textPath) return null;
+  const fit = curvedFitFromMeasure(shape);
+  return { path: fit === 1 ? shape.textPath : scaledTextPath(shape.textPath, fit), fit };
+}
+
+/** The curve a text gets when it is first put on one: a wave with room for its line at the size it has. */
+export function startingTextPath(shape: WorkplaneShape): TextPath {
+  const size = shape.textCurved ? curvedSize(shape) : straightLetterSize(shape);
+  return waveTextPath((straightTextExtent({ ...shape, textCurved: false, textVertical: undefined, textTwoLines: undefined }).width * size * textLetterWidthOf(shape)) / LAYOUT_SIZE);
+}
+
+function straightLetterSize(shape: WorkplaneShape): number {
+  const extent = straightTextExtent(shape);
+  const letters = textLetterBox(shape);
+  return LAYOUT_SIZE * Math.min(letters.width / extent.width, letters.depth / extent.depth);
+}
+
+function curvedTextBoxPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   const next = { ...shape, ...patch } as WorkplaneShape;
   if (next.kind !== "text") return patch;
   const wasCurved = Boolean(shape.textCurved);
@@ -915,10 +1047,7 @@ export function curvedTextPatch(shape: WorkplaneShape, patch: Partial<WorkplaneS
   };
 
   if (!wasCurved && isCurved) {
-    const extent = straightTextExtent(shape);
-    const letters = textLetterBox(shape);
-    const scale = Math.min(letters.width / extent.width, letters.depth / extent.depth);
-    const textSize = Number((patch.textSize ?? LAYOUT_SIZE * scale).toFixed(2));
+    const textSize = Number((patch.textSize ?? straightLetterSize(shape)).toFixed(2));
     const textRadius = patch.textRadius ?? shape.textRadius ?? Math.max(MIN_TEXT_RADIUS, Math.round(shapeWidth(shape) / Math.PI));
     // A box of the letters' own (#2196): the bent line stays where the straight one was.
     return { ...patch, textSize, textRadius, textArcTight: true, ...boxOf(curvedTextFootprint({ ...next, textSize, textRadius, textArcTight: true })) };
@@ -942,6 +1071,10 @@ export function curvedTextPatch(shape: WorkplaneShape, patch: Partial<WorkplaneS
     // One handle pulled: follow it. Both: the smaller step, so the text still fits.
     const factor = factors.length ? Math.min(...factors) : 1;
     const textSize = Number((curvedSize(shape) * factor).toFixed(2));
+    if (shape.textPath) {
+      const textPath = scaledTextPath(shape.textPath, textSize / curvedSize(shape));
+      return { ...patch, textSize, textPath, ...boxOf(curvedTextFootprint({ ...next, textSize, textPath })) };
+    }
     const textRadius = Number(clamp(curvedRadius(shape) * factor, MIN_TEXT_RADIUS, MAX_TEXT_RADIUS).toFixed(2));
     return { ...patch, textSize, textRadius, ...boxOf(curvedTextFootprint({ ...next, textSize, textRadius })) };
   }

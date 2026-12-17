@@ -1,6 +1,6 @@
 ---
 title: Text und gebogene Schrift
-summary: Beschriftungen erhaben oder vertieft, mit acht Schriftarten oder einer eigenen – und auf Wunsch entlang eines Kreisbogens, etwa auf einer Münze, einem Deckel oder einem Ring.
+summary: Beschriftungen erhaben oder vertieft, mit acht Schriftarten oder einer eigenen – und auf Wunsch entlang einer eigenen Kurve oder eines Kreisbogens, etwa auf einer Münze, einem Deckel oder einem Ring.
 ---
 
 ## Text hinzufügen
@@ -208,3 +208,15 @@ Solange der Text ausgewählt ist, zeigt ein dünner blauer Kreis den Kreis, auf 
 **Der Rahmen passt um die Buchstaben.** Seine Größe und seine Mitte sind die der Schrift, also beziehen sich Maße, Griffe, Ausrichten und die Prüfung gegen den Bauraum des Druckers auf das, was gedruckt wird. Ein Text, der seinen Kreis schließt ({{ui:prop.textFullCircle}}), behält die Mitte des Kreises als seine Mitte: Mit einem Zylinder oder Ring mittig ausgerichtet, sitzt er konzentrisch darauf. Ziehst du an einem Griff, wachsen Radius und Buchstabengröße gemeinsam, damit die Schrift nicht verzerrt. Gebogener Text aus früher gespeicherten Entwürfen öffnet mit diesem Rahmen; seine Buchstaben bleiben, wo sie waren. Jeder andere gebogene Text läuft mit {{ui:inspector.textCentreOnCircle}} in seinen Einstellungen um eine Scheibe oder einen Ring: Lege den Text auf den Körper, klicke den Knopf, und der Text rückt so, dass sein Kreis auf diesem Körper zentriert ist.
 
 > **Tipp:** Oben am Kreis stehen die Buchstaben außerhalb der Grundlinie, mit {{ui:prop.textInward}} innerhalb, mit den Köpfen zur Mitte. Damit die Schrift auf eine Scheibe passt, sollte der Radius plus die Schriftgröße kleiner sein als der Radius der Scheibe.
+
+## Text auf eigener Kurve
+
+Soll die Schrift einer Welle oder dem Umriss eines Teils folgen statt einem Kreis? Schalte in den Einstellungen des Textes {{ui:prop.textPath}} ein. Der Text folgt zuerst einer sanften Welle. Klicke auf {{ui:inspector.editTextPath}} oder doppelklicke auf den Text: Die Linie öffnet sich in der Skizzenansicht, mit den anderen Körpern drumherum. Zeichne sie, wie du magst, mit Geraden, Bögen oder Kurven, und schließe die Skizze ab.
+
+- Es muss eine einzige Linie sein, offen oder geschlossen.
+- Der Text steht mittig auf der Linie und liest sich von links nach rechts. Auf einer geschlossenen Linie läuft er außen im Uhrzeigersinn, mit seiner Mitte oben.
+- **{{ui:prop.textPathUpright}}:** Die Buchstaben bleiben aufrecht, statt sich mit der Linie zu neigen.
+- **{{ui:prop.textPathOtherSide}}:** Setzt den Text auf die andere Seite der Linie; er läuft dann in die Gegenrichtung.
+- Ein Text, der für die Linie zu lang ist, bekommt kleinere Buchstaben. In engen Biegungen können sich Buchstaben berühren oder überlappen; eine weitere Biegung oder mehr {{ui:prop.textSpacing}} hilft.
+
+Die Linie bleibt an ihrer Stelle, wenn du den Text oder die Buchstabengröße änderst. Sie ist nur zu sehen, solange der Text ausgewählt ist, und nie Teil des Modells.
