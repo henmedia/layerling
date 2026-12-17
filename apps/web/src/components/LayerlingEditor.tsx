@@ -29119,12 +29119,12 @@ export function LayerlingEditor({
         <div className="bed-overhang-warning" role="status">
           <AlertTriangle size={16} aria-hidden="true" />
           <span>{overhangWarning}</span>
-          {!historyViewState && !splitSession && !edgeModifier && overhangIdsToMoveBack(shownOverhangs).length > 0 ? (
+          {!historyViewState && !splitSession && !edgeModifier && !(toolbarMode === "sketch" && sketchActive) && overhangIdsToMoveBack(shownOverhangs, workspaceSettings, bedPrinter?.round === true).length > 0 ? (
             <button
               type="button"
               className="bed-overhang-move"
               data-testid="bed-overhang-move"
-              onClick={() => { if (!refusePlateChangeInOpenGroup()) buildPlates.arrange(overhangIdsToMoveBack(shownOverhangs), { openBar: false }); }}
+              onClick={() => { if (!refusePlateChangeInOpenGroup()) buildPlates.arrange(overhangIdsToMoveBack(shownOverhangs, workspaceSettings, bedPrinter?.round === true), { back: true }); }}
             >
               {t("status.bedOverhangMove")}
             </button>
