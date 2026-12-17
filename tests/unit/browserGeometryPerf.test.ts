@@ -30,6 +30,16 @@ describe("slicing flat indices in file order", () => {
     }
   });
 
+  it("leaves out a face that names a point the mesh does not have", () => {
+    const vertices: [number, number, number][] = [[0, -1, 0], [1, 1, 0], [0, 1, 1]];
+    const whole = sliceMeshContours({ vertices, faces: [[0, 1, 2]] }, "y", 0);
+    expect(whole).toHaveLength(1);
+    for (const missing of [999, -1]) {
+      expect(sliceMeshContours({ vertices, faces: [[1, 2, missing]] }, "y", 0)).toEqual([]);
+      expect(sliceMeshContours({ vertices, faces: [[0, 1, 2], [0, 1, missing]] }, "y", 0)).toEqual(whole);
+    }
+  });
+
   it("retains the segment direction of open and reversed faces", () => {
     const vertices: [number, number, number][] = [[0, -1, 0], [1, 1, 0], [0, 1, 1]];
     const segment = [{ u: 0.5, v: 0 }, { u: 0, v: 0.5 }];

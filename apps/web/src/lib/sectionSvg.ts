@@ -75,7 +75,8 @@ function weldMeshNow(mesh: SectionMesh) {
   let length = 0;
   for (const face of mesh.faces) {
     const a = remap[face[0]], b = remap[face[1]], c = remap[face[2]];
-    if (a === b || b === c || c === a) continue;
+    // A corner that is not there would be written as 0, the first point: such a face is left out.
+    if (a === undefined || b === undefined || c === undefined || a === b || b === c || c === a) continue;
     indices[length++] = a;
     indices[length++] = b;
     indices[length++] = c;
