@@ -394,6 +394,12 @@ html[data-theme="dark"] .dashboard-welcome-guide-link:focus-visible {
   to { transform: rotate(360deg); }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-backup-button .spinning {
+    animation: none;
+  }
+}
+
 /* The way back out of a folder, under the tabs; nothing at the top level. */
 .design-tab-trail {
   margin-bottom: 12px;

@@ -22380,3 +22380,14 @@ html[data-theme="dark"] .name-tag-logo {
 html[data-theme="dark"] .name-tag-logo-header {
   color: #c9ccd1;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .project-preview-spinner,
+  .edge-modifier-spinner,
+  .split-panel-spinner,
+  .tape-tool-popover,
+  .section-tool-popover,
+  .outliner-panel {
+    animation: none;
+  }
+}

@@ -547,6 +547,12 @@
   to { transform: rotate(360deg); }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .history-view-spinner {
+    animation: none;
+  }
+}
+
 /* Asleep while looking back: every tool but the one that ends the view. The
    buttons are disabled and their sections inert in the markup; this only
    shows it. */
