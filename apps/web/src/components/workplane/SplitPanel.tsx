@@ -1001,7 +1001,7 @@ function SplitColorSection({ colors, refusal, depth, workspace, busy, onDepthCha
           <ul className="split-color-list">
             {colors.slice(0, MAX_COLOR_SPLIT_COLORS).map((color, index) => (
               <li key={color}>
-                <span className="split-color-swatch" style={{ background: color }} aria-hidden="true" />
+                <span className="split-color-swatch" style={{ backgroundColor: color }} aria-hidden="true" />
                 <span>{t(index === 0 ? "split.colorRest" : "split.colorNumber", { number: index + 1 })}</span>
               </li>
             ))}

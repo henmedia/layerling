@@ -232,6 +232,11 @@ function xmlEscape(value: string) {
   return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
 
+function safeStrokeColor(value: string) {
+  const trimmed = value.trim();
+  return /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgb|hsl)a?\([\d.,%\s/+-]+\))$/i.test(trimmed) ? trimmed : "#0098c7";
+}
+
 export type SectionSvgResult = {
   svg: string;
   loopCount: number;
@@ -272,7 +277,7 @@ export function sectionSvgDocument(bodies: readonly SectionBody[], axis: Section
     const d = body.loops
       .map((loop) => `M${loop.points.map((point) => `${svgNumber(point.u)} ${svgNumber(point.v)}`).join(" L")}${loop.closed ? " Z" : ""}`)
       .join(" ");
-    return `  <path id="body-${index + 1}" d="${d}" fill="none" fill-rule="evenodd" stroke="${xmlEscape(body.color)}" stroke-width="0.1" stroke-linejoin="round"><title>${xmlEscape(body.name)}</title></path>`;
+    return `  <path id="body-${index + 1}" d="${d}" fill="none" fill-rule="evenodd" stroke="${safeStrokeColor(body.color)}" stroke-width="0.1" stroke-linejoin="round"><title>${xmlEscape(body.name)}</title></path>`;
   });
   const loopCount = drawn.reduce((sum, body) => sum + body.loops.length, 0);
   const openCount = drawn.reduce((sum, body) => sum + body.loops.filter((loop) => !loop.closed).length, 0);

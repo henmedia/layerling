@@ -800,7 +800,7 @@ export function TopActionPanel({
                     ) : (
                       <span className="export-color-number">{index + 1}</span>
                     )}
-                    <span className="export-color-swatch" style={{ background: color }} aria-hidden="true" />
+                    <span className="export-color-swatch" style={{ backgroundColor: color }} aria-hidden="true" />
                     <span className="export-color-code">{color}</span>
                   </li>
                 ) : (

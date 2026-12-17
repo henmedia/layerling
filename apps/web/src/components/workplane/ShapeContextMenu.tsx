@@ -136,7 +136,7 @@ export function ShapeContextMenu({ x, y, label, items, onClose }: {
           <span>
             {item.hole
               ? <i className="shape-context-menu-swatch swatch-hole" aria-hidden="true" />
-              : item.color ? <i className="shape-context-menu-swatch" style={{ background: item.color }} aria-hidden="true" /> : null}
+              : item.color ? <i className="shape-context-menu-swatch" style={{ backgroundColor: item.color }} aria-hidden="true" /> : null}
             {item.label}
           </span>
           {item.note ? <small className="shape-context-menu-note">{item.note}</small> : null}

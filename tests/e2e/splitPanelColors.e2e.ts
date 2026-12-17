@@ -92,7 +92,7 @@ describe("the Split panel's By colour mode", () => {
     expect(text(panel)).toContain("Colours found: 3. Each becomes a piece:");
     const swatches = [...panel.querySelectorAll<HTMLElement>(".split-color-list li")];
     expect(swatches.map((item) => item.textContent)).toEqual(["Colour 1 (what is left of the body)", "Colour 2", "Colour 3"]);
-    expect(swatches[1].querySelector<HTMLElement>(".split-color-swatch")!.style.background).toBe("rgb(224, 49, 49)");
+    expect(swatches[1].querySelector<HTMLElement>(".split-color-swatch")!.style.backgroundColor).toBe("rgb(224, 49, 49)");
     expect(applyButton(panel).textContent).toBe("Split by colour");
     expect(applyButton(panel).disabled).toBe(false);
   });
