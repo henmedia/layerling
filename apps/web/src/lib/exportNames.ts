@@ -27,6 +27,14 @@ function sliceEndSafe(text: string, maxUnits: number): string {
   return chars.slice(start).join("");
 }
 
+const WINDOWS_RESERVED_NAME = /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i;
+
+function safeExportBase(base: string, maxLength: number): string {
+  if (!base) return "layerling design";
+  if (!WINDOWS_RESERVED_NAME.test(base)) return base;
+  return sliceStartSafe(`_${base}`, maxLength).replace(/[. ]+$/g, "") || "_layerling";
+}
+
 /**
  * Shortens a suggested file name for `showSaveFilePicker` so its base name is at most 64 characters (#2345).
  * Keeps the start and the last ~16 characters so distinguishing endings like "v2" or "- Plate 2" survive.
@@ -37,13 +45,13 @@ export function shortenPickerFileName(fileName: string): string {
   const ext = dot > 0 ? fileName.slice(dot) : "";
   const cleanBase = rawBase.replace(/[. ]+$/g, "");
   if (cleanBase.length <= MAX_PICKER_BASE_LENGTH) {
-    return `${cleanBase || "layerling design"}${ext}`;
+    return `${safeExportBase(cleanBase, MAX_PICKER_BASE_LENGTH)}${ext}`;
   }
   const tail = sliceEndSafe(cleanBase, PICKER_TAIL_LENGTH).replace(/^ +/g, "");
   const headBudget = MAX_PICKER_BASE_LENGTH - PICKER_ELLIPSIS.length - tail.length;
   const head = sliceStartSafe(cleanBase, headBudget).replace(/[. ]+$/g, "");
   const shortened = (head ? `${head}${PICKER_ELLIPSIS}${tail}` : tail).replace(/[. ]+$/g, "");
-  return `${shortened || "layerling design"}${ext}`;
+  return `${safeExportBase(shortened, MAX_PICKER_BASE_LENGTH)}${ext}`;
 }
 
 const MAX_EXPORT_BASE_LENGTH = 120;
@@ -51,14 +59,14 @@ const MAX_EXPORT_BASE_LENGTH = 120;
 function cleanExportName(name: string) {
   return name
     .trim()
-    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "-")
+    .replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g, "-")
     .replace(/\s+/g, " ")
     .replace(/[. ]+$/g, "");
 }
 
 export function projectExportFileName(projectName: string, format: ProjectExportFormat) {
   const safeProjectName = sliceStartSafe(cleanExportName(projectName), MAX_EXPORT_BASE_LENGTH).replace(/[. ]+$/g, "");
-  return `${safeProjectName || "layerling design"}.${format}`;
+  return `${safeExportBase(safeProjectName, MAX_EXPORT_BASE_LENGTH)}.${format}`;
 }
 
 /**
