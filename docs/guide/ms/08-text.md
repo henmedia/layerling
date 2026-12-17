@@ -195,12 +195,11 @@ Adakah tulisan tidak sepatutnya berjalan lurus tetapi mengikut pinggir syiling, 
 
 ![Teks mengikut bulatan. Semua huruf berdiri pada satu garisan yang sama.](shot:curved-text)
 
-Sebaik sahaja anda menghidupkannya, teks akan berjalan di sepanjang bulatan. Semua huruf berdiri pada garis dasar yang sama, sama sekata seperti teks biasa. Terdapat enam tetapan:
+Sebaik sahaja anda menghidupkannya, teks akan berjalan di sepanjang bulatan. Semua huruf berdiri pada garis dasar yang sama, sama sekata seperti teks biasa. Terdapat lima tetapan:
 
 - **{{ui:prop.textRadius}}** (5 hingga 500 mm): Jejari bulatan tempat garis dasar huruf berjalan. Huruf kekal di tempatnya; hanya lengkungannya yang berubah.
 - **{{ui:prop.textLetterWidth}}** (25 hingga 400 %): Lebar setiap huruf dilukis, dalam peratus daripada lebarnya sendiri. Di bawah 100 huruf menjadi lebih sempit, di atasnya lebih lebar; ketinggiannya kekal, dan lengkok yang diambilnya membesar atau mengecil bersamanya. Contohnya untuk tulisan yang tinggi dan sempit pada syiling. Pada teks lurus, {{ui:prop.textStretch}} melakukan perkara ini dengan bingkai.
 - **{{ui:prop.textFullCircle}}:** Menutup bulatan: huruf diagihkan secara sekata di seluruh lilitan, jadi jurang antara huruf terakhir dan huruf pertama adalah sama seperti antara huruf yang lain. Untuk gelang tarikh ("1 2 3 … 31"), dail, atau skala. Jika teks mempunyai ruang jarak, satu ruang jarak juga terletak pada sambungan tersebut. Sambungan terletak bertentangan dengan bahagian tengah teks; putarkan teks untuk mengalihkannya. Huruf mengekalkan saiznya, hanya teks yang terlalu panjang untuk bulatan akan menjadi lebih kecil. Tanpanya, teks mengambil paling banyak 84 % daripada bulatan. Tidak tersedia untuk {{ui:prop.textVertical}}.
-- **{{ui:nameTag.letterSize}}:** Ketinggian huruf. Ia tidak lagi bergantung pada lebar bentuk.
 - **{{ui:prop.textInward}}:** Mengalihkan teks dari bahagian atas bulatan ke bahagian bawahnya. Huruf kemudian menghalakan bahagian atasnya ke arah pusat.
 - **{{ui:prop.textFlipped}}:** Membalikkan huruf sahaja supaya anda boleh membacanya dari sebelah yang lain. Teks kekal di tempatnya pada bulatan.
 
