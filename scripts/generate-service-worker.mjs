@@ -157,11 +157,13 @@ self.addEventListener("install", (event) => {
     // Opened once for all files, the newest first: that is the one most likely to hold a file as it is now.
     const olderNames = (await caches.keys()).filter((name) => name.startsWith("layerling-") && name !== META_CACHE && name !== FONT_CACHE && name !== GUIDE_CACHE && name !== CACHE);
     const olderCaches = await Promise.all(olderNames.reverse().map((name) => caches.open(name)));
-    const store = async (path, target, key) => {
+    const addedGuideKeys = [];
+    const store = async (path, target, key, trackGuide = false) => {
       if (await target.match(key)) return;
       const stored = await storedCopy(path, olderCaches);
       if (stored) {
         await target.put(key, stored);
+        if (trackGuide) addedGuideKeys.push(key);
         return;
       }
       // "no-cache" asks the server, so the offline copy never mixes in an older
@@ -170,10 +172,20 @@ self.addEventListener("install", (event) => {
       // As cache.addAll did: one file missing and the new version does not take over.
       if (!response.ok) throw new Error("Could not store " + path + " for offline use: " + response.status);
       await target.put(key, response);
+      if (trackGuide) addedGuideKeys.push(key);
     };
-    await inTurns(PRECACHE, INSTALL_PARALLEL, (path) => store(path, cache, path));
-    await inTurns(GUIDE, INSTALL_PARALLEL, (path) => store(path, guide, guideKey(path)));
-    await self.skipWaiting();
+    try {
+      await inTurns(PRECACHE, INSTALL_PARALLEL, (path) => store(path, cache, path));
+      await inTurns(GUIDE, INSTALL_PARALLEL, (path) => store(path, guide, guideKey(path), true));
+      await self.skipWaiting();
+    } catch (error) {
+      // A half-written new version cache after QuotaExceededError leaves origin storage full and breaks IndexedDB autosaves.
+      if (error && error.name === "QuotaExceededError") {
+        await caches.delete(CACHE).catch(() => {});
+        await Promise.all(addedGuideKeys.map((key) => guide.delete(key).catch(() => {})));
+      }
+      throw error;
+    }
   })());
 });
 
