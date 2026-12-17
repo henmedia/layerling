@@ -4508,7 +4508,7 @@ export function LayerlingEditor({
     };
     const reportWorkerFailure = (worker: Worker | null) => {
       if (worker && cadModifierWorkerRef.current !== worker) return;
-      if (typeof window !== "undefined") {
+      if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
         window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: "cadModifier worker failed to start" }));
       }
       clearCadModifierWatchdog();

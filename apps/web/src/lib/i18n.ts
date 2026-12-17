@@ -227,7 +227,7 @@ export function setLanguage(language: Language, persist = true): Promise<void> {
       if (requested === language) applyLanguage(language, persist);
     })
     .catch((error: unknown) => {
-      if (typeof window !== "undefined") {
+      if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
         window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(error) }));
       }
       if (requested === language) {

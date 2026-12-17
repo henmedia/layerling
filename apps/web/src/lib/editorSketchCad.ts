@@ -66,7 +66,7 @@ function ensureSketchCadWorker() {
   };
   const failWorker = () => {
     if (sketchCadWorker !== worker) return;
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
       window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: "sketchCad worker failed to start" }));
     }
     sketchCadPending.forEach((pending) => {
