@@ -7991,10 +7991,15 @@ export function LayerlingEditor({
   }, [sketchProfile, sketchSelection, transformSketchPoints]);
 
   const moveSketchHandle = useCallback((id: string, handle: "in" | "out", position: { x: number; z: number }, keyRunKey?: string, split?: boolean) => {
-    // Alt held on the handle: the point is split in the same undo step, then only this handle moves (#2820).
-    const next = cloneSketchProfile((split ? sketchWithSplitPoints(sketchProfile, [id]) : null) ?? sketchProfile);
+    const next = cloneSketchProfile(sketchProfile);
     const point = next.points.find((entry) => entry.id === id);
     if (!point) return;
+    // Alt held on the handle: the point is split in the same undo step, then only this handle moves (#2820). Not
+    // through sketchWithSplitPoints, which leaves out a point whose two handles still lie on it.
+    if (split && point.mode === "smooth") {
+      point.mode = "split";
+      next.segments = next.segments.map((segment) => segment.kind === "smooth" && (segment.startId === id || segment.endId === id) ? { ...segment, kind: "bezier" } : segment);
+    }
     if (handle === "in") point.handleIn = { ...position };
     else point.handleOut = { ...position };
     if (point.mode === "smooth") {
