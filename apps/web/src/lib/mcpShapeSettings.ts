@@ -8,6 +8,9 @@ import { loftFrameSize, loftMeasuresPatch, loftShapePatch, loftStoredMeasures, t
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { footprintFollowerPatch } from "@/lib/scaleByPercent";
 import { keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
+import { polygonFlatAngle, regularPolygonAspect } from "@/lib/regularPolygonFootprint";
+import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
+import { normalizeTrapezohedronSides, trapezohedronSizeForSides } from "@/lib/trapezohedronShape";
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 
 /**
@@ -454,4 +457,40 @@ export function mcpFootprintSizePatch(target: WorkplaneShape, patch: Partial<Wor
     if (given(key) || value === (target as Record<string, unknown>)[key]) delete (out as Record<string, unknown>)[key];
   }
   return out;
+}
+
+/**
+ * update_object's sides or polygonFlat on a polygon or trapezohedron: keeps equal sides as the
+ * inspector panel does (ShapeInspector.tsx), unless width, depth or size is given in the same call.
+ */
+export function mcpPolygonTrapezohedronPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  const sizeGiven = params.width !== undefined || params.depth !== undefined || params.size !== undefined;
+  if (target.kind === "polygon") {
+    const oldSides = Math.max(3, Math.round(target.sides ?? 6));
+    const oldFlat = Boolean(target.polygonFlat);
+    const nextSides = Math.max(3, Math.round(patch.sides ?? oldSides));
+    const nextFlat = typeof patch.polygonFlat === "boolean" ? patch.polygonFlat : oldFlat;
+    const out: Partial<WorkplaneShape> = {};
+    if (typeof params.polygonFlat === "boolean") out.polygonFlat = nextFlat || undefined;
+    if (sizeGiven || (nextSides === oldSides && nextFlat === oldFlat)) return out;
+    const current = regularPolygonAspect(oldSides, polygonFlatAngle(oldSides, oldFlat));
+    const next = regularPolygonAspect(nextSides, polygonFlatAngle(nextSides, nextFlat));
+    const nextWidth = Math.max(0.01, (shapeWidth(target) / current.width) * next.width);
+    const nextDepth = Math.max(0.01, (shapeDepth(target) / current.depth) * next.depth);
+    out.width = nextWidth;
+    out.depth = nextDepth;
+    out.size = resizedShapeSize(nextWidth, nextDepth);
+    if (params.cornerFillet === undefined && (target.cornerFillet ?? 0) > 0) {
+      out.cornerFillet = Math.round(normalizePolygonCornerRadius(target.cornerFillet, nextWidth, nextDepth, nextSides, nextFlat) * 1e3) / 1e3;
+    }
+    return out;
+  }
+  if (target.kind === "trapezohedron" && !sizeGiven && typeof patch.sides === "number") {
+    const oldSides = normalizeTrapezohedronSides(target.sides);
+    const nextSides = normalizeTrapezohedronSides(patch.sides);
+    if (nextSides === oldSides) return {};
+    const nextSize = trapezohedronSizeForSides(oldSides, nextSides, shapeWidth(target), shapeDepth(target), 0.01);
+    return { width: nextSize.width, depth: nextSize.depth, size: resizedShapeSize(nextSize.width, nextSize.depth) };
+  }
+  return {};
 }
