@@ -48,10 +48,13 @@ function runOutPlane(cad: OcctKernel, faces: ShapeHandle[], edge: ShapeHandle): 
   return flat.reduce((best, plane) => (Math.abs(plane.normal.y) > Math.abs(best.normal.y) + 1e-9 ? plane : best), flat[0]);
 }
 
-/** An edge's two ends, each with the direction it runs there. */
+/** An edge's two ends, each with the direction from there into the edge. */
 function edgeEnds(cad: OcctKernel, edge: ShapeHandle) {
   const { first, last } = cad.curveParameters(edge);
-  return [first, last].map((param) => ({ point: cad.curvePointAtParam(edge, param), direction: unit(cad.curveTangent(edge, param)) }));
+  return [first, last].map((param, index) => {
+    const tangent = unit(cad.curveTangent(edge, param));
+    return { point: cad.curvePointAtParam(edge, param), direction: index === 0 ? tangent : add({ x: 0, y: 0, z: 0 }, tangent, -1) };
+  });
 }
 
 /** The kernel carries a fillet or chamfer on across a bend up to 0.1 rad between two edges; a little over that. */
@@ -75,7 +78,8 @@ function runsOnAlongWall(cad: OcctKernel, plane: Plane, targets: ShapeHandle[], 
       if (reached.has(next.edge)) continue;
       const carriesOn = next.ends.some((end) =>
         Math.hypot(end.point.x - from.point.x, end.point.y - from.point.y, end.point.z - from.point.z) < tolerance * 10
-        && Math.abs(dot(end.direction, from.direction)) > CHAIN_BEND);
+        // Carried on: the next edge leaves the shared end the opposite way (a sharp tip leaves it the same way).
+        && dot(end.direction, from.direction) < -CHAIN_BEND);
       if (!carriesOn) continue;
       const middle = edgeMiddle(cad, next.edge);
       const vertex = cad.makeVertex(middle.x, middle.y, middle.z);
