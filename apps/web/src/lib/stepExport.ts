@@ -501,12 +501,45 @@ function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
   const pieces = withCavitiesJoined(mesh, meshFaceComponents(mesh, MESH_PIECE_TOLERANCE), MESH_PIECE_TOLERANCE);
   const until = performance.now() + Math.min(EXACT_EXPORT_MESH_BUDGET_MS, left);
   const handles: ShapeHandle[] = [];
+  // Reuse a vertex-index remap array across pieces so each loose piece only passes its own vertices to exactSolidFromMesh
+  // instead of re-welding the entire mesh's vertex buffer once per piece.
+  const remap = pieces.length > 1 ? new Int32Array(mesh.vertices.length).fill(-1) : null;
+  const touched: number[] = [];
   try {
     for (const piece of pieces.length > 1 ? pieces : [null]) {
       const budgetMs = until - performance.now();
       if (budgetMs <= 0) return { skip: `${MESH_NOT_EXACT_REASON}: its ${pieces.length} pieces took too long` };
-      const corners = piece ? Uint32Array.from(piece.flatMap((face) => mesh.faces[face])) : indices;
-      const exact = exactSolidFromMesh(kernel, positions, corners, { budgetMs, refuseFreeform: true, maxTriangles: EXACT_EXPORT_TRIANGLE_LIMIT });
+      let piecePositions: Float64Array = positions;
+      let corners: Uint32Array = indices;
+      if (piece && remap) {
+        corners = new Uint32Array(piece.length * 3);
+        touched.length = 0;
+        let out = 0;
+        for (let p = 0; p < piece.length; p += 1) {
+          const face = mesh.faces[piece[p]];
+          for (let c = 0; c < 3; c += 1) {
+            const vi = face[c];
+            let local = remap[vi];
+            if (local === -1) {
+              local = touched.length;
+              remap[vi] = local;
+              touched.push(vi);
+            }
+            corners[out++] = local;
+          }
+        }
+        piecePositions = new Float64Array(touched.length * 3);
+        for (let i = 0; i < touched.length; i += 1) {
+          const vi = touched[i];
+          const src = vi * 3;
+          const dst = i * 3;
+          piecePositions[dst] = positions[src];
+          piecePositions[dst + 1] = positions[src + 1];
+          piecePositions[dst + 2] = positions[src + 2];
+          remap[vi] = -1;
+        }
+      }
+      const exact = exactSolidFromMesh(kernel, piecePositions, corners, { budgetMs, refuseFreeform: true, maxTriangles: EXACT_EXPORT_TRIANGLE_LIMIT });
       if (!exact) return { skip: `${MESH_NOT_EXACT_REASON}: its faces did not close into a solid` };
       handles.push(exact.solid);
     }
