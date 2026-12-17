@@ -6378,6 +6378,8 @@ export const MESSAGES_EN = {
   "favorites.settingsHint": "Tools from any group in one place. Right-click a button of the ribbon or a shape of the library, or click the star beside a button above.",
   "favorites.empty": "No favourites yet.",
   "favorites.clear": "Remove all",
+  "favorites.marked": "Favourite",
+  "favorites.missingNotice": "{name} is no longer on the server.",
   "editor.section.mirrorPattern": "Mirror & pattern",
   "editor.section.splitShape": "Split & shape",
   "editor.section.edgesWalls": "Edges & walls",

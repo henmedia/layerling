@@ -6365,6 +6365,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "favorites.settingsHint": "Ferramentas de qualquer grupo em um só lugar. Clique com o botão direito em um botão da barra de opções ou em uma forma da biblioteca, ou clique na estrela ao lado de um botão acima.",
   "favorites.empty": "Ainda não há favoritos.",
   "favorites.clear": "Remover todos",
+  "favorites.marked": "Favorito",
+  "favorites.missingNotice": "{name} não está mais no servidor.",
   "editor.section.mirrorPattern": "Espelhar e padrão",
   "editor.section.splitShape": "Dividir e moldar",
   "editor.section.edgesWalls": "Arestas e paredes",

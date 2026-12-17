@@ -6359,6 +6359,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "favorites.settingsHint": "Alatan daripada mana-mana kumpulan di satu tempat. Klik kanan butang pada reben atau bentuk dalam pustaka, atau klik bintang di sebelah butang di atas.",
   "favorites.empty": "Belum ada kegemaran.",
   "favorites.clear": "Buang semua",
+  "favorites.marked": "Kegemaran",
+  "favorites.missingNotice": "{name} tiada lagi pada pelayan.",
   "editor.section.mirrorPattern": "Cermin & corak",
   "editor.section.splitShape": "Pisah & bentuk",
   "editor.section.edgesWalls": "Tepi & dinding",

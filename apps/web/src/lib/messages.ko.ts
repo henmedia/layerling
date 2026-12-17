@@ -6359,6 +6359,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "favorites.settingsHint": "여러 그룹의 도구를 한곳에 모읍니다. 리본 메뉴의 버튼이나 라이브러리의 도형을 마우스 오른쪽 버튼으로 클릭하거나, 위 버튼 옆의 별 아이콘을 클릭하세요.",
   "favorites.empty": "아직 즐겨찾기가 없습니다.",
   "favorites.clear": "모두 제거",
+  "favorites.marked": "즐겨찾기",
+  "favorites.missingNotice": "{name}은(는) 더 이상 서버에 없습니다.",
   "editor.section.mirrorPattern": "대칭 및 패턴",
   "editor.section.splitShape": "분할 및 도형",
   "editor.section.edgesWalls": "모서리 및 벽",

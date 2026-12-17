@@ -6359,6 +6359,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "favorites.settingsHint": "Her gruptan araçlar tek yerde. Şeritteki bir düğmeye veya kütüphanedeki bir şekle sağ tıklayın ya da yukarıdaki düğmenin yanındaki yıldıza tıklayın.",
   "favorites.empty": "Henüz favori yok.",
   "favorites.clear": "Tümünü kaldır",
+  "favorites.marked": "Favori",
+  "favorites.missingNotice": "{name} artık sunucuda yok.",
   "editor.section.mirrorPattern": "Ayna ve desen",
   "editor.section.splitShape": "Bölme ve şekil",
   "editor.section.edgesWalls": "Kenarlar ve duvarlar",

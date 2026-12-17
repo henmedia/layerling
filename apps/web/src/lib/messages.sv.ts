@@ -6450,6 +6450,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "favorites.settingsHint": "Verktyg från alla grupper på ett ställe. Högerklicka på en knapp i verktygsfältet eller en form i biblioteket, eller klicka på stjärnan bredvid en knapp ovan.",
   "favorites.empty": "Inga favoriter än.",
   "favorites.clear": "Ta bort alla",
+  "favorites.marked": "Favorit",
+  "favorites.missingNotice": "{name} finns inte längre på servern.",
   "editor.section.mirrorPattern": "Spegla & mönster",
   "editor.section.splitShape": "Dela & forma",
   "editor.section.edgesWalls": "Kanter & väggar",

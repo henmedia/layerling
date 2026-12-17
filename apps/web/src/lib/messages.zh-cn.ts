@@ -6292,6 +6292,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "favorites.settingsHint": "把任意分组的工具放在一处。右键单击功能区按钮或形状库中的形状，或点击上方按钮旁的星号。",
   "favorites.empty": "还没有收藏。",
   "favorites.clear": "全部移除",
+  "favorites.marked": "收藏",
+  "favorites.missingNotice": "“{name}”已不在服务器上。",
   "editor.section.mirrorPattern": "镜像与阵列",
   "editor.section.splitShape": "分割与造型",
   "editor.section.edgesWalls": "边与壁",

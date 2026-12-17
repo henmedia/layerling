@@ -6599,6 +6599,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "favorites.settingsHint": "Narzędzia z dowolnej grupy w jednym miejscu. Kliknij prawym przyciskiem przycisk wstążki lub kształt biblioteki albo gwiazdkę obok przycisku powyżej.",
   "favorites.empty": "Brak ulubionych.",
   "favorites.clear": "Usuń wszystkie",
+  "favorites.marked": "Ulubione",
+  "favorites.missingNotice": "„{name}” nie ma już na serwerze.",
   "editor.section.mirrorPattern": "Odbicie i szyk",
   "editor.section.splitShape": "Podział i kształt",
   "editor.section.edgesWalls": "Krawędzie i ścianki",

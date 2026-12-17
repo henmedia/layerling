@@ -6365,6 +6365,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "favorites.settingsHint": "Bármelyik csoport eszközei egy helyen. Kattints jobb gombbal az eszközszalag egy gombjára vagy az alakzattár egy alakzatára, vagy kattints a fenti gombok melletti csillagra.",
   "favorites.empty": "Még nincsenek kedvencek.",
   "favorites.clear": "Összes eltávolítása",
+  "favorites.marked": "Kedvenc",
+  "favorites.missingNotice": "A(z) {name} már nincs a szerveren.",
   "editor.section.mirrorPattern": "Tükrözés és ismétlés",
   "editor.section.splitShape": "Vágás és formák",
   "editor.section.edgesWalls": "Élek és falak",

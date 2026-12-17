@@ -6521,6 +6521,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "favorites.settingsHint": "כלים מכל קבוצה במקום אחד. לחצו לחיצה ימנית על כפתור בסרט או על צורה בספרייה, או לחצו על הכוכב שליד כפתור למעלה.",
   "favorites.empty": "אין עדיין מועדפים.",
   "favorites.clear": "הסרת הכול",
+  "favorites.marked": "מועדף",
+  "favorites.missingNotice": "{name} כבר לא נמצא בשרת.",
   "editor.section.mirrorPattern": "שיקוף ומערך",
   "editor.section.splitShape": "פיצול ועיצוב",
   "editor.section.edgesWalls": "קצוות ודפנות",

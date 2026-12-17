@@ -6378,6 +6378,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "favorites.settingsHint": "Gereedschap uit elke groep op één plek. Klik met rechts op een knop van het lint of een vorm in de bibliotheek, of op de ster naast een knop hierboven.",
   "favorites.empty": "Nog geen favorieten.",
   "favorites.clear": "Alles verwijderen",
+  "favorites.marked": "Favoriet",
+  "favorites.missingNotice": "{name} staat niet meer op de server.",
   "editor.section.mirrorPattern": "Spiegelen & patroon",
   "editor.section.splitShape": "Splitsen & vormen",
   "editor.section.edgesWalls": "Randen & wanden",

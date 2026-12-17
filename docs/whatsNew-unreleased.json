@@ -16,6 +16,22 @@
   },
   {
     "title": {
+      "en": "Favourite designs on the start page",
+      "da": "Favoritdesign på startsiden",
+      "de": "Favoriten-Entwürfe auf der Startseite"
+    },
+    "body": {
+      "en": "With many designs in folders, you can now mark the ones you are working on via Add to favourites in their card menu. They appear in a Favourites row above the folders at the top level of the start page while staying in their own folders. Favourites are kept per browser.",
+      "da": "Med mange design i mapper kan du nu markere dem, du arbejder på, via Føj til favoritter i kortets menu. De vises i en Favoritter-række over mapperne øverst på startsiden og bliver i deres egne mapper. Favoritter gemmes per browser.",
+      "de": "Bei vielen Entwürfen in Ordnern kannst du diejenigen, an denen du gerade arbeitest, über „Zu Favoriten hinzufügen“ im Kartenmenü markieren. Sie erscheinen oben auf der Startseite über den Ordnern und bleiben trotzdem in ihren Ordnern. Favoriten werden pro Browser gespeichert."
+    },
+    "guide": {
+      "chapter": "files",
+      "section": "designFolders"
+    }
+  },
+  {
+    "title": {
       "en": "Very fine surface textures no longer hang",
       "da": "Meget fine overfladeteksturer hænger ikke længere",
       "de": "Sehr feine Texturen hängen nicht mehr"

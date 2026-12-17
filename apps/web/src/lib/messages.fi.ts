@@ -6359,6 +6359,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "favorites.settingsHint": "Työkaluja mistä tahansa ryhmästä yhdessä paikassa. Napsauta hiiren oikealla painikkeella valintanauhan painiketta tai kirjaston muotoa, tai napsauta yllä olevan painikkeen vieressä olevaa tähteä.",
   "favorites.empty": "Ei vielä suosikkeja.",
   "favorites.clear": "Poista kaikki",
+  "favorites.marked": "Suosikki",
+  "favorites.missingNotice": "{name} ei ole enää palvelimella.",
   "editor.section.mirrorPattern": "Peilaus ja kuvio",
   "editor.section.splitShape": "Jaa ja muotoile",
   "editor.section.edgesWalls": "Särmät ja seinämät",

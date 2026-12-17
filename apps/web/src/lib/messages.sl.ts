@@ -5221,6 +5221,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "favorites.settingsHint": "Orodja iz katere koli skupine na enem mestu. Desni klik na gumb orodne vrstice ali obliko knjižnice ali klik na zvezdico ob gumbu zgoraj.",
   "favorites.empty": "Še ni priljubljenih.",
   "favorites.clear": "Odstrani vse",
+  "favorites.marked": "Priljubljeno",
+  "favorites.missingNotice": "Načrta »{name}« ni več na strežniku.",
   "editor.section.mirrorPattern": "Zrcaljenje in polje",
   "editor.section.splitShape": "Deljenje in oblika",
   "editor.section.edgesWalls": "Robovi in stene",

@@ -6539,6 +6539,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "favorites.settingsHint": "Nástroje z libovolné skupiny na jednom místě. Klikněte pravým tlačítkem na tlačítko pásu nebo tvar knihovny, nebo na hvězdičku u tlačítka výše.",
   "favorites.empty": "Zatím žádné oblíbené.",
   "favorites.clear": "Odebrat vše",
+  "favorites.marked": "Oblíbené",
+  "favorites.missingNotice": "„{name}“ už na serveru není.",
   "editor.section.mirrorPattern": "Zrcadlení a opakování",
   "editor.section.splitShape": "Dělení a tvary",
   "editor.section.edgesWalls": "Hrany a stěny",

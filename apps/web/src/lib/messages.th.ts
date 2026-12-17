@@ -6359,6 +6359,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "favorites.settingsHint": "เครื่องมือจากทุกกลุ่มในที่เดียว คลิกขวาที่ปุ่มของริบบอนหรือรูปทรงของคลัง หรือคลิกดาวข้างปุ่มด้านบน",
   "favorites.empty": "ยังไม่มีรายการโปรด",
   "favorites.clear": "ลบทั้งหมด",
+  "favorites.marked": "รายการโปรด",
+  "favorites.missingNotice": "ไม่มี {name} อยู่บนเซิร์ฟเวอร์แล้ว",
   "editor.section.mirrorPattern": "สะท้อนและทำซ้ำ",
   "editor.section.splitShape": "แบ่งและขึ้นรูป",
   "editor.section.edgesWalls": "ขอบและผนัง",

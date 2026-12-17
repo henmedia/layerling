@@ -3027,6 +3027,66 @@ html[data-theme="dark"] .height-colours-swatch {
   color: #b56614;
 }
 
+/* Favorite designs on the start page (Discussion #2810): shortcuts above the folders, and a small star on each favorited card. */
+.dashboard-favorites {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e7dfd1;
+}
+
+.dashboard-favorites-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #7a6650;
+}
+
+.dashboard-favorites-heading-icon {
+  color: #c97a08;
+  fill: currentColor;
+}
+
+.project-card-favorite-mark {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #c97a08;
+  box-shadow: 0 1px 4px rgba(60, 43, 24, 0.16);
+  pointer-events: none;
+}
+
+html[data-theme="dark"] .dashboard-favorites {
+  border-bottom-color: #3a342c;
+}
+
+html[data-theme="dark"] .dashboard-favorites-heading {
+  color: #c4b39b;
+}
+
+html[data-theme="dark"] .dashboard-favorites-heading-icon {
+  color: #f0a83a;
+}
+
+html[data-theme="dark"] .project-card-favorite-mark {
+  background: rgba(32, 28, 24, 0.88);
+  color: #f0a83a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
 .dashboard-description-hint {
   margin: 6px 0 0;
   color: #96816a;

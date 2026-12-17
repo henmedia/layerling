@@ -6377,6 +6377,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "favorites.settingsHint": "Werkzeuge aus allen Gruppen an einer Stelle. Rechtsklick auf einen Knopf des Menübands oder eine Form der Bibliothek, oder oben der Stern neben einem Knopf.",
   "favorites.empty": "Noch keine Favoriten.",
   "favorites.clear": "Alle entfernen",
+  "favorites.marked": "Favorit",
+  "favorites.missingNotice": "„{name}“ ist nicht mehr auf dem Server.",
   "editor.section.mirrorPattern": "Spiegeln & Muster",
   "editor.section.splitShape": "Teilen & Formen",
   "editor.section.edgesWalls": "Kanten & Wände",

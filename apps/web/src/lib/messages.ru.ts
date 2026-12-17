@@ -6807,6 +6807,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "favorites.settingsHint": "Инструменты из любых групп в одном месте. Щёлкните правой кнопкой по кнопке ленты или фигуре библиотеки либо по звёздочке рядом с кнопкой выше.",
   "favorites.empty": "Избранного пока нет.",
   "favorites.clear": "Убрать всё",
+  "favorites.marked": "Избранное",
+  "favorites.missingNotice": "«{name}» больше нет на сервере.",
   "editor.section.mirrorPattern": "Отражение и массив",
   "editor.section.splitShape": "Разделение и форма",
   "editor.section.edgesWalls": "Кромки и стенки",

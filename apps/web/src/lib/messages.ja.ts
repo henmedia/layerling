@@ -6367,6 +6367,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "favorites.settingsHint": "いろいろなグループのツールを1か所にまとめられます。リボンのボタンやライブラリのシェイプを右クリックするか、上のボタンの横にある星をクリックしてください。",
   "favorites.empty": "お気に入りはまだありません。",
   "favorites.clear": "すべて外す",
+  "favorites.marked": "お気に入り",
+  "favorites.missingNotice": "「{name}」はサーバー上にもうありません。",
   "editor.section.mirrorPattern": "ミラーとパターン",
   "editor.section.splitShape": "分割と成形",
   "editor.section.edgesWalls": "エッジと壁",

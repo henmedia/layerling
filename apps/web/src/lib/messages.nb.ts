@@ -6359,6 +6359,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "favorites.settingsHint": "Verktøy fra alle grupper på ett sted. Høyreklikk på en knapp i verktøybåndet eller en form i biblioteket, eller klikk på stjernen ved siden av en knapp over.",
   "favorites.empty": "Ingen favoritter ennå.",
   "favorites.clear": "Fjern alle",
+  "favorites.marked": "Favoritt",
+  "favorites.missingNotice": "{name} finnes ikke lenger på serveren.",
   "editor.section.mirrorPattern": "Speil og mønster",
   "editor.section.splitShape": "Del og form",
   "editor.section.edgesWalls": "Kanter og vegger",

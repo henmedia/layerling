@@ -6136,6 +6136,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "favorites.settingsHint": "Værktøjer fra alle grupper ét sted. Højreklik på en knap i båndet eller en form i biblioteket, eller klik på stjernen ved en knap ovenfor.",
   "favorites.empty": "Ingen favoritter endnu.",
   "favorites.clear": "Fjern alle",
+  "favorites.marked": "Favorit",
+  "favorites.missingNotice": "{name} findes ikke længere på serveren.",
   "editor.section.mirrorPattern": "Spejl og mønster",
   "editor.section.splitShape": "Del og form",
   "editor.section.edgesWalls": "Kanter og vægge",

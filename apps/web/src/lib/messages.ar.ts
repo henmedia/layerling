@@ -6512,6 +6512,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "favorites.settingsHint": "أدوات من أي مجموعة في مكان واحد. انقر بزر الفأرة الأيمن على زر في الشريط أو شكل في المكتبة، أو انقر النجمة بجانب زر أعلاه.",
   "favorites.empty": "لا توجد مفضلة بعد.",
   "favorites.clear": "إزالة الكل",
+  "favorites.marked": "مفضلة",
+  "favorites.missingNotice": "لم يعد «{name}» موجودًا على الخادم.",
   "editor.section.mirrorPattern": "انعكاس ونمط",
   "editor.section.splitShape": "تقسيم وتشكيل",
   "editor.section.edgesWalls": "حواف وجدران",

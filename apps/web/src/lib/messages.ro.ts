@@ -6536,6 +6536,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "favorites.settingsHint": "Unelte din orice grup, într-un singur loc. Fă clic dreapta pe un buton al panglicii sau pe o formă din bibliotecă, sau fă clic pe steaua de lângă un buton de mai sus.",
   "favorites.empty": "Încă nu sunt favorite.",
   "favorites.clear": "Elimină tot",
+  "favorites.marked": "Favorit",
+  "favorites.missingNotice": "{name} nu mai este pe server.",
   "editor.section.mirrorPattern": "Oglindire și model repetat",
   "editor.section.splitShape": "Împărțire și formă",
   "editor.section.edgesWalls": "Muchii și pereți",
