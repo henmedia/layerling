@@ -447,6 +447,7 @@ input:where([type='button'], [type='reset'], [type='submit']),
   --group-combine: var(--filament-violet);
   --group-modify: var(--filament-amber);
   --group-arrange: var(--filament-coral);
+  --group-print: var(--filament-mint);
   --group-manage: var(--filament-azure);
   --group-help: var(--group-neutral);
   --group-sketch: var(--filament-magenta);
@@ -5198,6 +5199,7 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
 .toolbar-section[data-group="edgesWalls"],
 .toolbar-section[data-group="surface"] { --group-color: var(--group-modify); }
 .toolbar-section[data-group="arrange"] { --group-color: var(--group-arrange); }
+.toolbar-section[data-group="print"] { --group-color: var(--group-print); }
 .toolbar-section[data-group="manage"] { --group-color: var(--group-manage); }
 .toolbar-section[data-group="help"] { --group-color: var(--group-help); }
 .toolbar-section[data-group="draw"],

@@ -96,7 +96,7 @@ FLSun、SeeMeCNC 等品牌的三角洲（Delta）打印机以及 Anycubic Predat
 
 ## 检查打印
 
-{{ui:editor.tool.printCheck}} 位于 {{ui:editor.group.combine}} 中 {{ui:editor.tool.clearance}} 的旁边。它检查选中的对象；没有选中任何对象时，检查所有可见对象，并在一个窗口中说明打印时会出什么问题。五行检查中，没发现问题的显示为绿色，发现问题的显示为橙色，并说明是什么、在哪里：
+{{ui:editor.tool.printCheck}} 位于 {{ui:editor.group.print}} 中 {{ui:editor.tool.clearance}} 的旁边。它检查选中的对象；没有选中任何对象时，检查所有可见对象，并在一个窗口中说明打印时会出什么问题。五行检查中，没发现问题的显示为绿色，发现问题的显示为橙色，并说明是什么、在哪里：
 
 - **{{ui:printCheck.thin.title}}**：比喷嘴两条线更薄的地方——0.4 mm 喷嘴时为 0.8 mm。切片软件会省略这样的壁，或只打印成一条脆弱的线。在窗口顶部的{{ui:printCheck.nozzle}}中选择你的喷嘴（0.2 到 0.8 点一下即可，其他尺寸填在输入框中）。过薄的地方会在实体上涂成带浅色网格的红色，这一行会给出最薄处以及过薄表面的面积。小于 1 mm² 的地方和尖锐边缘（例如楔形的棱边）不计入。
 - **{{ui:printCheck.floating.title}}**：既不接触平台也不接触其他零件（容差 0.05 mm）的实体或实体中分开的部分。它会被打印在半空中。放在一个立着的零件上的零件没有问题。

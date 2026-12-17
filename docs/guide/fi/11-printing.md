@@ -96,7 +96,7 @@ Paperi ei kuitenkaan näytä sitä, miten tulostimesi poikkeaa mitoista: muovi k
 
 ## Tulostuksen tarkistaminen
 
-Ryhmän {{ui:editor.group.combine}} työkalu {{ui:editor.tool.printCheck}}, joka sijaitsee toiminnon {{ui:editor.tool.clearance}} vieressä, tutkii valitut kohteet – tai kaikki näkyvät kohteet, kun mitään ei ole valittuna – ja kertoo yhdessä ikkunassa, mikä voisi mennä pieleen tulostuksessa. Sen jokainen viidestä rivistä on vihreä, kun mitään ei löytynyt, ja oranssi kertoen mitä ja missä, kun jotakin löytyi:
+Ryhmän {{ui:editor.group.print}} työkalu {{ui:editor.tool.printCheck}}, joka sijaitsee toiminnon {{ui:editor.tool.clearance}} vieressä, tutkii valitut kohteet – tai kaikki näkyvät kohteet, kun mitään ei ole valittuna – ja kertoo yhdessä ikkunassa, mikä voisi mennä pieleen tulostuksessa. Sen jokainen viidestä rivistä on vihreä, kun mitään ei löytynyt, ja oranssi kertoen mitä ja missä, kun jotakin löytyi:
 
 - **{{ui:printCheck.thin.title}}**: kohdat, jotka ovat ohuempia kuin kaksi suuttimen linjaa – 0,8 mm 0,4 mm:n suuttimella. Viipalointiohjelma jättää tällaisen seinämän pois tai tulostaa sen yhtenä heikkona viivana. Valitse suuttimesi ikkunan yläreunan kohdasta {{ui:printCheck.nozzle}} (0,2–0,8 yhdellä napsautuksella, mikä tahansa muu arvo kenttään kirjoittamalla). Ohuet kohdat maalataan kappaleisiin punaisella kevyellä ruudukolla, ja rivi kertoo ohuimman kohdan sekä sen, kuinka paljon pinta-alaa on liian ohutta. Alle 1 mm²:n kohdat ja terävät särmät, kuten kiilan reuna, jätetään huomiotta.
 - **{{ui:printCheck.floating.title}}**: kappale tai sen erillinen osa, joka ei kosketa alustaa eikä toista osaa (0,05 mm:n tarkkuudella). Se tulostuisi ilmaan. Alustalla seisovan osan päällä lepäävä osa on kunnossa.

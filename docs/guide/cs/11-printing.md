@@ -96,7 +96,7 @@ Papír neukáže odchylky vaší 3D tiskárny: plast se trochu smrští a otvory
 
 ## Kontrola tisku
 
-{{ui:editor.tool.printCheck}} vedle {{ui:editor.tool.clearance}} ve skupině {{ui:editor.group.combine}} projde vybrané objekty, nebo všechny viditelné, když není nic vybráno, a v jednom okně řekne, co by se při tisku pokazilo. Každý z pěti řádků je zelený, když nic nenašel, a oranžový s tím, co a kde, když ano:
+{{ui:editor.tool.printCheck}} vedle {{ui:editor.tool.clearance}} ve skupině {{ui:editor.group.print}} projde vybrané objekty, nebo všechny viditelné, když není nic vybráno, a v jednom okně řekne, co by se při tisku pokazilo. Každý z pěti řádků je zelený, když nic nenašel, a oranžový s tím, co a kde, když ano:
 
 - **{{ui:printCheck.thin.title}}**: místa tenčí než dvě linky trysky - 0,8 mm u trysky 0,4 mm. Slicer takovou stěnu vynechá, nebo ji vytiskne jako jednu slabou linku. Nahoře v okně v části {{ui:printCheck.nozzle}} vyberte svou trysku (0,2 až 0,8 jedním kliknutím, jinou do pole). Tenká místa se na tělesech obarví červeně se světlou mřížkou a řádek uvede nejtenčí místo a kolik plochy je příliš tenké. Místa pod 1 mm² a ostré hrany, například hrana klínu, se nepočítají.
 - **{{ui:printCheck.floating.title}}**: těleso nebo oddělený díl tělesa, který se nedotýká podložky ani jiného dílu (s tolerancí 0,05 mm). Tiskl by se ve vzduchu. Díl, který leží na stojícím dílu, je v pořádku.

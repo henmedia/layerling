@@ -96,7 +96,7 @@ Lo que el papel no muestra son las desviaciones de tu impresora 3D: el plástico
 
 ## Comprobar la impresión
 
-{{ui:editor.tool.printCheck}}, junto a {{ui:editor.tool.clearance}} en {{ui:editor.group.combine}}, revisa los objetos seleccionados, o todos los visibles si no hay nada seleccionado, y dice en una ventana lo que saldría mal al imprimir. Cada una de sus cinco líneas sale en verde si no encontró nada, y en naranja con qué y dónde si encontró algo:
+{{ui:editor.tool.printCheck}}, junto a {{ui:editor.tool.clearance}} en {{ui:editor.group.print}}, revisa los objetos seleccionados, o todos los visibles si no hay nada seleccionado, y dice en una ventana lo que saldría mal al imprimir. Cada una de sus cinco líneas sale en verde si no encontró nada, y en naranja con qué y dónde si encontró algo:
 
 - **{{ui:printCheck.thin.title}}**: zonas más finas que dos líneas de la boquilla: 0,8 mm con una boquilla de 0,4 mm. El laminador omite una pared así o la imprime como una sola línea débil. Arriba en la ventana eliges tu boquilla en {{ui:printCheck.nozzle}} (de 0,2 a 0,8 con un clic, cualquier otra en el campo). Las zonas finas se pintan de rojo con una cuadrícula clara sobre los cuerpos, y la línea indica la zona más fina y cuánta superficie es demasiado fina. Se omiten las zonas de menos de 1 mm² y las aristas vivas, como la de una cuña.
 - **{{ui:printCheck.floating.title}}**: un cuerpo, o una pieza separada de uno, que no toca ni la placa ni otra pieza (con 0,05 mm de margen). Se imprimiría en el aire. Una pieza apoyada en otra que está de pie no es problema.

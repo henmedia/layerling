@@ -96,7 +96,7 @@ Det papiret ikke kan vise, er hvordan 3D-skriveren din avviker: plasten krymper 
 
 ## Kontrollere utskriften
 
-Verktøyet {{ui:editor.tool.printCheck}}, ved siden av {{ui:editor.tool.clearance}} i {{ui:editor.group.combine}}, ser på de valgte objektene, eller på alle synlige objekter når ingenting er valgt, og forteller i ett vindu hva som ville gått galt ved utskrift. Hver av de fem linjene er grønn når den ikke fant noe, og oransje med hva og hvor når den gjorde det:
+Verktøyet {{ui:editor.tool.printCheck}}, ved siden av {{ui:editor.tool.clearance}} i {{ui:editor.group.print}}, ser på de valgte objektene, eller på alle synlige objekter når ingenting er valgt, og forteller i ett vindu hva som ville gått galt ved utskrift. Hver av de fem linjene er grønn når den ikke fant noe, og oransje med hva og hvor når den gjorde det:
 
 - **{{ui:printCheck.thin.title}}**: steder som er tynnere enn to linjer fra dysen – 0,8 mm med en 0,4 mm dyse. Sliceren utelater en slik vegg eller skriver den ut som én svak linje. Velg dysen din under {{ui:printCheck.nozzle}} øverst i vinduet (0,2 til 0,8 med ett klikk, enhver annen verdi i feltet). De tynne stedene farges røde med et lyst rutenett på legemene, og linjen oppgir det tynneste stedet og hvor stor overflate som er for tynn. Steder mindre enn 1 mm² og skarpe kanter, for eksempel kanten på en kile, utelates.
 - **{{ui:printCheck.floating.title}}**: et legeme, eller en atskilt del av et legeme, som verken berører platen eller en annen del (innenfor 0,05 mm). Den ville blitt skrevet ut i løse luften. En del som hviler på en del som står på platen, er i orden.

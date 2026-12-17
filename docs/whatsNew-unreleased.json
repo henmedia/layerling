@@ -13,5 +13,20 @@
     "guide": {
       "section": "surfaceTexture"
     }
+  },
+  {
+    "title": {
+      "en": "Print checks have their own group",
+      "da": "Printtjek har fået deres egen gruppe",
+      "de": "Druckprüfungen in eigener Gruppe"
+    },
+    "body": {
+      "en": "Check clearance, Print check and Print analysis moved from Combine into a new group called Print, next to File. Like the other groups, you can move it or take it out in the settings.",
+      "da": "Tjek spillerum, Tjek print og Printanalyse er flyttet fra Kombinér til en ny gruppe, Udskriv, ved siden af Fil. Som de andre grupper kan du flytte den eller tage den ud i indstillingerne.",
+      "de": "Spiel prüfen, Druck prüfen und Druckanalyse sind aus „Verbinden“ in die neue Gruppe „Drucken“ neben „Datei“ gewandert. Wie jede Gruppe kannst du sie in den Einstellungen verschieben oder ausblenden."
+    },
+    "guide": {
+      "section": "printCheck"
+    }
   }
 ]

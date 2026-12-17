@@ -96,7 +96,7 @@ O que o papel não consegue mostrar é como a tua impressora se desvia: o plást
 
 ## Verificar a impressão
 
-{{ui:editor.tool.printCheck}}, ao lado de {{ui:editor.tool.clearance}} em {{ui:editor.group.combine}}, analisa os objetos selecionados, ou todos os objetos visíveis quando nada está selecionado, e indica numa só janela o que correria mal ao imprimir. Cada uma das suas cinco linhas fica verde quando não encontra nada, e cor de laranja com o quê e onde quando encontra:
+{{ui:editor.tool.printCheck}}, ao lado de {{ui:editor.tool.clearance}} em {{ui:editor.group.print}}, analisa os objetos selecionados, ou todos os objetos visíveis quando nada está selecionado, e indica numa só janela o que correria mal ao imprimir. Cada uma das suas cinco linhas fica verde quando não encontra nada, e cor de laranja com o quê e onde quando encontra:
 
 - **{{ui:printCheck.thin.title}}**: zonas mais finas do que duas linhas do bico — 0,8 mm com um bico de 0,4 mm. O slicer ignora uma parede assim ou imprime-a como uma linha fraca. Escolhe o teu bico em {{ui:printCheck.nozzle}} no topo da janela (0,2 a 0,8 com um clique, qualquer outro no campo). As zonas finas ficam pintadas a vermelho com uma grelha ligeira sobre os corpos, e a linha indica o ponto mais fino e quanta superfície é demasiado fina. Zonas inferiores a 1 mm² e arestas vivas, como o gume de uma cunha, são ignoradas.
 - **{{ui:printCheck.floating.title}}**: um corpo, ou uma parte separada de um, que não toca nem na placa nem noutra peça (a menos de 0,05 mm). Seria impresso no ar. Uma peça apoiada numa peça que assenta na placa não tem problema.

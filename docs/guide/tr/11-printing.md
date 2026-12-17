@@ -96,7 +96,7 @@ Kâğıdın gösteremeyeceği şey yazıcınızın sapmasıdır: plastik biraz �
 
 ## Baskıyı kontrol etme
 
-{{ui:editor.group.combine}} içinde {{ui:editor.tool.clearance}} aracının yanındaki {{ui:editor.tool.printCheck}}, seçili nesnelere (veya hiçbir şey seçili değilse tüm görünür nesnelere) bakar ve baskı sırasında nelerin ters gidebileceğini tek bir pencerede gösterir. Beş satırının her biri bir sorun bulunmadığında yeşil, sorun bulunduğunda ise sorunun ne olduğunu ve nerede olduğunu belirterek turuncu yanar:
+{{ui:editor.group.print}} içinde {{ui:editor.tool.clearance}} aracının yanındaki {{ui:editor.tool.printCheck}}, seçili nesnelere (veya hiçbir şey seçili değilse tüm görünür nesnelere) bakar ve baskı sırasında nelerin ters gidebileceğini tek bir pencerede gösterir. Beş satırının her biri bir sorun bulunmadığında yeşil, sorun bulunduğunda ise sorunun ne olduğunu ve nerede olduğunu belirterek turuncu yanar:
 
 - **{{ui:printCheck.thin.title}}**: İki nozul çizgisinden daha ince yerler — 0,4 mm nozul ile 0,8 mm. Dilimleyici böyle bir duvarı atlar ya da zayıf tek bir çizgi olarak basar. Pencerenin üst kısmındaki {{ui:printCheck.nozzle}} altında nozulunuzu seçin (tek tıklamayla 0,2 ile 0,8 arası, diğerleri için alana yazın). İnce yerler gövdeler üzerinde hafif bir ızgara deseniyle kırmızıya boyanır ve satır en ince yeri ile ne kadar yüzeyin çok ince olduğunu belirtir. 1 mm²'den küçük yerler ve kama kenarı gibi keskin kenarlar hariç tutulur.
 - **{{ui:printCheck.floating.title}}**: Ne tablaya ne de başka bir parçaya (0,05 mm içinde) temas eden bir gövde veya gövdenin ayrı bir parçası. Havada basılmaya çalışılır. Tablaya oturan bir parçanın üzerinde duran parça sorun oluşturmaz.

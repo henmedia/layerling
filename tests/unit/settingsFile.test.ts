@@ -42,7 +42,7 @@ describe("settings file (Discussion #1407)", () => {
       customShortcuts: { center: { combo: "Shift+C", label: "Center on workplane" } },
       ribbonHidden: ["cookieCutter", "group:visibility"],
       viewBarHidden: ["section", "tape"],
-      ribbonOrder: ["arrange", "combine", "shapes", "clipboard", "history", "visibility", "mirrorPattern", "splitShape", "edgesWalls", "surface", "manage"],
+      ribbonOrder: ["arrange", "combine", "shapes", "clipboard", "history", "visibility", "mirrorPattern", "splitShape", "edgesWalls", "surface", "print", "manage"],
       ribbonToolOrder: { combine: ["bundle", "group"] },
       ribbonFold: { surface: "always" },
       viewBars: { viewBar: true, measureBar: false },
@@ -67,7 +67,7 @@ describe("settings file (Discussion #1407)", () => {
       customShortcuts: {},
       ribbonHidden: [],
       viewBarHidden: [],
-      ribbonOrder: ["clipboard", "history", "shapes", "visibility", "combine", "mirrorPattern", "splitShape", "edgesWalls", "surface", "arrange", "manage"],
+      ribbonOrder: ["clipboard", "history", "shapes", "visibility", "combine", "mirrorPattern", "splitShape", "edgesWalls", "surface", "arrange", "print", "manage"],
       ribbonToolOrder: {},
       ribbonFold: {},
       viewBars: { viewBar: true, measureBar: false },
@@ -141,7 +141,7 @@ describe("settings file (Discussion #1407)", () => {
       workspace: {},
       browser: { ribbonOrder: ["arrange", "arrange", "nonsense", "combine", "clipboard", "history", "visibility", "modify", "manage"] },
     }));
-    expect(withOrder!.browser.ribbonOrder).toEqual(["arrange", "combine", "shapes", "clipboard", "history", "visibility", "mirrorPattern", "splitShape", "edgesWalls", "surface", "manage"]);
+    expect(withOrder!.browser.ribbonOrder).toEqual(["arrange", "combine", "shapes", "clipboard", "history", "visibility", "mirrorPattern", "splitShape", "edgesWalls", "surface", "print", "manage"]);
     const older = parseSettingsFile(JSON.stringify({ format: SETTINGS_FILE_FORMAT, version: 1, workspace: {}, browser: { theme: "dark" } }));
     expect(older!.browser.ribbonOrder).toBeUndefined();
   });

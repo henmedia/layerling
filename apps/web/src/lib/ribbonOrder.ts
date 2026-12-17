@@ -18,7 +18,7 @@ export const MODIFY_GROUPS = ["mirrorPattern", "splitShape", "edgesWalls", "surf
 export const LEGACY_MODIFY_GROUP = "modify";
 
 /** The groups of the ribbon, in the order it ships them. */
-export const RIBBON_GROUP_ORDER = ["clipboard", "history", "shapes", "visibility", "combine", ...MODIFY_GROUPS, "arrange", "manage"] as const;
+export const RIBBON_GROUP_ORDER = ["clipboard", "history", "shapes", "visibility", "combine", ...MODIFY_GROUPS, "arrange", "print", "manage"] as const;
 export type RibbonGroupName = (typeof RIBBON_GROUP_ORDER)[number];
 
 export function normalizeRibbonOrder(value: unknown): RibbonGroupName[] {

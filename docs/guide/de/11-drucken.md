@@ -96,7 +96,7 @@ Was das Papier nicht zeigt, sind die Abweichungen deines 3D-Druckers: Der Kunsts
 
 ## Druck prüfen
 
-{{ui:editor.tool.printCheck}} neben {{ui:editor.tool.clearance}} unter {{ui:editor.group.combine}} sieht sich die ausgewählten Objekte an oder, wenn nichts ausgewählt ist, alle sichtbaren, und sagt in einem Fenster, was beim Drucken schiefginge. Jede seiner fünf Zeilen ist grün, wenn sie nichts gefunden hat, und orange mit Was und Wo, wenn doch:
+{{ui:editor.tool.printCheck}} neben {{ui:editor.tool.clearance}} unter {{ui:editor.group.print}} sieht sich die ausgewählten Objekte an oder, wenn nichts ausgewählt ist, alle sichtbaren, und sagt in einem Fenster, was beim Drucken schiefginge. Jede seiner fünf Zeilen ist grün, wenn sie nichts gefunden hat, und orange mit Was und Wo, wenn doch:
 
 - **{{ui:printCheck.thin.title}}**: Stellen, die dünner sind als zwei Linien der Düse - 0,8 mm bei einer 0,4-mm-Düse. Der Slicer lässt so eine Wand weg oder druckt sie als eine schwache Linie. Oben im Fenster wählst du unter {{ui:printCheck.nozzle}} deine Düse (0,2 bis 0,8 mit einem Klick, jede andere im Feld). Die dünnen Stellen werden rot mit einem hellen Gitter auf die Körper gemalt, und die Zeile nennt die dünnste Stelle und wie viel Fläche zu dünn ist. Stellen unter 1 mm² und scharfe Kanten, etwa die eines Keils, bleiben außen vor.
 - **{{ui:printCheck.floating.title}}**: ein Körper oder ein getrenntes Teil davon, das weder die Platte noch ein anderes Teil berührt (bis auf 0,05 mm). Es würde in der Luft gedruckt. Ein Teil, das auf einem stehenden Teil liegt, ist in Ordnung.

@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Changed
+
+- **Ribbon: Check clearance, Print check and Print analysis have a group of their own (Discussion #2805):** They stood under Combine although none of them joins bodies. They are now in a new group, Print, before File. It moves, folds and can be taken out like every group; the buttons keep their ids, so favourites, hidden buttons and keys stay. Idea by @Elkniwt.
+
 ### Fixes and speed
 
 - **Surface texture: a pattern far too fine for the body no longer takes minutes and millions of triangles (Discussion #2232):** Honeycomb, cells and bumps were cut whatever it cost: honeycomb 1 mm wide on a 100 mm cube took 36 s for the preview alone and made 4.6 million triangles, where the preview is meant to hold 200,000. When the cells would need more than four times the budget they are no longer cut one by one, as squares and half-timbering have kept it; the preview is there in 0.6 s, the pattern comes out coarser and the editor says so. All round, and on a cylinder with its flat ends, every side is cut now or none, and like sides equally fine: over the budget only the first ones came out fine and the others stayed coarse beside them.

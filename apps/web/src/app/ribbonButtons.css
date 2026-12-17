@@ -189,6 +189,7 @@ html[data-theme="dark"] .ribbon-buttons-tools .ribbon-buttons-star:not(.active) 
 .favorite-slot[data-group="edgesWalls"] > .toolbar-icon,
 .favorite-slot[data-group="surface"] > .toolbar-icon { --group-color: var(--group-modify); }
 .favorite-slot[data-group="arrange"] > .toolbar-icon { --group-color: var(--group-arrange); }
+.favorite-slot[data-group="print"] > .toolbar-icon { --group-color: var(--group-print); }
 .favorite-slot[data-group="manage"] > .toolbar-icon { --group-color: var(--group-manage); }
 
 /* A shape among the favourites shows its picture from the library. */
