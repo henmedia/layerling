@@ -5443,15 +5443,19 @@ export function WorkplaneViewport({
     });
     const segments = provisionalSegments.filter((segment) => !removedPointIds.has(segment.startId) && !removedPointIds.has(segment.endId));
     const points = updatedPoints.filter((point) => !removedPointIds.has(point.id));
-    const hoverRemoved = Boolean(current.hover?.attachment && (
-      !shapeIds.has(current.hover.attachment.shapeId)
-      || (state && !shapeById.get(current.hover.attachment.shapeId)?.hidden && !tapeAttachmentMatchesTopology(state, current.hover.attachment))
+    const hoverShapeId = current.hover?.attachment?.shapeId ?? current.hover?.circleEdge?.shapeId ?? current.hover?.edge?.shapeId;
+    const hoverRemoved = Boolean(hoverShapeId && (
+      !shapeIds.has(hoverShapeId)
+      || shapeById.get(hoverShapeId)?.hidden
+      || (current.hover?.attachment && state && !tapeAttachmentMatchesTopology(state, current.hover.attachment))
     ));
     // The element a measurement under way started on is highlighted where it lay: gone with any change to its body.
     const picked = tapeElementStartRef.current;
     const elementStale = Boolean(current.startElement && picked?.owner
       && (shapeById.get(picked.owner) !== picked.shape || shapeById.get(picked.owner)?.hidden));
-    if (removedPointIds.size === 0 && invalidEdgeSegments.size === 0 && !hoverRemoved && !metadataChanged && !elementStale) return;
+    // The hovered element holds world-space coordinates from before this shape update: drop it so no highlight stays behind.
+    const hoverElementStale = Boolean(current.hoverElement);
+    if (removedPointIds.size === 0 && invalidEdgeSegments.size === 0 && !hoverRemoved && !metadataChanged && !elementStale && !hoverElementStale) return;
     if (tapePointDragRef.current && removedPointIds.has(tapePointDragRef.current.pointId)) tapePointDragRef.current = null;
     storeTapeModel({
       points,
@@ -5460,7 +5464,7 @@ export function WorkplaneViewport({
       hover: hoverRemoved ? null : current.hover,
       elements: current.elements,
       startElement: elementStale || (current.startPointId && removedPointIds.has(current.startPointId)) ? null : current.startElement,
-      hoverElement: hoverRemoved || elementStale ? null : current.hoverElement,
+      hoverElement: null,
     });
   }, [shapes, storeTapeModel]);
 
@@ -5735,7 +5739,7 @@ export function WorkplaneViewport({
           ? tapeElementOf(state, candidate, pick.clientX, pick.clientY, true)
           : { kind: "point", at: [candidate.x, candidate.y, candidate.z] };
         // The body an end of the measurement stays on: a circle's centre keeps the attachment the click made.
-        const owner = candidate.attachment?.shapeId ?? candidate.circleEdge?.shapeId ?? null;
+        const owner = candidate.attachment?.shapeId ?? candidate.circleEdge?.shapeId ?? candidate.edge?.shapeId ?? null;
         const first = tapeElementStartRef.current;
         if (!current.startElement || !first) {
           tapeElementStartRef.current = { owner, shape: shapesRef.current.find((shape) => shape.id === owner) ?? null };
@@ -5796,7 +5800,7 @@ export function WorkplaneViewport({
       const point = existing ?? makePoint(candidate);
       const points = existing ? current.points : [...current.points, point];
       if (!current.startPointId) {
-        const owner = candidate.attachment?.shapeId ?? candidate.circleEdge?.shapeId ?? null;
+        const owner = candidate.attachment?.shapeId ?? candidate.circleEdge?.shapeId ?? candidate.edge?.shapeId ?? null;
         tapeElementStartRef.current = { owner, shape: shapesRef.current.find((shape) => shape.id === owner) ?? null };
         storeTapeModel({
           ...current,
@@ -10116,7 +10120,10 @@ export function WorkplaneViewport({
       syncWorkplaneHoverPreview(threeRef.current, null, workspaceRef.current, resolvedThemeRef.current);
       setSplitPickOverFace(false);
     }
-  }, [clearModifierEdgeHover, placePaintCursor]);
+    if (tapeModeRef.current && (tapeModelRef.current.hover || tapeModelRef.current.hoverElement)) {
+      storeTapeModel({ ...tapeModelRef.current, hover: null, hoverElement: null });
+    }
+  }, [clearModifierEdgeHover, placePaintCursor, storeTapeModel]);
 
   const finishDrag = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
