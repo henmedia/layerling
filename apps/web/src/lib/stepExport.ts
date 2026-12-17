@@ -961,6 +961,7 @@ function joinOneByOne(brep: Brep, cluster: ScopePart[], name: string): ScopePart
   const bodies: ScopePart[] = [];
   for (const part of cluster) {
     const solids = brep.getSolids(part.solid);
+    if (bodies.length + Math.max(1, solids.length) > JOIN_ONE_BY_ONE_LIMIT) return cluster;
     if (solids.length < 2) {
       bodies.push(part);
       continue;
@@ -972,7 +973,6 @@ function joinOneByOne(brep: Brep, cluster: ScopePart[], name: string): ScopePart
       bodies.push({ ...part, solid: own.value as BrepSolid, box: solidAabb(own.value as BrepSolid) ?? part.box });
     }
   }
-  if (bodies.length > JOIN_ONE_BY_ONE_LIMIT) return cluster;
   const joined: ScopePart[] = [];
   for (const body of bodies) {
     let current = body;

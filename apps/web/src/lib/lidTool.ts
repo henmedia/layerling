@@ -4052,9 +4052,10 @@ const POST_FOOT_CLEARANCE = 0.1;
  * upright. That is the body's bottom where the whole `column` stays within its `hull`. A Gridfinity bin draws in at its
  * foot: there it is just above the foot, as long as the body is solid under the posts at that height, so they stand on
  * its floor and leave the foot as it is. As one mesh cut to the hull they were left out of a STEP file, and filled the
- * foot's hollow profile in its corners (issue #2792).
+ * foot's hollow profile in its corners (issue #2792). Above the foot there must be room for the pocket, `pocketDepth`
+ * deep, with a wall under it: a deeper one would leave the post and pierce the floor beside the foot.
  */
-function magnetPostFoot(up: ManifoldSolid, column: ManifoldSolid, hull: ManifoldSolid, bottom: number, top: number, created: { delete?: () => void }[]): number | null {
+function magnetPostFoot(up: ManifoldSolid, column: ManifoldSolid, hull: ManifoldSolid, bottom: number, top: number, pocketDepth: number, created: { delete?: () => void }[]): number | null {
   const outside = keep(created, column.subtract(hull));
   if (outside.volume() < 0.01) return bottom;
   const outsideAbove = (z: number) => keep(created, outside.trimByPlane([0, 0, 1], z)).volume();
@@ -4067,7 +4068,7 @@ function magnetPostFoot(up: ManifoldSolid, column: ManifoldSolid, hull: Manifold
     else low = middle;
   }
   const foot = high + POST_FOOT_CLEARANCE;
-  if (foot + 1 > top) return null;
+  if (foot + pocketDepth + MAGNET_WALL > top) return null;
   const slice = keep(created, keep(created, column.trimByPlane([0, 0, 1], foot)).trimByPlane([0, 0, -1], -(foot + POST_FOOT_CLEARANCE)));
   return keep(created, slice.subtract(up)).volume() < 0.001 ? foot : null;
 }
@@ -4932,7 +4933,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         const hull = keep(created, up.hull());
         // Straight up from the bottom, the column stays within a body with upright walls; a pot that tapers cuts it. A
         // body that only draws in at its foot (a Gridfinity bin) has its posts stand on the floor above that.
-        const foot = exactInside ? magnetPostFoot(up, column, hull, box.min[2], top, created) : null;
+        const foot = exactInside ? magnetPostFoot(up, column, hull, box.min[2], top, pocketDepth, created) : null;
         if (foot !== null) {
           const toScene = ([x, y]: Point) => ({ x, z: -y });
           postParts = pieces.flatMap(({ centre, square }) => [
