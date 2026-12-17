@@ -4061,6 +4061,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "library.showAllSections": "แสดงทั้งหมด",
   "library.hiddenSections": "หมวดที่ซ่อน: {count}",
   "library.recent": "ใช้ล่าสุด",
+  "library.favorites": "รายการโปรด",
   "library.helpersNote": "สำหรับวัดเท่านั้น ไม่ถูกส่งออก",
   "library.vesselsNote": "กรวย อะแดปเตอร์ หรือกรวยกลวง คือลอฟต์ที่กำหนดความหนาผนัง",
   "library.section.basic": "รูปทรงพื้นฐาน",

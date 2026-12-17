@@ -4217,6 +4217,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "library.showAllSections": "Arată tot",
   "library.hiddenSections": "Secțiuni ascunse: {count}.",
   "library.recent": "Folosite recent",
+  "library.favorites": "Favorite",
   "library.helpersNote": "Doar pentru măsurare, nu se exportă.",
   "library.vesselsNote": "O pâlnie, un adaptor sau un con gol pe dinăuntru este o Tranziție cu grosime de perete.",
   "library.section.basic": "Forme de bază",

@@ -17,7 +17,7 @@ import { FOCUS_MODE_CHANGE_EVENT, FOCUS_MODE_SHORTCUT } from "@/lib/focusMode";
 import { ShapeMenuPanel } from "@/components/workplane/ShapeMenuPanel";
 import { MyShapeTileButton } from "@/components/workplane/MyShapesSection";
 import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
-import { storeRecentShape } from "@/lib/shapeLibrarySections";
+import { LIBRARY_TOOL_IDS, storeRecentShape } from "@/lib/shapeLibrarySections";
 import { AlertTriangle, ClipboardPaste, Copy, Eraser, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, FilePlus2, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Split, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
@@ -208,8 +208,6 @@ export const MODIFY_SECTIONS = [
   ["surface", "surface", "editor.section.surface", 7],
 ] as const satisfies readonly (readonly [string, string, MessageKey, number])[];
 type ModifySection = (typeof MODIFY_SECTIONS)[number][0];
-/** Library entries that open a tool on the selected body instead of adding a shape. */
-const LIBRARY_TOOL_IDS: ReadonlySet<string> = new Set(["threadInsert", "magnetPocket"]);
 /** Up to this many favourites in the ribbon, their group folds last; more fold first (Discussion #2327). */
 export const FAVORITES_FOLD_LAST = 6;
 

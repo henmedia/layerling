@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Favourites in the shape library, and more sections to fold or hide",
+      "da": "Favoritter i formbiblioteket og flere afsnit at folde eller skjule",
+      "de": "Favoriten in der Formenbibliothek und mehr Abschnitte zum Ein- und Ausblenden"
+    },
+    "body": {
+      "en": "Shapes you marked as favourites now also show up in a Favourites section right after Recently used, in the same order as the favourites bar. Recently used and Favourites can be folded too, and Custom shapes, Recently used and Favourites can all be hidden in Choose sections (and folded with Fold all). Folding Custom shapes by hand hides its button row so only the header line remains.",
+      "da": "Former, du har markeret som favoritter, vises nu også i et Favoritter-afsnit lige efter Senest brugt, i samme rækkefølge som favoritlinjen. Senest brugt og Favoritter kan også foldes sammen, og Egne former, Senest brugt og Favoritter kan skjules under Vælg afsnit (og foldes med Fold alle). Når du folder Egne former sammen i hånden, skjules knaprækken, så kun overskriften bliver stående.",
+      "de": "Formen, die du als Favoriten markiert hast, erscheinen jetzt auch in einem eigenen Abschnitt Favoriten direkt hinter Zuletzt verwendet, in derselben Reihenfolge wie in der Favoritenleiste. Zuletzt verwendet und Favoriten lassen sich ebenfalls einklappen, und Eigene Formen, Zuletzt verwendet sowie Favoriten können unter Abschnitte wählen ausgeblendet (und mit Alle einklappen mitgeklappt) werden. Klappst du Eigene Formen von Hand zu, verschwindet auch ihre Knopfleiste, sodass nur die Kopfzeile bleibt."
+    },
+    "guide": {
+      "section": "addShape"
+    }
+  },
+  {
+    "title": {
       "en": "Very fine surface textures no longer hang",
       "da": "Meget fine overfladeteksturer hænger ikke længere",
       "de": "Sehr feine Texturen hängen nicht mehr"

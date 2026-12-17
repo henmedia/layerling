@@ -3,19 +3,26 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Eye, Search, X } from "lucide-react";
 import { markEscapeHandled } from "@/lib/escapeHandled";
+import { useFavoriteTools } from "@/lib/favoriteTools";
 import { t } from "@/lib/i18n";
 import {
+  MY_SHAPES_COLLAPSED_EVENT,
   RECENT_SHAPES_EVENT,
   SHAPE_LIBRARY_SECTION_LABELS,
   readClosedSections,
   readHiddenSections,
+  readMyShapesCollapsed,
   readRecentShapes,
+  resolveFavoriteShapes,
   resolveRecentShapes,
   searchShapeLibrary,
   shapeLibrarySections,
   storeClosedSections,
   storeHiddenSections,
+  storeMyShapesCollapsed,
   type LibraryShape,
+  type ShapeLibraryFoldableSectionId,
+  type ShapeLibraryPanelSectionId,
   type ShapeLibrarySectionId,
 } from "@/lib/shapeLibrarySections";
 import { useLanguage } from "@/lib/useLanguage";
@@ -51,17 +58,29 @@ export function ShapeLibraryList<T extends LibraryShape, C extends { id: string 
 }) {
   useLanguage();
   const [query, setQuery] = useState("");
-  const [closed, setClosed] = useState<ShapeLibrarySectionId[]>(() => (typeof window === "undefined" ? [] : readClosedSections()));
-  const [hidden, setHidden] = useState<ShapeLibrarySectionId[]>(() => (typeof window === "undefined" ? [] : readHiddenSections()));
-  // The chooser for which sections show (Discussion #2743): it takes the place of the list while it is open.
+  const [closed, setClosed] = useState<ShapeLibraryFoldableSectionId[]>(() => (typeof window === "undefined" ? [] : readClosedSections()));
+  const [hidden, setHidden] = useState<ShapeLibraryPanelSectionId[]>(() => (typeof window === "undefined" ? [] : readHiddenSections()));
+  const [customChoice, setCustomChoice] = useState<boolean | null>(() => (typeof window === "undefined" ? null : readMyShapesCollapsed()));
+  // The chooser for which sections show (Discussion #2743, #2809): it takes the place of the list while it is open.
   const [choosing, setChoosing] = useState(false);
   const [recentIds, setRecentIds] = useState<string[]>(() => (typeof window === "undefined" ? [] : readRecentShapes()));
+  const favoriteTools = useFavoriteTools();
 
   // A pinned library stays open while shapes are put in: it shows each one under "Recently used" at once.
   useEffect(() => {
     const update = (event: Event) => setRecentIds((event as CustomEvent<string[]>).detail ?? readRecentShapes());
     window.addEventListener(RECENT_SHAPES_EVENT, update);
     return () => window.removeEventListener(RECENT_SHAPES_EVENT, update);
+  }, []);
+
+  // Stay in sync when Custom shapes is folded or opened directly.
+  useEffect(() => {
+    const onCustomCollapsed = (event: Event) => {
+      const detail = (event as CustomEvent<boolean>).detail;
+      if (typeof detail === "boolean") setCustomChoice(detail);
+    };
+    window.addEventListener(MY_SHAPES_COLLAPSED_EVENT, onCustomCollapsed);
+    return () => window.removeEventListener(MY_SHAPES_COLLAPSED_EVENT, onCustomCollapsed);
   }, []);
 
   // Ready to type into the search when the library opens, as the command search and the shortcuts are (Discussion #1276) -
@@ -79,8 +98,9 @@ export function ShapeLibraryList<T extends LibraryShape, C extends { id: string 
   const customMatchCount = searching && countCustomMatches ? countCustomMatches(query) : 0;
   const customNode = typeof customShapes === "function" ? (searching ? customShapes(query) : customShapes("")) : customShapes;
   const recent = resolveRecentShapes(recentIds, shapes, renderCustomTile ? customShapeEntries : undefined);
+  const favoriteShapes = useMemo(() => resolveFavoriteShapes(favoriteTools.ids, shapes), [favoriteTools.ids, shapes]);
 
-  const toggle = (id: ShapeLibrarySectionId) => {
+  const toggle = (id: ShapeLibraryFoldableSectionId) => {
     setClosed((current) => {
       const next = current.includes(id) ? current.filter((entry) => entry !== id) : [...current, id];
       storeClosedSections(next);
@@ -88,19 +108,45 @@ export function ShapeLibraryList<T extends LibraryShape, C extends { id: string 
     });
   };
 
+  const hasCustom = customShapes != null;
+  const customShown = hasCustom && !hidden.includes("custom");
+  const recentShown = recent.length > 0 && !hidden.includes("recent");
+  const favoritesShown = favoriteShapes.length > 0 && !hidden.includes("favorites");
   const shown = sections.filter((section) => !hidden.includes(section.id));
+  const shownFoldableIds: ShapeLibraryFoldableSectionId[] = [
+    ...(recentShown ? (["recent"] as const) : []),
+    ...(favoritesShown ? (["favorites"] as const) : []),
+    ...shown.map((section) => section.id),
+  ];
+  const customCollapsed = customChoice ?? (customShapeEntries ? customShapeEntries.length === 0 : true);
   // Fold all, or open all once everything shown is folded; the browser keeps it as it keeps a single fold.
-  const allFolded = shown.length > 0 && shown.every((section) => closed.includes(section.id));
+  const anyFoldableShown = shownFoldableIds.length > 0 || customShown;
+  const allFolded = anyFoldableShown
+    && shownFoldableIds.every((id) => closed.includes(id))
+    && (!customShown || customCollapsed);
   const foldAll = () => {
-    const next = allFolded ? closed.filter((id) => !shown.some((section) => section.id === id)) : [...new Set([...closed, ...shown.map((section) => section.id)])];
+    const next = allFolded
+      ? closed.filter((id) => !shownFoldableIds.includes(id))
+      : [...new Set([...closed, ...shownFoldableIds])];
     setClosed(next);
     storeClosedSections(next);
+    if (customShown) {
+      setCustomChoice(!allFolded);
+      storeMyShapesCollapsed(!allFolded);
+    }
   };
-  const setHiddenSections = (next: ShapeLibrarySectionId[]) => {
+  const setHiddenSections = (next: ShapeLibraryPanelSectionId[]) => {
     setHidden(next);
     storeHiddenSections(next);
   };
-  const toggleHidden = (id: ShapeLibrarySectionId) => setHiddenSections(hidden.includes(id) ? hidden.filter((entry) => entry !== id) : [...hidden, id]);
+  const toggleHidden = (id: ShapeLibraryPanelSectionId) => setHiddenSections(hidden.includes(id) ? hidden.filter((entry) => entry !== id) : [...hidden, id]);
+  const chooserEntries: { id: ShapeLibraryPanelSectionId; label: string; count: number }[] = [
+    ...(hasCustom ? [{ id: "custom" as const, label: t("myShapes.title"), count: customShapeEntries?.length ?? 0 }] : []),
+    { id: "recent", label: t("library.recent"), count: recent.length },
+    { id: "favorites", label: t("library.favorites"), count: favoriteShapes.length },
+    ...sections.map((section) => ({ id: section.id, label: sectionLabel(section.id), count: section.shapes.length })),
+  ];
+  const hiddenCount = chooserEntries.filter((entry) => hidden.includes(entry.id)).length;
 
   const onSearchKey = (event: KeyboardEvent<HTMLInputElement>) => {
     // While an input method is composing, Esc takes the composition back and leaves what is typed.
@@ -160,15 +206,15 @@ export function ShapeLibraryList<T extends LibraryShape, C extends { id: string 
       {choosing && !searching ? (
         <div className="shape-library-choose" role="group" aria-label={t("library.chooseSections")} data-testid="shape-library-chooser">
           <p className="shape-library-note">{t("library.chooseSectionsHint")}</p>
-          {sections.map((section) => (
-            <label key={section.id} className="shape-library-choice">
-              <input type="checkbox" checked={!hidden.includes(section.id)} onChange={() => toggleHidden(section.id)} />
-              <span>{sectionLabel(section.id)}</span>
-              <span className="shape-library-count">{section.shapes.length}</span>
+          {chooserEntries.map((entry) => (
+            <label key={entry.id} className="shape-library-choice">
+              <input type="checkbox" checked={!hidden.includes(entry.id)} onChange={() => toggleHidden(entry.id)} />
+              <span>{entry.label}</span>
+              <span className="shape-library-count">{entry.count}</span>
             </label>
           ))}
           <div className="shape-library-tools">
-            <button type="button" className="shape-library-tool" disabled={hidden.length === 0} onClick={() => setHiddenSections([])} data-testid="shape-library-show-all">
+            <button type="button" className="shape-library-tool" disabled={hiddenCount === 0} onClick={() => setHiddenSections([])} data-testid="shape-library-show-all">
               <span>{t("library.showAllSections")}</span>
             </button>
             <button type="button" className="shape-library-tool" onClick={() => setChoosing(false)} data-testid="shape-library-choose-done">
@@ -196,21 +242,43 @@ export function ShapeLibraryList<T extends LibraryShape, C extends { id: string 
         )
       ) : (
         <>
-          {customNode}
-          {recent.length > 0 ? (
-            <section className="shape-library-section shape-library-recent" aria-label={t("library.recent")}>
-              <div className="shape-library-heading">
-                <span>{t("library.recent")}</span>
-              </div>
-              <div className="shape-menu-list">
-                {recent.map((entry) => (
-                  <Fragment key={entry.key}>
-                    {entry.kind === "custom" ? renderCustomTile?.(entry.shape) : renderTile(entry.shape)}
-                  </Fragment>
-                ))}
-              </div>
-            </section>
-          ) : null}
+          {customShown ? customNode : null}
+          {recentShown ? (() => {
+            const open = !closed.includes("recent");
+            const id = "shape-library-section-recent";
+            return (
+              <section className="shape-library-section shape-library-recent" aria-label={t("library.recent")}>
+                <button type="button" className="shape-library-toggle" aria-expanded={open} aria-controls={id} onClick={() => toggle("recent")}>
+                  {open ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
+                  <span>{t("library.recent")}</span>
+                  <span className="shape-library-count">{recent.length}</span>
+                </button>
+                {open ? (
+                  <div id={id} className="shape-menu-list">
+                    {recent.map((entry) => (
+                      <Fragment key={entry.key}>
+                        {entry.kind === "custom" ? renderCustomTile?.(entry.shape) : renderTile(entry.shape)}
+                      </Fragment>
+                    ))}
+                  </div>
+                ) : null}
+              </section>
+            );
+          })() : null}
+          {favoritesShown ? (() => {
+            const open = !closed.includes("favorites");
+            const id = "shape-library-section-favorites";
+            return (
+              <section className="shape-library-section shape-library-favorites" aria-label={t("library.favorites")}>
+                <button type="button" className="shape-library-toggle" aria-expanded={open} aria-controls={id} onClick={() => toggle("favorites")}>
+                  {open ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
+                  <span>{t("library.favorites")}</span>
+                  <span className="shape-library-count">{favoriteShapes.length}</span>
+                </button>
+                {open ? <div id={id}>{grid(favoriteShapes)}</div> : null}
+              </section>
+            );
+          })() : null}
           {shown.map((section) => {
             const open = !closed.includes(section.id);
             const id = `shape-library-section-${section.id}`;
@@ -225,9 +293,9 @@ export function ShapeLibraryList<T extends LibraryShape, C extends { id: string 
               </section>
             );
           })}
-          {hidden.length > 0 ? (
+          {hiddenCount > 0 ? (
             <p className="shape-library-note shape-library-hidden-note" data-testid="shape-library-hidden-note">
-              {t("library.hiddenSections", { count: hidden.length })}{" "}
+              {t("library.hiddenSections", { count: hiddenCount })}{" "}
               <button type="button" className="shape-library-link" onClick={() => setChoosing(true)}>{t("library.chooseSections")}</button>
             </p>
           ) : null}

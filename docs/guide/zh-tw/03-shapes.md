@@ -7,7 +7,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 ## 新增形狀
 
-形狀庫是一份分成若干部分的清單，從 {{ui:library.section.basic}} 到 {{ui:library.section.architecture}}，每部分旁邊標有其中形狀的數量。點擊某部分的名稱會把它摺疊起來，瀏覽器會記住你摺疊了哪些；第一次時全部展開。最上方的 {{ui:library.recent}} 保存你最近放入的四個形狀。搜尋框可以依名稱與其他相關詞尋找形狀，英文與德文也可以：輸入 "USB" 會找到 {{ui:shape.port}}。輸入時只顯示有符合結果的部分；清空搜尋框後，你摺疊的部分會恢復原樣。頂部的 {{ui:myShapes.title}} 在你保存形狀之前只占一行。搜尋框下方的 {{ui:library.foldAll}} 會一次摺疊所有部分，並變成 {{ui:library.openAll}}；{{ui:library.chooseSections}} 讓你勾選形狀庫要顯示哪些部分，給那些你從不使用的部分。被隱藏的部分仍然參與搜尋，所以其中的形狀依然很容易找到；底部的一行會說明有多少部分被隱藏，並可以叫出這個選擇。
+形狀庫是一份分成若干部分的清單，從 {{ui:library.section.basic}} 到 {{ui:library.section.architecture}}，每部分旁邊標有其中形狀的數量。點擊某部分的名稱會把它摺疊起來，瀏覽器會記住你摺疊了哪些；第一次時全部展開。最上方的 {{ui:library.recent}} 保存你最近放入的四個形狀。搜尋框可以依名稱與其他相關詞尋找形狀，英文與德文也可以：輸入 "USB" 會找到 {{ui:shape.port}}。輸入時只顯示有符合結果的部分；清空搜尋框後，你摺疊的部分會恢復原樣。頂部的 {{ui:myShapes.title}} 在你保存形狀之前只占一行。搜尋框下方的 {{ui:library.foldAll}} 會一次摺疊所有部分，並變成 {{ui:library.openAll}}；{{ui:library.chooseSections}} 讓你勾選形狀庫要顯示哪些部分，給那些你從不使用的部分。被隱藏的部分仍然參與搜尋，所以其中的形狀依然很容易找到；底部的一行會說明有多少部分被隱藏，並可以叫出這個選擇。 標記為收藏的形狀也會緊接在 {{ui:library.recent}} 之後顯示在 {{ui:library.favorites}} 中；{{ui:myShapes.title}}、{{ui:library.recent}} 與 {{ui:library.favorites}} 同樣可以摺疊並在 {{ui:library.chooseSections}} 中隱藏，手動摺疊 {{ui:myShapes.title}} 時其按鈕列也會一併隱藏。
 
 點擊功能區的 {{ui:editor.addShape}}。形狀庫隨即開啟。
 

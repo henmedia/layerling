@@ -4158,6 +4158,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "library.showAllSections": "Mostrar todo",
   "library.hiddenSections": "Secciones ocultas: {count}.",
   "library.recent": "Usadas recientemente",
+  "library.favorites": "Favoritos",
   "library.helpersNote": "Solo para medir, no se exporta.",
   "library.vesselsNote": "Un embudo, un adaptador o un cono hueco es un Recubrimiento con pared.",
   "library.section.basic": "Formas básicas",

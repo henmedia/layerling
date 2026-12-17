@@ -4061,6 +4061,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "library.showAllSections": "Tunjuk semua",
   "library.hiddenSections": "Bahagian tersembunyi: {count}.",
   "library.recent": "Baru digunakan",
+  "library.favorites": "Kegemaran",
   "library.helpersNote": "Untuk pengukuran sahaja, tidak dieksport.",
   "library.vesselsNote": "Corong, penyesuai atau kon berongga ialah Loft dengan ketebalan dinding.",
   "library.section.basic": "Bentuk asas",

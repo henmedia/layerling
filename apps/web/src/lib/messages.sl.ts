@@ -3368,6 +3368,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "library.showAllSections": "Pokaži vse",
   "library.hiddenSections": "Skriti razdelki: {count}.",
   "library.recent": "Nedavno uporabljeno",
+  "library.favorites": "Priljubljeni",
   "library.helpersNote": "Samo za merjenje, se ne izvozi.",
   "library.vesselsNote": "Lijak, adapter ali votel stožec je Prehod z debelino stene.",
   "library.section.basic": "Osnovne oblike",

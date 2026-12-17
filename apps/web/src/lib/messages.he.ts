@@ -4210,6 +4210,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "library.showAllSections": "הצג הכול",
   "library.hiddenSections": "מקטעים מוסתרים: {count}.",
   "library.recent": "בשימוש לאחרונה",
+  "library.favorites": "מועדפים",
   "library.helpersNote": "למדידה בלבד, לא מיוצא.",
   "library.vesselsNote": "משפך, מתאם או חרוט חלול הם מעבר צורות עם עובי דופן.",
   "library.section.basic": "צורות בסיס",

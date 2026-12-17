@@ -4143,6 +4143,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "library.showAllSections": "Mostra tutto",
   "library.hiddenSections": "Sezioni nascoste: {count}.",
   "library.recent": "Usate di recente",
+  "library.favorites": "Preferiti",
   "library.helpersNote": "Solo per misurare, non viene esportato.",
   "library.vesselsNote": "Un imbuto, un adattatore o un cono cavo è un Raccordo tra sezioni con uno spessore della parete.",
   "library.section.basic": "Forme di base",

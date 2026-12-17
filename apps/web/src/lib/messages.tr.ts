@@ -4061,6 +4061,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "library.showAllSections": "Tümünü göster",
   "library.hiddenSections": "Gizli bölümler: {count}.",
   "library.recent": "Son kullanılanlar",
+  "library.favorites": "Favoriler",
   "library.helpersNote": "Yalnızca ölçüm içindir, dışa aktarılmaz.",
   "library.vesselsNote": "Bir huni, adaptör veya içi boş koni, duvar kalınlığı verilmiş bir Geçiş (loft) şeklidir.",
   "library.section.basic": "Temel şekiller",

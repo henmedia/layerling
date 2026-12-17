@@ -4562,6 +4562,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "library.showAllSections": "إظهار الكل",
   "library.hiddenSections": "الأقسام المخفية: {count}.",
   "library.recent": "المستخدمة مؤخرًا",
+  "library.favorites": "المفضلة",
   "library.helpersNote": "للقياس فقط، ولا يُصدَّر.",
   "library.vesselsNote": "القمع أو المحوّل أو المخروط المجوّف هو انتقال (Loft) له سمك جدار.",
   "library.section.basic": "الأشكال الأساسية",

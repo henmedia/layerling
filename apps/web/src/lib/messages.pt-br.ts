@@ -4067,6 +4067,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "library.showAllSections": "Mostrar tudo",
   "library.hiddenSections": "Seções ocultas: {count}.",
   "library.recent": "Usadas recentemente",
+  "library.favorites": "Favoritos",
   "library.helpersNote": "Só para medir; ficam fora da exportação.",
   "library.vesselsNote": "Um funil, um adaptador ou um cone oco é uma Transição com espessura de parede.",
   "library.section.basic": "Formas básicas",

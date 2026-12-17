@@ -9,8 +9,8 @@ import { canHoldSubfolder, folderChildren, folderDescendantIds, folderLabel, fol
 import { cleanMyShapeName, MY_SHAPE_NAME_MAX } from "@/lib/myShapes";
 import { orderCustomShapes, searchCustomShapes, type CustomShapeOrder } from "@/lib/customShapeSearch";
 import { STORE_FOLDER_NAME_LIMIT, storeFolderNameProblem } from "@/lib/storeFolderName";
+import { MY_SHAPES_COLLAPSED_EVENT, readMyShapesCollapsed, storeMyShapesCollapsed } from "@/lib/shapeLibrarySections";
 
-const COLLAPSED_STORAGE_KEY = "layerling.myShapesCollapsed";
 const OPEN_FOLDERS_STORAGE_KEY = "layerling.myShapesOpenFolders";
 const ORDER_STORAGE_KEY = "layerling.myShapesOrder";
 
@@ -120,8 +120,8 @@ export function MyShapesSection(props: MyShapesSectionProps) {
 
   useEffect(() => {
     try {
-      const stored = window.localStorage.getItem(COLLAPSED_STORAGE_KEY);
-      if (stored === "true" || stored === "false") setCollapsed(stored === "true");
+      const stored = readMyShapesCollapsed();
+      if (stored !== null) setCollapsed(stored);
       const open = JSON.parse(window.localStorage.getItem(OPEN_FOLDERS_STORAGE_KEY) ?? "[]") as unknown;
       if (Array.isArray(open)) setOpenFolders(open.filter((id): id is string => typeof id === "string"));
       if (window.localStorage.getItem(ORDER_STORAGE_KEY) === "name") setOrder("name");
@@ -132,17 +132,22 @@ export function MyShapesSection(props: MyShapesSectionProps) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    const onCollapsed = (event: Event) => {
+      const detail = (event as CustomEvent<boolean>).detail;
+      if (typeof detail === "boolean") setCollapsed(detail);
+    };
+    window.addEventListener(MY_SHAPES_COLLAPSED_EVENT, onCollapsed);
+    return () => window.removeEventListener(MY_SHAPES_COLLAPSED_EVENT, onCollapsed);
+  }, []);
+
+  useEffect(() => {
     if (saveName !== null) saveInputRef.current?.select();
   }, [saveName !== null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleCollapsed = () => {
     const next = !collapsed;
     setCollapsed(next);
-    try {
-      window.localStorage.setItem(COLLAPSED_STORAGE_KEY, String(next));
-    } catch {
-      // Blocked storage: the choice holds until the menu closes.
-    }
+    storeMyShapesCollapsed(next);
   };
 
   const setFolderOpen = (id: string, open: boolean) => {
@@ -594,6 +599,8 @@ export function MyShapesSection(props: MyShapesSectionProps) {
           <span>{t("myShapes.title")}</span>
           {shapes.length > 0 ? <span className="my-shapes-count">{shapes.length}</span> : null}
         </button>
+        {/* Hide the button row when folded by hand (Discussion #2809); keep it when empty and never toggled (#1170). */}
+        {choice !== true ? (
         <div className="my-shapes-actions">
           <GuideHelpLink section="myShapes" iconSize={16} />
           <button
@@ -626,6 +633,7 @@ export function MyShapesSection(props: MyShapesSectionProps) {
             <Upload aria-hidden="true" />
           </button>
         </div>
+        ) : null}
       </div>
       {!collapsed ? (
         <div className="my-shapes-body">

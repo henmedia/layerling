@@ -4067,6 +4067,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "library.showAllSections": "Összes megjelenítése",
   "library.hiddenSections": "Rejtett szakaszok: {count}.",
   "library.recent": "Legutóbb használt",
+  "library.favorites": "Kedvencek",
   "library.helpersNote": "Csak méréshez, nem exportálódik.",
   "library.vesselsNote": "Egy tölcsér, egy adapter vagy egy üreges kúp egy falvastagsággal ellátott Átmenet.",
   "library.section.basic": "Alapformák",

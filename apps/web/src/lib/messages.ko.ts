@@ -4061,6 +4061,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "library.showAllSections": "모두 표시",
   "library.hiddenSections": "숨긴 섹션: {count}개.",
   "library.recent": "최근 사용",
+  "library.favorites": "즐겨찾기",
   "library.helpersNote": "측정 전용이며 내보내기에 포함되지 않습니다.",
   "library.vesselsNote": "깔때기, 어댑터, 속이 빈 원뿔은 벽 두께를 준 로프트입니다.",
   "library.section.basic": "기본 도형",

@@ -4071,6 +4071,7 @@ export const MESSAGES_EN = {
   "library.noMatch": "No shapes found.",
   "library.countOf": "{shown} of {total}",
   "library.recent": "Recently used",
+  "library.favorites": "Favourites",
   "library.foldAll": "Fold all",
   "library.openAll": "Open all",
   "library.chooseSections": "Choose sections",

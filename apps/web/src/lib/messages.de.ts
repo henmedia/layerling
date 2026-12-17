@@ -4070,6 +4070,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "library.noMatch": "Keine Form gefunden.",
   "library.countOf": "{shown} von {total}",
   "library.recent": "Zuletzt verwendet",
+  "library.favorites": "Favoriten",
   "library.foldAll": "Alle einklappen",
   "library.openAll": "Alle aufklappen",
   "library.chooseSections": "Abschnitte wählen",

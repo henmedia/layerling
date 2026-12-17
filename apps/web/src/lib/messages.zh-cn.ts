@@ -4029,6 +4029,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "library.showAllSections": "全部显示",
   "library.hiddenSections": "已隐藏的分区：{count}。",
   "library.recent": "最近使用",
+  "library.favorites": "收藏",
   "library.helpersNote": "仅用于测量，不会导出。",
   "library.vesselsNote": "漏斗、转接件或空心圆锥就是带壁厚的放样。",
   "library.section.basic": "基础形状",

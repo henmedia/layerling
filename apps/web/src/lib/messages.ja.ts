@@ -4069,6 +4069,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "library.showAllSections": "すべて表示",
   "library.hiddenSections": "非表示のセクション: {count}。",
   "library.recent": "最近使ったもの",
+  "library.favorites": "お気に入り",
   "library.helpersNote": "測るためだけのものです。エクスポートされません。",
   "library.vesselsNote": "じょうご、アダプター、中空の円すいは、壁厚を付けたロフトです。",
   "library.section.basic": "基本シェイプ",

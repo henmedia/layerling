@@ -4315,6 +4315,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "library.showAllSections": "Zobrazit vše",
   "library.hiddenSections": "Skryté sekce: {count}.",
   "library.recent": "Naposledy použité",
+  "library.favorites": "Oblíbené",
   "library.helpersNote": "Jen pro měření, neexportuje se.",
   "library.vesselsNote": "Trychtýř, adaptér nebo dutý kužel je Propojení profilů s tloušťkou stěny.",
   "library.section.basic": "Základní tvary",

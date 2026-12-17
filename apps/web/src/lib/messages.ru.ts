@@ -4470,6 +4470,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "library.showAllSections": "Показать все",
   "library.hiddenSections": "Скрытых разделов: {count}.",
   "library.recent": "Недавние",
+  "library.favorites": "Избранное",
   "library.helpersNote": "Только для измерений, не экспортируется.",
   "library.vesselsNote": "Воронка, переходник или полый конус — это Переход с толщиной стенок.",
   "library.section.basic": "Основные фигуры",

@@ -4078,6 +4078,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "library.showAllSections": "Alles tonen",
   "library.hiddenSections": "Verborgen secties: {count}.",
   "library.recent": "Laatst gebruikt",
+  "library.favorites": "Favorieten",
   "library.helpersNote": "Alleen om te meten, wordt niet geëxporteerd.",
   "library.vesselsNote": "Een trechter, een adapter of een holle kegel is een Loft met wanddikte.",
   "library.section.basic": "Basisvormen",

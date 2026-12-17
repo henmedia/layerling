@@ -23,6 +23,16 @@ export type ShapeLibrarySectionId =
   | "architecture"
   | "other";
 
+/** Extra top-of-library sections that can be hidden or folded alongside the library sections (Discussion #2809). */
+export type ShapeLibraryExtraSectionId = "custom" | "recent" | "favorites";
+/** Any section that can be hidden in the section chooser (Discussion #2743, #2809). */
+export type ShapeLibraryPanelSectionId = ShapeLibraryExtraSectionId | ShapeLibrarySectionId;
+/** Sections whose folded state is kept in CLOSED_SECTIONS_STORAGE_KEY (Custom shapes keeps its own key). */
+export type ShapeLibraryFoldableSectionId = "recent" | "favorites" | ShapeLibrarySectionId;
+
+/** Library entries that open a tool on the selected body instead of adding a shape, so they cannot be favourites. */
+export const LIBRARY_TOOL_IDS: ReadonlySet<string> = new Set(["threadInsert", "magnetPocket"]);
+
 /**
  * The sections and their shapes, in the order they are listed. A shape belongs to one section only; words that would
  * put it into another one too (a tube is also a washer) are search words, not a second place. A shape of the library
@@ -200,19 +210,81 @@ export function storeRecentShape(id: string) {
   window.dispatchEvent(new CustomEvent<string[]>(RECENT_SHAPES_EVENT, { detail: next }));
 }
 
+export const FAVORITE_SHAPE_PREFIX = "shape-";
+
+/**
+ * Resolves the library shapes among `favoriteIds` (`shape-<id>`), keeping the favorites bar's order,
+ * mapping merged library ids, deduplicating and silently dropping non-shape tools and unknown ids (Discussion #2809).
+ */
+export function resolveFavoriteShapes<T extends LibraryShape>(
+  favoriteIds: readonly string[],
+  libraryShapes: readonly T[],
+): T[] {
+  const byId = new Map(libraryShapes.map((shape) => [shape.id, shape]));
+  const seen = new Set<string>();
+  const result: T[] = [];
+  for (const entry of favoriteIds) {
+    if (!entry.startsWith(FAVORITE_SHAPE_PREFIX)) continue;
+    const bare = mergedLibraryId(entry.slice(FAVORITE_SHAPE_PREFIX.length));
+    if (LIBRARY_TOOL_IDS.has(bare) || seen.has(bare)) continue;
+    const shape = byId.get(bare);
+    if (!shape) continue;
+    seen.add(bare);
+    result.push(shape);
+  }
+  return result;
+}
+
+const EXTRA_PANEL_SECTION_IDS: ReadonlySet<string> = new Set<ShapeLibraryExtraSectionId>(["custom", "recent", "favorites"]);
+const EXTRA_FOLDABLE_SECTION_IDS: ReadonlySet<string> = new Set<"recent" | "favorites">(["recent", "favorites"]);
+
+function isPanelSectionId(id: unknown): id is ShapeLibraryPanelSectionId {
+  return typeof id === "string" && (id in SHAPE_LIBRARY_SECTION_LABELS || EXTRA_PANEL_SECTION_IDS.has(id));
+}
+
+function isFoldableSectionId(id: unknown): id is ShapeLibraryFoldableSectionId {
+  return typeof id === "string" && (id in SHAPE_LIBRARY_SECTION_LABELS || EXTRA_FOLDABLE_SECTION_IDS.has(id));
+}
+
+export const MY_SHAPES_COLLAPSED_STORAGE_KEY = "layerling.myShapesCollapsed";
+/** Sent on the window when Custom shapes is folded or opened, so ShapeLibraryList and MyShapesSection stay in sync (Discussion #2809). */
+export const MY_SHAPES_COLLAPSED_EVENT = "layerling:my-shapes-collapsed";
+
+/** Whether the user folded Custom shapes by hand: true/false once toggled, null if never toggled. */
+export function readMyShapesCollapsed(): boolean | null {
+  try {
+    const stored = window.localStorage.getItem(MY_SHAPES_COLLAPSED_STORAGE_KEY);
+    return stored === "true" ? true : stored === "false" ? false : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Keeps whether Custom shapes was folded by hand and notifies an open library. */
+export function storeMyShapesCollapsed(collapsed: boolean) {
+  try {
+    window.localStorage.setItem(MY_SHAPES_COLLAPSED_STORAGE_KEY, String(collapsed));
+  } catch {
+    // Blocked storage: the choice holds until the menu closes.
+  }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent<boolean>(MY_SHAPES_COLLAPSED_EVENT, { detail: collapsed }));
+  }
+}
+
 export const CLOSED_SECTIONS_STORAGE_KEY = "layerling.editor.shapeSectionsClosed";
 
 /** The sections folded by hand; all are open the first time. */
-export function readClosedSections(): ShapeLibrarySectionId[] {
+export function readClosedSections(): ShapeLibraryFoldableSectionId[] {
   try {
     const stored = JSON.parse(window.localStorage.getItem(CLOSED_SECTIONS_STORAGE_KEY) ?? "[]") as unknown;
-    return Array.isArray(stored) ? stored.filter((id): id is ShapeLibrarySectionId => typeof id === "string" && id in SHAPE_LIBRARY_SECTION_LABELS) : [];
+    return Array.isArray(stored) ? stored.filter(isFoldableSectionId) : [];
   } catch {
     return [];
   }
 }
 
-export function storeClosedSections(closed: readonly ShapeLibrarySectionId[]) {
+export function storeClosedSections(closed: readonly ShapeLibraryFoldableSectionId[]) {
   try {
     window.localStorage.setItem(CLOSED_SECTIONS_STORAGE_KEY, JSON.stringify(closed));
   } catch {
@@ -222,17 +294,17 @@ export function storeClosedSections(closed: readonly ShapeLibrarySectionId[]) {
 
 export const HIDDEN_SECTIONS_STORAGE_KEY = "layerling.editor.shapeSectionsHidden";
 
-/** The sections hidden by hand (Discussion #2743); all show the first time. The search still finds their shapes. */
-export function readHiddenSections(): ShapeLibrarySectionId[] {
+/** The sections hidden by hand (Discussion #2743, #2809); all show the first time. The search still finds their shapes. */
+export function readHiddenSections(): ShapeLibraryPanelSectionId[] {
   try {
     const stored = JSON.parse(window.localStorage.getItem(HIDDEN_SECTIONS_STORAGE_KEY) ?? "[]") as unknown;
-    return Array.isArray(stored) ? stored.filter((id): id is ShapeLibrarySectionId => typeof id === "string" && id in SHAPE_LIBRARY_SECTION_LABELS) : [];
+    return Array.isArray(stored) ? stored.filter(isPanelSectionId) : [];
   } catch {
     return [];
   }
 }
 
-export function storeHiddenSections(hidden: readonly ShapeLibrarySectionId[]) {
+export function storeHiddenSections(hidden: readonly ShapeLibraryPanelSectionId[]) {
   try {
     window.localStorage.setItem(HIDDEN_SECTIONS_STORAGE_KEY, JSON.stringify(hidden));
   } catch {
