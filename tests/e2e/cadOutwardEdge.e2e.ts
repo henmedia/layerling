@@ -105,6 +105,16 @@ describe("an outward fillet or chamfer runs an edge out into a foot with the rea
     expect(() => outwardEdgeSolid(kernel, body, lower, 2, true)).toThrow(OUTWARD_EDGE_FAILED_MESSAGE);
   });
 
+  it("follows the chain past the body's own edges to the wall under a step", () => {
+    // As above, with the free half's edge split in two: only the outer piece is picked.
+    const step = kernel.translate(kernel.makeBox(20, 10, 30), 0, 20, 0);
+    const stepped = kernel.unifySameDomain(kernel.fuse(kernel.makeBox(40, 20, 30), step));
+    const body = kernel.getSubShapes(kernel.fuse(stepped, kernel.translate(kernel.makeBox(20, 20, 30), 40, 0, 0)), "solid")[0];
+    const outer = edgeAlongX(body, 20, 30).filter((edge) => kernel.getBoundingBox(edge, false).xmin > 39);
+    expect(outer).toHaveLength(1);
+    expect(() => outwardEdgeSolid(kernel, body, outer, 2, true)).toThrow(OUTWARD_EDGE_FAILED_MESSAGE);
+  });
+
   it("flares the foot of a cylinder round its whole rim", () => {
     const cylinder = kernel.makeCylinder(10, 20);
     const rim = kernel.getSubShapes(cylinder, "edge").filter((edge) => {

@@ -54,23 +54,37 @@ function edgeEnds(cad: OcctKernel, edge: ShapeHandle) {
   return [first, last].map((param) => ({ point: cad.curvePointAtParam(edge, param), direction: unit(cad.curveTangent(edge, param)) }));
 }
 
+/** The kernel carries a fillet or chamfer on across a bend up to 0.1 rad between two edges; a little over that. */
+const CHAIN_BEND = Math.cos(0.11);
+
 /**
  * Whether the kernel would carry the fillet on from a picked edge along an edge the body never had: where a wall goes on
- * flush above the face (a step or a boss on one side), the slab makes a corner along that whole wall, tangent to the
- * picked edge, and the run-out would follow it under the step. `original` are the body's own edges.
+ * flush above the face (a step or a boss on one side), the slab makes a corner along that whole wall, in one tangent
+ * chain with the picked edge, and the run-out would follow it under the step. The chain is walked from the picked edges
+ * along the edges on the plane, through the body's own ones too. `original` are those.
  */
 function runsOnAlongWall(cad: OcctKernel, plane: Plane, targets: ShapeHandle[], others: ShapeHandle[], original: ShapeHandle[], tolerance: number) {
+  const onPlane = others
+    .filter((edge) => Math.abs(dot(add(edgeMiddle(cad, edge), plane.point, -1), plane.normal)) <= tolerance * 10)
+    .map((edge) => ({ edge, ends: edgeEnds(cad, edge) }));
   const ends = targets.flatMap((target) => edgeEnds(cad, target));
-  return others.some((edge) => {
-    const middle = edgeMiddle(cad, edge);
-    if (Math.abs(dot(add(middle, plane.point, -1), plane.normal)) > tolerance * 10) return false;
-    const carriesOn = edgeEnds(cad, edge).some((end) => ends.some((from) =>
-      Math.hypot(end.point.x - from.point.x, end.point.y - from.point.y, end.point.z - from.point.z) < tolerance * 10
-      && Math.abs(dot(end.direction, from.direction)) > 1 - 1e-6));
-    if (!carriesOn) return false;
-    const vertex = cad.makeVertex(middle.x, middle.y, middle.z);
-    return !original.some((candidate) => cad.distanceBetween(candidate, vertex) < tolerance * 10);
-  });
+  const reached = new Set<ShapeHandle>();
+  for (let index = 0; index < ends.length; index += 1) {
+    const from = ends[index];
+    for (const next of onPlane) {
+      if (reached.has(next.edge)) continue;
+      const carriesOn = next.ends.some((end) =>
+        Math.hypot(end.point.x - from.point.x, end.point.y - from.point.y, end.point.z - from.point.z) < tolerance * 10
+        && Math.abs(dot(end.direction, from.direction)) > CHAIN_BEND);
+      if (!carriesOn) continue;
+      const middle = edgeMiddle(cad, next.edge);
+      const vertex = cad.makeVertex(middle.x, middle.y, middle.z);
+      if (!original.some((candidate) => cad.distanceBetween(candidate, vertex) < tolerance * 10)) return true;
+      reached.add(next.edge);
+      ends.push(...next.ends);
+    }
+  }
+  return false;
 }
 
 /**
