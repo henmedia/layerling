@@ -33,6 +33,8 @@ import {
   MIN_LIP_WIDTH,
   MIN_TEETH_DEPTH,
   SPLIT_CONNECTOR_KINDS,
+  connectorKindTakesSpots,
+  connectorSpotsWithout,
   filamentDowelLength,
   filamentDowels,
   splitMagnetPocket,
@@ -113,7 +115,7 @@ export function splitConnectorSummary(
   preview: SplitConnectorPreviewState,
   kind: SplitConnectorKind = "dowels",
   filamentTip = false,
-  asSet?: { dovetailWidth: number; dovetailDepth: number },
+  asSet?: { dovetailWidth: number; dovetailDepth: number; spots?: readonly unknown[] },
 ): string[] {
   if (preview.state === "working") return [t("split.connectorsFinding")];
   if (preview.state !== "done") return [];
@@ -152,6 +154,9 @@ export function splitConnectorSummary(
       ? tPlural(tally.tooThin, "split.teethTooThinOne", "split.teethTooThinMany")
       : t(kind === "lip" ? "split.lipTooThin" : "split.connectorsTooThin", { count: tally.tooThin }));
   }
+  // Spots set by hand that got nothing (Discussion #2695): they are not moved, so the panel says so.
+  const spotsWithout = connectorSpotsWithout(tally, asSet?.spots?.length ?? 0);
+  if (spotsWithout > 0) lines.push(t("split.spotsOff", { count: spotsWithout }));
   if (holes > 0) lines.push(t("split.connectorsHoles"));
   return lines;
 }
@@ -296,6 +301,9 @@ export function SplitPanel({
   seeThrough = false,
   onSeeThroughChange = () => undefined,
   onConnectorsChange,
+  spotPicking = false,
+  onSpotPickToggle = () => undefined,
+  onSpotsClear = () => undefined,
   onApply,
   onCancel,
 }: {
@@ -315,6 +323,10 @@ export function SplitPanel({
   /** Dowels, plugs or a dovetail that line the halves up again, or none (Discussion #832). */
   connectors: SplitConnectorOptions;
   connectorPreview: SplitConnectorPreviewState;
+  /** A click on the plane sets a connector spot there or takes one away (Discussion #2695). */
+  spotPicking?: boolean;
+  onSpotPickToggle?: () => void;
+  onSpotsClear?: () => void;
   mode?: SplitMode;
   /** How much longer the bodies get at the plane in Stretch, in mm; minus makes them shorter. */
   stretch?: number;
@@ -756,6 +768,29 @@ export function SplitPanel({
             onChange={(value) => onConnectorsChange({ count: value })}
           />
         )}
+        {/* Where the connectors go, set by hand (Discussion #2695): only when Split puts its own planes. */}
+        {!connectorKindTakesSpots(connectors.kind) || fit || byColor ? null : (<>
+          <div className="split-spot-control">
+            <button
+              type="button"
+              className={`split-position-pick ${spotPicking ? "active" : ""}`}
+              aria-pressed={spotPicking}
+              title={t("split.spotsHint")}
+              disabled={busy}
+              onClick={onSpotPickToggle}
+            >
+              <MousePointerClick size={17} aria-hidden="true" />
+              <span>{t("split.spotsPlace")}</span>
+            </button>
+            {connectors.spots.length ? (
+              <button type="button" className="split-position-pick split-spot-clear" disabled={busy} onClick={onSpotsClear}>
+                <X size={15} aria-hidden="true" />
+                <span>{t("split.spotsClear")}</span>
+              </button>
+            ) : null}
+          </div>
+          <span className="shell-openings-summary">{connectors.spots.length ? t("split.spotsCount", { count: connectors.spots.length }) : t("split.spotsHint")}</span>
+        </>)}
         {connectors.kind === "lip" ? (<>
           <EdgeModifierSlider
             label={t("split.lipDepth")}
@@ -999,7 +1034,7 @@ export function SplitPanel({
         />
         {fromPrinterPlay("split.connectorClearance", connectors.clearance, printerPlay) ? <span className="shell-openings-summary">{t("printerPlay.fromFitTest")}</span> : null}
         <div className="split-connector-summary" role="status">
-          {splitConnectorSummary(connectorPreview, connectors.kind, connectors.kind === "dowels" && !connectors.dowelFilament, connectors).map((line) => <span key={line}>{line}</span>)}
+          {splitConnectorSummary(connectorPreview, connectors.kind, connectors.kind === "dowels" && !connectors.dowelFilament, fit || byColor || !connectorKindTakesSpots(connectors.kind) ? { ...connectors, spots: [] } : connectors).map((line) => <span key={line}>{line}</span>)}
         </div>
       </>)}
       </>)}

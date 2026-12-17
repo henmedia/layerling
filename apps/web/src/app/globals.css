@@ -4637,6 +4637,17 @@ html[data-theme="dark"] .cable-channel-status.warning {
   opacity: 0.5;
 }
 
+/* Place by hand and Clear spots for the connectors (Discussion #2695): side by side, the first taking the room. */
+.split-spot-control {
+  display: flex;
+  gap: 6px;
+}
+
+.split-spot-control .split-spot-clear {
+  width: auto;
+  flex: none;
+}
+
 /* Stretch's Flip direction (Discussion #2428) and Split's Swap sides (Discussion #2560) stand in the panel itself, not in the position's grid: they keep the panel's gap. */
 .split-stretch-flip,
 .split-swap-sides {

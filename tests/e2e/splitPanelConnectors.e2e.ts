@@ -30,7 +30,7 @@ afterEach(() => {
   setPrinterPlay(null);
 });
 
-function mount(connectors: Partial<SplitConnectorOptions>, connectorPreview: SplitConnectorPreviewState = { state: "idle" }) {
+function mount(connectors: Partial<SplitConnectorOptions>, connectorPreview: SplitConnectorPreviewState = { state: "idle" }, extra: Record<string, unknown> = {}) {
   const changes: Array<Partial<SplitConnectorOptions>> = [];
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -57,6 +57,7 @@ function mount(connectors: Partial<SplitConnectorOptions>, connectorPreview: Spl
       onConnectorsChange: (patch) => changes.push(patch),
       onApply: () => {},
       onCancel: () => {},
+      ...extra,
     }));
   });
   return { panel: container, changes };
@@ -321,5 +322,60 @@ describe("the Split panel's connectors", () => {
 
     render("stretch", "none");
     expect(button()).toBeNull();
+  });
+});
+
+describe("the Split panel's connectors placed by hand (Discussion #2695)", () => {
+  const spotButtons = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLButtonElement>(".split-spot-control button")];
+
+  it("offers Place by hand with dowels, plugs, a dovetail and magnets, not with a lip or none", () => {
+    for (const kind of ["dowels", "plugs", "dovetail", "magnets"] as const) {
+      const { panel } = mount({ kind });
+      expect(spotButtons(panel).map((button) => button.textContent)).toEqual(["Place by hand"]);
+      act(() => root?.unmount());
+      container?.remove();
+    }
+    for (const kind of ["lip", "none"] as const) {
+      const { panel } = mount({ kind });
+      expect(spotButtons(panel)).toEqual([]);
+      act(() => root?.unmount());
+      container?.remove();
+    }
+    root = null;
+  });
+
+  it("turns clicking on the plane on and off, and shows Clear and the count once spots are set", () => {
+    let toggled = 0;
+    let cleared = 0;
+    const { panel } = mount({ kind: "dowels", spots: [[1, 2, 3], [4, 5, 6]] }, { state: "idle" }, {
+      spotPicking: true,
+      onSpotPickToggle: () => { toggled += 1; },
+      onSpotsClear: () => { cleared += 1; },
+    });
+    const [place, clear] = spotButtons(panel);
+    expect(place.getAttribute("aria-pressed")).toBe("true");
+    expect(clear.textContent).toBe("Clear");
+    expect(text(panel)).toContain("Set by hand: 2.");
+    act(() => place.click());
+    act(() => clear.click());
+    expect([toggled, cleared]).toEqual([1, 1]);
+  });
+
+  it("says how many spots got no connector, and nothing of spots when none are set", () => {
+    const spots: Array<[number, number, number]> = [[0, 0, 0], [10, 0, 0], [20, 0, 0]];
+    const { panel } = mount({ kind: "dowels", spots }, {
+      state: "done", tally: { placed: 1, faces: 1, tooSmall: 0, tooThin: 0, spotsOnFace: 2, spotsWithoutRoom: 1 }, holes: 0, points: [],
+    });
+    expect(summary(panel)).toContain("Spots without a connector: 2 – off the cut face, too close to its edge or to another spot.");
+    act(() => root?.unmount());
+    container?.remove();
+    const { panel: plain } = mount({ kind: "dowels" }, done({ placed: 2 }));
+    expect(summary(plain).some((line) => line?.startsWith("Spots"))).toBe(false);
+  });
+
+  it("leaves Place by hand out where the plate puts the planes", () => {
+    const { panel } = mount({ kind: "dowels", spots: [[0, 0, 0]] }, done({ placed: 2 }), { mode: "fit" });
+    expect(spotButtons(panel)).toEqual([]);
+    expect(summary(panel).some((line) => line?.startsWith("Spots"))).toBe(false);
   });
 });

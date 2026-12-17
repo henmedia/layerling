@@ -10,6 +10,7 @@ import { facetOfCurvedSurface } from "@/lib/protractor";
 import { planarFaceCentroid, planarFaceTriangles, snapsToWalls, type PivotPoint } from "@/lib/rotationPivot";
 import { roundFaceTriangles, type RoundFaceAxis } from "@/lib/roundFaceAxis";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
+import type { ModelSplitPlane } from "@/lib/modelSplit";
 import { wallsInBand, wallTargetsFromHits, type MoveWallSnap, type SideWalls, type SnapBox, type WallHit } from "@/lib/objectSnap";
 
 /**
@@ -493,6 +494,30 @@ export function splitAxisParameter(state: ThreeState, clientX: number, clientY: 
   const denominator = 1 - alignment * alignment;
   if (denominator < 1e-4) return null;
   return (alignment * between.dot(ray.direction) - between.dot(axisNormal)) / denominator;
+}
+
+/**
+ * The point under the pointer on a split plane (Discussion #2695): where the ray meets the nearest of `planes` within the
+ * rectangle the view draws for it, or null where it meets none - looking along a plane, or past its rectangle.
+ */
+export function splitPlanePointUnder(state: ThreeState, clientX: number, clientY: number, planes: ReadonlyArray<Pick<ModelSplitPlane, "normal" | "position" | "preview">>): [number, number, number] | null {
+  const ray = pointerRayFor(state, clientX, clientY);
+  let nearest: THREE.Vector3 | null = null;
+  let nearestDistance = Number.POSITIVE_INFINITY;
+  for (const plane of planes) {
+    const normal = new THREE.Vector3(...plane.normal).normalize();
+    const facing = normal.dot(ray.direction);
+    if (Math.abs(facing) < 1e-6) continue;
+    const distance = (plane.position - normal.dot(ray.origin)) / facing;
+    if (!(distance > 0) || distance >= nearestDistance) continue;
+    const point = ray.origin.clone().addScaledVector(ray.direction, distance);
+    const { center, u, v, width, height } = plane.preview;
+    const from = point.clone().sub(new THREE.Vector3(...center));
+    if (Math.abs(from.dot(new THREE.Vector3(...u))) > width / 2 || Math.abs(from.dot(new THREE.Vector3(...v))) > height / 2) continue;
+    nearest = point;
+    nearestDistance = distance;
+  }
+  return nearest ? [nearest.x, nearest.y, nearest.z] : null;
 }
 
 /**

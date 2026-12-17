@@ -1311,6 +1311,8 @@ export type SplitConnectorMarks = {
   tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]>; rise: readonly [number, number, number] }>;
   /** Interlocking teeth as 3D wave ribbons along the cut seam. */
   teeth?: ReadonlyArray<{ front: ReadonlyArray<readonly [number, number, number]>; back: ReadonlyArray<readonly [number, number, number]> }>;
+  /** The spots set by hand (Discussion #2695), on the plane: each a small cross, also where it got no connector. */
+  spots?: ReadonlyArray<readonly [number, number, number]>;
 };
 
 /**
@@ -1380,6 +1382,9 @@ function splitMarkNormal(plane: ModelSplitPlane, marks: SplitConnectorMarks, ind
   const own = marks.normals?.[index];
   return new THREE.Vector3(...(own ?? plane.normal)).normalize();
 }
+
+/** Half the length of each arm of the cross that marks a connector spot set by hand, in mm. */
+const SPLIT_SPOT_ARM = 2;
 
 export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null, stretchLength: number | null = null, stretchFlipped = false) {
   if (!state) return;
@@ -1589,6 +1594,26 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
         mark.layers.set(RENDER_LAYER_PREVIEWS);
         marks.add(mark);
       });
+    });
+    state.splitLayer.add(marks);
+  }
+  // The spots set by hand as small crosses on the plane, in the plane's orange, so one that got no connector shows as well.
+  if (connectorMarks?.spots?.length) {
+    const arm = SPLIT_SPOT_ARM;
+    const { u, v } = plane.preview;
+    const cross = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(...u).multiplyScalar(-arm), new THREE.Vector3(...u).multiplyScalar(arm),
+      new THREE.Vector3(...v).multiplyScalar(-arm), new THREE.Vector3(...v).multiplyScalar(arm),
+    ]);
+    const crossMaterial = new THREE.LineBasicMaterial({ color: "#ff8a00", transparent: true, opacity: 1, depthTest: false });
+    const marks = new THREE.Group();
+    marks.name = "SplitSpotMarks";
+    connectorMarks.spots.forEach((point) => {
+      const mark = new THREE.LineSegments(cross, crossMaterial);
+      mark.position.set(point[0], point[1], point[2]);
+      mark.renderOrder = 907;
+      mark.layers.set(RENDER_LAYER_PREVIEWS);
+      marks.add(mark);
     });
     state.splitLayer.add(marks);
   }

@@ -25,6 +25,8 @@ export function readSplitConnectorMemory(storage: Pick<Storage, "getItem"> | nul
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
     const known: Record<string, unknown> = {};
     for (const key of Object.keys(SPLIT_CONNECTOR_DEFAULTS)) {
+      // Spots set by hand belong to the body they were set on, not to the next split (Discussion #2695).
+      if (key === "spots") continue;
       const value = (parsed as Record<string, unknown>)[key];
       if (typeof value === typeof (SPLIT_CONNECTOR_DEFAULTS as unknown as Record<string, unknown>)[key]) known[key] = value;
     }
@@ -37,8 +39,10 @@ export function readSplitConnectorMemory(storage: Pick<Storage, "getItem"> | nul
 /** Keeps what a change in the panel set, next to what was kept before. */
 export function rememberSplitConnectors(patch: Memory, storage: Pick<Storage, "getItem" | "setItem"> | null = browserStorage()) {
   if (!storage) return;
+  const { spots: _spots, ...kept } = patch;
+  if (!Object.keys(kept).length) return;
   try {
-    storage.setItem(SPLIT_CONNECTORS_STORAGE_KEY, JSON.stringify({ ...readSplitConnectorMemory(storage), ...patch }));
+    storage.setItem(SPLIT_CONNECTORS_STORAGE_KEY, JSON.stringify({ ...readSplitConnectorMemory(storage), ...kept }));
   } catch {
     // A full or blocked storage only means nothing is remembered.
   }
