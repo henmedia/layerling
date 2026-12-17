@@ -7913,6 +7913,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shell.errorGridFailed": "Gridfinity-botten kunde inte byggas på den här kroppen. Stäng av den eller välj en annan vägg.",
   "shell.errorDividersNeedsTop": "Skiljeväggar kräver en urholkad kropp där bara toppen är öppen.",
   "shell.errorDividersFailed": "Skiljeväggarna kunde inte byggas på den här kroppen. Stäng av dem eller välj färre.",
+  "shell.errorScoopsFailed": "Greppskålarna kunde inte byggas på den här kroppen: ingen av dem ligger i ett fack eller får plats där. Ta bort dem eller placera dem på nytt.",
+  "shell.errorPocketsFailed": "Formfacken kunde inte byggas på den här kroppen. Ta bort det senaste eller välj en annan del.",
   "status.shellRoundingSkipped": "Rundningen av kanterna kunde inte läggas om på de nya väggarna och utelämnades.",
   "shell.gridMagnets": "Magnethål",
   "shell.gridMagnetsHint": "Fyra hål 6,5 × 2,4 mm under varje fack, där en låda har sina magneter (13 mm från rutans mitt), för magneter 6 × 2 mm. Botten blir 8,6 mm tjock, så att 1,2 mm blir kvar under hålen.",

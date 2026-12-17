@@ -6,6 +6,12 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Fixes and speed
+
+- **Surface texture: a pattern far too fine for the body no longer takes minutes and millions of triangles (Discussion #2232):** Honeycomb, cells and bumps were cut whatever it cost: honeycomb 1 mm wide on a 100 mm cube took 36 s for the preview alone and made 4.6 million triangles, where the preview is meant to hold 200,000. When the cells would need more than four times the budget they are no longer cut one by one, as squares and half-timbering have kept it; the preview is there in 0.6 s, the pattern comes out coarser and the editor says so. Anything below that looks as before.
+- **Hollow: finger scoops that fit nowhere say so (Discussion #2232):** When every finger scoop lay beside the compartments, as after the box was made smaller or with a wrong point through MCP, or had no room there, the box came back without them and without a word. Now an error names them. This message and the one for shaped pockets are in all 27 languages; both were English only.
+- **Vase: leaves on a vase with a very narrow neck build faster (Discussion #2232):** The heights of the leaves were worked out for millions of points the vase never reads. They are worked out when they are first needed: a 400 mm vase with a drawn narrow neck and small leaves takes 1.9 s instead of 5.2 s, with exactly the same mesh.
+
 ## 1.205.0
 
 ### Gridfinity

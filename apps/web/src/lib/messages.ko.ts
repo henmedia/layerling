@@ -7892,6 +7892,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shell.errorGridFailed": "이 바디에 Gridfinity 바닥을 만들 수 없습니다. 끄거나 다른 벽 설정을 선택하세요.",
   "shell.errorDividersNeedsTop": "칸막이를 만들려면 위쪽만 열린 상태로 속을 비운 바디가 필요합니다.",
   "shell.errorDividersFailed": "이 바디에 칸막이를 만들 수 없습니다. 끄거나 개수를 줄여 보세요.",
+  "shell.errorScoopsFailed": "이 바디에 손가락 경사 홈을 만들 수 없습니다. 칸 안에 있거나 들어갈 자리가 있는 홈이 없습니다. 제거하거나 다시 배치하세요.",
+  "shell.errorPocketsFailed": "이 바디에 맞춤형 홈을 만들 수 없습니다. 마지막 홈을 제거하거나 다른 부품을 선택하세요.",
   "status.shellRoundingSkipped": "새 벽에 모서리 라운딩을 다시 적용할 수 없어 생략되었습니다.",
   "shell.gridMagnets": "자석 구멍",
   "shell.gridMagnetsHint": "각 소켓 아래의 보관함 자석 위치(셀 중앙에서 13 mm)에 6 × 2 mm 자석용 구멍(6.5 × 2.4 mm) 4개를 뚫습니다. 구멍 아래로 1.2 mm가 남도록 바닥 두께가 8.6 mm가 됩니다.",

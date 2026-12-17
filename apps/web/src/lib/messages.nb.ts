@@ -7892,6 +7892,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shell.errorGridFailed": "Gridfinity-gulvet kunne ikke bygges på dette legemet. Slå det av eller velg en annen vegg.",
   "shell.errorDividersNeedsTop": "Skillevegger krever et legeme som er hulet ut med bare toppen åpen.",
   "shell.errorDividersFailed": "Skilleveggene kunne ikke bygges på dette legemet. Slå dem av eller velg færre.",
+  "shell.errorScoopsFailed": "Fingergrepene kunne ikke bygges på dette legemet: ingen av dem ligger i et rom eller har plass der. Fjern dem eller plasser dem på nytt.",
+  "shell.errorPocketsFailed": "De formede lommene kunne ikke bygges på dette legemet. Fjern den siste eller velg en annen del.",
   "status.shellRoundingSkipped": "Avrundingen av kantene kunne ikke legges på de nye veggene på nytt og ble utelatt.",
   "shell.gridMagnets": "Magnethull",
   "shell.gridMagnetsHint": "Fire hull på 6,5 × 2,4 mm under hver fordypning, der magnetene til en boks sitter (13 mm fra midten av cellen), for 6 × 2 mm-magneter. Gulvet blir 8,6 mm tykt, slik at det blir igjen 1,2 mm under hullene.",

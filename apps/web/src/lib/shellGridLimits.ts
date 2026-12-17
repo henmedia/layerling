@@ -80,7 +80,7 @@ export const SHELL_SCOOP_RADIUS = 12;
 export const MIN_SHELL_SCOOP_RADIUS = 2;
 export const MAX_SHELL_SCOOP_RADIUS = 60;
 export const MAX_SHELL_SCOOPS = 240;
-export const SCOOPS_FAILED_MESSAGE = "The finger scoops could not be built on this body. Switch them off or choose another side.";
+export const SCOOPS_FAILED_MESSAGE = "The finger scoops could not be built on this body: none lies in a compartment or has room there. Remove them or set them again.";
 
 export const GRID_NEEDS_TOP_MESSAGE = "A Gridfinity floor needs a body hollowed with only its top open.";
 export const GRID_TOO_LOW_MESSAGE = "The body is too low for a Gridfinity floor: the floor takes 6.2 mm and the cavity needs 3 mm above it.";

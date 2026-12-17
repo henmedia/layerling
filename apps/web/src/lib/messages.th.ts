@@ -7892,6 +7892,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "shell.errorGridFailed": "สร้างพื้น Gridfinity บนชิ้นงานนี้ไม่ได้ ปิดมัน หรือเลือกผนังอื่น",
   "shell.errorDividersNeedsTop": "ฉากกั้นต้องใช้ชิ้นงานที่เจาะกลวงโดยเปิดแค่ด้านบน",
   "shell.errorDividersFailed": "สร้างฉากกั้นบนชิ้นงานนี้ไม่ได้ ปิดมัน หรือเลือกให้น้อยลง",
+  "shell.errorScoopsFailed": "สร้างร่องใช้นิ้วตักบนชิ้นงานนี้ไม่ได้ ไม่มีร่องใดอยู่ในช่องแบ่งหรือมีที่พอ ลบออกหรือตั้งใหม่",
+  "shell.errorPocketsFailed": "สร้างหลุมตามรูปทรงบนชิ้นงานนี้ไม่ได้ ลบหลุมล่าสุด หรือเลือกชิ้นส่วนอื่น",
   "status.shellRoundingSkipped": "วางความมนของขอบลงบนผนังใหม่ไม่ได้ จึงข้ามไป",
   "shell.gridMagnets": "รูแม่เหล็ก",
   "shell.gridMagnetsHint": "รู 6.5 × 2.4 mm สี่รูใต้ช่องรับแต่ละช่อง ตรงที่แม่เหล็กของถาดใส่วางอยู่ (ห่างจากกลางช่อง 13 mm) สำหรับแม่เหล็ก 6 × 2 mm พื้นจะหนา 8.6 mm จึงเหลือ 1.2 mm ใต้รู",

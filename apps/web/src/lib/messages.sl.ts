@@ -8499,6 +8499,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.errorGridFailed": "Dna Gridfinity na tem telesu ni bilo mogoče izdelati. Izklopi ga ali izberi drugo steno.",
   "shell.errorDividersNeedsTop": "Predelne stene potrebujejo izdolbeno telo, odprto samo zgoraj.",
   "shell.errorDividersFailed": "Predelnih sten na tem telesu ni bilo mogoče izdelati. Izklopi jih ali izberi manj.",
+  "shell.errorScoopsFailed": "Izvlekov za prst na tem telesu ni bilo mogoče izdelati: nobeden ni v predalu ali tam nima prostora. Odstrani jih ali jih postavi znova.",
+  "shell.errorPocketsFailed": "Oblikovanih ležišč na tem telesu ni bilo mogoče izdelati. Odstrani zadnje ali izberi drug del.",
   "shell.gridMagnets": "Luknje za magnete",
   "shell.gridMagnetsHint": "Štiri luknje 6,5 × 2,4 mm pod vsako vdolbino, kjer sedijo magneti posode (13 mm od sredine polja), za magnete 6 × 2 mm. Dno postane debelo 8,6 mm, da pod luknjami ostane 1,2 mm.",
   "shell.gridScrews": "Luknje za vijake",

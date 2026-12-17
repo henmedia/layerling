@@ -7918,6 +7918,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shell.errorGridFailed": "Der Gridfinity-Boden ließ sich an diesem Körper nicht bauen. Schalte ihn aus oder wähle eine andere Wand.",
   "shell.errorDividersNeedsTop": "Trennstege gehen nur bei einem Körper, der nur oben offen ausgehöhlt ist.",
   "shell.errorDividersFailed": "Die Trennstege ließen sich an diesem Körper nicht bauen. Schalte sie aus oder wähle weniger.",
+  "shell.errorScoopsFailed": "Die Griffmulden ließen sich an diesem Körper nicht bauen: Keine liegt in einem Fach oder hat dort Platz. Entferne sie oder setze sie neu.",
+  "shell.errorPocketsFailed": "Die Formfächer ließen sich an diesem Körper nicht bauen. Entferne das letzte oder wähle ein anderes Teil.",
   "status.shellRoundingSkipped": "Die Rundung der Kanten ließ sich auf den neuen Wänden nicht wieder anlegen und blieb weg.",
   "shell.gridMagnets": "Magnetlöcher",
   "shell.gridMagnetsHint": "Vier Löcher 6,5 × 2,4 mm unter jeder Mulde, dort wo die Magnete eines Behälters sitzen (13 mm von der Feldmitte), für Magnete 6 × 2 mm. Der Boden wird 8,6 mm dick, damit unter den Löchern 1,2 mm bleiben.",

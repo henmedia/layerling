@@ -8528,6 +8528,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.errorGridFailed": "تعذّر بناء قاع Gridfinity على هذا الجسم. أوقفه أو اختر جدارًا آخر.",
   "shell.errorDividersNeedsTop": "تحتاج الفواصل إلى جسم مفرّغ مفتوح من الأعلى فقط.",
   "shell.errorDividersFailed": "تعذّر بناء الفواصل على هذا الجسم. أوقفها أو اختر عددًا أقل.",
+  "shell.errorScoopsFailed": "تعذّر بناء مجاري الأصابع على هذا الجسم: لا يقع أي منها في حجرة أو لا مكان له هناك. أزلها أو ضعها من جديد.",
+  "shell.errorPocketsFailed": "تعذّر بناء الجيوب المشكّلة على هذا الجسم. أزل الجيب الأخير أو اختر جزءًا آخر.",
   "status.shellRoundingSkipped": "تعذّر وضع تنعيم الحواف من جديد على الجدران الجديدة فتُرك.",
   "shell.gridMagnets": "ثقوب المغناطيس",
   "shell.gridMagnetsHint": "أربعة ثقوب 6.5 × 2.4 مم تحت كل تجويف، حيث تقع مغناطيسات العلبة (على بعد 13 مم من منتصف الخلية)، لمغناطيسات 6 × 2 مم. يصبح القاع بسماكة 8.6 مم ليبقى 1.2 مم تحت الثقوب.",

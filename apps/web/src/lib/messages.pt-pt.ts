@@ -7892,6 +7892,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "shell.errorGridFailed": "O fundo Gridfinity não pôde ser construído neste corpo. Desliga-o ou escolhe outra parede.",
   "shell.errorDividersNeedsTop": "As divisórias exigem um corpo esvaziado com apenas o topo aberto.",
   "shell.errorDividersFailed": "As divisórias não puderam ser construídas neste corpo. Desliga-as ou escolhe menos.",
+  "shell.errorScoopsFailed": "As rampas para dedo não puderam ser construídas neste corpo: nenhuma está num compartimento ou cabe nele. Remove-as ou coloca-as de novo.",
+  "shell.errorPocketsFailed": "As cavidades moldadas não puderam ser construídas neste corpo. Remove a última ou escolhe outra peça.",
   "status.shellRoundingSkipped": "O arredondamento das arestas não pôde ser refeito nas novas paredes e foi omitido.",
   "shell.gridMagnets": "Furos para ímanes",
   "shell.gridMagnetsHint": "Quatro furos de 6,5 × 2,4 mm sob cada encaixe, onde ficam os ímanes de uma caixa (a 13 mm do centro da célula), para ímanes de 6 × 2 mm. O fundo passa a ter 8,6 mm, para ficarem 1,2 mm sob os furos.",

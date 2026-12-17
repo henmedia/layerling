@@ -7892,6 +7892,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shell.errorGridFailed": "Gridfinity-pohjaa ei voitu rakentaa tähän kappaleeseen. Kytke se pois päältä tai valitse toinen seinämä.",
   "shell.errorDividersNeedsTop": "Väliseinät vaativat kappaleen, joka on tehty ontoksi vain yläpuoli avoimena.",
   "shell.errorDividersFailed": "Väliseiniä ei voitu rakentaa tähän kappaleeseen. Kytke ne pois päältä tai valitse niitä vähemmän.",
+  "shell.errorScoopsFailed": "Sormisyvennyksiä ei voitu rakentaa tähän kappaleeseen: yksikään ei ole lokerossa tai mahdu sinne. Poista ne tai aseta ne uudelleen.",
+  "shell.errorPocketsFailed": "Muotoiltuja taskuja ei voitu rakentaa tähän kappaleeseen. Poista viimeisin tai valitse toinen osa.",
   "status.shellRoundingSkipped": "Särmien pyöristystä ei voitu tehdä uudelleen uusiin seinämiin, joten se jätettiin pois.",
   "shell.gridMagnets": "Magneettireiät",
   "shell.gridMagnetsHint": "Neljä 6,5 × 2,4 mm reikää kunkin pesän alla kohdissa, joissa laatikon omat magneetit sijaitsevat (13 mm ruudun keskeltä), 6 × 2 mm magneeteille. Pohjasta tulee 8,6 mm paksu, joten reikien alle jää 1,2 mm.",

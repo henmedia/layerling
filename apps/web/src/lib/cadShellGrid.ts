@@ -382,7 +382,10 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
         }
         added.push(cad.common(forth(cad.cut(corner, round)), standing[rooms.indexOf(room)]));
       }
-      if (added.length > 0) joined = simplifiedOneSolid(cad, cad.fuseAll([joined, ...added]), SCOOPS_FAILED_MESSAGE);
+      // Scoops that all missed the compartments are an error, as walls that all missed the inside are: left out without a
+      // word, nobody could tell why the box came without them.
+      if (added.length === 0) throw new Error(SCOOPS_FAILED_MESSAGE);
+      joined = simplifiedOneSolid(cad, cad.fuseAll([joined, ...added]), SCOOPS_FAILED_MESSAGE);
     }
     const pockets = dividers.pockets ?? [];
     if (pockets.length > 0) {

@@ -606,8 +606,9 @@ const rasterCache = new Map()
 
 /**
  * Leaf heights on a raster over cells `around` by the range v0..v1, about 0.45 mm apart at the widest place (`cellMm` a
- * cell's width there) and at most about 500,000 points; read between its points. Round the vase it
- * repeats, so the seam closes as before.
+ * cell's width there) and at most about 500,000 points, or 24 to a cell where that is more; read between its points.
+ * Round the vase it repeats, so the seam closes as before. A point is worked out when it is first read: a narrow neck
+ * holds many small rows of cells, millions of points of which the build reads a few.
  */
 function leafRaster(p, around, v0, v1, cellMm, fixedFor = null, shapeKey = '') {
   const key = JSON.stringify([shapeKey, p.leafFixed, p.effect, p.leafShape, p.leafSize, p.leafOverlap, p.leafLayout, p.leafTilt, p.leafCurve, p.leafVeins, p.leafAspect, p.leafPoints, p.patternTwist, p.patternCount, around, Math.round(v0 * 1e4), Math.round(v1 * 1e4), Math.round(cellMm * 100)])
@@ -618,10 +619,14 @@ function leafRaster(p, around, v0, v1, cellMm, fixedFor = null, shapeKey = '') {
   while (per > 24 && around * per * (span * per + 2) > 500000) per = Math.floor(per * 0.9)
   const columns = around * per
   const rows = Math.max(2, Math.ceil(span * per) + 2)
-  const values = new Float32Array(columns * rows)
-  for (let j = 0; j < rows; j++) {
-    const cv = v0 + (j - 1) / per
-    for (let i = 0; i < columns; i++) values[j * columns + i] = patternHeight(p, i / per, cv, around, fixedFor ? fixedFor(i / columns, cv) : null)
+  const values = new Float32Array(columns * rows).fill(NaN)
+  const valueAt = (i, j) => {
+    const k = j * columns + i
+    if (Number.isNaN(values[k])) {
+      const cv = v0 + (j - 1) / per
+      values[k] = patternHeight(p, i / per, cv, around, fixedFor ? fixedFor(i / columns, cv) : null)
+    }
+    return values[k]
   }
   const at = (cu, cv) => {
     const x = cu * per
@@ -631,8 +636,8 @@ function leafRaster(p, around, v0, v1, cellMm, fixedFor = null, shapeKey = '') {
     const fx = x - x0, fy = y - y0
     const xa = ((x0 % columns) + columns) % columns, xb = (xa + 1) % columns
     const y1 = Math.min(rows - 1, y0 + 1)
-    const a = values[y0 * columns + xa], b = values[y0 * columns + xb]
-    const c = values[y1 * columns + xa], d = values[y1 * columns + xb]
+    const a = valueAt(xa, y0), b = valueAt(xb, y0)
+    const c = valueAt(xa, y1), d = valueAt(xb, y1)
     return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy
   }
   rasterCache.set(key, at)

@@ -7919,6 +7919,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shell.errorGridFailed": "De Gridfinity-bodem kon niet op dit lichaam worden gemaakt. Zet hem uit of kies een andere wand.",
   "shell.errorDividersNeedsTop": "Tussenschotten vragen een uitgehold lichaam waarvan alleen de bovenkant open is.",
   "shell.errorDividersFailed": "De tussenschotten konden niet op dit lichaam worden gemaakt. Zet ze uit of kies er minder.",
+  "shell.errorScoopsFailed": "De grijpkommen konden niet op dit lichaam worden gemaakt: geen ervan ligt in een vak of past daar. Verwijder ze of plaats ze opnieuw.",
+  "shell.errorPocketsFailed": "De vormvakken konden niet op dit lichaam worden gemaakt. Verwijder het laatste of kies een ander onderdeel.",
   "status.shellRoundingSkipped": "De afronding van de randen kon niet opnieuw op de nieuwe wanden worden gelegd en is weggelaten.",
   "shell.gridMagnets": "Magneetgaten",
   "shell.gridMagnetsHint": "Vier gaten van 6,5 × 2,4 mm onder elke kom, waar de magneten van een bak zitten (13 mm van het midden van het vak), voor magneten van 6 × 2 mm. De bodem wordt 8,6 mm dik, zodat er 1,2 mm onder de gaten blijft.",

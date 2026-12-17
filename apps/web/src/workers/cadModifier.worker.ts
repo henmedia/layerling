@@ -1715,8 +1715,8 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
         if (dividers && !grid) {
           // In a stackable box the dividers end under the foot of the box above.
           const divided = shellDividersSolid(activeCad, solid, component, dividers, floorTop, shelfTop, stack ? shellStackRoom(stack) : 0);
-          // Scoops alone, none of them in a compartment, leave the body as it came: it is handed back itself, not a
-          // new one, and letting it go here took the result away (and let it go a second time at the end).
+          // With nothing to build (walls by hand, all cleared) the body is handed back itself, not a new one, and
+          // letting it go here took the result away (and let it go a second time at the end).
           if (divided !== component) activeCad.release(component);
           component = divided;
         }

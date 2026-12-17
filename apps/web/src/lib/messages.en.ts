@@ -7919,6 +7919,8 @@ export const MESSAGES_EN = {
   "shell.errorGridFailed": "The Gridfinity floor could not be built on this body. Switch it off or choose another wall.",
   "shell.errorDividersNeedsTop": "Dividers need a body hollowed with only its top open.",
   "shell.errorDividersFailed": "The dividers could not be built on this body. Switch them off or choose fewer.",
+  "shell.errorScoopsFailed": "The finger scoops could not be built on this body: none lies in a compartment or has room there. Remove them or set them again.",
+  "shell.errorPocketsFailed": "The shaped pockets could not be built on this body. Remove the last one or choose another part.",
   "status.shellRoundingSkipped": "The rounding of the edges could not be laid again on the new walls and was left out.",
   "shell.gridMagnets": "Magnet holes",
   "shell.gridMagnetsHint": "Four holes 6.5 × 2.4 mm under each socket, where a bin's own magnets sit (13 mm from the middle of the cell), for 6 × 2 mm magnets. The floor becomes 8.6 mm thick, so 1.2 mm stays under the holes.",

@@ -7892,6 +7892,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "shell.errorGridFailed": "Lantai Gridfinity tidak dapat dibina pada badan ini. Matikannya atau pilih dinding lain.",
   "shell.errorDividersNeedsTop": "Pembahagi memerlukan badan yang dikosongkan dengan hanya bahagian atas terbuka.",
   "shell.errorDividersFailed": "Pembahagi tidak dapat dibina pada badan ini. Matikannya atau kurangkan bilangannya.",
+  "shell.errorScoopsFailed": "Cekungan jari tidak dapat dibina pada badan ini: tiada satu pun terletak di dalam ruang atau muat di situ. Buang atau tetapkannya semula.",
+  "shell.errorPocketsFailed": "Ruang berbentuk tidak dapat dibina pada badan ini. Buang yang terakhir atau pilih bahagian lain.",
   "status.shellRoundingSkipped": "Pembulatan tepi tidak dapat diterapkan semula pada dinding baharu, jadi ia tidak disertakan.",
   "shell.gridMagnets": "Lubang magnet",
   "shell.gridMagnetsHint": "Empat lubang 6.5 × 2.4 mm di bawah setiap soket, pada lokasi magnet dalam bekas (13 mm dari tengah sel), untuk magnet 6 × 2 mm. Lantai menjadi setebal 8.6 mm, meninggalkan 1.2 mm di bawah lubang.",

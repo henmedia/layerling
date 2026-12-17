@@ -8128,6 +8128,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.errorGridFailed": "Fundul Gridfinity nu a putut fi construit pe acest corp. Oprește-l sau alege alt perete.",
   "shell.errorDividersNeedsTop": "Separatoarele necesită un corp scobit cu deschidere doar sus.",
   "shell.errorDividersFailed": "Separatoarele nu au putut fi construite pe acest corp. Oprește-le sau alege mai puține.",
+  "shell.errorScoopsFailed": "Scobiturile pentru deget nu au putut fi construite pe acest corp: niciuna nu se află într-un compartiment sau nu are loc acolo. Elimină-le sau așază-le din nou.",
+  "shell.errorPocketsFailed": "Buzunarele în formă nu au putut fi construite pe acest corp. Elimină ultimul sau alege altă piesă.",
   "status.shellRoundingSkipped": "Rotunjirea muchiilor nu a putut fi aplicată din nou pe pereții noi și a fost omisă.",
   "shell.gridMagnets": "Găuri pentru magneți",
   "shell.gridMagnetsHint": "Patru găuri de 6,5 × 2,4 mm sub fiecare locaș, unde stau magneții proprii ai unui container (la 13 mm de mijlocul celulei), pentru magneți de 6 × 2 mm. Fundul devine gros de 8,6 mm, astfel încât 1,2 mm rămân sub găuri.",

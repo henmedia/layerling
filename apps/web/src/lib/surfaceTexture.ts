@@ -890,6 +890,13 @@ const TILE_SNAP = 1.25 * SURFACE_MIN_EDGE;
  */
 const TILE_COST = 160;
 const TILE_CUT_LIMIT = 2;
+/**
+ * The same for honeycomb, cells and bumps: about how many triangles one of them makes at least, measured on a box, and
+ * how far beyond the budget the cut may go. Further than for tiles: a pattern of a few thousand cells is cut as ever,
+ * only one that would take minutes and millions of triangles is not (honeycomb 1 mm wide on a 100 mm cube made 4.6 million).
+ */
+const CELL_COST: Partial<Record<SurfaceTexturePattern, number>> = { honeycomb: 70, cells: 58, bumps: 25 };
+const CELL_CUT_LIMIT = 4;
 /** Around a cylinder a whole number of cells, stitches, strands, stakes or tiles goes round. */
 const ROUND_PATTERNS: readonly SurfaceTexturePattern[] = ["honeycomb", "bumps", "cells", "hammered", "topographic", "knit", "rope", "weave", "carbon", "bark", "image"];
 const SQRT3 = Math.sqrt(3);
@@ -4545,6 +4552,11 @@ const BUMP_RIM_STEPS: Record<SurfaceTextureDetail, number> = { coarse: 1.6, medi
 const BUMP_RING_POINTS: Record<SurfaceTextureDetail, number> = { coarse: 20, medium: 32, fine: 48 };
 const BUMP_RINGS: Record<SurfaceTextureDetail, number> = { coarse: 3, medium: 5, fine: 8 };
 
+/** Whether cutting this many honeycomb cells, cells or bumps goes far beyond the budget (see CELL_COST). */
+function tooManyCells(s: SurfaceTextureSettings, cells: number, maxTriangles: number) {
+  return cells * (CELL_COST[s.pattern] ?? 0) > CELL_CUT_LIMIT * maxTriangles;
+}
+
 /**
  * Honeycomb, cells and bumps: cut instead of refining evenly - otherwise the triangles lie at any slant to
  * the joint and their edges look jagged (flat shaded in a slicer even more). Bumps: after the cell
@@ -4747,6 +4759,16 @@ function sliceCells(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: Surfac
     }
     return { vertices: Float64Array.from(verts), indices: Uint32Array.from(out), parents: Uint32Array.from(outParents), limited: Boolean(mesh.limited) };
   };
+  // Far more cells than the budget holds are not cut at all, as with tiles: the grid stays as it is, coarse.
+  let area = 0;
+  for (let f = 0; f < mesh.indices.length / 3; f += 1) {
+    if (skipBase[mesh.parents[f]]) continue;
+    const n = faceCross(mesh.vertices, mesh.indices[f * 3], mesh.indices[f * 3 + 1], mesh.indices[f * 3 + 2]);
+    const l = Math.hypot(n[0], n[1], n[2]);
+    if (!(cyl && Math.abs(n[ax]) > 0.8 * l)) area += l / 2;
+  }
+  const cellArea = cell * cell * (voronoi || (s.pattern === "bumps" && s.bumpGrid === "straight") ? 1 : SQRT3 / 2);
+  if (tooManyCells(s, area / cellArea, maxTriangles)) return { mesh: { ...mesh, limited: true }, reduced: true, fixed: null };
   // 1. Cell borders: the cut lies on the line halfway between the two cell middles. Twice: an edge across two borders
   // (near a corner of three cells) was cut at the wrong one in the first round; its pieces then lie right.
   const border: CutAt = (rec, a, b, ua, va, ub, vb, shift) => {
@@ -5271,6 +5293,8 @@ function sitesAreCut(s: SurfaceTextureSettings) {
 function sliceSiteCells(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, steps: number, maxTriangles: number, skipBase: Uint8Array): { mesh: SurfaceMesh; reduced: boolean; fixed: Float32Array | null } {
   const sites = layout.sites;
   if (!sites || sites.count < 2) return { mesh, reduced: false, fixed: null };
+  // Far more cells than the budget holds are not cut at all (see sliceCells).
+  if (tooManyCells(s, sites.count, maxTriangles)) return { mesh: { ...mesh, limited: true }, reduced: true, fixed: null };
   const P = sites.points;
   const hw = (layout.cell / 2) * clamp(s.width, 0.02, 1);
   // Per point three numbers: the distance to the joint's middle, its cell (the nearest point, -1 for none) and the cell

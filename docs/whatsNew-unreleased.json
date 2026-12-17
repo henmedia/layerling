@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "title": {
+      "en": "Very fine surface textures no longer hang",
+      "da": "Meget fine overfladeteksturer hænger ikke længere",
+      "de": "Sehr feine Texturen hängen nicht mehr"
+    },
+    "body": {
+      "en": "Honeycomb, cells and bumps that are far too fine for a body used to keep the editor busy for half a minute. On a 100 mm cube with 1 mm honeycomb the preview now appears in under a second, coarser than asked, and the editor tells you so. Patterns that fit look exactly as before.",
+      "da": "Bikager, celler og knopper, der er alt for fine til en krop, kunne holde editoren optaget i et halvt minut. På en terning på 100 mm med bikager på 1 mm vises forhåndsvisningen nu på under et sekund, grovere end ønsket, og editoren siger det. Mønstre, der passer, ser ud som før.",
+      "de": "Waben, Zellen und Noppen, die für einen Körper viel zu fein sind, hielten den Editor bisher eine halbe Minute auf. Bei einem 100-mm-Würfel mit 1-mm-Waben ist die Vorschau jetzt in unter einer Sekunde da, gröber als gewünscht, und der Editor sagt es dir. Muster, die passen, sehen aus wie bisher."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
+  }
+]
