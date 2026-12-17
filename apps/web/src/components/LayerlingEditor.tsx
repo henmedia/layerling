@@ -10990,8 +10990,11 @@ export function LayerlingEditor({
       await prepareCadModifierForMcp(restored, sharpAngle),
     ];
     const oldEdges = edgesCarriedByPose(old.edges, poseChangeMatrix(entry.appliedFrame, target));
-    const selectable = fresh.edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id);
-    return matchingEdgeIds(oldEdges, storedIds, fresh.edges, selectable) ?? storedIds;
+    const selectable = (edges: typeof fresh.edges) => edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id);
+    // The numbers first: as long as they name edges of the same kind they hold, where a place can mistake two edges that
+    // lie close together (the tips of a stretched crescent).
+    return sameNumberedEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges), selectable(oldEdges))
+      ?? matchingEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges)) ?? storedIds;
   }, [prepareCadModifierForMcp]);
   resolveEditedEdgeIdsRef.current = resolveEditedEdgeIds;
 

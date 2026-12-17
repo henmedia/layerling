@@ -124,6 +124,25 @@ describe("stored edge treatment editing and relaying after resize, mirror, or tu
     expect(midRot[2]).toBeCloseTo(15, 2);
   });
 
+  it("keeps the numbers of a stretched crescent and finds those of a cylinder and a cone anew (review of gp9-03)", async () => {
+    const { matchingEdgeIds, sameNumberedEdgeIds } = await import("@/lib/edgeMatching");
+    const { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } = await import("@/lib/shapeCatalog");
+    const pick = (edges: CadModifierEdge[]) => edges.filter((edge) => edge.selectable).map((edge) => edge.id);
+    for (const kind of ["crescent", "cylinder", "cone"]) {
+      const made = { ...base, ...makeShapeFromAsset([...toolbarShapeAssets, ...libraryShapeAssets].find((asset) => asset.kind === kind)!, 0, 0), x: 0, z: 0, elevation: 0 } as WorkplaneShape;
+      const width = made.width ?? made.size;
+      const before = await prepareShape(made);
+      const after = await prepareShape({ ...made, width: width * 3, depth: (made.depth ?? made.size) * (kind === "crescent" ? 3 : 1), size: width * 3 });
+      const heights = new Map(after.map((edge) => [edge.id, edgeMid(edge)[1]]));
+      for (const id of pick(before)) {
+        const found = sameNumberedEdgeIds(before, [id], after, pick(after), pick(before)) ?? matchingEdgeIds(before, [id], after, pick(after));
+        expect(found, `${kind} ${id}`).toHaveLength(1);
+        if (kind === "crescent") expect(found).toEqual([id]);
+        expect(heights.get(found![0])!, `${kind} ${id}`).toBeCloseTo(edgeMid(before.find((edge) => edge.id === id)!)[1], 2);
+      }
+    }
+  });
+
   it("wires pose-carried edge rematching into LayerlingEditor edit and relay paths", () => {
     const editorSrc = readFileSync(resolve(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     expect(editorSrc).toContain("edgesCarriedByPose");
