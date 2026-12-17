@@ -538,11 +538,11 @@ export function mcpRibStylePatch(target: WorkplaneShape, patch: Partial<Workplan
   const oldStyle = normalizeRibStyle(target.ribStyle);
   const nextStyle = normalizeRibStyle(patch.ribStyle);
   if (nextStyle === oldStyle) return {};
-  const rib = { ...target, width: shapeWidth(target), depth: shapeDepth(target) };
+  const rib = { ...target, ...patch, width: shapeWidth(target), depth: patch.depth ?? shapeDepth(target) };
   const out: Partial<WorkplaneShape> = {};
   if (params.width === undefined && params.size === undefined) {
     out.width = ribBoxWidth(rib, nextStyle === "gusset" ? 10 : 40);
-    out.size = resizedShapeSize(out.width, shapeDepth(target));
+    out.size = resizedShapeSize(out.width, patch.depth ?? shapeDepth(target));
   }
   if (params.height === undefined && params.size === undefined) {
     out.height = nextStyle === "gusset" ? 10 : 8;
@@ -591,7 +591,7 @@ export function mcpPortClearancePatch(target: WorkplaneShape, patch: Partial<Wor
   const nextHeight = heightGiven ? (patch.height ?? target.height) : Math.max(0.01, target.height + 2 * change);
   if (!widthGiven) {
     out.width = nextWidth;
-    out.size = resizedShapeSize(nextWidth, depth);
+    out.size = resizedShapeSize(nextWidth, patch.depth ?? depth);
   }
   if (!heightGiven) out.height = nextHeight;
   if (params.cornerFillet === undefined) out.cornerFillet = normalizePortCorner(corner + change, nextWidth, nextHeight, profile);
@@ -620,27 +620,25 @@ export function mcpScrewBossPatch(target: WorkplaneShape, patch: Partial<Workpla
 
   const fastenerChanged = patch.screwBossFastener !== undefined && normalizeScrewBossFastener(patch.screwBossFastener) !== plan.fastener;
   const sizeChanged = patch.screwBossSize !== undefined && patch.screwBossSize !== plan.size.id;
-  if (fastenerChanged || sizeChanged) {
-    const fastener = normalizeScrewBossFastener(patch.screwBossFastener ?? plan.fastener);
-    if (fastener !== "custom") {
-      const id = sizeChanged ? String(patch.screwBossSize) : (fastener === "selfTapping" ? "K30" : "M3");
-      const chosen = screwBossSize(fastener, id);
-      const reach = plan.gussets > 0 ? Math.max(0.5, width / 2 - outer / 2) : 0;
-      nextOuter = params.screwBossDiameter !== undefined && typeof patch.screwBossDiameter === "number" ? patch.screwBossDiameter : chosen.outer;
-      nextFootprint = screwBossFootprint(nextOuter, plan.gussets, nextOuter / 2 + reach);
-      out.screwBossFastener = fastener;
-      out.screwBossSize = chosen.id;
-      if (params.screwBossHole === undefined) out.screwBossHole = undefined;
-      if (params.screwBossHoleDepth === undefined) out.screwBossHoleDepth = undefined;
-      if (params.screwBossDiameter === undefined) out.screwBossDiameter = chosen.outer;
-      if (!sizeGiven) {
-        out.width = nextFootprint;
-        out.depth = nextFootprint;
-        out.size = nextFootprint;
-      }
-      if (params.height === undefined && params.size === undefined) {
-        out.height = Math.max(target.height, Math.round((chosen.length + 2.5) * 10) / 10);
-      }
+  const fastener = normalizeScrewBossFastener(patch.screwBossFastener ?? plan.fastener);
+  if ((fastenerChanged || sizeChanged) && fastener !== "custom") {
+    const id = sizeChanged ? String(patch.screwBossSize) : (fastener === "selfTapping" ? "K30" : "M3");
+    const chosen = screwBossSize(fastener, id);
+    const reach = plan.gussets > 0 ? Math.max(0.5, width / 2 - outer / 2) : 0;
+    nextOuter = params.screwBossDiameter !== undefined && typeof patch.screwBossDiameter === "number" ? patch.screwBossDiameter : chosen.outer;
+    nextFootprint = screwBossFootprint(nextOuter, plan.gussets, nextOuter / 2 + reach);
+    out.screwBossFastener = fastener;
+    out.screwBossSize = chosen.id;
+    if (params.screwBossHole === undefined) out.screwBossHole = undefined;
+    if (params.screwBossHoleDepth === undefined) out.screwBossHoleDepth = undefined;
+    if (params.screwBossDiameter === undefined) out.screwBossDiameter = chosen.outer;
+    if (!sizeGiven) {
+      out.width = nextFootprint;
+      out.depth = nextFootprint;
+      out.size = nextFootprint;
+    }
+    if (params.height === undefined && params.size === undefined) {
+      out.height = Math.max(target.height, Math.round((chosen.length + 2.5) * 10) / 10);
     }
   } else if (typeof patch.screwBossDiameter === "number" && Math.abs(patch.screwBossDiameter - outer) > 1e-9) {
     nextOuter = patch.screwBossDiameter;
@@ -738,7 +736,9 @@ export function mcpFinishingWasherPatch(target: WorkplaneShape, patch: Partial<W
   const nextShaft = patch.screwHoleShaft !== undefined
     ? Math.min(oldLimits.shaft.max, Math.max(oldLimits.shaft.min, patch.screwHoleShaft))
     : oldMeasures.shaft * 2;
+  const oldAngle = normalizeScrewHoleAngle(target.screwHoleAngle);
   const nextAngle = normalizeScrewHoleAngle(patch.screwHoleAngle ?? target.screwHoleAngle);
+  if (Math.abs(nextShaft - oldMeasures.shaft * 2) <= 1e-9 && nextAngle === oldAngle) return {};
   const nextLimits = finishingWasherLimits({ width, height, screwHoleShaft: nextShaft, screwHoleAngle: nextAngle });
   const nextHead = Math.min(nextLimits.head.max, Math.max(nextLimits.head.min, oldMeasures.seat * 2));
   return {
@@ -780,7 +780,7 @@ export function mcpGearHirthPatch(target: WorkplaneShape, patch: Partial<Workpla
       width: next.width,
       depth: next.depth,
       size: Math.max(next.width, next.depth),
-      ...(params.centerHoleSize === undefined
+      ...(params.centerHoleSize === undefined && target.centerHoleSize !== undefined
         ? { centerHoleSize: normalizeGearCenterHoleSize(target.centerHoleSize, next.width, next.depth, target.toothSize, { ...nextShape, teeth: nextTeeth }) }
         : {}),
     };

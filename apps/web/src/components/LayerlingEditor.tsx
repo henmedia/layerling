@@ -3167,7 +3167,7 @@ function mcpRibFootPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>,
   const change: Partial<WorkplaneShape> = on !== wasOn
     ? ribFootSwitch(rib, on, on ? { thickness, depth } : { depth: depth ?? thickness })
     : on && thickness !== undefined && depth === undefined ? ribThicknessOnFootPatch(rib, thickness) : {};
-  const length = mcpOptionalNumber(params.width) === undefined ? ribLengthKeepingPatch(rib, { ...rib, ...patch, ...change }) : {};
+  const length = mcpOptionalNumber(params.width) === undefined && patch.width === undefined ? ribLengthKeepingPatch(rib, { ...rib, ...patch, ...change }) : {};
   if (change.depth === undefined && length.width === undefined) return change;
   const nextWidth = length.width ?? patch.width ?? rib.width;
   const placed = [params.x, params.z, params.elevation].every((value) => value === undefined);
