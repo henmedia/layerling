@@ -104,5 +104,32 @@
     "guide": {
       "section": "holePattern"
     }
+  },
+  {
+    "title": {
+      "en": "A warning that stays: designs from a newer layerling",
+      "da": "En advarsel, der bliver stående: designs fra en nyere layerling",
+      "de": "Eine Warnung, die stehen bleibt: Entwürfe aus einer neueren Version"
+    },
+    "body": {
+      "en": "If you open a design that a newer layerling saved, a window now tells you and stays until you close it. Your version may not know everything in it, and once you save, such parts can be lost for good. Get the newest version first, then open the file again.",
+      "da": "Åbner du et design, som en nyere layerling har gemt, siger et vindue det nu og bliver stående, til du lukker det. Din version kender måske ikke alt i det, og når du gemmer, kan den slags gå tabt for altid. Hent først den nyeste version, og åbn så filen igen.",
+      "de": "Öffnest du einen Entwurf, den eine neuere layerling-Version gespeichert hat, sagt dir das jetzt ein Fenster, das stehen bleibt, bis du es schließt. Deine Version kennt vielleicht nicht alles darin, und beim Speichern kann so etwas endgültig verloren gehen. Hol dir zuerst die neueste Version und öffne die Datei dann noch einmal."
+    },
+    "guide": {
+      "section": "importing"
+    }
+  },
+  {
+    "title": {
+      "en": "Stretched groups cut as they look",
+      "da": "Strakte grupper skærer, som de ser ud",
+      "de": "Gestreckte Gruppen schneiden, wie sie aussehen"
+    },
+    "body": {
+      "en": "A group with a turned or tilted part, stretched more one way than the other, now cuts exactly the hole you see, in the editor and in the STEP file. Before, the hole could be far off. If you group such an older design again, its hole changes to what is drawn.",
+      "da": "En gruppe med en drejet eller vippet del, strakt mere den ene vej end den anden, skærer nu præcis det hul, du ser, i editoren og i STEP-filen. Før kunne hullet være langt ved siden af. Grupperer du sådan et ældre design igen, ændrer hullet sig til det, der er tegnet.",
+      "de": "Eine Gruppe mit einem gedrehten oder gekippten Teil, in eine Richtung stärker gestreckt als in die andere, schneidet jetzt genau das Loch, das du siehst, im Editor und in der STEP-Datei. Vorher konnte das Loch weit danebenliegen. Gruppierst du so einen älteren Entwurf neu, ändert sich sein Loch auf das Gezeichnete."
+    }
   }
 ]

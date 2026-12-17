@@ -7,7 +7,7 @@ import { editorAddress } from "@/lib/editorAddress";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
 import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileSpreadsheet, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Star, Trash2, X } from "lucide-react";
 import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { useModalDialog } from "@/lib/useModalDialog";
@@ -123,6 +123,7 @@ import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFi
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, PICTURE_FILE_ACCEPT } from "@/lib/lylConstants";
 import type { RemeshCadBrep } from "@/lib/cadMeshRelief";
 import type { LylRestoredProject } from "@/lib/lylProject";
+import { closeNewerDesignWarning, newerDesignWarnings, subscribeToNewerDesigns, warnOfNewerDesign } from "@/lib/newerDesignWarning";
 import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, isBackupFileName, SETTINGS_BACKUP_FILE, type BackupDiffersChoice } from "@/lib/projectBackupNames";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
@@ -574,6 +575,7 @@ const StartPageSettings = dynamic(() => import("@/components/StartPageSettings")
 const FileBackupsDialog = dynamic(() => import("@/components/FileBackupsDialog").then((mod) => mod.FileBackupsDialog), { ssr: false });
 const BackupDiffersDialog = dynamic(() => import("@/components/BackupDiffersDialog").then((mod) => mod.BackupDiffersDialog), { ssr: false });
 const BackupLostDialog = dynamic(() => import("@/components/BackupLostDialog").then((mod) => mod.BackupLostDialog), { ssr: false });
+const NewerDesignDialog = dynamic(() => import("@/components/NewerDesignDialog").then((mod) => mod.NewerDesignDialog), { ssr: false });
 
 /** Coarsening over-fine CAD meshes of a design that is opened: only asked for where a design is read from a file. */
 async function relieveOverFineCadMeshes<T extends { shapes: WorkplaneShape[]; history?: EditorHistoryEntry[] }>(project: T, remesh: RemeshCadBrep) {
@@ -768,6 +770,7 @@ async function loadProjectShapes(projectId: string, options: { currentStateOnly?
       attachments: restored.attachments,
       // Bodies meshed lighter than they were stored (Discussion #1042): the design is saved so again.
       relievedMeshes: relieved,
+      savedWithNewerVersion: restored.savedWithNewerVersion,
     };
   }
 
@@ -1494,6 +1497,8 @@ export default function Home() {
   };
   // Designs whose content this browser lost, asked about before a backup by hand (#2411).
   const [backupLostAsk, setBackupLostAsk] = useState<{ names: string[]; resolve: (backUp: boolean) => void } | null>(null);
+  // Designs of a newer layerling opened here: the window stays until it is closed, also over the editor.
+  const newerDesigns = useSyncExternalStore(subscribeToNewerDesigns, newerDesignWarnings, newerDesignWarnings);
   const answerBackupLost = (backUp: boolean) => {
     backupLostAsk?.resolve(backUp);
     setBackupLostAsk(null);
@@ -2246,6 +2251,8 @@ export default function Home() {
           return;
         }
         window.setTimeout(() => clearDesignOpening(window.localStorage, activeProjectId), DESIGN_OPENED_AFTER_MS);
+        // Stored by a newer layerling in this browser and opened by an older one, say after the server went back a version.
+        if (record && "savedWithNewerVersion" in record) warnOfNewerDesign(activeProject.name, record.savedWithNewerVersion);
         const loadedRevision = record?.revision ?? 0;
         const revision = Math.max(activeProject.revision ?? 0, loadedRevision, 1);
         const loadedEntry = projectShapeCacheEntry(Math.max(loadedRevision, 1), record?.shapes ?? [], record?.history, record?.historyIndex, record?.assets, record?.attachments);
@@ -2835,6 +2842,7 @@ export default function Home() {
         : openedMessage;
       const message = problem ? `${versionMessage}. ${problem}` : versionMessage;
       setDashboardNotice(message);
+      warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
       openEditor(project.id, { allowMissingFromStorage: true });
       return { ok: true, message };
     } catch (error) {
@@ -3266,6 +3274,7 @@ export default function Home() {
       updateProjectsNow((current) => current.some((candidate) => candidate.id === project.id)
         ? current.map((candidate) => (candidate.id === project.id ? project : candidate))
         : [project, ...current]);
+      warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
       // Stored here: now the file on the server can go, but only the one that was fetched.
       const removal = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, fileName)}`, {
         method: "DELETE",
@@ -4277,6 +4286,7 @@ export default function Home() {
               delete next[refilled.id];
               return next;
             });
+            warnOfNewerDesign(refilled.name, restored.savedWithNewerVersion);
             await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
             continue;
           }
@@ -4345,6 +4355,7 @@ export default function Home() {
           project = outcome.project;
           if (outcome.problem && !serverProblem) serverProblem = outcome.problem;
         }
+        warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
         await showRestored(project, false, thumbnail, restored.shapes.length);
       } catch (error) {
         if (error instanceof BackupTooLargeError) {
@@ -4408,6 +4419,7 @@ export default function Home() {
           } else {
             copied += 1;
           }
+          warnOfNewerDesign(taken.name, restored.savedWithNewerVersion);
           await showRestored(taken, choice === "replace", design.thumbnail, restored.shapes.length);
         } catch (error) {
           if (error instanceof BackupTooLargeError) {
@@ -5136,6 +5148,7 @@ export default function Home() {
       {view === "editor" && (editorLoading || !canRenderEditor) ? <EditorLoadingSkeleton /> : null}
       {heightColoursDialog}
       {backupDiffersAsk ? <BackupDiffersDialog names={backupDiffersAsk.names} onAnswer={answerBackupDiffers} /> : null}
+      {newerDesigns.length ? <NewerDesignDialog designs={newerDesigns} current={LYL_CREATED_WITH_VERSION} onClose={closeNewerDesignWarning} /> : null}
       {backupLostAsk ? <BackupLostDialog names={backupLostAsk.names} onAnswer={answerBackupLost} /> : null}
       {backupSettingsAsk ? (
         <DashboardConfirmDialog
