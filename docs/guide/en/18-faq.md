@@ -368,7 +368,7 @@ More: [Looking back: the history view](chapter:select-and-arrange#looking-back-t
 
 ### How do I put a hole in the middle of a triangle?
 
-{{ui:editor.tool.align}} centres on the box around a shape. On a triangle, the middle of that box is not the point that is the same distance from all three corners, which is where a shaft or a screw belongs. For a {{ui:shape.polygon}} with three equal sides, centre the hole with {{ui:editor.tool.align}} left to right and front to back, then move it by {{ui:prop.length}} divided by 6 towards the flat side that runs along {{ui:prop.width}}. Do this before you turn the triangle. All three sides are equal when {{ui:prop.length}} is {{ui:prop.width}} times 0.866: with a width of 30 mm that is a length of 25.98 mm, and the hole moves 4.33 mm.
+{{ui:editor.tool.align}} already centres a three-sided {{ui:shape.polygon}} on its natural geometric centre — the point at equal distance from all three corners, where a shaft or a screw belongs. Centre the hole with {{ui:editor.tool.align}} left to right and front to back, and it sits right in the middle with no extra shift needed. You only need to move it by {{ui:prop.length}} divided by 6 towards the flat side that runs along {{ui:prop.width}} (before turning the triangle) if you align by the bounding box, for example with {{ui:editor.tool.centerOnWorkplane}} or on a {{ui:shape.wedge}}. All three sides of a {{ui:shape.polygon}} are equal when {{ui:prop.length}} is {{ui:prop.width}} times 0.866: with a width of 30 mm that is a length of 25.98 mm, and a bounding-box shift would be 4.33 mm.
 
 More: [Placing and adjusting shapes](chapter:shapes#adding-a-shape)
 

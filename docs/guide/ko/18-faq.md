@@ -368,7 +368,7 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 ### 삼각형의 한가운데에 구멍을 뚫으려면 어떻게 하나요?
 
-{{ui:editor.tool.align}} 도구는 도형을 감싸는 사각형 상자(경계 상자)를 기준으로 중앙에 맞춥니다. 삼각형에서는 그 상자의 중심이 세 꼭짓점에서 같은 거리에 있는 점(축이나 나사가 들어가야 할 중심)과 일치하지 않습니다. 세 변의 길이가 같은 {{ui:shape.polygon}} 삼각형이라면 {{ui:editor.tool.align}} 도구로 구멍을 좌우·앞뒤 중앙에 맞춘 뒤, {{ui:prop.width}} 방향을 따라 놓인 평평한 변 쪽으로 {{ui:prop.length}} 값의 6분의 1만큼 이동시키세요. 이 작업은 삼각형을 회전시키기 전에 해야 합니다. {{ui:prop.length}} 값이 {{ui:prop.width}} 값에 0.866을 곱한 값일 때 세 변이 모두 같아집니다. 예를 들어 너비가 30 mm라면 길이는 25.98 mm이고, 구멍은 4.33 mm 이동합니다.
+{{ui:editor.tool.align}} 도구는 3각형 {{ui:shape.polygon}}을 이미 자연스러운 기하학적 중심(축이나 나사가 들어가야 할, 세 꼭짓점에서 같은 거리에 있는 점)에 맞춰 줍니다. {{ui:editor.tool.align}} 도구로 구멍을 좌우·앞뒤 중앙에 맞추면 별도로 이동할 필요 없이 정확히 한가운데에 놓입니다. {{ui:prop.width}} 방향을 따라 놓인 평평한 변 쪽으로 {{ui:prop.length}} 값의 6분의 1만큼 이동하는 작업(삼각형을 회전시키기 전에 수행)은 {{ui:editor.tool.centerOnWorkplane}}을 쓰거나 {{ui:shape.wedge}}처럼 바운딩 박스 기준으로 정렬할 때만 필요합니다. {{ui:shape.polygon}}의 세 변은 {{ui:prop.length}} 값이 {{ui:prop.width}} 값에 0.866을 곱한 값일 때 같아지며, 너비가 30 mm라면 길이는 25.98 mm이고 바운딩 박스 기준 이동 거리는 4.33 mm입니다.
 
 자세히 보기: [도형 추가하기](chapter:shapes#adding-a-shape)
 

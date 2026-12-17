@@ -368,7 +368,7 @@ Más información: [Mirar atrás: la vista del historial](chapter:select-and-arr
 
 ### ¿Cómo pongo un agujero en el centro de un triángulo?
 
-{{ui:editor.tool.align}} centra según el marco que rodea una forma. En un triángulo, el centro de ese marco no es el punto que está a la misma distancia de las tres esquinas, que es donde va un eje o un tornillo. Para un {{ui:shape.polygon}} de tres lados iguales: centra el agujero con {{ui:editor.tool.align}} de izquierda a derecha y de delante atrás, y después muévelo {{ui:prop.length}} dividido entre 6 hacia el lado plano que va a lo largo de {{ui:prop.width}}. Hazlo antes de girar el triángulo. Los tres lados son iguales cuando {{ui:prop.length}} es {{ui:prop.width}} por 0,866: con 30 mm de ancho, la longitud es 25,98 mm y el agujero se mueve 4,33 mm.
+{{ui:editor.tool.align}} ya centra un {{ui:shape.polygon}} de tres lados en su centro geométrico natural, el punto que está a la misma distancia de las tres esquinas, donde va un eje o un tornillo. Centra el agujero con {{ui:editor.tool.align}} de izquierda a derecha y de delante atrás, y quedará justo en el centro sin necesidad de ningún desplazamiento adicional. Solo necesitas moverlo {{ui:prop.length}} dividido entre 6 hacia el lado plano que va a lo largo de {{ui:prop.width}} (antes de girar el triángulo) si alineas según el cuadro delimitador, por ejemplo con {{ui:editor.tool.centerOnWorkplane}} o en una {{ui:shape.wedge}}. Los tres lados de un {{ui:shape.polygon}} son iguales cuando {{ui:prop.length}} es {{ui:prop.width}} por 0,866: con 30 mm de ancho, la longitud es 25,98 mm y un desplazamiento desde el cuadro delimitador sería de 4,33 mm.
 
 Más información: [Colocar y ajustar formas](chapter:shapes#anadir-una-forma)
 

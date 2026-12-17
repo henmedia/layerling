@@ -368,7 +368,7 @@ Več: [Pogled nazaj: pogled zgodovine](chapter:izbiranje-in-razporejanje#pogled-
 
 ### Kako postavim luknjo na sredino trikotnika?
 
-{{ui:editor.tool.align}} centrira po okviru okoli oblike. Pri trikotniku sredina tega okvira ni točka, ki je enako oddaljena od vseh treh oglišč, tja pa sodi gred ali vijak. Za {{ui:shape.polygon}} s tremi enako dolgimi stranicami: luknjo centrirajte z {{ui:editor.tool.align}} od leve proti desni in od spredaj nazaj, nato jo premaknite za {{ui:prop.length}}, deljeno s 6, proti ravni stranici, ki poteka vzdolž mere {{ui:prop.width}}. To naredite, preden trikotnik zavrtite. Vse tri stranice so enake, ko je {{ui:prop.length}} enaka {{ui:prop.width}}, pomnoženi z 0,866: pri širini 30 mm je dolžina 25,98 mm in luknja se premakne za 4,33 mm.
+{{ui:editor.tool.align}} že centrira tristrani {{ui:shape.polygon}} na njegovo naravno geometrijsko središče — točko, ki je enako oddaljena od vseh treh oglišč in kamor sodi gred ali vijak. Luknjo centrirajte z {{ui:editor.tool.align}} od leve proti desni in od spredaj nazaj, pa bo sedela natanko na sredini brez dodatnega premika. Premik za {{ui:prop.length}}, deljeno s 6, proti ravni stranici vzdolž mere {{ui:prop.width}} (preden trikotnik zavrtite) potrebujete le, če poravnavate po obdajajoči škatli, na primer z {{ui:editor.tool.centerOnWorkplane}} ali pri obliki {{ui:shape.wedge}}. Vse tri stranice oblike {{ui:shape.polygon}} so enake, ko je {{ui:prop.length}} enaka {{ui:prop.width}}, pomnoženi z 0,866: pri širini 30 mm je dolžina 25,98 mm, premik po obdajajoči škatli pa bi znašal 4,33 mm.
 
 Več: [Postavljanje in nastavljanje oblik](chapter:oblike#dodaj-obliko)
 

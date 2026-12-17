@@ -368,7 +368,7 @@ Daha fazla bilgi: [Geriye bakış: geçmiş görünümü](chapter:select-and-arr
 
 ### Bir üçgenin tam ortasına nasıl delik açarım?
 
-{{ui:editor.tool.align}}, bir şeklin etrafındaki kutuya göre ortalar. Bir üçgende bu kutunun ortası, bir milin veya vidanın ait olduğu yer olan her üç köşeye de eşit uzaklıktaki nokta değildir. Üç eşit kenarlı bir {{ui:shape.polygon}} için deliği {{ui:editor.tool.align}} ile sağdan sola ve önden arkaya ortalayın, ardından {{ui:prop.width}} boyunca uzanan düz kenara doğru {{ui:prop.length}} değerinin 6'da biri kadar kaydırın. Bunu üçgeni döndürmeden önce yapın. {{ui:prop.length}} değeri {{ui:prop.width}} çarpı 0,866 olduğunda üç kenar da eşit olur: 30 mm genişlikte uzunluk 25,98 mm'dir ve delik 4,33 mm kaydırılır.
+{{ui:editor.tool.align}}, üç kenarlı bir {{ui:shape.polygon}} şeklini zaten doğal geometrik merkezine — bir milin veya vidanın ait olduğu, her üç köşeye de eşit uzaklıktaki noktaya — ortalar. Deliği {{ui:editor.tool.align}} ile sağdan sola ve önden arkaya ortaladığınızda ekstra bir kaydırma gerekmeden tam ortaya yerleşir. {{ui:prop.width}} boyunca uzanan düz kenara doğru {{ui:prop.length}} değerinin 6'da biri kadar kaydırma (üçgeni döndürmeden önce) yalnızca sınır kutusuna göre hizalama yaptığınızda, örneğin {{ui:editor.tool.centerOnWorkplane}} ile veya bir {{ui:shape.wedge}} üzerinde gereklidir. Bir {{ui:shape.polygon}} şeklinin üç kenarı da {{ui:prop.length}} değeri {{ui:prop.width}} çarpı 0,866 olduğunda eşit olur: 30 mm genişlikte uzunluk 25,98 mm'dir ve sınır kutusuna göre kaydırma 4,33 mm olur.
 
 Daha fazla bilgi: [Şekilleri yerleştirme ve ayarlama](chapter:shapes#adding-a-shape)
 
