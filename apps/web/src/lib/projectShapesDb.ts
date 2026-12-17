@@ -11,8 +11,17 @@ const PROJECT_SHAPES_BLOCKED_WAIT_MS = 15_000;
 
 function openVersion(factory: IDBFactory, version: number | undefined) {
   return new Promise<IDBDatabase>((resolve, reject) => {
+    let gaveUp = false;
+    let blockedTimer: ReturnType<typeof setTimeout> | undefined;
     const request = version === undefined ? factory.open(PROJECT_SHAPES_DB_NAME) : factory.open(PROJECT_SHAPES_DB_NAME, version);
     request.onupgradeneeded = () => {
+      // Rejecting the promise cannot cancel a queued IndexedDB request. If
+      // the blocker leaves later, abort before the version change commits.
+      clearTimeout(blockedTimer);
+      if (gaveUp) {
+        request.transaction?.abort();
+        return;
+      }
       if (version === undefined) {
         // Deleted between the two attempts: without a version this would create an empty database. Undone, and reported.
         request.transaction?.abort();
@@ -27,8 +36,6 @@ function openVersion(factory: IDBFactory, version: number | undefined) {
       }
     };
     // Another tab still uses an older version of the database: mostly for a moment, so this waits for it, but not for ever.
-    let gaveUp = false;
-    let blockedTimer: ReturnType<typeof setTimeout> | undefined;
     request.onerror = () => {
       clearTimeout(blockedTimer);
       reject(request.error ?? new Error("Could not open project shape storage"));

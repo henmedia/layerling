@@ -104,6 +104,38 @@ describe("opening the designs kept in the browser", () => {
     expect(asked).toEqual([PROJECT_SHAPES_DB_VERSION]);
   });
 
+  it("aborts an upgrade that starts only after the open timed out", async () => {
+    vi.useFakeTimers();
+    const browser = browserWith(PROJECT_SHAPES_DB_VERSION - 1, BOTH);
+    browser.state.blocked = true;
+    const refused = expect(openProjectShapesDatabase(browser.factory)).rejects.toThrow("busy in another tab");
+    await vi.advanceTimersByTimeAsync(15_000);
+    await refused;
+    const request = browser.requests[0];
+    const abort = vi.fn();
+    request.transaction = { abort };
+    request.onupgradeneeded?.();
+    expect(abort).toHaveBeenCalledOnce();
+  });
+
+  it("stops counting blocked time once the upgrade starts", async () => {
+    vi.useFakeTimers();
+    const browser = browserWith(PROJECT_SHAPES_DB_VERSION - 1, BOTH);
+    browser.state.blocked = true;
+    const opening = openProjectShapesDatabase(browser.factory);
+    const opened = expect(opening).resolves.toBeTruthy();
+    await vi.advanceTimersByTimeAsync(14_000);
+    const request = browser.requests[0];
+    const abort = vi.fn();
+    request.transaction = { abort };
+    request.onupgradeneeded?.();
+    await vi.advanceTimersByTimeAsync(2_000);
+    request.onsuccess?.();
+    await opened;
+    expect(abort).not.toHaveBeenCalled();
+    expect(browser.closed).not.toHaveBeenCalled();
+  });
+
   it("waits for a blocking tab, then gives up and closes a connection that comes late", async () => {
     vi.useFakeTimers();
     const browser = browserWith(2, [PROJECT_SHAPES_STORE_NAME]);
