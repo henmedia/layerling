@@ -512,8 +512,8 @@ export function resolveSvgStylesAndRects(source: string) {
   return changed ? new XMLSerializer().serializeToString(document) : source;
 }
 
-/** A pair of numbers as SVGLoader reads them from `points`. */
-const SVG_POINT_PAIR = /(?<![\d.])([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(?:,|\s)([+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)/;
+/** Whether `points` holds a pair of numbers as SVGLoader reads them: a digit, one comma or blank, the next number. Told without a capture it stays linear. */
+const SVG_POINT_PAIR = /\d[,\s][+-]?\.?\d/;
 
 /** The linear part [a, b, c, d] of an SVG transform list (x' = a·x + c·y, y' = b·x + d·y); translations do not matter here. */
 type SvgLinear = [number, number, number, number];
