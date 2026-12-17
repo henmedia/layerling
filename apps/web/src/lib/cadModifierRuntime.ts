@@ -383,6 +383,8 @@ export function cadModifierSizeRefusal(rawError: string | null | undefined) {
     rawError.includes("cannot be chamfered together") ||
     rawError.includes("The CAD kernel could not complete this edge treatment") ||
     rawError.includes("does not leave a closed solid") ||
+    // An outward fillet or chamfer taller or wider than its wall (Discussion #2775): a smaller size goes through.
+    rawError.includes(OUTWARD_EDGE_FAILED_MESSAGE) ||
     tightBendFromMessage(rawError) !== null
   );
 }

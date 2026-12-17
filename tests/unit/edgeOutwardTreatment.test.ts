@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EdgeModifierPanel } from "@/components/workplane/EdgeModifierPanel";
 import type { CadModifierKind } from "@/lib/cadModifierTypes";
 import { OUTWARD_EDGE_FAILED_MESSAGE, OUTWARD_EDGE_FLAT_FACE_MESSAGE } from "@/lib/cadOutwardEdge";
-import { cadModifierPresetValues, cadModifierPreviewKey, cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
+import { cadModifierPresetValues, cadModifierPreviewKey, cadModifierSizeRefusal, cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
 import { edgeHistoryLabel } from "@/lib/edgeHistoryLabel";
 import { setLanguage } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
@@ -150,5 +150,8 @@ describe("an outward fillet or chamfer outside the panel", () => {
     expect(cadModifierUserErrorMessage(OUTWARD_EDGE_FLAT_FACE_MESSAGE)).toContain("needs a flat face beside each picked edge");
     expect(cadModifierUserErrorMessage(OUTWARD_EDGE_FAILED_MESSAGE)).toContain("cannot be run out at this size");
     expect(localizedError(OUTWARD_EDGE_FAILED_MESSAGE)).toContain("cannot be run out at this size");
+    // A size too large for the wall offers the search for the largest one that fits; a missing flat face does not.
+    expect(cadModifierSizeRefusal(OUTWARD_EDGE_FAILED_MESSAGE)).toBe(true);
+    expect(cadModifierSizeRefusal(OUTWARD_EDGE_FLAT_FACE_MESSAGE)).toBe(false);
   });
 });
