@@ -85,7 +85,7 @@ Em uma peça muito pequena, as próprias alças podem atrapalhar. [[Shift+Q]] oc
 
 ## Verificando a folga
 
-Peças que devem se mover depois de impressas - um dragão flexi, uma dobradiça impressa no lugar, uma caixa e sua tampa, um eixo em seu furo - precisam de uma folga entre si. Se for pouca, elas grudam; se houver sobreposição, imprimem como uma peça só. {{ui:editor.tool.clearance}}, ao lado de {{ui:editor.tool.loftSketches}}, verifica isso antes de você imprimir. A ferramenta pega os objetos selecionados, ou todos os objetos visíveis quando nada está selecionado (os mesmos que uma exportação pega), e verifica cada par:
+Peças que devem se mover depois de impressas - um dragão flexi, uma dobradiça impressa no lugar, uma caixa e sua tampa, um eixo em seu furo - precisam de uma folga entre si. Se for pouca, elas grudam; se houver sobreposição, imprimem como uma peça só. {{ui:editor.tool.clearance}}, em {{ui:editor.group.print}}, verifica isso antes de você imprimir. A ferramenta pega os objetos selecionados, ou todos os objetos visíveis quando nada está selecionado (os mesmos que uma exportação pega), e verifica cada par:
 
 - **{{ui:clearance.kind.overlap}}** (vermelho): os dois compartilham um volume. Ele aparece em vermelho dentro dos sólidos, que ficam transparentes, e a lista diz qual é o tamanho.
 - **{{ui:clearance.kind.touching}}** (vermelho): eles se encostam e se fundem ao imprimir.

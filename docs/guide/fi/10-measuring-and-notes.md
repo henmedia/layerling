@@ -85,7 +85,7 @@ Hyvin pienessä osassa kahvatkin voivat olla tiellä. [[Shift+Q]] piilottaa ne k
 
 ## Väljyyden tarkistaminen
 
-Osat, joiden pitää liikkua tulostuksen jälkeen – nivelletty lohikäärme, paikallaan tulostettava sarana, rasia ja sen kansi, akseli reiässään – tarvitsevat väliinsä raon. Jos rako on liian pieni, ne tarttuvat toisiinsa; jos ne menevät päällekkäin, ne tulostuvat yhtenä kappaleena. Työkalu {{ui:editor.tool.clearance}} työkalun {{ui:editor.tool.loftSketches}} vieressä tarkistaa tämän ennen tulostusta. Se ottaa valitut kohteet – tai kaikki näkyvät kohteet, jos mitään ei ole valittuna (samat kuin vientiin menevät) – ja tarkistaa jokaisen parin:
+Osat, joiden pitää liikkua tulostuksen jälkeen – nivelletty lohikäärme, paikallaan tulostettava sarana, rasia ja sen kansi, akseli reiässään – tarvitsevat väliinsä raon. Jos rako on liian pieni, ne tarttuvat toisiinsa; jos ne menevät päällekkäin, ne tulostuvat yhtenä kappaleena. Työkalu {{ui:editor.tool.clearance}} (ryhmässä {{ui:editor.group.print}}) tarkistaa tämän ennen tulostusta. Se ottaa valitut kohteet – tai kaikki näkyvät kohteet, jos mitään ei ole valittuna (samat kuin vientiin menevät) – ja tarkistaa jokaisen parin:
 
 - **{{ui:clearance.kind.overlap}}** (punainen): osilla on yhteistä tilavuutta. Kohta näkyy punaisena kappaleiden sisällä, jotka muuttuvat läpikuultaviksi, ja luettelo kertoo päällekkäisyyden suuruuden.
 - **{{ui:clearance.kind.touching}}** (punainen): osat koskettavat toisiaan ja sulautuvat tulostettaessa yhteen.

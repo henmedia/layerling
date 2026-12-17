@@ -85,7 +85,7 @@ Pada bahagian yang sangat kecil, pemegang itu sendiri boleh menghalang pandangan
 
 ## Memeriksa kelegaan
 
-Bahagian yang patut bergerak selepas dicetak - naga lentur, engsel yang dicetak di tempatnya, kotak dan penutupnya, gandar di dalam lubangnya - memerlukan jurang di antaranya. Terlalu kecil, dan ia akan melekat bersama; jika bertindih, ia tercetak sebagai satu bahagian. {{ui:editor.tool.clearance}}, di sebelah {{ui:editor.tool.loftSketches}}, memeriksanya sebelum anda mencetak. Ia mengambil objek yang dipilih, atau setiap objek yang kelihatan apabila tiada apa-apa dipilih (objek yang sama yang diambil oleh eksport), dan memeriksa setiap pasangan:
+Bahagian yang patut bergerak selepas dicetak - naga lentur, engsel yang dicetak di tempatnya, kotak dan penutupnya, gandar di dalam lubangnya - memerlukan jurang di antaranya. Terlalu kecil, dan ia akan melekat bersama; jika bertindih, ia tercetak sebagai satu bahagian. {{ui:editor.tool.clearance}}, dalam {{ui:editor.group.print}}, memeriksanya sebelum anda mencetak. Ia mengambil objek yang dipilih, atau setiap objek yang kelihatan apabila tiada apa-apa dipilih (objek yang sama yang diambil oleh eksport), dan memeriksa setiap pasangan:
 
 - **{{ui:clearance.kind.overlap}}** (merah): kedua-duanya berkongsi isi padu. Ia ditunjukkan dalam warna merah di dalam jasad, yang menjadi lutsinar, dan senarai menyatakan betapa besarnya.
 - **{{ui:clearance.kind.touching}}** (merah): kedua-duanya bersentuhan dan bercantum apabila dicetak.

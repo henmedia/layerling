@@ -85,7 +85,7 @@ Pe o piesă foarte mică, mânerele însele pot incomoda. [[Shift+Q]] le ascunde
 
 ## Verificarea jocului
 
-Piesele care trebuie să se miște după printare - un dragon flexi, o balama printată pe loc, o cutie și capacul ei, o axă în alezajul ei - au nevoie de un spațiu între ele. Prea puțin, și se lipesc; dacă se suprapun, se printează ca o singură piesă. {{ui:editor.tool.clearance}}, lângă {{ui:editor.tool.loftSketches}}, verifică asta înainte de printare. Ia obiectele selectate sau toate obiectele vizibile când nu este selectat nimic (aceleași pe care le ia un export) și verifică fiecare pereche:
+Piesele care trebuie să se miște după printare - un dragon flexi, o balama printată pe loc, o cutie și capacul ei, o axă în alezajul ei - au nevoie de un spațiu între ele. Prea puțin, și se lipesc; dacă se suprapun, se printează ca o singură piesă. {{ui:editor.tool.clearance}}, din {{ui:editor.group.print}}, verifică asta înainte de printare. Ia obiectele selectate sau toate obiectele vizibile când nu este selectat nimic (aceleași pe care le ia un export) și verifică fiecare pereche:
 
 - **{{ui:clearance.kind.overlap}}** (roșu): cele două au un volum comun. Se arată cu roșu în interiorul corpurilor, care devin transparente, iar lista spune cât de mare este.
 - **{{ui:clearance.kind.touching}}** (roșu): se ating și se sudează la printare.

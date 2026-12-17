@@ -85,7 +85,7 @@ Bunlar olmadan kısa bir süre çalışmak için [[Q]] tuşuna basın: seçimin 
 
 ## Boşluk kontrolü
 
-Baskıdan sonra hareket etmesi gereken parçaların — esnek bir ejderha, yerinde basılan bir menteşe, bir kutu ve kapağı, yuvasındaki bir mil — aralarında bir boşluk bulunması gerekir. Boşluk çok az olursa birbirlerine yapışırlar; çakışırlarsa tek parça olarak basılırlar. {{ui:editor.tool.loftSketches}} aracının yanındaki {{ui:editor.tool.clearance}}, baskıdan önce bunu kontrol eder. Seçili nesneleri veya hiçbir şey seçili değilse tüm görünür nesneleri (dışa aktarımın aldığı nesnelerin aynısını) alır ve her çifti kontrol eder:
+Baskıdan sonra hareket etmesi gereken parçaların — esnek bir ejderha, yerinde basılan bir menteşe, bir kutu ve kapağı, yuvasındaki bir mil — aralarında bir boşluk bulunması gerekir. Boşluk çok az olursa birbirlerine yapışırlar; çakışırlarsa tek parça olarak basılırlar. {{ui:editor.group.print}} grubundaki {{ui:editor.tool.clearance}}, baskıdan önce bunu kontrol eder. Seçili nesneleri veya hiçbir şey seçili değilse tüm görünür nesneleri (dışa aktarımın aldığı nesnelerin aynısını) alır ve her çifti kontrol eder:
 
 - **{{ui:clearance.kind.overlap}}** (kırmızı): ikisi ortak bir hacmi paylaşır. Gövdelerin içinde kırmızı olarak görünür, gövdeler yarı saydamlaşır ve liste hacmin büyüklüğünü söyler.
 - **{{ui:clearance.kind.touching}}** (kırmızı): birbirine değiyorlar ve basıldıklarında kaynayacaklar.

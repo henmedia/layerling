@@ -85,7 +85,7 @@ På en svært liten del kan selve håndtakene være i veien. [[Shift+Q]] skjuler
 
 ## Kontrollere klaring
 
-Deler som skal kunne bevege seg etter utskrift – en flexi-drage, et hengsel skrevet ut i ett stykke, en boks og lokket dens, en aksling i hullet sitt – trenger en spalte mellom seg. Blir spalten for smal, klistrer de seg sammen; overlapper de, skrives de ut som ett stykke. Verktøyet {{ui:editor.tool.clearance}}, ved siden av {{ui:editor.tool.loftSketches}}, kontrollerer dette før du skriver ut. Det tar for seg de valgte objektene, eller alle synlige objekter når ingenting er valgt (de samme som blir med i en eksport), og kontrollerer hvert par:
+Deler som skal kunne bevege seg etter utskrift – en flexi-drage, et hengsel skrevet ut i ett stykke, en boks og lokket dens, en aksling i hullet sitt – trenger en spalte mellom seg. Blir spalten for smal, klistrer de seg sammen; overlapper de, skrives de ut som ett stykke. Verktøyet {{ui:editor.tool.clearance}}, i {{ui:editor.group.print}}, kontrollerer dette før du skriver ut. Det tar for seg de valgte objektene, eller alle synlige objekter når ingenting er valgt (de samme som blir med i en eksport), og kontrollerer hvert par:
 
 - **{{ui:clearance.kind.overlap}}** (rød): de to deler volum. Overlappingen vises i rødt inni legemene, som blir gjennomsiktige, og listen oppgir hvor stor den er.
 - **{{ui:clearance.kind.touching}}** (rød): de berører hverandre og smelter sammen under utskrift.

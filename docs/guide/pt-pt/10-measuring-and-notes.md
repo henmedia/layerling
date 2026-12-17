@@ -85,7 +85,7 @@ Numa peça muito pequena, as próprias pegas podem atrapalhar. [[Shift+Q]] ocult
 
 ## Verificar folgas
 
-As peças que devem mover-se após a impressão — um dragão articulado, uma dobradiça impressa no lugar, uma caixa e a sua tampa, um eixo no seu furo — precisam de uma folga entre si. Folga a menos e ficam coladas; se se sobrepuserem, imprimem como uma só peça. {{ui:editor.tool.clearance}}, ao lado de {{ui:editor.tool.loftSketches}}, verifica isso antes de imprimires. Toma os objetos selecionados, ou todos os objetos visíveis quando nada está selecionado (os mesmos que uma exportação leva), e verifica cada par:
+As peças que devem mover-se após a impressão — um dragão articulado, uma dobradiça impressa no lugar, uma caixa e a sua tampa, um eixo no seu furo — precisam de uma folga entre si. Folga a menos e ficam coladas; se se sobrepuserem, imprimem como uma só peça. {{ui:editor.tool.clearance}}, em {{ui:editor.group.print}}, verifica isso antes de imprimires. Toma os objetos selecionados, ou todos os objetos visíveis quando nada está selecionado (os mesmos que uma exportação leva), e verifica cada par:
 
 - **{{ui:clearance.kind.overlap}}** (vermelho): os dois partilham um volume. Aparece a vermelho dentro dos corpos, que ficam translúcidos, e a lista indica o seu tamanho.
 - **{{ui:clearance.kind.touching}}** (vermelho): tocam-se e fundem-se ao imprimir.

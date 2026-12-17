@@ -85,7 +85,7 @@ På en mycket liten del kan handtagen själva vara i vägen. [[Shift+Q]] döljer
 
 ## Kontrollera spelrum
 
-Delar som ska kunna röra sig efter utskrift – en ledad flexi-drake, ett färdigmonterat gångjärn, en låda med lock eller en axel i ett hål – behöver ett mellanrum mellan sig. För lite, så smälter de ihop; överlappar de, skrivs allt ut i ett stycke. {{ui:editor.tool.clearance}}, bredvid {{ui:editor.tool.loftSketches}}, kontrollerar det innan du skriver ut. Verktyget granskar de markerade objekten, eller alla synliga objekt om inget är markerat (samma som vid export), och testar varje par:
+Delar som ska kunna röra sig efter utskrift – en ledad flexi-drake, ett färdigmonterat gångjärn, en låda med lock eller en axel i ett hål – behöver ett mellanrum mellan sig. För lite, så smälter de ihop; överlappar de, skrivs allt ut i ett stycke. {{ui:editor.tool.clearance}}, i {{ui:editor.group.print}}, kontrollerar det innan du skriver ut. Verktyget granskar de markerade objekten, eller alla synliga objekt om inget är markerat (samma som vid export), och testar varje par:
 
 - **{{ui:clearance.kind.overlap}}** (röd): delarna delar volym. Det lyser rött inne i kropparna som blir genomskinliga, och listan visar hur stor överlappningen är.
 - **{{ui:clearance.kind.touching}}** (röd): de nuddar varandra och smälter samman vid utskrift.
