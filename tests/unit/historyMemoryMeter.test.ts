@@ -150,5 +150,16 @@ describe("the editor's memory bar", () => {
     expect(toolbar).toMatch(/<FocusModeBar[\s\S]*?memoryMeter=\{memoryMeter\}[\s\S]*?\/>/);
     expect(toolbar).toMatch(/toolbar-brand-tagline[\s\S]{0,200}\{memoryMeter\}/);
     expect(focusBar).toContain("{memoryMeter}");
+    // The focus bar stretches its items to its height; the meter keeps its own and sits in the middle.
+    const focusCss = readFileSync(path.resolve(__dirname, "../../apps/web/src/app/focusMode.css"), "utf8");
+    expect(focusCss).toMatch(/\.focus-mode-bar \.history-memory-meter \{\s*align-self: center;/);
+  });
+
+  it("has a dark face in the dark theme, and the lit steps keep their colours there", () => {
+    const css = readFileSync(path.resolve(__dirname, "../../apps/web/src/app/globals.css"), "utf8");
+    expect(css).toMatch(/html\[data-theme="dark"\] \.history-memory-meter \{\s*background: var\(--tile\);/);
+    // The dark rule for the empty steps is weaker than the lit ones (two classes against three), so lit stays lit.
+    expect(css).toMatch(/html\[data-theme="dark"\] \.history-memory-meter span \{/);
+    expect(css).toContain(".history-memory-meter span.lit.zone-red { background: #e5392f; }");
   });
 });
