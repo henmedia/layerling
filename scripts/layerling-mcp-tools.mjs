@@ -2192,11 +2192,12 @@ export const tools = [
         allEdges: { type: "boolean" },
         amount: {
           anyOf: [{ type: "number" }, { type: "string", enum: ["largest"] }],
-          description: "The size in mm, or \"largest\": the largest size the picked edges still take, searched below maxAmount (Discussion #1635); the result says which it found as amount. Not with endAmount.",
+          description: "The size in mm, or \"largest\": the largest size the picked edges still take, searched below maxAmount (Discussion #1635); the result says which it found as amount. Not with endAmount. A negative size of a fillet or chamfer runs the edges out instead (see outward).",
         },
         maxAmount: { type: "number", description: "With amount \"largest\": search below this size in mm. Default: the body's largest measure." },
         endAmount: { type: "number", description: "Fillet of one edge only: the radius at the edge's other end, for a radius that changes along it (#687)." },
         concave: { type: "boolean", description: "Fillet only: scoop the edges out instead of rounding them (#1160), a quarter-round of radius amount along each edge. Straight and curved edges (the rim of a hole or a cylinder); on a curved edge the radius must be smaller than its tightest bend, and picked edges must lie more than twice the radius apart. Not with endAmount." },
+        outward: { type: "boolean", description: "Fillet or chamfer only: run the edges out into a foot instead of cutting them back (Discussion #2775), what a negative amount in the edge tool does: a cove (fillet) or a 45 degree wedge (chamfer, chamferAngle is not used) of size amount, added along the flat face beside each edge. Of the two faces at an edge the flat one is used, and of two flat ones the one lying flattest: bottom edges flare out over the plate like the shape's Foot Flare, top edges into a brim. Every picked edge needs a flat face beside it. Not with concave or endAmount." },
         chamferAngle: { type: "number" },
         sharpAngle: { type: "number" },
         quality: { type: "string", enum: ["draft", "standard", "fine"] },
@@ -2216,7 +2217,7 @@ export const tools = [
         index: { type: "number", description: "Which of the object's edgeTreatments, 0 the oldest. Default: the newest." },
         amount: {
           anyOf: [{ type: "number" }, { type: "string", enum: ["largest"] }],
-          description: "The new size in mm, or \"largest\": the largest size its edges still take, searched below maxAmount.",
+          description: "The new size in mm, or \"largest\": the largest size its edges still take, searched below maxAmount. A fillet or chamfer run out (outward, Discussion #2775) keeps running out with a negative size; a positive size cuts its edges back again, and a negative one runs a plain fillet or chamfer out.",
         },
         maxAmount: { type: "number", description: "With amount \"largest\": search below this size in mm." },
         chamferAngle: { type: "number", description: "Chamfer or chamfillet only: its new angle." },

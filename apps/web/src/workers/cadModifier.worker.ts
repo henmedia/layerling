@@ -25,6 +25,7 @@ import { boxFrameSolid } from "@/lib/cadBoxFrame";
 import { CANNOT_OFFSET_MESSAGE, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, shellLoftByCavity, shellSolid, shellSolidOutward, shellThreadByCore, threadShellCoreOf, type ThreadShellCore } from "@/lib/cadShell";
 import { chamfilletSolid } from "@/lib/cadChamfillet";
 import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
+import { outwardEdgeSolid } from "@/lib/cadOutwardEdge";
 import { isBundleScopeKey } from "@/lib/cadModifierGroups";
 import { cadLidSolid } from "@/lib/cadLid";
 import { concaveFilletSolid } from "@/lib/cadConcaveFillet";
@@ -1278,6 +1279,8 @@ function treatEdges(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], r
     return cad.filletVariable(solid, edges[0], request.amount, request.endAmount);
   }
   if (request.kind === "fillet" && request.concave) return concaveFilletSolid(cad, solid, edges, request.amount);
+  // A "negative" fillet or chamfer (Discussion #2775) runs the edge out into a foot instead of cutting it back.
+  if ((request.kind === "fillet" || request.kind === "chamfer") && request.outward) return outwardEdgeSolid(cad, solid, edges, request.amount, request.kind === "chamfer");
   if (request.kind === "fillet") return cad.fillet(solid, edges, request.amount);
   if (request.kind === "chamfillet") return chamfilletSolid(cad, solid, edges, request.amount, request.chamferAngle);
   return Math.abs(request.chamferAngle - 45) < 0.001
@@ -1297,6 +1300,8 @@ const NEAR_LIMIT_SHRINKS = [0.0001, 0.005] as const;
 function treatEdgesNearLimit(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], request: Extract<CadModifierWorkerRequest, { type: "preview" }>) {
   if (request.kind !== "fillet" && request.kind !== "chamfer" && request.kind !== "chamfillet") return null;
   if (request.kind === "fillet" && request.concave) return null;
+  // An outward fillet or chamfer adds to the body and takes no face away: no size is too large for a face beside it.
+  if (request.outward) return null;
   for (const shrink of NEAR_LIMIT_SHRINKS) {
     const amount = request.amount - shrink;
     const endAmount = request.endAmount === undefined ? undefined : request.endAmount - shrink;
@@ -1352,7 +1357,7 @@ const CHAIN_START_BUDGET_MS = 3000;
 
 // A refused chamfer or fillet begun from another edge of the same smooth chain (#1980, lib/cadChainStart.ts).
 function treatFromOtherStart(cad: OcctKernel, solid: ShapeHandle, entries: { id: number; edge: ShapeHandle }[], request: Extract<CadModifierWorkerRequest, { type: "preview" }>) {
-  if (request.kind !== "chamfer" && request.kind !== "chamfillet" && (request.kind !== "fillet" || request.endAmount !== undefined || request.concave)) return null;
+  if (request.outward || (request.kind !== "chamfer" && request.kind !== "chamfillet" && (request.kind !== "fillet" || request.endAmount !== undefined || request.concave))) return null;
   return treatFromOtherChainEdge(cad, edgeInfos, edgeHandles, entries, request.amount, (edges) => treatEdges(cad, solid, edges, request), (body) => cadHasSolidBody(cad, body), isFatalKernelFault, performance.now() + CHAIN_START_BUDGET_MS);
 }
 
@@ -1362,7 +1367,7 @@ const CORNER_EDGE_BUDGET_MS = 3000;
 // (#1178): the bridges between two picked edges together, then each short edge on its own. The first
 // that gives a body wins; none, and the refusal stands as it was.
 function treatWithCornerEdges(cad: OcctKernel, solid: ShapeHandle, entries: { id: number; edge: ShapeHandle }[], request: Extract<CadModifierWorkerRequest, { type: "preview" }>) {
-  if (request.kind !== "chamfer" && (request.kind !== "fillet" || request.endAmount !== undefined || request.concave)) return null;
+  if (request.outward || (request.kind !== "chamfer" && (request.kind !== "fillet" || request.endAmount !== undefined || request.concave))) return null;
   const { bridges, others } = cornerEdgeCandidates(edgeInfos, entries.map((entry) => entry.id), request.amount);
   const attempts = [...(bridges.length > 1 ? [bridges] : []), ...[...bridges, ...others].map((id) => [id])];
   const deadline = performance.now() + CORNER_EDGE_BUDGET_MS;
@@ -1392,7 +1397,7 @@ function polylineLength(points: number[]) {
 // A refused chamfer or fillet tried once more past the sharp inner corners at the ends of the picked edges (the notches
 // where the discs of a cloud meet): the corners taken along, or rounded first a little (lib/cadInnerCorners.ts).
 function treatPastInnerCorners(cad: OcctKernel, solid: ShapeHandle, entries: { id: number; edge: ShapeHandle }[], request: Extract<CadModifierWorkerRequest, { type: "preview" }>) {
-  if (request.kind !== "chamfer" && (request.kind !== "fillet" || request.endAmount !== undefined || request.concave)) return null;
+  if (request.outward || (request.kind !== "chamfer" && (request.kind !== "fillet" || request.endAmount !== undefined || request.concave))) return null;
   const deadline = performance.now() + INNER_CORNER_BUDGET_MS;
   const touchingIds = edgesTouchingEnds(edgeInfos, entries.map((entry) => entry.id));
   // An edge shorter than the size, a sliver where one disc barely shows between two others, leaves the kernel nothing
@@ -1407,7 +1412,8 @@ function treatPastInnerCorners(cad: OcctKernel, solid: ShapeHandle, entries: { i
   return result ? { ...result, count: corners.length } : null;
 }
 
-function isPlainTreatment(request: { kind: string; concave?: boolean }) {
+function isPlainTreatment(request: { kind: string; concave?: boolean; outward?: boolean }) {
+  if (request.outward) return false;
   return request.kind === "chamfer" || (request.kind === "fillet" && !request.concave);
 }
 
@@ -1489,6 +1495,7 @@ async function largestWorkingAmount(request: Extract<CadModifierWorkerRequest, {
       chamferAngle: request.chamferAngle,
       ...(ratio !== null ? { endAmount: amount * ratio } : {}),
       ...(request.concave ? { concave: true } : {}),
+      ...(request.outward ? { outward: true } : {}),
     };
   };
   const deadline = performance.now() + LARGEST_SEARCH_BUDGET_MS;
@@ -1788,7 +1795,7 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
           } else if (!retried && !pastCorners) {
             const rawMessage = error instanceof Error ? error.message : String(error ?? "");
             // A curve bending round the outside tighter than the radius is said with its number and marked (#1473).
-            const bend = request.kind === "fillet" && !request.concave
+            const bend = request.kind === "fillet" && !request.concave && !request.outward
               ? tightestOutsideBend(activeCad, solid, componentEntries, Math.min(request.amount, request.endAmount ?? request.amount), performance.now() + TIGHT_BEND_BUDGET_MS)
               : null;
             if (bend) throw new EdgeTreatmentError(tightBendMessage(bend.radius), bend.edgeIds, bend.radius);
