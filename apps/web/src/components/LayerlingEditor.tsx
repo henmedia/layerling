@@ -11490,7 +11490,10 @@ export function LayerlingEditor({
     const hole = textHole
       ? withHoleMode(textHole, true)
       : clearance > 0.0001
-      ? (await offsetShape(part, clearance, false, "round", true)).shape
+      ? (await offsetShape(part, clearance, false, "round", true).catch((error: unknown) => {
+          // The panel names the part in front of a failure to grow it: two bodies are selected (Discussion #2799).
+          throw Object.assign(error instanceof Error ? error : new Error(String(error)), { grownPart: true });
+        })).shape
       : withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(part, "cutout"), true);
     const result = await buildGroupedShapeOffThread([host, hole], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
@@ -11553,7 +11556,7 @@ export function LayerlingEditor({
         if (cutOutRunRef.current !== run) return;
         // Growing the part in the kernel that does not finish said only that the worker was restarted.
         const message = error instanceof Error
-          ? (error.message.includes("Timed out waiting for the CAD worker") ? t("cutOut.errorTooSlow") : error.message.includes("This body cannot be grown or shrunk by this distance") ? t("offset.errorBody", { name: displayShapeName(part), message: localizedError(error.message) }) : localizedError(error.message))
+          ? (error.message.includes("Timed out waiting for the CAD worker") ? t("cutOut.errorTooSlow") : "grownPart" in error ? t("offset.errorBody", { name: displayShapeName(part), message: localizedError(error.message) }) : localizedError(error.message))
           : String(error);
         setCutOutTool((current) => current ? { ...current, busy: false, error: message } : current);
       });

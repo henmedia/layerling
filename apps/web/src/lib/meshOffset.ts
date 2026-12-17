@@ -27,11 +27,11 @@ export function offersMeshOffset(shape: WorkplaneShape) {
 /**
  * Whether a body the kernel could not grow may go the mesh way although it is no mesh (Discussion #2799): a cove at its
  * smallest radius runs out in an edge without thickness, which the kernel's offset cannot follow. Not a bundle and not
- * a text, and not a body with more triangles than the mesh way takes: there the kernel's own message stands, as a
+ * a text, not a group drawn from its parts (their meshes overlap and are no one body), and not a body with more triangles than the mesh way takes: there the kernel's own message stands, as a
  * parametric body cannot be simplified.
  */
 export function offersMeshFallback(shape: WorkplaneShape) {
-  return shape.kind !== "text" && shape.groupOperation !== "bundle" && meshForShape(shape).faces.length <= MESH_OFFSET_MAX_TRIANGLES;
+  return shape.kind !== "text" && shape.groupOperation !== "bundle" && !shape.groupedShapes?.length && meshForShape(shape).faces.length <= MESH_OFFSET_MAX_TRIANGLES;
 }
 
 export type MeshOffsetResult =

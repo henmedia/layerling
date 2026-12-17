@@ -13,6 +13,7 @@ describe("a clearance for a body the CAD kernel cannot grow", () => {
     expect(offersMeshFallback(cove())).toBe(true);
     expect(offersMeshFallback(cove({ kind: "text" }))).toBe(false);
     expect(offersMeshFallback(cove({ groupOperation: "bundle" }))).toBe(false);
+    expect(offersMeshFallback(cove({ groupedShapes: [cove(), cove()] }))).toBe(false);
   });
 
   it("grows the cove of the report as a mesh", async () => {
