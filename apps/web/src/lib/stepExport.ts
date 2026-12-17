@@ -1162,6 +1162,58 @@ export function stepColorForKernel(color: string): [number, number, number, numb
   return [channel(0), channel(2), channel(4), 255];
 }
 
+/** Strips C0/DEL control characters from a STEP product name before handing it to OCCT. */
+export function sanitizeStepPartName(name: string): string {
+  return name.replace(/[\r\n\t]+/g, " ").replace(/[\u0000-\u001f\u007f]/g, "").trim();
+}
+
+/**
+ * ISO 10303-21 section 7.3.3.1 restricts STEP Part 21 string literals to printable 7-bit ASCII (0x20..0x7E).
+ * OCCT writes UTF-8 bytes verbatim into single-quoted literals; encode non-ASCII runs as \X2\...\X0\ (BMP)
+ * and \X4\...\X0\ (astral) so strict CAD importers accept the file. Pure ASCII STEP files are returned untouched.
+ */
+export function encodeStepNonAsciiStrings(step: string): string {
+  if (/^[\n\r\x20-\x7e]*$/.test(step)) return step;
+  return step.replace(/\/\*[\s\S]*?\*\/|'(?:''|[^'])*'/g, (token) => {
+    if (token.startsWith("/*") || /^[\x20-\x7e]*$/.test(token)) return token;
+    const inner = token.slice(1, -1);
+    let out = "'";
+    let mode: "" | "x2" | "x4" = "";
+    for (const ch of inner) {
+      const cp = ch.codePointAt(0)!;
+      if (cp >= 0x20 && cp <= 0x7e) {
+        if (mode) {
+          out += "\\X0\\";
+          mode = "";
+        }
+        out += ch;
+      } else if (cp >= 0x80 && cp <= 0xffff) {
+        if (mode === "x4") {
+          out += "\\X0\\";
+          mode = "";
+        }
+        if (mode !== "x2") {
+          out += "\\X2\\";
+          mode = "x2";
+        }
+        out += cp.toString(16).toUpperCase().padStart(4, "0");
+      } else if (cp > 0xffff) {
+        if (mode === "x2") {
+          out += "\\X0\\";
+          mode = "";
+        }
+        if (mode !== "x4") {
+          out += "\\X4\\";
+          mode = "x4";
+        }
+        out += cp.toString(16).toUpperCase().padStart(8, "0");
+      }
+    }
+    if (mode) out += "\\X0\\";
+    return `${out}'`;
+  });
+}
+
 export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<StepExportResult> {
   const brep = await loadBrepWithOcct();
   // Everything the export makes in the kernel - the bodies, the holes, the cuts and joins, the turned copies - goes
@@ -1176,7 +1228,7 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
   let exportedCount: number;
   const skipped: SkippedShape[] = [];
   try {
-    const parts = (await buildScope(brep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS })).map((part) => ({ shape: toCadZUp(brep, part.solid), name: part.name, color: part.color }));
+    const parts = (await buildScope(brep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS })).map((part) => ({ shape: toCadZUp(brep, part.solid), name: sanitizeStepPartName(part.name), color: part.color }));
 
     if (parts.length === 0) {
       // Der Aufrufer uebersetzt diesen Fall; der Text hier ist nur fuer Protokolle.
@@ -1203,6 +1255,7 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
     }
   }
   if (!step) throw new Error("STEP export failed: Failed to write STEP file");
+  step = encodeStepNonAsciiStrings(step);
 
   return { blob: new Blob([step], { type: "application/STEP" }), exportedCount, skipped };
 }
