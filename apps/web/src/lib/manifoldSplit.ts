@@ -250,6 +250,8 @@ export type SplitConnectorPlan = {
   teeth?: SplitTeethPiece[];
   /** All cut-face pieces when there are more than one, so each toothed piece's mask stays clear of the others. */
   teethFaces?: ReadonlyArray<readonly SectionRing[]>;
+  /** Index of each `teeth` entry into `teethFaces` (parallel to `teeth`), so `applySplitTeeth` never subtracts a piece from its own territory. */
+  teethFaceIndices?: number[];
   tally: SplitConnectorTally;
 };
 
@@ -1482,10 +1484,12 @@ function planSplitTeeth(
     return slice;
   };
   const teeth: SplitTeethPiece[] = [];
+  const teethFaceIndices: number[] = [];
   let placed = 0;
   let tooSmall = 0;
   let tooThin = 0;
-  for (const rings of ordered) {
+  for (let faceIndex = 0; faceIndex < ordered.length; faceIndex += 1) {
+    const rings = ordered[faceIndex];
     const piece = placeTeethOnPiece(rings, options);
     if (!piece) {
       tooSmall += 1;
@@ -1509,6 +1513,7 @@ function planSplitTeeth(
       continue;
     }
     teeth.push(piece);
+    teethFaceIndices.push(faceIndex);
     placed += piece.count;
   }
   return {
@@ -1517,7 +1522,7 @@ function planSplitTeeth(
     points: [],
     tongues: [],
     teeth,
-    ...(ordered.length > 1 ? { teethFaces: ordered } : {}),
+    ...(ordered.length > 1 ? { teethFaces: ordered, teethFaceIndices } : {}),
     tally: { placed, faces: ordered.length, tooSmall, tooThin },
   };
 }
@@ -1664,13 +1669,15 @@ function applySplitTeeth(
   });
   const territories: CrossSectionSolid[] = [];
   let claimed: CrossSectionSolid | null = null;
-  for (const piece of teeth) {
+  for (let pieceIndex = 0; pieceIndex < teeth.length; pieceIndex += 1) {
+    const piece = teeth[pieceIndex];
     const ownSection = new runtime.CrossSection(piece.rings as [number, number][][], "EvenOdd");
     created.push(ownSection);
     const grown = ownSection.offset(maxBand, "Miter", LIP_MITER);
     created.push(grown);
     let territory = grown;
-    const others = faceSections.filter((_, index) => allFaces[index] !== piece.rings);
+    const ownFaceIndex = plan.teethFaceIndices ? plan.teethFaceIndices[pieceIndex] : pieceIndex;
+    const others = faceSections.filter((_, index) => index !== ownFaceIndex);
     if (others.length) {
       const otherUnion = others.length === 1 ? others[0] : runtime.CrossSection.union(others);
       if (otherUnion !== others[0]) created.push(otherUnion);
