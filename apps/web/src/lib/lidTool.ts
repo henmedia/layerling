@@ -17,7 +17,9 @@ import { roundSideCount } from "@/lib/roundSideCount";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { screwBossSize } from "@/lib/screwBoss";
 import { screwHoleFields } from "@/lib/screwHoleSizes";
-import { canonicalizeShape, isNonSolidShape, shapeHasShapeDeform, shapeWidth, shellRebuildEntry, shellSizingBody } from "@/lib/workplaneShapes";
+import { canonicalizeShape, isNonSolidShape, shapeDepth, shapeHasShapeDeform, shapeWidth, shellRebuildEntry, shellSizingBody } from "@/lib/workplaneShapes";
+import { textLetterSize, textLetterSizePatch } from "@/lib/nameTag";
+import { MAX_TEXT_SPACING, MIN_TEXT_SPACING } from "@/lib/textGeometry";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -292,6 +294,21 @@ export type LidOptions = {
    * the compartment; `none` for no labels. Cut in, never raised: the lid lies flat as it prints and stacks as before.
    */
   labelSide: LidLabelSide;
+  /**
+   * Which way the labels read, turned anticlockwise by this many degrees: 0, 90, 180 or 270. Looking at the face they are
+   * cut into, outside on the closed box from above, inside on the lid opened over the back, as one hinged there opens
+   * (and as it is turned over to print, before a lid hinged at the back or the front is laid half round): 0 reads from
+   * the front as before, 90 from the right, 180 from the back, 270 from the left. Turned across, a label takes the
+   * compartment's depth for its length and its width for its height.
+   */
+  labelTurn: LidLabelTurn;
+  /**
+   * How tall the labels' capitals stand, in mm, 1 to 30; 0 (the default) for as large as each compartment allows, as
+   * before. A size too large for a compartment is made as small as fits it there.
+   */
+  labelSize: number;
+  /** Room between the labels' letters on top of the font's own, in per cent of the letter size, -50 to 300 (the text shape's spacing). */
+  labelSpacing: number;
   /** The labels, one for each compartment in `lidRooms` order (rows from the back, each from the left); empty for none. */
   labels: string[];
   /**
@@ -346,6 +363,12 @@ export const LID_CORNER_SCREW_HEADS: readonly LidCornerScrewHead[] = ["countersu
 
 export type LidLabelSide = "none" | "outside" | "inside";
 export const LID_LABEL_SIDES: readonly LidLabelSide[] = ["none", "outside", "inside"];
+/** Which way a lid's labels read (see `LidOptions.labelTurn`). */
+export type LidLabelTurn = 0 | 90 | 180 | 270;
+export const LID_LABEL_TURNS: readonly LidLabelTurn[] = [0, 90, 180, 270];
+/** The least and the most a lid's labels' capitals stand tall where their size is set, in mm (0 is automatic). */
+export const MIN_LID_LABEL_SIZE = 1;
+export const MAX_LID_LABEL_SIZE = 30;
 export const MAX_LID_LABELS = 64;
 export const MAX_LID_LABEL_LENGTH = 24;
 /** How deep a label is cut into the plate, in mm, and how much of the plate it leaves at least. */
@@ -406,7 +429,7 @@ export const LID_DEFAULTS: LidOptions = {
   flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, gripNotches: 0, gripWidth: 8, gripDepth: 1.5, slideSide: "front", slideFrame: 0,
   latches: 0, latchBack: false, latchSides: 0, latchWidth: DEFAULT_LID_LATCH_WIDTH, latchGrip: DEFAULT_LID_LATCH_GRIP, latchInPlace: false,
   latchStyle: "clip", turnLength: DEFAULT_LID_TURN_LENGTH, hookLength: DEFAULT_LID_HOOK_LENGTH, drawClamp: DEFAULT_LID_DRAW_CLAMP, snapUndercut: DEFAULT_LID_SNAP_UNDERCUT, boltDiameter: 6, boltPlay: 0.3, boltTravel: 4, sliderWidth: 22, sliderPlay: 0.3, latchLabel: "OPEN", stackTop: false, leaveOpenings: true,
-  labelSide: "none", labels: [], centreOnPlate: true, split: "none", splitCounts: [],
+  labelSide: "none", labelTurn: 0, labelSize: 0, labelSpacing: 0, labels: [], centreOnPlate: true, split: "none", splitCounts: [],
 };
 /**
  * What a lid starts from with this printer's play (printerPlay.ts): the gap per side and the hinge pin's play take it,
@@ -603,6 +626,12 @@ const BUMP_TWO_FROM = 80;
 const BUMP_ROUND_COUNT = 4;
 /** How far from the end of a straight side a bump moved off a finger notch stays, in mm: short of where the corner starts to turn. */
 const BUMP_SIDE_KEEP = 3;
+/**
+ * How far a bump facing a thin divider moves along its side, in mm, the way the outline runs there: the two compartments'
+ * outlines run opposite ways along their divider, so the bumps on its two sides come to lie twice that apart, and
+ * each dimple has the divider's whole thickness behind it but DIMPLE_SKIN.
+ */
+const BUMP_ASIDE = 2;
 /** How far inside the lip or rim a bump's cut-off back lies, in mm, so it does not lie in the lip's or rim's own face. */
 const FACE_HAIR = 0.05;
 /** How many sides a bump's and a dimple's ball has round. */
@@ -1173,6 +1202,14 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   if (typeof value?.latchLabel === "string") result.latchLabel = value.latchLabel.replace(/\s+/g, " ").trim().slice(0, MAX_LID_LATCH_LABEL).trim();
   const labelSide = typeof value?.labelSide === "string" ? value.labelSide.trim().toLowerCase() : "";
   if ((LID_LABEL_SIDES as readonly string[]).includes(labelSide)) result.labelSide = labelSide as LidLabelSide;
+  // Any angle goes to the nearest quarter turn, a negative one counted the other way round: -90 is 270.
+  const labelTurn = finiteNumber(value?.labelTurn);
+  if (labelTurn !== null) result.labelTurn = ((((Math.round(labelTurn / 90) * 90) % 360) + 360) % 360) as LidLabelTurn;
+  // Nothing, or less than nothing, is the automatic size; a size is in tenths of a millimetre within its limits.
+  const labelSize = finiteNumber(value?.labelSize);
+  if (labelSize !== null) result.labelSize = labelSize <= 0 ? 0 : clamp(Math.round(labelSize * 10) / 10, MIN_LID_LABEL_SIZE, MAX_LID_LABEL_SIZE);
+  const labelSpacing = finiteNumber(value?.labelSpacing);
+  if (labelSpacing !== null) result.labelSpacing = clamp(Math.round(labelSpacing * 10) / 10, MIN_TEXT_SPACING, MAX_TEXT_SPACING);
   // Never the defaults' own list: one for each compartment, the empty ones at the end left out.
   const labels = (Array.isArray(value?.labels) ? value.labels : result.labels).slice(0, MAX_LID_LABELS)
     .map((label) => (typeof label === "string" || typeof label === "number" ? String(label).replace(/\s+/g, " ").trim().slice(0, MAX_LID_LABEL_LENGTH).trim() : ""));
@@ -4109,9 +4146,12 @@ export type LidLatch = {
  * middle of the label on the lid's face (scene frame), how wide and how high (front to back) the room for it is, how
  * deep it is cut, and whether that face looks up as the lid lies (`up`) or lies on the plate, where the text is cut
  * mirrored front to back so it reads right once the lid is turned over. `turn`: how far the lid lies turned about the up
- * axis, in degrees (a box standing turned).
+ * axis, in degrees (a box standing turned). `spin`: how far the label itself is turned on the lid as it lies, before
+ * that, anticlockwise seen from above (`labelTurn`, the other way round in a face that lies on the plate). `size`: how
+ * tall its capitals are asked to stand, in mm (`labelSize`; none for as large as the room allows); `spacing`: the room
+ * between its letters, in per cent of their size (`labelSpacing`).
  */
-export type LidLabel = { index: number; text: string; point: [number, number, number]; width: number; height: number; depth: number; up: boolean; turn?: number };
+export type LidLabel = { index: number; text: string; point: [number, number, number]; width: number; height: number; depth: number; up: boolean; turn?: number; spin?: number; size?: number; spacing?: number };
 
 export type LidResult = { lid: ManifoldSolid; lids?: number; labels?: LidLabel[]; rooms?: [number, number][]; leaning?: boolean; openings?: number; magnets?: LidMagnets; cornerScrews?: LidCornerScrews; hinge?: LidHinge; latch?: LidLatch; clickBumps?: LidClickBumps; handle?: LidHandleResult; screw?: LidScrew; bayonet?: LidBayonet; slide?: LidSlide; tether?: LidTether; flipTop?: LidFlipTop; grip?: LidGrip } | { error: LidError };
 
@@ -4250,7 +4290,11 @@ function splitLidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
         labels = owner.map((index) => (index >= 0 ? options.labels[index] ?? "" : ""));
       }
       owners.push(owner);
-      const result = lidForStandingSolid(runtime, piece, { ...options, clickBumpsOn: "all", split: "none", splitCounts: [], labels, labelSide: labelled ? options.labelSide : "none" });
+      // The piece's click bumps go into the whole divider at its cut, not just the half the piece has of it: they keep to
+      // the whole box's outline, and clear of what is open beyond the piece's cuts, the other lids' compartments.
+      const footprint = keep(created, keep(created, runtime.CrossSection.square([max[0] - min[0], max[1] - min[1]])).translate([min[0], min[1]]));
+      const beyond = keep(created, opening.subtract(footprint));
+      const result = lidForStandingSolid(runtime, piece, { ...options, clickBumpsOn: "all", split: "none", splitCounts: [], labels, labelSide: labelled ? options.labelSide : "none" }, undefined, { outline, beyond });
       if ("error" in result) return result;
       results.push(result);
     }
@@ -4674,8 +4718,12 @@ function rimOpenAtSide(rim: CrossSection, created: { delete?: () => void }[]) {
  * `lidForSolid` for a body as it stands: a box's sides run across and front to back. With `slope`, the body is a box with
  * a rim that slopes, sheared level (`slideLidForSolid`), and `tilt` that rim's rise per mm along x and y: the lid is
  * sheared back by it before it is laid down to print.
+ * With `whole`, the body is one piece of a box split for several lids (`splitLidForStandingSolid`): `outline` is that
+ * box's outline at the rim (z up) and `beyond` what is open of it outside the piece, the other lids' compartments. The
+ * click bumps then reach into the dividers the piece was cut through as far as into any other wall, the dimples of the
+ * lid on the other side kept apart from its own.
  */
-function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions, tilt?: { a: number; b: number }): LidResult {
+function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions, tilt?: { a: number; b: number }, whole?: { outline: CrossSection; beyond: CrossSection }): LidResult {
   const created: { delete?: () => void }[] = [];
   // What is handed back is not deleted with the rest.
   const handed = new Set<unknown>();
@@ -6057,23 +6105,60 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       outer: bumpLevel && lean?.rim ? keep(created, bumpLevel.clear.offset(options.gap + options.wall, "Round", 2, 48)) : outer,
     };
     if (options.clickBumps && !slide) {
-      const { opening, outline, inner, outer } = atBumps;
+      const { opening, outline: own, inner, outer } = atBumps;
       const onLip = options.type !== "cap";
+      // A piece of a split box: its cuts lie in the middle of dividers, which go on into the next piece. The bumps and
+      // dimples are kept within the whole box's walls, and apart from the next piece's compartments beyond them.
+      const split = onLip && whole && !bumpLevel ? whole : null;
+      const outline = split ? split.outline : own;
+      const neighbours = split ? split.beyond : null;
       const middle = top - options.depth / 2;
       const reach = options.clickBumpHeight;
       const inward = options.gap + reach - BUMP_RADIUS;
       const hingeWay: Point = [Math.sin((turn * Math.PI) / 180), Math.cos((turn * Math.PI) / 180)];
       const round = (offset: number) => keep(created, opening.offset(offset, "Round", 2, 48));
       // The faces they stand on: the lip in each part of the opening, or the rim's inside. A bump facing a wall between two
-      // parts is left out where that wall could not keep DIMPLE_SKIN with a dimple from the other side as well.
+      // parts stays in the side's middle where that wall keeps DIMPLE_SKIN with a dimple from the other side as well
+      // (`others`). Where the wall is too thin for that, the bump moves BUMP_ASIDE along its side, so the dimples on the
+      // wall's two sides do not meet, and the wall only has to keep DIMPLE_SKIN behind the one (`thin`).
       const pieces = onLip ? opening.decompose().map((piece) => keep(created, piece)) : [];
-      const faces: { contour: CrossSection; others: CrossSection | null }[] = !onLip
-        ? [{ contour: inner, others: null }]
-        : pieces.length > 1
-          ? pieces.map((piece) => ({ contour: keep(created, piece.offset(-options.gap, "Round", 2, 48)), others: keep(created, keep(created, opening.subtract(piece)).offset(DIMPLE_SKIN + reach + DIMPLE_PLAY, "Round", 2, 48)) }))
-          : [{ contour: round(-options.gap), others: null }];
+      // Every compartment of the whole box, this lid's first: a split lid's piece reckons with its neighbours' as well.
+      const rooms = neighbours && neighbours.area() > 1e-6 ? [...pieces, ...neighbours.decompose().map((piece) => keep(created, piece))] : pieces;
+      const everything = neighbours ? keep(created, opening.add(neighbours)) : opening;
+      const wallsOf = (room: CrossSection) => {
+        const rest = keep(created, everything.subtract(room));
+        return { others: keep(created, rest.offset(DIMPLE_SKIN + reach + DIMPLE_PLAY, "Round", 2, 48)), thin: keep(created, rest.offset(DIMPLE_SKIN, "Round", 2, 48)) };
+      };
+      const faces: { contour: CrossSection; others: CrossSection | null; thin: CrossSection | null }[] = !onLip
+        ? [{ contour: inner, others: null, thin: null }]
+        : rooms.length > 1 && pieces.length
+          ? pieces.map((piece) => ({ contour: pieces.length > 1 ? keep(created, piece.offset(-options.gap, "Round", 2, 48)) : round(-options.gap), ...wallsOf(piece) }))
+          : [{ contour: round(-options.gap), others: null, thin: null }];
       const clearOfNotch = notch ? keep(created, notch.area.offset(NOTCH_SKIN, "Round", 2, 48)) : null;
       const dimpleReach = BUMP_RADIUS + DIMPLE_PLAY;
+      const dimpleAt = (centre: Point) => keep(created, keep(created, runtime.CrossSection.circle(dimpleReach, BUMP_SIDES)).translate([centre[0], centre[1]]));
+      const meets = (centre: Point, area: CrossSection | null) => !!area && keep(created, dimpleAt(centre).intersect(area)).area() > 1e-3;
+      // Where a bump facing a thin divider goes: moved along its side, as far as the side goes on, or nowhere.
+      const aside = (place: { point: Point; outward: Point; along: Point; reach: number }, walls: { others: CrossSection | null; thin: CrossSection | null }): Point | null => {
+        if (!walls.thin || place.reach - BUMP_SIDE_KEEP < BUMP_ASIDE) return null;
+        const centre: Point = [place.point[0] + place.along[0] * BUMP_ASIDE + place.outward[0] * inward, place.point[1] + place.along[1] * BUMP_ASIDE + place.outward[1] * inward];
+        return meets(centre, walls.thin) ? null : centre;
+      };
+      // The bumps moved aside in every other compartment: where the sides of two compartments along one divider are not
+      // as long as each other, two of them could still meet, and then both are left out. Found once, when first asked for.
+      let movedAside: Point[][] | null = null;
+      const asideElsewhere = (number: number) => {
+        movedAside ??= rooms.map((room) => {
+          const walls = wallsOf(room);
+          return clickBumpPlaces(keep(created, room.offset(-options.gap, "Round", 2, 48)).toPolygons() as Point[][])
+            .flatMap((place) => {
+              const middle: Point = [place.point[0] + place.outward[0] * inward, place.point[1] + place.outward[1] * inward];
+              const centre = meets(middle, walls.others) ? aside(place, walls) : null;
+              return centre ? [centre] : [];
+            });
+        });
+        return movedAside.flatMap((centres, room) => (room === number ? [] : centres));
+      };
       const besideNotch = notch ? middle - dimpleReach < notch.high + NOTCH_SKIN && middle + dimpleReach > notch.low - NOTCH_SKIN : false;
       const centres: Point[] = [];
       // With `dividers` a bump stays only where another compartment lies across its wall: looking out from its place,
@@ -6104,7 +6189,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
             .some((look) => across([point[0] + along[0] * way * look, point[1] + along[1] * way * look], outward));
           return across(point, outward) || (aside(1) && aside(-1));
         };
-        for (const { point, outward, along, reach: sideReach } of clickBumpPlaces(face.contour.toPolygons() as Point[][])) {
+        for (const place of clickBumpPlaces(face.contour.toPolygons() as Point[][])) {
+          const { point, outward, along, reach: sideReach } = place;
           if (dividersOnly && !onDivider(point, outward, along, sideReach)) continue;
           // The lid turns on the hinge's side, so none goes there.
           if (options.hinge && outward[0] * hingeWay[0] + outward[1] * hingeWay[1] > Math.SQRT1_2) continue;
@@ -6112,14 +6198,19 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
           // `null` where it cannot go; `"notch"` where only a finger notch is in the way.
           const clear = (spot: Point): Point | null | "notch" => {
             const centre: Point = [spot[0] + way[0] * inward, spot[1] + way[1] * inward];
-            const room = keep(created, keep(created, runtime.CrossSection.circle(dimpleReach, BUMP_SIDES)).translate([centre[0], centre[1]]));
-            if (face.others && keep(created, room.intersect(face.others)).area() > 1e-3) return null;
+            if (meets(centre, face.others)) return null;
             // A dimple in the wall behind a finger notch would leave less of it than either keeps.
-            if (clearOfNotch && besideNotch && keep(created, room.intersect(clearOfNotch)).area() > 1e-3) return "notch";
+            if (besideNotch && meets(centre, clearOfNotch)) return "notch";
             return centre;
           };
           let found = clear(point);
           let centre: Point | null = found === "notch" || found === null ? null : found;
+          // A divider too thin for a dimple from each side in one place: the bump goes aside, clear of a finger notch and of
+          // the ones moved aside in the other compartments.
+          if (found === null && onLip) {
+            const moved = aside(place, face);
+            if (moved && !(besideNotch && meets(moved, clearOfNotch)) && asideElsewhere(number).every((other) => Math.hypot(other[0] - moved[0], other[1] - moved[1]) >= 2 * dimpleReach + DIMPLE_SKIN)) centre = moved;
+          }
           // A notch in the middle of this side: the bump moves along the side, the way the outline runs, to just clear of the
           // notch, so a lid with a notch in every side still has a bump on every side (Discussion #2378).
           for (let shift = 1; found === "notch" && !centre && shift <= sideReach - BUMP_SIDE_KEEP; shift += 0.5) {
@@ -6208,7 +6299,10 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         const inset = (outside || !lipped ? 0 : hollow ? ring : options.gap) + LID_LABEL_MARGIN;
         const [x, y] = room.centre;
         const up: [number, number, number] = stackTop ? [x + shift[0], y + shift[1], z + shift[2]] : [x + shift[0], -y + shift[1], -z + shift[2]];
-        labels.push({ index, text, point: [up[0], up[2], -up[1]], width: Math.max(0, room.width - 2 * inset), height: Math.max(0, room.depth - 2 * inset), depth: cut, up: stackTop || !outside });
+        const faceUp = stackTop || !outside;
+        // Turned as read in the face it is cut into: in one that lies on the plate, seen from below, the other way round.
+        const spin = options.labelTurn ? (faceUp ? options.labelTurn : 360 - options.labelTurn) : 0;
+        labels.push({ index, text, point: [up[0], up[2], -up[1]], width: Math.max(0, room.width - 2 * inset), height: Math.max(0, room.depth - 2 * inset), depth: cut, up: faceUp, ...(spin ? { spin } : {}), ...(options.labelSize ? { size: options.labelSize } : {}), ...(options.labelSpacing ? { spacing: options.labelSpacing } : {}) });
       });
     }
     const lid = placed.transform(UP_TO_SCENE);
@@ -6802,18 +6896,34 @@ export async function lidTopForShapes(targets: readonly WorkplaneShape[]): Promi
  * The compartments' labels as texts to cut into the lid `lidId` as it lies (`labels` from `lidForSolid`), made from
  * `asset`, the shape library's text: each a hole as deep as the label is cut, so it can be changed later as any text
  * can. A label in the face that lies on the plate is mirrored front to back, so it reads right once the lid is turned
- * over; one on a lid that lies turned (a box standing turned) is turned with it. The letters are as high as half the
- * compartment's depth and its width allow, between 2 and 12 mm.
+ * over; one on a lid that lies turned (a box standing turned) is turned with it, and one turned to read from another side
+ * (`spin`) by that as well. The letters are as high as half the compartment's depth and its width allow, between 2 and
+ * 12 mm; for a label turned across, half its width and its depth. A label with a `size` has capitals that tall, its box
+ * measured from its own letters, or as tall as fit the room where that is less; `spacing` moves its letters apart, and
+ * without a `size` they stay as tall as they are without it, where the longer line still fits.
  */
 export function lidLabelHoles(lidId: string, labels: readonly LidLabel[], asset: Parameters<typeof makeShapeFromAsset>[0]): WorkplaneShape[] {
   return labels.map((spot) => {
     const letters = Math.max(1, spot.text.length);
-    const height = Math.max(2, Math.min(12, spot.height * 0.5, spot.width / (0.75 * letters)));
+    const spin = spot.spin ?? 0;
+    const across = spin % 180 !== 0;
+    const [length, room] = across ? [spot.height, spot.width] : [spot.width, spot.height];
+    const height = Math.max(2, Math.min(12, room * 0.5, length / (0.75 * letters)));
+    const rotation = ((spot.turn ?? 0) + spin) % 360;
     const text = makeShapeFromAsset(asset, { x: spot.point[0], z: spot.point[2], elevation: spot.up ? spot.point[1] - spot.depth : spot.point[1] - 0.1 });
-    return canonicalizeShape({
+    const plain = canonicalizeShape({
       ...text, id: createLocalId(`${lidId}-label-${spot.index}`), text: spot.text, width: letters * height * 0.75, depth: height, height: spot.depth + 0.1, hole: true,
-      ...(spot.up ? {} : { mirrorZ: true }), ...(spot.turn ? { rotation: spot.turn } : {}), name: spot.text,
+      ...(spot.up ? {} : { mirrorZ: true }), ...(rotation ? { rotation } : {}), name: spot.text,
     });
+    if (!spot.size && !spot.spacing) return plain;
+    // The size asked for, the box laid round the letters at that size; spacing alone keeps the letters as tall as they
+    // are without it, and the line gets longer. Either way smaller where the room is not that large.
+    const hole = spot.spacing ? canonicalizeShape({ ...plain, textSpacing: spot.spacing }) : plain;
+    const want = spot.size ?? textLetterSize(plain);
+    const sized = (size: number) => canonicalizeShape({ ...hole, ...textLetterSizePatch(hole, size) });
+    const asked = sized(want);
+    const fit = Math.min(1, length / Math.max(1e-6, shapeWidth(asked)), room / Math.max(1e-6, shapeDepth(asked)));
+    return fit < 1 ? sized(want * fit) : asked;
   });
 }
 
