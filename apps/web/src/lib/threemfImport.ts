@@ -799,6 +799,11 @@ function extractObjectMesh(
     }
   }
   const objectOwn = colorFor(objectPid, objectPindex);
+  // A slicer often repeats one material on thousands of adjacent faces. Cache
+  // only the explicit material. The volume's extruder can change on each face.
+  let previousPid: string | null = null;
+  let previousP1: string | null = null;
+  let own = objectOwn;
   for (let i = 0; i < triangleCount; i++) {
     let v1: number, second: number, third: number;
     let trianglePid: string | null;
@@ -839,9 +844,13 @@ function extractObjectMesh(
 
     // Erst die Farbe am Dreieck, dann die am Objekt, dann das Filament aus
     // dem Slicer-Projekt.
-    const own = trianglePid === null && p1 === null
-      ? objectOwn
-      : colorFor(trianglePid ?? objectPid, Number(p1 ?? (trianglePid ? 0 : objectPindex)));
+    if (trianglePid !== previousPid || p1 !== previousP1) {
+      previousPid = trianglePid;
+      previousP1 = p1;
+      own = trianglePid === null && p1 === null
+        ? objectOwn
+        : colorFor(trianglePid ?? objectPid, Number(p1 ?? (trianglePid ? 0 : objectPindex)));
+    }
     const found = own ?? extruderFor(volume);
     // Bemalt zaehlt nur, wo das Dreieck keine eigene Farbe traegt: layerling schreibt zur Farbe auch die Bemalung (#1308).
     if (!(trianglePid && own) && hasPaint) out.painted += 1;
@@ -1124,6 +1133,22 @@ function itemLabel(name: string | undefined) {
  */
 export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, placement: MeshPlacement = {}): ThreeMfImportResult {
   const triangles = readPackage(buffer);
+  const oneBody = (positions: number[], item: number, key: string, leftAlone: boolean, droppedColors: boolean): ThreeMfImportResult => {
+    // Named as the file it is, not as an STL (the mesh reader's own words).
+    if (!hasExtent(positions)) throw new Error("3MF file contains no readable geometry");
+    const read = importedShapeFromTriangleSoup(fileName, positions, undefined, "3mf", placement);
+    const whole = leftAlone ? { ...read, importedMesh: { ...read.importedMesh!, sourceFormat: "json" as const } } : read;
+    const color = triangles.colors.get(key)?.color;
+    const heightChanges = heightPlans(triangles, [{ item, positions, color: color ?? whole.color }]);
+    return { shapes: [color ? { ...whole, color } : whole], split: false, objects: 1, painted: triangles.painted, droppedColors, heightChanges };
+  };
+  // Uniform files need neither the colour sets nor a reference to a group per
+  // triangle. Test both item and colour, including the empty (unassigned) colour.
+  const firstItem = triangles.items[0];
+  const firstKey = triangles.keys[0];
+  if (triangles.keys.every((key, index) => key === firstKey && triangles.items[index] === firstItem)) {
+    return oneBody(triangles.positions, firstItem, firstKey, false, false);
+  }
   // Ein Objekt mit einem Farbverlauf kommt ohne seine Farben, als ein Koerper.
   const keysIn = new Map<number, Set<string>>();
   triangles.keys.forEach((key, index) => {
@@ -1169,22 +1194,19 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
     if (!readable.length) throw new Error("3MF file contains no readable geometry");
     if (readable.length < order.length) order.splice(0, order.length, ...readable);
   }
-  const objects = new Set(order.map((group) => group.item)).size;
+  // Count only the parts that survived the extent check. Looking through all parts
+  // again for each label made imports of many separate objects quadratic.
+  const partCounts = new Map<number, number>();
+  for (const { item } of order) partCounts.set(item, (partCounts.get(item) ?? 0) + 1);
+  const objects = partCounts.size;
 
-  if (order.length <= 1) {
+  if (order.length === 1) {
     // One part left beside parts without a size: that part alone, carrying its own mesh, as a reading of the whole
     // file again (a design rebuilt from the saved file) would take the left-out parts back in.
-    const leftAlone = byGroup.size > 1 && order.length === 1;
+    const leftAlone = byGroup.size > 1;
     const positions = leftAlone ? byGroup.get(`${order[0].item}|${order[0].key}`)! : triangles.positions;
-    // Named as the file it is, not as an STL (the mesh reader's own words).
-    if (!hasExtent(positions)) throw new Error("3MF file contains no readable geometry");
-    const read = importedShapeFromTriangleSoup(fileName, positions, undefined, "3mf", placement);
-    const whole = leftAlone ? { ...read, importedMesh: { ...read.importedMesh!, sourceFormat: "json" as const } } : read;
-    const color = triangles.colors.get(order[0]?.key ?? "")?.color;
-    const heightChanges = heightPlans(triangles, [{ item: order[0]?.item ?? 0, positions, color: color ?? whole.color }]);
-    return { shapes: [color ? { ...whole, color } : whole], split: false, objects, painted: triangles.painted, droppedColors, heightChanges };
+    return oneBody(positions, order[0].item, order[0].key, leftAlone, droppedColors);
   }
-  const colorsIn = (item: number) => order.filter((group) => group.item === item).length;
   const seenIn = new Map<number, number>();
   // The parts are named after the file as one body would be; that body itself is not built.
   const shapes = placeColoredParts(
@@ -1196,7 +1218,7 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
       // Mehrere Objekte: der Name des Objekts, bei mehreren Farben darin dazu
       // die Farbe - oder, wenn sie keinen Namen hat (ein Filament), ihre Nummer.
       const label = objects > 1
-        ? [itemLabel(triangles.itemNames[item]), colorsIn(item) > 1 ? found?.label || String(nth) : undefined].filter(Boolean).join(" ") || undefined
+        ? [itemLabel(triangles.itemNames[item]), (partCounts.get(item) ?? 0) > 1 ? found?.label || String(nth) : undefined].filter(Boolean).join(" ") || undefined
         : found?.label;
       return { color: found?.color, label, positions: byGroup.get(`${item}|${key}`)! };
     }),

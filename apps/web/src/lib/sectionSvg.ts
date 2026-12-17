@@ -53,7 +53,7 @@ export function projectSectionPoint(point: readonly [number, number, number], ax
 const WELD_GRID = 1e-5;
 
 /** Gleiche Lagen zu einer Ecke zusammenfassen - Netze aus STL oder je Flaeche getrennten Ecken teilen sonst keine Kanten. */
-const weldedMeshes = new WeakMap<SectionMesh, { positions: Array<readonly [number, number, number]>; faces: Array<readonly [number, number, number]> }>();
+const weldedMeshes = new WeakMap<SectionMesh, ReturnType<typeof weldMeshNow>>();
 
 function weldMesh(mesh: SectionMesh) {
   // Welded once per mesh: the section slider slices the same cached meshes at every step, and welding them again each
@@ -70,10 +70,17 @@ function weldMeshNow(mesh: SectionMesh) {
   const welded = weldOnGrid(mesh.vertices, WELD_GRID);
   const remap = welded.ids;
   const positions: Array<readonly [number, number, number]> = welded.first.map((index) => mesh.vertices[index]);
-  const faces: Array<readonly [number, number, number]> = mesh.faces
-    .map(([a, b, c]) => [remap[a], remap[b], remap[c]] as const)
-    .filter(([a, b, c]) => a !== b && b !== c && c !== a);
-  return { positions, faces };
+  // Flat triples in the original face order preserve winding and the path at branches.
+  const indices = new Uint32Array(mesh.faces.length * 3);
+  let length = 0;
+  for (const face of mesh.faces) {
+    const a = remap[face[0]], b = remap[face[1]], c = remap[face[2]];
+    if (a === b || b === c || c === a) continue;
+    indices[length++] = a;
+    indices[length++] = b;
+    indices[length++] = c;
+  }
+  return { positions, indices: indices.subarray(0, length) };
 }
 
 function edgeKey(a: number, b: number) {
@@ -145,10 +152,12 @@ export function loopArea(points: readonly SectionPoint[]) {
  * genau zwei Kanten oder gar nicht, und kein Umriss reisst an ihr ab.
  */
 export function sliceMeshContours(mesh: SectionMesh, axis: SectionPlaneAxis, offset: number): SectionLoop[] {
-  const { positions, faces } = weldMesh(mesh);
+  const { positions, indices } = weldMesh(mesh);
   const component = AXIS_INDEX[axis];
-  const distance = positions.map((position) => position[component] - offset);
-  const above = distance.map((value) => value >= 0);
+  // Classify each welded point once. A byte per corner keeps the face walk local
+  // even when an import scatters neighbouring triangles all over the file.
+  const above = new Uint8Array(positions.length);
+  for (let i = 0; i < positions.length; i++) above[i] = positions[i][component] >= offset ? 1 : 0;
   const crossing = new Map<string, readonly [number, number, number]>();
   const crossingPoint = (a: number, b: number) => {
     const key = edgeKey(a, b);
@@ -157,9 +166,10 @@ export function sliceMeshContours(mesh: SectionMesh, axis: SectionPlaneAxis, off
       // Immer von derselben Ecke aus rechnen, damit beide Dreiecke der Kante
       // bitgenau denselben Punkt bekommen.
       const [from, to] = a < b ? [a, b] : [b, a];
-      const t = distance[from] / (distance[from] - distance[to]);
       const p = positions[from];
       const q = positions[to];
+      const d = p[component] - offset;
+      const t = d / (d - (q[component] - offset));
       point = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
       crossing.set(key, point);
     }
@@ -171,17 +181,19 @@ export function sliceMeshContours(mesh: SectionMesh, axis: SectionPlaneAxis, off
   // Dreiecken laufen dann alle Stuecke eines Umrisses in dieselbe Richtung.
   const nextByStart = new Map<string, string[]>();
   const pieces: Array<{ from: string; to: string }> = [];
-  for (const face of faces) {
-    let up: string | null = null;
-    let down: string | null = null;
-    for (let corner = 0; corner < 3; corner += 1) {
-      const a = face[corner];
-      const b = face[(corner + 1) % 3];
-      if (above[a] === above[b]) continue;
-      if (above[b]) up = crossingPoint(a, b);
-      else down = crossingPoint(a, b);
-    }
-    if (up === null || down === null) continue;
+  for (let i = 0; i < indices.length; i += 3) {
+    const a = indices[i], b = indices[i + 1], c = indices[i + 2];
+    const aboveA = above[a];
+    const aboveB = above[b];
+    const aboveC = above[c];
+    if (aboveA === aboveB && aboveB === aboveC) continue;
+    // The isolated vertex and its two neighbours in winding order.
+    const lone = aboveB === aboveC ? a : aboveC === aboveA ? b : c;
+    const prev = lone === a ? c : lone === b ? a : b;
+    const next = lone === a ? b : lone === b ? c : a;
+    const entering = above[lone] !== 0;
+    const up = crossingPoint(lone, entering ? prev : next);
+    const down = crossingPoint(lone, entering ? next : prev);
     pieces.push({ from: up, to: down });
     const list = nextByStart.get(up);
     if (list) list.push(down);
