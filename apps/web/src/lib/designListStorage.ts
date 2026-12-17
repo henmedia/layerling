@@ -82,3 +82,15 @@ export function orphanedProjectIds(listedIds: Iterable<string>, storedIds: Itera
   const listed = new Set(listedIds);
   return [...new Set(storedIds)].filter((id) => !listed.has(id));
 }
+
+/**
+ * Filters a parsed `layerling.projects` JSON value to valid object entries with string `id` and `name`.
+ * Guards against non-array values or individual `null`/primitive elements throwing and hiding every design.
+ */
+export function validStoredProjectEntries<T extends { id?: unknown; name?: unknown }>(parsed: unknown): T[] {
+  if (!Array.isArray(parsed)) return [];
+  return parsed.filter(
+    (entry): entry is T =>
+      Boolean(entry) && typeof entry === "object" && !Array.isArray(entry) && typeof (entry as { id?: unknown }).id === "string" && typeof (entry as { name?: unknown }).name === "string",
+  );
+}
