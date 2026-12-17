@@ -77,6 +77,14 @@ describe("audit-gp10-04: STEP ISO 10303-21 string encoding and control chars", (
     }
   });
 
+  it("gives the names back as they were when the file is opened again", async () => {
+    const { importedStepFileWithXcaf } = await import("@/lib/stepAssemblyImport");
+    const names = ["Gehäuse ÄÖÜß", "تصميم ثلاثي", "🔧 Gear 🎉", "Größe 'M5'", "C:\\Über\\x", "Bracket (left)"];
+    const result = await exportShapesToStep(names.map((name, index) => ({ ...box(name), x: index * 40 })));
+    const back = await importedStepFileWithXcaf("names.step", await result.blob.arrayBuffer());
+    expect(back?.shapes.map((shape) => shape.name)).toEqual(names);
+  });
+
   it("keeps plain ASCII names unchanged", async () => {
     const res = await exportShapesToStep([box("Bracket (left)", "#2a9d8f")]);
     const text = await res.blob.text();
