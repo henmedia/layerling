@@ -30,6 +30,8 @@ describe("error messages for people", () => {
       ["The Hirth joint is not a valid solid", "error.solidNotValid"],
       ["The rounded ends of the box frame are not valid", "error.solidNotValid"],
       ["The bore's flat lies outside it", "error.solidNotValid"],
+      ["The bore's splines lie outside it", "error.solidNotValid"],
+      ["The splined bore did not close into a valid solid", "error.solidNotValid"],
       ["The bore came out as 12 solids", "error.solidNotValid"],
       ["The Gridfinity body is not a valid solid", "error.solidNotValid"],
       ["The Hirth joint's crown sewed into 2 shells", "error.solidNotValid"],
