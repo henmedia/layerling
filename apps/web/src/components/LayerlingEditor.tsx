@@ -242,6 +242,7 @@ import { historyViewMcpCommand } from "./workplane/historyViewMcp";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
 import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyPlateChange, historyPlateLayoutChange, historyStateAt, historyWithPlateChangesFolded, historyWithUnfinishedState, hydrateEditorHistoryState, jumpEditorHistoryState, notesForHistoryIndex, platesAcrossHistory, projectSceneFingerprint, projectShapesFingerprint, withHistoryPlateChange, workplaneForHistoryIndex, workspaceAcrossHistory, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
+import { readBrowserStorageUse, sameBrowserStorageUse, type BrowserStorageUse } from "@/lib/historyMemoryMeter";
 import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete, historyStepSizes, largeHistoryNotice, veryLargeHistoryNotice } from "@/lib/historyStepSizes";
 import { snapShapeFootprintToVisibleGrid, visibleGridStep } from "@/lib/gridSnap";
 import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRotationDelta, rotatedGeometryShapePatch } from "@/lib/geometryRotation";
@@ -9607,6 +9608,8 @@ export function LayerlingEditor({
     requestHistoryStepList();
     openHistoryView();
   };
+  // The memory bar's click: the same list of steps with their sizes as the large-history note's button.
+  const showHistorySteps = useCallback(() => openHistoryStepListRef.current(), []);
 
   // A history grown large is said once per design, a few seconds after the last step so it does not cover that step's
   // own message, with a button to the steps and their sizes (Discussion #2253). A message that stays (an error, a
@@ -9618,12 +9621,20 @@ export function LayerlingEditor({
   const firstLargeNoticeTextRef = useRef<string | null>(null);
   const noticeTextRef = useRef<string | null>(null);
   noticeTextRef.current = notice ? String(notice) : null;
+  // The memory bar beside the brand (Facebook, 16.12.2026) takes the same figure, counted once at the same time, and the
+  // browser's storage for the site beside it: the case where deleting the history frees nothing.
+  const [historyBytes, setHistoryBytes] = useState(0);
+  const [browserStorage, setBrowserStorage] = useState<BrowserStorageUse | null>(null);
   useEffect(() => {
     if (historyViewIndex !== null) return;
     const timer = window.setTimeout(() => {
       const key = projectId ?? null;
       if (largeHistoryShownRef.current.projectId !== key) largeHistoryShownRef.current = { projectId: key, shown: false, veryShown: false };
       const total = historyStepSizes(historyRef.current).total;
+      setHistoryBytes(total);
+      void readBrowserStorageUse().then((use) => {
+        if (use) setBrowserStorage((current) => (sameBrowserStorageUse(current, use) ? current : use));
+      });
       const next = largeHistoryNotice(total, largeHistoryShownRef.current.shown);
       const nextVery = veryLargeHistoryNotice(total, largeHistoryShownRef.current.veryShown);
       if (next === "rearm") largeHistoryShownRef.current.shown = false;
@@ -28634,6 +28645,9 @@ export function LayerlingEditor({
         onUndoRedoHover={refreshUndoRedoHints}
         canHistoryView={historyViewIndex !== null || (!splitSession && !projectInteractionActive && !sketchActive && !edgeModifier && !deleteFaceTool && !openGroup && history.length > 1)}
         historyViewActive={historyViewIndex !== null}
+        historyBytes={historyBytes}
+        browserStorage={browserStorage}
+        onShowHistorySteps={showHistorySteps}
         onHistoryView={historyViewIndex === null ? openHistoryView : closeHistoryView}
         canGroup={!selectionLocked && selectedShapes.length > 1 && selectedShapes.every((shape) => !isNonSolidShape(shape))}
         canIntersect={!selectionLocked && canIntersectShapes(selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden))}
