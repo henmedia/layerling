@@ -29,6 +29,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **AI assistants no longer replace an exported file without saying so:** `layerling_export_mesh` with a `path` wrote over whatever file was there, whatever its ending. As `layerling_save_project` does, it now leaves an existing file alone unless `overwrite` is true, and the ending always fits the format: a missing one is added, one of another format is refused, and without a `format` the ending chooses it, so `part.3mf` is a 3MF and no longer an STL by that name.
 
+- **Whole-project check, eighth pass, part 1 (what came in last, together):** everything added since the seventh pass was read and run as one piece. With the tape measure between two elements, the light blue highlight no longer stays behind where a body was when that body is moved, hidden or taken back, or when the pointer leaves the view. A change to another body while a measurement is under way keeps what its second point snaps to.
+
 - **Whole-project check, seventh pass, part 7 (what was left open):** in a design of many bodies, moving one of them no longer makes the editor look through all the others: bodies a step leaves alone are recognised at once, and what the tape measure needs is only worked out when there is something to measure. With 512 bodies selected a press of an arrow key blocks the page about a quarter less. Dragging, sketching and bringing back a step, each with undo at once, were driven again and held.
 
 - **Whole-project check, seventh pass, part 8 (the view on a second monitor):** dragged to a monitor with another scaling, the 3D view is drawn sharp at once; it stayed blurred, or heavier than needed, until the window was resized.
