@@ -188,5 +188,18 @@
     "guide": {
       "chapter": "shapes"
     }
+  },
+  {
+    "title": {
+      "en": "X, Y and Z fields in the colours of the arrows",
+      "de": "X-, Y- und Z-Felder in den Farben der Pfeile"
+    },
+    "body": {
+      "en": "In the properties, a small red, green or blue dot now stands before each position, pivot and rotation field. So you see at a glance which field belongs to which arrow.",
+      "de": "In den Eigenschaften steht jetzt vor jedem Feld für Position, Drehpunkt und Drehung ein kleiner roter, grüner oder blauer Punkt. So siehst du auf einen Blick, welches Feld zu welchem Pfeil gehört."
+    },
+    "guide": {
+      "chapter": "select"
+    }
   }
 ]

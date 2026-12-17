@@ -12251,6 +12251,45 @@ html[data-theme="dark"] .property-section-header:hover {
   hyphens: auto;
 }
 
+/* Axis colour dots on fields tied directly to X, Y or Z (Position, Rotation, Pivot; Facebook, Shannon Ritchie). */
+.range-property[data-property="positionX"] .range-property-name::before,
+.range-property[data-property="rotateX"] .range-property-name::before,
+.range-property[data-property="pivotX"] .range-property-name::before,
+.range-property[data-property="positionY"] .range-property-name::before,
+.range-property[data-property="rotateY"] .range-property-name::before,
+.range-property[data-property="pivotY"] .range-property-name::before,
+.range-property[data-property="positionZ"] .range-property-name::before,
+.range-property[data-property="rotateZ"] .range-property-name::before,
+.range-property[data-property="pivotZ"] .range-property-name::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-inline-end: 6px;
+  vertical-align: 0.05em;
+  background: var(--property-axis-color);
+  flex-shrink: 0;
+}
+
+.range-property[data-property="positionX"],
+.range-property[data-property="rotateX"],
+.range-property[data-property="pivotX"] {
+  --property-axis-color: #d6363c;
+}
+
+.range-property[data-property="positionY"],
+.range-property[data-property="rotateY"],
+.range-property[data-property="pivotY"] {
+  --property-axis-color: #2f9a4b;
+}
+
+.range-property[data-property="positionZ"],
+.range-property[data-property="rotateZ"],
+.range-property[data-property="pivotZ"] {
+  --property-axis-color: #2f6fe0;
+}
+
 /* Dragging the name changes the value; the panel still scrolls up and down under a finger. */
 .range-property-name.scrubbable {
   cursor: ew-resize;
@@ -17025,6 +17064,24 @@ html[data-theme="dark"] .select-property,
 html[data-theme="dark"] .range-value-unit,
 html[data-theme="dark"] .color-value {
   color: #b9a188;
+}
+
+html[data-theme="dark"] .range-property[data-property="positionX"],
+html[data-theme="dark"] .range-property[data-property="rotateX"],
+html[data-theme="dark"] .range-property[data-property="pivotX"] {
+  --property-axis-color: #ff6b70;
+}
+
+html[data-theme="dark"] .range-property[data-property="positionY"],
+html[data-theme="dark"] .range-property[data-property="rotateY"],
+html[data-theme="dark"] .range-property[data-property="pivotY"] {
+  --property-axis-color: #5fd47c;
+}
+
+html[data-theme="dark"] .range-property[data-property="positionZ"],
+html[data-theme="dark"] .range-property[data-property="rotateZ"],
+html[data-theme="dark"] .range-property[data-property="pivotZ"] {
+  --property-axis-color: #6aa0ff;
 }
 
 html[data-theme="dark"] .cylinder-wrap-hint,

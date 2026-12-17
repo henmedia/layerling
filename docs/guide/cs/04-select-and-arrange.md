@@ -44,6 +44,8 @@ Seznam je ukotvený vpravo od orientační krychle. Přetáhněte jej za záhlav
 
 Karta {{ui:inspector.position}} v panelu vlastností ukazuje, kde vybrané těleso stojí, a můžete ji zadat: {{ui:prop.positionX}} a {{ui:prop.positionY}} jsou střed jeho ohraničení na podložce, se stejnými znaménky jako kóty v pohledu, a {{ui:prop.positionZ}} je výška jeho spodní strany. Přes {{ui:inspector.positionFrom}} nahoře na kartě přepnete na {{ui:inspector.positionEdge}}: X a Y pak ukazují levý a přední okraj tělesa, takže okraj položíte přesně na rozměr. Nastavení zůstane, dokud nepřepnete zpět na {{ui:inspector.positionCentre}}. Při {{ui:inspector.positionPivot}} ukazují X, Y a Z bod, kolem kterého se těleso otáčí, jeho střed otáčení, nebo jeho střed, dokud žádný nemá, a zadané číslo posune těleso tak, aby se tam dostal jeho střed otáčení. X míří doprava, Y dozadu a Z vzhůru, podle pravidla pravé ruky jako v Tinkercadu a CAD programech; směry ukazují šipky os na podložce. Hodnoty jsou v nastavených jednotkách a posuvníky sahají tak daleko jako tažení.
 
+Malá tečka před každým názvem v částech {{ui:inspector.position}} a {{ui:inspector.rotation}} ukazuje barvu jeho osy, stejnou jako na šipkách: červená pro X, zelená pro Y a modrá pro Z.
+
 ## Odložení dílů vedle podložky
 
 Tvar lze odtáhnout za okraj, přibližně o jednu šířku podložky na každou stranu, a ponechat pro pozdější použití. Klávesové šipky jej přesunou i dále. Odložený díl stále patří do projektu a exportuje se. Pro vynechání jej skryjte nebo exportujte pouze výběr. S vybranou tiskárnou export upozorní na díly mimo podložku.

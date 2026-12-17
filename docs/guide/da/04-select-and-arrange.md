@@ -46,6 +46,8 @@ Listen sidder docket lige til højre for visningskuben. Træk den i dens titelli
 
 Kortet {{ui:inspector.position}} i egenskabspanelet viser hvor den valgte form står, og du kan taste den: {{ui:prop.positionX}} og {{ui:prop.positionY}} er midten af dens boks på pladen, med de samme fortegn som afstandene vist på arbejdsplanet, og {{ui:prop.positionZ}} er højden af dens underside. Med {{ui:inspector.positionFrom}} øverst på kortet skifter du til {{ui:inspector.positionEdge}}: X og Y viser så formens venstre og forreste kant, så du kan lægge en kant præcis på et mål. Indstillingen bliver, indtil du skifter tilbage til {{ui:inspector.positionCentre}}. Med {{ui:inspector.positionPivot}} viser X, Y og Z det punkt, legemet drejer om, dets rotationspunkt eller dets midte, så længe det ikke har et, og et indtastet tal flytter legemet, så dets rotationspunkt kommer derhen. X tæller til højre, Y mod bag og Z op, efter højrehåndsreglen som i Tinkercad og CAD-programmer; aksepilene på pladen viser retningerne. Værdierne går i den enhed du har sat, og skydere rækker lige så langt som at trække.
 
+En lille prik før hvert navn under {{ui:inspector.position}} og {{ui:inspector.rotation}} viser aksens farve, den samme som på pilene: rød for X, grøn for Y og blå for Z.
+
 ## Parkér dele ved siden af pladen
 
 Du kan trække en form forbi kanten af pladen og lade den stå der, omkring én pladebredde ud over hver side, for at gemme den til senere. Piletasterne flytter den så langt du vil. En parkeret del hører stadig til designet og kommer med i eksporten sammen med alt andet. For at udelade den, skjul den eller eksportér kun markeringen. Har du valgt en printer, advarer layerling ved eksport når noget sidder uden for dens plade.

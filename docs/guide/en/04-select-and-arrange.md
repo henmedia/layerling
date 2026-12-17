@@ -44,6 +44,8 @@ The list sits docked just right of the view cube. Drag it by its title bar to pu
 
 The card {{ui:inspector.position}} in the properties panel shows where the selected body stands, and you can type it: {{ui:prop.positionX}} and {{ui:prop.positionY}} are the middle of its box on the plate, with the same signs as the distances shown on the workplane, and {{ui:prop.positionZ}} is the height of its underside. With {{ui:inspector.positionFrom}} at the top of the card you switch to {{ui:inspector.positionEdge}}: X and Y then show the body's left and front edges, so you put an edge exactly on a measure. The setting stays until you switch back to {{ui:inspector.positionCentre}}. With {{ui:inspector.positionPivot}}, X, Y and Z show the point the body turns about, its pivot, or its centre while it has none, and a number typed in moves the body so that its pivot comes there. X counts to the right, Y towards the back and Z up, by the right-hand rule as in Tinkercad and CAD programs; the axis arrows on the plate show the directions. The values go in the unit you set, and the sliders reach as far as dragging does.
 
+A small dot before each name under {{ui:inspector.position}} and {{ui:inspector.rotation}} shows the colour of its axis, the same as on the arrows: red for X, green for Y and blue for Z.
+
 ## Parking parts beside the plate
 
 You can drag a shape past the edge of the plate and leave it there, about one plate width beyond each side, to keep it for later. The arrow keys move it as far as you like. A parked part still belongs to the design and goes into the export with everything else. To leave it out, hide it or export only the selection. If you have picked a printer, layerling warns at export when something sits outside its plate.

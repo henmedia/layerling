@@ -44,6 +44,8 @@ Seznam je zasidran desno ob orientacijski kocki. Za naslovno vrstico ga povleče
 
 Kartica {{ui:inspector.position}} v oknu z lastnostmi pokaže, kje stoji izbrano telo, in jo lahko vpišeš: {{ui:prop.positionX}} in {{ui:prop.positionY}} sta sredina njegovega okvirja na plošči, z enakimi predznaki kot razdalje na delovni površini, {{ui:prop.positionZ}} je višina njegovega spodnjega roba. Z {{ui:inspector.positionFrom}} na vrhu kartice preklopiš na {{ui:inspector.positionEdge}}: X in Y potem kažeta levi in sprednji rob telesa, tako da rob postaviš natanko na mero. Nastavitev ostane, dokler ne preklopiš nazaj na {{ui:inspector.positionCentre}}. Pri {{ui:inspector.positionPivot}} X, Y in Z kažejo točko, okoli katere se telo vrti, njegovo vrtišče, ali njegovo sredino, dokler ga nima, vneseno število pa telo premakne tako, da pride vrtišče tja. X šteje v desno, Y nazaj in Z navzgor, po pravilu desne roke kot v Tinkercadu in CAD-programih; puščice osi na plošči kažejo smeri. Vrednosti veljajo v nastavljeni enoti, drsniki pa segajo tako daleč kot vlečenje.
 
+Majhna pika pred vsakim imenom pod {{ui:inspector.position}} in {{ui:inspector.rotation}} kaže barvo osi, enako kot na puščicah: rdeča za X, zelena za Y in modra za Z.
+
 ## Parkiranje delov ob plošči
 
 Obliko lahko povlečeš čez rob plošče in jo pustiš tam, približno za širino plošče na vsaki strani, da jo shraniš za pozneje. S smernimi tipkami gre poljubno daleč. Parkiran del še naprej spada k načrtu in pride v izvoz. Če naj ostane zunaj, ga skrij ali izvozi samo izbor. Če si izbral tiskalnik, te layerling ob izvozu opozori, če kaj leži zunaj njegove plošče.
