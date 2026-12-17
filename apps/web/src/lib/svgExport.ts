@@ -1,3 +1,4 @@
+import { colorWithoutName } from "@/lib/cssColorNames";
 import { projectDrawingMeshes, type DrawingMesh, type DrawingPoint, type DrawingPoint3 } from "@/lib/drawingProjection";
 
 export type SvgProjectionPolygon = ReadonlyArray<readonly [number, number]>;
@@ -41,7 +42,8 @@ function pointBounds(points: ReadonlyArray<readonly [number, number]>) {
 }
 
 function safeFillColor(value: string) {
-  return /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgb|hsl)a?\([\d.,%\s/+-]+\))$/i.test(value.trim()) ? value.trim() : "#0098c7";
+  const color = colorWithoutName(value).trim();
+  return /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgb|hsl)a?\([\d.,%\s/+-]+\))$/i.test(color) ? color : "#0098c7";
 }
 
 export function toSvgProjection(layers: ReadonlyArray<SvgProjectionLayer>, title = "Layerling design") {

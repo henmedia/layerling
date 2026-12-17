@@ -1,3 +1,4 @@
+import { colorWithoutName } from "@/lib/cssColorNames";
 import { weldOnGrid } from "@/lib/gridWeld";
 import { sectionAxisLetter, type SectionPlaneAxis } from "@/lib/sectionView";
 
@@ -233,7 +234,7 @@ function xmlEscape(value: string) {
 }
 
 function safeStrokeColor(value: string) {
-  const trimmed = value.trim();
+  const trimmed = colorWithoutName(value).trim();
   return /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgb|hsl)a?\([\d.,%\s/+-]+\))$/i.test(trimmed) ? trimmed : "#0098c7";
 }
 

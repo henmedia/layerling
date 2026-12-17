@@ -5,8 +5,8 @@ import type { WorkplaneShape } from "@/types/layerling";
 
 describe("null in create_shape and update_object counts as left out (review of gp9-01)", () => {
   it("drops null except where it takes something off", () => {
-    expect(mcpShapeParams("update_object", { id: "a", teeth: 24, width: null, stroke: null, letterEdge: null, rotationPivot: null }))
-      .toEqual({ id: "a", teeth: 24, stroke: null, letterEdge: null, rotationPivot: null });
+    expect(mcpShapeParams("update_object", { id: "a", teeth: 24, width: null, stroke: null, letterEdge: null, rotationPivot: null, textPath: null, threadSize: null }))
+      .toEqual({ id: "a", teeth: 24, stroke: null, letterEdge: null, rotationPivot: null, textPath: null });
     const other = { group: null };
     expect(mcpShapeParams("group_objects", other)).toBe(other);
   });
