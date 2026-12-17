@@ -21900,8 +21900,8 @@ export function LayerlingEditor({
         );
         return {
           made: true,
-          object: mcpShapeSummary(group),
-          ...(partnerGroup ? { partnerObject: mcpShapeSummary(partnerGroup) } : {}),
+          object: committedSummary(group),
+          ...(partnerGroup ? { partnerObject: committedSummary(partnerGroup) } : {}),
           ...report,
           normal: [face.workplane.normal.x, face.workplane.normal.y, face.workplane.normal.z].map((value) => Number(value.toFixed(4))),
         };
@@ -22038,7 +22038,7 @@ export function LayerlingEditor({
         const levels = stencilBridgeLevels(built.plan.minY, built.plan.maxY, settings);
         const round = (value: number) => Number(value.toFixed(4));
         return {
-          object: mcpShapeSummary(built.group),
+          object: committedSummary(built.group),
           parts: built.plan.parts,
           bridges: built.bridges.length,
           unheld: built.plan.unheld,
@@ -22120,8 +22120,8 @@ export function LayerlingEditor({
         else commitShapes([...currentShapes(), rib], rib.id, message);
         const round = (value: number) => Number(value.toFixed(4));
         return {
-          object: mcpShapeSummary(bundle ?? rib),
-          rib: mcpShapeSummary(rib),
+          object: committedSummary(bundle ?? rib),
+          rib: committedSummary(rib),
           bundled: Boolean(bundle),
           angle: Number(face.face.angle.toFixed(2)),
           height: round(built.plan.height),
@@ -22188,7 +22188,7 @@ export function LayerlingEditor({
             throw new Error("The scene changed while pushing the face; run the command again");
           }
           commitShapes([...currentShapes(), ...parts], parts.map((part) => part.id), pushedMessage);
-          return { ...(targetFaces ? { objects: parts.map(mcpShapeSummary) } : { object: mcpShapeSummary(parts[0]) }), ...pushed };
+          return { ...(targetFaces ? { objects: parts.map(committedSummary) } : { object: committedSummary(parts[0]) }), ...pushed };
         }
         const result = await buildGroupedShapeOffThread([target, ...parts], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
         if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(currentShapes()) !== sourceFingerprint) {
@@ -22201,7 +22201,7 @@ export function LayerlingEditor({
           editableGroup.id,
           pushedMessage,
         );
-        return { object: mcpShapeSummary(editableGroup), ...pushed };
+        return { object: committedSummary(editableGroup), ...pushed };
       }
 
       if (command.action === "align_objects") {
@@ -22311,7 +22311,7 @@ export function LayerlingEditor({
             // Nothing may delete a body of locked shape (Antigravity round 35).
             if (groupable.some(holdsShapeLock)) throw new Error(bodyLockRefusalMessage(groupable));
             commitShapes(currentShapes().filter((shape) => !ids.has(shape.id)), null, t("status.mcpGroupConsumed"));
-            return { consumed: true, objects: currentShapes().filter((shape) => !ids.has(shape.id)).map(mcpShapeSummary) };
+            return { consumed: true, objects: currentShapes().filter((shape) => !ids.has(shape.id)).map(committedSummary) };
           }
           throw new Error(result.failureNotice);
         }
@@ -22319,8 +22319,8 @@ export function LayerlingEditor({
         commitShapes([...currentShapes().filter((shape) => !ids.has(shape.id)), editableGroup], editableGroup.id, result.mergeWarning ?? withClosedHolesNote(tPlural(groupable.length, "status.mcpGrouped", "status.mcpGrouped"), result.closedHoles));
         const closedHoles = result.closedHoles ? { closedHoles: result.closedHoles } : {};
         return result.mergeWarning
-          ? { object: mcpShapeSummary(editableGroup), warning: result.mergeWarning, ...closedHoles }
-          : { object: mcpShapeSummary(editableGroup), ...closedHoles };
+          ? { object: committedSummary(editableGroup), warning: result.mergeWarning, ...closedHoles }
+          : { object: committedSummary(editableGroup), ...closedHoles };
       }
 
       if (command.action === "bundle_objects") {
@@ -22333,7 +22333,7 @@ export function LayerlingEditor({
         if (!group) throw new Error("Could not bundle these objects");
         const bundle = canonicalizeShape({ ...group, name: nameForNewGroup(parts, "Bundle"), groupOperation: "bundle" });
         commitShapes([...currentShapes().filter((shape) => !ids.has(shape.id)), bundle], bundle.id, tPlural(parts.length, "status.mcpBundled", "status.mcpBundled"));
-        return { object: mcpShapeSummary(bundle) };
+        return { object: committedSummary(bundle) };
       }
 
       if (command.action === "text_block") {
@@ -22355,7 +22355,7 @@ export function LayerlingEditor({
         const next = [...currentShapes()];
         next.splice(index, 1, ...block);
         commitShapes(next, block.map((line) => line.id), tPlural(block.length, "status.textBlockMade", "status.textBlockMade"));
-        return { objects: block.map(mcpShapeSummary) };
+        return { objects: block.map(committedSummary) };
       }
 
       if (command.action === "layer_text") {
@@ -22415,13 +22415,13 @@ export function LayerlingEditor({
           // and deepest (Antigravity round 37; it measured the first name only).
           const tags = nameTagsFor({ source, layers, keyring, keyring2, flush, back }, names, gap, { id: target.id, ids: [] }, target);
           commitShapes([...currentShapes().filter((shape) => shape.id !== target.id), ...tags], tags.map((tag) => tag.id), tPlural(tags.length, "status.mcpTextTagsMade", "status.mcpTextTagsMade"));
-          return { objects: tags.map(mcpShapeSummary) };
+          return { objects: tags.map(committedSummary) };
         }
         const next = layeredTextShape(source, layers, wasText ? [] : stack.ids, target.id, target, stack.source.text, keyring, flush, back, keyring2);
         commitShapes(currentShapes().map((shape) => (shape.id === target.id ? next : shape)), next.id, tPlural(layers.length, "status.mcpTextLayered", "status.mcpTextLayered"));
         const built = textLayerStack(next);
         // The rings as the tag built them (a second ring that could not share a side stands on the other).
-        return { object: mcpShapeSummary(next), layers, keyring: built ? built.keyring : keyring, keyring2: built ? built.keyring2 : keyring2, flush, back: built?.back ?? null };
+        return { object: committedSummary(next), layers, keyring: built ? built.keyring : keyring, keyring2: built ? built.keyring2 : keyring2, flush, back: built?.back ?? null };
       }
 
       if (command.action === "sweep_sketch") {
@@ -22907,7 +22907,7 @@ export function LayerlingEditor({
         commitShapes([...others, ...tags], tags.map((entry) => entry.id), count > 1 ? tPlural(tags.length, "status.iconTagsMade", "status.iconTagsMade") : status);
         const made = iconLayerStack(tag);
         const sizes = made ? { width: made.width, finishedWidth: iconTagFinishedWidth(made), back: made.back } : {};
-        return count > 1 ? { objects: tags.map(mcpShapeSummary), ...sizes } : { object: mcpShapeSummary(tag), ...sizes };
+        return count > 1 ? { objects: tags.map(committedSummary), ...sizes } : { object: committedSummary(tag), ...sizes };
       }
 
       if (command.action === "intersect_objects") {
@@ -22931,7 +22931,7 @@ export function LayerlingEditor({
         }
         const intersection = canonicalizeShape({ ...result.group!, groupOperation: "intersection" });
         commitShapes([...remainingShapes, intersection], intersection.id, tPlural(groupable.length, "status.intersectedMany", "status.intersectedMany"));
-        return { object: mcpShapeSummary(intersection) };
+        return { object: committedSummary(intersection) };
       }
 
       if (command.action === "hull_objects") {
@@ -22943,7 +22943,7 @@ export function LayerlingEditor({
         if (groupable.length === 1 && groupable[0].groupOperation === "hull" && typeof params.keepHoles === "boolean") {
           const changed = await setHullKeepHoles(groupable[0].id, keepHoles);
           if (!changed.ok) throw new Error(changed.message);
-          return { object: mcpShapeSummary(changed.hull) };
+          return { object: committedSummary(changed.hull) };
         }
         if (groupable.some((shape) => shape.locked)) throw new Error("Unlock every selected object before making a hull");
         if (groupable.some((shape) => isNonSolidShape(shape))) throw new Error("A ruler isn't a solid and can't be part of a hull");
@@ -22957,7 +22957,7 @@ export function LayerlingEditor({
         if (!result.group) throw new Error(result.failureNotice);
         const hull = canonicalizeShape({ ...result.group, groupOperation: "hull" });
         commitShapes([...currentShapes().filter((shape) => !ids.has(shape.id)), hull], hull.id, tPlural(groupable.length, "status.hulledMany", "status.hulledMany"));
-        return { object: mcpShapeSummary(hull) };
+        return { object: committedSummary(hull) };
       }
 
       if (command.action === "cookie_cutter") {
@@ -23251,7 +23251,7 @@ export function LayerlingEditor({
         // A group with a fillet or chamfer is one mesh; its edge features are taken back first (#514).
         const restored = groups.flatMap((group) => (params.allLevels === true ? ungroupAllLevels : ungroupedParts)(group).map((part) => (group.listFolder ? filedAs(part, group.listFolder) : filedAsItIs(part))));
         commitShapes([...currentShapes().filter((shape) => !groupIds.has(shape.id)), ...restored], restored.map((shape) => shape.id), tPlural(groups.length, "status.mcpUngroupedOne", "status.mcpUngroupedMany"));
-        return { objects: restored.map(mcpShapeSummary) };
+        return { objects: restored.map(committedSummary) };
       }
 
       if (command.action === "boolean_cut") {
@@ -23286,7 +23286,7 @@ export function LayerlingEditor({
         }
         const editableGroup = canonicalizeShape({ ...result.group, name: nameForNewGroup(operands, result.group.name), groupOperation: "group" });
         commitShapes([...remainingShapes, editableGroup], editableGroup.id, withClosedHolesNote(t("status.mcpBooleanCut"), result.closedHoles));
-        return result.closedHoles ? { object: mcpShapeSummary(editableGroup), closedHoles: result.closedHoles } : { object: mcpShapeSummary(editableGroup) };
+        return result.closedHoles ? { object: committedSummary(editableGroup), closedHoles: result.closedHoles } : { object: committedSummary(editableGroup) };
       }
 
       if (command.action === "wrap_around_cylinder") {
@@ -23310,7 +23310,7 @@ export function LayerlingEditor({
           t("status.mcpWrapped"),
         );
         // The diameter the body was laid on: with fullCircle the one taken from its length, for the cylinder to go with it.
-        return { object: mcpShapeSummary(wrapped), diameter: wrapped.cylinderWrap?.diameter ?? diameter };
+        return { object: committedSummary(wrapped), diameter: wrapped.cylinderWrap?.diameter ?? diameter };
       }
 
       if (command.action === "take_rotation_as_zero") {
@@ -23377,7 +23377,7 @@ export function LayerlingEditor({
             [under.id],
             t("status.surfaceRemoved", { pattern: surfacePatternLabel(target.surfaceTexture.pattern) }),
           );
-          return { object: mcpShapeSummary(under), removed: true };
+          return { object: committedSummary(under), removed: true };
         }
         if (!under && !canTextureSurface(target)) throw new Error("This object cannot be textured; a bundle or a measuring tool has no body of its own");
         const source = under ?? target;
@@ -23497,8 +23497,8 @@ export function LayerlingEditor({
         const { masks: _planes, textOutline: _outline, imageOwn, ...rest } = settings;
         const shown = { ...rest, imageOwn: imageOwn ? { width: imageOwn.width, height: imageOwn.height } : null };
         return {
-          object: mcpShapeSummary(textured),
-          ...(gold ? { gold: mcpShapeSummary(gold) } : {}),
+          object: committedSummary(textured),
+          ...(gold ? { gold: committedSummary(gold) } : {}),
           // The body and the pattern as parts of the bundle, each with its colour.
           ...(patternPart ? { parts: (textured.groupedShapes ?? []).map((part) => ({ name: part.name, color: part.color })) } : {}),
           changed: Boolean(under),
@@ -23537,7 +23537,7 @@ export function LayerlingEditor({
           [simplified.id],
           t("status.mcpSimplified"),
         );
-        return { object: mcpShapeSummary(simplified), trianglesBefore: source.triangleCount, trianglesAfter: result.triangleCount, keepEdges };
+        return { object: committedSummary(simplified), trianglesBefore: source.triangleCount, trianglesAfter: result.triangleCount, keepEdges };
       }
 
       if (command.action === "make_exact") {
@@ -23567,7 +23567,7 @@ export function LayerlingEditor({
           t("status.mcpMadeExact"),
         );
         return {
-          object: mcpShapeSummary(exact),
+          object: committedSummary(exact),
           faces: report.faces,
           found: { planes: report.plane, cylinders: report.cylinder, cones: report.cone, spheres: report.sphere, tori: report.torus },
           facets: report.facets,
@@ -23610,7 +23610,7 @@ export function LayerlingEditor({
           throw new Error("The scene changed while separating; run the command again");
         }
         commitShapes([...currentShapes().filter((shape) => shape.id !== target.id), ...parts], parts.map((shape) => shape.id), tPlural(parts.length, "status.mcpSeparated", "status.mcpSeparated"));
-        return { objects: parts.map(mcpShapeSummary) };
+        return { objects: parts.map(committedSummary) };
       }
 
       if (command.action === "split_objects") {
@@ -24012,7 +24012,7 @@ export function LayerlingEditor({
           tPlural(deletedIds.length, "status.facesDeletedMcpOne", "status.facesDeletedMcpMany"),
         );
         const takenAlong = deletedIds.slice(faceIds.length);
-        return { object: mcpShapeSummary(modifiedShape), deletedFaceIds: deletedIds, ...(takenAlong.length ? { takenAlongFaceIds: takenAlong } : {}) };
+        return { object: committedSummary(modifiedShape), deletedFaceIds: deletedIds, ...(takenAlong.length ? { takenAlongFaceIds: takenAlong } : {}) };
       }
 
       if (command.action === "hollow_object") {
@@ -24152,7 +24152,7 @@ export function LayerlingEditor({
         const remaining = shapesRef.current.filter((shape) => shape.id !== target.id);
         commitShapes(group ? [...remaining, group] : remaining, group ? group.id : punch.id, withClosedHolesNote(t("status.punchMcp", { punch: displayShapeName(punch), target: displayShapeName(target) }), closedHoles));
         const direction = axis === "x" ? "x" : axis === "z" ? "y" : "z";
-        return group ? { object: mcpShapeSummary(group), punch: mcpShapeSummary(punch), direction, clearance, ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, punch: mcpShapeSummary(punch), direction, clearance };
+        return group ? { object: committedSummary(group), punch: committedSummary(punch), direction, clearance, ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, punch: committedSummary(punch), direction, clearance };
       }
 
       if (command.action === "array_objects") {
@@ -24235,7 +24235,7 @@ export function LayerlingEditor({
           const ids = [...sources.map((shape) => shape.id), ...copies.map((shape) => shape.id)];
           commitShapes([...withMovedSources(shapesRef.current), ...copies], ids, message);
           if (circlePivot) setRotationPivot({ selectionKey: ids.join("|"), point: circlePivot });
-          return { settings, originals: sources.map((shape) => shape.id), copies: copies.map(mcpShapeSummary), ...pivotAnswer, ...(warning ? { warning } : {}) };
+          return { settings, originals: sources.map((shape) => shape.id), copies: copies.map(committedSummary), ...pivotAnswer, ...(warning ? { warning } : {}) };
         };
         // `group: true` groups the originals and the copies as the Pattern window's box does (#828); left out, they stay loose.
         if (params.group !== true) return looseResult(tPlural(copies.length, "status.arrayCreated", "status.arrayCreated"));
@@ -24260,7 +24260,7 @@ export function LayerlingEditor({
         const sourceIds = new Set(sources.map((shape) => shape.id));
         const editableGroup = withSelectionPivot(canonicalizeShape({ ...result.group, groupOperation: "group" }), circlePivot);
         commitShapes([...currentShapes().filter((shape) => !sourceIds.has(shape.id)), editableGroup], editableGroup.id, result.mergeWarning ?? tPlural(pieces.length, "status.groupedMany", "status.groupedMany"));
-        return { settings, group: mcpShapeSummary(editableGroup), pieces: pieces.length, ...pivotAnswer, ...(result.mergeWarning ? { warning: result.mergeWarning } : {}) };
+        return { settings, group: committedSummary(editableGroup), pieces: pieces.length, ...pivotAnswer, ...(result.mergeWarning ? { warning: result.mergeWarning } : {}) };
       }
 
       if (command.action === "apply_edge_treatment") {
