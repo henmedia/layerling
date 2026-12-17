@@ -121,20 +121,22 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
       }
       return point;
     };
-    const walls: { ids: number[]; normal: THREE.Vector3; midpoint: THREE.Vector3 }[] = [];
+    const walls: { ids: number[]; edges: [number, number, number]; normal: THREE.Vector3; midpoint: THREE.Vector3 }[] = [];
     const adjacent = new Map<number, number[]>();
+    const edgeKey = (u: number, v: number) => (u < v ? u * count + v : v * count + u);
     wallFaces.forEach((f, index) => {
       const face = mesh.faces[f]!;
-      const faceIds = [ids[face[0]]!, ids[face[1]]!, ids[face[2]]!];
-      walls.push({ ids: faceIds, normal: wallNormals[index]!, midpoint: wallMidpoints[index]! });
-      faceIds.forEach((id) => { const list = adjacent.get(id) ?? []; list.push(index); adjacent.set(id, list); });
+      const a = ids[face[0]]!, b = ids[face[1]]!, c = ids[face[2]]!;
+      const edges: [number, number, number] = [edgeKey(a, b), edgeKey(b, c), edgeKey(c, a)];
+      walls.push({ ids: [a, b, c], edges, normal: wallNormals[index]!, midpoint: wallMidpoints[index]! });
+      for (const key of edges) { const list = adjacent.get(key) ?? []; list.push(index); adjacent.set(key, list); }
     });
     const visited = new Set<number>();
     for (let start = 0; start < walls.length; start++) {
       if (visited.has(start)) continue;
       const component = [start]; visited.add(start);
       for (let i = 0; i < component.length; i++) {
-        for (const id of walls[component[i]]!.ids) for (const neighbor of adjacent.get(id) ?? []) {
+        for (const key of walls[component[i]]!.edges) for (const neighbor of adjacent.get(key) ?? []) {
           if (!visited.has(neighbor)) { visited.add(neighbor); component.push(neighbor); }
         }
       }
