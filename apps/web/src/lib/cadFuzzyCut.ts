@@ -165,13 +165,31 @@ export function withoutOpenedMesh(cad: OcctKernel, merged: ShapeHandle, unmerged
   }
 }
 
+/** What the hole cuts of one group have learnt so far: whether merging the body's faces opens its mesh. */
+export type CutMerges = { opens?: boolean };
+
+/**
+ * tidiedIfValid, taken back when the merge opens the mesh. For the places that merge on their own: the body's merge later
+ * finds nothing left to compare with (#2794).
+ */
+export function tidiedKeepingCutMeshClosed(cad: OcctKernel, body: ShapeHandle, isValid: Validity, merges: CutMerges = {}): ShapeHandle {
+  const merged = tidiedIfValid(cad, body, isValid);
+  if (merged === body) return body;
+  const kept = withoutOpenedMesh(cad, merged, body, isValid);
+  if (kept !== merged) {
+    merges.opens = true;
+    letGo(cad, merged);
+  }
+  return kept;
+}
+
 /**
  * The body less the hole, checked (Discussion #1523): the fuzzy cut first, as always; when that gives a body that is invalid,
  * larger than before or lighter by more than the hole, the plain cut, a looser fuzzy cut and the repaired cut are tried in turn.
  * When none of them comes out right, the error says so, and the edge tool refuses instead of handing on a body that is not
  * the one on screen.
  */
-export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, isValid: Validity): ShapeHandle {
+export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, isValid: Validity, merges: CutMerges = {}): ShapeHandle {
   let cachedRef: CutReference | undefined;
   const looksRight = (candidate: ShapeHandle) => {
     if (!cachedRef) {
@@ -205,10 +223,9 @@ export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHa
       if (isMemoryFault(error)) throw error;
       continue;
     }
-    const merged = tidiedIfValid(cad, cut, isValid);
-    // A merge that opens the mesh is taken back here: the body's own merge later finds nothing left to compare (#2794).
-    const tidied = merged === cut ? cut : withoutOpenedMesh(cad, merged, cut, isValid);
-    if (tidied !== merged) letGo(cad, merged);
+    // Once a merge had to be taken back, the holes after it are not merged at all: the same faces would open the mesh
+    // again, at two meshings a hole. The body's own merge at the end still tries once.
+    const tidied = merges.opens ? cut : tidiedKeepingCutMeshClosed(cad, cut, isValid, merges);
     if (looksRight(tidied)) {
       if (tidied !== cut) letGo(cad, cut);
       return tidied;

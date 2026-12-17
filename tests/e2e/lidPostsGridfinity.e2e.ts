@@ -68,6 +68,7 @@ describe("a lid's corner posts in a Gridfinity bin", () => {
   it.each([
     ["magnets", {}, { magnets: true }],
     ["screws", {}, { cornerScrews: true }],
+    ["the usual thin wall and a stacking lip", { gridfinityLip: true, gridfinityWallThickness: undefined }, { magnets: true }],
     ["magnets, and magnet holes in the bin's foot", { gridfinityMagnets: true }, { magnets: true }],
   ] as const)("are exact pieces standing on its floor and all in the STEP file: %s", async (_name, extra, options) => {
     const { posts, group } = await binWithLid(bin(extra), options);
@@ -76,7 +77,7 @@ describe("a lid's corner posts in a Gridfinity bin", () => {
       // Above the foot, which is 4.75 mm high, and up to the rim.
       expect(post.elevation ?? 0).toBeGreaterThan(4.5);
       expect(post.elevation ?? 0).toBeLessThan(5);
-      expect((post.elevation ?? 0) + post.height).toBeCloseTo(42, 3);
+      expect((post.elevation ?? 0) + post.height).toBeCloseTo(group.height, 3);
     }
     const { blob, exportedCount, skipped } = await exportShapesToStep([group]);
     expect(skipped).toEqual([]);
@@ -87,4 +88,32 @@ describe("a lid's corner posts in a Gridfinity bin", () => {
     const drawn = drawnVolume(group);
     expect(Math.abs(kernel.getVolume(read) - drawn) / drawn).toBeLessThan(0.003);
   }, 120_000);
+
+  /** An open box 60 x 60 as a mesh, `height` tall, whose foot of 50 x 50 widens to the full size from `low` to `high`. */
+  async function footedBox(height: number, low: number, high: number, floor: number) {
+    const manifold = (await import("manifold-3d")).default;
+    const runtime = await manifold();
+    runtime.setup();
+    const block = (size: number, from: number, to: number) => runtime.Manifold.cube([size, to - from, size], true).translate([0, (from + to) / 2, 0]);
+    const body = runtime.Manifold.union([block(50, 0, low), runtime.Manifold.hull([block(50, 0, low), block(60, high, high + 0.01)]), block(60, high, height)])
+      .subtract(block(57, floor, height + 1));
+    const { vertProperties, triVerts, numProp } = body.getMesh();
+    const positions = Array.from(triVerts).flatMap((index) => Array.from(vertProperties.slice(index * numProp, index * numProp + 3)));
+    return { id: "box", name: "Box", kind: "mesh", color: "#4f7fa8", x: 0, z: 0, elevation: 0, rotation: 0, size: 60, width: 60, depth: 60, height,
+      importedMesh: { positions, baseWidth: 60, baseDepth: 60, baseHeight: height, triangleCount: positions.length / 9, sourceFormat: "stl" } } as WorkplaneShape;
+  }
+  const postsIn = async (body: WorkplaneShape, options: Partial<LidOptions>) => {
+    const made = await lidForShapes([body], normalizeLidOptions({ type: "plug", thickness: 6, ...options }));
+    expect(made.error).toBeUndefined();
+    return made.magnets!.posts.map((post) => post.kind);
+  };
+
+  it("stay one mesh cut to the body where there is no floor for them to stand on, or too little room above it", async () => {
+    // The floor ends above the slope: the posts stand on it.
+    expect(await postsIn(await footedBox(30, 1, 5, 7), { magnets: true })).toContain("cylinder");
+    // The floor ends within the slope: above it there is only the opening.
+    expect(await postsIn(await footedBox(30, 1, 5, 3), { magnets: true })).toEqual(["mesh"]);
+    // The screws' holes reach down past the foot: they would pierce the floor beside it.
+    expect(await postsIn(await footedBox(12, 7, 8, 9), { cornerScrews: true })).toEqual(["mesh"]);
+  }, 60_000);
 });

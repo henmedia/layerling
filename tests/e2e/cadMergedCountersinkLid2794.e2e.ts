@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 import { OcctKernel } from "occt-wasm";
 import { positionsBoundaryEdges } from "@/lib/editorMeshCore";
 import { tessellateCappingFlatGaps } from "@/lib/cadRuledStrips";
+import { tidiedKeepingCutMeshClosed } from "@/lib/cadFuzzyCut";
+import { openMeshEdges } from "@/lib/cadInnerCorners";
 import type { CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
 
 /*
@@ -114,5 +116,15 @@ describe("rounding the edges of a hole cut out of a board with countersunk screw
     const merged = cad.unifySameDomain(cad.simplify(cut));
     const mesh = tessellateCappingFlatGaps(cad, merged, { linearDeflection: 0.12, angularDeflection: 0.35 });
     expect(lids(mesh.positions, mesh.indices)).toBe(0);
+  }, 300_000);
+
+  it("takes a merge back that opens the mesh when parts are joined to the board", async () => {
+    const cad = await OcctKernel.init({ wasm: join(occtDir, "occt-wasm.wasm") });
+    // A block on one side of the board: merging the faces of the union opens the mesh the same way (Antigravity).
+    const joined = cad.fuse(cad.fromBREP(board()), cad.makeBoxFromCorners({ x: -5, y: 10, z: 85 }, { x: 5, y: 20, z: 95 }));
+    expect(openMeshEdges(cad, cad.copy(joined))).toBeLessThanOrEqual(4);
+    expect(openMeshEdges(cad, cad.unifySameDomain(cad.simplify(cad.copy(joined))))).toBeGreaterThan(4);
+    const kept = tidiedKeepingCutMeshClosed(cad, joined, (kernel, shape) => kernel.isValid(shape));
+    expect(openMeshEdges(cad, kept)).toBeLessThanOrEqual(4);
   }, 300_000);
 });
