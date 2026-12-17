@@ -6783,6 +6783,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangOne": "「{name}」放不進 {printer} 的建構範圍（{sides}）",
   "status.bedOverhangMany": "{count} 個實體放不進 {printer} 的建構範圍",
   "status.bedOverhangDismiss": "對這些實體隱藏警告（之後若離開建構範圍，會再次警告）",
+  "status.bedOverhangMove": "移回列印板上",
   "bed.side.left": "向左 {mm} mm",
   "bed.side.right": "向右 {mm} mm",
   "bed.side.back": "向後 {mm} mm",

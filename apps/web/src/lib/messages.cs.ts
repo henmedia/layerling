@@ -6920,6 +6920,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "status.bedOverhangMany": "Tělesa mimo tiskový prostor tiskárny {printer}: {count}",
   "status.bedOverhangMany.few": "{count} tělesa se nevejdou do tiskového prostoru tiskárny {printer}",
   "status.bedOverhangDismiss": "Skrýt varování pro tato tělesa (těleso, které později vyjede z tiskového prostoru, se ohlásí znovu)",
+  "status.bedOverhangMove": "Přesunout na desku",
   "bed.side.left": "{mm} mm vlevo",
   "bed.side.right": "{mm} mm vpravo",
   "bed.side.back": "{mm} mm vzadu",

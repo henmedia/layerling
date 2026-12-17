@@ -6874,6 +6874,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangOne": "«{name}» no cabe en el volumen de impresión de {printer} ({sides})",
   "status.bedOverhangMany": "{count} cuerpos no caben en el volumen de impresión de {printer}",
   "status.bedOverhangDismiss": "Ocultar el aviso para estos cuerpos (un cuerpo que se salga más tarde volverá a avisar)",
+  "status.bedOverhangMove": "Traer a la placa",
   "bed.side.left": "{mm} mm por la izquierda",
   "bed.side.right": "{mm} mm por la derecha",
   "bed.side.back": "{mm} mm por detrás",

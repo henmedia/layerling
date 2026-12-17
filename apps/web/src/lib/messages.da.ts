@@ -6516,6 +6516,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangOne": "\"{name}\" passer ikke i {printer}-byggevolumen ({sides})",
   "status.bedOverhangMany": "{count} former passer ikke i {printer}-byggevolumen",
   "status.bedOverhangDismiss": "Skjul advarslen for disse former (en form, der senere stikker uden for byggevolumen, advarer igen)",
+  "status.bedOverhangMove": "Flyt ind på pladen",
   "bed.side.left": "{mm} mm til venstre",
   "bed.side.right": "{mm} mm til højre",
   "bed.side.back": "{mm} mm bagud",

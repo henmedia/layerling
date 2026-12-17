@@ -27,6 +27,8 @@ Et legeme som stikker ut over kanten på utskriftsplaten, blir markert. En meldi
 
 Varslet hindrer deg ikke i å jobbe videre. Det er et tips slik at du ikke oppdager først i sliceren at delen er for stor. En del som er for stor kan ofte deles opp: kutt den i to med {{ui:editor.tool.split}} og skriv ut begge halvdelene hver for seg.
 
+Knappen {{ui:status.bedOverhangMove}} i meldingen legger objektene som stikker ut over siden, tilbake på platen, utenom alt annet; [[Ctrl+Z]] angrer.
+
 Hvis du parkerer deler ved siden av platen med vilje, klikker du på det lille krysset i meldingen. Da forsvinner varslet for akkurat disse legemene. Hvis ett av dem får plass igjen og du flytter det ut senere, eller et annet legeme stikker utenfor, kommer meldingen tilbake. Skjulte legemer teller aldri med, så det fungerer også å skjule delene du har parkert.
 
 ## Legge delen riktig

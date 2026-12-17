@@ -186,7 +186,7 @@ import { loftShellCavity } from "@/lib/loftShellCavity";
 import { MAX_SHELL_OUTWARD_WALL, SHELL_SIDES, shellInwardThickness, shellMaxThickness, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
 import { createLatestJobRunner, shellPreviewKey } from "@/lib/shellPreview";
 import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerLifts, arrayRings, arrayWithFit, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
-import { keepDismissedOverhangs, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
+import { keepDismissedOverhangs, overhangIdsToMoveBack, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
 import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateRowsZ, platesLieAlike, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
 import { zipSync } from "fflate";
@@ -29119,6 +29119,16 @@ export function LayerlingEditor({
         <div className="bed-overhang-warning" role="status">
           <AlertTriangle size={16} aria-hidden="true" />
           <span>{overhangWarning}</span>
+          {!historyViewState && !splitSession && !edgeModifier && overhangIdsToMoveBack(shownOverhangs).length > 0 ? (
+            <button
+              type="button"
+              className="bed-overhang-move"
+              data-testid="bed-overhang-move"
+              onClick={() => { if (!refusePlateChangeInOpenGroup()) buildPlates.arrange(overhangIdsToMoveBack(shownOverhangs), { openBar: false }); }}
+            >
+              {t("status.bedOverhangMove")}
+            </button>
+          ) : null}
           <button type="button" className="bed-overhang-dismiss" aria-label={t("status.bedOverhangDismiss")} title={t("status.bedOverhangDismiss")} onClick={dismissOverhangWarning}>
             <X size={14} aria-hidden="true" />
           </button>

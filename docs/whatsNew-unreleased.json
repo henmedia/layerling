@@ -150,5 +150,20 @@
     "guide": {
       "section": "lid"
     }
+  },
+  {
+    "title": {
+      "en": "Lost part? Move it back onto the plate",
+      "da": "Mistet en del? Flyt den ind på pladen",
+      "de": "Teil verloren? Zurück auf die Platte holen"
+    },
+    "body": {
+      "en": "The warning about parts past the print plate has a new button, \"Move onto the plate\", that brings them back with one click.",
+      "da": "Advarslen om dele uden for printpladen har en ny knap, \"Flyt ind på pladen\", der henter dem tilbage med et klik.",
+      "de": "Die Warnung zu Teilen neben der Druckplatte hat einen neuen Knopf, „Auf die Platte holen“, der sie mit einem Klick zurückbringt."
+    },
+    "guide": {
+      "chapter": "printing"
+    }
   }
 ]

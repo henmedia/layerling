@@ -6775,6 +6775,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangOne": "“{name}” 바디가 {printer} 프린터의 빌드 볼륨을 벗어납니다 ({sides})",
   "status.bedOverhangMany": "바디 {count}개가 {printer} 프린터의 빌드 볼륨을 벗어납니다",
   "status.bedOverhangDismiss": "이 바디들에 대한 경고 숨기기 (나중에 다시 빌드 볼륨을 벗어나면 경고가 표시됩니다)",
+  "status.bedOverhangMove": "플레이트 위로 옮기기",
   "bed.side.left": "왼쪽 {mm} mm",
   "bed.side.right": "오른쪽 {mm} mm",
   "bed.side.back": "뒤쪽 {mm} mm",

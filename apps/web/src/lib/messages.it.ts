@@ -6857,6 +6857,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangOne": "\"{name}\" supera il volume di stampa della {printer} ({sides})",
   "status.bedOverhangMany": "{count} corpi superano il volume di stampa della {printer}",
   "status.bedOverhangDismiss": "Nascondi l'avviso per questi corpi (un corpo che in seguito esce dal volume di stampa viene segnalato di nuovo)",
+  "status.bedOverhangMove": "Riporta sul piatto",
   "bed.side.left": "{mm} mm a sinistra",
   "bed.side.right": "{mm} mm a destra",
   "bed.side.back": "{mm} mm oltre il bordo posteriore",

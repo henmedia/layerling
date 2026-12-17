@@ -6794,6 +6794,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.bedOverhangOne": "‘{name}’ past niet in het printvolume van de {printer} ({sides})",
   "status.bedOverhangMany": "{count} lichamen passen niet in het printvolume van de {printer}",
   "status.bedOverhangDismiss": "Waarschuwing voor deze lichamen verbergen (een lichaam dat later buiten het printvolume komt, meldt zich opnieuw)",
+  "status.bedOverhangMove": "Op de plaat zetten",
   "bed.side.left": "{mm} mm links",
   "bed.side.right": "{mm} mm rechts",
   "bed.side.back": "{mm} mm achter",

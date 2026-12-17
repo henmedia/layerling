@@ -7226,6 +7226,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMany.few": "В область печати {printer} не помещаются {count} тела",
   "status.bedOverhangMany.one": "В область печати {printer} не помещается {count} тело",
   "status.bedOverhangDismiss": "Скрыть предупреждение для этих тел (тело, которое позже выйдет за область печати, снова вызовет предупреждение)",
+  "status.bedOverhangMove": "Вернуть на стол",
   "bed.side.left": "Слева {mm} мм",
   "bed.side.right": "Справа {mm} мм",
   "bed.side.back": "Сзади {mm} мм",

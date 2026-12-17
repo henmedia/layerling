@@ -27,6 +27,8 @@ Un cuerpo que se sale por el borde de la cama queda marcado. Un mensaje te dice 
 
 El aviso no te impide seguir trabajando. Es una pista para que no descubras ya en el laminador que la pieza es demasiado grande. Una pieza demasiado grande a menudo se puede partir: córtala en dos con {{ui:editor.tool.split}} e imprime las dos mitades por separado.
 
+El botón {{ui:status.bedOverhangMove}} del mensaje vuelve a colocar en la placa los cuerpos que sobresalen por un lado, alrededor de todo lo demás; [[Ctrl+Z]] lo deshace.
+
 Si dejas piezas aparcadas fuera de la cama a propósito, haz clic en la crucecita del mensaje. El aviso desaparece entonces para esos cuerpos en concreto. Si uno de ellos vuelve a caber y más tarde lo vuelves a sacar, o si otro cuerpo se sale, el mensaje reaparece. Los cuerpos ocultos nunca cuentan, así que ocultar las piezas aparcadas también funciona.
 
 ## Colocar bien la pieza

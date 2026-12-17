@@ -307,3 +307,13 @@ export function keepDismissedOverhangs(dismissed: ReadonlySet<string>, overhangs
   const kept = [...dismissed].filter((id) => outside.has(id));
   return kept.length === dismissed.size ? dismissed : new Set(kept);
 }
+
+/**
+ * The bodies the warning's "Move onto the plate" button lays back (Discussion #2622): those reaching past the plate's
+ * side. One that is only too tall would not fit anywhere else either; a locked body and a loose hole stay put.
+ */
+export function overhangIdsToMoveBack(overhangs: readonly BedOverhang[]): string[] {
+  return overhangs
+    .filter((overhang) => !overhang.shape.locked && !overhang.shape.hole && !isNonSolidShape(overhang.shape) && (overhang.left > 0.01 || overhang.right > 0.01 || overhang.back > 0.01 || overhang.front > 0.01 || overhang.edge > 0.01))
+    .map((overhang) => overhang.shape.id);
+}

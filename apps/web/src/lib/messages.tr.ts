@@ -6775,6 +6775,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangOne": "\"{name}\" {printer} baskı hacmine sığmıyor ({sides})",
   "status.bedOverhangMany": "{count} gövde {printer} baskı hacmine sığmıyor",
   "status.bedOverhangDismiss": "Bu gövdeler için uyarıyı gizle (daha sonra baskı hacminden taşan bir gövde yeniden uyarılır)",
+  "status.bedOverhangMove": "Tablaya getir",
   "bed.side.left": "solda {mm} mm",
   "bed.side.right": "sağda {mm} mm",
   "bed.side.back": "arkada {mm} mm",

@@ -14769,6 +14769,23 @@ html[data-theme="dark"] .pattern-picker-empty {
   color: #d86a00;
 }
 
+.bed-overhang-move {
+  flex: none;
+  padding: 3px 10px;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.bed-overhang-move:hover,
+.bed-overhang-move:focus-visible {
+  background: rgba(216, 106, 0, 0.14);
+}
+
 .bed-overhang-dismiss {
   display: grid;
   flex: none;

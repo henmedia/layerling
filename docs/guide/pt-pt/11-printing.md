@@ -27,6 +27,8 @@ Um corpo que sobressaia para além da borda da placa de impressão fica assinala
 
 O aviso não te impede de continuar a trabalhar. Serve de indicação para não descobrires apenas no slicer que a peça é grande demais. Muitas vezes, uma peça demasiado grande pode ser dividida: corta-a em duas com {{ui:editor.tool.split}} e imprime ambas as metades separadamente.
 
+O botão {{ui:status.bedOverhangMove}} na mensagem volta a colocar na base os corpos que ultrapassam o lado, à volta de tudo o resto; [[Ctrl+Z]] anula.
+
 Se deixares peças estacionadas ao lado da placa de propósito, clica na pequena cruz na mensagem. O aviso desaparece então exatamente para esses corpos. Assim que um deles voltar a caber e o moveres para fora mais tarde, ou outro corpo sobressair, a mensagem regressa. Os corpos ocultos nunca contam, por isso ocultar as peças estacionadas também funciona.
 
 ## Orientar a peça corretamente

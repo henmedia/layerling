@@ -27,6 +27,8 @@ Een lichaam dat over de rand van de printplaat steekt, wordt gemarkeerd. Een mel
 
 De waarschuwing houdt je niet tegen om verder te werken. Het is een hint, zodat je niet pas in de slicer ontdekt dat het onderdeel te groot is. Een onderdeel dat te groot is, kun je vaak splitsen: snijd het in tweeën met {{ui:editor.tool.split}} en print beide helften apart.
 
+De knop {{ui:status.bedOverhangMove}} in de melding zet de objecten die over de zijkant uitsteken terug op de plaat, om al het andere heen; [[Ctrl+Z]] maakt het ongedaan.
+
 Parkeer je opzettelijk onderdelen naast de plaat, klik dan op het kruisje in de melding. De waarschuwing blijft dan weg voor precies deze lichamen. Past een ervan weer en verplaats je het later opnieuw naar buiten, of steekt een ander lichaam uit, dan komt de melding terug. Verborgen lichamen tellen nooit mee, dus de geparkeerde onderdelen verbergen werkt ook.
 
 ## Het onderdeel goed neerleggen

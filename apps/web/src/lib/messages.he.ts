@@ -6938,6 +6938,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMany": "{count} גופים לא נכנסים לנפח ההדפסה של {printer}",
   "status.bedOverhangMany.two": "שני גופים ({count}) לא נכנסים לנפח ההדפסה של {printer}",
   "status.bedOverhangDismiss": "הסתרת האזהרה לגופים האלה (גוף שיוצא מנפח ההדפסה מאוחר יותר מזהיר שוב)",
+  "status.bedOverhangMove": "העברה אל המשטח",
   "bed.side.left": "{mm} מ״מ משמאל",
   "bed.side.right": "{mm} מ״מ מימין",
   "bed.side.back": "{mm} מ״מ מאחור",

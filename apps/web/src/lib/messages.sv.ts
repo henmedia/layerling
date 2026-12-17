@@ -6866,6 +6866,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangOne": "”{name}” får inte plats i byggvolymen för {printer} ({sides})",
   "status.bedOverhangMany": "{count} kroppar får inte plats i byggvolymen för {printer}",
   "status.bedOverhangDismiss": "Dölj varningen för de här kropparna (en kropp som lämnar byggvolymen senare varnar igen)",
+  "status.bedOverhangMove": "Flytta in på plattan",
   "bed.side.left": "{mm} mm åt vänster",
   "bed.side.right": "{mm} mm åt höger",
   "bed.side.back": "{mm} mm bakåt",

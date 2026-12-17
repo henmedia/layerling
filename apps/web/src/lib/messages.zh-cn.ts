@@ -6783,6 +6783,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangOne": "“{name}”不适合 {printer} 的构建体积（{sides}）",
   "status.bedOverhangMany": "{count} 个实体不适合 {printer} 的构建体积",
   "status.bedOverhangDismiss": "对这些实体隐藏警告（之后离开构建体积的实体会再次警告）",
+  "status.bedOverhangMove": "移回打印板上",
   "bed.side.left": "向左 {mm} mm",
   "bed.side.right": "向右 {mm} mm",
   "bed.side.back": "向后 {mm} mm",

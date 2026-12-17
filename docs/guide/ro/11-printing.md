@@ -27,6 +27,8 @@ Un corp care iese peste marginea platformei de printare este marcat. Un mesaj î
 
 Avertismentul nu te oprește din lucru. Este un indiciu, ca să nu afli abia în slicer că piesa este prea mare. O piesă prea mare poate fi adesea împărțită: taie-o în două cu {{ui:editor.tool.split}} și printează cele două jumătăți separat.
 
+Butonul {{ui:status.bedOverhangMove}} din mesaj pune corpurile care depășesc lateral înapoi pe placă, în jurul a tot restului; [[Ctrl+Z]] anulează.
+
 Dacă îți pui piesele intenționat lângă platformă, fă clic pe cruciulița din mesaj. Avertismentul dispare atunci exact pentru aceste corpuri. Dacă unul dintre ele încape din nou și îl muți afară mai târziu, sau dacă iese un alt corp, mesajul revine. Corpurile ascunse nu se iau niciodată în calcul, așa că și ascunderea pieselor parcate funcționează.
 
 ## Așezarea corectă a piesei

@@ -7320,6 +7320,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMany.few": "{count} أجسام لا يتسع لها حجم البناء لطابعة {printer}",
   "status.bedOverhangMany.two": "جسمان ({count}) لا يتسع لهما حجم البناء لطابعة {printer}",
   "status.bedOverhangDismiss": "إخفاء التحذير لهذه الأجسام (الجسم الذي يخرج من حجم البناء لاحقًا يُنبَّه عنه مجددًا)",
+  "status.bedOverhangMove": "انقل إلى اللوحة",
   "bed.side.left": "{mm} مم يسارًا",
   "bed.side.right": "{mm} مم يمينًا",
   "bed.side.back": "{mm} مم إلى الخلف",

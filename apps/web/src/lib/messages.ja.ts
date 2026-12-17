@@ -6783,6 +6783,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangOne": "「{name}」は{printer}の造形領域に入りません（{sides}）",
   "status.bedOverhangMany": "{count}個のボディが{printer}の造形領域に入りません",
   "status.bedOverhangDismiss": "これらのボディの警告をかくす（後で造形領域からはみ出したボディは再び警告されます）",
+  "status.bedOverhangMove": "プレート上に戻す",
   "bed.side.left": "左に {mm} mm",
   "bed.side.right": "右に {mm} mm",
   "bed.side.back": "後ろに {mm} mm",

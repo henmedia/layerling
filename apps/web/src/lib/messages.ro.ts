@@ -6953,6 +6953,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMany": "{count} de corpuri nu încap în volumul de printare al {printer}",
   "status.bedOverhangMany.few": "{count} corpuri nu încap în volumul de printare al {printer}",
   "status.bedOverhangDismiss": "Ascunde avertismentul pentru aceste corpuri (un corp care iese mai târziu din volumul de printare avertizează din nou)",
+  "status.bedOverhangMove": "Adu pe placă",
   "bed.side.left": "{mm} mm la stânga",
   "bed.side.right": "{mm} mm la dreapta",
   "bed.side.back": "{mm} mm în spate",

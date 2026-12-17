@@ -6793,6 +6793,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.bedOverhangOne": "„{name}“ passt nicht in den Bauraum des {printer} ({sides})",
   "status.bedOverhangMany": "{count} Körper passen nicht in den Bauraum des {printer}",
   "status.bedOverhangDismiss": "Warnung für diese Körper ausblenden (ein Körper, der später hinausragt, meldet sich wieder)",
+  "status.bedOverhangMove": "Auf die Platte holen",
   "bed.side.left": "{mm} mm links",
   "bed.side.right": "{mm} mm rechts",
   "bed.side.back": "{mm} mm hinten",

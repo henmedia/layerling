@@ -201,7 +201,7 @@ export function useBuildPlates({
    * Arranging a selection starts on the plate the selected bodies share, or the active plate when they span
    * several plates, so work on plate 2 stays on plate 2 instead of jumping back to plate 1.
    */
-  const arrange = useCallback((only?: readonly string[]) => {
+  const arrange = useCallback((only?: readonly string[], options: { openBar?: boolean } = {}) => {
     const workspaceNow = workspaceRef.current;
     const selection = only ? [...only] : selectedIdsRef.current;
     const ids = new Set(selection.length ? selection : shapesRef.current.map((shape) => shape.id));
@@ -246,8 +246,11 @@ export function useBuildPlates({
       return { arranged: 0, plates: plateCount(workspaceNow), leftOver: packed.leftOver };
     }
     if (platesChange) writePlates(names);
-    setWanted(true);
-    setHidden(false);
+    // The overhang warning's button leaves the plate bar as it is, unless plates had to be added.
+    if (options.openBar !== false || platesChange) {
+      setWanted(true);
+      setHidden(false);
+    }
     if (selection.length > 0 && movedPlates.length > 0) {
       frame(movedPlates[0], movedPlates[movedPlates.length - 1]);
     } else {

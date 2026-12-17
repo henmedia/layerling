@@ -7092,6 +7092,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMany.many": "{count} brył nie mieści się w przestrzeni roboczej drukarki {printer}",
   "status.bedOverhangMany.few": "{count} bryły nie mieszczą się w przestrzeni roboczej drukarki {printer}",
   "status.bedOverhangDismiss": "Ukryj ostrzeżenie dla tych brył (bryła, która później wyjdzie poza przestrzeń roboczą, znów zostanie zgłoszona)",
+  "status.bedOverhangMove": "Przenieś na płytę",
   "bed.side.left": "{mm} mm z lewej",
   "bed.side.right": "{mm} mm z prawej",
   "bed.side.back": "{mm} mm z tyłu",

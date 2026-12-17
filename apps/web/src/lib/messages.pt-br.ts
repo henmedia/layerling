@@ -6781,6 +6781,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangOne": "\"{name}\" não cabe no volume de impressão da {printer} ({sides})",
   "status.bedOverhangMany": "{count} sólidos não cabem no volume de impressão da {printer}",
   "status.bedOverhangDismiss": "Ocultar o aviso para estes sólidos (um sólido que sair do volume de impressão depois avisa de novo)",
+  "status.bedOverhangMove": "Trazer para a mesa",
   "bed.side.left": "{mm} mm à esquerda",
   "bed.side.right": "{mm} mm à direita",
   "bed.side.back": "{mm} mm atrás",

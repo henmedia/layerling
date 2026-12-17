@@ -27,6 +27,8 @@ Těleso přesahující podložku se označí. Zpráva uvede, přes které strany
 
 Upozornění nebrání další práci. Pomáhá zjistit problém ještě před otevřením sliceru. Příliš velký díl lze často rozdělit pomocí {{ui:editor.tool.split}} a poloviny vytisknout samostatně.
 
+Tlačítko {{ui:status.bedOverhangMove}} ve zprávě vrátí tělesa přesahující přes bok zpět na desku, kolem všeho ostatního; [[Ctrl+Z]] to vrátí zpět.
+
 Pokud díly odkládáte vedle podložky záměrně, klikněte na malý křížek ve zprávě. Upozornění pak pro tato konkrétní tělesa zmizí. Jakmile se jedno z nich znovu vejde a vy ho později přesunete ven, nebo začne přesahovat jiné těleso, zpráva se vrátí. Skrytá tělesa se nikdy nepočítají, takže funguje i skrytí odložených dílů.
 
 ## Správná orientace dílu

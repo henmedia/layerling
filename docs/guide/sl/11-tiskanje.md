@@ -27,6 +27,8 @@ Telo, ki sega čez rob tiskalne plošče, se označi. Zraven se pojavi sporočil
 
 Opozorilo ti ne preprečuje nadaljnjega dela. Je namig, da šele v rezalniku ne ugotoviš, da je del prevelik. Prevelik del je pogosto mogoče razdeliti: z {{ui:editor.tool.split}} ga razreži na dve polovici in ju natisni ločeno.
 
+Gumb {{ui:status.bedOverhangMove}} v sporočilu telesa, ki segajo čez rob, položi nazaj na ploščo, okoli vsega drugega; [[Ctrl+Z]] to razveljavi.
+
 Če dele namenoma odložiš ob plošči, klikni majhen križec v sporočilu. Opozorilo potem izgine prav za ta telesa. Ko eno od njih spet ustreza in ga pozneje premakneš ven ali ko kakšno drugo telo sega čez, se sporočilo vrne. Skrita telesa se nikoli ne štejejo, zato deluje tudi, če odložene dele skriješ.
 
 ## Pravilno položiti del

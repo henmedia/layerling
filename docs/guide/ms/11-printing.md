@@ -27,6 +27,8 @@ Jasad yang terkeluar melepasi tepi plat cetakan akan ditandakan. Satu mesej akan
 
 Amaran ini tidak menghalang anda daripada meneruskan kerja. Ia sekadar petunjuk supaya anda tidak hanya menyedari bahagian itu terlalu besar setelah membukanya dalam slicer. Bahagian yang terlalu besar selalunya boleh dibahagikan: potongkannya kepada dua dengan {{ui:editor.tool.split}} dan cetak kedua-dua belah secara berasingan.
 
+Butang {{ui:status.bedOverhangMove}} dalam mesej meletakkan semula badan yang terkeluar di tepi ke atas plat, di sekeliling semua yang lain; [[Ctrl+Z]] membatalkannya.
+
 Jika anda sengaja meletakkan bahagian di tepi plat, klik pangkah kecil pada mesej tersebut. Amaran itu akan hilang khusus untuk jasad-jasad berkenaan sahaja. Sebaik sahaja salah satu daripadanya muat semula dan anda mengalihkannya keluar kemudian, atau jasad lain terkeluar, mesej itu akan muncul kembali. Jasad tersembunyi tidak pernah dikira, jadi menyembunyikan bahagian yang diletakkan di tepi juga berkesan.
 
 ## Meletakkan bahagian pada arah yang betul

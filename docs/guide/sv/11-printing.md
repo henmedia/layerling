@@ -27,6 +27,8 @@ En kropp som sticker utanför kanten på byggplattan markeras. Ett meddelande an
 
 Varningen hindrar dig inte från att arbeta vidare. Den är en påminnelse så att du inte först i slicern upptäcker att delen är för stor. En del som är för stor går ofta att dela: kapa den i två delar med {{ui:editor.tool.split}} och skriv ut halvorna var för sig.
 
+Knappen {{ui:status.bedOverhangMove}} i meddelandet lägger tillbaka de kroppar som sticker ut över sidan på plattan, runt allt annat; [[Ctrl+Z]] ångrar.
+
 Om du medvetet parkerar delar vid sidan av plattan klickar du på det lilla krysset i meddelandet. Varningen tystnar då för just de kropparna. Så snart någon av dem får plats igen och du senare flyttar ut den, eller om en annan kropp sticker ut, kommer meddelandet tillbaka. Dolda kroppar räknas aldrig, så att dölja de parkerade delarna fungerar lika bra.
 
 ## Lägga delen rätt

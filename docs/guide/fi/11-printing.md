@@ -27,6 +27,8 @@ Tulostusalustan reunan yli työntyvä kappale merkitään. Ilmoitus kertoo, milt
 
 Varoitus ei estä sinua jatkamasta työskentelyä. Se on vihje, ettet huomaisi vasta viipalointiohjelmassa osan olevan liian suuri. Liian suuren osan voi usein jakaa: halkaise se kahtia työkalulla {{ui:editor.tool.split}} ja tulosta molemmat puoliskot erikseen.
 
+Ilmoituksen painike {{ui:status.bedOverhangMove}} siirtää reunan yli ulottuvat kappaleet takaisin levylle muiden ympärille; [[Ctrl+Z]] kumoaa.
+
 Jos pysäköit osia alustan viereen tarkoituksella, napsauta ilmoituksen pientä rastia. Varoitus poistuu tällöin juuri näiltä kappaleilta. Heti kun jokin niistä mahtuu jälleen ja siirrät sen myöhemmin ulos, tai jokin toinen kappale työntyy reunan yli, ilmoitus palaa. Piilotettuja kappaleita ei koskaan lasketa mukaan, joten pysäköityjen osien piilottaminen toimii myös.
 
 ## Osan asettaminen oikein päin

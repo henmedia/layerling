@@ -6794,6 +6794,7 @@ export const MESSAGES_EN = {
   "status.bedOverhangOne": "\"{name}\" does not fit the build volume of the {printer} ({sides})",
   "status.bedOverhangMany": "{count} bodies do not fit the build volume of the {printer}",
   "status.bedOverhangDismiss": "Hide the warning for these bodies (a body that leaves the build volume later warns again)",
+  "status.bedOverhangMove": "Move onto the plate",
   "bed.side.left": "{mm} mm left",
   "bed.side.right": "{mm} mm right",
   "bed.side.back": "{mm} mm back",

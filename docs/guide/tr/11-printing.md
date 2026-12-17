@@ -27,6 +27,8 @@ Baskı tablasının kenarından taşan bir gövde işaretlenir. Bir mesaj size h
 
 Uyarı çalışmanıza devam etmenizi engellemez. Parçanın çok büyük olduğunu ancak dilimleyicide fark etmemeniz için bir ipucudur. Çok büyük bir parça çoğu zaman bölünebilir: {{ui:editor.tool.split}} ile ikiye kesin ve iki yarıyı ayrı ayrı yazdırın.
 
+Mesajdaki {{ui:status.bedOverhangMove}} düğmesi, yandan taşan gövdeleri diğer her şeyin çevresine, tablaya geri yerleştirir; [[Ctrl+Z]] geri alır.
+
 Parçaları bilerek tablanın yanına park ediyorsanız mesajdaki küçük çarpı simgesine tıklayın. Uyarı yalnızca bu gövdeler için kaybolur. Bunlardan biri tekrar sığdıktan sonra yeniden dışarı taşınırsa ya da başka bir gövde taşarsa mesaj geri döner. Gizlenen gövdeler hiçbir zaman hesaba katılmaz; bu yüzden park edilen parçaları gizlemek de işe yarar.
 
 ## Parçayı doğru yerleştirme

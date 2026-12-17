@@ -27,6 +27,8 @@ Egy test, amely túlnyúlik a tárgyasztal szélén, jelölést kap. Egy üzenet
 
 A figyelmeztetés nem akadályoz meg abban, hogy tovább dolgozz. Csak jelzés, hogy ne a szeletelőben derüljön ki, hogy az alkatrész túl nagy. Egy túl nagy alkatrész gyakran kettévágható: vágd ketté a {{ui:editor.tool.split}} paranccsal, és nyomtasd ki a két felét külön.
 
+Az üzenet {{ui:status.bedOverhangMove}} gombja az oldalt túlnyúló testeket visszateszi a tárgyasztalra, minden más köré; a [[Ctrl+Z]] visszavonja.
+
 Ha szándékosan teszel részeket a tárgyasztal mellé, kattints az üzenetben a kis keresztre. A figyelmeztetés ekkor pontosan ezeknél a testeknél eltűnik. Ha valamelyikük újra elfér, és később ismét kitolod, vagy egy másik test lóg ki, az üzenet visszatér. A rejtett testek sosem számítanak, így a félretett részek elrejtése is működik.
 
 ## Az alkatrész helyes fektetése

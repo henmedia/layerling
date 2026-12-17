@@ -6778,6 +6778,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangOne": "\"{name}\" ne correspond pas au volume de construction de {printer} ({sides})",
   "status.bedOverhangMany": "{count} corps dépassent du volume de construction de {printer}.",
   "status.bedOverhangDismiss": "Masquer l'avertissement pour ces corps (un corps qui sort plus tard du volume de construction est de nouveau signalé)",
+  "status.bedOverhangMove": "Ramener sur le plateau",
   "bed.side.left": "{mm} mm restant",
   "bed.side.right": "{mm} mm à droite",
   "bed.side.back": "{mm} mm retour",

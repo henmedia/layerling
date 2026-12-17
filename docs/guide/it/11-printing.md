@@ -27,6 +27,8 @@ Un corpo che sporge oltre il bordo del piatto di stampa viene evidenziato. Un me
 
 L’avviso non impedisce di continuare a lavorare. Serve a evitare che tu scopra solo nello slicer che il pezzo è troppo grande. Spesso puoi dividerlo: taglialo in due con {{ui:editor.tool.split}} e stampa le due metà separatamente.
 
+Il pulsante {{ui:status.bedOverhangMove}} nel messaggio rimette sul piatto i corpi che sporgono di lato, attorno a tutto il resto; [[Ctrl+Z]] annulla.
+
 Se parcheggi intenzionalmente dei pezzi accanto al piatto, fai clic sulla piccola croce nel messaggio per ignorare l’avviso relativo proprio a quei corpi. L’avviso ricompare se uno dei pezzi rientra nel piatto e poi lo sposti di nuovo fuori, oppure se un altro corpo lo oltrepassa. I corpi nascosti non vengono conteggiati: puoi anche nascondere i pezzi parcheggiati.
 
 ## Orientare correttamente il pezzo
