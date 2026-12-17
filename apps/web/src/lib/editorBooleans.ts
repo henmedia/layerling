@@ -1509,8 +1509,8 @@ export function splitFitNotice(parts: readonly WorkplaneShape[], bed: SplitFitBe
 }
 
 /** Why a mesh with openings too large to cap could not be cut, or null when that was not the cause (#791). */
-function openHolesError(tally?: HoleFillTallyMap) {
-  const { open } = tally ? summarizeHoleFillTally(tally) : takeHoleFillTally();
+function openHolesError(tally: HoleFillTallyMap) {
+  const { open } = summarizeHoleFillTally(tally);
   return open > 0 ? t("status.holesTooLarge", { count: open }) : null;
 }
 
