@@ -7748,6 +7748,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.designNotSavedTitle": "Этот проект не сохранён",
   "notice.designNotSavedHint": "Последние изменения есть только в этой вкладке: не закрывайте и не перезагружайте её. Облегчите большие сетки через «Упростить сетку» или сохраните копию через Экспорт → LYL.",
   "notice.designNotSavedHintCopy": "Последние изменения есть только в этой вкладке: не закрывайте и не перезагружайте её. Сохраните копию через Экспорт → LYL.",
+  "notice.designNotSavedSaveCopy": "Сохранить копию на этом компьютере",
+  "notice.designNotSavedSaveCopyHint": "Копия содержит проект в его текущем виде, без шагов отмены, как файл LYL в папке загрузок. В браузере ничего не меняется.",
   "notice.storageBroken": "Браузер ничего не сохраняет для layerling, хотя бо́льшая часть места свободна: его хранилище для этого сайта повреждено, и удаление проектов не поможет. Сохраните этот проект через Export → LYL, а остальные — через «{backupAll}» на стартовой странице. Затем удалите данные сайта layerling.com в настройках браузера (в Chrome: chrome://settings/content/all), снова откройте layerling и восстановите резервную копию.",
   "notice.designNotSavedDetail": "Подробности: {detail}",
   "notice.designNotSavedFold": "Свернуть",

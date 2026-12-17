@@ -196,7 +196,7 @@ Več: [Shranjena zgodovina](chapter:pogled-in-delovna-ravnina#shranjena-zgodovin
 
 ### Kaj naredim, ko je shramba brskalnika polna?
 
-Zavihka ne zapiraj in ga ne nalagaj znova: tvoje najnovejše spremembe so samo v njem. Najprej si shrani kopijo z izvozom v .lyl. Nato naredi prostor: izbriši korake v pogledu zgodovine, odstrani načrte, ki jih ne potrebuješ več, ali jih varnostno kopiraj in izbriši.
+Zavihka ne zapiraj in ga ne nalagaj znova: tvoje najnovejše spremembe so samo v njem. Najprej si shrani kopijo z izvozom v .lyl. Rdeče obvestilo v urejevalniku ima za to gumb {{ui:notice.designNotSavedSaveCopy}}: prenese načrt, kot je zdaj, brez zgodovine, in to deluje tudi, ko je shramba polna. Nato naredi prostor: izbriši korake v pogledu zgodovine, odstrani načrte, ki jih ne potrebuješ več, ali jih varnostno kopiraj in izbriši.
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
 

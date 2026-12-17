@@ -196,7 +196,7 @@ Mais informações: [Histórico guardado](chapter:view-and-workplane#historico-g
 
 ### O que faço quando o armazenamento do navegador está cheio?
 
-Não feches nem recarregues o separador: as tuas alterações mais recentes só estão ali. Guarda primeiro uma cópia, exportando como .lyl. Depois liberta espaço: elimina passos na vista do histórico, remove projetos de que já não precises, ou faz uma cópia de segurança deles e elimina-os.
+Não feches nem recarregues o separador: as tuas alterações mais recentes só estão ali. Guarda primeiro uma cópia, exportando como .lyl. O aviso vermelho no editor tem para isso o botão {{ui:notice.designNotSavedSaveCopy}}: transfere o projeto tal como está agora, sem o histórico, e funciona mesmo quando o armazenamento está cheio. Depois liberta espaço: elimina passos na vista do histórico, remove projetos de que já não precises, ou faz uma cópia de segurança deles e elimina-os.
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
 

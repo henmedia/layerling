@@ -7730,6 +7730,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedTitle": "Este diseño no está guardado",
   "notice.designNotSavedHint": "Tus cambios más recientes solo están en esta pestaña: no la cierres ni la recargues. Aligera las mallas grandes con Simplificar malla o guarda una copia con Exportar → LYL.",
   "notice.designNotSavedHintCopy": "Tus cambios más recientes solo están en esta pestaña: no la cierres ni la recargues. Guarda una copia con Exportar → LYL.",
+  "notice.designNotSavedSaveCopy": "Guardar una copia en este ordenador",
+  "notice.designNotSavedSaveCopyHint": "La copia contiene el diseño tal como está ahora, sin sus pasos para deshacer, como archivo LYL en tus descargas. En el navegador no cambia nada.",
   "notice.storageBroken": "El navegador no guarda nada de layerling, aunque tiene libre la mayor parte del espacio: su almacenamiento para este sitio está dañado y borrar diseños no servirá. Guarda este diseño con Export → LYL y los demás con «{backupAll}» en la página de inicio. Después borra los datos del sitio layerling.com en los ajustes del navegador (en Chrome: chrome://settings/content/all), vuelve a abrir layerling y restaura la copia.",
   "notice.designNotSavedDetail": "Detalles: {detail}",
   "notice.designNotSavedFold": "Plegar",

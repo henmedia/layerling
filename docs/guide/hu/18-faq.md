@@ -196,7 +196,7 @@ Bővebben: [Mentett előzmények](chapter:view-and-workplane#mentett-elozmenyek)
 
 ### Mit tegyek, ha betelt a böngésző tárhelye?
 
-Ne zárd be és ne töltsd újra a lapot: a legújabb változtatásaid csak ott vannak meg. Először őrizz meg egy másolatot .lyl-exporttal. Aztán szabadíts fel helyet: törölj lépéseket az előzménynézetben, távolítsd el a már nem szükséges terveket, vagy mentsd el őket, és töröld.
+Ne zárd be és ne töltsd újra a lapot: a legújabb változtatásaid csak ott vannak meg. Először őrizz meg egy másolatot .lyl-exporttal. A szerkesztő piros üzenetében erre szolgál a(z) {{ui:notice.designNotSavedSaveCopy}} gomb: letölti a tervet úgy, ahogy most van, az előzmények nélkül, és akkor is működik, ha a tárhely betelt. Aztán szabadíts fel helyet: törölj lépéseket az előzménynézetben, távolítsd el a már nem szükséges terveket, vagy mentsd el őket, és töröld.
 
 Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-terveid-a-te-biztonsagi-mentesed)
 

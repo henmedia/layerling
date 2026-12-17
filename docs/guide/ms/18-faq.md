@@ -196,7 +196,7 @@ Lagi: [Sejarah tersimpan](chapter:view-and-workplane#saved-history)
 
 ### Apa yang perlu saya lakukan apabila storan pelayar penuh?
 
-Jangan tutup atau muat semula tab: perubahan terbaharu anda hanya berada di situ. Simpan salinan dahulu dengan eksport sebagai .lyl. Kemudian buat ruang: padamkan langkah dalam paparan sejarah, buang reka bentuk yang tidak lagi diperlukan, atau buat sandaran dan padamkannya.
+Jangan tutup atau muat semula tab: perubahan terbaharu anda hanya berada di situ. Simpan salinan dahulu dengan eksport sebagai .lyl. Notis merah dalam editor mempunyai butang {{ui:notice.designNotSavedSaveCopy}} untuk ini: ia memuat turun reka bentuk seperti sekarang, tanpa sejarahnya, dan ia berfungsi walaupun storan penuh. Kemudian buat ruang: padamkan langkah dalam paparan sejarah, buang reka bentuk yang tidak lagi diperlukan, atau buat sandaran dan padamkannya.
 
 Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-your-backup)
 

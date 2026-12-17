@@ -196,7 +196,7 @@ Mai mult: [Istoric salvat](chapter:view-and-workplane#saved-history)
 
 ### Ce fac când spațiul de stocare al browserului este plin?
 
-Nu închide și nu reîncărca fila: cele mai noi modificări ale tale se află doar acolo. Păstrează mai întâi o copie cu exportul ca .lyl. Apoi fă loc: șterge pași în vederea istoricului, elimină proiectele de care nu mai ai nevoie sau fă-le copii de siguranță și șterge-le.
+Nu închide și nu reîncărca fila: cele mai noi modificări ale tale se află doar acolo. Păstrează mai întâi o copie cu exportul ca .lyl. Mesajul roșu din editor are pentru asta butonul {{ui:notice.designNotSavedSaveCopy}}: descarcă proiectul așa cum este acum, fără istoric, și funcționează chiar și când spațiul de stocare este plin. Apoi fă loc: șterge pași în vederea istoricului, elimină proiectele de care nu mai ai nevoie sau fă-le copii de siguranță și șterge-le.
 
 Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
 

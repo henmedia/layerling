@@ -196,7 +196,7 @@ Więcej: [Zapisana historia](chapter:view-and-workplane#zapisana-historia)
 
 ### Co zrobić, gdy pamięć przeglądarki jest pełna?
 
-Nie zamykaj ani nie odświeżaj karty: Twoje najnowsze zmiany są tylko w niej. Najpierw zachowaj kopię, eksportując jako .lyl. Potem zrób miejsce: usuń kroki w widoku historii, usuń projekty, których już nie potrzebujesz, albo zrób ich kopię i usuń je.
+Nie zamykaj ani nie odświeżaj karty: Twoje najnowsze zmiany są tylko w niej. Najpierw zachowaj kopię, eksportując jako .lyl. Czerwony komunikat w edytorze ma do tego przycisk {{ui:notice.designNotSavedSaveCopy}}: pobiera projekt w obecnym stanie, bez historii, i działa nawet wtedy, gdy pamięć jest pełna. Potem zrób miejsce: usuń kroki w widoku historii, usuń projekty, których już nie potrzebujesz, albo zrób ich kopię i usuń je.
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 

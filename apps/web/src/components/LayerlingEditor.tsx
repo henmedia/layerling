@@ -26776,6 +26776,22 @@ export function LayerlingEditor({
   }, [runLylExport]);
   exportLylDesignRef.current = exportLylDesign;
 
+  /**
+   * "Save a copy to this computer" in the note "This design is not saved" (Facebook user group, 16.12.2026): the design
+   * as it is now, without its history, as a download. Without the history the file is small, and a download goes to
+   * the disk, not into the browser's storage, so it works where the browser has no room left and deleting the history
+   * frees nothing. The design itself and its copy in the browser stay as they are. An open History view is closed
+   * first: the copy is of the design, not of the earlier state the view shows.
+   */
+  const saveRescueCopy = useCallback(() => {
+    if (historyViewStateRef.current) {
+      setHistoryViewIndex(null);
+      setTopPanel(null);
+      historyViewStateRef.current = null;
+    }
+    void exportLylDesignRef.current(projectInfoRef.current.projectName, 0, "download");
+  }, []);
+
   /** Ctrl+S: into the file the design is tied to; the first time it asks for one (#251). */
   const saveDesignRef = useRef<() => void>(() => undefined);
   saveDesignRef.current = () => {
@@ -29398,7 +29414,7 @@ export function LayerlingEditor({
           onCancel={() => setNewFromSelectionOpen(false)}
         />
       ) : null}
-      {projectUnsaved ? <UnsavedDesignBanner unsaved={projectUnsaved} historyLength={history.length} onDeleteHistory={clearHistory} /> : null}
+      {projectUnsaved ? <UnsavedDesignBanner unsaved={projectUnsaved} historyLength={history.length} onDeleteHistory={clearHistory} onSaveCopy={saveRescueCopy} savingCopy={lylExporting} /> : null}
       {openGroup && !historyViewState ? (
         <div className="open-group-banner" role="status">
           <span>

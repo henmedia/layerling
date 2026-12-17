@@ -7650,6 +7650,8 @@ export const MESSAGES_EN = {
   "notice.designNotSavedTitle": "This design is not saved",
   "notice.designNotSavedHint": "Your newest changes are only in this tab: don't close or reload it. Make large meshes lighter with Simplify mesh, or keep a copy with Export → LYL.",
   "notice.designNotSavedHintCopy": "Your newest changes are only in this tab: don't close or reload it. Keep a copy with Export → LYL.",
+  "notice.designNotSavedSaveCopy": "Save a copy to this computer",
+  "notice.designNotSavedSaveCopyHint": "The copy holds the design as it is now, without its undo steps, as a LYL file in your downloads. Nothing in the browser changes.",
   "notice.storageBroken": "The browser refuses to store anything for layerling, although most of its room is free: its storage for this site is damaged, and deleting designs will not help. Keep this design with Export → LYL and the others with \"{backupAll}\" on the start page. Then delete the site data of layerling.com in the browser's settings (in Chrome: chrome://settings/content/all), open layerling again and restore the backup.",
   "notice.designNotSavedDetail": "Details: {detail}",
   "notice.designNotSavedFold": "Fold away",

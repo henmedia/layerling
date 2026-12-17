@@ -19191,6 +19191,31 @@ html[data-theme="dark"] .export-holes-only-warning svg {
   outline-offset: 2px;
 }
 
+/* "Save a copy to this computer" leads; beside it "Delete history" steps back to an outline (Facebook, 16.12.2026). */
+.unsaved-design-banner .unsaved-design-buttons button.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.unsaved-design-banner .unsaved-design-buttons button.secondary {
+  color: #fff;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.75);
+}
+
+.unsaved-design-banner .unsaved-design-buttons button:disabled {
+  cursor: progress;
+  opacity: 0.65;
+}
+
+.unsaved-design-banner .unsaved-design-copy-hint {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.35;
+  opacity: 0.9;
+}
+
 .open-group-banner {
   position: fixed;
   bottom: calc(88px + var(--plate-bar-room, 0px));

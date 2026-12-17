@@ -196,7 +196,7 @@ Mehr dazu: [Gespeicherter Verlauf](chapter:ansicht-und-arbeitsebene#gespeicherte
 
 ### Was tue ich, wenn der Speicher des Browsers voll ist?
 
-Den Tab nicht schließen und nicht neu laden: Deine neuesten Änderungen liegen nur dort. Sichere zuerst eine Kopie über den Export als .lyl. Dann schaffe Platz: Schritte in der Verlaufsansicht löschen, Entwürfe entfernen, die du nicht mehr brauchst, oder sie sichern und dann löschen.
+Den Tab nicht schließen und nicht neu laden: Deine neuesten Änderungen liegen nur dort. Sichere zuerst eine Kopie über den Export als .lyl. Die rote Meldung im Editor hat dafür den Knopf {{ui:notice.designNotSavedSaveCopy}}: Er lädt den Entwurf, wie er jetzt ist, ohne seinen Verlauf herunter, und das klappt auch, wenn der Speicher voll ist. Dann schaffe Platz: Schritte in der Verlaufsansicht löschen, Entwürfe entfernen, die du nicht mehr brauchst, oder sie sichern und dann löschen.
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
 

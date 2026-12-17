@@ -7629,6 +7629,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedTitle": "Ez a terv nincs elmentve",
   "notice.designNotSavedHint": "A legutóbbi változtatásaid csak ezen a lapon vannak meg: ne zárd be, és ne töltsd újra. A nagy hálókat könnyítsd a Háló egyszerűsítése eszközzel, vagy ments egy másolatot az Exportálás → LYL paranccsal.",
   "notice.designNotSavedHintCopy": "A legutóbbi változtatásaid csak ezen a lapon vannak meg: ne zárd be, és ne töltsd újra. Ments egy másolatot az Exportálás → LYL paranccsal.",
+  "notice.designNotSavedSaveCopy": "Másolat mentése erre a számítógépre",
+  "notice.designNotSavedSaveCopyHint": "A másolat a tervet tartalmazza úgy, ahogy most van, a visszavonási lépések nélkül, LYL-fájlként a letöltéseid között. A böngészőben semmi sem változik.",
   "notice.storageBroken": "A böngésző semmit sem hajlandó tárolni a layerlingnek, pedig a helye nagy része szabad: a webhelyhez tartozó tárhelye sérült, és tervek törlése nem segít. Mentsd ezt a tervet az Exportálás → LYL paranccsal, a többit pedig a kezdőlapon a „{backupAll}” gombbal. Utána töröld a layerling.com webhelyadatait a böngésző beállításaiban (Chrome-ban: chrome://settings/content/all), nyisd meg újra a layerlinget, és állítsd vissza a biztonsági mentést.",
   "notice.designNotSavedDetail": "Részletek: {detail}",
   "notice.designNotSavedFold": "Összecsukás",
