@@ -63,7 +63,7 @@ describe("Audit gp8-04: MCP matches panel for gear, hirth, threadRole height, an
     const asset = toolbarShapeAssets.find((a) => a.kind === "thread")!;
     const base = makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 });
     const nutHeight = threadNaturalHeight(threadSettings({ ...base, threadRole: "nut" }));
-    expect(nutHeight).toBe(5);
+    expect(nutHeight).toBe(5.2);
     expect(editorSource).toContain("patch.height = threadNaturalHeight(after);");
   });
 });

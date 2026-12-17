@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { INCH_COUNTERSINK_ANGLE, INCH_SCREW_HOLE_SIZES, METRIC_COUNTERSINK_ANGLE, SCREW_HOLE_SIZE_ORDER, isInchScrewHoleSize, isScrewHoleSize, screwHoleFields, screwHoleSizeFor, screwHoleSizesFor } from "@/lib/screwHoleSizes";
+import { holePatternScrewSize } from "@/lib/holePatternShapes";
+import { finishingWasherFields, finishingWasherSizeFor, INCH_COUNTERSINK_ANGLE, INCH_SCREW_HOLE_SIZES, METRIC_COUNTERSINK_ANGLE, SCREW_HOLE_SIZE_ORDER, isInchScrewHoleSize, isScrewHoleSize, screwHoleFields, screwHoleSizeFor, screwHoleSizesFor } from "@/lib/screwHoleSizes";
 import { NUT_POCKET_ROOM, NUT_POCKET_SIZE_ORDER, isNutPocketSize, nutPocketFields, nutPocketSizeFor } from "@/lib/nutPocketSizes";
 import { countersinkDepth, normalizeScrewHoleAngle, normalizeScrewHoleHeadDepth, normalizeScrewHoleShaft } from "@/lib/screwHoleGeometry";
 import { regularPolygonAspect } from "@/lib/regularPolygonFootprint";
@@ -51,6 +52,24 @@ describe("counterbores and countersinks by screw size", () => {
       }
     }
     expect(screwHoleSizeFor("counterbore", { width: 10, screwHoleShaft: 5.5, screwHoleHeadDepth: 3, screwHoleAngle: 90 })).toBeNull();
+  });
+
+  it("makes M12, M16 and M20 countersinks wide enough for an ISO 10642 head, and still knows the former ones", () => {
+    const head = { M12: 26.88, M16: 33.6, M20: 40.32 };
+    const former = { M12: 24, M16: 32, M20: 40 };
+    for (const size of ["M12", "M16", "M20"] as const) {
+      const fields = screwHoleFields("countersink", size, 0);
+      expect(fields.width).toBeGreaterThan(head[size]);
+      for (const width of [fields.width, former[size]]) {
+        for (const kind of ["countersink", "doubleCountersink"] as const) {
+          expect(screwHoleSizeFor(kind, { width, screwHoleShaft: fields.screwHoleShaft, screwHoleHeadDepth: 0, screwHoleAngle: 90 }), `${kind} ${width}`).toBe(size);
+        }
+        expect(holePatternScrewSize({ form: "round", size: fields.screwHoleShaft, holeType: "countersink", headSize: width, headAngle: 90 }), `pattern ${width}`).toBe(size);
+      }
+      expect(finishingWasherSizeFor(finishingWasherFields(size))).toBe(size);
+    }
+    // The M12 washer as it was inserted before: seat 24 mm, rim 4 mm further, 5.25 mm deep on a 3 mm ring.
+    expect(finishingWasherSizeFor({ width: 32, height: 8.25, screwHoleShaft: 13.5, screwHoleHeadDepth: 5.25, screwHoleAngle: 90 })).toBe("M12");
   });
 
   it("offers the inch sizes #2 to #14 on countersinks only, at 82 degrees to ASME B18.6.1 (Discussion #1534)", () => {

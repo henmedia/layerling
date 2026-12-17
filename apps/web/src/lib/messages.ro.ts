@@ -7357,6 +7357,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.errorPreviewTimeout": "Previzualizarea muchiilor a depășit timpul. Anulează instrumentul și încearcă din nou.",
   "edge.errorWorkerFailed": "Motorul CAD nu a putut porni. De obicei layerling tocmai a fost actualizat: reîncarcă pagina și continuă. Dacă nu ajută, actualizează browserul.",
   "edge.errorWorkerRestarted": "Motorul CAD a fost repornit în timp ce lucra la aceasta. Încearcă din nou.",
+  "edge.errorMeshTimeUp": "Muchiile nu au putut fi prelucrate: timpul nu a ajuns pentru a găsi fețele rotunde ale acestei plase, așa că a fost tratată ca multe fațete plane mici. Aplică mai întâi „{command}” corpului, care are mai mult timp, sau deschide din nou instrumentul pentru muchii.",
   "edge.errorFilletTogether": "Muchiile selectate nu pot fi rotunjite împreună la această dimensiune. Micșorează dimensiunea sau selectează mai puține muchii conectate.",
   "edge.errorTightBend": "Muchia se curbează pe exterior mai strâns decât această rază: cea mai strânsă curbură a ei are raza {bend}. Alege o rază mai mică sau desenează acea curbură mai rotunjită. Muchiile cu acea curbură sunt desenate în roșu.",
   "edge.errorChamferTogether": "Muchiile selectate nu pot fi teșite împreună la această dimensiune. Micșorează dimensiunea sau selectează mai puține muchii conectate.",

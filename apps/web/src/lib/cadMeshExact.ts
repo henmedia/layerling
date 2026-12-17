@@ -62,6 +62,8 @@ export type ExactMeshOptions = {
    * Throw EXACT_MESH_TIME_MESSAGE instead of giving no result when budgetMs runs out, so that the two are told apart.
    */
   refuseFreeform?: boolean;
+  /** Called when the time ran out on the way, whether there is a result or not. */
+  onTimeUp?: () => void;
 };
 
 
@@ -138,6 +140,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   // The search had all its time (three quarters of the whole): what it had not reached yet is facets, and so is in
   // doubt. That says nothing about the mesh, only that the time was short.
   const searchCut = found.seg.timedOut === true || (options.budgetMs !== undefined && Date.now() - startedAt >= options.budgetMs * 0.75);
+  if (found.seg.timedOut) options.onTimeUp?.();
   if (freeform && options.refuseFreeform) {
     if (searchCut) throw new Error(EXACT_MESH_TIME_MESSAGE);
     throw new Error(`${EXACT_MESH_FREEFORM_MESSAGE} (${Math.floor(100 * (1 - doubtful))} %)`);
@@ -277,6 +280,7 @@ function meshesWhole(cad: OcctKernel, solid: ShapeHandle, overdue: () => boolean
 
 /** No result because the time ran out: said so when asked to tell it from a free-form mesh, else just none. */
 function outOfTime(options: ExactMeshOptions): null {
+  options.onTimeUp?.();
   if (options.refuseFreeform) throw new Error(EXACT_MESH_TIME_MESSAGE);
   return null;
 }

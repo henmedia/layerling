@@ -139,6 +139,7 @@ import {
   threadCollarSettings,
   threadDriveOutline,
   threadDriveOutlinePoints,
+  threadHeadFollowsStandard,
   threadHeadHeightLimits,
   threadNaturalHeight,
   threadPitchLimits,
@@ -6471,7 +6472,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     // Die Hoehe des Koerpers bleibt Kopf plus Gewinde; abgefragt wird aber das
     // Gewinde, weil ein Mass, das den Kopf mitzaehlt, niemandem etwas sagt.
     const threadLength = Math.max(MIN_SHAPE_SIZE, shape.height - settings.headHeight - settings.collarHeight);
-    const headFollowsStandard = Math.abs(settings.headHeight - defaultThreadHeadHeight(settings)) < 1e-6;
+    const headFollowsStandard = threadHeadFollowsStandard(settings);
     /**
      * Breite und Tiefe stehen nicht mehr zur Wahl - sie folgen dem Durchmesser
      * und der Rolle. Wer am Durchmesser dreht, bekommt einen runden Koerper in

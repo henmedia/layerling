@@ -48,7 +48,7 @@ import { fromBrepSafe } from "@/lib/cadBrepSafety";
 import { cadFlatFaceMeshStraysFromOutline } from "@/lib/cadFaceOutline";
 import { buildMessage } from "@/lib/buildStamp";
 import { announceKernel, isWarmKernelMessage, kernelStatusMessage } from "@/lib/cadKernelGate";
-import { CAD_MODIFIER_KERNEL_RESTART_MESSAGE, CAD_MODIFIER_RUNTIME_BASE, VARIABLE_FILLET_ONE_EDGE_MESSAGE, cadModifierCappedDeflection, cadModifierTessellationDeflection, cadModifierTopologyEdgeIsSelectable, applyCadTransform, cadTransformRequiresGeneralTransform, isCadModifierKernelExhausted, isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
+import { CAD_MODIFIER_KERNEL_RESTART_MESSAGE, CAD_MODIFIER_RUNTIME_BASE, MESH_FACES_TIME_UP_MESSAGE, VARIABLE_FILLET_ONE_EDGE_MESSAGE, cadModifierCappedDeflection, cadModifierSizeRefusal, cadModifierTessellationDeflection, cadModifierTopologyEdgeIsSelectable, applyCadTransform, cadTransformRequiresGeneralTransform, isCadModifierKernelExhausted, isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { tightBendMessage, tightestOutsideBend } from "@/lib/cadTightBends";
 import { largestHoldingSteps, probeSurvivingKernelFaults } from "@/lib/cadLargestAmount";
@@ -531,6 +531,7 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
       const restored = cad.fromBREP(kept.brep);
       if (cad.isSolid(restored) && cadShapeIsValid(cad, restored)) {
         if (kept.report) exactReports.push(kept.report);
+        if (kept.timeUp) timeUpMeshSolids.push(key);
         if (kept.report && part.hole && part.positions) exactHoleMeshBuilt = true;
         if (kept.report ? facetedReport(kept.report) : facetedMeshSolid(cad, part, restored)) facetedMeshSolids += 1;
         return restored;
@@ -540,14 +541,17 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
     }
     meshSolids.delete(key);
   }
+  exactMeshTimeUp = false;
   const rebuilt = rebuiltMeshSolid(cad, part);
+  const timeUp = exactMeshTimeUp;
+  if (timeUp) timeUpMeshSolids.push(key ?? "");
   const solid = rebuilt.solid;
   if (rebuilt.report) exactReports.push(rebuilt.report);
   if (rebuilt.report && part.hole && part.positions) exactHoleMeshBuilt = true;
   if (rebuilt.report ? facetedReport(rebuilt.report) : facetedMeshSolid(cad, part, solid)) facetedMeshSolids += 1;
   if (key !== null) {
     try {
-      meshSolids.set(key, { brep: storedBrep(cad, solid), report: rebuilt.report });
+      meshSolids.set(key, { brep: storedBrep(cad, solid), report: rebuilt.report, ...(timeUp ? { timeUp } : {}) });
       while (meshSolids.size > MESH_SOLID_KEPT || (meshSolids.size > 1 && meshSolidChars() > MESH_SOLID_KEPT_CHARS)) meshSolids.delete(meshSolids.keys().next().value as string);
     } catch (error) {
       if (isFatalKernelFault(error)) throw error;
@@ -562,7 +566,7 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
  * its BREP for the next time (forum: a pocket in a filleted body took 21 seconds each time).
  */
 const MESH_SOLID_KEPT = 4;
-const meshSolids = new Map<string, { brep: string; report?: CadModifierExactReport }>();
+const meshSolids = new Map<string, { brep: string; report?: CadModifierExactReport; timeUp?: boolean }>();
 /** All kept BREP text together, in characters (two bytes each): four sewn meshes of a large import held hundreds of MB. */
 const MESH_SOLID_KEPT_CHARS = 32_000_000;
 
@@ -601,6 +605,10 @@ const EXACT_REQUEST_BUDGET_MS = 90000;
 /** While a prepare runs: whether it is Make exact, and what its mesh parts were rebuilt from. */
 let exactRequested = false;
 let exactReports: CadModifierExactReport[] = [];
+/** Whether the time ran out while the mesh part at hand was looked through for its round faces. */
+let exactMeshTimeUp = false;
+/** The kept mesh solids (meshSolids) of this session the time ran out for: a refused treatment says so and lets them go. */
+let timeUpMeshSolids: string[] = [];
 /**
  * Second try of a body whose cut by exact holes meshes with gaps: the holes of mesh parts stay facets, as before exact
  * rebuilds existed (#2646: the cones of ten countersinks came out of the cut with ellipse rims and a handful of triangles).
@@ -678,7 +686,7 @@ function exactMeshSolid(cad: OcctKernel, part: CadModifierMeshPart): { solid: Sh
   try {
     // Make exact says so when a mesh is mostly free-form, rather than build its triangles over again as faces.
     // Its own limit goes along: exactSolidFromMesh's default is lower, and gave up on a fine sphere this let through.
-    const exact = exactSolidFromMesh(cad, part.positions, part.indices, { budgetMs: exactRequested ? EXACT_REQUEST_BUDGET_MS : EXACT_MESH_BUDGET_MS, refuseFreeform: exactRequested, maxTriangles: limit });
+    const exact = exactSolidFromMesh(cad, part.positions, part.indices, { budgetMs: exactRequested ? EXACT_REQUEST_BUDGET_MS : EXACT_MESH_BUDGET_MS, refuseFreeform: exactRequested, maxTriangles: limit, onTimeUp: () => { exactMeshTimeUp = true; } });
     if (!exact) return null;
     const round = exact.report.cylinder + exact.report.cone + exact.report.sphere + exact.report.torus;
     // Without anything round, the edge tool keeps its own way below; Make exact takes the flat result too.
@@ -1511,6 +1519,7 @@ function prepareSession(activeCad: OcctKernel, request: Extract<CadModifierWorke
   releaseSession(activeCad);
   exactRequested = request.exact === true;
   exactReports = [];
+  timeUpMeshSolids = [];
   facetedMeshSolids = 0;
   try {
     baseShape = reconstructPartsWithFallback(activeCad, request.parts);
@@ -1939,7 +1948,7 @@ async function handleMessage(event: MessageEvent<CadModifierWorkerRequest>) {
     return;
   }
   const kernelRefused = request.type === "preview" && (rawMessage.includes("WebAssembly.Exception") || rawMessage.includes("fillet:") || rawMessage.includes("filletVariable:") || rawMessage.includes("chamfer:") || rawMessage.includes("chamferDistAngle:"));
-  const message = kernelRefused
+  const refusal = kernelRefused
     ? request.kind === "deleteFace"
       ? DELETE_FACES_UNCHANGED_MESSAGE
       : request.kind === "offset"
@@ -1948,6 +1957,11 @@ async function handleMessage(event: MessageEvent<CadModifierWorkerRequest>) {
         ? "The walls cannot be this thick for this body. Choose a thinner wall."
         : `The selected edges cannot be ${request.kind === "fillet" ? "filleted" : "chamfered"} together at this size. Reduce the size or select fewer connected edges.`
     : rawMessage || "The CAD kernel could not complete this edge treatment";
+  // Refused on a mesh whose round faces the time did not suffice for: that is said as well, and the facets it left are
+  // not kept, so the tool opened again looks for the round faces once more.
+  const timeUp = request.type === "preview" && (request.kind === "fillet" || request.kind === "chamfer") && timeUpMeshSolids.length > 0 && cadModifierSizeRefusal(refusal);
+  const message = timeUp ? `${refusal} ${MESH_FACES_TIME_UP_MESSAGE}` : refusal;
+  if (timeUp) for (const key of timeUpMeshSolids) meshSolids.delete(key);
   if (request.type === "prepare" && halter.cad) releaseSession(halter.cad);
   if (request.type === "preview" && error instanceof EdgeTreatmentError && error.tightestBend !== undefined) {
     post({ type: "error", requestId: request.requestId, message: rawMessage, failedEdgeIds: error.failedEdgeIds, tightestBend: error.tightestBend });

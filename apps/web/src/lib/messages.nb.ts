@@ -7165,6 +7165,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "edge.errorPreviewTimeout": "Forhåndsvisningen av kanter tok for lang tid. Avbryt verktøyet og prøv igjen.",
   "edge.errorWorkerFailed": "CAD-motoren kunne ikke starte. Som regel betyr dette at layerling nettopp ble oppdatert: last inn siden på nytt og fortsett. Hvis det ikke hjelper, oppdater nettleseren.",
   "edge.errorWorkerRestarted": "CAD-motoren ble startet på nytt mens den arbeidet med dette. Prøv igjen.",
+  "edge.errorMeshTimeUp": "Kantene kunne ikke bearbeides: tiden strakk ikke til for å finne de runde flatene i dette nettet, så det ble behandlet som mange små plane flater. Bruk først «{command}» på legemet, som får mer tid, eller åpne kantverktøyet på nytt.",
   "edge.errorFilletTogether": "De valgte kantene kan ikke avrundes sammen med denne størrelsen. Reduser størrelsen eller velg færre sammenhengende kanter.",
   "edge.errorTightBend": "Kanten svinger krappere på utsiden enn denne radiusen: den krappeste svingen har en radius på {bend}. Velg en mindre radius, eller tegn den svingen rundere. Kantene med den svingen er tegnet i rødt.",
   "edge.errorChamferTogether": "De valgte kantene kan ikke fases sammen med denne størrelsen. Reduser størrelsen eller velg færre sammenhengende kanter.",

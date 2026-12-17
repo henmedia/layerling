@@ -7513,6 +7513,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.errorPreviewTimeout": "Przekroczono czas podglądu krawędzi. Anuluj narzędzie i spróbuj ponownie.",
   "edge.errorWorkerFailed": "Nie udało się uruchomić silnika CAD. Zwykle layerling właśnie się zaktualizował: wczytaj stronę ponownie i pracuj dalej. Jeśli to nie pomoże, zaktualizuj przeglądarkę.",
   "edge.errorWorkerRestarted": "Silnik CAD został uruchomiony ponownie w trakcie tej pracy. Spróbuj ponownie.",
+  "edge.errorMeshTimeUp": "Nie udało się obrobić krawędzi: zabrakło czasu na znalezienie okrągłych ścian tej siatki, więc potraktowano ją jako wiele małych płaskich ścianek. Najpierw użyj na bryle „{command}”, które ma więcej czasu, albo otwórz narzędzie krawędzi ponownie.",
   "edge.errorFilletTogether": "Zaznaczonych krawędzi nie da się zaokrąglić razem w tym rozmiarze. Zmniejsz rozmiar albo zaznacz mniej połączonych krawędzi.",
   "edge.errorTightBend": "Krawędź wygina się na zewnątrz ciaśniej niż ten promień: jej najciaśniejsze wygięcie ma promień {bend}. Wybierz mniejszy promień albo narysuj to wygięcie łagodniej. Krawędzie z tym wygięciem są zaznaczone na czerwono.",
   "edge.errorChamferTogether": "Zaznaczonych krawędzi nie da się sfazować razem w tym rozmiarze. Zmniejsz rozmiar albo zaznacz mniej połączonych krawędzi.",

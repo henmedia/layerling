@@ -7165,6 +7165,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "edge.errorPreviewTimeout": "Kenar önizlemesi zaman aşımına uğradı. Lütfen aracı iptal edip tekrar dene.",
   "edge.errorWorkerFailed": "CAD motoru başlatılamadı. Genelde layerling yeni güncellenmiştir: sayfayı yeniden yükle ve devam et. Bu yardımcı olmazsa tarayıcını güncelle.",
   "edge.errorWorkerRestarted": "CAD motoru bu işlem sırasında yeniden başlatıldı. Lütfen tekrar deneyin.",
+  "edge.errorMeshTimeUp": "Kenarlar işlenemedi: bu ağın yuvarlak yüzeylerini bulmaya süre yetmedi, bu yüzden çok sayıda küçük düz yüzey olarak işlendi. Önce gövdeye daha fazla süresi olan \"{command}\" komutunu uygula veya kenar aracını yeniden aç.",
   "edge.errorFilletTogether": "Seçili kenarlar bu boyutta birlikte yuvarlatılamıyor. Boyutu küçült veya daha az bağlı kenar seç.",
   "edge.errorTightBend": "Kenar dışa doğru bu yarıçaptan daha keskin bükülüyor: en sıkı kıvrımın yarıçapı {bend}. Daha küçük bir yarıçap seçin veya o kıvrımı daha yuvarlak çizin. Bu kıvrıma sahip kenarlar kırmızıyla gösterilir.",
   "edge.errorChamferTogether": "Seçili kenarlara bu boyutta birlikte pah kırılamıyor. Boyutu küçült veya daha az bağlı kenar seç.",

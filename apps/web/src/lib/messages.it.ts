@@ -7247,6 +7247,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "edge.errorPreviewTimeout": "Tempo scaduto durante l'anteprima degli spigoli. Annulla lo strumento e riprova.",
   "edge.errorWorkerFailed": "Impossibile avviare il motore CAD. Di solito succede subito dopo un aggiornamento di layerling: ricarica la pagina e riprendi. Se il problema persiste, aggiorna il browser.",
   "edge.errorWorkerRestarted": "Il motore CAD è stato riavviato mentre ci stava lavorando. Riprova.",
+  "edge.errorMeshTimeUp": "Non è stato possibile lavorare gli spigoli: il tempo non è bastato per trovare le facce curve di questa mesh, che è stata quindi trattata come tante piccole faccette piane. Applica prima «{command}» al corpo, che ha più tempo a disposizione, oppure riapri lo strumento spigoli.",
   "edge.errorFilletTogether": "Non è possibile arrotondare insieme gli spigoli selezionati con questo valore. Riduci il valore o seleziona meno spigoli collegati.",
   "edge.errorTightBend": "Il bordo curva verso l'esterno più stretto di questo raggio: la sua curva più stretta ha un raggio di {bend}. Scegli un raggio più piccolo o disegna quella curva più ampia. I bordi con quella curva sono in rosso.",
   "edge.errorChamferTogether": "Non è possibile smussare insieme gli spigoli selezionati con questo valore. Riduci il valore o seleziona meno spigoli collegati.",

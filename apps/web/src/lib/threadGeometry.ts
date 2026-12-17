@@ -114,13 +114,13 @@ export type ThreadSizeSpec = {
   /** Schluesselweite von Sechskantkopf und Mutter. */
   acrossFlats: number;
   nutHeight: number;
-  /** Kopfdurchmesser des 90-Grad-Senkkopfs nach ISO 7046. */
+  /** Diameter of the 90 degree countersunk head: DIN 7991 (hex socket, the drive it comes with) from M3 to M20, ISO 7046 for M2, M2.5 and M3.5. DIN 7991 gives M22 and M24 a 60 degree head, so they stay twice the thread wide. */
   countersunkDiameter: number;
 };
 
 /**
  * Die metrischen Regelgewinde, mit denen man beim Drucken tatsaechlich zu tun
- * hat. Die Kopfmasse stammen aus ISO 4762, 4032 und 7046, damit eine M6 hier
+ * hat. Die Kopfmasse stammen aus ISO 4762, 4032 und DIN 7991, damit eine M6 hier
  * auch zu einer gekauften M6 passt; fuer freie Durchmesser rechnet
  * `derivedSizeSpec` dieselben Verhaeltnisse nach.
  */
@@ -132,16 +132,16 @@ const METRIC_SIZES: readonly ThreadSizeSpec[] = ([
   // ISO 7046 as the others, but ISO 4762 has no M3.5, so the socket head keeps the measures a thread of 3.5 mm had before.
   { id: "M3.5", system: "metric", diameter: 3.5, pitch: 0.6, ...proportionalHeadSizes(3.5), acrossFlats: 6, nutHeight: 2.8, countersunkDiameter: 7.3 },
   { id: "M4", system: "metric", diameter: 4, pitch: 0.7, socket: 3, headDiameter: 7, headHeight: 4, acrossFlats: 7, nutHeight: 3.2, countersunkDiameter: 8 },
-  { id: "M5", system: "metric", diameter: 5, pitch: 0.8, socket: 4, headDiameter: 8.5, headHeight: 5, acrossFlats: 8, nutHeight: 4, countersunkDiameter: 10 },
-  { id: "M6", system: "metric", diameter: 6, pitch: 1, socket: 5, headDiameter: 10, headHeight: 6, acrossFlats: 10, nutHeight: 5, countersunkDiameter: 12 },
-  { id: "M8", system: "metric", diameter: 8, pitch: 1.25, socket: 6, headDiameter: 13, headHeight: 8, acrossFlats: 13, nutHeight: 6.5, countersunkDiameter: 16 },
-  { id: "M10", system: "metric", diameter: 10, pitch: 1.5, socket: 8, headDiameter: 16, headHeight: 10, acrossFlats: 16, nutHeight: 8, countersunkDiameter: 20 },
-  { id: "M12", system: "metric", diameter: 12, pitch: 1.75, socket: 10, headDiameter: 18, headHeight: 12, acrossFlats: 18, nutHeight: 10, countersunkDiameter: 24 },
+  { id: "M5", system: "metric", diameter: 5, pitch: 0.8, socket: 4, headDiameter: 8.5, headHeight: 5, acrossFlats: 8, nutHeight: 4.7, countersunkDiameter: 10 },
+  { id: "M6", system: "metric", diameter: 6, pitch: 1, socket: 5, headDiameter: 10, headHeight: 6, acrossFlats: 10, nutHeight: 5.2, countersunkDiameter: 12 },
+  { id: "M8", system: "metric", diameter: 8, pitch: 1.25, socket: 6, headDiameter: 13, headHeight: 8, acrossFlats: 13, nutHeight: 6.8, countersunkDiameter: 16 },
+  { id: "M10", system: "metric", diameter: 10, pitch: 1.5, socket: 8, headDiameter: 16, headHeight: 10, acrossFlats: 16, nutHeight: 8.4, countersunkDiameter: 20 },
+  { id: "M12", system: "metric", diameter: 12, pitch: 1.75, socket: 10, headDiameter: 18, headHeight: 12, acrossFlats: 18, nutHeight: 10.8, countersunkDiameter: 24 },
   // Up to M24, about as far as the inch sizes reach (#659). Heads ISO 4762, nuts ISO 4032.
-  { id: "M14", system: "metric", diameter: 14, pitch: 2, socket: 12, headDiameter: 21, headHeight: 14, acrossFlats: 21, nutHeight: 12.8, countersunkDiameter: 28 },
-  { id: "M16", system: "metric", diameter: 16, pitch: 2, socket: 14, headDiameter: 24, headHeight: 16, acrossFlats: 24, nutHeight: 14.8, countersunkDiameter: 32 },
-  { id: "M18", system: "metric", diameter: 18, pitch: 2.5, socket: 14, headDiameter: 27, headHeight: 18, acrossFlats: 27, nutHeight: 15.8, countersunkDiameter: 36 },
-  { id: "M20", system: "metric", diameter: 20, pitch: 2.5, socket: 17, headDiameter: 30, headHeight: 20, acrossFlats: 30, nutHeight: 18, countersunkDiameter: 40 },
+  { id: "M14", system: "metric", diameter: 14, pitch: 2, socket: 12, headDiameter: 21, headHeight: 14, acrossFlats: 21, nutHeight: 12.8, countersunkDiameter: 27 },
+  { id: "M16", system: "metric", diameter: 16, pitch: 2, socket: 14, headDiameter: 24, headHeight: 16, acrossFlats: 24, nutHeight: 14.8, countersunkDiameter: 30 },
+  { id: "M18", system: "metric", diameter: 18, pitch: 2.5, socket: 14, headDiameter: 27, headHeight: 18, acrossFlats: 27, nutHeight: 15.8, countersunkDiameter: 33 },
+  { id: "M20", system: "metric", diameter: 20, pitch: 2.5, socket: 17, headDiameter: 30, headHeight: 20, acrossFlats: 30, nutHeight: 18, countersunkDiameter: 36 },
   { id: "M22", system: "metric", diameter: 22, pitch: 2.5, socket: 17, headDiameter: 33, headHeight: 22, acrossFlats: 34, nutHeight: 19.4, countersunkDiameter: 44 },
   { id: "M24", system: "metric", diameter: 24, pitch: 3, socket: 19, headDiameter: 36, headHeight: 24, acrossFlats: 36, nutHeight: 21.5, countersunkDiameter: 48 },
 ] satisfies Omit<ThreadSizeSpec, "profile">[]).map((size) => ({ ...size, profile: "v" as const }));
@@ -1028,6 +1028,17 @@ export function defaultThreadHeadHeight(settings: HeadShape) {
   if (settings.head === "flange") return spec.headHeight * 0.8;
   if (settings.head === "wing" || settings.head === "knob") return settings.diameter * 1.2;
   return spec.headHeight;
+}
+
+/**
+ * Whether the head still has its standard height, so that it follows another size. Countersunk heads from M14 to M20 were
+ * twice the thread wide before they went by DIN 7991: one of those in a stored design keeps its measure and still follows.
+ */
+export function threadHeadFollowsStandard(settings: HeadShape & Pick<ThreadSettings, "headHeight">) {
+  const is = (height: number) => Math.abs(settings.headHeight - height) < 1e-6;
+  if (is(defaultThreadHeadHeight(settings))) return true;
+  const size = threadSizeFor(settings.diameter, settings.pitch);
+  return settings.role === "screw" && settings.head === "countersunk" && size?.system === "metric" && size.diameter >= 14 && is(settings.diameter / 2);
 }
 
 export function threadHeadHeightLimits(settings: HeadShape) {

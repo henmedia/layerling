@@ -7168,6 +7168,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "edge.errorPreviewTimeout": "L'aperçu des bords a expiré. Veuillez annuler l'outil et réessayer.",
   "edge.errorWorkerFailed": "Le moteur CAO n'a pas pu démarrer. Habituellement, layerling venait d'être mis à jour : rechargez la page et continuez. Si cela ne résout pas le problème, mettez à jour votre navigateur.",
   "edge.errorWorkerRestarted": "Le moteur CAO a redémarré pendant qu'il travaillait sur cette opération. Veuillez réessayer.",
+  "edge.errorMeshTimeUp": "Les arêtes n’ont pas pu être traitées : le temps n’a pas suffi pour trouver les faces rondes de ce maillage, qui a donc été traité comme une multitude de petites facettes planes. Appliquez d’abord « {command} » au corps, qui dispose de plus de temps, ou rouvrez l’outil d’arête.",
   "edge.errorFilletTogether": "Les arêtes sélectionnées ne peuvent pas être arrondies ensemble à cette taille. Réduisez la taille ou sélectionnez moins d’arêtes connectées.",
   "edge.errorTightBend": "Le bord tourne vers l'extérieur plus serré que ce rayon : son virage le plus serré a un rayon de {bend}. Choisissez un rayon plus petit ou dessinez ce virage plus arrondi. Les bords qui ont ce virage sont en rouge.",
   "edge.errorChamferTogether": "Les arêtes sélectionnées ne peuvent pas être chanfreinées ensemble à cette taille. Réduisez la taille ou sélectionnez moins d’arêtes connectées.",

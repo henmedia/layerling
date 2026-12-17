@@ -374,7 +374,8 @@ export function cadModifierWorkerFailureMessage() {
  * can help (Discussion #1635). Read from the raw message: the panel only has the translated one.
  */
 export function cadModifierSizeRefusal(rawError: string | null | undefined) {
-  if (!rawError) return false;
+  // On the facets the time left, no smaller size helps: the search would only end in "not even a very small size fits".
+  if (!rawError || rawError.includes(MESH_FACES_TIME_UP_MESSAGE)) return false;
   return (
     rawError.includes("creates invalid or overlapping edge geometry") ||
     rawError.includes(TREATMENT_LOST_FACES_MESSAGE) ||
@@ -391,11 +392,17 @@ export function cadModifierSizeRefusal(rawError: string | null | undefined) {
  * bei OpenCASCADE, Timeouts oder Worker-Ausfälle) in verständliche, lokalisierte
  * Hinweistexte für die Benutzeroberfläche um.
  */
+/** Added to a refused fillet or chamfer when the time ran out before a mesh body's round faces were found. */
+export const MESH_FACES_TIME_UP_MESSAGE = "The time ran out before the round faces of this mesh were found.";
+
 /** A request the CAD worker was still working on when it was started again (a time limit, a cancelled tool). */
 export const CAD_WORKER_RESTARTED_MESSAGE = "The CAD worker was restarted; try again";
 
 export function cadModifierUserErrorMessage(rawError: string | null | undefined): string | null {
   if (!rawError) return null;
+  if (rawError.includes(MESH_FACES_TIME_UP_MESSAGE)) {
+    return t("edge.errorMeshTimeUp", { command: t("contextMenu.makeExact") });
+  }
   if (rawError.includes("creates invalid or overlapping edge geometry")) {
     return t("edge.errorOverlappingGeometry");
   }

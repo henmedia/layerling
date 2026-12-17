@@ -23,7 +23,7 @@ import {
   selectableCadModifierEdge,
   CAD_MODIFIER_KERNEL_RESTART_MESSAGE,
   SKETCH_CAD_DEFLECTION,
-  cadModifierUserErrorMessage,
+  cadModifierUserErrorMessage, MESH_FACES_TIME_UP_MESSAGE,
   VARIABLE_FILLET_ONE_EDGE_MESSAGE,
 } from "@/lib/cadModifierRuntime";
 import { setLanguage, t } from "@/lib/i18n";
@@ -299,6 +299,7 @@ describe("cadModifierUserErrorMessage", () => {
 
     setLanguage("en", false);
     expect(cadModifierUserErrorMessage("The selected edges cannot be filleted together at this size. Reduce the size or select fewer connected edges.")).toContain("filleted together");
+    expect(cadModifierUserErrorMessage(`The selected edges cannot be filleted together at this size. Reduce the size or select fewer connected edges. ${MESH_FACES_TIME_UP_MESSAGE}`)).toContain('Run "Make exact"');
   });
 
   it("passes through unknown errors and handles nullish values", () => {

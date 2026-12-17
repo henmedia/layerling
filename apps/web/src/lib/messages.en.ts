@@ -7189,6 +7189,7 @@ export const MESSAGES_EN = {
   "edge.errorPreviewTimeout": "The edge preview timed out. Please cancel the tool and try again.",
   "edge.errorWorkerFailed": "The CAD engine could not start. Usually layerling was just updated: reload the page and carry on. If that does not help, update your browser.",
   "edge.errorWorkerRestarted": "The CAD engine was started again while it was working on this. Please try again.",
+  "edge.errorMeshTimeUp": "The edges could not be worked on: there was not enough time to find the round faces of this mesh, so it was treated as many small flat facets. Run \"{command}\" on the body first, which is given more time, or open the edge tool again.",
   "edge.errorFilletTogether": "The selected edges cannot be filleted together at this size. Reduce the size or select fewer connected edges.",
   "edge.errorTightBend": "The edge bends round the outside tighter than this radius: its tightest bend has a radius of {bend}. Choose a smaller radius, or draw that bend rounder. The edges with that bend are drawn in red.",
   "edge.errorChamferTogether": "The selected edges cannot be chamfered together at this size. Reduce the size or select fewer connected edges.",

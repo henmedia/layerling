@@ -7171,6 +7171,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "edge.errorPreviewTimeout": "A prévia das arestas demorou demais. Cancele a ferramenta e tente de novo.",
   "edge.errorWorkerFailed": "O motor CAD não conseguiu iniciar. Geralmente é porque layerling acabou de ser atualizado: recarregue a página e continue. Se não resolver, atualize seu navegador.",
   "edge.errorWorkerRestarted": "O motor CAD foi reiniciado enquanto trabalhava nisso. Tente novamente.",
+  "edge.errorMeshTimeUp": "Não foi possível trabalhar as arestas: o tempo não bastou para encontrar as faces curvas desta malha, então ela foi tratada como muitas pequenas facetas planas. Use primeiro \"{command}\" no sólido, que tem mais tempo, ou abra a ferramenta de arestas de novo.",
   "edge.errorFilletTogether": "As arestas selecionadas não podem ser arredondadas juntas neste tamanho. Diminua o tamanho ou selecione menos arestas conectadas.",
   "edge.errorTightBend": "A aresta faz uma curva para fora mais fechada que este raio: a curva mais fechada dela tem raio de {bend}. Escolha um raio menor, ou desenhe essa curva mais arredondada. As arestas com essa curva estão desenhadas em vermelho.",
   "edge.errorChamferTogether": "As arestas selecionadas não podem ser chanfradas juntas neste tamanho. Diminua o tamanho ou selecione menos arestas conectadas.",

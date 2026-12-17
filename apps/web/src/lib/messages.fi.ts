@@ -7165,6 +7165,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "edge.errorPreviewTimeout": "Särmän esikatselu aikakatkaistiin. Peruuta työkalu ja yritä uudelleen.",
   "edge.errorWorkerFailed": "CAD-moottoria ei voitu käynnistää. Yleensä layerling on juuri päivitetty: lataa sivu uudelleen ja jatka. Jos se ei auta, päivitä selaimesi.",
   "edge.errorWorkerRestarted": "CAD-moottori käynnistettiin uudelleen kesken tämän työn. Yritä uudelleen.",
+  "edge.errorMeshTimeUp": "Särmiä ei voitu muokata: aika ei riittänyt tämän verkon pyöreiden pintojen löytämiseen, joten sitä käsiteltiin monina pieninä tasopintoina. Käytä kappaleeseen ensin toimintoa ”{command}”, jolla on enemmän aikaa, tai avaa särmätyökalu uudelleen.",
   "edge.errorFilletTogether": "Valittuja särmiä ei voida pyöristää yhdessä tässä koossa. Pienennä kokoa tai valitse vähemmän toisiinsa liittyviä särmiä.",
   "edge.errorTightBend": "Särmä kaareutuu ulkoreunalta tätä sädettä tiukemmin: sen tiukimman kaarroksen säde on {bend}. Valitse pienempi säde tai piirrä kaarre loivemmaksi. Kyseiset särmät on piirretty punaisella.",
   "edge.errorChamferTogether": "Valittuja särmiä ei voida viistää yhdessä tässä koossa. Pienennä kokoa tai valitse vähemmän toisiinsa liittyviä särmiä.",

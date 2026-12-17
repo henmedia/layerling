@@ -7323,6 +7323,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "edge.errorPreviewTimeout": "Výpočet náhledu hran překročil časový limit. Zavřete nástroj a zkuste to znovu.",
   "edge.errorWorkerFailed": "CAD výpočet nelze spustit. Obvykle se layerling právě aktualizoval: načtěte stránku znovu. Pokud to nepomůže, aktualizujte prohlížeč.",
   "edge.errorWorkerRestarted": "CAD výpočet byl během této práce znovu spuštěn. Zkuste to prosím znovu.",
+  "edge.errorMeshTimeUp": "Hrany se nepodařilo upravit: na nalezení oblých ploch této sítě nestačil čas, a proto se s ní pracovalo jako s mnoha malými rovnými ploškami. Použijte na těleso nejdřív „{command}“, které má více času, nebo nástroj pro hrany otevřete znovu.",
   "edge.errorFilletTogether": "Vybrané hrany nelze při tomto rozměru společně zaoblit. Zmenšete hodnotu nebo vyberte méně propojených hran.",
   "edge.errorTightBend": "Hrana se navenek ohýbá těsněji, než dovoluje tento poloměr: její nejtěsnější ohyb má poloměr {bend}. Zvolte menší poloměr nebo nakreslete ohyb oblejší. Hrany s tímto ohybem jsou červené.",
   "edge.errorChamferTogether": "Vybrané hrany nelze při tomto rozměru společně zkosit. Zmenšete hodnotu nebo vyberte méně propojených hran.",

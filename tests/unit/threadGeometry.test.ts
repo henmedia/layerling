@@ -1021,7 +1021,7 @@ describe("a collar on a nut's top face (#1175)", () => {
     expect(plan.collarHeight).toBeCloseTo(4, 6);
     expect(plan.bodyHeight).toBeCloseTo(5, 6);
     expect(plan.height).toBeCloseTo(9, 6);
-    expect(threadNaturalHeight(threadSettings({ threadRole: "nut", threadDiameter: 6, threadPitch: 1, threadCollarHeight: 4 }))).toBeCloseTo(9, 6);
+    expect(threadNaturalHeight(threadSettings({ threadRole: "nut", threadDiameter: 6, threadPitch: 1, threadCollarHeight: 4 }))).toBeCloseTo(9.2, 6);
     // A nut pulled flat keeps some body under the collar.
     const flat = threadBuildPlan({ width: 10, depth: 10, height: 3, threadRole: "nut", threadDiameter: 6, threadPitch: 1, threadCollarHeight: 6 });
     expect(flat.bodyHeight).toBeGreaterThan(0.29);

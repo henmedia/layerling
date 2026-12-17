@@ -7171,6 +7171,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "edge.errorPreviewTimeout": "Az élelőnézet túllépte az időkorlátot. Szakítsd meg az eszközt, és próbáld újra.",
   "edge.errorWorkerFailed": "A CAD-motor nem tudott elindulni. Általában a layerling épp frissült: töltsd újra az oldalt, és folytasd. Ha ez nem segít, frissítsd a böngésződet.",
   "edge.errorWorkerRestarted": "A CAD-motor újraindult, miközben ezen dolgozott. Próbáld újra.",
+  "edge.errorMeshTimeUp": "Az éleket nem sikerült megmunkálni: nem volt elég idő a háló ívelt felületeinek megtalálására, ezért sok kis sík lapként lett kezelve. Használd előbb a testen a „{command}” parancsot, amelynek több ideje van, vagy nyisd meg újra az éleszközt.",
   "edge.errorFilletTogether": "A kijelölt élek ekkora méretben nem kerekíthetők le együtt. Csökkentsd a méretet, vagy jelölj ki kevesebb összefüggő élt.",
   "edge.errorTightBend": "Az él kívül szorosabban hajlik, mint ez a sugár: a legszorosabb hajlatának sugara {bend}. Válassz kisebb sugarat, vagy rajzold kerekebbre azt a hajlatot. Az ilyen hajlatú élek pirossal látszanak.",
   "edge.errorChamferTogether": "A kijelölt élek ekkora méretben nem törhetők le együtt. Csökkentsd a méretet, vagy jelölj ki kevesebb összefüggő élt.",

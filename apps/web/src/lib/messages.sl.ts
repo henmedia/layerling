@@ -5934,6 +5934,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "edge.errorPreviewTimeout": "Predogled robov je potekel. Prekliči orodje in poskusi znova.",
   "edge.errorWorkerFailed": "Pogona CAD ni bilo mogoče zagnati. Običajno je bil layerling pravkar posodobljen: znova naloži stran in nadaljuj. Če ne pomaga, posodobi brskalnik.",
   "edge.errorWorkerRestarted": "CAD-pogon se je med tem delom znova zagnal. Poskusite znova.",
+  "edge.errorMeshTimeUp": "Robov ni bilo mogoče obdelati: časa ni bilo dovolj, da bi našli okrogle ploskve te mreže, zato je bila obravnavana kot veliko majhnih ravnih ploskev. Na telesu najprej uporabi »{command}«, ki ima več časa, ali znova odpri orodje za robove.",
   "edge.errorFilletTogether": "Izbranih robov pri tej velikosti ni mogoče zaokrožiti skupaj. Zmanjšaj velikost ali izberi manj povezanih robov.",
   "edge.errorTightBend": "Rob se navzven ukrivi tesneje, kot dopušča ta polmer: njegov najtesnejši zavoj ima polmer {bend}. Izberi manjši polmer ali nariši zavoj bolj zaobljeno. Robovi s tem zavojem so rdeči.",
   "edge.errorChamferTogether": "Izbranih robov pri tej velikosti ni mogoče posneti skupaj. Zmanjšaj velikost ali izberi manj povezanih robov.",
