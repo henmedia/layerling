@@ -5291,7 +5291,7 @@ export function LayerlingEditor({
     setSelectedIds(next);
     selectedIdsRef.current = next;
     const label = plateDisplayLabel(workspaceNow, index);
-    setNotice(next.length === 0 ? t("plates.selectedNone", { label }) : tPlural(next.length, "plates.selectedBodies", "plates.selectedBodies", { label }));
+    setNotice(next.length === 0 ? t("plates.selectedNone", { label }) : tPlural(next.length, "plates.selectedBodyOne", "plates.selectedBodies", { label }));
     return next;
   }, []);
   // Invert selection (Discussion #1472): every visible part that is not selected, as Select all counts them. Without a
@@ -14459,14 +14459,18 @@ export function LayerlingEditor({
       }
       if (refuseBodyLockedSelection()) return;
       const selected = new Set(selectedIds);
+      let colored = 0;
+      const next = shapes.map((shape) => {
+        if (!selected.has(shape.id) || isNonSolidShape(shape)) return shape;
+        colored += 1;
+        const solid = withHoleMode(shape, false, colorForParts(shape, color));
+        return canonicalizeShape({ ...solid, color, ...(canToggleGroupColors(solid) ? { multicolor: false } : {}) });
+      });
+      if (colored === 0) return;
       commitShapes(
-        shapes.map((shape) => {
-          if (!selected.has(shape.id) || isNonSolidShape(shape)) return shape;
-          const solid = withHoleMode(shape, false, colorForParts(shape, color));
-          return canonicalizeShape({ ...solid, color, ...(canToggleGroupColors(solid) ? { multicolor: false } : {}) });
-        }),
+        next,
         selectedIds,
-        tPlural(selected.size, "status.selectionColored", "status.selectionColored"),
+        tPlural(colored, "status.selectionColoredOne", "status.selectionColored"),
       );
     },
     [refuseLockedSelection, commitShapes, hasSelection, selectedIds, shapes, refuseBodyLockedSelection],
