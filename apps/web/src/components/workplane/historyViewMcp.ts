@@ -87,13 +87,13 @@ export function historyViewMcpCommand(action: string, params: Record<string, unk
     const showing = context.showing();
     if (params.apply === true) {
       if (context.busy()) throw new Error("Finish the current action before going to a history state");
-      const target = params.index !== undefined
+      const target = params.index != null
         ? Math.round(finiteNumber(params.index, -1))
         : showing
           ? showing.index
           : -1;
       if (target < 0 || target >= entries.length) {
-        if (params.index === undefined && !showing) {
+        if (params.index == null && !showing) {
           throw new Error("Give `index` (or open the history view at a state first) to go to that state");
         }
         throw new Error(`There is no state ${target}; the history has states 0 to ${entries.length - 1}`);
@@ -114,7 +114,7 @@ export function historyViewMcpCommand(action: string, params: Record<string, unk
       if (showing) context.closeView();
       return { open: false, states: entries.length, current: context.current(), ...undoRedoSteps(context), ...stepList(context, params) };
     }
-    if (params.open === undefined && params.index === undefined) {
+    if (params.open == null && params.index == null) {
       return showing
         ? { open: true, index: showing.index, states: entries.length, current: context.current(), recordedAt: showing.entry.at ?? null, shapeCount: showing.shapes.length, ...undoRedoSteps(context), ...stepList(context, params) }
         : { open: false, states: entries.length, current: context.current(), ...undoRedoSteps(context), ...stepList(context, params) };
@@ -124,7 +124,7 @@ export function historyViewMcpCommand(action: string, params: Record<string, unk
       if (context.busy()) throw new Error("Finish the current action before opening the history view");
       context.openView();
     }
-    const requested = params.index === undefined ? context.current() : Math.round(finiteNumber(params.index, context.current()));
+    const requested = params.index == null ? context.current() : Math.round(finiteNumber(params.index, context.current()));
     const state = historyStateAt(entries, requested);
     if (!state) throw new Error("There is no earlier state to look at yet");
     context.showState(state.index);
@@ -146,7 +146,7 @@ export function historyViewMcpCommand(action: string, params: Record<string, unk
 
   if (action === "restore_from_history") {
     const entries = context.entries();
-    if (params.index === undefined) throw new Error("Give the index of the state to bring objects back from (layerling_set_history_view lists the states)");
+    if (params.index == null) throw new Error("Give the index of the state to bring objects back from (layerling_set_history_view lists the states)");
     const index = Math.round(finiteNumber(params.index, -1));
     if (index < 0 || index >= entries.length) throw new Error(`There is no state ${index}; the history has states 0 to ${entries.length - 1}`);
     const ids = Array.isArray(params.ids) ? params.ids.filter((id): id is string => typeof id === "string") : [];
