@@ -6012,6 +6012,9 @@ function Dashboard({
     setOpenFavoriteMenuKey(null);
   };
 
+  // A design of the server can come back into this browser (#1572), unless the server wants every design kept there.
+  const canTakeIntoBrowser = sharedProjectsEnabled && !newDesignsOnServerLocked;
+
   const renderSharedCardMenu = (project: SharedProject, closeMenu: () => void, allowMove: boolean) => {
     const key = sharedProjectKey(project);
     const studentDesign = inStudentsFolder(project.path);
@@ -6347,8 +6350,6 @@ function Dashboard({
   // The counts are of the whole place, or of what the search found there.
   const browserCount = localSearch ? projects.length : localDesigns.length;
   const serverCount = searchResults ? searchResults.projects.length : sharedTotal ?? sharedProjects.length;
-  // A design of the server can come back into this browser (#1572), unless the server wants every design kept there.
-  const canTakeIntoBrowser = sharedProjectsEnabled && !newDesignsOnServerLocked;
   const browserTab: DesignTab<DashboardSection> = {
     id: "home",
     label: t("dashboard.tabBrowser", { count: browserCount }),
