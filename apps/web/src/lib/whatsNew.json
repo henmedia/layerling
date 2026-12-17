@@ -205,10 +205,12 @@
       {
         "title": {
           "en": "Three-sided pyramids are no longer lopsided",
+          "da": "Tresidede pyramider er ikke længere skæve",
           "de": "Dreiseitige Pyramiden sind nicht mehr schief"
         },
         "body": {
           "en": "Change the number of sides of a pyramid and length and width follow, so all sides of the base stay equally long. The tip now stands over the middle of the base with three, five or any odd number of sides as well.\n\nPyramids in your saved designs stay as they are. To straighten one, change its number of sides once and set it back.",
+          "da": "Ændrer du antallet af sider på en pyramide, følger længde og bredde med, så alle sider i bundfladen bliver lige lange. Spidsen står nu også over midten af bundfladen, når pyramiden har tre, fem eller et hvilket som helst ulige antal sider.\n\nPyramider i dine gemte designs forbliver, som de er. Vil du rette en, ændrer du antallet af sider én gang og sætter det tilbage.",
           "de": "Änderst du die Seitenzahl einer Pyramide, gehen Länge und Breite mit, sodass alle Seiten der Grundfläche gleich lang bleiben. Die Spitze steht jetzt auch bei drei, fünf oder jeder anderen ungeraden Seitenzahl über der Mitte der Grundfläche.\n\nPyramiden in deinen gespeicherten Entwürfen bleiben, wie sie sind. Um eine geradezurücken, ändere ihre Seitenzahl einmal und stelle sie zurück."
         },
         "guide": {
@@ -397,10 +399,12 @@
       {
         "title": {
           "en": "X, Y and Z fields in the colours of the arrows",
+          "da": "X-, Y- og Z-felter i pilenes farver",
           "de": "X-, Y- und Z-Felder in den Farben der Pfeile"
         },
         "body": {
           "en": "In the properties, a small red, green or blue dot now stands before each position, pivot and rotation field. So you see at a glance which field belongs to which arrow.",
+          "da": "I egenskabspanelet står der nu en lille rød, grøn eller blå prik foran hvert felt for position, rotationspunkt og rotation. Så ser du på ét blik, hvilket felt der hører til hvilken pil.",
           "de": "In den Eigenschaften steht jetzt vor jedem Feld für Position, Drehpunkt und Drehung ein kleiner roter, grüner oder blauer Punkt. So siehst du auf einen Blick, welches Feld zu welchem Pfeil gehört."
         },
         "guide": {
