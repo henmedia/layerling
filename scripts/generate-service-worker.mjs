@@ -143,11 +143,21 @@ async function storedCopy(path, olderCaches) {
   return null;
 }
 
+// After a failure nothing more is begun, and what is still under way is waited for: whoever tidies up then
+// does not have files written behind its back.
 async function inTurns(items, count, work) {
   let next = 0;
+  let failure = null;
   await Promise.all(Array.from({ length: Math.min(count, items.length) }, async () => {
-    while (next < items.length) await work(items[next++]);
+    while (!failure && next < items.length) {
+      try {
+        await work(items[next++]);
+      } catch (error) {
+        failure = failure || { error };
+      }
+    }
   }));
+  if (failure) throw failure.error;
 }
 
 self.addEventListener("install", (event) => {

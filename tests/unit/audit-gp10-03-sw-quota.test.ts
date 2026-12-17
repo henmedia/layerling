@@ -139,6 +139,17 @@ describe("service worker update under full quota (audit gp10-03)", () => {
     expect([...(v2Harness.stores.get("layerling-guide")?.keys() ?? [])]).toEqual(guideV1Keys);
   });
 
+  it("writes nothing more after the clean-up, however many files were still to come", async () => {
+    const files = new Map<string, string>([["/", "<html>v2</html>"]]);
+    for (let page = 0; page < 60; page += 1) files.set(`/en/page-${page}.html`, `<h1>${page}</h1>`);
+    const harness = createQuotaSwHarness(files);
+    harness.setMaxTotalEntries(20);
+    await expect(harness.runInstall("v2", false)).rejects.toThrow(/quota/i);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(harness.stores.has("layerling-v2")).toBe(false);
+    expect([...(harness.stores.get("layerling-guide")?.keys() ?? [])]).toEqual([]);
+  });
+
   it("still completes a normal update when quota is sufficient", async () => {
     const files = new Map<string, string>([
       ["/", "<html>v1</html>"],
