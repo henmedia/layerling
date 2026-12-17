@@ -11,7 +11,7 @@ describe("Audit gp8-01: tape element hover highlight cleanup", () => {
   it("clears hoverElement and hidden/edge hovers when shapes change", () => {
     const start = viewportSource.indexOf("const hoverShapeId =");
     expect(start).toBeGreaterThan(-1);
-    const block = viewportSource.slice(start, start + 1800);
+    const block = viewportSource.slice(start, start + 2400);
     expect(block).toContain("current.hover?.circleEdge?.shapeId");
     expect(block).toContain("current.hover?.edge?.shapeId");
     expect(block).toContain("shapeById.get(hoverShapeId)?.hidden");
@@ -27,7 +27,7 @@ describe("Audit gp8-01: tape element hover highlight cleanup", () => {
   it("clears tape hover and hoverElement on pointer leave", () => {
     const start = viewportSource.indexOf("const handlePointerLeave = useCallback(");
     expect(start).toBeGreaterThan(-1);
-    const block = viewportSource.slice(start, start + 1100);
+    const block = viewportSource.slice(start, start + 1300);
     expect(block).toContain("tapeModeRef.current");
     expect(block).toContain("hoverElement: null");
   });

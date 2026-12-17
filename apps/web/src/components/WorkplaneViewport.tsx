@@ -5451,8 +5451,10 @@ export function WorkplaneViewport({
     ));
     // The element a measurement under way started on is highlighted where it lay: gone with any change to its body.
     const picked = tapeElementStartRef.current;
-    const elementStale = Boolean(current.startElement && picked?.owner
+    const startBodyChanged = Boolean(picked?.owner
       && (shapeById.get(picked.owner) !== picked.shape || shapeById.get(picked.owner)?.hidden));
+    const elementStale = Boolean(current.startElement) && startBodyChanged;
+    const startRemoved = Boolean(current.startPointId && removedPointIds.has(current.startPointId));
     // The hovered element holds world-space coordinates from before this shape update: drop it so no highlight stays behind.
     const hoverElementStale = Boolean(current.hoverElement);
     if (removedPointIds.size === 0 && invalidEdgeSegments.size === 0 && !hoverRemoved && !metadataChanged && !elementStale && !hoverElementStale) return;
@@ -5460,10 +5462,13 @@ export function WorkplaneViewport({
     storeTapeModel({
       points,
       segments,
-      startPointId: current.startPointId && !removedPointIds.has(current.startPointId) ? current.startPointId : null,
+      startPointId: startRemoved ? null : current.startPointId,
+      // What the second point snaps to (across a round edge, square to a face) stays while the first one's body does.
+      startEdge: startRemoved || startBodyChanged ? null : current.startEdge,
+      startNormal: startRemoved || startBodyChanged ? null : current.startNormal,
       hover: hoverRemoved ? null : current.hover,
       elements: current.elements,
-      startElement: elementStale || (current.startPointId && removedPointIds.has(current.startPointId)) ? null : current.startElement,
+      startElement: startRemoved || elementStale ? null : current.startElement,
       hoverElement: null,
     });
   }, [shapes, storeTapeModel]);
@@ -10120,6 +10125,8 @@ export function WorkplaneViewport({
       syncWorkplaneHoverPreview(threeRef.current, null, workspaceRef.current, resolvedThemeRef.current);
       setSplitPickOverFace(false);
     }
+    // Shift or Alt pressed while the pointer is elsewhere would bring the highlight back.
+    lastTapePointerRef.current = null;
     if (tapeModeRef.current && (tapeModelRef.current.hover || tapeModelRef.current.hoverElement)) {
       storeTapeModel({ ...tapeModelRef.current, hover: null, hoverElement: null });
     }
