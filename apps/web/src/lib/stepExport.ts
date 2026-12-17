@@ -26,6 +26,7 @@ import { shapeFlare } from "@/lib/shapeFlare";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { exactMeshFreeformShare, exactSolidFromMesh } from "@/lib/cadMeshExact";
+import { fromBrepSafe } from "@/lib/cadBrepSafety";
 import { checkedHoleCut } from "@/lib/cadFuzzyCut";
 import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
 
@@ -374,7 +375,7 @@ function buildBakedBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
 
   // Placed with the kernel as the CAD worker places it: brepjs' applyMatrix always takes the
   // general transform, and a body that was only moved went out with every face a B-spline.
-  return buildPlacedBody(brep, { transform: cadBrepTransformForShape(shape) }, (kernel) => kernel.fromBREP(stored), "stored B-Rep");
+  return buildPlacedBody(brep, { transform: cadBrepTransformForShape(shape) }, (kernel) => fromBrepSafe(kernel, stored), "stored B-Rep");
 }
 
 /**

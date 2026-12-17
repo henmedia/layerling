@@ -15,6 +15,7 @@ import { buildInsetSketchSolid } from "@/lib/cadSketchInset";
 import { pathWire } from "@/lib/sketchCadWire";
 import { buildMessage } from "@/lib/buildStamp";
 import { meshTreatedBody } from "@/lib/cadMeshAccuracy";
+import { fromBrepSafe } from "@/lib/cadBrepSafety";
 import { tessellateCappingFlatGaps } from "@/lib/cadRuledStrips";
 import { SKETCH_EDGE_FAILED, SKETCH_INSET_UNSUPPORTED, SKETCH_STROKE_UNSUPPORTED, type SketchCadBuildRequest, type SketchCadBuildResponse } from "@/lib/sketchCadTypes";
 
@@ -66,7 +67,7 @@ async function handleRequest(event: MessageEvent<SketchCadBuildRequest>) {
     cad = await kernel();
     cad.releaseAll();
     if (request.type === "remesh") {
-      const solid = cad.fromBREP(request.brep);
+      const solid = fromBrepSafe(cad, request.brep);
       const meshed = meshTreatedBody(cad, [solid], solid, request.deflection, request.capped);
       const positions = new Float32Array(meshed.mesh.positions);
       const normals = new Float32Array(meshed.mesh.normals);

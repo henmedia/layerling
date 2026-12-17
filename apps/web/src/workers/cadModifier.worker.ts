@@ -44,6 +44,7 @@ import { meshTreatedBody } from "@/lib/cadMeshAccuracy";
 import { tessellateCappingFlatGaps } from "@/lib/cadRuledStrips";
 import { planarMeshFaces } from "@/lib/cadPlanarMesh";
 import { EXACT_MESH_FAILED_MESSAGE, EXACT_MESH_TIME_MESSAGE, exactMeshFreeformShare, exactSolidFromMesh, type ExactMeshReport } from "@/lib/cadMeshExact";
+import { fromBrepSafe } from "@/lib/cadBrepSafety";
 import { cadFlatFaceMeshStraysFromOutline } from "@/lib/cadFaceOutline";
 import { buildMessage } from "@/lib/buildStamp";
 import { announceKernel, isWarmKernelMessage, kernelStatusMessage } from "@/lib/cadKernelGate";
@@ -506,7 +507,7 @@ function reconstructSolid(cad: OcctKernel, part: CadModifierMeshPart) {
     }
   }
   if (part.brep) {
-    return restoredExactSolid(cad, cad.fromBREP(part.brep), part.brepTransform);
+    return restoredExactSolid(cad, fromBrepSafe(cad, part.brep), part.brepTransform);
   }
   return reconstructMeshSolid(cad, part);
 }
