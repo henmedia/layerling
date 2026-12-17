@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import { basename, resolve as resolvePath } from "node:path";
 import { creatableShapeKinds, lookupSettingSchema, tools } from "./layerling-mcp-tools.mjs";
 import { flattenShapeSettings, lookupShapeSettings, unknownShapeSettings } from "./layerling-mcp-shape-settings.mjs";
-import { isLocalBridgeUrl, openEditorAndWait, singleOpening } from "./layerling-mcp-open.mjs";
+import { isLocalBridgeUrl, openEditorAndWait, parseEditorTarget, singleOpening } from "./layerling-mcp-open.mjs";
 import { checkTarget, meshExportTarget, writeTarget } from "./layerling-mcp-files.mjs";
 import { createNotesSeen, notesWaitMs, waitForNotes } from "./layerling-mcp-notes-wait.mjs";
 
@@ -85,8 +85,7 @@ async function bridgeGet() {
 
 async function bridgeCommand(action, args = {}, defaultTimeoutMs = 15000) {
   const { editorNumber, editorId, timeoutMs, ...params } = args || {};
-  let targetNumber = typeof editorNumber === "number" && Number.isFinite(editorNumber) ? editorNumber : undefined;
-  let targetId = typeof editorId === "string" && editorId.trim() ? editorId.trim() : undefined;
+  let { targetNumber, targetId } = parseEditorTarget({ editorNumber, editorId });
 
   if (!targetNumber && !targetId) {
     let { editors = [] } = await bridgeGet();
