@@ -13,7 +13,7 @@ import {
 import { LARGE_HISTORY_BYTES, VERY_LARGE_HISTORY_BYTES } from "@/lib/historyStepSizes";
 
 /*
- * The memory bar beside the brand (Facebook, RD Evans and Marcus, 16.12.2026): twenty steps from green to red, filled by
+ * The memory bar beside the brand (Facebook user group, 16.12.2026): twenty steps from green to red, filled by
  * the history against the urgent note's 400 MB, or by the browser's storage for the site, whichever is fuller.
  */
 const MB = 1024 * 1024;

@@ -2,7 +2,7 @@ import { VERY_LARGE_HISTORY_BYTES } from "@/lib/historyStepSizes";
 import type { MessageKey } from "@/lib/i18n";
 
 /**
- * The memory bar beside the brand in the editor's title row (Facebook, RD Evans and Marcus, 16.12.2026). The notes at
+ * The memory bar beside the brand in the editor's title row (Facebook user group, 16.12.2026). The notes at
  * 200 and 400 MB of history come once per design and are easy to miss; the bar is always there, so a design that is
  * filling up shows it long before saving fails. It fills in small steps from green through yellow and orange to red,
  * the colours of the brand's own layers, and glows once it is red.
