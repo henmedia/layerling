@@ -32,8 +32,21 @@ describe("closed meshes under surface textures", () => {
   });
 
   it("does not lay a body onto itself when it takes near points together", () => {
-    const base = prepareSurfaceBase(box(10, 0.005, 10));
-    expect(surfaceMeshReport(base.indices, base.vertices.length / 3)).toEqual(CLOSED);
+    for (const height of [0.005, 0.00004]) {
+      const base = prepareSurfaceBase(box(10, height, 10));
+      expect(surfaceMeshReport(base.indices, base.vertices.length / 3), `${height} mm`).toEqual(CLOSED);
+    }
+  });
+
+  it("stays closed under three layers", { timeout: 60_000 }, () => {
+    let positions: ArrayLike<number> = box(50, 50, 50);
+    const layers = [{ pattern: "honeycomb", spacing: 4, exceptFaces: ["top", "front"] }, { pattern: "bumps", spacing: 3, faces: ["top"] }, { pattern: "knurl", spacing: 3, faces: ["front"] }];
+    for (const layer of layers) {
+      const { vertices, indices } = createSurfaceTextureSession(positions).apply(normalizeSurfaceTexture({ depth: 0.3, profile: "round", projection: "allRound", bottomFree: 0, topFree: 0, ...layer }), { preview: true });
+      expect(surfaceMeshReport(indices, vertices.length / 3), layer.pattern).toEqual(CLOSED);
+      expect(vertices.every(Number.isFinite)).toBe(true);
+      positions = Float64Array.from({ length: indices.length * 3 }, (_, i) => vertices[indices[Math.floor(i / 3)] * 3 + (i % 3)]);
+    }
   });
 
   it("gives a second layer its pattern after a first one that took most of the budget", { timeout: 60_000 }, () => {

@@ -130,9 +130,9 @@ export class EdgeTable {
 
 /**
  * Drop triangles that cannot be worked on before anything is computed: coordinates that are not
- * finite (they would spoil size, axis and bottom) and triangles without area.
+ * finite (they would spoil size, axis and bottom) and triangles without area (these not with `keepFlat`).
  */
-function cleanSoup(soup: ArrayLike<number>) {
+function cleanSoup(soup: ArrayLike<number>, keepFlat = false) {
   const count = Math.floor(soup.length / 9);
   const keep = new Uint8Array(count);
   let invalid = 0;
@@ -148,7 +148,7 @@ function cleanSoup(soup: ArrayLike<number>) {
     const ux = soup[i + 3] - soup[i], uy = soup[i + 4] - soup[i + 1], uz = soup[i + 5] - soup[i + 2];
     const wx = soup[i + 6] - soup[i], wy = soup[i + 7] - soup[i + 1], wz = soup[i + 8] - soup[i + 2];
     const area = Math.hypot(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx) / 2;
-    if (!(area >= SURFACE_MIN_AREA)) {
+    if (!keepFlat && !(area >= SURFACE_MIN_AREA)) {
       degenerate += 1;
       continue;
     }
@@ -210,11 +210,12 @@ function crowdedPoints(indices: Uint32Array, vertexCount: number) {
  * Points closer than 1/10000 mm become one, and then points closer than the weld tolerance (SURFACE_WELD_TOLERANCE, or
  * a twentieth of the typical edge on a finely meshed body) are taken to the first of them; triangles that collapse to a
  * line on the way are dropped. A body without such points comes out as it went in, point for point. Where taking points
- * together would lay the mesh onto itself (an edge with more than two triangles), those points stay apart.
+ * together would lay the mesh onto itself (an edge with more than two triangles), those points stay apart. `scale`: the
+ * grid of the first step, per mm.
  */
-function weld(soup: Float64Array) {
+function weld(soup: Float64Array, scale = 1e4) {
   // Numbered on the grid without a text per corner (373 ms to 51 ms for 300,000 triangles); the numbers are the same.
-  const { ids: idx, first } = weldFlatScaled(soup, 1e4, Math.floor(soup.length / 9) * 3);
+  const { ids: idx, first } = weldFlatScaled(soup, scale, Math.floor(soup.length / 9) * 3);
   const verts = new Float64Array(first.length * 3);
   for (let p = 0; p < first.length; p += 1) {
     const corner = first[p] * 3;
@@ -450,6 +451,12 @@ export function closeTJunctions(v: Float64Array, indices: Uint32Array, passes = 
   return { indices: I, closed };
 }
 
+/** Edges that are not shared by exactly two triangles. */
+function faultyEdges(indices: Uint32Array, vertexCount: number) {
+  const { openEdges, nonManifoldEdges } = surfaceMeshReport(indices, vertexCount, false);
+  return openEdges + nonManifoldEdges;
+}
+
 /** A triangle soup (nine numbers per triangle) cleaned, welded and measured. Throws when nothing usable is left. */
 export function prepareSurfaceBase(soup: ArrayLike<number>): SurfaceBase {
   const cleaned = cleanSoup(soup);
@@ -457,8 +464,25 @@ export function prepareSurfaceBase(soup: ArrayLike<number>): SurfaceBase {
   const welded = weld(cleaned.soup);
   if (welded.indices.length === 0) throw new Error("The body has no usable triangles");
   const tj = closeTJunctions(welded.vertices, welded.indices);
-  const v = welded.vertices;
-  const I = tj.indices;
+  let v = welded.vertices;
+  let I = tj.indices;
+  let lost = cleaned.degenerate + welded.dropped;
+  let tJoints = tj.closed;
+  // Triangles without area belong to a closed mesh too, and points under 1/10000 mm apart can be two on purpose: after
+  // two layers of texture leaving both out tore the body open (Discussion #2232). Then again with all of them, the flat
+  // triangles folded into their neighbours - taken when that leaves fewer faulty edges.
+  const faults = lost > 0 ? faultyEdges(I, v.length / 3) : 0;
+  if (faults > 0) {
+    const all = cleanSoup(soup, true);
+    const fine = weld(all.soup, 1e7);
+    const closed = closeTJunctions(fine.vertices, dropFins(fixCaps(fine.vertices, fine.indices)));
+    if (closed.indices.length > 0 && faultyEdges(closed.indices, fine.vertices.length / 3) < faults) {
+      v = fine.vertices;
+      I = closed.indices;
+      lost = Math.max(0, all.soup.length / 9 - I.length / 3);
+      tJoints = closed.closed;
+    }
+  }
   const min: [number, number, number] = [Infinity, Infinity, Infinity];
   const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < v.length; i += 3) {
@@ -483,7 +507,7 @@ export function prepareSurfaceBase(soup: ArrayLike<number>): SurfaceBase {
     max,
     size: [max[0] - min[0], max[1] - min[1], max[2] - min[2]],
     area,
-    removed: { invalid: cleaned.invalid, degenerate: cleaned.degenerate + welded.dropped, tJoints: tj.closed },
+    removed: { invalid: cleaned.invalid, degenerate: lost, tJoints },
   };
 }
 
@@ -1349,9 +1373,11 @@ export function collapseShortEdges(vertices: ArrayLike<number>, indices: Uint32A
     }
     if (common !== apex) continue;
     // No triangle may lose its area or tilt by more than 60 degrees on the way (a tiny one next to a steep flank would
-    // fold over the flank): then the short edge rather stays.
+    // fold over the flank): then the short edge rather stays. Two points on the same place always go together: nothing
+    // moves, and read back from its triangles (an export, the next texture) the mesh would lie on itself there.
+    const samePlace = Math.hypot(vertices[a * 3] - vertices[b * 3], vertices[a * 3 + 1] - vertices[b * 3 + 1], vertices[a * 3 + 2] - vertices[b * 3 + 2]) < 1e-7;
     let flat = false;
-    for (let q = count[b]; q < count[b + 1] && !flat; q += 1) {
+    for (let q = count[b]; q < count[b + 1] && !flat && !samePlace; q += 1) {
       const f = incident[q] * 3;
       const r0 = find(indices[f]), r1 = find(indices[f + 1]), r2 = find(indices[f + 2]);
       if (r0 === ra || r1 === ra || r2 === ra) continue;
