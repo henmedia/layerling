@@ -48,7 +48,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /no earlier state to look at/i, key: "error.noEarlierState" },
   { pattern: /Finish the current action before opening the history view/i, key: "error.finishBeforeHistory" },
   // CAD kernel: stored and rebuilt bodies
-  { pattern: /could not be restored as a valid solid/i, key: "error.storedBodyRestore" },
+  { pattern: /could not be restored as a valid solid|Stored B-Rep data is truncated or incomplete/i, key: "error.storedBodyRestore" },
   { pattern: /The exact (profile body|thread body|spring body|gear body|Hirth joint|Gridfinity body|screw boss|snap-fit|rib) (is not|does not)|The pulley body is not a valid solid|The imported STEP body does not match/i, key: "error.exactBodyInvalid" },
   // No exact body, and the mesh too dense to stand in for it (cadModifier.worker.ts).
   // Not "change the measures and try again" alone: the mesh that would stand in is too fine (champierre, review of PR #37).

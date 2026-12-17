@@ -1,5 +1,9 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { isCompleteBrepText } from "@/lib/cadBrepSafety";
+import { localizedError } from "@/lib/userErrors";
 
 describe("audit gp9-06: isCompleteBrepText guards OCCT fromBREP against truncated/NUL OOM", () => {
   const sampleValid = [
@@ -42,5 +46,23 @@ describe("audit gp9-06: isCompleteBrepText guards OCCT fromBREP against truncate
     expect(isCompleteBrepText(sampleValid.slice(0, sampleValid.lastIndexOf("*")))).toBe(false);
     expect(isCompleteBrepText(sampleValid.replace("*", "\0*"))).toBe(false);
     expect(isCompleteBrepText(sampleValid.replace("TShapes 2", "TShapes 999999"))).toBe(false);
+  });
+
+  it("takes every real stored body, and none cut off inside its table of shapes", () => {
+    const folder = join(process.cwd(), "tests/fixtures");
+    const files = readdirSync(folder).filter((name) => /\.brep(\.gz)?$/.test(name));
+    expect(files.length).toBeGreaterThanOrEqual(4);
+    for (const name of files) {
+      const raw = readFileSync(join(folder, name));
+      const text = (name.endsWith(".gz") ? gunzipSync(raw) : raw).toString("utf8");
+      expect(isCompleteBrepText(text), name).toBe(true);
+      const table = text.indexOf("TShapes ");
+      const last = text.lastIndexOf("*");
+      for (let step = 0; step < 20; step += 1) expect(isCompleteBrepText(text.slice(0, table + Math.floor(((last - table) * step) / 20))), `${name} cut at ${step}/20`).toBe(false);
+    }
+  });
+
+  it("says so in the user's words", () => {
+    expect(localizedError("Stored B-Rep data is truncated or incomplete")).not.toContain("B-Rep data is truncated");
   });
 });
