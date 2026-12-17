@@ -2099,7 +2099,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.sketchTools": "اختر أداة رسم: 1 خط، 2 قوس، 3 منحنى بيزيه، 4 منحنى سلس، 5 رسم حر (أثناء عدم رسم خط)",
   "shortcuts.sketchSwitches": "تشغيل أو إيقاف خيار رسم: 6 خط إنشاء، 7 خط من المنتصف، 8 فصل مقابض بيزييه (أثناء عدم رسم خط)",
   "shortcuts.sketchTraceKeys": "التتبع والقص على الصورة: إغلاق الخط المرسوم أو تجاهله",
-  "shortcuts.sketchEditKeys": "مع أداة التحديد ووجود تحديد: 1 مستقيم، 2 منحنى، 3 ناعم",
+  "shortcuts.sketchEditKeys": "مع أداة التحديد ووجود تحديد: 1 مستقيم، 2 منحنى، 3 ناعم, 8 فصل المقابض",
   "shortcuts.sketchHandleNudge": "تحريك مقبض المنحنى الذي نقرت عليه بخطوة شبكة واحدة (Shift: خطوة أكبر، Alt: خُمسها)",
   "shortcuts.sketchDrawCursor": "أثناء الرسم: تحريك النقطة التالية بخطوة شبكة واحدة (Shift: خطوة أكبر، Alt: خُمسها)؛ Enter يضع النقطة",
   "shortcuts.sketchShiftSelect": "مع أداة التحديد: إضافة نقطة أو خط أو شكل إلى التحديد أو إخراجه منه؛ مع Shift يضيف الإطار ما يحتويه",

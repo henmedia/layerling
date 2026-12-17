@@ -1956,7 +1956,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.sketchTools": "בחירת כלי ציור: 1 קו, 2 קשת, 3 עקומת בזייה, 4 עקומה חלקה, 5 ציור חופשי (כשלא מצוירים קווים)",
   "shortcuts.sketchSwitches": "הפעלה או כיבוי של אפשרות ציור: 6 קו בנייה, 7 קו מהאמצע, 8 פיצול ידיות בזייה (כשלא מצוירים קווים)",
   "shortcuts.sketchTraceKeys": "מעקב וחיתוך על תמונה: לסגור את הקו שהונח, או לזרוק אותו",
-  "shortcuts.sketchEditKeys": "עם בחירה ועם משהו שנבחר: 1 ישר, 2 עקום, 3 חלק",
+  "shortcuts.sketchEditKeys": "עם בחירה ועם משהו שנבחר: 1 ישר, 2 עקום, 3 חלק, 8 פיצול ידיות",
   "shortcuts.sketchHandleNudge": "הזזת ידית עקומה שנלחצה בצעד רשת אחד (Shift: צעד גדול יותר, Alt: חמישית ממנו)",
   "shortcuts.sketchDrawCursor": "בזמן שרטוט: הזזת הנקודה הבאה בצעד רשת אחד (Shift: צעד גדול יותר, Alt: חמישית ממנו); Enter מציב את הנקודה",
   "shortcuts.sketchShiftSelect": "עם בחירה: הוספת נקודה, קו או צורה לבחירה או הוצאתם ממנה; עם Shift מסגרת מוסיפה את מה שבתוכה",

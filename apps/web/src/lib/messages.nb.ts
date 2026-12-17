@@ -1909,7 +1909,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchTools": "Velg et tegneverktøy: 1 Linje, 2 Bue, 3 Bezier-kurve, 4 Jevn kurve, 5 Frihånd (når ingen linje tegnes)",
   "shortcuts.sketchSwitches": "Slå en tegneinnstilling på eller av: 6 Konstruksjonslinje, 7 Linje fra midten, 8 Del Bézier-håndtak (når ingen linje tegnes)",
   "shortcuts.sketchTraceKeys": "Spor og skjær bort på et bilde: lukk den lagte linjen, eller kast den",
-  "shortcuts.sketchEditKeys": "Med «Velg» og noe valgt: 1 rett, 2 kurve, 3 jevn",
+  "shortcuts.sketchEditKeys": "Med «Velg» og noe valgt: 1 rett, 2 kurve, 3 jevn, 8 del håndtak",
   "shortcuts.sketchHandleNudge": "Flytt et valgt kurvehåndtak ett rutenettrinn (Shift: et større trinn, Alt: en femtedel av det)",
   "shortcuts.sketchDrawCursor": "Under tegning: flytt neste punkt ett rutenettsteg (Shift: større steg, Alt: en femtedel); Enter plasserer punktet",
   "shortcuts.sketchShiftSelect": "Med Velg: legg et punkt, en linje eller en form til utvalget eller ta den ut; med Shift legger en ramme til det den rommer",

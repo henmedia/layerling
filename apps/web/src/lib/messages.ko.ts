@@ -1909,7 +1909,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchTools": "그리기 도구 선택: 1 선, 2 호, 3 베지에 곡선, 4 부드러운 곡선, 5 자유 그리기 (선을 그리는 중이 아닐 때)",
   "shortcuts.sketchSwitches": "그리기 옵션 켜기 또는 끄기: 6 보조선, 7 중심에서 선 그리기, 8 베지어 핸들 분리 (선을 그리는 중이 아닐 때)",
   "shortcuts.sketchTraceKeys": "사진 추적 및 잘라내기에서: 그린 선 닫기 또는 버리기",
-  "shortcuts.sketchEditKeys": "선택 모드에서 무언가 선택된 상태일 때: 1 직선, 2 곡선, 3 부드러운 곡선",
+  "shortcuts.sketchEditKeys": "선택 모드에서 무언가 선택된 상태일 때: 1 직선, 2 곡선, 3 부드러운 곡선, 8 핸들 분리",
   "shortcuts.sketchHandleNudge": "클릭한 곡선 핸들을 그리드 한 칸씩 이동 (Shift: 크게 이동, Alt: 1/5칸 이동)",
   "shortcuts.sketchDrawCursor": "그리는 중: 다음 점을 격자 한 칸 이동(Shift: 더 큰 간격, Alt: 5분의 1 간격), Enter로 점 배치",
   "shortcuts.sketchShiftSelect": "선택 도구에서: 점, 선, 도형을 선택에 추가하거나 빼기. Shift와 함께 끄는 상자는 안에 든 것을 추가",

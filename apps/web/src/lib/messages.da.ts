@@ -7513,7 +7513,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchTools": "Vælg et tegneværktøj: 1 Linje, 2 Bue, 3 Bezier-kurve, 4 Glat kurve, 5 Frihånd (mens der ikke tegnes en linje)",
   "shortcuts.sketchSwitches": "Slå en tegneindstilling til eller fra: 6 Konstruktionslinje, 7 Linje fra midten, 8 Del Bézier-håndtag (mens der ikke tegnes en linje)",
   "shortcuts.sketchTraceKeys": "Aftegning og bortskæring på et billede: luk den lagte linje, eller kassér den",
-  "shortcuts.sketchEditKeys": "Med Vælg og noget valgt: 1 lige, 2 kurve, 3 blød",
+  "shortcuts.sketchEditKeys": "Med Vælg og noget valgt: 1 lige, 2 kurve, 3 blød, 8 opdel håndtag",
   "sketch.finishSweep": "Afslut sweep",
   "sketch.modeBadgeSweep": "Sweep-skitse",
   "sketch.modeBadgeExtrude": "Ekstruderingsskitse",

@@ -203,5 +203,20 @@
     "guide": {
       "section": "sectionView"
     }
+  },
+  {
+    "title": {
+      "en": "Sketch: shape points with Alt",
+      "da": "Skitse: form punkter med Alt",
+      "de": "Skizze: Punkte mit Alt formen"
+    },
+    "body": {
+      "en": "With Select, hold Alt (Option on a Mac) and click a point to turn a corner into a smooth point and back. Hold Alt as you grab a handle and the two handles split, so only that side moves. The key 8 splits the handles of selected smooth points.",
+      "da": "Med Vælg: hold Alt (Option på en Mac) nede og klik på et punkt for at gøre et hjørne til et blødt punkt og tilbage igen. Hold Alt nede, når du tager fat i et håndtag, så deles de to håndtag, og kun den side flytter sig. Tasten 8 deler håndtagene på markerede bløde punkter.",
+      "de": "Mit Auswählen: Halte Alt (am Mac Option) und klicke auf einen Punkt, um aus einer Ecke einen glatten Punkt zu machen und zurück. Hältst du Alt beim Greifen eines Griffs, trennen sich die beiden Griffe, und nur diese Seite bewegt sich. Die Taste 8 trennt die Griffe ausgewählter glatter Punkte."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
   }
 ]

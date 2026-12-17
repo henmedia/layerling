@@ -2162,7 +2162,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "shortcuts.sketchTools": "Zvolit kreslicí nástroj: 1 Úsečka, 2 Oblouk, 3 Bézierova křivka, 4 Hladká křivka, 5 Volná ruka (dokud se nekreslí úsečka)",
   "shortcuts.sketchSwitches": "Zapnout nebo vypnout přepínač kreslení: 6 Konstrukční čára, 7 Čára od středu, 8 Rozdělit táhla Bézieru (dokud se nekreslí úsečka)",
   "shortcuts.sketchTraceKeys": "Obkreslení a odříznutí na obrázku: uzavřít položenou čáru, nebo ji zahodit",
-  "shortcuts.sketchEditKeys": "S nástrojem Vybrat a výběrem: 1 rovně, 2 křivka, 3 hladce",
+  "shortcuts.sketchEditKeys": "S nástrojem Vybrat a výběrem: 1 rovně, 2 křivka, 3 hladce, 8 oddělit ovládací body",
   "shortcuts.sketchHandleNudge": "Posunout kliknutý úchyt křivky o krok mřížky (Shift: větší krok, Alt: jeho pětina)",
   "shortcuts.sketchDrawCursor": "Při kreslení: posunout další bod o jeden krok mřížky (Shift: větší krok, Alt: pětina); Enter bod umístí",
   "shortcuts.sketchShiftSelect": "S nástrojem Výběr: přidat bod, čáru nebo tvar do výběru nebo ho z něj odebrat; se Shiftem rámeček přidá, co obsahuje",

@@ -227,6 +227,8 @@ Izberi ravno črto in v vrstici, ki se pokaže, klikni {{ui:sketch.curveLine}}: 
 
 Točka kaže svojo vrsto z obliko: **krog** je gladka točka, **kvadrat** je točka, katere ročaji se premikajo ločeno (razdeljeni ročaji), **romb** je vogal brez ročajev.
 
+Z orodjem {{ui:sketch.select}} [[Alt]] in klik na točko spremenita vogal v gladko točko, gladko ali razdeljeno točko pa nazaj v vogal. Če ob prijemu ročice držite [[Alt]], se ročici razdelita in se premika samo ta stran. [[8]] razdeli ročici izbranih gladkih točk.
+
 Vrednosti lahko tudi vpišeš. Izbrana točka v vrstici pokaže {{ui:sketch.selectionX}} in {{ui:sketch.selectionY}}: kje leži, v mm od izhodišča skice, Y se šteje navzgor. Klikni ročaj in vrstica namesto tega pokaže {{ui:sketch.handleX}} in {{ui:sketch.handleY}}: kje leži ročaj glede na svojo točko. Pri gladki točki se nasprotni ročaj zasuka z njim. Daj ustreznemu ročaju na drugi strani enak Y in X z nasprotnim predznakom, pa bo krivulja natančno zrcaljena; {{ui:sketch.mirror}} zrcali celo polovico naenkrat.
 
 Če želiš dve ravni črti poravnati, izberi tisto, ki naj se zavrti, v vrstici klikni {{ui:sketch.makeParallel}} ali {{ui:sketch.makePerpendicular}} in nato drugo črto. Izbrana črta se zavrti okoli enega svojih koncev, dokler ni vzporedna ali pravokotna na drugo, pod katerim koli kotom, in obdrži dolžino; druga črta ostane, kjer je. Na ravni stranici sklenjenega obrisa se okoli tega konca zavrti celotna oblika in ohrani svojo obliko. Če se črti srečata v kotu, se zavrti okoli tega kota. To je enkraten korak: nič ne ostane povezano, zato lahko potem prosto premikaš katero koli črto.

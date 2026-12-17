@@ -1909,7 +1909,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchTools": "Valitse piirtotyökalu: 1 Viiva, 2 Kaari, 3 Bézier-käyrä, 4 Tasainen käyrä, 5 Vapaapiirto (kun viivaa ei piirretä)",
   "shortcuts.sketchSwitches": "Kytke piirtoasetus päälle tai pois: 6 Apuviiva, 7 Viiva keskeltä, 8 Erota Bézier-kahvat (kun viivaa ei piirretä)",
   "shortcuts.sketchTraceKeys": "Kuvan Jäljitä ja Leikkaa pois -toiminnoissa: sulje piirretty viiva tai hylkää se",
-  "shortcuts.sketchEditKeys": "Valitse-tilassa valinnan ollessa tehtynä: 1 suora, 2 käyrä, 3 tasainen",
+  "shortcuts.sketchEditKeys": "Valitse-tilassa valinnan ollessa tehtynä: 1 suora, 2 käyrä, 3 tasainen, 8 erota kahvat",
   "shortcuts.sketchHandleNudge": "Siirrä napsautettua käyräkahvaa yhden ruudukkoaskeleen verran (Shift: suurempi askel, Alt: viidesosa askeleesta)",
   "shortcuts.sketchDrawCursor": "Piirrettäessä: siirrä seuraavaa pistettä yhden ruudukkoaskeleen (Shift: suurempi askel, Alt: viidesosa); Enter asettaa pisteen",
   "shortcuts.sketchShiftSelect": "Valinnalla: lisää piste, viiva tai muoto valintaan tai poista se; Shiftin kanssa laatikko lisää sen, mitä se sisältää",

@@ -1911,7 +1911,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchTools": "Choisir un outil de dessin : 1 Ligne, 2 Arc, 3 Courbe de Bézier, 4 Courbe douce, 5 Main levée (tant qu'aucune ligne n'est en cours)",
   "shortcuts.sketchSwitches": "Activer ou désactiver une option de dessin : 6 Ligne de construction, 7 Ligne depuis le milieu, 8 Séparer les poignées Bézier (tant qu'aucune ligne n'est en cours)",
   "shortcuts.sketchTraceKeys": "Décalquer et découper sur une image : fermer la ligne posée ou l’abandonner",
-  "shortcuts.sketchEditKeys": "Avec Sélectionner et une sélection : 1 droit, 2 courbe, 3 lisse",
+  "shortcuts.sketchEditKeys": "Avec Sélectionner et une sélection : 1 droit, 2 courbe, 3 lisse, 8 poignées divisées",
   "shortcuts.sketchHandleNudge": "Déplacer d'un pas de grille une poignée de courbe cliquée (Shift : un pas plus grand, Alt : un cinquième)",
   "shortcuts.sketchDrawCursor": "Pendant le dessin : déplacer le point suivant d'un pas de grille (Maj : pas plus grand, Alt : un cinquième) ; Entrée place le point",
   "shortcuts.sketchShiftSelect": "Avec Sélectionner : ajouter un point, une ligne ou une forme à la sélection ou l'en retirer ; avec Maj, un cadre ajoute ce qu'il contient",

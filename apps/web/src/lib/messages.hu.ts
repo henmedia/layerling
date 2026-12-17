@@ -1915,7 +1915,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchTools": "Rajzeszköz választása: 1 Vonal, 2 Ív, 3 Bézier-görbe, 4 Sima görbe, 5 Szabadkézi (amíg nincs folyamatban vonalrajzolás)",
   "shortcuts.sketchSwitches": "Rajzolási kapcsoló be- vagy kikapcsolása: 6 Segédvonal, 7 Vonal középről, 8 Bézier-fogantyúk szétválasztása (amíg nincs folyamatban vonalrajzolás)",
   "shortcuts.sketchTraceKeys": "Körberajzolás és Kivágás képen: a lerakott vonal bezárása vagy elvetése",
-  "shortcuts.sketchEditKeys": "Kijelöléssel, kijelölt elemmel: 1 egyenes, 2 görbe, 3 simított",
+  "shortcuts.sketchEditKeys": "Kijelöléssel, kijelölt elemmel: 1 egyenes, 2 görbe, 3 simított, 8 fogantyúk szétválasztása",
   "shortcuts.sketchHandleNudge": "Egy kijelölt görbefogantyú mozgatása egy rácslépéssel (Shift: nagyobb lépés, Alt: annak ötöde)",
   "shortcuts.sketchDrawCursor": "Rajzolás közben: a következő pont elmozdítása egy rácslépéssel (Shift: nagyobb lépés, Alt: ötödrész); az Enter leteszi a pontot",
   "shortcuts.sketchShiftSelect": "Kijelöléssel: pont, vonal vagy alakzat hozzáadása a kijelöléshez vagy kivétele belőle; Shifttel a keret hozzáadja, amit tartalmaz",

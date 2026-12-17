@@ -1646,7 +1646,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.sketchTools": "Izberi orodje za risanje: 1 Daljica, 2 Lok, 3 Bézierova krivulja, 4 Gladka krivulja, 5 Prostoročno (dokler se ne riše črta)",
   "shortcuts.sketchSwitches": "Vklopi ali izklopi možnost risanja: 6 Konstrukcijska črta, 7 Črta iz sredine, 8 Loči Bézierove ročice (dokler se ne riše črta)",
   "shortcuts.sketchTraceKeys": "Prerisovanje in odrez na sliki: zapri položeno črto ali jo zavrzi",
-  "shortcuts.sketchEditKeys": "Z orodjem Izberi in izborom: 1 ravno, 2 krivulja, 3 gladko",
+  "shortcuts.sketchEditKeys": "Z orodjem Izberi in izborom: 1 ravno, 2 krivulja, 3 gladko, 8 razdeli ročici",
   "shortcuts.sketchHandleNudge": "Premakni kliknjeni ročaj krivulje za en korak mreže (Shift: večji korak, Alt: petina koraka)",
   "shortcuts.sketchDrawCursor": "Med risanjem: premakni naslednjo točko za en korak mreže (Shift: večji korak, Alt: petina); Enter postavi točko",
   "shortcuts.sketchShiftSelect": "Z izbiro: dodaj točko, črto ali obliko v izbor ali jo odstrani; s Shift okvir doda, kar zajame",

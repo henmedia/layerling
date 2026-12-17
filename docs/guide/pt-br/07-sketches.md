@@ -227,6 +227,8 @@ Selecione uma linha reta e clique em {{ui:sketch.curveLine}} na barra que aparec
 
 Um ponto mostra seu tipo pela forma: um **círculo** é um ponto suave, um **quadrado** é um ponto cujas alças se movem separadamente (alças divididas) e um **losango** é um canto sem alças.
 
+Com {{ui:sketch.select}}, [[Alt]] e um clique em um ponto transformam um canto em ponto suave, e um ponto suave ou separado de volta em canto. Segure [[Alt]] ao pegar uma alça: as duas alças se separam e só esse lado se move. [[8]] separa as alças dos pontos suaves selecionados.
+
 Os valores também podem ser digitados. Um ponto selecionado mostra {{ui:sketch.selectionX}} e {{ui:sketch.selectionY}} na barra: onde ele está, em mm a partir da origem do esboço, com Y contando para cima. Clique em uma alça e a barra mostra {{ui:sketch.handleX}} e {{ui:sketch.handleY}}: onde a alça está em relação ao próprio ponto. Em um ponto suave, a alça oposta gira junto. Dê à alça correspondente do outro lado o mesmo Y e o X com o sinal oposto, e a curva sai exatamente espelhada; {{ui:sketch.mirror}} espelha uma metade inteira de uma vez.
 
 Para alinhar duas linhas retas, selecione a que deve girar e clique em {{ui:sketch.makeParallel}} ou {{ui:sketch.makePerpendicular}} na barra; depois clique na outra linha. A linha selecionada gira em torno de uma de suas pontas até ficar paralela ou em ângulo reto com a outra, qualquer que seja o ângulo, e mantém o próprio comprimento; a outra linha fica onde está. Em um lado reto de um contorno fechado, toda a forma gira em torno dessa ponta, mantendo seu formato intacto. Onde as duas linhas se encontram em um canto, ela gira em torno desse canto. É um passo único: nada fica vinculado, então qualquer uma das linhas pode ser movida depois.

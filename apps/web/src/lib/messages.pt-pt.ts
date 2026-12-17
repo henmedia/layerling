@@ -1909,7 +1909,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchTools": "Escolher uma ferramenta de desenho: 1 Linha, 2 Arco, 3 Curva de Bézier, 4 Curva suave, 5 Mão livre (quando não está a ser desenhada nenhuma linha)",
   "shortcuts.sketchSwitches": "Ligar ou desligar uma opção de desenho: 6 Linha de construção, 7 Linha a partir do meio, 8 Separar pegas Bézier (quando não está a ser desenhada nenhuma linha)",
   "shortcuts.sketchTraceKeys": "Contornar e Recortar numa imagem: fechar a linha traçada ou descartá-la",
-  "shortcuts.sketchEditKeys": "Com Selecionar e algo selecionado: 1 reta, 2 curva, 3 suave",
+  "shortcuts.sketchEditKeys": "Com Selecionar e algo selecionado: 1 reta, 2 curva, 3 suave, 8 separar controlos",
   "shortcuts.sketchHandleNudge": "Mover o controlo de curva em que clicaste um passo da grelha (Shift: um passo maior; Alt: um quinto do passo)",
   "shortcuts.sketchDrawCursor": "Ao desenhar: mover o ponto seguinte um passo de grelha (Shift: passo maior, Alt: um quinto); Enter coloca o ponto",
   "shortcuts.sketchShiftSelect": "Com Selecionar: adicionar um ponto, uma linha ou uma forma à seleção ou retirá-la; com Shift, uma caixa adiciona o que contém",

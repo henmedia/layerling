@@ -1917,7 +1917,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchTools": "描画ツールを選ぶ: 1 直線、2 円弧、3 ベジェ曲線、4 スムーズ曲線、5 フリーハンド（線を描いていないとき）",
   "shortcuts.sketchSwitches": "描画オプションのオン/オフ: 6 補助線、7 まん中から線を引く、8 ベジェハンドルを分割（線を描いていないとき）",
   "shortcuts.sketchTraceKeys": "画像の「トレース」と「切り取る」で: 引いた線を閉じる、またはやめる",
-  "shortcuts.sketchEditKeys": "「選択」で何か選んでいるとき: 1 直線、2 曲線、3 滑らか",
+  "shortcuts.sketchEditKeys": "「選択」で何か選んでいるとき: 1 直線、2 曲線、3 滑らか、8 ハンドルを分離",
   "shortcuts.sketchHandleNudge": "クリックした曲線のハンドルを1グリッド刻み動かす（Shift: 大きく動かす、Alt: その5分の1）",
   "shortcuts.sketchDrawCursor": "描画中：次の点をグリッド 1 ステップ動かす（Shift：大きいステップ、Alt：その 5 分の 1）、Enter で点を確定",
   "shortcuts.sketchShiftSelect": "選択ツールで：点、線、図形を選択に追加または選択から外す。Shift を押しながらの範囲選択は中身を追加",

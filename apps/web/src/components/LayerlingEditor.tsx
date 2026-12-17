@@ -7990,8 +7990,9 @@ export function LayerlingEditor({
     transformSketchPoints(rotateSketchPoints(selectedPoints, 45, sketchProfile.segments), "Rotated closed sketch selection by 45°");
   }, [sketchProfile, sketchSelection, transformSketchPoints]);
 
-  const moveSketchHandle = useCallback((id: string, handle: "in" | "out", position: { x: number; z: number }, keyRunKey?: string) => {
-    const next = cloneSketchProfile(sketchProfile);
+  const moveSketchHandle = useCallback((id: string, handle: "in" | "out", position: { x: number; z: number }, keyRunKey?: string, split?: boolean) => {
+    // Alt held on the handle: the point is split in the same undo step, then only this handle moves (#2820).
+    const next = cloneSketchProfile((split ? sketchWithSplitPoints(sketchProfile, [id]) : null) ?? sketchProfile);
     const point = next.points.find((entry) => entry.id === id);
     if (!point) return;
     if (handle === "in") point.handleIn = { ...position };
