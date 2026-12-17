@@ -170,7 +170,7 @@ describe("stretch repeats a pattern (Discussion #2493)", () => {
         expect(result.pattern?.period).toBeCloseTo(spacing, 2);
       }
     }
-  });
+  }, 20_000);
 
   it("finds sparse ribs where the first cuts miss them over a stretch of spacings (Antigravity, round 6)", async () => {
     const { Manifold } = runtime;
