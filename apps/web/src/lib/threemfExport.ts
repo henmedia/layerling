@@ -127,7 +127,7 @@ export async function exportMeshesTo3mfAsync(meshes: readonly ThreeMfExportBody[
   }
 }
 
-const THREE_MF_ZIP_OPTIONS = { level: 6 } as const;
+const THREE_MF_ZIP_OPTIONS = { level: 6, mtime: new Date(1980, 0, 1) } as const;
 
 /**
  * `colorOrder`: the order the colours go into the file, and so the slicer's filaments (exportColorOrder): the order the
