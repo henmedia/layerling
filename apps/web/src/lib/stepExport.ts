@@ -853,11 +853,23 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
       }
       continue;
     }
-    // A hole takes the same way to its exact body as a solid, an imported STEP body and a hinge with it; only a mesh
-    // is not made exact for a cut.
-    const built = await buildSourcedBody(brep, shape, source, budget);
+    // A hole takes the same way to its exact body as a solid, including an imported or tool-made mesh whose faces
+    // rebuild as exact analytic surfaces (slide-lid grooves, click-bump dimples, handle notches, hinge cuts).
+    const sourced = await buildSourcedBody(brep, shape, source, budget);
+    const built = sourced ?? (shape.importedMesh && !shape.importedMesh.brepStep ? buildMeshMadeExact(brep, shape, budget) : null);
     if (!built || "skip" in built) {
       skipped.push(describe(shape, `hole ${built?.skip ?? unsupportedReason()}; cut omitted`));
+      continue;
+    }
+    const solids = brep.getSolids(built.solid);
+    if (solids.length > 1) {
+      for (const solid of solids) {
+        const own = brep.clone(solid);
+        if (own.ok) {
+          const cloned = own.value as BrepSolid;
+          holes.push({ box: solidAabb(cloned) ?? builtAabb(built.solid, shape), solid: cloned });
+        }
+      }
       continue;
     }
     holes.push({ box: builtAabb(built.solid, shape), solid: built.solid });
@@ -923,13 +935,12 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       && (hole.boreOwner === undefined || hole.boreOwner !== part.boreOwner)
       && aabbsOverlap(part.box, hole.box));
     if (overlapping.length === 0) return [part];
-    const cut = brep.cutAll(part.solid, overlapping.map((hole) => hole.solid));
-    if (cut.ok) {
+    const cut = cutBodies(brep, part.solid, overlapping.map((hole) => hole.solid));
+    if (cut) {
       // A hole that takes the body away whole leaves nothing to write, not an empty entry (Antigravity round 37).
-      if (brep.getSolids(cut.value).length === 0) return [];
-      const solid = cut.value as BrepSolid;
+      if (brep.getSolids(cut).length === 0) return [];
       // The box of what is left, so joining asks what is really there.
-      return [{ ...part, solid, box: solidAabb(solid) ?? part.box }];
+      return [{ ...part, solid: cut, box: solidAabb(cut) ?? part.box }];
     }
     skipped.push(holeCutSkipped(part));
     return [part];
@@ -937,6 +948,17 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
   const joined = joinAs === undefined ? cutParts : joinTouchingParts(brep, cutParts, joinAs);
   // A bundle's parts keep their mark, so a group further out leaves them apart as well.
   return joined.map(({ bundle: _bundle, boreOwner: _boreOwner, ...part }) => part);
+}
+
+/** The body less the cutters, or null where the kernel cannot: it may say so, or throw (like fuseBodies). */
+function cutBodies(brep: Brep, body: BrepSolid, cutters: BrepSolid[]): BrepSolid | null {
+  try {
+    const cut = brep.cutAll(body, cutters);
+    return cut.ok ? cut.value as BrepSolid : null;
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return null;
+  }
 }
 
 /** The bodies joined, or null where the kernel cannot: it may say so, or throw (issue #2792, where that lost the file). */
