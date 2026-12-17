@@ -10295,92 +10295,100 @@ export function LayerlingEditor({
       setSplitSession(null);
       setNotice(t("status.splitCancelledProcessing"));
     };
-    // By colour: a piece per colour, then each piece too large for the plate cut to fit it, all in one undo step.
-    if (session.mode === "colors") {
-      const made = await splitShapesByColorsOffThread(splitTargetShapes, session.colorDepth, splitAbort.signal);
-      if (splitRunRef.current !== runId) return;
-      if (!sourceContextIsCurrent()) return cancelledMeanwhile();
-      if (made.parts === null) {
-        const failed = made.error;
-        setSplitSession((current) => current ? { ...current, busy: false, error: failed } : current);
-        setNotice(t("status.splitColorsFailed"));
+    try {
+      // By colour: a piece per colour, then each piece too large for the plate cut to fit it, all in one undo step.
+      if (session.mode === "colors") {
+        const made = await splitShapesByColorsOffThread(splitTargetShapes, session.colorDepth, splitAbort.signal);
+        if (splitRunRef.current !== runId) return;
+        if (!sourceContextIsCurrent()) return cancelledMeanwhile();
+        if (made.parts === null) {
+          const failed = made.error;
+          setSplitSession((current) => current ? { ...current, busy: false, error: failed } : current);
+          setNotice(t("status.splitColorsFailed"));
+          return;
+        }
+        const colourCount = made.parts.length;
+        const fitted = session.colorFit
+          ? await fitColorPieces(made.parts, session.fitBed, session.fitMargin, session.connectors, (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, splitAbort.signal, session.connectors.kind === "none" ? undefined : session.connectors, undefined, rebuildStretchedGroupRef.current))
+          : null;
+        if (splitRunRef.current !== runId) return;
+        if (fitted?.status === "stale" || !sourceContextIsCurrent()) return cancelledMeanwhile();
+        const madeParts = fitted?.status === "done" ? fitted.parts : made.parts;
+        // Only the shown bodies went into the pieces (colorSplitSource); a hidden one stays as it is.
+        const [first, ...others] = splitTargetShapes.filter((shape) => !shape.hidden);
+        const replacements = new Map<string, WorkplaneShape[]>([[first.id, madeParts], ...others.map((shape) => [shape.id, []] as [string, WorkplaneShape[]])]);
+        const cleared = withLooseDowelsClear(replacements, shapesRef.current);
+        const nextShapes = replaceInFolders(shapesRef.current, cleared);
+        const nextSelection = [...cleared.values()].flat().map((shape) => shape.id);
+        setSplitSession(null);
+        const done = t("status.splitColorsDone", { count: colourCount });
+        const fine = made.fine.length ? ` ${t("status.splitColorsFine")}` : "";
+        const fitNote = fitted?.status === "done" && fitted.cut > 0
+          ? ` ${splitFitNotice(madeParts, session.fitBed, withClosedHolesNote(t("status.splitColorsFitted", { count: fitted.cut }), fitted.closedHoles), session.connectors, fitted.connectors)}`
+          // splitFitNotice names the pieces still over the plate; with nothing cut, the unfit ones are named here.
+          : fitted?.status === "done" && fitted.unfit.length ? ` ${t("status.splitColorsUnfit", { names: fitted.unfit.join(", ") })}` : "";
+        commitShapes(nextShapes, nextSelection, `${done}${fine}${fitNote}`);
         return;
       }
-      const colourCount = made.parts.length;
-      const fitted = session.colorFit
-        ? await fitColorPieces(made.parts, session.fitBed, session.fitMargin, session.connectors, (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, splitAbort.signal, session.connectors.kind === "none" ? undefined : session.connectors, undefined, rebuildStretchedGroupRef.current))
-        : null;
+      const fit = session.mode === "fit" ? splitFit : null;
+      // To fit the printer: X, then Y, then Z, each direction one plane after the other, all in one undo step (splitFit.ts).
+      const outcome = fit && fit.status === "ready"
+        ? await splitShapesIntoGrid(splitTargetShapes, splitFitPlaneGroups([plane, ...(plane.others ?? [])], connectors ? splitFitConnectorReach(connectors) : 0), fit.axes, (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, splitAbort.signal, connectors, undefined, rebuildStretchedGroupRef.current))
+        // Into more pieces, one plane after the other, the lowest first, all in one undo step (Discussion #2244).
+        : stretch === undefined && plane.others?.length
+        ? await splitShapesIntoPieces(splitTargetShapes, [plane, ...plane.others], (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, splitAbort.signal, connectors, undefined, rebuildStretchedGroupRef.current))
+        : await splitShapesByPlaneOffThread(splitTargetShapes, stretchPlane ? stretchPlane.plane : plane, stillCurrent, splitAbort.signal, connectors, stretch, rebuildStretchedGroupRef.current, stretchOptions);
       if (splitRunRef.current !== runId) return;
-      if (fitted?.status === "stale" || !sourceContextIsCurrent()) return cancelledMeanwhile();
-      const madeParts = fitted?.status === "done" ? fitted.parts : made.parts;
-      // Only the shown bodies went into the pieces (colorSplitSource); a hidden one stays as it is.
-      const [first, ...others] = splitTargetShapes.filter((shape) => !shape.hidden);
-      const replacements = new Map<string, WorkplaneShape[]>([[first.id, madeParts], ...others.map((shape) => [shape.id, []] as [string, WorkplaneShape[]])]);
-      const cleared = withLooseDowelsClear(replacements, shapesRef.current);
-      const nextShapes = replaceInFolders(shapesRef.current, cleared);
-      const nextSelection = [...cleared.values()].flat().map((shape) => shape.id);
-      setSplitSession(null);
-      const done = t("status.splitColorsDone", { count: colourCount });
-      const fine = made.fine.length ? ` ${t("status.splitColorsFine")}` : "";
-      const fitNote = fitted?.status === "done" && fitted.cut > 0
-        ? ` ${splitFitNotice(madeParts, session.fitBed, withClosedHolesNote(t("status.splitColorsFitted", { count: fitted.cut }), fitted.closedHoles), session.connectors, fitted.connectors)}`
-        // splitFitNotice names the pieces still over the plate; with nothing cut, the unfit ones are named here.
-        : fitted?.status === "done" && fitted.unfit.length ? ` ${t("status.splitColorsUnfit", { names: fitted.unfit.join(", ") })}` : "";
-      commitShapes(nextShapes, nextSelection, `${done}${fine}${fitNote}`);
-      return;
-    }
-    const fit = session.mode === "fit" ? splitFit : null;
-    // To fit the printer: X, then Y, then Z, each direction one plane after the other, all in one undo step (splitFit.ts).
-    const outcome = fit && fit.status === "ready"
-      ? await splitShapesIntoGrid(splitTargetShapes, splitFitPlaneGroups([plane, ...(plane.others ?? [])], connectors ? splitFitConnectorReach(connectors) : 0), fit.axes, (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, splitAbort.signal, connectors, undefined, rebuildStretchedGroupRef.current))
-      // Into more pieces, one plane after the other, the lowest first, all in one undo step (Discussion #2244).
-      : stretch === undefined && plane.others?.length
-      ? await splitShapesIntoPieces(splitTargetShapes, [plane, ...plane.others], (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, splitAbort.signal, connectors, undefined, rebuildStretchedGroupRef.current))
-      : await splitShapesByPlaneOffThread(splitTargetShapes, stretchPlane ? stretchPlane.plane : plane, stillCurrent, splitAbort.signal, connectors, stretch, rebuildStretchedGroupRef.current, stretchOptions);
-    if (splitRunRef.current !== runId) return;
-    if (outcome.status === "stale" || !sourceContextIsCurrent()) {
-      cancelledMeanwhile();
-      return;
-    }
-    if (outcome.status === "failed") {
-      const { shape, error } = outcome;
-      setSplitSession((current) => current ? {
-        ...current,
-        busy: false,
-        error: t(stretch === undefined ? "split.error.failed" : "split.error.stretchFailed", { name: shape.name, detail: error }),
-      } : current);
-      setNotice(t(stretch === undefined ? "status.splitFailed" : "status.stretchFailed", { name: shape.name }));
-      return;
-    }
-    // Dowels that stand inside a neighbouring piece, hidden in it, move out to a free row (Discussion #2583).
-    outcome.replacements = withLooseDowelsClear(outcome.replacements, shapesRef.current);
-    const { replacements, splitCount, closedHoles } = outcome;
-    if (splitCount === 0) {
-      setSplitSession((current) => current ? { ...current, busy: false, error: t("split.error.movePlane") } : current);
-      setNotice(t("status.splitMissed"));
-      return;
-    }
+      if (outcome.status === "stale" || !sourceContextIsCurrent()) {
+        cancelledMeanwhile();
+        return;
+      }
+      if (outcome.status === "failed") {
+        const { shape, error } = outcome;
+        setSplitSession((current) => current ? {
+          ...current,
+          busy: false,
+          error: t(stretch === undefined ? "split.error.failed" : "split.error.stretchFailed", { name: shape.name, detail: error }),
+        } : current);
+        setNotice(t(stretch === undefined ? "status.splitFailed" : "status.stretchFailed", { name: shape.name }));
+        return;
+      }
+      // Dowels that stand inside a neighbouring piece, hidden in it, move out to a free row (Discussion #2583).
+      outcome.replacements = withLooseDowelsClear(outcome.replacements, shapesRef.current);
+      const { replacements, splitCount, closedHoles } = outcome;
+      if (splitCount === 0) {
+        setSplitSession((current) => current ? { ...current, busy: false, error: t("split.error.movePlane") } : current);
+        setNotice(t("status.splitMissed"));
+        return;
+      }
 
-    const nextShapes = replaceInFolders(shapesRef.current, replacements);
-    const nextSelection = [...replacements.values()].flat().map((shape) => shape.id);
-    setSplitSession(null);
-    if (fit) {
-      const madeParts = [...replacements.values()].flat();
-      commitShapes(nextShapes, nextSelection, splitFitNotice(madeParts, session.fitBed, withClosedHolesNote(tPlural(outcome.pieceCount, "status.splitFitDone", "status.splitFitDone"), closedHoles), session.connectors, outcome.connectors));
-      return;
+      const nextShapes = replaceInFolders(shapesRef.current, replacements);
+      const nextSelection = [...replacements.values()].flat().map((shape) => shape.id);
+      setSplitSession(null);
+      if (fit) {
+        const madeParts = [...replacements.values()].flat();
+        commitShapes(nextShapes, nextSelection, splitFitNotice(madeParts, session.fitBed, withClosedHolesNote(tPlural(outcome.pieceCount, "status.splitFitDone", "status.splitFitDone"), closedHoles), session.connectors, outcome.connectors));
+        return;
+      }
+      if (stretch !== undefined) {
+        const stretched = withClosedHolesNote(stretchNotice(stretch, splitCount, stretchLengthLabel(stretch), stretchOptions?.fill, outcome.pattern), closedHoles);
+        commitShapes(nextShapes, nextSelection, stretchPlane?.moved ? `${stretched}; ${t("status.stretchBesideZones")}` : stretched);
+        return;
+      }
+      commitShapes(
+        nextShapes,
+        nextSelection,
+        withConnectorsNote(withClosedHolesNote(splitCount === 1
+          ? tPlural(nextSelection.length, "status.splitOne", "status.splitOne")
+          : tPlural(splitCount, "status.splitOne", "status.splitMany", { bodies: nextSelection.length }), closedHoles), session.connectors.kind, outcome.connectors, filamentDowels(session.connectors) ? filamentDowelLength(session.connectors) : undefined, Boolean(plane.others?.length)),
+      );
+    } catch (error: unknown) {
+      if (splitRunRef.current !== runId) return;
+      // The worker died or a step threw: the panel must not stay busy for good.
+      const message = error instanceof Error ? localizedError(error.message) : String(error);
+      setSplitSession((current) => current ? { ...current, busy: false, error: message } : current);
+      setNotice(message, true);
     }
-    if (stretch !== undefined) {
-      const stretched = withClosedHolesNote(stretchNotice(stretch, splitCount, stretchLengthLabel(stretch), stretchOptions?.fill, outcome.pattern), closedHoles);
-      commitShapes(nextShapes, nextSelection, stretchPlane?.moved ? `${stretched}; ${t("status.stretchBesideZones")}` : stretched);
-      return;
-    }
-    commitShapes(
-      nextShapes,
-      nextSelection,
-      withConnectorsNote(withClosedHolesNote(splitCount === 1
-        ? tPlural(nextSelection.length, "status.splitOne", "status.splitOne")
-        : tPlural(splitCount, "status.splitOne", "status.splitMany", { bodies: nextSelection.length }), closedHoles), session.connectors.kind, outcome.connectors, filamentDowels(session.connectors) ? filamentDowelLength(session.connectors) : undefined, Boolean(plane.others?.length)),
-    );
   }, [commitShapes, splitColors, splitFit, splitPlane, splitSession, splitTargetShapes]);
 
   useEffect(() => {
@@ -15332,7 +15340,17 @@ export function LayerlingEditor({
     const run = holePatternApplyRunRef.current;
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
-    const result = await holePatternGroup(source, plan);
+    let result: Awaited<ReturnType<typeof holePatternGroup>>;
+    try {
+      result = await holePatternGroup(source, plan);
+    } catch (error: unknown) {
+      if (holePatternApplyRunRef.current !== run) return;
+      // The worker died or a step threw: the panel must not stay busy for good.
+      const message = error instanceof Error ? localizedError(error.message) : String(error);
+      setHolePatternTool((current) => (current ? { ...current, busy: false } : current));
+      setNotice(message, true);
+      return;
+    }
     // Closed meanwhile (Cancel, Escape, another selection): what was built is not laid in (Antigravity round 37).
     if (holePatternApplyRunRef.current !== run) return;
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
@@ -17537,6 +17555,12 @@ export function LayerlingEditor({
       if (cookieCutterRunRef.current !== run) return;
       if (result.ok) setCookieCutterTool(null);
       else setCookieCutterTool((current) => current ? { ...current, busy: false, error: result.message } : current);
+    }).catch((error: unknown) => {
+      if (cookieCutterRunRef.current !== run) return;
+      // The worker died or a step threw: the panel must not stay busy for good.
+      const message = error instanceof Error ? localizedError(error.message) : String(error);
+      setCookieCutterTool((current) => current ? { ...current, busy: false, error: message } : current);
+      setNotice(message, true);
     });
   }, [cookieCutterTool, makeCookieCutter]);
 
