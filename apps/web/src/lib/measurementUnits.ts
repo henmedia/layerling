@@ -256,7 +256,7 @@ function withInchFractionsBracketed(text: string) {
 
 /** Whether a field's text is a calculation rather than one number (a leading sign does not count, nor the sign of an exponent like 1e-3 or 1e+3). */
 function looksLikeArithmetic(compact: string) {
-  return /[*\u00d7\u00f7()xX]/.test(compact) || /.[+\-\u2212\u2013/]/.test(compact.replace(/\d[eE][-+]\d/g, "0"));
+  return /[*\u00d7\u00f7()xX]/.test(compact) || /.[+\-\u2212\u2013/]/.test(compact.replace(/\d\.?[eE][-+]\d/g, "0"));
 }
 
 /** Whether typed text is a calculation worth remembering (#180): arithmetic that works out, not a plain number, fraction, percentage or one length with its unit. */
@@ -437,16 +437,21 @@ function inOneBracket(compact: string) {
   return true;
 }
 
+/** Whether a text ends in a percent sign, in any script a number field reads (٪, ％). */
+export function endsInPercent(text: string) {
+  return normalizeNumericChars(text).trim().endsWith("%");
+}
+
 /**
  * The percentage in a text that ends in "%": one number, or a calculation in one bracket. NaN for anything else: "10+10%"
  * could mean 10.1 or 11, and read as "(10+10) % of the current value" it made a length of 10 into 2 (#2812).
  */
 export function percentInput(text: string) {
+  if (!endsInPercent(text)) return Number.NaN;
   const normalized = normalizeNumericChars(text).trim();
-  if (!normalized.endsWith("%")) return Number.NaN;
   const body = normalized.slice(0, -1).trim();
   const compact = body.replace(/[\s\u00a0]/g, "");
-  if (parseFractionInput(body) === null && looksLikeArithmetic(compact) && !inOneBracket(compact)) return Number.NaN;
+  if (parseFractionInput(body.replace(/^\+\s*/, "")) === null && looksLikeArithmetic(compact) && !inOneBracket(compact)) return Number.NaN;
   return parseMeasurementInput(body);
 }
 
@@ -457,7 +462,7 @@ export function percentInput(text: string) {
 export function resolveMeasurementInput(raw: string | number, current: number) {
   if (typeof raw !== "string") return parseMeasurementInput(raw);
   const normalized = normalizeNumericChars(raw);
-  if (!normalized.trim().endsWith("%")) return parseMeasurementInput(normalized);
+  if (!endsInPercent(normalized)) return parseMeasurementInput(normalized);
   const percent = percentInput(normalized);
   if (!Number.isFinite(percent) || !Number.isFinite(current)) return Number.NaN;
   return current * (percent / 100);
@@ -538,7 +543,7 @@ export function parseLengthMm(raw: string | number) {
 
 /** A trailing percent scales the current value (millimetres), anything else is a distance. */
 export function resolveLengthMm(raw: string | number, currentMm: number) {
-  if (typeof raw === "string" && normalizeNumericChars(raw).trim().endsWith("%")) return resolveMeasurementInput(raw, currentMm);
+  if (typeof raw === "string" && endsInPercent(raw)) return resolveMeasurementInput(raw, currentMm);
   return parseLengthMm(raw);
 }
 

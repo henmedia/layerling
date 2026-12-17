@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { formulaMatchesMillimeters, formulaToRemember } from "@/lib/fieldFormulas";
-import { lengthInputText, parseLengthInput, parseLengthMm, parseMeasurementInput, percentInput, resolveLengthMm, resolveMeasurementInput, setLengthUnit } from "@/lib/measurementUnits";
+import { lengthInputText, parseLengthInput, parseLengthMm, parseMeasurementInput, percentInput, endsInPercent, resolveLengthMm, resolveMeasurementInput, setLengthUnit } from "@/lib/measurementUnits";
 import { normalizePrinterPlay } from "@/lib/printerPlay";
 
 const MM = { units: "Metric (Default)", scale: "1:1 (millimeters)" } as const;
@@ -89,8 +89,12 @@ describe("a percentage is one number or one bracket (#2812)", () => {
     expect(percentInput(text)).toBeNaN();
   });
 
-  it.each([["50%", 100], ["110 %", 220], ["12,5%", 25], ["(40+10)%", 100], ["((1+1)*25)%", 100]])("reads %s of 200 as %d", (text, result) => {
+  it.each([["50%", 100], ["110 %", 220], ["12,5%", 25], ["(40+10)%", 100], ["((1+1)*25)%", 100], ["+1/2%", 1], ["1.e+1%", 20], ["\u0665\u0660\u066a", 100], ["50\uff05", 100], ["50%\u200e", 100]])("reads %s of 200 as %d", (text, result) => {
     expect(resolveMeasurementInput(text, 200)).toBeCloseTo(result, 9);
+  });
+
+  it.each(["50%", "\u0665\u0660\u066a", "50\uff05", "50%\u200e"])("knows %s as a percentage, for the sizes of several parts too", (text) => {
+    expect(endsInPercent(text)).toBe(true);
   });
 
   it("still calculates a plain sum, and remembers it", () => {
