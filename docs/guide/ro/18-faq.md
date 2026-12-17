@@ -368,7 +368,7 @@ Mai mult: [Privire înapoi: vederea istoricului](chapter:select-and-arrange#look
 
 ### Cum fac o gaură exact în mijlocul unui triunghi?
 
-{{ui:editor.tool.align}} centrează deja un {{ui:shape.polygon}} cu trei laturi pe centrul său geometric natural — punctul aflat la aceeași distanță de toate trei colțurile, unde îi este locul unui ax sau unui șurub. Centrează gaura cu {{ui:editor.tool.align}} de la stânga la dreapta și din față în spate și va sta exact în mijloc, fără nicio mutare suplimentară. Mutarea cu {{ui:prop.length}} împărțit la 6 spre latura plată care merge de-a lungul {{ui:prop.width}} (înainte să rotești triunghiul) este necesară doar dacă aliniezi după caseta de încadrare, de exemplu cu {{ui:editor.tool.centerOnWorkplane}} sau pe un {{ui:shape.wedge}}. Toate cele trei laturi ale unui {{ui:shape.polygon}} sunt egale când {{ui:prop.length}} este {{ui:prop.width}} înmulțit cu 0,866: la o lățime de 30 mm, lungimea este de 25,98 mm, iar o mutare după caseta de încadrare ar fi de 4,33 mm.
+{{ui:editor.tool.align}} centrează deja un {{ui:shape.polygon}} cu trei laturi pe centrul său geometric natural — punctul aflat la aceeași distanță de toate trei colțurile, unde îi este locul unui ax sau unui șurub. Centrează gaura cu {{ui:editor.tool.align}} de la stânga la dreapta și din față în spate și va sta exact în mijloc, fără nicio mutare suplimentară. Toate cele trei laturi ale unui {{ui:shape.polygon}} sunt egale când {{ui:prop.length}} este {{ui:prop.width}} înmulțit cu 0,866: la o lățime de 30 mm, lungimea este de 25,98 mm.
 
 Mai mult: [Plasarea și ajustarea formelor](chapter:shapes#adding-a-shape)
 

@@ -368,7 +368,7 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 ### 三角形のまん中に穴を開けるにはどうしますか？
 
-{{ui:editor.tool.align}}は辺が 3 つの{{ui:shape.polygon}}を、すでに自然な幾何学的中心（3 つの角から同じ距離にある、軸やねじがくる点）にそろえます。穴を{{ui:editor.tool.align}}で左右と前後のまん中にそろえるだけで、追加でずらさなくてもちょうど中心に収まります。{{ui:prop.length}}の 6 分の 1 だけ{{ui:prop.width}}に沿った平らな辺のほうへ動かす調整（三角形を回転させる前に実施）が必要になるのは、{{ui:editor.tool.centerOnWorkplane}}を使う場合や{{ui:shape.wedge}}のようにバウンディングボックス基準でそろえるときだけです。{{ui:shape.polygon}}は{{ui:prop.length}}が{{ui:prop.width}}に 0.866 をかけた値になると 3 つの辺が同じ長さになります。幅が 30 mm のときは長さが 25.98 mm で、バウンディングボックス基準のずらし幅は 4.33 mm になります。
+{{ui:editor.tool.align}}は辺が 3 つの{{ui:shape.polygon}}を、すでに自然な幾何学的中心（3 つの角から同じ距離にある、軸やねじがくる点）にそろえます。穴を{{ui:editor.tool.align}}で左右と前後のまん中にそろえるだけで、追加でずらさなくてもちょうど中心に収まります。{{ui:shape.polygon}}は{{ui:prop.length}}が{{ui:prop.width}}に 0.866 をかけた値になると 3 つの辺が同じ長さになります。幅が 30 mm のときは長さが 25.98 mm になります。
 
 くわしくは：[シェイプを追加する](chapter:shapes#adding-a-shape)
 

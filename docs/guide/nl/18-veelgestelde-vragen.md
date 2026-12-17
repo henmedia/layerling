@@ -368,7 +368,7 @@ Meer: [Terugkijken: de geschiedenisweergave](chapter:selecteren-en-schikken#teru
 
 ### Hoe zet ik een gat in het midden van een driehoek?
 
-{{ui:editor.tool.align}} centreert een driezijdige {{ui:shape.polygon}} al op zijn natuurlijke geometrische middelpunt — het punt dat even ver van alle drie de hoeken ligt, waar een as of schroef hoort. Centreer het gat met {{ui:editor.tool.align}} van links naar rechts en van voor naar achter, dan zit het zonder extra verschuiving precies in het midden. De verschuiving over {{ui:prop.length}} gedeeld door 6 naar de vlakke zijde langs {{ui:prop.width}} (voordat je de driehoek draait) is alleen nodig als je uitlijnt op de omhullende doos, bijvoorbeeld met {{ui:editor.tool.centerOnWorkplane}} of bij een {{ui:shape.wedge}}. De drie zijden van een {{ui:shape.polygon}} zijn even lang als {{ui:prop.length}} gelijk is aan {{ui:prop.width}} maal 0,866: bij een breedte van 30 mm is dat een lengte van 25,98 mm, en een verschuiving op basis van de omhullende doos zou 4,33 mm zijn.
+{{ui:editor.tool.align}} centreert een driezijdige {{ui:shape.polygon}} al op zijn natuurlijke geometrische middelpunt — het punt dat even ver van alle drie de hoeken ligt, waar een as of schroef hoort. Centreer het gat met {{ui:editor.tool.align}} van links naar rechts en van voor naar achter, dan zit het zonder extra verschuiving precies in het midden. De drie zijden van een {{ui:shape.polygon}} zijn even lang als {{ui:prop.length}} gelijk is aan {{ui:prop.width}} maal 0,866: bij een breedte van 30 mm is dat een lengte van 25,98 mm.
 
 Meer: [Vormen plaatsen en aanpassen](chapter:vormen#een-vorm-toevoegen)
 

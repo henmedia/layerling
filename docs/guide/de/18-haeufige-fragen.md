@@ -368,7 +368,7 @@ Mehr dazu: [Zurückschauen: die Verlaufsansicht](chapter:auswaehlen-und-anordnen
 
 ### Wie setze ich ein Loch in die Mitte eines Dreiecks?
 
-{{ui:editor.tool.align}} zentriert ein dreiseitiges {{ui:shape.polygon}} bereits auf seinen natürlichen geometrischen Mittelpunkt — also den Punkt, der von allen drei Ecken gleich weit entfernt ist und an den eine Welle oder Schraube gehört. Zentriere das Loch einfach mit {{ui:editor.tool.align}} von links nach rechts und von vorn nach hinten, dann sitzt es ohne weitere Verschiebung genau in der Mitte. Die Verschiebung um {{ui:prop.length}} geteilt durch 6 zu der flachen Seite entlang der {{ui:prop.width}} (vor dem Drehen des Dreiecks) brauchst du nur, wenn du nach dem Umgrenzungskasten ausrichtest, zum Beispiel mit {{ui:editor.tool.centerOnWorkplane}} oder bei einem {{ui:shape.wedge}}. Alle drei Seiten eines {{ui:shape.polygon}} sind gleich lang, wenn die {{ui:prop.length}} das 0,866-Fache der {{ui:prop.width}} ist: Bei 30 mm Breite ergibt das eine Länge von 25,98 mm, und eine Verschiebung vom Umgrenzungskasten wäre 4,33 mm.
+{{ui:editor.tool.align}} zentriert ein dreiseitiges {{ui:shape.polygon}} bereits auf seinen natürlichen geometrischen Mittelpunkt - also den Punkt, der von allen drei Ecken gleich weit entfernt ist und an den eine Welle oder Schraube gehört. Zentriere das Loch einfach mit {{ui:editor.tool.align}} von links nach rechts und von vorn nach hinten, dann sitzt es ohne weitere Verschiebung genau in der Mitte. Alle drei Seiten eines {{ui:shape.polygon}} sind gleich lang, wenn die {{ui:prop.length}} das 0,866-Fache der {{ui:prop.width}} ist: Bei 30 mm Breite ergibt das eine Länge von 25,98 mm.
 
 Mehr dazu: [Formen setzen und einstellen](chapter:formen#eine-form-hinzufuegen)
 

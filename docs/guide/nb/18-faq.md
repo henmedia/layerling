@@ -368,7 +368,7 @@ Mer: [Se tilbake: historikkvisningen](chapter:select-and-arrange#looking-back-th
 
 ### Hvordan setter jeg et hull midt i en trekant?
 
-Verktøyet {{ui:editor.tool.align}} sentrerer allerede et tresidet {{ui:shape.polygon}} på sitt naturlige geometriske sentrum — punktet som ligger like langt fra alle tre hjørnene, der en aksel eller en skrue hører hjemme. Sentrer hullet med {{ui:editor.tool.align}} fra venstre mot høyre og forfra og bakover, så havner det rett i midten uten ekstra forskyvning. Du trenger bare å flytte det med {{ui:prop.length}} delt på 6 mot den flate siden langs {{ui:prop.width}} (før du dreier trekanten) hvis du justerer etter den omsluttende boksen, for eksempel med {{ui:editor.tool.centerOnWorkplane}} eller på en {{ui:shape.wedge}}. Alle tre sidene på et {{ui:shape.polygon}} er like lange når {{ui:prop.length}} er {{ui:prop.width}} ganger 0,866: med en bredde på 30 mm blir lengden 25,98 mm, og en forskyvning fra den omsluttende boksen ville vært 4,33 mm.
+Verktøyet {{ui:editor.tool.align}} sentrerer allerede et tresidet {{ui:shape.polygon}} på sitt naturlige geometriske sentrum — punktet som ligger like langt fra alle tre hjørnene, der en aksel eller en skrue hører hjemme. Sentrer hullet med {{ui:editor.tool.align}} fra venstre mot høyre og forfra og bakover, så havner det rett i midten uten ekstra forskyvning. Alle tre sidene på et {{ui:shape.polygon}} er like lange når {{ui:prop.length}} er {{ui:prop.width}} ganger 0,866: med en bredde på 30 mm blir lengden 25,98 mm.
 
 Mer: [Plassere og justere former](chapter:shapes#adding-a-shape)
 

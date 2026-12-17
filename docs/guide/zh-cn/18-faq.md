@@ -368,7 +368,7 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 ### 怎样在三角形正中间开孔？
 
-{{ui:editor.tool.align}}已经会按三边{{ui:shape.polygon}}自身的自然几何中心（即到三个角距离相等、轴或螺丝正应该放置的那一点）来居中。只需用{{ui:editor.tool.align}}让孔在左右和前后方向居中，孔就会正好落在正中间，无需额外移动。只有在按边界框对齐时（例如使用{{ui:editor.tool.centerOnWorkplane}}或在{{ui:shape.wedge}}上），才需要在旋转三角形之前把孔朝沿{{ui:prop.width}}方向的那条平边移动{{ui:prop.length}}除以 6 的距离。当{{ui:prop.length}}等于{{ui:prop.width}}乘以 0.866 时，{{ui:shape.polygon}}的三条边相等：宽 30 mm 时长为 25.98 mm，按边界框对齐时的偏移量为 4.33 mm。
+{{ui:editor.tool.align}}已经会按三边{{ui:shape.polygon}}自身的自然几何中心（即到三个角距离相等、轴或螺丝正应该放置的那一点）来居中。只需用{{ui:editor.tool.align}}让孔在左右和前后方向居中，孔就会正好落在正中间，无需额外移动。当{{ui:prop.length}}等于{{ui:prop.width}}乘以 0.866 时，{{ui:shape.polygon}}的三条边相等：宽 30 mm 时长为 25.98 mm。
 
 更多：[放置与调整形状](chapter:shapes#adding-a-shape)
 

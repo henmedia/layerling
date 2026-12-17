@@ -368,7 +368,7 @@ Více: [Prohlížení historie](chapter:select-and-arrange#prohlizeni-historie)
 
 ### Jak umístím díru do středu trojúhelníku?
 
-{{ui:editor.tool.align}} už centruje trojstranný {{ui:shape.polygon}} na jeho přirozený geometrický střed — bod stejně vzdálený od všech tří rohů, kam patří hřídel nebo šroub. Stačí díru vycentrovat pomocí {{ui:editor.tool.align}} zleva doprava a zepředu dozadu a sedí přesně uprostřed bez dalšího posunu. Posun o {{ui:prop.length}} děleno 6 směrem k rovné straně podél rozměru {{ui:prop.width}} (před otočením trojúhelníku) je potřeba jen tehdy, když zarovnáváte podle ohraničujícího kvádru, například přes {{ui:editor.tool.centerOnWorkplane}} nebo na tvaru {{ui:shape.wedge}}. Všechny tři strany tvaru {{ui:shape.polygon}} jsou stejné, když {{ui:prop.length}} je {{ui:prop.width}} krát 0,866: při šířce 30 mm je délka 25,98 mm a posun podle ohraničujícího kvádru by byl 4,33 mm.
+{{ui:editor.tool.align}} už centruje trojstranný {{ui:shape.polygon}} na jeho přirozený geometrický střed — bod stejně vzdálený od všech tří rohů, kam patří hřídel nebo šroub. Stačí díru vycentrovat pomocí {{ui:editor.tool.align}} zleva doprava a zepředu dozadu a sedí přesně uprostřed bez dalšího posunu. Všechny tři strany tvaru {{ui:shape.polygon}} jsou stejné, když {{ui:prop.length}} je {{ui:prop.width}} krát 0,866: při šířce 30 mm je délka 25,98 mm.
 
 Více: [Vkládání a úpravy tvarů](chapter:shapes#pridani-tvaru)
 

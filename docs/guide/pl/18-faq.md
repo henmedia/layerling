@@ -368,7 +368,7 @@ Więcej: [Spojrzenie wstecz: widok historii](chapter:select-and-arrange#spojrzen
 
 ### Jak umieścić otwór na środku trójkąta?
 
-{{ui:editor.tool.align}} już wyśrodkowuje trzyboczny kształt {{ui:shape.polygon}} względem jego naturalnego środka geometrycznego — punktu równo oddalonego od wszystkich trzech rogów, gdzie powinien trafić wałek lub śruba. Wyśrodkuj otwór za pomocą {{ui:editor.tool.align}} od lewej do prawej i od przodu do tyłu, a znajdzie się dokładnie na środku bez dodatkowego przesuwania. Przesunięcie o {{ui:prop.length}} podzielone przez 6 w stronę płaskiego boku wzdłuż wymiaru {{ui:prop.width}} (przed obróceniem trójkąta) jest potrzebne tylko wtedy, gdy wyrównujesz według prostopadłościanu otaczającego, na przykład za pomocą {{ui:editor.tool.centerOnWorkplane}} lub na kształcie {{ui:shape.wedge}}. Boki kształtu {{ui:shape.polygon}} są równe, gdy {{ui:prop.length}} to {{ui:prop.width}} razy 0,866: przy szerokości 30 mm długość wynosi 25,98 mm, a przesunięcie względem prostopadłościanu otaczającego wyniosłoby 4,33 mm.
+{{ui:editor.tool.align}} już wyśrodkowuje trzyboczny kształt {{ui:shape.polygon}} względem jego naturalnego środka geometrycznego — punktu równo oddalonego od wszystkich trzech rogów, gdzie powinien trafić wałek lub śruba. Wyśrodkuj otwór za pomocą {{ui:editor.tool.align}} od lewej do prawej i od przodu do tyłu, a znajdzie się dokładnie na środku bez dodatkowego przesuwania. Boki kształtu {{ui:shape.polygon}} są równe, gdy {{ui:prop.length}} to {{ui:prop.width}} razy 0,866: przy szerokości 30 mm długość wynosi 25,98 mm.
 
 Więcej: [Umieszczanie i dopasowywanie kształtów](chapter:shapes#dodawanie-ksztaltu)
 

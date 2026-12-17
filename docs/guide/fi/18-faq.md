@@ -368,7 +368,7 @@ Lisätietoja: [Palaaminen taaksepäin: historianäkymä](chapter:select-and-arra
 
 ### Miten sijoitan reiän kolmion keskelle?
 
-Työkalu {{ui:editor.tool.align}} keskittää kolmesivuisen {{ui:shape.polygon}}-muodon jo valmiiksi sen luonnolliseen geometriseen keskipisteeseen – pisteeseen, joka on yhtä kaukana kaikista kolmesta kärjestä ja johon akseli tai ruuvi kuuluu. Keskitä reikä työkalulla {{ui:editor.tool.align}} vasemmalta oikealle ja edestä taakse, niin se osuu suoraan keskelle ilman lisäsiirtoa. Siirto mitan {{ui:prop.length}} kuudesosan verran kohti mitan {{ui:prop.width}} suuntaista suoraa sivua (ennen kolmion kääntämistä) tarvitaan vain, jos kohdistat rajaavan laatikon mukaan, esimerkiksi työkalulla {{ui:editor.tool.centerOnWorkplane}} tai muodon {{ui:shape.wedge}} kanssa. Muodon {{ui:shape.polygon}} kaikki kolme sivua ovat yhtä pitkiä, kun {{ui:prop.length}} on {{ui:prop.width}} kerrottuna luvulla 0,866: kun leveys on 30 mm, pituus on 25,98 mm ja rajaavan laatikon siirto olisi 4,33 mm.
+Työkalu {{ui:editor.tool.align}} keskittää kolmesivuisen {{ui:shape.polygon}}-muodon jo valmiiksi sen luonnolliseen geometriseen keskipisteeseen – pisteeseen, joka on yhtä kaukana kaikista kolmesta kärjestä ja johon akseli tai ruuvi kuuluu. Keskitä reikä työkalulla {{ui:editor.tool.align}} vasemmalta oikealle ja edestä taakse, niin se osuu suoraan keskelle ilman lisäsiirtoa. Muodon {{ui:shape.polygon}} kaikki kolme sivua ovat yhtä pitkiä, kun {{ui:prop.length}} on {{ui:prop.width}} kerrottuna luvulla 0,866: kun leveys on 30 mm, pituus on 25,98 mm.
 
 Lisätietoja: [Muotojen asettaminen ja säätäminen](chapter:shapes#adding-a-shape)
 

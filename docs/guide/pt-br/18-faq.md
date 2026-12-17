@@ -368,7 +368,7 @@ Saiba mais: [Olhando para trás: a visualização do histórico](chapter:select-
 
 ### Como coloco um furo no meio de um triângulo?
 
-{{ui:editor.tool.align}} já centraliza um {{ui:shape.polygon}} de três lados no seu centro geométrico natural — o ponto à mesma distância dos três cantos, onde vai um eixo ou um parafuso. Centralize o furo com {{ui:editor.tool.align}} da esquerda para a direita e da frente para trás, e ele fica bem no meio sem precisar de nenhum deslocamento extra. Mover {{ui:prop.length}} dividido por 6 em direção ao lado reto que acompanha {{ui:prop.width}} (antes de girar o triângulo) só é necessário quando você alinha pela caixa envolvente, por exemplo com {{ui:editor.tool.centerOnWorkplane}} ou numa {{ui:shape.wedge}}. Os três lados de um {{ui:shape.polygon}} são iguais quando {{ui:prop.length}} é {{ui:prop.width}} vezes 0,866: com 30 mm de largura, o comprimento é 25,98 mm e um deslocamento pela caixa envolvente seria de 4,33 mm.
+{{ui:editor.tool.align}} já centraliza um {{ui:shape.polygon}} de três lados no seu centro geométrico natural — o ponto à mesma distância dos três cantos, onde vai um eixo ou um parafuso. Centralize o furo com {{ui:editor.tool.align}} da esquerda para a direita e da frente para trás, e ele fica bem no meio sem precisar de nenhum deslocamento extra. Os três lados de um {{ui:shape.polygon}} são iguais quando {{ui:prop.length}} é {{ui:prop.width}} vezes 0,866: com 30 mm de largura, o comprimento é 25,98 mm.
 
 Saiba mais: [Formas](chapter:shapes#adding-a-shape)
 

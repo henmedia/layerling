@@ -368,7 +368,7 @@ Per saperne di più: [Rivedere la cronologia](chapter:select-and-arrange#riveder
 
 ### Come metto un foro al centro di un triangolo?
 
-{{ui:editor.tool.align}} centra già un {{ui:shape.polygon}} a tre lati sul suo centro geometrico naturale, cioè il punto alla stessa distanza dai tre vertici dove va un albero o una vite. Centra il foro con {{ui:editor.tool.align}} da sinistra a destra e da davanti a dietro, e si troverà esattamente al centro senza bisogno di alcuno spostamento aggiuntivo. Spostarlo di {{ui:prop.length}} diviso 6 verso il lato piatto che corre lungo {{ui:prop.width}} (prima di ruotare il triangolo) serve solo se allinei in base al riquadro d’ingombro, per esempio con {{ui:editor.tool.centerOnWorkplane}} o su un {{ui:shape.wedge}}. I tre lati di un {{ui:shape.polygon}} sono uguali quando {{ui:prop.length}} è {{ui:prop.width}} per 0,866: con una larghezza di 30 mm la lunghezza è 25,98 mm e uno spostamento dal riquadro d’ingombro sarebbe di 4,33 mm.
+{{ui:editor.tool.align}} centra già un {{ui:shape.polygon}} a tre lati sul suo centro geometrico naturale, cioè il punto alla stessa distanza dai tre vertici dove va un albero o una vite. Centra il foro con {{ui:editor.tool.align}} da sinistra a destra e da davanti a dietro, e si troverà esattamente al centro senza bisogno di alcuno spostamento aggiuntivo. I tre lati di un {{ui:shape.polygon}} sono uguali quando {{ui:prop.length}} è {{ui:prop.width}} per 0,866: con una larghezza di 30 mm la lunghezza è 25,98 mm.
 
 Per saperne di più: [Inserire e modificare le forme](chapter:shapes#aggiungere-una-forma)
 

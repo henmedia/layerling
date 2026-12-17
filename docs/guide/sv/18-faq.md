@@ -368,7 +368,7 @@ Mer: [Se bakåt: historikvyn](chapter:select-and-arrange#se-bakat-historikvyn)
 
 ### Hur sätter jag ett hål i mitten av en triangel?
 
-{{ui:editor.tool.align}} centrerar redan en tresidig {{ui:shape.polygon}} på sin naturliga geometriska mittpunkt — den punkt som ligger lika långt från alla tre hörnen, där en axel eller skruv ska sitta. Centrera hålet med {{ui:editor.tool.align}} från vänster till höger och framifrån och bakåt, så sitter det precis i mitten utan någon extra förskjutning. Du behöver bara flytta det {{ui:prop.length}} delat med 6 mot den plana sidan längs {{ui:prop.width}} (innan du vrider triangeln) om du riktar in efter den omslutande lådan, till exempel med {{ui:editor.tool.centerOnWorkplane}} eller på en {{ui:shape.wedge}}. De tre sidorna på en {{ui:shape.polygon}} är lika långa när {{ui:prop.length}} är {{ui:prop.width}} gånger 0,866: med 30 mm bredd blir längden 25,98 mm, och en förskjutning efter den omslutande lådan skulle vara 4,33 mm.
+{{ui:editor.tool.align}} centrerar redan en tresidig {{ui:shape.polygon}} på sin naturliga geometriska mittpunkt — den punkt som ligger lika långt från alla tre hörnen, där en axel eller skruv ska sitta. Centrera hålet med {{ui:editor.tool.align}} från vänster till höger och framifrån och bakåt, så sitter det precis i mitten utan någon extra förskjutning. De tre sidorna på en {{ui:shape.polygon}} är lika långa när {{ui:prop.length}} är {{ui:prop.width}} gånger 0,866: med 30 mm bredd blir längden 25,98 mm.
 
 Mer: [Placera och anpassa former](chapter:shapes#laegga-till-en-form)
 

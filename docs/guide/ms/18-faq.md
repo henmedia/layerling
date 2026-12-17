@@ -368,7 +368,7 @@ Lagi: [Melihat semula: paparan sejarah](chapter:select-and-arrange#looking-back-
 
 ### Bagaimanakah cara meletakkan lubang di tengah-tengah segi tiga?
 
-{{ui:editor.tool.align}} sudah memusatkan {{ui:shape.polygon}} tiga sisi pada pusat geometri semula jadinya, iaitu titik yang sama jaraknya dari ketiga-tiga bucu tempat aci atau skru sepatutnya berada. Pusatkan lubang dengan {{ui:editor.tool.align}} dari kiri ke kanan dan hadapan ke belakang, dan ia akan duduk tepat di tengah tanpa perlu anjakan tambahan. Anda hanya perlu menggerakkannya sebanyak {{ui:prop.length}} dibahagi dengan 6 ke arah sisi rata yang selari dengan {{ui:prop.width}} (sebelum memutar segi tiga itu) jika anda menjajarkan mengikut kotak sempadan, contohnya dengan {{ui:editor.tool.centerOnWorkplane}} atau pada {{ui:shape.wedge}}. Ketiga-tiga sisi {{ui:shape.polygon}} adalah sama panjang apabila {{ui:prop.length}} bersamaan {{ui:prop.width}} darab 0.866: dengan lebar 30 mm, panjangnya ialah 25.98 mm, dan anjakan kotak sempadan ialah 4.33 mm.
+{{ui:editor.tool.align}} sudah memusatkan {{ui:shape.polygon}} tiga sisi pada pusat geometri semula jadinya, iaitu titik yang sama jaraknya dari ketiga-tiga bucu tempat aci atau skru sepatutnya berada. Pusatkan lubang dengan {{ui:editor.tool.align}} dari kiri ke kanan dan hadapan ke belakang, dan ia akan duduk tepat di tengah tanpa perlu anjakan tambahan. Ketiga-tiga sisi {{ui:shape.polygon}} adalah sama panjang apabila {{ui:prop.length}} bersamaan {{ui:prop.width}} darab 0.866: dengan lebar 30 mm, panjangnya ialah 25.98 mm.
 
 Lagi: [Meletakkan dan melaraskan bentuk](chapter:shapes#adding-a-shape)
 
