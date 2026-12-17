@@ -87,6 +87,29 @@ describe("click bumps only on the dividers", () => {
     expect(some.some(({ x, z }) => x < 0 && Math.abs(z) < 2)).toBe(false);
   });
 
+  it("keeps them on the dividers under a lid for each compartment", { timeout: 120_000 }, async () => {
+    // One lid per compartment: each lid's bumps go against the dividers it is cut along, none into an outer wall.
+    const three = await box(3);
+    const all = dimples(three, { split: "each" });
+    const some = dimples(three, { split: "each", clickBumpsOn: "dividers" });
+    if (typeof all === "string" || typeof some === "string") throw new Error(`${all} ${some}`);
+    expect(some.length).toBeGreaterThan(0);
+    expect(some.every(inDivider)).toBe(true);
+    expect(all.some((dimple) => !inDivider(dimple))).toBe(true);
+    // Both dividers keep bumps from the lids on both sides of them.
+    expect(some.some(({ x }) => x < 0)).toBe(true);
+    expect(some.some(({ x }) => x > 0)).toBe(true);
+  });
+
+  it("keeps them on the dividers under lids over several compartments each", { timeout: 120_000 }, async () => {
+    // Two lids, the first over two compartments: its divider inside and the one it is cut along both take bumps.
+    const some = dimples(await box(3), { split: "custom", splitCounts: [2, 1], clickBumpsOn: "dividers" });
+    if (typeof some === "string") throw new Error(some);
+    expect(some.every(inDivider)).toBe(true);
+    expect(some.some(({ x }) => x < 0)).toBe(true);
+    expect(some.some(({ x }) => x > 0)).toBe(true);
+  });
+
   it("reads only the two known choices", () => {
     expect(normalizeLidOptions({ clickBumpsOn: "dividers" }).clickBumpsOn).toBe("dividers");
     expect(normalizeLidOptions({ clickBumpsOn: "corners" as LidOptions["clickBumpsOn"] }).clickBumpsOn).toBe("all");

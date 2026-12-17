@@ -6,7 +6,7 @@ import { LidPanel } from "@/components/workplane/LidPanel";
 import { LID_DEFAULTS, type LidOptions } from "@/lib/lidTool";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
-/* "Click bumps on" (Discussion #2378): offered for a lip's bumps under one lid over a box with compartments. */
+/* "Click bumps on" (Discussion #2378): offered for a lip's bumps over a box with compartments, under one lid or several. */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -53,8 +53,15 @@ describe("the lid panel's walls for the click bumps", () => {
     expect(changes.at(-1)).toEqual({ clickBumpsOn: "dividers" });
   });
 
-  it("stays away without dividers, bumps, a lip or one lid over them all", () => {
-    for (const [settings, rooms] of [[{}, 1], [{ clickBumps: false }, 3], [{ type: "cap" }, 3], [{ split: "each" }, 3]] as const) {
+  it("stays offered, and picked, under a lid for each compartment", () => {
+    // Picking one lid per compartment after the dividers once took the choice away and put the bumps back on every wall.
+    const { group } = mount({ clickBumpsOn: "dividers", split: "each" }, 3);
+    expect(group).not.toBeNull();
+    expect(group!.querySelector('[data-testid="lid-click-bumps-dividers"]')!.getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("stays away without dividers, bumps or a lip", () => {
+    for (const [settings, rooms] of [[{}, 1], [{ clickBumps: false }, 3], [{ type: "cap" }, 3]] as const) {
       expect(mount(settings, rooms).group).toBeNull();
       unmount();
     }

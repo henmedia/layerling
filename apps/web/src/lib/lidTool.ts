@@ -1660,9 +1660,12 @@ export function lidNeckFitPatch(shape: WorkplaneShape, standard: Exclude<LidThre
   return { width: diameter, depth: diameter, size: diameter };
 }
 
-/** Whether the walls of the click bumps can be picked: a lip's bumps under one lid; a cap's go round its outside. */
-export function lidClickBumpsOnFits(options: Pick<LidOptions, "type" | "split">) {
-  return (options.type === "plug" || options.type === "both") && options.split === "none";
+/**
+ * Whether the walls of the click bumps can be picked: a lip's bumps, under one lid or under each of a split lid's (each
+ * piece's bumps then go only against the dividers, the ones it is cut along included); a cap's go round its outside.
+ */
+export function lidClickBumpsOnFits(options: Pick<LidOptions, "type">) {
+  return options.type === "plug" || options.type === "both";
 }
 
 /**
@@ -4323,7 +4326,7 @@ function splitLidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
       // the whole box's outline, and clear of what is open beyond the piece's cuts, the other lids' compartments.
       const footprint = keep(created, keep(created, runtime.CrossSection.square([max[0] - min[0], max[1] - min[1]])).translate([min[0], min[1]]));
       const beyond = keep(created, opening.subtract(footprint));
-      const result = lidForStandingSolid(runtime, piece, { ...options, clickBumpsOn: "all", split: "none", splitCounts: [], labels, labelSide: labelled ? options.labelSide : "none" }, undefined, { outline, beyond });
+      const result = lidForStandingSolid(runtime, piece, { ...options, split: "none", splitCounts: [], labels, labelSide: labelled ? options.labelSide : "none" }, undefined, { outline, beyond });
       if ("error" in result) return result;
       results.push(result);
     }
@@ -6193,12 +6196,13 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const besideNotch = notch ? middle - dimpleReach < notch.high + NOTCH_SKIN && middle + dimpleReach > notch.low - NOTCH_SKIN : false;
       const centres: Point[] = [];
       // With `dividers` a bump stays only where another compartment lies across its wall: looking out from its place,
-      // that compartment comes before the body's outline ends.
-      const dividersOnly = options.clickBumpsOn === "dividers" && pieces.length > 1;
+      // that compartment comes before the body's outline ends. A split lid's piece counts the other lids' compartments
+      // too, so the divider it is cut along keeps its bumps and its outer walls stay free (Discussion #2378).
+      const dividersOnly = options.clickBumpsOn === "dividers" && rooms.length > 1;
       const body = dividersOnly ? (outline.toPolygons() as Point[][]) : [];
       const far = dividersOnly ? Math.hypot(outline.bounds().max[0] - outline.bounds().min[0], outline.bounds().max[1] - outline.bounds().min[1]) : 0;
       for (const [number, face] of faces.entries()) {
-        const beyond = dividersOnly ? (keep(created, opening.subtract(pieces[number])).toPolygons() as Point[][]) : [];
+        const beyond = dividersOnly ? (keep(created, everything.subtract(pieces[number])).toPolygons() as Point[][]) : [];
         const own = dividersOnly ? (pieces[number].toPolygons() as Point[][]) : [];
         // Looking out from `start` through the wall: another compartment comes before the body's outline ends and before
         // the compartment's own space again (a tongue of wall standing into it is no divider).
