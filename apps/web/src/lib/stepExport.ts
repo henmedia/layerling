@@ -391,12 +391,13 @@ function buildProfileBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
 }
 
 /** Lets the kernel's handles go; a handle already released is no reason to lose the export. */
-function releaseKernelHandles(kernel: OcctKernel, handles: Array<ShapeHandle | null>) {
+export function releaseKernelHandles(kernel: OcctKernel, handles: Array<ShapeHandle | null>) {
   for (const handle of new Set(handles)) {
     if (handle === null) continue;
     try {
       kernel.release(handle);
-    } catch {
+    } catch (error) {
+      throwIfKernelBroken(error);
       // Already gone.
     }
   }
