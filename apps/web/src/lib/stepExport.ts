@@ -18,7 +18,7 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { applyCadTransform, isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
 import { hingeWorldParts } from "@/lib/hingeParts";
-import { expandBundles, exportBundleScopeOf, groupOpensAsDrawn, restoreGroupedChildren, splitBoreTube, stretchesCurvedText } from "@/lib/editorBooleans";
+import { expandBundles, exportBundleScopeOf, groupOpensAsDrawn, restoreGroupedChildren, splitBoreTube } from "@/lib/editorBooleans";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
 import { groupedContentScale } from "@/lib/groupScale";
@@ -930,6 +930,12 @@ async function buildOpenableGroupScope(
   return buildScope(brep, restoreGroupedChildren(shape).filter((child) => !child.hidden), skipped, budget, true, sharedName);
 }
 
+/** A hole as the body it takes away. A group of nothing but holes is their body, also one inside it; one with solids keeps the holes that cut them. */
+function holesAsSolids(shape: WorkplaneShape): WorkplaneShape {
+  const onlyHoles = shape.groupedShapes?.every((child) => child.hidden || child.hole);
+  return { ...shape, hole: false, ...(onlyHoles ? { groupedShapes: shape.groupedShapes!.map(holesAsSolids) } : {}) };
+}
+
 /**
  * The cutters among these shapes. A group set as a hole cuts what the group is, as the editor builds it: a group of
  * holes alone is opened into the holes it holds; a group with solids in it cuts its solids with its own holes taken out
@@ -945,11 +951,10 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
       if (children.some((child) => !child.hole)) {
         const inner = await buildOpenableGroupScope(brep, shape, skipped, budget);
         holes.push(...inner.map((part) => ({ box: part.box, solid: part.solid })));
-      } else if (stretchesCurvedText(shape) && !shape.groupedShapes!.some((child) => child.groupedShapes?.length)) {
-        // The editor cuts with such a group as it is drawn, its letters stretched along: its parts are built as bodies
-        // at their own size, and what comes out is stretched (opened, the hole was up to 28 % off).
-        const solid = { ...shape, hole: false, groupedShapes: shape.groupedShapes!.map((child) => ({ ...child, hole: false })) };
-        const inner = await buildOpenableGroupScope(brep, solid, skipped, budget);
+      } else if (!groupOpensAsDrawn(shape)) {
+        // The editor cuts with such a group as it is drawn, its turned parts and letters stretched along: its parts are
+        // built as bodies at their own size, and what comes out is stretched (opened, the hole was up to 40 % off).
+        const inner = await buildOpenableGroupScope(brep, holesAsSolids(shape), skipped, budget);
         holes.push(...inner.map((part) => ({ box: part.box, solid: part.solid })));
       } else {
         await collectHoles(brep, children, skipped, holes, budget);

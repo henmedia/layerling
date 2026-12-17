@@ -4882,7 +4882,8 @@ function splitBoreTubeParts(shape: WorkplaneShape): WorkplaneShape[] {
 function expandGroupsForBoolean(selection: WorkplaneShape[]): WorkplaneShape[] {
   return selection.filter(shownInCut).flatMap((shape) => {
     // A tapered, twisted or leaning group shapes its parts as one body: opened, the parts lost that shape in the cut.
-    if (shape.importedMesh || shapeHasShapeDeform(shape) || (shape.groupOperation !== "bundle" && stretchesCurvedText(shape))) {
+    // So does one stretched unevenly over a turned part (groupOpensAsDrawn): opened, its hole was up to 40 % off what was drawn.
+    if (shape.importedMesh || shapeHasShapeDeform(shape) || (shape.groupOperation !== "bundle" && !groupOpensAsDrawn(shape))) {
       return [shape];
     }
     return shape.groupedShapes?.length ? openedParts(shape) : [shape];
@@ -4908,7 +4909,7 @@ function expandGroupsForBoxBoolean(selection: WorkplaneShape[]): WorkplaneShape[
       !shape.groupedShapes?.length
       || shape.importedMesh
       || shapeHasShapeDeform(shape)
-      || (shape.groupOperation !== "bundle" && stretchesCurvedText(shape))
+      || (shape.groupOperation !== "bundle" && !groupOpensAsDrawn(shape))
       || shape.groupOperation === "intersection"
       || shape.groupOperation === "hull"
       || shape.groupOperation === "loft"
