@@ -81,7 +81,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
  * unveraendert zurueck. Passen sie nicht, ist das ein Widerspruch, den
  * niemand still aufloesen sollte.
  */
-export function mcpThreadSizeParams(params: Record<string, unknown>, currentProfile: ThreadProfile, currentTaper = false): Record<string, unknown> {
+export function mcpThreadSizeParams(params: Record<string, unknown>, currentProfile: ThreadProfile, currentTaper = false, currentSize: ReturnType<typeof threadStandardSize> = null): Record<string, unknown> {
   const requested = params.threadSize;
   if (requested === undefined) return params;
   if (typeof requested !== "string") throw new Error("threadSize must be the name of a standard size, for example \"M6\" or \"G1/2\"");
@@ -95,7 +95,7 @@ export function mcpThreadSizeParams(params: Record<string, unknown>, currentProf
       throw new Error(`threadSize "${size.id}" is ${size.diameter} mm with a pitch of ${size.pitch} mm, but threadDiameter or threadPitch in the same call say otherwise. Send threadSize alone, or threadDiameter and threadPitch without it.`);
     }
   }
-  const chosen = threadSizeSettings(size, normalizeThreadProfile(currentProfile), null);
+  const chosen = threadSizeSettings(size, normalizeThreadProfile(currentProfile), currentSize);
   return {
     ...params,
     threadDiameter: size.diameter,

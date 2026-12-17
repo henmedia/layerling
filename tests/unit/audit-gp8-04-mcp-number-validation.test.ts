@@ -16,7 +16,7 @@ describe("Audit gp8-04: MCP core numeric parameters reject strings, NaN, Infinit
     expect(() => check!({ width: "50" }, ["width"])).toThrow(/width must be a finite number/);
     expect(() => check!({ x: Number.NaN }, ["x"])).toThrow(/x must be a finite number/);
     expect(() => check!({ elevation: Number.POSITIVE_INFINITY }, ["elevation"])).toThrow(/elevation must be a finite number/);
-    expect(() => check!({ rotation: null }, ["rotation"])).toThrow(/rotation must be a finite number/);
+    expect(() => check!({ rotation: null }, ["rotation"])).not.toThrow();
   });
 
   it("calls mcpCheckFiniteNumbers in create_shape and update_object, and mcpCheckRange for x/z in sbc/fan/foldingHandle", () => {

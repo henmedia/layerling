@@ -347,12 +347,13 @@ export function mcpResolveObjectIds<T extends { id: string }>(value: unknown, po
 
 /**
  * Refuses non-finite or non-numeric values (such as numbers passed as text, NaN, Infinity) for numeric MCP fields
- * instead of silently falling back to defaults or leaving an object unchanged.
+ * instead of silently falling back to defaults or leaving an object unchanged. Null counts as left out, as some
+ * assistants send it for every field they do not use.
  */
 export function mcpCheckFiniteNumbers(params: Record<string, unknown>, keys: readonly string[]) {
   for (const key of keys) {
     const value = params[key];
-    if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value))) {
+    if (value !== undefined && value !== null && (typeof value !== "number" || !Number.isFinite(value))) {
       throw new Error(`${key} must be a finite number`);
     }
   }

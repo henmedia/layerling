@@ -23,7 +23,8 @@ describe("Audit gp8-04: MCP server validates editorNumber and editorId instead o
     expect(() => parse!({ editorNumber: 12.5 })).toThrow(/editorNumber must be a positive whole number/);
     expect(() => parse!({ editorNumber: Number.NaN })).toThrow(/editorNumber must be a positive whole number/);
     expect(() => parse!({ editorId: 49536 })).toThrow(/editorId must be a string/);
-    expect(() => parse!({ editorId: null })).toThrow(/editorId must be a string/);
+    // Some assistants send null for every field they do not use.
+    expect(parse!({ editorNumber: null, editorId: null })).toEqual({ targetNumber: undefined, targetId: undefined });
   });
 
   it("uses parseEditorTarget in bridgeCommand", () => {

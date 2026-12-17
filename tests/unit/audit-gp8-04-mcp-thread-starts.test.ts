@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
-import { threadSettings } from "@/lib/threadGeometry";
+import { THREAD_SIZES, threadSettings, threadSizeById, threadSizeSettings } from "@/lib/threadGeometry";
 
 const editorSource = readFileSync(path.resolve(__dirname, "../../apps/web/src/components/LayerlingEditor.tsx"), "utf8");
 
@@ -28,5 +28,14 @@ describe("Audit gp8-04: MCP update_object threadSize resets multi-start threadSt
       ...("threadStarts" in shapeParams && shapeParams.threadStarts === undefined ? { threadStarts: undefined } : {}),
     });
     expect(reset.starts).toBe(1);
+  });
+});
+
+describe("Audit gp8-04: a bottle neck set to a screw size over MCP gets the screw's profile back, as in the size menu", () => {
+  it("leaves the neck's own profile behind, and keeps a custom profile of any other thread", () => {
+    const neck = THREAD_SIZES.find((size) => size.depth !== undefined)!;
+    expect(mcpThreadSizeParams({ threadSize: "M6" }, "custom", false, neck).threadProfile).toBe(threadSizeSettings(threadSizeById("M6")!, "custom", neck).profile);
+    expect(mcpThreadSizeParams({ threadSize: "M6" }, "custom", false, neck).threadProfile).not.toBe("custom");
+    expect(mcpThreadSizeParams({ threadSize: "M6" }, "custom", false, null).threadProfile).toBe("custom");
   });
 });
