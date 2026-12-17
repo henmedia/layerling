@@ -64,6 +64,9 @@ export const PRINT_CHECK_WALL_TRIANGLE_LIMIT = 2_000_000;
 const MAX_SPLIT = 64;
 /** The ray starts this far inside the surface (mm), and a face it meets within this much more is the same place. */
 const RAY_OFFSET = 1e-3;
+/** Float32 vertex rounding margin (mm) so a wall at exact minimumWall or a body at exact PRINT_CHECK_TOUCH_MM is not falsely flagged. */
+const THIN_WALL_TOLERANCE = 1e-4;
+const TOUCH_TOLERANCE = 1e-5;
 const WALL_PARALLEL_COS = Math.cos((PRINT_CHECK_WALL_PARALLEL_DEGREES * Math.PI) / 180);
 
 export type PrintCheckOptions = {
@@ -228,7 +231,7 @@ export function measureThinWalls(
       // The far face leaves the material (it faces along the ray) and runs nearly parallel to this one.
       if (hit.face.normal.dot(ray.direction) < WALL_PARALLEL_COS) return;
       const across = hit.distance + RAY_OFFSET;
-      if (across >= minimumWall) return;
+      if (across >= minimumWall - THIN_WALL_TOLERANCE) return;
       thickness[baseOffset + pieceIndex] = across;
       thinCount[tri] += 1;
     };
@@ -649,7 +652,7 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
         name = clearancePartName(name, number, partLabel);
       }
       const box = boxOf(piece);
-      const onPlate = box.min[1] <= PRINT_CHECK_TOUCH_MM;
+      const onPlate = box.min[1] <= PRINT_CHECK_TOUCH_MM + TOUCH_TOLERANCE;
       const heightMm = Math.max(0, box.max[1] - Math.max(0, box.min[1]));
       // A piece lower than the first layer's middle is cut through its own middle: cut above it, it showed no footprint at all.
       const footprintAt = box.max[1] > Math.max(0, box.min[1]) ? Math.min(PRINT_CHECK_FOOTPRINT_HEIGHT_MM, (Math.max(0, box.min[1]) + box.max[1]) / 2) : PRINT_CHECK_FOOTPRINT_HEIGHT_MM;
