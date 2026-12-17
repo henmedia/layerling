@@ -5497,6 +5497,8 @@ export const MESSAGES_EN = {
   "inspector.surfaceTileGap": "Gap",
   "inspector.surfaceTileFromBottom": "From the bottom edge",
   "inspector.surfaceTileHint": "Size and gap stay exactly as set, the pattern centred on each face; round a round body the gap is rounded a little so that a whole number goes round. From the bottom edge, the first row starts right at the bottom and reaches down to the first layer – for a brim.",
+  "inspector.surfaceTileChecker": "Checkerboard (%)",
+  "inspector.surfaceTileCheckerHint": "Every other square, as on a chessboard, this much less deep or high. At 100 % only every other square stands out – with “Pattern as its own part” the board comes in two colours. Round a body an even number goes round.",
   "inspector.surfaceTileProfileHint": "Flat gives steep walls; pointed makes pyramids, round and half round make cushions.",
   "surfaceTexture.timber": "Half-timbering",
   "inspector.surfaceSpacingTimber": "Panel width",

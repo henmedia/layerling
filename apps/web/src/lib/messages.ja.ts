@@ -5488,6 +5488,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "inspector.surfaceTileGap": "すき間",
   "inspector.surfaceTileFromBottom": "下のエッジから",
   "inspector.surfaceTileHint": "大きさとすき間は設定どおりで、模様はそれぞれの面のまん中にそろいます。丸いボディでは、ちょうどの数でひとまわりするように、すき間を少し調整します。「下のエッジから」にすると、1行目がいちばん下から始まり、最初のレイヤーまで届きます（ブリム用）。",
+  "inspector.surfaceTileChecker": "チェッカー (%)",
+  "inspector.surfaceTileCheckerHint": "チェス盤のように1マスおきに、この分だけ浅く（低く）なります。100 % では1マスおきにだけ模様が出ます。「別パーツにする」と組み合わせると2色の盤になります。丸いボディでは偶数個でひとまわりします。",
   "inspector.surfaceTileProfileHint": "平らなら壁が急になり、とがったならピラミッド、丸と半円ならクッションのようになります。",
   "surfaceTexture.timber": "木組みの壁",
   "inspector.surfaceSpacingTimber": "区画の幅",

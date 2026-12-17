@@ -13128,6 +13128,12 @@ export function SurfaceTextureCard({
                     <>
                       {range("surfaceTileGap", t("inspector.surfaceTileGap"), settings.tileGap, [SURFACE_TEXTURE_LIMITS.tileGap[0], 20], 0.1, (tileGap) => set({ tileGap }))}
                       <ToggleProperty label={t("inspector.surfaceTileFromBottom")} value={settings.tileFromBottom} disabled={disabled || busy} onChange={(tileFromBottom) => set({ tileFromBottom })} />
+                      {settings.pattern === "squares" ? (
+                        <>
+                          {percent("surfaceTileChecker", t("inspector.surfaceTileChecker"), settings.tileChecker, (tileChecker) => set({ tileChecker }))}
+                          <p className="cylinder-wrap-hint">{t("inspector.surfaceTileCheckerHint")}</p>
+                        </>
+                      ) : null}
                       <p className="cylinder-wrap-hint">{t("inspector.surfaceTileHint")}</p>
                     </>
                   ) : null}

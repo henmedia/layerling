@@ -5654,6 +5654,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.surfaceTileGap": "Spațiu",
   "inspector.surfaceTileFromBottom": "De la muchia de jos",
   "inspector.surfaceTileHint": "Dimensiunea și spațiul rămân exact cum sunt setate, iar modelul este centrat pe fiecare față; în jurul unui corp rotund spațiul este rotunjit puțin, ca să încapă un număr întreg. De la muchia de jos, primul rând începe chiar la bază și coboară până la primul strat – pentru un brim.",
+  "inspector.surfaceTileChecker": "Tablă de șah (%)",
+  "inspector.surfaceTileCheckerHint": "Fiecare al doilea pătrat, ca pe o tablă de șah, cu atât mai puțin adânc sau înalt. La 100 % iese în relief doar fiecare al doilea pătrat – cu „Ca piesă separată” tabla iese în două culori. În jurul unui corp încape un număr par.",
   "inspector.surfaceTileProfileHint": "Plat dă pereți abrupți; ascuțit face piramide, rotund și semirotund fac perniță.",
   "surfaceTexture.timber": "Fachwerk",
   "inspector.surfaceSpacingTimber": "Lățimea panoului",

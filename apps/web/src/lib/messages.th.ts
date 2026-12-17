@@ -5480,6 +5480,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "inspector.surfaceTileGap": "ช่องว่าง",
   "inspector.surfaceTileFromBottom": "จากขอบล่าง",
   "inspector.surfaceTileHint": "ขนาดและช่องว่างคงตามที่ตั้งไว้ทุกประการ ลวดลายอยู่กึ่งกลางของแต่ละผิวหน้า บนชิ้นงานกลม ช่องว่างจะถูกปัดเล็กน้อยเพื่อให้ได้จำนวนเต็มรอบชิ้นงาน จากขอบล่าง แถวแรกเริ่มที่ด้านล่างพอดีและลงไปถึงชั้นแรก – สำหรับบริม",
+  "inspector.surfaceTileChecker": "กระดานหมากรุก (%)",
+  "inspector.surfaceTileCheckerHint": "ช่องเว้นช่อง เหมือนกระดานหมากรุก ตื้นหรือต่ำลงเท่านี้ ที่ 100 % จะนูนเฉพาะช่องเว้นช่อง – ใช้ร่วมกับ “เป็นชิ้นส่วนแยก” จะได้กระดานสองสี รอบชิ้นงานกลมจะมีจำนวนคู่",
   "inspector.surfaceTileProfileHint": "แบบเรียบให้ผนังชัน แบบแหลมทำให้เป็นพีระมิด แบบกลมและครึ่งกลมทำให้เป็นหมอน",
   "surfaceTexture.timber": "บ้านโครงไม้",
   "inspector.surfaceSpacingTimber": "ความกว้างช่อง",

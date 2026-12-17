@@ -5707,6 +5707,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "inspector.surfaceTileGap": "Mezera",
   "inspector.surfaceTileFromBottom": "Od spodní hrany",
   "inspector.surfaceTileHint": "Velikost a mezera zůstanou přesně podle nastavení, vzor uprostřed každé plochy; kolem kulatého tělesa se mezera trochu zaokrouhlí, aby se dokola vešel celý počet. Od spodní hrany začíná první řada úplně dole a sahá až do první vrstvy – pro límec (brim).",
+  "inspector.surfaceTileChecker": "Šachovnice (%)",
+  "inspector.surfaceTileCheckerHint": "Každý druhý čtverec, jako na šachovnici, o tolik méně hluboký nebo vysoký. Při 100 % vystupuje jen každý druhý čtverec – s volbou „Jako samostatný díl“ je deska dvoubarevná. Kolem tělesa se vejde sudý počet.",
   "inspector.surfaceTileProfileHint": "Plochý dává strmé stěny; špičatý vytvoří pyramidy, oblý a půlkulatý polštářky.",
   "surfaceTexture.timber": "Hrázdění",
   "inspector.surfaceSpacingTimber": "Šířka pole",

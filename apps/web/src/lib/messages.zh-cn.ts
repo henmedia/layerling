@@ -5433,6 +5433,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "inspector.surfaceTileGap": "间距",
   "inspector.surfaceTileFromBottom": "从底边开始",
   "inspector.surfaceTileHint": "尺寸和间距严格按设定，图案在每个面上居中；绕圆形实体时间距会略微取整，好让整数个正好绕一圈。从底边开始：第一排紧贴底部，一直延伸到第一层 – 适合加裙边（Brim）。",
+  "inspector.surfaceTileChecker": "棋盘格（%）",
+  "inspector.surfaceTileCheckerHint": "像棋盘一样，每隔一格就浅（或低）这么多。100 % 时只有隔一格凸出——配合“作为独立部件”，棋盘就是双色的。绕实体一圈为偶数个。",
   "inspector.surfaceTileProfileHint": "平顶得到陡直的侧壁；尖头做成金字塔，圆形和半圆做成软垫。",
   "surfaceTexture.timber": "半木结构",
   "inspector.surfaceSpacingTimber": "格宽",

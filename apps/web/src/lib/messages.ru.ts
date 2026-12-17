@@ -5919,6 +5919,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.surfaceTileGap": "Зазор",
   "inspector.surfaceTileFromBottom": "От нижнего края",
   "inspector.surfaceTileHint": "Размер и зазор остаются точно такими, как заданы, узор — по центру каждой грани; вокруг круглого тела зазор немного округляется, чтобы по кругу помещалось целое число. От нижнего края первый ряд начинается у самого низа и доходит до первого слоя — для каймы (brim).",
+  "inspector.surfaceTileChecker": "Шахматная доска (%)",
+  "inspector.surfaceTileCheckerHint": "Каждая вторая клетка, как на шахматной доске, настолько мельче или ниже. При 100 % выступает только каждая вторая клетка – с «Отдельной деталью» доска получается двухцветной. Вокруг тела помещается чётное число.",
   "inspector.surfaceTileProfileHint": "Плоский даёт крутые стенки; острый делает пирамидки, круглый и полукруглый — подушечки.",
   "surfaceTexture.timber": "Фахверк",
   "inspector.surfaceSpacingTimber": "Ширина поля",

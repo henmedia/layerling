@@ -5984,6 +5984,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.surfaceTileGap": "المسافة الفاصلة",
   "inspector.surfaceTileFromBottom": "من الحافة السفلية",
   "inspector.surfaceTileHint": "يبقى الحجم والمسافة كما ضبطتهما تمامًا، والنقش في منتصف كل وجه؛ وحول جسم مستدير تُقرَّب المسافة قليلًا حتى يدور حوله عدد صحيح منها. ومع «من الحافة السفلية» يبدأ الصف الأول من الأسفل مباشرة ويصل إلى الطبقة الأولى – من أجل حافة (Brim).",
+  "inspector.surfaceTileChecker": "رقعة شطرنج (%)",
+  "inspector.surfaceTileCheckerHint": "كل مربع ثانٍ، كما في رقعة الشطرنج، أقل عمقًا أو ارتفاعًا بهذا القدر. عند 100 % يبرز مربع واحد من كل اثنين فقط – ومع «كجزء مستقل» تصبح الرقعة بلونين. حول جسم مستدير يدور عدد زوجي.",
   "inspector.surfaceTileProfileHint": "المسطح يعطي جدرانًا شديدة الانحدار؛ والمدبب يصنع أهرامًا، والمستدير ونصف الدائري وسائد صغيرة.",
   "surfaceTexture.timber": "هيكل خشبي ظاهر",
   "inspector.surfaceSpacingTimber": "عرض الحشوة",

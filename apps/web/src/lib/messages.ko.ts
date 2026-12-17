@@ -5480,6 +5480,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "inspector.surfaceTileGap": "간격",
   "inspector.surfaceTileFromBottom": "아래쪽 모서리부터",
   "inspector.surfaceTileHint": "크기와 간격은 설정한 값 그대로 유지되며 패턴은 각 면의 중앙에 배치됩니다. 둥근 바디 둘레에서는 정수가 딱 떨어지도록 간격이 약간 보정됩니다. 아래쪽 모서리부터를 선택하면 첫 번째 줄이 바닥 바로 아래에서 시작하여 첫 번째 레이어까지 닿아 테두리처럼 됩니다.",
+  "inspector.surfaceTileChecker": "체커보드 (%)",
+  "inspector.surfaceTileCheckerHint": "체스판처럼 한 칸 건너 하나씩 이만큼 덜 깊거나 덜 높습니다. 100 %에서는 한 칸 건너 하나만 튀어나오며, '별도 파트로'와 함께 쓰면 두 가지 색의 판이 됩니다. 바디 둘레에는 짝수 개가 돕니다.",
   "inspector.surfaceTileProfileHint": "평평한 윤곽은 가파른 벽을 만들고, 뾰족한 윤곽은 피라미드 모양을, 둥글거나 반원형 윤곽은 쿠션 모양을 만듭니다.",
   "surfaceTexture.timber": "반목조 (하프팀버)",
   "inspector.surfaceSpacingTimber": "칸 너비",

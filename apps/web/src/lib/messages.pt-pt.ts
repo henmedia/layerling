@@ -5480,6 +5480,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "inspector.surfaceTileGap": "Folga",
   "inspector.surfaceTileFromBottom": "A partir da aresta inferior",
   "inspector.surfaceTileHint": "O tamanho e a folga mantêm os valores definidos, com o padrão centrado em cada face; em redor de um sólido redondo, a folga é ligeiramente ajustada para caber um número inteiro de elementos. A partir da aresta inferior faz a primeira fila começar na base e prolongar-se até à primeira camada, permitindo criar uma aba de adesão.",
+  "inspector.surfaceTileChecker": "Tabuleiro de xadrez (%)",
+  "inspector.surfaceTileCheckerHint": "Uma casa em cada duas, como num tabuleiro de xadrez, tanto menos funda ou alta. A 100 % só uma casa em cada duas sobressai – com “Como peça própria” o tabuleiro fica a duas cores. Em redor de um sólido cabe um número par.",
   "inspector.surfaceTileProfileHint": "Plano cria paredes íngremes; Pontiagudo cria pirâmides; Arredondado e Semicircular criam formas almofadadas.",
   "surfaceTexture.timber": "Estrutura de madeira aparente",
   "inspector.surfaceSpacingTimber": "Largura dos painéis",

@@ -5496,6 +5496,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "inspector.surfaceTileGap": "Abstand",
   "inspector.surfaceTileFromBottom": "Ab der Unterkante",
   "inspector.surfaceTileHint": "Größe und Abstand bleiben genau wie eingestellt, das Muster mittig auf jeder Fläche; rund um einen runden Körper wird der Abstand ein wenig gerundet, damit eine ganze Zahl herumpasst. Ab der Unterkante beginnt die erste Reihe direkt unten und reicht bis in die erste Schicht – für einen Brim.",
+  "inspector.surfaceTileChecker": "Schachbrett (%)",
+  "inspector.surfaceTileCheckerHint": "Jedes zweite Feld, wie auf einem Schachbrett, um so viel weniger tief oder hoch. Bei 100 % steht nur jedes zweite Feld heraus – mit „Muster als eigenes Teil“ wird das Brett zweifarbig. Rund um einen Körper passt eine gerade Zahl herum.",
   "inspector.surfaceTileProfileHint": "Flach gibt steile Wände; spitz macht Pyramiden, rund und halbrund Kissen.",
   "surfaceTexture.timber": "Fachwerk",
   "inspector.surfaceSpacingTimber": "Gefachbreite",

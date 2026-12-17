@@ -5480,6 +5480,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "inspector.surfaceTileGap": "Boşluk",
   "inspector.surfaceTileFromBottom": "Alt kenardan itibaren",
   "inspector.surfaceTileHint": "Boyut ve boşluk tam ayarlandığı gibi kalır, desen her yüzeyde ortalanır; yuvarlak bir gövdenin etrafında tam sayı sığması için boşluk hafifçe yuvarlanır. Alt kenardan itibaren seçeneğinde ilk sıra en alttan başlar ve ilk katmana kadar uzanır – kenar bordürü için.",
+  "inspector.surfaceTileChecker": "Satranç tahtası (%)",
+  "inspector.surfaceTileCheckerHint": "Satranç tahtasındaki gibi her ikinci kare bu kadar daha az derin ya da yüksek. %100'de yalnızca her ikinci kare çıkıntılı olur – “Ayrı parça olarak” ile tahta iki renkli olur. Bir gövdenin çevresine çift sayıda kare sığar.",
   "inspector.surfaceTileProfileHint": "Düz profil dik duvarlar; sivri profil piramitler, yuvarlak ve yarım yuvarlak ise yastıklı yüzeyler oluşturur.",
   "surfaceTexture.timber": "Ahşap karkas",
   "inspector.surfaceSpacingTimber": "Bölme genişliği",

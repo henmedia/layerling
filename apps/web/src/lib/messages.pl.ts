@@ -5732,6 +5732,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.surfaceTileGap": "Odstęp",
   "inspector.surfaceTileFromBottom": "Od dolnej krawędzi",
   "inspector.surfaceTileHint": "Rozmiar i odstęp zostają dokładnie takie, jak ustawione, a wzór na środku każdej ściany; wokół okrągłej bryły odstęp jest lekko zaokrąglany, żeby dookoła zmieściła się całkowita liczba. Od dolnej krawędzi pierwszy rząd zaczyna się na samym dole i sięga do pierwszej warstwy, pod brim.",
+  "inspector.surfaceTileChecker": "Szachownica (%)",
+  "inspector.surfaceTileCheckerHint": "Co drugie pole, jak na szachownicy, o tyle płytsze lub niższe. Przy 100 % wystaje tylko co drugie pole – z opcją „Jako osobna część” plansza jest dwukolorowa. Wokół bryły mieści się parzysta liczba.",
   "inspector.surfaceTileProfileHint": "Płaski daje strome ścianki; szpiczasty robi piramidki, okrągły i półokrągły poduszki.",
   "surfaceTexture.timber": "Mur pruski",
   "inspector.surfaceSpacingTimber": "Szerokość pola",

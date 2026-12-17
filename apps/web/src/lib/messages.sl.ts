@@ -4387,6 +4387,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.surfaceTileGap": "Razmik",
   "inspector.surfaceTileFromBottom": "Od spodnjega roba",
   "inspector.surfaceTileHint": "Velikost in razmik ostaneta natanko taka, kot sta nastavljena, vzorec na sredini vsake ploskve; okoli okroglega telesa se razmik malo zaokroži, da gre naokoli celo število. Od spodnjega roba se prva vrsta začne čisto spodaj in sega do prve plasti – za rob (brim).",
+  "inspector.surfaceTileChecker": "Šahovnica (%)",
+  "inspector.surfaceTileCheckerHint": "Vsako drugo polje, kot na šahovnici, za toliko manj globoko ali visoko. Pri 100 % izstopa le vsako drugo polje – z možnostjo »Kot samostojen del« je plošča dvobarvna. Okoli telesa gre sodo število.",
   "inspector.surfaceTileProfileHint": "Ploščat da strme stene; koničast naredi piramide, okrogel in polkrožen blazinice.",
   "surfaceTexture.timber": "Predalčje",
   "inspector.surfaceSpacingTimber": "Širina polja",

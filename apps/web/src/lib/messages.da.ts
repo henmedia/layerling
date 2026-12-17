@@ -1060,6 +1060,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "inspector.surfaceTileGap": "Mellemrum",
   "inspector.surfaceTileFromBottom": "Fra underkanten",
   "inspector.surfaceTileHint": "Størrelse og mellemrum bliver præcis som indstillet, mønstret centreret på hver flade; rundt om et rundt legeme rundes mellemrummet lidt af, så et helt antal går rundt. Fra underkanten begynder første række helt nede og når ned i første lag – til en brim.",
+  "inspector.surfaceTileChecker": "Skakbræt (%)",
+  "inspector.surfaceTileCheckerHint": "Hvert andet felt, som på et skakbræt, så meget mindre dybt eller højt. Ved 100 % står kun hvert andet felt frem – med „Som egen del“ bliver brættet tofarvet. Rundt om et legeme går et lige antal rundt.",
   "inspector.surfaceTileProfileHint": "Flad giver stejle vægge; spids laver pyramider, rund og halvrund puder.",
   "surfaceTexture.timber": "Bindingsværk",
   "inspector.surfaceSpacingTimber": "Fagbredde",

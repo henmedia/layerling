@@ -5569,6 +5569,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "inspector.surfaceTileGap": "Mellanrum",
   "inspector.surfaceTileFromBottom": "Från nederkanten",
   "inspector.surfaceTileHint": "Storlek och mellanrum förblir exakt som inställt, med mönstret centrerat på varje yta; runt en rund kropp avrundas mellanrummet något så att ett helt antal får plats runt om. Med Från nederkanten börjar första raden precis vid botten och når ända ner till första lagret – för ett brätte.",
+  "inspector.surfaceTileChecker": "Schackbräde (%)",
+  "inspector.surfaceTileCheckerHint": "Varannan ruta, som på ett schackbräde, så mycket mindre djup eller hög. Vid 100 % sticker bara varannan ruta ut – med ”Som egen del” blir brädet tvåfärgat. Runt en kropp går ett jämnt antal runt.",
   "inspector.surfaceTileProfileHint": "Platt ger branta väggar; spetsig skapar pyramider, rund och halvrund skapar kuddar.",
   "surfaceTexture.timber": "Korsvirke",
   "inspector.surfaceSpacingTimber": "Fackbredd",

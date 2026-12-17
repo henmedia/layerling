@@ -5480,6 +5480,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "inspector.surfaceTileGap": "Jurang",
   "inspector.surfaceTileFromBottom": "Dari tepi bawah",
   "inspector.surfaceTileHint": "Saiz dan jurang kekal tepat seperti ditetapkan, dengan corak dipusatkan pada setiap permukaan; pada badan bulat, jurang dilaraskan sedikit supaya bilangan corak yang genap mengelilinginya. Dari tepi bawah, baris pertama bermula tepat di bawah dan menjangkau lapisan pertama — untuk brim.",
+  "inspector.surfaceTileChecker": "Papan catur (%)",
+  "inspector.surfaceTileCheckerHint": "Setiap petak kedua, seperti pada papan catur, kurang dalam atau tinggi sebanyak ini. Pada 100 % hanya setiap petak kedua menonjol – dengan “Sebagai bahagian sendiri” papan menjadi dua warna. Di sekeliling badan, bilangan genap mengelilinginya.",
   "inspector.surfaceTileProfileHint": "Profil rata menghasilkan dinding curam; profil runcing membentuk piramid, manakala profil bulat dan separuh bulat membentuk permukaan seperti kusyen.",
   "surfaceTexture.timber": "Struktur kayu separuh timber",
   "inspector.surfaceSpacingTimber": "Lebar panel",
