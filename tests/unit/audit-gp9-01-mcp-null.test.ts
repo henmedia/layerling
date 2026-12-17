@@ -12,7 +12,7 @@ describe("null in create_shape and update_object counts as left out (review of g
   });
 
   it("sizes a gear with nulls beside its teeth as one without", () => {
-    const gear = { id: "g", name: "Gear", kind: "gear", x: 0, z: 0, elevation: 0, size: 44, width: 44, depth: 44, height: 8, gearType: "spur", teeth: 20 } as unknown as WorkplaneShape;
+    const gear = { id: "g", name: "Gear", kind: "gear", x: 0, z: 0, elevation: 0, size: 44, width: 44, depth: 44, height: 8, gearType: "spur", gearProfile: "involute", teeth: 20 } as unknown as WorkplaneShape;
     const plain = mcpGearHirthPatch(gear, { teeth: 24 }, { teeth: 24 });
     expect(plain.width).toBeGreaterThan(44);
     expect(mcpGearHirthPatch(gear, { teeth: 24 }, mcpShapeParams("update_object", { teeth: 24, width: null, depth: null, size: null }))).toEqual(plain);
