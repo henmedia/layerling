@@ -131,5 +131,50 @@
       "da": "En gruppe med en drejet eller vippet del, strakt mere den ene vej end den anden, skærer nu præcis det hul, du ser, i editoren og i STEP-filen. Før kunne hullet være langt ved siden af. Grupperer du sådan et ældre design igen, ændrer hullet sig til det, der er tegnet.",
       "de": "Eine Gruppe mit einem gedrehten oder gekippten Teil, in eine Richtung stärker gestreckt als in die andere, schneidet jetzt genau das Loch, das du siehst, im Editor und in der STEP-Datei. Vorher konnte das Loch weit danebenliegen. Gruppierst du so einen älteren Entwurf neu, ändert sich sein Loch auf das Gezeichnete."
     }
+  },
+  {
+    "title": {
+      "en": "Save a copy from the “not saved” note",
+      "da": "Gem en kopi fra beskeden om, at intet er gemt",
+      "de": "Kopie speichern direkt aus der „Nicht gespeichert“-Meldung"
+    },
+    "body": {
+      "en": "When the browser cannot store your design, the red note now has a button that saves a copy to this computer with one click, as a LYL file without the undo steps. Nothing in the browser changes.",
+      "da": "Når browseren ikke kan gemme dit design, har den røde besked nu en knap, der gemmer en kopi på computeren med ét klik, som en LYL-fil uden fortryd-trin. I browseren ændres intet.",
+      "de": "Kann der Browser deinen Entwurf nicht speichern, hat die rote Meldung jetzt einen Knopf, der mit einem Klick eine Kopie auf dem Computer ablegt, als LYL-Datei ohne die Rückgängig-Schritte. Im Browser ändert sich nichts."
+    },
+    "guide": {
+      "section": "yourBackup"
+    }
+  },
+  {
+    "title": {
+      "en": "Split: place the connectors by hand",
+      "da": "Opdeling: placér samlingerne selv",
+      "de": "Teilen: Verbinder von Hand setzen"
+    },
+    "body": {
+      "en": "With Place by hand in the Split panel you click on the plane where dowels, plugs, magnets or dovetail tongues should go, for example where the part is thickest. A click on a cross takes it away again.",
+      "da": "Med Placér selv i opdelingsfeltet klikker du på planet, hvor dyvler, tappe, magneter eller svalehaler skal sidde, for eksempel hvor emnet er tykkest. Et klik på et kryds fjerner det igen.",
+      "de": "Mit „Von Hand setzen“ im Teilen-Fenster klickst du auf der Ebene an, wo Dübel, Zapfen, Magnete oder Schwalbenschwänze sitzen sollen, zum Beispiel dort, wo das Teil am dicksten ist. Ein Klick auf ein Kreuz nimmt es wieder weg."
+    },
+    "guide": {
+      "section": "splitting"
+    }
+  },
+  {
+    "title": {
+      "en": "Edges that run outward: negative fillet and chamfer",
+      "da": "Kanter, der løber udad: negativ afrunding og affasning",
+      "de": "Kanten nach außen: negative Verrundung und Fase"
+    },
+    "body": {
+      "en": "Type a negative size for a fillet or a 45° chamfer and the edge runs out into a foot or a brim instead of being cut back, also on single edges.",
+      "da": "Skriv en negativ værdi for en afrunding eller en 45°-affasning, så løber kanten ud i en fod eller en krave i stedet for at blive skåret af, også på enkelte kanter.",
+      "de": "Gib bei Verrundung oder 45°-Fase einen negativen Wert ein, und die Kante läuft als Fuß oder Krempe aus, statt abgeschnitten zu werden, auch an einzelnen Kanten."
+    },
+    "guide": {
+      "section": "edgeTreatment"
+    }
   }
 ]

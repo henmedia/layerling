@@ -6,6 +6,12 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Split: connectors placed by hand (PR #2815, marcus040473; Discussion #2695, JIMPFF):** Place by hand in the Split panel sets spots on the plane for dowels, plugs, magnets and dovetail tongues; a piece of the cut face without a spot keeps the automatic layout. The AI bridge takes them as `connectorSpots`. Not with a lip or interlocking teeth, which run along the whole cut.
+
+- **Negative fillet and chamfer run the edge outward (PR #2816, marcus040473; Discussion #2775):** A negative size, or the Outward switch, adds a cove or a 45° wedge along the flat face beside each picked edge, a foot at the bottom and a brim at the top. In all 27 languages, with the guide.
+
+- **The “not saved” note saves a copy with one click (PR #2814, marcus040473):** A first button on the red note downloads the design as a LYL file without its undo steps; nothing in the browser changes.
+
 - **A design from a newer layerling warns in a window that stays:** What an older version does not know of a design can be lost when it saves, and the file then carries the older version's number, so nothing warns the next time. The hint was a line on the start page, gone as soon as the editor opened. Now a window names the design and both versions, says what can be lost and what is safer, and stays until it is closed: on opening a file or a server design, taking one into the browser, restoring a backup (one window for all its designs), inserting a design into another, and opening one stored in the browser. In all 27 languages, with the guide.
 
 - **A group stretched unevenly cuts as it is drawn:** A group with a part turned or tilted in it, stretched more one way than the other, was opened into its parts for a cut, and those took the new size square: as a hole, or cut itself, it came out up to 40 % larger or smaller than drawn, in the editor and in the STEP file alike. It is cut as drawn now (within 0.1 % in 900 random groups). An older design with such a group keeps its hole until it is grouped again; then the hole is the one drawn.
