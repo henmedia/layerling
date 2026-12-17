@@ -9608,8 +9608,12 @@ export function LayerlingEditor({
     requestHistoryStepList();
     openHistoryView();
   };
-  // The memory bar's click: the same list of steps with their sizes as the large-history note's button.
-  const showHistorySteps = useCallback(() => openHistoryStepListRef.current(), []);
+  // The memory bar's click: the same list of steps with their sizes as the large-history note's button. Already looking
+  // back, the view stays at the step shown: opening it again would jump the slider back to the current state.
+  const showHistorySteps = useCallback(() => {
+    if (historyViewStateRef.current) return;
+    openHistoryStepListRef.current();
+  }, []);
 
   // A history grown large is said once per design, a few seconds after the last step so it does not cover that step's
   // own message, with a button to the steps and their sizes (Discussion #2253). A message that stays (an error, a
@@ -9621,20 +9625,36 @@ export function LayerlingEditor({
   const firstLargeNoticeTextRef = useRef<string | null>(null);
   const noticeTextRef = useRef<string | null>(null);
   noticeTextRef.current = notice ? String(notice) : null;
-  // The memory bar beside the brand (Facebook, 16.12.2026) takes the same figure, counted once at the same time, and the
-  // browser's storage for the site beside it: the case where deleting the history frees nothing.
+  // The memory bar beside the brand (Facebook, 16.12.2026) takes the same figure, and the browser's storage for the site
+  // beside it: the case where deleting the history frees nothing. It follows every change of the history a second
+  // later, in the history view too (steps deleted there make it lighter at once), and the notes below take the figure
+  // it counted for the same history instead of counting again.
   const [historyBytes, setHistoryBytes] = useState(0);
   const [browserStorage, setBrowserStorage] = useState<BrowserStorageUse | null>(null);
+  const historyBytesCountRef = useRef<{ entries: readonly EditorHistoryEntry[]; total: number } | null>(null);
+  const countHistoryBytes = useCallback(() => {
+    const entries = historyRef.current;
+    const counted = historyBytesCountRef.current;
+    if (counted && counted.entries === entries) return counted.total;
+    const total = historyStepSizes(entries).total;
+    historyBytesCountRef.current = { entries, total };
+    return total;
+  }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setHistoryBytes(countHistoryBytes());
+      void readBrowserStorageUse().then((use) => {
+        if (use) setBrowserStorage((current) => (sameBrowserStorageUse(current, use) ? current : use));
+      });
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [countHistoryBytes, history, projectId]);
   useEffect(() => {
     if (historyViewIndex !== null) return;
     const timer = window.setTimeout(() => {
       const key = projectId ?? null;
       if (largeHistoryShownRef.current.projectId !== key) largeHistoryShownRef.current = { projectId: key, shown: false, veryShown: false };
-      const total = historyStepSizes(historyRef.current).total;
-      setHistoryBytes(total);
-      void readBrowserStorageUse().then((use) => {
-        if (use) setBrowserStorage((current) => (sameBrowserStorageUse(current, use) ? current : use));
-      });
+      const total = countHistoryBytes();
       const next = largeHistoryNotice(total, largeHistoryShownRef.current.shown);
       const nextVery = veryLargeHistoryNotice(total, largeHistoryShownRef.current.veryShown);
       if (next === "rearm") largeHistoryShownRef.current.shown = false;
@@ -9653,7 +9673,7 @@ export function LayerlingEditor({
       });
     }, 4000);
     return () => window.clearTimeout(timer);
-  }, [history, historyViewIndex, projectId, setNotice]);
+  }, [countHistoryBytes, history, historyViewIndex, projectId, setNotice]);
 
   const closeHistoryView = useCallback(() => {
     setHistoryViewIndex(null);

@@ -131,17 +131,28 @@ describe("the browser's storage figures", () => {
 describe("the editor's memory bar", () => {
   const editor = readFileSync(path.resolve(__dirname, "../../apps/web/src/components/LayerlingEditor.tsx"), "utf8");
 
-  it("takes the history's size counted for the large-history notes, at the same time", () => {
-    const start = editor.indexOf("const total = historyStepSizes(historyRef.current).total;");
+  it("follows the history a second after every change, in the history view too, and the notes take its count", () => {
+    const start = editor.indexOf("const countHistoryBytes = useCallback(");
     expect(start).toBeGreaterThan(0);
-    const next = editor.slice(start, start + 400);
-    expect(next).toContain("setHistoryBytes(total);");
-    expect(next).toContain("readBrowserStorageUse()");
+    // One count per history: the same entries are not counted again.
+    const count = editor.slice(start, start + 500);
+    expect(count).toContain("if (counted && counted.entries === entries) return counted.total;");
+    expect(count).toContain("historyStepSizes(entries).total");
+    // The bar's own timer: no stop while looking back, so steps deleted in the history view show at once.
+    const effect = editor.slice(start, editor.indexOf("}, [countHistoryBytes, history, projectId]);", start) + 60);
+    expect(effect).toContain("setHistoryBytes(countHistoryBytes());");
+    expect(effect).toContain("readBrowserStorageUse()");
+    expect(effect).toContain("}, 1000);");
+    expect(effect).not.toContain("historyViewIndex");
+    // The large-history notes keep their own timer and their stop in the history view, with the bar's count.
+    const notes = editor.slice(editor.indexOf("if (historyViewIndex !== null) return;", start));
+    expect(notes.slice(0, 600)).toContain("const total = countHistoryBytes();");
+    expect(editor).not.toContain("const total = historyStepSizes(historyRef.current).total;");
   });
 
-  it("hands the bar to the toolbar, and a click opens the history's list of steps", () => {
+  it("hands the bar to the toolbar; a click opens the history's list of steps, but leaves an open history view where it is", () => {
     expect(editor).toMatch(/historyBytes=\{historyBytes\}\s+browserStorage=\{browserStorage\}\s+onShowHistorySteps=\{showHistorySteps\}/);
-    expect(editor).toContain("const showHistorySteps = useCallback(() => openHistoryStepListRef.current(), []);");
+    expect(editor).toMatch(/const showHistorySteps = useCallback\(\(\) => \{\s*if \(historyViewStateRef\.current\) return;\s*openHistoryStepListRef\.current\(\);\s*\}, \[\]\);/);
   });
 
   it("stays in sight in focus mode, in the bar that stands in for the hidden title row", () => {
