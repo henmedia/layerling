@@ -20,7 +20,8 @@ import { applyCadTransform, isCadModifierWasmMemoryFault } from "@/lib/cadModifi
 import { hingeWorldParts } from "@/lib/hingeParts";
 import { expandBundles, exportBundleScopeOf, groupOpensAsDrawn, restoreGroupedChildren, splitBoreTube } from "@/lib/editorBooleans";
 import { groupShowsPartColors } from "@/lib/groupColors";
-import { meshForShape } from "@/lib/editorMeshCore";
+import { localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
+import { groupedContentScale } from "@/lib/groupScale";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
@@ -870,6 +871,66 @@ async function buildSourcedBody(brep: Brep, shape: WorkplaneShape, source: StepS
 }
 
 /**
+ * Applies a stretched group's scale, mirror, rotation, and world placement to a solid built in the group's local frame,
+ * matching `groupedContentMesh` + `transformMesh` when `groupOpensAsDrawn(group)` is false (e.g. unevenly stretched
+ * curved text or sheared rotated parts in a solid-only group without `importedMesh`).
+ */
+function transformGroupSolid(brep: Brep, solid: BrepSolid, group: WorkplaneShape, stretch: readonly [number, number, number]): BrepSolid | null {
+  const [sx, sy, sz] = stretch;
+  let body = solid;
+  if (Math.abs(sx - sy) < 1e-6 && Math.abs(sy - sz) < 1e-6) {
+    if (Math.abs(sx - 1) > 1e-6) body = brep.scale(body, sx);
+  } else {
+    const scaled = brep.applyMatrix(body, { linear: [sx, 0, 0, 0, sy, 0, 0, 0, sz], translation: [0, 0, 0] });
+    if (!scaled.ok) return null;
+    body = scaled.value as unknown as BrepSolid;
+  }
+  const h = group.height;
+  body = brep.translate(body, [0, -h / 2, 0]);
+  if (group.mirrorX) body = brep.mirror(body, { normal: [1, 0, 0] });
+  if (group.mirrorY) body = brep.mirror(body, { normal: [0, 1, 0] });
+  if (group.mirrorZ) body = brep.mirror(body, { normal: [0, 0, 1] });
+  const rotZ = group.rotationZ ?? 0;
+  const rotY = shapeYawDegrees(group);
+  const rotX = group.rotationX ?? 0;
+  if (rotZ) body = brep.rotate(body, rotZ, { axis: [0, 0, 1] });
+  if (rotY) body = brep.rotate(body, rotY, { axis: [0, 1, 0] });
+  if (rotX) body = brep.rotate(body, rotX, { axis: [1, 0, 0] });
+  return brep.translate(body, [group.x, (group.elevation ?? 0) + h / 2, group.z]);
+}
+
+async function buildOpenableGroupScope(
+  brep: Brep,
+  shape: WorkplaneShape,
+  skipped: SkippedShape[],
+  budget: ExactExportBudget,
+  sharedName?: string,
+): Promise<ScopePart[]> {
+  const rawChildren = shape.groupedShapes ?? [];
+  const visibleChildren = rawChildren.filter((child) => !child.hidden);
+  if (!groupOpensAsDrawn(shape) && visibleChildren.length > 0 && !visibleChildren.some((child) => child.kind === "thread")) {
+    const stretch = groupedContentScale(shape, localGroupBounds(rawChildren));
+    const localSkipped: SkippedShape[] = [];
+    const localParts = await buildScope(brep, visibleChildren, localSkipped, budget, true, sharedName);
+    const transformed: ScopePart[] = [];
+    let allOk = localParts.length > 0 || visibleChildren.every((child) => child.hole);
+    for (const part of localParts) {
+      const placed = transformGroupSolid(brep, part.solid, shape, stretch);
+      if (!placed) {
+        allOk = false;
+        break;
+      }
+      transformed.push({ ...part, solid: placed, box: builtAabb(placed, shape) });
+    }
+    if (allOk) {
+      skipped.push(...localSkipped);
+      return transformed;
+    }
+  }
+  return buildScope(brep, restoreGroupedChildren(shape).filter((child) => !child.hidden), skipped, budget, true, sharedName);
+}
+
+/**
  * The cutters among these shapes. A group set as a hole cuts what the group is, as the editor builds it: a group of
  * holes alone is opened into the holes it holds; a group with solids in it cuts its solids with its own holes taken out
  * of them first (Discussion #1748: a box with a capsule hole, set as a hole, trims a filleted capsule to the capsule's
@@ -882,7 +943,7 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
     if (source === "unsupported" && isOpenableGroup(shape)) {
       const children = restoreGroupedChildren(shape).filter((child) => !child.hidden);
       if (children.some((child) => !child.hole)) {
-        const inner = await buildScope(brep, children, skipped, budget, true);
+        const inner = await buildOpenableGroupScope(brep, shape, skipped, budget);
         holes.push(...inner.map((part) => ({ box: part.box, solid: part.solid })));
       } else {
         await collectHoles(brep, children, skipped, holes, budget);
@@ -940,7 +1001,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
     if (source === "unsupported" && isOpenableGroup(shape)) {
       // Its holes were cut inside; the holes around it still reach its bodies below.
       // Shown in one colour, its touching solids are one body; with Multicolor each part keeps its own (#2372).
-      const inner = await buildScope(brep, restoreGroupedChildren(shape).filter((child) => !child.hidden), skipped, budget, true, groupShowsPartColors(shape) ? undefined : shape.name);
+      const inner = await buildOpenableGroupScope(brep, shape, skipped, budget, groupShowsPartColors(shape) ? undefined : shape.name);
       // A group shown in one colour gives it to all its parts, as the editor draws it; with Multicolor they keep their own (#1305).
       parts.push(...inner.map((part) => ({ ...part, ...(groupShowsPartColors(shape) ? {} : { color: shape.color }), bundle, fromBundle: part.fromBundle || fromBundle })));
       continue;
