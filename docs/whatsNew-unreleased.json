@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Slip cast molds, with printed cases to pour the plaster in",
+      "da": "Støbeforme til støbeler, med printede forskalinger at hælde gipsen i",
+      "de": "Schlickergussformen, mit gedruckten Kästen zum Eingießen des Gipses"
+    },
+    "body": {
+      "en": "A new kind of mold cuts a vessel into plaster pieces that come off a slip cast, works out which setups suit its shape and allows for the clay's shrinkage and the plaster's expansion. It prints the cases you pour the plaster into: tongue and groove at every joint, flanges for printed or bulldog clips, a hollow pot form, each part flat and square to the plate, and pieces where a panel is too large for your printer. The joints' play is yours to set, the plaster gets grooves for straps, a printed spout can replace the spare, the window warns of faces with too little draft, and on a fluted or faceted vessel Optimal lays the seams on its edges.",
+      "da": "En ny slags form deler et emne i gipsdele, der slipper en støbning i støbeler, finder de opdelinger, der passer til formen, og regner lerets svind og gipsens udvidelse med. Den printer forskalingerne, du hælder gipsen i: fjer og not ved hver samling, flanger til printede klemmer eller foldbackklemmer, en hul potteform, hver del flad og vinkelret på pladen, og stykker, hvor et panel er for stort til din printer. Spillet i samlingerne kan du selv sætte, gipsen får riller til spændebånd, en printet indløbstragt kan erstatte indløbskraven, vinduet advarer om flader med for lidt slip, og på et riflet eller facetteret emne lægger Optimal sømmene på dets kanter.",
+      "de": "Eine neue Formart teilt ein Gefäß in Gipsteile, die sich vom Schlickerguss lösen, findet die Aufteilungen, die zu seiner Form passen, und rechnet Schwindung des Tons und Abbindedehnung des Gipses ein. Gedruckt werden die Kästen, in die der Gips gegossen wird: Nut und Feder an jeder Fuge, Flansche für gedruckte Klammern oder Foldback-Klammern, ein hohler Gefäßkern, jedes Teil flach und gerade auf der Platte, und Stücke, wo ein Teil zu groß für den Drucker ist. Das Spiel der Fugen ist einstellbar, der Gips bekommt Rillen für Spanngurte, ein gedruckter Ausguss kann den Gießrand ersetzen, das Fenster warnt vor Flächen mit zu wenig Formschräge, und bei einem gerippten oder facettierten Gefäß legt Optimal die Nähte auf seine Kanten."
+    },
+    "guide": {
+      "section": "mold"
+    }
+  },
+  {
+    "title": {
       "en": "Keyhole hanger: a shape of its own",
       "da": "Nøglehulsophæng: en egen form",
       "de": "Schlüssellochaufhänger: eine eigene Form"

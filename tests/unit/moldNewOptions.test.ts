@@ -35,7 +35,7 @@ describe("the mold tool's further settings", () => {
   it("starts as before: two halves poured from the top, a rectangular pour box", () => {
     const options = normalizeMoldOptions({});
     expect(options).toMatchObject({ kind: "twoPart", pieces: "two", pour: "top", wick: false, seal: false, boxShape: "rect", shellSplit: true, drain: false, moldMaterial: "silicone", allowance: 10, mixA: 100, mixB: 100, price: 0 });
-    expect(MOLD_KINDS).toEqual(["twoPart", "box", "skin", "core", "halves", "tray", "die"]);
+    expect(MOLD_KINDS).toEqual(["twoPart", "box", "skin", "core", "halves", "slip", "tray", "die"]);
   });
 
   it("knows what is poured into each kind", () => {
