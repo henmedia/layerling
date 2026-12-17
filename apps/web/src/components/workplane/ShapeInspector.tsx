@@ -233,7 +233,7 @@ import {
 import { alignBounds } from "@/lib/alignSize";
 import { fullCircleWrapDiameter } from "@/lib/cylinderWrap";
 import type { CylinderWrapPreview } from "@/components/workplane/CylinderWrapPreviewOverlay";
-import { displayStepFromMillimeters, formatLengthWithUnit, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput, parseLengthInput, lengthInputText } from "@/lib/measurementUnits";
+import { displayStepFromMillimeters, formatLengthWithUnit, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput, percentInput, parseLengthInput, lengthInputText } from "@/lib/measurementUnits";
 import { getLanguage, numberLocale, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { localizedError } from "@/lib/userErrors";
@@ -14630,7 +14630,7 @@ export function RangeProperty({
     // Only the sizes card of several parts hands `onPercent`; there every size field takes a share (Antigravity, round 31:
     // "150%" in the wall of several tubes did nothing).
     if (onPercent && currentDraft.trim().endsWith("%")) {
-      const percent = parseMeasurementInput(currentDraft.trim().slice(0, -1).trim());
+      const percent = percentInput(currentDraft);
       if (Number.isFinite(percent) && percent > 0) onPercent(percent);
       setEditing(false);
       holdInteraction(false);

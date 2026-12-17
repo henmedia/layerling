@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **A sum with a percent sign is no longer guessed (Discussion #2812, uggyuggy):** Typing "10+10%" into a size field was read as "(10+10) % of the current value", so a length of 10 became 2, then 0.4. It could mean 10.1 or 11, so the field now leaves such text unread and the value stays. A percentage is one number or one bracket, as before of the current value: "50%", "110%", "(40+10)%". To add a tenth, type "110%" or "10*1.1".
+
 - **A design from a newer layerling warns in a window that stays:** What an older version does not know of a design can be lost when it saves, and the file then carries the older version's number, so nothing warns the next time. The hint was a line on the start page, gone as soon as the editor opened. Now a window names the design and both versions, says what can be lost and what is safer, and stays until it is closed: on opening a file or a server design, taking one into the browser, restoring a backup (one window for all its designs), inserting a design into another, and opening one stored in the browser. In all 27 languages, with the guide.
 
 - **A group stretched unevenly cuts as it is drawn:** A group with a part turned or tilted in it, stretched more one way than the other, was opened into its parts for a cut, and those took the new size square: as a hole, or cut itself, it came out up to 40 % larger or smaller than drawn, in the editor and in the STEP file alike. It is cut as drawn now (within 0.1 % in 900 random groups). An older design with such a group keeps its hole until it is grouped again; then the hole is the one drawn.

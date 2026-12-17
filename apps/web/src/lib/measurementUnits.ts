@@ -425,6 +425,31 @@ export function parseMeasurementInput(value: string | number) {
   return Number.isFinite(parsed) ? parsed : Number.NaN;
 }
 
+/** Whether a calculation stands in one bracket from its first character to its last, as "(40+10)" does and "(1+2)*(3)" does not. */
+function inOneBracket(compact: string) {
+  if (!compact.startsWith("(") || !compact.endsWith(")")) return false;
+  let depth = 0;
+  for (let index = 0; index < compact.length - 1; index += 1) {
+    if (compact[index] === "(") depth += 1;
+    else if (compact[index] === ")") depth -= 1;
+    if (depth === 0) return false;
+  }
+  return true;
+}
+
+/**
+ * The percentage in a text that ends in "%": one number, or a calculation in one bracket. NaN for anything else: "10+10%"
+ * could mean 10.1 or 11, and read as "(10+10) % of the current value" it made a length of 10 into 2 (#2812).
+ */
+export function percentInput(text: string) {
+  const normalized = normalizeNumericChars(text).trim();
+  if (!normalized.endsWith("%")) return Number.NaN;
+  const body = normalized.slice(0, -1).trim();
+  const compact = body.replace(/[\s\u00a0]/g, "");
+  if (parseFractionInput(body) === null && looksLikeArithmetic(compact) && !inOneBracket(compact)) return Number.NaN;
+  return parseMeasurementInput(body);
+}
+
 /**
  * A trailing percent scales the field's current value. `50%` of 200 is 100.
  * Anything else is an absolute measurement in the field's own units.
@@ -432,9 +457,8 @@ export function parseMeasurementInput(value: string | number) {
 export function resolveMeasurementInput(raw: string | number, current: number) {
   if (typeof raw !== "string") return parseMeasurementInput(raw);
   const normalized = normalizeNumericChars(raw);
-  const compact = normalized.trim().replace(/[\s\u00a0]/g, "");
-  if (!compact.endsWith("%")) return parseMeasurementInput(normalized);
-  const percent = parseMeasurementInput(normalized.trim().slice(0, -1));
+  if (!normalized.trim().endsWith("%")) return parseMeasurementInput(normalized);
+  const percent = percentInput(normalized);
   if (!Number.isFinite(percent) || !Number.isFinite(current)) return Number.NaN;
   return current * (percent / 100);
 }

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { formulaMatchesMillimeters, formulaToRemember } from "@/lib/fieldFormulas";
-import { lengthInputText, parseLengthInput, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit } from "@/lib/measurementUnits";
+import { lengthInputText, parseLengthInput, parseLengthMm, parseMeasurementInput, percentInput, resolveLengthMm, resolveMeasurementInput, setLengthUnit } from "@/lib/measurementUnits";
 import { normalizePrinterPlay } from "@/lib/printerPlay";
 
 const MM = { units: "Metric (Default)", scale: "1:1 (millimeters)" } as const;
@@ -79,5 +79,22 @@ describe("a length typed with its unit", () => {
       const text = Array.from({ length: 1 + next(9) }, () => signs[next(signs.length)]).join("");
       if (lengthInputText(text, INCH) !== text) throw new Error(`changed ${JSON.stringify(text)}`);
     }
+  });
+});
+
+describe("a percentage is one number or one bracket (#2812)", () => {
+  it.each(["10+10%", "10-1%", "10 + 10 %", "10*2%", "10x2%", "(1+2)*(3)%", "1+(2)%", "10+10%%", "%"])("leaves %s unread, the value stays", (text) => {
+    expect(resolveMeasurementInput(text, 10)).toBeNaN();
+    expect(resolveLengthMm(text, 10)).toBeNaN();
+    expect(percentInput(text)).toBeNaN();
+  });
+
+  it.each([["50%", 100], ["110 %", 220], ["12,5%", 25], ["(40+10)%", 100], ["((1+1)*25)%", 100]])("reads %s of 200 as %d", (text, result) => {
+    expect(resolveMeasurementInput(text, 200)).toBeCloseTo(result, 9);
+  });
+
+  it("still calculates a plain sum, and remembers it", () => {
+    expect(resolveMeasurementInput("10*1.1", 50)).toBeCloseTo(11, 9);
+    expect(formulaToRemember("10*1.1")).toBe("10*1.1");
   });
 });
