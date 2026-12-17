@@ -93,6 +93,9 @@ export const ERROR_RULES: ErrorRule[] = [
   // The browser has no room left for a step on a very large design: the allocation of a big buffer fails (#383).
   { pattern: /Array buffer allocation failed|Invalid array length|Invalid typed array length|Out of memory|Cannot allocate memory|allocation failed|Failed to allocate/i, key: "error.outOfMemory" },
   { pattern: /does not leave a closed solid/i, key: "edge.errorNoSolidResult" },
+  // An outward fillet or chamfer (Discussion #2775, cadOutwardEdge.ts); the edge panel says the same (cadModifierRuntime).
+  { pattern: /outward fillet or chamfer needs a flat face/i, key: "edge.outwardFlatFaceOnly" },
+  { pattern: /outward fillet or chamfer cannot be built/i, key: "edge.outwardFailed" },
   // The kernel's concave fillet on curved edges (andymai/occt-wasm#540); the edge panel says the same (cadModifierRuntime).
   { pattern: /filletConcave: (the scoop would cross itself|the radius is too large)/i, key: "edge.concaveTooLarge" },
   { pattern: /filletConcave: (edge \d|an edge|the edges do not make one chain)/i, key: "edge.concaveEdgeNotSupported" },

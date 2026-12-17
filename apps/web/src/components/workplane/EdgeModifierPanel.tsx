@@ -168,8 +168,10 @@ export function EdgeModifierSlider({
   const controlMax = length ? millimetersToDisplay(safeMax, workspace) : safeMax;
   const controlStep = length ? displayStepFromMillimeters(step, workspace) : step;
   // The slider's own range: counted from 0 in coarse steps, so its values are whole steps (0.1, 0.2 ...), not 0.001 + n * 0.1.
-  const rangeMin = coarse ? 0 : controlMin;
-  const rangeMax = coarse ? Math.max(controlMin, Math.min(controlMax, length ? millimetersToDisplay(coarse.max, workspace) : coarse.max)) : controlMax;
+  // A field that takes negative values (an outward fillet, Discussion #2775) runs as far below 0 as above it.
+  const coarseMax = coarse ? (length ? millimetersToDisplay(coarse.max, workspace) : coarse.max) : 0;
+  const rangeMin = coarse ? (controlMin < 0 ? Math.max(controlMin, -coarseMax) : 0) : controlMin;
+  const rangeMax = coarse ? Math.max(controlMin, Math.min(controlMax, coarseMax)) : controlMax;
   const rangeStep = coarse ? (length ? displayStepFromMillimeters(coarse.step, workspace) : coarse.step) : controlStep;
   const sliderValue = clamp(controlValue, rangeMin, rangeMax);
   const position = ((sliderValue - rangeMin) / Math.max(Number.EPSILON, rangeMax - rangeMin)) * 100;
@@ -340,6 +342,8 @@ export function EdgeModifierPanel({
   endAmount = null,
   concave = false,
   onConcaveChange,
+  outward = false,
+  onOutwardChange,
   onEndAmountChange,
   onSwapEnds,
   onChamferAngleChange,
@@ -402,6 +406,12 @@ export function EdgeModifierPanel({
   /** A fillet that scoops the edge out instead of rounding it (#1160). */
   concave?: boolean;
   onConcaveChange?: (value: boolean) => void;
+  /**
+   * A fillet or 45 degree chamfer that runs the edge out into a foot instead of cutting it back (Discussion #2775). The
+   * size field then shows the size as a negative value, and typing a negative value switches it on.
+   */
+  outward?: boolean;
+  onOutwardChange?: (value: boolean) => void;
   onSwapEnds?: () => void;
   onChamferAngleChange: (value: number) => void;
   onKindChange?: (kind: "chamfer" | "chamfillet") => void;
@@ -438,6 +448,9 @@ export function EdgeModifierPanel({
   const amountMin = Math.min(MIN_EDGE_MODIFIER_AMOUNT, Math.max(Number.EPSILON, maxAmount));
   const amountMax = Math.max(amountMin, maxAmount);
   const variable = kind === "fillet" && endAmount !== null;
+  // Negative sizes: a fillet that is neither scooped nor variable, and a plain chamfer.
+  const outwardAvailable = Boolean(onOutwardChange) && ((kind === "fillet" && !concave && !variable) || kind === "chamfer");
+  const outwardOn = outwardAvailable && outward;
   // On a short screen the panel scrolls, and the error sits at its foot under
   // the buttons: bring the whole bottom into view whenever a message appears.
   const errorRef = useRef<HTMLDivElement>(null);
@@ -538,7 +551,14 @@ export function EdgeModifierPanel({
         </label>
       ) : null}
 
-      {kind === "fillet" && onEndAmountChange && !concave ? (
+      {outwardAvailable && onOutwardChange ? (
+        <label className="edge-modifier-check" title={t("edge.outwardHint")}>
+          <input type="checkbox" checked={outwardOn} disabled={!prepared} onChange={(event) => onOutwardChange(event.currentTarget.checked)} />
+          <span>{t("edge.outward")}</span>
+        </label>
+      ) : null}
+
+      {kind === "fillet" && onEndAmountChange && !concave && !outwardOn ? (
         <label className="edge-modifier-check" title={t("edge.variableRadiusHint")}>
           <input type="checkbox" checked={variable} disabled={!prepared} onChange={(event) => onEndAmountChange(event.currentTarget.checked ? Number.NaN : null)} />
           <span>{t("edge.variableRadius")}</span>
@@ -547,15 +567,19 @@ export function EdgeModifierPanel({
 
       <EdgeModifierSlider
         label={kind === "fillet" ? t(variable ? "edge.radiusStart" : "edge.radius") : t("edge.distance")}
-        value={amount}
-        min={amountMin}
+        value={outwardOn ? -amount : amount}
+        min={outwardAvailable ? -amountMax : amountMin}
         max={amountMax}
         step={EDGE_MODIFIER_AMOUNT_STEP}
         coarse={{ step: lengthDisplayUnit(workspace).label === "in" ? 25.4 / 64 : EDGE_MODIFIER_SLIDER_STEP, max: EDGE_MODIFIER_SLIDER_MAX }}
         workspace={workspace}
         length
         disabled={!prepared || searchingLargest}
-        onChange={onAmountChange}
+        onChange={(value) => {
+          // Below 0 the edge runs out instead of being cut back: the sign is the switch, the size what is left.
+          if (outwardAvailable && onOutwardChange && (value < 0) !== outwardOn) onOutwardChange(value < 0);
+          onAmountChange(Math.max(amountMin, Math.abs(value)));
+        }}
       />
 
       {variable && onEndAmountChange ? (
@@ -579,9 +603,9 @@ export function EdgeModifierPanel({
         </>
       ) : null}
 
-      {kind === "chamfer" || kind === "chamfillet" ? <EdgeModifierSlider label={t("edge.angle")} value={chamferAngle} min={kind === "chamfillet" ? 15 : 5} max={kind === "chamfillet" ? 75 : 85} step={1} decimals={2} unit="°" workspace={workspace} disabled={!prepared} onChange={onChamferAngleChange} /> : null}
+      {(kind === "chamfer" && !outwardOn) || kind === "chamfillet" ? <EdgeModifierSlider label={t("edge.angle")} value={chamferAngle} min={kind === "chamfillet" ? 15 : 5} max={kind === "chamfillet" ? 75 : 85} step={1} decimals={2} unit="°" workspace={workspace} disabled={!prepared} onChange={onChamferAngleChange} /> : null}
 
-      {plateOverhang ? (
+      {plateOverhang && !outwardOn ? (
         // A rounded edge on the plate begins level with it, so its first layers hang in the air: say it here, where
         // the size is set, and what prints instead. The angle is rounded down, as in the line under the view.
         <p className="edge-modifier-note" role="note" data-testid="edge-plate-overhang">

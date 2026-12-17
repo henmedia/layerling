@@ -650,6 +650,9 @@ export type CadModifierWorkerRequest =
       endAmount?: number;
       // Only for "fillet" (#1160): a scoop cut out of the edge instead of a rounding, `amount` the radius.
       concave?: boolean;
+      // Only for "fillet" and a 45 degree "chamfer" (Discussion #2775): the edge runs out into a foot along its flat face
+      // instead of being cut back, `amount` the size; the "negative" value of the edge panel.
+      outward?: boolean;
       // Only for "shell": which faces stay open; `amount` is the wall thickness.
       shellOpenings?: ShellOpenings;
       // Only for "shell" of a transition whose ends differ: its inside from end to end (loftShellCavity).
@@ -702,6 +705,7 @@ export type CadModifierWorkerRequest =
       chamferAngle: number;
       endAmount?: number;
       concave?: boolean;
+      outward?: boolean;
       // As for "preview".
       sessionId?: number;
     }

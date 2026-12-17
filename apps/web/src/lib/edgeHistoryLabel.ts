@@ -11,6 +11,8 @@ export type EdgeHistoryOption = {
   endAmount?: number;
   /** Only for a concave fillet (#1160). */
   concave?: boolean;
+  /** Only for an outward fillet or chamfer (Discussion #2775). */
+  outward?: boolean;
   edgeCount: number;
   /** Only for a deletion of faces. */
   faceCount?: number;
@@ -26,7 +28,7 @@ export type EdgeHistoryOption = {
  * Der gespeicherte Text ist englisch - fuer die Tafel wird er neu gesetzt. Also names the feature in the inspector's
  * note on a body made from a shape (Discussion #2253).
  */
-export function edgeHistoryLabel(option: Pick<EdgeHistoryOption, "kind" | "amount" | "endAmount" | "concave" | "edgeCount" | "faceCount">) {
+export function edgeHistoryLabel(option: Pick<EdgeHistoryOption, "kind" | "amount" | "endAmount" | "concave" | "outward" | "edgeCount" | "faceCount">) {
   const size = option.endAmount !== undefined
     ? `${Number(option.amount.toFixed(2))}–${Number(option.endAmount.toFixed(2))}`
     : String(Number(option.amount.toFixed(2)));
@@ -38,6 +40,12 @@ export function edgeHistoryLabel(option: Pick<EdgeHistoryOption, "kind" | "amoun
   }
   if (option.kind === "fillet" && option.concave) {
     return tPlural(option.edgeCount, "edge.revertConcaveOne", "edge.revertConcaveMany", { size });
+  }
+  // A negative size, as the panel shows it (Discussion #2775).
+  if (option.outward && (option.kind === "fillet" || option.kind === "chamfer")) {
+    return option.kind === "fillet"
+      ? tPlural(option.edgeCount, "edge.revertOutwardFilletOne", "edge.revertOutwardFilletMany", { size })
+      : tPlural(option.edgeCount, "edge.revertOutwardChamferOne", "edge.revertOutwardChamferMany", { size });
   }
   const [oneKey, manyKey] = option.kind === "fillet"
     ? (["edge.revertFilletOne", "edge.revertFilletMany"] as const)

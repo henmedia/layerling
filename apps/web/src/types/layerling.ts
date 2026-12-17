@@ -1376,6 +1376,8 @@ export type EdgeTreatmentFeature = {
   endAmount?: number;
   /** Only for a fillet (#1160): the edges were scooped out (a concave fillet) instead of rounded. */
   concave?: boolean;
+  /** Only for a fillet or chamfer (Discussion #2775): the edges were run out into a foot (a negative size) instead of cut back. */
+  outward?: boolean;
   openings?: ShellOpenings;
   /** Only for "shell" and "offset"; missing means "round". */
   shellEdges?: ShellEdges;

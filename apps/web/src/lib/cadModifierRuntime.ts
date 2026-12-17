@@ -1,4 +1,5 @@
 import { CONCAVE_FILLET_STRAIGHT_MESSAGE } from "@/lib/cadConcaveFillet";
+import { OUTWARD_EDGE_FAILED_MESSAGE, OUTWARD_EDGE_FLAT_FACE_MESSAGE } from "@/lib/cadOutwardEdge";
 import { DIVIDERS_FAILED_MESSAGE, DIVIDERS_NEEDS_TOP_MESSAGE, GRID_FAILED_MESSAGE, GRID_NEEDS_TOP_MESSAGE, GRID_NO_CELL_MESSAGE, GRID_TOO_LOW_MESSAGE, POCKETS_FAILED_MESSAGE, SCOOPS_FAILED_MESSAGE } from "@/lib/shellGridLimits";
 import { CANNOT_HOLLOW_OUTWARD_MESSAGE } from "@/lib/shellLimits";
 import { FLOOR_FAILED_MESSAGE, FLOOR_NEEDS_BOTTOM_MESSAGE, FLOOR_TOO_THICK_MESSAGE } from "@/lib/shellFloor";
@@ -208,14 +209,14 @@ export function rescueSharpAngleForEdges(
  * an Apply (#538) the value without edges (#1115). The value comes along whenever the kind is the same.
  */
 export function cadModifierPresetValues<Kind extends string>(
-  preset: { kind: Kind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; edgeIds: number[] } | null,
+  preset: { kind: Kind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; edgeIds: number[] } | null,
   kind: Kind,
   existingEdgeIds: ReadonlySet<number>,
 ) {
   if (!preset || preset.kind !== kind) return { edgeIds: [] as number[], values: null };
   return {
     edgeIds: preset.edgeIds.filter((edgeId) => existingEdgeIds.has(edgeId)),
-    values: { amount: preset.amount, chamferAngle: preset.chamferAngle, endAmount: preset.endAmount ?? null, concave: preset.concave === true },
+    values: { amount: preset.amount, chamferAngle: preset.chamferAngle, endAmount: preset.endAmount ?? null, concave: preset.concave === true, outward: preset.outward === true },
   };
 }
 
@@ -223,8 +224,8 @@ export function cadModifierPresetValues<Kind extends string>(
  * What a chamfer or fillet preview is asked for, as one key: the preview that crashed the kernel is not sent again
  * by itself when the tool comes back with the same edges and size (Discussion #1970).
  */
-export function cadModifierPreviewKey(session: { kind: string; selectedEdgeIds: number[]; amount: number; quality: string; chamferAngle: number; endAmount?: number | null; concave?: boolean }) {
-  return JSON.stringify([session.kind, session.selectedEdgeIds, session.amount, session.quality, session.chamferAngle, session.endAmount ?? null, session.concave === true]);
+export function cadModifierPreviewKey(session: { kind: string; selectedEdgeIds: number[]; amount: number; quality: string; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean }) {
+  return JSON.stringify([session.kind, session.selectedEdgeIds, session.amount, session.quality, session.chamferAngle, session.endAmount ?? null, session.concave === true, session.outward === true]);
 }
 
 export function defaultCadModifierTangentChain(appliedFeatureCount: number) {
@@ -383,6 +384,8 @@ export function cadModifierSizeRefusal(rawError: string | null | undefined) {
     rawError.includes("cannot be chamfered together") ||
     rawError.includes("The CAD kernel could not complete this edge treatment") ||
     rawError.includes("does not leave a closed solid") ||
+    // An outward fillet or chamfer taller or wider than its wall (Discussion #2775): a smaller size goes through.
+    rawError.includes(OUTWARD_EDGE_FAILED_MESSAGE) ||
     tightBendFromMessage(rawError) !== null
   );
 }
@@ -426,6 +429,12 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   }
   if (rawError.includes(VARIABLE_FILLET_ONE_EDGE_MESSAGE)) {
     return t("edge.variableOneEdge");
+  }
+  if (rawError.includes(OUTWARD_EDGE_FLAT_FACE_MESSAGE)) {
+    return t("edge.outwardFlatFaceOnly");
+  }
+  if (rawError.includes(OUTWARD_EDGE_FAILED_MESSAGE)) {
+    return t("edge.outwardFailed");
   }
   if (rawError.includes(CONCAVE_FILLET_STRAIGHT_MESSAGE)) {
     return t("edge.concaveStraightOnly");
