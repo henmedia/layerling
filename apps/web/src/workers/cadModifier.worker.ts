@@ -36,7 +36,7 @@ import { importedStepBody } from "@/lib/cadImportedStep";
 import { threadPartSolid } from "@/lib/threadSolid";
 import { springPartSolid } from "@/lib/springSolid";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
-import { checkedHoleCut, fuzzyFuse, tidiedIfValid, withoutOpenedMesh } from "@/lib/cadFuzzyCut";
+import { checkedHoleCut, fuzzyFuse, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CutMerges } from "@/lib/cadFuzzyCut";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
 import { ENCLOSURE_PART_NAMES, enclosurePartSolid } from "@/lib/enclosureSolid";
@@ -887,16 +887,17 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
       // Merging the faces of a valid union can break it, as it can after a cut (#938): an enclosure joined with a
       // screen holder made exact from a mesh came out of simplify with a broken shell, every step after it stayed
       // broken, and the group could not be chamfered at all (#1425).
-      joined = guardedFuse ? tidiedIfValid(cad, union, cadShapeIsValid) : tidiedKeepingMeshClosed(cad, union);
+      joined = guardedFuse ? tidiedKeepingCutMeshClosed(cad, union, cadShapeIsValid) : tidiedKeepingMeshClosed(cad, union);
     }
     return joined;
   };
   let result: ShapeHandle | null = solids.length ? fused(solids) : null;
+  const merges: CutMerges = {};
   if (result !== null) {
-    for (const hole of bundleHoles) result = checkedHoleCut(cad, result, hole, cadShapeIsValid);
+    for (const hole of bundleHoles) result = checkedHoleCut(cad, result, hole, cadShapeIsValid, merges);
   }
   if (bundleSolids.length) result = fused(result === null ? bundleSolids : [result, ...bundleSolids]);
-  for (const hole of holes) result = checkedHoleCut(cad, result as ShapeHandle, hole, cadShapeIsValid);
+  for (const hole of holes) result = checkedHoleCut(cad, result as ShapeHandle, hole, cadShapeIsValid, merges);
   return result;
 }
 
@@ -924,7 +925,7 @@ function offsetGroupByParts(cad: OcctKernel, request: Extract<CadModifierWorkerR
     });
     return offsetPartsJoined(cad, baseShape, solids, request.amount, request.offsetSideways === true,
       (solid) => toruses.get(solid) ?? (request.offsetSideways ? offsetSolidSideways : offsetSolid)(cad, solid, request.amount, false, request.shellEdges),
-      (a, b) => tidiedIfValid(cad, fuzzyFuse(cad, a, b, cadShapeIsValid), cadShapeIsValid));
+      (a, b) => tidiedKeepingCutMeshClosed(cad, fuzzyFuse(cad, a, b, cadShapeIsValid), cadShapeIsValid));
   } catch (error) {
     if (isFatalKernelFault(error)) throw error;
     return null;
