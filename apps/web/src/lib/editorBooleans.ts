@@ -45,7 +45,8 @@ import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
-import { curvedTextPatch } from "@/lib/textGeometry";
+import { normalizeSketchStroke } from "@/lib/sketchStroke";
+import { curvedTextMeasurable, curvedTextPatch } from "@/lib/textGeometry";
 import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, transformMesh, meshForShape, groupedContentMesh, groupedThreadAtStretch, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
 
 export type GroupBuildResult = {
@@ -4606,9 +4607,30 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
  * taken out of a resized group was drawn to fit, showed its old size in the fields and fell back to it at the next change.
  */
 function curvedTextPartPatch(child: WorkplaneShape, scaleX: number, scaleZ: number): Partial<WorkplaneShape> {
-  if (child.kind !== "text" || !child.textCurved || !textFontsLoaded() || (Math.abs(scaleX - 1) <= 1e-6 && Math.abs(scaleZ - 1) <= 1e-6)) return {};
-  const { width, depth, size, textSize, textRadius, textPath } = { ...child, ...curvedTextPatch(child, { width: shapeWidth(child) * scaleX, depth: shapeDepth(child) * scaleZ }) };
-  return { width, depth, size, textSize, textRadius, textPath };
+  if (child.kind !== "text" || !child.textCurved || !curvedTextMeasurable(child) || (Math.abs(scaleX - 1) <= 1e-6 && Math.abs(scaleZ - 1) <= 1e-6)) return {};
+  const stretched = (part: WorkplaneShape): WorkplaneShape => ({ ...part, ...curvedTextPatch(part, { width: shapeWidth(part) * scaleX, depth: shapeDepth(part) * scaleZ }) });
+  const changed = (part: WorkplaneShape, textStroke: WorkplaneShape["textStroke"]): WorkplaneShape => ({ ...part, ...curvedTextPatch(part, { textStroke }) });
+  // A line round the letters is part of what the group stretches: it grows with them, and the letters are measured without it.
+  const stroke = normalizeSketchStroke(child.textStroke);
+  const part = stroke
+    ? changed(stretched(changed(child, undefined)), normalizeSketchStroke({ ...stroke, width: stroke.width * Math.min(scaleX, scaleZ) }) ?? stroke)
+    : stretched(child);
+  const { width, depth, size, textSize, textRadius, textPath, textStroke } = part;
+  return { width, depth, size, textSize, textRadius, textPath, textStroke };
+}
+
+/**
+ * Whether a resized group holds curved text that only a mesh can show as it is drawn: letters on a circle or a curve have
+ * one size, so stretched more one way than the other they keep the smaller one once the group is opened.
+ */
+function stretchesCurvedText(group: WorkplaneShape): boolean {
+  if (!group.groupedShapes?.length || !groupIsResized(group)) return false;
+  const stretch = groupedContentScale(group, localGroupBounds(group.groupedShapes));
+  return group.groupedShapes.some((child) => {
+    if (child.hidden || child.kind !== "text" || !child.textCurved) return false;
+    const { width, depth } = groupedPartSizeScale(groupPartAxes(child), stretch);
+    return Math.abs(width - depth) > 1e-6 * Math.max(width, depth);
+  });
 }
 
 /**
@@ -4621,6 +4643,7 @@ function curvedTextPartPatch(child: WorkplaneShape, scaleX: number, scaleZ: numb
  */
 export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
   if (!group.groupedShapes?.length || !groupIsResized(group)) return true;
+  if (stretchesCurvedText(group)) return false;
   const [sx, sy, sz] = groupedContentScale(group, localGroupBounds(group.groupedShapes));
   const even = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
   return group.groupedShapes.every((child) => {
@@ -4816,7 +4839,7 @@ function splitBoreTubeParts(shape: WorkplaneShape): WorkplaneShape[] {
 function expandGroupsForBoolean(selection: WorkplaneShape[]): WorkplaneShape[] {
   return selection.filter(shownInCut).flatMap((shape) => {
     // A tapered, twisted or leaning group shapes its parts as one body: opened, the parts lost that shape in the cut.
-    if (shape.importedMesh || shapeHasShapeDeform(shape)) {
+    if (shape.importedMesh || shapeHasShapeDeform(shape) || (shape.groupOperation !== "bundle" && stretchesCurvedText(shape))) {
       return [shape];
     }
     return shape.groupedShapes?.length ? openedParts(shape) : [shape];
@@ -4842,6 +4865,7 @@ function expandGroupsForBoxBoolean(selection: WorkplaneShape[]): WorkplaneShape[
       !shape.groupedShapes?.length
       || shape.importedMesh
       || shapeHasShapeDeform(shape)
+      || (shape.groupOperation !== "bundle" && stretchesCurvedText(shape))
       || shape.groupOperation === "intersection"
       || shape.groupOperation === "hull"
       || shape.groupOperation === "loft"

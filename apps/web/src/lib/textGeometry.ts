@@ -914,6 +914,11 @@ export function curvedTextCentredOn(shape: WorkplaneShape, target: { x: number; 
   return { x: round(shape.x + target.x - centre.x), z: round(shape.z + target.z - centre.z) };
 }
 
+/** Whether the letters of a text can be measured now: not while its own font is still being read or kana and kanji may still load. */
+export function curvedTextMeasurable(shape: WorkplaneShape): boolean {
+  return textFontsLoaded() && !(isCustomFontId(shape.font) && !customFontEntry(shape.font as string)) && !/[⺀-鿿豈-﫿＀-￯]/.test(shape.text ?? "");
+}
+
 /**
  * Curved text from before #2196 moved over to a box of its own letters, or the shape unchanged. The letters stay where
  * they are on the plate: the shape moves by the way from the circle's centre to their middle, mirrored and turned as it
@@ -925,8 +930,7 @@ export function curvedTextMovedOver(shape: WorkplaneShape): WorkplaneShape {
   if (shape.kind !== "text" || !shape.textCurved || shape.textArcTight || shape.textPath) return shape;
   if (textClosesCircle(shape)) return { ...shape, textArcTight: true };
   if (shape.edgeTreatments?.length || shape.edgeTreatmentHistory?.length || shape.cadBrep || shape.importedMesh) return shape;
-  if (!textFontsLoaded() || (isCustomFontId(shape.font) && !customFontEntry(shape.font as string))) return shape;
-  if (/[⺀-鿿豈-﫿＀-￯]/.test(shape.text ?? "")) return shape;
+  if (!curvedTextMeasurable(shape)) return shape;
   const display = buildCurvedText({ ...shape, height: 1 });
   if (!display) return { ...shape, textArcTight: true };
   // An older box that did not match (a stray width) drew the letters scaled to fit it: they keep that size.
@@ -1081,7 +1085,7 @@ function curvedTextBoxPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape
       const textPath = scaledTextPath(shape.textPath, textSize / curvedSize(shape));
       return { ...patch, textSize, textPath, ...boxOf(curvedTextFootprint({ ...next, textSize, textPath })) };
     }
-    const textSize = Number((curvedSize(shape) * factor).toFixed(2));
+    const textSize = Math.max(MIN_CURVED_TEXT_SIZE, Number((curvedSize(shape) * factor).toFixed(2)));
     const textRadius = Number(clamp(curvedRadius(shape) * factor, MIN_TEXT_RADIUS, MAX_TEXT_RADIUS).toFixed(2));
     return { ...patch, textSize, textRadius, ...boxOf(curvedTextFootprint({ ...next, textSize, textRadius })) };
   }

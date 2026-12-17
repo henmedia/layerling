@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import manifoldModule from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
-import { restoreGroupedChildren } from "@/lib/editorBooleans";
+import { groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
+import { localGroupBounds } from "@/lib/editorMeshCore";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { shapeGeometrySignature } from "@/components/workplane/viewportShapeObjects";
@@ -260,5 +261,24 @@ describe("text on its own curve (Discussion #1853)", () => {
     // And the next change of the words keeps that size.
     expect({ ...opened, ...curvedTextPatch(opened, { text: "Along AV." }) }.width).toBeGreaterThan(child.width * 1.9);
     expect(restoreGroupedChildren({ ...group, width: child.width, depth: child.depth })[0].textSize).toBe(child.textSize);
+  });
+
+  it("comes out of a resized group as it was drawn: the line round the letters grows too, and an uneven stretch stays a mesh", () => {
+    const child = { ...onPath(waveTextPath(60), { textStroke: { width: 2, align: "outside" } }), x: 0, z: 0 };
+    // A group is as large as its parts' bodies, here with the corners of the line.
+    const bounds = (part: WorkplaneShape) => localGroupBounds([part]);
+    const group = (sx: number, sz: number, part = child) => ({ ...part, id: "g", kind: "group", textCurved: undefined, textPath: undefined, textStroke: undefined, width: (bounds(part).maxX - bounds(part).minX) * sx, depth: (bounds(part).maxZ - bounds(part).minZ) * sz, groupedShapes: [part] }) as unknown as WorkplaneShape;
+    const [opened] = restoreGroupedChildren(group(2, 2));
+    expect(opened.textStroke!.width).toBeCloseTo(4, 3);
+    expect(opened.width / child.width).toBeCloseTo(2, 2);
+    expect(opened.depth! / child.depth!).toBeCloseTo(2, 2);
+    expect(groupOpensAsDrawn(group(2, 2))).toBe(true);
+    expect(groupOpensAsDrawn(group(2, 1))).toBe(false);
+    // Letters on a circle stop at 0.5 mm, as they are drawn.
+    const ring = { ...text(), ...curvedTextPatch(text(), { textCurved: true, textRadius: 30, textSize: 0.8 }) };
+    expect({ ...ring, ...curvedTextPatch(ring, { width: ring.width * 0.5, depth: ring.depth! * 0.5 }) }.textSize).toBe(0.5);
+    // A font of one's own that is not here yet cannot be measured: only the box follows.
+    const foreign = { ...child, textStroke: undefined, font: "custom:0123456789abcdef" };
+    expect(restoreGroupedChildren(group(2, 2, foreign as typeof child))[0].textSize).toBe(child.textSize);
   });
 });
