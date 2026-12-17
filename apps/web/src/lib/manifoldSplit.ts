@@ -23,6 +23,7 @@ import {
   MIN_LIP_WIDTH,
   fromTongues,
   orderedPieces,
+  placeConnectorsAtSpots,
   placeConnectorsOnPiece,
   placeSplitDovetails,
   closeSplitTongues,
@@ -32,6 +33,8 @@ import {
   splitPlaneFrame,
   toSplitFrame,
   type SectionRing,
+  splitSpotsOnPlane,
+  spotsOnPiece,
   type SplitConnectorOptions,
   type SplitConnectorTally,
   type SplitPlaneFrame,
@@ -418,7 +421,8 @@ function halfWithinRoom(half: ManifoldSolid, normal: readonly [number, number, n
  * too thin for its hole: a hole, a little wall beside it and a skin below its floor must lie in the half. A plug's peg
  * stands out of its half and needs only the face. With `room` (a cut into several pieces) a half counts only as far as
  * its room reaches. With `dividers` (Split to fit, splitFit.ts) the face is parted where the crossing cuts will go, and
- * the connectors keep clear of them.
+ * the connectors keep clear of them. Spots set by hand (`options.spots`, Discussion #2695) put the connectors of the piece
+ * they lie on there, each still checked for room in its half; Split to fit leaves them aside, its planes are the plate's.
  */
 export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: ManifoldSolid, wholeNegative: ManifoldSolid, normal: readonly [number, number, number], position: number, options: SplitConnectorOptions, created: Disposable[], room?: SplitConnectorRoom, dividers?: readonly SplitFitDivider[]): SplitConnectorPlan {
   const frame = splitPlaneFrame(normal);
@@ -428,7 +432,8 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
   const oneSided = options.kind === "plugs" || options.kind === "dovetail" || options.kind === "lip";
   const positive = room ? halfWithinRoom(wholePositive, normal, position, oneSided ? room.above * 2 : room.above, 1, created) : wholePositive;
   const negative = room ? halfWithinRoom(wholeNegative, normal, position, room.below, -1, created) : wholeNegative;
-  if (options.kind === "dovetail") return planSplitDovetails(runtime, positive, negative, frame, position, pieces, options, created, room);
+  const handSpots = dividers?.length ? [] : splitSpotsOnPlane(options.spots ?? [], frame, position, room);
+  if (options.kind === "dovetail") return planSplitDovetails(runtime, positive, negative, frame, position, pieces, options, created, room, handSpots);
   if (options.kind === "lip") return planSplitLips(runtime, positive, frame, position, pieces, options, created);
   const magnets = options.kind === "magnets";
   const basePlacement = connectorPlacement(options);
@@ -475,7 +480,27 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
   // Piece by piece: where a connector does not fit its half, the next try spreads them over the spots that do, and the best
   // try is kept (Discussion #2609: two dowels side by side where both halves are thick, not one above the other with the
   // upper one in a thin place). A piece whose connectors all fit is not touched by what happens on another.
+  let spotsOnFace = 0;
+  let spotsWithoutRoom = 0;
   for (const rings of ordered) {
+    const own = spotsOnPiece(rings, handSpots);
+    if (own.length) {
+      // Set by hand: only where they were set, each kept where its half has room for it (Discussion #2695).
+      const asked = placeConnectorsAtSpots(rings, own, basePlacement);
+      spotsOnFace += own.length;
+      spotsWithoutRoom += own.length - asked.length;
+      if (!asked.length) continue;
+      if (!canReach) {
+        tooThin += asked.length;
+        continue;
+      }
+      const above = fits(framedPositive, true, asked);
+      const below = bothHalves ? fits(framedNegative, false, asked) : above.map(() => true);
+      const kept = asked.filter((_, index) => above[index] && below[index]);
+      points.push(...kept);
+      tooThin += asked.length - kept.length;
+      continue;
+    }
     let spots = placeConnectorsOnPiece(rings, basePlacement);
     if (!spots.length) {
       tooSmall += 1;
@@ -507,7 +532,7 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
     position,
     points,
     tongues: [],
-    tally: { placed: points.length, faces: ordered.length, tooSmall, tooThin },
+    tally: { placed: points.length, faces: ordered.length, tooSmall, tooThin, ...(options.spots?.length ? { spotsOnFace, spotsWithoutRoom } : {}) },
   };
 }
 
@@ -1146,8 +1171,8 @@ function tongueBox(runtime: ManifoldToplevel, tongue: SplitTongue, position: num
  * slice, for a groove as deep as set: the cut before may groove the same slice from its other end, up to that deep. With
  * `room.keepSides` (Split to fit) they never change.
  */
-function planSplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid, negative: ManifoldSolid, frame: SplitPlaneFrame, position: number, pieces: SectionRing[][], options: SplitConnectorOptions, created: Disposable[], room?: SplitConnectorRoom): SplitConnectorPlan {
-  const placed = placeSplitDovetails(pieces, options, uprightTongueAngle(frame));
+function planSplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid, negative: ManifoldSolid, frame: SplitPlaneFrame, position: number, pieces: SectionRing[][], options: SplitConnectorOptions, created: Disposable[], room?: SplitConnectorRoom, spots: readonly FramePoint[] = []): SplitConnectorPlan {
+  const placed = placeSplitDovetails(pieces, options, uprightTongueAngle(frame), spots);
   // A closed end cuts the tongues back here, in the plane's own frame, so the same end is closed whichever half gets the
   // grooves (Discussion #2695); a tongue it leaves no stretch counts as one the face had no room for.
   const closed = closeSplitTongues(placed.tongues, frame, options);
@@ -1183,7 +1208,7 @@ function planSplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid, 
     tongues: plan.tongues,
     dovetail: { dovetailWidth: found.dovetailWidth, dovetailDepth: found.dovetailDepth, turned: found.turned, upright: found.upright },
     ...(plan.swapped ? { swapped: true } : {}),
-    tally: { placed: plan.tongues.length, faces: found.faces, tooSmall: found.tooSmall, tooThin: found.tongues.length - plan.tongues.length },
+    tally: { placed: plan.tongues.length, faces: found.faces, tooSmall: found.tooSmall, tooThin: found.tongues.length - plan.tongues.length, ...(options.spots?.length ? { spotsOnFace: placed.spotsOnFace, spotsWithoutRoom: placed.spotsWithoutRoom } : {}) },
   };
 }
 

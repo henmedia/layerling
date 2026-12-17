@@ -196,7 +196,7 @@ import type { SplitConnectorPreviewState, SplitMode, SplitWorkplaneDirection } f
 import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, nudgeSplitPosition, snapSplitPositionToVertices, splitArrowDirection, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, swapSplitPlane, type SplitRotation } from "@/lib/modelSplit";
 import { rememberSplitConnectors, splitConnectorStart } from "@/lib/splitConnectorMemory";
 import { clampSplitFitBedHeight, clampSplitFitBedSide, clampSplitFitMargin, MAX_SPLIT_FIT_PIECES, SPLIT_FIT_BED_MAX, SPLIT_FIT_BED_MIN, SPLIT_FIT_MARGIN_MAX, splitFitBedOf, splitFitConnectorNeedsOneDirection, splitFitConnectorOverhang, splitFitConnectorReach, splitFitDirections, splitFitPlan, splitSessionWithMode, SPLIT_FIT_MARGIN_DEFAULT, type SplitFitBed, type SplitFitPlan } from "@/lib/splitFit";
-import { connectorHoleRadius, connectorPinGhost, filamentDowelLength, filamentDowels, normalizeSplitConnectorOptions, splitConnectorDefaults, splitMagnetPocket, DOWEL_FILAMENT_DIAMETER, SPLIT_CONNECTOR_KINDS, type SplitConnectorOptions, type SplitConnectorTally } from "@/lib/splitConnectors";
+import { connectorHoleRadius, connectorPinGhost, connectorSpotsOnPlanes, connectorSpotsWithout, MAX_CONNECTOR_SPOTS, toggleConnectorSpot, filamentDowelLength, filamentDowels, normalizeSplitConnectorOptions, splitConnectorDefaults, splitMagnetPocket, DOWEL_FILAMENT_DIAMETER, SPLIT_CONNECTOR_KINDS, type SplitConnectorOptions, type SplitConnectorTally } from "@/lib/splitConnectors";
 import { fileBackupName } from "@/lib/fileBackupRules";
 import { historyStateNameSuffix, requestHistoryStepList } from "./workplane/historyViewNames";
 import { useHistoryViewPicking } from "./workplane/useHistoryViewPicking";
@@ -662,6 +662,8 @@ type SplitSession = {
   error: string | null;
   /** The next click on a face sets the plane's position. */
   picking: boolean;
+  /** A click on the plane sets a connector spot there or takes one away (Discussion #2695). */
+  spotPicking?: boolean;
   /** Dowels, plugs or a dovetail to line the halves up again, or none (Discussion #832); each opening starts from none. */
   connectors: SplitConnectorOptions;
   /** Cut in two, or make each body longer at the plane by `stretch` mm (Discussions #506, #1569; minus: shorter). */
@@ -689,6 +691,19 @@ type SplitSession = {
    */
   pickedFace?: { axis: AlignAxis; rotation: SplitRotation; position: number } | null;
 };
+
+/**
+ * The connectors as the cut takes them: the spots set by hand (Discussion #2695) count only when Split cuts with its own
+ * plane or planes; to fit the printer or by colour the plate puts the planes, so the connectors are spread there.
+ */
+function splitSessionConnectors(session: Pick<SplitSession, "mode" | "connectors">): SplitConnectorOptions {
+  return session.mode === "split" || !session.connectors.spots.length ? session.connectors : { ...session.connectors, spots: [] };
+}
+
+/** The connectors without spots set by hand: the plane was turned, so the spots no longer lie on it. */
+function withoutConnectorSpots(connectors: SplitConnectorOptions): SplitConnectorOptions {
+  return connectors.spots.length ? { ...connectors, spots: [] } : connectors;
+}
 
 /** What Stretch fills its length with (Discussions #2493, #2494): a spacing of 0 is found from the body. */
 function stretchOptionsOf(session: Pick<SplitSession, "stretchFill" | "stretchPeriod">): StretchOptions {
@@ -10013,6 +10028,7 @@ export function LayerlingEditor({
       rotation: NO_SPLIT_ROTATION,
       position: plane.position,
       pivot: plane.origin,
+      connectors: withoutConnectorSpots(current.connectors),
       error: null,
     } : current);
   }, [splitTargetPoints]);
@@ -10047,7 +10063,7 @@ export function LayerlingEditor({
   const toggleSplitPick = useCallback(() => {
     if (!splitSession || splitSession.busy) return;
     const picking = !splitSession.picking;
-    setSplitSession({ ...splitSession, picking });
+    setSplitSession({ ...splitSession, picking, spotPicking: false });
     setNotice(t(picking ? "status.splitPick" : "status.splitReady"));
   }, [splitSession]);
 
@@ -10069,6 +10085,7 @@ export function LayerlingEditor({
         position: plane.position,
         pivot: plane.origin,
         picking: false,
+        connectors: withoutConnectorSpots(current.connectors),
         error: null,
         pickedFace: { axis: plane.axis, rotation: plane.rotation, position: plane.position },
       } : current;
@@ -10092,7 +10109,7 @@ export function LayerlingEditor({
       const throughOrigin = direction === "parallel" || !placementWorkplaneIsBase(workplane);
       const position = splitPositionAlongWorkplane(splitTargetPoints, centeredPlane, [origin.x, origin.y, origin.z], throughOrigin);
       const plane = modelSplitPlane(splitTargetPoints, orientation.axis, position, orientation.rotation);
-      return plane ? { ...current, axis: plane.axis, rotation: plane.rotation, position: plane.position, pivot: plane.origin, picking: false, error: null } : current;
+      return plane ? { ...current, axis: plane.axis, rotation: plane.rotation, position: plane.position, pivot: plane.origin, picking: false, connectors: withoutConnectorSpots(current.connectors), error: null } : current;
     });
     setNotice(t("status.splitReady"));
   }, [splitTargetPoints]);
@@ -10106,6 +10123,22 @@ export function LayerlingEditor({
     setSplitSession((current) => current && !current.busy ? { ...current, connectors: normalizeSplitConnectorOptions(patch, current.connectors), error: null } : current);
   }, []);
 
+  // Connector spots set by hand (Discussion #2695): the button turns clicking on the plane on and off, a click sets a
+  // spot there or takes away the one it lands on, and Clear takes them all away.
+  const toggleSplitSpotPick = useCallback(() => {
+    setSplitSession((current) => current && !current.busy ? { ...current, spotPicking: !current.spotPicking, picking: false, error: null } : current);
+  }, []);
+  const pickSplitSpot = useCallback((point: [number, number, number]) => {
+    setSplitSession((current) => {
+      if (!current || current.busy || !current.spotPicking) return current;
+      const spots = toggleConnectorSpot(current.connectors, point);
+      return spots ? { ...current, connectors: { ...current.connectors, spots }, error: null } : current;
+    });
+  }, []);
+  const clearSplitSpots = useCallback(() => {
+    setSplitSession((current) => current && !current.busy ? { ...current, connectors: withoutConnectorSpots(current.connectors), error: null } : current);
+  }, []);
+
   /*
    * Where the connectors would go, worked out in the worker as the split will work them out, a moment after the plane or
    * a setting stops moving: the panel says how many fit and the view marks them on the plane. A newer question calls off
@@ -10117,7 +10150,7 @@ export function LayerlingEditor({
     // Not for connectors the plan already refuses (dovetail or lip across several directions): the view would mark
     // connectors that cannot be made (Antigravity round 32).
     && (splitSession.mode === "split" || (splitSession.mode === "fit" && splitPlane.fixed && !splitFitRefusal(splitFit, splitSession.connectors)))
-    ? JSON.stringify([splitSession.mode, splitSession.connectors, splitPlane.normal, splitPlane.position, splitPlane.others?.map((other) => [other.axis, other.position]), splitSession.targetIds, splitSession.sourceFingerprint])
+    ? JSON.stringify([splitSession.mode, splitSessionConnectors(splitSession), splitPlane.normal, splitPlane.position, splitPlane.others?.map((other) => [other.axis, other.position]), splitSession.targetIds, splitSession.sourceFingerprint])
     : "";
   useEffect(() => {
     splitConnectorAbortRef.current?.abort();
@@ -10129,7 +10162,7 @@ export function LayerlingEditor({
     setSplitConnectorPreview({ state: "working" });
     const controller = new AbortController();
     splitConnectorAbortRef.current = controller;
-    const { connectors } = splitSession;
+    const connectors = splitSessionConnectors(splitSession);
     // Into more pieces, every plane's connectors, added up (Discussion #2244): each plane meets the selection where it
     // meets the piece it will cut, and checks connector depth within the slice it bounds, as the split does.
     // To fit the printer, the planes of each direction among themselves, the other directions' as dividers (splitFit.ts).
@@ -10149,7 +10182,12 @@ export function LayerlingEditor({
       controller.abort();
     };
   }, [splitConnectorQuestion]); // eslint-disable-line react-hooks/exhaustive-deps -- the question names everything it reads
-  const splitConnectorMarks = useMemo(() => {
+  // The spots set by hand, each on the plane nearest it, so they stay on the plane when it moves (Discussion #2695).
+  const splitSpotMarks = useMemo(() => {
+    if (!splitSession || !splitPlane || splitSession.mode !== "split" || splitSession.connectors.kind === "none" || splitSession.connectors.kind === "lip") return [];
+    return connectorSpotsOnPlanes(splitSession.connectors.spots, [splitPlane, ...(splitPlane.others ?? [])]);
+  }, [splitPlane, splitSession]);
+  const splitPreviewMarks = useMemo(() => {
     if (!splitSession || splitSession.connectors.kind === "none" || splitConnectorPreview.state !== "done") return null;
     // A dovetail shows its tongues' outlines, dowels and plugs the rings of their holes.
     if (splitSession.connectors.kind === "dovetail") return splitConnectorPreview.tongues?.length ? { points: [], radius: 0, tongues: splitConnectorPreview.tongues } : null;
@@ -10159,6 +10197,10 @@ export function LayerlingEditor({
     // Dowels, pieces of filament and pegs also lie through the plane as see-through bodies (Discussion #2251).
     return splitConnectorPreview.points.length ? { points: splitConnectorPreview.points, normals: splitConnectorPreview.normals, radius, pin: connectorPinGhost(splitSession.connectors) } : null;
   }, [splitConnectorPreview, splitSession]);
+  const splitConnectorMarks = useMemo(
+    () => (splitSpotMarks.length ? { ...(splitPreviewMarks ?? { points: [], radius: 0 }), spots: splitSpotMarks } : splitPreviewMarks),
+    [splitPreviewMarks, splitSpotMarks],
+  );
 
   /*
    * Stretch's see-through result (Discussion #2235): worked out in the worker as Stretch will work it out, a moment after
@@ -10205,7 +10247,7 @@ export function LayerlingEditor({
         + centeredPlane.normal[1] * current.pivot[1]
         + centeredPlane.normal[2] * current.pivot[2];
       const plane = modelSplitPlane(splitTargetPoints, current.axis, position, nextRotation);
-      return plane ? { ...current, rotation: nextRotation, position: plane.position, error: null } : current;
+      return plane ? { ...current, rotation: nextRotation, position: plane.position, connectors: withoutConnectorSpots(current.connectors), error: null } : current;
     });
   }, [splitTargetPoints]);
 
@@ -10265,7 +10307,7 @@ export function LayerlingEditor({
       setSplitSession((current) => current ? { ...current, busy: false, error: t("split.error.stretchInZone") } : current);
       return;
     }
-    const connectors = stretch !== undefined || session.connectors.kind === "none" ? undefined : session.connectors;
+    const connectors = stretch !== undefined || session.connectors.kind === "none" ? undefined : splitSessionConnectors(session);
     const stillCurrent = () => splitRunRef.current === runId && sourceContextIsCurrent();
     const cancelledMeanwhile = () => {
       splitRunRef.current += 1;
@@ -10286,7 +10328,7 @@ export function LayerlingEditor({
       }
       const colourCount = made.parts.length;
       const fitted = session.colorFit
-        ? await fitColorPieces(made.parts, session.fitBed, session.fitMargin, session.connectors, (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, splitAbort.signal, session.connectors.kind === "none" ? undefined : session.connectors, undefined, rebuildStretchedGroupRef.current))
+        ? await fitColorPieces(made.parts, session.fitBed, session.fitMargin, splitSessionConnectors(session), (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, splitAbort.signal, session.connectors.kind === "none" ? undefined : splitSessionConnectors(session), undefined, rebuildStretchedGroupRef.current))
         : null;
       if (splitRunRef.current !== runId) return;
       if (fitted?.status === "stale" || !sourceContextIsCurrent()) return cancelledMeanwhile();
@@ -10371,8 +10413,8 @@ export function LayerlingEditor({
         if (event.defaultPrevented || event.isComposing || escapeWasHandled(event)) return;
         event.preventDefault();
         event.stopImmediatePropagation();
-        if (splitSession.picking) {
-          setSplitSession((current) => current ? { ...current, picking: false } : current);
+        if (splitSession.picking || splitSession.spotPicking) {
+          setSplitSession((current) => current ? { ...current, picking: false, spotPicking: false } : current);
           setNotice(t("status.splitReady"));
         } else {
           cancelSplit();
@@ -23685,7 +23727,21 @@ export function LayerlingEditor({
         const pieces = params.pieces === undefined ? 2 : params.pieces as number;
         if (pieces > 2 && stretch !== undefined) throw new Error("pieces goes with a split, not with stretch");
         if (pieces > 2 && params.position !== undefined) throw new Error("pieces spreads the planes evenly over the objects - leave out position");
+        // Where the connectors go, set by hand (Discussion #2695): points in read_scene's numbers, x, z and elevation.
+        if (params.connectorSpots !== undefined && !Array.isArray(params.connectorSpots)) throw new Error("connectorSpots must be a list of points, each { x, z, elevation }");
+        const mcpSpots = Array.isArray(params.connectorSpots) ? params.connectorSpots.map((entry): [number, number, number] => {
+          const point = (entry ?? {}) as Record<string, unknown>;
+          const spot: [number, number, number] = [Number(point.x), Number(point.elevation), Number(point.z)];
+          if (typeof point.x !== "number" || typeof point.z !== "number" || typeof point.elevation !== "number" || !spot.every(Number.isFinite)) {
+            throw new Error("Each of connectorSpots needs a number for x, z and elevation");
+          }
+          return spot;
+        }) : undefined;
+        if (mcpSpots && mcpSpots.length > MAX_CONNECTOR_SPOTS) throw new Error(`connectorSpots takes at most ${MAX_CONNECTOR_SPOTS} points`);
+        if (mcpSpots && (connectorKind === "none" || connectorKind === "lip")) throw new Error("connectorSpots goes with connectors dowels, plugs, dovetail or magnets");
+        if (mcpSpots && (params.fitPrinter === true || params.byColor === true)) throw new Error("connectorSpots goes with a split by axis and position or pieces - with fitPrinter or byColor the plate puts the planes");
         const connectors = normalizeSplitConnectorOptions({
+          spots: mcpSpots,
           dowelBase: params.dowelBase,
           dowelFilament: params.dowelFilament,
           kind: connectorKind,
@@ -23727,7 +23783,11 @@ export function LayerlingEditor({
                       : { diameter: connectors.diameter, depth: connectors.depth }),
               ...(connectors.kind === "dowels" ? { dowelBase: connectors.dowelBase && !connectors.dowelFilament, dowelFilament: connectors.dowelFilament } : {}),
               clearance: connectors.clearance,
-              ...(tally ?? { placed: 0, faces: 0, tooSmall: 0, tooThin: 0 }),
+              ...(() => {
+                // The spots' counts the cuts kept apart become one: how many got no connector (Discussion #2695).
+                const { spotsOnFace: _onFace, spotsWithoutRoom: _withoutRoom, ...counts } = tally ?? { placed: 0, faces: 0, tooSmall: 0, tooThin: 0 };
+                return connectors.spots.length ? { ...counts, spots: connectors.spots.length, offFace: connectorSpotsWithout(tally ?? {}, connectors.spots.length) } : counts;
+              })(),
             },
           });
         // To fit the printer (splitFit.ts), as the panel's Fit printer: the plate puts the planes, in X, Y and Z at once.
@@ -28809,6 +28869,8 @@ export function LayerlingEditor({
           onSplitPositionChange={changeSplitPosition}
           splitSurfacePick={Boolean(splitSession?.picking)}
           onSplitSurfacePick={pickSplitSurface}
+          splitSpotPick={Boolean(splitSession?.spotPicking && splitSession.mode === "split" && splitSession.connectors.kind !== "none" && splitSession.connectors.kind !== "lip")}
+          onSplitSpotPick={pickSplitSpot}
           placementWorkplane={historyViewState ? historyViewState.placementWorkplane : placementWorkplane}
           workplaneHidden={workplaneHidden}
           onToggleWorkplaneHidden={() => {
@@ -29789,7 +29851,7 @@ export function LayerlingEditor({
           colorFit={splitSession.colorFit}
           onColorDepthChange={(depth) => setSplitSession((current) => current && !current.busy ? { ...current, colorDepth: depth, error: null } : current)}
           onColorFitChange={(colorFit) => setSplitSession((current) => current && !current.busy ? { ...current, colorFit, error: null } : current)}
-          onModeChange={(mode) => setSplitSession((current) => current && !current.busy ? splitSessionWithMode(current, mode) : current)}
+          onModeChange={(mode) => setSplitSession((current) => current && !current.busy ? { ...splitSessionWithMode(current, mode), spotPicking: mode === "split" && Boolean(current.spotPicking) } : current)}
           onStretchChange={(value) => setSplitSession((current) => current && !current.busy ? { ...current, stretch: Math.max(-MAX_STRETCH_LENGTH, Math.min(MAX_STRETCH_LENGTH, value)), error: null } : current)}
           onPickToggle={toggleSplitPick}
           onAxisChange={changeSplitAxis}
@@ -29800,6 +29862,9 @@ export function LayerlingEditor({
           seeThrough={splitSeeThrough}
           onSeeThroughChange={setSplitSeeThrough}
           onConnectorsChange={changeSplitConnectors}
+          spotPicking={Boolean(splitSession.spotPicking)}
+          onSpotPickToggle={toggleSplitSpotPick}
+          onSpotsClear={clearSplitSpots}
           onApply={() => void applySplit()}
           onCancel={cancelSplit}
         />

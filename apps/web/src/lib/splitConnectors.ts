@@ -52,6 +52,9 @@ export const SPLIT_CONNECTOR_KINDS: readonly SplitConnectorKind[] = ["none", "do
  * nothing is printed beside the halves. Magnets take `count`, `clearance` (round the magnet, per side) and their own size: `magnetDiameter` and
  * `magnetHeight` in mm, and `magnetWell` for the glue well below each pocket. A lip takes `depth`, how far its recess
  * goes into its half, `clearance`, and `lipWidth`, how thick the ring is, in mm (0: half of the thinnest wall).
+ * `spots` are places set by hand (Discussion #2695), world points on or near the plane: a piece of the cut face with a
+ * spot on it gets its dowels, plugs, magnets or dovetail tongues there instead of spread by `count` (placeConnectorsAtSpots,
+ * placeSplitDovetails); a piece without one keeps them spread. A lip has none.
  */
 /** Which end of a dovetail's tongues is closed: the one towards the plus or the minus side of the world axis they run most along. */
 export type DovetailStopEnd = "plus" | "minus";
@@ -76,6 +79,7 @@ export type SplitConnectorOptions = {
   magnetHeight: number;
   magnetWell: boolean;
   lipWidth: number;
+  spots: Vec3[];
 };
 
 export const SPLIT_CONNECTOR_DEFAULTS: SplitConnectorOptions = {
@@ -98,6 +102,7 @@ export const SPLIT_CONNECTOR_DEFAULTS: SplitConnectorOptions = {
   magnetHeight: MAGNET_POCKET_DEFAULTS.height,
   magnetWell: MAGNET_POCKET_DEFAULTS.well,
   lipWidth: 0,
+  spots: [],
 };
 /** A lip thinner than this snaps off, and a wall left thinner than this beside its recess splits, in mm: two lines of a 0.4 mm nozzle. */
 export const MIN_LIP_WIDTH = 0.8;
@@ -121,6 +126,8 @@ export const MIN_CONNECTOR_DEPTH = 2;
 export const MAX_CONNECTOR_DEPTH = 30;
 /** On each piece of the cut face; 0 leaves it to the piece's size. */
 export const MAX_CONNECTOR_COUNT = 16;
+/** At most this many connector spots set by hand, all cuts together (Discussion #2695). */
+export const MAX_CONNECTOR_SPOTS = 32;
 export const MAX_CONNECTOR_CLEARANCE = 0.5;
 /**
  * How much material a connector keeps round it beyond its own diameter, in mm: about three lines of a 0.4 mm nozzle, as
@@ -252,7 +259,25 @@ export function normalizeSplitConnectorOptions(value?: Partial<Record<keyof Spli
   if (typeof value?.magnetWell === "boolean") result.magnetWell = value.magnetWell;
   const lipWidth = finiteNumber(value?.lipWidth);
   if (lipWidth !== null) result.lipWidth = lipWidth <= 0 ? 0 : clamp(lipWidth, MIN_LIP_WIDTH, MAX_LIP_WIDTH);
+  if (Array.isArray(value?.spots)) result.spots = normalizeConnectorSpots(value.spots);
   return result;
+}
+
+/**
+ * Connector spots set by hand (Discussion #2695): each a point of three finite numbers, given as [x, y, z] or as
+ * { x, y, z }, rounded to a thousandth of a millimetre; anything else is dropped, and only the first MAX_CONNECTOR_SPOTS
+ * are kept.
+ */
+export function normalizeConnectorSpots(value: readonly unknown[]): Vec3[] {
+  const spots: Vec3[] = [];
+  for (const entry of value) {
+    if (spots.length >= MAX_CONNECTOR_SPOTS) break;
+    const raw = Array.isArray(entry) ? entry : entry && typeof entry === "object" ? [(entry as Record<string, unknown>).x, (entry as Record<string, unknown>).y, (entry as Record<string, unknown>).z] : null;
+    if (!raw || raw.length !== 3) continue;
+    const point = raw.map((part) => (typeof part === "number" && Number.isFinite(part) ? round3(part) : null));
+    if (point.every((part): part is number => part !== null)) spots.push(point as Vec3);
+  }
+  return spots;
 }
 
 /**
@@ -778,6 +803,102 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
   return [];
 }
 
+/**
+ * The spots set by hand (Discussion #2695) that belong to the cut at `position`, in the plane's frame: each world point
+ * dropped square onto the plane. With `room` (a cut into several pieces, splitConnectorRoom) a spot belongs to the plane
+ * nearest it: only those from `room.below` under the plane to `room.above` over it, so each spot is used by one cut.
+ */
+export function splitSpotsOnPlane(spots: readonly (readonly [number, number, number])[], frame: SplitPlaneFrame, position: number, room?: { above: number; below: number }): Vec2[] {
+  const dot = (a: readonly number[], b: readonly number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  return spots
+    .filter((spot) => {
+      if (!room) return true;
+      const off = dot(spot, frame.n) - position;
+      return off >= -room.below - 1e-9 && off < room.above - 1e-9;
+    })
+    .map((spot): Vec2 => [round3(dot(spot, frame.u)), round3(dot(spot, frame.v))]);
+}
+
+/**
+ * The spots after a click at `point` on the plane (Discussion #2695): the spot the click lands on is taken away - within
+ * the connector's radius and a millimetre, at least 2 mm - and otherwise a spot is set there. Null when nothing changes:
+ * MAX_CONNECTOR_SPOTS are set already, or the point is no point.
+ */
+export function toggleConnectorSpot(options: Pick<SplitConnectorOptions, "kind" | "spots" | "diameter" | "dovetailWidth" | "magnetDiameter" | "magnetHeight" | "magnetWell" | "clearance" | "dowelFilament">, point: readonly [number, number, number]): Vec3[] | null {
+  if (!point.every(Number.isFinite)) return null;
+  const radius = options.kind === "dovetail" ? options.dovetailWidth / 2 : connectorFootprint(options) / 2;
+  const reach = Math.max(2, radius + 1);
+  let nearest = -1;
+  let nearestDistance = Number.POSITIVE_INFINITY;
+  options.spots.forEach((spot, index) => {
+    const distance = Math.hypot(spot[0] - point[0], spot[1] - point[1], spot[2] - point[2]);
+    if (distance <= reach && distance < nearestDistance) {
+      nearest = index;
+      nearestDistance = distance;
+    }
+  });
+  if (nearest >= 0) return options.spots.filter((_, index) => index !== nearest);
+  if (options.spots.length >= MAX_CONNECTOR_SPOTS) return null;
+  return [...options.spots, point.map(round3) as Vec3];
+}
+
+/**
+ * Each spot dropped square onto the plane nearest it among `planes` (Discussion #2695), where the view marks it: a spot
+ * stays on its plane when the plane is moved along its normal, and a cut into several pieces shows each on its own plane.
+ */
+export function connectorSpotsOnPlanes(spots: readonly (readonly [number, number, number])[], planes: ReadonlyArray<{ normal: readonly [number, number, number]; position: number }>): Vec3[] {
+  if (!planes.length) return [];
+  return spots.map((spot): Vec3 => {
+    let off = Number.POSITIVE_INFINITY;
+    let normal: readonly number[] = planes[0].normal;
+    for (const plane of planes) {
+      const length = Math.hypot(...plane.normal) || 1;
+      const unit = plane.normal.map((value) => value / length);
+      const distance = spot[0] * unit[0] + spot[1] * unit[1] + spot[2] * unit[2] - plane.position;
+      if (Math.abs(distance) < Math.abs(off)) {
+        off = distance;
+        normal = unit;
+      }
+    }
+    return [spot[0] - off * normal[0], spot[1] - off * normal[1], spot[2] - off * normal[2]];
+  });
+}
+
+/** The spots that lie on this piece of the cut face, given by its outside and its holes: in its material, not in a hole. */
+export function spotsOnPiece(rings: readonly SectionRing[], spots: readonly Vec2[]): Vec2[] {
+  const usable = rings.filter((ring) => ring.length >= 3);
+  return spots.filter(([x, y]) => insideRings(usable, x, y));
+}
+
+/**
+ * Where the connectors go on a piece of the cut face when their spots are set by hand (Discussion #2695): at each spot
+ * with room round it - its middle at least the connector's radius and a wall (or `edgeMargin`) from every edge, and the
+ * connector's diameter and a wall from the spot kept before - in the order the spots were set. A spot without that room
+ * is left out; it is not moved, so a connector never turns up anywhere but where it was asked for.
+ */
+export function placeConnectorsAtSpots(rings: readonly SectionRing[], spots: readonly Vec2[], options: Pick<ConnectorPlacement, "diameter" | "edgeMargin">): Vec2[] {
+  const usable = rings.filter((ring) => ring.length >= 3);
+  if (!usable.length || !(options.diameter > 0)) return [];
+  const margin = options.edgeMargin !== undefined && options.edgeMargin > 0 ? options.edgeMargin : options.diameter / 2 + CONNECTOR_WALL;
+  const spacing = options.diameter + CONNECTOR_WALL;
+  const edges = new Float64Array(usable.reduce((sum, ring) => sum + ring.length, 0) * 4);
+  let offset = 0;
+  for (const ring of usable) {
+    ring.forEach(([x, y], index) => {
+      const [nextX, nextY] = ring[(index + 1) % ring.length];
+      edges.set([x, y, nextX, nextY], offset);
+      offset += 4;
+    });
+  }
+  const kept: Vec2[] = [];
+  for (const [x, y] of spots) {
+    if (!insideRings(usable, x, y) || edgeDistance(edges, x, y) < margin - 1e-9) continue;
+    if (kept.some((other) => squaredDistance({ x, y }, { x: other[0], y: other[1] }) < spacing * spacing - 1e-9)) continue;
+    kept.push([round3(x), round3(y)]);
+  }
+  return kept;
+}
+
 /** What a split's connectors came to: how many were made, on how many pieces of cut face, and why some got none. */
 export type SplitConnectorTally = {
   /** Connectors made, all pieces together. */
@@ -790,7 +911,23 @@ export type SplitConnectorTally = {
   tooThin: number;
   /** The shallowest lip depth actually used (mm), when at least one lip was made shallower than set. */
   lipDepth?: number;
+  /**
+   * Spots set by hand (Discussion #2695) that lay on a piece of this cut face, and of those the ones without room for a
+   * connector: too near the face's edge or the spot before. A spot on no piece is counted by none of the cuts and bodies,
+   * so the spots without a connector are worked out from all of them together (connectorSpotsWithout).
+   */
+  spotsOnFace?: number;
+  spotsWithoutRoom?: number;
 };
+
+/**
+ * How many of `spotCount` spots set by hand got no connector, other than for a half too thin there (that is `tooThin`):
+ * those on no piece of any cut face and those without room on theirs. 0 without spots.
+ */
+export function connectorSpotsWithout(tally: Pick<SplitConnectorTally, "spotsOnFace" | "spotsWithoutRoom">, spotCount: number) {
+  if (!(spotCount > 0)) return 0;
+  return Math.max(0, spotCount - (tally.spotsOnFace ?? 0)) + (tally.spotsWithoutRoom ?? 0);
+}
 
 export const NO_CONNECTORS: SplitConnectorTally = { placed: 0, faces: 0, tooSmall: 0, tooThin: 0 };
 
@@ -804,6 +941,7 @@ export function addConnectorTallies(a: SplitConnectorTally, b: SplitConnectorTal
     tooSmall: a.tooSmall + b.tooSmall,
     tooThin: a.tooThin + b.tooThin,
     ...(lipDepth !== undefined ? { lipDepth } : {}),
+    ...(a.spotsOnFace !== undefined || b.spotsOnFace !== undefined ? { spotsOnFace: (a.spotsOnFace ?? 0) + (b.spotsOnFace ?? 0), spotsWithoutRoom: (a.spotsWithoutRoom ?? 0) + (b.spotsWithoutRoom ?? 0) } : {}),
   };
 }
 
@@ -1067,18 +1205,19 @@ export type SplitTongueStop = { side: "start" | "end"; at: number };
  * running `angle` degrees from u towards v: up to `count` (0: as many as its size suits), each with its margin from every
  * edge along a stretch at least its own width long - or, where no such stretch has room, MIN_DOVETAIL_HOLD long, as
  * through a thin plate - and twice the margin from the next. An empty list when the piece has no room for one; when fewer
- * than asked fit, they share the piece for that many.
+ * than asked fit, they share the piece for that many. With `spots` set by hand (Discussion #2695) a tongue runs through
+ * each spot instead, where it has its room there and keeps twice the margin from the one before; `count` is not read.
  */
-export function placeDovetailsOnPiece(rings: readonly SectionRing[], options: Pick<SplitConnectorOptions, "count"> & DovetailMeasures, angle: number): SplitTongue[] {
+export function placeDovetailsOnPiece(rings: readonly SectionRing[], options: Pick<SplitConnectorOptions, "count"> & DovetailMeasures, angle: number, spots?: readonly Vec2[]): SplitTongue[] {
   const usable = rings.filter((ring) => ring.length >= 3);
   if (!usable.length || !(options.dovetailWidth > 0)) return [];
-  const placed = dovetailsOnPiece(usable, options, angle, options.dovetailWidth);
+  const placed = dovetailsOnPiece(usable, options, angle, options.dovetailWidth, spots);
   if (placed.length || !(options.dovetailWidth > MIN_DOVETAIL_HOLD)) return placed;
-  return dovetailsOnPiece(usable, options, angle, MIN_DOVETAIL_HOLD);
+  return dovetailsOnPiece(usable, options, angle, MIN_DOVETAIL_HOLD, spots);
 }
 
 /** placeDovetailsOnPiece with the stretch each tongue needs at least, `holdLength` long, on rings with three corners or more. */
-function dovetailsOnPiece(usable: readonly SectionRing[], options: Pick<SplitConnectorOptions, "count"> & DovetailMeasures, angle: number, holdLength: number): SplitTongue[] {
+function dovetailsOnPiece(usable: readonly SectionRing[], options: Pick<SplitConnectorOptions, "count"> & DovetailMeasures, angle: number, holdLength: number, spots?: readonly Vec2[]): SplitTongue[] {
   const margin = dovetailEdgeMargin(options);
   const topHalf = dovetailTopWidth(options) / 2;
   const edgeCount = usable.reduce((sum, ring) => sum + ring.length, 0);
@@ -1138,6 +1277,18 @@ function dovetailsOnPiece(usable: readonly SectionRing[], options: Pick<SplitCon
   };
 
   const spacing = 2 * margin;
+  if (spots) {
+    // Set by hand: the line through each spot, in the order the spots were set, where it has room and keeps clear of the
+    // ones taken before (Discussion #2695).
+    const chosen: number[] = [];
+    for (const spot of spots) {
+      const t = alongTongues(angle, spot)[1];
+      if (!(t > minT + margin && t < maxT - margin) || !fits(t)) continue;
+      if (chosen.some((other) => Math.abs(other - t) < spacing - 1e-9)) continue;
+      chosen.push(t);
+    }
+    return chosen.map(tongueOn);
+  }
   const wanted = options.count > 0 ? Math.round(options.count) : autoDovetailCount(total / length, options.dovetailWidth);
   for (let count = Math.max(1, wanted); count >= 1; count -= 1) {
     // The highest line each tongue may take and still leave room for the ones after it, from the last back to the first
@@ -1234,43 +1385,50 @@ export function uprightTongueAngle(frame: SplitPlaneFrame): number | null {
  * the face, the tongues then run that way first, made smaller as far as needed (Discussion #2129): a tongue running up a
  * standing face prints as it is, one running across it stands out sideways and needs supports under it. Only when even
  * the smallest has no room upright are the ways above tried. `upright` in the answer says the tongues run up the face.
+ *
+ * `spots` are set by hand, in the plane's frame (Discussion #2695): a piece with a spot on it gets a tongue through each
+ * spot that has room (placeDovetailsOnPiece), a piece without one keeps its tongues spread. `spotsOnFace` in the answer
+ * counts the spots on a piece and `spotsWithoutRoom` those of them that got no tongue; between two tries that give the
+ * same pieces tongues, the one that leaves out fewer spots is taken.
  */
-export function placeSplitDovetails(pieces: ReadonlyArray<readonly SectionRing[]>, options: Pick<SplitConnectorOptions, "count" | "dovetailTurn" | "dovetailAutoTurn"> & DovetailMeasures, upright: number | null = null) {
+export function placeSplitDovetails(pieces: ReadonlyArray<readonly SectionRing[]>, options: Pick<SplitConnectorOptions, "count" | "dovetailTurn" | "dovetailAutoTurn"> & DovetailMeasures, upright: number | null = null, spots: readonly Vec2[] = []) {
   const ordered = orderedPieces(pieces);
   const longWay = cutFaceLongWay(ordered);
   const turns = options.dovetailAutoTurn ? [0, 90] : [options.dovetailTurn];
-  type Placed = { angle: number; tongues: SplitTongue[]; faces: number; tooSmall: number; dovetailWidth: number; dovetailDepth: number; turned: boolean; upright: boolean };
+  type Placed = { angle: number; tongues: SplitTongue[]; faces: number; tooSmall: number; spotsOnFace: number; spotsWithoutRoom: number; dovetailWidth: number; dovetailDepth: number; turned: boolean; upright: boolean };
   let best: Placed | null = null;
+  const own = ordered.map((rings) => spotsOnPiece(rings, spots));
+  const spotsOnFace = own.reduce((sum, list) => sum + list.length, 0);
+  /** Every piece's tongues running `angle` degrees, with `measures`: the tongues, the pieces that got none and the spots left out. */
+  const placeAll = (measures: Pick<SplitConnectorOptions, "count"> & DovetailMeasures, angle: number) => {
+    const tongues: SplitTongue[] = [];
+    let tooSmall = 0;
+    let spotsWithoutRoom = 0;
+    ordered.forEach((rings, index) => {
+      const placed = placeDovetailsOnPiece(rings, measures, angle, own[index].length ? own[index] : undefined);
+      if (!placed.length) tooSmall += 1;
+      spotsWithoutRoom += own[index].length ? own[index].length - placed.length : 0;
+      tongues.push(...placed);
+    });
+    return { tongues, tooSmall, spotsOnFace, spotsWithoutRoom };
+  };
+  const better = (tried: Placed) => !best || tried.tooSmall < best.tooSmall || (tried.tooSmall === best.tooSmall && tried.spotsWithoutRoom < best.spotsWithoutRoom);
   if (options.dovetailAutoTurn && upright !== null) {
     const angle = foldLineAngle(upright);
     for (const size of dovetailSizesToTry(options)) {
       const measures = { ...options, ...size };
-      const tongues: SplitTongue[] = [];
-      let tooSmall = 0;
-      for (const rings of ordered) {
-        const placed = placeDovetailsOnPiece(rings, measures, angle);
-        if (!placed.length) tooSmall += 1;
-        tongues.push(...placed);
-      }
-      const tried: Placed = { angle, tongues, faces: ordered.length, tooSmall, ...size, turned: false, upright: true };
-      if (tooSmall === 0) return tried;
-      if (!best || tooSmall < best.tooSmall) best = tried;
+      const tried: Placed = { angle, ...placeAll(measures, angle), faces: ordered.length, ...size, turned: false, upright: true };
+      if (tried.tooSmall === 0 && tried.spotsWithoutRoom === 0) return tried;
+      if (better(tried)) best = tried;
     }
   }
   for (const size of dovetailSizesToTry(options)) {
     for (const turn of turns) {
       const measures = { ...options, ...size };
       const angle = foldLineAngle(longWay + turn);
-      const tongues: SplitTongue[] = [];
-      let tooSmall = 0;
-      for (const rings of ordered) {
-        const placed = placeDovetailsOnPiece(rings, measures, angle);
-        if (!placed.length) tooSmall += 1;
-        tongues.push(...placed);
-      }
-      const tried: Placed = { angle, tongues, faces: ordered.length, tooSmall, ...size, turned: options.dovetailAutoTurn && turn !== 0, upright: false };
-      if (tooSmall === 0) return tried;
-      if (!best || tooSmall < best.tooSmall) best = tried;
+      const tried: Placed = { angle, ...placeAll(measures, angle), faces: ordered.length, ...size, turned: options.dovetailAutoTurn && turn !== 0, upright: false };
+      if (tried.tooSmall === 0 && tried.spotsWithoutRoom === 0) return tried;
+      if (better(tried)) best = tried;
     }
   }
   return best!;
