@@ -28,7 +28,7 @@
     "body": {
       "en": "Split's dovetail can now stop short of one edge of the cut face, so the joint can't be seen from that side. Set Closed end in mm (0 keeps both ends open) and pick under Closed at which end stays shut. The halves slide together from the open end.",
       "da": "Svalehalen i Del kan nu stoppe før den ene kant af snitfladen, så samlingen ikke kan ses fra den side. Indstil Lukket ende i mm (0 holder begge ender åbne), og vælg under Lukket ved, hvilken ende der skal være lukket. Halvdelene skydes sammen fra den åbne ende.",
-      "de": "Der Schwalbenschwanz beim Teilen kann jetzt kurz vor einer Kante der Schnittfläche enden, sodass man die Verbindung von dieser Seite nicht sieht. Stelle „Geschlossenes Ende“ in mm ein (0 lässt beide Enden offen) und wähle unter „Geschlossen bei“, welches Ende zu bleibt. Die Hälften werden vom offenen Ende her zusammengeschoben."
+      "de": "Der Schwalbenschwanz beim Teilen kann jetzt kurz vor einer Kante der Schnittfläche enden, sodass man die Verbindung von dieser Seite nicht sieht. Stelle „Geschlossenes Ende“ in mm ein (0 lässt beide Enden offen) und wähle unter „Geschlossen am“, welches Ende zu bleibt. Die Hälften werden vom offenen Ende her zusammengeschoben."
     },
     "guide": {
       "section": "splitting"
@@ -46,9 +46,9 @@
       "de": "Griffmulden am Schraubdeckel"
     },
     "body": {
-      "en": "A smooth screw or bayonet cap is hard to turn. Make lid can now give it ridges with round notches between them: set how many, how wide and how deep. The rim's wall keeps its full strength.",
-      "da": "Et glat skrue- eller bajonetlåg er svært at dreje. Lav låg kan nu give det ribber med runde riller imellem: indstil antal, bredde og dybde. Kantens væg beholder sin fulde styrke.",
-      "de": "Ein glatter Schraub- oder Bajonettdeckel lässt sich schlecht drehen. „Deckel erstellen“ kann ihm jetzt Rippen mit runden Mulden dazwischen geben: Anzahl, Breite und Tiefe stellst du ein. Die Wand des Randes bleibt voll stark."
+      "en": "A smooth screw or bayonet cap is hard to turn. The Lid tool can now give it ridges with round notches between them: set how many, how wide and how deep. The rim's wall keeps its full strength.",
+      "da": "Et glat skrue- eller bajonetlåg er svært at dreje. Værktøjet Låg kan nu give det ribber med runde riller imellem: indstil antal, bredde og dybde. Kantens væg beholder sin fulde styrke.",
+      "de": "Ein glatter Schraub- oder Bajonettdeckel lässt sich schlecht drehen. Das Werkzeug „Deckel“ kann ihm jetzt Rippen mit runden Mulden dazwischen geben: Anzahl, Breite und Tiefe stellst du ein. Die Wand des Randes bleibt voll stark."
     },
     "guide": {
       "section": "lid"
