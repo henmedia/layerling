@@ -190,7 +190,7 @@ Toiminto {{ui:sketch.undo}} peruu muistiinpanon samoin kuin viivan, ja {{ui:sket
 ### Näkymä ja mitat
 
 ::: Näkymän liikuttaminen
-Vieritä näkymää hiiren keskipainikkeella tai pitämällä [[Shift]] tai [[Ctrl]] painettuna ja vetämällä hiiren oikealla painikkeella, kuten 3D-muokkaimessa.
+Vieritä näkymää hiiren keskipainikkeella tai pitämällä [[Shift]] tai [[Ctrl]] painettuna ja vetämällä hiiren oikealla painikkeella, kuten 3D-muokkaimessa. Näkymä liikkuu myös, kun vedät vasemmalla painikkeella [[Ctrl]] painettuna.
 Jos keskipainiketta ei ole – esimerkiksi kannettavan kosketuslevyllä – asetus {{ui:camera.showScrollbars}} palkissa {{ui:camera.controls}} tuo luonnokseen samat kaksi vierityspalkkia kuin 3D-muokkaimessa: toisen alareunaan ja toisen oikeaan reunaan.
 Kun mitään ei ole valittuna, myös [[Ctrl]] yhdessä nuolinäppäinten kanssa liikuttaa näkymää: kymmenesosan näkymästä yhdellä painalluksella, ja puolet näkymästä myös [[Shift]] painettuna; luonnos liikkuu nuolten osoittamaan suuntaan.
 [[Home]] sovittaa koko luonnoksen näkymään, [[F]] tarkentaa valintaan (kun mitään ei ole valittuna, koko luonnokseen) ja [[+]] sekä [[−]] lähentävät ja loitontavat, kuten 3D-muokkaimessa.

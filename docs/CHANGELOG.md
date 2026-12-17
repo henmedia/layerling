@@ -22,6 +22,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Changed
 
+- **Sketch: Cmd or Ctrl with the left button shifts the view (Discussion #2808, tomzehner1):** As in the 3D view; until now a sketch took only the middle button, or the right one with a modifier.
 - **Dividers: up to 30 each way instead of 8 (asked in the Facebook group, a box for a row of small booklets):** Hollow's evenly spaced dividers across and along and the Nordic Box's dividers now go to 30, also through MCP. Forty each way would still build, but takes about a minute, the limit of the shell's clock.
 - **Ribbon: Check clearance, Print check and Print analysis have a group of their own (Discussion #2805):** They stood under Combine although none of them joins bodies. They are now in a new group, Print, before File. It moves, folds and can be taken out like every group; the buttons keep their ids, so favourites, hidden buttons and keys stay. Idea by @Elkniwt.
 

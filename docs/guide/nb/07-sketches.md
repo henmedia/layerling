@@ -190,7 +190,7 @@ Dra i nålen for å flytte det; et klikk på nålen folder kortet sammen.
 ### Visning og mål
 
 ::: Flytte visningen
-Panorer med midtre museknapp, eller med [[Shift]] eller [[Ctrl]] pluss høyre museknapp, som i 3D-editoren.
+Panorer med midtre museknapp, eller med [[Shift]] eller [[Ctrl]] pluss høyre museknapp, som i 3D-editoren. Du kan også dra med venstre museknapp mens du holder [[Ctrl]] nede.
 Uten midtre museknapp, for eksempel på styreflaten til en bærbar PC, gir {{ui:camera.showScrollbars}} i {{ui:camera.controls}} skissen de samme to rullefeltene som i 3D-editoren: ett langs bunnen og ett langs høyre kant.
 Når ingenting er valgt, forskyver [[Ctrl]] og piltastene den også: en tidel av visningen per trykk, halvparten med [[Shift]] i tillegg; skissen flytter seg dit pilene peker.
 [[Home]] tilpasser hele skissen til visningen, [[F]] zoomer til utvalget (eller hele skissen når ingenting er valgt), og [[+]] og [[−]] zoomer inn og ut, som i 3D-editoren.

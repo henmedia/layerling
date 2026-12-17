@@ -190,7 +190,7 @@ Trascina il fermaglio per spostarla; un clic sul fermaglio comprime la scheda.
 ### Vista e misure
 
 ::: Spostare la vista
-Sposta la vista con il tasto centrale del mouse oppure con [[Shift]] o [[Ctrl]] insieme al tasto destro, come nell’editor 3D.
+Sposta la vista con il tasto centrale del mouse oppure con [[Shift]] o [[Ctrl]] insieme al tasto destro, come nell’editor 3D. Anche trascinando con il tasto sinistro mentre tieni premuto [[Ctrl]] sposti la vista.
 Senza tasto centrale, per esempio sul touchpad di un portatile, {{ui:camera.showScrollbars}} in {{ui:camera.controls}} dà allo schizzo le stesse due barre di scorrimento dell’editor 3D: una in basso e una lungo il bordo destro.
 Senza nulla selezionato, anche [[Ctrl]] e i tasti freccia la fanno scorrere: un decimo della vista a ogni pressione, metà anche con [[Shift]]; lo schizzo si sposta nella direzione indicata.
 [[Home]] adatta l’intero schizzo alla vista, [[F]] ingrandisce la selezione (senza selezione, tutto lo schizzo) e [[+]] e [[−]] ingrandiscono e rimpiccioliscono, come nell’editor 3D.

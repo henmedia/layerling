@@ -190,7 +190,7 @@ Sleep aan de speld om haar te verplaatsen; een klik op de speld klapt de kaart i
 ### Weergave en maten
 
 ::: Het beeld verschuiven
-Verschuif het beeld met de middelste muisknop, of met [[Shift]] of [[Ctrl]] plus de rechtermuisknop, net als in de 3D-editor.
+Verschuif het beeld met de middelste muisknop, of met [[Shift]] of [[Ctrl]] plus de rechtermuisknop, net als in de 3D-editor. Slepen met de linkermuisknop terwijl je [[Ctrl]] ingedrukt houdt, verschuift ook.
 Zonder middelste muisknop, bijvoorbeeld op het touchpad van een laptop, geeft {{ui:camera.showScrollbars}} in {{ui:camera.controls}} de schets dezelfde twee schuifbalken als de 3D-editor: een onderaan en een langs de rechterrand.
 Als er niets geselecteerd is, schuiven [[Ctrl]] en de pijltjestoetsen het beeld ook: een tiende van het beeld per druk, de helft met [[Shift]] erbij; de schets beweegt de kant op waarnaar ze wijzen.
 [[Home]] past de hele schets in beeld, [[F]] zoomt in op de selectie (zonder selectie op de hele schets), en [[+]] en [[−]] zoomen in en uit, net als in de 3D-editor.

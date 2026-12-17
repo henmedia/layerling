@@ -190,7 +190,7 @@ Tažením za špendlík ji přesunete; kliknutím na špendlík kartu sbalíte.
 ### Pohled a kóty
 
 ::: Posun pohledu
-Posouvejte prostředním tlačítkem myši nebo pravým tlačítkem se [[Shift]] či [[Ctrl]], jako ve 3D editoru.
+Posouvejte prostředním tlačítkem myši nebo pravým tlačítkem se [[Shift]] či [[Ctrl]], jako ve 3D editoru. Posouvat jde také tažením levým tlačítkem se stisknutou klávesou [[Ctrl]].
 Bez prostředního tlačítka, třeba na touchpadu notebooku, dá {{ui:camera.showScrollbars}} v panelu {{ui:camera.controls}} náčrtu stejné dva posuvníky jako ve 3D editoru: jeden dole, druhý u pravého okraje.
 Když není nic vybráno, posouvají pohled i [[Ctrl]] se šipkami: o desetinu obrazu na stisknutí, se [[Shift]] navíc o polovinu; náčrt se posouvá ve směru šipek.
 [[Home]] zobrazí celý náčrt, [[F]] přiblíží výběr (bez výběru celý náčrt) a [[+]] a [[−]] přibližují a oddalují, jako ve 3D editoru.

@@ -190,7 +190,7 @@ Seret pin untuk mengalihkannya; klik pada pin melipat kad itu.
 ### Paparan dan dimensi
 
 ::: Menggerakkan paparan
-Sorot dengan butang tengah tetikus, atau dengan [[Shift]] atau [[Ctrl]] bersama butang kanan tetikus, seperti dalam editor 3D.
+Sorot dengan butang tengah tetikus, atau dengan [[Shift]] atau [[Ctrl]] bersama butang kanan tetikus, seperti dalam editor 3D. Menyeret dengan butang kiri sambil menahan [[Ctrl]] juga menyorot paparan.
 Tanpa butang tengah tetikus, misalnya pada pad sentuh komputer riba, {{ui:camera.showScrollbars}} dalam {{ui:camera.controls}} memberikan lakaran dua bar skrol yang sama seperti editor 3D: satu di sepanjang bahagian bawah, satu di tepi kanan.
 Apabila tiada apa-apa dipilih, [[Ctrl]] bersama kekunci anak panah turut menggesernya: sepersepuluh paparan setiap tekanan, separuh dengan [[Shift]] juga; lakaran bergerak ke arah yang ditunjukkan.
 [[Home]] memuatkan keseluruhan lakaran dalam paparan, [[F]] mengezum ke pilihan (jika tiada apa-apa dipilih, ke keseluruhan lakaran), dan [[+]] serta [[−]] mengezum masuk dan keluar, seperti dalam editor 3D.

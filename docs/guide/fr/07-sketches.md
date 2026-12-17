@@ -190,7 +190,7 @@ Faites glisser l'épingle pour la déplacer ; un clic sur l'épingle replie la 
 ### Affichage et dimensions
 
 ::: Déplacer la vue
-Effectuez un panoramique avec le bouton central de la souris, ou avec [[Shift]] ou [[Ctrl]] plus le bouton droit de la souris, comme dans l'éditeur 3D.
+Effectuez un panoramique avec le bouton central de la souris, ou avec [[Shift]] ou [[Ctrl]] plus le bouton droit de la souris, comme dans l'éditeur 3D. Faire glisser avec le bouton gauche en maintenant [[Ctrl]] enfoncée déplace aussi la vue.
 Sans bouton central, sur le pavé tactile d'un portable par exemple, {{ui:camera.showScrollbars}} dans {{ui:camera.controls}} donne à l'esquisse les deux mêmes barres de défilement que dans l'éditeur 3D : une en bas, une le long du bord droit.
 Quand rien n'est sélectionné, [[Ctrl]] et les flèches la font aussi glisser : un dixième de la vue par appui, la moitié avec [[Shift]] en plus ; l'esquisse se déplace dans la direction où elles pointent.
 [[Home]] ajuste l'intégralité de l'esquisse dans la vue, [[F]] effectue un zoom sur la sélection (sans sélection, sur toute l'esquisse), et [[+]] et [[−]] effectuent un zoom avant et arrière, comme dans l'éditeur 3D.

@@ -190,7 +190,7 @@ A {{ui:sketch.undo}} egy jegyzetet ugyanúgy visszavon, mint egy vonalat, a {{ui
 ### Nézet és méretek
 
 ::: A nézet mozgatása
-Mozgasd a középső egérgombbal, vagy a [[Shift]] vagy a [[Ctrl]] és a jobb egérgomb együttes használatával, mint a 3D szerkesztőben.
+Mozgasd a középső egérgombbal, vagy a [[Shift]] vagy a [[Ctrl]] és a jobb egérgomb együttes használatával, mint a 3D szerkesztőben. A bal gombbal húzva, a [[Ctrl]] lenyomva tartása mellett is mozgathatod.
 Középső egérgomb nélkül, például egy laptop érintőpadján, a {{ui:camera.controls}} {{ui:camera.showScrollbars}} gombja a vázlatnak ugyanazt a két görgetősávot adja, mint a 3D szerkesztőben: egyet alul, egyet a jobb szélen.
 Ha semmi sincs kijelölve, a [[Ctrl]] és a nyílbillentyűk is eltolják: lenyomásonként a nézet tizedével, a [[Shift]] billentyűvel együtt a felével; a vázlat arra mozdul, amerre mutatnak.
 A [[Home]] az egész vázlatot beilleszti a nézetbe, az [[F]] a kijelölésre nagyít (kijelölés nélkül az egész vázlatra), a [[+]] és a [[−]] pedig nagyít és kicsinyít, mint a 3D szerkesztőben.

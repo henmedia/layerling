@@ -190,7 +190,7 @@ Arrastra la chincheta para moverla; un clic en la chincheta pliega la tarjeta.
 ### Vista y medidas
 
 ::: Mover la vista
-Desplázala con el botón central del ratón, o con [[Mayús]] o [[Ctrl]] más el botón derecho, como en el Editor 3D.
+Desplázala con el botón central del ratón, o con [[Mayús]] o [[Ctrl]] más el botón derecho, como en el Editor 3D. También puedes arrastrar con el botón izquierdo manteniendo pulsado [[Ctrl]].
 Sin botón central, por ejemplo en el panel táctil de un portátil, {{ui:camera.showScrollbars}} en {{ui:camera.controls}} da al boceto las mismas dos barras de desplazamiento que en el Editor 3D: una abajo y otra en el borde derecho.
 Sin nada seleccionado, [[Ctrl]] y las flechas también la desplazan: una décima parte de la imagen por pulsación, o la mitad si además pulsas [[Mayús]]; el boceto se mueve hacia donde apuntan.
 [[Inicio]] encuadra el boceto entero, [[F]] hace zoom sobre la selección (sin selección, sobre todo el boceto), y [[+]] y [[−]] acercan y alejan, como en el Editor 3D.

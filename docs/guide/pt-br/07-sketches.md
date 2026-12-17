@@ -190,7 +190,7 @@ Arraste o alfinete para movê-lo; um clique no alfinete recolhe o cartão.
 ### Vista e dimensões
 
 ::: Movendo a vista
-Mova a vista com o botão do meio do mouse, ou com [[Shift]] ou [[Ctrl]] mais o botão direito do mouse, como no Editor 3D.
+Mova a vista com o botão do meio do mouse, ou com [[Shift]] ou [[Ctrl]] mais o botão direito do mouse, como no Editor 3D. Arrastar com o botão esquerdo segurando [[Ctrl]] também move a vista.
 Sem botão do meio — no touchpad de um notebook, por exemplo —, {{ui:camera.showScrollbars}} na {{ui:camera.controls}} dá ao esboço as mesmas duas barras de rolagem do Editor 3D: uma na borda inferior e outra na borda direita.
 Com nada selecionado, [[Ctrl]] mais as setas do teclado também deslizam a vista: um décimo da vista por toque, metade com [[Shift]] junto; o esboço se move para onde as setas apontam.
 [[Home]] enquadra o esboço inteiro na vista, [[F]] aproxima para a seleção (com nada selecionado, para o esboço inteiro), e [[+]] e [[−]] aproximam e afastam, como no Editor 3D.

@@ -190,7 +190,7 @@ Trage acul ca să muți nota; un clic pe ac strânge fișa.
 ### Vizualizare și cote
 
 ::: Mutarea vizualizării
-Deplasează cu butonul din mijloc al mouse-ului sau cu [[Shift]] ori [[Ctrl]] plus butonul drept al mouse-ului, ca în editorul 3D.
+Deplasează cu butonul din mijloc al mouse-ului sau cu [[Shift]] ori [[Ctrl]] plus butonul drept al mouse-ului, ca în editorul 3D. Vederea se deplasează și dacă trageți cu butonul stâng ținând apăsată tasta [[Ctrl]].
 Fără buton de mijloc la mouse, de exemplu pe touchpad-ul unui laptop, {{ui:camera.showScrollbars}} din {{ui:camera.controls}} dă schiței aceleași două bare de derulare ca editorul 3D: una pe margine jos, una pe marginea din dreapta.
 Fără nimic selectat, [[Ctrl]] și tastele săgeată o glisează și ele: o zecime din vizualizare la o apăsare, jumătate cu [[Shift]] în plus; schița se mișcă în direcția în care arată ele.
 [[Home]] încadrează întreaga schiță în vizualizare, [[F]] mărește la selecție (fără nimic selectat, la întreaga schiță), iar [[+]] și [[−]] măresc și micșorează, ca în editorul 3D.

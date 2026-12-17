@@ -190,7 +190,7 @@ Taşımak için iğneyi sürükleyin; iğneye tıklamak kartı katlayarak kapat�
 ### Görünüm ve ölçüler
 
 ::: Görünümü kaydırma
-3B düzenleyicide olduğu gibi orta fare düğmesiyle ya da [[Shift]] veya [[Ctrl]] ile birlikte sağ fare düğmesini kullanarak kaydırın.
+3B düzenleyicide olduğu gibi orta fare düğmesiyle ya da [[Shift]] veya [[Ctrl]] ile birlikte sağ fare düğmesini kullanarak kaydırın. [[Ctrl]] tuşunu basılı tutarak sol düğmeyle sürüklemek de görünümü kaydırır.
 Orta fare düğmesi olmadan, örneğin bir dizüstü bilgisayarın dokunmatik yüzeyinde, {{ui:camera.controls}} içindeki {{ui:camera.showScrollbars}} seçeneği çizime 3B düzenleyiciyle aynı iki kaydırma çubuğunu ekler: biri altta, biri sağ kenarda.
 Hiçbir şey seçili değilken [[Ctrl]] ve ok tuşları da görünümü kaydırır: her basışta görünümün onda biri, [[Shift]] ile birlikte yarısı kadar; çizim okların gösterdiği yöne hareket eder.
 3B düzenleyicide olduğu gibi [[Home]] tüm çizimi görünüme sığdırır, [[F]] seçime (hiçbir şey seçili değilse tüm çizime) yakınlaştırır ve [[+]] ile [[−]] yakınlaştırıp uzaklaştırır.
