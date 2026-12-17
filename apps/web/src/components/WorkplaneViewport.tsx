@@ -5454,10 +5454,11 @@ export function WorkplaneViewport({
     const startBodyChanged = Boolean(picked?.owner
       && (shapeById.get(picked.owner) !== picked.shape || shapeById.get(picked.owner)?.hidden));
     const elementStale = Boolean(current.startElement) && startBodyChanged;
+    const startSnapStale = startBodyChanged && Boolean(current.startEdge || current.startNormal);
     const startRemoved = Boolean(current.startPointId && removedPointIds.has(current.startPointId));
     // The hovered element holds world-space coordinates from before this shape update: drop it so no highlight stays behind.
     const hoverElementStale = Boolean(current.hoverElement);
-    if (removedPointIds.size === 0 && invalidEdgeSegments.size === 0 && !hoverRemoved && !metadataChanged && !elementStale && !hoverElementStale) return;
+    if (removedPointIds.size === 0 && invalidEdgeSegments.size === 0 && !hoverRemoved && !metadataChanged && !elementStale && !startSnapStale && !hoverElementStale) return;
     if (tapePointDragRef.current && removedPointIds.has(tapePointDragRef.current.pointId)) tapePointDragRef.current = null;
     storeTapeModel({
       points,
