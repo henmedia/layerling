@@ -11,6 +11,8 @@ import { keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shape
 import { polygonFlatAngle, regularPolygonAspect } from "@/lib/regularPolygonFootprint";
 import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { normalizeTrapezohedronSides, trapezohedronSizeForSides } from "@/lib/trapezohedronShape";
+import { snapFitCatchBox, snapFitPlan } from "@/lib/snapFit";
+import { normalizeRibStyle, ribBoxWidth } from "@/lib/rib";
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 
 /**
@@ -493,4 +495,65 @@ export function mcpPolygonTrapezohedronPatch(target: WorkplaneShape, patch: Part
     return { width: nextSize.width, depth: nextSize.depth, size: resizedShapeSize(nextSize.width, nextSize.depth) };
   }
   return {};
+}
+
+/**
+ * snapFit catch box sizing for create_shape and update_object, matching ShapeInspector.tsx:
+ * a catch alone takes snapFitCatchBox(undercut, retain), and leaving catch restores hook defaults (16 x 9).
+ */
+export function mcpSnapFitPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>, isCreate = false): Partial<WorkplaneShape> {
+  if (target.kind !== "snapFit") return {};
+  if (params.depth !== undefined || params.height !== undefined || params.size !== undefined) return {};
+  const beforePart = snapFitPlan(target).part;
+  const after = { ...target, ...patch };
+  const afterPlan = snapFitPlan(after);
+  if (afterPlan.part === "catch" && (isCreate || beforePart !== "catch" || params.snapFitUndercut !== undefined || params.snapFitRetainAngle !== undefined)) {
+    const box = snapFitCatchBox(afterPlan.undercut, afterPlan.retain);
+    return { ...box, size: resizedShapeSize(shapeWidth(after), box.depth) };
+  }
+  if (!isCreate && beforePart === "catch" && afterPlan.part !== "catch") {
+    return { height: 16, depth: 9, size: resizedShapeSize(shapeWidth(after), 9) };
+  }
+  return {};
+}
+
+/**
+ * update_object's ribStyle switch: a gusset starts at 10 x 10 and a straight rib at 40 x 8 (on an oval foot,
+ * its box is the foot's length), matching ShapeInspector.tsx, unless width/height/size is given.
+ */
+export function mcpRibStylePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "rib" || patch.ribStyle === undefined) return {};
+  const oldStyle = normalizeRibStyle(target.ribStyle);
+  const nextStyle = normalizeRibStyle(patch.ribStyle);
+  if (nextStyle === oldStyle) return {};
+  const rib = { ...target, width: shapeWidth(target), depth: shapeDepth(target) };
+  const out: Partial<WorkplaneShape> = {};
+  if (params.width === undefined && params.size === undefined) {
+    out.width = ribBoxWidth(rib, nextStyle === "gusset" ? 10 : 40);
+    out.size = resizedShapeSize(out.width, shapeDepth(target));
+  }
+  if (params.height === undefined && params.size === undefined) {
+    out.height = nextStyle === "gusset" ? 10 : 8;
+  }
+  return out;
+}
+
+/**
+ * update_object's screwHoleSlot toggle on counterbore/countersink/doubleCountersink: widens the hole to 2x head
+ * when turned on and restores round head when turned off, matching ShapeInspector.tsx, unless size is given.
+ */
+export function mcpScrewHoleSlotPatch(target: WorkplaneShape, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind !== "counterbore" && target.kind !== "countersink" && target.kind !== "doubleCountersink") return {};
+  if (typeof params.screwHoleSlot !== "boolean") return {};
+  const wasSlot = Boolean(target.screwHoleSlot);
+  const nextSlot = params.screwHoleSlot;
+  const out: Partial<WorkplaneShape> = { screwHoleSlot: nextSlot || undefined };
+  if (nextSlot !== wasSlot && params.width === undefined && params.depth === undefined && params.size === undefined) {
+    const roundHead = Math.min(shapeWidth(target), shapeDepth(target));
+    const nextWidth = nextSlot ? roundHead * 2 : roundHead;
+    out.width = nextWidth;
+    out.depth = roundHead;
+    out.size = resizedShapeSize(nextWidth, roundHead);
+  }
+  return out;
 }

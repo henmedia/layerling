@@ -311,7 +311,7 @@ import { DEFAULT_TAPER_DIMENSION_MAX, keyboardNudgeCoarseFactor, keyboardNudgeSt
 import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/latchShape";
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
-import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewHoleSlotPatch, mcpSnapFitPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
 import { findShapeInHistoryState } from "@/lib/historyRestore";
@@ -20460,6 +20460,12 @@ export function LayerlingEditor({
           if (shape.kind === "latch" && params.width === undefined && params.depth === undefined && params.height === undefined && params.size === undefined) {
             shape = { ...shape, ...(shape.latchSpacing !== undefined ? { latchSpacing: latchPlan(shape).measures.spacing } : {}), ...latchBox(shape) };
           }
+          if (shape.kind === "snapFit") {
+            shape = { ...shape, ...mcpSnapFitPatch(shape, {}, params, true) };
+          }
+          if (shape.kind === "rib" && shape.ribFoot === true && params.depth === undefined && params.size === undefined) {
+            shape = { ...shape, ...mcpRibFootPatch({ ...shape, ribFoot: undefined }, shape, params) };
+          }
           if (shape.kind === "pipeClamp") {
             const clamp = pipeClampPlan(shape);
             shape = { ...shape, width: clamp.width, depth: clamp.depth, height: clamp.height, size: resizedShapeSize(clamp.width, clamp.depth) };
@@ -20935,7 +20941,14 @@ export function LayerlingEditor({
           const nextDepth = skadisEdgeJoinerDepth(skadisEdgeJoinerPlate(shapeDepth(target), target.skadisBoard, target.skadisClearance), next.skadisBoard, next.skadisClearance);
           Object.assign(patch, { depth: nextDepth, size: resizedShapeSize(shapeWidth(next), nextDepth) });
         }
-        if (target.kind === "rib") Object.assign(patch, mcpRibFootPatch(target, patch, params));
+        if (target.kind === "rib") {
+          Object.assign(patch, mcpRibStylePatch(target, patch, params));
+          Object.assign(patch, mcpRibFootPatch(target, patch, params));
+        }
+        if (target.kind === "snapFit") Object.assign(patch, mcpSnapFitPatch(target, patch, params));
+        if (target.kind === "counterbore" || target.kind === "countersink" || target.kind === "doubleCountersink") {
+          Object.assign(patch, mcpScrewHoleSlotPatch(target, params));
+        }
         if (target.kind === "loft") {
           // The stored ends were set above as they came; the frame and the place follow from them here - but an x, z
           // or elevation given in the same call stays the place.
