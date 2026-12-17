@@ -10657,6 +10657,11 @@ html[data-theme="dark"] .mirror-handle.axis-z, html[data-theme="dark"] .mirror-g
   background: #f5f2ec;
 }
 
+/* The height of the face turned away: below the other handles, should one come to lie on it during a drag (Discussion #2710). */
+.transform-handle.height-far {
+  z-index: 4;
+}
+
 /* Slope along: the lower end's dot, round so it is not taken for the height. */
 .transform-handle.height-top.slope-end {
   border-radius: 50%;

@@ -880,8 +880,11 @@ export function syncTransformOverlay(
     && previous.handles.some((handle) => handle.key === farHeightHandleKey);
   const farHeightDrawn = farHeightSpot ?? (farHeightHeld ? farHeightPoint : null);
   if (farHeightDrawn) {
-    // Before the others in the page, so one of them that comes to lie on it during a drag is on top.
-    handles.unshift({ key: farHeightHandleKey, className: "height-top axis-z height-far", kind: "height" as const, x: farHeightDrawn.x, y: farHeightDrawn.y, title: t("transform.height") });
+    // Beside the near one and always the top before the underside: a view tipped over the level during a drag makes the near one
+    // the far one, and a button moved in the page loses the pointer it holds. The style sheet puts the far one below the others.
+    const nearAt = handles.findIndex((handle) => handle.key === heightHandleKey);
+    const place = nearAt < 0 ? handles.length : nearAt + (farHeightHandleKey === "top-height" ? 0 : 1);
+    handles.splice(place, 0, { key: farHeightHandleKey, className: "height-top axis-z height-far", kind: "height" as const, x: farHeightDrawn.x, y: farHeightDrawn.y, title: t("transform.height") });
   }
 
   // Which mid-edge handle sits on the side of the shape currently facing the
