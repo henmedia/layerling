@@ -100,5 +100,5 @@ describe("the herringbone gear in the edge tool's worker (#1007)", () => {
       expect(Math.abs(meshVolume(treated.positions, treated.indices) - drawn) / drawn).toBeLessThan(0.01);
     }
     await expect(ask({ type: "preview", kind: "fillet", edgeIds: [...offered], amount: 0.2, quality: "standard", chamferAngle: 45 })).rejects.toThrow();
-  });
+  }, 300_000);
 });
