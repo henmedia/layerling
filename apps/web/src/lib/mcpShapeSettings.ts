@@ -20,6 +20,8 @@ import { DEFAULT_FLAT_SPRING_TURNS, DEFAULT_FLAT_SPRING_WIRE, FLAT_SPRING_DIMENS
 import { DEFAULT_SPIRAL_SPRING_INNER, DEFAULT_SPIRAL_SPRING_TURNS, DEFAULT_SPIRAL_SPRING_WIRE, spiralSpringDimensions } from "@/lib/spiralSpringGeometry";
 import { finishingWasherLimits, finishingWasherMeasures, finishingWasherSeatDepthFor } from "@/lib/finishingWasherGeometry";
 import { normalizeScrewHoleAngle } from "@/lib/screwHoleGeometry";
+import { DEFAULT_GEAR_RIM, DEFAULT_GEAR_TEETH, gearModuleOf, gearSizeForModule, gearToothProfile, involuteGearModule, normalizeGearCenterHoleSize, normalizeGearTeeth, normalizeGearType, rackToothHeight } from "@/lib/gearGeometry";
+import { normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeometry";
 import { normalizeThreadProfile, THREAD_SIZES, threadSettings, threadSizeById, threadSizeFor, threadSizeSettings, threadStandardSize } from "@/lib/threadGeometry";
 
 /**
@@ -741,4 +743,54 @@ export function mcpFinishingWasherPatch(target: WorkplaneShape, patch: Partial<W
     ...(patch.screwHoleAngle !== undefined ? { screwHoleAngle: nextAngle } : {}),
     screwHoleHeadDepth: finishingWasherSeatDepthFor(nextHead, nextShaft, nextAngle),
   };
+}
+
+/**
+ * update_object's gearType, gearProfile, teeth or wormDiameterFactor on a gear, or teeth on a Hirth joint:
+ * keeps pitch diameter / box size (and Hirth flank angle) in sync as ShapeInspector.tsx does, unless explicitly sized.
+ */
+export function mcpGearHirthPatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>, params: Record<string, unknown>): Partial<WorkplaneShape> {
+  if (target.kind === "gear") {
+    const sizeGiven = params.width !== undefined || params.depth !== undefined || params.size !== undefined;
+    if (sizeGiven) return {};
+    const changed = params.gearType !== undefined || params.gearProfile !== undefined || params.teeth !== undefined || params.wormDiameterFactor !== undefined;
+    if (!changed) return {};
+    const oldWidth = shapeWidth(target);
+    const oldDepth = shapeDepth(target);
+    const oldTeeth = target.teeth ?? DEFAULT_GEAR_TEETH;
+    const oldProfile = gearToothProfile(target);
+    const nextShape = { ...target, ...patch };
+    const oldType = normalizeGearType(target.gearType);
+    const nextType = normalizeGearType(nextShape.gearType);
+    const nextProfile = gearToothProfile(nextShape);
+    if (nextType === "ratchet" || nextProfile === "simple") return {};
+    const nextTeeth = normalizeGearTeeth(patch.teeth ?? oldTeeth);
+    const mod = oldProfile !== "simple"
+      ? gearModuleOf({ ...target, width: oldWidth, depth: oldDepth })
+      : Math.max(0.1, Math.round(involuteGearModule(oldWidth, oldDepth, oldTeeth, nextProfile) * 10) / 10);
+    const rackDepth = nextType === "rack" && oldType !== "rack" ? rackToothHeight(mod, nextProfile) + DEFAULT_GEAR_RIM : oldDepth;
+    const next = gearSizeForModule(mod, { ...nextShape, width: oldWidth, depth: rackDepth }, nextTeeth);
+    return {
+      width: next.width,
+      depth: next.depth,
+      size: Math.max(next.width, next.depth),
+      ...(params.centerHoleSize === undefined
+        ? { centerHoleSize: normalizeGearCenterHoleSize(target.centerHoleSize, next.width, next.depth, target.toothSize, { ...nextShape, teeth: nextTeeth }) }
+        : {}),
+    };
+  }
+  if (target.kind === "hirth" && params.toothSize === undefined && typeof patch.teeth === "number") {
+    const oldTeeth = normalizeHirthTeeth(target.teeth);
+    const nextTeeth = normalizeHirthTeeth(patch.teeth);
+    if (nextTeeth === oldTeeth) return {};
+    const oldW = shapeWidth(target);
+    const oldD = shapeDepth(target);
+    const nextW = patch.width ?? oldW;
+    const nextD = patch.depth ?? oldD;
+    const nextH = patch.height ?? target.height;
+    const oldTooth = normalizeHirthToothHeight(target.toothSize, oldW, oldD, target.height, oldTeeth);
+    const scale = (Math.min(nextW, nextD) / Math.max(0.01, Math.min(oldW, oldD))) * (oldTeeth / nextTeeth);
+    return { toothSize: normalizeHirthToothHeight(oldTooth * scale, nextW, nextD, nextH, nextTeeth) };
+  }
+  return {};
 }
