@@ -522,11 +522,11 @@ const PLANAR_FACE_TRIANGLE_LIMIT = 6000;
  * and sewn instead; whatever goes wrong there leaves the plain result.
  */
 function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
-  // Make exact may find what the edge tool, with its smaller limits, left as a mesh: it does not take the kept one.
+  // Make exact may find what the edge tool, with its smaller limits, left as a mesh or had no time to finish: it does not take the kept one.
   // Holes cut as facets (the second try of a body whose exact cut meshed with gaps) are neither taken from nor kept in it.
   const key = facetedHolesTry && part.hole ? null : meshSolidKey(part);
   const kept = key === null ? undefined : meshSolids.get(key);
-  if (key !== null && kept !== undefined && (!exactRequested || kept.report)) {
+  if (key !== null && kept !== undefined && (!exactRequested || (kept.report && !kept.timeUp))) {
     try {
       const restored = cad.fromBREP(kept.brep);
       if (cad.isSolid(restored) && cadShapeIsValid(cad, restored)) {

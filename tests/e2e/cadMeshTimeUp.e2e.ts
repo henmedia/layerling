@@ -11,12 +11,14 @@ import type { CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/
  */
 
 // Whether the search runs out of time, and how often it was asked.
-const search = vi.hoisted(() => ({ timeUp: false, calls: 0 }));
+const search = vi.hoisted(() => ({ timeUp: false, partial: false, calls: 0 }));
 vi.mock("@/lib/cadMeshExact", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/cadMeshExact")>()),
-  exactSolidFromMesh: (_cad: unknown, _positions: unknown, _indices: unknown, options: { onTimeUp?: () => void }) => {
+  exactSolidFromMesh: (cad: OcctKernel, _positions: unknown, _indices: unknown, options: { onTimeUp?: () => void }) => {
     search.calls += 1;
     if (search.timeUp) options.onTimeUp?.();
+    // An exact solid came out all the same, with what had not been reached yet left as facets.
+    if (search.partial) return { solid: cad.makeCylinder(10, 20), report: { plane: 2, cylinder: 1, cone: 0, sphere: 0, torus: 0, facets: 20, facetArea: 1, area: 10, faces: 23, triangles: 96 } };
     return null;
   },
 }));
@@ -87,6 +89,21 @@ describe("a fillet refused on a mesh whose round faces the time did not suffice 
     expect(cadModifierSizeRefusal(plain)).toBe(true);
     expect(search.calls).toBe(2);
     expect(await refusedFillet(24)).not.toContain(MESH_FACES_TIME_UP_MESSAGE);
+    expect(search.calls).toBe(2);
+  }, 120_000);
+
+  it("gives Make exact a search of its own after a solid the time cut short", async () => {
+    await import("@/workers/cadModifier.worker");
+    search.timeUp = true;
+    search.partial = true;
+    search.calls = 0;
+    const parts = [cylinder(32)];
+    expect((await ask({ type: "prepare", parts, sharpAngle: 25 })).type).toBe("ready");
+    // The edge tool opened again takes the kept solid, Make exact with its longer time does not.
+    expect((await ask({ type: "prepare", parts, sharpAngle: 25 })).type).toBe("ready");
+    expect(search.calls).toBe(1);
+    search.timeUp = false;
+    expect((await ask({ type: "prepare", parts, sharpAngle: 25, exact: true })).type).toBe("ready");
     expect(search.calls).toBe(2);
   }, 120_000);
 });

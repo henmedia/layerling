@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createThreadGeometry, THREAD_SIZES, threadHeadDiameter, threadHeadFollowsStandard, threadNaturalHeight, threadSettings, threadSizeById } from "@/lib/threadGeometry";
+import { createThreadGeometry, THREAD_SIZES, threadHeadDiameter, threadHeadFollowsStandard, threadHeadHeightAfter, threadNaturalHeight, threadSettings, threadSizeById } from "@/lib/threadGeometry";
 import { NUT_POCKET_SIZE_ORDER, nutPocketFields } from "@/lib/nutPocketSizes";
 
 const screw = (id: string, threadHeadHeight?: number) => {
@@ -31,6 +31,15 @@ describe("nut heights to ISO 4032, countersunk heads to DIN 7991", () => {
     geometry.computeBoundingBox();
     expect(geometry.boundingBox!.max.y - geometry.boundingBox!.min.y).toBeCloseTo(5, 3);
     geometry.dispose();
+  });
+
+  it("changes a stored head only with its role, shape or size, not with any other setting", () => {
+    const stored = screw("M16", 8);
+    expect(threadHeadHeightAfter(stored, { ...stored, hand: "left", boltClearance: 0.2 } as typeof stored)).toBe(8);
+    expect(threadHeadHeightAfter(stored, { ...stored, diameter: 20, pitch: 2.5 })).toBe(8 /* (36 - 20) / 2 */);
+    expect(threadHeadHeightAfter(stored, { ...stored, diameter: 14, pitch: 2 })).toBe(6.5);
+    // Set by hand: kept through a change of size too.
+    expect(threadHeadHeightAfter({ ...stored, headHeight: 6 }, { ...stored, headHeight: 6, diameter: 14, pitch: 2 })).toBe(6);
   });
 
   it("lets a head of the former standard measure follow another size, one set by hand not", () => {

@@ -99,7 +99,6 @@ import {
   THREAD_SIZE_GROUPS,
   THREAD_SERIES_TEXT,
   threadSeriesFor,
-  defaultThreadHeadHeight,
   normalizeThreadChamfer,
   normalizeThreadClearance,
   normalizeThreadBoltClearance,
@@ -139,7 +138,7 @@ import {
   threadCollarSettings,
   threadDriveOutline,
   threadDriveOutlinePoints,
-  threadHeadFollowsStandard,
+  threadHeadHeightAfter,
   threadHeadHeightLimits,
   threadNaturalHeight,
   threadPitchLimits,
@@ -6472,7 +6471,6 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     // Die Hoehe des Koerpers bleibt Kopf plus Gewinde; abgefragt wird aber das
     // Gewinde, weil ein Mass, das den Kopf mitzaehlt, niemandem etwas sagt.
     const threadLength = Math.max(MIN_SHAPE_SIZE, shape.height - settings.headHeight - settings.collarHeight);
-    const headFollowsStandard = threadHeadFollowsStandard(settings);
     /**
      * Breite und Tiefe stehen nicht mehr zur Wahl - sie folgen dem Durchmesser
      * und der Rolle. Wer am Durchmesser dreht, bekommt einen runden Koerper in
@@ -6498,11 +6496,9 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       next.chamfer = normalizeThreadChamfer(next.chamfer, { role: next.role, diameter: next.diameter, pitch: next.pitch, profile: next.profile, clearance: next.clearance });
       next.chamferLow = normalizeThreadChamfer(next.chamferLow, { role: next.role, diameter: next.diameter, pitch: next.pitch, profile: next.profile, clearance: next.clearance });
       const headBase = { role: next.role, head: next.head, diameter: next.diameter, pitch: next.pitch };
-      const keepHeadHeight = patch.headHeight !== undefined || !headFollowsStandard;
-      next.headHeight = normalizeThreadHeadHeight(
-        keepHeadHeight ? next.headHeight : defaultThreadHeadHeight(headBase),
-        headBase,
-      );
+      next.headHeight = patch.headHeight !== undefined
+        ? normalizeThreadHeadHeight(next.headHeight, headBase)
+        : threadHeadHeightAfter(settings, { ...headBase, headHeight: next.headHeight });
       // Kopfbreite und Antrieb (#1052): gesetzte Werte bleiben, ungesetzte
       // folgen der Groesse. Eine andere Kopfform misst anders (Sechskant ueber
       // die Schluesselflaechen), ein anderer Antrieb auch - dann gilt wieder

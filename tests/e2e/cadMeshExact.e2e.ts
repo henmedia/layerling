@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { OcctKernel, type ShapeHandle } from "occt-wasm";
@@ -385,6 +385,17 @@ describe("making a mesh exact", () => {
       // machine may be busy: about half a second over on the ring's 180,000 triangles, three times that allowed.
       expect(performance.now() - started).toBeLessThan(6000);
     }
+  });
+
+  it("says when the time ran out, and only then", () => {
+    const onTimeUp = vi.fn();
+    const ring = cad.tessellate(cad.makeTorus(20, 6), { linearDeflection: 0.01, angularDeflection: 0.1 });
+    exactSolidFromMesh(cad, ring.positions, ring.indices, { budgetMs: 1, onTimeUp });
+    expect(onTimeUp).toHaveBeenCalled();
+    onTimeUp.mockClear();
+    const plate = cad.tessellate(parts.plateWithHole(), COARSE);
+    expect(exactSolidFromMesh(cad, plate.positions, plate.indices, { budgetMs: 90000, onTimeUp })).not.toBeNull();
+    expect(onTimeUp).not.toHaveBeenCalled();
   });
 
   it("gives up on a mesh that is not closed", () => {

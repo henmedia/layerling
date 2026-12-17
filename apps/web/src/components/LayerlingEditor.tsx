@@ -38,7 +38,7 @@ import { GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_SWALLOWTAIL_KEY_THICKNESS, MI
 import { gridfinityLabelLayout, gridfinityLabelSlot, gridfinityLabelWithText, gridfinityLabelsToFollow, gridfinityLabelsTooLow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelPlateSizes, gridfinitySwapLabelPlates, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
 import { shellWallsSource } from "@/components/workplane/ShellWallsOverlay";
 import { forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
-import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadHeadFollowsStandard, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadNaturalFootprint, threadNaturalHeight, threadSettings, threadStandardSize } from "@/lib/threadGeometry";
+import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadHeadHeightAfter, type ThreadSettings, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadNaturalFootprint, threadNaturalHeight, threadSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { textOffsetAsFill } from "@/lib/textFillChoice";
 import { curvedTextCentredOn, curvedTextCircleCentre, curvedTextPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, textPathAsDrawn, textPathMiddle } from "@/lib/textGeometry";
 import { textPathFromParams, textPathFromSketch, textPathSketch } from "@/lib/textPath";
@@ -3287,7 +3287,8 @@ function mcpExtrudeDeformPatch(shape: WorkplaneShape, params: Record<string, unk
 function applyMcpThreadSettings(
   shape: WorkplaneShape,
   params: Record<string, unknown>,
-  headFollowsStandard: boolean,
+  /** The thread before the change, or null for a new one, whose head has its standard height. */
+  before: ThreadSettings | null,
 ): WorkplaneShape {
   const requestedHead = mcpOptionalNumber(params.threadHeadHeight);
   // A standard size from mcpThreadSizeParams clears multi-start threads via `{ threadStarts: undefined }`,
@@ -3297,9 +3298,9 @@ function applyMcpThreadSettings(
   // Stand der Kopf auf seinem Normmass, waechst er mit dem Durchmesser mit -
   // sonst saesse nach einem Wechsel von M8 auf M5 der Kopf einer M8 auf einer
   // duenneren Schraube. Wer die Hoehe selbst angibt, behaelt sie.
-  const sized = requestedHead === undefined && headFollowsStandard
-    ? { ...merged, headHeight: normalizeThreadHeadHeight(defaultThreadHeadHeight(merged), merged) }
-    : merged;
+  const sized = requestedHead !== undefined
+    ? merged
+    : { ...merged, headHeight: before ? threadHeadHeightAfter(before, merged) : normalizeThreadHeadHeight(defaultThreadHeadHeight(merged), merged) };
   // Head diameter and drive (#1052) checked against the head as it now is. Like the head height,
   // the three measures belong to the one screw and do not come through the shape defaults.
   // The wings and the star knob (Discussion #2498): the drive and the collar are checked against them.
@@ -20597,7 +20598,7 @@ export function LayerlingEditor({
             shape = { ...shape, size: resizedShapeSize(shapeWidth(shape), shapeDepth(shape)) };
           }
           if (shape.kind === "thread") {
-            shape = applyMcpThreadSettings(shape, shapeParams, true);
+            shape = applyMcpThreadSettings(shape, shapeParams, null);
           }
           // The latch takes its own size from its settings (Discussion #2063), unless a size is asked for.
           if (shape.kind === "latch" && params.width === undefined && params.depth === undefined && params.height === undefined && params.size === undefined) {
@@ -21245,8 +21246,7 @@ export function LayerlingEditor({
           // Vereinheitlichung die Aenderung gleich wieder rueckgaengig. Und ein
           // Kopf, der bisher auf seinem Normmass stand, wandert mit.
           const before = threadSettings(target);
-          const headWasStandard = threadHeadFollowsStandard(before);
-          const threaded = applyMcpThreadSettings({ ...target, ...patch }, shapeParams, headWasStandard);
+          const threaded = applyMcpThreadSettings({ ...target, ...patch }, shapeParams, before);
           Object.assign(patch, {
             threadRole: threaded.threadRole,
             threadHead: threaded.threadHead,

@@ -1041,6 +1041,16 @@ export function threadHeadFollowsStandard(settings: HeadShape & Pick<ThreadSetti
   return settings.role === "screw" && settings.head === "countersunk" && size?.system === "metric" && size.diameter >= 14 && is(settings.diameter / 2);
 }
 
+/**
+ * The head height after a change from `before` to `next`: a head of its standard height follows another role, head shape
+ * or size. Any other change leaves it, so a stored head of the former measure does not shrink when a colour is set.
+ */
+export function threadHeadHeightAfter(before: HeadShape & Pick<ThreadSettings, "headHeight">, next: HeadShape & Pick<ThreadSettings, "headHeight">) {
+  const sameHead = before.role === next.role && before.head === next.head
+    && Math.abs(before.diameter - next.diameter) < 1e-9 && Math.abs(before.pitch - next.pitch) < 1e-9;
+  return normalizeThreadHeadHeight(sameHead || !threadHeadFollowsStandard(before) ? next.headHeight : defaultThreadHeadHeight(next), next);
+}
+
 export function threadHeadHeightLimits(settings: HeadShape) {
   return { min: 0.2, max: Math.max(1, settings.diameter * 3) };
 }

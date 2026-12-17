@@ -140,7 +140,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   // The search had all its time (three quarters of the whole): what it had not reached yet is facets, and so is in
   // doubt. That says nothing about the mesh, only that the time was short.
   const searchCut = found.seg.timedOut === true || (options.budgetMs !== undefined && Date.now() - startedAt >= options.budgetMs * 0.75);
-  if (found.seg.timedOut) options.onTimeUp?.();
+  if (found.seg.timedOut || found.cut) options.onTimeUp?.();
   if (freeform && options.refuseFreeform) {
     if (searchCut) throw new Error(EXACT_MESH_TIME_MESSAGE);
     throw new Error(`${EXACT_MESH_FREEFORM_MESSAGE} (${Math.floor(100 * (1 - doubtful))} %)`);
@@ -306,7 +306,7 @@ const LOOSER_TOLERANCES = [4, 16];
  * solid: the first half of that (it is the one that finds a CAD part's faces, and a large face takes its time to
  * grow), the looser ones what is left.
  */
-function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMeshOptions, startedAt: number) {
+function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMeshOptions, startedAt: number): { seg: MeshSegmentation; doubtful: number; cut?: boolean } | null {
   const base = options.tolerance ?? defaultTolerance(meshDiagonal(welded));
   const search = options.budgetMs === undefined ? undefined : options.budgetMs * 0.75;
   // What a try takes beyond its share (its faces are still joined and its seams drawn) comes off the next one's.
@@ -320,7 +320,9 @@ function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMes
   };
   // Not closed, or not manifold: no tolerance mends that.
   const first = tryAt(base, options.tolerance === undefined ? 0.5 : 1);
-  if (!first || first.doubtful <= 0.01 || options.tolerance !== undefined || left() <= 0) return first;
+  if (!first || first.doubtful <= 0.01 || options.tolerance !== undefined) return first;
+  // `cut`: the looser tolerances might have found more, had there been the time for them.
+  if (left() <= 0) return { ...first, cut: true };
   const looser = LOOSER_TOLERANCES.map((step, index) => tryAt(base * step, 0.5 / (LOOSER_TOLERANCES.length - index)));
   const [near, far] = looser;
   if (!near || !far) return first;
@@ -328,7 +330,8 @@ function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMes
   // much left in doubt.
   const faces = (seg: MeshSegmentation) => seg.regions.filter((r) => !r.facet).length;
   const stable = Math.abs(faces(near.seg) - faces(far.seg)) <= Math.max(1, faces(near.seg) * 0.1) && Math.abs(near.doubtful - far.doubtful) <= 0.01;
-  return stable && near.doubtful < first.doubtful - 0.005 ? near : first;
+  if (stable && near.doubtful < first.doubtful - 0.005) return near;
+  return near.seg.timedOut || far.seg.timedOut ? { ...first, cut: true } : first;
 }
 
 /**
