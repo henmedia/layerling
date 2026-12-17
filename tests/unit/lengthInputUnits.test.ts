@@ -83,13 +83,13 @@ describe("a length typed with its unit", () => {
 });
 
 describe("a percentage is one number or one bracket (#2812)", () => {
-  it.each(["10+10%", "10-1%", "10 + 10 %", "10*2%", "10x2%", "(1+2)*(3)%", "1+(2)%", "10+10%%", "%"])("leaves %s unread, the value stays", (text) => {
+  it.each(["10+10%", "10-1%", "10 + 10 %", "10*2%", "10x2%", "(1+2)*(3)%", "1+(2)%", "10+10%%", "%", "+-1/2%", "+ 10+10%"])("leaves %s unread, the value stays", (text) => {
     expect(resolveMeasurementInput(text, 10)).toBeNaN();
     expect(resolveLengthMm(text, 10)).toBeNaN();
     expect(percentInput(text)).toBeNaN();
   });
 
-  it.each([["50%", 100], ["110 %", 220], ["12,5%", 25], ["(40+10)%", 100], ["((1+1)*25)%", 100], ["+1/2%", 1], ["1.e+1%", 20], ["\u0665\u0660\u066a", 100], ["50\uff05", 100], ["50%\u200e", 100]])("reads %s of 200 as %d", (text, result) => {
+  it.each([["50%", 100], ["110 %", 220], ["12,5%", 25], ["(40+10)%", 100], ["((1+1)*25)%", 100], ["+1/2%", 1], ["+1-5/8%", 3.25], ["+ 1 1/2%", 3], ["1.e+1%", 20], ["\u0665\u0660\u066a", 100], ["50\uff05", 100], ["50%\u200e", 100]])("reads %s of 200 as %d", (text, result) => {
     expect(resolveMeasurementInput(text, 200)).toBeCloseTo(result, 9);
   });
 

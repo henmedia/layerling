@@ -449,9 +449,10 @@ export function endsInPercent(text: string) {
 export function percentInput(text: string) {
   if (!endsInPercent(text)) return Number.NaN;
   const normalized = normalizeNumericChars(text).trim();
-  const body = normalized.slice(0, -1).trim();
+  // One plus in front says nothing, and left there it made "+1-5/8%" a subtraction.
+  const body = normalized.slice(0, -1).trim().replace(/^\+\s*(?![\s+-])/, "");
   const compact = body.replace(/[\s\u00a0]/g, "");
-  if (parseFractionInput(body.replace(/^\+\s*/, "")) === null && looksLikeArithmetic(compact) && !inOneBracket(compact)) return Number.NaN;
+  if (parseFractionInput(body) === null && looksLikeArithmetic(compact) && !inOneBracket(compact)) return Number.NaN;
   return parseMeasurementInput(body);
 }
 
