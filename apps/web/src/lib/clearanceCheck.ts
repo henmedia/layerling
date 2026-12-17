@@ -122,10 +122,13 @@ export function clearancePartName(name: string, part: number | null, partLabel: 
   return part === null ? name : `${name} · ${partLabel(part)}`;
 }
 
+/** Float32 vertex rounding margin (mm) so an exact gap equal to `threshold` is not falsely flagged as too tight. */
+const CLEARANCE_THRESHOLD_TOLERANCE = 1e-4;
+
 /** A measured gap: touching below CLEARANCE_TOUCH_MM, too tight below the threshold, else fine. */
 export function classifyClearanceGap(gap: number, threshold: number): "touching" | "tight" | "fine" {
   if (gap < CLEARANCE_TOUCH_MM) return "touching";
-  return gap < threshold ? "tight" : "fine";
+  return gap < threshold - CLEARANCE_THRESHOLD_TOLERANCE ? "tight" : "fine";
 }
 
 /** The result in the order it is listed: overlaps (largest first), touching, too tight and fine (narrowest first). */
