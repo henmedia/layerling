@@ -3,7 +3,8 @@
 import { SOLID_COLORS } from "@/lib/solidColors";
 import { displayY, displayYTurn, insideZ, insideZTurn } from "@/lib/displayAxes";
 import { capturePointer } from "@/lib/pointerCapture";
-import { markEscapeHandled } from "@/lib/escapeHandled";
+import { modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
@@ -14188,12 +14189,33 @@ export function SnapGridControl({
     window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);
   }, [snapOpen]);
+  useEffect(() => {
+    if (!snapOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys()) return;
+      event.preventDefault();
+      markEscapeHandled(event);
+      onSnapOpenChange(false);
+      selectRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [snapOpen, onSnapOpenChange]);
   return (
     <div className="snap-row">
       <span>{t("inspector.snapGrid")}</span>
-      <button ref={selectRef} className="snap-select" data-help={t("inspector.snapGrid")} onClick={() => onSnapOpenChange((value) => !value)}>
+      <button
+        ref={selectRef}
+        type="button"
+        className="snap-select"
+        aria-label={`${t("inspector.snapGrid")}: ${label(snap)}`}
+        aria-expanded={snapOpen}
+        aria-haspopup="menu"
+        data-help={t("inspector.snapGrid")}
+        onClick={() => onSnapOpenChange((value) => !value)}
+      >
         <span className="snap-select-label">{label(snap)}</span>
-        <ChevronDown size={12} fill="currentColor" />
+        <ChevronDown size={12} fill="currentColor" aria-hidden="true" />
       </button>
       {onUnitsChange ? (
         <span className="snap-units" role="group" aria-label={t("inspector.unitsSwitch")} title={t("inspector.unitsSwitch")}>
@@ -14202,7 +14224,7 @@ export function SnapGridControl({
         </span>
       ) : null}
       {snapOpen && menuPlace ? createPortal(
-        <div className="snap-menu" style={menuPlace}>
+        <div className="snap-menu" role="dialog" aria-label={t("inspector.snapGrid")} style={menuPlace}>
           <SnapGridMenuItems
             units={units}
             customGrids={customGrids}

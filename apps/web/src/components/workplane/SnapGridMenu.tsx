@@ -34,7 +34,7 @@ export function SnapGridMenuItems({ units, customGrids, snap, objectSnap, onObje
         {snapGridOptions(units, customGrids).map((size, index) => (
           <Fragment key={size}>
             {index === fixedCount ? <div className="snap-menu-separator" role="separator" /> : null}
-            <button type="button" className={size === snap ? "selected" : ""} onClick={() => onPick(size)}>
+            <button type="button" className={size === snap ? "selected" : ""} aria-pressed={size === snap} onClick={() => onPick(size)}>
               {label(size)}
             </button>
           </Fragment>
@@ -128,6 +128,7 @@ export function SnapGridPointerMenu({ x, y, onSnapChange, onClose, onUnitsChange
     <div
       ref={menuRef}
       className="snap-menu snap-menu-at-pointer"
+      role="dialog"
       aria-label={t("inspector.snapGrid")}
       style={position}
       onKeyDown={moveFocus}
