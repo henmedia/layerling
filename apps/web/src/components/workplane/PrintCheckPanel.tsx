@@ -138,6 +138,15 @@ export function printCheckRows(result: PrintCheckResult, workspace: Pick<Workpla
   return rows;
 }
 
+/** The status summary line: counts only checks that actually ran, and never claims all-clear when checks or bodies were skipped. */
+export function printCheckSummary(result: PrintCheckResult): string | null {
+  const warnings = printCheckWarnings(result);
+  const checkedTotal = PRINT_CHECK_LINES.length - (result.thinWalls === null ? 1 : 0);
+  if (warnings > 0) return t("printCheck.warnings", { count: warnings, total: checkedTotal });
+  if (result.thinWalls === null || result.unchecked.length > 0) return null;
+  return t("printCheck.allClear");
+}
+
 const ROW_ICON = { ok: CircleCheck, warning: AlertTriangle, unchecked: CircleSlash } as const;
 
 /** The nozzle: the usual sizes as buttons, and a field for any other, taken on Enter or when the field is left. */
@@ -263,8 +272,7 @@ export function PrintCheckPanel({
   useLanguage();
   const title = t("printCheck.title");
   const rows = result ? printCheckRows(result, workspace) : [];
-  const warnings = result ? printCheckWarnings(result) : 0;
-  const summary = !result ? null : warnings === 0 ? t("printCheck.allClear") : t("printCheck.warnings", { count: warnings, total: PRINT_CHECK_LINES.length });
+  const summary = result ? printCheckSummary(result) : null;
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel clearance-panel print-check-panel" ariaLabel={title}>
       {(handleProps) => (<>

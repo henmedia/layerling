@@ -343,7 +343,9 @@ export function LayerCheckPanel({
           ) : stale ? (
             <button type="button" className="clearance-stale" onClick={onCheck}><RefreshCw size={15} aria-hidden="true" />{t("layerCheck.stale")}</button>
           ) : result ? (
-            <span>{all.length ? t("layerCheck.summary", { problems: counts.problems, hints: counts.hints }) : t("layerCheck.noFindings")}</span>
+            all.length ? <span>{t("layerCheck.summary", { problems: counts.problems, hints: counts.hints })}</span>
+            : !result.unchecked.length ? <span>{t("layerCheck.noFindings")}</span>
+            : null
           ) : null}
         </div>
 
@@ -392,7 +394,7 @@ export function LayerCheckPanel({
               );
             })}
           </ul>
-        ) : result && !running && !all.length ? (
+        ) : result && !running && !all.length && !result.unchecked.length ? (
           <p className="layer-check-clear"><CircleCheck size={16} aria-hidden="true" /> {t("layerCheck.noFindingsLong")}</p>
         ) : null}
         {result?.coarsened ? <span className="shell-openings-summary">{t("layerCheck.coarsened", { mm: formatEstimateNumber(result.layerHeight, 2) })}</span> : null}
