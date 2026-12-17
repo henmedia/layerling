@@ -1309,6 +1309,8 @@ export type SplitConnectorMarks = {
   /** A lip's two edges on the plane, each a closed outline. */
   lips?: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>>;
   tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]>; rise: readonly [number, number, number] }>;
+  /** Interlocking teeth as 3D wave ribbons along the cut seam. */
+  teeth?: ReadonlyArray<{ front: ReadonlyArray<readonly [number, number, number]>; back: ReadonlyArray<readonly [number, number, number]> }>;
 };
 
 /**
@@ -1691,6 +1693,46 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
           part.layers.set(RENDER_LAYER_PREVIEWS);
         });
         marks.add(mark);
+      });
+    });
+    state.splitLayer.add(marks);
+  }
+  if (connectorMarks?.teeth?.length) {
+    const edgeMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.95, depthTest: false });
+    const ribMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.5, depthTest: false });
+    const surfaceMaterial = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthTest: false, depthWrite: false });
+    const marks = new THREE.Group();
+    marks.name = "SplitTeethMarks";
+    connectorMarks.teeth.forEach(({ front, back }) => {
+      if (front.length < 2 || front.length !== back.length) return;
+      const frontVecs = front.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+      const backVecs = back.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+      const frontLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(frontVecs), edgeMaterial);
+      const backLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(backVecs), edgeMaterial);
+      const ribPoints: THREE.Vector3[] = [];
+      const quadPositions: number[] = [];
+      const quadIndices: number[] = [];
+      for (let index = 0; index < frontVecs.length; index += 1) {
+        ribPoints.push(frontVecs[index], backVecs[index]);
+        quadPositions.push(frontVecs[index].x, frontVecs[index].y, frontVecs[index].z);
+        quadPositions.push(backVecs[index].x, backVecs[index].y, backVecs[index].z);
+        if (index + 1 < frontVecs.length) {
+          const a = index * 2;
+          const b = a + 1;
+          const c = a + 2;
+          const d = a + 3;
+          quadIndices.push(a, c, b, b, c, d);
+        }
+      }
+      const ribs = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ribPoints), ribMaterial);
+      const surfaceGeo = new THREE.BufferGeometry();
+      surfaceGeo.setAttribute("position", new THREE.Float32BufferAttribute(quadPositions, 3));
+      surfaceGeo.setIndex(quadIndices);
+      const surface = new THREE.Mesh(surfaceGeo, surfaceMaterial);
+      [surface, frontLine, backLine, ribs].forEach((part) => {
+        part.renderOrder = 906;
+        part.layers.set(RENDER_LAYER_PREVIEWS);
+        marks.add(part);
       });
     });
     state.splitLayer.add(marks);

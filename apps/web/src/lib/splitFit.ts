@@ -83,15 +83,16 @@ export function splitFitBedOf(printer: { width: number; depth: number; height: n
   return { width: clampSplitFitBedSide(workspace.width), depth: clampSplitFitBedSide(workspace.depth), height: 0 };
 }
 
-/** The connectors whose make sense only on a cut that no other plane crosses: a dovetail's tongue and a lip run across the whole face. */
+/** The connectors whose make sense only on a cut that no other plane crosses: a dovetail's tongue, a lip and interlocking teeth run across the whole face. */
 export function splitFitConnectorNeedsOneDirection(kind: SplitConnectorKind) {
-  return kind === "dovetail" || kind === "lip";
+  return kind === "dovetail" || kind === "lip" || kind === "teeth";
 }
 
 /** How far the connectors stand out of the piece they stand on, past the plane, in mm: 0 for loose dowels and magnets. */
 export function splitFitConnectorOverhang(options: SplitConnectorOptions) {
   if (options.kind === "plugs" || options.kind === "lip") return Math.max(0, plugHeight(options));
   if (options.kind === "dovetail") return options.dovetailDepth;
+  if (options.kind === "teeth") return options.teethDepth;
   return 0;
 }
 

@@ -23,7 +23,7 @@ import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill,
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
 import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, splitConnectorRoom, unionSplitManifoldComponents, type SplitConnectorRoom } from "@/lib/manifoldSplit";
 import { cutMeshAlongPaint, paintedWorldMesh } from "@/lib/paintMesh";
-import { addConnectorTallies, filamentDowelLength, filamentDowels, NO_CONNECTORS, splitFramePoint, tongueOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTongueOutline } from "@/lib/splitConnectors";
+import { addConnectorTallies, filamentDowelLength, filamentDowels, NO_CONNECTORS, splitFramePoint, teethRibbon, tongueOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTeethRibbon, type SplitTongueOutline } from "@/lib/splitConnectors";
 import { shapeBedFootprint, shapeVerticalExtent } from "@/lib/printBed";
 import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNeedsOneDirection, splitFitDirections, splitFitDividers, splitFitPieceAcross, splitFitPieceFits, splitFitPieceName, splitFitPieceSize, type SplitFitAxisPlan, type SplitFitBed, type SplitFitDivider, type SplitFitPlan } from "@/lib/splitFit";
 import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
@@ -1059,9 +1059,9 @@ export async function splitShapeByPlane(shape: WorkplaneShape, plane: SplitPlane
     let tally: SplitConnectorTally | null = null;
     if (connectors && connectors.kind !== "none" && !shape.hole) {
       const plan = planSplitConnectors(runtime, positive, negative, plane.normal, plane.position, connectors, created, plane.connectorRoom, plane.connectorDividers);
-      // A lip on a tilted cut is cut by the whole body (applySplitLips); a cut along an axis meets the plane exactly and stays as it was.
+      // A lip on a tilted cut and interlocking teeth are cut by the whole body (applySplitLips / applySplitTeeth); an axis-aligned flat cut meets the plane exactly.
       const tilted = plane.normal.filter((value) => Math.abs(value) > 1e-9).length > 1;
-      ({ positive, negative, pins } = applySplitConnectors(runtime, positive, negative, plan, connectors, halves.solid.boundingBox(), created, tilted ? halves.solid : undefined));
+      ({ positive, negative, pins } = applySplitConnectors(runtime, positive, negative, plan, connectors, halves.solid.boundingBox(), created, tilted || connectors.kind === "teeth" ? halves.solid : undefined));
       tally = plan.tally;
       if (positive.status() !== "NoError" || negative.status() !== "NoError" || positive.numTri() < 1 || negative.numTri() < 1) {
         return { parts: null, error: t("split.error.emptyHalf") };
@@ -1310,6 +1310,8 @@ export type SplitConnectorPreview = {
   dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
   /** The outlines of the lips on the plane, in the world. */
   lips?: Array<Array<[number, number, number]>>;
+  /** The 3D wave ribbons of interlocking teeth along the cut seam. */
+  teeth?: SplitTeethRibbon[];
   /** Where the planes face different ways (Fit printer's crossed cuts): the normal of the plane each point lies on. */
   normals?: Array<[number, number, number]>;
 };
@@ -1326,6 +1328,7 @@ export async function previewSplitConnectors(targets: readonly WorkplaneShape[],
   const tongues: SplitTongueOutline[] = [];
   let dovetail: SplitConnectorPreview["dovetail"];
   const lips: NonNullable<SplitConnectorPreview["lips"]> = [];
+  const teeth: SplitTeethRibbon[] = [];
   if (connectors.kind === "none") return { tally, points, holes };
   for (const shape of targets) {
     if (!splitPlaneIntersectsPoints(meshForShape(shape).vertices, plane.normal, plane.position)) continue;
@@ -1344,6 +1347,7 @@ export async function previewSplitConnectors(targets: readonly WorkplaneShape[],
       tongues.push(...plan.tongues.flatMap((tongue) => tongueOutlines(plan.frame, plan.position, tongue, { ...connectors, ...dovetailSizeOf(plan) })));
       if (!dovetail && plan.dovetail && plan.tongues.length) dovetail = plan.dovetail;
       lips.push(...lipOutlines(halves.runtime, plan, created).map((ring) => ring.map(([a, b]) => splitFramePoint(plan.frame, [a, b], plan.position))));
+      if (plan.teeth?.length) teeth.push(...plan.teeth.map((piece) => teethRibbon(plan.frame, plan.position, piece)));
     } catch {
       // The split will say what went wrong with this body.
     } finally {
@@ -1351,7 +1355,7 @@ export async function previewSplitConnectors(targets: readonly WorkplaneShape[],
       Array.from(new Set(created)).forEach(disposeManifold);
     }
   }
-  return { tally, points, holes, ...(connectors.kind === "dovetail" ? { tongues, ...(dovetail ? { dovetail } : {}) } : {}), ...(connectors.kind === "lip" ? { lips } : {}) };
+  return { tally, points, holes, ...(connectors.kind === "dovetail" ? { tongues, ...(dovetail ? { dovetail } : {}) } : {}), ...(connectors.kind === "lip" ? { lips } : {}), ...(connectors.kind === "teeth" ? { teeth } : {}) };
 }
 
 /**
@@ -1371,6 +1375,7 @@ export function mergeSplitConnectorPreviews(previews: readonly SplitConnectorPre
     ...(merged.tongues || next.tongues ? { tongues: [...(merged.tongues ?? []), ...(next.tongues ?? [])] } : {}),
     ...(merged.dovetail ?? next.dovetail ? { dovetail: merged.dovetail ?? next.dovetail } : {}),
     ...(merged.lips || next.lips ? { lips: [...(merged.lips ?? []), ...(next.lips ?? [])] } : {}),
+    ...(merged.teeth || next.teeth ? { teeth: [...(merged.teeth ?? []), ...(next.teeth ?? [])] } : {}),
   }), first);
   if (!crossed) return merged;
   return { ...merged, normals: previews.flatMap((preview, index) => preview.points.map(() => [...facings[index]] as [number, number, number])) };
@@ -1399,8 +1404,8 @@ export function withConnectorsNote(message: string, kind: SplitConnectorKind, ta
   const count = tally.placed;
   const note = count === 0
     ? (pieces
-      ? t(kind === "dovetail" ? "status.splitNoDovetailPieces" : kind === "lip" ? "status.splitNoLipPieces" : "status.splitNoConnectorsPieces")
-      : t(kind === "dovetail" ? "status.splitNoDovetail" : kind === "lip" ? "status.splitNoLip" : "status.splitNoConnectors"))
+      ? t(kind === "dovetail" ? "status.splitNoDovetailPieces" : kind === "lip" ? "status.splitNoLipPieces" : kind === "teeth" ? "status.splitNoTeethPieces" : "status.splitNoConnectorsPieces")
+      : t(kind === "dovetail" ? "status.splitNoDovetail" : kind === "lip" ? "status.splitNoLip" : kind === "teeth" ? "status.splitNoTeeth" : "status.splitNoConnectors"))
     : kind === "lip"
       ? (() => {
         const base = pieces
@@ -1408,6 +1413,10 @@ export function withConnectorsNote(message: string, kind: SplitConnectorKind, ta
           : tPlural(count, "status.splitLipOne", "status.splitLipMany");
         return tally.lipDepth !== undefined ? `${base} ${t("split.lipMadeShallower", { depth: tally.lipDepth.toFixed(1) })}` : base;
       })()
+    : kind === "teeth"
+      ? (pieces
+        ? tPlural(count, "status.splitTeethOnePieces", "status.splitTeethManyPieces")
+        : tPlural(count, "status.splitTeethOne", "status.splitTeethMany"))
     : kind === "dowels" && filament !== undefined
       ? tPlural(count, "status.splitFilamentOne", "status.splitFilamentMany", { length: formatFilamentLength(filament) })
     : kind === "dowels"
@@ -1440,7 +1449,7 @@ export function splitFitRefusal(plan: SplitFitPlan | null, connectors: Pick<Spli
       ? t("split.fitTooManyAxis", { count: plan.total, axis: splitAxisLabel(plan.axis), max: MAX_SPLIT_PIECES })
       : t("split.fitTooMany", { count: plan.total, max: MAX_SPLIT_FIT_PIECES });
   }
-  if (splitFitConnectorNeedsOneDirection(connectors.kind) && splitFitDirections(plan) > 1) return t("split.fitOneDirection");
+  if (splitFitConnectorNeedsOneDirection(connectors.kind) && splitFitDirections(plan) > 1) return t(connectors.kind === "teeth" ? "split.fitOneDirectionTeeth" : "split.fitOneDirection");
   return null;
 }
 

@@ -31,9 +31,12 @@ import { printerPlayStart } from "@/lib/printerPlay";
  * The tongues of a dovetail are laid out across the piece instead, see placeDovetailsOnPiece.
  */
 
-export type SplitConnectorKind = "none" | "dowels" | "plugs" | "lip" | "dovetail" | "magnets";
+export type SplitConnectorKind = "none" | "dowels" | "plugs" | "lip" | "dovetail" | "teeth" | "magnets";
 
-export const SPLIT_CONNECTOR_KINDS: readonly SplitConnectorKind[] = ["none", "dowels", "plugs", "lip", "dovetail", "magnets"];
+export const SPLIT_CONNECTOR_KINDS: readonly SplitConnectorKind[] = ["none", "dowels", "plugs", "lip", "dovetail", "teeth", "magnets"];
+
+/** Shape of interlocking teeth along the cut seam (Discussion #2800): sawtooth triangles or square finger joints. */
+export type SplitTeethShape = "triangle" | "square";
 
 /**
  * `count` connectors on each piece of the cut face (0: as many as its size suits), `diameter` of the pin or peg, each
@@ -76,6 +79,9 @@ export type SplitConnectorOptions = {
   magnetHeight: number;
   magnetWell: boolean;
   lipWidth: number;
+  teethShape: SplitTeethShape;
+  teethDepth: number;
+  teethTurn: number;
 };
 
 export const SPLIT_CONNECTOR_DEFAULTS: SplitConnectorOptions = {
@@ -98,12 +104,24 @@ export const SPLIT_CONNECTOR_DEFAULTS: SplitConnectorOptions = {
   magnetHeight: MAGNET_POCKET_DEFAULTS.height,
   magnetWell: MAGNET_POCKET_DEFAULTS.well,
   lipWidth: 0,
+  teethShape: "triangle",
+  teethDepth: 4,
+  teethTurn: 0,
 };
 /** A lip thinner than this snaps off, and a wall left thinner than this beside its recess splits, in mm: two lines of a 0.4 mm nozzle. */
 export const MIN_LIP_WIDTH = 0.8;
 export const MAX_LIP_WIDTH = 10;
 /** The widest a lip gets when its width is left to the wall, in mm: a thick wall needs no thicker one. */
 export const MAX_AUTO_LIP_WIDTH = 3;
+/** Peak-to-valley tooth height for interlocking teeth, in mm (Discussion #2800). */
+export const MIN_TEETH_DEPTH = 1.5;
+export const MAX_TEETH_DEPTH = 20;
+/** Minimum printable width of a single tooth/finger after clearance, in mm (about three lines of a 0.4 mm nozzle). */
+export const MIN_TOOTH_WIDTH = 1.2;
+/** Minimum thickness across the cut face for interlocking teeth to be placed on a piece, in mm. */
+export const MIN_TEETH_THICKNESS = 1.2;
+/** Maximum tooth cycles chosen automatically when count is 0. */
+const MAX_AUTO_TEETH = 16;
 
 /**
  * How wide the lip of a cut face gets whose thinnest wall round the bore is `wall` mm, or null where none fits. Left to
@@ -252,6 +270,12 @@ export function normalizeSplitConnectorOptions(value?: Partial<Record<keyof Spli
   if (typeof value?.magnetWell === "boolean") result.magnetWell = value.magnetWell;
   const lipWidth = finiteNumber(value?.lipWidth);
   if (lipWidth !== null) result.lipWidth = lipWidth <= 0 ? 0 : clamp(lipWidth, MIN_LIP_WIDTH, MAX_LIP_WIDTH);
+  const teethShape = typeof value?.teethShape === "string" ? value.teethShape.trim().toLowerCase() : "";
+  if (teethShape === "triangle" || teethShape === "square") result.teethShape = teethShape;
+  const teethDepth = finiteNumber(value?.teethDepth);
+  if (teethDepth !== null) result.teethDepth = clamp(teethDepth, MIN_TEETH_DEPTH, MAX_TEETH_DEPTH);
+  const teethTurn = finiteNumber(value?.teethTurn);
+  if (teethTurn !== null) result.teethTurn = clamp(teethTurn, -MAX_DOVETAIL_TURN, MAX_DOVETAIL_TURN);
   return result;
 }
 
@@ -1325,4 +1349,146 @@ export function tongueOutlines(frame: SplitPlaneFrame, position: number, tongue:
     top: corners(start, end, dovetailTopWidth(options) / 2),
     rise,
   }));
+}
+
+/*
+ * Interlocking teeth (Discussion #2800): the cut seam becomes an alternating row of teeth along the long way of each
+ * piece of the cut face (like a crocodile jaw for triangle teeth, or finger joints for square teeth), standing out
+ * perpendicular to the cut plane by half the tooth depth on each side (total engagement = `teethDepth`) and running
+ * straight through the piece's thickness across it, so halves printed flat need no supports. Each mating flank and tip
+ * is offset inward by half `clearance` on each half, leaving a perpendicular gap of `clearance` everywhere along the seam.
+ */
+
+export type SplitTeethPiece = {
+  /** Angle of the tooth row in the plane's frame, degrees from u towards v. */
+  angle: number;
+  /** Bounds along the tooth row (s) and across the thickness (t), in the rotated frame. */
+  sMin: number;
+  sMax: number;
+  tMin: number;
+  tMax: number;
+  /** Number of full tooth cycles (each cycle has one tooth per half). */
+  count: number;
+  shape: SplitTeethShape;
+  depth: number;
+  clearance: number;
+  rings: SectionRing[];
+};
+
+/** The 3D ribbon of a piece's interlocking teeth for the viewport preview: wave polylines along the front and back edges. */
+export type SplitTeethRibbon = { front: Vec3[]; back: Vec3[] };
+
+/**
+ * Normal-to-cut-plane z-shift per half for a given perpendicular flank clearance: half `clearance` for square teeth
+ * (at their flat tips/floors), or `(clearance / 2) * sqrt(1 + slope^2)` for triangle teeth so the perpendicular gap
+ * between every pair of sloped flanks equals `clearance`.
+ */
+export function teethClearanceShift(pitch: number, depth: number, clearance: number, shape: SplitTeethShape) {
+  if (!(clearance > 0)) return 0;
+  if (shape === "square") return clearance / 2;
+  const slope = pitch > 1e-9 ? (2 * depth) / pitch : 0;
+  return (clearance / 2) * Math.hypot(1, slope);
+}
+
+/**
+ * Smallest tooth pitch (one full cycle = two alternating teeth) that leaves printable teeth and enough engagement after
+ * clearance, in mm.
+ */
+export function minTeethPitch(depth: number, clearance: number, shape: SplitTeethShape) {
+  const base = 2 * (MIN_TOOTH_WIDTH + clearance);
+  if (shape === "square") return base;
+  // Keep triangle flank angle reasonable (~43°+ tip) and ensure clearance shift does not eat more than 60% of half-depth.
+  let pitch = Math.max(base, depth * 0.8);
+  if (clearance > 0) {
+    const maxDz = (depth / 2) * 0.6;
+    if (clearance / 2 >= maxDz) return Number.POSITIVE_INFINITY;
+    const maxSlope = Math.sqrt((maxDz / (clearance / 2)) ** 2 - 1);
+    if (maxSlope > 1e-9) pitch = Math.max(pitch, (2 * depth) / maxSlope);
+  }
+  return pitch;
+}
+
+/**
+ * Lays out interlocking teeth along one piece of the cut face, running along its long way turned by `teethTurn`.
+ * Returns null when the piece is too narrow or too short for even one tooth cycle.
+ */
+export function placeTeethOnPiece(
+  rings: readonly SectionRing[],
+  options: Pick<SplitConnectorOptions, "count" | "clearance" | "teethShape" | "teethDepth" | "teethTurn">,
+): SplitTeethPiece | null {
+  const usable = rings.filter((ring) => ring.length >= 3);
+  if (!usable.length || !(options.teethDepth > 0)) return null;
+  const angle = foldLineAngle(cutFaceLongWay([usable]) + options.teethTurn);
+  let sMin = Number.POSITIVE_INFINITY;
+  let sMax = Number.NEGATIVE_INFINITY;
+  let tMin = Number.POSITIVE_INFINITY;
+  let tMax = Number.NEGATIVE_INFINITY;
+  for (const ring of usable) {
+    for (const point of ring) {
+      const [s, t] = alongTongues(angle, point);
+      if (s < sMin) sMin = s;
+      if (s > sMax) sMax = s;
+      if (t < tMin) tMin = t;
+      if (t > tMax) tMax = t;
+    }
+  }
+  const length = sMax - sMin;
+  const width = tMax - tMin;
+  if (!(width >= MIN_TEETH_THICKNESS - 1e-6)) return null;
+  const minPitch = minTeethPitch(options.teethDepth, options.clearance, options.teethShape);
+  if (!Number.isFinite(minPitch) || !(length >= minPitch - 1e-6)) return null;
+  const maxCount = Math.max(1, Math.floor((length + 1e-6) / minPitch));
+  let count: number;
+  if (options.count > 0) {
+    count = Math.min(Math.round(options.count), maxCount);
+  } else {
+    const targetPitch = Math.max(minPitch, (options.teethShape === "triangle" ? 2 : 2.5) * options.teethDepth);
+    count = Math.round(clamp(length / targetPitch, 1, Math.min(maxCount, MAX_AUTO_TEETH)));
+  }
+  if (count < 1) return null;
+  return {
+    angle,
+    sMin: round3(sMin),
+    sMax: round3(sMax),
+    tMin: round3(tMin),
+    tMax: round3(tMax),
+    count,
+    shape: options.teethShape,
+    depth: options.teethDepth,
+    clearance: options.clearance,
+    rings: usable,
+  };
+}
+
+/** Nominal 2D (s, z) dividing wave points for a toothed piece, centered at z = 0 with peak-to-valley = depth. */
+export function teethWavePoints(piece: Pick<SplitTeethPiece, "sMin" | "sMax" | "count" | "shape" | "depth">): Vec2[] {
+  const { sMin, sMax, count, shape, depth } = piece;
+  const pitch = (sMax - sMin) / count;
+  const half = depth / 2;
+  const points: Vec2[] = [];
+  if (shape === "triangle") {
+    points.push([sMin, 0]);
+    for (let index = 0; index < count; index += 1) {
+      points.push([sMin + (index + 0.25) * pitch, half]);
+      points.push([sMin + (index + 0.75) * pitch, -half]);
+    }
+    points.push([sMax, 0]);
+    return points;
+  }
+  const finger = pitch / 2;
+  points.push([sMin, half]);
+  for (let index = 0; index < count * 2; index += 1) {
+    const z = index % 2 === 0 ? half : -half;
+    const nextS = sMin + (index + 1) * finger;
+    points.push([nextS, z]);
+    if (index + 1 < count * 2) points.push([nextS, -z]);
+  }
+  return points;
+}
+
+/** World-space 3D wave ribbon for previewing a piece's interlocking teeth on the split plane. */
+export function teethRibbon(frame: SplitPlaneFrame, position: number, piece: Pick<SplitTeethPiece, "angle" | "sMin" | "sMax" | "tMin" | "tMax" | "count" | "shape" | "depth">): SplitTeethRibbon {
+  const wave = teethWavePoints(piece);
+  const atT = (t: number) => wave.map(([s, z]) => splitFramePoint(frame, fromTongues(piece.angle, s, t), position + z));
+  return { front: atT(piece.tMin), back: atT(piece.tMax) };
 }

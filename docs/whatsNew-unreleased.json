@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Split with interlocking teeth",
+      "da": "Del med indgribende tænder",
+      "de": "Teilen mit Verzahnung entlang der Fuge"
+    },
+    "body": {
+      "en": "The Split tool now offers interlocking teeth along the cut seam: choose triangle sawtooth or square finger joints, set the tooth depth, count and clearance, and both halves mesh together and print flat without supports.",
+      "da": "Del-værktøjet har nu indgribende tænder langs snitlinjen: vælg trekantet savtak eller firkantet fingersamling, indstil tanddybde, antal og spillerum, så begge halvdele griber ind i hinanden og kan printes fladt uden støtte.",
+      "de": "Das Teilen-Werkzeug bietet jetzt eine Verzahnung entlang der Schnittfuge: Wähle dreieckigen Sägezahn oder eckige Fingerzinken, stelle Zahntiefe, Anzahl und Spiel ein – beide Hälften greifen ineinander und drucken flach ohne Stützen."
+    },
+    "guide": {
+      "chapter": "solids"
+    }
+  },
+  {
+    "title": {
       "en": "Text along your own curve",
       "da": "Tekst langs din egen kurve",
       "de": "Text auf eigener Kurve"

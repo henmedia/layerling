@@ -23,6 +23,7 @@ import {
   MAX_DOVETAIL_STOP,
   MAX_DOVETAIL_WIDTH,
   MAX_LIP_WIDTH,
+  MAX_TEETH_DEPTH,
   MIN_CONNECTOR_DEPTH,
   MIN_CONNECTOR_DIAMETER,
   MIN_DOVETAIL_ANGLE,
@@ -30,6 +31,7 @@ import {
   MIN_DOVETAIL_STOP,
   MIN_DOVETAIL_WIDTH,
   MIN_LIP_WIDTH,
+  MIN_TEETH_DEPTH,
   SPLIT_CONNECTOR_KINDS,
   filamentDowelLength,
   filamentDowels,
@@ -37,6 +39,8 @@ import {
   type SplitConnectorKind,
   type SplitConnectorOptions,
   type SplitConnectorTally,
+  type SplitTeethRibbon,
+  type SplitTeethShape,
   type SplitTongueOutline,
 } from "@/lib/splitConnectors";
 import { useLanguage } from "@/lib/useLanguage";
@@ -93,6 +97,7 @@ export type SplitConnectorPreviewState =
     points: Array<[number, number, number]>;
     tongues?: SplitTongueOutline[];
     lips?: Array<Array<[number, number, number]>>;
+    teeth?: SplitTeethRibbon[];
     /** The size a dovetail's tongues were given and whether they turned across, where the face had no room as set. */
     dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
     /** The normal of the plane each point lies on, where the planes face different ways (mergeSplitConnectorPreviews). */
@@ -114,10 +119,11 @@ export function splitConnectorSummary(
   if (preview.state !== "done") return [];
   const { tally, holes } = preview;
   const dovetail = kind === "dovetail";
+  const teeth = kind === "teeth";
   const lipNoDepth = kind === "lip" && tally.faces > 0 && tally.placed === 0 && tally.tooSmall === 0 && tally.tooThin > 0;
   const lines: string[] = [];
   if (tally.faces > 0 && tally.placed === 0) {
-    lines.push(t(dovetail ? "split.dovetailNoRoom" : lipNoDepth ? "split.lipNoDepth" : kind === "lip" ? "split.lipNoRoom" : "split.connectorsNoRoom"));
+    lines.push(t(dovetail ? "split.dovetailNoRoom" : lipNoDepth ? "split.lipNoDepth" : kind === "lip" ? "split.lipNoRoom" : teeth ? "split.teethNoRoom" : "split.connectorsNoRoom"));
     if (filamentTip && kind === "dowels") lines.push(t("split.dowelFilamentTip", { label: t("split.dowelFilament") }));
   } else if (tally.placed > 0) {
     lines.push(tally.faces === 1 ? t("split.connectorsFitOne", { count: tally.placed }) : tPlural(tally.faces, "split.connectorsFitOne", "split.connectorsFitMany", { count: tally.placed, faces: tally.faces }));
@@ -136,10 +142,16 @@ export function splitConnectorSummary(
         ? tPlural(tally.tooSmall, "split.dovetailTooSmallOne", "split.dovetailTooSmallMany")
         : kind === "lip"
           ? tPlural(tally.tooSmall, "split.lipTooSmallOne", "split.lipTooSmallMany")
-          : tPlural(tally.tooSmall, "split.connectorsTooSmallOne", "split.connectorsTooSmallMany"));
+          : teeth
+            ? tPlural(tally.tooSmall, "split.teethTooSmallOne", "split.teethTooSmallMany")
+            : tPlural(tally.tooSmall, "split.connectorsTooSmallOne", "split.connectorsTooSmallMany"));
     }
   }
-  if (tally.tooThin > 0 && !lipNoDepth) lines.push(t(kind === "lip" ? "split.lipTooThin" : "split.connectorsTooThin", { count: tally.tooThin }));
+  if (tally.tooThin > 0 && !lipNoDepth) {
+    lines.push(teeth
+      ? tPlural(tally.tooThin, "split.teethTooThinOne", "split.teethTooThinMany")
+      : t(kind === "lip" ? "split.lipTooThin" : "split.connectorsTooThin", { count: tally.tooThin }));
+  }
   if (holes > 0) lines.push(t("split.connectorsHoles"));
   return lines;
 }
@@ -719,7 +731,7 @@ export function SplitPanel({
               className={connectors.kind === kind ? "active" : ""}
               aria-pressed={connectors.kind === kind}
               key={kind}
-              title={t(fitCrossed && splitFitConnectorNeedsOneDirection(kind) ? "split.fitOneDirection" : `split.connectors.${kind}Hint`)}
+              title={t(fitCrossed && splitFitConnectorNeedsOneDirection(kind) ? (kind === "teeth" ? "split.fitOneDirectionTeeth" : "split.fitOneDirection") : `split.connectors.${kind}Hint`)}
               disabled={fitCrossed && splitFitConnectorNeedsOneDirection(kind)}
               onClick={() => onConnectorsChange({ kind })}
             >
@@ -854,6 +866,41 @@ export function SplitPanel({
               onChange={(value) => onConnectorsChange({ dovetailTurn: value })}
             />
           )}
+        </>) : connectors.kind === "teeth" ? (<>
+          <label className="edge-modifier-field">
+            <span>{t("split.teethShape")}</span>
+            <select
+              aria-label={t("split.teethShape")}
+              value={connectors.teethShape}
+              disabled={busy}
+              onChange={(event) => onConnectorsChange({ teethShape: (event.currentTarget.value === "square" ? "square" : "triangle") as SplitTeethShape })}
+            >
+              <option value="triangle">{t("split.teethShapeTriangle")}</option>
+              <option value="square">{t("split.teethShapeSquare")}</option>
+            </select>
+          </label>
+          <EdgeModifierSlider
+            label={t("split.teethDepth")}
+            value={connectors.teethDepth}
+            min={MIN_TEETH_DEPTH}
+            max={MAX_TEETH_DEPTH}
+            step={0.5}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ teethDepth: value })}
+          />
+          <EdgeModifierSlider
+            label={t("split.teethTurn")}
+            value={connectors.teethTurn}
+            min={-MAX_DOVETAIL_TURN}
+            max={MAX_DOVETAIL_TURN}
+            step={1}
+            unit="°"
+            workspace={workspace}
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ teethTurn: value })}
+          />
         </>) : connectors.kind === "magnets" ? (<>
           <label className="edge-modifier-field">
             <span>{t("magnetPocket.size")}</span>

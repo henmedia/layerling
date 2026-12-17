@@ -72,10 +72,10 @@ const done = (tally: Partial<{ placed: number; faces: number; tooSmall: number; 
 });
 
 describe("the Split panel's connectors", () => {
-  it("offers None, Dowels, Plugs, Lip, Dovetail and Magnets, with None chosen and nothing more shown", () => {
+  it("offers None, Dowels, Plugs, Lip, Dovetail, Teeth and Magnets, with None chosen and nothing more shown", () => {
     const { panel, changes } = mount({});
-    expect(kindButtons(panel).map((button) => button.textContent)).toEqual(["None", "Dowels", "Plugs", "Lip", "Dovetail", "Magnets"]);
-    expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["true", "false", "false", "false", "false", "false"]);
+    expect(kindButtons(panel).map((button) => button.textContent)).toEqual(["None", "Dowels", "Plugs", "Lip", "Dovetail", "Teeth", "Magnets"]);
+    expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["true", "false", "false", "false", "false", "false", "false"]);
     expect(fieldLabels(panel)).toEqual([]);
     expect(panel.querySelector(".split-connector-summary")).toBeNull();
     act(() => kindButtons(panel)[1].click());
@@ -146,7 +146,7 @@ describe("the Split panel's connectors", () => {
 
   it("shows the magnets' size, their well and the pocket they get, and hands a listed size over in one go", () => {
     const { panel, changes } = mount({ kind: "magnets" }, done({ placed: 2, faces: 1 }));
-    expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "false", "false", "false", "false", "true"]);
+    expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "false", "false", "false", "false", "false", "true"]);
     expect(fieldLabels(panel)).toEqual(["Per cut face (0 = automatic)", "Magnet diameter (mm)", "Magnet height (mm)", "Clearance per side"]);
     expect(text(panel)).toContain("Glue well below the pocket");
     expect(text(panel)).toContain("Pocket Ø 6.4 mm, 2.2 mm deep, glue well Ø 3 mm, 1 mm deep");
@@ -157,6 +157,20 @@ describe("the Split panel's connectors", () => {
       size.dispatchEvent(new Event("change", { bubbles: true }));
     });
     expect(changes.at(-1)).toEqual({ magnetDiameter: 3, magnetHeight: 1 });
+  });
+
+  it("shows the teeth settings and lets the tooth shape be switched (Discussion #2800)", () => {
+    const { panel, changes } = mount({ kind: "teeth" }, done({ placed: 4, faces: 1 }));
+    expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "false", "false", "false", "false", "true", "false"]);
+    expect(fieldLabels(panel)).toEqual(["Per cut face (0 = automatic)", "Tooth depth", "Direction", "Clearance per side"]);
+    const shapeSelect = panel.querySelector<HTMLSelectElement>(".split-panel select[aria-label='Tooth shape']")!;
+    expect(shapeSelect.value).toBe("triangle");
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(shapeSelect, "square");
+      shapeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(changes.at(-1)).toEqual({ teethShape: "square" });
+    expect(summary(panel)).toEqual(["Room for 4 on the cut face."]);
   });
 
   it("closes one end of the dovetail and lets the end be chosen (Discussion #2695)", () => {
@@ -173,7 +187,7 @@ describe("the Split panel's connectors", () => {
 
   it("shows the dovetail's measures, and says in its own words when a cut face has no room for one", () => {
     const { panel, changes } = mount({ kind: "dovetail" }, done({ placed: 1, faces: 2, tooSmall: 1 }));
-    expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "false", "false", "false", "true", "false"]);
+    expect(kindButtons(panel).map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "false", "false", "false", "true", "false", "false"]);
     expect(fieldLabels(panel)).toEqual(["Per cut face (0 = automatic)", "Width at the cut face", "Depth into the other half", "Flank angle", "Closed end", "Clearance per side"]);
     expect(text(panel)).toContain("Slide the halves together from the side");
     // Both ends open to begin with, and no choice of end until one is closed (Discussion #2695).
