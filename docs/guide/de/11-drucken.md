@@ -27,7 +27,7 @@ Ein Körper, der über den Rand der Druckplatte hinausragt, wird markiert. Dazu 
 
 Die Warnung hindert dich nicht am Weiterarbeiten. Sie ist ein Hinweis, damit du nicht erst im Slicer feststellst, dass das Teil zu groß ist. Ein zu großes Teil lässt sich oft aufteilen: schneide es mit {{ui:editor.tool.split}} in zwei Hälften und drucke beide getrennt.
 
-Der Knopf {{ui:status.bedOverhangMove}} in der Meldung legt die Körper, die seitlich hinausragen, wieder auf die Platte, um alles andere herum; [[Ctrl+Z]] nimmt das zurück.
+Der Knopf {{ui:status.bedOverhangMove}} in der Meldung legt die Körper, die seitlich hinausragen, wieder auf die Platte, um alles andere herum; [[Strg+Z]] nimmt das zurück.
 
 Legst du Teile absichtlich neben der Platte ab, klick auf das kleine Kreuz in der Meldung. Dann ist die Warnung für genau diese Körper weg. Passt einer davon wieder und du schiebst ihn später erneut hinaus, oder ragt ein anderer Körper über, erscheint die Meldung wieder. Ausgeblendete Körper zählen nie mit, das Ausblenden der abgelegten Teile hilft also auch.
 
