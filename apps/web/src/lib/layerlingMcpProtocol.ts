@@ -345,6 +345,20 @@ export function mcpResolveObjectIds<T extends { id: string }>(value: unknown, po
   return ids;
 }
 
+/** The fields of create_shape and update_object for which null is an answer of its own: it takes the pivot, the frame or the edge off. */
+const MCP_NULL_FIELDS = new Set(["rotationPivot", "stroke", "letterEdge"]);
+
+/**
+ * The parameters of create_shape and update_object without those sent as null: some assistants send null for every field
+ * they do not use, and a width of null counted as given, so the body kept its old size beside its new teeth.
+ */
+export function mcpShapeParams(action: string, params: Record<string, unknown>): Record<string, unknown> {
+  if (action !== "create_shape" && action !== "update_object") return params;
+  const entries = Object.entries(params);
+  const kept = entries.filter(([key, value]) => value !== null || MCP_NULL_FIELDS.has(key));
+  return kept.length === entries.length ? params : Object.fromEntries(kept);
+}
+
 /**
  * Refuses non-finite or non-numeric values (such as numbers passed as text, NaN, Infinity) for numeric MCP fields
  * instead of silently falling back to defaults or leaving an object unchanged. Null counts as left out, as some

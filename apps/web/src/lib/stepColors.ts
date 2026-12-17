@@ -80,7 +80,10 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
   const products: Array<[number, string]> = [];
   // Linear O(N) scan of `#id = body;` statements (skipping single-quoted strings) to avoid quadratic regex backtracking
   // on malformed STEP files with many `#id=` headers and missing semicolons.
-  let pos = 0;
+  // The header goes first: programs write a name like 'Bob's part' into it with its apostrophe not doubled, which would
+  // turn strings and statements round for the whole file.
+  const data = /ENDSEC\s*;\s*DATA\b[^;]*;/i.exec(cleaned);
+  let pos = data ? data.index + data[0].length : 0;
   const len = cleaned.length;
   let outerInQuote = false;
   while (pos < len) {
