@@ -415,7 +415,7 @@ import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import { DEFAULT_TEXT_BLOCK_GAP, offersTextBlock, TEXT_BLOCK_ALIGNS, textBlockFor, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, nameTagsFor, offersIconLayers, iconLayerStack, iconTagArea, layeredIconShape, iconTagCopies, svgIconArea, iconTagFromSvg, recoloredTagLayers, keyringTabShape, keyringTabTag, keyringTabAt, keyringTabPlace, textFreeKeyring, textFreeKeyringPlace, iconFreeKeyring, iconFreeKeyringPlace } from "@/lib/editorTextTags";
 import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
-import { editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
+import { blocksToolEnter, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
 import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
@@ -10380,8 +10380,7 @@ export function LayerlingEditor({
         }
         return;
       }
-      const target = event.target instanceof HTMLElement ? event.target : null;
-      if (event.key === "Enter" && !target?.closest("input, select, textarea, button, [contenteditable='true']")) {
+      if (event.key === "Enter" && !blocksToolEnter(event.target)) {
         event.preventDefault();
         event.stopImmediatePropagation();
         void applySplit();
@@ -14027,8 +14026,7 @@ export function LayerlingEditor({
         }
         cancelEdgeModifier();
       } else if (event.key === "Enter" && edgeModifier.preview && edgeModifier.selectedEdgeIds.length > 0 && !edgeModifier.busy && !edgeModifier.error) {
-        const target = event.target instanceof HTMLElement ? event.target : null;
-        if (target?.closest("input, select, textarea, button, [contenteditable='true']")) return;
+        if (blocksToolEnter(event.target)) return;
         event.preventDefault();
         applyEdgeModifier();
       }

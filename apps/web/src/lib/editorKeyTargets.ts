@@ -14,6 +14,17 @@ export function isNonTextControl(target: EventTarget | null) {
 }
 
 /**
+ * Whether an Enter keypress belongs to the focused control instead of confirming an active tool (Fillet, Chamfer, Split).
+ * A range slider has no native Enter action, so Enter confirms the tool right after dragging its slider.
+ */
+export function blocksToolEnter(target: EventTarget | null) {
+  const element = target instanceof HTMLElement ? target : null;
+  if (!element) return false;
+  if (element instanceof HTMLInputElement && element.type === "range") return false;
+  return Boolean(element.closest("input, select, textarea, button, [contenteditable='true']"));
+}
+
+/**
  * An open dialog that holds the keys (any marked aria-modal: the settings, a question that waits for its answer):
  * the editor and the view, which listen on the window, leave every key alone then. A dialog stops the keys pressed
  * inside it itself; this is for the ones pressed with the focus elsewhere, after a click beside the dialog or on its
