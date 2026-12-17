@@ -440,7 +440,8 @@ export function packOntoPlates(
       for (;;) {
         if (cursorX + item.width > usableWidth - margin + 1e-6) {
           cursorX = margin;
-          rowTop += rowDepth + margin;
+          // At least 1 mm on: with no gap and nothing in the row, a body in the way would hold it here for ever.
+          rowTop += Math.max(rowDepth + margin, 1);
           rowDepth = 0;
         }
         if (rowTop + item.depth > usableDepth - margin + 1e-6) {
@@ -605,7 +606,7 @@ export function piecesOntoOwnPlates(
 
 /**
  * The warning's "Move onto the plate" (Discussion #2622): each body is packed onto its own plate, or a later one where
- * that is full, rather than all onto one. The gap shrinks for a body that only just fits the plate.
+ * that is full, rather than all onto one. The gap shrinks for a body that only just fits the plate, for that one alone.
  */
 export function packBackOntoPlates(
   workspace: PlateWorkspace,
@@ -616,23 +617,29 @@ export function packBackOntoPlates(
   const width = options.round ? workspace.width * Math.SQRT1_2 : workspace.width;
   const depth = options.round ? workspace.width * Math.SQRT1_2 : workspace.depth;
   const chosen = shapes.filter((shape) => ids.has(shape.id) && packedOnItsOwn(shape));
-  const margin = chosen.reduce((least, shape) => {
+  // The widest gap a body can keep to the plate's edges: the usual one, less for one that only just fits.
+  const gapFor = (shape: WorkplaneShape) => {
     const footprint = shapeBedFootprint(shape);
-    return Math.max(0, Math.min(least, (width - (footprint.maxX - footprint.minX)) / 2, (depth - (footprint.maxZ - footprint.minZ)) / 2));
-  }, PLATE_PACK_MARGIN);
+    return Math.max(0, Math.min(PLATE_PACK_MARGIN, (width - (footprint.maxX - footprint.minX)) / 2, (depth - (footprint.maxZ - footprint.minZ)) / 2));
+  };
   const home = new Map(chosen.map((shape) => [shape.id, plateOfShape(workspace, shape)]));
   let result: PlatePacking = { shapes: [...shapes], plateCount: plateCount(workspace), leftOver: [], noRoom: [] };
   for (const plate of [...new Set(home.values())].sort((a, b) => a - b)) {
-    const group = new Set(chosen.filter((shape) => home.get(shape.id) === plate).map((shape) => shape.id));
-    const grown = { ...workspace, plates: Array.from({ length: result.plateCount }, (_, index) => workspace.plates?.[index] ?? "") };
+    const own = chosen.filter((shape) => home.get(shape.id) === plate);
     const onto = Array.from({ length: MAX_BUILD_PLATES - plate }, (_, index) => plate + index);
-    const packed = packOntoPlates(grown, result.shapes, group, { round: options.round, onto, margin });
-    result = {
-      shapes: packed.shapes,
-      plateCount: Math.max(result.plateCount, packed.plateCount),
-      leftOver: [...result.leftOver, ...packed.leftOver],
-      noRoom: [...result.noRoom, ...packed.noRoom],
-    };
+    // Those with the usual gap together, then each tight one by itself with its own.
+    const batches = [own.filter((shape) => gapFor(shape) >= PLATE_PACK_MARGIN), ...own.filter((shape) => gapFor(shape) < PLATE_PACK_MARGIN).map((shape) => [shape])];
+    for (const batch of batches) {
+      if (!batch.length) continue;
+      const grown = { ...workspace, plates: Array.from({ length: result.plateCount }, (_, index) => workspace.plates?.[index] ?? "") };
+      const packed = packOntoPlates(grown, result.shapes, new Set(batch.map((shape) => shape.id)), { round: options.round, onto, margin: gapFor(batch[0]) });
+      result = {
+        shapes: packed.shapes,
+        plateCount: Math.max(result.plateCount, packed.plateCount),
+        leftOver: [...result.leftOver, ...packed.leftOver],
+        noRoom: [...result.noRoom, ...packed.noRoom],
+      };
+    }
   }
   return result;
 }

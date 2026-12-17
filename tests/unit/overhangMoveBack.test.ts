@@ -35,6 +35,15 @@ describe("moving overhanging bodies back onto the plate", () => {
     expect(plateOverhangs(packed.shapes, workspace as never, printer)).toEqual([]);
   });
 
+  it("ends for a body as large as the plate with another in the way, and keeps the others' gap", () => {
+    const shapes = [box("there", 0, 0, { width: 40, depth: 40 }), box("exact", 0, -2000, { width: 180, depth: 180 }), box("small", 2000, 0)];
+    const packed = packBackOntoPlates(workspace as never, shapes, new Set(["exact", "small"]));
+    const at = (id: string) => packed.shapes.find((shape) => shape.id === id)!;
+    expect(packed.leftOver).toEqual([]);
+    expect(Math.abs(at("small").x - at("there").x) >= 35 - 1e-6 || Math.abs(at("small").z - at("there").z) >= 35 - 1e-6).toBe(true);
+    expect(plateOverhangs(packed.shapes, { ...workspace, plates: Array(packed.plateCount).fill("") } as never, printer)).toEqual([]);
+  });
+
   it("puts each body back onto its own plate", () => {
     const two = { ...workspace, plates: ["", ""] };
     const shapes = [box("first", -120, 0), box("second", 320, 0)];
