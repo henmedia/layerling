@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { editorHistoryForExport, type EditorHistoryEntry } from "@/lib/editorHistory";
 
 /*
- * "Save a copy to this computer" in the note "This design is not saved" (Facebook, RD Evans, 16.12.2026). The editor
+ * "Save a copy to this computer" in the note "This design is not saved" (Facebook user group, 16.12.2026). The editor
  * hands the note a save of the design as it is now, without its history, as a download: small, and on the disk instead
  * of in the browser's full storage.
  */

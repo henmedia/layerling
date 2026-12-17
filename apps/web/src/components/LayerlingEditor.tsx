@@ -26768,7 +26768,7 @@ export function LayerlingEditor({
   exportLylDesignRef.current = exportLylDesign;
 
   /**
-   * "Save a copy to this computer" in the note "This design is not saved" (Facebook, RD Evans, 16.12.2026): the design
+   * "Save a copy to this computer" in the note "This design is not saved" (Facebook user group, 16.12.2026): the design
    * as it is now, without its history, as a download. Without the history the file is small, and a download goes to
    * the disk, not into the browser's storage, so it works where the browser has no room left and deleting the history
    * frees nothing. The design itself and its copy in the browser stay as they are. An open History view is closed

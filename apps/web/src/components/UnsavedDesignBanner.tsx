@@ -132,7 +132,7 @@ export function UnsavedDesignBanner({ unsaved, historyLength, onDeleteHistory, o
         </div>
       ) : onSaveCopy || canDeleteHistory ? (
         <div className="unsaved-design-buttons">
-          {/* The way out that always works (Facebook, RD Evans, 16.12.2026): the note said "keep a copy with Export",
+          {/* The way out that always works (Facebook user group, 16.12.2026): the note said "keep a copy with Export",
               but had no button for it, and where the browser's storage itself is full, deleting the history frees
               nothing. The copy leaves the history out, so it is small, and goes to the disk, not into the browser. */}
           {onSaveCopy ? (

@@ -95,7 +95,7 @@ describe("the note 'This design is not saved'", () => {
     expect(onDeleteHistory).toHaveBeenCalledTimes(1);
   });
 
-  // "Save a copy to this computer" (Facebook, RD Evans, 16.12.2026): the note said "keep a copy with Export" without a
+  // "Save a copy to this computer" (Facebook user group, 16.12.2026): the note said "keep a copy with Export" without a
   // button for it, and where the browser's storage itself is full, deleting the history freed nothing.
   it("saves a copy to this computer at one click, without a question", () => {
     const onSaveCopy = vi.fn();
