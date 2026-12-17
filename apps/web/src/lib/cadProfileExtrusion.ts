@@ -10,7 +10,7 @@ import { profileArcPoint, profileLoopBounds, TWIST_SECTION_STEP, validateCadProf
 import { cadTransformFromMatrix } from "@/lib/cadBakeMetadata";
 import { CAD_MODIFIER_EXACT_SEGMENT_LIMIT } from "@/lib/cadModifierRuntime";
 import { deformsAboutOrigin, extrudeTwistPivot, meshYawDegrees, mirrorSign, shapeDepth, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
-import { alongLevels, LYING_ALONG_KINDS, narrowCurveForShape, narrowHalfWidthAt, normalizeSlopeSide, shapeHasAlongDeform, shapeHasNarrow, shapeHasSymmetricDeform, shapeHasSlope, slopeAlongWidth, slopeCurveForShape, slopeLengths, slopeScaleAt, slopeSectionCount } from "@/lib/slopeAlong";
+import { alongLevels, LYING_ALONG_KINDS, narrowCurveForShape, narrowHalfWidthAtDistance, narrowLevels, type NarrowCurve, normalizeSlopeSide, shapeHasAlongDeform, shapeHasNarrow, shapeHasSymmetricDeform, shapeHasSlope, slopeAlongWidth, slopeCurveForShape, slopeLengths, slopeScaleAt, slopeSectionCount } from "@/lib/slopeAlong";
 import { polygonFlatAngle, regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { drawnRound, ROUND_FROM_BENT_TUBE_QUALITY, ROUND_FROM_HALF_SPHERE_STEPS, ROUND_FROM_ROOF_SIDES, ROUND_FROM_SIDES, ROUND_FROM_SPHERE_STEPS } from "@/lib/roundness";
@@ -1934,6 +1934,7 @@ function narrowedBoxProfile(shape: WorkplaneShape, width: number, depth: number)
   const curve = narrowCurveForShape(shape);
   const alongWidth = slopeAlongWidth(side);
   const keepAt = keptEndAt(side, (alongWidth ? width : depth) / 2);
+  if (curve.both) return narrowedBothBoxProfile(shape, curve, alongWidth, keepAt);
   const at = alongAt(keepAt, curve.total);
   // (along, across) -> the outline's (x, z): along the depth, across is x; along the width, across is z.
   const point = (along: number, across: number) => (alongWidth ? { x: along, z: across } : { x: across, z: along });
@@ -1957,6 +1958,36 @@ function narrowedBoxProfile(shape: WorkplaneShape, width: number, depth: number)
 }
 
 /**
+ * A box narrowing at both ends (Discussion #2764): the same outline mirrored about the middle,
+ * which keeps the full width - from one narrow end in to where the narrowing starts on that
+ * side, straight across the middle, out to the other end and back the same way on the other side.
+ */
+function narrowedBothBoxProfile(shape: WorkplaneShape, curve: NarrowCurve, alongWidth: boolean, keepAt: number): CadModifierProfilePart {
+  // d runs from -total to total through the middle (0); the outline goes the same way round as the one-ended one, from the kept end's side.
+  const sign = keepAt >= 0 ? 1 : -1;
+  const at = (d: number) => -sign * d;
+  const point = (d: number, across: number) => (alongWidth ? { x: at(d), z: across } : { x: across, z: at(d) });
+  const straight = Math.abs(curve.control.s - curve.length / 2) < 1e-9 && Math.abs(curve.control.y - (curve.keep + curve.end) / 2) < 1e-9;
+  const reach = curve.start + curve.control.s;
+  // A narrowing run between (d, y) and (towards, toY), its control point at `controlD` across `controlY`.
+  const run = (d: number, y: number, controlD: number, controlY: number): CadModifierProfileSegment =>
+    (straight ? { kind: "line", ...point(d, y) } : { kind: "bezier", ...point(d, y), controls: [point(controlD, controlY)] });
+  const segments: CadModifierProfileSegment[] = [];
+  segments.push(run(-curve.start, curve.keep, -reach, curve.control.y));
+  if (curve.start > 1e-9) segments.push({ kind: "line", ...point(curve.start, curve.keep) });
+  segments.push(run(curve.total, curve.end, reach, curve.control.y));
+  segments.push({ kind: "line", ...point(curve.total, -curve.end) });
+  segments.push(run(curve.start, -curve.keep, reach, -curve.control.y));
+  if (curve.start > 1e-9) segments.push({ kind: "line", ...point(-curve.start, -curve.keep) });
+  segments.push(run(-curve.total, -curve.end, -reach, -curve.control.y));
+  const start = point(-curve.total, curve.end);
+  segments.push({ kind: "line", ...start });
+  const part: CadModifierProfilePart = { kind: "extrusion", loops: [{ ...start, segments }], height: shape.height, transform: profileTransformForShape(shape) };
+  validateCadProfile(part);
+  return part;
+}
+
+/**
  * A round roof sloping, narrowing or both (front to back only): its half-ellipse
  * lofted along the length, each section as high as the top and as wide as the
  * narrowing there. Where both lines run straight the loft is ruled between two
@@ -1973,13 +2004,18 @@ function alongRoofProfile(shape: WorkplaneShape, depth: number, designedRound?: 
   const fromKept = (side: string, e: number) => (side === "back" ? e : depth - e);
   const toE = (side: string, s: number) => (side === "back" ? s : depth - s);
   const sz = (e: number) => (slope ? slopeScaleAt(slope.curve, fromKept(slope.side, e)) : 1);
-  const sx = (e: number) => (narrow ? narrowHalfWidthAt(narrow.curve, fromKept(narrow.side, e)) / Math.max(1e-9, narrow.curve.keep) : 1);
+  const sx = (e: number) => (narrow ? narrowHalfWidthAtDistance(narrow.curve, fromKept(narrow.side, e)) / Math.max(1e-9, narrow.curve.keep) : 1);
   const stops = new Set<number>([0, depth]);
   const corners = new Set<number>();
   if (slope) alongLevels(slope.curve.length, 0, slope.curve, false).forEach((s) => stops.add(toE(slope.side, s)));
   if (narrow) {
-    alongLevels(narrow.curve.total, narrow.curve.start, narrow.curve, false).forEach((s) => stops.add(toE(narrow.side, s)));
-    if (narrow.curve.start > 1e-9) corners.add(toE(narrow.side, narrow.curve.start));
+    narrowLevels(narrow.curve, false).forEach((s) => stops.add(toE(narrow.side, s)));
+    // Where the narrowing starts the loft breaks; with both ends on each side of the middle, or at the middle itself when it starts there.
+    const middle = narrow.curve.full / 2;
+    if (!narrow.curve.both) {
+      if (narrow.curve.start > 1e-9) corners.add(toE(narrow.side, narrow.curve.start));
+    } else if (narrow.curve.start > 1e-9) [middle - narrow.curve.start, middle + narrow.curve.start].forEach((s) => corners.add(toE(narrow.side, s)));
+    else corners.add(toE(narrow.side, middle));
   }
   const es = [...stops].sort((a, b) => a - b);
   const sections = es.map((e) => ({ t: e / depth, sx: sx(e), sz: sz(e), corner: [...corners].some((c) => Math.abs(c - e) < 1e-9) }));

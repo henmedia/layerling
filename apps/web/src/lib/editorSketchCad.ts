@@ -652,6 +652,7 @@ export function shapeFromCadMesh(
     narrowSide: undefined,
     narrowCurve: undefined,
     narrowStart: undefined,
+    narrowBoth: undefined,
     importedMesh: {
       positions: flattenedPositions,
       normals: flattenedNormals.length === flattenedPositions.length ? flattenedNormals : undefined,

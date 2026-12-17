@@ -1497,6 +1497,7 @@ export type ParametricSource = {
   narrowSide?: "back" | "front" | "left" | "right";
   narrowCurve?: number;
   narrowStart?: number;
+  narrowBoth?: boolean;
 };
 
 export type CadPrimitiveFrame = {
@@ -1674,6 +1675,11 @@ export type WorkplaneShape = {
   narrowCurve?: number;
   /** Narrow along: 0 to 0.95, the share of the length from the wide end where the narrowing starts. */
   narrowStart?: number;
+  /**
+   * Narrow along: both ends narrow, the middle keeping the full width (Discussion #2764); `narrowSide`
+   * then only picks the axis and `narrowStart` is a share of the half from the middle to an end.
+   */
+  narrowBoth?: boolean;
   teeth?: number;
   toothSize?: number;
   toothWidth?: number;
