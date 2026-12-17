@@ -15,15 +15,15 @@ describe("Audit gp8-04: MCP server validates editorNumber and editorId instead o
     expect(parse!({})).toEqual({ targetNumber: undefined, targetId: undefined });
     expect(parse!({ editorNumber: 49536 })).toEqual({ targetNumber: 49536, targetId: undefined });
     expect(parse!({ editorId: " tab-1 " })).toEqual({ targetNumber: undefined, targetId: "tab-1" });
+    expect(parse!({ editorId: "   " })).toEqual({ targetNumber: undefined, targetId: undefined });
 
     expect(() => parse!({ editorNumber: "49536" })).toThrow(/editorNumber must be a positive whole number/);
     expect(() => parse!({ editorNumber: 0 })).toThrow(/editorNumber must be a positive whole number/);
     expect(() => parse!({ editorNumber: -5 })).toThrow(/editorNumber must be a positive whole number/);
     expect(() => parse!({ editorNumber: 12.5 })).toThrow(/editorNumber must be a positive whole number/);
     expect(() => parse!({ editorNumber: Number.NaN })).toThrow(/editorNumber must be a positive whole number/);
-    expect(() => parse!({ editorId: "" })).toThrow(/editorId must be a non-empty string/);
-    expect(() => parse!({ editorId: "   " })).toThrow(/editorId must be a non-empty string/);
-    expect(() => parse!({ editorId: 49536 })).toThrow(/editorId must be a non-empty string/);
+    expect(() => parse!({ editorId: 49536 })).toThrow(/editorId must be a string/);
+    expect(() => parse!({ editorId: null })).toThrow(/editorId must be a string/);
   });
 
   it("uses parseEditorTarget in bridgeCommand", () => {
