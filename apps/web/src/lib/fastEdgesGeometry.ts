@@ -1,10 +1,6 @@
 import * as THREE from "three";
 
 const PRECISION = 10 ** 4;
-const triangle = new THREE.Triangle();
-const normal = new THREE.Vector3();
-const start = new THREE.Vector3();
-const end = new THREE.Vector3();
 
 /**
  * THREE.EdgesGeometry, line for line, with numbers where it builds a text key for every corner
@@ -26,58 +22,72 @@ export function fastEdgesGeometry(geometry: THREE.BufferGeometry, thresholdAngle
   const indexAttr = geometry.getIndex();
   const indexCount = indexAttr ? indexAttr.count : positionAttr.count;
   const corner = cornerIds(positionAttr);
-  const cornerCount = corner.count;
+  const posArr = positionAttr.array;
+  const idxArr = indexAttr ? indexAttr.array : null;
 
-  // What three.js keeps per edge key: absent, waiting for its partner (the entry), or done (null).
-  // A Map keeps its order as the object does with keys that are not numbers.
-  const edgeData = new Map<number, { index0: number; index1: number; nx: number; ny: number; nz: number } | null>();
+  const triCount = Math.floor(indexCount / 3);
+  const table = createEdgeTable(Math.max(16, triCount + (triCount >>> 1) + 16));
   const vertices: number[] = [];
   const indexArr = [0, 0, 0];
   const ids = [0, 0, 0];
-  const points = [triangle.a, triangle.b, triangle.c];
   for (let i = 0; i < indexCount; i += 3) {
-    if (indexAttr) {
-      indexArr[0] = indexAttr.getX(i);
-      indexArr[1] = indexAttr.getX(i + 1);
-      indexArr[2] = indexAttr.getX(i + 2);
-    } else {
-      indexArr[0] = i;
-      indexArr[1] = i + 1;
-      indexArr[2] = i + 2;
-    }
-    triangle.a.fromBufferAttribute(positionAttr, indexArr[0]);
-    triangle.b.fromBufferAttribute(positionAttr, indexArr[1]);
-    triangle.c.fromBufferAttribute(positionAttr, indexArr[2]);
-    triangle.getNormal(normal);
-    ids[0] = corner.ids[indexArr[0]];
-    ids[1] = corner.ids[indexArr[1]];
-    ids[2] = corner.ids[indexArr[2]];
+    const i0 = idxArr ? idxArr[i] : i;
+    const i1 = idxArr ? idxArr[i + 1] : i + 1;
+    const i2 = idxArr ? idxArr[i + 2] : i + 2;
+    const id0 = corner.ids[i0];
+    const id1 = corner.ids[i1];
+    const id2 = corner.ids[i2];
     // Degenerate triangles are skipped.
-    if (ids[0] === ids[1] || ids[1] === ids[2] || ids[2] === ids[0]) continue;
+    if (id0 === id1 || id1 === id2 || id2 === id0) continue;
+    indexArr[0] = i0;
+    indexArr[1] = i1;
+    indexArr[2] = i2;
+    ids[0] = id0;
+    ids[1] = id1;
+    ids[2] = id2;
+    const p0 = i0 * 3, p1 = i1 * 3, p2 = i2 * 3;
+    const ax = posArr[p0], ay = posArr[p0 + 1], az = posArr[p0 + 2];
+    const bx = posArr[p1], by = posArr[p1 + 1], bz = posArr[p1 + 2];
+    const cx = posArr[p2], cy = posArr[p2 + 1], cz = posArr[p2 + 2];
+    // Same normal calculation as THREE.Triangle.getNormal: (c - b) x (a - b), normalized.
+    const cbX = cx - bx, cbY = cy - by, cbZ = cz - bz;
+    const abX = ax - bx, abY = ay - by, abZ = az - bz;
+    let nx = cbY * abZ - cbZ * abY;
+    let ny = cbZ * abX - cbX * abZ;
+    let nz = cbX * abY - cbY * abX;
+    const lenSq = nx * nx + ny * ny + nz * nz;
+    if (lenSq > 0) {
+      const invLen = 1 / Math.sqrt(lenSq);
+      nx *= invLen;
+      ny *= invLen;
+      nz *= invLen;
+    } else {
+      nx = 0;
+      ny = 0;
+      nz = 0;
+    }
     for (let j = 0; j < 3; j += 1) {
-      const jNext = (j + 1) % 3;
-      const hash = ids[j] * cornerCount + ids[jNext];
-      const reverseHash = ids[jNext] * cornerCount + ids[j];
-      const sibling = edgeData.get(reverseHash);
-      if (sibling) {
-        if (normal.x * sibling.nx + normal.y * sibling.ny + normal.z * sibling.nz <= thresholdDot) {
-          const v0 = points[j];
-          const v1 = points[jNext];
-          vertices.push(v0.x, v0.y, v0.z);
-          vertices.push(v1.x, v1.y, v1.z);
+      const jNext = j === 2 ? 0 : j + 1;
+      const aId = ids[j];
+      const bId = ids[jNext];
+      const rev = findEdge(table, bId, aId);
+      if (rev !== -1 && table.state[rev] === 1) {
+        if (nx * table.nx[rev] + ny * table.ny[rev] + nz * table.nz[rev] <= thresholdDot) {
+          const v0 = indexArr[j] * 3;
+          const v1 = indexArr[jNext] * 3;
+          vertices.push(posArr[v0], posArr[v0 + 1], posArr[v0 + 2], posArr[v1], posArr[v1 + 1], posArr[v1 + 2]);
         }
-        edgeData.set(reverseHash, null);
-      } else if (!edgeData.has(hash)) {
-        edgeData.set(hash, { index0: indexArr[j], index1: indexArr[jNext], nx: normal.x, ny: normal.y, nz: normal.z });
+        table.state[rev] = 2;
+      } else if (findEdge(table, aId, bId) === -1) {
+        insertEdge(table, aId, bId, indexArr[j], indexArr[jNext], nx, ny, nz);
       }
     }
   }
-  for (const entry of edgeData.values()) {
-    if (!entry) continue;
-    start.fromBufferAttribute(positionAttr, entry.index0);
-    end.fromBufferAttribute(positionAttr, entry.index1);
-    vertices.push(start.x, start.y, start.z);
-    vertices.push(end.x, end.y, end.z);
+  for (let e = 0; e < table.count; e += 1) {
+    if (table.state[e] !== 1) continue;
+    const v0 = table.idx0[e] * 3;
+    const v1 = table.idx1[e] * 3;
+    vertices.push(posArr[v0], posArr[v0 + 1], posArr[v0 + 2], posArr[v1], posArr[v1 + 1], posArr[v1 + 2]);
   }
 
   const edges = new THREE.EdgesGeometry(null, thresholdAngle);
@@ -85,6 +95,101 @@ export function fastEdgesGeometry(geometry: THREE.BufferGeometry, thresholdAngle
   (edges.parameters as { geometry: THREE.BufferGeometry | null }).geometry = geometry;
   edges.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
   return edges;
+}
+
+type EdgeTable = {
+  buckets: Int32Array;
+  mask: number;
+  count: number;
+  capacity: number;
+  keyA: Int32Array;
+  keyB: Int32Array;
+  idx0: Int32Array;
+  idx1: Int32Array;
+  nx: Float64Array;
+  ny: Float64Array;
+  nz: Float64Array;
+  state: Uint8Array;
+};
+
+function edgeHash(a: number, b: number): number {
+  let h = Math.imul(a ^ 0x9e3779b1, 0x85ebca6b) ^ Math.imul(b ^ 0xc2b2ae35, 0x27d4eb2d);
+  h ^= h >>> 16;
+  return h;
+}
+
+function createEdgeTable(initialEntries: number): EdgeTable {
+  let bucketCap = 32;
+  while (bucketCap < initialEntries * 2) bucketCap <<= 1;
+  return {
+    buckets: new Int32Array(bucketCap).fill(-1),
+    mask: bucketCap - 1,
+    count: 0,
+    capacity: initialEntries,
+    keyA: new Int32Array(initialEntries),
+    keyB: new Int32Array(initialEntries),
+    idx0: new Int32Array(initialEntries),
+    idx1: new Int32Array(initialEntries),
+    nx: new Float64Array(initialEntries),
+    ny: new Float64Array(initialEntries),
+    nz: new Float64Array(initialEntries),
+    state: new Uint8Array(initialEntries),
+  };
+}
+
+function findEdge(t: EdgeTable, a: number, b: number): number {
+  let slot = edgeHash(a, b) & t.mask;
+  const buckets = t.buckets;
+  const keyA = t.keyA;
+  const keyB = t.keyB;
+  for (;;) {
+    const entry = buckets[slot];
+    if (entry === -1) return -1;
+    if (keyA[entry] === a && keyB[entry] === b) return entry;
+    slot = (slot + 1) & t.mask;
+  }
+}
+
+function insertEdge(t: EdgeTable, a: number, b: number, i0: number, i1: number, nx: number, ny: number, nz: number): void {
+  if (t.count === t.capacity) {
+    const nextCap = t.capacity * 2;
+    const growI32 = (src: Int32Array) => { const dst = new Int32Array(nextCap); dst.set(src); return dst; };
+    const growF64 = (src: Float64Array) => { const dst = new Float64Array(nextCap); dst.set(src); return dst; };
+    t.keyA = growI32(t.keyA);
+    t.keyB = growI32(t.keyB);
+    t.idx0 = growI32(t.idx0);
+    t.idx1 = growI32(t.idx1);
+    t.nx = growF64(t.nx);
+    t.ny = growF64(t.ny);
+    t.nz = growF64(t.nz);
+    const nextState = new Uint8Array(nextCap);
+    nextState.set(t.state);
+    t.state = nextState;
+    t.capacity = nextCap;
+  }
+  if ((t.count + 1) * 2 > t.buckets.length) {
+    const nextBuckets = new Int32Array(t.buckets.length * 2).fill(-1);
+    const nextMask = nextBuckets.length - 1;
+    for (let e = 0; e < t.count; e += 1) {
+      let slot = edgeHash(t.keyA[e], t.keyB[e]) & nextMask;
+      while (nextBuckets[slot] !== -1) slot = (slot + 1) & nextMask;
+      nextBuckets[slot] = e;
+    }
+    t.buckets = nextBuckets;
+    t.mask = nextMask;
+  }
+  const e = t.count++;
+  t.keyA[e] = a;
+  t.keyB[e] = b;
+  t.idx0[e] = i0;
+  t.idx1[e] = i1;
+  t.nx[e] = nx;
+  t.ny[e] = ny;
+  t.nz[e] = nz;
+  t.state[e] = 1;
+  let slot = edgeHash(a, b) & t.mask;
+  while (t.buckets[slot] !== -1) slot = (slot + 1) & t.mask;
+  t.buckets[slot] = e;
 }
 
 /**
@@ -100,9 +205,11 @@ export function fastCalmEdgesGeometry(geometry: THREE.BufferGeometry, thresholds
   const indexAttr = geometry.getIndex();
   const indexCount = indexAttr ? indexAttr.count : positionAttr.count;
   const corner = cornerIds(positionAttr);
-  const cornerCount = corner.count;
+  const posArr = positionAttr.array;
+  const idxArr = indexAttr ? indexAttr.array : null;
 
-  const edgeData = new Map<number, { index0: number; index1: number; nx: number; ny: number; nz: number } | null>();
+  const triCount = Math.floor(indexCount / 3);
+  const table = createEdgeTable(Math.max(16, triCount + (triCount >>> 1) + 16));
   // Every edge met from both sides, in the order fastEdgesGeometry would draw it: its two positions and the dot of
   // the two normals, which is what the threshold is held against.
   let pairFrom = new Int32Array(1024);
@@ -112,29 +219,45 @@ export function fastCalmEdgesGeometry(geometry: THREE.BufferGeometry, thresholds
   const indexArr = [0, 0, 0];
   const ids = [0, 0, 0];
   for (let i = 0; i < indexCount; i += 3) {
-    if (indexAttr) {
-      indexArr[0] = indexAttr.getX(i);
-      indexArr[1] = indexAttr.getX(i + 1);
-      indexArr[2] = indexAttr.getX(i + 2);
+    const i0 = idxArr ? idxArr[i] : i;
+    const i1 = idxArr ? idxArr[i + 1] : i + 1;
+    const i2 = idxArr ? idxArr[i + 2] : i + 2;
+    const id0 = corner.ids[i0];
+    const id1 = corner.ids[i1];
+    const id2 = corner.ids[i2];
+    if (id0 === id1 || id1 === id2 || id2 === id0) continue;
+    indexArr[0] = i0;
+    indexArr[1] = i1;
+    indexArr[2] = i2;
+    ids[0] = id0;
+    ids[1] = id1;
+    ids[2] = id2;
+    const p0 = i0 * 3, p1 = i1 * 3, p2 = i2 * 3;
+    const ax = posArr[p0], ay = posArr[p0 + 1], az = posArr[p0 + 2];
+    const bx = posArr[p1], by = posArr[p1 + 1], bz = posArr[p1 + 2];
+    const cx = posArr[p2], cy = posArr[p2 + 1], cz = posArr[p2 + 2];
+    const cbX = cx - bx, cbY = cy - by, cbZ = cz - bz;
+    const abX = ax - bx, abY = ay - by, abZ = az - bz;
+    let nx = cbY * abZ - cbZ * abY;
+    let ny = cbZ * abX - cbX * abZ;
+    let nz = cbX * abY - cbY * abX;
+    const lenSq = nx * nx + ny * ny + nz * nz;
+    if (lenSq > 0) {
+      const invLen = 1 / Math.sqrt(lenSq);
+      nx *= invLen;
+      ny *= invLen;
+      nz *= invLen;
     } else {
-      indexArr[0] = i;
-      indexArr[1] = i + 1;
-      indexArr[2] = i + 2;
+      nx = 0;
+      ny = 0;
+      nz = 0;
     }
-    triangle.a.fromBufferAttribute(positionAttr, indexArr[0]);
-    triangle.b.fromBufferAttribute(positionAttr, indexArr[1]);
-    triangle.c.fromBufferAttribute(positionAttr, indexArr[2]);
-    triangle.getNormal(normal);
-    ids[0] = corner.ids[indexArr[0]];
-    ids[1] = corner.ids[indexArr[1]];
-    ids[2] = corner.ids[indexArr[2]];
-    if (ids[0] === ids[1] || ids[1] === ids[2] || ids[2] === ids[0]) continue;
     for (let j = 0; j < 3; j += 1) {
-      const jNext = (j + 1) % 3;
-      const hash = ids[j] * cornerCount + ids[jNext];
-      const reverseHash = ids[jNext] * cornerCount + ids[j];
-      const sibling = edgeData.get(reverseHash);
-      if (sibling) {
+      const jNext = j === 2 ? 0 : j + 1;
+      const aId = ids[j];
+      const bId = ids[jNext];
+      const rev = findEdge(table, bId, aId);
+      if (rev !== -1 && table.state[rev] === 1) {
         if (pairs === pairFrom.length) {
           const grow = pairs * 2;
           const from = new Int32Array(grow); from.set(pairFrom); pairFrom = from;
@@ -143,16 +266,16 @@ export function fastCalmEdgesGeometry(geometry: THREE.BufferGeometry, thresholds
         }
         pairFrom[pairs] = indexArr[j];
         pairTo[pairs] = indexArr[jNext];
-        pairDot[pairs] = normal.x * sibling.nx + normal.y * sibling.ny + normal.z * sibling.nz;
+        pairDot[pairs] = nx * table.nx[rev] + ny * table.ny[rev] + nz * table.nz[rev];
         pairs += 1;
-        edgeData.set(reverseHash, null);
-      } else if (!edgeData.has(hash)) {
-        edgeData.set(hash, { index0: indexArr[j], index1: indexArr[jNext], nx: normal.x, ny: normal.y, nz: normal.z });
+        table.state[rev] = 2;
+      } else if (findEdge(table, aId, bId) === -1) {
+        insertEdge(table, aId, bId, indexArr[j], indexArr[jNext], nx, ny, nz);
       }
     }
   }
   let open = 0;
-  for (const entry of edgeData.values()) if (entry) open += 1;
+  for (let e = 0; e < table.count; e += 1) if (table.state[e] === 1) open += 1;
 
   let chosen = thresholds[thresholds.length - 1];
   let chosenDot = Math.cos(THREE.MathUtils.DEG2RAD * chosen);
@@ -171,17 +294,15 @@ export function fastCalmEdgesGeometry(geometry: THREE.BufferGeometry, thresholds
   for (let pair = 0; pair < pairs; pair += 1) {
     // A pair whose angle could not be read (NaN) is left out, as it was counted above and as fastEdgesGeometry does (round 23).
     if (!(pairDot[pair] <= chosenDot)) continue;
-    start.fromBufferAttribute(positionAttr, pairFrom[pair]);
-    end.fromBufferAttribute(positionAttr, pairTo[pair]);
-    vertices.push(start.x, start.y, start.z);
-    vertices.push(end.x, end.y, end.z);
+    const v0 = pairFrom[pair] * 3;
+    const v1 = pairTo[pair] * 3;
+    vertices.push(posArr[v0], posArr[v0 + 1], posArr[v0 + 2], posArr[v1], posArr[v1 + 1], posArr[v1 + 2]);
   }
-  for (const entry of edgeData.values()) {
-    if (!entry) continue;
-    start.fromBufferAttribute(positionAttr, entry.index0);
-    end.fromBufferAttribute(positionAttr, entry.index1);
-    vertices.push(start.x, start.y, start.z);
-    vertices.push(end.x, end.y, end.z);
+  for (let e = 0; e < table.count; e += 1) {
+    if (table.state[e] !== 1) continue;
+    const v0 = table.idx0[e] * 3;
+    const v1 = table.idx1[e] * 3;
+    vertices.push(posArr[v0], posArr[v0 + 1], posArr[v0 + 2], posArr[v1], posArr[v1 + 1], posArr[v1 + 2]);
   }
   const edges = new THREE.EdgesGeometry(null, chosen);
   (edges.parameters as { geometry: THREE.BufferGeometry | null }).geometry = geometry;
