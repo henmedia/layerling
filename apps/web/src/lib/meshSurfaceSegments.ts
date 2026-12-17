@@ -718,6 +718,36 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
         break;
       }
       if (absorbed || small.surface.kind !== "plane" || allTouching.size === 0 || allTouching.size > 4) continue;
+      // A collinear sliver triangle along a boolean seam has near-zero area and an undefined normal, so growPlane
+      // leaves it as its own degenerate 2-edge plane that can break OCCT sewing (especially after mirroring).
+      // Absorb it into a touching plane that already contains all of its corners within tolerance.
+      if (smallArea <= tolerance * tolerance) {
+        let bestPlane: MeshRegion | null = null;
+        let bestDist = Infinity;
+        for (const id of allTouching) {
+          const r = merged[id];
+          if (r.surface.kind !== "plane" || regionArea(r) <= tolerance * tolerance) continue;
+          let worst = 0;
+          let fits = true;
+          for (const t of small.triangles) {
+            for (const v of mesh.triangles[t]) {
+              const d = Math.abs(distanceTo(r.surface, P[v]));
+              if (d > tolerance) { fits = false; break; }
+              if (d > worst) worst = d;
+            }
+            if (!fits) break;
+          }
+          if (!fits) continue;
+          if (!bestPlane || worst < bestDist - 1e-9 || (Math.abs(worst - bestDist) <= 1e-9 && regionArea(r) > regionArea(bestPlane))) {
+            bestPlane = r;
+            bestDist = worst;
+          }
+        }
+        if (bestPlane) {
+          absorb(small, bestPlane, smallArea);
+          continue;
+        }
+      }
       // A boolean on a curved surface (two coaxial cylinders whose rings meet at a height with different chords) leaves
       // tiny flat chord-sliver islands whose corners all lie on the surface, with normals perpendicular to it. Left as
       // planes they punch dozens of tiny holes into the curved face (or split it in two along a full ring of slivers)
