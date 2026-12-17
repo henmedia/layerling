@@ -73,7 +73,7 @@ import {
   MAX_T_CLIP_SEAT_WALL,
   T_CLIP_SEAT_THICKNESS,
 } from "@/lib/shapeSettingLimits";
-import type { CustomSnapGrid, CustomSnapGridSize, GridSize, HistoryRetentionLimit, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { CustomSnapGrid, CustomSnapGridSize, GridSize, HistoryRetentionLimit, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings, MouseScheme } from "@/types/layerling";
 import { normalizeScaleForUnits } from "@/lib/measurementUnits";
 import { DEFAULT_IMPERIAL_GRID_BLOCK_PRESET, DEFAULT_METRIC_GRID_BLOCK_PRESET, DEFAULT_EDGE_LINE_COLOR, DEFAULT_LIGHT_AZIMUTH, DEFAULT_LIGHT_ELEVATION, DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, DEFAULT_WORKPLANE_BACKGROUND, DEFAULT_WORKPLANE_GRID_COLOR, DEFAULT_WORKPLANE_SURFACE_COLOR, inchGridPresetMm } from "@/lib/workplaneGrid";
 import { isThreadProfile } from "@/lib/threadProfiles";
@@ -232,6 +232,13 @@ export function orbitControlsZoomSpeed(slider: number): number {
     : DEFAULT_WORKPLANE_WORKSPACE.zoomSpeed;
   const slowest = DEFAULT_ORBIT_ZOOM_SPEED / ZOOM_SPEED_STEP ** (DEFAULT_WORKPLANE_WORKSPACE.zoomSpeed - ZOOM_SPEED_SLIDER_MIN);
   return slowest * ZOOM_SPEED_STEP ** (position - ZOOM_SPEED_SLIDER_MIN);
+}
+
+export const MOUSE_SCHEMES = ["layerling", "fusion", "solidworks", "slicer"] as const satisfies readonly MouseScheme[];
+
+/** The mouse scheme a saved setting names; one it does not know leaves `fallback`. */
+export function normalizeMouseScheme(value: unknown, fallback: MouseScheme): MouseScheme {
+  return MOUSE_SCHEMES.find((scheme) => scheme === value) ?? fallback;
 }
 
 const PAN_SPEED_SLIDER_MIN = 1;
@@ -1401,7 +1408,7 @@ export function normalizeWorkspaceSettings(value: unknown, fallback: WorkplaneWo
     viewCubeKeepsTurn: booleanOrDefault(candidate.viewCubeKeepsTurn, fallback.viewCubeKeepsTurn),
     zoomSpeed: numberOrDefault(candidate.zoomSpeed, fallback.zoomSpeed),
     panSpeed: numberOrDefault(candidate.panSpeed, fallback.panSpeed),
-    mouseScheme: candidate.mouseScheme === "slicer" ? "slicer" : candidate.mouseScheme === "layerling" ? "layerling" : fallback.mouseScheme,
+    mouseScheme: normalizeMouseScheme(candidate.mouseScheme, fallback.mouseScheme),
     units,
     inchFormat: candidate.inchFormat === "decimal" || candidate.inchFormat === "fraction" ? candidate.inchFormat : fallback.inchFormat,
     scale: normalizeScaleForUnits(units, stringOrDefault(candidate.scale, fallback.scale)),

@@ -1,3 +1,5 @@
+import type { MouseScheme } from "@/types/layerling";
+
 export type SketchPointerModifiers = {
   button: number;
   ctrlKey: boolean;
@@ -6,7 +8,7 @@ export type SketchPointerModifiers = {
 };
 
 /** Whether a press shifts the sketch: the middle button, or the right one with a modifier - or alone in the slicer scheme, where the right button shifts the 3D view too (#1013). */
-export function isSketchPanGesture(event: SketchPointerModifiers, scheme: "layerling" | "slicer" = "layerling") {
+export function isSketchPanGesture(event: SketchPointerModifiers, scheme: MouseScheme = "layerling") {
   return event.button === 1 || (event.button === 2 && (scheme === "slicer" || event.ctrlKey || event.metaKey || event.shiftKey));
 }
 

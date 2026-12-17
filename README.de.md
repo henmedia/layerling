@@ -47,7 +47,7 @@ Kostenlos, ohne Konto, ohne Installation: **https://layerling.com/** öffnen und
 - **Fertige Helfer** – über hundert Formen und Werkzeuge: Gridfinity-Boxen und -Grundplatten, Raspberry-Pi-Platinen und Ausschnitte für Buchsen, Lüfter, Federn, Vasen, Lochmuster und Oberflächentexturen, Gussformen, Ausstechformen, Flexi-Figuren, Namensschilder.
 - **Gut drucken** – über 230 Druckerplatten, mehrere Platten pro Entwurf, markierte Überhänge, eine Druckprüfung, die dünne Wände und schwebende Teile findet, Stützrippen, und Bemalen für den Mehrfarbdruck.
 - **Dateien rein, Dateien raus** – STL, OBJ, 3MF, STEP, SVG und DXF importieren und ein heruntergeladenes Netz zu einem exakten Körper machen. STL, 3MF und OBJ mit Farben, STEP, SVG, DXF und eine Zeichnung 1:1 als PDF exportieren.
-- **Deine Arbeitsweise** – 27 Sprachen, Millimeter oder Zoll, Maustasten wie im Slicer, 3D-Maus, Tablet und Stift, Befehlssuche (Strg+K), eigene Tasten und ein eigenes Menüband, und ein einfacher Modus für Schulklassen.
+- **Deine Arbeitsweise** – 27 Sprachen, Millimeter oder Zoll, Maustasten wie im Slicer oder CAD-Programm, 3D-Maus, Tablet und Stift, Befehlssuche (Strg+K), eigene Tasten und ein eigenes Menüband, und ein einfacher Modus für Schulklassen.
 
 **[Alles, was layerling kann](https://layerling.com/anleitung/alles-auf-einen-blick.html)** – die vollständige Liste, mit jeder Möglichkeit, in der Anleitung.
 

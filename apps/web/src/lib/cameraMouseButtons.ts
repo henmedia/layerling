@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import type { MouseScheme } from "@/types/layerling";
 
 /**
  * Whether this is a Mac (or an iPad with a trackpad, which reports itself as one). There a click with
@@ -23,8 +25,18 @@ export function isMacPointer() {
  * What the middle and right buttons do in the 3D view (#1013): in layerling's own scheme the right one turns the view
  * and the middle one shifts it; in the slicer scheme (Bambu Studio, OrcaSlicer) both shift it, and a left drag on empty
  * space turns it instead (handed over by the view, see `slicerLeftTurn`).
+ *
+ * The CAD programs steer with the middle button and keys (#469), read from the press. OrbitControls swaps turning and
+ * shifting by itself while Ctrl, Cmd or Shift is down, so only the zoom needs its own case:
+ * - Fusion: the middle button shifts, with Shift it turns, with Ctrl and Shift it zooms.
+ * - SolidWorks: the middle button turns, with Ctrl it shifts, with Shift it zooms.
+ * The right button turns the view in both, as in layerling's own scheme: that is free there, and a trackpad needs it.
  */
-export function cameraButtonsFor(scheme: "layerling" | "slicer" | undefined): { MIDDLE: THREE.MOUSE; RIGHT: THREE.MOUSE } {
+export function cameraButtonsFor(scheme: MouseScheme | undefined, keys?: Pick<PointerEvent, "shiftKey" | "ctrlKey" | "metaKey">): { MIDDLE: THREE.MOUSE; RIGHT: THREE.MOUSE } {
+  const ctrl = Boolean(keys?.ctrlKey || keys?.metaKey);
+  const shift = Boolean(keys?.shiftKey);
+  if (scheme === "fusion") return { MIDDLE: shift && ctrl ? THREE.MOUSE.DOLLY : THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
+  if (scheme === "solidworks") return { MIDDLE: shift && !ctrl ? THREE.MOUSE.DOLLY : THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.ROTATE };
   return scheme === "slicer" ? { MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN } : { MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
 }
 
@@ -33,11 +45,44 @@ export function cameraButtonsFor(scheme: "layerling" | "slicer" | undefined): { 
  * drag of a mouse or a pen does (#1013); Shift keeps the box, as in Bambu Studio, and Alt (a box that takes what it
  * touches) too. A finger has its own way.
  */
-export function slicerLeftTurn(scheme: "layerling" | "slicer" | undefined, event: Pick<PointerEvent, "button" | "pointerType" | "shiftKey" | "altKey" | "ctrlKey" | "metaKey">) {
+export function slicerLeftTurn(scheme: MouseScheme | undefined, event: Pick<PointerEvent, "button" | "pointerType" | "shiftKey" | "altKey" | "ctrlKey" | "metaKey">) {
   return scheme === "slicer" && event.pointerType !== "touch" && event.button === 0 && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey;
 }
 
 export function leftButtonCameraAction(event: Pick<PointerEvent, "button" | "ctrlKey" | "metaKey">, mac = isMacPointer()): THREE.MOUSE | null {
   if (event.button !== 0 || !(event.ctrlKey || event.metaKey)) return null;
   return mac && event.ctrlKey && !event.metaKey ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+}
+
+/** A drag this many pixels long zooms as far as one notch of the wheel. */
+const DRAG_ZOOM_NOTCH_PX = 20;
+
+type OrbitDolly = {
+  zoomSpeed: number;
+  _dollyStart: THREE.Vector2;
+  _updateZoomParameters: (x: number, y: number) => void;
+  _dollyIn: (scale: number) => void;
+  _dollyOut: (scale: number) => void;
+  _handleMouseDownDolly: (event: MouseEvent) => void;
+  _handleMouseMoveDolly: (event: MouseEvent) => void;
+};
+
+/**
+ * Makes the zoom by dragging (#469) usable: up comes closer, towards what lay under the pointer at the press. three.js
+ * takes the pointer's x for its y there, so it zoomed towards a place far off, and needs a drag of 100 px for a notch.
+ */
+export function installDragZoom(controls: OrbitControls) {
+  const orbit = controls as unknown as OrbitDolly;
+  orbit._handleMouseDownDolly = (event) => {
+    orbit._updateZoomParameters(event.clientX, event.clientY);
+    orbit._dollyStart.set(event.clientX, event.clientY);
+  };
+  orbit._handleMouseMoveDolly = (event) => {
+    const down = event.clientY - orbit._dollyStart.y;
+    const scale = Math.pow(0.95, orbit.zoomSpeed * (Math.abs(down) / DRAG_ZOOM_NOTCH_PX));
+    if (down > 0) orbit._dollyOut(scale);
+    else if (down < 0) orbit._dollyIn(scale);
+    orbit._dollyStart.set(event.clientX, event.clientY);
+    controls.update();
+  };
 }

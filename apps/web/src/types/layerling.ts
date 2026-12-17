@@ -1032,7 +1032,7 @@ export type WorkplaneWorkspaceSettings = {
   /**
    * Which mouse buttons steer the view (#1013): layerling's own (right turns, middle shifts, a left drag on empty space draws
    * a selection box) or as in Bambu Studio and OrcaSlicer (a left drag on empty space turns, the right button shifts,
-   * Shift and a left drag draws the box).
+   * Shift and a left drag draws the box), or with the middle button's keys of Fusion or SolidWorks (#469).
    */
   mouseScheme: MouseScheme;
   units: string;
@@ -1050,7 +1050,7 @@ export type WorkplaneWorkspaceSettings = {
 
 export type InchFormat = "fraction" | "decimal";
 
-export type MouseScheme = "layerling" | "slicer";
+export type MouseScheme = "layerling" | "fusion" | "solidworks" | "slicer";
 
 export type AlignAxis = "x" | "y" | "z";
 export type AlignTarget = "min" | "center" | "max";

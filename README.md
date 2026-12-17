@@ -47,7 +47,7 @@ Free, no account, nothing to install: open **https://layerling.com/** and build.
 - **Ready-made helpers** – over a hundred shapes and tools: Gridfinity bins and baseplates, Raspberry Pi boards and connector cut-outs, fans, springs, vases, hole patterns and surface textures, molds, cookie cutters, flexi figures, name tags.
 - **Print it well** – more than 230 printer plates, several plates per design, overhangs marked, a print check that finds thin walls and floating parts, support ribs, and colour painting for multicolour prints.
 - **Files in, files out** – import STL, OBJ, 3MF, STEP, SVG and DXF, and turn a downloaded mesh into an exact body. Export STL, 3MF and OBJ with colours, STEP, SVG, DXF, and a 1:1 drawing as PDF.
-- **Your way of working** – 27 languages, millimetres or inches, mouse buttons like your slicer, 3D mouse, tablet and pen, command search (Ctrl+K), keys and ribbon of your own, and a simple mode for classes.
+- **Your way of working** – 27 languages, millimetres or inches, mouse buttons like your slicer or CAD program, 3D mouse, tablet and pen, command search (Ctrl+K), keys and ribbon of your own, and a simple mode for classes.
 
 **[Everything layerling can do](https://layerling.com/guide/features.html)** – the complete list, with every option, in the user guide.
 

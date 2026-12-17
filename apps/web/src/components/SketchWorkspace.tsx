@@ -3122,7 +3122,7 @@ export function SketchWorkspace({
       ) : (
         <div className="sketch-mode-badge">{operation === "revolve" ? t("sketch.modeBadgeRevolve") : operation === "sweep" ? t("sketch.modeBadgeSweep") : t("sketch.modeBadge")}</div>
       )}
-      {operation === "revolve" ? <SketchRevolvePreview positions={revolvePreviewPositions} /> : null}
+      {operation === "revolve" ? <SketchRevolvePreview positions={revolvePreviewPositions} mouseScheme={workspace.mouseScheme} /> : null}
       <div
         ref={cameraBarMove.panelRef}
         className={`camera-controls sketch-camera-controls ${cameraBarCollapsed ? "collapsed" : ""} ${cameraBarMove.dragging ? "moving" : ""}`}

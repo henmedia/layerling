@@ -29345,6 +29345,7 @@ export function LayerlingEditor({
         <MeshSimplifyPanel
           key={simplifyToolShape.id}
           shape={simplifyToolShape}
+          mouseScheme={workspaceSettings.mouseScheme}
           onApply={applySimplifyTool}
           onCancel={() => setSimplifyToolId(null)}
         />

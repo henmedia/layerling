@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { unwatchCachedGeometries, watchCachedGeometries } from "@/lib/cachedGeometryRelease";
 import { installSafariBufferUploads } from "@/lib/safariBufferUploads";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { cameraButtonsFor, leftButtonCameraAction } from "@/lib/cameraMouseButtons";
+import { cameraButtonsFor, installDragZoom, leftButtonCameraAction } from "@/lib/cameraMouseButtons";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { type AppThemePalette, type ResolvedAppTheme } from "@/lib/appTheme";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
@@ -109,6 +109,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   camera.layers.enable(RENDER_LAYER_MODIFIERS);
   camera.layers.enable(RENDER_LAYER_PREVIEWS);
   const controls = new OrbitControls(camera, renderer.domElement);
+  installDragZoom(controls);
   controls.enableDamping = true;
   controls.dampingFactor = CAMERA_DAMPING_PER_60HZ_FRAME;
   controls.rotateSpeed = 0.58;
@@ -296,7 +297,9 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
     }
     // Ctrl or Cmd with the left button moves the view (#654), see leftButtonCameraAction.
     controls.mouseButtons.LEFT = leftButtonCameraAction(event);
-    Object.assign(controls.mouseButtons, cameraButtonsFor(state.mouseScheme));
+    Object.assign(controls.mouseButtons, cameraButtonsFor(state.mouseScheme, event));
+    // A zoom by dragging comes closer to what lies under the pointer, as the wheel does.
+    if (event.button === 1 && controls.mouseButtons.MIDDLE === THREE.MOUSE.DOLLY) pullPivotTo(event);
   };
   const resetLayerlingMouseButtons = (event?: PointerEvent) => {
     if (event) cameraPointers.delete(event.pointerId);
@@ -358,7 +361,9 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   };
   const SAFARI_GESTURES = ["gesturestart", "gesturechange", "gestureend"] as const;
   const pullPivotToSurface = (event: WheelEvent) => {
-    if (event.deltaY >= 0) return;
+    if (event.deltaY < 0) pullPivotTo(event);
+  };
+  const pullPivotTo = (event: MouseEvent) => {
     const rect = renderer.domElement.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
     movePivotToDepthUnder(state, ((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);

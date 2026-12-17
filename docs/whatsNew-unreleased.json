@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Turn the view as in Fusion or SolidWorks",
+      "da": "Drej visningen som i Fusion eller SolidWorks",
+      "de": "Ansicht drehen wie in Fusion oder SolidWorks"
+    },
+    "body": {
+      "en": "In the settings under Controls, the mouse buttons can now work as in Fusion or SolidWorks: the middle button turns, shifts and zooms the view, with Shift and Ctrl. Used to Tinkercad or Onshape? layerling's own buttons already match those.",
+      "da": "I indstillingerne under Betjening kan musknapperne nu virke som i Fusion eller SolidWorks: Midterknappen drejer, flytter og zoomer visningen, med Shift og Ctrl. Vant til Tinkercad eller Onshape? layerlings egne knapper svarer allerede til dem.",
+      "de": "In den Einstellungen unter Bedienung können die Maustasten jetzt wie in Fusion oder SolidWorks arbeiten: Die mittlere Taste dreht, verschiebt und zoomt die Ansicht, mit Umschalt und Strg. Tinkercad oder Onshape gewohnt? Dazu passt die Standardbelegung schon."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "title": {
       "en": "Gears that fit on a servo",
       "da": "Tandhjul, der passer på en servo",
       "de": "Zahnräder, die auf ein Servo passen"

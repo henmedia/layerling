@@ -25,7 +25,7 @@ import { disposeOrbitControls, viewPixelRatioFor } from "@/components/workplane/
 import { SecondViewCameraBar } from "@/components/workplane/SecondViewCameraBar";
 import { ViewCube } from "@/components/workplane/ViewCube";
 import { RENDER_LAYER_HELPERS, type ThreeState } from "@/components/workplane/ViewportOverlays";
-import { cameraButtonsFor, leftButtonCameraAction, slicerLeftTurn } from "@/lib/cameraMouseButtons";
+import { cameraButtonsFor, installDragZoom, leftButtonCameraAction, slicerLeftTurn } from "@/lib/cameraMouseButtons";
 import { t } from "@/lib/i18n";
 import { placementOf, writeSecondViewPlacement } from "@/lib/secondViewPlacement";
 import { localStorageOrNull, viewPageReady } from "@/components/workplane/secondViewWindowSupport";
@@ -260,6 +260,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     // It opens looking where the 3D view looks.
     const camera = main.camera.clone();
     const controls = new OrbitControls(camera, canvas);
+    installDragZoom(controls);
     controls.minDistance = main.controls.minDistance;
     controls.maxDistance = main.controls.maxDistance;
     controls.minPolarAngle = main.controls.minPolarAngle;
@@ -277,11 +278,11 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     const requestRender = () => {
       rig.needsRender = true;
     };
-    // Follow the main view's mouse scheme (layerling or slicer) and Ctrl/Cmd left-drag (#654, #1013).
+    // Follow the main view's mouse scheme and Ctrl/Cmd left-drag (#654, #1013).
     const configureMouseButtons = (event: PointerEvent) => {
       const scheme = threeRef.current?.mouseScheme;
       controls.mouseButtons.LEFT = secondViewLeftButtonAction(scheme, event);
-      Object.assign(controls.mouseButtons, cameraButtonsFor(scheme));
+      Object.assign(controls.mouseButtons, cameraButtonsFor(scheme, event));
     };
     const resetMouseButtons = () => {
       controls.mouseButtons.LEFT = null;

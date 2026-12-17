@@ -7,7 +7,7 @@ import type { MessageKey } from "@/lib/i18n";
 export const SETTINGS_KEYWORDS: Partial<Record<MessageKey, readonly string[]>> = {
   "workspace.zoomSpeed": ["zoom", "mouse wheel", "scroll wheel", "sensitivity", "mausrad", "scrollrad", "scrollen", "empfindlichkeit"],
   "workspace.panSpeed": ["pan", "move view", "sensitivity", "verschieben", "schwenken", "empfindlichkeit"],
-  "workspace.mouseScheme": ["mouse buttons", "orbit", "rotate view", "pan", "navigation", "maustasten", "ansicht drehen", "slicer", "bambu studio", "orca", "prusa"],
+  "workspace.mouseScheme": ["mouse buttons", "orbit", "rotate view", "pan", "navigation", "maustasten", "ansicht drehen", "slicer", "bambu studio", "orca", "prusa", "fusion", "onshape", "solidworks", "tinkercad", "cad"],
   "workspace.cameraInertia": ["inertia", "momentum", "smooth", "trägheit", "nachlaufen", "schwung"],
   "workspace.spaceMouse": ["3dconnexion", "space mouse", "spacenavigator", "6dof", "3d maus"],
   "workspace.theme": ["dark mode", "light mode", "night", "colours", "colors", "dunkelmodus", "dunkel", "hell", "nachtmodus", "farbschema", "design"],
