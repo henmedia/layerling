@@ -21,9 +21,8 @@ export function tapeAxisSpans(points: readonly { x: number; y: number; z: number
 }
 
 /** The axes a measurement runs along, those that would not read 0 at this accuracy: "X", "XZ", or "3D" for all three. */
-export function tapeAxisTag(spans: TapeAxisSpans, accuracy: number) {
-  const zero = 0.5 * 10 ** -accuracy;
-  const axes = (["X", "Y", "Z"] as const).filter((axis) => spans[axis] >= zero);
+export function tapeAxisTag(spans: TapeAxisSpans, accuracy: number, zeroThreshold = 0.5 * 10 ** -accuracy) {
+  const axes = (["X", "Y", "Z"] as const).filter((axis) => spans[axis] >= zeroThreshold);
   return axes.length === 3 ? "3D" : axes.join("");
 }
 
@@ -31,8 +30,8 @@ export function tapeAxisTag(spans: TapeAxisSpans, accuracy: number) {
  * The axes whose reach the label's tip lists: those a measurement runs along, when it runs along two or three.
  * Along one axis the length is all there is to say, so the tip, and the field that types it, list none.
  */
-export function tapeDeltaAxes(spans: TapeAxisSpans, accuracy: number): Array<"X" | "Y" | "Z"> {
-  const tag = tapeAxisTag(spans, accuracy);
+export function tapeDeltaAxes(spans: TapeAxisSpans, accuracy: number, zeroThreshold = 0.5 * 10 ** -accuracy): Array<"X" | "Y" | "Z"> {
+  const tag = tapeAxisTag(spans, accuracy, zeroThreshold);
   if (tag.length < 2) return [];
   return (["X", "Y", "Z"] as const).filter((axis) => tag === "3D" || tag.includes(axis));
 }

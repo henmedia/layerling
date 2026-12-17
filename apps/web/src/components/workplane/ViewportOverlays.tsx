@@ -737,14 +737,9 @@ function tapePolylineLength(points: THREE.Vector3[]) {
 /** The axes a measurement runs along and, when there are two or more, its reach along each; one axis needs no breakdown. */
 function tapeAxesText(points: THREE.Vector3[], accuracy: MeasurementAccuracy) {
   const spans = tapeAxisSpans(points);
-  const scale = (0.5 * 10 ** -accuracy) / Math.max(1e-12, currentZeroThresholdMm(accuracy));
-  const scaledSpans = {
-    X: spans.X * scale,
-    Y: spans.Y * scale,
-    Z: spans.Z * scale,
-  };
-  const axes = tapeAxisTag(scaledSpans, accuracy);
-  const deltas = tapeDeltaAxes(scaledSpans, accuracy).map((axis) => `Δ${axis} ${formatMeasure(spans[axis], accuracy)}`).join("   ");
+  const zero = currentZeroThresholdMm(accuracy);
+  const axes = tapeAxisTag(spans, accuracy, zero);
+  const deltas = tapeDeltaAxes(spans, accuracy, zero).map((axis) => `Δ${axis} ${formatMeasure(spans[axis], accuracy)}`).join("   ");
   return { axes, deltas };
 }
 

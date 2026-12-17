@@ -8227,12 +8227,13 @@ export function WorkplaneViewport({
     if (!start || !end) return;
     const accuracy = workspaceRef.current.accuracy;
     const spans = tapeAxisSpans([start, end]);
+    const zero = currentZeroThresholdMm(accuracy);
     setTapeLengthEditing({
       segmentId,
       x: segment.labelX,
       y: segment.labelY,
       length: formatMeasure(start.distanceTo(end), accuracy),
-      axes: tapeDeltaAxes(spans, accuracy).map((axis) => ({ axis, text: formatMeasure(spans[axis], accuracy) })),
+      axes: tapeDeltaAxes(spans, accuracy, zero).map((axis) => ({ axis, text: formatMeasure(spans[axis], accuracy) })),
     });
   }, []);
 
