@@ -1611,6 +1611,8 @@ export type WorkplaneShape = {
   ribFootShape?: "square" | "oval";
   topWidth?: number;
   topDepth?: number;
+  /** Pyramid: the tip, or the top, stands over the middle of its base (#2790); a design saved before this keeps it over the middle of its box. */
+  pyramidCentred?: boolean;
   taperTopWidth?: number;
   taperTopDepth?: number;
   taperBottomWidth?: number;

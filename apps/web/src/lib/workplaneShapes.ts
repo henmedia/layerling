@@ -1061,6 +1061,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.baseRadius === b.baseRadius &&
     a.topWidth === b.topWidth &&
     a.topDepth === b.topDepth &&
+    Boolean(a.pyramidCentred) === Boolean(b.pyramidCentred) &&
     a.taperTopWidth === b.taperTopWidth &&
     a.taperTopDepth === b.taperTopDepth &&
     a.taperBottomWidth === b.taperBottomWidth &&

@@ -521,7 +521,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     }
     case "pyramid":
-      geometry = createPyramidGeometry(width, height, depth, shape.sides ?? 4, shape.topWidth, shape.topDepth);
+      geometry = createPyramidGeometry(width, height, depth, shape.sides ?? 4, shape.topWidth, shape.topDepth, shape.pyramidCentred);
       break;
     case "trapezohedron":
       geometry = createTrapezohedronGeometry(width, height, depth, shape.sides);

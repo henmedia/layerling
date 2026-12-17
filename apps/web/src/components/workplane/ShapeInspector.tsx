@@ -644,7 +644,7 @@ import { twistUnseen } from "@/lib/twistUnseen";
 import { boxFrameOpeningRadius, boxFrameOwnOpeningRadius, maxBoxFrameOpening, maxBoxFrameOpeningCornerRadius, normalizeBoxFrameOpening, shapeBoxFrame, shapeTakesBoxFrame } from "@/lib/boxFrame";
 import { MAX_CYLINDER_ANGLE, MIN_CYLINDER_ANGLE, normalizeCylinderAngle, shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { MAX_TORUS_ANGLE, MIN_TORUS_ANGLE, TORUS_MAX_TUBE_RATIO, TORUS_MIN_TUBE_RATIO, maxTorusWall, normalizeTorusAngle, normalizeTorusWall, torusTubeRatio, torusTubeThickness } from "@/lib/torusShape";
-import { normalizePyramidTop } from "@/lib/pyramidGeometry";
+import { normalizePyramidTop, pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import {
   DEFAULT_SPRING_TURNS,
   DEFAULT_SPRING_WIRE,
@@ -5809,7 +5809,11 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     // sie es hier nicht: die Spitze liegt auf der Achse, und ein Vielfaches
     // von null bleibt null.
     return [
-      { id: "sides", label: t("prop.sides"), value: shape.sides ?? 4, min: 3, max: 24, step: 1, onChange: (sides) => onUpdate({ sides: Math.round(sides) }) },
+      { id: "sides", label: t("prop.sides"), value: shape.sides ?? 4, min: 3, max: 24, step: 1, onChange: (sides) => {
+        // Length and width follow, as on the Polygon: a triangle in the square of a four-sided base had unequal sides (#2790).
+        const patch = pyramidSidesPatch(shape, sides, width, depth, MIN_SHAPE_SIZE);
+        onUpdate({ ...patch, size: resizedShapeSize(patch.width, patch.depth) });
+      } },
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
       { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },

@@ -760,6 +760,18 @@ describe("the wedge, pyramid and paraboloid as exact parts (#1007)", () => {
     expect(cadModifierProfileForShape(shape("pyramid", { width: 30, depth: 20, height: 25, sides: 4, topWidth: 0.01, topDepth: 8 }))?.apex).toEqual({ x: 0, z: 0 });
   });
 
+  it("puts a centred pyramid's tip and top where the display has them (#2790)", () => {
+    for (const sides of [3, 5, 7]) {
+      const pointed = shape("pyramid", { width: 30, depth: 20, height: 25, sides, topWidth: 0, topDepth: 0, pyramidCentred: true });
+      const part = cadModifierProfileForShape(pointed)!;
+      expect([...new Set(meshForShape(pointed).vertices.filter(([, y]) => Math.abs(y - 25) < 1e-6).map(([x, , z]) => key(x, z)))]).toEqual([key(part.apex!.x, part.apex!.z)]);
+      expect(Math.abs(part.apex!.z)).toBeGreaterThan(0.1);
+      const frustum = { ...pointed, topWidth: 12, topDepth: 6 };
+      // The display draws the top as a fan round its middle, which is no corner.
+      expect(lineCorners(cadModifierProfileForShape(frustum)!.topLoops![0])).toEqual(ringOf(frustum, 25).filter((corner) => corner !== key(part.apex!.x, part.apex!.z)));
+    }
+  });
+
   it("lofts a pyramid with a top from its base to its top, both the display's corners", () => {
     for (const sides of [3, 4, 6]) {
       const frustum = shape("pyramid", { width: 30, depth: 20, height: 25, sides, topWidth: 12, topDepth: 6 });

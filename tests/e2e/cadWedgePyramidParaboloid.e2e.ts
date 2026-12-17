@@ -81,6 +81,9 @@ describe("the wedge, pyramid and paraboloid as exact bodies", () => {
     // A top that narrows as the base does keeps every side flat.
     [shape("pyramid", { width: 30, depth: 20, height: 25, sides: 4, topWidth: 15, topDepth: 10 }), 6],
     [shape("pyramid", { width: 30, depth: 30, height: 25, sides: 6, topWidth: 12, topDepth: 12 }), 8],
+    // The tip and the top over the middle of the base (#2790).
+    [shape("pyramid", { width: 30, depth: 20, height: 25, sides: 3, pyramidCentred: true }), 4],
+    [shape("pyramid", { width: 30, depth: 20, height: 25, sides: 5, topWidth: 15, topDepth: 10, pyramidCentred: true }), 7],
   ];
 
   it("builds the wedge and the pyramids as the display's own flat faces", () => {

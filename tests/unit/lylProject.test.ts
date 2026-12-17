@@ -92,6 +92,7 @@ describe("layerling .lyl project packages", () => {
       hidden: index === 4,
       mirrorX: index === 5,
       sides: index + 3,
+      pyramidCentred: kind === "pyramid" ? true : undefined,
       teeth: kind === "gear" ? 18 : undefined,
       toothSize: kind === "gear" ? 3.25 : undefined,
       toothWidth: kind === "gear" ? 2.75 : undefined,

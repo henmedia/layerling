@@ -175,5 +175,18 @@
     "guide": {
       "chapter": "printing"
     }
+  },
+  {
+    "title": {
+      "en": "Three-sided pyramids are no longer lopsided",
+      "de": "Dreiseitige Pyramiden sind nicht mehr schief"
+    },
+    "body": {
+      "en": "Change the number of sides of a pyramid and length and width follow, so all sides of the base stay equally long. The tip now stands over the middle of the base with three, five or any odd number of sides as well.\n\nPyramids in your saved designs stay as they are. To straighten one, change its number of sides once and set it back.",
+      "de": "Änderst du die Seitenzahl einer Pyramide, gehen Länge und Breite mit, sodass alle Seiten der Grundfläche gleich lang bleiben. Die Spitze steht jetzt auch bei drei, fünf oder jeder anderen ungeraden Seitenzahl über der Mitte der Grundfläche.\n\nPyramiden in deinen gespeicherten Entwürfen bleiben, wie sie sind. Um eine geradezurücken, ändere ihre Seitenzahl einmal und stelle sie zurück."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
   }
 ]

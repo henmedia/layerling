@@ -2193,6 +2193,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
   }
   if (kind === "pyramid") {
+    if (definition.pyramidCentred !== undefined && typeof definition.pyramidCentred !== "boolean") {
+      throw new Error(`${label}.pyramidCentred must be true or false`);
+    }
     ["topWidth", "topDepth"].forEach((field) => {
       if (definition[field] === undefined) return;
       const value = finiteNumber(definition[field], `${label}.${field}`);
