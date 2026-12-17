@@ -6165,11 +6165,11 @@ function Dashboard({
                 <option value="name">{t("dashboard.sortName")}</option>
               </select>
             </label>
-            <div className="dashboard-segmented" aria-label={t("dashboard.viewLabel")}>
-              <button className={viewMode === "grid" ? "active" : ""} type="button" aria-label={t("dashboard.viewGrid")} onClick={() => onViewModeChange("grid")}>
+            <div className="dashboard-segmented" role="group" aria-label={t("dashboard.viewLabel")}>
+              <button className={viewMode === "grid" ? "active" : ""} type="button" aria-label={t("dashboard.viewGrid")} aria-pressed={viewMode === "grid"} onClick={() => onViewModeChange("grid")}>
                 <Grid3X3 size={17} />
               </button>
-              <button className={viewMode === "list" ? "active" : ""} type="button" aria-label={t("dashboard.viewList")} onClick={() => onViewModeChange("list")}>
+              <button className={viewMode === "list" ? "active" : ""} type="button" aria-label={t("dashboard.viewList")} aria-pressed={viewMode === "list"} onClick={() => onViewModeChange("list")}>
                 <List size={18} />
               </button>
             </div>
