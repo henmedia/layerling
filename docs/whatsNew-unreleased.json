@@ -58,5 +58,20 @@
     "guide": {
       "section": "hollowing"
     }
+  },
+  {
+    "title": {
+      "en": "Hole pattern: say how many",
+      "da": "Hulmønster: sig hvor mange",
+      "de": "Lochmuster: Anzahl vorgeben"
+    },
+    "body": {
+      "en": "On a flat face, a grid or staggered hole pattern now takes the holes per row and the number of rows. Staggered, 10 and 5 give exactly 48, say for a box of AA cells.",
+      "da": "På en plan flade kan et hulmønster i gitter eller forskudt nu få antal huller pr. række og antal rækker. Forskudt giver 10 og 5 præcis 48, for eksempel til en æske AA-batterier.",
+      "de": "Auf einer ebenen Fläche nimmt ein Lochmuster im Raster oder versetzt jetzt Löcher je Reihe und die Zahl der Reihen. Versetzt ergeben 10 und 5 genau 48, etwa für eine Kiste mit AA-Zellen."
+    },
+    "guide": {
+      "section": "hole-pattern-on-a-face"
+    }
   }
 ]

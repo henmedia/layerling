@@ -50,6 +50,12 @@ export type HolePatternSettings = {
    */
   rowSpacing?: number;
   arrangement: HoleArrangement;
+  /**
+   * Grid and staggered on a flat face (Discussion #2803): how many holes a row holds and how many rows there are; unset,
+   * as many as fit. Staggered, every second row holds one hole less, so 10 and 5 give 10, 9, 10, 9, 10.
+   */
+  perRow?: number;
+  rowCount?: number;
   /** Clear distance between a hole and the edge of the face (and any opening in it). */
   margin: number;
   /** Round holes only: a plain hole, or one with a counterbore or countersink of `headSize` for the screw's head. */
@@ -133,6 +139,8 @@ export const HOLE_PATTERN_MAX_HOLES = 400;
 export const HOLE_PATTERN_MANY_HOLES = 3000;
 export const HOLE_PATTERN_MIN_SIZE = 0.5;
 export const HOLE_PATTERN_MAX_SIZE = 200;
+/** The most holes per row, and the most rows, that can be asked for. */
+export const HOLE_PATTERN_MAX_PER_ROW = 100;
 export const HOLE_PATTERN_MAX_SPACING = 400;
 export const HOLE_PATTERN_MAX_MARGIN = 100;
 /** The top layer in a second colour: its thickness by default, the thinnest it can be, and its colour by default. */
@@ -645,6 +653,8 @@ export type HolePatternResult = {
    * not fit - the middle lies in an opening or off the face, or the hole would come too close to the others.
    */
   centerHole?: { index: number | null };
+  /** A number of holes per row or of rows was asked for, and fewer fit the face. */
+  countShort?: boolean;
 };
 
 /** The panel heights of IEC 60297-3-100 (table 1): the height, and the distance between the upper and lower holes. */
@@ -937,11 +947,79 @@ function randomCenters(
  * that go through the body run on past the edge and are cut off by it, so a grille or a honeycomb reaches right to the
  * edge without a solid strip round it. Screw holes with a head, own shapes, blind holes and a round wall keep to the face.
  */
-export function holePatternCutsAtEdge(settings: Pick<HolePatternSettings, "arrangement" | "form" | "margin" | "depth"> & Partial<Pick<HolePatternSettings, "holeType" | "topLayer">>) {
+export function holePatternCutsAtEdge(settings: Pick<HolePatternSettings, "arrangement" | "form" | "margin" | "depth"> & Partial<Pick<HolePatternSettings, "holeType" | "topLayer" | "perRow" | "rowCount">>) {
   if (settings.arrangement !== "grid" && settings.arrangement !== "staggered") return false;
+  // Holes asked for by number are whole ones.
+  if (normalizeHoleCount(settings.perRow) > 0 || normalizeHoleCount(settings.rowCount) > 0) return false;
   if (settings.form === "custom" || holeHasHead(settings)) return false;
   // A top layer in a second colour is a net cut right through that layer, whatever depth was set before.
   return (settings.depth === null || Boolean(settings.topLayer)) && !(settings.margin > EPSILON);
+}
+
+/** A number of holes per row or of rows: a whole number, 0 for as many as fit. */
+export function normalizeHoleCount(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value) ? Math.min(HOLE_PATTERN_MAX_PER_ROW, Math.max(0, Math.round(value))) : 0;
+}
+
+/**
+ * A grid or staggered lattice of a given number of holes per row, of rows, or both (Discussion #2803), about the middle
+ * of the face. Only holes that fit are made; `short` says that fewer came out than were asked for.
+ */
+function countedLattice(
+  bounds: { minU: number; maxU: number; minV: number; maxV: number },
+  pitchU: number,
+  pitchV: number,
+  staggered: boolean,
+  perRow: number,
+  rowCount: number,
+  fits: (c: Point2) => boolean,
+): { centers: Point2[]; rows: number; short: boolean } | null {
+  const centerU = (bounds.minU + bounds.maxU) / 2;
+  const centerV = (bounds.minV + bounds.maxV) / 2;
+  const halfSpanU = Math.ceil((bounds.maxU - bounds.minU) / 2 / pitchU) + 1;
+  const halfSpanV = Math.ceil((bounds.maxV - bounds.minV) / 2 / pitchV) + 1;
+  if ((perRow || halfSpanU * 2 + 1) * (rowCount || halfSpanV * 2 + 1) > MAX_CANDIDATES) return null;
+  // With the rows given the block stands in the middle; else a row or the gap between two lies there.
+  const rows = rowCount
+    ? [Array.from({ length: rowCount }, (_, index) => ({ index, v: centerV + (index - (rowCount - 1) / 2) * pitchV }))]
+    : [0, pitchV / 2].map((offset) => Array.from({ length: halfSpanV * 2 + 1 }, (_, i) => ({ index: i - halfSpanV, v: centerV + offset + (i - halfSpanV) * pitchV })));
+  // Which rows are the long ones: with both numbers given the first; with the rows left to the face, whichever fits more.
+  const parities = staggered && perRow && !rowCount ? [0, 1] : [0];
+  const offsetsU = perRow ? [0] : [0, pitchU / 2];
+  let best: { centers: Point2[]; rows: number; short: boolean } | null = null;
+  for (const lines of rows) {
+    for (const parity of parities) {
+      for (const offset of offsetsU) {
+        const centers: Point2[] = [];
+        let used = 0;
+        let partial = false;
+        for (const line of lines) {
+          const second = staggered && Math.abs(line.index + parity) % 2 === 1;
+          const before = centers.length;
+          const wanted = perRow ? (second && perRow > 1 ? perRow - 1 : perRow) : 0;
+          // A single hole per row still zigzags when staggered.
+          const zigzag = second && perRow === 1 ? pitchU / 2 : 0;
+          if (perRow) {
+            for (let i = 0; i < wanted; i += 1) {
+              const c = { u: centerU + zigzag + (i - (wanted - 1) / 2) * pitchU, v: line.v };
+              if (fits(c)) centers.push(c);
+            }
+          } else {
+            for (let column = -halfSpanU; column <= halfSpanU; column += 1) {
+              const c = { u: centerU + offset + column * pitchU + (second ? pitchU / 2 : 0), v: line.v };
+              if (fits(c)) centers.push(c);
+            }
+          }
+          const made = centers.length - before;
+          if (made > 0) used += 1;
+          if (made > 0 && made < wanted) partial = true;
+        }
+        const short = partial || centers.length === 0 || (rowCount > 0 && used < rowCount) || (perRow > 0 && rowCount > 0 && partial);
+        if (!best || centers.length > best.centers.length) best = { centers, rows: used, short };
+      }
+    }
+  }
+  return best;
 }
 
 /**
@@ -1252,6 +1330,27 @@ export function holePatternCenters(
     if (ring.tooMany) return { ...empty, tooMany: true };
     const centers = ring.centers.filter(fits);
     return { ...withCenterHole(centers), tooMany: false, rows: centers.length ? 1 : 0, ring: { length: ring.length, onCorners: ring.onCorners } };
+  }
+
+  const perRow = normalizeHoleCount(settings.perRow);
+  const rowCount = normalizeHoleCount(settings.rowCount);
+  if (perRow > 0 || rowCount > 0) {
+    // The rows run along the face's longer side. Turned that way, holes higher than wide still keep a wall between them.
+    const turned = maxV - minV > maxU - minU + 1e-6;
+    let inRow = pitchU;
+    let between = pitchV;
+    if (turned && holePatternHasRowSpacing(settings.form)) {
+      inRow = pitchV;
+      between = pitchU;
+    } else if (turned) {
+      const reach = (side: "u" | "v") => Math.max(...footprint.map((point) => point[side])) - Math.min(...footprint.map((point) => point[side]));
+      inRow = Math.max(pitchU, reach("v") + HOLE_PATTERN_MIN_WALL);
+      between = staggered ? inRow * STAGGER_ROW_RATIO : Math.max(pitchV, reach("u") + HOLE_PATTERN_MIN_WALL);
+    }
+    const flip = (point: Point2): Point2 => (turned ? { u: point.v, v: point.u } : point);
+    const counted = countedLattice(turned ? { minU: minV, maxU: maxV, minV: minU, maxV: maxU } : { minU, maxU, minV, maxV }, inRow, between, staggered, perRow, rowCount, (c) => fits(flip(c)));
+    if (!counted || counted.centers.length > (settings.allowMany ? HOLE_PATTERN_MANY_HOLES : HOLE_PATTERN_MAX_HOLES)) return { ...empty, tooMany: true };
+    return { centers: counted.centers.map(flip), tooMany: false, rows: counted.rows, ...(counted.short ? { countShort: true } : {}) };
   }
 
   if (holePatternCutsAtEdge(settings)) {
@@ -2015,6 +2114,8 @@ export function normalizeHolePattern(input: Partial<HolePatternSettings>): HoleP
     spacing,
     ...(rowSpacing !== undefined ? { rowSpacing } : {}),
     arrangement,
+    ...(normalizeHoleCount(input.perRow) > 0 ? { perRow: normalizeHoleCount(input.perRow) } : {}),
+    ...(normalizeHoleCount(input.rowCount) > 0 ? { rowCount: normalizeHoleCount(input.rowCount) } : {}),
     margin: number(input.margin, base.margin, 0, HOLE_PATTERN_MAX_MARGIN),
     ...(input.edgeBorder !== undefined ? { edgeBorder: number(input.edgeBorder, 0, 0, HOLE_PATTERN_MAX_EDGE_BORDER) } : {}),
     ...(input.topLayer !== undefined ? { topLayer: Boolean(input.topLayer) } : {}),

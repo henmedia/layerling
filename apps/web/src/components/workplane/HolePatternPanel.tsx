@@ -77,6 +77,7 @@ export function HolePatternPanel({
   thickness,
   holeCount,
   tooMany,
+  countShort,
   ring,
   roundFace,
   boltCircle,
@@ -100,6 +101,7 @@ export function HolePatternPanel({
   thickness: number;
   holeCount: number;
   tooMany: boolean;
+  countShort?: boolean;
   /** Holes round the edge (#1232): the length of the line they go round on, and whether they sit on its corners. */
   ring?: { length: number; onCorners: boolean };
   /** Mounting holes on a round face (a round box's lid): they go evenly round a circle, any number from three. */
@@ -163,6 +165,8 @@ export function HolePatternPanel({
       ? t("holePattern.tooMany", { limit: settings.allowMany ? HOLE_PATTERN_MANY_HOLES : HOLE_PATTERN_MAX_HOLES })
       : holeCount === 0
         ? t("holePattern.none")
+        : countShort && !wall
+        ? t("holePattern.countShort", { count: holeCount })
         : random && holeCount < randomCount
         ? t("holePattern.randomFewer", { count: holeCount, asked: randomCount })
         : pieces
@@ -496,6 +500,26 @@ export function HolePatternPanel({
           ))}
         </div>
       </div> : null}
+
+      {/* By number (Discussion #2803): holes per row and rows of a flat face's grid or staggered pattern. */}
+      {pattern && !wall && !perimeter && !random ? (
+        <>
+          {([["perRow", settings.perRow], ["rowCount", settings.rowCount]] as const).map(([key, value]) => (
+            <EdgeModifierSlider
+              key={key}
+              label={t(`holePattern.${key}`)}
+              value={value ?? 0}
+              min={0}
+              max={40}
+              step={1}
+              decimals={0}
+              workspace={workspace}
+              onChange={(next) => onChange({ [key]: Math.round(next) })}
+            />
+          ))}
+          <p className="hole-pattern-mounting-note">{t("holePattern.countNote")}</p>
+        </>
+      ) : null}
 
       {/* Round the edge (#1232): by spacing or by number, a hole on every corner, or from a start point along the edge. */}
       {perimeter && !wall ? (
