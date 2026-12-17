@@ -176,6 +176,8 @@ export function evaluateArithmetic(text: string) {
     .replace(/\d[\d.,]*/g, normalizeNumberToken)
     .replace(/,/g, ".");
   let index = 0;
+  let depth = 0;
+  const MAX_DEPTH = 128;
   const peek = () => source[index];
   const number = (): number => {
     const match = /^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(source.slice(index));
@@ -184,22 +186,28 @@ export function evaluateArithmetic(text: string) {
     return Number(match[0]);
   };
   const factor = (): number => {
-    if (peek() === "-") {
-      index += 1;
-      return -factor();
+    if (depth >= MAX_DEPTH) return Number.NaN;
+    depth += 1;
+    try {
+      if (peek() === "-") {
+        index += 1;
+        return -factor();
+      }
+      if (peek() === "+") {
+        index += 1;
+        return factor();
+      }
+      if (peek() === "(") {
+        index += 1;
+        const value = sum();
+        if (peek() !== ")") return Number.NaN;
+        index += 1;
+        return value;
+      }
+      return number();
+    } finally {
+      depth -= 1;
     }
-    if (peek() === "+") {
-      index += 1;
-      return factor();
-    }
-    if (peek() === "(") {
-      index += 1;
-      const value = sum();
-      if (peek() !== ")") return Number.NaN;
-      index += 1;
-      return value;
-    }
-    return number();
   };
   const product = (): number => {
     let value = factor();
@@ -234,11 +242,16 @@ export function evaluateArithmetic(text: string) {
  * here: inside a sum it is a minus.
  */
 function withInchFractionsBracketed(text: string) {
-  return text
-    .replace(/(?<![\d.,])(\d+)[ \u00a0]+([1-9]\d*)\/(\d+)(?![\d.,])/g, (whole: string, units: string, numerator: string, denominator: string) =>
-      Number(numerator) < Number(denominator) ? `(${units}+${numerator}/${denominator})` : whole)
-    .replace(/(?<![\d.,])(\d+)?[ \u00a0]*([\u00bd\u00bc\u00be\u215b\u215c\u215d\u215e])/g, (_whole: string, units: string | undefined, vulgar: string) =>
+  let out = text;
+  if (out.includes("/")) {
+    out = out.replace(/(?<![\d.,])(\d+)[ \u00a0]+([1-9]\d*)\/(\d+)(?![\d.,])/g, (whole: string, units: string, numerator: string, denominator: string) =>
+      Number(numerator) < Number(denominator) ? `(${units}+${numerator}/${denominator})` : whole);
+  }
+  if (/[\u00bd\u00bc\u00be\u215b\u215c\u215d\u215e]/.test(out)) {
+    out = out.replace(/(?<![\d.,])(?:(\d+)[ \u00a0]*)?([\u00bd\u00bc\u00be\u215b\u215c\u215d\u215e])/g, (_whole: string, units: string | undefined, vulgar: string) =>
       `(${units ?? 0}+${VULGAR_FRACTIONS[vulgar]})`);
+  }
+  return out;
 }
 
 /** Whether a field's text is a calculation rather than one number (a leading sign does not count, nor the sign of an exponent like 1e-3 or 1e+3). */
@@ -280,9 +293,9 @@ const DIVISOR_WITH_UNIT = new RegExp(`(${TYPED_VULGAR}|${TYPED_NUMBER})\\s*(${TY
 const PLAIN_QUANTITY = new RegExp(`(?:\\d+\\s+[1-9]\\d?\\/\\d+(?![\\d/])|${TYPED_VULGAR}|${TYPED_NUMBER})\\s*`, "y");
 const UNIT_BEHIND_BRACKET = new RegExp(`(${TYPED_UNIT})\\s*`, "iy");
 const HAS_UNIT = new RegExp(`[\\d.,)\\u00bd\\u00bc\\u00be\\u215b-\\u215e]\\s*${TYPED_UNIT}`, "i");
-const LENGTH_ALONE = new RegExp(`^\\s*[+-]?\\s*(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s*)+$`, "i");
+const LENGTH_ALONE = new RegExp(`^(?:[+-]\\s*)?(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}(?:\\s+|$))+$`, "i");
 // 1-5/8 in and 5' 6-1/2": the hyphen joins where the length stands alone; inside a sum it is a minus, as without a unit.
-const HYPHENED_FRACTION = new RegExp(`^(\\s*-?\\s*(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s*)?)(\\d+-(?:\\d+\\/\\d+|[\\u00bd\\u00bc\\u00be\\u215b-\\u215e]))(?=\\s*${TYPED_UNIT}\\s*$)`, "i");
+const HYPHENED_FRACTION = new RegExp(`^((?:-\\s*)?(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s+)?)(\\d+-(?:\\d+\\/\\d+|[\\u00bd\\u00bc\\u00be\\u215b-\\u215e]))(?=\\s*${TYPED_UNIT}$)`, "i");
 
 function typedUnitMillimeters(unit: string) {
   return TYPED_LENGTH_UNITS.find(([spellings]) => new RegExp(`^(?:${spellings})$`, "i").test(unit))?.[1] ?? Number.NaN;
@@ -290,10 +303,10 @@ function typedUnitMillimeters(unit: string) {
 
 function typedLengthSource(text: string) {
   // 1'000 is the Swiss thousand, not one foot and nothing.
-  return normalizeNumericChars(text)
-    .replace(/(?<=\d)['\u2019](?=\d{3}(?!\d))/g, "")
-    .replace(HYPHENED_FRACTION, (whole: string, before: string, fraction: string) =>
-      parseFractionInput(fraction) === null ? whole : before + fraction.replace("-", " "));
+  const normalized = normalizeNumericChars(text).trim().replace(/(?<=\d)['\u2019](?=\d{3}(?!\d))/g, "");
+  if (!normalized.includes("-")) return normalized;
+  return normalized.replace(HYPHENED_FRACTION, (whole: string, before: string, fraction: string) =>
+    parseFractionInput(fraction) === null ? whole : before + fraction.replace("-", " "));
 }
 
 /** A term of a calculation with units: its value in the field's unit, whether a unit made it a length, and the number and unit it was typed with. */
@@ -307,6 +320,8 @@ const UNREAD: LengthTerm = { value: Number.NaN, isLength: false };
  */
 function evaluateLengthTerms(source: string, perDisplayUnit: number) {
   let index = 0;
+  let depth = 0;
+  const MAX_DEPTH = 128;
   const take = (pattern: RegExp) => {
     pattern.lastIndex = index;
     const match = pattern.exec(source);
@@ -319,34 +334,40 @@ function evaluateLengthTerms(source: string, perDisplayUnit: number) {
     return { value: number * millimeters / perDisplayUnit, isLength: true, typed: { number, millimeters } };
   };
   const factor = (isDivisor: boolean): LengthTerm => {
-    const prefix = sign(/[+-]\s*/y);
-    if (prefix) {
-      const { value, isLength } = factor(isDivisor);
-      return { value: prefix === "-" ? -value : value, isLength };
+    if (depth >= MAX_DEPTH) return UNREAD;
+    depth += 1;
+    try {
+      const prefix = sign(/[+-]\s*/y);
+      if (prefix) {
+        const { value, isLength } = factor(isDivisor);
+        return { value: prefix === "-" ? -value : value, isLength };
+      }
+      if (sign(/\(\s*/y)) {
+        const inner = sum();
+        if (!sign(/\)\s*/y)) return UNREAD;
+        const unit = take(UNIT_BEHIND_BRACKET);
+        if (!unit) return { value: inner.value, isLength: inner.isLength };
+        return inner.isLength ? UNREAD : lengthTerm(inner.value, unit[1]);
+      }
+      const pattern = isDivisor ? DIVISOR_WITH_UNIT : LENGTH_WITH_UNIT;
+      let part = take(pattern);
+      if (!part) {
+        const plain = take(PLAIN_QUANTITY);
+        return plain ? { value: parseMeasurementInput(plain[0]), isLength: false } : UNREAD;
+      }
+      let term = lengthTerm(parseMeasurementInput(part[1]), part[2]);
+      let last = typedUnitMillimeters(part[2]);
+      while ((part = take(pattern))) {
+        const next = typedUnitMillimeters(part[2]);
+        // "1 m 20 cm" goes on in a smaller unit; "20 mm 30 mm" misses its sign and stays unread.
+        if (!(next < last)) return UNREAD;
+        last = next;
+        term = { value: term.value + parseMeasurementInput(part[1]) * next / perDisplayUnit, isLength: true };
+      }
+      return term;
+    } finally {
+      depth -= 1;
     }
-    if (sign(/\(\s*/y)) {
-      const inner = sum();
-      if (!sign(/\)\s*/y)) return UNREAD;
-      const unit = take(UNIT_BEHIND_BRACKET);
-      if (!unit) return { value: inner.value, isLength: inner.isLength };
-      return inner.isLength ? UNREAD : lengthTerm(inner.value, unit[1]);
-    }
-    const pattern = isDivisor ? DIVISOR_WITH_UNIT : LENGTH_WITH_UNIT;
-    let part = take(pattern);
-    if (!part) {
-      const plain = take(PLAIN_QUANTITY);
-      return plain ? { value: parseMeasurementInput(plain[0]), isLength: false } : UNREAD;
-    }
-    let term = lengthTerm(parseMeasurementInput(part[1]), part[2]);
-    let last = typedUnitMillimeters(part[2]);
-    while ((part = take(pattern))) {
-      const next = typedUnitMillimeters(part[2]);
-      // "1 m 20 cm" goes on in a smaller unit; "20 mm 30 mm" misses its sign and stays unread.
-      if (!(next < last)) return UNREAD;
-      last = next;
-      term = { value: term.value + parseMeasurementInput(part[1]) * next / perDisplayUnit, isLength: true };
-    }
-    return term;
   };
   const product = (): LengthTerm => {
     let left = factor(false);
