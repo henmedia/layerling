@@ -315,6 +315,7 @@ export function DrawingDimensionsWindow({
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     panel.focus({ preventScroll: true });
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       const current = keys.current;
       const typing = event.target instanceof HTMLElement && event.target.matches("input, select, textarea");
       // Without Alt: Ctrl+Alt is AltGr on many keyboards. By the letter typed, so it follows the keyboard layout.

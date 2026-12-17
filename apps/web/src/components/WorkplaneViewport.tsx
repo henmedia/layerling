@@ -3165,6 +3165,7 @@ export function WorkplaneViewport({
   useEffect(() => {
     if (!magnetDrafting) return;
     const onKey = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       const draft = paintMagnetRef.current;
       if (!draft || isTypingTarget(event.target) || editorKeysHeld()) return;
       if (event.key === "Enter" && draft.anchors.length >= 3) {

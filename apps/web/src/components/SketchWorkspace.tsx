@@ -1002,6 +1002,7 @@ export function SketchWorkspace({
     // Only the ends clicked so far go, ahead of the editor, which would otherwise put the tool down too (#664,
     // Antigravity, round 20).
     const cancel = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       // The interactive help takes the keys while it is open (Antigravity, round 28).
       if (document.body.classList.contains("help-mode")) return;
       if (event.key !== "Escape" || editorKeysHeld()) return;
@@ -1310,6 +1311,7 @@ export function SketchWorkspace({
   useEffect(() => {
     if (!cropMode && !calibration && !tracing) return;
     const onKey = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       // The interactive help takes the keys while it is open (Antigravity, round 28).
       if (document.body.classList.contains("help-mode")) return;
       if (editorKeysHeld()) return;
@@ -1393,6 +1395,7 @@ export function SketchWorkspace({
   useEffect(() => {
     if (!mirrorOpen) return;
     const onKey = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       // The interactive help takes the keys while it is open (Antigravity, round 28).
       if (document.body.classList.contains("help-mode")) return;
       if (event.key !== "Escape" || editorKeysHeld()) return;
@@ -1416,6 +1419,7 @@ export function SketchWorkspace({
   useEffect(() => {
     if (!relatePicking) return;
     const onKey = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       // The interactive help takes the keys while it is open (Antigravity, round 28).
       if (document.body.classList.contains("help-mode")) return;
       if (event.key !== "Escape" || editorKeysHeld()) return;

@@ -130,6 +130,7 @@ export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, en
     // An Escape that closes an opened group is used up, so the tool or the selection behind it stays (round 35);
     // with no group open it goes on to the editor. On document, so it runs before the editor's listener on window.
     const onKey = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.key !== "Escape" || event.defaultPrevented || escapeWasHandled(event)) return;
       if (!content.querySelector(".toolbar-section[data-open]")) return;
       closeAll();
