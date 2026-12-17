@@ -4,7 +4,7 @@ import { curvedTextPatch } from "@/lib/textGeometry";
 import { textFontsLoaded } from "@/lib/textFonts";
 import { polygonFlatAngle, regularPolygonAspect } from "@/lib/regularPolygonFootprint";
 import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
-import { normalizePyramidTop } from "@/lib/pyramidGeometry";
+import { normalizePyramidTop, pyramidDefaultDimensions } from "@/lib/pyramidGeometry";
 import { DEFAULT_TRAPEZOHEDRON_SIDES, normalizeTrapezohedronSides, trapezohedronDefaultDimensions } from "@/lib/trapezohedronShape";
 import { createLocalId } from "@/lib/localIds";
 import { DEFAULT_CURVED_CONE_BEND, DEFAULT_CURVED_CONE_TOP, normalizeCurvedConeBend, normalizeCurvedConeTop } from "@/lib/curvedCone";
@@ -1328,6 +1328,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     ribFootShape: shape.ribFootShape,
     topWidth: shape.topWidth,
     topDepth: shape.topDepth,
+    pyramidCentred: shape.pyramidCentred,
     taperTopWidth: shape.taperTopWidth,
     taperTopDepth: shape.taperTopDepth,
     taperBottomWidth: shape.taperBottomWidth,
@@ -1856,6 +1857,7 @@ export function makeShapeFromAsset(
     : asset.kind === "polygon" && customization.polygonFlat ? flatPolygonDefaultDimensions(customization.sides)
     // All sides alike for the side count it starts with, whether saved as default or asked for over MCP.
     : asset.kind === "trapezohedron" ? trapezohedronDefaultDimensions(customization.sides)
+    : asset.kind === "pyramid" ? pyramidDefaultDimensions(customization.sides)
       : washerStart ? { width: washerStart.width, depth: washerStart.depth, height: washerStart.height }
         // A hexagonal tube starts at its kind's size across the flats and its kind's height (Antigravity, round 34).
         : tubeProfile === "hexagon" ? hexagonTubeStart(shapeAssetDefaultDimensions(asset.kind))
@@ -2191,6 +2193,8 @@ export function makeShapeFromAsset(
     ribFootShape,
     topWidth: asset.kind === "pyramid" ? normalizePyramidTop(customization.topWidth, width) : undefined,
     topDepth: asset.kind === "pyramid" ? normalizePyramidTop(customization.topDepth, depth) : undefined,
+    // The tip over the middle of the base (#2790); missing on a pyramid saved before, which keeps its look.
+    pyramidCentred: asset.kind === "pyramid" ? true : undefined,
     teeth: gearTeeth,
     toothSize: gearToothSize,
     toothWidth: asset.kind === "gear" && customization.toothWidth !== undefined

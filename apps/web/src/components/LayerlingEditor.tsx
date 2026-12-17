@@ -312,6 +312,7 @@ import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
 import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
 import { findShapeInHistoryState } from "@/lib/historyRestore";
 import { noteAnchorFromWorld, notesAfterShapeChange, notesPinnedTo, notesPutBack } from "@/lib/noteAnchoring";
@@ -20887,6 +20888,17 @@ export function LayerlingEditor({
         // roof), so it does not come through the settings above: it is set here, with the three sides it keeps.
         if (target.kind === "polygon" && typeof params.polygonRoof === "boolean") {
           Object.assign(patch, params.polygonRoof ? { polygonRoof: true, sides: 3, polygonFlat: false } : { polygonRoof: undefined });
+        }
+        // Another number of sides on a pyramid, as in the panel (#2790): length, width and top follow unless given as well,
+        // and the tip stands over the middle of the base.
+        if (target.kind === "pyramid" && typeof patch.sides === "number" && Math.round(patch.sides) !== Math.round(target.sides ?? 4)) {
+          const followed = pyramidSidesPatch(target, patch.sides, shapeWidth(target), shapeDepth(target), MIN_SHAPE_DIMENSION);
+          patch.pyramidCentred = true;
+          if (!("width" in patch) && !("depth" in patch) && !("size" in patch)) {
+            Object.assign(patch, { width: followed.width, depth: followed.depth, size: resizedShapeSize(followed.width, followed.depth) });
+            if (!("topWidth" in patch)) patch.topWidth = followed.topWidth;
+            if (!("topDepth" in patch)) patch.topDepth = followed.topDepth;
+          }
         }
         // A Nordic Hook's style (a mark, not a shape default) with the depth its holder needs: the plate keeps its thickness.
         if (target.kind === "skadis" && params.skadisPart !== undefined && normalizeSkadisPart(typeof params.skadisPart === "string" ? params.skadisPart : undefined) !== normalizeSkadisPart(target.skadisPart)) {

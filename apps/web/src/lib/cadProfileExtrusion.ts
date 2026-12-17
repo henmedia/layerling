@@ -29,7 +29,7 @@ import { loftProfileLoops } from "@/lib/loftGeometry";
 import { teardropExactSection } from "@/lib/teardropGeometry";
 import { coveArc, coveLand } from "@/lib/coveGeometry";
 import { isPolygonPortProfile, normalizePortCorner, portChamfer, portPolygonCorners } from "@/lib/portGeometry";
-import { normalizePyramidTop, pyramidOutline } from "@/lib/pyramidGeometry";
+import { normalizePyramidTop, pyramidOutline, pyramidTopMiddle, pyramidTopOutline } from "@/lib/pyramidGeometry";
 import { screwHoleProfile, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
@@ -828,21 +828,24 @@ function bevelGearProfile(shape: WorkplaneShape, width: number, depth: number): 
 
 /**
  * A pyramid (createPyramidGeometry): its base, the regular polygon filling the footprint, lofted to its tip on the
- * axis, or to its top, the same polygon filling the top's measures. To the tip every side is a flat triangle; a top
+ * axis (over the middle of the base once `pyramidCentred`), or to its top, the same polygon filling the top's measures. To the tip every side is a flat triangle; a top
  * that narrows by different factors across and along leaves some sides out of plane, and those are the ruled surface
  * between their edges, as on a tapered prism. The corners are rounded to the display mesh's 32-bit floats and run the
  * way round a box's outline does: the kernel's fillet on the base edges fails less often so.
  */
 function pyramidProfile(shape: WorkplaneShape, width: number, depth: number): CadModifierProfilePart {
-  const ring = (across: number, along: number) => {
-    const corners = pyramidOutline(shape.sides ?? 4, across, along).map(([x, z]) => ({ x: Math.fround(x), z: Math.fround(z) }));
+  const sides = shape.sides ?? 4;
+  const baseWidth = Math.max(0.01, width);
+  const baseDepth = Math.max(0.01, depth);
+  const ring = (outline: ReturnType<typeof pyramidOutline>) => {
+    const corners = outline.map(([x, z]) => ({ x: Math.fround(x), z: Math.fround(z) }));
     return polygonLoop(ringArea(corners) > 0 ? corners : corners.reverse());
   };
   const topWidth = normalizePyramidTop(shape.topWidth, width);
   const topDepth = normalizePyramidTop(shape.topDepth, depth);
-  const part: CadModifierProfilePart = { kind: "loft", loops: [ring(Math.max(0.01, width), Math.max(0.01, depth))], height: shape.height, transform: profileTransformForShape(shape) };
-  if (topWidth <= 0 || topDepth <= 0) part.apex = { x: 0, z: 0 };
-  else part.topLoops = [ring(topWidth, topDepth)];
+  const part: CadModifierProfilePart = { kind: "loft", loops: [ring(pyramidOutline(sides, baseWidth, baseDepth))], height: shape.height, transform: profileTransformForShape(shape) };
+  if (topWidth <= 0 || topDepth <= 0) part.apex = pyramidTopMiddle(sides, baseWidth, baseDepth, shape.pyramidCentred);
+  else part.topLoops = [ring(pyramidTopOutline(sides, baseWidth, baseDepth, topWidth, topDepth, shape.pyramidCentred))];
   validateCadProfile(part);
   return part;
 }
