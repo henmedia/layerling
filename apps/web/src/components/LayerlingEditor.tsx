@@ -10899,6 +10899,7 @@ export function LayerlingEditor({
     const endAmount = kind === "fillet" && !concave && params.endAmount !== undefined && params.endAmount !== null ? Math.max(MIN_EDGE_MODIFIER_AMOUNT, mcpNumber(params.endAmount, amount)) : undefined;
     const { response, sourceParts } = await prepareCadModifierForMcp(shape, sharpAngle);
     const selectableIds = response.edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id);
+    const selectableIdSet = new Set(selectableIds);
     const requestedIds = mcpNumberArray(params.edgeIds);
     const selectedEdgeIds = params.edgeIds === "all" || params.allEdges === true
       // A copy: corner edges taken along by the worker are added to it below.
@@ -10912,8 +10913,8 @@ export function LayerlingEditor({
         : params.edgeIds === "vertical"
           // Every edge that stands straight up, as the panel's "Vertical edges" picks it (#427).
           ? verticalCadModifierEdgeIds(response.edges, selectableIds)
-          : requestedIds.filter((edgeId) => selectableIds.includes(edgeId));
-    const missingIds = requestedIds.filter((edgeId) => !selectableIds.includes(edgeId));
+          : requestedIds.filter((edgeId) => selectableIdSet.has(edgeId));
+    const missingIds = requestedIds.filter((edgeId) => !selectableIdSet.has(edgeId));
     if (selectedEdgeIds.length === 0) {
       throw new Error("Select at least one valid highlighted edge ID");
     }
@@ -10957,7 +10958,8 @@ export function LayerlingEditor({
       throw new Error("The CAD worker did not return an edge preview");
     }
     // Short corner edges the worker took along so the treatment went through are kept with the picked ones (#1178).
-    const cornerEdgeIds = (previewResponse.cornerEdgeIds ?? []).filter((edgeId) => !selectedEdgeIds.includes(edgeId));
+    const selectedEdgeIdSet = new Set(selectedEdgeIds);
+    const cornerEdgeIds = (previewResponse.cornerEdgeIds ?? []).filter((edgeId) => !selectedEdgeIdSet.has(edgeId));
     selectedEdgeIds.push(...cornerEdgeIds);
     const rawPreview = cadModifiedShape(shape, previewResponse.positions, previewResponse.normals, previewResponse.indices, previewResponse.brep, previewResponse.deflection);
     if (!rawPreview) {

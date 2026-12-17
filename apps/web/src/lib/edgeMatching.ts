@@ -80,12 +80,16 @@ export function sameNumberedEdgeIds(
 ): number[] | null {
   if (oldEdges.length !== newEdges.length) return null;
   const straight = (edge: CadModifierEdge) => edge.points.length <= 6;
+  const oldCandidates = new Set(oldCandidateIds);
+  const newCandidates = new Set(candidateIds);
+  const oldById = new Map(oldEdges.map((edge) => [edge.id, edge]));
+  const newById = new Map(newEdges.map((edge) => [edge.id, edge]));
   const matched: number[] = [];
   for (const id of pickedIds) {
-    if (!oldCandidateIds.includes(id)) continue;
-    const before = oldEdges.find((edge) => edge.id === id);
-    const after = newEdges.find((edge) => edge.id === id);
-    if (!before || !after || !candidateIds.includes(id) || straight(before) !== straight(after)) return null;
+    if (!oldCandidates.has(id)) continue;
+    const before = oldById.get(id);
+    const after = newById.get(id);
+    if (!before || !after || !newCandidates.has(id) || straight(before) !== straight(after)) return null;
     matched.push(id);
   }
   return matched.length ? matched : null;
@@ -165,7 +169,9 @@ export function matchingEdgeIds(
   const apart = (from: { points: Point[]; line: Point[] | null }, to: { points: Point[]; line: Point[] | null }) => (
     to.line ? meanToLine(from.points, to.line) : meanNearest(from.points, to.points)
   );
-  const candidates = newEdges.filter((edge) => candidateIds.includes(edge.id)).map((edge) => ({ id: edge.id, ...placed(edge, newPlace) }));
+  const candidateSet = new Set(candidateIds);
+  const candidates = newEdges.filter((edge) => candidateSet.has(edge.id)).map((edge) => ({ id: edge.id, ...placed(edge, newPlace) }));
+  const oldById = new Map(oldEdges.map((edge) => [edge.id, edge]));
   // Every old edge placed once, and only when `along` asks for the others: each picked edge is held against all of them.
   let oldPlaced: Map<number, ReturnType<typeof placed>> | null = null;
   const placedOld = (edge: CadModifierEdge) => {
@@ -176,7 +182,7 @@ export function matchingEdgeIds(
   const taken = new Set<number>();
   const matched: number[] = [];
   for (const id of pickedIds) {
-    const old = oldEdges.find((edge) => edge.id === id);
+    const old = oldById.get(id);
     if (!old) return null;
     const own = placedOld(old);
     let best: { id: number; distance: number } | null = null;

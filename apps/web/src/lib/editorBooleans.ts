@@ -2989,6 +2989,7 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
   const edge = new THREE.Vector3();
   const point = new THREE.Vector3();
   const near = 0.5;
+  const solidOrder = new Map(solids.map((solid, index) => [solid, index]));
   return mesh.faces.map(([ia, ib, ic]) => {
     a.fromArray(mesh.vertices[ia]);
     b.fromArray(mesh.vertices[ib]);
@@ -3006,7 +3007,7 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
     // Flush faces of two parts: the kernel can lay one triangle over their overlap and one part's own ground. The part
     // covering all of it owns it, as in the view; between equals the first, the one higher in the Objects list (#2212).
     if (containing.length > 1) {
-      return partColorAt(ownerCoveringTriangle(containing, a, b, c, normal, 0.02, raycaster, (left, right) => solids.indexOf(left) - solids.indexOf(right)), point);
+      return partColorAt(ownerCoveringTriangle(containing, a, b, c, normal, 0.02, raycaster, (left, right) => (solidOrder.get(left) ?? -1) - (solidOrder.get(right) ?? -1)), point);
     }
     if (containing.length === 1) return partColorAt(containing[0], point);
     let best: PartColorSolid | null = null;

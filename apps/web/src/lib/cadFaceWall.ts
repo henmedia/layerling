@@ -32,6 +32,9 @@ export function cadFaceWall(start: number, faces: WallFaceFacts[]) {
 
 /** The picked faces after a click on these faces: all of them go when all are picked, else the missing ones come. */
 export function toggledFaces(picked: number[], faces: number[]) {
-  const missing = faces.filter((id) => !picked.includes(id));
-  return missing.length > 0 ? [...picked, ...missing] : picked.filter((id) => !faces.includes(id));
+  const pickedSet = new Set(picked);
+  const missing = faces.filter((id) => !pickedSet.has(id));
+  if (missing.length > 0) return [...picked, ...missing];
+  const faceSet = new Set(faces);
+  return picked.filter((id) => !faceSet.has(id));
 }
