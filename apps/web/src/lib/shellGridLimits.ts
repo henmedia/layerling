@@ -38,7 +38,8 @@ export const MIN_SHELL_DIVIDER_THICKNESS = MIN_GRIDFINITY_DIVIDER_THICKNESS;
 export const MAX_SHELL_DIVIDER_THICKNESS = MAX_GRIDFINITY_DIVIDER_THICKNESS;
 /** A divider set lower stands at least this high over the floor, in mm; 0 (or unset) is the full height, up to the rim. */
 export const MIN_SHELL_DIVIDER_HEIGHT = MIN_GRIDFINITY_DIVIDER_HEIGHT;
-export const MAX_SHELL_DIVIDERS = 8;
+/** Evenly spaced walls each way; 30 by 30 still builds well inside the shell's 60 s, 40 by 40 does not. */
+export const MAX_SHELL_DIVIDERS = 30;
 
 export type ShellGrid = { cells: number; fit: boolean; magnets?: boolean; screws?: boolean };
 /**

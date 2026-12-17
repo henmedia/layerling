@@ -28,5 +28,20 @@
     "guide": {
       "section": "printCheck"
     }
+  },
+  {
+    "title": {
+      "en": "Up to 30 dividers each way",
+      "da": "Op til 30 skillevægge hver vej",
+      "de": "Bis zu 30 Trennwände je Richtung"
+    },
+    "body": {
+      "en": "A hollowed box and the Nordic Box now take up to 30 dividers across and 30 along instead of 8, for a row of cards, booklets or small parts.",
+      "da": "En udhulet kasse og Nordic-kassen kan nu have op til 30 skillevægge på tværs og 30 på langs i stedet for 8, til en række kort, hæfter eller smådele.",
+      "de": "Eine ausgehöhlte Kiste und die Nordic-Kiste nehmen jetzt bis zu 30 Trennwände quer und 30 längs statt 8, für eine Reihe Karten, Heftchen oder Kleinteile."
+    },
+    "guide": {
+      "section": "hollowing"
+    }
   }
 ]

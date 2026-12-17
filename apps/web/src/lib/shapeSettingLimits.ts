@@ -128,7 +128,7 @@ export const MAX_SKADIS_SCREW_SIZE = 6;
  * The Nordic Box's dividers (Discussion #2751): at most this many each way, as the Hollow tool's; how thick they are, in
  * mm; and the least height they stand over the floor.
  */
-export const MAX_SKADIS_DIVIDERS = 8;
+export const MAX_SKADIS_DIVIDERS = 30;
 export const MIN_SKADIS_DIVIDER_THICKNESS = 0.8;
 export const MAX_SKADIS_DIVIDER_THICKNESS = 5;
 export const MIN_SKADIS_DIVIDER_HEIGHT = 3;
