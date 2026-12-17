@@ -71,6 +71,20 @@ describe("an outward fillet or chamfer runs an edge out into a foot with the rea
     expect(bounds.xmin).toBeCloseTo(-2, 3);
   });
 
+  it("keeps a boss that stands above the face the brim runs out along", () => {
+    const boss = kernel.translate(kernel.makeBox(6, 3, 6), 10, 20, 10);
+    const body = kernel.getSubShapes(kernel.fuse(kernel.makeBox(40, 20, 30), boss), "solid")[0];
+    const rim = edgesAt(body, 20).filter((edge) => {
+      const b = kernel.getBoundingBox(edge, false);
+      return b.xmax - b.xmin > 39 || b.zmax - b.zmin > 29;
+    });
+    expect(rim).toHaveLength(4);
+    const result = outwardEdgeSolid(kernel, body, rim, 2, true);
+    expect(kernel.isValid(result)).toBe(true);
+    expect(kernel.getBoundingBox(result).ymax).toBeCloseTo(23, 6);
+    expect(kernel.getVolume(result) - kernel.getVolume(body)).toBeCloseTo(2 * (2 * (40 + 30) + 8 * (2 / 3)), 0);
+  });
+
   it("flares the foot of a cylinder round its whole rim", () => {
     const cylinder = kernel.makeCylinder(10, 20);
     const rim = kernel.getSubShapes(cylinder, "edge").filter((edge) => {

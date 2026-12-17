@@ -10204,7 +10204,12 @@ export function LayerlingEditor({
 
   const changeSplitConnectors = useCallback((patch: Partial<SplitConnectorOptions>) => {
     rememberSplitConnectors(patch);
-    setSplitSession((current) => current && !current.busy ? { ...current, connectors: normalizeSplitConnectorOptions(patch, current.connectors), error: null } : current);
+    setSplitSession((current) => {
+      if (!current || current.busy) return current;
+      const connectors = normalizeSplitConnectorOptions(patch, current.connectors);
+      // A lip or teeth take no spots: clicking for them ends with the button that started it.
+      return { ...current, connectors, spotPicking: Boolean(current.spotPicking) && connectorKindTakesSpots(connectors.kind), error: null };
+    });
   }, []);
 
   // Connector spots set by hand (Discussion #2695): the button turns clicking on the plane on and off, a click sets a
@@ -14188,7 +14193,7 @@ export function LayerlingEditor({
       sizeRefusedError: null,
     } : latest);
     const workspace = workspaceSettingsRef.current;
-    setNotice(t("status.edgeLargestFound", { size: `${formatLengthMm(amount, workspace.accuracy)} ${lengthDisplayUnit(workspace).label}` }), true);
+    setNotice(t("status.edgeLargestFound", { size: `${session.outward ? "-" : ""}${formatLengthMm(amount, workspace.accuracy)} ${lengthDisplayUnit(workspace).label}` }), true);
   }, [edgeModifierMaxAmount, keepEdgeSetting, postCadModifierRequestAsync]);
 
   useEffect(() => {
@@ -30287,7 +30292,8 @@ export function LayerlingEditor({
           onKindChange={(kind) => setEdgeModifier((current) => {
             if (!current?.prepared || current.kind === kind) return current;
             const chamferAngle = kind === "chamfillet" ? Math.max(15, Math.min(75, current.chamferAngle)) : current.chamferAngle;
-            return { ...current, kind, chamferAngle, preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
+            const outward = current.outward && kind !== "chamfillet";
+            return { ...current, kind, chamferAngle, outward, preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
           })}
           onQualityChange={(quality) => { keepEdgeSetting({ quality }); setEdgeModifier((current) => !current?.prepared || quality === current.quality ? current : { ...current, quality, preview: null, busy: current.selectedEdgeIds.length > 0, error: null }); }}
           onSharpAngleChange={(sharpAngle) => { keepEdgeSetting({ sharpAngle: Math.max(1, Math.min(CAD_MODIFIER_MAX_SHARP_ANGLE, sharpAngle)) }); setEdgeModifier((current) => {

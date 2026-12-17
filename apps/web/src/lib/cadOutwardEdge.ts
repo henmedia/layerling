@@ -122,7 +122,9 @@ export function outwardEdgeSolid(cad: OcctKernel, solid: ShapeHandle, edges: Sha
       throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
     }
     // Cut the slab away again: a slab a little larger on every side.
-    const cutter = slabBeyond(cad, plane, centre, half + 1, thickness + 1);
+    // Where the body itself stands beyond the plane (a boss beside the picked edge), that part is not the slab's to take.
+    let cutter = slabBeyond(cad, plane, centre, half + 1, thickness + 1);
+    if (cad.getVolume(cad.common(body, cutter)) > tolerance * extent * extent) cutter = cad.cut(cutter, body);
     const cut = onlySolid(cad, cad.cut(filled, cutter));
     if (!cad.isValid(cut) || !(cad.getVolume(cut) > cad.getVolume(body))) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
     body = cut;

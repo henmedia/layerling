@@ -1438,7 +1438,8 @@ export function placeSplitDovetails(pieces: ReadonlyArray<readonly SectionRing[]
     let spotsWithoutRoom = 0;
     ordered.forEach((rings, index) => {
       const placed = placeDovetailsOnPiece(rings, measures, angle, own[index].length ? own[index] : undefined);
-      if (!placed.length) tooSmall += 1;
+      // A piece with spots on it says so through them ("Spots without a connector"), as with dowels.
+      if (!placed.length && !own[index].length) tooSmall += 1;
       spotsWithoutRoom += own[index].length ? own[index].length - placed.length : 0;
       tongues.push(...placed);
     });
