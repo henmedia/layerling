@@ -421,21 +421,28 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   // The spare: the rim carried up, flared 5 degrees, the reservoir the mold is filled through and topped up from. It
   // stands 1 mm past the plaster's top, so the cut leaves the top open, not closed by a skin as thin as nothing.
   const rimCut = keep(created, vessel.slice(top - Math.min(0.5, tall / 4)));
-  const rimBounds = rimCut.bounds();
-  const rimRadius = Math.max(rimBounds.max[0] - centre[0], centre[0] - rimBounds.min[0], rimBounds.max[1] - centre[1], centre[1] - rimBounds.min[1]);
+  const topCut = keep(created, vessel.slice(top - Math.min(0.02, tall / 4)));
+  const radiusOf = (cut: CrossSection) => {
+    if (cut.isEmpty()) return 0;
+    const bounds = cut.bounds();
+    return Math.max(bounds.max[0] - centre[0], centre[0] - bounds.min[0], bounds.max[1] - centre[1], centre[1] - bounds.min[1]);
+  };
+  const rimRadius = Math.max(radiusOf(rimCut), radiusOf(topCut));
   // With a printed spout instead (or no spare at all), the plaster ends at the rim: the rim's outline carried 1 mm past
   // it opens the top as cleanly.
   const spout = options.spout ?? false;
   const spare = spout ? 0 : options.spare;
+  // Clear the vessel's rim polygon (chord sagitta of a 96-gon + 0.05 mm) so the spare cylinder never grazes the wall.
+  const spareRadius = rimRadius / Math.cos(Math.PI / 96) + 0.05;
   const cavity = spare > 0
-    ? keep(created, vessel.add(keep(created, keep(created, runtime.Manifold.cylinder(spare + 1.5, rimRadius, rimRadius + Math.tan((5 * Math.PI) / 180) * (spare + 1), 96)).translate([centre[0], centre[1], top - 0.5]))))
+    ? keep(created, vessel.add(keep(created, keep(created, runtime.Manifold.cylinder(spare + 1.5, spareRadius, spareRadius + Math.tan((5 * Math.PI) / 180) * (spare + 1), 96)).translate([centre[0], centre[1], top - 0.5]))))
     : keep(created, vessel.add(keep(created, keep(created, keep(created, rimCut.offset(0.02, "Round", 2, 64)).extrude(1.5)).translate([0, 0, top - 0.5]))));
   let reach = 0;
   const mesh = vessel.getMesh();
   for (let index = 0; index < mesh.vertProperties.length; index += mesh.numProp) {
     reach = Math.max(reach, Math.hypot(mesh.vertProperties[index] - centre[0], mesh.vertProperties[index + 1] - centre[1]));
   }
-  reach = Math.max(reach, rimRadius + Math.tan((5 * Math.PI) / 180) * spare);
+  reach = Math.max(reach, (spare > 0 ? spareRadius : rimRadius) + Math.tan((5 * Math.PI) / 180) * spare);
   const outer = reach + options.plaster;
   const low = bottom - options.plaster;
   const high = top + spare;
