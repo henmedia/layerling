@@ -438,6 +438,12 @@ Waarschijnlijk ligt het ver naast de plaat. Open de objectlijst ({{ui:editor.too
 
 Meer: [De objectlijst](chapter:selecteren-en-schikken#the-object-list)
 
+### Hoe typ ik een eenheid of een percentage in een maatveld?
+
+Elk lengteveld herkent een eenheid achter het getal (`mm`, `cm`, `m`, `in` of `"`, `ft` of `'`, `stud`) en rekent die om naar de eenheid van het veld – ook inchbreuken (`1 5/8 in`), meerdere eenheden (`1 ft 2 in`) en sommen (`1 in + 3 mm`). Een percentage geldt van de huidige waarde: `50%` halveert die, `110%` telt er een tiende bij op en `(40+10)%` werkt ook. Een som met een procentteken zoals `10+10%` blijft ongelezen omdat het 10,1 of 11 kan betekenen – typ in plaats daarvan `110%` of `10*1.1`.
+
+Meer: [Vormen](chapter:vormen)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?

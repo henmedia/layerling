@@ -438,6 +438,12 @@ Den ligger sandsynligvis langt ved siden af pladen. Åbn objektlisten ({{ui:edit
 
 Mere: [Objektlisten](chapter:select-and-arrange#the-object-list)
 
+### Hvordan indtaster jeg en enhed eller procent i et målfelt?
+
+Ethvert længdefelt forstår en enhed efter tallet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) og omregner den til feltets enhed – også med tommebrøker (`1 5/8 in`), flere enheder (`1 ft 2 in`) og summer (`1 in + 3 mm`). En procentsats regnes af den nuværende værdi: `50%` halverer den, `110%` lægger en tiendedel til, og `(40+10)%` virker også. En sum med procenttegn som `10+10%` ignoreres, fordi den kan betyde 10,1 eller 11 – skriv `110%` eller `10*1.1` i stedet.
+
+Mere: [Former](chapter:shapes)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?

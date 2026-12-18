@@ -438,6 +438,12 @@ Prawdopodobnie leży daleko obok płyty. Otwórz listę obiektów ({{ui:editor.t
 
 Więcej: [Lista obiektów](chapter:select-and-arrange#the-object-list)
 
+### Jak wpisać jednostkę lub procent w polu wymiaru?
+
+Każde pole długości rozpoznaje jednostkę po liczbie (`mm`, `cm`, `m`, `in` lub `"`, `ft` lub `'`, `stud`) i przelicza ją na jednostkę pola — także ułamki calowe (`1 5/8 in`), kilka jednostek (`1 ft 2 in`) i sumy (`1 in + 3 mm`). Procent odnosi się do bieżącej wartości: `50%` dzieli ją na pół, `110%` dodaje jedną dziesiątą, działa też `(40+10)%`. Suma ze znakiem procenta, jak `10+10%`, jest pomijana, bo mogłaby oznaczać 10,1 albo 11 — wpisz zamiast tego `110%` lub `10*1.1`.
+
+Więcej: [Kształty](chapter:shapes)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?

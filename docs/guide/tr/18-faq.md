@@ -438,6 +438,12 @@ Büyük olasılıkla plakanın çok uzağında duruyor. Nesne listesini açın (
 
 Ayrıntılar: [Nesne listesi](chapter:select-and-arrange#the-object-list)
 
+### Ölçü alanına birim veya yüzde nasıl yazılır?
+
+Her uzunluk alanı sayıdan sonra bir birim kabul eder (`mm`, `cm`, `m`, `in` veya `"`, `ft` veya `'`, `stud`) ve bunu alanın birimine çevirir; inç kesirleri (`1 5/8 in`), birden fazla birim (`1 ft 2 in`) ve toplamlar (`1 in + 3 mm`) da çalışır. Yüzde mevcut değere uygulanır: `50%` yarıya indirir, `110%` onda bir ekler ve `(40+10)%` de çalışır. `10+10%` gibi yüzde işaretli bir toplam, 10,1 veya 11 anlamına gelebileceği için okunmaz — bunun yerine `110%` veya `10*1.1` yazın.
+
+Ayrıntılar: [Şekiller](chapter:shapes)
+
 ## Yazdırma ve dışa aktarma
 
 ### STL, 3MF, OBJ veya STEP: hangisi?

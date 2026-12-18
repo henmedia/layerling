@@ -438,6 +438,12 @@ Valószínűleg messze a lemez mellett fekszik. Nyisd meg az objektumlistát ({{
 
 Bővebben: [Az objektumlista](chapter:select-and-arrange#the-object-list)
 
+### Hogyan írjak be mértékegységet vagy százalékot egy méretmezőbe?
+
+Minden hosszúságmező elfogad mértékegységet a szám után (`mm`, `cm`, `m`, `in` vagy `"`, `ft` vagy `'`, `stud`), és átváltja a mező egységére – hüvelyktörtekkel (`1 5/8 in`), több egységgel (`1 ft 2 in`) és összegekkel (`1 in + 3 mm`) együtt. A százalék az aktuális értékre vonatkozik: a `50%` megfelezi, a `110%` egytizeddel növeli, és a `(40+10)%` is működik. A százalékjelet tartalmazó összeg (például `10+10%`) változatlan marad, mert jelenthet 10,1-et vagy 11-et – írj helyette `110%`-ot vagy `10*1.1`-et.
+
+Bővebben: [Formák](chapter:shapes)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?

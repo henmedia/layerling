@@ -438,6 +438,12 @@ Elle se trouve sans doute loin à côté du plateau. Ouvrez la liste des objets 
 
 Pour en savoir plus : [La liste des objets](chapter:select-and-arrange#the-object-list)
 
+### Comment saisir une unité ou un pourcentage dans un champ de mesure ?
+
+Tout champ de longueur accepte une unité après le nombre (`mm`, `cm`, `m`, `in` ou `"`, `ft` ou `'`, `stud`) et la convertit dans l'unité du champ, y compris les fractions de pouce (`1 5/8 in`), plusieurs unités (`1 ft 2 in`) et les sommes (`1 in + 3 mm`). Un pourcentage s'applique à la valeur actuelle : `50%` la divise par deux, `110%` ajoute un dixième et `(40+10)%` fonctionne aussi. Une somme avec un signe pour cent comme `10+10%` n'est pas interprétée car elle pourrait vouloir dire 10,1 ou 11 : saisissez `110%` ou `10*1.1` à la place.
+
+Pour en savoir plus : [Formes](chapter:shapes)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?

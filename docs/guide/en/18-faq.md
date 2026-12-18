@@ -438,6 +438,12 @@ It is probably lying far beside the plate. Open the object list ({{ui:editor.too
 
 More: [The object list](chapter:select-and-arrange#the-object-list)
 
+### How do I type a unit or a percentage in a size field?
+
+Any length field accepts a unit after the number (`mm`, `cm`, `m`, `in` or `"`, `ft` or `'`, `stud`) and converts it to the field's unit — including inch fractions (`1 5/8 in`), several units (`1 ft 2 in`) and sums (`1 in + 3 mm`). A percentage applies to the current value: `50%` halves it, `110%` adds a tenth, `(40+10)%` works too. A sum with a percent sign like `10+10%` is left unread because it could mean 10.1 or 11 — type `110%` or `10*1.1` instead.
+
+More: [Shapes](chapter:shapes)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?
