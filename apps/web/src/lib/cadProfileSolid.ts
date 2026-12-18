@@ -179,6 +179,17 @@ export function validateCadProfile(profile: CadModifierProfilePart) {
     }
   }
   validateLoops(profile);
+  if (profile.layers !== undefined) {
+    if (profile.kind !== "extrusion" || !Array.isArray(profile.layers) || profile.layers.length === 0) {
+      throw new Error("Profile layers require an extrusion with at least one layer");
+    }
+    for (const layer of profile.layers) {
+      if (!Number.isFinite(layer.bottom) || !Number.isFinite(layer.top) || !(layer.top > layer.bottom) || !layer.loops.length) {
+        throw new Error("A profile layer has invalid bounds or no outline");
+      }
+      validateLoops({ ...profile, kind: "extrusion", loops: layer.loops });
+    }
+  }
 }
 
 function validateLoops(profile: CadModifierProfilePart) {
@@ -1403,6 +1414,7 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
   }
   validateCadProfile(profile);
   if (profile.kind === "extrusion" && profile.pulley) return pulleySolid(cad, profile, profile.pulley);
+  if (profile.kind === "extrusion" && profile.layers?.length) return layeredExtrusionSolid(cad, profile, profile.layers);
   if (profile.kind === "extrusion" && profile.grow) {
     try {
       return grownProfileSolid(cad, profile, options);
@@ -1557,6 +1569,70 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
 
 /** z up to y up: (x, y, z) -> (x, z, -y). */
 const Z_TO_Y_UP = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
+
+/**
+ * Stacked horizontal extrusions fused into one solid (e.g. a keyhole hanger's opening [0..lip] and chamber [lip..height]).
+ */
+function layeredExtrusionSolid(
+  cad: OcctKernel,
+  profile: CadModifierProfilePart,
+  layers: NonNullable<CadModifierProfilePart["layers"]>,
+): ShapeHandle {
+  const tolerance = profileExtent(profile) * 1e-6;
+  const made: ShapeHandle[] = [];
+  try {
+    const parts: ShapeHandle[] = [];
+    for (const layer of layers) {
+      const [outer, ...holes] = layer.loops;
+      const outerWire = loopWire(cad, outer, tolerance);
+      made.push(outerWire);
+      let face = cad.makeFace(outerWire);
+      made.push(face);
+      if (holes.length > 0) {
+        const holeWires = holes.map((hole) => {
+          const w = loopWire(cad, hole, tolerance);
+          made.push(w);
+          return w;
+        });
+        face = cad.addHolesInFace(face, holeWires);
+        made.push(face);
+      }
+      let layerSolid = cad.extrude(face, 0, layer.top - layer.bottom, 0);
+      made.push(layerSolid);
+      if (Math.abs(layer.bottom) > 1e-12) {
+        layerSolid = cad.translate(layerSolid, 0, layer.bottom, 0);
+        made.push(layerSolid);
+      }
+      const layerSolids = cad.isSolid(layerSolid) ? [layerSolid] : cad.getSubShapes(layerSolid, "solid");
+      if (layerSolids[0] !== layerSolid) made.push(...layerSolids);
+      if (layerSolids.length !== 1) throw new Error("A profile layer did not become one solid");
+      parts.push(layerSolids[0]);
+    }
+    let solid = parts[0];
+    for (let i = 1; i < parts.length; i += 1) {
+      solid = cad.fuse(solid, parts[i]);
+      made.push(solid);
+    }
+    if (parts.length > 1) {
+      const unified = cad.unifySameDomain(solid);
+      made.push(unified);
+      solid = unified;
+    }
+    const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
+    if (solids[0] !== solid) made.push(...solids);
+    if (solids.length !== 1) throw new Error("The layered profile did not become one solid");
+    const result = solids[0];
+    const keepIndex = made.lastIndexOf(result);
+    if (keepIndex >= 0) made.splice(keepIndex, 1);
+    if (!cad.isValid(result) || !(cad.getVolume(result) > 0)) {
+      cad.release(result);
+      throw new Error("The layered profile solid is not valid");
+    }
+    return result;
+  } finally {
+    made.forEach((handle) => cad.release(handle));
+  }
+}
 
 /**
  * A GT2 pulley (Discussions #1319 and #2603): the toothed band pushed up between its two heights, the

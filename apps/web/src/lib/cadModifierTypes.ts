@@ -249,6 +249,11 @@ export type CadModifierProfilePart = {
   /** The first loop is the outer boundary, any further loops are holes. */
   loops: CadModifierProfileLoop[];
   /**
+   * Extrusion only: stacked horizontal layers fused into one solid (each `loops` extruded from `bottom` to `top`
+   * along local +Y), used for stepped profiles such as the keyhole hanger's opening [0..lip] and chamber [lip..height].
+   */
+  layers?: Array<{ bottom: number; top: number; loops: CadModifierProfileLoop[] }>;
+  /**
    * Extrusion only: a text widened all round (#215) - its letters' own outlines, with the font's
    * curves, which the kernel moves out by `width` itself, so the walls stay planes and single
    * curves instead of the hundreds of short straight pieces `loops` (the outline the display's

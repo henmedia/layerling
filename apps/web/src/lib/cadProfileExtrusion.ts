@@ -51,6 +51,7 @@ import { springBuildPlan, springRingSectionShare } from "@/lib/springGeometry";
 import { flatSpringProfileLoops } from "@/lib/flatSpringGeometry";
 import { gridfinityHasPieces, gridfinityLabelText, gridfinityPlan } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelGlyphs } from "@/lib/gridfinityLabelText";
+import { keyholeMeasures } from "@/lib/keyholeShape";
 import { knurlCorners, knurlSettings, roundKnurlWave } from "@/lib/knurlGeometry";
 import { pulleyArcPoint, pulleyMeasures, pulleyRevolutionProfile, pulleyToothArcs } from "@/lib/pulleyGeometry";
 import { shaftBoreLoop, type ShaftBore } from "@/lib/shaftBore";
@@ -68,7 +69,7 @@ type Point = { x: number; z: number };
 type Arc = { cx: number; cz: number; rx: number; rz: number; start: number; end: number };
 type Corner = { start: Point; end: Point; arc?: Arc };
 
-export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "knurl", "dovetail", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "head", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "roof", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
+export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "knurl", "dovetail", "teardrop", "keyhole", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "head", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "roof", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
 
 function shortestAngleDelta(from: number, to: number) {
   let delta = to - from;
@@ -1637,7 +1638,7 @@ function profileTransformForShape(shape: WorkplaneShape, local?: THREE.Matrix4) 
  * of the exact-body plan), an imported or grouped body, or a body that already
  * carries its own BREP.
  */
-const SIDED_ROUND_KINDS = new Set<WorkplaneShape["kind"]>(["cylinder", "ellipse", "cone", "tube", "ring", "roundRoof", "sphere", "halfSphere", "paraboloid", "curvedCone", "head", "counterbore", "countersink", "doubleCountersink", "finishingWasher"]);
+const SIDED_ROUND_KINDS = new Set<WorkplaneShape["kind"]>(["cylinder", "ellipse", "cone", "tube", "ring", "roundRoof", "sphere", "halfSphere", "paraboloid", "curvedCone", "head", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "keyhole"]);
 
 /**
  * The shape as designed round: a round kind's side or step count left unset,
@@ -2089,6 +2090,7 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
     if (shape.kind === "pyramid") return pyramidProfile(shape, width, depth);
     if (shape.kind === "trapezohedron") return trapezohedronProfile(shape, width, depth);
     if (shape.kind === "pulley") return pulleyProfile(shape);
+    if (shape.kind === "keyhole") return keyholeProfile(shape, width, depth, options.designedRound);
     const profile = cadProfileForShapeKind(shape, options.designedRound);
     if (!profile) return null;
     const part: CadModifierProfilePart = {
@@ -2690,10 +2692,82 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
   };
 }
 
+/**
+ * A keyhole hanger (Discussion #2788) as an exact solid: the opening layer [0..lip] (head hole and shank slot)
+ * fused with the chamber layer [lip..height] (full-width slot), using true circular arcs matching `keyholeOutlines`.
+ */
+function keyholeProfile(shape: WorkplaneShape, width: number, depth: number, designedRound?: boolean): CadModifierProfilePart | null {
+  const measures = keyholeMeasures({ width, depth, height: shape.height, keyholeShank: shape.keyholeShank, keyholeLip: shape.keyholeLip });
+  if (!designedRound && !drawnRound(shape.sides, ROUND_FROM_SIDES, Math.floor(roundSideCount(shape.sides, width, width)), measures.head, measures.head)) return null;
+  const height = measures.lip + measures.chamber;
+  const r = measures.head / 2;
+  const s = measures.shank / 2;
+  const centre = measures.travel / 2;
+  const meet = Math.sqrt(Math.max(0, r * r - s * s));
+  const circleLoop = (cx: number, cz: number, radius: number): CadModifierProfileLoop => ({
+    x: cx + radius,
+    z: cz,
+    segments: [arcSegment({ cx, cz, rx: radius, rz: radius, start: 0, end: Math.PI * 2 })],
+  });
+  const openingLoop = (): CadModifierProfileLoop => {
+    if (measures.travel <= meet + 1e-3) return circleLoop(0, centre, r);
+    const side = Math.acos(Math.min(1, s / r));
+    const headArc: Arc = { cx: 0, cz: centre, rx: r, rz: r, start: Math.PI + side, end: -side };
+    const slotArc: Arc = { cx: 0, cz: -centre, rx: s, rz: s, start: 0, end: -Math.PI };
+    const start = profileArcPoint(headArc, headArc.start);
+    const slotStart = profileArcPoint(slotArc, slotArc.start);
+    return {
+      ...start,
+      segments: [
+        arcSegment(headArc),
+        { kind: "line", ...slotStart },
+        arcSegment(slotArc),
+        { kind: "line", ...start },
+      ],
+    };
+  };
+  const chamberLoop = (): CadModifierProfileLoop => {
+    const nearArc: Arc = { cx: 0, cz: centre, rx: r, rz: r, start: Math.PI, end: 0 };
+    const farArc: Arc = { cx: 0, cz: -centre, rx: r, rz: r, start: 0, end: -Math.PI };
+    const start = profileArcPoint(nearArc, nearArc.start);
+    const farStart = profileArcPoint(farArc, farArc.start);
+    return {
+      ...start,
+      segments: [
+        arcSegment(nearArc),
+        { kind: "line", ...farStart },
+        arcSegment(farArc),
+        { kind: "line", ...start },
+      ],
+    };
+  };
+  const flat = measures.travel < 1e-3 || measures.chamber < 1e-3;
+  const opening = openingLoop();
+  let part: CadModifierProfilePart;
+  if (flat) {
+    part = { kind: "extrusion", loops: [opening], height, transform: profileTransformForShape(shape) };
+  } else {
+    const chamber = chamberLoop();
+    part = {
+      kind: "extrusion",
+      loops: [chamber],
+      layers: [
+        { bottom: 0, top: measures.lip, loops: [opening] },
+        { bottom: measures.lip, top: height, loops: [chamber] },
+      ],
+      height,
+      transform: profileTransformForShape(shape),
+    };
+  }
+  validateCadProfile(part);
+  return part;
+}
+
 /** Outline pieces of a profile, the measure its kernel cost grows with. */
 export function cadProfileSegmentCount(profile: CadModifierProfilePart) {
   // A polyhedron has no outline: its faces carry the edges.
   if (profile.kind === "polyhedron") return (profile.faces ?? []).reduce((total, face) => total + face.length, 0);
+  if (profile.layers?.length) return profile.layers.reduce((total, layer) => total + layer.loops.reduce((sum, loop) => sum + loop.segments.length, 0), 0);
   // A sweep builds its section once per piece of the centre line.
   return profile.loops.reduce((total, loop) => total + loop.segments.length, 0) * Math.max(1, profile.path?.length ?? 1);
 }
