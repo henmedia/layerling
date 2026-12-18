@@ -115,4 +115,22 @@ describe("audit gp13-01: slip mold regressions", () => {
       for (const bridge of ceilings(zUp)) expect(bridge.across, `arc1-p${arc.piece}`).toBeLessThan(45);
     }
   }, 120000);
+
+  it("does not punch piece labels through thin plaster walls on small vessels", async () => {
+    const k = await kernel;
+    const tiny = scene(k.Manifold.cylinder(15, 5, 6, 48));
+    for (const gap of [3, 5, 8]) {
+      const opts = normalizeMoldOptions({
+        ...MOLD_DEFAULTS, kind: "slip", gap, shrinkage: 0, plasterExpansion: 0, spare: 10,
+        keys: false, slipSides: 3, slipBase: false, slipStraps: false, slipMake: "plaster",
+      });
+      const res = moldForSolid(k, tiny, opts, false);
+      if ("error" in res) throw new Error(`gap=${gap}: ${res.error}`);
+      for (const part of res.parts) {
+        const bodies = part.solid.decompose().filter((p: any) => p.volume() > 0).length;
+        expect(bodies, `gap=${gap} ${part.role}${part.number ?? ""}`).toBe(1);
+        expect(badEdges(part.solid), `gap=${gap} ${part.role}${part.number ?? ""} bad edges`).toBe(0);
+      }
+    }
+  }, 120000);
 });

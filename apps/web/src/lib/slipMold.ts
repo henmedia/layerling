@@ -596,14 +596,19 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   if (base) fills.push({ piece: config.sides, panel: "plate", solid: ringBevel(seamZ, false), cut: ringBevel(seamZ, false, 0.5) });
   // The names: S1, S2 ... (S for a piece all round), B for the base, and an arrow pointing up, cut into the outside
   // across the middle of the piece, reading from outside; raised on the inside of the outer wall or the ring.
-  const name = (text: string, angle: number, middle: number, room: number) => {
+  const name = (text: string, angle: number, middle: number, room: number, arcSpan: number) => {
     const height = Math.min(LABEL_HIGH, room * 0.4);
     if (height < 4) return null;
     const unit = height / 6;
     const radius = unit * 0.45;
     const glyphs = [...text, "^"];
     const wide = (glyphs.length * 6 - 2) * unit;
-    const sag = outer - Math.sqrt(Math.max(0, outer * outer - (wide / 2 + radius) ** 2));
+    const halfWide = wide / 2 + radius;
+    const maxArc = outer * Math.sin(Math.min(Math.PI / 3, arcSpan * 0.4));
+    const sag = halfWide < outer ? outer - Math.sqrt(outer * outer - halfWide * halfWide) : outer;
+    const deep = LABEL_DEEP + sag;
+    // Skip the label when the flat text's chord sag would cut deep into (or through) thin plaster.
+    if (halfWide > maxArc || deep > Math.min(options.plaster * 0.4, options.plaster - 1)) return null;
     const strokes: CrossSection[] = [];
     glyphs.forEach((glyph, k) => {
       for (const line of GLYPHS[glyph] ?? []) {
@@ -625,7 +630,6 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
       }
     });
     const outline = keep(created, runtime.CrossSection.union(strokes));
-    const deep = LABEL_DEEP + sag;
     const er = [Math.cos(angle), Math.sin(angle), 0];
     const et = [-Math.sin(angle), Math.cos(angle), 0];
     const origin = [centre[0] + (outer - deep) * er[0], centre[1] + (outer - deep) * er[1], 0];
@@ -635,12 +639,12 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   };
   for (let index = 0; index < sides.length; index += 1) {
     const solid = config.sides > 1
-      ? name(`S${index + 1}`, turn + (index + 0.5) * span, (zFloor + high) / 2, high - zFloor)
-      : name("S", Math.PI / 2, (zFloor + high) / 2, high - zFloor);
+      ? name(`S${index + 1}`, turn + (index + 0.5) * span, (zFloor + high) / 2, high - zFloor, span)
+      : name("S", Math.PI / 2, (zFloor + high) / 2, high - zFloor, Math.PI);
     if (solid) fills.push({ piece: index, panel: config.sides > 1 ? "arc" : "ring", solid });
   }
   if (base) {
-    const solid = name("B", Math.PI / 2, (low + seamZ) / 2, seamZ - low);
+    const solid = name("B", Math.PI / 2, (low + seamZ) / 2, seamZ - low, Math.PI);
     if (solid) fills.push({ piece: config.sides, panel: "ring", solid });
   }
   // Grooves for straps round the outside of the side pieces (a ridge inside the outer wall makes each), a quarter and
