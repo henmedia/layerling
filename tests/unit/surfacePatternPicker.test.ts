@@ -6,7 +6,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 import { SurfacePatternPicker, surfacePatternThumbnail } from "@/components/workplane/SurfacePatternPicker";
 import { setLanguage } from "@/lib/i18n";
-import { SURFACE_TEXTURE_PATTERNS, type SurfaceTexturePattern } from "@/lib/surfaceTexture";
+import { SURFACE_TEXTURE_PATTERN_GROUPS, SURFACE_TEXTURE_PATTERNS, type SurfaceTexturePattern } from "@/lib/surfaceTexture";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -27,6 +27,12 @@ describe("the surface pattern picker", () => {
   const trigger = () => container!.querySelector<HTMLButtonElement>(".pattern-picker-trigger")!;
   const search = () => container!.querySelector<HTMLInputElement>(".pattern-picker-search input");
   const tiles = () => [...container!.querySelectorAll<HTMLButtonElement>("[role=option]")];
+  /** The groups as shown: each heading with the names below it. */
+  const groups = () => [...container!.querySelectorAll<HTMLElement>(".pattern-picker-grid [role=group]")].map((group) => ({
+    title: group.querySelector(".pattern-picker-group-title")?.textContent,
+    named: group.getAttribute("aria-labelledby") === group.querySelector(".pattern-picker-group-title")?.id,
+    names: [...group.querySelectorAll("[role=option]")].map((tile) => tile.textContent),
+  }));
   const key = (target: Element, name: string) => act(() => {
     target.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true }));
   });
@@ -50,10 +56,63 @@ describe("the surface pattern picker", () => {
     act(() => trigger().click());
     expect(trigger().getAttribute("aria-expanded")).toBe("true");
     expect(tiles()).toHaveLength(SURFACE_TEXTURE_PATTERNS.length);
-    expect(tiles().map((tile) => tile.querySelector("img")?.getAttribute("src"))).toEqual(SURFACE_TEXTURE_PATTERNS.map(surfacePatternThumbnail));
+    expect(tiles().map((tile) => tile.querySelector("img")?.getAttribute("src"))).toEqual(SURFACE_TEXTURE_PATTERN_GROUPS.flatMap((group) => group.patterns.map(surfacePatternThumbnail)));
     expect(tiles().filter((tile) => tile.getAttribute("aria-selected") === "true").map((tile) => tile.textContent)).toEqual(["Bricks"]);
     // The search has the focus, to type at once.
     expect(document.activeElement).toBe(search());
+  });
+
+  it("lists the patterns in groups by what they look like, each under its heading (Discussion #2842)", () => {
+    setLanguage("en");
+    mount("grooves");
+    act(() => trigger().click());
+    expect(groups()).toEqual([
+      { title: "Grip", named: true, names: ["Grooves", "Knurling", "Bumps"] },
+      { title: "Geometric", named: true, names: ["Honeycomb", "Squares", "Triangles", "Cells", "Topographic"] },
+      { title: "Fabric and rope", named: true, names: ["Knitting", "Rope", "Basket weave", "Carbon (twill)"] },
+      { title: "Nature and materials", named: true, names: ["Bark", "Wood grain", "Grain", "Hammered", "Wrinkle paint", "Cracks (kintsugi)"] },
+      { title: "Buildings", named: true, names: ["Bricks", "Stone wall", "Siding", "Half-timbering", "Roof"] },
+      { title: "Your own", named: true, names: ["Image", "Text (stuck on)"] },
+    ]);
+    // The same places in another language: only the words change.
+    setLanguage("de");
+    act(() => trigger().click());
+    act(() => trigger().click());
+    expect(groups().map((group) => group.title)).toEqual(["Griff", "Geometrisch", "Stoff und Seil", "Natur und Material", "Gebäude", "Eigenes"]);
+    expect(groups()[0].names).toEqual(["Rillen", "Rändel", "Noppen"]);
+  });
+
+  it("has every pattern in exactly one group", () => {
+    const grouped = SURFACE_TEXTURE_PATTERN_GROUPS.flatMap((group): SurfaceTexturePattern[] => [...group.patterns]);
+    expect([...grouped].sort()).toEqual([...SURFACE_TEXTURE_PATTERNS].sort());
+    expect(new Set(SURFACE_TEXTURE_PATTERN_GROUPS.map((group) => group.id)).size).toBe(SURFACE_TEXTURE_PATTERN_GROUPS.length);
+  });
+
+  it("keeps the headings of the groups a search finds something in, and drops the others", () => {
+    setLanguage("en");
+    const chosen = mount("grooves");
+    act(() => trigger().click());
+    type(search()!, "gr");
+    expect(groups().map((group) => [group.title, ...group.names])).toEqual([["Grip", "Grooves"], ["Geometric", "Topographic"], ["Nature and materials", "Wood grain", "Grain"]]);
+    // Enter takes the first one found, the arrow keys go on over the headings.
+    key(search()!, "ArrowDown");
+    expect(document.activeElement?.textContent).toBe("Grooves");
+    key(document.activeElement!, "ArrowDown");
+    expect(document.activeElement?.textContent).toBe("Topographic");
+    key(document.activeElement!, "ArrowDown");
+    expect(document.activeElement?.textContent).toBe("Wood grain");
+    key(document.activeElement!, "ArrowRight");
+    expect(document.activeElement?.textContent).toBe("Grain");
+    key(document.activeElement!, "ArrowDown");
+    expect(document.activeElement?.textContent).toBe("Grain");
+    key(document.activeElement!, "ArrowUp");
+    expect(document.activeElement?.textContent).toBe("Topographic");
+    key(search()!, "Enter");
+    expect(chosen).toEqual([]);
+    act(() => trigger().click());
+    type(search()!, "gr");
+    act(() => tiles()[2].click());
+    expect(chosen).toEqual(["wood"]);
   });
 
   it("finds a pattern by its name and takes it with Enter", () => {
@@ -104,10 +163,21 @@ describe("the surface pattern picker", () => {
     expect(document.activeElement?.textContent).toBe("Grooves");
     key(document.activeElement!, "ArrowRight");
     expect(document.activeElement?.textContent).toBe("Knurling");
+    // The group's last row has one tile only: down from the right column lands on it, and on down over the heading.
     key(document.activeElement!, "ArrowDown");
     expect(document.activeElement?.textContent).toBe("Bumps");
-    key(document.activeElement!, "ArrowLeft");
+    key(document.activeElement!, "ArrowDown");
     expect(document.activeElement?.textContent).toBe("Honeycomb");
+    key(document.activeElement!, "ArrowRight");
+    expect(document.activeElement?.textContent).toBe("Squares");
+    key(document.activeElement!, "ArrowDown");
+    expect(document.activeElement?.textContent).toBe("Cells");
+    key(document.activeElement!, "ArrowLeft");
+    expect(document.activeElement?.textContent).toBe("Triangles");
+    // Left and right go on across a heading, as reading does.
+    key(document.activeElement!, "ArrowUp");
+    key(document.activeElement!, "ArrowLeft");
+    expect(document.activeElement?.textContent).toBe("Bumps");
     key(document.activeElement!, "ArrowUp");
     expect(document.activeElement?.textContent).toBe("Grooves");
     key(document.activeElement!, "ArrowUp");
