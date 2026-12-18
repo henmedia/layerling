@@ -43,3 +43,20 @@ describe("audit gp14-11: view state cleanup after structural changes", () => {
     expect(sketch).toContain("if (editingNoteId && !(notes ?? []).some((note) => note.id === editingNoteId)) setEditingNoteId(null);");
   });
 });
+
+import { sectionMeasureShapesChanged as cutChanged } from "@/lib/sectionMeasure";
+
+describe("Audit gp14-11: a section measurement stays when only colour, name or lock change", () => {
+  const a = { id: "a", kind: "box", width: 20, color: "#ff0000", name: "Box" };
+  const b = { id: "b", kind: "cylinder", width: 10, color: "#00ff00", name: "Cylinder" };
+  it("keeps it for a recolour, a rename or a lock", () => {
+    expect(cutChanged([a, b], [{ ...a, color: "#0000ff" }, b])).toBe(false);
+    expect(cutChanged([a, b], [{ ...a, name: "Lid" }, b])).toBe(false);
+    expect(cutChanged([a, b], [a, { ...b, locked: true }])).toBe(false);
+  });
+  it("clears it when a body changes size, is hidden or goes", () => {
+    expect(cutChanged([a, b], [{ ...a, width: 30 }, b])).toBe(true);
+    expect(cutChanged([a, b], [{ ...a, hidden: true }, b])).toBe(true);
+    expect(cutChanged([a, b], [a])).toBe(true);
+  });
+});
