@@ -1036,7 +1036,7 @@ export function hingeLocalParts(shape: HingeShapeFields): HingeLocalPart[] {
  * again, the AI tool; Discussion #2845) keeps its pin, leaf, cones, corners and knuckles in the same proportion to its
  * knuckle: left in millimetres the pin stayed 3 mm in a hinge twice the size and rattled in its bores. A change of one
  * size, or of two, is the user's own and leaves them alone. Sizes snapped to a grid are not quite alike, so the three
- * may differ by `UNIFORM_SCALE_TOLERANCE`. The play is a printer's, not a size, and stays.
+ * may differ by `UNIFORM_SCALE_TOLERANCE`, as long as each of them really moved. The play is a printer's, not a size, and stays.
  */
 const UNIFORM_SCALE_TOLERANCE = 0.05;
 
@@ -1048,6 +1048,11 @@ export function hingeScaledPatch(shape: WorkplaneShape, patch: Partial<Workplane
   const depthFactor = ratio(patch.depth, shape.depth ?? shape.size ?? shape.width);
   if (!Number.isFinite(factor) || Math.abs(factor - 1) < 1e-6) return patch;
   if (!Number.isFinite(widthFactor) || !Number.isFinite(depthFactor)) return patch;
+  // Every size has to have moved, the same way and by a like amount: a height alone changed by a few per cent (or one
+  // step of a drag along one axis) is not a scale all round, however close the other two stay to it.
+  const steps = [widthFactor, depthFactor, factor].map((value) => Math.log(value));
+  const magnitudes = steps.map((step) => Math.abs(step));
+  if (steps.some((step) => Math.sign(step) !== Math.sign(steps[2]!)) || Math.min(...magnitudes) < 0.5 * Math.max(...magnitudes)) return patch;
   if (Math.abs(widthFactor / factor - 1) > UNIFORM_SCALE_TOLERANCE || Math.abs(depthFactor / factor - 1) > UNIFORM_SCALE_TOLERANCE || Math.abs(widthFactor / depthFactor - 1) > UNIFORM_SCALE_TOLERANCE) return patch;
   const clearance = normalizeHingeClearance(shape.hingeClearance);
   const style = normalizeHingeStyle(shape.hingeStyle, shape.hingePinless);
