@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, twelfth pass, part 5 (simple mode, embedding and touch):** Simple mode, embedding, focus mode, the second view and touch were tried in the browser at three window sizes. Three gaps closed: switching to simple mode or to the sketch tab closes tools that are no longer shown there, so their panels no longer stay open with no way to leave them; Esc in the open font list closes the list instead of deselecting the text; and a long press on a shape tile on a touch screen opens the favourites menu without also adding the shape.
+
 ## 1.207.0
 
 - **Slip cast molds, with printed cases to pour the plaster in (PR #2818, by @ryankeser; Discussion #2804):** A new kind of mold splits a vessel into plaster pieces that release from the slip cast, finds the splits that suit its shape and allows for the clay's shrinkage and the plaster's setting expansion. What you print are the cases the plaster is poured into: a tongue and groove at every seam, flanges for printed clamps or foldback clips, a hollow core for the vessel, every part lying flat and straight on the plate, and pieces where a part is too large for the printer. The seam play is adjustable, the plaster gets grooves for ratchet straps, a printed spout can replace the pouring rim, the window warns of faces with too little draft, and on a ribbed or faceted vessel Optimal puts the seams on its edges. The AI bridge's `layerling_make_mold` takes the slip kind too.
