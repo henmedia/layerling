@@ -354,9 +354,11 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
       const below = shellBelowSlopedTop(cad, solid, thickness, open, edges);
       if (below) return below;
     }
-    // A closed body of revolution through its section, before the kernel's offset is asked (#2598).
-    if (open.length === 0) {
-      const turned = shellByRevolution(cad, solid, thickness, joinTypes);
+    // A body of revolution (closed, or open at top and/or bottom) through its section, before the kernel's
+    // thick solid / offset is asked (#2598).
+    const openSides = shellOpenSides(openings);
+    if (openSides.every((side) => side === "top" || side === "bottom")) {
+      const turned = shellByRevolution(cad, solid, thickness, joinTypes, openSides);
       if (turned) return turned;
     }
     const probe = Math.max(MIN_PROBE_WALL, Math.min(thickness / 4, PROBE_WALL));
@@ -395,7 +397,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
  * revolution (its section turned again must give back its volume), or the cavity cannot be made; throws "too thick"
  * when the section has no room left for a cavity.
  */
-function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: number, joinTypes: Array<JoinType.Arc | JoinType.Intersection>): ShapeHandle | null {
+function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: number, joinTypes: Array<JoinType.Arc | JoinType.Intersection>, openSides: ShellSide[] = []): ShapeHandle | null {
   const box = cad.getBoundingBox(solid, false);
   const width = box.xmax - box.xmin;
   const depth = box.zmax - box.zmin;
@@ -426,13 +428,30 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
     // The same volume is no proof: a body that merely trades a boss for a pocket, or lies on its side, matches it. Its
     // overlap with the turned section must be all of it.
     if (!near(cad.getVolume(keep(cad.common(solid, again))))) return null;
+    // For open top/bottom, mirror the section across each open plane so the 2D inward offset continues cleanly
+    // through the open end with the exact perpendicular wall thickness right up to the opening.
+    let offsetWire = outline;
+    if (openSides.length > 0) {
+      const exactBox = cad.getBoundingBox(whole, true);
+      let extended3D = again;
+      if (openSides.includes("top")) {
+        extended3D = keep(cad.fuse(extended3D, keep(cad.mirror(again, { x: cx, y: exactBox.ymax, z: cz }, { x: 0, y: 1, z: 0 }))));
+      }
+      if (openSides.includes("bottom")) {
+        extended3D = keep(cad.fuse(extended3D, keep(cad.mirror(again, { x: cx, y: exactBox.ymin, z: cz }, { x: 0, y: 1, z: 0 }))));
+      }
+      const extSection = keep(cad.sectionPlane(extended3D, { x: cx, y: 0, z: cz }, { x: 0, y: 0, z: 1 }));
+      const extEdges = cad.getSubShapes(extSection, "edge").map(keep);
+      if (extEdges.length === 0) return null;
+      offsetWire = keep(cad.makeWire(extEdges));
+    }
     // The section's own curves first; where the kernel's 2D offset gives up on them (an ellipse bending tighter than
     // the wall is thick), the section as a fine run of straight pieces.
-    let inner = movedOutlineFaces(cad, outline, -thickness, joinTypes, keep);
+    let inner = movedOutlineFaces(cad, offsetWire, -thickness, joinTypes, keep);
     if (!inner) {
       // Fine enough for the wall, and no finer than the body needs: every straight piece is a cone to cut.
       const deflection = Math.max(1e-3, Math.min(thickness * 0.1, Math.max(thickness * 0.02, Math.max(width, height) * 2e-4)));
-      const sampled = polygonWire(cad, outline, deflection, keep);
+      const sampled = polygonWire(cad, offsetWire, deflection, keep);
       // A section the sampling cannot follow (several loops) is no verdict on the wall.
       if (!sampled) return null;
       inner = movedOutlineFaces(cad, sampled, -thickness, [JoinType.Intersection], keep);
@@ -447,10 +466,12 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
       cavities = cavities === null ? cavity : keep(cad.fuse(cavities, cavity));
     }
     if (cavities === null) return null;
+    const solidShells = cad.subShapeCount(solid, "shell");
     const result = cad.cut(solid, cavities);
     let handedOn = false;
     try {
-      const volumeAfter = shapeIsValid(cad, result) && isClosedSolid(cad, result) ? cad.getVolume(result) : 0;
+      const openOk = openSides.length === 0 || cad.subShapeCount(result, "shell") <= solidShells;
+      const volumeAfter = shapeIsValid(cad, result) && isClosedSolid(cad, result) && openOk ? cad.getVolume(result) : 0;
       if (volumeAfter > 0 && volumeAfter < volume * (1 - 1e-6)) {
         handedOn = true;
         return result;
