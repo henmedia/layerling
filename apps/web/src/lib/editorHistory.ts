@@ -9,7 +9,7 @@ import {
   placementWorkplaneIsBase,
   type PlacementWorkplane,
 } from "@/lib/placementWorkplane";
-import { normalizePlateNames, normalizePlatesPerRow } from "@/lib/buildPlateNames";
+import { MAX_BUILD_PLATES, normalizePlateNames, normalizePlatesPerRow } from "@/lib/buildPlateNames";
 import {
   COMPACT_RESOURCE_KEYS,
   COMPACT_STRING_KEYS,
@@ -178,6 +178,23 @@ export function workspaceAcrossHistory<W extends PlateLayoutWorkspace>(
   const next = { ...workspace, plates: result.plates };
   if (!result.layout) return next;
   return { ...next, width: result.layout.width, depth: result.layout.depth, platesPerRow: result.layout.perRow };
+}
+
+/**
+ * Undo and Redo across `from` to `to`: the workspace they put back, or null when no step on the way changed the plates,
+ * and whether the view is to follow the active plate. It follows only when plates go away (#2849): the plate it looked
+ * at may be gone, while a step that keeps or adds plates leaves the view where it is.
+ */
+export function workspaceAcrossHistoryFollow<W extends PlateLayoutWorkspace>(
+  entries: readonly Pick<EditorHistoryEntry, "plateChange">[],
+  from: number,
+  to: number,
+  workspace: W,
+): { workspace: W; viewFollows: boolean } | null {
+  if (!platesAcrossHistory(entries, from, to, workspace.plates).changed) return null;
+  const restored = workspaceAcrossHistory(entries, from, to, workspace);
+  const count = (plates: readonly unknown[] | undefined) => Math.max(1, Math.min(MAX_BUILD_PLATES, plates?.length ?? 1));
+  return { workspace: restored, viewFollows: count(restored.plates) < count(workspace.plates) };
 }
 
 /**
