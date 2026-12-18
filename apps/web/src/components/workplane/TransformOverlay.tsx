@@ -239,7 +239,11 @@ export function TransformOverlay({
   };
   const finishTransform = (event: Parameters<typeof onFinishTransform>[0]) => {
     if (foreignPointer(event)) return;
-    if (captureLostMidDrag(event)) return;
+    // The drag goes on: the view is told, to take the pointer over (#2825). Nothing of the drag is let go here.
+    if (captureLostMidDrag(event)) {
+      onFinishTransform(event);
+      return;
+    }
     if (event.type === "lostpointercapture") dragPointerRef.current = null;
     // A handle can be drawn anew under the pointer while it is dragged, so its hover is let go too.
     setLinkedFields("hover", []);
@@ -326,7 +330,11 @@ export function TransformOverlay({
           onPointerUp={(event) => !foreignPointer(event) && onFinishTransform(event)}
           onPointerCancel={(event) => !foreignPointer(event) && onFinishTransform(event)}
           onLostPointerCapture={(event) => {
-            if (foreignPointer(event) || captureLostMidDrag(event)) return;
+            if (foreignPointer(event)) return;
+            if (captureLostMidDrag(event)) {
+              onFinishTransform(event);
+              return;
+            }
             dragPointerRef.current = null;
             onFinishTransform(event);
           }}

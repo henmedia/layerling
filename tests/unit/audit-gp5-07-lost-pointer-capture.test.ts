@@ -168,9 +168,10 @@ describe("lostpointercapture cleanup on TransformOverlay and WorkplaneViewport (
       const target = host.querySelector(".transform-handle");
       expect(target).not.toBeNull();
       act(() => { target!.dispatchEvent(pointerEvent("pointerdown", { button: 0, buttons: 1, pointerId: 1 })); });
-      // Chrome drew the handle anew while the button was held: no end, no cancel.
+      // Chrome drew the handle anew while the button was held: the view is told (it takes the pointer over), nothing is let go.
       act(() => { target!.dispatchEvent(pointerEvent("lostpointercapture", { button: 0, buttons: 1, pointerId: 1 })); });
-      expect(finished).toEqual([]);
+      expect(finished).toEqual(["lostpointercapture"]);
+      finished.length = 0;
       // Only a right button still held: the primary one that held the drag is up, so the drag ends (taken back).
       act(() => { target!.dispatchEvent(pointerEvent("lostpointercapture", { button: 0, buttons: 2, pointerId: 1 })); });
       expect(finished).toEqual(["lostpointercapture"]);
