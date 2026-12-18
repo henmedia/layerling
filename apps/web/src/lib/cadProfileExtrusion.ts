@@ -2621,9 +2621,15 @@ export function cadModifierHirthForShape(shape: WorkplaneShape): CadModifierHirt
  */
 export const EXACT_SINCE_MESH_NUMBERED: ReadonlySet<WorkplaneShape["kind"]> = new Set<WorkplaneShape["kind"]>(["pictureFrame", "patties", "skadis", "archPart"]);
 
-/** Whether the body, or a part of its group, is one of `EXACT_SINCE_MESH_NUMBERED`. */
+/**
+ * Whether the body, or a part of its group, is one of `EXACT_SINCE_MESH_NUMBERED` that now goes as its exact body. One
+ * that still goes as its mesh (a patterned frame edge, a SKÅDIS accessory, a pattern or building over the limits), and
+ * a part inside a hull, intersection or loft (sent as that group's mesh), keeps the numbers it always had.
+ */
 export function hasExactSinceMeshNumberedPart(shape: WorkplaneShape): boolean {
-  return EXACT_SINCE_MESH_NUMBERED.has(shape.kind) || Boolean(shape.groupedShapes?.some(hasExactSinceMeshNumberedPart));
+  if (EXACT_SINCE_MESH_NUMBERED.has(shape.kind)) return cadModifierEnclosureForShape(shape) !== null;
+  const opened = shape.groupOperation !== "hull" && shape.groupOperation !== "intersection" && shape.groupOperation !== "loft";
+  return opened && Boolean(shape.groupedShapes?.some(hasExactSinceMeshNumberedPart));
 }
 
 /** A stored edge treatment whose edge numbers belong to the mesh body these shapes had before. */

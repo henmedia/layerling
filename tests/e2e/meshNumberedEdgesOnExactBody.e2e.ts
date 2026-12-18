@@ -72,6 +72,10 @@ describe("a fillet stored on the mesh of a shape that is exact now", () => {
     expect(meshNumberedEdgeEntry({ feature: { exactNumbered: true }, before: frame })).toBe(false);
     const group = { ...frame, kind: "group", groupedShapes: [frame] } as WorkplaneShape;
     expect(meshNumberedEdgeEntry({ feature: {}, before: group })).toBe(true);
+    // A frame with a patterned edge still goes as its mesh, so its numbers still hold; so does one inside a hull.
+    const wavy = { ...frame, pictureFrame: { ...frame.pictureFrame!, edge: "wavy" } } as WorkplaneShape;
+    expect(meshNumberedEdgeEntry({ feature: {}, before: wavy })).toBe(false);
+    expect(meshNumberedEdgeEntry({ feature: {}, before: { ...group, groupOperation: "hull" } })).toBe(false);
     const box = makeShapeFromAsset(toolbarShapeAssets.find((asset) => asset.kind === "box")!);
     expect(meshNumberedEdgeEntry({ feature: {}, before: box })).toBe(false);
   });
