@@ -121,4 +121,10 @@ describe("squares as a checkerboard", () => {
       expect(board.stats.tiles!.size).toBe(spacing);
     }
   }, 180_000);
+
+  it("goes up to two squares round a cylinder that only has room for one and a bit", () => {
+    // 16.8 mm round: 1.4 periods of 12 mm. One square would leave the seam with its own colour next to it.
+    const board = applySurfaceTexture(cylinder(2.6738, 12), { pattern: "squares", spacing: 2, tileGap: 10, tileChecker: 1 });
+    expect(board.stats.around).toBe(2);
+  }, 120_000);
 });

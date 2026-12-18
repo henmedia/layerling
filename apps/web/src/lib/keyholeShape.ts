@@ -37,13 +37,15 @@ function finiteOr(value: unknown, fallback: number) {
 
 /** The shank slot's width, kept narrower than the head hole so the head cannot pull through it. */
 export function normalizeKeyholeShank(value: unknown, head: number = DEFAULT_KEYHOLE_HEAD) {
-  const most = Math.max(0.05, head - MIN_KEYHOLE_MARGIN);
+  // Below 0.05 mm the slot is half the head hole at most, so it stays narrower than the hole it opens into.
+  const most = Math.max(Math.min(0.05, head / 2), head - MIN_KEYHOLE_MARGIN);
   return Math.min(most, Math.max(Math.min(0.1, most), finiteOr(value, DEFAULT_KEYHOLE_SHANK)));
 }
 
 /** The lip's thickness, kept thinner than the pocket so a chamber is left behind it. */
 export function normalizeKeyholeLip(value: unknown, depth: number = DEFAULT_KEYHOLE_DEPTH) {
-  const most = Math.max(0.05, depth - MIN_KEYHOLE_MARGIN);
+  // The same for the lip: at most half a very shallow pocket, so a chamber is left behind it.
+  const most = Math.max(Math.min(0.05, depth / 2), depth - MIN_KEYHOLE_MARGIN);
   return Math.min(most, Math.max(Math.min(MIN_KEYHOLE_LIP, most), finiteOr(value, DEFAULT_KEYHOLE_LIP)));
 }
 

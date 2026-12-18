@@ -128,4 +128,11 @@ describe("keyhole shape (Discussion #2788)", () => {
     expect(shape.keyholeShank).toBe(DEFAULT_KEYHOLE_SHANK);
     expect(shape.keyholeLip).toBe(DEFAULT_KEYHOLE_LIP);
   });
+
+  it("keeps the slot narrower than the head hole and the lip thinner than the pocket also for tiny boxes", () => {
+    for (const size of [0.01, 0.03, 0.05, 0.1, 0.2]) {
+      expect(normalizeKeyholeShank(10, size)).toBeLessThan(size);
+      expect(normalizeKeyholeLip(10, size)).toBeLessThan(size);
+    }
+  });
 });

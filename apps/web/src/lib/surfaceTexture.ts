@@ -3693,7 +3693,11 @@ function fitTiles(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Array
     let k = Math.max(1, Math.round(C / t.period));
     if (k > 1 && gapFor(k) < s.tileGap / 2) k -= 1;
     // A checkerboard closes at the seam only with an even number round: the nearer even one whose gap still holds.
-    if (!triangles && s.tileChecker > 0 && k % 2 === 1 && k > 1) k = C / t.period > k && gapFor(k + 1) >= s.tileGap / 2 ? k + 1 : k - 1;
+    // One round a thin body has no even one below it: it goes up to two where that still holds a gap, else it stays.
+    if (!triangles && s.tileChecker > 0 && k % 2 === 1) {
+      if (C / t.period > k && gapFor(k + 1) >= s.tileGap / 2) k += 1;
+      else if (k > 1) k -= 1;
+    }
     // A body too thin for a single tile and half a gap round it keeps the gap as set, with a seam.
     if (gapFor(k) >= s.tileGap / 2) {
       t = tilesOf(s, gapFor(k));
