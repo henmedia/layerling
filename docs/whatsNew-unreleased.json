@@ -61,6 +61,26 @@
   },
   {
     "title": {
+      "en": "Gridfinity: a note for a whole unit in a drawer's padding",
+      "da": "Gridfinity: en note om en hel enhed i en skuffes stribe",
+      "de": "Gridfinity: ein Hinweis auf eine ganze Einheit im Ausgleich einer Schublade"
+    },
+    "body": {
+      "en": "A baseplate fitted to a drawer takes at most 6 units, or 12 with Large plate, and the rest of the drawer, up to 41 mm a side, becomes padding. When a whole unit goes into the padding that way, as in a drawer 13 units deep, a note under Drawer width or Drawer depth now says so, with the padding on each side and the smaller drawer to type in for a second plate. Where the plate could take that unit, Fill the drawer under the note gives it to the plate.",
+      "da": "En bundplade, der tilpasses en skuffe, rummer højst 6 enheder, eller 12 med \"Stor bundplade\", og resten af skuffen, op til 41 mm på hver side, bliver stribe. Havner en hel enhed i striben på den måde, som i en skuffe på 13 enheder i dybden, siger en note under \"Skuffens bredde\" eller \"Skuffens dybde\" det nu, med striben på hver side og den mindre skuffe, du skriver ind til en plade mere. Hvor pladen kan rumme den enhed, giver \"Fyld skuffen\" under noten pladen den enhed.",
+      "de": "Eine Bodenplatte, die du an eine Schublade anpasst, fasst höchstens 6 Einheiten, mit „Große Bodenplatte“ 12, und der Rest der Schublade, bis zu 41 mm je Seite, wird Ausgleich. Landet so eine ganze Einheit im Ausgleich, wie bei einer Schublade von 13 Einheiten Tiefe, sagt das jetzt ein Hinweis unter „Schubladenbreite“ oder „Schubladentiefe“, mit dem Ausgleich auf jeder Seite und der kleineren Schublade, die du für eine zweite Platte eintippst. Könnte die Platte diese Einheit fassen, gibt „Schublade füllen“ unter dem Hinweis der Platte diese Einheit."
+    },
+    "guide": {
+      "section": "gridfinity"
+    },
+    "topic": {
+      "en": "Gridfinity",
+      "da": "Gridfinity",
+      "de": "Gridfinity"
+    }
+  },
+  {
+    "title": {
       "en": "The view follows the active build plate",
       "da": "Visningen følger den aktive byggeplade",
       "de": "Die Ansicht folgt der aktiven Druckplatte"
