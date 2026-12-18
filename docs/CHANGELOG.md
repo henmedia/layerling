@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Italian: the sketch shape with the square icon is "Quadrato / rettangolo" (Pierfrancesco Vania, by email):** The Sketch shapes menu showed a square icon next to the name "Rettangolo", which confuses children who learn the two figures apart. The name now says both.
+
 ## 1.206.0
 
 - **Draw the vase can be closed again (Discussion #2821):** The window had the same key as the cylinder wrap card, so closing it did nothing.
