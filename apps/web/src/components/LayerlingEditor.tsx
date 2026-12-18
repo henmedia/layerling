@@ -10485,7 +10485,10 @@ export function LayerlingEditor({
         const fitNote = fitted?.status === "done" && fitted.cut > 0
           ? ` ${splitFitNotice(madeParts, session.fitBed, withClosedHolesNote(t("status.splitColorsFitted", { count: fitted.cut }), fitted.closedHoles), session.connectors, fitted.connectors)}`
           // splitFitNotice names the pieces still over the plate; with nothing cut, the unfit ones are named here.
-          : fitted?.status === "done" && fitted.unfit.length ? ` ${t("status.splitColorsUnfit", { names: fitted.unfit.join(", ") })}` : "";
+          : fitted?.status === "done" && fitted.unfit.length ? ` ${t("status.splitColorsUnfit", { names: fitted.unfit.join(", ") })}`
+          // Connectors chosen, but every piece fit the plate: nothing was cut, so there are none, and the note says why
+          // (they go only into the cuts that make a piece fit, never between two colours; Discussion #2833).
+          : fitted?.status === "done" && session.connectors.kind !== "none" ? ` ${t("status.splitColorsNoCuts")}` : "";
         commitShapes(nextShapes, nextSelection, `${done}${fine}${fitNote}`);
         return;
       }
@@ -24236,7 +24239,8 @@ export function LayerlingEditor({
           const fine = made.fine.length ? ` ${t("status.splitColorsFine")}` : "";
           const fitNote = plate && fitted?.status === "done" && fitted.cut > 0
             ? ` ${splitFitNotice(madeParts, plate.bed, withClosedHolesNote(t("status.splitColorsFitted", { count: fitted.cut }), fitted.closedHoles), connectors, fitted.connectors)}`
-            : fitted?.status === "done" && fitted.unfit.length ? ` ${t("status.splitColorsUnfit", { names: fitted.unfit.join(", ") })}` : "";
+            : fitted?.status === "done" && fitted.unfit.length ? ` ${t("status.splitColorsUnfit", { names: fitted.unfit.join(", ") })}`
+            : fitted?.status === "done" && connectors.kind !== "none" ? ` ${t("status.splitColorsNoCuts")}` : "";
           commitShapes(replaceInFolders(currentShapes(), replacements), madeParts.map((shape) => shape.id), `${t("status.splitColorsDone", { count: made.parts.length })}${fine}${fitNote}`);
           const overBed = plate ? splitFitPiecesOverBed(madeParts, plate.bed) : [];
           return {
@@ -24253,6 +24257,8 @@ export function LayerlingEditor({
               allFit: overBed.length === 0,
               ...(overBed.length ? { overBed: overBed.map((part) => ({ id: part.id, name: part.name })) } : {}),
               ...(fitted.cut > 0 ? connectorAnswer(fitted.connectors) : {}),
+              // Connectors asked for, but no piece needed a cut: say why there are none (Discussion #2833).
+              ...(fitted.cut === 0 && !fitted.unfit.length && connectors.kind !== "none" ? { connectorsNote: "Every piece fits the plate, so nothing was cut and no connectors were made: connectors go only into the cuts that make a piece fit the plate, never between two colours." } : {}),
             } : {}),
             objects: madeParts.map(committedSummary),
           };

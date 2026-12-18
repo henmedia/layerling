@@ -11,6 +11,11 @@ import * as THREE from "three";
  * The half-section is three quadratic Bezier curves, from the neck opening up to the jaw, on to the full width at the
  * brow and over the crown; the control points make the joins run on without a corner. The display mesh, the boolean
  * mesh and the exact body (cadProfileExtrusion.ts) all take the section from here.
+ *
+ * With a straight neck (every head made since Discussion #2833) the curve from the opening to the jaw is two: the
+ * first rises straight up from the opening, the second widens to the jaw, and neither comes closer to the axis than
+ * the opening. So Neck width is the real neck, the narrowest width of the head. Heads saved before keep the one curve,
+ * whose control point could lie nearer the axis than the opening: there the waist came from the jaw, not the neck.
  */
 
 export const DEFAULT_HEAD_CROWN = 0.45;
@@ -34,8 +39,8 @@ export const normalizeHeadTop = (value: number | undefined) => clampShare(value,
 type Point = { x: number; z: number };
 export type HeadCurve = { from: Point; control: Point; to: Point };
 
-/** The half-section in the plane through the axis (x from the axis, z up from the bottom): the three curves from the neck to the crown. */
-export function headSection(width: number, height: number, crown: number | undefined, jaw: number | undefined, neck: number | undefined, top: number | undefined) {
+/** The half-section in the plane through the axis (x from the axis, z up from the bottom): the curves from the neck to the crown. */
+export function headSection(width: number, height: number, crown: number | undefined, jaw: number | undefined, neck: number | undefined, top: number | undefined, straightNeck?: boolean) {
   const radius = finiteDimension(width / 2, 0.001);
   const total = finiteDimension(height, 0.001);
   const brow = total * (1 - normalizeHeadCrown(crown));
@@ -52,12 +57,36 @@ export function headSection(width: number, height: number, crown: number | undef
   const run = slopeX > 1e-12 ? Math.min(wanted, (jawRadius * 0.9) / slopeX) : wanted;
   const jawControl: Point = { x: jawRadius - run * slopeX, z: cheek - run * slopeZ };
   const browControl: Point = { x: radius, z: cheek + slopeZ };
-  const curves: HeadCurve[] = [
-    { from: { x: neckRadius, z: 0 }, control: jawControl, to: { x: jawRadius, z: cheek } },
+  const upper: HeadCurve[] = [
     { from: { x: jawRadius, z: cheek }, control: browControl, to: { x: radius, z: brow } },
     { from: { x: radius, z: brow }, control: { x: radius, z: total }, to: { x: topRadius, z: total } },
   ];
+  const neckCurves = straightNeck ? straightNeckCurves(neckRadius, jawRadius, cheek, slopeX, slopeZ, run) : null;
+  const curves: HeadCurve[] = neckCurves
+    ? [...neckCurves, ...upper]
+    : [{ from: { x: neckRadius, z: 0 }, control: jawControl, to: { x: jawRadius, z: cheek } }, ...upper];
   return { radius, height: total, neckRadius, topRadius, curves };
+}
+
+/**
+ * The straight neck's two curves from the opening to the cheek. The jaw curve's control point stays on the line the brow
+ * curve leaves the cheek along (no corner at the cheek), but no nearer the axis than the opening; the neck curve rises
+ * straight up from the opening to half way to it, so the two meet without a corner too, and every point of both lies
+ * at least as far from the axis as the opening. Null when the jaw is no wider than the neck: then nothing narrows below
+ * the jaw, and the one curve of before is already a straight, tube-like side.
+ */
+function straightNeckCurves(neckRadius: number, jawRadius: number, cheek: number, slopeX: number, slopeZ: number, run: number): HeadCurve[] | null {
+  if (jawRadius - neckRadius <= 1e-9 || cheek <= 1e-9) return null;
+  // A jaw as wide as the brow leaves the cheek straight down: the control point can go the whole run below it.
+  const reach = slopeX > 1e-12 ? Math.min(run, (jawRadius - neckRadius) / slopeX) : run;
+  const control: Point = { x: jawRadius - reach * slopeX, z: cheek - reach * slopeZ };
+  if (control.z <= 1e-9) return null;
+  const rise: Point = { x: neckRadius, z: control.z / 2 };
+  const meet: Point = { x: (rise.x + control.x) / 2, z: (rise.z + control.z) / 2 };
+  return [
+    { from: { x: neckRadius, z: 0 }, control: rise, to: meet },
+    { from: meet, control, to: { x: jawRadius, z: cheek } },
+  ];
 }
 
 export type HeadSection = ReturnType<typeof headSection>;
@@ -71,8 +100,8 @@ export const HEAD_LOFT_STEPS_PER_CURVE = 10;
  * that, so an oval head is a smooth loft through ellipses instead. A round crown ends in a point, which the loft
  * cannot take: its last section is a flat disc a few tenths of a millimetre wide.
  */
-export function headLoftStations(width: number, height: number, crown: number | undefined, jaw: number | undefined, neck: number | undefined, top: number | undefined) {
-  const section = headSection(width, height, crown, jaw, neck, top);
+export function headLoftStations(width: number, height: number, crown: number | undefined, jaw: number | undefined, neck: number | undefined, top: number | undefined, straightNeck?: boolean) {
+  const section = headSection(width, height, crown, jaw, neck, top, straightNeck);
   const least = section.radius * 0.008;
   const stations: Array<{ y: number; r: number }> = [];
   section.curves.forEach((curve, index) => {
@@ -103,8 +132,9 @@ export function createHeadGeometry(
   width: number, height: number, depth: number,
   crown: number | undefined, jaw: number | undefined, neck: number | undefined, top: number | undefined,
   sides: number,
+  straightNeck?: boolean,
 ) {
-  const section = headSection(width, height, crown, jaw, neck, top);
+  const section = headSection(width, height, crown, jaw, neck, top, straightNeck);
   const around = Math.max(3, Math.round(Number.isFinite(sides) ? sides : 48));
   const stretch = finiteDimension(depth, 0.001) / finiteDimension(width, 0.001);
   // The profile as rings: (radius, height, tangent) from the bottom edge of the neck to the top.

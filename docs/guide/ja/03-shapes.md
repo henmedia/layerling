@@ -217,6 +217,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 ![表面テクスチャを付けた 2 つの円柱。ハニカムとローレットです。](shot:surface-texture)
 
+Z方向に層として積み重ねたコピー（格子やリングの積み重ねなど）は表面テクスチャではありません。{{ui:editor.tool.array}} の {{ui:array.layers}} で作ります。
+
 1. {{ui:inspector.surfacePattern}}、{{ui:inspector.surfaceSpacing}}、{{ui:inspector.surfaceDepth}}を選びます。{{ui:inspector.surfaceDirection}}ではボディの内側へへこませるか、外側へ出っ張らせるかを決めます。{{ui:surfaceTexture.bumps}}を選んだときは、{{ui:inspector.surfaceBumpShape}}で{{ui:surfaceTexture.bumpDome}}、{{ui:surfaceTexture.bumpCone}}、{{ui:surfaceTexture.bumpSoft}}、{{ui:surfaceTexture.bumpFlat}}から選べます。{{ui:inspector.surfaceBumpGrid}}では、1 行おきに半ぶんずらす{{ui:surfaceTexture.bumpGridStaggered}}か、そろえて並べる{{ui:surfaceTexture.bumpGridStraight}}を選べます。
 2. {{ui:inspector.surfaceProjection}}では、コップやツマミ、持ち手のような丸いボディには{{ui:surfaceTexture.cylinder}}を選びます。模様が{{ui:inspector.surfaceAxis}}のまわりを一周し、1 周にぴったり整数個のみぞやセルが並ぶように間かくが少しだけ調整されるので、つなぎ目なくきれいにつながります。丸くないボディには{{ui:surfaceTexture.allRound}}が合い、上から見るふたやプレートには{{ui:surfaceTexture.flatProjection}}が合います。{{ui:surfaceTexture.auto}}のままにしておくと layerling が自動で選びます。丸いボディや直方体のようにまっすぐ立った角ばったボディには{{ui:surfaceTexture.cylinder}}（模様が輪郭に沿って角を切れ目なく回り、出っ張る模様も角に合わせて曲がります）を、そのほかの角ばったボディには{{ui:surfaceTexture.allRound}}を使います。球や、どの方向にも丸い立体では、軸のまわりに巻いた模様は上に行くほど押しつぶされ、頂上で星形に集まります。{{ui:surfaceTexture.honeycomb}}、{{ui:surfaceTexture.bumps}}、{{ui:surfaceTexture.cells}}、{{ui:surfaceTexture.hammered}}、{{ui:surfaceTexture.topographic}} には {{ui:surfaceTexture.even}} があり、球や同様のドーム状の立体では {{ui:surfaceTexture.auto}} がこれを自動で選びます。模様を表面そのものに均等に配置するので、上でも中央と同じ大きさになります。{{ui:inspector.surfaceTopFree}} を 0 にすると、いちばん上まで届きます。
 3. {{ui:inspector.surfaceApply}}をクリックします。大きなボディでは数秒かかりますが、そのあいだも作業を続けられます。

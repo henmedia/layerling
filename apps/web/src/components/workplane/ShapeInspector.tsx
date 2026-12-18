@@ -1535,6 +1535,9 @@ function flareProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate, 
         { value: "fillet", label: t("flareStyle.fillet") },
         { value: "chamfer", label: t("flareStyle.chamfer") },
       ],
+      // A rounded brim at the top of a body hangs out over the air, most of it steeper than 45°; a chamfer does not.
+      // Said without the i being pressed, since it decides whether the print needs supports (Discussion #2833).
+      ...(!shape.flareChamfer && top > 0 && !shape.hole ? { hint: t("prop.flareTopRoundedHint"), showHint: true } : {}),
       onChange: (value) => onUpdate({ flareChamfer: value === "chamfer" ? true : undefined }),
     },
   ];
@@ -5670,7 +5673,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         value: width * normalizeHeadNeck(shape.headNeck),
         min: width * 0.2,
         max: width,
-        hint: t("prop.headNeckHint"),
+        // A head made before the straight neck keeps its earlier curve, and the hint that tells of it (Discussion #2833).
+        hint: t(shape.headNeckStraight ? "prop.headNeckStraightHint" : "prop.headNeckHint"),
         onChange: (value) => onUpdate({ headNeck: normalizeHeadNeck(value / Math.max(0.001, width)) }),
       },
       {

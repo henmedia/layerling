@@ -555,7 +555,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       geometry = createRibGeometry({ ...shape, width, depth, height });
       break;
     case "head":
-      geometry = createHeadGeometry(width, height, depth, shape.headCrown, shape.headJaw, shape.headNeck, shape.headTop, roundSideCount(shape.sides, width, depth));
+      geometry = createHeadGeometry(width, height, depth, shape.headCrown, shape.headJaw, shape.headNeck, shape.headTop, roundSideCount(shape.sides, width, depth), shape.headNeckStraight);
       break;
     case "torus":
       geometry = createBooleanTorusGeometry(width, height, depth, shape);

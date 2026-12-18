@@ -26,6 +26,7 @@ export const settingKinds = {
   headJaw: ["head"],
   headNeck: ["head"],
   headTop: ["head"],
+  headNeckStraight: ["head"],
   screwBossFastener: ["screwBoss"],
   screwBossSize: ["screwBoss"],
   screwBossHole: ["screwBoss"],

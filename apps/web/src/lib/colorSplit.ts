@@ -366,6 +366,46 @@ export function splitSolidByColors(runtime: ManifoldToplevel, input: ColorSplitM
 }
 
 /**
+ * A body cut flat along slabs (Discussion #2833), as a body painted with height bands alone is (paintBandSlabs): every
+ * slab takes the body within it, less what the slabs laid after it take there, as a later band paints over an earlier
+ * one; what no slab reaches is `baseColor`, the body's own. The pieces of one colour are joined. Null when the body is
+ * not closed or the slabs leave fewer than two colours: then the level sets cut it as any painted body.
+ */
+export function splitSolidAlongSlabs(runtime: ManifoldToplevel, input: ColorSplitMesh, baseColor: string, slabs: readonly ColorSplitPiece[], created: Disposable[]): ColorSplitResult | null {
+  const mesh = weldedMesh(input);
+  if (!mesh.faces.length || !slabs.length) return null;
+  const body = bodyOf(runtime, mesh, created);
+  if (!body) return null;
+  const union = (solids: Solid[]) => {
+    const joined = solids.length === 1 ? solids[0] : runtime.Manifold.union(solids);
+    if (joined !== solids[0]) created.push(joined);
+    return joined;
+  };
+  const byColor = new Map<string, Solid[]>();
+  const keep = (color: string, solid: Solid) => {
+    if (solid.isEmpty() || solid.volume() <= 1e-9) return;
+    byColor.set(color, [...(byColor.get(color) ?? []), solid]);
+  };
+  slabs.forEach((slab, at) => {
+    let own = body.intersect(slab.solid);
+    created.push(own);
+    const later = slabs.slice(at + 1).map((entry) => entry.solid);
+    if (later.length) {
+      own = own.subtract(union(later));
+      created.push(own);
+    }
+    keep(slab.color.toLowerCase(), own);
+  });
+  const rest = body.subtract(union(slabs.map((slab) => slab.solid)));
+  created.push(rest);
+  const base = baseColor.toLowerCase();
+  keep(base, rest);
+  const pieces: ColorSplitPiece[] = [...byColor.entries()].map(([color, solids]) => ({ color, solid: union(solids) }));
+  if (pieces.length < 2) return null;
+  return { pieces, base, fine: [] };
+}
+
+/**
  * Several bodies, each closed by itself (a green box set on a red one, a lid on its box): every body keeps its own shape
  * and is cut by its own paint only. Read as one mesh, the faces where two bodies touch would lie inside it and count as
  * paint: the level sets would draw a jagged seam between them and push the one colour into the other (Discussion #2798).

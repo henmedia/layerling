@@ -563,6 +563,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.headJaw = optionalShapeNumber(source.headJaw, fallbackEntry?.headJaw, 0.3, 1);
       entry.headNeck = optionalShapeNumber(source.headNeck, fallbackEntry?.headNeck, 0.2, 1);
       entry.headTop = optionalShapeNumber(source.headTop, fallbackEntry?.headTop, 0, 0.9);
+      entry.headNeckStraight = typeof source.headNeckStraight === "boolean" ? source.headNeckStraight : fallbackEntry?.headNeckStraight;
     }
     if (kind === "curvedCone") {
       entry.curvedConeTop = optionalShapeNumber(source.curvedConeTop, fallbackEntry?.curvedConeTop, 0, 1);

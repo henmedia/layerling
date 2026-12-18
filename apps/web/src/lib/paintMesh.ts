@@ -957,6 +957,34 @@ function bandVolume(runtime: ManifoldToplevel, stroke: PaintStroke, frameBox: TH
 }
 
 /**
+ * A body painted with height bands alone, as solids in the world (Discussion #2833): every band's slab, stretched with
+ * the body and placed where the body stands, with the band's colour (the body's own for a band the eraser laid), in
+ * the order they were laid. Split by colour cuts such a body flat along the bands' planes instead of drawing its seams
+ * from the paint's surface (colorSplitShapes.ts): a band round the middle of a box comes out a straight ring, and the
+ * halves above and below it flat, not three pieces with a pyramid where the seams from the four sides meet. Null when
+ * any stroke is not a band; every solid made goes into `made` for the caller to free.
+ */
+export function paintBandSlabs(runtime: ManifoldToplevel, shape: WorkplaneShape, made: Array<{ delete(): void }>): Array<{ color: string; solid: Manifold }> | null {
+  const strokes = shape.paint;
+  if (!strokes?.length || !canPaintShape(shape)) return null;
+  if (!strokes.every((stroke) => stroke.mode === "height" && stroke.point && stroke.normal && (stroke.band ?? 0) > 0)) return null;
+  const size = size3(shape);
+  const toWorld = paintBodyMatrix(shape);
+  return strokes.map((stroke) => {
+    const stretch = new THREE.Vector3(size[0] / stroke.size[0], size[1] / stroke.size[1], size[2] / stroke.size[2]);
+    // The body's room in the stroke's own frame, a good deal larger than the body: the slab only has to reach past it.
+    const frameBox = new THREE.Box3(new THREE.Vector3(-size[0], -size[1], -size[2]), new THREE.Vector3(size[0], 2 * size[1], size[2]));
+    frameBox.min.divide(stretch);
+    frameBox.max.divide(stretch);
+    const volume = bandVolume(runtime, stroke, frameBox, made);
+    const placement = toWorld.clone().multiply(new THREE.Matrix4().makeScale(stretch.x, stretch.y, stretch.z)).multiply(volume.frame);
+    const placed = volume.solid.transform(kernelMatrix(placement));
+    made.push(placed);
+    return { color: (stroke.color ?? shape.color).toLowerCase(), solid: placed };
+  });
+}
+
+/**
  * Specks gone (a "gaps" stroke): every patch of faces in one colour (the body's own counts as one) smaller than `limit`
  * mm² takes the colour it shares the longest border with. The patches are found on the colours as they were before.
  */
