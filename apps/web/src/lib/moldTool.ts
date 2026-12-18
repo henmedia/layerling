@@ -10,6 +10,8 @@ import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canonicalizeShape, isNonSolidShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
+import { PRINTER_PRESETS } from "@/lib/printerPresets.generated";
+import { SLIP_CLIPS, SLIP_MAKES, slipMold, type SlipClips, type SlipMake, type SlipPartName, type SlipReport } from "@/lib/slipMold";
 
 /**
  * Molds and dies made from a part, the master, in one step (asked for in the Layerling User Group on Facebook):
@@ -45,8 +47,8 @@ import type { WorkplaneShape } from "@/types/layerling";
  * allowance, split by the mixing ratio, and what it costs. Everything is worked out with Manifold, z up.
  */
 
-export type MoldKind = "twoPart" | "box" | "skin" | "core" | "halves" | "tray" | "die";
-export const MOLD_KINDS: readonly MoldKind[] = ["twoPart", "box", "skin", "core", "halves", "tray", "die"];
+export type MoldKind = "twoPart" | "box" | "skin" | "core" | "halves" | "slip" | "tray" | "die";
+export const MOLD_KINDS: readonly MoldKind[] = ["twoPart", "box", "skin", "core", "halves", "slip", "tray", "die"];
 export type MoldDieMode = "form" | "cut" | "relief";
 export const MOLD_DIE_MODES: readonly MoldDieMode[] = ["form", "cut", "relief"];
 /** How fine a relief stamp's height field is worked out where it cannot be made exactly: finer takes longer. */
@@ -222,6 +224,25 @@ export type MoldOptions = {
   mixB: number;
   /** What a kilogram of the material costs, in the user's own money; 0 leaves the cost out. */
   price: number;
+  /** slip: side pieces round the vessel (1 is a drop-out mold), a base piece, its seam above the bottom (mm), and the side seams turned (degrees). */
+  slipSides: number;
+  slipBase: boolean;
+  slipBaseSeam: number;
+  slipTurn: number;
+  /** slip: the plaster's setting expansion from its data sheet, %, and the spare's height above the rim, mm. */
+  plasterExpansion: number;
+  spare: number;
+  /** slip: printed cases to pour the plaster pieces in (their wall is `wall`), or the plaster pieces; and what holds a case's panels. */
+  slipMake: SlipMake;
+  slipClips: SlipClips;
+  /** slip: also a small test of a case's joint to print before the cases. */
+  slipFitTest: boolean;
+  /** slip: play all round a tongue in its groove on the cases, mm; grooves round the plaster for straps; a printed pour spout instead of the spare. */
+  slipPlay: number;
+  slipStraps: boolean;
+  slipSpout: boolean;
+  /** slip: the printer's plate, width and depth, and how high it prints (0 not known), mm: case panels larger are made in pieces. The editor's own workplane, not a setting. */
+  slipPlate: [number, number, number];
 };
 
 export const MOLD_DEFAULTS: MoldOptions = {
@@ -232,6 +253,7 @@ export const MOLD_DEFAULTS: MoldOptions = {
   ventsOff: [], sprueShiftX: 0, sprueShiftY: 0, output: "print", ownOpenings: false, openings: [],
   pieces: "two", pour: "top", wick: false, wickDiameter: 2, seal: false, boxShape: "rect", shellSplit: true, drain: false, drainDiameter: 8, moldMaterial: "silicone",
   allowance: 10, mixA: 100, mixB: 100, price: 0,
+  slipSides: 3, slipBase: true, slipBaseSeam: 8, slipTurn: 0, plasterExpansion: 0.21, spare: 30, slipMake: "cases", slipClips: "printed", slipFitTest: false, slipPlay: 0.25, slipStraps: true, slipSpout: false, slipPlate: [256, 256, 0],
 };
 
 /** The ranges each setting is kept to, in mm (parting in %). */
@@ -239,7 +261,7 @@ export const MOLD_LIMITS = {
   wall: [2, 20], gap: [3, 50], parting: [5, 95], keySize: [4, 20], keyFit: [0, 0.6], sprueDiameter: [4, 20], ventDiameter: [1.5, 5],
   boltDiameter: [2, 8], floor: [1.2, 10], above: [3, 40], material: [0.1, 5], depth: [1, 30], base: [3, 15], pinDiameter: [3, 10],
   pinFit: [0, 0.6], rounding: [0, 5], shrinkage: [0, 20], density: [0.3, 4], draftLimit: [0, 10], screwDiameter: [2, 8], sprueShiftX: [-100, 100], sprueShiftY: [-100, 100],
-  openTilt: [0, 90], openTurn: [-180, 180], wickDiameter: [1, 5], drainDiameter: [3, 30], allowance: [0, 50], mixA: [1, 1000], mixB: [0, 1000], price: [0, 100000],
+  openTilt: [0, 90], openTurn: [-180, 180], slipSides: [1, 6], slipBaseSeam: [0, 200], slipTurn: [0, 359], slipPlay: [0.05, 1], plasterExpansion: [0, 2], spare: [0, 80], wickDiameter: [1, 5], drainDiameter: [3, 30], allowance: [0, 50], mixA: [1, 1000], mixB: [0, 1000], price: [0, 100000],
 } as const;
 type Limited = keyof typeof MOLD_LIMITS;
 
@@ -358,6 +380,16 @@ export function normalizeMoldOptions(value?: Partial<Record<keyof MoldOptions, u
     ears: flag(raw.ears, defaults.ears),
     prySlots: flag(raw.prySlots, defaults.prySlots),
     pins: flag(raw.pins, defaults.pins),
+    slipBase: flag(raw.slipBase, defaults.slipBase),
+    slipSides: Math.round(numbers.slipSides),
+    slipMake: pickOne(raw.slipMake, SLIP_MAKES, defaults.slipMake),
+    slipClips: pickOne(raw.slipClips, SLIP_CLIPS, defaults.slipClips),
+    slipFitTest: flag(raw.slipFitTest, defaults.slipFitTest),
+    slipStraps: flag(raw.slipStraps, defaults.slipStraps),
+    slipSpout: flag(raw.slipSpout, defaults.slipSpout),
+    slipPlate: Array.isArray(raw.slipPlate) && raw.slipPlate.length === 3 && raw.slipPlate.every((v) => typeof v === "number" && Number.isFinite(v))
+      ? [Math.max(50, raw.slipPlate[0] as number), Math.max(50, raw.slipPlate[1] as number), Math.max(0, raw.slipPlate[2] as number)]
+      : defaults.slipPlate,
   };
 }
 
@@ -371,17 +403,51 @@ export function moldDieClearance(mode: MoldDieMode, material: number) {
 
 /** What each part is, for its name. */
 export type MoldPartRole = "lower" | "upper" | "left" | "right" | "front" | "back" | "base" | "frame" | "tray" | "punch" | "die"
-  | "quarter" | "skinBase" | "skinShell" | "skinShellHalf" | "coreBase" | "sleeve" | "sleeveHalf" | "caseFirst" | "caseSecond";
+  | "quarter" | "skinBase" | "skinShell" | "skinShellHalf" | "coreBase" | "sleeve" | "sleeveHalf" | "caseFirst" | "caseSecond" | "slipSide" | "slipBase"
+  | "slipFrame" | "slipArc" | "slipFloor" | "slipBaseRing" | "slipBasePlate" | "slipDropRing" | "slipDropPlate" | "slipClips" | "slipFitTest" | "slipSpout";
 export type MoldWarning = "undercut" | "thinWall" | "sprueLow" | "pinsLeftOut" | "airTrap" | "fineDetails" | "sprueMissed" | "openingMissed" | "noSprue"
   | "hotCast" | "coreUndercut" | "rimCut" | "footFilled" | "smallOpening" | "clayNeedsPlaster" | "seamFallback";
 /** A part and what it is; `number` tells the parts of one role apart (the quarters, the halves of a shell or a sleeve). */
-export type MoldPart = { role: MoldPartRole; solid: ManifoldSolid; number?: number };
+export type MoldPart = { role: MoldPartRole; solid: ManifoldSolid; number?: number; piece?: number };
 
 /** What is poured into what a kind makes: the cast itself, or the silicone or plaster the mold is made of. */
 export function moldPouredMaterial(options: Pick<MoldOptions, "kind" | "castMaterial" | "moldMaterial">): MoldCastMaterial {
   if (options.kind === "box" || options.kind === "skin") return "silicone";
   if (options.kind === "halves") return options.moldMaterial;
+  if (options.kind === "slip") return "plaster";
   return options.castMaterial;
+}
+
+/** What the slip kind sets when it is picked in the panel: thick plaster, clay's shrinkage, larger keys and a case wall. */
+export const MOLD_SLIP_PICKED = { gap: 30, shrinkage: 10, keySize: 12, keyFit: 0.3, wall: 4 } as const;
+/** The settings the slip kind sets, as they were before it was picked: given back when another kind is picked. */
+export type MoldSlipKept = Pick<MoldOptions, keyof typeof MOLD_SLIP_PICKED>;
+
+/**
+ * The panel's settings after a change: another casting material brings its own shrinkage and density; whatever is
+ * poured now (the cast, or the silicone or plaster of a mold) its usual mixing ratio; and each kind the room round the
+ * master it wants. Picking the slip kind keeps the settings it changes (`slipKept`), and picking another kind after it
+ * gives them back (the defaults, when the tool was opened on the slip kind), so a slip mold looked at leaves the other
+ * kinds as they were.
+ */
+export function moldPanelChange<T extends MoldOptions & { slipKept?: MoldSlipKept | null }>(current: T, patch: Partial<MoldOptions>): T {
+  const material = patch.castMaterial ? MOLD_CAST_MATERIAL_DATA[patch.castMaterial] : null;
+  const leavingSlip = current.kind === "slip" && patch.kind !== undefined && patch.kind !== "slip";
+  const enteringSlip = current.kind !== "slip" && patch.kind === "slip";
+  const kept: MoldSlipKept | null = enteringSlip
+    ? { gap: current.gap, shrinkage: current.shrinkage, keySize: current.keySize, keyFit: current.keyFit, wall: current.wall }
+    : leavingSlip ? null : current.slipKept ?? null;
+  const restored: Partial<MoldOptions> = leavingSlip
+    ? current.slipKept ?? { gap: MOLD_DEFAULTS.gap, shrinkage: MOLD_DEFAULTS.shrinkage, keySize: MOLD_DEFAULTS.keySize, keyFit: MOLD_DEFAULTS.keyFit, wall: MOLD_DEFAULTS.wall }
+    : {};
+  const next = { ...current, ...restored, ...patch, ...(material ? { shrinkage: material.shrinkage, density: material.density } : {}) };
+  const poured = patch.castMaterial || patch.kind || patch.moldMaterial ? MOLD_CAST_MATERIAL_DATA[moldPouredMaterial(next)].mix : null;
+  // The room round the master is the silicone's or the plaster's thickness: a skin is thin, plaster thick.
+  const around = patch.kind === "skin" ? { gap: 5 } : patch.kind === "box" ? { gap: 10 } : enteringSlip ? { ...MOLD_SLIP_PICKED }
+    : patch.kind === "halves" || patch.moldMaterial ? { gap: next.moldMaterial === "plaster" ? 25 : 10 } : {};
+  // "Assembled" is offered for a two-part mold only: another kind prints its parts laid out again.
+  const output = next.kind !== "twoPart" ? { output: "print" as const } : {};
+  return { ...next, ...(poured ? { mixA: poured[0], mixB: poured[1] } : {}), ...around, ...output, slipKept: kept };
 }
 
 /** What to mix for a pour of `volume` ml. */
@@ -518,6 +584,8 @@ export type MoldResult =
     rimCut?: number;
     /** The mold's outside size, mm (X, Y, Z as the user reads them), closed as it is cast in. */
     outer?: [number, number, number];
+    /** slip: the pieces, what each would lock on, the flags and the optimal configuration. */
+    slip?: SlipReport;
   }
   | { error: "notClosed" | "tooSmall" | "empty" | "kernel" | "noHollow"; message?: string };
 
@@ -1854,7 +1922,7 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     if (bx1 - bx0 < 1 || by1 - by0 < 1 || height < 0.5) return { error: "tooSmall" };
     const centre: [number, number] = [(bx0 + bx1) / 2, (by0 + by1) / 2];
     const warnings: MoldWarning[] = [];
-    const parts: { role: MoldPartRole; solid: ManifoldSolid; number?: number }[] = [];
+    const parts: { role: MoldPartRole; solid: ManifoldSolid; number?: number; piece?: number }[] = [];
     let volume = master.volume() / 1000;
     /** What is poured: the cavity with its sprues, or the silicone or plaster of a mold. */
     let poured: number | null = null;
@@ -1869,8 +1937,11 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     let ownOpenings: { missed: number } | undefined;
     let saved: number | undefined;
     let rimCut: number | undefined;
+    let slip: SlipReport | undefined;
     // How each part is turned to print: a half turned over, its parting face up; a part not named stands as it is made.
     const turned = new Map<unknown, Turn>();
+    // Parts laid out in rows of their own (each case of a slip mold); the rest in the first row.
+    const rows = new Map<unknown, number>();
     const cast = options.kind === "twoPart" || options.kind === "tray" || options.kind === "core";
     if (cast && MOLD_CAST_MATERIAL_DATA[options.castMaterial].hot) warnings.push("hotCast");
     if (cast && options.castMaterial === "clay") warnings.push("clayNeedsPlaster");
@@ -2487,6 +2558,32 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         rated, chosen, lo: [outerLo[0], outerLo[1], lo[2]], hi: [outerHi[0], outerHi[1], hi[2]], zp, made: [first, second], pourVolume: poured, material: options.moldMaterial,
         highPoints: [], suggested: [],
       });
+    } else if (options.kind === "slip") {
+      // A plaster mold for slip casting in the pieces asked for (slipMold.ts): what is poured is the plaster.
+      const made = slipMold(runtime, created, master, {
+        sides: options.slipSides, base: options.slipBase, baseSeam: options.slipBaseSeam, turn: options.slipTurn,
+        clayShrinkage: options.shrinkage, plasterExpansion: options.plasterExpansion, plaster: options.gap, spare: options.spare,
+        keys: options.keys, keySize: options.keySize, keyFit: options.keyFit,
+        make: options.slipMake, caseWall: options.wall, clips: options.slipClips, fitTest: options.slipFitTest, plate: options.slipPlate,
+        play: options.slipPlay, straps: options.slipStraps, spout: options.slipSpout,
+      });
+      const roles: Record<SlipPartName, MoldPartRole> = {
+        side: "slipSide", base: "slipBase", frame: "slipFrame", arc: "slipArc", floor: "slipFloor", baseRing: "slipBaseRing", basePlate: "slipBasePlate",
+        dropRing: "slipDropRing", dropPlate: "slipDropPlate", clips: "slipClips", fitTest: "slipFitTest", spout: "slipSpout",
+      };
+      made.parts.forEach((part) => {
+        parts.push({
+          role: roles[part.name], solid: part.solid, ...(part.name !== "base" && part.name !== "basePlate" && part.name !== "dropPlate" && part.name !== "fitTest" && part.name !== "spout" ? { number: part.number } : {}),
+          ...(part.piece ? { piece: part.piece } : {}),
+        });
+        if (part.row !== undefined) rows.set(part.solid, part.row);
+        if (part.turn) turned.set(part.solid, part.turn);
+      });
+      volume = made.volume;
+      poured = made.volume;
+      keyCount = made.report.keys;
+      slip = made.report;
+      if (!made.report.ok) warnings.push("undercut");
     } else if (options.kind === "skin") {
       const result = skinMold(runtime, created, master, options);
       parts.push(...result.parts);
@@ -2675,14 +2772,31 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     // Laid out beside the master, left to right, standing on the workplane as they print (the upper half turned over,
     // its parting face up). Left where they are, as they close round the master, for the tests (`layout` false).
     let x = bx1 + LAYOUT_GAP;
+    // In rows (front to back), each as deep as its deepest part, when some part has one.
+    const rowX = new Map<number, number>();
+    const rowY = new Map<number, number>();
+    if (rows.size) {
+      const deep = new Map<number, number>();
+      parts.forEach(({ solid: made }) => {
+        const row = rows.get(made) ?? 0;
+        const turn = turned.get(made);
+        const own = (turn ? keep(created, made.rotate(turn)) : made).boundingBox();
+        deep.set(row, Math.max(deep.get(row) ?? 0, own.max[1] - own.min[1]));
+      });
+      let y = centre[1];
+      [...deep.keys()].sort((a, b) => a - b).forEach((row) => {
+        rowY.set(row, y + (deep.get(row) ?? 0) / 2);
+        y += (deep.get(row) ?? 0) + LAYOUT_GAP;
+      });
+    }
     // The mold's outside size closed, as it is cast in (the frame z up: X, Y and the height).
     const frameFrom = openingFrame(axis, options).from;
     const closed = parts.map(({ solid: made }) => keep(created, made.transform(frameFrom)).boundingBox());
     const outer: [number, number, number] | undefined = closed.length
       ? [0, 1, 2].map((k) => Math.max(...closed.map((b) => b.max[k])) - Math.min(...closed.map((b) => b.min[k]))) as [number, number, number]
       : undefined;
-    const placed: MoldPart[] = parts.map(({ role, solid: made, number }) => {
-      const named = number !== undefined ? { role, number } : { role };
+    const placed: MoldPart[] = parts.map(({ role, solid: made, number, piece }) => {
+      const named = { role, ...(number !== undefined ? { number } : {}), ...(piece !== undefined ? { piece } : {}) };
       // "Assembled" is a two-part mold's setting (the only kind whose panel shows it): a die's punch and die are made apart,
       // the die to be turned over onto the punch, and the other kinds are laid out as they print, whatever was left set.
       if (!layout || (options.output === "assembled" && options.kind === "twoPart")) {
@@ -2696,8 +2810,12 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const solid = turn ? keep(created, made.rotate(turn)) : made;
       if (solid.isEmpty()) return { ...named, solid };
       const own = solid.boundingBox();
-      const moved = keep(created, solid.translate([x - own.min[0], centre[1] - (own.min[1] + own.max[1]) / 2, -own.min[2]]));
-      x += own.max[0] - own.min[0] + LAYOUT_GAP;
+      const row = rows.get(made);
+      const startX = row === undefined ? x : rowX.get(row) ?? bx1 + LAYOUT_GAP;
+      const middleY = row === undefined ? centre[1] : rowY.get(row) ?? centre[1];
+      const moved = keep(created, solid.translate([startX - own.min[0], middleY - (own.min[1] + own.max[1]) / 2, -own.min[2]]));
+      if (row === undefined) x += own.max[0] - own.min[0] + LAYOUT_GAP;
+      else rowX.set(row, startX + own.max[0] - own.min[0] + LAYOUT_GAP);
       const scene = keep(created, moved.transform(UP_TO_SCENE));
       handed.add(scene);
       return { ...named, solid: scene };
@@ -2712,7 +2830,7 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       ...(parting !== undefined ? { parting } : {}), ...(partingFound !== undefined ? { partingFound } : {}), ...(analysis ? { analysis } : {}),
       ...(ownOpenings ? { ownOpenings } : {}),
       ...(poured !== null ? { mix: moldMix(poured, options) } : {}),
-      ...(saved !== undefined ? { saved } : {}), ...(rimCut !== undefined ? { rimCut } : {}), ...(outer ? { outer } : {}),
+      ...(saved !== undefined ? { saved } : {}), ...(rimCut !== undefined ? { rimCut } : {}), ...(outer ? { outer } : {}), ...(slip ? { slip } : {}),
     };
   } catch (error) {
     handed.clear();
@@ -2725,8 +2843,15 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
 }
 
 /** The name of a part made from the master `name`; `number` tells the parts of one role apart. */
-export function moldPartName(role: MoldPartRole, name: string, number?: number) {
-  return t(`mold.part.${role}`, { name, number: number ?? 1 });
+/** The plate a slip mold's case panels must go on: the workplane's, and the chosen printer's height (0 when none is chosen). */
+export function moldPlateOf(workspace: { width: number; depth: number; printer?: string }): [number, number, number] {
+  const printer = PRINTER_PRESETS.find((preset) => preset.id === workspace.printer);
+  return [workspace.width, workspace.depth, printer?.height ?? 0];
+}
+
+export function moldPartName(role: MoldPartRole, name: string, number?: number, piece?: number) {
+  const named = t(`mold.part.${role}`, { name, number: number ?? 1 });
+  return piece ? t("mold.part.piece", { part: named, piece }) : named;
 }
 
 /** The message for why no mold could be made. */
@@ -2762,7 +2887,7 @@ export function moldMixNotes(mix: MoldMix) {
 export function moldNotes(result: Extract<MoldResult, { parts: unknown }>, kind: MoldKind) {
   const notes: string[] = [];
   // In ml and in US fluid ounces, the unit resin and silicone are sold by in the US.
-  if (kind !== "die") notes.push(t(kind === "box" || kind === "skin" ? "mold.note.silicone" : kind === "halves" ? "mold.note.poured" : "mold.note.volume", {
+  if (kind !== "die") notes.push(t(kind === "box" || kind === "skin" ? "mold.note.silicone" : kind === "slip" ? "mold.note.slip" : kind === "halves" ? "mold.note.poured" : "mold.note.volume", {
     ml: (Math.round(result.volume * 10) / 10).toLocaleString(numberLocale()),
     oz: (Math.round((result.volume / MOLD_ML_PER_US_FL_OZ) * 100) / 100).toLocaleString(numberLocale()),
   }));
@@ -2817,12 +2942,12 @@ function masterOf(runtime: ManifoldToplevel, targets: readonly WorkplaneShape[],
 function moldFigures(result: Extract<MoldResult, { parts: unknown }>): MoldFigures {
   return {
     volume: result.analysis && result.parts.some((part) => part.role !== "caseFirst" && part.role !== "caseSecond") ? result.analysis.volume : result.volume, mix: result.mix ?? null, warnings: result.warnings,
-    ...(result.saved !== undefined ? { saved: result.saved } : {}), ...(result.outer ? { outer: result.outer } : {}), ...(result.rimCut !== undefined ? { rimCut: result.rimCut } : {}),
+    ...(result.saved !== undefined ? { saved: result.saved } : {}), ...(result.outer ? { outer: result.outer } : {}), ...(result.rimCut !== undefined ? { rimCut: result.rimCut } : {}), ...(result.slip ? { slip: result.slip } : {}),
   };
 }
 
 /** What the pour of any kind comes to, for the panel before the mold is made: the volume, the mix, and what there is to warn of. */
-export type MoldFigures = { volume: number; mix: MoldMix | null; saved?: number; outer?: [number, number, number]; warnings: MoldWarning[]; rimCut?: number };
+export type MoldFigures = { volume: number; mix: MoldMix | null; saved?: number; outer?: [number, number, number]; warnings: MoldWarning[]; rimCut?: number; slip?: SlipReport };
 export type MoldAnalysisResult = { analysis: MoldAnalysis | null; notes: string[]; figures?: MoldFigures | null } | { analysis: null; error: string };
 
 /** The live check of a master's solid: the mold made as it would be, of which only the analysis and the figures come back. */
@@ -2926,7 +3051,7 @@ export async function moldForShapes(targets: readonly WorkplaneShape[], given: M
         const offset = mesh.triVerts[index] * mesh.numProp;
         positions.push(mesh.vertProperties[offset], mesh.vertProperties[offset + 1], mesh.vertProperties[offset + 2]);
       }
-      const shape = splitShapeFromWorldPositions(source, positions, createLocalId(`${source.id}-mold-${part.role}${part.number ?? ""}`), moldPartName(part.role, source.name, part.number));
+      const shape = splitShapeFromWorldPositions(source, positions, createLocalId(`${source.id}-mold-${part.role}${part.number ?? ""}${part.piece ? `-${part.piece}` : ""}`), moldPartName(part.role, source.name, part.number, part.piece));
       if (!shape) return { parts: null, error: moldErrorMessage("empty") };
       // Each part knows its master and the settings, so "Make the mold again" can open the tool with them (one group id
       // for the parts of one mold, so all of them are replaced).
