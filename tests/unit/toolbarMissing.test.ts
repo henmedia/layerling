@@ -33,6 +33,7 @@ describe("a greyed-out tool says what it waits for", () => {
   it("tells for a group that Paint takes single bodies, not that a hole is selected (Discussion #1198)", () => {
     const group: SelectionFacts = { ...nothing, count: 1, hasGroup: true };
     expect(missingForTool({ id: "paint", enabled: false, needs: "oneSolid" }, false, group)).toBe(MESSAGES_EN["status.paintNeedsSolid"]);
+    expect(missingForTool({ id: "paint", enabled: false, needs: "oneSolid" }, false, { ...group, bodyLocked: true })).toBe(MESSAGES_EN["status.paintNeedsSolid"]);
     expect(missingForTool({ id: "paint", enabled: false, needs: "oneSolid" }, false, { ...nothing, count: 1 })).toBe(MESSAGES_EN["editor.needs.oneSolid"]);
     expect(missingForTool({ id: "holePattern", enabled: false, needs: "oneSolid" }, false, group)).toBe(MESSAGES_EN["editor.needs.oneSolid"]);
   });
