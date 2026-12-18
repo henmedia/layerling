@@ -158,7 +158,7 @@ describe("the shape library in sections (#1170)", () => {
     act(() => toggle(panel, "Holes & cut-outs").click());
     searchFor(panel, "USB");
     expect([...panel.querySelectorAll("section")].map((entry) => entry.getAttribute("aria-label"))).toEqual(["Holes & cut-outs"]);
-    expect(section(panel, "Holes & cut-outs")!.textContent).toContain("1 of 6");
+    expect(section(panel, "Holes & cut-outs")!.textContent).toContain("1 of 7");
     expect(tiles(panel)).toEqual(["port"]);
     expect(panel.querySelector(".custom-stand-in")).toBeNull();
     act(() => panel.querySelector<HTMLButtonElement>(".shape-library-clear")!.click());

@@ -25,7 +25,7 @@ export const editorTargetSchema = {
 export const creatableShapeKinds = [
   "box", "roundedBox", "cube", "cylinder", "slot", "ellipse", "polygon", "roof", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "cove", "archPart",
   "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "loft", "vase", "tube", "bentTube", "star", "heart", "crescent", "sector", "text", "thread", "spring", "gridfinity", "gear", "hirth", "pulley", "patties", "pictureFrame", "windowFrame", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "pipeClamp",
-  "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "ruler", "sketch",
+  "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "ruler", "sketch",
 ];
 
 /**
@@ -99,6 +99,8 @@ export const shapeSettingSchema = {
   ribThickness: { type: "number", description: "Rib on a foot (ribFoot) only: the rib's own thickness in mm; the foot (depth) reaches out at least 0.4 mm beside it on each side and widens with it where it would not." },
   ribFootThickness: { type: "number", description: "Rib on a foot (ribFoot) only: the foot's thickness from the bottom in mm (0.8, four layers of 0.2), at least 0.2 and at most half the height." },
   ribFootShape: { type: "string", enum: ["square", "oval"], description: "Rib on a foot (ribFoot) only: square (default, the foot's corners square) or oval, an ellipse seen from above with no corners to lift off the bed, centred under the rib, as wide as depth and just long enough that at the rib's ends it still reaches out by the rib's thickness from its middle (a gusset: half an ellipse from the wall past the tip). Its length is the box's width, the rib inside it shorter: 1 / sqrt(1 - (ribThickness / (depth / 2))^2) times, at most 1.5 times unless the foot is so narrow that its ends would stand on less than half of what the foot reaches out in the middle. Switching the shape, the foot, depth or ribThickness keeps the rib as long as it was and moves the width with it (a gusset's box grows away from its wall), unless width is given; a new oval rib is 40 mm long in a longer box." },
+  keyholeShank: { type: "number", description: "Keyhole hanger only (Discussion #2788): the width of the narrow slot for the screw's shank, mm, kept narrower than the head hole. Default 4.5. The box gives the rest: width = head hole diameter (default 8.5), depth = whole slot length (default 14.5), height = pocket depth (default 5.5); the pocket opens at the bottom and the slot runs towards -z." },
+  keyholeLip: { type: "number", description: "Keyhole hanger only: the thickness of the lip the screw head hooks behind, mm, kept thinner than the height. Default 2; the chamber behind it is the height less the lip." },
   headCrown: { type: "number", description: "Head only: how far the brow line lies below the top of the head, as a share of the height, 0.2 to 0.7. Default 0.45." },
   headJaw: { type: "number", description: "Head only: the width at the cheeks as a share of the width at the brow, 0.3 to 1. Default 0.72." },
   headNeck: { type: "number", description: "Head only: the neck opening at the bottom as a share of the width, 0.2 to 1. Default 0.62." },
