@@ -8,6 +8,7 @@ import { pipeClampBoreSegments, pipeClampEarOutline, pipeClampHexPoints, pipeCla
 import { latchCheekOutline, latchPlan, type LatchFields } from "@/lib/latchShape";
 import type { LidLatchMeasures } from "@/lib/lidLatch";
 import { cagedLadderSolid, entryStairsSolid, gratingPlatformSolid } from "@/lib/modelPartSolid";
+import { brickSolid } from "@/lib/brickSolid";
 
 /*
  * The exact bodies of the enclosure parts (#1246), from the same plans and outlines as their display meshes
@@ -36,7 +37,7 @@ const UP = { x: 0, y: 1, z: 0 };
 const CUTTER_REACH = 1;
 
 /** What the messages call each part. */
-export const ENCLOSURE_PART_NAMES: Record<CadModifierEnclosurePart["kind"], string> = { screwBoss: "screw boss", snapFit: "snap-fit", latch: "latch", rib: "rib", pipeClamp: "pipe clamp", gratingPlatform: "grating platform", entryStairs: "entry stairs", cagedLadder: "caged ladder" };
+export const ENCLOSURE_PART_NAMES: Record<CadModifierEnclosurePart["kind"], string> = { screwBoss: "screw boss", snapFit: "snap-fit", latch: "latch", rib: "rib", pipeClamp: "pipe clamp", gratingPlatform: "grating platform", entryStairs: "entry stairs", cagedLadder: "caged ladder", brick: "building brick" };
 
 /** The enclosure part's exact solid (two for a snap-fit's hook and catch, or a two-halves pipe clamp) in the shape's own frame, y up. Throws when the kernel cannot build it. */
 export function enclosurePartSolid(cad: OcctKernel, part: CadModifierEnclosurePart): ShapeHandle {
@@ -54,7 +55,9 @@ export function enclosurePartSolid(cad: OcctKernel, part: CadModifierEnclosurePa
               ? entryStairsSolid(cad, part.fields)
               : part.kind === "cagedLadder"
                 ? cagedLadderSolid(cad, part.fields)
-                : ribSolid(cad, part.fields);
+                : part.kind === "brick"
+                  ? brickSolid(cad, part.fields)
+                  : ribSolid(cad, part.fields);
   if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error(`The ${ENCLOSURE_PART_NAMES[part.kind]} is not a valid solid`);
   return solid;
 }

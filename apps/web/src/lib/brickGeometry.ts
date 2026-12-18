@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
-import { brickBodyHeight, brickCells, brickFlatRows, brickLip, brickMeasures, brickNaturalSize, brickSettings, brickStudCentres, type BrickFields, type BrickMeasures, type BrickSettings } from "@/lib/brick";
+import { brickArchOpening, brickBodyHeight, brickCells, brickGridX as gridX, brickGridZ as gridZ, brickMeasures, brickNaturalSize, brickPinHoles, brickPinSpots, brickRoundPlan, brickSettings, brickSlopeProfile, brickStudCentres, brickTubeSpots as tubeSpots, type BrickFields, type BrickMeasures, type BrickSettings } from "@/lib/brick";
 
 /**
  * The building brick's body (brick.ts). It is built by the kernel (Manifold) from plain solids: the outline of the cells
@@ -36,43 +36,14 @@ function roundPiece(rt: Runtime, x: number, z: number, radius: number, z0: numbe
   return rt.Manifold.cylinder(z1 - z0, radius, radius, segments).translate([x, -z, z0]);
 }
 
-/** The grid lines' positions: grid point (gx, gz) is the corner shared by cells (gx - 1 .. gx, gz - 1 .. gz). */
-function gridX(settings: BrickSettings, m: BrickMeasures, gx: number) {
-  return -(settings.brickLength * m.pitch) / 2 + gx * m.pitch;
-}
-function gridZ(settings: BrickSettings, m: BrickMeasures, gz: number) {
-  return -(settings.brickWidth * m.pitch) / 2 + gz * m.pitch;
-}
-
 /**
  * What grips the studs of the part below, for a set of cells: a tube wherever four cells meet inside the part, and a
  * thin pin between two cells of a row one stud wide (where there are no tubes beside it). They reach from the bottom up
  * to `top`.
  */
-/** The grid points where four cells meet inside the part: there a tube stands. */
-function tubeSpots(settings: BrickSettings, cells: [number, number][]): [number, number][] {
-  const has = new Set(cells.map(([i, j]) => `${i},${j}`));
-  const at = (i: number, j: number) => has.has(`${i},${j}`);
-  const tubes: [number, number][] = [];
-  for (let gz = 1; gz < settings.brickWidth; gz += 1) {
-    for (let gx = 1; gx < settings.brickLength; gx += 1) {
-      if (at(gx - 1, gz - 1) && at(gx, gz - 1) && at(gx - 1, gz) && at(gx, gz)) tubes.push([gx, gz]);
-    }
-  }
-  return tubes;
-}
-
 function supports(rt: Runtime, settings: BrickSettings, m: BrickMeasures, cells: [number, number][], top: number): Manifold[] {
-  const has = new Set(cells.map(([i, j]) => `${i},${j}`));
-  const at = (i: number, j: number) => has.has(`${i},${j}`);
   const tubes = tubeSpots(settings, cells);
-  const pins: [number, number][] = [];
-  for (const [i, j] of cells) {
-    // A pin between this cell and the one to its right, in a row one stud wide.
-    if (at(i + 1, j) && !(at(i, j - 1) && at(i + 1, j - 1)) && !(at(i, j + 1) && at(i + 1, j + 1))) pins.push([i + 1, j + 0.5]);
-    // And between this cell and the one in front of it, in a column one stud wide.
-    if (at(i, j + 1) && !(at(i - 1, j) && at(i - 1, j + 1)) && !(at(i + 1, j) && at(i + 1, j + 1))) pins.push([i + 0.5, j + 1]);
-  }
+  const pins = brickPinSpots(cells);
   const segments = tubes.length + pins.length > MANY_ROUND_PIECES ? FEW_STUD_SEGMENTS : STUD_SEGMENTS;
   const out: Manifold[] = [];
   for (const [gx, gz] of tubes) {
@@ -111,10 +82,7 @@ function cellBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Manif
   const half = (settings.brickWidth * m.pitch) / 2;
   if (settings.brickType === "pinHole") {
     // The pin holes go across, between the studs (one in the middle of a single stud), each in a sleeve where it is hollow.
-    const centre = Math.min(m.holeHeight, height / 2);
-    // A part too low for a hole with a little wall above and below it (one plate) gets none: the hole would cut it apart.
-    const room = height / 2 - m.hole / 2 >= 0.4 * m.scale;
-    const xs = !room ? [] : settings.brickLength === 1 ? [0] : Array.from({ length: settings.brickLength - 1 }, (_, k) => gridX(settings, m, k + 1));
+    const { centre, xs } = brickPinHoles(settings, m);
     const across = (radius: number, length: number, y: number) =>
       rt.Manifold.cylinder(length, radius, radius, STUD_SEGMENTS, true).rotate([90, 0, 0]).translate([0, y, centre]);
     const sleeves = xs.map((x) => across(m.hole / 2 + m.wall, 2 * half - 2 * m.gap, 0).translate([x, 0, 0]));
@@ -134,51 +102,26 @@ function cellBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Manif
     }
     if (cuts.length) body = body.subtract(rt.Manifold.union(cuts));
   }
-  if (arch) {
+  const opening = brickArchOpening(settings, m);
+  if (opening) {
     // The opening between the two legs, one stud each, up to one plate under the top, rounded as half an ellipse.
-    const a = (settings.brickLength * m.pitch) / 2 - m.pitch;
-    const h = height - m.plate;
-    if (a > EPS && h > EPS) {
-      const b = Math.min(a, h);
-      const rise = Math.max(0, h - b);
-      const outline = rt.CrossSection.union([
-        rt.CrossSection.square([2 * a, rise + 1]).translate([-a, -1]),
-        rt.CrossSection.circle(1, 48).scale([a, b]).translate([0, rise]),
-      ]).intersect(rt.CrossSection.square([2 * a, h + 1]).translate([-a, -1]));
-      // Drawn in x and up, pushed through along the width: the kernel's (u, v, t) turned to (u, -t, v).
-      const opening = rt.Manifold.extrude(outline, 2 * half + 2, 0, 0, [1, 1], true).rotate([90, 0, 0]);
-      body = body.subtract(opening);
-    }
+    const { a, b, rise, h } = opening;
+    const outline = rt.CrossSection.union([
+      rt.CrossSection.square([2 * a, rise + 1]).translate([-a, -1]),
+      rt.CrossSection.circle(1, 48).scale([a, b]).translate([0, rise]),
+    ]).intersect(rt.CrossSection.square([2 * a, h + 1]).translate([-a, -1]));
+    // Drawn in x and up, pushed through along the width: the kernel's (u, v, t) turned to (u, -t, v).
+    const cutter = rt.Manifold.extrude(outline, 2 * half + 2, 0, 0, [1, 1], true).rotate([90, 0, 0]);
+    body = body.subtract(cutter);
   }
   return body;
-}
-
-/** The profile of a slope, an inverted slope or a ridge, in the kernel's (y, z): the front at y = -depth / 2. */
-function slopeProfile(settings: BrickSettings, m: BrickMeasures): [number, number][] {
-  const depth = settings.brickWidth * m.pitch - 2 * m.gap;
-  const half = depth / 2;
-  const height = brickBodyHeight(settings);
-  const lip = Math.min(brickLip(settings), height);
-  const rows = brickFlatRows(settings);
-  const flat = rows ? rows * m.pitch - m.gap : 0;
-  const points: [number, number][] =
-    settings.brickType === "slope"
-      ? [[-half, 0], [half, 0], [half, height], [half - flat, height], [-half, lip]]
-      : settings.brickType === "invertedSlope"
-        ? [[half, 0], [half, height], [-half, height], [-half, height - lip], [half - flat, 0]]
-        : [[-half, 0], [half, 0], [half, lip], [flat / 2, height], [-flat / 2, height], [-half, lip]];
-  // Two corners in the same place (no flat row) become one.
-  return points.filter((point, index) => {
-    const next = points[(index + 1) % points.length];
-    return Math.hypot(point[0] - next[0], point[1] - next[1]) > EPS;
-  });
 }
 
 /** A slope, inverted slope or ridge: its profile drawn along the length, hollowed parallel to its faces, grips inside. */
 function slopeBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Manifold {
   const length = settings.brickLength * m.pitch - 2 * m.gap;
   const height = brickBodyHeight(settings);
-  const profile = new rt.CrossSection([slopeProfile(settings, m)]);
+  const profile = new rt.CrossSection([brickSlopeProfile(settings, m)]);
   // Drawn in (y, z) and pushed along x: the kernel's (u, v, t) turned to (t, u, v), then centred on the length.
   const along = (section: CrossSection, len: number) => rt.Manifold.extrude(section, len).rotate([90, 0, 90]).translate([-len / 2, 0, 0]);
   const outer = along(profile, length);
@@ -209,14 +152,11 @@ function slopeBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Mani
 /** A round brick or plate, or a cone: turned, hollow underneath, with a tube between the studs of larger ones. */
 function roundBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Manifold {
   const height = brickBodyHeight(settings);
-  const radius = (settings.brickLength * m.pitch) / 2 - m.gap;
+  const { radius, foot, topRadius } = brickRoundPlan(settings, m);
   const segments = Math.max(32, Math.min(128, Math.round(settings.brickLength * 24)));
   let outer: Manifold;
-  let topRadius = radius;
   if (settings.brickType === "cone") {
     // A plate-high foot, then tapering to a top about half as wide (at least room for a stud and a rim).
-    const foot = Math.min(m.plate, height);
-    topRadius = Math.min(radius, Math.max(m.stud / 2 + 0.8 * m.scale, radius * 0.5));
     outer = rt.Manifold.cylinder(foot, radius, radius, segments);
     if (height - foot > EPS) outer = rt.Manifold.union([outer, rt.Manifold.cylinder(height - foot, radius, topRadius, segments).translate([0, 0, foot])]);
   } else {

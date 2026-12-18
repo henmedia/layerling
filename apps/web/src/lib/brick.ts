@@ -159,6 +159,105 @@ export function brickCells(settings: BrickSettings): [number, number][] {
   return cells;
 }
 
+/*
+ * The plan both bodies are built from: the display mesh (brickGeometry.ts, Manifold) and the exact body for the STEP
+ * export, holes and the edge tools (brickSolid.ts). Grid points, tubes and pins lie in the part's plan (x along the
+ * length, z across it, the middle at 0).
+ */
+
+/** Grid line gx along the length: the line between cells gx - 1 and gx, in mm from the part's middle. */
+export function brickGridX(settings: BrickSettings, m: BrickMeasures, gx: number) {
+  return -(settings.brickLength * m.pitch) / 2 + gx * m.pitch;
+}
+
+/** Grid line gz across the part, as brickGridX. */
+export function brickGridZ(settings: BrickSettings, m: BrickMeasures, gz: number) {
+  return -(settings.brickWidth * m.pitch) / 2 + gz * m.pitch;
+}
+
+/** The grid points where four cells meet inside the part: there a tube stands. */
+export function brickTubeSpots(settings: BrickSettings, cells: [number, number][]): [number, number][] {
+  const has = new Set(cells.map(([i, j]) => `${i},${j}`));
+  const at = (i: number, j: number) => has.has(`${i},${j}`);
+  const tubes: [number, number][] = [];
+  for (let gz = 1; gz < settings.brickWidth; gz += 1) {
+    for (let gx = 1; gx < settings.brickLength; gx += 1) {
+      if (at(gx - 1, gz - 1) && at(gx, gz - 1) && at(gx - 1, gz) && at(gx, gz)) tubes.push([gx, gz]);
+    }
+  }
+  return tubes;
+}
+
+/** The grid points (half-way along a cell's side) where a thin pin stands: between two cells of a row one stud wide. */
+export function brickPinSpots(cells: [number, number][]): [number, number][] {
+  const has = new Set(cells.map(([i, j]) => `${i},${j}`));
+  const at = (i: number, j: number) => has.has(`${i},${j}`);
+  const pins: [number, number][] = [];
+  for (const [i, j] of cells) {
+    // A pin between this cell and the one to its right, in a row one stud wide.
+    if (at(i + 1, j) && !(at(i, j - 1) && at(i + 1, j - 1)) && !(at(i, j + 1) && at(i + 1, j + 1))) pins.push([i + 1, j + 0.5]);
+    // And between this cell and the one in front of it, in a column one stud wide.
+    if (at(i, j + 1) && !(at(i - 1, j) && at(i - 1, j + 1)) && !(at(i + 1, j) && at(i + 1, j + 1))) pins.push([i + 0.5, j + 1]);
+  }
+  return pins;
+}
+
+/**
+ * The pin holes of a pin-hole brick: their middle's height and where they lie along the length (between the studs, one
+ * in the middle of a single stud). A part too low for a hole with a little wall above and below it gets none.
+ */
+export function brickPinHoles(settings: BrickSettings, m: BrickMeasures): { centre: number; xs: number[] } {
+  const height = brickBodyHeight(settings);
+  const centre = Math.min(m.holeHeight, height / 2);
+  if (settings.brickType !== "pinHole" || height / 2 - m.hole / 2 < 0.4 * m.scale) return { centre, xs: [] };
+  const xs = settings.brickLength === 1 ? [0] : Array.from({ length: settings.brickLength - 1 }, (_, k) => brickGridX(settings, m, k + 1));
+  return { centre, xs };
+}
+
+/**
+ * The opening of an arch between its two legs (one stud each), up to one plate under the top: half an ellipse with
+ * half-axes a (along) and b (up) on straight sides `rise` high. Null where there is no opening.
+ */
+export function brickArchOpening(settings: BrickSettings, m: BrickMeasures): { a: number; b: number; rise: number; h: number } | null {
+  if (settings.brickType !== "arch" || settings.brickLength < 3) return null;
+  const a = (settings.brickLength * m.pitch) / 2 - m.pitch;
+  const h = brickBodyHeight(settings) - m.plate;
+  if (a <= 1e-6 || h <= 1e-6) return null;
+  const b = Math.min(a, h);
+  return { a, b, rise: Math.max(0, h - b), h };
+}
+
+/** A round brick's or cone's radius, and a cone's plate-high foot and the radius it tapers to (room for a stud and a rim). */
+export function brickRoundPlan(settings: BrickSettings, m: BrickMeasures) {
+  const height = brickBodyHeight(settings);
+  const radius = (settings.brickLength * m.pitch) / 2 - m.gap;
+  if (settings.brickType !== "cone") return { radius, foot: height, topRadius: radius };
+  return { radius, foot: Math.min(m.plate, height), topRadius: Math.min(radius, Math.max(m.stud / 2 + 0.8 * m.scale, radius * 0.5)) };
+}
+
+/**
+ * The profile of a slope, an inverted slope or a ridge across the part, as (back-to-front, up) points with the front at
+ * -depth / 2 (the kernel's y = -z of the part): convex, two corners in the same place made one.
+ */
+export function brickSlopeProfile(settings: BrickSettings, m: BrickMeasures): [number, number][] {
+  const depth = settings.brickWidth * m.pitch - 2 * m.gap;
+  const half = depth / 2;
+  const height = brickBodyHeight(settings);
+  const lip = Math.min(brickLip(settings), height);
+  const rows = brickFlatRows(settings);
+  const flat = rows ? rows * m.pitch - m.gap : 0;
+  const points: [number, number][] =
+    settings.brickType === "slope"
+      ? [[-half, 0], [half, 0], [half, height], [half - flat, height], [-half, lip]]
+      : settings.brickType === "invertedSlope"
+        ? [[half, 0], [half, height], [-half, height], [-half, height - lip], [half - flat, 0]]
+        : [[-half, 0], [half, 0], [half, lip], [flat / 2, height], [-flat / 2, height], [-half, lip]];
+  return points.filter((point, index) => {
+    const next = points[(index + 1) % points.length];
+    return Math.hypot(point[0] - next[0], point[1] - next[1]) > 1e-6;
+  });
+}
+
 /** How deep the flat top row of a slope or ridge is (one stud, or none when the part is too narrow for one), in studs. */
 export function brickFlatRows(settings: BrickSettings): number {
   if (settings.brickType === "slope" || settings.brickType === "invertedSlope") return settings.brickWidth >= 2 ? 1 : 0;
