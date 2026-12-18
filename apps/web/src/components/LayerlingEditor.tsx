@@ -165,7 +165,7 @@ import { clearanceMarkFor, clearanceRowIds, printCheckLineFocus, printCheckLineI
 import { CLEARANCE_THRESHOLD_LIMITS, clearanceMeshShape, clearanceSourceShapes, clearanceStartThreshold, normalizeClearanceOptions, reclassifyClearance, readClearanceSettings, writeClearanceSettings } from "@/lib/clearanceCheck";
 import type { LayerCheckSettings, LayerCheckToolState, LayerViewState } from "./workplane/LayerCheckPanel";
 import type { LayerView } from "./workplane/LayerViewOverlay";
-import { readLayerCheckSettings, writeLayerCheckSettings } from "@/lib/layerCheckSettings";
+import { layerCheckWorkspaceKey, readLayerCheckSettings, writeLayerCheckSettings } from "@/lib/layerCheckSettings";
 import { normalizeLayerCheckOptions } from "@/lib/layerCheck";
 import { filterFindings, stepFinding, type Finding, type FindingKind } from "@/lib/findings";
 import { findingLine, findingRemedy } from "./workplane/findingText";
@@ -17255,13 +17255,15 @@ export function LayerlingEditor({
   // stop. It only reads the design; its layer view cuts the bodies at a layer and puts the camera back when it closes.
   const [layerCheckTool, setLayerCheckTool] = useState<LayerCheckToolState | null>(null);
   const layerCheckAbortRef = useRef<AbortController | null>(null);
+  const layerCheckWorkspace = useMemo(() => layerCheckWorkspaceKey(workspaceSettings), [workspaceSettings]);
   const layerCheckStale = useMemo(() => {
     const checked = layerCheckTool?.checked;
     if (!checked) return false;
+    if (layerCheckTool.checkedWorkspace !== undefined && layerCheckTool.checkedWorkspace !== layerCheckWorkspace) return true;
     const scope = layerCheckTool.scopeIds;
     const current = scope ? shapes.filter((shape) => scope.includes(shape.id)) : shapes;
     return current.length !== checked.size || current.some((shape) => checked.get(shape.id) !== shape);
-  }, [layerCheckTool?.checked, layerCheckTool?.scopeIds, shapes]);
+  }, [layerCheckTool?.checked, layerCheckTool?.checkedWorkspace, layerCheckTool?.scopeIds, layerCheckWorkspace, shapes]);
   const runLayerCheck = useCallback(async (settings: LayerCheckSettings, scopeIds: readonly string[] | null) => {
     const source = scopeIds ? shapesRef.current.filter((shape) => scopeIds.includes(shape.id)) : shapesRef.current;
     if (!clearanceSourceShapes(source).length) {
@@ -17274,17 +17276,19 @@ export function LayerlingEditor({
     layerCheckAbortRef.current?.abort();
     const controller = new AbortController();
     layerCheckAbortRef.current = controller;
-    const printer = printerPresetById(workspaceSettingsRef.current.printer);
+    const checkedWorkspaceNow = workspaceSettingsRef.current;
+    const checkedWorkspaceKey = layerCheckWorkspaceKey(checkedWorkspaceNow);
+    const printer = printerPresetById(checkedWorkspaceNow.printer);
     const buildVolume: [number, number, number] | null = printer ? [printer.width, printer.depth, printer.height] : null;
     setLayerCheckTool((current) => current ? { ...current, settings, running: true, progress: 0, stopped: false, error: null } : current);
     try {
       // A round plate (a delta printer) is a circle, not its width x depth square (Antigravity round 30).
-      const result = await checkLayersOffThread(source, { ...settings, buildVolume, round: Boolean(printer?.round), plateCenters: layerCheckPlateCenters(workspaceSettingsRef.current) }, controller.signal, (progress) => {
+      const result = await checkLayersOffThread(source, { ...settings, buildVolume, round: Boolean(printer?.round), plateCenters: layerCheckPlateCenters(checkedWorkspaceNow) }, controller.signal, (progress) => {
         if (layerCheckAbortRef.current === controller) setLayerCheckTool((current) => current ? { ...current, progress } : current);
       });
       if (layerCheckAbortRef.current !== controller) return;
       setLayerCheckTool((current) => current ? {
-        ...current, result, running: false, progress: 1, error: null, checked: new Map(source.map((shape) => [shape.id, shape])), activeId: null,
+        ...current, result, running: false, progress: 1, error: null, checked: new Map(source.map((shape) => [shape.id, shape])), checkedWorkspace: checkedWorkspaceKey, activeId: null,
         // A filter whose kind or part the new findings no longer have would leave an empty list, with the filter bar
         // gone when one finding is left: let it go.
         filterKind: current.filterKind && result.findings.some((finding) => finding.kind === current.filterKind) ? current.filterKind : "",
