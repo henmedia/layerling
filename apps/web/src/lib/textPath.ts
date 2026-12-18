@@ -69,9 +69,10 @@ export function smoothTextPath(path: TextPath): TextPath {
       const length = Math.hypot(direction.x, direction.z);
       if (length < 1e-9) return { x: point.x, z: point.z };
       // A third of the way to each neighbour, along the line between the two: long and short sides meet without a loop.
+      const bound = (value: number) => Math.max(-MAX_TEXT_PATH_COORDINATE, Math.min(MAX_TEXT_PATH_COORDINATE, value));
       const handle = (other: Vec, sign: number) => {
         const reach = (sign * Math.hypot(other.x - point.x, other.z - point.z)) / 3 / length;
-        return { x: point.x + direction.x * reach, z: point.z + direction.z * reach };
+        return { x: bound(point.x + direction.x * reach), z: bound(point.z + direction.z * reach) };
       };
       return {
         x: point.x,
