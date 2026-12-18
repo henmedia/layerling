@@ -189,7 +189,7 @@ export function tidiedKeepingCutMeshClosed(cad: OcctKernel, body: ShapeHandle, i
  * When none of them comes out right, the error says so, and the edge tool refuses instead of handing on a body that is not
  * the one on screen.
  */
-export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, isValid: Validity, merges: CutMerges = {}): ShapeHandle {
+export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, isValid: Validity, merges: CutMerges = {}, fuzzyOnCopy = false): ShapeHandle {
   let cachedRef: CutReference | undefined;
   const looksRight = (candidate: ShapeHandle) => {
     if (!cachedRef) {
@@ -203,7 +203,17 @@ export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHa
     return cutLooksRight(cad, body, hole, candidate, isValid, cachedRef);
   };
   const attempts: (() => ShapeHandle)[] = [
-    () => fuzzyCut(cad, body, hole),
+    // The fuzzy cut can widen the tolerances of the body it is given, and the plain cut after it then misses the hole too
+    // (Issue #2847). fuzzyOnCopy keeps the body for the other ways; it is asked for only once a hole went through untouched.
+    () => {
+      if (!fuzzyOnCopy) return fuzzyCut(cad, body, hole);
+      const copy = cad.copy(body);
+      try {
+        return fuzzyCut(cad, copy, hole);
+      } finally {
+        letGo(cad, copy);
+      }
+    },
     () => cad.cut(body, hole),
     () => cad.booleanOp(BooleanOp.Cut, [body], [hole], { fuzzyValue: HOLE_CUT_FUZZY * 10 }).result,
     () => {
@@ -215,6 +225,23 @@ export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHa
       }
     },
   ];
+  // A cut that took nothing away is right when the hole lies beside the body. When the hole's box reaches into the body's,
+  // the other ways are tried as well, and the first that takes something away is taken (Issue #2847: two boxes of a grouped
+  // gate lay 0.0000003 mm apart where a capsule hole went through them; the fuzzy cut gave the body back as it was, the
+  // plain cut cut it, and without this the fillet after it filled the hole in without a word).
+  let reaches: boolean | undefined;
+  const tookNothing = (candidate: ShapeHandle) => {
+    if (!cachedRef) return false;
+    reaches ??= boxesReachInto(cad, body, hole);
+    return reaches && cachedRef.bodyVolume - Math.abs(cad.getVolume(candidate)) <= HOLE_MISSED_SHARE * Math.max(1, cachedRef.bodyVolume);
+  };
+  let untouched: ShapeHandle | null = null;
+  const taken = (candidate: ShapeHandle) => {
+    if (!tookNothing(candidate)) return true;
+    if (untouched === null) untouched = candidate;
+    else letGo(cad, candidate);
+    return false;
+  };
   for (const attempt of attempts) {
     let cut: ShapeHandle;
     try {
@@ -228,14 +255,38 @@ export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHa
     const tidied = merges.opens ? cut : tidiedKeepingCutMeshClosed(cad, cut, isValid, merges);
     if (looksRight(tidied)) {
       if (tidied !== cut) letGo(cad, cut);
-      return tidied;
+      if (taken(tidied)) {
+        if (untouched !== null) letGo(cad, untouched);
+        return tidied;
+      }
+      continue;
     }
     if (tidied !== cut && looksRight(cut)) {
       letGo(cad, tidied);
-      return cut;
+      if (taken(cut)) {
+        if (untouched !== null) letGo(cad, untouched);
+        return cut;
+      }
+      continue;
     }
     // Neither came out right: both go before the next way is tried.
     letGo(cad, tidied, cut);
   }
+  // No way took anything away: the hole may well lie beside the body. The caller sees that nothing was cut.
+  if (untouched !== null) return untouched;
   throw new Error(HOLE_CUT_FAILED_MESSAGE);
+}
+
+/**
+ * The share of a body's volume a hole cut has to take away to count as a cut at all (Issue #2847). A cut that missed takes
+ * nothing, to the rounding of the volume; a small hole in a large body takes far more than this.
+ */
+export const HOLE_MISSED_SHARE = 1e-7;
+
+/** Whether the bounding boxes of two bodies overlap with some room in them, so that the one can reach into the other. */
+export function boxesReachInto(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle) {
+  const one = cad.getBoundingBox(body);
+  const two = cad.getBoundingBox(hole);
+  const room = HOLE_CUT_FUZZY;
+  return one.xmin + room < two.xmax && two.xmin + room < one.xmax && one.ymin + room < two.ymax && two.ymin + room < one.ymax && one.zmin + room < two.zmax && two.zmin + room < one.zmax;
 }
