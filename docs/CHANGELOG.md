@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, twelfth pass, part 1 (exact bodies for every shape):** Every shape went through STEP export, as a hole, hollowing, fillet, chamfer and outward edge with a time limit. The lid latch is an exact CAD body now: before it was left out of STEP files without a word, as a part and as a hole, and hollowing or rounding it failed after two seconds; now it exports and takes these in about a third of a second.
+
 - **Whole-project check, twelfth pass, part 3 (drawings and 2D exports):** Technical drawings, DXF, SVG and section SVG were checked against the 3D body on turned, mirrored, hollowed and grouped parts, the keyhole hanger and a screw with hammer head, in mm and inches: sizes and holes agree. One gap closed: a round hole that a curved face or a cross hole cuts into (a radial hole in a pipe, a set-screw hole in a collar) was left out of the drawing's hole dimensions; it is dimensioned now.
 
 - **A drag on a Mac trackpad is no longer taken back (Discussion #2838, MartinShake):** 1.206.0 let a drag go on when Chrome reported a lost pointer capture with the button still down, but a Mac trackpad (tap and drag, three-finger drag) can report no button on that event while the finger is still down, so a move or resize still ended with "Cancelled, everything is back as it was". A capture lost while the pointer has not been lifted yet now counts as the drag going on too; one lost after the pointer was lifted, or one that never was down, still takes the drag back.
