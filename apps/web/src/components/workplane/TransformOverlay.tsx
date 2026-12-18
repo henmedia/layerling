@@ -48,6 +48,7 @@ import { pinShiftPx, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { selectWholeValue } from "@/lib/numberField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
+import { editorKeysHeld, isTypingTarget } from "@/lib/editorKeyTargets";
 import { focusLinkedField, isHandleClick, linkedFieldsForHandle, linkedFieldsForMeasure, linkedFieldsForRotateHandle, setLinkedFields, type LinkedFieldId } from "@/lib/linkedInspectorFields";
 import { angleBadgePoint } from "@/lib/rotateArrowSpacing";
 import { touchModeShowsHandle } from "@/lib/touchHandleMode";
@@ -249,7 +250,13 @@ export function TransformOverlay({
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.isComposing || event.keyCode === 229) return;
-      if (event.key === "Escape" && dragPointerRef.current !== null) clear();
+      if (event.key !== "Escape" || dragPointerRef.current === null) return;
+      // Only an Escape the view takes to cancel the drag lets the lock go: behind a dialog, on the start page or in a
+      // typed field the drag goes on, and so must the lock (the view's own guards, WorkplaneViewport handleKeyDown).
+      if (editorKeysHeld()) return;
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement && target.type === "range") && isTypingTarget(target)) return;
+      clear();
     };
     window.addEventListener("pointerup", ended, true);
     window.addEventListener("pointercancel", ended, true);

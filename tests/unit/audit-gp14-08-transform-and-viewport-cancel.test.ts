@@ -196,6 +196,60 @@ describe("TransformOverlay clears dragPointerRef cleanly", () => {
   });
 });
 
+describe("TransformOverlay keeps its drag lock on an Escape the view does not take (review of gp14-08)", () => {
+  function renderOverlay() {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const began: number[] = [];
+    const onBeginTransform = vi.fn((_kind, _key, event: { preventDefault: () => void; pointerId: number }) => {
+      event.preventDefault();
+      began.push(event.pointerId);
+    });
+    act(() => {
+      root.render(createElement(TransformOverlay, {
+        box: makeBox(), measureKey: null, editingDimension: null, editingCorner: null, editingRotation: null, rotationReadout: null,
+        showRotationWheel: false, hideSelectionChrome: false, hideDimensionMarks: false, rotationWheelAxis: "y", pinnedRotationWheelView: null,
+        onBeginCameraDrag: noop, onCameraWheel: noop, onBeginTransform, onMoveTransform: noop, onFinishTransform: noop,
+        onHoverMeasure: noop, onPinMeasure: noop, onBeginDimensionEdit: noop, onBeginLiftEdit: noop, onBeginCornerEdit: noop,
+        onEditingCornerChange: noop, onCommitCornerEdit: noop, onCancelCornerEdit: noop, onEditingDimensionChange: noop,
+        onCommitDimensionEdit: noop, onTabDimensionEdit: noop, onCancelDimensionEdit: noop, onBeginRotationEdit: noop,
+        onEditingRotationChange: noop, onCommitRotationEdit: noop, onCancelRotationEdit: noop,
+      }));
+    });
+    return { host, began, dispose: () => { act(() => root.unmount()); host.remove(); } };
+  }
+
+  it.each(["a typing field", "an open dialog"] as const)("an Escape in %s does not let another pointer take the held handle", (where) => {
+    const { host, began, dispose } = renderOverlay();
+    const extra: HTMLElement[] = [];
+    try {
+      const handle = host.querySelector(".transform-handle")!;
+      act(() => { handle.dispatchEvent(mousePointer("pointerdown", { pointerId: 1, buttons: 1 })); });
+      expect(began).toEqual([1]);
+      let target: EventTarget = window;
+      if (where === "a typing field") {
+        const input = document.createElement("input");
+        input.type = "text";
+        document.body.appendChild(input);
+        extra.push(input);
+        target = input;
+      } else {
+        const dialog = document.createElement("div");
+        dialog.setAttribute("aria-modal", "true");
+        document.body.appendChild(dialog);
+        extra.push(dialog);
+      }
+      act(() => { target.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); });
+      act(() => { handle.dispatchEvent(mousePointer("pointerdown", { pointerId: 2, buttons: 1 })); });
+      expect(began).toEqual([1]);
+    } finally {
+      extra.forEach((element) => element.remove());
+      dispose();
+    }
+  });
+});
+
 describe("WorkplaneViewport cancels pivot, mold, and split drags on Escape and pagehide", () => {
   const source = readFileSync(resolve(process.cwd(), "apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
 
@@ -218,4 +272,26 @@ describe("WorkplaneViewport cancels pivot, mold, and split drags on Escape and p
     expect(pivotBlock).toContain("dragButtonReleased(");
     expect(pivotBlock).not.toContain("moveEvent.buttons === 0");
   });
+
+  it("puts the split plane and the mold's direction back where they were on Escape, as a handle drag goes back (#440)", () => {
+    const cancelBlock = source.slice(source.indexOf("const cancelActiveDrag = useCallback"), source.indexOf("const cancelActiveDragRef = useRef"));
+    expect(cancelBlock).toContain("onMoldDirectionDragRef.current?.(moldDrag.startDirection)");
+    expect(cancelBlock).toContain("onSplitPositionChangeRef.current?.(splitDrag.startPosition)");
+    const moldStart = source.slice(source.indexOf("pickMoldHandle(state, event.clientX, event.clientY)) {"), source.indexOf("const moldOpenings = moldPreviewRef.current?.openingPick"));
+    expect(moldStart).toMatch(/moldDragRef\.current = \{ pointerId: event\.pointerId, startDirection:/);
+  });
+
+  it("ends the view's drags on a button-up move only when their pointerdown reported the button (#1540, Discussion #2838)", () => {
+    const guardEnd = source.indexOf("cruiseFreeRef.current = event.altKey;\n      cruiseSinkRef.current = event.shiftKey;\n      carryPointerRef.current");
+    expect(guardEnd).toBeGreaterThan(0);
+    const guard = source.slice(source.lastIndexOf("const mouseOwns = ", guardEnd), guardEnd);
+    expect(guard).toContain("dragButtonReleased(event, dragButtonBitsRef.current.get(event.pointerId)");
+    expect(guard).not.toContain("event.buttons === 0");
+    for (const ref of ["dragRef", "transformRef", "marqueeRef", "paintLassoRef", "paintBrushRef", "splitDragRef", "moldDragRef"]) {
+      const starts = [...source.matchAll(new RegExp(`\\n(.*)\\n\\s*${ref}\\.current = \\{`, "g"))];
+      expect(starts.length, ref).toBeGreaterThan(0);
+      for (const start of starts) expect(start[1], ref).toContain("dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event))");
+    }
+  });
 });
+
