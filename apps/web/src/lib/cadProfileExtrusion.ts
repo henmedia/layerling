@@ -1,6 +1,9 @@
 import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { latchPlan } from "@/lib/latchShape";
+import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
+import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
+import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import * as THREE from "three";
 import { taperedSlotOutline } from "@/lib/slotGeometry";
 import { weldOnGrid } from "@/lib/gridWeld";
@@ -2612,7 +2615,7 @@ export function cadModifierHirthForShape(shape: WorkplaneShape): CadModifierHirt
  * boss set as a hole takes that along, so its body is its pocket alone (#1288). They take no taper or extrude deform.
  */
 export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifierEnclosurePart | null {
-  if (shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" && shape.kind !== "pipeClamp") return null;
+  if (shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" && shape.kind !== "pipeClamp" && shape.kind !== "gratingPlatform" && shape.kind !== "entryStairs" && shape.kind !== "cagedLadder") return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
@@ -2678,6 +2681,19 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
       fields,
       transform: profileTransformForShape(shape, local),
     };
+  }
+  // The grating platform, the entry stairs and the caged ladder: their settings and their box, as their meshes take them.
+  if (shape.kind === "gratingPlatform" || shape.kind === "entryStairs" || shape.kind === "cagedLadder") {
+    const keys: readonly string[] = shape.kind === "gratingPlatform" ? GRATING_PLATFORM_KEYS : shape.kind === "entryStairs" ? ENTRY_STAIRS_KEYS : CAGED_LADDER_KEYS;
+    const settings: Record<string, unknown> = {};
+    for (const key of keys) {
+      const value = (shape as unknown as Record<string, unknown>)[key];
+      if (value !== undefined) settings[key] = value;
+    }
+    const fields = { ...settings, width, depth, height };
+    if (shape.kind === "gratingPlatform") return { kind: "gratingPlatform", fields, transform };
+    if (shape.kind === "entryStairs") return { kind: "entryStairs", fields, transform };
+    return { kind: "cagedLadder", fields, transform };
   }
   if (shape.kind === "pipeClamp") {
     return {
