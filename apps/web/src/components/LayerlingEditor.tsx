@@ -24997,17 +24997,18 @@ export function LayerlingEditor({
         const source = pickIds.length ? viewedShapes().filter((shape) => pickIds.includes(shape.id)) : viewedShapes();
         if (requestedIds.length && source.length === 0) throw new Error("No matching objects to check");
         if (!clearanceSourceShapes(source).length) throw new Error("Nothing to check: no visible solid body");
-        const printer = printerPresetById(viewedWorkspace().printer);
+        const workspace = viewedWorkspace();
+        const printer = printerPresetById(workspace.printer);
         const given = (key: string) => (typeof params[key] === "number" ? params[key] as number : undefined);
         const result = await checkLayersOffThread(source, {
           ...readLayerCheckSettings(readPrintCheckSettings().nozzle),
           ...Object.fromEntries(["layerHeight", "nozzle", "overhangHint", "overhangProblem", "bridgeSpan", "minWall"].flatMap((key) => (given(key) === undefined ? [] : [[key, given(key)]]))),
           buildVolume: printer ? [printer.width, printer.depth, printer.height] : null,
           round: Boolean(printer?.round),
-          plateCenters: layerCheckPlateCenters(viewedWorkspace()),
+          plateCenters: layerCheckPlateCenters(workspace),
         });
         const mm = (value: number) => Number(value.toFixed(3));
-        const units = { units: workspaceSettingsRef.current.units, scale: workspaceSettingsRef.current.scale };
+        const units = { units: workspace.units, scale: workspace.scale };
         const counted = { problems: result.findings.filter((finding) => finding.level === "problem").length, hints: result.findings.filter((finding) => finding.level === "hint").length };
         return {
           scope: requestedIds.length ? "ids" : pickIds.length ? "selection" : "design",
