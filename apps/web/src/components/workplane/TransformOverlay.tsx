@@ -237,13 +237,33 @@ export function TransformOverlay({
       }
       dragPointerRef.current = null;
     };
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerId !== dragPointerRef.current) return;
+      // After captureLostMidDrag (#2825), if the button was released outside the window, a mouse/pen move with no primary button ends the overlay's pointer lock too.
+      if ((event.pointerType === "mouse" || event.pointerType === "pen") && (event.buttons & 1) === 0) clear();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState !== "visible") clear();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
+      if (event.key === "Escape" && dragPointerRef.current !== null) clear();
+    };
     window.addEventListener("pointerup", ended, true);
     window.addEventListener("pointercancel", ended, true);
+    window.addEventListener("pointermove", onMove, true);
     window.addEventListener("blur", clear);
+    window.addEventListener("pagehide", clear);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("keydown", onKeyDown, true);
     return () => {
       window.removeEventListener("pointerup", ended, true);
       window.removeEventListener("pointercancel", ended, true);
+      window.removeEventListener("pointermove", onMove, true);
       window.removeEventListener("blur", clear);
+      window.removeEventListener("pagehide", clear);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("keydown", onKeyDown, true);
     };
   }, []);
   const foreignPointer = (event: { pointerId: number }) => !pointerOwnsDrag(dragPointerRef.current === null ? null : { pointerId: dragPointerRef.current }, event.pointerId);

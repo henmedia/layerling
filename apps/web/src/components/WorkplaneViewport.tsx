@@ -8770,6 +8770,7 @@ export function WorkplaneViewport({
       slicerEmptyPressRef.current = null;
       rightPressRef.current = null;
       tapePointDragRef.current = null;
+      pivotDragCleanupRef.current?.();
       cancelActiveDragRef.current();
       if (rulerDuplicateDragRef.current) {
         rulerDuplicateDragRef.current = null;
@@ -10182,6 +10183,10 @@ export function WorkplaneViewport({
       onInteractionActiveChange?.(false);
       return true;
     }
+    if (pivotDragCleanupRef.current) {
+      pivotDragCleanupRef.current();
+      return true;
+    }
     if (splitDragRef.current) {
       splitDragRef.current = null;
       setSplitDragReadout(null);
@@ -11268,7 +11273,7 @@ export function WorkplaneViewport({
     if (!viewEscapeRef) return;
     viewEscapeRef.current = () => {
       // A drag in progress keeps the key for the handler below, which cancels the drag.
-      if (transformRef.current || dragRef.current || marqueeRef.current || gridfinityDividerDragRef.current || paintBrushRef.current || paintLassoRef.current) return false;
+      if (transformRef.current || dragRef.current || marqueeRef.current || gridfinityDividerDragRef.current || paintBrushRef.current || paintLassoRef.current || moldDragRef.current || splitDragRef.current || pivotDragCleanupRef.current) return false;
       return escapeViewToolRef.current();
     };
     return () => {
@@ -11297,7 +11302,7 @@ export function WorkplaneViewport({
 
       const key = pressedKey(event);
       let nextSnap: GridSize | null;
-      if (event.key === "Escape" && (transformRef.current || dragRef.current || marqueeRef.current || paintBrushRef.current || paintLassoRef.current || gridfinityDividerDragRef.current)) {
+      if (event.key === "Escape" && (transformRef.current || dragRef.current || marqueeRef.current || paintBrushRef.current || paintLassoRef.current || gridfinityDividerDragRef.current || moldDragRef.current || splitDragRef.current || pivotDragCleanupRef.current)) {
         event.preventDefault();
         markEscapeHandled(event);
         cancelActiveDragRef.current();
