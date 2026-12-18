@@ -4296,6 +4296,18 @@ export function LayerlingEditor({
   const projectInfoRef = useRef({ projectId: projectId ?? null, projectName, projectCreatedAt });
   const projectModifiedAtRef = useRef(projectModifiedAt);
   projectModifiedAtRef.current = projectModifiedAt;
+  const parentCallbacksRef = useRef({
+    onSaveSharedProject,
+    onSaveExportFile,
+    onCreateProjectFromState,
+    onSendToEmbedHost,
+  });
+  parentCallbacksRef.current = {
+    onSaveSharedProject,
+    onSaveExportFile,
+    onCreateProjectFromState,
+    onSendToEmbedHost,
+  };
   const historyIndexRef = useRef(historyIndex);
   const historyRef = useRef(history);
   // What undo and redo would take back or bring again, named on their buttons (#1023). Worked out when the
@@ -9735,7 +9747,8 @@ export function LayerlingEditor({
   const createProjectFromHistoryState = useCallback(async () => {
     const view = historyViewStateRef.current;
     if (!view || historyProjectCreating || historyProjectCreatingRef.current) return;
-    if (!onCreateProjectFromState) {
+    const createProjectFromState = parentCallbacksRef.current.onCreateProjectFromState;
+    if (!createProjectFromState) {
       setNotice(t("status.historyProjectUnavailable"));
       return;
     }
@@ -9756,7 +9769,7 @@ export function LayerlingEditor({
       const picture = await (window.layerlingCaptureCanvasAsync?.() ?? Promise.resolve(""));
       const branch = editorHistoryBranch(historySnapshot, view.index, workspaceSnapshot.historyLimit);
       const time = historyStateNameSuffix(view.entry.at);
-      const message = await onCreateProjectFromState({
+      const message = await createProjectFromState({
         sourceProjectId,
         name: time ? t("historyView.copyName", { name: sourceProjectName, time }) : null,
         shapes: view.shapes,
@@ -9778,14 +9791,14 @@ export function LayerlingEditor({
       historyProjectCreatingRef.current = false;
       setHistoryProjectCreating(false);
     }
-  }, [historyProjectCreating, onCreateProjectFromState]);
+  }, [historyProjectCreating]);
 
   const openNewDesignFromSelection = useCallback(() => {
     if (historyViewStateRef.current) {
       setNotice(t("status.historyViewBlocksEdits"));
       return;
     }
-    if (!onCreateProjectFromState) {
+    if (!parentCallbacksRef.current.onCreateProjectFromState) {
       setNotice(t("newFromSelection.unavailable"));
       return;
     }
@@ -9794,7 +9807,7 @@ export function LayerlingEditor({
       return;
     }
     setNewFromSelectionOpen(true);
-  }, [onCreateProjectFromState]);
+  }, []);
 
   const createDesignFromSelection = useCallback(async (requestedName: string | null, shapeIds?: string[]) => {
     if (historyViewStateRef.current) {
@@ -9802,7 +9815,8 @@ export function LayerlingEditor({
       return null;
     }
     if (newFromSelectionBusyRef.current) return null;
-    if (!onCreateProjectFromState) {
+    const createProjectFromState = parentCallbacksRef.current.onCreateProjectFromState;
+    if (!createProjectFromState) {
       setNotice(t("newFromSelection.unavailable"));
       return null;
     }
@@ -9835,7 +9849,7 @@ export function LayerlingEditor({
       });
       const picture = thumbnailMeshes.length > 0 ? renderMyShapeThumbnail(thumbnailMeshes, 256) : "";
       let created: { id: string; name: string } | null = null;
-      const message = await onCreateProjectFromState({
+      const message = await createProjectFromState({
         sourceProjectId: projectInfoRef.current.projectId,
         name: requestedName,
         shapes: payload.shapes,
@@ -9866,7 +9880,7 @@ export function LayerlingEditor({
       newFromSelectionBusyRef.current = false;
       setNewFromSelectionBusy(false);
     }
-  }, [onCreateProjectFromState, snapGrid]);
+  }, [snapGrid]);
 
   const toggleAlignMode = useCallback(() => {
     if (selectedShapes.length > 0 && selectedShapes.every((shape) => shape.locked)) {
@@ -15101,7 +15115,7 @@ export function LayerlingEditor({
     const run = ++magnetPartnerRunRef.current;
     const face = threadInsertTool?.face;
     if (!magnetPartnerKey || !face || !threadInsertTool) {
-      setMagnetPartner({ state: "none" });
+      setMagnetPartner((current) => (current.state === "none" ? current : { state: "none" }));
       return;
     }
     const sourceId = threadInsertTool.sourceId;
@@ -26195,17 +26209,19 @@ export function LayerlingEditor({
     if (destination === "host") {
       // The app that frames the editor (Discussion #2144): the user's click in the export window is the only way here.
       const host = embedHost;
-      if (!onSendToEmbedHost || !host) throw new Error(t("export.hostGone"));
-      await onSendToEmbedHost(fileName, blob);
+      const sendToHost = parentCallbacksRef.current.onSendToEmbedHost;
+      if (!sendToHost || !host) throw new Error(t("export.hostGone"));
+      await sendToHost(fileName, blob);
       return t("export.sentToHost", { name: host.name, file: fileName });
     }
     if (destination === "download") {
       await downloadBlobFile(fileName, blob);
       return null;
     }
-    if (!onSaveExportFile) throw new Error(t("export.serverUnavailable"));
+    const saveExportFile = parentCallbacksRef.current.onSaveExportFile;
+    if (!saveExportFile) throw new Error(t("export.serverUnavailable"));
     try {
-      const message = await onSaveExportFile({ fileName, blob, overwrite: serverExportReplaceRef.current === fileName });
+      const message = await saveExportFile({ fileName, blob, overwrite: serverExportReplaceRef.current === fileName });
       serverExportReplaceRef.current = "";
       return message;
     } catch (error) {
@@ -26215,7 +26231,7 @@ export function LayerlingEditor({
       }
       throw error;
     }
-  }, [embedHost, onSaveExportFile, onSendToEmbedHost]);
+  }, [embedHost]);
 
   /** The view as a picture, from the viewport's own clean capture. */
   const exportViewImage = useCallback(async (exportName: string, options: ViewImageOptions, destination: ExportDestination = "download") => {
@@ -26643,7 +26659,7 @@ export function LayerlingEditor({
       setNotice(t("export.lylSelectedNone"), true);
       return;
     }
-    if (target === "shared" && !onSaveSharedProject) {
+    if (target === "shared" && !parentCallbacksRef.current.onSaveSharedProject) {
       setNotice(t("status.sharedUnavailable"), true);
       return;
     }
@@ -26777,7 +26793,7 @@ export function LayerlingEditor({
         projectId: infoNow.projectId,
         projectName: packageName,
         createdAt: infoNow.projectCreatedAt,
-        modifiedAt: projectModifiedAt,
+        modifiedAt: projectModifiedAtRef.current,
         extraFiles,
         shapes: view ? view.shapes : shapesNow,
         notes: view ? view.notes : notesNow,
@@ -26803,10 +26819,11 @@ export function LayerlingEditor({
       const trimmedNote = historyTrimmed ? t("status.savedWithLessHistory", { kept: historyTrimmed.kept, total: historyTrimmed.total }) : "";
       /** A message about the save with the note on the history after it, as a sentence of its own. */
       const withTrimmedNote = (text: string) => (trimmedNote ? `${/[.!?。]$/.test(text) ? text : `${text}.`} ${trimmedNote}` : text);
-      if (target === "shared" && onSaveSharedProject) {
+      const saveSharedProject = parentCallbacksRef.current.onSaveSharedProject;
+      if (target === "shared" && saveSharedProject) {
         // Only the selected objects are a new design of their own as well: never over this design's server file, and
         // this design stays tied to its own (Antigravity round 31).
-        setNotice(withTrimmedNote(await onSaveSharedProject({ exportName: exportName.trim() || projectName, bytes, thumbnailDataUrl, detached: savingHistoryView || Boolean(partShapes) })), Boolean(trimmedNote));
+        setNotice(withTrimmedNote(await saveSharedProject({ exportName: exportName.trim() || projectName, bytes, thumbnailDataUrl, detached: savingHistoryView || Boolean(partShapes) })), Boolean(trimmedNote));
       } else if (fileHandle) {
         // The file as it is on the disk stays as a backup before it is written over; a backup that fails does not
         // stop the save.
@@ -26825,7 +26842,7 @@ export function LayerlingEditor({
         // the draft only takes it on a click (#1035). A name shortened for the picker counts as unchanged (#2345).
         const fileStem = fileHandle.name.replace(/\.(lyl|skf)$/i, "").trim();
         const expectedLyl = projectExportFileName(projectName, "lyl");
-        const offerRename = !partShapes && !savingHistoryView && pickedNewFile && onProjectNameChange && fileStem
+        const offerRename = !partShapes && !savingHistoryView && pickedNewFile && onProjectNameChangeRef.current && fileStem
           && fileHandle.name !== expectedLyl
           && fileHandle.name !== shortenPickerFileName(expectedLyl);
         const backupNote = backup.failed
@@ -26844,7 +26861,7 @@ export function LayerlingEditor({
           offerRename ? {
             label: t("status.renameDraftToFile"),
             run: () => {
-              onProjectNameChange(fileStem);
+              onProjectNameChangeRef.current?.(fileStem);
               setNotice(t("status.draftRenamedToFile", { name: fileStem }));
             },
           } : folderNeedsPermission ? {
@@ -26877,7 +26894,7 @@ export function LayerlingEditor({
     } finally {
       setLylExporting(false);
     }
-  }, [onProjectNameChange, onSaveSharedProject, placementElevation, placementWorkplane, projectCreatedAt, projectModifiedAt, projectName, lylExporting, snapGrid]);
+  }, [placementElevation, placementWorkplane, projectCreatedAt, projectName, lylExporting, snapGrid]);
   /**
    * One save at a time, known at once: `lylExporting` is only set after the file dialog and the checks on the file, and
    * a second Ctrl+S in that time started a second write into the same file. A save asked for while one runs is left
@@ -27137,7 +27154,7 @@ export function LayerlingEditor({
         projectId: projectInfoRef.current.projectId,
         projectName,
         createdAt: projectCreatedAt,
-        modifiedAt: projectModifiedAt,
+        modifiedAt: projectModifiedAtRef.current,
         shapes: currentShapes,
         notes: notesRef.current,
         history: entries,
@@ -27166,7 +27183,7 @@ export function LayerlingEditor({
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.saveProjectFailed"));
     }
-  }, [editorLanguage, placementElevation, placementWorkplane, projectCreatedAt, projectModifiedAt, projectName, setNotice, sketchActive, snapGrid]);
+  }, [editorLanguage, placementElevation, placementWorkplane, projectCreatedAt, projectName, setNotice, sketchActive, snapGrid]);
 
   /**
    * A project opened from the server keeps working on the fast local copy, and
@@ -27220,7 +27237,8 @@ export function LayerlingEditor({
   }, []);
 
   const saveToServerNow = useCallback(async () => {
-    if (!serverFileName || !onSaveSharedProject) return;
+    const saveSharedProject = parentCallbacksRef.current.onSaveSharedProject;
+    if (!serverFileName || !saveSharedProject) return;
     if (serverSaveStoppedRef.current || !serverSavePendingRef.current) return;
     const editorGone = serverSaveEditorGoneRef.current;
     // Nobody drags in an editor that is gone; a hold left over there must not keep this asking for ever.
@@ -27284,7 +27302,7 @@ export function LayerlingEditor({
         sketchPlacementWorkplane: workplaneNow,
       }), async (bytes) => {
         if (projectInfoRef.current.projectId !== sourceProjectId) return;
-        await onSaveSharedProject({ exportName: infoNow.projectName, bytes, thumbnailDataUrl, targetFileName: serverFileName });
+        await saveSharedProject({ exportName: infoNow.projectName, bytes, thumbnailDataUrl, targetFileName: serverFileName });
       });
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
       serverSaveFailuresRef.current = 0;
@@ -27310,7 +27328,7 @@ export function LayerlingEditor({
     } finally {
       serverSaveRunningRef.current = false;
     }
-  }, [onSaveSharedProject, placementElevation, placementWorkplane, projectCreatedAt, projectName, scheduleServerSaveRetry, serverFileName, snapGrid]);
+  }, [placementElevation, placementWorkplane, projectCreatedAt, projectName, scheduleServerSaveRetry, serverFileName, snapGrid]);
 
   const saveToServerRef = useRef(saveToServerNow);
   saveToServerRef.current = saveToServerNow;
