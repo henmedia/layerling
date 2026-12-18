@@ -1511,7 +1511,7 @@ export function splitFitNotice(parts: readonly WorkplaneShape[], bed: SplitFitBe
   const sentence = over.length === 0
     ? t("status.splitFitAllFit")
     : (() => {
-      const names = over.slice(0, FIT_NOTICE_NAMES).map((part) => part.name).join(", ") + (over.length > FIT_NOTICE_NAMES ? ", …" : "");
+      const names = over.slice(0, FIT_NOTICE_NAMES).map((part) => displayShapeName(part)).join(", ") + (over.length > FIT_NOTICE_NAMES ? ", …" : "");
       return tPlural(over.length, "status.splitFitOverOne", "status.splitFitOver", { names });
     })();
   return `${/[.!?。]$/.test(withConnectors) ? withConnectors : `${withConnectors}.`} ${sentence}`;
