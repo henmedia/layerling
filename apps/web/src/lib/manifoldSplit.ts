@@ -1522,8 +1522,10 @@ function planSplitTeeth(
   let tooThin = 0;
   for (let faceIndex = 0; faceIndex < ordered.length; faceIndex += 1) {
     const rings = ordered[faceIndex];
+    // The row on the whole face, without straight ends: what the halves' height is measured against.
+    const bare = placeTeethOnPiece(rings, { ...options, teethEdge: 0 });
     let piece = placeTeethOnPiece(rings, options);
-    if (!piece) {
+    if (!bare || !piece) {
       tooSmall += 1;
       continue;
     }
@@ -1543,11 +1545,12 @@ function planSplitTeeth(
       return { above, below };
     };
     let need = needFor(piece);
+    let limit: [number, number] | null = null;
     // ... and keep at least a wall's thickness beyond the tooth floor, so no thin wedge of a half is left at the rim.
     const rimNeed = need + MIN_TEETH_THICKNESS;
     if (posReach >= rimNeed - 1e-3 && negReach >= rimNeed - 1e-3) {
       const both = (() => {
-        const { above, below } = sectionOf(piece, rimNeed);
+        const { above, below } = sectionOf(bare, rimNeed);
         const inner = above.intersect(below);
         created.push(inner);
         return inner;
@@ -1556,13 +1559,14 @@ function planSplitTeeth(
       let hi = Number.NEGATIVE_INFINITY;
       for (const ring of both.toPolygons()) {
         for (const point of ring) {
-          const s = alongTongues(piece.angle, point as [number, number])[0];
+          const s = alongTongues(bare.angle, point as [number, number])[0];
           if (s < lo) lo = s;
           if (s > hi) hi = s;
         }
       }
-      if (hi > lo && (lo > piece.sMin + 0.05 || hi < piece.sMax - 0.05)) {
-        const trimmed = placeTeethOnPiece(rings, options, [lo, hi]);
+      if (hi > lo && (lo > bare.sMin + 0.05 || hi < bare.sMax - 0.05)) {
+        limit = [lo, hi];
+        const trimmed = placeTeethOnPiece(rings, options, limit);
         if (!trimmed) {
           tooSmall += 1;
           continue;
@@ -1632,7 +1636,15 @@ function teethHalfSpace(
     const hc = clearance / 2;
     const high = position + half + (side === "positive" ? hc : -hc);
     const low = position - half + (side === "positive" ? hc : -hc);
-    wave.push([sLeft, high]);
+    // A row that stops short of the face's own end (rim of a round part, straight ends) steps back to the flat plane
+    // there, each half's wall inset by half the clearance like the inner ones (Discussion #2800).
+    const flat = position + (side === "positive" ? hc : -hc);
+    if (piece.flatStart) {
+      const sAt = side === "positive" ? sMin - hc : sMin + hc;
+      wave.push([sLeft, flat], [sAt, flat], [sAt, high]);
+    } else {
+      wave.push([sLeft, high]);
+    }
     for (let step = 1; step < count * 2; step += 1) {
       const sEdge = sMin + step * finger;
       const goingDown = step % 2 === 1;
@@ -1642,7 +1654,12 @@ function teethHalfSpace(
         : (goingDown ? sEdge - hc : sEdge + hc);
       wave.push([sAt, goingDown ? high : low], [sAt, goingDown ? low : high]);
     }
-    wave.push([sRight, low]);
+    if (piece.flatEnd) {
+      const sAt = side === "positive" ? sMax - hc : sMax + hc;
+      wave.push([sAt, low], [sAt, flat], [sRight, flat]);
+    } else {
+      wave.push([sRight, low]);
+    }
   }
   // Counter-clockwise polygon in (s, z) so the extrusion has positive volume.
   const polygon: FramePoint[] = keepAbove

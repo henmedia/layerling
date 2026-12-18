@@ -1544,6 +1544,9 @@ export type SplitTeethPiece = {
   sMax: number;
   tMin: number;
   tMax: number;
+  /** The row starts / ends short of the face's own end, so the wave steps back to the flat cut plane there (Discussion #2800). */
+  flatStart?: boolean;
+  flatEnd?: boolean;
   /** Number of full tooth cycles (each cycle has one tooth per half). */
   count: number;
   shape: SplitTeethShape;
@@ -1619,14 +1622,15 @@ export function placeTeethOnPiece(
   // Straight ends (Discussion #2800): the teeth start only after a toothless stretch at each end of the row - as asked
   // for, and where `sLimit` says the halves are too low for a tooth (the rim of a round part) - never leaving less than
   // one tooth cycle in between.
-  if (sLimit) {
-    sMin = Math.max(sMin, sLimit[0]);
-    sMax = Math.min(sMax, sLimit[1]);
-    if (!(sMax - sMin >= minPitch - 1e-6)) return null;
-  }
-  const edge = options.teethEdge && options.teethEdge > 0 ? round3(Math.min(options.teethEdge, Math.max(0, (sMax - sMin - minPitch) / 2))) : 0;
-  sMin += edge;
-  sMax -= edge;
+  const rawMin = sMin;
+  const rawMax = sMax;
+  const lo = sLimit ? Math.max(rawMin, sLimit[0]) : rawMin;
+  const hi = sLimit ? Math.min(rawMax, sLimit[1]) : rawMax;
+  if (!(hi - lo >= minPitch - 1e-6)) return null;
+  // `teethEdge` counts from the face's own ends; where the limit already cuts deeper, the limit rules.
+  const edge = options.teethEdge && options.teethEdge > 0 ? round3(Math.min(options.teethEdge, Math.max(0, (hi - lo - minPitch) / 2))) : 0;
+  sMin = Math.max(rawMin + edge, lo);
+  sMax = Math.min(rawMax - edge, hi);
   const length = sMax - sMin;
   const maxCount = Math.max(1, Math.floor((length + 1e-6) / minPitch));
   let count: number;
@@ -1643,6 +1647,8 @@ export function placeTeethOnPiece(
     sMax: round3(sMax),
     tMin: round3(tMin),
     tMax: round3(tMax),
+    ...(sMin > rawMin + 1e-3 ? { flatStart: true } : {}),
+    ...(sMax < rawMax - 1e-3 ? { flatEnd: true } : {}),
     count,
     shape: options.teethShape,
     depth: options.teethDepth,
@@ -1652,11 +1658,12 @@ export function placeTeethOnPiece(
 }
 
 /** Nominal 2D (s, z) dividing wave points for a toothed piece, centered at z = 0 with peak-to-valley = depth. */
-export function teethWavePoints(piece: Pick<SplitTeethPiece, "sMin" | "sMax" | "count" | "shape" | "depth">): Vec2[] {
+export function teethWavePoints(piece: Pick<SplitTeethPiece, "sMin" | "sMax" | "count" | "shape" | "depth" | "flatStart" | "flatEnd">): Vec2[] {
   const { sMin, sMax, count, shape, depth } = piece;
   const pitch = (sMax - sMin) / count;
   const half = depth / 2;
   const points: Vec2[] = [];
+  if (shape === "square" && piece.flatStart) points.push([sMin, 0]);
   if (shape === "triangle") {
     points.push([sMin, 0]);
     for (let index = 0; index < count; index += 1) {
@@ -1674,11 +1681,12 @@ export function teethWavePoints(piece: Pick<SplitTeethPiece, "sMin" | "sMax" | "
     points.push([nextS, z]);
     if (index + 1 < count * 2) points.push([nextS, -z]);
   }
+  if (piece.flatEnd) points.push([sMax, 0]);
   return points;
 }
 
 /** World-space 3D wave ribbon for previewing a piece's interlocking teeth on the split plane. */
-export function teethRibbon(frame: SplitPlaneFrame, position: number, piece: Pick<SplitTeethPiece, "angle" | "sMin" | "sMax" | "tMin" | "tMax" | "count" | "shape" | "depth">): SplitTeethRibbon {
+export function teethRibbon(frame: SplitPlaneFrame, position: number, piece: Pick<SplitTeethPiece, "angle" | "sMin" | "sMax" | "tMin" | "tMax" | "count" | "shape" | "depth" | "flatStart" | "flatEnd">): SplitTeethRibbon {
   const wave = teethWavePoints(piece);
   const atT = (t: number) => wave.map(([s, z]) => splitFramePoint(frame, fromTongues(piece.angle, s, t), position + z));
   return { front: atT(piece.tMin), back: atT(piece.tMax) };

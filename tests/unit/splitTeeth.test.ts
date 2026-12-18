@@ -388,4 +388,35 @@ describe("splitting with interlocking teeth (Manifold geometry)", () => {
       expect(shellCount(half)).toBe(1);
     }
   });
+  // Antigravity round 1: straight ends of square teeth step back to the flat plane, and a wider teethEdge never widens the row.
+  it("keeps square teeth ends flat and makes teethEdge monotonic on a round part", async () => {
+    const reachOf = (preview: Awaited<ReturnType<typeof previewSplitConnectors>>) => Math.max(...preview.teeth![0].front.map((point) => Math.abs(point[2])));
+    const round = shape("round", "cylinder", 30, 40);
+    let last = Number.POSITIVE_INFINITY;
+    for (const teethEdge of [0, 0.5, 1, 1.1, 1.2, 2]) {
+      const preview = await previewSplitConnectors([round], cutX, { ...triangleTeeth, teethDepth: 8, teethTurn: 90, teethEdge });
+      const reach = reachOf(preview);
+      expect(reach).toBeLessThanOrEqual(last + 1e-6);
+      last = reach;
+    }
+    const flat = box("flat", 30, 30, 40);
+    for (const body of [round, flat]) {
+      for (const teethEdge of [0, 5]) {
+        const split = await splitShapeByPlane(body, cutX, { ...squareTeeth, teethTurn: 90, teethEdge });
+        if (!split.parts) throw new Error(split.error);
+        expect(split.connectors?.placed).toBeGreaterThan(0);
+        for (const half of split.parts) {
+          expect(openBoundaryEdgeCount(half)).toBe(0);
+          expect(shellCount(half)).toBe(1);
+        }
+        const overlap = await buildIntersectionShapeFromSelection(split.parts, 400_000);
+        expect(overlap.group).toBeNull();
+        const whole = meshVolume(body);
+        const sum = meshVolume(split.parts[0]) + meshVolume(split.parts[1]);
+        // Only the clearance gap is missing; the flat ends must not shave the rim of the other half.
+        expect(whole - sum).toBeGreaterThan(0);
+        expect(whole - sum).toBeLessThan(whole * 0.05);
+      }
+    }
+  });
 });
