@@ -98,6 +98,8 @@ function outlinePrism(cad: OcctKernel, outline: ThreadOutline, height: number): 
       }
       return body;
     }
+    case "bar":
+      return polygonPrism(cad, [[outline.halfSpan, outline.halfWidth], [-outline.halfSpan, outline.halfWidth], [-outline.halfSpan, -outline.halfWidth], [outline.halfSpan, -outline.halfWidth]], height);
     case "wing": {
       const straight = Math.max(0, outline.halfSpan - outline.halfWidth);
       let body = cad.makeCylinder(outline.hubRadius, height);

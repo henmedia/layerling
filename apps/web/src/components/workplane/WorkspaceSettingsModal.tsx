@@ -270,6 +270,7 @@ const THREAD_HEAD_OPTIONS: Array<{ value: ThreadHead; label: MessageKey }> = [
   { value: "flange", label: "thread.headFlange" },
   { value: "wing", label: "thread.headWing" },
   { value: "knob", label: "thread.headKnob" },
+  { value: "hammer", label: "thread.headHammer" },
 ];
 const THREAD_HAND_OPTIONS: Array<{ value: ThreadHand; label: MessageKey }> = [
   { value: "right", label: "thread.right" },

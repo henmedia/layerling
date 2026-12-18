@@ -88,5 +88,20 @@
     "guide": {
       "chapter": "text"
     }
+  },
+  {
+    "title": {
+      "en": "Thread: a hammer head",
+      "da": "Gevind: et hammerhoved",
+      "de": "Gewinde: ein Hammerkopf"
+    },
+    "body": {
+      "en": "A screw can now have a hammer head: a flat bar across the shank, like the head of a T-slot bolt for 2020 profiles. You set its length, width and height.",
+      "da": "En skrue kan nu få et hammerhoved: en flad stang på tværs af skaftet, som hovedet på en hammerbolt til 2020-profiler. Du indstiller længde, bredde og højde.",
+      "de": "Eine Schraube kann jetzt einen Hammerkopf haben: einen flachen Balken quer zum Schaft, wie der Kopf einer Hammerschraube für 2020-Profile. Länge, Breite und Höhe stellst du selbst ein."
+    },
+    "guide": {
+      "chapter": "threads-and-mechanics"
+    }
   }
 ]

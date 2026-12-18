@@ -62,6 +62,8 @@ describe("the thread's exact body", () => {
     ["a screw with a square head", { threadRole: "screw", threadHead: "square" }],
     ["a screw with a flange head", { threadRole: "screw", threadHead: "flange" }],
     ["a screw with a wing head", { threadRole: "screw", threadHead: "wing" }],
+    ["a screw with a hammer head", { threadRole: "screw", threadHead: "hammer" }],
+    ["a hammer head with a collar", { threadRole: "screw", threadHead: "hammer", threadCollarHeight: 2, height: 26 }],
     ["a screw with a star knob", { threadRole: "screw", threadHead: "knob" }],
     ["a star knob with a hex socket", { threadRole: "screw", threadHead: "knob", threadDrive: "hex" }],
     // A collar between head and thread (#1152): a cylinder on the head, or a round tier on an outline head.
