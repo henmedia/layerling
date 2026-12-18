@@ -5491,9 +5491,10 @@ export function LayerlingEditor({
   const shellToolRef = useRef(shellTool);
   shellToolRef.current = shellTool;
   // The other solid parts of the design: one of them can give its outline to a shaped pocket.
+  const shellPocketLanguage = getLanguage();
   const shellPocketParts = useMemo(() => (shellWallsOffered && shellPreviewTarget
     ? shapes.filter((shape) => shape.id !== shellPreviewTarget.id && !shape.hidden && !isNonSolidShape(shape)).map((shape) => ({ id: shape.id, name: displayShapeName(shape) }))
-    : []), [shapes, shellPreviewTarget, shellWallsOffered]);
+    : []), [shapes, shellPreviewTarget, shellWallsOffered, shellPocketLanguage]);
   const shellWalls = useMemo(() => {
     if (!shellPreviewTarget || !shellSizeBody || !shellWallsOffered) return null;
     const source = shellWallsSource(Math.max(0, shapeWidth(shellSizeBody) - 2 * shellWallsThickness), Math.max(0, shapeDepth(shellSizeBody) - 2 * shellWallsThickness), {
