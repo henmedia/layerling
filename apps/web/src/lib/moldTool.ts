@@ -2887,7 +2887,7 @@ export function moldMixNotes(mix: MoldMix) {
 export function moldNotes(result: Extract<MoldResult, { parts: unknown }>, kind: MoldKind) {
   const notes: string[] = [];
   // In ml and in US fluid ounces, the unit resin and silicone are sold by in the US.
-  if (kind !== "die") notes.push(t(kind === "box" || kind === "skin" ? "mold.note.silicone" : kind === "halves" || kind === "slip" ? "mold.note.poured" : "mold.note.volume", {
+  if (kind !== "die") notes.push(t(kind === "box" || kind === "skin" ? "mold.note.silicone" : kind === "slip" ? "mold.note.slip" : kind === "halves" ? "mold.note.poured" : "mold.note.volume", {
     ml: (Math.round(result.volume * 10) / 10).toLocaleString(numberLocale()),
     oz: (Math.round((result.volume / MOLD_ML_PER_US_FL_OZ) * 100) / 100).toLocaleString(numberLocale()),
   }));

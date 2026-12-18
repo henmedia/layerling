@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import Module from "manifold-3d";
+import { meshForShape } from "@/lib/editorMeshCore";
 import { MOLD_DEFAULTS, moldForSolid, normalizeMoldOptions, type MoldOptions } from "@/lib/moldTool";
+import type { WorkplaneShape } from "@/types/layerling";
 
 /* The slip cast kind: a terracotta pot (rolled rim, foot ring) made hollow, in the pieces asked for. */
 const kernel = (async () => { const k = await Module(); k.setup(); return k; })();
@@ -56,6 +58,38 @@ function grownBy(piece: any, mm: number) {
 /** The separate bodies of a solid (a hollow shut inside one is part of it, not a body). */
 function bodies(solid: any) {
   return solid.decompose().filter((part: any) => part.volume() > 0).length;
+}
+
+/** The vase of the shapes library, 120 × 120 × 180 mm, in the cases it gets as they are laid out to print. */
+async function vaseCases(o: Partial<MoldOptions>) {
+  const k = await kernel;
+  const mesh = meshForShape({ id: "v", name: "Vase", kind: "vase", x: 0, z: 0, elevation: 0, size: 120, width: 120, depth: 120, height: 180, rotation: 0, color: "#2e8b8b" } as WorkplaneShape);
+  const built = new k.Mesh({ numProp: 3, vertProperties: new Float32Array((mesh.vertices as any[]).flatMap((v) => (Array.isArray(v) ? v : [v.x, v.y, v.z]))), triVerts: new Uint32Array((mesh.faces as any[]).flatMap((f) => [f[0], f[1], f[2]])) });
+  built.merge();
+  const result = moldForSolid(k, new k.Manifold(built), normalizeMoldOptions({ ...MOLD_DEFAULTS, kind: "slip", gap: 30, shrinkage: 10, keySize: 12, keyFit: 0.3, wall: 4, ...o }));
+  if ("error" in result) throw new Error(`${result.error} ${result.message ?? ""}`);
+  return result.parts.filter((part) => part.role === "slipFrame").map((part) => part.solid.rotate([90, 0, 0]));
+}
+
+/** The level ceilings of a part standing on the bed (z up), each with its area and how far across it is, mm. */
+function ceilings(solid: any) {
+  const { min } = solid.boundingBox();
+  const mesh = solid.getMesh();
+  const levels = new Map<number, number>();
+  for (let t = 0; t < mesh.triVerts.length; t += 3) {
+    const [a, b, c] = [0, 1, 2].map((q) => { const o = mesh.triVerts[t + q] * mesh.numProp; return [0, 1, 2].map((e) => mesh.vertProperties[o + e]); });
+    const twice = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    // The grooves in the face on the bed are 1.6 mm deep and wide: those bridge anywhere.
+    if (twice >= 0 || Math.max(a[2], b[2], c[2]) - Math.min(a[2], b[2], c[2]) > 0.01 || a[2] < min[2] + 2) continue;
+    const level = Math.round(a[2] * 20) / 20;
+    levels.set(level, (levels.get(level) ?? 0) - twice / 2);
+  }
+  return [...levels].filter(([, area]) => area > 30).flatMap(([level]) =>
+    // What holds it a hair wider: a bracket's slope leaves a strip that thin along the rim at this height.
+    solid.slice(level + 0.1).subtract(solid.slice(level - 0.1).offset(0.5, "Miter", 4)).decompose().map((piece: any) => {
+      const points = piece.toPolygons().flat() as [number, number][];
+      return { area: piece.area(), across: Math.max(...points.flatMap((p) => points.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1])))) };
+    })).filter((piece) => piece.area > 30);
 }
 
 describe("slip cast mold", () => {
@@ -229,5 +263,22 @@ describe("slip cast mold", () => {
     expect(optimal.sides).toBeGreaterThan(1);
     expect(sided.slip!.optimalOnRidges).toBe(true);
     expect(optimal.turn % 60).toBe(0);
+  }, 120000);
+  it("prints a frame with no level ceiling: its flange for the floor lies on the bed", async () => {
+    for (const slipSides of [2, 3]) for (const frame of await vaseCases({ slipSides, slipBase: true })) {
+      expect(ceilings(frame)).toEqual([]);
+      expect(bodies(frame)).toBe(1);
+      expect(badEdges(frame)).toBe(0);
+    }
+  }, 120000);
+  it("holds a frame's flange with brackets where it prints up in the air, so it is only short bridges", async () => {
+    // With no base piece the vessel's bottom would hang if the frame stood on its foot: it prints on its top.
+    for (const slipSides of [2, 3]) for (const frame of await vaseCases({ slipSides, slipBase: false })) {
+      const bridges = ceilings(frame);
+      expect(bridges.length).toBeGreaterThan(4);
+      for (const bridge of bridges) expect(bridge.across).toBeLessThan(42);
+      expect(bodies(frame)).toBe(1);
+      expect(badEdges(frame)).toBe(0);
+    }
   }, 120000);
 });

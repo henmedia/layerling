@@ -418,7 +418,7 @@ export function MoldPanel({
             <span>{t("mold.slipStraps")}</span>
           </label>
           {settings.slipStraps && slip ? hint(slip.straps ? t("mold.slipStrapsHint", { count: slip.straps }) : t("mold.slipStrapsNone")) : null}
-          {check("keys", false, t("mold.natches"))}
+          {check("keys", false, t("mold.slipSeamKeys"))}
           {settings.keys ? (<>{slider("keySize", 0.5)}{slider("keyFit", 0.05)}</>) : null}
           {slider("shrinkage", 0.1, t("mold.clayShrinkage"), "%")}
           {slider("plasterExpansion", 0.01, t("mold.plasterExpansion"), "%")}

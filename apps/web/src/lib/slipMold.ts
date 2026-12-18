@@ -113,8 +113,8 @@ export type SlipPart = {
   /** Which plaster piece's case the panel belongs to (side 1, 2, ... ; the base after the sides): one row each when laid out. */
   row?: number;
   /**
-   * Turned before it is laid out, as it prints best: degrees about X, then Y, then Z. A frame lies on its top, its
-   * hollow up; a plate on the bed, the vessel's face up; each turned about the upright to lie square on the plate.
+   * Turned before it is laid out, as it prints best: degrees about X, then Y, then Z. A frame lies on its top or
+   * its foot, whichever leaves less of it over air; a plate on the bed, the vessel's face up; each turned about the upright to lie square on the plate.
    */
   turn?: [number, number, number];
   /** A panel too large for the plate is made in pieces: which this is (from 1), else left out. */
@@ -743,6 +743,9 @@ const FLANGE_OUT = 14;
 const CLIP_WIDE = 16;
 /** About one clip this far apart along a flange, mm: what the panel suggests. */
 const CLIP_EVERY = 90;
+/** Where a flange prints over air: a bracket under it at most this often, mm, with room for a clip between two. */
+const BRACKET_EVERY = 40;
+const BRACKET_WIDE = 3;
 /** Play all round a tongue in its groove when none is asked for, mm: what most FDM printers need. */
 export const SLIP_PLAY = 0.25;
 /** A printed clip: its jaws' wall and spine, and how much tighter than the pair of tabs it is made, mm. */
@@ -914,6 +917,35 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     }
     return made;
   };
+  /**
+   * Brackets under a flange that prints over air: from the wall at `origin` out along `u` as far as the flange, sloped 45
+   * degrees along `away` (the way from the flange to the bed), one every `BRACKET_EVERY` mm at most. The flange then
+   * prints as short bridges from one to the next instead of hanging from the wall, and a clip goes on between them.
+   */
+  const bracket = (origin: number[], u: number[], away: number[]) => {
+    const v = [u[1] * away[2] - u[2] * away[1], u[2] * away[0] - u[0] * away[2], u[0] * away[1] - u[1] * away[0]];
+    // A hair short of the flange's rim, so no two faces fall together there.
+    const out = FLANGE_OUT - 0.2;
+    const shape = keep(created, new runtime.CrossSection([[[-0.3, -0.3], [out, -0.3], [out, 0], [0, out], [-0.3, out]]]));
+    const matrix = [u[0], u[1], u[2], 0, away[0], away[1], away[2], 0, v[0], v[1], v[2], 0, origin[0], origin[1], origin[2], 1] as unknown as Parameters<ManifoldSolid["transform"]>[0];
+    return keep(created, keep(created, keep(created, shape.extrude(BRACKET_WIDE)).translate([0, 0, -BRACKET_WIDE / 2])).transform(matrix));
+  };
+  /** How much of a solid, turned to print, hangs over air flatter than 45 degrees, mm²: what lies on the bed left out. */
+  const hanging = (solid: ManifoldSolid, turn: [number, number, number]) => {
+    const turned = keep(created, solid.rotate(turn));
+    const bed = turned.boundingBox().min[2];
+    const { numProp, vertProperties, triVerts } = turned.getMesh();
+    let area = 0;
+    for (let t = 0; t < triVerts.length; t += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => { const o = triVerts[t + k] * numProp; return [vertProperties[o], vertProperties[o + 1], vertProperties[o + 2]]; });
+      const p = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const q = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+      const size = Math.hypot(n[0], n[1], n[2]);
+      if (size > 0 && n[2] < -0.72 * size && Math.max(a[2], b[2], c[2]) > bed + 0.05) area += size / 2;
+    }
+    return area;
+  };
   const [plateWide, plateDeep, plateHigh] = input.plate;
   /** Whether a part this large (as it lies to print) goes on the plate, turned square to it either way. */
   const fits = (x: number, y: number, z: number) =>
@@ -1013,6 +1045,13 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
         if (i < up - 1) {
           add.push(ringFlange(top - w, top, flangeFrom, flangeTo - flangeFrom));
           add.push(roundTongue(0, mid, top, true, from + 0.02, to - from - 0.04));
+          // This flange is up as the piece prints.
+          const gaps = Math.max(1, Math.ceil(((flangeTo - flangeFrom) * reach) / BRACKET_EVERY));
+          const edge = (w + 2) / reach;
+          for (let k = 0; k <= gaps; k += 1) {
+            const at = flangeFrom + edge + (k * (flangeTo - flangeFrom - 2 * edge)) / gaps;
+            add.push(bracket([reach * Math.cos(at), reach * Math.sin(at), top - w], dirOf(at), [0, 0, -1]));
+          }
           pairs += clipsAlong((to - from) * reach);
         }
         if (i > 0) {
@@ -1182,24 +1221,39 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
         if (fill.panel === "floor") floorAdd.push(toAxis(fill.solid));
         if (fill.panel === "arc") arcAdd.push(toAxis(fill.solid));
       }
-      // The vessel's face on the frame hollow, open below (the floor closes it), shut on top (the frame prints on it).
+      // The frame prints on its top or on its foot, whichever leaves less of it over air. On its foot its flange there
+      // lies on the bed, but the vessel's bottom (with no base piece) or a wide bowl then hangs; on its top the flange
+      // is up, and gets brackets: short bridges, which print far better than as much of the vessel's face would, so a
+      // third of the flange counts.
+      const made = union(frameAdd);
+      const over = hanging(made, square(middle, true)) - (2 / 3) * 2 * FLANGE_OUT * reach <= hanging(made, square(middle, false));
+      if (over) {
+        const run = reach - 2 - w;
+        const gaps = Math.max(1, Math.ceil(run / BRACKET_EVERY));
+        for (const [dir, n] of [[dirA, nA], [dirB, nB]] as const) {
+          for (let k = 0; k <= gaps; k += 1) {
+            const at = w + (k * run) / gaps;
+            frameAdd.push(bracket([dir[0] * at + n[0] * w, dir[1] * at + n[1] * w, zBot + w], n, up));
+          }
+        }
+      }
+      // The vessel's face on the frame hollow, shut all round.
       const region = keep(created, new runtime.CrossSection([[
         [0, 0], ...Array.from({ length: 33 }, (_, k) => {
           const angle = a0 + (k * input.span) / 32;
           return [Math.cos(angle) * (reach + 10), Math.sin(angle) * (reach + 10)] as [number, number];
         }),
       ]]));
-      // Shut at the foot too, 2 mm thicker there for the groove under the face; the frame prints on its top, so the
-      // hollow's top as it prints is at the foot, a cone.
+      // 2 mm thicker at the foot, for the groove under the face. The hollow's end that is up as the frame prints is a cone.
       const foot = Math.max(zBot, cavity.boundingBox().min[2]) + w + 2;
-      const hollow = hollowOf(foot, high - w, keep(created, region.offset(-w / 2, "Miter", 4)), foot, true);
+      const hollow = hollowOf(foot, high - w, keep(created, region.offset(-w / 2, "Miter", 4)), over ? foot : high - w, over);
       if (hollow) frameCut.push(hollow);
       let frame = union(frameAdd);
       if (frameCut.length) frame = keep(created, frame.subtract(union(frameCut)));
       arc = union([arc, ...arcAdd]);
       if (arcCut.length) arc = keep(created, arc.subtract(union(arcCut)));
       floor = union([floor, ...floorAdd]);
-      // As they print: the frame on its top, the outer wall standing, the floor flat; each square to the plate, and
+      // As they print: the frame on its top or its foot, the outer wall standing, the floor flat; each square to the plate, and
       // the outer wall and the floor in pieces if they do not go on it.
       const arcs = roundPieces(arc, a0, input.span, zBot, high, false, true);
       let floors = [{ solid: floor, middle }];
@@ -1208,7 +1262,7 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
         if (floors.every((piece) => fits(...(sizeOf(piece.solid, square(piece.middle, false)) as [number, number, number])))) break;
       }
       counted(startPairs);
-      parts.push({ name: "frame", number: index + 1, solid: back(frame), row: index, turn: square(middle, true) });
+      parts.push({ name: "frame", number: index + 1, solid: back(frame), row: index, turn: square(middle, over) });
       arcs.forEach((piece, k) => parts.push({ name: "arc", number: index + 1, solid: back(piece.solid), row: index, turn: piece.turn, ...(arcs.length > 1 ? { piece: k + 1 } : {}) }));
       floors.forEach((piece, k) => parts.push({ name: "floor", number: index + 1, solid: back(piece.solid), row: index, turn: square(piece.middle, false), ...(floors.length > 1 ? { piece: k + 1 } : {}) }));
     }

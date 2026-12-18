@@ -70,4 +70,9 @@ describe("the slip cast mold's panel", () => {
     expect(radio(panel, "Printed clips")).toBeNull();
     expect(panel.textContent).not.toContain("Case wall");
   });
+  it("says where the keys of a slip mold are: on the seams, not in corners", () => {
+    const { panel } = mount({});
+    expect(panel.textContent).toContain("Keys on the seams between the pieces");
+    expect(panel.textContent).not.toContain("Natches in the corners");
+  });
 });
