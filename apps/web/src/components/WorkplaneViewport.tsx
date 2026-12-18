@@ -6888,8 +6888,12 @@ export function WorkplaneViewport({
     if (!transform) {
       return;
     }
-    // A capture lost while the button is still down does not end the drag (#2825).
-    if (captureLostMidDrag(event)) return;
+    // A capture lost while the button is still down does not end the drag (#2825): the view takes the pointer over, so
+    // its moves go on and its release is not lost on the inspector or a toolbar.
+    if (captureLostMidDrag(event)) {
+      try { hostRef.current?.setPointerCapture(event.pointerId); } catch { /* the pointer is gone already */ }
+      return;
+    }
     // Only the pointer that took the handle lets it go: a second finger lifted mid-drag is not its end (Antigravity, round 28).
     if (!pointerOwnsDrag(transform, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
     if (event.currentTarget.hasPointerCapture(transform.pointerId)) {

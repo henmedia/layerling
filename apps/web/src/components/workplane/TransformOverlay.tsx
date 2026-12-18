@@ -213,6 +213,10 @@ export function TransformOverlay({
       setLinkedFields("hover", []);
     };
     const clear = () => {
+      if (dragPointerRef.current !== null) {
+        setLinkedFields("drag", []);
+        setLinkedFields("hover", []);
+      }
       dragPointerRef.current = null;
     };
     window.addEventListener("pointerup", ended, true);

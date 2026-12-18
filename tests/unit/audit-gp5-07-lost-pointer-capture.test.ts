@@ -187,7 +187,8 @@ describe("lostpointercapture cleanup on TransformOverlay and WorkplaneViewport (
 
   it("WorkplaneViewport leaves a capture lost with the button held alone (#2825)", () => {
     const source = readFileSync(resolve(process.cwd(), "apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
-    expect(source.match(/if \(captureLostMidDrag\(event\)\) return;/g)?.length).toBe(2);
+    expect(source.match(/if \(captureLostMidDrag\(event\)\) return;/g)?.length).toBe(1);
+    expect(source).toContain("hostRef.current?.setPointerCapture(event.pointerId)");
     expect(source).toContain("if (captureLostMidDrag(lostEvent)) return;");
     expect(source).toContain("if (transformOverlayRef.current) {");
   });
