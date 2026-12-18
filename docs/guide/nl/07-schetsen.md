@@ -380,7 +380,7 @@ De boom naast een huis, een figuur voor een drukke achtergrond – waar geen kle
 | [[Ctrl]]+[[A]] | alle punten en lijnen selecteren |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | tijdens tekenen: lijn vastklikken in stappen van 15°; tijdens slepen: beweging op één as houden |
-| [[Alt]] | bij het zetten of slepen van een punt: alleen op het raster, zonder vast te klikken op hoeken en middens |
+| [[Alt]] | bij het zetten of slepen van een punt: alleen op het raster, zonder vast te klikken op hoeken en middens; met {{ui:sketch.select}}: klikken op een punt wisselt tussen hoek en vloeiend punt, slepen aan een greep koppelt de grepen los |
 | cijfer, [[<]], [[Tab]], [[Enter]] | tijdens tekenen: lengte en hoek van de volgende lijn intypen en vastleggen |
 | [[1]] tot [[5]] | zolang je niet tekent: kies {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} of {{ui:sketch.freehand}}; met {{ui:sketch.select}} en een selectie maken [[1]]–[[3]] recht/hoek, kromme of vloeiend |
 | [[6]], [[7]], [[8]] | zolang je niet tekent: schakel {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} en {{ui:sketch.bezierSplit}} aan of uit; [[8]] koppelt de grepen van de geselecteerde vloeiende punten los |

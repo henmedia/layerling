@@ -1921,6 +1921,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shortcuts.sketchSwitches": "Zeichenschalter ein- oder ausschalten: 6 Hilfslinie, 7 Linie von der Mitte, 8 Bézier-Griffe trennen (solange keine Linie gezeichnet wird)",
   "shortcuts.sketchTraceKeys": "Nachzeichnen und Wegschneiden am Bild: die gelegte Linie schließen oder verwerfen",
   "shortcuts.sketchEditKeys": "Mit Auswählen und einer Auswahl: 1 gerade, 2 Kurve, 3 weich, 8 Griffe trennen",
+  "shortcuts.sketchAltPointHandle": "Mit Auswählen: Klick auf einen Punkt wechselt zwischen Ecke und glattem Punkt; Ziehen an einem Griff trennt die Griffe",
   "shortcuts.sketchHandleNudge": "Einen angeklickten Kurvengriff um einen Rasterschritt verschieben (Umschalt: größerer Schritt, Alt: ein Fünftel davon)",
   "shortcuts.sketchDrawCursor": "Beim Zeichnen: den nächsten Punkt um einen Rasterschritt bewegen (Umschalt: größerer Schritt, Alt: ein Fünftel davon); Enter setzt den Punkt",
   "shortcuts.sketchShiftSelect": "Mit Auswählen: einen Punkt, eine Linie oder eine Form zur Auswahl hinzufügen oder herausnehmen; mit Umschalt fügt ein Rahmen hinzu, was er enthält",

@@ -1948,6 +1948,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.sketchSwitches": "Włącz lub wyłącz opcję rysowania: 6 Linia konstrukcyjna, 7 Linia od środka, 8 Rozdziel uchwyty Béziera (gdy żadna linia nie jest rysowana)",
   "shortcuts.sketchTraceKeys": "Obrysowanie i odcinanie na obrazie: zamknij położoną linię albo ją odrzuć",
   "shortcuts.sketchEditKeys": "Z narzędziem Zaznacz i zaznaczeniem: 1 prosto, 2 krzywa, 3 gładko, 8 rozdziel uchwyty",
+  "shortcuts.sketchAltPointHandle": "Z narzędziem Zaznacz: kliknięcie punktu przełącza między narożnikiem a punktem gładkim; przeciągnięcie uchwytu rozdziela uchwyty",
   "shortcuts.sketchHandleNudge": "Przesuń kliknięty uchwyt krzywej o jeden krok siatki (Shift: większy krok, Alt: jego jedna piąta)",
   "shortcuts.sketchDrawCursor": "Podczas rysowania: przesuń kolejny punkt o jeden krok siatki (Shift: większy krok, Alt: jedna piąta); Enter stawia punkt",
   "shortcuts.sketchShiftSelect": "Z narzędziem Zaznacz: dodać punkt, linię lub kształt do zaznaczenia albo go usunąć; z Shift ramka dodaje to, co obejmuje",

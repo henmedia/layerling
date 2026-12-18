@@ -380,7 +380,7 @@ X 和 Y 欄位顯示選取範圍中心的位置，以距草圖原點的公釐計
 | [[Ctrl]]+[[A]] | 選取所有點和線 |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | 畫線時：讓線以 15° 步距吸附；拖曳時：讓移動保持在單一軸上 |
-| [[Alt]] | 放置或拖曳點時：只對齊格線，不吸附到角點和中點 |
+| [[Alt]] | 放置或拖曳點時：只對齊格線，不吸附到角點和中點；使用{{ui:sketch.select}}時：點一下點可在尖角和平滑點之間切換，拖曳控制柄可分離控制柄 |
 | 數字、[[<]]、[[Tab]]、[[Enter]] | 畫線時：鍵入並設定下一條線的長度與角度 |
 | [[1]] 到 [[5]] | 未畫線時：選擇 {{ui:sketch.line}}、{{ui:sketch.arc}}、{{ui:sketch.bezier}}、{{ui:sketch.smooth}} 或 {{ui:sketch.freehand}}；使用 {{ui:sketch.select}} 且有選取項目時，[[1]]–[[3]] 改為直線／角點、曲線或平滑點 |
 | [[6]]、[[7]]、[[8]] | 未畫線時：切換 {{ui:sketch.construction}}、{{ui:sketch.fromMiddle}} 與 {{ui:sketch.bezierSplit}}；[[8]] 分離所選平滑點的控制柄 |

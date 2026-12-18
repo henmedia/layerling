@@ -1921,6 +1921,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shortcuts.sketchSwitches": "Tekenoptie aan- of uitzetten: 6 Hulplijn, 7 Lijn vanuit het midden, 8 Bézier-handvatten splitsen (zolang er geen lijn wordt getekend)",
   "shortcuts.sketchTraceKeys": "Overtrekken en wegsnijden op een afbeelding: de gelegde lijn sluiten of weggooien",
   "shortcuts.sketchEditKeys": "Met Selecteren en een selectie: 1 recht, 2 kromme, 3 vloeiend, 8 grepen loskoppelen",
+  "shortcuts.sketchAltPointHandle": "Met Selecteren: klikken op een punt wisselt tussen hoek en vloeiend punt; slepen aan een greep koppelt de grepen los",
   "shortcuts.sketchHandleNudge": "Een aangeklikte krommegreep één rasterstap verplaatsen (Shift: grotere stap, Alt: een vijfde ervan)",
   "shortcuts.sketchDrawCursor": "Tijdens het tekenen: het volgende punt één rasterstap verplaatsen (Shift: een grotere stap, Alt: een vijfde daarvan); Enter plaatst het punt",
   "shortcuts.sketchShiftSelect": "Met Selecteren: een punt, lijn of vorm aan de selectie toevoegen of eruit halen; met Shift voegt een kader toe wat het bevat",

@@ -1878,6 +1878,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchSwitches": "打开或关闭绘制选项：6 构造线，7 从中间画线，8 分离贝塞尔控制柄（未在绘制直线时）",
   "shortcuts.sketchTraceKeys": "在图片上描摹和裁切：闭合已画的线，或放弃它",
   "shortcuts.sketchEditKeys": "使用选择工具并有选中项时：1 直线，2 曲线，3 平滑，8 拆分控制柄",
+  "shortcuts.sketchAltPointHandle": "使用选择工具：单击点可在尖角和平滑点之间切换；拖动控制柄可拆分控制柄",
   "shortcuts.sketchHandleNudge": "将点中的曲线控制柄移动一个网格步距（Shift：更大步距，Alt：五分之一步距）",
   "shortcuts.sketchDrawCursor": "绘制时：将下一个点移动一个网格步距（Shift：更大步距，Alt：五分之一步距）；Enter 放置该点",
   "shortcuts.sketchShiftSelect": "使用选择工具：将点、线或形状加入选择或从中移除；按住 Shift 拖框会加入框内内容",

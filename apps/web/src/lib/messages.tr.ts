@@ -1910,6 +1910,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchSwitches": "Bir çizim seçeneğini aç veya kapat: 6 Yardımcı çizgi, 7 Ortadan çizgi, 8 Bézier tutamaçlarını ayır (çizgi çizilmiyorken)",
   "shortcuts.sketchTraceKeys": "Resim üzerinde İzle ve Kesip at: çizilen çizgiyi kapat veya at",
   "shortcuts.sketchEditKeys": "Seç aracı ve bir seçim varken: 1 düz, 2 eğri, 3 yumuşak, 8 tutamakları ayır",
+  "shortcuts.sketchAltPointHandle": "Seç ile: bir noktaya tıklamak köşe ile yumuşak nokta arasında geçiş yapar; bir tutamağı sürüklemek tutamakları ayırır",
   "shortcuts.sketchHandleNudge": "Tıklanan bir eğri tutamağını bir ızgara adımı taşı (Shift: daha büyük adım, Alt: bunun beşte biri)",
   "shortcuts.sketchDrawCursor": "Çizerken: sonraki noktayı bir ızgara adımı kaydır (Shift: daha büyük adım, Alt: beşte biri); Enter noktayı yerleştirir",
   "shortcuts.sketchShiftSelect": "Seç ile: bir noktayı, çizgiyi veya şekli seçime ekle ya da çıkar; Shift ile bir kutu içindekileri ekler",

@@ -7527,6 +7527,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchSwitches": "Slå en tegneindstilling til eller fra: 6 Konstruktionslinje, 7 Linje fra midten, 8 Del Bézier-håndtag (mens der ikke tegnes en linje)",
   "shortcuts.sketchTraceKeys": "Aftegning og bortskæring på et billede: luk den lagte linje, eller kassér den",
   "shortcuts.sketchEditKeys": "Med Vælg og noget valgt: 1 lige, 2 kurve, 3 blød, 8 opdel håndtag",
+  "shortcuts.sketchAltPointHandle": "Med Vælg: klik på et punkt skifter mellem hjørne og blødt punkt; træk i et håndtag deler håndtagene",
   "sketch.finishSweep": "Afslut sweep",
   "sketch.modeBadgeSweep": "Sweep-skitse",
   "sketch.modeBadgeExtrude": "Ekstruderingsskitse",

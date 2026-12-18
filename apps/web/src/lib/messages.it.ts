@@ -1992,6 +1992,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchSwitches": "Attiva o disattiva un'opzione di disegno: 6 Linea di costruzione, 7 Linea dal centro, 8 Separa maniglie Bézier (quando non stai disegnando una linea)",
   "shortcuts.sketchTraceKeys": "Ricalco e ritaglio su un’immagine: chiudi la linea tracciata o scartala",
   "shortcuts.sketchEditKeys": "Con Seleziona e una selezione: 1 dritto, 2 curva, 3 morbido, 8 separa le maniglie",
+  "shortcuts.sketchAltPointHandle": "Con Seleziona: clic su un punto alterna tra spigolo e punto morbido; trascinare una maniglia separa le maniglie",
   "shortcuts.sketchHandleNudge": "Sposta di un passo della griglia il punto di controllo della curva selezionato (Maiusc: passo più ampio)",
   "shortcuts.sketchDrawCursor": "Durante il disegno: sposta il punto successivo di un passo di griglia (Maiusc: passo più grande, Alt: un quinto); Invio posiziona il punto",
   "shortcuts.sketchShiftSelect": "Con Seleziona: aggiungere un punto, una linea o una forma alla selezione o toglierla; con Maiusc un riquadro aggiunge ciò che contiene",

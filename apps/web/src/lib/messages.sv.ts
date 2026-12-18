@@ -1994,6 +1994,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchSwitches": "Slå på eller av ett ritalternativ: 6 Konstruktionslinje, 7 Linje från mitten, 8 Dela Bézier-handtag (medan ingen linje ritas)",
   "shortcuts.sketchTraceKeys": "Kalkering och bortskärning på en bild: slut den lagda linjen eller kasta den",
   "shortcuts.sketchEditKeys": "Med Markera och något markerat: 1 rak, 2 kurva, 3 mjuk, 8 dela handtag",
+  "shortcuts.sketchAltPointHandle": "Med Markera: klick på en punkt växlar mellan hörn och mjuk punkt; dra i ett handtag delar handtagen",
   "shortcuts.sketchHandleNudge": "Flytta ett klickat kurvhandtag ett rutnätssteg (Skift: ett större steg, Alt: en femtedel)",
   "shortcuts.sketchDrawCursor": "Under ritning: flytta nästa punkt ett rutnätssteg (Shift: större steg, Alt: en femtedel); Enter placerar punkten",
   "shortcuts.sketchShiftSelect": "Med Markera: lägg till en punkt, linje eller form i markeringen eller ta bort den; med Shift lägger en ram till det den rymmer",

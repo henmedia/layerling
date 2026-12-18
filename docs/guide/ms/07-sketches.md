@@ -380,7 +380,7 @@ Pokok di sebelah rumah, susuk di hadapan latar belakang yang sibuk – apabila t
 | [[Ctrl]]+[[A]] | pilih semua titik dan garisan |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | semasa melukis: lekatkan garisan dalam langkah 15°; semasa menyeret: kekalkan pergerakan pada satu paksi |
-| [[Alt]] | semasa menetapkan atau menyeret titik: pada grid sahaja, tiada pelekatan pada bucu dan titik tengah |
+| [[Alt]] | semasa menetapkan atau menyeret titik: pada grid sahaja, tiada pelekatan pada bucu dan titik tengah; dengan {{ui:sketch.select}}: klik pada titik menukar antara sudut dan titik licin, seret pemegang memisahkan kedua-dua pemegang |
 | digit, [[<]], [[Tab]], [[Enter]] | semasa melukis: taip dan tetapkan panjang serta sudut garisan seterusnya |
 | [[1]] hingga [[5]] | semasa tidak melukis: pilih {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} atau {{ui:sketch.freehand}}; dengan {{ui:sketch.select}} dan pilihan aktif, [[1]]–[[3]] menjadikan lurus/bucu, lengkung atau licin |
 | [[6]], [[7]], [[8]] | semasa tidak melukis: togol {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} dan {{ui:sketch.bezierSplit}}; [[8]] memisahkan pemegang titik licin yang dipilih |

@@ -1910,6 +1910,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchSwitches": "Hidupkan atau matikan pilihan lukisan: 6 Garisan pembinaan, 7 Garisan dari tengah, 8 Pisahkan pemegang Bézier (ketika tiada garisan sedang dilukis)",
   "shortcuts.sketchTraceKeys": "Jejak dan Potong pada gambar: tutup garisan yang dilukis atau buangkannya",
   "shortcuts.sketchEditKeys": "Dengan Pilih dan elemen dipilih: 1 lurus, 2 lengkung, 3 licin, 8 pisahkan pemegang",
+  "shortcuts.sketchAltPointHandle": "Dengan Pilih: klik pada titik menukar antara sudut dan titik licin; seret pemegang memisahkan kedua-dua pemegang",
   "shortcuts.sketchHandleNudge": "Gerakkan pemegang lengkung yang diklik satu langkah grid (Shift: langkah lebih besar, Alt: satu perlima langkah itu)",
   "shortcuts.sketchDrawCursor": "Semasa melukis: gerakkan titik seterusnya satu langkah grid (Shift: langkah lebih besar, Alt: seperlima); Enter meletakkan titik",
   "shortcuts.sketchShiftSelect": "Dengan Pilih: tambah titik, garis atau bentuk pada pilihan atau keluarkannya; dengan Shift kotak menambah apa yang dimuatnya",

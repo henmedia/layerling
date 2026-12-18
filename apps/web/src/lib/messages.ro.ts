@@ -1948,6 +1948,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.sketchSwitches": "Activează sau dezactivează o opțiune de desen: 6 Linie de construcție, 7 Linie din mijloc, 8 Separă mânerele Bézier (cât timp nu se desenează nicio linie)",
   "shortcuts.sketchTraceKeys": "Urmărește și Taie pe o imagine: închide linia trasată sau aruncă-o",
   "shortcuts.sketchEditKeys": "Cu Selectează și ceva selectat: 1 dreaptă, 2 curbă, 3 netedă, 8 separă mânerele",
+  "shortcuts.sketchAltPointHandle": "Cu Selectează: clic pe un punct comută între colț și punct neted; tragerea unui mâner separă mânerele",
   "shortcuts.sketchHandleNudge": "Mută un mâner de curbă pe care ai făcut clic cu un pas de grilă (Shift: un pas mai mare, Alt: o cincime din el)",
   "shortcuts.sketchDrawCursor": "În timpul desenării: mută următorul punct cu un pas de grilă (Shift: pas mai mare, Alt: o cincime); Enter plasează punctul",
   "shortcuts.sketchShiftSelect": "Cu Selectare: adaugă un punct, o linie sau o formă la selecție sau scoate-o; cu Shift un cadru adaugă ce cuprinde",

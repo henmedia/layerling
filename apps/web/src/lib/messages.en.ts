@@ -1922,6 +1922,7 @@ export const MESSAGES_EN = {
   "shortcuts.sketchSwitches": "Turn a drawing switch on or off: 6 Construction line, 7 Line from the middle, 8 Split Bezier handles (while no line is being drawn)",
   "shortcuts.sketchTraceKeys": "Trace and Cut away on a picture: close the line laid, or throw it away",
   "shortcuts.sketchEditKeys": "With Select and something selected: 1 straight, 2 curve, 3 smooth, 8 split handles",
+  "shortcuts.sketchAltPointHandle": "With Select: click a point to switch between corner and smooth; drag a handle to split the handles",
   "shortcuts.sketchHandleNudge": "Move a clicked curve handle by one grid step (Shift: a larger step, Alt: a fifth of it)",
   "shortcuts.sketchDrawCursor": "While drawing: move the next point by one grid step (Shift: a larger step, Alt: a fifth of it); Enter sets the point",
   "shortcuts.sketchShiftSelect": "With Select: add a point, line or shape to the selection or take it out; with Shift a box adds what it holds",

@@ -1910,6 +1910,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchSwitches": "Slå en tegneinnstilling på eller av: 6 Konstruksjonslinje, 7 Linje fra midten, 8 Del Bézier-håndtak (når ingen linje tegnes)",
   "shortcuts.sketchTraceKeys": "Spor og skjær bort på et bilde: lukk den lagte linjen, eller kast den",
   "shortcuts.sketchEditKeys": "Med «Velg» og noe valgt: 1 rett, 2 kurve, 3 jevn, 8 del håndtak",
+  "shortcuts.sketchAltPointHandle": "Med Velg: klikk på et punkt bytter mellom hjørne og jevnt punkt; dra i et håndtak deler håndtakene",
   "shortcuts.sketchHandleNudge": "Flytt et valgt kurvehåndtak ett rutenettrinn (Shift: et større trinn, Alt: en femtedel av det)",
   "shortcuts.sketchDrawCursor": "Under tegning: flytt neste punkt ett rutenettsteg (Shift: større steg, Alt: en femtedel); Enter plasserer punktet",
   "shortcuts.sketchShiftSelect": "Med Velg: legg et punkt, en linje eller en form til utvalget eller ta den ut; med Shift legger en ramme til det den rommer",

@@ -2002,6 +2002,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchSwitches": "Activar o desactivar una opción de dibujo: 6 Línea de construcción, 7 Línea desde el centro, 8 Separar manejadores Bézier (mientras no se esté dibujando una línea)",
   "shortcuts.sketchTraceKeys": "Calcar y recortar en una imagen: cerrar la línea trazada o descartarla",
   "shortcuts.sketchEditKeys": "Con Seleccionar y algo seleccionado: 1 recto, 2 curva, 3 suave, 8 separar los tiradores",
+  "shortcuts.sketchAltPointHandle": "Con Seleccionar: clic en un punto cambia entre esquina y punto suave; arrastrar un tirador separa los tiradores",
   "shortcuts.sketchHandleNudge": "Mover un paso de cuadrícula el tirador de curva en el que has hecho clic (Mayús: un paso mayor; Alt: la quinta parte)",
   "shortcuts.sketchDrawCursor": "Al dibujar: mover el siguiente punto un paso de cuadrícula (Mayús: paso mayor, Alt: una quinta parte); Intro coloca el punto",
   "shortcuts.sketchShiftSelect": "Con Seleccionar: añadir un punto, una línea o una forma a la selección o quitarla; con Shift un recuadro añade lo que contiene",

@@ -231,6 +231,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["1", "2", "3", "4", "5"], label: "shortcuts.sketchTools" },
       { combos: ["6", "7", "8"], label: "shortcuts.sketchSwitches" },
       { combos: ["1", "2", "3", "8"], label: "shortcuts.sketchEditKeys" },
+      { combos: ["Alt+Click", "Alt+Drag"], label: "shortcuts.sketchAltPointHandle" },
       { combos: ["Enter", "Esc"], label: "shortcuts.sketchTraceKeys" },
       { combos: ["Shift"], label: "shortcuts.sketchAngleSnap" },
       { combos: ["Shift"], label: "shortcuts.sketchAxisLock" },

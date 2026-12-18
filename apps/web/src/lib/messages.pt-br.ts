@@ -1916,6 +1916,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchSwitches": "Ligar ou desligar uma opção de desenho: 6 Linha de construção, 7 Linha a partir do meio, 8 Separar alças Bézier (quando nenhuma linha está sendo desenhada)",
   "shortcuts.sketchTraceKeys": "Traçar e Cortar fora em uma imagem: fechar a linha traçada ou descartá-la",
   "shortcuts.sketchEditKeys": "Com Selecionar e algo selecionado: 1 reta, 2 curva, 3 suave, 8 separar alças",
+  "shortcuts.sketchAltPointHandle": "Com Selecionar: clicar em um ponto alterna entre canto e ponto suave; arrastar uma alça separa as alças",
   "shortcuts.sketchHandleNudge": "Mover uma alça de curva clicada um incremento da grade (Shift: um incremento maior, Alt: um quinto do incremento da grade)",
   "shortcuts.sketchDrawCursor": "Ao desenhar: mover o próximo ponto um passo da grade (Shift: passo maior, Alt: um quinto); Enter posiciona o ponto",
   "shortcuts.sketchShiftSelect": "Com Selecionar: adicionar um ponto, uma linha ou uma forma à seleção ou tirá-la; com Shift, uma caixa adiciona o que contém",
