@@ -22,6 +22,7 @@ const svgLoader = new SVGLoader();
 type SvgPathStyle = {
   fill?: string;
   fillOpacity?: number;
+  fillRule?: string;
   opacity?: number;
   stroke?: string;
   strokeOpacity?: number;
@@ -885,7 +886,13 @@ function extrusionProfileFromPath(path: THREE.ShapePath) {
   profile.color.copy(path.color);
   profile.subPaths.push(...closedSubPaths);
   const userData = (path as THREE.ShapePath & { userData?: { style?: SvgPathStyle; node?: Element } }).userData;
-  (profile as THREE.ShapePath & { userData?: { style?: SvgPathStyle; node?: Element } }).userData = userData;
+  // A closed-stroke path has fill="none", so fill-rule was never visually relevant in the drawing; ShapePath.toShapes
+  // defaults to "nonzero" and would drop a same-winding inner hole unless we default stroke profiles to "evenodd"
+  // (matching pre-r185 SVGLoader.createShapes and separate closed-stroke elements).
+  (profile as THREE.ShapePath & { userData?: { style?: SvgPathStyle; node?: Element } }).userData = {
+    ...userData,
+    style: { ...userData?.style, fillRule: userData?.style?.fillRule ?? "evenodd" },
+  };
   return profile;
 }
 
