@@ -64,7 +64,7 @@ describe("the shape library's sections (#1170)", () => {
 describe("searching the shape library (#1170)", () => {
   it("finds the port opening by USB, through the words of the command search", () => {
     setLanguage("en", false);
-    expect(search("USB")).toEqual([expect.objectContaining({ id: "holes", total: 6, shapes: [expect.objectContaining({ id: "port" })] })]);
+    expect(search("USB")).toEqual([expect.objectContaining({ id: "holes", total: 7, shapes: [expect.objectContaining({ id: "port" })] })]);
   });
 
   it("shows what really matches for a word with several meanings: pipe is the cylinder, the tube and the pipe clamp", () => {

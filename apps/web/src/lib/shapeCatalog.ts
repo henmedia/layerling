@@ -161,6 +161,7 @@ import {
   DEFAULT_TEARDROP_WIDTH,
   teardropHeightForTipAngle,
 } from "@/lib/teardropGeometry";
+import { DEFAULT_KEYHOLE_DEPTH, DEFAULT_KEYHOLE_HEAD, DEFAULT_KEYHOLE_LENGTH, DEFAULT_KEYHOLE_LIP, DEFAULT_KEYHOLE_SHANK, normalizeKeyholeLip, normalizeKeyholeShank } from "@/lib/keyholeShape";
 import { DEFAULT_PORT_DEPTH, DEFAULT_PORT_PRESET, normalizePortClearance, normalizePortCorner, normalizePortProfile, PORT_PRESETS } from "@/lib/portGeometry";
 import { DEFAULT_LOFT, loftFieldsFromMeasures, loftFrameSize, normalizeLoftMeasures } from "@/lib/loftGeometry";
 import { DEFAULT_VASE_SIZE, normalizeVaseSettings, vasePurposeChoice } from "@/lib/vaseSettings";
@@ -363,6 +364,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   latch: "shape.latch",
   rib: "shape.rib",
   teardrop: "shape.teardrop",
+  keyhole: "shape.keyhole",
   port: "shape.port",
   loft: "shape.loft",
   vase: "shape.vase",
@@ -409,6 +411,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "doubleCountersink", name: "Double Countersink", src: "assets/editor/shape-icons-gray/doubleCountersink.png", menuIcon: "assets/editor/shape-icons-gray/doubleCountersink.png", kind: "doubleCountersink", color: "#6b8a8a", hole: true },
   { id: "teardrop", name: "Teardrop", src: "assets/editor/shape-icons-gray/teardrop.png", menuIcon: "assets/editor/shape-icons-gray/teardrop.png", kind: "teardrop", color: "#7d6a9c" },
   { id: "port", name: "Port opening", src: "assets/editor/shape-icons-gray/port.png", menuIcon: "assets/editor/shape-icons-gray/port.png", kind: "port", color: "#5b7d99", hole: true },
+  { id: "keyhole", name: "Keyhole hanger", src: "assets/editor/shape-icons-gray/keyhole.png", menuIcon: "assets/editor/shape-icons-gray/keyhole.png", kind: "keyhole", color: "#8a6f5a", hole: true },
   { id: "text", name: "Text", src: "assets/editor/shape-icons-gray/text.png", menuIcon: "assets/editor/shape-icons-gray/text.png", kind: "text", color: "#cf101b" },
   { id: "thread", name: "Thread", src: "assets/editor/shape-icons-gray/thread.png", menuIcon: "assets/editor/shape-icons-gray/thread.png", kind: "thread", color: "#8a98a6" },
   { id: "finishingWasher", name: "Finishing Washer", src: "assets/editor/shape-icons-gray/finishingWasher.png", menuIcon: "assets/editor/shape-icons-gray/finishingWasher.png", kind: "finishingWasher", color: "#9aa4ae" },
@@ -963,6 +966,8 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   if (kind === "teardrop") {
     return { width: DEFAULT_TEARDROP_WIDTH, depth: DEFAULT_TEARDROP_DEPTH, height: Math.round(teardropHeightForTipAngle(DEFAULT_TEARDROP_WIDTH, DEFAULT_TEARDROP_TIP_ANGLE) * 100) / 100 };
   }
+  // The picture frame's keyhole (Discussion #2788): an 8.5 mm head hole, 6 mm for the head to slide, a 2 mm lip over a 3.5 mm chamber.
+  if (kind === "keyhole") return { width: DEFAULT_KEYHOLE_HEAD, depth: DEFAULT_KEYHOLE_LENGTH, height: DEFAULT_KEYHOLE_DEPTH };
   if (kind === "port") {
     const preset = PORT_PRESETS[DEFAULT_PORT_PRESET];
     return { width: preset.width, depth: DEFAULT_PORT_DEPTH, height: preset.height };
@@ -1055,6 +1060,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
   if (kind === "halfSphere" || kind === "paraboloid") return { steps: 32 };
   if (kind === "cone") return { topRadius: 0, baseRadius: dimensions.width / 2 };
   if (kind === "curvedCone") return { curvedConeTop: DEFAULT_CURVED_CONE_TOP, curvedConeBend: DEFAULT_CURVED_CONE_BEND };
+  if (kind === "keyhole") return { keyholeShank: DEFAULT_KEYHOLE_SHANK, keyholeLip: DEFAULT_KEYHOLE_LIP };
   if (kind === "head") return { headCrown: DEFAULT_HEAD_CROWN, headJaw: DEFAULT_HEAD_JAW, headNeck: DEFAULT_HEAD_NECK, headTop: DEFAULT_HEAD_TOP };
   if (kind === "screwBoss") return { screwBossFastener: DEFAULT_SCREW_BOSS_FASTENER, screwBossSize: DEFAULT_SCREW_BOSS_SIZE };
   if (kind === "snapFit") {
@@ -1296,6 +1302,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     baseRadius: shape.baseRadius,
     curvedConeTop: shape.curvedConeTop,
     curvedConeBend: shape.curvedConeBend,
+    keyholeShank: shape.keyholeShank,
+    keyholeLip: shape.keyholeLip,
     headCrown: shape.headCrown,
     headJaw: shape.headJaw,
     headNeck: shape.headNeck,
@@ -1817,7 +1825,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   roof: true, text: true, roundRoof: true, halfSphere: true, paraboloid: true, curvedCone: true, head: true, torus: true, tube: true, bentTube: true,
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
-  doubleCountersink: true, finishingWasher: true, teardrop: true, port: true, loft: true, vase: true, thread: true, spring: true,
+  doubleCountersink: true, finishingWasher: true, teardrop: true, keyhole: true, port: true, loft: true, vase: true, thread: true, spring: true,
   gridfinity: true, ring: true, wedge: true, cove: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, gratingPlatform: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
@@ -2156,13 +2164,15 @@ export function makeShapeFromAsset(
     pictureFrame: asset.kind === "pictureFrame" ? normalizePictureFrameSettings(undefined) : undefined,
     coveLand: asset.kind === "cove" ? normalizeCoveLand(width, height, customization.coveLand) : undefined,
     coveRadius: asset.kind === "cove" ? normalizeCoveRadius(width, height, customization.coveRadius, normalizeCoveLand(width, height, customization.coveLand) ?? 0) : undefined,
-    sides: asset.kind === "cylinder" || asset.kind === "ellipse" || asset.kind === "slot" || asset.kind === "cone" || asset.kind === "curvedCone" || asset.kind === "head" || asset.kind === "tube" || asset.kind === "ring" || asset.kind === "counterbore" || asset.kind === "countersink" || asset.kind === "doubleCountersink" || asset.kind === "finishingWasher" || asset.kind === "teardrop" || asset.kind === "torus" ? customization.sides : asset.kind === "sector" ? normalizeSectorSides(customization.sides) : asset.kind === "roundRoof" ? customization.sides ?? 64 : asset.kind === "pyramid" ? customization.sides ?? 4 : asset.kind === "trapezohedron" ? normalizeTrapezohedronSides(customization.sides) : asset.kind === "polygon" ? customization.sides ?? 6 : undefined,
+    sides: asset.kind === "cylinder" || asset.kind === "ellipse" || asset.kind === "slot" || asset.kind === "cone" || asset.kind === "curvedCone" || asset.kind === "head" || asset.kind === "tube" || asset.kind === "ring" || asset.kind === "counterbore" || asset.kind === "countersink" || asset.kind === "doubleCountersink" || asset.kind === "finishingWasher" || asset.kind === "teardrop" || asset.kind === "keyhole" || asset.kind === "torus" ? customization.sides : asset.kind === "sector" ? normalizeSectorSides(customization.sides) : asset.kind === "roundRoof" ? customization.sides ?? 64 : asset.kind === "pyramid" ? customization.sides ?? 4 : asset.kind === "trapezohedron" ? normalizeTrapezohedronSides(customization.sides) : asset.kind === "polygon" ? customization.sides ?? 6 : undefined,
     bevel: asset.kind === "cylinder" || asset.kind === "ellipse" || asset.kind === "slot" ? 0 : asset.kind === "tube" || asset.kind === "ring" ? (washerStart ? washerStart.bevel : customization.bevel ?? 4) : asset.kind === "text" ? customization.bevel : undefined,
     segments: asset.kind === "cylinder" || asset.kind === "ellipse" || asset.kind === "slot" ? 1 : asset.kind === "text" ? customization.segments : undefined,
     topRadius: asset.kind === "cone" ? customization.topRadius ?? 0 : undefined,
     baseRadius: asset.kind === "cone" ? customization.baseRadius ?? width / 2 : undefined,
     curvedConeTop: asset.kind === "curvedCone" ? normalizeCurvedConeTop(customization.curvedConeTop) : undefined,
     curvedConeBend: asset.kind === "curvedCone" ? normalizeCurvedConeBend(customization.curvedConeBend) : undefined,
+    keyholeShank: asset.kind === "keyhole" ? normalizeKeyholeShank(customization.keyholeShank ?? DEFAULT_KEYHOLE_SHANK, Math.min(width, depth)) : undefined,
+    keyholeLip: asset.kind === "keyhole" ? normalizeKeyholeLip(customization.keyholeLip ?? DEFAULT_KEYHOLE_LIP, height) : undefined,
     headCrown: asset.kind === "head" ? normalizeHeadCrown(customization.headCrown) : undefined,
     headJaw: asset.kind === "head" ? normalizeHeadJaw(customization.headJaw) : undefined,
     headNeck: asset.kind === "head" ? normalizeHeadNeck(customization.headNeck) : undefined,

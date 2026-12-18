@@ -42,6 +42,7 @@ export type ShapeKind =
   | "doubleCountersink"
   | "finishingWasher"
   | "teardrop"
+  | "keyhole"
   | "port"
   | "loft"
   | "vase"
@@ -163,6 +164,10 @@ export type ShapeCustomization = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Keyhole (Discussion #2788): the width of the slot for the screw's shank, mm. */
+  keyholeShank?: number;
+  /** Keyhole: the thickness of the lip the screw's head hooks behind, mm. */
+  keyholeLip?: number;
   /** Head (Discussion #2744): how far the brow line lies below the top, as a share of the height. */
   headCrown?: number;
   /** Head: the width at the cheeks as a share of the width at the brow. */
@@ -1574,6 +1579,10 @@ export type WorkplaneShape = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Keyhole (Discussion #2788): the width of the slot for the screw's shank, mm. */
+  keyholeShank?: number;
+  /** Keyhole: the thickness of the lip the screw's head hooks behind, mm. */
+  keyholeLip?: number;
   /** Head (Discussion #2744): how far the brow line lies below the top, as a share of the height. */
   headCrown?: number;
   /** Head: the width at the cheeks as a share of the width at the brow. */
