@@ -81,6 +81,23 @@
   },
   {
     "title": {
+      "en": "Print check about 2 times faster on very large designs",
+      "da": "Printtjek cirka 2 gange hurtigere på meget store designs",
+      "de": "Druckprüfung bei sehr großen Entwürfen etwa 2-mal schneller"
+    },
+    "body": {
+      "en": "With many separate bodies the print check took far longer than it needed: with 1000 bodies it now takes 6.2 s instead of 11.3 s, with the same result. Sorting the object list by name is about twice as fast too.",
+      "da": "Med mange separate legemer tog printtjekket langt længere tid end nødvendigt: med 1000 legemer tager det nu 6,2 s i stedet for 11,3 s, med samme resultat. Sortering af objektlisten efter navn er også cirka dobbelt så hurtig.",
+      "de": "Bei vielen einzelnen Körpern brauchte die Druckprüfung viel länger als nötig: bei 1000 Körpern dauert sie jetzt 6,2 s statt 11,3 s, mit demselben Ergebnis. Auch das Sortieren der Objektliste nach Namen geht etwa doppelt so schnell."
+    },
+    "topic": {
+      "en": "Speed",
+      "da": "Hastighed",
+      "de": "Tempo"
+    }
+  },
+  {
+    "title": {
       "en": "Slip cast molds: clean pieces on more vessels",
       "da": "Støbeforme til støbeler: rene dele på flere emner",
       "de": "Schlickergussformen: saubere Teile bei mehr Gefäßen"
