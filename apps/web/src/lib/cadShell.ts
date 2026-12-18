@@ -869,6 +869,45 @@ export function threadShellCoreOf(parts: readonly CadModifierMeshPart[]): Thread
   return { radius, ...(bottom > 0 ? { bottom } : {}), height: thread.height, ...(thread.transform ? { transform: thread.transform } : {}) };
 }
 
+export type PulleyShellPlan = { kind: "core"; core: ThreadShellCore } | { kind: "refuse" };
+
+/**
+ * Hollowing plan for a lone GT2 timing pulley: OCCT's thick solid hangs (>10 s) over the stacked
+ * flanges, hub, and 20-tooth band. A pulley that already has a through-bore or bearing seat is
+ * refused immediately; a solid pulley without a bore is hollowed through its cylindrical inner core,
+ * as threaded rods are (#1687).
+ */
+export function pulleyShellPlanOf(parts: readonly CadModifierMeshPart[]): PulleyShellPlan | null {
+  if (parts.length !== 1) return null;
+  const [part] = parts;
+  const profile = part.profile;
+  const pulley = profile?.pulley;
+  if (!profile || !pulley || part.hole) return null;
+  if (pulley.boreRadius > 0 || pulley.bearing) return { kind: "refuse" };
+  const loop = profile.loops[0];
+  if (!loop) return { kind: "refuse" };
+  let minRadius = Math.hypot(loop.x, loop.z);
+  for (const seg of loop.segments) {
+    minRadius = Math.min(minRadius, Math.hypot(seg.x, seg.z));
+    if (seg.kind === "arc") {
+      const mid = (seg.start + seg.end) / 2;
+      minRadius = Math.min(minRadius, Math.hypot(seg.cx + seg.rx * Math.cos(mid), seg.cz + seg.rz * Math.sin(mid)));
+    }
+  }
+  for (const disc of pulley.discs) {
+    minRadius = Math.min(minRadius, disc.radius);
+  }
+  if (!(minRadius > 0) || !(profile.height > 0)) return { kind: "refuse" };
+  return {
+    kind: "core",
+    core: {
+      radius: minRadius,
+      height: profile.height,
+      ...(profile.transform ? { transform: profile.transform } : {}),
+    },
+  };
+}
+
 const Z_TO_Y_UP = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
 /** How far the core reaches past the thread's ends, so an open end of the cavity goes cleanly through them. */
 const CORE_OVERHANG = 0.001;

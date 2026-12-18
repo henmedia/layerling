@@ -22,7 +22,7 @@ import { DEFAULT_SHELL_SHELF_HEIGHT, clampShellShelfHeight, shellShelfEntry, she
 import { shellOpenSides } from "@/lib/shellLimits";
 import { offsetTorusRadii, torusSolid } from "@/lib/cadTorus";
 import { boxFrameSolid } from "@/lib/cadBoxFrame";
-import { CANNOT_OFFSET_MESSAGE, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, shellLoftByCavity, shellSolid, shellSolidOutward, shellThreadByCore, threadShellCoreOf, type ThreadShellCore } from "@/lib/cadShell";
+import { CANNOT_HOLLOW_MESSAGE, CANNOT_OFFSET_MESSAGE, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, pulleyShellPlanOf, shellLoftByCavity, shellSolid, shellSolidOutward, shellThreadByCore, threadShellCoreOf, type PulleyShellPlan, type ThreadShellCore } from "@/lib/cadShell";
 import { chamfilletSolid } from "@/lib/cadChamfillet";
 import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
 import { outwardEdgeSolid } from "@/lib/cadOutwardEdge";
@@ -68,6 +68,8 @@ let faceHandles: ShapeHandle[] = [];
 let faceOwners: number[] = [];
 // A lone threaded rod or screw is hollowed through its plain core (#1687); set by prepare.
 let threadShellCore: ThreadShellCore | null = null;
+// A lone GT2 timing pulley: hollowed through its inner core when solid, refused immediately when bored.
+let pulleyShellPlan: PulleyShellPlan | null = null;
 /** The one plain torus the session holds, placed without stretching: its offset is a torus too (#2187). */
 let offsetTorus: { primitive: Extract<CadModifierPrimitivePart, { kind: "torus" }>; scale: number } | null = null;
 // The last body prepared, so a crash of the kernel in the middle of a search can bring it back (Discussion #1970).
@@ -113,6 +115,7 @@ function releaseSession(cad: OcctKernel) {
     // The arena may already be empty after an operation failure.
   }
   threadShellCore = null;
+  pulleyShellPlan = null;
   offsetTorus = null;
   baseShape = null;
   baseSolids = [];
@@ -1236,6 +1239,7 @@ function verwirfKernel(cad: OcctKernel | null) {
   faceHandles = [];
   faceOwners = [];
   threadShellCore = null;
+  pulleyShellPlan = null;
   offsetTorus = null;
   // The body's meshes go with the kernel: only a size search that restarts it keeps them, and puts them back.
   lastPrepare = null;
@@ -1537,6 +1541,7 @@ function prepareSession(activeCad: OcctKernel, request: Extract<CadModifierWorke
   }
   const exactReport = sumExactReports(exactReports);
   threadShellCore = threadShellCoreOf(request.parts);
+  pulleyShellPlan = pulleyShellPlanOf(request.parts);
   offsetTorus = plainTorusOf(request.parts);
   const collected = collectEdges(activeCad, baseShape, request.sharpAngle, Boolean(request.suppressTreatmentDetailEdges), true);
   edgeHandles = collected.handles;
@@ -1656,12 +1661,18 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
         // A threaded rod or screw is hollowed through its core, a loft through its own cavity; the floor of its own
         // hollows them the same way (Antigravity round 34: the plain shell over a thread ran past the time limit).
         const core = threadShellCore;
+        const pulleyPlan = pulleyShellPlan;
         const loftCavity = request.shellLoftCavity;
+        if (baseSolids.length === 1 && pulleyPlan?.kind === "refuse") {
+          throw new Error(CANNOT_HOLLOW_MESSAGE);
+        }
         const ownHollow: ((thickness: number) => ShapeHandle | null) | undefined = baseSolids.length !== 1
           ? undefined
           : core
             ? (thickness) => shellThreadByCore(activeCad, solid, core, thickness, request.shellOpenings ?? "none", request.shellEdges)
-            : loftCavity ? (thickness) => shellLoftByCavity(activeCad, solid, loftCavity, thickness, request.shellOpenings ?? "none") : undefined;
+            : pulleyPlan?.kind === "core"
+              ? (thickness) => shellThreadByCore(activeCad, solid, pulleyPlan.core, thickness, request.shellOpenings ?? "none", request.shellEdges)
+              : loftCavity ? (thickness) => shellLoftByCavity(activeCad, solid, loftCavity, thickness, request.shellOpenings ?? "none") : undefined;
         component = ownHollow?.(request.amount) ?? shellSolid(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges);
         // A floor of its own (#2466) goes in before everything that stands on the floor. A stacking foot or a Gridfinity
         // floor sets the floor itself.
