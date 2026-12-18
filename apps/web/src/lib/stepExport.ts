@@ -568,29 +568,46 @@ function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
  */
 const STEP_BODY_MIN_VOLUME = 0.001;
 
-/** True for a body of solids whose volume is a speck's; a shell, a surface or a volume the kernel cannot tell is none. */
-function isSpeck(brep: Brep, shape: Parameters<Brep["measureVolume"]>[0]): boolean {
+/** What brepjs took out of a shape goes from the kernel at once, but not the shape it was taken from nor what is kept. */
+function releaseSolids(brep: Brep, solids: Array<{ wrapped: ShapeHandle }>, keep: Array<{ wrapped: ShapeHandle }>) {
+  const kept = new Set(keep.map((solid) => solid.wrapped));
+  const kernel = occtKernel();
+  if (kernel) releaseKernelHandles(kernel, solids.map((solid) => solid.wrapped).filter((handle) => !kept.has(handle)));
+}
+
+/**
+ * Takes the specks out of one part: those inside a part that holds several solids (it is repacked without them), or
+ * the whole part where nothing but specks is in it, which it says by returning true. A shell or a surface is no speck,
+ * nor is a volume the kernel cannot tell. The volumes are read from the solids one by one: reading a compound's makes
+ * kernel shapes that stay until the file is written.
+ */
+function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureVolume"]>[0] }): boolean {
+  let solids: ReturnType<Brep["getSolids"]> = [];
+  let keep: Array<{ wrapped: unknown }> = [part.shape];
   try {
-    if (brep.getSolids(shape).length === 0) return false;
-    const volume = brep.measureVolume(shape);
-    return volume.ok && Number.isFinite(volume.value) && Math.abs(volume.value) < STEP_BODY_MIN_VOLUME;
+    solids = brep.getSolids(part.shape);
+    if (solids.length === 0) return false;
+    const isSpeck = (solid: (typeof solids)[number]) => {
+      const volume = brep.measureVolume(solid);
+      return volume.ok && Number.isFinite(volume.value) && Math.abs(volume.value) < STEP_BODY_MIN_VOLUME;
+    };
+    const kept = solids.filter((solid) => !isSpeck(solid));
+    if (kept.length === 0) return true;
+    if (kept.length < solids.length) {
+      const repacked = kept.length === 1 ? kept[0] : brep.compound(kept);
+      part.shape = repacked as typeof part.shape;
+      keep = [repacked];
+    }
+    return false;
   } catch (error) {
     throwIfKernelBroken(error);
     return false;
-  }
-}
-
-/** A part holding several solids without its specks, or null where nothing is left out. */
-function withoutSpecks(brep: Brep, shape: Parameters<Brep["measureVolume"]>[0]): unknown {
-  try {
-    const solids = brep.getSolids(shape);
-    if (solids.length < 2) return null;
-    const kept = solids.filter((solid) => !isSpeck(brep, solid));
-    if (kept.length === 0 || kept.length === solids.length) return null;
-    return kept.length === 1 ? kept[0] : brep.compound(kept);
-  } catch (error) {
-    throwIfKernelBroken(error);
-    return null;
+  } finally {
+    // What getSolids made goes now, not when the page's garbage collector finds it, but not what the part still is.
+    const kept = new Set(keep.map((solid) => solid.wrapped));
+    for (const solid of solids) {
+      if (!kept.has(solid.wrapped)) solid.delete();
+    }
   }
 }
 
@@ -1337,14 +1354,10 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
     const parts = (await buildScope(brep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS })).map((part) => ({ shape: toCadZUp(brep, part.solid), name: sanitizeStepPartName(part.name), color: part.color }));
 
     // Specks of no volume stay out of the file (#2792): inside a part that holds several solids, and whole parts.
-    for (const part of parts) {
-      const kept = withoutSpecks(brep, part.shape);
-      if (kept) part.shape = kept as typeof part.shape;
-    }
-    if (parts.length > 1) {
-      const solid = parts.filter((part) => !isSpeck(brep, part.shape));
+    const specks = parts.map((part) => dropSpecksFromPart(brep, part));
+    if (parts.length > 1 && specks.some(Boolean) && !specks.every(Boolean)) {
       // Only specks go; if every body is one, all stay.
-      if (solid.length > 0 && solid.length < parts.length) parts.splice(0, parts.length, ...solid);
+      parts.splice(0, parts.length, ...parts.filter((_part, index) => !specks[index]));
     }
 
     if (parts.length === 0) {
