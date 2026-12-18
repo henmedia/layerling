@@ -76,6 +76,53 @@ function circleFrom(ring: readonly THREE.Vector3[], start: number): [number, num
   return radius < 1e-4 || ring.some((p) => Math.abs(Math.hypot(p.x - x, p.y - y) - radius) > Math.max(0.001, radius * 0.0001)) ? null : [x, y, radius];
 }
 
+/**
+ * Fallback bore fit when a curved surface or cross-bore slices mid-facet across a polygonal cylinder,
+ * placing intersection vertices inside the circumscribed circle by up to the chord sagitta R*(1-cos(pi/N)).
+ * Every wall face of a regular N-gon bore still lies at the same inward apothem from its centre.
+ */
+function circleFromWalls(
+  componentWalls: readonly { normal: THREE.Vector3; midpoint: THREE.Vector3 }[],
+  ring: readonly THREE.Vector3[],
+): [number, number, number] | null {
+  if (componentWalls.length < 8) return null;
+  let mx0 = 0, my0 = 0;
+  for (const wall of componentWalls) { mx0 += wall.midpoint.x; my0 += wall.midpoint.y; }
+  mx0 /= componentWalls.length;
+  my0 /= componentWalls.length;
+  let s00 = 0, s01 = 0, s02 = 0, s11 = 0, s12 = 0, s22 = 0;
+  let b0 = 0, b1 = 0, b2 = 0;
+  for (const wall of componentWalls) {
+    const nx = wall.normal.x, ny = wall.normal.y;
+    const rhs = nx * (wall.midpoint.x - mx0) + ny * (wall.midpoint.y - my0);
+    s00 += nx * nx; s01 += nx * ny; s02 += nx;
+    s11 += ny * ny; s12 += ny; s22 += 1;
+    b0 += nx * rhs; b1 += ny * rhs; b2 += rhs;
+  }
+  const det = s00 * (s11 * s22 - s12 * s12) - s01 * (s01 * s22 - s12 * s02) + s02 * (s01 * s12 - s11 * s02);
+  if (Math.abs(det) < 1e-9) return null;
+  const x = mx0 + (b0 * (s11 * s22 - s12 * s12) - s01 * (b1 * s22 - s12 * b2) + s02 * (b1 * s12 - s11 * b2)) / det;
+  const y = my0 + (s00 * (b1 * s22 - s12 * b2) - b0 * (s01 * s22 - s12 * s02) + s02 * (s01 * b2 - b1 * s02)) / det;
+  const apothem = -(s00 * (s11 * b2 - b1 * s12) - s01 * (s01 * b2 - b1 * s02) + b0 * (s01 * s12 - s11 * s02)) / det;
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(apothem) || apothem < 1e-4) return null;
+  const planeTol = Math.max(0.001, apothem * 0.0002);
+  const normalAngles = new Set<number>();
+  for (const wall of componentWalls) {
+    const dist = wall.normal.x * (x - wall.midpoint.x) + wall.normal.y * (y - wall.midpoint.y);
+    if (Math.abs(dist - apothem) > planeTol) return null;
+    normalAngles.add(Math.round(Math.atan2(wall.normal.y, wall.normal.x) * 100));
+  }
+  if (normalAngles.size < 8) return null;
+  let minR = Infinity, maxR = 0;
+  for (const p of ring) {
+    const r = Math.hypot(p.x - x, p.y - y);
+    if (r < minR) minR = r;
+    if (r > maxR) maxR = r;
+  }
+  if (minR < apothem - planeTol || maxR > apothem / Math.cos(Math.PI / 8) + planeTol) return null;
+  return [x, y, maxR];
+}
+
 /** Recognize complete, inward-facing cylindrical walls, not outside bosses.
  * Connected walls are fitted in view space so booleans/imported meshes work too.
  * Only round bores parallel to a standard view axis are called out. */
@@ -169,7 +216,9 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
       if (ring.length < 8) return false;
       // Three well-separated points determine the circle; every vertex must fit. From another start when they do not: a
       // corner beside the bore that nicks its rim leaves a point a hair off the circle, and one drawn through it misses.
-      const circle = [0, 1 / 3, 2 / 3].reduce<[number, number, number] | null>((found, share) => found ?? circleFrom(ring, Math.floor(ring.length * share)), null);
+      // When a curved surface or cross-bore cuts mid-facet across a polygonal cylinder, fall back to fitting the wall planes.
+      const circle = [0, 1 / 3, 2 / 3].reduce<[number, number, number] | null>((found, share) => found ?? circleFrom(ring, Math.floor(ring.length * share)), null)
+        ?? circleFromWalls(component.map((i) => walls[i]!), ring);
       if (!circle) return false;
       const [x, y, radius] = circle;
       const angles = ring.map((p) => Math.atan2(p.y - y, p.x - x)).sort((a, b) => a - b);
