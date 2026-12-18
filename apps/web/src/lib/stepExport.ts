@@ -568,13 +568,6 @@ function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
  */
 const STEP_BODY_MIN_VOLUME = 0.001;
 
-/** What brepjs took out of a shape goes from the kernel at once, but not the shape it was taken from nor what is kept. */
-function releaseSolids(brep: Brep, solids: Array<{ wrapped: ShapeHandle }>, keep: Array<{ wrapped: ShapeHandle }>) {
-  const kept = new Set(keep.map((solid) => solid.wrapped));
-  const kernel = occtKernel();
-  if (kernel) releaseKernelHandles(kernel, solids.map((solid) => solid.wrapped).filter((handle) => !kept.has(handle)));
-}
-
 /**
  * Takes the specks out of one part: those inside a part that holds several solids (it is repacked without them), or
  * the whole part where nothing but specks is in it, which it says by returning true. A shell or a surface is no speck,
@@ -592,7 +585,7 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
       return volume.ok && Number.isFinite(volume.value) && Math.abs(volume.value) < STEP_BODY_MIN_VOLUME;
     };
     const kept = solids.filter((solid) => !isSpeck(solid));
-    if (kept.length === 0) return true;
+    if (kept.length === solids.length) return false;
     // A part with loose shells or faces beside its solids stays whole: the repacked one would have only the solids.
     const countFaces = (shape: Parameters<Brep["getFaces"]>[0]) => {
       const faces = brep.getFaces(shape);
@@ -600,11 +593,11 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
       return faces.length;
     };
     const looseFaces = countFaces(part.shape) > solids.reduce((sum, solid) => sum + countFaces(solid), 0);
-    if (kept.length < solids.length && !looseFaces) {
-      const repacked = kept.length === 1 ? kept[0] : brep.compound(kept);
-      part.shape = repacked as typeof part.shape;
-      keep = [repacked];
-    }
+    if (looseFaces) return false;
+    if (kept.length === 0) return true;
+    const repacked = kept.length === 1 ? kept[0] : brep.compound(kept);
+    part.shape = repacked as typeof part.shape;
+    keep = [repacked];
     return false;
   } catch (error) {
     throwIfKernelBroken(error);
