@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, eleventh pass, part 3 (damaged files):** About 20,000 damaged and hostile files went through every reader (layerling files, STL, OBJ, 3MF, SVG, DXF, STEP, pictures, fonts, settings, shared designs, AI bridge import): all refused with a message or opened, none hung or crashed the page. Two SVG cases did: a drawn vase outline with a very long zigzag ran out of stack, and an SVG repeating the same shape with holes many times took from 9 seconds to over a minute before it was refused; it is refused at once now.
+
 - **Whole-project check, eleventh pass, part 1 (new since the tenth pass):** Changing a keyhole hanger through the AI bridge keeps its shank slot narrower than the head hole and its lip thinner than the pocket, as the properties do, also when the box is made smaller; changing an outward fillet or chamfer through the AI bridge says that it runs outward.
 
 - **Text: the font list shows the font on the text, live (Discussion #2835, PeterSpie):** Moving the pointer or the arrow keys over a font in the list under Font now draws the selected text in that font in the 3D view, after a short pause so that running down a long list does not build every font. Nothing is written to the design and there is no history step; closing the list without choosing puts the old font back. Own fonts work too.
