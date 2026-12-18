@@ -218,7 +218,7 @@ export function HistoryViewOverlay({
   );
   const listTexts = useMemo(
     () => (listOpen ? Array.from({ length: count }, (_, state) => historyStepText(describeStep(state), accuracy)) : []),
-    [listOpen, count, describeStep, accuracy],
+    [listOpen, count, describeStep, accuracy, language],
   );
   // The list, newest at the top. The state the design stands at and the one shown always stay, whatever the filter says.
   const rows = useMemo(

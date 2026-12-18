@@ -242,7 +242,8 @@ import {
   normalizedBentTubeFields,
 } from "@/lib/bentTubeGeometry";
 import { DEFAULT_WASHER_SIZE, washerTubeFields } from "@/lib/washerSizes";
-import { getLanguage, t, type MessageKey } from "@/lib/i18n";
+import { getLanguage, t, translate, type MessageKey } from "@/lib/i18n";
+import type { Language } from "@/lib/languages";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { DEFAULT_VESA_CORNER, DEFAULT_VESA_HOLE, DEFAULT_VESA_THICKNESS, normalizeVesaHole, normalizeVesaSpacing, vesaDefaultSize, normalizeVesaCorner } from "@/lib/vesaPlate";
 import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGHT } from "@/lib/cagedLadder";
@@ -2551,9 +2552,9 @@ export function makeShapeFromAsset(
  * the stable identity used by tests and by projects saved before translation;
  * this is what a person reads, and what a new object is named after.
  */
-export function shapeAssetLabel(asset: Pick<ShapeAsset, "id" | "name">): string {
+export function shapeAssetLabel(asset: Pick<ShapeAsset, "id" | "name">, language: Language = getLanguage()): string {
   const key = Object.prototype.hasOwnProperty.call(SHAPE_LABEL_KEYS, asset.id) ? SHAPE_LABEL_KEYS[asset.id] : undefined;
-  return key ? t(key) : asset.name;
+  return key ? translate(language, key) : asset.name;
 }
 
 /** The translated kind name of a parametric shape, including washer, roof and legacy ring kinds. */
@@ -2631,15 +2632,39 @@ const NUMBERED_NAME_KEYS: readonly (readonly [RegExp, MessageKey])[] = [
 ];
 
 /** The interface wording of a name the editor handed out itself, or undefined for any other name. */
-function generatedNameLabel(name: string, partsToo = true): string | undefined {
+function generatedNameLabel(name: string, partsToo = true, language: Language = getLanguage()): string | undefined {
   const key = Object.prototype.hasOwnProperty.call(GENERATED_NAME_KEYS, name) ? GENERATED_NAME_KEYS[name] : undefined;
-  if (key) return t(key);
-  if (partsToo && Object.prototype.hasOwnProperty.call(PART_NAME_KEYS, name)) return t(PART_NAME_KEYS[name]);
+  if (key) return translate(language, key);
+  if (partsToo && Object.prototype.hasOwnProperty.call(PART_NAME_KEYS, name)) return translate(language, PART_NAME_KEYS[name]);
   for (const [pattern, numbered] of NUMBERED_NAME_KEYS) {
     const match = pattern.exec(name);
-    if (match) return t(numbered, { number: match[1] });
+    if (match) return translate(language, numbered, { number: match[1] });
   }
   return undefined;
+}
+
+/**
+ * The name a person reads in a given language. A name somebody typed is theirs and stays as it
+ * is; one of the English names the editor hands out itself ("Box", "Group",
+ * "Sketch extrusion") is shown in `language`. The stored name does not change, so switching the
+ * language switches these names along, and AI tools asking for English keep English names.
+ */
+export function displayShapeNameIn(
+  language: Language,
+  shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer">,
+): string {
+  const name = shape.name?.trim() ?? "";
+  const generated = generatedNameLabel(name, true, language);
+  if (generated) return generated;
+  // A building part is called after its part of the catalogue, in German or English (archPartModelText).
+  if (shape.kind === "archPart" && (!name || name === "Building part" || [...toolbarShapeAssets, ...archPartLibraryAssets].some((entry) => entry.kind === "archPart" && (shapeAssetLabel(entry, language) === name || shapeAssetLabel(entry) === name)))) return archPartModelText(archPartModelOf(shape.archPartModel), language).name;
+  // The library has entries the toolbar does not: the plant pot and the lampshade are vases under their own name.
+  const asset = toolbarShapeAssets.find((entry) => entry.kind === shape.kind && entry.name === name) ?? libraryShapeAssets.find((entry) => entry.kind === shape.kind && entry.name === name);
+  if (asset) return shapeAssetLabel(asset, language);
+  if (!name && shape.kind === "polygon" && shape.polygonRoof) return shapeAssetLabel(roofAsset, language);
+  // A washer is a tube underneath (#2556): without a name it is still called a washer.
+  if (!name && (shape.kind === "tube" || shape.kind === "ring") && shape.washer) return shapeAssetLabel(washerAsset, language);
+  return name || shapeAssetLabel({ id: shape.kind, name: shape.kind }, language);
 }
 
 /**
@@ -2649,18 +2674,7 @@ function generatedNameLabel(name: string, partsToo = true): string | undefined {
  * does not change, so switching the language switches these names along.
  */
 export function displayShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer">): string {
-  const name = shape.name?.trim() ?? "";
-  const generated = generatedNameLabel(name);
-  if (generated) return generated;
-  // A building part is called after its part of the catalogue, in German or English (archPartModelText).
-  if (shape.kind === "archPart" && (!name || name === "Building part" || [...toolbarShapeAssets, ...archPartLibraryAssets].some((entry) => entry.kind === "archPart" && shapeAssetLabel(entry) === name))) return archPartModelText(archPartModelOf(shape.archPartModel), getLanguage()).name;
-  // The library has entries the toolbar does not: the plant pot and the lampshade are vases under their own name.
-  const asset = toolbarShapeAssets.find((entry) => entry.kind === shape.kind && entry.name === name) ?? libraryShapeAssets.find((entry) => entry.kind === shape.kind && entry.name === name);
-  if (asset) return shapeAssetLabel(asset);
-  if (!name && shape.kind === "polygon" && shape.polygonRoof) return shapeAssetLabel(roofAsset);
-  // A washer is a tube underneath (#2556): without a name it is still called a washer.
-  if (!name && (shape.kind === "tube" || shape.kind === "ring") && shape.washer) return shapeAssetLabel(washerAsset);
-  return name || shapeAssetLabel({ id: shape.kind, name: shape.kind });
+  return displayShapeNameIn(getLanguage(), shape);
 }
 
 /** Whether the shape carries a name somebody gave it, not one the editor handed out ("Box", "Group"). */
