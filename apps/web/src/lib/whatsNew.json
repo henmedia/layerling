@@ -1,5 +1,245 @@
 [
   {
+    "version": "1.206.0",
+    "items": [
+      {
+        "title": {
+          "en": "Please save and reload all open layerling tabs",
+          "da": "Gem og genindlæs alle åbne layerling-faner",
+          "de": "Bitte alle offenen layerling-Tabs speichern und neu laden"
+        },
+        "body": {
+          "en": "One of the next versions changes how designs are stored in your browser, so that large designs save faster. A tab that still runs version 1.205.0 or older may then no longer be able to save. Designs that are already saved are not affected. To be safe, save your work, close all layerling tabs and windows and open layerling again. Tabs opened from this version on cope with the change.",
+          "da": "En af de næste versioner ændrer, hvordan design gemmes i din browser, så store design gemmes hurtigere. En fane, der stadig kører version 1.205.0 eller ældre, kan så måske ikke længere gemme. Design, der allerede er gemt, påvirkes ikke. For en sikkerheds skyld: Gem dit arbejde, luk alle layerling-faner og -vinduer, og åbn layerling igen. Faner, der åbnes fra og med denne version, kan håndtere ændringen.",
+          "de": "Eine der nächsten Versionen ändert, wie Entwürfe in deinem Browser gespeichert werden, damit große Entwürfe schneller gespeichert sind. Ein Tab, in dem noch Version 1.205.0 oder älter läuft, kann dann womöglich nicht mehr speichern. Bereits gespeicherte Entwürfe sind nicht betroffen. Geh auf Nummer sicher: Speichere deine Arbeit, schließe alle Tabs und Fenster mit layerling und öffne layerling neu. Tabs, die ab dieser Version geöffnet werden, kommen mit der Umstellung zurecht."
+        }
+      },
+      {
+        "title": {
+          "en": "Favourites in the shape library, and more sections to fold or hide",
+          "da": "Favoritter i formbiblioteket og flere afsnit at folde eller skjule",
+          "de": "Favoriten in der Formenbibliothek und mehr Abschnitte zum Ein- und Ausblenden"
+        },
+        "body": {
+          "en": "Shapes you marked as favourites now also show up in a Favourites section right after Recently used, in the same order as the favourites bar. Recently used and Favourites can be folded too, and Custom shapes, Recently used and Favourites can all be hidden in Choose sections (and folded with Fold all). Folding Custom shapes by hand hides its button row so only the header line remains.",
+          "da": "Former, du har markeret som favoritter, vises nu også i et Favoritter-afsnit lige efter Senest brugt, i samme rækkefølge som favoritlinjen. Senest brugt og Favoritter kan også foldes sammen, og Egne former, Senest brugt og Favoritter kan skjules under Vælg afsnit (og foldes med Fold alle). Når du folder Egne former sammen i hånden, skjules knaprækken, så kun overskriften bliver stående.",
+          "de": "Formen, die du als Favoriten markiert hast, erscheinen jetzt auch in einem eigenen Abschnitt Favoriten direkt hinter Zuletzt verwendet, in derselben Reihenfolge wie in der Favoritenleiste. Zuletzt verwendet und Favoriten lassen sich ebenfalls einklappen, und Eigene Formen, Zuletzt verwendet sowie Favoriten können unter Abschnitte wählen ausgeblendet (und mit Alle einklappen mitgeklappt) werden. Klappst du Eigene Formen von Hand zu, verschwindet auch ihre Knopfleiste, sodass nur die Kopfzeile bleibt."
+        },
+        "guide": {
+          "section": "addShape"
+        }
+      },
+      {
+        "title": {
+          "en": "Favourite designs on the start page",
+          "da": "Favoritdesign på startsiden",
+          "de": "Favoriten-Entwürfe auf der Startseite"
+        },
+        "body": {
+          "en": "With many designs in folders, you can now mark the ones you are working on via Add to favourites in their card menu. They appear in a Favourites row above the folders at the top level of the start page while staying in their own folders. Favourites are kept per browser.",
+          "da": "Med mange design i mapper kan du nu markere dem, du arbejder på, via Føj til favoritter i kortets menu. De vises i en Favoritter-række over mapperne øverst på startsiden og bliver i deres egne mapper. Favoritter gemmes per browser.",
+          "de": "Bei vielen Entwürfen in Ordnern kannst du diejenigen, an denen du gerade arbeitest, über „Zu Favoriten hinzufügen“ im Kartenmenü markieren. Sie erscheinen oben auf der Startseite über den Ordnern und bleiben trotzdem in ihren Ordnern. Favoriten werden pro Browser gespeichert."
+        },
+        "guide": {
+          "chapter": "files",
+          "section": "designFolders"
+        }
+      },
+      {
+        "title": {
+          "en": "Very fine surface textures no longer hang",
+          "da": "Meget fine overfladeteksturer hænger ikke længere",
+          "de": "Sehr feine Texturen hängen nicht mehr"
+        },
+        "body": {
+          "en": "Honeycomb, cells and bumps that are far too fine for a body used to keep the editor busy for half a minute. On a 100 mm cube with 1 mm honeycomb the preview now appears in under a second, coarser than asked, and the editor tells you so. Patterns that fit are cut as before, and over the budget no side stays coarse beside a fine one.",
+          "da": "Bikager, celler og knopper, der er alt for fine til en krop, kunne holde editoren optaget i et halvt minut. På en terning på 100 mm med bikager på 1 mm vises forhåndsvisningen nu på under et sekund, grovere end ønsket, og editoren siger det. Mønstre, der passer, skæres som før, og over grænsen bliver ingen side grov ved siden af en fin.",
+          "de": "Waben, Zellen und Noppen, die für einen Körper viel zu fein sind, hielten den Editor bisher eine halbe Minute auf. Bei einem 100-mm-Würfel mit 1-mm-Waben ist die Vorschau jetzt in unter einer Sekunde da, gröber als gewünscht, und der Editor sagt es dir. Muster, die passen, werden wie bisher geschnitten, und darüber bleibt keine Seite mehr grob neben einer feinen."
+        },
+        "guide": {
+          "section": "surfaceTexture"
+        }
+      },
+      {
+        "title": {
+          "en": "Two textures on one body",
+          "da": "To teksturer på én krop",
+          "de": "Zwei Texturen auf einem Körper"
+        },
+        "body": {
+          "en": "If the first texture is very dense, a second one on another face used to be missing. It now gets its share of the triangles. Small holes that could appear beside edges kept smooth are gone too.",
+          "da": "Hvis den første tekstur er meget tæt, manglede en anden på en anden flade. Nu får den sin del af trekanterne. Små huller, der kunne opstå ved siden af glatte kanter, er også væk.",
+          "de": "War die erste Textur sehr dicht, fehlte eine zweite auf einer anderen Fläche bisher. Jetzt bekommt sie ihren Anteil an den Dreiecken. Auch kleine Löcher, die neben glatt gelassenen Kanten entstehen konnten, sind weg."
+        },
+        "guide": {
+          "section": "surfaceTexture"
+        }
+      },
+      {
+        "title": {
+          "en": "Print checks have their own group",
+          "da": "Printtjek har fået deres egen gruppe",
+          "de": "Druckprüfungen in eigener Gruppe"
+        },
+        "body": {
+          "en": "Check clearance, Print check and Print analysis moved from Combine into a new group called Print, next to File. Like the other groups, you can move it or take it out in the settings.",
+          "da": "Tjek spillerum, Tjek print og Printanalyse er flyttet fra Kombinér til en ny gruppe, Udskriv, ved siden af Fil. Som de andre grupper kan du flytte den eller tage den ud i indstillingerne.",
+          "de": "Spiel prüfen, Druck prüfen und Druckanalyse sind aus „Verbinden“ in die neue Gruppe „Drucken“ neben „Datei“ gewandert. Wie jede Gruppe kannst du sie in den Einstellungen verschieben oder ausblenden."
+        },
+        "guide": {
+          "section": "printCheck"
+        }
+      },
+      {
+        "title": {
+          "en": "Up to 30 dividers each way",
+          "da": "Op til 30 skillevægge hver vej",
+          "de": "Bis zu 30 Trennwände je Richtung"
+        },
+        "body": {
+          "en": "A hollowed box and the Nordic Box now take up to 30 dividers across and 30 along instead of 8, for a row of cards, booklets or small parts.",
+          "da": "En udhulet kasse og Nordic-kassen kan nu have op til 30 skillevægge på tværs og 30 på langs i stedet for 8, til en række kort, hæfter eller smådele.",
+          "de": "Eine ausgehöhlte Kiste und die Nordic-Kiste nehmen jetzt bis zu 30 Trennwände quer und 30 längs statt 8, für eine Reihe Karten, Heftchen oder Kleinteile."
+        },
+        "guide": {
+          "section": "hollowing"
+        }
+      },
+      {
+        "title": {
+          "en": "Hole pattern: say how many",
+          "da": "Hulmønster: sig hvor mange",
+          "de": "Lochmuster: Anzahl vorgeben"
+        },
+        "body": {
+          "en": "On a flat face, a grid or staggered hole pattern now takes the holes per row and the number of rows. Staggered, 10 and 5 give exactly 48, say for a box of AA cells.",
+          "da": "På en plan flade kan et hulmønster i gitter eller forskudt nu få antal huller pr. række og antal rækker. Forskudt giver 10 og 5 præcis 48, for eksempel til en æske AA-batterier.",
+          "de": "Auf einer ebenen Fläche nimmt ein Lochmuster im Raster oder versetzt jetzt Löcher je Reihe und die Zahl der Reihen. Versetzt ergeben 10 und 5 genau 48, etwa für eine Kiste mit AA-Zellen."
+        },
+        "guide": {
+          "section": "holePattern"
+        }
+      },
+      {
+        "title": {
+          "en": "A warning that stays: designs from a newer layerling",
+          "da": "En advarsel, der bliver stående: designs fra en nyere layerling",
+          "de": "Eine Warnung, die stehen bleibt: Entwürfe aus einer neueren Version"
+        },
+        "body": {
+          "en": "If you open a design that a newer layerling saved, a window now tells you and stays until you close it. Your version may not know everything in it, and once you save, such parts can be lost for good. Get the newest version first, then open the file again.",
+          "da": "Åbner du et design, som en nyere layerling har gemt, siger et vindue det nu og bliver stående, til du lukker det. Din version kender måske ikke alt i det, og når du gemmer, kan den slags gå tabt for altid. Hent først den nyeste version, og åbn så filen igen.",
+          "de": "Öffnest du einen Entwurf, den eine neuere layerling-Version gespeichert hat, sagt dir das jetzt ein Fenster, das stehen bleibt, bis du es schließt. Deine Version kennt vielleicht nicht alles darin, und beim Speichern kann so etwas endgültig verloren gehen. Hol dir zuerst die neueste Version und öffne die Datei dann noch einmal."
+        },
+        "guide": {
+          "section": "importing"
+        }
+      },
+      {
+        "title": {
+          "en": "Stretched groups cut as they look",
+          "da": "Strakte grupper skærer, som de ser ud",
+          "de": "Gestreckte Gruppen schneiden, wie sie aussehen"
+        },
+        "body": {
+          "en": "A group with a turned or tilted part, stretched more one way than the other, now cuts exactly the hole you see, in the editor and in the STEP file. Before, the hole could be far off. If you group such an older design again, its hole changes to what is drawn.",
+          "da": "En gruppe med en drejet eller vippet del, strakt mere den ene vej end den anden, skærer nu præcis det hul, du ser, i editoren og i STEP-filen. Før kunne hullet være langt ved siden af. Grupperer du sådan et ældre design igen, ændrer hullet sig til det, der er tegnet.",
+          "de": "Eine Gruppe mit einem gedrehten oder gekippten Teil, in eine Richtung stärker gestreckt als in die andere, schneidet jetzt genau das Loch, das du siehst, im Editor und in der STEP-Datei. Vorher konnte das Loch weit danebenliegen. Gruppierst du so einen älteren Entwurf neu, ändert sich sein Loch auf das Gezeichnete."
+        }
+      },
+      {
+        "title": {
+          "en": "Save a copy from the “not saved” note",
+          "da": "Gem en kopi fra beskeden om, at intet er gemt",
+          "de": "Kopie speichern direkt aus der „Nicht gespeichert“-Meldung"
+        },
+        "body": {
+          "en": "When the browser cannot store your design, the red note now has a button that saves a copy to this computer with one click, as a LYL file without the undo steps. Nothing in the browser changes.",
+          "da": "Når browseren ikke kan gemme dit design, har den røde besked nu en knap, der gemmer en kopi på computeren med ét klik, som en LYL-fil uden fortryd-trin. I browseren ændres intet.",
+          "de": "Kann der Browser deinen Entwurf nicht speichern, hat die rote Meldung jetzt einen Knopf, der mit einem Klick eine Kopie auf dem Computer ablegt, als LYL-Datei ohne die Rückgängig-Schritte. Im Browser ändert sich nichts."
+        },
+        "guide": {
+          "section": "yourBackup"
+        }
+      },
+      {
+        "title": {
+          "en": "Split: place the connectors by hand",
+          "da": "Opdeling: placér samlingerne selv",
+          "de": "Teilen: Verbinder von Hand setzen"
+        },
+        "body": {
+          "en": "With Place by hand in the Split panel you click on the plane where dowels, plugs, magnets or dovetail tongues should go, for example where the part is thickest. A click on a cross takes it away again.",
+          "da": "Med Placér selv i opdelingsfeltet klikker du på planet, hvor dyvler, tappe, magneter eller svalehaler skal sidde, for eksempel hvor emnet er tykkest. Et klik på et kryds fjerner det igen.",
+          "de": "Mit „Von Hand setzen“ im Teilen-Fenster klickst du auf der Ebene an, wo Dübel, Zapfen, Magnete oder Schwalbenschwänze sitzen sollen, zum Beispiel dort, wo das Teil am dicksten ist. Ein Klick auf ein Kreuz nimmt es wieder weg."
+        },
+        "guide": {
+          "section": "splitting"
+        }
+      },
+      {
+        "title": {
+          "en": "Edges that run outward: negative fillet and chamfer",
+          "da": "Kanter, der løber udad: negativ afrunding og affasning",
+          "de": "Kanten nach außen: negative Verrundung und Fase"
+        },
+        "body": {
+          "en": "Type a negative size for a fillet or a 45° chamfer and the edge runs out into a foot or a brim instead of being cut back, also on single edges.",
+          "da": "Skriv en negativ værdi for en afrunding eller en 45°-affasning, så løber kanten ud i en fod eller en krave i stedet for at blive skåret af, også på enkelte kanter.",
+          "de": "Gib bei Verrundung oder 45°-Fase einen negativen Wert ein, und die Kante läuft als Fuß oder Krempe aus, statt abgeschnitten zu werden, auch an einzelnen Kanten."
+        },
+        "guide": {
+          "section": "edgeTreatment"
+        }
+      },
+      {
+        "title": {
+          "en": "Moving the section plane: smoother with large bodies",
+          "da": "Flyt snitplanet: mere jævnt ved store emner",
+          "de": "Schnittebene verschieben: flüssiger bei großen Körpern"
+        },
+        "body": {
+          "en": "Moving the section plane through a body with very many triangles runs more smoothly: the outline of the cut is worked out about three times faster (300,000 triangles: 6 instead of 17 milliseconds per step). 3MF files with thousands of separate parts open a little faster too.",
+          "da": "Det går mere jævnt at flytte snitplanet gennem et emne med rigtig mange trekanter: Snittets omrids beregnes omkring tre gange hurtigere (300.000 trekanter: 6 i stedet for 17 millisekunder pr. trin). 3MF-filer med tusindvis af enkelte dele åbner også lidt hurtigere.",
+          "de": "Die Schnittebene lässt sich flüssiger durch Körper mit sehr vielen Dreiecken schieben: Der Umriss des Schnitts wird etwa dreimal schneller berechnet (300.000 Dreiecke: 6 statt 17 Millisekunden je Schritt). Auch 3MF-Dateien mit Tausenden einzelner Teile öffnen etwas schneller."
+        },
+        "guide": {
+          "section": "sectionView"
+        }
+      },
+      {
+        "title": {
+          "en": "Sketch: shape points with Alt",
+          "da": "Skitse: form punkter med Alt",
+          "de": "Skizze: Punkte mit Alt formen"
+        },
+        "body": {
+          "en": "With Select, hold Alt (Option on a Mac) and click a point to turn a corner into a smooth point and back. Hold Alt as you grab a handle and the two handles split, so only that side moves. The key 8 splits the handles of selected smooth points.",
+          "da": "Med Vælg: hold Alt (Option på en Mac) nede og klik på et punkt for at gøre et hjørne til et blødt punkt og tilbage igen. Hold Alt nede, når du tager fat i et håndtag, så deles de to håndtag, og kun den side flytter sig. Tasten 8 deler håndtagene på markerede bløde punkter.",
+          "de": "Mit Auswählen: Halte Alt (am Mac Option) und klicke auf einen Punkt, um aus einer Ecke einen glatten Punkt zu machen und zurück. Hältst du Alt beim Greifen eines Griffs, trennen sich die beiden Griffe, und nur diese Seite bewegt sich. Die Taste 8 trennt die Griffe ausgewählter glatter Punkte."
+        },
+        "guide": {
+          "chapter": "sketches"
+        }
+      },
+      {
+        "title": {
+          "en": "Duplicate: move and turn make a circle",
+          "da": "Dupliker: flyt og drej giver en cirkel",
+          "de": "Duplizieren: Verschieben und Drehen ergibt einen Kreis"
+        },
+        "body": {
+          "en": "When you move and turn a copy and press Ctrl+D again, each further copy now goes the same way relative to its own turn. The copies lie on a circle instead of a straight row. Without a turn nothing changes.",
+          "da": "Når du flytter og drejer en kopi og trykker Ctrl+D igen, går hver ny kopi nu samme vej i forhold til sin egen drejning. Kopierne ligger på en cirkel i stedet for en ret række. Uden drejning ændrer intet sig.",
+          "de": "Wenn du eine Kopie verschiebst und drehst und wieder Strg+D drückst, geht jede weitere Kopie jetzt denselben Weg relativ zu ihrer eigenen Drehung. Die Kopien liegen auf einem Kreis statt in einer geraden Reihe. Ohne Drehung ändert sich nichts."
+        },
+        "guide": {
+          "chapter": "shapes"
+        }
+      }
+    ]
+  },
+  {
     "version": "1.205.0",
     "items": [
       {
