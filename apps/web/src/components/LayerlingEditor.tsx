@@ -25815,26 +25815,27 @@ export function LayerlingEditor({
       if (command.action === "set_workplane") {
         // Wie W und ein Klick auf eine Flaeche: eine Seite des eigenen Rahmens
         // des Koerpers, eingerastet auf die echte Flaeche, die Ebene in ihrer Mitte.
-        let placed: PlacementWorkplane | null = null;
+        let placed: { workplane: PlacementWorkplane; source: "shape" | "base" } | null = null;
         if (typeof params.id === "string") {
           const target = shapesRef.current.find((shape) => shape.id === params.id);
           if (!target) throw new Error(`No object with id ${params.id}`);
           if (target.hidden) throw new Error("Show the object before setting the workplane on it");
-          placed = mcpWorkplaneOnSide(target, params.face, params.flip === true);
-          setActivePlacementWorkplane(placed, "shape");
+          placed = { workplane: mcpWorkplaneOnSide(target, params.face, params.flip === true), source: "shape" };
         }
         // On the plane of the section view, as the button there does (#154).
         if (params.onSection === true) {
           const section = window.layerlingSectionView?.({}).settings;
           if (!section?.enabled) throw new Error("Switch the section view on first (layerling_set_section_view), then the workplane can lie on its cut");
-          placed = sectionPlacementWorkplane(section);
-          setActivePlacementWorkplane(placed, "shape");
+          placed = { workplane: sectionPlacementWorkplane(section), source: "shape" };
         }
-        if (params.reset === true) setActivePlacementWorkplane(horizontalPlacementWorkplane(), "base");
-        const current = params.reset === true ? horizontalPlacementWorkplane() : placed ?? placementWorkplaneRef.current;
+        if (params.reset === true) placed = { workplane: horizontalPlacementWorkplane(), source: "base" };
+        const current = placed ? placed.workplane : placementWorkplaneRef.current;
         const onBase = placementWorkplaneIsBase(current);
+        if (typeof params.visible === "boolean" && onBase && !params.visible) {
+          throw new Error("The workplane is the base plate; only a workplane set on a face can be hidden");
+        }
+        if (placed) setActivePlacementWorkplane(placed.workplane, placed.source);
         if (typeof params.visible === "boolean") {
-          if (onBase && !params.visible) throw new Error("The workplane is the base plate; only a workplane set on a face can be hidden");
           setWorkplaneHidden(!params.visible);
           workplaneHiddenRef.current = !params.visible;
           setNotice(params.visible ? t("status.workplaneShown") : t("status.workplaneHidden"));

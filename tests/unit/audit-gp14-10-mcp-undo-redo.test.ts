@@ -258,4 +258,15 @@ describe("audit gp14-10: undo/redo laws across AI bridge scene operations", () =
     expect(showPlatesCall).toBeGreaterThan(-1);
     expect(ownPlateCommit).toBeLessThan(showPlatesCall);
   });
+
+  it("set_workplane validates all parameters before mutating the workplane and commits at most one history step", () => {
+    const block = mcpActionBlock("set_workplane");
+    const calls = [...block.matchAll(/setActivePlacementWorkplane\(/g)];
+    expect(calls.length).toBe(1);
+
+    const setCallPos = calls[0].index!;
+    const lastThrowPos = block.lastIndexOf("throw new Error(");
+    expect(lastThrowPos).toBeGreaterThan(-1);
+    expect(lastThrowPos).toBeLessThan(setCallPos);
+  });
 });
