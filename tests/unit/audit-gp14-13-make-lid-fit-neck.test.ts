@@ -78,3 +78,10 @@ describe("audit gp14-13: make_lid with fitNeck merges undo step and rolls back f
     expect(withLid.entries[1].fingerprint).toBe("fp-lid");
   });
 });
+
+describe("Audit gp14-13 (review): the fit is only taken back while it is the newest step", () => {
+  it("checks that no step was made after the fit before trimming the history", () => {
+    const body = editor.slice(editor.indexOf("const rollbackFit = () => {"), editor.indexOf("let result: Awaited<ReturnType<typeof changeLid>>;"));
+    expect(body).toContain("index !== historyRef.current.length - 1");
+  });
+});

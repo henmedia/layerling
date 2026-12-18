@@ -23507,7 +23507,8 @@ export function LayerlingEditor({
         const rollbackFit = () => {
           if (!fitCommitted || !fitEntry || projectInfoRef.current.projectId !== beforeFitProjectId) return false;
           const index = historyIndexRef.current;
-          if (index <= 0 || historyRef.current[index] !== fitEntry) return false;
+          // Only while the fit is still the newest step: a step made after it (kept for Redo after an Undo) must not go too.
+          if (index <= 0 || index !== historyRef.current.length - 1 || historyRef.current[index] !== fitEntry) return false;
           const applied = applyHistoryIndex(historyRef.current, index, index - 1);
           if (!applied) return false;
           const trimmed = historyRef.current.slice(0, index);
