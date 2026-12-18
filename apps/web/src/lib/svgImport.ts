@@ -1778,11 +1778,15 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
     throw new Error("SVG has no readable visible filled or closed-stroke paths");
   }
 
-  // A damaged path that cannot be read is left out and counted with the others below.
+  // A damaged path that cannot be read is left out and counted with the others below. three.js before r185 threw on
+  // one whose numbers run out of range (a radius of 1e400); ShapePath.toShapes gives it back with points at infinity.
   let unreadablePaths = 0;
+  const finite = (outline: THREE.Path) => outline.getPoints().every((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
   const sourceShapes = profilePaths.flatMap((path) => {
     try {
-      return path.toShapes();
+      const pathShapes = path.toShapes();
+      if (!pathShapes.every((shape) => finite(shape) && shape.holes.every(finite))) throw new Error("The path has points out of range");
+      return pathShapes;
     } catch {
       unreadablePaths += 1;
       return [];
