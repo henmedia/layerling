@@ -11302,7 +11302,7 @@ export function WorkplaneViewport({
 
       const key = pressedKey(event);
       let nextSnap: GridSize | null;
-      if (event.key === "Escape" && (transformRef.current || dragRef.current || marqueeRef.current || paintBrushRef.current || paintLassoRef.current || gridfinityDividerDragRef.current || moldDragRef.current || splitDragRef.current || pivotDragCleanupRef.current)) {
+      if (event.key === "Escape" && (transformRef.current || dragRef.current || marqueeRef.current || moldDragRef.current || splitDragRef.current || pivotDragCleanupRef.current || paintBrushRef.current || paintLassoRef.current || gridfinityDividerDragRef.current)) {
         event.preventDefault();
         markEscapeHandled(event);
         cancelActiveDragRef.current();
