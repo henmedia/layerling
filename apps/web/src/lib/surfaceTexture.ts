@@ -117,6 +117,22 @@ import {
 
 export const SURFACE_TEXTURE_PATTERNS = ["grooves", "knurl", "honeycomb", "bumps", "cells", "hammered", "wrinkle", "topographic", "bricks", "siding", "timber", "stones", "roof", "squares", "triangles", "knit", "rope", "weave", "bark", "wood", "carbon", "grain", "image", "cracks", "text"] as const;
 export type SurfaceTexturePattern = (typeof SURFACE_TEXTURE_PATTERNS)[number];
+/**
+ * The patterns as the picker lists them, in groups by what they look like and what they are for (Discussion #2842):
+ * the patterns for a grip, the geometric ones, cloth and rope, nature and materials, the walls and roofs of model
+ * buildings, and what is one's own. Sorted by name they would stand at another place in every language. Every pattern
+ * is in exactly one group. SURFACE_TEXTURE_PATTERNS keeps the order the patterns were built in: that is what the MCP
+ * tool lists, and it must not change.
+ */
+export const SURFACE_TEXTURE_PATTERN_GROUPS = [
+  { id: "grip", patterns: ["grooves", "knurl", "bumps"] },
+  { id: "geometric", patterns: ["honeycomb", "squares", "triangles", "cells", "topographic"] },
+  { id: "fabric", patterns: ["knit", "rope", "weave", "carbon"] },
+  { id: "material", patterns: ["bark", "wood", "grain", "hammered", "wrinkle", "cracks"] },
+  { id: "building", patterns: ["bricks", "stones", "siding", "timber", "roof"] },
+  { id: "own", patterns: ["image", "text"] },
+] as const satisfies readonly { id: string; patterns: readonly SurfaceTexturePattern[] }[];
+export type SurfaceTexturePatternGroup = (typeof SURFACE_TEXTURE_PATTERN_GROUPS)[number]["id"];
 /** Cross-section of a groove or joint: round (cosine), pointed (V) or flat (a flat floor with steep flanks). */
 /** round: a soft bell; pointed: a V (a cone on a bump); flat: a flat floor or top; dome: a half circle (half a ball on a bump). */
 export const SURFACE_TEXTURE_PROFILES = ["round", "pointed", "flat", "dome"] as const;
