@@ -92,6 +92,38 @@ export function installDragZoom(controls: OrbitControls) {
   };
 }
 
+/** Bit in `PointerEvent.buttons` corresponding to `PointerEvent.button`. */
+export function pointerButtonBit(button: number): number {
+  return button === 1 ? 4 : button === 2 ? 2 : button === 3 ? 8 : button === 4 ? 16 : 1;
+}
+
+/**
+ * Returns the `buttons` bit to watch during a drag, or `0` if the pointerdown
+ * did not report that button in `buttons` (e.g. a Mac trackpad tap-and-drag or
+ * three-finger drag, Discussion #2838) so a later `buttons === 0` move never
+ * aborts the drag.
+ */
+export function dragButtonBit(down: { button?: number; buttons?: number }): number {
+  const bit = pointerButtonBit(down.button ?? 0);
+  return ((down.buttons ?? 0) & bit) !== 0 ? bit : 0;
+}
+
+/**
+ * True when a mouse or pen event reports that the drag's button is no longer
+ * held, provided the pointerdown that began the drag actually reported that
+ * button in `buttons` (`expectedBit !== 0`). On devices that report `buttons === 0`
+ * at start (Mac trackpad, #2838), returns `false` so pointerup / pointercancel /
+ * blur / pagehide / Escape end the drag instead.
+ */
+export function dragButtonReleased(
+  event: { pointerType?: string; buttons?: number },
+  expectedBit: number,
+): boolean {
+  if (expectedBit === 0) return false;
+  if (event.pointerType !== "mouse" && event.pointerType !== "pen") return false;
+  return ((event.buttons ?? 0) & expectedBit) === 0;
+}
+
 /**
  * Ends stuck OrbitControls drags when a pointerup never arrives (button released outside the window,
  * window blur, pagehide, or lostpointercapture with the button no longer held).
@@ -102,8 +134,6 @@ export function guardOrbitCameraDrags(
   options?: { onReset?: (event?: PointerEvent) => void },
 ) {
   const cameraPointers = new Map<number, PointerEvent>();
-  // `buttons` bit for the button that started it: left 1, right 2, middle 4.
-  const buttonBit = (button: number) => (button === 1 ? 4 : button === 2 ? 2 : 1);
   const endCameraDrag = (pointerId: number) => {
     const started = cameraPointers.get(pointerId);
     cameraPointers.delete(pointerId);
@@ -135,7 +165,7 @@ export function guardOrbitCameraDrags(
   };
   const releaseLostIfButtonUp = (event: PointerEvent) => {
     const started = cameraPointers.get(event.pointerId);
-    if (started && (event.buttons & buttonBit(started.button)) === 0) endCameraDrag(event.pointerId);
+    if (started && dragButtonReleased(event, dragButtonBit(started))) endCameraDrag(event.pointerId);
   };
   const releaseAll = () => {
     [...cameraPointers.keys()].forEach(endCameraDrag);

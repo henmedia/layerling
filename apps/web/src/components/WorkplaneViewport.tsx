@@ -101,7 +101,7 @@ import { footprintFollowerPatch, scaledHorizontalShapePatch } from "@/lib/scaleB
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { displayYTurn, insideZ } from "@/lib/displayAxes";
 import { boundsInsideRect, marqueeMode } from "@/lib/marqueeSelection";
-import { slicerLeftTurn } from "@/lib/cameraMouseButtons";
+import { dragButtonBit, dragButtonReleased, slicerLeftTurn } from "@/lib/cameraMouseButtons";
 import { noteForwardedWheel } from "@/lib/wheelZoom";
 import { useSpaceMouse } from "@/components/workplane/useSpaceMouse";
 import { canBeginShapeDrag, handleDimensionLimit, heightHandleLimit, typedDimensionLimit, DEFAULT_SNAP_GRID, effectiveViewSettings, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveShapeDefaultsForNewDesigns, saveWorkspaceDefault, customSnapGridLabel, snapGridForShortcut, snapGridForUnits, snapGridOptions, snapGridStep as snapStep, workplaneSettingsFingerprint, workspaceForUnits, workspaceHydrationSyncDecision, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
@@ -6311,6 +6311,7 @@ export function WorkplaneViewport({
     pivotDragCleanupRef.current?.();
     const marker = event.currentTarget;
     const view = marker.ownerDocument.defaultView ?? window;
+    const expectedButtonBit = dragButtonBit(event);
     capturePointer(marker, event.pointerId);
     marker.classList.add("dragging");
     let latest: THREE.Vector3 | null = null;
@@ -6357,8 +6358,8 @@ export function WorkplaneViewport({
     };
     const move = (moveEvent: PointerEvent) => {
       if (moveEvent.pointerId !== event.pointerId) return;
-      // A mouse or pen moving with no button held cannot be dragging: its release never came (a lost capture is not the end any more, #2838).
-      if ((moveEvent.pointerType === "mouse" || moveEvent.pointerType === "pen") && moveEvent.buttons === 0) { cleanup(true); return; }
+      // A mouse or pen moving with the started button no longer held cannot be dragging (when pointerdown reported the button, #2838).
+      if (dragButtonReleased(moveEvent, expectedButtonBit)) { cleanup(true); return; }
       const point = pivotReferenceAt(moveEvent.clientX, moveEvent.clientY, moveEvent.shiftKey)
         ?? resolvePivotDragPoint(state, moveEvent.clientX, moveEvent.clientY, latest ?? start, moveEvent.shiftKey);
       if (!point) return;

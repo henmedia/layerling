@@ -142,6 +142,54 @@ describe("guardOrbitCameraDrags ends stuck OrbitControls drags cleanly", () => {
     },
   );
 
+  it("keeps orbiting when pointerdown and subsequent pointermoves report buttons 0 (Mac trackpad, #2838)", () => {
+    const { canvas, controls, cleanup } = makeOrbitCanvas();
+    controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
+    const guard = guardOrbitCameraDrags(controls, canvas);
+    try {
+      canvas.dispatchEvent(pointer("pointerdown", { button: 2, buttons: 0, clientX: 400, clientY: 300 }));
+      window.dispatchEvent(pointer("pointermove", { button: 0, buttons: 0, clientX: 440, clientY: 300 }));
+      document.dispatchEvent(pointer("pointermove", { button: 0, buttons: 0, clientX: 440, clientY: 300 }));
+      const afterFirstMove = controls.getAzimuthalAngle();
+      expect(Math.abs(afterFirstMove)).toBeGreaterThan(1e-3);
+
+      // Even after a lostpointercapture with buttons 0 and more buttons-0 moves, the drag continues.
+      canvas.dispatchEvent(pointer("lostpointercapture", { button: 2, buttons: 0, clientX: 440, clientY: 300 }));
+      window.dispatchEvent(pointer("pointermove", { button: 0, buttons: 0, clientX: 500, clientY: 300 }));
+      document.dispatchEvent(pointer("pointermove", { button: 0, buttons: 0, clientX: 500, clientY: 300 }));
+      const afterSecondMove = controls.getAzimuthalAngle();
+      expect(Math.abs(afterSecondMove - afterFirstMove)).toBeGreaterThan(1e-3);
+
+      // pointerup still ends the drag cleanly.
+      document.dispatchEvent(pointer("pointerup", { button: 2, buttons: 0, clientX: 500, clientY: 300 }));
+      canvas.dispatchEvent(pointer("pointerup", { button: 2, buttons: 0, clientX: 500, clientY: 300 }));
+      document.dispatchEvent(pointer("pointermove", { button: 0, buttons: 0, clientX: 580, clientY: 300 }));
+      expect(controls.getAzimuthalAngle()).toBeCloseTo(afterSecondMove, 6);
+    } finally {
+      guard.dispose();
+      cleanup();
+    }
+  });
+
+  it("still ends a buttons-0 orbit drag on blur", () => {
+    const { canvas, controls, cleanup } = makeOrbitCanvas();
+    controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
+    const guard = guardOrbitCameraDrags(controls, canvas);
+    try {
+      canvas.dispatchEvent(pointer("pointerdown", { button: 2, buttons: 0, clientX: 400, clientY: 300 }));
+      document.dispatchEvent(pointer("pointermove", { button: 0, buttons: 0, clientX: 440, clientY: 300 }));
+      const afterDrag = controls.getAzimuthalAngle();
+      expect(Math.abs(afterDrag)).toBeGreaterThan(1e-3);
+
+      window.dispatchEvent(new Event("blur"));
+      document.dispatchEvent(pointer("pointermove", { button: 0, buttons: 0, clientX: 520, clientY: 300 }));
+      expect(controls.getAzimuthalAngle()).toBeCloseTo(afterDrag, 6);
+    } finally {
+      guard.dispose();
+      cleanup();
+    }
+  });
+
   it("is wired into every OrbitControls viewport host", () => {
     const hosts = [
       "apps/web/src/components/workplane/viewportScene.ts",

@@ -121,4 +121,26 @@ describe("SketchWorkspace ends active drags cleanly on blur, pagehide, Escape, a
       expect(onFreehandStroke).not.toHaveBeenCalled();
     },
   );
+
+  it("keeps a point drag alive and commits it when pointerdown and pointermove report buttons 0 (Mac trackpad, #2838)", () => {
+    const { host, onMovePoint } = mount("select");
+    const svg = host.querySelector("svg.sketch-plate")!;
+    const point = host.querySelector('.sketch-points [data-sketch-entity="point"][data-point-id="b"]')
+      ?? host.querySelectorAll('.sketch-points [data-sketch-entity="point"]')[1];
+    fire(point, "pointerdown", { clientX: 10, clientY: 0, buttons: 0 });
+    fire(svg, "pointermove", { clientX: 10, clientY: 20, buttons: 0 });
+    fire(svg, "pointermove", { clientX: 30, clientY: 40, buttons: 0 });
+    fire(svg, "pointerup", { clientX: 30, clientY: 40, buttons: 0 });
+    expect(onMovePoint).toHaveBeenCalled();
+  });
+
+  it("keeps a freehand stroke alive and commits it when pointerdown and pointermove report buttons 0 (Mac trackpad, #2838)", () => {
+    const { host, onFreehandStroke } = mount("freehand");
+    const svg = host.querySelector("svg.sketch-plate")!;
+    fire(svg, "pointerdown", { clientX: 10, clientY: 10, buttons: 0 });
+    fire(svg, "pointermove", { clientX: 25, clientY: 25, buttons: 0 });
+    fire(svg, "pointermove", { clientX: 40, clientY: 40, buttons: 0 });
+    fire(svg, "pointerup", { clientX: 40, clientY: 40, buttons: 0 });
+    expect(onFreehandStroke).toHaveBeenCalled();
+  });
 });

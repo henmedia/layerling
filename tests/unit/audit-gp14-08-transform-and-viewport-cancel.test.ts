@@ -121,6 +121,79 @@ describe("TransformOverlay clears dragPointerRef cleanly", () => {
       }
     },
   );
+
+  it("keeps dragPointerRef held and applies moves when pointerdown and pointermove report buttons 0 (Mac trackpad, #2838)", () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const began: number[] = [];
+    const onBeginTransform = vi.fn((_kind, _key, event: { preventDefault: () => void; pointerId: number }) => {
+      event.preventDefault();
+      began.push(event.pointerId);
+    });
+    const onMoveTransform = vi.fn();
+    const onFinishTransform = vi.fn();
+
+    try {
+      act(() => {
+        root.render(createElement(TransformOverlay, {
+          box: makeBox(),
+          measureKey: null,
+          editingDimension: null,
+          editingCorner: null,
+          editingRotation: null,
+          rotationReadout: null,
+          showRotationWheel: false,
+          hideSelectionChrome: false,
+          hideDimensionMarks: false,
+          rotationWheelAxis: "y",
+          pinnedRotationWheelView: null,
+          onBeginCameraDrag: noop,
+          onCameraWheel: noop,
+          onBeginTransform,
+          onMoveTransform,
+          onFinishTransform,
+          onHoverMeasure: noop,
+          onPinMeasure: noop,
+          onBeginDimensionEdit: noop,
+          onBeginLiftEdit: noop,
+          onBeginCornerEdit: noop,
+          onEditingCornerChange: noop,
+          onCommitCornerEdit: noop,
+          onCancelCornerEdit: noop,
+          onEditingDimensionChange: noop,
+          onCommitDimensionEdit: noop,
+          onTabDimensionEdit: noop,
+          onCancelDimensionEdit: noop,
+          onBeginRotationEdit: noop,
+          onEditingRotationChange: noop,
+          onCommitRotationEdit: noop,
+          onCancelRotationEdit: noop,
+        }));
+      });
+
+      const handle = host.querySelector(".transform-handle")!;
+      act(() => { handle.dispatchEvent(mousePointer("pointerdown", { pointerId: 1, buttons: 0 })); });
+      expect(began).toEqual([1]);
+
+      // Buttons-0 move must NOT clear dragPointerRef; moves continue and foreign pointers stay blocked.
+      act(() => { window.dispatchEvent(mousePointer("pointermove", { pointerId: 1, buttons: 0, clientX: 120, clientY: 100 })); });
+      act(() => { handle.dispatchEvent(mousePointer("pointermove", { pointerId: 1, buttons: 0, clientX: 140, clientY: 100 })); });
+      expect(onMoveTransform).toHaveBeenCalled();
+
+      act(() => { handle.dispatchEvent(mousePointer("pointerdown", { pointerId: 2, buttons: 0 })); });
+      expect(began).toEqual([1]);
+
+      // pointerup finishes the drag and releases dragPointerRef for subsequent pointers.
+      act(() => { handle.dispatchEvent(mousePointer("pointerup", { pointerId: 1, buttons: 0, clientX: 140, clientY: 100 })); });
+      expect(onFinishTransform).toHaveBeenCalled();
+      act(() => { handle.dispatchEvent(mousePointer("pointerdown", { pointerId: 2, buttons: 0 })); });
+      expect(began).toEqual([1, 2]);
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
 });
 
 describe("WorkplaneViewport cancels pivot, mold, and split drags on Escape and pagehide", () => {
@@ -137,5 +210,12 @@ describe("WorkplaneViewport cancels pivot, mold, and split drags on Escape and p
     expect(escapeBlock).toContain("pivotDragCleanupRef.current");
     expect(escapeBlock).toContain("moldDragRef.current");
     expect(escapeBlock).toContain("splitDragRef.current");
+  });
+
+  it("guards pivot drag with dragButtonBit / dragButtonReleased so buttons-0 trackpad drags continue (#2838)", () => {
+    const pivotBlock = source.slice(source.indexOf("const beginPivotDrag = useCallback"), source.indexOf("pivotDragCleanupRef.current = cancel;"));
+    expect(pivotBlock).toContain("dragButtonBit(");
+    expect(pivotBlock).toContain("dragButtonReleased(");
+    expect(pivotBlock).not.toContain("moveEvent.buttons === 0");
   });
 });
