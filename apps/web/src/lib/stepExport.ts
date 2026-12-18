@@ -593,7 +593,14 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
     };
     const kept = solids.filter((solid) => !isSpeck(solid));
     if (kept.length === 0) return true;
-    if (kept.length < solids.length) {
+    // A part with loose shells or faces beside its solids stays whole: the repacked one would have only the solids.
+    const countFaces = (shape: Parameters<Brep["getFaces"]>[0]) => {
+      const faces = brep.getFaces(shape);
+      for (const face of faces) face.delete();
+      return faces.length;
+    };
+    const looseFaces = countFaces(part.shape) > solids.reduce((sum, solid) => sum + countFaces(solid), 0);
+    if (kept.length < solids.length && !looseFaces) {
       const repacked = kept.length === 1 ? kept[0] : brep.compound(kept);
       part.shape = repacked as typeof part.shape;
       keep = [repacked];
