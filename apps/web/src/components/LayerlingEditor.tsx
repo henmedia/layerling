@@ -3354,18 +3354,22 @@ function applyMcpThreadSettings(
   // Head diameter and drive (#1052) checked against the head as it now is. Like the head height,
   // the three measures belong to the one screw and do not come through the shape defaults.
   // The wings and the star knob (Discussion #2498): the drive and the collar are checked against them.
+  // Another head (wings to a hammer, say) takes its standard sizes again unless they come with it, as in the panel
+  // (ShapeInspector, headChanged): `shape` already holds the new head, so the head before is the one to compare.
+  const headChanged = before !== null && merged.head !== before.head;
+  const driveChanged = before !== null && merged.drive !== before.drive;
   const gripInput = {
-    threadNutSize: mcpOptionalNumber(params.threadNutSize) ?? shape.threadNutSize,
-    threadWingWidth: mcpOptionalNumber(params.threadWingWidth) ?? shape.threadWingWidth,
+    threadNutSize: mcpOptionalNumber(params.threadNutSize) ?? (headChanged ? undefined : shape.threadNutSize),
+    threadWingWidth: mcpOptionalNumber(params.threadWingWidth) ?? (headChanged ? undefined : shape.threadWingWidth),
     threadKnobLobes: mcpOptionalNumber(params.threadKnobLobes) ?? shape.threadKnobLobes,
     threadKnobNotch: mcpOptionalNumber(params.threadKnobNotch) ?? shape.threadKnobNotch,
   };
   const driveFields = threadDriveFields({
     ...gripInput,
-    threadHeadDiameter: mcpOptionalNumber(params.threadHeadDiameter) ?? shape.threadHeadDiameter,
-    threadDrive: shape.threadDrive,
-    threadDriveSize: mcpOptionalNumber(params.threadDriveSize) ?? shape.threadDriveSize,
-    threadDriveDepth: mcpOptionalNumber(params.threadDriveDepth) ?? shape.threadDriveDepth,
+    threadHeadDiameter: mcpOptionalNumber(params.threadHeadDiameter) ?? (headChanged ? undefined : shape.threadHeadDiameter),
+    threadDrive: params.threadDrive !== undefined || !headChanged ? shape.threadDrive : undefined,
+    threadDriveSize: mcpOptionalNumber(params.threadDriveSize) ?? (headChanged || driveChanged ? undefined : shape.threadDriveSize),
+    threadDriveDepth: mcpOptionalNumber(params.threadDriveDepth) ?? (headChanged ? undefined : shape.threadDriveDepth),
   }, sized);
   const driven = { ...sized, ...threadDriveSettings({ ...gripInput, ...driveFields }, sized) };
   const gripFields = threadGripFields(gripInput, driven);
