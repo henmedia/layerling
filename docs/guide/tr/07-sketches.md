@@ -26,6 +26,7 @@ Düzenleyici bunun ardından ızgaralı bir sayfa gösterir. Burası sizin çizi
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Noktalara birbiri ardına tıklayın.
 Yeni çizgiyi yatay ve dikey dahil 15° adımlarla hizalamak için [[Shift]] tuşunu basılı tutun.
+Çizgiyi biraz uzatmak veya kısaltmak için fare tekerleğini çevirin: çentik başına 0,01 mm, [[Shift]] ile 0,1 mm. Bunun yerine yakınlaştırmak için çevirirken [[Z]] tuşunu basılı tutun.
 => Yeni çizginin uzunluğu ve açısı işaretçinin yanında görünür.
 Uzunluğun kaç olacağını yazmak için bkz. [Sayılarla çizgiler](#lines-by-numbers).
 > Tıkladığınız her nokta {{ui:inspector.snapGrid}} altında ayarlanan yakalama ızgarasına oturur. [[Shift]] basılı tutulduğunda 15° adımı önceliklidir: uzunluk yine ızgara adımlarıyla ilerler ancak uç nokta ızgara çizgilerinin arasında kalabilir.
@@ -114,6 +115,7 @@ Bir noktayı, çizgiyi veya kapalı bir dış hattı seçime eklemek ya da tekra
 Bir çizgiyi iki ucundan taşımak veya bir seçimin parçasıysa seçimin tamamını taşımak için çizgiyi sürükleyin.
 Ok tuşları seçimi bir ızgara adımı, [[Shift]] ile birlikte ise daha büyük bir adım taşır.
 Taşımayı tek bir eksende tutmak için sürüklerken [[Shift]] tuşunu basılı tutun.
+Sürüklerken fare tekerleğini çevirerek sürüklediğinizi sürükleme yönünde bir adım daha ilerletin; tekerleğin eklediği, bırakana kadar kalır.
 :::
 
 ::: Seçimin etrafındaki çerçeve
@@ -124,6 +126,7 @@ Seçimin tamamını kendi merkezi etrafında döndürmek için köşelerin ötes
 => İşaretçinin üzerindeki sayı açıyı gösterir; [[Shift]] basılı tutulduğunda 15° adımlarla döner.
 => Döndürürken bir halka görünür: işaretçi halkanın içindeyken dönüş 22,5° adımlara oturur, dışındayken ızgaradan bağımsız olarak tam derecelerle ilerler.
 [[R]] tuşu her basışta kapalı bir dış hattın tamamını 45° döndürür.
+Bir tutamağı tutarken fare tekerleğini çevirerek seçimi bir adım büyütün veya küçültün ya da bir adım daha döndürün.
 :::
 
 ::: Çizimin üstündeki çubuk
@@ -380,6 +383,7 @@ Bir evin yanındaki ağaç, karmaşık bir arka plan önündeki bir figür gibi 
 | [[Ctrl]]+[[A]] | tüm noktaları ve çizgileri seç |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | çizim sırasında: çizgiyi 15° adımlarla kilitle; sürükleme sırasında: hareketi tek eksende tut |
+| fare tekerleği | çizerken veya sürüklerken: biraz daha uzun veya kısa; [[Z]] basılıyken: yakınlaştırma |
 | [[Alt]] | nokta yerleştirirken veya sürüklerken: yalnızca ızgara üzerinde hareket et, köşe ve orta noktalara yapışma; {{ui:sketch.select}} ile: bir noktaya tıklamak köşe ile yumuşak nokta arasında geçiş yapar, bir tutamağı sürüklemek tutamakları ayırır |
 | rakam, [[<]], [[Tab]], [[Enter]] | çizim sırasında: bir sonraki çizginin uzunluğunu ve açısını yazıp ayarla |
 | [[1]] – [[5]] | çizim yapılmıyorken: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} veya {{ui:sketch.freehand}} aracını seç; {{ui:sketch.select}} ve bir seçimle [[1]]–[[3]] düz/köşe, eğri veya yumuşak yapar |

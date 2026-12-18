@@ -138,6 +138,31 @@
   },
   {
     "title": {
+      "en": "The mouse wheel for fine steps",
+      "da": "Musehjulet til fine trin",
+      "de": "Das Mausrad für feine Schritte"
+    },
+    "body": {
+      "en": "While you hold a handle, drag a body or a sketch point, or draw a sketch line, the mouse wheel now makes it a little longer or shorter instead of zooming: 0.01 mm a notch, 0.1 mm with Shift, and a turn handle turns 0.1° a notch. What the wheel added stays until you let go. In a sketch, hold Z while you turn the wheel to zoom. Number fields that did not take the wheel yet, such as the size boxes beside a body, now take it too once clicked into. The steps are set under Measurement in the settings.",
+      "da": "Mens du holder et håndtag, trækker et legeme eller et skitsepunkt eller tegner en skitselinje, gør musehjulet det nu lidt længere eller kortere i stedet for at zoome: 0,01 mm pr. hak, 0,1 mm med Shift, og et drejehåndtag drejer 0,1° pr. hak. Det, hjulet har lagt til, bliver, indtil du slipper. I en skitse holder du Z, mens du drejer hjulet, for at zoome. Talfelter, der endnu ikke tog imod hjulet, for eksempel målfelterne ved siden af et legeme, gør det nu også, når du har klikket i dem. Trinene indstilles under Mål i indstillingerne.",
+      "de": "Während du einen Griff hältst, einen Körper oder einen Skizzenpunkt ziehst oder eine Skizzenlinie zeichnest, macht das Mausrad es jetzt ein wenig länger oder kürzer, statt zu zoomen: 0,01 mm je Raste, 0,1 mm mit Umschalt, und ein Drehgriff dreht 0,1° je Raste. Was das Rad hinzugefügt hat, bleibt, bis du loslässt. In einer Skizze hältst du Z, während du das Rad drehst, um zu zoomen. Zahlenfelder, die das Rad noch nicht kannten, etwa die Maßfelder neben einem Körper, nehmen es jetzt auch, sobald du hineingeklickt hast. Die Schritte stellst du unter Maße in den Einstellungen ein."
+    },
+    "guide": [
+      {
+        "chapter": "shapes"
+      },
+      {
+        "section": "sketchDrawing"
+      }
+    ],
+    "topic": {
+      "en": "Interface",
+      "da": "Brugerflade",
+      "de": "Oberfläche"
+    }
+  },
+  {
+    "title": {
       "en": "Shape names in your language everywhere",
       "da": "Formnavne på dit sprog overalt",
       "de": "Formnamen überall in deiner Sprache"

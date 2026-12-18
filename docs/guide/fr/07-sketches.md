@@ -26,6 +26,7 @@ Le ruban en mode esquisse est divisé en zones. Ci-dessous, chaque outil dispose
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Cliquez des points l'un après l'autre.
 Maintenez [[Shift]] pour accrocher la nouvelle ligne par pas de 15°, horizontale et verticale comprises.
+Tournez la molette pour allonger ou raccourcir un peu la ligne : 0,01 mm par cran, 0,1 mm avec [[Shift]]. Maintenez [[Z]] en tournant pour zoomer à la place.
 => La longueur et l'angle de la nouvelle ligne s'affichent au pointeur.
 Pour taper sa longueur, voir [Lignes par numéros](#lignes-par-numeros).
 > Chaque point que vous cliquez tombe sur la grille réglée sous {{ui:inspector.snapGrid}}. Avec [[Shift]] maintenue, le pas de 15° passe en premier : la longueur avance toujours par pas de grille, mais l'extrémité peut tomber entre les lignes de la grille.
@@ -114,6 +115,7 @@ Tirez un cadre sur un espace vide pour sélectionner tout ce qu'il contient ; m
 Faites glisser une ligne pour la déplacer par ses deux extrémités, ou toute la sélection si elle en fait partie.
 Les touches fléchées déplacent la sélection d'un pas de grille, [[Shift]] avec elles d'un pas plus grand.
 Maintenez [[Shift]] pendant le glissement pour garder le déplacement sur un axe.
+Tournez la molette pendant le glissement pour avancer d'un pas de plus dans le sens du glissement ; ce que la molette ajoute reste jusqu'à ce que vous relâchiez.
 :::
 
 ::: Le cadre autour de la sélection
@@ -124,6 +126,7 @@ Tirez les flèches courbes au-delà des coins pour faire pivoter toute la sélec
 => Le chiffre au-dessus du pointeur indique l'angle ; avec [[Shift]] maintenue, la rotation se fait par pas de 15°.
 => Pendant la rotation, un anneau apparaît : avec le pointeur à l'intérieur, la rotation s'accroche à 22,5° ; à l'extérieur, elle avance par degrés entiers, quelle que soit la grille.
 [[R]] fait pivoter un contour fermé entier de 45° à chaque pression.
+Tournez la molette en tenant une poignée pour agrandir ou réduire la sélection d'un pas, ou la faire tourner d'un pas de plus.
 :::
 
 ::: La barre au-dessus de l'esquisse
@@ -380,6 +383,7 @@ L'arbre à côté d'une maison, une figure devant un fond chargé – là où au
 | [[Ctrl]]+[[A]] | sélectionner tous les points et toutes les lignes |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | pendant le dessin : tracez la ligne par pas de 15° ; tout en faisant glisser : conserver le mouvement sur un axe |
+| molette | pendant le dessin ou le glissement : un peu plus long ou plus court ; avec [[Z]] maintenu : zoom |
 | [[Alt]] | en posant ou en faisant glisser un point : uniquement sur la grille, sans accrochage aux coins et aux milieux ; avec {{ui:sketch.select}} : cliquer sur un point alterne entre angle et point lisse, faire glisser une poignée sépare les poignées |
 | chiffre, [[<]], [[Tab]], [[Enter]] | pendant le dessin : tapez et définissez la longueur et l'angle de la ligne suivante |
 | [[1]] à [[5]] | hors dessin : choisir {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ou {{ui:sketch.freehand}} ; avec {{ui:sketch.select}} et une sélection, [[1]]–[[3]] passent en droit/angle, courbe ou lisse |

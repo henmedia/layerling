@@ -26,6 +26,7 @@ Het lint in de schetsmodus is in gebieden verdeeld. Hieronder heeft elk gereedsc
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Klik punten na elkaar aan.
 Houd [[Shift]] ingedrukt om de nieuwe lijn in stappen van 15° vast te klikken, horizontaal en verticaal inbegrepen.
+Draai aan het muiswiel om de lijn iets langer of korter te maken: 0,01 mm per klik, 0,1 mm met [[Shift]]. Houd [[Z]] ingedrukt terwijl je draait om in plaats daarvan te zoomen.
 => Lengte en hoek van de nieuwe lijn staan bij de aanwijzer.
 Om in te typen hoe lang hij moet worden, zie [Lijnen met getallen](#lijnen-met-getallen).
 > Elk punt dat je klikt komt op het raster dat onder {{ui:inspector.snapGrid}} is ingesteld. Met [[Shift]] ingedrukt gaat de stap van 15° voor: de lengte gaat nog steeds in rasterstappen, maar het eind kan tussen de rasterlijnen liggen.
@@ -114,6 +115,7 @@ Sleep een kader over een lege plek om alles erin te selecteren; houd [[Shift]] i
 Sleep een lijn om hem aan zijn twee uiteinden te verplaatsen, of de hele selectie als hij daar deel van is.
 De pijltjestoetsen verplaatsen de selectie één rasterstap, met [[Shift]] erbij een grotere stap.
 Houd [[Shift]] ingedrukt tijdens het slepen om de beweging op één as te houden.
+Draai tijdens het slepen aan het muiswiel om het een stap verder in de sleeprichting te brengen; wat het wiel toevoegt, blijft tot je loslaat.
 :::
 
 ::: Het kader rond de selectie
@@ -124,6 +126,7 @@ Sleep de gebogen pijlen voorbij de hoeken om de hele selectie om haar midden te 
 => Het getal boven de aanwijzer toont de hoek; met [[Shift]] ingedrukt gaat het in stappen van 15°.
 => Tijdens het draaien verschijnt een ring: met de aanwijzer erbinnen klikt de draaiing vast op 22,5°, erbuiten gaat ze in hele graden, wat het raster ook is.
 [[R]] draait een hele gesloten omtrek bij elke druk 45°.
+Draai aan het muiswiel terwijl je een greep vasthoudt om de selectie een stap groter of kleiner te maken, of een stap verder te draaien.
 :::
 
 ::: De balk boven de schets
@@ -380,6 +383,7 @@ De boom naast een huis, een figuur voor een drukke achtergrond – waar geen kle
 | [[Ctrl]]+[[A]] | alle punten en lijnen selecteren |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | tijdens tekenen: lijn vastklikken in stappen van 15°; tijdens slepen: beweging op één as houden |
+| muiswiel | tijdens tekenen of slepen: iets langer of korter; met [[Z]] ingedrukt: zoomen |
 | [[Alt]] | bij het zetten of slepen van een punt: alleen op het raster, zonder vast te klikken op hoeken en middens; met {{ui:sketch.select}}: klikken op een punt wisselt tussen hoek en vloeiend punt, slepen aan een greep koppelt de grepen los |
 | cijfer, [[<]], [[Tab]], [[Enter]] | tijdens tekenen: lengte en hoek van de volgende lijn intypen en vastleggen |
 | [[1]] tot [[5]] | zolang je niet tekent: kies {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} of {{ui:sketch.freehand}}; met {{ui:sketch.select}} en een selectie maken [[1]]–[[3]] recht/hoek, kromme of vloeiend |

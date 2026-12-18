@@ -26,6 +26,7 @@ Wstążka w trybie szkicu jest podzielona na sekcje. Niżej każde narzędzie ma
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Klikaj punkty jeden po drugim.
 Przytrzymaj [[Shift]], aby nowa linia przyciągała się co 15°, także poziomo i pionowo.
+Obracaj kółkiem myszy, aby nieco wydłużyć lub skrócić linię: 0,01 mm na ząbek, 0,1 mm z [[Shift]]. Przytrzymaj [[Z]] podczas obracania, aby zamiast tego przybliżać.
 => Długość i kąt nowej linii widać przy wskaźniku.
 Jak wpisać, jak długa ma być, opisuje część [Linie liczbami](#linie-liczbami).
 > Każdy kliknięty punkt trafia na siatkę ustawioną w {{ui:inspector.snapGrid}}. Z przytrzymanym [[Shift]] pierwszeństwo ma krok 15°: długość nadal rośnie krokami siatki, ale koniec może leżeć między liniami siatki.
@@ -114,6 +115,7 @@ Przeciągnij ramkę po pustym miejscu, aby zaznaczyć wszystko w niej; przytrzym
 Przeciągnij linię, aby przesunąć ją za oba końce, albo całe zaznaczenie, jeśli do niego należy.
 Klawisze strzałek przesuwają zaznaczenie o jeden krok siatki, z [[Shift]] o większy.
 Przytrzymaj [[Shift]] podczas przeciągania, aby ruch został na jednej osi.
+Obracaj kółkiem myszy podczas przeciągania, aby przesunąć element o krok dalej w kierunku przeciągania; to, co doda kółko, zostaje, dopóki nie puścisz.
 :::
 
 ::: Ramka wokół zaznaczenia
@@ -124,6 +126,7 @@ Przeciągnij zakrzywione strzałki przy narożnikach, aby obrócić całe zaznac
 => Liczba nad wskaźnikiem pokazuje kąt, a z wciśniętym [[Shift]] obrót idzie co 15°.
 => Podczas obracania pojawia się pierścień: ze wskaźnikiem wewnątrz obrót przyciąga się co 22,5°, na zewnątrz idzie o pełne stopnie, niezależnie od siatki.
 [[R]] obraca cały zamknięty kontur o 45° przy każdym naciśnięciu.
+Obracaj kółkiem myszy, trzymając uchwyt, aby powiększyć lub zmniejszyć zaznaczenie o krok albo obrócić je o krok dalej.
 :::
 
 ::: Pasek nad szkicem
@@ -380,6 +383,7 @@ Drzewo obok domu, postać na pstrokatym tle: tam, gdzie żaden kolor nie odróż
 | [[Ctrl]]+[[A]] | zaznacza wszystkie punkty i linie |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | podczas rysowania: przyciąga linię co 15°, podczas przeciągania: utrzymuje ruch na jednej osi |
+| kółko myszy | podczas rysowania lub przeciągania: nieco dłużej lub krócej; z wciśniętym [[Z]]: przybliżanie |
 | [[Alt]] | przy stawianiu lub przeciąganiu punktu: tylko na siatkę, bez przyciągania do narożników i środków; z narzędziem {{ui:sketch.select}}: kliknięcie punktu przełącza między narożnikiem a punktem gładkim, przeciągnięcie uchwytu rozdziela uchwyty |
 | cyfra, [[<]], [[Tab]], [[Enter]] | podczas rysowania: wpisuje i ustawia długość i kąt następnej linii |
 | [[1]] do [[5]] | gdy nie rysujesz: wybiera {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} lub {{ui:sketch.freehand}}; z {{ui:sketch.select}} i zaznaczeniem [[1]]–[[3]] robią prostą/narożnik, krzywą lub punkt gładki |

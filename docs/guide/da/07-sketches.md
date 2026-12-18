@@ -26,6 +26,7 @@ Båndet i skitsetilstand er delt i områder. Nedenfor har hvert værktøj sit eg
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Klik punkter ét efter ét.
 Hold [[Shift]] nede for at snappe den nye linje i 15°-trin, vandret og lodret inkluderet.
+Drej musehjulet for at gøre linjen lidt længere eller kortere: 0,01 mm pr. hak, 0,1 mm med [[Shift]]. Hold [[Z]] nede, mens du drejer, for at zoome i stedet.
 => Den nye linjes længde og vinkel vises ved markøren.
 For at taste hvor lang den skal være, se [Linjer med tal](#linjer-med-tal).
 > Ethvert punkt, du klikker, lander på det gitter, der er sat under {{ui:inspector.snapGrid}}. Med [[Shift]] holdt kommer 15°-trinnet først: længden går stadig i gittertrin, men enden kan ligge mellem gitterlinjerne.
@@ -114,6 +115,7 @@ Træk en boks over tom plads for at vælge alt i den; hold [[Shift]] mens du tr�
 Træk en linje for at flytte den med dens to ender, eller hele markeringen hvis den er del af en.
 Piletasterne flytter markeringen med ét gittertrin, [[Shift]] med dem med et større.
 Hold [[Shift]] mens du trækker for at holde flytningen på én akse.
+Drej musehjulet, mens du trækker, for at føre det et trin videre i trækkets retning; det, hjulet lægger til, bliver, indtil du slipper.
 :::
 
 ::: Rammen omkring markeringen
@@ -124,6 +126,7 @@ Træk i de buede pile ved hjørnerne for at dreje hele markeringen omkring dens 
 => Tallet over markøren viser vinklen; med [[Shift]] holdt drejer den i 15°-trin.
 => Mens du drejer, vises en ring: med markøren inden for den snapper drejningen til 22,5°, uden for går den i hele grader, uanset gitteret.
 [[R]] drejer et helt lukket omrids 45° ved hvert tryk.
+Drej musehjulet, mens du holder et håndtag, for at gøre markeringen et trin større eller mindre eller dreje den et trin videre.
 :::
 
 ::: Bjælken over skitsen
@@ -380,6 +383,7 @@ Træet ved siden af et hus, en figur foran en urolig baggrund – hvor ingen far
 | [[Ctrl]]+[[A]] | vælg alle punkter og linjer |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | mens du tegner: snap linjen i 15°-trin; mens du trækker: hold flytningen på én akse |
+| musehjul | mens du tegner eller trækker: lidt længere eller kortere; med [[Z]] holdt nede: zoom |
 | [[Alt]] | når du sætter eller trækker et punkt: kun på gitteret, uden at fange hjørner og midtpunkter; med {{ui:sketch.select}}: klik på et punkt skifter mellem hjørne og blødt punkt, træk i et håndtag deler håndtagene |
 | ciffer, [[<]], [[Tab]], [[Enter]] | mens du tegner: tast og sæt længden og vinklen på den næste linje |
 | [[1]] til [[5]] | mens der ikke tegnes: vælg {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} eller {{ui:sketch.freehand}}; med {{ui:sketch.select}} og en markering gør [[1]]–[[3]] lige/hjørne, kurve eller glat |

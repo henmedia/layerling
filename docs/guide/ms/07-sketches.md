@@ -26,6 +26,7 @@ Reben dalam mod lakaran dibahagikan kepada beberapa bahagian. Di bawah, setiap a
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Klik titik satu demi satu.
 Tahan [[Shift]] untuk menjajarkan garis baharu dalam langkah 15°, termasuk mendatar dan menegak.
+Putar roda tetikus untuk menjadikan garisan sedikit lebih panjang atau pendek: 0.01 mm setiap takuk, 0.1 mm dengan [[Shift]]. Tahan [[Z]] semasa memutarnya untuk mengezum sebaliknya.
 => Panjang dan sudut garis baharu ditunjukkan pada penunjuk.
 Untuk menaip panjang yang dikehendaki, lihat [Garis mengikut nombor](#lines-by-numbers).
 > Setiap titik yang anda klik mendarat pada grid jajar yang ditetapkan di bawah {{ui:inspector.snapGrid}}. Apabila [[Shift]] ditahan, langkah 15° diutamakan: panjangnya masih mengikut langkah grid, tetapi hujungnya boleh berada di antara garis grid.
@@ -114,6 +115,7 @@ Seret kotak merentasi ruang kosong untuk memilih semua yang berada di dalamnya; 
 Seret garis untuk mengalihkannya mengikut kedua-dua hujungnya, atau keseluruhan pilihan jika ia sebahagian daripadanya.
 Kekunci anak panah menggerakkan pilihan sebanyak satu langkah grid, manakala [[Shift]] bersamanya menggerakkannya dengan langkah yang lebih besar.
 Tahan [[Shift]] semasa anda menyeret untuk mengekalkan pergerakan pada satu paksi.
+Putar roda tetikus semasa menyeret untuk membawanya satu langkah lagi ke arah seretan; apa yang ditambah oleh roda kekal sehingga anda melepaskannya.
 :::
 
 ::: Bingkai di sekeliling pilihan
@@ -124,6 +126,7 @@ Seret anak panah melengkung di luar bucu untuk memutar keseluruhan pilihan menge
 => Angka di atas penunjuk menunjukkan sudut; apabila [[Shift]] ditahan, ia bergerak dalam langkah 15°.
 => Semasa anda memutar, satu gelang muncul: dengan penunjuk di dalamnya, putaran menjajar kepada 22.5°; di luarnya, ia bergerak dalam darjah penuh, tanpa mengira grid.
 [[R]] memutarkan keseluruhan garis luar tertutup sebanyak 45° pada setiap tekanan.
+Putar roda tetikus semasa memegang pemegang untuk menjadikan pilihan satu langkah lebih besar atau kecil, atau memutarnya satu langkah lagi.
 :::
 
 ::: Bar di atas lakaran
@@ -380,6 +383,7 @@ Pokok di sebelah rumah, susuk di hadapan latar belakang yang sibuk – apabila t
 | [[Ctrl]]+[[A]] | pilih semua titik dan garisan |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | semasa melukis: lekatkan garisan dalam langkah 15°; semasa menyeret: kekalkan pergerakan pada satu paksi |
+| roda tetikus | semasa melukis atau menyeret: sedikit lebih panjang atau pendek; dengan [[Z]] ditahan: zum |
 | [[Alt]] | semasa menetapkan atau menyeret titik: pada grid sahaja, tiada pelekatan pada bucu dan titik tengah; dengan {{ui:sketch.select}}: klik pada titik menukar antara sudut dan titik licin, seret pemegang memisahkan kedua-dua pemegang |
 | digit, [[<]], [[Tab]], [[Enter]] | semasa melukis: taip dan tetapkan panjang serta sudut garisan seterusnya |
 | [[1]] hingga [[5]] | semasa tidak melukis: pilih {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} atau {{ui:sketch.freehand}}; dengan {{ui:sketch.select}} dan pilihan aktif, [[1]]–[[3]] menjadikan lurus/bucu, lengkung atau licin |
