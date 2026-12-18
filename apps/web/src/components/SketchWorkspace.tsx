@@ -68,6 +68,7 @@ import { planePointToTraced, tracedLinePath, tracedPixelSize, tracedPointOnPlane
 import { useSketchImageTrace, type SketchImageTraceState } from "@/lib/useSketchImageTrace";
 import { DEFAULT_SKETCH_STROKE, SKETCH_STROKE_ALIGNS, SKETCH_STROKE_CAPS, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
 import { selectWholeValue } from "@/lib/numberField";
+import { currentWheelSettings, frameHandleOutward, pointCarriedAlong, wheelNudgeAfterTurn, wheelTurn } from "@/lib/wheelValueStep";
 import { isSweepEndSize, MAX_SWEEP_END_SIZE, MIN_SWEEP_END_SIZE } from "@/lib/sweepSketch";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { displayY, insideZ } from "@/lib/displayAxes";
@@ -231,8 +232,8 @@ type PointerAction =
   | { kind: "marquee"; pointerId: number; origin: { x: number; z: number }; current: { x: number; z: number }; clientX: number; clientY: number }
   | { kind: "move-image"; pointerId: number; imageId: string; origin: { x: number; z: number }; current: { x: number; z: number }; start: SketchImage }
   | { kind: "resize-image"; pointerId: number; imageId: string; handle: ResizeHandle; current: { x: number; z: number }; start: SketchImage }
-  | { kind: "rotate-selection"; pointerId: number; pivot: { x: number; z: number }; start: { x: number; z: number }; current: { x: number; z: number }; startPoints: SketchPoint[]; snap: boolean; ring: number; corner: number }
-  | { kind: "rotate-image"; pointerId: number; imageId: string; startAngle: number; current: { x: number; z: number }; start: SketchImage; snap: boolean; ring: number; corner: number }
+  | { kind: "rotate-selection"; pointerId: number; pivot: { x: number; z: number }; start: { x: number; z: number }; current: { x: number; z: number }; startPoints: SketchPoint[]; snap: boolean; ring: number; corner: number; wheelDegrees?: number }
+  | { kind: "rotate-image"; pointerId: number; imageId: string; startAngle: number; current: { x: number; z: number }; start: SketchImage; snap: boolean; ring: number; corner: number; wheelDegrees?: number }
   | { kind: "crop-image"; pointerId: number; imageId: string; handle: ResizeHandle; current: { x: number; z: number }; start: SketchImage };
 
 /**
@@ -267,6 +268,22 @@ function turnStep(action: Extract<PointerAction, { kind: "rotate-selection" | "r
   const pivot = action.kind === "rotate-selection" ? action.pivot : { x: action.start.x, z: action.start.z };
   return sketchTurnStep(pivot, action.ring, action.current, action.snap);
 }
+
+/** How far a selection is turned: snapped to the step of the pointer, plus what the mouse wheel added. */
+function turnDegrees(action: Extract<PointerAction, { kind: "rotate-selection" }>) {
+  return dragRotationDegrees(action.pivot, action.start, action.current, turnStep(action)) + (action.wheelDegrees ?? 0);
+}
+
+/** A picture's angle while it is turned: snapped to the step of the pointer, plus what the mouse wheel added. */
+function turnedImage(action: Extract<PointerAction, { kind: "rotate-image" }>) {
+  const turned = rotateImage(action.start, action.startAngle, action.current, turnStep(action));
+  return action.wheelDegrees ? { rotation: normalizeImageRotation(turned.rotation + action.wheelDegrees) } : turned;
+}
+
+// The drags the mouse wheel fine-tunes: a step further along the drag, out from a frame, or turned.
+const WHEEL_NUDGED_KINDS = ["move-point", "move-selection", "move-image", "bezier", "resize-selection", "resize-image", "rotate-selection", "rotate-image"] as const;
+type WheelNudgedAction = Extract<PointerAction, { kind: (typeof WHEEL_NUDGED_KINDS)[number] }>;
+const wheelNudgesDrag = (action: PointerAction): action is WheelNudgedAction => (WHEEL_NUDGED_KINDS as readonly string[]).includes(action.kind);
 
 
 const SKETCH_MEASUREMENTS_STORAGE_KEY = "layerling.sketch.measurements";
@@ -1208,7 +1225,7 @@ export function SketchWorkspace({
       return { ...profile, points: profile.points.map((point) => resizedById.get(point.id) ?? point) };
     }
     if (pointerAction?.kind === "rotate-selection") {
-      const turned = rotateSketchPointsAbout(pointerAction.startPoints, pointerAction.pivot, dragRotationDegrees(pointerAction.pivot, pointerAction.start, pointerAction.current, turnStep(pointerAction)));
+      const turned = rotateSketchPointsAbout(pointerAction.startPoints, pointerAction.pivot, turnDegrees(pointerAction));
       const turnedById = new Map(turned.map((point) => [point.id, point]));
       return { ...profile, points: profile.points.map((point) => turnedById.get(point.id) ?? point) };
     }
@@ -1265,7 +1282,7 @@ export function SketchWorkspace({
       return images.map((image) => image.id === pointerAction.imageId ? { ...image, ...resizeImage(pointerAction.start, pointerAction.handle, pointerAction.current) } : image);
     }
     if (pointerAction?.kind === "rotate-image") {
-      return images.map((image) => image.id === pointerAction.imageId ? { ...image, ...rotateImage(pointerAction.start, pointerAction.startAngle, pointerAction.current, turnStep(pointerAction)) } : image);
+      return images.map((image) => image.id === pointerAction.imageId ? { ...image, ...turnedImage(pointerAction) } : image);
     }
     if (pointerAction?.kind === "crop-image") {
       return images.map((image) => image.id === pointerAction.imageId ? { ...image, ...cropImage(pointerAction.start, pointerAction.handle, pointerAction.current) } : image);
@@ -1988,6 +2005,86 @@ export function SketchWorkspace({
     if (onFinishLine && activePointId && isChainDrawingTool(tool) && rightClickEndsChain(press, { x: event.clientX, y: event.clientY })) onFinishLine();
   };
 
+  // The mouse wheel fine-tunes a drag or the line being drawn: what it has added so far, kept until the drag
+  // lets go or the point is placed, and the point it was added to (where the pointer put it).
+  const wheelNudgeRef = useRef(0);
+  const wheelBaseRef = useRef<{ x: number; z: number } | null>(null);
+  const wheelDragKey = pointerAction ? `${pointerAction.kind}:${pointerAction.pointerId}` : null;
+  const drawingFrom = !pointerAction && activePoint && ["line", "bezier", "smooth"].includes(tool)
+    ? activePoint
+    : !pointerAction && pendingMeasurementStart && tool === "measure"
+    ? pendingMeasurementStart
+    : null;
+  useEffect(() => {
+    wheelNudgeRef.current = 0;
+    wheelBaseRef.current = null;
+  }, [wheelDragKey, drawingFrom?.x, drawingFrom?.z, tool]);
+  // Z held while the wheel turns zooms instead, so the view can come closer while a line is being drawn.
+  const zHeldRef = useRef(false);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() === "z" && !event.ctrlKey && !event.metaKey) zHeldRef.current = event.type === "keydown";
+    };
+    const release = () => {
+      zHeldRef.current = false;
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKey);
+    window.addEventListener("blur", release);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKey);
+      window.removeEventListener("blur", release);
+    };
+  }, []);
+
+  /** Where a drag's point goes with what the wheel added: further along the drag, or out from a frame. */
+  const wheelNudgedPoint = (action: PointerAction, point: { x: number; z: number }) => {
+    const amount = wheelNudgeRef.current;
+    if (!amount) return point;
+    if (action.kind === "move-point" || action.kind === "move-selection" || action.kind === "move-image" || action.kind === "bezier") {
+      return pointCarriedAlong(action.origin, point, amount);
+    }
+    if (action.kind === "resize-selection" || action.kind === "resize-image") {
+      const outward = frameHandleOutward(action.handle);
+      return { x: point.x + outward.x * amount, z: point.z + outward.z * amount };
+    }
+    return point;
+  };
+
+  /** One wheel notch for the drag or the line being drawn; false when there is neither, so the wheel zooms. */
+  const turnWheelNudge = (event: ReactWheelEvent<SVGSVGElement>) => {
+    if (zHeldRef.current) return false;
+    const action = pointerAction && wheelNudgesDrag(pointerAction) ? pointerAction : null;
+    if (!action && !drawingFrom) return false;
+    const turn = wheelTurn(event);
+    if (turn === 0) return true;
+    const keys = { shift: event.shiftKey, ctrl: event.ctrlKey, alt: event.altKey };
+    const { dragStep, turnStep: turnStepSetting } = currentWheelSettings();
+    if (action?.kind === "rotate-selection" || action?.kind === "rotate-image") {
+      // The angle goes on after the pointer's own snapping, which would swallow so fine a step.
+      setPointerAction({ ...action, wheelDegrees: wheelNudgeAfterTurn(action.wheelDegrees ?? 0, turn, turnStepSetting, keys) });
+      return true;
+    }
+    const before = wheelNudgeRef.current;
+    wheelNudgeRef.current = wheelNudgeAfterTurn(before, turn, dragStep, keys);
+    if (action) {
+      const base = wheelBaseRef.current ?? action.current;
+      wheelBaseRef.current = base;
+      setPointerAction({ ...action, current: wheelNudgedPoint(action, base), ...(action.kind === "move-point" ? { dragging: true } : {}) } as PointerAction);
+    } else if (drawingFrom && keyboardCursorRef.current) {
+      // A cursor steered with the arrow keys goes on from where it is.
+      const next = pointCarriedAlong(drawingFrom, hoverRef.current ?? drawingFrom, wheelNudgeRef.current - before);
+      hoverRef.current = next;
+      setHover(next);
+    } else if (drawingFrom) {
+      const base = wheelBaseRef.current ?? hover;
+      wheelBaseRef.current = base;
+      if (base) setHover(pointCarriedAlong(drawingFrom, base, wheelNudgeRef.current));
+    }
+    return true;
+  };
+
   const handlePlanePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     keyboardCursorRef.current = false;
     if (event.button === 1) {
@@ -1998,9 +2095,11 @@ export function SketchWorkspace({
     const point = pointFromEvent(event);
     if (!point) return;
     event.preventDefault();
+    // What the wheel added to the line being drawn goes with the click.
+    const withDrawingNudge = (placed: { x: number; z: number }) => drawingFrom ? pointCarriedAlong(drawingFrom, placed, wheelNudgeRef.current) : placed;
     if (tool === "bezier") {
       capturePointer(event.currentTarget, event.pointerId);
-      const startPoint = event.shiftKey && activePoint ? constrainDrawing(activePoint, event, point) : point;
+      const startPoint = withDrawingNudge(event.shiftKey && activePoint ? constrainDrawing(activePoint, event, point) : point);
       setPointerAction({ kind: "bezier", pointerId: event.pointerId, origin: startPoint, current: startPoint });
     } else if (tool === "select" || (tool === "erase" && onEraseMany)) {
       capturePointer(event.currentTarget, event.pointerId);
@@ -2014,7 +2113,9 @@ export function SketchWorkspace({
         : event.shiftKey && pendingMeasurementStart && tool === "measure"
         ? constrainDrawing(pendingMeasurementStart, event, point)
         : point;
-      onPlanePoint(clickPoint);
+      onPlanePoint(withDrawingNudge(clickPoint));
+      wheelNudgeRef.current = 0;
+      wheelBaseRef.current = null;
     }
   };
 
@@ -2050,7 +2151,12 @@ export function SketchWorkspace({
         ? pendingMeasurementStart
         : null;
     const hoverPoint = event.shiftKey && drawingOrigin && point ? constrainDrawing(drawingOrigin, event, point) : point;
-    setHover(hoverPoint);
+    if (drawingOrigin && hoverPoint) {
+      wheelBaseRef.current = hoverPoint;
+      setHover(pointCarriedAlong(drawingOrigin, hoverPoint, wheelNudgeRef.current));
+    } else {
+      setHover(hoverPoint);
+    }
     if (cruisePrimitive && !pointerAction) {
       setCruiseSpot(dropPointFromEvent(event));
     }
@@ -2090,9 +2196,10 @@ export function SketchWorkspace({
           snappedTarget = match.target;
         }
       }
+      wheelBaseRef.current = current;
       setPointerAction({
         ...pointerAction,
-        current,
+        current: wheelNudgedPoint(pointerAction, current),
         ...(startsPointDrag ? { dragging: true } : {}),
         ...(pointerAction.kind === "move-selection" ? { snappedTarget } : {}),
         ...(pointerAction.kind === "resize-selection" ? { proportional: event.shiftKey, fromCenter: event.altKey } : {}),
@@ -2202,10 +2309,10 @@ export function SketchWorkspace({
     } else if (action.kind === "resize-image") {
       onUpdateImage(action.imageId, resizeImage(action.start, action.handle, action.current), t("sketch.imageResized"));
     } else if (action.kind === "rotate-selection") {
-      const degrees = dragRotationDegrees(action.pivot, action.start, action.current, turnStep(action));
+      const degrees = turnDegrees(action);
       if (Math.abs(degrees) > 1e-6) onTransformPoints(rotateSketchPointsAbout(action.startPoints, action.pivot, degrees), t("sketch.shapeRotated"));
     } else if (action.kind === "rotate-image") {
-      onUpdateImage(action.imageId, rotateImage(action.start, action.startAngle, action.current, turnStep(action)), t("sketch.imageRotated"));
+      onUpdateImage(action.imageId, turnedImage(action), t("sketch.imageRotated"));
     } else if (action.kind === "crop-image") {
       onUpdateImage(action.imageId, cropImage(action.start, action.handle, action.current), t("sketch.imageCropped"));
     }
@@ -2214,6 +2321,7 @@ export function SketchWorkspace({
 
   const handleWheel = (event: ReactWheelEvent<SVGSVGElement>) => {
     event.preventDefault();
+    if (turnWheelNudge(event)) return;
     viewSlide.stop();
     const bounds = event.currentTarget.getBoundingClientRect();
     const offset = { x: event.clientX - (bounds.left + bounds.width / 2), y: event.clientY - (bounds.top + bounds.height / 2) };
@@ -2493,7 +2601,8 @@ export function SketchWorkspace({
             ? pendingMeasurementStart
             : null;
         const hoverPoint = shiftKey && drawingOrigin ? constrainDrawing(drawingOrigin, pointer, point) : point;
-        setHover(hoverPoint);
+        if (drawingOrigin) wheelBaseRef.current = hoverPoint;
+        setHover(drawingOrigin ? pointCarriedAlong(drawingOrigin, hoverPoint, wheelNudgeRef.current) : hoverPoint);
       }
       if (pointerAction) {
         const lockOrigin = pointerAction.kind === "move-point" || pointerAction.kind === "move-selection" || pointerAction.kind === "bezier"
@@ -2507,7 +2616,8 @@ export function SketchWorkspace({
               ? constrainPointDrag(lockOrigin, pointer, point, pointerAction.pointId)
               : constrainToAxis(lockOrigin, point))
             : point;
-          setPointerAction((prev) => prev ? { ...prev, current: nextCurrent, ...(prev.kind === "move-selection" && shiftKey ? { snappedTarget: null } : {}) } : null);
+          wheelBaseRef.current = nextCurrent;
+          setPointerAction((prev) => prev ? { ...prev, current: wheelNudgedPoint(prev, nextCurrent), ...(prev.kind === "move-selection" && shiftKey ? { snappedTarget: null } : {}) } as PointerAction : null);
         } else if (pointerAction.kind === "resize-selection") {
           setPointerAction((prev) => prev?.kind === "resize-selection" ? { ...prev, proportional: shiftKey } : prev);
         }
@@ -3755,7 +3865,7 @@ export function SketchWorkspace({
                   ];
                   const frameCentre = { x: (selectionFrame.minX + selectionFrame.maxX) / 2, z: (selectionFrame.minZ + selectionFrame.maxZ) / 2 };
                   const turning = pointerAction?.kind === "rotate-selection" ? pointerAction : null;
-                  const turnLabel = turning ? `${Math.round(dragRotationDegrees(turning.pivot, turning.start, turning.current, turnStep(turning)) * 10) / 10}°` : null;
+                  const turnLabel = turning ? `${Math.round(turnDegrees(turning) * 10) / 10}°` : null;
                   const pill = turnLabel ? dimensionPillSize(turnLabel, screenUnit, 18) : null;
                   return (
                     <>
