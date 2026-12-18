@@ -133,4 +133,19 @@ describe("audit gp13-01: slip mold regressions", () => {
       }
     }
   }, 120000);
+
+  it("still makes a mould when the base seam is set above the vessel", async () => {
+    const k = await kernel;
+    const cup = scene(k.Manifold.cylinder(40, 20, 20, 64));
+    for (const slipBaseSeam of [38, 60, 200]) {
+      const opts = normalizeMoldOptions({
+        ...MOLD_DEFAULTS, kind: "slip", gap: 10, shrinkage: 0, plasterExpansion: 0, spare: 10,
+        keys: false, slipSides: 2, slipBase: true, slipBaseSeam, slipStraps: false, slipMake: "plaster",
+      });
+      const res = moldForSolid(k, cup, opts, false);
+      if ("error" in res) throw new Error(`seam=${slipBaseSeam}: ${res.error}`);
+      expect(res.parts.length, `seam=${slipBaseSeam}`).toBeGreaterThan(2);
+      for (const part of res.parts) expect(badEdges(part.solid), `seam=${slipBaseSeam} ${part.role}${part.number ?? ""}`).toBe(0);
+    }
+  }, 120000);
 });

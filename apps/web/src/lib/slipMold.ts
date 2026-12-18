@@ -448,7 +448,9 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   const high = top + spare;
   const block = keep(created, keep(created, keep(created, runtime.Manifold.cylinder(high - low, outer, outer, 128)).translate([centre[0], centre[1], low])).subtract(cavity));
 
-  const seamZ = bottom + config.baseSeam;
+  // A seam set above the vessel (the slider goes to 200 mm and the setting is kept across projects) would leave nothing
+  // above it, and no mould at all; it stays 4 mm under the top of the block (Antigravity, GP13-01).
+  const seamZ = Math.min(bottom + config.baseSeam, high - 4);
   const upper = config.base ? keep(created, block.trimByPlane([0, 0, 1], seamZ)) : block;
   const span = (2 * Math.PI) / config.sides;
   const turn = (config.turn * Math.PI) / 180;
