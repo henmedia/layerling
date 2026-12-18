@@ -120,7 +120,7 @@ Lisätietoja: [Näkymäpalkki](chapter:view-and-workplane#the-view-bar)
 
 ### 3D-hiirtäni ei tunnisteta tai se kääntää väärään suuntaan. Mitä voin tehdä?
 
-Avaa Chromessa tai Edgessä asetukset, napsauta kohdassa {{ui:workspace.controls}} painiketta {{ui:workspace.spaceMouseConnect}} ja valitse laite; tämä tarvitsee tehdä vain kerran. Selain tunnistaa osan 3D-hiiristä myös peliohjaimena: silloin layerling ottaa tällaisen hiiren käyttöön heti kun liikutat sen nuppia ilman tuota napsautusta. Väärin päin toimivan suunnan voit kääntää rastimalla valinnan painikkeen alta; molemmat yhteystavat säilyttävät rastitut suunnat erillään toisistaan. Hiiren lisäpainikkeet eivät ole käytössä.
+Avaa Chromessa tai Edgessä asetukset, napsauta kohdassa {{ui:workspace.controls}} painiketta {{ui:workspace.spaceMouseConnect}} ja valitse laite; tämä tarvitsee tehdä vain kerran. Selain tunnistaa osan 3D-hiiristä myös peliohjaimena: silloin layerling ottaa tällaisen hiiren käyttöön heti kun liikutat sen nuppia ilman tuota napsautusta. Väärin päin toimivan suunnan voit kääntää rastimalla valinnan painikkeen alta; molemmat yhteystavat säilyttävät rastitut suunnat erillään toisistaan. Hiiren lisäpainikkeet eivät ole käytössä. Firefoxissa ja Safarissa tai 3Dconnexionin ajurin 3DxWaren kanssa valitse sen sijaan {{ui:workspace.spaceMouse3dx}}: silloin 3DxWare liikuttaa näkymää kaikissa selaimissa, ja hiiren painikkeet voivat suorittaa layerlingin komentoja, jotka asetetaan 3DxWaren asetuksissa.
 
 Lisätietoja: [Liikkuminen näkymässä](chapter:view-and-workplane#moving-around)
 

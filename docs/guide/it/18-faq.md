@@ -120,7 +120,7 @@ Per saperne di più: [La barra della vista](chapter:view-and-workplane#the-view-
 
 ### Il mio mouse 3D non viene riconosciuto o gira al contrario. Che cosa posso fare?
 
-In Chrome o Edge apri le impostazioni, fai clic sotto {{ui:workspace.controls}} su {{ui:workspace.spaceMouseConnect}} e scegli il dispositivo; basta farlo una volta. Alcuni mouse 3D il browser li trova anche come controller di gioco: layerling usa allora il mouse non appena muovi il cappuccio, senza quel clic. Una direzione al contrario si spunta sotto il pulsante; i due modi conservano le spunte separatamente. I pulsanti aggiuntivi del mouse non vengono usati.
+In Chrome o Edge apri le impostazioni, fai clic sotto {{ui:workspace.controls}} su {{ui:workspace.spaceMouseConnect}} e scegli il dispositivo; basta farlo una volta. Alcuni mouse 3D il browser li trova anche come controller di gioco: layerling usa allora il mouse non appena muovi il cappuccio, senza quel clic. Una direzione al contrario si spunta sotto il pulsante; i due modi conservano le spunte separatamente. I pulsanti aggiuntivi del mouse non vengono usati. In Firefox e Safari, o con 3DxWare, il driver di 3Dconnexion, spunta invece {{ui:workspace.spaceMouse3dx}}: allora 3DxWare muove la vista in ogni browser, e i tasti del mouse possono eseguire i comandi di layerling, assegnati nelle impostazioni di 3DxWare.
 
 Per saperne di più: [Muoversi nella scena](chapter:view-and-workplane#moving-around)
 

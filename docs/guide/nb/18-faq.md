@@ -120,7 +120,7 @@ Mer: [Visningslinjen](chapter:view-and-workplane#the-view-bar)
 
 ### 3D-musen min blir ikke oppdaget eller dreier feil vei. Hva kan jeg gjøre?
 
-I Chrome eller Edge åpner du innstillingene, klikker på {{ui:workspace.spaceMouseConnect}} under {{ui:workspace.controls}} og velger enheten; dette trengs bare én gang. Nettleseren finner også enkelte 3D-mus som en spillkontroller: da tar layerling en slik mus i bruk så snart du beveger hetten, uten det klikket. En retning som kjennes feil vei, krysser du av for under knappen; begge måtene holder avkryssede retninger adskilt. Ekstraknappene på musen brukes ikke.
+I Chrome eller Edge åpner du innstillingene, klikker på {{ui:workspace.spaceMouseConnect}} under {{ui:workspace.controls}} og velger enheten; dette trengs bare én gang. Nettleseren finner også enkelte 3D-mus som en spillkontroller: da tar layerling en slik mus i bruk så snart du beveger hetten, uten det klikket. En retning som kjennes feil vei, krysser du av for under knappen; begge måtene holder avkryssede retninger adskilt. Ekstraknappene på musen brukes ikke. I Firefox og Safari, eller med 3DxWare, driveren fra 3Dconnexion, huker du i stedet av for {{ui:workspace.spaceMouse3dx}}: da flytter 3DxWare visningen i alle nettlesere, og knappene på musen kan kjøre kommandoer i layerling, stilt inn i innstillingene til 3DxWare.
 
 Mer: [Bevege seg rundt](chapter:view-and-workplane#moving-around)
 

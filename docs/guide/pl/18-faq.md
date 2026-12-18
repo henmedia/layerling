@@ -120,7 +120,7 @@ Więcej: [Pasek widoku](chapter:view-and-workplane#the-view-bar)
 
 ### Moja mysz 3D nie jest wykrywana albo obraca w złą stronę. Co mogę zrobić?
 
-W Chrome lub Edge otwórz ustawienia, w sekcji {{ui:workspace.controls}} kliknij {{ui:workspace.spaceMouseConnect}} i wybierz urządzenie; wystarczy to zrobić raz. Niektóre myszy 3D przeglądarka znajduje także jako kontroler do gier: layerling używa wtedy takiej myszy, gdy tylko poruszysz kapslem, bez tego kliknięcia. Kierunek działający odwrotnie zaznacz pod przyciskiem; oba sposoby pamiętają zaznaczenia osobno. Dodatkowe przyciski myszy nie są używane.
+W Chrome lub Edge otwórz ustawienia, w sekcji {{ui:workspace.controls}} kliknij {{ui:workspace.spaceMouseConnect}} i wybierz urządzenie; wystarczy to zrobić raz. Niektóre myszy 3D przeglądarka znajduje także jako kontroler do gier: layerling używa wtedy takiej myszy, gdy tylko poruszysz kapslem, bez tego kliknięcia. Kierunek działający odwrotnie zaznacz pod przyciskiem; oba sposoby pamiętają zaznaczenia osobno. Dodatkowe przyciski myszy nie są używane. W Firefoksie i Safari albo z 3DxWare, sterownikiem firmy 3Dconnexion, zaznacz zamiast tego {{ui:workspace.spaceMouse3dx}}: wtedy 3DxWare porusza widokiem w każdej przeglądarce, a przyciski myszy mogą uruchamiać polecenia layerlinga, ustawione w ustawieniach 3DxWare.
 
 Więcej: [Poruszanie się](chapter:view-and-workplane#moving-around)
 

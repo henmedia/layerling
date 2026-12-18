@@ -120,7 +120,7 @@ Pour en savoir plus : [La barre de vue](chapter:view-and-workplane#the-view-bar)
 
 ### Ma souris 3D n'est pas reconnue ou tourne à l'envers. Que faire ?
 
-Dans Chrome ou Edge, ouvrez les réglages, cliquez sous {{ui:workspace.controls}} sur {{ui:workspace.spaceMouseConnect}} et choisissez l'appareil ; il ne faut le faire qu'une fois. Certaines souris 3D sont aussi reconnues par le navigateur comme une manette de jeu : layerling l'utilise alors dès que vous bougez le capuchon, sans ce clic. Une direction à l'envers se coche sous le bouton ; chacune des deux méthodes garde ses cases à part. Les boutons supplémentaires de la souris ne sont pas utilisés.
+Dans Chrome ou Edge, ouvrez les réglages, cliquez sous {{ui:workspace.controls}} sur {{ui:workspace.spaceMouseConnect}} et choisissez l'appareil ; il ne faut le faire qu'une fois. Certaines souris 3D sont aussi reconnues par le navigateur comme une manette de jeu : layerling l'utilise alors dès que vous bougez le capuchon, sans ce clic. Une direction à l'envers se coche sous le bouton ; chacune des deux méthodes garde ses cases à part. Les boutons supplémentaires de la souris ne sont pas utilisés. Dans Firefox et Safari, ou avec 3DxWare, le pilote de 3Dconnexion, cochez plutôt {{ui:workspace.spaceMouse3dx}} : 3DxWare déplace alors la vue dans tous les navigateurs, et les boutons de la souris peuvent lancer des commandes de layerling, réglées dans les paramètres de 3DxWare.
 
 Pour en savoir plus : [Se déplacer](chapter:view-and-workplane#moving-around)
 

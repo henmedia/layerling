@@ -120,7 +120,7 @@ Mai mult: [Bara de vizualizare](chapter:view-and-workplane#the-view-bar)
 
 ### Mouse-ul meu 3D nu este recunoscut sau se mișcă în sens greșit. Ce pot face?
 
-În Chrome sau Edge, deschide setările și, la {{ui:workspace.controls}}, fă clic pe {{ui:workspace.spaceMouseConnect}}, apoi alege dispozitivul; asta este necesar o singură dată. Browserul găsește unele mouse-uri 3D și ca dispozitiv de joc: layerling preia atunci un astfel de mouse îndată ce miști capacul, fără acel clic. O direcție care se simte inversată o bifezi sub buton; cele două sensuri își păstrează separat direcțiile bifate. Butoanele suplimentare ale mouse-ului nu sunt folosite.
+În Chrome sau Edge, deschide setările și, la {{ui:workspace.controls}}, fă clic pe {{ui:workspace.spaceMouseConnect}}, apoi alege dispozitivul; asta este necesar o singură dată. Browserul găsește unele mouse-uri 3D și ca dispozitiv de joc: layerling preia atunci un astfel de mouse îndată ce miști capacul, fără acel clic. O direcție care se simte inversată o bifezi sub buton; cele două sensuri își păstrează separat direcțiile bifate. Butoanele suplimentare ale mouse-ului nu sunt folosite. În Firefox și Safari sau cu 3DxWare, driverul 3Dconnexion, bifează în schimb {{ui:workspace.spaceMouse3dx}}: atunci 3DxWare mișcă vederea în orice browser, iar butoanele mouse-ului pot rula comenzi layerling, setate în setările 3DxWare.
 
 Mai mult: [Deplasarea prin scenă](chapter:view-and-workplane#moving-around)
 

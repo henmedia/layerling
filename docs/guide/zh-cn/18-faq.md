@@ -120,7 +120,7 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 ### 我的 3D 鼠标无法识别，或者旋转方向反了，怎么办？
 
-在 Chrome 或 Edge 中打开设置，在 {{ui:workspace.controls}} 下点击 {{ui:workspace.spaceMouseConnect}} 并选择设备；只需做一次。有些 3D 鼠标浏览器也会当作游戏手柄找到：这时只要一动球帽，layerling 就会使用它，无需点击该按钮。方向反了，就在按钮下方勾选；两种方式的勾选分开保存。鼠标上的附加按键不会被使用。
+在 Chrome 或 Edge 中打开设置，在 {{ui:workspace.controls}} 下点击 {{ui:workspace.spaceMouseConnect}} 并选择设备；只需做一次。有些 3D 鼠标浏览器也会当作游戏手柄找到：这时只要一动球帽，layerling 就会使用它，无需点击该按钮。方向反了，就在按钮下方勾选；两种方式的勾选分开保存。鼠标上的附加按键不会被使用。在 Firefox 和 Safari 中，或使用 3Dconnexion 的驱动程序 3DxWare 时，请改为勾选 {{ui:workspace.spaceMouse3dx}}：这样 3DxWare 会在所有浏览器中移动视图，鼠标按键也可以运行在 3DxWare 设置中指定的 layerling 命令。
 
 更多：[移动视图](chapter:view-and-workplane#moving-around)
 
