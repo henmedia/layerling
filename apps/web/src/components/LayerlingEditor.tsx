@@ -13994,7 +13994,7 @@ export function LayerlingEditor({
     );
     return {
       object: mcpShapeSummary(changed),
-      changed: { index, kind: feature.kind, amount: changedFeature?.amount ?? params.amount, ...(changedFeature?.chamferAngle !== undefined ? { chamferAngle: changedFeature.chamferAngle } : {}), ...(changedFeature?.endAmount !== undefined ? { endAmount: changedFeature.endAmount } : {}) },
+      changed: { index, kind: feature.kind, amount: changedFeature?.amount ?? params.amount, ...(changedFeature?.chamferAngle !== undefined ? { chamferAngle: changedFeature.chamferAngle } : {}), ...(changedFeature?.endAmount !== undefined ? { endAmount: changedFeature.endAmount } : {}), ...(changedFeature?.outward ? { outward: true } : {}) },
       relaid: newer.length - skipped,
       skipped,
     };
