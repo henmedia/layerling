@@ -10,7 +10,7 @@ import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEn
 import { bezierClickPreviewPath, displayedHandle, handleAtOffset, handleOffset, isDegenerateHandle } from "@/lib/sketchBezierHandles";
 import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
-import { editorKeysHeld } from "@/lib/editorKeyTargets";
+import { editorKeysHeld, spaceMouseHeld } from "@/lib/editorKeyTargets";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { SnapGridControl } from "@/components/workplane/ShapeInspector";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
@@ -74,6 +74,8 @@ import { displayY, insideZ } from "@/lib/displayAxes";
 import { addSketchSelectionGroup, clampNudge, constrainToAxis, sketchSegmentDragPointIds, sketchSelectedPointIds, sketchSelectedSegmentIds, sketchSelectionMovePointIds, toggleSketchSelectionGroup, type SketchSelectableEntity, type SketchSelection } from "@/lib/sketchSelection";
 import { closedPathAt, closedPathRegions, cubicPoint, curveControls, isInsideEdges, orderedPaths, pathEdges, type DisplayPath, type PlaneEdge } from "@/lib/sketchPaths";
 import { capturePointer } from "@/lib/pointerCapture";
+import { createNavlibSketchModel } from "@/lib/navlibSketch";
+import { onSpaceMouseDriverCommand, registerSpaceMouseDriverView, spaceMouseDriverMotion, startSpaceMouseDriver } from "@/lib/spaceMouseConnection";
 import { useMiddleClick } from "@/lib/middleClick";
 import { sketchBoardSize, sketchFarthestReach, sketchMinZoom, sketchPointerReach } from "@/lib/sketchBoard";
 import { arcPreviewPoints, arcThroughThreePoints, type SketchArcEnd } from "@/lib/sketchArc";
@@ -978,6 +980,9 @@ export function SketchWorkspace({
   }, [onSnapChange]);
   const [snapOpen, setSnapOpen] = useState(false);
   const [view, setView] = useState<SketchView>({ zoom: 1, pan: { x: 0, z: 0 } });
+  // The 3D mouse through 3DxWare writes several times between two drawings and reads back what it wrote.
+  const viewRef = useRef(view);
+  viewRef.current = view;
   const { zoom, pan } = view;
   const viewSlide = useSketchViewSlide(setView);
   // Where the last left press on the empty plate began a selection frame; any other press clears it, so only a
@@ -2297,6 +2302,55 @@ export function SketchWorkspace({
     });
     return true;
   }, [board.depth, board.width, focusBounds, minZoom, workspace.depth, workspace.width]);
+
+  // While the sketch is open the 3D mouse through 3DxWare slides and zooms the plate; the 3D view waits behind.
+  const sketchBoardRef = useRef({ board, minZoom });
+  sketchBoardRef.current = { board, minZoom };
+  const stopViewSlide = viewSlide.stop;
+  useEffect(() => {
+    startSpaceMouseDriver();
+    const scaleOf = () => {
+      const matrix = svgRef.current?.getScreenCTM();
+      return matrix ? { x: Math.max(0.0001, Math.hypot(matrix.a, matrix.b)), y: Math.max(0.0001, Math.hypot(matrix.c, matrix.d)), matrix } : null;
+    };
+    return registerSpaceMouseDriverView(createNavlibSketchModel({
+      view: () => viewRef.current,
+      setView: (next) => {
+        stopViewSlide();
+        viewRef.current = next;
+        setView(next);
+      },
+      visibleHalf: () => {
+        const svg = svgRef.current;
+        const scale = scaleOf();
+        if (!svg || !scale) return null;
+        const rect = svg.getBoundingClientRect();
+        return { width: rect.width / 2 / scale.x, height: rect.height / 2 / scale.y };
+      },
+      plate: () => sketchBoardRef.current.board,
+      minZoom: () => sketchBoardRef.current.minZoom,
+      held: () => document.visibilityState !== "visible" || spaceMouseHeld(),
+      motion: spaceMouseDriverMotion,
+      pointer: () => {
+        const svg = svgRef.current;
+        const scale = scaleOf();
+        const last = lastPointerRef.current;
+        if (!svg || !scale || !last) return null;
+        const point = svg.createSVGPoint();
+        point.x = last.clientX;
+        point.y = last.clientY;
+        const local = point.matrixTransform(scale.matrix.inverse());
+        return { x: local.x, z: local.y };
+      },
+    }));
+  }, [stopViewSlide]);
+
+  // On the plate the 3D mouse's Fit and Home view commands do what F and Home do.
+  useEffect(() => onSpaceMouseDriverCommand((id) => {
+    if (editorKeysHeld()) return;
+    if (id === "view-fit" && !focusSelection()) resetView();
+    else if (id === "view-home") resetView();
+  }), [focusSelection, resetView]);
 
   // The keys 1 to 3 on a selection with the Select tool (#347). False when the selection has nothing to
   // change this way, so the key goes on to pick the drawing tool.

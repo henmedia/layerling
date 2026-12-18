@@ -340,7 +340,9 @@ export function syncViewCube(state: CameraRig, cube: HTMLDivElement | null) {
   // Turned past the back, the cube goes on the short way rather than spinning round once (Discussion #2325).
   const shown = viewCubeYawNear(yaw, cube.dataset.yaw === undefined ? undefined : Number(cube.dataset.yaw));
   cube.dataset.yaw = String(shown);
-  cube.style.transform = `rotateX(${-pitch}deg) rotateY(${-shown}deg)`;
+  // Turned over the top by the 3D mouse through 3DxWare, the view is upside down: the cube turns over with it.
+  const roll = state.camera.up.y < 0 ? "rotateZ(180deg) " : "";
+  cube.style.transform = `${roll}rotateX(${-pitch}deg) rotateY(${-shown}deg)`;
 }
 
 /** A zoom step of the buttons or the + and - keys: the flat view enlarges, the normal view moves closer to its pivot. */

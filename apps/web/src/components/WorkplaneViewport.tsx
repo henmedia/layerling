@@ -104,6 +104,9 @@ import { boundsInsideRect, marqueeMode } from "@/lib/marqueeSelection";
 import { slicerLeftTurn } from "@/lib/cameraMouseButtons";
 import { noteForwardedWheel } from "@/lib/wheelZoom";
 import { useSpaceMouse } from "@/components/workplane/useSpaceMouse";
+import { createNavlibCameraModel } from "@/lib/navlibCamera";
+import { isNavlibViewCommand, navlibCommandFace } from "@/lib/navlibCommands";
+import { onSpaceMouseDriverCommand, registerSpaceMouseDriverView, spaceMouseDriverMotion, startSpaceMouseDriver } from "@/lib/spaceMouseConnection";
 import { canBeginShapeDrag, handleDimensionLimit, heightHandleLimit, typedDimensionLimit, DEFAULT_SNAP_GRID, effectiveViewSettings, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveShapeDefaultsForNewDesigns, saveWorkspaceDefault, customSnapGridLabel, snapGridForShortcut, snapGridForUnits, snapGridOptions, snapGridStep as snapStep, workplaneSettingsFingerprint, workspaceForUnits, workspaceHydrationSyncDecision, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
 import { WORKPLANE_LINE_ELEVATION } from "@/lib/workplaneGrid";
@@ -151,7 +154,7 @@ import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasAc
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById } from "./workplane/viewportShapeObjects";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeOrbitControls, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
-import { editorKeysHeld, isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
+import { editorKeysHeld, isNonTextControl, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
 import { liftHandleOffset, screenAngle, framePoint, selectionFrameCorners, workplaneFootprintY, syncTransformOverlay, syncAlignOverlay, syncMirrorOverlay, syncLayFlatHover, computePinnedSizeOverlay, transformOverlayForDetail, type PinnedSizeOverlayState } from "./workplane/viewportTransformOverlays";
 import { ShellWallsOverlay, syncShellWallsOverlay, type ShellWallsOverlayState, type ShellWallsSource } from "./workplane/ShellWallsOverlay";
 import type { ShellWallsPick } from "./workplane/ShellWallsPlan";
@@ -4768,6 +4771,83 @@ export function WorkplaneViewport({
     rebuildShapes(state, shapesRef.current, shapeOutlineIds(), false, placementWorkplaneRef.current);
     syncSplitPlane(state, splitPlaneRef.current, false, selectedIdsRef.current, splitConnectorMarksRef.current, splitStretchLengthRef.current, splitStretchFlippedRef.current);
 
+    // A 3D mouse through 3DxWare moves this view (spaceMouseConnection.ts): 3DxWare reads the camera and hands back the
+    // next one. It follows the same rules as the other ways of the 3D mouse (useSpaceMouse): not while a drag of the
+    // mouse holds the view, a dialog is in front or the tab is hidden, and it takes over from a turn of the view cube.
+    startSpaceMouseDriver();
+    const spaceMousePivot = createSpaceMousePivot();
+    state.scene.add(spaceMousePivot);
+    let spaceMousePointer: { x: number; y: number } | null = null;
+    const trackSpaceMousePointer = (event: PointerEvent) => {
+      const rect = state.renderer.domElement.getBoundingClientRect();
+      spaceMousePointer = { x: ((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1, y: 1 - ((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 };
+    };
+    const forgetSpaceMousePointer = () => { spaceMousePointer = null; };
+    state.renderer.domElement.addEventListener("pointermove", trackSpaceMousePointer);
+    state.renderer.domElement.addEventListener("pointerleave", forgetSpaceMousePointer);
+    const recordsBox = (ids: Iterable<string> | null) => {
+      const box = new THREE.Box3();
+      const records = ids ? Array.from(ids, (id) => state.shapeRecords.get(id)) : Array.from(state.shapeRecords.values());
+      records.forEach((record) => { if (record?.object.visible) box.expandByObject(record.object); });
+      return box.isEmpty() ? null : box;
+    };
+    const unregisterSpaceMouse = registerSpaceMouseDriverView(createNavlibCameraModel({
+      camera: () => state.camera,
+      target: () => state.controls.target,
+      // 3DxWare's own Top, Front, Right... buttons do what the view buttons of those sides do.
+      squareView: (face) => setViewCubeFace(face),
+      held: () => document.visibilityState !== "visible" || state.controls.enabled === false || spaceMouseHeld(),
+      motion: spaceMouseDriverMotion,
+      zoomRange: () => ({ min: state.controls.minZoom, max: state.controls.maxZoom }),
+      minDistance: () => state.controls.minDistance,
+      // The box constrainCamera holds the pivot to: a target carried out of it would be pulled back, the camera with it.
+      targetLimits: () => {
+        const limits = state.pivotLimits;
+        return limits ? new THREE.Box3(new THREE.Vector3(-limits.halfWidth, limits.minY, -limits.halfDepth), new THREE.Vector3(limits.halfWidth, limits.maxY, limits.halfDepth)) : null;
+      },
+      modelBox: () => {
+        const plates = workspaceRef.current;
+        const box = recordsBox(null) ?? new THREE.Box3();
+        // The plates count too, so an empty design or a small part still frames to something sensible.
+        const { minX, maxX } = platesExtentX(plates);
+        const { minZ, maxZ } = platesExtentZ(plates);
+        return box.union(new THREE.Box3(new THREE.Vector3(minX, 0, minZ), new THREE.Vector3(maxX, 0, maxZ)));
+      },
+      selectionBox: () => recordsBox(selectedIdsRef.current),
+      hitTest: (origin, direction, selectionOnly) => {
+        const layers = state.raycaster.layers.mask;
+        state.raycaster.set(origin, direction);
+        state.raycaster.layers.set(RENDER_LAYER_SHAPES);
+        let found: THREE.Intersection | undefined;
+        try {
+          const hits = selectionOnly
+            ? state.raycaster.intersectObjects(selectedIdsRef.current.flatMap((id) => { const object = state.shapeRecords.get(id)?.object; return object ? [object] : []; }), true)
+            : intersectShapeLayer(state);
+          found = hits.find((entry) => entry.object instanceof THREE.Mesh && entry.object.visible && !pointCutAway(state, entry.point));
+        } finally {
+          state.raycaster.layers.mask = layers;
+        }
+        if (found || selectionOnly) return found?.point ?? null;
+        // Nothing of the model on the ray: a build plate, if the ray meets one.
+        const onPlate = state.raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
+        return onPlate && isPointOnAnyPlate(workspaceRef.current, onPlate.x, onPlate.z) ? onPlate : null;
+      },
+      pointer: () => spaceMousePointer,
+      changed: () => {
+        state.cameraTurn = null;
+        state.needsRender = true;
+      },
+      showPivot: (position) => {
+        spaceMousePivot.visible = Boolean(position);
+        if (position) spaceMousePivot.position.copy(position);
+        state.needsRender = true;
+      },
+      moving: (active) => {
+        if (active) state.cameraTurn = null;
+        state.needsRender = true;
+      },
+    }));
+
     // The camera's glide brakes by the time since the last frame, not per frame (Discussion #1143).
     let lastFrameAt = performance.now();
     let drawnPixelRatio = window.devicePixelRatio;
@@ -4778,6 +4858,13 @@ export function WorkplaneViewport({
       if (window.devicePixelRatio !== drawnPixelRatio) {
         drawnPixelRatio = window.devicePixelRatio;
         state.resize();
+      }
+      if (spaceMousePivot.visible) {
+        // 3DxWare's pivot marker keeps one size on the screen, whatever the distance.
+        const size = state.camera instanceof THREE.OrthographicCamera
+          ? (state.camera.top - state.camera.bottom) / state.camera.zoom * 0.008
+          : state.camera.position.distanceTo(spaceMousePivot.position) * 0.006;
+        spaceMousePivot.scale.setScalar(Math.max(1e-4, size));
       }
       const now = performance.now();
       const turning = stepCameraTurn(state, now);
@@ -4877,6 +4964,11 @@ export function WorkplaneViewport({
 
     return () => {
       rememberCameraView(projectIdRef.current, state);
+      unregisterSpaceMouse();
+      state.renderer.domElement.removeEventListener("pointermove", trackSpaceMousePointer);
+      state.renderer.domElement.removeEventListener("pointerleave", forgetSpaceMousePointer);
+      state.scene.remove(spaceMousePivot);
+      disposeObject(spaceMousePivot);
       window.cancelAnimationFrame(state.animationId);
       window.removeEventListener("resize", state.resize);
       hostObserver?.disconnect();
@@ -11355,6 +11447,17 @@ export function WorkplaneViewport({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [chooseSnapGrid, focusSelection, lookOntoWorkplane, onNotice, resetPlacementWorkplane, resetView, tapeToolsOpen, sectionViewOpen, setPlacementWorkplaneAtSelection, setProtractorActive, setTapeActive, setViewCubeFace, showDimensions, togglePlacementWorkplane, toggleProjection, zoomCamera]);
 
+  // The view commands set on the 3D mouse's buttons in 3DxWare do what F, Home, O and the view cube's sides do. Not
+  // while a dialog holds the keys or the start page is in front, as with those keys.
+  useEffect(() => onSpaceMouseDriverCommand((id) => {
+    if (!isNavlibViewCommand(id) || editorKeysHeld()) return;
+    const face = navlibCommandFace(id);
+    if (face) setViewCubeFace(face);
+    else if (id === "view-fit") { if (!focusSelection()) resetView(); }
+    else if (id === "view-home") resetView();
+    else if (id === "view-projection") toggleProjection();
+  }), [focusSelection, resetView, setViewCubeFace, toggleProjection]);
+
   // What each of those buttons does, under the same conditions as in the bar.
   viewBarActionsRef.current = {
     secondView: secondViewSupported ? toggleSecondView : undefined,
@@ -12694,6 +12797,18 @@ function ClearTapeQuestion({ onCancel, onConfirm }: { onCancel: () => void; onCo
 function plateLabel(workspace: WorkspaceSettings, index: number) {
   const name = plateName(workspace, index);
   return name ? t("plates.named", { number: index + 1, name }) : t("plates.plate", { number: index + 1 });
+}
+
+/** 3DxWare's pivot: a small ball drawn over everything, shown while the 3D mouse turns the view around it. */
+function createSpaceMousePivot() {
+  const marker = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 16, 12),
+    new THREE.MeshBasicMaterial({ color: "#ff7a1a", depthTest: false, depthWrite: false, transparent: true, opacity: 0.9 }),
+  );
+  marker.renderOrder = 10_000;
+  setObjectRenderLayer(marker, RENDER_LAYER_HELPERS);
+  marker.visible = false;
+  return marker;
 }
 
 function constrainCamera(state: ThreeState, workspace: WorkspaceSettings) {

@@ -40,6 +40,9 @@ import { SketchBoltCircleIcon, SketchEllipseIcon, SketchHalfCircleIcon, SketchPi
   ToolbarCableChannelIcon, ToolbarCopyIcon, ToolbarDuplicateIcon, ToolbarDropToWorkplaneIcon, ToolbarBundleIcon, ToolbarGroupIcon, ToolbarGuideIcon, ToolbarHideSelectedIcon, ToolbarHomeIcon, ToolbarImportIcon, ToolbarIntersectionIcon,ToolbarClearanceIcon, ToolbarPrintCheckIcon, ToolbarLayerCheckIcon, ToolbarHullIcon, ToolbarLoftSketchesIcon, ToolbarKeyboardIcon, ToolbarFilletIcon, ToolbarHistoryIcon, ToolbarHollowIcon, ToolbarOffsetIcon, ToolbarCutOutIcon, ToolbarPunchIcon, ToolbarDeleteFaceIcon, ToolbarSimplifyIcon, ToolbarMakeExactIcon, ToolbarSurfaceTextureIcon, ToolbarPaintIcon, ToolbarMirrorIcon, ToolbarRotationPivotIcon, ToolbarPatternIcon, ToolbarHolePatternIcon, ToolbarFaceToolIcon, ToolbarSupportRibIcon, ToolbarStencilBridgeIcon, ToolbarConstructionLineIcon, ToolbarMiddleLineIcon, ToolbarLayFlatIcon, ToolbarMateFacesIcon, ToolbarNoteIcon, ToolbarSplitIcon, ToolbarPasteIcon, ToolbarRedoIcon, ToolbarSnapGridIcon, ToolbarSettingsIcon, ToolbarShapeAddIcon, ToolbarTrashIcon, ToolbarUngroupIcon, ToolbarUndoIcon, ToolbarVectorExportIcon } from "../icons";
 import { type SketchPrimitive, type SketchTool } from "../SketchWorkspace";
 import { CommandPalette, type PaletteCommand } from "./CommandPalette";
+import type { NavlibCategory } from "@/lib/navlib";
+import { isNavlibViewCommand, NAVLIB_SET_EDITOR, NAVLIB_SET_SKETCH, navlibViewCommands, type NavlibViewCommand } from "@/lib/navlibCommands";
+import { offerSpaceMouseDriverCommands, onSpaceMouseDriverCommand } from "@/lib/spaceMouseConnection";
 import { customShapeCommands } from "@/lib/customShapeCommands";
 import { COMMAND_KEYWORDS, COMMAND_SHORTCUTS, SHAPE_KEYWORDS } from "@/lib/commandKeywords";
 import { guideHref } from "@/lib/guideLinks";
@@ -1195,7 +1198,7 @@ export function SecondaryToolbar({
   };
   // Die Leiste haengt an der Sprache: ohne dieses Abonnement bliebe sie stehen,
   // falls sie spaeter einmal memoisiert wird.
-  useLanguage();
+  const toolbarLanguage = useLanguage();
   const brandLogoSrc = useBrandLogoSrc();
   // The simple mode (#695) shows the tools of a workshop only; the others stay in the lists the command search and the keys read.
   const profile = getEditorProfile();
@@ -1612,6 +1615,50 @@ export function SecondaryToolbar({
     ];
   };
   buildPaletteCommandsRef.current = buildPaletteCommands;
+
+  // The command search's list is what 3DxWare offers for the 3D mouse's buttons (spaceMouseConnection.ts), grouped as in
+  // the search, with the view's own commands first, which the views answer. A press runs the entry as it is at that
+  // moment, if it can run, and not where a key of your own would not run it either.
+  const driverSketch = toolbarMode === "sketch";
+  useEffect(() => {
+    const viewGroup = t("shortcuts.group.view");
+    const viewLabels: Record<NavlibViewCommand, string> = {
+      "view-fit": t("camera.focusSelection"),
+      "view-home": t("camera.home"),
+      "view-projection": t("shortcuts.projection"),
+      "view-front": t("view.front"),
+      "view-back": t("view.back"),
+      "view-left": t("view.left"),
+      "view-right": t("view.right"),
+      "view-top": t("view.top"),
+      "view-bottom": t("view.bottom"),
+    };
+    const categories: NavlibCategory[] = [{
+      id: "cat-view",
+      label: viewGroup,
+      actions: navlibViewCommands(driverSketch).map((id) => ({ id, label: viewLabels[id], description: id === "view-fit" ? t("shortcuts.focusSelection") : undefined })),
+    }];
+    buildPaletteCommandsRef.current().forEach((command) => {
+      if (command.searchOnly || command.transient) return;
+      let category = categories.find((entry) => entry.label === command.group);
+      if (!category) {
+        category = { id: `cat-${command.id}`, label: command.group, actions: [] };
+        categories.push(category);
+      }
+      if (!category.actions.some((action) => action.id === command.id)) category.actions.push({ id: command.id, label: command.label });
+    });
+    offerSpaceMouseDriverCommands({
+      id: driverSketch ? NAVLIB_SET_SKETCH : NAVLIB_SET_EDITOR,
+      label: driverSketch ? t("editor.modeSketch") : "Layerling",
+      categories,
+    });
+  }, [driverSketch, sketchActive, toolbarLanguage]);
+  useEffect(() => onSpaceMouseDriverCommand((id) => {
+    if (isNavlibViewCommand(id) || editorKeysHeld()) return;
+    if (splitActiveRef.current || interactiveHelpActiveRef.current || interactionActiveRefRef.current?.current) return;
+    const command = buildPaletteCommandsRef.current().find((entry) => entry.id === id);
+    if (command?.enabled) command.run();
+  }), []);
 
   // The profile and the mode define the available tools. Personal ribbon settings can hide or reorder those tools.
   const clipboardTools = leftTools.slice(0, 4).filter(({ id }) => profileToolVisible(profile, id, true));
