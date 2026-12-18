@@ -2173,7 +2173,7 @@ export function WorkspaceSettingsModal({
           </div>
         </div>
       </div>
-      <button className="workspace-modal-backdrop" aria-label={t("workspace.close")} onClick={onClose} />
+      <button type="button" tabIndex={-1} className="workspace-modal-backdrop" aria-label={t("workspace.close")} onClick={onClose} />
     </div>
   );
 }

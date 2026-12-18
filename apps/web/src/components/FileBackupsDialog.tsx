@@ -218,7 +218,7 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
           </div>
         </div>
       </div>
-      <button className="workspace-modal-backdrop" aria-label={t("backups.close")} onClick={onClose} />
+      <button type="button" tabIndex={-1} className="workspace-modal-backdrop" aria-label={t("backups.close")} onClick={onClose} />
     </div>
   );
 }

@@ -115,7 +115,7 @@ export function AttachmentViewer({ attachment, onClose }: { attachment: ProjectA
           {blocks ? <div className="workspace-modal-footer">{t("attachments.viewerFooter")}</div> : null}
         </div>
       </div>
-      <button className="workspace-modal-backdrop" aria-label={t("attachments.viewerClose", { name: attachment.name })} onClick={onClose} />
+      <button type="button" tabIndex={-1} className="workspace-modal-backdrop" aria-label={t("attachments.viewerClose", { name: attachment.name })} onClick={onClose} />
     </div>
   );
 }

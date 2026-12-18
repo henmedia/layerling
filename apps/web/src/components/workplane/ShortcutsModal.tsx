@@ -840,7 +840,7 @@ export function ShortcutsModal({ sketchMode, onClose }: { sketchMode: boolean; o
           </div>
         </div>
       </div>
-      <button className="workspace-modal-backdrop" aria-label={t("shortcuts.close")} onClick={onClose} />
+      <button type="button" tabIndex={-1} className="workspace-modal-backdrop" aria-label={t("shortcuts.close")} onClick={onClose} />
       {typeof document === "undefined"
         ? null
         : createPortal(
