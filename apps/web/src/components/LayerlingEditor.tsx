@@ -20413,7 +20413,12 @@ export function LayerlingEditor({
         // sort "name" gives the object list's A to Z order: named shapes first, the rest as added (#1046).
         const order = isObjectListOrder(params.sort) ? params.sort : "added";
         const listed = sortObjectList(viewedShapes(), order, hasOwnShapeName, displayShapeName, getLanguage());
-        return { objects: listed.map(mcpShapeSummary) };
+        const workspace = viewedWorkspace();
+        return {
+          objects: buildPlateCount(workspace) > 1
+            ? listed.map((shape) => ({ ...mcpShapeSummary(shape), plate: plateOfShape(workspace, shape) + 1 }))
+            : listed.map(mcpShapeSummary),
+        };
       }
 
       if (command.action === "select_objects") {
