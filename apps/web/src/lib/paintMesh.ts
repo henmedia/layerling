@@ -937,12 +937,20 @@ function ballLineVolume(runtime: ManifoldToplevel, stroke: PaintStroke, made: Ar
   return { solid, frame: new THREE.Matrix4() };
 }
 
+/**
+ * How much a band's slab reaches past each of its edges, in mm. An edge exactly in the plane of a flat face of the body
+ * (a band up to the top of a box, which painting half a box makes) would leave the kernel's cut with faces lying in both
+ * of its halves; it then gave up, and the band fell back to whole triangles by their middles, which on a box's side runs
+ * diagonally from corner to corner. A hair past the face, too little to see or print, the cut is clean.
+ */
+const BAND_LEEWAY = 5e-5;
+
 /** A band's volume: a slab `band` thick across its up direction through its point, wider than the body. */
 function bandVolume(runtime: ManifoldToplevel, stroke: PaintStroke, frameBox: THREE.Box3, made: Array<{ delete(): void }>) {
   const centre = new THREE.Vector3(...stroke.point!);
   const up = new THREE.Vector3(...stroke.normal!).normalize();
   const across = (frameBox.getSize(new THREE.Vector3()).length() + frameBox.distanceToPoint(centre)) * 3 + 10;
-  const slab = runtime.Manifold.cube([across, across, stroke.band ?? 0], true);
+  const slab = runtime.Manifold.cube([across, across, (stroke.band ?? 0) + 2 * BAND_LEEWAY], true);
   made.push(slab);
   const turn = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), up));
   return { solid: slab, frame: new THREE.Matrix4().makeTranslation(centre.x, centre.y, centre.z).multiply(turn) };
