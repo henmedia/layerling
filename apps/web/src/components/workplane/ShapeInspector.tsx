@@ -3311,6 +3311,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const summary = [
       t("brick.summary", { width: mm(size.width), depth: mm(size.depth), height: mm(size.height) }),
       angle > 0 ? t("brick.angle", { angle: plainNumber(Math.round(angle)) }) : "",
+      type === "hinge" ? t("brick.hingeNote") : "",
       type === "gear" ? t("brick.gearTeeth", { teeth: plainNumber(brickGearPlan(settings, brickMeasures(settings)).teeth) }) : "",
     ].filter(Boolean).join(" ");
     const warnings = brickWarnings(settings).map((warning) => t(`brick.warning.${warning}` as MessageKey));

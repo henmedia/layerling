@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
-import { brickHollowGroups, brickWheelGroove, brickArchOpening, brickCrossOutline, brickFencePlan, brickFrameOpening, brickGearOutline, brickIsMotionPart, brickBodyHeight, brickCells, brickGridX as gridX, brickGridZ as gridZ, brickMeasures, brickNaturalSize, brickPinHoles, brickPinSpots, brickRoundPlan, brickSettings, brickSlopeProfile, brickStudCentres, brickTubeSpots as tubeSpots, type BrickFields, type BrickMeasures, type BrickSettings } from "@/lib/brick";
+import { brickHingePlan, brickHollowGroups, brickWheelGroove, brickArchOpening, brickCrossOutline, brickFencePlan, brickFrameOpening, brickGearOutline, brickIsMotionPart, brickBodyHeight, brickCells, brickGridX as gridX, brickGridZ as gridZ, brickMeasures, brickNaturalSize, brickPinHoles, brickPinSpots, brickRoundPlan, brickSettings, brickSlopeProfile, brickStudCentres, brickTubeSpots as tubeSpots, type BrickFields, type BrickMeasures, type BrickSettings } from "@/lib/brick";
 
 /**
  * The building brick's body (brick.ts). It is built by the kernel (Manifold) from plain solids: the outline of the cells
@@ -239,6 +239,22 @@ export function brickManifold(rt: Runtime, fields: BrickFields): Manifold {
 }
 
 function brickPart(rt: Runtime, settings: BrickSettings): Manifold {
+  const plan = brickHingePlan(settings, brickMeasures(settings));
+  if (!plan) return brickPiece(rt, settings);
+  // A hinge: the plate, its knuckles in front on webs, the pin's hole through them; moved back to keep its box centred.
+  const segments = STUD_SEGMENTS;
+  const along = (radius: number, x0: number, x1: number) =>
+    rt.Manifold.cylinder(x1 - x0, radius, radius, segments).rotate([0, 90, 0]).translate([x0, -plan.axisZ, plan.radius]);
+  const pieces = plan.knuckles.flatMap(([x0, x1]) => [
+    along(plan.radius, x0, x1),
+    // The web reaches a hair into the plate, so it is joined to it.
+    rt.Manifold.cube([x1 - x0, plan.radius + 0.01, Math.min(2 * plan.radius, brickBodyHeight(settings))]).translate([x0, -plan.axisZ, 0]),
+  ]);
+  const length = settings.brickLength * brickMeasures(settings).pitch;
+  return rt.Manifold.union([brickPiece(rt, settings), ...pieces]).subtract(along(plan.hole / 2, -length, length)).translate([0, plan.shift, 0]);
+}
+
+function brickPiece(rt: Runtime, settings: BrickSettings): Manifold {
   const m = brickMeasures(settings);
   const type = settings.brickType;
   const body = brickIsMotionPart(type)

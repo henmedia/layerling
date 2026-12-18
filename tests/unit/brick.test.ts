@@ -1,7 +1,7 @@
 import manifoldModule from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, BRICK_TYPES, brickFencePlan, brickFrameOpening, brickGearPlan, brickEntrySettings, brickMeasures, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber } from "@/lib/brick";
+import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, BRICK_TYPES, brickHingePlan, brickFencePlan, brickFrameOpening, brickGearPlan, brickEntrySettings, brickMeasures, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber } from "@/lib/brick";
 import { brickManifold, brickTriangles } from "@/lib/brickGeometry";
 import { brickSettingsPatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { transformMesh } from "@/lib/editorMeshCore";
@@ -242,6 +242,38 @@ describe("building bricks", () => {
     expect(fence.gaps[0][0] + 16).toBeCloseTo(1.6, 9);
     expect(brickFencePlan(brickSettings({ brickType: "fence", brickPlates: 1 }), m)).toBeNull();
     expect(brickWarnings({ brickType: "fence", brickPlates: 1 })).toContain("openingTooSmall");
+  });
+
+  it("gives a hinge knuckles a second plate, turned round, fits between, with room round the pin", () => {
+    for (const brickLength of [1, 2, 3, 4, 7]) {
+      for (const brickScale of ["normal", "large", "mini"] as const) {
+        const settings = brickSettings({ brickType: "hinge", brickLength, brickScale });
+        const m = brickMeasures(settings);
+        const plan = brickHingePlan(settings, m)!;
+        const turned = plan.knuckles.map(([a, b]) => [-b, -a]);
+        const label = `${brickLength} ${brickScale}`;
+        expect(plan.knuckles, label).toHaveLength(brickLength);
+        for (const [a, b] of plan.knuckles) {
+          for (const [c, d] of turned) expect(Math.min(b, d) - Math.max(a, c), label).toBeLessThanOrEqual(-m.knuckleGap + 1e-9);
+        }
+        expect(plan.hole, label).toBeLessThan(plan.radius * 2 - 1.2 * m.scale);
+      }
+    }
+    // Two plates on one axis, the second turned round: they share no material, and each is one body.
+    for (const fields of [{ brickLength: 2, brickWidth: 1 }, { brickLength: 4, brickWidth: 2, brickPlay: 0.3 }, { brickLength: 3, brickWidth: 1, brickScale: "mini" as const }]) {
+      const settings = brickSettings({ brickType: "hinge", brickPlates: 1, ...fields });
+      const plan = brickHingePlan(settings, brickMeasures(settings))!;
+      expectWhole(settings, JSON.stringify(fields));
+      const first = brickManifold(runtime, settings);
+      // The kernel's plan has y = -z of the part; the axis lies at y = -(axisZ - shift).
+      const second = first.rotate([0, 0, 180]).translate([0, -2 * (plan.axisZ - plan.shift), 0]);
+      expect(first.intersect(second).volume(), JSON.stringify(fields)).toBeLessThan(1e-6);
+      expect(first.add(second).decompose().length, JSON.stringify(fields)).toBe(2);
+    }
+    const size = brickNaturalSize({ brickType: "hinge", brickLength: 2, brickWidth: 1, brickPlates: 1 });
+    expect(size.width).toBeCloseTo(15.8, 9);
+    expect(size.depth).toBeCloseTo(7.8 + 4.8, 9);
+    expect(size.height).toBeCloseTo(5, 9);
   });
 
   it("takes a size asked for through MCP together with a setting as it is asked, and fits the box without one", () => {

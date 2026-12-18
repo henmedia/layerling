@@ -5,6 +5,7 @@ import {
   brickFencePlan,
   brickFrameOpening,
   brickGearOutline,
+  brickHingePlan,
   brickHollowGroups,
   brickIsMotionPart,
   brickWheelGroove,
@@ -361,6 +362,18 @@ export function brickSolid(cad: OcctKernel, fields: BrickFields): ShapeHandle {
     body = cad.fuse(body, cad.common(cad.fuseAll(studs), rim));
   } else {
     body = fuse(cad, body, studs);
+  }
+  const hinge = brickHingePlan(settings, m);
+  if (hinge) {
+    // A hinge's knuckles in front on webs, the pin's hole through them, moved back to keep its box centred, as the mesh.
+    const along = (radius: number, x0: number, x1: number) =>
+      cad.transform(cad.makeCylinder(radius, x1 - x0), [0, 0, 1, x0, 0, 1, 0, -hinge.axisZ, -1, 0, 0, hinge.radius]);
+    const pieces = hinge.knuckles.flatMap(([x0, x1]) => [
+      along(hinge.radius, x0, x1),
+      box(cad, x0, -hinge.axisZ, 0, x1, -hinge.front, Math.min(2 * hinge.radius, height)),
+    ]);
+    const length = settings.brickLength * m.pitch;
+    body = cad.translate(cad.cut(fuse(cad, body, pieces), along(hinge.hole / 2, -length, length)), 0, hinge.shift, 0);
   }
   if (settings.brickHollow) body = withoutClosedHollows(cad, body);
   const unified = cad.unifySameDomain(body);

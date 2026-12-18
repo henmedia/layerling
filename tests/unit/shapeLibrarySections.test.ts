@@ -75,7 +75,8 @@ describe("searching the shape library (#1170)", () => {
   it("finds by the name in the current language, by German words and by the English name in any language", async () => {
     await setLanguage("fr", false);
     // "Charnière", the hinge's French name, typed without its accent; no search word of the command search has it.
-    expect(found("charniere")).toEqual(["hinge"]);
+    // The building bricks' hinge plates are "Plaque charnière" in French.
+    expect(found("charniere")).toEqual(["hinge", "brick-hinge", "brick-hingeWide"]);
     expect(found("ressort")).toEqual(["spring"]);
     // The building bricks' gears are found by their English name too.
     expect(found("gear")).toEqual(["gear", "wormGearSet", "brick-gear", "brick-gearMedium", "brick-gearLarge"]);

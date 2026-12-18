@@ -24,6 +24,7 @@ export type ShapeLibrarySectionId =
   | "bricks"
   | "bricksBuild"
   | "bricksMotion"
+  | "bricksHinge"
   | "other";
 
 /** Extra top-of-library sections that can be hidden or folded alongside the library sections (Discussion #2809). */
@@ -61,6 +62,7 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   // The parts that go with them: windows, doors and fences, and what turns and joins on the pin-hole bricks.
   { id: "bricksBuild", shapes: ["brick-window", "brick-windowWide", "brick-door", "brick-fence"] },
   { id: "bricksMotion", shapes: ["brick-axle", "brick-axleLong", "brick-pin", "brick-gear", "brick-gearMedium", "brick-gearLarge", "brick-wheel"] },
+  { id: "bricksHinge", shapes: ["brick-hinge", "brick-hingeWide"] },
 ];
 
 export const SHAPE_LIBRARY_SECTION_LABELS: Record<ShapeLibrarySectionId, MessageKey> = {
@@ -79,6 +81,7 @@ export const SHAPE_LIBRARY_SECTION_LABELS: Record<ShapeLibrarySectionId, Message
   bricks: "library.section.bricks",
   bricksBuild: "library.section.bricksBuild",
   bricksMotion: "library.section.bricksMotion",
+  bricksHinge: "library.section.bricksHinge",
   other: "library.section.other",
 };
 

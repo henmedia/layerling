@@ -18,11 +18,11 @@
  * This module only does the arithmetic; the body is built by brickGeometry.ts.
  */
 
-export type BrickType = "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel";
+export type BrickType = "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge";
 export type BrickStuds = "all" | "none" | "center";
 export type BrickScale = "normal" | "large" | "mini";
 
-export const BRICK_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "axle", "pin", "gear", "wheel"];
+export const BRICK_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "axle", "pin", "gear", "wheel", "hinge"];
 
 /**
  * The parts that turn and join, for the pin-hole bricks: a cross axle, a pin, a gear and a wheel. They have no studs and
@@ -92,6 +92,10 @@ export const BRICK_CROSS_HOLE_ARM = 2;
 export const BRICK_PIN_COLLAR = 6;
 /** A fence's pickets and its top rail. */
 export const BRICK_PICKET = 1.6;
+/** A hinge's knuckles: 4.8 mm across, with a hole for a piece of 1.75 mm filament as the pin, 0.4 mm apart. */
+export const BRICK_KNUCKLE = 4.8;
+export const BRICK_KNUCKLE_HOLE = 1.9;
+export const BRICK_KNUCKLE_GAP = 0.4;
 
 const SCALE_FACTOR: Record<BrickScale, number> = { normal: 1, large: 2, mini: 0.5 };
 
@@ -182,6 +186,9 @@ export function brickMeasures(settings: Pick<BrickSettings, "brickScale" | "bric
     collarHeight: 2 * BRICK_HOLE_SEAT_DEPTH * s - 2 * BRICK_GAP * s,
     picket: BRICK_PICKET * s,
     groove: 0.8 * s,
+    knuckle: BRICK_KNUCKLE * s,
+    knuckleHole: BRICK_KNUCKLE_HOLE * s + play,
+    knuckleGap: BRICK_KNUCKLE_GAP * s,
   };
 }
 
@@ -406,6 +413,26 @@ export function brickWheelGroove(settings: BrickSettings, m: BrickMeasures, heig
   return { z0: height / 3, width: height / 3 };
 }
 
+/**
+ * A hinge: a plate with knuckles along its front edge, half of the length's places (two to a stud) taken, every other
+ * one. Two such plates, one turned round, take each other's free places; a piece of filament through the knuckles is the
+ * pin. The knuckles stand on the table in front of the plate, joined to it by a web; the part is moved back by the
+ * knuckles' radius (`shift`, in the plan's z) so its box stays centred.
+ */
+export function brickHingePlan(settings: BrickSettings, m: BrickMeasures): { radius: number; hole: number; axisZ: number; shift: number; knuckles: [number, number][]; front: number } | null {
+  if (settings.brickType !== "hinge") return null;
+  const radius = m.knuckle / 2;
+  const front = (settings.brickWidth * m.pitch) / 2 - m.gap;
+  const half = m.pitch / 2;
+  const start = -(settings.brickLength * m.pitch) / 2;
+  const knuckles: [number, number][] = [];
+  for (let k = 0; k < settings.brickLength * 2; k += 2) {
+    // The same places, mirrored by turning the other plate round, are the odd ones: the two never meet.
+    knuckles.push([Math.max(start + m.gap, start + k * half + m.knuckleGap / 2), start + (k + 1) * half - m.knuckleGap / 2]);
+  }
+  return { radius, hole: m.knuckleHole, axisZ: front + radius, shift: radius, knuckles, front };
+}
+
 /** How deep the flat top row of a slope or ridge is (one stud, or none when the part is too narrow for one), in studs. */
 export function brickFlatRows(settings: BrickSettings): number {
   if (settings.brickType === "slope" || settings.brickType === "invertedSlope") return settings.brickWidth >= 2 ? 1 : 0;
@@ -492,6 +519,11 @@ export function brickNaturalSize(fields: BrickFields) {
   const m = brickMeasures(s);
   if (s.brickType === "axle") return { width: s.brickLength * m.pitch - 2 * m.gap, depth: m.axleSpan, height: m.axleSpan };
   if (s.brickType === "pin") return { width: m.collar, depth: m.collar, height: brickBodyHeight(s) };
+  if (s.brickType === "hinge") {
+    const plan = brickHingePlan(s, m)!;
+    const studs = brickStudCentres(s).length ? m.studHeight : 0;
+    return { width: s.brickLength * m.pitch - 2 * m.gap, depth: s.brickWidth * m.pitch - 2 * m.gap + 2 * plan.radius, height: Math.max(brickBodyHeight(s) + studs, 2 * plan.radius) };
+  }
   if (s.brickType === "gear") {
     // The teeth's tips, not the tip circle: they reach it only in their middle.
     const outline = brickGearOutline(s, m);
@@ -559,6 +591,9 @@ export const BRICK_LIBRARY_ENTRIES: readonly { id: string; preset: BrickFields; 
   { id: "brick-gearMedium", preset: { brickType: "gear", brickLength: 3, brickPlates: 1 }, color: "#7a7f85" },
   { id: "brick-gearLarge", preset: { brickType: "gear", brickLength: 5, brickPlates: 1 }, color: "#7a7f85" },
   { id: "brick-wheel", preset: { brickType: "wheel", brickLength: 3, brickPlates: 3 }, color: "#3a3d42" },
+  // Hinges: two of the same plate, one turned round, on a piece of filament.
+  { id: "brick-hinge", preset: { brickType: "hinge", brickLength: 2, brickWidth: 1, brickPlates: 1 }, color: "#7a7f85" },
+  { id: "brick-hingeWide", preset: { brickType: "hinge", brickLength: 4, brickWidth: 2, brickPlates: 1 }, color: "#7a7f85" },
 ];
 
 /** The settings a part from this library entry starts with; what the caller asks for (MCP) goes over the entry's own. */
