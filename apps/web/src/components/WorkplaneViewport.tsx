@@ -7703,6 +7703,8 @@ export function WorkplaneViewport({
   }, []);
   // The right-click menu offers a reference point in the middle of the flat face it lands on (#881), and
   // "Centre the view here" on the spot under the pointer, a body's surface or the workplane (Discussion #2198).
+  const onViewCentredAtRef = useRef(onViewCentredAt);
+  onViewCentredAtRef.current = onViewCentredAt;
   const menuPointsAt = useCallback((clientX: number, clientY: number, shapeId: string | null) => {
     const state = threeRef.current;
     if (!state) return {};
@@ -7713,7 +7715,12 @@ export function WorkplaneViewport({
     return {
       ...(facePoint ? { facePoint } : {}),
       ...(pasteAt ? { pasteAt } : {}),
-      ...(centre ? { centreView: () => { if (threeRef.current === state) panCameraTo(state, centre); } } : {}),
+      ...(centre ? { centreView: () => {
+        if (threeRef.current !== state) return;
+        panCameraTo(state, centre);
+        // The plate bar follows, as after a double click (Antigravity, #2849).
+        onViewCentredAtRef.current?.(centre.x, centre.z);
+      } } : {}),
     };
   }, []);
   const highlightKey = highlightIds?.join("\0") ?? "";

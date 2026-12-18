@@ -6529,8 +6529,11 @@ export function LayerlingEditor({
    * Undo and Redo put the build plates back as the steps between `from` and `to` left them; steps that did not change
    * the plates (and every step of a history stored before steps carried this) leave them as they are.
    */
+  // Undo and Redo that put other plates back: a plate the view looked at that went away takes the view along (#2849).
+  const historyPlatesRef = useRef(false);
   const restoreHistoryPlates = useCallback((entries: readonly EditorHistoryEntry[], from: number, to: number) => {
     if (!platesAcrossHistory(entries, from, to, workspaceSettingsRef.current.plates).changed) return;
+    historyPlatesRef.current = true;
     // The names, and how the plates lay (size, rows) where a step changed that: the bodies of that state already lie on
     // those plates, so they are not moved again (Antigravity round 37).
     updateProjectWorkspaceSettings(
@@ -6541,6 +6544,7 @@ export function LayerlingEditor({
 
   // Several build plates side by side (Discussion #456): the bar, the active plate and what its buttons do.
   const buildPlates = useBuildPlates({
+    historyPlatesRef,
     workspace: workspaceSettings,
     workspaceRef: workspaceSettingsRef,
     snapGridRef,
