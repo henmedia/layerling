@@ -28782,6 +28782,52 @@ export function LayerlingEditor({
     return items.filter((item) => !CONTEXT_MENU_RIBBON_TOOLS.has(item.key) || ribbonToolShownRef.current(item.key));
   };
 
+  // Switching into simple mode closes tools that simple mode hides, so their panels do not stay stranded without ribbon buttons (Audit gp12-05).
+  useEffect(() => {
+    if (!simpleMode) return;
+    closeSplit();
+    setPaintTool(null);
+    moldApplyAbortRef.current?.abort();
+    setMoldTool(null);
+    cableApplyRunRef.current += 1;
+    setCableTool(null);
+    setStencilBridgeTool(null);
+    deleteFaceRunRef.current += 1;
+    setDeleteFaceTool(null);
+    setSimplifyToolId(null);
+    setScalePercentTool(null);
+    setArrayTool(null);
+    setMateTool(null);
+    holePatternPickRunRef.current += 1;
+    setHolePatternTool(null);
+    faceToolPickRunRef.current += 1;
+    faceToolApplyRunRef.current += 1;
+    setFaceTool(null);
+    supportRibPickRunRef.current += 1;
+    supportRibApplyRunRef.current += 1;
+    setSupportRibTool(null);
+    threadInsertRunRef.current += 1;
+    setThreadInsertTool(null);
+    cutOutRunRef.current += 1;
+    setCutOutTool(null);
+    punchRunRef.current += 1;
+    setPunchTool(null);
+    setSurfaceTextureOpen(false);
+    setSurfaceFacePick(null);
+    setSurfaceRegionDraw(null);
+    setSurfaceDrawnRegion(null);
+    setIconTagPanelOpen(false);
+    setQrCodePanelOpen(false);
+    setToolInsertPanelOpen(false);
+    setPivotPickMode(false);
+    setLayFlatPickMode(false);
+    setAlignFramePickMode(false);
+    setShellTool((current) => (current?.mode === "offset" ? null : current));
+    closeClearanceCheck();
+    closeLayerCheck();
+    setTopPanel((panel) => (panel === "import" ? null : panel));
+  }, [simpleMode, closeSplit, closeClearanceCheck, closeLayerCheck]);
+
   return (
     <div className={`layerling-editor ${historyViewState ? "history-view-active" : ""} ${focusMode.active ? "focus-mode" : ""}`}>
       <SecondaryToolbar
@@ -28794,6 +28840,50 @@ export function LayerlingEditor({
           if (mode !== "geometry") {
             if (cruiseAssetRef.current) setNotice("");
             setCruiseAsset(null);
+            closeSplit();
+            invalidateCadModifierSession();
+            setPaintTool(null);
+            moldApplyAbortRef.current?.abort();
+            setMoldTool(null);
+            cableApplyRunRef.current += 1;
+            setCableTool(null);
+            setLidTool(null);
+            setFlexiTool(null);
+            setShellTool(null);
+            cookieCutterRunRef.current += 1;
+            setCookieCutterTool(null);
+            setStencilBridgeTool(null);
+            deleteFaceRunRef.current += 1;
+            setDeleteFaceTool(null);
+            setSimplifyToolId(null);
+            setScalePercentTool(null);
+            setArrayTool(null);
+            setMateTool(null);
+            holePatternPickRunRef.current += 1;
+            setHolePatternTool(null);
+            faceToolPickRunRef.current += 1;
+            faceToolApplyRunRef.current += 1;
+            setFaceTool(null);
+            supportRibPickRunRef.current += 1;
+            supportRibApplyRunRef.current += 1;
+            setSupportRibTool(null);
+            threadInsertRunRef.current += 1;
+            setThreadInsertTool(null);
+            cutOutRunRef.current += 1;
+            setCutOutTool(null);
+            punchRunRef.current += 1;
+            setPunchTool(null);
+            setSurfaceTextureOpen(false);
+            setSurfaceFacePick(null);
+            setSurfaceRegionDraw(null);
+            setSurfaceDrawnRegion(null);
+            setAlignMode(false);
+            setAlignAnchorId(null);
+            setAlignPreview(null);
+            setMirrorMode(false);
+            setMirrorPreviewAxis(null);
+            closeClearanceCheck();
+            closeLayerCheck();
           }
           setWorkplaneMode(false);
           setTopPanel(null);
@@ -29074,7 +29164,7 @@ export function LayerlingEditor({
         shapeCustomizations={workspaceSettings.shapeCustomizations}
       />
       <div className="editor-body">
-        {outlinerOpen ? (
+        {outlinerOpen && !simpleMode ? (
           <ObjectListPanel
             inert={historyViewState !== null}
             shapes={historyViewState?.shapes ?? shapes}
