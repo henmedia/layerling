@@ -80,6 +80,19 @@ function gratingCells(layout: GratingPlatformLayout): GratingPlatformBox[] {
   return cells;
 }
 
+/**
+ * The most open cells a grating's exact body is built with. One face with thousands of holes takes the kernel's check
+ * of it and the join with a relief's backing far past the worker's 30 s (Antigravity's review: 1,681 cells 20 s,
+ * 3,721 cells 87 s, a relief of 10,201 over three minutes); 600 stay within about 5 s. A denser grating keeps its
+ * mesh, as it had before, in STEP files and for the edge tools.
+ */
+export const GRATING_EXACT_MAX_CELLS = 600;
+
+/** How many open cells the grating's deck has, as its exact body would cut them. */
+export function gratingPlatformCellCount(fields: GratingPlatformSolidFields): number {
+  return gratingCells(gratingPlatformLayout(fields)).filter((cell) => cell.x1 - cell.x0 > TINY && cell.z1 - cell.z0 > TINY).length;
+}
+
 export function gratingPlatformSolid(cad: OcctKernel, fields: GratingPlatformSolidFields): ShapeHandle {
   const layout = gratingPlatformLayout(fields);
   const { sx, sy, sz } = gratingPlatformStretch(layout, fields);
@@ -99,7 +112,10 @@ export function gratingPlatformSolid(cad: OcctKernel, fields: GratingPlatformSol
   let face = cad.makeFace(ring(deckPlan));
   const cells = gratingCells(layout).filter((cell) => cell.x1 - cell.x0 > TINY && cell.z1 - cell.z0 > TINY);
   if (cells.length) face = cad.addHolesInFace(face, cells.map(ring));
-  const pieces: (ShapeHandle | null)[] = [cad.extrude(face, 0, (top - floor) * sy, 0)];
+  const deck = cad.extrude(face, 0, (top - floor) * sy, 0);
+  // The backing and the railing are joined first and the deck with its many holes once onto them: joined in one go,
+  // the kernel compared every hole with every piece.
+  const pieces: (ShapeHandle | null)[] = [];
   if (floor > 0) pieces.push(box(deckPlan, 0, floor));
   const rail = s.platformRailThickness;
   const crown = top + s.platformRailHeight;
@@ -112,7 +128,10 @@ export function gratingPlatformSolid(cad: OcctKernel, fields: GratingPlatformSol
     }
     if (s.platformToePlate) pieces.push(box(run.box, 0, Math.min(crown, top + s.platformToeHeight)));
   }
-  return joined(cad, pieces.filter((piece): piece is ShapeHandle => piece !== null), "grating platform");
+  const rest = pieces.filter((piece): piece is ShapeHandle => piece !== null);
+  if (!rest.length) return joined(cad, [deck], "grating platform");
+  const others = rest.length === 1 ? rest[0] : cad.fuseAll(rest);
+  return joined(cad, [deck, others], "grating platform");
 }
 
 /** A side view that is a rectangle from the wall (z = 0) and the ground (y = 0) out: its far corner, or null. */

@@ -2,6 +2,7 @@ import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { latchPlan } from "@/lib/latchShape";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
+import { GRATING_EXACT_MAX_CELLS, gratingPlatformCellCount, type GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import * as THREE from "three";
@@ -2691,7 +2692,11 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
       if (value !== undefined) settings[key] = value;
     }
     const fields = { ...settings, width, depth, height };
-    if (shape.kind === "gratingPlatform") return { kind: "gratingPlatform", fields, transform };
+    if (shape.kind === "gratingPlatform") {
+      // A very dense grating keeps its mesh: its exact body would take the kernel minutes (GRATING_EXACT_MAX_CELLS).
+      if (gratingPlatformCellCount(fields as GratingPlatformSolidFields) > GRATING_EXACT_MAX_CELLS) return null;
+      return { kind: "gratingPlatform", fields, transform };
+    }
     if (shape.kind === "entryStairs") return { kind: "entryStairs", fields, transform };
     return { kind: "cagedLadder", fields, transform };
   }

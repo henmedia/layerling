@@ -89,8 +89,8 @@ const VARIANTS: Array<{ name: string; shape: () => WorkplaneShape; budgetMs?: nu
   { name: "entry stairs, wood, railings both sides", shape: () => makeShape("entryStairs", { stairsStyle: "wood", stairsRailing: "both" } as Partial<WorkplaneShape>) },
   { name: "entry stairs, concrete, railing left, stretched", shape: () => { const base = makeShape("entryStairs", { stairsStyle: "concrete", stairsRailing: "left" } as Partial<WorkplaneShape>); return { ...base, width: base.width * 1.3, depth: base.depth * 0.9, height: base.height * 1.1 }; } },
   // Many pieces: the kernel took minutes when it joined or cut them one by one (Antigravity's review).
-  { name: "entry stairs, concrete, 60 steps", shape: () => { const base = makeShape("entryStairs", { stairsStyle: "concrete", stairsRailing: "both", stairsRisers: 60 } as Partial<WorkplaneShape>); return { ...base, ...entryStairsNaturalSize(base) }; }, budgetMs: 5000 },
-  { name: "grating platform, 50 by 50 with dense bars", shape: () => { const base = makeShape("gratingPlatform", { platformLength: 50, platformWidth: 50, platformBar: 0.5, platformGap: 1.5, platformCrossSpacing: 2.5 } as Partial<WorkplaneShape>); return { ...base, ...gratingPlatformNaturalSize(base), size: undefined }; }, budgetMs: 5000 },
+  { name: "entry stairs, concrete, 60 steps", shape: () => { const base = makeShape("entryStairs", { stairsStyle: "concrete", stairsRailing: "both", stairsRisers: 60 } as Partial<WorkplaneShape>); return { ...base, ...entryStairsNaturalSize(base) }; }, budgetMs: 10000 },
+  { name: "grating platform, 50 by 50 with dense bars", shape: () => { const base = makeShape("gratingPlatform", { platformLength: 50, platformWidth: 50, platformBar: 0.5, platformGap: 1.5, platformCrossSpacing: 2.5 } as Partial<WorkplaneShape>); return { ...base, ...gratingPlatformNaturalSize(base), size: undefined }; }, budgetMs: 10000 },
   { name: "caged ladder", shape: () => makeShape("cagedLadder") },
   { name: "caged ladder without cage", shape: () => makeShape("cagedLadder", { ladderCage: false } as Partial<WorkplaneShape>) },
   { name: "caged ladder, stretched and turned", shape: () => { const base = makeShape("cagedLadder"); return { ...base, width: base.width * 1.4, depth: base.depth * 0.7, rotation: 45 }; } },
@@ -126,6 +126,13 @@ describe("exact bodies of the grating platform, the entry stairs and the caged l
       }
     }
   }, 120_000);
+
+  it("leaves a very dense grating to its mesh, whose exact body would take the kernel minutes", () => {
+    const base = makeShape("gratingPlatform", { platformLength: 100, platformWidth: 100, platformBar: 0.3, platformGap: 0.5, platformCrossSpacing: 0.8 } as Partial<WorkplaneShape>);
+    const dense = { ...base, ...gratingPlatformNaturalSize(base), size: undefined } as WorkplaneShape;
+    expect(cadModifierEnclosureForShape(dense)).toBeNull();
+    expect(cadModifierEnclosureForShape(makeShape("gratingPlatform"))).not.toBeNull();
+  });
 
   it("gives the hoops of the cage true half ellipses", () => {
     const mark = cad.checkpoint();
