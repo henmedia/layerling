@@ -11,8 +11,10 @@ import { cagedLadderPlacement, cagedLadderPrisms } from "@/lib/cagedLadderGeomet
  * their display meshes, so the STEP export, a hole, Hollow and the edge tools take them as they take a box (they were
  * left out of STEP files, and the edge tools had to rebuild them from their triangles). Every piece is an outline
  * pushed straight on, joined into one body; where the ladder's mesh draws a hoop's round front in chords, the body has
- * true half ellipses. The grating's deck is one plate with the open cells between its bars cut out, which is the same
- * body as its frame and bars joined, made in one cut.
+ * true half ellipses. The grating's deck is one plate with the open cells between its bars left out of its outline,
+ * the same body as its frame and bars joined, pushed up once; the concrete stairs' landing and steps are one stepped
+ * side view pushed across. Joining hundreds of overlapping pieces or cutting hundreds of cells took the kernel minutes
+ * (Antigravity's review: 60 concrete steps 70 s, a 20 by 20 grating over 45 s).
  *
  * Built in the shape's own frame at its size (y up, the bottom at y = 0, centred on x and z), as the meshes are.
  */
@@ -88,13 +90,17 @@ export function gratingPlatformSolid(cad: OcctKernel, fields: GratingPlatformSol
   };
   const top = s.platformThickness;
   const deckPlan = { x0: -s.platformLength / 2, x1: s.platformLength / 2, z0: -s.platformWidth / 2, z1: s.platformWidth / 2 };
-  let deck = box(deckPlan, 0, top);
-  if (!deck) throw new Error("The grating platform has no deck");
-  // The cells open through the deck, or for a relief down to its backing; the cutters run on past the top and below.
-  const floor = layout.backing > 0 ? layout.backing : -1;
-  const cutters = gratingCells(layout).map((cell) => box(cell, floor, top + 1)).filter((cutter): cutter is ShapeHandle => cutter !== null);
-  if (cutters.length) deck = cad.cutAll(deck, cutters);
-  const pieces: (ShapeHandle | null)[] = [deck];
+  // The cells open through the deck, or for a relief down to its backing, which lies under the whole deck.
+  const floor = layout.backing > 0 ? layout.backing : 0;
+  const ring = (plan: GratingPlatformBox) => {
+    const corners = [[plan.x0, plan.z0], [plan.x1, plan.z0], [plan.x1, plan.z1], [plan.x0, plan.z1]].map(([x, z]) => ({ x: x * sx, y: floor * sy, z: z * sz }));
+    return cad.makeWire(corners.map((corner, index) => cad.makeLineEdge(corner, corners[(index + 1) % corners.length])));
+  };
+  let face = cad.makeFace(ring(deckPlan));
+  const cells = gratingCells(layout).filter((cell) => cell.x1 - cell.x0 > TINY && cell.z1 - cell.z0 > TINY);
+  if (cells.length) face = cad.addHolesInFace(face, cells.map(ring));
+  const pieces: (ShapeHandle | null)[] = [cad.extrude(face, 0, (top - floor) * sy, 0)];
+  if (floor > 0) pieces.push(box(deckPlan, 0, floor));
   const rail = s.platformRailThickness;
   const crown = top + s.platformRailHeight;
   for (const run of layout.runs) {
@@ -109,11 +115,51 @@ export function gratingPlatformSolid(cad: OcctKernel, fields: GratingPlatformSol
   return joined(cad, pieces.filter((piece): piece is ShapeHandle => piece !== null), "grating platform");
 }
 
+/** A side view that is a rectangle from the wall (z = 0) and the ground (y = 0) out: its far corner, or null. */
+function cornerFromOrigin(profile: { z: number; y: number }[]) {
+  if (profile.length !== 4) return null;
+  const zs = profile.map((point) => point.z);
+  const ys = profile.map((point) => point.y);
+  const z = Math.max(...zs);
+  const y = Math.max(...ys);
+  const onEdges = profile.every((point) => (Math.abs(point.z) <= TINY || Math.abs(point.z - z) <= TINY) && (Math.abs(point.y) <= TINY || Math.abs(point.y - y) <= TINY));
+  return onEdges && Math.min(...zs) >= -TINY && Math.min(...ys) >= -TINY && z > TINY && y > TINY ? { z, y } : null;
+}
+
+/** Rectangles all standing in the corner of wall and ground, joined: the stepped outline they make together. */
+function steppedProfile(corners: { z: number; y: number }[]) {
+  const levels = [...new Set(corners.map((corner) => corner.y))].sort((a, b) => a - b);
+  const points: { z: number; y: number }[] = [{ z: 0, y: 0 }];
+  let below = 0;
+  for (const level of levels) {
+    // From the level below up to this one, the stairs reach as far out as the furthest rectangle that rises this high.
+    const reach = Math.max(...corners.filter((corner) => corner.y >= level - TINY).map((corner) => corner.z));
+    points.push({ z: reach, y: below }, { z: reach, y: level });
+    below = level;
+  }
+  points.push({ z: 0, y: below });
+  return points;
+}
+
 export function entryStairsSolid(cad: OcctKernel, fields: EntryStairsSolidFields): ShapeHandle {
   const layout = entryStairsLayout(fields);
   const { sx, sy, sz, middle, shift } = entryStairsPlacement(layout, fields);
   const pieces: ShapeHandle[] = [];
-  for (const prism of entryStairsPrisms(layout)) {
+  // Concrete steps and their landing all stand in the corner of wall and ground across the same width: one stepped
+  // side view instead of a box for each.
+  const all = entryStairsPrisms(layout);
+  const stepped = new Map<string, { x0: number; x1: number; corners: { z: number; y: number }[] }>();
+  const rest = all.filter((prism) => {
+    const corner = cornerFromOrigin(prism.profile);
+    if (!corner) return true;
+    const key = `${prism.x0}:${prism.x1}`;
+    const entry = stepped.get(key) ?? { x0: prism.x0, x1: prism.x1, corners: [] };
+    entry.corners.push(corner);
+    stepped.set(key, entry);
+    return false;
+  });
+  const prisms = [...[...stepped.values()].map(({ x0, x1, corners }) => ({ profile: steppedProfile(corners), x0, x1 })), ...rest];
+  for (const prism of prisms) {
     const length = (prism.x1 - prism.x0) * sx;
     if (length <= TINY) continue;
     const face = polygonFace(cad, prism.profile.map(({ z, y }) => ({ x: (prism.x0 - middle) * sx, y: y * sy, z: (z - shift) * sz })));

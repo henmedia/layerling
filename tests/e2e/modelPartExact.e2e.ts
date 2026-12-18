@@ -14,6 +14,8 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { pulleyShellPlanOf, shellSolid } from "@/lib/cadShell";
 import { cadHasSolidBody } from "@/lib/cadSolidBody";
+import { entryStairsNaturalSize } from "@/lib/entryStairs";
+import { gratingPlatformNaturalSize } from "@/lib/gratingPlatform";
 
 /*
  * The grating platform, the entry stairs and the caged ladder are exact bodies (whole-project check, twelfth pass):
@@ -79,13 +81,16 @@ function makeShape(kind: ShapeKind, overrides: Partial<WorkplaneShape> = {}): Wo
   return { ...makeShapeFromAsset(asset), hole: false, ...overrides };
 }
 
-const VARIANTS: Array<{ name: string; shape: () => WorkplaneShape }> = [
+const VARIANTS: Array<{ name: string; shape: () => WorkplaneShape; budgetMs?: number }> = [
   { name: "grating platform", shape: () => makeShape("gratingPlatform") },
   { name: "grating platform, open, bars along the width, no railing", shape: () => makeShape("gratingPlatform", { platformGrating: "open", platformBarsAlong: "width", platformRailFront: false, platformRailBack: false, platformRailLeft: false, platformRailRight: false } as Partial<WorkplaneShape>) },
   { name: "grating platform, stretched and turned", shape: () => { const base = makeShape("gratingPlatform"); return { ...base, width: base.width * 1.5, depth: base.depth * 0.8, height: base.height * 1.2, rotation: 30 }; } },
   { name: "entry stairs", shape: () => makeShape("entryStairs") },
   { name: "entry stairs, wood, railings both sides", shape: () => makeShape("entryStairs", { stairsStyle: "wood", stairsRailing: "both" } as Partial<WorkplaneShape>) },
   { name: "entry stairs, concrete, railing left, stretched", shape: () => { const base = makeShape("entryStairs", { stairsStyle: "concrete", stairsRailing: "left" } as Partial<WorkplaneShape>); return { ...base, width: base.width * 1.3, depth: base.depth * 0.9, height: base.height * 1.1 }; } },
+  // Many pieces: the kernel took minutes when it joined or cut them one by one (Antigravity's review).
+  { name: "entry stairs, concrete, 60 steps", shape: () => { const base = makeShape("entryStairs", { stairsStyle: "concrete", stairsRailing: "both", stairsRisers: 60 } as Partial<WorkplaneShape>); return { ...base, ...entryStairsNaturalSize(base) }; }, budgetMs: 5000 },
+  { name: "grating platform, 50 by 50 with dense bars", shape: () => { const base = makeShape("gratingPlatform", { platformLength: 50, platformWidth: 50, platformBar: 0.5, platformGap: 1.5, platformCrossSpacing: 2.5 } as Partial<WorkplaneShape>); return { ...base, ...gratingPlatformNaturalSize(base), size: undefined }; }, budgetMs: 5000 },
   { name: "caged ladder", shape: () => makeShape("cagedLadder") },
   { name: "caged ladder without cage", shape: () => makeShape("cagedLadder", { ladderCage: false } as Partial<WorkplaneShape>) },
   { name: "caged ladder, stretched and turned", shape: () => { const base = makeShape("cagedLadder"); return { ...base, width: base.width * 1.4, depth: base.depth * 0.7, rotation: 45 }; } },
@@ -93,7 +98,7 @@ const VARIANTS: Array<{ name: string; shape: () => WorkplaneShape }> = [
 
 describe("exact bodies of the grating platform, the entry stairs and the caged ladder", () => {
   it("builds each as the mesh the editor draws: same volume and size", () => {
-    for (const { name, shape: make } of VARIANTS) {
+    for (const { name, shape: make, budgetMs } of VARIANTS) {
       const shape = make();
       const mark = cad.checkpoint();
       try {
@@ -109,6 +114,7 @@ describe("exact bodies of the grating platform, the entry stairs and the caged l
         const box = cad.getBoundingBox(solid, { precise: true });
         note(`${name}: ${solids.length} solid(s), ${cad.getSubShapes(solid, "face").length} faces, ${ms} ms, volume ${vol.toFixed(2)} vs mesh ${disp.vol.toFixed(2)}`);
         expect(solids.length, name).toBe(1);
+        if (budgetMs) expect(ms, `${name} time`).toBeLessThan(budgetMs);
         expect(Math.abs(vol - disp.vol) / disp.vol, name).toBeLessThan(0.01);
         expect(Math.abs((box.xmax - box.xmin) - disp.dx), `${name} dx`).toBeLessThan(0.05);
         expect(Math.abs((box.ymax - box.ymin) - disp.dy), `${name} dy`).toBeLessThan(0.05);
