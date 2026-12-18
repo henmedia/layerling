@@ -7395,7 +7395,6 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "split.seeThroughHint": "Tunjukkan bahagian yang dipotong secara lut sinar dalam paparan sahaja: projek tidak berubah. Kekunci T.",
   "split.apply": "Pisahkan model",
   "split.applying": "Sedang memisahkan",
-  "split.error.notClosed": "Mesh sumber tidak dapat membentuk pepejal tertutup ({status}).",
   "split.error.overlapping": "Komponen yang bertindih atau terpisah tidak dapat digabungkan menjadi badan pemisahan yang sah.",
   "split.error.emptyHalf": "Satah pemisah menghasilkan bahagian kosong atau tidak sah. Alihkan satah lebih jauh ke dalam model.",
   "split.error.store": "Pemisahan selesai, tetapi salah satu mesh keluaran tidak dapat disimpan.",

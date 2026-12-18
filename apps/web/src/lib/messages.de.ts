@@ -7419,7 +7419,6 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "split.seeThroughHint": "Die zu teilenden Teile nur in der Ansicht durchsichtig zeigen: das Projekt bleibt unverändert. Taste T.",
   "split.apply": "Modell teilen",
   "split.applying": "Teilt",
-  "split.error.notClosed": "Das Ausgangsnetz konnte keinen geschlossenen Körper bilden ({status}).",
   "split.error.overlapping": "Überlappende oder getrennte Teile ließen sich nicht zu einem gültigen Teilungskörper vereinen.",
   "split.error.emptyHalf": "Die Teilungsebene hat eine leere oder ungültige Hälfte erzeugt. Die Ebene weiter ins Modell schieben.",
   "split.error.store": "Die Teilung ist fertig, aber ein Ergebnisnetz ließ sich nicht speichern.",

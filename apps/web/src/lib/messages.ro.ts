@@ -7590,7 +7590,6 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.seeThroughHint": "Arată transparente piesele de împărțit, doar în vizualizare: proiectul nu se schimbă. Tasta T.",
   "split.apply": "Împarte modelul",
   "split.applying": "Se împarte",
-  "split.error.notClosed": "Plasa (mesh) sursă nu a putut forma un solid închis ({status}).",
   "split.error.overlapping": "Componentele suprapuse sau neconectate nu au putut fi combinate într-un corp valid de împărțit.",
   "split.error.emptyHalf": "Planul de împărțire a produs o jumătate goală sau invalidă. Mută planul mai adânc în model.",
   "split.error.store": "Împărțirea s-a încheiat, dar una dintre plasele (mesh) rezultate nu a putut fi salvată.",

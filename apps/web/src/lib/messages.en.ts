@@ -7420,7 +7420,6 @@ export const MESSAGES_EN = {
   "split.seeThroughHint": "Show the parts to cut see-through, for the view only: the project is not changed. Key T.",
   "split.apply": "Split model",
   "split.applying": "Splitting",
-  "split.error.notClosed": "The source mesh could not form a closed solid ({status}).",
   "split.error.overlapping": "Overlapping or disconnected components could not be combined into a valid split body.",
   "split.error.emptyHalf": "The split plane produced an empty or invalid half. Move the plane farther inside the model.",
   "split.error.store": "The split completed, but one output mesh could not be stored.",

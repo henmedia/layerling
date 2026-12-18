@@ -7420,7 +7420,6 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "split.seeThroughHint": "Toon de te delen onderdelen doorzichtig, alleen in de weergave: het project verandert niet. Toets T.",
   "split.apply": "Model splitsen",
   "split.applying": "Bezig met splitsen",
-  "split.error.notClosed": "Van de bronmesh kon geen gesloten lichaam worden gemaakt ({status}).",
   "split.error.overlapping": "Overlappende of losse onderdelen konden niet worden samengevoegd tot een geldig gesplitst lichaam.",
   "split.error.emptyHalf": "Het splitsvlak leverde een lege of ongeldige helft op. Verplaats het vlak verder het model in.",
   "split.error.store": "Het splitsen is gelukt, maar een van de resulterende meshes kon niet worden opgeslagen.",

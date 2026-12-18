@@ -7500,7 +7500,6 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "split.seeThroughHint": "Mostrar transparentes las piezas a dividir, solo en la vista: el proyecto no cambia. Tecla T.",
   "split.apply": "Dividir modelo",
   "split.applying": "Dividiendo",
-  "split.error.notClosed": "La malla de origen no ha podido formar un sólido cerrado ({status}).",
   "split.error.overlapping": "Los componentes solapados o separados no se han podido combinar en un cuerpo válido para dividir.",
   "split.error.emptyHalf": "El plano de división ha producido una mitad vacía o no válida. Mete el plano más dentro del modelo.",
   "split.error.store": "La división se ha completado, pero no se ha podido guardar una de las mallas resultantes.",

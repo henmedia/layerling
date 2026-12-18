@@ -7398,7 +7398,6 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "split.seeThroughHint": "Afficher transparentes les pièces à couper, dans la vue seulement : le projet n'est pas modifié. Touche T.",
   "split.apply": "Modèle divisé",
   "split.applying": "Fractionnement",
-  "split.error.notClosed": "Le maillage source n'a pas pu former un solide fermé ({status}).",
   "split.error.overlapping": "Les composants superposés ou déconnectés n'ont pas pu être combinés dans un corps divisé valide.",
   "split.error.emptyHalf": "Le plan divisé a produit une moitié vide ou invalide. Déplacez l'avion plus loin à l'intérieur du modèle.",
   "split.error.store": "La division est terminée, mais un maillage de sortie n'a pas pu être stocké.",

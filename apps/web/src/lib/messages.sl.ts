@@ -6153,7 +6153,6 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.seeThroughHint": "Prikaži dele za razdelitev prosojno, samo v pogledu: projekt se ne spremeni. Tipka T.",
   "split.apply": "Razdeli model",
   "split.applying": "Razdeljevanje",
-  "split.error.notClosed": "Izvorna mreža ni mogla tvoriti zaprtega telesa ({status}).",
   "split.error.overlapping": "Prekrivajočih se ali nepovezanih komponent ni bilo mogoče združiti v veljavno telo razdelitve.",
   "split.error.emptyHalf": "Ravnina razdelitve je ustvarila prazno ali neveljavno polovico. Premakni ravnino globlje v model.",
   "split.error.store": "Razdelitev je končana, vendar ene izhodne mreže ni bilo mogoče shraniti.",

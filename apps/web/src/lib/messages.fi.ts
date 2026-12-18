@@ -7395,7 +7395,6 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "split.seeThroughHint": "Näytä jaettavat osat läpinäkyvinä vain näkymässä: projekti ei muutu. Näppäin T.",
   "split.apply": "Jaa malli",
   "split.applying": "Jaetaan",
-  "split.error.notClosed": "Lähdeverkosta ei voitu muodostaa suljettua kappaletta ({status}).",
   "split.error.overlapping": "Päällekkäisiä tai erillisiä osia ei voitu yhdistää kelvolliseksi jaetuksi kappaleeksi.",
   "split.error.emptyHalf": "Jakotaso tuotti tyhjän tai virheellisen puoliskon. Siirrä tasoa syvemmälle mallin sisään.",
   "split.error.store": "Jako valmistui, mutta yhtä tulosverkkoa ei voitu tallentaa.",

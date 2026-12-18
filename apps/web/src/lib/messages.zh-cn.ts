@@ -7403,7 +7403,6 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "split.seeThroughHint": "仅在视图中把要分割的部件显示为透明：项目不会改变。快捷键 T。",
   "split.apply": "分割模型",
   "split.applying": "正在分割",
-  "split.error.notClosed": "源网格无法形成封闭实体（{status}）。",
   "split.error.overlapping": "重叠或断开的部件无法合并为有效的分割实体。",
   "split.error.emptyHalf": "分割平面切出了空白或无效的一半。请将平面向模型内部移得更深。",
   "split.error.store": "分割已完成，但有一个输出网格无法保存。",

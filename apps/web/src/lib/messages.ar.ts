@@ -7994,7 +7994,6 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.seeThroughHint": "عرض الأجزاء المراد قطعها بشكل شفاف في العرض فقط: لا يتغير المشروع. المفتاح T.",
   "split.apply": "تقسيم النموذج",
   "split.applying": "جارٍ التقسيم",
-  "split.error.notClosed": "تعذر تكوين جسم صلب مغلق من الشبكة الأصلية ({status}).",
   "split.error.overlapping": "تعذر دمج المكونات المتداخلة أو المنفصلة في جسم تقسيم صالح.",
   "split.error.emptyHalf": "نتج عن مستوى التقسيم نصف فارغ أو غير صالح. حرّك المستوى أكثر إلى داخل النموذج.",
   "split.error.store": "اكتمل التقسيم، ولكن تعذر تخزين إحدى الشبكات الناتجة.",

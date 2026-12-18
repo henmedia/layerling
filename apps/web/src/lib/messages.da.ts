@@ -7092,7 +7092,6 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "split.seeThroughHint": "Vis de dele, der skal deles, gennemsigtige, kun i visningen: projektet ændres ikke. Tast T.",
   "split.apply": "Anvend",
   "split.applying": "Deling",
-  "split.error.notClosed": "Kildemeshet kunne ikke danne en lukket solid ({status}).",
   "split.error.overlapping": "Overlappende eller afbrudte komponenter kunne ikke kombineres til en gyldig delt form.",
   "split.error.emptyHalf": "Snitplanet producerede en tom eller ugyldig halvdel. Flyt planet længere ind i modellen.",
   "split.error.store": "Delingen er fuldført, men et output-mesh kunne ikke gemmes.",

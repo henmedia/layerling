@@ -7395,7 +7395,6 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "split.seeThroughHint": "แสดงชิ้นส่วนที่จะตัดแบบโปร่งใสในมุมมองเท่านั้น โครงการไม่เปลี่ยน ปุ่ม T",
   "split.apply": "แบ่งโมเดล",
   "split.applying": "กำลังแบ่ง",
-  "split.error.notClosed": "เมชต้นฉบับสร้างเป็นชิ้นงานตันแบบปิดไม่ได้ ({status})",
   "split.error.overlapping": "ส่วนประกอบที่ซ้อนทับหรือแยกจากกันรวมเป็นชิ้นงานแบ่งที่ใช้ได้ไม่ได้",
   "split.error.emptyHalf": "ระนาบแบ่งทำให้ได้ครึ่งที่ว่างหรือใช้ไม่ได้ ย้ายระนาบเข้าไปในโมเดลให้ลึกขึ้น",
   "split.error.store": "แบ่งเสร็จแล้ว แต่เก็บเมชผลลัพธ์หนึ่งชิ้นไม่ได้",

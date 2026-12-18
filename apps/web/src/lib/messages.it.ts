@@ -7477,7 +7477,6 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "split.seeThroughHint": "Mostra trasparenti i pezzi da dividere, solo nella vista: il progetto non cambia. Tasto T.",
   "split.apply": "Dividi modello",
   "split.applying": "Divisione in corso",
-  "split.error.notClosed": "La mesh originale non è stata convertita in un solido chiuso ({status}).",
   "split.error.overlapping": "Non è stato possibile combinare componenti sovrapposti o disconnessi in un corpo diviso valido.",
   "split.error.emptyHalf": "Il piano di divisione ha prodotto una metà vuota o non valida. Sposta il piano più all'interno del modello.",
   "split.error.store": "La divisione è stata completata, ma non è stato possibile salvare una delle mesh risultanti.",

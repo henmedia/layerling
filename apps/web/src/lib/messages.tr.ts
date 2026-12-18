@@ -7395,7 +7395,6 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "split.seeThroughHint": "Bölünecek parçaları yalnızca görünümde saydam göster: proje değişmez. T tuşu.",
   "split.apply": "Modeli böl",
   "split.applying": "Bölünüyor",
-  "split.error.notClosed": "Kaynak ağ kapalı bir katı oluşturamadı ({status}).",
   "split.error.overlapping": "Örtüşen veya bağlantısız bileşenler geçerli bir bölünmüş gövdede birleştirilemedi.",
   "split.error.emptyHalf": "Bölme düzlemi boş veya geçersiz bir yarı oluşturdu. Düzlemi modelin daha içine taşı.",
   "split.error.store": "Bölme tamamlandı, ancak çıktı ağlarından biri saklanamadı.",

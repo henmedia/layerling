@@ -7401,7 +7401,6 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "split.seeThroughHint": "A vágandó részek átlátszó megjelenítése, csak a nézetben: a projekt nem változik. T billentyű.",
   "split.apply": "Modell kettévágása",
   "split.applying": "Kettévágás",
-  "split.error.notClosed": "A forráshálóból nem lett zárt test ({status}).",
   "split.error.overlapping": "Az egymásba lógó vagy szétváló komponenseket nem sikerült érvényes vágott testté egyesíteni.",
   "split.error.emptyHalf": "A vágósík üres vagy érvénytelen felet hozott létre. Mozgasd a síkot beljebb a modellbe.",
   "split.error.store": "A kettévágás elkészült, de az egyik kimeneti hálót nem sikerült tárolni.",

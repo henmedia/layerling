@@ -7750,7 +7750,6 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.seeThroughHint": "Pokaż dzielone części jako przezroczyste, tylko w widoku: projekt się nie zmienia. Klawisz T.",
   "split.apply": "Podziel model",
   "split.applying": "Dzielenie",
-  "split.error.notClosed": "Z siatki źródłowej nie udało się utworzyć zamkniętej bryły ({status}).",
   "split.error.overlapping": "Nakładających się lub rozłącznych składników nie udało się połączyć w poprawną bryłę podziału.",
   "split.error.emptyHalf": "Płaszczyzna podziału dała pustą lub niepoprawną połowę. Przesuń płaszczyznę głębiej w model.",
   "split.error.store": "Podział się udał, ale jednej z wynikowych siatek nie udało się zapisać.",

@@ -7395,7 +7395,6 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "split.seeThroughHint": "나눌 부품을 보기에서만 투명하게 표시합니다. 프로젝트는 바뀌지 않습니다. T 키.",
   "split.apply": "모델 분할",
   "split.applying": "분할 중",
-  "split.error.notClosed": "원본 메시로 닫힌 솔리드를 구성할 수 없습니다 ({status}).",
   "split.error.overlapping": "겹치거나 분리된 구성 요소를 유효한 분할 바디로 결합할 수 없습니다.",
   "split.error.emptyHalf": "분할 평면으로 인해 비어 있거나 유효하지 않은 절반이 생성되었습니다. 평면을 모델 안쪽으로 더 이동하세요.",
   "split.error.store": "분할은 완료되었으나 출력 메시 중 하나를 저장할 수 없습니다.",

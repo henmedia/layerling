@@ -7403,7 +7403,6 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "split.seeThroughHint": "分割する部品をビューだけで透明に表示します。プロジェクトは変更されません。キー T。",
   "split.apply": "モデルを分割",
   "split.applying": "分割中",
-  "split.error.notClosed": "元のメッシュから閉じたソリッドを作れませんでした（{status}）。",
   "split.error.overlapping": "重なり合う部分や離れた部分を、正しい分割ボディに結合できませんでした。",
   "split.error.emptyHalf": "分割平面のせいで、空または正しくない分割された部品ができました。平面をモデルのもっと内側に移動してください。",
   "split.error.store": "分割は終わりましたが、出力メッシュの1つを保存できませんでした。",

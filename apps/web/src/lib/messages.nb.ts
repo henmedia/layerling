@@ -7395,7 +7395,6 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "split.seeThroughHint": "Vis delene som skal deles gjennomsiktige, bare i visningen: prosjektet endres ikke. Tast T.",
   "split.apply": "Del modell",
   "split.applying": "Deler",
-  "split.error.notClosed": "Kildenettet kunne ikke danne et lukket massivt legeme ({status}).",
   "split.error.overlapping": "Overlappende eller frakoblede deler kunne ikke settes sammen til et gyldig delt legeme.",
   "split.error.emptyHalf": "Deleplanet ga en tom eller ugyldig halvdel. Flytt planet lenger inn i modellen.",
   "split.error.store": "Delingen ble fullført, men ett av de resulterende nettene kunne ikke lagres.",

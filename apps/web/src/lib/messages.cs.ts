@@ -7554,7 +7554,6 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "split.seeThroughHint": "Zobrazit dělené díly průhledně, jen v pohledu: projekt se nemění. Klávesa T.",
   "split.apply": "Rozdělit model",
   "split.applying": "Rozdělování",
-  "split.error.notClosed": "Ze zdrojové sítě nelze vytvořit uzavřené těleso ({status}).",
   "split.error.overlapping": "Překrývající se nebo nespojené části nelze spojit do platného tělesa pro rozdělení.",
   "split.error.emptyHalf": "Řezná rovina vytvořila prázdnou nebo neplatnou polovinu. Posuňte ji hlouběji do modelu.",
   "split.error.store": "Rozdělení bylo dokončeno, ale jednu výslednou síť nelze uložit.",

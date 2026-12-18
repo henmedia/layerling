@@ -7492,7 +7492,6 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "split.seeThroughHint": "Visa delarna som ska delas genomskinliga, bara i vyn: projektet ändras inte. Tangent T.",
   "split.apply": "Dela modell",
   "split.applying": "Delar",
-  "split.error.notClosed": "Källnätet kunde inte bilda en sluten solid ({status}).",
   "split.error.overlapping": "Överlappande eller frånkopplade delar kunde inte kombineras till en giltig delad kropp.",
   "split.error.emptyHalf": "Delningsplanet gav en tom eller ogiltig halva. Flytta planet längre in i modellen.",
   "split.error.store": "Delningen slutfördes, men ett resulterande nät kunde inte lagras.",

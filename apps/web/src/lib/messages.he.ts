@@ -7574,7 +7574,6 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.seeThroughHint": "הצגת החלקים לחיתוך כשקופים בתצוגה בלבד: הפרויקט אינו משתנה. מקש T.",
   "split.apply": "פיצול הדגם",
   "split.applying": "מפצל",
-  "split.error.notClosed": "רשת המקור לא יכלה ליצור גוף מלא סגור ({status}).",
   "split.error.overlapping": "לא ניתן היה לשלב רכיבים חופפים או מנותקים לגוף פיצול תקין.",
   "split.error.emptyHalf": "מישור הפיצול יצר חצי ריק או לא תקין. יש להזיז את המישור עמוק יותר לתוך הדגם.",
   "split.error.store": "הפיצול הושלם, אבל לא ניתן היה לשמור אחת מרשתות הפלט.",
