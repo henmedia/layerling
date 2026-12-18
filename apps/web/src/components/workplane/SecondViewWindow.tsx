@@ -338,7 +338,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
         if (!focusSelection(view)) resetCamera(view);
       };
       else if (event.key === "Home") move = resetCamera;
-      else if (key === "o") move = toggleCameraProjection;
+      else if (key === "o" && !event.shiftKey) move = toggleCameraProjection;
       else if (event.key === "+" || event.key === "=") move = (view) => zoomCameraBy(view, ZOOM_STEP_IN);
       else if (event.key === "-" || event.key === "_") move = (view) => zoomCameraBy(view, ZOOM_STEP_OUT);
       if (!move) return;
