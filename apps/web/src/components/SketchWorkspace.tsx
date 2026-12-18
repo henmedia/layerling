@@ -1035,6 +1035,8 @@ export function SketchWorkspace({
   const linePressRef = useRef<{ id: string; x: number; y: number; at: number } | null>(null);
   const [refinePreview, setRefinePreview] = useState<{ segmentId: string; placement: SketchSegmentPlacement } | null>(null);
   const [pointerAction, setPointerAction] = useState<PointerAction | null>(null);
+  const pointerActionRef = useRef<PointerAction | null>(null);
+  pointerActionRef.current = pointerAction;
   // A freehand stroke (#1280) in progress: its samples in a ref, not in state, so no move of a fast pen is lost
   // between two renders, and its preview drawn straight into the polyline, without rendering the workspace.
   const freehandRef = useRef<{ pointerId: number; samples: Array<{ x: number; z: number }> } | null>(null);
@@ -2025,6 +2027,18 @@ export function SketchWorkspace({
     const pointerMoved = !prevPointer || prevPointer.clientX !== event.clientX || prevPointer.clientY !== event.clientY;
     lastPointerRef.current = { clientX: event.clientX, clientY: event.clientY, altKey: event.altKey };
     if (pointerMoved) keyboardCursorRef.current = false;
+    // A mouse or pen moving with no button held cannot still be dragging: its release never reached us.
+    if ((event.pointerType === "mouse" || event.pointerType === "pen") && event.buttons === 0) {
+      if (freehandRef.current?.pointerId === event.pointerId) {
+        endFreehand(event, false);
+        return;
+      }
+      if (pointerAction?.pointerId === event.pointerId) {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+        setPointerAction(null);
+        return;
+      }
+    }
     if (extendFreehand(event)) return;
     // Only the pointer that began a drag moves it: a second finger made it jump between the two (Antigravity, round 28).
     if (pointerAction && pointerAction.pointerId !== event.pointerId) return;
@@ -2443,19 +2457,51 @@ export function SketchWorkspace({
       stopTimer();
       keyNudgeTimerRef.current = window.setTimeout(handOverNow, KEY_NUDGE_HANDOVER_MS);
     };
+    const cancelPointerDrags = () => {
+      const svg = svgRef.current;
+      const stroke = freehandRef.current;
+      if (stroke) {
+        freehandRef.current = null;
+        if (svg?.hasPointerCapture?.(stroke.pointerId)) svg.releasePointerCapture(stroke.pointerId);
+        freehandLineRef.current?.setAttribute("points", "");
+      }
+      setPointerAction((current) => {
+        if (current && svg?.hasPointerCapture?.(current.pointerId)) svg.releasePointerCapture(current.pointerId);
+        return null;
+      });
+    };
     const onBlur = () => {
       arrowKeysDownRef.current.clear();
       handOverNow();
+      cancelPointerDrags();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState !== "visible") cancelPointerDrags();
+    };
+    const onEscapeDrag = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
+      if (document.body.classList.contains("help-mode")) return;
+      if (event.key !== "Escape" || editorKeysHeld()) return;
+      if (!freehandRef.current && !pointerActionRef.current) return;
+      event.preventDefault();
+      markEscapeHandled(event);
+      cancelPointerDrags();
     };
     window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("keydown", onEscapeDrag, true);
     window.addEventListener("keyup", onKeyUp, true);
     window.addEventListener("pointerdown", handOverNow, true);
     window.addEventListener("blur", onBlur);
+    window.addEventListener("pagehide", cancelPointerDrags);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("keydown", onEscapeDrag, true);
       window.removeEventListener("keyup", onKeyUp, true);
       window.removeEventListener("pointerdown", handOverNow, true);
       window.removeEventListener("blur", onBlur);
+      window.removeEventListener("pagehide", cancelPointerDrags);
+      document.removeEventListener("visibilitychange", onVisibility);
       stopTimer();
       // Leaving the sketch with a run still drawn here keeps it.
       handOverKeyNudgeRef.current();
