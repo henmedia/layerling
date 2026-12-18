@@ -41,7 +41,7 @@ import { OriginDimensionOverlay } from "@/components/workplane/OriginDimensionOv
 import { PinnedSizeOverlay } from "@/components/workplane/PinnedSizeOverlay";
 import { groupedShapesWithPartPin, pinnedSizesOf, selectionPinKey, selectionPinnedAxes, toggleSelectionPinChanges, togglePinnedSizePatch, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
-import { SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type FoldingHandleControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
+import { SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type FoldingHandleControls, type ToolInsertControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import type { NameTagStack } from "@/lib/nameTag";
 import { lazyPanel } from "@/lib/lazyPanel";
 import { SecondViewWindowFailed } from "@/components/workplane/SecondViewWindowFailed";
@@ -392,6 +392,8 @@ type WorkplaneViewportProps = {
   fan?: FanControls | null;
   /** The folding handle card's wiring (Discussion #1897). */
   foldingHandle?: FoldingHandleControls | null;
+  /** The tool insert card's wiring (Discussion #2427). */
+  toolInsert?: ToolInsertControls | null;
   /** The reference image card's wiring (#680). */
   referenceImage?: ReferenceImageControls | null;
   /**
@@ -2306,6 +2308,7 @@ export function WorkplaneViewport({
   sbcBoard,
   fan,
   foldingHandle,
+  toolInsert,
   referenceImage,
   toolMemory,
   pasteAtPointer,
@@ -12512,6 +12515,7 @@ export function WorkplaneViewport({
           sbcBoard={sbcBoard}
           fan={fan}
           foldingHandle={foldingHandle}
+          toolInsert={toolInsert}
           referenceImage={referenceImage}
           onInteractionActiveChange={onInteractionActiveChange}
           onSnapGridAwayChange={setInspectorSnapGridAway}

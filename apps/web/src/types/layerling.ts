@@ -2599,6 +2599,11 @@ export type WorkplaneShape = {
    */
   foldingHandle?: FoldingHandleSettings;
   /**
+   * A tool insert (Discussion #2427): the settings and the pockets it was made with, so the properties panel can open
+   * its window again and make it anew where it stands. On the group of the tray and its holes.
+   */
+  toolInsert?: import("@/lib/toolInsert").ToolInsertRecord;
+  /**
    * Set on a body made by wrapping around a cylinder (#106): its box is
    * centred on the cylinder's axis, and aligning, snapping and centring use
    * that box rather than the arc the mesh actually covers.

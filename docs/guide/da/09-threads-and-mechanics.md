@@ -260,6 +260,8 @@ Under {{ui:toolInsert.base}} vælger du, hvad indsatsen er til:
 
 Linjen under indstillingerne viser den færdige størrelse. {{ui:toolInsert.ok}} sætter indsatsen midt på pladen som en gruppe af indsatsen og dens huller: åbn gruppen for at gøre en enkelt lomme dybere, flytte et fingergreb eller ændre indsatsen. Før du printer en stor indsats, så tjek ét mål i visningen mod det rigtige værktøj.
 
+Med {{ui:toolInsert.base.gridfinity}} giver {{ui:toolInsert.magnets}} kassen de sædvanlige huller til magneter på 6 × 2 mm under fødderne, så den sidder fast på en bundplade med magneter. For at ændre en færdig indsats skal du vælge den og klikke på {{ui:toolInsert.edit}} i egenskabspanelet: vinduet åbner igen med de indstillinger og lommer, den blev lavet med, og {{ui:toolInsert.update}} laver den på ny, hvor den står. Så længe editoren er åben, er billedet stadig ved hånden, og alt kan ændres; i et projekt, der åbnes igen, gemmes kun lommerne, så {{ui:toolInsert.clearance}} og {{ui:toolInsert.smoothing}} forbliver som før, indtil du vælger billedet igen.
+
 ## Wall-System
 
 Passer til IKEA Skådis-hulplader: slidser på 5 × 15 mm i et 40 mm gitter, plader på ca. 5 mm tykkelse. Ikke tilknyttet IKEA.

@@ -260,6 +260,8 @@ Em {{ui:toolInsert.base}} escolhe para que serve o organizador:
 
 A linha por baixo das definições mostra o tamanho final. {{ui:toolInsert.ok}} coloca o organizador no meio da mesa de impressão, como um grupo formado pelo tabuleiro e pelos seus furos: abra o grupo para tornar uma só cavidade mais funda, mover um rebaixo para os dedos ou alterar o tabuleiro. Antes de imprimir um organizador grande, confira uma medida na vista com a ferramenta verdadeira.
 
+Com {{ui:toolInsert.base.gridfinity}}, {{ui:toolInsert.magnets}} dá à caixa os furos habituais para ímanes de 6 × 2 mm sob os pés, para ela segurar numa base com ímanes. Para alterar um organizador pronto, selecione-o e clique em {{ui:toolInsert.edit}} no painel de propriedades: a janela abre de novo com as definições e os alojamentos com que foi feito, e {{ui:toolInsert.update}} refá-lo no lugar. Enquanto o editor ficar aberto, a fotografia continua à mão e tudo pode ser alterado; num projeto aberto de novo só os alojamentos ficam guardados, por isso {{ui:toolInsert.clearance}} e {{ui:toolInsert.smoothing}} ficam como estavam até escolher a fotografia outra vez.
+
 ## Wall-System
 
 Serve em painéis perfurados IKEA Skådis: ranhuras de 5 × 15 mm numa grelha de 40 mm, painéis com cerca de 5 mm de espessura. Sem ligação à IKEA.

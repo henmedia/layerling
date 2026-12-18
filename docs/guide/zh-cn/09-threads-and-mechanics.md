@@ -260,6 +260,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 设置下方的一行显示成品尺寸。{{ui:toolInsert.ok}} 会把内衬放到平台中央，它是由托盘和它的孔组成的分组：打开分组，可以把某一个凹槽加深、移动指槽或修改托盘。打印大的内衬之前，先拿视图中的一个尺寸与真实工具核对一下。
 
+选择 {{ui:toolInsert.base.gridfinity}} 时，{{ui:toolInsert.magnets}} 会在底脚下开常用的 6 × 2 mm 磁铁孔，让盒子吸在带磁铁的底板上。要修改做好的内衬，选中它，在属性面板中点击 {{ui:toolInsert.edit}}：窗口会带着制作时的设置和凹槽重新打开，{{ui:toolInsert.update}} 在原处重新生成内衬。编辑器开着时照片还在，一切都能改；重新打开的项目里只保存了凹槽，所以在重新选择照片之前，{{ui:toolInsert.clearance}} 和 {{ui:toolInsert.smoothing}} 保持不变。
+
 ## Wall-System
 
 适用于 IKEA Skådis 洞洞板：5 × 15 mm 的槽孔，间距 40 mm，板厚约 5 mm。与 IKEA 无关联。

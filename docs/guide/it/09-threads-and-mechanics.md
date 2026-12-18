@@ -261,6 +261,8 @@ In {{ui:toolInsert.base}} scegli a che cosa serve l'inserto:
 
 La riga sotto le impostazioni indica la misura finale. {{ui:toolInsert.ok}} mette l'inserto al centro della piastra come gruppo formato dal vassoio e dai suoi fori: apri il gruppo per rendere più profonda una singola sede, spostare un incavo per le dita o modificare il vassoio. Prima di stampare un inserto grande, confronta una misura nella vista con l'attrezzo vero.
 
+Con {{ui:toolInsert.base.gridfinity}}, {{ui:toolInsert.magnets}} dà al contenitore i soliti fori per magneti da 6 × 2 mm sotto i piedini, così tiene su una base con magneti. Per cambiare un inserto finito, selezionalo e fai clic su {{ui:toolInsert.edit}} nel pannello delle proprietà: la finestra si riapre con le impostazioni e le sedi con cui è stato fatto, e {{ui:toolInsert.update}} lo rifà al suo posto. Finché l'editor resta aperto la foto è ancora a disposizione e si può cambiare tutto; in un progetto riaperto sono salvate solo le sedi, quindi {{ui:toolInsert.clearance}} e {{ui:toolInsert.smoothing}} restano come erano finché non scegli di nuovo la foto.
+
 ## Wall-System
 
 Adatto ai pannelli forati IKEA Skådis: fessure da 5 × 15 mm su una griglia da 40 mm, pannelli spessi circa 5 mm. Non affiliato a IKEA.

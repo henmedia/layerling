@@ -260,6 +260,8 @@ A {{ui:toolInsert.base}} alatt választod ki, mihez készül a betét:
 
 A beállítások alatti sor a kész méretet adja meg. A {{ui:toolInsert.ok}} a betétet a tárgyasztal közepére teszi, a betétből és a lyukaiból álló csoportként: nyisd meg a csoportot, ha egyetlen fészket mélyebbre vennél, áthelyeznél egy ujjmélyedést vagy módosítanád a betétet. Nagy betét nyomtatása előtt ellenőrizz egy méretet a nézetben a valódi szerszámhoz mérve.
 
+{{ui:toolInsert.base.gridfinity}} esetén a {{ui:toolInsert.magnets}} a talpak alá a szokásos lyukakat készíti 6 × 2 mm-es mágneseknek, hogy a doboz megtartson egy mágneses alaplapon. Egy kész betét módosításához jelöld ki, és kattints a tulajdonságpanelen a {{ui:toolInsert.edit}} gombra: az ablak újra megnyílik azokkal a beállításokkal és fészkekkel, amelyekkel készült, a {{ui:toolInsert.update}} pedig a helyén készíti el újra. Amíg a szerkesztő nyitva marad, a fotó még kéznél van, és minden módosítható; egy újra megnyitott projektben csak a fészkek vannak elmentve, így a {{ui:toolInsert.clearance}} és a {{ui:toolInsert.smoothing}} változatlan marad, amíg újra ki nem választod a fotót.
+
 ## Wall-System
 
 Illeszkedik az IKEA Skådis perforált falakhoz: 5 × 15 mm-es nyílások 40 mm-es raszterben, kb. 5 mm vastag lapokhoz. Nincs kapcsolata az IKEA-val.

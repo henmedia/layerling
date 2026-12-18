@@ -108,6 +108,8 @@ export type LayerlingMcpShapeSummary = {
   sbcBoard?: WorkplaneShape["sbcBoard"];
   fan?: WorkplaneShape["fan"];
   foldingHandle?: WorkplaneShape["foldingHandle"];
+  /** A tool insert (Discussion #2427): the settings it was made with, and how many pockets it has. */
+  toolInsert?: { settings: NonNullable<WorkplaneShape["toolInsert"]>["settings"]; pockets: number };
   /** A surface texture: its settings, the masks as a count, and whether it can still be changed. */
   surfaceTexture?: Record<string, unknown> & { masks: number; changeable: boolean };
   surfaceTextureLayers?: { pattern: unknown; faces: number; region?: number }[];

@@ -260,6 +260,8 @@ V poli {{ui:toolInsert.base}} zvolíte, k čemu vložka je:
 
 Řádek pod nastavením uvádí hotovou velikost. {{ui:toolInsert.ok}} postaví vložku doprostřed podložky jako skupinu z podnosu a jeho výřezů: otevřete skupinu, chcete-li jedno lůžko prohloubit, posunout prohlubeň pro prsty nebo změnit podnos. Než začnete velkou vložku tisknout, porovnejte jeden rozměr v pohledu se skutečným nástrojem.
 
+U {{ui:toolInsert.base.gridfinity}} dá {{ui:toolInsert.magnets}} boxu obvyklé otvory pro magnety 6 × 2 mm pod nožkami, aby držel na základně s magnety. Chcete-li hotovou vložku změnit, vyberte ji a v panelu vlastností klikněte na {{ui:toolInsert.edit}}: okno se znovu otevře s nastavením a lůžky, se kterými byla vytvořena, a {{ui:toolInsert.update}} ji vytvoří znovu na jejím místě. Dokud editor zůstane otevřený, fotka je stále po ruce a dá se změnit vše; ve znovu otevřeném projektu jsou uložena jen lůžka, takže {{ui:toolInsert.clearance}} a {{ui:toolInsert.smoothing}} zůstanou, jak byly, dokud fotku nevyberete znovu.
+
 ## Wall-System
 
 Pasuje na děrované desky IKEA Skådis: otvory 5 × 15 mm v rastru 40 mm, deska silná asi 5 mm. Bez spojení s IKEA.

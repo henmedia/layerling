@@ -260,6 +260,8 @@ La {{ui:toolInsert.base}} alegi pentru ce este inserția:
 
 Rândul de sub setări arată mărimea finală. {{ui:toolInsert.ok}} așază inserția în mijlocul platformei, ca grup format din tavă și găurile ei: deschide grupul ca să faci un singur locaș mai adânc, să muți o scobitură pentru deget sau să schimbi tava. Înainte să printezi o inserție mare, verifică pe ecran o măsură, comparând-o cu scula reală.
 
+Cu {{ui:toolInsert.base.gridfinity}}, {{ui:toolInsert.magnets}} dă recipientului găurile obișnuite pentru magneți de 6 × 2 mm sub picioare, ca să țină pe o placă de bază cu magneți. Ca să schimbi o inserție gata făcută, selecteaz-o și apasă {{ui:toolInsert.edit}} în panoul de proprietăți: fereastra se redeschide cu setările și locașurile cu care a fost făcută, iar {{ui:toolInsert.update}} o reface pe loc. Cât timp editorul rămâne deschis, fotografia e încă la îndemână și se poate schimba orice; într-un proiect redeschis sunt păstrate doar locașurile, așa că {{ui:toolInsert.clearance}} și {{ui:toolInsert.smoothing}} rămân cum erau până alegi din nou fotografia.
+
 ## Wall-System
 
 Se potrivește plăcilor perforate IKEA Skådis: fante de 5 × 15 mm pe o grilă de 40 mm, plăci groase de aproximativ 5 mm. Fără legătură cu IKEA.

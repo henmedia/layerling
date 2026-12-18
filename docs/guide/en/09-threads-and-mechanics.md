@@ -260,6 +260,8 @@ Under {{ui:toolInsert.base}} you choose what the insert is for:
 
 The line under the settings gives the finished size. {{ui:toolInsert.ok}} puts the insert on the middle of the plate as a group of the tray and its holes: open the group to make a single pocket deeper, move a grip recess or change the tray. Before printing a large insert, check one measure in the view against the real tool.
 
+With {{ui:toolInsert.base.gridfinity}}, {{ui:toolInsert.magnets}} gives the bin the usual holes for 6 × 2 mm magnets under its feet, so it holds on a baseplate with magnets. To change a finished insert, select it and click {{ui:toolInsert.edit}} in the properties panel: the window opens again with the settings and pockets it was made with, and {{ui:toolInsert.update}} makes the insert anew where it stands. While the editor stays open the photo is still at hand and everything can be changed; in a project opened again only the pockets are kept, so {{ui:toolInsert.clearance}} and {{ui:toolInsert.smoothing}} stay as they were until you choose the photo again.
+
 ## Wall-System
 
 Fits IKEA Skådis pegboards: slots of 5 × 15 mm on a 40 mm grid, boards about 5 mm thick. Not affiliated with IKEA.

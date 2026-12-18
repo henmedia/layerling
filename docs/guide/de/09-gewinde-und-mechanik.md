@@ -260,6 +260,8 @@ Unter {{ui:toolInsert.base}} wählst du, wofür die Einlage ist:
 
 Die Zeile unter den Einstellungen nennt die fertige Größe. {{ui:toolInsert.ok}} stellt die Einlage als Gruppe aus Einlage und Aussparungen mitten auf die Platte: Öffne die Gruppe, um eine einzelne Mulde tiefer zu machen, eine Griffmulde zu verschieben oder die Einlage zu ändern. Prüfe vor dem Druck einer großen Einlage ein Maß in der Ansicht am echten Werkzeug.
 
+Bei {{ui:toolInsert.base.gridfinity}} gibt {{ui:toolInsert.magnets}} dem Behälter die üblichen Löcher für Magnete 6 × 2 mm unter den Füßen, damit er auf einer Grundplatte mit Magneten hält. Um eine fertige Einlage zu ändern, wähle sie aus und klicke im Eigenschaftenfeld auf {{ui:toolInsert.edit}}: Das Fenster öffnet sich wieder mit den Einstellungen und Mulden, mit denen sie gemacht wurde, und {{ui:toolInsert.update}} macht die Einlage an ihrem Platz neu. Solange der Editor offen bleibt, ist das Foto noch da und alles lässt sich ändern; in einem wieder geöffneten Projekt sind nur die Mulden gespeichert, darum bleiben {{ui:toolInsert.clearance}} und {{ui:toolInsert.smoothing}} so, bis du das Foto noch einmal wählst.
+
 ## Wall-System
 
 Passend für IKEA-Skådis-Lochwände: Schlitze von 5 × 15 mm im 40-mm-Raster, Wände von etwa 5 mm Dicke. Nicht mit IKEA verbunden.

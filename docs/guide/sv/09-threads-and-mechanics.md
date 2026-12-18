@@ -260,6 +260,8 @@ Under {{ui:toolInsert.base}} väljer du vad insatsen är till för:
 
 Raden under inställningarna anger den färdiga storleken. {{ui:toolInsert.ok}} ställer insatsen mitt på plattan som en grupp av insatsen och dess hål: öppna gruppen för att göra en enskild ficka djupare, flytta ett greppurtag eller ändra insatsen. Innan du skriver ut en stor insats bör du kontrollera ett mått i vyn mot det riktiga verktyget.
 
+Med {{ui:toolInsert.base.gridfinity}} ger {{ui:toolInsert.magnets}} lådan de vanliga hålen för magneter på 6 × 2 mm under fötterna, så att den sitter fast på en bottenplatta med magneter. För att ändra en färdig insats markerar du den och klickar på {{ui:toolInsert.edit}} i egenskapspanelen: fönstret öppnas igen med inställningarna och fickorna den gjordes med, och {{ui:toolInsert.update}} gör om den där den står. Så länge editorn är öppen finns bilden kvar och allt kan ändras; i ett projekt som öppnas igen sparas bara fickorna, så {{ui:toolInsert.clearance}} och {{ui:toolInsert.smoothing}} blir som de var tills du väljer bilden igen.
+
 ## Wall-System
 
 Passar IKEA Skådis hålplattor: spår på 5 × 15 mm i ett 40 mm-rutnät, skivor på cirka 5 mm tjocklek. Inte knutet till IKEA.

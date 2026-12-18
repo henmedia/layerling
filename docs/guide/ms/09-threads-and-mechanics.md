@@ -260,6 +260,8 @@ Di bawah {{ui:toolInsert.base}} anda memilih untuk apa sisipan itu:
 
 Baris di bawah tetapan memberikan saiz siap. {{ui:toolInsert.ok}} meletakkan sisipan di tengah plat cetak sebagai satu kumpulan dulang dan lubangnya: buka kumpulan itu untuk mendalamkan satu lekuk sahaja, mengalihkan lekuk jari atau mengubah dulang. Sebelum mencetak sisipan yang besar, semak satu ukuran dalam paparan dengan alat yang sebenar.
 
+Dengan {{ui:toolInsert.base.gridfinity}}, {{ui:toolInsert.magnets}} memberi bekas lubang biasa untuk magnet 6 × 2 mm di bawah kakinya, supaya ia melekat pada plat dasar bermagnet. Untuk mengubah sisipan yang siap, pilihnya dan klik {{ui:toolInsert.edit}} dalam panel sifat: tetingkap dibuka semula dengan tetapan dan poket yang digunakan untuk membuatnya, dan {{ui:toolInsert.update}} membuatnya semula di tempatnya. Selagi editor terbuka, foto masih ada dan semuanya boleh diubah; dalam projek yang dibuka semula hanya poket disimpan, jadi {{ui:toolInsert.clearance}} dan {{ui:toolInsert.smoothing}} kekal seperti sebelumnya sehingga anda memilih foto itu sekali lagi.
+
 ## Wall-System
 
 Sesuai dengan papan berlubang IKEA Skådis: slot 5 × 15 mm pada grid 40 mm, papan setebal kira-kira 5 mm. Tiada kaitan dengan IKEA.
