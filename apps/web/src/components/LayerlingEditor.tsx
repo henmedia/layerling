@@ -21481,6 +21481,8 @@ export function LayerlingEditor({
         }
         // A pulley's width, depth, size or height become its teeth and belt width, as a dragged handle does.
         Object.assign(patch, mcpPulleySizePatch(target, patch));
+        // A hinge given all three sizes in one proportion takes its pin and leaf along (#2845).
+        Object.assign(patch, hingeScaledPatch(target, patch));
         // A cone's radii, a pyramid's top, a lean and a taper follow a new width or depth, as a typed measure moves them.
         Object.assign(patch, mcpFootprintSizePatch(target, patch, params));
         const pivotRequest = mcpPivotRequest(params.rotationPivot);

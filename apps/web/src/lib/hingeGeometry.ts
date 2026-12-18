@@ -1048,19 +1048,21 @@ export function hingeScaledPatch(shape: WorkplaneShape, patch: Partial<Workplane
   const depthFactor = ratio(patch.depth, shape.depth ?? shape.size ?? shape.width);
   if (!Number.isFinite(factor) || Math.abs(factor - 1) < 1e-6) return patch;
   if (!Number.isFinite(widthFactor) || !Number.isFinite(depthFactor)) return patch;
-  if (Math.abs(widthFactor / factor - 1) > UNIFORM_SCALE_TOLERANCE || Math.abs(depthFactor / factor - 1) > UNIFORM_SCALE_TOLERANCE) return patch;
+  if (Math.abs(widthFactor / factor - 1) > UNIFORM_SCALE_TOLERANCE || Math.abs(depthFactor / factor - 1) > UNIFORM_SCALE_TOLERANCE || Math.abs(widthFactor / depthFactor - 1) > UNIFORM_SCALE_TOLERANCE) return patch;
   const clearance = normalizeHingeClearance(shape.hingeClearance);
   const style = normalizeHingeStyle(shape.hingeStyle, shape.hingePinless);
   const height = patch.height as number;
-  const length = patch.width as number;
   const next: Partial<WorkplaneShape> = {};
   const pin = normalizeHingePinDiameter(normalizeHingePinDiameter(shape.hingePinDiameter, shape.height, clearance) * factor, height, clearance);
   next.hingePinDiameter = pin;
+  // A cone has one knuckle's length to grow in, not the whole hinge's.
+  const knuckleLength = hingePlan({ ...shape, ...patch, hingePinDiameter: pin }).knuckleLength;
   // The leaf is always written: left to its default it kept the old thickness while the pin grew.
   const leaf = normalizeHingeLeafThickness(shape.hingeLeafThickness, shape.height, normalizeHingePinDiameter(shape.hingePinDiameter, shape.height, clearance), clearance, style) * factor;
-  next.hingeLeafThickness = Math.min(leaf, hingeMaxLeafThickness(height, pin, clearance, style, shape.hingeLeafStyle === "raised"));
+  const maxLeaf = hingeMaxLeafThickness(height, pin, clearance, style, shape.hingeLeafStyle === "raised");
+  next.hingeLeafThickness = clamp(leaf, Math.min(MIN_HINGE_LEAF_THICKNESS, maxLeaf), maxLeaf);
   const cone = shape.hingeConeSize;
-  if (cone !== undefined && cone > 0) next.hingeConeSize = Math.max(0.6, Math.min(cone * factor, Math.max(0.6, hingeLargestConeSize(length, height, clearance))));
+  if (cone !== undefined && cone > 0) next.hingeConeSize = Math.max(0.6, Math.min(cone * factor, Math.max(0.6, hingeLargestConeSize(knuckleLength, height, clearance))));
   const corner = shape.hingeCornerRadius;
   if (corner !== undefined && corner > 0) next.hingeCornerRadius = corner * factor;
   const knuckle = normalizeHingeKnuckleWidth(shape.hingeKnuckleWidth);

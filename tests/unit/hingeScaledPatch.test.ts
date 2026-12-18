@@ -52,4 +52,13 @@ describe("a hinge scaled the same all round takes its pin and leaf along (Discus
     expect(hingeScaledPatch(shape, { width: shape.width * 2, depth: depth * 2.03, height: shape.height * 2 }).hingePinDiameter).toBeDefined();
     expect(hingeScaledPatch(shape, { width: shape.width * 2, depth: depth * 1.5, height: shape.height * 2 }).hingePinDiameter).toBeUndefined();
   });
+  it("keeps a cone within one knuckle's length, the leaf above its least, and refuses a stretch that only averages out", () => {
+    const cone = { ...hinge(), hingeStyle: "cone", hingeKnuckles: 15, hingeConeSize: 10, hingeLeafThickness: 0.6, width: 40, depth: 40, height: 16 } as WorkplaneShape;
+    const up = hingeScaledPatch(cone, { width: 80, depth: 80, height: 32 });
+    expect(up.hingeConeSize).toBeLessThan(10);
+    const small = { ...cone, width: 20, depth: 20, height: 4, hingeConeSize: undefined } as WorkplaneShape;
+    expect(hingeScaledPatch(small, { width: 10, depth: 10, height: 2 }).hingeLeafThickness).toBeGreaterThanOrEqual(0.4 - 1e-9);
+    const plain = hinge();
+    expect(hingeScaledPatch(plain, { width: plain.width * 1.9, depth: (plain.depth ?? plain.width) * 2.1, height: plain.height * 2 }).hingePinDiameter).toBeUndefined();
+  });
 });
