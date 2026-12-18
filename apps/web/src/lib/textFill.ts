@@ -593,6 +593,9 @@ export function textJoinedGeometry(runtime: ManifoldToplevel, shape: WorkplaneSh
 const plainSolidCache = new Map<string, boolean>();
 const PLAIN_SOLID_CACHE_LIMIT = 256;
 
+/** The text settings the key already names one by one. */
+const PLAIN_SOLID_KEY_FIELDS = new Set(["text", "textCurved", "textRadius", "textSize", "textInward", "textFlipped", "textVertical", "textFullCircle", "textArcTight", "textPath", "textSpacing", "textKerning", "textLetterWidth", "textStretch", "textTwoLines"]);
+
 function plainSolidKey(shape: WorkplaneShape) {
   return JSON.stringify([
     shape.text ?? "",
@@ -617,6 +620,9 @@ function plainSolidKey(shape: WorkplaneShape) {
     shape.depth,
     shape.size,
     shape.height,
+    // What else changes the letters' outline: every other text setting (keyring, plate, logo, stroke, …), so a setting
+    // added later cannot be forgotten here.
+    Object.keys(shape).filter((name) => name.startsWith("text") && !PLAIN_SOLID_KEY_FIELDS.has(name)).sort().map((name) => [name, shape[name as keyof WorkplaneShape]]),
   ]);
 }
 

@@ -1,6 +1,6 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { loadTextFonts } from "@/lib/textFonts";
 import { textDisplayGeometry } from "@/lib/textFill";
@@ -76,5 +76,28 @@ describe("audit gp11-04: plain text solidity check and cache", () => {
       hashPlain.dispose();
       hashJoined.dispose();
     }
+  });
+
+  it("does not take a straight text's remembered answer for the same text with a keyring or plate", async () => {
+    const tag = (patch: Partial<WorkplaneShape>) => textShape("AB", { width: 40, depth: 20, ...patch });
+    const variants = [{}, { textKeyring: { side: "left" as const, diameter: 5, offset: 2, ear: true } }, { textPlate: true }];
+    const count = async (order: number[]) => {
+      vi.resetModules();
+      const core = await import("@/lib/editorMeshCore");
+      core.setManifoldAssetBase(pathToFileURL(path.resolve("node_modules/manifold-3d") + path.sep).href);
+      await (await import("@/lib/textFonts")).loadTextFonts();
+      await core.getManifoldRuntime();
+      const { textDisplayGeometry: display } = await import("@/lib/textFill");
+      const counts: number[] = [];
+      for (const i of order) {
+        const geometry = display(tag(variants[i]));
+        counts[i] = geometry.getAttribute("position").count;
+        geometry.dispose();
+      }
+      return counts;
+    };
+    // Each variant first, with nothing remembered, against all three in a row on one cache.
+    const fresh = [(await count([0]))[0], (await count([1]))[1], (await count([2]))[2]];
+    expect(await count([0, 1, 2])).toEqual(fresh);
   });
 });
