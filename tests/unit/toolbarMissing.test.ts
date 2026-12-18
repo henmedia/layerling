@@ -35,6 +35,7 @@ describe("a greyed-out tool says what it waits for", () => {
     expect(missingForTool({ id: "paint", enabled: false, needs: "oneSolid" }, false, group)).toBe(MESSAGES_EN["status.paintNeedsSolid"]);
     expect(missingForTool({ id: "paint", enabled: false, needs: "oneSolid" }, false, { ...group, bodyLocked: true })).toBe(MESSAGES_EN["status.paintNeedsSolid"]);
     expect(missingForTool({ id: "paint", enabled: false, needs: "oneSolid" }, false, { ...nothing, count: 1 })).toBe(MESSAGES_EN["editor.needs.oneSolid"]);
+    expect(missingForTool({ id: "paint", enabled: false, needs: "oneSolid" }, false, { ...nothing, count: 1, bodyLocked: true })).toBe(MESSAGES_EN["editor.needs.oneSolid"]);
     expect(missingForTool({ id: "holePattern", enabled: false, needs: "oneSolid" }, false, group)).toBe(MESSAGES_EN["editor.needs.oneSolid"]);
   });
 

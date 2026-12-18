@@ -270,7 +270,8 @@ export function missingForTool(tool: { id: string; enabled: boolean; needs?: Too
   if (facts.locked && onlyLockMissing(tool.needs, facts)) return t("editor.needs.locked");
   // One group of separate parts is no "hole": Paint says it takes single bodies and where the parts are (Discussion #1198).
   if (tool.id === "paint" && facts.count === 1 && facts.hasGroup) return t("status.paintNeedsSolid");
-  if (facts.bodyLocked && onlyLockMissing(tool.needs, facts)) return t("status.shapeLockRefused");
+  // Paint takes shape-locked bodies, so unlocking the shape would not enable it.
+  if (facts.bodyLocked && tool.id !== "paint" && onlyLockMissing(tool.needs, facts)) return t("status.shapeLockRefused");
   return needText(tool.needs);
 }
 

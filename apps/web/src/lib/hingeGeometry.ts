@@ -1030,3 +1030,31 @@ export function hingeLocalParts(shape: HingeShapeFields): HingeLocalPart[] {
   }
   return parts;
 }
+
+/**
+ * A hinge scaled the same in all three directions (Keep proportions, a percentage, a handle with Shift; Discussion #2845)
+ * keeps its pin, leaf, cones, corners and knuckles in the same proportion to its knuckle: left in millimetres the pin
+ * stayed 3 mm in a hinge twice the size and rattled in its bores. A change of one size, or of two, is the
+ * user's own and leaves them alone. The play is a printer's, not a size, and stays.
+ */
+export function hingeScaledPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (shape.kind !== "hinge") return patch;
+  const ratio = (next: number | undefined, current: number | undefined) => (Number.isFinite(next) && (next as number) > 0 && (current ?? 0) > 0 ? (next as number) / (current as number) : NaN);
+  const factor = ratio(patch.height, shape.height);
+  const widthFactor = ratio(patch.width, shape.width);
+  const depthFactor = ratio(patch.depth, shape.depth ?? shape.width);
+  if (!Number.isFinite(factor) || Math.abs(factor - 1) < 1e-6) return patch;
+  if (!Number.isFinite(widthFactor) || !Number.isFinite(depthFactor)) return patch;
+  if (Math.abs(widthFactor / factor - 1) > 1e-4 || Math.abs(depthFactor / factor - 1) > 1e-4) return patch;
+  const clearance = normalizeHingeClearance(shape.hingeClearance);
+  const own = shape;
+  const next: Partial<WorkplaneShape> = {};
+  const pin = normalizeHingePinDiameter(own.hingePinDiameter, shape.height, clearance) * factor;
+  next.hingePinDiameter = normalizeHingePinDiameter(pin, patch.height as number, clearance);
+  if (own.hingeLeafThickness !== undefined && own.hingeLeafThickness > 0) next.hingeLeafThickness = own.hingeLeafThickness * factor;
+  if (own.hingeConeSize !== undefined && own.hingeConeSize > 0) next.hingeConeSize = own.hingeConeSize * factor;
+  if (own.hingeCornerRadius !== undefined && own.hingeCornerRadius > 0) next.hingeCornerRadius = own.hingeCornerRadius * factor;
+  if (own.hingeKnuckleWidth !== undefined && own.hingeKnuckleWidth > 0) next.hingeKnuckleWidth = own.hingeKnuckleWidth * factor;
+  for (const key of Object.keys(next) as Array<keyof typeof next>) if (key in patch) delete next[key];
+  return { ...patch, ...next };
+}
