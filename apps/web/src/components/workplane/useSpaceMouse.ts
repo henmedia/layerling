@@ -17,6 +17,7 @@ import {
 } from "@/lib/spaceMouse";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { spaceMouseHeld } from "@/lib/editorKeyTargets";
+import { onSpaceMouseDriverChange, spaceMouseDriverActive } from "@/lib/spaceMouseConnection";
 
 /** The parts of WebHID used here; TypeScript's own library does not describe it yet. */
 type HidCollection = { usagePage: number; usage: number };
@@ -77,11 +78,13 @@ export async function connectSpaceMouse(): Promise<string | null> {
 export const SPACE_MOUSE_WAY_EVENT = "layerling:spacemouse-way";
 
 /**
- * The way the 3D mouse is read right now (#1871, #2257): over WebHID when the site holds one open, else as a game
- * controller when the browser shows one, else over WebHID when the site may use one; null with no mouse at all. The
- * editor reads it the same way: WebHID first, the game controller only without it.
+ * The way the 3D mouse is read right now (#1871, #2257): through 3DxWare while its server drives the view, else over
+ * WebHID when the site holds one open, else as a game controller when the browser shows one, else over WebHID when the
+ * site may use one; null with no mouse at all. The editor reads it the same way: 3DxWare first, then WebHID, the game
+ * controller only without either.
  */
 export async function spaceMouseWay(): Promise<SpaceMouseWay | null> {
+  if (spaceMouseDriverActive()) return "3dx";
   let allowed: HidDevice[] = [];
   try {
     allowed = ((await webHid()?.getDevices()) ?? []).filter(isSpaceMouse);
@@ -115,7 +118,8 @@ export async function knownSpaceMice(): Promise<string[]> {
 /**
  * Steers the 3D view with a 3D mouse the site may use (#1013): the cap's last position is applied every frame while it is
  * held off its rest, scaled by the time that passed, so the view moves as smoothly as the screen draws. Only a visible tab
- * moves its view; a turn of the view cube still running gives way.
+ * moves its view; a turn of the view cube still running gives way. While 3DxWare drives the view through its own server
+ * (`spaceMouseConnection.ts`), the same device seen over WebHID or as a game controller is left alone.
  */
 export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
   useEffect(() => {
@@ -125,8 +129,8 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
     // What the view is moved by: the cap's axes smoothed over a few hundredths of a second (#1013).
     let smoothed: SpaceMouseAxes = SPACE_MOUSE_REST;
     // Where the axes came from last: each way of reading the mouse has its own reversed directions (#1871, #2257).
-    let way: SpaceMouseWay = "hid";
-    const setActiveWay = (next: SpaceMouseWay) => {
+    let way: Exclude<SpaceMouseWay, "3dx"> = "hid";
+    const setActiveWay = (next: Exclude<SpaceMouseWay, "3dx">) => {
       if (way === next) return;
       way = next;
       window.dispatchEvent(new Event(SPACE_MOUSE_WAY_EVENT));
@@ -150,7 +154,7 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       // is in front (Issue #2474), and a visible tab beside it is not the one the person is working in. Nor while a drag
       // of the mouse holds the view (a gizmo, a pick, the brush), a blocking dialog holds the keys or the start page is in
       // front (Antigravity, round 28); the editor's workspace settings stay open so directions and speed can be tested live (#2257).
-      if (!state || document.visibilityState !== "visible" || !document.hasFocus() || state.controls.enabled === false || spaceMouseHeld()) {
+      if (!state || document.visibilityState !== "visible" || !document.hasFocus() || state.controls.enabled === false || spaceMouseHeld() || spaceMouseDriverActive()) {
         axes = SPACE_MOUSE_REST;
         smoothed = SPACE_MOUSE_REST;
         return;
@@ -165,7 +169,8 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       if (smoothed !== SPACE_MOUSE_REST) frame = requestAnimationFrame(step);
     };
     const onReport = (event: Event) => {
-      if (!document.hasFocus()) return;
+      // 3DxWare moves the view itself: its device's reports would move it a second time.
+      if (!document.hasFocus() || spaceMouseDriverActive()) return;
       const report = event as HidInputReportEvent;
       axes = readSpaceMouseReport(axes, report.reportId, report.data);
       setActiveWay("hid");
@@ -210,8 +215,13 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
         if (!devices.size) axes = SPACE_MOUSE_REST;
         return;
       }
-      // With the mouse on WebHID the loop stops; it starts again when that mouse goes (onDisconnect).
+      // With the mouse on WebHID the loop stops; it starts again when that mouse goes (onDisconnect). So it does while
+      // 3DxWare drives the view, and starts again when 3DxWare goes.
       if (devices.size) return;
+      if (spaceMouseDriverActive()) {
+        axes = SPACE_MOUSE_REST;
+        return;
+      }
       // Not read while another program is in front (Issue #2474), nor asked for 60 times a second: the loop stops and
       // the window's focus starts it again (Antigravity, round 28).
       if (!document.hasFocus()) {
@@ -258,7 +268,17 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
     window.addEventListener("focus", startPads);
     window.addEventListener(SPACE_MOUSE_EVENT, scan);
     window.addEventListener(SPACE_MOUSE_INVERT_EVENT, onInvert);
+    // 3DxWare took the view over: what was under way stops. It went: the game controller is read again.
+    const stopDriverChange = onSpaceMouseDriverChange(() => {
+      if (spaceMouseDriverActive()) {
+        onBlur();
+      } else {
+        startPads();
+      }
+      window.dispatchEvent(new Event(SPACE_MOUSE_WAY_EVENT));
+    });
     return () => {
+      stopDriverChange();
       disposed = true;
       cancelAnimationFrame(frame);
       cancelAnimationFrame(padFrame);
