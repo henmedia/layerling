@@ -1,5 +1,5 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
-import { gratingPlatformLayout, type GratingPlatformBox, type GratingPlatformFields, type GratingPlatformLayout } from "@/lib/gratingPlatform";
+import { gratingPlatformLayout, type GratingPlatformBox, type GratingPlatformFields, type GratingPlatformLayout, type GratingPlatformRailRun, type GratingPlatformSettings } from "@/lib/gratingPlatform";
 import { gratingPlatformStretch } from "@/lib/gratingPlatformGeometry";
 import { entryStairsLayout, type EntryStairsFields } from "@/lib/entryStairs";
 import { entryStairsPlacement, entryStairsPrisms } from "@/lib/entryStairsGeometry";
@@ -93,6 +93,74 @@ export function gratingPlatformCellCount(fields: GratingPlatformSolidFields): nu
   return gratingCells(gratingPlatformLayout(fields)).filter((cell) => cell.x1 - cell.x0 > TINY && cell.z1 - cell.z0 > TINY).length;
 }
 
+/**
+ * A railing run with many posts built as one extruded face with its open bays left out, instead of fusing hundreds of
+ * post boxes one by one (which exceeded 10 s at ~400 posts). Returns null when the run's posts do not span its ends.
+ */
+function railingRunSolid(
+  cad: OcctKernel,
+  run: GratingPlatformRailRun,
+  s: GratingPlatformSettings,
+  onSolidFrame: boolean,
+  sx: number,
+  sy: number,
+  sz: number,
+): ShapeHandle | null {
+  const alongX = run.edge === "front" || run.edge === "back";
+  const a0 = alongX ? run.box.x0 : run.box.z0;
+  const a1 = alongX ? run.box.x1 : run.box.z1;
+  const t0 = alongX ? run.box.z0 : run.box.x0;
+  const t1 = alongX ? run.box.z1 : run.box.x1;
+  const top = s.platformThickness;
+  const rail = s.platformRailThickness;
+  const crown = top + s.platformRailHeight;
+  if (a1 - a0 <= TINY || t1 - t0 <= TINY || crown <= TINY) return null;
+
+  const yBars: [number, number][] = [[Math.max(0, crown - rail), crown]];
+  if (s.platformMidrail) {
+    const middle = top + s.platformRailHeight / 2;
+    yBars.push([Math.max(top, middle - rail / 2), Math.min(crown, middle + rail / 2)]);
+  }
+  if (s.platformToePlate) yBars.push([0, Math.min(crown, top + s.platformToeHeight)]);
+  // Where the railing sits wholly on the solid frame, the deck already fills [0, top], so closing the bays at the
+  // deck top avoids intersecting hundreds of separate post bottoms with the deck and relief backing.
+  else if (onSolidFrame) yBars.push([0, top]);
+  const openY = uncovered(0, crown, yBars);
+  const openA = uncovered(a0, a1, run.posts.map((post) => (alongX ? [post.x0, post.x1] : [post.z0, post.z1]) as [number, number]));
+  const openBottom = openY.length > 0 && openY[0][0] <= TINY && openA.length > 0;
+  if (openBottom && (openA[0][0] <= a0 + TINY || openA[openA.length - 1][1] >= a1 - TINY)) return null;
+
+  const point = (a: number, y: number): Vec3 =>
+    alongX ? { x: a * sx, y: y * sy, z: t0 * sz } : { x: t0 * sx, y: y * sy, z: a * sz };
+  const wire = (points: Vec3[]) =>
+    cad.makeWire(points.map((p, index) => cad.makeLineEdge(p, points[(index + 1) % points.length])));
+  const rect = (u0: number, u1: number, v0: number, v1: number) =>
+    wire([point(u0, v0), point(u1, v0), point(u1, v1), point(u0, v1)]);
+
+  let outer: Vec3[];
+  let innerY: [number, number][];
+  if (openBottom) {
+    const yLow = openY[0][1];
+    outer = [point(a0, 0)];
+    for (const [g0, g1] of openA) outer.push(point(g0, 0), point(g0, yLow), point(g1, yLow), point(g1, 0));
+    outer.push(point(a1, 0), point(a1, crown), point(a0, crown));
+    innerY = openY.slice(1);
+  } else {
+    outer = [point(a0, 0), point(a1, 0), point(a1, crown), point(a0, crown)];
+    innerY = openY;
+  }
+
+  let face = cad.makeFace(wire(outer));
+  const holes: ShapeHandle[] = [];
+  for (const [y0, y1] of innerY) {
+    for (const [g0, g1] of openA) holes.push(rect(g0, g1, y0, y1));
+  }
+  if (holes.length) face = cad.addHolesInFace(face, holes);
+  return alongX
+    ? cad.extrude(face, 0, 0, (t1 - t0) * sz)
+    : cad.extrude(face, (t1 - t0) * sx, 0, 0);
+}
+
 export function gratingPlatformSolid(cad: OcctKernel, fields: GratingPlatformSolidFields): ShapeHandle {
   const layout = gratingPlatformLayout(fields);
   const { sx, sy, sz } = gratingPlatformStretch(layout, fields);
@@ -119,7 +187,15 @@ export function gratingPlatformSolid(cad: OcctKernel, fields: GratingPlatformSol
   if (floor > 0) pieces.push(box(deckPlan, 0, floor));
   const rail = s.platformRailThickness;
   const crown = top + s.platformRailHeight;
+  const onSolidFrame = !layout.inner || rail <= s.platformFrame + TINY;
   for (const run of layout.runs) {
+    if (run.posts.length > 8) {
+      const fastRun = railingRunSolid(cad, run, s, onSolidFrame, sx, sy, sz);
+      if (fastRun) {
+        pieces.push(fastRun);
+        continue;
+      }
+    }
     for (const post of run.posts) pieces.push(box(post, 0, crown));
     pieces.push(box(run.box, Math.max(0, crown - rail), crown));
     if (s.platformMidrail) {
