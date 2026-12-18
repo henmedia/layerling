@@ -1212,7 +1212,6 @@ function shapeTransformSnapshot(shape: WorkplaneShape): ShapeTransformSnapshot {
 }
 
 type ShapeMoveDelta = {
-  /** The move on the plane in the copy's own frame, turned about the vertical axis with it (Discussion #2822). */
   dx: number;
   dz: number;
   delevation: number;
@@ -1223,10 +1222,9 @@ type ShapeMoveDelta = {
 
 const ZERO_MOVE_DELTA: ShapeMoveDelta = { dx: 0, dz: 0, delevation: 0, rotationDelta: new THREE.Quaternion(), sizeFactors: SAME_SIZE };
 
-/** The turn about the vertical axis in radians (three.js: a turn by a maps the x axis to cos a, 0, -sin a). */
-function yawOfQuaternion(quaternion: THREE.Quaternion) {
-  const axis = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion);
-  return Math.hypot(axis.x, axis.z) < 1e-6 ? 0 : Math.atan2(-axis.z, axis.x);
+/** The part of a turn that goes about the vertical axis, in radians (the twist of the quaternion about Y). */
+function twistAboutVertical(quaternion: THREE.Quaternion) {
+  return Math.hypot(quaternion.y, quaternion.w) < 1e-9 ? 0 : 2 * Math.atan2(quaternion.y, quaternion.w);
 }
 
 /** A plane move turned about the vertical axis by `angle`. */
@@ -1237,15 +1235,18 @@ function turnedOnPlane(dx: number, dz: number, angle: number) {
 }
 
 /**
- * The move is kept in the frame of the copy it was made on, as Tinkercad repeats a duplicate: each new copy goes
- * the same way relative to its own turn. A move and a turn repeated this way lay the copies on a circle, not on a
- * straight line (Discussion #2822). Without a turn the frame is the world's and nothing changes.
+ * The move a new copy gets: the move of the step before, turned about the vertical axis by that step's turn, as
+ * Tinkercad repeats a duplicate. A move and a turn repeated this way lay the copies on a circle, not on a straight
+ * line (Discussion #2822). Without a turn the move stays as it is.
  */
+function moveDeltaForNextCopy(delta: ShapeMoveDelta): ShapeMoveDelta {
+  return { ...delta, ...turnedOnPlane(delta.dx, delta.dz, twistAboutVertical(delta.rotationDelta)) };
+}
+
 function shapeMoveDeltaBetween(from: ShapeTransformSnapshot, to: ShapeTransformSnapshot): ShapeMoveDelta {
-  const local = turnedOnPlane(to.x - from.x, to.z - from.z, -yawOfQuaternion(from.rotationQuaternion));
   return {
-    dx: local.dx,
-    dz: local.dz,
+    dx: to.x - from.x,
+    dz: to.z - from.z,
     delevation: to.elevation - from.elevation,
     rotationDelta: to.rotationQuaternion.clone().multiply(from.rotationQuaternion.clone().invert()),
     sizeFactors: sizeFactorsBetween(from.size, to.size),
@@ -1278,11 +1279,10 @@ function isZeroMoveDelta(delta: ShapeMoveDelta) {
 function applyShapeMoveDelta(source: WorkplaneShape, delta: ShapeMoveDelta): WorkplaneShape {
   // The resize comes first, in the copy's own axes, as its original was resized before it was turned on.
   const shape = resizedCopy(source, delta.sizeFactors);
-  const onPlane = turnedOnPlane(delta.dx, delta.dz, yawOfQuaternion(quaternionForShape(shape.parametricSource ?? shape)));
   const moved: WorkplaneShape = {
     ...shape,
-    x: shape.x + onPlane.dx,
-    z: shape.z + onPlane.dz,
+    x: shape.x + delta.dx,
+    z: shape.z + delta.dz,
     elevation: (shape.elevation ?? 0) + delta.delevation,
   };
   if (1 - Math.abs(delta.rotationDelta.w) < 1e-6) {
@@ -9158,7 +9158,7 @@ export function LayerlingEditor({
     });
     const repeatLast = continuing && moved.every(isZeroMoveDelta);
     const takenNames = shapeNamesIn(shapes);
-    const deltas = selectedShapes.map((shape, index) => (repeatLast ? links.get(shape.id)?.delta ?? ZERO_MOVE_DELTA : moved[index]));
+    const deltas = selectedShapes.map((shape, index) => moveDeltaForNextCopy(repeatLast ? links.get(shape.id)?.delta ?? ZERO_MOVE_DELTA : moved[index]));
     // Copied together, so a support rib copied with its part stays its part's (cloneWorkplaneShapesWithFreshIds).
     const clones = cloneWorkplaneShapesWithFreshIds(selectedShapes, "copy");
     const duplicates = clones.map((clone, index) =>
