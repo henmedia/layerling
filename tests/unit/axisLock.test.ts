@@ -9,6 +9,8 @@ import {
   snapAxisDistance,
   toggleAxisLock,
 } from "@/lib/axisLock";
+import { normalizeCustomShortcuts } from "@/lib/customShortcuts";
+import { pressedKey } from "@/lib/keyPressed";
 
 describe("axis lock keys", () => {
   it("reads X and Y everywhere and Z only where there is a height", () => {
@@ -17,6 +19,23 @@ describe("axis lock keys", () => {
     expect(axisLockForKey("z", false)).toBeNull();
     expect(axisLockForKey("Z", true)).toBe("z");
     expect(axisLockForKey("a", true)).toBeNull();
+  });
+
+  it("finds the letter by the key's place on a keyboard of another script", () => {
+    expect(axisLockForKey(pressedKey({ key: "ч", code: "KeyX" }), false)).toBe("x");
+    expect(axisLockForKey(pressedKey({ key: "я", code: "KeyZ" }), true)).toBe("z");
+    // A Latin keyboard goes by the letter on the key: Z and Y swap places on a German one.
+    expect(axisLockForKey(pressedKey({ key: "z", code: "KeyY" }), true)).toBe("z");
+  });
+
+  it("keeps X, Y and Z off the keys of your own, which would take the tap first", () => {
+    const stored = normalizeCustomShortcuts({
+      "shape-box": { combo: "X", label: "Add shape: Box" },
+      "shape-cone": { combo: "Y", label: "Add shape: Cone" },
+      "shape-cylinder": { combo: "Z", label: "Add shape: Cylinder" },
+      "center-workplane": { combo: "Shift+C", label: "Center on workplane" },
+    });
+    expect(Object.keys(stored)).toEqual(["center-workplane"]);
   });
 
   it("locks on a tap, lets go on the same key and switches on another", () => {

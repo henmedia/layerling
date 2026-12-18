@@ -26,6 +26,7 @@ Le ruban en mode esquisse est divisé en zones. Ci-dessous, chaque outil dispose
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Cliquez des points l'un après l'autre.
 Maintenez [[Shift]] pour accrocher la nouvelle ligne par pas de 15°, horizontale et verticale comprises.
+Un appui sur [[X]] ou [[Y]] garde plutôt la ligne exactement horizontale ou verticale jusqu’au clic ; une ligne pointillée et un message en haut le signalent, et la même touche à nouveau la libère.
 => La longueur et l'angle de la nouvelle ligne s'affichent au pointeur.
 Pour taper sa longueur, voir [Lignes par numéros](#lignes-par-numeros).
 > Chaque point que vous cliquez tombe sur la grille réglée sous {{ui:inspector.snapGrid}}. Avec [[Shift]] maintenue, le pas de 15° passe en premier : la longueur avance toujours par pas de grille, mais l'extrémité peut tomber entre les lignes de la grille.
@@ -114,6 +115,7 @@ Tirez un cadre sur un espace vide pour sélectionner tout ce qu'il contient ; m
 Faites glisser une ligne pour la déplacer par ses deux extrémités, ou toute la sélection si elle en fait partie.
 Les touches fléchées déplacent la sélection d'un pas de grille, [[Shift]] avec elles d'un pas plus grand.
 Maintenez [[Shift]] pendant le glissement pour garder le déplacement sur un axe.
+Appuyez sur [[X]] ou [[Y]] pendant le glissement pour garder le déplacement sur cet axe jusqu’à ce que vous relâchiez ; la même touche à nouveau le libère.
 :::
 
 ::: Le cadre autour de la sélection
@@ -380,6 +382,7 @@ L'arbre à côté d'une maison, une figure devant un fond chargé – là où au
 | [[Ctrl]]+[[A]] | sélectionner tous les points et toutes les lignes |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | pendant le dessin : tracez la ligne par pas de 15° ; tout en faisant glisser : conserver le mouvement sur un axe |
+| [[X]], [[Y]] | pendant le dessin ou le glissement : garder la ligne ou le déplacement sur cet axe ; la même touche à nouveau libère |
 | [[Alt]] | en posant ou en faisant glisser un point : uniquement sur la grille, sans accrochage aux coins et aux milieux ; avec {{ui:sketch.select}} : cliquer sur un point alterne entre angle et point lisse, faire glisser une poignée sépare les poignées |
 | chiffre, [[<]], [[Tab]], [[Enter]] | pendant le dessin : tapez et définissez la longueur et l'angle de la ligne suivante |
 | [[1]] à [[5]] | hors dessin : choisir {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ou {{ui:sketch.freehand}} ; avec {{ui:sketch.select}} et une sélection, [[1]]–[[3]] passent en droit/angle, courbe ou lisse |

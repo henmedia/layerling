@@ -26,6 +26,7 @@ Wstążka w trybie szkicu jest podzielona na sekcje. Niżej każde narzędzie ma
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Klikaj punkty jeden po drugim.
 Przytrzymaj [[Shift]], aby nowa linia przyciągała się co 15°, także poziomo i pionowo.
+Stuknięcie [[X]] lub [[Y]] utrzymuje zamiast tego linię dokładnie poziomo lub pionowo aż do kliknięcia; pokazują to przerywana linia i komunikat u góry, a ten sam klawisz ponownie ją zwalnia.
 => Długość i kąt nowej linii widać przy wskaźniku.
 Jak wpisać, jak długa ma być, opisuje część [Linie liczbami](#linie-liczbami).
 > Każdy kliknięty punkt trafia na siatkę ustawioną w {{ui:inspector.snapGrid}}. Z przytrzymanym [[Shift]] pierwszeństwo ma krok 15°: długość nadal rośnie krokami siatki, ale koniec może leżeć między liniami siatki.
@@ -114,6 +115,7 @@ Przeciągnij ramkę po pustym miejscu, aby zaznaczyć wszystko w niej; przytrzym
 Przeciągnij linię, aby przesunąć ją za oba końce, albo całe zaznaczenie, jeśli do niego należy.
 Klawisze strzałek przesuwają zaznaczenie o jeden krok siatki, z [[Shift]] o większy.
 Przytrzymaj [[Shift]] podczas przeciągania, aby ruch został na jednej osi.
+Stuknij [[X]] lub [[Y]] podczas przeciągania, aby trzymać ruch na tej osi aż do puszczenia; ten sam klawisz ponownie go zwalnia.
 :::
 
 ::: Ramka wokół zaznaczenia
@@ -380,6 +382,7 @@ Drzewo obok domu, postać na pstrokatym tle: tam, gdzie żaden kolor nie odróż
 | [[Ctrl]]+[[A]] | zaznacza wszystkie punkty i linie |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | podczas rysowania: przyciąga linię co 15°, podczas przeciągania: utrzymuje ruch na jednej osi |
+| [[X]], [[Y]] | podczas rysowania lub przeciągania: trzymaj linię lub ruch na tej osi; ten sam klawisz ponownie zwalnia |
 | [[Alt]] | przy stawianiu lub przeciąganiu punktu: tylko na siatkę, bez przyciągania do narożników i środków; z narzędziem {{ui:sketch.select}}: kliknięcie punktu przełącza między narożnikiem a punktem gładkim, przeciągnięcie uchwytu rozdziela uchwyty |
 | cyfra, [[<]], [[Tab]], [[Enter]] | podczas rysowania: wpisuje i ustawia długość i kąt następnej linii |
 | [[1]] do [[5]] | gdy nie rysujesz: wybiera {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} lub {{ui:sketch.freehand}}; z {{ui:sketch.select}} i zaznaczeniem [[1]]–[[3]] robią prostą/narożnik, krzywą lub punkt gładki |

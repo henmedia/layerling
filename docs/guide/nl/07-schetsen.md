@@ -26,6 +26,7 @@ Het lint in de schetsmodus is in gebieden verdeeld. Hieronder heeft elk gereedsc
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Klik punten na elkaar aan.
 Houd [[Shift]] ingedrukt om de nieuwe lijn in stappen van 15° vast te klikken, horizontaal en verticaal inbegrepen.
+Een tik op [[X]] of [[Y]] houdt de lijn in plaats daarvan precies waterpas of loodrecht tot je klikt; een gestreepte lijn en een melding bovenaan laten het zien, en dezelfde toets nogmaals laat weer los.
 => Lengte en hoek van de nieuwe lijn staan bij de aanwijzer.
 Om in te typen hoe lang hij moet worden, zie [Lijnen met getallen](#lijnen-met-getallen).
 > Elk punt dat je klikt komt op het raster dat onder {{ui:inspector.snapGrid}} is ingesteld. Met [[Shift]] ingedrukt gaat de stap van 15° voor: de lengte gaat nog steeds in rasterstappen, maar het eind kan tussen de rasterlijnen liggen.
@@ -114,6 +115,7 @@ Sleep een kader over een lege plek om alles erin te selecteren; houd [[Shift]] i
 Sleep een lijn om hem aan zijn twee uiteinden te verplaatsen, of de hele selectie als hij daar deel van is.
 De pijltjestoetsen verplaatsen de selectie één rasterstap, met [[Shift]] erbij een grotere stap.
 Houd [[Shift]] ingedrukt tijdens het slepen om de beweging op één as te houden.
+Tik tijdens het slepen op [[X]] of [[Y]] om de verplaatsing op die as te houden tot je loslaat; dezelfde toets nogmaals maakt haar weer vrij.
 :::
 
 ::: Het kader rond de selectie
@@ -380,6 +382,7 @@ De boom naast een huis, een figuur voor een drukke achtergrond – waar geen kle
 | [[Ctrl]]+[[A]] | alle punten en lijnen selecteren |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | tijdens tekenen: lijn vastklikken in stappen van 15°; tijdens slepen: beweging op één as houden |
+| [[X]], [[Y]] | tijdens tekenen of slepen: de lijn of de verplaatsing op die as houden; dezelfde toets nogmaals laat los |
 | [[Alt]] | bij het zetten of slepen van een punt: alleen op het raster, zonder vast te klikken op hoeken en middens; met {{ui:sketch.select}}: klikken op een punt wisselt tussen hoek en vloeiend punt, slepen aan een greep koppelt de grepen los |
 | cijfer, [[<]], [[Tab]], [[Enter]] | tijdens tekenen: lengte en hoek van de volgende lijn intypen en vastleggen |
 | [[1]] tot [[5]] | zolang je niet tekent: kies {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} of {{ui:sketch.freehand}}; met {{ui:sketch.select}} en een selectie maken [[1]]–[[3]] recht/hoek, kromme of vloeiend |

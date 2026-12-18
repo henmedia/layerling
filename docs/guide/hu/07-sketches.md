@@ -26,6 +26,7 @@ A szalag vázlatmódban területekre oszlik. Alább minden eszköz saját kárty
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Kattints egymás után pontokra.
 Tartsd nyomva a [[Shift]] billentyűt, hogy az új vonal 15°-os lépésekben illeszkedjen, a vízszintest és a függőlegest is beleértve.
+Az [[X]] vagy az [[Y]] koppintása ehelyett pontosan vízszintesen vagy függőlegesen tartja a vonalat, amíg nem kattintasz; egy szaggatott vonal és egy felül megjelenő üzenet mutatja, és ugyanaz a billentyű újra felold.
 => Az új vonal hossza és szöge a mutatónál látszik.
 Ha begépelnéd, milyen hosszú legyen, lásd [Vonalak számokkal](#vonalak-szamokkal).
 > Minden pont, amelyre kattintasz, a {{ui:inspector.snapGrid}} alatt beállított rácsra kerül. Nyomva tartott [[Shift]] mellett a 15°-os lépés az első: a hossz továbbra is rácslépésekben nő, a vég azonban a rácsvonalak közé is eshet.
@@ -114,6 +115,7 @@ Tartsd nyomva a [[Shift]] billentyűt és kattints egy pontra, vonalra vagy zár
 Húzz egy vonalat, hogy a két végénél fogva mozgasd, vagy az egész kijelölést, ha annak része.
 A nyílbillentyűk egy rácslépéssel mozgatják a kijelölést, [[Shift]] billentyűvel együtt nagyobbal.
 Húzás közben nyomva tartott [[Shift]] billentyűvel a mozgás egy tengelyen marad.
+Húzás közben koppints az [[X]] vagy az [[Y]] billentyűre, hogy a mozgás elengedésig azon a tengelyen maradjon; ugyanaz a billentyű újra felold.
 :::
 
 ::: A kijelölés körüli keret
@@ -380,6 +382,7 @@ Fa egy ház mellett, alak egy zsúfolt háttér előtt – ahol semmilyen szín 
 | [[Ctrl]]+[[A]] | minden pont és vonal kijelölése |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | rajzolás közben: a vonal 15°-os lépésekben illeszkedik; húzás közben: a mozgás egy tengelyen marad |
+| [[X]], [[Y]] | rajzolás vagy húzás közben: a vonal vagy a mozgás azon a tengelyen marad; ugyanaz a billentyű újra felold |
 | [[Alt]] | pont lerakásakor vagy húzásakor: csak a rácsra, sarkokhoz és felezőpontokhoz igazítás nélkül; a {{ui:sketch.select}} eszközzel: pontra kattintás vált a sarok és a simított pont között, fogantyú húzása szétválasztja a fogantyúkat |
 | számjegy, [[<]], [[Tab]], [[Enter]] | rajzolás közben: a következő vonal hosszának és szögének begépelése és letétele |
 | [[1]]–[[5]] | amikor nem rajzolsz: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} vagy {{ui:sketch.freehand}} választása; {{ui:sketch.select}} eszközzel és kijelöléssel az [[1]]–[[3]] egyenessé/sarokká, görbévé vagy simává tesz |

@@ -26,6 +26,7 @@ Banda de unelte din modul schiță este împărțită în zone. Mai jos, fiecare
 ::: icon=line {{ui:sketch.line}} | [[1]]
 Fă clic pe puncte unul după altul.
 Ține apăsat [[Shift]] ca să fixezi noua linie în pași de 15°, inclusiv orizontal și vertical.
+O apăsare pe [[X]] sau [[Y]] ține în schimb linia exact orizontală sau verticală până dai clic; o linie punctată și un mesaj sus arată asta, iar aceeași tastă din nou o eliberează.
 => Lungimea și unghiul noii linii apar lângă cursor.
 Pentru a tasta cât de lungă să fie, vezi [Linii prin numere](#lines-by-numbers).
 > Fiecare punct pe care faci clic ajunge pe grila de fixare setată la {{ui:inspector.snapGrid}}. Cu [[Shift]] apăsat, pasul de 15° are prioritate: lungimea merge tot în pași de grilă, dar capătul poate cădea între liniile grilei.
@@ -114,6 +115,7 @@ Trage un chenar peste spațiul gol ca să selectezi tot ce se află în el; țin
 Trage o linie ca să o muți de cele două capete ale ei sau, dacă face parte dintr-o selecție, de toată selecția.
 Tastele săgeată mută selecția cu un pas de grilă, iar [[Shift]] împreună cu ele cu un pas mai mare.
 Ține apăsat [[Shift]] în timp ce tragi ca să menții mutarea pe o singură axă.
+Apasă scurt [[X]] sau [[Y]] în timp ce tragi ca să ții mutarea pe acea axă până dai drumul; aceeași tastă din nou o eliberează.
 :::
 
 ::: Cadrul din jurul selecției
@@ -380,6 +382,7 @@ Copacul de lângă o casă, o siluetă în fața unui fundal aglomerat – acolo
 | [[Ctrl]]+[[A]] | selectează fiecare punct și fiecare linie |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | la desenare: fixează linia în pași de 15°; la tragere: păstrează mișcarea pe o singură axă |
+| [[X]], [[Y]] | la desenare sau tragere: ține linia sau mutarea pe acea axă; aceeași tastă din nou eliberează |
 | [[Alt]] | la setarea sau tragerea unui punct: doar pe grilă, fără fixare pe colțuri și mijloace; cu {{ui:sketch.select}}: clic pe un punct comută între colț și punct neted, tragerea unui mâner separă mânerele |
 | digit, [[<]], [[Tab]], [[Enter]] | la desenare: tastează și setează lungimea și unghiul următoarei linii |
 | [[1]] până la [[5]] | când nu desenezi: alege {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} sau {{ui:sketch.freehand}}; cu {{ui:sketch.select}} și o selecție, [[1]]–[[3]] fac drept/colț, curbă sau neted |

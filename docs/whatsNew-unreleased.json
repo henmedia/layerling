@@ -175,6 +175,31 @@
   },
   {
     "title": {
+      "en": "Hold a move to one axis with X, Y and Z",
+      "da": "Hold en flytning på én akse med X, Y og Z",
+      "de": "Eine Bewegung mit X, Y und Z auf einer Achse halten"
+    },
+    "body": {
+      "en": "As in Blender: while you draw a sketch line or drag a point, tap X or Y and the line or the move keeps to that axis until you click or let go. The tape measure takes X, Y and Z after its first point or while you move one: tap Z on the top corner of a part and click the plate to measure its height, without the faces in between catching the pointer. Dragging a body takes X and Y. The same key again lets go, and a coloured line and a note at the top show the lock. Holding Shift works as before.",
+      "da": "Som i Blender: mens du tegner en skitselinje eller trækker et punkt, trykker du på X eller Y, og linjen eller flytningen holder sig til den akse, til du klikker eller slipper. Målebåndet tager X, Y og Z efter det første punkt, eller mens du flytter et: tryk på Z på det øverste hjørne af en del og klik på pladen for at måle dens højde, uden at fladerne imellem fanger markøren. Når du trækker et legeme, virker X og Y. Samme tast igen slipper, og en farvet linje og en besked foroven viser låsen. Shift holdt nede virker som før.",
+      "de": "Wie in Blender: Während du eine Skizzenlinie zeichnest oder einen Punkt ziehst, tippst du X oder Y an, und die Linie oder die Bewegung bleibt auf dieser Achse, bis du klickst oder loslässt. Das Maßband nimmt X, Y und Z nach seinem ersten Punkt oder beim Verschieben eines Punkts: Tippe an der oberen Ecke eines Teils Z an und klicke auf die Platte, um seine Höhe zu messen, ohne dass Flächen dazwischen den Zeiger fangen. Beim Ziehen eines Körpers gelten X und Y. Dieselbe Taste noch einmal gibt frei, und eine farbige Linie und ein Hinweis oben zeigen die Sperre. Gehaltenes Umschalt wirkt wie bisher."
+    },
+    "guide": [
+      {
+        "section": "tapeMeasure"
+      },
+      {
+        "section": "sketchDrawing"
+      }
+    ],
+    "topic": {
+      "en": "Editing and measuring",
+      "da": "Redigering og måling",
+      "de": "Bearbeiten und Messen"
+    }
+  },
+  {
+    "title": {
       "en": "Splitting, pulleys, curved text and SVG put right",
       "da": "Opdeling, remskiver, buet tekst og SVG rettet",
       "de": "Teilen, Riemenscheiben, Text auf Kurven und SVG behoben"
