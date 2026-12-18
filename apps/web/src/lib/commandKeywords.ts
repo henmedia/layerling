@@ -122,8 +122,8 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
 const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   threadInsert: ["thread insert", "threaded insert", "heat set", "heat-set", "heat set insert", "brass insert", "insert nut", "screw insert", "m3 insert", "hole for insert", "gewindeeinsatz", "gewindeeinsätze", "gewindebuchse", "einpressmutter", "einschmelzmutter", "messingeinsatz", "schraubeneinsatz", "bohrung für einsatz"],
   magnetPocket: ["magnet", "magnets", "magnet pocket", "magnet hole", "neodymium", "top hat", "glue well", "joint magnet", "magnetic joint", "magnete", "magnettasche", "magnetloch", "zylinderhut", "aimant", "imán", "magneet", "magnes", "магнит", "磁铁", "磁鐵"],
-  box: ["cube", "block", "quader", "wuerfel", "würfel", "rechteck"],
-  roundedBox: ["rounded cube", "abgerundet", "rounded box", "rundquader"],
+  box: ["cube", "block", "quader", "wuerfel", "würfel", "rechteck", "parallelepipedo", "cubo"],
+  roundedBox: ["rounded cube", "abgerundet", "rounded box", "rundquader", "parallelepipedo arrotondato", "cubo arrotondato"],
   cylinder: ["tube", "pipe", "rod", "zylinder", "rohr", "stab", "walze", "drill point", "drilled hole", "blind hole", "bohrerspitze", "bohrspitze", "bohrung", "sackloch"],
   sphere: ["ball", "kugel"],
   // Building parts (archPartShape.ts): what they are for, and the parts each style has.
