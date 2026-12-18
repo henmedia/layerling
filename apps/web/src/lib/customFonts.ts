@@ -622,6 +622,38 @@ function finiteOr(value: unknown, fallback: number) {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
+/**
+ * Returns a copy of an SFNT or WOFF 1.0 font with its COLR/CPAL table directory tags masked so opentype.js skips them,
+ * or null when no such tables are present. We only extract monochrome outlines; opentype.js 2.0.2 reads CPAL's unsigned
+ * numColorRecords with signed parseShort(), throwing RangeError on fonts like Windows Segoe UI Emoji (65,429 records).
+ */
+function withoutColorTables(bytes: ArrayBuffer, signature: string): ArrayBuffer | null {
+  const isWoff = signature === "wOFF";
+  const isSfnt = signature === "\x00\x01\x00\x00" || signature === "true" || signature === "typ1" || signature === "OTTO";
+  if (!isWoff && !isSfnt) return null;
+  const dirStart = isWoff ? 44 : 12;
+  const stride = isWoff ? 20 : 16;
+  if (bytes.byteLength < dirStart) return null;
+  const view = new DataView(bytes);
+  const numTables = Math.min(view.getUint16(isWoff ? 12 : 4, false), Math.floor((bytes.byteLength - dirStart) / stride));
+  const COLR = 0x434f4c52;
+  const CPAL = 0x4350414c;
+  const MASK = 0x5f5f5f5f; // "____"
+  let copy: ArrayBuffer | null = null;
+  let copyView: DataView | null = null;
+  for (let index = 0; index < numTables; index += 1) {
+    const offset = dirStart + index * stride;
+    const tag = view.getUint32(offset, false);
+    if (tag !== COLR && tag !== CPAL) continue;
+    if (!copy) {
+      copy = bytes.slice(0);
+      copyView = new DataView(copy);
+    }
+    copyView!.setUint32(offset, MASK, false);
+  }
+  return copy;
+}
+
 export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string, runtime?: ManifoldToplevel): Promise<CustomTypeface> {
   if (bytes.byteLength > MAX_CUSTOM_FONT_BYTES) throw new CustomFontError("font-too-large");
   const signature = new TextDecoder("latin1").decode(new Uint8Array(bytes, 0, Math.min(4, bytes.byteLength)));
@@ -633,9 +665,17 @@ export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string,
   try {
     font = parse(bytes);
   } catch {
-    throw new CustomFontError("font-unreadable");
+    const stripped = withoutColorTables(bytes, signature);
+    if (!stripped) throw new CustomFontError("font-unreadable");
+    try {
+      font = parse(stripped);
+    } catch {
+      throw new CustomFontError("font-unreadable");
+    }
   }
-  const englishOrFirst = (record: Record<string, string> | undefined) => record?.en ?? (record ? Object.values(record)[0] : undefined);
+  const nonBlank = (value: string | undefined) => (value?.replace(/[\u0000-\u001f]/g, "").trim() ? value : undefined);
+  const englishOrFirst = (record: Record<string, string> | undefined) =>
+    nonBlank(record?.en) ?? (record ? Object.values(record).find((value) => nonBlank(value)) : undefined);
   const fontNameField = (key: string) => {
     for (const platform of [font.names?.windows, font.names?.macintosh, font.names?.unicode]) {
       const value = englishOrFirst(platform?.[key]);
