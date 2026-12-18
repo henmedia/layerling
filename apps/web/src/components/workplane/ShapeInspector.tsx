@@ -690,7 +690,7 @@ import { polygonFlatAngle, regularPolygonAspect } from "@/lib/regularPolygonFoot
 import { maxPolygonCornerRadius, normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { DEFAULT_TAPER_DIMENSION_MAX, MAX_HIGH_RESOLUTION_SIDES, MAX_HIGH_RESOLUTION_STEPS, POSITION_TYPED_LIMIT, RULER_MAX_LENGTH, customSnapGridLabel, positionReach, shapeDimensionLimit, snapGridStep } from "@/lib/workplaneSettings";
 import { printerPresetById } from "@/lib/printBed";
-import { maxSideDrop, narrowCrossWidth, narrowEndWidth, normalizeNarrowStart, normalizeSlopeCurve, normalizeSlopeFrom, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope, SLOPE_MIN_END, slopeAlongWidth, slopeEndHeight, slopeSidesFor } from "@/lib/slopeAlong";
+import { maxSideDrop, narrowBothEnds, narrowCrossWidth, narrowEndWidth, normalizeNarrowStart, normalizeSlopeCurve, normalizeSlopeFrom, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope, SLOPE_MIN_END, slopeAlongWidth, slopeEndHeight, slopeSidesFor } from "@/lib/slopeAlong";
 import type { TextLogo, BentTubeInnerProfile, BentTubeProfile, CustomSnapGrid, GearType, GridfinityCompartmentLabel, GridfinityType, GridSize, MeasurementAccuracy, ShapeCustomization, SketchProfile, SketchStroke, SketchStrokeAlign, SketchStrokeJoin, TextEdgeSide, ThreadDrive, ThreadHead, ThreadProfile, ThreadRole, WorkplaneShape, WorkplaneWorkspaceSettings, TagBack } from "@/types/layerling";
 import { selectWholeValue } from "@/lib/numberField";
 import { formulaMatchesValue, formulaToRemember, withFieldFormula, type FieldFormulas } from "@/lib/fieldFormulas";
@@ -9012,21 +9012,29 @@ export function ShapeInspector({
    */
   const narrowSide = normalizeSlopeSide(shape.kind, shape.narrowSide);
   const narrowFull = narrowCrossWidth({ ...shape, narrowSide });
-  const narrowKeep = { narrowEnd: shape.narrowEnd ?? narrowFull, narrowSide: shape.narrowSide ?? narrowSide };
+  const narrowBoth = narrowBothEnds(shape);
+  const narrowKeep = { narrowEnd: shape.narrowEnd ?? narrowFull, narrowSide: shape.narrowSide ?? narrowSide, narrowBoth: shape.narrowBoth };
   const narrowShown = shapeSupportsNarrow(shape);
+  // Both ends (Discussion #2764) are a choice of their own per axis: back and front, or left and right (a round roof or a wedge only the first).
+  const narrowAxes = slopeSidesFor(shape.kind).includes("left") ? (["backFront", "leftRight"] as const) : (["backFront"] as const);
+  const narrowChoice = narrowBoth ? (slopeAlongWidth(narrowSide) ? "leftRight" : "backFront") : narrowSide;
   const narrowProperties: ShapePropertyConfig[] = !narrowShown ? [] : [
     {
       type: "select",
       id: "narrowSide",
       label: t("prop.narrowSide"),
-      value: narrowSide,
-      options: slopeSidesFor(shape.kind).map((side) => ({ value: side, label: t(`slope.side.${side}`) })),
+      value: narrowChoice,
+      options: [
+        ...slopeSidesFor(shape.kind).map((side) => ({ value: side, label: t(`slope.side.${side}`) })),
+        ...narrowAxes.map((axis) => ({ value: axis, label: narrowAxes.length > 1 ? t(`narrow.both.${axis}`) : t("narrow.both.ends") })),
+      ],
       onChange: (value) => {
-        const side = normalizeSlopeSide(shape.kind, value);
+        const both = value === "backFront" || value === "leftRight";
+        const side = normalizeSlopeSide(shape.kind, value === "backFront" ? "back" : value === "leftRight" ? "left" : value);
         // The other axis has another full width: a narrowing that was set keeps its share of it.
         const full = narrowCrossWidth({ ...shape, narrowSide: side });
         const share = shape.narrowEnd === undefined ? 1 : narrowEndWidth({ ...shape, narrowSide }) / Math.max(1e-9, narrowFull);
-        onUpdate({ narrowSide: side, narrowEnd: Math.round(full * share * 100) / 100 });
+        onUpdate({ narrowSide: side, narrowBoth: both || undefined, narrowEnd: Math.round(full * share * 100) / 100 });
       },
     },
     {
@@ -9047,7 +9055,7 @@ export function ShapeInspector({
       min: 0,
       max: 95,
       step: 1,
-      hint: t("narrow.startHint"),
+      hint: narrowBoth ? t("narrow.startBothHint") : t("narrow.startHint"),
       onChange: (percent) => onUpdate({ ...narrowKeep, narrowStart: normalizeNarrowStart(percent / 100) }),
     },
     {

@@ -160,6 +160,7 @@ const CUTOUT_UNSHAPED: Partial<WorkplaneShape> = {
   narrowSide: undefined,
   narrowCurve: undefined,
   narrowStart: undefined,
+  narrowBoth: undefined,
 };
 
 /** Where a shape's point (in its own frame, before it is placed) stands in the design. */

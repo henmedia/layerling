@@ -1552,6 +1552,7 @@ function parametricSourceForBake(shape: WorkplaneShape): ParametricSource | unde
     narrowSide: shape.narrowSide,
     narrowCurve: shape.narrowCurve,
     narrowStart: shape.narrowStart,
+    narrowBoth: shape.narrowBoth,
   };
 }
 
@@ -1598,6 +1599,7 @@ function rebuiltParametricShape(shape: WorkplaneShape, patch: Partial<WorkplaneS
     narrowSide: source.narrowSide,
     narrowCurve: source.narrowCurve,
     narrowStart: source.narrowStart,
+    narrowBoth: source.narrowBoth,
     importedMesh: undefined,
     parametricSource: undefined,
     rotation: 0,
@@ -1727,6 +1729,7 @@ function bakeShapeTransformIntoMesh(shape: WorkplaneShape): WorkplaneShape {
     narrowSide: undefined,
     narrowCurve: undefined,
     narrowStart: undefined,
+    narrowBoth: undefined,
     importedMesh: {
       positions,
       baseWidth: rawWidth,
@@ -3279,6 +3282,7 @@ function mcpSlopePatch(shape: WorkplaneShape, params: Record<string, unknown>): 
   if (typeof params.narrowSide === "string") patch.narrowSide = normalizeSlopeSide(shape.kind, params.narrowSide);
   if (typeof params.narrowCurve === "number") patch.narrowCurve = normalizeSlopeCurve(params.narrowCurve);
   if (typeof params.narrowStart === "number") patch.narrowStart = normalizeNarrowStart(params.narrowStart);
+  if (typeof params.narrowBoth === "boolean") patch.narrowBoth = params.narrowBoth || undefined;
   if (typeof params.narrowEnd === "number" && Number.isFinite(params.narrowEnd)) patch.narrowEnd = Math.max(0, params.narrowEnd);
   return patch;
 }

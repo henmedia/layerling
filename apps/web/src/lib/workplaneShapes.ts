@@ -111,6 +111,7 @@ function shapeWithParametricSourceNew(shape: WorkplaneShape): WorkplaneShape {
     narrowSide: source.narrowSide,
     narrowCurve: source.narrowCurve,
     narrowStart: source.narrowStart,
+    narrowBoth: source.narrowBoth,
   };
 }
 
@@ -1085,6 +1086,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.narrowSide === b.narrowSide &&
     a.narrowCurve === b.narrowCurve &&
     a.narrowStart === b.narrowStart &&
+    a.narrowBoth === b.narrowBoth &&
     a.teeth === b.teeth &&
     a.toothSize === b.toothSize &&
     a.toothWidth === b.toothWidth &&
