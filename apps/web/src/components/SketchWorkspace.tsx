@@ -2033,14 +2033,15 @@ export function SketchWorkspace({
     const pointerMoved = !prevPointer || prevPointer.clientX !== event.clientX || prevPointer.clientY !== event.clientY;
     lastPointerRef.current = { clientX: event.clientX, clientY: event.clientY, altKey: event.altKey };
     if (pointerMoved) keyboardCursorRef.current = false;
-    // A mouse or pen moving with the started button no longer held cannot still be dragging (when pointerdown reported the button, #2838).
+    // A mouse or pen moving with the started button no longer held cannot still be dragging (when pointerdown reported the button, #2838):
+    // the release was lost (let go outside the window) or came as a chorded move, so the drag ends as that release would have ended it,
+    // keeping the stroke or the move, as the 3D view does. Only blur, pagehide and Escape drop it.
     if (freehandRef.current?.pointerId === event.pointerId && dragButtonReleased(event, freehandRef.current.buttonBit)) {
-      endFreehand(event, false);
+      endFreehand(event, true);
       return;
     }
     if (pointerAction?.pointerId === event.pointerId && dragButtonReleased(event, pointerActionButtonBitRef.current)) {
-      if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-      setPointerAction(null);
+      finishPointerAction(event);
       return;
     }
     if (extendFreehand(event)) return;

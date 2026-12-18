@@ -69,7 +69,7 @@ describe("SketchWorkspace ends active drags cleanly on blur, pagehide, Escape, a
     element.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, buttons: 1, pointerType: "mouse", pointerId: 1, ...init }));
   });
 
-  it.each(["blur", "pagehide", "Escape", "move-without-button"] as const)(
+  it.each(["blur", "pagehide", "Escape"] as const)(
     "cancels a point drag on %s so neither move nor pointerup commits it",
     (trigger) => {
       const { host, onMovePoint } = mount("select");
@@ -87,8 +87,6 @@ describe("SketchWorkspace ends active drags cleanly on blur, pagehide, Escape, a
         const esc = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
         act(() => { window.dispatchEvent(esc); });
         expect(escapeWasHandled(esc)).toBe(true);
-      } else {
-        fire(svg, "pointermove", { clientX: 30, clientY: 40, buttons: 0 });
       }
 
       fire(svg, "pointermove", { clientX: 50, clientY: 60, buttons: 0 });
@@ -97,7 +95,7 @@ describe("SketchWorkspace ends active drags cleanly on blur, pagehide, Escape, a
     },
   );
 
-  it.each(["blur", "pagehide", "Escape", "move-without-button"] as const)(
+  it.each(["blur", "pagehide", "Escape"] as const)(
     "cancels a freehand stroke on %s so pointerup does not commit it",
     (trigger) => {
       const { host, onFreehandStroke } = mount("freehand");
@@ -113,8 +111,6 @@ describe("SketchWorkspace ends active drags cleanly on blur, pagehide, Escape, a
         const esc = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
         act(() => { window.dispatchEvent(esc); });
         expect(escapeWasHandled(esc)).toBe(true);
-      } else {
-        fire(svg, "pointermove", { clientX: 35, clientY: 35, buttons: 0 });
       }
 
       fire(svg, "pointerup", { clientX: 40, clientY: 40, buttons: 0 });
@@ -142,5 +138,43 @@ describe("SketchWorkspace ends active drags cleanly on blur, pagehide, Escape, a
     fire(svg, "pointermove", { clientX: 40, clientY: 40, buttons: 0 });
     fire(svg, "pointerup", { clientX: 40, clientY: 40, buttons: 0 });
     expect(onFreehandStroke).toHaveBeenCalled();
+  });
+  // A move whose started button is up means the release was lost (let go outside the window) or came as a
+  // chorded move: the drag ends as that release would have ended it, as in the 3D view (review of gp14-08).
+  const pressPoint = (host: HTMLElement) => host.querySelector('.sketch-points [data-sketch-entity="point"][data-point-id="b"]')
+    ?? host.querySelectorAll('.sketch-points [data-sketch-entity="point"]')[1];
+
+  it("finishes a point drag on a move without the button (pointerup lost outside the window) and keeps the move", () => {
+    const { host, onMovePoint } = mount("select");
+    const svg = host.querySelector("svg.sketch-plate")!;
+    fire(pressPoint(host), "pointerdown", { clientX: 10, clientY: 0 });
+    fire(svg, "pointermove", { clientX: 10, clientY: 20 });
+    fire(svg, "pointermove", { clientX: 10, clientY: 40, buttons: 0 });
+    expect(onMovePoint).toHaveBeenCalledTimes(1);
+    fire(svg, "pointermove", { clientX: 50, clientY: 60, buttons: 0 });
+    fire(svg, "pointerup", { clientX: 50, clientY: 60, buttons: 0 });
+    expect(onMovePoint).toHaveBeenCalledTimes(1);
+  });
+
+  it("finishes a point drag on a chorded release (left let go while right is held, move with buttons 2)", () => {
+    const { host, onMovePoint } = mount("select");
+    const svg = host.querySelector("svg.sketch-plate")!;
+    fire(pressPoint(host), "pointerdown", { clientX: 10, clientY: 0 });
+    fire(svg, "pointermove", { clientX: 10, clientY: 20 });
+    fire(svg, "pointermove", { clientX: 10, clientY: 30, button: 2, buttons: 3 });
+    fire(svg, "pointermove", { clientX: 10, clientY: 40, button: 0, buttons: 2 });
+    fire(svg, "pointerup", { clientX: 10, clientY: 40, button: 2, buttons: 0 });
+    expect(onMovePoint).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a freehand stroke on a move without the button and does not draw it twice on a later pointerup", () => {
+    const { host, onFreehandStroke } = mount("freehand");
+    const svg = host.querySelector("svg.sketch-plate")!;
+    fire(svg, "pointerdown", { clientX: 10, clientY: 10 });
+    fire(svg, "pointermove", { clientX: 25, clientY: 25 });
+    fire(svg, "pointermove", { clientX: 35, clientY: 35, buttons: 0 });
+    expect(onFreehandStroke).toHaveBeenCalledTimes(1);
+    fire(svg, "pointerup", { clientX: 40, clientY: 40, buttons: 0 });
+    expect(onFreehandStroke).toHaveBeenCalledTimes(1);
   });
 });
