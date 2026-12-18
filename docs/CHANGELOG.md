@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, twelfth pass, part 1 (exact bodies for every shape):** No shape keeps the editor waiting any more when it is hollowed: the pulley, patterned tiles, the picture frame, architectural parts, the grating platform, the caged ladder and the old icosahedron used to freeze it for ten seconds or more or crash the geometry kernel; now each hollows or says at once that it cannot. A solid pulley hollows in a third of a second, a curved cone in one second instead of seven, and fillets on a scribble give up after two seconds instead of ten.
+
 - **Whole-project check, twelfth pass, part 5 (simple mode, embedding and touch):** Simple mode, embedding, focus mode, the second view and touch were tried in the browser at three window sizes. Three gaps closed: switching to simple mode or to the sketch tab closes tools that are no longer shown there, so their panels no longer stay open with no way to leave them; Esc in the open font list closes the list instead of deselecting the text; and a long press on a shape tile on a touch screen opens the favourites menu without also adding the shape.
 
 ## 1.207.0
