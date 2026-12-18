@@ -17,6 +17,8 @@ Egérrel:
 | dupla kattintás a munkasík egy üres pontjára vagy a tárgyasztal mellé | úgy mozgatja a nézetet, hogy az a pont középre kerüljön; a nézet ezután körülötte forog |
 | jobb kattintás, majd {{ui:contextMenu.centreView}} | úgy tolja el a nézetet, hogy a mutató alatti pont, egy testen vagy a munkasíkon, középre kerüljön; a nézet ezután körülötte forog |
 
+Ezek a layerling saját egérgombjai; a beállításokban a(z) {{ui:workspace.mouseScheme}} segítségével átállíthatod őket a Fusion, a SolidWorks vagy a szeletelőd szerintire (lásd lent).
+
 Hogy a görgő milyen gyorsan nagyít, azt a beállításokban a {{ui:workspace.controls}} alatt a {{ui:workspace.zoomSpeed}} adja meg: egy csúszka 1-től 14-ig, kezdetben 5-ön. Csak a görgőt és az érintőpadot állítja: a gombok és a [[+]] és [[−]] billentyűk mindig ugyanakkora kis lépésekben nagyítanak. Az egérgörgő egy kattanása minden böngészőben egyformán nagyít, az érintőpad annyit, amennyit húzol rajta. Közvetlenül alatta a(z) {{ui:workspace.panSpeed}} adja meg, milyen gyorsan követi a nézet az egeret eltoláskor: csúszka 1-től 9-ig; az induló 5-ön a megfogott pont a kurzor alatt marad.
 
 **Egérgombok, mint a szeletelőben.** Ha a Bambu Studióhoz vagy az OrcaSlicerhez szoktál, a beállításokban, a(z) {{ui:workspace.controls}} alatt állítsd a(z) {{ui:workspace.mouseScheme}} értékét erre: {{ui:workspace.mouseSchemeSlicer}}. A bal gombbal üres helyen húzva ilyenkor a nézet forog, a jobb gomb a középsőhöz hasonlóan eltolja, a Shift és a bal gombos húzás pedig kijelölőkeretet rajzol. Egy test húzása továbbra is mozgatja, és egy rövid jobb kattintás továbbra is megnyitja a menüt. Vázlatban a jobb gomb is eltolja a nézetet.

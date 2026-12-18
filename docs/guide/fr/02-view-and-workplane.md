@@ -17,6 +17,8 @@ Avec la souris :
 | double-clic sur un endroit vide du plan de travail ou à côté de la plaque | déplace la vue pour amener cet endroit au milieu ; la vue tourne ensuite autour de lui |
 | clic droit, puis {{ui:contextMenu.centreView}} | déplace la vue pour que l'endroit sous le pointeur, sur un corps ou sur le plan de travail, vienne au centre ; la vue tourne ensuite autour de lui |
 
+Ce sont les boutons propres à layerling ; avec {{ui:workspace.mouseScheme}} dans les réglages, vous les passez au style de Fusion, de SolidWorks ou de votre trancheur (voir plus bas).
+
 La vitesse de zoom de la molette se règle avec {{ui:workspace.zoomSpeed}} dans les paramètres, sous {{ui:workspace.controls}} : un curseur de 1 à 14, réglé sur 5 au départ. Il ne règle que la molette et le trackpad : les boutons et les touches [[+]] et [[−]] zooment toujours par les mêmes petits pas. Un cran de molette zoome de la même façon dans chaque navigateur, un trackpad zoome selon la distance glissée. Juste en dessous, {{ui:workspace.panSpeed}} règle la vitesse à laquelle la vue suit la souris quand vous la décalez : un curseur de 1 à 9 ; à 5, sa valeur de départ, le point saisi reste sous le pointeur.
 
 **Boutons de la souris comme dans votre trancheur.** Si vous êtes habitué à Bambu Studio ou OrcaSlicer, réglez {{ui:workspace.mouseScheme}} dans les réglages, sous {{ui:workspace.controls}}, sur {{ui:workspace.mouseSchemeSlicer}}. Un glissement gauche dans le vide fait alors tourner la vue, le bouton droit la décale comme le bouton du milieu, et Maj avec un glissement gauche trace le cadre de sélection. Un glissement sur un corps le déplace toujours, et un clic droit bref ouvre toujours le menu. Dans une esquisse, le bouton droit décale aussi la vue.

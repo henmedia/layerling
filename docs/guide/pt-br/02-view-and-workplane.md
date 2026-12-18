@@ -17,6 +17,8 @@ Com o mouse:
 | clique duplo no plano de trabalho vazio ou ao lado da mesa | move a vista para que esse ponto vá para o centro; a vista passa então a girar em torno dele |
 | clique direito e depois {{ui:contextMenu.centreView}} | move a vista para que o ponto sob o ponteiro, em um corpo ou no plano de trabalho, vá para o centro; a vista passa então a girar em torno dele |
 
+Esses são os botões próprios do layerling; com {{ui:workspace.mouseScheme}} nas configurações você os muda para o jeito do Fusion, do SolidWorks ou do seu fatiador (veja abaixo).
+
 A rapidez com que a roda do mouse dá zoom é definida em {{ui:workspace.zoomSpeed}} nas configurações, em {{ui:workspace.controls}}: um controle deslizante de 1 a 14, começando em 5. Ele vale apenas para a roda do mouse e o trackpad: os botões e as teclas [[+]] e [[−]] sempre dão zoom nos mesmos pequenos passos. Cada giro da roda do mouse dá o mesmo zoom em qualquer navegador; o trackpad dá zoom conforme a distância que você desliza os dedos. Logo abaixo, {{ui:workspace.panSpeed}} define a rapidez com que a vista acompanha o mouse ao deslocá-la, um controle de 1 a 9: em 5, onde começa, o ponto que você agarra fica sob o cursor.
 
 **Botões do mouse como no seu fatiador.** Se você está acostumado ao Bambu Studio ou ao OrcaSlicer, defina {{ui:workspace.mouseScheme}} nas configurações, em {{ui:workspace.controls}}, como {{ui:workspace.mouseSchemeSlicer}}. Arrastar com o botão esquerdo no espaço vazio gira a vista, o botão direito a desloca como o do meio faz, e Shift com arraste esquerdo desenha a caixa de seleção. Arrastar sobre um corpo continua movendo-o, e um clique direito curto continua abrindo o menu. Em um esboço, o botão direito também desloca a vista.

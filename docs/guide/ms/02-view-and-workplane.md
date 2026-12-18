@@ -17,6 +17,8 @@ Dengan tetikus:
 | dwiklik pada satah kerja kosong atau di sebelah plat | menggerakkan paparan supaya titik itu berada di tengah; paparan kemudian berputar mengelilinginya |
 | klik kanan, kemudian {{ui:contextMenu.centreView}} | menggerakkan paparan supaya titik di bawah penuding, pada jasad atau pada satah kerja, berada di tengah; paparan kemudian berputar mengelilinginya |
 
+Ini ialah butang tetikus layerling sendiri; dengan {{ui:workspace.mouseScheme}} dalam tetapan, anda boleh menukarnya kepada cara Fusion, SolidWorks atau penghiris anda (lihat di bawah).
+
 Kelajuan roda mengezum ditetapkan dengan {{ui:workspace.zoomSpeed}} dalam tetapan, di bawah {{ui:workspace.controls}}: peluncur dari 1 hingga 14, bermula pada 5. Ia menetapkan roda dan pad jejak sahaja: butang serta kekunci [[+]] dan [[−]] sentiasa mengezum dalam langkah kecil yang sama. Satu takuk roda tetikus mengezum dengan kadar yang sama dalam setiap pelayar, manakala pad jejak mengezum mengikut sejauh mana anda meleret. {{ui:workspace.panSpeed}} di bawahnya menetapkan seberapa pantas paparan mengikut tetikus apabila anda menggesernya, peluncur dari 1 hingga 9: pada 5, iaitu nilai permulaannya, titik yang anda pegang kekal di bawah kursor.
 
 **Butang tetikus seperti dalam penghiris anda.** Jika anda biasa dengan Bambu Studio atau OrcaSlicer, tetapkan {{ui:workspace.mouseScheme}} dalam tetapan, di bawah {{ui:workspace.controls}}, kepada {{ui:workspace.mouseSchemeSlicer}}. Seretan kiri pada ruang kosong kemudian memutar paparan, butang kanan menggesernya seperti butang tengah, dan Shift dengan seretan kiri melukis kotak pilihan. Seretan pada jasad masih menggerakkannya, dan klik kanan singkat masih membuka menu. Dalam lakaran, butang kanan turut menggeser paparan.

@@ -17,6 +17,8 @@ Hiirellä:
 | kaksoisnapsauta tyhjää työtasoa tai tulostusalustan vierestä | siirtää näkymää niin, että kyseinen kohta tulee keskelle; sen jälkeen näkymä kääntyy sen ympäri |
 | napsauta oikealla painikkeella ja valitse {{ui:contextMenu.centreView}} | siirtää näkymää niin, että osoittimen alla oleva kohta – kappaleessa tai työtasolla – tulee keskelle; sen jälkeen näkymä kääntyy sen ympäri |
 
+Nämä ovat layerlingin omat hiiren painikkeet; asetuksissa kohdassa {{ui:workspace.mouseScheme}} vaihdat ne toimimaan kuten Fusionissa, SolidWorksissa tai viipalointiohjelmassasi (katso alta).
+
 Kuinka nopeasti rulla zoomaa, asetetaan asetuksissa kohdassa {{ui:workspace.controls}} säätimellä {{ui:workspace.zoomSpeed}}: liukusäädin on 1–14, aluksi 5. Se vaikuttaa vain hiiren rullaan ja ohjauslevyyn: painikkeet sekä näppäimet [[+]] ja [[−]] zoomaavat aina samoin pienin askelin. Hiiren rullan yksi pykälä zoomaa kaikissa selaimissa saman verran, kun taas ohjauslevy zoomaa sen mukaan, kuinka pitkän vedon teet. Sen alapuolella oleva {{ui:workspace.panSpeed}} määrittää, kuinka nopeasti näkymä seuraa hiirtä siirtäessäsi sitä; liukusäädin on 1–9, ja alkuarvossa 5 tarttumasi piste pysyy osoittimen alla.
 
 **Hiiren painikkeet kuten viipalointiohjelmassa.** Jos olet tottunut Bambu Studioon tai OrcaSliceriin, aseta asetuksissa kohdassa {{ui:workspace.controls}} asetuksen {{ui:workspace.mouseScheme}} arvoksi {{ui:workspace.mouseSchemeSlicer}}. Vasemmalla vetäminen tyhjässä tilassa kääntää tällöin näkymää, oikea painike siirtää sitä kuten keskipainike, ja Shift-näppäin yhdessä vasemmalla vetämisen kanssa piirtää valintakehyksen. Kappaleesta vetäminen siirtää edelleen kappaletta, ja lyhyt oikea napsautus avaa yhä valikon. Myös luonnoksessa oikea painike siirtää näkymää.

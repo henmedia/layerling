@@ -17,6 +17,8 @@ Med musen:
 | dobbeltklikk på tomt arbeidsplan eller ved siden av platen | flytter visningen slik at stedet kommer i midten; visningen dreier så rundt det |
 | høyreklikk, deretter {{ui:contextMenu.centreView}} | flytter visningen slik at stedet under pekeren, på et legeme eller på arbeidsplanet, kommer i midten; visningen dreier så rundt det |
 
+Dette er layerlings egne museknapper; med {{ui:workspace.mouseScheme}} i innstillingene bytter du dem til samme måte som i Fusion, SolidWorks eller sliceren din (se nedenfor).
+
 Hvor raskt hjulet zoomer, stiller du inn med {{ui:workspace.zoomSpeed}} i innstillingene under {{ui:workspace.controls}}: en glidebryter fra 1 til 14, som starter på 5. Den gjelder bare hjulet og styreflaten: knappene og tastene [[+]] og [[−]] zoomer alltid i de samme små trinnene. Ett hakk på et musehjul zoomer likt i alle nettlesere, mens en styreflate zoomer etter hvor langt du stryker. {{ui:workspace.panSpeed}} under den stiller inn hvor raskt visningen følger musen når du flytter den, en glidebryter fra 1 til 9: ved 5, der den starter, blir punktet du tar tak i liggende under pekeren.
 
 **Museknapper som i sliceren din.** Hvis du er vant til Bambu Studio eller OrcaSlicer, setter du {{ui:workspace.mouseScheme}} til {{ui:workspace.mouseSchemeSlicer}} i innstillingene under {{ui:workspace.controls}}. Å dra med venstre knapp på et tomt område dreier da visningen, høyre knapp forskyver den slik midtknappen gjør, og Shift sammen med å dra med venstre knapp tegner utvalgsrammen. Å dra i et legeme flytter det fortsatt, og et kort høyreklikk åpner fortsatt menyen. I en skisse forskyver også høyre knapp visningen.

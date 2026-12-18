@@ -17,6 +17,8 @@ Cu mouse-ul:
 | dublu clic pe planul de lucru gol sau lângă platformă | mută vizualizarea astfel încât locul respectiv să ajungă în mijloc; vizualizarea se rotește apoi în jurul lui |
 | clic dreapta, apoi {{ui:contextMenu.centreView}} | mută vizualizarea astfel încât locul de sub cursor, pe un corp sau pe planul de lucru, să ajungă în mijloc; vizualizarea se rotește apoi în jurul lui |
 
+Acestea sunt butoanele proprii ale layerling; cu {{ui:workspace.mouseScheme}} din setări le treci pe stilul Fusion, SolidWorks sau al slicerului tău (vezi mai jos).
+
 Cât de repede mărește rotița se stabilește cu {{ui:workspace.zoomSpeed}} în setări, la {{ui:workspace.controls}}: un cursor de la 1 la 14, inițial 5. Acesta reglează doar rotița și trackpadul: butoanele și tastele [[+]] și [[−]] măresc întotdeauna în aceiași pași mici. Un clic al rotiței unui mouse mărește la fel în orice browser, iar un trackpad mărește în funcție de cât de departe mături cu degetul. {{ui:workspace.panSpeed}}, de sub el, stabilește cât de repede urmează vizualizarea mouse-ul când o muți, un cursor de la 1 la 9: la 5, valoarea inițială, punctul pe care îl apuci rămâne sub cursor.
 
 **Butoanele mouse-ului ca în slicerul tău.** Dacă ești obișnuit cu Bambu Studio sau OrcaSlicer, setează {{ui:workspace.mouseScheme}} în setări, la {{ui:workspace.controls}}, pe {{ui:workspace.mouseSchemeSlicer}}. O tragere cu stânga pe spațiu gol rotește atunci vizualizarea, butonul din dreapta o mută așa cum o face cel din mijloc, iar Shift cu o tragere cu stânga desenează caseta de selecție. O tragere pe un corp îl mută în continuare, iar un clic scurt cu dreapta deschide în continuare meniul. Într-o schiță, butonul din dreapta mută și el vizualizarea.

@@ -17,6 +17,8 @@ Fare ile:
 | boş çalışma düzlemine veya plakanın yanına çift tıklama | görünümü o nokta ortaya gelecek şekilde taşır; ardından görünüm bu noktanın etrafında döner |
 | sağ tıklama, ardından {{ui:contextMenu.centreView}} | görünümü bir gövde veya çalışma düzlemi üzerindeki imlecin altındaki nokta ortaya gelecek şekilde taşır; ardından görünüm bu noktanın etrafında döner |
 
+Bunlar layerling'in kendi fare düğmeleridir; ayarlardaki {{ui:workspace.mouseScheme}} ile bunları Fusion, SolidWorks veya dilimleyicinizdeki düzene geçirirsiniz (aşağıya bakın).
+
 Fare tekerleğinin ne kadar hızlı yakınlaştıracağı ayarlarda, {{ui:workspace.controls}} altında bulunan {{ui:workspace.zoomSpeed}} ile belirlenir: 1 ile 14 arasında, başlangıçta 5 olan bir kaydırıcı. Bu ayar yalnızca tekerleği ve izleme dörtgenini etkiler: düğmeler ile [[+]] ve [[−]] tuşları her zaman aynı küçük adımlarla yakınlaştırır. Fare tekerleğinin bir kademesi her tarayıcıda aynı ölçüde yakınlaştırır; izleme dörtgeni ise parmağınızı ne kadar kaydırdığınıza bağlı olarak yakınlaştırır. Altındaki {{ui:workspace.panSpeed}}, görünümü kaydırırken farenin görünümü ne kadar hızlı takip edeceğini belirleyen 1 ile 9 arasında bir kaydırıcıdır: başlangıç değeri olan 5'te tuttuğunuz nokta imlecin altında kalır.
 
 **Dilimleyicinizdeki gibi fare düğmeleri.** Bambu Studio veya OrcaSlicer'a alışıksanız, ayarlarda {{ui:workspace.controls}} altındaki {{ui:workspace.mouseScheme}} seçeneğini {{ui:workspace.mouseSchemeSlicer}} olarak ayarlayın. Bu durumda boş alanda sol tuşla sürüklemek görünümü döndürür, sağ tuş orta tuş gibi görünümü kaydırır ve Shift ile sol sürükleme seçim kutusunu çizer. Bir gövde üzerinde sürüklemek yine onu taşır ve kısa bir sağ tıklama yine menüyü açar. Bir çizimde sağ tuş da görünümü kaydırır.

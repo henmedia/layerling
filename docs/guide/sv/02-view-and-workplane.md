@@ -17,6 +17,8 @@ Med musen:
 | dubbelklicka på tom arbetsyta eller bredvid plattan | flyttar vyn så att den punkten hamnar i mitten; vyn roterar sedan kring den |
 | högerklicka, sedan {{ui:contextMenu.centreView}} | flyttar vyn så att punkten under pekaren, på en kropp eller på arbetsytan, hamnar i mitten; vyn vrids sedan runt den |
 
+Det här är layerlings egna musknappar; med {{ui:workspace.mouseScheme}} i inställningarna byter du till samma sätt som i Fusion, SolidWorks eller din slicer (se nedan).
+
 Hur snabbt mushjulet zoomar ställs in med {{ui:workspace.zoomSpeed}} i inställningarna under {{ui:workspace.controls}}: ett skjutreglage från 1 till 14, med 5 som startvärde. Det påverkar bara hjulet och styrplattan: knapparna och tangenterna [[+]] och [[−]] zoomar alltid i samma små steg. Ett snäpp på ett mushjul zoomar lika mycket i alla webbläsare, medan en styrplatta zoomar efter hur långt du drar. {{ui:workspace.panSpeed}} nedanför styr hur snabbt vyn följer musen när du panorerar, från 1 till 9: vid 5 i mitten stannar punkten du tar tag i under muspekaren.
 
 **Musknappar som i din slicer.** Om du är van vid Bambu Studio eller OrcaSlicer ställer du in {{ui:workspace.mouseScheme}} i inställningarna under {{ui:workspace.controls}} till {{ui:workspace.mouseSchemeSlicer}}. Då vrider vänsterdrag på tom yta vyn, höger musknapp flyttar vyn på samma sätt som mittenknappen, och Skift + vänsterdrag drar markeringsramen. Att dra i en kropp flyttar fortfarande kroppen, och ett kort högerklick öppnar fortfarande menyn. I en skiss flyttar högerknappen också vyn.

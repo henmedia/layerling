@@ -17,6 +17,8 @@ Ovládání myší:
 | dvojklik na prázdné místo pracovní roviny nebo mimo podložku | posune pohled tak, aby to místo bylo uprostřed; pohled se pak otáčí kolem něj |
 | pravé tlačítko, pak {{ui:contextMenu.centreView}} | posune pohled tak, aby místo pod ukazatelem, na tělese nebo na pracovní rovině, bylo uprostřed; pohled se pak otáčí kolem něj |
 
+Toto je výchozí rozložení tlačítek layerlingu; pomocí {{ui:workspace.mouseScheme}} v nastavení je přepnete na styl Fusion, SolidWorks nebo vašeho sliceru (viz níže).
+
 Rychlost přiblížení nastavuje {{ui:workspace.zoomSpeed}} v části {{ui:workspace.controls}}: posuvník má rozsah 1 až 14, výchozí je 5. Ovlivňuje jen kolečko a trackpad: tlačítka a klávesy [[+]] a [[−]] přibližují vždy stejnými malými kroky. Jeden zub kolečka myši přibližuje stejně v každém prohlížeči, trackpad přibližuje podle délky tahu. Hned pod ním {{ui:workspace.panSpeed}} nastavuje, jak rychle pohled při posouvání sleduje myš: posuvník od 1 do 9; na výchozí hodnotě 5 zůstává uchopený bod pod kurzorem.
 
 **Tlačítka myši jako ve sliceru.** Pokud jste zvyklí na Bambu Studio nebo OrcaSlicer, nastavte v nastavení, v {{ui:workspace.controls}}, {{ui:workspace.mouseScheme}} na {{ui:workspace.mouseSchemeSlicer}}. Tažení levým tlačítkem po prázdném místě pak otáčí pohled, pravé tlačítko ho posouvá jako prostřední a Shift s tažením levým kreslí výběrový rámeček. Tažení tělesa ho stále posouvá a krátké kliknutí pravým stále otevře nabídku. V náčrtu posouvá pohled i pravé tlačítko.

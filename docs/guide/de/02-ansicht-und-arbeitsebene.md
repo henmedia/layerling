@@ -17,6 +17,8 @@ Mit der Maus:
 | Doppelklick auf eine leere Stelle der Arbeitsebene oder neben die Platte | verschiebt die Ansicht, bis diese Stelle in der Mitte liegt; die Ansicht dreht sich dann um sie |
 | Rechtsklick, dann {{ui:contextMenu.centreView}} | verschiebt die Ansicht so, dass die Stelle unter dem Zeiger, auf einem Körper oder auf der Arbeitsebene, in die Mitte kommt; die Ansicht dreht sich danach um sie |
 
+Das sind layerlings eigene Maustasten; mit {{ui:workspace.mouseScheme}} in den Einstellungen stellst du sie auf die Art von Fusion, SolidWorks oder deinem Slicer um (siehe unten).
+
 Wie schnell das Mausrad zoomt, stellst du in den Einstellungen unter {{ui:workspace.controls}} mit {{ui:workspace.zoomSpeed}} ein: ein Regler von 1 bis 14, zu Beginn 5. Er gilt nur für Mausrad und Trackpad: die Knöpfe und die Tasten [[+]] und [[−]] zoomen immer in denselben kleinen Schritten. Eine Raste des Mausrads zoomt in jedem Browser gleich stark, ein Trackpad zoomt danach, wie weit du streichst. {{ui:workspace.panSpeed}} darunter stellt ein, wie schnell die Ansicht beim Verschieben der Maus folgt, ein Regler von 1 bis 9: bei 5, wo er beginnt, bleibt der gegriffene Punkt unter dem Mauszeiger.
 
 **Maustasten wie im Slicer.** Bist du Bambu Studio oder OrcaSlicer gewohnt, stellst du in den Einstellungen unter {{ui:workspace.controls}} die {{ui:workspace.mouseScheme}} auf {{ui:workspace.mouseSchemeSlicer}}. Ziehen mit links auf leerer Fläche dreht dann die Ansicht, die rechte Taste verschiebt sie wie die mittlere, und Umschalt mit Ziehen links spannt den Auswahlrahmen. Ziehen an einem Körper verschiebt ihn weiter, und ein kurzer Rechtsklick öffnet weiter das Menü. In einer Skizze verschiebt die rechte Taste die Ansicht ebenfalls.

@@ -17,6 +17,8 @@ Met de muis:
 | dubbelklik op een lege plek van het werkvlak of naast de plaat | verschuift de weergave tot die plek in het midden ligt; de weergave draait daarna om die plek |
 | rechtsklik, dan {{ui:contextMenu.centreView}} | schuift de weergave zo dat de plek onder de aanwijzer, op een lichaam of op het werkvlak, in het midden komt; de weergave draait daarna om die plek |
 
+Dit zijn de eigen muisknoppen van layerling; met {{ui:workspace.mouseScheme}} in de instellingen zet je ze om naar de manier van Fusion, SolidWorks of je slicer (zie hieronder).
+
 Hoe snel het muiswiel zoomt, stel je in bij de instellingen onder {{ui:workspace.controls}} met {{ui:workspace.zoomSpeed}}: een schuifregelaar van 1 tot 14, standaard 5. Die geldt alleen voor het wiel en het trackpad: de knoppen en de toetsen [[+]] en [[−]] zoomen altijd in dezelfde kleine stappen. Eén klik van een muiswiel zoomt in elke browser gelijk, een trackpad zoomt mee met hoe ver je veegt. Daaronder stelt {{ui:workspace.panSpeed}} in hoe snel de weergave de muis volgt als je hem verschuift: een schuifregelaar van 1 tot 9; bij 5, waar hij begint, blijft het punt dat je pakt onder de cursor.
 
 **Muisknoppen zoals in je slicer.** Ben je Bambu Studio of OrcaSlicer gewend, zet dan {{ui:workspace.mouseScheme}} in de instellingen, onder {{ui:workspace.controls}}, op {{ui:workspace.mouseSchemeSlicer}}. Links slepen in een lege ruimte draait dan de weergave, de rechterknop verschuift hem zoals de middelste, en Shift met links slepen tekent het selectiekader. Slepen aan een lichaam verplaatst het nog steeds, en een korte rechtsklik opent nog steeds het menu. In een schets verschuift de rechterknop de weergave ook.

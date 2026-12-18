@@ -17,6 +17,8 @@ Z miško:
 | dvojni klik na prazno mesto delovne ravnine ali ob ploščo | premakne pogled, da je to mesto na sredini; pogled se nato vrti okoli njega |
 | desni klik, nato {{ui:contextMenu.centreView}} | premakne pogled tako, da pride mesto pod kazalcem, na telesu ali na delovni ravnini, na sredino; pogled se nato vrti okoli njega |
 
+To so layerlingovi lastni gumbi miške; z {{ui:workspace.mouseScheme}} v nastavitvah jih preklopiš na način Fusion, SolidWorks ali svojega rezalnika (glej spodaj).
+
 Hitrost zumiranja s kolescem nastaviš z {{ui:workspace.zoomSpeed}} v nastavitvah, pod {{ui:workspace.controls}}: drsnik od 1 do 14, na začetku 5. Velja le za kolesce in sledilno ploščico: gumbi in tipki [[+]] ter [[−]] vedno povečujejo in pomanjšujejo v istih majhnih korakih. En obrat kolesca miške poveča enako v vsakem brskalniku, sledilna ploščica pa glede na dolžino potega. Tik pod njim {{ui:workspace.panSpeed}} nastavi, kako hitro pogled sledi miški, ko ga premikaš: drsnik od 1 do 9; pri 5, kjer začne, ostane točka, ki jo primeš, pod kazalcem.
 
 **Gumbi miške kot v rezalniku.** Če si vajen Bambu Studia ali OrcaSlicerja, v nastavitvah, pod {{ui:workspace.controls}}, nastavi {{ui:workspace.mouseScheme}} na {{ui:workspace.mouseSchemeSlicer}}. Vlečenje z levim gumbom po praznem mestu potem vrti pogled, desni gumb ga premika kot srednji, Shift z vlečenjem z levim pa riše izbirni okvir. Vlečenje telesa ga še vedno premakne in kratek desni klik še vedno odpre meni. V skici pogled premika tudi desni gumb.

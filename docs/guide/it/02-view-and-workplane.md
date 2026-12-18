@@ -17,6 +17,8 @@ Con il mouse:
 | doppio clic su un punto vuoto del piano di lavoro o accanto alla piastra | sposti la vista finché quel punto è al centro; poi la vista ruota attorno a esso |
 | clic destro, poi {{ui:contextMenu.centreView}} | sposta la vista in modo che il punto sotto il puntatore, su un corpo o sul piano di lavoro, venga al centro; poi la vista ruota attorno a esso |
 
+Questi sono i pulsanti propri di layerling; con {{ui:workspace.mouseScheme}} nelle impostazioni li passi allo stile di Fusion, SolidWorks o del tuo slicer (vedi sotto).
+
 La velocità dello zoom con la rotellina si imposta con {{ui:workspace.zoomSpeed}} nelle impostazioni, sotto {{ui:workspace.controls}}: è un cursore da 1 a 14, impostato inizialmente su 5. Regola solo la rotellina e il trackpad: i pulsanti e i tasti [[+]] e [[−]] ingrandiscono sempre con gli stessi piccoli passi. Un singolo scatto della rotellina ingrandisce allo stesso modo in tutti i browser; con il trackpad lo zoom dipende da quanto fai scorrere le dita. Subito sotto, {{ui:workspace.panSpeed}} regola quanto velocemente la vista segue il mouse quando la sposti: un cursore da 1 a 9; a 5, il valore iniziale, il punto che afferri resta sotto il puntatore.
 
 **Pulsanti del mouse come nel tuo slicer.** Se sei abituato a Bambu Studio o OrcaSlicer, imposta {{ui:workspace.mouseScheme}} nelle impostazioni, sotto {{ui:workspace.controls}}, su {{ui:workspace.mouseSchemeSlicer}}. Trascinando con il tasto sinistro su uno spazio vuoto la vista ruota, il tasto destro la sposta come quello centrale, e Maiusc con un trascinamento sinistro disegna il riquadro di selezione. Trascinando un corpo lo sposti ancora, e un breve clic destro apre ancora il menu. In uno schizzo anche il tasto destro sposta la vista.

@@ -17,6 +17,8 @@ With the mouse:
 | double-click on empty workplane or beside the plate | moves the view so that the spot comes to the middle; the view then turns around it |
 | right-click, then {{ui:contextMenu.centreView}} | moves the view so that the spot under the pointer, on a body or on the workplane, comes to the middle; the view then turns around it |
 
+These are layerling's own mouse buttons; with {{ui:workspace.mouseScheme}} in the settings you switch them to the way of Fusion, SolidWorks or your slicer (see below).
+
 How fast the wheel zooms is set with {{ui:workspace.zoomSpeed}} in the settings, under {{ui:workspace.controls}}: a slider from 1 to 14, 5 to begin with. It sets the wheel and the trackpad only: the buttons and the keys [[+]] and [[−]] always zoom in the same small steps. One notch of a mouse wheel zooms alike in every browser, a trackpad zooms with how far you stroke. {{ui:workspace.panSpeed}} below it sets how fast the view follows the mouse when you shift it, a slider from 1 to 9: at 5, where it begins, the point you grab stays under the cursor.
 
 **Mouse buttons as in your slicer.** If you are used to Bambu Studio or OrcaSlicer, set {{ui:workspace.mouseScheme}} in the settings, under {{ui:workspace.controls}}, to {{ui:workspace.mouseSchemeSlicer}}. A left drag on empty space then turns the view, the right button shifts it as the middle one does, and Shift with a left drag draws the selection box. A drag on a body still moves it, and a short right click still opens the menu. In a sketch the right button shifts the view too.
