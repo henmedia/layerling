@@ -1381,6 +1381,12 @@ export type EdgeTreatmentFeature = {
   edgeCount: number;
   /** The edges picked, as the tool numbered them on the body before this treatment: "Edit" picks them again (#227). */
   edgeIds?: number[];
+  /**
+   * The edges were numbered on the exact body of a picture frame, patties, SKÅDIS hook or model house part (19.12.2026 on).
+   * Before, these shapes went to the edge tool as their mesh, which numbers its edges otherwise: an entry without this
+   * has its edges found again by where they lie on the mesh body (lib/cadProfileExtrusion.ts, EXACT_SINCE_MESH_NUMBERED).
+   */
+  exactNumbered?: true;
   chamferAngle?: number;
   /** Only for a fillet of one edge (#687): the radius at the edge's end, `amount` the one at its start. */
   endAmount?: number;

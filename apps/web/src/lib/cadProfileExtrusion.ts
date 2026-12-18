@@ -2615,6 +2615,23 @@ export function cadModifierHirthForShape(shape: WorkplaneShape): CadModifierHirt
 }
 
 /**
+ * Shapes the edge tool once took as their mesh and now takes as their exact body (19.12.2026). An edge treatment stored
+ * before numbered the mesh body's edges; the same numbers name other edges on the exact one, so such an entry is found
+ * again by where its edges lie (`meshNumberedEdgeEntry`).
+ */
+export const EXACT_SINCE_MESH_NUMBERED: ReadonlySet<WorkplaneShape["kind"]> = new Set<WorkplaneShape["kind"]>(["pictureFrame", "patties", "skadis", "archPart"]);
+
+/** Whether the body, or a part of its group, is one of `EXACT_SINCE_MESH_NUMBERED`. */
+export function hasExactSinceMeshNumberedPart(shape: WorkplaneShape): boolean {
+  return EXACT_SINCE_MESH_NUMBERED.has(shape.kind) || Boolean(shape.groupedShapes?.some(hasExactSinceMeshNumberedPart));
+}
+
+/** A stored edge treatment whose edge numbers belong to the mesh body these shapes had before. */
+export function meshNumberedEdgeEntry(entry: { feature: { exactNumbered?: true }; before: WorkplaneShape }): boolean {
+  return entry.feature.exactNumbered !== true && hasExactSinceMeshNumberedPart(entry.before);
+}
+
+/**
  * A screw boss, snap-fit or rib (#1246) as the exact body its display mesh draws, or null for one that has to stay its
  * mesh. The shape's fields go to `enclosureSolid.ts`, which builds the body from the same plan as the mesh; a screw
  * boss set as a hole takes that along, so its body is its pocket alone (#1288). They take no taper or extrude deform.
