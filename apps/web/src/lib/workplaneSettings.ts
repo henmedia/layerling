@@ -99,6 +99,10 @@ export const KEYBOARD_NUDGE_FALLBACK_STEP = 0.01;
 // Shift has always moved five times as far as a plain arrow press.
 export const KEYBOARD_NUDGE_COARSE_FACTOR = 5;
 export const KEYBOARD_NUDGE_FINE_DIVISOR = 5;
+export const MIN_WORKSPACE_SIZE = 60;
+export const MAX_WORKSPACE_SIZE = 5000;
+export const MIN_GRID_BLOCK_SIZE = 1;
+export const MAX_GRID_BLOCK_SIZE = 200;
 export const MIN_CUSTOM_SHAPE_DIMENSION = 0.01;
 export const MAX_CUSTOM_SHAPE_DIMENSION = 2000;
 export const MAX_HIGH_RESOLUTION_SIDES = 512;
@@ -208,7 +212,7 @@ export const DEFAULT_WORKPLANE_WORKSPACE: WorkplaneWorkspaceSettings = {
   shapeCustomizations: {},
 };
 
-const ZOOM_SPEED_SLIDER_MIN = 1;
+export const ZOOM_SPEED_SLIDER_MIN = 1;
 /** The slider's top. Up to 10 it is the range it always had; the steps above go on at the same rate (#331). */
 export const ZOOM_SPEED_SLIDER_MAX = 14;
 const ZOOM_SPEED_STEPS_TO_FAST = 9;
@@ -241,7 +245,7 @@ export function normalizeMouseScheme(value: unknown, fallback: MouseScheme): Mou
   return MOUSE_SCHEMES.find((scheme) => scheme === value) ?? fallback;
 }
 
-const PAN_SPEED_SLIDER_MIN = 1;
+export const PAN_SPEED_SLIDER_MIN = 1;
 export const PAN_SPEED_SLIDER_MAX = 9;
 /** Each pan slider step changes the rate by this factor: the left end is half the middle, the right end twice. */
 const PAN_SPEED_STEP = 2 ** (1 / 4);
@@ -1339,8 +1343,8 @@ export function normalizeWorkspaceSettings(value: unknown, fallback: WorkplaneWo
   const candidate = value && typeof value === "object" ? (value as Partial<WorkplaneWorkspaceSettings>) : {};
   const units = stringOrDefault(candidate.units, fallback.units);
   return {
-    width: numberOrDefault(candidate.width, fallback.width),
-    depth: numberOrDefault(candidate.depth, fallback.depth),
+    width: Math.min(MAX_WORKSPACE_SIZE, Math.max(MIN_WORKSPACE_SIZE, numberOrDefault(candidate.width, fallback.width))),
+    depth: Math.min(MAX_WORKSPACE_SIZE, Math.max(MIN_WORKSPACE_SIZE, numberOrDefault(candidate.depth, fallback.depth))),
     sizePreset: stringOrDefault(candidate.sizePreset, fallback.sizePreset),
     // Older settings have no printer; that is "none", not the fallback's choice.
     printer: typeof candidate.printer === "string" ? candidate.printer : candidate.sizePreset === undefined ? fallback.printer : "",
@@ -1352,13 +1356,13 @@ export function normalizeWorkspaceSettings(value: unknown, fallback: WorkplaneWo
     ...gridBlockForUnits(
       units,
       stringOrDefault(candidate.gridBlockPreset, fallback.gridBlockPreset),
-      numberOrDefault(candidate.gridBlockSize, fallback.gridBlockSize),
+      Math.min(MAX_GRID_BLOCK_SIZE, Math.max(MIN_GRID_BLOCK_SIZE, numberOrDefault(candidate.gridBlockSize, fallback.gridBlockSize))),
     ),
     gridBlockOtherUnits: typeof candidate.gridBlockOtherUnits === "string" && candidate.gridBlockOtherUnits.trim() ? candidate.gridBlockOtherUnits : fallback.gridBlockOtherUnits,
     gridColor: migratedLegacyColor(colorOrDefault(candidate.gridColor, fallback.gridColor), LEGACY_GRID_COLOR, fallback.gridColor),
     gridMajorInterval: candidate.gridMajorInterval === 10 ? 10 : candidate.gridMajorInterval === 5 ? 5 : fallback.gridMajorInterval,
     gridMajorColor: candidate.gridMajorColor === "" ? "" : colorOrDefault(candidate.gridMajorColor, fallback.gridMajorColor),
-    background: migratedLegacyColor(stringOrDefault(candidate.background, fallback.background), LEGACY_BACKGROUND, fallback.background),
+    background: migratedLegacyColor(colorOrDefault(candidate.background, fallback.background), LEGACY_BACKGROUND, fallback.background),
     surfaceColor: colorOrDefault(candidate.surfaceColor, fallback.surfaceColor),
     showAxes: booleanOrDefault(candidate.showAxes, fallback.showAxes),
     showPlateLabels: booleanOrDefault(candidate.showPlateLabels, fallback.showPlateLabels),
@@ -1412,8 +1416,8 @@ export function normalizeWorkspaceSettings(value: unknown, fallback: WorkplaneWo
     viewBarOpensOnHover: booleanOrDefault(candidate.viewBarOpensOnHover, fallback.viewBarOpensOnHover),
     showStepNotices: booleanOrDefault(candidate.showStepNotices, fallback.showStepNotices),
     viewCubeKeepsTurn: booleanOrDefault(candidate.viewCubeKeepsTurn, fallback.viewCubeKeepsTurn),
-    zoomSpeed: numberOrDefault(candidate.zoomSpeed, fallback.zoomSpeed),
-    panSpeed: numberOrDefault(candidate.panSpeed, fallback.panSpeed),
+    zoomSpeed: Math.min(ZOOM_SPEED_SLIDER_MAX, Math.max(ZOOM_SPEED_SLIDER_MIN, numberOrDefault(candidate.zoomSpeed, fallback.zoomSpeed))),
+    panSpeed: Math.min(PAN_SPEED_SLIDER_MAX, Math.max(PAN_SPEED_SLIDER_MIN, numberOrDefault(candidate.panSpeed, fallback.panSpeed))),
     mouseScheme: normalizeMouseScheme(candidate.mouseScheme, fallback.mouseScheme),
     units,
     inchFormat: candidate.inchFormat === "decimal" || candidate.inchFormat === "fraction" ? candidate.inchFormat : fallback.inchFormat,
@@ -1527,7 +1531,7 @@ export function readWorkspaceDefault(storage: Storage | null = browserStorage())
       workspace?: unknown;
       snap?: unknown;
     } | null;
-    if (!parsed || typeof parsed !== "object") {
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return null;
     }
     return {
