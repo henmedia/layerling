@@ -74,7 +74,7 @@ Inizia o termina un tratto su un’estremità aperta per proseguire quella linea
 > Il tratto non segue la griglia di aggancio, così segue la tua mano. Un punto che trascini dopo invece vi si aggancia, a meno che {{ui:inspector.snapGrid}} non sia disattivato.
 :::
 
-> Finché non stai disegnando una linea, [[1]]–[[5]] selezionano uno strumento di disegno e [[6]]–[[8]] attivano e disattivano {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}}; mentre ne tracci una, le cifre ne digitano la lunghezza (vedi sotto). Con {{ui:sketch.select}} e linee o punti selezionati, [[1]]–[[3]] li modificano invece: [[1]] rende dritte le linee e a spigolo i punti, [[2]] trasforma le linee in curve e [[3]] rende morbidi i punti. Senza selezione scelgono lo strumento come prima.
+> Finché non stai disegnando una linea, [[1]]–[[5]] selezionano uno strumento di disegno e [[6]]–[[8]] attivano e disattivano {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}}; mentre ne tracci una, le cifre ne digitano la lunghezza (vedi sotto). Con {{ui:sketch.select}} e linee o punti selezionati, [[1]]–[[3]] li modificano invece: [[1]] rende dritte le linee e a spigolo i punti, [[2]] trasforma le linee in curve e [[3]] rende morbidi i punti. [[8]] separa le maniglie dei punti morbidi selezionati. Senza selezione scelgono lo strumento come prima.
 
 > Mentre tracci una linea, una curva o un arco, i tasti freccia spostano il punto successivo di un passo di griglia ([[Shift]] per un passo più grande, [[Alt]] per un passo fine), mostrando la linea di anteprima con lunghezza e angolo come di consueto; [[Enter]] posiziona il punto lì e muovendo di nuovo il mouse il controllo torna al puntatore.
 
@@ -382,7 +382,7 @@ L'albero accanto a una casa, una figura davanti a uno sfondo affollato – dove 
 | [[Alt]] | mentre metti o trascini un punto: solo sulla griglia, senza agganciarsi ad angoli e punti medi |
 | cifra, [[<]], [[Tab]], [[Enter]] | durante il disegno: inserisce e conferma lunghezza e angolo della linea successiva |
 | da [[1]] a [[5]] | quando non stai disegnando: sceglie {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} o {{ui:sketch.freehand}}; con {{ui:sketch.select}} e una selezione, [[1]]–[[3]] trasformano in linea retta/angolo, curva o morbido |
-| [[6]], [[7]], [[8]] | quando non stai disegnando: attiva o disattiva {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}} |
+| [[6]], [[7]], [[8]] | quando non stai disegnando: attiva o disattiva {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} e {{ui:sketch.bezierSplit}}; [[8]] separa le maniglie dei punti morbidi selezionati |
 | [[R]] | ruota lo schizzo chiuso di 45° |
 | [[Ctrl]]+[[L]] | blocca o sblocca il contorno selezionato o l’immagine di riferimento |
 | [[N]] | inserisci una nota: il clic successivo la mette nello schizzo |

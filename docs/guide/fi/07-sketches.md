@@ -74,7 +74,7 @@ Aloita tai päätä veto avoimesta päästä jatkaaksesi kyseistä viivaa, jollo
 > Veto ei noudata kohdistusruudukkoa, jotta se seuraa kättäsi. Jälkikäteen vetämäsi piste sen sijaan tarttuu ruudukkoon, ellei asetus {{ui:inspector.snapGrid}} ole kytketty pois päältä.
 :::
 
-> Kun viivaa ei piirretä, [[1]]–[[5]] valitsevat piirtotyökalun ja [[6]]–[[8]] kytkevät asetukset {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ja {{ui:sketch.bezierSplit}} päälle ja pois; viivaa piirrettäessä numerot syöttävät sen pituuden (katso jäljempänä). Kun työkalu {{ui:sketch.select}} on käytössä ja viivoja tai pisteitä on valittuna, [[1]]–[[3]] muuttavat niitä: [[1]] tekee viivoista suoria ja pisteistä kulmapisteitä, [[2]] muuttaa viivat kaariksi ja [[3]] muuttaa pisteet pehmeiksi. Kun mitään ei ole valittuna, ne valitsevat työkalun kuten ennenkin.
+> Kun viivaa ei piirretä, [[1]]–[[5]] valitsevat piirtotyökalun ja [[6]]–[[8]] kytkevät asetukset {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ja {{ui:sketch.bezierSplit}} päälle ja pois; viivaa piirrettäessä numerot syöttävät sen pituuden (katso jäljempänä). Kun työkalu {{ui:sketch.select}} on käytössä ja viivoja tai pisteitä on valittuna, [[1]]–[[3]] muuttavat niitä: [[1]] tekee viivoista suoria ja pisteistä kulmapisteitä, [[2]] muuttaa viivat kaariksi ja [[3]] muuttaa pisteet pehmeiksi. [[8]] erottaa valittujen tasaisten pisteiden kahvat. Kun mitään ei ole valittuna, ne valitsevat työkalun kuten ennenkin.
 
 > Kun viiva, käyrä tai kaari on kesken, nuolinäppäimet siirtävät seuraavaa pistettä yhden ruudukkoaskeleen ([[Shift]] suurempi askel, [[Alt]] hieno askel) ja näyttävät esikatselun, pituuden ja kulman tavalliseen tapaan; [[Enter]] asettaa pisteen, ja hiiren liikuttaminen palauttaa ohjauksen osoittimelle.
 
@@ -383,7 +383,7 @@ Puu talon vieressä tai hahmo kirjavaa taustaa vasten – kun väri ei erota muo
 | [[Alt]] | pistettä asetettaessa tai vedettäessä: vain ruudukolla, ei tarttumista kulmiin tai keskikohtiin |
 | numero, [[<]], [[Tab]], [[Enter]] | piirrettäessä: syötä ja vahvista seuraavan viivan pituus ja kulma |
 | [[1]]–[[5]] | kun ei piirretä: valitse {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} tai {{ui:sketch.freehand}}; työkalulla {{ui:sketch.select}} valinnan kanssa [[1]]–[[3]] muuttavat suoraksi/kulmaksi, kaareksi tai pehmeäksi |
-| [[6]], [[7]], [[8]] | kun ei piirretä: kytke {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ja {{ui:sketch.bezierSplit}} päälle tai pois |
+| [[6]], [[7]], [[8]] | kun ei piirretä: kytke {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ja {{ui:sketch.bezierSplit}} päälle tai pois; [[8]] erottaa valittujen tasaisten pisteiden kahvat |
 | [[R]] | käännä suljettua luonnosta 45° |
 | [[Ctrl]]+[[L]] | lukitse tai avaa valitun ääriviivan tai mallikuvan lukitus |
 | [[N]] | lisää muistiinpano: seuraava napsautus asettaa sen luonnokseen |

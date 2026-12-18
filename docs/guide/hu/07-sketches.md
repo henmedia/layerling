@@ -74,7 +74,7 @@ Kezdj vagy fejezz be egy vonást egy nyitott végen, hogy azt a vonalat folytasd
 > A vonás nem igazodik a rácshoz, hogy a kezedet kövesse. Egy pont, amelyet utána húzol, viszont ráilleszkedik, hacsak a {{ui:inspector.snapGrid}} nincs kikapcsolva.
 :::
 
-> Amíg nincs folyamatban vonalrajzolás, az [[1]]–[[5]] billentyűk rajzeszközt választanak, a [[6]]–[[8]] billentyűk pedig ki- és bekapcsolják a {{ui:sketch.construction}}, a {{ui:sketch.fromMiddle}} és a {{ui:sketch.bezierSplit}} opciót; vonalrajzolás közben a számjegyek a vonal hosszát adják meg (lásd lent). A {{ui:sketch.select}} eszközzel és kijelölt vonalakkal vagy pontokkal az [[1]]–[[3]] billentyűk inkább megváltoztatják őket: az [[1]] egyenessé teszi a vonalakat és sarokká a pontokat, a [[2]] görbévé alakítja a vonalakat, a [[3]] pedig simává teszi a pontokat. Kijelölés nélkül ugyanúgy az eszközt választják.
+> Amíg nincs folyamatban vonalrajzolás, az [[1]]–[[5]] billentyűk rajzeszközt választanak, a [[6]]–[[8]] billentyűk pedig ki- és bekapcsolják a {{ui:sketch.construction}}, a {{ui:sketch.fromMiddle}} és a {{ui:sketch.bezierSplit}} opciót; vonalrajzolás közben a számjegyek a vonal hosszát adják meg (lásd lent). A {{ui:sketch.select}} eszközzel és kijelölt vonalakkal vagy pontokkal az [[1]]–[[3]] billentyűk inkább megváltoztatják őket: az [[1]] egyenessé teszi a vonalakat és sarokká a pontokat, a [[2]] görbévé alakítja a vonalakat, a [[3]] pedig simává teszi a pontokat. [[8]] a kijelölt simított pontok fogantyúit választja szét. Kijelölés nélkül ugyanúgy az eszközt választják.
 
 > Vonal, görbe vagy ív rajzolása közben a nyílbillentyűk egy rácslépéssel mozgatják a következő pontot ([[Shift]] nagyobb lépés, [[Alt]] finom lépés), a szokásos előnézeti vonallal, hosszal és szöggel; az [[Enter]] ott teszi le a pontot, az egér megmozdítása pedig visszaadja az irányítást a mutatónak.
 
@@ -383,7 +383,7 @@ Fa egy ház mellett, alak egy zsúfolt háttér előtt – ahol semmilyen szín 
 | [[Alt]] | pont lerakásakor vagy húzásakor: csak a rácsra, sarkokhoz és felezőpontokhoz igazítás nélkül |
 | számjegy, [[<]], [[Tab]], [[Enter]] | rajzolás közben: a következő vonal hosszának és szögének begépelése és letétele |
 | [[1]]–[[5]] | amikor nem rajzolsz: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} vagy {{ui:sketch.freehand}} választása; {{ui:sketch.select}} eszközzel és kijelöléssel az [[1]]–[[3]] egyenessé/sarokká, görbévé vagy simává tesz |
-| [[6]], [[7]], [[8]] | amikor nem rajzolsz: {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} és {{ui:sketch.bezierSplit}} ki- vagy bekapcsolása |
+| [[6]], [[7]], [[8]] | amikor nem rajzolsz: {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} és {{ui:sketch.bezierSplit}} ki- vagy bekapcsolása; [[8]] a kijelölt simított pontok fogantyúit választja szét |
 | [[R]] | a zárt vázlat elforgatása 45°-kal |
 | [[Ctrl]]+[[L]] | a kijelölt körvonal vagy a mintakép zárolása vagy feloldása |
 | [[N]] | jegyzet elhelyezése: a következő kattintás a vázlatra teszi |

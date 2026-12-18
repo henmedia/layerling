@@ -74,7 +74,7 @@ Einen Strich an einem offenen Ende beginnen oder enden lassen, um diese Linie fo
 > Der Strich hält sich nicht an das Raster, damit er deiner Hand folgt. Ein Punkt, den du danach ziehst, rastet dagegen darauf ein, außer {{ui:inspector.snapGrid}} ist ausgeschaltet.
 :::
 
-> Solange keine Linie gezeichnet wird, wählen [[1]] bis [[5]] ein Zeichenwerkzeug und [[6]] bis [[8]] schalten {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} und {{ui:sketch.bezierSplit}} ein und aus; während einer Linie sind Ziffern ihre Länge (siehe unten). Mit dem Werkzeug {{ui:sketch.select}} und ausgewählten Linien oder Punkten ändern [[1]] bis [[3]] stattdessen die Auswahl: [[1]] macht Linien gerade und Punkte zu Ecken, [[2]] macht Linien zu Kurven und [[3]] macht Punkte weich. Ohne Auswahl wählen sie wie bisher das Werkzeug.
+> Solange keine Linie gezeichnet wird, wählen [[1]] bis [[5]] ein Zeichenwerkzeug und [[6]] bis [[8]] schalten {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} und {{ui:sketch.bezierSplit}} ein und aus; während einer Linie sind Ziffern ihre Länge (siehe unten). Mit dem Werkzeug {{ui:sketch.select}} und ausgewählten Linien oder Punkten ändern [[1]] bis [[3]] stattdessen die Auswahl: [[1]] macht Linien gerade und Punkte zu Ecken, [[2]] macht Linien zu Kurven und [[3]] macht Punkte weich. [[8]] trennt die Griffe der ausgewählten glatten Punkte. Ohne Auswahl wählen sie wie bisher das Werkzeug.
 
 > Während eine Linie, Kurve oder ein Bogen im Entstehen ist, bewegen die Pfeiltasten den nächsten Punkt um einen Rasterschritt (mit [[Umschalt]] einen größeren, mit [[Alt]] einen feinen Schritt) samt Gummiband, Länge und Winkel; [[Enter]] setzt den Punkt dort, und sobald die Maus sich wieder bewegt, übernimmt der Zeiger.
 
@@ -383,7 +383,7 @@ Den Baum neben einem Haus, eine Figur vor unruhigem Hintergrund – wo keine Far
 | [[Alt]] | beim Setzen oder Ziehen eines Punkts: nur aufs Raster, ohne Einrasten an Ecken und Mitten |
 | Ziffer, [[<]], [[Tab]], [[Enter]] | beim Zeichnen: Länge und Winkel der nächsten Linie eintippen und setzen |
 | [[1]] bis [[5]] | außerhalb einer Linie: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} oder {{ui:sketch.freehand}} wählen; mit {{ui:sketch.select}} und Auswahl machen [[1]]–[[3]] gerade/Ecke, Kurve oder weich |
-| [[6]], [[7]], [[8]] | außerhalb einer Linie: {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} und {{ui:sketch.bezierSplit}} umschalten |
+| [[6]], [[7]], [[8]] | außerhalb einer Linie: {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} und {{ui:sketch.bezierSplit}} umschalten; [[8]] trennt die Griffe der ausgewählten glatten Punkte |
 | [[R]] | geschlossene Skizze um 45° drehen |
 | [[Strg]]+[[L]] | gewählten Umriss oder das Vorlagenbild sperren oder entsperren |
 | [[N]] | Notiz setzen: Der nächste Klick setzt sie auf die Skizze |

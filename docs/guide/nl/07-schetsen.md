@@ -74,7 +74,7 @@ Begin of eindig een streek bij een open uiteinde om die lijn voort te zetten, zo
 > De streek houdt zich niet aan het raster, zodat hij je hand volgt. Een punt dat je daarna sleept klikt er wel op vast, tenzij {{ui:inspector.snapGrid}} uit staat.
 :::
 
-> Zolang er geen lijn wordt getekend, kiezen [[1]] tot en met [[5]] een tekengereedschap en schakelen [[6]] tot en met [[8]] {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} en {{ui:sketch.bezierSplit}} aan en uit; terwijl er een lijn wordt getekend, typen cijfers de lengte ervan (zie hieronder). Met {{ui:sketch.select}} en lijnen of punten geselecteerd veranderen [[1]] tot en met [[3]] die in plaats daarvan: [[1]] maakt lijnen recht en punten hoeken, [[2]] verandert lijnen in krommen en [[3]] maakt punten vloeiend. Zonder selectie kiezen ze het gereedschap zoals eerder.
+> Zolang er geen lijn wordt getekend, kiezen [[1]] tot en met [[5]] een tekengereedschap en schakelen [[6]] tot en met [[8]] {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} en {{ui:sketch.bezierSplit}} aan en uit; terwijl er een lijn wordt getekend, typen cijfers de lengte ervan (zie hieronder). Met {{ui:sketch.select}} en lijnen of punten geselecteerd veranderen [[1]] tot en met [[3]] die in plaats daarvan: [[1]] maakt lijnen recht en punten hoeken, [[2]] verandert lijnen in krommen en [[3]] maakt punten vloeiend. [[8]] koppelt de grepen van de geselecteerde vloeiende punten los. Zonder selectie kiezen ze het gereedschap zoals eerder.
 
 > Terwijl een lijn, kromme of boog in aanbouw is, verplaatsen de pijltjestoetsen het volgende punt één rasterstap ([[Shift]] voor een grotere stap, [[Alt]] voor een fijne stap), met de gebruikelijke voorvertoning met lengte en hoek; [[Enter]] plaatst het punt daar, en zodra je de muis weer beweegt neemt de aanwijzer het over.
 
@@ -383,7 +383,7 @@ De boom naast een huis, een figuur voor een drukke achtergrond – waar geen kle
 | [[Alt]] | bij het zetten of slepen van een punt: alleen op het raster, zonder vast te klikken op hoeken en middens |
 | cijfer, [[<]], [[Tab]], [[Enter]] | tijdens tekenen: lengte en hoek van de volgende lijn intypen en vastleggen |
 | [[1]] tot [[5]] | zolang je niet tekent: kies {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} of {{ui:sketch.freehand}}; met {{ui:sketch.select}} en een selectie maken [[1]]–[[3]] recht/hoek, kromme of vloeiend |
-| [[6]], [[7]], [[8]] | zolang je niet tekent: schakel {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} en {{ui:sketch.bezierSplit}} aan of uit |
+| [[6]], [[7]], [[8]] | zolang je niet tekent: schakel {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} en {{ui:sketch.bezierSplit}} aan of uit; [[8]] koppelt de grepen van de geselecteerde vloeiende punten los |
 | [[R]] | gesloten schets 45° draaien |
 | [[Ctrl]]+[[L]] | geselecteerde omtrek of de sjabloonafbeelding vergrendelen of ontgrendelen |
 | [[N]] | notitie zetten: de volgende klik plaatst haar op de schets |

@@ -74,7 +74,7 @@ Empieza o termina un trazo en un extremo abierto para continuar esa línea, así
 > El trazo no se ajusta a la rejilla, para que siga tu mano. Un punto que arrastres después sí se ajusta a ella, salvo que {{ui:inspector.snapGrid}} esté desactivado.
 :::
 
-> Mientras no estés dibujando una línea, [[1]] a [[5]] eligen una herramienta de dibujo y [[6]] a [[8]] activan y desactivan {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} y {{ui:sketch.bezierSplit}}; mientras dibujas una línea, las cifras escriben su longitud (lo verás a continuación). Con {{ui:sketch.select}} y líneas o puntos seleccionados, [[1]] a [[3]] los cambian en su lugar: [[1]] hace rectas las líneas y convierte los puntos en esquinas, [[2]] convierte las líneas en curvas y [[3]] suaviza los puntos. Sin nada seleccionado, eligen la herramienta como antes.
+> Mientras no estés dibujando una línea, [[1]] a [[5]] eligen una herramienta de dibujo y [[6]] a [[8]] activan y desactivan {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} y {{ui:sketch.bezierSplit}}; mientras dibujas una línea, las cifras escriben su longitud (lo verás a continuación). Con {{ui:sketch.select}} y líneas o puntos seleccionados, [[1]] a [[3]] los cambian en su lugar: [[1]] hace rectas las líneas y convierte los puntos en esquinas, [[2]] convierte las líneas en curvas y [[3]] suaviza los puntos. [[8]] separa los tiradores de los puntos suaves seleccionados. Sin nada seleccionado, eligen la herramienta como antes.
 
 > Mientras dibujas una línea, curva o arco, las flechas mueven el siguiente punto un paso de cuadrícula ([[Mayús]] para un paso mayor, [[Alt]] para un paso fino), mostrando la línea de vista previa con su longitud y ángulo habituales; [[Intro]] coloca el punto ahí, y al mover el ratón de nuevo el puntero retoma el control.
 
@@ -383,7 +383,7 @@ El árbol junto a una casa, una figura ante un fondo recargado: donde ningún co
 | [[Alt]] | al poner o arrastrar un punto: solo en la cuadrícula, sin ajustarse a esquinas ni puntos medios |
 | cifra, [[<]], [[Tab]], [[Intro]] | al dibujar: escribir y fijar la longitud y el ángulo de la línea siguiente |
 | [[1]] a [[5]] | mientras no dibujas: elegir {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} o {{ui:sketch.freehand}}; con {{ui:sketch.select}} y una selección, [[1]]–[[3]] pasan a recto/esquina, curva o suave |
-| [[6]], [[7]], [[8]] | mientras no dibujas: activar o desactivar {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} y {{ui:sketch.bezierSplit}} |
+| [[6]], [[7]], [[8]] | mientras no dibujas: activar o desactivar {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} y {{ui:sketch.bezierSplit}}; [[8]] separa los tiradores de los puntos suaves seleccionados |
 | [[R]] | girar 45° el boceto cerrado |
 | [[Ctrl]]+[[L]] | bloquear o desbloquear el contorno seleccionado o la imagen de plantilla |
 | [[N]] | colocar una nota: el siguiente clic la pone en el boceto |

@@ -74,7 +74,7 @@ Začněte nebo ukončete tah na otevřeném konci, čímž tuto čáru prodlouž
 > Tah se nedrží rastru, aby sledoval vaši ruku. Bod, který potom táhnete, se na něj ale přichytí, pokud není {{ui:inspector.snapGrid}} vypnutý.
 :::
 
-> Dokud se nekreslí čára, vybírají [[1]] až [[5]] nástroj kreslení a [[6]] až [[8]] zapínají a vypínají {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} a {{ui:sketch.bezierSplit}}; během kreslení čáry zadávají číslice její délku (viz níže). S nástrojem {{ui:sketch.select}} a vybranými čarami nebo body mění [[1]] až [[3]] výběr: [[1]] narovná čáry a udělá z bodů rohy, [[2]] změní čáry na křivky a [[3]] udělá body hladké. Bez výběru opět vybírají nástroj jako dřív.
+> Dokud se nekreslí čára, vybírají [[1]] až [[5]] nástroj kreslení a [[6]] až [[8]] zapínají a vypínají {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} a {{ui:sketch.bezierSplit}}; během kreslení čáry zadávají číslice její délku (viz níže). S nástrojem {{ui:sketch.select}} a vybranými čarami nebo body mění [[1]] až [[3]] výběr: [[1]] narovná čáry a udělá z bodů rohy, [[2]] změní čáry na křivky a [[3]] udělá body hladké. [[8]] oddělí ovládací body vybraných hladkých bodů. Bez výběru opět vybírají nástroj jako dřív.
 
 > Při kreslení čáry, křivky nebo oblouku posouvají šipky další bod o krok mřížky (se [[Shift]] o větší krok, s [[Alt]] o jemný krok) a zobrazují obvyklý náhled s délkou a úhlem; [[Enter]] bod umístí a pohnutím myši převezme řízení znovu ukazatel.
 
@@ -383,7 +383,7 @@ Strom vedle domu, postava před neklidným pozadím – kde žádná barva neodd
 | [[Alt]] | při kladení nebo tažení bodu: jen na mřížku, bez přichycení k rohům a středům |
 | číslice, [[<]], [[Tab]], [[Enter]] | zadání a potvrzení délky a úhlu další úsečky |
 | [[1]] až [[5]] | mimo kreslení: výběr {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} nebo {{ui:sketch.freehand}}; s {{ui:sketch.select}} a výběrem [[1]]–[[3]] udělají přímku/roh, křivku nebo hladký bod |
-| [[6]], [[7]], [[8]] | mimo kreslení: přepnutí {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} a {{ui:sketch.bezierSplit}} |
+| [[6]], [[7]], [[8]] | mimo kreslení: přepnutí {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} a {{ui:sketch.bezierSplit}}; [[8]] oddělí ovládací body vybraných hladkých bodů |
 | [[R]] | otočení uzavřeného náčrtu o 45° |
 | [[Ctrl]]+[[L]] | zamknutí nebo odemknutí vybraného obrysu nebo obrázku předlohy |
 | [[N]] | vložení poznámky: další kliknutí ji umístí do náčrtu |

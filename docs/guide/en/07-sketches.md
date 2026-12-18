@@ -74,7 +74,7 @@ Begin or end a stroke at an open end to carry that line on, so a shape can be dr
 > The stroke does not keep to the snap grid, so that it follows your hand. A point you drag afterwards does snap to it, unless {{ui:inspector.snapGrid}} is switched off.
 :::
 
-> While no line is being drawn, [[1]] to [[5]] pick a drawing tool and [[6]] to [[8]] switch {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} and {{ui:sketch.bezierSplit}} on and off; while a line is being drawn, digits type its length (see below). With {{ui:sketch.select}} and lines or points selected, [[1]] to [[3]] change them instead: [[1]] makes lines straight and points corners, [[2]] turns lines into curves and [[3]] makes points smooth. With nothing selected they pick the tool as before.
+> While no line is being drawn, [[1]] to [[5]] pick a drawing tool and [[6]] to [[8]] switch {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} and {{ui:sketch.bezierSplit}} on and off; while a line is being drawn, digits type its length (see below). With {{ui:sketch.select}} and lines or points selected, [[1]] to [[3]] change them instead: [[1]] makes lines straight and points corners, [[2]] turns lines into curves and [[3]] makes points smooth. [[8]] splits the handles of the selected smooth points. With nothing selected they pick the tool as before.
 
 > While a line, curve or arc is in progress, the arrow keys move the next point by one grid step ([[Shift]] for a larger step, [[Alt]] for a fine step), showing the preview line with its length and angle as usual; [[Enter]] places the point there, and moving the mouse again hands control back to the pointer.
 
@@ -383,7 +383,7 @@ The tree beside a house, a figure before a busy background – where no colour t
 | [[Alt]] | while setting or dragging a point: on the grid only, no snapping to corners and middles |
 | digit, [[<]], [[Tab]], [[Enter]] | while drawing: type and set the length and angle of the next line |
 | [[1]] to [[5]] | while not drawing: pick {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} or {{ui:sketch.freehand}}; with {{ui:sketch.select}} and a selection, [[1]]–[[3]] make straight/corner, curve or smooth |
-| [[6]], [[7]], [[8]] | while not drawing: toggle {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} and {{ui:sketch.bezierSplit}} |
+| [[6]], [[7]], [[8]] | while not drawing: toggle {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} and {{ui:sketch.bezierSplit}}; [[8]] splits the handles of the selected smooth points |
 | [[R]] | rotate the closed sketch by 45° |
 | [[Ctrl]]+[[L]] | lock or unlock the selected outline, or the template image |
 | [[N]] | place a note: the next click puts it on the sketch |

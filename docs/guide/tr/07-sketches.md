@@ -74,7 +74,7 @@ O çizgiyi sürdürmek için açık bir uçtan başlayın veya açık bir uçta 
 > Serbest çizim, elinizi takip edebilmek için yakalama ızgarasına uymaz. Sonradan sürüklediğiniz bir nokta ise {{ui:inspector.snapGrid}} kapatılmadığı sürece ızgaraya yakalanır.
 :::
 
-> Hiçbir çizgi çizilmiyorken [[1]] ile [[5]] arası bir çizim aracını seçer ve [[6]] ile [[8]] arası {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ve {{ui:sketch.bezierSplit}} seçeneklerini açıp kapatır; bir çizgi çizilirken ise rakamlar çizginin uzunluğunu yazar (aşağıya bakın). {{ui:sketch.select}} etkinleştirilip çizgiler veya noktalar seçiliyken [[1]] ile [[3]] arası bunun yerine seçimi değiştirir: [[1]] çizgileri düzleştirir ve noktaları köşe yapar, [[2]] çizgileri eğriye çevirir ve [[3]] noktaları yumuşatır. Hiçbir şey seçili değilken eskisi gibi aracı seçerler.
+> Hiçbir çizgi çizilmiyorken [[1]] ile [[5]] arası bir çizim aracını seçer ve [[6]] ile [[8]] arası {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ve {{ui:sketch.bezierSplit}} seçeneklerini açıp kapatır; bir çizgi çizilirken ise rakamlar çizginin uzunluğunu yazar (aşağıya bakın). {{ui:sketch.select}} etkinleştirilip çizgiler veya noktalar seçiliyken [[1]] ile [[3]] arası bunun yerine seçimi değiştirir: [[1]] çizgileri düzleştirir ve noktaları köşe yapar, [[2]] çizgileri eğriye çevirir ve [[3]] noktaları yumuşatır. [[8]], seçili yumuşak noktaların tutamaklarını ayırır. Hiçbir şey seçili değilken eskisi gibi aracı seçerler.
 
 > Bir çizgi, eğri veya yay çizilirken ok tuşları sonraki noktayı bir ızgara adımı kaydırır ([[Shift]] daha büyük adım, [[Alt]] ince adım) ve önizleme çizgisi ile uzunluk ve açıyı her zamanki gibi gösterir; [[Enter]] noktayı oraya yerleştirir, fareyi yeniden hareket ettirdiğinizde kontrol işaretçiye döner.
 
@@ -383,7 +383,7 @@ Bir evin yanındaki ağaç, karmaşık bir arka plan önündeki bir figür gibi 
 | [[Alt]] | nokta yerleştirirken veya sürüklerken: yalnızca ızgara üzerinde hareket et, köşe ve orta noktalara yapışma |
 | rakam, [[<]], [[Tab]], [[Enter]] | çizim sırasında: bir sonraki çizginin uzunluğunu ve açısını yazıp ayarla |
 | [[1]] – [[5]] | çizim yapılmıyorken: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} veya {{ui:sketch.freehand}} aracını seç; {{ui:sketch.select}} ve bir seçimle [[1]]–[[3]] düz/köşe, eğri veya yumuşak yapar |
-| [[6]], [[7]], [[8]] | çizim yapılmıyorken: {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ve {{ui:sketch.bezierSplit}} seçeneklerini aç/kapat |
+| [[6]], [[7]], [[8]] | çizim yapılmıyorken: {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ve {{ui:sketch.bezierSplit}} seçeneklerini aç/kapat; [[8]], seçili yumuşak noktaların tutamaklarını ayırır |
 | [[R]] | kapalı eskizi 45° döndür |
 | [[Ctrl]]+[[L]] | seçili dış hattı veya şablon resmi kilitle ya da kilidini aç |
 | [[N]] | not ekle: bir sonraki tıklama notu eskize yerleştirir |

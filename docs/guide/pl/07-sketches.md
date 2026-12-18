@@ -74,7 +74,7 @@ Zacznij albo zakończ pociągnięcie na otwartym końcu, aby przedłużyć tę l
 > Pociągnięcie nie trzyma się siatki, żeby podążało za ręką. Punkt, który przeciągniesz potem, przyciąga się do niej, chyba że {{ui:inspector.snapGrid}} jest wyłączona.
 :::
 
-> Dopóki nie jest rysowana żadna linia, [[1]] do [[5]] wybierają narzędzie rysowania, a [[6]] do [[8]] włączają i wyłączają {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} oraz {{ui:sketch.bezierSplit}}; w trakcie rysowania linii cyfry wpisują jej długość (zobacz niżej). Gdy aktywne jest {{ui:sketch.select}} i zaznaczone są linie lub punkty, [[1]] do [[3]] zmieniają je zamiast tego: [[1]] prostuje linie i robi z punktów narożniki, [[2]] zamienia linie w krzywe, a [[3]] wygładza punkty. Gdy nic nie jest zaznaczone, wybierają narzędzie jak wcześniej.
+> Dopóki nie jest rysowana żadna linia, [[1]] do [[5]] wybierają narzędzie rysowania, a [[6]] do [[8]] włączają i wyłączają {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} oraz {{ui:sketch.bezierSplit}}; w trakcie rysowania linii cyfry wpisują jej długość (zobacz niżej). Gdy aktywne jest {{ui:sketch.select}} i zaznaczone są linie lub punkty, [[1]] do [[3]] zmieniają je zamiast tego: [[1]] prostuje linie i robi z punktów narożniki, [[2]] zamienia linie w krzywe, a [[3]] wygładza punkty. [[8]] rozdziela uchwyty zaznaczonych punktów gładkich. Gdy nic nie jest zaznaczone, wybierają narzędzie jak wcześniej.
 
 > Podczas rysowania linii, krzywej lub łuku strzałki przesuwają kolejny punkt o jeden krok siatki ([[Shift]] o większy krok, [[Alt]] o drobny krok), pokazując podgląd z długością i kątem jak zwykle; [[Enter]] stawia punkt w tym miejscu, a poruszenie myszą oddaje sterowanie wskaźnikowi.
 
@@ -383,7 +383,7 @@ Drzewo obok domu, postać na pstrokatym tle: tam, gdzie żaden kolor nie odróż
 | [[Alt]] | przy stawianiu lub przeciąganiu punktu: tylko na siatkę, bez przyciągania do narożników i środków |
 | cyfra, [[<]], [[Tab]], [[Enter]] | podczas rysowania: wpisuje i ustawia długość i kąt następnej linii |
 | [[1]] do [[5]] | gdy nie rysujesz: wybiera {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} lub {{ui:sketch.freehand}}; z {{ui:sketch.select}} i zaznaczeniem [[1]]–[[3]] robią prostą/narożnik, krzywą lub punkt gładki |
-| [[6]], [[7]], [[8]] | gdy nie rysujesz: przełącza {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} i {{ui:sketch.bezierSplit}} |
+| [[6]], [[7]], [[8]] | gdy nie rysujesz: przełącza {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} i {{ui:sketch.bezierSplit}}; [[8]] rozdziela uchwyty zaznaczonych punktów gładkich |
 | [[R]] | obraca zamknięty szkic o 45° |
 | [[Ctrl]]+[[L]] | blokuje lub odblokowuje zaznaczony kontur albo obraz wzorcowy |
 | [[N]] | umieszcza notatkę: następne kliknięcie stawia ją na szkicu |
