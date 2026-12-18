@@ -1,5 +1,5 @@
 
-import { hingeScaledPatch } from "@/lib/hingeGeometry";
+import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { bentTubeParameterPatch, bentTubeProfileRadii, bentTubeSettings } from "@/lib/bentTubeGeometry";
 import { tubeProfileFootprint, tubeProfileInnerSize, tubeProfileScale, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
 import { BUNDLE_SCOPE_BASE } from "@/lib/cadModifierGroups";
@@ -4611,21 +4611,24 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
     // A cylinder always stays round (canonicalizeShape), so one the group stretches more one way than the other
     // would come back as a circle of the larger size: an ellipse keeps both (#844).
     const asEllipse = Math.abs(width - depth) > 1e-6 ? cylinderToEllipsePatch(child) : null;
+    // A pulley takes its stretched box as teeth/groove and belt/rope width, and a hinge stretched the same all round
+    // keeps its pin and leaf in proportion (#2845).
+    const parametricSizePatch = child.kind === "pulley" || child.kind === "hinge" ? pulleySizedPatch(child, { width, depth, height }) : null;
+    const finalHeight = parametricSizePatch?.height ?? height;
     const restored: WorkplaneShape = {
       ...child,
       ...asEllipse,
       id: derivedLocalId(child.id, "ungroup"),
       x: worldCenter.x,
       z: worldCenter.z,
-      elevation: worldCenter.y - height / 2,
+      elevation: worldCenter.y - finalHeight / 2,
       width,
       depth,
       height,
       size: resizedShapeSize(width, depth),
       // A cone is shaped by its own radii, not by its width: they stretch with it (#756).
       ...(child.kind === "cone" ? coneRadiiForWidth(child, width) : {}),
-      // A hinge the group stretched the same all round keeps its pin and leaf in proportion (#2845).
-      ...(child.kind === "hinge" ? hingeScaledPatch(child, { width, depth, height }) : {}),
+      ...(parametricSizePatch ?? {}),
       ...(child.kind === "star" ? starSettingsForSize({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, width, depth) : {}),
       // A taper and a lean are kept in millimetres: they stretch with the part, or a tapered top fell back to its
       // old size when a widened group was cut with a hole or opened (#893).

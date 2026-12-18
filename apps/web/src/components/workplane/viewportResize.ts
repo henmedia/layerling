@@ -470,6 +470,8 @@ export function patchWithUniformHeightScale(
   if (!Number.isFinite(scale) || Math.abs(scale - 1) < 1e-6) {
     return patch;
   }
+  const wantedWidth = patch.width;
+  const wantedDepth = patch.depth;
   // A GT2 pulley takes a new size as teeth: without them the height step below set the old width back.
   patch = pulleySizedPatch(shape, patch);
   const base = { ...shape, ...patch } as WorkplaneShape;
@@ -478,10 +480,20 @@ export function patchWithUniformHeightScale(
     return patch;
   }
   const startBottom = fromBottom ?? selectionWorldYBounds(frame).min;
-  const merged: Partial<WorkplaneShape> = {
+  let merged: Partial<WorkplaneShape> = {
     ...patch,
     ...resizeShapeAlongFrameNormal(base, frame, Math.max(MIN_SHAPE_SIZE, frame.height * scale), false),
   };
+  // On a round-rope pulley, changing height (rope diameter) also changes flangeRadius; sizing width and height
+  // together against the original target keeps the requested outer diameter instead of inflating it by the new rim.
+  if (shape.kind === "pulley" && merged.height !== undefined && (wantedWidth !== undefined || wantedDepth !== undefined)) {
+    merged = pulleySizedPatch(shape, {
+      ...merged,
+      ...(wantedWidth !== undefined ? { width: wantedWidth } : {}),
+      ...(wantedDepth !== undefined ? { depth: wantedDepth } : {}),
+      height: merged.height,
+    });
+  }
   const scaledFrame = selectionFrameForShapes([{ ...shape, ...merged } as WorkplaneShape], [shape.id]);
   if (!scaledFrame) {
     return merged;

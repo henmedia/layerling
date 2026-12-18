@@ -482,15 +482,17 @@ export function pulleyFromSize(
 
   if (measures.groove === "round") {
     const out: Partial<Pick<WorkplaneShape, "pulleyDiameter" | "pulleyRopeDiameter">> = {};
-    if (Number.isFinite(size.width) && Math.abs((size.width as number) - measures.diameter) > 1e-6) {
-      const radialRim = measures.flangeRadius - measures.rootRadius;
-      out.pulleyDiameter = clamp((size.width as number) - 2 * radialRim, MIN_PULLEY_DIAMETER, MAX_PULLEY_DIAMETER);
-    }
     if (Number.isFinite(size.height) && Math.abs((size.height as number) - measures.height) > 1e-6) {
       const targetBand = (size.height as number) - fixedHeight;
       // Inverse of 2 * ropeGrooveRadius(d) = d + 2 * max(0.2, 0.05 * d).
       const d = targetBand <= 4.4 ? targetBand - 0.4 : targetBand / 1.1;
       out.pulleyRopeDiameter = clamp(d, MIN_PULLEY_ROPE_DIAMETER, MAX_PULLEY_ROPE_DIAMETER);
+    }
+    if (Number.isFinite(size.width) && Math.abs((size.width as number) - measures.diameter) > 1e-6) {
+      // Rope diameter changes both groove radius and default flange rise, so measure the rim after updating height.
+      const nextMeasures = out.pulleyRopeDiameter !== undefined ? pulleyMeasures({ ...shape, ...out }) : measures;
+      const radialRim = nextMeasures.flangeRadius - nextMeasures.rootRadius;
+      out.pulleyDiameter = clamp((size.width as number) - 2 * radialRim, MIN_PULLEY_DIAMETER, MAX_PULLEY_DIAMETER);
     }
     return out;
   }
