@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, eleventh pass, part 5 (is everything explained?):** The guide, FAQ, shortcut window and AI skill were checked against everything new since 1.195: the AI skill knows the new shapes and settings, the sketch key 8 and Alt on points and handles are in the key tables and the shortcut window, a new FAQ entry explains units and percentages in size fields, chapter 19 lists the new pulley, split, edge and lid options, and the keyhole hanger and outward fillet have pictures.
+
 - **Whole-project check, eleventh pass, part 4 (slower than before?):** Everyday actions timed in 1.190, 1.200 and today's version: opening, moving, undo, cutting, rounding, exporting and saving are as fast or faster than before. Two were slower: opening a design with a long text (577 to 699 ms), now quicker again because checking whether the letters are closed takes about 80 instead of 204 ms and is remembered; and 3MF export since its preview picture (about 100 ms more), which stays.
 
 - **Whole-project check, eleventh pass, part 2 (a long working day):** A long working day in one design no longer keeps every past state of the editor in memory: after about 100 edits the editor grew by 4.8 MB per further 100 edits, now by about 2 MB, most of it the browser's own compiled code. Each edit also no longer draws the whole editor a second time.
