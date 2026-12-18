@@ -99,7 +99,11 @@ export const VIEW_FACE_SHORTCUTS: Readonly<Record<string, ViewCubeFace>> = {
  */
 export function viewFaceForKey(key: string, code: string, shiftKey: boolean): ViewCubeFace | undefined {
   // With Shift the sign on the digit's key does not matter: it always means that side, framed on the selection.
-  const digit = shiftKey ? /^Digit([0-9])$/.exec(code)?.[1] ?? key : pressedDigit({ key, code });
+  // Without it the key's place counts as well, even for a sign the editor uses elsewhere: a French keyboard types "-"
+  // on the 6 key and a Czech one "+" on the 1 key, and there they are the bottom and the front view. The minus and
+  // plus keys of their own (Minus, Slash, the number pad) sit in no digit's place, so they stay the zoom.
+  const placeDigit = /^Digit([0-9])$/.exec(code)?.[1];
+  const digit = shiftKey ? placeDigit ?? key : pressedDigit({ key, code }) ?? placeDigit ?? null;
   return digit !== null && Object.hasOwn(VIEW_FACE_SHORTCUTS, digit) ? VIEW_FACE_SHORTCUTS[digit] : undefined;
 }
 
