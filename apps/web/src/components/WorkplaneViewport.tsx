@@ -6317,6 +6317,8 @@ export function WorkplaneViewport({
     const cancel = () => cleanup(true);
     const onLostCapture = (lostEvent: PointerEvent) => {
       if (lostEvent.pointerId !== event.pointerId) return;
+      // Chrome may report this mid-drag while the button is down; the listeners on the view end the drag then (#2825).
+      if (captureLostMidDrag(lostEvent)) return;
       cleanup(true);
     };
     const move = (moveEvent: PointerEvent) => {
@@ -9666,7 +9668,7 @@ export function WorkplaneViewport({
       // Only the mouse's own drag: a pen or finger dragging is not ended by the mouse moving about (Antigravity, round 29).
       const mouseOwns = (active: { pointerId: number } | null) => active !== null && active.pointerId === event.pointerId;
       if (
-        event.pointerType === "mouse" &&
+        (event.pointerType === "mouse" || event.pointerType === "pen") &&
         event.buttons === 0 &&
         // The split plane and the mold's direction too: their lost release left the camera off (Antigravity, round 31).
         (mouseOwns(dragRef.current) || mouseOwns(transformRef.current) || mouseOwns(marqueeRef.current) || mouseOwns(paintLassoRef.current) || mouseOwns(paintBrushRef.current) || mouseOwns(splitDragRef.current) || mouseOwns(moldDragRef.current))
@@ -10295,6 +10297,12 @@ export function WorkplaneViewport({
         }
         if (cancelled) {
           cancelActiveDragRef.current();
+          return;
+        }
+        // A handle that was drawn anew mid-drag lost its capture, so the release lands here while the overlay is still
+        // there: the drag ends as the handle's own release would, an Alt copy included (#2825).
+        if (transformOverlayRef.current) {
+          finishTransformRef.current(event);
           return;
         }
         // The overlay is gone (Delete, ungroup) and no copy is made: the stand-in pictures go (#2403).

@@ -64,7 +64,8 @@ import { visibleWorkArea, type VisibleWorkArea } from "@/lib/visibleWorkArea";
  * pointerup never came (#2825: a quick drag in Chrome was taken back as if Esc had been pressed).
  */
 export function captureLostMidDrag(event: { type: string; buttons?: number }) {
-  return event.type === "lostpointercapture" && (event.buttons ?? 0) !== 0;
+  // Bit 0 is the primary button, finger or pen tip: the one that holds a drag. A right button held on its own is not it.
+  return event.type === "lostpointercapture" && ((event.buttons ?? 0) & 1) !== 0;
 }
 
 export function pointerOwnsDrag(drag: { pointerId: number } | null | undefined, pointerId: number, held: (pointerId: number) => boolean = () => true) {
@@ -205,7 +206,11 @@ export function TransformOverlay({
   const dragPointerRef = useRef<number | null>(null);
   useEffect(() => {
     const ended = (event: PointerEvent) => {
-      if (event.pointerId === dragPointerRef.current) dragPointerRef.current = null;
+      if (event.pointerId !== dragPointerRef.current) return;
+      dragPointerRef.current = null;
+      // A drag that lost its handle mid-way ends here, with no handle left to say so: the framed field goes too.
+      setLinkedFields("drag", []);
+      setLinkedFields("hover", []);
     };
     const clear = () => {
       dragPointerRef.current = null;

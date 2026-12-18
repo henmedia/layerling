@@ -171,6 +171,11 @@ describe("lostpointercapture cleanup on TransformOverlay and WorkplaneViewport (
       // Chrome drew the handle anew while the button was held: no end, no cancel.
       act(() => { target!.dispatchEvent(pointerEvent("lostpointercapture", { button: 0, buttons: 1, pointerId: 1 })); });
       expect(finished).toEqual([]);
+      // Only a right button still held: the primary one that held the drag is up, so the drag ends (taken back).
+      act(() => { target!.dispatchEvent(pointerEvent("lostpointercapture", { button: 0, buttons: 2, pointerId: 1 })); });
+      expect(finished).toEqual(["lostpointercapture"]);
+      finished.length = 0;
+      act(() => { target!.dispatchEvent(pointerEvent("pointerdown", { button: 0, buttons: 1, pointerId: 1 })); });
       // The button let go: the drag ends as before.
       act(() => { target!.dispatchEvent(pointerEvent("pointerup", { button: 0, buttons: 0, pointerId: 1 })); });
       expect(finished).toEqual(["pointerup"]);
@@ -183,5 +188,7 @@ describe("lostpointercapture cleanup on TransformOverlay and WorkplaneViewport (
   it("WorkplaneViewport leaves a capture lost with the button held alone (#2825)", () => {
     const source = readFileSync(resolve(process.cwd(), "apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
     expect(source.match(/if \(captureLostMidDrag\(event\)\) return;/g)?.length).toBe(2);
+    expect(source).toContain("if (captureLostMidDrag(lostEvent)) return;");
+    expect(source).toContain("if (transformOverlayRef.current) {");
   });
 });
