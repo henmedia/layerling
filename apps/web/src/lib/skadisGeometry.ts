@@ -2683,3 +2683,19 @@ export function createSkadisGeometry(options: SkadisGeometryOptions): THREE.Buff
   geometry.computeBoundingBox();
   return geometry;
 }
+
+/** Same measures as hookSolids and armSolids. The accessories and rounded outer edges have their own profiles. */
+export function skadisCadHook(shape: SkadisBodyOptions & { skadisRound?: number }) {
+  if (normalizeSkadisPart(shape.skadisPart) !== "hook" || normalizeSkadisRound(shape.skadisRound, shape.skadisClearance) > STOP_TOLERANCE) return null;
+  const arm = skadisArmPlan(shape);
+  // arm.gap is the space between the fork's prongs, not the board clearance.
+  const { width, height, plateBack } = arm;
+  const gap = normalizeSkadisClearance(shape.skadisClearance);
+  const radius = normalizeSkadisFillet(shape.skadisFillet, gap);
+  const hooks = skadisHookBoxes(width, height, plateBack, gap);
+  if (hooks.length > 100) return null;
+  const fillets = skadisHookFillets(width, height, plateBack, gap, radius);
+  return { arm, hooks, fillets, radius, arms: armRanges(arm) };
+}
+
+export type SkadisCadHook = NonNullable<ReturnType<typeof skadisCadHook>>;

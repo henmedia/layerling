@@ -1,3 +1,4 @@
+import type { ArchSolidPlan } from "@/lib/archPartSolid";
 import * as THREE from "three";
 import type { ManifoldToplevel } from "manifold-3d";
 import {
@@ -322,6 +323,8 @@ export type ArchPartBuild = {
   natural: { width: number; height: number; depth: number };
   /** A point of the generator's frame in this one; null in a pose the generator turned itself (print). */
   toLocal: ((x: number, y: number, z: number) => Vec3) | null;
+  /** The print pose needs the same transform for its CAD sections, without clipping at the mount. */
+  printPoint?: (x: number, y: number, z: number) => Vec3;
 };
 
 const buildCache = new Map<string, ArchPartBuild>();
@@ -366,7 +369,7 @@ export function archPartBuild(fields: ArchPartFields): ArchPartBuild {
   const model = archPartModelOf(fields.archPartModel);
   const params = archPartParams(fields);
   const pose: ArchPartPose = fields.archPartPose === "print" ? "print" : "mount";
-  const scene = buildScene(model, params, true, false);
+  const scene = buildScene(model, params, true, false, true);
   const map = poseMap(model, params, pose);
   const source = map ? scene.part : orientPartForPrintBed(scene.part, model, params);
   const tris = source.stlTris;
@@ -395,6 +398,7 @@ export function archPartBuild(fields: ArchPartFields): ArchPartBuild {
     colors[index * 3 + 1] = color[1];
     colors[index * 3 + 2] = color[2];
   });
+  const print = source.posePoint;
   const build: ArchPartBuild = {
     model,
     params,
@@ -404,6 +408,10 @@ export function archPartBuild(fields: ArchPartFields): ArchPartBuild {
     pieces: Int32Array.from(source.stlPieces),
     colors,
     natural: { width: Math.max(0.01, maxX - minX), height: Math.max(0.01, maxY - baseY), depth: Math.max(0.01, maxZ - minZ) },
+    printPoint: print ? (x,y,z) => {
+      const [px,py,pz] = print(x,y,z);
+      return [px - cx, py - baseY, pz - cz];
+    } : undefined,
     toLocal: map
       ? (x, y, z) => {
           const [px, py, pz] = map(x, y, z);
@@ -783,6 +791,7 @@ function addRoofFlue(mb: MeshBuilder, cx: number, cz: number, r: number, tanA: n
 /** The cutout of a part in the generator's frame: what goes through the wall or the roof behind it. */
 function cutoutMesh(model: ArchPartModel, params: ArchPartParams, scene: ArchPartScene) {
   const mb = new MeshBuilder();
+  mb.prisms = new Map();
   const color: Color = [0.98, 0.52, 0.16];
   // Just past the face glued on, so the cut opens the wall's face; the part sits on that face and is not touched.
   const over = 0.05;
@@ -846,6 +855,7 @@ export function archPartCutoutBuild(fields: ArchPartFields) {
   const natural = { width: Math.max(0.01, maxX - minX), height: Math.max(0.01, maxY - minY), depth: Math.max(0.01, maxZ - minZ) };
   return {
     positions: raw,
+    prisms: mesh.prisms,
     pieces: Int32Array.from(mesh.stlPieces),
     natural,
     /** Its box's middle less the part's box's middle, in the part's frame at natural size. */
@@ -877,4 +887,54 @@ export function archPartOutlines(shape: ArchPartFields & Sized): Vec3[][] {
       return [x * sx, y * sy, z * sz] as Vec3;
     }),
   );
+}
+
+/** Send only closed prisms in the editor's frame. If even one piece has no profile the entire part keeps its mesh. */
+export function archSolidPlan(shape: WorkplaneShape): ArchSolidPlan | null {
+  const cut = shape.archPartCutout ? archPartCutoutBuild(shape) : null;
+  const build = archPartBuild(cut ? { ...shape, archPartPose: "mount", archPartCutout: undefined } : shape);
+  const { scene } = build;
+  const toLocal = build.toLocal ?? build.printPoint;
+  const { pieces, natural } = cut ?? build;
+  const known = cut ? cut.prisms : scene.part.prisms;
+  if (!toLocal || !known || !pieces.length) return null;
+  // Keep the worker responsive on a long custom inscription or a very dense brick course.
+  const ids = new Set(pieces);
+  if (ids.size > 180) return null;
+  const [sx, sy, sz] = stretchOf(natural, shape);
+  const [cx, cy, cz] = cut?.offset ?? [0, 0, 0];
+  const prisms: ArchSolidPlan["prisms"] = [];
+  let trim = false;
+  let points = 0;
+  const extras = cut ? undefined : scene.part.loosePrisms;
+  if (ids.has(-1) && !extras?.length) return null;
+  const recipe = Array.from(ids).flatMap((id) => (id === -1 ? (extras ?? []) : [known.get(id)]));
+  const local = (a: number, b: number, c: number) => {
+    const [x, y, z] = toLocal(a, b, c);
+
+    return { x: (x - cx) * sx, y: (y - (cut ? cy + (build.natural.height - natural.height) / 2 : 0)) * sy, z: (z - cz) * sz };
+  };
+  for (const piece of recipe) {
+    if (!piece) return null;
+    const { points: outline, axis, from, to } = piece;
+    points += outline.length;
+    if (points > 1100) return null;
+    const at = ([a, b]: number[], h: number) => (axis === "z" ? local(a, b, h) : axis === "y" ? local(a, h, b) : local(h, b, a));
+    const base = outline.map((p) => at(p, from));
+    const top = at(outline[0], to);
+    const vector = { x: top.x - base[0].x, y: top.y - base[0].y, z: top.z - base[0].z };
+    if (!cut && build.toLocal && base.some((p) => Math.min(p.y, p.y + vector.y) < -1e-6)) trim = true;
+    if (piece.bore) {
+      const { x, z, radius } = piece.bore;
+      const ys = axis === "y" ? [from, to] : outline.map((p) => p[1]);
+      const y = Math.min(...ys) - 1;
+      const origin = local(x, y, z),
+        i = local(x + 1, y, z),
+        j = local(x, y, z - 1),
+        k = local(x, y + 1, z);
+      const matrix = (["x", "y", "z"] as const).flatMap((a) => [i[a] - origin[a], j[a] - origin[a], k[a] - origin[a], origin[a]]);
+      prisms.push({ base, vector, bore: { radius, height: Math.max(...ys) + 1 - y, matrix } });
+    } else prisms.push({ base, vector, top: piece.top?.map((p) => at(p, to)) });
+  }
+  return { prisms, trim };
 }

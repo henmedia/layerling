@@ -1,3 +1,7 @@
+import { PATTIES_MIN_HEIGHT } from "@/lib/pattiesGeometry";
+import { pattiesCanBuild } from "@/lib/pattiesSolid";
+import { skadisCadHook } from "@/lib/skadisGeometry";
+import { archSolidPlan } from "@/lib/archPartShape";
 import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { latchPlan } from "@/lib/latchShape";
@@ -2616,7 +2620,11 @@ export function cadModifierHirthForShape(shape: WorkplaneShape): CadModifierHirt
  * boss set as a hole takes that along, so its body is its pocket alone (#1288). They take no taper or extrude deform.
  */
 export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifierEnclosurePart | null {
-  if (shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" && shape.kind !== "pipeClamp" && shape.kind !== "gratingPlatform" && shape.kind !== "entryStairs" && shape.kind !== "cagedLadder") return null;
+  if (
+    shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" &&
+    shape.kind !== "pipeClamp" && shape.kind !== "gratingPlatform" && shape.kind !== "entryStairs" && shape.kind !== "cagedLadder" &&
+    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart"
+  ) return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
@@ -2624,6 +2632,23 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
   if (![width, depth, height].every((value) => Number.isFinite(value) && value > 0)) return null;
   // The mesh is built at the shape's size in its own frame, unstretched; the body is placed the same way.
   const transform = profileTransformForShape(shape);
+  if (shape.kind === "pictureFrame") {
+    // A patterned edge changes the section along the rail. Never substitute a plain moulding.
+    if (shape.pictureFrame?.edge && shape.pictureFrame.edge !== "plain") return null;
+    return { kind: "pictureFrame", fields: { settings: shape.pictureFrame, width, depth, height }, transform };
+  }
+  if (shape.kind === "patties") {
+    const fields = { patties: shape.patties, width: Math.max(1,width), depth: Math.max(1,depth), height: Math.max(PATTIES_MIN_HEIGHT,height) };
+    return pattiesCanBuild(fields) ? { kind: "patties", fields, transform } : null;
+  }
+  if (shape.kind === "skadis") {
+    const fields = skadisCadHook({ ...shape, width, depth, height });
+    return fields ? { kind: "skadis", fields, transform } : null;
+  }
+  if (shape.kind === "archPart") {
+    const fields = archSolidPlan(shape);
+    return fields ? { kind: "archPart", fields, transform } : null;
+  }
   if (shape.kind === "screwBoss") {
     return {
       kind: "screwBoss",

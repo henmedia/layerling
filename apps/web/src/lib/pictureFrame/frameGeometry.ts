@@ -163,6 +163,11 @@ const PROFILE_SHAPES: Record<PictureFrameProfile, { f: (t: number, w: number) =>
   },
 };
 
+/** The moulding's deliberate corners, to keep separate curves either side of a step. */
+export function pictureFrameProfileBreaks(profile: PictureFrameProfile, width: number) {
+  return PROFILE_SHAPES[profile].breaks(width);
+}
+
 /** The places across the face, as t from the outer edge (0) to the sight opening (1), where the face is worked out. */
 export function pictureFrameAcrossSamples(settings: NormalizedPictureFrameSettings, dims: PictureFrameDims): number[] {
   const w = dims.faceWidth;
@@ -170,7 +175,7 @@ export function pictureFrameAcrossSamples(settings: NormalizedPictureFrameSettin
   const n = shape.curved ? 40 : 6;
   const set = new Set<number>();
   for (let i = 0; i <= n; i += 1) set.add(i / n);
-  for (const b of shape.breaks(w)) if (b > 0 && b < 1) set.add(b);
+  for (const b of pictureFrameProfileBreaks(settings.profile, w)) if (b > 0 && b < 1) set.add(b);
   const c = settings.edgeBreak;
   if (c > 0) for (const b of [c / w, 1 - c / w]) if (b > 0 && b < 1) set.add(b);
   const list = [...set].sort((a, b) => a - b);

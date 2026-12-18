@@ -22,7 +22,7 @@ import { DEFAULT_SHELL_SHELF_HEIGHT, clampShellShelfHeight, shellShelfEntry, she
 import { shellOpenSides } from "@/lib/shellLimits";
 import { offsetTorusRadii, torusSolid } from "@/lib/cadTorus";
 import { boxFrameSolid } from "@/lib/cadBoxFrame";
-import { CANNOT_HOLLOW_MESSAGE, CANNOT_OFFSET_MESSAGE, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, pulleyShellPlanOf, shellLoftByCavity, shellSolid, shellSolidOutward, shellThreadByCore, threadShellCoreOf, type PulleyShellPlan, type ThreadShellCore } from "@/lib/cadShell";
+import { CANNOT_HOLLOW_MESSAGE, CANNOT_OFFSET_MESSAGE, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, pulleyShellPlanOf, shellFrame, shellLoftByCavity, shellSolid, shellSolidOutward, shellThreadByCore, threadShellCoreOf, type PulleyShellPlan, type ThreadShellCore } from "@/lib/cadShell";
 import { chamfilletSolid } from "@/lib/cadChamfillet";
 import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
 import { outwardEdgeSolid } from "@/lib/cadOutwardEdge";
@@ -456,7 +456,7 @@ function reconstructSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   }
   if (part.enclosure) {
     try {
-      const placed = applyCadTransform(cad, enclosurePartSolid(cad, part.enclosure), part.enclosure.transform);
+      const placed = applyCadTransform(cad, enclosureBody(cad, part.enclosure), part.enclosure.transform);
       if (!cadShapeIsValid(cad, placed)) throw new Error(`The exact ${ENCLOSURE_PART_NAMES[part.enclosure.kind]} is not valid after placing it`);
       const mismatch = cadProfileSolidMismatch(cad, placed, part.enclosure.expected);
       if (mismatch) throw new Error(`The exact ${ENCLOSURE_PART_NAMES[part.enclosure.kind]} does not match the shape (${mismatch})`);
@@ -514,6 +514,32 @@ function reconstructSolid(cad: OcctKernel, part: CadModifierMeshPart) {
     return restoredExactSolid(cad, fromBrepSafe(cad, part.brep), part.brepTransform);
   }
   return reconstructMeshSolid(cad, part);
+}
+
+// Reopening the edge tool should not repeat the construction. Keep only one unplaced body per kernel.
+// releaseSession frees all shape handles, so retain independent bytes and reapply the current transform.
+const lastConstruction = new WeakMap<OcctKernel, { key: string; bytes: Uint8Array }>();
+
+function enclosureBody(cad: OcctKernel, part: NonNullable<CadModifierMeshPart["enclosure"]>) {
+  if (part.kind !== "pictureFrame" && part.kind !== "patties" && part.kind !== "skadis" && part.kind !== "archPart") return enclosurePartSolid(cad, part);
+  const key = JSON.stringify([part.kind, part.fields]);
+  const kept = lastConstruction.get(cad);
+  if (kept?.key === key) {
+    try {
+      return cad.fromBREPBinary(kept.bytes);
+    } catch (error) {
+      if (isFatalKernelFault(error)) throw error;
+      lastConstruction.delete(cad);
+    }
+  }
+  const solid = enclosurePartSolid(cad, part);
+  try {
+    const bytes = cad.toBREPBinary(solid);
+    if (bytes.length <= 2 * 1024 * 1024) lastConstruction.set(cad, { key, bytes });
+  } catch (error) {
+    if (isFatalKernelFault(error)) throw error;
+  }
+  return solid;
 }
 
 /** Meshes of more triangles than this are curved bodies: no use looking for flat faces in them. */
@@ -1708,7 +1734,9 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
             ? (thickness) => shellThreadByCore(activeCad, solid, core, thickness, request.shellOpenings ?? "none", request.shellEdges)
             : pulleyPlan?.kind === "core"
               ? (thickness) => shellThreadByCore(activeCad, solid, pulleyPlan.core, thickness, request.shellOpenings ?? "none", request.shellEdges)
-              : loftCavity ? (thickness) => shellLoftByCavity(activeCad, solid, loftCavity, thickness, request.shellOpenings ?? "none") : undefined;
+              : pulleyPlan?.kind === "frame"
+                ? (thickness) => shellFrame(activeCad, solid, pulleyPlan.frame, thickness, request.shellOpenings ?? "none")
+                : loftCavity ? (thickness) => shellLoftByCavity(activeCad, solid, loftCavity, thickness, request.shellOpenings ?? "none") : undefined;
         component = ownHollow?.(request.amount) ?? shellSolid(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges, meshRebuiltSolids > 0 ? { meshRebuilt: true } : undefined);
         // A floor of its own (#2466) goes in before everything that stands on the floor. A stacking foot or a Gridfinity
         // floor sets the floor itself.

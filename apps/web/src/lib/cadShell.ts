@@ -5,6 +5,9 @@ import type { ShellEdges, ShellOpenings, ShellSide } from "@/types/layerling";
 import type { CadModifierMeshPart, CadModifierProfilePart } from "@/lib/cadModifierTypes";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { isPlanarFace } from "@/lib/cadOutwardEdge";
+import { pictureFrameAcrossSamples, pictureFrameCrossSection } from "@/lib/pictureFrame/frameGeometry";
+import { normalizePictureFrameSettings, pictureFrameDims } from "@/lib/pictureFrame/frameSettings";
+import { pattiesCanHollow } from "@/lib/pattiesSolid";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 // Hollowing ("shell") for the CAD modifier worker. It lives outside the worker
@@ -946,7 +949,47 @@ export function threadShellCoreOf(parts: readonly CadModifierMeshPart[]): Thread
   return { radius, ...(bottom > 0 ? { bottom } : {}), height: thread.height, ...(thread.transform ? { transform: thread.transform } : {}) };
 }
 
-export type PulleyShellPlan = { kind: "core"; core: ThreadShellCore } | { kind: "refuse" };
+type FrameShell = Extract<NonNullable<CadModifierMeshPart["enclosure"]>, { kind: "pictureFrame" }>;
+
+/**
+ * An open moulding is two nested channels. Above the rabbet the channel reaches inward to the sight opening.
+ * Cutting them together keeps the full wall at that step and avoids offsetting the curved front in 3D.
+ */
+export function shellFrame(cad: OcctKernel, solid: ShapeHandle, frame: FrameShell, wall: number, openings: ShellOpenings) {
+  const sides = shellOpenSides(openings);
+  const m = frame.transform;
+  if (sides.length !== 1 || sides[0] !== "top" || (m && Math.abs(m[5] - 1) > 1e-8)) throw new Error(CANNOT_HOLLOW_MESSAGE);
+  const { width, depth, height, settings } = frame.fields;
+  const d = pictureFrameDims(settings);
+  const x = width / 2, z = depth / 2;
+  const sx = width / d.outerWidth, sz = depth / d.outerHeight;
+  const inside = d.faceWidth - d.lipU;
+  const s = normalizePictureFrameSettings(settings);
+  const face = pictureFrameCrossSection(s, d, pictureFrameAcrossSamples(s, d), d.faceWidth).slice(2, -2);
+  const levels = face.map((p) => p[1]);
+  const sy = height / Math.max(...levels);
+  const floor = wall + d.rabbet * sy;
+  if (2 * wall >= inside * Math.min(sx, sz) || floor >= Math.min(...levels) * sy) {
+    throw new Error(TOO_THICK_MESSAGE);
+  }
+  const made: ShapeHandle[] = [];
+  const keep = (id: ShapeHandle) => (made.push(id), id);
+  const box = (a: number, b: number, y: number, top: number) =>
+    keep(cad.makeBoxFromCorners({ x: -a, y, z: -b }, { x: a, y: top, z: b }));
+  try {
+    const outer = box(x - wall, z - wall, wall, height + 1);
+    const lower = box(x - inside * sx + wall, z - inside * sz + wall, -1, floor);
+    const upper = box(x - d.faceWidth * sx + wall, z - d.faceWidth * sz + wall, -1, height + 2);
+    const cavity = keep(cad.cut(keep(cad.cut(outer, lower)), upper));
+    const placed = applyCadTransform(cad, cavity, m);
+    if (placed !== cavity) made.push(placed);
+    return cad.cut(solid, placed);
+  } finally {
+    releaseAll(cad, made);
+  }
+}
+
+export type PulleyShellPlan = { kind: "frame"; frame: FrameShell } | { kind: "core"; core: ThreadShellCore } | { kind: "refuse" };
 
 /**
  * Hollowing plan for a lone GT2 timing pulley: OCCT's thick solid hangs (>10 s) over the stacked
@@ -957,6 +1000,15 @@ export type PulleyShellPlan = { kind: "core"; core: ThreadShellCore } | { kind: 
 export function pulleyShellPlanOf(parts: readonly CadModifierMeshPart[]): PulleyShellPlan | null {
   if (parts.length !== 1) return null;
   const [part] = parts;
+  if (!part.hole && part.enclosure?.kind === "pictureFrame") {
+    const s = normalizePictureFrameSettings(part.enclosure.fields.settings);
+    if (s.hangers !== "none" || s.outline !== "rect") return { kind: "refuse" };
+    if (s.profile === "flat" && s.edgeBreak === 0) return null;
+    return { kind: "frame", frame: part.enclosure };
+  }
+  // A facade is a collection of narrow bars, ledges and panes. Offsetting all its relief faces can hang.
+  if (!part.hole && part.enclosure?.kind === "archPart" && part.enclosure.fields.prisms.length > 1) return { kind: "refuse" };
+  if (!part.hole && part.enclosure?.kind === "patties" && !pattiesCanHollow(part.enclosure.fields)) return { kind: "refuse" };
   // A grating platform or a caged ladder is bars, rails and hoops: there is nothing to hollow, and the kernel would
   // spend seconds finding that out (twelfth pass).
   if (!part.hole && (part.enclosure?.kind === "gratingPlatform" || part.enclosure?.kind === "cagedLadder")) return { kind: "refuse" };
