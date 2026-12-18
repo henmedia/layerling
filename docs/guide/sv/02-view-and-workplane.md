@@ -41,6 +41,8 @@ Kuben uppe till vänster visar varifrån du tittar. Ett klick på någon av dess
 
 Dra i kuben för att vrida vyn runt modellen, på samma sätt som med höger musknapp. När inget är markerat vrider också piltangenterna vyn: 15° per tryck, 90° med [[Shift]]. De vrider modellen åt det håll pilen pekar – [[→]] vrider framsidan åt höger, [[↑]] lutar framsidan uppåt. Håller du [[Ctrl]] nere glider vyn över skärmen i stället: en tiondel av bilden per tryck, halva bilden med [[Shift]]. Modellen rör sig åt det håll pilen pekar. Är något markerat flyttar pilarna i stället det markerade; klicka på tom yta först om du vill vrida vyn. På pekskärm fungerar allt detta med ett finger utan att du behöver slå på {{ui:camera.touchRotate}}.
 
+Ett klick på en sida av kuben, eller en av tangenterna [[1]] till [[6]], låser också vyn till den sidan, så att delar kan riktas in: sidan visas platt, utan perspektiv, och vyn vrids inte längre; panorering och zoom fungerar fortfarande. Ett lås i kubens hörn visar det. [[Esc]], ett klick på låset eller samma sida en gång till går tillbaka till vyn du hade innan. {{ui:camera.home}}, ett hörn eller en kant av kuben, att dra i kuben och piltangenterna häver den också, utan att gå tillbaka.
+
 ### Vyfältet
 
 Vid vänsterkanten finns ett smalt fält. Alla dess knappar uppifrån och ned i en överblick; knappen ovanför tabellen skriver ut tabellen på ett ark att ha vid datorn, eller sparar den som PDF:

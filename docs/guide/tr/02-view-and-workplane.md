@@ -41,6 +41,8 @@ Sol üstteki küp nereye baktığınızı gösterir. Yüzlerinden birine tıklam
 
 Tıpkı sağ fare düğmesiyle sürükler gibi görünümü döndürmek için küpü sürükleyin. Hiçbir şey seçili değilken ok tuşları da görünümü döndürür: her basışta 15°, [[Shift]] ile 90°. Modeli gösterdikleri yöne döndürürler - [[→]] ön yüzünü sağa çevirir, [[↑]] ön yüzünü yukarı eğer. [[Ctrl]] basılı tutulduğunda ise oklar görünümü ekran boyunca kaydırır: her basışta resmin onda biri, ayrıca [[Shift]] ile birlikte yarısı kadar. Model gösterdikleri yöne hareket eder. Bir şey seçiliyse oklar onu taşır; görünümü döndürmek için önce boş alana tıklayın. Dokunmatik ekranda bu işlem {{ui:camera.touchRotate}} açılmadan tek parmakla çalışır.
 
+Küpün bir yüzüne tıklamak ya da [[1]] ile [[6]] arasındaki tuşlardan biri, parçaları hizalamak için görünümü o yüze de kilitler: yüz perspektifsiz, düz gösterilir ve görünüm artık dönmez; kaydırma ve yakınlaştırma çalışmaya devam eder. Küpün köşesindeki bir kilit bunu gösterir. [[Esc]], kilide tıklamak ya da aynı yüzü bir kez daha seçmek önceki görünüme döner. {{ui:camera.home}}, küpün bir köşesi ya da kenarı, küpü sürüklemek ve ok tuşları da kilidi kaldırır, ancak geri dönmez.
+
 ### Görünüm çubuğu
 
 Sol kenarda dar bir çubuk vardır. En üstten itibaren her düğmeye bir bakış; tablonun üzerindeki düğme, bilgisayarın yanında bulundurmak için tabloyu tek bir sayfaya yazdırır veya PDF olarak kaydeder:

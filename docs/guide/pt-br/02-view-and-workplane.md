@@ -41,6 +41,8 @@ O cubo no canto superior esquerdo mostra de onde você está olhando. Um clique 
 
 Arraste o cubo para girar a vista, exatamente como arrastando com o botão direito do mouse. Sem nada selecionado, as setas do teclado também giram a vista: 15° por toque, 90° com [[Shift]]. Elas giram o modelo na direção para onde apontam — [[→]] gira a frente dele para a direita, [[↑]] inclina a frente para cima. Com [[Ctrl]] segurado, as setas deslizam a vista pela tela: um décimo da imagem por toque, metade dela com [[Shift]] também. O modelo se move na direção para onde apontam. Se houver algo selecionado, as setas movem a seleção; clique no espaço vazio primeiro para girar a vista. Em uma tela sensível ao toque, isso funciona com um dedo, sem precisar ativar {{ui:camera.touchRotate}}.
 
+Um clique em um lado do cubo, ou uma das teclas [[1]] a [[6]], também trava a vista nesse lado, para alinhar peças: o lado aparece plano, sem perspectiva, e a vista não gira mais; deslocar e dar zoom continuam funcionando. Um cadeado no canto do cubo indica isso. [[Esc]], um clique no cadeado ou o mesmo lado de novo voltam à vista que você tinha antes. {{ui:camera.home}}, um canto ou uma aresta do cubo, arrastar o cubo e as teclas de seta também encerram a trava, sem voltar.
+
 ### A barra de visualização
 
 Na borda esquerda fica uma barra estreita. Cada botão, de cima para baixo, em resumo; o botão acima da tabela imprime a tabela em uma folha para deixar ao lado do computador, ou a salva em PDF:

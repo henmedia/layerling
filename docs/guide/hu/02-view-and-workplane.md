@@ -41,6 +41,8 @@ A bal felső sarokban lévő kocka mutatja, merre nézel. Az egyik oldalára kat
 
 A kockát húzva forgathatod a nézetet, pont mint a jobb egérgombos húzással. Ha semmi sincs kijelölve, a nyílbillentyűk is forgatják a nézetet: lenyomásonként 15°-kal, [[Shift]] billentyűvel 90°-kal. Arra forgatják a modellt, amerre mutatnak – a [[→]] jobbra fordítja az elejét, a [[↑]] felfelé billenti az elejét. A [[Ctrl]] lenyomva tartásával a nyilak ehelyett eltolják a nézetet a képernyőn: lenyomásonként a kép tizedével, a [[Shift]] billentyűvel együtt a felével. A modell arra mozdul, amerre mutatnak. Ha valami ki van jelölve, a nyilak azt mozgatják; a nézet forgatásához előbb kattints egy üres helyre. Érintőképernyőn ez egy ujjal is működik, az {{ui:camera.touchRotate}} bekapcsolása nélkül.
 
+A kocka egyik oldalára kattintva, vagy az [[1]]–[[6]] billentyűk egyikével a nézet ehhez az oldalhoz is rögzül, az alkatrészek igazításához: az oldal laposan, perspektíva nélkül látszik, és a nézet nem fordul; az eltolás és a nagyítás továbbra is működik. Ezt egy lakat jelzi a kocka sarkán. Az [[Esc]], a lakatra kattintás vagy ugyanaz az oldal még egyszer visszavisz az előző nézethez. Szintén feloldja, de nem lép vissza: {{ui:camera.home}}, a kocka egy sarka vagy éle, a kocka húzása és a nyílbillentyűk.
+
 ### A nézetsáv
 
 A bal szélen egy keskeny sáv van. Minden gombja fentről lefelé egy pillantással; a táblázat feletti gomb egy lapra nyomtatja a táblázatot, hogy a gép mellett legyen, vagy PDF-be menti:

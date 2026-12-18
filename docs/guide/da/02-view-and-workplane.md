@@ -41,6 +41,8 @@ Kuben øverst til venstre viser hvor du kigger. Et klik på en af dens sider spr
 
 Træk i kuben for at dreje visningen rundt, ligesom at trække med højre museknap. Med intet valgt drejer piletasterne også visningen: 15° pr. tryk, 90° med [[Shift]]. De drejer modellen den vej de peger - [[→]] drejer dens forside til højre, [[↑]] vipper dens forside opad. Med [[Ctrl]] holdt nede flytter pilene i stedet visningen hen over skærmen: en tiendedel af billedet pr. tryk, halvdelen med [[Shift]] oveni. Modellen flytter sig den vej, de peger. Hvis noget er valgt, flytter pilene det; klik på tom plads først for at dreje visningen. På en berøringsskærm virker dette med én finger, uden at slå {{ui:camera.touchRotate}} til.
 
+Et klik på en side af kuben, eller en af tasterne [[1]] til [[6]], låser også visningen til den side, så dele kan rettes ind: siden vises fladt, uden perspektiv, og visningen drejer ikke længere; panorering og zoom virker stadig. En lås på kubens hjørne viser det. [[Esc]], et klik på låsen eller den samme side igen går tilbage til visningen, du havde før. {{ui:camera.home}}, et hjørne eller en kant af kuben, at trække i kuben og piletasterne ophæver den også, uden at gå tilbage.
+
 ### Visningsbjælken
 
 Ved venstre kant sidder en smal bjælke. Alle dens knapper oppefra og ned på én gang; knappen over tabellen udskriver tabellen på ét ark til at have ved computeren, eller gemmer den som PDF:

@@ -41,6 +41,8 @@ O cubo no canto superior esquerdo indica a direção de observação. Clicar num
 
 Arrasta o cubo para rodar a vista, tal como ao arrastar com o botão direito do rato. Quando não há nada selecionado, as teclas de seta também rodam a vista: 15° por toque ou 90° com [[Shift]]. Rodam o modelo na direção que indicam: [[→]] vira a frente do modelo para a direita e [[↑]] inclina-a para cima. Com [[Ctrl]] premido, as setas deslocam a vista ao longo do ecrã: um décimo da dimensão da vista por toque, ou metade se também mantiveres [[Shift]] premido. O modelo desloca-se na direção indicada. Se houver algo selecionado, as setas movem a seleção; clica primeiro num espaço vazio para rodar a vista. Num ecrã tátil, podes arrastar o cubo com um dedo sem ativar {{ui:camera.touchRotate}}.
 
+Um clique num lado do cubo, ou numa das teclas [[1]] a [[6]], também bloqueia a vista nesse lado, para alinhar peças: o lado aparece plano, sem perspetiva, e a vista deixa de rodar; deslocar e fazer zoom continuam a funcionar. Um cadeado no canto do cubo indica-o. [[Esc]], um clique no cadeado ou o mesmo lado outra vez voltam à vista anterior. {{ui:camera.home}}, um canto ou uma aresta do cubo, arrastar o cubo e as teclas de seta também terminam o bloqueio, sem voltar atrás.
+
 ### A barra de vistas
 
 Na margem esquerda há uma barra estreita. Todos os seus botões, de cima para baixo, num relance; o botão acima da tabela imprime a tabela numa folha para ter junto ao computador, ou guarda-a como PDF:

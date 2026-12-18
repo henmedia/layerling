@@ -41,6 +41,8 @@ The cube in the top left shows where you are looking. A click on one of its side
 
 Drag the cube to turn the view around, just like dragging with the right mouse button. With nothing selected, the arrow keys turn the view as well: 15° a press, 90° with [[Shift]]. They turn the model the way they point - [[→]] turns its front to the right, [[↑]] tilts its front upwards. With [[Ctrl]] held, the arrows slide the view across the screen instead: a tenth of the picture a press, half of it with [[Shift]] as well. The model moves the way they point. If something is selected, the arrows move it; click on empty space first to turn the view. On a touch screen this works with one finger, without switching on {{ui:camera.touchRotate}}.
 
+A click on a side of the cube, or one of the keys [[1]] to [[6]], also holds the view to that side, for lining parts up: the side is shown flat, without perspective, and the view does not turn; sliding and zooming still work. A lock on the corner of the cube shows it. [[Esc]], a click on the lock or the same side once more go back to the view you had before. {{ui:camera.home}}, a corner or an edge of the cube, a drag on the cube and the arrow keys end it too, without going back.
+
 ### The view bar
 
 At the left edge is a narrow bar. Every button, from the top, at a glance; the button above the table prints the table on one sheet to keep next to the computer, or saves it as a PDF:

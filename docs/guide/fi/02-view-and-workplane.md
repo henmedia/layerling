@@ -41,6 +41,8 @@ Vasemmassa yläkulmassa oleva kuutio näyttää, mistä suunnasta katsot. Napsau
 
 Kuutiota vetämällä voit kääntää näkymää ympäri, aivan kuten vetämällä hiiren oikealla painikkeella. Kun mitään ei ole valittuna, myös nuolinäppäimet kääntävät näkymää: 15° kerrallaan ja [[Shift]]-näppäimen kanssa 90°. Ne kääntävät mallia osoittamaansa suuntaan – [[→]] kääntää sen etupuolen oikealle ja [[↑]] kallistaa etupuolta ylöspäin. Kun [[Ctrl]] on pohjassa, nuolet siirtävät sen sijaan näkymää näytöllä: kymmenesosan kuvasta painalluksella, ja [[Shift]]-näppäimen kanssa puolet siitä. Malli liikkuu nuolten osoittamaan suuntaan. Jos jotain on valittuna, nuolet siirtävät valittua kohdetta; napsauta ensin tyhjää tilaa kääntääksesi näkymää. Kosketusnäytöllä tämä toimii yhdellä sormella ilman, että asetus {{ui:camera.touchRotate}} täytyy kytkeä päälle.
 
+Napsautus kuution sivuun tai jokin näppäimistä [[1]]–[[6]] myös lukitsee näkymän siihen sivuun osien kohdistamista varten: sivu näkyy tasaisena ilman perspektiiviä, eikä näkymä enää käänny; siirtäminen ja zoomaus toimivat yhä. Lukko kuution kulmassa näyttää tämän. [[Esc]], napsautus lukkoon tai saman sivun valitseminen uudelleen palauttaa aiemman näkymän. {{ui:camera.home}}, kuution kulma tai reuna, kuution vetäminen ja nuolinäppäimet poistavat lukituksen myös, mutta eivät palaa takaisin.
+
 ### Näkymäpalkki
 
 Vasemmassa reunassa on kapea palkki. Kaikki painikkeet ylhäältä alkaen yhdellä silmäyksellä; taulukon yläpuolella oleva painike tulostaa taulukon yhdelle arkille tietokoneen viereen pidettäväksi tai tallentaa sen PDF-tiedostona:

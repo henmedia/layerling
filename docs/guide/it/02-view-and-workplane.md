@@ -41,6 +41,8 @@ Il cubo in alto a sinistra indica da dove stai guardando. Facendo clic su una su
 
 Trascina il cubo per ruotare la vista, proprio come trascinando con il tasto destro del mouse. Se non hai selezionato nulla, puoi ruotare la vista anche con i tasti freccia: ogni pressione ruota di 15°, oppure di 90° con [[Shift]]. La vista ruota nella direzione indicata: [[→]] sposta il fronte verso destra, [[↑]] inclina il fronte verso l’alto. Tenendo premuto [[Ctrl]], le frecce spostano invece la vista sullo schermo: un decimo dell'immagine a ogni pressione, metà anche con [[Shift]]. Il modello si sposta nella direzione indicata. Se c’è una selezione, le frecce spostano gli oggetti; fai prima clic nello spazio vuoto per ruotare la vista. Su uno schermo tattile funziona con un dito, senza attivare {{ui:camera.touchRotate}}.
 
+Un clic su un lato del cubo, o uno dei tasti da [[1]] a [[6]], blocca anche la vista su quel lato, per allineare i pezzi: il lato appare piatto, senza prospettiva, e la vista non ruota più; spostare e zoomare funzionano ancora. Un lucchetto nell'angolo del cubo lo indica. [[Esc]], un clic sul lucchetto o lo stesso lato una seconda volta riportano alla vista che avevi prima. {{ui:camera.home}}, un angolo o uno spigolo del cubo, il trascinamento del cubo e i tasti freccia lo terminano anch'essi, senza tornare indietro.
+
 ### La barra della vista
 
 Sul bordo sinistro c’è una barra stretta. Tutti i suoi pulsanti, dall’alto in basso, a colpo d’occhio; il pulsante sopra la tabella la stampa su un foglio da tenere accanto al computer, o la salva come PDF:
