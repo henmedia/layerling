@@ -202,11 +202,12 @@ function visibility(solid: ManifoldSolid) {
 type Seen = ReturnType<typeof visibility>;
 
 /** How a configuration does: what of the vessel each piece would lock on, and where. */
-function rate(seen: Seen, config: SlipConfig, centre: [number, number], bottom: number) {
+function rate(seen: Seen, config: SlipConfig, centre: [number, number], bottom: number, seamCap = Infinity) {
   const { faces, free } = seen;
   const span = (2 * Math.PI) / config.sides;
   const turn = (config.turn * Math.PI) / 180;
-  const seam = config.base ? bottom + config.baseSeam : -Infinity;
+  // The mould keeps its base seam 4 mm under the top of the block (seamZ below); the report counts the same seam.
+  const seam = config.base ? Math.min(bottom + config.baseSeam, seamCap) : -Infinity;
   const down = free([0, 0, -1], false);
   const dropOut = config.sides === 1 ? free([0, 0, -1], true) : null;
   const sides = config.sides > 1 ? Array.from({ length: config.sides }, (_, index) => {
@@ -401,7 +402,7 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   let optimal: SlipConfig | null;
   let optimalOnRidges = false;
   try {
-    stuck = rate(seen, config, centre, bottom);
+    stuck = rate(seen, config, centre, bottom, top + (options.spout ?? false ? 0 : options.spare) - 4);
     optimal = bestConfig(seen, centre, bottom, tall, foot);
     // Of the turns that come off as well, the one that lays the seams on the vessel's ridges, if it has any.
     if (optimal && optimal.sides > 1) {
