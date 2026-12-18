@@ -645,7 +645,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "sketch.unlockOutline": "فتح القفل",
   "sketch.lockOutlineHint": "قفل الحد الخارجي (Ctrl+L): لا يمكن بعدها نقله أو تغيير حجمه أو تعديله",
   "sketch.unlockOutlineHint": "فتح قفل الحد الخارجي (Ctrl+L)",
-  "status.sketchOutlineLocked": "الحد الخارجي مقفل: افتح قفله أولًا (L)",
+  "status.sketchOutlineLocked": "الحد الخارجي مقفل: افتح قفله أولًا (Ctrl+L)",
   "status.selectSketchOutlineLock": "حدّد حدًا خارجيًا لقفله",
   "status.sketchOutlineLockedOn": "تم قفل الحد الخارجي",
   "status.sketchOutlineUnlocked": "تم فتح قفل الحد الخارجي",

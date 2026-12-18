@@ -596,7 +596,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "sketch.unlockOutline": "Desbloquear",
   "sketch.lockOutlineHint": "Bloquear o contorno (Ctrl+L): deixa de ser possível movê-lo, redimensioná-lo ou alterá-lo",
   "sketch.unlockOutlineHint": "Desbloquear o contorno (Ctrl+L)",
-  "status.sketchOutlineLocked": "Contorno bloqueado: desbloqueia-o primeiro (L)",
+  "status.sketchOutlineLocked": "Contorno bloqueado: desbloqueia-o primeiro (Ctrl+L)",
   "status.selectSketchOutlineLock": "Seleciona um contorno para o bloquear",
   "status.sketchOutlineLockedOn": "Contorno bloqueado",
   "status.sketchOutlineUnlocked": "Contorno desbloqueado",

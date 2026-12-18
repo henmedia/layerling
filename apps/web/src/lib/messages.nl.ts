@@ -605,7 +605,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "sketch.unlockOutline": "Ontgrendelen",
   "sketch.lockOutlineHint": "Omtrek vergrendelen (Ctrl+L): hij kan niet meer verplaatst, geschaald of bewerkt worden",
   "sketch.unlockOutlineHint": "Omtrek ontgrendelen (Ctrl+L)",
-  "status.sketchOutlineLocked": "Omtrek vergrendeld: ontgrendel hem eerst (L)",
+  "status.sketchOutlineLocked": "Omtrek vergrendeld: ontgrendel hem eerst (Ctrl+L)",
   "status.selectSketchOutlineLock": "Selecteer een omtrek om hem te vergrendelen",
   "status.sketchOutlineLockedOn": "Omtrek vergrendeld",
   "status.sketchOutlineUnlocked": "Omtrek ontgrendeld",

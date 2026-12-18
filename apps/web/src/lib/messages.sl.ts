@@ -567,7 +567,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "sketch.unlockOutline": "Odkleni",
   "sketch.lockOutlineHint": "Zakleni obris (Ctrl+L): ni ga več mogoče premikati, spreminjati velikosti ali urejati",
   "sketch.unlockOutlineHint": "Odkleni obris (Ctrl+L)",
-  "status.sketchOutlineLocked": "Obris je zaklenjen: najprej ga odkleni (L)",
+  "status.sketchOutlineLocked": "Obris je zaklenjen: najprej ga odkleni (Ctrl+L)",
   "status.selectSketchOutlineLock": "Izberi obris, ki ga želiš zakleniti",
   "status.sketchOutlineLockedOn": "Obris zaklenjen",
   "status.sketchOutlineUnlocked": "Obris odklenjen",

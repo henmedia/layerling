@@ -598,7 +598,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "sketch.unlockOutline": "Déverrouiller",
   "sketch.lockOutlineHint": "Verrouiller le contour (Ctrl+L) : il ne peut plus être déplacé, redimensionné ni modifié",
   "sketch.unlockOutlineHint": "Déverrouiller le contour (Ctrl+L)",
-  "status.sketchOutlineLocked": "Contour verrouillé : déverrouillez-le d'abord (L)",
+  "status.sketchOutlineLocked": "Contour verrouillé : déverrouillez-le d'abord (Ctrl+L)",
   "status.selectSketchOutlineLock": "Sélectionnez un contour pour le verrouiller",
   "status.sketchOutlineLockedOn": "Contour verrouillé",
   "status.sketchOutlineUnlocked": "Contour déverrouillé",

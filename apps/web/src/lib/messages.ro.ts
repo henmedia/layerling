@@ -612,7 +612,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "sketch.unlockOutline": "Deblochează",
   "sketch.lockOutlineHint": "Blochează conturul (Ctrl+L): nu mai poate fi mutat, redimensionat sau modificat",
   "sketch.unlockOutlineHint": "Deblochează conturul (Ctrl+L)",
-  "status.sketchOutlineLocked": "Contur blocat: deblochează-l mai întâi (L)",
+  "status.sketchOutlineLocked": "Contur blocat: deblochează-l mai întâi (Ctrl+L)",
   "status.selectSketchOutlineLock": "Selectează un contur ca să-l blochezi",
   "status.sketchOutlineLockedOn": "Contur blocat",
   "status.sketchOutlineUnlocked": "Contur deblocat",

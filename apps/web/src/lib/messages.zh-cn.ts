@@ -604,7 +604,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "sketch.unlockOutline": "解锁",
   "sketch.lockOutlineHint": "锁定轮廓（Ctrl+L）：之后无法移动、缩放或更改",
   "sketch.unlockOutlineHint": "解锁轮廓（Ctrl+L）",
-  "status.sketchOutlineLocked": "轮廓已锁定：请先解锁（L）",
+  "status.sketchOutlineLocked": "轮廓已锁定：请先解锁（Ctrl+L）",
   "status.selectSketchOutlineLock": "选择一个轮廓以锁定",
   "status.sketchOutlineLockedOn": "轮廓已锁定",
   "status.sketchOutlineUnlocked": "轮廓已解锁",

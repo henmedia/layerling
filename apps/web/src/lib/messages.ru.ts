@@ -640,7 +640,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "sketch.unlockOutline": "Разблокировать",
   "sketch.lockOutlineHint": "Заблокировать контур (Ctrl+L): его больше нельзя двигать, масштабировать или менять",
   "sketch.unlockOutlineHint": "Разблокировать контур (Ctrl+L)",
-  "status.sketchOutlineLocked": "Контур заблокирован: сначала разблокируйте его (L)",
+  "status.sketchOutlineLocked": "Контур заблокирован: сначала разблокируйте его (Ctrl+L)",
   "status.selectSketchOutlineLock": "Выберите контур, чтобы заблокировать его",
   "status.sketchOutlineLockedOn": "Контур заблокирован",
   "status.sketchOutlineUnlocked": "Контур разблокирован",

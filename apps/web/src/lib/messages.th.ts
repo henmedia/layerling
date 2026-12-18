@@ -596,7 +596,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "sketch.unlockOutline": "ปลดล็อก",
   "sketch.lockOutlineHint": "ล็อกเส้นขอบ (Ctrl+L): จะย้าย ปรับขนาด หรือแก้ไขไม่ได้อีก",
   "sketch.unlockOutlineHint": "ปลดล็อกเส้นขอบ (Ctrl+L)",
-  "status.sketchOutlineLocked": "เส้นขอบถูกล็อกอยู่: ปลดล็อกก่อน (L)",
+  "status.sketchOutlineLocked": "เส้นขอบถูกล็อกอยู่: ปลดล็อกก่อน (Ctrl+L)",
   "status.selectSketchOutlineLock": "เลือกเส้นขอบที่จะล็อก",
   "status.sketchOutlineLockedOn": "ล็อกเส้นขอบแล้ว",
   "status.sketchOutlineUnlocked": "ปลดล็อกเส้นขอบแล้ว",

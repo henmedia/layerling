@@ -596,7 +596,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "sketch.unlockOutline": "Avaa lukitus",
   "sketch.lockOutlineHint": "Lukitse ääriviiva (Ctrl+L): sitä ei voi enää siirtää, muuttaa kooltaan eikä muokata",
   "sketch.unlockOutlineHint": "Avaa ääriviivan lukitus (Ctrl+L)",
-  "status.sketchOutlineLocked": "Ääriviiva on lukittu: avaa lukitus ensin (L)",
+  "status.sketchOutlineLocked": "Ääriviiva on lukittu: avaa lukitus ensin (Ctrl+L)",
   "status.selectSketchOutlineLock": "Valitse lukittava ääriviiva",
   "status.sketchOutlineLockedOn": "Ääriviiva lukittu",
   "status.sketchOutlineUnlocked": "Ääriviivan lukitus avattu",

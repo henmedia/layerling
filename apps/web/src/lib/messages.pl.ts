@@ -633,7 +633,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "sketch.unlockOutline": "Odblokuj",
   "sketch.lockOutlineHint": "Zablokuj obrys (Ctrl+L): nie da się go już przesunąć, przeskalować ani edytować",
   "sketch.unlockOutlineHint": "Odblokuj obrys (Ctrl+L)",
-  "status.sketchOutlineLocked": "Obrys zablokowany: najpierw go odblokuj (L)",
+  "status.sketchOutlineLocked": "Obrys zablokowany: najpierw go odblokuj (Ctrl+L)",
   "status.selectSketchOutlineLock": "Zaznacz obrys, aby go zablokować",
   "status.sketchOutlineLockedOn": "Obrys zablokowany",
   "status.sketchOutlineUnlocked": "Obrys odblokowany",

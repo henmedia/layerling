@@ -601,7 +601,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "sketch.unlockOutline": "Lås upp",
   "sketch.lockOutlineHint": "Lås konturen (Ctrl+L): den kan inte längre flyttas, ändras i storlek eller redigeras",
   "sketch.unlockOutlineHint": "Lås upp konturen (Ctrl+L)",
-  "status.sketchOutlineLocked": "Kontur låst: lås upp den först (L)",
+  "status.sketchOutlineLocked": "Kontur låst: lås upp den först (Ctrl+L)",
   "status.selectSketchOutlineLock": "Markera en kontur för att låsa den",
   "status.sketchOutlineLockedOn": "Kontur låst",
   "status.sketchOutlineUnlocked": "Kontur upplåst",

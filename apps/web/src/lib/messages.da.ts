@@ -2116,7 +2116,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "sketch.unlockOutline": "Lås op",
   "sketch.lockOutlineHint": "Lås omridset (Ctrl+L): det kan ikke længere flyttes, skaleres eller ændres",
   "sketch.unlockOutlineHint": "Lås omridset op (Ctrl+L)",
-  "status.sketchOutlineLocked": "Omridset er låst: lås det op først (L)",
+  "status.sketchOutlineLocked": "Omridset er låst: lås det op først (Ctrl+L)",
   "status.selectSketchOutlineLock": "Vælg et omrids for at låse det",
   "status.sketchOutlineLockedOn": "Omrids låst",
   "status.sketchOutlineUnlocked": "Omrids låst op",

@@ -602,7 +602,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "sketch.unlockOutline": "Feloldás",
   "sketch.lockOutlineHint": "Körvonal zárolása (Ctrl+L): többé nem mozgatható, méretezhető vagy szerkeszthető",
   "sketch.unlockOutlineHint": "Körvonal feloldása (Ctrl+L)",
-  "status.sketchOutlineLocked": "A körvonal zárolva van: előbb oldd fel (L)",
+  "status.sketchOutlineLocked": "A körvonal zárolva van: előbb oldd fel (Ctrl+L)",
   "status.selectSketchOutlineLock": "Jelölj ki egy körvonalat a zároláshoz",
   "status.sketchOutlineLockedOn": "Körvonal zárolva",
   "status.sketchOutlineUnlocked": "Körvonal feloldva",

@@ -604,7 +604,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "sketch.unlockOutline": "ロック解除",
   "sketch.lockOutlineHint": "輪郭をロック (Ctrl+L): 移動、サイズ変更、編集ができなくなります",
   "sketch.unlockOutlineHint": "輪郭のロックを解除 (Ctrl+L)",
-  "status.sketchOutlineLocked": "輪郭はロックされています: 先にロックを解除してください (L)",
+  "status.sketchOutlineLocked": "輪郭はロックされています: 先にロックを解除してください (Ctrl+L)",
   "status.selectSketchOutlineLock": "ロックする輪郭を選択してください",
   "status.sketchOutlineLockedOn": "輪郭をロックしました",
   "status.sketchOutlineUnlocked": "輪郭のロックを解除しました",

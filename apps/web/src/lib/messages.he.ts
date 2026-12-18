@@ -623,7 +623,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "sketch.unlockOutline": "ביטול נעילה",
   "sketch.lockOutlineHint": "נעילת קו המתאר (Ctrl+L): אי אפשר עוד להזיז, לשנות גודל או לשנות אותו",
   "sketch.unlockOutlineHint": "ביטול נעילת קו המתאר (Ctrl+L)",
-  "status.sketchOutlineLocked": "קו המתאר נעול: יש לבטל את הנעילה קודם (L)",
+  "status.sketchOutlineLocked": "קו המתאר נעול: יש לבטל את הנעילה קודם (Ctrl+L)",
   "status.selectSketchOutlineLock": "יש לבחור קו מתאר כדי לנעול אותו",
   "status.sketchOutlineLockedOn": "קו המתאר ננעל",
   "status.sketchOutlineUnlocked": "נעילת קו המתאר בוטלה",

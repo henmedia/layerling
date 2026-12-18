@@ -606,7 +606,7 @@ export const MESSAGES_EN = {
   "sketch.unlockOutline": "Unlock",
   "sketch.lockOutlineHint": "Lock the outline (Ctrl+L): it can no longer be moved, resized or changed",
   "sketch.unlockOutlineHint": "Unlock the outline (Ctrl+L)",
-  "status.sketchOutlineLocked": "Outline locked: unlock it first (L)",
+  "status.sketchOutlineLocked": "Outline locked: unlock it first (Ctrl+L)",
   "status.selectSketchOutlineLock": "Select an outline to lock it",
   "status.sketchOutlineLockedOn": "Outline locked",
   "status.sketchOutlineUnlocked": "Outline unlocked",

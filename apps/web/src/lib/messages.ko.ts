@@ -596,7 +596,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "sketch.unlockOutline": "잠금 해제",
   "sketch.lockOutlineHint": "윤곽선 잠금 (Ctrl+L): 더 이상 이동, 크기 조정 또는 변경할 수 없습니다",
   "sketch.unlockOutlineHint": "윤곽선 잠금 해제 (Ctrl+L)",
-  "status.sketchOutlineLocked": "윤곽선이 잠겨 있습니다. 먼저 잠금을 해제하세요 (L)",
+  "status.sketchOutlineLocked": "윤곽선이 잠겨 있습니다. 먼저 잠금을 해제하세요 (Ctrl+L)",
   "status.selectSketchOutlineLock": "잠글 윤곽선을 선택하세요",
   "status.sketchOutlineLockedOn": "윤곽선을 잠갔습니다",
   "status.sketchOutlineUnlocked": "윤곽선 잠금을 해제했습니다",

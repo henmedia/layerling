@@ -605,7 +605,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "sketch.unlockOutline": "Entsperren",
   "sketch.lockOutlineHint": "Umriss sperren (Ctrl+L): Er lässt sich nicht mehr verschieben, in der Größe ändern oder bearbeiten",
   "sketch.unlockOutlineHint": "Umriss entsperren (Ctrl+L)",
-  "status.sketchOutlineLocked": "Umriss gesperrt: erst entsperren (L)",
+  "status.sketchOutlineLocked": "Umriss gesperrt: erst entsperren (Ctrl+L)",
   "status.selectSketchOutlineLock": "Wähle einen Umriss aus, um ihn zu sperren",
   "status.sketchOutlineLockedOn": "Umriss gesperrt",
   "status.sketchOutlineUnlocked": "Umriss entsperrt",

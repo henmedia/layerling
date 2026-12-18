@@ -596,7 +596,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "sketch.unlockOutline": "Kilidi aç",
   "sketch.lockOutlineHint": "Dış hattı kilitle (Ctrl+L): artık taşınamaz, boyutlandırılamaz veya değiştirilemez",
   "sketch.unlockOutlineHint": "Dış hattın kilidini aç (Ctrl+L)",
-  "status.sketchOutlineLocked": "Dış hat kilitli: önce kilidini aç (L)",
+  "status.sketchOutlineLocked": "Dış hat kilitli: önce kilidini aç (Ctrl+L)",
   "status.selectSketchOutlineLock": "Kilitlemek için bir dış hat seç",
   "status.sketchOutlineLockedOn": "Dış hat kilitlendi",
   "status.sketchOutlineUnlocked": "Dış hattın kilidi açıldı",

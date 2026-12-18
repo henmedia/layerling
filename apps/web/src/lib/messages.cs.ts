@@ -835,7 +835,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "sketch.unlockOutline": "Odemknout",
   "sketch.lockOutlineHint": "Zamknout obrys (Ctrl+L): už ho nelze posunout, změnit jeho velikost ani upravit",
   "sketch.unlockOutlineHint": "Odemknout obrys (Ctrl+L)",
-  "status.sketchOutlineLocked": "Obrys je zamčen: nejprve ho odemkněte (L)",
+  "status.sketchOutlineLocked": "Obrys je zamčen: nejprve ho odemkněte (Ctrl+L)",
   "status.selectSketchOutlineLock": "Vyberte obrys, který chcete zamknout",
   "status.sketchOutlineLockedOn": "Obrys zamčen",
   "status.sketchOutlineUnlocked": "Obrys odemčen",

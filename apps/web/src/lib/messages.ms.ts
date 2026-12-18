@@ -596,7 +596,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "sketch.unlockOutline": "Buka kunci",
   "sketch.lockOutlineHint": "Kunci garis luar (Ctrl+L): garis luar tidak boleh dialihkan, diubah saiz atau diubah lagi",
   "sketch.unlockOutlineHint": "Buka kunci garis luar (Ctrl+L)",
-  "status.sketchOutlineLocked": "Garis luar dikunci: buka kuncinya dahulu (L)",
+  "status.sketchOutlineLocked": "Garis luar dikunci: buka kuncinya dahulu (Ctrl+L)",
   "status.selectSketchOutlineLock": "Pilih garis luar untuk dikunci",
   "status.sketchOutlineLockedOn": "Garis luar dikunci",
   "status.sketchOutlineUnlocked": "Garis luar dibuka kuncinya",
