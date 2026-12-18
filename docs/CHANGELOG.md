@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, eleventh pass, part 1 (new since the tenth pass):** Changing a keyhole hanger through the AI bridge keeps its shank slot narrower than the head hole and its lip thinner than the pocket, as the properties do, also when the box is made smaller; changing an outward fillet or chamfer through the AI bridge says that it runs outward.
+
 - **Text: the font list shows the font on the text, live (Discussion #2835, PeterSpie):** Moving the pointer or the arrow keys over a font in the list under Font now draws the selected text in that font in the 3D view, after a short pause so that running down a long list does not build every font. Nothing is written to the design and there is no history step; closing the list without choosing puts the old font back. Own fonts work too.
 
 - **Split: a dovetail with 0° flanks is a plain tongue and groove (Discussion #2823, LauraMe2000):** The flank angle now goes down to 0° (it started at 5°). The tongue is then square: the halves go together straight across the cut and slide along it, with the play you set, but do not lock. Guide and MCP description say so.
