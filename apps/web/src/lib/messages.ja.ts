@@ -7449,6 +7449,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "split.teethShapeSquare": "四角（あられ組）",
   "split.teethDepth": "歯の深さ",
   "split.teethTurn": "向き",
+  "split.teethEdge": "まっすぐな端 (0 = 縁のみ)",
   "split.teethNoRoom": "切断面には歯形が収まらないため、接続なしで分割します。歯を浅くするか数を減らすと収まる場合があります。",
   "split.teethTooSmallOne": "切断面が1か所小さすぎて歯形を入れられません。",
   "split.teethTooSmallMany": "{count}か所の切断面が小さすぎて歯形を入れられません。",

@@ -24115,7 +24115,7 @@ export function LayerlingEditor({
         if (!(SPLIT_CONNECTOR_KINDS as readonly string[]).includes(connectorKind)) throw new Error("connectors must be none, dowels, plugs, lip, dovetail, teeth or magnets");
         const roundFields = ["connectorDiameter", "connectorDepth"] as const;
         const dovetailFields = ["dovetailWidth", "dovetailDepth", "dovetailAngle", "dovetailDirection"] as const;
-        const teethFields = ["teethDepth", "teethDirection"] as const;
+        const teethFields = ["teethDepth", "teethDirection", "teethEdge"] as const;
         const magnetFields = ["magnetDiameter", "magnetHeight"] as const;
         const connectorFields = ["connectorCount", "connectorClearance", "lipWidth", ...roundFields, ...dovetailFields, ...teethFields, ...magnetFields] as const;
         const badConnectorField = connectorFields.find((field) => params[field] !== undefined && !(typeof params[field] === "number" && Number.isFinite(params[field])));
@@ -24127,11 +24127,11 @@ export function LayerlingEditor({
           throw new Error(connectorKind === "magnets"
             ? "connectorDiameter and connectorDepth go with dowels or plugs - magnets take magnetDiameter and magnetHeight"
             : connectorKind === "teeth"
-              ? "connectorDiameter and connectorDepth go with dowels or plugs - teeth take teethDepth, teethShape and teethDirection"
+              ? "connectorDiameter and connectorDepth go with dowels or plugs - teeth take teethDepth, teethShape, teethDirection and teethEdge"
               : "connectorDiameter and connectorDepth go with dowels or plugs - a dovetail takes dovetailWidth and dovetailDepth");
         }
         if (connectorKind !== "teeth" && (teethFields.some((field) => params[field] !== undefined) || params.teethShape !== undefined)) {
-          throw new Error("teethShape, teethDepth and teethDirection go with connectors teeth");
+          throw new Error("teethShape, teethDepth, teethDirection and teethEdge go with connectors teeth");
         }
         if (params.teethShape !== undefined && params.teethShape !== "triangle" && params.teethShape !== "square") {
           throw new Error("teethShape must be triangle or square");
@@ -24229,6 +24229,7 @@ export function LayerlingEditor({
           teethShape: params.teethShape,
           teethDepth: params.teethDepth,
           teethTurn: params.teethDirection,
+          teethEdge: params.teethEdge,
         }, splitConnectorDefaults(getPrinterPlay()));
         // What the connectors came to, for the answer: the settings used and the tally.
         const connectorAnswer = (tally?: SplitConnectorTally) =>
@@ -24239,7 +24240,7 @@ export function LayerlingEditor({
               ...(connectors.kind === "dovetail"
                 ? { width: connectors.dovetailWidth, depth: connectors.dovetailDepth, angle: connectors.dovetailAngle, direction: connectors.dovetailAutoTurn ? "automatic" : connectors.dovetailTurn, chamfers: connectors.dovetailChamfers, ...(connectors.dovetailStop > 0 ? { stop: connectors.dovetailStop, stopEnd: connectors.dovetailStopEnd } : {}) }
                 : connectors.kind === "teeth"
-                  ? { shape: connectors.teethShape, depth: connectors.teethDepth, direction: connectors.teethTurn }
+                  ? { shape: connectors.teethShape, depth: connectors.teethDepth, direction: connectors.teethTurn, edge: connectors.teethEdge }
                 : connectors.kind === "magnets"
                   ? (() => {
                     const pocket = splitMagnetPocket(connectors);

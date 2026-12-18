@@ -7546,6 +7546,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "split.teethShapeSquare": "Cuadrado (unión de dedos)",
   "split.teethDepth": "Profundidad del diente",
   "split.teethTurn": "Dirección",
+  "split.teethEdge": "Extremos rectos (0 = solo en el borde)",
   "split.teethNoRoom": "No caben dientes en la cara de corte, así que las piezas se dividirán sin ellos. Una profundidad menor o menos dientes podrían caber.",
   "split.teethTooSmallOne": "Una cara de corte es demasiado pequeña para dientes entrelazados.",
   "split.teethTooSmallMany": "{count} caras de corte son demasiado pequeñas para dientes entrelazados.",

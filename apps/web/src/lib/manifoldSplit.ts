@@ -21,6 +21,7 @@ import {
   MAX_LIP_WIDTH,
   MIN_CONNECTOR_DEPTH,
   MIN_LIP_WIDTH,
+  MIN_TEETH_THICKNESS,
   fromTongues,
   orderedPieces,
   placeConnectorsAtSpots,
@@ -1521,24 +1522,60 @@ function planSplitTeeth(
   let tooThin = 0;
   for (let faceIndex = 0; faceIndex < ordered.length; faceIndex += 1) {
     const rings = ordered[faceIndex];
-    const piece = placeTeethOnPiece(rings, options);
+    let piece = placeTeethOnPiece(rings, options);
     if (!piece) {
       tooSmall += 1;
       continue;
     }
-    const pitch = (piece.sMax - piece.sMin) / piece.count;
-    const dz = teethClearanceShift(pitch, piece.depth, piece.clearance, piece.shape);
-    const need = piece.depth / 2 + dz + CONNECTOR_FLOOR_SKIN;
+    const needFor = (placed: SplitTeethPiece) => {
+      const pitch = (placed.sMax - placed.sMin) / placed.count;
+      return placed.depth / 2 + teethClearanceShift(pitch, placed.depth, placed.clearance, placed.shape) + CONNECTOR_FLOOR_SKIN;
+    };
+    // Both halves must stand a tooth's height above and below the plane where a tooth goes: at the rim of a round part
+    // they do not, so the row stops where they are tall enough and the ends stay straight (Discussion #2800).
+    const sectionOf = (placed: SplitTeethPiece, need: number) => {
+      const pieceSection = new runtime.CrossSection(placed.rings as [number, number][][], "EvenOdd");
+      created.push(pieceSection);
+      const above = pieceSection.intersect(sliceAt("pos", position + need));
+      created.push(above);
+      const below = pieceSection.intersect(sliceAt("neg", position - need));
+      created.push(below);
+      return { above, below };
+    };
+    let need = needFor(piece);
+    // ... and keep at least a wall's thickness beyond the tooth floor, so no thin wedge of a half is left at the rim.
+    const rimNeed = need + MIN_TEETH_THICKNESS;
+    if (posReach >= rimNeed - 1e-3 && negReach >= rimNeed - 1e-3) {
+      const both = (() => {
+        const { above, below } = sectionOf(piece, rimNeed);
+        const inner = above.intersect(below);
+        created.push(inner);
+        return inner;
+      })();
+      let lo = Number.POSITIVE_INFINITY;
+      let hi = Number.NEGATIVE_INFINITY;
+      for (const ring of both.toPolygons()) {
+        for (const point of ring) {
+          const s = alongTongues(piece.angle, point as [number, number])[0];
+          if (s < lo) lo = s;
+          if (s > hi) hi = s;
+        }
+      }
+      if (hi > lo && (lo > piece.sMin + 0.05 || hi < piece.sMax - 0.05)) {
+        const trimmed = placeTeethOnPiece(rings, options, [lo, hi]);
+        if (!trimmed) {
+          tooSmall += 1;
+          continue;
+        }
+        piece = trimmed;
+        need = needFor(piece);
+      }
+    }
     if (posReach < need - 1e-3 || negReach < need - 1e-3) {
       tooThin += 1;
       continue;
     }
-    const pieceSection = new runtime.CrossSection(piece.rings as [number, number][][], "EvenOdd");
-    created.push(pieceSection);
-    const above = pieceSection.intersect(sliceAt("pos", position + need));
-    created.push(above);
-    const below = pieceSection.intersect(sliceAt("neg", position - need));
-    created.push(below);
+    const { above, below } = sectionOf(piece, need);
     if (above.area() <= 1e-3 || below.area() <= 1e-3) {
       tooThin += 1;
       continue;

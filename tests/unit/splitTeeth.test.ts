@@ -15,6 +15,7 @@ import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import {
   MAX_TEETH_DEPTH,
+  MAX_TEETH_EDGE,
   MIN_TEETH_DEPTH,
   SPLIT_CONNECTOR_DEFAULTS,
   SPLIT_CONNECTOR_KINDS,
@@ -107,6 +108,11 @@ describe("interlocking teeth options & fit-printer rules", () => {
     expect(clamped.teethShape).toBe("square");
     expect(clamped.teethDepth).toBe(MAX_TEETH_DEPTH);
     expect(clamped.teethTurn).toBe(-90);
+
+    expect(defaults.teethEdge).toBe(0);
+    expect(normalizeSplitConnectorOptions({ kind: "teeth", teethEdge: 3 }).teethEdge).toBe(3);
+    expect(normalizeSplitConnectorOptions({ kind: "teeth", teethEdge: -4 }).teethEdge).toBe(0);
+    expect(normalizeSplitConnectorOptions({ kind: "teeth", teethEdge: 500 }).teethEdge).toBe(MAX_TEETH_EDGE);
 
     const tooLow = normalizeSplitConnectorOptions({ kind: "teeth", teethDepth: 0.1 });
     expect(tooLow.teethDepth).toBe(MIN_TEETH_DEPTH);
@@ -355,5 +361,31 @@ describe("splitting with interlocking teeth (Manifold geometry)", () => {
     expect(preview.teeth).toHaveLength(1);
     expect(preview.teeth![0].front).toHaveLength(2 * 4 + 2);
     expect(preview.teeth![0].back).toHaveLength(2 * 4 + 2);
+  });
+  // Discussion #2800 (AussiePaul60): at the rim of a round part both halves are too low for a tooth, so the row stops short of it.
+  it("leaves straight ends at the rim of a round part and where asked for", async () => {
+    const rodX = (preview: Awaited<ReturnType<typeof previewSplitConnectors>>) => {
+      // The tooth row runs across the depth (teethTurn 90), so its reach is the ribbon's extent in z.
+      return Math.max(...preview.teeth![0].front.map((point) => Math.abs(point[2])));
+    };
+    const round = shape("round", "cylinder", 30, 40);
+    const trimmed = await previewSplitConnectors([round], cutX, { ...triangleTeeth, teethTurn: 90 });
+    expect(trimmed.tally.placed).toBeGreaterThan(0);
+    expect(rodX(trimmed)).toBeLessThan(14.7);
+
+    const flat = box("flat", 30, 30, 40);
+    const rectangle = await previewSplitConnectors([flat], cutX, { ...triangleTeeth, teethTurn: 90 });
+    expect(rodX(rectangle)).toBeCloseTo(15, 1);
+    const withEdge = await previewSplitConnectors([flat], cutX, { ...triangleTeeth, teethTurn: 90, teethEdge: 3 });
+    expect(withEdge.tally.placed).toBeGreaterThan(0);
+    expect(rodX(withEdge)).toBeCloseTo(12, 1);
+
+    const split = await splitShapeByPlane(round, cutX, { ...triangleTeeth, teethTurn: 90 });
+    if (!split.parts) throw new Error(split.error);
+    expect(split.connectors?.placed).toBeGreaterThan(0);
+    for (const half of split.parts) {
+      expect(openBoundaryEdgeCount(half)).toBe(0);
+      expect(shellCount(half)).toBe(1);
+    }
   });
 });

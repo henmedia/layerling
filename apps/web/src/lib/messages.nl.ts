@@ -7466,6 +7466,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "split.teethShapeSquare": "Vierkant (vingerlas)",
   "split.teethDepth": "Tanddiepte",
   "split.teethTurn": "Richting",
+  "split.teethEdge": "Rechte uiteinden (0 = alleen bij de rand)",
   "split.teethNoRoom": "Er passen geen tanden op het snijvlak, dus de delen worden zonder gesplitst. Een kleinere tanddiepte of minder tanden passen misschien wel.",
   "split.teethTooSmallOne": "Eén snijvlak is te klein voor vertanding.",
   "split.teethTooSmallMany": "{count} snijvlakken zijn te klein voor vertanding.",

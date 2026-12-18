@@ -7449,6 +7449,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "split.teethShapeSquare": "方形（指接榫）",
   "split.teethDepth": "齿深",
   "split.teethTurn": "方向",
+  "split.teethEdge": "直线端 (0 = 仅在边缘)",
   "split.teethNoRoom": "切面空间不足，无法生成咬合齿，将直接分割。减小齿深或减少齿数可能会合适。",
   "split.teethTooSmallOne": "有 1 个切面太小，无法生成咬合齿。",
   "split.teethTooSmallMany": "有 {count} 个切面太小，无法生成咬合齿。",

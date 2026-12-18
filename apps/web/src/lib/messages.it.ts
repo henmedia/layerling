@@ -7523,6 +7523,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "split.teethShapeSquare": "Quadrata (incastro a dita)",
   "split.teethDepth": "Profondità denti",
   "split.teethTurn": "Direzione",
+  "split.teethEdge": "Estremità dritte (0 = solo al bordo)",
   "split.teethNoRoom": "Nessun dente entra nella faccia di taglio: le parti verranno divise senza. Una profondità minore o meno denti potrebbero entrare.",
   "split.teethTooSmallOne": "Una faccia di taglio è troppo piccola per i denti a incastro.",
   "split.teethTooSmallMany": "{count} facce di taglio sono troppo piccole per i denti a incastro.",

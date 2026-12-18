@@ -162,6 +162,7 @@ summary: 簡單的形狀如何變成內孔、槽與凹槽，以及之後如何�
 使用 {{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}} 和 {{ui:split.connectors.dovetail}} 時，凸銷、止口或榫舌始終位於平面箭頭後方的一半（負側），孔、凹槽或榫槽則位於箭頭指向的一半（正側）。點擊 {{ui:split.swapSides}} 可原地翻轉平面，在不移動切面的情況下互換兩半的角色。燕尾榫在某一刀中，如果帶減號的那一半比帶加號的那一半能容納更多凹槽（例如零件只在切口一側加厚），會自動互換兩半的角色，這樣每一刀都能保留它的榫舌。
 
 **{{ui:split.connectors.teeth}}** 會將切縫沿每個切面的長邊方向變為交錯咬合的齒列，並筆直貫穿厚度，使兩半緊密嚙合並可平放無支撐列印。可選擇 {{ui:split.teethShapeTriangle}}（鋸齒）或 {{ui:split.teethShapeSquare}}（指接榫）。{{ui:split.teethDepth}} 設定垂直於切面的總齒深（兩側各佔一半，1.5 至 20 mm），{{ui:split.connectorCount}} 設定每塊切面的齒對數（0 為自動），{{ui:split.teethTurn}} 可旋轉齒列方向，{{ui:split.connectorClearance}} 設定單側間隙。切面上的白色波浪帶用於預覽；過小或薄於齒深的切面會直接平切並在面板提示。
+{{ui:split.teethEdge}} 會在齒列兩端各留一段沒有齒的直線段。在圓形零件的邊緣處，如果兩半太低放不下一個齒，齒列會自動在邊緣前停下，因此那裡不會留下很薄的齒。
 
 {{ui:split.connectors.magnets}} 會在每一半上各挖一個圓形磁鐵槽，隔著切面正面相對，每個槽下方都有較窄的膠槽，和 {{ui:magnetPocket.title}} 工具做的一樣。兩半吸在一起，又能分開。{{ui:magnetPocket.size}} 提供 2 × 1 到 12 × 3 公釐的常見磁鐵，也可以設定 {{ui:magnetPocket.diameter}} 和 {{ui:magnetPocket.height}}；{{ui:split.connectorClearance}} 是磁鐵四周的間隙。壁厚或厚度不夠的位置會被跳過。壓入前先把每對合在一起確認相吸。
 

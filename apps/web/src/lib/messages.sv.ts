@@ -7538,6 +7538,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "split.teethShapeSquare": "Fyrkantig (fingerskarv)",
   "split.teethDepth": "Tanddjup",
   "split.teethTurn": "Riktning",
+  "split.teethEdge": "Raka ändar (0 = bara vid kanten)",
   "split.teethNoRoom": "Inga tänder får plats på snittytan, så delarna delas utan. Ett mindre tanddjup eller färre tänder kan få plats.",
   "split.teethTooSmallOne": "En snittyta är för liten för tänder.",
   "split.teethTooSmallMany": "{count} snittytor är för små för tänder.",

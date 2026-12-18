@@ -7441,6 +7441,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "split.teethShapeSquare": "사각형 (핑거 조인트)",
   "split.teethDepth": "이빨 깊이",
   "split.teethTurn": "방향",
+  "split.teethEdge": "직선 끝 (0 = 가장자리에서만)",
   "split.teethNoRoom": "절단면에 이빨이 들어갈 공간이 없어 연결 없이 분할합니다. 깊이를 줄이거나 개수를 줄이면 맞을 수 있습니다.",
   "split.teethTooSmallOne": "절단면 1곳이 너무 작아 맞물림 이빨을 만들 수 없습니다.",
   "split.teethTooSmallMany": "절단면 {count}곳이 너무 작아 맞물림 이빨을 만들 수 없습니다.",

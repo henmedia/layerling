@@ -7444,6 +7444,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "split.teethShapeSquare": "Carrée (assemblage à doigts)",
   "split.teethDepth": "Profondeur des dents",
   "split.teethTurn": "Direction",
+  "split.teethEdge": "Extrémités droites (0 = seulement au bord)",
   "split.teethNoRoom": "Aucune dent ne tient sur la face de coupe ; les pièces seront séparées sans. Une profondeur moindre ou moins de dents peuvent convenir.",
   "split.teethTooSmallOne": "Une face de coupe est trop petite pour des dents emboîtées.",
   "split.teethTooSmallMany": "{count} faces de coupe sont trop petites pour des dents emboîtées.",

@@ -7806,6 +7806,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.teethShapeSquare": "Prostokątne (wczepy palcowe)",
   "split.teethDepth": "Głębokość zębów",
   "split.teethTurn": "Kierunek",
+  "split.teethEdge": "Proste końce (0 = tylko przy brzegu)",
   "split.teethNoRoom": "Na przekroju nie mieszczą się zęby, więc części zostaną podzielone bez nich. Mniejsza głębokość lub mniej zębów może się zmieścić.",
   "split.teethTooSmallOne": "Jeden przekrój jest za mały na zazębienie.",
   "split.teethTooSmallMany": "{count} przekrojów jest za małych na zazębienie.",

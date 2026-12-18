@@ -6218,6 +6218,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.teethShapeSquare": "Pravokotna (zobati spoj)",
   "split.teethDepth": "Globina zob",
   "split.teethTurn": "Smer",
+  "split.teethEdge": "Ravni konci (0 = samo ob robu)",
   "split.teethNoRoom": "Na rezni ploskvi ni prostora za ozobje, zato bodo deli razdeljeni brez njega. Manjša globina ali manj zob bi morda ustrezalo.",
   "split.teethTooSmallOne": "Ena rezna ploskev je premajhna za ozobje.",
   "split.teethTooSmallMany": "{count} reznih ploskev je premajhnih za ozobje.",

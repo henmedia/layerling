@@ -7609,6 +7609,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "split.teethShapeSquare": "Hranatý (cinkovaný)",
   "split.teethDepth": "Hloubka zubu",
   "split.teethTurn": "Směr",
+  "split.teethEdge": "Rovné konce (0 = jen u okraje)",
   "split.teethNoRoom": "Na řezné ploše se ozubení nevejde, díly se rozdělí bez něj. Může pomoci menší hloubka nebo méně zubů.",
   "split.teethTooSmallOne": "Jedna řezná plocha je příliš malá pro ozubení.",
   "split.teethTooSmallMany": "{count} řezných ploch je příliš malých pro ozubení.",

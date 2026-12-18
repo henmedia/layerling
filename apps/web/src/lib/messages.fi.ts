@@ -7441,6 +7441,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "split.teethShapeSquare": "Neliö (sormiliitos)",
   "split.teethDepth": "Hampaan syvyys",
   "split.teethTurn": "Suunta",
+  "split.teethEdge": "Suorat päät (0 = vain reunalla)",
   "split.teethNoRoom": "Leikkauspintaan ei mahdu hampaita, joten osat jaetaan ilman niitä. Matalampi syvyys tai harvempi hammastus voi mahtua.",
   "split.teethTooSmallOne": "Yksi leikkauspinta on liian pieni hammastukselle.",
   "split.teethTooSmallMany": "{count} leikkauspintaa on liian pieniä hammastukselle.",

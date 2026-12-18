@@ -8123,6 +8123,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.teethShapeSquare": "Прямоугольная (шиповое соединение)",
   "split.teethDepth": "Глубина зубцов",
   "split.teethTurn": "Направление",
+  "split.teethEdge": "Прямые концы (0 = только у края)",
   "split.teethNoRoom": "Зубцы не помещаются на плоскости среза, поэтому детали будут разделены без них. Попробуйте меньшую глубину или меньше зубцов.",
   "split.teethTooSmallOne": "Одна поверхность среза слишком мала для зубцов.",
   "split.teethTooSmallMany": "{count} поверхностей среза слишком малы для зубцов.",

@@ -7138,6 +7138,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "split.teethShapeSquare": "Firkantet (fingersamling)",
   "split.teethDepth": "Tanddybde",
   "split.teethTurn": "Retning",
+  "split.teethEdge": "Lige ender (0 = kun ved kanten)",
   "split.teethNoRoom": "Ingen tænder passer på snitfladen, så delene deles uden. En mindre tanddybde eller færre tænder passer måske.",
   "split.teethTooSmallOne": "Én snitflade er for lille til tænder.",
   "split.teethTooSmallMany": "{count} snitflader er for små til tænder.",

@@ -7466,6 +7466,7 @@ export const MESSAGES_EN = {
   "split.teethShapeSquare": "Square (finger joint)",
   "split.teethDepth": "Tooth depth",
   "split.teethTurn": "Direction",
+  "split.teethEdge": "Straight ends (0 = at the rim only)",
   "split.teethNoRoom": "No teeth fit on the cut face, so the parts will be split without. A shallower tooth depth or fewer teeth may fit.",
   "split.teethTooSmallOne": "One cut face is too small for interlocking teeth.",
   "split.teethTooSmallMany": "{count} cut faces are too small for interlocking teeth.",

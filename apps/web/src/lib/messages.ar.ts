@@ -8043,6 +8043,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.teethShapeSquare": "مربع (تعشيق أصابع)",
   "split.teethDepth": "عمق السن",
   "split.teethTurn": "الاتجاه",
+  "split.teethEdge": "نهايات مستقيمة (0 = عند الحافة فقط)",
   "split.teethNoRoom": "لا تتسع مساحة وجه القطع لأسنان متشابكة، لذلك ستُقسم الأجزاء بدونها. قد يناسب عمق أقل أو عدد أقل من الأسنان.",
   "split.teethTooSmallOne": "أحد وجوه القطع صغير جداً للأسنان المتشابكة.",
   "split.teethTooSmallMany": "{count} وجوه قطع صغيرة جداً للأسنان المتشابكة.",

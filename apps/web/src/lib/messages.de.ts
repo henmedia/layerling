@@ -7465,6 +7465,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "split.teethShapeSquare": "Eckig (Fingerzinken)",
   "split.teethDepth": "Zahntiefe",
   "split.teethTurn": "Richtung",
+  "split.teethEdge": "Gerade Enden (0 = nur am Rand)",
   "split.teethNoRoom": "Auf der Schnittfläche passen keine Zähne, die Teile werden ohne geteilt. Eine geringere Zahntiefe oder weniger Zähne passen vielleicht.",
   "split.teethTooSmallOne": "Eine Schnittfläche ist zu klein für eine Verzahnung.",
   "split.teethTooSmallMany": "{count} Schnittflächen sind zu klein für eine Verzahnung.",

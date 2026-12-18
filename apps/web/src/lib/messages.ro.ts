@@ -7637,6 +7637,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.teethShapeSquare": "Pătrată (îmbinare în dinți)",
   "split.teethDepth": "Adâncimea dinților",
   "split.teethTurn": "Direcție",
+  "split.teethEdge": "Capete drepte (0 = doar la margine)",
   "split.teethNoRoom": "Nu încap dinți pe fața de tăiere, așa că piesele vor fi împărțite fără ei. O adâncime mai mică sau mai puțini dinți pot încăpea.",
   "split.teethTooSmallOne": "O față de tăiere este prea mică pentru dinți de îmbinare.",
   "split.teethTooSmallMany": "{count} fețe de tăiere sunt prea mici pentru dinți de îmbinare.",

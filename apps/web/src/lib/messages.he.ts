@@ -7621,6 +7621,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.teethShapeSquare": "מרובע (חיבור אצבעות)",
   "split.teethDepth": "עומק השן",
   "split.teethTurn": "כיוון",
+  "split.teethEdge": "קצוות ישרים (0 = רק בשפה)",
   "split.teethNoRoom": "אין מקום לשיניים על פני החיתוך, ולכן החלקים יפוצלו בלעדיהן. עומק קטן יותר או פחות שיניים עשויים להתאים.",
   "split.teethTooSmallOne": "פאת חיתוך אחת קטנה מדי לשיניים משתלבות.",
   "split.teethTooSmallMany": "{count} פאות חיתוך קטנות מדי לשיניים משתלבות.",
