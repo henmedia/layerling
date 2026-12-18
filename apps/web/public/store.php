@@ -1326,6 +1326,9 @@ function handle_create_folder(string $root, string $folder, string $name): void
         fail('A folder of that name is already there', 409);
     }
     if (!@mkdir($target, 0775)) {
+        if (path_exists($target)) {
+            fail('A folder of that name is already there', 409);
+        }
         fail('The folder could not be created', 500);
     }
     send_json(['created' => true, 'path' => folder_key($root, $target)], 201);
@@ -1357,6 +1360,9 @@ function handle_rename_folder(string $root, string $folder, string $name): void
         fail('That folder is already called that', 409);
     }
     $target = $parent . DIRECTORY_SEPARATOR . $name;
+    // Lock the hidden target slot so two concurrent renames into the same name never race on rename()
+    // (which returns 500 on Windows or silently replaces an empty directory on POSIX).
+    acquire_lock($parent . DIRECTORY_SEPARATOR . '.' . $name . '.dir');
     // A file system that ignores case reports the folder itself as being in
     // the way when only the spelling of the name changes. That one is allowed.
     // One that minds case may hold a second folder of exactly that name, which
@@ -1411,6 +1417,7 @@ function handle_move_folder(string $root, string $folder, string $requestedTarge
     }
     $name = basename($folder);
     $destination = $target . DIRECTORY_SEPARATOR . $name;
+    acquire_lock($target . DIRECTORY_SEPARATOR . '.' . $name . '.dir');
     $lowerName = function_exists('mb_strtolower') ? mb_strtolower($name, 'UTF-8') : strtolower($name);
     foreach (scandir($target) ?: [] as $entry) {
         if ($entry === '.' || $entry === '..') {

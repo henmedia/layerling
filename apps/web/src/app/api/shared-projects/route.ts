@@ -800,7 +800,12 @@ async function createFolder(root: string, folder: string, name: string) {
   if (await pathExists(target)) {
     throw new RequestFailure("A folder of that name is already there", 409);
   }
-  await fs.mkdir(target).catch(diskFailure(new RequestFailure("The folder could not be created", 500)));
+  await fs.mkdir(target).catch((error: unknown) => {
+    if ((error as NodeJS.ErrnoException).code === "EEXIST") {
+      throw new RequestFailure("A folder of that name is already there", 409);
+    }
+    diskFailure(new RequestFailure("The folder could not be created", 500))(error);
+  });
   return NextResponse.json({ created: true, path: folderKey(root, target) }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
 
@@ -821,23 +826,30 @@ async function renameFolder(root: string, folder: string, name: string) {
   const current = path.basename(folder);
   if (wanted === current) throw new RequestFailure("That folder is already called that", 409);
   const target = path.join(path.dirname(folder), wanted);
-  // A file system that ignores case reports the folder itself as being in the
-  // way when only the spelling of the name changes. That one is allowed. One
-  // that minds case may hold a second folder of exactly that name, which
-  // rename() would replace if it is empty - so the parent's own listing decides.
-  const sameFolderInOtherCase = wanted.toLowerCase() === current.toLowerCase();
-  if (sameFolderInOtherCase) {
-    if ((await fs.readdir(path.dirname(folder))).includes(wanted)) {
+  // Lock the hidden target slot so two concurrent renames into the same name never race on rename()
+  // (which returns 500 on Windows or silently replaces an empty directory on POSIX).
+  const targetLock = await acquireLock(path.join(path.dirname(folder), `.${wanted}.dir`));
+  try {
+    // A file system that ignores case reports the folder itself as being in the
+    // way when only the spelling of the name changes. That one is allowed. One
+    // that minds case may hold a second folder of exactly that name, which
+    // rename() would replace if it is empty - so the parent's own listing decides.
+    const sameFolderInOtherCase = wanted.toLowerCase() === current.toLowerCase();
+    if (sameFolderInOtherCase) {
+      if ((await fs.readdir(path.dirname(folder))).includes(wanted)) {
+        throw new RequestFailure("A folder of that name is already there", 409);
+      }
+    } else if (await pathExists(target)) {
       throw new RequestFailure("A folder of that name is already there", 409);
     }
-  } else if (await pathExists(target)) {
-    throw new RequestFailure("A folder of that name is already there", 409);
+    await fs.rename(folder, target).catch(diskFailure(new RequestFailure("The folder could not be renamed", 500)));
+    return NextResponse.json(
+      { renamed: true, from: folderKey(root, folder), path: folderKey(root, target) },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } finally {
+    await releaseLocks(targetLock);
   }
-  await fs.rename(folder, target).catch(diskFailure(new RequestFailure("The folder could not be renamed", 500)));
-  return NextResponse.json(
-    { renamed: true, from: folderKey(root, folder), path: folderKey(root, target) },
-    { headers: { "Cache-Control": "no-store" } },
-  );
 }
 
 /**
@@ -856,18 +868,23 @@ async function moveFolder(root: string, folder: string, requestedTarget: string)
   }
   const name = path.basename(folder);
   const destination = path.join(target, name);
-  const existing = await fs.readdir(target).catch(diskFailure(new RequestFailure("The folder could not be moved", 500)));
-  if (
-    existing.some((entry) => entry.toLowerCase() === name.toLowerCase())
-    || await pathExists(destination)
-  ) {
-    throw new RequestFailure("A folder of that name is already there", 409);
+  const targetLock = await acquireLock(path.join(target, `.${name}.dir`));
+  try {
+    const existing = await fs.readdir(target).catch(diskFailure(new RequestFailure("The folder could not be moved", 500)));
+    if (
+      existing.some((entry) => entry.toLowerCase() === name.toLowerCase())
+      || await pathExists(destination)
+    ) {
+      throw new RequestFailure("A folder of that name is already there", 409);
+    }
+    await fs.rename(folder, destination).catch(diskFailure(new RequestFailure("The folder could not be moved", 500)));
+    return NextResponse.json(
+      { moved: true, from: folderKey(root, folder), path: folderKey(root, destination) },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } finally {
+    await releaseLocks(targetLock);
   }
-  await fs.rename(folder, destination).catch(diskFailure(new RequestFailure("The folder could not be moved", 500)));
-  return NextResponse.json(
-    { moved: true, from: folderKey(root, folder), path: folderKey(root, destination) },
-    { headers: { "Cache-Control": "no-store" } },
-  );
 }
 
 /**
