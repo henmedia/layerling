@@ -1028,6 +1028,12 @@ function shapesToManifoldUnion(runtime: ManifoldToplevel, shapes: WorkplaneShape
  */
 export type SplitPlaneArgs = Pick<ModelSplitPlane, "axis" | "normal" | "position"> & { connectorRoom?: SplitConnectorRoom; connectorDividers?: SplitFitDivider[] };
 
+/** User-facing message when a split source does not form a closed Manifold solid, without leaking raw Manifold status tokens. */
+export function splitNotClosedMessage(status?: string): string {
+  if (status === "ResultTooLarge") return t("error.outOfMemory");
+  return t("boltSplit.error.notClosed");
+}
+
 /**
  * The two halves of a shape's solid, cut by the plane with the skins of no thickness dropped, and the solid they were cut
  * from; or why there are none. What it makes goes into `created`, for the caller to free.
@@ -1036,7 +1042,7 @@ async function splitShapeHalves(shape: WorkplaneShape, plane: SplitPlaneArgs, cr
   const runtime = await getManifoldRuntime();
   let solid = runWithHoleFillTally(tally, () => shapeToManifoldSolid(runtime, shape, created));
   if (!solid || solid.status() !== "NoError" || solid.numTri() < 1) {
-    return { error: openHolesError(tally) ?? t("split.error.notClosed", { status: solid?.status() ?? "empty" }) };
+    return { error: openHolesError(tally) ?? splitNotClosedMessage(solid?.status()) };
   }
   const { closed: closedHoles } = summarizeHoleFillTally(tally);
   created.push(solid);
