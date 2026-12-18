@@ -442,7 +442,7 @@ Más información: [La lista de objetos](chapter:select-and-arrange#the-object-l
 
 Cualquier campo de longitud acepta una unidad detrás del número (`mm`, `cm`, `m`, `in` o `"`, `ft` o `'`, `stud`) y la convierte a la unidad del campo, incluidas fracciones de pulgada (`1 5/8 in`), varias unidades (`1 ft 2 in`) y sumas (`1 in + 3 mm`). Un porcentaje se aplica al valor actual: `50%` lo reduce a la mitad, `110%` añade una décima parte y `(40+10)%` también funciona. Una suma con signo de porcentaje como `10+10%` se deja sin leer porque podría significar 10,1 u 11: escribe `110%` o `10*1.1`.
 
-Más información: [Formas](chapter:shapes)
+Más información: [Formas](chapter:shapes#los-ajustes-de-la-forma)
 
 ## Impresión y exportación
 

@@ -442,7 +442,7 @@ Více: [Seznam objektů](chapter:select-and-arrange#the-object-list)
 
 Každé délkové pole přijímá jednotku za číslem (`mm`, `cm`, `m`, `in` nebo `"`, `ft` nebo `'`, `stud`) a převede ji na jednotku pole – včetně palcových zlomků (`1 5/8 in`), více jednotek (`1 ft 2 in`) i součtů (`1 in + 3 mm`). Procenta se vztahují k aktuální hodnotě: `50%` ji zmenší na polovinu, `110%` přidá desetinu, funguje i `(40+10)%`. Součet se znakem procent jako `10+10%` pole nepřijme, protože by mohl znamenat 10,1 nebo 11 – zadejte raději `110%` nebo `10*1.1`.
 
-Více: [Tvary](chapter:shapes)
+Více: [Tvary](chapter:shapes#nastaveni-tvaru)
 
 ## Tisk a export
 

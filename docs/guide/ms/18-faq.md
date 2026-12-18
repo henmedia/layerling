@@ -442,7 +442,7 @@ Lagi: [Senarai objek](chapter:select-and-arrange#the-object-list)
 
 Mana-mana medan panjang menerima unit selepas nombor (`mm`, `cm`, `m`, `in` atau `"`, `ft` atau `'`, `stud`) dan menukarnya kepada unit medan — termasuk pecahan inci (`1 5/8 in`), beberapa unit (`1 ft 2 in`) dan hasil tambah (`1 in + 3 mm`). Peratusan dikenakan pada nilai semasa: `50%` membahagi dua, `110%` menambah sepersepuluh, dan `(40+10)%` juga berfungsi. Hasil tambah dengan tanda peratus seperti `10+10%` diabaikan kerana ia boleh bermaksud 10.1 atau 11 — taip `110%` atau `10*1.1` sebaliknya.
 
-Lagi: [Bentuk](chapter:shapes)
+Lagi: [Bentuk](chapter:shapes#tetapan-bentuk)
 
 ## Pencetakan dan eksport
 

@@ -442,7 +442,7 @@ Mer: [Objektlistan](chapter:select-and-arrange#the-object-list)
 
 Varje längdfält tar emot en enhet efter talet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) och räknar om den till fältets enhet – inklusive tumbråk (`1 5/8 in`), flera enheter (`1 ft 2 in`) och summor (`1 in + 3 mm`). En procentsats räknas av det aktuella värdet: `50%` halverar det, `110%` lägger till en tiondel och `(40+10)%` fungerar också. En summa med procenttecken som `10+10%` lämnas oläst eftersom den kan betyda 10,1 eller 11 – skriv `110%` eller `10*1.1` i stället.
 
-Mer: [Former](chapter:shapes)
+Mer: [Former](chapter:shapes#formens-instaellningar)
 
 ## Utskrift och export
 

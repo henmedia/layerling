@@ -442,7 +442,7 @@ Per saperne di più: [L’elenco degli oggetti](chapter:select-and-arrange#the-o
 
 Ogni campo di lunghezza accetta un'unità dopo il numero (`mm`, `cm`, `m`, `in` o `"`, `ft` o `'`, `stud`) e la converte nell'unità del campo, comprese le frazioni di pollice (`1 5/8 in`), più unità (`1 ft 2 in`) e le somme (`1 in + 3 mm`). Una percentuale si applica al valore attuale: `50%` lo dimezza, `110%` aggiunge un decimo e anche `(40+10)%` funziona. Una somma con il segno percentuale come `10+10%` viene ignorata perché potrebbe significare 10,1 oppure 11: scrivi `110%` o `10*1.1`.
 
-Per saperne di più: [Forme](chapter:shapes)
+Per saperne di più: [Forme](chapter:shapes#le-impostazioni-della-forma)
 
 ## Stampa ed esportazione
 

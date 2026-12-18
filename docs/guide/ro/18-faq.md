@@ -442,7 +442,7 @@ Mai mult: [Lista de obiecte](chapter:select-and-arrange#the-object-list)
 
 Orice câmp de lungime acceptă o unitate după număr (`mm`, `cm`, `m`, `in` sau `"`, `ft` sau `'`, `stud`) și o convertește în unitatea câmpului — inclusiv fracții de inch (`1 5/8 in`), mai multe unități (`1 ft 2 in`) și sume (`1 in + 3 mm`). Un procent se aplică valorii curente: `50%` o înjumătățește, `110%` adaugă o zecime și `(40+10)%` funcționează la fel. O sumă cu semnul procent precum `10+10%` rămâne necitită deoarece poate însemna 10,1 sau 11 — tastează `110%` sau `10*1.1`.
 
-Mai mult: [Forme](chapter:shapes)
+Mai mult: [Forme](chapter:shapes#setarile-formei)
 
 ## Printare și export
 

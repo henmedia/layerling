@@ -442,7 +442,7 @@ Mais informações: [A lista de objetos](chapter:select-and-arrange#the-object-l
 
 Qualquer campo de comprimento aceita uma unidade após o número (`mm`, `cm`, `m`, `in` ou `"`, `ft` ou `'`, `stud`) e converte-a para a unidade do campo — incluindo frações de polegada (`1 5/8 in`), várias unidades (`1 ft 2 in`) e somas (`1 in + 3 mm`). Uma percentagem aplica-se ao valor atual: `50%` reduz para metade, `110%` acrescenta um décimo e `(40+10)%` também funciona. Uma soma com sinal de percentagem como `10+10%` é ignorada porque poderia significar 10,1 ou 11 — escreva `110%` ou `10*1.1`.
 
-Mais informações: [Formas](chapter:shapes)
+Mais informações: [Formas](chapter:shapes#as-definicoes-da-forma)
 
 ## Impressão e exportação
 

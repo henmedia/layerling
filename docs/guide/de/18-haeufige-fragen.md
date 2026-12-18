@@ -442,7 +442,7 @@ Mehr dazu: [Die Objektliste](chapter:auswaehlen-und-anordnen#die-objektliste)
 
 Jedes Längenfeld versteht eine Einheit hinter der Zahl (`mm`, `cm`, `m`, `in` oder `"`, `ft` oder `'`, `stud`) und rechnet sie in die Einheit des Feldes um – auch mit Zollbrüchen (`1 5/8 in`), mehreren Einheiten (`1 ft 2 in`) und in Summen (`1 in + 3 mm`). Eine Prozentzahl gilt vom aktuellen Wert: `50%` halbiert ihn, `110%` schlägt ein Zehntel drauf, auch `(40+10)%` geht. Eine Summe mit Prozentzeichen wie `10+10%` bleibt ungelesen, weil sie 10,1 oder 11 meinen könnte – tippe stattdessen `110%` oder `10*1.1`.
 
-Mehr dazu: [Formen](chapter:formen)
+Mehr dazu: [Formen](chapter:formen#die-einstellungen-der-form)
 
 ## Drucken und Export
 

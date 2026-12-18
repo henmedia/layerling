@@ -442,7 +442,7 @@ Lisätietoja: [Kohdeluettelo](chapter:select-and-arrange#the-object-list)
 
 Jokainen pituuskenttä hyväksyy yksikön luvun perässä (`mm`, `cm`, `m`, `in` tai `"`, `ft` tai `'`, `stud`) ja muuntaa sen kentän yksikköön – myös tuumamurtoluvut (`1 5/8 in`), useat yksiköt (`1 ft 2 in`) ja laskutoimitukset (`1 in + 3 mm`). Prosenttiluku lasketaan nykyisestä arvosta: `50%` puolittaa sen, `110%` lisää kymmenyksen ja `(40+10)%` toimii myös. Summa, jossa on prosenttimerkki (kuten `10+10%`), jätetään lukematta, koska se voi tarkoittaa 10,1 tai 11 – kirjoita sen sijaan `110%` tai `10*1.1`.
 
-Lisätietoja: [Muodot](chapter:shapes)
+Lisätietoja: [Muodot](chapter:shapes#muodon-asetukset)
 
 ## Tulostaminen ja vienti
 

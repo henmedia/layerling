@@ -442,7 +442,7 @@ More: [The object list](chapter:select-and-arrange#the-object-list)
 
 Any length field accepts a unit after the number (`mm`, `cm`, `m`, `in` or `"`, `ft` or `'`, `stud`) and converts it to the field's unit — including inch fractions (`1 5/8 in`), several units (`1 ft 2 in`) and sums (`1 in + 3 mm`). A percentage applies to the current value: `50%` halves it, `110%` adds a tenth, `(40+10)%` works too. A sum with a percent sign like `10+10%` is left unread because it could mean 10.1 or 11 — type `110%` or `10*1.1` instead.
 
-More: [Shapes](chapter:shapes)
+More: [Shapes](chapter:shapes#the-shape-s-settings)
 
 ## Printing and export
 
