@@ -89,6 +89,58 @@ describe("fonts of one's own", () => {
     expect(ring[0].holes).toHaveLength(2);
   });
 
+  it("reads full name and falls back to family name across platform name tables (opentype.js 2.0)", async () => {
+    const opentype = (await import("opentype.js")) as unknown as {
+      Font: new (options: Record<string, unknown>) => {
+        names: Record<string, Record<string, Record<string, string>>>;
+        toArrayBuffer(): ArrayBuffer;
+      };
+      Glyph: new (options: Record<string, unknown>) => unknown;
+      Path: new () => { moveTo(x: number, y: number): void; lineTo(x: number, y: number): void; close(): void };
+      default?: unknown;
+    };
+    const { Font, Glyph, Path } = (opentype.Font ? opentype : opentype.default) as typeof opentype;
+    const makeFont = (familyName: string, styleName: string, mutate?: (names: Record<string, Record<string, Record<string, string>>>) => void) => {
+      const path = new Path();
+      path.moveTo(0, 0);
+      path.lineTo(500, 0);
+      path.lineTo(500, 600);
+      path.lineTo(0, 600);
+      path.close();
+      const glyphs = [
+        new Glyph({ name: ".notdef", advanceWidth: 600, path: new Path() }),
+        new Glyph({ name: "A", unicode: 0x41, advanceWidth: 600, path }),
+      ];
+      const font = new Font({ familyName, styleName, unitsPerEm: 1000, ascender: 800, descender: -200, glyphs });
+      mutate?.(font.names);
+      return font.toArrayBuffer();
+    };
+    // Full name from windows platform table.
+    const withFullName = await typefaceFromFontFile(makeFont("Alpha Sans", "Bold"), "fallback.ttf", runtime);
+    expect(withFullName.name).toBe("Alpha Sans Bold");
+    expect((withFullName.data as unknown as { familyName: string }).familyName).toBe("Alpha Sans Bold");
+    // Falls back to fontFamily when fullName is absent on all platforms.
+    const familyOnly = await typefaceFromFontFile(
+      makeFont("Beta Family", "Regular", (names) => {
+        for (const platform of Object.values(names)) delete platform.fullName;
+      }),
+      "fallback.ttf",
+      runtime,
+    );
+    expect(familyOnly.name).toBe("Beta Family");
+    expect((familyOnly.data as unknown as { familyName: string }).familyName).toBe("Beta Family");
+    // Platform preference: windows -> macintosh -> unicode.
+    const macFallback = await typefaceFromFontFile(
+      makeFont("Gamma Face", "Regular", (names) => {
+        delete names.windows;
+        names.macintosh.fullName = { en: "Gamma Mac" };
+      }),
+      "fallback.ttf",
+      runtime,
+    );
+    expect(macFallback.name).toBe("Gamma Mac");
+  });
+
   it("gives the same id over http, where the browser has no crypto.subtle", async () => {
     const bytes = fileBytes(pixelPath);
     const secure = await customFontId(bytes);

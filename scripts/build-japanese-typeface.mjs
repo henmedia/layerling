@@ -46,6 +46,7 @@ function glyphsByCharacter(font) {
   const byCharacter = new Map();
   for (let index = 0; index < font.glyphs.length; index += 1) {
     const glyph = font.glyphs.get(index);
+    if (!glyph) continue;
     for (const code of glyph.unicodes ?? (glyph.unicode !== undefined ? [glyph.unicode] : [])) {
       const char = String.fromCodePoint(code);
       if (!byCharacter.has(char)) byCharacter.set(char, glyph);
@@ -117,15 +118,24 @@ async function main() {
   const { commonJapaneseCharacters, level2JapaneseCharacters } = await import(pathToFileURL(join(root, "apps", "web", "src", "lib", "japaneseText.ts")).href);
   const outlineHelpers = await import(pathToFileURL(join(root, "apps", "web", "src", "lib", "customFonts.ts")).href);
   const { CHINESE_FILES, chineseFileCharacters } = await import(pathToFileURL(join(root, "apps", "web", "src", "lib", "chineseText.ts")).href);
-  const { parse } = await import("opentype.js");
+  const opentype = await import("opentype.js");
+  const parse = opentype.parse ?? opentype.default?.parse;
   const font = await readFont(source, parse);
   const resolution = font.unitsPerEm || 1000;
   const byCharacter = glyphsByCharacter(font);
   const english = (record) => record?.en ?? (record ? Object.values(record)[0] : undefined);
-  const fullName = english(font.names.fullName) ?? "Zen Maru Gothic Regular";
+  const fontNameField = (names, key) => {
+    if (!names) return undefined;
+    for (const platform of [names.windows, names.macintosh, names.unicode]) {
+      const value = english(platform?.[key]);
+      if (value) return value;
+    }
+    return undefined;
+  };
+  const fullName = fontNameField(font.names, "fullName") ?? "Zen Maru Gothic Regular";
   const head = font.tables.head;
   const header = {
-    familyName: english(font.names.fontFamily) ?? "Zen Maru Gothic",
+    familyName: fontNameField(font.names, "fontFamily") ?? "Zen Maru Gothic",
     ascender: font.ascender,
     descender: font.descender,
     underlinePosition: font.tables.post?.underlinePosition ?? -100,
@@ -133,7 +143,7 @@ async function main() {
     boundingBox: head ? { xMin: head.xMin, yMin: head.yMin, xMax: head.xMax, yMax: head.yMax } : { xMin: 0, yMin: font.descender, xMax: resolution, yMax: font.ascender },
     resolution,
   };
-  const cut = (characters, note, from = { byCharacter, fullName, license: english(font.names.license) }) => {
+  const cut = (characters, note, from = { byCharacter, fullName, license: fontNameField(font.names, "license") }) => {
     const glyphs = {};
     for (const char of characters) {
       const glyph = from.byCharacter.get(char);
@@ -148,7 +158,7 @@ async function main() {
   // The Chinese files are lent glyph by glyph, unscaled: the source must share the em of the Japanese face.
   const chineseFont = await readFont(chineseSource, parse);
   if ((chineseFont.unitsPerEm || 1000) !== resolution) throw new Error(`[japanese-typeface] ${chineseSource} has ${chineseFont.unitsPerEm} units per em, the Japanese face ${resolution}`);
-  const chinese = { byCharacter: glyphsByCharacter(chineseFont), fullName: english(chineseFont.names.fullName) ?? "Resource Han Rounded CN Regular", license: english(chineseFont.names.license) };
+  const chinese = { byCharacter: glyphsByCharacter(chineseFont), fullName: fontNameField(chineseFont.names, "fullName") ?? "Resource Han Rounded CN Regular", license: fontNameField(chineseFont.names, "license") };
   const chineseCuts = CHINESE_FILES.map((file) => {
     const characters = chineseFileCharacters(file);
     return { file, characters, cut: cut(characters, `${file} of apps/web/src/lib/chineseText.ts`, chinese) };

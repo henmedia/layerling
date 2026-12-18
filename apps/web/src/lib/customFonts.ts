@@ -466,7 +466,10 @@ function addArabicForms(font: OpentypeFont, byCharacter: Map<number, OpentypeGly
     if (!base) continue;
     forms.forEach((code, formIndex) => {
       const index = formIndex > 0 && code ? byForm[formIndex]?.get(base) : undefined;
-      if (index && index > 0 && index < font.glyphs.length) byCharacter.set(code, font.glyphs.get(index));
+      if (index && index > 0 && index < font.glyphs.length) {
+        const glyph = font.glyphs.get(index);
+        if (glyph) byCharacter.set(code, glyph);
+      }
     });
   }
   const ligatures = pairLigatures(gsub, ["rlig", "liga", "calt"]);
@@ -478,8 +481,14 @@ function addArabicForms(font: OpentypeFont, byCharacter: Map<number, OpentypeGly
     if (!alefIndex) continue;
     const isolated = ligatures.get(`${init.get(lam)},${fina.get(alefIndex)}`) ?? ligatures.get(`${lam},${alefIndex}`);
     const final = ligatures.get(`${medi.get(lam)},${fina.get(alefIndex)}`);
-    if (isolated && isolated > 0 && isolated < font.glyphs.length) byCharacter.set(forms[0], font.glyphs.get(isolated));
-    if (final && final > 0 && final < font.glyphs.length) byCharacter.set(forms[1], font.glyphs.get(final));
+    if (isolated && isolated > 0 && isolated < font.glyphs.length) {
+      const glyph = font.glyphs.get(isolated);
+      if (glyph) byCharacter.set(forms[0], glyph);
+    }
+    if (final && final > 0 && final < font.glyphs.length) {
+      const glyph = font.glyphs.get(final);
+      if (glyph) byCharacter.set(forms[1], glyph);
+    }
   }
 }
 
@@ -618,21 +627,29 @@ export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string,
   const signature = new TextDecoder("latin1").decode(new Uint8Array(bytes, 0, Math.min(4, bytes.byteLength)));
   if (signature === "wOF2") throw new CustomFontError("font-woff2");
   if (signature === "ttcf") throw new CustomFontError("font-collection");
-  const { parse } = await import("opentype.js");
-  let font: ReturnType<typeof parse>;
+  const opentype = await import("opentype.js");
+  const parse = opentype.parse ?? opentype.default?.parse;
+  let font: OpentypeFont;
   try {
     font = parse(bytes);
   } catch {
     throw new CustomFontError("font-unreadable");
   }
   const englishOrFirst = (record: Record<string, string> | undefined) => record?.en ?? (record ? Object.values(record)[0] : undefined);
-  const name = customFontName(englishOrFirst(font.names?.fullName) ?? englishOrFirst(font.names?.fontFamily), fileName);
+  const fontNameField = (key: string) => {
+    for (const platform of [font.names?.windows, font.names?.macintosh, font.names?.unicode]) {
+      const value = englishOrFirst(platform?.[key]);
+      if (value) return value;
+    }
+    return undefined;
+  };
+  const name = customFontName(fontNameField("fullName") ?? fontNameField("fontFamily"), fileName);
   const resolution = typeof font.unitsPerEm === "number" && Number.isFinite(font.unitsPerEm) && font.unitsPerEm > 0 ? font.unitsPerEm : 1000;
-  const byCharacter = new Map<number, ReturnType<typeof font.glyphs.get>>();
+  const byCharacter = new Map<number, OpentypeGlyph>();
   const glyphCount = font.glyphs?.length ?? 0;
   let unreadableGlyphs = 0;
   for (let index = 0; index < glyphCount; index += 1) {
-    let glyph: ReturnType<typeof font.glyphs.get>;
+    let glyph: OpentypeGlyph | undefined;
     try {
       glyph = font.glyphs.get(index);
     } catch {
@@ -662,7 +679,7 @@ export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string,
     if (!glyph) continue;
     // opentype.js parses TTF glyf/loca outlines lazily when glyph.path is read; a broken table offset or
     // out-of-range composite reference throws RangeError/TypeError here rather than in parse(bytes).
-    let commands: ReturnType<typeof font.glyphs.get>["path"]["commands"];
+    let commands: OpentypeGlyph["path"]["commands"];
     try {
       commands = glyph.path?.commands ?? [];
     } catch {
