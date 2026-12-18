@@ -2381,7 +2381,7 @@ export function WorkplaneViewport({
   const [fontPreview, setFontPreview] = useState<{ id: string; font: string } | null>(null);
   useEffect(() => onTextFontPreview((font) => {
     const id = selectedIdsRef.current.length === 1 ? selectedIdsRef.current[0] : null;
-    setFontPreview(font && id ? { id, font } : null);
+    setFontPreview((current) => (font && id ? (current?.id === id && current.font === font ? current : { id, font }) : null));
   }), []);
   const [snapOpen, setSnapOpen] = useState(false);
   // The snap menu a short middle click opens at the pointer (Discussion #1439).
@@ -3980,6 +3980,7 @@ export function WorkplaneViewport({
       if (!dragRef.current) setSegmentPaused(false);
     }
     selectedIdsRef.current = selectedIds;
+    setFontPreview(null);
     rebuildShapes(
       threeRef.current,
       shapesRef.current,

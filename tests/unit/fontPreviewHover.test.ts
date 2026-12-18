@@ -21,9 +21,12 @@ describe("font preview on hover (Discussion #2835)", () => {
     expect(inspector).toContain("onPreview={previewFont ? previewTextFont : undefined}");
     const picker = read("apps/web/src/components/workplane/FontPicker.tsx");
     expect(picker).toContain("onPreviewRef.current?.(null)");
+    // Round 1: the timer depends on the font pointed at, not on the options list (rebuilt on every render), or it re-armed every 120 ms.
+    expect(picker).toContain("}, [open, previewFont]);");
     const viewport = read("apps/web/src/components/WorkplaneViewport.tsx");
     expect(viewport).toContain("onTextFontPreview(");
     expect(viewport).toContain("{ ...shape, font: fontPreview.font }");
     expect(viewport).toContain("shownShapes,");
+    expect(viewport).toContain("current?.id === id && current.font === font ? current");
   });
 });

@@ -127,13 +127,13 @@ export function FontPicker({
   // The text in the 3D view wears the font the list points at; a short pause first, so moving over the list does not build every font.
   const onPreviewRef = useRef(onPreview);
   onPreviewRef.current = onPreview;
+  const pointed = open ? options[active] : undefined;
+  const previewFont = pointed && isFontValue(pointed.value) && pointed.value !== value ? pointed.value : null;
   useEffect(() => {
     if (!open || !onPreviewRef.current) return;
-    const option = options[active];
-    const font = option && isFontValue(option.value) && option.value !== value ? option.value : null;
-    const timer = window.setTimeout(() => onPreviewRef.current?.(font), font ? 120 : 0);
+    const timer = window.setTimeout(() => onPreviewRef.current?.(previewFont), previewFont ? 120 : 0);
     return () => window.clearTimeout(timer);
-  }, [open, active, options, value]);
+  }, [open, previewFont]);
   useEffect(() => {
     if (!open) return;
     return () => onPreviewRef.current?.(null);
