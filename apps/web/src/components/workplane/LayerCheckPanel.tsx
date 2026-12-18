@@ -15,6 +15,7 @@ import { t } from "@/lib/i18n";
 import { LAYER_CHECK_LIMITS, layerCheckMinimumWall, type LayerCheckOptions, type LayerCheckResult } from "@/lib/layerCheck";
 import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
+import { capturePointer } from "@/lib/pointerCapture";
 
 /** The settings the panel offers: everything of the check but the printer's volume, which comes from the workspace. */
 export type LayerCheckSettings = Omit<LayerCheckOptions, "buildVolume">;
@@ -121,7 +122,7 @@ function LayerSlider({
         style={{ height }}
         onKeyDown={onKey}
         onPointerDown={(event) => {
-          event.currentTarget.setPointerCapture(event.pointerId);
+          capturePointer(event.currentTarget, event.pointerId);
           pick(event);
         }}
         onPointerMove={(event) => {

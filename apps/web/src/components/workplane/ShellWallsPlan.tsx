@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import type { ShellDividerWall, ShellPocket, ShellScoop } from "@/lib/shellGridLimits";
 import { shellScoopSidesOf, shellWallEnds, shellWallFromEnds, shellWallQuad, type ShellCompartment } from "@/lib/shellWalls";
+import { capturePointer } from "@/lib/pointerCapture";
 
 /*
  * Hollow, the dividers set by hand, drawn from above: the inside of the box with its compartments and walls, the
@@ -142,7 +143,7 @@ export function ShellWallsPlan({
     const at = place(event);
     drag.current = { index, part, x: at.x, z: at.z, wall: walls[index], pointer: event.pointerId };
     try {
-      svgRef.current?.setPointerCapture?.(event.pointerId);
+      capturePointer(svgRef.current, event.pointerId);
     } catch {
       // A pointer the browser no longer knows cannot be held; the drag then ends where the pointer leaves the drawing.
     }

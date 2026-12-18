@@ -22,6 +22,7 @@ const svgLoader = new SVGLoader();
 type SvgPathStyle = {
   fill?: string;
   fillOpacity?: number;
+  fillRule?: string;
   opacity?: number;
   stroke?: string;
   strokeOpacity?: number;
@@ -885,7 +886,13 @@ function extrusionProfileFromPath(path: THREE.ShapePath) {
   profile.color.copy(path.color);
   profile.subPaths.push(...closedSubPaths);
   const userData = (path as THREE.ShapePath & { userData?: { style?: SvgPathStyle; node?: Element } }).userData;
-  (profile as THREE.ShapePath & { userData?: { style?: SvgPathStyle; node?: Element } }).userData = userData;
+  // A closed-stroke path has fill="none", so fill-rule was never visually relevant in the drawing; ShapePath.toShapes
+  // defaults to "nonzero" and would drop a same-winding inner hole unless we default stroke profiles to "evenodd"
+  // (matching pre-r185 SVGLoader.createShapes and separate closed-stroke elements).
+  (profile as THREE.ShapePath & { userData?: { style?: SvgPathStyle; node?: Element } }).userData = {
+    ...userData,
+    style: { ...userData?.style, fillRule: userData?.style?.fillRule ?? "evenodd" },
+  };
   return profile;
 }
 
@@ -1778,11 +1785,15 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
     throw new Error("SVG has no readable visible filled or closed-stroke paths");
   }
 
-  // A damaged path that cannot be read is left out and counted with the others below.
+  // A damaged path that cannot be read is left out and counted with the others below. three.js before r185 threw on
+  // one whose numbers run out of range (a radius of 1e400); ShapePath.toShapes gives it back with points at infinity.
   let unreadablePaths = 0;
+  const finite = (outline: THREE.Path) => outline.getPoints().every((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
   const sourceShapes = profilePaths.flatMap((path) => {
     try {
-      return SVGLoader.createShapes(path);
+      const pathShapes = path.toShapes();
+      if (!pathShapes.every((shape) => finite(shape) && shape.holes.every(finite))) throw new Error("The path has points out of range");
+      return pathShapes;
     } catch {
       unreadablePaths += 1;
       return [];

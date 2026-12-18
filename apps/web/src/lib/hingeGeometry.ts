@@ -1030,3 +1030,44 @@ export function hingeLocalParts(shape: HingeShapeFields): HingeLocalPart[] {
   }
   return parts;
 }
+
+/**
+ * A hinge scaled the same in all three directions (Keep proportions, a percentage, a handle with Shift, a group opened
+ * again, the AI tool; Discussion #2845) keeps its pin, leaf, cones, corners and knuckles in the same proportion to its
+ * knuckle: left in millimetres the pin stayed 3 mm in a hinge twice the size and rattled in its bores. A change of one
+ * size, or of two, is the user's own and leaves them alone. Sizes snapped to a grid are not quite alike, so the three
+ * may differ by `UNIFORM_SCALE_TOLERANCE`. The play is a printer's, not a size, and stays.
+ */
+const UNIFORM_SCALE_TOLERANCE = 0.05;
+
+export function hingeScaledPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (shape.kind !== "hinge") return patch;
+  const ratio = (next: number | undefined, current: number | undefined) => (Number.isFinite(next) && (next as number) > 0 && (current ?? 0) > 0 ? (next as number) / (current as number) : NaN);
+  const factor = ratio(patch.height, shape.height);
+  const widthFactor = ratio(patch.width, shape.width);
+  const depthFactor = ratio(patch.depth, shape.depth ?? shape.size ?? shape.width);
+  if (!Number.isFinite(factor) || Math.abs(factor - 1) < 1e-6) return patch;
+  if (!Number.isFinite(widthFactor) || !Number.isFinite(depthFactor)) return patch;
+  if (Math.abs(widthFactor / factor - 1) > UNIFORM_SCALE_TOLERANCE || Math.abs(depthFactor / factor - 1) > UNIFORM_SCALE_TOLERANCE || Math.abs(widthFactor / depthFactor - 1) > UNIFORM_SCALE_TOLERANCE) return patch;
+  const clearance = normalizeHingeClearance(shape.hingeClearance);
+  const style = normalizeHingeStyle(shape.hingeStyle, shape.hingePinless);
+  const height = patch.height as number;
+  const next: Partial<WorkplaneShape> = {};
+  const pin = normalizeHingePinDiameter(normalizeHingePinDiameter(shape.hingePinDiameter, shape.height, clearance) * factor, height, clearance);
+  next.hingePinDiameter = pin;
+  // A cone has one knuckle's length to grow in, not the whole hinge's.
+  const knuckle = normalizeHingeKnuckleWidth(shape.hingeKnuckleWidth);
+  const scaledKnuckle = knuckle !== undefined ? normalizeHingeKnuckleWidth(knuckle * factor) : undefined;
+  const knuckleLength = hingePlan({ ...shape, ...patch, hingePinDiameter: pin, ...(scaledKnuckle !== undefined && !("hingeKnuckleWidth" in patch) ? { hingeKnuckleWidth: scaledKnuckle } : {}) }).knuckleLength;
+  // The leaf is always written: left to its default it kept the old thickness while the pin grew.
+  const leaf = normalizeHingeLeafThickness(shape.hingeLeafThickness, shape.height, normalizeHingePinDiameter(shape.hingePinDiameter, shape.height, clearance), clearance, style) * factor;
+  const maxLeaf = hingeMaxLeafThickness(height, pin, clearance, style, shape.hingeLeafStyle === "raised");
+  next.hingeLeafThickness = clamp(leaf, Math.min(MIN_HINGE_LEAF_THICKNESS, maxLeaf), maxLeaf);
+  const cone = shape.hingeConeSize;
+  if (cone !== undefined && cone > 0) next.hingeConeSize = Math.max(0.6, Math.min(cone * factor, Math.max(0.6, hingeLargestConeSize(knuckleLength, height, clearance))));
+  const corner = shape.hingeCornerRadius;
+  if (corner !== undefined && corner > 0) next.hingeCornerRadius = corner * factor;
+  if (scaledKnuckle !== undefined) next.hingeKnuckleWidth = scaledKnuckle;
+  for (const key of Object.keys(next) as Array<keyof typeof next>) if (key in patch) delete next[key];
+  return { ...patch, ...next };
+}

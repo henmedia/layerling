@@ -1,7 +1,8 @@
 import { getLanguage, translate, translatePlural, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/languages";
-import type { HistoryStepDescription, HistoryStepDetail } from "@/lib/historyStepDescription";
+import { historyStepShapeNames, type HistoryStepDescription, type HistoryStepDetail } from "@/lib/historyStepDescription";
 import { currentLengthUnitLabel, formatLengthMm } from "@/lib/measurementUnits";
+import { displayShapeNameIn } from "@/lib/shapeCatalog";
 
 /*
  * A step of the history as one line (#1023): its sentence and, where it set a measure, that measure in
@@ -29,12 +30,24 @@ const COUNTED_HISTORY_STEP_KEYS = new Set<MessageKey>([
   "historyStep.splitOne",
 ]);
 
+/** The step's values with editor-assigned shape names shown in `language`, like the object list. */
+function resolvedStepValues(language: Language, step: HistoryStepDescription): Record<string, string | number> | undefined {
+  const shapeNames = historyStepShapeNames(step);
+  if (!shapeNames || !step.values) return step.values;
+  const values: Record<string, string | number> = { ...step.values };
+  for (const [key, shape] of Object.entries(shapeNames)) {
+    values[key] = displayShapeNameIn(language, shape);
+  }
+  return values;
+}
+
 /** The step's sentence; one about several objects in the plural form the language has for their number. */
 function stepSentence(language: Language, step: HistoryStepDescription): string {
-  const count = step.values?.count;
+  const values = resolvedStepValues(language, step);
+  const count = values?.count;
   return typeof count === "number" && (step.key.endsWith("Many") || COUNTED_HISTORY_STEP_KEYS.has(step.key))
-    ? translatePlural(language, count, step.key, step.key, step.values)
-    : translate(language, step.key, step.values);
+    ? translatePlural(language, count, step.key, step.key, values)
+    : translate(language, step.key, values);
 }
 
 /** The step in the interface's language, with its measure. */

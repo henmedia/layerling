@@ -454,7 +454,7 @@ Saiba mais: [Exportando](chapter:files-and-saving#exporting)
 
 ### Por que meu STL fica dez vezes maior ou menor?
 
-Um arquivo STL não tem unidade, só números. O layerling os grava em milímetros. Um programa que os leia como centímetros mostra o modelo dez vezes maior. Escolha milímetros ao importar nele, ou exporte 3MF, que informa a unidade. Se o 3MF também ficar grande, verifique a unidade no layerling: com {{ui:scale.centimeters}} em {{ui:workspace.title}}, 10 significa 100 mm.
+Um arquivo STL não tem unidade, só números. O layerling os grava em milímetros. Um programa que os leia como centímetros mostra o modelo dez vezes maior. Escolha milímetros ao importar nele, ou exporte 3MF, que informa a unidade. Se o 3MF também ficar grande, verifique a unidade no layerling: com {{ui:scale.centimeters}} em {{ui:workspace.title}}, 10 significa 100 mm. Se um programa lê os números como polegadas, o modelo aparece 25,4 vezes maior: uma peça com 3,5 polegadas (88,9 mm) de altura chega com cerca de 90 polegadas. Escolha milímetros lá também.
 
 Saiba mais: [Exportando](chapter:files-and-saving#exporting)
 

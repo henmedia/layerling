@@ -904,6 +904,9 @@ export type PulleyShellPlan = { kind: "core"; core: ThreadShellCore } | { kind: 
 export function pulleyShellPlanOf(parts: readonly CadModifierMeshPart[]): PulleyShellPlan | null {
   if (parts.length !== 1) return null;
   const [part] = parts;
+  // A grating platform or a caged ladder is bars, rails and hoops: there is nothing to hollow, and the kernel would
+  // spend seconds finding that out (twelfth pass).
+  if (!part.hole && (part.enclosure?.kind === "gratingPlatform" || part.enclosure?.kind === "cagedLadder")) return { kind: "refuse" };
   const profile = part.profile;
   const pulley = profile?.pulley;
   if (!profile || !pulley || part.hole) return null;

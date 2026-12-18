@@ -11,6 +11,7 @@ import type { GridfinityAxis } from "@/lib/gridfinityGeometry";
 import { t } from "@/lib/i18n";
 import { formatCurrentLengthShort } from "@/lib/measurementUnits";
 import type { WorkplaneShape } from "@/types/layerling";
+import { capturePointer } from "@/lib/pointerCapture";
 
 /*
  * A Gridfinity bin's dividers dragged in the view (Discussion #1799), as Hollow's dividers by hand are (ShellWallsOverlay):
@@ -233,7 +234,7 @@ export function GridfinityDividersOverlay({
     const kept = compartment ? (grip.axis === "x" ? split?.positionsX : split?.positionsZ) : grip.axis === "x" ? shape.gridfinityDividerPositionsX : shape.gridfinityDividerPositionsZ;
     dragRef.current = { axis: grip.axis, index: grip.index, compartment, count: along.length, start: { position: pressed.position, kept }, at, client: { x: event.clientX, y: event.clientY }, pointer: event.pointerId, started: false, grip: event.currentTarget };
     try {
-      event.currentTarget.setPointerCapture(event.pointerId);
+      capturePointer(event.currentTarget, event.pointerId);
     } catch {
       // A pointer the browser no longer knows cannot be held; the drag then ends when it leaves the grip.
     }

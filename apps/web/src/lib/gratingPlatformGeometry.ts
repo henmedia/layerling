@@ -113,6 +113,14 @@ function gratingCacheKey(layout: GratingPlatformLayout) {
 
 type Sized = GratingPlatformFields & { width?: number; depth?: number; height?: number; size?: number };
 
+/** How far a box larger or smaller than the settings give stretches the platform along x, y and z. */
+export function gratingPlatformStretch(layout: GratingPlatformLayout, shape: Sized) {
+  // The size the settings give, from the layout already made (laying it out again would cost a second pass).
+  const natural = { width: layout.settings.platformLength, depth: layout.settings.platformWidth, height: layout.height };
+  const ratio = (box: number | undefined, own: number) => (finite(box) && box > 0 && own > 0 ? box / own : 1);
+  return { sx: ratio(shape.width ?? shape.size, natural.width), sy: ratio(shape.height, natural.height), sz: ratio(shape.depth ?? shape.size, natural.depth) };
+}
+
 /**
  * The platform's triangles in the shape's frame, nine numbers each: standing on y = 0, centred in x and z. A box larger
  * or smaller than the settings give stretches it.
@@ -149,12 +157,7 @@ export function gratingPlatformTriangles(shape: Sized): Float32Array {
   } else {
     base = loose(platformPieces(layout));
   }
-  // The size the settings give, from the layout already made (laying it out again would cost a second pass).
-  const natural = { width: layout.settings.platformLength, depth: layout.settings.platformWidth, height: layout.height };
-  const ratio = (box: number | undefined, own: number) => (finite(box) && box > 0 && own > 0 ? box / own : 1);
-  const sx = ratio(shape.width ?? shape.size, natural.width);
-  const sy = ratio(shape.height, natural.height);
-  const sz = ratio(shape.depth ?? shape.size, natural.depth);
+  const { sx, sy, sz } = gratingPlatformStretch(layout, shape);
   const positions = new Float32Array(base.length);
   for (let i = 0; i < base.length; i += 3) {
     positions[i] = base[i] * sx;

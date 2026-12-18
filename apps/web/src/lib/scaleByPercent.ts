@@ -3,6 +3,7 @@ import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS, cagedLadderNaturalSize, cagedLa
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampParts, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, normalizePipeClampWall, pipeClampPlan } from "@/lib/pipeClampPlan";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
+import { displayShapeName } from "@/lib/shapeCatalog";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { textFontsLoaded } from "@/lib/textFonts";
 import { curvedTextPatch } from "@/lib/textGeometry";
@@ -187,8 +188,8 @@ export function scaleShapesByPercent(
       continue;
     }
     const sizes = [shapeWidth(shape), shapeDepth(shape), shape.height].map((size) => size * factor);
-    if (sizes.some((size) => size < MIN_SIZE)) return { ok: false, reason: "tooSmall", name: shape.name };
-    if (sizes.some((size) => size > maxSize(shape) + 1e-9)) return { ok: false, reason: "tooLarge", name: shape.name };
+    if (sizes.some((size) => size < MIN_SIZE)) return { ok: false, reason: "tooSmall", name: displayShapeName(shape) };
+    if (sizes.some((size) => size > maxSize(shape) + 1e-9)) return { ok: false, reason: "tooLarge", name: displayShapeName(shape) };
     const own = mode === "each" ? worldBoxOfShapes([shape]) : together;
     const middle = own.getCenter(new THREE.Vector3());
     // The point it grows from: the middle of the box, at its bottom.

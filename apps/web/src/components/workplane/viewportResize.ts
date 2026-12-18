@@ -10,6 +10,7 @@ import { pipeClampPlan } from "@/lib/pipeClamp";
 import { type SelectionFrame } from "@/lib/liftGeometry";
 import { type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { edgeSnapGuide, snapResizeEdge, type EdgeSnapTarget, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
+import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { footprintFollowerPatch, scaledHorizontalShapePatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
@@ -779,7 +780,7 @@ export function resizeKeepingProportionsFromHeight(
       patch.z = cleanNearZero((patch.z ?? item.startShape.z) + across.z, 0.0005);
       patch.elevation = cleanNearZero(clamp((patch.elevation ?? 0) + across.y, MIN_ELEVATION, MAX_ELEVATION), 0.0005);
     }
-    return { id: item.id, patch };
+    return { id: item.id, patch: hingeScaledPatch(item.startShape, patch) };
   });
 }
 
@@ -1171,7 +1172,8 @@ export function scaleSelectionItems(
     });
     return {
       id: item.id,
-      patch: patchWithUniformHeightScale(item.startShape, patch, itemUniformScale, heightAnchorY),
+      // From the shape the drag began with, not step by step on the shape as it is (a pin held at its least size would stay small).
+      patch: hingeScaledPatch(item.startShape, patchWithUniformHeightScale(item.startShape, patch, itemUniformScale, heightAnchorY)),
     };
   });
 }

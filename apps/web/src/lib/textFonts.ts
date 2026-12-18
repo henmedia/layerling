@@ -17,15 +17,17 @@ import { textNeedsJapanese, textNeedsJapaneseLevel2 } from "@/lib/japaneseText";
  * lookup.
  */
 
+// The faces came with three.js until r185, which left its example fonts out of the package; they are kept in
+// src/fonts/three with their licences (MgOpen, Droid: Apache 2.0, Kenney: CC0).
 const fontLoaders = {
-  Multilanguage: () => import("three/examples/fonts/helvetiker_bold.typeface.json"),
-  Sans: () => import("three/examples/fonts/droid/droid_sans_bold.typeface.json"),
-  Serif: () => import("three/examples/fonts/droid/droid_serif_bold.typeface.json"),
-  Script: () => import("three/examples/fonts/gentilis_bold.typeface.json"),
-  Monospace: () => import("three/examples/fonts/droid/droid_sans_mono_regular.typeface.json"),
-  Rounded: () => import("three/examples/fonts/optimer_bold.typeface.json"),
+  Multilanguage: () => import("@/fonts/three/helvetiker_bold.typeface.json"),
+  Sans: () => import("@/fonts/three/droid/droid_sans_bold.typeface.json"),
+  Serif: () => import("@/fonts/three/droid/droid_serif_bold.typeface.json"),
+  Script: () => import("@/fonts/three/gentilis_bold.typeface.json"),
+  Monospace: () => import("@/fonts/three/droid/droid_sans_mono_regular.typeface.json"),
+  Rounded: () => import("@/fonts/three/optimer_bold.typeface.json"),
   // Stencil is drawn from the Multilanguage face with straight segments.
-  Stencil: () => import("three/examples/fonts/helvetiker_bold.typeface.json"),
+  Stencil: () => import("@/fonts/three/helvetiker_bold.typeface.json"),
 } satisfies Record<string, () => Promise<{ default: unknown }>>;
 
 let loadedFonts: Record<string, Font> | null = null;

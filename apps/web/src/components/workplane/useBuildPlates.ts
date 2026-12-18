@@ -78,13 +78,6 @@ export function useBuildPlates({
   useEffect(() => {
     if (typeof exportPlate === "number" && exportPlate >= count) setExportPlate("all");
   }, [count, exportPlate]);
-  // A plate removed under the active one: the last remaining one is active.
-  useEffect(() => {
-    if (active >= count) {
-      activeRef.current = count - 1;
-      setActive(count - 1);
-    }
-  }, [active, count]);
   const barOpen = !hidden && (count > 1 || wanted);
 
   const plates: PlateBarPlate[] = useMemo(() => {
@@ -108,6 +101,14 @@ export function useBuildPlates({
     // The view is rebuilt with the new plates first, then looks at them.
     window.setTimeout(() => window.layerlingFramePlates?.(from, to), 0);
   }, []);
+
+  // A plate removed under the active one: the last remaining one is active.
+  useEffect(() => {
+    if (active >= count) {
+      activeRef.current = count - 1;
+      setActive(count - 1);
+    }
+  }, [active, count]);
 
   const select = useCallback((index: number) => {
     activeRef.current = index;
@@ -163,7 +164,16 @@ export function useBuildPlates({
     const next = Math.max(0, Math.min(index, plateCount({ ...before, plates: result.plates }) - 1));
     activeRef.current = next;
     setActive(next);
-  }, [commitShapes, selectedIdsRef, shapesRef, workspaceRef, writePlates]);
+    // The view goes along to the plate that is active now: it still looked at where the removed one stood (#2849).
+    frame(next);
+  }, [commitShapes, frame, selectedIdsRef, shapesRef, workspaceRef, writePlates]);
+
+  /** The view was centred on plate `index` (a double click on it): it becomes the active one, the view stays (#2849). */
+  const follow = useCallback((index: number) => {
+    if (index === activeRef.current || index < 0 || index >= plateCount(workspaceRef.current)) return;
+    activeRef.current = index;
+    setActive(index);
+  }, [workspaceRef]);
 
   /** The selection onto plate `target`, at the same spot on it; -1 puts it on a new plate. */
   const moveSelectionToPlate = useCallback((target: number, only?: readonly string[]): number | null => {
@@ -319,6 +329,7 @@ export function useBuildPlates({
     barOpen,
     selectedCount,
     select,
+    follow,
     add,
     rename,
     move,

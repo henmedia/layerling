@@ -454,7 +454,7 @@ Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 
 ### Pourquoi mon STL est-il dix fois trop grand ou trop petit ?
 
-Un fichier STL ne porte aucune unité, seulement des nombres. layerling les écrit en millimètres. Un programme qui les lit comme des centimètres affiche le modèle dix fois trop grand. Choisissez les millimètres à l'import dans ce programme, ou exportez en 3MF, qui indique son unité. Si le 3MF est lui aussi trop grand, vérifiez l'unité dans layerling : avec {{ui:scale.centimeters}} dans {{ui:workspace.title}}, 10 signifie 100 mm.
+Un fichier STL ne porte aucune unité, seulement des nombres. layerling les écrit en millimètres. Un programme qui les lit comme des centimètres affiche le modèle dix fois trop grand. Choisissez les millimètres à l'import dans ce programme, ou exportez en 3MF, qui indique son unité. Si le 3MF est lui aussi trop grand, vérifiez l'unité dans layerling : avec {{ui:scale.centimeters}} dans {{ui:workspace.title}}, 10 signifie 100 mm. Si un programme lit les nombres comme des pouces, le modèle apparaît 25,4 fois trop grand : une pièce haute de 3,5 pouces (88,9 mm) arrive à environ 90 pouces. Choisissez aussi les millimètres là-bas.
 
 Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 

@@ -454,7 +454,7 @@ Meer: [Exporteren](chapter:bestanden-en-opslaan#exporteren)
 
 ### Waarom is mijn STL tien keer te groot of te klein?
 
-Een STL-bestand kent geen eenheid, alleen getallen. layerling schrijft ze in millimeters. Een programma dat ze als centimeters leest, toont het model tien keer te groot. Kies daar bij het importeren millimeters, of exporteer 3MF, dat zijn eenheid vermeldt. Is de 3MF ook te groot, controleer dan de eenheid in layerling: met {{ui:scale.centimeters}} bij {{ui:workspace.title}} betekent 10 dus 100 mm.
+Een STL-bestand kent geen eenheid, alleen getallen. layerling schrijft ze in millimeters. Een programma dat ze als centimeters leest, toont het model tien keer te groot. Kies daar bij het importeren millimeters, of exporteer 3MF, dat zijn eenheid vermeldt. Is de 3MF ook te groot, controleer dan de eenheid in layerling: met {{ui:scale.centimeters}} bij {{ui:workspace.title}} betekent 10 dus 100 mm. Leest een programma de getallen als inches, dan lijkt het model 25,4 keer te groot: een onderdeel van 3,5 inch (88,9 mm) hoog komt binnen als ongeveer 90 inch. Kies daar ook millimeters.
 
 Meer: [Exporteren](chapter:bestanden-en-opslaan#exporteren)
 
