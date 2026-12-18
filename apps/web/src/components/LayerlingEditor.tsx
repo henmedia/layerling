@@ -21580,18 +21580,22 @@ export function LayerlingEditor({
           updated = rebuilt;
           sketchProfileReplaced = true;
         }
-        const operationRequest = params.sketchOperation;
-        if (!sketchProfileReplaced && operationRequest !== undefined) {
-          if (operationRequest !== "extrude" && operationRequest !== "revolve" && operationRequest !== "sweep") throw new Error("sketchOperation must be extrude, revolve or sweep");
+        const rawOperationRequest = params.sketchOperation;
+        let operationRequest: "extrude" | "revolve" | "sweep" | undefined;
+        if (!sketchProfileReplaced && rawOperationRequest !== undefined) {
+          if (rawOperationRequest !== "extrude" && rawOperationRequest !== "revolve" && rawOperationRequest !== "sweep") throw new Error("sketchOperation must be extrude, revolve or sweep");
           if (!updated.sketchProfile) throw new Error(t("status.selectSketchShape"));
+          operationRequest = rawOperationRequest;
         }
-        const smoothnessRequest = params.revolveSmoothness;
-        if (smoothnessRequest !== undefined) {
-          if (smoothnessRequest !== "standard" && smoothnessRequest !== "fine" && smoothnessRequest !== "extraFine") throw new Error("revolveSmoothness must be standard, fine or extraFine");
+        const rawSmoothnessRequest = params.revolveSmoothness;
+        let smoothnessRequest: "standard" | "fine" | "extraFine" | undefined;
+        if (rawSmoothnessRequest !== undefined) {
+          if (rawSmoothnessRequest !== "standard" && rawSmoothnessRequest !== "fine" && rawSmoothnessRequest !== "extraFine") throw new Error("revolveSmoothness must be standard, fine or extraFine");
           const willBeRevolve = !sketchProfileReplaced && operationRequest === "revolve";
           if (!willBeRevolve && (updated.sketchOperation !== "revolve" || !updated.cadBrep)) {
             throw new Error("revolveSmoothness is for an exact revolved sketch body; a helix or an older mesh revolve takes sides instead");
           }
+          smoothnessRequest = rawSmoothnessRequest;
         }
         const committedNextShapes = sketchProfileReplaced
           ? currentShapes().map((shape) => (shape.id === target.id ? updated : shape))
