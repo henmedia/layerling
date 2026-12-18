@@ -191,7 +191,7 @@ export function keyRefusal(
 
 /** Commands whose id changes from design to design (a body of the design) cannot keep a key. */
 export function isBindableCommandId(id: string) {
-  return id.length > 0 && id.length <= 200 && !id.startsWith("object-");
+  return id.length > 0 && id.length <= 200 && !id.startsWith("object-") && id !== "__proto__" && id !== "constructor" && id !== "prototype";
 }
 
 /**

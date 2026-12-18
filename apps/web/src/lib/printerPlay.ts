@@ -234,7 +234,7 @@ export function normalizePrinterPlays(value: unknown): Record<string, number> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const plays: Record<string, number> = {};
   for (const [printer, play] of Object.entries(value as Record<string, unknown>)) {
-    const kept = printer.trim() ? normalizePrinterPlay(play) : null;
+    const kept = printer.trim().length > 0 && printer.length <= 200 && printer !== "__proto__" ? normalizePrinterPlay(play) : null;
     if (kept !== null) plays[printer] = kept;
   }
   return plays;
