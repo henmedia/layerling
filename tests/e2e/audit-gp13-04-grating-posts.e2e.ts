@@ -119,7 +119,8 @@ describe("grating platform exact solid with many railing posts (Audit gp13-04)",
         const box = cad.getBoundingBox(solid, { precise: true });
         const disp = meshMetrics(meshForShape(shape));
         expect(solids.length, name).toBe(1);
-        expect(ms, `${name} build time (${ms} ms)`).toBeLessThan(8000);
+        // Alone 3 to 4.5 s, beside a full parallel test run 14 s; the old join of every post took 14 s alone and past 30 s beside it.
+        expect(ms, `${name} build time (${ms} ms)`).toBeLessThan(25000);
         expect(Math.abs(vol - disp.vol) / disp.vol, name).toBeLessThan(0.005);
         expect(Math.abs((box.xmax - box.xmin) - disp.dx), `${name} dx`).toBeLessThan(0.05);
         expect(Math.abs((box.ymax - box.ymin) - disp.dy), `${name} dy`).toBeLessThan(0.05);
