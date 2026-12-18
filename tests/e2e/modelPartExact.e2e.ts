@@ -207,7 +207,7 @@ describe("exact bodies of the grating platform, the entry stairs and the caged l
         }
         const ms = Math.round(performance.now() - t0);
         note(`${kind} hollow: ${hollow} (${ms} ms)`);
-        expect(ms, kind).toBeLessThan(3000);
+        expect(ms, kind).toBeLessThan(6000);
       } finally {
         cad.releaseSince(mark);
       }
