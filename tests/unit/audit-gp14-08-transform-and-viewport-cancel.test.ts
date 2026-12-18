@@ -220,7 +220,7 @@ describe("TransformOverlay keeps its drag lock on an Escape the view does not ta
     return { host, began, dispose: () => { act(() => root.unmount()); host.remove(); } };
   }
 
-  it.each(["a typing field", "an open dialog"] as const)("an Escape in %s does not let another pointer take the held handle", (where) => {
+  it.each(["a typing field", "an open dialog", "help mode"] as const)("an Escape in %s does not let another pointer take the held handle", (where) => {
     const { host, began, dispose } = renderOverlay();
     const extra: HTMLElement[] = [];
     try {
@@ -234,6 +234,8 @@ describe("TransformOverlay keeps its drag lock on an Escape the view does not ta
         document.body.appendChild(input);
         extra.push(input);
         target = input;
+      } else if (where === "help mode") {
+        document.body.classList.add("help-mode");
       } else {
         const dialog = document.createElement("div");
         dialog.setAttribute("aria-modal", "true");
@@ -245,6 +247,7 @@ describe("TransformOverlay keeps its drag lock on an Escape the view does not ta
       expect(began).toEqual([1]);
     } finally {
       extra.forEach((element) => element.remove());
+      document.body.classList.remove("help-mode");
       dispose();
     }
   });
@@ -275,7 +278,7 @@ describe("WorkplaneViewport cancels pivot, mold, and split drags on Escape and p
 
   it("puts the split plane and the mold's direction back where they were on Escape, as a handle drag goes back (#440)", () => {
     const cancelBlock = source.slice(source.indexOf("const cancelActiveDrag = useCallback"), source.indexOf("const cancelActiveDragRef = useRef"));
-    expect(cancelBlock).toContain("onMoldDirectionDragRef.current?.(moldDrag.startDirection)");
+    expect(cancelBlock).toContain("if (moldDrag.moved) onMoldDirectionDragRef.current?.(moldDrag.startDirection)");
     expect(cancelBlock).toContain("onSplitPositionChangeRef.current?.(splitDrag.startPosition)");
     const moldStart = source.slice(source.indexOf("pickMoldHandle(state, event.clientX, event.clientY)) {"), source.indexOf("const moldOpenings = moldPreviewRef.current?.openingPick"));
     expect(moldStart).toMatch(/moldDragRef\.current = \{ pointerId: event\.pointerId, startDirection:/);

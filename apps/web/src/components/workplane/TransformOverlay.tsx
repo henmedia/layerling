@@ -251,9 +251,10 @@ export function TransformOverlay({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.isComposing || event.keyCode === 229) return;
       if (event.key !== "Escape" || dragPointerRef.current === null) return;
-      // Only an Escape the view takes to cancel the drag lets the lock go: behind a dialog, on the start page or in a
-      // typed field the drag goes on, and so must the lock (the view's own guards, WorkplaneViewport handleKeyDown).
-      if (editorKeysHeld()) return;
+      // Only an Escape the view takes to cancel the drag lets the lock go: behind a dialog, on the start page, in help
+      // mode (whose Escape leaves the mode, InteractiveHelp) or in a typed field the drag goes on, and so must the lock
+      // (the view's own guards, WorkplaneViewport handleKeyDown).
+      if (editorKeysHeld() || document.body.classList.contains("help-mode")) return;
       const target = event.target;
       if (!(target instanceof HTMLInputElement && target.type === "range") && isTypingTarget(target)) return;
       clear();

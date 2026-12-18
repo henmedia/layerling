@@ -3342,7 +3342,7 @@ export function WorkplaneViewport({
   const [splitPickOverFace, setSplitPickOverFace] = useState(false);
   const splitDragRef = useRef<SplitPlaneDragState | null>(null);
   // The knob of the free mold direction while it is dragged, and the newest preview and callback for the pointer handlers.
-  const moldDragRef = useRef<{ pointerId: number; startDirection: [number, number, number] } | null>(null);
+  const moldDragRef = useRef<{ pointerId: number; startDirection: [number, number, number]; moved?: boolean } | null>(null);
   // The `buttons` bit each pointer's drag began with (dragButtonBit): a drag whose pointerdown reported no button (a Mac
   // trackpad, Discussion #2838) is not ended by a move with buttons 0, one that did is (#1540).
   const dragButtonBitsRef = useRef<Map<number, number>>(new Map());
@@ -9752,7 +9752,10 @@ export function WorkplaneViewport({
       if (moldDrag && moldHandle && threeRef.current) {
         if (moldDrag.pointerId !== event.pointerId) return;
         const direction = moldHandleDirection(threeRef.current, event.clientX, event.clientY, moldHandle);
-        if (direction) onMoldDirectionDragRef.current?.([direction.x, direction.y, direction.z]);
+        if (direction) {
+          moldDrag.moved = true;
+          onMoldDirectionDragRef.current?.([direction.x, direction.y, direction.z]);
+        }
         return;
       }
       if (splitActiveRef.current) {
@@ -10195,7 +10198,7 @@ export function WorkplaneViewport({
     if (moldDrag) {
       moldDragRef.current = null;
       // The direction goes back to where it was before the drag, as a handle drag goes back (#440).
-      onMoldDirectionDragRef.current?.(moldDrag.startDirection);
+      if (moldDrag.moved) onMoldDirectionDragRef.current?.(moldDrag.startDirection);
       if (state) state.controls.enabled = true;
       onInteractionActiveChange?.(false);
       return true;
