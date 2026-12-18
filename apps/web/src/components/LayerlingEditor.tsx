@@ -9449,7 +9449,8 @@ export function LayerlingEditor({
       setClipboard(sourceClipboard);
     }
     const takenNames = shapeNamesIn(shapesRef.current);
-    const copies = cloneWorkplaneShapesWithFreshIds(sourceClipboard, "paste").map((clone) => withCopyName(clone, takenNames, copyNamePatterns(), true));
+    const existingIds = new Set(shapesRef.current.map((shape) => shape.id));
+    const copies = cloneWorkplaneShapesWithFreshIds(sourceClipboard, "paste", existingIds).map((clone) => withCopyName(clone, takenNames, copyNamePatterns(), true));
     // With "Paste in the middle and drop" the parts come together to the middle of the workplane and stand on it,
     // wherever the other program had them (#876); else each is moved a little from where it was.
     const centering = at
