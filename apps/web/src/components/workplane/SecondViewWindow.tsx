@@ -25,7 +25,7 @@ import { disposeOrbitControls, viewPixelRatioFor } from "@/components/workplane/
 import { SecondViewCameraBar } from "@/components/workplane/SecondViewCameraBar";
 import { ViewCube } from "@/components/workplane/ViewCube";
 import { RENDER_LAYER_HELPERS, type ThreeState } from "@/components/workplane/ViewportOverlays";
-import { cameraButtonsFor, installDragZoom, leftButtonCameraAction, slicerLeftTurn } from "@/lib/cameraMouseButtons";
+import { cameraButtonsFor, guardOrbitCameraDrags, installDragZoom, leftButtonCameraAction, slicerLeftTurn } from "@/lib/cameraMouseButtons";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { placementOf, writeSecondViewPlacement } from "@/lib/secondViewPlacement";
@@ -367,8 +367,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     const cancelCameraTurn = () => { rig.cameraTurn = null; };
     controls.addEventListener("start", cancelCameraTurn);
     canvas.addEventListener("pointerdown", configureMouseButtons, { capture: true });
-    canvas.addEventListener("pointerup", resetMouseButtons);
-    canvas.addEventListener("pointercancel", resetMouseButtons);
+    const cameraDragGuard = guardOrbitCameraDrags(controls, canvas, { onReset: resetMouseButtons });
     canvas.addEventListener("contextmenu", preventContextMenu);
     // three.js keeps a lost context and uploads everything again once it is back; this view draws only on a change.
     canvas.addEventListener("webglcontextrestored", requestRender);
@@ -430,8 +429,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       controls.removeEventListener("change", requestRender);
       controls.removeEventListener("start", cancelCameraTurn);
       canvas.removeEventListener("pointerdown", configureMouseButtons, { capture: true });
-      canvas.removeEventListener("pointerup", resetMouseButtons);
-      canvas.removeEventListener("pointercancel", resetMouseButtons);
+      cameraDragGuard.dispose();
       canvas.removeEventListener("contextmenu", preventContextMenu);
       canvas.removeEventListener("webglcontextrestored", requestRender);
       resizeObserver.disconnect();

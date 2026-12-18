@@ -9,7 +9,7 @@ import { installSafariBufferUploads } from "@/lib/safariBufferUploads";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { disposeOrbitControls } from "@/components/workplane/viewportScene";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { cameraButtonsFor, installDragZoom } from "@/lib/cameraMouseButtons";
+import { cameraButtonsFor, guardOrbitCameraDrags, installDragZoom } from "@/lib/cameraMouseButtons";
 import { wheelZoomDelta } from "@/lib/wheelZoom";
 import type { MouseScheme } from "@/types/layerling";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
@@ -71,7 +71,11 @@ export function SketchRevolvePreview({ positions, mouseScheme }: { positions: nu
     const followScheme = (event: PointerEvent) => {
       Object.assign(controls.mouseButtons, cameraButtonsFor(mouseSchemeRef.current, event));
     };
+    const resetScheme = () => {
+      Object.assign(controls.mouseButtons, cameraButtonsFor(mouseSchemeRef.current));
+    };
     canvas.addEventListener("pointerdown", followScheme, { capture: true });
+    const cameraDragGuard = guardOrbitCameraDrags(controls, canvas, { onReset: resetScheme });
     // A wheel counted in lines or pages (Firefox, Windows with "scroll one screen at a time") zooms like any other, as in the main view.
     let lastWheelAt = Number.NEGATIVE_INFINITY;
     let wheelDeltaOverride: number | null = null;
@@ -115,6 +119,7 @@ export function SketchRevolvePreview({ positions, mouseScheme }: { positions: nu
       resetView.current = null;
       if (state.framed) savedView.current = { position: camera.position.clone(), target: controls.target.clone() };
       canvas.removeEventListener("pointerdown", followScheme, { capture: true });
+      cameraDragGuard.dispose();
       canvas.removeEventListener("wheel", countWheel, { capture: true });
       canvas.removeEventListener("wheel", endWheel);
       canvas.removeEventListener("webglcontextrestored", render);
