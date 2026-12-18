@@ -687,7 +687,7 @@ function exactMeshSolid(cad: OcctKernel, part: CadModifierMeshPart): { solid: Sh
   try {
     // Make exact says so when a mesh is mostly free-form, rather than build its triangles over again as faces.
     // Its own limit goes along: exactSolidFromMesh's default is lower, and gave up on a fine sphere this let through.
-    const exact = exactSolidFromMesh(cad, part.positions, part.indices, { budgetMs: exactRequested ? EXACT_REQUEST_BUDGET_MS : EXACT_MESH_BUDGET_MS, refuseFreeform: exactRequested, maxTriangles: limit, onTimeUp: () => { exactMeshTimeUp = true; } });
+    const exact = exactSolidFromMesh(cad, part.positions, part.indices, { budgetMs: exactRequested ? EXACT_REQUEST_BUDGET_MS : EXACT_MESH_BUDGET_MS, refuseFreeform: exactRequested, requireCurved: !exactRequested, maxTriangles: limit, onTimeUp: () => { exactMeshTimeUp = true; } });
     if (!exact) return null;
     const round = exact.report.cylinder + exact.report.cone + exact.report.sphere + exact.report.torus;
     // Without anything round, the edge tool keeps its own way below; Make exact takes the flat result too.
@@ -724,7 +724,9 @@ function flatRebuiltMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
         try {
           // The face counts are handles too: counted and let go, the session keeps only the solid it goes on with.
           const plainFaces = plain !== null ? faceCount(cad, plain) : 0;
-          if (plain === null || plainFaces > flat.faceCount) {
+          // On a curved free-form mesh (e.g. a torus knot / scribble) planar merging barely reduces face count;
+          // running a second full sew/heal/unify pass over thousands of triangles doubles prepare time for nothing.
+          if (plain === null || (plainFaces > flat.faceCount && !(plainFaces > 200 && flat.faceCount >= plainFaces * 0.95))) {
             for (const tolerance of [1e-6, 1e-5, 1e-4]) {
               let candidate: ShapeHandle | null = cad.sewAndSolidify(flat.faces, tolerance);
               try {

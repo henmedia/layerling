@@ -62,6 +62,11 @@ export type ExactMeshOptions = {
    * Throw EXACT_MESH_TIME_MESSAGE instead of giving no result when budgetMs runs out, so that the two are told apart.
    */
   refuseFreeform?: boolean;
+  /**
+   * Return null right after segmentation when no curved analytic face (cylinder, cone, sphere, torus) was found,
+   * without sewing facets into a solid that the caller would discard anyway.
+   */
+  requireCurved?: boolean;
   /** Called when the time ran out on the way, whether there is a result or not. */
   onTimeUp?: () => void;
 };
@@ -144,6 +149,9 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   if (freeform && options.refuseFreeform) {
     if (searchCut) throw new Error(EXACT_MESH_TIME_MESSAGE);
     throw new Error(`${EXACT_MESH_FREEFORM_MESSAGE} (${Math.floor(100 * (1 - doubtful))} %)`);
+  }
+  if (options.requireCurved && (freeform || seg.regions.every((region) => region.facet || region.surface.kind === "plane"))) {
+    return null;
   }
   let gap = chordGap(seg);
   const ball = wholeSphere(cad, seg, meshVolume, meshArea, gap, options.debug);
@@ -322,10 +330,12 @@ function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMes
   const first = tryAt(base, options.tolerance === undefined ? 0.5 : 1);
   if (!first || first.doubtful <= 0.01 || options.tolerance !== undefined) return first;
   // `cut`: the looser tolerances might have found more, had there been the time for them.
-  if (left() <= 0) return { ...first, cut: true };
-  const looser = LOOSER_TOLERANCES.map((step, index) => tryAt(base * step, 0.5 / (LOOSER_TOLERANCES.length - index)));
-  const [near, far] = looser;
-  if (!near || !far) return first;
+  if (first.seg.timedOut || left() <= 0) return { ...first, cut: true };
+  const near = tryAt(base * LOOSER_TOLERANCES[0], 0.5 / LOOSER_TOLERANCES.length);
+  if (!near) return first;
+  if (near.seg.timedOut || left() <= 0) return { ...first, cut: true };
+  const far = tryAt(base * LOOSER_TOLERANCES[1], 0.5);
+  if (!far) return first;
   // Stable: as many faces, give or take a tenth (a cylinder may come out as a cone of a fraction of a degree), and as
   // much left in doubt.
   const faces = (seg: MeshSegmentation) => seg.regions.filter((r) => !r.facet).length;
