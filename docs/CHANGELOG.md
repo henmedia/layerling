@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, eleventh pass, part 6 (two people, one design):** Two people saving the same shared design: a second save of the same size in the same second got the same version mark, so the other person's older copy could still overwrite it; it now always gets a new one. Taking over a lock left behind by a crashed save can no longer let a third save in or block saves for a minute, and creating, renaming or moving two folders to the same name at the same moment says that the folder is already there instead of failing with a server error.
+
 - **Whole-project check, eleventh pass, part 5 (is everything explained?):** The guide, FAQ, shortcut window and AI skill were checked against everything new since 1.195: the AI skill knows the new shapes and settings, the sketch key 8 and Alt on points and handles are in the key tables and the shortcut window, a new FAQ entry explains units and percentages in size fields, chapter 19 lists the new pulley, split, edge and lid options, and the keyhole hanger and outward fillet have pictures.
 
 - **Whole-project check, eleventh pass, part 4 (slower than before?):** Everyday actions timed in 1.190, 1.200 and today's version: opening, moving, undo, cutting, rounding, exporting and saving are as fast or faster than before. Two were slower: opening a design with a long text (577 to 699 ms), now quicker again because checking whether the letters are closed takes about 80 instead of 204 ms and is remembered; and 3MF export since its preview picture (about 100 ms more), which stays.
