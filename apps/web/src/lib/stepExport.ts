@@ -561,6 +561,13 @@ function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
   }
 }
 
+/**
+ * The smallest body that goes into a STEP file next to others, in cubic millimetres. A speck of a few thousandths
+ * of a cubic millimetre, left over where a cut met a post, is a valid solid of no volume: Fusion 360 crashed on
+ * one (#2792), and nothing could print it.
+ */
+const STEP_BODY_MIN_VOLUME = 0.001;
+
 /** A thread, rod, screw, nut or tapped hole as its exact body, built and placed as the CAD worker does. */
 function buildThreadBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
   const part = cadModifierThreadForShape(shape);
@@ -1302,6 +1309,15 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
   const skipped: SkippedShape[] = [];
   try {
     const parts = (await buildScope(brep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS })).map((part) => ({ shape: toCadZUp(brep, part.solid), name: sanitizeStepPartName(part.name), color: part.color }));
+
+    if (parts.length > 1) {
+      const solid = parts.filter((part) => {
+        const volume = brep.measureVolume(part.shape);
+        return !volume.ok || Math.abs(volume.value) >= STEP_BODY_MIN_VOLUME;
+      });
+      // Only specks go; if every body is one, all stay.
+      if (solid.length > 0 && solid.length < parts.length) parts.splice(0, parts.length, ...solid);
+    }
 
     if (parts.length === 0) {
       // Der Aufrufer uebersetzt diesen Fall; der Text hier ist nur fuer Protokolle.
