@@ -2880,6 +2880,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.skadisOpenEdges !== undefined && (typeof definition.skadisOpenEdges !== "string" || definition.skadisOpenEdges.split(/[\s,]+/).filter(Boolean).some((edge) => !["left", "right", "top", "bottom"].includes(edge.toLowerCase())))) {
       throw new Error(`${label}.skadisOpenEdges must list left, right, top or bottom, comma-separated`);
     }
+    // The slot back's slots (Discussion #2844): round or eight-sided.
+    if (definition.skadisRailSlot !== undefined && !["round", "octagon"].includes(definition.skadisRailSlot as string)) {
+      throw new Error(`${label}.skadisRailSlot must be round or octagon`);
+    }
     if (definition.skadisScrewHoles !== undefined && typeof definition.skadisScrewHoles !== "boolean") throw new Error(`${label}.skadisScrewHoles must be true or false`);
     // The label holder and the grip notches: a design saved before them has none, off as it was.
     for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert"] as const) {

@@ -1076,7 +1076,7 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
     });
   });
 
-  it("renders the Slot Back from behind, its three slots open at the top, and the Slot Peg on its neck", async () => {
+  it("renders the Slot Back from behind, its three slots open at the bottom, and the Slot Peg on its neck", async () => {
     const runtime = await manifoldModule();
     runtime.setup();
     rememberManifoldRuntime(runtime);
