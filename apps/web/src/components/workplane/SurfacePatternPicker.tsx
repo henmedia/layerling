@@ -84,7 +84,7 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
       const next = rows[event.key === "ArrowDown" ? Math.min(rows.length - 1, row + 1) : row - 1];
       if (next) next[Math.min(next.length - 1, column)].focus();
       else searchRef.current?.focus();
-    } else if (event.key === "Escape") {
+    } else if (event.key === "Escape" && !event.nativeEvent.isComposing) {
       event.preventDefault();
       markEscapeHandled(event.nativeEvent);
       close();
@@ -99,6 +99,11 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
         // The editor listens for keys on the window. As in the select this stands in for, they stop here: Delete on a
         // picture must not delete the body, Escape not deselect it. Shortcuts with Ctrl or Cmd, like undo, go through.
         if (!event.ctrlKey && !event.metaKey) event.stopPropagation();
+        if (open && event.key === "Escape" && !event.nativeEvent.isComposing && !event.defaultPrevented) {
+          event.preventDefault();
+          markEscapeHandled(event.nativeEvent);
+          close();
+        }
       }}
       onBlur={(event) => {
         // Tabbing out of the open grid closes it, as a click elsewhere does.
@@ -149,7 +154,7 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
                 } else if (event.key === "Enter" && shown.length > 0) {
                   event.preventDefault();
                   choose(shown[0]);
-                } else if (event.key === "Escape") {
+                } else if (event.key === "Escape" && !event.nativeEvent.isComposing) {
                   event.preventDefault();
                   markEscapeHandled(event.nativeEvent);
                   close();
