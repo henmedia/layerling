@@ -1,1 +1,62 @@
-[]
+[
+  {
+    "title": {
+      "en": "Keyhole hanger: a shape of its own",
+      "da": "Nøglehulsophæng: en egen form",
+      "de": "Schlüssellochaufhänger: eine eigene Form"
+    },
+    "body": {
+      "en": "The picture frame's keyhole slot is now a shape for the back of any part: its head hole, slot length and depth are its box, the shank slot and the lip are settings. Hang a box, a plate or a tool holder on a screw.",
+      "da": "Billedrammens nøglehulsslids er nu en form til bagsiden af enhver del: hovedhullet, slidslængden og dybden er dens boks, skaftslidsen og læben er indstillinger. Hæng en æske, en plade eller en værktøjsholder på en skrue.",
+      "de": "Der Schlüssellochschlitz des Bilderrahmens ist jetzt eine Form für die Rückseite jedes Teils: Kopfloch, Schlitzlänge und Tiefe sind ihr Quader, Schaftschlitz und Lippe sind Einstellungen. Häng eine Kiste, eine Platte oder eine Werkzeughalterung an eine Schraube."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "title": {
+      "en": "Surface texture: squares as a checkerboard",
+      "da": "Overfladetekstur: firkanter som skakbræt",
+      "de": "Oberflächenmuster: Quadrate als Schachbrett"
+    },
+    "body": {
+      "en": "Every other square, like the dark ones of a chessboard, lies less deep or high by a share you choose. Round a round body an even number of squares goes round, so the board closes at the seam.",
+      "da": "Hver anden firkant, som de mørke på et skakbræt, ligger mindre dybt eller højt med en andel, du vælger. Rundt om et rundt legeme går et lige antal firkanter, så brættet lukker ved samlingen.",
+      "de": "Jedes zweite Quadrat, wie die dunklen eines Schachbretts, liegt um einen Anteil, den du wählst, weniger tief oder hoch. Um einen runden Körper geht eine gerade Zahl Quadrate, so schließt das Brett an der Naht."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "title": {
+      "en": "Split by colour: bodies that touch keep their shapes",
+      "da": "Del efter farve: legemer, der rører hinanden, beholder deres former",
+      "de": "Nach Farbe teilen: sich berührende Körper behalten ihre Form"
+    },
+    "body": {
+      "en": "Several bodies selected together no longer get a jagged seam where they touch, and one colour no longer creeps about 2 mm into the other. Each closed body is cut by its own paint only.",
+      "da": "Flere legemer, der er valgt sammen, får ikke længere en takket søm, hvor de rører hinanden, og en farve kryber ikke længere omkring 2 mm ind i den anden. Hvert lukket legeme deles kun efter sin egen maling.",
+      "de": "Mehrere gemeinsam gewählte Körper bekommen dort, wo sie sich berühren, keine gezackte Naht mehr, und eine Farbe wandert nicht mehr etwa 2 mm in die andere. Jeder geschlossene Körper wird nur nach seiner eigenen Farbe geteilt."
+    },
+    "guide": {
+      "chapter": "edges"
+    }
+  },
+  {
+    "title": {
+      "en": "Narrow along: both ends alike",
+      "da": "Smal langs: begge ender ens",
+      "de": "Verjüngen: beide Enden gleich"
+    },
+    "body": {
+      "en": "The Narrow End choice now has Back and front, and Left and right: both ends narrow with the same width, start and curve while the middle keeps its full width. A box, a round roof and a wedge stay exact CAD bodies.",
+      "da": "Valget Smal ende har nu Bag og front samt Venstre og højre: begge ender smalnes med samme bredde, start og kurve, mens midten beholder sin fulde bredde. En boks, et rundt tag og en kile forbliver præcise CAD-legemer.",
+      "de": "Die Wahl Ende verjüngen hat jetzt Hinten und vorn sowie Links und rechts: Beide Enden verjüngen sich mit derselben Breite, demselben Start und derselben Kurve, die Mitte behält ihre volle Breite. Quader, Runddach und Keil bleiben exakte CAD-Körper."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  }
+]

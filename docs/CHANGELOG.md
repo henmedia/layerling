@@ -8,6 +8,11 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## 1.206.0
 
+- **Draw the vase can be closed again (Discussion #2821):** The window had the same key as the cylinder wrap card, so closing it did nothing.
+- **Keyhole hanger as a shape of its own (Discussion #2788):** The picture frame's keyhole slot is a hole for the back of any part, with the head hole, slot length and depth as its box and the shank slot and lip as settings; it has an inspector, a library entry, MCP and a guide section.
+- **Surface texture: squares as a checkerboard (Discussion #2801):** Every other square, as the dark ones of a chessboard, lies a set share less deep or high; round a round body an even number goes round, so the board closes at the seam.
+- **Split by colour: bodies that touch keep their shapes (Discussion #2798):** Several bodies selected together were read as one mesh, so the faces where two of them touch counted as paint and the seam came out jagged, with one colour some 2 mm into the other. Each closed body is cut by its own paint now.
+- **Narrow along: both ends with the same values (Discussion #2764):** The Narrow End choice has Back and front, and Left and right; both ends narrow with the same width, start and curve while the middle keeps its full width, and a box, a round roof and a wedge keep an exact CAD body.
 > [!IMPORTANT]
 > **Please save and reload all open layerling tabs.** One of the next releases changes how designs are stored in your
 > browser, so that large designs save faster. A tab that still runs version 1.205.0 or older may then no longer be able
