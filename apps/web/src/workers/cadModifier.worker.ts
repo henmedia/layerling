@@ -538,7 +538,7 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
         if (kept.timeUp) timeUpMeshSolids.push(key);
         if (kept.report && part.hole && part.positions) exactHoleMeshBuilt = true;
         if (kept.report ? facetedReport(kept.report) : facetedMeshSolid(cad, part, restored)) facetedMeshSolids += 1;
-        if (!kept.report || kept.report.facets > 0) meshRebuiltSolids += 1;
+        if (!kept.report || kept.report.facets > 0 || kept.report.faces > 48) meshRebuiltSolids += 1;
         return restored;
       }
     } catch (error) {
@@ -554,7 +554,7 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   if (rebuilt.report) exactReports.push(rebuilt.report);
   if (rebuilt.report && part.hole && part.positions) exactHoleMeshBuilt = true;
   if (rebuilt.report ? facetedReport(rebuilt.report) : facetedMeshSolid(cad, part, solid)) facetedMeshSolids += 1;
-  if (!rebuilt.report || rebuilt.report.facets > 0) meshRebuiltSolids += 1;
+  if (!rebuilt.report || rebuilt.report.facets > 0 || rebuilt.report.faces > 48) meshRebuiltSolids += 1;
   if (key !== null) {
     try {
       meshSolids.set(key, { brep: storedBrep(cad, solid), report: rebuilt.report, ...(timeUp ? { timeUp } : {}) });

@@ -290,14 +290,12 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // (#2172). It has no opening then, and whatever needs one - dividers, a stacking foot - said the top was not open.
     const solidShells = cad.subShapeCount(solid, "shell");
     let lastError: unknown = null;
-    const retryDeadline = performance.now() + SHELL_RETRY_BUDGET_MS;
-    const triedRef = { count: 0 };
-    const attempt = (wall: number): ShapeHandle | null => {
+    const attempt = (wall: number, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
       // The body without the rounded edges the wall swallows, worked out once for every try below.
       let sharp: ShapeHandle | null | undefined;
       const sharpened = () => (sharp === undefined ? (sharp = withoutSmallOutsideRounds(cad, solid, wall)) : sharp);
       try {
-        return attemptWith(wall, sharpened, retryDeadline, triedRef);
+        return attemptWith(wall, sharpened, deadline, triedRef);
       } finally {
         if (sharp) cad.release(sharp);
       }
@@ -389,7 +387,9 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     if (options?.meshRebuilt && faces.length > MESH_SHELL_MAX_FACES) {
       throw new Error(CANNOT_HOLLOW_MESSAGE);
     }
-    const hollowed = attempt(thickness);
+    const retryDeadline = faces.length > MESH_SHELL_MAX_FACES ? performance.now() + SHELL_RETRY_BUDGET_MS : Infinity;
+    const triedRef = { count: 0 };
+    const hollowed = attempt(thickness, retryDeadline, triedRef);
     if (hollowed) return hollowed;
     if (lastError instanceof Error && lastError.message.startsWith("This body")) throw lastError;
     // Every failure used to be reported as "too thick", also at 0.2 mm. Only a body that can be
@@ -397,7 +397,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // then is not clean for the kernel (forum 618422: an imported house whose door was cut down
     // to its bottom edge, so that the cutout touches the outline).
     if (thickness > probe * 1.01 && performance.now() <= retryDeadline) {
-      const thin = attempt(probe);
+      const thin = attempt(probe, retryDeadline, triedRef);
       if (thin) {
         cad.release(thin);
         throw new Error(TOO_THICK_MESSAGE);
@@ -475,7 +475,10 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
       // A section the sampling cannot follow (several loops) is no verdict on the wall.
       if (!sampled) return null;
       inner = movedOutlineFaces(cad, sampled, -thickness, [JoinType.Intersection], keep);
-      if (!inner) throw new Error(TOO_THICK_MESSAGE);
+      if (!inner) {
+        if (openSides.length > 0) return null;
+        throw new Error(TOO_THICK_MESSAGE);
+      }
     }
     // One cavity for each room the offset section leaves (a waist thinner than two walls parts it).
     let cavities: ShapeHandle | null = null;
@@ -632,6 +635,7 @@ const OUTLINE_DEFLECTION = 0.01;
 function shellByOutline(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges): ShapeHandle | null | undefined {
   const sides = shellOpenSides(openings);
   if (sides.some((side) => side !== "top" && side !== "bottom")) return undefined;
+  if (cad.subShapeCount(solid, "face") > 800) return undefined;
   const made: ShapeHandle[] = [];
   const keep = (handle: ShapeHandle) => {
     made.push(handle);
@@ -1027,7 +1031,10 @@ export function shellSolid(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
   // of the top, so the body no longer counted as one layer and went to the thick solid, which gave up after a minute.
   const outlined = shellByOutline(cad, solid, thickness, openings, edges);
   if (outlined) return outlined;
-  const cleaned = options?.meshRebuilt && cad.subShapeCount(solid, "face") > MESH_SHELL_MAX_FACES ? null : withoutSliverFaces(cad, solid);
+  if (options?.meshRebuilt && cad.subShapeCount(solid, "face") > MESH_SHELL_MAX_FACES) {
+    throw new Error(CANNOT_HOLLOW_MESSAGE);
+  }
+  const cleaned = withoutSliverFaces(cad, solid);
   try {
     return shellBody(cad, cleaned ?? solid, thickness, openings, edges, cleaned === null ? { value: outlined } : undefined, options);
   } finally {
