@@ -11,7 +11,7 @@ import { type AppThemePalette, type ResolvedAppTheme } from "@/lib/appTheme";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import { planeCrossingSegments } from "@/lib/splitCutLine";
 import { askWheelMode, pinchWheelDelta, wheelZoomDelta } from "@/lib/wheelZoom";
-import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, updateCameraViewport } from "@/components/workplane/cameraRig";
+import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, stopCameraTurn, updateCameraViewport } from "@/components/workplane/cameraRig";
 import { horizontalPlacementWorkplane, placementWorkplaneIsBase, placementWorkplaneLiesOnBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { printerPresetById } from "@/lib/printBed";
 import { firstPlateCornerLabel, plateCenterX, plateCenterZ, plateCount } from "@/lib/buildPlates";
@@ -385,7 +385,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   controls.addEventListener("change", requestRender);
   // Any camera input (drag, wheel, touch) takes over from a view cube turn that is still running.
   const cancelCameraTurn = () => {
-    state.cameraTurn = null;
+    stopCameraTurn(state);
   };
   controls.addEventListener("start", cancelCameraTurn);
   SAFARI_GESTURES.forEach((name) => renderer.domElement.addEventListener(name, preventSafariGesture));

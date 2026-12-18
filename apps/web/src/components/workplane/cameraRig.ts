@@ -152,7 +152,7 @@ export function updateOrthographicFrustum(camera: THREE.OrthographicCamera, aspe
 }
 
 export function toggleCameraProjection(state: CameraRig) {
-  state.cameraTurn = null;
+  stopCameraTurn(state);
   const current = state.camera;
   const target = state.controls.target;
   const canvas = state.renderer.domElement;
@@ -296,6 +296,16 @@ export function panCameraTo(state: CameraRig, point: THREE.Vector3, animate = tr
   state.needsRender = true;
 }
 
+/**
+ * Ends a turn of the view cube under way, when another move of the camera takes over. A view held to one side (see
+ * viewLock.ts: its turning is off) is first brought the rest of the way there, so a pan or a zoom started during the
+ * turn never leaves it held between two sides.
+ */
+export function stopCameraTurn(state: CameraRig) {
+  if (state.cameraTurn && state.controls.enableRotate === false) stepCameraTurn(state, Number.POSITIVE_INFINITY);
+  state.cameraTurn = null;
+}
+
 /** One frame of the view cube turn or the slide of the pivot, before OrbitControls orients the camera. */
 export function stepCameraTurn(state: CameraRig, now: number): boolean {
   const turn = state.cameraTurn;
@@ -345,7 +355,7 @@ export function syncViewCube(state: CameraRig, cube: HTMLDivElement | null) {
 
 /** A zoom step of the buttons or the + and - keys: the flat view enlarges, the normal view moves closer to its pivot. */
 export function zoomCameraBy(state: CameraRig, scale: number) {
-  state.cameraTurn = null;
+  stopCameraTurn(state);
   const scaled = zoomDistanceScale(scale);
   if (state.camera instanceof THREE.OrthographicCamera) {
     const range = orthographicZoomRange(state.camera);
@@ -417,7 +427,7 @@ function cameraBasisForDirection(direction: THREE.Vector3, cameraUp: THREE.Vecto
 
 /** Zooms to a box from the side the camera looks from now (F). */
 export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
-  state.cameraTurn = null;
+  stopCameraTurn(state);
   const center = bounds.getCenter(new THREE.Vector3());
   const radius = Math.max(bounds.getSize(new THREE.Vector3()).length() / 2, 0.5);
   const canvas = state.renderer.domElement;

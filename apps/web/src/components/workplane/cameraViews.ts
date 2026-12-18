@@ -79,6 +79,8 @@ type DesignViewOptions = {
   orthographicView: boolean;
   setOrthographicView: (orthographic: boolean) => void;
   onNotice?: (message: string) => void;
+  /** Called before the camera turns to a kept view: the 3D view lets a view held to one side go (viewLock.ts). */
+  onShowView?: () => void;
 };
 
 /**
@@ -92,7 +94,8 @@ export function useDesignViews(options: DesignViewOptions) {
   const readyRef = useRef(false);
 
   const showView = useCallback((state: ThreeState, view: DesignView) => {
-    const { viewCubeRef, setOrthographicView } = optionsRef.current;
+    const { viewCubeRef, setOrthographicView, onShowView } = optionsRef.current;
+    onShowView?.();
     showCameraView(state, view);
     syncViewCube(state, viewCubeRef.current);
     setOrthographicView(state.camera instanceof THREE.OrthographicCamera);

@@ -182,7 +182,8 @@ describe("view cube wiring", () => {
     for (const face of ["top", "bottom", "front", "back", "right", "left"]) {
       expect(cube).toContain(`{ face: "${face}", className: `);
     }
-    expect(cube).toContain("onClick={() => lookFrom((rig) => setCameraToViewFace(rig, face))}");
+    // The 3D view takes the click itself, to hold the view to that side (viewLock.ts); the second view just turns there.
+    expect(cube).toContain("onClick={() => (onFace ? onFace(face) : lookFrom((rig) => setCameraToViewFace(rig, face)))}");
     expect(cube).toContain("{zones(face)}");
   });
 
@@ -197,7 +198,14 @@ describe("view cube wiring", () => {
   it("is the cube of both the 3D view and the second view", () => {
     for (const file of ["WorkplaneViewport.tsx", "workplane/SecondViewWindow.tsx"]) {
       const source = readFileSync(fileURLToPath(new URL(`../../apps/web/src/components/${file}`, import.meta.url)), "utf8");
-      expect(source).toMatch(/<ViewCube getRig=\{\w+\} cubeRef=\{\w+\} \/>/);
+      expect(source).toMatch(/<ViewCube getRig=\{\w+\} cubeRef=\{\w+\}[ >\/]/);
     }
+  });
+
+  it("holds the 3D view to a face clicked on the cube, and lets it go on a turn of the cube", () => {
+    const viewport = readFileSync(fileURLToPath(new URL("../../apps/web/src/components/WorkplaneViewport.tsx", import.meta.url)), "utf8");
+    expect(viewport).toContain("<ViewCube getRig={getViewCubeRig} cubeRef={viewCubeRef} onFace={setViewCubeFace} onTurn={letGoOfHeldView}>");
+    expect(cube).toMatch(/event\.stopPropagation\(\);\n\s+onTurn\?\.\(\);/);
+    expect(cube).toMatch(/setDragging\(true\);\n\s+onTurn\?\.\(\);/);
   });
 });
