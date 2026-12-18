@@ -1628,7 +1628,7 @@ export function placeTeethOnPiece(
   const hi = sLimit ? Math.min(rawMax, sLimit[1]) : rawMax;
   if (!(hi - lo >= minPitch - 1e-6)) return null;
   // `teethEdge` counts from the face's own ends; where the limit already cuts deeper, the limit rules.
-  const edge = options.teethEdge && options.teethEdge > 0 ? round3(Math.min(options.teethEdge, Math.max(0, (hi - lo - minPitch) / 2))) : 0;
+  const edge = options.teethEdge && options.teethEdge > 0 ? round3(Math.min(options.teethEdge, Math.max(0, Math.min((rawMax - rawMin - minPitch) / 2, hi - rawMin - minPitch, rawMax - lo - minPitch)))) : 0;
   sMin = Math.max(rawMin + edge, lo);
   sMax = Math.min(rawMax - edge, hi);
   const length = sMax - sMin;

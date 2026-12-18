@@ -1547,7 +1547,7 @@ function planSplitTeeth(
     let need = needFor(piece);
     let limit: [number, number] | null = null;
     // ... and keep at least a wall's thickness beyond the tooth floor, so no thin wedge of a half is left at the rim.
-    const rimNeed = need + MIN_TEETH_THICKNESS;
+    const rimNeed = needFor(bare) + MIN_TEETH_THICKNESS;
     if (posReach >= rimNeed - 1e-3 && negReach >= rimNeed - 1e-3) {
       const both = (() => {
         const { above, below } = sectionOf(bare, rimNeed);

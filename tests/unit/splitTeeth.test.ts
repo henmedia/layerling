@@ -399,6 +399,10 @@ describe("splitting with interlocking teeth (Manifold geometry)", () => {
       expect(reach).toBeLessThanOrEqual(last + 1e-6);
       last = reach;
     }
+    // A huge teethEdge leaves the narrowest row that still holds one tooth cycle, not the untrimmed one.
+    const huge = await previewSplitConnectors([round], cutX, { ...squareTeeth, teethDepth: 6, teethTurn: 90, teethEdge: 30 });
+    expect(huge.tally.placed).toBeGreaterThan(0);
+    expect(reachOf(huge)).toBeLessThan(2);
     const flat = box("flat", 30, 30, 40);
     for (const body of [round, flat]) {
       for (const teethEdge of [0, 5]) {
