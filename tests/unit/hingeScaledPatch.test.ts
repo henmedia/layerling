@@ -61,4 +61,10 @@ describe("a hinge scaled the same all round takes its pin and leaf along (Discus
     const plain = hinge();
     expect(hingeScaledPatch(plain, { width: plain.width * 1.9, depth: (plain.depth ?? plain.width) * 2.1, height: plain.height * 2 }).hingePinDiameter).toBeUndefined();
   });
+  it("works out a cone's room from the knuckle width it will have", () => {
+    const cone = { ...hinge(), hingeStyle: "cone", hingeKnuckleWidth: 6, hingeConeSize: 5, width: 40, depth: 40, height: 16 } as WorkplaneShape;
+    const up = hingeScaledPatch(cone, { width: 80, depth: 80, height: 32 });
+    expect(up.hingeKnuckleWidth).toBeCloseTo(12, 6);
+    expect(up.hingeConeSize).toBeCloseTo(10, 6);
+  });
 });
