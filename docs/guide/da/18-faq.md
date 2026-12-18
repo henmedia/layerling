@@ -454,7 +454,7 @@ Mere: [Eksport](chapter:files-and-saving#eksport)
 
 ### Hvorfor er min STL ti gange for stor eller for lille?
 
-En STL-fil har ingen enhed, kun rene tal. layerling skriver dem i millimeter. Et program, der læser dem som centimeter, viser modellen ti gange for stor. Vælg millimeter, når du importerer filen dér, eller eksportér 3MF, som angiver sin enhed. Er 3MF-filen også for stor, så tjek enheden i layerling: med {{ui:scale.centimeters}} under {{ui:workspace.title}} betyder 10 altså 100 mm.
+En STL-fil har ingen enhed, kun rene tal. layerling skriver dem i millimeter. Et program, der læser dem som centimeter, viser modellen ti gange for stor. Vælg millimeter, når du importerer filen dér, eller eksportér 3MF, som angiver sin enhed. Er 3MF-filen også for stor, så tjek enheden i layerling: med {{ui:scale.centimeters}} under {{ui:workspace.title}} betyder 10 altså 100 mm. Læser et program tallene som tommer, vises modellen 25,4 gange for stor: en del på 3,5 tommer (88,9 mm) i højden kommer ind som cirka 90 tommer. Vælg også millimeter dér.
 
 Mere: [Eksport](chapter:files-and-saving#eksport)
 

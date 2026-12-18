@@ -454,7 +454,7 @@ Mai mult: [Exportul](chapter:files-and-saving#exporting)
 
 ### De ce este STL-ul meu de zece ori prea mare sau prea mic?
 
-Un fișier STL nu conține nicio unitate, doar numere. layerling le scrie în milimetri. Un program care le citește ca centimetri arată modelul de zece ori prea mare. Alege milimetri la import în acel program sau exportă 3MF, care își precizează unitatea. Dacă și 3MF-ul este prea mare, verifică unitatea în layerling: cu {{ui:scale.centimeters}} în {{ui:workspace.title}}, 10 înseamnă 100 mm.
+Un fișier STL nu conține nicio unitate, doar numere. layerling le scrie în milimetri. Un program care le citește ca centimetri arată modelul de zece ori prea mare. Alege milimetri la import în acel program sau exportă 3MF, care își precizează unitatea. Dacă și 3MF-ul este prea mare, verifică unitatea în layerling: cu {{ui:scale.centimeters}} în {{ui:workspace.title}}, 10 înseamnă 100 mm. Dacă un program citește numerele ca inci, modelul apare de 25,4 ori prea mare: o piesă înaltă de 3,5 inci (88,9 mm) intră la aproximativ 90 de inci. Alegeți și acolo milimetri.
 
 Mai mult: [Exportul](chapter:files-and-saving#exporting)
 

@@ -454,7 +454,7 @@ Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
 
 ### Miksi STL-tiedostoni on kymmenen kertaa liian suuri tai pieni?
 
-STL-tiedostossa ei ole yksikköä, vain pelkkiä lukuja. layerling kirjoittaa ne millimetreinä. Ohjelma, joka lukee ne senttimetreinä, näyttää mallin kymmenen kertaa liian suurena. Valitse millimetrit, kun tuot tiedoston siihen, tai vie 3MF, joka kertoo yksikkönsä. Jos 3MF:kin on liian suuri, tarkista yksikkö layerlingissä: kun {{ui:workspace.title}} on {{ui:scale.centimeters}}, luku 10 tarkoittaa 100 mm.
+STL-tiedostossa ei ole yksikköä, vain pelkkiä lukuja. layerling kirjoittaa ne millimetreinä. Ohjelma, joka lukee ne senttimetreinä, näyttää mallin kymmenen kertaa liian suurena. Valitse millimetrit, kun tuot tiedoston siihen, tai vie 3MF, joka kertoo yksikkönsä. Jos 3MF:kin on liian suuri, tarkista yksikkö layerlingissä: kun {{ui:workspace.title}} on {{ui:scale.centimeters}}, luku 10 tarkoittaa 100 mm. Jos ohjelma lukee luvut tuumina, malli näkyy 25,4 kertaa liian suurena: 3,5 tuumaa (88,9 mm) korkea kappale tulee sisään noin 90 tuumana. Valitse sielläkin millimetrit.
 
 Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
 

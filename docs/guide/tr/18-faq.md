@@ -454,7 +454,7 @@ Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
 
 ### STL dosyam neden on kat büyük veya küçük?
 
-STL dosyasında birim yoktur, yalnızca sayılar vardır. layerling bunları milimetre olarak yazar. Onları santimetre olarak okuyan bir program modeli on kat büyük gösterir. O programda içe aktarırken milimetreyi seçin veya birimini belirten 3MF olarak dışa aktarın. 3MF de büyükse layerling'deki birimi kontrol edin: {{ui:workspace.title}} altında {{ui:scale.centimeters}} seçiliyken 10, 100 mm demektir.
+STL dosyasında birim yoktur, yalnızca sayılar vardır. layerling bunları milimetre olarak yazar. Onları santimetre olarak okuyan bir program modeli on kat büyük gösterir. O programda içe aktarırken milimetreyi seçin veya birimini belirten 3MF olarak dışa aktarın. 3MF de büyükse layerling'deki birimi kontrol edin: {{ui:workspace.title}} altında {{ui:scale.centimeters}} seçiliyken 10, 100 mm demektir. Bir program sayıları inç olarak okursa model 25,4 kat fazla büyük görünür: 3,5 inç (88,9 mm) yüksekliğindeki bir parça yaklaşık 90 inç olarak gelir. Orada da milimetreyi seçin.
 
 Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
 

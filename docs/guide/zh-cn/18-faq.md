@@ -454,7 +454,7 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 ### 为什么我的 STL 大了或小了十倍？
 
-STL 文件不带单位，只有数字。layerling 按毫米写入。若某个程序把这些数字当作厘米读取，模型就会大十倍。在该程序导入时选择毫米，或导出会写明单位的 3MF。如果 3MF 也偏大，请检查 layerling 中的单位：在{{ui:workspace.title}}中选择{{ui:scale.centimeters}}时，10 表示 100 毫米。
+STL 文件不带单位，只有数字。layerling 按毫米写入。若某个程序把这些数字当作厘米读取，模型就会大十倍。在该程序导入时选择毫米，或导出会写明单位的 3MF。如果 3MF 也偏大，请检查 layerling 中的单位：在{{ui:workspace.title}}中选择{{ui:scale.centimeters}}时，10 表示 100 毫米。 如果程序把这些数字当作英寸读取,模型会显得大 25.4 倍:一个高 3.5 英寸(88.9 毫米)的零件会以约 90 英寸导入。请在那里同样选择毫米。
 
 更多：[导出](chapter:files-and-saving#exporting)
 

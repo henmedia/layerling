@@ -454,7 +454,7 @@ Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 
 ### Miért tízszer nagyobb vagy kisebb az STL-em?
 
-Az STL fájlban nincs mértékegység, csak számok. A layerling milliméterben írja őket. Az a program, amely centiméternek olvassa, tízszer nagyobbnak mutatja a modellt. Importáláskor ott válaszd a millimétert, vagy exportálj 3MF-et, amely megadja az egységét. Ha a 3MF is túl nagy, ellenőrizd a mértékegységet a layerlingben: {{ui:scale.centimeters}} beállítással a {{ui:workspace.title}} alatt a 10 valójában 100 mm.
+Az STL fájlban nincs mértékegység, csak számok. A layerling milliméterben írja őket. Az a program, amely centiméternek olvassa, tízszer nagyobbnak mutatja a modellt. Importáláskor ott válaszd a millimétert, vagy exportálj 3MF-et, amely megadja az egységét. Ha a 3MF is túl nagy, ellenőrizd a mértékegységet a layerlingben: {{ui:scale.centimeters}} beállítással a {{ui:workspace.title}} alatt a 10 valójában 100 mm. Ha egy program a számokat hüvelykként olvassa, a modell 25,4-szer túl nagy lesz: egy 3,5 hüvelyk (88,9 mm) magas alkatrész kb. 90 hüvelykesként érkezik. Ott is millimétert válassz.
 
 Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 
