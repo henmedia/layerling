@@ -61,7 +61,7 @@ import { carriedOntoFace } from "@/lib/carryOntoFace";
 import { centerKeptOnce, keepsProportionsForUpdate, keepsProportionsOnAxis, proportionsKeptOnce } from "@/lib/keepProportions";
 import type { GroupHoleChange } from "@/lib/groupHoles";
 import { useWheelField } from "@/lib/useWheelField";
-import { lengthFieldWheelStep, wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
+import { currentWheelSettings, lengthFieldWheelStep, wheelBaseStep, wheelNextValue, wheelNudgeAfterTurn, wheelTurn } from "@/lib/wheelValueStep";
 import { createLatestRunner, type LatestRunner } from "@/lib/latestRunner";
 import { onManifoldReady } from "@/lib/manifoldHandle";
 import { pressureDiameter, type PaintToolMode } from "@/lib/paint";
@@ -772,6 +772,10 @@ type DragState = {
   alongShape?: boolean;
   /** The pink guides of such a drag, in the shape's frame: the selection's box, those of shapes turned alike and the reference points. */
   shapeSnap?: { moving: FrameBox; targets: SnapBox[] };
+  /** What the mouse wheel has added to the move, in millimetres; kept until the drag lets go. */
+  wheelNudge?: number;
+  /** The last move of the pointer, so a turn of the wheel can work the drag out again without a move. */
+  lastMove?: ReactPointerEvent<HTMLDivElement>;
 };
 
 type MoveDimensionOverlayState = MoveDimensionOverlayData & {
@@ -6462,6 +6466,9 @@ export function WorkplaneViewport({
         if (!dragHasStarted(transform.startClientX, transform.startClientY, clientX, clientY)) return false;
         transform.hasMoved = true;
       }
+      transform.lastPointer = { clientX, clientY, shiftKey, altKey: altKeyPressed };
+      // What the mouse wheel has added, after the grid: millimetres, or degrees for a turn.
+      const nudge = transform.wheelNudge ?? 0;
 
       const step = snapStep(snapRef.current);
       if (transform.kind === "height") {
@@ -6478,7 +6485,7 @@ export function WorkplaneViewport({
           const start = transform.startShape;
           const startWidth = narrowEndWidth(start);
           const full = narrowCrossWidth(start);
-          const nextWidth = clamp(startWidth + 2 * snapValue(rawDelta, step), 0, full);
+          const nextWidth = clamp(startWidth + 2 * (snapValue(rawDelta, step) + nudge), 0, full);
           onUpdateShape(start.id, { narrowEnd: Math.round(nextWidth * 1e4) / 1e4, narrowSide: normalizeSlopeSide(start.kind, start.narrowSide) });
           return true;
         }
@@ -6487,19 +6494,20 @@ export function WorkplaneViewport({
         // The edge dot: the rounding of the top edges, dragged up and down along the body's height.
         if (transform.handleKey === "end-radius") {
           const start = transform.startShape;
-          onUpdateShape(start.id, endRadiusDragPatch(start, snapValue(rawDelta, step)));
+          onUpdateShape(start.id, endRadiusDragPatch(start, snapValue(rawDelta, step) + nudge));
           return true;
         }
         if (transform.handleKey.startsWith("corner-radius")) {
           const start = transform.startShape;
           const index = transform.handleKey === "corner-radius" ? undefined : Number(transform.handleKey.slice("corner-radius-".length));
-          onUpdateShape(start.id, start.kind === "polygon" ? polygonCornerDragPatch(start, snapValue(rawDelta, step)) : cornerRadiusDragPatch(start, snapValue(rawDelta, step), index));
+          const moved = snapValue(rawDelta, step) + nudge;
+          onUpdateShape(start.id, start.kind === "polygon" ? polygonCornerDragPatch(start, moved) : cornerRadiusDragPatch(start, moved, index));
           return true;
         }
         if (transform.handleKey === "slope-end") {
           const start = transform.startShape;
           const startEnd = slopeEndHeight(start);
-          const nextEnd = clamp(startEnd + snapValue(rawDelta, step), Math.min(SLOPE_MIN_END, start.height), start.height);
+          const nextEnd = clamp(startEnd + snapValue(rawDelta, step) + nudge, Math.min(SLOPE_MIN_END, start.height), start.height);
           onUpdateShape(start.id, { slopeEnd: Math.round(nextEnd * 1e4) / 1e4, slopeSide: normalizeSlopeSide(start.kind, start.slopeSide) });
           return true;
         }
@@ -6519,7 +6527,9 @@ export function WorkplaneViewport({
           : transform.selectionFrame.height + snapValue(rawFrameHeight - transform.selectionFrame.height, step);
         // Round the middle, with Alt or the switch, as at the other size handles: the face across goes as far the other way.
         const centred = altKeyPressed || growFromCenterRef.current;
-        const askedHeight = centred ? Math.max(MIN_SHAPE_SIZE, 2 * snappedHeight - transform.selectionFrame.height) : snappedHeight;
+        const gridHeight = centred ? Math.max(MIN_SHAPE_SIZE, 2 * snappedHeight - transform.selectionFrame.height) : snappedHeight;
+        // The wheel makes it taller, or deeper past the other face.
+        const askedHeight = gridHeight + (gridHeight < 0 ? -nudge : nudge);
         const nextFrameHeight = clamp(
           Math.abs(askedHeight) < MIN_SHAPE_SIZE ? MIN_SHAPE_SIZE : askedHeight,
           -maxHeight,
@@ -6553,9 +6563,9 @@ export function WorkplaneViewport({
           : 0;
         // The bottom lands on the grid of the workplane, not a step from where it stood.
         // Along the shape's own up: whole grid steps from where it started.
-        const delta = transform.alongShape
+        const delta = (transform.alongShape
           ? snapValue(rawDelta, step)
-          : liftDeltaOnGrid(liftGeometryForFrame(transform.selectionFrame, placementWorkplaneRef.current).low, rawDelta, step);
+          : liftDeltaOnGrid(liftGeometryForFrame(transform.selectionFrame, placementWorkplaneRef.current).low, rawDelta, step)) + nudge;
         updateShapeBatch(transform.items.map((item, index) => {
           const nextCenter = item.startCenter.clone().addScaledVector(axis, delta);
           const place = {
@@ -6626,6 +6636,7 @@ export function WorkplaneViewport({
           }
           syncObjectSnapGuides(state, detailRef.current.snapGuides ? guides : [], snap.guideY + 0.06);
         }
+        delta += nudge;
         // On a flat workplane the height is not touched, so it does not pick up a rounding rest.
         const rises = Math.abs(axis.y) > 1e-9;
         updateShapeBatch(transform.items.map((item, index) => {
@@ -6765,7 +6776,7 @@ export function WorkplaneViewport({
         transform.rotationWheelAppliedDelta = undefined;
         transform.rotationWheelAppliedPointerAngle = undefined;
       }
-      const delta = wheelRotation?.delta ?? snappedRotationDelta(rawDelta, false, shiftKey);
+      const delta = (wheelRotation?.delta ?? snappedRotationDelta(rawDelta, false, shiftKey)) + nudge;
 
       const deltaQuaternion = new THREE.Quaternion().setFromAxisAngle(axisVector, THREE.MathUtils.degToRad(delta));
       const rotationDelta = deltaQuaternion.clone();
@@ -9907,6 +9918,7 @@ export function WorkplaneViewport({
         if (!dragHasStarted(drag.startClient.x, drag.startClient.y, event.clientX, event.clientY)) return;
         drag.started = true;
       }
+      drag.lastMove = event;
 
       const point = toPlacementWorkplanePoint(event.clientX, event.clientY, drag.workplane);
       if (!point) {
@@ -9984,6 +9996,16 @@ export function WorkplaneViewport({
         }
         syncObjectSnapGuides(state, detailRef.current.snapGuides ? guides : [], drag.guideY + 0.06);
       }
+      // The mouse wheel's fine step goes on after the grid and the snapping, along the axis the move follows more.
+      if (drag.wheelNudge) {
+        const along = dragAxisLock(drag.workplane, deltaX, deltaY, deltaZ, axisLock?.along);
+        const axis = along.along === "x" ? drag.workplane.xAxis : drag.workplane.zAxis;
+        const travelled = along.delta.x * axis.x + along.delta.y * axis.y + along.delta.z * axis.z;
+        const nudge = (travelled < 0 ? -1 : 1) * drag.wheelNudge;
+        deltaX += axis.x * nudge;
+        deltaY += axis.y * nudge;
+        deltaZ += axis.z * nudge;
+      }
       const moveDimensionSession = moveDimensionSessionRef.current;
       if (moveDimensionSession) {
         moveDimensionSession.deltaX = deltaX;
@@ -10029,6 +10051,38 @@ export function WorkplaneViewport({
     },
     [pickPlacementSurface, updateWorkplaneHover, resolveMatePoint, setMarqueeFromState, toPlacementWorkplanePoint, toRawPlanePoint, toWorkplaneDragPoint, moveCruiseGhost, updateModifierEdgeHover, updateProtractorHover, updateTapeHover, updateTransform, placePaintCursor, showPaintMagnet],
   );
+
+  // The mouse wheel while a handle or a body is held fine-tunes the drag instead of zooming: a step a notch
+  // (0.01 mm or 0.1 degrees unless set otherwise), ten with Shift, a tenth with Ctrl, a hundredth with Alt.
+  // Caught on the window before the camera or a panel sees it; the drag is then worked out again where the
+  // pointer last was.
+  const wheelDragMoveRef = useRef({ handlePointerMove, updateTransform });
+  wheelDragMoveRef.current = { handlePointerMove, updateTransform };
+  useEffect(() => {
+    const onWheel = (event: WheelEvent) => {
+      const transform = transformRef.current;
+      const drag = transform ? null : dragRef.current;
+      if (!transform && !drag?.started) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const turn = wheelTurn(event);
+      if (turn === 0) return;
+      const { dragStep, turnStep } = currentWheelSettings();
+      const keys = { shift: event.shiftKey, ctrl: event.ctrlKey, alt: event.altKey };
+      if (transform) {
+        const pointer = transform.lastPointer ?? { clientX: transform.startClientX, clientY: transform.startClientY, shiftKey: false, altKey: false };
+        transform.wheelNudge = wheelNudgeAfterTurn(transform.wheelNudge ?? 0, turn, transform.kind === "rotate" ? turnStep : dragStep, keys);
+        transform.hasMoved = true;
+        wheelDragMoveRef.current.updateTransform(pointer.clientX, pointer.clientY, pointer.shiftKey, pointer.altKey);
+        if (threeRef.current) threeRef.current.needsRender = true;
+      } else if (drag?.lastMove) {
+        drag.wheelNudge = wheelNudgeAfterTurn(drag.wheelNudge ?? 0, turn, dragStep, keys);
+        wheelDragMoveRef.current.handlePointerMove(drag.lastMove);
+      }
+    };
+    window.addEventListener("wheel", onWheel, { capture: true, passive: false });
+    return () => window.removeEventListener("wheel", onWheel, { capture: true });
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
