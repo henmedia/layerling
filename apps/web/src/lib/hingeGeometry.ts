@@ -1058,7 +1058,7 @@ export function hingeScaledPatch(shape: WorkplaneShape, patch: Partial<Workplane
   // A cone has one knuckle's length to grow in, not the whole hinge's.
   const knuckle = normalizeHingeKnuckleWidth(shape.hingeKnuckleWidth);
   const scaledKnuckle = knuckle !== undefined ? normalizeHingeKnuckleWidth(knuckle * factor) : undefined;
-  const knuckleLength = hingePlan({ ...shape, ...patch, hingePinDiameter: pin, ...(scaledKnuckle !== undefined && patch.hingeKnuckleWidth === undefined ? { hingeKnuckleWidth: scaledKnuckle } : {}) }).knuckleLength;
+  const knuckleLength = hingePlan({ ...shape, ...patch, hingePinDiameter: pin, ...(scaledKnuckle !== undefined && !("hingeKnuckleWidth" in patch) ? { hingeKnuckleWidth: scaledKnuckle } : {}) }).knuckleLength;
   // The leaf is always written: left to its default it kept the old thickness while the pin grew.
   const leaf = normalizeHingeLeafThickness(shape.hingeLeafThickness, shape.height, normalizeHingePinDiameter(shape.hingePinDiameter, shape.height, clearance), clearance, style) * factor;
   const maxLeaf = hingeMaxLeafThickness(height, pin, clearance, style, shape.hingeLeafStyle === "raised");
