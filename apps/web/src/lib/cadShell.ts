@@ -4,6 +4,7 @@ import { CANNOT_HOLLOW_OUTWARD_MESSAGE, SHELL_SIDES, shellOpenSides } from "@/li
 import type { ShellEdges, ShellOpenings, ShellSide } from "@/types/layerling";
 import type { CadModifierMeshPart, CadModifierProfilePart } from "@/lib/cadModifierTypes";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
+import { isPlanarFace } from "@/lib/cadOutwardEdge";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 // Hollowing ("shell") for the CAD modifier worker. It lives outside the worker
@@ -69,7 +70,7 @@ export function shellOpeningFacesBySide(cad: OcctKernel, solid: ShapeHandle, fac
   const bounds = cad.getBoundingBox(solid, false);
   const extent = { x: [bounds.xmin, bounds.xmax], y: [bounds.ymin, bounds.ymax], z: [bounds.zmin, bounds.zmax] } as const;
   faces.forEach((face) => {
-    if (cad.surfaceType(face) !== "plane") return;
+    if (!isPlanarFace(cad, face)) return;
     const center = cad.getSurfaceCenterOfMass(face);
     // surfaceNormal already honours the face orientation here, so it points
     // out of the solid as it is (checked against a box in cadShell.e2e.ts).
@@ -93,7 +94,7 @@ export function shellOpeningFacesBySide(cad: OcctKernel, solid: ShapeHandle, fac
     const [min, max] = extent[axis];
     const tolerance = Math.max(1e-4, (max - min) * 1e-4);
     const candidates = faces.flatMap((face) => {
-      if (cad.surfaceType(face) !== "plane") return [];
+      if (!isPlanarFace(cad, face)) return [];
       const normal = orientedFaceNormal(cad, face, cad.getSurfaceCenterOfMass(face));
       if (normal[axis] * sign < SLANTED_OPENING_MIN_COSINE) return [];
       const box = cad.getBoundingBox(face, false);
@@ -179,7 +180,7 @@ function shellByOpenedCavity(cad: OcctKernel, solid: ShapeHandle, open: ShapeHan
       const middle = cad.getSurfaceCenterOfMass(face);
       const normal = orientedFaceNormal(cad, face, middle);
       const below = lids.filter((lid) => {
-        if (cad.surfaceType(lid) !== "plane") return false;
+        if (!isPlanarFace(cad, lid)) return false;
         const at = cad.getSurfaceCenterOfMass(lid);
         const facing = orientedFaceNormal(cad, lid, at);
         if (facing.x * normal.x + facing.y * normal.y + facing.z * normal.z < 0.999) return false;
@@ -267,15 +268,56 @@ export type ShellSolidOptions = {
   meshRebuilt?: boolean;
 };
 
+/**
+ * When a requested open side is made of planar-in-fact B-spline strips (such as the split bottom of a sectioned loft,
+ * #2764), OCCT's thick solid refuses those faces as openings. Unifying a temporary copy merges coplanar strips into one
+ * analytic plane without touching the caller's solid or its saved edge numbering.
+ */
+function unifyForPlanarOpenings(
+  cad: OcctKernel,
+  solid: ShapeHandle,
+  openings: ShellOpenings,
+  solidVolume: number,
+  owned: ShapeHandle[],
+): { solid: ShapeHandle; faces: ShapeHandle[]; bySide: Map<ShellSide, ShapeHandle[]>; open: ShapeHandle[] } | null {
+  let unified: ShapeHandle | null = null;
+  try {
+    unified = cad.unifySameDomain(solid);
+    if (!shapeIsValid(cad, unified)) return null;
+    const volume = cad.getVolume(unified);
+    if (!(volume > 0) || Math.abs(volume - solidVolume) > Math.max(1e-6, solidVolume * 1e-4)) return null;
+    const unifiedFaces = cad.getSubShapes(unified, "face");
+    const unifiedBySide = shellOpeningFacesBySide(cad, unified, unifiedFaces, openings);
+    const unifiedOpen = [...unifiedBySide.values()].flat();
+    const missing = [...unifiedBySide.entries()].find(([, sideFaces]) => sideFaces.length === 0)?.[0];
+    if (missing && (Array.isArray(openings) || unifiedOpen.length === 0)) {
+      releaseAll(cad, unifiedFaces);
+      return null;
+    }
+    owned.push(unified, ...unifiedFaces);
+    const kept = unified;
+    unified = null;
+    return { solid: kept, faces: unifiedFaces, bySide: unifiedBySide, open: unifiedOpen };
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    return null;
+  } finally {
+    if (unified !== null) releaseAll(cad, [unified]);
+  }
+}
+
 function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges, priorOutline?: { value: ShapeHandle | null | undefined }, options?: ShellSolidOptions) {
   // Rounded inner corners are tried first. An outline made of many short straight pieces, such as
   // a traced drawing, can defeat the arc joins at every wall thickness while sharp joins build it
   // without trouble (forum 618422), so a rounded request falls back to sharp ones.
   const joinTypes: Array<JoinType.Arc | JoinType.Intersection> = edges === "sharp" ? [JoinType.Intersection] : [JoinType.Arc, JoinType.Intersection];
-  const faces = cad.getSubShapes(solid, "face");
+  const initialFaces = cad.getSubShapes(solid, "face");
+  const owned: ShapeHandle[] = [...initialFaces];
   try {
+    let target = solid;
+    let faces = initialFaces;
     const bySide = shellOpeningFacesBySide(cad, solid, faces, openings);
-    const open = [...bySide.values()].flat();
+    let open = [...bySide.values()].flat();
     // A side asked for by name must be there. The old frame ("top-bottom")
     // was content with either end, so it still is.
     const missing = [...bySide.entries()].find(([, sideFaces]) => sideFaces.length === 0)?.[0];
@@ -285,15 +327,23 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // Past the thickness a body can take, OCCT may hand back the untouched
     // solid as a "valid" result - a hollow body has to lose volume.
     const solidVolume = cad.getVolume(solid);
+    if (open.some((face) => cad.surfaceType(face) !== "plane")) {
+      const merged = unifyForPlanarOpenings(cad, solid, openings, solidVolume, owned);
+      if (merged) {
+        target = merged.solid;
+        faces = merged.faces;
+        open = merged.open;
+      }
+    }
     // Nor may the thick solid hand a body with faces to open back with its cavity sealed inside it, one shell more
     // than it had: it does that to an open face with a rounding all round it, and now and then calls the result valid
     // (#2172). It has no opening then, and whatever needs one - dividers, a stacking foot - said the top was not open.
-    const solidShells = cad.subShapeCount(solid, "shell");
+    const solidShells = cad.subShapeCount(target, "shell");
     let lastError: unknown = null;
     const attempt = (wall: number, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
       // The body without the rounded edges the wall swallows, worked out once for every try below.
       let sharp: ShapeHandle | null | undefined;
-      const sharpened = () => (sharp === undefined ? (sharp = withoutSmallOutsideRounds(cad, solid, wall)) : sharp);
+      const sharpened = () => (sharp === undefined ? (sharp = withoutSmallOutsideRounds(cad, target, wall)) : sharp);
       try {
         return attemptWith(wall, sharpened, deadline, triedRef);
       } finally {
@@ -309,7 +359,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
           const builds: Array<() => ShapeHandle> = open.length > 0
             ? [
               () => {
-                const thick = cad.shell(solid, open, wall, tolerance, joinType);
+                const thick = cad.shell(target, open, wall, tolerance, joinType);
                 let handedOn = false;
                 try {
                   if (cad.subShapeCount(thick, "shell") <= solidShells) {
@@ -321,14 +371,14 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
                   if (!handedOn) releaseAll(cad, [thick]);
                 }
               },
-              () => shellByOpenedCavity(cad, solid, open, wall, tolerance, joinType, sharpened),
-              () => shellByExtension(cad, solid, open, wall, tolerance, joinType),
-              () => shellBySharpenedExtension(cad, solid, sharpened(), openings, wall, tolerance, joinType),
+              () => shellByOpenedCavity(cad, target, open, wall, tolerance, joinType, sharpened),
+              () => shellByExtension(cad, target, open, wall, tolerance, joinType),
+              () => shellBySharpenedExtension(cad, target, sharpened(), openings, wall, tolerance, joinType),
             ]
             : [() => {
-              const cavity = hollowCavity(cad, solid, wall, tolerance, joinType, sharpened);
+              const cavity = hollowCavity(cad, target, wall, tolerance, joinType, sharpened);
               try {
-                return cad.cut(solid, cavity);
+                return cad.cut(target, cavity);
               } finally {
                 cad.release(cavity);
               }
@@ -405,7 +455,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     }
     throw new Error(CANNOT_HOLLOW_MESSAGE);
   } finally {
-    releaseAll(cad, faces);
+    releaseAll(cad, owned);
   }
 }
 
@@ -1052,7 +1102,8 @@ export function shellSolid(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
  * offset cannot do (a torus, #2187). Sharp outer corners the kernel cannot build come out rounded.
  */
 export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", grownBody?: () => ShapeHandle | null) {
-  const faces = cad.getSubShapes(solid, "face");
+  const initialFaces = cad.getSubShapes(solid, "face");
+  const extraOwned: ShapeHandle[] = [...initialFaces];
   const box = cad.getBoundingBox(solid, false);
   const bodyVolume = cad.getVolume(solid);
   // A closed side lies a wall further out, an open one where the body's own was: anything else is no wall round it.
@@ -1073,10 +1124,21 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
     });
   };
   try {
-    const bySide = shellOpeningFacesBySide(cad, solid, faces, openings);
-    const open = [...bySide.values()].flat();
+    let target = solid;
+    let faces = initialFaces;
+    let bySide = shellOpeningFacesBySide(cad, solid, faces, openings);
+    let open = [...bySide.values()].flat();
     const missing = [...bySide.entries()].find(([, sideFaces]) => sideFaces.length === 0)?.[0];
     if (missing && (Array.isArray(openings) || open.length === 0)) throw new Error(`This body has no flat ${missing} face to leave open`);
+    if (open.some((face) => cad.surfaceType(face) !== "plane")) {
+      const merged = unifyForPlanarOpenings(cad, solid, openings, bodyVolume, extraOwned);
+      if (merged) {
+        target = merged.solid;
+        faces = merged.faces;
+        bySide = merged.bySide;
+        open = merged.open;
+      }
+    }
     // "Top and bottom" on a cone: only the bottom has a face to leave open, so the tip keeps its wall.
     const openSides = [...bySide.entries()].filter(([, sideFaces]) => sideFaces.length > 0);
     const openNormals = openSides.flatMap(([side, sideFaces]) => sideFaces.map((face) => ({ side, normal: orientedFaceNormal(cad, face, cad.getSurfaceCenterOfMass(face)) })));
@@ -1114,8 +1176,8 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
     for (const join of joins) {
       if (flat) {
         const wall = attempt((own) => {
-          let grown = grownBody?.() ?? checkedOffset(cad, solid, thickness, false, [join], [1e-6, 1e-3]);
-          if (!grown) {
+          let grown = grownBody?.() ?? checkedOffset(cad, target, thickness, false, [join], [1e-6, 1e-3]);
+          if (!grown && target === solid) {
             // Parts grouped into one body keep seams across their flat faces, which sharp corners cannot run over. A body
             // without any is not grown a second time: on a smooth head that alone took ten seconds and more.
             const joined = own(cad.unifySameDomain(solid));
@@ -1137,19 +1199,19 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
           const room = open.length > 0
             ? own(cad.common(grown, own(cad.translate(own(cad.makeBox(high.x - low.x, high.y - low.y, high.z - low.z)), low.x, low.y, low.z))))
             : grown;
-          return checked(own(cad.cut(room, solid)), cad.getVolume(room) - bodyVolume);
+          return checked(own(cad.cut(room, target)), cad.getVolume(room) - bodyVolume);
         });
         if (wall) return wall;
       }
       if (open.length === 0) continue;
       for (const tolerance of [1e-6, 1e-3]) {
         const wall = attempt((own) => {
-          const result = checked(own(cad.shell(solid, open, -thickness, tolerance, join)), null);
+          const result = checked(own(cad.shell(target, open, -thickness, tolerance, join)), null);
           if (!result) return null;
           // The body is the cavity: no wall may stand in it.
           let keep = false;
           try {
-            keep = Math.abs(cad.getVolume(own(cad.common(result, solid)))) <= bodyVolume * 1e-5;
+            keep = Math.abs(cad.getVolume(own(cad.common(result, target)))) <= bodyVolume * 1e-5;
           } finally {
             if (!keep) releaseAll(cad, [result]);
           }
@@ -1160,7 +1222,7 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
     }
     throw new Error(CANNOT_HOLLOW_OUTWARD_MESSAGE);
   } finally {
-    releaseAll(cad, faces);
+    releaseAll(cad, extraOwned);
   }
 }
 

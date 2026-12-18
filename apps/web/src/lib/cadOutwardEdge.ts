@@ -35,6 +35,40 @@ function samePlane(a: Plane, b: Plane, tolerance: number) {
 }
 
 /**
+ * Whether `face` is flat: either an analytic plane, or a B-spline/Bezier surface whose control net lies in one plane
+ * (as on the ruled bottom strips of a sectioned loft, #2764). Because a NURBS surface with positive weights stays
+ * inside the convex hull of its poles, coplanar poles guarantee the whole surface is planar.
+ */
+export function isPlanarFace(cad: OcctKernel, face: ShapeHandle): boolean {
+  const kind = cad.surfaceType(face);
+  if (kind === "plane") return true;
+  if (kind !== "bspline" && kind !== "bezier") return false;
+  try {
+    const data = cad.surfaceData(face);
+    const bspline = data.kind === "bspline" ? data.bspline : data.kind === "bezier" ? data.bspline : undefined;
+    if (!bspline || bspline.poles.length === 0) return false;
+    const { uMin, uMax, vMin, vMax } = cad.uvBounds(face);
+    const u = (uMin + uMax) / 2;
+    const v = (vMin + vMax) / 2;
+    const origin = cad.pointOnSurface(face, u, v);
+    const normal = unit(cad.surfaceNormal(face, u, v));
+    if (dot(normal, normal) < 0.5) return false;
+    const box = cad.getBoundingBox(face, false);
+    const extent = Math.max(box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin, 1);
+    const tolerance = 1e-6 * extent;
+    for (const row of bspline.poles) {
+      for (const pole of row) {
+        if (Math.abs(dot(add(pole, origin, -1), normal)) > tolerance) return false;
+      }
+    }
+    return true;
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return false;
+  }
+}
+
+/**
  * The flat face each picked edge runs out along: of the two faces that meet at the edge, the flat one, and where both
  * are flat the one lying flattest (its normal nearest straight up or down), the bottom of a body on the plate or its
  * top. So the bottom edges of a box flare out into a foot over the plate, and its top edges into a brim, the way the
@@ -43,7 +77,7 @@ function samePlane(a: Plane, b: Plane, tolerance: number) {
 function runOutPlane(cad: OcctKernel, faces: ShapeHandle[], edge: ShapeHandle): Plane {
   const touching = faces.filter((face) => cad.getSubShapes(face, "edge").some((candidate) => cad.isSame(candidate, edge)));
   const middle = edgeMiddle(cad, edge);
-  const flat = touching.filter((face) => cad.surfaceType(face) === "plane").map((face) => outwardPlane(cad, face, middle));
+  const flat = touching.filter((face) => isPlanarFace(cad, face)).map((face) => outwardPlane(cad, face, middle));
   if (flat.length === 0) throw new Error(OUTWARD_EDGE_FLAT_FACE_MESSAGE);
   return flat.reduce((best, plane) => (Math.abs(plane.normal.y) > Math.abs(best.normal.y) + 1e-9 ? plane : best), flat[0]);
 }
