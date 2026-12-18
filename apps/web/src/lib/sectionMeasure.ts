@@ -18,6 +18,16 @@ export function sectionPointToWorld(point: SectionPoint, axis: SectionPlaneAxis,
 export type SectionSnapKind = "perpendicular" | "corner" | "outline" | "center" | "opposite" | "free";
 export type SectionSnap = { point: SectionPoint; kind: SectionSnapKind };
 
+/** Whether the scene's shape list changed in membership or object identity (ignoring pure selection re-renders). */
+export function sectionMeasureShapesChanged(prev: readonly unknown[], next: readonly unknown[]): boolean {
+  if (prev === next) return false;
+  if (prev.length !== next.length) return true;
+  for (let i = 0; i < prev.length; i += 1) {
+    if (prev[i] !== next[i]) return true;
+  }
+  return false;
+}
+
 function segmentsOf(loop: SectionLoop) {
   const { points } = loop;
   const count = loop.closed ? points.length : points.length - 1;

@@ -5873,12 +5873,16 @@ export function LayerlingEditor({
       setMirrorAnchorId(null);
       setMirrorPreviewAxis(null);
       setPivotPickMode(false);
+      setLayFlatPickMode(false);
+    }
+    if (layFlatPickMode && selectedShapes.some((shape) => shape.locked)) {
+      setLayFlatPickMode(false);
     }
     if (mirrorAnchorId && (selectedShapes.length < 2 || !selectedIds.includes(mirrorAnchorId))) {
       setMirrorAnchorId(null);
       setMirrorPreviewAxis(null);
     }
-  }, [alignAnchorId, mirrorAnchorId, selectedIds, selectedShapes.length]);
+  }, [alignAnchorId, layFlatPickMode, mirrorAnchorId, selectedIds, selectedShapes]);
 
   const selectionKey = selectedIds.join("|");
   // One body selected: the pivot it carries. Several: the one set for them.
@@ -18567,9 +18571,10 @@ export function LayerlingEditor({
     commitAlignFrame(latest, read.frame, t("status.frameAlignedToFace"));
   }, [commitAlignFrame, commitGroupAlignFrame, faceReadPositionsOffThread, placementWorkplane, selectedShape, selectedShapes.length]);
 
-  // Leave align-frame pick mode on project/plate switch or when the selected body becomes invalid/locked.
+  // Leave align-frame and lay-flat pick modes on project/plate switch or when the selected body becomes invalid/locked.
   useEffect(() => {
     setAlignFramePickMode(false);
+    setLayFlatPickMode(false);
   }, [projectId, buildPlates.active]);
 
   useEffect(() => {
