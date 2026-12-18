@@ -114,7 +114,7 @@ describe("finding 8: a font with more characters than are kept", () => {
 });
 
 describe("finding 9: fonts of one's own", () => {
-  const notoPath = join(process.cwd(), "node_modules/three/examples/fonts/ttf/kenpixel.ttf");
+  const notoPath = join(process.cwd(), "apps/web/src/fonts/three/ttf/kenpixel.ttf");
   const fileBytes = (path: string) => {
     const buffer = readFileSync(path);
     return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer;

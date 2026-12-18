@@ -1782,7 +1782,7 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
   let unreadablePaths = 0;
   const sourceShapes = profilePaths.flatMap((path) => {
     try {
-      return SVGLoader.createShapes(path);
+      return path.toShapes();
     } catch {
       unreadablePaths += 1;
       return [];

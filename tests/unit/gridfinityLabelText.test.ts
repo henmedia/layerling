@@ -635,7 +635,7 @@ describe("text on Gridfinity label shelves through the project, the defaults and
   });
 
   it("brings the letters of a bin's font of one's own along in a saved project, the ones that size and space them too, in a group and in every undo state, so they come out the same elsewhere", async () => {
-    const buffer = readFileSync(join(process.cwd(), "node_modules/three/examples/fonts/ttf/kenpixel.ttf"));
+    const buffer = readFileSync(join(process.cwd(), "apps/web/src/fonts/three/ttf/kenpixel.ttf"));
     const typeface = await typefaceFromFontFile(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer, "kenpixel.ttf", runtime);
     registerCustomFont(typeface, true);
     const shape = canonicalizeShape(binShape({ gridfinityLabelBack: true, gridfinityLabelFront: true, gridfinityLabelBackText: "Abc", gridfinityLabelFrontText: "Zug 2", gridfinityLabelFont: typeface.id, gridfinityCompartmentLabels: [{ column: 0, row: 0, side: "back", text: "Nuts 4" }] }));

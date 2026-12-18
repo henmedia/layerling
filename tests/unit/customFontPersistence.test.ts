@@ -13,7 +13,7 @@ import { customFontEntry, loadTextFonts, registerCustomFont, resetCustomFontsFor
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
-const pixelPath = join(process.cwd(), "node_modules/three/examples/fonts/ttf/kenpixel.ttf");
+const pixelPath = join(process.cwd(), "apps/web/src/fonts/three/ttf/kenpixel.ttf");
 const fileBytes = (path: string) => {
   const buffer = readFileSync(path);
   return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer;

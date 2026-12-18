@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { FontLoader, type Font, type FontData } from "three/examples/jsm/loaders/FontLoader.js";
-import helvetiker from "three/examples/fonts/helvetiker_bold.typeface.json";
-import droidSerif from "three/examples/fonts/droid/droid_serif_bold.typeface.json";
-import optimer from "three/examples/fonts/optimer_bold.typeface.json";
+import helvetiker from "@/fonts/three/helvetiker_bold.typeface.json";
+import droidSerif from "@/fonts/three/droid/droid_serif_bold.typeface.json";
+import optimer from "@/fonts/three/optimer_bold.typeface.json";
 import { loadTextFonts, textFont } from "@/lib/textFonts";
 
 const raw = { Multilanguage: helvetiker, Serif: droidSerif, Rounded: optimer } as unknown as Record<string, FontData>;

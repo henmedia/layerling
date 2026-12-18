@@ -35,7 +35,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 
 const modules = join(process.cwd(), "node_modules");
 const notoPath = join(modules, "next/dist/compiled/@vercel/og/noto-sans-v27-latin-regular.ttf");
-const pixelPath = join(modules, "three/examples/fonts/ttf/kenpixel.ttf");
+const pixelPath = join(process.cwd(), "apps/web/src/fonts/three/ttf/kenpixel.ttf");
 const fileBytes = (path: string) => {
   const buffer = readFileSync(path);
   return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer;
