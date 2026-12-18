@@ -453,15 +453,57 @@ function extrudedRegionGeometry(keep: <T extends { delete: () => void }>(item: T
 function geometryIsSolid(runtime: ManifoldToplevel, geometry: THREE.BufferGeometry): boolean {
   const position = geometry.getAttribute("position");
   const index = geometry.getIndex();
-  const count = index ? index.count : position.count;
-  const vertProperties = new Float32Array(position.count * 3);
-  for (let vertex = 0; vertex < position.count; vertex += 1) {
-    vertProperties[vertex * 3] = position.getX(vertex);
-    vertProperties[vertex * 3 + 1] = position.getY(vertex);
-    vertProperties[vertex * 3 + 2] = position.getZ(vertex);
+  const vertCount = position.count;
+  const count = index ? index.count : vertCount;
+  let vertProperties: Float32Array;
+  let triVerts: Uint32Array;
+  // Non-indexed ExtrudeGeometry repeats every vertex ~6x; exact Float32 deduplication cuts mesh.merge() work ~15x with identical topology.
+  if (!index && vertCount > 0 && position.array instanceof Float32Array && !("isInterleavedBufferAttribute" in position && position.isInterleavedBufferAttribute)) {
+    const src = position.array;
+    const u32 = new Uint32Array(src.buffer, src.byteOffset, vertCount * 3);
+    let cap = 16;
+    while (cap < vertCount) cap <<= 1;
+    const mask = cap - 1;
+    const buckets = new Int32Array(cap).fill(-1);
+    const next = new Int32Array(vertCount);
+    const uniqueVerts = new Float32Array(vertCount * 3);
+    const uniqueU32 = new Uint32Array(uniqueVerts.buffer);
+    triVerts = new Uint32Array(vertCount);
+    let uniqueCount = 0;
+    for (let vertex = 0; vertex < vertCount; vertex += 1) {
+      const i = vertex * 3;
+      const bx = u32[i] === 0x80000000 ? 0 : u32[i];
+      const by = u32[i + 1] === 0x80000000 ? 0 : u32[i + 1];
+      const bz = u32[i + 2] === 0x80000000 ? 0 : u32[i + 2];
+      const h = (Math.imul(bx, 73856093) ^ Math.imul(by, 19349663) ^ Math.imul(bz, 83492791)) & mask;
+      let hit = buckets[h];
+      while (hit !== -1) {
+        const hi = hit * 3;
+        if (uniqueU32[hi] === bx && uniqueU32[hi + 1] === by && uniqueU32[hi + 2] === bz) break;
+        hit = next[hit];
+      }
+      if (hit === -1) {
+        hit = uniqueCount++;
+        const hi = hit * 3;
+        uniqueU32[hi] = bx;
+        uniqueU32[hi + 1] = by;
+        uniqueU32[hi + 2] = bz;
+        next[hit] = buckets[h];
+        buckets[h] = hit;
+      }
+      triVerts[vertex] = hit;
+    }
+    vertProperties = uniqueVerts.subarray(0, uniqueCount * 3);
+  } else {
+    vertProperties = new Float32Array(vertCount * 3);
+    for (let vertex = 0; vertex < vertCount; vertex += 1) {
+      vertProperties[vertex * 3] = position.getX(vertex);
+      vertProperties[vertex * 3 + 1] = position.getY(vertex);
+      vertProperties[vertex * 3 + 2] = position.getZ(vertex);
+    }
+    triVerts = new Uint32Array(count);
+    for (let corner = 0; corner < count; corner += 1) triVerts[corner] = index ? index.getX(corner) : corner;
   }
-  const triVerts = new Uint32Array(count);
-  for (let corner = 0; corner < count; corner += 1) triVerts[corner] = index ? index.getX(corner) : corner;
   const mesh = new runtime.Mesh({ numProp: 3, vertProperties, triVerts, tolerance: 0.0001 });
   try {
     mesh.merge();
@@ -547,15 +589,16 @@ export function textJoinedGeometry(runtime: ManifoldToplevel, shape: WorkplaneSh
   }
 }
 
-/** Whether a curved plain text's mesh is already closed, remembered by what it is built from (not place, turn or colour). */
-const curvedSolidCache = new Map<string, boolean>();
-const CURVED_SOLID_CACHE_LIMIT = 256;
+/** Whether a plain text's mesh is already closed, remembered by what it is built from (not place, turn or colour). */
+const plainSolidCache = new Map<string, boolean>();
+const PLAIN_SOLID_CACHE_LIMIT = 256;
 
-function curvedSolidKey(shape: WorkplaneShape) {
+function plainSolidKey(shape: WorkplaneShape) {
   return JSON.stringify([
     shape.text ?? "",
     shape.font ?? "Multilanguage",
     customFontRevision(shape.font),
+    Boolean(shape.textCurved),
     shape.textRadius ?? 30,
     shape.textSize ?? 10,
     Boolean(shape.textInward),
@@ -567,6 +610,9 @@ function curvedSolidKey(shape: WorkplaneShape) {
     shape.textSpacing ?? 0,
     Boolean(shape.textKerning),
     shape.textLetterWidth ?? 100,
+    Boolean(shape.textStretch),
+    Boolean(shape.textTwoLines),
+    shape.segments ?? null,
     shape.width,
     shape.depth,
     shape.size,
@@ -574,17 +620,17 @@ function curvedSolidKey(shape: WorkplaneShape) {
   ]);
 }
 
-function curvedPlainIsSolid(runtime: ManifoldToplevel, shape: WorkplaneShape, plain: THREE.BufferGeometry): boolean {
-  const key = curvedSolidKey(shape);
-  const known = curvedSolidCache.get(key);
+function plainTextIsSolid(runtime: ManifoldToplevel, shape: WorkplaneShape, plain: THREE.BufferGeometry): boolean {
+  const key = plainSolidKey(shape);
+  const known = plainSolidCache.get(key);
   if (known !== undefined) {
-    curvedSolidCache.delete(key);
-    curvedSolidCache.set(key, known);
+    plainSolidCache.delete(key);
+    plainSolidCache.set(key, known);
     return known;
   }
   const solid = geometryIsSolid(runtime, plain);
-  curvedSolidCache.set(key, solid);
-  if (curvedSolidCache.size > CURVED_SOLID_CACHE_LIMIT) curvedSolidCache.delete(curvedSolidCache.keys().next().value!);
+  plainSolidCache.set(key, solid);
+  if (plainSolidCache.size > PLAIN_SOLID_CACHE_LIMIT) plainSolidCache.delete(plainSolidCache.keys().next().value!);
   return solid;
 }
 
@@ -610,13 +656,13 @@ export function textDisplayGeometry(shape: WorkplaneShape): THREE.BufferGeometry
     }
     if ((shape.bevel ?? 0) > 0) return plain;
     if (shape.textCurved && !shape.textPath) {
-      if (curvedPlainIsSolid(kernel, shape, plain)) return plain;
+      if (plainTextIsSolid(kernel, shape, plain)) return plain;
       const joined = textJoinedGeometry(kernel, shape, false);
       if (!joined) return plain;
       plain.dispose();
       return joined;
     }
-    const joined = textJoinedGeometry(kernel, shape, shape.textPath ? curvedPlainIsSolid(kernel, shape, plain) : geometryIsSolid(kernel, plain));
+    const joined = textJoinedGeometry(kernel, shape, plainTextIsSolid(kernel, shape, plain));
     if (!joined) return plain;
     plain.dispose();
     return joined;
