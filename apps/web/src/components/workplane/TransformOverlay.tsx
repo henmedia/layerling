@@ -63,10 +63,17 @@ import { visibleWorkArea, type VisibleWorkArea } from "@/lib/visibleWorkArea";
  * button is still down then and the drag goes on. Only a capture lost with no button held is the end of a drag whose
  * pointerup never came (#2825: a quick drag in Chrome was taken back as if Esc had been pressed).
  */
-export function captureLostMidDrag(event: { type: string; buttons?: number }) {
+export function captureLostMidDrag(event: { type: string; buttons?: number; pointerId?: number }) {
+  if (event.type !== "lostpointercapture") return false;
   // Bit 0 is the primary button, finger or pen tip: the one that holds a drag. A right button held on its own is not it.
-  return event.type === "lostpointercapture" && ((event.buttons ?? 0) & 1) !== 0;
+  if (((event.buttons ?? 0) & 1) !== 0) return true;
+  // A Mac trackpad (tap and drag, three-finger drag) can report no button on this event while the pointer is still down
+  // (#2838): the pointer is held as long as its pointerup has not come.
+  return event.pointerId !== undefined && heldPointerIds.has(event.pointerId);
 }
+
+/** The pointers down anywhere on the page now, kept by `useHeldPointers` for `captureLostMidDrag`. */
+const heldPointerIds = new Set<number>();
 
 export function pointerOwnsDrag(drag: { pointerId: number } | null | undefined, pointerId: number, held: (pointerId: number) => boolean = () => true) {
   return !drag || drag.pointerId === pointerId || !held(drag.pointerId);
@@ -76,9 +83,9 @@ export function pointerOwnsDrag(drag: { pointerId: number } | null | undefined, 
 export function useHeldPointers(held: { current: Set<number> }) {
   useEffect(() => {
     const pointers = held.current;
-    const down = (event: PointerEvent) => pointers.add(event.pointerId);
-    const up = (event: PointerEvent) => pointers.delete(event.pointerId);
-    const clear = () => pointers.clear();
+    const down = (event: PointerEvent) => { pointers.add(event.pointerId); heldPointerIds.add(event.pointerId); };
+    const up = (event: PointerEvent) => { pointers.delete(event.pointerId); heldPointerIds.delete(event.pointerId); };
+    const clear = () => { pointers.clear(); heldPointerIds.clear(); };
     window.addEventListener("pointerdown", down, true);
     window.addEventListener("pointerup", up, true);
     window.addEventListener("pointercancel", up, true);

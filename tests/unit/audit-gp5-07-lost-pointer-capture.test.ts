@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
-import { TransformOverlay } from "@/components/workplane/TransformOverlay";
+import { TransformOverlay, captureLostMidDrag, useHeldPointers } from "@/components/workplane/TransformOverlay";
 import type { TransformOverlayState } from "@/components/workplane/transformOverlayTypes";
 
 const noop = () => {};
@@ -192,5 +192,31 @@ describe("lostpointercapture cleanup on TransformOverlay and WorkplaneViewport (
     expect(source).toContain("hostRef.current?.setPointerCapture(event.pointerId)");
     expect(source).toContain("if (captureLostMidDrag(lostEvent)) return;");
     expect(source).toContain("if (transformOverlayRef.current) {");
+  });
+});
+
+describe("a capture lost with no button reported while the pointer is still down (Discussion #2838)", () => {
+  it("is a drag that goes on, until the pointerup has come", () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const held = { current: new Set<number>() };
+    try {
+      act(() => { root.render(createElement(function Probe() { useHeldPointers(held); return null; })); });
+      // Without a pointer down, no button: the end of a drag whose pointerup never came.
+      expect(captureLostMidDrag({ type: "lostpointercapture", buttons: 0, pointerId: 7 })).toBe(false);
+      // A Mac trackpad (tap and drag) reports no button here while the finger is down.
+      act(() => { window.dispatchEvent(pointerEvent("pointerdown", { buttons: 0, pointerId: 7 })); });
+      expect(captureLostMidDrag({ type: "lostpointercapture", buttons: 0, pointerId: 7 })).toBe(true);
+      // Another pointer's capture is not this one's.
+      expect(captureLostMidDrag({ type: "lostpointercapture", buttons: 0, pointerId: 8 })).toBe(false);
+      // Only a lost capture counts, never a pointercancel.
+      expect(captureLostMidDrag({ type: "pointercancel", buttons: 0, pointerId: 7 })).toBe(false);
+      act(() => { window.dispatchEvent(pointerEvent("pointerup", { buttons: 0, pointerId: 7 })); });
+      expect(captureLostMidDrag({ type: "lostpointercapture", buttons: 0, pointerId: 7 })).toBe(false);
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
   });
 });
