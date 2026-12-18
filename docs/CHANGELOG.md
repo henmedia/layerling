@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, twelfth pass, part 4 (AI bridge against the design):** Chained work through the AI bridge (turning about a pivot, hollowing, splitting by colour, other build plates, hidden and locked parts, inches, hammer head, 0 degree dovetail) was compared step by step with the design and after saving and opening: it agrees. Two small gaps closed: the object list now names each part's build plate as the scene does, and the layer check in the history view gives its sizes in the units of that moment.
+
 - **Whole-project check, twelfth pass, part 1 (exact bodies for every shape):** Every shape went through STEP export, as a hole, hollowing, fillet, chamfer and outward edge with a time limit. The lid latch is an exact CAD body now: before it was left out of STEP files without a word, as a part and as a hole, and hollowing or rounding it failed after two seconds; now it exports and takes these in about a third of a second.
 
 - **Whole-project check, twelfth pass, part 3 (drawings and 2D exports):** Technical drawings, DXF, SVG and section SVG were checked against the 3D body on turned, mirrored, hollowed and grouped parts, the keyhole hanger and a screw with hammer head, in mm and inches: sizes and holes agree. One gap closed: a round hole that a curved face or a cross hole cuts into (a radial hole in a pipe, a set-screw hole in a collar) was left out of the drawing's hole dimensions; it is dimensioned now.
