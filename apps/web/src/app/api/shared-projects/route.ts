@@ -1473,7 +1473,18 @@ export async function POST(request: Request) {
       await fs.unlink(legacyPath).catch(() => undefined);
       await removeSharedThumbnails(folder, legacyFileName);
     }
-    const savedStat = await fs.stat(filePath).catch(diskFailure(new RequestFailure("The project vanished right after it was written", 500)));
+    let savedStat = await fs.stat(filePath).catch(diskFailure(new RequestFailure("The project vanished right after it was written", 500)));
+    // Two saves of the same byte size within the same filesystem mtime tick keep the identical revision; advance mtime
+    // monotonically so another client's stale If-Match cannot silently overwrite the save that just landed.
+    if (currentStat && savedStat.size === currentStat.size && Math.round(savedStat.mtimeMs * 1000) <= Math.round(currentStat.mtimeMs * 1000)) {
+      for (const bumpMs of [1, 1000]) {
+        const nextMtime = new Date(currentStat.mtimeMs + bumpMs);
+        await fs.utimes(filePath, savedStat.atime, nextMtime).catch(() => undefined);
+        const bumped = await fs.stat(filePath).catch(() => null);
+        if (bumped) savedStat = bumped;
+        if (Math.round(savedStat.mtimeMs * 1000) > Math.round(currentStat.mtimeMs * 1000)) break;
+      }
+    }
     // Only a picture that reached its place is announced, as store.php does.
     const thumbnailWritten = thumbnailPending && !temporaryThumbnailPath;
     const project = projectRecord(fileName, savedStat, thumbnailWritten, folderPath);

@@ -1682,6 +1682,16 @@ function handle_save(string $root, string $folder): void
     if ($savedStat === null) {
         fail('The project vanished right after it was written', 500);
     }
+    // Two saves of the same byte size within the same whole second keep the identical revision; advance mtime so
+    // another client's stale If-Match cannot silently overwrite the save that just landed.
+    if ($currentStat !== null && $savedStat['size'] === $currentStat['size'] && $savedStat['mtime'] <= $currentStat['mtime']) {
+        @touch($filePath, $currentStat['mtime'] + 1);
+        clearstatcache(true, $filePath);
+        $bumpedStat = regular_file_stat($filePath);
+        if ($bumpedStat !== null) {
+            $savedStat = $bumpedStat;
+        }
+    }
     // Moving the file can change its modification time, so the thumbnail is
     // named after the revision the project ended up with.
     $finalRevision = revision_for($savedStat);
