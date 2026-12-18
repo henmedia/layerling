@@ -3,6 +3,37 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, brickEntrySettings, brickMeasures, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber } from "@/lib/brick";
 import { brickManifold, brickTriangles } from "@/lib/brickGeometry";
+import { brickSettingsPatch } from "@/lib/brickEdit";
+import { transformMesh } from "@/lib/editorMeshCore";
+import { editorHistoryEntry } from "@/lib/editorHistory";
+import { exportLylProject, importLylProject } from "@/lib/lylProject";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import { workplaneShapesEqual } from "@/lib/workplaneShapes";
+import { guideHref, guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
+import type { BrickFields } from "@/lib/brick";
+import type { WorkplaneShape } from "@/types/layerling";
+
+const TYPES = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch"] as const;
+
+function shape(extra: BrickFields & Partial<WorkplaneShape> = {}): WorkplaneShape {
+  const natural = brickNaturalSize(extra);
+  return { id: "brick-1", name: "Brick", kind: "brick", x: 0, z: 0, elevation: 0, size: natural.width, width: natural.width, depth: natural.depth, height: natural.height, rotation: 0, color: "#c9302c", ...brickSettings(extra), ...extra } as WorkplaneShape;
+}
+
+/** One closed body that fills the box the settings give, standing on the table. */
+function expectWhole(fields: BrickFields, label: string) {
+  const settings = brickSettings(fields);
+  const body = brickManifold(runtime, settings);
+  expect(body.status(), label).toBe("NoError");
+  expect(body.isEmpty(), label).toBe(false);
+  expect(body.decompose().length, label).toBe(1);
+  const size = brickNaturalSize(settings);
+  const box = bounds(brickTriangles(settings));
+  expect(box.max[0] - box.min[0], label).toBeCloseTo(size.width, 3);
+  expect(box.max[1] - box.min[1], label).toBeCloseTo(size.height, 3);
+  expect(box.max[2] - box.min[2], label).toBeCloseTo(size.depth, 3);
+  expect(box.min[1], label).toBeCloseTo(0, 6);
+}
 
 let runtime: Awaited<ReturnType<typeof manifoldModule>>;
 
@@ -85,12 +116,10 @@ describe("building bricks", () => {
   });
 
   it("builds the extremes: 1 × 1 at every scale and type, and the largest baseplate", () => {
-    for (const brickType of ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch"] as const) {
+    for (const brickType of TYPES) {
       for (const brickScale of ["normal", "large", "mini"] as const) {
         for (const brickPlates of [1, 36]) {
-          const body = brickManifold(runtime, { brickType, brickScale, brickLength: 1, brickWidth: 1, brickPlates, brickPlay: 0.5 });
-          expect(body.status(), `${brickType} ${brickScale} ${brickPlates}`).toBe("NoError");
-          expect(body.isEmpty(), `${brickType} ${brickScale} ${brickPlates}`).toBe(false);
+          expectWhole({ brickType, brickScale, brickLength: 1, brickWidth: 1, brickPlates, brickPlay: 0.5 }, `${brickType} ${brickScale} ${brickPlates}`);
         }
       }
     }
@@ -104,5 +133,66 @@ describe("building bricks", () => {
     expect(brickWarnings({ brickType: "arch", brickLength: 2 })).toContain("archTooShort");
     expect(brickWarnings({ brickType: "pinHole", brickPlates: 1 })).toContain("pinHoleTooLow");
     expect(brickWarnings({})).toEqual([]);
+  });
+
+  it("puts the one middle stud on the flat top of every type, never over a slope or a cut-away corner", () => {
+    for (const brickType of TYPES) {
+      for (const [brickLength, brickWidth] of [[1, 1], [2, 2], [3, 3], [4, 2], [2, 4], [4, 4]]) {
+        for (const brickArm of [1, 2]) {
+          expectWhole({ brickType, brickLength, brickWidth, brickArm, brickStuds: "center" }, `${brickType} ${brickLength}x${brickWidth} arm ${brickArm}`);
+        }
+      }
+    }
+    // The slope's stud sits on its flat back row, the corner's where the arms meet; without a flat row there is none.
+    const slope = brickSettings({ brickType: "slope", brickLength: 2, brickWidth: 3, brickStuds: "center" });
+    expect(brickStudCentres(slope)).toEqual([{ x: 0, z: -8 }]);
+    expect(brickStudCentres(brickSettings({ brickType: "slope", brickWidth: 1, brickStuds: "center" }))).toEqual([]);
+    expect(brickStudCentres(brickSettings({ brickType: "ridge", brickWidth: 2, brickStuds: "center" }))).toEqual([]);
+    expect(brickStudCentres(brickSettings({ brickType: "corner", brickLength: 4, brickWidth: 4, brickArm: 1, brickStuds: "center" }))).toEqual([{ x: -12, z: -12 }]);
+  });
+
+  it("gives a ridge one stud wide no flat middle row, so it stays within its box", () => {
+    for (const brickPlates of [1, 3, 6]) expectWhole({ brickType: "ridge", brickWidth: 1, brickPlates }, `ridge 1 wide ${brickPlates}`);
+    const angle = brickSlopeAngle(brickSettings({ brickType: "ridge", brickWidth: 1 }));
+    expect(angle).toBeGreaterThan(0);
+    expect(angle).toBeLessThan(90);
+    expect(brickStudCentres(brickSettings({ brickType: "ridge", brickWidth: 1 }))).toEqual([]);
+  });
+
+  it("keeps the middle of the underside in place when a setting changes the box, also turned, tilted and stretched", () => {
+    const foot = (s: WorkplaneShape) => transformMesh({ name: "p", vertices: [[0, 0, 0]], faces: [] }, s).vertices[0];
+    const stretched = shape({ x: 10, z: 5, elevation: 3, rotation: 90, rotationX: 30, rotationZ: 15 } as never);
+    stretched.width *= 2;
+    stretched.size = stretched.width;
+    const patch = brickSettingsPatch(stretched, { brickLength: 6, brickPlates: 1 });
+    const after = { ...stretched, ...patch } as WorkplaneShape;
+    expect(after.brickLength).toBe(6);
+    // The old box stretched the part to twice its length; the new one keeps that.
+    expect(after.width).toBeCloseTo(2 * brickNaturalSize({ brickLength: 6 }).width, 6);
+    expect(after.height).toBeCloseTo(brickNaturalSize({ brickPlates: 1 }).height, 6);
+    foot(after).forEach((value, i) => expect(value).toBeCloseTo(foot(stretched)[i], 6));
+    // Out of range comes back within its limits.
+    expect(brickSettingsPatch(shape(), { brickLength: 99, brickPlay: 2 })).toMatchObject({ brickLength: BRICK_LIMITS.brickLength.max, brickPlay: BRICK_LIMITS.brickPlay.max });
+  });
+
+  it("is told apart by every setting, saved and refused with nonsense", async () => {
+    expect(workplaneShapesEqual(shape(), shape())).toBe(true);
+    // The question mark opens the bricks' section of the shapes chapter.
+    expect(guideHref("de", guideChapterForShape(shape()), guideSectionForShape(shape()))).toBe("/anleitung/formen.html#bausteine");
+    for (const change of [{ brickType: "pinHole" }, { brickHollow: false }, { brickPlay: 0.1 }, { brickScale: "mini" }, { brickStuds: "center" }, { brickLength: 6 }, { brickWidth: 1 }, { brickPlates: 1 }] as BrickFields[]) {
+      const other = { ...shape(), ...change } as WorkplaneShape;
+      expect(workplaneShapesEqual(shape(), other), JSON.stringify(change)).toBe(false);
+    }
+    expect(workplaneShapesEqual(shape({ brickType: "corner", brickLength: 4, brickWidth: 4 }), shape({ brickType: "corner", brickLength: 4, brickWidth: 4, brickArm: 2 }))).toBe(false);
+    const pack = (shapes: WorkplaneShape[]) => exportLylProject({
+      projectId: "p", projectName: "Bricks", createdAt: 1, modifiedAt: 2, shapes,
+      history: [editorHistoryEntry(shapes, [])], historyIndex: 0, assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+    });
+    const restored = await importLylProject(await pack([shape({ brickType: "corner", brickLength: 4, brickWidth: 3, brickArm: 2, brickStuds: "center", brickHollow: false, brickScale: "large", brickPlay: -0.1, brickPlates: 6 })]));
+    expect(restored.shapes[0]).toMatchObject({ kind: "brick", brickType: "corner", brickLength: 4, brickWidth: 3, brickArm: 2, brickStuds: "center", brickHollow: false, brickScale: "large", brickPlay: -0.1, brickPlates: 6 });
+    await expect(pack([{ ...shape(), brickPlay: 1 } as WorkplaneShape]).then(importLylProject)).rejects.toThrow(/brickPlay/);
+    await expect(pack([{ ...shape(), brickType: "figure" } as never]).then(importLylProject)).rejects.toThrow(/brickType/);
+    await expect(pack([{ ...shape(), brickHollow: "yes" } as never]).then(importLylProject)).rejects.toThrow(/brickHollow/);
+    await expect(pack([{ ...shape(), brickLength: 0 } as WorkplaneShape]).then(importLylProject)).rejects.toThrow(/brickLength/);
   });
 });

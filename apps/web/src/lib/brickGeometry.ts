@@ -49,16 +49,24 @@ function gridZ(settings: BrickSettings, m: BrickMeasures, gz: number) {
  * thin pin between two cells of a row one stud wide (where there are no tubes beside it). They reach from the bottom up
  * to `top`.
  */
-function supports(rt: Runtime, settings: BrickSettings, m: BrickMeasures, cells: [number, number][], top: number): Manifold[] {
+/** The grid points where four cells meet inside the part: there a tube stands. */
+function tubeSpots(settings: BrickSettings, cells: [number, number][]): [number, number][] {
   const has = new Set(cells.map(([i, j]) => `${i},${j}`));
   const at = (i: number, j: number) => has.has(`${i},${j}`);
   const tubes: [number, number][] = [];
-  const pins: [number, number][] = [];
   for (let gz = 1; gz < settings.brickWidth; gz += 1) {
     for (let gx = 1; gx < settings.brickLength; gx += 1) {
       if (at(gx - 1, gz - 1) && at(gx, gz - 1) && at(gx - 1, gz) && at(gx, gz)) tubes.push([gx, gz]);
     }
   }
+  return tubes;
+}
+
+function supports(rt: Runtime, settings: BrickSettings, m: BrickMeasures, cells: [number, number][], top: number): Manifold[] {
+  const has = new Set(cells.map(([i, j]) => `${i},${j}`));
+  const at = (i: number, j: number) => has.has(`${i},${j}`);
+  const tubes = tubeSpots(settings, cells);
+  const pins: [number, number][] = [];
   for (const [i, j] of cells) {
     // A pin between this cell and the one to its right, in a row one stud wide.
     if (at(i + 1, j) && !(at(i, j - 1) && at(i + 1, j - 1)) && !(at(i, j + 1) && at(i + 1, j + 1))) pins.push([i + 1, j + 0.5]);
@@ -104,11 +112,18 @@ function cellBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Manif
   if (settings.brickType === "pinHole") {
     // The pin holes go across, between the studs (one in the middle of a single stud), each in a sleeve where it is hollow.
     const centre = Math.min(m.holeHeight, height / 2);
-    const xs = settings.brickLength === 1 ? [0] : Array.from({ length: settings.brickLength - 1 }, (_, k) => gridX(settings, m, k + 1));
+    // A part too low for a hole with a little wall above and below it (one plate) gets none: the hole would cut it apart.
+    const room = height / 2 - m.hole / 2 >= 0.4 * m.scale;
+    const xs = !room ? [] : settings.brickLength === 1 ? [0] : Array.from({ length: settings.brickLength - 1 }, (_, k) => gridX(settings, m, k + 1));
     const across = (radius: number, length: number, y: number) =>
       rt.Manifold.cylinder(length, radius, radius, STUD_SEGMENTS, true).rotate([90, 0, 0]).translate([0, y, centre]);
     const sleeves = xs.map((x) => across(m.hole / 2 + m.wall, 2 * half - 2 * m.gap, 0).translate([x, 0, 0]));
     if (settings.brickHollow && sleeves.length) body = rt.Manifold.union([body, ...sleeves]);
+    // One stud long, the sleeve fills the hollow from wall to wall and would close in the room above it: that is filled.
+    if (settings.brickHollow && sleeves.length && settings.brickLength === 1) {
+      const inner = cellFootprint(rt, settings, m, cells).offset(-m.wall, "Miter");
+      if (inner.area() > EPS && height - m.top > centre) body = rt.Manifold.union([body, raise(rt, inner, centre, height - m.top + 1e-3)]);
+    }
     const outer = raise(rt, cellFootprint(rt, settings, m, cells), 0, height);
     body = body.intersect(outer);
     const cuts: Manifold[] = [];
@@ -117,7 +132,7 @@ function cellBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Manif
       // The seat at each face, a little wider, for the pin's collar.
       for (const y of [half - m.gap, -(half - m.gap)]) cuts.push(across(m.holeSeat / 2, 2 * m.holeSeatDepth, y).translate([x, 0, 0]));
     }
-    body = body.subtract(rt.Manifold.union(cuts));
+    if (cuts.length) body = body.subtract(rt.Manifold.union(cuts));
   }
   if (arch) {
     // The opening between the two legs, one stud each, up to one plate under the top, rounded as half an ellipse.
@@ -174,12 +189,18 @@ function slopeBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Mani
       // Open at the bottom: the inner outline's lowest edge is carried down out of the part.
       const lowest = inner.toPolygons().flat().filter(([, z]) => z <= m.wall + 1e-4);
       const ys = lowest.map(([y]) => y);
-      const opened = ys.length >= 2 && Math.max(...ys) - Math.min(...ys) > EPS
-        ? rt.CrossSection.union([inner, rt.CrossSection.square([Math.max(...ys) - Math.min(...ys), m.wall + 1 + 1e-3]).translate([Math.min(...ys), -1])])
-        : inner;
-      body = body.subtract(along(opened, length - 2 * m.wall));
-      const grips = supports(rt, settings, m, brickCells(settings), height - m.top);
-      if (grips.length) body = rt.Manifold.union([body, rt.Manifold.union(grips).intersect(outer)]);
+      // Without a floor to open it through (an inverted slope one stud wide stands on an edge) the hollow would be
+      // closed in, which no printer can make: such a part stays solid.
+      if (ys.length >= 2 && Math.max(...ys) - Math.min(...ys) > EPS) {
+        const opened = rt.CrossSection.union([inner, rt.CrossSection.square([Math.max(...ys) - Math.min(...ys), m.wall + 1 + 1e-3]).translate([Math.min(...ys), -1])]);
+        body = body.subtract(along(opened, length - 2 * m.wall));
+        const grips = supports(rt, settings, m, brickCells(settings), height - m.top);
+        if (grips.length) body = rt.Manifold.union([body, rt.Manifold.union(grips).intersect(outer)]);
+        // Under an inverted slope the sloped wall would close the tubes from below into hollows no printer can make:
+        // their bores go on through it.
+        const bores = tubeSpots(settings, brickCells(settings)).map(([gx, gz]) => roundPiece(rt, gridX(settings, m, gx), gridZ(settings, m, gz), m.tubeInner / 2, -1, height - m.top, STUD_SEGMENTS));
+        if (settings.brickType === "invertedSlope" && bores.length) body = body.subtract(rt.Manifold.union(bores));
+      }
     }
   }
   return body;
@@ -218,6 +239,17 @@ function roundBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Mani
 /** The whole part in the kernel's frame (z up), studs included. */
 export function brickManifold(rt: Runtime, fields: BrickFields): Manifold {
   const settings = brickSettings(fields);
+  const part = brickPart(rt, settings);
+  if (!settings.brickHollow) return part;
+  // A hollow closed in on all sides (where a sleeve or a sloped wall meets the grips) cannot be printed and would only
+  // trap air in the part: its inner shell is dropped, which fills it.
+  const shells = part.decompose();
+  if (shells.length < 2) return part;
+  const solid = shells.filter((shell) => shell.volume() > 0);
+  return solid.length === shells.length ? part : rt.Manifold.compose(solid);
+}
+
+function brickPart(rt: Runtime, settings: BrickSettings): Manifold {
   const m = brickMeasures(settings);
   const type = settings.brickType;
   const body = type === "slope" || type === "invertedSlope" || type === "ridge"

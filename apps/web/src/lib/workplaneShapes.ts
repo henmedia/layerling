@@ -1464,6 +1464,15 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.platformOpening === b.platformOpening &&
     a.platformOpeningWidth === b.platformOpeningWidth &&
     a.platformOpeningOffset === b.platformOpeningOffset &&
+    a.brickType === b.brickType &&
+    a.brickLength === b.brickLength &&
+    a.brickWidth === b.brickWidth &&
+    a.brickPlates === b.brickPlates &&
+    a.brickStuds === b.brickStuds &&
+    a.brickHollow === b.brickHollow &&
+    a.brickScale === b.brickScale &&
+    a.brickPlay === b.brickPlay &&
+    a.brickArm === b.brickArm &&
     a.torusTubeRatio === b.torusTubeRatio &&
     a.torusAngle === b.torusAngle &&
     a.torusRingAngle === b.torusRingAngle &&

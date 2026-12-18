@@ -162,7 +162,8 @@ export function brickCells(settings: BrickSettings): [number, number][] {
 /** How deep the flat top row of a slope or ridge is (one stud, or none when the part is too narrow for one), in studs. */
 export function brickFlatRows(settings: BrickSettings): number {
   if (settings.brickType === "slope" || settings.brickType === "invertedSlope") return settings.brickWidth >= 2 ? 1 : 0;
-  if (settings.brickType === "ridge") return settings.brickWidth % 2 === 1 ? 1 : 0;
+  // A ridge one stud wide has no room for a flat middle row: it is a roof edge falling to both sides.
+  if (settings.brickType === "ridge") return settings.brickWidth >= 3 && settings.brickWidth % 2 === 1 ? 1 : 0;
   return settings.brickWidth;
 }
 
@@ -185,10 +186,20 @@ export function brickStudCentres(settings: BrickSettings): { x: number; z: numbe
   const m = brickMeasures(settings);
   if (settings.brickStuds === "none") return [];
   const type = settings.brickType;
-  if (settings.brickStuds === "center" || type === "cone") return [{ x: 0, z: 0 }];
+  if (type === "cone") return [{ x: 0, z: 0 }];
   const halfL = (settings.brickLength * m.pitch) / 2;
   const halfW = (settings.brickWidth * m.pitch) / 2;
   const centre = (i: number, j: number) => ({ x: -halfL + (i + 0.5) * m.pitch, z: -halfW + (j + 0.5) * m.pitch });
+  if (settings.brickStuds === "center") {
+    // The one stud stands in the middle of the flat top: a slope's back row, a ridge's middle row (none without one),
+    // and on a corner the middle of the square where its arms meet, so it never hangs over the sloped or cut-away part.
+    if (type === "slope" || type === "ridge") {
+      if (brickFlatRows(settings) === 0) return [];
+      return [{ x: 0, z: type === "slope" ? centre(0, 0).z : 0 }];
+    }
+    if (type === "corner") return [{ x: -halfL + (settings.brickArm * m.pitch) / 2, z: -halfW + (settings.brickArm * m.pitch) / 2 }];
+    return [{ x: 0, z: 0 }];
+  }
   if (type === "round") {
     const radius = halfL - m.gap;
     const out: { x: number; z: number }[] = [];
