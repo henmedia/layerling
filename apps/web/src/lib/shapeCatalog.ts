@@ -2178,8 +2178,9 @@ export function makeShapeFromAsset(
     headJaw: asset.kind === "head" ? normalizeHeadJaw(customization.headJaw) : undefined,
     headNeck: asset.kind === "head" ? normalizeHeadNeck(customization.headNeck) : undefined,
     headTop: asset.kind === "head" ? normalizeHeadTop(customization.headTop) : undefined,
-    // Every new head has the straight neck; only a head saved before it came keeps the earlier curve (Discussion #2833).
-    headNeckStraight: asset.kind === "head" ? true : undefined,
+    // Every new head has the straight neck; only a head saved before it came keeps the earlier curve (Discussion #2833),
+    // and one asked for with false (the AI's settings) gets that curve too.
+    headNeckStraight: asset.kind === "head" && customization.headNeckStraight !== false ? true : undefined,
     screwBossFastener: asset.kind === "screwBoss" ? normalizeScrewBossFastener(customization.screwBossFastener) : undefined,
     screwBossSize: asset.kind === "screwBoss" ? customization.screwBossSize ?? DEFAULT_SCREW_BOSS_SIZE : undefined,
     screwBossHole: asset.kind === "screwBoss" ? customization.screwBossHole : undefined,

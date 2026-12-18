@@ -124,6 +124,8 @@ describe("the head's straight neck", () => {
     const asset = toolbarShapeAssets.find((entry) => entry.kind === "head")!;
     const head = makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }, { width: 150, depth: 190, height: 230 });
     expect(head.headNeckStraight).toBe(true);
+    // Asked for with false, a new head gets the earlier curve.
+    expect(makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }, { width: 150, depth: 190, height: 230, headNeckStraight: false }).headNeckStraight).toBeUndefined();
     const box = makeShapeFromAsset(toolbarShapeAssets.find((entry) => entry.kind === "box")!, { x: 0, z: 0, elevation: 0 }, { width: 20, depth: 20, height: 20 });
     expect(box.headNeckStraight).toBeUndefined();
   });
