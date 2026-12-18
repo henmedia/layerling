@@ -1421,7 +1421,7 @@ function reversibleEdgeTreatmentCount(shape: WorkplaneShape): number {
   return (shape.edgeTreatmentHistory?.length ?? 0) + (shape.groupedShapes?.reduce((total, child) => total + reversibleEdgeTreatmentCount(child), 0) ?? 0);
 }
 
-function edgeTreatmentHistoryOptions(shape: WorkplaneShape, path: number[] = [], targetName = shape.name): EdgeFeatureRevertOption[] {
+function edgeTreatmentHistoryOptions(shape: WorkplaneShape, path: number[] = [], targetName = displayShapeName(shape)): EdgeFeatureRevertOption[] {
   const ownHistory = shape.edgeTreatmentHistory ?? [];
   const ownOptions = ownHistory.map((entry, index) => ({
     id: `${path.length ? path.join(".") : "root"}:${entry.id}`,
@@ -1443,7 +1443,7 @@ function edgeTreatmentHistoryOptions(shape: WorkplaneShape, path: number[] = [],
       && Boolean(entry.feature.edgeIds?.length) && newerEdgeTreatmentsToRelay(shape, entry.id) !== null,
   }));
   const childOptions = (shape.groupedShapes ?? []).flatMap((child, index) =>
-    edgeTreatmentHistoryOptions(child, [...path, index], `${targetName} / ${child.name}`),
+    edgeTreatmentHistoryOptions(child, [...path, index], `${targetName} / ${displayShapeName(child)}`),
   );
   return [...ownOptions, ...childOptions].sort((a, b) => b.createdAt - a.createdAt);
 }
@@ -29698,12 +29698,12 @@ export function LayerlingEditor({
       ) : null}
       {arrayTool && selectedShapes.length > 0 ? (
         <ArrayPanel
-          targetName={selectedShapes.length === 1 ? selectedShapes[0].name : tPlural(selectedShapes.length, "array.targetMany", "array.targetMany")}
+          targetName={selectedShapes.length === 1 ? displayShapeName(selectedShapes[0]) : tPlural(selectedShapes.length, "array.targetMany", "array.targetMany")}
           settings={arraySettingsResolved(arrayTool, selectedShapes, shapes)}
           workspace={workspaceSettings}
           plateCenter={{ x: plateCenterX(workspaceSettings, plateOfShapes(workspaceSettings, selectedShapes)), y: -plateCenterZ(workspaceSettings, plateOfShapes(workspaceSettings, selectedShapes)) }}
           pivotSet={Boolean(activeRotationPivot)}
-          fitBody={arrayFitBody ? { id: arrayFitBody.id, name: arrayFitBody.name } : null}
+          fitBody={arrayFitBody ? { id: arrayFitBody.id, name: displayShapeName(arrayFitBody) } : null}
           fitGap={arrayFitSpans ? arrayFitGap(arrayFitSpans.piece, arrayFitSpans.body).gap : null}
           fitGapMax={arrayFitSpans ? (arrayFitSpans.body.max - arrayFitSpans.body.min) / 2 : 0}
           onFitGap={setArrayFitGap}
@@ -29720,7 +29720,7 @@ export function LayerlingEditor({
           scope={!clearanceTool.scopeIds
             ? t("clearance.scope.all")
             : clearanceTool.scopeIds.length === 1
-              ? shapes.find((shape) => shape.id === clearanceTool.scopeIds?.[0])?.name ?? t("clearance.scope.all")
+              ? (() => { const found = shapes.find((shape) => shape.id === clearanceTool.scopeIds?.[0]); return found ? displayShapeName(found) : t("clearance.scope.all"); })()
               : tPlural(clearanceTool.scopeIds.length, "clearance.scope.selection", "clearance.scope.selection")}
           settings={clearanceTool.settings}
           workspace={workspaceSettings}
@@ -29740,7 +29740,7 @@ export function LayerlingEditor({
           scope={!printCheckTool.scopeIds
             ? t("printCheck.scope.all")
             : printCheckTool.scopeIds.length === 1
-              ? shapes.find((shape) => shape.id === printCheckTool.scopeIds?.[0])?.name ?? t("printCheck.scope.all")
+              ? (() => { const found = shapes.find((shape) => shape.id === printCheckTool.scopeIds?.[0]); return found ? displayShapeName(found) : t("printCheck.scope.all"); })()
               : tPlural(printCheckTool.scopeIds.length, "printCheck.scope.selection", "printCheck.scope.selection")}
           settings={printCheckTool.settings}
           workspace={workspaceSettings}
@@ -29765,7 +29765,7 @@ export function LayerlingEditor({
           scope={!layerCheckTool.scopeIds
             ? t("printCheck.scope.all")
             : layerCheckTool.scopeIds.length === 1
-              ? shapes.find((shape) => shape.id === layerCheckTool.scopeIds?.[0])?.name ?? t("printCheck.scope.all")
+              ? (() => { const found = shapes.find((shape) => shape.id === layerCheckTool.scopeIds?.[0]); return found ? displayShapeName(found) : t("printCheck.scope.all"); })()
               : tPlural(layerCheckTool.scopeIds.length, "printCheck.scope.selection", "printCheck.scope.selection")}
           state={layerCheckTool}
           workspace={workspaceSettings}
@@ -29783,7 +29783,7 @@ export function LayerlingEditor({
       ) : null}
       {scalePercentTool && selectedShapes.length > 0 ? (
         <ScalePercentPanel
-          targetName={selectedShapes.length === 1 ? selectedShapes[0].name : tPlural(selectedShapes.length, "array.targetMany", "array.targetMany")}
+          targetName={selectedShapes.length === 1 ? displayShapeName(selectedShapes[0]) : tPlural(selectedShapes.length, "array.targetMany", "array.targetMany")}
           count={selectedShapes.length}
           zones={scalePercentZones}
           selectionSize={scalePercentSelectionSize}
@@ -30022,7 +30022,7 @@ export function LayerlingEditor({
       ) : null}
       {cookieCutterTool ? (
         <CookieCutterPanel
-          targetName={shapesRef.current.filter((shape) => cookieCutterTool.targetIds.includes(shape.id)).map((shape) => shape.name).join(", ")}
+          targetName={shapesRef.current.filter((shape) => cookieCutterTool.targetIds.includes(shape.id)).map(displayShapeName).join(", ")}
           settings={cookieCutterTool}
           workspace={workspaceSettings}
           busy={cookieCutterTool.busy}
@@ -30038,7 +30038,7 @@ export function LayerlingEditor({
         const length = flexiTool.axis === "x" ? extent.x : flexiTool.axis === "z" ? extent.z : Math.max(extent.x, extent.z);
         return (
           <FlexiPanel
-            targetName={targets.map((shape) => shape.name).join(", ")}
+            targetName={targets.map(displayShapeName).join(", ")}
             settings={flexiTool}
             length={length}
             workspace={workspaceSettings}
@@ -30063,7 +30063,7 @@ export function LayerlingEditor({
       })() : null}
       {lidTool ? (
         <LidPanel
-          targetName={shapesRef.current.filter((shape) => lidTool.targetIds.includes(shape.id)).map((shape) => shape.name).join(", ")}
+          targetName={shapesRef.current.filter((shape) => lidTool.targetIds.includes(shape.id)).map(displayShapeName).join(", ")}
           settings={lidTool}
           workspace={workspaceSettings}
           busy={lidTool.busy}
@@ -30090,7 +30090,7 @@ export function LayerlingEditor({
       ) : null}
       {moldTool ? (
         <MoldPanel
-          targetName={shapesRef.current.filter((shape) => moldTool.targetIds.includes(shape.id)).map((shape) => shape.name).join(", ")}
+          targetName={shapesRef.current.filter((shape) => moldTool.targetIds.includes(shape.id)).map(displayShapeName).join(", ")}
           settings={moldTool}
           workspace={workspaceSettings}
           busy={moldTool.busy}
@@ -30164,7 +30164,7 @@ export function LayerlingEditor({
       ) : null}
       {shellTool?.mode === "offset" && selectedShape ? (
         <OffsetPanel
-          targetName={selectedShapes.length > 1 ? tPlural(selectedShapes.length, "offset.targetMany", "offset.targetMany") : selectedShape.name}
+          targetName={selectedShapes.length > 1 ? tPlural(selectedShapes.length, "offset.targetMany", "offset.targetMany") : displayShapeName(selectedShape)}
           distance={shellTool.thickness}
           shrink={shellTool.shrink === true}
           sideways={shellTool.sideways === true}
@@ -30191,7 +30191,7 @@ export function LayerlingEditor({
       ) : null}
       {shellTool && shellTool.mode !== "offset" && shellBody && shellSizeBody ? (
         <ShellPanel
-          targetName={shellBody.name}
+          targetName={displayShapeName(shellBody)}
           thickness={shellTool.thickness}
           maxThickness={shellTool.outward ? MAX_SHELL_OUTWARD_WALL : shellMaxThickness({ width: shapeWidth(shellSizeBody), depth: shapeDepth(shellSizeBody), height: shellSizeBody.height }, shellTool.openings)}
           floor={shellTool.floor ?? null}
@@ -30280,7 +30280,7 @@ export function LayerlingEditor({
       ) : null}
       {deleteFaceTool && selectedShape?.id === deleteFaceTool.shapeId ? (
         <DeleteFacePanel
-          targetName={selectedShape.name}
+          targetName={displayShapeName(selectedShape)}
           faceCount={deleteFaceTool.selectedFaceIds.length}
           thinCount={deleteFaceTakenAlong.length}
           preparing={!deleteFaceTool.faces && !deleteFaceTool.error}
@@ -30385,7 +30385,7 @@ export function LayerlingEditor({
           impliedEdgeCount={edgeModifierImpliedEdges}
           plateOverhang={edgePlateOverhang}
           preserveEdgeSize={edgeModifier.preserveEdgeSize}
-          targetName={selectedShape?.name ?? "Object"}
+          targetName={selectedShape ? displayShapeName(selectedShape) : "Object"}
           groupedCount={selectedShape?.groupedShapes?.length ?? 0}
           appliedFeatureCount={selectedEdgeFeatureCount}
           reversibleFeatureCount={selectedReversibleEdgeFeatureCount}
