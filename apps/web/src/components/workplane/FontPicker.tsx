@@ -10,6 +10,8 @@ import { textFontsLoaded } from "@/lib/textFonts";
 
 export type FontPickerOption = { value: string; label: string; group?: string };
 
+const isFontValue = (value: string) => value !== FONT_MANAGER_OPTION && value !== "";
+
 const PREVIEW_SIZE = 24;
 const LIST_MAX_HEIGHT = 340;
 
@@ -50,6 +52,7 @@ export function FontPicker({
   options,
   sample,
   disabled,
+  onPreview,
   onChange,
 }: {
   label: string;
@@ -58,6 +61,8 @@ export function FontPicker({
   /** The words every entry is drawn with; a font's name when empty. */
   sample: string;
   disabled?: boolean;
+  /** Told the font the list points at while it is open (null: none, or the chosen one); the text can show it meanwhile. */
+  onPreview?: (font: string | null) => void;
   onChange: (value: string) => void;
 }) {
   const listId = useId();
@@ -118,6 +123,21 @@ export function FontPicker({
     if (!open) return;
     listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [active, open, place]);
+
+  // The text in the 3D view wears the font the list points at; a short pause first, so moving over the list does not build every font.
+  const onPreviewRef = useRef(onPreview);
+  onPreviewRef.current = onPreview;
+  useEffect(() => {
+    if (!open || !onPreviewRef.current) return;
+    const option = options[active];
+    const font = option && isFontValue(option.value) && option.value !== value ? option.value : null;
+    const timer = window.setTimeout(() => onPreviewRef.current?.(font), font ? 120 : 0);
+    return () => window.clearTimeout(timer);
+  }, [open, active, options, value]);
+  useEffect(() => {
+    if (!open) return;
+    return () => onPreviewRef.current?.(null);
+  }, [open]);
 
   const blocks = useMemo(() => {
     const result: Array<{ group?: string; items: Array<FontPickerOption & { index: number }> }> = [];

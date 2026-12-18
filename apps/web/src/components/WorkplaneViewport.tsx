@@ -1,4 +1,5 @@
 "use client";
+import { onTextFontPreview } from "@/lib/fontPreviewEvents";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { useViewBarHidden, VIEW_BAR_COMMAND_EVENT } from "@/lib/viewBarHidden";
 import { useViewBarTwoColumns } from "@/lib/viewBarLayout";
@@ -2376,6 +2377,12 @@ export function WorkplaneViewport({
 }: WorkplaneViewportProps) {
   // The cylinder the wrap card shows while it is open (Discussion #2580).
   const [cylinderWrapPreview, setCylinderWrapPreview] = useState<CylinderWrapPreview | null>(null);
+  // The font the list under Font points at, shown on the selected text without changing the design (Discussion #2835).
+  const [fontPreview, setFontPreview] = useState<{ id: string; font: string } | null>(null);
+  useEffect(() => onTextFontPreview((font) => {
+    const id = selectedIdsRef.current.length === 1 ? selectedIdsRef.current[0] : null;
+    setFontPreview(font && id ? { id, font } : null);
+  }), []);
   const [snapOpen, setSnapOpen] = useState(false);
   // The snap menu a short middle click opens at the pointer (Discussion #1439).
   const [snapMenuAt, setSnapMenuAt] = useState<{ x: number; y: number } | null>(null);
@@ -3858,9 +3865,10 @@ export function WorkplaneViewport({
 
   useEffect(() => {
     shapesRef.current = shapes;
+    const shownShapes = fontPreview ? shapes.map((shape) => (shape.id === fontPreview.id && shape.kind === "text" ? { ...shape, font: fontPreview.font } : shape)) : shapes;
     rebuildShapes(
       threeRef.current,
-      shapes,
+      shownShapes,
       shapeOutlineIds(),
       modifierActiveRef.current,
       placementWorkplaneRef.current,
@@ -3898,7 +3906,7 @@ export function WorkplaneViewport({
       syncPinnedSizeOverlay(threeRef.current, shapes, placementWorkplaneRef.current, workspaceRef.current.accuracy, pinnedSizeOverlayRef, setPinnedSizeOverlay);
       threeRef.current.needsRender = true;
     }
-  }, [shapes, drawRound]);
+  }, [shapes, drawRound, fontPreview]);
 
   useEffect(() => {
     alignReferenceShapesRef.current = alignReferenceShapes;

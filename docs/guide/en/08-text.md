@@ -30,7 +30,7 @@ The edges of text can be chamfered or filleted too, straight or curved, see [Bre
 
 ## Your own fonts
 
-The list under {{ui:prop.font}} draws every font in its own letters, with the words of your text, so you see how they will look before you choose. In the window below, the fonts show their names in their own letters. Arrow keys and [[Enter]] work in the list, and a letter jumps to the next font that starts with it.
+The list under {{ui:prop.font}} draws every font in its own letters, with the words of your text, so you see how they will look before you choose. Move the pointer or the arrow keys over an entry and the text in the 3D view wears that font meanwhile; nothing is changed until you pick one, and closing the list puts the old font back. In the window below, the fonts show their names in their own letters. Arrow keys and [[Enter]] work in the list, and a letter jumps to the next font that starts with it.
 
 Besides the eight built-in fonts you can use any font of your own: a font file from your computer or, in Chrome and Edge, a font installed on your computer. Choose {{ui:font.manage}} at the bottom of {{ui:prop.font}}. The {{ui:font.title}} window opens.
 

@@ -427,6 +427,7 @@ import { DEFAULT_TEXT_BLOCK_GAP, MAX_TEXT_BLOCK_GAP, MAX_TEXT_BLOCK_LINES, MAX_T
 import { limitedText, MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { addTextLayer, MAX_LETTER_SIZE, MIN_LETTER_SIZE, MIN_NAME_TAG_LAYERS, NAME_TAG_GAP, NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, nameTagFinishedWidth, nameTagLetterSizeFor, removeTextLayer, tagHasLayerSteps, textBaselineKeepShift, textLetterSize, textLetterSizePatch, textKerningPatch, textSpacingPatch, textWordsPatch, type NameTagStack } from "@/lib/nameTag";
 import { FONT_MANAGER_OPTION, requestFontManager } from "@/lib/fontManagerEvents";
+import { previewTextFont } from "@/lib/fontPreviewEvents";
 import { FontPicker } from "@/components/workplane/FontPicker";
 import { SurfacePatternPicker } from "@/components/workplane/SurfacePatternPicker";
 import { QR_BYTE_CAPACITY, qrByteLength, qrTextFits, type QrCodeSettings } from "@/lib/qrCode";
@@ -1093,6 +1094,8 @@ type SelectPropertyConfig = {
   showHint?: boolean;
   /** The words a font picker draws every font with: set, the entries are fonts and the field is a picker, not a plain select. */
   fontSample?: string;
+  /** The picker shows the font it points at on the text in the 3D view meanwhile (Discussion #2835). */
+  previewFont?: boolean;
   /** Greyed out on its own, the hint saying why (a letter edge on a long text). */
   disabled?: boolean;
   /** Something drawn right under the field, such as a button that belongs to the choice; told whether the panel is locked. */
@@ -8013,7 +8016,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           onUpdate({ text: nextText, ...sized, ...(shift ? { x: shape.x + shift.x, z: shape.z + shift.z } : {}) });
         },
       },
-      textFontProperty(shape, onUpdate),
+      textFontProperty(shape, onUpdate, true),
       // The letter size (#215): how big the letters are seen from above, as on a name tag; Height is the thickness.
       { id: "letterSize", label: t("nameTag.letterSize"), value: textLetterSize(shape), min: MIN_LETTER_SIZE, max: 60, typedMax: MAX_LETTER_SIZE, step: 0.5, hint: t("nameTag.letterSizeHint"), onChange: (size) => onUpdate(textLetterSizePatch(shape, size)) },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 40, hint: t("prop.textHeightHint"), onChange: setHeight },
@@ -8366,7 +8369,7 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
  * design brought along, and "Your own fonts …" to add one. A font the design names but nobody
  * has here shows as missing; its text is drawn in Multilanguage meanwhile.
  */
-function textFontProperty(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig {
+function textFontProperty(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate, previewFont = false): ShapePropertyConfig {
   const current = shape.font ?? "Multilanguage";
   // The words of the text itself, so the list shows how they will look.
   const sample = typeof shape.text === "string" ? shape.text : "";
@@ -8385,6 +8388,7 @@ function textFontProperty(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate)
     value: current,
     options,
     fontSample: sample,
+    previewFont,
     onChange: (font) => {
       if (font === FONT_MANAGER_OPTION) requestFontManager();
       else onUpdate({ font });
@@ -15071,11 +15075,11 @@ function TextProperty({ label, value, hint, showHint, disabled, maxLength = 24, 
   return hint ? <>{row}<p className="property-hint" hidden={!infoOpen && !showHint}>{hint}</p></> : row;
 }
 
-function SelectProperty({ label, value, options, hint, showHint, fontSample, disabled, onChange, onReset }: Omit<SelectPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; onReset?: () => void }) {
+function SelectProperty({ label, value, options, hint, showHint, fontSample, previewFont, disabled, onChange, onReset }: Omit<SelectPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; onReset?: () => void }) {
   // As for a number: a click on the label goes to the list and does not press the reset arrow.
   const selectId = useId();
   const [infoOpen, setInfoOpen] = useState(false);
-  if (fontSample !== undefined) return <FontPicker label={label} value={value} options={options} sample={fontSample} disabled={disabled} onChange={onChange} />;
+  if (fontSample !== undefined) return <FontPicker label={label} value={value} options={options} sample={fontSample} disabled={disabled} onPreview={previewFont ? previewTextFont : undefined} onChange={onChange} />;
   // Aufeinanderfolgende Eintraege mit derselben Ueberschrift werden zu einem
   // Block; ohne Ueberschrift stehen sie fuer sich.
   const blocks: Array<{ group?: string; items: SelectPropertyOption[] }> = [];

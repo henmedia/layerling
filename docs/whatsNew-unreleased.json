@@ -73,5 +73,20 @@
     "guide": {
       "chapter": "solids"
     }
+  },
+  {
+    "title": {
+      "en": "Text: the font list shows the font on the text",
+      "da": "Tekst: skriftlisten viser skrifttypen på teksten",
+      "de": "Text: die Schriftliste zeigt die Schrift am Text"
+    },
+    "body": {
+      "en": "Move the pointer or the arrow keys over a font in the list and the text in the 3D view wears it at once. Nothing changes until you pick one; close the list and the old font is back.",
+      "da": "Flyt musen eller piletasterne hen over en skrifttype i listen, og teksten i 3D-visningen får den med det samme. Intet ændres, før du vælger en; luk listen, og den gamle skrifttype er tilbage.",
+      "de": "Fahr mit der Maus oder den Pfeiltasten über eine Schrift in der Liste, und der Text in der 3D-Ansicht trägt sie sofort. Geändert wird erst, wenn du eine wählst; schließt du die Liste, ist die alte Schrift wieder da."
+    },
+    "guide": {
+      "chapter": "text"
+    }
   }
 ]
