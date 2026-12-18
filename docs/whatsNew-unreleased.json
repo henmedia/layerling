@@ -61,6 +61,23 @@
   },
   {
     "title": {
+      "en": "Picture frame, patties, SKÅDIS hook and model house parts: exact bodies",
+      "da": "Billedramme, patties, SKÅDIS-krog og modelhusdele: præcise legemer",
+      "de": "Bilderrahmen, Patties, SKÅDIS-Haken und Modellhaus-Teile: exakte Körper"
+    },
+    "body": {
+      "en": "Fillets and chamfers on a picture frame are ready about 7 times faster the first time (0.4 s instead of 3 s), on patties about 5 times faster (1.5 s instead of 7 s). STEP files used to leave these four shapes out without a word; now they go in with the volume and size the editor shows, and holes, hollowing and the edge tools work on them directly. Fillets and chamfers laid on them before stay on their edges. Frames with a patterned outer edge, the SKÅDIS accessories and very large patterns stay as they were.",
+      "da": "Afrunding og affasning på en billedramme er klar cirka 7 gange hurtigere første gang (0,4 s i stedet for 3 s), på patties cirka 5 gange hurtigere (1,5 s i stedet for 7 s). STEP-filer udelod hidtil disse fire former uden et ord; nu kommer de med, med det volumen og den størrelse, editoren viser, og huller, udhuling og kantværktøjerne virker direkte på dem. Afrundinger og affasninger, der allerede er lagt på dem, bliver på deres kanter. Rammer med mønstret yderkant, SKÅDIS-tilbehøret og meget store mønstre forbliver som før.",
+      "de": "Abrunden und Fasen an einem Bilderrahmen sind beim ersten Mal etwa 7-mal schneller bereit (0,4 s statt 3 s), an Patties etwa 5-mal schneller (1,5 s statt 7 s). STEP-Dateien ließen diese vier Formen bisher ohne Hinweis weg; jetzt kommen sie hinein, mit dem Volumen und der Größe, die der Editor zeigt, und Aussparungen, Aushöhlen und die Kantenwerkzeuge wirken direkt auf sie. Schon gelegte Rundungen und Fasen bleiben an ihren Kanten. Rahmen mit verziertem Außenrand, das SKÅDIS-Zubehör und sehr große Muster bleiben wie bisher."
+    },
+    "topic": {
+      "en": "Shapes",
+      "da": "Former",
+      "de": "Formen"
+    }
+  },
+  {
+    "title": {
       "en": "Gridfinity: a note for a whole unit in a drawer's padding",
       "da": "Gridfinity: en note om en hel enhed i en skuffes stribe",
       "de": "Gridfinity: ein Hinweis auf eine ganze Einheit im Ausgleich einer Schublade"
