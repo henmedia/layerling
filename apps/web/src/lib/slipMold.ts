@@ -1049,21 +1049,27 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
         // the wall's own ends kept clear of the joint there and what stands into it.
         const flangeFrom = j > 0 ? from : from + 3 / reach;
         const flangeTo = j < across - 1 ? to : to - 3 / reach;
+        const addBrackets = (z: number, away: [number, number, number]) => {
+          const edge = (w + 2) / reach;
+          if (flangeTo - flangeFrom <= 2 * edge) return;
+          const gaps = Math.max(1, Math.ceil(((flangeTo - flangeFrom) * reach) / BRACKET_EVERY));
+          for (let k = 0; k <= gaps; k += 1) {
+            const at = flangeFrom + edge + (k * (flangeTo - flangeFrom - 2 * edge)) / gaps;
+            add.push(bracket([reach * Math.cos(at), reach * Math.sin(at), z], dirOf(at), away));
+          }
+        };
         if (i < up - 1) {
           add.push(ringFlange(top - w, top, flangeFrom, flangeTo - flangeFrom));
           add.push(roundTongue(0, mid, top, true, from + 0.02, to - from - 0.04));
-          // This flange is up as the piece prints.
-          const gaps = Math.max(1, Math.ceil(((flangeTo - flangeFrom) * reach) / BRACKET_EVERY));
-          const edge = (w + 2) / reach;
-          for (let k = 0; k <= gaps; k += 1) {
-            const at = flangeFrom + edge + (k * (flangeTo - flangeFrom - 2 * edge)) / gaps;
-            add.push(bracket([reach * Math.cos(at), reach * Math.sin(at), top - w], dirOf(at), [0, 0, -1]));
-          }
+          // Upright: this flange is up as the piece prints. Turned over: it lies on the bed.
+          if (!over) addBrackets(top - w, [0, 0, -1]);
           pairs += clipsAlong((to - from) * reach);
         }
         if (i > 0) {
           add.push(ringFlange(bottom, bottom + w, flangeFrom, flangeTo - flangeFrom));
           cut.push(roundTongue(TONGUE_PLAY, mid, bottom, true, from, to - from));
+          // Turned over: this flange is up as the piece prints.
+          if (over) addBrackets(bottom + w, [0, 0, 1]);
         }
         let made = union(add);
         if (cut.length) made = keep(created, made.subtract(union(cut)));

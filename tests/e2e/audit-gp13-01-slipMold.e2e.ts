@@ -62,4 +62,57 @@ describe("audit gp13-01: slip mold regressions", () => {
       }
     }
   }, 120000);
+
+  it("places vertical-split flange brackets on the upper flange when a ring prints upside down", async () => {
+    const k = await kernel;
+    const tallCup = (() => {
+      const out = new k.CrossSection([[[0, 0], [35, 0], [45, 140], [0, 140]]] as any).revolve(64);
+      const inn = new k.CrossSection([[[0, 6], [30, 6], [40, 141], [0, 141]]] as any).revolve(64);
+      return scene(out.subtract(inn));
+    })();
+    const ceilings = (solid: any) => {
+      const { min } = solid.boundingBox();
+      const mesh = solid.getMesh();
+      const levels = new Map<number, number>();
+      for (let t = 0; t < mesh.triVerts.length; t += 3) {
+        const [a, b, c] = [0, 1, 2].map((q) => { const o = mesh.triVerts[t + q] * mesh.numProp; return [0, 1, 2].map((e) => mesh.vertProperties[o + e]); });
+        const twice = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+        if (twice >= 0 || Math.max(a[2], b[2], c[2]) - Math.min(a[2], b[2], c[2]) > 0.01 || a[2] < min[2] + 2) continue;
+        const level = Math.round(a[2] * 20) / 20;
+        levels.set(level, (levels.get(level) ?? 0) - twice / 2);
+      }
+      return [...levels].filter(([, area]) => area > 30).flatMap(([level]) =>
+        solid.slice(level + 0.1).subtract(solid.slice(level - 0.1).offset(0.5, "Miter", 4)).decompose().map((piece: any) => {
+          const points = piece.toPolygons().flat() as [number, number][];
+          let across = 0;
+          for (let i = 0; i < points.length; i++) for (let j = i + 1; j < points.length; j++) across = Math.max(across, Math.hypot(points[i][0] - points[j][0], points[i][1] - points[j][1]));
+          return { area: piece.area(), across };
+        })).filter((piece) => piece.area > 30);
+    };
+    // Drop-out ring prints upside down (over = true): upper piece's flange is up in the air and needs brackets.
+    const drop = moldForSolid(k, tallCup, normalizeMoldOptions({
+      ...MOLD_DEFAULTS, kind: "slip", gap: 25, shrinkage: 0, plasterExpansion: 0, spare: 0,
+      slipSides: 1, slipBase: false, slipMake: "cases", slipClips: "bulldog", wall: 4, slipPlate: [300, 300, 90],
+    }), true);
+    if ("error" in drop) throw new Error(drop.error);
+    const rings = drop.parts.filter((part) => part.role === "slipDropRing");
+    expect(rings.length).toBeGreaterThan(2);
+    for (const ring of rings) {
+      const zUp = ring.solid.rotate([90, 0, 0]);
+      for (const bridge of ceilings(zUp)) expect(bridge.across, `dropRing${ring.number}-p${ring.piece}`).toBeLessThan(45);
+      expect(badEdges(ring.solid), `dropRing${ring.number}-p${ring.piece} bad edges`).toBe(0);
+    }
+    // Normal arc prints upright (over = false): still gets brackets on its upper flange only.
+    const sided = moldForSolid(k, tallCup, normalizeMoldOptions({
+      ...MOLD_DEFAULTS, kind: "slip", gap: 25, shrinkage: 0, plasterExpansion: 0, spare: 0,
+      slipSides: 2, slipBase: false, slipMake: "cases", slipClips: "bulldog", wall: 4, slipPlate: [300, 300, 90],
+    }), true);
+    if ("error" in sided) throw new Error(sided.error);
+    const arcs = sided.parts.filter((part) => part.role === "slipArc" && part.number === 1);
+    expect(arcs.length).toBeGreaterThan(1);
+    for (const arc of arcs) {
+      const zUp = arc.solid.rotate([90, 0, 0]);
+      for (const bridge of ceilings(zUp)) expect(bridge.across, `arc1-p${arc.piece}`).toBeLessThan(45);
+    }
+  }, 120000);
 });
