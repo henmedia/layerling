@@ -12070,7 +12070,7 @@ export function LayerlingEditor({
    * The same code the MCP action uses.
    */
   // `stillWanted`: false once the panel that asked was closed meanwhile; nothing is laid in then, and nothing said.
-  const makeLid = useCallback(async (given?: Partial<Record<keyof LidOptions, unknown>>, only?: readonly WorkplaneShape[], into?: (made: LidMade) => void, stillWanted: () => boolean = () => true) => {
+  const makeLid = useCallback(async (given?: Partial<Record<keyof LidOptions, unknown>>, only?: readonly WorkplaneShape[], into?: (made: LidMade) => void, stillWanted: () => boolean = () => true, amendNewest = false) => {
     const fail = (message: string) => {
       if (stillWanted()) setNotice(message);
       return { ok: false as const, message };
@@ -12261,7 +12261,7 @@ export function LayerlingEditor({
             said = `${said} ${t("status.insertRemade")}`;
           }
         }
-        commitShapes(toPlateMiddle(list, targets, [lid]), lid.id, said);
+        commitShapes(toPlateMiddle(list, targets, [lid]), lid.id, said, undefined, amendNewest);
       }
       return { ok: true as const, id: lid.id, type: options.type, handle, ...(result.lids && result.lids > 1 ? { lids: result.lids } : {}), ...(screwAnswer ? { screw: screwAnswer } : {}), ...(flipTopAnswer ? { flipTop: flipTopAnswer } : {}), ...(gripAnswer ? { grip: gripAnswer } : {}), ...(centred.dx || centred.dz ? { moved: centred } : {}) };
     }
@@ -12382,7 +12382,7 @@ export function LayerlingEditor({
           said = `${said} ${t("status.insertRemade")}`;
         }
       }
-      commitShapes(toPlateMiddle(list, [body], [lid, ...loose]), lid.id, said);
+      commitShapes(toPlateMiddle(list, [body], [lid, ...loose]), lid.id, said, undefined, amendNewest);
     }
     return {
       ok: true as const, id: lid.id, type: options.type, bodyId: body.id, ...(centred.dx || centred.dz ? { moved: centred } : {}), magnets: magnetCount, posts: posts.length > 0,
@@ -12508,11 +12508,11 @@ export function LayerlingEditor({
    * A textured box (Discussion #2281) has its lid changed on the body under the texture, and the texture is laid on the
    * changed box again with the same settings, so neither the lid and hinge nor the texture have to be made anew by hand.
    */
-  const changeLid = useCallback(async (given: Partial<Record<keyof LidOptions, unknown>>, targets: readonly WorkplaneShape[], stillWanted: () => boolean = () => true) => {
+  const changeLid = useCallback(async (given: Partial<Record<keyof LidOptions, unknown>>, targets: readonly WorkplaneShape[], stillWanted: () => boolean = () => true, amendNewest = false) => {
     const body = targets.length === 1 && !targets[0].hole ? targets[0] : null;
     const plain = body ? lidBodyUnderTexture(body) : null;
     const change = plain ? lidToChange(shapesRef.current, plain) : null;
-    if (!body || !change) return makeLid(given, targets, undefined, stillWanted);
+    if (!body || !change) return makeLid(given, targets, undefined, stillWanted, amendNewest);
     const { lid: old, bare } = change;
     // A locked lid or lid part is not made again, nor a locked box taken apart from its lid's parts (Antigravity round 32).
     const lockedPart = [old, ...(old.lidFor?.parts ?? []).map((id) => shapesRef.current.find((shape) => shape.id === id))].find((shape) => bodyLocked(shape))
@@ -12542,7 +12542,7 @@ export function LayerlingEditor({
       setNotice(t("lid.error.changed"));
       return { ok: false as const, message: t("lid.error.changed") };
     }
-    commitShapes(shapes, old.id, next.insert === "remade" ? `${next.last.message} ${t("status.insertRemade")}` : next.last.message);
+    commitShapes(shapes, old.id, next.insert === "remade" ? `${next.last.message} ${t("status.insertRemade")}` : next.last.message, undefined, amendNewest);
     const made = next.last.result;
     if (!made.ok) return made;
     if (!("bodyId" in made)) return { ...made, id: old.id, changed: true as const };
@@ -23485,100 +23485,131 @@ export function LayerlingEditor({
         if (!targets.length) throw new Error("Pass the ids of the body to make a lid for");
         // fitNeck (issue #1482): a body whose top is not a standard's neck is fitted to it first, as the panel's button does.
         let fittedToNeck: number | null = null;
+        let fitCommitted = false;
+        let fitEntry: EditorHistoryEntry | null = null;
+        const beforeFitProjectId = projectInfoRef.current.projectId;
         if (params.fitNeck === true) {
           const { type, threadStandard } = normalizeLidOptions({ type: params.type, threadStandard: params.threadStandard });
           if (type !== "screw" || threadStandard === "own") throw new Error("fitNeck goes with type screw and a threadStandard other than own");
           const measured = await lidTopOffThread(targets);
           if (!measured || lidNeckFit(threadStandard, measured.round)) {
             if (targets.length !== 1) throw new Error(t("lid.error.neckFitShape"));
+            const beforeFitFingerprint = projectShapesFingerprint(currentShapes());
             const fit = await fitBodyToNeck(targets[0], threadStandard);
             if (!fit.ok) throw new Error(fit.message);
             fittedToNeck = fit.diameter;
+            fitCommitted = projectShapesFingerprint(currentShapes()) !== beforeFitFingerprint;
+            fitEntry = fitCommitted ? historyRef.current[historyIndexRef.current] ?? null : null;
             targets = currentShapes().filter((shape) => ids.has(shape.id));
           }
         }
-        const result = await changeLid({
-          type: params.type,
-          thickness: params.thickness,
-          gap: params.gap,
-          depth: params.depth,
-          wall: params.wall,
-          magnets: params.magnets,
-          magnetDiameter: params.magnetDiameter,
-          magnetHeight: params.magnetHeight,
-          magnetGap: params.magnetGap,
-          cornerScrews: params.cornerScrews,
-          cornerScrewSize: params.cornerScrewSize,
-          cornerScrewFastener: params.cornerScrewFastener,
-          cornerScrewHead: params.cornerScrewHead,
-          twoCorners: params.twoCorners,
-          hinge: params.hinge,
-          hingePin: params.hingePin,
-          hingeGap: params.hingeGap,
-          hingePinPlay: params.hingePinPlay,
-          hingeKnuckles: params.hingeKnuckles,
-          hingePrintPin: params.hingePrintPin,
-          hingeSide: params.hingeSide,
-          hingeTeardrop: params.hingeTeardrop,
-          hingeStyle: params.hingeStyle,
-          hingeEndPlugs: params.hingeEndPlugs,
-          hingeWallFill: params.hingeWallFill,
-          hingeSnap: params.hingeSnap,
-          clickBumps: params.clickBumps,
-          clickBumpHeight: params.clickBumpHeight,
-          clickBumpsOn: params.clickBumpsOn,
-          handle: params.handle,
-          notches: params.notches,
-          threadPitch: params.threadPitch,
-          threadTurns: params.threadTurns,
-          threadOffset: params.threadOffset,
-          threadStandard: params.threadStandard,
-          bayonetLugs: params.bayonetLugs,
-          bayonetDepth: params.bayonetDepth,
-          bayonetAxialGap: params.bayonetAxialGap,
-          bayonetDetent: params.bayonetDetent,
-          bayonetTurn: params.bayonetTurn,
-          flushBase: params.flushBase,
-          openThrough: params.openThrough,
-          tether: params.tether,
-          flipTop: params.flipTop,
-          flipTopOpening: params.flipTopOpening,
-          slideSide: params.slideSide,
-          slideFrame: params.slideFrame,
-          topEdge: params.topEdge,
-          topEdgeSize: params.topEdgeSize,
-          gripNotches: params.gripNotches,
-          gripWidth: params.gripWidth,
-          gripDepth: params.gripDepth,
-          latches: params.latches,
-          latchBack: params.latchBack,
-          latchSides: params.latchSides,
-          latchWidth: params.latchWidth,
-          latchGrip: params.latchGrip,
-          latchInPlace: params.latchInPlace,
-          latchStyle: params.latchStyle,
-          snapUndercut: params.snapUndercut,
-          drawClamp: params.drawClamp,
-          turnLength: params.turnLength,
-          hookLength: params.hookLength,
-          boltDiameter: params.boltDiameter,
-          boltPlay: params.boltPlay,
-          boltTravel: params.boltTravel,
-          sliderWidth: params.sliderWidth,
-          sliderPlay: params.sliderPlay,
-          latchLabel: params.latchLabel,
-          stackTop: params.stackTop,
-          leaveOpenings: params.leaveOpenings,
-          centreOnPlate: params.centreOnPlate,
-          labelSide: params.labelSide,
-          labelTurn: params.labelTurn,
-          labelSize: params.labelSize,
-          labelSpacing: params.labelSpacing,
-          labels: params.labels,
-          split: params.split,
-          splitCounts: params.splitCounts,
-        }, targets);
-        if (!result.ok) throw new Error(fittedToNeck !== null ? `${result.message} (The body was fitted to the neck first, ${fittedToNeck} mm across; undo takes that back.)` : result.message);
+        const rollbackFit = () => {
+          if (!fitCommitted || !fitEntry || projectInfoRef.current.projectId !== beforeFitProjectId) return false;
+          const index = historyIndexRef.current;
+          if (index <= 0 || historyRef.current[index] !== fitEntry) return false;
+          const applied = applyHistoryIndex(historyRef.current, index, index - 1);
+          if (!applied) return false;
+          const trimmed = historyRef.current.slice(0, index);
+          historyRef.current = trimmed;
+          setHistory(trimmed);
+          pruneOpenGroupHistory(trimmed);
+          return true;
+        };
+        let result: Awaited<ReturnType<typeof changeLid>>;
+        try {
+          result = await changeLid({
+            type: params.type,
+            thickness: params.thickness,
+            gap: params.gap,
+            depth: params.depth,
+            wall: params.wall,
+            magnets: params.magnets,
+            magnetDiameter: params.magnetDiameter,
+            magnetHeight: params.magnetHeight,
+            magnetGap: params.magnetGap,
+            cornerScrews: params.cornerScrews,
+            cornerScrewSize: params.cornerScrewSize,
+            cornerScrewFastener: params.cornerScrewFastener,
+            cornerScrewHead: params.cornerScrewHead,
+            twoCorners: params.twoCorners,
+            hinge: params.hinge,
+            hingePin: params.hingePin,
+            hingeGap: params.hingeGap,
+            hingePinPlay: params.hingePinPlay,
+            hingeKnuckles: params.hingeKnuckles,
+            hingePrintPin: params.hingePrintPin,
+            hingeSide: params.hingeSide,
+            hingeTeardrop: params.hingeTeardrop,
+            hingeStyle: params.hingeStyle,
+            hingeEndPlugs: params.hingeEndPlugs,
+            hingeWallFill: params.hingeWallFill,
+            hingeSnap: params.hingeSnap,
+            clickBumps: params.clickBumps,
+            clickBumpHeight: params.clickBumpHeight,
+            clickBumpsOn: params.clickBumpsOn,
+            handle: params.handle,
+            notches: params.notches,
+            threadPitch: params.threadPitch,
+            threadTurns: params.threadTurns,
+            threadOffset: params.threadOffset,
+            threadStandard: params.threadStandard,
+            bayonetLugs: params.bayonetLugs,
+            bayonetDepth: params.bayonetDepth,
+            bayonetAxialGap: params.bayonetAxialGap,
+            bayonetDetent: params.bayonetDetent,
+            bayonetTurn: params.bayonetTurn,
+            flushBase: params.flushBase,
+            openThrough: params.openThrough,
+            tether: params.tether,
+            flipTop: params.flipTop,
+            flipTopOpening: params.flipTopOpening,
+            slideSide: params.slideSide,
+            slideFrame: params.slideFrame,
+            topEdge: params.topEdge,
+            topEdgeSize: params.topEdgeSize,
+            gripNotches: params.gripNotches,
+            gripWidth: params.gripWidth,
+            gripDepth: params.gripDepth,
+            latches: params.latches,
+            latchBack: params.latchBack,
+            latchSides: params.latchSides,
+            latchWidth: params.latchWidth,
+            latchGrip: params.latchGrip,
+            latchInPlace: params.latchInPlace,
+            latchStyle: params.latchStyle,
+            snapUndercut: params.snapUndercut,
+            drawClamp: params.drawClamp,
+            turnLength: params.turnLength,
+            hookLength: params.hookLength,
+            boltDiameter: params.boltDiameter,
+            boltPlay: params.boltPlay,
+            boltTravel: params.boltTravel,
+            sliderWidth: params.sliderWidth,
+            sliderPlay: params.sliderPlay,
+            latchLabel: params.latchLabel,
+            stackTop: params.stackTop,
+            leaveOpenings: params.leaveOpenings,
+            centreOnPlate: params.centreOnPlate,
+            labelSide: params.labelSide,
+            labelTurn: params.labelTurn,
+            labelSize: params.labelSize,
+            labelSpacing: params.labelSpacing,
+            labels: params.labels,
+            split: params.split,
+            splitCounts: params.splitCounts,
+          }, targets, undefined, fitCommitted);
+        } catch (error) {
+          const rolledBack = rollbackFit();
+          if (!rolledBack && fittedToNeck !== null) {
+            const message = error instanceof Error ? error.message : String(error);
+            throw new Error(`${message} (The body was fitted to the neck first, ${fittedToNeck} mm across; undo takes that back.)`);
+          }
+          throw error;
+        }
+        if (!result.ok) {
+          const rolledBack = rollbackFit();
+          throw new Error(!rolledBack && fittedToNeck !== null ? `${result.message} (The body was fitted to the neck first, ${fittedToNeck} mm across; undo takes that back.)` : result.message);
+        }
         const made = currentShapes().find((shape) => shape.id === result.id);
         const fitted = fittedToNeck !== null ? { fittedToNeck } : {};
         // How far Make lid moved the body and the lid into the middle of the plate (Discussion #2308), where it did.
@@ -25928,6 +25959,8 @@ export function LayerlingEditor({
     selectSameColor,
     hideOthers,
     fitBodyToNeck,
+    applyHistoryIndex,
+    pruneOpenGroupHistory,
     openMcpProjectFile,
   ]);
 
