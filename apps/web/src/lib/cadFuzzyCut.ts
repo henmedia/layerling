@@ -232,8 +232,10 @@ export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHa
   let reaches: boolean | undefined;
   const tookNothing = (candidate: ShapeHandle) => {
     if (!cachedRef) return false;
-    reaches ??= boxesReachInto(cad, body, hole);
-    return reaches && cachedRef.bodyVolume - Math.abs(cad.getVolume(candidate)) <= HOLE_MISSED_SHARE * Math.max(1, cachedRef.bodyVolume);
+    // The volume first: a cut that took something away is done with, without a second look at the boxes.
+    if (!holeTookNothing(cachedRef.bodyVolume, Math.abs(cad.getVolume(candidate)), cachedRef.holeVolume)) return false;
+    reaches ??= boxesReachInto(cad, body, hole, cachedRef.before);
+    return reaches;
   };
   let untouched: ShapeHandle | null = null;
   const taken = (candidate: ShapeHandle) => {
@@ -278,14 +280,25 @@ export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHa
 }
 
 /**
- * The share of a body's volume a hole cut has to take away to count as a cut at all (Issue #2847). A cut that missed takes
- * nothing, to the rounding of the volume; a small hole in a large body takes far more than this.
+ * How little a hole cut may take away and still count as having taken nothing (Issue #2847): a millionth of the smaller of
+ * the body and the hole, so that a 1 mm hole in a plate half a metre wide counts as cut, and never less than the rounding of
+ * the body's volume, a ten-billionth of it. A cut that missed takes nothing to within that rounding.
  */
-export const HOLE_MISSED_SHARE = 1e-7;
+export function holeMissedBelow(bodyVolume: number, holeVolume: number) {
+  return Math.max(1e-6 * Math.min(bodyVolume, holeVolume), 1e-10 * Math.max(1, bodyVolume));
+}
 
-/** Whether the bounding boxes of two bodies overlap with some room in them, so that the one can reach into the other. */
-export function boxesReachInto(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle) {
-  const one = cad.getBoundingBox(body);
+/** Whether a hole cut took nothing away from a body of `before` mm³, leaving `after` (Issue #2847). */
+export function holeTookNothing(before: number, after: number, holeVolume: number) {
+  return before - after <= holeMissedBelow(before, holeVolume);
+}
+
+/**
+ * Whether the bounding boxes of two bodies overlap with some room in them, so that the one can reach into the other. The
+ * body's box can be handed in when it is known already.
+ */
+export function boxesReachInto(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, bodyBox?: ReturnType<OcctKernel["getBoundingBox"]>) {
+  const one = bodyBox ?? cad.getBoundingBox(body);
   const two = cad.getBoundingBox(hole);
   const room = HOLE_CUT_FUZZY;
   return one.xmin + room < two.xmax && two.xmin + room < one.xmax && one.ymin + room < two.ymax && two.ymin + room < one.ymax && one.zmin + room < two.zmax && two.zmin + room < one.zmax;

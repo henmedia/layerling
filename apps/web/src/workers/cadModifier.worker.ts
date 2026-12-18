@@ -37,7 +37,7 @@ import { importedStepBody } from "@/lib/cadImportedStep";
 import { threadPartSolid } from "@/lib/threadSolid";
 import { springPartSolid } from "@/lib/springSolid";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
-import { boxesReachInto, checkedHoleCut, HOLE_MISSED_SHARE, fuzzyFuse, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CutMerges } from "@/lib/cadFuzzyCut";
+import { boxesReachInto, checkedHoleCut, fuzzyFuse, holeMissedBelow, holeTookNothing, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CutMerges } from "@/lib/cadFuzzyCut";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
 import { ENCLOSURE_PART_NAMES, enclosurePartSolid } from "@/lib/enclosureSolid";
@@ -913,12 +913,16 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
     return joined;
   };
   const merges: CutMerges = {};
-  let missed = false;
+  // How much less the rebuilt level has to hold to be taken: the least a hole that went through untouched would cut.
+  let missed: number | null = null;
   const cut = (body: ShapeHandle, hole: ShapeHandle) => {
-    const reaches = !fuzzyOnCopy && !missed && boxesReachInto(cad, body, hole);
+    const reaches = !fuzzyOnCopy && missed === null && boxesReachInto(cad, body, hole);
     const before = reaches ? Math.abs(cad.getVolume(body)) : 0;
     const after = checkedHoleCut(cad, body, hole, cadShapeIsValid, merges, fuzzyOnCopy);
-    if (reaches && before - Math.abs(cad.getVolume(after)) <= HOLE_MISSED_SHARE * Math.max(1, before)) missed = true;
+    if (reaches) {
+      const holeVolume = Math.abs(cad.getVolume(hole));
+      if (holeTookNothing(before, Math.abs(cad.getVolume(after)), holeVolume)) missed = holeMissedBelow(before, holeVolume);
+    }
     return after;
   };
   let result: ShapeHandle | null = solids.length ? fused(solids) : null;
@@ -927,14 +931,20 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
   }
   if (bundleSolids.length) result = fused(result === null ? bundleSolids : [result, ...bundleSolids]);
   for (const hole of holes) result = cut(result as ShapeHandle, hole);
-  if (!missed || result === null) return result;
+  if (missed === null || result === null) return result;
   // A hole whose box reaches into the body took nothing away. It may lie beside the body, and then nothing is lost; or the
   // fuzzy cut widened the body's tolerances and missed it, and every way after it missed it too (Issue #2847: two boxes of a
   // grouped gate lay 0.0000003 mm apart where a capsule hole went through them, and the fillet after it filled the hole in
   // without a word). The level is built once more from its parts, the fuzzy cut on a copy, and taken when it holds less.
+  // The parts are built a second time; what they report is counted once, as it was after the first time.
+  const reports = exactReports.length;
+  const faceted = facetedMeshSolids;
+  const meshRebuilt = meshRebuiltSolids;
   const kept = combinedScope(cad, parts, depth, guardedFuse, true);
-  const held = Math.abs(cad.getVolume(result));
-  if (kept === null || Math.abs(cad.getVolume(kept)) >= held - HOLE_MISSED_SHARE * Math.max(1, held)) return result;
+  exactReports.length = reports;
+  facetedMeshSolids = faceted;
+  meshRebuiltSolids = meshRebuilt;
+  if (kept === null || Math.abs(cad.getVolume(result)) - Math.abs(cad.getVolume(kept)) <= missed) return result;
   return kept;
 }
 
