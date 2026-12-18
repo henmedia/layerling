@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.207.0
+
 - **Slip cast molds, with printed cases to pour the plaster in (PR #2818, by @ryankeser; Discussion #2804):** A new kind of mold splits a vessel into plaster pieces that release from the slip cast, finds the splits that suit its shape and allows for the clay's shrinkage and the plaster's setting expansion. What you print are the cases the plaster is poured into: a tongue and groove at every seam, flanges for printed clamps or foldback clips, a hollow core for the vessel, every part lying flat and straight on the plate, and pieces where a part is too large for the printer. The seam play is adjustable, the plaster gets grooves for ratchet straps, a printed spout can replace the pouring rim, the window warns of faces with too little draft, and on a ribbed or faceted vessel Optimal puts the seams on its edges. The AI bridge's `layerling_make_mold` takes the slip kind too.
 
 - **Whole-project check, twelfth pass, part 4 (AI bridge against the design):** Chained work through the AI bridge (turning about a pivot, hollowing, splitting by colour, other build plates, hidden and locked parts, inches, hammer head, 0 degree dovetail) was compared step by step with the design and after saving and opening: it agrees. Two small gaps closed: the object list now names each part's build plate as the scene does, and the layer check in the history view gives its sizes in the units of that moment.
