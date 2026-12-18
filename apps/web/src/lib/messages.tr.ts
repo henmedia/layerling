@@ -7441,6 +7441,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "split.teethShapeSquare": "Kare (parmak geçme)",
   "split.teethDepth": "Diş derinliği",
   "split.teethTurn": "Yön",
+  "split.teethEdge": "Düz uçlar (0 = yalnızca kenarda)",
   "split.teethNoRoom": "Kesim yüzeyine diş sığmıyor, parçalar dişsiz bölünecek. Daha sığ diş veya daha az diş sığabilir.",
   "split.teethTooSmallOne": "Bir kesim yüzeyi dişli geçme için çok küçük.",
   "split.teethTooSmallMany": "{count} kesim yüzeyi dişli geçme için çok küçük.",

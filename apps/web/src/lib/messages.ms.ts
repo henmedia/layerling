@@ -7441,6 +7441,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "split.teethShapeSquare": "Segi empat (sambungan jari)",
   "split.teethDepth": "Kedalaman gigi",
   "split.teethTurn": "Arah",
+  "split.teethEdge": "Hujung lurus (0 = hanya di tepi)",
   "split.teethNoRoom": "Tiada gigi muat pada muka potongan, jadi bahagian akan dipisahkan tanpa penyambung. Kedalaman lebih cetek atau bilangan lebih sedikit mungkin muat.",
   "split.teethTooSmallOne": "Satu muka potongan terlalu kecil untuk gigi berkait.",
   "split.teethTooSmallMany": "{count} muka potongan terlalu kecil untuk gigi berkait.",

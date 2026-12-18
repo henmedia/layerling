@@ -7441,6 +7441,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "split.teethShapeSquare": "สี่เหลี่ยม (เดือยนิ้ว)",
   "split.teethDepth": "ความลึกฟัน",
   "split.teethTurn": "ทิศทาง",
+  "split.teethEdge": "ปลายตรง (0 = เฉพาะที่ขอบ)",
   "split.teethNoRoom": "หน้าตัดมีพื้นที่ไม่พอสำหรับฟันสลับล็อก จึงจะแบ่งชิ้นงานโดยไม่มีตัวเชื่อม ลองลดความลึกหรือจำนวนฟัน",
   "split.teethTooSmallOne": "หน้าตัด 1 ด้านเล็กเกินไปสำหรับฟันสลับล็อก",
   "split.teethTooSmallMany": "หน้าตัด {count} ด้านเล็กเกินไปสำหรับฟันสลับล็อก",

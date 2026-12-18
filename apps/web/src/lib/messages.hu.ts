@@ -7447,6 +7447,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "split.teethShapeSquare": "Szögletes (csapozás)",
   "split.teethDepth": "Fogmélység",
   "split.teethTurn": "Irány",
+  "split.teethEdge": "Egyenes végek (0 = csak a szélen)",
   "split.teethNoRoom": "A vágási felületen nem fér el fogazás, ezért a részek nélküle válnak ketté. Kisebb fogmélység vagy kevesebb fog elférhet.",
   "split.teethTooSmallOne": "Egy vágási felület túl kicsi a fogazáshoz.",
   "split.teethTooSmallMany": "{count} vágási felület túl kicsi a fogazáshoz.",
