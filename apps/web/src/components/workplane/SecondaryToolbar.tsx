@@ -1348,6 +1348,9 @@ export function SecondaryToolbar({
           const touch = event.changedTouches[0];
           const start = touchShapeStartRef.current;
           touchShapeStartRef.current = null;
+          if (longPressFiredRef.current) {
+            return;
+          }
           if (!touch || !start || start.id !== shape.id || Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > 8) {
             return;
           }
