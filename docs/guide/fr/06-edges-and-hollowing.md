@@ -40,6 +40,8 @@ Dans la fenêtre d'outil vous trouvez :
 - {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} ou {{ui:edge.fine}}) décide de la précision avec laquelle l'aperçu est calculé. Pour les pièces difficiles, {{ui:edge.draft}} est plus rapide.
 - La fenêtre garde ses réglages dans ce navigateur, un jeu pour le chanfrein, un pour le congé et un pour le chanfrein avec congé : taille, angle, seuil, qualité de l'aperçu, {{ui:edge.onlyVisibleEdges}} et {{ui:edge.concave}} restent comme vous les avez laissés après {{ui:edge.apply}}, après une annulation et à la prochaine ouverture de l'outil. Une taille que le corps ne peut pas prendre cède la place à celle calculée d'après le corps. {{ui:edge.tangentChains}} repart de zéro (activé pour le premier chanfrein ou congé d'un corps, désactivé ensuite), et {{ui:edge.variableRadius}} et {{ui:edge.keepSize}} ne sont pas conservés dans le navigateur.
 
+![Un congé vers l'extérieur sur les arêtes inférieures d'une boîte ajoute un pied en gorge lisse sur le plateau.](shot:outward-fillet)
+
 Pendant que vous ajustez la taille, layerling recalcule l'aperçu. Cela peut prendre un moment. Vous pouvez continuer à vous adapter ; la dernière valeur que vous avez choisie est celle qui est calculée.
 
 Si la taille est trop grande pour le bord, layerling l'indique et suggère une valeur plus petite. Souvent, un ou deux millimètres de moins suffisent. Aux angles vifs, un congé a besoin de plus d’espace que son rayon ne le suggère. Sur un petit écran, la fenêtre défile toute seule pour que le message soit visible.

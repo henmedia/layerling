@@ -449,3 +449,5 @@ Her kenarın kendi korkuluk anahtarı vardır. {{ui:gratingPlatform.postSpacing}
 - {{ui:prop.keyholeShank}} vidanın gövdesi için dar yuva, {{ui:prop.keyholeLip}} başın arkasına takıldığı kenar, {{ui:prop.keyholeDepth}} ise cebin derinliğidir. Üstünde en az 1,5 mm malzeme bırakın.
 
 Üstten bakıldığında yuva sizden uzağa bakar: şekli, parça asılıyken üst tarafına bakacak biçimde döndürün. Odanın düz tavanı kısa bir köprüdür ve desteksiz basılır.
+
+![Delik olarak anahtar deliği askısı; özelliklerde baş deliği, yarık uzunluğu, gövde yarığı ve dudak yer alır.](shot:keyhole)

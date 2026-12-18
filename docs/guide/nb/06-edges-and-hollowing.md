@@ -40,6 +40,8 @@ I verktøyvinduet finner du:
 - {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} eller {{ui:edge.fine}}) bestemmer hvor fint forhåndsvisningen beregnes. For krevende deler er {{ui:edge.draft}} raskere.
 - Vinduet husker innstillingene sine i denne nettleseren, ett sett hver for fas, avrunding og fas-avrunding: størrelse, vinkel, terskel, forhåndsvisningskvalitet, {{ui:edge.onlyVisibleEdges}} og {{ui:edge.concave}} forblir slik du forlot dem etter {{ui:edge.apply}}, etter en angring og neste gang du åpner verktøyet. En størrelse legemet ikke tåler, viker for den som regnes ut fra legemet. {{ui:edge.tangentChains}} starter på nytt (på for et legemes første fas eller avrunding, og av etterpå), og {{ui:edge.variableRadius}} og {{ui:edge.keepSize}} lagres ikke i nettleseren.
 
+![En utadgående avrunding langs bunnkantene på en boks legger til en jevn hulkilefot på platen.](shot:outward-fillet)
+
 Mens du justerer størrelsen, beregner layerling forhåndsvisningen på nytt. Det kan ta et øyeblikk. Du kan bare fortsette å justere; det er den siste verdien du stopper på, som blir beregnet.
 
 Hvis størrelsen er for stor for kanten, gir layerling beskjed og foreslår en mindre verdi. Ofte holder det med én eller to millimeter mindre. I skarpe vinkler trenger en avrunding mer plass enn radiusen skulle tilsi. På en liten skjerm ruller verktøyvinduet ned av seg selv slik at meldingen er synlig.

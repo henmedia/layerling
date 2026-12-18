@@ -449,3 +449,5 @@ A linha por baixo de {{ui:pipeClamp.parts}} indica o parafuso (ISO 4762) e a por
 - {{ui:prop.keyholeShank}} é a ranhura estreita para a haste do parafuso, {{ui:prop.keyholeLip}} o rebordo atrás do qual a cabeça fica presa e {{ui:prop.keyholeDepth}} a profundidade do bolso. Deixe pelo menos 1,5 mm de material por cima.
 
 Visto de cima, a ranhura aponta para longe de si: rode a forma para que aponte para o topo da peça tal como fica pendurada. O teto plano da câmara é uma ponte curta, que imprime sem suportes.
+
+![Um suporte buraco de fechadura como furo, com furo da cabeça, comprimento da ranhura, ranhura da haste e aba nas propriedades.](shot:keyhole)

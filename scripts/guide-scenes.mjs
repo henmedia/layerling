@@ -1008,6 +1008,22 @@ scenes["layer-view"] = async (ctx) => {
   await ctx.shot("layer-view");
 };
 
+// Chapter 3
+shapeScene("keyhole", { kind: "keyhole", color: ORANGE });
+
+// Chapter 6
+scenes["outward-fillet"] = async (ctx) => {
+  await freshEditor(ctx);
+  const box = await create(ctx, { kind: "box", x: 0, z: 0, width: 30, depth: 30, height: 24, color: BLUE });
+  await ctx.mcp("apply_edge_treatment", { id: box, kind: "fillet", edgeIds: "bottom", amount: 4, outward: true });
+  await ctx.wait(3000);
+  await select(ctx, [box]);
+  await frameSelection(ctx);
+  await select(ctx, []);
+  await quiet(ctx);
+  await ctx.shot("outward-fillet");
+};
+
 // Chapter 13
 scenes["command-search"] = async (ctx) => {
   await freshEditor(ctx);

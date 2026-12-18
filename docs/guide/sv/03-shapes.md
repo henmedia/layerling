@@ -449,3 +449,5 @@ Raden under {{ui:pipeClamp.parts}} visar vilken skruv (ISO 4762) och mutter som 
 - {{ui:prop.keyholeShank}} är det smala spåret för skruvens skaft, {{ui:prop.keyholeLip}} kanten som huvudet hakar fast bakom, och {{ui:prop.keyholeDepth}} hur djup fickan är. Lämna minst 1,5 mm material ovanför.
 
 Sett uppifrån pekar spåret bort från dig: vrid formen så att det pekar mot delens ovansida som den hänger. Kammarens platta tak är en kort brygga, som skrivs ut utan stöd.
+
+![En nyckelhålsupphängning som hål, med huvudhål, spårlängd, skaftspår och läpp i egenskaperna.](shot:keyhole)

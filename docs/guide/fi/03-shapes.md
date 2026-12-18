@@ -449,3 +449,5 @@ Rivi kohdan {{ui:pipeClamp.parts}} alla kertoo sopivan ruuvin (ISO 4762) ja mutt
 - {{ui:prop.keyholeShank}} on kapea ura ruuvin varrelle, {{ui:prop.keyholeLip}} reuna, jonka taakse kanta tarttuu, ja {{ui:prop.keyholeDepth}} taskun syvyys. Jätä sen yläpuolelle vähintään 1,5 mm materiaalia.
 
 Ylhäältä katsottuna ura osoittaa sinusta poispäin: käännä muotoa niin, että se osoittaa osan yläreunaan sellaisena kuin osa roikkuu. Kammion tasainen katto on lyhyt silta, joka tulostuu ilman tukia.
+
+![Avaimenreikäripustin reikänä, jossa kannan reikä, uran pituus, varren ura ja huuli asetuksissa.](shot:keyhole)

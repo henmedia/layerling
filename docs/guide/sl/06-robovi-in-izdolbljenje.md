@@ -40,6 +40,8 @@ V oknu najdeš:
 - {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} ali {{ui:edge.fine}}) določa, kako fino se izračuna predogled. Pri zahtevnih delih je {{ui:edge.draft}} hitrejši.
 - Okno si v tem brskalniku zapomni svoje nastavitve, za posnetje, zaokrožitev in posnetje z zaokrožitvijo vsakega posebej: velikost, kot, prag, kakovost predogleda, {{ui:edge.onlyVisibleEdges}} in {{ui:edge.concave}} ostanejo, kot si jih pustil, po {{ui:edge.apply}}, po razveljavitvi in ob naslednjem odprtju orodja. Velikost, ki je telo ne prenese, se umakne velikosti, izračunani iz telesa. {{ui:edge.tangentChains}} začne na novo (vklopljeno ob prvem posnetju ali zaokrožitvi telesa, nato izklopljeno), {{ui:edge.variableRadius}} in {{ui:edge.keepSize}} pa se v brskalniku ne shranita.
 
+![Navzven usmerjena zaokrožitev vzdolž spodnjih robov kvadra doda gladek žlebast podstavek na ploščo.](shot:outward-fillet)
+
 Medtem ko vrtiš mero, layerling predogled preračuna. To lahko traja trenutek. Lahko nastavljaš naprej, izračuna se vedno nazadnje izbrana vrednost.
 
 Če je mera prevelika za rob, layerling to pove in predlaga manjšo vrednost. Običajno zadostuje vzeti en do dva milimetra manj. Na ostrih kotih potrebuje zaokrožitev več prostora, kot bi domnevali po polmeru. Na majhnem zaslonu se okno samo pomakne navzdol, da je sporočilo v vidnem polju.

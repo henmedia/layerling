@@ -449,3 +449,5 @@ La riga sotto {{ui:pipeClamp.parts}} indica la vite (ISO 4762) e il dado da acqu
 - {{ui:prop.keyholeShank}} è la fessura stretta per il gambo della vite, {{ui:prop.keyholeLip}} il bordo dietro cui si aggancia la testa e {{ui:prop.keyholeDepth}} la profondità della tasca. Lascia sopra almeno 1,5 mm di materiale.
 
 Vista dall'alto, la fessura punta lontano da te: ruota la forma in modo che punti verso l'alto del pezzo appeso. Il soffitto piatto della camera è un ponte corto, che si stampa senza supporti.
+
+![Un gancio a buco di serratura come foro, con foro testa, lunghezza fessura, fessura gambo e labbro nelle proprietà.](shot:keyhole)

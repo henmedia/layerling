@@ -40,6 +40,8 @@ I vinduet finder du:
 - {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} eller {{ui:edge.fine}}) bestemmer hvor fint forhåndsvisningen beregnes. For vanskelige dele er {{ui:edge.draft}} hurtigere.
 - Vinduet husker sine indstillinger i denne browser, ét sæt hver for affasning, afrunding og affasning med afrunding: størrelse, vinkel, tærskel, forhåndsvisningens kvalitet, {{ui:edge.onlyVisibleEdges}} og {{ui:edge.concave}} bliver, som du forlod dem, efter {{ui:edge.apply}}, efter en fortrydelse og næste gang du åbner værktøjet. En størrelse, kroppen ikke kan rumme, viger for den, der regnes ud fra kroppen. {{ui:edge.tangentChains}} starter forfra (til ved en krops første affasning eller afrunding, derefter fra), og {{ui:edge.variableRadius}} og {{ui:edge.keepSize}} gemmes ikke i browseren.
 
+![En udadgående afrunding langs bundkanterne på en kasse tilføjer en jævn hulkehlfod på pladen.](shot:outward-fillet)
+
 Mens du justerer størrelsen, genberegner layerling forhåndsvisningen. Det kan tage et øjeblik. Du må blive ved med at justere; den sidste værdi du valgte er det der beregnes.
 
 Hvis størrelsen er for stor til kanten, siger layerling det og foreslår en mindre værdi. Ofte gør et eller to millimeter mindre det. Ved skarpe vinkler har en rund brug for mere plads end dens radius antyder. På en lille skærm ruller vinduet selv ned så beskeden er i syne.

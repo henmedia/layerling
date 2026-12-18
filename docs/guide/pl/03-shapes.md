@@ -449,3 +449,5 @@ Wiersz pod {{ui:pipeClamp.parts}} podaje pasującą śrubę (ISO 4762) i nakręt
 - {{ui:prop.keyholeShank}} to wąska szczelina na trzpień wkrętu, {{ui:prop.keyholeLip}} krawędź, za którą zaczepia się łeb, a {{ui:prop.keyholeDepth}} głębokość kieszeni. Zostaw nad nią co najmniej 1,5 mm materiału.
 
 Patrząc z góry, szczelina wskazuje od ciebie: obróć kształt tak, by wskazywała górę części, tak jak będzie wisieć. Płaski sufit komory to krótki most, który drukuje się bez podpór.
+
+![Zawieszka dziurka od klucza jako otwór, z otworem na łeb, długością szczeliny, szczeliną na trzpień i progiem we właściwościach.](shot:keyhole)

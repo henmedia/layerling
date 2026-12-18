@@ -451,3 +451,5 @@ Linjen under {{ui:pipeClamp.parts}} viser hvilken skrue (ISO 4762) og møtrik de
 - {{ui:prop.keyholeShank}} er den smalle slids til skruens skaft, {{ui:prop.keyholeLip}} kanten, hovedet griber fat bag, og {{ui:prop.keyholeDepth}} hvor dyb lommen er. Lad mindst 1,5 mm materiale stå over den.
 
 Set oppefra peger slidsen væk fra dig: drej formen, så den peger mod toppen af delen, som den hænger. Kammerets flade loft er en kort bro, der printes uden støtte.
+
+![Et nøglehulsbeslag som hul, med hovedhul, slidslængde, skaftslids og læbe i egenskaberne.](shot:keyhole)

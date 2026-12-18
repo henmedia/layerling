@@ -449,3 +449,5 @@ The line under {{ui:pipeClamp.parts}} tells you which screw (ISO 4762) and nut t
 - {{ui:prop.keyholeShank}} is the narrow slot for the screw's shank, {{ui:prop.keyholeLip}} the lip the head hooks behind, and {{ui:prop.keyholeDepth}} how deep the pocket goes. Leave at least 1.5 mm of material above it.
 
 Seen from above, the slot points away from you: turn the shape so it points to the top of the part as it hangs. The chamber's flat ceiling is a short bridge, which prints without supports.
+
+![A keyhole hanger as a hole, with head hole, slot length, shank slot and lip in the properties.](shot:keyhole)

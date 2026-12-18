@@ -449,3 +449,5 @@ Vrstica pod {{ui:pipeClamp.parts}} pove, kateri vijak (ISO 4762) in matico kupit
 - {{ui:prop.keyholeShank}} je ozka reža za steblo vijaka, {{ui:prop.keyholeLip}} rob, za katerega se glava zatakne, {{ui:prop.keyholeDepth}} pa globina žepa. Nad njim pustite vsaj 1,5 mm materiala.
 
 Gledano od zgoraj reža kaže stran od vas: obrnite obliko tako, da kaže proti vrhu dela, kot bo visel. Raven strop komore je kratek most, ki se natisne brez podpor.
+
+![Obešalo ključavnica kot luknja, z luknjo za glavo, dolžino reže, režo za steblo in robom v lastnostih.](shot:keyhole)

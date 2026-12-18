@@ -40,6 +40,8 @@ Im Fenster findest du:
 - {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} oder {{ui:edge.fine}}) bestimmt, wie fein die Vorschau gerechnet wird. Bei schwierigen Teilen ist {{ui:edge.draft}} schneller.
 - Das Fenster merkt sich seine Einstellungen in diesem Browser, je eine für Fase, Verrundung und Fase mit Verrundung: Größe, Winkel, Schwelle, Vorschauqualität, {{ui:edge.onlyVisibleEdges}} und {{ui:edge.concave}} bleiben nach {{ui:edge.apply}}, nach einem Rückgängig und beim nächsten Öffnen so, wie du sie verlassen hast. Eine Größe, die der Körper nicht hergibt, weicht der aus dem Körper berechneten. {{ui:edge.tangentChains}} beginnt neu (an bei der ersten Fase oder Verrundung eines Körpers, danach aus), und {{ui:edge.variableRadius}} sowie {{ui:edge.keepSize}} werden im Browser nicht gemerkt.
 
+![Eine nach außen gerichtete Verrundung an den unteren Kanten eines Quaders setzt eine Hohlkehle als Fuß auf die Platte.](shot:outward-fillet)
+
 Während du am Maß drehst, rechnet layerling die Vorschau nach. Sie kann einen Moment brauchen. Du darfst weiter einstellen, gerechnet wird immer der zuletzt gewählte Wert.
 
 Wenn das Maß zu groß für die Kante ist, sagt layerling das und schlägt einen kleineren Wert vor. Meist genügt es, ein bis zwei Millimeter weniger zu nehmen. An spitzen Winkeln braucht eine Verrundung mehr Platz, als der Radius vermuten lässt. Auf einem kleinen Bildschirm rollt das Werkzeugfenster von selbst nach unten, damit die Meldung zu sehen ist.

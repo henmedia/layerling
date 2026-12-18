@@ -449,3 +449,5 @@ A linha sob {{ui:pipeClamp.parts}} informa qual parafuso (ISO 4762) e porca comp
 - {{ui:prop.keyholeShank}} é a fenda estreita para a haste do parafuso, {{ui:prop.keyholeLip}} a borda atrás da qual a cabeça prende e {{ui:prop.keyholeDepth}} a profundidade do bolso. Deixe pelo menos 1,5 mm de material acima dele.
 
 Visto de cima, a fenda aponta para longe de você: gire a forma para que aponte para o topo da peça como ela vai ficar pendurada. O teto plano da câmara é uma ponte curta, que imprime sem suportes.
+
+![Um suporte furo de fechadura como furo, com furo da cabeça, comprimento da ranhura, ranhura da haste e aba nas propriedades.](shot:keyhole)

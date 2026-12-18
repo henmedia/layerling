@@ -449,3 +449,5 @@ Rândul de sub {{ui:pipeClamp.parts}} îți spune ce șurub (ISO 4762) și piuli
 - {{ui:prop.keyholeShank}} este fanta îngustă pentru tija șurubului, {{ui:prop.keyholeLip}} marginea în spatele căreia se agață capul, iar {{ui:prop.keyholeDepth}} adâncimea buzunarului. Lăsați deasupra cel puțin 1,5 mm de material.
 
 Văzută de sus, fanta arată în direcția opusă dvs.: rotiți forma astfel încât să arate spre partea de sus a piesei, așa cum atârnă. Tavanul plat al camerei este o punte scurtă, care se imprimă fără suporturi.
+
+![O agățătoare gaură de cheie ca gol, cu gaura pentru cap, lungimea fantei, fanta tijei și buza în proprietăți.](shot:keyhole)

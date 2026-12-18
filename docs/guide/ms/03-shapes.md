@@ -449,3 +449,5 @@ Baris di bawah {{ui:pipeClamp.parts}} menyatakan skru (ISO 4762) dan nat yang se
 - {{ui:prop.keyholeShank}} ialah alur sempit untuk batang skru, {{ui:prop.keyholeLip}} bibir tempat kepala tersangkut, dan {{ui:prop.keyholeDepth}} kedalaman poket. Tinggalkan sekurang-kurangnya 1.5 mm bahan di atasnya.
 
 Dilihat dari atas, alur menghala menjauhi anda: putar bentuk itu supaya ia menghala ke bahagian atas komponen semasa digantung. Siling rata ruang itu ialah jambatan pendek, yang dicetak tanpa sokongan.
+
+![Penyangkut lubang kunci sebagai lubang, dengan lubang kepala, panjang slot, slot batang dan bibir dalam sifat.](shot:keyhole)

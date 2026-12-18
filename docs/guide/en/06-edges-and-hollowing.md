@@ -40,6 +40,8 @@ In the tool window you find:
 - {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} or {{ui:edge.fine}}) decides how finely the preview is calculated. For difficult parts {{ui:edge.draft}} is faster.
 - The window keeps its settings in this browser, one set each for chamfer, fillet and chamfer-fillet: size, angle, threshold, preview quality, {{ui:edge.onlyVisibleEdges}} and {{ui:edge.concave}} stay as you left them after {{ui:edge.apply}}, after an undo and the next time you open the tool. A size the body cannot take gives way to the one worked out from the body. {{ui:edge.tangentChains}} starts anew (on for a body's first chamfer or fillet, off after that), and {{ui:edge.variableRadius}} and {{ui:edge.keepSize}} are not kept in the browser.
 
+![An outward fillet along the bottom edges of a box adds a smooth cove foot onto the plate.](shot:outward-fillet)
+
 While you adjust the size, layerling recalculates the preview. It can take a moment. You may keep adjusting; the last value you chose is what gets calculated.
 
 If the size is too large for the edge, layerling says so and suggests a smaller value. Often one or two millimetres less will do. At sharp angles a fillet needs more room than its radius suggests. On a small screen the tool window scrolls down by itself so the message is in view.

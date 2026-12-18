@@ -449,3 +449,5 @@ La ligne sous {{ui:pipeClamp.parts}} indique la vis (ISO 4762) et l'écrou à ac
 - {{ui:prop.keyholeShank}} est la fente étroite pour la tige de la vis, {{ui:prop.keyholeLip}} le rebord derrière lequel la tête s'accroche, et {{ui:prop.keyholeDepth}} la profondeur de la poche. Laissez au moins 1,5 mm de matière au-dessus.
 
 Vue de dessus, la fente pointe à l'opposé de vous : tournez la forme pour qu'elle pointe vers le haut de la pièce une fois accrochée. Le plafond plat de la chambre est un petit pont, qui s'imprime sans supports.
+
+![Une encoche en trou de serrure en perçage, avec trou de tête, longueur de fente, fente de tige et lèvre dans les propriétés.](shot:keyhole)

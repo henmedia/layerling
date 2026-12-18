@@ -40,6 +40,8 @@ Na janela da ferramenta você encontra:
 - {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} ou {{ui:edge.fine}}) decide quão fina a prévia é calculada. Para peças difíceis, {{ui:edge.draft}} é mais rápido.
 - A janela guarda as configurações dela neste navegador, um conjunto para chanfro, um para arredondamento e um para chanfro com arredondamento: tamanho, ângulo, limite, qualidade da prévia, {{ui:edge.onlyVisibleEdges}} e {{ui:edge.concave}} ficam como você deixou depois de {{ui:edge.apply}}, depois de desfazer e na próxima vez que abrir a ferramenta. Um tamanho que o corpo não aceita dá lugar ao calculado a partir do corpo. {{ui:edge.tangentChains}} recomeça (ligada para o primeiro chanfro ou arredondamento de um corpo, desligada depois), e {{ui:edge.variableRadius}} e {{ui:edge.keepSize}} não ficam guardadas no navegador.
 
+![Um arredondamento para fora nas arestas inferiores de uma caixa adiciona um pé côncavo suave sobre a placa.](shot:outward-fillet)
+
 Enquanto você ajusta o tamanho, o layerling recalcula a prévia. Isso pode levar um instante. Você pode continuar ajustando; o último valor escolhido é o que é calculado.
 
 Se o tamanho for grande demais para a aresta, o layerling avisa e sugere um valor menor. Muitas vezes um ou dois milímetros a menos resolvem. Em ângulos agudos, um arredondamento precisa de mais espaço do que o raio sugere. Em uma tela pequena, a janela da ferramenta rola sozinha para baixo para que a mensagem fique visível.

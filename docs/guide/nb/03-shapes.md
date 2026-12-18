@@ -449,3 +449,5 @@ Linjen under {{ui:pipeClamp.parts}} viser hvilken skrue (ISO 4762) og mutter som
 - {{ui:prop.keyholeShank}} er det smale sporet til skruens skaft, {{ui:prop.keyholeLip}} kanten hodet hekter seg bak, og {{ui:prop.keyholeDepth}} hvor dyp lommen er. La minst 1,5 mm materiale stå over den.
 
 Sett ovenfra peker sporet bort fra deg: drei formen så den peker mot toppen av delen slik den henger. Kammerets flate tak er en kort bro, som skrives ut uten støtte.
+
+![Et nøkkelhullfeste som hull, med hodehull, sporlengde, skaftspor og leppe i egenskapene.](shot:keyhole)

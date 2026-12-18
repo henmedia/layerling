@@ -449,3 +449,5 @@ La línea bajo {{ui:pipeClamp.parts}} indica el tornillo (ISO 4762) y la tuerca 
 - {{ui:prop.keyholeShank}} es la ranura estrecha para la caña del tornillo, {{ui:prop.keyholeLip}} el reborde donde se engancha la cabeza y {{ui:prop.keyholeDepth}} la profundidad del bolsillo. Deja al menos 1,5 mm de material por encima.
 
 Visto desde arriba, la ranura apunta lejos de ti: gira la forma para que apunte hacia la parte de arriba de la pieza tal como cuelga. El techo plano de la cámara es un puente corto, que se imprime sin soportes.
+
+![Un colgador de ojo de cerradura como hueco, con orificio de cabeza, longitud de ranura, ranura de vástago y labio en las propiedades.](shot:keyhole)

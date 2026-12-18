@@ -40,6 +40,8 @@ I verktygsfönstret hittar du:
 - {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} eller {{ui:edge.fine}}) avgör hur fint förhandsvisningen beräknas. För svåra delar är {{ui:edge.draft}} snabbare.
 - Fönstret sparar sina inställningar i den här webbläsaren, en uppsättning för fas, avrundning respektive fas-avrundning: mått, vinkel, tröskel, förhandsvisningskvalitet, {{ui:edge.onlyVisibleEdges}} och {{ui:edge.concave}} ligger kvar efter {{ui:edge.apply}}, efter ett ångra-steg och nästa gång du öppnar verktyget. Ett mått som inte ryms på den aktuella kroppen viker för det som räknas fram från kroppen. {{ui:edge.tangentChains}} börjar om på nytt (påslagen vid en kropps första fas eller avrundning, avslagen därefter), och {{ui:edge.variableRadius}} och {{ui:edge.keepSize}} sparas inte i webbläsaren.
 
+![En utåtgående avrundning längs underkanterna på en låda lägger till en mjuk hålkälsfot på plattan.](shot:outward-fillet)
+
 Medan du justerar måttet räknar layerling om förhandsvisningen. Det kan ta ett ögonblick. Du kan fortsätta justera under tiden; det sista värde du ställer in blir det som beräknas.
 
 Om måttet är för stort för kanten berättar layerling det och föreslår ett mindre värde. Ofta räcker en eller två millimeter mindre. Vid spetsiga vinklar behöver en avrundning mer plats än radien antyder. På en liten skärm rullar verktygsfönstret ned av sig självt så att meddelandet syns.

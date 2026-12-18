@@ -40,6 +40,8 @@ Az ablakban ezeket találod:
 - Az {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} vagy {{ui:edge.fine}}) dönti el, milyen finoman számolódik az előnézet. Nehéz alkatrészeknél a {{ui:edge.draft}} gyorsabb.
 - Az ablak ebben a böngészőben megjegyzi a beállításait, külön a letöréshez, a lekerekítéshez és a letörés lekerekítéssel változathoz: a méret, a szög, a küszöb, az előnézet minősége, a(z) {{ui:edge.onlyVisibleEdges}} és a(z) {{ui:edge.concave}} úgy maradnak, ahogy hagytad őket, a(z) {{ui:edge.apply}} után, visszavonás után és az eszköz következő megnyitásakor is. Ha a test nem bírja el a méretet, a testből számolt méret lép a helyébe. A(z) {{ui:edge.tangentChains}} újraindul (egy test első letörésénél vagy lekerekítésénél be, utána ki), a(z) {{ui:edge.variableRadius}} és a(z) {{ui:edge.keepSize}} pedig nem marad meg a böngészőben.
 
+![A téglatest alsó élein kifelé irányuló lekerekítés sima homorú talpat ad a lapra.](shot:outward-fillet)
+
 Amíg a méretet állítod, a layerling újraszámolja az előnézetet. Ez eltarthat egy pillanatig. Nyugodtan állíts tovább; az utoljára választott érték számolódik ki.
 
 Ha a méret túl nagy az élhez, a layerling ezt jelzi, és kisebb értéket javasol. Gyakran egy-két milliméterrel kevesebb is elég. Éles szögeknél egy lekerekítésnek több hely kell, mint amennyit a sugara sejtet. Kis képernyőn az ablak magától legörget, hogy az üzenet látható legyen.

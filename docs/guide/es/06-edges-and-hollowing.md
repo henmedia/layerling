@@ -40,6 +40,8 @@ En la ventana encontrarás:
 - {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} o {{ui:edge.fine}}) decide con qué detalle se calcula la vista previa. Para piezas difíciles, {{ui:edge.draft}} es más rápido.
 - La ventana guarda sus ajustes en este navegador, uno para el chaflán, otro para el redondeo y otro para el chaflán con redondeo: tamaño, ángulo, umbral, calidad de la vista previa, {{ui:edge.onlyVisibleEdges}} y {{ui:edge.concave}} quedan como los dejaste tras {{ui:edge.apply}}, tras deshacer y la próxima vez que abras la herramienta. Un tamaño que el cuerpo no admite deja paso al calculado a partir del cuerpo. {{ui:edge.tangentChains}} empieza de nuevo (activado en el primer chaflán o redondeo de un cuerpo, desactivado después), y {{ui:edge.variableRadius}} y {{ui:edge.keepSize}} no se guardan en el navegador.
 
+![Un redondeo hacia afuera en las aristas inferiores de una caja añade un pie cóncavo suave sobre la placa.](shot:outward-fillet)
+
 Mientras ajustas el tamaño, layerling recalcula la vista previa. Puede tardar un momento. Puedes seguir ajustando: lo que se calcula es el último valor que hayas elegido.
 
 Si el tamaño es demasiado grande para la arista, layerling te lo dice y te propone un valor menor. A menudo basta con uno o dos milímetros menos. En ángulos agudos, un redondeo necesita más espacio del que hace pensar su radio. En una pantalla pequeña, la ventana se desplaza sola hacia abajo para que el mensaje quede a la vista.

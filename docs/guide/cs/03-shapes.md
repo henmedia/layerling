@@ -449,3 +449,5 @@ Příklad (měřítko N): 12 × 8 mm s rámem 0,8 mm, zábradlí na všech čty�
 - {{ui:prop.keyholeShank}} je úzká drážka pro dřík šroubu, {{ui:prop.keyholeLip}} okraj, za který se hlava zachytí, a {{ui:prop.keyholeDepth}} hloubka kapsy. Nad ní nechte aspoň 1,5 mm materiálu.
 
 Při pohledu shora drážka míří od vás: otočte tvar tak, aby mířila k horní straně dílu, jak bude viset. Plochý strop komory je krátký most, který se tiskne bez podpěr.
+
+![Klíčová dírka jako otvor s otvorem pro hlavu, délkou drážky, drážkou pro dřík a hranou ve vlastnostech.](shot:keyhole)

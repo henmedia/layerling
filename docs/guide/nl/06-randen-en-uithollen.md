@@ -40,6 +40,8 @@ In het venster vind je:
 - {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} of {{ui:edge.fine}}) bepaalt hoe fijn het voorbeeld wordt berekend. Voor lastige onderdelen is {{ui:edge.draft}} sneller.
 - Het venster onthoudt zijn instellingen in deze browser, één set elk voor afschuinen, afronden en afschuinen met afronding: maat, hoek, drempel, kwaliteit van het voorbeeld, {{ui:edge.onlyVisibleEdges}} en {{ui:edge.concave}} blijven zoals je ze liet na {{ui:edge.apply}}, na ongedaan maken en de volgende keer dat je het gereedschap opent. Een maat die het lichaam niet aankan, maakt plaats voor de maat die uit het lichaam volgt. {{ui:edge.tangentChains}} begint opnieuw (aan bij de eerste afschuining of afronding van een lichaam, daarna uit), en {{ui:edge.variableRadius}} en {{ui:edge.keepSize}} worden niet in de browser bewaard.
 
+![Een naar buiten gerichte afronding langs de onderranden van een doos voegt een gladde holle voet op de plaat toe.](shot:outward-fillet)
+
 Terwijl je de maat aanpast, berekent layerling het voorbeeld opnieuw. Dat kan even duren. Je mag gewoon doorgaan met aanpassen; de laatste waarde die je kiest wordt berekend.
 
 Is de maat te groot voor de rand, dan meldt layerling dat en stelt een kleinere waarde voor. Vaak volstaat een of twee millimeter minder. Bij scherpe hoeken heeft een afronding meer ruimte nodig dan zijn straal doet vermoeden. Op een klein scherm scrollt het venster vanzelf omlaag zodat de melding in beeld komt.

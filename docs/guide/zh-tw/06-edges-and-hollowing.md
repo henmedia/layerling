@@ -40,6 +40,8 @@ summary: 對選定的邊做倒角或圓角，為盒子、杯子與殼體抽出�
 - {{ui:edge.previewQuality}}（{{ui:edge.draft}}、{{ui:edge.standard}} 或 {{ui:edge.fine}}）決定預覽的計算精細度。零件複雜時 {{ui:edge.draft}} 比較快。
 - 視窗會在此瀏覽器中記住它的設定，倒角、圓角和倒角加圓角各一套：尺寸、角度、閾值、預覽品質、{{ui:edge.onlyVisibleEdges}}和{{ui:edge.concave}}在{{ui:edge.apply}}之後、復原之後以及下次開啟工具時都保持你離開時的樣子。物體容不下的尺寸會讓位於依物體算出的尺寸。{{ui:edge.tangentChains}}會重新開始（物體的第一次倒角或圓角時開啟，之後關閉），而{{ui:edge.variableRadius}}和{{ui:edge.keepSize}}不會儲存在瀏覽器中。
 
+![在長方體底邊套用向外圓角，會在底板上形成平滑的凹弧底座。](shot:outward-fillet)
+
 你調整尺寸時，layerling 會重新計算預覽。這可能需要一點時間。你可以繼續調整；最後計算的是你最後選擇的數值。
 
 如果尺寸對這條邊來說太大，layerling 會提示，並建議較小的值。通常少個一、兩公釐就夠了。在尖銳的夾角處，圓角需要的空間比半徑看起來的還多。螢幕較小時，視窗會自動向下捲動，讓訊息出現在畫面中。

@@ -40,6 +40,8 @@ Di dalam tetingkap alat anda akan menemui:
 - {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} atau {{ui:edge.fine}}) menentukan kehalusan pengiraan pratonton. Untuk bahagian yang sukar, {{ui:edge.draft}} adalah lebih pantas.
 - Tetingkap mengekalkan tetapannya dalam pelayar ini, satu set berasingan bagi setiap chamfer, fillet dan chamfer-fillet: saiz, sudut, ambang, kualiti pratonton, {{ui:edge.onlyVisibleEdges}} dan {{ui:edge.concave}} kekal seperti yang anda tinggalkan selepas {{ui:edge.apply}}, selepas buat asal dan kali seterusnya anda membuka alat ini. Saiz yang tidak dapat diterima oleh badan akan digantikan dengan nilai yang dikira daripada badan itu. {{ui:edge.tangentChains}} bermula semula (hidup untuk chamfer atau fillet pertama sesuatu badan, dan mati selepas itu), manakala {{ui:edge.variableRadius}} dan {{ui:edge.keepSize}} tidak disimpan dalam pelayar.
 
+![Fillet ke luar di sepanjang sisi bawah kotak menambah tapak lengkung licin di atas plat.](shot:outward-fillet)
+
 Semasa anda melaraskan saiz, layerling mengira semula pratonton. Ini mungkin mengambil sedikit masa. Anda boleh terus melaraskan; nilai terakhir yang anda pilih itulah yang akan dikira.
 
 Jika saiznya terlalu besar untuk tepi tersebut, layerling akan memaklumkannya dan mencadangkan nilai yang lebih kecil. Selalunya kurang satu atau dua milimeter sudah memadai. Pada sudut yang tajam, fillet memerlukan lebih banyak ruang daripada yang dicadangkan oleh jejarinya. Pada skrin kecil, tetingkap alat menatal ke bawah dengan sendiri supaya mesej berada dalam pandangan.

@@ -449,3 +449,5 @@ Die Zeile unter {{ui:pipeClamp.parts}} nennt dir die passende Schraube (ISO 4762
 - {{ui:prop.keyholeShank}} ist der schmale Schlitz für den Schaft der Schraube, {{ui:prop.keyholeLip}} die Kante, hinter der der Kopf einhakt, und {{ui:prop.keyholeDepth}}, wie tief die Tasche geht. Lass darüber mindestens 1,5 mm Material stehen.
 
 Von oben gesehen zeigt der Schlitz von dir weg: Dreh die Form so, dass er zur Oberseite des Teils zeigt, wie es hängt. Die flache Decke der Kammer ist eine kurze Brücke, die ohne Stützen druckt.
+
+![Ein Schlüsselloch-Aufhänger als Aussparung, mit Kopfloch, Schlitzlänge, Schaftschlitz und Lippe in den Eigenschaften.](shot:keyhole)

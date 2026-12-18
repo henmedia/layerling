@@ -40,6 +40,8 @@ W oknie znajdziesz:
 - {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} albo {{ui:edge.fine}}) decyduje, jak dokładnie liczony jest podgląd. Przy trudnych częściach {{ui:edge.draft}} jest szybsza.
 - Okno zapamiętuje swoje ustawienia w tej przeglądarce, osobno dla fazy, zaokrąglenia i fazy z zaokrągleniem: rozmiar, kąt, próg, jakość podglądu, {{ui:edge.onlyVisibleEdges}} i {{ui:edge.concave}} zostają takie, jak je zostawiłeś, po {{ui:edge.apply}}, po cofnięciu i przy następnym otwarciu narzędzia. Rozmiar, którego bryła nie zmieści, ustępuje rozmiarowi obliczonemu z bryły. {{ui:edge.tangentChains}} zaczyna od nowa (włączone przy pierwszej fazie lub zaokrągleniu bryły, potem wyłączone), a {{ui:edge.variableRadius}} i {{ui:edge.keepSize}} nie są zapisywane w przeglądarce.
 
+![Zewnętrzne zaokrąglenie dolnych krawędzi prostopadłościanu dodaje gładką, wklęsłą stopkę na płycie.](shot:outward-fillet)
+
 Gdy zmieniasz rozmiar, layerling przelicza podgląd. Może to chwilę potrwać. Możesz dalej zmieniać wartość, a liczona będzie ostatnia wybrana.
 
 Jeśli rozmiar jest za duży dla krawędzi, layerling o tym informuje i proponuje mniejszą wartość. Często wystarczy milimetr albo dwa mniej. Przy ostrych kątach zaokrąglenie potrzebuje więcej miejsca, niż sugeruje jego promień. Na małym ekranie okno samo przewija się w dół, żeby komunikat był widoczny.

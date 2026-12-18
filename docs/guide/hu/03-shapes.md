@@ -449,3 +449,5 @@ A {{ui:pipeClamp.parts}} alatti sor megmondja, milyen csavart (ISO 4762) és any
 - {{ui:prop.keyholeShank}} a keskeny horony a csavar szárának, {{ui:prop.keyholeLip}} a perem, amely mögé a fej beakad, {{ui:prop.keyholeDepth}} pedig a zseb mélysége. Hagyj fölötte legalább 1,5 mm anyagot.
 
 Felülről nézve a horony tőled elfelé mutat: forgasd úgy a formát, hogy az alkatrész teteje felé mutasson, ahogy lógni fog. A kamra lapos mennyezete rövid híd, amely támasz nélkül nyomtatható.
+
+![Kulcslyuk-akasztó kivágásként, a fejfurattal, rés-hosszal, szár-réssel és peremmel a tulajdonságokban.](shot:keyhole)

@@ -40,6 +40,8 @@ Okno nabízí:
 - {{ui:edge.previewQuality}} nabízí {{ui:edge.draft}}, {{ui:edge.standard}} nebo {{ui:edge.fine}}. U složitých dílů poskytuje {{ui:edge.draft}} rychlejší výpočet.
 - Okno si pamatuje svá nastavení v tomto prohlížeči, zvlášť pro sražení, zaoblení a sražení se zaoblením: velikost, úhel, práh, kvalita náhledu, {{ui:edge.onlyVisibleEdges}} a {{ui:edge.concave}} zůstanou po {{ui:edge.apply}}, po vrácení zpět i při dalším otevření nástroje tak, jak jste je nechali. Velikost, kterou těleso nepojme, ustoupí velikosti spočtené z tělesa. {{ui:edge.tangentChains}} začíná znovu (zapnuto při prvním sražení nebo zaoblení tělesa, potom vypnuto) a {{ui:edge.variableRadius}} a {{ui:edge.keepSize}} se v prohlížeči neuchovávají.
 
+![Vnější zaoblení na spodních hranách kvádru přidá na podložku hladkou patku s žlábkem.](shot:outward-fillet)
+
 Při změně velikosti se náhled přepočítává. Výpočet může chvíli trvat. Hodnotu můžete dál upravovat; použije se poslední zadaná.
 
 Pokud je úprava pro danou hranu příliš velká, Layerling navrhne menší hodnotu. Často stačí ubrat jeden nebo dva milimetry. V ostrých úhlech potřebuje zaoblení více prostoru, než by naznačoval samotný poloměr. Na malém displeji okno samo posune obsah tak, aby bylo hlášení vidět.

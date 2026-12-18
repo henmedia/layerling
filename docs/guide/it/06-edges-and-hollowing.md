@@ -40,6 +40,8 @@ Nella finestra trovi:
 - {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} o {{ui:edge.fine}}) regola il livello di dettaglio dell’anteprima. Per i pezzi complessi, {{ui:edge.draft}} è più veloce.
 - La finestra conserva le sue impostazioni in questo browser, una serie ciascuno per smusso, raccordo e smusso con raccordo: dimensione, angolo, soglia, qualità dell'anteprima, {{ui:edge.onlyVisibleEdges}} e {{ui:edge.concave}} restano come li hai lasciati dopo {{ui:edge.apply}}, dopo un annullamento e alla prossima apertura dello strumento. Una dimensione che il corpo non può accogliere lascia il posto a quella calcolata dal corpo. {{ui:edge.tangentChains}} riparte da capo (attivo al primo smusso o raccordo di un corpo, disattivo dopo), mentre {{ui:edge.variableRadius}} e {{ui:edge.keepSize}} non vengono conservati nel browser.
 
+![Un raccordo verso l'esterno sugli spigoli inferiori di un cubo aggiunge un piede a gola liscio sul piano.](shot:outward-fillet)
+
 Mentre modifichi la dimensione, layerling ricalcola l’anteprima. Può volerci qualche istante; puoi continuare a cambiare i valori e verrà calcolato quello scelto per ultimo.
 
 Se la dimensione è eccessiva per lo spigolo, layerling te lo segnala e suggerisce un valore più piccolo. Spesso basta ridurlo di uno o due millimetri. Con angoli molto acuti, un raccordo richiede più spazio di quanto suggerisca il suo raggio. Sugli schermi piccoli, la finestra scorre automaticamente verso il basso per mostrare il messaggio.

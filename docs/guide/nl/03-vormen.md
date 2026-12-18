@@ -449,3 +449,5 @@ De regel onder {{ui:pipeClamp.parts}} zegt welke bout (ISO 4762) en moer passen.
 - {{ui:prop.keyholeShank}} is de smalle sleuf voor de schacht van de schroef, {{ui:prop.keyholeLip}} de rand waar de kop achter haakt, en {{ui:prop.keyholeDepth}} hoe diep de uitsparing gaat. Laat er minstens 1,5 mm materiaal boven staan.
 
 Van boven gezien wijst de sleuf van je af: draai de vorm zo dat hij naar de bovenkant van het onderdeel wijst zoals het hangt. Het vlakke plafond van de kamer is een korte brug, die zonder ondersteuning print.
+
+![Een sleutelgat-ophanging als gat, met kopgat, sleuflengte, schachtsleuf en lip in de eigenschappen.](shot:keyhole)

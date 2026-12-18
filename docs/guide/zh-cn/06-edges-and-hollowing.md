@@ -40,6 +40,8 @@ summary: 对指定的边做倒角或圆角，为盒子、杯子和壳体抽出�
 - {{ui:edge.previewQuality}}（{{ui:edge.draft}}、{{ui:edge.standard}} 或 {{ui:edge.fine}}）决定预览的计算精度。零件复杂时 {{ui:edge.draft}} 更快。
 - 窗口会在此浏览器中记住它的设置，倒角、圆角和倒角加圆角各一套：尺寸、角度、阈值、预览质量、{{ui:edge.onlyVisibleEdges}}和{{ui:edge.concave}}在{{ui:edge.apply}}之后、撤销之后以及下次打开工具时都保持你离开时的样子。物体容不下的尺寸会让位于按物体算出的尺寸。{{ui:edge.tangentChains}}会重新开始（物体的第一次倒角或圆角时打开，之后关闭），而{{ui:edge.variableRadius}}和{{ui:edge.keepSize}}不会保存在浏览器中。
 
+![在长方体底边应用向外圆角，会在底板上形成平滑的凹弧底座。](shot:outward-fillet)
+
 调整尺寸时，layerling 会重新计算预览。这可能需要一点时间。你可以继续调整；最终计算的是你最后选择的数值。
 
 如果尺寸对这条边来说太大，layerling 会提示并建议一个更小的值。通常少一两毫米就够了。在尖锐的夹角处，圆角需要的空间比半径看起来更大。屏幕较小时，窗口会自动向下滚动，让提示信息显示出来。

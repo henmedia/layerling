@@ -40,6 +40,8 @@ Työkaluikkunasta löydät seuraavat asetukset:
 - Asetus {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} tai {{ui:edge.fine}}) määrittää, kuinka tarkasti esikatselu lasketaan. Hankalilla osilla vaihtoehto {{ui:edge.draft}} on nopeampi.
 - Ikkuna muistaa asetuksensa tässä selaimessa, oman kokonaisuuden kullekin vaihtoehdolle (viiste, pyöristys ja viistepyöristys): koko, kulma, kynnys, esikatselun laatu, {{ui:edge.onlyVisibleEdges}} ja {{ui:edge.concave}} säilyvät sellaisina kuin ne jätit painikkeen {{ui:edge.apply}} jälkeen, kumoamisen jälkeen sekä kun avaat työkalun seuraavan kerran. Koko, jota kappale ei kestä, väistyy kappaleen mukaan lasketun arvon tieltä. Valinta {{ui:edge.tangentChains}} alkaa uudelleen alusta (päällä kappaleen ensimmäisessä viisteessä tai pyöristyksessä, sen jälkeen pois päältä), eikä valintoja {{ui:edge.variableRadius}} ja {{ui:edge.keepSize}} tallenneta selaimeen.
 
+![Ulospäin suuntautuva pyöristys kuution alareunoissa lisää levylle tasaisen kourujalan.](shot:outward-fillet)
+
 Kun säädät kokoa, layerling laskee esikatselun uudelleen. Se voi kestää hetken. Voit jatkaa säätämistä; vain viimeksi valitsemasi arvo lasketaan.
 
 Jos koko on liian suuri särmälle, layerling ilmoittaa siitä ja ehdottaa pienempää arvoa. Usein millimetrin tai parin pienennys riittää. Terävissä kulmissa pyöristys tarvitsee enemmän tilaa kuin sen säde antaa ymmärtää. Pienellä näytöllä työkaluikkuna vierii alas itsestään, jotta ilmoitus näkyy.

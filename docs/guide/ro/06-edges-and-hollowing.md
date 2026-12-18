@@ -40,6 +40,8 @@ Dacă alegi o formă din lista de forme cât timp fereastra instrumentului este 
 - {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} sau {{ui:edge.fine}}) hotărăște cât de fin este calculată previzualizarea. Pentru piese dificile {{ui:edge.draft}} este mai rapid.
 - Fereastra își păstrează setările în acest browser, câte un set pentru teșitură, rotunjire și teșitură-rotunjire: dimensiunea, unghiul, pragul, calitatea previzualizării, {{ui:edge.onlyVisibleEdges}} și {{ui:edge.concave}} rămân așa cum le-ai lăsat după {{ui:edge.apply}}, după o anulare și data viitoare când deschizi instrumentul. O dimensiune pe care corpul nu o poate suporta face loc celei calculate din corp. {{ui:edge.tangentChains}} începe de la zero (pornit la prima teșitură sau rotunjire a unui corp, oprit după aceea), iar {{ui:edge.variableRadius}} și {{ui:edge.keepSize}} nu se păstrează în browser.
 
+![O rotunjire spre exterior pe muchiile inferioare ale unei cutii adaugă un picior concav neted pe placă.](shot:outward-fillet)
+
 În timp ce reglezi dimensiunea, layerling recalculează previzualizarea. Poate dura un moment. Poți continua să reglezi; se calculează ultima valoare aleasă.
 
 Dacă dimensiunea este prea mare pentru muchie, layerling spune acest lucru și sugerează o valoare mai mică. Adesea un milimetru sau doi mai puțin sunt de ajuns. La unghiuri ascuțite o rotunjire are nevoie de mai mult loc decât sugerează raza ei. Pe un ecran mic, fereastra instrumentului derulează singură în jos, astfel încât mesajul să fie vizibil.

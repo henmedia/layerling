@@ -40,6 +40,8 @@ Araç penceresinde şunlar bulunur:
 - {{ui:edge.previewQuality}} ({{ui:edge.draft}}, {{ui:edge.standard}} veya {{ui:edge.fine}}) önizlemenin ne kadar hassas hesaplanacağını belirler. Zorlu parçalarda {{ui:edge.draft}} daha hızlıdır.
 - Pencere ayarlarını bu tarayıcıda pah, yuvarlatma ve pah-yuvarlatma için ayrı ayrı saklar: boyut, açı, eşik, önizleme kalitesi, {{ui:edge.onlyVisibleEdges}} ve {{ui:edge.concave}} {{ui:edge.apply}} sonrasında, geri alma sonrasında ve aracı bir sonraki açışınızda bıraktığınız gibi kalır. Gövdenin kaldıramadığı bir boyut, gövdeden hesaplanan değerle değiştirilir. {{ui:edge.tangentChains}} yeniden başlar (bir gövdenin ilk pah veya yuvarlatmasında açık, sonrasında kapalıdır), {{ui:edge.variableRadius}} ile {{ui:edge.keepSize}} ise tarayıcıda saklanmaz.
 
+![Bir kutunun alt kenarlarına dışa doğru uygulanan yuvarlatma, tabla üzerinde yumuşak içbükey bir ayak oluşturur.](shot:outward-fillet)
+
 Siz boyutu ayarlarken layerling önizlemeyi yeniden hesaplar. Bu işlem bir an sürebilir. Ayarlamaya devam edebilirsiniz; hesaplanan değer seçtiğiniz son değer olur.
 
 Boyut kenar için fazla büyükse layerling bunu bildirir ve daha küçük bir değer önerir. Çoğunlukla bir veya iki milimetre azaltmak yeterli olur. Dar açılarda yuvarlatma, yarıçapının düşündürdüğünden daha fazla alana ihtiyaç duyar. Küçük bir ekranda mesajın görünmesi için araç penceresi kendiliğinden aşağı kayar.
