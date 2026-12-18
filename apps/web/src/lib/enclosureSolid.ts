@@ -5,6 +5,8 @@ import { screwBossGussetAngles, screwBossGussetTip, screwBossPlan, type ScrewBos
 import { snapFitCatchFor, snapFitHookOutline, snapFitPlan, type SnapFitFields } from "@/lib/snapFit";
 import { ribGussetOutline, ribProfile, ribProfileOnFoot, ribSize, type RibFields, type RibFoot } from "@/lib/rib";
 import { pipeClampBoreSegments, pipeClampEarOutline, pipeClampHexPoints, pipeClampPClipBoreSegments, pipeClampPlan, type PipeClampFields, type PipeClampPlan } from "@/lib/pipeClamp";
+import { latchCheekOutline, latchPlan, type LatchFields } from "@/lib/latchShape";
+import type { LidLatchMeasures } from "@/lib/lidLatch";
 
 /*
  * The exact bodies of the enclosure parts (#1246), from the same plans and outlines as their display meshes
@@ -33,7 +35,7 @@ const UP = { x: 0, y: 1, z: 0 };
 const CUTTER_REACH = 1;
 
 /** What the messages call each part. */
-export const ENCLOSURE_PART_NAMES: Record<CadModifierEnclosurePart["kind"], string> = { screwBoss: "screw boss", snapFit: "snap-fit", rib: "rib", pipeClamp: "pipe clamp" };
+export const ENCLOSURE_PART_NAMES: Record<CadModifierEnclosurePart["kind"], string> = { screwBoss: "screw boss", snapFit: "snap-fit", latch: "latch", rib: "rib", pipeClamp: "pipe clamp" };
 
 /** The enclosure part's exact solid (two for a snap-fit's hook and catch, or a two-halves pipe clamp) in the shape's own frame, y up. Throws when the kernel cannot build it. */
 export function enclosurePartSolid(cad: OcctKernel, part: CadModifierEnclosurePart): ShapeHandle {
@@ -41,9 +43,11 @@ export function enclosurePartSolid(cad: OcctKernel, part: CadModifierEnclosurePa
     ? screwBossSolid(cad, part.fields)
     : part.kind === "snapFit"
       ? snapFitSolid(cad, part.fields)
-      : part.kind === "pipeClamp"
-        ? pipeClampSolid(cad, part.fields)
-        : ribSolid(cad, part.fields);
+      : part.kind === "latch"
+        ? latchSolid(cad, part.fields)
+        : part.kind === "pipeClamp"
+          ? pipeClampSolid(cad, part.fields)
+          : ribSolid(cad, part.fields);
   if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error(`The ${ENCLOSURE_PART_NAMES[part.kind]} is not a valid solid`);
   return solid;
 }
@@ -577,4 +581,89 @@ function doublePipeClampSolid(cad: OcctKernel, plan: PipeClampPlan) {
     halves.push(oneSolid(cad, cad.unifySameDomain(half), "pipe clamp half"));
   }
   return cad.makeCompound(halves);
+}
+
+/**
+ * Exact face of the latch clip (`lidLatchClipProfile`) with true circular arcs for each socket and nose.
+ * Splits arcs wider than 160 degrees in two so `makeArcEdge` stays well clear of half-circle degeneracies.
+ */
+function latchClipFace(cad: OcctKernel, measures: LidLatchMeasures, at: (v: number, n: number) => Vec3): ShapeHandle {
+  const { rim, reach, spacing, tab } = measures;
+  const edges: ShapeHandle[] = [];
+  let cur: [number, number] = [-rim - tab, reach + rim];
+  const same = (a: [number, number], b: [number, number]) => Math.hypot(b[0] - a[0], b[1] - a[1]) <= 1e-6;
+  const lineTo = (next: [number, number]) => {
+    if (!same(cur, next)) edges.push(cad.makeLineEdge(at(cur[0], cur[1]), at(next[0], next[1])));
+    cur = next;
+  };
+  const arcTo = (cv: number, cn: number, radius: number, from: number, to: number) => {
+    const ptAt = (angle: number): [number, number] => [cv + Math.cos(angle) * radius, cn + Math.sin(angle) * radius];
+    lineTo(ptAt(from));
+    const span = Math.abs(to - from);
+    if (span <= 1e-6) return;
+    const pieces = span > Math.PI * 0.9 ? 2 : 1;
+    for (let piece = 0; piece < pieces; piece += 1) {
+      const a0 = from + ((to - from) * piece) / pieces;
+      const a1 = from + ((to - from) * (piece + 1)) / pieces;
+      const p0 = ptAt(a0);
+      const pm = ptAt((a0 + a1) / 2);
+      const p1 = ptAt(a1);
+      if (!same(p0, p1)) edges.push(cad.makeArcEdge(at(p0[0], p0[1]), at(pm[0], pm[1]), at(p1[0], p1[1])));
+      cur = p1;
+    }
+  };
+  const socketAt = (centre: number, from: number, opening: number, socket: number) => {
+    const nose = (rim - socket) / 2;
+    const middle = (rim + socket) / 2;
+    const past = Math.acos(Math.min(1, Math.max(0, (opening + nose) / middle)));
+    arcTo(centre, reach, rim, from, -past);
+    arcTo(centre + Math.cos(past) * middle, reach - Math.sin(past) * middle, nose, -past, -past - Math.PI);
+    arcTo(centre, reach, socket, -past, Math.PI + past);
+    arcTo(centre - Math.cos(past) * middle, reach - Math.sin(past) * middle, nose, past, past - Math.PI);
+    arcTo(centre, reach, rim, Math.PI + past, Math.PI);
+  };
+  socketAt(spacing, Math.PI / 2, measures.lidOpening, measures.socket);
+  socketAt(0, 0, measures.opening, measures.socket);
+  lineTo([-rim - tab, reach]);
+  lineTo([-rim - tab, reach + rim]);
+  return cad.makeFace(cad.makeWire(edges));
+}
+
+/**
+ * Exact body of the clip latch (Discussion #2063), from the same `latchPlan` and outlines as `latchMesh`:
+ * true circular arcs on the cheeks and clip sockets, true cylinders for the pins. Keeps the two pin mounts
+ * and the clip as separate solids in a compound, matching `latchMesh`.
+ */
+function latchSolid(cad: OcctKernel, fields: LatchFields): ShapeHandle {
+  const plan = latchPlan(fields);
+  const { measures, part } = plan;
+  const zShift = -(plan.clipNear + plan.depth / 2);
+  if (part === "clip") {
+    const face = latchClipFace(cad, measures, (v, n) => ({
+      x: v + plan.bodyPin - plan.width / 2,
+      y: 0,
+      z: n + zShift,
+    }));
+    return oneSolid(cad, cad.extrude(face, 0, measures.width, 0), "latch clip");
+  }
+  const inside = measures.width / 2 + measures.sidePlay;
+  const outside = inside + measures.cheek;
+  const overlap = Math.min(measures.cheek * 0.5, 0.2);
+  const pinMount = (pin: number, way: -1 | 1) => {
+    const cheek = latchCheekOutline(measures, pin, way, 0);
+    const left = cad.extrude(outlineFace(cad, cheek, (p) => ({ x: -outside, y: p.v, z: p.u + zShift })), measures.cheek, 0, 0);
+    const right = cad.extrude(outlineFace(cad, cheek, (p) => ({ x: inside, y: p.v, z: p.u + zShift })), measures.cheek, 0, 0);
+    const pinCyl = cylinderAlongX(cad, -inside - overlap, inside + overlap, pin, measures.reach + zShift, measures.pin);
+    return oneSolid(cad, cad.unifySameDomain(cad.fuseAll([left, right, pinCyl])), "latch pin mount");
+  };
+  const solids = [pinMount(plan.bodyPin, -1), pinMount(plan.lidPin, 1)];
+  if (part === "both") {
+    const clipFace = latchClipFace(cad, measures, (v, n) => ({
+      x: -measures.width / 2,
+      y: v + plan.bodyPin,
+      z: n + zShift,
+    }));
+    solids.push(oneSolid(cad, cad.extrude(clipFace, measures.width, 0, 0), "latch clip"));
+  }
+  return cad.makeCompound(solids);
 }
