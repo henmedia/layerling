@@ -12,6 +12,7 @@ import { ADDITION, Brush, Evaluator, HOLLOW_INTERSECTION, HOLLOW_SUBTRACTION, IN
 import * as THREE from "three";
 import { ownerCoveringTriangle } from "@/lib/partColorCover";
 import { numberLocale, t, tPlural } from "@/lib/i18n";
+import { displayShapeName } from "@/lib/shapeCatalog";
 import { currentLengthUnitLabel, formatLengthMm } from "@/lib/measurementUnits";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
@@ -5042,7 +5043,7 @@ const OPEN_CUT_ID = /^grouped-import-(?:rescue-)?hollow-cut/;
  */
 export function openSolidAmongClosed(solids: WorkplaneShape[], holes: WorkplaneShape[]): { name: string; count: number } | null {
   if (solids.length < 2) return null;
-  const counted = solids.map((solid) => ({ solid, name: solid.name, count: openSurfaceEdgeCount([solid]) }));
+  const counted = solids.map((solid) => ({ solid, name: displayShapeName(solid), count: openSurfaceEdgeCount([solid]) }));
   if (!counted.some((entry) => entry.count === 0 && hasSolidHoleOverlap([entry.solid], holes))) return null;
   const worst = counted.filter((entry) => entry.count > 0).sort((a, b) => b.count - a.count)[0];
   return worst ? { name: worst.name, count: worst.count } : null;
