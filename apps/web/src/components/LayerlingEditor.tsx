@@ -323,7 +323,7 @@ import { noticeReportsLastChange, showsNotice } from "@/lib/noticeTiming";
 import { onTheWorkplane, suppressHoverHints } from "@/lib/hoverHints";
 import { referencePointsForBox, unionReferenceBoxes, type ReferencePointSpot, type ReferencePosition } from "@/lib/referencePoints";
 import { normalizePlacementWorkplane, placementPatchForNewShape, restingPatchWithOwnTurn, placementWorkplaneCoordinates, placementWorkplaneFingerprint, placementWorkplaneHeight, placementWorkplaneFromSurface, placementWorkplaneIsBase, placementWorkplanePlateShift, placementWorkplanePoint, horizontalPlacementWorkplane, translationToWorkplaneOfPoints, type PlacementPoint, REVOLVE_REFERENCE_WORKPLANE, revolveBodyStandsUpright, revolveReferenceWorkplaneFor, type PlacementWorkplane } from "@/lib/placementWorkplane";
-import { localizedError } from "@/lib/userErrors";
+import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
 import { alignNaturalCenter } from "@/lib/alignCenter";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { revolveBodyStretch, scaledRevolveSketchProfile, scaledRevolveSettings, sketchBodyStretch, stretchedSketchProfile } from "@/lib/sketchResize";
@@ -13214,7 +13214,7 @@ export function LayerlingEditor({
           } catch (error) {
             // Translated once here; the panel shows the text as it is (a name in front must not be lost or wrapped again).
             const raw = error instanceof Error ? error.message : String(error);
-            const message = cadModifierUserErrorMessage(raw) ?? raw;
+            const message = cadModifierUserErrorMessage(raw) ?? localizedError(raw);
             throw new Error(targets.length > 1 ? t("offset.errorBody", { name: displayShapeName(one), message }) : message);
           }
         }
@@ -16592,7 +16592,7 @@ export function LayerlingEditor({
       if (!review) setNotice(t("status.surfaceFacesPick"));
     }).catch((error) => {
       if (surfaceFacePickRequestRef.current !== requestId) return;
-      setNotice(t("status.surfaceFailed", { error: error instanceof Error ? error.message : String(error) }));
+      setNotice(t("status.surfaceFailed", { error: localizedErrorDetail(error instanceof Error ? error.message : String(error)) }));
     });
   }, [deleteFaceTool, selectedShape, selectedShapes.length, surfaceFacePick]);
 
@@ -16635,7 +16635,7 @@ export function LayerlingEditor({
       setNotice(t("status.surfaceRegionDraw"));
     }).catch((error) => {
       if (surfaceRegionDrawRequestRef.current !== requestId) return;
-      setNotice(t("status.surfaceFailed", { error: error instanceof Error ? error.message : String(error) }));
+      setNotice(t("status.surfaceFailed", { error: localizedErrorDetail(error instanceof Error ? error.message : String(error)) }));
     });
   }, [deleteFaceTool, selectedShape, selectedShapes.length]);
 
@@ -18624,7 +18624,7 @@ export function LayerlingEditor({
       }
       outcome = mergedSurfaceTextureOutcome(outcomes);
     } catch (error) {
-      return t("status.surfaceFailed", { error: error instanceof Error ? error.message : String(error) });
+      return t("status.surfaceFailed", { error: localizedErrorDetail(error instanceof Error ? error.message : String(error)) });
     }
     if (projectInfoRef.current.projectId !== sourceProjectId) return null;
     if (shapesRef.current.find((shape) => shape.id === current.id) !== current) {

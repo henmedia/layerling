@@ -5,6 +5,7 @@ import { splitFitConnectorOverhang, splitFitConnectorReach, splitFitPlan, type S
 import { getManifoldRuntime, meshForShape, type Vec3 } from "@/lib/editorMeshCore";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { t } from "@/lib/i18n";
+import { localizedErrorDetail } from "@/lib/userErrors";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canPaintShape } from "@/lib/paint";
 import { paintedWorldMesh } from "@/lib/paintMesh";
@@ -97,7 +98,7 @@ export async function splitShapesByColors(targets: readonly WorkplaneShape[], de
     return { parts, fine: result.fine };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error ?? "");
-    return { parts: null, error: message ? t("split.error.kernel", { message }) : t("split.error.kernelUnknown") };
+    return { parts: null, error: message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown") };
   } finally {
     // A handle that is both a result of one step and the input of the next is in the list once, and let go of once.
     new Set(created).forEach((solid) => solid.delete?.());

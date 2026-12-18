@@ -81,9 +81,9 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /glyph uses a curve the exact outline does not know/i, key: "error.glyphCurve" },
   { pattern: /selected primitive has invalid dimensions/i, key: "error.primitiveDimensions" },
   { pattern: /could not be prepared as a valid CAD solid/i, key: "error.primitiveNotSolid" },
-  { pattern: /selected object has no mesh data/i, key: "error.noMeshData" },
+  { pattern: /selected object has no mesh data|The body has no usable triangles/i, key: "error.noMeshData" },
   { pattern: /selected object has no closed faces/i, key: "error.noClosedFaces" },
-  { pattern: /^Not manifold$/i, key: "error.meshOpen" },
+  { pattern: /^Not ?manifold$/i, key: "error.meshOpen" },
   { pattern: /open or non-manifold\. Repair/i, key: "error.meshOpen" },
   { pattern: /grouped solid could not be repaired/i, key: "error.groupRepair" },
   { pattern: /contains no closed solid components/i, key: "error.noSolidComponents" },
@@ -252,6 +252,22 @@ const ENGLISH_WORDS = new RegExp(ENGLISH_HINT.source, "gi");
 export function looksEnglish(text: string): boolean {
   if (/[^\x00-\x7F]/.test(text)) return false;
   return new Set((text.match(ENGLISH_WORDS) ?? []).map((word) => word.toLowerCase())).size >= 2;
+}
+
+/**
+ * Translates a known technical error for embedding inside a sentence that already says what failed
+ * (e.g. "The lid could not be made: {message}"), without wrapping an unknown text a second time in
+ * "Something went wrong: ...".
+ */
+export function localizedErrorDetail(raw: string): string {
+  const text = String(raw ?? "").trim();
+  if (!text) return text;
+  for (const rule of ERROR_RULES) {
+    if (rule.key === "error.unknown") continue;
+    const match = text.match(rule.pattern);
+    if (match) return t(rule.key, rule.values?.(match));
+  }
+  return text;
 }
 
 /** A message for a person: known texts come from the message tables, unknown English ones get a sentence around them. */

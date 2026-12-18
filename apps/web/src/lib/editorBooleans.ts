@@ -12,6 +12,7 @@ import { ADDITION, Brush, Evaluator, HOLLOW_INTERSECTION, HOLLOW_SUBTRACTION, IN
 import * as THREE from "three";
 import { ownerCoveringTriangle } from "@/lib/partColorCover";
 import { numberLocale, t, tPlural } from "@/lib/i18n";
+import { localizedErrorDetail } from "@/lib/userErrors";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { currentLengthUnitLabel, formatLengthMm } from "@/lib/measurementUnits";
 import { sphereTessellation } from "@/lib/sphereTessellation";
@@ -1133,7 +1134,7 @@ export async function splitShapeByPlane(shape: WorkplaneShape, plane: SplitPlane
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error ?? "");
-    return { parts: null, error: openHolesError(holeTally) ?? (message ? t("split.error.kernel", { message }) : t("split.error.kernelUnknown")) };
+    return { parts: null, error: openHolesError(holeTally) ?? (message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown")) };
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
   }
@@ -1322,7 +1323,7 @@ export async function stretchShapeByPlane(
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error ?? "");
-    return { parts: null, error: openHolesError(holeTally) ?? (message ? t("split.error.kernel", { message }) : t("split.error.kernelUnknown")) };
+    return { parts: null, error: openHolesError(holeTally) ?? (message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown")) };
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);
   }

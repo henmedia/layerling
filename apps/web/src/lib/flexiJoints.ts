@@ -2,6 +2,7 @@ import type { ManifoldToplevel, Mat4 } from "manifold-3d";
 import { paddedCutterShape, shapeToManifoldSolid, disposeManifold } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { numberLocale, t } from "@/lib/i18n";
+import { localizedErrorDetail } from "@/lib/userErrors";
 import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canonicalizeShape, isNonSolidShape } from "@/lib/workplaneShapes";
@@ -703,7 +704,7 @@ export function flexiErrorMessage(error: FlexiError) {
     case "empty":
       return t("flexi.error.empty", { link: error.joint });
     default:
-      return error.message ? t("flexi.error.kernel", { message: error.message }) : t("flexi.error.kernelUnknown");
+      return error.message ? t("flexi.error.kernel", { message: localizedErrorDetail(error.message) }) : t("flexi.error.kernelUnknown");
   }
 }
 
