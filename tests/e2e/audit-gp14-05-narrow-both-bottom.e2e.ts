@@ -53,6 +53,26 @@ describe("Audit gp14-05: narrowBoth roundRoof and wedge accept outward edges and
     });
   }
 
+  function edgeSignature(solid: ShapeHandle) {
+    const edges = cad.getSubShapes(solid, "edge");
+    try {
+      return edges.map((edge, index) => {
+        const { first, last } = cad.curveParameters(edge);
+        const start = cad.curvePointAtParam(edge, first);
+        const mid = cad.curvePointAtParam(edge, (first + last) / 2);
+        const end = cad.curvePointAtParam(edge, last);
+        const round = (n: number) => Math.round(n * 1e4) / 1e4;
+        return {
+          index,
+          kind: cad.curveType(edge),
+          pts: [start, mid, end].map((p) => [round(p.x), round(p.y), round(p.z)]),
+        };
+      });
+    } finally {
+      for (const edge of edges) cad.release(edge);
+    }
+  }
+
   it("outward-fillets and outward-chamfers a narrowBoth roundRoof while keeping its 3 split bspline bottom faces intact", () => {
     for (const [extra, doChamfer] of [
       [{ narrowBoth: true, narrowEnd: 12, narrowStart: 0.3 }, true],
@@ -109,21 +129,34 @@ describe("Audit gp14-05: narrowBoth roundRoof and wedge accept outward edges and
     }
   });
 
-  it("hollows narrowBoth roundRoof and wedge with the bottom left open", () => {
+  it("hollows narrowBoth roundRoof and wedge with the bottom left open without shifting base edges or leaking handles", () => {
     for (const kind of ["roundRoof", "wedge"] as const) {
       const mark = cad.checkpoint();
       try {
         const solid = build(shape(kind, { narrowBoth: true, narrowEnd: 12, narrowStart: 0.3 }));
-        expect(bottomFacesOf(solid)).toHaveLength(3);
+        const facesBefore = bottomFacesOf(solid);
+        expect(facesBefore).toHaveLength(3);
+        for (const face of facesBefore) cad.release(face);
 
+        const edgesBefore = edgeSignature(solid);
+        expect(edgesBefore.length).toBeGreaterThan(0);
+
+        const handlesBeforeInward = cad.shapeCount;
         const inward = shellSolid(cad, solid, 1.5, "bottom");
         expect(cad.isValid(inward)).toBe(true);
         expect(cad.getVolume(inward)).toBeLessThan(cad.getVolume(solid));
+        cad.release(inward);
+        expect(cad.shapeCount).toBe(handlesBeforeInward);
+        expect(edgeSignature(solid)).toEqual(edgesBefore);
 
         if (kind === "roundRoof") {
+          const handlesBeforeOutward = cad.shapeCount;
           const outward = shellSolidOutward(cad, solid, 1.5, "bottom");
           expect(cad.isValid(outward)).toBe(true);
           expect(cad.getVolume(outward)).toBeGreaterThan(0);
+          cad.release(outward);
+          expect(cad.shapeCount).toBe(handlesBeforeOutward);
+          expect(edgeSignature(solid)).toEqual(edgesBefore);
         }
       } finally {
         cad.releaseSince(mark);

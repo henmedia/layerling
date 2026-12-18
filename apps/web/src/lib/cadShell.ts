@@ -281,27 +281,30 @@ function unifyForPlanarOpenings(
   owned: ShapeHandle[],
 ): { solid: ShapeHandle; faces: ShapeHandle[]; bySide: Map<ShellSide, ShapeHandle[]>; open: ShapeHandle[] } | null {
   let unified: ShapeHandle | null = null;
+  let unifiedFaces: ShapeHandle[] = [];
   try {
     unified = cad.unifySameDomain(solid);
     if (!shapeIsValid(cad, unified)) return null;
     const volume = cad.getVolume(unified);
     if (!(volume > 0) || Math.abs(volume - solidVolume) > Math.max(1e-6, solidVolume * 1e-4)) return null;
-    const unifiedFaces = cad.getSubShapes(unified, "face");
+    unifiedFaces = cad.getSubShapes(unified, "face");
     const unifiedBySide = shellOpeningFacesBySide(cad, unified, unifiedFaces, openings);
     const unifiedOpen = [...unifiedBySide.values()].flat();
     const missing = [...unifiedBySide.entries()].find(([, sideFaces]) => sideFaces.length === 0)?.[0];
     if (missing && (Array.isArray(openings) || unifiedOpen.length === 0)) {
-      releaseAll(cad, unifiedFaces);
       return null;
     }
     owned.push(unified, ...unifiedFaces);
     const kept = unified;
+    const keptFaces = unifiedFaces;
     unified = null;
-    return { solid: kept, faces: unifiedFaces, bySide: unifiedBySide, open: unifiedOpen };
+    unifiedFaces = [];
+    return { solid: kept, faces: keptFaces, bySide: unifiedBySide, open: unifiedOpen };
   } catch (error) {
     if (mustSurface(error)) throw error;
     return null;
   } finally {
+    if (unifiedFaces.length > 0) releaseAll(cad, unifiedFaces);
     if (unified !== null) releaseAll(cad, [unified]);
   }
 }
