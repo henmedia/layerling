@@ -984,30 +984,39 @@ function write_lock(string $lockPath, string $token): bool
 }
 
 /**
- * Takes a lock that looked stale. Two requests can both have seen the old lock: deleting it by its path
- * let the second one delete the lock the first had just taken, and both went on. Moving it aside under a
- * name of our own has one winner only, and what was moved is looked at again: if it is a fresh lock after
- * all (another request replaced the old one in between), it is put back and this request gives way.
+ * Takes a lock that looked stale. Two requests can both have seen the old lock: coordinating through a short-lived
+ * hidden takeover file ensures only one inspects and replaces the stale lock, and a fresh lock placed in between is
+ * never moved aside (which would briefly leave the path unlocked for a third request or re-create a released lock).
  * The route of the Node server (lib/storeLock.ts) does the same.
  */
 function take_over_stale_lock(string $lockPath, string $token): bool
 {
-    $asidePath = dirname($lockPath) . DIRECTORY_SEPARATOR . '.' . basename($lockPath) . '.' . $token . '.stale';
-    if (!@rename($lockPath, $asidePath)) {
-        return false;
-    }
-    clearstatcache(true, $asidePath);
-    $age = @filemtime($asidePath);
-    if ($age !== false && time() - $age <= 60) {
-        $theirs = @file_get_contents($asidePath);
-        if (write_lock($lockPath, $theirs === false ? '' : $theirs)) {
-            @touch($lockPath, $age);
+    $takeoverPath = dirname($lockPath) . DIRECTORY_SEPARATOR . '.' . basename($lockPath) . '.takeover';
+    $tookGuard = write_lock($takeoverPath, $token);
+    if (!$tookGuard) {
+        clearstatcache(true, $takeoverPath);
+        $guardAge = @filemtime($takeoverPath);
+        if ($guardAge !== false && time() - $guardAge > 60) {
+            @unlink($takeoverPath);
+            $tookGuard = write_lock($takeoverPath, $token);
         }
-        @unlink($asidePath);
+    }
+    if (!$tookGuard) {
         return false;
     }
-    @unlink($asidePath);
-    return write_lock($lockPath, $token);
+    try {
+        clearstatcache(true, $lockPath);
+        $age = @filemtime($lockPath);
+        if ($age === false || time() - $age <= 60) {
+            return false;
+        }
+        @unlink($lockPath);
+        return write_lock($lockPath, $token);
+    } finally {
+        if (@file_get_contents($takeoverPath) === $token) {
+            @unlink($takeoverPath);
+        }
+    }
 }
 
 /** An exclusive lock file, so two browsers cannot write the same project at once. */
