@@ -6533,11 +6533,13 @@ export function LayerlingEditor({
   const historyPlatesRef = useRef(false);
   const restoreHistoryPlates = useCallback((entries: readonly EditorHistoryEntry[], from: number, to: number) => {
     if (!platesAcrossHistory(entries, from, to, workspaceSettingsRef.current.plates).changed) return;
-    historyPlatesRef.current = true;
+    const restored = workspaceAcrossHistory(entries, from, to, workspaceSettingsRef.current);
+    // Only when plates go away: then the plate count changes and the hook takes the flag back (Antigravity round 2).
+    historyPlatesRef.current = buildPlateCount(restored) < buildPlateCount(workspaceSettingsRef.current);
     // The names, and how the plates lay (size, rows) where a step changed that: the bodies of that state already lie on
     // those plates, so they are not moved again (Antigravity round 37).
     updateProjectWorkspaceSettings(
-      { workspace: workspaceAcrossHistory(entries, from, to, workspaceSettingsRef.current), snap: snapGridRef.current },
+      { workspace: restored, snap: snapGridRef.current },
       { bodiesAlreadyPlaced: true },
     );
   }, [updateProjectWorkspaceSettings]);
