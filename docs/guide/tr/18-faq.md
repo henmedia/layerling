@@ -208,7 +208,7 @@ Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-desi
 
 ### Bir tasarım ne kadar büyük olabilir?
 
-Tek bir sayı yoktur; tasarımın nerede saklandığına bağlıdır. Tarayıcıda sınırı layerling değil tarayıcı belirler: Chrome ve Edge bir sitenin diskin %60'ına kadarını kullanmasına izin verir; bu genellikle tüm tasarımlarınız için toplamda birçok gigabayt demektir. Tek bir tasarım, .lyl olarak veya tek parça halinde kaydedildiğinde sıkıştırılmış olarak 512 MB'a, açılmış olarak 1 GB'a kadar; içe aktarılan tek bir ağ ise yaklaşık 3,3 milyon üçgene kadar çıkabilir. Kendi sunucunuzdaki sunucu depolamasında tasarım başına 512 MB'tır. Bir tasarımı büyüten şey çoğunlukla geçmişidir, çünkü her adım kendi ağlarını saklar.
+Tek bir sayı yoktur; tasarımın nerede saklandığına bağlıdır. Tarayıcıda sınırı layerling değil tarayıcı belirler: Chrome ve Edge bir sitenin diskin %60'ına kadarını kullanmasına izin verir; bu genellikle tüm tasarımlarınız için toplamda birçok gigabayt demektir. Tek bir tasarım, .lyl olarak veya tek parça halinde kaydedildiğinde sıkıştırılmış olarak 512 MB'a, açılmış olarak 1 GB'a kadar; içe aktarılan tek bir ağ ise yaklaşık 3,3 milyon üçgene kadar çıkabilir. Kendi sunucunuzdaki sunucu depolamasında tasarım başına 512 MB'tır. Bir tasarımı büyüten şey çoğunlukla geçmişidir, çünkü her adım kendi ağlarını saklar. Sol üstte logonun yanındaki küçük çubuk, tasarımınızın buna ne kadar yakın olduğunu gösterir: yeşilden sarı ve turuncu üzerinden kırmızıya dolar, üzerine gelince geçmişin boyutunu ve tarayıcı depolama alanının ne kadar dolu olduğunu söyler, tıklayınca da geçmişin adımlarını boyutlarıyla açar.
 
 Ayrıntılar: [Yedekleme ve aktarma](chapter:files-and-saving#backing-up-and-passing-on)
 

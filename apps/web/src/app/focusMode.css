@@ -163,6 +163,11 @@ html[data-theme="dark"] .focus-mode-bar .guide-help-link {
   font-size: 13px;
 }
 
+/* The memory bar keeps its own height in the middle of the bar, as the name field does. */
+.focus-mode-bar .history-memory-meter {
+  align-self: center;
+}
+
 @media (max-width: 760px) {
   .focus-mode-bar .focus-mode-bar-name {
     width: 130px;

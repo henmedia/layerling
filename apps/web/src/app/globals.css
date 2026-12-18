@@ -5002,6 +5002,69 @@ html[data-theme="dark"] .cable-channel-status.warning {
   white-space: nowrap;
 }
 
+/* The memory bar beside the brand (Facebook, 16.12.2026): twenty small steps that fill from green through yellow and
+   orange to red, the colours of the brand's layers, and glow once red. A click opens the history's list of steps. */
+.history-memory-meter {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 1px;
+  height: 22px;
+  padding: 0 4px;
+  margin-left: 4px;
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: box-shadow 0.3s ease, border-color 0.15s ease;
+}
+
+.history-memory-meter span {
+  display: block;
+  width: 4px;
+  height: 12px;
+  border-radius: 1px;
+  background: #e4dccf;
+}
+
+.history-memory-meter span.lit.zone-green { background: #2fbf71; }
+.history-memory-meter span.lit.zone-yellow { background: #e9b020; }
+.history-memory-meter span.lit.zone-orange { background: #ff8a1c; }
+.history-memory-meter span.lit.zone-red { background: #e5392f; }
+
+.history-memory-meter:hover {
+  border-color: var(--muted-strong);
+}
+
+.history-memory-meter:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.history-memory-meter.zone-red {
+  border-color: #e5392f;
+  box-shadow: 0 0 0 2px rgba(229, 57, 47, 0.22), 0 0 10px rgba(229, 57, 47, 0.5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .history-memory-meter.zone-red {
+    animation: history-memory-meter-glow 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes history-memory-meter-glow {
+  50% { box-shadow: 0 0 0 2px rgba(229, 57, 47, 0.12), 0 0 4px rgba(229, 57, 47, 0.25); }
+}
+
+/* In the dark theme the bar keeps its frame but drops the white face, and the empty steps sit back. */
+html[data-theme="dark"] .history-memory-meter {
+  background: var(--tile);
+}
+
+html[data-theme="dark"] .history-memory-meter span {
+  background: #4a3c2e;
+}
+
 /* A narrow editor window needs the width for the tools, not the claim. */
 @media (max-width: 1100px) {
   .toolbar-brand-tagline {
