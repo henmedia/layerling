@@ -18897,7 +18897,7 @@ export function LayerlingEditor({
    * keys, clips and strips are packed round them (Discussion #2242); new plates stay when the split is undone, as with
    * Arrange on plates. One undo step. The same code the MCP's gridfinitySplit uses.
    */
-  const splitGridfinityPlate = useCallback(async (plateId: string, staggered: boolean, strips: boolean, ownPlates: boolean) => {
+  const splitGridfinityPlate = useCallback(async (plateId: string, staggered: boolean, strips: boolean, ownPlates: boolean, amend = false) => {
     const fail = (message: string) => {
       setNotice(message, true);
       return { ok: false as const, message };
@@ -18947,16 +18947,18 @@ export function LayerlingEditor({
         : [message, stripShapes.length ? t("status.gridfinityStripsMade", { size: stripWidth }) : ""].filter(Boolean).join(" ");
       const scene = gridfinitySceneWithPieces(shapesRef.current, plate.id, made, keys, clips);
       if (!ownPlates) {
-        commitShapes(scene, made.map((piece) => piece.id), notice);
+        commitShapes(scene, made.map((piece) => piece.id), notice, undefined, amend);
         return { ok: true as const, pieces, strips: stripShapes, keys, clips };
       }
       // Each piece on a plate of its own (Discussion #2242): worked out first, so a design that cannot hold the plates is left as it is.
       const onPlates = piecesOntoOwnPlates(workspaceSettingsRef.current, scene, pieces.map((piece) => piece.id), [...stripShapes, ...keys, ...clips].map((part) => part.id), printer);
       if (!onPlates) return fail(t("status.gridfinitySplitOwnPlatesFull", { max: MAX_BUILD_PLATES }));
-      // The plates before the bodies, as Arrange on plates writes them; Undo takes both back.
+      // Commit bodies first (as useBuildPlates does): a refused commit must not mutate build plates; Undo takes both back.
       const platesBefore = workspaceSettingsRef.current.plates;
+      if (!commitShapes(onPlates.shapes, made.map((piece) => piece.id), t("status.gridfinitySplitOwnPlates", { count: pieces.length, printer: printerName }), undefined, amend, historyPlateChange(platesBefore, onPlates.plates))) {
+        return fail(commitRefusalRef.current ?? t("status.gridfinityKeysChanged"));
+      }
       showPlates(onPlates.plates);
-      commitShapes(onPlates.shapes, made.map((piece) => piece.id), t("status.gridfinitySplitOwnPlates", { count: pieces.length, printer: printerName }), undefined, false, historyPlateChange(platesBefore, workspaceSettingsRef.current.plates));
       const placed = new Map(onPlates.shapes.map((shape) => [shape.id, shape]));
       const settled = (list: WorkplaneShape[]) => list.map((shape) => placed.get(shape.id) ?? shape);
       return { ok: true as const, pieces: settled(pieces), strips: settled(stripShapes), keys: settled(keys), clips: settled(clips) };
@@ -21578,10 +21580,25 @@ export function LayerlingEditor({
           updated = rebuilt;
           sketchProfileReplaced = true;
         }
+        const operationRequest = params.sketchOperation;
+        if (!sketchProfileReplaced && operationRequest !== undefined) {
+          if (operationRequest !== "extrude" && operationRequest !== "revolve" && operationRequest !== "sweep") throw new Error("sketchOperation must be extrude, revolve or sweep");
+          if (!updated.sketchProfile) throw new Error(t("status.selectSketchShape"));
+        }
+        const smoothnessRequest = params.revolveSmoothness;
+        if (smoothnessRequest !== undefined) {
+          if (smoothnessRequest !== "standard" && smoothnessRequest !== "fine" && smoothnessRequest !== "extraFine") throw new Error("revolveSmoothness must be standard, fine or extraFine");
+          const willBeRevolve = !sketchProfileReplaced && operationRequest === "revolve";
+          if (!willBeRevolve && (updated.sketchOperation !== "revolve" || !updated.cadBrep)) {
+            throw new Error("revolveSmoothness is for an exact revolved sketch body; a helix or an older mesh revolve takes sides instead");
+          }
+        }
         const committedNextShapes = sketchProfileReplaced
           ? currentShapes().map((shape) => (shape.id === target.id ? updated : shape))
           : nextShapes;
         const labelled = gridfinityLabelsToFollow(new Map(currentShapes().map((shape) => [shape.id, shape])), committedNextShapes);
+        const historyFingerprintBefore = historyRef.current[historyIndexRef.current]?.fingerprint;
+        const syncStepAdded = () => historyRef.current[historyIndexRef.current]?.fingerprint !== historyFingerprintBefore;
         commitShapes(
           committedNextShapes,
           target.id,
@@ -21589,6 +21606,7 @@ export function LayerlingEditor({
             ? t(sketchProfileDroppedEdges ? "status.sketchUpdatedEdgesLost" : "status.sketchUpdated")
             : t("status.shapeUpdatedMcp", { name: displayShapeName(updated) }),
         );
+        let stepAdded = syncStepAdded();
         if (sketchProfileDroppedEdges) setNotice(t("status.sketchUpdatedEdgesLost"), true);
         // A bin's swappable labels follow its change (Discussion #2509), before any are laid out anew; the answer waits for them.
         const followed = labelled.length ? await followGridfinityLabels(labelled) : null;
@@ -21612,32 +21630,29 @@ export function LayerlingEditor({
           updated = await rebuildSketchBodyFill(target.id, fillProfile);
           assertUpdateTargetAlive();
           const dropped = sketchRebuildDropsTreatments(beforeFill) && !updated.edgeTreatments?.length;
-          commitShapes(currentShapes().map((shape) => shape.id === target.id ? updated : shape), target.id, t(dropped ? "status.sketchUpdatedEdgesLost" : "status.sketchUpdated"), undefined, true);
+          commitShapes(currentShapes().map((shape) => shape.id === target.id ? updated : shape), target.id, t(dropped ? "status.sketchUpdatedEdgesLost" : "status.sketchUpdated"), undefined, stepAdded);
+          stepAdded ||= syncStepAdded();
           if (dropped) setNotice(t("status.sketchUpdatedEdgesLost"), true);
         }
         // Another kind of body from the same sketch (#655), as the sketch's badge makes it.
-        const operationRequest = params.sketchOperation;
         if (!sketchProfileReplaced && operationRequest !== undefined) {
-          if (operationRequest !== "extrude" && operationRequest !== "revolve" && operationRequest !== "sweep") throw new Error("sketchOperation must be extrude, revolve or sweep");
-          if (!updated.sketchProfile) throw new Error(t("status.selectSketchShape"));
           if (sketchBodyOperation(updated) !== operationRequest) {
             const beforeOp = updated;
             const stretch = sketchBodyOperation(updated) === "extrude" ? sketchBodyStretch(updated) : null;
-            const profile = stretch ? stretchedSketchProfile(updated.sketchProfile, stretch.x, stretch.z) : updated.sketchProfile;
+            const profile = stretch ? stretchedSketchProfile(updated.sketchProfile!, stretch.x, stretch.z) : updated.sketchProfile!;
             // A body baked by an edge treatment is built again where its sketch lay, as Finish sketch does (Antigravity round 28).
             const rebuilt = await sketchBodyAsOperation(sketchPoseOf(updated), profile, operationRequest);
             if (!rebuilt) throw new Error(t("status.closeProfile"));
             assertUpdateTargetAlive();
             updated = rebuilt;
             const dropped = sketchRebuildDropsTreatments(beforeOp) && !rebuilt.edgeTreatments?.length;
-            commitShapes(currentShapes().map((shape) => shape.id === target.id ? rebuilt : shape), target.id, t(dropped ? "status.sketchUpdatedEdgesLost" : "status.sketchUpdated"), undefined, true);
+            commitShapes(currentShapes().map((shape) => shape.id === target.id ? rebuilt : shape), target.id, t(dropped ? "status.sketchUpdatedEdgesLost" : "status.sketchUpdated"), undefined, stepAdded);
+            stepAdded ||= syncStepAdded();
             if (dropped) setNotice(t("status.sketchUpdatedEdgesLost"), true);
           }
         }
         // How finely an exact revolved body is cut into facets (Discussion #1426), as its Smoothness field sets it.
-        const smoothnessRequest = params.revolveSmoothness;
         if (smoothnessRequest !== undefined) {
-          if (smoothnessRequest !== "standard" && smoothnessRequest !== "fine" && smoothnessRequest !== "extraFine") throw new Error("revolveSmoothness must be standard, fine or extraFine");
           if (updated.sketchOperation !== "revolve" || !updated.cadBrep) throw new Error("revolveSmoothness is for an exact revolved sketch body; a helix or an older mesh revolve takes sides instead");
           const settings = normalizeSketchRevolveSettings({ ...updated.sketchRevolve, smoothness: smoothnessRequest === "standard" ? undefined : smoothnessRequest });
           if ((settings.smoothness ?? "standard") !== (updated.sketchRevolve?.smoothness ?? "standard")) {
@@ -21647,27 +21662,30 @@ export function LayerlingEditor({
             assertUpdateTargetAlive();
             updated = rebuilt;
             const dropped = sketchRebuildDropsTreatments(beforeSmooth) && !rebuilt.edgeTreatments?.length;
-            commitShapes(currentShapes().map((shape) => shape.id === target.id ? rebuilt : shape), target.id, t(dropped ? "status.sketchUpdatedEdgesLost" : "status.revolveUpdated"), undefined, true);
+            commitShapes(currentShapes().map((shape) => shape.id === target.id ? rebuilt : shape), target.id, t(dropped ? "status.sketchUpdatedEdgesLost" : "status.revolveUpdated"), undefined, stepAdded);
+            stepAdded ||= syncStepAdded();
             if (dropped) setNotice(t("status.sketchUpdatedEdgesLost"), true);
           }
         }
         if (updated.kind === "vase" && (params.vaseParts === true || params.vaseAssembled === true)) {
-          const { parts, missing, collisions } = layOutVaseAccessories(updated.id, params.vaseAssembled === true);
+          const { parts, missing, collisions } = layOutVaseAccessories(updated.id, params.vaseAssembled === true, stepAdded);
           return { object: mcpShapeSummary(updated), parts: parts.map(mcpShapeSummary), ...(missing.length ? { notPossible: missing } : {}), ...(collisions ? { collisions } : {}) };
         }
         // The plate is gone after a split (#1388): its pieces come back as objects, their keys as parts.
         if (params.gridfinitySplit === true) {
           const ownPlates = params.gridfinitySplitOwnPlates === true;
-          const made = await splitGridfinityPlate(updated.id, params.gridfinitySplitStaggered === true, params.gridfinitySplitStrips === true, ownPlates);
+          const made = await splitGridfinityPlate(updated.id, params.gridfinitySplitStaggered === true, params.gridfinitySplitStrips === true, ownPlates, stepAdded);
           // On plates of their own each says which build plate it is on, counted from 1, as read_scene does.
           const summary = (shape: WorkplaneShape) => (ownPlates ? { ...mcpShapeSummary(shape), plate: plateOfShape(workspaceSettingsRef.current, shape) + 1 } : mcpShapeSummary(shape));
           return made.ok ? { objects: [...made.pieces, ...made.strips].map(summary), parts: [...made.keys, ...made.clips].map(summary) } : { object: mcpShapeSummary(updated), parts: [], notPossible: [made.message] };
         }
         if (params.gridfinityKeys === true || params.gridfinityClips === true || params.gridfinityLabels === true) {
           // Keys first, then clips, then labels: each laid out on its own, and what could not be made said with its reason.
-          const keys = params.gridfinityKeys === true ? await makeSwallowtailKeys(updated.id) : null;
-          const clips = params.gridfinityClips === true ? await makeGridfinityClips(updated.id) : null;
-          const labels = params.gridfinityLabels === true ? await makeGridfinityLabels(updated.id) : null;
+          const keys = params.gridfinityKeys === true ? await makeSwallowtailKeys(updated.id, stepAdded) : null;
+          stepAdded ||= syncStepAdded();
+          const clips = params.gridfinityClips === true ? await makeGridfinityClips(updated.id, undefined, stepAdded) : null;
+          stepAdded ||= syncStepAdded();
+          const labels = params.gridfinityLabels === true ? await makeGridfinityLabels(updated.id, stepAdded) : null;
           const parts = [...(keys?.ok ? keys.keys : []), ...(clips?.ok ? clips.clips : []), ...(labels?.ok ? labels.labels : [])];
           // Labels laid out anew take the place of those the update made again, so the follow's notice goes with them.
           const notPossible = [...(followed && !labels?.ok ? [followed] : []), ...[keys, clips, labels].flatMap((made) => (made && !made.ok ? [made.message] : [])), ...(labels?.ok && labels.leftOut ? [labels.leftOut] : [])];
