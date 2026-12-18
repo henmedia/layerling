@@ -8871,7 +8871,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "mold.slipFlag.narrow": "قطع ضيقة ({degrees}° لكل منها): خطوط فصل أكثر للتنظيف في كل صبة.",
   "mold.slipFlag.noHollow": "لم يُعثر على داخل مفتوح: يُؤخذ الجسم على أنه السطح الخارجي للإناء.",
   "mold.slipFlag.clipsThick": "سماكة شفتين معًا {mm} مم، أكثر مما يفتحه مشبك ورق 32 مم: اجعل جدار الصندوق أرق أو اطبع المشابك.",
-  "mold.slipMake": "اصنع",
+  "mold.slipMake": "اصنع على شكل",
   "mold.slipMake.cases": "صناديق لسكب الجبس فيها",
   "mold.slipMake.plaster": "قطع الجبس (لفحصها)",
   "mold.slipClips": "ثبّت ألواح الصندوق بـ",

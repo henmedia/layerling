@@ -8232,7 +8232,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "mold.slipFlag.narrow": "Keskeny darabok (egyenként {degrees}°): több varrat tisztítandó minden öntésnél.",
   "mold.slipFlag.noHollow": "Nincs nyitott belső: a test az edény külsejének számít.",
   "mold.slipFlag.clipsThick": "Két perem együtt {mm} mm vastag, több, mint amennyire egy 32 mm-es irodai csipesz kinyílik: vékonyítsd a szekrényfalat, vagy nyomtasd ki a kapcsokat.",
-  "mold.slipMake": "Készítés",
+  "mold.slipMake": "Készítés módja",
   "mold.slipMake.cases": "Öntőszekrények a gipszhez",
   "mold.slipMake.plaster": "A gipszdarabok (ellenőrzéshez)",
   "mold.slipClips": "A szekrénylapok összefogása",

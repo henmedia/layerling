@@ -8850,7 +8850,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "mold.slipFlag.narrow": "Узкие части (по {degrees}°): больше швов зачищать при каждой отливке.",
   "mold.slipFlag.noHollow": "Открытая внутренность не найдена: тело берётся как внешняя сторона сосуда.",
   "mold.slipFlag.clipsThick": "Два фланца вместе толщиной {mm} мм — больше, чем раскрывается канцелярский зажим 32 мм: сделайте стенку опалубки тоньше или напечатайте зажимы.",
-  "mold.slipMake": "Сделать",
+  "mold.slipMake": "Сделать как",
   "mold.slipMake.cases": "Опалубки для заливки гипса",
   "mold.slipMake.plaster": "Гипсовые части (для проверки)",
   "mold.slipClips": "Панели опалубки держат",

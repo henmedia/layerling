@@ -8234,7 +8234,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "mold.slipFlag.narrow": "模块较窄（每块 {degrees}°）：每次注浆要修的分模线更多。",
   "mold.slipFlag.noHollow": "没有找到敞开的内部：将实体视为器物的外形。",
   "mold.slipFlag.clipsThick": "两片法兰合起来厚 {mm} mm，超过 32 mm 长尾夹能张开的宽度：请减薄模盒壁，或打印夹子。",
-  "mold.slipMake": "生成",
+  "mold.slipMake": "生成为",
   "mold.slipMake.cases": "浇注石膏的模盒",
   "mold.slipMake.plaster": "石膏块（用于检查）",
   "mold.slipClips": "模盒面板的固定方式",

@@ -8666,7 +8666,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "mold.slipFlag.narrow": "Wąskie części (po {degrees}°): więcej szwów do oczyszczania przy każdym odlewie.",
   "mold.slipFlag.noHollow": "Nie znaleziono otwartego wnętrza: bryła jest traktowana jako zewnętrzna strona naczynia.",
   "mold.slipFlag.clipsThick": "Dwa kołnierze razem mają {mm} mm grubości, więcej niż otwiera się klips biurowy 32 mm: zrób cieńszą ściankę skrzynki albo wydrukuj klamry.",
-  "mold.slipMake": "Wykonaj",
+  "mold.slipMake": "Wykonaj jako",
   "mold.slipMake.cases": "Skrzynki do wlewania gipsu",
   "mold.slipMake.plaster": "Części gipsowe (do sprawdzenia)",
   "mold.slipClips": "Panele skrzynki trzymaj",

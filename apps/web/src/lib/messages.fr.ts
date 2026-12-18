@@ -8229,7 +8229,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "mold.slipFlag.narrow": "Pièces étroites ({degrees}° chacune) : plus de joints à ébarber à chaque coulage.",
   "mold.slipFlag.noHollow": "Aucun intérieur ouvert trouvé : le corps est pris comme l'extérieur du récipient.",
   "mold.slipFlag.clipsThick": "Deux brides ensemble font {mm} mm d'épaisseur, plus que l'ouverture d'une pince double clip de 32 mm : amincissez la paroi du coffrage ou imprimez les pinces.",
-  "mold.slipMake": "Faire",
+  "mold.slipMake": "Réaliser comme",
   "mold.slipMake.cases": "Coffrages où couler le plâtre",
   "mold.slipMake.plaster": "Les pièces en plâtre (pour les vérifier)",
   "mold.slipClips": "Tenir les panneaux du coffrage avec",

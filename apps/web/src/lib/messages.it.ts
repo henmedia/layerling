@@ -8230,7 +8230,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "mold.slipFlag.narrow": "Pezzi stretti ({degrees}° ciascuno): più giunti da rifinire a ogni colaggio.",
   "mold.slipFlag.noHollow": "Nessun interno aperto trovato: il corpo viene preso come l'esterno del vaso.",
   "mold.slipFlag.clipsThick": "Due flange insieme sono spesse {mm} mm, più di quanto si apre una molletta fermacarte da 32 mm: rendi più sottile la parete della cassaforma o stampa le clip.",
-  "mold.slipMake": "Crea",
+  "mold.slipMake": "Crea come",
   "mold.slipMake.cases": "Casseforme in cui colare il gesso",
   "mold.slipMake.plaster": "I pezzi in gesso (per controllarli)",
   "mold.slipClips": "Tieni insieme i pannelli con",

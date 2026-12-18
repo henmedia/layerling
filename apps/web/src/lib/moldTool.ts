@@ -418,6 +418,38 @@ export function moldPouredMaterial(options: Pick<MoldOptions, "kind" | "castMate
   return options.castMaterial;
 }
 
+/** What the slip kind sets when it is picked in the panel: thick plaster, clay's shrinkage, larger keys and a case wall. */
+export const MOLD_SLIP_PICKED = { gap: 30, shrinkage: 10, keySize: 12, keyFit: 0.3, wall: 4 } as const;
+/** The settings the slip kind sets, as they were before it was picked: given back when another kind is picked. */
+export type MoldSlipKept = Pick<MoldOptions, keyof typeof MOLD_SLIP_PICKED>;
+
+/**
+ * The panel's settings after a change: another casting material brings its own shrinkage and density; whatever is
+ * poured now (the cast, or the silicone or plaster of a mold) its usual mixing ratio; and each kind the room round the
+ * master it wants. Picking the slip kind keeps the settings it changes (`slipKept`), and picking another kind after it
+ * gives them back (the defaults, when the tool was opened on the slip kind), so a slip mold looked at leaves the other
+ * kinds as they were.
+ */
+export function moldPanelChange<T extends MoldOptions & { slipKept?: MoldSlipKept | null }>(current: T, patch: Partial<MoldOptions>): T {
+  const material = patch.castMaterial ? MOLD_CAST_MATERIAL_DATA[patch.castMaterial] : null;
+  const leavingSlip = current.kind === "slip" && patch.kind !== undefined && patch.kind !== "slip";
+  const enteringSlip = current.kind !== "slip" && patch.kind === "slip";
+  const kept: MoldSlipKept | null = enteringSlip
+    ? { gap: current.gap, shrinkage: current.shrinkage, keySize: current.keySize, keyFit: current.keyFit, wall: current.wall }
+    : leavingSlip ? null : current.slipKept ?? null;
+  const restored: Partial<MoldOptions> = leavingSlip
+    ? current.slipKept ?? { gap: MOLD_DEFAULTS.gap, shrinkage: MOLD_DEFAULTS.shrinkage, keySize: MOLD_DEFAULTS.keySize, keyFit: MOLD_DEFAULTS.keyFit, wall: MOLD_DEFAULTS.wall }
+    : {};
+  const next = { ...current, ...restored, ...patch, ...(material ? { shrinkage: material.shrinkage, density: material.density } : {}) };
+  const poured = patch.castMaterial || patch.kind || patch.moldMaterial ? MOLD_CAST_MATERIAL_DATA[moldPouredMaterial(next)].mix : null;
+  // The room round the master is the silicone's or the plaster's thickness: a skin is thin, plaster thick.
+  const around = patch.kind === "skin" ? { gap: 5 } : patch.kind === "box" ? { gap: 10 } : enteringSlip ? { ...MOLD_SLIP_PICKED }
+    : patch.kind === "halves" || patch.moldMaterial ? { gap: next.moldMaterial === "plaster" ? 25 : 10 } : {};
+  // "Assembled" is offered for a two-part mold only: another kind prints its parts laid out again.
+  const output = next.kind !== "twoPart" ? { output: "print" as const } : {};
+  return { ...next, ...(poured ? { mixA: poured[0], mixB: poured[1] } : {}), ...around, ...output, slipKept: kept };
+}
+
 /** What to mix for a pour of `volume` ml. */
 export type MoldMix = {
   material: MoldCastMaterial;

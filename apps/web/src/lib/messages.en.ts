@@ -8253,7 +8253,7 @@ export const MESSAGES_EN = {
   "mold.slipFlag.narrow": "Narrow pieces ({degrees}° each): more seams to clean on every cast.",
   "mold.slipFlag.noHollow": "No open inside found: the body is taken as the vessel's outside.",
   "mold.slipFlag.clipsThick": "Two flanges together are {mm} mm thick, more than a 32 mm bulldog clip opens to: make the case wall thinner or print the clips.",
-  "mold.slipMake": "Make",
+  "mold.slipMake": "Make as",
   "mold.slipMake.cases": "Cases to pour the plaster in",
   "mold.slipMake.plaster": "The plaster pieces (to check them)",
   "mold.slipClips": "Hold the case panels with",

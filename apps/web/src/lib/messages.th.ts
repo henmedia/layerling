@@ -8226,7 +8226,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "mold.slipFlag.narrow": "ชิ้นแคบ (ชิ้นละ {degrees}°): มีรอยต่อให้ตกแต่งมากขึ้นทุกครั้งที่หล่อ",
   "mold.slipFlag.noHollow": "ไม่พบด้านในที่เปิด: ถือว่าตัววัตถุเป็นด้านนอกของภาชนะ",
   "mold.slipFlag.clipsThick": "ปีกสองแผ่นรวมกันหนา {mm} มม. มากกว่าที่คลิปหนีบกระดาษ 32 มม. อ้าได้: ทำผนังกล่องให้บางลงหรือพิมพ์คลิป",
-  "mold.slipMake": "สร้าง",
+  "mold.slipMake": "สร้างเป็น",
   "mold.slipMake.cases": "กล่องสำหรับเทปูนปลาสเตอร์",
   "mold.slipMake.plaster": "ชิ้นปูนปลาสเตอร์ (เพื่อตรวจดู)",
   "mold.slipClips": "ยึดแผงกล่องด้วย",

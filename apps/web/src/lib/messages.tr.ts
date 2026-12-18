@@ -8226,7 +8226,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "mold.slipFlag.narrow": "Dar parçalar (her biri {degrees}°): her dökümde temizlenecek daha çok ek.",
   "mold.slipFlag.noHollow": "Açık bir iç bulunamadı: gövde kabın dışı olarak alınıyor.",
   "mold.slipFlag.clipsThick": "İki flanş birlikte {mm} mm kalınlıkta, 32 mm'lik bir kıskaç mandalın açıldığından fazla: kasa duvarını inceltin ya da klipsleri basın.",
-  "mold.slipMake": "Yap",
+  "mold.slipMake": "Şu olarak yap",
   "mold.slipMake.cases": "Alçının döküleceği kasalar",
   "mold.slipMake.plaster": "Alçı parçalar (kontrol için)",
   "mold.slipClips": "Kasa panellerini tutan",

@@ -8252,7 +8252,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "mold.slipFlag.narrow": "Schmale Teile (je {degrees}°): mehr Nähte, die bei jedem Guss zu putzen sind.",
   "mold.slipFlag.noHollow": "Kein offenes Inneres gefunden: der Körper gilt als Außenseite des Gefäßes.",
   "mold.slipFlag.clipsThick": "Zwei Flansche zusammen sind {mm} mm dick, mehr als eine 32-mm-Foldback-Klammer aufgeht: mache die Kastenwand dünner oder drucke die Klammern.",
-  "mold.slipMake": "Machen",
+  "mold.slipMake": "Herstellen als",
   "mold.slipMake.cases": "Kästen, in die der Gips gegossen wird",
   "mold.slipMake.plaster": "Die Gipsteile (zum Prüfen)",
   "mold.slipClips": "Die Kastenteile halten mit",

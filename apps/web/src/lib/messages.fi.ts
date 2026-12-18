@@ -8226,7 +8226,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "mold.slipFlag.narrow": "Kapeat osat ({degrees}° kukin): enemmän puhdistettavia saumoja joka valussa.",
   "mold.slipFlag.noHollow": "Avointa sisäpuolta ei löytynyt: kappale tulkitaan astian ulkopinnaksi.",
   "mold.slipFlag.clipsThick": "Kaksi laippaa yhdessä on {mm} mm paksu, enemmän kuin 32 mm:n paperiliitin aukeaa: ohenna laatikon seinää tai tulosta pidikkeet.",
-  "mold.slipMake": "Tee",
+  "mold.slipMake": "Valmista näin",
   "mold.slipMake.cases": "Valulaatikot kipsin valamiseen",
   "mold.slipMake.plaster": "Kipsiosat (tarkistusta varten)",
   "mold.slipClips": "Laatikon paneelit pitävät yhdessä",

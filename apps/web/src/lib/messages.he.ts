@@ -8446,7 +8446,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "mold.slipFlag.narrow": "חלקים צרים ({degrees}° כל אחד): יותר תפרים לנקות בכל יציקה.",
   "mold.slipFlag.noHollow": "לא נמצא פנים פתוח: הגוף נלקח כחוץ של הכלי.",
   "mold.slipFlag.clipsThick": "שני אוגנים יחד עבים {mm} מ\"מ, יותר ממה שקליפס משרדי של 32 מ\"מ נפתח: הקטינו את עובי דופן התיבה או הדפיסו את התפסים.",
-  "mold.slipMake": "ליצור",
+  "mold.slipMake": "ליצור בתור",
   "mold.slipMake.cases": "תיבות ליציקת הגבס",
   "mold.slipMake.plaster": "חלקי הגבס (לבדיקה)",
   "mold.slipClips": "החזקת לוחות התיבה",

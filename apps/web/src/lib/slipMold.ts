@@ -370,6 +370,17 @@ function ridgeTurns(vessel: ManifoldSolid, centre: [number, number], bottom: num
  * The mold: the plaster pieces (side 1, 2, ... and the base) round the vessel made larger for the clay's shrinkage, keys
  * between them, and the report the menu shows. `master` is the vessel as it stands, z up.
  */
+/** A slip mold's report as the MCP tool answers with it: the same fields, every figure rounded to 2 places (the scale to 4). */
+export function slipReportForMcp(report: SlipReport): SlipReport {
+  const round = <T,>(value: T, places = 2): T => {
+    if (typeof value === "number") return Number(value.toFixed(places)) as T;
+    if (Array.isArray(value)) return value.map((each) => round(each)) as T;
+    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, each]) => [key, round(each)])) as T;
+    return value;
+  };
+  return { ...round(report), scale: Number(report.scale.toFixed(4)) };
+}
+
 export function slipMold(runtime: ManifoldToplevel, created: Kept, master: ManifoldSolid, options: SlipOptions) {
   const { envelope: outside, hollow } = slipEnvelope(runtime, created, master);
   const box0 = outside.boundingBox();

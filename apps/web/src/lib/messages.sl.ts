@@ -8841,7 +8841,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "mold.slipFlag.narrow": "Ozki deli (po {degrees}°): več šivov za čiščenje pri vsakem vlivanju.",
   "mold.slipFlag.noHollow": "Odprte notranjosti ni bilo mogoče najti: telo se vzame kot zunanjost posode.",
   "mold.slipFlag.clipsThick": "Dve prirobnici skupaj merita {mm} mm, več, kot se odpre 32-mm pisarniška sponka: stanjšajte steno opaža ali natisnite sponke.",
-  "mold.slipMake": "Izdelaj",
+  "mold.slipMake": "Izdelaj kot",
   "mold.slipMake.cases": "Opaži za vlivanje mavca",
   "mold.slipMake.plaster": "Mavčni deli (za preverjanje)",
   "mold.slipClips": "Plošče opaža drži z",

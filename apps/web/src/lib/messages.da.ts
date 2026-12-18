@@ -8227,7 +8227,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "mold.slipFlag.narrow": "Smalle dele ({degrees}° hver): flere sømme at rense ved hver støbning.",
   "mold.slipFlag.noHollow": "Ingen åben inderside fundet: legemet tages som emnets yderside.",
   "mold.slipFlag.clipsThick": "To flanger tilsammen er {mm} mm tykke, mere end en 32 mm foldbackklemme kan åbne: gør forskalingens væg tyndere, eller print klemmerne.",
-  "mold.slipMake": "Lav",
+  "mold.slipMake": "Lav som",
   "mold.slipMake.cases": "Forskalinger til at hælde gipsen i",
   "mold.slipMake.plaster": "Gipsdelene (til at tjekke dem)",
   "mold.slipClips": "Hold forskalingens paneler med",

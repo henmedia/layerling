@@ -8253,7 +8253,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "mold.slipFlag.narrow": "Smalle delen ({degrees}° elk): meer naden om bij elke gietbeurt af te werken.",
   "mold.slipFlag.noHollow": "Geen open binnenkant gevonden: het lichaam wordt als buitenkant van de pot genomen.",
   "mold.slipFlag.clipsThick": "Twee flenzen samen zijn {mm} mm dik, meer dan een papierklem van 32 mm opent: maak de malwand dunner of print de klemmen.",
-  "mold.slipMake": "Maken",
+  "mold.slipMake": "Maken als",
   "mold.slipMake.cases": "Mallen om het gips in te gieten",
   "mold.slipMake.plaster": "De gipsdelen (om ze te controleren)",
   "mold.slipClips": "De malpanelen vasthouden met",

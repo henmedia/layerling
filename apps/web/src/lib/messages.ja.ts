@@ -8234,7 +8234,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "mold.slipFlag.narrow": "細いパーツ（各 {degrees}°）：鋳込みのたびに仕上げる分割線が増えます。",
   "mold.slipFlag.noHollow": "開いた内側が見つかりません。ボディを器の外側として扱います。",
   "mold.slipFlag.clipsThick": "フランジ2枚を合わせた厚さが {mm} mm で、32 mm のダブルクリップが開く幅を超えています。ケースの壁を薄くするか、クリップを印刷してください。",
-  "mold.slipMake": "作るもの",
+  "mold.slipMake": "作り方",
   "mold.slipMake.cases": "石膏を流し込むケース",
   "mold.slipMake.plaster": "石膏パーツ（確認用）",
   "mold.slipClips": "ケースのパネルを留めるもの",

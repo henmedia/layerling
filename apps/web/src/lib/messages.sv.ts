@@ -8247,7 +8247,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "mold.slipFlag.narrow": "Smala delar ({degrees}° var): fler fogar att putsa vid varje gjutning.",
   "mold.slipFlag.noHollow": "Ingen öppen insida hittades: kroppen tas som kärlets utsida.",
   "mold.slipFlag.clipsThick": "Två flänsar tillsammans är {mm} mm tjocka, mer än en 32 mm foldbackklämma öppnar: gör lådväggen tunnare eller skriv ut klämmorna.",
-  "mold.slipMake": "Gör",
+  "mold.slipMake": "Gör som",
   "mold.slipMake.cases": "Gjutlådor att gjuta gipset i",
   "mold.slipMake.plaster": "Gipsdelarna (för att kontrollera dem)",
   "mold.slipClips": "Håll lådans paneler med",

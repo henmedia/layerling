@@ -8465,7 +8465,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "mold.slipFlag.narrow": "Piese înguste ({degrees}° fiecare): mai multe îmbinări de curățat la fiecare turnare.",
   "mold.slipFlag.noHollow": "Nu s-a găsit niciun interior deschis: corpul este luat drept exteriorul vasului.",
   "mold.slipFlag.clipsThick": "Două flanșe împreună au {mm} mm grosime, mai mult decât se deschide un clește de birou de 32 mm: subțiază peretele cofrajului sau imprimă clemele.",
-  "mold.slipMake": "Creează",
+  "mold.slipMake": "Creează ca",
   "mold.slipMake.cases": "Cofraje în care se toarnă ipsosul",
   "mold.slipMake.plaster": "Piesele de ipsos (pentru verificare)",
   "mold.slipClips": "Panourile cofrajului se țin cu",

@@ -8234,7 +8234,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "mold.slipFlag.narrow": "模塊較窄（每塊 {degrees}°）：每次注漿要修的分模線更多。",
   "mold.slipFlag.noHollow": "找不到敞開的內部：將實體視為器物的外形。",
   "mold.slipFlag.clipsThick": "兩片凸緣合起來厚 {mm} mm，超過 32 mm 長尾夾能張開的寬度：請減薄模盒壁，或列印夾子。",
-  "mold.slipMake": "產生",
+  "mold.slipMake": "產生為",
   "mold.slipMake.cases": "澆注石膏的模盒",
   "mold.slipMake.plaster": "石膏塊（用於檢查）",
   "mold.slipClips": "模盒面板的固定方式",

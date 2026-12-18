@@ -8226,7 +8226,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "mold.slipFlag.narrow": "Kepingan sempit ({degrees}° setiap satu): lebih banyak kelim untuk dibersihkan pada setiap tuangan.",
   "mold.slipFlag.noHollow": "Tiada bahagian dalam terbuka ditemui: jasad diambil sebagai bahagian luar bekas.",
   "mold.slipFlag.clipsThick": "Dua bebibir bersama setebal {mm} mm, lebih daripada bukaan klip bulldog 32 mm: nipiskan dinding kotak atau cetak klip.",
-  "mold.slipMake": "Buat",
+  "mold.slipMake": "Buat sebagai",
   "mold.slipMake.cases": "Kotak untuk menuang plaster",
   "mold.slipMake.plaster": "Kepingan plaster (untuk menyemaknya)",
   "mold.slipClips": "Pegang panel kotak dengan",

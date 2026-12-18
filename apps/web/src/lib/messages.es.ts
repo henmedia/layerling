@@ -8255,7 +8255,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "mold.slipFlag.narrow": "Piezas estrechas ({degrees}° cada una): más juntas que limpiar en cada colada.",
   "mold.slipFlag.noHollow": "No se encontró un interior abierto: el cuerpo se toma como el exterior de la vasija.",
   "mold.slipFlag.clipsThick": "Dos pestañas juntas miden {mm} mm, más de lo que abre una pinza de 32 mm: haz más fina la pared de la caja o imprime las pinzas.",
-  "mold.slipMake": "Hacer",
+  "mold.slipMake": "Hacer como",
   "mold.slipMake.cases": "Cajas en las que verter el yeso",
   "mold.slipMake.plaster": "Las piezas de yeso (para comprobarlas)",
   "mold.slipClips": "Sujetar los paneles de la caja con",

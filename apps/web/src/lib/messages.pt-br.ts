@@ -8232,7 +8232,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "mold.slipFlag.narrow": "Peças estreitas ({degrees}° cada): mais juntas para limpar a cada colagem.",
   "mold.slipFlag.noHollow": "Nenhum interior aberto encontrado: o corpo é tomado como o exterior do vaso.",
   "mold.slipFlag.clipsThick": "Duas abas juntas têm {mm} mm de espessura, mais do que abre um prendedor de papel de 32 mm: deixe a parede da caixa mais fina ou imprima os grampos.",
-  "mold.slipMake": "Fazer",
+  "mold.slipMake": "Fazer como",
   "mold.slipMake.cases": "Caixas para despejar o gesso",
   "mold.slipMake.plaster": "As peças de gesso (para conferi-las)",
   "mold.slipClips": "Prender os painéis da caixa com",

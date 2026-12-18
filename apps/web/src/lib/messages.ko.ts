@@ -8226,7 +8226,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "mold.slipFlag.narrow": "좁은 조각(각 {degrees}°): 주물마다 다듬을 이음선이 늘어납니다.",
   "mold.slipFlag.noHollow": "열린 안쪽을 찾지 못했습니다. 바디를 용기의 바깥으로 간주합니다.",
   "mold.slipFlag.clipsThick": "플랜지 두 장을 합한 두께가 {mm} mm로, 32 mm 바인더 클립이 벌어지는 폭보다 큽니다. 상자 벽을 얇게 하거나 클립을 인쇄하세요.",
-  "mold.slipMake": "만들기",
+  "mold.slipMake": "만들 형태",
   "mold.slipMake.cases": "석고를 부을 상자",
   "mold.slipMake.plaster": "석고 조각(확인용)",
   "mold.slipClips": "상자 패널 고정",

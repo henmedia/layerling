@@ -8456,7 +8456,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "mold.slipFlag.narrow": "Úzké díly (po {degrees}°): víc švů k začištění při každém odlévání.",
   "mold.slipFlag.noHollow": "Nenalezen žádný otevřený vnitřek: těleso se bere jako vnějšek nádoby.",
   "mold.slipFlag.clipsThick": "Dvě příruby dohromady mají {mm} mm, víc, než se rozevře 32mm kancelářský klip: ztenčete stěnu bedny nebo vytiskněte svorky.",
-  "mold.slipMake": "Vytvořit",
+  "mold.slipMake": "Vytvořit jako",
   "mold.slipMake.cases": "Bedny na odlití sádry",
   "mold.slipMake.plaster": "Sádrové díly (ke kontrole)",
   "mold.slipClips": "Panely bedny držet",
