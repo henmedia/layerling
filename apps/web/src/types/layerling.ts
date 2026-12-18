@@ -1037,6 +1037,12 @@ export type WorkplaneWorkspaceSettings = {
   /** A click on Top or Bottom of the view cube (or 5 and 6) keeps the view turned as it stands, to the nearest quarter turn, instead of the front at the bottom (Discussion #1967); off by default. */
   viewCubeKeepsTurn: boolean;
   zoomSpeed: number;
+  /** One mouse wheel notch in a length field that has the focus, in millimetres; 0 is Auto (the field's own step). */
+  wheelFieldStep: number;
+  /** One mouse wheel notch while a handle, a body or a sketch point is dragged, or a sketch line drawn, in millimetres. */
+  wheelDragStep: number;
+  /** One mouse wheel notch while something is being turned, in degrees. */
+  wheelTurnStep: number;
   /** How fast shifting the 3D view follows the mouse, a slider from 1 to 9; at 5 the grabbed point stays under the cursor (#1553). */
   panSpeed: number;
   /**

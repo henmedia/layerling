@@ -61,7 +61,7 @@ import { carriedOntoFace } from "@/lib/carryOntoFace";
 import { centerKeptOnce, keepsProportionsForUpdate, keepsProportionsOnAxis, proportionsKeptOnce } from "@/lib/keepProportions";
 import type { GroupHoleChange } from "@/lib/groupHoles";
 import { useWheelField } from "@/lib/useWheelField";
-import { wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
+import { lengthFieldWheelStep, wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
 import { createLatestRunner, type LatestRunner } from "@/lib/latestRunner";
 import { onManifoldReady } from "@/lib/manifoldHandle";
 import { pressureDiameter, type PaintToolMode } from "@/lib/paint";
@@ -2623,7 +2623,7 @@ export function WorkplaneViewport({
     const display = workspaceRef.current;
     const parsed = parseLengthInput(sectionOffsetDraftRef.current ?? "", display);
     const current = Number.isFinite(parsed) ? parsed : millimetersToDisplay(sign * settings.offset, display);
-    const base = wheelBaseStep(millimetersToDisplay(bounds.min, display), millimetersToDisplay(bounds.max, display), 0, lengthDisplayUnit(display).label === "in");
+    const base = lengthFieldWheelStep(wheelBaseStep(millimetersToDisplay(bounds.min, display), millimetersToDisplay(bounds.max, display), 0, lengthDisplayUnit(display).label === "in"));
     const next = wheelNextValue(current, direction, base, keys);
     const shown = String(Math.round(next * 1000) / 1000 || 0);
     sectionOffsetDraftRef.current = shown;
@@ -12380,6 +12380,7 @@ export function WorkplaneViewport({
               value={rulerDimensionEditing.value}
               autoFocus
               inputMode="text"
+              data-wheel-step="length"
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => event.currentTarget.select()}
               onChange={(event) => setRulerDimensionEditing((edit) => edit && { ...edit, value: event.target.value })}
@@ -12401,6 +12402,7 @@ export function WorkplaneViewport({
               value={rulerDuplicateEditing.value}
               autoFocus
               inputMode="text"
+              data-wheel-step="length"
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => event.currentTarget.select()}
               onChange={(event) => setRulerDuplicateEditing((edit) => edit && { ...edit, value: event.target.value })}
@@ -12422,6 +12424,7 @@ export function WorkplaneViewport({
               value={rulerCoordinateEditing.value}
               autoFocus
               inputMode="text"
+              data-wheel-step="length"
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => event.currentTarget.select()}
               onChange={(event) => setRulerCoordinateEditing((edit) => edit && { ...edit, value: event.target.value })}

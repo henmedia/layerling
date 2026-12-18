@@ -1224,6 +1224,7 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
         type="text"
         // A coordinate may be below zero: the decimal keypad of a phone has no minus sign.
         inputMode="text"
+        data-wheel-step="length"
         value={draft ?? shown}
         onFocus={(event) => {
           cancelledRef.current = false;

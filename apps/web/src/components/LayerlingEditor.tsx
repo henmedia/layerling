@@ -350,6 +350,8 @@ import { useRememberedFlag } from "@/lib/useRememberedFlag";
 import { BUG_REPORT_ERROR_EVENT, BUG_REPORT_FILE, bugReportText, rememberBugReportEvent, type BugReportEvent } from "@/lib/bugReport";
 import type { SaveFailureKind } from "@/lib/saveFailureDiagnosis";
 import { formatLengthMm, lengthDisplayUnit } from "@/lib/measurementUnits";
+import { setWheelSettings } from "@/lib/wheelValueStep";
+import { installWheelForNumberFields } from "@/lib/wheelAnyField";
 import { tightBendShown } from "@/lib/cadTightBends";
 import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, formatAxisAngles, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
 import { wrapMeshAroundCylinder, type CylinderWrapError } from "@/lib/cylinderWrap";
@@ -3804,6 +3806,17 @@ export function LayerlingEditor({
       : Number.isFinite(initialPlacementElevation) ? initialPlacementElevation : 0;
   });
   const [workspaceSettings, setWorkspaceSettings] = useState<WorkplaneWorkspaceSettings>(() => normalizeWorkspaceSettings(initialWorkspace));
+  // The mouse wheel's steps are read wherever a field or a drag turns it; they follow the settings from here.
+  useLayoutEffect(() => {
+    setWheelSettings({
+      fieldStep: workspaceSettings.wheelFieldStep,
+      dragStep: workspaceSettings.wheelDragStep,
+      turnStep: workspaceSettings.wheelTurnStep,
+      millimetersPerUnit: lengthDisplayUnit(workspaceSettings).millimetersPerUnit,
+    });
+  }, [workspaceSettings]);
+  // Every number field without a wheel of its own takes the wheel once clicked into.
+  useEffect(() => installWheelForNumberFields(window), []);
   // Hover hints off (Discussion #2400): the browser's own title hints are taken away while the mouse is over them.
   // Or only over the 3D view and the sketch, with the ribbon's hints kept (Discussion #2459).
   useEffect(

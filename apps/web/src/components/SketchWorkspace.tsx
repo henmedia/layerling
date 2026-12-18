@@ -1483,6 +1483,7 @@ export function SketchWorkspace({
       <input
         type="text"
         inputMode="text"
+        data-wheel-step="length"
         className="sketch-corner-input"
         value={cornerDraft ?? (activeCornerDialog ? formatLengthMm(readSketchCornerSize(activeCornerDialog), 2) : "")}
         onChange={(e) => setCornerDraft(e.target.value)}
@@ -4152,6 +4153,7 @@ export function SketchWorkspace({
                   ref={typedLineLengthRef}
                   value={typedLine.length}
                   inputMode="text"
+                  data-wheel-step="length"
                   aria-invalid={lengthInvalid || typedLineOffPlate}
                   onFocus={(event) => event.currentTarget.setSelectionRange(event.currentTarget.value.length, event.currentTarget.value.length)}
                   onChange={(event) => {
@@ -4234,6 +4236,7 @@ export function SketchWorkspace({
               value={editingBoxSize.value}
               autoFocus
               inputMode="text"
+              data-wheel-step="length"
               aria-label={t(editingBoxSize.axis === "x" ? "sketch.boxWidth" : "sketch.boxDepth")}
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => event.currentTarget.select()}
@@ -4266,6 +4269,7 @@ export function SketchWorkspace({
               value={editingDimension.value}
               autoFocus
               inputMode="text"
+              data-wheel-step="length"
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => event.currentTarget.select()}
               onChange={(event) => setEditingDimension((prev) => prev ? { ...prev, value: event.target.value } : null)}
@@ -4730,6 +4734,7 @@ function SketchImageInspector({
                   className="sketch-image-number-input"
                   type="text"
                   inputMode="decimal"
+                  data-wheel-step="length"
                   autoFocus
                   value={calibrateDraft}
                   onFocus={(event) => selectWholeValue(event.currentTarget)}
@@ -5220,6 +5225,7 @@ function SketchImagePositionField({
       <input
         type="text"
         inputMode="text"
+        data-wheel-step="length"
         onFocus={(event) => selectWholeValue(event.currentTarget)}
         value={draft}
         disabled={disabled}

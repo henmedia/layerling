@@ -14852,6 +14852,43 @@ html[data-theme="dark"] .pattern-picker-empty {
   font-variant-numeric: tabular-nums;
 }
 
+/* A step of the mouse wheel (wheelValueStep.ts): the field with its unit, and a line under it. */
+.workspace-wheel-step {
+  align-items: start;
+}
+
+.workspace-wheel-step > label {
+  padding-top: 4px;
+}
+
+.workspace-wheel-step-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #756657;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.workspace-wheel-step-field input {
+  width: 110px;
+  height: 26px;
+  padding: 0 8px;
+  color: #61482f;
+  background: #fff;
+  border: 1px solid #dacfc2;
+  border-radius: 2px;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.workspace-select.workspace-wheel-step > small {
+  display: block;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
 .workspace-printer-play-values {
   grid-column: 2;
   display: flex;
@@ -16765,6 +16802,16 @@ html[data-theme="dark"] .workspace-printer-play-field {
 }
 
 html[data-theme="dark"] .workspace-printer-play-field input {
+  color: #ddccb9;
+  background: #35281b;
+  border-color: #5e4c3a;
+}
+
+html[data-theme="dark"] .workspace-wheel-step-field {
+  color: #b9a58f;
+}
+
+html[data-theme="dark"] .workspace-wheel-step-field input {
   color: #ddccb9;
   background: #35281b;
   border-color: #5e4c3a;
