@@ -58,6 +58,15 @@ import { visibleWorkArea, type VisibleWorkArea } from "@/lib/visibleWorkArea";
  * the pen put down or lifted mid-drag must not take the drag over nor end it (Antigravity, round 28). `held` says
  * whether a pointer is still down: a drag whose pointer was lifted where its end never arrived is anyone's to end.
  */
+/**
+ * Chrome reports a lost pointer capture in the middle of a drag too, when the element holding it is drawn anew; the
+ * button is still down then and the drag goes on. Only a capture lost with no button held is the end of a drag whose
+ * pointerup never came (#2825: a quick drag in Chrome was taken back as if Esc had been pressed).
+ */
+export function captureLostMidDrag(event: { type: string; buttons?: number }) {
+  return event.type === "lostpointercapture" && (event.buttons ?? 0) !== 0;
+}
+
 export function pointerOwnsDrag(drag: { pointerId: number } | null | undefined, pointerId: number, held: (pointerId: number) => boolean = () => true) {
   return !drag || drag.pointerId === pointerId || !held(drag.pointerId);
 }
@@ -221,6 +230,7 @@ export function TransformOverlay({
   };
   const finishTransform = (event: Parameters<typeof onFinishTransform>[0]) => {
     if (foreignPointer(event)) return;
+    if (captureLostMidDrag(event)) return;
     if (event.type === "lostpointercapture") dragPointerRef.current = null;
     // A handle can be drawn anew under the pointer while it is dragged, so its hover is let go too.
     setLinkedFields("hover", []);
@@ -307,7 +317,7 @@ export function TransformOverlay({
           onPointerUp={(event) => !foreignPointer(event) && onFinishTransform(event)}
           onPointerCancel={(event) => !foreignPointer(event) && onFinishTransform(event)}
           onLostPointerCapture={(event) => {
-            if (foreignPointer(event)) return;
+            if (foreignPointer(event) || captureLostMidDrag(event)) return;
             dragPointerRef.current = null;
             onFinishTransform(event);
           }}
