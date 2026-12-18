@@ -1,5 +1,5 @@
 import { transformMesh } from "@/lib/editorMeshCore";
-import { brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
+import { BRICK_KEYS, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -35,4 +35,21 @@ export function brickSettingsPatch(shape: WorkplaneShape, change: BrickFields): 
     z: shape.z + was[2] - now[2],
     elevation: (shape.elevation ?? 0) + was[1] - now[1],
   };
+}
+
+/**
+ * An update of a building brick through MCP (update_object), as the panel makes it: the settings asked for are brought
+ * within their limits and the box follows them, the middle of the underside staying in place. When a size is asked for
+ * as well, that size is what the part gets: the box and the place are left as asked and the part is stretched to it.
+ */
+export function brickUpdatePatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  const change = Object.fromEntries(BRICK_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as BrickFields;
+  const fitted = brickSettingsPatch(shape, change);
+  const sizeAsked = "width" in patch || "depth" in patch || "height" in patch || "size" in patch;
+  const out: Partial<WorkplaneShape> = { ...patch };
+  for (const [key, value] of Object.entries(fitted)) {
+    if ((BRICK_KEYS as string[]).includes(key)) Object.assign(out, { [key]: value });
+    else if (!sizeAsked && !(key in patch)) Object.assign(out, { [key]: value });
+  }
+  return out;
 }

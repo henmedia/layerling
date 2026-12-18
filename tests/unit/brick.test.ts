@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, brickEntrySettings, brickMeasures, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber } from "@/lib/brick";
 import { brickManifold, brickTriangles } from "@/lib/brickGeometry";
-import { brickSettingsPatch } from "@/lib/brickEdit";
+import { brickSettingsPatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { transformMesh } from "@/lib/editorMeshCore";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
@@ -194,5 +194,18 @@ describe("building bricks", () => {
     await expect(pack([{ ...shape(), brickType: "figure" } as never]).then(importLylProject)).rejects.toThrow(/brickType/);
     await expect(pack([{ ...shape(), brickHollow: "yes" } as never]).then(importLylProject)).rejects.toThrow(/brickHollow/);
     await expect(pack([{ ...shape(), brickLength: 0 } as WorkplaneShape]).then(importLylProject)).rejects.toThrow(/brickLength/);
+  });
+
+  it("takes a size asked for through MCP together with a setting as it is asked, and fits the box without one", () => {
+    const stretched = { ...shape({ x: 4 } as never), depth: 40, height: 30 } as WorkplaneShape;
+    // A size and a setting: the setting is taken (within its limits), the box and the place stay as asked.
+    expect(brickUpdatePatch(stretched, { size: 50, brickLength: 6 })).toEqual({ size: 50, ...brickSettings({ ...stretched, brickLength: 6 }) });
+    const wide = brickUpdatePatch(stretched, { width: 120, brickLength: 99 });
+    expect(wide).toMatchObject({ width: 120, brickLength: BRICK_LIMITS.brickLength.max });
+    expect(wide).not.toHaveProperty("depth");
+    expect(wide).not.toHaveProperty("height");
+    expect(wide).not.toHaveProperty("x");
+    // A setting alone: the box follows it.
+    expect(brickUpdatePatch(shape(), { brickPlates: 1 })).toMatchObject({ brickPlates: 1, height: brickNaturalSize({ brickPlates: 1 }).height, x: 0, z: 0, elevation: 0 });
   });
 });
