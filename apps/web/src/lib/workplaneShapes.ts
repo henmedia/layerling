@@ -270,7 +270,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "brick"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);

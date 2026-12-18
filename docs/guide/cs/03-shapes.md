@@ -33,6 +33,7 @@ Knihovna nabízí:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pro úchopy, {{ui:shape.patties}}, deska se vzorem pro šablony a razítka, a {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, které pouze měří a neexportuje se.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devíti stylech pro okna, dveře, střechy a štíty), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} a {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** stavebnicové kostky v obvyklém rozměru výstupků v každé velikosti: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, střechy, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} a velké a mini kostky.
 
 Trojúhelník získáte dvěma způsoby. {{ui:shape.polygon}} se třemi stranami tvoří rovnoramenný trojúhelník, obdobu střechy v Tinkercadu. {{ui:shape.wedge}} má pravoúhlý trojúhelník. Oba jsou skutečné trojboké hranoly. Pro trojúhelníkový otvor tvar zkopírujte, zmenšete, přepněte na výřez a zarovnejte přes {{ui:editor.tool.centerOnWorkplane}} nebo {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centruje trojstranný {{ui:shape.polygon}} na jeho vlastní geometrický střed, nikoli podle ohraničujícího kvádru, zatímco {{ui:editor.tool.centerOnWorkplane}} a {{ui:shape.wedge}} používají ohraničující kvádr — nejmenší kvádr obklopující tvar, takže i polovina čtverce má stejné krajní rozměry jako celý čtverec. Vyhledávání [[Ctrl]]+[[K]] najde oba tvary i pod názvem „triangle“ a mnohoúhelník pod názvem „roof“. Vlastnosti klínu ukazují také {{ui:prop.wedgeAngle}}, úhel jeho šikmé plochy vůči podložce. Zadejte úhel a výška se při stejné šířce přizpůsobí, což se hodí k naklonění pracovní roviny na ploše.
 
@@ -451,3 +452,15 @@ Příklad (měřítko N): 12 × 8 mm s rámem 0,8 mm, zábradlí na všech čty�
 Při pohledu shora drážka míří od vás: otočte tvar tak, aby mířila k horní straně dílu, jak bude viset. Plochý strop komory je krátký most, který se tiskne bez podpěr.
 
 ![Klíčová dírka jako otvor s otvorem pro hlavu, délkou drážky, drážkou pro dřík a hranou ve vlastnostech.](shot:keyhole)
+
+## Stavebnicové kostky
+
+V oddílu {{ui:library.section.bricks}} má knihovna kostky, které pasují na výstupky kostek, které už máš: destičky, kostky, hladké destičky, základní desky, střechy, kulaté kostky, kužely, rohové destičky, oblouky a kostky s otvory. Každá položka je jen začátek; ve vlastnostech z ní uděláš jakoukoli velikost. Staví se podle rozměrů, které systém používá desítky let: 8 mm od výstupku k výstupku, destička vysoká 3,2 mm a kostka vysoká tři destičky. Vznikají jen jednoduché díly, bez nápisů na výstupcích, bez figurek a bez jména výrobce.
+
+- {{ui:brick.type}} mění druh dílu. Destička, kostka, hladká destička i základní deska jsou {{ui:brick.type.block}}: liší se jen výškou, výstupky a spodkem.
+- {{ui:brick.commonSize}} hned vybere běžnou velikost. {{ui:brick.length}} a {{ui:brick.width}} počítají výstupky, {{ui:brick.plates}} počítá destičky: 1 je destička, 3 kostka. Řádek pod tím uvádí velikost v mm a u střechy její sklon.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} dá hladkou destičku, {{ui:brick.studs.center}} posunovací destičku. {{ui:brick.hollow}} přidá trubičky, které drží výstupky pod kostkou; když je vypneš, spodek je plný jako u základní desky.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} všechno zdvojnásobí, {{ui:brick.scale.mini}} zmenší na polovinu.
+- {{ui:brick.play}} přizpůsobí vůli tvé tiskárně: nejdřív vytiskni kostku 2 × 2 a vyzkoušej ji na kostkách, které máš. Příliš pevně: zvyš o 0,05; příliš volně: sniž.
+
+Rámeček se řídí nastavením. Tažením za rámeček se díl jen roztáhne a pak už na jiné kostky nepasuje. Kostky tiskni výstupky nahoru, bez podpěr.

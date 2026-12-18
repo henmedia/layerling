@@ -451,3 +451,7 @@ Linjen under {{ui:pipeClamp.parts}} viser hvilken skrue (ISO 4762) og mutter som
 Sett ovenfra peker sporet bort fra deg: drei formen så den peker mot toppen av delen slik den henger. Kammerets flate tak er en kort bro, som skrives ut uten støtte.
 
 ![Et nøkkelhullfeste som hull, med hodehull, sporlengde, skaftspor og leppe i egenskapene.](shot:keyhole)
+
+## Byggeklosser
+
+Under {{ui:library.section.bricks}} har biblioteket byggeklosser som passer på knottene på klossene du allerede har: plater, klosser, fliser, grunnplater, takstein, runde klosser, kjegler, hjørneplater, buer og klosser med hull. I egenskapene gir {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} og {{ui:brick.plates}} hvilken som helst størrelse, og {{ui:brick.play}} tilpasser pasningen til skriveren din. Bare enkle deler lages, uten tekst på knottene og uten merkenavn. Skriv ut klossene med knottene opp, uten støtte.

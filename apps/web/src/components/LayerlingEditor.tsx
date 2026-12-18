@@ -367,6 +367,8 @@ import { ENTRY_STAIRS_KEYS, type EntryStairsFields } from "@/lib/entryStairs";
 import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_KEYS, type GratingPlatformFields } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
+import { BRICK_KEYS, type BrickFields } from "@/lib/brick";
+import { brickSettingsPatch } from "@/lib/brickEdit";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
@@ -21286,6 +21288,18 @@ export function LayerlingEditor({
           Object.entries(fitted).forEach(([key, value]) => {
             if (sizeAsked && (key === "x" || key === "z" || key === "elevation")) return;
             if (!(key in patch)) Object.assign(patch, { [key]: value });
+          });
+        }
+        if (target.kind === "brick" && BRICK_KEYS.some((key) => params[key] !== undefined)) {
+          // A building brick: its settings are brought within their limits and its box follows them, as in the panel, unless
+          // a size is asked for as well (then the part is stretched as asked and stays where it is).
+          const change = Object.fromEntries(BRICK_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as BrickFields;
+          const fitted = brickSettingsPatch(target, change);
+          const sizeAsked = "width" in patch || "depth" in patch || "height" in patch || "size" in patch;
+          Object.entries(fitted).forEach(([key, value]) => {
+            if ((BRICK_KEYS as string[]).includes(key)) Object.assign(patch, { [key]: value });
+            else if (sizeAsked && (key === "x" || key === "z" || key === "elevation")) return;
+            else if (!(key in patch)) Object.assign(patch, { [key]: value });
           });
         }
         if (target.kind === "vase" && params.vase !== undefined) {

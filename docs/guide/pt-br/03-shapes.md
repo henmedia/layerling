@@ -451,3 +451,7 @@ A linha sob {{ui:pipeClamp.parts}} informa qual parafuso (ISO 4762) e porca comp
 Visto de cima, a fenda aponta para longe de você: gire a forma para que aponte para o topo da peça como ela vai ficar pendurada. O teto plano da câmara é uma ponte curta, que imprime sem suportes.
 
 ![Um suporte furo de fechadura como furo, com furo da cabeça, comprimento da ranhura, ranhura da haste e aba nas propriedades.](shot:keyhole)
+
+## Blocos de montar
+
+Em {{ui:library.section.bricks}} a biblioteca tem blocos de encaixe que servem nos pinos dos blocos que você já tem: placas, blocos, placas lisas, placas base, inclinados, blocos redondos, cones, placas de canto, arcos e blocos com furos. Nas propriedades, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} e {{ui:brick.plates}} criam qualquer tamanho, e {{ui:brick.play}} ajusta o encaixe à sua impressora. Só são criadas peças simples, sem letras nos pinos nem nome de fabricante. Imprima os blocos com os pinos para cima, sem suportes.

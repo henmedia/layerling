@@ -33,6 +33,7 @@ What the library offers:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, the {{ui:shape.knurl}} for grips, {{ui:shape.patties}}, a plate with a pattern for stencils and stamps, and the {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** the {{ui:shape.ruler}}, which is only a measuring tool and never shows up in an export.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in nine styles for windows, doors, roofs and signs), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} and {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** clamping bricks of the common stud system in every size: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, slopes, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}}, and large and mini bricks.
 
 You get a triangle in two ways: the {{ui:shape.polygon}} with three sides is an isosceles triangle, the "Roof" of Tinkercad, and the {{ui:shape.wedge}} is a right triangle. Both are true triangular prisms. For a triangular hole, copy the shape, make the copy smaller, mark it as a hole and line it up with {{ui:editor.tool.centerOnWorkplane}} or {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centres a three-sided {{ui:shape.polygon}} on its own geometric centre rather than its bounding box, while {{ui:editor.tool.centerOnWorkplane}} and {{ui:shape.wedge}} use the bounding box, the smallest box that encloses the shape, so a halved square still counts as a whole square. The command search ([[Ctrl]]+[[K]]) also finds both shapes under "triangle", and the polygon under "roof". The wedge's properties also show {{ui:prop.wedgeAngle}}, the angle of its slope to the plate. Type an angle and the height changes to match at the same width, which is handy for setting a face workplane at an angle.
 
@@ -451,3 +452,15 @@ The line under {{ui:pipeClamp.parts}} tells you which screw (ISO 4762) and nut t
 Seen from above, the slot points away from you: turn the shape so it points to the top of the part as it hangs. The chamber's flat ceiling is a short bridge, which prints without supports.
 
 ![A keyhole hanger as a hole, with head hole, slot length, shank slot and lip in the properties.](shot:keyhole)
+
+## Building bricks
+
+Under {{ui:library.section.bricks}} the library has clamping bricks that fit the studs of the bricks you already have: plates, bricks, tiles, baseplates, slopes, round bricks, cones, corner plates, arches and bricks with pin holes. Each entry is a starting point; the properties make any size of it. They are built to the measures the system has used for decades: 8 mm from stud to stud, a plate 3.2 mm high and a brick three plates high. Only plain parts are made, without lettering on the studs, figures or a maker's name.
+
+- {{ui:brick.type}} changes the kind of part. A plate, a brick, a tile and a baseplate are all {{ui:brick.type.block}}: they differ only in height, studs and underside.
+- {{ui:brick.commonSize}} picks a usual size at once. {{ui:brick.length}} and {{ui:brick.width}} count studs, {{ui:brick.plates}} counts plates: 1 is a plate, 3 a brick. The line under it gives the size in mm and, for a slope, its angle.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} makes a tile, {{ui:brick.studs.center}} a jumper plate. {{ui:brick.hollow}} gives the tubes that grip the studs below; switched off, the underside is solid as on a baseplate.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} doubles everything, {{ui:brick.scale.mini}} halves it.
+- {{ui:brick.play}} adjusts the fit to your printer: print a 2 × 2 brick first and try it on bricks you have. Too tight, raise it by 0.05; too loose, lower it.
+
+The box follows the settings. Dragging the box only stretches the part, and then it no longer fits other bricks. Print bricks with the studs up, without supports.
