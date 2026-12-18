@@ -5563,6 +5563,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "inspector.surfaceTileGap": "Distanza",
   "inspector.surfaceTileFromBottom": "Dal bordo inferiore",
   "inspector.surfaceTileHint": "Dimensione e distanza restano esattamente come impostate, il motivo centrato su ogni faccia; attorno a un corpo rotondo la distanza viene arrotondata un poco perché ci stia un numero intero. Dal bordo inferiore la prima fila comincia proprio in basso e arriva fino al primo strato, per un brim.",
+  "inspector.surfaceTileChecker": "Scacchiera (%)",
+  "inspector.surfaceTileCheckerHint": "Una casella su due, come su una scacchiera, tanto meno profonda o alta. Al 100 % sporge solo una casella su due; con «Come parte a sé» la scacchiera viene in due colori. Attorno a un corpo ci sta un numero pari.",
   "inspector.surfaceTileProfileHint": "Piatto dà pareti ripide; appuntito crea piramidi, arrotondato e semicircolare dei cuscinetti.",
   "surfaceTexture.timber": "Graticcio",
   "inspector.surfaceSpacingTimber": "Larghezza del campo",

@@ -5484,6 +5484,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "inspector.surfaceTileGap": "Écart",
   "inspector.surfaceTileFromBottom": "Depuis le bord inférieur",
   "inspector.surfaceTileHint": "La taille et l'écart restent exactement comme réglés, le motif centré sur chaque face ; autour d'un corps rond, l'écart est un peu arrondi pour qu'un nombre entier en fasse le tour. Depuis le bord inférieur, la première rangée commence tout en bas et descend jusqu'à la première couche – pour une bordure (brim).",
+  "inspector.surfaceTileChecker": "Damier (%)",
+  "inspector.surfaceTileCheckerHint": "Une case sur deux, comme sur un échiquier, d'autant moins profonde ou haute. À 100 %, seule une case sur deux ressort – avec « Comme pièce à part » le damier est en deux couleurs. Autour d'un corps, un nombre pair en fait le tour.",
   "inspector.surfaceTileProfileHint": "Plat donne des parois raides ; pointu fait des pyramides, rond et demi-rond des coussins.",
   "surfaceTexture.timber": "Colombages",
   "inspector.surfaceSpacingTimber": "Largeur des panneaux",

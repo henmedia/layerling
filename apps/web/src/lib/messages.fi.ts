@@ -5481,6 +5481,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "inspector.surfaceTileGap": "Väli",
   "inspector.surfaceTileFromBottom": "Alareunasta alkaen",
   "inspector.surfaceTileHint": "Koko ja väli pysyvät täsmälleen asetettuina, ja kuvio keskitetään jokaiselle pinnalle; pyöreän kappaleen ympärillä väliä pyöristetään hieman, jotta kehälle mahtuu tasaluku. Alareunasta alkaen ensimmäinen rivi lähtee heti pohjasta ja ulottuu ensimmäiseen kerrokseen saakka – esimerkiksi lieriksi.",
+  "inspector.surfaceTileChecker": "Shakkilauta (%)",
+  "inspector.surfaceTileCheckerHint": "Joka toinen ruutu, kuten shakkilaudalla, tämän verran matalampi. 100 %:ssa vain joka toinen ruutu erottuu – ”Omana osanaan” -valinnalla laudasta tulee kaksivärinen. Kappaleen ympäri mahtuu parillinen määrä.",
   "inspector.surfaceTileProfileHint": "Tasainen tekee pystysuorat seinämät; terävä muodostaa pyramideja, pyöreä ja puolipyöreä pehmeitä tyynyjä.",
   "surfaceTexture.timber": "Ristikkorakenne",
   "inspector.surfaceSpacingTimber": "Ruudun leveys",

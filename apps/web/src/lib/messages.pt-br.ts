@@ -5487,6 +5487,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "inspector.surfaceTileGap": "Espaço",
   "inspector.surfaceTileFromBottom": "A partir da borda inferior",
   "inspector.surfaceTileHint": "O tamanho e o espaço ficam exatamente como definidos, com o padrão centralizado em cada face; em volta de um sólido redondo, o espaço é arredondado um pouco para fechar um número inteiro na volta. A partir da borda inferior, a primeira fileira começa bem embaixo e vai até a primeira camada – para uma borda (brim).",
+  "inspector.surfaceTileChecker": "Tabuleiro de xadrez (%)",
+  "inspector.surfaceTileCheckerHint": "Uma casa sim, outra não, como num tabuleiro de xadrez, tanto menos funda ou alta. Em 100 % só uma casa a cada duas se destaca – com “Como peça própria” o tabuleiro sai em duas cores. Em volta de um sólido fecha um número par.",
   "inspector.surfaceTileProfileHint": "Plano cria paredes íngremes; pontiagudo forma pirâmides; arredondado e semicircular formam almofadas.",
   "surfaceTexture.timber": "Enxaimel",
   "inspector.surfaceSpacingTimber": "Largura do painel",

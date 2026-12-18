@@ -5487,6 +5487,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "inspector.surfaceTileGap": "Rés",
   "inspector.surfaceTileFromBottom": "Az alsó éltől",
   "inspector.surfaceTileHint": "A méret és a rés pontosan úgy marad, ahogy beállítod, a minta minden lapon középre kerül; kerek testen a rés kissé kerekítve van, hogy egész szám fusson körbe. Az alsó éltől az első sor rögtön az alján kezdődik, és az első rétegig ér – karimához.",
+  "inspector.surfaceTileChecker": "Sakktábla (%)",
+  "inspector.surfaceTileCheckerHint": "Minden második mező, mint a sakktáblán, ennyivel kevésbé mély vagy magas. 100 %-nál csak minden második mező emelkedik ki – a „Külön részként” beállítással a tábla kétszínű. Test körül páros szám fut körbe.",
   "inspector.surfaceTileProfileHint": "A lapos meredek falakat ad; a hegyes piramisokat, a kerek és a félkerek párnákat készít.",
   "surfaceTexture.timber": "Favázas fal",
   "inspector.surfaceSpacingTimber": "Mezőszélesség",

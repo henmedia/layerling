@@ -585,6 +585,13 @@ export type SurfaceTextureSettings = {
   tileGap: number;
   /** Squares and triangles: the first row starts right at the bottom edge and reaches down to the first layer (for a brim). */
   tileFromBottom: boolean;
+  /**
+   * Squares as a checkerboard (Discussion #2801): every other square, as the dark ones of a chessboard, only this share
+   * less deep (raised: less high), 0 to 1. 0: all alike; 1: they stay at the surface, and only the others stand out or
+   * are pressed in - with the pattern as a part of its own, the board's second colour. Round a body an even number goes
+   * round, so the board closes at the seam (see fitTiles).
+   */
+  tileChecker: number;
   /** Bark: which tree's (the spacing is the size of its pieces or marks). */
   barkType: SurfaceTextureBarkType;
   /** Wood grain: which wood, and how the piece was cut from the trunk. */
@@ -692,6 +699,7 @@ export const SURFACE_TEXTURE_DEFAULTS: Readonly<SurfaceTextureSettings> = Object
   roofGap: 0.3,
   tileGap: 2,
   tileFromBottom: false,
+  tileChecker: 0,
   barkType: "oak",
   woodType: "oak",
   woodCut: "log",
@@ -751,6 +759,7 @@ export const SURFACE_TEXTURE_LIMITS: Record<NumberKey, [number, number]> = {
   roofWidth: [0, 200],
   roofGap: [0, 5],
   tileGap: [0.2, 50],
+  tileChecker: [0, 1],
   ringWidth: [0.3, 20],
   woodKnots: [0, 12],
   woodWobble: [0, 1],
@@ -2245,7 +2254,17 @@ function tileValue(u: number, v: number, s: SurfaceTextureSettings, layout: Surf
     // A top or bottom all round is seen along z; round a body and flat along the axis.
     ov = t.v[axis >= 3 ? (layout.projection === "allRound" ? 1 : acrossAxes(s.axis)[1]) : layout.projection === "flat" ? acrossAxes(s.axis)[1] : 2];
   }
-  return tileRise(tileInside(u - ou, v - ov, s, t), t, s.profile);
+  const rise = tileRise(tileInside(u - ou, v - ov, s, t), t, s.profile);
+  return s.pattern === "squares" && s.tileChecker > 0 && checkerOdd(u - ou, v - ov, t) ? rise * (1 - s.tileChecker) : rise;
+}
+
+/**
+ * Whether the square a point belongs to, the grid beginning at (0, 0), is one of a checkerboard's other squares. A point
+ * in a gap belongs to the nearer square: the gap's middle divides them, so a wall is as high as the square it bounds.
+ */
+function checkerOdd(x: number, y: number, t: SurfaceTiles) {
+  const half = t.gap / 2;
+  return (Math.floor((x + half) / t.period) + Math.floor((y + half) / t.period)) % 2 !== 0;
 }
 
 function valueNoise(x: number, y: number, z: number) {
@@ -3673,6 +3692,8 @@ function fitTiles(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Array
     const gapFor = (k: number) => (triangles ? (C / k - s.spacing) / SQRT3 : C / k - s.spacing);
     let k = Math.max(1, Math.round(C / t.period));
     if (k > 1 && gapFor(k) < s.tileGap / 2) k -= 1;
+    // A checkerboard closes at the seam only with an even number round: the nearer even one whose gap still holds.
+    if (!triangles && s.tileChecker > 0 && k % 2 === 1 && k > 1) k = C / t.period > k && gapFor(k + 1) >= s.tileGap / 2 ? k + 1 : k - 1;
     // A body too thin for a single tile and half a gap round it keeps the gap as set, with a seam.
     if (gapFor(k) >= s.tileGap / 2) {
       t = tilesOf(s, gapFor(k));
@@ -4113,7 +4134,7 @@ function patternExtras(s: SurfaceTextureSettings, layout: SurfaceTextureLayout) 
   if (s.pattern === "carbon") return [s.carbonWeave, s.carbonCross];
   if (s.pattern === "siding") return [s.sidingLap, s.sidingGap, s.direction === "inward", layout.sidingRows ?? null];
   if (s.pattern === "bricks") return [s.brickBond, s.brickJoint, layout.rowHeight ?? s.brickHeight, layout.rowOrigin ?? 0, layout.brickAxes ?? null, layout.capBricks ?? null];
-  if (tilePattern(s)) return [s.tileGap, s.tileFromBottom, layout.tiles ?? null];
+  if (tilePattern(s)) return [s.tileGap, s.tileFromBottom, s.pattern === "squares" ? s.tileChecker : 0, layout.tiles ?? null];
   if (s.pattern === "timber") return [s.timberHeight, s.timberBeam, s.timberRails, s.timberBracing, s.timberGrain, s.patternPart, layout.timber ?? null];
   if (s.pattern === "stones") return [s.seed, s.stoneVary, s.stoneRound, s.stoneJoint, layout.stones?.ranges ?? null];
   if (s.pattern === "roof") return [s.roofType, s.roofWidth, s.roofGap, s.seed, s.direction === "inward", layout.roofEave ?? null];

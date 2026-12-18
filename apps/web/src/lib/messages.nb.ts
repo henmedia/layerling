@@ -5481,6 +5481,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "inspector.surfaceTileGap": "Mellomrom",
   "inspector.surfaceTileFromBottom": "Fra bunnkanten",
   "inspector.surfaceTileHint": "Størrelse og mellomrom forblir nøyaktig som angitt, med mønsteret midtstilt på hver flate; rundt et rundt legeme rundes mellomrommet litt av slik at et helt antall går rundt. Med «Fra bunnkanten» starter den første raden helt nederst og rekker ned til det første laget – til en bord.",
+  "inspector.surfaceTileChecker": "Sjakkbrett (%)",
+  "inspector.surfaceTileCheckerHint": "Hvert annet felt, som på et sjakkbrett, så mye mindre dypt eller høyt. Ved 100 % står bare hvert annet felt fram – med «Som egen del» blir brettet tofarget. Rundt et legeme går et partall rundt.",
   "inspector.surfaceTileProfileHint": "«Flat» gir bratte vegger; «Spiss» lager pyramider, mens «Rund» og «Halvrund» lager puter.",
   "surfaceTexture.timber": "Bindingsverk",
   "inspector.surfaceSpacingTimber": "Feltbredde",

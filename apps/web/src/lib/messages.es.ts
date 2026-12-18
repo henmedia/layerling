@@ -5578,6 +5578,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "inspector.surfaceTileGap": "Separación",
   "inspector.surfaceTileFromBottom": "Desde el borde inferior",
   "inspector.surfaceTileHint": "El tamaño y la separación quedan exactamente como los ajustas, el dibujo centrado en cada cara; alrededor de un cuerpo redondo la separación se redondea un poco para que dé la vuelta un número entero. Desde el borde inferior, la primera fila empieza justo abajo y llega hasta la primera capa, para un brim.",
+  "inspector.surfaceTileChecker": "Tablero de ajedrez (%)",
+  "inspector.surfaceTileCheckerHint": "Una casilla de cada dos, como en un tablero de ajedrez, tanto menos profunda o alta. Al 100 % solo sobresale una casilla de cada dos; con «Como pieza propia» el tablero sale en dos colores. Alrededor de un cuerpo da la vuelta un número par.",
   "inspector.surfaceTileProfileHint": "Plano da paredes empinadas; en punta hace pirámides, y redondo y semicircular, cojines.",
   "surfaceTexture.timber": "Entramado de madera",
   "inspector.surfaceSpacingTimber": "Ancho del panel",

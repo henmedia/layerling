@@ -5498,6 +5498,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "inspector.surfaceTileGap": "Tussenruimte",
   "inspector.surfaceTileFromBottom": "Vanaf de onderrand",
   "inspector.surfaceTileHint": "Grootte en tussenruimte blijven precies zoals ingesteld, het patroon gecentreerd op elk vlak; rond een rond lichaam wordt de tussenruimte iets afgerond, zodat er een heel aantal rondom past. Vanaf de onderrand begint de eerste rij helemaal onderaan en reikt tot in de eerste laag – voor een brim.",
+  "inspector.surfaceTileChecker": "Schaakbord (%)",
+  "inspector.surfaceTileCheckerHint": "Elk tweede vak, zoals op een schaakbord, zoveel minder diep of hoog. Bij 100 % steekt alleen elk tweede vak uit – met ‘Als eigen onderdeel’ wordt het bord tweekleurig. Rond een lichaam past een even aantal.",
   "inspector.surfaceTileProfileHint": "Vlak geeft steile wanden; spits maakt piramides, rond en halfrond kussentjes.",
   "surfaceTexture.timber": "Vakwerk",
   "inspector.surfaceSpacingTimber": "Vakbreedte",

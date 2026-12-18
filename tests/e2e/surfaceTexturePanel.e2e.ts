@@ -416,12 +416,24 @@ describe("the surface texture card in a shape's settings", () => {
     expect(card(panel).textContent).toContain("pointed makes pyramids");
     choosePattern(panel, "Triangles");
     expect(rangeNamed(panel, "Triangle size")?.value).toBe("6.00");
+    // The checkerboard is the squares' alone (Discussion #2801).
+    expect(rangeNamed(panel, "Checkerboard (%)")).toBeUndefined();
     await act(async () => button(panel, "Apply texture")!.click());
     expect(calls.applied[0]).toMatchObject({ pattern: "triangles", spacing: 6, tileGap: 2, tileFromBottom: true, profile: "flat", direction: "outward" });
     // Leaving them gives knurling its own spacing and direction back.
     choosePattern(panel, "Knurling");
     expect(rangeNamed(panel, "Spacing")?.value).toBe("3.00");
     expect(selectWith(panel, "outward")?.value).toBe("inward");
+  });
+
+  it("makes a checkerboard of the squares, every other one lower, and hands the share to the editor (Discussion #2801)", async () => {
+    const { panel, calls } = mount(cylinder);
+    choosePattern(panel, "Squares");
+    expect(rangeNamed(panel, "Checkerboard (%)")?.value).toBe("0");
+    expect(card(panel).textContent).toContain("Every other square, as on a chessboard");
+    type(rangeNamed(panel, "Checkerboard (%)")!, "100");
+    await act(async () => button(panel, "Apply texture")!.click());
+    expect(calls.applied[0]).toMatchObject({ pattern: "squares", spacing: 4, tileGap: 2, tileChecker: 1, direction: "outward" });
   });
 
   it("starts a bark at its tree's size and depth, with the annual rings on the ends", () => {

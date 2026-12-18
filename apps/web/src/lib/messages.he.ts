@@ -5640,6 +5640,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.surfaceTileGap": "רווח",
   "inspector.surfaceTileFromBottom": "מהקצה התחתון",
   "inspector.surfaceTileHint": "הגודל והרווח נשארים בדיוק כפי שנקבעו, הדוגמה ממורכזת על כל פאה; סביב גוף עגול הרווח מעוגל מעט כך שמספר שלם מקיף אותו. «מהקצה התחתון», השורה הראשונה מתחילה ממש בתחתית ומגיעה עד השכבה הראשונה – ל-brim.",
+  "inspector.surfaceTileChecker": "לוח שחמט (%)",
+  "inspector.surfaceTileCheckerHint": "כל משבצת שנייה, כמו בלוח שחמט, פחות עמוקה או גבוהה בשיעור הזה. ב־100 % בולטת רק כל משבצת שנייה – עם «כחלק נפרד» הלוח יוצא בשני צבעים. סביב גוף עובר מספר זוגי.",
   "inspector.surfaceTileProfileHint": "שטוח נותן דפנות תלולות; מחודד יוצר פירמידות, עגול וחצי עגול יוצרים כריות.",
   "surfaceTexture.timber": "בית קורות (Fachwerk)",
   "inspector.surfaceSpacingTimber": "רוחב לוח",
