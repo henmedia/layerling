@@ -1175,8 +1175,9 @@ function NoteText({
         onChange(event.target.value);
       }}
       onKeyDown={(event) => {
+        if (event.nativeEvent.isComposing) return;
         // Enter keeps the text, Escape takes it back to how it was; Shift+Enter starts a new line.
-        if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+        if (event.key === "Enter" && !event.shiftKey) {
           event.preventDefault();
           event.stopPropagation();
           event.currentTarget.blur();
@@ -1233,6 +1234,7 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
         onChange={(event) => setDraft(event.currentTarget.value)}
         onBlur={commit}
         onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return;
           if (event.key === "Enter") {
             event.preventDefault();
             event.stopPropagation();
