@@ -973,6 +973,8 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       // Read here without the geometry module, which this file stays clear of; the same order skadisOpenEdgesValue keeps.
       const edges = typeof open === "string" ? ["left", "right", "top", "bottom"].filter((edge) => open.toLowerCase().split(/[\s,]+/).includes(edge)) : [];
       entry.skadisOpenEdges = edges.length > 0 ? edges.join(",") : undefined;
+      // The slot back's eight-sided slots (Discussion #2844); anything else is the round slot, which is left out.
+      entry.skadisRailSlot = (source.skadisRailSlot ?? fallbackEntry?.skadisRailSlot) === "octagon" ? "octagon" : undefined;
     }
     if (kind === "port") {
       entry.cornerFillet = optionalShapeNumber(source.cornerFillet, fallbackEntry?.cornerFillet, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);

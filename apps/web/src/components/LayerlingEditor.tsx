@@ -289,7 +289,7 @@ import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyNam
 import { nameForNewGroup } from "@/lib/groupName";
 import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
-import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness } from "@/lib/skadisGeometry";
+import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
 import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_GEAR_BACKLASH, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
@@ -21100,6 +21100,8 @@ export function LayerlingEditor({
         }
         // Open edges: "" (or only unknown names) leaves the settings without them, which is left out above, so closed all round is set here.
         if (target.kind === "skadis" && typeof params.skadisOpenEdges === "string" && settings.skadisOpenEdges === undefined) patch.skadisOpenEdges = undefined;
+        // The slot back's slots (Discussion #2844): "round" is the setting left out, so it is set here; only a slot back keeps one.
+        if (target.kind === "skadis" && params.skadisRailSlot !== undefined) patch.skadisRailSlot = skadisRailSlotSetting(params.skadisRailSlot, patch.skadisPart ?? target.skadisPart);
         // A rounded box with a radius of its own at each corner is built from those: one radius set here takes their
         // place, or the body would not change.
         if (settings.cornerFillet !== undefined && target.cornerFillets) patch.cornerFillets = undefined;

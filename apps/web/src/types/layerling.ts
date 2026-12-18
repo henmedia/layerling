@@ -729,6 +729,11 @@ export type ShapeCustomization = {
    * holds the other half of each slot: "left", "right", "top" and "bottom", comma-separated; unset is closed all round.
    */
   skadisOpenEdges?: string;
+  /**
+   * Slot Back (skadisPart rail) only: the slots' kind (Discussion #2844). "round" (left out) is the slot for round pegs
+   * 20 mm across; "octagon" the eight-sided slot for eight-sided pegs 17 mm across the flats.
+   */
+  skadisRailSlot?: "round" | "octagon";
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
@@ -2223,6 +2228,11 @@ export type WorkplaneShape = {
    * holds the other half of each slot: "left", "right", "top" and "bottom", comma-separated; unset is closed all round.
    */
   skadisOpenEdges?: string;
+  /**
+   * Slot Back (skadisPart rail) only: the slots' kind (Discussion #2844). "round" (left out) is the slot for round pegs
+   * 20 mm across; "octagon" the eight-sided slot for eight-sided pegs 17 mm across the flats.
+   */
+  skadisRailSlot?: "round" | "octagon";
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */

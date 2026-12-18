@@ -519,7 +519,7 @@ export type SkadisGeometryOptions = Pick<
   Partial<Pick<WorkplaneShape, SkadisExtraKey>>;
 
 /** The bin's label holder and dividers, the bin's and cup's grip notches, and the board's slot chamfer and split. */
-export type SkadisExtraKey = "tClipSeatCut" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges" | "skadisScrewSpacing" | "skadisScrewSize" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert";
+export type SkadisExtraKey = "tClipSeatCut" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges" | "skadisRailSlot" | "skadisScrewSpacing" | "skadisScrewSize" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert";
 
 /*
  * The parts beside the hook: a bin, a round cup and the pegboard itself, as SKÅPA and Skrädda make
@@ -1060,15 +1060,23 @@ export function skadisBoardPieces(width: number, height: number, bed: number, cl
 /*
  * The slot back and its peg (Discussion #2449): the other common way to hang things on a wall, with parts that slide
  * down onto round pegs instead of hooking into slots. The back is a plate with upright slots in its back face, 25 mm
- * apart and centred, as many as its width holds; each is open at the top and ends in a round stop at the bottom. A
- * slot is narrow at the back face (15.3 mm) and widens 45° to 20.3 mm deeper in, 5 mm deep in all, so the peg's head
- * goes in from above and cannot come out towards the front. These are the measures of the openly published slot that
- * many grid walls use, on the 25 mm grid of their boards, so their pegs fit as well as this peg does.
+ * apart and centred, as many as its width holds; each is open at the bottom and ends in a round stop near the top, so
+ * the part is set on the pegs from above and hangs on them by its stops (Discussion #2844: the slots ran the other way
+ * round before, open at the top, and such a part slid off again). A slot is narrow at the back face (15.3 mm) and
+ * widens 45° to 20.3 mm deeper in, 5 mm deep in all, so the peg's head goes in from below and cannot come out towards
+ * the front. These are the measures of the openly published slot that many grid walls use, on the 25 mm grid of their
+ * boards, so their pegs fit as well as this peg does. That wall's pegs come with a dimple (the older ones) or with
+ * snaps (the newer ones) that click into a matching slot; this slot has neither, so both kinds slide in and out freely.
  *
  * The peg is that head on a short neck: 20 mm across, 1 mm straight, narrowing 45° to the 15 mm neck, 4.8 mm tall in
  * all, with a countersunk hole for a 4 mm screw. Screwed to a wall or a plank it carries any slot back; it is printed
  * standing on its neck. With 0.2 mm less height than the slot is deep and 0.15 mm room on each side, the back lies
  * flat against the wall.
+ *
+ * The back can have eight-sided slots instead (skadisRailSlot "octagon", Discussion #2844), for grid walls whose own
+ * pegs are eight-sided and 17 mm across the flats: 13.75 mm wide at the back face, widening to 17 mm, 2.5 mm deep in
+ * all, with an eight-sided stop the peg cannot turn in. Only the measures a part needs to fit are taken; the shape is
+ * drawn here, and it has no click either.
  *
  * Something to hold is drawn on the back's front and combined with it, as with the hook plate. The slots have fixed
  * measures, so drawing the back bigger gives more slots, not wider ones.
@@ -1080,7 +1088,7 @@ const RAIL_SLOT_NECK_DEPTH = 1.288;
 export const SKADIS_RAIL_SLOT_DEPTH = 5;
 /** The distance between the slots: the grid of the boards they hang on. */
 export const SKADIS_RAIL_PITCH = 25;
-/** How far the centre of a slot's round stop lies above the back's bottom edge. */
+/** How far the centre of a slot's stop lies below the back's top edge. */
 export const SKADIS_RAIL_STOP = 12.5;
 /** The least material in front of the slots and beside the outermost ones. */
 export const SKADIS_RAIL_FRONT = 1.5;
@@ -1106,16 +1114,45 @@ export function skadisRailSlots(width: number) {
   return Array.from({ length: count }, (_, index) => (index - (count - 1) / 2) * SKADIS_RAIL_PITCH);
 }
 
-/** Where the round stop of every slot lies: 12.5 mm above the bottom, or in the middle of a back lower than 25 mm. */
+/** How far below the top edge the stop of every slot lies: 12.5 mm, or in the middle of a back lower than 25 mm. */
 export function skadisRailStop(height: number) {
   return Math.min(SKADIS_RAIL_STOP, Math.max(MIN_SKADIS_RAIL_HEIGHT, height) / 2);
 }
 
+/** The slot's kind: round for round pegs 20 mm across, or eight-sided for eight-sided pegs 17 mm across the flats. */
+export type SkadisRailSlot = "round" | "octagon";
+export const SKADIS_RAIL_SLOTS: readonly SkadisRailSlot[] = ["round", "octagon"];
+/** The eight-sided slot: its width at the back face and deep inside (across the flats), and its whole depth. */
+export const SKADIS_RAIL_OCTAGON_NECK = 13.75;
+export const SKADIS_RAIL_OCTAGON_HEAD = 17;
+export const SKADIS_RAIL_OCTAGON_DEPTH = 2.5;
+/** How deep the eight-sided slot stays narrow behind the back face, and how deep it is at its full width. */
+const RAIL_OCTAGON_NECK_DEPTH = 0.1;
+const RAIL_OCTAGON_HEAD_DEPTH = 0.2;
+
+export function normalizeSkadisRailSlot(value?: string | null): SkadisRailSlot {
+  return SKADIS_RAIL_SLOTS.includes(value as SkadisRailSlot) ? (value as SkadisRailSlot) : "round";
+}
+
+/**
+ * The slot kind a changed shape stores, from what a caller asked for: "octagon" on a slot back, and nothing for the
+ * round slot or on any other part, which has no slots of this kind. A value that is neither is refused, not guessed.
+ */
+export function skadisRailSlotSetting(value: unknown, part?: string | null): "octagon" | undefined {
+  if (value !== "round" && value !== "octagon") throw new Error("skadisRailSlot must be round or octagon");
+  return value === "octagon" && normalizeSkadisPart(part) === "rail" ? "octagon" : undefined;
+}
+
 /**
  * Half the slot's cross-section, from its axis outwards, as (half width, depth into the back). It starts 1 mm behind
- * the back face so that the cut leaves no skin there.
+ * the back face so that the cut leaves no skin there. The eight-sided slot's widths are those across its flats.
  */
-export function railSlotHalfProfile(): Ring {
+export function railSlotHalfProfile(slot: SkadisRailSlot = "round"): Ring {
+  if (slot === "octagon") {
+    const neck = SKADIS_RAIL_OCTAGON_NECK / 2;
+    const head = SKADIS_RAIL_OCTAGON_HEAD / 2;
+    return [[0, -1], [neck, -1], [neck, RAIL_OCTAGON_NECK_DEPTH], [head, SKADIS_RAIL_OCTAGON_DEPTH - RAIL_OCTAGON_HEAD_DEPTH], [head, SKADIS_RAIL_OCTAGON_DEPTH], [0, SKADIS_RAIL_OCTAGON_DEPTH]];
+  }
   const neck = SKADIS_RAIL_SLOT_NECK / 2;
   const head = SKADIS_RAIL_SLOT_HEAD / 2;
   return [[0, -1], [neck, -1], [neck, RAIL_SLOT_NECK_DEPTH], [head, RAIL_SLOT_NECK_DEPTH + (head - neck)], [head, SKADIS_RAIL_SLOT_DEPTH], [0, SKADIS_RAIL_SLOT_DEPTH]];
@@ -1949,7 +1986,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
 
   if (plan.part === "label") return keep(keep(Manifold.cube([width, height, plan.depth])).translate([-width / 2, 0, -plan.depth / 2]));
 
-  if (plan.part === "rail") return skadisRailSolid(runtime, width, height, plan.depth, keep);
+  if (plan.part === "rail") return skadisRailSolid(runtime, width, height, plan.depth, normalizeSkadisRailSlot(options.skadisRailSlot), keep);
   if (plan.part === "railPeg") return skadisRailPegSolid(runtime, keep);
   if (plan.part === "openGrid") return openGridBoardSolid(runtime, width, height, openGridIsLite("openGrid", plan.depth), keep);
   if (plan.part === "openGridSnap") return openGridSnapSolid(runtime, openGridIsLite("openGridSnap", plan.depth), keep);
@@ -2140,20 +2177,27 @@ function counterClockwise(ring: Ring): Ring {
 
 /**
  * The slot back: a plate whose back face lies at -depth / 2, with its slots cut into that face. Each slot is its
- * cross-section run straight from the round stop up through the top edge, and the same cross-section turned round the
- * stop's centre for the round end the peg rests in.
+ * cross-section run straight from below the bottom edge up to the stop, and the same cross-section turned round the
+ * stop's centre for the end the peg rests in: round, or with eight sides for the eight-sided slot. The eight-sided end
+ * is turned so that two of its flats carry on the slot's straight sides, and widened so that its flats, not its
+ * corners, lie at the profile's widths.
  */
-function skadisRailSolid(runtime: ManifoldToplevel, width: number, height: number, depth: number, keep: Keep): Solid {
+function skadisRailSolid(runtime: ManifoldToplevel, width: number, height: number, depth: number, slot: SkadisRailSlot, keep: Keep): Solid {
   const { Manifold } = runtime;
   const back = -depth / 2;
   const plate = keep(keep(Manifold.cube([width, height, depth])).translate([-width / 2, 0, back]));
-  const half = railSlotHalfProfile();
+  const half = railSlotHalfProfile(slot);
   // The whole cross-section as (x, -depth into the back), so that it lies along +z after the turn below.
   const section = counterClockwise([...half, ...half.slice().reverse().map(([x, d]): [number, number] => [-x, d])].map(([x, d]) => [x, -d]));
-  const stop = skadisRailStop(height);
+  const stop = height - skadisRailStop(height);
+  const end = () => {
+    if (slot !== "octagon") return keep(Manifold.revolve([counterClockwise(half)], 64));
+    const flats = 1 / Math.cos(Math.PI / 8);
+    return keep(keep(keep(Manifold.revolve([counterClockwise(half)], 8)).rotate([0, 0, 22.5])).scale([flats, flats, 1]));
+  };
   const cuts = skadisRailSlots(width).flatMap((x) => [
-    keep(keep(keep(Manifold.extrude([section], height - stop + 1)).rotate([-90, 0, 0])).translate([x, stop, back])),
-    keep(keep(Manifold.revolve([counterClockwise(half)], 64)).translate([x, stop, back])),
+    keep(keep(keep(Manifold.extrude([section], stop + 1)).rotate([-90, 0, 0])).translate([x, -1, back])),
+    keep(end().translate([x, stop, back])),
   ]);
   return keep(plate.subtract(keep(Manifold.union(cuts))));
 }
