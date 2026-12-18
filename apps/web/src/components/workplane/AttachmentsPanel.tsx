@@ -4,7 +4,7 @@ import { Check, Download, Eye, FileImage, FileText, Trash2, Upload, X } from "lu
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { formatFileSize } from "@/lib/formatFileSize";
 import { markEscapeHandled } from "@/lib/escapeHandled";
-import { t, tPlural, type MessageKey } from "@/lib/i18n";
+import { getLanguage, t, tPlural, type MessageKey } from "@/lib/i18n";
 import {
   ATTACHMENT_LIMITS,
   AttachmentError,
@@ -45,10 +45,12 @@ const PROBLEM_KEYS: Record<AttachmentProblem, MessageKey> = {
  * each message uses the ones it has a place for ({name}, {kind}, {types}, {size}, {files}, {total}).
  * {size} is the limit of the file's own type.
  */
-function problemText(problem: AttachmentProblem, name = "") {
+export function problemText(problem: AttachmentProblem, name = "") {
+  const type = attachmentTypeForFileName(name);
+  const kind = !type ? "" : type.extension === "txt" && getLanguage() !== "en" ? t("shape.text") : type.label;
   return t(PROBLEM_KEYS[problem], {
     name,
-    kind: attachmentTypeForFileName(name)?.label ?? "",
+    kind,
     types: attachmentAcceptList(", "),
     // The size a file of this name may have: its type's own limit (`maxBytes`).
     size: attachmentMaxBytes(name) / MB,
