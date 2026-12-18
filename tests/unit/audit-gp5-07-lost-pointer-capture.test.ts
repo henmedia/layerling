@@ -207,7 +207,9 @@ describe("a capture lost with no button reported while the pointer is still down
       expect(captureLostMidDrag({ type: "lostpointercapture", buttons: 0, pointerId: 7 })).toBe(false);
       // A Mac trackpad (tap and drag) reports no button here while the finger is down.
       act(() => { window.dispatchEvent(pointerEvent("pointerdown", { buttons: 0, pointerId: 7 })); });
-      expect(captureLostMidDrag({ type: "lostpointercapture", buttons: 0, pointerId: 7 })).toBe(true);
+      expect(captureLostMidDrag({ type: "lostpointercapture", buttons: 0, pointerId: 7, pointerType: "mouse" })).toBe(true);
+      // A finger reports its button while down: no button there is the end of a touch whose release never came.
+      expect(captureLostMidDrag({ type: "lostpointercapture", buttons: 0, pointerId: 7, pointerType: "touch" })).toBe(false);
       // Another pointer's capture is not this one's.
       expect(captureLostMidDrag({ type: "lostpointercapture", buttons: 0, pointerId: 8 })).toBe(false);
       // Only a lost capture counts, never a pointercancel.
@@ -218,5 +220,17 @@ describe("a capture lost with no button reported while the pointer is still down
       act(() => root.unmount());
       host.remove();
     }
+  });
+
+  it("lets every pointer go when the last view that keeps them is gone", () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    act(() => { root.render(createElement(function Probe() { useHeldPointers({ current: new Set<number>() }); return null; })); });
+    act(() => { window.dispatchEvent(pointerEvent("pointerdown", { buttons: 0, pointerId: 9 })); });
+    expect(captureLostMidDrag({ type: "lostpointercapture", buttons: 0, pointerId: 9, pointerType: "mouse" })).toBe(true);
+    act(() => root.unmount());
+    host.remove();
+    expect(captureLostMidDrag({ type: "lostpointercapture", buttons: 0, pointerId: 9, pointerType: "mouse" })).toBe(false);
   });
 });

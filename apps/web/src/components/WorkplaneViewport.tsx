@@ -6332,6 +6332,8 @@ export function WorkplaneViewport({
     };
     const move = (moveEvent: PointerEvent) => {
       if (moveEvent.pointerId !== event.pointerId) return;
+      // A mouse or pen moving with no button held cannot be dragging: its release never came (a lost capture is not the end any more, #2838).
+      if ((moveEvent.pointerType === "mouse" || moveEvent.pointerType === "pen") && moveEvent.buttons === 0) { cleanup(true); return; }
       const point = pivotReferenceAt(moveEvent.clientX, moveEvent.clientY, moveEvent.shiftKey)
         ?? resolvePivotDragPoint(state, moveEvent.clientX, moveEvent.clientY, latest ?? start, moveEvent.shiftKey);
       if (!point) return;

@@ -63,17 +63,19 @@ import { visibleWorkArea, type VisibleWorkArea } from "@/lib/visibleWorkArea";
  * button is still down then and the drag goes on. Only a capture lost with no button held is the end of a drag whose
  * pointerup never came (#2825: a quick drag in Chrome was taken back as if Esc had been pressed).
  */
-export function captureLostMidDrag(event: { type: string; buttons?: number; pointerId?: number }) {
+export function captureLostMidDrag(event: { type: string; buttons?: number; pointerId?: number; pointerType?: string }) {
   if (event.type !== "lostpointercapture") return false;
   // Bit 0 is the primary button, finger or pen tip: the one that holds a drag. A right button held on its own is not it.
   if (((event.buttons ?? 0) & 1) !== 0) return true;
   // A Mac trackpad (tap and drag, three-finger drag) can report no button on this event while the pointer is still down
-  // (#2838): the pointer is held as long as its pointerup has not come.
-  return event.pointerId !== undefined && heldPointerIds.has(event.pointerId);
+  // (#2838): the pointer is held as long as its pointerup has not come. Not a finger: it reports the button while it
+  // is down, and a finger whose capture is lost without an end would keep the drag for good.
+  return event.pointerType !== "touch" && event.pointerId !== undefined && heldPointerIds.has(event.pointerId);
 }
 
 /** The pointers down anywhere on the page now, kept by `useHeldPointers` for `captureLostMidDrag`. */
 const heldPointerIds = new Set<number>();
+let heldPointerUsers = 0;
 
 export function pointerOwnsDrag(drag: { pointerId: number } | null | undefined, pointerId: number, held: (pointerId: number) => boolean = () => true) {
   return !drag || drag.pointerId === pointerId || !held(drag.pointerId);
@@ -90,7 +92,16 @@ export function useHeldPointers(held: { current: Set<number> }) {
     window.addEventListener("pointerup", up, true);
     window.addEventListener("pointercancel", up, true);
     window.addEventListener("blur", clear);
+    const hide = () => { if (document.visibilityState !== "visible") clear(); };
+    heldPointerUsers += 1;
+    window.addEventListener("pagehide", clear);
+    document.addEventListener("visibilitychange", hide);
     return () => {
+      // The last view to go lets every pointer go: a release after that would never reach the set.
+      heldPointerUsers -= 1;
+      if (heldPointerUsers <= 0) { heldPointerUsers = 0; heldPointerIds.clear(); }
+      window.removeEventListener("pagehide", clear);
+      document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("pointerdown", down, true);
       window.removeEventListener("pointerup", up, true);
       window.removeEventListener("pointercancel", up, true);
