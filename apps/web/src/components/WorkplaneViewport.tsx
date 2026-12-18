@@ -303,6 +303,8 @@ type WorkplaneViewportProps = {
   onCancelInteraction?: () => void;
   onEditSketch?: () => void;
   onOpenGroup?: (id: string) => void;
+  /** A double click on empty space centred the view at this spot on the plate level (#2849). */
+  onViewCentredAt?: (x: number, z: number) => void;
   /** Opens a closed group and selects one of its parts: a click on a size pinned on a part inside it (Discussion #2464). */
   onOpenGroupPart?: (groupId: string, partId: string) => void;
   /** Pins or lets go sizes of several bodies, or of a part inside a closed group, as one step (Discussion #2464). */
@@ -2262,6 +2264,7 @@ export function WorkplaneViewport({
   onCancelInteraction,
   onEditSketch,
   onOpenGroup,
+  onViewCentredAt,
   onOpenGroupPart,
   onUpdatePins,
   boxActions,
@@ -4947,7 +4950,7 @@ export function WorkplaneViewport({
     || tapeDeleteModeRef.current || tapeMoveModeRef.current || sectionMeasureModeRef.current || moldPreviewRef.current?.openingPick
     || workplaneModeRef.current || faceSketchPickRef.current || cruiseAssetRef.current || carryIdsRef.current?.length,
   );
-  const emptyPressRef = useViewportDoubleClick({ threeRef, hostRef, shapesRef, selectedIdsRef, workspaceRef, pivotPickModeRef, toolBlocksDoubleClick, drawnWorkplane, onEditSketch, onOpenGroup });
+  const emptyPressRef = useViewportDoubleClick({ threeRef, hostRef, shapesRef, selectedIdsRef, workspaceRef, pivotPickModeRef, toolBlocksDoubleClick, drawnWorkplane, onEditSketch, onOpenGroup, onViewCentredAt });
 
   useEffect(() => {
     // Each design opens in the projection the app preference asks for. The

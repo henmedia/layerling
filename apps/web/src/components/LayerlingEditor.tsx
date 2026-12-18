@@ -29427,6 +29427,7 @@ export function LayerlingEditor({
           onEditSketch={beginSketchEdit}
           onOpenGroup={selectedShapes.length === 1 && canEditGroup(selectedShape) ? openGroupForEditing : undefined}
           onOpenGroupPart={openGroupPartForEditing}
+          onViewCentredAt={(x, z) => { if (buildPlates.count > 1) buildPlates.follow(plateIndexAt(workspaceSettingsRef.current, x, z)); }}
           onUpdatePins={updatePins}
           boxActions={boxActions}
           onCentreTextOnCircle={centreCurvedTextOnBody}
