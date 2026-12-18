@@ -6553,7 +6553,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       // The wings and the star knob (Discussion #2498). Another shape of the nut takes its standard size again.
       const gripInput = {
         threadNutSize: patch.nutSize ?? (headChanged ? undefined : shape.threadNutSize),
-        threadWingWidth: patch.wingWidth ?? shape.threadWingWidth,
+        threadWingWidth: patch.wingWidth ?? (headChanged ? undefined : shape.threadWingWidth),
         threadKnobLobes: patch.knobLobes ?? shape.threadKnobLobes,
         threadKnobNotch: patch.knobNotch ?? shape.threadKnobNotch,
       };

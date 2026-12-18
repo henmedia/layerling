@@ -68,7 +68,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /The lid cannot be built as an exact body/i, key: "lid.error.kernelUnknown" },
   { pattern: /Drawing source contains/i, key: "error.drawingNoGeometry" },
   // Profiles turned, swept, lofted, trimmed or with rounded or chamfered ends (cadProfileSolid.ts), and lofts.
-  { pattern: /profile solid (is not valid|is inside out|are not valid|does not keep)|A loft through its sections did not become one solid/i, key: "error.solidNotValid" },
+  { pattern: /profile solid (is not valid|is inside out|are not valid|does not keep)|A loft through its sections did not become one solid|A profile layer (did not become one solid|has invalid bounds or no outline)|Profile layers require an extrusion|The layered profile did not become one solid/i, key: "error.solidNotValid" },
   // A slotted hole's straight section and a sloped profile's rounded rims (cadProfileSolid.ts).
   { pattern: /A slotted hole's section has no width/i, key: "error.measuresOutOfRange" },
   { pattern: /A slotted hole needs one section of straight lines|The slotted hole (did not become one solid|is not a valid solid)|The sloped profile solid has no edges to round/i, key: "error.solidNotValid" },

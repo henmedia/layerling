@@ -1065,6 +1065,14 @@ describe("hammer head", () => {
     expect(footprint.depth).toBeCloseTo(10, 6);
   });
 
+  it("is never narrower than the shaft, which has no hub to stand out beside the bar", async () => {
+    const { threadWingWidthLimits } = await import("@/lib/threadGeometry");
+    const m8 = { role: "screw" as const, head: "hammer" as const, diameter: 8, pitch: 1.25, headDiameter: 19.2 };
+    expect(threadWingWidthLimits(m8).min).toBeCloseTo(8.4, 6);
+    // A wing head keeps its hub and the old minimum.
+    expect(threadWingWidthLimits({ ...m8, head: "wing" }).min).toBeCloseTo(3.2, 6);
+  });
+
   it("reaches the rectangle's edge along every ray", async () => {
     const { outlineRadius } = await import("@/lib/threadOutline");
     const bar = { kind: "bar" as const, halfSpan: 9, halfWidth: 5 };

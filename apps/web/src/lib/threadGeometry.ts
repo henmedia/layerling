@@ -633,7 +633,8 @@ export function threadNutSizeLimits(settings: Pick<ThreadSettings, "head" | "dia
 export function threadWingWidthLimits(settings: GripShape & { nutSize?: number }) {
   const span = settings.role === "nut" ? nutGripSize(settings) : settings.headDiameter;
   const standard = defaultThreadWingWidth(settings);
-  const min = Math.min(standard, Math.max(0.8, settings.diameter * 0.4));
+  // A hammer head has no hub like a wing's: narrower than the shaft it would leave the thread standing out beside the bar.
+  const min = Math.min(standard, settings.role !== "nut" && settings.head === "hammer" ? settings.diameter + 0.4 : Math.max(0.8, settings.diameter * 0.4));
   return { min, max: Math.max(standard, Math.min(settings.diameter * 3, span * 0.8)) };
 }
 
