@@ -30,4 +30,26 @@ describe("a hinge scaled the same all round takes its pin and leaf along (Discus
     if (!result.ok) throw new Error("not ok");
     expect(result.patches[0].patch.hingePinDiameter).toBeCloseTo(6, 6);
   });
+  it("takes cone size, corner radius and knuckle width along, and keeps the leaf within what the pin allows", () => {
+    const shape = { ...hinge(), hingeConeSize: 4, hingeCornerRadius: 2, hingeKnuckleWidth: 6 } as WorkplaneShape;
+    const up = hingeScaledPatch(shape, { width: shape.width * 2, depth: (shape.depth ?? shape.width) * 2, height: shape.height * 2 });
+    expect(up.hingeCornerRadius).toBeCloseTo(4, 6);
+    expect(up.hingeKnuckleWidth).toBeCloseTo(12, 6);
+    expect(up.hingeConeSize).toBeGreaterThan(4);
+    const down = hingeScaledPatch(shape, { width: shape.width / 2, depth: (shape.depth ?? shape.width) / 2, height: shape.height / 2 });
+    expect(down.hingeLeafThickness).toBeLessThanOrEqual(1.2);
+    expect(down.hingeKnuckleWidth).toBeGreaterThanOrEqual(1);
+  });
+  it("writes the leaf even when it was left to its default, and finds the depth in size", () => {
+    const shape = { ...hinge(), hingeLeafThickness: undefined, depth: undefined, size: 60 } as WorkplaneShape;
+    const patch = hingeScaledPatch(shape, { width: shape.width * 2, depth: 120, height: shape.height * 2 });
+    expect(patch.hingeLeafThickness).toBeGreaterThan(0);
+    expect(patch.hingePinDiameter).toBeDefined();
+  });
+  it("accepts sizes snapped to a grid within a few per cent, not a real stretch", () => {
+    const shape = hinge();
+    const depth = shape.depth ?? shape.width;
+    expect(hingeScaledPatch(shape, { width: shape.width * 2, depth: depth * 2.03, height: shape.height * 2 }).hingePinDiameter).toBeDefined();
+    expect(hingeScaledPatch(shape, { width: shape.width * 2, depth: depth * 1.5, height: shape.height * 2 }).hingePinDiameter).toBeUndefined();
+  });
 });

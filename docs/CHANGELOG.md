@@ -6,7 +6,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
-- **Hinge: scaled the same all round, its pin and leaf come along (Discussion #2845, lshantz):** A hinge made twice as big with Keep proportions (typed sizes, the handles with Shift, or Scale by percent) kept its pin at 3 mm and its leaf at their old thickness, so the pin sat loose and thin in the bores. Now the pin, the leaf thickness, the cone size, the corner rounding and the knuckle width grow with it. The play stays as set, being a printer's measure, and a change of one or two sizes leaves them alone.
+- **Hinge: scaled the same all round, its pin and leaf come along (Discussion #2845, lshantz):** A hinge made twice as big with Keep proportions (typed sizes, the handles with Shift, Scale by percent, a group opened again, the AI tool) kept its pin at 3 mm and its leaf at their old thickness, so the pin sat loose and thin in the bores. Now the pin, the leaf thickness, the cone size, the corner rounding and the knuckle width grow with it. The play stays as set, being a printer's measure, and a change of one or two sizes leaves them alone, and sizes snapped to the grid that differ by a few per cent still count as the same.
 
 - **Paint on a group says what is wrong:** With a group of separate parts selected, the greyed-out Paint button said "Select one solid, not a hole", as if a hole were selected. It now says that only a single body can be painted and that a group has to be ungrouped to paint its parts (Discussion #1198, dlguess).
 
