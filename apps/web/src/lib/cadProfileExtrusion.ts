@@ -2,7 +2,7 @@ import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { latchPlan } from "@/lib/latchShape";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
-import { GRATING_EXACT_MAX_CELLS, gratingPlatformCellCount, type GratingPlatformSolidFields } from "@/lib/modelPartSolid";
+import { CAGED_LADDER_EXACT_MAX_PIECES, GRATING_EXACT_MAX_CELLS, cagedLadderPieceCount, gratingPlatformCellCount, type CagedLadderSolidFields, type GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import * as THREE from "three";
@@ -2698,6 +2698,8 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
       return { kind: "gratingPlatform", fields, transform };
     }
     if (shape.kind === "entryStairs") return { kind: "entryStairs", fields, transform };
+    // A very tall, dense ladder keeps its mesh too (CAGED_LADDER_EXACT_MAX_PIECES).
+    if (cagedLadderPieceCount(fields as CagedLadderSolidFields) > CAGED_LADDER_EXACT_MAX_PIECES) return null;
     return { kind: "cagedLadder", fields, transform };
   }
   if (shape.kind === "pipeClamp") {

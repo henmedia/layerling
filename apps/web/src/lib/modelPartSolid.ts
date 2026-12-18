@@ -294,6 +294,18 @@ function hoopFace(cad: OcctKernel, cage: NonNullable<CagedLadderLayout["cage"]>,
   return cad.makeFace(cad.makeWire(edges));
 }
 
+/**
+ * The most pieces (rails, rungs, hoops, bars, brackets) a caged ladder's exact body is joined from. Antigravity's
+ * review: 238 pieces 9 s, 512 pieces 14 s and more past the worker's 30 s; a taller, denser ladder keeps its mesh,
+ * as it had before, in STEP files and for the edge tools.
+ */
+export const CAGED_LADDER_EXACT_MAX_PIECES = 300;
+
+/** How many pieces the ladder's exact body would join. */
+export function cagedLadderPieceCount(fields: CagedLadderSolidFields): number {
+  return cagedLadderPrisms(cagedLadderLayout(fields.height, fields)).length;
+}
+
 export function cagedLadderSolid(cad: OcctKernel, fields: CagedLadderSolidFields): ShapeHandle {
   const layout = cagedLadderLayout(fields.height, fields);
   const { sx, sz, shift } = cagedLadderPlacement(layout, fields);

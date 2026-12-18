@@ -132,6 +132,10 @@ describe("exact bodies of the grating platform, the entry stairs and the caged l
     const dense = { ...base, ...gratingPlatformNaturalSize(base), size: undefined } as WorkplaneShape;
     expect(cadModifierEnclosureForShape(dense)).toBeNull();
     expect(cadModifierEnclosureForShape(makeShape("gratingPlatform"))).not.toBeNull();
+    const ladder = makeShape("cagedLadder");
+    const tall = { ...ladder, height: 600, ladderCageEnd: 590, ladderHoopSpacing: 5 } as WorkplaneShape;
+    expect(cadModifierEnclosureForShape(tall)).toBeNull();
+    expect(cadModifierEnclosureForShape(ladder)).not.toBeNull();
   });
 
   it("gives the hoops of the cage true half ellipses", () => {
