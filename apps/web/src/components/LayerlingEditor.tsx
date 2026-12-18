@@ -1212,6 +1212,7 @@ function shapeTransformSnapshot(shape: WorkplaneShape): ShapeTransformSnapshot {
 }
 
 type ShapeMoveDelta = {
+  /** The move on the plane in the copy's own frame, turned about the vertical axis with it (Discussion #2822). */
   dx: number;
   dz: number;
   delevation: number;
@@ -1222,10 +1223,29 @@ type ShapeMoveDelta = {
 
 const ZERO_MOVE_DELTA: ShapeMoveDelta = { dx: 0, dz: 0, delevation: 0, rotationDelta: new THREE.Quaternion(), sizeFactors: SAME_SIZE };
 
+/** The turn about the vertical axis in radians (three.js: a turn by a maps the x axis to cos a, 0, -sin a). */
+function yawOfQuaternion(quaternion: THREE.Quaternion) {
+  const axis = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion);
+  return Math.hypot(axis.x, axis.z) < 1e-6 ? 0 : Math.atan2(-axis.z, axis.x);
+}
+
+/** A plane move turned about the vertical axis by `angle`. */
+function turnedOnPlane(dx: number, dz: number, angle: number) {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return { dx: dx * cos + dz * sin, dz: -dx * sin + dz * cos };
+}
+
+/**
+ * The move is kept in the frame of the copy it was made on, as Tinkercad repeats a duplicate: each new copy goes
+ * the same way relative to its own turn. A move and a turn repeated this way lay the copies on a circle, not on a
+ * straight line (Discussion #2822). Without a turn the frame is the world's and nothing changes.
+ */
 function shapeMoveDeltaBetween(from: ShapeTransformSnapshot, to: ShapeTransformSnapshot): ShapeMoveDelta {
+  const local = turnedOnPlane(to.x - from.x, to.z - from.z, -yawOfQuaternion(from.rotationQuaternion));
   return {
-    dx: to.x - from.x,
-    dz: to.z - from.z,
+    dx: local.dx,
+    dz: local.dz,
     delevation: to.elevation - from.elevation,
     rotationDelta: to.rotationQuaternion.clone().multiply(from.rotationQuaternion.clone().invert()),
     sizeFactors: sizeFactorsBetween(from.size, to.size),
@@ -1258,10 +1278,11 @@ function isZeroMoveDelta(delta: ShapeMoveDelta) {
 function applyShapeMoveDelta(source: WorkplaneShape, delta: ShapeMoveDelta): WorkplaneShape {
   // The resize comes first, in the copy's own axes, as its original was resized before it was turned on.
   const shape = resizedCopy(source, delta.sizeFactors);
+  const onPlane = turnedOnPlane(delta.dx, delta.dz, yawOfQuaternion(quaternionForShape(shape.parametricSource ?? shape)));
   const moved: WorkplaneShape = {
     ...shape,
-    x: shape.x + delta.dx,
-    z: shape.z + delta.dz,
+    x: shape.x + onPlane.dx,
+    z: shape.z + onPlane.dz,
     elevation: (shape.elevation ?? 0) + delta.delevation,
   };
   if (1 - Math.abs(delta.rotationDelta.w) < 1e-6) {

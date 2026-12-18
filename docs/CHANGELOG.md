@@ -12,6 +12,8 @@ code still carries it - so a lower number further down is older, not newer.
 > to save. Designs that are already saved are not affected. To be safe: save your work, close all layerling tabs and
 > windows and open layerling again. Tabs opened from this version on cope with the change.
 
+- **Duplicate with a move and a turn lays the copies on a circle (Discussion #2822, PabloJonesUK):** layerling repeats how you last moved and turned a copy, but the move kept its direction in the plan while the copies turned, so a move and a turn together made a straight row of turning copies. The move is now kept relative to the copy's own turn about the vertical axis, as Tinkercad repeats a duplicate: each further copy goes the same way relative to its own turn, so the copies lie on a circle (move 10 mm and turn 45°, and eight copies close an octagon). Without a turn nothing changes. Guide chapter 3 in all languages.
+
 - **Sketch: points and handles with Alt, and 8 for split handles (Discussion #2820, tomzehner1):** With Select, Alt (Option on a Mac) and a click on a point turns a corner into a smooth point and back. Alt held while grabbing a handle splits the handles, so only that side moves, in one undo step. The key 8 splits the handles of selected smooth points; with none selected it switches Split Bezier handles as before.
 
 - **Split: connectors placed by hand (PR #2815, marcus040473; Discussion #2695, JIMPFF):** Place by hand in the Split panel sets spots on the plane for dowels, plugs, magnets and dovetail tongues; a piece of the cut face without a spot keeps the automatic layout. The AI bridge takes them as `connectorSpots`. Not with a lip or interlocking teeth, which run along the whole cut.

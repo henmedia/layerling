@@ -218,5 +218,20 @@
     "guide": {
       "chapter": "sketches"
     }
+  },
+  {
+    "title": {
+      "en": "Duplicate: move and turn make a circle",
+      "da": "Dupliker: flyt og drej giver en cirkel",
+      "de": "Duplizieren: Verschieben und Drehen ergibt einen Kreis"
+    },
+    "body": {
+      "en": "When you move and turn a copy and press Ctrl+D again, each further copy now goes the same way relative to its own turn. The copies lie on a circle instead of a straight row. Without a turn nothing changes.",
+      "da": "Når du flytter og drejer en kopi og trykker Ctrl+D igen, går hver ny kopi nu samme vej i forhold til sin egen drejning. Kopierne ligger på en cirkel i stedet for en ret række. Uden drejning ændrer intet sig.",
+      "de": "Wenn du eine Kopie verschiebst und drehst und wieder Strg+D drückst, geht jede weitere Kopie jetzt denselben Weg relativ zu ihrer eigenen Drehung. Die Kopien liegen auf einem Kreis statt in einer geraden Reihe. Ohne Drehung ändert sich nichts."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
   }
 ]
