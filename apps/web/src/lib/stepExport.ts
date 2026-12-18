@@ -568,6 +568,32 @@ function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
  */
 const STEP_BODY_MIN_VOLUME = 0.001;
 
+/** True for a body of solids whose volume is a speck's; a shell, a surface or a volume the kernel cannot tell is none. */
+function isSpeck(brep: Brep, shape: Parameters<Brep["measureVolume"]>[0]): boolean {
+  try {
+    if (brep.getSolids(shape).length === 0) return false;
+    const volume = brep.measureVolume(shape);
+    return volume.ok && Number.isFinite(volume.value) && Math.abs(volume.value) < STEP_BODY_MIN_VOLUME;
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return false;
+  }
+}
+
+/** A part holding several solids without its specks, or null where nothing is left out. */
+function withoutSpecks(brep: Brep, shape: Parameters<Brep["measureVolume"]>[0]): unknown {
+  try {
+    const solids = brep.getSolids(shape);
+    if (solids.length < 2) return null;
+    const kept = solids.filter((solid) => !isSpeck(brep, solid));
+    if (kept.length === 0 || kept.length === solids.length) return null;
+    return kept.length === 1 ? kept[0] : brep.compound(kept);
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return null;
+  }
+}
+
 /** A thread, rod, screw, nut or tapped hole as its exact body, built and placed as the CAD worker does. */
 function buildThreadBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
   const part = cadModifierThreadForShape(shape);
@@ -1310,11 +1336,13 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
   try {
     const parts = (await buildScope(brep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS })).map((part) => ({ shape: toCadZUp(brep, part.solid), name: sanitizeStepPartName(part.name), color: part.color }));
 
+    // Specks of no volume stay out of the file (#2792): inside a part that holds several solids, and whole parts.
+    for (const part of parts) {
+      const kept = withoutSpecks(brep, part.shape);
+      if (kept) part.shape = kept as typeof part.shape;
+    }
     if (parts.length > 1) {
-      const solid = parts.filter((part) => {
-        const volume = brep.measureVolume(part.shape);
-        return !volume.ok || Math.abs(volume.value) >= STEP_BODY_MIN_VOLUME;
-      });
+      const solid = parts.filter((part) => !isSpeck(brep, part.shape));
       // Only specks go; if every body is one, all stay.
       if (solid.length > 0 && solid.length < parts.length) parts.splice(0, parts.length, ...solid);
     }
