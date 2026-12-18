@@ -58,5 +58,20 @@
     "guide": {
       "chapter": "shapes"
     }
+  },
+  {
+    "title": {
+      "en": "Split: a plain tongue and groove",
+      "da": "Opdeling: en almindelig not og fjeder",
+      "de": "Teilen: eine einfache Nut und Feder"
+    },
+    "body": {
+      "en": "Set the dovetail's flank angle to 0° and the tongue comes out square: the halves go together straight across the cut and slide along it, with the play you set. No more measuring and centring the tongue by hand.",
+      "da": "Sæt sinkens flankevinkel til 0°, så bliver tungen firkantet: delene stikkes sammen lige på tværs af snittet og kan skubbes langs det, med det spillerum du vælger. Du behøver ikke længere at måle og centrere tungen i hånden.",
+      "de": "Stell den Flankenwinkel des Schwalbenschwanzes auf 0°, dann wird die Leiste rechteckig: Die Hälften lassen sich senkrecht zur Schnittfläche zusammenstecken und entlang schieben, mit dem Spiel, das du einstellst. Kein Ausmessen und Zentrieren der Feder von Hand mehr."
+    },
+    "guide": {
+      "chapter": "solids"
+    }
   }
 ]

@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Split: a dovetail with 0° flanks is a plain tongue and groove (Discussion #2823, LauraMe2000):** The flank angle now goes down to 0° (it started at 5°). The tongue is then square: the halves go together straight across the cut and slide along it, with the play you set, but do not lock. Guide and MCP description say so.
+
 - **Italian: the sketch shape with the square icon is "Quadrato / rettangolo" (Pierfrancesco Vania, by email):** The Sketch shapes menu showed a square icon next to the name "Rettangolo", which confuses children who learn the two figures apart. The name now says both.
 
 ## 1.206.0

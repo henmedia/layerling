@@ -190,11 +190,12 @@ export const MAX_DOVETAIL_WIDTH = 30;
 export const MIN_DOVETAIL_DEPTH = 1.5;
 export const MAX_DOVETAIL_DEPTH = 15;
 /**
- * Each flank's lean from square to the cut face, in degrees. Below 5 a tongue hardly holds; at 30 - the flaps angle
+ * Each flank's lean from square to the cut face, in degrees. At 0 the tongue is square, a tongue and groove that goes
+ * together straight across the cut (Discussion #2823) but does not lock; at 30 - the flaps angle
  * OrcaSlicer and PrusaSlicer start their dovetail cut with - its top is already well over half as wide again, and a
  * tongue printed upright leans out no further than a print manages without supports.
  */
-export const MIN_DOVETAIL_ANGLE = 5;
+export const MIN_DOVETAIL_ANGLE = 0;
 export const MAX_DOVETAIL_ANGLE = 30;
 /** The tongues' turn from the cut face's long way, either way, in degrees: 90 lies across it. */
 export const MAX_DOVETAIL_TURN = 90;

@@ -70,7 +70,7 @@ describe("the dovetail's settings", () => {
   });
 
   it("hold every value within its field and keep the rest", () => {
-    expect(normalizeSplitConnectorOptions({ kind: "Dovetail", dovetailWidth: 1, dovetailDepth: 99, dovetailAngle: 2, dovetailTurn: 400 })).toEqual({
+    expect(normalizeSplitConnectorOptions({ kind: "Dovetail", dovetailWidth: 1, dovetailDepth: 99, dovetailAngle: -2, dovetailTurn: 400 })).toEqual({
       ...SPLIT_CONNECTOR_DEFAULTS, kind: "dovetail", dovetailWidth: MIN_DOVETAIL_WIDTH, dovetailDepth: MAX_DOVETAIL_DEPTH, dovetailAngle: MIN_DOVETAIL_ANGLE, dovetailTurn: MAX_DOVETAIL_TURN,
     });
     expect(normalizeSplitConnectorOptions({ dovetailWidth: "80", dovetailDepth: 0, dovetailAngle: 60, dovetailTurn: "-12,5" })).toMatchObject({
