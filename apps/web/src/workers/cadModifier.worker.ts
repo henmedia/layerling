@@ -538,6 +538,7 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
         if (kept.timeUp) timeUpMeshSolids.push(key);
         if (kept.report && part.hole && part.positions) exactHoleMeshBuilt = true;
         if (kept.report ? facetedReport(kept.report) : facetedMeshSolid(cad, part, restored)) facetedMeshSolids += 1;
+        if (!kept.report || kept.report.facets > 0) meshRebuiltSolids += 1;
         return restored;
       }
     } catch (error) {
@@ -553,6 +554,7 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   if (rebuilt.report) exactReports.push(rebuilt.report);
   if (rebuilt.report && part.hole && part.positions) exactHoleMeshBuilt = true;
   if (rebuilt.report ? facetedReport(rebuilt.report) : facetedMeshSolid(cad, part, solid)) facetedMeshSolids += 1;
+  if (!rebuilt.report || rebuilt.report.facets > 0) meshRebuiltSolids += 1;
   if (key !== null) {
     try {
       meshSolids.set(key, { brep: storedBrep(cad, solid), report: rebuilt.report, ...(timeUp ? { timeUp } : {}) });
@@ -629,6 +631,8 @@ const FACETED_HOLES_MAX_FACES = 3000;
  * (Antigravity round 32).
  */
 let facetedMeshSolids = 0;
+/** Number of solids in this prepare rebuilt from display meshes (without an exact parametric/STEP/BREP source). */
+let meshRebuiltSolids = 0;
 
 /**
  * Whether a mesh part rebuilt without an exact report kept (nearly) a face per triangle. Coplanar triangles are joined
@@ -951,6 +955,7 @@ function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[], guarded
   // Each try counts its own parts: a retry after releaseSession rebuilds them all again (Antigravity round 33).
   exactReports = [];
   facetedMeshSolids = 0;
+  meshRebuiltSolids = 0;
   exactHoleMeshBuilt = false;
   // A hole on its own, or a group of holes only, is the body to treat itself (#1055): it stays a
   // hole in the scene, and here it is built like a solid.
@@ -1017,6 +1022,7 @@ function reconstructPartsWithFallback(cad: OcctKernel, parts: CadModifierMeshPar
   }
   const keptReports = exactReports;
   const keptFaceted = facetedMeshSolids;
+  const keptMeshRebuilt = meshRebuiltSolids;
   // The second try may clear the whole session (a group that needs its second way), so neither body is kept alive across
   // it: the first as its BREP, the one taken as its BREP again, and the session is cleared before the result is put back.
   // The first pass's handles go before the second try, so the kernel never holds both passes at once (Antigravity round 38).
@@ -1034,6 +1040,7 @@ function reconstructPartsWithFallback(cad: OcctKernel, parts: CadModifierMeshPar
   if (taken === null) {
     exactReports = keptReports;
     facetedMeshSolids = keptFaceted;
+    meshRebuiltSolids = keptMeshRebuilt;
   }
   releaseSession(cad);
   return cad.fromBREP(taken ?? firstBrep);
@@ -1534,6 +1541,7 @@ function prepareSession(activeCad: OcctKernel, request: Extract<CadModifierWorke
   exactReports = [];
   timeUpMeshSolids = [];
   facetedMeshSolids = 0;
+  meshRebuiltSolids = 0;
   try {
     baseShape = reconstructPartsWithFallback(activeCad, request.parts);
   } finally {
@@ -1673,7 +1681,7 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
             : pulleyPlan?.kind === "core"
               ? (thickness) => shellThreadByCore(activeCad, solid, pulleyPlan.core, thickness, request.shellOpenings ?? "none", request.shellEdges)
               : loftCavity ? (thickness) => shellLoftByCavity(activeCad, solid, loftCavity, thickness, request.shellOpenings ?? "none") : undefined;
-        component = ownHollow?.(request.amount) ?? shellSolid(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges);
+        component = ownHollow?.(request.amount) ?? shellSolid(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges, meshRebuiltSolids > 0 ? { meshRebuilt: true } : undefined);
         // A floor of its own (#2466) goes in before everything that stands on the floor. A stacking foot or a Gridfinity
         // floor sets the floor itself.
         const floor = request.shellStack || normalizeShellGrid(request.shellGrid) ? null : normalizeShellFloor(request.shellFloor, request.amount, request.shellOpenings ?? "none");

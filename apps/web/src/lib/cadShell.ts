@@ -254,7 +254,20 @@ const MIN_PROBE_WALL = 0.01;
  * instead. The precise tolerance is tried first; the coarser one survives more
  * curved inputs.
  */
-function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges, priorOutline?: { value: ShapeHandle | null | undefined }) {
+/**
+ * Complex mesh-rebuilt bodies with more faces than this that are neither upright prisms nor bodies of revolution
+ * hang (>10 s) or trigger WASM memory faults inside OCCT's BRepOffset_MakeOffset.
+ */
+const MESH_SHELL_MAX_FACES = 48;
+/** Cap the 16x + 16x retry loop in shellBody after the first attempt so unhollowable complex solids refuse quickly. */
+const SHELL_RETRY_BUDGET_MS = 2000;
+
+export type ShellSolidOptions = {
+  /** True when the solid was rebuilt from a display mesh (not an exact parametric/STEP/BREP body). */
+  meshRebuilt?: boolean;
+};
+
+function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges, priorOutline?: { value: ShapeHandle | null | undefined }, options?: ShellSolidOptions) {
   // Rounded inner corners are tried first. An outline made of many short straight pieces, such as
   // a traced drawing, can defeat the arc joins at every wall thickness while sharp joins build it
   // without trouble (forum 618422), so a rounded request falls back to sharp ones.
@@ -277,17 +290,19 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // (#2172). It has no opening then, and whatever needs one - dividers, a stacking foot - said the top was not open.
     const solidShells = cad.subShapeCount(solid, "shell");
     let lastError: unknown = null;
+    const retryDeadline = performance.now() + SHELL_RETRY_BUDGET_MS;
+    const triedRef = { count: 0 };
     const attempt = (wall: number): ShapeHandle | null => {
       // The body without the rounded edges the wall swallows, worked out once for every try below.
       let sharp: ShapeHandle | null | undefined;
       const sharpened = () => (sharp === undefined ? (sharp = withoutSmallOutsideRounds(cad, solid, wall)) : sharp);
       try {
-        return attemptWith(wall, sharpened);
+        return attemptWith(wall, sharpened, retryDeadline, triedRef);
       } finally {
         if (sharp) cad.release(sharp);
       }
     };
-    const attemptWith = (wall: number, sharpened: () => ShapeHandle | null): ShapeHandle | null => {
+    const attemptWith = (wall: number, sharpened: () => ShapeHandle | null, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
       for (const joinType of joinTypes) {
         for (const tolerance of [1e-6, 1e-3]) {
           // With faces to open, the thick solid first; where it fails, the body's own cavity opened through those
@@ -321,6 +336,8 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
               }
             }];
           for (const build of builds) {
+            if (triedRef.count > 0 && performance.now() > deadline) return null;
+            triedRef.count += 1;
             let result: ShapeHandle | null = null;
             let handedOn = false;
             try {
@@ -369,6 +386,9 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
         throw new Error(TOO_THICK_MESSAGE);
       }
     }
+    if (options?.meshRebuilt && faces.length > MESH_SHELL_MAX_FACES) {
+      throw new Error(CANNOT_HOLLOW_MESSAGE);
+    }
     const hollowed = attempt(thickness);
     if (hollowed) return hollowed;
     if (lastError instanceof Error && lastError.message.startsWith("This body")) throw lastError;
@@ -376,7 +396,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // hollowed with a very thin wall is a body whose wall was too thick. A body that fails even
     // then is not clean for the kernel (forum 618422: an imported house whose door was cut down
     // to its bottom edge, so that the cutout touches the outline).
-    if (thickness > probe * 1.01) {
+    if (thickness > probe * 1.01 && performance.now() <= retryDeadline) {
       const thin = attempt(probe);
       if (thin) {
         cad.release(thin);
@@ -994,7 +1014,7 @@ export function shellLoftByCavity(cad: OcctKernel, solid: ShapeHandle, inside: C
   }
 }
 
-export function shellSolid(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round") {
+export function shellSolid(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", options?: ShellSolidOptions) {
   // No body is thicker anywhere than its box. Across an axis closed at both ends two walls must leave room for the
   // cavity, across one open at one end one wall must: past that the wall is too thick whatever the kernel hands back.
   // At a wall as thick as a cylinder's radius the outline was hollowed as a faceted prism with a pinhole, and past
@@ -1007,9 +1027,9 @@ export function shellSolid(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
   // of the top, so the body no longer counted as one layer and went to the thick solid, which gave up after a minute.
   const outlined = shellByOutline(cad, solid, thickness, openings, edges);
   if (outlined) return outlined;
-  const cleaned = withoutSliverFaces(cad, solid);
+  const cleaned = options?.meshRebuilt && cad.subShapeCount(solid, "face") > MESH_SHELL_MAX_FACES ? null : withoutSliverFaces(cad, solid);
   try {
-    return shellBody(cad, cleaned ?? solid, thickness, openings, edges, cleaned === null ? { value: outlined } : undefined);
+    return shellBody(cad, cleaned ?? solid, thickness, openings, edges, cleaned === null ? { value: outlined } : undefined, options);
   } finally {
     if (cleaned !== null) cad.release(cleaned);
   }
