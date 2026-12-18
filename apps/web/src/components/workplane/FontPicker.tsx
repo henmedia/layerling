@@ -4,7 +4,7 @@ import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState 
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 import { FONT_MANAGER_OPTION } from "@/lib/fontManagerEvents";
-import { markEscapeHandled } from "@/lib/escapeHandled";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { fontPreview } from "@/lib/fontPreview";
 import { textFontsLoaded } from "@/lib/textFonts";
 
@@ -77,6 +77,7 @@ export function FontPicker({
     if (disabled) return;
     setActive(Math.max(0, options.findIndex((option) => option.value === value)));
     setOpen(true);
+    buttonRef.current?.focus();
   };
   const close = (focus = true) => {
     setOpen(false);
@@ -111,11 +112,20 @@ export function FontPicker({
       setOpen(false);
     };
     const leave = () => setOpen(false);
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || escapeWasHandled(event)) return;
+      event.preventDefault();
+      markEscapeHandled(event);
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
     window.addEventListener("pointerdown", away, true);
     window.addEventListener("resize", leave);
+    document.addEventListener("keydown", onEscape);
     return () => {
       window.removeEventListener("pointerdown", away, true);
       window.removeEventListener("resize", leave);
+      document.removeEventListener("keydown", onEscape);
     };
   }, [open]);
 
