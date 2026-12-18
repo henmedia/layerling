@@ -2056,7 +2056,7 @@ async function currentViewSvg(shapes: readonly WorkplaneShape[], title: string, 
 }
 
 /** `cutMeshes` holds a body's mesh where loose holes have cut it (#203); the others are built from the shape. */
-async function toSvg(shapes: WorkplaneShape[], title: string, cutMeshes: ReadonlyArray<MeshData | null> = []) {
+async function toSvg(shapes: WorkplaneShape[], title: string, cutMeshes: ReadonlyArray<MeshData | null> = [], nameOf: (shape: WorkplaneShape) => string = displayShapeName) {
   const runtime = await getManifoldRuntime();
   const layers: SvgProjectionLayer[] = [];
 
@@ -2090,8 +2090,9 @@ async function toSvg(shapes: WorkplaneShape[], title: string, cutMeshes: Readonl
       const simplified = projection.simplify(0.00001);
       if (simplified !== projection) projectedObjects.push(simplified);
       const polygons = simplified.toPolygons();
-      if (!polygons.length) throw new Error(`Top view of ${shape.name} has no exportable area`);
-      layers.push({ name: shape.name, color: shape.color, polygons });
+      const label = nameOf(shape);
+      if (!polygons.length) throw new Error(`Top view of ${label} has no exportable area`);
+      layers.push({ name: label, color: shape.color, polygons });
     } catch (error) {
       // The kernel's own words say neither which body nor what to do (#2045).
       if (error instanceof Error && /^Not manifold$/i.test(error.message)) throw new Error(t("error.exportBodyOpen", { name: displayShapeName(shape) }));
@@ -25765,7 +25766,7 @@ export function LayerlingEditor({
           } else {
             fellBack = svgView === "edges";
             const { solids, meshes: cutMeshes, cut } = await exportBodiesWithLooseHoles(visible);
-            svg = await toSvg(solids, liveProjectName, cutMeshes.map((mesh, index) => (cut[index] ? mesh : null)));
+            svg = await toSvg(solids, liveProjectName, cutMeshes.map((mesh, index) => (cut[index] ? mesh : null)), (shape) => shape.name);
           }
           const svgBytes = new TextEncoder().encode(svg);
           let svgBinary = "";
