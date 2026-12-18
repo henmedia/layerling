@@ -335,6 +335,17 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   "brick-arch": "brick.entry.arch",
   "brick-large": "brick.entry.large",
   "brick-mini": "brick.entry.mini",
+  "brick-window": "brick.entry.window",
+  "brick-windowWide": "brick.entry.windowWide",
+  "brick-door": "brick.entry.door",
+  "brick-fence": "brick.entry.fence",
+  "brick-axle": "brick.entry.axle",
+  "brick-axleLong": "brick.entry.axleLong",
+  "brick-pin": "brick.entry.pin",
+  "brick-gear": "brick.entry.gear",
+  "brick-gearMedium": "brick.entry.gearMedium",
+  "brick-gearLarge": "brick.entry.gearLarge",
+  "brick-wheel": "brick.entry.wheel",
   // Building parts (archPartShape.ts): one entry per style of the catalogue, named after the style.
   archPart: "archPart.cat.klassisch",
   "archPart-cottage": "archPart.cat.cottage",
@@ -841,6 +852,9 @@ const BRICK_ENTRY_NAMES: Record<string, string> = {
   "brick-slope": "Slope brick", "brick-slopeFlat": "Low slope brick", "brick-slopeSteep": "Steep slope brick", "brick-slopeInverted": "Inverted slope brick",
   "brick-ridge": "Ridge brick", "brick-round": "Round brick", "brick-roundPlate": "Round plate", "brick-cone": "Cone brick", "brick-pinHole": "Brick with holes",
   "brick-arch": "Arch brick", "brick-large": "Large brick", "brick-mini": "Mini brick",
+  "brick-window": "Window frame", "brick-windowWide": "Wide window frame", "brick-door": "Door frame", "brick-fence": "Fence",
+  "brick-axle": "Cross axle", "brick-axleLong": "Long cross axle", "brick-pin": "Connector pin",
+  "brick-gear": "Gear, 16 teeth", "brick-gearMedium": "Gear, 24 teeth", "brick-gearLarge": "Gear, 40 teeth", "brick-wheel": "Wheel",
 };
 
 /** The building bricks (brick.ts) in the library: an entry per type in a common size; the panel makes any size of it. */

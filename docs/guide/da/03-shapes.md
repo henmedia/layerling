@@ -457,3 +457,6 @@ Set oppefra peger slidsen væk fra dig: drej formen, så den peger mod toppen af
 ## Byggeklodser
 
 Under {{ui:library.section.bricks}} har biblioteket byggeklodser, der passer på knopperne på de klodser, du allerede har: plader, klodser, fliser, grundplader, taghældninger, runde klodser, kegler, hjørneplader, buer og klodser med huller. I egenskaberne giver {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} og {{ui:brick.plates}} enhver størrelse, og {{ui:brick.play}} tilpasser pasningen til din printer. Der laves kun enkle dele uden skrift på knopperne og uden et mærkenavn. Print klodser med knopperne opad, uden støtte.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. Aksel, stift, tandhjul og hjul passer i stifthullerne og i de andre deles krydshuller; et tandhjul har 8 tænder pr. knop af sin størrelse, så tandhjul på huller med et helt antal knopper imellem griber i hinanden. Print tandhjul og hjul liggende, stiften stående og akslen på siden.

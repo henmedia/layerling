@@ -13,7 +13,7 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { shellSolid } from "@/lib/cadShell";
 import { cadHasSolidBody } from "@/lib/cadSolidBody";
-import { BRICK_LIBRARY_ENTRIES, brickNaturalSize, type BrickFields } from "@/lib/brick";
+import { BRICK_LIBRARY_ENTRIES, BRICK_TYPES, brickNaturalSize, type BrickFields } from "@/lib/brick";
 import { brickPieceCount, BRICK_EXACT_MAX_PIECES } from "@/lib/brickSolid";
 
 /*
@@ -80,7 +80,7 @@ function brick(fields: BrickFields, box?: Partial<WorkplaneShape>): WorkplaneSha
   return { ...base, ...brickNaturalSize(base), size: undefined, ...box } as WorkplaneShape;
 }
 
-const TYPES = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch"] as const;
+const TYPES = BRICK_TYPES;
 
 const VARIANTS: Array<{ name: string; shape: () => WorkplaneShape }> = [
   ...BRICK_LIBRARY_ENTRIES.filter((entry) => brickPieceCount(entry.preset) <= BRICK_EXACT_MAX_PIECES).map((entry) => ({ name: entry.id, shape: () => brick(entry.preset) })),

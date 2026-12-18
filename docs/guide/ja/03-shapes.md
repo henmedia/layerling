@@ -455,3 +455,6 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 ## ブロック
 
 {{ui:library.section.bricks}} には、手持ちのブロックのポッチにはまるブロックがあります。プレート、ブロック、タイル、基礎板、スロープ、丸ブロック、コーン、コーナープレート、アーチ、穴あきブロックです。プロパティの {{ui:brick.type}}、{{ui:brick.length}}、{{ui:brick.width}}、{{ui:brick.plates}} でどんなサイズにもでき、{{ui:brick.play}} でお使いのプリンターに合わせてはめ合いを調整します。作られるのはシンプルな部品だけで、ポッチの文字やメーカー名はありません。ブロックはポッチを上にして、サポートなしで印刷してください。
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. 軸、ピン、歯車、車輪はピン穴やほかの部品の十字穴にはまります。歯車は大きさ1ポッチあたり8歯なので、整数ポッチ離れたピン穴に付けた歯車はかみ合います。歯車と車輪は寝かせて、ピンは立てて、軸は横にして印刷します。

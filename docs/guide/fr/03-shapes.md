@@ -455,3 +455,6 @@ Vue de dessus, la fente pointe à l'opposé de vous : tournez la forme pour qu'e
 ## Briques de construction
 
 Sous {{ui:library.section.bricks}}, la bibliothèque propose des briques à emboîter qui tiennent sur les tenons des briques que vous avez déjà : plaques, briques, plaques lisses, plaques de base, pentes, briques rondes, cônes, plaques d'angle, arches et briques avec trous. Dans les propriétés, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} et {{ui:brick.plates}} en font n'importe quelle taille, et {{ui:brick.play}} règle l'ajustement à votre imprimante. Seules des pièces simples sont créées, sans inscription sur les tenons ni nom de fabricant. Imprimez les briques tenons vers le haut, sans supports.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. L'axe, la goupille, l'engrenage et la roue s'emboîtent dans les trous et dans les trous en croix des autres pièces ; un engrenage a 8 dents par tenon de sa taille, de sorte que des engrenages sur des trous espacés d'un nombre entier de tenons s'engrènent. Imprimez engrenages et roues à plat, la goupille debout et l'axe sur le côté.

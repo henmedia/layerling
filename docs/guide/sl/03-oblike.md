@@ -455,3 +455,6 @@ Gledano od zgoraj reža kaže stran od vas: obrnite obliko tako, da kaže proti 
 ## Gradniki
 
 V razdelku {{ui:library.section.bricks}} ima knjižnica gradnike, ki se prilegajo na čepke gradnikov, ki jih že imaš: ploščice, gradnike, gladke ploščice, osnovne plošče, strešnike, okrogle gradnike, stožce, kotne ploščice, loke in gradnike z luknjami. V lastnostih {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} in {{ui:brick.plates}} dajo katerokoli velikost, {{ui:brick.play}} pa prilagodi ujem tvojemu tiskalniku. Nastanejo le preprosti deli, brez napisov na čepkih in brez imena proizvajalca. Gradnike tiskaj s čepki navzgor, brez podpor.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. Os, zatič, zobnik in kolo se prilegajo luknjam za zatiče in križnim luknjam drugih delov; zobnik ima 8 zob na čepek svoje velikosti, zato se zobniki na luknjah, ki so cele čepke narazen, ujemajo. Zobnike in kolesa tiskajte leže, zatič pokonci, os na boku.

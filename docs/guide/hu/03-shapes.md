@@ -455,3 +455,6 @@ Felülről nézve a horony tőled elfelé mutat: forgasd úgy a formát, hogy az
 ## Építőkockák
 
 A {{ui:library.section.bricks}} részben a könyvtár olyan építőkockákat kínál, amelyek ráillenek a meglévő kockáid bütykeire: lapok, kockák, sima lapok, alaplapok, tetőelemek, kerek kockák, kúpok, saroklapok, ívek és lyukas kockák. A tulajdonságokban a {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} és {{ui:brick.plates}} bármilyen méretet ad, a {{ui:brick.play}} pedig a nyomtatódhoz igazítja az illesztést. Csak egyszerű alkatrészek készülnek, felirat és gyártónév nélkül. A kockákat bütykökkel felfelé, támasz nélkül nyomtasd.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. A tengely, a csap, a fogaskerék és a kerék illik a csaplyukakba és egymás kereszt alakú lyukaiba; a fogaskeréknek méretének minden bütykére 8 foga van, így az egész bütyöknyi távolságra lévő lyukakon a fogaskerekek kapcsolódnak. A fogaskerekeket és kerekeket fekve, a csapot állva, a tengelyt az oldalán nyomtasd.

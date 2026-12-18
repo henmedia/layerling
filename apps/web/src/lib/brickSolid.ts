@@ -1,6 +1,13 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import {
   brickArchOpening,
+  brickCrossOutline,
+  brickFencePlan,
+  brickFrameOpening,
+  brickGearOutline,
+  brickHollowGroups,
+  brickIsMotionPart,
+  brickWheelGroove,
   brickBodyHeight,
   brickCells,
   brickGridX,
@@ -160,15 +167,14 @@ function cellBody(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures): S
   const outer = prism(cad, cellOutline(settings, m, cells, m.gap), 0, height);
   if (!outer) throw new Error("The brick has no outline");
   let body = outer;
-  const arch = settings.brickType === "arch" && settings.brickLength >= 3;
   const top = height - m.top;
   if (settings.brickHollow) {
-    // An arch is hollow only in its two legs, as its mesh.
-    const groups = arch ? [cells.filter(([i]) => i === 0), cells.filter(([i]) => i === settings.brickLength - 1)] : [cells];
-    for (const group of groups) {
-      const inner = top > TINY ? prism(cad, cellOutline(settings, m, group, m.gap + m.wall), -1, top) : null;
+    // An arch and a door are hollow in their posts, a window also in its sill, as their meshes.
+    for (const { cells: group, top: groupTop } of brickHollowGroups(settings, m, cells, height)) {
+      if (groupTop <= TINY || !group.length) continue;
+      const inner = prism(cad, cellOutline(settings, m, group, m.gap + m.wall), -1, groupTop);
       if (inner) body = cad.cut(body, inner);
-      body = fuse(cad, body, grips(cad, settings, m, group, top));
+      body = fuse(cad, body, grips(cad, settings, m, group, groupTop));
     }
   }
   const half = (settings.brickWidth * m.pitch) / 2;
@@ -193,7 +199,54 @@ function cellBody(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures): S
   }
   const opening = brickArchOpening(settings, m);
   if (opening) body = cad.cut(body, archCutter(cad, opening, half));
+  const frame = brickFrameOpening(settings, m);
+  if (frame) body = cad.cut(body, box(cad, frame.x0, -half - 1, frame.y0, frame.x1, half + 1, frame.y1));
   return body;
+}
+
+function box(cad: OcctKernel, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): ShapeHandle {
+  return cad.makeBoxFromCorners({ x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 });
+}
+
+/** A fence: a plate as its foot, a panel of pickets under a rail on it, as its mesh. */
+function fenceBody(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
+  const plan = brickFencePlan(settings, m);
+  if (!plan) return cellBody(cad, { ...settings, brickType: "block" }, m);
+  const foot = cellBody(cad, { ...settings, brickType: "block", brickPlates: 1 }, m);
+  const height = brickBodyHeight(settings);
+  const t = plan.thickness / 2;
+  const panel = cut(cad, box(cad, -plan.length / 2, -t, plan.bottom, plan.length / 2, t, height), plan.gaps.map(([a, b]) => box(cad, a, -t - 1, plan.bottom, b, t + 1, plan.top)));
+  return cad.fuse(foot, panel);
+}
+
+/** The cross hole of a gear or wheel, through a part this high. */
+function crossHole(cad: OcctKernel, m: BrickMeasures, height: number): ShapeHandle {
+  return prism(cad, brickCrossOutline(m.crossSpan, m.crossArm), -1, height + 1)!;
+}
+
+/** An axle, a pin, a gear or a wheel, as its mesh. */
+function motionBody(cad: OcctKernel, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
+  const height = brickBodyHeight(settings);
+  if (settings.brickType === "axle") {
+    const length = settings.brickLength * m.pitch - 2 * m.gap;
+    const cross = brickCrossOutline(m.axleSpan, m.axleArm);
+    const at = ([u, v]: Point): Vec3 => ({ x: -length / 2, y: u, z: v + m.axleSpan / 2 });
+    const face = cad.makeFace(cad.makeWire(cross.map((point, index) => cad.makeLineEdge(at(point), at(cross[(index + 1) % cross.length])))));
+    return cad.extrude(face, length, 0, 0);
+  }
+  if (settings.brickType === "pin") {
+    return cad.fuse(upright(cad, 0, 0, m.pinShaft / 2, 0, height), upright(cad, 0, 0, m.collar / 2, height / 2 - m.collarHeight / 2, height / 2 + m.collarHeight / 2));
+  }
+  if (settings.brickType === "gear") {
+    const gear = prism(cad, brickGearOutline(settings, m), 0, height);
+    if (!gear) throw new Error("The gear has no outline");
+    return cad.cut(gear, crossHole(cad, m, height));
+  }
+  const radius = (settings.brickLength * m.pitch) / 2 - m.gap;
+  let wheel = cad.cut(cad.makeCylinder(radius, height), crossHole(cad, m, height));
+  const groove = brickWheelGroove(settings, m, height);
+  if (groove) wheel = cad.cut(wheel, ring(cad, 0, 0, radius + 1, radius - m.groove, groove.z0, groove.z0 + groove.width));
+  return wheel;
 }
 
 /** The arch's opening: straight sides `rise` high under half an ellipse, drawn in x and up and pushed through the width. */
@@ -291,7 +344,11 @@ export function brickSolid(cad: OcctKernel, fields: BrickFields): ShapeHandle {
   const settings = brickSettings(fields);
   const m = brickMeasures(settings);
   const type = settings.brickType;
-  let body = type === "slope" || type === "invertedSlope" || type === "ridge"
+  let body = brickIsMotionPart(type)
+    ? motionBody(cad, settings, m)
+    : type === "fence"
+      ? fenceBody(cad, settings, m)
+      : type === "slope" || type === "invertedSlope" || type === "ridge"
     ? slopeBody(cad, settings, m)
     : type === "round" || type === "cone"
       ? roundBody(cad, settings, m)

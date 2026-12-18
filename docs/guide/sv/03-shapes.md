@@ -455,3 +455,6 @@ Sett uppifrån pekar spåret bort från dig: vrid formen så att det pekar mot d
 ## Byggklossar
 
 Under {{ui:library.section.bricks}} har biblioteket byggklossar som passar på knopparna på de klossar du redan har: plattor, klossar, släta plattor, basplattor, takpannor, runda klossar, koner, hörnplattor, valv och klossar med hål. I egenskaperna ger {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} och {{ui:brick.plates}} vilken storlek som helst, och {{ui:brick.play}} anpassar passningen till din skrivare. Bara enkla delar görs, utan text på knopparna och utan märkesnamn. Skriv ut klossarna med knopparna uppåt, utan stöd.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. Axel, stift, kugghjul och hjul passar i stifthålen och i de andra delarnas krysshål; ett kugghjul har 8 kuggar per knopp av sin storlek, så kugghjul på hål ett helt antal knoppar isär griper i varandra. Skriv ut kugghjul och hjul liggande, stiftet stående och axeln på sidan.

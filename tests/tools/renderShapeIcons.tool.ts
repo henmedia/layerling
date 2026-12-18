@@ -1431,7 +1431,7 @@ describe("palette icons of the building bricks", () => {
         build: () => flat,
       });
     }
-  });
+  }, 60_000);
 });
 
 describe("palette icon of the VESA plate", () => {

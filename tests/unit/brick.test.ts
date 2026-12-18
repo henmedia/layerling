@@ -1,7 +1,7 @@
 import manifoldModule from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, brickEntrySettings, brickMeasures, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber } from "@/lib/brick";
+import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, BRICK_TYPES, brickFencePlan, brickFrameOpening, brickGearPlan, brickEntrySettings, brickMeasures, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber } from "@/lib/brick";
 import { brickManifold, brickTriangles } from "@/lib/brickGeometry";
 import { brickSettingsPatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { transformMesh } from "@/lib/editorMeshCore";
@@ -13,7 +13,7 @@ import { guideHref, guideChapterForShape, guideSectionForShape } from "@/lib/gui
 import type { BrickFields } from "@/lib/brick";
 import type { WorkplaneShape } from "@/types/layerling";
 
-const TYPES = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch"] as const;
+const TYPES = BRICK_TYPES;
 
 function shape(extra: BrickFields & Partial<WorkplaneShape> = {}): WorkplaneShape {
   const natural = brickNaturalSize(extra);
@@ -194,6 +194,54 @@ describe("building bricks", () => {
     await expect(pack([{ ...shape(), brickType: "figure" } as never]).then(importLylProject)).rejects.toThrow(/brickType/);
     await expect(pack([{ ...shape(), brickHollow: "yes" } as never]).then(importLylProject)).rejects.toThrow(/brickHollow/);
     await expect(pack([{ ...shape(), brickLength: 0 } as WorkplaneShape]).then(importLylProject)).rejects.toThrow(/brickLength/);
+  });
+
+  it("makes axles fit cross holes and pins fit pin holes at every play, gears mesh on the grid, and the motion parts have no studs", () => {
+    // A negative play makes them grip (a press fit), as it makes studs grip tighter.
+    for (const brickPlay of [0, 0.25, 0.5]) {
+      for (const brickScale of ["normal", "large", "mini"] as const) {
+        const m = brickMeasures(brickSettings({ brickPlay, brickScale }));
+        expect(m.axleSpan, `axle ${brickPlay} ${brickScale}`).toBeLessThan(m.crossSpan);
+        expect(m.axleArm, `arm ${brickPlay} ${brickScale}`).toBeLessThan(m.crossArm);
+        expect(m.pinShaft, `pin ${brickPlay} ${brickScale}`).toBeLessThan(m.hole);
+        expect(m.collar, `collar ${brickPlay} ${brickScale}`).toBeLessThan(m.holeSeat);
+        // Two bricks side by side leave their two seats for the collar.
+        expect(m.collarHeight, `collar height ${brickPlay} ${brickScale}`).toBeLessThan(2 * m.holeSeatDepth);
+      }
+    }
+    // 8 teeth per stud of size: the pitch circles of two gears add up to their studs' distance on the grid.
+    for (const [a, b] of [[2, 2], [2, 4], [3, 3], [3, 5]]) {
+      const ga = brickGearPlan(brickSettings({ brickType: "gear", brickLength: a }), brickMeasures(brickSettings({})));
+      const gb = brickGearPlan(brickSettings({ brickType: "gear", brickLength: b }), brickMeasures(brickSettings({})));
+      expect(ga.teeth).toBe(8 * a);
+      expect(ga.pitchRadius + gb.pitchRadius).toBeCloseTo(((a + b) / 2) * 8, 9);
+    }
+    expect(brickSettings({ brickType: "gear", brickLength: 20, brickWidth: 3 })).toMatchObject({ brickLength: 6, brickWidth: 6 });
+    // With 8 teeth the cross hole's corners would cut through the root circle: 16 teeth at least.
+    expect(brickSettings({ brickType: "gear", brickLength: 1 })).toMatchObject({ brickLength: 2, brickWidth: 2 });
+    expect(brickSettings({ brickType: "pin", brickLength: 9, brickWidth: 3 })).toMatchObject({ brickLength: 4, brickWidth: 1 });
+    expect(brickSettings({ brickType: "axle", brickLength: 12, brickWidth: 3 })).toMatchObject({ brickLength: 12, brickWidth: 1 });
+    for (const brickType of ["axle", "pin", "gear", "wheel", "fence"] as const) expect(brickStudCentres(brickSettings({ brickType })), brickType).toEqual([]);
+    expect(brickNaturalSize({ brickType: "axle", brickLength: 4 })).toEqual({ width: 31.8, depth: 4.8, height: 4.8 });
+    expect(brickNaturalSize({ brickType: "pin", brickLength: 2 })).toMatchObject({ width: 6, depth: 6, height: 15.8 });
+  });
+
+  it("opens a window one plate up and a door from the floor, and gives a fence two gaps per stud", () => {
+    const m = brickMeasures(brickSettings({}));
+    expect(brickFrameOpening(brickSettings({ brickType: "window", brickLength: 4, brickWidth: 1, brickPlates: 9 }), m)).toEqual({ x0: -8, x1: 8, y0: 3.2, y1: 9 * 3.2 - 3.2 });
+    expect(brickFrameOpening(brickSettings({ brickType: "door", brickLength: 4, brickWidth: 1, brickPlates: 18 }), m)).toMatchObject({ y0: -1 });
+    expect(brickFrameOpening(brickSettings({ brickType: "window", brickLength: 2, brickPlates: 9 }), m)).toBeNull();
+    expect(brickFrameOpening(brickSettings({ brickType: "window", brickLength: 4, brickPlates: 2 }), m)).toBeNull();
+    expect(brickFrameOpening(brickSettings({ brickType: "door", brickLength: 4, brickPlates: 1 }), m)).toBeNull();
+    expect(brickWarnings({ brickType: "window", brickLength: 2 })).toContain("openingTooSmall");
+    expect(brickWarnings({ brickType: "door", brickLength: 4, brickPlates: 18 })).not.toContain("openingTooSmall");
+    const fence = brickFencePlan(brickSettings({ brickType: "fence", brickLength: 4, brickWidth: 1, brickPlates: 3 }), m)!;
+    expect(fence.gaps).toHaveLength(8);
+    // A picket between the gaps, a whole one at each end.
+    expect(fence.gaps[1][0] - fence.gaps[0][1]).toBeCloseTo(1.6, 9);
+    expect(fence.gaps[0][0] + 16).toBeCloseTo(1.6, 9);
+    expect(brickFencePlan(brickSettings({ brickType: "fence", brickPlates: 1 }), m)).toBeNull();
+    expect(brickWarnings({ brickType: "fence", brickPlates: 1 })).toContain("openingTooSmall");
   });
 
   it("takes a size asked for through MCP together with a setting as it is asked, and fits the box without one", () => {

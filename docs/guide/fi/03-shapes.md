@@ -455,3 +455,6 @@ Ylhäältä katsottuna ura osoittaa sinusta poispäin: käännä muotoa niin, et
 ## Rakennuspalikat
 
 Kohdassa {{ui:library.section.bricks}} kirjastossa on rakennuspalikoita, jotka sopivat jo omistamiesi palikoiden nuppeihin: levyjä, palikoita, sileitä levyjä, pohjalevyjä, kattopalikoita, pyöreitä palikoita, kartioita, kulmalevyjä, kaaria ja reiällisiä palikoita. Ominaisuuksissa {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} ja {{ui:brick.plates}} antavat minkä tahansa koon, ja {{ui:brick.play}} sovittaa sovitteen tulostimellesi. Syntyy vain yksinkertaisia osia ilman tekstejä nupeissa ja ilman valmistajan nimeä. Tulosta palikat nupit ylöspäin ilman tukia.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. Akseli, tappi, hammaspyörä ja pyörä sopivat tappireikiin ja toistensa ristireikiin; hammaspyörässä on 8 hammasta kokonsa nuppia kohti, joten kokonaisen nupin välein olevissa rei'issä hammaspyörät lomittuvat. Tulosta hammaspyörät ja pyörät makuulleen, tappi pystyyn ja akseli kyljelleen.
