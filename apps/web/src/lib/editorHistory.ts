@@ -236,6 +236,28 @@ export function historyWithPlateChangesFolded(entries: EditorHistoryEntry[], rem
   return result ?? entries;
 }
 
+/**
+ * Plates written outside the history (a plate added, a plate renamed): the latest step up to `index` that changed the
+ * plates now leaves them as they are written. Otherwise Redo across that step put back its own older names: the added
+ * plate was gone, a body on it fell onto the plate before, and a new name was lost (Discussion #2849). Undo is as
+ * before, as it goes back to the step's `before`. Without such a step nothing changes: Undo and Redo leave the plates.
+ */
+export function historyWithPlatesWritten(entries: EditorHistoryEntry[], index: number, plates: readonly string[] | undefined): EditorHistoryEntry[] {
+  const names = normalizePlateNames(plates ? [...plates] : []) ?? [];
+  for (let at = Math.min(index, entries.length - 1); at >= 0; at -= 1) {
+    const change = normalizeHistoryPlateChange(entries[at]?.plateChange);
+    if (!change) continue;
+    const after = normalizePlateNames(change.after) ?? [];
+    if (after.length === names.length && after.every((name, i) => name === names[i])) return entries;
+    const result = entries.slice();
+    const amended: EditorHistoryEntry = { ...entries[at] };
+    delete amended.plateChange;
+    result[at] = withHistoryPlateChange(amended, { ...change, after: [...names] });
+    return result;
+  }
+  return entries;
+}
+
 export function serializedSceneSignature(shapes: WorkplaneShape[]) {
   const countedObjects = new Set<object>();
   const countedStrings = new Set<string>();
