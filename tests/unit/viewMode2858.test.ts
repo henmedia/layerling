@@ -24,6 +24,8 @@ describe("preview and presentation keys (Discussion #2858)", () => {
     expect(viewModeForKey(press("p", { metaKey: true, altKey: true }))).toBe("preview");
     // A Mac gives π for Option+P; a Greek letter is the key's place, as the editor reads other scripts.
     expect(viewModeForKey({ ...press("p", { metaKey: true, altKey: true }), key: "π" })).toBe("preview");
+    // ... and ƒ for Option+F, a Latin letter: Cmd is never AltGr (Antigravity, round 2).
+    expect(viewModeForKey({ ...press("f", { metaKey: true, altKey: true }), key: "ƒ" })).toBe("presentation");
   });
 
   it("lets AltGr type its sign on P or F (Antigravity, review of #2858)", () => {
