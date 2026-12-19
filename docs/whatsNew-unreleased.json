@@ -162,12 +162,32 @@
       "de": "Bausteine: ein Klemmbaustein des gängigen Noppensystems"
     },
     "body": {
-      "en": "A new library section Building bricks with one parametric brick. Choose plate, brick, tile, jumper plate, baseplate, corner plate, slope, inverted slope, ridge, round brick, cone, arch or a brick with pin holes, and size it in studs and plates. Three scales: normal, large (for small hands) and mini. A Fit setting from -0.3 to 0.5 mm tunes the clamping to your printer, so print a small test brick first. Every brick is an exact CAD body: STEP export, holes and the edge tools work on it.",
-      "da": "Ny biblioteksafdeling Byggeklodser med én parametrisk klods. Vælg plade, klods, flise, jumperplade, grundplade, hjørneplade, skråning, omvendt skråning, tagryg, rund klods, kegle, bue eller en klods med stifthuller, og angiv størrelsen i knopper og plader. Tre størrelser: normal, stor (til små hænder) og mini. Indstillingen Pasform fra -0,3 til 0,5 mm tilpasser klemmen til din printer, så print først en lille testklods. Hver klods er et eksakt CAD-legeme: STEP-eksport, huller og kantværktøjerne virker på den.",
-      "de": "Neuer Bibliotheksabschnitt Bausteine mit einem parametrischen Stein. Wähle Platte, Stein, Fliese, Jumper, Grundplatte, Eckplatte, Schrägstein, umgekehrten Schrägstein, Dachfirst, Rundstein, Kegel, Bogen oder einen Stein mit Stiftlöchern und gib die Größe in Noppen und Platten an. Drei Maßstäbe: normal, groß (für kleine Hände) und mini. Die Passung von -0,3 bis 0,5 mm stimmt die Klemmung auf deinen Drucker ab; drucke am besten zuerst einen kleinen Teststein. Jeder Stein ist ein exakter CAD-Körper: STEP-Export, Löcher und Kantenwerkzeuge gehen damit."
+      "en": "A new library section Building bricks with one parametric brick. Choose plate, brick, tile, jumper plate, baseplate, corner plate, slope, inverted slope, ridge, round brick, cone, arch or a brick with pin holes, and size it in studs and plates. Three scales: normal, large (for small hands) and mini. A Fit setting from -0.3 to 0.5 mm tunes the clamping to your printer, so print a small test brick first. Every brick is an exact CAD body: STEP export, holes and the edge tools work on it.\nAlso: a stair-step part, a gutter, window and door frames, a fence, hinge plates, and parts that turn: cross axles, pins, gears that mesh on the stud grid, wheels, beams and a crank.",
+      "da": "Ny biblioteksafdeling Byggeklodser med én parametrisk klods. Vælg plade, klods, flise, jumperplade, grundplade, hjørneplade, skråning, omvendt skråning, tagryg, rund klods, kegle, bue eller en klods med stifthuller, og angiv størrelsen i knopper og plader. Tre størrelser: normal, stor (til små hænder) og mini. Indstillingen Pasform fra -0,3 til 0,5 mm tilpasser klemmen til din printer, så print først en lille testklods. Hver klods er et eksakt CAD-legeme: STEP-eksport, huller og kantværktøjerne virker på den.\nOgså: en trappetrinsdel, en tagrende, vindues- og dørkarme, et hegn, hængselsplader og dele, der drejer: krydsaksler, stifter, tandhjul, der griber ind i knopgitteret, hjul, bjælker og en krank.",
+      "de": "Neuer Bibliotheksabschnitt Bausteine mit einem parametrischen Stein. Wähle Platte, Stein, Fliese, Jumper, Grundplatte, Eckplatte, Schrägstein, umgekehrten Schrägstein, Dachfirst, Rundstein, Kegel, Bogen oder einen Stein mit Stiftlöchern und gib die Größe in Noppen und Platten an. Drei Maßstäbe: normal, groß (für kleine Hände) und mini. Die Passung von -0,3 bis 0,5 mm stimmt die Klemmung auf deinen Drucker ab; drucke am besten zuerst einen kleinen Teststein. Jeder Stein ist ein exakter CAD-Körper: STEP-Export, Löcher und Kantenwerkzeuge gehen damit.\nDazu: ein Stufenteil, eine Rinne, Fenster- und Türrahmen, ein Zaun, Scharnierplatten und Teile, die sich drehen: Kreuzachsen, Stifte, Zahnräder, die im Noppenraster ineinandergreifen, Räder, Balken und eine Kurbel."
     },
     "guide": {
       "section": "brick"
+    },
+    "topic": {
+      "en": "Shapes",
+      "da": "Former",
+      "de": "Formen"
+    }
+  },
+  {
+    "title": {
+      "en": "Picture frame: Split to fit the printer from its own panel",
+      "da": "Billedramme: Del til printeren direkte i rammens panel",
+      "de": "Bilderrahmen: Für den Drucker aufteilen direkt im Rahmen-Panel"
+    },
+    "body": {
+      "en": "A large picture frame is no longer looked for in the wrong place: its panel now says whether the frame fits your printer's plate whole or into how many pieces it is cut, and a button Split to fit the printer opens Split already set to Fit printer.",
+      "da": "En stor billedramme skal ikke længere søges det forkerte sted: dens panel siger nu, om rammen passer helt på din printers plade, eller i hvor mange stykker den deles, og knappen Del til printeren åbner Opdel, allerede indstillet til printeren.",
+      "de": "Einen großen Bilderrahmen musst du nicht mehr an der falschen Stelle suchen: Sein Panel sagt jetzt, ob der Rahmen ganz auf die Platte deines Druckers passt oder in wie viele Teile er geteilt wird, und der Knopf „Für den Drucker aufteilen“ öffnet Teilen schon auf „Zum Drucker“."
+    },
+    "guide": {
+      "section": "pictureFrame"
     },
     "topic": {
       "en": "Shapes",
