@@ -1,5 +1,5 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
-import type { SkadisCadHook } from "@/lib/skadisGeometry";
+import { railSlotHalfProfile, type SkadisCadHook, type SkadisCadRail } from "@/lib/skadisGeometry";
 
 /** A wall hook, standing on y = 0. A tab meets the plate with an actual quarter cylinder. */
 export function skadisHookSolid(cad: OcctKernel, { arm, hooks, fillets, radius, arms }: SkadisCadHook) {
@@ -69,4 +69,66 @@ export function skadisHookSolid(cad: OcctKernel, { arm, hooks, fillets, radius, 
   const solids = cad.isSolid(joined) ? [joined] : cad.getSubShapes(joined, "solid");
   if (solids.length !== 1) throw new Error("The wall hook is not a valid solid");
   return solids[0];
+}
+
+type Vec3 = { x: number; y: number; z: number };
+
+/**
+ * The slot back (Discussion #2449, #2844; asked for in #2853) as an exact body: its plate with the slots cut into the
+ * back face, from the same cross-section and the same measures as its display mesh (skadisRailSolid in
+ * skadisGeometry.ts). Every slot is open at the bottom edge and ends in its stop near the top. The round slot's stop
+ * is the half cross-section turned half round, so it has true cylinders and a true cone where the mesh has 64 chords;
+ * the eight-sided slot is one body of flat faces, its stop's flats lying at the cross-section's widths as the mesh's do.
+ *
+ * Built in the shape's own frame (y up, the bottom at y = 0, centred on x and z), the back face at z = -depth / 2.
+ */
+export function skadisRailSolid(cad: OcctKernel, { width, height, depth, slot, slots, stop }: SkadisCadRail): ShapeHandle {
+  const back = -depth / 2;
+  const plate = cad.makeBoxFromCorners({ x: -width / 2, y: 0, z: back }, { x: width / 2, y: height, z: depth / 2 });
+  /** The one solid a boolean or a sewing left; throws when there is none or there are several. */
+  const oneSolid = (shape: ShapeHandle, what: string) => {
+    const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid");
+    if (solids.length !== 1) throw new Error(`The ${what} came out as ${solids.length} solids`);
+    return solids[0];
+  };
+  const polygon = (points: Vec3[]) => cad.makeFace(cad.makeWire(points.map((point, index) => cad.makeLineEdge(point, points[(index + 1) % points.length]))));
+  // Half the cross-section as (half width, depth into the back); it starts behind the back face, so no skin is left.
+  const half = railSlotHalfProfile(slot);
+  // The cutters reach this far below the bottom edge, for the same reason.
+  const below = 1;
+
+  /** The round slot about x = 0: the cross-section run up to the stop, and half of it turned over the top for the stop. */
+  const roundCutter = () => {
+    const section = [...half.slice(1, -1), ...half.slice(1, -1).reverse().map(([x, d]): [number, number] => [-x, d])];
+    const run = cad.extrude(polygon(section.map(([x, d]) => ({ x, y: -below, z: back + d }))), 0, stop + below, 0);
+    const end = cad.revolve(polygon(half.map(([x, d]) => ({ x, y: stop, z: back + d }))), { point: { x: 0, y: stop, z: 0 }, direction: { x: 0, y: 0, z: 1 } }, Math.PI);
+    return oneSolid(cad.unifySameDomain(cad.fuse(run, end)), "slot back's slot");
+  };
+
+  /**
+   * The eight-sided slot about x = 0 as one body of flat faces: at every depth its outline is the run's two sides and
+   * the upper half of the octagon whose flats lie at that depth's width, so the faces between two depths are flat too.
+   */
+  const octagonCutter = () => {
+    const corner = Math.tan(Math.PI / 8);
+    const outline = ([w, d]: [number, number]): Vec3[] =>
+      [[-w, -below], [w, -below], [w, stop + w * corner], [w * corner, stop + w], [-w * corner, stop + w], [-w, stop + w * corner]].map(([x, y]) => ({ x, y, z: back + d }));
+    const levels = half.slice(1, -1).map(outline);
+    const faces = [polygon(levels[0]), polygon(levels[levels.length - 1])];
+    for (let level = 0; level + 1 < levels.length; level += 1) {
+      const near = levels[level];
+      const far = levels[level + 1];
+      near.forEach((point, index) => {
+        const next = (index + 1) % near.length;
+        faces.push(polygon([point, near[next], far[next], far[index]]));
+      });
+    }
+    // The kernel may sew the faces with their inside out; a cutter turned so would cut nothing.
+    const sewn = oneSolid(cad.sewAndSolidify(faces), "slot back's slot");
+    return cad.getVolume(sewn) < 0 ? cad.reverseShape(sewn) : sewn;
+  };
+
+  const cutter = slot === "octagon" ? octagonCutter() : roundCutter();
+  if (!cad.isValid(cutter) || !(cad.getVolume(cutter) > 0)) throw new Error("The slot back's slot is not a valid solid");
+  return oneSolid(cad.unifySameDomain(cad.cutAll(plate, slots.map((x) => cad.translate(cutter, x, 0, 0)))), "slot back");
 }
