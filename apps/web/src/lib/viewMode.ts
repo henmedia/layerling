@@ -32,10 +32,17 @@ type KeyLike = { key: string; code?: string; ctrlKey: boolean; metaKey: boolean;
  */
 export function viewModeForKey(event: KeyLike): ViewMode | null {
   if (!(event.ctrlKey || event.metaKey) || !event.altKey || event.shiftKey) return null;
-  if (isLetterPressed(event, "p")) return "preview";
-  if (isLetterPressed(event, "f")) return "presentation";
-  return null;
+  const letter = isLetterPressed(event, "p") ? "p" : isLetterPressed(event, "f") ? "f" : null;
+  const asked: ViewMode | null = letter === "p" ? "preview" : letter === "f" ? "presentation" : null;
+  // On Windows AltGr comes as Ctrl+Alt: where it types a sign of its own on P or F ("ö" with US international, "[" on
+  // a Hungarian or Czech keyboard), the press is that sign and no shortcut (Antigravity, review of #2858). A letter of
+  // another script (Cyrillic, Greek) is the key's place and counts.
+  if (asked && event.key.length === 1 && event.key.toLowerCase() !== letter && !OTHER_SCRIPT.test(event.key)) return null;
+  return asked;
 }
+
+/** A letter of a script other than the Latin one, as keyPressed.ts reads it. */
+const OTHER_SCRIPT = /^(?=.*[\p{L}\p{M}])[^\p{Script=Latin}]+$/u;
 
 /** The view after asking for `asked`: the same one again ends it, the other one takes its place. */
 export function nextViewMode(current: ViewMode | null, asked: ViewMode | null): ViewMode | null {
@@ -50,11 +57,12 @@ type FullScreenDocument = {
 };
 
 /** Asks the browser for its full screen; a browser that refuses (an iPhone, a frame) leaves the window as it is. */
-function enterFullScreen(doc: FullScreenDocument) {
+function enterFullScreen(doc: FullScreenDocument, onRefused: () => void) {
   try {
     if (doc.fullscreenElement) return false;
     const asked = doc.documentElement.requestFullscreen?.();
-    asked?.catch(() => undefined);
+    // A refusal comes later (no click before it, as from MCP, or a frame that may not): the full screen is not ours then.
+    asked?.catch(() => onRefused());
     return Boolean(asked);
   } catch {
     return false;
@@ -109,7 +117,9 @@ export function useViewMode() {
     const before = modeRef.current;
     if (next === before) return next;
     if (next === "presentation") {
-      ownFullScreenRef.current = enterFullScreen(document) || ownFullScreenRef.current;
+      ownFullScreenRef.current = enterFullScreen(document, () => {
+        ownFullScreenRef.current = false;
+      }) || ownFullScreenRef.current;
     } else if (before === "presentation" && ownFullScreenRef.current) {
       ownFullScreenRef.current = false;
       leaveFullScreen(document);

@@ -224,8 +224,21 @@ html[data-view-mode] .layerling-editor .outliner-panel,
 html[data-view-mode] .layerling-editor .shape-inspector,
 html[data-view-mode] .workplane-stage > .camera-controls,
 html[data-view-mode] .workplane-stage > .grid-settings,
-html[data-view-mode] .workplane-stage > .workplane-empty-hint {
+html[data-view-mode] .workplane-stage > .workplane-empty-hint,
+html[data-view-mode] .workplane-stage > .shape-menu-home {
   display: none !important;
+}
+
+/* The panels of a tool, at the top right, start below the way back in the preview, as below the focus mode's bar. */
+html[data-view-mode="preview"] .edge-modifier-panel:not(.vase-drawing-window, .interactive-help-window),
+html[data-view-mode="preview"] .split-panel,
+html[data-view-mode="preview"] .top-action-panel {
+  top: 52px;
+}
+
+html[data-view-mode="preview"] .edge-modifier-panel:not(.vase-drawing-window, .interactive-help-window),
+html[data-view-mode="preview"] .split-panel {
+  max-height: calc(100dvh - 66px);
 }
 
 /* The presentation keeps the model alone: no view cube, no counter, no status, no panel of a tool. */

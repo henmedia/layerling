@@ -22,8 +22,16 @@ describe("preview and presentation keys (Discussion #2858)", () => {
     expect(viewModeForKey(press("p", { ctrlKey: true, altKey: true }))).toBe("preview");
     expect(viewModeForKey(press("f", { ctrlKey: true, altKey: true }))).toBe("presentation");
     expect(viewModeForKey(press("p", { metaKey: true, altKey: true }))).toBe("preview");
-    // A German keyboard with AltGr gives no letter for P; the key's place still counts.
-    expect(viewModeForKey({ ...press("p", { ctrlKey: true, altKey: true }), key: "π" })).toBe("preview");
+    // A Mac gives π for Option+P; a Greek letter is the key's place, as the editor reads other scripts.
+    expect(viewModeForKey({ ...press("p", { metaKey: true, altKey: true }), key: "π" })).toBe("preview");
+  });
+
+  it("lets AltGr type its sign on P or F (Antigravity, review of #2858)", () => {
+    // US international: AltGr+P types ö; Hungarian and Czech: AltGr+F types [. Windows sends AltGr as Ctrl+Alt.
+    expect(viewModeForKey({ ...press("p", { ctrlKey: true, altKey: true }), key: "ö" })).toBeNull();
+    expect(viewModeForKey({ ...press("f", { ctrlKey: true, altKey: true }), key: "[" })).toBeNull();
+    // A Cyrillic keyboard has no Latin letter there: the key's place counts.
+    expect(viewModeForKey({ ...press("p", { ctrlKey: true, altKey: true }), key: "з" })).toBe("preview");
   });
 
   it("leaves the focus mode's Ctrl+Shift+F and plain letters alone", () => {

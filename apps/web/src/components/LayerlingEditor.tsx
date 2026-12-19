@@ -4369,8 +4369,11 @@ export function LayerlingEditor({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || customShortcutRecording() || editorKeysHeld()) return;
-      const asked = viewModeForKey(event);
-      if (asked) {
+      // A field that takes text keeps its keys (AltGr signs among them); Esc still ends a view there.
+      const typing = isTypingTarget(event.target) && !isNonTextControl(event.target);
+      const asked = typing ? null : viewModeForKey(event);
+      // Taken only where a view can come or is on: in a sketch the key stays the sketch's.
+      if (asked && (viewModeAllowedRef.current || viewModeRef.current)) {
         event.preventDefault();
         event.stopPropagation();
         if (!event.repeat) setViewModeRef.current(nextViewMode(viewModeRef.current, asked));
@@ -4390,20 +4393,27 @@ export function LayerlingEditor({
   // For the History view, which must not open or jump under an open sketch (Antigravity round 32).
   const sketchActiveRef = useRef(false);
   sketchActiveRef.current = sketchActive;
-  viewModeAllowedRef.current = toolbarMode === "geometry" && !sketchActive;
-  // A sketch that starts ends the view: its tools sit in the bars the view takes away.
+  viewModeAllowedRef.current = editorOpen && toolbarMode === "geometry" && !sketchActive;
+  // A sketch that starts ends the view: its tools sit in the bars the view takes away. So does the way to the start
+  // page, where the editor stays behind it and its keys and button are out of reach (Antigravity, review of #2858).
+  const setViewMode = viewMode.set;
   useEffect(() => {
-    if (!viewModeAllowedRef.current && viewModeRef.current) viewMode.set(null);
-  }, [toolbarMode, sketchActive, viewMode]);
-  // The presentation shows the model alone: no workplane, no selection. The workplane comes back as it was.
+    if (!viewModeAllowedRef.current && viewModeRef.current) setViewMode(null);
+  }, [editorOpen, toolbarMode, sketchActive, setViewMode]);
+  // The presentation shows the model alone: no workplane, no workplane on a face, no selection. Both come back as they were.
   useEffect(() => {
     if (viewMode.mode !== "presentation") return;
     const display = window.layerlingWorkplaneDisplay;
     const shown = display?.().visible ?? true;
     display?.(false);
+    const faceHidden = workplaneHiddenRef.current;
+    workplaneHiddenRef.current = true;
+    setWorkplaneHidden(true);
     setSelectedIds([]);
     return () => {
       if (shown) window.layerlingWorkplaneDisplay?.(true);
+      workplaneHiddenRef.current = faceHidden;
+      setWorkplaneHidden(faceHidden);
     };
   }, [viewMode.mode]);
   useEffect(() => {
