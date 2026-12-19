@@ -190,6 +190,9 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Ctrl+K"], label: "shortcuts.commandSearch" },
       { combos: ["Shift+F1"], label: "shortcuts.interactiveHelp" },
       { combos: ["Ctrl+Shift+F"], label: "shortcuts.focusMode" },
+      { combos: ["Ctrl+Alt+P"], label: "shortcuts.viewPreview" },
+      { combos: ["Ctrl+Alt+F"], label: "shortcuts.viewPresentation" },
+      { combos: ["T"], label: "shortcuts.turntable" },
     ],
   },
   {
@@ -451,9 +454,24 @@ function CustomKeysSection({ query }: { query: string }) {
     return () => window.clearTimeout(timer);
   }, [confirmReset]);
 
+  const pendingFocusAfterRemoveRef = useRef<number | "add" | null>(null);
   const found = useMemo(() => searchCommands(commands, find).slice(0, 8), [commands, find]);
   const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const rows = customRows(shortcuts, commands).filter((row) => terms.every((term) => `${row.label} ${row.combo} ${comboLabel(row.combo, apple)}`.toLocaleLowerCase().includes(term)));
+  useEffect(() => {
+    const target = pendingFocusAfterRemoveRef.current;
+    if (target === null) return;
+    pendingFocusAfterRemoveRef.current = null;
+    const now = document.activeElement;
+    if (now && now !== document.body && sectionRef.current?.contains(now)) return;
+    if (typeof target === "number") {
+      const buttons = sectionRef.current?.querySelectorAll<HTMLButtonElement>(".shortcuts-custom-remove");
+      const fallback = buttons && buttons.length > 0 ? buttons[Math.min(target, buttons.length - 1)] : null;
+      (fallback ?? addRef.current ?? sectionRef.current)?.focus({ preventScroll: true });
+    } else {
+      (addRef.current ?? sectionRef.current)?.focus({ preventScroll: true });
+    }
+  }, [rows.length, shortcuts]);
   // A search in the window that finds none of your keys leaves this part out, as it does with the other groups.
   if (terms.length > 0 && rows.length === 0) return null;
 
@@ -481,6 +499,8 @@ function CustomKeysSection({ query }: { query: string }) {
   };
 
   const remove = (id: string, label: string) => {
+    const index = rows.findIndex((row) => row.id === id);
+    pendingFocusAfterRemoveRef.current = index >= 0 ? index : "add";
     const next = { ...shortcuts };
     delete next[id];
     writeCustomShortcuts(next);
@@ -562,7 +582,19 @@ function CustomKeysSection({ query }: { query: string }) {
           </button>
         </div>
       ) : step.kind === "find" ? (
-        <div className="shortcuts-custom-find">
+        <div
+          className="shortcuts-custom-find"
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
+            if (event.key === "Escape") {
+              event.stopPropagation();
+              event.nativeEvent.stopPropagation();
+              event.preventDefault();
+              markEscapeHandled(event.nativeEvent);
+              setStep({ kind: "idle" });
+            }
+          }}
+        >
           <div className="shortcuts-search-box">
             <Search size={15} className="shortcuts-search-icon" aria-hidden="true" />
             <input
@@ -575,13 +607,7 @@ function CustomKeysSection({ query }: { query: string }) {
               onChange={(event) => setFind(event.target.value)}
               onKeyDown={(event) => {
                 if (event.nativeEvent.isComposing) return;
-                if (event.key === "Escape") {
-                  event.stopPropagation();
-                  event.nativeEvent.stopPropagation();
-                  event.preventDefault();
-                  markEscapeHandled(event.nativeEvent);
-                  setStep({ kind: "idle" });
-                } else if (event.key === "Enter" && found[0]) {
+                if (event.key === "Enter" && found[0]) {
                   event.preventDefault();
                   setStep({ kind: "record", command: { id: found[0].id, label: found[0].label } });
                 }
@@ -645,6 +671,7 @@ function CustomKeysSection({ query }: { query: string }) {
                   return;
                 }
                 setConfirmReset(false);
+                pendingFocusAfterRemoveRef.current = "add";
                 writeCustomShortcuts({});
                 setMessage({ text: t("customKeys.removedAll"), error: false });
               }}
@@ -816,7 +843,7 @@ export function ShortcutsModal({ sketchMode, onClose }: { sketchMode: boolean; o
           </div>
         </div>
       </div>
-      <button className="workspace-modal-backdrop" aria-label={t("shortcuts.close")} onClick={onClose} />
+      <button type="button" tabIndex={-1} className="workspace-modal-backdrop" aria-label={t("shortcuts.close")} onClick={onClose} />
       {typeof document === "undefined"
         ? null
         : createPortal(

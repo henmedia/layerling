@@ -33,6 +33,7 @@ Amit a tár kínál:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, a fogantyúkhoz való {{ui:shape.knurl}}, a {{ui:shape.patties}}, egy mintás lap sablonokhoz és bélyegzőkhöz, valamint a {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** a(z) {{ui:shape.ruler}}, amely csak mérőeszköz, és sosem kerül bele egy exportba.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (kilenc stílusban ablakokhoz, ajtókhoz, tetőkhöz és cégérekhez), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} és {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** a szokásos bütyökkiosztású összekapcsolható kockák minden méretben: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, tetőelemek, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} valamint nagy és mini kockák.
 
 Háromszöget kétféleképpen kapsz: a háromoldalú {{ui:shape.polygon}} egyenlő szárú háromszög, a Tinkercad „Roof” (tető) alakzata, az {{ui:shape.wedge}} pedig derékszögű háromszög. Mindkettő valódi háromszög alapú hasáb. Háromszög alakú lyukhoz másold le az alakzatot, kisebbítsd a másolatot, jelöld lyuknak, és igazítsd a {{ui:editor.tool.centerOnWorkplane}} vagy az {{ui:editor.tool.align}} paranccsal. Az {{ui:editor.tool.align}} a háromoldalú {{ui:shape.polygon}} alakzatot a saját geometriai középpontjára igazítja a befoglaló doboza helyett, míg a {{ui:editor.tool.centerOnWorkplane}} és az {{ui:shape.wedge}} a befoglaló dobozt használja, vagyis az alakzatot körülvevő legkisebb dobozt, így egy félbevágott négyzet is egész négyzetnek számít. A parancskereső ([[Ctrl]]+[[K]]) mindkét alakzatot megtalálja a „háromszög” szóra, a sokszöget pedig a „tető” szóra is. Az ék tulajdonságai a {{ui:prop.wedgeAngle}} értéket is mutatják, a lejtő szögét a tálcához képest. Írj be egy szöget, és a magasság ugyanakkora szélesség mellett hozzáigazodik; ez jól jön, ha egy felületen lévő munkasíkot ferdére akarsz állítani.
 
@@ -336,7 +337,7 @@ A {{ui:patties.outline.fan}} a {{ui:prop.pattiesOutline}} alatt sablont készít
 
 A beállítások alatti {{ui:inspector.pattiesSvg}} a lap szélét és minden alakzatot milliméteres rajzként menti, lézervágóhoz vagy vágóplotterhez.
 
-A mintás lap háló, akár egy importált modell: csoportosítható, vágható, és STL- vagy 3MF-fájlként exportálható; a STEP-export kihagyja.
+A mintás lap pontos test: lekerekítés, letörés és kivágás is működik rajta, és a STEP-exportba is bekerül. A nagyon nagy minták hálók maradnak, amelyek továbbra is csoportosíthatók, vághatók és STL- vagy 3MF-fájlként exportálhatók.
 
 ## Egy képkeret
 
@@ -353,13 +354,14 @@ A {{ui:shape.pictureFrame}} keret egy fényképhez vagy nyomathoz, hátul falcca
 
 A beállítások alatti sor megmondja, legfeljebb mekkora lehet az üveg, a paszpartu és a hátlap, mennyi látszik a képből, és milyen mély a falc. Ahol a falcnak több hely kell, mint amennyi a lécben van, a léc magasabb vagy szélesebb lesz, és ezt is jelzi a sor.
 
-A nyomtatóasztalnál nagyobb keretet egyelőre a {{ui:editor.tool.split}} eszközzel vághatod szét. A képkeret háló, akár egy importált modell: csoportosítható, vágható, és STL- vagy 3MF-fájlként exportálható; a STEP-export kihagyja.
+A nyomtatóasztalnál nagyobb keret: a keret beállításai alatti {{ui:pictureFrame.split}} a {{ui:editor.tool.split}} eszközt a {{ui:split.modeFit}} módban nyitja meg, amely az asztalra férő, csatlakozókkal összeköthető darabokra vágja. A gomb feletti sor megmondja, hogy a keret egyben ráfér-e, vagy hány darabra vágja. A sima külső szélű képkeret pontos test: lekerekítés, letörés és kivágás is működik rajta, és a STEP-exportba is bekerül. A mintás külső szélű keretek hálók maradnak, amelyek továbbra is csoportosíthatók, vághatók és STL- vagy 3MF-fájlként exportálhatók.
 
 ## Épületelemek makettházakhoz
 
 Ajtók, ablakok, kirakatok, tetőablakok, kémények, vízköpők és cégérek makettházhoz vagy vasútmodellhez: a könyvtárban a {{ui:library.section.architecture}} részben vannak, minden stílushoz egy csempe. Egy csempe a saját stílusának egy elemét teszi be; az elem kártyáján a {{ui:archPart.model}} mezőben aztán a 62 elem bármelyikét választhatod, a {{ui:archPart.style}} mezővel vagy egy szóval a {{ui:archPart.search}} mezőben szűkítve. Az elem a saját beállításaiból épül fel, így bármikor minden módosítható:
 
 - Az {{ui:archPart.width}} és a {{ui:archPart.height}} újraépíti az elemet abban a méretben, így az ívek és a téglák megtartják alakjukat. A fogantyúk húzása csak megnyújtja.
+- A {{ui:archPart.scale}} adja meg azt a vasútmodell-méretarányt, amelyben az elem készül: O, H0, TT, N, vagy {{ui:archPart.scaleOwn}} bármely máshoz, például 1:100. A katalógus O méretarányban (1:45) készült; más méretarányban a {{ui:archPart.width}}, a {{ui:archPart.height}} és a {{ui:archPart.relief}} együtt lesz kisebb vagy nagyobb, és a könyvtárból vett következő elem ugyanabban a méretarányban indul. Ha a {{ui:inspector.keepProportions}} be van kapcsolva, az új {{ui:archPart.width}} magával viszi a {{ui:archPart.height}} és a {{ui:archPart.relief}} értékét is, és fordítva; a mezőben a [[Shift]]+[[Enter]] ugyanezt teszi egyetlen változtatásra.
 - Az alatta lévő sorok azt mutatják, mi van ennél az elemnél: {{ui:archPart.relief}}, a felosztása (osztók, betétek, deszkák), {{ui:archPart.arch}}, tetőablaknál {{ui:archPart.roofAngle}}, cégérnél {{ui:archPart.text}}, füstgenerátorhoz {{ui:archPart.hollow}} és {{ui:archPart.smokeDia}}, valamint {{ui:archPart.openPanes}}, hogy hátulról átlátszó fóliát tehess bele.
 - {{ui:archPart.bevel}}: az ablakpárkányok és a párkányok alul ferdék, így az elem támasz nélkül nyomtatható.
 - {{ui:archPart.barWidth}} (osztólécekkel rendelkező ablakok és ajtók): milyen szélesek a lécek. Saját érték nélkül a mérethez igazodnak, és kis ablakon vékonyak lesznek. 0,4 mm-es fúvókához állíts 0,8–1 mm-t, így egy 12 × 8 mm-es ablakon is kinyomtathatók. Az ablakot a {{ui:archPart.width}} és a {{ui:archPart.height}} mezővel kicsinyítsd: a keret húzása a léceket is megnyújtja.
@@ -451,3 +453,21 @@ A {{ui:pipeClamp.parts}} alatti sor megmondja, milyen csavart (ISO 4762) és any
 Felülről nézve a horony tőled elfelé mutat: forgasd úgy a formát, hogy az alkatrész teteje felé mutasson, ahogy lógni fog. A kamra lapos mennyezete rövid híd, amely támasz nélkül nyomtatható.
 
 ![Kulcslyuk-akasztó kivágásként, a fejfurattal, rés-hosszal, szár-réssel és peremmel a tulajdonságokban.](shot:keyhole)
+
+## Építőkockák
+
+A {{ui:library.section.bricks}} részben a könyvtár olyan építőkockákat kínál, amelyek ráillenek a meglévő kockáid bütykeire: lapok, kockák, sima lapok, alaplapok, tetőelemek, kerek kockák, kúpok, saroklapok, ívek és lyukas kockák. Minden elem kiindulópont; a tulajdonságokkal bármilyen méretet készíthetsz belőle. Az elemek azokkal a méretekkel készülnek, amelyeket a rendszer évtizedek óta használ: 8 mm bütyöktől bütyökig, egy lap 3,2 mm magas, egy kocka pedig három lap magas. Csak egyszerű alkatrészek készülnek, felirat és gyártónév nélkül.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} A tengely, a csap, a fogaskerék és a kerék illik a csaplyukakba és egymás kereszt alakú lyukaiba; a fogaskeréknek méretének minden bütykére 8 foga van, így az egész bütyöknyi távolságra lévő lyukakon a fogaskerekek kapcsolódnak. A fogaskerekeket és kerekeket fekve, a csapot állva, a tengelyt az oldalán nyomtasd.
+
+{{ui:brick.type.beam}} és {{ui:brick.type.crank}} is fogad csapot és tengelyt: a lyukas gerendának minden bütyöknél van csaplyuka, és ugyanolyan magas, mint széles, így egy 2 bütyök hosszú csap két gerendát tart; a hajtókar egyik végén kereszt alakú lyuk, a másikon fogantyú van. {{ui:brick.type.axleHole}}: a tengely függőlegesen halad át a lapon ott, ahol négy bütyök találkozik. {{ui:brick.type.gutter}} bütykök helyett hosszanti vájatot kap, {{ui:brick.type.steps}} soronként emelkedik hátrafelé.
+Illeszkedik a már meglévő LEGO®-kockáid bütykeire. A LEGO a LEGO Csoport védjegye, amely a layerlinget nem szponzorálja, nem engedélyezi és nem támogatja.
+
+- {{ui:brick.type}} az alkatrész fajtáját váltja. A lap, a kocka, a sima lap és az alaplap mind {{ui:brick.type.block}}: csak a magasságban, a bütykökben és az alsó oldalban különböznek.
+- {{ui:brick.commonSize}} azonnal egy szokásos méretet választ. {{ui:brick.length}} és {{ui:brick.width}} bütyköket számol, {{ui:brick.plates}} lapokat: 1 egy lap, 3 egy kocka. Az alatta lévő sor mm-ben adja a méretet, tetőelemnél pedig a szögét.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} sima lapot ad, {{ui:brick.studs.center}} eltolt lapot. {{ui:brick.hollow}} adja a csöveket, amelyek az alatta lévő bütyköket fogják; kikapcsolva az alsó oldal tömör, mint az alaplapnál.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} mindent megkétszerez, {{ui:brick.scale.mini}} megfelez.
+- {{ui:brick.play}} a nyomtatódhoz igazítja az illesztést: előbb nyomtass egy 2 × 2-es kockát, és próbáld ki a meglévő kockáidon. Túl szoros: emeld 0,05-tel; túl laza: csökkentsd.
+
+A keret követi a beállításokat. A keret húzása csak nyújtja az alkatrészt, és akkor már nem illik más kockákra. A kockákat bütykökkel felfelé nyomtasd, támaszok nélkül.

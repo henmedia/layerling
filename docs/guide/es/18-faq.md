@@ -136,6 +136,12 @@ Más información: [Aspecto: la vista](chapter:view-and-workplane#appearance-the
 
 Más información: [Nivel de detalle](chapter:view-and-workplane#nivel-de-detalle)
 
+### ¿Puedo mover los paneles de herramientas o los menús a un segundo monitor?
+
+No. Como layerling funciona en el navegador y no como una aplicación de escritorio nativa, los navegadores no permiten arrastrar paneles fuera de la ventana del navegador hacia otra pantalla y restringen las ventanas emergentes o separadas porque suelen usarse de forma abusiva, además de que cada navegador las gestiona de manera distinta. Llevar los menús interactivos a ventanas aparte también impediría arrastrar formas al plano de trabajo, quitaría el foco del teclado a los atajos y generaría errores propios de cada navegador. Para trabajar con dos monitores, usa {{ui:camera.secondView}} en la barra de vista para abrir una segunda vista 3D del diseño en su propia ventana; dentro de la ventana principal puedes mover o plegar los paneles libremente para dejar espacio al plano de trabajo.
+
+Más información: [Una segunda vista en su propia ventana](chapter:view-and-workplane#una-segunda-vista-en-su-propia-ventana)
+
 ## IA
 
 ### ¿Cuál es la forma más fácil de configurar una IA?

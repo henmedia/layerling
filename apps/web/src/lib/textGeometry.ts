@@ -213,7 +213,7 @@ export function straightTextShapes(shape: Pick<WorkplaneShape, "text" | "font" |
 }
 
 function textOptions(shape: WorkplaneShape, size: number) {
-  const bevel = clamp(shape.bevel ?? 0, 0, 8);
+  const bevel = Number.isFinite(shape.bevel) ? clamp(shape.bevel!, 0, 8) : 0;
   const fontName = shape.font ?? "Multilanguage";
   return {
     font: textLayoutFont(shape),
@@ -225,7 +225,7 @@ function textOptions(shape: WorkplaneShape, size: number) {
     bevelSize: bevel * 0.16,
     // At most what the properties field offers (24): a saved design or an MCP call with more would make every letter's
     // rounding millions of triangles (round 40).
-    bevelSegments: Math.min(24, Math.max(1, shape.segments ?? 0)),
+    bevelSegments: Math.min(24, Math.max(1, Number.isFinite(shape.segments) ? shape.segments! : 0)),
   };
 }
 
@@ -246,7 +246,8 @@ function capHeightOf(font: Font, size: number): number {
 }
 
 export function curvedRadius(shape: WorkplaneShape) {
-  return clamp(shape.textRadius ?? 30, MIN_TEXT_RADIUS, MAX_TEXT_RADIUS);
+  const value = shape.textRadius;
+  return typeof value === "number" && Number.isFinite(value) ? clamp(value, MIN_TEXT_RADIUS, MAX_TEXT_RADIUS) : 30;
 }
 
 /** The smallest letters on a circle or a curve, in mm. */

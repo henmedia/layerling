@@ -136,6 +136,12 @@ Mer: [Utseende: visningen](chapter:view-and-workplane#appearance-the-view)
 
 Mer: [Detaljnivå](chapter:view-and-workplane#detaljniva)
 
+### Kan jeg flytte verktøypaneler eller menyer til en ekstra skjerm?
+
+Nei. Siden layerling kjører i nettleseren i stedet for som et vanlig skrivebordsprogram, lar ikke nettlesere deg dra paneler ut av nettleservinduet til en annen skjerm, og de begrenser sprettoppvinduer og egne vinduer fordi de ofte misbrukes – i tillegg håndterer hver nettleser dem ulikt. Å legge interaktive menyer i egne nettleservinduer ville også ødelagt dra-og-slipp av former til arbeidsplanet, tatt tastaturfokus bort fra snarveiene og skapt nettleserspesifikke feil. På to skjermer kan du i stedet bruke {{ui:camera.secondView}} på visningslinjen for å åpne en ekstra 3D-visning av designet i sitt eget vindu; i hovedvinduet kan verktøypanelene flyttes fritt eller slås sammen for å gi plass til arbeidsplanet.
+
+Mer: [En ekstra visning i eget vindu](chapter:view-and-workplane#en-ekstra-visning-i-eget-vindu)
+
 ## KI
 
 ### Hva er den enkleste måten å sette opp en KI på?

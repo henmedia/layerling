@@ -137,8 +137,16 @@ if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
 
 export function subscribeToAppTheme(listener: () => void) {
   themeListeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== APP_THEME_STORAGE_KEY && event.key !== null) return;
+    currentThemePreference = readStoredAppTheme(browserLocalStorage());
+    applyAppTheme(currentThemePreference);
+    listener();
+  };
+  if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
   return () => {
     themeListeners.delete(listener);
+    if (typeof window !== "undefined") window.removeEventListener("storage", onStorage);
   };
 }
 

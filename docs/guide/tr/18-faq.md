@@ -136,6 +136,12 @@ Ayrıntılar: [Görünüm: bakış açısı](chapter:view-and-workplane#appearan
 
 Ayrıntılar: [Ayrıntı düzeyi](chapter:view-and-workplane#ayr-nt-duezeyi)
 
+### Araç panellerini veya menüleri ikinci bir monitöre taşıyabilir miyim?
+
+Hayır. layerling yerel bir masaüstü uygulaması yerine tarayıcıda çalıştığı için tarayıcılar panelleri tarayıcı penceresinin dışına başka bir ekrana sürüklemeye izin vermez ve kötüye kullanılabildiği için açılır pencereler ile ayrı pencereleri kısıtlar; üstelik her tarayıcı bunları farklı şekilde ele alır. Etkileşimli menüleri ayrı tarayıcı pencerelerine almak, şekilleri çalışma düzlemine sürüklemeyi de bozar, klavye odağını kısayollardan uzaklaştırır ve tarayıcıya özgü hatalara yol açar. İki monitör için görünüm çubuğundaki {{ui:camera.secondView}} düğmesiyle tasarımın ikinci bir 3B görünümünü kendi penceresinde açabilirsin; ana pencerede ise çalışma düzlemine yer açmak için araç panelleri serbestçe taşınabilir veya daraltılabilir.
+
+Ayrıntılar: [Kendi penceresinde ikinci bir görünüm](chapter:view-and-workplane#kendi-penceresinde-ikinci-bir-goeruenuem)
+
 ## Yapay zeka
 
 ### Bir yapay zekayı kurmanın en kolay yolu nedir?

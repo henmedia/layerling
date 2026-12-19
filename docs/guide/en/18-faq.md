@@ -136,6 +136,12 @@ More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
 
 More: [Detail level](chapter:view-and-workplane#detail-level)
 
+### Can I move tool panels or menus onto a second monitor?
+
+No. Because layerling runs in the browser rather than as a native desktop app, browsers do not allow dragging panels outside the browser window onto another screen, and they restrict pop-ups and separate windows because those mechanisms are often abused — with each browser handling them differently. Putting interactive menus into separate browser windows would also break dragging shapes onto the workplane, take keyboard focus away from shortcuts and introduce browser-specific bugs. For two monitors, use {{ui:camera.secondView}} in the view bar to open a second 3D view of your design in its own window; inside the main window, the tool panels can be moved freely or collapsed to leave room for the workplane.
+
+More: [A second view in its own window](chapter:view-and-workplane#a-second-view-in-its-own-window)
+
 ## AI
 
 ### What is the easiest way to set up an AI?

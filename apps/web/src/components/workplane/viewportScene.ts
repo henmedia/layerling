@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { unwatchCachedGeometries, watchCachedGeometries } from "@/lib/cachedGeometryRelease";
 import { installSafariBufferUploads } from "@/lib/safariBufferUploads";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { cameraButtonsFor, installDragZoom, leftButtonCameraAction } from "@/lib/cameraMouseButtons";
+import { cameraButtonsFor, guardOrbitCameraDrags, installDragZoom, leftButtonCameraAction } from "@/lib/cameraMouseButtons";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { type AppThemePalette, type ResolvedAppTheme } from "@/lib/appTheme";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
@@ -23,7 +23,6 @@ import { intersectShapeLayer, RENDER_LAYER_SHAPES } from "@/components/workplane
 import { RENDER_LAYER_HELPERS, type ShapeRenderRecord, type ThreeState, pointCutAway, setObjectRenderLayer, freezeStaticObjectMatrices, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 import { RENDER_LAYER_MODIFIERS, RENDER_LAYER_PREVIEWS, clamp, pullModifierEdgeTowardCamera, WORKPLANE_LABEL_FONT_STACK } from "./viewportShapeObjects";
 import { CAMERA_DAMPING_PER_60HZ_FRAME } from "@/lib/cameraInertia";
-import { markSyntheticCameraDragRelease } from "@/lib/rightClick";
 import { resizePickHighlights } from "@/components/workplane/historyPickHighlight";
 
 export const WORKPLANE_WIDTH = 200;
@@ -255,57 +254,18 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   const requestRender = () => {
     state.needsRender = true;
   };
-  /*
-   * Pointers that steer the camera right now. A mouse button let go outside
-   * the window never sends its pointerup on a Mac, and the controls went on
-   * panning or turning with the next move, the plate "hanging" on the mouse
-   * until another middle click (forum). So a move without that button held,
-   * or the window losing focus, ends the drag as the missing pointerup would.
-   */
-  const cameraPointers = new Map<number, PointerEvent>();
-  const endCameraDrag = (pointerId: number) => {
-    const started = cameraPointers.get(pointerId);
-    cameraPointers.delete(pointerId);
-    const PointerEventConstructor = renderer.domElement.ownerDocument.defaultView?.PointerEvent;
-    if (!started || !PointerEventConstructor) return;
-    renderer.domElement.dispatchEvent(markSyntheticCameraDragRelease(new PointerEventConstructor("pointerup", {
-      bubbles: true,
-      cancelable: true,
-      pointerId,
-      pointerType: started.pointerType,
-      isPrimary: started.isPrimary,
-      button: started.button,
-      buttons: 0,
-      clientX: started.clientX,
-      clientY: started.clientY,
-    })));
-  };
-  const releaseLostCameraDrags = (event: PointerEvent) => {
-    cameraPointers.forEach((started, pointerId) => {
-      // `buttons` bit for the button that started it: left 1, right 2, middle 4.
-      const bit = started.button === 1 ? 4 : started.button === 2 ? 2 : 1;
-      if (event.pointerId === pointerId && (event.buttons & bit) === 0) endCameraDrag(pointerId);
-    });
-  };
-  const releaseAllCameraDrags = () => {
-    [...cameraPointers.keys()].forEach(endCameraDrag);
-  };
   const configureLayerlingMouseButtons = (event: PointerEvent) => {
-    // A pen (graphics tablet) steers the camera like a mouse: its barrel button is button 2.
-    if (event.pointerType !== "touch" && (event.button === 1 || event.button === 2 || (event.button === 0 && (event.ctrlKey || event.metaKey)))) {
-      cameraPointers.set(event.pointerId, event);
-    }
     // Ctrl or Cmd with the left button moves the view (#654), see leftButtonCameraAction.
     controls.mouseButtons.LEFT = leftButtonCameraAction(event);
     Object.assign(controls.mouseButtons, cameraButtonsFor(state.mouseScheme, event));
     // A zoom by dragging comes closer to what lies under the pointer, as the wheel does.
     if (event.button === 1 && controls.mouseButtons.MIDDLE === THREE.MOUSE.DOLLY) pullPivotTo(event);
   };
-  const resetLayerlingMouseButtons = (event?: PointerEvent) => {
-    if (event) cameraPointers.delete(event.pointerId);
+  const resetLayerlingMouseButtons = () => {
     controls.mouseButtons.LEFT = null;
     Object.assign(controls.mouseButtons, cameraButtonsFor(state.mouseScheme));
   };
+  const cameraDragGuard = guardOrbitCameraDrags(controls, renderer.domElement, { onReset: resetLayerlingMouseButtons });
   /*
    * A left drag on empty space turns the view in the slicer scheme (#1013). The view only knows the press hit nothing
    * after OrbitControls has seen it with the left button switched off, so the turn is started here by hand: on the
@@ -314,7 +274,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   type OrbitInternals = { _isTrackingPointer: (event: PointerEvent) => boolean; _onPointerDown: (event: PointerEvent) => void; _onMouseDown: (event: PointerEvent) => void };
   const turnWithLeftButton = (event: PointerEvent) => {
     const orbit = controls as unknown as OrbitInternals;
-    cameraPointers.set(event.pointerId, event);
+    cameraDragGuard.track(event);
     controls.enabled = true;
     controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
     if (orbit._isTrackingPointer(event)) orbit._onMouseDown(event);
@@ -397,8 +357,6 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   controls.addEventListener("start", uprightForMouseTurn);
   SAFARI_GESTURES.forEach((name) => renderer.domElement.addEventListener(name, preventSafariGesture));
   renderer.domElement.addEventListener("pointerdown", configureLayerlingMouseButtons, { capture: true });
-  renderer.domElement.addEventListener("pointerup", resetLayerlingMouseButtons);
-  renderer.domElement.addEventListener("pointercancel", resetLayerlingMouseButtons);
   renderer.domElement.addEventListener("contextmenu", preventContextMenu);
   renderer.domElement.addEventListener("wheel", requestRender, { passive: true });
   // Counted first: it has to read deltaMode before anything reads deltaY, see wheelZoomDelta.
@@ -411,8 +369,6 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   // stays blank after that until something moves. The restored context asks for a frame.
   renderer.domElement.addEventListener("webglcontextrestored", requestRender);
   const ownWindow = renderer.domElement.ownerDocument.defaultView;
-  ownWindow?.addEventListener("pointermove", releaseLostCameraDrags, { capture: true });
-  ownWindow?.addEventListener("blur", releaseAllCameraDrags);
   // Over an overlay of the view React gets the wheel first and sends it on from there, see askWheelMode.
   const askModeBeforeReact = (event: WheelEvent) => {
     if (event.target instanceof Node && renderer.domElement.closest(".workplane-wrap")?.contains(event.target)) askWheelMode(event);
@@ -420,8 +376,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   ownWindow?.addEventListener("wheel", askModeBeforeReact, { capture: true, passive: true });
   state.disposeInteractionListeners = () => {
     controls.removeEventListener("start", uprightForMouseTurn);
-    ownWindow?.removeEventListener("pointermove", releaseLostCameraDrags, { capture: true });
-    ownWindow?.removeEventListener("blur", releaseAllCameraDrags);
+    cameraDragGuard.dispose();
     ownWindow?.removeEventListener("wheel", askModeBeforeReact, { capture: true });
     renderer.domElement.removeEventListener("wheel", pullPivotToSurface, { capture: true });
     renderer.domElement.removeEventListener("wheel", countWheelNotch, { capture: true });
@@ -429,8 +384,6 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
     controls.removeEventListener("change", requestRender);
     controls.removeEventListener("start", cancelCameraTurn);
     renderer.domElement.removeEventListener("pointerdown", configureLayerlingMouseButtons, { capture: true });
-    renderer.domElement.removeEventListener("pointerup", resetLayerlingMouseButtons);
-    renderer.domElement.removeEventListener("pointercancel", resetLayerlingMouseButtons);
     renderer.domElement.removeEventListener("contextmenu", preventContextMenu);
     renderer.domElement.removeEventListener("wheel", requestRender);
     renderer.domElement.removeEventListener("pointerdown", requestRender);

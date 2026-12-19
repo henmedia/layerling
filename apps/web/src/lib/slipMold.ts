@@ -274,14 +274,16 @@ function footHeight(runtime: ManifoldToplevel, created: Kept, envelope: Manifold
 }
 
 /** The fewest pieces that come off the cast: no base before a base, the lowest base seam clear of the foot. */
-function bestConfig(seen: Seen, centre: [number, number], bottom: number, tall: number, foot: number): SlipConfig | null {
+function bestConfig(seen: Seen, centre: [number, number], bottom: number, tall: number, foot: number, seamCap = Infinity): SlipConfig | null {
   for (let sides = 1; sides <= 6; sides += 1) {
     for (const base of [false, true]) {
-      const seams = base ? Array.from({ length: 16 }, (_, index) => Math.round((foot + 1 + (index * tall) / 40) * 10) / 10) : [0];
+      const seams = base
+        ? Array.from({ length: 16 }, (_, index) => Math.round((foot + 1 + (index * tall) / 40) * 10) / 10).filter((s) => bottom + s <= seamCap + 1e-9)
+        : [0];
       const turns = sides > 1 ? Array.from({ length: Math.ceil(360 / sides / 15) }, (_, index) => index * 15) : [0];
       for (const turn of turns) for (const baseSeam of seams) {
         const config = { sides, base, baseSeam, turn };
-        if (rate(seen, config, centre, bottom).every((entry) => entry.mm2 < TRIFLE_MM2)) return config;
+        if (rate(seen, config, centre, bottom, seamCap).every((entry) => entry.mm2 < TRIFLE_MM2)) return config;
       }
     }
   }
@@ -397,18 +399,23 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   const foot = footHeight(runtime, created, vessel);
   const config: SlipConfig = { sides: Math.round(options.sides), base: options.base, baseSeam: options.baseSeam, turn: options.turn };
 
+  const spout = options.spout ?? false;
+  const spare = spout ? 0 : options.spare;
+  const low = bottom - options.plaster;
+  const high = top + spare;
+  const seamCap = Math.max(low + Math.min(2, (high - low) / 2), high - 4);
   const seen = visibility(vessel);
   let stuck: ReturnType<typeof rate>;
   let optimal: SlipConfig | null;
   let optimalOnRidges = false;
   try {
-    stuck = rate(seen, config, centre, bottom, top + (options.spout ?? false ? 0 : options.spare) - 4);
-    optimal = bestConfig(seen, centre, bottom, tall, foot);
+    stuck = rate(seen, config, centre, bottom, seamCap);
+    optimal = bestConfig(seen, centre, bottom, tall, foot, seamCap);
     // Of the turns that come off as well, the one that lays the seams on the vessel's ridges, if it has any.
     if (optimal && optimal.sides > 1) {
       for (const turn of ridgeTurns(vessel, centre, bottom, top, optimal.sides)) {
         const tried = { ...optimal, turn };
-        if (rate(seen, tried, centre, bottom).every((entry) => entry.mm2 < TRIFLE_MM2)) {
+        if (rate(seen, tried, centre, bottom, seamCap).every((entry) => entry.mm2 < TRIFLE_MM2)) {
           optimal = tried;
           optimalOnRidges = true;
           break;
@@ -431,8 +438,6 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   const rimRadius = Math.max(radiusOf(rimCut), radiusOf(topCut));
   // With a printed spout instead (or no spare at all), the plaster ends at the rim: the rim's outline carried 1 mm past
   // it opens the top as cleanly.
-  const spout = options.spout ?? false;
-  const spare = spout ? 0 : options.spare;
   // Clear the vessel's rim polygon (chord sagitta of a 96-gon + 0.05 mm) so the spare cylinder never grazes the wall.
   const spareRadius = rimRadius / Math.cos(Math.PI / 96) + 0.05;
   const cavity = spare > 0
@@ -445,13 +450,11 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   }
   reach = Math.max(reach, (spare > 0 ? spareRadius : rimRadius) + Math.tan((5 * Math.PI) / 180) * spare);
   const outer = reach + options.plaster;
-  const low = bottom - options.plaster;
-  const high = top + spare;
   const block = keep(created, keep(created, keep(created, runtime.Manifold.cylinder(high - low, outer, outer, 128)).translate([centre[0], centre[1], low])).subtract(cavity));
 
   // A seam set above the vessel (the slider goes to 200 mm and the setting is kept across projects) would leave nothing
   // above it, and no mould at all; it stays 4 mm under the top of the block (Antigravity, GP13-01).
-  const seamZ = Math.min(bottom + config.baseSeam, high - 4);
+  const seamZ = Math.min(bottom + config.baseSeam, seamCap);
   const upper = config.base ? keep(created, block.trimByPlane([0, 0, 1], seamZ)) : block;
   const span = (2 * Math.PI) / config.sides;
   const turn = (config.turn * Math.PI) / 180;
@@ -509,10 +512,26 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   if (options.keys && options.plaster >= options.keySize + KEY_ROOM) {
     const from = config.base ? seamZ : bottom;
     if (config.sides > 1) {
+      // Keep side-seam ridge keys clear of the base seam below and the block's top above (normal vessels fit unchanged).
+      const floorZ = (config.base ? seamZ : low) + r + options.keyFit + 0.5;
+      const ceilZ = high - r - options.keyFit - 0.5;
+      const lowDefault = from + (top - from) / 3;
+      const highDefault = from + (2 * (top - from)) / 3;
+      const pairGap = 2 * (r + options.keyFit) + 0.5;
+      const levelsFor = (index: number): readonly [number, number][] => {
+        if (lowDefault >= floorZ && highDefault <= ceilZ && highDefault - lowDefault >= pairGap) {
+          return [[lowDefault, 1], [highDefault, index === 0 ? 0.7 : 1]];
+        }
+        if (ceilZ < floorZ) return [];
+        if (ceilZ - floorZ >= pairGap) {
+          return [[floorZ + (ceilZ - floorZ) / 3, 1], [floorZ + (2 * (ceilZ - floorZ)) / 3, index === 0 ? 0.7 : 1]];
+        }
+        return [[(floorZ + ceilZ) / 2, index === 0 ? 0.7 : 1]];
+      };
       for (let index = 0; index < config.sides; index += 1) {
         const angle = turn + index * span;
         const before = (index - 1 + config.sides) % config.sides;
-        for (const [level, size] of [[from + (top - from) / 3, 1], [from + (2 * (top - from)) / 3, index === 0 ? 0.7 : 1]] as const) {
+        for (const [level, size] of levelsFor(index)) {
           const knob = ridge(angle, level, size, 0);
           const socket = ridge(angle, level, size, options.keyFit);
           sides[before] = clear(sides[before], knob);
@@ -524,19 +543,23 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
     }
     if (base) {
       // One under the middle of each side piece (three for a one piece side), never on a seam between them.
-      const around = config.sides > 1 ? config.sides : 3;
-      for (let index = 0; index < around; index += 1) {
-        const angle = turn + ((index + 0.5) * 2 * Math.PI) / around;
-        const x = centre[0] + ringMiddle * Math.cos(angle);
-        const y = centre[1] + ringMiddle * Math.sin(angle);
-        const knob = ball(x, y, seamZ, r);
-        const socket = ball(x, y, seamZ, r + options.keyFit);
-        base = clear(base, knob);
-        for (let side = 0; side < sides.length; side += 1) sides[side] = keep(created, sides[side].subtract(socket));
-        // Under the middle of a side piece: its sockets are in that piece (all of them in a one piece side).
-        const under = config.sides > 1 ? Math.min(config.sides - 1, Math.floor(((((angle - turn) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / span)) : 0;
-        caseKeys.push({ knob, socket, knobOn: -1, socketOn: under });
-        keyCount += 1;
+      // Keep base key balls below the block's top when the base seam sits close to it.
+      const br = Math.min(r, high - seamZ - options.keyFit - 0.5);
+      if (br >= 1.5) {
+        const around = config.sides > 1 ? config.sides : 3;
+        for (let index = 0; index < around; index += 1) {
+          const angle = turn + ((index + 0.5) * 2 * Math.PI) / around;
+          const x = centre[0] + ringMiddle * Math.cos(angle);
+          const y = centre[1] + ringMiddle * Math.sin(angle);
+          const knob = ball(x, y, seamZ, br);
+          const socket = ball(x, y, seamZ, br + options.keyFit);
+          base = clear(base, knob);
+          for (let side = 0; side < sides.length; side += 1) sides[side] = keep(created, sides[side].subtract(socket));
+          // Under the middle of a side piece: its sockets are in that piece (all of them in a one piece side).
+          const under = config.sides > 1 ? Math.min(config.sides - 1, Math.floor(((((angle - turn) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / span)) : 0;
+          caseKeys.push({ knob, socket, knobOn: -1, socketOn: under });
+          keyCount += 1;
+        }
       }
     }
   }
@@ -693,9 +716,10 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   ];
   const pieces: SlipPieceReport[] = plaster.map((part, index) => {
     const entry = stuck[index];
+    const stuckMm2 = entry?.mm2 ?? 0;
     const drag = entry?.drag ?? 0;
     return {
-      name: part.name, number: part.number, stuckMm2: entry?.mm2 ?? 0, from: entry?.from ?? 0, to: entry?.to ?? 0,
+      name: part.name, number: part.number, stuckMm2, from: stuckMm2 > 0 ? entry.from : 0, to: stuckMm2 > 0 ? entry.to : 0,
       dryKg: (part.solid.volume() / 1e6) * SLIP_PLASTER_DRY_DENSITY,
       dragMm2: drag, dragFrom: drag > 0 ? entry.dragFrom : 0, dragTo: drag > 0 ? entry.dragTo : 0,
       drags: drag >= DRAG_MM2 && drag >= DRAG_SHARE * (entry?.area ?? 0),
@@ -1045,12 +1069,12 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
         const tongueTo = openTop ? top : top - 2;
         if (j < across - 1) {
           add.push(slab([0, 0, 0], dirOf(to), zAxis, [reach - 0.3, far], [bottom, top], [0, w]));
-          add.push(straightTongue(60, 0, [mid * Math.cos(to), mid * Math.sin(to), tongueFrom], dirOf(to), normalOf(to), zAxis, tongueTo - tongueFrom));
+          if (tongueTo > tongueFrom) add.push(straightTongue(60, 0, [mid * Math.cos(to), mid * Math.sin(to), tongueFrom], dirOf(to), normalOf(to), zAxis, tongueTo - tongueFrom));
           pairs += clipsAlong(top - bottom);
         }
         if (j > 0) {
           add.push(slab([0, 0, 0], dirOf(from), zAxis, [reach - 0.3, far], [bottom, top], [-w, 0]));
-          cut.push(straightTongue(60, TONGUE_PLAY, [mid * Math.cos(from), mid * Math.sin(from), tongueFrom - 0.2], dirOf(from), normalOf(from), zAxis, tongueTo - tongueFrom + (openTop ? 1.2 : 0.4)));
+          if (tongueTo > tongueFrom) cut.push(straightTongue(60, TONGUE_PLAY, [mid * Math.cos(from), mid * Math.sin(from), tongueFrom - 0.2], dirOf(from), normalOf(from), zAxis, tongueTo - tongueFrom + (openTop ? 1.2 : 0.4)));
         }
         // Across the level at the top of this piece: a flange round on each, the tongue standing up from the lower; at
         // the wall's own ends kept clear of the joint there and what stands into it.
@@ -1206,13 +1230,17 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
       const mid = outer + w / 2;
       for (const [dir, n] of [[dirA, nA], [dirB, nB]] as const) {
         const tall = high - zBot;
-        arcAdd.push(straightTongue(leanSeam, 0, [dir[0] * mid, dir[1] * mid, zBot + 2], dir, n, up, tall - 2));
-        frameCut.push(straightTongue(leanSeam, TONGUE_PLAY, [dir[0] * mid, dir[1] * mid, zBot + 1.8], dir, n, up, tall - 0.8));
+        if (tall > 2) {
+          arcAdd.push(straightTongue(leanSeam, 0, [dir[0] * mid, dir[1] * mid, zBot + 2], dir, n, up, tall - 2));
+          frameCut.push(straightTongue(leanSeam, TONGUE_PLAY, [dir[0] * mid, dir[1] * mid, zBot + 1.8], dir, n, up, tall - 0.8));
+        }
         // Along the foot of the seam wall, into it from the floor.
         const foot = [dir[0] * w + n[0] * (w / 2), dir[1] * w + n[1] * (w / 2), zBot];
         const length = reach - 1 - w;
-        floorAdd.push(straightTongue(60, 0, foot, n, up, dir, length));
-        frameCut.push(straightTongue(60, TONGUE_PLAY, [foot[0] - dir[0] * 0.2, foot[1] - dir[1] * 0.2, zBot], n, up, dir, length + 0.4));
+        if (length > 0) {
+          floorAdd.push(straightTongue(60, 0, foot, n, up, dir, length));
+          frameCut.push(straightTongue(60, TONGUE_PLAY, [foot[0] - dir[0] * 0.2, foot[1] - dir[1] * 0.2, zBot], n, up, dir, length + 0.4));
+        }
       }
       // Round the foot of the outer wall, into it from the floor.
       floorAdd.push(roundTongue(0, mid, zBot, true, a0, input.span));
@@ -1341,9 +1369,11 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     halfCuts[1].push(ringGroove);
     const startZ = plateOnTop ? z0 : z0 + 2;
     const endZ = plateOnTop ? z1 - 2 : z1;
-    for (const x of [mid, -mid]) {
-      halfTabs[0].push(straightTongue(60, 0, [x, 0, startZ], [1, 0, 0], [0, -1, 0], up, endZ - startZ));
-      halfCuts[1].push(straightTongue(60, TONGUE_PLAY, [x, 0, startZ - (plateOnTop ? 1 : 0.2)], [1, 0, 0], [0, -1, 0], up, endZ - startZ + 1.2));
+    if (endZ > startZ) {
+      for (const x of [mid, -mid]) {
+        halfTabs[0].push(straightTongue(60, 0, [x, 0, startZ], [1, 0, 0], [0, -1, 0], up, endZ - startZ));
+        halfCuts[1].push(straightTongue(60, TONGUE_PLAY, [x, 0, startZ - (plateOnTop ? 1 : 0.2)], [1, 0, 0], [0, -1, 0], up, endZ - startZ + 1.2));
+      }
     }
     const piece = ringName === "dropRing" ? 0 : input.sides > 1 ? input.sides : 1;
     for (const fill of input.fills) {

@@ -136,6 +136,12 @@ Meer: [Weergave: het beeld](chapter:weergave-en-werkvlak#weergave-het-beeld)
 
 Meer: [Detailniveau](chapter:weergave-en-werkvlak#detailniveau)
 
+### Kan ik gereedschapspanelen of menu's naar een tweede monitor verplaatsen?
+
+Nee. Omdat layerling in de browser draait in plaats van als een native desktopprogramma, staan browsers niet toe dat panelen buiten het browservenster naar een ander scherm worden gesleept, en beperken ze pop-ups en losse vensters omdat die vaak worden misbruikt — bovendien gaat elke browser er anders mee om. Interactieve menu's in aparte browservensters zetten zou ook het slepen van vormen naar het werkvlak verstoren, de toetsenbordfocus van sneltoetsen wegnemen en browserspecifieke fouten veroorzaken. Voor twee monitoren gebruik je {{ui:camera.secondView}} op de weergavebalk om een tweede 3D-weergave van je ontwerp in een eigen venster te openen; binnen het hoofdvenster kun je de gereedschapspanelen vrij verplaatsen of inklappen om ruimte te houden voor het werkvlak.
+
+Meer: [Een tweede weergave in een eigen venster](chapter:weergave-en-werkvlak#een-tweede-weergave-in-een-eigen-venster)
+
 ## AI
 
 ### Wat is de makkelijkste manier om een AI in te stellen?

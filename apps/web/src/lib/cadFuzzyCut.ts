@@ -189,7 +189,15 @@ export function tidiedKeepingCutMeshClosed(cad: OcctKernel, body: ShapeHandle, i
  * When none of them comes out right, the error says so, and the edge tool refuses instead of handing on a body that is not
  * the one on screen.
  */
-export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, isValid: Validity, merges: CutMerges = {}, fuzzyOnCopy = false): ShapeHandle {
+export function checkedHoleCut(
+  cad: OcctKernel,
+  body: ShapeHandle,
+  hole: ShapeHandle,
+  isValid: Validity,
+  merges: CutMerges = {},
+  fuzzyOnCopy = false,
+  partBoxes?: readonly CadBoundingBox[],
+): ShapeHandle {
   let cachedRef: CutReference | undefined;
   const looksRight = (candidate: ShapeHandle) => {
     if (!cachedRef) {
@@ -234,7 +242,7 @@ export function checkedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHa
     if (!cachedRef) return false;
     // The volume first: a cut that took something away is done with, without a second look at the boxes.
     if (!holeTookNothing(cachedRef.bodyVolume, Math.abs(cad.getVolume(candidate)), cachedRef.holeVolume)) return false;
-    reaches ??= boxesReachInto(cad, body, hole, cachedRef.before);
+    reaches ??= boxesReachIntoAny(cad, body, hole, partBoxes, cachedRef.before);
     return reaches;
   };
   let untouched: ShapeHandle | null = null;
@@ -293,13 +301,26 @@ export function holeTookNothing(before: number, after: number, holeVolume: numbe
   return before - after <= holeMissedBelow(before, holeVolume);
 }
 
+export type CadBoundingBox = ReturnType<OcctKernel["getBoundingBox"]>;
+
+function boxesOverlap(one: CadBoundingBox, two: CadBoundingBox, room = HOLE_CUT_FUZZY) {
+  return one.xmin + room < two.xmax && two.xmin + room < one.xmax && one.ymin + room < two.ymax && two.ymin + room < one.ymax && one.zmin + room < two.zmax && two.zmin + room < one.zmax;
+}
+
 /**
  * Whether the bounding boxes of two bodies overlap with some room in them, so that the one can reach into the other. The
  * body's box can be handed in when it is known already.
  */
-export function boxesReachInto(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, bodyBox?: ReturnType<OcctKernel["getBoundingBox"]>) {
-  const one = bodyBox ?? cad.getBoundingBox(body);
+export function boxesReachInto(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, bodyBox?: CadBoundingBox) {
+  return boxesOverlap(bodyBox ?? cad.getBoundingBox(body), cad.getBoundingBox(hole));
+}
+
+/**
+ * Whether `hole` reaches into `body`, narrowed to its constituent solids' bounding boxes when known: a hole sitting in
+ * the open corner of an L-shaped or framed multi-part group lies inside the group's outer box without touching any part.
+ */
+export function boxesReachIntoAny(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, partBoxes?: readonly CadBoundingBox[], bodyBox?: CadBoundingBox) {
+  if (!partBoxes?.length) return boxesReachInto(cad, body, hole, bodyBox);
   const two = cad.getBoundingBox(hole);
-  const room = HOLE_CUT_FUZZY;
-  return one.xmin + room < two.xmax && two.xmin + room < one.xmax && one.ymin + room < two.ymax && two.ymin + room < one.ymax && one.zmin + room < two.zmax && two.zmin + room < one.zmax;
+  return partBoxes.some((one) => boxesOverlap(one, two));
 }

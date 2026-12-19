@@ -156,10 +156,10 @@ Bir tasarım tek bir tablanın basabileceğinden fazlasını içerdiğinde — �
 ![Yan yana iki baskı tablası, her birinin üzerinde bir gövde.](shot:build-plates)
 
 - Her tabla çalışma düzlemi kadar büyüktür ve tablalar ilkinin sağında, aralarında 20 mm boşlukla yan yana durur. Bir gövde, taban izinin ortasının üzerinde durduğu tablaya aittir; bu yüzden onu sürükleyip geçirerek diğer tablaya koyarsınız. Bir tasarım en fazla 12 tabla tutabilir.
-- Çubuktaki bir tablaya tıklamak ona odaklanır; yeni şekiller, içe aktarılan dosyalar ve yapıştırılan parçalar artık onun üzerine konur. {{ui:plates.showAll}} hepsini birden gösterir. Bir tablaya çift tıklamak veya {{ui:plates.rename}} öğesini seçmek, tablaya üzerine yazılan "Kapak" gibi bir ad verir.
+- Çubuktaki bir tablaya tıklamak ona odaklanır; yeni şekiller, içe aktarılan dosyalar ve yapıştırılan parçalar artık onun üzerine konur. {{ui:plates.showAll}} hepsini birden gösterir. Bir tablaya çift tıklamak veya {{ui:plates.rename}} öğesini seçmek, tablaya üzerine yazılan "Kapak" gibi bir ad verir. 3B görünümde başka bir tablaya çift tıklamak veya {{ui:contextMenu.centreView}} seçmek de onu etkin tabla yapar.
 - {{ui:plates.remove}} düğmesinden sonraki {{ui:plates.selectBodies}} düğmesi, etkin tabladaki tüm görünür gövdeleri seçer. Bütün bir tabla başka bir tasarıma böyle aktarılır: tablayı seçin, kopyalamak için [[Ctrl]]+[[C]] veya kesip almak için [[Ctrl]]+[[X]] tuşlarına basın, diğer tasarımı açın, gitmesi gereken tablaya tıklayın ve [[Ctrl]]+[[V]] tuşlarına basın. Parçalar o tablaya önceki yerleşimleriyle konur. [[Delete]] ise bunun yerine tablayı boşaltır.
 - Tabla üzerinde yeni bir eskiz de etkin tablada başlar: eskiz alanı o tablayı üzerindeki gövdelerle birlikte gösterir ve biten gövde orada durur.
-- {{ui:plates.moveLeft}} ve {{ui:plates.moveRight}} sırayı değiştirir; gövdeler tablalarıyla birlikte taşınır. {{ui:plates.remove}} etkin tablayı kaldırır; üzerindeki gövdeler aynı konumuyla ilk tablaya gider.
+- {{ui:plates.moveLeft}} ve {{ui:plates.moveRight}} sırayı değiştirir; gövdeler tablalarıyla birlikte taşınır. {{ui:plates.remove}} etkin tablayı kaldırır; üzerindeki gövdeler aynı konumuyla ilk tablaya gider. Sıradaki tabla etkin olur ve görünüm ona döner.
 - {{ui:plates.arrange}} seçili gövdeleri veya tümünü en büyükten başlayarak 5 mm aralıklarla tablalara satır satır yerleştirir ve gerektikçe yeni tabla ekler. Bir tabladan büyük olan gövde olduğu yerde kalır.
   Seçim, üzerinde durduğu tabladan veya birden çok tablaya yayılmışsa etkin tabladan başlar ve sonraki tablalarda devam eder, hiçbir zaman öncekilere dönmez; orada yer bulamayan olduğu yerde kalır.
 - Yanındaki {{ui:plates.perRow}} listesi bir satırda kaç tablanın duracağını belirler: sekiz tabla dörderli iki satır halinde durabilir. Sonraki satır önde yer alır ve gövdeler tablalarıyla birlikte taşınır; Geri Al, satırları ve gövdeleri birlikte eski hâline getirir.
@@ -255,6 +255,7 @@ Altındaki {{ui:workspace.holeOpacity}}, deliklerin yüzde 10 ile 90 arasında n
 {{ui:workspace.doubleClickOpensSketch}} ekstrüze edilmiş bir çizime çift tıklandığında Tinkercad'de olduğu gibi çizimin yeniden açılıp açılmayacağını, {{ui:workspace.doubleClickOpensGroup}} ise bir gruba veya pakete çift tıklandığında düzenleme için açılıp açılmayacağını belirler. {{ui:workspace.doubleClickCentersView}} boş çalışma düzlemine çift tıklandığında görünümün o noktaya taşınıp taşınmayacağına karar verir.
 
 {{ui:workspace.objectSnap}}, bir şekli sürüklerken kenarlarının ve merkezinin diğer şekillere yakalanmasını sağlar; sağ alttaki ızgara menüsünde de aynı anahtar bulunur. {{ui:workspace.cruise}}, Tinkercad'deki Cruise gibi yeni bir şeklin fare imlecine takılıp altındaki yüzeye konmasını sağlar; kapatıldığında yeni şekil tablanın ortasında belirir. Ayrıntılar için [Seçme ve düzenleme](chapter:select-and-arrange) bölümüne bakın.
+{{ui:workspace.snapHighlight}} (ızgara menüsünde: {{ui:inspector.snapHighlight}}) bir şekli sürüklerken veya yeniden boyutlandırırken yapıştığı her çizgiye ince, saydam bir panel diker; bütün bir yüzün hizalandığı yerde daha belirgindir. Siz açana kadar kapalıdır.
 
 ### Kontroller: fare ve kamera
 

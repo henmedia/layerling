@@ -18,6 +18,8 @@ type SnapGridMenuProps = {
   /** Only the 3D editor passes these: snapping to other shapes, switched in the same menu. */
   objectSnap?: boolean;
   onObjectSnapChange?: (enabled: boolean) => void;
+  snapHighlight?: boolean;
+  onSnapHighlightChange?: (enabled: boolean) => void;
 };
 
 /**
@@ -25,7 +27,7 @@ type SnapGridMenuProps = {
  * field and in the one a middle click opens at the pointer. A line parts the user's own steps from the fixed ones
  * (Discussion #2122). Only the steps scroll in a long menu; the switch below them stays in sight.
  */
-export function SnapGridMenuItems({ units, customGrids, snap, objectSnap, onObjectSnapChange, onPick }: SnapGridMenuProps & { onPick: (size: GridSize) => void }) {
+export function SnapGridMenuItems({ units, customGrids, snap, objectSnap, onObjectSnapChange, snapHighlight, onSnapHighlightChange, onPick }: SnapGridMenuProps & { onPick: (size: GridSize) => void }) {
   const label = (size: GridSize) => customSnapGridLabel(size, customGrids) ?? measurementOptionLabel(size);
   const fixedCount = snapGridOptionsForUnits(units).length;
   return (
@@ -44,6 +46,12 @@ export function SnapGridMenuItems({ units, customGrids, snap, objectSnap, onObje
         <label className="snap-object-toggle" title={t("inspector.objectSnapHint")}>
           <input type="checkbox" checked={Boolean(objectSnap)} onChange={(event) => onObjectSnapChange(event.target.checked)} />
           <span>{t("inspector.objectSnap")}</span>
+        </label>
+      ) : null}
+      {onObjectSnapChange && onSnapHighlightChange ? (
+        <label className="snap-object-toggle" title={t("inspector.snapHighlightHint")}>
+          <input type="checkbox" checked={Boolean(snapHighlight)} disabled={!objectSnap} onChange={(event) => onSnapHighlightChange(event.target.checked)} />
+          <span>{t("inspector.snapHighlight")}</span>
         </label>
       ) : null}
     </>

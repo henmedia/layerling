@@ -156,10 +156,10 @@ Když se návrh nevejde na jednu podložku, třeba krabička s víkem a vložkam
 ![Dvě tiskové podložky vedle sebe, na každé jedno těleso.](shot:build-plates)
 
 - Každá podložka je velká jako pracovní plocha a podložky leží vedle sebe vpravo od první, 20 mm od sebe. Těleso patří k podložce, na které stojí střed jeho půdorysu, takže přetažením na druhou stranu se dostane na jinou podložku. Návrh má nejvýše 12 podložek.
-- Kliknutí na podložku v liště ji ukáže a nové tvary, importované soubory i vložené díly pak přistanou na ní. {{ui:plates.showAll}} ukáže všechny. Dvojklik na podložku nebo {{ui:plates.rename}} jí dá název, třeba „Víko“, který je na podložce napsán.
+- Kliknutí na podložku v liště ji ukáže a nové tvary, importované soubory i vložené díly pak přistanou na ní. {{ui:plates.showAll}} ukáže všechny. Dvojklik na podložku nebo {{ui:plates.rename}} jí dá název, třeba „Víko“, který je na podložce napsán. Dvojklik na jinou podložku ve 3D pohledu nebo {{ui:contextMenu.centreView}} z ní udělá aktivní podložku.
 - {{ui:plates.selectBodies}}, tlačítko za {{ui:plates.remove}}, vybere všechna viditelná tělesa na aktivní desce. Tak se celá deska dostane do jiného návrhu: vyberte ji, stiskněte [[Ctrl]]+[[C]] pro kopírování nebo [[Ctrl]]+[[X]] pro vyjmutí, otevřete druhý návrh, klikněte na desku, kam má jít, a stiskněte [[Ctrl]]+[[V]]. Díly přistanou na té desce rozložené jako předtím. [[Delete]] desku místo toho vyprázdní.
 - I nový náčrt na podložce začíná na aktivní podložce: plocha náčrtu ukazuje tuto podložku s tělesy na ní a hotové těleso stojí tam.
-- {{ui:plates.moveLeft}} a {{ui:plates.moveRight}} mění pořadí, tělesa se posouvají se svou podložkou. {{ui:plates.remove}} odebere aktivní podložku; její tělesa přejdou na první podložku na stejné místo.
+- {{ui:plates.moveLeft}} a {{ui:plates.moveRight}} mění pořadí, tělesa se posouvají se svou podložkou. {{ui:plates.remove}} odebere aktivní podložku; její tělesa přejdou na první podložku na stejné místo. Další podložka se stane aktivní a pohled se na ni natočí.
 - {{ui:plates.arrange}} rozloží vybraná tělesa, nebo všechna, řadu po řadě na podložky, největší první, 5 mm od sebe, a přidává podložky, dokud jsou potřeba. Těleso větší než podložka zůstane na místě.
   Výběr začíná na podložce, na které stojí, nebo na aktivní podložce, když leží na několika, a pokračuje na dalších podložkách, nikdy zpět na dřívější; co tam nenajde místo, zůstane na místě.
 - {{ui:plates.perRow}}, seznam vedle, určuje, kolik podložek stojí v řadě: osm podložek může stát ve dvou řadách po čtyřech. Další řada leží před ní a tělesa se posouvají se svou podložkou; Zpět vrátí řady i tělesa dohromady.
@@ -255,6 +255,7 @@ Pohled náčrtu má vlastní barvy: {{ui:workspace.sketchBackground}} pro okno k
 {{ui:workspace.doubleClickOpensSketch}} určuje, zda dvojklik na vysunutý náčrt znovu otevře náčrt jako v Tinkercadu, a {{ui:workspace.doubleClickOpensGroup}}, zda dvojklik na skupinu nebo svazek otevře úpravy. {{ui:workspace.doubleClickCentersView}} určuje, zda dvojklik na prázdnou pracovní rovinu posune pohled na toto místo.
 
 {{ui:workspace.objectSnap}} nechá okraje a střed tvaru při tažení přichytávat k jiným tvarům; nabídka mřížky vpravo dole má stejný přepínač. {{ui:workspace.cruise}} nechá nový tvar viset na ukazateli myši a položí ho na plochu pod ním, jako Cruise v Tinkercadu; vypnuté znamená, že se nový tvar objeví uprostřed podložky. Více v kapitole [Výběr a uspořádání](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (v nabídce mřížky: {{ui:inspector.snapHighlight}}) postaví při tažení nebo změně velikosti na každou čáru, ke které se tvar přichytí, tenkou průhlednou desku, výraznější tam, kde je zarovnaná celá stěna. Dokud ji nezapnete, je vypnuté.
 
 ### Ovládání: myš a kamera
 

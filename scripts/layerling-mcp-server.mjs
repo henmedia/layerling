@@ -323,6 +323,12 @@ async function callTool(name, args) {
       return bridgeCommand("list_reference_points", args);
     case "layerling_remove_reference_points":
       return bridgeCommand("remove_reference_points", args);
+    case "layerling_add_guide_lines":
+      return bridgeCommand("add_guide_lines", args);
+    case "layerling_list_guide_lines":
+      return bridgeCommand("list_guide_lines", args);
+    case "layerling_remove_guide_lines":
+      return bridgeCommand("remove_guide_lines", args);
     case "layerling_list_notes":
       return bridgeCommand("list_notes", args);
     case "layerling_wait_for_notes": {
@@ -351,6 +357,8 @@ async function callTool(name, args) {
       return bridgeCommand("show_workplane", args);
     case "layerling_focus_mode":
       return bridgeCommand("focus_mode", args);
+    case "layerling_view_mode":
+      return bridgeCommand("view_mode", args);
     case "layerling_detail_level":
       return bridgeCommand("detail_level", args);
     case "layerling_measurements":

@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { SelectionInspector, ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { gridfinityPlan } from "@/lib/gridfinityGeometry";
+import { ensureLanguageLoaded, setLanguage } from "@/lib/i18n";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -24,7 +25,8 @@ import type { WorkplaneShape } from "@/types/layerling";
  * baseplate and another shape selected together offer the fit. A padded plate's buttons put all the padding
  * of one direction on one side in one change, the plate keeping its size and its place, and a switch puts half cells
  * into any padding of 21 mm or more (Discussion #2078). With Keep the drawer size switched on (Discussion #2242), a
- * padding typed in is taken from or given to the opposite side, so the plate keeps its size.
+ * padding typed in is taken from or given to the opposite side, so the plate keeps its size. A whole unit of the drawer in
+ * the padding (Discussion #2663) is said under its drawer row, with Fill the drawer where the plate can take that unit.
  */
 beforeAll(() => {
   // jsdom lays nothing out; the panel only scrolls itself back to the top.
@@ -215,6 +217,178 @@ describe("a Gridfinity baseplate's large plate switch", () => {
     act(() => toggleNamed(panel, largePlate)!.querySelector("input")!.click());
     expect(updates).toHaveLength(1);
     expect(updates[0]).toMatchObject({ gridfinityLargePlate: false, width: 262, depth: 258 });
+  });
+});
+
+describe("a Gridfinity baseplate's note on a whole unit of the drawer in its padding (Discussion #2663)", () => {
+  // The note's line under the row, shown without the i, or null; the row's usual hint stays behind the i.
+  const noteOf = (panel: HTMLElement, name: string) => {
+    const next = rowNamed(panel, name)!.nextElementSibling as HTMLElement;
+    return next.hidden ? null : next.textContent;
+  };
+  const fill = (panel: HTMLElement) => buttonNamed(panel, "Fill the drawer");
+  const field = (panel: HTMLElement, name: string) => rowNamed(panel, name)!.querySelector<HTMLInputElement>("input:not([type=range])")!;
+  // A drawer 294.5 mm wide: 7 units, of which the plate takes 6, and 21 mm on the left and the right.
+  const wide = { ...plate, width: 294, gridfinityPaddingLeft: 21, gridfinityPaddingRight: 21 };
+  // A drawer 546.5 mm deep: 13 units, of which a large plate takes 12, and 21 mm at the back and the front.
+  const deep = { ...plate, width: 504, depth: 546, gridfinityLargePlate: true, gridfinityPaddingBack: 21, gridfinityPaddingFront: 21 };
+  const inches = { ...DEFAULT_WORKPLANE_WORKSPACE, units: "Imperial", scale: "1:1 (inches)" };
+
+  it("says under Drawer width that a full plate without Large plate may leave more of the drawer, and how to give a second plate the rest", () => {
+    const panel = mount(wide);
+    expect(noteOf(panel, "Drawer width")).toBe("The drawer is wide enough for at least 7 units, but this plate takes at most 6: 21 mm of padding on the left and 21 mm on the right. For a second plate, type a smaller drawer here (252.5 mm for 6 units) and give the second plate the drawer less 252 mm. Or switch on Large plate, then type the drawer's full size here again.");
+    const hint = rowNamed(panel, "Drawer width")!.nextElementSibling!.nextElementSibling as HTMLElement;
+    expect(hint.hidden).toBe(true);
+    expect(hint.textContent).toBe(hintOf(mount(plate), "Drawer width"));
+    expect(noteOf(panel, "Drawer depth")).toBeNull();
+    expect(fill(panel)).toBeUndefined();
+    // Uneven padding keeps each figure on its own side.
+    act(() => root?.unmount());
+    expect(noteOf(mount({ ...wide, gridfinityPaddingLeft: 3, gridfinityPaddingRight: 39 }), "Drawer width")).toContain("3 mm of padding on the left and 39 mm on the right");
+  });
+
+  it("says it under Drawer depth on a large plate, with the drawer to type in mm in every workspace, which typed as it reads gives this plate its most units", () => {
+    for (const workspace of [DEFAULT_WORKPLANE_WORKSPACE, { ...inches, inchFormat: "decimal" as const }, inches]) {
+      act(() => root?.unmount());
+      const updates: Partial<WorkplaneShape>[] = [];
+      const panel = mount(deep, (patch) => updates.push(patch), workspace);
+      expect(noteOf(panel, "Drawer depth"), workspace.units).toBe("The drawer is deep enough for 13 units, but this plate takes at most 12: 21 mm of padding at the back and 21 mm at the front. For a second plate, type a smaller drawer here (504.5 mm for 12 units) and give the second plate the drawer less 504 mm.");
+      expect(noteOf(panel, "Drawer width"), workspace.units).toBeNull();
+      type(field(panel, "Drawer depth"), "504.5 mm");
+      expect(updates, workspace.units).toHaveLength(1);
+      const { depth, gridfinityPaddingBack: back = 0, gridfinityPaddingFront: front = 0 } = updates[0];
+      // 12 units and no padding left over.
+      expect(depth! - back - front, workspace.units).toBeCloseTo(504, 6);
+      expect(back + front, workspace.units).toBeLessThan(1);
+    }
+  });
+
+  it("offers Large plate once, under the first row, when both rows have the note", () => {
+    const panel = mount({ ...wide, depth: 294, gridfinityPaddingBack: 21, gridfinityPaddingFront: 21 });
+    expect(noteOf(panel, "Drawer width")).toContain("Or switch on Large plate");
+    expect(noteOf(panel, "Drawer depth")).toContain("The drawer is deep enough for at least 7 units");
+    expect(noteOf(panel, "Drawer depth")).not.toContain("Large plate");
+  });
+
+  it("says at least with 41 mm on both sides, also with Half cells, and asks for the drawer's full size again", () => {
+    for (const [row, sides, direction, real] of [["Drawer width", { width: 334, gridfinityPaddingLeft: 41, gridfinityPaddingRight: 41 }, "wide", "400"], ["Drawer depth", { depth: 334, gridfinityPaddingBack: 41, gridfinityPaddingFront: 41 }, "deep", "546.5"]] as const) {
+      // 6 units and 41 mm a side, as a drawer typed larger than the row allows with Large plate off leaves.
+      for (const halfCells of [false, true]) {
+        act(() => root?.unmount());
+        const off = mount({ ...plate, ...sides, gridfinityHalfCells: halfCells });
+        expect(noteOf(off, row), row).toContain(`The drawer is ${direction} enough for at least 7 units, but this plate takes at most 6: 41 mm of padding`);
+        expect(noteOf(off, row), row).toContain("Or switch on Large plate, then type the drawer's full size here again.");
+        expect(fill(off), row).toBeUndefined();
+      }
+      // Large plate switched on: Fill the drawer would fill the 334.5 mm shown, so the note asks for the drawer's full size first.
+      act(() => root?.unmount());
+      const updates: Partial<WorkplaneShape>[] = [];
+      const on = mount({ ...plate, ...sides, gridfinityLargePlate: true }, (patch) => updates.push(patch));
+      expect(noteOf(on, row), row).toContain(`The drawer is ${direction} enough for at least 7 units, and this plate takes up to 12, but its padding holds a whole unit: 41 mm`);
+      expect(noteOf(on, row), row).toContain("Type the drawer's full size here again or, if it is no larger than shown, click Fill the drawer.");
+      expect(fill(on), row).toBeDefined();
+      type(field(on, row), real);
+      const [first, second] = Object.keys(sides).slice(1) as ["gridfinityPaddingLeft" | "gridfinityPaddingBack", "gridfinityPaddingRight" | "gridfinityPaddingFront"];
+      const size = row === "Drawer width" ? updates[0].width! : updates[0].depth!;
+      expect(Math.round((size - updates[0][first]! - updates[0][second]!) / 42), row).toBe(row === "Drawer width" ? 9 : 12);
+    }
+  });
+
+  it("offers Fill the drawer under either row where the plate can take the unit, as on a large plate of 8 units, and fills it in one change", () => {
+    for (const workspace of [DEFAULT_WORKPLANE_WORKSPACE, inches]) {
+      for (const [row, fields, patch] of [
+        ["Drawer width", { ...wide, width: 378 }, { gridfinityPaddingLeft: 0, gridfinityPaddingRight: 0, width: 378, depth: 42, size: 378 }],
+        ["Drawer depth", { ...plate, depth: 378, gridfinityPaddingBack: 21, gridfinityPaddingFront: 21 }, { gridfinityPaddingBack: 0, gridfinityPaddingFront: 0, width: 252, depth: 378, size: 378 }],
+      ] as const) {
+        act(() => root?.unmount());
+        const updates: Partial<WorkplaneShape>[] = [];
+        const panel = mount({ ...fields, gridfinityLargePlate: true }, (patch) => updates.push(patch), workspace);
+        const [first, second] = row === "Drawer width" ? ["21 mm on the left", "21 mm on the right"] : ["21 mm at the back", "21 mm at the front"];
+        expect(noteOf(panel, row)).toBe(`The drawer is ${row === "Drawer width" ? "wide" : "deep"} enough for 9 units, and this plate can take them all, but its padding holds a whole unit: ${first} and ${second}. Fill the drawer gives the plate that unit.`);
+        // Under the note and the row's hint, which stays behind the i, in a row of its own as the buttons that put the padding on one side.
+        const note = rowNamed(panel, row)!.nextElementSibling!;
+        expect(note.nextElementSibling!.nextElementSibling).toBe(fill(panel)!.parentElement);
+        expect(fill(panel)!.parentElement!.className).toBe("gridfinity-padding-actions");
+        act(() => fill(panel)!.click());
+        // The drawer the plate fills, 378.5 mm: 9 units and no padding.
+        expect(updates, `${row} ${workspace.units}`).toEqual([patch]);
+      }
+    }
+  });
+
+  it("says at least on a plate of 6 units with Large plate switched on, as after switching it off and on again, and Fill the drawer fills the drawer shown", () => {
+    for (const [row, fields, patch] of [
+      ["Drawer width", wide, { gridfinityPaddingLeft: 0, gridfinityPaddingRight: 0, width: 294, depth: 42, size: 294 }],
+      ["Drawer depth", { ...plate, depth: 294, gridfinityPaddingBack: 21, gridfinityPaddingFront: 21 }, { gridfinityPaddingBack: 0, gridfinityPaddingFront: 0, width: 252, depth: 294, size: 294 }],
+    ] as const) {
+      act(() => root?.unmount());
+      const updates: Partial<WorkplaneShape>[] = [];
+      const panel = mount({ ...fields, gridfinityLargePlate: true }, (patch) => updates.push(patch));
+      const [first, second] = row === "Drawer width" ? ["21 mm on the left", "21 mm on the right"] : ["21 mm at the back", "21 mm at the front"];
+      expect(noteOf(panel, row)).toBe(`The drawer is ${row === "Drawer width" ? "wide" : "deep"} enough for at least 7 units, and this plate takes up to 12, but its padding holds a whole unit: ${first} and ${second}. Type the drawer's full size here again or, if it is no larger than shown, click Fill the drawer.`);
+      act(() => fill(panel)!.click());
+      // The drawer shown, 294.5 mm: 7 units and no padding.
+      expect(updates, row).toEqual([patch]);
+    }
+  });
+
+  it("is greyed out on a locked plate or one with its shape locked", () => {
+    for (const lock of [{ locked: true }, { shapeLocked: true }]) {
+      act(() => root?.unmount());
+      const updates: Partial<WorkplaneShape>[] = [];
+      const panel = mount({ ...wide, gridfinityLargePlate: true, ...lock }, (patch) => updates.push(patch));
+      expect(fill(panel)!.disabled, JSON.stringify(lock)).toBe(true);
+      act(() => fill(panel)!.click());
+      expect(updates).toEqual([]);
+    }
+  });
+
+  it("is not there while the padding of a direction holds less than a whole unit, or holds half cells", () => {
+    for (const fields of [{ ...wide, width: 293.99, gridfinityPaddingRight: 20.99 }, { ...wide, gridfinityLargePlate: true, gridfinityHalfCells: true }]) {
+      act(() => root?.unmount());
+      const panel = mount(fields);
+      expect(noteOf(panel, "Drawer width"), JSON.stringify(fields)).toBeNull();
+      expect(fill(panel), JSON.stringify(fields)).toBeUndefined();
+    }
+  });
+
+  it("writes the padding with the German decimal comma", async () => {
+    await ensureLanguageLoaded("de");
+    setLanguage("de");
+    try {
+      // A drawer 546.53 mm deep: 21.01 mm at the back and 21.02 mm at the front.
+      const panel = mount({ ...deep, depth: 546.03, gridfinityPaddingBack: 21.01, gridfinityPaddingFront: 21.02 });
+      expect(noteOf(panel, "Schubladentiefe")).toContain("sodass hinten 21,01 mm und vorne 21,02 mm Ausgleich bleiben. Für eine zweite Platte tippe hier eine kleinere Schublade ein (504,5 mm für 12 Einheiten)");
+    } finally {
+      setLanguage("en");
+    }
+  });
+
+  it("writes the drawer to type with a unit the field reads in Hebrew too, in an inch workspace", async () => {
+    await ensureLanguageLoaded("he");
+    setLanguage("he");
+    try {
+      const updates: Partial<WorkplaneShape>[] = [];
+      const panel = mount(deep, (patch) => updates.push(patch), inches);
+      type(field(panel, "עומק המגירה"), noteOf(panel, "עומק המגירה")!.match(/\((\S+ \S+)/)![1]);
+      const { depth, gridfinityPaddingBack: back = 0, gridfinityPaddingFront: front = 0 } = updates[0];
+      expect(depth! - back - front).toBeCloseTo(504, 6);
+    } finally {
+      setLanguage("en");
+    }
+  });
+
+  it("counts the units in the plural form of the language, as Czech has one for 2 to 4", async () => {
+    await ensureLanguageLoaded("cs");
+    setLanguage("cs");
+    try {
+      // 3 units and 21 mm a side: room for 4, a form of its own in Czech; 5 units and 21 mm a side: room for 6.
+      expect(noteOf(mount({ ...wide, width: 168 }), "Šířka zásuvky")).toContain("Zásuvka má místo pro 4 jednotky na šířku");
+      act(() => root?.unmount());
+      expect(noteOf(mount({ ...wide, width: 252 }), "Šířka zásuvky")).toContain("Zásuvka má místo pro 6 jednotek na šířku");
+    } finally {
+      setLanguage("en");
+    }
   });
 });
 

@@ -33,6 +33,7 @@ Co oferuje biblioteka:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} na uchwyty, {{ui:shape.patties}}, płytka ze wzorem na szablony i stemple, oraz {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, która jest tylko narzędziem pomiarowym i nigdy nie trafia do eksportu.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (w dziewięciu stylach do okien, drzwi, dachów i szyldów), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} oraz {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** klocki łączone na zwykłych wypustkach w każdym rozmiarze: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, skosy, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} oraz duże i mini klocki.
 
 Trójkąt dostaniesz na dwa sposoby: {{ui:shape.polygon}} z trzema bokami to trójkąt równoramienny, „Dach” z Tinkercada, a {{ui:shape.wedge}} to trójkąt prostokątny. Oba są prawdziwymi graniastosłupami trójkątnymi. Aby zrobić trójkątny otwór, skopiuj kształt, zmniejsz kopię, oznacz ją jako otwór i wyrównaj przyciskiem {{ui:editor.tool.centerOnWorkplane}} albo {{ui:editor.tool.align}}. {{ui:editor.tool.align}} wyśrodkowuje trzyboczny {{ui:shape.polygon}} względem jego własnego środka geometrycznego, a nie prostopadłościanu otaczającego, natomiast {{ui:editor.tool.centerOnWorkplane}} i {{ui:shape.wedge}} korzystają z prostopadłościanu otaczającego, czyli najmniejszego pudełka mieszczącego kształt, więc przepołowiony kwadrat nadal liczy się jak cały kwadrat. Wyszukiwanie poleceń ([[Ctrl]]+[[K]]) znajduje oba kształty także pod hasłem „trójkąt”, a wielokąt pod hasłem „dach”. Właściwości klina pokazują też {{ui:prop.wedgeAngle}}, kąt jego skosu względem stołu. Wpisz kąt, a wysokość dopasuje się przy tej samej szerokości; przydaje się to do ustawienia płaszczyzny roboczej na ścianie pod kątem.
 
@@ -336,7 +337,7 @@ We wzorze {{ui:patties.group.figures}} powtarzana jest jedna figura: serce, krop
 
 {{ui:inspector.pattiesSvg}}, pod ustawieniami, zapisuje brzeg płytki i każdą figurę jako rysunek w milimetrach, dla wycinarki laserowej lub plotera tnącego.
 
-Płytka ze wzorem to siatka, tak jak zaimportowany model: można ją grupować, ciąć i eksportować jako STL lub 3MF; eksport STEP ją pomija.
+Płytka ze wzorem jest bryłą dokładną: działają na niej zaokrąglenia, fazy i otwory, a eksport STEP ją uwzględnia. Bardzo duże wzory pozostają siatką, którą nadal można grupować, ciąć i eksportować jako STL lub 3MF.
 
 ## Ramka na zdjęcie
 
@@ -353,13 +354,14 @@ Płytka ze wzorem to siatka, tak jak zaimportowany model: można ją grupować, 
 
 Wiersz pod ustawieniami mówi, jak duże mogą być najwyżej szyba, passe-partout i plecki, ile obrazka widać i jak głęboki jest wrąb. Gdy wrąb potrzebuje więcej miejsca, niż ma listwa, listwa jest budowana wyższa lub szersza, i to też podaje ten wiersz.
 
-Ramkę większą niż stół drukarki można na razie przeciąć narzędziem {{ui:editor.tool.split}}. Ramka na zdjęcie to siatka, tak jak zaimportowany model: można ją grupować, ciąć i eksportować jako STL lub 3MF; eksport STEP ją pomija.
+Ramka większa niż stół drukarki: {{ui:pictureFrame.split}} w ustawieniach ramki otwiera {{ui:editor.tool.split}} w trybie {{ui:split.modeFit}}, który tnie ją na części mieszczące się na stole i łączone łącznikami. Wiersz nad przyciskiem mówi, czy ramka mieści się w całości, czy na ile części zostanie pocięta. Ramka na zdjęcie z gładką krawędzią zewnętrzną jest bryłą dokładną: działają na niej zaokrąglenia, fazy i otwory, a eksport STEP ją uwzględnia. Ramki ze zdobioną krawędzią zewnętrzną pozostają siatką, którą nadal można grupować, ciąć i eksportować jako STL lub 3MF.
 
 ## Elementy budynków do makiet domów
 
 Drzwi, okna, witryny sklepowe, lukarny, kominy, gargulce i szyldy do makiety domu lub kolejki: biblioteka ma je w sekcji {{ui:library.section.architecture}}, po jednym kafelku na każdy styl. Kafelek wstawia element w swoim stylu; w karcie elementu w polu {{ui:archPart.model}} wybierzesz potem dowolny z 62 elementów, zawężając listę przez {{ui:archPart.style}} lub słowem w polu {{ui:archPart.search}}. Element powstaje ze swoich ustawień, więc wszystko można zmienić w każdej chwili:
 
 - {{ui:archPart.width}} i {{ui:archPart.height}} budują element od nowa w tym rozmiarze, więc łuki i cegły zachowują kształt. Ciągnięcie za uchwyty tylko go rozciąga.
+- {{ui:archPart.scale}} ustala skalę modelarską, w której budowana jest część: O, H0, TT, N albo {{ui:archPart.scaleOwn}} dla każdej innej, na przykład 1:100. Katalog jest narysowany w skali O (1:45); w innej skali {{ui:archPart.width}}, {{ui:archPart.height}} i {{ui:archPart.relief}} razem maleją lub rosną, a następna część wzięta z biblioteki zaczyna w tej samej skali. Przy włączonej opcji {{ui:inspector.keepProportions}} nowa wartość {{ui:archPart.width}} zmienia razem z sobą {{ui:archPart.height}} i {{ui:archPart.relief}}, i odwrotnie; [[Shift]]+[[Enter]] w polu robi to samo dla jednej zmiany.
 - Wiersze poniżej pokazują, co ma ten element: {{ui:archPart.relief}}, jego podział (szprosy, płyciny, deski), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} przy lukarnie, {{ui:archPart.text}} przy szyldzie, {{ui:archPart.hollow}} z {{ui:archPart.smokeDia}} dla wytwornicy dymu oraz {{ui:archPart.openPanes}}, aby od tyłu włożyć przezroczystą folię.
 - {{ui:archPart.bevel}}: parapety i gzymsy są od spodu skośne, więc element drukuje się bez podpór.
 - {{ui:archPart.barWidth}} (okna i drzwi ze szprosami): jak szerokie są szprosy. Bez własnej wartości zależą od rozmiaru i w małym oknie robią się cienkie. Dla dyszy 0,4 mm ustaw 0,8 do 1 mm, a wydrukują się nawet w oknie 12 × 8 mm. Zmniejszaj okno przez {{ui:archPart.width}} i {{ui:archPart.height}}: ciągnięcie za ramkę rozciąga też szprosy.
@@ -451,3 +453,21 @@ Wiersz pod {{ui:pipeClamp.parts}} podaje pasującą śrubę (ISO 4762) i nakręt
 Patrząc z góry, szczelina wskazuje od ciebie: obróć kształt tak, by wskazywała górę części, tak jak będzie wisieć. Płaski sufit komory to krótki most, który drukuje się bez podpór.
 
 ![Zawieszka dziurka od klucza jako otwór, z otworem na łeb, długością szczeliny, szczeliną na trzpień i progiem we właściwościach.](shot:keyhole)
+
+## Klocki
+
+W dziale {{ui:library.section.bricks}} biblioteka ma klocki, które pasują na wypustki klocków, które już masz: płytki, klocki, gładkie płytki, płyty konstrukcyjne, skosy, klocki okrągłe, stożki, płytki narożne, łuki i klocki z otworami. Każdy wpis to punkt wyjścia; we właściwościach zrobisz z niego dowolny rozmiar. Części powstają według wymiarów, których system używa od dziesięcioleci: 8 mm od wypustki do wypustki, płytka wysoka na 3,2 mm i klocek wysoki na trzy płytki. Powstają tylko proste części, bez napisów na wypustkach i bez nazwy producenta.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Oś, kołek, koło zębate i koło pasują do otworów na kołki i do krzyżowych otworów innych części; koło zębate ma 8 zębów na wypustkę swojego rozmiaru, więc koła na otworach oddalonych o całe wypustki zazębiają się. Koła zębate i koła drukuj na leżąco, kołek na stojąco, oś na boku.
+
+{{ui:brick.type.beam}} i {{ui:brick.type.crank}} też przyjmują kołki i osie: belka ma otwór przy każdej wypustce i jest tak wysoka, jak szeroka, więc kołek o długości 2 wypustek trzyma dwie belki; korba ma na jednym końcu otwór krzyżowy, a na drugim uchwyt. {{ui:brick.type.axleHole}}: oś przechodzi pionowo przez płytkę tam, gdzie spotykają się cztery wypustki. {{ui:brick.type.gutter}} zamiast wypustek ma wzdłużny kanał, {{ui:brick.type.steps}} wznoszą się do tyłu rząd po rzędzie.
+Pasuje na wypustki klocków LEGO®, które już masz. LEGO jest znakiem towarowym Grupy LEGO, która nie sponsoruje, nie autoryzuje ani nie popiera layerlinga.
+
+- {{ui:brick.type}} zmienia rodzaj części. Płytka, klocek, gładka płytka i płyta konstrukcyjna to wszystko {{ui:brick.type.block}}: różnią się tylko wysokością, wypustkami i spodem.
+- {{ui:brick.commonSize}} od razu wybiera zwykły rozmiar. {{ui:brick.length}} i {{ui:brick.width}} liczą wypustki, {{ui:brick.plates}} liczy płytki: 1 to płytka, 3 to klocek. Wiersz pod spodem podaje rozmiar w mm, a przy skosie także jego kąt.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} daje gładką płytkę, {{ui:brick.studs.center}} przesuniętą płytkę. {{ui:brick.hollow}} daje rurki, które chwytają wypustki poniżej; po wyłączeniu spód jest pełny jak w płycie konstrukcyjnej.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} podwaja wszystko, {{ui:brick.scale.mini}} zmniejsza o połowę.
+- {{ui:brick.play}} dopasowuje pasowanie do twojej drukarki: najpierw wydrukuj klocek 2 × 2 i wypróbuj go na klockach, które masz. Za ciasno: zwiększ o 0,05; za luźno: zmniejsz.
+
+Ramka podąża za ustawieniami. Przeciąganie ramki tylko rozciąga część i wtedy nie pasuje już do innych klocków. Drukuj klocki wypustkami do góry, bez podpór.

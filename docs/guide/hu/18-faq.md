@@ -136,6 +136,12 @@ A [[Q]] elrejti a méreteket, a [[Shift+Q]] a kijelölés körüli fogantyúkat;
 
 Bővebben: [Részletesség](chapter:view-and-workplane#reszletesseg)
 
+### Áthelyezhetem az eszközpaneleket vagy a menüket egy második monitorra?
+
+Nem. Mivel a layerling böngészőben fut, nem pedig natív asztali alkalmazásként, a böngészők nem engedik a panelek kihúzását a böngészőablakon kívülre egy másik képernyőre, és a visszaélések miatt korlátozzák a felugró és külön ablakokat – ráadásul minden böngésző másképp kezeli ezeket. Az interaktív menük külön böngészőablakba helyezése megakadályozná az alakzatok munkasíkra húzását is, elvenné a billentyűzetfókuszt a gyorsbillentyűktől, és böngészőfüggő hibákat okozna. Két monitorhoz használd a nézetsávon a {{ui:camera.secondView}} gombot, amely a terv második 3D-s nézetét nyitja meg saját ablakban; a főablakon belül az eszközpanelek szabadon mozgathatók vagy összecsukhatók, hogy hely maradjon a munkasíknak.
+
+Bővebben: [Második nézet saját ablakban](chapter:view-and-workplane#masodik-nezet-sajat-ablakban)
+
 ## MI
 
 ### Hogyan állíthatok be egy MI-t a legegyszerűbben?

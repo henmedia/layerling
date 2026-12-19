@@ -128,6 +128,8 @@ summary: 捲尺、標尺與角尺，到原點的距離，附著在零件上的�
 - 點會儲存在設計中，不會出現在任何匯出裡，並與備註一起由 {{ui:visibility.notes}}（[[Shift]]+[[N]]）顯示或隱藏。
 - AI 可以用 `layerling_add_reference_points`、`layerling_list_reference_points` 和 `layerling_remove_reference_points` 標記、列出與移除它們。
 
+**輔助線：** 在物體上按右鍵並選擇 {{ui:contextMenu.guideLine}}，即可平行於頂面的一條或多條邊放置虛線輔助線，並設定毫米偏移（正值 = 向內，負值 = 向外，0 = 在邊上）。輔助線延伸至目前列印板邊緣，絕不列印，並與參考點一起顯示或隱藏（{{ui:visibility.notes}}）。拖曳或調整形狀大小時，其邊緣與中心會吸附到輔助線上，兩條輔助線的交點也會作為吸附點。點擊輔助線的橘色控制點可檢視或刪除它，或使用 {{ui:contextMenu.removeAllGuideLines}}。AI 可透過 `layerling_add_guide_lines`、`layerling_list_guide_lines` 與 `layerling_remove_guide_lines` 新增、列出和刪除輔助線。
+
 ## 參考圖片
 
 參考圖片是用來對齊零件的圖片：把電路板的照片放在外殼底部，然後直接在上面放置支柱、孔和接頭開口。它是輔助參考，不是實體：永遠不會被列印或匯出（STL、3MF、OBJ、STEP、SVG），永遠不會成為組合、捆綁或切割的一部分，列印估算也不會計入它。

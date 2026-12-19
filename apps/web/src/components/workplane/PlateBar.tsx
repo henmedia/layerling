@@ -64,11 +64,20 @@ export function PlateBar({
   const [renaming, setRenaming] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const tablistRef = useRef<HTMLDivElement | null>(null);
+  const restoreTabRef = useRef<number | null>(null);
   const renameFinishedRef = useRef(false);
   useEffect(() => {
     if (renaming !== null) {
       inputRef.current?.focus();
       inputRef.current?.select();
+    } else if (restoreTabRef.current !== null) {
+      const index = restoreTabRef.current;
+      restoreTabRef.current = null;
+      const now = document.activeElement;
+      if (!now || now === document.body) {
+        tablistRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[index]?.focus({ preventScroll: true });
+      }
     }
   }, [renaming]);
   // A plate removed or moved away while its name was being typed: the field closes.
@@ -81,10 +90,13 @@ export function PlateBar({
     setDraft(plates[index]?.name ?? "");
     setRenaming(index);
   };
-  const finishRename = (keep: boolean) => {
+  const finishRename = (keep: boolean, restoreFocus = false) => {
     if (renameFinishedRef.current) return;
     renameFinishedRef.current = true;
-    if (renaming !== null && keep) onRename(renaming, draft);
+    if (renaming !== null) {
+      if (restoreFocus) restoreTabRef.current = renaming;
+      if (keep) onRename(renaming, draft);
+    }
     setRenaming(null);
   };
   const full = plates.length >= MAX_BUILD_PLATES;
@@ -92,7 +104,7 @@ export function PlateBar({
 
   return (
     <div className="plate-bar" role="toolbar" aria-label={t("plates.bar")} data-help={t("plates.barHint")}>
-      <div className="plate-bar-chips" role="tablist" aria-label={t("plates.bar")}>
+      <div ref={tablistRef} className="plate-bar-chips" role="tablist" aria-label={t("plates.bar")}>
         {plates.map((plate, index) => (
           renaming === index ? (
             <input
@@ -109,11 +121,11 @@ export function PlateBar({
                 if (event.nativeEvent.isComposing) return;
                 if (event.key === "Enter") {
                   event.preventDefault();
-                  finishRename(true);
+                  finishRename(true, true);
                 } else if (event.key === "Escape") {
                   event.preventDefault();
                   markEscapeHandled(event.nativeEvent);
-                  finishRename(false);
+                  finishRename(false, true);
                 }
                 event.stopPropagation();
               }}
