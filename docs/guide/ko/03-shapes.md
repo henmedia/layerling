@@ -33,6 +33,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** 내보내기 파일에는 포함되지 않는 순수 측정 도구인 {{ui:shape.ruler}}.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}}(창문, 문, 지붕, 간판용 9가지 양식), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} 및 {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** 일반적인 돌기 간격의 끼움 블록을 모든 크기로: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, 경사 블록, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} 그리고 대형 블록과 미니 블록.
 
 삼각형 기둥을 만드는 방법은 두 가지입니다. 3각형으로 설정한 {{ui:shape.polygon}} 도형은 이등변삼각형(Tinkercad의 "Roof"에 해당)이고, {{ui:shape.wedge}} 도형은 직각삼각형입니다. 두 도형 모두 정밀한 삼각기둥 바디입니다. 삼각형 구멍을 만들려면 도형을 복사해 크기를 줄인 뒤 구멍으로 전환하고 {{ui:editor.tool.centerOnWorkplane}} 또는 {{ui:editor.tool.align}} 도구로 정렬하세요. {{ui:editor.tool.align}} 도구는 3각형 {{ui:shape.polygon}}을 바운딩 박스가 아니라 자체 기하학적 중심에 맞추며, {{ui:editor.tool.centerOnWorkplane}} 도구와 {{ui:shape.wedge}}는 도형을 감싸는 가장 작은 상자인 바운딩 박스를 기준으로 작동하므로 반으로 잘린 정사각형도 기준상 전체 정사각형 크기로 계산됩니다. 명령 검색([[Ctrl]]+[[K]])에서 "triangle"을 검색하면 두 도형을 모두 찾을 수 있고, "roof"를 검색하면 다각형을 찾을 수 있습니다. 쐐기 도형의 속성에는 빌드 플레이트에 대한 경사각인 {{ui:prop.wedgeAngle}} 항목도 표시됩니다. 각도를 입력하면 동일한 너비를 유지한 채 높이가 자동으로 바뀌므로, 특정 각도의 면 작업 평면을 세울 때 유용합니다.
 
@@ -336,7 +337,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 설정 아래의 {{ui:inspector.pattiesSvg}} 버튼은 판의 외곽선과 모든 무늬를 밀리미터 단위의 도면 파일로 저장하여 레이저 커터나 커팅 플로터에서 바로 사용할 수 있게 해 줍니다.
 
-패턴 판은 가져온 모델과 같은 메시 형태이므로 그룹화, 자르기, STL 및 3MF 내보내기가 모두 가능하지만 STEP 내보내기에는 포함되지 않습니다.
+패턴 판은 정밀한 솔리드이므로 필렛, 모따기, 구멍을 적용할 수 있고 STEP 내보내기에도 포함됩니다. 매우 큰 패턴은 메시로 남으며, 계속 그룹화·자르기 및 STL·3MF 내보내기가 가능합니다.
 
 ## 사진 액자
 
@@ -353,13 +354,14 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 설정 아래 줄에는 유리, 매트, 뒤판의 최대 크기, 사진이 보이는 범위, 턱의 깊이가 표시됩니다. 턱에 몰딩보다 더 많은 공간이 필요하면 몰딩이 더 높거나 넓게 만들어지며, 이 줄에 그 내용도 표시됩니다.
 
-출력 베드보다 큰 액자는 지금은 {{ui:editor.tool.split}}로 자를 수 있습니다. 사진 액자는 가져온 모델과 같은 메시 형태이므로 그룹화, 자르기, STL 및 3MF 내보내기가 모두 가능하지만 STEP 내보내기에는 포함되지 않습니다.
+출력 베드보다 큰 액자: 액자 설정 아래의 {{ui:pictureFrame.split}}을 누르면 {{ui:editor.tool.split}}가 {{ui:split.modeFit}}로 열려, 베드에 들어가는 조각으로 자르고 커넥터로 잇습니다. 버튼 위의 줄은 액자가 통째로 들어가는지, 몇 조각으로 잘리는지 알려 줍니다. 바깥 테두리가 민무늬인 사진 액자는 정밀한 솔리드이므로 필렛, 모따기, 구멍을 적용할 수 있고 STEP 내보내기에도 포함됩니다. 바깥 테두리에 무늬가 있는 액자는 메시로 남으며, 계속 그룹화·자르기 및 STL·3MF 내보내기가 가능합니다.
 
 ## 모형 집을 위한 건축 부품
 
 모형 집이나 철도 모형 레이아웃에 쓸 문, 창문, 상점 전면, 지붕창, 굴뚝, 가고일, 간판은 라이브러리의 {{ui:library.section.architecture}} 섹션에 있으며, 스타일마다 타일이 하나씩 있습니다. 타일은 그 스타일의 부품을 하나 넣습니다. 그다음 부품 카드의 {{ui:archPart.model}}에서 62개 부품 중 아무거나 고를 수 있고, {{ui:archPart.style}}이나 {{ui:archPart.search}}에 입력한 단어로 범위를 좁힐 수 있습니다. 부품은 설정에서 만들어지므로 언제든지 모든 것을 바꿀 수 있습니다.
 
 - {{ui:archPart.width}}와 {{ui:archPart.height}}는 부품을 그 크기로 새로 만들기 때문에 아치와 벽돌의 모양이 유지됩니다. 핸들을 끌면 늘어나기만 합니다.
+- {{ui:archPart.scale}}은(는) 부품을 만드는 철도 모형 축척을 정합니다. O, H0, TT, N 또는 1:100 같은 다른 축척은 {{ui:archPart.scaleOwn}}(으)로 입력합니다. 카탈로그는 O(1:45)로 그려져 있습니다. 다른 축척에서는 {{ui:archPart.width}}, {{ui:archPart.height}}, {{ui:archPart.relief}}이(가) 함께 작아지거나 커지고, 라이브러리에서 꺼내는 다음 부품도 같은 축척으로 시작합니다. {{ui:inspector.keepProportions}}을(를) 켜면 {{ui:archPart.width}}을(를) 바꿀 때 {{ui:archPart.height}}와(과) {{ui:archPart.relief}}도 함께 바뀌고, 그 반대도 같습니다. 입력란에서 [[Shift]]+[[Enter]]를 누르면 그 한 번의 변경에만 똑같이 적용됩니다.
 - 그 아래 줄에는 이 부품에 있는 항목이 표시됩니다: {{ui:archPart.relief}}, 분할(창살, 판넬, 판자), {{ui:archPart.arch}}, 지붕창의 {{ui:archPart.roofAngle}}, 간판의 {{ui:archPart.text}}, 연기 발생기를 위한 {{ui:archPart.hollow}}와 {{ui:archPart.smokeDia}}, 그리고 뒤에서 투명 필름을 끼우기 위한 {{ui:archPart.openPanes}}.
 - {{ui:archPart.bevel}}: 창턱과 돌림띠의 아래쪽이 경사져 있어 부품을 서포트 없이 출력할 수 있습니다.
 - {{ui:archPart.barWidth}}(창살이 있는 창문과 문): 창살의 너비입니다. 따로 정하지 않으면 크기를 따라가서 작은 창에서는 가늘어집니다. 0.4 mm 노즐이면 0.8~1 mm로 하세요. 12 × 8 mm 창에서도 출력됩니다. 창을 줄일 때는 {{ui:archPart.width}}와 {{ui:archPart.height}}를 쓰세요. 상자를 끌면 창살도 함께 늘어나고 줄어듭니다.
@@ -451,3 +453,21 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 위에서 보면 홈은 사용자 반대쪽을 향합니다. 부품을 걸었을 때 위쪽을 향하도록 형태를 돌리세요. 공간의 평평한 천장은 짧은 브리지라서 서포트 없이 출력됩니다.
 
 ![구멍 형태의 열쇠구멍 걸이. 속성에 머리 구멍, 슬롯 길이, 축 슬롯, 턱이 표시됩니다.](shot:keyhole)
+
+## 블록
+
+{{ui:library.section.bricks}}에는 이미 가진 블록의 돌기에 끼워지는 블록이 있습니다: 플레이트, 블록, 타일, 베이스판, 경사 블록, 원형 블록, 원뿔, 코너 플레이트, 아치, 구멍 블록. 각 항목은 출발점이며, 속성에서 어떤 크기로든 만들 수 있습니다. 부품은 이 시스템이 수십 년간 써 온 치수로 만들어집니다. 돌기에서 돌기까지 8 mm, 플레이트 높이 3.2 mm, 블록 높이는 플레이트 세 장입니다. 돌기에 글자나 제조사 이름이 없는 단순한 부품만 만듭니다.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 축, 핀, 기어, 바퀴는 핀 구멍과 다른 부품의 십자 구멍에 맞습니다. 기어는 크기 1스터드당 이가 8개라서, 스터드 정수 간격의 핀 구멍에 꽂은 기어끼리 맞물립니다. 기어와 바퀴는 눕혀서, 핀은 세워서, 축은 옆으로 눕혀 출력하세요.
+
+{{ui:brick.type.beam}}과 {{ui:brick.type.crank}}도 핀과 축을 받습니다. 구멍 빔은 돌기마다 핀 구멍이 있고 높이가 폭과 같아서, 길이 2돌기 핀 하나로 빔 두 개를 고정합니다. 크랭크는 한쪽 끝에 십자 구멍, 다른 끝에 손잡이가 있습니다. {{ui:brick.type.axleHole}}: 돌기 네 개가 만나는 곳에서 축이 플레이트를 수직으로 통과합니다. {{ui:brick.type.gutter}}은 돌기 대신 길게 홈이 있고, {{ui:brick.type.steps}}은 뒤로 갈수록 한 줄씩 높아집니다.
+이미 가지고 있는 LEGO® 블록의 스터드에 맞습니다. LEGO는 LEGO 그룹의 상표이며, LEGO 그룹은 layerling을 후원, 승인 또는 보증하지 않습니다.
+
+- {{ui:brick.type}}은 부품의 종류를 바꿉니다. 플레이트, 블록, 타일, 베이스판은 모두 {{ui:brick.type.block}}이며, 높이, 돌기, 아랫면만 다릅니다.
+- {{ui:brick.commonSize}}는 흔히 쓰는 크기를 바로 고릅니다. {{ui:brick.length}}와 {{ui:brick.width}}는 돌기 수를, {{ui:brick.plates}}는 플레이트 수를 셉니다. 1은 플레이트, 3은 블록입니다. 그 아래 줄에 크기가 mm로, 경사 블록이면 각도도 표시됩니다.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}}은 타일, {{ui:brick.studs.center}}는 어긋난 플레이트가 됩니다. {{ui:brick.hollow}}는 아래 돌기를 잡아 주는 튜브를 만듭니다. 끄면 베이스판처럼 아랫면이 꽉 찹니다.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}}는 모든 것을 2배로, {{ui:brick.scale.mini}}는 절반으로 만듭니다.
+- {{ui:brick.play}}는 프린터에 맞게 맞춤을 조정합니다. 먼저 2 × 2 블록을 출력해 가지고 있는 블록에 끼워 보세요. 너무 꽉 끼면 0.05 올리고, 너무 헐거우면 내립니다.
+
+상자는 설정을 따릅니다. 상자를 끌면 부품이 늘어나기만 하고 다른 블록에는 더 이상 맞지 않습니다. 블록은 돌기가 위로 오게, 서포트 없이 출력하세요.

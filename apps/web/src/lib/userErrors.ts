@@ -49,27 +49,29 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /Finish the current action before opening the history view/i, key: "error.finishBeforeHistory" },
   // CAD kernel: stored and rebuilt bodies
   { pattern: /could not be restored as a valid solid|Stored B-Rep data is truncated or incomplete/i, key: "error.storedBodyRestore" },
-  { pattern: /The exact (profile body|thread body|spring body|gear body|Hirth joint|Gridfinity body|screw boss|snap-fit|rib) (is not|does not)|The pulley body is not a valid solid|The imported STEP body does not match/i, key: "error.exactBodyInvalid" },
+  { pattern: /The exact (profile body|thread body|spring body|gear body|Hirth joint|Gridfinity body|screw boss|snap-fit|latch|rib|pipe clamp|grating platform|entry stairs|caged ladder|picture frame|pattern plate|wall hook|building part) (is not|does not)|The pulley body is not a valid solid|The imported STEP body does not match/i, key: "error.exactBodyInvalid" },
   // No exact body, and the mesh too dense to stand in for it (cadModifier.worker.ts).
   // Not "change the measures and try again" alone: the mesh that would stand in is too fine (champierre, review of PR #37).
   { pattern: /could not be (re)?built as an exact( CAD)? body, and its mesh is too dense|could not be restored for edge treatment, and its mesh is too dense/i, key: "error.meshTooDenseForEdges" },
   { pattern: /The (thread|gear|ring gear|rack|spring) body is not a valid solid|The (Hirth joint|Gridfinity body) is not a valid solid/i, key: "error.solidNotValid" },
   // Enclosure parts (enclosureSolid.ts): screw boss, snap-fit and rib.
   { pattern: /The rounded ends of the box frame are not valid|The bore's (flat lies|splines lie) outside it|The splined bore did not close into a valid solid|The bore came out as \d+ solids/i, key: "error.solidNotValid" },
-  { pattern: /The (grating platform|entry stairs|caged ladder) (has no pieces|came out as no solid|is not a valid solid)/i, key: "error.solidNotValid" },
+  { pattern: /The (grating platform|entry stairs|caged ladder|picture frame|pattern plate|wall hook|building part) (has no pieces|came out as no solid|is not a valid solid)/i, key: "error.solidNotValid" },
+  // Building bricks (brickSolid.ts) and the Wall-System slot back and slot peg (skadisSolid.ts)
+  { pattern: /The (brick|gear) (has no outline|came out as no solid)|The slot back's slot is not a valid solid|The slot (back|peg) came out as \d+ solids/i, key: "error.solidNotValid" },
   { pattern: /The (screw boss|snap-fit|rib) is not a valid solid|The (screw boss|rib|gusset)[\w' ]{0,40} came out as \d+ solids|The snap-fit has neither hook nor catch/i, key: "error.solidNotValid" },
   { pattern: /The (thread|gear|ring gear|spring|Hirth joint)'s .* (came out as|sewed into|did not close|did not sweep)/i, key: "error.solidNotValid" },
   { pattern: /The (thread|gear|rack|spring|Hirth joint|pulley)'s measures are out of range|The worm wheel's throat measures are out of range|The ring gear's rim does not reach round its teeth/i, key: "error.measuresOutOfRange" },
   { pattern: /(gear|rack|Hirth joint)( with its bore)? came out as|The throated worm wheel came out as|The pulley body with its shaft bore is not a valid solid|The bored thread body is not a valid solid|The pulley [\w ]{1,40} came out as/i, key: "error.solidNotValid" },
-  // Measures a profile cannot be built from (cadProfileSolid.ts): an outline, a loft or a sweep path that does not hold together.
-  { pattern: /The profile (has no height|has no outline|outline (is incomplete|has an invalid|has a zero-length|is not closed))|A profile arc does not meet|The loft's (point is not a number|top does not match|(bottom|top) lip is not valid)|A section of the loft does not match|A loft to a point (needs|cannot)|The sweep has no centre line|A sweep (piece|bend)|A straight sweep piece has no length/i, key: "error.primitiveDimensions" },
+  // Measures a profile cannot be built from (cadProfileSolid.ts): an outline, a loft, a sweep path or a polyhedron that does not hold together.
+  { pattern: /The profile (has no height|has no outline|outline (is incomplete|has an invalid|has a zero-length|is not closed))|A profile arc does not meet|The loft's (point is not a number|top does not match|(bottom|top) lip is not valid)|A section of the loft does not match|A loft to a point (needs|cannot)|The sweep has no centre line|A sweep (piece|bend)|A straight sweep piece has no length|The polyhedron needs at least four faces|A polyhedron face (needs at least three corners|has an invalid corner)/i, key: "error.primitiveDimensions" },
   { pattern: /(loft|sweep|swept|tapered)[\w' ]{0,40} did not (become|close|make)|moved outlines are not a valid face|(elliptical arc|half ellipse) differently than expected|The profile did not become one solid|^sweep:invalid|letter could not be widened|widened text (has no letters|is not a valid solid|does not keep)/i, key: "error.solidNotValid" },
   { pattern: /Gridfinity [\w' ]+ came out as|Gridfinity bin's [\w ]+ could not be (cut|joined)/i, key: "error.solidNotValid" },
   { pattern: /thread's \w+ has no tiers|tapered thread narrows to its axis/i, key: "error.measuresOutOfRange" },
   { pattern: /The lid cannot be built as an exact body/i, key: "lid.error.kernelUnknown" },
   { pattern: /Drawing source contains/i, key: "error.drawingNoGeometry" },
-  // Profiles turned, swept, lofted, trimmed or with rounded or chamfered ends (cadProfileSolid.ts), and lofts.
-  { pattern: /profile solid (is not valid|is inside out|are not valid|does not keep)|A loft through its sections did not become one solid|A profile layer (did not become one solid|has invalid bounds or no outline)|Profile layers require an extrusion|The layered profile did not become one solid/i, key: "error.solidNotValid" },
+  // Profiles turned, swept, lofted, trimmed or with rounded or chamfered ends (cadProfileSolid.ts), lofts and polyhedra.
+  { pattern: /profile solid (is not valid|is inside out|are not valid|does not keep)|A loft through its sections did not become one solid|A profile layer (did not become one solid|has invalid bounds or no outline)|Profile layers require an extrusion|The layered profile did not become one solid|The polyhedron faces did not (close into one shell|make a valid solid)/i, key: "error.solidNotValid" },
   // A slotted hole's straight section and a sloped profile's rounded rims (cadProfileSolid.ts).
   { pattern: /A slotted hole's section has no width/i, key: "error.measuresOutOfRange" },
   { pattern: /A slotted hole needs one section of straight lines|The slotted hole (did not become one solid|is not a valid solid)|The sloped profile solid has no edges to round/i, key: "error.solidNotValid" },
@@ -106,7 +108,10 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /A variable radius works on one edge at a time/i, key: "edge.variableOneEdge" },
   { pattern: /A concave fillet works on straight edges only/i, key: "edge.concaveStraightOnly" },
   { pattern: /The CAD worker was restarted; try again/i, key: "edge.errorWorkerRestarted" },
-  { pattern: /The CAD worker could not start|The CAD worker was closed|CAD worker could not start/i, key: "edge.errorWorkerFailed" },
+  { pattern: /Timed out waiting for the CAD worker/i, key: "status.computeTimedOut" },
+  { pattern: /The CAD worker could not start|The CAD worker was closed|The CAD worker is not ready|The CAD worker rejected the request|CAD worker could not start/i, key: "edge.errorWorkerFailed" },
+  { pattern: /The surface texture took too long/i, key: "status.computeTimedOut" },
+  { pattern: /The surface texture worker stopped/i, key: "edge.errorWorkerRestarted" },
   { pattern: /^The selected edges bend tighter than the fillet radius:.*radius of ([\d.]+) mm/, key: "edge.errorTightBend", values: (m) => ({ bend: `${Number(m[1])} mm` }) },
   { pattern: /cannot be filleted together/i, key: "edge.errorFilletTogether" },
   { pattern: /cannot be chamfered together/i, key: "edge.errorChamferTogether" },
@@ -160,6 +165,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /is not a watertight manifold/i, key: "error.meshNotWatertight" },
   { pattern: /does not enclose a non-zero volume/i, key: "error.meshNoVolume" },
   { pattern: /SVG projection (contains no readable contours|does not enclose)|DXF export contains no readable contours|SVG top view contains no visible edges/i, key: "error.svgProjectionEmpty" },
+  { pattern: /Top view of (.+) has no exportable area/i, key: "error.svgProjectionBodyEmpty", values: (m) => ({ name: m[1] }) },
   // OBJ, STL, 3MF, STEP import
   { pattern: /^OBJ (has no readable mesh geometry|geometry is empty)/i, key: "error.objEmpty" },
   { pattern: /^OBJ /i, key: "error.objBroken" },
@@ -229,9 +235,11 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /Project thumbnails require a same-origin/i, key: "error.thumbnailSameOrigin" },
   // The picture of a design for the server, taken in the editor and made ready in the overview (Antigravity round 37).
   { pattern: /Could not save (project )?thumbnail|Could not capture the current project preview|Could not prepare the shared project thumbnail/i, key: "error.thumbnailSave" },
-  // Hollow and Offset from MCP and the editor's own paths say what the panels say (cadShell.ts, cadModifierRuntime.ts).
+  // Hollow and Offset from MCP and the editor's own paths say what the panels say (cadShell.ts, cadShellGrid.ts, cadModifierRuntime.ts).
   { pattern: /The walls cannot be this thick for this body|Choose a thinner wall/i, key: "shell.errorTooThick" },
   { pattern: /This body cannot be hollowed with any wall thickness/i, key: "shell.errorCannotHollow" },
+  { pattern: /The wall cannot be built outward on this body/i, key: "shell.errorOutward" },
+  { pattern: /The finger scoops could not be built on this body/i, key: "shell.errorScoopsFailed" },
   { pattern: /This body cannot be grown or shrunk by this distance/i, key: "offset.errorFailed" },
   // Since occt-wasm 5.24.1 a kernel failure without text names its OCCT exception (andymai/occt-wasm#583), such as
   // "makeBox: Standard_DomainError": no English words around it, so it gets the sentence for an unknown error here.

@@ -64,6 +64,7 @@ import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
+import { createBrickGeometry } from "@/lib/brickGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
 import { buildGroupDisplayMesh, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
@@ -625,6 +626,16 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     platformOpeningWidth: shape.platformOpeningWidth,
     platformOpeningOffset: shape.platformOpeningOffset,
     platformKernel: shape.kind === "gratingPlatform" ? manifoldRevision() : undefined,
+    brickType: shape.brickType,
+    brickLength: shape.brickLength,
+    brickWidth: shape.brickWidth,
+    brickPlates: shape.brickPlates,
+    brickStuds: shape.brickStuds,
+    brickHollow: shape.brickHollow,
+    brickScale: shape.brickScale,
+    brickPlay: shape.brickPlay,
+    brickArm: shape.brickArm,
+    brickKernel: shape.kind === "brick" ? manifoldRevision() : undefined,
     hingeKnuckles: shape.hingeKnuckles,
     hingeKnuckleWidth: shape.hingeKnuckleWidth,
     hingeConeSize: shape.hingeConeSize,
@@ -768,6 +779,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     skadisNotchLeft: shape.skadisNotchLeft,
     skadisNotchFront: shape.skadisNotchFront,
     skadisNotchRight: shape.skadisNotchRight,
+    skadisHookEveryRow: shape.skadisHookEveryRow,
     skadisNotchWidth: shape.skadisNotchWidth,
     skadisNotchDepth: shape.skadisNotchDepth,
     skadisSlotChamfer: shape.skadisSlotChamfer,
@@ -811,11 +823,13 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     archPartWidth: shape.archPartWidth,
     archPartHeight: shape.archPartHeight,
     archPartRelief: shape.archPartRelief,
+    archPartScale: shape.archPartScale,
     archPartPanes: shape.archPartPanes,
     archPartArch: shape.archPartArch,
     archPartOpenPanes: shape.archPartOpenPanes,
     archPartLightHole: shape.archPartLightHole,
     archPartHollow: shape.archPartHollow,
+    archPartPotUpright: shape.archPartPotUpright,
     archPartSmokeDia: shape.archPartSmokeDia,
     archPartBarWidth: shape.archPartBarWidth,
     archPartText: shape.archPartText,
@@ -1399,6 +1413,16 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     platformOpeningWidth: shape.platformOpeningWidth,
     platformOpeningOffset: shape.platformOpeningOffset,
     platformKernel: shape.kind === "gratingPlatform" ? manifoldRevision() : undefined,
+    brickType: shape.brickType,
+    brickLength: shape.brickLength,
+    brickWidth: shape.brickWidth,
+    brickPlates: shape.brickPlates,
+    brickStuds: shape.brickStuds,
+    brickHollow: shape.brickHollow,
+    brickScale: shape.brickScale,
+    brickPlay: shape.brickPlay,
+    brickArm: shape.brickArm,
+    brickKernel: shape.kind === "brick" ? manifoldRevision() : undefined,
     hingeKnuckles: shape.hingeKnuckles,
     hingeKnuckleWidth: shape.hingeKnuckleWidth,
     hingeConeSize: shape.hingeConeSize,
@@ -1544,6 +1568,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     skadisNotchLeft: shape.skadisNotchLeft,
     skadisNotchFront: shape.skadisNotchFront,
     skadisNotchRight: shape.skadisNotchRight,
+    skadisHookEveryRow: shape.skadisHookEveryRow,
     skadisNotchWidth: shape.skadisNotchWidth,
     skadisNotchDepth: shape.skadisNotchDepth,
     skadisSlotChamfer: shape.skadisSlotChamfer,
@@ -1587,11 +1612,13 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     archPartWidth: shape.archPartWidth,
     archPartHeight: shape.archPartHeight,
     archPartRelief: shape.archPartRelief,
+    archPartScale: shape.archPartScale,
     archPartPanes: shape.archPartPanes,
     archPartArch: shape.archPartArch,
     archPartOpenPanes: shape.archPartOpenPanes,
     archPartLightHole: shape.archPartLightHole,
     archPartHollow: shape.archPartHollow,
+    archPartPotUpright: shape.archPartPotUpright,
     archPartSmokeDia: shape.archPartSmokeDia,
     archPartBarWidth: shape.archPartBarWidth,
     archPartText: shape.archPartText,
@@ -3279,7 +3306,7 @@ export function createShapeObject(
       })), material, shape);
       break;
     case "skadis":
-      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet, skadisRound: shape.skadisRound, skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm, skadisArmThickness: shape.skadisArmThickness, skadisTip: shape.skadisTip, skadisOpening: shape.skadisOpening, skadisForkGap: shape.skadisForkGap, skadisPart: shape.skadisPart, skadisWall: shape.skadisWall, skadisFloor: shape.skadisFloor, skadisCornerRadius: shape.skadisCornerRadius, skadisBoard: shape.skadisBoard, skadisScrewHoles: shape.skadisScrewHoles, skadisLabel: shape.skadisLabel, skadisLabelWidth: shape.skadisLabelWidth, skadisLabelHeight: shape.skadisLabelHeight, skadisLabelThickness: shape.skadisLabelThickness, skadisNotchLeft: shape.skadisNotchLeft, skadisNotchFront: shape.skadisNotchFront, skadisNotchRight: shape.skadisNotchRight, skadisNotchWidth: shape.skadisNotchWidth, skadisNotchDepth: shape.skadisNotchDepth, skadisSlotChamfer: shape.skadisSlotChamfer, skadisSplitBed: shape.skadisSplitBed, skadisScrewSpacing: shape.skadisScrewSpacing, skadisScrewSize: shape.skadisScrewSize, skadisOpenEdges: shape.skadisOpenEdges, skadisRailSlot: shape.skadisRailSlot, skadisDividersX: shape.skadisDividersX, skadisDividersZ: shape.skadisDividersZ, skadisDividerThickness: shape.skadisDividerThickness, skadisDividerHeight: shape.skadisDividerHeight, skadisDividerInsert: shape.skadisDividerInsert })), material, shape);
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSkadisGeometry({ width, depth, height, skadisClearance: shape.skadisClearance, skadisFillet: shape.skadisFillet, skadisRound: shape.skadisRound, skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm, skadisArmThickness: shape.skadisArmThickness, skadisTip: shape.skadisTip, skadisOpening: shape.skadisOpening, skadisForkGap: shape.skadisForkGap, skadisPart: shape.skadisPart, skadisWall: shape.skadisWall, skadisFloor: shape.skadisFloor, skadisCornerRadius: shape.skadisCornerRadius, skadisBoard: shape.skadisBoard, skadisScrewHoles: shape.skadisScrewHoles, skadisLabel: shape.skadisLabel, skadisLabelWidth: shape.skadisLabelWidth, skadisLabelHeight: shape.skadisLabelHeight, skadisLabelThickness: shape.skadisLabelThickness, skadisNotchLeft: shape.skadisNotchLeft, skadisNotchFront: shape.skadisNotchFront, skadisNotchRight: shape.skadisNotchRight, skadisHookEveryRow: shape.skadisHookEveryRow, skadisNotchWidth: shape.skadisNotchWidth, skadisNotchDepth: shape.skadisNotchDepth, skadisSlotChamfer: shape.skadisSlotChamfer, skadisSplitBed: shape.skadisSplitBed, skadisScrewSpacing: shape.skadisScrewSpacing, skadisScrewSize: shape.skadisScrewSize, skadisOpenEdges: shape.skadisOpenEdges, skadisRailSlot: shape.skadisRailSlot, skadisDividersX: shape.skadisDividersX, skadisDividersZ: shape.skadisDividersZ, skadisDividerThickness: shape.skadisDividerThickness, skadisDividerHeight: shape.skadisDividerHeight, skadisDividerInsert: shape.skadisDividerInsert })), material, shape);
       break;
     case "slot":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createSlotGeometry({
@@ -3558,6 +3585,9 @@ export function createShapeObject(
       break;
     case "gratingPlatform":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createGratingPlatformGeometry({ ...shape, width, depth, height })), material, shape);
+      break;
+    case "brick":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createBrickGeometry({ ...shape, width, depth, height })), material, shape);
       break;
     case "icosahedron":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => new THREE.IcosahedronGeometry(size / 2, 1)), material, shape);
@@ -4138,7 +4168,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;

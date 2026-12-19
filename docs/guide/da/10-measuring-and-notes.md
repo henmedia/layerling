@@ -129,6 +129,8 @@ Et referencepunkt er et bart mærke i rummet, som en blyantsmarkering eller et l
 - Punkter gemmes i designet, optræder i ingen eksport og vises eller skjules sammen med noterne af {{ui:visibility.notes}} ([[Shift]]+[[N]]).
 - En AI kan markere, liste og fjerne dem med `layerling_add_reference_points`, `layerling_list_reference_points` og `layerling_remove_reference_points`.
 
+**Hjælpelinjer:** Højreklik på et legeme og vælg {{ui:contextMenu.guideLine}} for at placere stiplede hjælpelinjer parallelt med en eller flere kanter af oversiden med en afstand i mm (positiv = indad, negativ = udad, 0 = på kanten). Hver linje rækker ud til kanten af den aktive byggeplade, printes aldrig og vises eller skjules sammen med referencepunkterne ({{ui:visibility.notes}}). Former, der trækkes eller skaleres, fanger med kanter og midte på hjælpelinjerne, og krydsningspunkter mellem to hjælpelinjer virker også som fangpunkter. Klik på en hjælpelinjes orange håndtag for at se eller slette den, eller brug {{ui:contextMenu.removeAllGuideLines}}. En AI kan tilføje, liste og slette dem med `layerling_add_guide_lines`, `layerling_list_guide_lines` og `layerling_remove_guide_lines`.
+
 ## Referencebilleder
 
 Et referencebillede er et billede at rette dele ind efter: læg et foto af et printkort i bunden af dets kasse, og placer afstandsstykker, huller og udskæringer til stik lige oven på det. Det er en hjælpelinje, ikke en form: det bliver aldrig printet eller eksporteret (STL, 3MF, OBJ, STEP, SVG), aldrig en del af en gruppe, en samling eller et snit, og printestimatet tæller det ikke med.

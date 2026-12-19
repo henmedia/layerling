@@ -129,6 +129,8 @@ Referenčna točka je zgolj oznaka v prostoru, kot svinčnikova črta ali točka
 - Točke se shranijo v načrtu, ne pojavijo se v nobenem izvozu in se skupaj z opombami prikažejo ali skrijejo prek {{ui:visibility.notes}} ([[Shift]]+[[N]]).
 - Umetna inteligenca jih lahko postavi, našteje in odstrani z `layerling_add_reference_points`, `layerling_list_reference_points` in `layerling_remove_reference_points`.
 
+**Vodila:** Z desnim klikom na telo izberite {{ui:contextMenu.guideLine}}, da postavite črtkane konstrukcijske črte vzporedno z enim ali več robovi zgornje ploskve, z odmikom v mm (pozitivno = navznoter, negativno = navzven, 0 = na robu). Vsako vodilo sega do robov aktivne plošče, se nikoli ne tiska in se prikaže ali skrije skupaj z referenčnimi točkami ({{ui:visibility.notes}}). Oblike med vlečenjem in spreminjanjem velikosti se z robovi in sredino pripnejo na vodila, presečišče dveh vodil pa deluje tudi kot točka pripenjanja. Kliknite oranžno ročico vodila za ogled ali izbris, ali uporabite {{ui:contextMenu.removeAllGuideLines}}. AI jih lahko doda, prikaže in odstrani z `layerling_add_guide_lines`, `layerling_list_guide_lines` in `layerling_remove_guide_lines`.
+
 ## Referenčne slike
 
 Referenčna slika je slika, po kateri poravnaš dele: položi fotografijo tiskanega vezja na dno njegovega ohišja in postavi distančnike, luknje in izreze za priključke natanko nanjo. Je pomoč, ne telo: nikoli se ne natisne, nikoli ne izvozi (STL, 3MF, OBJ, STEP, SVG), nikoli ni del skupine, svežnja ali reza, in ocena tiskanja jo izpusti.

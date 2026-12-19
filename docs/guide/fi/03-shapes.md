@@ -33,6 +33,7 @@ Mitä kirjasto tarjoaa:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pitopinnoille, {{ui:shape.patties}}, kuvioitu levy sapluunoita ja leimasimia varten, sekä {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, joka on vain mittaustyökalu eikä koskaan tule mukaan vientiin.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (yhdeksässä tyylissä ikkunoille, oville, katoille ja kylteille), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ja {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** rakennuspalikoita tavallisella nuppivälillä kaikissa kooissa: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, kattopalikat, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} sekä isot ja mini-palikat.
 
 Kolmion saa kahdella tavalla: kolmesivuinen {{ui:shape.polygon}} on tasakylkinen kolmio, Tinkercadin ”Roof”-muoto, ja {{ui:shape.wedge}} on suorakulmainen kolmio. Molemmat ovat aitoja kolmioprismoja. Kolmionmuotoista reikää varten kopioi muoto, pienennä kopiota, merkitse se reiäksi ja kohdista se työkalulla {{ui:editor.tool.centerOnWorkplane}} tai {{ui:editor.tool.align}}. {{ui:editor.tool.align}} keskittää kolmesivuisen {{ui:shape.polygon}}-muodon sen omaan geometriseen keskipisteeseen rajaavan laatikon sijaan, kun taas {{ui:editor.tool.centerOnWorkplane}} ja {{ui:shape.wedge}} käyttävät rajaavaa laatikkoa – siis pienintä muodon sulkevaa laatikkoa –, joten puolitettu neliö lasketaan edelleen kokonaiseksi neliöksi. Komentohaku ([[Ctrl]]+[[K]]) löytää molemmat muodot myös hakusanalla ”kolmio” ja monikulmion hakusanalla ”katto”. Kiilan ominaisuuksissa näkyy myös {{ui:prop.wedgeAngle}}, eli sen luiskan kulma tulostusalustaan nähden. Kirjoita kulma, niin korkeus muuttuu vastaavasti samalla leveydellä – tämä on kätevää, kun haluat asettaa pintatyötason tiettyyn kulmaan.
 
@@ -336,7 +337,7 @@ Vaihtoehto {{ui:patties.outline.fan}} kohdassa {{ui:prop.pattiesOutline}} tekee 
 
 Asetusten alapuolella oleva {{ui:inspector.pattiesSvg}} tallentaa levyn reunan ja jokaisen hahmon piirroksena millimetreinä laserleikkuria tai leikkuupiirturia varten.
 
-Kuviolevy on kolmioverkko kuten tuotu malli: sen voi ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona, ja STEP-vienti jättää sen pois.
+Kuviolevy on tarkka kappale: siihen toimivat pyöristykset, viisteet ja aukot, ja se tulee mukaan STEP-vientiin. Hyvin suuret kuviot pysyvät kolmioverkkona, jonka voi edelleen ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona.
 
 ## Kuvakehys
 
@@ -353,13 +354,14 @@ Kuviolevy on kolmioverkko kuten tuotu malli: sen voi ryhmitellä, leikata ja vie
 
 Asetusten alla oleva rivi kertoo, kuinka suuria lasi, paspatuuri ja taustalevy saavat enintään olla, kuinka paljon kuvasta näkyy ja kuinka syvä falsi on. Jos falsi tarvitsee enemmän tilaa kuin listassa on, lista rakennetaan korkeammaksi tai leveämmäksi, ja rivi kertoo senkin.
 
-Tulostusalustaa suuremman kehyksen voi toistaiseksi jakaa työkalulla {{ui:editor.tool.split}}. Kuvakehys on kolmioverkko kuten tuotu malli: sen voi ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona, ja STEP-vienti jättää sen pois.
+Tulostusalustaa suurempi kehys: kehyksen asetuksissa oleva {{ui:pictureFrame.split}} avaa työkalun {{ui:editor.tool.split}} tilassa {{ui:split.modeFit}}, joka leikkaa kehyksen alustalle mahtuviin osiin, jotka liitetään liittimillä. Painikkeen yläpuolella oleva rivi kertoo, mahtuuko kehys kokonaisena vai moneenko osaan se leikataan. Sileäreunainen kuvakehys on tarkka kappale: siihen toimivat pyöristykset, viisteet ja aukot, ja se tulee mukaan STEP-vientiin. Kuvioreunaiset kehykset pysyvät kolmioverkkona, jonka voi edelleen ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona.
 
 ## Rakennusosia pienoistaloihin
 
 Ovet, ikkunat, liikkeiden julkisivut, kattolyhdyt, savupiiput, vesisylkijät ja kyltit pienoistaloon tai pienoisrautatielle: kirjastossa ne ovat kohdassa {{ui:library.section.architecture}}, yksi ruutu kutakin tyyliä kohti. Ruutu lisää tyylinsä osan; osan kortissa voit sitten valita kohdasta {{ui:archPart.model}} minkä tahansa 62 osasta ja rajata valintaa asetuksella {{ui:archPart.style}} tai sanalla kohdassa {{ui:archPart.search}}. Osa rakennetaan asetuksistaan, joten kaikkea voi muuttaa milloin tahansa:
 
 - {{ui:archPart.width}} ja {{ui:archPart.height}} rakentavat osan uudelleen siinä koossa, joten kaaret ja tiilet säilyttävät muotonsa. Kahvoista vetäminen vain venyttää sitä.
+- {{ui:archPart.scale}} määrää pienoisrautatien mittakaavan, jossa osa rakennetaan: O, H0, TT, N tai {{ui:archPart.scaleOwn}} mille tahansa muulle, esimerkiksi 1:100. Luettelo on piirretty mittakaavaan O (1:45); muussa mittakaavassa {{ui:archPart.width}}, {{ui:archPart.height}} ja {{ui:archPart.relief}} pienenevät tai suurenevat yhdessä, ja seuraava kirjastosta otettu osa alkaa samassa mittakaavassa. Kun {{ui:inspector.keepProportions}} on päällä, uusi {{ui:archPart.width}} vie mukanaan arvot {{ui:archPart.height}} ja {{ui:archPart.relief}}, ja päinvastoin; [[Shift]]+[[Enter]] kentässä tekee saman yhdelle muutokselle.
 - Alla olevat rivit näyttävät, mitä tässä osassa on: {{ui:archPart.relief}}, sen jako (ikkunapuitteet, peilit, laudat), {{ui:archPart.arch}}, kattolyhdyn {{ui:archPart.roofAngle}}, kyltin {{ui:archPart.text}}, savugeneraattoria varten {{ui:archPart.hollow}} ja {{ui:archPart.smokeDia}} sekä {{ui:archPart.openPanes}}, jotta voit asettaa kirkkaan kalvon paikalleen takaa.
 - {{ui:archPart.bevel}}: ikkunalaudat ja listat ovat alta viistoja, joten osa tulostuu ilman tukia.
 - {{ui:archPart.barWidth}} (puitteelliset ikkunat ja ovet): kuinka leveitä puitteet ovat. Ilman omaa arvoa ne seuraavat kokoa ja ohenevat pienessä ikkunassa. 0,4 mm:n suuttimelle aseta 0,8–1 mm, niin ne tulostuvat 12 × 8 mm:n ikkunassakin. Pienennä ikkunaa kentillä {{ui:archPart.width}} ja {{ui:archPart.height}}: kehyksestä vetäminen venyttää myös puitteita.
@@ -451,3 +453,21 @@ Rivi kohdan {{ui:pipeClamp.parts}} alla kertoo sopivan ruuvin (ISO 4762) ja mutt
 Ylhäältä katsottuna ura osoittaa sinusta poispäin: käännä muotoa niin, että se osoittaa osan yläreunaan sellaisena kuin osa roikkuu. Kammion tasainen katto on lyhyt silta, joka tulostuu ilman tukia.
 
 ![Avaimenreikäripustin reikänä, jossa kannan reikä, uran pituus, varren ura ja huuli asetuksissa.](shot:keyhole)
+
+## Rakennuspalikat
+
+Kohdassa {{ui:library.section.bricks}} kirjastossa on rakennuspalikoita, jotka sopivat jo omistamiesi palikoiden nuppeihin: levyjä, palikoita, sileitä levyjä, pohjalevyjä, kattopalikoita, pyöreitä palikoita, kartioita, kulmalevyjä, kaaria ja reiällisiä palikoita. Jokainen kohde on lähtökohta; ominaisuuksilla siitä saa minkä tahansa kokoisen. Palikat tehdään mitoilla, joita järjestelmä on käyttänyt vuosikymmeniä: 8 mm nupista nuppiin, levy 3,2 mm korkea ja palikka kolmen levyn korkuinen. Syntyy vain yksinkertaisia osia ilman tekstejä nupeissa ja ilman valmistajan nimeä.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Akseli, tappi, hammaspyörä ja pyörä sopivat tappireikiin ja toistensa ristireikiin; hammaspyörässä on 8 hammasta kokonsa nuppia kohti, joten kokonaisen nupin välein olevissa rei'issä hammaspyörät lomittuvat. Tulosta hammaspyörät ja pyörät makuulleen, tappi pystyyn ja akseli kyljelleen.
+
+{{ui:brick.type.beam}} ja {{ui:brick.type.crank}} ottavat myös tappeja ja akseleita: reikäpalkissa on tappireikä jokaisen nupin kohdalla ja se on yhtä korkea kuin leveä, joten 2 nupin tappi pitää kaksi palkkia; kammessa on toisessa päässä ristireikä ja toisessa kahva. {{ui:brick.type.axleHole}}: akseli kulkee suoraan levyn läpi siinä, missä neljä nuppia kohtaavat. {{ui:brick.type.gutter}} on nuppien sijaan pitkittäinen kouru, {{ui:brick.type.steps}} nousevat taaksepäin rivi kerrallaan.
+Sopii jo omistamiesi LEGO®-palikoiden nappeihin. LEGO on LEGO-konsernin tavaramerkki, joka ei sponsoroi, hyväksy tai tue layerlingiä.
+
+- {{ui:brick.type}} vaihtaa osan lajia. Levy, palikka, sileä levy ja pohjalevy ovat kaikki {{ui:brick.type.block}}: ne eroavat vain korkeudeltaan, nupeiltaan ja alapinnaltaan.
+- {{ui:brick.commonSize}} valitsee heti yleisen koon. {{ui:brick.length}} ja {{ui:brick.width}} laskevat nuppeja, {{ui:brick.plates}} laskee levyjä: 1 on levy, 3 palikka. Alla oleva rivi kertoo koon millimetreinä ja kattopalikalla sen kulman.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} tekee sileän levyn, {{ui:brick.studs.center}} siirretyn levyn. {{ui:brick.hollow}} antaa putket, jotka tarttuvat alla oleviin nuppeihin; pois päältä alapinta on umpinainen kuten pohjalevyssä.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} kaksinkertaistaa kaiken, {{ui:brick.scale.mini}} puolittaa sen.
+- {{ui:brick.play}} sovittaa sovitteen tulostimellesi: tulosta ensin 2 × 2 -palikka ja kokeile sitä omiin palikoihisi. Liian kireä: nosta arvoa 0,05; liian löysä: laske sitä.
+
+Kehys seuraa asetuksia. Kehyksen vetäminen vain venyttää osaa, eikä se sen jälkeen enää sovi muihin palikoihin. Tulosta palikat nupit ylöspäin ilman tukia.

@@ -164,6 +164,9 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_add_reference_points` | markeert referentiepunten - op het midden, de hoeken of de randmiddens van objecten, of op exacte posities - waarop vormen snappen |
 | `layerling_list_reference_points` | somt de referentiepunten op met hun id's en posities |
 | `layerling_remove_reference_points` | verwijdert referentiepunten op id, of allemaal |
+| `layerling_add_guide_lines` | plaatst gestippelde hulplijnen parallel aan randen van het bovenvlak (met afstand in mm) of tussen exacte coördinaten, waarop vormen vastklikken |
+| `layerling_list_guide_lines` | geeft een lijst van de hulplijnen met hun id en eindpunten |
+| `layerling_remove_guide_lines` | verwijdert hulplijnen op id of allemaal tegelijk |
 | `layerling_list_notes` | leest de notities van de gebruiker met hun tekst, het lichaam waaraan elke vastzit en of het een verzoek aan de AI is |
 | `layerling_wait_for_notes` | wacht tot je bij een notitie {{ui:note.forAi}} aanvinkt en geeft het verzoek meteen door |
 | `layerling_add_note` | zet een notitie op het model, vast aan een object of los op het bouwplaat |
@@ -182,6 +185,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_delete_custom_shape` | verwijdert een eigen vorm; ingevoegde lichamen blijven staan |
 | `layerling_show_workplane` | verbergt en toont de plaat met zijn raster, bijvoorbeeld voor een afbeelding van de onderkant (alleen de weergave) |
 | `layerling_focus_mode` | zet de focusmodus aan en uit: verbergt de titelregel en de voettekst voor meer ruimte (alleen het kader van de editor) |
+| `layerling_view_mode` | zet het voorbeeld (balken en panelen weg, werkvlak blijft) of de presentatie (alleen het model, volledig scherm) aan en uit |
 | `layerling_detail_level` | leest of zet het detailniveau van de editor of de schets: hoeveel hulpmiddelen rond het model worden getekend (alleen de weergave) |
 | `layerling_set_section_view` | snijdt de weergave open langs een vlak om naar binnen te kijken (alleen de weergave, er wordt niets doorgesneden) |
 | `layerling_measurements` | toont of verbergt de metingen van het meetlint en somt ze op met hun lengtes, en verbergt of toont de maten rond de selectie zoals [[Q]], en typt een lengte voor een ervan, die het lichaam aan het uiteinde verschuift zoals een klik op het getal |

@@ -129,6 +129,8 @@ A reference point is a bare mark in space, like a pencil mark or a layout point 
 - Points are saved in the design, appear in no export, and are shown or hidden together with the notes by {{ui:visibility.notes}} ([[Shift]]+[[N]]).
 - An AI can mark, list and remove them with `layerling_add_reference_points`, `layerling_list_reference_points` and `layerling_remove_reference_points`.
 
+**Guide lines:** Right-click a body and choose {{ui:contextMenu.guideLine}} to place dashed construction lines parallel to one or more edges of its top face box, with an offset in mm (positive = inwards, negative = outwards, 0 = on the edge). Each line stretches across the active plate, is never printed, and is shown or hidden together with reference points ({{ui:visibility.notes}}). Dragged and resized shapes snap with their edges and middle onto guide lines, and where two guide lines cross, that crossing acts as a snap point too. Click a guide line's orange handle to inspect or delete it, or use {{ui:contextMenu.removeAllGuideLines}}. An AI can add, list and remove them with `layerling_add_guide_lines`, `layerling_list_guide_lines` and `layerling_remove_guide_lines`.
+
 ## Reference images
 
 A reference image is a picture to line parts up on: lay a photo of a circuit board on the floor of its case, and place the standoffs, holes and connector cut-outs right on it. It is a guide, not a body: it is never printed, never exported (STL, 3MF, OBJ, STEP, SVG), never part of a group, a bundle or a cut, and the print estimate leaves it out.

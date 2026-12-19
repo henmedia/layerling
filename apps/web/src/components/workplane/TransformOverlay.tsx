@@ -47,6 +47,8 @@ import { sizeDimensionAxis } from "@/lib/dimensionAxisColors";
 import { pinShiftPx, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { selectWholeValue } from "@/lib/numberField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
+import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
+import { editorKeysHeld, isTypingTarget } from "@/lib/editorKeyTargets";
 import { focusLinkedField, isHandleClick, linkedFieldsForHandle, linkedFieldsForMeasure, linkedFieldsForRotateHandle, setLinkedFields, type LinkedFieldId } from "@/lib/linkedInspectorFields";
 import { angleBadgePoint } from "@/lib/rotateArrowSpacing";
 import { touchModeShowsHandle } from "@/lib/touchHandleMode";
@@ -221,10 +223,10 @@ export function TransformOverlay({
   };
   // The pointer dragging a handle: another finger or the pen on a handle moves and ends nothing meanwhile. It is let go
   // wherever that pointer is lifted, so a handle drawn anew under it mid-drag does not keep it.
-  const dragPointerRef = useRef<number | null>(null);
+  const dragPointerRef = useRef<{ pointerId: number; buttonBit: number } | null>(null);
   useEffect(() => {
     const ended = (event: PointerEvent) => {
-      if (event.pointerId !== dragPointerRef.current) return;
+      if (event.pointerId !== dragPointerRef.current?.pointerId) return;
       dragPointerRef.current = null;
       // A drag that lost its handle mid-way ends here, with no handle left to say so: the framed field goes too.
       setLinkedFields("drag", []);
@@ -237,20 +239,48 @@ export function TransformOverlay({
       }
       dragPointerRef.current = null;
     };
+    const onMove = (event: PointerEvent) => {
+      const active = dragPointerRef.current;
+      if (!active || event.pointerId !== active.pointerId) return;
+      // After captureLostMidDrag (#2825), if the button was released outside the window, a mouse/pen move with the button up ends the overlay's pointer lock too (unless pointerdown reported buttons 0, #2838).
+      if (dragButtonReleased(event, active.buttonBit)) clear();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState !== "visible") clear();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
+      if (event.key !== "Escape" || dragPointerRef.current === null) return;
+      // Only an Escape the view takes to cancel the drag lets the lock go: behind a dialog, on the start page, in help
+      // mode (whose Escape leaves the mode, InteractiveHelp) or in a typed field the drag goes on, and so must the lock
+      // (the view's own guards, WorkplaneViewport handleKeyDown).
+      if (editorKeysHeld() || document.body.classList.contains("help-mode")) return;
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement && target.type === "range") && isTypingTarget(target)) return;
+      clear();
+    };
     window.addEventListener("pointerup", ended, true);
     window.addEventListener("pointercancel", ended, true);
+    window.addEventListener("pointermove", onMove, true);
     window.addEventListener("blur", clear);
+    window.addEventListener("pagehide", clear);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("keydown", onKeyDown, true);
     return () => {
       window.removeEventListener("pointerup", ended, true);
       window.removeEventListener("pointercancel", ended, true);
+      window.removeEventListener("pointermove", onMove, true);
       window.removeEventListener("blur", clear);
+      window.removeEventListener("pagehide", clear);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("keydown", onKeyDown, true);
     };
   }, []);
-  const foreignPointer = (event: { pointerId: number }) => !pointerOwnsDrag(dragPointerRef.current === null ? null : { pointerId: dragPointerRef.current }, event.pointerId);
+  const foreignPointer = (event: { pointerId: number }) => !pointerOwnsDrag(dragPointerRef.current, event.pointerId);
   const beginTransform = (...[kind, key, event]: Parameters<typeof onBeginTransform>) => {
     onBeginTransform(kind, key, event);
     // The viewport takes the press (and prevents its default) only when a drag begins.
-    if (event.defaultPrevented) dragPointerRef.current = event.pointerId;
+    if (event.defaultPrevented) dragPointerRef.current = { pointerId: event.pointerId, buttonBit: dragButtonBit(event) };
   };
   const moveTransform = (event: { pointerId: number; clientX: number; clientY: number; shiftKey: boolean; altKey: boolean }) => {
     if (!foreignPointer(event)) onMoveTransform(event.clientX, event.clientY, event.shiftKey, event.altKey);

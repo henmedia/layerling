@@ -129,6 +129,8 @@ A referenciapont egy puszta jel a térben, mint egy ceruzajel vagy egy kijelöl�
 - A pontok a tervben mentődnek, egyik exportban sem jelennek meg, és a jegyzetekkel együtt a {{ui:visibility.notes}} ([[Shift]]+[[N]]) kapcsolóval jeleníthetők meg vagy rejthetők el.
 - Egy MI a `layerling_add_reference_points`, a `layerling_list_reference_points` és a `layerling_remove_reference_points` paranccsal jelölheti meg, sorolhatja fel és távolíthatja el őket.
 
+**Segédvonalak:** Kattints jobb gombbal egy testre, és válaszd a {{ui:contextMenu.guideLine}} pontot, hogy szaggatott szerkesztővonalakat helyezz el a felső lap egy vagy több élével párhuzamosan, mm-es eltolással (pozitív = befelé, negatív = kifelé, 0 = az élen). Minden vonal az aktív tálca széléig fut, sosem nyomtatódik, és a referenciapontokkal együtt látszik vagy rejtőzik el ({{ui:visibility.notes}}). Mozgatás és átméretezés közben az alakzatok szélei és közepe a segédvonalakra ugranak, két segédvonal metszéspontja pedig fogópontként is működik. Kattints egy segédvonal narancssárga fogantyújára a megtekintéshez vagy törléshez, vagy használd a {{ui:contextMenu.removeAllGuideLines}} parancsot. Az AI a `layerling_add_guide_lines`, `layerling_list_guide_lines` és `layerling_remove_guide_lines` eszközökkel kezelheti őket.
+
 ## Mintaképek
 
 A mintakép egy kép, amelyhez a részeket igazíthatod: tedd egy áramköri lap fotóját a doboza aljára, és pontosan rá helyezd a távtartókat, a furatokat és a csatlakozók kivágásait. Segédlet, nem test: sosem nyomtatódik ki, sosem exportálódik (STL, 3MF, OBJ, STEP, SVG), sosem lesz része csoportnak, kötegnek vagy vágásnak, és a nyomtatási becslés sem számol vele.

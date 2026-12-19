@@ -129,6 +129,8 @@ Een referentiepunt is een kaal merkteken in de ruimte, zoals een potloodstreep o
 - Punten worden in het ontwerp opgeslagen, komen in geen enkele export terecht en worden samen met de notities getoond of verborgen met {{ui:visibility.notes}} ([[Shift]]+[[N]]).
 - Een AI kan ze markeren, opsommen en verwijderen met `layerling_add_reference_points`, `layerling_list_reference_points` en `layerling_remove_reference_points`.
 
+**Hulplijnen:** Klik met rechts op een lichaam en kies {{ui:contextMenu.guideLine}} om gestippelde hulplijnen parallel aan een of meer randen van het bovenvlak te plaatsen, met een afstand in mm (positief = naar binnen, negatief = naar buiten, 0 = op de rand). Elke lijn loopt tot de randen van de actieve bouwplaat, wordt nooit geprint en wordt samen met de referentiepunten getoond of verborgen ({{ui:visibility.notes}}). Vormen die worden versleept of geschaald klikken met randen en midden vast aan hulplijnen, en kruispunten van twee hulplijnen werken ook als snap-punt. Klik op het oranje handvat van een hulplijn om die te bekijken of te verwijderen, of gebruik {{ui:contextMenu.removeAllGuideLines}}. Een AI kan ze toevoegen, opvragen en verwijderen met `layerling_add_guide_lines`, `layerling_list_guide_lines` en `layerling_remove_guide_lines`.
+
 ## Referentieafbeeldingen
 
 Een referentieafbeelding is een afbeelding om onderdelen op uit te lijnen: leg een foto van een printplaat op de bodem van haar behuizing en zet de afstandhouders, gaten en uitsparingen voor de aansluitingen er precies op. Het is een hulpmiddel, geen lichaam: ze wordt nooit geprint, nooit geëxporteerd (STL, 3MF, OBJ, STEP, SVG), hoort nooit bij een groep, een bundel of een snede, en de printschatting laat haar weg.

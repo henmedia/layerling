@@ -129,6 +129,8 @@ summary: メジャー、定規と角定規、原点までの距離、パーツ�
 - 基準点はデザインといっしょに保存され、エクスポートしたファイルには入らず、メモといっしょに{{ui:visibility.notes}}（[[Shift]]+[[N]]）で表示したりかくしたりできます。
 - AI も `layerling_add_reference_points`、`layerling_list_reference_points`、`layerling_remove_reference_points` を使って基準点を付けたり、一覧で見たり、消したりできます。
 
+**ガイドライン：** ボディを右クリックして {{ui:contextMenu.guideLine}} を選ぶと、上面の1つ以上の辺に平行な破線の補助線を mm 単位のオフセット（正 = 内側、負 = 外側、0 = 辺の上）で配置できます。線はアクティブなプレートの端まで伸び、印刷されず、基準点と一緒に表示・非表示になります（{{ui:visibility.notes}}）。ドラッグやサイズ変更中の図形は辺と中心がガイドラインにスナップし、2本のガイドラインの交点もスナップ点として機能します。オレンジ色のハンドルをクリックして確認・削除するか、{{ui:contextMenu.removeAllGuideLines}} を使ってください。AI は `layerling_add_guide_lines`、`layerling_list_guide_lines`、`layerling_remove_guide_lines` で追加・一覧・削除できます。
+
 ## 参照画像
 
 参照画像は、上にパーツを並べるための下絵になる画像です。たとえば電子基板の写真をケースの底に敷いて、その上からぴったり合う位置に支柱や穴、コネクターの切り抜きを置けます。これは下絵であってボディではないので、プリントもエクスポート（STL、3MF、OBJ、STEP、SVG）もされず、グループやバンドル、切り抜きの一部にもならず、プリントの見積もりにも入りません。

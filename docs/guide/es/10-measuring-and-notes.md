@@ -129,6 +129,8 @@ Un punto de referencia es una simple marca en el espacio, como una raya de lápi
 - Los puntos se guardan en el diseño, no aparecen en ninguna exportación y se muestran u ocultan junto con las notas mediante {{ui:visibility.notes}} ([[Mayús]]+[[N]]).
 - Una IA puede marcarlos, listarlos y quitarlos con `layerling_add_reference_points`, `layerling_list_reference_points` y `layerling_remove_reference_points`.
 
+**Líneas guía:** Haz clic derecho en un cuerpo y elige {{ui:contextMenu.guideLine}} para colocar líneas de construcción discontinuas paralelas a una o más aristas de su cara superior, con un desplazamiento en mm (positivo = hacia dentro, negativo = hacia fuera, 0 = en la arista). Cada línea se extiende hasta los bordes de la placa activa, nunca se imprime y se muestra u oculta junto con los puntos de referencia ({{ui:visibility.notes}}). Las formas que arrastras o redimensionas se ajustan por sus bordes y centro a las líneas guía, y donde se cruzan dos líneas guía ese cruce también actúa como punto de ajuste. Haz clic en el tirador naranja de una línea guía para inspeccionarla o eliminarla, o usa {{ui:contextMenu.removeAllGuideLines}}. Una IA puede añadirlas, listarlas y eliminarlas con `layerling_add_guide_lines`, `layerling_list_guide_lines` y `layerling_remove_guide_lines`.
+
 ## Imágenes de referencia
 
 Una imagen de referencia es una imagen sobre la que alinear piezas: coloca la foto de una placa de circuito en el fondo de su caja y sitúa encima los separadores, los orificios y los recortes de los conectores. Es una guía, no un cuerpo: nunca se imprime ni se exporta (STL, 3MF, OBJ, STEP, SVG), nunca forma parte de un grupo, un conjunto o un corte, y la estimación de impresión no la cuenta.

@@ -93,6 +93,10 @@ Pencerenin en altında: {{ui:dashboard.sponsor}} projeyi destekleyebileceğiniz 
 Küçük bir ekranda {{ui:focusMode.enter}}, başlık satırını ve alt bilgiyi çalışma alanına verir: sağ üstte dışa bakan iki oklu düğme, [[Ctrl]]+[[Shift]]+[[F]] veya komut arama bu modu açar. Şerit yukarı kayar ve görünüm pencerenin kenarına kadar uzanır. Şeridin altındaki küçük bir çubuk başlangıç sayfası için ev simgesini, {{ui:editor.modeGeometry}} ve {{ui:editor.modeSketch}} sekmelerini, büyüteci, ayarları ve odak modunu kapatan içe bakan iki oklu düğmeyi tutar; çubuğu tutamağından başka bir yere sürükleyebilirsiniz, tutamağa çift tıklamak onu yerine geri koyar. layerling bu seçimi bu tarayıcıda hatırlar ve tarayıcı tüm ekranı kapladığında (F11) kendiliğinden odak moduna geçer.
 Çubuk ayrıca tasarımın adını da gösterir; odak modundan çıkmadan tasarımı yeniden adlandırmak için adına tıklayın.
 
+### Önizleme ve sunum
+
+Modele çevresindeki düzenleyici olmadan bakmak için [[Ctrl]]+[[Alt]]+[[P]] {{ui:viewMode.preview}} görünümünü açar: şerit, başlık satırı, alt bilgi, nesne listesi, özellikler ve kamera çubuğu kaybolur; ızgarasıyla çalışma düzlemi ve görünüm küpü kalır. [[Ctrl]]+[[Alt]]+[[F]] {{ui:viewMode.presentation}} görünümünü açar: yalnızca model kalır, çalışma düzlemi ve seçim olmadan, tarayıcı da ekranı doldurur; bir tasarımı göstermek veya temiz bir ekran görüntüsü için. Aynı tuş, [[Esc]] ya da sağ üstteki düğme her şeyi eski haline getirir; ikisi de komut aramasında da var. 3B düzenleyicide çalışırlar, çizimde çalışmazlar. Sunumda [[T]] veya {{ui:viewMode.turntable}} düğmesi görünümü modelin etrafında yavaşça döndürür; göstermek ya da kısa bir ekran videosu için. Fareyle sürüklemek onu tutar.
+
 ## İlk parçanız
 
 Örnek olarak delikli bir küp yapalım.

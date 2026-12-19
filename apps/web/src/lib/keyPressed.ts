@@ -27,6 +27,16 @@ export function pressedKey(event: Press): string {
 }
 
 /**
+ * Whether a press is the given letter (lower case a-z): the letter typed, or the letter's key when that typed no a-z
+ * letter. Option on a Mac turns the key into another character ("ç" on C, "∂" on D, or a dead key), so there the key's
+ * place counts; on Dvorak or Colemak the key in C's place types another a-z letter, and then it is that letter.
+ */
+export function isLetterPressed(event: Press, letter: string): boolean {
+  const key = pressedKey(event);
+  return key === letter || (event.code === `Key${letter.toUpperCase()}` && !/^[a-z]$/.test(key));
+}
+
+/**
  * Ctrl+S (Cmd+S on a Mac), on any keyboard: the editor saves with it. A dialog that keeps the keys from the design
  * behind it lets this one through, or the browser offers to save the web page instead.
  */

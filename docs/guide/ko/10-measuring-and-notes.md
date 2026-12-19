@@ -129,6 +129,8 @@ summary: 줄자, 눈금자 및 직각자, 원점까지의 거리, 파트에 부�
 - 기준점은 디자인에 저장되고 내보내기에는 포함되지 않으며, {{ui:visibility.notes}} 항목([[Shift]]+[[N]])을 통해 메모와 함께 표시되거나 숨겨집니다.
 - AI 에이전트는 `layerling_add_reference_points`, `layerling_list_reference_points`, `layerling_remove_reference_points` 도구로 기준점을 추가, 조회 및 삭제할 수 있습니다.
 
+**안내선:** 바디를 마우스 오른쪽 버튼으로 클릭하고 {{ui:contextMenu.guideLine}}을 선택하면 윗면의 하나 이상의 모서리에 평행한 점선 안내선을 mm 단위 오프셋(양수 = 안쪽, 음수 = 바깥쪽, 0 = 모서리 위)으로 배치할 수 있습니다. 안내선은 활성 플레이트 가장자리까지 뻗어 나가며 인쇄되지 않고 기준점과 함께 표시되거나 숨겨집니다({{ui:visibility.notes}}). 도형을 드래그하거나 크기를 조절할 때 가장자리와 중심이 안내선에 스냅되며, 두 안내선이 교차하는 지점도 스냅 지점으로 작동합니다. 주황색 핸들을 클릭해 확인하거나 삭제하거나 {{ui:contextMenu.removeAllGuideLines}}을 사용하세요. AI는 `layerling_add_guide_lines`, `layerling_list_guide_lines`, `layerling_remove_guide_lines`로 추가·조회·삭제할 수 있습니다.
+
 ## 참조 이미지
 
 참조 이미지는 파트의 위치를 맞출 때 밑그림으로 사용하는 사진입니다. 예를 들어 케이스 바닥에 회로 기판 사진을 깔아 두고 그 위에 스탠드오프, 구멍, 커넥터 컷아웃을 정확한 위치에 배치할 수 있습니다. 참조 이미지는 바디가 아닌 안내용 개체이므로 출력되거나 내보내기(STL, 3MF, OBJ, STEP, SVG)에 포함되지 않으며, 그룹화, 묶기, 잘라내기 대상에도 포함되지 않고 출력 견적 계산에서도 제외됩니다.

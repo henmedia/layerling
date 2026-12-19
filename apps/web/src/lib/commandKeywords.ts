@@ -1,4 +1,5 @@
 import { archPartEntryPartNames } from "@/lib/archPartShape";
+import { BRICK_LIBRARY_ENTRIES } from "@/lib/brick";
 
 /**
  * Extra words the command search finds a command by, in both languages whatever
@@ -73,6 +74,8 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   import: ["import", "open", "load", "stl", "3mf", "obj", "step", "svg", "oeffnen", "öffnen", "laden"],
   export: ["export", "save", "download", "print", "stl", "3mf", "step", "speichern", "drucken", "lyl", "drawing", "pdf", "zeichnung", "plan"],
   settings: ["settings", "options", "units", "grid", "einstellungen", "optionen", "einheit", "mm", "zoll"],
+  "view-preview": ["preview", "hide interface", "hide ui", "hide panels", "hide toolbar", "clean view", "more room", "vorschau", "oberfläche ausblenden", "leisten ausblenden", "aufgeräumt", "mehr platz"],
+  "view-presentation": ["presentation", "present", "show", "full screen", "fullscreen", "screenshot", "hide everything", "model only", "turntable", "spin", "rotate view", "präsentation", "vorführen", "zeigen", "vollbild", "bildschirmfoto", "nur das modell", "drehteller", "ansicht drehen"],
   "focus-mode": ["focus mode", "full screen", "fullscreen", "zen", "distraction free", "more room", "small screen", "laptop", "hide header", "hide footer", "fokusmodus", "vollbild", "mehr platz", "kleiner bildschirm", "kopfzeile ausblenden", "fusszeile ausblenden", "fußzeile ausblenden"],
   "toggle-workplane": ["hide", "show", "toggle", "workplane", "work plane", "build plate", "plate", "grid", "underside", "below", "bottom", "arbeitsebene", "druckplatte", "raster", "gitter", "ausblenden", "einblenden", "unterseite"],
   "look-onto-workplane": ["look at", "normal to", "perpendicular", "square", "top view", "plan view", "face on", "camera", "senkrecht", "draufsicht", "kamera", "ansicht", "arbeitsebene"],
@@ -117,6 +120,9 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "sketch-undo": ["undo", "back", "rueckgaengig", "zurueck", "zurück"],
   "sketch-redo": ["redo", "wiederholen", "wiederherstellen", "vor"],
 };
+
+/** What people type for the building bricks: the toy they know them from, and the German names. */
+const BRICK_SHAPE_KEYWORDS: readonly string[] = ["lego", "duplo", "technic", "technik", "building brick", "building bricks", "toy brick", "studs", "baustein", "bausteine", "klemmbaustein", "klemmbausteine", "noppenstein", "steckbaustein", "brique", "briques", "bouwsteen", "bouwstenen", "klocki", "mattoncino", "ladrillo", "лего", "レゴ", "乐高", "樂高", "积木", "積木", "레고"];
 
 /** The words of a shape, beyond its name: what people call it elsewhere. */
 const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
@@ -237,9 +243,13 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
  * The words of a shape, beyond its name. A building part's tile is also found by the names of the parts in its style
  * (archPartShape.ts, Issue #2510): the tile stands for all of them.
  */
-export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
-  Object.entries(OWN_SHAPE_KEYWORDS).map(([id, words]) => [id, id.startsWith("archPart") ? [...words, ...archPartEntryPartNames(id)] : words]),
-);
+export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
+  ...Object.fromEntries(
+    Object.entries(OWN_SHAPE_KEYWORDS).map(([id, words]) => [id, id.startsWith("archPart") ? [...words, ...archPartEntryPartNames(id)] : words]),
+  ),
+  // The building bricks: what people type who know them from the toy ("lego").
+  ...Object.fromEntries(BRICK_LIBRARY_ENTRIES.map((entry) => [entry.id, BRICK_SHAPE_KEYWORDS])),
+};
 
 /** The keys that do what a toolbar button does, shown beside it in the command search. */
 export const COMMAND_SHORTCUTS: Readonly<Record<string, string>> = {
@@ -264,6 +274,8 @@ export const COMMAND_SHORTCUTS: Readonly<Record<string, string>> = {
   note: "N",
   "look-onto-workplane": "P",
   "focus-mode": "Ctrl+Shift+F",
+  "view-preview": "Ctrl+Alt+P",
+  "view-presentation": "Ctrl+Alt+F",
   import: "Ctrl+I",
   "interactive-help": "Shift+F1",
   export: "Ctrl+E",

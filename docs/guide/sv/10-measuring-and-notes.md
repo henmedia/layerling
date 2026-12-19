@@ -129,6 +129,8 @@ En referenspunkt är en fri markering i rummet, som ett blyertsmärke eller en r
 - Punkterna sparas i designen, kommer aldrig med i någon export och visas eller döljs tillsammans med anteckningarna via {{ui:visibility.notes}} ([[Shift]]+[[N]]).
 - En AI kan markera, lista och ta bort dem med `layerling_add_reference_points`, `layerling_list_reference_points` och `layerling_remove_reference_points`.
 
+**Hjälplinjer:** Högerklicka på en kropp och välj {{ui:contextMenu.guideLine}} för att placera streckade konstruktionslinjer parallellt med en eller flera kanter på ovansidan, med ett avstånd i mm (positivt = inåt, negativt = utåt, 0 = på kanten). Varje linje sträcker sig till den aktiva plattans kanter, skrivs aldrig ut och visas eller döljs tillsammans med referenspunkterna ({{ui:visibility.notes}}). Former som dras eller ändrar storlek snäpper med kanter och mitt mot hjälplinjer, och korsningen mellan två hjälplinjer fungerar också som snäppunkt. Klicka på en hjälplinjes orange handtag för att se eller ta bort den, eller använd {{ui:contextMenu.removeAllGuideLines}}. En AI kan lägga till, lista och ta bort dem med `layerling_add_guide_lines`, `layerling_list_guide_lines` och `layerling_remove_guide_lines`.
+
 ## Referensbilder
 
 En referensbild är en bild att rikta in delar efter: lägg ett foto av ett kretskort på botten av dess låda och placera distanser, skruvhål och kontaktöppningar rakt ovanpå. Den är ett hjälpmedel, inte en kropp: den skrivs aldrig ut, exporteras aldrig (STL, 3MF, OBJ, STEP, SVG), ingår aldrig i en grupp, bunt eller snitt, och materialberäkningen räknar inte med den.

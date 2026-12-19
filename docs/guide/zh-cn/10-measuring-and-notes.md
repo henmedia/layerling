@@ -129,6 +129,8 @@ summary: 卷尺、标尺与角尺，到原点的距离，附着在零件上的�
 - 点保存在设计中，不出现在任何导出里，并随备注一起由 {{ui:visibility.notes}}（[[Shift]]+[[N]]）显示或隐藏。
 - AI 可以用 `layerling_add_reference_points`、`layerling_list_reference_points` 和 `layerling_remove_reference_points` 标记、列出和移除它们。
 
+**辅助线：** 右键单击物体并选择 {{ui:contextMenu.guideLine}}，即可平行于顶面的一条或多条边放置虚线辅助线，并设置毫米偏移（正值 = 向内，负值 = 向外，0 = 在边上）。辅助线延伸至当前打印板边缘，绝不打印，并与参考点一起显示或隐藏（{{ui:visibility.notes}}）。拖动或调整形状大小时，其边缘和中心会吸附到辅助线上，两条辅助线的交点也会作为吸附点。点击辅助线的橙色手柄可查看或删除它，或使用 {{ui:contextMenu.removeAllGuideLines}}。AI 可通过 `layerling_add_guide_lines`、`layerling_list_guide_lines` 和 `layerling_remove_guide_lines` 添加、列出和删除辅助线。
+
 ## 参考图片
 
 参考图片是用来对齐零件的图片：把电路板的照片放在外壳底部，然后直接在上面放置支柱、孔和接口开口。它是辅助参考，不是实体：永远不会被打印或导出（STL、3MF、OBJ、STEP、SVG），永远不会成为组合、捆绑或切割的一部分，打印估算也不会计入它。

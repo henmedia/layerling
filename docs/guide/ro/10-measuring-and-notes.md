@@ -129,6 +129,8 @@ Un punct de referință este un semn gol în spațiu, ca un semn de creion sau u
 - Punctele se salvează în proiect, nu apar în niciun export și sunt arătate sau ascunse împreună cu notițele prin {{ui:visibility.notes}} ([[Shift]]+[[N]]).
 - Un AI le poate marca, lista și elimina cu `layerling_add_reference_points`, `layerling_list_reference_points` și `layerling_remove_reference_points`.
 
+**Linii de ghidare:** Dă clic dreapta pe un corp și alege {{ui:contextMenu.guideLine}} pentru a plasa linii de construcție punctate paralele cu una sau mai multe muchii ale feței superioare, cu un decalaj în mm (pozitiv = spre interior, negativ = spre exterior, 0 = pe muchie). Fiecare linie se întinde până la marginile plăcii active, nu se imprimă niciodată și se afișează sau ascunde împreună cu punctele de referință ({{ui:visibility.notes}}). Formele mutate sau redimensionate se aliniază cu marginile și centrul pe liniile de ghidare, iar intersecția a două linii funcționează și ca punct de aliniere. Dă clic pe reperul portocaliu al unei linii pentru a o inspecta sau șterge, sau folosește {{ui:contextMenu.removeAllGuideLines}}. Un AI le poate adăuga, lista și șterge cu `layerling_add_guide_lines`, `layerling_list_guide_lines` și `layerling_remove_guide_lines`.
+
 ## Imagini de referință
 
 O imagine de referință este o poză pe care aliniezi piese: așază fotografia unei plăci cu circuite pe podeaua carcasei ei și plasează distanțierele, găurile și decupările conectorilor chiar pe ea. Este un ghid, nu un corp: nu se printează niciodată, nu se exportă niciodată (STL, 3MF, OBJ, STEP, SVG), nu face niciodată parte dintr-un grup, un pachet sau o decupare, iar estimarea printării o lasă deoparte.

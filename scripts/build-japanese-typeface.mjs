@@ -75,7 +75,8 @@ async function readFont(path, parse) {
   return parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
 }
 
-const INPUT_HASH_FILE = ".input-hash";
+// The change-detection stamp stays out of public/: everything in there is shipped with the static build.
+const INPUT_HASH_PATH = join(root, "node_modules", ".cache", "layerling", "japanese-typeface-input-hash.json");
 
 async function computeInputHash() {
   const inputs = [
@@ -95,7 +96,7 @@ async function computeInputHash() {
 
 async function isUpToDate(expectedInputHash) {
   try {
-    const stamp = JSON.parse(await readFile(join(outRoot, INPUT_HASH_FILE), "utf8"));
+    const stamp = JSON.parse(await readFile(INPUT_HASH_PATH, "utf8"));
     if (stamp?.inputHash !== expectedInputHash || typeof stamp.version !== "string" || !Array.isArray(stamp.files) || stamp.files.length === 0) return null;
     const version = (await readFile(join(outRoot, "version.txt"), "utf8")).trim();
     if (version !== stamp.version) return null;
@@ -178,7 +179,8 @@ async function main() {
   for (const { file, cut: chineseCut } of chineseCuts) await writeFile(join(dest, `${file}.typeface.json`), chineseCut.json);
   const writtenFiles = ["base.typeface.json", "level2.typeface.json", ...chineseCuts.map(({ file }) => `${file}.typeface.json`)];
   await writeFile(join(outRoot, "version.txt"), hash);
-  await writeFile(join(outRoot, INPUT_HASH_FILE), JSON.stringify({ inputHash, version: hash, files: writtenFiles }));
+  await mkdir(dirname(INPUT_HASH_PATH), { recursive: true });
+  await writeFile(INPUT_HASH_PATH, JSON.stringify({ inputHash, version: hash, files: writtenFiles }));
   const size = (json) => `${(json.length / 1024 / 1024).toFixed(2)} MB`;
   const count = (cutFont) => Object.keys(cutFont.glyphs).length;
   console.log(`[japanese-typeface] ${fullName}: base ${count(base)} glyphs, ${size(base.json)}; level2 ${count(level2)} glyphs, ${size(level2.json)} -> apps/web/public/fonts/japanese/${hash}/`);

@@ -4,6 +4,7 @@ import { RefreshCw, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
 import { designSaveState, releaseLeaveGuard } from "@/lib/leaveGuard";
+import { sessionRaisePolicy } from "@/lib/projectShapesRaisePolicy";
 import { isTabPresenceMessage, TAB_PRESENCE_CHANNEL, tabPresenceState, type TabPeer, type TabPresenceMessage } from "@/lib/tabPresence";
 import { useLanguage } from "@/lib/useLanguage";
 
@@ -51,6 +52,8 @@ export function TabPresenceNotice({ version, projectId }: { version: string; pro
         announce("here");
         return;
       }
+      // A tab seen now may be busy or asleep by the time the design storage asks.
+      if (message.kind !== "bye") sessionRaisePolicy().observeVersion(message.version);
       setPeers((current) => {
         const next = new Map(current);
         if (message.kind === "bye") next.delete(message.tabId);

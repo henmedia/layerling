@@ -129,6 +129,8 @@ Punkt odniesienia to sam znak w przestrzeni, jak kreska ołówkiem albo punkt tr
 - Punkty zapisują się w projekcie, nie pojawiają się w żadnym eksporcie i są pokazywane albo ukrywane razem z notatkami przez {{ui:visibility.notes}} ([[Shift]]+[[N]]).
 - AI może je stawiać, wypisywać i usuwać poleceniami `layerling_add_reference_points`, `layerling_list_reference_points` i `layerling_remove_reference_points`.
 
+**Linie pomocnicze:** Kliknij bryłę prawym przyciskiem i wybierz {{ui:contextMenu.guideLine}}, aby umieścić przerywane linie konstrukcyjne równoległe do jednej lub kilku krawędzi jej górnej ściany z odsunięciem w mm (dodatnie = do wewnątrz, ujemne = na zewnątrz, 0 = na krawędzi). Każda linia biegnie do brzegów aktywnej płyty, nigdy nie jest drukowana i jest pokazywana lub ukrywana razem z punktami odniesienia ({{ui:visibility.notes}}). Przesuwane i skalowane kształty przyciągają krawędzie i środek do linii pomocniczych, a przecięcie dwóch linii działa również jako punkt przyciągania. Kliknij pomarańczowy uchwyt linii, aby ją sprawdzić lub usunąć, albo użyj {{ui:contextMenu.removeAllGuideLines}}. AI może je dodawać, wyświetlać i usuwać za pomocą `layerling_add_guide_lines`, `layerling_list_guide_lines` i `layerling_remove_guide_lines`.
+
 ## Obrazy referencyjne
 
 Obraz referencyjny to obraz, do którego wyrównujesz części: połóż zdjęcie płytki drukowanej na dnie jej obudowy i ustaw na nim dystanse, otwory i wycięcia na złącza. To pomoc, a nie bryła: nigdy nie jest drukowany ani eksportowany (STL, 3MF, OBJ, STEP, SVG), nigdy nie wchodzi do grupy, pakietu ani cięcia, a szacunek wydruku go pomija.

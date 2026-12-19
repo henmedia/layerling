@@ -154,10 +154,10 @@ When a design holds more than one plate can print, a box with its lid and insert
 ![Two build plates side by side, with one body on each.](shot:build-plates)
 
 - Every plate is as large as the workplane, and the plates lie side by side to the right of the first one, 20 mm apart. A body belongs to the plate the middle of its footprint stands on, so dragging it across puts it on the other plate. A design holds up to 12 plates.
-- A click on a plate in the bar looks at it, and new shapes, imported files and pasted parts then land on it. {{ui:plates.showAll}} looks at all of them. A double click on a plate, or {{ui:plates.rename}}, gives it a name such as "Lid", which is written on the plate.
+- A click on a plate in the bar looks at it, and new shapes, imported files and pasted parts then land on it. {{ui:plates.showAll}} looks at all of them. A double click on a plate, or {{ui:plates.rename}}, gives it a name such as "Lid", which is written on the plate. Double-clicking another plate in the 3D view, or {{ui:contextMenu.centreView}}, makes it the active plate.
 - {{ui:plates.selectBodies}}, the button after {{ui:plates.remove}}, selects every visible body on the active plate. That is how a whole plate goes into another design: select it, press [[Ctrl]]+[[C]] to copy it or [[Ctrl]]+[[X]] to take it out, open the other design, click the plate it should go on and press [[Ctrl]]+[[V]]. The parts land on that plate laid out as they were. [[Delete]] empties the plate instead.
 - A new sketch on the plate starts on the active plate too: the sketch area shows that plate with the bodies on it, and the finished body stands there.
-- {{ui:plates.moveLeft}} and {{ui:plates.moveRight}} change the order, the bodies moving with their plate. {{ui:plates.remove}} takes the active plate away; its bodies go onto the first plate at the same spot.
+- {{ui:plates.moveLeft}} and {{ui:plates.moveRight}} change the order, the bodies moving with their plate. {{ui:plates.remove}} takes the active plate away; its bodies go onto the first plate at the same spot. The next plate becomes active and the view turns to it.
 - {{ui:plates.arrange}} lays the selected bodies, or all of them, out row by row on the plates, the largest first, 5 mm apart, and adds plates while they are needed. A body larger than a plate stays where it is.
   A selection starts on the plate it stands on, or on the active plate when it spans several, and goes on onto the following plates, never back onto earlier ones; what finds no room there stays where it is.
 - {{ui:plates.perRow}}, the list beside it, sets how many plates stand in a row: eight plates can stand as two rows of four. The next row lies in front, and the bodies move with their plates; Undo restores the rows and the bodies together.
@@ -253,6 +253,7 @@ The sketch view has its own colours: {{ui:workspace.sketchBackground}} for the w
 {{ui:workspace.doubleClickOpensSketch}} decides whether a double click on an extruded sketch opens the sketch again, as in Tinkercad, and {{ui:workspace.doubleClickOpensGroup}} whether a double click on a group or a bundle opens it for editing. {{ui:workspace.doubleClickCentersView}} decides whether a double click on empty workplane moves the view to that spot.
 
 {{ui:workspace.objectSnap}} lets the edges and the centre of a shape snap to other shapes while you drag it; the grid menu at the bottom right has the same switch. {{ui:workspace.cruise}} makes a new shape hang on the mouse pointer and land on the face under it, like Cruise in Tinkercad; switched off, a new shape appears in the middle of the plate. More in [Selecting and arranging](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (in the grid menu: {{ui:inspector.snapHighlight}}) makes a thin see-through pane stand on every line a shape snaps to while you drag or resize it, stronger where a whole face lines up. It is off until you switch it on.
 
 ### Controls: mouse and camera
 

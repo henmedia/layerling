@@ -52,6 +52,7 @@ import {
   gridfinityDividerThickness,
   gridfinityDrawerMax,
   gridfinityDrawerPatch,
+  gridfinityDrawerRoom,
   gridfinityDrawerSize,
   gridfinityFloorFits,
   gridfinityFloorFullHeight,
@@ -3157,6 +3158,100 @@ describe("gridfinity baseplate fitted to a drawer", () => {
     expect(fitted).toMatchObject({ depth: 260.1, gridfinityPaddingBack: 8.1, width: 291.6 });
     expect(gridfinityUnits(fitted)).toEqual({ x: 6, z: 6, y: 1 });
     expect(gridfinityDrawerSize(fitted)).toEqual({ width: 292.1, depth: 260.6 });
+  });
+
+  // A whole unit of the drawer in the padding (Discussion #2663): a drawer 546.5 mm deep is 546 mm inside, 13 units of 42 mm,
+  // of which a large plate takes 12, 504 mm, and the other 42 mm go 21 mm to the back and 21 mm to the front.
+  const large = plate({ width: 504, depth: 504, gridfinityLargePlate: true });
+  const filled = (shape: ReturnType<typeof plate>, axis: "x" | "z", drawer: number) => ({ ...shape, ...gridfinityDrawerPatch(shape, axis, drawer) });
+  const largePlate = (shape: ReturnType<typeof plate>, on: boolean) => ({ ...shape, ...gridfinityShapePatch(shape, { largePlate: on }) });
+  // The units the drawer has room for, the most the plate takes, the two paddings, whether the drawer may hold more and the
+  // drawer of a plate with the most units.
+  const room = (units: number, takes: number, first: number, second: number, atLeast = false) => ({ units, takes, first, second, atLeast, drawer: takes * 42 + 0.5 });
+
+  it("tells of a whole unit of the drawer in the padding with the units the drawer has room for, the most the plate takes and the two paddings", () => {
+    const deep = filled(large, "z", 546.5);
+    expect(deep).toMatchObject({ gridfinityPaddingBack: 21, gridfinityPaddingFront: 21, depth: 546 });
+    expect(gridfinityDrawerRoom(deep)).toEqual({ x: null, z: room(13, 12, 21, 21) });
+    // Padding split unevenly: still one unit.
+    expect(gridfinityDrawerRoom(plate({ width: 548, depth: 504, gridfinityLargePlate: true, gridfinityPaddingLeft: 3, gridfinityPaddingRight: 41 })).x).toEqual(room(13, 12, 3, 41));
+  });
+
+  it("says at least where the drawer may be larger than the plate shows: with 41 mm on both sides, or on a plate of 6 units", () => {
+    // 400 mm and 546.5 mm, larger than the row allows with Large plate off: 6 units and 41 mm a side, a drawer of 334.5 mm.
+    for (const drawer of [400, 546.5]) {
+      const kept = filled(plate(), "x", drawer);
+      expect(kept, String(drawer)).toMatchObject({ gridfinityPaddingLeft: 41, gridfinityPaddingRight: 41, width: 334 });
+      expect(gridfinityDrawerRoom(kept).x, String(drawer)).toEqual(room(7, 6, 41, 41, true));
+      const on = largePlate(kept, true);
+      expect(gridfinityDrawerRoom(on).x, String(drawer)).toEqual(room(7, 12, 41, 41, true));
+      // Filling the drawer shown gives only 7 units, so the note asks for the drawer's full size again.
+      expect(gridfinityUnits(filled(on, "x", gridfinityDrawerSize(on).width)).x, String(drawer)).toBe(7);
+    }
+    expect(gridfinityDrawerRoom(filled(large, "x", 600)).x).toEqual(room(13, 12, 41, 41, true));
+    // 13 units on a large plate, Large plate then switched off: 6 units and the padding kept, as on any full plate without it.
+    const off = largePlate(filled(large, "x", 546.5), false);
+    expect(gridfinityDrawerRoom(off).x).toEqual(room(7, 6, 21, 21, true));
+    // Switched on again, still 6 units: filling the drawer shown gives only 7 units, so the drawer may be larger.
+    const again = largePlate(off, true);
+    expect(gridfinityDrawerRoom(again).x).toEqual(room(7, 12, 21, 21, true));
+    expect(gridfinityUnits(filled(again, "x", gridfinityDrawerSize(again).width)).x).toBe(7);
+    // A drawer of 7 units filled with Large plate off and then switched on is a plate of 6 units too.
+    expect(gridfinityDrawerRoom(largePlate(filled(plate(), "x", 294.5), true)).x).toEqual(room(7, 12, 21, 21, true));
+    expect(gridfinityDrawerRoom(filled(plate(), "x", 294.5))).toEqual({ x: room(7, 6, 21, 21, true), z: null });
+    expect(gridfinityDrawerRoom(plate({ width: 296, gridfinityPaddingLeft: 3, gridfinityPaddingRight: 41 })).x).toEqual(room(7, 6, 3, 41, true));
+    // On a large plate, 41 mm on one side and less on the other leaves the drawer the plate shows.
+    expect(gridfinityDrawerRoom(plate({ width: 585.99, gridfinityLargePlate: true, gridfinityPaddingLeft: 41, gridfinityPaddingRight: 40.99 })).x).toEqual(room(13, 12, 41, 40.99));
+  });
+
+  it("tells of a unit in the padding the plate could take, as after taking a unit off, until the drawer is filled", () => {
+    const wide = filled(plate(), "x", 294.5);
+    const five = { ...wide, ...gridfinityShapePatch(wide, { x: 5 }) };
+    expect(gridfinityDrawerRoom(five).x).toEqual(room(6, 6, 21, 21));
+    // 13 units on a large plate less five: 8 units and the padding kept.
+    const deep = filled(large, "z", 546.5);
+    const eight = { ...deep, ...gridfinityShapePatch(deep, { z: 8 }) };
+    expect(gridfinityDrawerRoom(eight).z).toEqual(room(9, 12, 21, 21));
+    expect(gridfinityDrawerRoom(filled(eight, "z", gridfinityDrawerSize(eight).depth)).z).toBeNull();
+    // 5 units and 41 mm a side: room for at least 6, as many as the plate takes.
+    expect(gridfinityDrawerRoom(plate({ width: 292, gridfinityPaddingLeft: 41, gridfinityPaddingRight: 41 })).x).toEqual(room(6, 6, 41, 41, true));
+    expect(gridfinityDrawerRoom(filled(five, "x", gridfinityDrawerSize(five).width)).x).toBeNull();
+  });
+
+  it("has nothing to say where the padding holds less than a unit", () => {
+    for (const shape of [
+      filled(large, "z", 504.5),
+      // A hundredth short of 13 units: 41.99 mm of padding, typed in as a drawer or as the two sides.
+      filled(large, "z", 546.49),
+      plate({ width: 293.99, gridfinityPaddingLeft: 21, gridfinityPaddingRight: 20.99 }),
+      plate({ width: 293, gridfinityPaddingLeft: 21, gridfinityPaddingRight: 20 }),
+      // All the padding on one side, 41 mm, is less than a unit.
+      plate({ width: 293, gridfinityPaddingLeft: 41 }),
+    ]) {
+      expect(gridfinityDrawerRoom(shape), JSON.stringify(shape)).toEqual({ x: null, z: null });
+    }
+  });
+
+  it("has nothing to say with Half cells unless 41 mm on both sides: a whole unit of padding puts 21 mm or more on one side, which holds a row of them", () => {
+    for (const sides of [{ width: 294, gridfinityPaddingLeft: 21, gridfinityPaddingRight: 21 }, { width: 294, gridfinityPaddingLeft: 41, gridfinityPaddingRight: 1 }, { width: 334, gridfinityPaddingLeft: 41, gridfinityPaddingRight: 41 }]) {
+      const halved = plate({ gridfinityHalfCells: true, ...sides });
+      expect(gridfinityPlan(halved).halfCells.length, JSON.stringify(sides)).toBeGreaterThan(0);
+      // 41 mm on both sides is also what a drawer larger than the row allows leaves, so the drawer may hold more.
+      expect(gridfinityDrawerRoom(halved).x, JSON.stringify(sides)).toEqual(sides.width === 334 ? room(7, 6, 41, 41, true) : null);
+    }
+  });
+
+  it("counts the units and the padding, not a puzzle's tabs, which reach past the drawer's wall", () => {
+    // 6 units, 41 mm on the left and the puzzle on the right, whose tabs make the plate 294.19 mm wide: no unit more.
+    expect(gridfinityDrawerRoom(plate({ width: 294.19, gridfinityPaddingLeft: 41, gridfinityPuzzle: true, gridfinityPuzzleSides: ["right"] }))).toEqual({ x: null, z: null });
+  });
+
+  it("has nothing to say on a bin, a tray, a plate fitted to an outline or a padding strip", () => {
+    const padded = { width: 294, gridfinityPaddingLeft: 21, gridfinityPaddingRight: 21 };
+    const square = [{ x: -147, z: -126 }, { x: 147, z: -126 }, { x: 147, z: 126 }, { x: -147, z: 126 }];
+    for (const shape of [plate({ ...padded, gridfinityType: "bin" }), plate({ ...padded, gridfinityType: "tray" }), plate({ ...padded, gridfinityOutline: square }), plate({ ...padded, gridfinityStrip: { left: [0] } })]) {
+      expect(gridfinityDrawerRoom(shape), JSON.stringify(shape)).toEqual({ x: null, z: null });
+    }
   });
 });
 

@@ -4,6 +4,7 @@ import { Search, X } from "lucide-react";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { keyLabel } from "@/lib/keyNames";
 import { pressedKey } from "@/lib/keyPressed";
 import { rememberCommand, searchCommands } from "@/lib/commandSearch";
@@ -149,6 +150,10 @@ export function CommandPalette({ commands, onClose }: { commands: PaletteCommand
           if (event.nativeEvent.isComposing) return;
           if (event.key === "Escape" || ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && pressedKey(event) === "k")) {
             event.preventDefault();
+            if (event.key === "Escape") {
+              event.nativeEvent.stopPropagation();
+              markEscapeHandled(event.nativeEvent);
+            }
             onClose();
           } else if (event.key === "ArrowDown") {
             event.preventDefault();

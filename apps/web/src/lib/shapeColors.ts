@@ -48,7 +48,15 @@ export function getShapeColors(): boolean {
 
 export function subscribeToShapeColors(listener: () => void) {
   listeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== SHAPE_COLORS_STORAGE_KEY && event.key !== null) return;
+    currentShapeColors = readStoredShapeColors();
+    applyShapeColors(currentShapeColors);
+    listener();
+  };
+  if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
+    if (typeof window !== "undefined") window.removeEventListener("storage", onStorage);
   };
 }

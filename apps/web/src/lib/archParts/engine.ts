@@ -76,6 +76,8 @@ export type ArchPartParams = {
   windowEmpty: boolean;
   lightHole: boolean;
   chimneyHollow: boolean;
+  /** New cottage chimneys build their clay pot outward; saved designs without it keep their mesh. */
+  chimneyPotUpright?: boolean;
   smokeDia: number;
   /** The width of the muntins and glazing bars in mm; missing or 0 sizes them to the part (the thinner the smaller). */
   barWidth?: number;
@@ -1144,7 +1146,15 @@ function sillFootprint(x0: number, x1: number, yTop: number, height: number, zOu
 // =========================================================================
 // 4. 3D TRIANGLE MESH TOOLKIT
 // =========================================================================
+export type ArchPrism = { axis: "x" | "y" | "z"; points: readonly Pt[]; from: number; to: number; top?: readonly Pt[]; bore?: { radius: number; x: number; z: number } };
+
 export class MeshBuilder {
+  /** Indexed by the same piece as the triangles. A missing entry means this part needs another construction. */
+  prisms?: Map<number, ArchPrism>;
+  /** A source point in the print pose, before the final centring. */
+  posePoint?: (x: number,y: number,z: number) => Vec3;
+  /** Solids built directly from faces (piece -1), recorded before drawing those faces. */
+  loosePrisms?: ArchPrism[];
   pos: number[] = [];
   norm: number[] = [];
   col: number[] = [];
@@ -1169,6 +1179,8 @@ export class MeshBuilder {
 
   /** Forgets everything built so far (a model that starts again). */
   clear() {
+    this.prisms?.clear();
+    if (this.loosePrisms) this.loosePrisms.length = 0;
     this.pos.length = 0; this.norm.length = 0; this.col.length = 0; this.edges.length = 0;
     this.stlTris.length = 0; this.stlPieces.length = 0; this.stlColors.length = 0;
   }
@@ -1210,6 +1222,9 @@ export class MeshBuilder {
 
   addBox(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, color: Color, recordStl = true, withEdges = true) {
     if (x1 - x0 < 1e-5 || y1 - y0 < 1e-5 || z1 - z0 < 1e-5) return;
+    if (!this.depth && recordStl) this.prisms?.set(this.nextPiece, {
+      axis: "z", points: [[x0,y0], [x1,y0], [x1,y1], [x0,y1]], from: z0, to: z1,
+    });
     this.primitive(() => this.boxNow(x0, x1, y0, y1, z0, z1, color, recordStl, withEdges));
   }
 
@@ -1306,6 +1321,7 @@ export class MeshBuilder {
 
   addExtrudedZ(poly: readonly Pt[], z0: number, z1: number, color: Color, recordStl = true, creaseCos = 0.92) {
     if (poly.length < 3 || z1 - z0 < 1e-5) return;
+    if (!this.depth && recordStl) this.prisms?.set(this.nextPiece, { axis: "z", points: poly, from: z0, to: z1 });
     this.primitive(() => this.extrudedZNow(poly, z0, z1, color, recordStl, creaseCos));
   }
 
@@ -1333,6 +1349,7 @@ export class MeshBuilder {
   /** Extrudes an outline in the floor plan (x, z) upward from y0 to y1, as one closed piece. */
   addExtrudedY(planXZ: readonly Pt[], y0: number, y1: number, color: Color, recordStl = true) {
     if (planXZ.length < 3 || y1 - y0 < 1e-5) return;
+    if (!this.depth && recordStl) this.prisms?.set(this.nextPiece, { axis: "y", points: planXZ, from: y0, to: y1 });
     this.primitive(() => this.extrudedYNow(planXZ, y0, y1, color, recordStl));
   }
 
@@ -1357,6 +1374,7 @@ export class MeshBuilder {
 
   addExtrudedX(polyZY: readonly Pt[], x0: number, x1: number, color: Color, recordStl = true, withEdges = true) {
     if (polyZY.length < 3 || x1 - x0 < 1e-5) return;
+    if (!this.depth && recordStl) this.prisms?.set(this.nextPiece, { axis: "x", points: polyZY, from: x0, to: x1 });
     this.primitive(() => this.extrudedXNow(polyZY, x0, x1, color, recordStl, withEdges));
   }
 
@@ -1382,6 +1400,11 @@ export class MeshBuilder {
 
   addRoofCutPrism(polyXY: readonly Pt[], zFront: number, tanA: number, color: Color, recordStl = true, creaseCos = 0.92) {
     if (polyXY.length < 3) return;
+    // Its back is the roof plane. Extend the prism past it and trim the whole mount once.
+    if (!this.depth && recordStl && this.prisms) {
+      const from = polyXY.reduce((z, p) => Math.min(z, -p[1] / tanA), zFront) - 1;
+      this.prisms.set(this.nextPiece, { axis: "z", points: polyXY, from, to: zFront });
+    }
     this.primitive(() => this.roofCutPrismNow(polyXY, zFront, tanA, color, recordStl, creaseCos));
   }
 
@@ -1464,6 +1487,10 @@ export class MeshBuilder {
   }
 
   addHollowVerticalShaft(x0: number, x1: number, z0: number, z1: number, yBotFn: (z: number) => number, yTopFn: (z: number) => number, holeR: number, cx: number, cz: number, color: Color, recordStl = true) {
+    if (!this.depth && recordStl && this.prisms) this.prisms.set(this.nextPiece, {
+      axis: "x", from: x0, to: x1, bore: { radius: holeR, x: cx, z: cz },
+      points: [[z0, yBotFn(z0)], [z1, yBotFn(z1)], [z1, yTopFn(z1)], [z0, yTopFn(z0)]],
+    });
     this.primitive(() => this.hollowVerticalShaftNow(x0, x1, z0, z1, yBotFn, yTopFn, holeR, cx, cz, color, recordStl));
   }
 
@@ -1515,6 +1542,8 @@ export class MeshBuilder {
 
   transformedCopy(fnPoint: (x: number, y: number, z: number) => Vec3, fnNorm: (x: number, y: number, z: number) => Vec3): MeshBuilder {
     const out = new MeshBuilder();
+    const before = this.posePoint;
+    out.posePoint = before ? (x,y,z) => fnPoint(...before(x,y,z)) : fnPoint;
     for (let i = 0; i < this.pos.length; i += 3) {
       const p = fnPoint(this.pos[i], this.pos[i + 1], this.pos[i + 2]);
       const n = fnNorm(this.norm[i], this.norm[i + 1], this.norm[i + 2]);
@@ -1722,8 +1751,9 @@ export function computeBounds(mb: MeshBuilder): Bounds {
  * tiles cut round the part (`env`) and the cutters shown on it (`hole`): the editor lays its own textures and only needs
  * the part and its outlines.
  */
-export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: boolean, withEnvironment = true): ArchPartScene {
+export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: boolean, withEnvironment = true, recordPrisms = false): ArchPartScene {
   const part = new MeshBuilder(), hole = new MeshBuilder(), env = new MeshBuilder(), foil = new MeshBuilder();
+  if (recordPrisms) { part.prisms = new Map(); part.loosePrisms = []; }
   const W = p.w, H = p.h, wall = p.wall, rel = p.relief, panes = Math.round(p.panes);
   const bev = p.bevel45, winEmpty = Boolean(p.windowEmpty), chimneyHollow = Boolean(p.chimneyHollow);
   const smokeDia = p.smokeDia || 5.0, brickD = p.brickDepth, clear = p.clearance;
@@ -2104,6 +2134,11 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
       addTier(shaftW * 0.5 + 0.8, shaftD + 0.8, capY, capY + 0.9, COL.trim);
       addTier(shaftW * 0.5 + 1.5, shaftD + 1.5, capY + 0.9, H - 1.2, COL.stone);
       const potR = chimneyHollow ? Math.max(rSmoke + 1.1, shaftD * 0.30) : shaftD * 0.28;
+      part.loosePrisms?.push({
+        axis: "y", points: circleLoop(0, zHole, potR, chimneyHollow ? 18 : 16), from: H - 1.2, to: H + 1.4,
+        bore: chimneyHollow ? { radius: rSmoke, x: 0, z: zHole } : undefined,
+      });
+      const potUpright = p.chimneyPotUpright === true;
       if (chimneyHollow) {
         const potOut = circleLoop(0, zHole, potR, 18), potIn = circleLoop(0, zHole, rSmoke, 18);
         for (let i = 0; i < 18; i++) {
@@ -2112,18 +2147,31 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
           const o0T = [potOut[i][0], H + 1.4, potOut[i][1]], o1T = [potOut[j][0], H + 1.4, potOut[j][1]];
           const i0 = [potIn[i][0], H - 1.2, potIn[i][1]], i1 = [potIn[j][0], H - 1.2, potIn[j][1]];
           const i0T = [potIn[i][0], H + 1.4, potIn[i][1]], i1T = [potIn[j][0], H + 1.4, potIn[j][1]];
-          part.addQuad(o0, o1, o1T, o0T, COL.klinker);
-          // One colour with the rest of the pot: Separate Parts sorts by colour and must not tear the closed pot in two.
-          part.addQuad(i1, i0, i0T, i1T, COL.klinker);
-          part.addQuad(i0T, o0T, o1T, i1T, COL.klinker);
-          // Closed underneath too, so the pot is a closed body that joins the chimney's head.
-          part.addQuad(i1, o1, o0, i0, COL.klinker);
+          if (potUpright) {
+            part.addQuad(o0, o0T, o1T, o1, COL.klinker);
+            // One colour with the rest of the pot: Separate Parts sorts by colour and must not tear the closed pot in two.
+            part.addQuad(i1, i1T, i0T, i0, COL.klinker);
+            part.addQuad(i0T, i1T, o1T, o0T, COL.klinker);
+            // Closed underneath too, so the pot is a closed body that joins the chimney's head.
+            part.addQuad(i1, i0, o0, o1, COL.klinker);
+          } else {
+            part.addQuad(o0, o1, o1T, o0T, COL.klinker);
+            // One colour with the rest of the pot: Separate Parts sorts by colour and must not tear the closed pot in two.
+            part.addQuad(i1, i0, i0T, i1T, COL.klinker);
+            part.addQuad(i0T, o0T, o1T, i1T, COL.klinker);
+            // Closed underneath too, so the pot is a closed body that joins the chimney's head.
+            part.addQuad(i1, o1, o0, i0, COL.klinker);
+          }
         }
       } else {
         const potLoop = circleLoop(0, zHole, potR, 16);
         for (let i = 0; i < 16; i++) {
           const j = (i + 1) % 16;
-          part.addQuad([potLoop[i][0], H - 1.2, potLoop[i][1]], [potLoop[j][0], H - 1.2, potLoop[j][1]], [potLoop[j][0], H + 1.4, potLoop[j][1]], [potLoop[i][0], H + 1.4, potLoop[i][1]], COL.klinker);
+          if (potUpright) {
+            part.addQuad([potLoop[i][0], H - 1.2, potLoop[i][1]], [potLoop[i][0], H + 1.4, potLoop[i][1]], [potLoop[j][0], H + 1.4, potLoop[j][1]], [potLoop[j][0], H - 1.2, potLoop[j][1]], COL.klinker);
+          } else {
+            part.addQuad([potLoop[i][0], H - 1.2, potLoop[i][1]], [potLoop[j][0], H - 1.2, potLoop[j][1]], [potLoop[j][0], H + 1.4, potLoop[j][1]], [potLoop[i][0], H + 1.4, potLoop[i][1]], COL.klinker);
+          }
           part.addTri(0, H + 1.4, zHole, potLoop[j][0], H + 1.4, potLoop[j][1], potLoop[i][0], H + 1.4, potLoop[i][1], COL.klinker);
           part.addTri(0, H - 1.2, zHole, potLoop[i][0], H - 1.2, potLoop[i][1], potLoop[j][0], H - 1.2, potLoop[j][1], COL.klinker);
         }
@@ -4057,6 +4105,7 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
       const addPlanFrustum = (sA: number, sB: number, yA: number, yB: number, zBackExt: number, color: Color) => {
         const pA = [[-hw * sA, zBackExt], [-frontHW * sA, proj * sA], [frontHW * sA, proj * sA], [hw * sA, zBackExt]];
         const pB = [[-hw * sB, zBackExt], [-frontHW * sB, proj * sB], [frontHW * sB, proj * sB], [hw * sB, zBackExt]];
+        part.loosePrisms?.push({ axis: "y", points: pA, top: pB, from: yA, to: yB });
         const vA = pA.map(([x, z]) => [x, yA, z]), vB = pB.map(([x, z]) => [x, yB, z]);
         for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; part.addQuad(vA[i], vA[j], vB[j], vB[i], color); part.addEdge(vA[i], vA[j]); part.addEdge(vB[i], vB[j]); part.addEdge(vA[i], vB[i]); }
         part.addQuad(vB[0], vB[1], vB[2], vB[3], color); part.addQuad(vA[0], vA[3], vA[2], vA[1], color);
@@ -4113,6 +4162,7 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
       }
       addPlanFrustum(1.08, 1.08, bodyY1, bodyY1 + 1.1, 0, COL.trim);
       const rBase = planAt(1.1), apex = [0, H, 0], vR = rBase.map(([x, z]) => [x, bodyY1 + 1.1, z]);
+      part.loosePrisms?.push({ axis: "y", points: rBase, top: [[0,0]], from: bodyY1 + 1.1, to: H });
       for (let i = 0; i < 3; i++) { part.addTri(vR[i][0], vR[i][1], vR[i][2], vR[i + 1][0], vR[i + 1][1], vR[i + 1][2], apex[0], apex[1], apex[2], COL.roof); part.addEdge(vR[i], apex); }
       part.addEdge(vR[3], apex); part.addTri(vR[0][0], vR[0][1], vR[0][2], apex[0], apex[1], apex[2], vR[3][0], vR[3][1], vR[3][2], COL.roof);
       // Its base, so the roof is a closed body that joins the bay below it.
