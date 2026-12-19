@@ -3664,7 +3664,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "inspector.teeth": "Tenner",
   "inspector.helix": "Heliks",
   "inspector.snapGrid": "Fest til rutenett",
-  "inspector.unitsSwitch": "Enhet: millimeter eller tommer",
+  "inspector.unitsSwitch": "Enhet og målestokk",
   "inspector.objectSnap": "Fest til former",
   "inspector.objectSnapHint": "Kanter og sentre fester seg til andre former, og en side du drar stopper ved veggen den møter. Hold Alt inne mens du flytter for å sette festingen på pause.",
   "inspector.snapHighlight": "Utheve justerte flater",

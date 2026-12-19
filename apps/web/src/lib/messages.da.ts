@@ -4198,7 +4198,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "inspector.teeth": "Tænder",
   "inspector.helix": "Helix",
   "inspector.snapGrid": "Snap til gitter",
-  "inspector.unitsSwitch": "Enhed: millimeter eller tommer",
+  "inspector.unitsSwitch": "Enhed og skala",
   "inspector.objectSnap": "Snap til former",
   "inspector.objectSnapHint": "Kanter og centre låser på andre former, og en side, du trækker, stopper ved den væg, den når. Hold Alt, mens du flytter, for at pause det.",
   "inspector.snapHighlight": "Fremhæv justerede flader",

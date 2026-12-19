@@ -3915,7 +3915,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.teeth": "Zęby",
   "inspector.helix": "Linia śrubowa",
   "inspector.snapGrid": "Siatka przyciągania",
-  "inspector.unitsSwitch": "Jednostka: milimetry lub cale",
+  "inspector.unitsSwitch": "Jednostka i skala",
   "inspector.objectSnap": "Przyciągaj do kształtów",
   "inspector.objectSnapHint": "Krawędzie i środki przyciągają się do innych kształtów, a przeciągany bok zatrzymuje się na ściance, do której dotrze. Przytrzymaj Alt podczas przesuwania, aby to wstrzymać.",
   "inspector.snapHighlight": "Wyróżnij wyrównane ściany",

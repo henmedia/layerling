@@ -3664,7 +3664,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "inspector.teeth": "Hampaat",
   "inspector.helix": "Kierukka",
   "inspector.snapGrid": "Kohdistusruudukko",
-  "inspector.unitsSwitch": "Yksikkö: millimetrit tai tuumat",
+  "inspector.unitsSwitch": "Yksikkö ja mittakaava",
   "inspector.objectSnap": "Kohdista muotoihin",
   "inspector.objectSnapHint": "Särmät ja keskipisteet tarttuvat muihin muotoihin, ja vetämäsi sivu pysähtyy kohtaamaansa seinämään. Pidä Alt-näppäintä pohjassa siirtäessäsi, jos haluat ohittaa kohdistuksen väliaikaisesti.",
   "inspector.snapHighlight": "Korosta kohdistetut pinnat",

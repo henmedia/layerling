@@ -3822,7 +3822,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.teeth": "Dinți",
   "inspector.helix": "Elice",
   "inspector.snapGrid": "Grilă de fixare",
-  "inspector.unitsSwitch": "Unitate: milimetri sau inci",
+  "inspector.unitsSwitch": "Unitate și scară",
   "inspector.objectSnap": "Fixează pe forme",
   "inspector.objectSnapHint": "Muchiile și centrele se fixează pe alte forme, iar o latură pe care o tragi se oprește la un perete la care ajunge. Ține apăsat Alt în timp ce muți pentru a o întrerupe.",
   "inspector.snapHighlight": "Evidențiază fețele aliniate",

@@ -78,11 +78,11 @@ Le nom de la conception ({{ui:confirm.projectName}}) se trouve tout en haut. Cli
 
 ### Grille d'accrochage
 
-{{ui:inspector.snapGrid}}, en bas des propriétés, est le pas sur lequel le déplacement et le redimensionnement s'accrochent. À côté, le petit commutateur **mm | in** change l'unité. Plus de détails dans [Vue et plan de travail](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, en bas des propriétés, est le pas sur lequel le déplacement et le redimensionnement s'accrochent. À côté, le petit commutateur **mm | in | stud** change l'unité. Plus de détails dans [Vue et plan de travail](chapter:view-and-workplane).
 
 ### Unité : millimètres ou pouces
 
-Le commutateur **mm | in** à côté de {{ui:inspector.snapGrid}} change l'unité, la grille du plateau et le pas d'accrochage, pour cette conception.
+Le commutateur **mm | in | stud** à côté de {{ui:inspector.snapGrid}} change l'unité, la grille du plateau et le pas d'accrochage, pour cette conception.
 
 ### Le pied de page
 

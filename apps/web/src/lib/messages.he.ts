@@ -3815,7 +3815,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.teeth": "שיניים",
   "inspector.helix": "סליל",
   "inspector.snapGrid": "רשת הצמדה",
-  "inspector.unitsSwitch": "יחידה: מילימטרים או אינצ׳ים",
+  "inspector.unitsSwitch": "יחידה וקנה מידה",
   "inspector.objectSnap": "הצמדה לצורות",
   "inspector.objectSnapHint": "קצוות ומרכזים ננעלים על צורות אחרות, וצד שגוררים נעצר בדופן שהוא מגיע אליה. Alt בזמן ההזזה משהה זאת.",
   "inspector.snapHighlight": "הדגשת פאות מיושרות",

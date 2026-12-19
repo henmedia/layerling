@@ -6,12 +6,15 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
+import { UnitsSwitch } from "@/components/workplane/UnitsSwitch";
 import { measurementOptionLabel } from "@/lib/measurementUnits";
 import { customSnapGridLabel, snapGridOptions, snapGridOptionsForUnits } from "@/lib/workplaneSettings";
 import type { CustomSnapGrid, GridSize } from "@/types/layerling";
 
 type SnapGridMenuProps = {
   units: string;
+  /** The workspace scale, so the unit switch in the menu title names it (Issue #2884). */
+  scale?: string;
   /** The user's own snap measures, listed after the fixed steps. */
   customGrids?: CustomSnapGrid[];
   snap: GridSize;
@@ -145,10 +148,7 @@ export function SnapGridPointerMenu({ x, y, onSnapChange, onClose, onUnitsChange
       <div className="snap-menu-title">
         <span>{t("inspector.snapGrid")}</span>
         {onUnitsChange ? (
-          <span className="snap-units" role="group" aria-label={t("inspector.unitsSwitch")} title={t("inspector.unitsSwitch")}>
-            <button type="button" data-help={t("inspector.unitsSwitch")} aria-pressed={menu.units === "Metric (Default)"} onClick={() => onUnitsChange("Metric (Default)")}>mm</button>
-            <button type="button" data-help={t("inspector.unitsSwitch")} aria-pressed={menu.units === "Imperial"} onClick={() => onUnitsChange("Imperial")}>in</button>
-          </span>
+          <UnitsSwitch units={menu.units} scale={menu.scale} onUnitsChange={onUnitsChange} />
         ) : null}
         <GuideHelpLink section="gridAndSnapping" iconSize={14} />
       </div>

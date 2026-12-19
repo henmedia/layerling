@@ -78,11 +78,11 @@ O nome do projeto ({{ui:confirm.projectName}}) aparece na barra superior. Clica 
 
 ### Grelha de ajuste
 
-{{ui:inspector.snapGrid}}, na parte inferior das propriedades, define o incremento ao qual se ajustam os movimentos e o redimensionamento. Ao lado, o pequeno seletor **mm | in** permite mudar a unidade. Mais informações em [Vista e plano de trabalho](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, na parte inferior das propriedades, define o incremento ao qual se ajustam os movimentos e o redimensionamento. Ao lado, o pequeno seletor **mm | in | stud** permite mudar a unidade. Mais informações em [Vista e plano de trabalho](chapter:view-and-workplane).
 
 ### Unidade: milímetros ou polegadas
 
-O seletor **mm | in**, junto de {{ui:inspector.snapGrid}}, altera a unidade, a grelha da base e o incremento de ajuste deste projeto.
+O seletor **mm | in | stud**, junto de {{ui:inspector.snapGrid}}, altera a unidade, a grelha da base e o incremento de ajuste deste projeto.
 
 ### O rodapé
 

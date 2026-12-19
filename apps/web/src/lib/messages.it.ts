@@ -3746,7 +3746,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "inspector.teeth": "Denti",
   "inspector.helix": "Elica",
   "inspector.snapGrid": "Aggancio alla griglia",
-  "inspector.unitsSwitch": "Unità: millimetri o pollici",
+  "inspector.unitsSwitch": "Unità e scala",
   "inspector.objectSnap": "Aggancio alle forme",
   "inspector.objectSnapHint": "Gli spigoli e i centri si agganciano alle altre forme, e un lato che trascini si ferma alla parete che raggiunge. Tieni premuto Alt durante lo spostamento per sospendere l'aggancio.",
   "inspector.snapHighlight": "Evidenzia le facce allineate",

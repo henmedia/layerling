@@ -3664,7 +3664,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "inspector.teeth": "Dişler",
   "inspector.helix": "Helis",
   "inspector.snapGrid": "Yakalama ızgarası",
-  "inspector.unitsSwitch": "Birim: milimetre veya inç",
+  "inspector.unitsSwitch": "Birim ve ölçek",
   "inspector.objectSnap": "Şekillere yapıştır",
   "inspector.objectSnapHint": "Kenarlar ve merkezler diğer şekillere kilitlenir, sürüklediğin kenar ise ulaştığı duvarda durur. Durdurmak için taşırken Alt'ı basılı tut.",
   "inspector.snapHighlight": "Hizalanan yüzleri vurgula",

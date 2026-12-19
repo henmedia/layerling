@@ -3681,7 +3681,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "inspector.teeth": "Tanden",
   "inspector.helix": "Helix",
   "inspector.snapGrid": "Uitlijnraster",
-  "inspector.unitsSwitch": "Eenheid: millimeters of inches",
+  "inspector.unitsSwitch": "Eenheid en schaal",
   "inspector.objectSnap": "Aan vormen uitlijnen",
   "inspector.objectSnapHint": "Randen en middelpunten klikken vast aan andere vormen, en een zijde die je sleept stopt bij de wand die hij bereikt. Houd Alt ingedrukt tijdens het verplaatsen om dit even uit te zetten.",
   "inspector.snapHighlight": "Uitgelijnde vlakken markeren",

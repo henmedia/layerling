@@ -4079,7 +4079,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.teeth": "Зубья",
   "inspector.helix": "Спираль",
   "inspector.snapGrid": "Сетка привязки",
-  "inspector.unitsSwitch": "Единицы: миллиметры или дюймы",
+  "inspector.unitsSwitch": "Единица и масштаб",
   "inspector.objectSnap": "Привязка к фигурам",
   "inspector.objectSnapHint": "Кромки и центры притягиваются к другим фигурам, а перетаскиваемая сторона останавливается у стенки, до которой дошла. Удерживайте Alt при перемещении, чтобы приостановить привязку.",
   "inspector.snapHighlight": "Подсвечивать выровненные грани",

@@ -3667,7 +3667,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "inspector.teeth": "Dents",
   "inspector.helix": "Hélice",
   "inspector.snapGrid": "Grille d'accrochage",
-  "inspector.unitsSwitch": "Unité : millimètres ou pouces",
+  "inspector.unitsSwitch": "Unité et échelle",
   "inspector.objectSnap": "Accrochez-vous aux formes",
   "inspector.objectSnapHint": "Les bords et les centres se verrouillent sur d'autres formes, et un côté que vous faites glisser s'arrête contre la paroi qu'il atteint. Maintenez Alt pendant le déplacement pour le mettre en pause.",
   "inspector.snapHighlight": "Mettre en évidence les faces alignées",

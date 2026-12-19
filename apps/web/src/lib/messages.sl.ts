@@ -2987,7 +2987,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.teeth": "Zobje",
   "inspector.helix": "Vijačnica",
   "inspector.snapGrid": "Mreža pripenjanja",
-  "inspector.unitsSwitch": "Enota: milimetri ali palci",
+  "inspector.unitsSwitch": "Enota in merilo",
   "inspector.objectSnap": "Pripni na oblike",
   "inspector.objectSnapHint": "Robovi in središča se pripnejo na druge oblike, vlečena stranica pa se ustavi ob steni, do katere pride. Med premikanjem drži Alt, da pripenjanje začasno izklopiš.",
   "inspector.snapHighlight": "Označi poravnane ploskve",

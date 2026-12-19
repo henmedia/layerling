@@ -3632,7 +3632,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "inspector.teeth": "齒數",
   "inspector.helix": "螺旋",
   "inspector.snapGrid": "吸附格線",
-  "inspector.unitsSwitch": "單位：公釐或英吋",
+  "inspector.unitsSwitch": "單位與比例",
   "inspector.objectSnap": "吸附到形狀",
   "inspector.objectSnapHint": "邊與中心會鎖定到其他形狀，拖曳的側邊會停在它碰到的牆上。移動時按住 Alt 可暫停吸附。",
   "inspector.snapHighlight": "醒目標示對齊的面",

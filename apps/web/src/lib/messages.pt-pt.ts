@@ -3664,7 +3664,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "inspector.teeth": "Dentes",
   "inspector.helix": "Hélice",
   "inspector.snapGrid": "Passo de ajuste à grelha",
-  "inspector.unitsSwitch": "Unidade: milímetros ou polegadas",
+  "inspector.unitsSwitch": "Unidade e escala",
   "inspector.objectSnap": "Ajustar às formas",
   "inspector.objectSnapHint": "As arestas e os centros ajustam-se a outras formas, e um lado que arrastas detém-se na parede que alcança. Mantém Alt premido ao mover para suspender o ajuste.",
   "inspector.snapHighlight": "Realçar faces alinhadas",

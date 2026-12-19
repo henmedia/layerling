@@ -3670,7 +3670,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "inspector.teeth": "Dentes",
   "inspector.helix": "Hélice",
   "inspector.snapGrid": "Grade de encaixe",
-  "inspector.unitsSwitch": "Unidade: milímetros ou polegadas",
+  "inspector.unitsSwitch": "Unidade e escala",
   "inspector.objectSnap": "Encaixar em formas",
   "inspector.objectSnapHint": "Arestas e centros se prendem a outras formas, e um lado que você arrasta para na parede que alcança. Segure Alt ao mover para pausar isso.",
   "inspector.snapHighlight": "Destacar faces alinhadas",

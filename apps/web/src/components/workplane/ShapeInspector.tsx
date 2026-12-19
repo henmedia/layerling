@@ -7,6 +7,7 @@ import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
+import { UnitsSwitch } from "@/components/workplane/UnitsSwitch";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
 import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
@@ -10575,7 +10576,7 @@ export function ShapeInspector({
       ) : null}
       {!movable.moved ? (
         <div className="inspector-snap-dock">
-          <SnapGridControl units={workspace.units} onUnitsChange={onUnitsChange} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={onSnapChange} onSnapOpenChange={onSnapOpenChange} objectSnap={workspace.objectSnap} onObjectSnapChange={onObjectSnapChange} snapHighlight={workspace.snapHighlight} onSnapHighlightChange={onSnapHighlightChange} />
+          <SnapGridControl units={workspace.units} scale={workspace.scale} onUnitsChange={onUnitsChange} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={onSnapChange} onSnapOpenChange={onSnapOpenChange} objectSnap={workspace.objectSnap} onObjectSnapChange={onObjectSnapChange} snapHighlight={workspace.snapHighlight} onSnapHighlightChange={onSnapHighlightChange} />
         </div>
       ) : null}
         </>
@@ -14411,6 +14412,7 @@ function PropertyResetButton({ onClick }: { onClick: () => void }) {
 
 export function SnapGridControl({
   units,
+  scale,
   customGrids,
   snap,
   snapOpen,
@@ -14423,7 +14425,9 @@ export function SnapGridControl({
   onUnitsChange,
 }: {
   units: string;
-  /** Switches between millimetres and inches without the settings window (#422). */
+  /** The workspace scale, so the unit switch names it (Issue #2884). */
+  scale?: string;
+  /** Switches between the unit systems without the settings window (#422). */
   onUnitsChange?: (units: string) => void;
   /** The user's own snap measures, listed after the fixed steps. */
   customGrids?: CustomSnapGrid[];
@@ -14492,10 +14496,7 @@ export function SnapGridControl({
         <ChevronDown size={12} fill="currentColor" aria-hidden="true" />
       </button>
       {onUnitsChange ? (
-        <span className="snap-units" role="group" aria-label={t("inspector.unitsSwitch")} title={t("inspector.unitsSwitch")}>
-          <button type="button" data-help={t("inspector.unitsSwitch")} aria-pressed={units === "Metric (Default)"} onClick={() => onUnitsChange("Metric (Default)")}>mm</button>
-          <button type="button" data-help={t("inspector.unitsSwitch")} aria-pressed={units === "Imperial"} onClick={() => onUnitsChange("Imperial")}>in</button>
-        </span>
+        <UnitsSwitch units={units} scale={scale} onUnitsChange={onUnitsChange} />
       ) : null}
       {snapOpen && menuPlace ? createPortal(
         <div className="snap-menu" role="dialog" aria-label={t("inspector.snapGrid")} style={menuPlace}>
@@ -15829,7 +15830,7 @@ export function SelectionInspector({
       <p className="selection-inspector-hint">{t("inspector.selectionHint")}</p>
       {!movable.moved ? (
         <div className="inspector-snap-dock">
-          <SnapGridControl units={workspace.units} onUnitsChange={onUnitsChange} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={onSnapChange} onSnapOpenChange={onSnapOpenChange} objectSnap={workspace.objectSnap} onObjectSnapChange={onObjectSnapChange} snapHighlight={workspace.snapHighlight} onSnapHighlightChange={onSnapHighlightChange} />
+          <SnapGridControl units={workspace.units} scale={workspace.scale} onUnitsChange={onUnitsChange} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={onSnapChange} onSnapOpenChange={onSnapOpenChange} objectSnap={workspace.objectSnap} onObjectSnapChange={onObjectSnapChange} snapHighlight={workspace.snapHighlight} onSnapHighlightChange={onSnapHighlightChange} />
         </div>
       ) : null}
     </aside>

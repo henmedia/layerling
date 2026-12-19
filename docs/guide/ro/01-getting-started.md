@@ -78,11 +78,11 @@ Numele proiectului ({{ui:confirm.projectName}}) se află în partea cea mai de s
 
 ### Grilă de fixare
 
-{{ui:inspector.snapGrid}}, în partea de jos a proprietăților, este pasul la care se fixează mutarea și redimensionarea. Lângă el, comutatorul mic **mm | in** schimbă unitatea. Mai multe în [Vizualizare și plan de lucru](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}}, în partea de jos a proprietăților, este pasul la care se fixează mutarea și redimensionarea. Lângă el, comutatorul mic **mm | in | stud** schimbă unitatea. Mai multe în [Vizualizare și plan de lucru](chapter:view-and-workplane).
 
 ### Unitate: milimetri sau inci
 
-Comutatorul **mm | in** de lângă {{ui:inspector.snapGrid}} schimbă unitatea, grila platformei și pasul de fixare, pentru acest proiect.
+Comutatorul **mm | in | stud** de lângă {{ui:inspector.snapGrid}} schimbă unitatea, grila platformei și pasul de fixare, pentru acest proiect.
 
 ### Subsolul paginii
 

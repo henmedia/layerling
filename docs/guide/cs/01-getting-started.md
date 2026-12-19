@@ -78,11 +78,11 @@ Název projektu ({{ui:confirm.projectName}}) je úplně nahoře. Klikněte na n�
 
 ### Krok přichytávání
 
-{{ui:inspector.snapGrid}} dole ve vlastnostech je krok, ke kterému se přichytává přesouvání a změna velikosti. Vedle něj malý přepínač **mm | in** mění jednotku. Víc v kapitole [Pohled a pracovní rovina](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}} dole ve vlastnostech je krok, ke kterému se přichytává přesouvání a změna velikosti. Vedle něj malý přepínač **mm | in | stud** mění jednotku. Víc v kapitole [Pohled a pracovní rovina](chapter:view-and-workplane).
 
 ### Jednotka: milimetry nebo palce
 
-Přepínač **mm | in** vedle {{ui:inspector.snapGrid}} mění jednotku, mřížku desky a krok přichytávání pro tento projekt.
+Přepínač **mm | in | stud** vedle {{ui:inspector.snapGrid}} mění jednotku, mřížku desky a krok přichytávání pro tento projekt.
 
 ### Zápatí
 

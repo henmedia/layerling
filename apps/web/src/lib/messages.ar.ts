@@ -4171,7 +4171,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.teeth": "الأسنان",
   "inspector.helix": "حلزون",
   "inspector.snapGrid": "شبكة الالتقاط",
-  "inspector.unitsSwitch": "الوحدة: مليمتر أو بوصة",
+  "inspector.unitsSwitch": "الوحدة والمقياس",
   "inspector.objectSnap": "الالتقاط إلى الأشكال",
   "inspector.objectSnapHint": "الحواف والمراكز تلتقط إلى الأشكال الأخرى، ويتوقف الجانب الذي تسحبه عند الجدار الذي يصل إليه. اضغط Alt أثناء التحريك لإيقاف ذلك مؤقتًا.",
   "inspector.snapHighlight": "تمييز الأوجه المتحاذية",

@@ -3672,7 +3672,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "inspector.teeth": "歯",
   "inspector.helix": "らせん",
   "inspector.snapGrid": "スナップグリッド",
-  "inspector.unitsSwitch": "単位: ミリメートルかインチ",
+  "inspector.unitsSwitch": "単位と縮尺",
   "inspector.objectSnap": "シェイプにスナップ",
   "inspector.objectSnapHint": "エッジと中心が他のシェイプにくっつき、ドラッグした側面は届いた壁で止まります。移動中に Alt を押すと、一時的にはたらかなくなります。",
   "inspector.snapHighlight": "揃った面を強調表示",

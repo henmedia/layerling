@@ -3680,7 +3680,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "inspector.teeth": "Verzahnung",
   "inspector.helix": "Schrägung",
   "inspector.snapGrid": "Raster",
-  "inspector.unitsSwitch": "Einheit: Millimeter oder Zoll",
+  "inspector.unitsSwitch": "Einheit und Maßstab",
   "inspector.objectSnap": "An Formen fangen",
   "inspector.objectSnapHint": "Kanten und Mitten rasten an anderen Formen ein, und eine gezogene Seite hält an der Wand, die sie erreicht. Alt beim Verschieben hält es kurz an.",
   "inspector.snapHighlight": "Ausgerichtete Flächen hervorheben",

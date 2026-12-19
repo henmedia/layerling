@@ -3753,7 +3753,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "inspector.teeth": "Kuggar",
   "inspector.helix": "Helix",
   "inspector.snapGrid": "Fäst mot rutnät",
-  "inspector.unitsSwitch": "Enhet: millimeter eller tum",
+  "inspector.unitsSwitch": "Enhet och skala",
   "inspector.objectSnap": "Fäst mot former",
   "inspector.objectSnapHint": "Kanter och centra låser fast mot andra former, och en sida du drar stannar vid en vägg den når. Håll Alt nere medan du flyttar för att pausa det.",
   "inspector.snapHighlight": "Markera justerade ytor",

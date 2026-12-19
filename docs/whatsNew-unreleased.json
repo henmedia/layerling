@@ -1,6 +1,23 @@
 [
   {
     "title": {
+      "en": "The unit switch shows your scale and bricks",
+      "de": "Der Einheiten-Schalter zeigt den Maßstab und Bausteine"
+    },
+    "body": {
+      "en": "The small switch beside the snap step used to offer only mm and in, and said mm even when the workspace ran on the 1:10 centimetre scale. It now has a third button, stud, for building bricks, and the button of the unit in use names your scale: cm, m, ft or stud. Its tooltip gives the whole scale, for example 1:10 (centimeters). The chosen unit is a filled button, easy to see in the dark theme too.",
+      "de": "Der kleine Schalter neben der Fangstufe bot nur mm und in an und sagte auch dann mm, wenn der Arbeitsbereich im Maßstab 1:10 (Zentimeter) lief. Jetzt gibt es einen dritten Knopf, stud, für Bausteine, und der Knopf der gewählten Einheit nennt deinen Maßstab: cm, m, ft oder stud. Sein Hinweistext zeigt den ganzen Maßstab, zum Beispiel 1:10 (Zentimeter). Die gewählte Einheit ist ein gefüllter Knopf, auch im dunklen Modus gut zu sehen."
+    },
+    "topic": {
+      "en": "Interface",
+      "de": "Oberfläche"
+    },
+    "guide": {
+      "chapter": "start"
+    }
+  },
+  {
+    "title": {
       "en": "3D mouse through 3DxWare, in every browser",
       "da": "3D-mus via 3DxWare, i alle browsere",
       "de": "3D-Maus über 3DxWare, in jedem Browser"

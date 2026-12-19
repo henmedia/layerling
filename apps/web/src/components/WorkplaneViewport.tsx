@@ -13393,6 +13393,7 @@ export function WorkplaneViewport({
         <div className="grid-settings">
           <SnapGridControl
             units={workspace.units}
+            scale={workspace.scale}
             onUnitsChange={changeUnits}
             customGrids={workspace.customSnapGrids}
             snap={snap}
@@ -13412,6 +13413,7 @@ export function WorkplaneViewport({
           x={snapMenuAt.x}
           y={snapMenuAt.y}
           units={workspace.units}
+          scale={workspace.scale}
           customGrids={workspace.customSnapGrids}
           snap={snap}
           onSnapChange={chooseSnapGrid}

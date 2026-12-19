@@ -14460,8 +14460,15 @@ html[data-theme="dark"] .pattern-picker-empty {
   border-left: 1px solid currentColor;
 }
 
+/* The chosen unit is a filled button, readable on both themes (Issue #2884); it was a faint grey wash. */
 .snap-units button[aria-pressed="true"] {
-  background: rgba(127, 127, 127, 0.28);
+  color: #fff;
+  background: #c06a12;
+}
+
+html[data-theme="dark"] .snap-units button[aria-pressed="true"] {
+  color: #1d1308;
+  background: #e0903a;
 }
 
 .snap-select {
@@ -14591,8 +14598,16 @@ html[data-theme="dark"] .pattern-picker-empty {
   background: rgba(127, 127, 127, 0.16);
 }
 
-.snap-menu .snap-menu-title .snap-units button[aria-pressed="true"] {
-  background: rgba(127, 127, 127, 0.28);
+.snap-menu .snap-menu-title .snap-units button[aria-pressed="true"],
+.snap-menu .snap-menu-title .snap-units button[aria-pressed="true"]:hover {
+  color: #fff;
+  background: #c06a12;
+}
+
+html[data-theme="dark"] .snap-menu .snap-menu-title .snap-units button[aria-pressed="true"],
+html[data-theme="dark"] .snap-menu .snap-menu-title .snap-units button[aria-pressed="true"]:hover {
+  color: #1d1308;
+  background: #e0903a;
 }
 
 .snap-menu-title {

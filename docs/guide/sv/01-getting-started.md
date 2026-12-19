@@ -78,11 +78,11 @@ Designens namn ({{ui:confirm.projectName}}) står längst upp. Klicka på det, s
 
 ### Fäst mot rutnät
 
-{{ui:inspector.snapGrid}} längst ned i egenskaperna anger det steg som flytt och storleksändring fäster mot. Bredvid växlar den lilla omkopplaren **mm | in** enhet. Mer i [Vy och arbetsyta](chapter:view-and-workplane).
+{{ui:inspector.snapGrid}} längst ned i egenskaperna anger det steg som flytt och storleksändring fäster mot. Bredvid växlar den lilla omkopplaren **mm | in | stud** enhet. Mer i [Vy och arbetsyta](chapter:view-and-workplane).
 
 ### Enhet: millimeter eller tum
 
-Omkopplaren **mm | in** bredvid {{ui:inspector.snapGrid}} byter enhet, plattans rutnät och fäststeget för den aktuella designen.
+Omkopplaren **mm | in | stud** bredvid {{ui:inspector.snapGrid}} byter enhet, plattans rutnät och fäststeget för den aktuella designen.
 
 ### Sidfoten
 

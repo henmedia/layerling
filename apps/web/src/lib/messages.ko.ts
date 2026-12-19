@@ -3664,7 +3664,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "inspector.teeth": "톱니",
   "inspector.helix": "나선(헬릭스)",
   "inspector.snapGrid": "그리드 스냅",
-  "inspector.unitsSwitch": "단위: 밀리미터 또는 인치",
+  "inspector.unitsSwitch": "단위 및 축척",
   "inspector.objectSnap": "도형에 스냅",
   "inspector.objectSnapHint": "모서리와 중심이 다른 도형에 달라붙으며, 옆면을 드래그할 때 닿는 벽면에서 멈춥니다. 이동 중 Alt 키를 누르고 있으면 일시 중지됩니다.",
   "inspector.snapHighlight": "정렬된 면 강조",

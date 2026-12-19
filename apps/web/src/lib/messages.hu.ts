@@ -3670,7 +3670,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "inspector.teeth": "Fogak",
   "inspector.helix": "Csavarvonal",
   "inspector.snapGrid": "Illesztőrács",
-  "inspector.unitsSwitch": "Mértékegység: milliméter vagy hüvelyk",
+  "inspector.unitsSwitch": "Mértékegység és méretarány",
   "inspector.objectSnap": "Illesztés alakzatokhoz",
   "inspector.objectSnapHint": "Az élek és a középpontok más alakzatokhoz illeszkednek, a húzott oldal pedig megáll a falnál, amelyet elér. Mozgatás közben az Alt nyomva tartásával szüneteltetheted.",
   "inspector.snapHighlight": "Egy vonalba kerülő lapok kiemelése",

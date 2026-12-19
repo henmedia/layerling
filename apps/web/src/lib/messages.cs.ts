@@ -3935,7 +3935,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "inspector.teeth": "Zuby",
   "inspector.helix": "Šroubovice",
   "inspector.snapGrid": "Krok přichytávání",
-  "inspector.unitsSwitch": "Jednotka: milimetry nebo palce",
+  "inspector.unitsSwitch": "Jednotka a měřítko",
   "inspector.objectSnap": "Přichytávat k tvarům",
   "inspector.objectSnapHint": "Hrany a středy se přichytávají k jiným tvarům a tažená strana se zastaví u stěny, ke které dojde. Alt během posunu funkci pozastaví.",
   "inspector.snapHighlight": "Zvýraznit zarovnané stěny",

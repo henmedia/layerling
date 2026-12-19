@@ -3681,7 +3681,7 @@ export const MESSAGES_EN = {
   "inspector.teeth": "Teeth",
   "inspector.helix": "Helix",
   "inspector.snapGrid": "Snap Grid",
-  "inspector.unitsSwitch": "Unit: millimetres or inches",
+  "inspector.unitsSwitch": "Unit and scale",
   "inspector.objectSnap": "Snap to shapes",
   "inspector.objectSnapHint": "Edges and centres lock onto other shapes, and a side you drag stops at a wall it reaches. Hold Alt while moving to pause it.",
   "inspector.snapHighlight": "Highlight aligned faces",

@@ -3761,7 +3761,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "inspector.teeth": "Dientes",
   "inspector.helix": "Hélice",
   "inspector.snapGrid": "Cuadrícula de ajuste",
-  "inspector.unitsSwitch": "Unidad: milímetros o pulgadas",
+  "inspector.unitsSwitch": "Unidad y escala",
   "inspector.objectSnap": "Ajustar a formas",
   "inspector.objectSnapHint": "Las aristas y los centros se ajustan a otras formas, y un lado que arrastras se detiene en la pared que alcanza. Mantén pulsada Alt mientras mueves para desactivarlo un momento.",
   "inspector.snapHighlight": "Resaltar las caras alineadas",
