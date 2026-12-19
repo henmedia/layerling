@@ -11991,7 +11991,7 @@ export function WorkplaneViewport({
                     </label>
                     {/* Fein: ein schmales Fenster um die Stelle, an der der Grobregler
                         stand; nach dem Loslassen rueckt es mit, der Knopf springt in die Mitte. */}
-                    <label className="section-slider-line" title={t("camera.sectionFineHint", { span: formatLengthMm(fine.span, workspace.accuracy) })}>
+                    <label className="section-slider-line" title={t("camera.sectionFineHint", { span: formatLengthMm(fine.span, workspace.accuracy, workspace) })}>
                       <span className="section-slider-scale">{t("camera.sectionFine")}</span>
                       <input
                         type="range"
@@ -13368,7 +13368,7 @@ function setComplexEdgeVisibility(object: THREE.Object3D, visible: boolean) {
 
 /** A distance moved, with its sign and the workspace's unit: "+12.50 mm", "-0.30 mm", "0.00 mm". */
 function signedLengthText(distanceMm: number, workspace: WorkspaceSettings) {
-  const amount = formatLengthMm(Math.abs(distanceMm), workspace.accuracy);
+  const amount = formatLengthMm(Math.abs(distanceMm), workspace.accuracy, workspace);
   const sign = Number.parseFloat(amount) === 0 && !amount.includes("/") ? "" : distanceMm < 0 ? "-" : "+";
   return `${sign}${amount} ${lengthDisplayUnit(workspace).label}`;
 }

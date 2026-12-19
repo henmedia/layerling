@@ -1467,7 +1467,7 @@ export function NoteOverlay({
               const offset = pointCardOffsets[note.id] ?? pointCardOffset;
               const alongX = typeof note.z2 === "number" && Math.abs(note.z2 - note.z) < 1e-4;
               const alongZ = typeof note.x2 === "number" && Math.abs(note.x2 - note.x) < 1e-4;
-              const fmt = (value: number) => formatLengthMm(value, workspace.accuracy);
+              const fmt = (value: number) => formatLengthMm(value, workspace.accuracy, workspace);
               return (
               <div
                 className="note-card point-card guide-line-card"
