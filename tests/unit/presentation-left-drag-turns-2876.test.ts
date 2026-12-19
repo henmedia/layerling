@@ -17,3 +17,10 @@ describe("pick-only view: a left drag turns the view", () => {
     expect(block).toContain("event.shiftKey || event.altKey || event.ctrlKey || event.metaKey");
   });
 });
+
+describe("pick-only view: a made-up release is no pick", () => {
+  it("ignores the camera guard's synthetic release", () => {
+    const source = readFileSync(resolve(__dirname, "../../apps/web/src/components/workplane/viewportPicking.ts"), "utf8");
+    expect(source).toContain("isSyntheticCameraDragRelease(event.nativeEvent)");
+  });
+});
