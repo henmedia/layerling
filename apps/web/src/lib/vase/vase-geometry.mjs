@@ -2384,6 +2384,10 @@ function vaseEdgeSizes(layout, outerAt, Htop, segments) {
  * the joint.
  */
 export function buildVase(input, { part = 'body', positions: withPositions = true } = {}) {
+  return buildVaseInternal(input, { part, positions: withPositions }, false)
+}
+
+function buildVaseInternal(input, { part = 'body', positions: withPositions = true } = {}, fineInner = false) {
   const layout = floorLayout(input)
   const { shape, teapot } = layout
   const { p, H, maxR, rotation, twistT, section, R, sectionAt } = shape
@@ -2745,7 +2749,7 @@ export function buildVase(input, { part = 'body', positions: withPositions = tru
     // Inner floor at foot + bottom thickness; below it, with a hollow foot, a cavity for the drip tray.
     // Without a bottom (lamp over an LED puck, or a bottom of 0 mm): inner wall all the way down.
     const floorTop = foot + floor
-    const innerRows = lowpoly ? rows : Math.max(8, Math.ceil(rows / 4))
+    const innerRows = lowpoly || fineInner ? rows : Math.max(8, Math.ceil(rows / 4))
     const inner = innerWall(floorTop, Htop, (Htop - floorTop) / innerRows)
     const skirt = foot > 0 ? innerWall(0, foot, 4) : null
     // Zones: outer and inner wall with holes in between; open at the bottom for the cable slot.
@@ -2827,10 +2831,15 @@ export function buildVase(input, { part = 'body', positions: withPositions = tru
   // axis and closed by a flat back. Any form, cross-section and pattern comes through: the cut goes through the mesh.
   let finalVerts = verts, finalTris = tris, finalLocked = locked
   if (layout.lamp === 'wand') {
-    const half = halveMesh(verts, tris)
-    finalVerts = half.vertices
-    finalTris = half.indices
-    finalLocked = []
+    try {
+      const half = halveMesh(verts, tris)
+      finalVerts = half.vertices
+      finalTris = half.indices
+      finalLocked = []
+    } catch (error) {
+      if (!fineInner) return buildVaseInternal(input, { part, positions: withPositions }, true)
+      throw error
+    }
   }
   const positions = withPositions ? new Float32Array(finalTris.length * 3) : new Float32Array(0)
   if (withPositions) {
