@@ -11418,6 +11418,11 @@ html[data-theme="dark"] .rotation-angle-badge {
   justify-content: center;
 }
 
+/* A card with the buttons alone (several holes selected) ends at their padding: 10 + 12 keeps the old 22 px (#2874). */
+.shape-state-card:has(> button:last-child) {
+  padding-bottom: 12px;
+}
+
 /* Only the row right under the buttons draws up into their padding (#2874); later rows keep the row gap. */
 .shape-state-card button + .check-property {
   margin-top: -10px;
