@@ -14,7 +14,7 @@
  * Coordinates: millimetres, Z up (like STL and every slicer), the vase
  * stands with its bottom on z = 0, its axis is the Z axis.
  */
-import { MeshBuilder, capWithHoles, halveMesh, holeCeiling, holeWall, zipRings } from './mesh-tools.mjs'
+import { MeshBuilder, capWithHoles, halveMesh, holeCeiling, holeWall, signedArea2, zipRings } from './mesh-tools.mjs'
 import { CUTOUTS, CUTOUT_EDGES, cutoutPattern, wallZone } from './vase-cutout.mjs'
 import { REINFORCE, slitBody } from './vase-slits.mjs'
 import { OWN_TEXT_LENGTH, PICTURE_FITS, normalizeOwnPicture } from './vase-own-picture.mjs'
@@ -1754,45 +1754,97 @@ function bulbNotes(p, shape, lamp, plate) {
  * `floorAt(angle)` is how far the plate reaches. Each opening is { points } (counter-clockwise, for capWithHoles) with
  * a middle and a radius for whoever asks where it lies; none where ring, spokes and rim leave no room.
  */
+function windowsFit(windows, floorAt, margin = 0.5) {
+  for (const win of windows) {
+    const pts = win.points
+    if (pts.length < 3 || signedArea2(pts) <= 1e-6) return false
+    for (let i = 0; i < pts.length; i++) {
+      const p0 = pts[i], p1 = pts[(i + 1) % pts.length]
+      const a0 = Math.atan2(p0[1], p0[0]), a1 = Math.atan2(p1[1], p1[0])
+      let da = a1 - a0
+      if (da > Math.PI) da -= 2 * Math.PI
+      else if (da < -Math.PI) da += 2 * Math.PI
+      const steps = Math.min(64, Math.max(4, Math.ceil(Math.abs(da) / ((2 * Math.PI) / 720))))
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps
+        const x = p0[0] + (p1[0] - p0[0]) * t
+        const y = p0[1] + (p1[1] - p0[1]) * t
+        if (Math.hypot(x, y) > floorAt(Math.atan2(y, x)) - margin) return false
+      }
+    }
+  }
+  return true
+}
+
 function spokeWindows(p, floorAt) {
   const n = p.lampSpokes
   const inner = p.lampHole / 2 + p.lampRing
   // The plate's rim along the wall, so every spoke ends in the plate and not in the wall's corner.
   const rim = 2.4
   const half = Math.min(p.lampSpokeWidth / 2, inner * 0.8)
-  const outerAt = (a) => floorAt(a) - rim
-  const windows = []
-  for (let k = 0; k < n; k++) {
-    // Spokes at a0 and a1, the opening between them; the first spoke points to the back (+y), so with two or four
-    // spokes they stand square to the front.
-    const a0 = Math.PI / 2 + (2 * Math.PI * k) / n, a1 = a0 + (2 * Math.PI) / n
-    const from = (r) => a0 + Math.asin(Math.min(0.95, half / r)), to = (r) => a1 - Math.asin(Math.min(0.95, half / r))
-    const innerFrom = from(inner), innerTo = to(inner)
-    const outerFrom = from(Math.max(inner, outerAt(a0))), outerTo = to(Math.max(inner, outerAt(a1)))
-    if (innerTo - innerFrom < 0.2 || outerTo - outerFrom < 0.2) return []
-    const points = []
-    let least = Infinity, sx = 0, sy = 0
-    const outerSteps = Math.min(48, Math.max(8, Math.ceil(((outerTo - outerFrom) * outerAt((a0 + a1) / 2)) / 3)))
-    for (let i = 0; i <= outerSteps; i++) {
-      const a = outerFrom + ((outerTo - outerFrom) * i) / outerSteps
-      const r = outerAt(a)
-      least = Math.min(least, r)
-      points.push([r * Math.cos(a), r * Math.sin(a)])
+  const build = (dense, edgeRim) => {
+    const outerAt = (a) => floorAt(a) - edgeRim
+    const windows = []
+    for (let k = 0; k < n; k++) {
+      // Spokes at a0 and a1, the opening between them; the first spoke points to the back (+y), so with two or four
+      // spokes they stand square to the front.
+      const a0 = Math.PI / 2 + (2 * Math.PI * k) / n, a1 = a0 + (2 * Math.PI) / n
+      const from = (r) => a0 + Math.asin(Math.min(0.95, half / r)), to = (r) => a1 - Math.asin(Math.min(0.95, half / r))
+      const innerFrom = from(inner), innerTo = to(inner)
+      let outerFrom = from(Math.max(inner, outerAt(a0))), outerTo = to(Math.max(inner, outerAt(a1)))
+      if (dense) {
+        const reachAlong = (side) => {
+          const rMax = Math.max(inner, outerAt(side(inner)))
+          if (outerAt(side(inner)) < inner) return inner
+          const steps = 64
+          let best = inner
+          for (let s = 1; s <= steps; s++) {
+            const r = inner + ((rMax - inner) * s) / steps
+            if (r > outerAt(side(r))) break
+            best = r
+          }
+          return best
+        }
+        const rStart = reachAlong(from), rEnd = reachAlong(to)
+        if (rStart <= inner || rEnd <= inner) return []
+        outerFrom = from(rStart)
+        outerTo = to(rEnd)
+      }
+      if (innerTo - innerFrom < 0.2 || outerTo - outerFrom < 0.2) return []
+      const points = []
+      let least = Infinity, sx = 0, sy = 0
+      const baseOuterSteps = Math.min(48, Math.max(8, Math.ceil(((outerTo - outerFrom) * outerAt((a0 + a1) / 2)) / 3)))
+      const outerSteps = dense
+        ? Math.min(360, Math.max(baseOuterSteps, Math.ceil(((outerTo - outerFrom) / (2 * Math.PI)) * Math.max(720, (p.sectionWaves || 0) * 24))))
+        : baseOuterSteps
+      for (let i = 0; i <= outerSteps; i++) {
+        const a = outerFrom + ((outerTo - outerFrom) * i) / outerSteps
+        const r = outerAt(a)
+        least = Math.min(least, r)
+        points.push([r * Math.cos(a), r * Math.sin(a)])
+      }
+      // Room for an opening worth the name: 4 mm between ring and rim at least.
+      if (least - inner < 4) return []
+      const innerSteps = Math.min(32, Math.max(6, Math.ceil(((innerTo - innerFrom) * inner) / 3)))
+      for (let i = innerSteps; i >= 0; i--) {
+        const a = innerFrom + ((innerTo - innerFrom) * i) / innerSteps
+        points.push([inner * Math.cos(a), inner * Math.sin(a)])
+      }
+      for (const [x, y] of points) {
+        sx += x / points.length
+        sy += y / points.length
+      }
+      windows.push({ points, cx: sx, cy: sy, r: (least - inner) / 2, window: true })
     }
-    // Room for an opening worth the name: 4 mm between ring and rim at least.
-    if (least - inner < 4) return []
-    const innerSteps = Math.min(32, Math.max(6, Math.ceil(((innerTo - innerFrom) * inner) / 3)))
-    for (let i = innerSteps; i >= 0; i--) {
-      const a = innerFrom + ((innerTo - innerFrom) * i) / innerSteps
-      points.push([inner * Math.cos(a), inner * Math.sin(a)])
-    }
-    for (const [x, y] of points) {
-      sx += x / points.length
-      sy += y / points.length
-    }
-    windows.push({ points, cx: sx, cy: sy, r: (least - inner) / 2, window: true })
+    return windows
   }
-  return windows
+  const primary = build(false, rim)
+  if (!primary.length || windowsFit(primary, floorAt, 0.5)) return primary
+  const refined = build(true, rim)
+  if (refined.length && windowsFit(refined, floorAt, 0.5)) return refined
+  const inset = build(true, rim + 0.5)
+  if (inset.length && windowsFit(inset, floorAt, 0.5)) return inset
+  return []
 }
 
 /**
