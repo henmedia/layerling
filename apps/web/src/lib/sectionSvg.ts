@@ -242,8 +242,8 @@ function svgNumber(value: number) {
 }
 
 function xmlEscape(value: string) {
-  // Control characters are not allowed in XML 1.0; a design name with one made the file unreadable (as svgExport).
-  return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  // Control characters and U+FFFE/U+FFFF non-characters are not allowed in XML 1.0; a design name with one made the file unreadable (as svgExport).
+  return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
 
 function safeStrokeColor(value: string) {
