@@ -41,6 +41,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Grating platform, entry stairs and caged ladder are exact bodies:** They used to be left out of STEP files without a word, as parts and as holes, and fillets and chamfers had to rebuild them from their triangles first. Now they go into STEP files with the volume and size the editor shows, cut as holes, and take the edge tools directly; the hoops of the ladder's cage are true half ellipses. Hollowing the platform or the ladder, bars with nothing inside, is declined at once instead of after seconds. A new check makes sure every shape in the library comes in as an exact body.
 
+- **Whole-project check, seventeenth pass, part 6 (intermediate CAD bodies):** Profile shapes (pulleys, gears, knurled and bent bodies, lofts), flared and outward edges and sketch lofts now let go of their intermediate CAD bodies as soon as they are built, and so does the edge tool's preparation: in a 20-part design it keeps 90 % fewer of them, and single builds are up to 40 % faster (outward fillet 63 -> 37 ms); the bodies and their edge numbers are unchanged.
+
 - **Whole-project check, seventeenth pass, part 1 (sketches):** A freehand sketch with a slight kink could turn into a leaky body as a stroke or an inset outline; it is now built the other way round in exactly those cases (93 of 846 checked), while every sketch that was sound stays as it was.
 
 - **Whole-project check, seventeenth pass, part 7 (undo and redo):** A design that was too large to save after undoing a few steps could not be saved at all; it is saved now, and only the undone steps that no longer fit are left out.
