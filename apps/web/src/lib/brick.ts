@@ -64,7 +64,7 @@ export const BRICK_DEFAULTS = {
   brickArm: 1,
 };
 
-export type BrickSettings = typeof BRICK_DEFAULTS;
+export type BrickSettings = typeof BRICK_DEFAULTS & { brickV2?: true };
 export type BrickFields = Partial<BrickSettings>;
 export type BrickNumberKey = "brickLength" | "brickWidth" | "brickPlates" | "brickPlay" | "brickArm";
 
@@ -181,6 +181,7 @@ export function brickSettings(fields: BrickFields): BrickSettings {
     brickScale: normalizeBrickScale(fields.brickScale),
     brickPlay: normalizeBrickNumber("brickPlay", fields.brickPlay),
     brickArm: arm,
+    ...(fields.brickV2 === true ? { brickV2: true as const } : {}),
   };
 }
 

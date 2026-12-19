@@ -2759,6 +2759,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
         if (key === "brickPlay" ? number < limits.min || number > limits.max : number < 1) throw new Error(`${label}.${key} must be ${key === "brickPlay" ? `between ${limits.min} and ${limits.max}` : "at least 1"}`);
       }
     }
+    if (definition.brickV2 !== undefined && typeof definition.brickV2 !== "boolean") {
+      throw new Error(`${label}.brickV2 must be true or false`);
+    }
   }
   if (kind === "pipeClamp") {
     for (const key of ["pipeClampDiameter", "pipeClampWall", "pipeClampGap"] as const) {

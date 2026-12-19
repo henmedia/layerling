@@ -842,6 +842,9 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   if (next.archPartPotUpright !== undefined) {
     next.archPartPotUpright = shape.kind === "archPart" && next.archPartPotUpright === true ? true : undefined;
   }
+  if (next.brickV2 !== undefined) {
+    next.brickV2 = shape.kind === "brick" && next.brickV2 === true ? true : undefined;
+  }
   if (shape.kind === "thread") {
     const footprint = threadFootprintPatch(next);
     Object.assign(next, footprint);
@@ -1482,6 +1485,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.brickScale === b.brickScale &&
     a.brickPlay === b.brickPlay &&
     a.brickArm === b.brickArm &&
+    a.brickV2 === b.brickV2 &&
     a.torusTubeRatio === b.torusTubeRatio &&
     a.torusAngle === b.torusAngle &&
     a.torusRingAngle === b.torusRingAngle &&
