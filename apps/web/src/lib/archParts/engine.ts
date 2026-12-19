@@ -2064,7 +2064,7 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
         return pts;
       };
       const outBell = bellPts(W * 0.5, 0.05, H, 22);
-      const inBell = bellPts(W * 0.5 - thatchT * 0.92, 0.05, winTop + 1.2, 22);
+      const inBell = bellPts(Math.max(0.5, W * 0.5 - thatchT * 0.92), 0.05, Math.min(H - 0.2, winTop + 1.2), 22);
       const winLoop = variableArchLoop(inHW, 1.8, winTop, 36, 20);
       const outerFrame = variableArchLoop(inHW + cheekT, 0.1, winTop + 1.4, 36, 20);
       const spIn = variableArchSpec(0, inHW, 1.8, winTop, 36);
@@ -2144,18 +2144,18 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
           const o0T = [potOut[i][0], H + 1.4, potOut[i][1]], o1T = [potOut[j][0], H + 1.4, potOut[j][1]];
           const i0 = [potIn[i][0], H - 1.2, potIn[i][1]], i1 = [potIn[j][0], H - 1.2, potIn[j][1]];
           const i0T = [potIn[i][0], H + 1.4, potIn[i][1]], i1T = [potIn[j][0], H + 1.4, potIn[j][1]];
-          part.addQuad(o0, o1, o1T, o0T, COL.klinker);
+          part.addQuad(o0, o0T, o1T, o1, COL.klinker);
           // One colour with the rest of the pot: Separate Parts sorts by colour and must not tear the closed pot in two.
-          part.addQuad(i1, i0, i0T, i1T, COL.klinker);
-          part.addQuad(i0T, o0T, o1T, i1T, COL.klinker);
+          part.addQuad(i1, i1T, i0T, i0, COL.klinker);
+          part.addQuad(i0T, i1T, o1T, o0T, COL.klinker);
           // Closed underneath too, so the pot is a closed body that joins the chimney's head.
-          part.addQuad(i1, o1, o0, i0, COL.klinker);
+          part.addQuad(i1, i0, o0, o1, COL.klinker);
         }
       } else {
         const potLoop = circleLoop(0, zHole, potR, 16);
         for (let i = 0; i < 16; i++) {
           const j = (i + 1) % 16;
-          part.addQuad([potLoop[i][0], H - 1.2, potLoop[i][1]], [potLoop[j][0], H - 1.2, potLoop[j][1]], [potLoop[j][0], H + 1.4, potLoop[j][1]], [potLoop[i][0], H + 1.4, potLoop[i][1]], COL.klinker);
+          part.addQuad([potLoop[i][0], H - 1.2, potLoop[i][1]], [potLoop[i][0], H + 1.4, potLoop[i][1]], [potLoop[j][0], H + 1.4, potLoop[j][1]], [potLoop[j][0], H - 1.2, potLoop[j][1]], COL.klinker);
           part.addTri(0, H + 1.4, zHole, potLoop[j][0], H + 1.4, potLoop[j][1], potLoop[i][0], H + 1.4, potLoop[i][1], COL.klinker);
           part.addTri(0, H - 1.2, zHole, potLoop[i][0], H - 1.2, potLoop[i][1], potLoop[j][0], H - 1.2, potLoop[j][1], COL.klinker);
         }
@@ -3910,7 +3910,8 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
       part.addBox(-frameW * 0.35, frameW * 0.35, gy0 - 0.25, y1 + 0.25, zM0, zBase + rel * 0.65, COL.frame);
       addMuntinGrid(part, -inHW - 0.25, inHW + 0.25, gy0 - 0.25, y1 + 0.25, zM0, zBase + rel * 0.48, 2, Math.max(1, panes + 1), barW, COL.frame);
       const bkDepth = Math.max(3.2, rel * 2.3);
-      const bkPoly = bev ? [[0, 0], [bkDepth * 0.78, bkDepth * 0.78], [bkDepth, boxH], [0, boxH]] : [[0, 1.2], [bkDepth * 0.85, 1.2], [bkDepth, boxH], [0, boxH]];
+      const bkBev = Math.min(bkDepth * 0.78, boxH - 0.1);
+      const bkPoly = bev ? [[0, 0], [bkBev, bkBev], [bkDepth, boxH], [0, boxH]] : [[0, 1.2], [bkDepth * 0.85, 1.2], [bkDepth, boxH], [0, boxH]];
       part.addExtrudedX(bkPoly, -W * 0.48, W * 0.48, COL.leaf);
       part.addBox(-W * 0.5, W * 0.5, boxH - 0.8, boxH + 0.35, 0, bkDepth + 0.35, COL.panel);
       part.addBox(-W * 0.44, W * 0.44, boxH, boxH + 1.35, 0, bkDepth - 0.35, COL.plant);
@@ -4145,13 +4146,14 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
         }
       }
       addPlanFrustum(1.08, 1.08, bodyY1, bodyY1 + 1.1, 0, COL.trim);
-      const rBase = planAt(1.1), apex = [0, H, 0], vR = rBase.map(([x, z]) => [x, bodyY1 + 1.1, z]);
-      part.loosePrisms?.push({ axis: "y", points: rBase, top: [[0,0]], from: bodyY1 + 1.1, to: H });
+      const roofBaseY = bodyY1 + 1.1, apexY = H > roofBaseY ? H : roofBaseY + roofH;
+      const rBase = planAt(1.1), apex = [0, apexY, 0], vR = rBase.map(([x, z]) => [x, roofBaseY, z]);
+      part.loosePrisms?.push({ axis: "y", points: rBase, top: [[0,0]], from: roofBaseY, to: apexY });
       for (let i = 0; i < 3; i++) { part.addTri(vR[i][0], vR[i][1], vR[i][2], vR[i + 1][0], vR[i + 1][1], vR[i + 1][2], apex[0], apex[1], apex[2], COL.roof); part.addEdge(vR[i], apex); }
       part.addEdge(vR[3], apex); part.addTri(vR[0][0], vR[0][1], vR[0][2], apex[0], apex[1], apex[2], vR[3][0], vR[3][1], vR[3][2], COL.roof);
       // Its base, so the roof is a closed body that joins the bay below it.
       part.addQuad(vR[3], vR[2], vR[1], vR[0], COL.roof);
-      footprints2D.push(rectLoop(-hw * 0.98, hw * 0.98, bodyY0, bodyY1), rectLoop(-hw * 1.03, hw * 1.03, spandrelY - 0.9, spandrelY + 0.3), rectLoop(-hw * 1.08, hw * 1.08, bodyY1, bodyY1 + 1.1), [[-hw * 1.1, bodyY1 + 1.1], [hw * 1.1, bodyY1 + 1.1], [0, H]]);
+      footprints2D.push(rectLoop(-hw * 0.98, hw * 0.98, bodyY0, bodyY1), rectLoop(-hw * 1.03, hw * 1.03, spandrelY - 0.9, spandrelY + 0.3), rectLoop(-hw * 1.08, hw * 1.08, bodyY1, roofBaseY), [[-hw * 1.1, roofBaseY], [hw * 1.1, roofBaseY], [0, apexY]]);
       wallHoleLoop = rectLoop(-hw * 0.84, hw * 0.84, winY0, winY1); innerLightLoop = wallHoleLoop; wallHoleCenter = [0, (winY0 + winY1) * 0.5];
       break;
     }
