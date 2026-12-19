@@ -614,7 +614,7 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
 /** A thread, rod, screw, nut or tapped hole as its exact body, built and placed as the CAD worker does. */
 function buildThreadBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
   const part = cadModifierThreadForShape(shape);
-  return buildPlacedBody(brep, part, (kernel) => threadPartSolid(kernel, part!));
+  return buildPlacedBody(brep, part, (kernel) => threadPartSolid(kernel, part!, { retrySew: true }));
 }
 
 /** A spring as its exact body, built and placed as the CAD worker does. */
@@ -652,11 +652,11 @@ function buildGridfinityBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
  * against each other. Each knuckle of the cone hinge's B has its recesses cut first, before the cones in them are added,
  * and each of the snap hinge's clips its opening, before the pin in it is.
  */
-function buildHingeBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
+function buildHingeBodyParts(brep: Brep, shape: WorkplaneShape, options?: { raisedBoreInset?: number }): BuildOutcome {
   const solids: BrepSolid[] = [];
   const holes: BrepSolid[] = [];
   const knuckles = new Map<number, { solids: BrepSolid[]; holes: BrepSolid[] }>();
-  for (const part of hingeWorldParts(shape)) {
+  for (const part of hingeWorldParts(shape, options)) {
     const source = stepSourceForShape(part);
     const built = source === "primitive" ? buildExactSolid(brep, part) : source === "profile" ? buildProfileBody(brep, part) : { skip: `its ${part.kind} part has no exact body` };
     if ("skip" in built) return built;
@@ -676,6 +676,14 @@ function buildHingeBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
   if (holes.length === 0) return { solid: fused };
   const cut = cutBodies(brep, fused, holes);
   return cut ? { solid: cut } : { skip: "the hinge's screw holes could not be cut" };
+}
+
+function buildHingeBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
+  if (shape.hingeLeafStyle === "raised" && (shape.hingeAngle ?? 0) !== 0) {
+    const inset = buildHingeBodyParts(brep, shape, { raisedBoreInset: 0.05 });
+    if (!("skip" in inset) && isSound(inset.solid)) return inset;
+  }
+  return buildHingeBodyParts(brep, shape);
 }
 
 /**

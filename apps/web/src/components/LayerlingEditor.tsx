@@ -4380,7 +4380,8 @@ export function LayerlingEditor({
         return;
       }
       // Esc ends a view first, before it cancels what the view keeps (a tool's panel stays in the preview).
-      if (event.key === "Escape" && viewModeRef.current) {
+      // In a field, or while an input method composes, Esc is the field's (it puts the value back or leaves the field).
+      if (event.key === "Escape" && viewModeRef.current && !typing && !event.isComposing) {
         event.preventDefault();
         event.stopPropagation();
         setViewModeRef.current(null);
@@ -4400,20 +4401,16 @@ export function LayerlingEditor({
   useEffect(() => {
     if (!viewModeAllowedRef.current && viewModeRef.current) setViewMode(null);
   }, [editorOpen, toolbarMode, sketchActive, setViewMode]);
-  // The presentation shows the model alone: no workplane, no workplane on a face, no selection. Both come back as they were.
+  // The presentation shows the model alone: no workplane, no selection. The workplane comes back as it was; one on a face
+  // is hidden where the viewport is given it, so placing or changing it meanwhile keeps it hidden (Antigravity, round 2).
   useEffect(() => {
     if (viewMode.mode !== "presentation") return;
     const display = window.layerlingWorkplaneDisplay;
     const shown = display?.().visible ?? true;
     display?.(false);
-    const faceHidden = workplaneHiddenRef.current;
-    workplaneHiddenRef.current = true;
-    setWorkplaneHidden(true);
     setSelectedIds([]);
     return () => {
       if (shown) window.layerlingWorkplaneDisplay?.(true);
-      workplaneHiddenRef.current = faceHidden;
-      setWorkplaneHidden(faceHidden);
     };
   }, [viewMode.mode]);
   useEffect(() => {
@@ -29576,7 +29573,7 @@ export function LayerlingEditor({
           splitSpotPick={Boolean(splitSession?.spotPicking && splitSession.mode === "split" && connectorKindTakesSpots(splitSession.connectors.kind))}
           onSplitSpotPick={pickSplitSpot}
           placementWorkplane={historyViewState ? historyViewState.placementWorkplane : placementWorkplane}
-          workplaneHidden={workplaneHidden}
+          workplaneHidden={workplaneHidden || viewMode.mode === "presentation"}
           onToggleWorkplaneHidden={() => {
             const next = !workplaneHiddenRef.current;
             workplaneHiddenRef.current = next;

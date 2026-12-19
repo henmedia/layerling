@@ -17,7 +17,7 @@ export type HingeWorldPart = WorkplaneShape & {
  * points one way, so its axis is its tip's direction. The screw holes keep
  * their `hole` mark and are cut out of the rest.
  */
-export function hingeWorldParts(hinge: WorkplaneShape): HingeWorldPart[] {
+export function hingeWorldParts(hinge: WorkplaneShape, options?: { raisedBoreInset?: number }): HingeWorldPart[] {
   const centerY = hinge.height / 2;
   const turn = new THREE.Euler(
     THREE.MathUtils.degToRad(hinge.rotationX ?? 0),
@@ -33,7 +33,7 @@ export function hingeWorldParts(hinge: WorkplaneShape): HingeWorldPart[] {
     .multiply(new THREE.Matrix4().makeTranslation(0, -centerY, 0));
   const mirror = new THREE.Matrix4().makeScale(mirrorSign(hinge.mirrorX), mirrorSign(hinge.mirrorY), mirrorSign(hinge.mirrorZ));
   const mirrorInverse = mirror.clone().invert();
-  return hingeLocalParts({ ...hinge, depth: hinge.depth ?? hinge.width }).map((part, index) => {
+  return hingeLocalParts({ ...hinge, depth: hinge.depth ?? hinge.width }, options).map((part, index) => {
     const center = new THREE.Vector3(part.x, (part.elevation ?? 0) + part.height / 2, part.z).applyMatrix4(matrix);
     let rotation = { rotationX: hinge.rotationX ?? 0, rotation: hinge.rotation, rotationZ: hinge.rotationZ ?? 0 };
     // A box, or a nut's six-sided pocket, turns with the hinge about its own axis too: it is not round.

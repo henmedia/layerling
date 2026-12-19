@@ -36,8 +36,9 @@ export function viewModeForKey(event: KeyLike): ViewMode | null {
   const asked: ViewMode | null = letter === "p" ? "preview" : letter === "f" ? "presentation" : null;
   // On Windows AltGr comes as Ctrl+Alt: where it types a sign of its own on P or F ("ö" with US international, "[" on
   // a Hungarian or Czech keyboard), the press is that sign and no shortcut (Antigravity, review of #2858). A letter of
-  // another script (Cyrillic, Greek) is the key's place and counts.
-  if (asked && event.key.length === 1 && event.key.toLowerCase() !== letter && !OTHER_SCRIPT.test(event.key)) return null;
+  // another script (Cyrillic, Greek) is the key's place and counts. A Mac's Cmd+Option is never AltGr: there Option+F
+  // gives ƒ and Option+P π, and the key counts (Antigravity, round 2).
+  if (asked && !event.metaKey && event.key.length === 1 && event.key.toLowerCase() !== letter && !OTHER_SCRIPT.test(event.key)) return null;
   return asked;
 }
 
