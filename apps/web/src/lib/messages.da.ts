@@ -6681,7 +6681,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.units": "Enheder",
   "workspace.inchFormat": "Vis tommer som",
   "workspace.inchFormatFraction": "Brøker (1 5/8)",
-  "workspace.inchFormatDecimal": "Decimaler (1.625)",
+  "workspace.inchFormatDecimal": "Decimaler (1,625)",
   "workspace.scale": "Skala",
   "workspace.accuracy": "Præcision",
   "workspace.snapGrid": "Snap-gitter",

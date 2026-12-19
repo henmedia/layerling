@@ -246,7 +246,7 @@ Clica num ponto de canto onde se encontram **duas linhas retas**: junto aos comp
 
 Um ponto bloqueado fica onde está e um valor escrito trabalha em torno dele: um comprimento move a extremidade livre da linha e um ângulo roda a linha cuja extremidade distante está livre. Também é possível bloquear um único ponto: seleciona-o e prime [[Ctrl]]+[[L]]. Desta forma, podes tornar um contorno exato canto após canto: bloqueia um canto, escreve o comprimento e o ângulo da linha seguinte, bloqueia a sua extremidade e continua.
 
-Mover um ponto altera três ângulos: no próprio ponto e nos dois cantos vizinhos nas extremidades distantes das suas linhas. Por isso, o layerling mostra também esses dois, e cada um pode ser clicado e editado. Assim, podes definir, por exemplo, o canto inferior esquerdo para 75.5° enquanto o ponto superior esquerdo, que se move para o efeito, está selecionado. Também podes fazer cálculos aqui, p. ex. "90-14.5".
+Mover um ponto altera três ângulos: no próprio ponto e nos dois cantos vizinhos nas extremidades distantes das suas linhas. Por isso, o layerling mostra também esses dois, e cada um pode ser clicado e editado. Assim, podes definir, por exemplo, o canto inferior esquerdo para 75,5° enquanto o ponto superior esquerdo, que se move para o efeito, está selecionado. Também podes fazer cálculos aqui, p. ex. "90-14.5".
 
 Um canto não mostra nenhum ângulo quando uma curva se encontra com ele ou quando se encontram mais de duas linhas. O botão {{ui:sketch.showMeasurements}} na barra de vista à esquerda oculta o ângulo juntamente com os comprimentos.
 

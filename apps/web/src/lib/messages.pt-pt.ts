@@ -6942,7 +6942,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "workspace.units": "Unidades",
   "workspace.inchFormat": "Apresentar polegadas como",
   "workspace.inchFormatFraction": "Frações (1 5/8)",
-  "workspace.inchFormatDecimal": "Decimais (1.625)",
+  "workspace.inchFormatDecimal": "Decimais (1,625)",
   "workspace.scale": "Escala",
   "workspace.accuracy": "Precisão",
   "workspace.snapGrid": "Passo de ajuste à grelha",

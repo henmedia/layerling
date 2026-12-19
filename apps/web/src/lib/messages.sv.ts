@@ -7033,7 +7033,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.units": "Enheter",
   "workspace.inchFormat": "Visa tum som",
   "workspace.inchFormatFraction": "Bråk (1 5/8)",
-  "workspace.inchFormatDecimal": "Decimaler (1.625)",
+  "workspace.inchFormatDecimal": "Decimaler (1,625)",
   "workspace.scale": "Skala",
   "workspace.accuracy": "Noggrannhet",
   "workspace.snapGrid": "Fäst mot rutnät",

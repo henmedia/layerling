@@ -246,7 +246,7 @@ Değerler de yazılabilir. Seçili bir nokta çubukta {{ui:sketch.selectionX}} v
 
 Kilitli bir nokta yerinde kalır ve yazılan bir değer bunun etrafında çalışır: bir uzunluk çizginin serbest ucunu hareket ettirir, bir açı ise uzak ucu serbest olan çizgiyi döndürür. Tek bir nokta da kilitlenebilir: seçin ve [[Ctrl]]+[[L]] tuşlarına basın. Bu şekilde bir dış hattı bir köşeden diğerine hassas biçimde oluşturabilirsiniz: bir köşeyi kilitleyin, sonraki çizginin uzunluğunu ve açısını yazın, ucunu kilitleyin ve devam edin.
 
-Bir noktayı taşımak üç açıyı değiştirir: noktanın kendisindeki ve çizgilerinin uzak uçlarındaki iki komşu köşedeki açıları. Bu yüzden layerling o ikisini de gösterir ve her birine tıklanıp değer yazılabilir. Böylece örneğin sol üst nokta seçiliyken (bunun için hareket eden nokta odur) sol alt köşeyi 75.5° olarak ayarlayabilirsiniz. Burada da hesaplama yapabilirsiniz, örn. "90-14.5".
+Bir noktayı taşımak üç açıyı değiştirir: noktanın kendisindeki ve çizgilerinin uzak uçlarındaki iki komşu köşedeki açıları. Bu yüzden layerling o ikisini de gösterir ve her birine tıklanıp değer yazılabilir. Böylece örneğin sol üst nokta seçiliyken (bunun için hareket eden nokta odur) sol alt köşeyi 75,5° olarak ayarlayabilirsiniz. Burada da hesaplama yapabilirsiniz, örn. "90-14.5".
 
 Bir eğrinin birleştiği veya ikiden fazla çizginin buluştuğu bir köşede açı gösterilmez. Soldaki görünüm çubuğundaki {{ui:sketch.showMeasurements}} düğmesi açıyı uzunluklarla birlikte gizler.
 
@@ -354,7 +354,7 @@ Artık duvarlar hem dıştan hem içten eğimlidir. Koniklik tüm dış hattı �
 
 {{ui:sketch.imageAlign}} altında düz çekilmemiş bir fotoğrafı hizalayabilirsiniz:
 
-- **{{ui:sketch.imageRotation}}:** Resmi köşelerinin dışındaki kavisli oklarla veya derece cinsinden sayısal olarak kendi merkezi etrafında döndürün. [[Shift]] ile oklar 15° adımlarla kilitlenir. Döndürme sırasında görünen halkanın içinde 22.5° adımlara, dışında ise tam derecelere kilitlenir.
+- **{{ui:sketch.imageRotation}}:** Resmi köşelerinin dışındaki kavisli oklarla veya derece cinsinden sayısal olarak kendi merkezi etrafında döndürün. [[Shift]] ile oklar 15° adımlarla kilitlenir. Döndürme sırasında görünen halkanın içinde 22,5° adımlara, dışında ise tam derecelere kilitlenir.
 - **{{ui:sketch.centreImageX}}** ve **{{ui:sketch.centreImageY}}:** Resmin merkezini X = 0 veya Y = 0 üzerine yerleştirir. Döndürme işleminde X = 0 eksen olduğundan resim bu eksene göre simetrik durur.
 - **{{ui:sketch.calibrateImage}}:** Düğmesi üstte, önizlemenin hemen altında yer alır. Resimde aralarındaki mesafeyi bildiğiniz iki noktaya (örneğin bir cetvelin uçlarına veya bilinen bir çapa) tıklayın ve gerçek mesafeyi yazın. Resim, bu mesafe tam doğru olacak şekilde orantılı olarak ölçeklenir; ilk nokta olduğu yerde kalır.
 - **{{ui:sketch.cropImage}}:** Çerçeve üzerindeki tutamaçlar artık resmi ölçeklemek yerine kırpar; kesilip atılan kısımlar saklanır ve {{ui:sketch.uncropImage}} ile veya bir tutamaç yeniden dışarı çekildiğinde geri gelir.

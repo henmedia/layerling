@@ -5742,7 +5742,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.units": "Enote",
   "workspace.inchFormat": "Prikaži palce kot",
   "workspace.inchFormatFraction": "Ulomke (1 5/8)",
-  "workspace.inchFormatDecimal": "Decimalke (1.625)",
+  "workspace.inchFormatDecimal": "Decimalke (1,625)",
   "workspace.scale": "Merilo",
   "workspace.accuracy": "Natančnost",
   "workspace.snapGrid": "Mreža pripenjanja",

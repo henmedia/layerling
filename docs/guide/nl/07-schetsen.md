@@ -246,7 +246,7 @@ Klik op een hoekpunt waar **twee rechte lijnen** samenkomen: naast de lengtes to
 
 Een vergrendeld punt blijft waar het is, en een getypte waarde houdt daar rekening mee: een lengte verplaatst het vrije eind van de lijn, een hoek draait de lijn waarvan het verre eind vrij is. Ook één punt kun je vergrendelen: selecteer het en druk op [[Ctrl]]+[[L]]. Zo maak je een omtrek hoek voor hoek precies: vergrendel een hoek, typ de lengte en de hoek van de volgende lijn, vergrendel het eind ervan en ga zo door.
 
-Het verplaatsen van een punt verandert drie hoeken: bij het punt zelf en bij de twee buurhoeken aan de verre uiteinden van zijn lijnen. Daarom toont layerling die twee ook, en elk ervan kun je aanklikken en intypen. Zo zet je bijvoorbeeld de hoek linksonder op 75.5° terwijl het punt linksboven, dat daarvoor beweegt, geselecteerd is. Ook hier kun je rekenen, bijv. "90-14.5".
+Het verplaatsen van een punt verandert drie hoeken: bij het punt zelf en bij de twee buurhoeken aan de verre uiteinden van zijn lijnen. Daarom toont layerling die twee ook, en elk ervan kun je aanklikken en intypen. Zo zet je bijvoorbeeld de hoek linksonder op 75,5° terwijl het punt linksboven, dat daarvoor beweegt, geselecteerd is. Ook hier kun je rekenen, bijv. "90-14.5".
 
 Een hoek toont geen waarde waar een curve erop aansluit, of waar meer dan twee lijnen samenkomen. De knop {{ui:sketch.showMeasurements}} in de weergavebalk links verbergt de hoek samen met de lengtes.
 
@@ -321,7 +321,7 @@ Teken de doorsnede bij het uiteinde van het pad waar ze moet beginnen; het pad b
 Normaal wordt het vlak binnen een gesloten omtrek het lichaam. Met {{ui:sketch.stroke}} in het gedeelte {{ui:sketch.group.finish}} bouw je in plaats daarvan de lijn zelf op, met een breedte die je instelt. Vink {{ui:sketch.strokeOn}} aan in het lijnvenster; de schets laat meteen zien wat eruit komt.
 De knop schakelt de lijn meteen in wanneer hij het venster opent, dus het vinkje staat al aan; haal het weg om weer het vlak op te bouwen.
 
-- Een **gesloten omtrek** wordt een frame. {{ui:sketch.strokeAlign}} bepaalt waar de wand ligt: {{ui:sketch.strokeAlign.center}} op de getekende lijn, {{ui:sketch.strokeAlign.inside}} erbinnen of {{ui:sketch.strokeAlign.outside}} erbuiten. Buiten is handig voor een tolerantie: teken de omtrek van een gat, bijvoorbeeld een zwaluwstaart, en geef hem een lijn van 0.2 mm buiten om de speling te krijgen die de print nodig heeft.
+- Een **gesloten omtrek** wordt een frame. {{ui:sketch.strokeAlign}} bepaalt waar de wand ligt: {{ui:sketch.strokeAlign.center}} op de getekende lijn, {{ui:sketch.strokeAlign.inside}} erbinnen of {{ui:sketch.strokeAlign.outside}} erbuiten. Buiten is handig voor een tolerantie: teken de omtrek van een gat, bijvoorbeeld een zwaluwstaart, en geef hem een lijn van 0,2 mm buiten om de speling te krijgen die de print nodig heeft.
 - Een **open lijn** wordt een strook, gecentreerd op de lijn. {{ui:sketch.strokeCap}} bepaalt hoe de uiteinden eruitzien: {{ui:sketch.strokeCap.flat}}, {{ui:sketch.strokeCap.square}} (een halve breedte langer) of {{ui:sketch.strokeCap.round}}.
 - {{ui:sketch.strokeJoin}} geldt voor beide: {{ui:sketch.strokeJoin.miter}}, {{ui:sketch.strokeJoin.round}} of {{ui:sketch.strokeJoin.bevel}}.
 

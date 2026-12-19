@@ -6960,7 +6960,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.units": "Einheiten",
   "workspace.inchFormat": "Zoll anzeigen als",
   "workspace.inchFormatFraction": "Brüche (1 5/8)",
-  "workspace.inchFormatDecimal": "Dezimalzahl (1.625)",
+  "workspace.inchFormatDecimal": "Dezimalzahl (1,625)",
   "workspace.scale": "Maßstab",
   "workspace.accuracy": "Genauigkeit",
   "workspace.snapGrid": "Einrastraster",

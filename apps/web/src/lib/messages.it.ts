@@ -7024,7 +7024,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.units": "Unità",
   "workspace.inchFormat": "Mostra i pollici come",
   "workspace.inchFormatFraction": "Frazioni (1 5/8)",
-  "workspace.inchFormatDecimal": "Decimali (1.625)",
+  "workspace.inchFormatDecimal": "Decimali (1,625)",
   "workspace.scale": "Scala",
   "workspace.accuracy": "Precisione",
   "workspace.snapGrid": "Griglia di aggancio",

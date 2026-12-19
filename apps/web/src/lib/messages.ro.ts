@@ -7121,7 +7121,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.units": "Unități",
   "workspace.inchFormat": "Arată inchii ca",
   "workspace.inchFormatFraction": "Fracții (1 5/8)",
-  "workspace.inchFormatDecimal": "Zecimale (1.625)",
+  "workspace.inchFormatDecimal": "Zecimale (1,625)",
   "workspace.scale": "Scară",
   "workspace.accuracy": "Precizie",
   "workspace.snapGrid": "Grilă de fixare",

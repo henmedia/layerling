@@ -7269,7 +7269,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.units": "Jednostki",
   "workspace.inchFormat": "Pokazuj cale jako",
   "workspace.inchFormatFraction": "Ułamki (1 5/8)",
-  "workspace.inchFormatDecimal": "Dziesiętne (1.625)",
+  "workspace.inchFormatDecimal": "Dziesiętne (1,625)",
   "workspace.scale": "Skala",
   "workspace.accuracy": "Dokładność",
   "workspace.snapGrid": "Siatka przyciągania",
