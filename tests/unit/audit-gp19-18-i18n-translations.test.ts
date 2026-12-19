@@ -65,8 +65,8 @@ describe("audit gp19-18: missing clauses, untranslated terms, and bare mm units"
 
   it("uses localized mm abbreviations in he, ar, and ru messages", () => {
     const bareMm = (text: string) => /\bmm\b/.test(text.replace(/\{[^}]+\}/g, ""));
-    expect(bareMm(MESSAGES_HE["gridfinity.drawerRoomSecondPlate"])).toBe(false);
-    expect(MESSAGES_HE["gridfinity.drawerRoomSecondPlate"]).toContain("מ״מ");
+    // The drawer note for a second plate keeps "mm": its size is typed back into the field, which reads only "mm".
+    expect(MESSAGES_HE["gridfinity.drawerRoomSecondPlate"]).toContain("{size} mm");
     expect(bareMm(MESSAGES_AR["split.dovetailMadeSmaller"])).toBe(false);
     expect(bareMm(MESSAGES_AR["vaseCheck.wallRailTooSmall"])).toBe(false);
     expect(bareMm(MESSAGES_RU["layerCheck.coarsened"])).toBe(false);
