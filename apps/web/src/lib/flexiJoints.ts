@@ -1,5 +1,5 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
-import { paddedCutterShape, shapeToManifoldSolid, disposeManifold } from "@/lib/editorBooleans";
+import { disposeManifold, targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { numberLocale, t } from "@/lib/i18n";
 import { localizedErrorDetail } from "@/lib/userErrors";
@@ -769,26 +769,13 @@ export async function articulateShapes(targets: readonly WorkplaneShape[], given
   // (Antigravity, rounds 34 and 35), so one flush with a face leaves no skin over it.
   const shown = targets.filter((shape) => !shape.hidden);
   const solids = shown.filter((shape) => !shape.hole && !isNonSolidShape(shape));
-  const holes = shown.filter((shape) => shape.hole).map(paddedCutterShape);
   if (!solids.length) return { links: null, error: t("flexi.error.needsBody") };
   const created: ManifoldSolid[] = [];
   try {
     const runtime = await getManifoldRuntime();
-    const closed = (part: ManifoldSolid | null): part is ManifoldSolid => Boolean(part && part.status() === "NoError" && part.numTri() > 0);
-    const builtParts = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
-    const builtCutters = holes.map((shape) => shapeToManifoldSolid(runtime, shape, created));
-    const parts = builtParts.filter(closed);
-    const cutters = builtCutters.filter(closed);
-    if (parts.length !== builtParts.length || cutters.length !== builtCutters.length) {
+    const body = targetsToManifoldSolid(runtime, shown, created);
+    if (!body) {
       return { links: null, error: flexiErrorMessage({ code: "notClosed" }) };
-    }
-    let body = parts.length === 1 ? parts[0] : runtime.Manifold.union(parts);
-    created.push(body);
-    if (cutters.length) {
-      const cut = runtime.Manifold.union(cutters);
-      created.push(cut);
-      body = body.subtract(cut);
-      created.push(body);
     }
     const result = articulateSolid(runtime, body, given);
     if ("error" in result) return { links: null, error: flexiErrorMessage(result.error) };

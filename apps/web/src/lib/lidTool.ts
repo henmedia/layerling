@@ -1,5 +1,5 @@
 import type { CrossSection, ManifoldToplevel, Mat4 } from "manifold-3d";
-import { paddedCutterShape, shapeToManifoldSolid, disposeManifold, restoreGroupedChildren, type GroupBuildResult, type RebuildStretchedGroup } from "@/lib/editorBooleans";
+import { disposeManifold, restoreGroupedChildren, targetsToManifoldSolid, type GroupBuildResult, type RebuildStretchedGroup } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { numberLocale, t } from "@/lib/i18n";
 import { localizedErrorDetail } from "@/lib/userErrors";
@@ -6891,25 +6891,7 @@ export function lidPreviewParts(result: Extract<LidShapeResult, { lid: Workplane
  * when one of them is not a closed solid. What it makes goes into `created`, to be let go with the rest.
  */
 function lidBody(runtime: ManifoldToplevel, targets: readonly WorkplaneShape[], created: ManifoldSolid[]): ManifoldSolid | null {
-  const solids = targets.filter((shape) => !shape.hole && !isNonSolidShape(shape));
-  // Padded as a grouped cut pads them (Antigravity round 34): a hole flush with the top left a skin over the opening.
-  const holes = targets.filter((shape) => shape.hole).map(paddedCutterShape);
-  const closed = (part: ManifoldSolid | null): part is ManifoldSolid => Boolean(part && part.status() === "NoError" && part.numTri() > 0);
-  const builtParts = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
-  const builtCutters = holes.map((shape) => shapeToManifoldSolid(runtime, shape, created));
-  const parts = builtParts.filter(closed);
-  const cutters = builtCutters.filter(closed);
-  if (!parts.length || parts.length !== builtParts.length || cutters.length !== builtCutters.length) return null;
-  let body = parts.length === 1 ? parts[0] : runtime.Manifold.union(parts);
-  created.push(body);
-  if (cutters.length) {
-    // The holes joined into one are a body of their own in the kernel's memory, let go with the rest.
-    const holesTogether = runtime.Manifold.union(cutters);
-    created.push(holesTogether);
-    body = body.subtract(holesTogether);
-    created.push(body);
-  }
-  return body;
+  return targetsToManifoldSolid(runtime, targets, created);
 }
 
 /**
@@ -6918,7 +6900,7 @@ function lidBody(runtime: ManifoldToplevel, targets: readonly WorkplaneShape[], 
  * the neck's thread (issue #1482). `round` is null for a top that is not round; null for no body, or one that is not closed.
  */
 export async function lidTopForShapes(targets: readonly WorkplaneShape[]): Promise<{ round: { outer: number; inner: number } | null } | null> {
-  if (!targets.some((shape) => !shape.hole && !isNonSolidShape(shape))) return null;
+  if (!targets.some((shape) => !shape.hidden && !shape.hole && !isNonSolidShape(shape))) return null;
   const created: ManifoldSolid[] = [];
   try {
     const runtime = await getManifoldRuntime();
@@ -7004,7 +6986,7 @@ export function lidLabelsMoved(labels: readonly string[], before: readonly (read
  * closed, or one without an opening at the top.
  */
 export async function lidRoomsForShapes(targets: readonly WorkplaneShape[]): Promise<{ outline: [number, number][][]; rooms: { points: [number, number][]; centre: [number, number] }[] } | null> {
-  if (!targets.some((shape) => !shape.hole && !isNonSolidShape(shape))) return null;
+  if (!targets.some((shape) => !shape.hidden && !shape.hole && !isNonSolidShape(shape))) return null;
   const created: { delete?: () => void }[] = [];
   try {
     const runtime = await getManifoldRuntime();
@@ -7098,7 +7080,7 @@ export async function lidTargetsWithoutCorners(targets: readonly WorkplaneShape[
  * with it, standing where they go: grouped with the bodies, they cut the pockets into them.
  */
 export async function lidForShapes(targets: readonly WorkplaneShape[], given: LidOptions): Promise<LidShapeResult> {
-  const solids = targets.filter((shape) => !shape.hole && !isNonSolidShape(shape));
+  const solids = targets.filter((shape) => !shape.hidden && !shape.hole && !isNonSolidShape(shape));
   if (!solids.length) return { lid: null, error: t("lid.error.needsBody") };
   const created: ManifoldSolid[] = [];
   try {

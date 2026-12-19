@@ -975,6 +975,78 @@ export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: Workplane
 }
 
 /**
+ * The combined Manifold solid of selected targets for tools that work on the joined body (Make lid, Make mold, Flexi):
+ * hidden and non-solid shapes are skipped, bundles with holes cut other solids without cutting their own (#646), and
+ * bore-as-hole tubes/T-clips cut other solids as grouping cuts them (#892). Plain selections without bundles or
+ * multi-body bore-as-hole parts take the direct path unchanged.
+ */
+export function targetsToManifoldSolid(runtime: ManifoldToplevel, targets: readonly WorkplaneShape[], created: ManifoldSolid[]): ManifoldSolid | null {
+  const shown = targets.filter((shape) => !shape.hidden && !isNonSolidShape(shape));
+  const ok = (part: ManifoldSolid | null): part is ManifoldSolid => Boolean(part && part.status() === "NoError" && part.numTri() > 0);
+  const needsExpand = shown.some(isBundleWithHole) || (shown.length > 1 && shown.some((shape) => !shape.hole && shape.tubeBoreHole === true));
+  if (!needsExpand) {
+    const solids = shown.filter((shape) => !shape.hole);
+    const holes = shown.filter((shape) => shape.hole).map(paddedCutterShape);
+    const built = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
+    const cutters = holes.map((shape) => shapeToManifoldSolid(runtime, shape, created));
+    if (!built.length || !built.every(ok) || !cutters.every(ok)) return null;
+    let body = built.length === 1 ? built[0] : runtime.Manifold.union(built);
+    created.push(body);
+    if (cutters.length) {
+      const together = runtime.Manifold.union(cutters);
+      created.push(together);
+      body = body.subtract(together);
+      created.push(body);
+    }
+    return ok(body) ? body : null;
+  }
+  const bundles = shown.filter(isBundleWithHole);
+  const rest = shown.filter((shape) => !bundles.includes(shape)).flatMap((shape) => (shape.hole ? [shape] : splitBoreTube(shape)));
+  const bundleSets = bundles.map((bundle) => {
+    const parts = bundleParts(bundle);
+    return { solids: parts.filter((part) => !part.hole && !isNonSolidShape(part)), holes: parts.filter((part) => part.hole && !isNonSolidShape(part)) };
+  });
+  const solids = [...rest.filter((shape) => !shape.hole), ...bundleSets.flatMap((set) => set.solids)];
+  const outerHoles = rest.filter((shape) => shape.hole);
+  const built = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
+  const builtOuterHoles = outerHoles.map((shape) => shapeToManifoldSolid(runtime, paddedCutterShape(shape), created));
+  if (!built.length || !built.every(ok) || !builtOuterHoles.every(ok)) return null;
+  let body = built.length === 1 ? built[0] : runtime.Manifold.union(built);
+  created.push(body);
+  if (builtOuterHoles.length) {
+    const together = builtOuterHoles.length === 1 ? builtOuterHoles[0] : runtime.Manifold.union(builtOuterHoles);
+    if (builtOuterHoles.length > 1) created.push(together);
+    body = body.subtract(together);
+    created.push(body);
+  }
+  for (const set of bundleSets) {
+    const bores = set.holes.filter((hole) => set.solids.includes(boreSolids.get(hole)!));
+    const groups = [
+      { holes: set.holes.filter((hole) => !bores.includes(hole)), own: set.solids },
+      ...bores.map((bore) => ({ holes: [bore], own: set.solids.filter((solid) => solid !== boreSolids.get(bore)) })),
+    ];
+    for (const { holes, own } of groups) {
+      if (!holes.length) continue;
+      const builtHoles = holes.map((shape) => shapeToManifoldSolid(runtime, paddedCutterShape(shape), created));
+      if (!builtHoles.every(ok)) return null;
+      let cutter = builtHoles.length === 1 ? builtHoles[0] : runtime.Manifold.union(builtHoles);
+      if (builtHoles.length > 1) created.push(cutter);
+      if (own.length) {
+        const builtOwn = own.map((shape) => shapeToManifoldSolid(runtime, paddedCutterShape(shape), created));
+        if (!builtOwn.every(ok)) return null;
+        const kept = builtOwn.length === 1 ? builtOwn[0] : runtime.Manifold.union(builtOwn);
+        if (builtOwn.length > 1) created.push(kept);
+        cutter = cutter.subtract(kept);
+        created.push(cutter);
+      }
+      body = body.subtract(cutter);
+      created.push(body);
+    }
+  }
+  return ok(body) ? body : null;
+}
+
+/**
  * The one body of a mesh for a cut or a join in the export, or null when it is no solid. As `shapeToManifoldSolid`
  * builds a shape's mesh: small openings are capped (#791), and shells lying in one another are joined first. Taken as
  * it is, the pile of a plain group counts twice where its parts overlap, and a hole takes only one of the two away.
