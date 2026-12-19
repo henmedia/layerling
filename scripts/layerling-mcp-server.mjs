@@ -382,7 +382,8 @@ async function callTool(name, args) {
     case "layerling_export_mesh": {
       // With a path the file is written here, by this server, and the answer carries no file content.
       const { path: outputPath, overwrite, ...rest } = args || {};
-      if (typeof outputPath !== "string" || !outputPath.trim()) return bridgeCommand("export_mesh", rest, 180000);
+      if (outputPath === undefined || outputPath === null) return bridgeCommand("export_mesh", rest, 180000);
+      if (typeof outputPath !== "string" || !outputPath.trim()) throw new Error("path must be a non-empty file path string");
       const { target, format } = meshExportTarget(outputPath, rest.format);
       // Before the editor works on it: a big design takes a while.
       await checkTarget(target, overwrite);
