@@ -655,7 +655,7 @@ function standsUpright(cad: OcctKernel, face: ShapeHandle) {
 
 /** How far a flat side leans from upright: the sine of its tilt, or null when the face is not flat. */
 function flatSideLean(cad: OcctKernel, face: ShapeHandle) {
-  if (cad.surfaceType(face) !== "plane") return null;
+  if (!isPlanarFace(cad, face)) return null;
   const { uMin, uMax, vMin, vMax } = cad.uvBounds(face);
   const normal = cad.surfaceNormal(face, (uMin + uMax) / 2, (vMin + vMax) / 2);
   return Math.abs(normal.y) / (Math.hypot(normal.x, normal.y, normal.z) || 1);
@@ -709,7 +709,7 @@ function shellByOutline(cad: OcctKernel, solid: ShapeHandle, thickness: number, 
     for (const face of faces) {
       const center = cad.getSurfaceCenterOfMass(face);
       const normal = orientedFaceNormal(cad, face, center);
-      if (cad.surfaceType(face) === "plane" && Math.abs(normal.y) > 0.999) {
+      if (isPlanarFace(cad, face) && Math.abs(normal.y) > 0.999) {
         if (normal.y < 0 && Math.abs(center.y - bounds.ymin) <= flat) bottoms.push(face);
         else if (!(normal.y > 0 && Math.abs(center.y - bounds.ymax) <= flat)) return undefined;
         continue;
@@ -764,7 +764,7 @@ function shellBelowSlopedTop(cad: OcctKernel, solid: ShapeHandle, thickness: num
       const faces = cad.getSubShapes(keep(cad.common(solid, slab)), "face");
       for (const face of faces) made.push(face);
       const below = faces.filter((face) => {
-        if (cad.surfaceType(face) !== "plane") return false;
+        if (!isPlanarFace(cad, face)) return false;
         const center = cad.getSurfaceCenterOfMass(face);
         return Math.abs(center.y - height) <= flat && orientedFaceNormal(cad, face, center).y < -0.999;
       });
@@ -1521,7 +1521,7 @@ function horizontalFaceLevels(cad: OcctKernel, solid: ShapeHandle, bounds: { ymi
   const faces = cad.getSubShapes(solid, "face");
   try {
     faces.forEach((face) => {
-      if (cad.surfaceType(face) !== "plane") return;
+      if (!isPlanarFace(cad, face)) return;
       const center = cad.getSurfaceCenterOfMass(face);
       if (Math.abs(orientedFaceNormal(cad, face, center).y) > 0.999) levels.push(center.y);
     });
