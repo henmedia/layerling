@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, nineteenth pass, part 7 (painting and saving):** Painting and saving: painting on a body is 1.1-1.4x faster with the same result (20,000-triangle sphere with 15 strokes 2.2 s -> 2.0 s), writing the mesh store of a .lyl file is 2.7x faster (990,000 values 24 -> 9 ms), and the AI bridge's paint reply no longer says a cut was needed when only fill and gap strokes were used.
+
 - **Whole-project check, nineteenth pass, part 6 (workers):** Workers: joining the walls of several parts no longer leaves kernel memory behind, and after the geometry worker crashes a request that was called off no longer gets a stale result, nor does one failing request leave the others hanging.
 
 - **Whole-project check, nineteenth pass, part 6 (workers):** Workers: joining the walls of several parts no longer leaves kernel memory behind, and after the geometry worker crashes a request that was called off no longer gets a stale result, nor does one failing request leave the others hanging.
