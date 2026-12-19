@@ -11,7 +11,9 @@ type ObjFaceVertex = {
 };
 
 function resolveObjIndex(token: string, count: number, label: string) {
-  const parsed = Number.parseInt(token, 10);
+  const trimmed = token.trim();
+  if (!/^[+-]?\d+$/.test(trimmed)) throw new Error(`OBJ has an invalid ${label} index`);
+  const parsed = Number.parseInt(trimmed, 10);
   if (!Number.isInteger(parsed) || parsed === 0) throw new Error(`OBJ has an invalid ${label} index`);
   const index = parsed > 0 ? parsed - 1 : count + parsed;
   if (index < 0 || index >= count) throw new Error(`OBJ ${label} index is out of range`);
@@ -81,7 +83,7 @@ function resolveObjIndexRange(source: string, start: number, end: number, count:
     digits += 1;
     at += 1;
   }
-  if (digits === 0 || value === 0 || value > Number.MAX_SAFE_INTEGER) {
+  if (digits === 0 || value === 0 || at !== end || value > Number.MAX_SAFE_INTEGER) {
     return resolveObjIndex(source.slice(start, end), count, label);
   }
   const parsed = negative ? -value : value;
@@ -291,14 +293,40 @@ class ObjObjectOverflow extends Error {}
  * layerling selbst geschriebenen Datei trennt zusaetzlich jede `o`-Zeile die
  * Koerper, damit auch gleichfarbige Koerper getrennt bleiben (#2489).
  */
+/** Joins Wavefront OBJ backslash line continuations outside `#` comments. */
+function joinObjContinuations(source: string) {
+  const chunks: string[] = [];
+  let start = 0;
+  let inComment = false;
+  for (let i = 0; i < source.length; i += 1) {
+    const code = source.charCodeAt(i);
+    if (code === 10 || code === 13) {
+      inComment = false;
+    } else if (code === 35) {
+      inComment = true;
+    } else if (code === 92 && !inComment) {
+      const next = source.charCodeAt(i + 1);
+      if (next === 10 || next === 13) {
+        chunks.push(source.slice(start, i), " ");
+        i += next === 13 && source.charCodeAt(i + 2) === 10 ? 2 : 1;
+        start = i + 1;
+      }
+    }
+  }
+  if (!chunks.length) return source;
+  chunks.push(source.slice(start));
+  return chunks.join("");
+}
+
 function parseObjParts(
-  source: string,
+  rawSource: string,
   materialColors: ReadonlyMap<string, string>,
   legacyAxes = false,
   ignoreVertexColors = false,
   ignoreMaterials = false,
   ignoreObjects = false,
 ) {
+  const source = rawSource.includes("\\") ? joinObjContinuations(rawSource) : rawSource;
   const header = objHeader(source);
   const layerlingObj = isLayerlingObj(header);
   const splitByObject = layerlingObj && !ignoreObjects;
