@@ -422,6 +422,8 @@ import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, name
 import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
 import { blocksToolEnter, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
+import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, type ViewMode } from "@/lib/viewMode";
+import { ViewModeExit } from "@/components/workplane/ViewModeExit";
 import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
 import type { TopPanel, DirectExportFormat, SvgExportView, DxfExportView, ViewImageOptions, LylHistoryLimit, LylExportTarget, ExportDestination } from "./workplane/TopActionPanel";
@@ -504,6 +506,7 @@ const HISTORY_VIEW_MCP_ACTIONS = new Set([
   "set_section_view",
   "show_workplane",
   "focus_mode",
+  "view_mode",
   "detail_level",
   "measurements",
   // The protractor only measures and draws.
@@ -4355,10 +4358,82 @@ export function LayerlingEditor({
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, []);
+  // Preview and presentation (Discussion #2858): the screen for the model for a while, by Ctrl+Alt+P and Ctrl+Alt+F.
+  const viewMode = useViewMode();
+  const viewModeRef = useRef(viewMode.mode);
+  viewModeRef.current = viewMode.mode;
+  /** Whether a view can come now: in the 3D view only, not in a sketch, where its own bars are the drawing's tools. */
+  const viewModeAllowedRef = useRef(true);
+  const setViewModeRef = useRef<(next: ViewMode | null) => ViewMode | null>(viewMode.set);
+  setViewModeRef.current = (next) => (next !== null && !viewModeAllowedRef.current ? viewModeRef.current : viewMode.set(next));
+  // The presentation's turntable: the view turns slowly round the model until T, the button or the end of the presentation.
+  const [turntable, setTurntable] = useState(false);
+  const turntableRef = useRef(false);
+  turntableRef.current = turntable;
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || customShortcutRecording() || editorKeysHeld()) return;
+      // A field that takes text keeps its keys (AltGr signs among them); Esc still ends a view there.
+      const typing = isTypingTarget(event.target) && !isNonTextControl(event.target);
+      const asked = typing ? null : viewModeForKey(event);
+      // Taken only where a view can come or is on: in a sketch the key stays the sketch's.
+      if (asked && (viewModeAllowedRef.current || viewModeRef.current)) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) setViewModeRef.current(nextViewMode(viewModeRef.current, asked));
+        return;
+      }
+      // T in the presentation starts or stops the turntable; outside it the key stays the editor's.
+      if (viewModeRef.current === "presentation" && !typing && isTurntableKey(event)) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) setTurntable((on) => !on);
+        return;
+      }
+      // Esc ends a view first, before it cancels what the view keeps (a tool's panel stays in the preview).
+      // In a field, or while an input method composes, Esc is the field's (it puts the value back or leaves the field).
+      if (event.key === "Escape" && viewModeRef.current && !typing && !event.isComposing) {
+        event.preventDefault();
+        event.stopPropagation();
+        setViewModeRef.current(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, []);
   const [sketchActive, setSketchActive] = useState(false);
   // For the History view, which must not open or jump under an open sketch (Antigravity round 32).
   const sketchActiveRef = useRef(false);
   sketchActiveRef.current = sketchActive;
+  viewModeAllowedRef.current = editorOpen && toolbarMode === "geometry" && !sketchActive;
+  // A sketch that starts ends the view: its tools sit in the bars the view takes away. So does the way to the start
+  // page, where the editor stays behind it and its keys and button are out of reach (Antigravity, review of #2858).
+  const setViewMode = viewMode.set;
+  useEffect(() => {
+    if (!viewModeAllowedRef.current && viewModeRef.current) setViewMode(null);
+  }, [editorOpen, toolbarMode, sketchActive, setViewMode]);
+  // The presentation shows the model alone: no workplane, no selection. The workplane comes back as it was; one on a face
+  // is hidden where the viewport is given it, so placing or changing it meanwhile keeps it hidden (Antigravity, round 2).
+  useEffect(() => {
+    if (viewMode.mode !== "presentation") setTurntable(false);
+  }, [viewMode.mode]);
+  useEffect(() => {
+    if (!turntable) return;
+    window.layerlingTurntable?.(true);
+    return () => {
+      window.layerlingTurntable?.(false);
+    };
+  }, [turntable]);
+  useEffect(() => {
+    if (viewMode.mode !== "presentation") return;
+    const display = window.layerlingWorkplaneDisplay;
+    const shown = display?.().visible ?? true;
+    display?.(false);
+    setSelectedIds([]);
+    return () => {
+      if (shown) window.layerlingWorkplaneDisplay?.(true);
+    };
+  }, [viewMode.mode]);
   useEffect(() => {
     if (!sketchActive && sketchCruisePrimitiveRef.current) setSketchCruisePrimitive(null);
   }, [sketchActive]);
@@ -4552,6 +4627,10 @@ export function LayerlingEditor({
       cadModifierWorkerRef.current?.terminate();
       cadModifierWorkerRef.current = null;
       cadPreviewQueueRef.current.reset();
+      const invalidationId = cadModifierRequestRef.current + 1;
+      cadModifierRequestRef.current = invalidationId;
+      cadModifierPrepareRef.current = invalidationId;
+      cadModifierLatestPreviewRef.current = invalidationId;
       cadModifierWorkerRestartRef.current();
       const message = cadModifierTimeoutMessage(phase);
       setEdgeModifier((current) => current ? {
@@ -4561,7 +4640,7 @@ export function LayerlingEditor({
         preview: null,
         error: message,
       } : current);
-      setNotice(message);
+      setNotice(cadModifierUserErrorMessage(message) ?? message);
     }, timeoutMs);
     cadModifierWatchdogRef.current = { requestId, phase, cancelTimer };
   }, [cadModifierTimeout, clearCadModifierWatchdog]);
@@ -4583,6 +4662,8 @@ export function LayerlingEditor({
       clearCadModifierWatchdog();
       worker?.terminate();
       cadModifierWorkerRef.current = null;
+      cadModifierKernelGateRef.current?.dispose();
+      cadModifierKernelGateRef.current = null;
       cadPreviewQueueRef.current.reset();
       rejectPendingRequests("The CAD worker could not start");
       const requestId = cadModifierRequestRef.current + 1;
@@ -4592,7 +4673,7 @@ export function LayerlingEditor({
       if (cadModifierBaseShapeRef.current) {
         const message = cadModifierWorkerFailureMessage();
         setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, error: message } : current);
-        setNotice(message);
+        setNotice(cadModifierUserErrorMessage(message) ?? message);
       }
     };
     const createWorker = (warm: boolean) => {
@@ -4609,6 +4690,7 @@ export function LayerlingEditor({
         cadModifierWorkerRef.current = worker;
         cadModifierKernelGateRef.current = gate;
         worker.onmessage = (event: MessageEvent<CadModifierWorkerResponse>) => {
+          if (cadModifierWorkerRef.current !== worker) return;
           if (isKernelStatusMessage(event.data)) gate.open();
           else handleWorkerMessage(event);
         };
@@ -10639,7 +10721,16 @@ export function LayerlingEditor({
       worker.postMessage({ ...request, requestId } as CadModifierWorkerRequest, transfer);
     } catch {
       worker.terminate();
-      if (cadModifierWorkerRef.current === worker) cadModifierWorkerRef.current = null;
+      if (cadModifierWorkerRef.current === worker) {
+        cadModifierWorkerRef.current = null;
+        cadModifierKernelGateRef.current?.dispose();
+        cadModifierKernelGateRef.current = null;
+        cadModifierPendingRef.current.forEach((pending) => {
+          pending.cancelTimer();
+          pending.reject(new Error("The CAD worker rejected the request"));
+        });
+        cadModifierPendingRef.current.clear();
+      }
       return null;
     }
     return requestId;
@@ -10676,12 +10767,15 @@ export function LayerlingEditor({
         if (foreignPanel) {
           const message = cadModifierTimeoutMessage("preview");
           setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, searchingLargest: false, error: message } : current);
-          setNotice(message);
+          setNotice(cadModifierUserErrorMessage(message) ?? message);
         } else {
+          const hadPanel = cadModifierBaseShapeRef.current !== null;
           cadModifierBaseShapeRef.current = null;
           cadModifierBaseFingerprintRef.current = "";
           cadModifierSourcePartsRef.current = [];
           setEdgeModifier(null);
+          // The panel is closed already: "cancel the tool and try again" would point at a tool that is gone.
+          if (hadPanel) setNotice(t("status.computeTimedOut"));
         }
         cadModifierWorkerRestartRef.current();
         pendingRequests.forEach((pending) => pending.reject(new Error("Timed out waiting for the CAD worker; the worker was restarted")));
@@ -10887,7 +10981,7 @@ export function LayerlingEditor({
     if (prepareRequestId === null) {
       const message = cadModifierWorkerFailureMessage();
       setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, error: message } : current);
-      setNotice(message);
+      setNotice(cadModifierUserErrorMessage(message) ?? message);
       return;
     }
     cadModifierPrepareRef.current = prepareRequestId;
@@ -14344,7 +14438,7 @@ export function LayerlingEditor({
     if (requestId === null) {
       const message = cadModifierWorkerFailureMessage();
       setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, error: message } : current);
-      setNotice(message);
+      setNotice(cadModifierUserErrorMessage(message) ?? message);
       return null;
     }
     cadModifierLatestPreviewRef.current = requestId;
@@ -25225,6 +25319,24 @@ export function LayerlingEditor({
         };
       }
 
+      if (command.action === "view_mode") {
+        const asked = params.mode;
+        if (asked !== undefined && asked !== "preview" && asked !== "presentation" && asked !== "off") throw new Error('mode must be "preview", "presentation" or "off"');
+        if (asked !== undefined && asked !== "off" && !viewModeAllowedRef.current) throw new Error("The preview and the presentation come in the 3D view only, not in a sketch.");
+        if (params.turntable !== undefined && typeof params.turntable !== "boolean") throw new Error("turntable must be true or false");
+        // Checked before the view changes, so a refused call leaves the editor as it was (Antigravity, review of the turntable).
+        const askedMode = asked === undefined ? viewModeRef.current : asked === "off" ? null : asked;
+        if (params.turntable === true && askedMode !== "presentation") throw new Error("The turntable turns in the presentation only: ask for mode presentation as well.");
+        const mode = asked === undefined ? viewModeRef.current : setViewModeRef.current(askedMode);
+        let turning = mode === "presentation" && turntableRef.current;
+        if (typeof params.turntable === "boolean" && mode === "presentation") {
+          turning = params.turntable;
+          turntableRef.current = turning;
+          setTurntable(turning);
+        }
+        return { mode: mode ?? "off", turntable: turning };
+      }
+
       if (command.action === "focus_mode") {
         if (params.on !== undefined && typeof params.on !== "boolean") throw new Error("on must be true or false");
         const on = typeof params.on === "boolean" ? setFocusModeRef.current(params.on) : focusModeActiveRef.current;
@@ -29108,6 +29220,8 @@ export function LayerlingEditor({
         onHome={onHome ? leaveToDashboard : undefined}
         focusMode={focusMode.active}
         onFocusModeChange={(on) => focusMode.set(on)}
+        viewMode={viewMode.mode}
+        onViewModeChange={(mode) => setViewModeRef.current(mode)}
         onAlign={toggleAlignMode}
         onChamfer={() => edgeModifier?.kind === "chamfer" || edgeModifier?.kind === "chamfillet" ? cancelEdgeModifier() : startEdgeModifier("chamfer")}
         onCopy={copySelected}
@@ -29490,7 +29604,7 @@ export function LayerlingEditor({
           splitSpotPick={Boolean(splitSession?.spotPicking && splitSession.mode === "split" && connectorKindTakesSpots(splitSession.connectors.kind))}
           onSplitSpotPick={pickSplitSpot}
           placementWorkplane={historyViewState ? historyViewState.placementWorkplane : placementWorkplane}
-          workplaneHidden={workplaneHidden}
+          workplaneHidden={workplaneHidden || viewMode.mode === "presentation"}
           onToggleWorkplaneHidden={() => {
             const next = !workplaneHiddenRef.current;
             workplaneHiddenRef.current = next;
@@ -29731,6 +29845,7 @@ export function LayerlingEditor({
           onClose={closeShapeContextMenu}
         />
       ) : null}
+      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={() => setTurntable((on) => !on)} /> : null}
       <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} />
       {historyViewState && toolbarMode === "geometry" ? (
         <HistoryViewOverlay

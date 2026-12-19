@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
+import { BUILD_ID, buildsDiffer, isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { printVolume, printWeight, vaseChecks, VASE_MODE_BOTTOM } from "@/lib/vase/vase-geometry.mjs";
 import { assemblyCollisions } from "@/lib/vase/vase-collisions.mjs";
 import { assembledMesh, buildParts, layoutParts, meshBox, placePoint, type VasePart } from "@/lib/vase/vase-parts.mjs";
@@ -48,6 +48,7 @@ function rememberVaseBody(key: string, body: VaseBody) {
 }
 
 let worker: Worker | null = null;
+let workerDisabled = false;
 let requestCounter = 0;
 /**
  * Steps of a held value (see vaseShapePatchOffThread) are shown some way apart: showing one takes the editor a
@@ -158,6 +159,10 @@ function ensureWorker() {
     if (worker !== next) return;
     if (isBuildMessage(event.data)) {
       reportWorkerBuild(event.data);
+      if (buildsDiffer(BUILD_ID, event.data.build)) {
+        workerDisabled = true;
+        dropWorker("The vase worker belongs to another build");
+      }
       return;
     }
     const answer = event.data;
@@ -183,6 +188,10 @@ function ensureWorker() {
 
 /** Sends a request to the worker, with a clock that gives the worker up if no answer comes. */
 function postToWorker(request: VaseBodyWorkerRequest) {
+  if (workerDisabled) {
+    dropWorker("The vase worker belongs to another build");
+    return;
+  }
   let target: Worker;
   try {
     target = ensureWorker();
@@ -231,7 +240,7 @@ export function vaseShapePatchOffThread(
     options.beforeApply?.();
     return vaseShapePatch(shape, vase, draft);
   };
-  if (builtCache.has(key) || typeof Worker === "undefined" || typeof window === "undefined") {
+  if (builtCache.has(key) || workerDisabled || typeof Worker === "undefined" || typeof window === "undefined") {
     apply(patch());
     return;
   }

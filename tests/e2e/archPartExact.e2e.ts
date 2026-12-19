@@ -73,9 +73,13 @@ describe("Building parts as CAD bodies", () => {
     expect(cad.getVolume(hollow)).toBeLessThan(cad.getVolume(solid));
   });
   it("can fillet, chamfer and grow an outward edge", () => checkEdges(exact(building())));
-  it("keeps cottage chimney pots valid as exact solids without changing the released mesh", () => {
+  it("keeps cottage chimney pots valid as exact solids for both upright and legacy meshes", () => {
+    // New shapes (archPartPotUpright: true from makeShapeFromAsset): both hollow and solid match mesh volume and bounds.
     exact(building("cottage_aussenkamin"));
-    for (const opts of [{ archPartHollow: false }, { archPartWidth: 8, archPartHeight: 12 }]) {
+    exact(building("cottage_aussenkamin", { archPartHollow: false }));
+    // Legacy saved shapes (without archPartPotUpright): hollow matches mesh; solid still yields a valid exact solid.
+    exact(building("cottage_aussenkamin", { archPartPotUpright: undefined }));
+    for (const opts of [{ archPartHollow: false, archPartPotUpright: undefined }, { archPartWidth: 8, archPartHeight: 12 }]) {
       const shape = building("cottage_aussenkamin", opts);
       const plan = archSolidPlan(shape);
       expect(plan).not.toBeNull();

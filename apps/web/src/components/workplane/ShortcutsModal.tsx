@@ -190,6 +190,9 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Ctrl+K"], label: "shortcuts.commandSearch" },
       { combos: ["Shift+F1"], label: "shortcuts.interactiveHelp" },
       { combos: ["Ctrl+Shift+F"], label: "shortcuts.focusMode" },
+      { combos: ["Ctrl+Alt+P"], label: "shortcuts.viewPreview" },
+      { combos: ["Ctrl+Alt+F"], label: "shortcuts.viewPresentation" },
+      { combos: ["T"], label: "shortcuts.turntable" },
     ],
   },
   {

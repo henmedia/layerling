@@ -2343,6 +2343,8 @@ export type WorkplaneShape = {
   archPartLightHole?: boolean;
   /** A chimney hollow all the way down for a smoke generator, with the flue cut through the roof (missing: yes). */
   archPartHollow?: boolean;
+  /** New cottage chimneys build their clay pot outward; saved designs without it keep their mesh. */
+  archPartPotUpright?: true;
   /** The flue's inside diameter, mm (3.5 to 10). */
   archPartSmokeDia?: number;
   /** The width of a window's muntins and glazing bars, mm (0.4 to 3; missing: sized to the part). */

@@ -2955,6 +2955,18 @@ export const tools = [
     },
   },
   {
+    name: "layerling_view_mode",
+    description: "Preview and presentation of the editor, as Ctrl+Alt+P and Ctrl+Alt+F or the command search: preview hides the ribbon, the title row, the footer, the object list, the properties, the camera bar and the snap row, and keeps the workplane with its grid, the view cube and the panel of an open tool. presentation shows the model alone: the workplane goes as well, the selection is let go, and the browser is asked for its full screen. turntable true (presentation only) turns the view slowly round the middle of the model, one turn in 24 seconds, as T or the Turntable button; a hand dragging the view holds it, and it stops with the presentation. off brings the editor back as it was, the workplane included. Only in the 3D view, not in a sketch; a sketch that starts ends it. Nothing is kept: a new visit starts in the usual editor. Nothing in the design changes. Call without mode to read the state. Returns mode and turntable.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        mode: { type: "string", enum: ["preview", "presentation", "off"], description: "The view to show; off the usual editor. Left out it stays as it is." },
+        turntable: { type: "boolean", description: "In the presentation: true turns the view slowly round the model, false stops it. Left out it stays as it is." },
+      },
+    },
+  },
+  {
     name: "layerling_detail_level",
     description: "The detail level of the editor's 3D view or of the sketch view, as the slider in the view bar: how many of the aids round the model are drawn. 5 everything, 4 without notes and plate labels, 3 also without reference points and distances (in a sketch: without the edges of other parts), 2 only the grid and the selection frame, 1 only the model, without grid and axis arrows. The handles at the selection (handles) stay at every level until show switches them off. show switches single aids on or off instead; own in the answer says that they differ from the level. In the editor: notes, plateLabels, referencePoints, distances, dimensions, snapGuides, axes, grid, handles; in the sketch: notes, partEdges, measurements, grid. An aid its own setting switches off stays off at every level. Only the drawing changes, in this browser: snapping and measuring go on, and nothing is saved with the design. Useful before layerling_capture_image for a clean picture. Call without level and show to read. Returns view, level, own and show.",
     inputSchema: {

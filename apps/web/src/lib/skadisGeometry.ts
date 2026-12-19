@@ -2699,3 +2699,30 @@ export function skadisCadHook(shape: SkadisBodyOptions & { skadisRound?: number 
 }
 
 export type SkadisCadHook = NonNullable<ReturnType<typeof skadisCadHook>>;
+
+/**
+ * The most slots a slot back's exact body is cut with (a back 2.5 m wide). Every slot is one more cutter for the
+ * kernel; a wider back keeps its mesh, as it had before, in STEP files and for the edge tools.
+ */
+export const SKADIS_RAIL_EXACT_MAX_SLOTS = 100;
+
+/**
+ * The slot back's measures for its exact body (skadisSolid.ts), the same as skadisRailSolid cuts its mesh with: the
+ * plate's box, the slot's kind, the centres of the slots across the width and how high their stops' centres lie.
+ */
+export function skadisCadRail(shape: SkadisGeometryOptions) {
+  if (normalizeSkadisPart(shape.skadisPart) !== "rail") return null;
+  const { width, height, depth } = skadisPartPlan(shape);
+  const slots = skadisRailSlots(width);
+  if (slots.length > SKADIS_RAIL_EXACT_MAX_SLOTS) return null;
+  return { part: "rail" as const, width, height, depth, slot: normalizeSkadisRailSlot(shape.skadisRailSlot), slots, stop: height - skadisRailStop(height) };
+}
+
+export type SkadisCadRail = NonNullable<ReturnType<typeof skadisCadRail>>;
+
+/** A Wall-System part that has an exact body: the plain hook, or the slot back. The other accessories keep their mesh. */
+export type SkadisCadPart = SkadisCadHook | SkadisCadRail;
+
+export function skadisCadPart(shape: SkadisGeometryOptions & { skadisRound?: number }): SkadisCadPart | null {
+  return skadisCadRail(shape) ?? skadisCadHook(shape);
+}

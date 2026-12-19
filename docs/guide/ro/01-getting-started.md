@@ -93,6 +93,10 @@ Comutatorul **mm | in** de lângă {{ui:inspector.snapGrid}} schimbă unitatea, 
 Pe un ecran mic, {{ui:focusMode.enter}} dă lucrului rândul de titlu și subsolul: butonul cu cele două săgeți îndreptate spre exterior din dreapta sus, [[Ctrl]]+[[Shift]]+[[F]] sau căutarea de comenzi îl pornesc. Panglica urcă, iar vizualizarea ajunge până la marginea ferestrei. O bară mică sub panglică păstrează căsuța pentru pagina de start, filele {{ui:editor.modeGeometry}} și {{ui:editor.modeSketch}}, lupa, setările și butonul cu cele două săgeți îndreptate spre interior, care încheie modul de concentrare; trage bara de mâner în alt loc, iar un dublu clic pe mâner o pune la loc. layerling ține minte alegerea în acest browser, iar când browserul umple tot ecranul (F11), trece singur în modul de concentrare.
 Bara arată și numele proiectului; fă clic pe el ca să redenumești proiectul fără a părăsi modul de concentrare.
 
+### Previzualizare și prezentare
+
+Ca să privești modelul fără editorul din jur, [[Ctrl]]+[[Alt]]+[[P]] pornește {{ui:viewMode.preview}}: dispar panglica, rândul de titlu, subsolul, lista de obiecte, proprietățile și bara camerei, iar planul de lucru cu grila lui și cubul de vizualizare rămân. [[Ctrl]]+[[Alt]]+[[F]] pornește {{ui:viewMode.presentation}}: rămâne doar modelul, fără plan de lucru și selecție, iar browserul umple ecranul, pentru a arăta un proiect sau pentru o captură de ecran curată. Aceeași tastă, [[Esc]] sau butonul din dreapta sus readuce totul cum era; ambele sunt și în căutarea comenzilor. Funcționează în editorul 3D, nu într-o schiță. În prezentare, [[T]] sau butonul {{ui:viewMode.turntable}} rotește vederea încet în jurul modelului, pentru a-l arăta sau pentru un scurt video al ecranului; tragerea cu mouse-ul o oprește.
+
 ## Prima ta piesă
 
 Ca exemplu, construim un cub cu o gaură.

@@ -351,6 +351,8 @@ async function callTool(name, args) {
       return bridgeCommand("show_workplane", args);
     case "layerling_focus_mode":
       return bridgeCommand("focus_mode", args);
+    case "layerling_view_mode":
+      return bridgeCommand("view_mode", args);
     case "layerling_detail_level":
       return bridgeCommand("detail_level", args);
     case "layerling_measurements":

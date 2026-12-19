@@ -1,3 +1,4 @@
+import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import { shaftBoreCutter } from "@/lib/shaftBoreSolid";
 import { loftEaseShare, LOFT_SMOOTH_SECTIONS } from "@/lib/loftEase";
 import { JoinType, type OcctKernel, type ShapeHandle } from "occt-wasm";
@@ -1385,16 +1386,20 @@ function roundedTrimmedEnds(cad: OcctKernel, solid: ShapeHandle, top: number, bo
  * so every face is an exact plane and sewn into one outward-facing valid solid.
  */
 function polyhedronSolid(cad: OcctKernel, profile: CadModifierProfilePart, tolerance: number) {
+  return withSolidHandles(cad, (own) => buildPolyhedronSolid(cad, own, profile, tolerance));
+}
+
+function buildPolyhedronSolid(cad: OcctKernel, own: OwnShape, profile: CadModifierProfilePart, tolerance: number) {
   const polygons = profile.faces ?? [];
   const faces = polygons.map((points) => {
-    const edges = points.map((point, index) => cad.makeLineEdge(point, points[(index + 1) % points.length]));
-    return cad.makeFace(cad.makeWire(edges));
+    const edges = points.map((point, index) => own(cad.makeLineEdge(point, points[(index + 1) % points.length])));
+    return own(cad.makeFace(own(cad.makeWire(edges))));
   });
-  const sewn = cad.sew(faces, tolerance * 100);
-  const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell");
+  const sewn = own(cad.sew(faces, tolerance * 100));
+  const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(own);
   if (shells.length !== 1) throw new Error(`The polyhedron faces did not close into one shell (${shells.length})`);
-  let solid = cad.makeSolid(shells[0]);
-  if (!(cad.getVolume(solid) > 0)) solid = cad.makeSolid(cad.reverseShape(shells[0]));
+  let solid = own(cad.makeSolid(shells[0]));
+  if (!(cad.getVolume(solid) > 0)) solid = own(cad.makeSolid(own(cad.reverseShape(shells[0]))));
   if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The polyhedron faces did not make a valid solid");
   return solid;
 }

@@ -1,3 +1,4 @@
+import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
@@ -59,22 +60,26 @@ function splitBowtieQuad(base: Point[], vector: Point): Point[][] {
   return tris.filter((tri) => area2D(tri.map(proj)) * quadArea > 0);
 }
 
-function extrudePrism(cad: OcctKernel, pts: Point[], vector: Point, bore?: { radius: number; height: number; matrix: number[] }) {
+function extrudePrism(cad: OcctKernel, own: OwnShape, pts: Point[], vector: Point, bore?: { radius: number; height: number; matrix: number[] }) {
   const edges: ShapeHandle[] = [];
   for (let i = 0; i < pts.length; i++) {
     const a = pts[i],
       b = pts[(i + 1) % pts.length];
-    if (Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > 1e-7) edges.push(cad.makeLineEdge(a, b));
+    if (Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > 1e-7) edges.push(own(cad.makeLineEdge(a, b)));
   }
   if (edges.length < 3) return null;
-  const face = cad.makeFace(cad.makeWire(edges));
-  const body = cad.extrude(face, vector.x, vector.y, vector.z);
+  const face = own(cad.makeFace(own(cad.makeWire(edges))));
+  const body = own(cad.extrude(face, vector.x, vector.y, vector.z));
   if (!bore) return body;
-  const drill = cad.makeCylinder(bore.radius, bore.height);
-  return cad.cut(body, applyCadTransform(cad, drill, bore.matrix));
+  const drill = own(cad.makeCylinder(bore.radius, bore.height));
+  return own(cad.cut(body, own(applyCadTransform(cad, drill, bore.matrix))));
 }
 
 export function archPartSolid(cad: OcctKernel, plan: ArchSolidPlan) {
+  return withSolidHandles(cad, (own) => buildArchPartSolid(cad, own, plan));
+}
+
+function buildArchPartSolid(cad: OcctKernel, own: OwnShape, plan: ArchSolidPlan) {
   const elements: ShapeHandle[] = [];
   for (const { base, vector, bore, top } of plan.prisms) {
     if (top) {
@@ -85,25 +90,30 @@ export function archPartSolid(cad: OcctKernel, plan: ArchSolidPlan) {
       });
       faces.push([...base].reverse());
       if (!apex) faces.push(top);
-      elements.push(profileExtrusionSolid(cad, { kind: "polyhedron", faces, loops: [], height: 1 }));
+      elements.push(own(profileExtrusionSolid(cad, { kind: "polyhedron", faces, loops: [], height: 1 })));
       continue;
     }
-    const body = extrudePrism(cad, base, vector, bore);
+    const body = extrudePrism(cad, own, base, vector, bore);
     if (body && cad.isValid(body)) {
       elements.push(body);
     } else {
       for (const tri of splitBowtieQuad(base, vector)) {
-        const sub = extrudePrism(cad, tri, vector, bore);
+        const sub = extrudePrism(cad, own, tri, vector, bore);
         if (sub && cad.isValid(sub) && cad.getVolume(sub) > 1e-6) elements.push(sub);
       }
     }
   }
   if (!elements.length) throw new Error("The building part is not a valid solid");
-  const joined = elements.length === 1 ? elements[0] : cad.fuseAll(elements);
-  const body = cad.unifySameDomain(plan.trim ? cad.common(joined, cad.halfSpace({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 })) : joined);
-  const solids = cad.isSolid(body) ? [body] : cad.getSubShapes(body, "solid");
+  const joined = elements.length === 1 ? elements[0] : own(cad.fuseAll(elements));
+  let mounted = joined;
+  if (plan.trim) {
+    const above = own(cad.halfSpace({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }));
+    mounted = own(cad.common(joined, above));
+  }
+  const body = own(cad.unifySameDomain(mounted));
+  const solids = cad.isSolid(body) ? [body] : cad.getSubShapes(body, "solid").map(own);
   if (!solids.length) throw new Error("The building part is not a valid solid");
-  const result = solids.length === 1 ? solids[0] : cad.makeCompound(solids);
+  const result = solids.length === 1 ? solids[0] : own(cad.makeCompound(solids));
   if (!cad.isValid(result)) throw new Error("The building part is not a valid solid");
   return result;
 }
