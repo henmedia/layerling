@@ -10753,10 +10753,8 @@ export function LayerlingEditor({
           cadModifierBaseFingerprintRef.current = "";
           cadModifierSourcePartsRef.current = [];
           setEdgeModifier(null);
-          if (hadPanel) {
-            const message = cadModifierTimeoutMessage("preview");
-            setNotice(cadModifierUserErrorMessage(message) ?? message);
-          }
+          // The panel is closed already: "cancel the tool and try again" would point at a tool that is gone.
+          if (hadPanel) setNotice(t("status.computeTimedOut"));
         }
         cadModifierWorkerRestartRef.current();
         pendingRequests.forEach((pending) => pending.reject(new Error("Timed out waiting for the CAD worker; the worker was restarted")));

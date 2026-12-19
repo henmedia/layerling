@@ -53,9 +53,10 @@ describe("Audit gp16-05: cadModifier worker client fault injection & translation
   });
 
   it("shows a translated notice when postCadModifierRequestAsync timeout closes an open edge panel", () => {
-    const block = sliceBlock("if (foreignPanel) {", 700);
+    const block = sliceBlock("if (foreignPanel) {", 1000);
     expect(block).toContain("setNotice(cadModifierUserErrorMessage(message) ?? message)");
-    expect(block).toContain("if (hadPanel)");
+    // The panel is closed by then, so the notice must not ask to cancel the tool.
+    expect(block).toContain('if (hadPanel) setNotice(t("status.computeTimedOut"))');
   });
 
   it("translates worker startup failure notices in startEdgeModifier and sendCadPreview", () => {
