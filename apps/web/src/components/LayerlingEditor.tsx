@@ -25368,8 +25368,11 @@ export function LayerlingEditor({
         // Dieselbe Rechnung wie das Feld "Material" im Exportfenster.
         const requestedIds = mcpObjectIds(params.ids ?? params.id, "ids", viewedShapes());
         const pickIds = requestedIds.length ? requestedIds : viewedSelection();
-        const source = pickIds.length ? viewedShapes().filter((shape) => pickIds.includes(shape.id)) : viewedShapes();
-        if (requestedIds.length && source.length === 0) throw new Error("No matching objects to estimate");
+        const all = viewedShapes();
+        const picked = pickIds.length ? all.filter((shape) => pickIds.includes(shape.id)) : all;
+        if (requestedIds.length && picked.length === 0) throw new Error("No matching objects to estimate");
+        // Include loose holes that cut the picked solids, matching the export window and MCP export.
+        const source = pickIds.length ? selectionExportShapes(viewedWorkspace(), picked, all) : all;
         if (params.material !== undefined && !(PRINT_MATERIALS as readonly unknown[]).includes(params.material)) {
           throw new Error(`material must be one of ${PRINT_MATERIALS.join(", ")}`);
         }
