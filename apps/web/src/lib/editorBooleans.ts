@@ -46,6 +46,7 @@ import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
+import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import { normalizeSketchStroke } from "@/lib/sketchStroke";
@@ -1389,7 +1390,7 @@ export async function stretchShapeByPlane(
       // id it lost them all, and a stretched group keeps its own id already.
       const stretched = splitShapeFromWorldPositions(shape, manifoldMeshToPositions(mesh), shape.id, shape.name);
       if (!stretched) return { parts: null, error: t("split.error.store") };
-      return { parts: [canonicalizeShape(carryPreservedShapeMetadata(shape, stretched))], closedHoles, ...(pattern ? { pattern } : {}) };
+      return { parts: [canonicalizeShape(carryShapePivot(shape, carryPreservedShapeMetadata(shape, stretched)))], closedHoles, ...(pattern ? { pattern } : {}) };
     } finally {
       disposeManifold(mesh);
     }
@@ -1720,7 +1721,7 @@ async function stretchGroupByParts(
       if (holesCut && child.tubeBoreHole === true && !child.hole && !child.hidden) return null;
       const piece = trimmed.parts[shorter.keep === "before" ? 1 : 0];
       // Still the part it was, only shorter: under its own id and name, with its folder, look and links.
-      const kept = canonicalizeShape(carryPreservedShapeMetadata(child, { ...piece, id: child.id, name: child.name }));
+      const kept = canonicalizeShape(carryShapePivot(child, carryPreservedShapeMetadata(child, { ...piece, id: child.id, name: child.name })));
       if (!child.hidden) crossed = true;
       closedHoles += trimmed.closedHoles ?? 0;
       next.push(shorter.keep === "before" ? kept : shiftedShape(kept, offset));
@@ -1756,7 +1757,7 @@ async function stretchGroupByParts(
     const appearance = !groupShowsPartColors(group)
       ? { color: group.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined }
       : group.groupOperation === "bundle" ? {} : { paint: undefined };
-    const unwrapped = carryPreservedShapeMetadata(group, {
+    const unwrapped = carryShapePivot(group, carryPreservedShapeMetadata(group, {
       ...part,
       id: group.id,
       name: group.name,
@@ -1764,7 +1765,7 @@ async function stretchGroupByParts(
       ...(group.transparent ? { transparent: true } : {}),
       ...(finish !== undefined ? { finish } : {}),
       ...appearance,
-    });
+    }));
     const single = canonicalizeShape(group.hole ? withHoleMode(unwrapped, true) : unwrapped);
     return { parts: [single], closedHoles, ...(pattern ? { pattern } : {}) };
   }
