@@ -73,7 +73,7 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
   /** The tiles as they stand on screen: two to a row, and every group begins a new row. */
   const tileRows = () => [...(listRef.current?.querySelectorAll<HTMLElement>("[role=group]") ?? [])].flatMap((group) => {
     const inGroup = [...group.querySelectorAll<HTMLButtonElement>("[role=option]")];
-    return inGroup.flatMap((tile, index) => (index % 2 === 0 ? [inGroup.slice(index, index + 2)] : []));
+    return inGroup.flatMap((_tile, index) => (index % 2 === 0 ? [inGroup.slice(index, index + 2)] : []));
   });
   const onGridKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const focused = document.activeElement as HTMLButtonElement;
