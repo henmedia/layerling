@@ -6692,14 +6692,15 @@ export function LayerlingEditor({
     return freePlates(workspaceSettings, gridfinitySceneWithPieces(shapes, plate.id, [], []), bedPrinter);
   }, [bedPrinter, historyViewState, openGroups.length, selectedShape, selectedShapes.length, shapes, workspaceSettings]);
   // A picture frame against the plate Split's Fit printer cuts for (asked for in the Facebook group: large frames are
-  // looked for in the frame's own panel, not in Split): how many pieces that mode would make of it, with the margin and the connectors it starts with, so
-  // the frame's panel can say so and open Split in that mode. None for anything else, a locked frame or the history view.
+  // looked for in the frame's own panel, not in Split): how many pieces that mode would make of it, with the margin and
+  // the connectors it starts with, so the frame's panel can say so and open Split in that mode. None for anything else,
+  // the history view, or a frame Split would refuse (locked, hidden); a frame set to be a hole is split as holes are.
   const pictureFrameSplit = useMemo(() => {
-    const frame = selectedShapes.length === 1 && !historyViewState && selectedShape?.kind === "pictureFrame" && !bodyLocked(selectedShape) ? selectedShape : null;
+    const frame = selectedShapes.length === 1 && !historyViewState && selectedShape?.kind === "pictureFrame" && !bodyLocked(selectedShape) && canSplitSelection ? selectedShape : null;
     if (!frame) return null;
     const bed = splitFitBedOf(bedPrinter, workspaceSettings);
     return { pieces: splitFitPieceCount(meshForShape(frame).vertices, bed, SPLIT_FIT_MARGIN_DEFAULT, splitFitConnectorOverhang(splitConnectorStart(splitConnectorDefaults(getPrinterPlay())))) };
-  }, [bedPrinter, historyViewState, selectedShape, selectedShapes.length, workspaceSettings]);
+  }, [bedPrinter, canSplitSelection, historyViewState, selectedShape, selectedShapes.length, workspaceSettings]);
   // Im Verlaufsblick wird der gezeigte Stand exportiert, ganz und ohne Auswahl.
   const exportSelectionScoped = hasSelection && !historyViewState;
   // One build plate chosen in the export window: the estimate, the count, the colours and the warnings are about
