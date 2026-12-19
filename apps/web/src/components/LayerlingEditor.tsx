@@ -422,7 +422,7 @@ import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, name
 import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
 import { blocksToolEnter, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
-import { nextViewMode, useViewMode, viewModeForKey, type ViewMode } from "@/lib/viewMode";
+import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, type ViewMode } from "@/lib/viewMode";
 import { ViewModeExit } from "@/components/workplane/ViewModeExit";
 import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
@@ -4366,6 +4366,10 @@ export function LayerlingEditor({
   const viewModeAllowedRef = useRef(true);
   const setViewModeRef = useRef<(next: ViewMode | null) => ViewMode | null>(viewMode.set);
   setViewModeRef.current = (next) => (next !== null && !viewModeAllowedRef.current ? viewModeRef.current : viewMode.set(next));
+  // The presentation's turntable: the view turns slowly round the model until T, the button or the end of the presentation.
+  const [turntable, setTurntable] = useState(false);
+  const turntableRef = useRef(false);
+  turntableRef.current = turntable;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || customShortcutRecording() || editorKeysHeld()) return;
@@ -4377,6 +4381,13 @@ export function LayerlingEditor({
         event.preventDefault();
         event.stopPropagation();
         if (!event.repeat) setViewModeRef.current(nextViewMode(viewModeRef.current, asked));
+        return;
+      }
+      // T in the presentation starts or stops the turntable; outside it the key stays the editor's.
+      if (viewModeRef.current === "presentation" && !typing && isTurntableKey(event)) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) setTurntable((on) => !on);
         return;
       }
       // Esc ends a view first, before it cancels what the view keeps (a tool's panel stays in the preview).
@@ -4403,6 +4414,16 @@ export function LayerlingEditor({
   }, [editorOpen, toolbarMode, sketchActive, setViewMode]);
   // The presentation shows the model alone: no workplane, no selection. The workplane comes back as it was; one on a face
   // is hidden where the viewport is given it, so placing or changing it meanwhile keeps it hidden (Antigravity, round 2).
+  useEffect(() => {
+    if (viewMode.mode !== "presentation") setTurntable(false);
+  }, [viewMode.mode]);
+  useEffect(() => {
+    if (!turntable) return;
+    window.layerlingTurntable?.(true);
+    return () => {
+      window.layerlingTurntable?.(false);
+    };
+  }, [turntable]);
   useEffect(() => {
     if (viewMode.mode !== "presentation") return;
     const display = window.layerlingWorkplaneDisplay;
@@ -25321,8 +25342,16 @@ export function LayerlingEditor({
         const asked = params.mode;
         if (asked !== undefined && asked !== "preview" && asked !== "presentation" && asked !== "off") throw new Error('mode must be "preview", "presentation" or "off"');
         if (asked !== undefined && asked !== "off" && !viewModeAllowedRef.current) throw new Error("The preview and the presentation come in the 3D view only, not in a sketch.");
+        if (params.turntable !== undefined && typeof params.turntable !== "boolean") throw new Error("turntable must be true or false");
         const mode = asked === undefined ? viewModeRef.current : setViewModeRef.current(asked === "off" ? null : asked);
-        return { mode: mode ?? "off" };
+        if (params.turntable === true && mode !== "presentation") throw new Error("The turntable turns in the presentation only: ask for mode presentation as well.");
+        let turning = mode === "presentation" && turntableRef.current;
+        if (typeof params.turntable === "boolean" && mode === "presentation") {
+          turning = params.turntable;
+          turntableRef.current = turning;
+          setTurntable(turning);
+        }
+        return { mode: mode ?? "off", turntable: turning };
       }
 
       if (command.action === "focus_mode") {
@@ -29833,7 +29862,7 @@ export function LayerlingEditor({
           onClose={closeShapeContextMenu}
         />
       ) : null}
-      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} /> : null}
+      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={() => setTurntable((on) => !on)} /> : null}
       <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} />
       {historyViewState && toolbarMode === "geometry" ? (
         <HistoryViewOverlay

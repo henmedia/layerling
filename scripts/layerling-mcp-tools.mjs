@@ -2956,12 +2956,13 @@ export const tools = [
   },
   {
     name: "layerling_view_mode",
-    description: "Preview and presentation of the editor, as Ctrl+Alt+P and Ctrl+Alt+F or the command search: preview hides the ribbon, the title row, the footer, the object list, the properties, the camera bar and the snap row, and keeps the workplane with its grid, the view cube and the panel of an open tool. presentation shows the model alone: the workplane goes as well, the selection is let go, and the browser is asked for its full screen. off brings the editor back as it was, the workplane included. Only in the 3D view, not in a sketch; a sketch that starts ends it. Nothing is kept: a new visit starts in the usual editor. Nothing in the design changes. Call without mode to read the state. Returns mode.",
+    description: "Preview and presentation of the editor, as Ctrl+Alt+P and Ctrl+Alt+F or the command search: preview hides the ribbon, the title row, the footer, the object list, the properties, the camera bar and the snap row, and keeps the workplane with its grid, the view cube and the panel of an open tool. presentation shows the model alone: the workplane goes as well, the selection is let go, and the browser is asked for its full screen. turntable true (presentation only) turns the view slowly round the middle of the model, one turn in 24 seconds, as T or the Turntable button; a hand dragging the view holds it, and it stops with the presentation. off brings the editor back as it was, the workplane included. Only in the 3D view, not in a sketch; a sketch that starts ends it. Nothing is kept: a new visit starts in the usual editor. Nothing in the design changes. Call without mode to read the state. Returns mode and turntable.",
     inputSchema: {
       ...editorTargetSchema,
       properties: {
         ...editorTargetSchema.properties,
         mode: { type: "string", enum: ["preview", "presentation", "off"], description: "The view to show; off the usual editor. Left out it stays as it is." },
+        turntable: { type: "boolean", description: "In the presentation: true turns the view slowly round the model, false stops it. Left out it stays as it is." },
       },
     },
   },

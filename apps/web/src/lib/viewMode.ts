@@ -22,8 +22,15 @@ export type ViewMode = "preview" | "presentation";
 export const VIEW_MODE_ATTRIBUTE = "data-view-mode";
 export const PREVIEW_SHORTCUT = "Ctrl+Alt+P";
 export const PRESENTATION_SHORTCUT = "Ctrl+Alt+F";
+/** The turntable of the presentation: the view turns slowly round the model, for showing it or a short screen video. */
+export const TURNTABLE_SHORTCUT = "T";
 
 type KeyLike = { key: string; code?: string; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; altKey: boolean };
+
+/** Whether a key press is T on its own, the presentation's turntable (the letter's place counts on other keyboards). */
+export function isTurntableKey(event: KeyLike) {
+  return !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && isLetterPressed(event, "t");
+}
 
 /**
  * Which view a key press asks for: Ctrl+Alt+P the preview, Ctrl+Alt+F the presentation (Cmd+Option on a Mac). Tab, as

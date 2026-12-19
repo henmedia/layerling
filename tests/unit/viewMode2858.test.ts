@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { nextViewMode, viewModeForKey } from "@/lib/viewMode";
+import { isTurntableKey, nextViewMode, viewModeForKey } from "@/lib/viewMode";
 
 /*
  * Discussion #2858: preview (Ctrl+Alt+P) and presentation (Ctrl+Alt+F), the same key again ends them.
@@ -49,6 +49,17 @@ describe("preview and presentation keys (Discussion #2858)", () => {
     expect(nextViewMode("preview", "preview")).toBeNull();
     expect(nextViewMode("preview", "presentation")).toBe("presentation");
     expect(nextViewMode("presentation", null)).toBeNull();
+  });
+
+  it("knows T alone as the presentation's turntable", () => {
+    expect(isTurntableKey(press("t"))).toBe(true);
+    expect(isTurntableKey(press("T"))).toBe(true);
+    // Another script: the key's place counts.
+    expect(isTurntableKey({ ...press("t"), key: "е" })).toBe(true);
+    expect(isTurntableKey(press("t", { ctrlKey: true }))).toBe(false);
+    expect(isTurntableKey(press("t", { shiftKey: true }))).toBe(false);
+    expect(isTurntableKey(press("t", { altKey: true }))).toBe(false);
+    expect(isTurntableKey(press("r"))).toBe(false);
   });
 
   it("keeps the bars' heights out of the layout while a view is on", () => {

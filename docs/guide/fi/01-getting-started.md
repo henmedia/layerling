@@ -95,7 +95,7 @@ Palkissa näkyy myös suunnitelman nimi; napsauta sitä nimetäksesi suunnitelma
 
 ### Esikatselu ja esitys
 
-Kun haluat katsoa mallia ilman editoria ympärillä, [[Ctrl]]+[[Alt]]+[[P]] kytkee päälle {{ui:viewMode.preview}}n: valintanauha, otsikkorivi, alatunniste, objektiluettelo, ominaisuudet ja kamerapalkki katoavat, ja työtaso ruudukkoineen sekä näkymäkuutio jäävät. [[Ctrl]]+[[Alt]]+[[F]] kytkee päälle {{ui:viewMode.presentation}}n: vain malli jää, ilman työtasoa ja valintaa, ja selain täyttää näytön, mallin esittelyyn tai siistiä kuvakaappausta varten. Sama näppäin, [[Esc]] tai painike oikeassa yläkulmassa palauttaa kaiken ennalleen; molemmat löytyvät myös komentohausta. Ne toimivat 3D-editorissa, eivät luonnoksessa.
+Kun haluat katsoa mallia ilman editoria ympärillä, [[Ctrl]]+[[Alt]]+[[P]] kytkee päälle {{ui:viewMode.preview}}n: valintanauha, otsikkorivi, alatunniste, objektiluettelo, ominaisuudet ja kamerapalkki katoavat, ja työtaso ruudukkoineen sekä näkymäkuutio jäävät. [[Ctrl]]+[[Alt]]+[[F]] kytkee päälle {{ui:viewMode.presentation}}n: vain malli jää, ilman työtasoa ja valintaa, ja selain täyttää näytön, mallin esittelyyn tai siistiä kuvakaappausta varten. Sama näppäin, [[Esc]] tai painike oikeassa yläkulmassa palauttaa kaiken ennalleen; molemmat löytyvät myös komentohausta. Ne toimivat 3D-editorissa, eivät luonnoksessa. Esityksessä [[T]] tai painike {{ui:viewMode.turntable}} kiertää näkymää hitaasti mallin ympäri esittelyä tai lyhyttä näyttövideota varten; hiirellä vetäminen pysäyttää sen.
 
 ## Ensimmäinen osasi
 

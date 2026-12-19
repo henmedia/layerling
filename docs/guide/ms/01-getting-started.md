@@ -95,7 +95,7 @@ Bar itu juga memaparkan nama reka bentuk; klik padanya untuk menamakan semula re
 
 ### Pratonton dan persembahan
 
-Untuk melihat model tanpa editor di sekelilingnya, [[Ctrl]]+[[Alt]]+[[P]] menghidupkan {{ui:viewMode.preview}}: reben, baris tajuk, pengaki, senarai objek, sifat dan bar kamera hilang, manakala satah kerja dengan gridnya dan kiub pandangan kekal. [[Ctrl]]+[[Alt]]+[[F]] menghidupkan {{ui:viewMode.presentation}}: hanya model yang tinggal, tanpa satah kerja dan pilihan, dan pelayar memenuhi skrin, untuk menunjukkan reka bentuk atau untuk tangkapan skrin yang bersih. Kekunci yang sama, [[Esc]] atau butang di kanan atas mengembalikan semuanya seperti asal; kedua-duanya juga ada dalam carian perintah. Ia berfungsi dalam editor 3D, bukan dalam lakaran.
+Untuk melihat model tanpa editor di sekelilingnya, [[Ctrl]]+[[Alt]]+[[P]] menghidupkan {{ui:viewMode.preview}}: reben, baris tajuk, pengaki, senarai objek, sifat dan bar kamera hilang, manakala satah kerja dengan gridnya dan kiub pandangan kekal. [[Ctrl]]+[[Alt]]+[[F]] menghidupkan {{ui:viewMode.presentation}}: hanya model yang tinggal, tanpa satah kerja dan pilihan, dan pelayar memenuhi skrin, untuk menunjukkan reka bentuk atau untuk tangkapan skrin yang bersih. Kekunci yang sama, [[Esc]] atau butang di kanan atas mengembalikan semuanya seperti asal; kedua-duanya juga ada dalam carian perintah. Ia berfungsi dalam editor 3D, bukan dalam lakaran. Dalam persembahan, [[T]] atau butang {{ui:viewMode.turntable}} memutar paparan perlahan-lahan mengelilingi model, untuk menunjukkannya atau untuk video skrin yang pendek; menyeret dengan tetikus menahannya.
 
 ## Bahagian pertama anda
 
