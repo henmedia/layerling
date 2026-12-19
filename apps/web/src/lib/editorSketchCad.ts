@@ -142,6 +142,16 @@ function requestSketchCad(message: Record<string, unknown>, timeoutMs = SKETCH_C
   });
 }
 
+/** Terminates the sketch CAD worker when no build is waiting so its OCCT WASM heap is freed. */
+export function releaseIdleSketchCadWorker() {
+  if (sketchCadPending.size > 0 || !sketchCadWorker) return false;
+  sketchCadWorker.terminate();
+  sketchCadGate?.dispose();
+  sketchCadWorker = null;
+  sketchCadGate = null;
+  return true;
+}
+
 /** A stored body meshed again on the sketch worker (lib/cadMeshRelief.ts): its triangles in the body's own place, or null when the kernel could not. */
 export async function remeshCadBrep(brep: string, deflection: CadModifierDeflection, capped: CadModifierDeflection) {
   const response = await requestSketchCad({ type: "remesh", brep, deflection, capped });

@@ -266,6 +266,17 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
   });
 }
 
+/** Terminates the geometry worker when no request is pending so its WASM heap and mesh caches are freed. */
+export function releaseIdleGeometryWorker() {
+  if (pending.size > 0 || !worker) return false;
+  worker.terminate();
+  worker = null;
+  workerReady = null;
+  simplifySourceInWorker = null;
+  moldMasterInWorker = null;
+  return true;
+}
+
 /**
  * Starts the worker and loads Manifold in it while the editor is idle, as the page does for
  * itself, so the first cut does not wait for both.

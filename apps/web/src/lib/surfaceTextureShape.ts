@@ -814,6 +814,14 @@ function ensureWorker() {
   return next;
 }
 
+/** Terminates the surface texture worker when no job is pending so its cached images are freed. */
+export function releaseIdleSurfaceTextureWorker() {
+  if (pending.size > 0 || !worker) return false;
+  worker.terminate();
+  worker = null;
+  return true;
+}
+
 /** Texture a body's triangles on the worker; where none can run, right here. */
 export function textureSurfaceOffThread(positions: Float64Array, settings: SurfaceTextureSettings, maxTriangles?: number): Promise<SurfaceTextureOutcome> {
   const onPage = () => {

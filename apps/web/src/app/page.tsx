@@ -107,7 +107,7 @@ import {
   placementWorkplaneFingerprint,
   type PlacementWorkplane,
 } from "@/lib/placementWorkplaneFrame";
-import { dedupeProjectAssets } from "@/lib/projectAssets";
+import { dedupeProjectAssets, dedupeProjectAssetsKeepingBytes } from "@/lib/projectAssets";
 import { formatFileSize } from "@/lib/formatFileSize";
 import { hydrateProjectShapeState, idleStoredProjectIds, nextProjectRevision, reconcileLoadedProjectShapeCacheEntry, settledProjectSaves, type ImportedMeshResource } from "@/lib/projectShapePersistence";
 import { ToolbarHistoryIcon, ToolbarImportIcon } from "@/components/toolbarIcons";
@@ -553,7 +553,7 @@ function projectShapeCacheEntry(
     shapes: hydrated.entries[hydrated.index]?.shapes ?? shapes,
     history: hydrated.entries,
     historyIndex: hydrated.index,
-    assets: dedupeProjectAssets(assets),
+    assets: dedupeProjectAssetsKeepingBytes(assets),
     attachments,
   };
 }
@@ -634,7 +634,7 @@ function projectShapeCacheEntryFromEditor(
     shapes,
     history,
     historyIndex: Math.min(Math.max(0, historyIndex), history.length - 1),
-    assets: dedupeProjectAssets(assets),
+    assets: dedupeProjectAssetsKeepingBytes(assets),
     attachments,
   };
 }
@@ -1009,6 +1009,7 @@ function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEn
 async function deleteProjectShapes(projectId: string) {
   const database = await openProjectShapesDb();
   knownProjectResourceKeys.delete(projectId);
+  newestRequestedRevision.delete(projectId);
   return closingOnFailure(database, new Promise<void>((resolve, reject) => {
     const transaction = database.transaction([PROJECT_SHAPES_STORE_NAME, PROJECT_SHAPE_RESOURCES_STORE_NAME], "readwrite");
     transaction.objectStore(PROJECT_SHAPES_STORE_NAME).delete(projectId);
@@ -1114,7 +1115,9 @@ async function deleteHiddenCopies(designs: ReadonlyArray<Pick<DashboardProject, 
   for (const projectId of toDelete) {
     await deleteProjectShapes(projectId);
     void deleteDesignThumbnail(projectId);
+    void deleteSketchDraft(projectId).catch(() => undefined);
   }
+  if (toDelete.size > 0) removeDesignStorage([...toDelete]);
 }
 
 /** The stored designs no card points to, with name and creation time read from their package. */
@@ -2617,6 +2620,9 @@ export default function Home() {
           delete projectShapeSaveQueuesRef.current[snapshot.projectId];
         }
         releaseIdleProjectShapesRef.current();
+        if (activeProjectIdRef.current === null && Object.keys(projectShapeSaveQueuesRef.current).length === 0) {
+          lylProjectModuleLoaded?.forgetProjectPackingCaches();
+        }
       });
   }, [diagnoseSaveFailure]);
 
@@ -2935,6 +2941,9 @@ export default function Home() {
       projectIds.forEach((projectId) => delete next[projectId]);
       return next;
     });
+    if (activeProjectIdRef.current && projectIds.includes(activeProjectIdRef.current)) {
+      setActiveProjectId(null);
+    }
     projectIds.forEach((projectId) => {
       if (!STATIC_EXPORT_BUILD) void fetch(`/api/project-thumbnail?projectId=${encodeURIComponent(projectId)}`, { method: "DELETE" }).catch(() => undefined);
       knownDesignThumbnails.delete(projectId);

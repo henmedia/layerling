@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { fitCameraDepthRange, syncViewCube, toggleCameraProjection, type CameraRig } from "@/components/workplane/cameraRig";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
+import { isDesignViewSuppressed } from "@/lib/designStorageCleanup";
 import { readDesignView, readSavedViews, SAVED_VIEW_KEYS, writeDesignView, writeSavedViews, type DesignView } from "@/lib/designView";
 import { t } from "@/lib/i18n";
 
@@ -16,6 +17,10 @@ const rememberedCameraViews = new Map<string, DesignView>();
 
 /** The view is taken down while a sketch is open; it comes back looking where it looked (#150). */
 export function rememberCameraView(projectId: string | null | undefined, state: ThreeState) {
+  if (isDesignViewSuppressed(projectId)) {
+    if (projectId) rememberedCameraViews.delete(projectId);
+    return;
+  }
   rememberedCameraViews.set(projectId ?? "", cameraViewOf(state));
 }
 
@@ -120,7 +125,12 @@ export function useDesignViews(options: DesignViewOptions) {
     let timer = 0;
     const save = () => {
       window.clearTimeout(timer);
-      writeDesignView(projectIdRef.current, cameraViewOf(state));
+      const id = projectIdRef.current;
+      if (isDesignViewSuppressed(id)) {
+        if (id) rememberedCameraViews.delete(id);
+        return;
+      }
+      writeDesignView(id, cameraViewOf(state));
     };
     const saveSoon = () => {
       window.clearTimeout(timer);
@@ -146,7 +156,8 @@ export function useDesignViews(options: DesignViewOptions) {
   useEffect(() => {
     if (!readyRef.current) return;
     const state = optionsRef.current.threeRef.current;
-    if (state) writeDesignView(optionsRef.current.projectIdRef.current, cameraViewOf(state));
+    const id = optionsRef.current.projectIdRef.current;
+    if (state && !isDesignViewSuppressed(id)) writeDesignView(id, cameraViewOf(state));
   }, [options.orthographicView]);
 
   /** Shift+7, 8, 9 or 0: the view as it is now - turn, pan, zoom and projection - goes into the slot. */
