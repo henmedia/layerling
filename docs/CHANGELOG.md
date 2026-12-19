@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Snap row at the foot of the properties: no stray line (Issue #2870, math-GH):** When the properties were scrolled a little, the strip with the snap grid faded out at its top, but its divider line stayed where the strip begins and hung alone over the cards. The line is now part of the fade and appears where the strip turns solid, in the light and the dark theme.
+
 > [!IMPORTANT]
 > **Please save and reload all open layerling tabs.** This version changes how designs are stored in your browser, so
 > that large designs save faster. It does so only when no older tab is open, but a tab that still runs version 1.205.0
