@@ -24,6 +24,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Grating platform, entry stairs and caged ladder are exact bodies:** They used to be left out of STEP files without a word, as parts and as holes, and fillets and chamfers had to rebuild them from their triangles first. Now they go into STEP files with the volume and size the editor shows, cut as holes, and take the edge tools directly; the hoops of the ladder's cage are true half ellipses. Hollowing the platform or the ladder, bars with nothing inside, is declined at once instead of after seconds. A new check makes sure every shape in the library comes in as an exact body.
 
+- **Whole-project check, fifteenth pass, part 26 (every shape through save and open):** Over the AI bridge, setting a slot's end ratio to 1 or a cove's land or radius out of range was overwritten by the raw value after it had been clamped; update_object now clamps them as create_shape does.
+
 - **Whole-project check, fifteenth pass, part 25 (Gridfinity under random settings):** The drawer size read from a Gridfinity baseplate with puzzle edges counted the puzzle tabs, so filling the drawer with it again added padding and took the puzzle edges away; it now gives the plate's own size.
 
 - **Whole-project check, fifteenth pass, part 24 (molds under random settings):** A two-part mold with a following shell on a tilted part could take over a minute and give a huge mesh; it now takes a fraction of a second (70 s down to 0.13 s). The ridge keys of a slip mold no longer poke into the base piece when the base seam sits near the rim, and a relief die made from a tapered part no longer leaves an open edge round its foot.
