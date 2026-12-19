@@ -8067,7 +8067,21 @@ export function WorkplaneViewport({
     syncViewCube(state, viewCubeRef.current);
     state.needsRender = true;
   }, [printCheckRequest]);
-  const pickOnlyPointer = usePickOnlyPointer(pickOnly, pickShape);
+  const pickOnlyPointerBase = usePickOnlyPointer(pickOnly, pickShape);
+  // In the presentation and the History view a plain left drag turns the view, in every mouse scheme: the camera has
+  // its left button switched off for the editor's own drags, so the turn is started here by hand (#2876: with Bambu
+  // Studio steering, a left drag did nothing in the presentation).
+  const pickOnlyPointer = useMemo(() => ({
+    ...pickOnlyPointerBase,
+    onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => {
+      pickOnlyPointerBase.onPointerDown(event);
+      const state = threeRef.current;
+      if (!state?.turnWithLeftButton) return;
+      if (event.button !== 0 || event.pointerType === "touch" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      state.turnWithLeftButton(event.nativeEvent);
+    },
+  }), [pickOnlyPointerBase]);
   useViewportKeyboardHooks(threeRef);
   const pickOnlyKey = pickOnly ? pickOnly.ids.join("\0") : null;
   useEffect(() => {
