@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, nineteenth pass, part 5 (view):** View: in the pick-only view, pressing on a body, dragging away to turn the view and coming back no longer picks it, and the height snap shows no guides when there is nothing to snap to.
+
 - **Whole-project check, eighteenth pass, part 11 (building bricks, the rest):** Building bricks, for bricks placed from now on: a hollow brick with pin holes builds its exact body many times faster (20 x 2 studs 65 s -> 0.8 s, 5 x 6 studs 12.6 s -> 2.3 s), a hollow cone almost twice as fast (10.3 s -> 5.6 s), and on a brick with axle holes and studs in the centre the cross hole now goes through the centre stud, so an axle fits. Bricks already in a design keep their body unchanged.
 
 - **Whole-project check, eighteenth pass, part 8 (surface patterns and AI bridge):** Surface patterns: spreading the cells of a pattern over a dense surface is 1.1 to 1.6 times faster (sphere 239 ms -> 147 ms, vase 2.2 s -> 2.1 s), with the same result; renaming an attachment through the AI bridge to the name it already has no longer saves the design again.
