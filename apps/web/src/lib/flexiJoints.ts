@@ -287,6 +287,7 @@ function jointSite(runtime: ManifoldToplevel, alongUp: ManifoldSolid, u: number,
 function planJoints(runtime: ManifoldToplevel, body: ManifoldSolid, positions: readonly number[], options: FlexiOptions, created: { delete?: () => void }[]): FlexiJointPlan[] | FlexiError {
   const alongUp = body.transform(ALONG_UP);
   created.push(alongUp);
+  const startU = body.boundingBox().min[0];
   const plans: FlexiJointPlan[] = [];
   for (const [index, u] of positions.entries()) {
     const site = jointSite(runtime, alongUp, u, created);
@@ -303,20 +304,25 @@ function planJoints(runtime: ManifoldToplevel, body: ManifoldSolid, positions: r
       const { bulge, foot } = flexiKnuckleProfile(knuckle, height);
       if (bulge < MIN_BULGE) return { code: "tooFlat", joint: index + 1, value: height };
       const ring = flexiRingRadius(knuckle, options.clearance);
-      // The ring round the socket must lie in the body all round, or the socket breaks open at the side.
-      // Each is listed as it is made, so a failure in the next step leaves none behind.
-      const disc = runtime.CrossSection.circle(ring, 48);
-      created.push(disc);
-      const column = disc.extrude(height - 2 * KNUCKLE_FOOT);
-      created.push(column);
-      const probe = column.translate([u, site.v, site.bottom + KNUCKLE_FOOT]);
-      created.push(probe);
-      const inside = body.intersect(probe);
-      created.push(inside);
-      const neck = flexiNeck(knuckle, foot, options.clearance, options.swing);
-      if (inside.volume() >= 0.97 * probe.volume() && neck) {
-        plan = { u, v: site.v, bottom: site.bottom, top: site.top, knuckle, foot, bulge, ring, neck: neck.neck, opening: neck.opening, swing: neck.swing, halfWidth: site.halfWidth };
-        break;
+      // For the first joint, the clearance cutout round the socket reaches `ring + clearance` back into link 0.
+      // If that reaches past the body's start, link 0 is sliced into three detached pieces (the knuckle+neck in the
+      // middle and two loose wings). Try a smaller knuckle so the neck stays anchored to link 0.
+      if (index > 0 || u - startU > ring + options.clearance + 0.05) {
+        // The ring round the socket must lie in the body all round, or the socket breaks open at the side.
+        // Each is listed as it is made, so a failure in the next step leaves none behind.
+        const disc = runtime.CrossSection.circle(ring, 48);
+        created.push(disc);
+        const column = disc.extrude(height - 2 * KNUCKLE_FOOT);
+        created.push(column);
+        const probe = column.translate([u, site.v, site.bottom + KNUCKLE_FOOT]);
+        created.push(probe);
+        const inside = body.intersect(probe);
+        created.push(inside);
+        const neck = flexiNeck(knuckle, foot, options.clearance, options.swing);
+        if (inside.volume() >= 0.97 * probe.volume() && neck) {
+          plan = { u, v: site.v, bottom: site.bottom, top: site.top, knuckle, foot, bulge, ring, neck: neck.neck, opening: neck.opening, swing: neck.swing, halfWidth: site.halfWidth };
+          break;
+        }
       }
       knuckle *= 0.85;
     }
