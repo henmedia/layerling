@@ -388,7 +388,7 @@ import { pattiesPlanOfShape } from "@/lib/pattiesGeometry";
 import { pattiesMotifFromSvg } from "@/lib/pattiesMotif";
 import { sceneWithVaseAccessories, vaseAccessoryKindName, vaseAccessoryName, vaseShapePatch } from "@/lib/vaseShape";
 import { moveFrame, movesAlongShapeAxes, screenAlignedNudge } from "@/lib/keyboardNudge";
-import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, mcpCheckEnum, mcpCheckFiniteNumbers, mcpCheckPositiveNumbers, mcpExplicitIds, mcpLiveProjectSaveFields, mcpResolveObjectIds, mcpResolveTargetShape, mcpShapeParams, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
+import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, mcpCheckEnum, mcpCheckFiniteNumbers, mcpCheckPositiveNumbers, mcpEdgeTreatmentUnchanged, mcpExplicitIds, mcpLiveProjectSaveFields, mcpResolveObjectIds, mcpResolveTargetShape, mcpShapeParams, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
 import { EXACT_MESH_FAILED_MESSAGE, EXACT_MESH_TIME_MESSAGE, exactMeshFreeformShare } from "@/lib/cadMeshExactMessages";
 import type { CadFaceInfo, CadModifierComponentMesh, CadModifierDeflection, CadModifierDisplayEdge, CadModifierEdge, CadModifierEnclosurePart, CadModifierExactReport, CadModifierFaces, CadModifierGridfinityPart, CadModifierHelicalGearPart, CadModifierHirthPart, CadModifierKind, CadModifierMeshPart, CadModifierPrimitivePart, CadModifierProfilePart, CadModifierQuality, CadModifierSpringPart, CadModifierThreadPart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
 import { getSectionBounds, sectionAxisLetter, sectionFrameFromWorkplane, sectionMeshInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
@@ -14216,9 +14216,27 @@ export function LayerlingEditor({
     const newer = history.length > index + 1 ? newerEdgeTreatmentsToRelay(target, entry.id) : [];
     if (!newer) throw new Error("A hollowing, an offset, deleted faces or a texture was laid after this treatment and cannot be laid again by itself: take it back first");
     if (params.amount === undefined && params.chamferAngle === undefined && params.endAmount === undefined) throw new Error("Give the new amount (or chamferAngle, or endAmount)");
+    const restored = restoreShapeBeforeEdgeTreatment(target, entry);
+    const resizedSinceEntry = Math.abs(shapeWidth(restored) - shapeWidth(entry.before)) > 1e-4
+      || Math.abs(shapeDepth(restored) - shapeDepth(entry.before)) > 1e-4
+      || Math.abs(restored.height - entry.before.height) > 1e-4;
+    if (newer.length === 0 && !resizedSinceEntry && !meshNumberedEdgeEntry(entry) && mcpEdgeTreatmentUnchanged(feature, params)) {
+      return {
+        object: mcpShapeSummary(target),
+        changed: {
+          index,
+          kind: feature.kind,
+          amount: feature.amount,
+          ...(feature.chamferAngle !== undefined ? { chamferAngle: feature.chamferAngle } : {}),
+          ...(feature.endAmount !== undefined ? { endAmount: feature.endAmount } : {}),
+          ...(feature.outward ? { outward: true } : {}),
+        },
+        relaid: 0,
+        skipped: 0,
+      };
+    }
     const fingerprint = projectShapesFingerprint([target]);
     const projectId = projectInfoRef.current.projectId;
-    const restored = restoreShapeBeforeEdgeTreatment(target, entry);
     const resolvedEdgeIds = await resolveEditedEdgeIds(target, restored, entry);
     let rebuilt: WorkplaneShape | null = null;
     await edgeTreatedShape(restored, {

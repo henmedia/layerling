@@ -428,6 +428,49 @@ export function mcpCheckEnum(
 }
 
 /**
+ * Reports whether `change_edge_treatment` asks for the exact same size, direction, chamfer angle, and end radius
+ * already stored on `feature`, so repeating the same call does not rebuild geometry or push a duplicate undo step.
+ */
+export function mcpEdgeTreatmentUnchanged(
+  feature: {
+    kind: "fillet" | "chamfer" | "chamfillet";
+    amount: number;
+    chamferAngle?: number;
+    endAmount?: number;
+    concave?: boolean;
+    outward?: boolean;
+  },
+  params: Record<string, unknown>,
+  minAmount = 0.05,
+): boolean {
+  if (params.amount === "largest") return false;
+  const rawAmount = params.amount === undefined || params.amount === null
+    ? (feature.outward ? -feature.amount : feature.amount)
+    : params.amount;
+  if (typeof rawAmount !== "number" || !Number.isFinite(rawAmount) || rawAmount === 0) return false;
+  const nextOutward = (feature.kind === "fillet" || feature.kind === "chamfer") && !feature.concave && rawAmount < 0;
+  const nextAmount = Math.max(minAmount, Math.abs(rawAmount));
+  if (Math.abs(nextAmount - feature.amount) > 1e-6 || nextOutward !== Boolean(feature.outward)) return false;
+  if (feature.kind !== "fillet") {
+    const rawAngle = params.chamferAngle === undefined || params.chamferAngle === null
+      ? (feature.chamferAngle ?? 45)
+      : params.chamferAngle;
+    if (typeof rawAngle !== "number" || !Number.isFinite(rawAngle)) return false;
+    const clampedAngle = Math.max(feature.kind === "chamfillet" ? 15 : 5, Math.min(feature.kind === "chamfillet" ? 75 : 85, rawAngle));
+    if (Math.abs(clampedAngle - (feature.chamferAngle ?? 45)) > 1e-6) return false;
+  } else {
+    const clearsEnd = params.endAmount === null || params.endAmount === 0;
+    const rawEnd = clearsEnd ? undefined : (params.endAmount ?? feature.endAmount);
+    if (rawEnd !== undefined && (typeof rawEnd !== "number" || !Number.isFinite(rawEnd))) return false;
+    const nextEnd = !feature.concave && !nextOutward && rawEnd !== undefined ? Math.max(minAmount, rawEnd) : undefined;
+    if (nextEnd === undefined ? feature.endAmount !== undefined : feature.endAmount === undefined || Math.abs(nextEnd - feature.endAmount) > 1e-6) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
  * Resolves a single MCP target object: when id is omitted (undefined or null), falls back to the single selected
  * object; when id is given, requires it to be a non-empty string matching an object in `pool` instead of falling back.
  */
