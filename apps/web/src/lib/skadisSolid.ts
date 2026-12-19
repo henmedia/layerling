@@ -89,16 +89,20 @@ type Vec3 = { x: number; y: number; z: number };
  *
  * Built in the shape's own frame (y up, the bottom at y = 0, centred on x and z), the back face at z = -depth / 2.
  */
-export function skadisRailSolid(cad: OcctKernel, { width, height, depth, slot, slots, stop }: SkadisCadRail): ShapeHandle {
+export function skadisRailSolid(cad: OcctKernel, fields: SkadisCadRail): ShapeHandle {
+  return withSolidHandles(cad, (own) => buildSkadisRailSolid(cad, own, fields));
+}
+
+function buildSkadisRailSolid(cad: OcctKernel, own: OwnShape, { width, height, depth, slot, slots, stop }: SkadisCadRail): ShapeHandle {
   const back = -depth / 2;
-  const plate = cad.makeBoxFromCorners({ x: -width / 2, y: 0, z: back }, { x: width / 2, y: height, z: depth / 2 });
+  const plate = own(cad.makeBoxFromCorners({ x: -width / 2, y: 0, z: back }, { x: width / 2, y: height, z: depth / 2 }));
   /** The one solid a boolean or a sewing left; throws when there is none or there are several. */
   const oneSolid = (shape: ShapeHandle, what: string) => {
-    const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid");
+    const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid").map(own);
     if (solids.length !== 1) throw new Error(`The ${what} came out as ${solids.length} solids`);
     return solids[0];
   };
-  const polygon = (points: Vec3[]) => cad.makeFace(cad.makeWire(points.map((point, index) => cad.makeLineEdge(point, points[(index + 1) % points.length]))));
+  const polygon = (points: Vec3[]) => own(cad.makeFace(own(cad.makeWire(points.map((point, index) => own(cad.makeLineEdge(point, points[(index + 1) % points.length])))))));
   // Half the cross-section as (half width, depth into the back); it starts behind the back face, so no skin is left.
   const half = railSlotHalfProfile(slot);
   // The cutters reach this far below the bottom edge, for the same reason.
@@ -107,9 +111,9 @@ export function skadisRailSolid(cad: OcctKernel, { width, height, depth, slot, s
   /** The round slot about x = 0: the cross-section run up to the stop, and half of it turned over the top for the stop. */
   const roundCutter = () => {
     const section = [...half.slice(1, -1), ...half.slice(1, -1).reverse().map(([x, d]): [number, number] => [-x, d])];
-    const run = cad.extrude(polygon(section.map(([x, d]) => ({ x, y: -below, z: back + d }))), 0, stop + below, 0);
-    const end = cad.revolve(polygon(half.map(([x, d]) => ({ x, y: stop, z: back + d }))), { point: { x: 0, y: stop, z: 0 }, direction: { x: 0, y: 0, z: 1 } }, Math.PI);
-    return oneSolid(cad.unifySameDomain(cad.fuse(run, end)), "slot back's slot");
+    const run = own(cad.extrude(polygon(section.map(([x, d]) => ({ x, y: -below, z: back + d }))), 0, stop + below, 0));
+    const end = own(cad.revolve(polygon(half.map(([x, d]) => ({ x, y: stop, z: back + d }))), { point: { x: 0, y: stop, z: 0 }, direction: { x: 0, y: 0, z: 1 } }, Math.PI));
+    return oneSolid(own(cad.unifySameDomain(own(cad.fuse(run, end)))), "slot back's slot");
   };
 
   /**
@@ -131,11 +135,11 @@ export function skadisRailSolid(cad: OcctKernel, { width, height, depth, slot, s
       });
     }
     // The kernel may sew the faces with their inside out; a cutter turned so would cut nothing.
-    const sewn = oneSolid(cad.sewAndSolidify(faces), "slot back's slot");
-    return cad.getVolume(sewn) < 0 ? cad.reverseShape(sewn) : sewn;
+    const sewn = oneSolid(own(cad.sewAndSolidify(faces)), "slot back's slot");
+    return cad.getVolume(sewn) < 0 ? own(cad.reverseShape(sewn)) : sewn;
   };
 
   const cutter = slot === "octagon" ? octagonCutter() : roundCutter();
   if (!cad.isValid(cutter) || !(cad.getVolume(cutter) > 0)) throw new Error("The slot back's slot is not a valid solid");
-  return oneSolid(cad.unifySameDomain(cad.cutAll(plate, slots.map((x) => cad.translate(cutter, x, 0, 0)))), "slot back");
+  return oneSolid(own(cad.unifySameDomain(own(cad.cutAll(plate, slots.map((x) => own(cad.translate(cutter, x, 0, 0))))))), "slot back");
 }

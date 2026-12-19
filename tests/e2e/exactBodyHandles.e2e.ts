@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { cad } from "./exactBodyChecks";
 import { cadModifierEnclosureForShape } from "@/lib/cadProfileExtrusion";
 import { enclosurePartSolid } from "@/lib/enclosureSolid";
-import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import type { WorkplaneShape } from "@/types/layerling";
 
 function part(id: string, changes: Partial<WorkplaneShape> = {}) {
@@ -29,6 +29,27 @@ describe("Lifetime of exact CAD construction handles", () => {
       cad.release(second);
       expect(cad.shapeCount).toBe(before);
       expect(cad.getVolume(earlier)).toBeCloseTo(6, 9);
+    } finally {
+      cad.releaseSince(mark);
+    }
+  });
+
+  it.each(["round", "octagon"] as const)("keeps just the result of the %s slot back, including on repeated builds", (slot) => {
+    const mark = cad.checkpoint();
+    try {
+      const asset = libraryShapeAssets.find((entry) => entry.id === "skadisRail")!;
+      const shape = { ...makeShapeFromAsset(asset), hole: false, skadisRailSlot: slot };
+      const input = cadModifierEnclosureForShape(shape);
+      if (!input) throw new Error("Missing exact body for the slot back");
+      const before = cad.shapeCount;
+      const first = enclosurePartSolid(cad, input);
+      expect(cad.shapeCount - before).toBe(1);
+      const second = enclosurePartSolid(cad, input);
+      expect(cad.shapeCount - before).toBe(2);
+      cad.release(first);
+      expect(cad.isValid(second)).toBe(true);
+      cad.release(second);
+      expect(cad.shapeCount).toBe(before);
     } finally {
       cad.releaseSince(mark);
     }
