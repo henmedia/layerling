@@ -17,6 +17,9 @@ function profileRuns(input: PictureFrameSettings) {
   const breaks = [s.edgeBreak / d.faceWidth, 1 - s.edgeBreak / d.faceWidth, ...pictureFrameProfileBreaks(s.profile, d.faceWidth)];
   // A ruled loft can reverse a symmetric run to shorten a diagonal. Split it at its extremum.
   if (s.profile === "channel" || s.profile === "bead") breaks.push(0.5);
+  // Without an edge break the inner bead of ogee (0.8..1) and astragal (0.74..1) is symmetric too.
+  if (s.edgeBreak === 0 && s.profile === "ogee") breaks.push(0.9);
+  if (s.edgeBreak === 0 && s.profile === "astragal") breaks.push(0.875);
   for (const t of breaks) {
     const index = ts.findIndex((v) => Math.abs(v - t) < 1e-8);
     if (index >= 0) stops.add(index + 2);
