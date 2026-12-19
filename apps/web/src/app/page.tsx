@@ -656,10 +656,8 @@ function openProjectShapesConnection() {
   if (typeof window === "undefined" || !window.indexedDB) {
     return Promise.reject<IDBDatabase>(new Error("Project shape storage is unavailable"));
   }
-  // Asks the other tabs in the background; until the answer is in, the storage is used as it stands.
-  const policy = sessionRaisePolicy();
-  policy.start();
-  return openProjectShapesDatabase(window.indexedDB, policy);
+  // A storage that can still be raised asks the other tabs in the background; until the answer is in, it is used as it stands.
+  return openProjectShapesDatabase(window.indexedDB, sessionRaisePolicy());
 }
 
 /**

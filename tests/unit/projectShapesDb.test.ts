@@ -162,6 +162,36 @@ describe("opening the designs kept in the browser", () => {
     expect(browser.state.version).toBe(3);
   });
 
+  it("asks the other tabs only when the storage can still be raised", async () => {
+    const start = vi.fn();
+    const gate = { ...openGate(), raiseAllowed: () => false, start };
+    await openProjectShapesDatabase(browserWith(PROJECT_SHAPES_DB_VERSION, BOTH).factory, gate);
+    expect(start).not.toHaveBeenCalled();
+    await openProjectShapesDatabase(browserWith(0, []).factory, gate);
+    expect(start).not.toHaveBeenCalled();
+    await openProjectShapesDatabase(browserWith(PROJECT_SHAPES_LEGACY_DB_VERSION, BOTH).factory, gate);
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives up on an open that queues behind a blocked raise and never gets the blocked event", async () => {
+    vi.useFakeTimers();
+    const request: FakeRequest = {};
+    const factory = { open: () => request } as unknown as IDBFactory;
+    const refused = expect(openProjectShapesDatabase(factory)).rejects.toThrow("busy in another tab");
+    await vi.advanceTimersByTimeAsync(15_000);
+    await refused;
+    request.result = { close: vi.fn() };
+    request.onsuccess?.();
+    expect((request.result as { close: () => void }).close).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets a connection go when another tab raises the version", async () => {
+    const browser = browserWith(PROJECT_SHAPES_DB_VERSION, BOTH);
+    const database = await openProjectShapesDatabase(browser.factory);
+    (database as unknown as { onversionchange: () => void }).onversionchange();
+    expect(browser.closed).toHaveBeenCalledTimes(1);
+  });
+
   it("opens a database a newer layerling has raised further, as it stands", async () => {
     const browser = browserWith(PROJECT_SHAPES_DB_VERSION + 1, BOTH);
     await expect(openProjectShapesDatabase(browser.factory, openGate())).resolves.toBeTruthy();
@@ -264,6 +294,15 @@ describe("checking for a newer stored revision", () => {
     findNewerRevision(second.store, "p", 5, none, vi.fn());
     second.requests[0].onsuccess?.(new Event("success"));
     expect(none).toHaveBeenCalledWith(false);
+    vi.unstubAllGlobals();
+  });
+
+  it("counts numbers only: the range ends at Infinity, so another type never looks newer", () => {
+    const bound = vi.fn((...args: unknown[]) => args);
+    vi.stubGlobal("IDBKeyRange", { bound });
+    const { store } = fakeStore(true, [undefined]);
+    findNewerRevision(store, "p", 5, vi.fn(), vi.fn());
+    expect(bound).toHaveBeenCalledWith(["p", 5], ["p", Infinity], true, false);
     vi.unstubAllGlobals();
   });
 

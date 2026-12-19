@@ -15,7 +15,7 @@ export const PROJECT_REVISION_INDEX = "byIdAndRevision";
 const PROJECT_SHAPES_BLOCKED_WAIT_MS = 15_000;
 
 /** What the raise to version 4 asks of its caller; see RaisePolicy. */
-type RaiseGate = Pick<RaisePolicy, "raiseAllowed" | "proceed" | "failed">;
+type RaiseGate = Pick<RaisePolicy, "raiseAllowed" | "proceed" | "failed"> & Partial<Pick<RaisePolicy, "start">>;
 
 function bothStoresIn(database: IDBDatabase) {
   return [PROJECT_SHAPES_STORE_NAME, PROJECT_SHAPE_RESOURCES_STORE_NAME].every((name) => database.objectStoreNames.contains(name));
@@ -28,8 +28,12 @@ function bothStoresIn(database: IDBDatabase) {
 function openAsItStands(factory: IDBFactory) {
   return new Promise<IDBDatabase | null>((resolve, reject) => {
     let missing = false;
-    let blockedTimer: ReturnType<typeof setTimeout> | undefined;
     let gaveUp = false;
+    // Started at once, not only on "blocked": an open that queues behind a raise another tab keeps blocked never gets that event.
+    const blockedTimer = setTimeout(() => {
+      gaveUp = true;
+      reject(new Error("Project shape storage is busy in another tab"));
+    }, PROJECT_SHAPES_BLOCKED_WAIT_MS);
     const request = factory.open(PROJECT_SHAPES_DB_NAME);
     request.onupgradeneeded = () => {
       // Without a version this would create an empty database. Undone.
@@ -45,18 +49,18 @@ function openAsItStands(factory: IDBFactory) {
       }
       reject(request.error ?? new Error("Could not open project shape storage"));
     };
-    request.onblocked = () => {
-      blockedTimer = setTimeout(() => {
-        gaveUp = true;
-        reject(new Error("Project shape storage is busy in another tab"));
-      }, PROJECT_SHAPES_BLOCKED_WAIT_MS);
-    };
     request.onsuccess = () => {
       clearTimeout(blockedTimer);
       if (gaveUp) request.result.close();
-      else resolve(request.result);
+      else resolve(yieldToNewerVersion(request.result));
     };
   });
+}
+
+/** A connection that closes when another tab wants to raise the version, so it never keeps that tab waiting. */
+function yieldToNewerVersion(database: IDBDatabase) {
+  database.onversionchange = () => database.close();
+  return database;
 }
 
 /** Opens at exactly `version`. `gate` is asked when an existing database is about to be raised. */
@@ -105,7 +109,7 @@ function openVersion(factory: IDBFactory, version: number, gate?: RaiseGate) {
       clearTimeout(blockedTimer);
       // Opened after all, once nobody waits for it: left open it would block the next upgrade.
       if (gaveUp) request.result.close();
-      else resolve(request.result);
+      else resolve(yieldToNewerVersion(request.result));
     };
   });
 }
@@ -144,7 +148,10 @@ export async function openProjectShapesDatabase(factory: IDBFactory, gate?: Rais
     existing.close();
     throw new Error("Project shape storage was changed by a newer version");
   }
-  if (existing.version >= PROJECT_SHAPES_DB_VERSION || !gate?.raiseAllowed()) return existing;
+  if (existing.version >= PROJECT_SHAPES_DB_VERSION) return existing;
+  // Only a database that can still be raised needs the other tabs asked.
+  gate?.start?.();
+  if (!gate?.raiseAllowed()) return existing;
   existing.close();
   try {
     return await openVersion(factory, PROJECT_SHAPES_DB_VERSION, gate);
@@ -169,8 +176,8 @@ export function findNewerRevision(
   let request: IDBRequest;
   let isNewer: (result: unknown) => boolean;
   if (store.indexNames.contains(PROJECT_REVISION_INDEX)) {
-    // An array sorts after every number, so this range is "the same id, a revision above this one".
-    const range = IDBKeyRange.bound([projectId, revision], [projectId, []], true, true);
+    // Numbers only: Infinity closes the range above every number, so a revision of another type never counts as newer.
+    const range = IDBKeyRange.bound([projectId, revision], [projectId, Infinity], true, false);
     request = store.index(PROJECT_REVISION_INDEX).getKey(range);
     isNewer = (result) => result !== undefined;
   } else {
