@@ -236,7 +236,7 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
   const backText = backSunk ? { ...backSunk, ...(backInfo?.clipped ? { clipped: true } : {}), ...(backInfo?.size !== undefined ? { fitted: backInfo.size } : {}) } : undefined;
   // A layer the change leaves as it was (the same outline, height and place) is taken over as it is, not built again:
   // text typed on the back then builds the bottom layer only.
-  const before = new Map(previous.map((part) => [part.id, part]));
+  const before = new Map(previous.filter((part) => !part.sketchProfile?.backFill).map((part) => [localIdBase(part.id), part]));
   const parts = await Promise.all(layers.map(async (layer, index) => {
     const height = heightOf(index);
     const profile = iconLayerProfile(area, layer, holes[index], flushes[index], index === bottomIndex ? backText : undefined);
@@ -247,13 +247,14 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
       .add(new THREE.Vector3(place.x, place.elevation, place.z))
       .addScaledVector(up, below[index] + height / 2);
     const elevation = Math.round((middle.y - height / 2) * 1000) / 1000;
-    const old = ids[index] ? before.get(ids[index]!) : undefined;
+    const old = ids[index] ? before.get(localIdBase(ids[index]!)) : undefined;
     const same = (a: number, b: number | undefined) => Math.abs(a - (b ?? 0)) < 1e-6;
     if (old?.sketchProfile && !old.edgeTreatments?.length && !old.edgeTreatmentHistory?.length && !isSurfacePatternBundle(old)
+      && !old.mirrorX && !old.mirrorY && !old.mirrorZ && !old.surfaceTexture && !old.paint?.length && !profile.back
       && old.height === height && same(middle.x, old.x) && same(middle.z, old.z) && same(elevation, old.elevation)
       && same(place.rotation, old.rotation) && same(place.rotationX, old.rotationX) && same(place.rotationZ, old.rotationZ)
       && JSON.stringify(cloneSketchProfile(profile)) === JSON.stringify(old.sketchProfile)) {
-      return canonicalizeShape({ ...old, hidden: false, locked: false, name: layers.length > 1 ? `${name} ${index + 1}` : name, color: layer.color, hole: false });
+      return canonicalizeShape({ ...old, id: ids[index] ?? old.id, hidden: false, locked: false, name: layers.length > 1 ? `${name} ${index + 1}` : name, color: layer.color, hole: false });
     }
     const built = await cadShapeFromSketchProfile(profile, height);
     return canonicalizeShape({
