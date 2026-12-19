@@ -129,6 +129,19 @@ describe("T-Clip and seat for the Nordic board (Discussion #2482)", () => {
     expect(T_CLIP_HEAD_WIDTH).toBeLessThanOrEqual(T_CLIP_SEAT_DIAMETER);
   });
 
+  it("reads back the same length from a stored depth, so saving and loading the clip changes nothing", () => {
+    for (const flush of [false, true]) {
+      for (let step = 0; step <= 400; step += 1) {
+        const depth = 12 + step * 0.0371 + 0.000000000000005;
+        const once = tClipLength(flush, tClipBoard(flush, depth));
+        expect(tClipLength(flush, tClipBoard(flush, once))).toBe(once);
+      }
+      const stored = 18.600000000000005;
+      const once = tClipLength(flush, tClipBoard(flush, stored));
+      expect(tClipLength(flush, tClipBoard(flush, once))).toBe(once);
+    }
+  });
+
   it("tells standard from flush by the width and the board by the length, held to 3 to 10 mm", () => {
     expect(tClipIsFlush(T_CLIP_FLUSH_WIDTH)).toBe(true);
     expect(tClipIsFlush(T_CLIP_HEAD_WIDTH)).toBe(false);

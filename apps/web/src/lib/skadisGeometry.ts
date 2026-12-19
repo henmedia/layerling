@@ -1351,7 +1351,10 @@ export function tClipLength(flush: boolean, board: number) {
  */
 export function tClipBoard(flush: boolean, depth?: number) {
   if (!Number.isFinite(depth)) return DEFAULT_SKADIS_BOARD;
-  return normalizeSkadisBoard((depth as number) - T_CLIP_FOOT_HEIGHT - tClipHeadLength(flush) - T_CLIP_SEAT_SLOT_DEPTH + T_CLIP_PRELOAD);
+  // Rounded to a micrometre, so that a length read back from a stored depth gives the same board again
+  // instead of drifting by a rounding step each time the clip is saved and loaded.
+  const board = (depth as number) - T_CLIP_FOOT_HEIGHT - tClipHeadLength(flush) - T_CLIP_SEAT_SLOT_DEPTH + T_CLIP_PRELOAD;
+  return normalizeSkadisBoard(Math.round(board * 1e6) / 1e6);
 }
 
 /**
