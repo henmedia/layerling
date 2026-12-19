@@ -119,7 +119,7 @@ function cellBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Manif
     body = body.subtract(rt.Manifold.cube([frame.x1 - frame.x0, 2 * half + 2, frame.y1 - frame.y0]).translate([frame.x0, -half - 1, frame.y0]));
   }
   const axleHoles = brickAxleHoleSpots(settings);
-  if (axleHoles.length) {
+  if (axleHoles.length && !settings.brickV2) {
     // The cross holes straight down through the top and the solid tubes.
     const cross = new rt.CrossSection([brickCrossOutline(m.crossSpan, m.crossArm)], "NonZero");
     body = body.subtract(rt.Manifold.union(axleHoles.map(([gx, gz]) => rt.Manifold.extrude(cross, height + 2).translate([gridX(settings, m, gx), -gridZ(settings, m, gz), -1]))));
@@ -317,17 +317,29 @@ function brickPiece(rt: Runtime, settings: BrickSettings): Manifold {
       : cellBody(rt, settings, m);
   const height = brickBodyHeight(settings);
   const studs = brickStudCentres(settings);
-  if (!studs.length) return body;
-  const segments = studs.length > MANY_ROUND_PIECES ? FEW_STUD_SEGMENTS : STUD_SEGMENTS;
-  // Each stud reaches a hair into the top, so it is joined to it.
-  const pieces = studs.map(({ x, z }) => roundPiece(rt, x, z, m.stud / 2, height - 0.01, height + m.studHeight, segments));
-  if (type === "round") {
-    // On a round brick the outer studs reach a hair past the rim (on a 2 x 2 by 0.16 mm): they end flush with it.
-    const radius = (settings.brickLength * m.pitch) / 2 - m.gap;
-    const rim = rt.Manifold.cylinder(height + m.studHeight + 1, radius, radius, Math.max(32, Math.min(128, Math.round(settings.brickLength * 24))));
-    return rt.Manifold.union([body, rt.Manifold.union(pieces).intersect(rim)]);
+  let part = body;
+  if (studs.length) {
+    const segments = studs.length > MANY_ROUND_PIECES ? FEW_STUD_SEGMENTS : STUD_SEGMENTS;
+    // Each stud reaches a hair into the top, so it is joined to it.
+    const pieces = studs.map(({ x, z }) => roundPiece(rt, x, z, m.stud / 2, height - 0.01, height + m.studHeight, segments));
+    if (type === "round") {
+      // On a round brick the outer studs reach a hair past the rim (on a 2 x 2 by 0.16 mm): they end flush with it.
+      const radius = (settings.brickLength * m.pitch) / 2 - m.gap;
+      const rim = rt.Manifold.cylinder(height + m.studHeight + 1, radius, radius, Math.max(32, Math.min(128, Math.round(settings.brickLength * 24))));
+      part = rt.Manifold.union([body, rt.Manifold.union(pieces).intersect(rim)]);
+    } else {
+      part = rt.Manifold.union([body, ...pieces]);
+    }
   }
-  return rt.Manifold.union([body, ...pieces]);
+  if (settings.brickV2) {
+    const axleHoles = brickAxleHoleSpots(settings);
+    if (axleHoles.length) {
+      // Cut the cross holes after the studs are added so they pass cleanly through a centre stud too.
+      const cross = new rt.CrossSection([brickCrossOutline(m.crossSpan, m.crossArm)], "NonZero");
+      part = part.subtract(rt.Manifold.union(axleHoles.map(([gx, gz]) => rt.Manifold.extrude(cross, height + m.studHeight + 2).translate([gridX(settings, m, gx), -gridZ(settings, m, gz), -1]))));
+    }
+  }
+  return part;
 }
 
 function triangles(rt: Runtime, fields: BrickFields): Float32Array | null {

@@ -296,14 +296,16 @@ function cellBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: Br
   if (opening) body = own(cad.cut(body, archCutter(cad, own, opening, half)));
   const frame = brickFrameOpening(settings, m);
   if (frame) body = own(cad.cut(body, box(cad, own, frame.x0, -half - 1, frame.y0, frame.x1, half + 1, frame.y1)));
-  // A brick with axle holes: the cross holes straight down through the top and the solid tubes, as the mesh.
-  const cross = brickCrossOutline(m.crossSpan, m.crossArm);
-  const axleHoles = brickAxleHoleSpots(settings).map(([gx, gz]) => {
-    const x = brickGridX(settings, m, gx);
-    const y = -brickGridZ(settings, m, gz);
-    return prism(cad, own, cross.map(([u, v]) => [u + x, v + y] as Point), -1, height + 1)!;
-  });
-  body = cut(cad, own, body, axleHoles);
+  if (!settings.brickV2) {
+    // A brick with axle holes: the cross holes straight down through the top and the solid tubes, as the mesh.
+    const cross = brickCrossOutline(m.crossSpan, m.crossArm);
+    const axleHoles = brickAxleHoleSpots(settings).map(([gx, gz]) => {
+      const x = brickGridX(settings, m, gx);
+      const y = -brickGridZ(settings, m, gz);
+      return prism(cad, own, cross.map(([u, v]) => [u + x, v + y] as Point), -1, height + 1)!;
+    });
+    body = cut(cad, own, body, axleHoles);
+  }
   const groove = brickGutterGroove(settings, m);
   if (groove) {
     // The gutter's channel along the length, its axis at the top.
@@ -530,6 +532,19 @@ function buildBrickSolid(cad: OcctKernel, own: OwnShape, fields: BrickFields): S
     body = fuseGlue(cad, own, body, studs);
   } else {
     body = fuse(cad, own, body, studs);
+  }
+  if (settings.brickV2) {
+    const spots = brickAxleHoleSpots(settings);
+    if (spots.length) {
+      // Cut the cross holes after the studs are added so they pass cleanly through a centre stud too.
+      const cross = brickCrossOutline(m.crossSpan, m.crossArm);
+      const axleHoles = spots.map(([gx, gz]) => {
+        const x = brickGridX(settings, m, gx);
+        const y = -brickGridZ(settings, m, gz);
+        return prism(cad, own, cross.map(([u, v]) => [u + x, v + y] as Point), -1, height + m.studHeight + 1)!;
+      });
+      body = cut(cad, own, body, axleHoles);
+    }
   }
   const hinge = brickHingePlan(settings, m);
   if (hinge) {
