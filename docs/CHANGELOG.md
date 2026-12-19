@@ -26,6 +26,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Grating platform, entry stairs and caged ladder are exact bodies:** They used to be left out of STEP files without a word, as parts and as holes, and fillets and chamfers had to rebuild them from their triangles first. Now they go into STEP files with the volume and size the editor shows, cut as holes, and take the edge tools directly; the hoops of the ladder's cage are true half ellipses. Hollowing the platform or the ladder, bars with nothing inside, is declined at once instead of after seconds. A new check makes sure every shape in the library comes in as an exact body.
 
+- **Whole-project check, sixteenth pass, part 3 (lasso paint on stretched bodies):** Painting with the lasso in perspective on a body stretched unevenly could put the paint up to a third off where it was drawn once the body was stretched again; it now stays in place.
+
 - **Whole-project check, sixteenth pass, part 2 (threads and hinges in STEP):** Small threads with a pitch under 0.5 mm, such as M2 and M2.5 rods, nuts and screws, did not close into a body in the STEP file and were left out of it; a folded hinge with raised leaves came out as an invalid body there. Both now export.
 
 - **Whole-project check, fifteenth pass, part 31 (intermediate CAD bodies released, patch by Marcus Stock):** Building a picture frame, patties, a SKÅDIS hook or a building part left up to several hundred intermediate bodies in the CAD kernel until the end of the step; they are now let go as soon as the body is built (862 fewer for the four default shapes). The bodies themselves are unchanged.
