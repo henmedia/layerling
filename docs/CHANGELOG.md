@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, nineteenth pass, part 12 (make exact):** Make exact: a mesh that cannot be made exact in time (a noisy torus, a box with a noisy torus) now stops after about 3 s instead of running on for more than 15-60 s, with the time message; flat low-poly bodies with many faces (terrains, faceted blocks) still build as before.
+
 - **Whole-project check, nineteenth pass, part 3 (units):** Units: the guide-line field read "1 in" as 645 mm (it converted twice) and showed the wrong unit; magnet-pocket and thread-insert fields read "1,000" as 1 mm and rounded 0.4 mm to 0 in metres; the scale panel and edge sliders showed old values after a unit change, and the model-scale real size now reads units such as "200 cm"; sketch dimensions, sketch images and coordinate, move, split and ruler fields no longer shift a value when you only leave the field (10 mm stayed 10 mm instead of 9.906 mm in inch), while anything you type, even the shown text, is taken as typed.
 
 - **Whole-project check, nineteenth pass, part 10 (fits):** Fits: the clearance check and the print check measured "touching" between turned parts with nearly parallel faces (two boxes turned 15-45 degrees 0.2-2 mm apart) and took a plug lid hovering over a turned box as resting on it; they now measure the real gap, as fast as before.
