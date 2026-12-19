@@ -526,7 +526,7 @@ function withTagBack(topDown: WorkplaneShape[], back: TagBack, pocketDepth: numb
   const { textFlush: _flush, textEdge: _edge, ...plain } = carrier;
   const fill: WorkplaneShape = {
     ...plain,
-    id: fillId ?? `${bottom.id}-back`,
+    id: fillId ?? `${localIdBase(bottom.id)}-back`,
     name: `${bottom.name.replace(/\s\d+$/, "")} back`,
     color: back.fill,
     height: depth,
