@@ -733,6 +733,11 @@ export type ShapeCustomization = {
   skadisNotchLeft?: boolean;
   skadisNotchFront?: boolean;
   skadisNotchRight?: boolean;
+  /**
+   * Skådis bin and cup: a hook with its lip in every row instead of plain pegs below the top one (Discussion #2533), so
+   * that a big, light part holds at every row; off unless true.
+   */
+  skadisHookEveryRow?: boolean;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
@@ -2253,6 +2258,11 @@ export type WorkplaneShape = {
   skadisNotchLeft?: boolean;
   skadisNotchFront?: boolean;
   skadisNotchRight?: boolean;
+  /**
+   * Skådis bin and cup: a hook with its lip in every row instead of plain pegs below the top one (Discussion #2533), so
+   * that a big, light part holds at every row; off unless true.
+   */
+  skadisHookEveryRow?: boolean;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
