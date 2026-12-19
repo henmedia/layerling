@@ -344,7 +344,7 @@ import { tangentCadEdgeChain } from "@/lib/cadEdgeChain";
 import { pickFaceEdgesSelection } from "@/lib/cadFaceEdges";
 import { revolveEditVerticalTurn, sketchEditTurn, sketchEditTurnOnPlate, turnedSketchProfile, type SketchEditTurn } from "@/lib/sketchEditTurn";
 import { movedWithEditedOutline, placedLikeExisting, placeSketchShape, sketchBodyAnchor, sketchPoseOf, type SketchAnchor } from "@/lib/sketchPlacement";
-import { notesWithSketchNotes, sketchNoteFrame, sketchNotesFromBody } from "@/lib/sketchNotes";
+import { notesWithSketchNotes, resolvedInitialSketchNotes, sketchNoteFrame } from "@/lib/sketchNotes";
 import { useSketchNotes } from "@/lib/useSketchNotes";
 import { useEditorNotes } from "@/lib/useEditorNotes";
 import { separatesBySketch, sketchPartAxes, sketchPartsForBody } from "@/lib/sketchOutlineParts";
@@ -7167,11 +7167,25 @@ export function LayerlingEditor({
     noteScale?: [number, number, number],
     /** Said after the usual notice, as that one tells what the edit does to the body's treatments. */
     extraNotice?: string,
+    /** Preserves draft notes already in plate coordinates and turns legacy fallback notes once. */
+    draftOptions?: { keepDraftNotes?: boolean; draftTurn?: SketchEditTurn | null },
   ) => {
     const body = editingId ? shapesRef.current.find((shape) => shape.id === editingId) : undefined;
     const drawn = profile ?? emptySketchProfile();
     // The body's notes come along, shown on the sketch, and go back to the body when it is finished.
-    const own = body?.textPath ? { ...drawn, notes: [] } : { ...drawn, notes: body ? sketchNotesFromBody(notesRef.current, body, sketchNoteFrame(body, operation, drawn, revolveSettings, noteScale)) : drawn.notes ?? [] };
+    const own = {
+      ...drawn,
+      notes: resolvedInitialSketchNotes({
+        body,
+        drawn,
+        notes: notesRef.current,
+        operation,
+        revolveSettings,
+        noteScale,
+        keepDraftNotes: draftOptions?.keepDraftNotes,
+        draftTurn: draftOptions?.draftTurn,
+      }),
+    };
     sketchEditTurnRef.current = turn ?? null;
     const initial = cloneSketchProfile(turn ? turnedSketchProfile(own, turn, "toPlate") : own);
     // A split, the edge tool, or any 3D panel left open would stay mounted over the 2D sketch or hold keys (Antigravity round 32).
@@ -7513,7 +7527,17 @@ export function LayerlingEditor({
     // The sketch of a body waits for the body, which arrives a moment after the design is chosen.
     if (draft.editingId && !shapes.some((shape) => shape.id === draft.editingId)) return;
     pendingSketchDraftRef.current = null;
-    beginSketch(draft.operation, draft.profile, draft.editingId, draft.revolve as Partial<SketchRevolveSettings> | undefined, draft.workplane, null);
+    beginSketch(
+      draft.operation,
+      draft.profile,
+      draft.editingId,
+      draft.revolve as Partial<SketchRevolveSettings> | undefined,
+      draft.workplane,
+      null,
+      undefined,
+      undefined,
+      { keepDraftNotes: true, draftTurn: draft.turn },
+    );
     sketchEditTurnRef.current = draft.turn;
     sketchEditAnchorRef.current = draft.anchor;
     // A body's sketch switched to another kind stays switched (Antigravity, 04.12.2026): without it a flat body
