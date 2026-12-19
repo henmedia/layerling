@@ -27,6 +27,7 @@ Verktøybåndet i skissemodus er delt inn i områder. Nedenfor har hvert verktø
 Klikk punkter etter hverandre.
 Hold inne [[Shift]] for å feste den nye linjen i trinn på 15°, inkludert vannrett og loddrett.
 Et trykk på [[X]] eller [[Y]] holder i stedet linjen helt vannrett eller loddrett til du klikker; en stiplet linje og en merknad øverst viser det, og samme tast igjen slipper den.
+Drei musehjulet for å gjøre linjen litt lengre eller kortere: 0,01 mm per hakk, 0,1 mm med [[Shift]]. Hold inne [[Z]] mens du dreier for å zoome i stedet.
 => Lengden og vinkelen på den nye linjen vises ved pekeren.
 Hvis du vil skrive inn hvor lang den skal være, kan du se [Linjer med tall](#lines-by-numbers).
 > Hvert punkt du klikker, havner på rutenettet som er angitt under {{ui:inspector.snapGrid}}. Med [[Shift]] holdt inne kommer 15°-trinnet først: lengden går fortsatt i trinn på rutenettet, men endepunktet kan ligge mellom rutenettlinjene.
@@ -116,6 +117,7 @@ Dra en linje for å flytte den sammen med de to endepunktene sine, eller hele ut
 Piltastene flytter utvalget ett trinn på rutenettet, og sammen med [[Shift]] et større trinn.
 Hold inne [[Shift]] mens du drar for å holde flyttingen langs én akse.
 Trykk [[X]] eller [[Y]] mens du drar for å holde flyttingen på den aksen til du slipper; samme tast igjen frigjør den.
+Drei musehjulet mens du drar for å føre det et trinn videre i draretningen; det hjulet legger til, blir værende til du slipper.
 :::
 
 ::: Rammen rundt utvalget
@@ -126,6 +128,7 @@ Dra i de buede pilene utenfor hjørnene for å rotere hele utvalget rundt midten
 => Tallet over pekeren viser vinkelen; med [[Shift]] holdt inne går det i trinn på 15°.
 => Mens du roterer, vises en ring: med pekeren inni ringen festes rotasjonen i trinn på 22,5°, og utenfor går den i hele grader, uavhengig av rutenettet.
 [[R]] roterer et helt lukket omriss 45° for hvert trykk.
+Drei musehjulet mens du holder et håndtak for å gjøre utvalget et trinn større eller mindre, eller rotere det et trinn videre.
 :::
 
 ::: Linjen over skissen
@@ -383,6 +386,7 @@ Treet ved siden av et hus, en figur foran en urolig bakgrunn – der ingen farge
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | mens du tegner: fest linjen i trinn på 15°; mens du drar: hold bevegelsen langs én akse |
 | [[X]], [[Y]] | mens du tegner eller drar: hold linjen eller flyttingen på den aksen; samme tast igjen slipper |
+| musehjul | mens du tegner eller drar: litt lengre eller kortere; med [[Z]] holdt inne: zoom |
 | [[Alt]] | når du setter eller drar et punkt: bare på rutenettet, ingen festing til hjørner og midtpunkter; med {{ui:sketch.select}}: klikk på et punkt bytter mellom hjørne og jevnt punkt, dra i et håndtak deler håndtakene |
 | tall, [[<]], [[Tab]], [[Enter]] | mens du tegner: skriv inn og angi lengden og vinkelen på neste linje |
 | [[1]] til [[5]] | når du ikke tegner: velg {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} eller {{ui:sketch.freehand}}; med {{ui:sketch.select}} og et utvalg gjør [[1]]–[[3]] rett/hjørne, kurve eller jevn |

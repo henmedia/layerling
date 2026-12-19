@@ -27,6 +27,7 @@ A barra de opções no modo de esboço é dividida em áreas. Abaixo, cada ferra
 Clique nos pontos um após o outro.
 Segure [[Shift]] para travar a nova linha em passos de 15°, incluindo horizontal e vertical.
 Um toque em [[X]] ou [[Y]] mantém, em vez disso, a linha exatamente horizontal ou vertical até você clicar; uma linha tracejada e um aviso no topo mostram isso, e a mesma tecla de novo solta.
+Gire a roda do mouse para deixar a linha um pouco mais longa ou mais curta: 0,01 mm por clique, 0,1 mm com [[Shift]]. Segure [[Z]] enquanto gira para dar zoom em vez disso.
 => O comprimento e o ângulo da nova linha aparecem junto ao ponteiro.
 Para digitar o comprimento que ela deve ter, veja [Linhas por números](#lines-by-numbers).
 > Todo ponto em que você clica cai na grade de encaixe definida em {{ui:inspector.snapGrid}}. Com [[Shift]] pressionada, o passo de 15° vem primeiro: o comprimento continua seguindo os passos da grade, mas a extremidade pode ficar entre as linhas da grade.
@@ -116,6 +117,7 @@ Arraste uma linha para movê-la pelas duas pontas, ou toda a seleção se ela fi
 As setas do teclado movem a seleção em um passo da grade; com [[Shift]], em um passo maior.
 Segure [[Shift]] enquanto arrasta para manter o movimento em um eixo.
 Toque em [[X]] ou [[Y]] enquanto arrasta para manter o movimento nesse eixo até soltar; a mesma tecla de novo libera.
+Gire a roda do mouse enquanto arrasta para levar o item um passo adiante na direção do arraste; o que a roda acrescenta fica até você soltar.
 :::
 
 ::: A moldura em volta da seleção
@@ -126,6 +128,7 @@ Arraste as setas curvas além dos cantos para girar toda a seleção em torno do
 => O número sobre o ponteiro mostra o ângulo; com [[Shift]] pressionada, gira em passos de 15°.
 => Enquanto você gira, aparece um anel: com o ponteiro dentro dele, o giro se ajusta a passos de 22,5°; fora dele, avança em graus inteiros, seja qual for a grade.
 [[R]] gira um contorno fechado inteiro em 45° a cada toque.
+Gire a roda do mouse enquanto segura uma alça para deixar a seleção um passo maior ou menor, ou girá-la um passo a mais.
 :::
 
 ::: A barra acima do esboço
@@ -383,6 +386,7 @@ A árvore ao lado de uma casa, uma figura diante de um fundo cheio de detalhes �
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | ao desenhar: travar a linha em passos de 15°; ao arrastar: manter o movimento em um eixo |
 | [[X]], [[Y]] | ao desenhar ou arrastar: manter a linha ou o movimento nesse eixo; a mesma tecla de novo solta |
+| roda do mouse | ao desenhar ou arrastar: um pouco mais longo ou mais curto; com [[Z]] pressionada: zoom |
 | [[Alt]] | ao colocar ou arrastar um ponto: apenas na grade, sem encaixar em cantos e meios; com {{ui:sketch.select}}: clicar em um ponto alterna entre canto e ponto suave, arrastar uma alça separa as alças |
 | dígito, [[<]], [[Tab]], [[Enter]] | ao desenhar: digitar e definir o comprimento e o ângulo da próxima linha |
 | [[1]] a [[5]] | quando não estiver desenhando: escolher {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ou {{ui:sketch.freehand}}; com {{ui:sketch.select}} e uma seleção, [[1]]–[[3]] deixam reto/canto, curva ou suave |

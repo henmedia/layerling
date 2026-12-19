@@ -27,6 +27,7 @@ Verktygsfältet i skissläget är indelat i områden. Nedan har varje verktyg et
 Klicka ut punkter en efter en.
 Håll ned [[Shift]] för att fästa den nya linjen i steg om 15°, inklusive vågrätt och lodrätt.
 Ett tryck på [[X]] eller [[Y]] håller i stället linjen exakt vågrät eller lodrät tills du klickar; en streckad linje och en notis överst visar det, och samma tangent igen släpper den.
+Vrid mushjulet för att göra linjen lite längre eller kortare: 0,01 mm per hack, 0,1 mm med [[Shift]]. Håll ned [[Z]] medan du vrider för att zooma i stället.
 => Längden och vinkeln för den nya linjen visas vid pekaren.
 För att skriva in hur lång den ska vara, se [Linjer med siffror](#linjer-med-siffror).
 > Varje punkt du klickar hamnar på det fästrutnät som är inställt under {{ui:inspector.snapGrid}}. Med [[Shift]] nedtryckt går steget om 15° före: längden följer fortfarande rutnätsstegen, men ändpunkten kan hamna mellan rutnätslinjerna.
@@ -116,6 +117,7 @@ Dra i en linje för att flytta den med båda dess ändpunkter, eller hela marker
 Piltangenterna flyttar markeringen ett rutnätssteg i taget, tillsammans med [[Shift]] ett större steg.
 Håll ned [[Shift]] medan du drar för att hålla flytten längs en axel.
 Tryck [[X]] eller [[Y]] medan du drar för att hålla flytten på den axeln tills du släpper; samma tangent igen frigör den.
+Vrid mushjulet medan du drar för att föra det ett steg längre i dragriktningen; det hjulet lägger till står kvar tills du släpper.
 :::
 
 ::: Ramen runt markeringen
@@ -126,6 +128,7 @@ Dra i de böjda pilarna utanför hörnen för att vrida hela markeringen runt si
 => Siffran ovanför pekaren visar vinkeln; med [[Shift]] nedtryckt flyttas den i steg om 15°.
 => Medan du vrider visas en ring: med pekaren innanför den fäster vridningen i steg om 22,5°, utanför går den i hela grader oavsett rutnätet.
 [[R]] vrider en hel sluten kontur 45° vid varje tryck.
+Vrid mushjulet medan du håller ett handtag för att göra markeringen ett steg större eller mindre, eller vrida den ett steg till.
 :::
 
 ::: Listen ovanför skissen
@@ -383,6 +386,7 @@ Trädet bredvid ett hus, en figur framför en rörig bakgrund – där ingen fä
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | medan du ritar: fäst linjen i steg om 15°; medan du drar: håll flytten längs en axel |
 | [[X]], [[Y]] | medan du ritar eller drar: håll linjen eller flytten på den axeln; samma tangent igen släpper |
+| mushjul | medan du ritar eller drar: lite längre eller kortare; med [[Z]] nedhållen: zooma |
 | [[Alt]] | när du sätter eller drar en punkt: bara på rutnätet, utan att fästa mot hörn och mittpunkter; med {{ui:sketch.select}}: klick på en punkt växlar mellan hörn och mjuk punkt, dra i ett handtag delar handtagen |
 | siffra, [[<]], [[Tab]], [[Enter]] | medan du ritar: skriv in och ange längd och vinkel för nästa linje |
 | [[1]] till [[5]] | medan du inte ritar: välj {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} eller {{ui:sketch.freehand}}; med {{ui:sketch.select}} och en markering gör [[1]]–[[3]] rak/hörn, kurva eller mjuk |

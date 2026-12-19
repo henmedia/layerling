@@ -421,7 +421,7 @@ import {
 import { MAX_DOVETAIL_CLEARANCE, maxDovetailNeckWidth, minDovetailNeckWidth, normalizeDovetailClearance, normalizeDovetailNeckWidth } from "@/lib/dovetailGeometry";
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
 import { isTextEdgeSide, MAX_EDGED_TEXT_LENGTH, MAX_TEXT_EDGE, maxTextEdgeSize, MIN_TEXT_EDGE, normalizeTextEdge, SLOW_BOTH_EDGES_LENGTH, TEXT_EDGE_SIDES, textAllowsEdge, textEdgeBuildsSlowly, textEdgeSide, textHasEdge } from "@/lib/textEdge";
-import { wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
+import { lengthFieldWheelStep, wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
 import { proportionsKeptOnce, withCenterKeptOnce, withProportionsKeptOnce } from "@/lib/keepProportions";
 import { textEdgeFootFloats, textHasFill } from "@/lib/textFill";
 import { TEXT_FILL_CHOICES, textFillChoice, textLineSettingsInView, textStrokeForChoice, textStrokeWider, type TextFillChoice } from "@/lib/textFillChoice";
@@ -10691,6 +10691,7 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
       className="name-tag-measure"
       type="text"
       inputMode="decimal"
+      data-wheel-step="length"
       aria-label={label}
       title={label}
       value={draft ?? shown}
@@ -14963,8 +14964,10 @@ export function RangeProperty({
   };
   // Up and Down in the focused field do the same as the wheel: one step, Shift a larger one, Alt a finer one (#749, MartinShake).
   // In a size or position field Shift steps by the snap grid; with the grid off it stays ten steps.
+  // A length takes the step set for number fields in the settings, when one is set.
   const stepFieldValue = (direction: 1 | -1, modifiers: { shift: boolean; ctrl: boolean; alt: boolean }) => {
-    const base = wheelBaseStep(controlMin, controlMax, controlStep, unit === "in");
+    const autoBase = wheelBaseStep(controlMin, controlMax, controlStep, unit === "in");
+    const base = isLength ? lengthFieldWheelStep(autoBase) : autoBase;
     const parsed = parseMeasurementInput(readable(draftRef.current));
     // A step needs a number to start from; an empty field of different values has none.
     if (mixed && !Number.isFinite(parsed)) return;

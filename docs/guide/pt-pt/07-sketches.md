@@ -27,6 +27,7 @@ O friso no modo de esboço está dividido em áreas. Abaixo, cada ferramenta tem
 Clica nos pontos um após outro.
 Mantém [[Shift]] premida para alinhar a nova linha em passos de 15°, incluindo horizontal e vertical.
 Um toque em [[X]] ou [[Y]] mantém antes a linha exatamente horizontal ou vertical até clicares; uma linha tracejada e um aviso no topo mostram-no, e a mesma tecla outra vez liberta-a.
+Gira a roda do rato para tornar a linha um pouco mais comprida ou mais curta: 0,01 mm por entalhe, 0,1 mm com [[Shift]]. Mantém [[Z]] premida enquanto giras para fazer zoom em vez disso.
 => O comprimento e o ângulo da nova linha aparecem junto ao ponteiro.
 Para escreveres o comprimento pretendido, consulta [Linhas por números](#lines-by-numbers).
 > Cada ponto em que clicas assenta na grelha de encaixe definida em {{ui:inspector.snapGrid}}. Com [[Shift]] premida, o passo de 15° tem prioridade: o comprimento continua a seguir os passos da grelha, mas a extremidade pode ficar entre as linhas da grelha.
@@ -116,6 +117,7 @@ Arrasta uma linha para a mover pelas suas duas extremidades, ou toda a seleção
 As teclas de setas movem a seleção um passo da grelha; com [[Shift]], um passo maior.
 Mantém [[Shift]] premida enquanto arrastas para manter o movimento num único eixo.
 Prime [[X]] ou [[Y]] enquanto arrastas para manter o movimento nesse eixo até largares; a mesma tecla outra vez liberta-o.
+Gira a roda do rato enquanto arrastas para levar o elemento um passo mais longe no sentido do arrasto; o que a roda acrescenta fica até largares.
 :::
 
 ::: A moldura em torno da seleção
@@ -126,6 +128,7 @@ Arrasta as setas curvas para além dos cantos para rodar toda a seleção em tor
 => O valor sobre o ponteiro mostra o ângulo; com [[Shift]] premida, move-se em passos de 15°.
 => Enquanto rodas, aparece um anel: com o ponteiro dentro dele, a rotação encaixa de 22,5° em 22,5°; fora dele, avança em graus inteiros, seja qual for a grelha.
 [[R]] roda todo um contorno fechado em 45° a cada toque.
+Gira a roda do rato enquanto seguras um controlo para tornar a seleção um passo maior ou mais pequena, ou rodá-la um passo mais.
 :::
 
 ::: A barra acima do esboço
@@ -383,6 +386,7 @@ A árvore ao lado de uma casa, uma figura diante de um fundo carregado — onde 
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | ao desenhar: encaixa a linha em passos de 15°; ao arrastar: mantém o movimento num só eixo |
 | [[X]], [[Y]] | ao desenhar ou arrastar: manter a linha ou o movimento nesse eixo; a mesma tecla outra vez liberta |
+| roda do rato | ao desenhar ou arrastar: um pouco mais comprido ou mais curto; com [[Z]] premida: zoom |
 | [[Alt]] | ao colocar ou arrastar um ponto: apenas na grelha, sem encaixe nos cantos e pontos médios; com {{ui:sketch.select}}: clicar num ponto alterna entre canto e ponto suave, arrastar um controlo separa os controlos |
 | dígito, [[<]], [[Tab]], [[Enter]] | ao desenhar: escreve e define o comprimento e o ângulo da linha seguinte |
 | [[1]] a [[5]] | quando não está a desenhar: escolhe {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ou {{ui:sketch.freehand}}; com {{ui:sketch.select}} e uma seleção, [[1]]–[[3]] tornam reto/canto, curva ou suave |

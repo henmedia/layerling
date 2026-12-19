@@ -27,6 +27,7 @@ In modalità Schizzo, la barra multifunzione è divisa in sezioni. Qui sotto ogn
 Fai clic sui punti uno dopo l’altro.
 Tieni premuto [[Shift]] per agganciare la nuova linea a incrementi di 15°, comprese le direzioni orizzontale e verticale.
 Un tocco su [[X]] o [[Y]] tiene invece la linea esattamente orizzontale o verticale finché non fai clic; una linea tratteggiata e un avviso in alto lo mostrano, e lo stesso tasto di nuovo la sblocca.
+Gira la rotellina del mouse per allungare o accorciare un po' la linea: 0,01 mm per scatto, 0,1 mm con [[Shift]]. Tieni premuto [[Z]] mentre la giri per zoomare invece.
 => La lunghezza e l’angolo della nuova linea compaiono vicino al puntatore.
 Per digitare quanto deve essere lunga, vedi [Disegnare linee con valori numerici](#disegnare-linee-con-valori-numerici).
 > Ogni punto su cui fai clic finisce sulla griglia di aggancio impostata in {{ui:inspector.snapGrid}}. Tenendo premuto [[Shift]] ha la precedenza il passo di 15°: la lunghezza procede comunque a passi di griglia, ma l’estremità può cadere tra le linee della griglia.
@@ -116,6 +117,7 @@ Trascina una linea per spostarla dalle sue due estremità, oppure tutta la selez
 I tasti freccia spostano la selezione di un passo della griglia, con [[Shift]] di un passo più ampio.
 Tieni premuto [[Shift]] mentre trascini per vincolare il movimento a un solo asse.
 Tocca [[X]] o [[Y]] mentre trascini per tenere lo spostamento su quell’asse finché non lasci; lo stesso tasto di nuovo lo sblocca.
+Gira la rotellina del mouse durante il trascinamento per portare l'elemento un passo più avanti nella direzione del trascinamento; quello che la rotellina aggiunge resta finché non rilasci.
 :::
 
 ::: Il riquadro attorno alla selezione
@@ -126,6 +128,7 @@ Trascina le frecce curve oltre gli angoli per ruotare l’intera selezione attor
 => Il valore sopra il puntatore mostra l’angolo; tenendo premuto [[Shift]] procede a scatti di 15°.
 => Mentre ruoti compare un anello: con il puntatore all’interno la rotazione scatta a incrementi di 22,5°, all’esterno procede a gradi interi, indipendentemente dalla griglia.
 [[R]] ruota un intero contorno chiuso di 45° a ogni pressione.
+Gira la rotellina del mouse mentre tieni una maniglia per rendere la selezione un passo più grande o più piccola, o per ruotarla di un passo in più.
 :::
 
 ::: La barra sopra lo schizzo
@@ -382,6 +385,7 @@ L'albero accanto a una casa, una figura davanti a uno sfondo affollato – dove 
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | durante il disegno: aggancia la linea a incrementi di 15°; durante il trascinamento: vincola il movimento a un asse |
 | [[X]], [[Y]] | mentre disegni o trascini: tieni la linea o lo spostamento su quell’asse; lo stesso tasto di nuovo sblocca |
+| rotellina del mouse | durante il disegno o il trascinamento: un po' più lungo o più corto; con [[Z]] premuto: zoom |
 | [[Alt]] | mentre metti o trascini un punto: solo sulla griglia, senza agganciarsi ad angoli e punti medi; con {{ui:sketch.select}}: clic su un punto alterna tra spigolo e punto morbido, trascinare una maniglia separa le maniglie |
 | cifra, [[<]], [[Tab]], [[Enter]] | durante il disegno: inserisce e conferma lunghezza e angolo della linea successiva |
 | da [[1]] a [[5]] | quando non stai disegnando: sceglie {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} o {{ui:sketch.freehand}}; con {{ui:sketch.select}} e una selezione, [[1]]–[[3]] trasformano in linea retta/angolo, curva o morbido |

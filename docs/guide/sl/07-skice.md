@@ -27,6 +27,7 @@ Orodna vrstica skicirnega načina je razdeljena v področja. Spodaj ima vsako or
 Klikaj točke eno za drugo.
 Pridrži [[Shift]], da se nova črta zaskoči v korakih po 15°, vodoravno in navpično vključeno.
 Tap na [[X]] ali [[Y]] namesto tega drži črto natanko vodoravno ali navpično, dokler ne klikneš; to kažeta črtkana črta in obvestilo zgoraj, ista tipka znova pa jo sprosti.
+Zavrti kolesce miške, da črto malo podaljšaš ali skrajšaš: 0,01 mm na zarez, 0,1 mm s [[Shift]]. Med vrtenjem drži [[Z]], če želiš namesto tega povečevati pogled.
 => Ob kazalcu se prikažeta dolžina in kot nove črte.
 Kako vpišeš, kako dolga naj bo, glej [Črte po meri](#crte-po-meri).
 > Vsaka točka, ki jo klikneš, pade na mrežo, nastavljeno pod {{ui:inspector.snapGrid}}. S pridržano tipko [[Shift]] ima prednost korak 15°: dolžina še vedno raste po korakih mreže, konec pa lahko leži med črtami mreže.
@@ -116,6 +117,7 @@ Povleci črto, da jo premakneš na obeh koncih ali celoten izbor, če sodi k nje
 Smerne tipke premaknejo izbor za en korak mreže, s [[Shift]] za večjega.
 Pridrži [[Shift]] med vlečenjem, da ostane gibanje na eni osi.
 Med vlečenjem tapni [[X]] ali [[Y]], da premik ostane na tej osi, dokler ne spustiš; ista tipka znova ga sprosti.
+Med vlečenjem zavrti kolesce miške, da vlečeno pomakneš korak dlje v smeri vlečenja; kar kolesce doda, ostane, dokler ne spustiš.
 :::
 
 ::: Okvir okoli izbora
@@ -126,6 +128,7 @@ Povleci ukrivljene puščice ob vogalih, da zavrtiš ves izbor okoli njegove sre
 => Številka nad kazalcem kaže kot; s pridržano tipko [[Shift]] se premika v korakih po 15°.
 => Med vrtenjem se pokaže obroč: s kazalcem v njem se vrtenje zaskoči po 22,5°, zunaj njega gre po celih stopinjah, ne glede na mrežo.
 [[R]] zavrti cel sklenjen obris za 45° ob vsakem pritisku.
+Zavrti kolesce miške, medtem ko držiš ročaj, da izbor povečaš ali zmanjšaš za korak ali ga zavrtiš za korak dlje.
 :::
 
 ::: Vrstica nad skico
@@ -383,6 +386,7 @@ Drevo ob hiši, figura pred nemirnim ozadjem – kjer nobena barva ne loči obli
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | pri risanju: črta se zaskoči v korakih po 15°; pri vlečenju: gibanje omejeno na eno os |
 | [[X]], [[Y]] | med risanjem ali vlečenjem: črta ali premik ostane na tej osi; ista tipka znova sprosti |
+| kolesce miške | med risanjem ali vlečenjem: malo daljše ali krajše; z držano tipko [[Z]]: povečava |
 | [[Alt]] | pri postavljanju ali vlečenju točke: samo na mrežo, brez pripenjanja na vogale in sredine; z orodjem {{ui:sketch.select}}: klik na točko preklopi med vogalom in gladko točko, vlečenje ročice razdeli ročici |
 | številka, [[<]], [[Tab]], [[Enter]] | pri risanju: vpiši dolžino in kot naslednje črte in jo postavi |
 | [[1]] do [[5]] | kadar ne rišeš: izberi {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} ali {{ui:sketch.freehand}}; z {{ui:sketch.select}} in izborom [[1]]–[[3]] spremenijo v ravno/vogal, krivuljo ali gladko |

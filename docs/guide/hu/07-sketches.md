@@ -27,6 +27,7 @@ A szalag vázlatmódban területekre oszlik. Alább minden eszköz saját kárty
 Kattints egymás után pontokra.
 Tartsd nyomva a [[Shift]] billentyűt, hogy az új vonal 15°-os lépésekben illeszkedjen, a vízszintest és a függőlegest is beleértve.
 Az [[X]] vagy az [[Y]] koppintása ehelyett pontosan vízszintesen vagy függőlegesen tartja a vonalat, amíg nem kattintasz; egy szaggatott vonal és egy felül megjelenő üzenet mutatja, és ugyanaz a billentyű újra felold.
+Forgasd az egérgörgőt, hogy a vonal kicsit hosszabb vagy rövidebb legyen: kattanásonként 0,01 mm, a [[Shift]] billentyűvel 0,1 mm. Ha forgatás közben nyomva tartod a [[Z]] billentyűt, inkább nagyít.
 => Az új vonal hossza és szöge a mutatónál látszik.
 Ha begépelnéd, milyen hosszú legyen, lásd [Vonalak számokkal](#vonalak-szamokkal).
 > Minden pont, amelyre kattintasz, a {{ui:inspector.snapGrid}} alatt beállított rácsra kerül. Nyomva tartott [[Shift]] mellett a 15°-os lépés az első: a hossz továbbra is rácslépésekben nő, a vég azonban a rácsvonalak közé is eshet.
@@ -116,6 +117,7 @@ Húzz egy vonalat, hogy a két végénél fogva mozgasd, vagy az egész kijelöl
 A nyílbillentyűk egy rácslépéssel mozgatják a kijelölést, [[Shift]] billentyűvel együtt nagyobbal.
 Húzás közben nyomva tartott [[Shift]] billentyűvel a mozgás egy tengelyen marad.
 Húzás közben koppints az [[X]] vagy az [[Y]] billentyűre, hogy a mozgás elengedésig azon a tengelyen maradjon; ugyanaz a billentyű újra felold.
+Húzás közben forgasd az egérgörgőt, hogy a húzott elem egy lépéssel tovább haladjon a húzás irányában; amit a görgő hozzáad, megmarad, amíg el nem engeded.
 :::
 
 ::: A kijelölés körüli keret
@@ -126,6 +128,7 @@ Húzd a sarkokon túli ívelt nyilakat, hogy a közepe körül forgasd az egész
 => A mutató fölötti szám a szöget mutatja; nyomva tartott [[Shift]] billentyűvel 15°-os lépésekben mozog.
 => Forgatás közben megjelenik egy gyűrű: ha a mutató benne van, a forgatás 22,5°-os lépésekben illeszkedik, kívüle egész fokokban halad, a rácstól függetlenül.
 Az [[R]] minden lenyomásra 45°-kal forgat el egy egész zárt körvonalat.
+Forgasd az egérgörgőt, miközben egy fogantyút tartasz, hogy a kijelölés egy lépéssel nagyobb vagy kisebb legyen, vagy egy lépéssel tovább forduljon.
 :::
 
 ::: A vázlat feletti sáv
@@ -383,6 +386,7 @@ Fa egy ház mellett, alak egy zsúfolt háttér előtt – ahol semmilyen szín 
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | rajzolás közben: a vonal 15°-os lépésekben illeszkedik; húzás közben: a mozgás egy tengelyen marad |
 | [[X]], [[Y]] | rajzolás vagy húzás közben: a vonal vagy a mozgás azon a tengelyen marad; ugyanaz a billentyű újra felold |
+| egérgörgő | rajzolás vagy húzás közben: kicsit hosszabb vagy rövidebb; nyomva tartott [[Z]] mellett: nagyítás |
 | [[Alt]] | pont lerakásakor vagy húzásakor: csak a rácsra, sarkokhoz és felezőpontokhoz igazítás nélkül; a {{ui:sketch.select}} eszközzel: pontra kattintás vált a sarok és a simított pont között, fogantyú húzása szétválasztja a fogantyúkat |
 | számjegy, [[<]], [[Tab]], [[Enter]] | rajzolás közben: a következő vonal hosszának és szögének begépelése és letétele |
 | [[1]]–[[5]] | amikor nem rajzolsz: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} vagy {{ui:sketch.freehand}} választása; {{ui:sketch.select}} eszközzel és kijelöléssel az [[1]]–[[3]] egyenessé/sarokká, görbévé vagy simává tesz |

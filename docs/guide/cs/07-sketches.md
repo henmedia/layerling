@@ -27,6 +27,7 @@ Pás nástrojů v režimu náčrtu je rozdělen do oblastí. Níže má každý 
 Klikejte na body jeden po druhém.
 Podržením [[Shift]] přichytíte novou čáru v krocích po 15°, včetně vodorovného a svislého směru.
 Klepnutí na [[X]] nebo [[Y]] místo toho drží čáru přesně vodorovně nebo svisle, dokud neklepnete myší; ukazuje to čárkovaná čára a hlášení nahoře a stejná klávesa znovu ji uvolní.
+Otáčením kolečka myši čáru trochu prodloužíte nebo zkrátíte: 0,01 mm na cvaknutí, 0,1 mm se [[Shift]]. Podržíte-li při otáčení [[Z]], kolečko místo toho přibližuje.
 => U ukazatele se zobrazuje délka a úhel nové čáry.
 Chcete-li délku zadat číselně, viz [Číselné zadání úseček](#ciselne-zadani-usecek).
 > Každý kliknutý bod padne na rastr nastavený v {{ui:inspector.snapGrid}}. S podrženou [[Shift]] má přednost krok po 15°: délka dál roste po krocích rastru, konec ale může ležet mezi čarami rastru.
@@ -116,6 +117,7 @@ Tažením čáry ji posunete za oba konce, nebo celý výběr, je-li jeho souč�
 Šipky posouvají výběr o krok mřížky, se [[Shift]] o větší krok.
 Podržením [[Shift]] při tažení omezíte pohyb na jednu osu.
 Klepnutím na [[X]] nebo [[Y]] během tažení podržíte posun na této ose, dokud nepustíte; stejná klávesa znovu ho uvolní.
+Otáčením kolečka myši během tažení posunete taženou věc o krok dál ve směru tažení; co kolečko přidá, zůstane, dokud nepustíte.
 :::
 
 ::: Rámeček kolem výběru
@@ -126,6 +128,7 @@ Tažením za zahnuté šipky za rohy otočíte celý výběr kolem jeho středu.
 => Číslo nad ukazatelem ukazuje úhel; s podrženou [[Shift]] se otáčí po 15°.
 => Při otáčení se objeví kruh: s ukazatelem uvnitř se otočení přichytává po 22,5°, venku jde po celých stupních, bez ohledu na mřížku.
 [[R]] otočí celý uzavřený obrys při každém stisku o 45°.
+Otáčením kolečka myši při držení úchytu výběr o krok zvětšíte nebo zmenšíte, případně otočíte o krok dál.
 :::
 
 ::: Lišta nad náčrtem
@@ -383,6 +386,7 @@ Strom vedle domu, postava před neklidným pozadím – kde žádná barva neodd
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | kreslení po 15°, při přesunu omezení na jednu osu |
 | [[X]], [[Y]] | při kreslení nebo tažení: držet čáru nebo posun na této ose; stejná klávesa znovu uvolní |
+| kolečko myši | při kreslení nebo tažení: o něco delší nebo kratší; s drženým [[Z]]: přiblížení |
 | [[Alt]] | při kladení nebo tažení bodu: jen na mřížku, bez přichycení k rohům a středům; s nástrojem {{ui:sketch.select}}: kliknutí na bod přepne roh a hladký bod, tažení za ovládací bod oddělí oba ovládací body |
 | číslice, [[<]], [[Tab]], [[Enter]] | zadání a potvrzení délky a úhlu další úsečky |
 | [[1]] až [[5]] | mimo kreslení: výběr {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} nebo {{ui:sketch.freehand}}; s {{ui:sketch.select}} a výběrem [[1]]–[[3]] udělají přímku/roh, křivku nebo hladký bod |

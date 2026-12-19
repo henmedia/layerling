@@ -27,6 +27,7 @@ Das Menüband des Skizzenmodus ist in Bereiche geteilt. Unten hat jedes Werkzeug
 Punkte nacheinander anklicken.
 Mit gehaltener [[Umschalt]]-Taste rastet die neue Linie in 15°-Schritten ein, waagerecht und senkrecht eingeschlossen.
 Ein Tipp auf [[X]] oder [[Y]] hält die Linie stattdessen genau waagerecht oder senkrecht, bis du klickst; eine gestrichelte Linie und ein Hinweis oben zeigen das an, und dieselbe Taste noch einmal gibt sie frei.
+Dreh das Mausrad, um die Linie ein wenig länger oder kürzer zu machen: 0,01 mm je Raste, 0,1 mm mit [[Umschalt]]. Halte beim Drehen [[Z]] gedrückt, um stattdessen zu zoomen.
 => Am Zeiger stehen Länge und Winkel der neuen Linie.
 Wie lang sie werden soll und in welchem Winkel, kannst du auch eintippen, siehe [Linien nach Maß und Winkel](#linien-nach-mass-und-winkel).
 > Jeder Punkt, den du anklickst, landet auf dem Raster, das unter {{ui:inspector.snapGrid}} eingestellt ist. Mit gehaltener [[Umschalt]]-Taste geht der 15°-Schritt vor: Die Länge zählt weiter in Rasterschritten, das Ende kann aber zwischen den Rasterlinien liegen.
@@ -116,6 +117,7 @@ Eine Linie ziehen: Sie wandert an ihren beiden Enden, oder die ganze Auswahl, we
 Die Pfeiltasten verschieben die Auswahl um einen Rasterschritt, mit [[Umschalt]] um einen größeren.
 [[Umschalt]] beim Ziehen hält die Bewegung auf einer Achse.
 Tippe beim Ziehen [[X]] oder [[Y]] an, um die Bewegung bis zum Loslassen auf dieser Achse zu halten; dieselbe Taste noch einmal gibt sie frei.
+Drehst du beim Ziehen das Mausrad, geht das Gezogene einen Schritt weiter in Zugrichtung; was das Rad hinzufügt, bleibt, bis du loslässt.
 :::
 
 ::: Der Rahmen um die Auswahl
@@ -126,6 +128,7 @@ An den gebogenen Pfeilen an den Ecken ziehen, um die ganze Auswahl um ihre Mitte
 => Die Zahl über dem Mauszeiger zeigt den Winkel; mit gehaltener [[Umschalt]]-Taste dreht sie in 15°-Schritten.
 => Beim Drehen erscheint ein Ring: Mit dem Zeiger darin rastet die Drehung in 22,5°-Schritten ein, außerhalb geht sie in ganzen Grad, unabhängig vom Raster.
 [[R]] dreht einen ganzen geschlossenen Umriss bei jedem Druck um 45°.
+Drehst du das Mausrad, während du einen Griff hältst, wird die Auswahl einen Schritt größer oder kleiner oder dreht sich einen Schritt weiter.
 :::
 
 ::: Die Leiste über der Skizze
@@ -383,6 +386,7 @@ Den Baum neben einem Haus, eine Figur vor unruhigem Hintergrund – wo keine Far
 | [[Strg]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Umschalt]] | beim Zeichnen: Linie in 15°-Schritten einrasten; beim Ziehen: Bewegung auf eine Achse beschränken |
 | [[X]], [[Y]] | beim Zeichnen oder Ziehen: Linie oder Bewegung auf dieser Achse halten; dieselbe Taste noch einmal gibt sie frei |
+| Mausrad | beim Zeichnen oder Ziehen: ein wenig länger oder kürzer; mit gehaltener [[Z]]-Taste: zoomen |
 | [[Alt]] | beim Setzen oder Ziehen eines Punkts: nur aufs Raster, ohne Einrasten an Ecken und Mitten; mit {{ui:sketch.select}}: Klick auf einen Punkt wechselt zwischen Ecke und glattem Punkt, Ziehen an einem Griff trennt die Griffe |
 | Ziffer, [[<]], [[Tab]], [[Enter]] | beim Zeichnen: Länge und Winkel der nächsten Linie eintippen und setzen |
 | [[1]] bis [[5]] | außerhalb einer Linie: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} oder {{ui:sketch.freehand}} wählen; mit {{ui:sketch.select}} und Auswahl machen [[1]]–[[3]] gerade/Ecke, Kurve oder weich |
