@@ -1545,42 +1545,44 @@ function planSplitTeeth(
       return { above, below };
     };
     let need = needFor(piece);
-    let limit: [number, number] | null = null;
+    const bareNeed = needFor(bare);
     // ... and keep at least a wall's thickness beyond the tooth floor, so no thin wedge of a half is left at the rim.
-    const rimNeed = needFor(bare) + MIN_TEETH_THICKNESS;
-    if (posReach >= rimNeed - 1e-3 && negReach >= rimNeed - 1e-3) {
-      const both = (() => {
-        const { above, below } = sectionOf(bare, rimNeed);
-        const inner = above.intersect(below);
-        created.push(inner);
-        return inner;
-      })();
+    // When both halves do not share the extra rim margin (e.g. a tilted thin body), fall back to the bare tooth height
+    // so teeth still stop where either half runs out.
+    const overlapSpanAt = (at: number): [number, number] | null => {
+      if (posReach < at - 1e-3 || negReach < at - 1e-3) return null;
+      const { above, below } = sectionOf(bare, at);
+      const inner = above.intersect(below);
+      created.push(inner);
       let lo = Number.POSITIVE_INFINITY;
       let hi = Number.NEGATIVE_INFINITY;
-      for (const ring of both.toPolygons()) {
+      for (const ring of inner.toPolygons()) {
         for (const point of ring) {
           const s = alongTongues(bare.angle, point as [number, number])[0];
           if (s < lo) lo = s;
           if (s > hi) hi = s;
         }
       }
-      if (hi > lo && (lo > bare.sMin + 0.05 || hi < bare.sMax - 0.05)) {
-        limit = [lo, hi];
-        const trimmed = placeTeethOnPiece(rings, options, limit);
-        if (!trimmed) {
-          tooSmall += 1;
-          continue;
-        }
-        piece = trimmed;
-        need = needFor(piece);
+      return hi > lo ? [lo, hi] : null;
+    };
+    const span = overlapSpanAt(bareNeed + MIN_TEETH_THICKNESS) ?? overlapSpanAt(bareNeed);
+    if (span && (span[0] > bare.sMin + 0.05 || span[1] < bare.sMax - 0.05)) {
+      const trimmed = placeTeethOnPiece(rings, options, span);
+      if (!trimmed) {
+        tooSmall += 1;
+        continue;
       }
+      piece = trimmed;
+      need = needFor(piece);
     }
     if (posReach < need - 1e-3 || negReach < need - 1e-3) {
       tooThin += 1;
       continue;
     }
     const { above, below } = sectionOf(piece, need);
-    if (above.area() <= 1e-3 || below.area() <= 1e-3) {
+    const both = above.intersect(below);
+    created.push(both);
+    if (both.area() <= 1e-3) {
       tooThin += 1;
       continue;
     }
