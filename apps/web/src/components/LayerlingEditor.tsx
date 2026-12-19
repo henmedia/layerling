@@ -1982,8 +1982,16 @@ function withGroupLinksOnPart(part: WorkplaneShape, group: WorkplaneShape): Work
   return Object.keys(carried).length ? { ...part, ...carried } : part;
 }
 
-/** One plate of "One file per plate" (#456), or the plate bar's one click: its bodies, where the file goes, and whether it failed. */
-type PlateExportRun = { shapes: WorkplaneShape[]; collect: (fileName: string, content: Blob | string) => Promise<void>; plain?: boolean; failed?: boolean };
+/** One plate of "One file per plate" (#456), or the plate bar's one click: its bodies, where the file goes, and whether it failed or warned. */
+type PlateExportRun = {
+  shapes: WorkplaneShape[];
+  collect: (fileName: string, content: Blob | string) => Promise<void>;
+  plain?: boolean;
+  failed?: boolean;
+  overhangs?: BedOverhang[];
+  unionFailed?: boolean;
+  splinters?: number;
+};
 
 /**
  * Whether the bodies a tool's panel was opened for can no longer be worked on: one is gone or hidden, or, for a tool that
@@ -26781,6 +26789,9 @@ export function LayerlingEditor({
       const files: Record<string, Uint8Array> = {};
       const workspaceNow = workspaceSettingsRef.current;
       const baseName = exportName.trim() || projectName;
+      const plateOverhangsList: BedOverhang[] = [];
+      let anyUnionFailed = false;
+      let totalSplinters = 0;
       for (let index = 0; index < buildPlates.count; index += 1) {
         const onPlate = shapesOnPlateFrame(workspaceNow, shapesRef.current, index);
         if (!onPlate.some((shape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape))) continue;
@@ -26793,6 +26804,9 @@ export function LayerlingEditor({
         await exportDesignRef.current?.(format, projectNameWithSuffix(baseName, ` - ${plateDisplayLabel(workspaceNow, index)}`), false, svgView, "download", null, run);
         // A plate that failed stops the run: no ZIP without it, and its message stays (Antigravity round 35).
         if (run.failed) return;
+        if (run.unionFailed) anyUnionFailed = true;
+        if (run.overhangs?.length) plateOverhangsList.push(...run.overhangs);
+        if (run.splinters) totalSplinters += run.splinters;
       }
       const count = Object.keys(files).length;
       if (count === 0) {
@@ -26803,7 +26817,10 @@ export function LayerlingEditor({
       const zipped = zipSync(files, { level: 0, mtime: new Date(1980, 0, 1) });
       const savedOn = await deliverExportFile(projectExportFileName(exportName, "zip"), new Blob([zipped as BlobPart], { type: "application/zip" }), "application/zip", destination);
       setTopPanel(null);
-      setNotice(savedOn ?? tPlural(count, "status.exportedPlates", "status.exportedPlates", { label: format.toUpperCase() }));
+      const splinterNote = totalSplinters > 0 ? ` ${t("status.exportSplinters", { count: totalSplinters })}` : "";
+      if (anyUnionFailed) setNotice(t("status.exportUnionFailed"), true);
+      else if (bedPrinter && plateOverhangsList.length > 0) setNotice(bedOverhangMessage(plateOverhangsList, `${bedPrinter.vendor} ${bedPrinter.model}`), true);
+      else setNotice((savedOn ?? tPlural(count, "status.exportedPlates", "status.exportedPlates", { label: format.toUpperCase() })) + splinterNote);
       return;
     }
     const source = plateRun ? { shapes: plateRun.shapes, selection: false } : exportSource();
@@ -26977,6 +26994,11 @@ export function LayerlingEditor({
         if (!plateRun) setTopPanel(null);
         // Each body against its own build plate (#456).
         const exportOverhangs = bedPrinter ? plateOverhangs(exportable, workspaceSettingsRef.current, bedPrinter) : [];
+        if (plateRun) {
+          if (gescheitert > 0) plateRun.unionFailed = true;
+          if (exportOverhangs.length > 0) plateRun.overhangs = exportOverhangs;
+          if (splinters > 0) plateRun.splinters = splinters;
+        }
         // Tiny loose pieces a cut left behind are not written (#352); the notice says how many.
         const splinterNote = splinters > 0 ? ` ${t("status.exportSplinters", { count: splinters })}` : "";
         // If the save window could not be opened (#2345), never fall back to a download silently.
