@@ -5166,6 +5166,8 @@ export function WorkplaneViewport({
       target: () => state.controls.target,
       // 3DxWare's own Top, Front, Right... buttons do what the view buttons of those sides do.
       squareView: (face) => setViewCubeFace(face),
+      // A view held to one side (view lock): 3DxWare may pan and zoom it, not turn it.
+      locked: () => heldViewRef.current !== null,
       held: () => document.visibilityState !== "visible" || state.controls.enabled === false || spaceMouseHeld(),
       motion: spaceMouseDriverMotion,
       zoomRange: () => ({ min: state.controls.minZoom, max: state.controls.maxZoom }),
