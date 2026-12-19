@@ -1771,8 +1771,10 @@ function syncObjectSnapPanes(state: ThreeState, guides: ObjectSnapGuide[], y: nu
   const build = (face: boolean) => {
     const positions: number[] = [];
     guides.filter((guide) => Boolean(guide.face) === face).forEach((guide) => {
-      const from = guide.from - OBJECT_SNAP_GUIDE_OVERHANG;
-      const to = guide.to + OBJECT_SNAP_GUIDE_OVERHANG;
+      // The pane reaches past the face it marks, by a good part of its length, so it also shows beside and behind the bodies.
+      const overhang = Math.max(OBJECT_SNAP_GUIDE_OVERHANG, (guide.to - guide.from) * 0.5);
+      const from = guide.from - overhang;
+      const to = guide.to + overhang;
       const corner = (along: number, up: number) => {
         const x = guide.axis === "x" ? guide.value : along;
         const z = guide.axis === "x" ? along : guide.value;
@@ -1789,7 +1791,7 @@ function syncObjectSnapPanes(state: ThreeState, guides: ObjectSnapGuide[], y: nu
     if (positions.length === 0) return;
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: "#e0347c", transparent: true, opacity: face ? 0.3 : 0.12, side: THREE.DoubleSide, depthWrite: false }));
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: "#e0347c", transparent: true, opacity: face ? 0.3 : 0.12, side: THREE.DoubleSide, depthWrite: false, depthTest: false }));
     mesh.renderOrder = 998;
     mesh.frustumCulled = false;
     group!.add(mesh);
