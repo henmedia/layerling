@@ -422,6 +422,8 @@ import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, name
 import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
 import { blocksToolEnter, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
+import { nextViewMode, useViewMode, viewModeForKey, type ViewMode } from "@/lib/viewMode";
+import { ViewModeExit } from "@/components/workplane/ViewModeExit";
 import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
 import type { TopPanel, DirectExportFormat, SvgExportView, DxfExportView, ViewImageOptions, LylHistoryLimit, LylExportTarget, ExportDestination } from "./workplane/TopActionPanel";
@@ -504,6 +506,7 @@ const HISTORY_VIEW_MCP_ACTIONS = new Set([
   "set_section_view",
   "show_workplane",
   "focus_mode",
+  "view_mode",
   "detail_level",
   "measurements",
   // The protractor only measures and draws.
@@ -4355,10 +4358,54 @@ export function LayerlingEditor({
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, []);
+  // Preview and presentation (Discussion #2858): the screen for the model for a while, by Ctrl+Alt+P and Ctrl+Alt+F.
+  const viewMode = useViewMode();
+  const viewModeRef = useRef(viewMode.mode);
+  viewModeRef.current = viewMode.mode;
+  /** Whether a view can come now: in the 3D view only, not in a sketch, where its own bars are the drawing's tools. */
+  const viewModeAllowedRef = useRef(true);
+  const setViewModeRef = useRef<(next: ViewMode | null) => ViewMode | null>(viewMode.set);
+  setViewModeRef.current = (next) => (next !== null && !viewModeAllowedRef.current ? viewModeRef.current : viewMode.set(next));
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || customShortcutRecording() || editorKeysHeld()) return;
+      const asked = viewModeForKey(event);
+      if (asked) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) setViewModeRef.current(nextViewMode(viewModeRef.current, asked));
+        return;
+      }
+      // Esc ends a view first, before it cancels what the view keeps (a tool's panel stays in the preview).
+      if (event.key === "Escape" && viewModeRef.current) {
+        event.preventDefault();
+        event.stopPropagation();
+        setViewModeRef.current(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, []);
   const [sketchActive, setSketchActive] = useState(false);
   // For the History view, which must not open or jump under an open sketch (Antigravity round 32).
   const sketchActiveRef = useRef(false);
   sketchActiveRef.current = sketchActive;
+  viewModeAllowedRef.current = toolbarMode === "geometry" && !sketchActive;
+  // A sketch that starts ends the view: its tools sit in the bars the view takes away.
+  useEffect(() => {
+    if (!viewModeAllowedRef.current && viewModeRef.current) viewMode.set(null);
+  }, [toolbarMode, sketchActive, viewMode]);
+  // The presentation shows the model alone: no workplane, no selection. The workplane comes back as it was.
+  useEffect(() => {
+    if (viewMode.mode !== "presentation") return;
+    const display = window.layerlingWorkplaneDisplay;
+    const shown = display?.().visible ?? true;
+    display?.(false);
+    setSelectedIds([]);
+    return () => {
+      if (shown) window.layerlingWorkplaneDisplay?.(true);
+    };
+  }, [viewMode.mode]);
   useEffect(() => {
     if (!sketchActive && sketchCruisePrimitiveRef.current) setSketchCruisePrimitive(null);
   }, [sketchActive]);
@@ -25244,6 +25291,14 @@ export function LayerlingEditor({
         };
       }
 
+      if (command.action === "view_mode") {
+        const asked = params.mode;
+        if (asked !== undefined && asked !== "preview" && asked !== "presentation" && asked !== "off") throw new Error('mode must be "preview", "presentation" or "off"');
+        if (asked !== undefined && asked !== "off" && !viewModeAllowedRef.current) throw new Error("The preview and the presentation come in the 3D view only, not in a sketch.");
+        const mode = asked === undefined ? viewModeRef.current : setViewModeRef.current(asked === "off" ? null : asked);
+        return { mode: mode ?? "off" };
+      }
+
       if (command.action === "focus_mode") {
         if (params.on !== undefined && typeof params.on !== "boolean") throw new Error("on must be true or false");
         const on = typeof params.on === "boolean" ? setFocusModeRef.current(params.on) : focusModeActiveRef.current;
@@ -29127,6 +29182,8 @@ export function LayerlingEditor({
         onHome={onHome ? leaveToDashboard : undefined}
         focusMode={focusMode.active}
         onFocusModeChange={(on) => focusMode.set(on)}
+        viewMode={viewMode.mode}
+        onViewModeChange={(mode) => setViewModeRef.current(mode)}
         onAlign={toggleAlignMode}
         onChamfer={() => edgeModifier?.kind === "chamfer" || edgeModifier?.kind === "chamfillet" ? cancelEdgeModifier() : startEdgeModifier("chamfer")}
         onCopy={copySelected}
@@ -29750,6 +29807,7 @@ export function LayerlingEditor({
           onClose={closeShapeContextMenu}
         />
       ) : null}
+      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} /> : null}
       <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} />
       {historyViewState && toolbarMode === "geometry" ? (
         <HistoryViewOverlay

@@ -254,6 +254,7 @@ export type LayerlingMcpCommandName =
   | "open_project"
   | "show_workplane"
   | "focus_mode"
+  | "view_mode"
   | "detail_level"
   | "saved_view"
   | "build_plates"

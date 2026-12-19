@@ -93,6 +93,10 @@ Nederst i vinduet: {{ui:dashboard.sponsor}} fører til siden der du kan støtte 
 På en liten skjerm gir {{ui:focusMode.enter}} plassen fra tittelraden og bunnteksten til arbeidet: knappen med de to pilene som peker utover øverst til høyre, [[Ctrl]]+[[Shift]]+[[F]] eller kommandosøket slår den på. Verktøybåndet flytter seg opp, og visningen når helt ned til kanten av vinduet. En liten linje under verktøybåndet beholder huset til startsiden, fanene {{ui:editor.modeGeometry}} og {{ui:editor.modeSketch}}, forstørrelsesglasset, innstillingene og knappen med de to pilene som peker innover, som avslutter fokusmodus; dra linjen etter håndtaket til et annet sted, og et dobbeltklikk på håndtaket setter den tilbake. layerling husker valget i denne nettleseren, og når nettleseren fyller hele skjermen (F11), bytter den til fokusmodus av seg selv.
 Linjen viser også navnet på designet; klikk på det for å gi designet nytt navn uten å forlate fokusmodus.
 
+### Forhåndsvisning og presentasjon
+
+For å se på modellen uten editoren rundt slår [[Ctrl]]+[[Alt]]+[[P]] på {{ui:viewMode.preview}}: båndet, tittellinjen, bunnteksten, objektlisten, egenskapene og kameralinjen forsvinner, og arbeidsplanet med rutenettet og visningskuben blir. [[Ctrl]]+[[Alt]]+[[F]] slår på {{ui:viewMode.presentation}}: bare modellen er igjen, uten arbeidsplan og markering, og nettleseren fyller skjermen, for å vise frem et design eller for et rent skjermbilde. Samme tast, [[Esc]] eller knappen øverst til høyre gir alt tilbake slik det var; begge finnes også i kommandosøket. De virker i 3D-editoren, ikke i en skisse.
+
 ## Din første del
 
 Som eksempel bygger vi en kube med et hull.
