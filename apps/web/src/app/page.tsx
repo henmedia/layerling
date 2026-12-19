@@ -94,7 +94,8 @@ import { useAnnouncements } from "@/lib/useAnnouncements";
 import { TabPresenceNotice } from "@/components/TabPresenceNotice";
 import { SafeModeErrorBoundary } from "@/components/SafeModeErrorBoundary";
 import { duplicateName, type DuplicateNamePatterns } from "@/lib/duplicateName";
-import { openProjectShapesDatabase, PROJECT_SHAPE_RESOURCES_STORE_NAME, PROJECT_SHAPES_STORE_NAME } from "@/lib/projectShapesDb";
+import { findNewerRevision, openProjectShapesDatabase, PROJECT_SHAPE_RESOURCES_STORE_NAME, PROJECT_SHAPES_STORE_NAME } from "@/lib/projectShapesDb";
+import { sessionRaisePolicy } from "@/lib/projectShapesRaisePolicy";
 import { LEGACY_PROJECT_SHAPES_MIGRATED_KEY, migrateLegacyProjectShapes, migrateLegacyStorageKeys } from "@/lib/storageMigration";
 import { useLanguage } from "@/lib/useLanguage";
 import { waitForInputPause, watchUserInput } from "@/lib/inputPause";
@@ -655,7 +656,10 @@ function openProjectShapesConnection() {
   if (typeof window === "undefined" || !window.indexedDB) {
     return Promise.reject<IDBDatabase>(new Error("Project shape storage is unavailable"));
   }
-  return openProjectShapesDatabase(window.indexedDB);
+  // Asks the other tabs in the background; until the answer is in, the storage is used as it stands.
+  const policy = sessionRaisePolicy();
+  policy.start();
+  return openProjectShapesDatabase(window.indexedDB, policy);
 }
 
 /**
@@ -934,22 +938,17 @@ async function writeProjectPackage(projectId: string, revision: number, lylPacka
   return closingOnFailure(database, new Promise<void>((resolve, reject) => {
     const transaction = database.transaction(PROJECT_SHAPES_STORE_NAME, "readwrite");
     const store = transaction.objectStore(PROJECT_SHAPES_STORE_NAME);
-    const existingRequest = store.get(projectId);
-    existingRequest.onerror = () => {
-      transaction.abort();
-    };
-    existingRequest.onsuccess = () => {
-      const existing = existingRequest.result as ProjectShapeRecord | undefined;
-      if (existing && existing.revision > revision) {
-        return;
-      }
+    findNewerRevision(store, projectId, revision, (newer) => {
+      if (newer) return;
       store.put({
         id: projectId,
         revision,
         lylPackage,
         updatedAt: Date.now(),
       } satisfies ProjectShapeRecord);
-    };
+    }, () => {
+      transaction.abort();
+    });
     transaction.oncomplete = () => {
       database.close();
       resolve();
