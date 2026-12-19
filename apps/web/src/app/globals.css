@@ -11416,6 +11416,10 @@ html[data-theme="dark"] .rotation-angle-badge {
 .shape-state-card .check-property {
   grid-column: 1 / -1;
   justify-content: center;
+}
+
+/* Only the row right under the buttons draws up into their padding (#2874); later rows keep the row gap. */
+.shape-state-card button + .check-property {
   margin-top: -10px;
 }
 
