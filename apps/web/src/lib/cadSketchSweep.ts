@@ -243,8 +243,12 @@ function mitredSections(path: OrderedCadSketchPath, endFactor: number, left: num
   const lengths = path.steps.map(({ from, to }) => Math.hypot(to.x - from.x, to.z - from.z));
   const total = lengths.reduce((sum, length) => sum + length, 0);
   // Half the turn at each point: the mitre leans by that much; the two ends stand square to the path.
-  const leans = [0, ...cornerTurns(path).map((turn) => Math.tan(turn / 2)), 0];
-  if (!(total > 1e-9) || leans.some((lean) => !Number.isFinite(lean))) throw new Error("sweep:invalid");
+  // A 180-degree reversal gives finite ~1.63e16 from Math.tan(pi/2), which passes Number.isFinite and can bypass the
+  // length check when one side of an anchored section is zero.
+  const turns = cornerTurns(path);
+  if (!(total > 1e-9) || turns.some((turn) => !Number.isFinite(turn) || Math.abs(turn) >= Math.PI - 1e-6)) throw new Error("sweep:invalid");
+  const leans = [0, ...turns.map((turn) => Math.tan(turn / 2)), 0];
+  if (leans.some((lean) => !Number.isFinite(lean))) throw new Error("sweep:invalid");
   let along = 0;
   const scales = points.map((_, index) => {
     const scale = 1 + ((endFactor - 1) * along) / total;
