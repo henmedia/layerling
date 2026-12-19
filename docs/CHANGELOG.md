@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, nineteenth pass, part 10 (fits):** Fits: the clearance check and the print check measured "touching" between turned parts with nearly parallel faces (two boxes turned 15-45 degrees 0.2-2 mm apart) and took a plug lid hovering over a turned box as resting on it; they now measure the real gap, as fast as before.
+
 - **Whole-project check, nineteenth pass, part 2 (groups and holes):** Groups and holes: making a lid, a mould or flexible joints from a selection with bundles now leaves hidden parts out, cuts the holes inside a bundle and keeps the bore of a tube whose bore cuts as a hole open (the result was up to 3 % off before). Rounding or hollowing a group in which such a tube sits directly in a bundle keeps its bore open, and a bundle of only holes that is set to solid cuts as it is drawn; such groups that were already rounded get their true shape back when they open, so a rounding on them may need picking again.
 
 - **Whole-project check, nineteenth pass, part 7 (painting and saving):** Painting and saving: painting on a body is 1.1-1.4x faster with the same result (20,000-triangle sphere with 15 strokes 2.2 s -> 2.0 s), writing the mesh store of a .lyl file is 2.7x faster (990,000 values 24 -> 9 ms), and the AI bridge's paint reply no longer says a cut was needed when only fill and gap strokes were used.
