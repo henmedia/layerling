@@ -90,7 +90,7 @@ describe("a side handle snaps to other bodies and walls (Discussion #1647)", () 
     expect(targets.map((target) => target.value)).toEqual([10, 20, 30]);
     expect(targets[0]).toMatchObject({ from: -5, to: 5 });
     expect(boxEdgeTargets([box(10, 30, -5, 5)], "z").map((target) => target.value)).toEqual([-5, 0, 5]);
-    expect(edgeSnapGuide("x", wall, -20, 4)).toEqual({ axis: "x", value: 84.6, from: -20, to: 10 });
+    expect(edgeSnapGuide("x", wall, -20, 4)).toEqual({ axis: "x", value: 84.6, from: -20, to: 10, face: true });
   });
 });
 
@@ -221,6 +221,18 @@ describe("which guides mean a whole face lines up (forum 3D-Novize)", () => {
     expect(sideToSide.guides.find((guide) => guide.axis === "x" && guide.value === 20)?.face).toBe(true);
     const middleToMiddle = objectSnapOffset({ minX: 4.1, maxX: 16.1, minZ: 40, maxZ: 50 }, [target], 1);
     expect(middleToMiddle.guides.find((guide) => guide.axis === "x" && guide.value === 10)?.face).toBeUndefined();
+  });
+
+  it("takes no face for a target without width, such as the workplane's centre", () => {
+    const result = objectSnapOffset({ minX: 0.2, maxX: 20.2, minZ: 10, maxZ: 30 }, [{ minX: 0, maxX: 0, minZ: 0, maxZ: 0 }], 1);
+    expect(result.guides.find((guide) => guide.axis === "x")?.face).toBeUndefined();
+  });
+
+  it("marks the guide of a resized side as a face against a side or a wall, not against a middle", () => {
+    const targets = boxEdgeTargets([{ minX: 10, maxX: 30, minZ: -5, maxZ: 5 }], "x");
+    const [left, middle] = targets;
+    expect(edgeSnapGuide("x", left, 0, 4).face).toBe(true);
+    expect(edgeSnapGuide("x", middle, 0, 4).face).toBeUndefined();
   });
 
   it("marks a wall the side runs into as a face", () => {

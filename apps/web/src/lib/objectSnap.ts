@@ -123,7 +123,8 @@ export function objectSnapOffset(moving: SnapBox, targets: SnapBox[], threshold:
       theirs.forEach((line, theirIndex) => {
         if (!own.some((value) => Math.abs(value - line) < SAME_LINE)) return;
         // Index 1 is the middle: only a side meeting a side (0 and 2) makes a face line up.
-        const face = theirIndex !== 1 && own.some((value, ownIndex) => ownIndex !== 1 && Math.abs(value - line) < SAME_LINE);
+        // A target or a moving box without width (the workplane's centre, a reference point, a guide line) has no face.
+        const face = Math.abs(theirs[2] - theirs[0]) > SAME_LINE && Math.abs(own[2] - own[0]) > SAME_LINE && theirIndex !== 1 && own.some((value, ownIndex) => ownIndex !== 1 && Math.abs(value - line) < SAME_LINE);
         const from = axis === "x" ? Math.min(snapped.minZ, target.minZ) : Math.min(snapped.minX, target.minX);
         const to = axis === "x" ? Math.max(snapped.maxZ, target.maxZ) : Math.max(snapped.maxX, target.maxX);
         addGuide(axis, line, from, to, face);
@@ -147,7 +148,8 @@ export function objectSnapOffset(moving: SnapBox, targets: SnapBox[], threshold:
  * Where the dragged side of a resize can stop (Discussion #1647): a line along `axis` with the stretch it takes up
  * across the other axis, for the guide line. Edges and middles of other bodies, and the walls the side runs into.
  */
-export type EdgeSnapTarget = { value: number; from: number; to: number };
+/** `middle`: the centre line of a body (or a point without width), so lining up with it is no face lining up. */
+export type EdgeSnapTarget = { value: number; from: number; to: number; middle?: boolean };
 
 /**
  * The walls a moved part runs into along each axis, by the side of it they face: `max` holds the faces turned towards
@@ -170,7 +172,8 @@ export function boxEdgeTargets(boxes: readonly SnapBox[], axis: "x" | "z"): Edge
     if (box.segment || (box.onlyAxis && box.onlyAxis !== axis)) return [];
     const [min, max] = axis === "x" ? [box.minX, box.maxX] : [box.minZ, box.maxZ];
     const [from, to] = axis === "x" ? [box.minZ, box.maxZ] : [box.minX, box.maxX];
-    return lines(min, max).map((value) => ({ value, from, to }));
+    const flat = !(Math.abs(max - min) > SAME_LINE);
+    return lines(min, max).map((value, index) => ({ value, from, to, ...(flat || index === 1 ? { middle: true } : {}) }));
   });
 }
 
@@ -204,7 +207,7 @@ export function snapResizeEdge(
 
 /** The guide line of a snapped side: along the target, reaching over the moving body's own stretch too. */
 export function edgeSnapGuide(axis: "x" | "z", target: EdgeSnapTarget, movingFrom: number, movingTo: number): ObjectSnapGuide {
-  return { axis, value: target.value, from: Math.min(target.from, movingFrom), to: Math.max(target.to, movingTo) };
+  return { axis, value: target.value, from: Math.min(target.from, movingFrom), to: Math.max(target.to, movingTo), ...(target.middle ? {} : { face: true }) };
 }
 
 /**

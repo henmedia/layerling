@@ -1752,7 +1752,17 @@ function syncObjectSnapPanes(state: ThreeState, guides: ObjectSnapGuide[], y: nu
   state.scene.traverse((child) => {
     if (!(child instanceof THREE.Mesh) || child.userData.cutPreview || typeof child.userData.shapeId !== "string") return;
     const box = new THREE.Box3().setFromObject(child);
-    if (Number.isFinite(box.max.y)) top = Math.max(top, box.max.y);
+    if (!Number.isFinite(box.max.y)) return;
+    if (!frame) {
+      top = Math.max(top, box.max.y);
+      return;
+    }
+    // Along a shape's own axes `y` is the height along the frame's up: measure the box's corners there, not in the world.
+    for (const x of [box.min.x, box.max.x]) {
+      for (const worldY of [box.min.y, box.max.y]) {
+        for (const z of [box.min.z, box.max.z]) top = Math.max(top, frameCoordinates(frame, { x, y: worldY, z }).y);
+      }
+    }
   });
   const height = Math.max(top - y, 5);
   const build = (face: boolean) => {
