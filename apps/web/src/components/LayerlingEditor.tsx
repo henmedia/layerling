@@ -21112,23 +21112,12 @@ export function LayerlingEditor({
         }
         // A filleted tube is a mesh, which the shape's own settings below do not cover; its bore still can cut (#1067).
         if (typeof params.tubeBoreHole === "boolean" && tubeBeforeEdgeTreatments(target)) patch.tubeBoreHole = params.tubeBoreHole;
-        if (target.kind === "slot" && params.slotEndRatio !== undefined) patch.slotEndRatio = mcpSlotEndRatio(params.slotEndRatio);
         // A building part's settings build it anew, its box following (archPartSettingsPatch); a size given as well wins.
         if (target.kind === "archPart" && mcpNamesArchPartFields(params)) {
           const fitted = mcpArchPartPatch(target, params);
           Object.entries(fitted).forEach(([key, value]) => {
             if (!(key in patch)) Object.assign(patch, { [key]: value });
           });
-        }
-        if (target.kind === "cove" && (params.coveRadius !== undefined || params.coveLand !== undefined)) {
-          const coveWidth = mcpNumber(params.width, shapeWidth(target));
-          const coveHeight = mcpNumber(params.height, target.height);
-          const land = params.coveLand !== undefined ? mcpCoveLand(params.coveLand, coveWidth, coveHeight) : target.coveLand;
-          if (params.coveLand !== undefined) patch.coveLand = land;
-          // The radius asked for, or the one the body has, within what the hollow between the two ends now takes.
-          patch.coveRadius = params.coveRadius !== undefined
-            ? mcpCoveRadius(params.coveRadius, coveWidth, coveHeight, land ?? 0)
-            : normalizeCoveRadius(coveWidth, coveHeight, target.coveRadius, land ?? 0);
         }
         if (typeof params.font === "string") patch.font = mcpTextFont(params.font) ?? params.font;
         // Alles Formeigene in einem Zug, mit denselben Grenzen wie im
@@ -21140,6 +21129,18 @@ export function LayerlingEditor({
           const value = settings[key];
           if (value !== undefined) Object.assign(patch, { [key]: value });
         });
+        // Clamped/cleared after mcpShapeCustomization (as in create_shape) so raw customization values cannot overwrite them.
+        if (target.kind === "slot" && params.slotEndRatio !== undefined) patch.slotEndRatio = mcpSlotEndRatio(params.slotEndRatio);
+        if (target.kind === "cove" && (params.coveRadius !== undefined || params.coveLand !== undefined)) {
+          const coveWidth = mcpNumber(params.width, shapeWidth(target));
+          const coveHeight = mcpNumber(params.height, target.height);
+          const land = params.coveLand !== undefined ? mcpCoveLand(params.coveLand, coveWidth, coveHeight) : target.coveLand;
+          if (params.coveLand !== undefined) patch.coveLand = land;
+          // The radius asked for, or the one the body has, within what the hollow between the two ends now takes.
+          patch.coveRadius = params.coveRadius !== undefined
+            ? mcpCoveRadius(params.coveRadius, coveWidth, coveHeight, land ?? 0)
+            : normalizeCoveRadius(coveWidth, coveHeight, target.coveRadius, land ?? 0);
+        }
         // Only a T-Clip seat cuts its own hole (Discussion #2482); on another Wall-System part the two would only be stored.
         // The part it becomes counts, not the one it was, so a part and its seat settings can change in one call.
         if (target.kind === "skadis" && normalizeSkadisPart(patch.skadisPart ?? target.skadisPart) !== "tClipSeat") {
