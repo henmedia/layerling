@@ -1537,6 +1537,38 @@ function upload_error_message(int $code, string $what): string
     }
 }
 
+function ini_size_bytes(string $value): int
+{
+    $trimmed = trim($value);
+    if ($trimmed === '' || $trimmed === '0') {
+        return 0;
+    }
+    $number = (int) $trimmed;
+    if ($number <= 0) {
+        return 0;
+    }
+    $unit = strtolower(substr($trimmed, -1));
+    if ($unit === 'g') {
+        return $number * 1024 * 1024 * 1024;
+    }
+    if ($unit === 'm') {
+        return $number * 1024 * 1024;
+    }
+    if ($unit === 'k') {
+        return $number * 1024;
+    }
+    return $number;
+}
+
+function exceeds_post_max_size(int $declaredLength): bool
+{
+    if ($declaredLength <= 0) {
+        return false;
+    }
+    $limit = ini_size_bytes((string) ini_get('post_max_size'));
+    return $limit > 0 && $declaredLength > $limit;
+}
+
 function handle_save(string $root, string $folder): void
 {
     if (!same_origin()) {
@@ -1582,7 +1614,7 @@ function handle_save(string $root, string $folder): void
     // PHP throws the whole body away when it is larger than post_max_size, and
     // then $_FILES is empty for a reason that has nothing to do with the file.
     $declaredLength = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
-    if ($declaredLength > 0 && empty($_FILES) && empty($_POST) && $receivedBytes === 0) {
+    if (exceeds_post_max_size($declaredLength) && empty($_FILES) && empty($_POST) && $receivedBytes === 0) {
         fail('The upload was larger than this server accepts (post_max_size is ' . ini_get('post_max_size') . '). Raise post_max_size and upload_max_filesize in php.ini.', 413);
     }
     if ($receivedBytes === 0) {
@@ -1822,7 +1854,7 @@ function handle_save_export(string $root, string $folder, string $requested): vo
     $declaredLength = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
     $receivedPath = received_file(null, MAX_PROJECT_BYTES);
     $receivedBytes = file_size_of($receivedPath);
-    if ($declaredLength > 0 && $receivedBytes === 0) {
+    if (exceeds_post_max_size($declaredLength) && $receivedBytes === 0) {
         fail('The upload was larger than this server accepts (post_max_size is ' . ini_get('post_max_size') . '). Raise post_max_size in php.ini.', 413);
     }
     if ($receivedBytes === 0) {

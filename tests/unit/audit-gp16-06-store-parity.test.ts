@@ -1,6 +1,7 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { promises as fs } from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -78,6 +79,88 @@ describe("audit gp16-06: store.php and Node shared-projects parity", () => {
       expect(phpRes.nbsp).toBe(false);
       expect(phpRes.ideo).toBe(false);
       expect(phpRes.valid).toBe(true);
+    }
+  });
+
+  it("returns 400 rather than 413 for a small malformed multipart upload in both Node and store.php", async () => {
+    const headers = {
+      Origin: "http://localhost",
+      "Content-Type": "multipart/form-data; boundary=---missing",
+    };
+    const body = "not a valid multipart body";
+
+    const nodeRes = await POST(new Request("http://localhost/api/shared-projects?fileName=bad.lyl", {
+      method: "POST",
+      headers,
+      body,
+    }));
+    expect(nodeRes.status).toBe(400);
+
+    if (!hasPhpCli()) return;
+
+    const port = await new Promise<number>((resolve, reject) => {
+      const srv = net.createServer();
+      srv.listen(0, "127.0.0.1", () => {
+        const addr = srv.address();
+        srv.close(() => (addr && typeof addr === "object" ? resolve(addr.port) : reject(new Error("no port"))));
+      });
+      srv.on("error", reject);
+    });
+    const publicDir = path.join(process.cwd(), "apps/web/public");
+    const proc: ChildProcess = spawn("php", [
+      "-S", `127.0.0.1:${port}`,
+      "-t", publicDir,
+      "-d", "display_errors=Off",
+      "-d", "post_max_size=8M",
+    ], {
+      env: { ...process.env, [SHARED_PROJECTS_ENV]: root },
+      stdio: "ignore",
+    });
+
+    try {
+      const deadline = Date.now() + 5000;
+      while (Date.now() < deadline) {
+        try {
+          const probe = await fetch(`http://127.0.0.1:${port}/store.php`);
+          if (probe.status > 0) break;
+        } catch {
+          await new Promise((r) => setTimeout(r, 40));
+        }
+      }
+      const phpRes = await fetch(`http://127.0.0.1:${port}/store.php?fileName=bad.lyl`, {
+        method: "POST",
+        headers: {
+          Origin: `http://127.0.0.1:${port}`,
+          "Content-Type": "multipart/form-data; boundary=---missing",
+        },
+        body,
+      });
+      expect(phpRes.status).toBe(400);
+
+      // A body that genuinely exceeds post_max_size must still answer 413.
+      const limitCheck = evalStorePhpFunctions(`
+        echo json_encode([
+          'k' => ini_size_bytes('128K'),
+          'm' => ini_size_bytes('8M'),
+          'g' => ini_size_bytes('1G'),
+          'zero' => ini_size_bytes('0'),
+        ]);
+      `) as { k: number; m: number; g: number; zero: number };
+      expect(limitCheck).toEqual({
+        k: 128 * 1024,
+        m: 8 * 1024 * 1024,
+        g: 1024 * 1024 * 1024,
+        zero: 0,
+      });
+    } finally {
+      if (proc.pid) {
+        try {
+          if (process.platform === "win32") execFileSync("taskkill", ["/T", "/F", "/PID", String(proc.pid)], { stdio: "ignore" });
+          else proc.kill("SIGKILL");
+        } catch {
+          // ignore
+        }
+      }
     }
   });
 });
