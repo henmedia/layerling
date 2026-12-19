@@ -22165,7 +22165,7 @@ html[data-theme="dark"] .layer-view-chart path {
   display: grid;
   gap: 4px;
   grid-column: 1 / -1;
-  margin-top: 4px;
+  margin-top: 14px; /* the card's row gap is 18 px since #2874; 18 + 14 keeps the old 32 px above the list */
   font-size: 12px;
 }
 
