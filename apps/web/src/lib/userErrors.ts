@@ -61,15 +61,15 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /The (thread|gear|ring gear|spring|Hirth joint)'s .* (came out as|sewed into|did not close|did not sweep)/i, key: "error.solidNotValid" },
   { pattern: /The (thread|gear|rack|spring|Hirth joint|pulley)'s measures are out of range|The worm wheel's throat measures are out of range|The ring gear's rim does not reach round its teeth/i, key: "error.measuresOutOfRange" },
   { pattern: /(gear|rack|Hirth joint)( with its bore)? came out as|The throated worm wheel came out as|The pulley body with its shaft bore is not a valid solid|The bored thread body is not a valid solid|The pulley [\w ]{1,40} came out as/i, key: "error.solidNotValid" },
-  // Measures a profile cannot be built from (cadProfileSolid.ts): an outline, a loft or a sweep path that does not hold together.
-  { pattern: /The profile (has no height|has no outline|outline (is incomplete|has an invalid|has a zero-length|is not closed))|A profile arc does not meet|The loft's (point is not a number|top does not match|(bottom|top) lip is not valid)|A section of the loft does not match|A loft to a point (needs|cannot)|The sweep has no centre line|A sweep (piece|bend)|A straight sweep piece has no length/i, key: "error.primitiveDimensions" },
+  // Measures a profile cannot be built from (cadProfileSolid.ts): an outline, a loft, a sweep path or a polyhedron that does not hold together.
+  { pattern: /The profile (has no height|has no outline|outline (is incomplete|has an invalid|has a zero-length|is not closed))|A profile arc does not meet|The loft's (point is not a number|top does not match|(bottom|top) lip is not valid)|A section of the loft does not match|A loft to a point (needs|cannot)|The sweep has no centre line|A sweep (piece|bend)|A straight sweep piece has no length|The polyhedron needs at least four faces|A polyhedron face (needs at least three corners|has an invalid corner)/i, key: "error.primitiveDimensions" },
   { pattern: /(loft|sweep|swept|tapered)[\w' ]{0,40} did not (become|close|make)|moved outlines are not a valid face|(elliptical arc|half ellipse) differently than expected|The profile did not become one solid|^sweep:invalid|letter could not be widened|widened text (has no letters|is not a valid solid|does not keep)/i, key: "error.solidNotValid" },
   { pattern: /Gridfinity [\w' ]+ came out as|Gridfinity bin's [\w ]+ could not be (cut|joined)/i, key: "error.solidNotValid" },
   { pattern: /thread's \w+ has no tiers|tapered thread narrows to its axis/i, key: "error.measuresOutOfRange" },
   { pattern: /The lid cannot be built as an exact body/i, key: "lid.error.kernelUnknown" },
   { pattern: /Drawing source contains/i, key: "error.drawingNoGeometry" },
-  // Profiles turned, swept, lofted, trimmed or with rounded or chamfered ends (cadProfileSolid.ts), and lofts.
-  { pattern: /profile solid (is not valid|is inside out|are not valid|does not keep)|A loft through its sections did not become one solid|A profile layer (did not become one solid|has invalid bounds or no outline)|Profile layers require an extrusion|The layered profile did not become one solid/i, key: "error.solidNotValid" },
+  // Profiles turned, swept, lofted, trimmed or with rounded or chamfered ends (cadProfileSolid.ts), lofts and polyhedra.
+  { pattern: /profile solid (is not valid|is inside out|are not valid|does not keep)|A loft through its sections did not become one solid|A profile layer (did not become one solid|has invalid bounds or no outline)|Profile layers require an extrusion|The layered profile did not become one solid|The polyhedron faces did not (close into one shell|make a valid solid)/i, key: "error.solidNotValid" },
   // A slotted hole's straight section and a sloped profile's rounded rims (cadProfileSolid.ts).
   { pattern: /A slotted hole's section has no width/i, key: "error.measuresOutOfRange" },
   { pattern: /A slotted hole needs one section of straight lines|The slotted hole (did not become one solid|is not a valid solid)|The sloped profile solid has no edges to round/i, key: "error.solidNotValid" },
@@ -159,7 +159,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /contains \d+ zero-area triangle/i, key: "error.meshDegenerate" },
   { pattern: /is not a watertight manifold/i, key: "error.meshNotWatertight" },
   { pattern: /does not enclose a non-zero volume/i, key: "error.meshNoVolume" },
-  { pattern: /SVG projection (contains no readable contours|does not enclose)|DXF export contains no readable contours|SVG top view contains no visible edges/i, key: "error.svgProjectionEmpty" },
+  { pattern: /SVG projection (contains no readable contours|does not enclose)|DXF export contains no readable contours|SVG top view contains no visible edges|Top view of .+ has no exportable area/i, key: "error.svgProjectionEmpty" },
   // OBJ, STL, 3MF, STEP import
   { pattern: /^OBJ (has no readable mesh geometry|geometry is empty)/i, key: "error.objEmpty" },
   { pattern: /^OBJ /i, key: "error.objBroken" },
@@ -229,9 +229,11 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /Project thumbnails require a same-origin/i, key: "error.thumbnailSameOrigin" },
   // The picture of a design for the server, taken in the editor and made ready in the overview (Antigravity round 37).
   { pattern: /Could not save (project )?thumbnail|Could not capture the current project preview|Could not prepare the shared project thumbnail/i, key: "error.thumbnailSave" },
-  // Hollow and Offset from MCP and the editor's own paths say what the panels say (cadShell.ts, cadModifierRuntime.ts).
+  // Hollow and Offset from MCP and the editor's own paths say what the panels say (cadShell.ts, cadShellGrid.ts, cadModifierRuntime.ts).
   { pattern: /The walls cannot be this thick for this body|Choose a thinner wall/i, key: "shell.errorTooThick" },
   { pattern: /This body cannot be hollowed with any wall thickness/i, key: "shell.errorCannotHollow" },
+  { pattern: /The wall cannot be built outward on this body/i, key: "shell.errorOutward" },
+  { pattern: /The finger scoops could not be built on this body/i, key: "shell.errorScoopsFailed" },
   { pattern: /This body cannot be grown or shrunk by this distance/i, key: "offset.errorFailed" },
   // Since occt-wasm 5.24.1 a kernel failure without text names its OCCT exception (andymai/occt-wasm#583), such as
   // "makeBox: Standard_DomainError": no English words around it, so it gets the sentence for an unknown error here.
