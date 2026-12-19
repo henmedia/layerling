@@ -47,4 +47,34 @@ describe("audit gp18-04: slipMold regressions", () => {
       tile.delete();
     }
   });
+
+  it("caps optimal baseSeam at seamCap so applying optimal always yields report.ok === true", async () => {
+    const k = await Module();
+    k.setup();
+    // tall = 10, footH = 2.4 -> foot = 2.5; spare = 0 (spout = true) -> high = 10, seamCap = 6.
+    // Vertical band at z = 6.1..7.2 locks a 1-side drop-out once seamZ is clamped to 6.
+    const out = new k.CrossSection([[
+      [0, 2.4], [22, 2.4], [24, 0], [30, 0], [30, 6.1], [30, 7.2], [38, 10], [0, 10],
+    ]] as any).revolve(48);
+    const inn = new k.CrossSection([[
+      [0, 4.5], [20, 4.5], [34, 11], [0, 11],
+    ]] as any).revolve(48);
+    const vessel = out.subtract(inn);
+    out.delete();
+    inn.delete();
+
+    const created: { delete?: () => void }[] = [];
+    const opts: SlipOptions = {
+      sides: 2, base: false, baseSeam: 0, turn: 0, clayShrinkage: 0, plasterExpansion: 0,
+      plaster: 15, spare: 0, keys: false, keySize: 8, keyFit: 0.3, make: "plaster",
+      spout: true, straps: false,
+    };
+    const res = slipMold(k, created, vessel, opts);
+    expect(res.report.optimal).not.toBeNull();
+    const applied = slipMold(k, created, vessel, { ...opts, ...res.report.optimal! });
+    expect(applied.report.ok).toBe(true);
+    expect(applied.report.flags.some((f) => f.kind === "locks")).toBe(false);
+    created.forEach((c) => c.delete?.());
+    vessel.delete();
+  });
 });

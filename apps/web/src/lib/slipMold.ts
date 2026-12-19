@@ -274,14 +274,16 @@ function footHeight(runtime: ManifoldToplevel, created: Kept, envelope: Manifold
 }
 
 /** The fewest pieces that come off the cast: no base before a base, the lowest base seam clear of the foot. */
-function bestConfig(seen: Seen, centre: [number, number], bottom: number, tall: number, foot: number): SlipConfig | null {
+function bestConfig(seen: Seen, centre: [number, number], bottom: number, tall: number, foot: number, seamCap = Infinity): SlipConfig | null {
   for (let sides = 1; sides <= 6; sides += 1) {
     for (const base of [false, true]) {
-      const seams = base ? Array.from({ length: 16 }, (_, index) => Math.round((foot + 1 + (index * tall) / 40) * 10) / 10) : [0];
+      const seams = base
+        ? Array.from({ length: 16 }, (_, index) => Math.round((foot + 1 + (index * tall) / 40) * 10) / 10).filter((s) => bottom + s <= seamCap + 1e-9)
+        : [0];
       const turns = sides > 1 ? Array.from({ length: Math.ceil(360 / sides / 15) }, (_, index) => index * 15) : [0];
       for (const turn of turns) for (const baseSeam of seams) {
         const config = { sides, base, baseSeam, turn };
-        if (rate(seen, config, centre, bottom).every((entry) => entry.mm2 < TRIFLE_MM2)) return config;
+        if (rate(seen, config, centre, bottom, seamCap).every((entry) => entry.mm2 < TRIFLE_MM2)) return config;
       }
     }
   }
@@ -397,18 +399,23 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   const foot = footHeight(runtime, created, vessel);
   const config: SlipConfig = { sides: Math.round(options.sides), base: options.base, baseSeam: options.baseSeam, turn: options.turn };
 
+  const spout = options.spout ?? false;
+  const spare = spout ? 0 : options.spare;
+  const low = bottom - options.plaster;
+  const high = top + spare;
+  const seamCap = Math.max(low + Math.min(2, (high - low) / 2), high - 4);
   const seen = visibility(vessel);
   let stuck: ReturnType<typeof rate>;
   let optimal: SlipConfig | null;
   let optimalOnRidges = false;
   try {
-    stuck = rate(seen, config, centre, bottom, top + (options.spout ?? false ? 0 : options.spare) - 4);
-    optimal = bestConfig(seen, centre, bottom, tall, foot);
+    stuck = rate(seen, config, centre, bottom, seamCap);
+    optimal = bestConfig(seen, centre, bottom, tall, foot, seamCap);
     // Of the turns that come off as well, the one that lays the seams on the vessel's ridges, if it has any.
     if (optimal && optimal.sides > 1) {
       for (const turn of ridgeTurns(vessel, centre, bottom, top, optimal.sides)) {
         const tried = { ...optimal, turn };
-        if (rate(seen, tried, centre, bottom).every((entry) => entry.mm2 < TRIFLE_MM2)) {
+        if (rate(seen, tried, centre, bottom, seamCap).every((entry) => entry.mm2 < TRIFLE_MM2)) {
           optimal = tried;
           optimalOnRidges = true;
           break;
@@ -431,8 +438,6 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   const rimRadius = Math.max(radiusOf(rimCut), radiusOf(topCut));
   // With a printed spout instead (or no spare at all), the plaster ends at the rim: the rim's outline carried 1 mm past
   // it opens the top as cleanly.
-  const spout = options.spout ?? false;
-  const spare = spout ? 0 : options.spare;
   // Clear the vessel's rim polygon (chord sagitta of a 96-gon + 0.05 mm) so the spare cylinder never grazes the wall.
   const spareRadius = rimRadius / Math.cos(Math.PI / 96) + 0.05;
   const cavity = spare > 0
@@ -445,13 +450,11 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   }
   reach = Math.max(reach, (spare > 0 ? spareRadius : rimRadius) + Math.tan((5 * Math.PI) / 180) * spare);
   const outer = reach + options.plaster;
-  const low = bottom - options.plaster;
-  const high = top + spare;
   const block = keep(created, keep(created, keep(created, runtime.Manifold.cylinder(high - low, outer, outer, 128)).translate([centre[0], centre[1], low])).subtract(cavity));
 
   // A seam set above the vessel (the slider goes to 200 mm and the setting is kept across projects) would leave nothing
   // above it, and no mould at all; it stays 4 mm under the top of the block (Antigravity, GP13-01).
-  const seamZ = Math.min(bottom + config.baseSeam, Math.max(low + Math.min(2, (high - low) / 2), high - 4));
+  const seamZ = Math.min(bottom + config.baseSeam, seamCap);
   const upper = config.base ? keep(created, block.trimByPlane([0, 0, 1], seamZ)) : block;
   const span = (2 * Math.PI) / config.sides;
   const turn = (config.turn * Math.PI) / 180;
