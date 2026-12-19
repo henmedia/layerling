@@ -37,6 +37,7 @@ import { pattiesSettingsProblem } from "@/lib/pattiesPattern";
 import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER } from "@/lib/sbcBoards";
 import { importedShapeFromStl, stlReadBeforeZUp, type StlReadOptions } from "@/lib/stlImport";
 import { MAX_TEXT_PATH_POINTS, normalizeTextPath } from "@/lib/textPath";
+import type { SvgReadOptions } from "@/lib/svgImport";
 import type { ThreeMfReadOptions } from "@/lib/threemfImport";
 import { normalizeSelectionSets, readSelectionSets, type SelectionSet } from "@/lib/selectionSets";
 import { normalizeDesignView, normalizeSavedViews, readDesignView, readSavedViews, type DesignView, type SavedDesignViews } from "@/lib/designView";
@@ -451,7 +452,7 @@ export type LylProjectPackageSummary = {
 };
 
 /** Reads an imported file again. `stl.yUp` reads an STL as it was read before 1.151.0 (Issue #1518). */
-export type LylSourceImporter = (asset: ProjectAsset, options?: { stl?: StlReadOptions; threemf?: ThreeMfReadOptions }) => Promise<NonNullable<WorkplaneShape["importedMesh"]>>;
+export type LylSourceImporter = (asset: ProjectAsset, options?: { stl?: StlReadOptions; threemf?: ThreeMfReadOptions; svg?: SvgReadOptions }) => Promise<NonNullable<WorkplaneShape["importedMesh"]>>;
 
 export type ImportLylOptions = {
   sourceImporter?: LylSourceImporter;
@@ -3333,7 +3334,7 @@ function sameMeshBase(a: MeshBase, b: MeshBase) {
   return same(a.baseWidth, b.baseWidth) && same(a.baseDepth, b.baseDepth) && same(a.baseHeight, b.baseHeight);
 }
 
-async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlReadOptions; threemf?: ThreeMfReadOptions } = {}) {
+async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlReadOptions; threemf?: ThreeMfReadOptions; svg?: SvgReadOptions } = {}) {
   // `saved`: the file comes from a design that was saved with it. Whatever an import refuses today, the design must open.
   if (asset.sourceFormat === "stl") {
     const stl = { ...options.stl, saved: true };
@@ -3353,7 +3354,7 @@ async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlRe
   // Read as on import: CorelDRAW and some Windows tools save UTF-16 (#317), and the design keeps the file as it came.
   if (asset.sourceFormat === "svg") {
     const { decodeSvgBytes, importedShapeFromSvg } = await import("@/lib/svgImport");
-    return importedShapeFromSvg(asset.name, decodeSvgBytes(asset.bytes)).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
+    return importedShapeFromSvg(asset.name, decodeSvgBytes(asset.bytes), { legacyNestedSvg: true, ...options.svg }).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
   }
   if (asset.sourceFormat === "3mf") {
     const { importedShapeFrom3mf } = await import("@/lib/threemfImport");
@@ -3454,6 +3455,21 @@ async function restoreShapeFromNode(
       if (sameMeshBase(legacyMesh, node.importedMesh)) {
         regenerated = legacyMesh;
         meshKey = unitlessKey;
+      }
+    }
+    // Stored SVGs reopen with legacyNestedSvg above so older designs open identically; a source-backed design saved
+    // with nested <svg> viewports whose size or triangle count differs falls back to the viewport reading.
+    if (sourceAsset.sourceFormat === "svg" && (!sameMeshBase(regenerated, node.importedMesh) || regenerated.triangleCount !== node.importedMesh.triangleCount)) {
+      const viewportKey = `${sourceAsset.id}#nested-svg`;
+      let viewport = sourceMeshCache.get(viewportKey);
+      if (!viewport) {
+        viewport = sourceImporter(sourceAsset, { svg: { legacyNestedSvg: false } });
+        sourceMeshCache.set(viewportKey, viewport);
+      }
+      const modernMesh = await viewport;
+      if (sameMeshBase(modernMesh, node.importedMesh) && (!sameMeshBase(regenerated, node.importedMesh) || modernMesh.triangleCount === node.importedMesh.triangleCount)) {
+        regenerated = modernMesh;
+        meshKey = viewportKey;
       }
     }
     const mesh = regenerated;

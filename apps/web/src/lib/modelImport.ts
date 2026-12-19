@@ -5,7 +5,7 @@ import { importExtensionSupported } from "@/lib/importExtensions";
 import { attachProjectAsset, projectAssetFromBytes, sourceFormatForFileName } from "@/lib/projectAssets";
 import { readImportColor, readKeepMeshPosition, readKeepSvgPage } from "@/lib/importPreferences";
 import { physicalSvgFactor, scaleSvgText } from "@/lib/svgScale";
-import { decodeSvgBytes, importedColourShapesFromSvg, importedShapeFromSvgWithReport, prepareSvgImport } from "@/lib/svgImport";
+import { decodeSvgBytes, importedColourShapesFromSvg, importedShapeFromSvgWithReport, prepareSvgImport, svgHasNestedSvg } from "@/lib/svgImport";
 import { importedShapesFrom3mf, type HeightColourPlan } from "@/lib/threemfImport";
 import { sketchProfileFromSvg, sketchProfileFromSvgPaths } from "@/lib/svgSketch";
 import { DXF_SKETCH_HEIGHT, DxfImportError, sketchProfileFromDxf } from "@/lib/dxfImport";
@@ -348,6 +348,10 @@ export async function importModelFiles(
         }
         // The mesh stays: say so, or the fill settings and Make layers are missing without a word (Discussion #2210).
         if (options.svgAsSketch) result.notes.push(t("status.importSvgAsMesh", { name: file.name }));
+        // A drawing with nested <svg> viewports carries its own mesh ("json"), as stored SVG assets reopen with the legacy reading.
+        if (svgHasNestedSvg(text) && shape.importedMesh?.sourceFormat === "svg") {
+          shape = { ...shape, importedMesh: { ...shape.importedMesh, sourceFormat: "json" } };
+        }
       } else {
         // Read off the page (lib/geometryWorker.ts), loaded only when a file needs it.
         shape = await (await import("@/lib/geometryWorker")).importedShapeFromStlOffThread(file.name, buffer, placement);
