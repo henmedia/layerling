@@ -95,7 +95,7 @@ Pasek pokazuje też nazwę projektu; kliknij ją, aby zmienić nazwę bez wychod
 
 ### Podgląd i prezentacja
 
-Aby obejrzeć model bez edytora dookoła, [[Ctrl]]+[[Alt]]+[[P]] włącza {{ui:viewMode.preview}}: znikają wstążka, wiersz tytułu, stopka, lista obiektów, właściwości i pasek kamery, a płaszczyzna robocza z siatką i kostka widoku zostają. [[Ctrl]]+[[Alt]]+[[F]] włącza {{ui:viewMode.presentation}}: zostaje sam model, bez płaszczyzny roboczej i zaznaczenia, a przeglądarka wypełnia ekran, by pokazać projekt albo zrobić czysty zrzut ekranu. Ten sam klawisz, [[Esc]] lub przycisk w prawym górnym rogu przywraca wszystko jak było; oba są też w wyszukiwarce poleceń. Działają w edytorze 3D, nie w szkicu.
+Aby obejrzeć model bez edytora dookoła, [[Ctrl]]+[[Alt]]+[[P]] włącza {{ui:viewMode.preview}}: znikają wstążka, wiersz tytułu, stopka, lista obiektów, właściwości i pasek kamery, a płaszczyzna robocza z siatką i kostka widoku zostają. [[Ctrl]]+[[Alt]]+[[F]] włącza {{ui:viewMode.presentation}}: zostaje sam model, bez płaszczyzny roboczej i zaznaczenia, a przeglądarka wypełnia ekran, by pokazać projekt albo zrobić czysty zrzut ekranu. Ten sam klawisz, [[Esc]] lub przycisk w prawym górnym rogu przywraca wszystko jak było; oba są też w wyszukiwarce poleceń. Działają w edytorze 3D, nie w szkicu. W prezentacji [[T]] lub przycisk {{ui:viewMode.turntable}} powoli obraca widok wokół modelu, do pokazania go lub krótkiego nagrania ekranu; przeciąganie myszą go zatrzymuje.
 
 ## Twoja pierwsza część
 

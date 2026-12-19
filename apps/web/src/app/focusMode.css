@@ -248,12 +248,18 @@ html[data-view-mode="presentation"] .workplane-plane > :not(.three-workplane-hos
   display: none !important;
 }
 
-/* The way back, in the top right corner. */
+/* The way back, in the top right corner; in the presentation the turntable beside it. */
 .view-mode-exit {
   position: fixed;
   top: 10px;
   right: 10px;
   z-index: 50;
+  display: flex;
+  gap: 6px;
+  transition: opacity 0.4s ease;
+}
+
+.view-mode-exit > button {
   display: inline-flex;
   height: 32px;
   padding: 0 12px 0 10px;
@@ -267,12 +273,28 @@ html[data-view-mode="presentation"] .workplane-plane > :not(.three-workplane-hos
   border-radius: 9px;
   box-shadow: 0 6px 18px rgba(72, 53, 32, 0.16);
   cursor: pointer;
-  transition: opacity 0.4s ease;
 }
 
-.view-mode-exit:hover,
-.view-mode-exit:focus-visible {
+.view-mode-exit > button:hover,
+.view-mode-exit > button:focus-visible,
+.view-mode-exit > button.active {
   color: var(--group-help);
+}
+
+.view-mode-exit > button.active svg {
+  animation: view-mode-turntable 2.4s linear infinite;
+}
+
+@keyframes view-mode-turntable {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-mode-exit > button.active svg {
+    animation: none;
+  }
 }
 
 .view-mode-exit.resting {
@@ -280,14 +302,15 @@ html[data-view-mode="presentation"] .workplane-plane > :not(.three-workplane-hos
 }
 
 .view-mode-exit.resting:hover,
-.view-mode-exit.resting:focus-visible {
+.view-mode-exit.resting:focus-within {
   opacity: 1;
 }
 
-html[data-theme="dark"] .view-mode-exit {
+html[data-theme="dark"] .view-mode-exit > button {
   color: #e3d3c0;
 }
 
-html[data-theme="dark"] .view-mode-exit:hover {
+html[data-theme="dark"] .view-mode-exit > button:hover,
+html[data-theme="dark"] .view-mode-exit > button.active {
   color: #f7f2ea;
 }

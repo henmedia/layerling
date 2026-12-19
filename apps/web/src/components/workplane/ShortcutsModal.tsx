@@ -192,6 +192,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Ctrl+Shift+F"], label: "shortcuts.focusMode" },
       { combos: ["Ctrl+Alt+P"], label: "shortcuts.viewPreview" },
       { combos: ["Ctrl+Alt+F"], label: "shortcuts.viewPresentation" },
+      { combos: ["T"], label: "shortcuts.turntable" },
     ],
   },
   {

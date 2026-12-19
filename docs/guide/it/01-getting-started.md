@@ -95,7 +95,7 @@ La barra mostra anche il nome del progetto; un clic sopra lo rinomina senza usci
 
 ### Anteprima e presentazione
 
-Per guardare il modello senza l'editor intorno, [[Ctrl]]+[[Alt]]+[[P]] attiva l'{{ui:viewMode.preview}}: spariscono la barra multifunzione, la riga del titolo, il piè di pagina, l'elenco degli oggetti, le proprietà e la barra della fotocamera, restano il piano di lavoro con la sua griglia e il cubo di vista. [[Ctrl]]+[[Alt]]+[[F]] attiva la {{ui:viewMode.presentation}}: resta solo il modello, senza piano di lavoro né selezione, e il browser riempie lo schermo, per mostrare un progetto o per uno screenshot pulito. Lo stesso tasto, [[Esc]] o il pulsante in alto a destra riporta tutto com'era; entrambe sono anche nella ricerca comandi. Funzionano nell'editor 3D, non in uno schizzo.
+Per guardare il modello senza l'editor intorno, [[Ctrl]]+[[Alt]]+[[P]] attiva l'{{ui:viewMode.preview}}: spariscono la barra multifunzione, la riga del titolo, il piè di pagina, l'elenco degli oggetti, le proprietà e la barra della fotocamera, restano il piano di lavoro con la sua griglia e il cubo di vista. [[Ctrl]]+[[Alt]]+[[F]] attiva la {{ui:viewMode.presentation}}: resta solo il modello, senza piano di lavoro né selezione, e il browser riempie lo schermo, per mostrare un progetto o per uno screenshot pulito. Lo stesso tasto, [[Esc]] o il pulsante in alto a destra riporta tutto com'era; entrambe sono anche nella ricerca comandi. Funzionano nell'editor 3D, non in uno schizzo. Nella presentazione [[T]] o il pulsante {{ui:viewMode.turntable}} fa girare lentamente la vista intorno al modello, per mostrarlo o per un breve video dello schermo; trascinare con il mouse la ferma.
 
 ## Il tuo primo pezzo
 

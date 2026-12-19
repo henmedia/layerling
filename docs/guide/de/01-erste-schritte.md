@@ -95,7 +95,7 @@ Die Leiste zeigt auch den Namen des Entwurfs; ein Klick darauf benennt ihn um, o
 
 ### Vorschau und Präsentation
 
-Um das Modell ohne den Editor drumherum anzusehen, schaltet [[Strg]]+[[Alt]]+[[P]] die {{ui:viewMode.preview}} ein: Menüband, Titelzeile, Fußzeile, Objektliste, Eigenschaften und Kameraleiste verschwinden, die Arbeitsebene mit ihrem Raster und der Ansichtswürfel bleiben. [[Strg]]+[[Alt]]+[[F]] schaltet die {{ui:viewMode.presentation}} ein: Nur das Modell bleibt, ohne Arbeitsebene und Auswahl, und der Browser füllt den Bildschirm, zum Vorführen eines Entwurfs oder für ein sauberes Bildschirmfoto. Dieselbe Taste, [[Esc]] oder der Knopf oben rechts stellt alles wieder her, wie es war; beide stehen auch in der Befehlssuche. Sie gehen im 3D-Editor, nicht in einer Skizze.
+Um das Modell ohne den Editor drumherum anzusehen, schaltet [[Strg]]+[[Alt]]+[[P]] die {{ui:viewMode.preview}} ein: Menüband, Titelzeile, Fußzeile, Objektliste, Eigenschaften und Kameraleiste verschwinden, die Arbeitsebene mit ihrem Raster und der Ansichtswürfel bleiben. [[Strg]]+[[Alt]]+[[F]] schaltet die {{ui:viewMode.presentation}} ein: Nur das Modell bleibt, ohne Arbeitsebene und Auswahl, und der Browser füllt den Bildschirm, zum Vorführen eines Entwurfs oder für ein sauberes Bildschirmfoto. Dieselbe Taste, [[Esc]] oder der Knopf oben rechts stellt alles wieder her, wie es war; beide stehen auch in der Befehlssuche. Sie gehen im 3D-Editor, nicht in einer Skizze. In der Präsentation dreht [[T]] oder der Knopf {{ui:viewMode.turntable}} die Ansicht langsam um das Modell, zum Vorführen oder für ein kurzes Bildschirmvideo; Ziehen mit der Maus hält sie an.
 
 ## Dein erstes Teil
 
