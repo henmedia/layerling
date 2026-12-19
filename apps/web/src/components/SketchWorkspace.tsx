@@ -1119,11 +1119,12 @@ export function SketchWorkspace({
     setSnapMenuAt({ x, y });
   });
   // Width or height of the selected shape, while its value is typed (#168).
-  const [editingBoxSize, setEditingBoxSize] = useState<{ axis: "x" | "z"; value: string; sketchPos: { x: number; z: number } } | null>(null);
+  const [editingBoxSize, setEditingBoxSize] = useState<{ axis: "x" | "z"; value: string; original: string; sketchPos: { x: number; z: number } } | null>(null);
   const boxSizeEditDoneRef = useRef(false);
   const [editingDimension, setEditingDimension] = useState<{
     segmentId: string;
     value: string;
+    original: string;
     sketchPos: { x: number; z: number };
   } | null>(null);
   // The angle at the selected corner, while its value is typed: which line turns is shown and can be switched.
@@ -1455,7 +1456,7 @@ export function SketchWorkspace({
   // the units change: a typed "4" meant 4 mm, and Enter after switching to inches applied 101.6 mm (Antigravity round 33).
   useLayoutEffect(() => {
     setCornerDraft(null);
-  }, [activeCornerDialog, workspace.units]);
+  }, [activeCornerDialog, workspace.units, workspace.scale, workspace.inchFormat]);
 
   // One corner, or several selected ones that get the same radius or distance at once (#269).
   const selectedCornerIds = sketchSelectedPointIds(selected);
@@ -1495,7 +1496,7 @@ export function SketchWorkspace({
         type="text"
         inputMode="text"
         className="sketch-corner-input"
-        value={cornerDraft ?? (activeCornerDialog ? formatLengthMm(readSketchCornerSize(activeCornerDialog), 2) : "")}
+        value={cornerDraft ?? (activeCornerDialog ? formatLengthMm(readSketchCornerSize(activeCornerDialog), 2, workspace) : "")}
         onChange={(e) => setCornerDraft(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter") handleApplyCorner();
@@ -1531,7 +1532,7 @@ export function SketchWorkspace({
   const dimensionEditDoneRef = useRef(false);
   const startDimensionEdit = useCallback((segmentId: string, value: string, sketchPos: { x: number; z: number }) => {
     dimensionEditDoneRef.current = false;
-    setEditingDimension({ segmentId, value, sketchPos });
+    setEditingDimension({ segmentId, value, original: value, sketchPos });
   }, []);
 
   const cancelDimensionEdit = useCallback(() => {
@@ -1548,6 +1549,10 @@ export function SketchWorkspace({
   const commitDimensionEdit = useCallback((symmetric = false) => {
     if (!editingDimension || dimensionEditDoneRef.current) return;
     dimensionEditDoneRef.current = true;
+    if (editingDimension.value.trim() === editingDimension.original.trim()) {
+      setEditingDimension(null);
+      return;
+    }
     const length = parseLengthMm(editingDimension.value);
     const segment = profile.segments.find((entry) => entry.id === editingDimension.segmentId);
     if (segment && Number.isFinite(length) && length > 0.001) {
@@ -1567,6 +1572,10 @@ export function SketchWorkspace({
   const commitBoxSizeEdit = useCallback(() => {
     if (!editingBoxSize || boxSizeEditDoneRef.current) return;
     boxSizeEditDoneRef.current = true;
+    if (editingBoxSize.value.trim() === editingBoxSize.original.trim()) {
+      setEditingBoxSize(null);
+      return;
+    }
     if (selected?.kind === "multiple") {
       const startPoints = selected.pointIds.map((id) => profile.points.find((entry) => entry.id === id)).filter((entry): entry is SketchPoint => Boolean(entry));
       const bounds = boundsForSketchPoints(startPoints, profile.segments);
@@ -3765,7 +3774,7 @@ export function SketchWorkspace({
                       onClick={editable ? (event) => {
                         event.stopPropagation();
                         boxSizeEditDoneRef.current = false;
-                        setEditingBoxSize({ axis, value: label, sketchPos: at });
+                        setEditingBoxSize({ axis, value: label, original: label, sketchPos: at });
                       } : undefined}
                       transform={`translate(${at.x} ${at.z})`}
                     >
@@ -4713,8 +4722,9 @@ function SketchImageInspector({
 }) {
   useLanguage();
   const measured = calibration?.points.length === 2 ? Math.hypot(calibration.points[1].x - calibration.points[0].x, calibration.points[1].z - calibration.points[0].z) : 0;
-  const [calibrateDraft, setCalibrateDraft] = useState("");
-  useEffect(() => setCalibrateDraft(measured > 0 ? formatDimension(measured, accuracy) : ""), [accuracy, measured]);
+  const formattedMeasured = measured > 0 ? formatDimension(measured, accuracy) : "";
+  const [calibrateDraft, setCalibrateDraft] = useState(formattedMeasured);
+  useEffect(() => setCalibrateDraft(formattedMeasured), [formattedMeasured]);
   const applyCalibration = () => {
     const length = parseLengthMm(calibrateDraft);
     if (Number.isFinite(length) && length > 0) onCalibrate({ type: "apply", length });
@@ -5184,15 +5194,24 @@ export function SketchImageRange({
   const safeValue = clamp(shownValue, min, max);
   const isLength = suffix === "mm";
   const formatValue = isLength ? formatDimension : whole ? formatWholeNumber : formatPlainNumber;
-  const [draft, setDraft] = useState(formatValue(shownValue, accuracy));
-  useEffect(() => setDraft(formatValue(shownValue, accuracy)), [accuracy, shownValue, formatValue]);
+  const formatted = formatValue(shownValue, accuracy);
+  const [draft, setDraft] = useState(formatted);
+  useEffect(() => setDraft(formatted), [formatted]);
   // Escape throws the typed text away: the blur that follows must not take it after all (round 35, 29.2).
   const cancelledRef = useRef(false);
+  const openedWithRef = useRef<string | null>(null);
   const commit = () => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
+      openedWithRef.current = null;
       return;
     }
+    if (openedWithRef.current !== null && draft.trim() === openedWithRef.current.trim()) {
+      openedWithRef.current = null;
+      setDraft(formatted);
+      return;
+    }
+    openedWithRef.current = null;
     const parsed = isLength ? parseLengthMm(draft) : parseMeasurementInput(draft);
     const value = clamp(Number.isFinite(parsed) ? parsed : shownValue, min, Math.max(max, typedMax));
     const next = whole ? Math.round(value) : value;
@@ -5210,7 +5229,10 @@ export function SketchImageRange({
           className="sketch-image-number-input"
           type="text"
           inputMode={min < 0 ? "text" : "decimal"}
-          onFocus={(event) => selectWholeValue(event.currentTarget)}
+          onFocus={(event) => {
+            openedWithRef.current = formatted;
+            selectWholeValue(event.currentTarget);
+          }}
           value={draft}
           disabled={disabled}
           onChange={(event) => setDraft(event.currentTarget.value)}
@@ -5223,7 +5245,8 @@ export function SketchImageRange({
               event.stopPropagation();
               markEscapeHandled(event.nativeEvent);
               cancelledRef.current = true;
-              setDraft(formatValue(shownValue, accuracy));
+              openedWithRef.current = null;
+              setDraft(formatted);
               event.currentTarget.blur();
             }
           }}
@@ -5257,11 +5280,19 @@ function SketchImagePositionField({
   useEffect(() => setDraft(formatted), [formatted]);
   // Escape throws the typed text away: the blur that follows must not take it after all (round 35, 29.2).
   const cancelledRef = useRef(false);
+  const openedWithRef = useRef<string | null>(null);
   const commit = () => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
+      openedWithRef.current = null;
       return;
     }
+    if (openedWithRef.current !== null && draft.trim() === openedWithRef.current.trim()) {
+      openedWithRef.current = null;
+      setDraft(formatted);
+      return;
+    }
+    openedWithRef.current = null;
     const parsed = parseLengthMm(draft);
     const next = Number.isFinite(parsed) ? parsed : value;
     onChange(next);
@@ -5274,7 +5305,10 @@ function SketchImagePositionField({
       <input
         type="text"
         inputMode="text"
-        onFocus={(event) => selectWholeValue(event.currentTarget)}
+        onFocus={(event) => {
+          openedWithRef.current = formatted;
+          selectWholeValue(event.currentTarget);
+        }}
         value={draft}
         disabled={disabled}
         onChange={(event) => setDraft(event.currentTarget.value)}
@@ -5287,6 +5321,7 @@ function SketchImagePositionField({
             event.stopPropagation();
             markEscapeHandled(event.nativeEvent);
             cancelledRef.current = true;
+            openedWithRef.current = null;
             setDraft(formatted);
             event.currentTarget.blur();
           }
