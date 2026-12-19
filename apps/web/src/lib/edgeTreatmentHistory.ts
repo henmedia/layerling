@@ -1,5 +1,6 @@
 import { offsetCarriedSince, poseCarriedSince } from "@/lib/shellRebuildPose";
 import { bentTubeSettings, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
+import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
 import { PRESERVED_SHAPE_METADATA_KEYS } from "@/lib/shapeMetadataCarry";
 import { canonicalizeShape, hollowStretchSincePicture, withHoleMode } from "@/lib/workplaneShapes";
 import type { EdgeTreatmentHistoryEntry, WorkplaneShape } from "@/types/layerling";
@@ -267,6 +268,15 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
   };
   const carried = applied ? poseCarriedSince(before, applied, shape, restored) : null;
   if (carried) Object.assign(restored, carried);
+  // Keep the body's current rotation pivot in world space, or clear it if it was removed after the step.
+  const pivot = shapePivotWorld(shape);
+  if (pivot) {
+    const nextPivot = shapePivotFromWorld(restored, pivot);
+    if (nextPivot.every(Number.isFinite)) restored.rotationPivot = nextPivot;
+    else delete restored.rotationPivot;
+  } else if (restored.rotationPivot !== undefined) {
+    delete restored.rotationPivot;
+  }
   // The body was switched between solid and hole after the step was laid (Offset's solid copy of a hole group, or the
   // Solid/Hole switch on a treated group): the parts kept in the picture still had the old mode, so a solid group
   // came apart into holes when it was ungrouped (Antigravity round 35).
