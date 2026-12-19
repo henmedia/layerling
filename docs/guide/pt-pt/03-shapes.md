@@ -336,7 +336,7 @@ Em {{ui:patties.group.figures}}, uma figura é repetida - uma das já disponíve
 
 {{ui:inspector.pattiesSvg}}, abaixo das definições, guarda a borda da placa e cada figura como um desenho em milímetros, para uma cortadora a laser ou uma plotter de corte.
 
-Uma placa de padrões é uma malha, tal como um modelo importado: pode ser agrupada, cortada e exportada como STL ou 3MF, e uma exportação STEP omite-a.
+Uma placa de padrões é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Padrões muito grandes mantêm-se como malha, que pode continuar a ser agrupada, cortada e exportada como STL ou 3MF.
 
 ## Uma moldura
 
@@ -353,7 +353,7 @@ Uma placa de padrões é uma malha, tal como um modelo importado: pode ser agrup
 
 A linha por baixo das definições indica o tamanho máximo do vidro, do passe-partout e do fundo, quanto da imagem se vê e a profundidade do rebaixo. Quando o rebaixo precisa de mais espaço do que o perfil tem, o perfil é construído mais alto ou mais largo, e a linha também o indica.
 
-Por agora, uma moldura maior do que a base de impressão pode ser cortada com {{ui:editor.tool.split}}. Uma moldura é uma malha, tal como um modelo importado: pode ser agrupada, cortada e exportada como STL ou 3MF, e uma exportação STEP omite-a.
+Por agora, uma moldura maior do que a base de impressão pode ser cortada com {{ui:editor.tool.split}}. Uma moldura com bordo exterior liso é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Molduras com bordo exterior decorado mantêm-se como malha, que pode continuar a ser agrupada, cortada e exportada como STL ou 3MF.
 
 ## Peças de construção para casas em miniatura
 

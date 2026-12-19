@@ -336,7 +336,7 @@ Vaihtoehto {{ui:patties.outline.fan}} kohdassa {{ui:prop.pattiesOutline}} tekee 
 
 Asetusten alapuolella oleva {{ui:inspector.pattiesSvg}} tallentaa levyn reunan ja jokaisen hahmon piirroksena millimetreinä laserleikkuria tai leikkuupiirturia varten.
 
-Kuviolevy on kolmioverkko kuten tuotu malli: sen voi ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona, ja STEP-vienti jättää sen pois.
+Kuviolevy on tarkka kappale: siihen toimivat pyöristykset, viisteet ja aukot, ja se tulee mukaan STEP-vientiin. Hyvin suuret kuviot pysyvät kolmioverkkona, jonka voi edelleen ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona.
 
 ## Kuvakehys
 
@@ -353,7 +353,7 @@ Kuviolevy on kolmioverkko kuten tuotu malli: sen voi ryhmitellä, leikata ja vie
 
 Asetusten alla oleva rivi kertoo, kuinka suuria lasi, paspatuuri ja taustalevy saavat enintään olla, kuinka paljon kuvasta näkyy ja kuinka syvä falsi on. Jos falsi tarvitsee enemmän tilaa kuin listassa on, lista rakennetaan korkeammaksi tai leveämmäksi, ja rivi kertoo senkin.
 
-Tulostusalustaa suuremman kehyksen voi toistaiseksi jakaa työkalulla {{ui:editor.tool.split}}. Kuvakehys on kolmioverkko kuten tuotu malli: sen voi ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona, ja STEP-vienti jättää sen pois.
+Tulostusalustaa suuremman kehyksen voi toistaiseksi jakaa työkalulla {{ui:editor.tool.split}}. Sileäreunainen kuvakehys on tarkka kappale: siihen toimivat pyöristykset, viisteet ja aukot, ja se tulee mukaan STEP-vientiin. Kuvioreunaiset kehykset pysyvät kolmioverkkona, jonka voi edelleen ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona.
 
 ## Rakennusosia pienoistaloihin
 

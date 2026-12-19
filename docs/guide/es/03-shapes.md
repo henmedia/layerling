@@ -336,7 +336,7 @@ Con {{ui:patties.group.figures}} se repite una sola figura: un corazón, una got
 
 {{ui:inspector.pattiesSvg}}, debajo de los ajustes, guarda el borde de la placa y cada figura como dibujo en milímetros, para una cortadora láser o un plóter de corte.
 
-Una placa con patrón es una malla, como un modelo importado: se puede agrupar, cortar y exportar como STL o 3MF; una exportación STEP la deja fuera.
+Una placa con patrón es un cuerpo exacto: admite redondeos, chaflanes y huecos y entra en la exportación STEP. Los patrones muy grandes siguen siendo una malla, que se puede agrupar, cortar y exportar como STL o 3MF.
 
 ## Un marco de fotos
 
@@ -353,7 +353,7 @@ Una placa con patrón es una malla, como un modelo importado: se puede agrupar, 
 
 La línea bajo los ajustes indica el tamaño máximo del vidrio, el paspartú y la trasera, cuánto se ve de la imagen y la profundidad del galce. Si el galce necesita más espacio del que tiene la moldura, la moldura se construye más alta o más ancha, y la línea también lo indica.
 
-Por ahora, un marco más grande que la cama de impresión se puede cortar con {{ui:editor.tool.split}}. Un marco de fotos es una malla, como un modelo importado: se puede agrupar, cortar y exportar como STL o 3MF; una exportación STEP lo deja fuera.
+Por ahora, un marco más grande que la cama de impresión se puede cortar con {{ui:editor.tool.split}}. Un marco de fotos con borde exterior liso es un cuerpo exacto: admite redondeos, chaflanes y huecos y entra en la exportación STEP. Los marcos con borde exterior decorado siguen siendo una malla, que se puede agrupar, cortar y exportar como STL o 3MF.
 
 ## Piezas para casas en miniatura
 

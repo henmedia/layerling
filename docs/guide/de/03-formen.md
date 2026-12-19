@@ -336,7 +336,7 @@ Unter {{ui:patties.group.figures}} wird eine Figur wiederholt – eine der ferti
 
 {{ui:inspector.pattiesSvg}}, unter den Einstellungen, speichert den Rand der Platte und jede Figur als Zeichnung in Millimetern, für Laser oder Schneidplotter.
 
-Eine Musterplatte ist ein Netz wie ein importiertes Modell: Sie lässt sich gruppieren, schneiden und als STL oder 3MF exportieren; ein STEP-Export lässt sie aus.
+Eine Musterplatte ist ein exakter Körper: Sie nimmt Rundungen, Fasen und Aussparungen an und geht in den STEP-Export. Sehr große Muster bleiben ein Netz, das sich wie gewohnt gruppieren, schneiden und als STL oder 3MF exportieren lässt.
 
 ## Ein Bilderrahmen
 
@@ -353,7 +353,7 @@ Eine Musterplatte ist ein Netz wie ein importiertes Modell: Sie lässt sich grup
 
 Die Zeile unter den Einstellungen sagt, wie groß Glas, Passepartout und Rückwand höchstens sein dürfen, wie viel vom Bild zu sehen ist und wie tief der Falz ist. Braucht der Falz mehr Platz, als die Leiste hat, wird die Leiste höher oder breiter gebaut, und auch das steht in der Zeile.
 
-Einen Rahmen, der größer als das Druckbett ist, kannst du vorerst mit {{ui:editor.tool.split}} teilen. Ein Bilderrahmen ist ein Netz wie ein importiertes Modell: Er lässt sich gruppieren, schneiden und als STL oder 3MF exportieren; ein STEP-Export lässt ihn aus.
+Einen Rahmen, der größer als das Druckbett ist, kannst du vorerst mit {{ui:editor.tool.split}} teilen. Ein Bilderrahmen mit glattem Außenrand ist ein exakter Körper: Er nimmt Rundungen, Fasen und Aussparungen an und geht in den STEP-Export. Rahmen mit verziertem Außenrand bleiben ein Netz, das sich wie gewohnt gruppieren, schneiden und als STL oder 3MF exportieren lässt.
 
 ## Bauteile für Modellhäuser
 

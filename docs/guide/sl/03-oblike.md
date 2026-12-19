@@ -336,7 +336,7 @@ Pri vzorcu {{ui:patties.group.figures}} se ponavlja en lik: srce, kaplja, luna, 
 
 {{ui:inspector.pattiesSvg}} pod nastavitvami shrani rob plošče in vsak lik kot risbo v milimetrih, za laserski rezalnik ali rezalni ploter.
 
-Plošča z vzorcem je mreža kot uvožen model: mogoče jo je združiti, rezati in izvoziti kot STL ali 3MF; izvoz STEP jo izpusti.
+Plošča z vzorcem je natančno telo: sprejme zaokrožitve, posnetja in izreze ter gre v izvoz STEP. Zelo veliki vzorci ostanejo mreža, ki jo je še vedno mogoče združiti, rezati in izvoziti kot STL ali 3MF.
 
 ## Okvir za sliko
 
@@ -353,7 +353,7 @@ Plošča z vzorcem je mreža kot uvožen model: mogoče jo je združiti, rezati 
 
 Vrstica pod nastavitvami pove, kako veliki smejo biti največ steklo, paspartu in hrbtna plošča, koliko slike se vidi in kako globok je utor. Kjer utor potrebuje več prostora, kot ga ima letev, se letev zgradi višja ali širša, in tudi to piše v vrstici.
 
-Okvir, ki je večji od tiskalne podlage, lahko zaenkrat razrežete z orodjem {{ui:editor.tool.split}}. Okvir za sliko je mreža kot uvožen model: mogoče ga je združiti, rezati in izvoziti kot STL ali 3MF; izvoz STEP ga izpusti.
+Okvir, ki je večji od tiskalne podlage, lahko zaenkrat razrežete z orodjem {{ui:editor.tool.split}}. Okvir za sliko z gladkim zunanjim robom je natančno telo: sprejme zaokrožitve, posnetja in izreze ter gre v izvoz STEP. Okvirji z okrašenim zunanjim robom ostanejo mreža, ki jo je še vedno mogoče združiti, rezati in izvoziti kot STL ali 3MF.
 
 ## Gradbeni deli za modelne hiše
 

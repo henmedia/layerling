@@ -336,7 +336,7 @@ Di bawah {{ui:patties.group.figures}}, satu bentuk diulangi - salah satu daripad
 
 {{ui:inspector.pattiesSvg}}, di bawah tetapan, menyimpan pinggir plat dan setiap bentuk sebagai lukisan dalam milimeter, untuk pemotong laser atau pemplot pemotong.
 
-Plat corak ialah mesh, seperti model yang diimport: ia boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF, manakala eksport STEP mengabaikannya.
+Plat corak ialah jasad tepat: ia menerima fillet, serong dan lubang serta disertakan dalam eksport STEP. Corak yang sangat besar kekal sebagai mesh yang masih boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF.
 
 ## Bingkai gambar
 
@@ -353,7 +353,7 @@ Plat corak ialah mesh, seperti model yang diimport: ia boleh dikumpulkan, dipoto
 
 Baris di bawah tetapan menyatakan saiz maksimum kaca, mat dan papan belakang, berapa banyak gambar yang kelihatan, dan kedalaman rabet. Jika rabet memerlukan lebih banyak ruang daripada yang ada pada bilah, bilah dibina lebih tinggi atau lebih lebar, dan baris itu juga menyatakannya.
 
-Buat masa ini, bingkai yang lebih besar daripada katil cetak boleh dipotong dengan {{ui:editor.tool.split}}. Bingkai gambar ialah mesh, seperti model yang diimport: ia boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF, manakala eksport STEP mengabaikannya.
+Buat masa ini, bingkai yang lebih besar daripada katil cetak boleh dipotong dengan {{ui:editor.tool.split}}. Bingkai gambar dengan tepi luar rata ialah jasad tepat: ia menerima fillet, serong dan lubang serta disertakan dalam eksport STEP. Bingkai dengan tepi luar bercorak kekal sebagai mesh yang masih boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF.
 
 ## Bahagian bangunan untuk rumah model
 

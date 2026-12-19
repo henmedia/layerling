@@ -336,7 +336,7 @@ Com {{ui:patties.group.figures}}, uma única figura se repete: um coração, uma
 
 {{ui:inspector.pattiesSvg}}, abaixo das configurações, salva a borda da placa e cada figura como um desenho em milímetros, para uma cortadora a laser ou plotter de recorte.
 
-Uma placa com padrão é uma malha, como um modelo importado: pode ser agrupada, recortada e exportada como STL ou 3MF, e uma exportação STEP a deixa de fora.
+Uma placa com padrão é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Padrões muito grandes continuam como malha, que ainda pode ser agrupada, recortada e exportada como STL ou 3MF.
 
 ## Um porta-retrato
 
@@ -353,7 +353,7 @@ Uma placa com padrão é uma malha, como um modelo importado: pode ser agrupada,
 
 A linha abaixo dos ajustes diz o tamanho máximo do vidro, do passe-partout e do fundo, quanto da imagem aparece e qual a profundidade do rebaixo. Quando o rebaixo precisa de mais espaço do que o perfil tem, o perfil é feito mais alto ou mais largo, e a linha também avisa isso.
 
-Por enquanto, uma moldura maior que a mesa de impressão pode ser cortada com {{ui:editor.tool.split}}. Um porta-retrato é uma malha, como um modelo importado: pode ser agrupado, recortado e exportado como STL ou 3MF, e uma exportação STEP o deixa de fora.
+Por enquanto, uma moldura maior que a mesa de impressão pode ser cortada com {{ui:editor.tool.split}}. Um porta-retrato com borda externa lisa é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Molduras com borda externa decorada continuam como malha, que ainda pode ser agrupada, recortada e exportada como STL ou 3MF.
 
 ## Peças de construção para casas em miniatura
 

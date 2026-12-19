@@ -338,7 +338,7 @@ Med {{ui:patties.group.figures}} gentages én figur: et hjerte, en dråbe, en m�
 
 {{ui:inspector.pattiesSvg}}, under indstillingerne, gemmer pladens kant og hver figur som en tegning i millimeter, til en laserskærer eller en skæreplotter.
 
-En mønsterplade er et mesh ligesom en importeret model: den kan grupperes, skæres og eksporteres som STL eller 3MF; en STEP-eksport springer den over.
+En mønsterplade er et præcist legeme: den tager afrundinger, affasninger og huller og kommer med i STEP-eksporten. Meget store mønstre forbliver et mesh, som stadig kan grupperes, skæres og eksporteres som STL eller 3MF.
 
 ## En billedramme
 
@@ -355,7 +355,7 @@ En mønsterplade er et mesh ligesom en importeret model: den kan grupperes, skæ
 
 Linjen under indstillingerne fortæller, hvor store glas, passepartout og bagplade højst må være, hvor meget af billedet der ses, og hvor dyb falsen er. Hvis falsen skal bruge mere plads, end listen har, bygges listen højere eller bredere, og det står også i linjen.
 
-En ramme, der er større end printpladen, kan indtil videre skæres med {{ui:editor.tool.split}}. En billedramme er et mesh ligesom en importeret model: den kan grupperes, skæres og eksporteres som STL eller 3MF; en STEP-eksport springer den over.
+En ramme, der er større end printpladen, kan indtil videre skæres med {{ui:editor.tool.split}}. En billedramme med glat yderkant er et præcist legeme: den tager afrundinger, affasninger og huller og kommer med i STEP-eksporten. Rammer med mønstret yderkant forbliver et mesh, som stadig kan grupperes, skæres og eksporteres som STL eller 3MF.
 
 ## Bygningsdele til modelhuse
 

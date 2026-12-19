@@ -336,7 +336,7 @@ Cu {{ui:patties.group.figures}} se repetă o singură figură: o inimă, o pică
 
 {{ui:inspector.pattiesSvg}}, sub setări, salvează marginea plăcii și fiecare figură ca desen în milimetri, pentru un laser de tăiat sau un plotter de tăiere.
 
-O placă cu model este o plasă (mesh), ca un model importat: poate fi grupată, tăiată și exportată ca STL sau 3MF, iar un export STEP o omite.
+O placă cu model este un corp exact: acceptă rotunjiri, teșituri și găuri și intră în exportul STEP. Modelele foarte mari rămân o plasă (mesh), care poate fi în continuare grupată, tăiată și exportată ca STL sau 3MF.
 
 ## O ramă foto
 
@@ -353,7 +353,7 @@ O placă cu model este o plasă (mesh), ca un model importat: poate fi grupată,
 
 Rândul de sub setări spune cât de mari pot fi cel mult geamul, paspartuul și spatele, cât se vede din imagine și cât de adânc este falțul. Acolo unde falțul are nevoie de mai mult loc decât are bagheta, bagheta este construită mai înaltă sau mai lată, iar rândul spune și asta.
 
-Deocamdată, o ramă mai mare decât patul de imprimare poate fi tăiată cu {{ui:editor.tool.split}}. O ramă foto este o plasă (mesh), ca un model importat: poate fi grupată, tăiată și exportată ca STL sau 3MF, iar un export STEP o omite.
+Deocamdată, o ramă mai mare decât patul de imprimare poate fi tăiată cu {{ui:editor.tool.split}}. O ramă foto cu margine exterioară netedă este un corp exact: acceptă rotunjiri, teșituri și găuri și intră în exportul STEP. Ramele cu margine exterioară decorată rămân o plasă (mesh), care poate fi în continuare grupată, tăiată și exportată ca STL sau 3MF.
 
 ## Elemente de construcție pentru case în miniatură
 

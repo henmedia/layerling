@@ -336,7 +336,7 @@ Con {{ui:patties.group.figures}} viene ripetuta una sola figura: un cuore, una g
 
 {{ui:inspector.pattiesSvg}}, sotto le impostazioni, salva il bordo della piastra e ogni figura come disegno in millimetri, per un taglio laser o un plotter da taglio.
 
-Una piastra a motivo è una mesh, come un modello importato: si può raggruppare, tagliare ed esportare come STL o 3MF; un'esportazione STEP la tralascia.
+Una piastra a motivo è un corpo esatto: accetta raccordi, smussi e fori ed entra nell'esportazione STEP. I motivi molto grandi restano una mesh, che si può comunque raggruppare, tagliare ed esportare come STL o 3MF.
 
 ## Una cornice
 
@@ -353,7 +353,7 @@ Una piastra a motivo è una mesh, come un modello importato: si può raggruppare
 
 La riga sotto le impostazioni dice quanto possono essere grandi al massimo vetro, passe-partout e retro, quanto si vede dell'immagine e quanto è profonda la battuta. Se la battuta richiede più spazio di quello che l'asta ha, l'asta viene costruita più alta o più larga, e anche questo è indicato nella riga.
 
-Per ora una cornice più grande del piano di stampa si può tagliare con {{ui:editor.tool.split}}. Una cornice è una mesh, come un modello importato: si può raggruppare, tagliare ed esportare come STL o 3MF; un'esportazione STEP la tralascia.
+Per ora una cornice più grande del piano di stampa si può tagliare con {{ui:editor.tool.split}}. Una cornice con bordo esterno liscio è un corpo esatto: accetta raccordi, smussi e fori ed entra nell'esportazione STEP. Le cornici con bordo esterno decorato restano una mesh, che si può comunque raggruppare, tagliare ed esportare come STL o 3MF.
 
 ## Elementi per case in miniatura
 

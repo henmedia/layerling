@@ -336,7 +336,7 @@ Bij {{ui:patties.group.figures}} wordt één figuur herhaald: een hart, een drup
 
 {{ui:inspector.pattiesSvg}}, onder de instellingen, slaat de rand van de plaat en elke figuur op als tekening in millimeters, voor een lasersnijder of een snijplotter.
 
-Een patroonplaat is een mesh, net als een geïmporteerd model: hij is te groeperen, te snijden en te exporteren als STL of 3MF; een STEP-export laat hem weg.
+Een patroonplaat is een exact lichaam: afrondingen, afschuiningen en gaten werken erop en hij gaat mee in de STEP-export. Zeer grote patronen blijven een mesh, die je gewoon kunt groeperen, snijden en als STL of 3MF kunt exporteren.
 
 ## Een fotolijst
 
@@ -353,7 +353,7 @@ Een patroonplaat is een mesh, net als een geïmporteerd model: hij is te groeper
 
 De regel onder de instellingen zegt hoe groot glas, passe-partout en achterwand hoogstens mogen zijn, hoeveel van de afbeelding te zien is en hoe diep de sponning is. Als de sponning meer ruimte nodig heeft dan de lijst heeft, wordt de lijst hoger of breder gebouwd, en ook dat staat in de regel.
 
-Een lijst die groter is dan het printbed kun je voorlopig met {{ui:editor.tool.split}} snijden. Een fotolijst is een mesh, net als een geïmporteerd model: hij is te groeperen, te snijden en te exporteren als STL of 3MF; een STEP-export laat hem weg.
+Een lijst die groter is dan het printbed kun je voorlopig met {{ui:editor.tool.split}} snijden. Een fotolijst met een gladde buitenrand is een exact lichaam: afrondingen, afschuiningen en gaten werken erop en hij gaat mee in de STEP-export. Lijsten met een bewerkte buitenrand blijven een mesh, die je gewoon kunt groeperen, snijden en als STL of 3MF kunt exporteren.
 
 ## Bouwdelen voor modelhuizen
 

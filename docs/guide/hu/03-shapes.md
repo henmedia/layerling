@@ -336,7 +336,7 @@ A {{ui:patties.outline.fan}} a {{ui:prop.pattiesOutline}} alatt sablont készít
 
 A beállítások alatti {{ui:inspector.pattiesSvg}} a lap szélét és minden alakzatot milliméteres rajzként menti, lézervágóhoz vagy vágóplotterhez.
 
-A mintás lap háló, akár egy importált modell: csoportosítható, vágható, és STL- vagy 3MF-fájlként exportálható; a STEP-export kihagyja.
+A mintás lap pontos test: lekerekítés, letörés és kivágás is működik rajta, és a STEP-exportba is bekerül. A nagyon nagy minták hálók maradnak, amelyek továbbra is csoportosíthatók, vághatók és STL- vagy 3MF-fájlként exportálhatók.
 
 ## Egy képkeret
 
@@ -353,7 +353,7 @@ A {{ui:shape.pictureFrame}} keret egy fényképhez vagy nyomathoz, hátul falcca
 
 A beállítások alatti sor megmondja, legfeljebb mekkora lehet az üveg, a paszpartu és a hátlap, mennyi látszik a képből, és milyen mély a falc. Ahol a falcnak több hely kell, mint amennyi a lécben van, a léc magasabb vagy szélesebb lesz, és ezt is jelzi a sor.
 
-A nyomtatóasztalnál nagyobb keretet egyelőre a {{ui:editor.tool.split}} eszközzel vághatod szét. A képkeret háló, akár egy importált modell: csoportosítható, vágható, és STL- vagy 3MF-fájlként exportálható; a STEP-export kihagyja.
+A nyomtatóasztalnál nagyobb keretet egyelőre a {{ui:editor.tool.split}} eszközzel vághatod szét. A sima külső szélű képkeret pontos test: lekerekítés, letörés és kivágás is működik rajta, és a STEP-exportba is bekerül. A mintás külső szélű keretek hálók maradnak, amelyek továbbra is csoportosíthatók, vághatók és STL- vagy 3MF-fájlként exportálhatók.
 
 ## Épületelemek makettházakhoz
 

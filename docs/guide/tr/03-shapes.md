@@ -336,7 +336,7 @@ Düz, yuvarlak bir vazo, döndürülmüş bir eskiz gibi tam bir katı gövdedir
 
 Ayarların altındaki {{ui:inspector.pattiesSvg}}, lazer kesici veya kesim plotteri için plakanın kenarını ve her figürü milimetre cinsinden bir çizim olarak kaydeder.
 
-Desen plakası, içe aktarılmış bir model gibi bir ağdır: gruplandırılabilir, kesilebilir ve STL veya 3MF olarak dışa aktarılabilir; STEP dışa aktarımı ise onu dışarıda bırakır.
+Desen plakası tam bir gövdedir: yuvarlatma, pah ve delikler doğrudan uygulanır ve STEP dışa aktarımına dahil edilir. Çok büyük desenler ağ olarak kalır; yine de gruplandırılabilir, kesilebilir ve STL veya 3MF olarak dışa aktarılabilir.
 
 ## Bir resim çerçevesi
 
@@ -353,7 +353,7 @@ Desen plakası, içe aktarılmış bir model gibi bir ağdır: gruplandırılabi
 
 Ayarların altındaki satır camın, paspartunun ve arka panelin en fazla ne büyüklükte olabileceğini, resmin ne kadarının göründüğünü ve lambanın ne kadar derin olduğunu söyler. Lambanın çıtadakinden daha fazla yere ihtiyacı olduğunda çıta daha yüksek veya daha geniş yapılır ve satır bunu da belirtir.
 
-Baskı tablasından büyük bir çerçeve şimdilik {{ui:editor.tool.split}} ile kesilebilir. Resim çerçevesi, içe aktarılmış bir model gibi bir ağdır: gruplandırılabilir, kesilebilir ve STL veya 3MF olarak dışa aktarılabilir; STEP dışa aktarımı ise onu dışarıda bırakır.
+Baskı tablasından büyük bir çerçeve şimdilik {{ui:editor.tool.split}} ile kesilebilir. Düz dış kenarlı bir resim çerçevesi tam bir gövdedir: yuvarlatma, pah ve delikler doğrudan uygulanır ve STEP dışa aktarımına dahil edilir. Desenli dış kenarlı çerçeveler ağ olarak kalır; yine de gruplandırılabilir, kesilebilir ve STL veya 3MF olarak dışa aktarılabilir.
 
 ## Maket evler için yapı parçaları
 

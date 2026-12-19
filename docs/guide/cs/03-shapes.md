@@ -336,7 +336,7 @@ U vzoru {{ui:patties.group.figures}} se opakuje jeden tvar: srdce, kapka, měsí
 
 {{ui:inspector.pattiesSvg}} pod nastavením uloží okraj desky a každý tvar jako výkres v milimetrech pro laserovou řezačku nebo řezací plotr.
 
-Deska se vzorem je síť jako importovaný model: dá se seskupit, řezat a exportovat jako STL nebo 3MF; export do STEP ji vynechá.
+Deska se vzorem je přesné těleso: přijímá zaoblení, sražení i otvory a jde do exportu STEP. Velmi velké vzory zůstávají sítí, kterou lze dál seskupovat, řezat a exportovat jako STL nebo 3MF.
 
 ## Rámeček na obrázky
 
@@ -353,7 +353,7 @@ Deska se vzorem je síť jako importovaný model: dá se seskupit, řezat a expo
 
 Řádek pod nastavením říká, jak velké smí být nejvýš sklo, pasparta a zadní deska, kolik z obrázku je vidět a jak hluboká je polodrážka. Když polodrážka potřebuje víc místa, než lišta má, postaví se lišta vyšší nebo širší, a i to řádek uvede.
 
-Rámeček větší než tisková podložka zatím můžete rozdělit nástrojem {{ui:editor.tool.split}}. Rámeček na obrázky je síť jako importovaný model: dá se seskupit, řezat a exportovat jako STL nebo 3MF; export do STEP ho vynechá.
+Rámeček větší než tisková podložka zatím můžete rozdělit nástrojem {{ui:editor.tool.split}}. Rámeček na obrázky s hladkým vnějším okrajem je přesné těleso: přijímá zaoblení, sražení i otvory a jde do exportu STEP. Rámečky se vzorovaným vnějším okrajem zůstávají sítí, kterou lze dál seskupovat, řezat a exportovat jako STL nebo 3MF.
 
 ## Stavební díly pro modely domů
 

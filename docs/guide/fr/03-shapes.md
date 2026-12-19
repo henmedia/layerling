@@ -336,7 +336,7 @@ Avec {{ui:patties.group.figures}}, une seule figure est répétée : un cœur, u
 
 {{ui:inspector.pattiesSvg}}, sous les réglages, enregistre le bord de la plaque et chaque figure sous forme de dessin en millimètres, pour une découpeuse laser ou un plotter de découpe.
 
-Une plaque à motif est un maillage, comme un modèle importé : elle se groupe, se coupe et s'exporte en STL ou 3MF ; un export STEP la laisse de côté.
+Une plaque à motif est un corps exact : elle accepte congés, chanfreins et perçages et passe dans l'export STEP. Les motifs très grands restent un maillage, qui se groupe, se coupe et s'exporte en STL ou 3MF.
 
 ## Un cadre photo
 
@@ -353,7 +353,7 @@ Une plaque à motif est un maillage, comme un modèle importé : elle se groupe,
 
 La ligne sous les réglages indique la taille maximale de la vitre, du passe-partout et du fond, la partie visible de l'image et la profondeur de la feuillure. Quand la feuillure demande plus de place que la moulure n'en a, la moulure est construite plus haute ou plus large, et la ligne le signale aussi.
 
-Pour l'instant, un cadre plus grand que le plateau d'impression peut être coupé avec {{ui:editor.tool.split}}. Un cadre photo est un maillage, comme un modèle importé : il se groupe, se coupe et s'exporte en STL ou 3MF ; un export STEP le laisse de côté.
+Pour l'instant, un cadre plus grand que le plateau d'impression peut être coupé avec {{ui:editor.tool.split}}. Un cadre photo au bord extérieur lisse est un corps exact : il accepte congés, chanfreins et perçages et passe dans l'export STEP. Les cadres à bord extérieur décoré restent un maillage, qui se groupe, se coupe et s'exporte en STL ou 3MF.
 
 ## Éléments pour maisons miniatures
 

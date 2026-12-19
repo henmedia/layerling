@@ -336,7 +336,7 @@ Under {{ui:patties.group.figures}} one figure is repeated - one of the ready one
 
 {{ui:inspector.pattiesSvg}}, below the settings, saves the plate's edge and every figure as a drawing in millimetres, for a laser cutter or a cutting plotter.
 
-A pattern plate is a mesh, like an imported model: it can be grouped, cut and exported as STL or 3MF, and a STEP export leaves it out.
+A pattern plate is an exact body: it takes fillets, chamfers and holes and goes into STEP exports. Very large patterns stay a mesh, which can still be grouped, cut and exported as STL or 3MF.
 
 ## A picture frame
 
@@ -353,7 +353,7 @@ A pattern plate is a mesh, like an imported model: it can be grouped, cut and ex
 
 The line under the settings says what size glass, mat and backing may be at most, how much of the picture shows, and how deep the rabbet is. Where the rabbet needs more room than the moulding has, the moulding is built higher or wider, and the line says so too.
 
-A frame larger than the print bed can be cut with {{ui:editor.tool.split}} for now. A picture frame is a mesh, like an imported model: it can be grouped, cut and exported as STL or 3MF, and a STEP export leaves it out.
+A frame larger than the print bed can be cut with {{ui:editor.tool.split}} for now. A picture frame with a plain outer edge is an exact body: it takes fillets, chamfers and holes and goes into STEP exports. Frames with a patterned outer edge stay a mesh, which can still be grouped, cut and exported as STL or 3MF.
 
 ## Building parts for model houses
 

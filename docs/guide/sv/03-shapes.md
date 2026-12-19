@@ -336,7 +336,7 @@ Med {{ui:patties.group.figures}} upprepas en figur: ett hjärta, en droppe, en m
 
 {{ui:inspector.pattiesSvg}}, under inställningarna, sparar plattans kant och varje figur som en ritning i millimeter, för en laserskärare eller en skärplotter.
 
-En mönsterplatta är ett nät, som en importerad modell: den går att gruppera, skära och exportera som STL eller 3MF; en STEP-export hoppar över den.
+En mönsterplatta är en exakt kropp: den tar avrundningar, fasningar och hål och följer med i STEP-exporten. Mycket stora mönster förblir ett nät som fortfarande går att gruppera, skära och exportera som STL eller 3MF.
 
 ## En tavelram
 
@@ -353,7 +353,7 @@ En mönsterplatta är ett nät, som en importerad modell: den går att gruppera,
 
 Raden under inställningarna säger hur stora glas, passepartout och bakskiva får vara som mest, hur mycket av bilden som syns och hur djup falsen är. Där falsen behöver mer plats än listen har byggs listen högre eller bredare, och det står också på raden.
 
-En ram som är större än byggplattan kan tills vidare delas med {{ui:editor.tool.split}}. En tavelram är ett nät, som en importerad modell: den går att gruppera, skära och exportera som STL eller 3MF; en STEP-export hoppar över den.
+En ram som är större än byggplattan kan tills vidare delas med {{ui:editor.tool.split}}. En tavelram med slät ytterkant är en exakt kropp: den tar avrundningar, fasningar och hål och följer med i STEP-exporten. Ramar med mönstrad ytterkant förblir ett nät som fortfarande går att gruppera, skära och exportera som STL eller 3MF.
 
 ## Husdelar för modellhus
 
