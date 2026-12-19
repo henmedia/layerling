@@ -234,7 +234,7 @@ export function normalizePrinterPlays(value: unknown): Record<string, number> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const plays: Record<string, number> = {};
   for (const [printer, play] of Object.entries(value as Record<string, unknown>)) {
-    const kept = printer.trim() ? normalizePrinterPlay(play) : null;
+    const kept = printer.trim().length > 0 && printer.length <= 200 && printer !== "__proto__" ? normalizePrinterPlay(play) : null;
     if (kept !== null) plays[printer] = kept;
   }
   return plays;
@@ -356,7 +356,10 @@ export function setPrinterPlay(value: unknown): number | null {
 export function subscribeToPrinterPlay(listener: () => void) {
   listeners.add(listener);
   const onStorage = (event: StorageEvent) => {
-    if (event.key === PRINTER_PLAY_STORAGE_KEY || event.key === PRINTER_PLAYS_STORAGE_KEY || event.key === null) listener();
+    if (event.key !== PRINTER_PLAY_STORAGE_KEY && event.key !== PRINTER_PLAYS_STORAGE_KEY && event.key !== null) return;
+    if (event.key === PRINTER_PLAY_STORAGE_KEY || event.key === null) unsavedGeneral = null;
+    if (event.key === PRINTER_PLAYS_STORAGE_KEY || event.key === null) unsavedPlays = null;
+    listener();
   };
   if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
   return () => {

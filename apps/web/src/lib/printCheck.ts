@@ -10,6 +10,7 @@ import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle, OVERHANG_PLATE_TOLERANCE } from "@/lib/overhangLimits";
 import { EdgeTable } from "@/lib/edgeTable";
+import { overlappingExportClusters, type ExportBounds } from "@/lib/exportUnion";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { isSupportRib } from "@/lib/supportRibMark";
@@ -576,13 +577,31 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
       solids.push(original);
     }
     if (!solids.length) return result;
-    let whole = solids.length === 1 ? solids[0] : runtime.Manifold.union(solids);
-    if (whole !== solids[0]) created.push(whole);
-    if (whole.status() !== "NoError" || (solids.length > 1 && whole.numTri() === 0)) {
-      whole = runtime.Manifold.compose(solids);
-      created.push(whole);
-      result.joined = false;
+    // Join only overlapping or touching clusters, then separate each cluster on its own: Manifold's decompose() scales
+    // quadratically in disconnected components x triangles when called on one combined solid of hundreds of disjoint bodies.
+    const solidBounds: ExportBounds[] = solids.map((solid) => {
+      const box = solid.boundingBox();
+      return { minX: box.min[0], minY: box.min[1], minZ: box.min[2], maxX: box.max[0], maxY: box.max[1], maxZ: box.max[2] };
+    });
+    const clusters = solids.length === 1 ? [[0]] : overlappingExportClusters(solidBounds);
+    const clusterSolids: ManifoldSolid[] = [];
+    for (const cluster of clusters) {
+      if (cluster.length === 1) {
+        clusterSolids.push(solids[cluster[0]]);
+        continue;
+      }
+      const group = cluster.map((index) => solids[index]);
+      let joined = runtime.Manifold.union(group);
+      created.push(joined);
+      if (joined.status() !== "NoError" || joined.numTri() === 0) {
+        joined = runtime.Manifold.compose(group);
+        created.push(joined);
+        result.joined = false;
+      }
+      clusterSolids.push(joined);
     }
+    const whole = clusterSolids.length === 1 ? clusterSolids[0] : runtime.Manifold.compose(clusterSolids);
+    if (whole !== clusterSolids[0]) created.push(whole);
 
     result.wallTriangles = whole.numTri();
     if (result.wallTriangles > PRINT_CHECK_WALL_TRIANGLE_LIMIT) {
@@ -617,24 +636,33 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
       }
     }
 
-    // The pieces that print: the separate parts of the joined bodies, a cavity with the piece round it.
-    const solidsOfPieces = separateParts(runtime, whole, created);
-    const ownersOfPiece = solidsOfPieces.map((piece) => {
-      const mesh = piece.getMesh();
-      try {
-        // A piece taken apart from the others keeps their runs, empty: only runs with triangles name an owner.
-        const owned = new Set<number>();
-        const runs = mesh.runOriginalID ?? new Uint32Array();
-        const starts = mesh.runIndex ?? new Uint32Array();
-        for (let run = 0; run < runs.length; run += 1) {
-          const end = run + 1 < starts.length ? starts[run + 1] : mesh.triVerts.length;
-          if (starts[run] >= end) continue;
-          const owner = ownerOf.get(runs[run]) ?? -1;
-          if (owner >= 0) owned.add(owner);
+    // The pieces that print: the separate parts of each joined cluster, a cavity with the piece round it.
+    const solidsOfPieces: ManifoldSolid[] = [];
+    const ownersOfPiece: number[][] = [];
+    clusters.forEach((cluster, clusterIndex) => {
+      const clusterParts = separateParts(runtime, clusterSolids[clusterIndex], created);
+      for (const piece of clusterParts) {
+        solidsOfPieces.push(piece);
+        if (cluster.length === 1) {
+          ownersOfPiece.push([cluster[0]]);
+          continue;
         }
-        return [...owned].sort((p, q) => p - q);
-      } finally {
-        disposeManifold(mesh);
+        const mesh = piece.getMesh();
+        try {
+          // A piece taken apart from the others keeps their runs, empty: only runs with triangles name an owner.
+          const owned = new Set<number>();
+          const runs = mesh.runOriginalID ?? new Uint32Array();
+          const starts = mesh.runIndex ?? new Uint32Array();
+          for (let run = 0; run < runs.length; run += 1) {
+            const end = run + 1 < starts.length ? starts[run + 1] : mesh.triVerts.length;
+            if (starts[run] >= end) continue;
+            const owner = ownerOf.get(runs[run]) ?? -1;
+            if (owner >= 0) owned.add(owner);
+          }
+          ownersOfPiece.push([...owned].sort((p, q) => p - q));
+        } finally {
+          disposeManifold(mesh);
+        }
       }
     });
     // A body that falls apart into several pieces names them "Body · Part n".

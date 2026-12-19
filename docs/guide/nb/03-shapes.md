@@ -219,7 +219,7 @@ Riller, riffling, bikube eller nupper på et legeme, for bedre grep eller for ut
 
 Kopier stablet i lag langs Z, som et gitter eller en stabel ringer, er ikke en overflatestruktur: {{ui:editor.tool.array}} lager dem med {{ui:array.layers}}.
 
-1. Velg {{ui:inspector.surfacePattern}}, {{ui:inspector.surfaceSpacing}} og {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} bestemmer om strukturen går inn i legemet eller står ut fra det. For {{ui:surfaceTexture.bumps}} velger {{ui:inspector.surfaceBumpShape}} mellom {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} og {{ui:surfaceTexture.bumpFlat}}. Under {{ui:inspector.surfaceBumpGrid}} står de {{ui:surfaceTexture.bumpGridStaggered}}, med annenhver rad forskjøvet en halv avstand, eller i {{ui:surfaceTexture.bumpGridStraight}}.
+1. Velg {{ui:inspector.surfacePattern}}, {{ui:inspector.surfaceSpacing}} og {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} bestemmer om strukturen går inn i legemet eller står ut fra det. For {{ui:surfaceTexture.bumps}} velger {{ui:inspector.surfaceBumpShape}} mellom {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} og {{ui:surfaceTexture.bumpFlat}}. Under {{ui:inspector.surfaceBumpGrid}} står de {{ui:surfaceTexture.bumpGridStaggered}}, med annenhver rad forskjøvet en halv avstand, eller i {{ui:surfaceTexture.bumpGridStraight}}. Listen viser mønstrene i grupper: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} og {{ui:inspector.surfacePatternGroupOwn}}.
 2. Under {{ui:inspector.surfaceProjection}} velger du {{ui:surfaceTexture.cylinder}} for runde legemer som en kopp, en knott eller et håndtak. Mønsteret løper rundt {{ui:inspector.surfaceAxis}}, og avstanden rundes litt av slik at et helt antall riller eller celler går rundt: mønsteret lukker seg uten søm. {{ui:surfaceTexture.allRound}} passer til legemer som ikke er runde, og {{ui:surfaceTexture.flatProjection}} til et lokk eller en plate sett ovenfra. La den stå på {{ui:surfaceTexture.auto}}, så velger layerling for deg: {{ui:surfaceTexture.cylinder}} på runde legemer og på kantede som står oppreist, som en boks – mønsteret følger da omrisset og løper rundt kantene uten søm, mens et mønster som står ut bøyer seg rundt dem – og {{ui:surfaceTexture.allRound}} på andre kantede legemer. På en kule eller et annet legeme som er rundt hele veien rundt, presses et mønster rundt aksen sammen mot toppen og møtes der i en stjerne. For {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} og {{ui:surfaceTexture.topographic}} finnes derfor {{ui:surfaceTexture.even}}, som {{ui:surfaceTexture.auto}} allerede velger på en kule og lignende kuppelformede legemer: mønsteret fordeles jevnt over selve overflaten, like stort øverst som på midten. Med {{ui:inspector.surfaceTopFree}} på 0 når det helt til topps.
 3. Klikk på {{ui:inspector.surfaceApply}}. Et stort legeme tar noen sekunder; du kan fortsette å jobbe i mellomtiden.
 
@@ -338,7 +338,7 @@ Med {{ui:patties.group.figures}} gjentas én figur: et hjerte, en dråpe, en må
 
 {{ui:inspector.pattiesSvg}}, nedenfor innstillingene, lagrer kanten på platen og hver figur som en tegning i millimeter, for laserskjærer eller skjæreplotter.
 
-En mønsterplate er et nett slik som en importert modell: den kan grupperes, kuttes og eksporteres som STL eller 3MF, og en STEP-eksport utelater den.
+En mønsterplate er en eksakt kropp: den tar avrundinger, faser og hull og blir med i STEP-eksporten. Svært store mønstre forblir et nett, som fortsatt kan grupperes, kuttes og eksporteres som STL eller 3MF.
 
 ## En bilderamme
 
@@ -355,13 +355,14 @@ En mønsterplate er et nett slik som en importert modell: den kan grupperes, kut
 
 Linjen under innstillingene sier hvor store glass, passepartout og bakplate kan være som mest, hvor mye av bildet som synes, og hvor dyp falsen er. Der falsen trenger mer plass enn listen har, bygges listen høyere eller bredere, og det står også i linjen.
 
-En ramme som er større enn byggeplaten, kan foreløpig deles med {{ui:editor.tool.split}}. En bilderamme er et nett slik som en importert modell: den kan grupperes, kuttes og eksporteres som STL eller 3MF, og en STEP-eksport utelater den.
+En ramme som er større enn byggeplaten, kan foreløpig deles med {{ui:editor.tool.split}}. En bilderamme med glatt ytterkant er en eksakt kropp: den tar avrundinger, faser og hull og blir med i STEP-eksporten. Rammer med mønstret ytterkant forblir et nett, som fortsatt kan grupperes, kuttes og eksporteres som STL eller 3MF.
 
 ## Bygningsdeler til modellhus
 
 Dører, vinduer, butikkfasader, arker, skorsteiner, gargoyler og skilt til et modellhus eller en modelljernbane: biblioteket har dem under {{ui:library.section.architecture}}, én rute for hver stil. En rute setter inn en del i sin stil; i delens kort velger du så hvilken som helst av de 62 delene under {{ui:archPart.model}}, avgrenset med {{ui:archPart.style}} eller med et ord i {{ui:archPart.search}}. Delen bygges ut fra innstillingene sine, så alt kan endres når som helst:
 
 - {{ui:archPart.width}} og {{ui:archPart.height}} bygger delen på nytt i den størrelsen, så buer og murstein beholder formen. Å dra i håndtakene strekker den bare.
+- {{ui:archPart.scale}} bestemmer modelljernbaneskalaen delen bygges i: O, H0, TT, N eller {{ui:archPart.scaleOwn}} for en hvilken som helst annen, for eksempel 1:100. Katalogen er tegnet i O (1:45); i en annen målestokk blir {{ui:archPart.width}}, {{ui:archPart.height}} og {{ui:archPart.relief}} mindre eller større sammen, og neste del du tar fra biblioteket starter i samme målestokk. Når {{ui:inspector.keepProportions}} er slått på, tar en ny {{ui:archPart.width}} med seg {{ui:archPart.height}} og {{ui:archPart.relief}}, og omvendt; [[Shift]]+[[Enter]] i feltet gjør det samme for én endring.
 - Radene under viser hva akkurat denne delen har: {{ui:archPart.relief}}, inndelingen (sprosser, speil, bord), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} for en ark, {{ui:archPart.text}} for et skilt, {{ui:archPart.hollow}} med {{ui:archPart.smokeDia}} for en røykgenerator, og {{ui:archPart.openPanes}} for å sette inn klar folie bakfra.
 - {{ui:archPart.bevel}}: vinduskarmer og gesimser er skrå på undersiden, så delen skrives ut uten støtte.
 - {{ui:archPart.barWidth}} (vinduer og dører med sprosser): hvor brede sprossene er. Uten egen verdi følger de størrelsen og blir tynne på et lite vindu. For en 0,4 mm dyse setter du 0,8 til 1 mm, så kan de skrives ut selv på et vindu på 12 × 8 mm. Gjør vinduet mindre med {{ui:archPart.width}} og {{ui:archPart.height}}: å dra i rammen strekker også sprossene.
@@ -453,3 +454,9 @@ Linjen under {{ui:pipeClamp.parts}} viser hvilken skrue (ISO 4762) og mutter som
 Sett ovenfra peker sporet bort fra deg: drei formen så den peker mot toppen av delen slik den henger. Kammerets flate tak er en kort bro, som skrives ut uten støtte.
 
 ![Et nøkkelhullfeste som hull, med hodehull, sporlengde, skaftspor og leppe i egenskapene.](shot:keyhole)
+
+## Byggeklosser
+
+Under {{ui:library.section.bricks}} har biblioteket byggeklosser som passer på knottene på klossene du allerede har: plater, klosser, fliser, grunnplater, takstein, runde klosser, kjegler, hjørneplater, buer og klosser med hull. I egenskapene gir {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} og {{ui:brick.plates}} hvilken som helst størrelse, og {{ui:brick.play}} tilpasser pasningen til skriveren din. Bare enkle deler lages, uten tekst på knottene og uten merkenavn. Skriv ut klossene med knottene opp, uten støtte.
+
+Passer på knottene til LEGO®-klossene du allerede har. LEGO er et varemerke tilhørende LEGO-gruppen, som verken sponser, godkjenner eller støtter layerling.

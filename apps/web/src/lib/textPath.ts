@@ -69,9 +69,10 @@ export function smoothTextPath(path: TextPath): TextPath {
       const length = Math.hypot(direction.x, direction.z);
       if (length < 1e-9) return { x: point.x, z: point.z };
       // A third of the way to each neighbour, along the line between the two: long and short sides meet without a loop.
+      const bound = (value: number) => Math.max(-MAX_TEXT_PATH_COORDINATE, Math.min(MAX_TEXT_PATH_COORDINATE, value));
       const handle = (other: Vec, sign: number) => {
         const reach = (sign * Math.hypot(other.x - point.x, other.z - point.z)) / 3 / length;
-        return { x: point.x + direction.x * reach, z: point.z + direction.z * reach };
+        return { x: bound(point.x + direction.x * reach), z: bound(point.z + direction.z * reach) };
       };
       return {
         x: point.x,
@@ -270,6 +271,19 @@ export function textPathFromSketch(profile: SketchProfile, upright: boolean): { 
       if (curved) points[0].in = { x: into.x, z: into.z };
     } else points.push({ x: to.x, z: to.z, ...(curved ? { in: { x: into.x, z: into.z } } : {}) });
   });
+  // The walk may start an open line at either end. Read the way its sides were drawn, an unchanged curve comes back as
+  // it went in: read from its far end, Finish without a change made an undo step, and each visit turned it round again.
+  const forward = chain.steps.filter(({ segment, from }) => segment.startId === from.id).length;
+  if (!chain.closed && forward * 2 < chain.steps.length) {
+    points.reverse();
+    points.forEach((point) => {
+      const { in: before, out: after } = point;
+      delete point.in;
+      delete point.out;
+      if (after) point.in = after;
+      if (before) point.out = before;
+    });
+  }
   const path = normalizeTextPath({ points, closed: chain.closed, upright });
   return path ? { path } : { problem: "none" };
 }

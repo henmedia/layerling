@@ -136,6 +136,12 @@ Lisätietoja: [Ulkoasu: näkymä](chapter:view-and-workplane#appearance-the-view
 
 Lisätietoja: [Yksityiskohtaisuus](chapter:view-and-workplane#yksityiskohtaisuus)
 
+### Voinko siirtää työkalupaneelit tai valikot toiselle näytölle?
+
+Et. Koska layerling toimii selaimessa eikä erillisenä työpöytäsovelluksena, selaimet eivät salli paneelien vetämistä selainikkunan ulkopuolelle toiselle näytölle ja rajoittavat ponnahdus- ja lisäikkunoita väärinkäytösten vuoksi – lisäksi jokainen selain käsittelee niitä eri tavalla. Interaktiivisten valikoiden siirtäminen erillisiin selainikkunoihin rikkoisi myös muotojen vetämisen työtasolle, veisi näppäimistöfokuksen pikanäppäimiltä ja aiheuttaisi selainkohtaisia virheitä. Kahdella näytöllä voit käyttää näkymäpalkin {{ui:camera.secondView}}-painiketta, joka avaa mallistasi toisen 3D-näkymän omaan ikkunaansa; pääikkunan sisällä työkalupaneeleja voi siirtää vapaasti tai pienentää, jotta työtasolle jää tilaa.
+
+Lisätietoja: [Toinen näkymä omassa ikkunassaan](chapter:view-and-workplane#toinen-naekymae-omassa-ikkunassaan)
+
 ## Tekoäly
 
 ### Mikä on helpoin tapa ottaa tekoäly käyttöön?
@@ -454,7 +460,7 @@ Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
 
 ### Miksi STL-tiedostoni on kymmenen kertaa liian suuri tai pieni?
 
-STL-tiedostossa ei ole yksikköä, vain pelkkiä lukuja. layerling kirjoittaa ne millimetreinä. Ohjelma, joka lukee ne senttimetreinä, näyttää mallin kymmenen kertaa liian suurena. Valitse millimetrit, kun tuot tiedoston siihen, tai vie 3MF, joka kertoo yksikkönsä. Jos 3MF:kin on liian suuri, tarkista yksikkö layerlingissä: kun {{ui:workspace.title}} on {{ui:scale.centimeters}}, luku 10 tarkoittaa 100 mm.
+STL-tiedostossa ei ole yksikköä, vain pelkkiä lukuja. layerling kirjoittaa ne millimetreinä. Ohjelma, joka lukee ne senttimetreinä, näyttää mallin kymmenen kertaa liian suurena. Valitse millimetrit, kun tuot tiedoston siihen, tai vie 3MF, joka kertoo yksikkönsä. Jos 3MF:kin on liian suuri, tarkista yksikkö layerlingissä: kun {{ui:workspace.title}} on {{ui:scale.centimeters}}, luku 10 tarkoittaa 100 mm. Jos ohjelma lukee luvut tuumina, malli näkyy 25,4 kertaa liian suurena: 3,5 tuumaa (88,9 mm) korkea kappale tulee sisään noin 90 tuumana. Valitse sielläkin millimetrit.
 
 Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
 

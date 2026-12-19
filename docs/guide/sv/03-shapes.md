@@ -219,7 +219,7 @@ Spår, lättring, bikaka eller knoppar på en kropp, för bättre grepp eller f�
 
 Kopior staplade i lager längs Z, som ett galler eller en stapel ringar, är ingen ytstruktur: {{ui:editor.tool.array}} gör dem med {{ui:array.layers}}.
 
-1. Välj {{ui:inspector.surfacePattern}}, dess {{ui:inspector.surfaceSpacing}} och dess {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} anger om det går in i kroppen eller sticker ut ur den. För {{ui:surfaceTexture.bumps}} väljer {{ui:inspector.surfaceBumpShape}} mellan {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} och {{ui:surfaceTexture.bumpFlat}}. Under {{ui:inspector.surfaceBumpGrid}} sitter de {{ui:surfaceTexture.bumpGridStaggered}}, varannan rad ett halvt avstånd förskjuten, eller i {{ui:surfaceTexture.bumpGridStraight}}.
+1. Välj {{ui:inspector.surfacePattern}}, dess {{ui:inspector.surfaceSpacing}} och dess {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} anger om det går in i kroppen eller sticker ut ur den. För {{ui:surfaceTexture.bumps}} väljer {{ui:inspector.surfaceBumpShape}} mellan {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} och {{ui:surfaceTexture.bumpFlat}}. Under {{ui:inspector.surfaceBumpGrid}} sitter de {{ui:surfaceTexture.bumpGridStaggered}}, varannan rad ett halvt avstånd förskjuten, eller i {{ui:surfaceTexture.bumpGridStraight}}. Listan visar mönstren i grupper: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} och {{ui:inspector.surfacePatternGroupOwn}}.
 2. Under {{ui:inspector.surfaceProjection}} tar du {{ui:surfaceTexture.cylinder}} för runda kroppar som en kopp, ett vred eller ett handtag. Mönstret löper runt {{ui:inspector.surfaceAxis}}, och avståndet avrundas något så att ett helt antal spår eller celler går runt: mönstret sluts utan skarv. {{ui:surfaceTexture.allRound}} passar kroppar som inte är runda, {{ui:surfaceTexture.flatProjection}} ett lock eller en platta sedd uppifrån. Lämna det på {{ui:surfaceTexture.auto}} så väljer layerling åt dig: {{ui:surfaceTexture.cylinder}} på runda kroppar och på kantiga som står upprätt som en box – mönstret följer då konturen och löper runt kanterna utan skarv, och ett utstående mönster böjer sig runt dem – och {{ui:surfaceTexture.allRound}} på andra kantiga. På en kula eller en annan kropp som är rund åt alla håll trycks ett mönster runt axeln ihop mot toppen och möts där i en stjärna. För {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} och {{ui:surfaceTexture.topographic}} finns därför {{ui:surfaceTexture.even}}, som {{ui:surfaceTexture.auto}} redan väljer på en kula och liknande kupolformade kroppar: mönstret fördelas jämnt över själva ytan, lika stort upptill som på mitten. Med {{ui:inspector.surfaceTopFree}} på 0 når det ända upp.
 3. Klicka på {{ui:inspector.surfaceApply}}. En stor kropp tar några sekunder; du kan fortsätta arbeta under tiden.
 
@@ -338,7 +338,7 @@ Med {{ui:patties.group.figures}} upprepas en figur: ett hjärta, en droppe, en m
 
 {{ui:inspector.pattiesSvg}}, under inställningarna, sparar plattans kant och varje figur som en ritning i millimeter, för en laserskärare eller en skärplotter.
 
-En mönsterplatta är ett nät, som en importerad modell: den går att gruppera, skära och exportera som STL eller 3MF; en STEP-export hoppar över den.
+En mönsterplatta är en exakt kropp: den tar avrundningar, fasningar och hål och följer med i STEP-exporten. Mycket stora mönster förblir ett nät som fortfarande går att gruppera, skära och exportera som STL eller 3MF.
 
 ## En tavelram
 
@@ -355,13 +355,14 @@ En mönsterplatta är ett nät, som en importerad modell: den går att gruppera,
 
 Raden under inställningarna säger hur stora glas, passepartout och bakskiva får vara som mest, hur mycket av bilden som syns och hur djup falsen är. Där falsen behöver mer plats än listen har byggs listen högre eller bredare, och det står också på raden.
 
-En ram som är större än byggplattan kan tills vidare delas med {{ui:editor.tool.split}}. En tavelram är ett nät, som en importerad modell: den går att gruppera, skära och exportera som STL eller 3MF; en STEP-export hoppar över den.
+En ram som är större än byggplattan kan tills vidare delas med {{ui:editor.tool.split}}. En tavelram med slät ytterkant är en exakt kropp: den tar avrundningar, fasningar och hål och följer med i STEP-exporten. Ramar med mönstrad ytterkant förblir ett nät som fortfarande går att gruppera, skära och exportera som STL eller 3MF.
 
 ## Husdelar för modellhus
 
 Dörrar, fönster, butiksfasader, takkupor, skorstenar, vattenkastare och skyltar för ett modellhus eller en modelljärnväg: biblioteket har dem under {{ui:library.section.architecture}}, en ruta för varje stil. En ruta lägger in en del i sin stil; i delens kort väljer du vilken som helst av de 62 delarna under {{ui:archPart.model}}, avgränsat med {{ui:archPart.style}} eller med ett ord i {{ui:archPart.search}}. Delen byggs av sina inställningar, så allt kan ändras när som helst:
 
 - {{ui:archPart.width}} och {{ui:archPart.height}} bygger delen på nytt i den storleken, så valv och tegel behåller sin form. Att dra i handtagen sträcker den bara.
+- {{ui:archPart.scale}} bestämmer modelljärnvägsskalan som delen byggs i: O, H0, TT, N eller {{ui:archPart.scaleOwn}} för vilken annan som helst, till exempel 1:100. Katalogen är ritad i O (1:45); i en annan skala blir {{ui:archPart.width}}, {{ui:archPart.height}} och {{ui:archPart.relief}} mindre eller större tillsammans, och nästa del du tar från biblioteket börjar i samma skala. Med {{ui:inspector.keepProportions}} påslaget tar en ny {{ui:archPart.width}} med sig {{ui:archPart.height}} och {{ui:archPart.relief}}, och tvärtom; [[Shift]]+[[Enter]] i fältet gör samma sak för en enda ändring.
 - Raderna under visar vad den här delen har: {{ui:archPart.relief}}, dess indelning (spröjsar, speglar, brädor), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} för en takkupa, {{ui:archPart.text}} för en skylt, {{ui:archPart.hollow}} med {{ui:archPart.smokeDia}} för en rökgenerator, och {{ui:archPart.openPanes}} för att sätta in klar plastfilm bakifrån.
 - {{ui:archPart.bevel}}: fönsterbänkar och lister är sneda undertill, så delen skrivs ut utan stöd.
 - {{ui:archPart.barWidth}} (fönster och dörrar med spröjs): hur breda spröjsen är. Utan eget värde följer de storleken och blir tunna på ett litet fönster. För ett 0,4 mm munstycke ställer du in 0,8 till 1 mm, så går de att skriva ut även på ett fönster på 12 × 8 mm. Gör fönstret mindre med {{ui:archPart.width}} och {{ui:archPart.height}}: att dra i ramen sträcker även spröjsen.
@@ -453,3 +454,9 @@ Raden under {{ui:pipeClamp.parts}} visar vilken skruv (ISO 4762) och mutter som 
 Sett uppifrån pekar spåret bort från dig: vrid formen så att det pekar mot delens ovansida som den hänger. Kammarens platta tak är en kort brygga, som skrivs ut utan stöd.
 
 ![En nyckelhålsupphängning som hål, med huvudhål, spårlängd, skaftspår och läpp i egenskaperna.](shot:keyhole)
+
+## Byggklossar
+
+Under {{ui:library.section.bricks}} har biblioteket byggklossar som passar på knopparna på de klossar du redan har: plattor, klossar, släta plattor, basplattor, takpannor, runda klossar, koner, hörnplattor, valv och klossar med hål. I egenskaperna ger {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} och {{ui:brick.plates}} vilken storlek som helst, och {{ui:brick.play}} anpassar passningen till din skrivare. Bara enkla delar görs, utan text på knopparna och utan märkesnamn. Skriv ut klossarna med knopparna uppåt, utan stöd.
+
+Passar på knopparna på de LEGO®-klossar du redan har. LEGO är ett varumärke som tillhör LEGO-koncernen, som varken sponsrar, godkänner eller stöder layerling.

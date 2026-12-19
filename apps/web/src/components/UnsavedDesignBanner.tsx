@@ -15,6 +15,13 @@ function foldedLeft(areaWidth: number) {
   return 16;
 }
 
+/** Room the open plate bar takes at the foot of the view, matching `--plate-bar-room` in globals.css. */
+function plateBarRoom() {
+  const fromCss = Number.parseFloat(getComputedStyle(document.body).getPropertyValue("--plate-bar-room"));
+  if (Number.isFinite(fromCss) && fromCss > 0) return fromCss;
+  return document.querySelector(".plate-bar") ? 54 : 0;
+}
+
 export type UnsavedDesign = { message: string; kind: SaveFailureKind; detail: string; broken?: boolean };
 
 /**
@@ -42,7 +49,7 @@ export function UnsavedDesignBanner({ unsaved, historyLength, onDeleteHistory, o
     // Fixed to the window, the panel has no offset parent: the window is its area.
     area: () => document.documentElement,
     dockedAt: (area, panel) => {
-      const top = area.height - (foldedRef.current ? 42 : 140) - heightRef.current();
+      const top = area.height - (foldedRef.current ? 42 : 140) - plateBarRoom() - heightRef.current();
       // The folded strip's dock stays within what the window lets the panel reach, as the docked strip is wider once it floats.
       return { left: foldedRef.current ? Math.min(foldedLeft(area.width), Math.max(0, area.width - panel.width)) : Math.max(16, (area.width - panel.width) / 2), top };
     },

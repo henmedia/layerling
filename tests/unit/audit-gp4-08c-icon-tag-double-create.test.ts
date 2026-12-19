@@ -1,14 +1,20 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IconTagPanel } from "@/components/workplane/IconTagPanel";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const cleanups: Array<() => void> = [];
+// The preview's object URL: Vitest 5.1.2 cannot read the bytes of a jsdom 31 Blob, and the test is about the create.
+beforeEach(() => {
+  vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:preview");
+  vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+});
 afterEach(() => {
   while (cleanups.length) cleanups.pop()!();
+  vi.restoreAllMocks();
 });
 
 describe("Audit gp4-08c: IconTagPanel prevents duplicate create before busy renders", () => {

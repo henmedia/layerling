@@ -166,6 +166,7 @@ summary: 단순한 도형을 구멍, 슬롯, 포켓으로 만드는 방법과 �
 {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}}에서는 핀, 턱, 혀가 항상 평면 화살표 뒤쪽 절반(마이너스 쪽)에 생기고 구멍, 홈, 장부 홈은 화살표가 가리키는 절반(플러스 쪽)에 파입니다. {{ui:split.swapSides}}를 클릭하면 절단 위치를 옮기지 않고 평면만 제자리에서 뒤집어 두 절반의 역할을 바꿀 수 있습니다. 도브테일은 마이너스 쪽 절반에 플러스 쪽보다 홈을 더 많이 낼 수 있는 절단에서는 스스로 역할을 바꿉니다. 절단면 한쪽만 두껍게 만든 부품이 그런 경우이며, 이렇게 해서 모든 절단이 텅을 유지합니다.
 
 **{{ui:split.connectors.teeth}}** 는 절단면 각 조각의 긴 방향을 따라 번갈아 맞물리는 이빨을 두께 전체를 관통해 만들어 양쪽이 결합되고 평평하게 눕혀 서포트 없이 출력할 수 있게 합니다. 톱니 모양의 {{ui:split.teethShapeTriangle}} 또는 핑거 조인트 {{ui:split.teethShapeSquare}} 중 선택할 수 있습니다. {{ui:split.teethDepth}} 는 절단면에 수직한 전체 이빨 깊이(양쪽 절반씩, 1.5~20 mm), {{ui:split.connectorCount}} 는 이빨 쌍의 개수(0은 자동), {{ui:split.teethTurn}} 은 방향, {{ui:split.connectorClearance}} 는 측면 여유를 설정합니다. 평면 위의 흰색 물결 리본으로 미리 볼 수 있으며 너무 작거나 얇은 조각은 평면으로 분할됩니다.
+{{ui:split.teethEdge}}는 톱니 줄의 양 끝에 톱니 없는 직선 구간을 남깁니다. 둥근 부품의 가장자리에서 반쪽이 톱니에 비해 너무 낮은 곳에서는 줄이 스스로 가장자리 앞에서 멈추므로 얇은 톱니가 남지 않습니다.
 
 {{ui:split.connectors.magnets}} 옵션은 (선택 및 배치 장의) {{ui:magnetPocket.title}} 도구가 만드는 것과 똑같이, 절단면을 마주 보는 양쪽 조각 각각에 더 좁은 접착제 홈이 아래에 달린 원형 자석 포켓을 파줍니다. 도색용 피규어나 여닫는 상자처럼 두 조각이 단단히 붙어 있으면서도 필요할 때 분리할 수 있습니다. {{ui:magnetPocket.size}} 목록에서 2 × 1 mm부터 12 × 3 mm까지 흔히 쓰이는 자석 규격을 고르거나 {{ui:magnetPocket.diameter}} 및 {{ui:magnetPocket.height}} 값을 직접 입력하세요. {{ui:split.connectorClearance}} 값은 자석 둘레의 유격입니다. 각 포켓은 해당 조각 안에 옆벽과 아래쪽 얇은 막(스킨)이 남아 있어야 생성되며, 그렇지 않은 위치는 건너뜁니다. 자석을 눌러 넣기 전에 서로 끌어당기는 극성 방향으로 짝을 맞춰 확인한 뒤 삽입하세요.
 

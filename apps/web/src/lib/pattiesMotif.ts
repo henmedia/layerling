@@ -1,4 +1,3 @@
-import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { isPictureFile, pictureHasTransparentEdge, picturePixels, pictureShapePart, svgEmbeddedPicture } from "@/lib/pictureIcon";
 import { pattiesMotifFromRings } from "@/lib/pattiesMotifShapes";
 import { traceRasterRings, type RasterPixels } from "@/lib/rasterTrace";
@@ -20,8 +19,19 @@ const TRACE_PIECES = 800;
 
 /** The motif of a drawing: the outer outline of everything it fills. Null when it fills nothing. */
 export function pattiesMotifFromSvg(source: string): number[][] | null {
-  const shapes = svgProfilePaths(parseSvgForImport(source).paths).flatMap((path) => SVGLoader.createShapes(path));
-  const rings = shapes.map((shape) => shape.getPoints(CURVE_PIECES).map((point) => ({ x: point.x, y: point.y })));
+  const shapes = svgProfilePaths(parseSvgForImport(source).paths).flatMap((path) => {
+    try {
+      return path.toShapes();
+    } catch {
+      return [];
+    }
+  });
+  // A path whose numbers run out of range (e.g. a radius or control point of 1e400) comes back from ShapePath.toShapes
+  // with Infinity/NaN points; drop the whole outline instead of letting pattiesMotifFromRings strip only the bad points
+  // and keep a truncated stub.
+  const rings = shapes
+    .map((shape) => shape.getPoints(CURVE_PIECES).map((point) => ({ x: point.x, y: point.y })))
+    .filter((ring) => ring.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y)));
   return pattiesMotifFromRings(rings, true);
 }
 

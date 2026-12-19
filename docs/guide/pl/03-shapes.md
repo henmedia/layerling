@@ -219,7 +219,7 @@ Rowki, radełko, plaster miodu albo wypukłości na bryle, dla lepszego chwytu a
 
 Kopie ułożone w warstwach wzdłuż Z, na przykład kratownica albo stos pierścieni, nie są teksturą powierzchni: tworzy je {{ui:editor.tool.array}} przez {{ui:array.layers}}.
 
-1. Wybierz {{ui:inspector.surfacePattern}}, jego {{ui:inspector.surfaceSpacing}} i {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} mówi, czy wzór wchodzi w bryłę, czy z niej wystaje. Dla wzoru {{ui:surfaceTexture.bumps}} {{ui:inspector.surfaceBumpShape}} wybiera między {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} i {{ui:surfaceTexture.bumpFlat}}. W polu {{ui:inspector.surfaceBumpGrid}} są {{ui:surfaceTexture.bumpGridStaggered}}, co drugi rząd przesunięty o pół odstępu, albo w układzie {{ui:surfaceTexture.bumpGridStraight}}.
+1. Wybierz {{ui:inspector.surfacePattern}}, jego {{ui:inspector.surfaceSpacing}} i {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} mówi, czy wzór wchodzi w bryłę, czy z niej wystaje. Dla wzoru {{ui:surfaceTexture.bumps}} {{ui:inspector.surfaceBumpShape}} wybiera między {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} i {{ui:surfaceTexture.bumpFlat}}. W polu {{ui:inspector.surfaceBumpGrid}} są {{ui:surfaceTexture.bumpGridStaggered}}, co drugi rząd przesunięty o pół odstępu, albo w układzie {{ui:surfaceTexture.bumpGridStraight}}. Lista pokazuje wzory w grupach: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} i {{ui:inspector.surfacePatternGroupOwn}}.
 2. W {{ui:inspector.surfaceProjection}} weź {{ui:surfaceTexture.cylinder}} dla brył okrągłych, takich jak kubek, pokrętło albo rękojeść. Wzór biegnie wokół osi ({{ui:inspector.surfaceAxis}}), a rozstaw jest trochę zaokrąglany, żeby dookoła mieściła się całkowita liczba rowków albo komórek: wzór zamyka się bez szwu. {{ui:surfaceTexture.allRound}} pasuje do brył, które nie są okrągłe, a {{ui:surfaceTexture.flatProjection}} do pokrywki albo płytki widzianej z góry. Zostaw {{ui:surfaceTexture.auto}}, a layerling wybierze za Ciebie: {{ui:surfaceTexture.cylinder}} na bryłach okrągłych i na stojących kanciastych, takich jak prostopadłościan (wzór podąża wtedy za konturem i biegnie wokół krawędzi bez szwu, a wystający wzór się wokół nich zagina), oraz {{ui:surfaceTexture.allRound}} na pozostałych kanciastych. Na kuli lub innej bryle okrągłej ze wszystkich stron wzór prowadzony wokół osi ściska się ku górze i schodzi się tam w gwiazdę. Dla {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} i {{ui:surfaceTexture.topographic}} jest dlatego {{ui:surfaceTexture.even}}, które {{ui:surfaceTexture.auto}} samo wybiera na kuli i podobnych kopulastych bryłach: wzór jest równomiernie rozkładany na samej powierzchni, u góry tak samo duży jak pośrodku. Przy {{ui:inspector.surfaceTopFree}} ustawionym na 0 sięga aż na samą górę.
 3. Kliknij {{ui:inspector.surfaceApply}}. Duża bryła zajmuje kilka sekund. W tym czasie możesz pracować dalej.
 
@@ -338,7 +338,7 @@ We wzorze {{ui:patties.group.figures}} powtarzana jest jedna figura: serce, krop
 
 {{ui:inspector.pattiesSvg}}, pod ustawieniami, zapisuje brzeg płytki i każdą figurę jako rysunek w milimetrach, dla wycinarki laserowej lub plotera tnącego.
 
-Płytka ze wzorem to siatka, tak jak zaimportowany model: można ją grupować, ciąć i eksportować jako STL lub 3MF; eksport STEP ją pomija.
+Płytka ze wzorem jest bryłą dokładną: działają na niej zaokrąglenia, fazy i otwory, a eksport STEP ją uwzględnia. Bardzo duże wzory pozostają siatką, którą nadal można grupować, ciąć i eksportować jako STL lub 3MF.
 
 ## Ramka na zdjęcie
 
@@ -355,13 +355,14 @@ Płytka ze wzorem to siatka, tak jak zaimportowany model: można ją grupować, 
 
 Wiersz pod ustawieniami mówi, jak duże mogą być najwyżej szyba, passe-partout i plecki, ile obrazka widać i jak głęboki jest wrąb. Gdy wrąb potrzebuje więcej miejsca, niż ma listwa, listwa jest budowana wyższa lub szersza, i to też podaje ten wiersz.
 
-Ramkę większą niż stół drukarki można na razie przeciąć narzędziem {{ui:editor.tool.split}}. Ramka na zdjęcie to siatka, tak jak zaimportowany model: można ją grupować, ciąć i eksportować jako STL lub 3MF; eksport STEP ją pomija.
+Ramkę większą niż stół drukarki można na razie przeciąć narzędziem {{ui:editor.tool.split}}. Ramka na zdjęcie z gładką krawędzią zewnętrzną jest bryłą dokładną: działają na niej zaokrąglenia, fazy i otwory, a eksport STEP ją uwzględnia. Ramki ze zdobioną krawędzią zewnętrzną pozostają siatką, którą nadal można grupować, ciąć i eksportować jako STL lub 3MF.
 
 ## Elementy budynków do makiet domów
 
 Drzwi, okna, witryny sklepowe, lukarny, kominy, gargulce i szyldy do makiety domu lub kolejki: biblioteka ma je w sekcji {{ui:library.section.architecture}}, po jednym kafelku na każdy styl. Kafelek wstawia element w swoim stylu; w karcie elementu w polu {{ui:archPart.model}} wybierzesz potem dowolny z 62 elementów, zawężając listę przez {{ui:archPart.style}} lub słowem w polu {{ui:archPart.search}}. Element powstaje ze swoich ustawień, więc wszystko można zmienić w każdej chwili:
 
 - {{ui:archPart.width}} i {{ui:archPart.height}} budują element od nowa w tym rozmiarze, więc łuki i cegły zachowują kształt. Ciągnięcie za uchwyty tylko go rozciąga.
+- {{ui:archPart.scale}} ustala skalę modelarską, w której budowana jest część: O, H0, TT, N albo {{ui:archPart.scaleOwn}} dla każdej innej, na przykład 1:100. Katalog jest narysowany w skali O (1:45); w innej skali {{ui:archPart.width}}, {{ui:archPart.height}} i {{ui:archPart.relief}} razem maleją lub rosną, a następna część wzięta z biblioteki zaczyna w tej samej skali. Przy włączonej opcji {{ui:inspector.keepProportions}} nowa wartość {{ui:archPart.width}} zmienia razem z sobą {{ui:archPart.height}} i {{ui:archPart.relief}}, i odwrotnie; [[Shift]]+[[Enter]] w polu robi to samo dla jednej zmiany.
 - Wiersze poniżej pokazują, co ma ten element: {{ui:archPart.relief}}, jego podział (szprosy, płyciny, deski), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} przy lukarnie, {{ui:archPart.text}} przy szyldzie, {{ui:archPart.hollow}} z {{ui:archPart.smokeDia}} dla wytwornicy dymu oraz {{ui:archPart.openPanes}}, aby od tyłu włożyć przezroczystą folię.
 - {{ui:archPart.bevel}}: parapety i gzymsy są od spodu skośne, więc element drukuje się bez podpór.
 - {{ui:archPart.barWidth}} (okna i drzwi ze szprosami): jak szerokie są szprosy. Bez własnej wartości zależą od rozmiaru i w małym oknie robią się cienkie. Dla dyszy 0,4 mm ustaw 0,8 do 1 mm, a wydrukują się nawet w oknie 12 × 8 mm. Zmniejszaj okno przez {{ui:archPart.width}} i {{ui:archPart.height}}: ciągnięcie za ramkę rozciąga też szprosy.
@@ -453,3 +454,9 @@ Wiersz pod {{ui:pipeClamp.parts}} podaje pasującą śrubę (ISO 4762) i nakręt
 Patrząc z góry, szczelina wskazuje od ciebie: obróć kształt tak, by wskazywała górę części, tak jak będzie wisieć. Płaski sufit komory to krótki most, który drukuje się bez podpór.
 
 ![Zawieszka dziurka od klucza jako otwór, z otworem na łeb, długością szczeliny, szczeliną na trzpień i progiem we właściwościach.](shot:keyhole)
+
+## Klocki
+
+W dziale {{ui:library.section.bricks}} biblioteka ma klocki, które pasują na wypustki klocków, które już masz: płytki, klocki, gładkie płytki, płyty konstrukcyjne, skosy, klocki okrągłe, stożki, płytki narożne, łuki i klocki z otworami. We właściwościach {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} i {{ui:brick.plates}} dają dowolny rozmiar, a {{ui:brick.play}} dopasowuje pasowanie do twojej drukarki. Powstają tylko proste części, bez napisów na wypustkach i bez nazwy producenta. Drukuj klocki wypustkami do góry, bez podpór.
+
+Pasuje na wypustki klocków LEGO®, które już masz. LEGO jest znakiem towarowym Grupy LEGO, która nie sponsoruje, nie autoryzuje ani nie popiera layerlinga.

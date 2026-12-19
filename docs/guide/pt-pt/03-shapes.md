@@ -219,7 +219,7 @@ Ranhuras, recartilhado, favo de mel ou saliências num corpo, para melhor aderê
 
 Cópias empilhadas em camadas em Z, como uma treliça ou uma pilha de anéis, não são uma textura de superfície: o {{ui:editor.tool.array}} fá-las com {{ui:array.layers}}.
 
-1. Escolhe o {{ui:inspector.surfacePattern}}, o respetivo {{ui:inspector.surfaceSpacing}} e a respetiva {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} indica se entra no corpo ou se sobressai dele. Para {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} escolhe entre {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} e {{ui:surfaceTexture.bumpFlat}}. Em {{ui:inspector.surfaceBumpGrid}}, dispõem-se em {{ui:surfaceTexture.bumpGridStaggered}}, com cada fila alternada deslocada em meio espaçamento, ou em {{ui:surfaceTexture.bumpGridStraight}}.
+1. Escolhe o {{ui:inspector.surfacePattern}}, o respetivo {{ui:inspector.surfaceSpacing}} e a respetiva {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} indica se entra no corpo ou se sobressai dele. Para {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} escolhe entre {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} e {{ui:surfaceTexture.bumpFlat}}. Em {{ui:inspector.surfaceBumpGrid}}, dispõem-se em {{ui:surfaceTexture.bumpGridStaggered}}, com cada fila alternada deslocada em meio espaçamento, ou em {{ui:surfaceTexture.bumpGridStraight}}. A lista mostra os padrões em grupos: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} e {{ui:inspector.surfacePatternGroupOwn}}.
 2. Em {{ui:inspector.surfaceProjection}}, escolhe {{ui:surfaceTexture.cylinder}} para corpos redondos, como um copo, um manípulo ou uma pega. O padrão dá a volta ao {{ui:inspector.surfaceAxis}} e o espaçamento é ligeiramente arredondado para que um número inteiro de ranhuras ou células dê a volta completa: o padrão fecha sem emenda. {{ui:surfaceTexture.allRound}} adequa-se a corpos que não são redondos e {{ui:surfaceTexture.flatProjection}} a uma tampa ou a uma placa vista de cima. Deixa em {{ui:surfaceTexture.auto}} e Layerling escolhe por ti: {{ui:surfaceTexture.cylinder}} em corpos redondos e em corpos angulares na vertical, como uma caixa - o padrão segue então o contorno e contorna as arestas sem emenda, dobrando-se à volta delas quando sobressai -, e {{ui:surfaceTexture.allRound}} noutros corpos angulares. Numa esfera ou noutro corpo redondo em toda a volta, um padrão em torno do eixo é apertado em direção ao topo e encontra-se aí numa estrela. Para {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} e {{ui:surfaceTexture.topographic}} existe {{ui:surfaceTexture.even}}, que {{ui:surfaceTexture.auto}} já escolhe numa esfera e em corpos abaulados semelhantes: o padrão é distribuído por igual sobre a própria superfície, do mesmo tamanho no topo e a meio. Com {{ui:inspector.surfaceTopFree}} em 0, chega mesmo ao topo.
 3. Clica em {{ui:inspector.surfaceApply}}. Um corpo grande demora alguns segundos; podes continuar a trabalhar entretanto.
 
@@ -338,7 +338,7 @@ Em {{ui:patties.group.figures}}, uma figura é repetida - uma das já disponíve
 
 {{ui:inspector.pattiesSvg}}, abaixo das definições, guarda a borda da placa e cada figura como um desenho em milímetros, para uma cortadora a laser ou uma plotter de corte.
 
-Uma placa de padrões é uma malha, tal como um modelo importado: pode ser agrupada, cortada e exportada como STL ou 3MF, e uma exportação STEP omite-a.
+Uma placa de padrões é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Padrões muito grandes mantêm-se como malha, que pode continuar a ser agrupada, cortada e exportada como STL ou 3MF.
 
 ## Uma moldura
 
@@ -355,13 +355,14 @@ Uma placa de padrões é uma malha, tal como um modelo importado: pode ser agrup
 
 A linha por baixo das definições indica o tamanho máximo do vidro, do passe-partout e do fundo, quanto da imagem se vê e a profundidade do rebaixo. Quando o rebaixo precisa de mais espaço do que o perfil tem, o perfil é construído mais alto ou mais largo, e a linha também o indica.
 
-Por agora, uma moldura maior do que a base de impressão pode ser cortada com {{ui:editor.tool.split}}. Uma moldura é uma malha, tal como um modelo importado: pode ser agrupada, cortada e exportada como STL ou 3MF, e uma exportação STEP omite-a.
+Por agora, uma moldura maior do que a base de impressão pode ser cortada com {{ui:editor.tool.split}}. Uma moldura com bordo exterior liso é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Molduras com bordo exterior decorado mantêm-se como malha, que pode continuar a ser agrupada, cortada e exportada como STL ou 3MF.
 
 ## Peças de construção para casas em miniatura
 
 Portas, janelas, montras, trapeiras, chaminés, gárgulas e tabuletas para uma casa em miniatura ou uma maquete ferroviária: a biblioteca tem-nas em {{ui:library.section.architecture}}, um mosaico para cada estilo. Um mosaico insere uma peça do seu estilo; no cartão da peça escolhes depois qualquer uma das 62 peças em {{ui:archPart.model}}, filtrando com {{ui:archPart.style}} ou com uma palavra em {{ui:archPart.search}}. A peça é construída a partir das suas definições, por isso tudo pode ser alterado a qualquer momento:
 
 - {{ui:archPart.width}} e {{ui:archPart.height}} constroem a peça de novo nesse tamanho, por isso os arcos e os tijolos mantêm a forma. Puxar as pegas apenas a estica.
+- {{ui:archPart.scale}} define a escala de modelismo ferroviário em que a peça é construída: O, H0, TT, N ou {{ui:archPart.scaleOwn}} para qualquer outra, como 1:100. O catálogo está desenhado em O (1:45); noutra escala, {{ui:archPart.width}}, {{ui:archPart.height}} e {{ui:archPart.relief}} ficam mais pequenos ou maiores em conjunto, e a próxima peça que tirar da biblioteca começa na mesma escala. Com {{ui:inspector.keepProportions}} ligado, um novo valor de {{ui:archPart.width}} leva consigo {{ui:archPart.height}} e {{ui:archPart.relief}}, e vice-versa; [[Shift]]+[[Enter]] no campo faz o mesmo para uma única alteração.
 - As linhas abaixo mostram o que esta peça tem: {{ui:archPart.relief}}, as suas divisões (pinázios, almofadas, tábuas), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} para uma trapeira, {{ui:archPart.text}} para uma tabuleta, {{ui:archPart.hollow}} com {{ui:archPart.smokeDia}} para um gerador de fumo, e {{ui:archPart.openPanes}} para colocar película transparente por trás.
 - {{ui:archPart.bevel}}: os peitoris e as cornijas são inclinados por baixo, por isso a peça imprime sem suportes.
 - {{ui:archPart.barWidth}} (janelas e portas com caixilhos): a largura dos caixilhos. Sem um valor próprio, seguem o tamanho e ficam finos numa janela pequena. Para um bico de 0,4 mm, define 0,8 a 1 mm, e imprimem mesmo numa janela de 12 × 8 mm. Diminui a janela com {{ui:archPart.width}} e {{ui:archPart.height}}: puxar a caixa também estica os caixilhos.
@@ -453,3 +454,9 @@ A linha por baixo de {{ui:pipeClamp.parts}} indica o parafuso (ISO 4762) e a por
 Visto de cima, a ranhura aponta para longe de si: rode a forma para que aponte para o topo da peça tal como fica pendurada. O teto plano da câmara é uma ponte curta, que imprime sem suportes.
 
 ![Um suporte buraco de fechadura como furo, com furo da cabeça, comprimento da ranhura, ranhura da haste e aba nas propriedades.](shot:keyhole)
+
+## Blocos de construção
+
+Em {{ui:library.section.bricks}} a biblioteca tem blocos de encaixe que servem nos pinos dos blocos que já tem: placas, blocos, placas lisas, placas de base, inclinados, blocos redondos, cones, placas de canto, arcos e blocos com furos. Nas propriedades, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} e {{ui:brick.plates}} criam qualquer tamanho, e {{ui:brick.play}} ajusta o encaixe à sua impressora. Só são criadas peças simples, sem letras nos pinos nem nome de fabricante. Imprima os blocos com os pinos para cima, sem suportes.
+
+Encaixa nos pinos das peças LEGO® que já tens. LEGO é uma marca do Grupo LEGO, que não patrocina, autoriza nem apoia o layerling.

@@ -183,7 +183,7 @@ export function FavoritesRibbonGroup({ items, foldBox, sectionProps }: {
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
     pressRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    capturePointer(event.currentTarget, event.pointerId);
   };
   const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
     const press = pressRef.current;

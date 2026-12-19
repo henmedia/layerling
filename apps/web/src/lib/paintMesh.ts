@@ -351,24 +351,36 @@ export function stretchedLassoFrame(stroke: PaintStroke, stretch: THREE.Vector3)
   if (Math.abs(stretch.x - 1) < 1e-9 && Math.abs(stretch.y - 1) < 1e-9 && Math.abs(stretch.z - 1) < 1e-9) return null;
   const right = new THREE.Vector3(...stroke.right).normalize().multiply(stretch);
   const up = new THREE.Vector3(...stroke.up).normalize().multiply(stretch);
-  const look = new THREE.Vector3(...stroke.forward).normalize().multiply(stretch);
-  const forward = look.clone().normalize();
-  // Square again round the line of sight, turned as the old right and up were.
-  const across = right.clone().addScaledVector(forward, -right.dot(forward)).normalize();
-  const high = up.clone().addScaledVector(forward, -up.dot(forward)).addScaledVector(across, -up.dot(across)).normalize();
-  const ray = new THREE.Vector3();
-  const outline: Array<[number, number]> = [];
-  for (const [x, y] of stroke.outline) {
-    ray.copy(right).multiplyScalar(x).addScaledVector(up, y);
-    if (stroke.perspective) {
-      ray.add(look);
-      const depth = ray.dot(forward);
-      if (depth <= 1e-9) return null;
-      ray.divideScalar(depth);
+  const baseForward = new THREE.Vector3(...stroke.forward).normalize();
+  const look = baseForward.clone().multiply(stretch);
+  const project = (forward: THREE.Vector3) => {
+    // Square again round the line of sight, turned as the old right and up were.
+    const across = right.clone().addScaledVector(forward, -right.dot(forward));
+    if (across.lengthSq() < 1e-12) return null;
+    across.normalize();
+    const high = up.clone().addScaledVector(forward, -up.dot(forward)).addScaledVector(across, -up.dot(across));
+    if (high.lengthSq() < 1e-12) return null;
+    high.normalize();
+    const ray = new THREE.Vector3();
+    const outline: Array<[number, number]> = [];
+    for (const [x, y] of stroke.outline!) {
+      ray.copy(right).multiplyScalar(x).addScaledVector(up, y);
+      if (stroke.perspective) {
+        ray.add(look);
+        const depth = ray.dot(forward);
+        if (depth <= 1e-9) return null;
+        ray.divideScalar(depth);
+      }
+      outline.push([ray.dot(across), ray.dot(high)]);
     }
-    outline.push([ray.dot(across), ray.dot(high)]);
-  }
-  return { right: across, up: high, forward, outline };
+    return { right: across, up: high, forward, outline };
+  };
+  const primary = project(look.clone().normalize());
+  if (primary || !stroke.perspective) return primary;
+  // A wide perspective outline under a strong non-uniform stretch can lean past 90° from S·forward even though every
+  // stretched ray S·r still lies in front of the stretched image plane normal S⁻¹·forward ((S·r)·(S⁻¹·f) = r·f = 1 > 0).
+  const planeNormal = baseForward.clone().divide(stretch);
+  return planeNormal.lengthSq() < 1e-12 ? null : project(planeNormal.normalize());
 }
 
 /** Whether every edge of the faces is used once each way: a closed mesh, turned consistently. */

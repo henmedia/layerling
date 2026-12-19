@@ -5,6 +5,8 @@ import { splitFitConnectorOverhang, splitFitConnectorReach, splitFitPlan, type S
 import { getManifoldRuntime, meshForShape, type Vec3 } from "@/lib/editorMeshCore";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { t } from "@/lib/i18n";
+import { displayShapeName } from "@/lib/shapeCatalog";
+import { localizedErrorDetail } from "@/lib/userErrors";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canPaintShape } from "@/lib/paint";
 import { paintBandSlabs, paintedWorldMesh } from "@/lib/paintMesh";
@@ -116,7 +118,7 @@ export async function splitShapesByColors(targets: readonly WorkplaneShape[], de
     return { parts, fine: result.fine };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error ?? "");
-    return { parts: null, error: message ? t("split.error.kernel", { message }) : t("split.error.kernelUnknown") };
+    return { parts: null, error: message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown") };
   } finally {
     // A handle that is both a result of one step and the input of the next is in the list once, and let go of once.
     new Set(created).forEach((solid) => solid.delete?.());
@@ -162,7 +164,7 @@ export async function fitColorPieces(
     const plan = splitFitPlan(meshForShape(part).vertices, bed, margin, splitFitConnectorOverhang(connectors));
     if (!plan || plan.status !== "ready" || splitFitRefusal(plan, connectors)) {
       out.push(part);
-      unfit.push(part.name);
+      unfit.push(displayShapeName(part));
       continue;
     }
     const outcome = await splitShapesIntoGrid([part], splitFitPlaneGroups(plan.planes, used ? splitFitConnectorReach(used) : 0), plan.axes, runCut);
@@ -170,7 +172,7 @@ export async function fitColorPieces(
     const pieces = outcome.status === "done" ? outcome.replacements.get(part.id) : undefined;
     if (outcome.status !== "done" || !pieces?.length) {
       out.push(part);
-      unfit.push(part.name);
+      unfit.push(displayShapeName(part));
       continue;
     }
     out.push(...pieces);

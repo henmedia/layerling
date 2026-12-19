@@ -219,7 +219,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 النسخ المكدسة في طبقات على المحور Z، مثل شبكة أو كومة حلقات، ليست ملمس سطح: {{ui:editor.tool.array}} يصنعها بـ {{ui:array.layers}}.
 
-1. اختر {{ui:inspector.surfacePattern}} و{{ui:inspector.surfaceSpacing}} و{{ui:inspector.surfaceDepth}}. يحدد {{ui:inspector.surfaceDirection}} هل يدخل النقش في الجسم أم يبرز منه. لـ{{ui:surfaceTexture.bumps}} يختار {{ui:inspector.surfaceBumpShape}} بين {{ui:surfaceTexture.bumpDome}} و{{ui:surfaceTexture.bumpCone}} و{{ui:surfaceTexture.bumpSoft}} و{{ui:surfaceTexture.bumpFlat}}. وتحت {{ui:inspector.surfaceBumpGrid}} تكون {{ui:surfaceTexture.bumpGridStaggered}}، كل صف ثانٍ مزاح بنصف مسافة، أو في {{ui:surfaceTexture.bumpGridStraight}}.
+1. اختر {{ui:inspector.surfacePattern}} و{{ui:inspector.surfaceSpacing}} و{{ui:inspector.surfaceDepth}}. يحدد {{ui:inspector.surfaceDirection}} هل يدخل النقش في الجسم أم يبرز منه. لـ{{ui:surfaceTexture.bumps}} يختار {{ui:inspector.surfaceBumpShape}} بين {{ui:surfaceTexture.bumpDome}} و{{ui:surfaceTexture.bumpCone}} و{{ui:surfaceTexture.bumpSoft}} و{{ui:surfaceTexture.bumpFlat}}. وتحت {{ui:inspector.surfaceBumpGrid}} تكون {{ui:surfaceTexture.bumpGridStaggered}}، كل صف ثانٍ مزاح بنصف مسافة، أو في {{ui:surfaceTexture.bumpGridStraight}}. تعرض القائمة النقوش في مجموعات: {{ui:inspector.surfacePatternGroupGrip}}، {{ui:inspector.surfacePatternGroupGeometric}}، {{ui:inspector.surfacePatternGroupFabric}}، {{ui:inspector.surfacePatternGroupMaterial}}، {{ui:inspector.surfacePatternGroupBuilding}} و{{ui:inspector.surfacePatternGroupOwn}}.
 2. تحت {{ui:inspector.surfaceProjection}} خذ {{ui:surfaceTexture.cylinder}} للأجسام المستديرة مثل كوب أو مقبض دوّار أو يد. يدور النقش حول {{ui:inspector.surfaceAxis}}، وتُقرّب المسافة قليلًا كي يدور عدد صحيح من الأخاديد أو الخلايا: فينغلق النقش دون درز. يناسب {{ui:surfaceTexture.allRound}} الأجسام غير المستديرة، و{{ui:surfaceTexture.flatProjection}} غطاءً أو لوحًا يُرى من الأعلى. اتركه على {{ui:surfaceTexture.auto}} فيختار Layerling عنك: {{ui:surfaceTexture.cylinder}} على الأجسام المستديرة وعلى الأجسام ذات الزوايا القائمة مثل صندوق (يتبع النقش عندئذ المحيط ويلتف حول الحواف دون درز، والنقش البارز ينثني حولها)، و{{ui:surfaceTexture.allRound}} على الأجسام ذات الزوايا الأخرى. على الكرة أو أي جسم آخر مستدير من كل الجهات ينضغط النقش الملتف حول المحور كلما اتجه إلى الأعلى ويلتقي هناك على شكل نجمة. لهذا يوجد {{ui:surfaceTexture.even}} للأنماط {{ui:surfaceTexture.honeycomb}} و {{ui:surfaceTexture.bumps}} و {{ui:surfaceTexture.cells}} و {{ui:surfaceTexture.hammered}} و {{ui:surfaceTexture.topographic}}، ويختاره {{ui:surfaceTexture.auto}} تلقائيًا على الكرة والأجسام المقبّبة المماثلة: يُوزَّع النقش بالتساوي على السطح نفسه، بالحجم نفسه في الأعلى كما في الوسط. عند ضبط {{ui:inspector.surfaceTopFree}} على 0 يصل إلى أعلى القمة.
 3. انقر على {{ui:inspector.surfaceApply}}. يستغرق الجسم الكبير بضع ثوانٍ، ويمكنك متابعة العمل في أثناء ذلك.
 
@@ -338,7 +338,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 {{ui:inspector.pattiesSvg}}، تحت الإعدادات، يحفظ حافة اللوح وكل شكل كرسم بالمليمتر، لقاطعة ليزر أو راسمة قصّ.
 
-لوح النقش شبكة مثل نموذج مستورد: يمكن تجميعه وقصّه وتصديره بصيغة STL أو 3MF، أما تصدير STEP فيتركه.
+لوح النقش جسم دقيق: يقبل الشطف والتدوير والفتحات ويدخل في تصدير STEP. أما النقوش الكبيرة جدًا فتبقى شبكة، ويمكن تجميعها وقصّها وتصديرها بصيغة STL أو 3MF.
 
 ## إطار صورة
 
@@ -355,13 +355,14 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 يذكر السطر الذي تحت الإعدادات أقصى مقاس للزجاج والإطار الداخلي واللوح الخلفي، وكم يظهر من الصورة، وما عمق التجويف. وحين يحتاج التجويف إلى مساحة أكبر مما في العارضة، تُبنى العارضة أعلى أو أعرض، ويذكر السطر ذلك أيضًا.
 
-يمكن حاليًا قصّ إطار أكبر من سرير الطباعة باستخدام {{ui:editor.tool.split}}. إطار الصورة شبكة مثل نموذج مستورد: يمكن تجميعه وقصّه وتصديره بصيغة STL أو 3MF، أما تصدير STEP فيتركه.
+يمكن حاليًا قصّ إطار أكبر من سرير الطباعة باستخدام {{ui:editor.tool.split}}. إطار الصورة ذو الحافة الخارجية السادة جسم دقيق: يقبل الشطف والتدوير والفتحات ويدخل في تصدير STEP. أما الإطارات ذات الحافة الخارجية المزخرفة فتبقى شبكة، ويمكن تجميعها وقصّها وتصديرها بصيغة STL أو 3MF.
 
 ## أجزاء مبانٍ لمجسمات المنازل
 
 أبواب ونوافذ وواجهات محلات ونوافذ سقفية ومداخن وميازيب على شكل تماثيل ولافتات لمجسم منزل أو لنموذج سكة حديد: تجدها في المكتبة تحت {{ui:library.section.architecture}}، بلاطة واحدة لكل طراز. تضيف البلاطة جزءًا من طرازها؛ ثم تختار في بطاقة الجزء أيًّا من الأجزاء الاثنين والستين تحت {{ui:archPart.model}}، وتضيّق القائمة عبر {{ui:archPart.style}} أو بكلمة في {{ui:archPart.search}}. يُبنى الجزء من إعداداته، لذا يمكن تغيير كل شيء في أي وقت:
 
 - {{ui:archPart.width}} و{{ui:archPart.height}} يعيدان بناء الجزء بهذا المقاس، فتحتفظ الأقواس والطوب بشكلها. أما سحب المقابض فيمطّه فقط.
+- {{ui:archPart.scale}} يحدد مقياس نماذج السكك الحديدية الذي يُبنى به الجزء: O أو H0 أو TT أو N، أو {{ui:archPart.scaleOwn}} لأي مقياس آخر مثل 1:100. الكتالوج مرسوم بمقياس O ‏(1:45)؛ وفي مقياس آخر يصغر {{ui:archPart.width}} و{{ui:archPart.height}} و{{ui:archPart.relief}} أو يكبر معًا، ويبدأ الجزء التالي الذي تأخذه من المكتبة بالمقياس نفسه. عند تشغيل {{ui:inspector.keepProportions}} تأخذ قيمة جديدة في {{ui:archPart.width}} معها {{ui:archPart.height}} و{{ui:archPart.relief}}، والعكس صحيح؛ و[[Shift]]+[[Enter]] في الحقل يفعل الشيء نفسه لتغيير واحد.
 - تُظهر الصفوف التالية ما يملكه هذا الجزء: {{ui:archPart.relief}}، وتقسيمه (القضبان، الحشوات، الألواح)، و{{ui:archPart.arch}}، و{{ui:archPart.roofAngle}} للنافذة السقفية، و{{ui:archPart.text}} للافتة، و{{ui:archPart.hollow}} مع {{ui:archPart.smokeDia}} لمولّد الدخان، و{{ui:archPart.openPanes}} لإدخال رقاقة شفافة من الخلف.
 - {{ui:archPart.bevel}}: حواف النوافذ والأفاريز مائلة من الأسفل، فيُطبع الجزء بلا دعامات.
 - {{ui:archPart.barWidth}} (النوافذ والأبواب ذات القضبان): عرض القضبان. من دون قيمة خاصة تتبع الحجم وتصبح رفيعة في نافذة صغيرة. لفوهة 0.4 مم اضبطها على 0.8 إلى 1 مم، فتُطبع حتى في نافذة 12 × 8 مم. صغّر النافذة عبر {{ui:archPart.width}} و{{ui:archPart.height}}: سحب الإطار يمدّ القضبان أيضًا.
@@ -453,3 +454,9 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 من الأعلى يشير الشق بعيدًا عنك: أدر الشكل حتى يشير إلى أعلى القطعة كما ستُعلَّق. سقف الحجرة المستوي جسر قصير يُطبع دون دعامات.
 
 ![فتحة تعليق ثقب المفتاح كفتحة، مع فتحة الرأس وطول الشق وشق الساق والشفة في الخصائص.](shot:keyhole)
+
+## قطع البناء
+
+في {{ui:library.section.bricks}} تقدّم المكتبة قطع بناء تثبت على نتوءات القطع التي لديك: ألواح وقطع وبلاطات وألواح قاعدة وقطع مائلة وقطع مستديرة ومخاريط وألواح زاوية وأقواس وقطع بثقوب. في الخصائص تعطي {{ui:brick.type}} و{{ui:brick.length}} و{{ui:brick.width}} و{{ui:brick.plates}} أي مقاس، وتضبط {{ui:brick.play}} الملاءمة على طابعتك. تُصنع قطع بسيطة فقط، بلا كتابة على النتوءات وبلا اسم صانع. اطبع القطع والنتوءات إلى الأعلى، بلا دعامات.
+
+يناسب نتوءات مكعبات LEGO®‎ التي تملكها بالفعل. LEGO علامة تجارية لمجموعة LEGO التي لا ترعى layerling ولا تأذن به ولا تؤيده.

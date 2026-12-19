@@ -136,6 +136,12 @@ Mai mult: [Aspect: vederea](chapter:view-and-workplane#appearance-the-view)
 
 Mai mult: [Nivelul de detaliu](chapter:view-and-workplane#nivelul-de-detaliu)
 
+### Pot muta panourile de instrumente sau meniurile pe un al doilea monitor?
+
+Nu. Deoarece layerling rulează în browser și nu ca aplicație desktop nativă, browserele nu permit tragerea panourilor în afara ferestrei browserului pe un alt ecran și restricționează ferestrele pop-up și ferestrele separate, deoarece acestea sunt adesea folosite abuziv — iar fiecare browser le gestionează diferit. Mutarea meniurilor interactive în ferestre separate ar bloca și tragerea formelor pe planul de lucru, ar lua focalizarea tastaturii de la scurtături și ar introduce erori specifice fiecărui browser. Pentru două monitoare, folosește {{ui:camera.secondView}} din bara de vizualizare pentru a deschide o a doua vizualizare 3D a proiectului în propria fereastră; în fereastra principală, panourile de instrumente pot fi mutate liber sau restrânse pentru a lăsa loc planului de lucru.
+
+Mai mult: [O a doua vizualizare în propria fereastră](chapter:view-and-workplane#o-a-doua-vizualizare-in-propria-fereastra)
+
 ## IA
 
 ### Care este cea mai simplă cale de a configura o IA?
@@ -454,7 +460,7 @@ Mai mult: [Exportul](chapter:files-and-saving#exporting)
 
 ### De ce este STL-ul meu de zece ori prea mare sau prea mic?
 
-Un fișier STL nu conține nicio unitate, doar numere. layerling le scrie în milimetri. Un program care le citește ca centimetri arată modelul de zece ori prea mare. Alege milimetri la import în acel program sau exportă 3MF, care își precizează unitatea. Dacă și 3MF-ul este prea mare, verifică unitatea în layerling: cu {{ui:scale.centimeters}} în {{ui:workspace.title}}, 10 înseamnă 100 mm.
+Un fișier STL nu conține nicio unitate, doar numere. layerling le scrie în milimetri. Un program care le citește ca centimetri arată modelul de zece ori prea mare. Alege milimetri la import în acel program sau exportă 3MF, care își precizează unitatea. Dacă și 3MF-ul este prea mare, verifică unitatea în layerling: cu {{ui:scale.centimeters}} în {{ui:workspace.title}}, 10 înseamnă 100 mm. Dacă un program citește numerele ca inci, modelul apare de 25,4 ori prea mare: o piesă înaltă de 3,5 inci (88,9 mm) intră la aproximativ 90 de inci. Alegeți și acolo milimetri.
 
 Mai mult: [Exportul](chapter:files-and-saving#exporting)
 

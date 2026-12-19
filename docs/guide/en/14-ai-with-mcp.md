@@ -164,6 +164,9 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_add_reference_points` | marks reference points - on the centre, corners or edge middles of objects, or at exact positions - that shapes snap to |
 | `layerling_list_reference_points` | lists the reference points with their ids and positions |
 | `layerling_remove_reference_points` | deletes reference points by id, or all of them |
+| `layerling_add_guide_lines` | adds dashed construction guide lines parallel to edges of objects' top face (with an offset in mm) or between exact coordinates, that shapes snap to |
+| `layerling_list_guide_lines` | lists the guide lines with their ids and endpoints |
+| `layerling_remove_guide_lines` | deletes guide lines by id, or all of them |
 | `layerling_list_notes` | reads the user's notes with their text, the body each is pinned to and whether it is a request for the AI |
 | `layerling_wait_for_notes` | waits until you tick {{ui:note.forAi}} on a note, and hands the request over at once |
 | `layerling_add_note` | puts a note on the model, pinned to an object or free on the plate |
@@ -182,6 +185,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_delete_custom_shape` | removes a custom shape; inserted bodies stay |
 | `layerling_show_workplane` | hides and shows the plate with its grid, for a picture of the underside for example (only the view) |
 | `layerling_focus_mode` | switches focus mode on and off: hides the title row and the footer for more room (only the editor's frame) |
+| `layerling_view_mode` | switches the preview (bars and panels away, workplane kept) or the presentation (the model alone, full screen) on and off |
 | `layerling_detail_level` | reads or sets the detail level of the editor or the sketch: how many aids are drawn round the model (only the view) |
 | `layerling_set_section_view` | cuts the view open along a plane to look inside (only the view, nothing is cut apart) |
 | `layerling_measurements` | shows or hides the measurements of the tape measure and lists them with their lengths, hides or shows the sizes around the selection like [[Q]], and types a length for one of them, which moves the body at its end like a click on its number |

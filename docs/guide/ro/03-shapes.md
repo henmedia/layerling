@@ -219,7 +219,7 @@ Caneluri, moletare, fagure sau proeminențe pe un corp, pentru o priză mai bun�
 
 Copiile stivuite în straturi pe Z, cum ar fi o rețea sau un teanc de inele, nu sunt o textură de suprafață: le face {{ui:editor.tool.array}} cu {{ui:array.layers}}.
 
-1. Alege {{ui:inspector.surfacePattern}}, {{ui:inspector.surfaceSpacing}} și {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} stabilește dacă modelul intră în corp sau iese din el. Pentru {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} alege între {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} și {{ui:surfaceTexture.bumpFlat}}. Sub {{ui:inspector.surfaceBumpGrid}} ele stau {{ui:surfaceTexture.bumpGridStaggered}}, la fiecare al doilea rând deplasate cu o jumătate de distanță, sau în {{ui:surfaceTexture.bumpGridStraight}}.
+1. Alege {{ui:inspector.surfacePattern}}, {{ui:inspector.surfaceSpacing}} și {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} stabilește dacă modelul intră în corp sau iese din el. Pentru {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} alege între {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} și {{ui:surfaceTexture.bumpFlat}}. Sub {{ui:inspector.surfaceBumpGrid}} ele stau {{ui:surfaceTexture.bumpGridStaggered}}, la fiecare al doilea rând deplasate cu o jumătate de distanță, sau în {{ui:surfaceTexture.bumpGridStraight}}. Lista arată modelele pe grupe: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} și {{ui:inspector.surfacePatternGroupOwn}}.
 2. Sub {{ui:inspector.surfaceProjection}}, alege {{ui:surfaceTexture.cylinder}} pentru corpuri rotunde, cum ar fi o cană, un buton sau un mâner. Modelul se desfășoară în jurul {{ui:inspector.surfaceAxis}}, iar distanța este rotunjită puțin, astfel încât în jur să încapă un număr întreg de caneluri sau de celule: modelul se închide fără cusătură. {{ui:surfaceTexture.allRound}} se potrivește corpurilor care nu sunt rotunde, {{ui:surfaceTexture.flatProjection}} unui capac sau unei plăci văzute de sus. Dacă lași {{ui:surfaceTexture.auto}}, layerling alege pentru tine: {{ui:surfaceTexture.cylinder}} la corpurile rotunde și la cele cu colțuri aflate în picioare, cum ar fi o cutie - modelul urmează atunci conturul și ocolește muchiile fără cusătură, un model în relief se îndoaie în jurul lor -, {{ui:surfaceTexture.allRound}} la celelalte corpuri cu colțuri. Pe o sferă sau pe alt corp rotund din toate părțile, un model așezat în jurul axei se strânge spre vârf și se întâlnește acolo într-o stea. Pentru {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} și {{ui:surfaceTexture.topographic}} există de aceea {{ui:surfaceTexture.even}}, pe care {{ui:surfaceTexture.auto}} îl alege deja pe o sferă și pe corpuri bombate asemănătoare: modelul este distribuit uniform chiar pe suprafață, la fel de mare sus ca la mijloc. Cu {{ui:inspector.surfaceTopFree}} pe 0 ajunge până în vârf.
 3. Fă clic pe {{ui:inspector.surfaceApply}}. Un corp mare durează câteva secunde; între timp poți continua să lucrezi.
 
@@ -338,7 +338,7 @@ Cu {{ui:patties.group.figures}} se repetă o singură figură: o inimă, o pică
 
 {{ui:inspector.pattiesSvg}}, sub setări, salvează marginea plăcii și fiecare figură ca desen în milimetri, pentru un laser de tăiat sau un plotter de tăiere.
 
-O placă cu model este o plasă (mesh), ca un model importat: poate fi grupată, tăiată și exportată ca STL sau 3MF, iar un export STEP o omite.
+O placă cu model este un corp exact: acceptă rotunjiri, teșituri și găuri și intră în exportul STEP. Modelele foarte mari rămân o plasă (mesh), care poate fi în continuare grupată, tăiată și exportată ca STL sau 3MF.
 
 ## O ramă foto
 
@@ -355,13 +355,14 @@ O placă cu model este o plasă (mesh), ca un model importat: poate fi grupată,
 
 Rândul de sub setări spune cât de mari pot fi cel mult geamul, paspartuul și spatele, cât se vede din imagine și cât de adânc este falțul. Acolo unde falțul are nevoie de mai mult loc decât are bagheta, bagheta este construită mai înaltă sau mai lată, iar rândul spune și asta.
 
-Deocamdată, o ramă mai mare decât patul de imprimare poate fi tăiată cu {{ui:editor.tool.split}}. O ramă foto este o plasă (mesh), ca un model importat: poate fi grupată, tăiată și exportată ca STL sau 3MF, iar un export STEP o omite.
+Deocamdată, o ramă mai mare decât patul de imprimare poate fi tăiată cu {{ui:editor.tool.split}}. O ramă foto cu margine exterioară netedă este un corp exact: acceptă rotunjiri, teșituri și găuri și intră în exportul STEP. Ramele cu margine exterioară decorată rămân o plasă (mesh), care poate fi în continuare grupată, tăiată și exportată ca STL sau 3MF.
 
 ## Elemente de construcție pentru case în miniatură
 
 Uși, ferestre, vitrine, lucarne, coșuri de fum, garguie și firme pentru o casă în miniatură sau o machetă de cale ferată: biblioteca le are sub {{ui:library.section.architecture}}, câte o plăcuță pentru fiecare stil. O plăcuță inserează un element în stilul ei; în cardul elementului alegi apoi oricare dintre cele 62 de elemente sub {{ui:archPart.model}}, restrângând lista cu {{ui:archPart.style}} sau cu un cuvânt în {{ui:archPart.search}}. Elementul se construiește din setările lui, așa că totul se poate schimba oricând:
 
 - {{ui:archPart.width}} și {{ui:archPart.height}} reconstruiesc elementul la acea mărime, așa că arcele și cărămizile își păstrează forma. Tragerea de mânere doar îl întinde.
+- {{ui:archPart.scale}} stabilește scara de modelism feroviar în care este construită piesa: O, H0, TT, N sau {{ui:archPart.scaleOwn}} pentru oricare alta, de exemplu 1:100. Catalogul este desenat la scara O (1:45); la altă scară, {{ui:archPart.width}}, {{ui:archPart.height}} și {{ui:archPart.relief}} se micșorează sau se măresc împreună, iar următoarea piesă luată din bibliotecă începe la aceeași scară. Cu {{ui:inspector.keepProportions}} activat, o valoare nouă pentru {{ui:archPart.width}} ia cu ea {{ui:archPart.height}} și {{ui:archPart.relief}}, și invers; [[Shift]]+[[Enter]] în câmp face același lucru pentru o singură modificare.
 - Rândurile de dedesubt arată ce are acest element: {{ui:archPart.relief}}, împărțirea lui (șprosuri, panouri, scânduri), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pentru o lucarnă, {{ui:archPart.text}} pentru o firmă, {{ui:archPart.hollow}} cu {{ui:archPart.smokeDia}} pentru un generator de fum și {{ui:archPart.openPanes}} pentru a pune folie transparentă din spate.
 - {{ui:archPart.bevel}}: glafurile și cornișele sunt înclinate dedesubt, așa că elementul se printează fără suporturi.
 - {{ui:archPart.barWidth}} (ferestre și uși cu șprosuri): cât de late sunt șprosurile. Fără o valoare proprie urmează mărimea și devin subțiri la o fereastră mică. Pentru o duză de 0,4 mm pune 0,8 până la 1 mm, și se imprimă chiar și la o fereastră de 12 × 8 mm. Micșorează fereastra cu {{ui:archPart.width}} și {{ui:archPart.height}}: tragerea de cadru întinde și șprosurile.
@@ -453,3 +454,9 @@ Rândul de sub {{ui:pipeClamp.parts}} îți spune ce șurub (ISO 4762) și piuli
 Văzută de sus, fanta arată în direcția opusă dvs.: rotiți forma astfel încât să arate spre partea de sus a piesei, așa cum atârnă. Tavanul plat al camerei este o punte scurtă, care se imprimă fără suporturi.
 
 ![O agățătoare gaură de cheie ca gol, cu gaura pentru cap, lungimea fantei, fanta tijei și buza în proprietăți.](shot:keyhole)
+
+## Cărămizi de construcție
+
+În {{ui:library.section.bricks}} biblioteca are cărămizi de îmbinat care se potrivesc pe nopii cărămizilor pe care le ai deja: plăci, cărămizi, plăci netede, plăci de bază, pante, cărămizi rotunde, conuri, plăci de colț, arce și cărămizi cu găuri. În proprietăți, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} și {{ui:brick.plates}} dau orice mărime, iar {{ui:brick.play}} potrivește ajustajul la imprimanta ta. Se fac doar piese simple, fără litere pe nopi și fără nume de producător. Tipărește cărămizile cu nopii în sus, fără suporturi.
+
+Se potrivește pe butonii pieselor LEGO® pe care le ai deja. LEGO este o marcă a Grupului LEGO, care nu sponsorizează, nu autorizează și nu susține layerling.

@@ -17,6 +17,36 @@ export type HistoryStepDescription = {
   detail?: HistoryStepDetail;
 };
 
+export type HistoryStepShapeName = Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer">;
+
+/**
+ * The shapes behind the named placeholders (`name`, `newName`) of a step, kept off the plain object
+ * so `historyStepText` / `historyStepTextIn` can render editor-assigned names in the reader's language
+ * without pinning one language into the cached step description.
+ */
+const stepShapeNames = new WeakMap<HistoryStepDescription, Record<string, HistoryStepShapeName>>();
+
+export function historyStepShapeNames(step: HistoryStepDescription): Record<string, HistoryStepShapeName> | undefined {
+  return stepShapeNames.get(step);
+}
+
+function shapeNameInfo(shape: WorkplaneShape): HistoryStepShapeName {
+  return {
+    name: shape.name,
+    kind: shape.kind,
+    ...(shape.polygonRoof ? { polygonRoof: shape.polygonRoof } : {}),
+    ...(shape.archPartModel ? { archPartModel: shape.archPartModel } : {}),
+    ...(shape.washer ? { washer: shape.washer } : {}),
+  };
+}
+
+function withShapeNames(step: HistoryStepDescription, shapes: Record<string, WorkplaneShape>): HistoryStepDescription {
+  const mapped: Record<string, HistoryStepShapeName> = {};
+  for (const [key, shape] of Object.entries(shapes)) mapped[key] = shapeNameInfo(shape);
+  stepShapeNames.set(step, mapped);
+  return step;
+}
+
 /** A measure of a step, in millimetres or degrees; historyStepText prints it in the workspace's unit. */
 export type HistoryStepDetail =
   | { kind: "length"; mm: number }
@@ -257,8 +287,8 @@ function describeShapes(before: WorkplaneShape[], after: WorkplaneShape[], openG
       const parts = groupedBaseIds(added[0]);
       if (removed.every((shape) => parts.has(localIdBase(shape.id)))) {
         return openGroupsChange < 0
-          ? { key: "historyStep.groupClosed", values: { name: added[0].name } }
-          : { key: "historyStep.grouped", values: { count: removed.length, name: added[0].name } };
+          ? withShapeNames({ key: "historyStep.groupClosed", values: { name: added[0].name } }, { name: added[0] })
+          : withShapeNames({ key: "historyStep.grouped", values: { count: removed.length, name: added[0].name } }, { name: added[0] });
       }
     }
     // Ungrouping takes a group away and puts its parts back; Edit group lays them out the same way.
@@ -266,29 +296,29 @@ function describeShapes(before: WorkplaneShape[], after: WorkplaneShape[], openG
       const parts = groupedBaseIds(removed[0]);
       if (added.every((shape) => parts.has(localIdBase(shape.id)))) {
         return openGroupsChange > 0
-          ? { key: "historyStep.groupOpened", values: { name: removed[0].name } }
-          : { key: "historyStep.ungrouped", values: { name: removed[0].name } };
+          ? withShapeNames({ key: "historyStep.groupOpened", values: { name: removed[0].name } }, { name: removed[0] })
+          : withShapeNames({ key: "historyStep.ungrouped", values: { name: removed[0].name } }, { name: removed[0] });
       }
     }
     // Cancel on a group open for editing puts the group back as it was.
     if (openGroupsChange < 0 && added.length === 1 && added[0].groupedShapes?.length) {
-      return { key: "historyStep.groupClosed", values: { name: added[0].name } };
+      return withShapeNames({ key: "historyStep.groupClosed", values: { name: added[0].name } }, { name: added[0] });
     }
     if (removed.length === 0) {
       const sources = copySources(before, added);
       if (sources) {
-        if (sources.length === 1) return { key: "historyStep.duplicatedOne", values: { name: sources[0].name } };
+        if (sources.length === 1) return withShapeNames({ key: "historyStep.duplicatedOne", values: { name: sources[0].name } }, { name: sources[0] });
         return sources.every((source) => source === sources[0])
-          ? { key: "historyStep.copiesOf", values: { count: sources.length, name: sources[0].name } }
+          ? withShapeNames({ key: "historyStep.copiesOf", values: { count: sources.length, name: sources[0].name } }, { name: sources[0] })
           : { key: "historyStep.duplicatedMany", values: { count: sources.length } };
       }
       return added.length === 1
-        ? { key: "historyStep.addedOne", values: { name: added[0].name } }
+        ? withShapeNames({ key: "historyStep.addedOne", values: { name: added[0].name } }, { name: added[0] })
         : { key: "historyStep.addedMany", values: { count: added.length } };
     }
     if (added.length === 0) {
       return removed.length === 1
-        ? { key: "historyStep.deletedOne", values: { name: removed[0].name } }
+        ? withShapeNames({ key: "historyStep.deletedOne", values: { name: removed[0].name } }, { name: removed[0] })
         : { key: "historyStep.deletedMany", values: { count: removed.length } };
     }
     // A tool that groups the bodies it worked on with what it cut into them and lays something new beside them (a lid
@@ -300,12 +330,12 @@ function describeShapes(before: WorkplaneShape[], after: WorkplaneShape[], openG
       if (holders.length === 1) {
         const made = added.filter((shape) => shape !== holders[0]);
         return made.length === 1
-          ? { key: "historyStep.addedOne", values: { name: made[0].name } }
+          ? withShapeNames({ key: "historyStep.addedOne", values: { name: made[0].name } }, { name: made[0] })
           : { key: "historyStep.addedMany", values: { count: made.length } };
       }
     }
     if (removed.length === 1 && added.length > 1) {
-      return { key: "historyStep.splitOne", values: { name: removed[0].name, count: added.length } };
+      return withShapeNames({ key: "historyStep.splitOne", values: { name: removed[0].name, count: added.length } }, { name: removed[0] });
     }
     return { key: "historyStep.replaced", values: { removed: removed.length, added: added.length } };
   }
@@ -324,10 +354,16 @@ function describeShapes(before: WorkplaneShape[], after: WorkplaneShape[], openG
   if (changes.length === 1) {
     const [change] = changes;
     if (change.kind === "renamed") {
-      return { key: "historyStep.renamedOne", values: { name: change.before.name, newName: change.after.name } };
+      return withShapeNames(
+        { key: "historyStep.renamedOne", values: { name: change.before.name, newName: change.after.name } },
+        { name: change.before, newName: change.after },
+      );
     }
     const detail = changeDetail(change.before, change.after, change.kind);
-    return { key: ONE_KEYS[change.kind], values: { name: change.after.name }, ...(detail ? { detail } : {}) };
+    return withShapeNames(
+      { key: ONE_KEYS[change.kind], values: { name: change.after.name }, ...(detail ? { detail } : {}) },
+      { name: change.after },
+    );
   }
   const kind = changes.every((change) => change.kind === changes[0].kind) ? changes[0].kind : "edited";
   // Several objects changed alike - moved together, rounded with one radius - share their measure.
@@ -345,11 +381,12 @@ function describeNotes(before: EditorHistoryEntry, after: EditorHistoryEntry): H
   const added = afterNotes.filter((note) => !beforeIds.has(note.id));
   const removed = beforeNotes.filter((note) => !afterIds.has(note.id));
   const isPoint = (note: { kind?: string }) => note.kind === "point";
+  const isLine = (note: { kind?: string }) => note.kind === "line";
   if (added.length > 0 && removed.length === 0) {
-    return { key: added.every(isPoint) ? "historyStep.pointAdded" : "historyStep.noteAdded" };
+    return { key: added.every(isLine) ? "historyStep.guideLineAdded" : added.every(isPoint) ? "historyStep.pointAdded" : "historyStep.noteAdded" };
   }
   if (removed.length > 0 && added.length === 0) {
-    return { key: removed.every(isPoint) ? "historyStep.pointRemoved" : "historyStep.noteRemoved" };
+    return { key: removed.every(isLine) ? "historyStep.guideLineRemoved" : removed.every(isPoint) ? "historyStep.pointRemoved" : "historyStep.noteRemoved" };
   }
   const beforeById = new Map(beforeNotes.map((note) => [note.id, note]));
   const changed = afterNotes.filter((note) => {

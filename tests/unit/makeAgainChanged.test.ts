@@ -21,7 +21,7 @@ function body(start: string) {
 describe("making a QR code or an SBC board again", () => {
   for (const [name, start, notice, made] of [
     ["QR code", "const regenerateSelectedQrCode", "status.qrCodeChanged", 't("status.qrCodeRegenerated")'],
-    ["SBC board", "const regenerateSelectedSbcBoard", "status.sbcBoardChanged", 't("status.sbcBoardRegenerated", { name: next.name })'],
+    ["SBC board", "const regenerateSelectedSbcBoard", "status.sbcBoardChanged", 't("status.sbcBoardRegenerated", { name: displayShapeName(next) })'],
   ]) {
     it(`leaves the ${name} as it is and says so when it was changed while the new one was built`, () => {
       const make = body(start);

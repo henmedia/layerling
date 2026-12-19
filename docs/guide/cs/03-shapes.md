@@ -33,6 +33,7 @@ Knihovna nabízí:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pro úchopy, {{ui:shape.patties}}, deska se vzorem pro šablony a razítka, a {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, které pouze měří a neexportuje se.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devíti stylech pro okna, dveře, střechy a štíty), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} a {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** stavebnicové kostky v obvyklém rozměru výstupků v každé velikosti: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, střechy, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} a velké a mini kostky.
 
 Trojúhelník získáte dvěma způsoby. {{ui:shape.polygon}} se třemi stranami tvoří rovnoramenný trojúhelník, obdobu střechy v Tinkercadu. {{ui:shape.wedge}} má pravoúhlý trojúhelník. Oba jsou skutečné trojboké hranoly. Pro trojúhelníkový otvor tvar zkopírujte, zmenšete, přepněte na výřez a zarovnejte přes {{ui:editor.tool.centerOnWorkplane}} nebo {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centruje trojstranný {{ui:shape.polygon}} na jeho vlastní geometrický střed, nikoli podle ohraničujícího kvádru, zatímco {{ui:editor.tool.centerOnWorkplane}} a {{ui:shape.wedge}} používají ohraničující kvádr — nejmenší kvádr obklopující tvar, takže i polovina čtverce má stejné krajní rozměry jako celý čtverec. Vyhledávání [[Ctrl]]+[[K]] najde oba tvary i pod názvem „triangle“ a mnohoúhelník pod názvem „roof“. Vlastnosti klínu ukazují také {{ui:prop.wedgeAngle}}, úhel jeho šikmé plochy vůči podložce. Zadejte úhel a výška se při stejné šířce přizpůsobí, což se hodí k naklonění pracovní roviny na ploše.
 
@@ -219,7 +220,7 @@ Drážky, vroubkování, plástev nebo výstupky na tělese, pro lepší úchop 
 
 Kopie skládané ve vrstvách ve směru Z, třeba mřížka nebo sloupec kroužků, nejsou povrchová textura: vytvoří je {{ui:editor.tool.array}} pomocí {{ui:array.layers}}.
 
-1. Zvolte {{ui:inspector.surfacePattern}}, jeho {{ui:inspector.surfaceSpacing}} a {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} určuje, zda vzor jde do tělesa, nebo z něj vystupuje. U vzoru {{ui:surfaceTexture.bumps}} zvolíte v položce {{ui:inspector.surfaceBumpShape}} mezi {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} a {{ui:surfaceTexture.bumpFlat}}. V poli {{ui:inspector.surfaceBumpGrid}} jsou {{ui:surfaceTexture.bumpGridStaggered}}, každá druhá řada o polovinu rozestupu dál, nebo {{ui:surfaceTexture.bumpGridStraight}}.
+1. Zvolte {{ui:inspector.surfacePattern}}, jeho {{ui:inspector.surfaceSpacing}} a {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} určuje, zda vzor jde do tělesa, nebo z něj vystupuje. U vzoru {{ui:surfaceTexture.bumps}} zvolíte v položce {{ui:inspector.surfaceBumpShape}} mezi {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} a {{ui:surfaceTexture.bumpFlat}}. V poli {{ui:inspector.surfaceBumpGrid}} jsou {{ui:surfaceTexture.bumpGridStaggered}}, každá druhá řada o polovinu rozestupu dál, nebo {{ui:surfaceTexture.bumpGridStraight}}. Seznam ukazuje vzory ve skupinách: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} a {{ui:inspector.surfacePatternGroupOwn}}.
 2. V položce {{ui:inspector.surfaceProjection}} zvolte {{ui:surfaceTexture.cylinder}} pro kulatá tělesa, jako je hrnek, knoflík nebo rukojeť. Vzor obíhá kolem zvolené {{ui:inspector.surfaceAxis}} a rozteč se mírně zaokrouhlí, aby se po obvodu vešel celý počet drážek nebo buněk: vzor se uzavře bez švu. {{ui:surfaceTexture.allRound}} se hodí pro tělesa, která nejsou kulatá, {{ui:surfaceTexture.flatProjection}} pro víčko nebo desku při pohledu shora. Když ponecháte {{ui:surfaceTexture.auto}}, Layerling zvolí sám: {{ui:surfaceTexture.cylinder}} u kulatých těles a u stojících hranatých, jako je krabice – vzor pak sleduje obrys a bez švu obíhá hrany, vystouplý vzor se kolem nich zaoblí –, {{ui:surfaceTexture.allRound}} u ostatních hranatých. Na kouli nebo jiném tělese oblém ze všech stran se vzor vedený kolem osy směrem nahoru stlačuje a sbíhá se tam do hvězdy. Pro {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} a {{ui:surfaceTexture.topographic}} je proto k dispozici {{ui:surfaceTexture.even}}, které {{ui:surfaceTexture.auto}} na kouli a podobných klenutých tělesech zvolí samo: vzor se rovnoměrně rozloží po samotném povrchu, nahoře stejně velký jako uprostřed. S {{ui:inspector.surfaceTopFree}} na 0 dosáhne až úplně nahoru.
 3. Klikněte na {{ui:inspector.surfaceApply}}. Velké těleso potřebuje několik sekund; mezitím můžete pracovat dál.
 
@@ -338,7 +339,7 @@ U vzoru {{ui:patties.group.figures}} se opakuje jeden tvar: srdce, kapka, měsí
 
 {{ui:inspector.pattiesSvg}} pod nastavením uloží okraj desky a každý tvar jako výkres v milimetrech pro laserovou řezačku nebo řezací plotr.
 
-Deska se vzorem je síť jako importovaný model: dá se seskupit, řezat a exportovat jako STL nebo 3MF; export do STEP ji vynechá.
+Deska se vzorem je přesné těleso: přijímá zaoblení, sražení i otvory a jde do exportu STEP. Velmi velké vzory zůstávají sítí, kterou lze dál seskupovat, řezat a exportovat jako STL nebo 3MF.
 
 ## Rámeček na obrázky
 
@@ -355,13 +356,14 @@ Deska se vzorem je síť jako importovaný model: dá se seskupit, řezat a expo
 
 Řádek pod nastavením říká, jak velké smí být nejvýš sklo, pasparta a zadní deska, kolik z obrázku je vidět a jak hluboká je polodrážka. Když polodrážka potřebuje víc místa, než lišta má, postaví se lišta vyšší nebo širší, a i to řádek uvede.
 
-Rámeček větší než tisková podložka zatím můžete rozdělit nástrojem {{ui:editor.tool.split}}. Rámeček na obrázky je síť jako importovaný model: dá se seskupit, řezat a exportovat jako STL nebo 3MF; export do STEP ho vynechá.
+Rámeček větší než tisková podložka zatím můžete rozdělit nástrojem {{ui:editor.tool.split}}. Rámeček na obrázky s hladkým vnějším okrajem je přesné těleso: přijímá zaoblení, sražení i otvory a jde do exportu STEP. Rámečky se vzorovaným vnějším okrajem zůstávají sítí, kterou lze dál seskupovat, řezat a exportovat jako STL nebo 3MF.
 
 ## Stavební díly pro modely domů
 
 Dveře, okna, výlohy, vikýře, komíny, chrliče a vývěsní štíty pro model domu nebo kolejiště: knihovna je má v oddílu {{ui:library.section.architecture}}, jednu dlaždici pro každý styl. Dlaždice vloží díl svého stylu; v kartě dílu pak v poli {{ui:archPart.model}} vybereš kterýkoli z 62 dílů, zúžený přes {{ui:archPart.style}} nebo slovem v poli {{ui:archPart.search}}. Díl se staví ze svého nastavení, takže vše jde kdykoli změnit:
 
 - {{ui:archPart.width}} a {{ui:archPart.height}} postaví díl znovu v této velikosti, takže oblouky a cihly si zachovají tvar. Tažení za úchyty ho jen roztáhne.
+- {{ui:archPart.scale}} určuje modelářské měřítko, ve kterém se díl staví: O, H0, TT, N, nebo {{ui:archPart.scaleOwn}} pro jakékoli jiné, například 1:100. Katalog je nakreslen v měřítku O (1:45); v jiném měřítku se {{ui:archPart.width}}, {{ui:archPart.height}} a {{ui:archPart.relief}} společně zmenší nebo zvětší a další díl z knihovny začne ve stejném měřítku. Se zapnutou volbou {{ui:inspector.keepProportions}} vezme nová hodnota {{ui:archPart.width}} s sebou {{ui:archPart.height}} i {{ui:archPart.relief}} a naopak; [[Shift]]+[[Enter]] v poli udělá totéž pro jednu změnu.
 - Řádky pod tím ukazují, co tento díl má: {{ui:archPart.relief}}, jeho dělení (příčky, kazety, prkna), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} u vikýře, {{ui:archPart.text}} u štítu, {{ui:archPart.hollow}} s {{ui:archPart.smokeDia}} pro vyvíječ kouře a {{ui:archPart.openPanes}} pro vložení průhledné fólie zezadu.
 - {{ui:archPart.bevel}}: parapety a římsy jsou zespodu zkosené, takže se díl tiskne bez podpor.
 - {{ui:archPart.barWidth}} (okna a dveře s příčkami): jak široké jsou příčky. Bez vlastní hodnoty se řídí velikostí a na malém okně jsou tenké. Pro trysku 0,4 mm nastav 0,8 až 1 mm, pak se vytisknou i na okně 12 × 8 mm. Zmenšuj okno pomocí {{ui:archPart.width}} a {{ui:archPart.height}}: tažení za rámeček natáhne i příčky.
@@ -453,3 +455,17 @@ Příklad (měřítko N): 12 × 8 mm s rámem 0,8 mm, zábradlí na všech čty�
 Při pohledu shora drážka míří od vás: otočte tvar tak, aby mířila k horní straně dílu, jak bude viset. Plochý strop komory je krátký most, který se tiskne bez podpěr.
 
 ![Klíčová dírka jako otvor s otvorem pro hlavu, délkou drážky, drážkou pro dřík a hranou ve vlastnostech.](shot:keyhole)
+
+## Stavebnicové kostky
+
+V oddílu {{ui:library.section.bricks}} má knihovna kostky, které pasují na výstupky kostek, které už máš: destičky, kostky, hladké destičky, základní desky, střechy, kulaté kostky, kužely, rohové destičky, oblouky a kostky s otvory. Každá položka je jen začátek; ve vlastnostech z ní uděláš jakoukoli velikost. Staví se podle rozměrů, které systém používá desítky let: 8 mm od výstupku k výstupku, destička vysoká 3,2 mm a kostka vysoká tři destičky. Vznikají jen jednoduché díly, bez nápisů na výstupcích, bez figurek a bez jména výrobce.
+
+Pasuje na čepy kostek LEGO®, které už máš. LEGO je ochranná známka skupiny LEGO, která layerling nesponzoruje, neschvaluje ani nepodporuje.
+
+- {{ui:brick.type}} mění druh dílu. Destička, kostka, hladká destička i základní deska jsou {{ui:brick.type.block}}: liší se jen výškou, výstupky a spodkem.
+- {{ui:brick.commonSize}} hned vybere běžnou velikost. {{ui:brick.length}} a {{ui:brick.width}} počítají výstupky, {{ui:brick.plates}} počítá destičky: 1 je destička, 3 kostka. Řádek pod tím uvádí velikost v mm a u střechy její sklon.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} dá hladkou destičku, {{ui:brick.studs.center}} posunovací destičku. {{ui:brick.hollow}} přidá trubičky, které drží výstupky pod kostkou; když je vypneš, spodek je plný jako u základní desky.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} všechno zdvojnásobí, {{ui:brick.scale.mini}} zmenší na polovinu.
+- {{ui:brick.play}} přizpůsobí vůli tvé tiskárně: nejdřív vytiskni kostku 2 × 2 a vyzkoušej ji na kostkách, které máš. Příliš pevně: zvyš o 0,05; příliš volně: sniž.
+
+Rámeček se řídí nastavením. Tažením za rámeček se díl jen roztáhne a pak už na jiné kostky nepasuje. Kostky tiskni výstupky nahoru, bez podpěr.

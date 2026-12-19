@@ -158,7 +158,7 @@ export async function joinedMeshExportFile(shapes: readonly WorkplaneShape[], fo
   const joined = options.keepOverlaps
     // Each body whole, as it is drawn and as its loose holes left it: nothing joined, nothing cut for another's colour.
     ? keptExportMeshes(meshes, wasCut)
-    : await (format === "stl" ? unionOverlappingExportMeshes(cutSolids, meshes, wasCut) : colorSeparatedExportMeshes(cutSolids, meshes, wasCut));
+    : await (format === "stl" ? unionOverlappingExportMeshes(cutSolids, meshes, wasCut) : colorSeparatedExportMeshes(cutSolids, meshes, wasCut, { painted: true }));
   // The part probes of a source are built once per export, however many pieces it was cut into, and freed at the end
   // even when a step throws (round 35, 17.2).
   const probesBySource = new Map<number, ReturnType<typeof multicolorExportSolids>>();

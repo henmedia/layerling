@@ -33,6 +33,7 @@ What the library offers:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, the {{ui:shape.knurl}} for grips, {{ui:shape.patties}}, a plate with a pattern for stencils and stamps, and the {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** the {{ui:shape.ruler}}, which is only a measuring tool and never shows up in an export.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in nine styles for windows, doors, roofs and signs), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} and {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** clamping bricks of the common stud system in every size: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, slopes, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}}, and large and mini bricks.
 
 You get a triangle in two ways: the {{ui:shape.polygon}} with three sides is an isosceles triangle, the "Roof" of Tinkercad, and the {{ui:shape.wedge}} is a right triangle. Both are true triangular prisms. For a triangular hole, copy the shape, make the copy smaller, mark it as a hole and line it up with {{ui:editor.tool.centerOnWorkplane}} or {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centres a three-sided {{ui:shape.polygon}} on its own geometric centre rather than its bounding box, while {{ui:editor.tool.centerOnWorkplane}} and {{ui:shape.wedge}} use the bounding box, the smallest box that encloses the shape, so a halved square still counts as a whole square. The command search ([[Ctrl]]+[[K]]) also finds both shapes under "triangle", and the polygon under "roof". The wedge's properties also show {{ui:prop.wedgeAngle}}, the angle of its slope to the plate. Type an angle and the height changes to match at the same width, which is handy for setting a face workplane at an angle.
 
@@ -219,7 +220,7 @@ Grooves, knurling, honeycomb or bumps on a body, for a better grip or for looks:
 
 Copies stacked in layers along Z, such as a lattice or a stack of rings, are not a surface texture: the {{ui:editor.tool.array}} makes them with {{ui:array.layers}}.
 
-1. Choose the {{ui:inspector.surfacePattern}}, its {{ui:inspector.surfaceSpacing}} and its {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} says whether it goes into the body or stands out of it. For {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} chooses between {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} and {{ui:surfaceTexture.bumpFlat}}. Under {{ui:inspector.surfaceBumpGrid}} they sit {{ui:surfaceTexture.bumpGridStaggered}}, every other row half a spacing along, or in {{ui:surfaceTexture.bumpGridStraight}}.
+1. Choose the {{ui:inspector.surfacePattern}}, its {{ui:inspector.surfaceSpacing}} and its {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} says whether it goes into the body or stands out of it. For {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} chooses between {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} and {{ui:surfaceTexture.bumpFlat}}. Under {{ui:inspector.surfaceBumpGrid}} they sit {{ui:surfaceTexture.bumpGridStaggered}}, every other row half a spacing along, or in {{ui:surfaceTexture.bumpGridStraight}}. The list shows the patterns in groups: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} and {{ui:inspector.surfacePatternGroupOwn}}.
 2. Under {{ui:inspector.surfaceProjection}}, take {{ui:surfaceTexture.cylinder}} for round bodies such as a cup, a knob or a handle. The pattern runs round the {{ui:inspector.surfaceAxis}}, and the spacing is rounded a little so that a whole number of grooves or cells goes round: the pattern closes without a seam. {{ui:surfaceTexture.allRound}} suits bodies that are not round, {{ui:surfaceTexture.flatProjection}} a lid or a plate seen from above. Leave it at {{ui:surfaceTexture.auto}} and Layerling chooses for you: {{ui:surfaceTexture.cylinder}} on round bodies and on angular ones standing upright such as a box - the pattern then follows the outline and runs round the edges without a seam, a pattern standing out bending round them -, {{ui:surfaceTexture.allRound}} on other angular ones. On a ball, or another body round every way, a pattern laid round the axis is squeezed towards the top and meets there in a star. For {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} and {{ui:surfaceTexture.topographic}} there is {{ui:surfaceTexture.even}} instead, which {{ui:surfaceTexture.auto}} already chooses on a ball and similar domed bodies: the pattern is spread evenly over the surface itself, as large at the top as round the middle. Set {{ui:inspector.surfaceTopFree}} to 0 and it reaches the very top.
 3. Click {{ui:inspector.surfaceApply}}. A large body takes a few seconds; you can keep working meanwhile.
 
@@ -338,7 +339,7 @@ Under {{ui:patties.group.figures}} one figure is repeated - one of the ready one
 
 {{ui:inspector.pattiesSvg}}, below the settings, saves the plate's edge and every figure as a drawing in millimetres, for a laser cutter or a cutting plotter.
 
-A pattern plate is a mesh, like an imported model: it can be grouped, cut and exported as STL or 3MF, and a STEP export leaves it out.
+A pattern plate is an exact body: it takes fillets, chamfers and holes and goes into STEP exports. Very large patterns stay a mesh, which can still be grouped, cut and exported as STL or 3MF.
 
 ## A picture frame
 
@@ -355,13 +356,14 @@ A pattern plate is a mesh, like an imported model: it can be grouped, cut and ex
 
 The line under the settings says what size glass, mat and backing may be at most, how much of the picture shows, and how deep the rabbet is. Where the rabbet needs more room than the moulding has, the moulding is built higher or wider, and the line says so too.
 
-A frame larger than the print bed can be cut with {{ui:editor.tool.split}} for now. A picture frame is a mesh, like an imported model: it can be grouped, cut and exported as STL or 3MF, and a STEP export leaves it out.
+A frame larger than the print bed can be cut with {{ui:editor.tool.split}} for now. A picture frame with a plain outer edge is an exact body: it takes fillets, chamfers and holes and goes into STEP exports. Frames with a patterned outer edge stay a mesh, which can still be grouped, cut and exported as STL or 3MF.
 
 ## Building parts for model houses
 
 Doors, windows, shop fronts, dormers, chimneys, gargoyles and signs for a model house or a railway layout: the library has them under {{ui:library.section.architecture}}, one tile for each style. A tile puts in a part of its style; in the part's card you pick any of the 62 parts under {{ui:archPart.model}}, narrowed down with {{ui:archPart.style}} or with a word in {{ui:archPart.search}}. The part is built from its settings, so all of it can be changed at any time:
 
 - {{ui:archPart.width}} and {{ui:archPart.height}} build the part anew at that size, so arches and bricks keep their shape. Pulling at the handles only stretches it.
+- {{ui:archPart.scale}} sets the model railway scale the part is built in: O, H0, TT, N, or {{ui:archPart.scaleOwn}} for any other, such as 1:100. The catalogue is drawn at O (1:45); at another scale {{ui:archPart.width}}, {{ui:archPart.height}} and {{ui:archPart.relief}} get smaller or larger together, and the next part you take from the library starts in the same scale. With {{ui:inspector.keepProportions}} switched on, a new {{ui:archPart.width}} takes {{ui:archPart.height}} and {{ui:archPart.relief}} along, and the other way round; [[Shift]]+[[Enter]] in the field does the same for one change.
 - The rows below show what this part has: {{ui:archPart.relief}}, its divisions (muntins, panels, planks), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} for a dormer, {{ui:archPart.text}} for a sign, {{ui:archPart.hollow}} with its {{ui:archPart.smokeDia}} for a smoke generator, and {{ui:archPart.openPanes}} to put clear film in from behind.
 - {{ui:archPart.bevel}}: sills and ledges are sloped underneath, so the part prints without supports.
 - {{ui:archPart.barWidth}} (windows and doors with muntins): how wide the bars are. Without a value of its own they follow the size and get thin on a small window. For a 0.4 mm nozzle set 0.8 to 1 mm, and they print even on a 12 × 8 mm window. Make the window smaller with {{ui:archPart.width}} and {{ui:archPart.height}} for this: pulling at the box stretches the bars too.
@@ -453,3 +455,17 @@ The line under {{ui:pipeClamp.parts}} tells you which screw (ISO 4762) and nut t
 Seen from above, the slot points away from you: turn the shape so it points to the top of the part as it hangs. The chamber's flat ceiling is a short bridge, which prints without supports.
 
 ![A keyhole hanger as a hole, with head hole, slot length, shank slot and lip in the properties.](shot:keyhole)
+
+## Building bricks
+
+Under {{ui:library.section.bricks}} the library has clamping bricks that fit the studs of the bricks you already have: plates, bricks, tiles, baseplates, slopes, round bricks, cones, corner plates, arches and bricks with pin holes. Each entry is a starting point; the properties make any size of it. They are built to the measures the system has used for decades: 8 mm from stud to stud, a plate 3.2 mm high and a brick three plates high. Only plain parts are made, without lettering on the studs, figures or a maker's name.
+
+Fits the studs of LEGO® bricks you already have. LEGO is a trademark of the LEGO Group, which does not sponsor, authorize or endorse layerling.
+
+- {{ui:brick.type}} changes the kind of part. A plate, a brick, a tile and a baseplate are all {{ui:brick.type.block}}: they differ only in height, studs and underside.
+- {{ui:brick.commonSize}} picks a usual size at once. {{ui:brick.length}} and {{ui:brick.width}} count studs, {{ui:brick.plates}} counts plates: 1 is a plate, 3 a brick. The line under it gives the size in mm and, for a slope, its angle.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} makes a tile, {{ui:brick.studs.center}} a jumper plate. {{ui:brick.hollow}} gives the tubes that grip the studs below; switched off, the underside is solid as on a baseplate.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} doubles everything, {{ui:brick.scale.mini}} halves it.
+- {{ui:brick.play}} adjusts the fit to your printer: print a 2 × 2 brick first and try it on bricks you have. Too tight, raise it by 0.05; too loose, lower it.
+
+The box follows the settings. Dragging the box only stretches the part, and then it no longer fits other bricks. Print bricks with the studs up, without supports.

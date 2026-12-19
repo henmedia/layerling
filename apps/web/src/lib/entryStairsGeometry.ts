@@ -12,7 +12,10 @@ import { entryStairsLayout, type EntryStairsFields, type EntryStairsLayout } fro
  */
 
 /** A side view: points with z (away from the wall) and y (up). */
-type Profile = { z: number; y: number }[];
+export type EntryStairsProfile = { z: number; y: number }[];
+type Profile = EntryStairsProfile;
+/** One piece of the stairs: a side view pushed straight across from x0 to x1 (entryStairsSolid builds the same exactly). */
+export type EntryStairsPrism = { profile: Profile; x0: number; x1: number };
 /** A closed piece: its corners and its triangles (three corner numbers each), facing out. */
 type Piece = { points: number[]; triangles: number[] };
 
@@ -54,12 +57,12 @@ function extrude(profile: Profile, x0: number, x1: number): Piece {
   return { points, triangles };
 }
 
-function box(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): Piece {
-  return extrude([{ z: z0, y: y0 }, { z: z1, y: y0 }, { z: z1, y: y1 }, { z: z0, y: y1 }], x0, x1);
+function box(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): EntryStairsPrism {
+  return { profile: [{ z: z0, y: y0 }, { z: z1, y: y0 }, { z: z1, y: y1 }, { z: z0, y: y1 }], x0, x1 };
 }
 
 /** A square bar from the middle of a to the middle of b in the side view, `side` thick, cut to z from 0 to `deep`. */
-function beam(a: { z: number; y: number }, b: { z: number; y: number }, side: number, deep: number, x0: number, x1: number): Piece | null {
+function beam(a: { z: number; y: number }, b: { z: number; y: number }, side: number, deep: number, x0: number, x1: number): EntryStairsPrism | null {
   const length = Math.hypot(b.z - a.z, b.y - a.y) || 1;
   const dz = (b.z - a.z) / length;
   const dy = (b.y - a.y) / length;
@@ -81,13 +84,13 @@ function beam(a: { z: number; y: number }, b: { z: number; y: number }, side: nu
     area2 += p.z * q.y - q.z * p.y;
   }
   if (Math.abs(area2) <= 1e-9) return null;
-  return extrude(profile, x0, x1);
+  return { profile, x0, x1 };
 }
 
 /** The stairs' pieces in their own frame: the wall at z = 0, the foot at y = 0, the clear width's middle at x = 0. */
-function stairsPieces(layout: EntryStairsLayout): Piece[] {
+export function entryStairsPrisms(layout: EntryStairsLayout): EntryStairsPrism[] {
   const s = layout.settings;
-  const pieces: Piece[] = [];
+  const pieces: EntryStairsPrism[] = [];
   const rise = s.stairsRise;
   const landing = s.stairsLanding;
   if (s.stairsStyle === "wood") {
@@ -103,8 +106,8 @@ function stairsPieces(layout: EntryStairsLayout): Piece[] {
     const side: Profile = lowest
       ? [{ z: 0, y: 0 }, { z: lowest.front, y: 0 }, { z: lowest.front, y: lowest.top }, { z: landing, y: rise }, { z: 0, y: rise }]
       : [{ z: 0, y: 0 }, { z: landing, y: 0 }, { z: landing, y: rise }, { z: 0, y: rise }];
-    pieces.push(extrude(side, layout.left - s.stairsStringer, layout.left));
-    pieces.push(extrude(side, layout.right, layout.right + s.stairsStringer));
+    pieces.push({ profile: side, x0: layout.left - s.stairsStringer, x1: layout.left });
+    pieces.push({ profile: side, x0: layout.right, x1: layout.right + s.stairsStringer });
   } else {
     // Solid concrete: the landing and each step reach down to the ground and back to the wall, as wide as the railings.
     const x0 = layout.left - layout.leftExtra;
@@ -136,6 +139,10 @@ function stairsPieces(layout: EntryStairsLayout): Piece[] {
     }
   }
   return pieces;
+}
+
+function stairsPieces(layout: EntryStairsLayout): Piece[] {
+  return entryStairsPrisms(layout).map((prism) => extrude(prism.profile, prism.x0, prism.x1));
 }
 
 /** The pieces joined into one body by the kernel, nine numbers per triangle; null when it refuses them. */
@@ -182,6 +189,22 @@ function loose(pieces: Piece[]) {
 
 type Sized = EntryStairsFields & { width?: number; depth?: number; height?: number; size?: number };
 
+/**
+ * How the pieces' own frame goes into the shape's: (x - middle) * sx, y * sy, (z - shift) * sz. A box larger or smaller
+ * than the settings give stretches them; a railing on one side only moves the body's middle off the clear width's.
+ */
+export function entryStairsPlacement(layout: EntryStairsLayout, shape: Sized) {
+  const natural = { width: layout.totalWidth, depth: layout.projection, height: layout.height };
+  const ratio = (box: number | undefined, own: number) => (finite(box) && box > 0 && own > 0 ? box / own : 1);
+  return {
+    sx: ratio(shape.width ?? shape.size, natural.width),
+    sy: ratio(shape.height, natural.height),
+    sz: ratio(shape.depth ?? shape.size, natural.depth),
+    middle: (layout.left - layout.leftExtra + layout.right + layout.rightExtra) / 2,
+    shift: natural.depth / 2,
+  };
+}
+
 const STAIRS_JOINED_CACHE_SIZE = 24;
 const stairsJoinedCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
 
@@ -225,14 +248,7 @@ export function entryStairsTriangles(shape: Sized): Float32Array {
   } else {
     base = loose(stairsPieces(layout));
   }
-  const natural = { width: layout.totalWidth, depth: layout.projection, height: layout.height };
-  const ratio = (box: number | undefined, own: number) => (finite(box) && box > 0 && own > 0 ? box / own : 1);
-  const sx = ratio(shape.width ?? shape.size, natural.width);
-  const sy = ratio(shape.height, natural.height);
-  const sz = ratio(shape.depth ?? shape.size, natural.depth);
-  // The body's middle across: a railing on one side only moves it off the clear width's middle.
-  const middle = (layout.left - layout.leftExtra + layout.right + layout.rightExtra) / 2;
-  const shift = natural.depth / 2;
+  const { sx, sy, sz, middle, shift } = entryStairsPlacement(layout, shape);
   const positions = new Float32Array(base.length);
   for (let i = 0; i < base.length; i += 3) {
     positions[i] = (base[i] - middle) * sx;

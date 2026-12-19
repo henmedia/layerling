@@ -136,6 +136,12 @@ Mer: [Utseende: visningen](chapter:view-and-workplane#appearance-the-view)
 
 Mer: [Detaljnivå](chapter:view-and-workplane#detaljniva)
 
+### Kan jeg flytte verktøypaneler eller menyer til en ekstra skjerm?
+
+Nei. Siden layerling kjører i nettleseren i stedet for som et vanlig skrivebordsprogram, lar ikke nettlesere deg dra paneler ut av nettleservinduet til en annen skjerm, og de begrenser sprettoppvinduer og egne vinduer fordi de ofte misbrukes – i tillegg håndterer hver nettleser dem ulikt. Å legge interaktive menyer i egne nettleservinduer ville også ødelagt dra-og-slipp av former til arbeidsplanet, tatt tastaturfokus bort fra snarveiene og skapt nettleserspesifikke feil. På to skjermer kan du i stedet bruke {{ui:camera.secondView}} på visningslinjen for å åpne en ekstra 3D-visning av designet i sitt eget vindu; i hovedvinduet kan verktøypanelene flyttes fritt eller slås sammen for å gi plass til arbeidsplanet.
+
+Mer: [En ekstra visning i eget vindu](chapter:view-and-workplane#en-ekstra-visning-i-eget-vindu)
+
 ## KI
 
 ### Hva er den enkleste måten å sette opp en KI på?
@@ -454,7 +460,7 @@ Mer: [Eksportere](chapter:files-and-saving#exporting)
 
 ### Hvorfor er STL-en min ti ganger for stor eller for liten?
 
-En STL-fil har ingen enhet, bare tall. layerling skriver dem i millimeter. Et program som leser dem som centimeter, viser modellen ti ganger for stor. Velg millimeter når du importerer filen der, eller eksporter 3MF, som oppgir enheten. Er 3MF-filen også for stor, sjekk enheten i layerling: med {{ui:scale.centimeters}} under {{ui:workspace.title}} betyr 10 altså 100 mm.
+En STL-fil har ingen enhet, bare tall. layerling skriver dem i millimeter. Et program som leser dem som centimeter, viser modellen ti ganger for stor. Velg millimeter når du importerer filen der, eller eksporter 3MF, som oppgir enheten. Er 3MF-filen også for stor, sjekk enheten i layerling: med {{ui:scale.centimeters}} under {{ui:workspace.title}} betyr 10 altså 100 mm. Leser et program tallene som tommer, vises modellen 25,4 ganger for stor: en del på 3,5 tommer (88,9 mm) i høyden kommer inn som omtrent 90 tommer. Velg millimeter der også.
 
 Mer: [Eksportere](chapter:files-and-saving#exporting)
 

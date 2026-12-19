@@ -17,6 +17,8 @@ Com o mouse:
 | clique duplo no plano de trabalho vazio ou ao lado da mesa | move a vista para que esse ponto vá para o centro; a vista passa então a girar em torno dele |
 | clique direito e depois {{ui:contextMenu.centreView}} | move a vista para que o ponto sob o ponteiro, em um corpo ou no plano de trabalho, vá para o centro; a vista passa então a girar em torno dele |
 
+Esses são os botões próprios do layerling; com {{ui:workspace.mouseScheme}} nas configurações você os muda para o jeito do Fusion, do SolidWorks ou do seu fatiador (veja abaixo).
+
 A rapidez com que a roda do mouse dá zoom é definida em {{ui:workspace.zoomSpeed}} nas configurações, em {{ui:workspace.controls}}: um controle deslizante de 1 a 14, começando em 5. Ele vale apenas para a roda do mouse e o trackpad: os botões e as teclas [[+]] e [[−]] sempre dão zoom nos mesmos pequenos passos. Cada giro da roda do mouse dá o mesmo zoom em qualquer navegador; o trackpad dá zoom conforme a distância que você desliza os dedos. Logo abaixo, {{ui:workspace.panSpeed}} define a rapidez com que a vista acompanha o mouse ao deslocá-la, um controle de 1 a 9: em 5, onde começa, o ponto que você agarra fica sob o cursor.
 
 **Botões do mouse como no seu fatiador.** Se você está acostumado ao Bambu Studio ou ao OrcaSlicer, defina {{ui:workspace.mouseScheme}} nas configurações, em {{ui:workspace.controls}}, como {{ui:workspace.mouseSchemeSlicer}}. Arrastar com o botão esquerdo no espaço vazio gira a vista, o botão direito a desloca como o do meio faz, e Shift com arraste esquerdo desenha a caixa de seleção. Arrastar sobre um corpo continua movendo-o, e um clique direito curto continua abrindo o menu. Em um esboço, o botão direito também desloca a vista.
@@ -152,10 +154,10 @@ Quando um projeto tem mais peças do que cabem em uma mesa — uma caixa com a t
 ![Duas mesas de impressão lado a lado, com um corpo em cada uma.](shot:build-plates)
 
 - Cada mesa tem o mesmo tamanho do plano de trabalho, e as mesas ficam lado a lado à direita da primeira, com 20 mm de distância entre elas. Um corpo pertence à mesa onde fica o centro da base dele, então arrastá-lo para o lado o coloca na outra mesa. Um projeto comporta até 12 mesas.
-- Um clique em uma mesa na barra olha para ela, e novas formas, arquivos importados e peças coladas passam a cair nela. {{ui:plates.showAll}} mostra todas elas. Um clique duplo em uma mesa, ou {{ui:plates.rename}}, dá a ela um nome como "Tampa", que fica escrito na mesa.
+- Um clique em uma mesa na barra olha para ela, e novas formas, arquivos importados e peças coladas passam a cair nela. {{ui:plates.showAll}} mostra todas elas. Um clique duplo em uma mesa, ou {{ui:plates.rename}}, dá a ela um nome como "Tampa", que fica escrito na mesa. Dar um clique duplo em outra mesa na vista 3D, ou escolher {{ui:contextMenu.centreView}}, torna essa mesa a ativa.
 - {{ui:plates.selectBodies}}, o botão depois de {{ui:plates.remove}}, seleciona todos os corpos visíveis da mesa ativa. É assim que uma mesa inteira vai para outro projeto: selecione-a, pressione [[Ctrl]]+[[C]] para copiar ou [[Ctrl]]+[[X]] para recortar, abra o outro projeto, clique na mesa onde ela deve ir e pressione [[Ctrl]]+[[V]]. As peças caem naquela mesa dispostas como estavam. Em vez disso, [[Delete]] esvazia a mesa.
 - Um novo esboço na mesa também começa na mesa ativa: a área de esboço mostra aquela mesa com os corpos que estão nela, e o corpo concluído fica lá.
-- {{ui:plates.moveLeft}} e {{ui:plates.moveRight}} mudam a ordem, levando os corpos junto com a mesa. {{ui:plates.remove}} remove a mesa ativa; os corpos dela vão para a primeira mesa no mesmo lugar.
+- {{ui:plates.moveLeft}} e {{ui:plates.moveRight}} mudam a ordem, levando os corpos junto com a mesa. {{ui:plates.remove}} remove a mesa ativa; os corpos dela vão para a primeira mesa no mesmo lugar. A próxima mesa fica ativa e a vista se volta para ela.
 - {{ui:plates.arrange}} distribui os corpos selecionados, ou todos eles, fileira por fileira nas mesas, os maiores primeiro, com 5 mm de distância, e acrescenta mesas conforme necessário. Um corpo maior que uma mesa fica onde está.
   Uma seleção começa na mesa em que está, ou na mesa ativa quando ocupa várias, e continua nas mesas seguintes, nunca voltando às anteriores; o que não encontra espaço fica onde está.
 - {{ui:plates.perRow}}, a lista ao lado, define quantas mesas ficam em uma fileira: oito mesas podem ficar em duas fileiras de quatro. A fileira seguinte fica à frente, e os corpos vão junto com as mesas; Desfazer restaura as fileiras e os corpos juntos.
@@ -251,6 +253,7 @@ A vista de esboço tem suas próprias cores: {{ui:workspace.sketchBackground}} p
 {{ui:workspace.doubleClickOpensSketch}} decide se um clique duplo em um esboço extrudado abre o esboço de novo, como no Tinkercad, e {{ui:workspace.doubleClickOpensGroup}} decide se um clique duplo em um grupo de união ou em um conjunto o abre para edição. {{ui:workspace.doubleClickCentersView}} decide se um clique duplo no plano de trabalho vazio move a vista para aquele ponto.
 
 {{ui:workspace.objectSnap}} faz as arestas e o centro de uma forma se encaixarem em outras formas enquanto você a arrasta; o menu da grade no canto inferior direito tem a mesma chave. {{ui:workspace.cruise}} faz uma nova forma acompanhar o ponteiro do mouse e pousar na face que estiver sob ele, como o Cruise no Tinkercad; desligado, uma nova forma aparece no meio da mesa. Mais em [Selecionar e organizar](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (no menu da grade: {{ui:inspector.snapHighlight}}) faz surgir um painel fino e transparente sobre cada linha à qual uma forma se encaixa enquanto você a arrasta ou redimensiona, mais forte onde uma face inteira se alinha. Fica desligado até você ligar.
 
 ### Controles: mouse e câmera
 

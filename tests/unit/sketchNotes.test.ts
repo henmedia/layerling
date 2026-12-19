@@ -161,4 +161,24 @@ describe("the design's notes when the sketch is finished", () => {
     const next = notesWithSketchNotes(notes, null, body, [{ id: "n9", text: "new", x: 10, z: 10 }], frame);
     expect(next.map((note) => note.id)).toEqual(["n1", "n2", "p1", "n3", "n4", "n9"]);
   });
+
+  it("skips guide lines when numbering and filtering sketch notes (#128)", () => {
+    const withGuideLine: WorkplaneNote[] = [
+      pin("n1", "other"),
+      { id: "g1", text: "", x: -100, y: 10, z: 0, x2: 100, y2: 10, z2: 0, kind: "line", collapsed: true },
+      pin("n2", "body"),
+      { id: "g2", text: "", x: 0, y: 10, z: -100, x2: 0, y2: 10, z2: 100, kind: "line", collapsed: true, anchor: { shapeId: "body", normalized: [0, 0.5, 0] } },
+      { id: "p1", text: "", x: 1, y: 2, z: 3, kind: "point" },
+      pin("n3", "body"),
+    ];
+    expect(sketchNotesFromBody(withGuideLine, body, frame).map((note) => note.id)).toEqual(["n2", "n3"]);
+    const sketchNotes: SketchNote[] = [
+      { id: "n2", text: "first", x: 10, z: 10 },
+      { id: "n3", text: "second", x: 40, z: 25 },
+      { id: "n9", text: "new", x: 20, z: 20 },
+    ];
+    expect([...sketchNoteNumbers(withGuideLine, "body", sketchNotes)]).toEqual([["n2", 2], ["n3", 3], ["n9", 4]]);
+    const next = notesWithSketchNotes(withGuideLine, "body", body, sketchNotes, frame);
+    expect(next.map((note) => note.id)).toEqual(["n1", "g1", "n2", "g2", "p1", "n3", "n9"]);
+  });
 });

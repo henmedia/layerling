@@ -835,3 +835,27 @@ export function carryShapePivot(from: WorkplaneShape, to: WorkplaneShape): Workp
   if (!world) return to;
   return { ...to, rotationPivot: shapePivotFromWorld(to, world) };
 }
+
+export type UnselectedShapePivot = {
+  id: string;
+  point: PivotPoint;
+};
+
+/**
+ * The own pivots of bodies that are not selected (Discussion #140). Hidden bodies and
+ * preview-only ghosts are skipped; for a closed group only the group's own pivot counts,
+ * not its inner parts.
+ */
+export function unselectedShapePivots(
+  shapes: readonly WorkplaneShape[],
+  selectedIds: readonly string[],
+): UnselectedShapePivot[] {
+  const selected = new Set(selectedIds);
+  const result: UnselectedShapePivot[] = [];
+  for (const shape of shapes) {
+    if (shape.hidden || shape.previewOnly || selected.has(shape.id)) continue;
+    const point = shapePivotWorld(shape);
+    if (point) result.push({ id: shape.id, point });
+  }
+  return result;
+}

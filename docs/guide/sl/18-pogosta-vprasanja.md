@@ -136,6 +136,12 @@ Več: [Videz: pogled](chapter:pogled-in-delovna-ravnina#videz-pogled)
 
 Več: [Raven podrobnosti](chapter:pogled-in-delovna-ravnina#raven-podrobnosti)
 
+### Ali lahko plošče z orodji ali menije premaknem na drugi zaslon?
+
+Ne. Ker layerling teče v brskalniku in ne kot samostojen namizni program, brskalniki ne dovolijo vlečenja plošč izven okna brskalnika na drug zaslon ter omejujejo pojavna in ločena okna, ker se pogosto zlorabljajo — poleg tega jih vsak brskalnik obravnava drugače. Ločitev interaktivnih menijev v lastna okna brskalnika bi prekinila tudi vlečenje oblik na delovno ravnino, odvzela fokus tipkovnice bližnjicam in prinesla napake, odvisne od brskalnika. Za dva zaslona uporabi {{ui:camera.secondView}} v vrstici pogleda, ki odpre drugi 3D-pogled na načrt v lastnem oknu; v glavnem oknu lahko plošče z orodji prosto premikaš ali strneš, da ostane več prostora za delovno ravnino.
+
+Več: [Drugi pogled v lastnem oknu](chapter:pogled-in-delovna-ravnina#drugi-pogled-v-lastnem-oknu)
+
 ## Umetna inteligenca
 
 ### Kako najlažje nastavim umetno inteligenco?
@@ -454,7 +460,7 @@ Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
 
 ### Zakaj je moj STL desetkrat prevelik ali premajhen?
 
-Datoteka STL nima enote, samo številke. layerling jih zapiše v milimetrih. Program, ki jih bere kot centimetre, pokaže model desetkrat prevelik. Ob uvozu vanj izberite milimetre ali izvozite 3MF, ki navede enoto. Če je prevelik tudi 3MF, preverite enoto v layerlingu: pri {{ui:scale.centimeters}} v {{ui:workspace.title}} pomeni 10 torej 100 mm.
+Datoteka STL nima enote, samo številke. layerling jih zapiše v milimetrih. Program, ki jih bere kot centimetre, pokaže model desetkrat prevelik. Ob uvozu vanj izberite milimetre ali izvozite 3MF, ki navede enoto. Če je prevelik tudi 3MF, preverite enoto v layerlingu: pri {{ui:scale.centimeters}} v {{ui:workspace.title}} pomeni 10 torej 100 mm. Če program prebere števila kot palce, je model 25,4-krat prevelik: del, visok 3,5 palca (88,9 mm), pride kot približno 90 palcev. Tudi tam izberite milimetre.
 
 Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
 

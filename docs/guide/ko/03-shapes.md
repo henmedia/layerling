@@ -219,7 +219,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 질감이 아닙니다. {{ui:editor.tool.array}}의 {{ui:array.layers}}로 만듭니다.
 
-1. {{ui:inspector.surfacePattern}}, {{ui:inspector.surfaceSpacing}} 및 {{ui:inspector.surfaceDepth}} 값을 선택합니다. {{ui:inspector.surfaceDirection}} 옵션으로 표면 안으로 팔지 바깥으로 돌출시킬지 정합니다. {{ui:surfaceTexture.bumps}} 패턴의 경우 {{ui:inspector.surfaceBumpShape}}에서 {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}}, {{ui:surfaceTexture.bumpFlat}} 중 돌기 모양을 고를 수 있습니다. {{ui:inspector.surfaceBumpGrid}}에서는 한 줄 걸러 반 간격씩 어긋나게 배치하는 {{ui:surfaceTexture.bumpGridStaggered}} 방식과 격자로 나란히 배치하는 {{ui:surfaceTexture.bumpGridStraight}} 방식 중 선택합니다.
+1. {{ui:inspector.surfacePattern}}, {{ui:inspector.surfaceSpacing}} 및 {{ui:inspector.surfaceDepth}} 값을 선택합니다. {{ui:inspector.surfaceDirection}} 옵션으로 표면 안으로 팔지 바깥으로 돌출시킬지 정합니다. {{ui:surfaceTexture.bumps}} 패턴의 경우 {{ui:inspector.surfaceBumpShape}}에서 {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}}, {{ui:surfaceTexture.bumpFlat}} 중 돌기 모양을 고를 수 있습니다. {{ui:inspector.surfaceBumpGrid}}에서는 한 줄 걸러 반 간격씩 어긋나게 배치하는 {{ui:surfaceTexture.bumpGridStaggered}} 방식과 격자로 나란히 배치하는 {{ui:surfaceTexture.bumpGridStraight}} 방식 중 선택합니다. 목록에는 패턴이 그룹별로 나뉘어 있습니다: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}}, {{ui:inspector.surfacePatternGroupOwn}}.
 2. {{ui:inspector.surfaceProjection}} 아래에서 컵, 손잡이, 노브 같은 둥근 바디에는 {{ui:surfaceTexture.cylinder}} 방식을 선택하세요. 무늬가 {{ui:inspector.surfaceAxis}} 축을 따라 한 바퀴 감싸며, 이음새 없이 깔끔하게 이어지도록 홈이나 칸의 수가 정수로 딱 떨어지게 간격이 미세 조정됩니다. 둥글지 않은 바디에는 {{ui:surfaceTexture.allRound}} 방식이, 위에서 내려다보는 뚜껑이나 판에는 {{ui:surfaceTexture.flatProjection}} 방식이 알맞습니다. {{ui:surfaceTexture.auto}} 상태로 두면 layerling이 형태에 맞게 자동으로 골라 줍니다. 둥근 바디나 상자처럼 똑바로 선 각진 바디에는 {{ui:surfaceTexture.cylinder}} 방식을 적용해 무늬가 외곽선을 따라 모서리를 부드럽게 돌아가며 이음새 없이 이어지고(양각 무늬는 모서리를 감싸며 꺾입니다), 그 외 각진 바디에는 {{ui:surfaceTexture.allRound}} 방식을 적용합니다. 구처럼 모든 방향으로 둥근 물체에서는 축을 따라 두른 무늬가 위로 갈수록 눌려 꼭대기에서 별 모양으로 모입니다. {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}}, {{ui:surfaceTexture.topographic}} 무늬에는 대신 {{ui:surfaceTexture.even}} 설정이 있으며, 구나 비슷한 돔 형태 바디에서는 {{ui:surfaceTexture.auto}} 상태에서도 이 방식이 자동으로 선택됩니다. 무늬를 표면 자체에 고르게 분포시켜 위쪽에서도 가운데와 같은 크기가 됩니다. {{ui:inspector.surfaceTopFree}} 값을 0으로 하면 맨 위까지 닿습니다.
 3. {{ui:inspector.surfaceApply}} 버튼을 클릭합니다. 큰 바디는 몇 초 정도 걸릴 수 있으며, 처리되는 동안에도 다른 작업을 계속할 수 있습니다.
 
@@ -338,7 +338,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 설정 아래의 {{ui:inspector.pattiesSvg}} 버튼은 판의 외곽선과 모든 무늬를 밀리미터 단위의 도면 파일로 저장하여 레이저 커터나 커팅 플로터에서 바로 사용할 수 있게 해 줍니다.
 
-패턴 판은 가져온 모델과 같은 메시 형태이므로 그룹화, 자르기, STL 및 3MF 내보내기가 모두 가능하지만 STEP 내보내기에는 포함되지 않습니다.
+패턴 판은 정밀한 솔리드이므로 필렛, 모따기, 구멍을 적용할 수 있고 STEP 내보내기에도 포함됩니다. 매우 큰 패턴은 메시로 남으며, 계속 그룹화·자르기 및 STL·3MF 내보내기가 가능합니다.
 
 ## 사진 액자
 
@@ -355,13 +355,14 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 설정 아래 줄에는 유리, 매트, 뒤판의 최대 크기, 사진이 보이는 범위, 턱의 깊이가 표시됩니다. 턱에 몰딩보다 더 많은 공간이 필요하면 몰딩이 더 높거나 넓게 만들어지며, 이 줄에 그 내용도 표시됩니다.
 
-출력 베드보다 큰 액자는 지금은 {{ui:editor.tool.split}}로 자를 수 있습니다. 사진 액자는 가져온 모델과 같은 메시 형태이므로 그룹화, 자르기, STL 및 3MF 내보내기가 모두 가능하지만 STEP 내보내기에는 포함되지 않습니다.
+출력 베드보다 큰 액자는 지금은 {{ui:editor.tool.split}}로 자를 수 있습니다. 바깥 테두리가 민무늬인 사진 액자는 정밀한 솔리드이므로 필렛, 모따기, 구멍을 적용할 수 있고 STEP 내보내기에도 포함됩니다. 바깥 테두리에 무늬가 있는 액자는 메시로 남으며, 계속 그룹화·자르기 및 STL·3MF 내보내기가 가능합니다.
 
 ## 모형 집을 위한 건축 부품
 
 모형 집이나 철도 모형 레이아웃에 쓸 문, 창문, 상점 전면, 지붕창, 굴뚝, 가고일, 간판은 라이브러리의 {{ui:library.section.architecture}} 섹션에 있으며, 스타일마다 타일이 하나씩 있습니다. 타일은 그 스타일의 부품을 하나 넣습니다. 그다음 부품 카드의 {{ui:archPart.model}}에서 62개 부품 중 아무거나 고를 수 있고, {{ui:archPart.style}}이나 {{ui:archPart.search}}에 입력한 단어로 범위를 좁힐 수 있습니다. 부품은 설정에서 만들어지므로 언제든지 모든 것을 바꿀 수 있습니다.
 
 - {{ui:archPart.width}}와 {{ui:archPart.height}}는 부품을 그 크기로 새로 만들기 때문에 아치와 벽돌의 모양이 유지됩니다. 핸들을 끌면 늘어나기만 합니다.
+- {{ui:archPart.scale}}은(는) 부품을 만드는 철도 모형 축척을 정합니다. O, H0, TT, N 또는 1:100 같은 다른 축척은 {{ui:archPart.scaleOwn}}(으)로 입력합니다. 카탈로그는 O(1:45)로 그려져 있습니다. 다른 축척에서는 {{ui:archPart.width}}, {{ui:archPart.height}}, {{ui:archPart.relief}}이(가) 함께 작아지거나 커지고, 라이브러리에서 꺼내는 다음 부품도 같은 축척으로 시작합니다. {{ui:inspector.keepProportions}}을(를) 켜면 {{ui:archPart.width}}을(를) 바꿀 때 {{ui:archPart.height}}와(과) {{ui:archPart.relief}}도 함께 바뀌고, 그 반대도 같습니다. 입력란에서 [[Shift]]+[[Enter]]를 누르면 그 한 번의 변경에만 똑같이 적용됩니다.
 - 그 아래 줄에는 이 부품에 있는 항목이 표시됩니다: {{ui:archPart.relief}}, 분할(창살, 판넬, 판자), {{ui:archPart.arch}}, 지붕창의 {{ui:archPart.roofAngle}}, 간판의 {{ui:archPart.text}}, 연기 발생기를 위한 {{ui:archPart.hollow}}와 {{ui:archPart.smokeDia}}, 그리고 뒤에서 투명 필름을 끼우기 위한 {{ui:archPart.openPanes}}.
 - {{ui:archPart.bevel}}: 창턱과 돌림띠의 아래쪽이 경사져 있어 부품을 서포트 없이 출력할 수 있습니다.
 - {{ui:archPart.barWidth}}(창살이 있는 창문과 문): 창살의 너비입니다. 따로 정하지 않으면 크기를 따라가서 작은 창에서는 가늘어집니다. 0.4 mm 노즐이면 0.8~1 mm로 하세요. 12 × 8 mm 창에서도 출력됩니다. 창을 줄일 때는 {{ui:archPart.width}}와 {{ui:archPart.height}}를 쓰세요. 상자를 끌면 창살도 함께 늘어나고 줄어듭니다.
@@ -453,3 +454,9 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 위에서 보면 홈은 사용자 반대쪽을 향합니다. 부품을 걸었을 때 위쪽을 향하도록 형태를 돌리세요. 공간의 평평한 천장은 짧은 브리지라서 서포트 없이 출력됩니다.
 
 ![구멍 형태의 열쇠구멍 걸이. 속성에 머리 구멍, 슬롯 길이, 축 슬롯, 턱이 표시됩니다.](shot:keyhole)
+
+## 블록
+
+{{ui:library.section.bricks}}에는 이미 가진 블록의 돌기에 끼워지는 블록이 있습니다: 플레이트, 블록, 타일, 베이스판, 경사 블록, 원형 블록, 원뿔, 코너 플레이트, 아치, 구멍 블록. 속성의 {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}}, {{ui:brick.plates}}로 어떤 크기든 만들 수 있고, {{ui:brick.play}}로 프린터에 맞게 맞춤을 조정합니다. 돌기에 글자나 제조사 이름이 없는 단순한 부품만 만듭니다. 블록은 돌기를 위로 하고 서포트 없이 출력하세요.
+
+이미 가지고 있는 LEGO® 블록의 스터드에 맞습니다. LEGO는 LEGO 그룹의 상표이며, LEGO 그룹은 layerling을 후원, 승인 또는 보증하지 않습니다.

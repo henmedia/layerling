@@ -128,6 +128,8 @@ Vertailupiste on paljas merkki tilassa, kuten lyijykynän merkki tai merkintäpi
 - Pisteet tallentuvat suunnitelmaan, eivät päädy mihinkään vientiin ja ne näytetään tai piilotetaan yhdessä muistiinpanojen kanssa valinnalla {{ui:visibility.notes}} ([[Shift]]+[[N]]).
 - Tekoäly voi merkitä, listata ja poistaa niitä työkaluilla `layerling_add_reference_points`, `layerling_list_reference_points` ja `layerling_remove_reference_points`.
 
+**Apuviivat:** Napsauta kappaletta hiiren kakkospainikkeella ja valitse {{ui:contextMenu.guideLine}} asettaaksesi katkoviivaisia apuviivoja yläpinnan yhden tai useamman reunan suuntaisesti etäisyydellä millimetreinä (positiivinen = sisäänpäin, negatiivinen = ulospäin, 0 = reunalla). Jokainen viiva ulottuu aktiivisen alustan reunoihin, sitä ei koskaan tulosteta, ja se näytetään tai piilotetaan yhdessä vertailupisteiden kanssa ({{ui:visibility.notes}}). Siirrettävät ja skaalattavat muodot tarttuvat reunoillaan ja keskeltään apuviivoihin, ja kahden apuviivan leikkauspiste toimii myös tartuntapisteenä. Napsauta apuviivan oranssia kahvaa tarkastellaksesi tai poistaaksesi sen, tai käytä {{ui:contextMenu.removeAllGuideLines}}. Tekoäly voi lisätä, listata ja poistaa niitä komennoilla `layerling_add_guide_lines`, `layerling_list_guide_lines` ja `layerling_remove_guide_lines`.
+
 ## Viitekuvat
 
 Viitekuva on kuva, jonka mukaan osia kohdistetaan: aseta valokuva piirilevystä kotelonsa pohjalle ja sijoita kiinnitystolpat, reiät ja liittimien aukot suoraan sen päälle. Se on apukuva, ei kappale: sitä ei koskaan tulosteta, ei koskaan viedä (STL, 3MF, OBJ, STEP, SVG), se ei koskaan kuulu ryhmään, nippuun tai leikkaukseen, ja tulostusarvio jättää sen pois.

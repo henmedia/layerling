@@ -919,7 +919,7 @@ export type HingeLocalPart = Pick<WorkplaneShape, "kind" | "x" | "z" | "elevatio
  * hinge's clips are opened the same way, each on its own round the pin: a box
  * for the slot and two boxes turned 45 degrees for the lead-in.
  */
-export function hingeLocalParts(shape: HingeShapeFields): HingeLocalPart[] {
+export function hingeLocalParts(shape: HingeShapeFields, options?: { raisedBoreInset?: number }): HingeLocalPart[] {
   const plan = hingePlan(shape);
   const { width, depth, radius, leaf, leafStart: e, leafStartB: eB, lift, knuckleLength, pinRadius, boreRadius, cornerRadius: r } = plan;
   const half = depth / 2;
@@ -995,9 +995,12 @@ export function hingeLocalParts(shape: HingeShapeFields): HingeLocalPart[] {
       parts.push({ kind: "tube", ...lying(center, radius * 2, knuckleLength), bevel: radius - boreRadius, ...own });
       if (pointed) parts.push(point(center, boreRadius, plan.tipB, index));
       // Raised, the strip under the knuckle starts in the tube's wall where the bore ends at the leaf's height nearest the
-      // axis, so the pin stays free and the leaf still reaches the knuckle.
+      // axis, so the pin stays free and the leaf still reaches the knuckle. When folded, exact tangency to the bore can
+      // make OCCT fuse invalid; callers may pass a small `raisedBoreInset` fallback to step slightly into the tube wall.
       const near = Math.max(0, lift - radius, radius - lift - leaf);
-      const from = lift > 0 ? Math.sqrt(Math.max(0, boreRadius * boreRadius - near * near)) : 0;
+      const tangentFrom = lift > 0 ? Math.sqrt(Math.max(0, boreRadius * boreRadius - near * near)) : 0;
+      const inset = lift > 0 && options?.raisedBoreInset ? Math.min(options.raisedBoreInset, (radius - boreRadius) * 0.25, Math.max(0, eB - tangentFrom - 0.05)) : 0;
+      const from = tangentFrom + inset;
       const under: HingeLocalPart = { kind: "box", x: center, z: (from + eB) / 2, elevation: lift, width: knuckleLength, depth: eB - from, height: leaf, ...own };
       parts.push(under);
       folding.add(under);
@@ -1029,4 +1032,50 @@ export function hingeLocalParts(shape: HingeShapeFields): HingeLocalPart[] {
     });
   }
   return parts;
+}
+
+/**
+ * A hinge scaled the same in all three directions (Keep proportions, a percentage, a handle with Shift, a group opened
+ * again, the AI tool; Discussion #2845) keeps its pin, leaf, cones, corners and knuckles in the same proportion to its
+ * knuckle: left in millimetres the pin stayed 3 mm in a hinge twice the size and rattled in its bores. A change of one
+ * size, or of two, is the user's own and leaves them alone. Sizes snapped to a grid are not quite alike, so the three
+ * may differ by `UNIFORM_SCALE_TOLERANCE`, as long as each of them really moved. The play is a printer's, not a size, and stays.
+ */
+const UNIFORM_SCALE_TOLERANCE = 0.05;
+
+export function hingeScaledPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (shape.kind !== "hinge") return patch;
+  const ratio = (next: number | undefined, current: number | undefined) => (Number.isFinite(next) && (next as number) > 0 && (current ?? 0) > 0 ? (next as number) / (current as number) : NaN);
+  const factor = ratio(patch.height, shape.height);
+  const widthFactor = ratio(patch.width, shape.width);
+  const depthFactor = ratio(patch.depth, shape.depth ?? shape.size ?? shape.width);
+  if (!Number.isFinite(factor) || Math.abs(factor - 1) < 1e-6) return patch;
+  if (!Number.isFinite(widthFactor) || !Number.isFinite(depthFactor)) return patch;
+  // Every size has to have moved, the same way and by a like amount: a height alone changed by a few per cent (or one
+  // step of a drag along one axis) is not a scale all round, however close the other two stay to it.
+  const steps = [widthFactor, depthFactor, factor].map((value) => Math.log(value));
+  const magnitudes = steps.map((step) => Math.abs(step));
+  if (steps.some((step) => Math.sign(step) !== Math.sign(steps[2]!)) || Math.min(...magnitudes) < 0.5 * Math.max(...magnitudes)) return patch;
+  if (Math.abs(widthFactor / factor - 1) > UNIFORM_SCALE_TOLERANCE || Math.abs(depthFactor / factor - 1) > UNIFORM_SCALE_TOLERANCE || Math.abs(widthFactor / depthFactor - 1) > UNIFORM_SCALE_TOLERANCE) return patch;
+  const clearance = normalizeHingeClearance(shape.hingeClearance);
+  const style = normalizeHingeStyle(shape.hingeStyle, shape.hingePinless);
+  const height = patch.height as number;
+  const next: Partial<WorkplaneShape> = {};
+  const pin = normalizeHingePinDiameter(normalizeHingePinDiameter(shape.hingePinDiameter, shape.height, clearance) * factor, height, clearance);
+  next.hingePinDiameter = pin;
+  // A cone has one knuckle's length to grow in, not the whole hinge's.
+  const knuckle = normalizeHingeKnuckleWidth(shape.hingeKnuckleWidth);
+  const scaledKnuckle = knuckle !== undefined ? normalizeHingeKnuckleWidth(knuckle * factor) : undefined;
+  const knuckleLength = hingePlan({ ...shape, ...patch, hingePinDiameter: pin, ...(scaledKnuckle !== undefined && !("hingeKnuckleWidth" in patch) ? { hingeKnuckleWidth: scaledKnuckle } : {}) }).knuckleLength;
+  // The leaf is always written: left to its default it kept the old thickness while the pin grew.
+  const leaf = normalizeHingeLeafThickness(shape.hingeLeafThickness, shape.height, normalizeHingePinDiameter(shape.hingePinDiameter, shape.height, clearance), clearance, style) * factor;
+  const maxLeaf = hingeMaxLeafThickness(height, pin, clearance, style, shape.hingeLeafStyle === "raised");
+  next.hingeLeafThickness = clamp(leaf, Math.min(MIN_HINGE_LEAF_THICKNESS, maxLeaf), maxLeaf);
+  const cone = shape.hingeConeSize;
+  if (cone !== undefined && cone > 0) next.hingeConeSize = Math.max(0.6, Math.min(cone * factor, Math.max(0.6, hingeLargestConeSize(knuckleLength, height, clearance))));
+  const corner = shape.hingeCornerRadius;
+  if (corner !== undefined && corner > 0) next.hingeCornerRadius = corner * factor;
+  if (scaledKnuckle !== undefined) next.hingeKnuckleWidth = scaledKnuckle;
+  for (const key of Object.keys(next) as Array<keyof typeof next>) if (key in patch) delete next[key];
+  return { ...patch, ...next };
 }

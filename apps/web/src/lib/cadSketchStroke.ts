@@ -1,5 +1,9 @@
 import { JoinType, type BoundingBox, type OcctKernel, type ShapeHandle } from "occt-wasm";
+import { tessellateCappingFlatGaps } from "@/lib/cadRuledStrips";
+import { EdgeTable } from "@/lib/edgeTable";
+import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { sketchCadDeflection } from "@/lib/sketchCadDeflection";
 import { cadSketchRegions, orderedCadSketchPaths, type OrderedCadSketchPath } from "@/lib/sketchCadProfile";
 import { pathWire } from "@/lib/sketchCadWire";
 import { sampledPath } from "@/lib/sketchStroke";
@@ -35,12 +39,84 @@ function hasSpikeCorner(path: OrderedCadSketchPath): boolean {
   return false;
 }
 
+/** An offset wire edge shorter than this, in mm, may extrude into a sliver face that cracks the tessellated mesh. */
+export const MIN_OFFSET_EDGE = 1e-4;
+
+/**
+ * Whether an indexed mesh has any boundary or non-manifold edge at the same quantization as `analyzeTriangleSoup`,
+ * checked directly on the indexed mesh without unindexing.
+ */
+function hasOpenOrNonManifoldEdges(mesh: { positions: Float32Array; indices: Uint32Array; triangleCount: number }): boolean {
+  const { positions, indices, triangleCount } = mesh;
+  if (triangleCount === 0) return true;
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let minZ = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  let maxZ = Number.NEGATIVE_INFINITY;
+  for (let index = 0; index < positions.length; index += 3) {
+    const x = positions[index];
+    const y = positions[index + 1];
+    const z = positions[index + 2];
+    if (x < minX) minX = x;
+    if (y < minY) minY = y;
+    if (z < minZ) minZ = z;
+    if (x > maxX) maxX = x;
+    if (y > maxY) maxY = y;
+    if (z > maxZ) maxZ = z;
+  }
+  const largestDimension = Math.max(maxX - minX, maxY - minY, maxZ - minZ);
+  const quantization = Math.max(largestDimension * 1e-7, 1e-9);
+  const { ids } = weldFlatOnGrid(positions, quantization);
+  const edges = new EdgeTable(triangleCount * 3);
+  const edgeUses = new Uint8Array(edges.capacity);
+  let boundaryEdges = 0;
+  for (let triangle = 0; triangle < triangleCount; triangle += 1) {
+    const a = ids[indices[triangle * 3]];
+    const b = ids[indices[triangle * 3 + 1]];
+    const c = ids[indices[triangle * 3 + 2]];
+    for (let side = 0; side < 3; side += 1) {
+      const u = side === 0 ? a : side === 1 ? b : c;
+      const v = side === 0 ? b : side === 1 ? c : a;
+      const slot = edges.slot(u, v);
+      const uses = edgeUses[slot] + 1;
+      if (uses > 2) return true;
+      edgeUses[slot] = uses;
+      boundaryEdges += uses === 1 ? 1 : -1;
+    }
+  }
+  return boundaryEdges !== 0;
+}
+
+/**
+ * Tessellates a fresh copy of `solid` (so `solid` keeps no cached triangulation for `toBREP`) with the sketch's
+ * deflection and checks whether a micro-edge sliver actually cracked the mesh into boundary or non-manifold edges.
+ */
+export function hasCrackedOffsetMesh(cad: OcctKernel, solid: ShapeHandle, profile: SketchProfile): boolean {
+  const copy = cad.copy(solid);
+  try {
+    const deflection = sketchCadDeflection(profile);
+    const mesh = tessellateCappingFlatGaps(cad, copy, {
+      linearDeflection: deflection.linear,
+      angularDeflection: deflection.angular,
+    });
+    return hasOpenOrNonManifoldEdges(mesh);
+  } finally {
+    try {
+      cad.release(copy);
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
+    }
+  }
+}
+
 /**
  * The area inside an outline as a flat prism `height` tall, the outline moved out by `delta` (in by a negative one). Null when
  * the kernel cannot move it. An outline with a neck thinner than twice the way in comes back as several wires, one for each
  * piece the neck parts: a prism each, together. Moved out, a slot that closes leaves a wire around what it shut in: a hole.
  */
-function filledLoop(cad: OcctKernel, path: OrderedCadSketchPath, delta: number, join: number, height: number): ShapeHandle | null | "closed" {
+function filledLoop(cad: OcctKernel, path: OrderedCadSketchPath, delta: number, join: number, height: number, state: { microEdge: boolean }): ShapeHandle | null | "closed" {
   const owned: ShapeHandle[] = [];
   const keep = (handle: ShapeHandle) => {
     owned.push(handle);
@@ -54,6 +130,11 @@ function filledLoop(cad: OcctKernel, path: OrderedCadSketchPath, delta: number, 
     const pieces = cad.isWire(offset) ? [offset] : cad.getSubShapes(offset, "wire").map(keep);
     // Moved in so far that nothing is left: the kernel gives an empty compound. The caller decides what that means.
     if (pieces.length === 0) return delta < 0 ? "closed" : null;
+    // offsetWire2D on a smooth spline with a slight kink can emit a 0–1e-5 mm degenerate edge whose extruded sliver cracks
+    // the mesh; remember it so we only pay for a tessellation soundness check when such a micro-edge is present.
+    if (!state.microEdge && pieces.some((piece) => cad.getSubShapes(piece, "edge").map(keep).some((edge) => cad.curveLength(edge) < MIN_OFFSET_EDGE))) {
+      state.microEdge = true;
+    }
     let faces = pieces.map((piece) => keep(cad.makeFace(piece)));
     // A long outline that runs close past itself, as a traced QR code does, can come out crossing itself: the fuse then drops
     // the piece without a word and the rest is still a valid solid (#1195). The polygon stroke does it then.
@@ -83,12 +164,12 @@ function filledLoop(cad: OcctKernel, path: OrderedCadSketchPath, delta: number, 
 }
 
 /** The material of one region - its outline and the holes in it - moved out by `delta` (the holes shrink then). */
-function regionPrism(cad: OcctKernel, region: ReturnType<typeof cadSketchRegions>[number], delta: number, join: number, height: number): ShapeHandle | null {
-  const filled = filledLoop(cad, region.outer, delta, join, height);
+function regionPrism(cad: OcctKernel, region: ReturnType<typeof cadSketchRegions>[number], delta: number, join: number, height: number, state: { microEdge: boolean }): ShapeHandle | null {
+  const filled = filledLoop(cad, region.outer, delta, join, height, state);
   if (!filled || filled === "closed") return null;
   let solid = filled;
   for (const hole of region.holes) {
-    const hollow = filledLoop(cad, hole, -delta, join, height + 2);
+    const hollow = filledLoop(cad, hole, -delta, join, height + 2, state);
     // A hole the widening has closed leaves nothing to cut, as in the widened text (cadProfileSolid.ts); before, the whole
     // exact body was given up for the polygon stroke (Antigravity round 32). An outline that vanishes stays a failure.
     if (hollow === "closed" && delta > 0) continue;
@@ -128,14 +209,15 @@ export function buildStrokedSketchSolid(cad: OcctKernel, profile: SketchProfile,
           : stroke.align === "shrink"
             ? [-stroke.width, null]
             : [stroke.width / 2, -stroke.width / 2];
+    const state = { microEdge: false };
     let result: ShapeHandle | null = null;
     const pieceBoxes: BoundingBox[] = [];
     for (const region of regions) {
-      const outer = regionPrism(cad, region, outerDelta, join, height);
+      const outer = regionPrism(cad, region, outerDelta, join, height, state);
       if (!outer) return null;
       let piece = outer;
       if (innerDelta !== null) {
-        const inner = regionPrism(cad, region, innerDelta, join, height + 2);
+        const inner = regionPrism(cad, region, innerDelta, join, height + 2, state);
         if (!inner) return null;
         piece = cad.cut(outer, cad.translate(inner, 0, -1, 0));
       }
@@ -148,6 +230,14 @@ export function buildStrokedSketchSolid(cad: OcctKernel, profile: SketchProfile,
     const box = cad.getBoundingBox(result, false);
     const reach = 1e-3;
     if (pieceBoxes.some((piece) => piece.xmin < box.xmin - reach || piece.xmax > box.xmax + reach || piece.zmin < box.zmin - reach || piece.zmax > box.zmax + reach)) return null;
+    if (state.microEdge && hasCrackedOffsetMesh(cad, result, profile)) {
+      try {
+        cad.release(result);
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
+      }
+      return null;
+    }
     return result;
   } catch (error) {
     // A kernel that has crashed is for the caller to reset; any other failure is the polygon route's to handle.

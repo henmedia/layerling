@@ -128,6 +128,8 @@ Titik rujukan ialah tanda kosong dalam ruang, seperti tanda pensel atau titik su
 - Titik disimpan dalam reka bentuk, tidak muncul dalam sebarang eksport, dan dipaparkan atau disembunyikan bersama nota melalui {{ui:visibility.notes}} ([[Shift]]+[[N]]).
 - AI boleh menandakan, menyenaraikan dan membuangnya dengan `layerling_add_reference_points`, `layerling_list_reference_points` dan `layerling_remove_reference_points`.
 
+**Garis panduan:** Klik kanan pada badan dan pilih {{ui:contextMenu.guideLine}} untuk meletakkan garis binaan putus-putus selari dengan satu atau lebih tepi muka atasnya, dengan ofset dalam mm (positif = ke dalam, negatif = ke luar, 0 = pada tepi). Setiap garis memanjang ke tepi plat aktif, tidak pernah dicetak, dan dipaparkan atau disembunyikan bersama titik rujukan ({{ui:visibility.notes}}). Bentuk yang diseret atau diubah saiz akan melekat dengan tepi dan tengahnya pada garis panduan, dan persilangan dua garis panduan turut bertindak sebagai titik lekat. Klik pemegang oren garis panduan untuk melihat atau memadamnya, atau gunakan {{ui:contextMenu.removeAllGuideLines}}. AI boleh menambah, menyenaraikan dan memadamnya dengan `layerling_add_guide_lines`, `layerling_list_guide_lines` dan `layerling_remove_guide_lines`.
+
 ## Imej rujukan
 
 Imej rujukan ialah gambar untuk menjajarkan bahagian: letakkan foto papan litar pada dasar bekasnya, dan tempatkan tiang penjarak, lubang serta potongan penyambung tepat di atasnya. Ia hanyalah panduan, bukan jasad: ia tidak pernah dicetak, tidak pernah dieksport (STL, 3MF, OBJ, STEP, SVG), tidak pernah menjadi sebahagian daripada kumpulan, himpunan atau potongan, dan anggaran cetakan mengabaikannya.

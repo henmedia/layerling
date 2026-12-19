@@ -17,6 +17,8 @@ Med musen:
 | dobbeltklikk på tomt arbeidsplan eller ved siden av platen | flytter visningen slik at stedet kommer i midten; visningen dreier så rundt det |
 | høyreklikk, deretter {{ui:contextMenu.centreView}} | flytter visningen slik at stedet under pekeren, på et legeme eller på arbeidsplanet, kommer i midten; visningen dreier så rundt det |
 
+Dette er layerlings egne museknapper; med {{ui:workspace.mouseScheme}} i innstillingene bytter du dem til samme måte som i Fusion, SolidWorks eller sliceren din (se nedenfor).
+
 Hvor raskt hjulet zoomer, stiller du inn med {{ui:workspace.zoomSpeed}} i innstillingene under {{ui:workspace.controls}}: en glidebryter fra 1 til 14, som starter på 5. Den gjelder bare hjulet og styreflaten: knappene og tastene [[+]] og [[−]] zoomer alltid i de samme små trinnene. Ett hakk på et musehjul zoomer likt i alle nettlesere, mens en styreflate zoomer etter hvor langt du stryker. {{ui:workspace.panSpeed}} under den stiller inn hvor raskt visningen følger musen når du flytter den, en glidebryter fra 1 til 9: ved 5, der den starter, blir punktet du tar tak i liggende under pekeren.
 
 **Museknapper som i sliceren din.** Hvis du er vant til Bambu Studio eller OrcaSlicer, setter du {{ui:workspace.mouseScheme}} til {{ui:workspace.mouseSchemeSlicer}} i innstillingene under {{ui:workspace.controls}}. Å dra med venstre knapp på et tomt område dreier da visningen, høyre knapp forskyver den slik midtknappen gjør, og Shift sammen med å dra med venstre knapp tegner utvalgsrammen. Å dra i et legeme flytter det fortsatt, og et kort høyreklikk åpner fortsatt menyen. I en skisse forskyver også høyre knapp visningen.
@@ -152,10 +154,10 @@ Når et design inneholder mer enn én plate kan skrive ut, for eksempel en boks 
 ![To utskriftsplater ved siden av hverandre, med ett legeme på hver.](shot:build-plates)
 
 - Hver plate er like stor som arbeidsplanet, og platene ligger side om side til høyre for den første, med 20 mm mellomrom. Et legeme tilhører platen der midten av grunnflaten står, så å dra det over til siden flytter det til den andre platen. Et design kan ha opptil 12 plater.
-- Et klikk på en plate i linjen ser på den, og nye former, importerte filer og innlimte deler lander da på den. {{ui:plates.showAll}} viser alle sammen. Et dobbeltklikk på en plate, eller {{ui:plates.rename}}, gir den et navn som «Lokk», som skrives på platen.
+- Et klikk på en plate i linjen ser på den, og nye former, importerte filer og innlimte deler lander da på den. {{ui:plates.showAll}} viser alle sammen. Et dobbeltklikk på en plate, eller {{ui:plates.rename}}, gir den et navn som «Lokk», som skrives på platen. Et dobbeltklikk på en annen plate i 3D-visningen, eller {{ui:contextMenu.centreView}}, gjør den til den aktive platen.
 - {{ui:plates.selectBodies}}, knappen etter {{ui:plates.remove}}, velger alle synlige legemer på den aktive platen. Slik flytter du en hel plate over til et annet design: velg den, trykk [[Ctrl]]+[[C]] for å kopiere eller [[Ctrl]]+[[X]] for å klippe ut, åpne det andre designet, klikk på platen de skal ligge på, og trykk [[Ctrl]]+[[V]]. Delene lander på den platen lagt ut slik de sto. [[Delete]] tømmer platen i stedet.
 - En ny skisse på platen starter også på den aktive platen: skisseområdet viser den platen med legemene på den, og det ferdige legemet blir stående der.
-- {{ui:plates.moveLeft}} og {{ui:plates.moveRight}} endrer rekkefølgen, og legemene følger med platen sin. {{ui:plates.remove}} tar bort den aktive platen; legemene på den flyttes til den første platen på samme sted.
+- {{ui:plates.moveLeft}} og {{ui:plates.moveRight}} endrer rekkefølgen, og legemene følger med platen sin. {{ui:plates.remove}} tar bort den aktive platen; legemene på den flyttes til den første platen på samme sted. Den neste platen blir aktiv, og visningen dreier mot den.
 - {{ui:plates.arrange}} legger ut de valgte legemene, eller alle legemene, rad for rad på platene, med det største først og 5 mm mellomrom, og legger til plater så lenge det trengs. Et legeme som er større enn en plate, blir liggende der det er.
   Et utvalg starter på platen det står på, eller på den aktive platen når det ligger på flere, og fortsetter på de neste platene, aldri tilbake til tidligere; det som ikke får plass, blir liggende der det er.
 - {{ui:plates.perRow}}, listen ved siden av, bestemmer hvor mange plater som står på én rad: åtte plater kan stå som to rader à fire. Neste rad ligger foran, og legemene følger med platene sine; Angre gjenoppretter radene og legemene sammen.
@@ -251,6 +253,7 @@ Skissevisningen har sine egne farger: {{ui:workspace.sketchBackground}} for vind
 {{ui:workspace.doubleClickOpensSketch}} avgjør om et dobbeltklikk på en ekstrudert skisse åpner skissen igjen, som i Tinkercad, og {{ui:workspace.doubleClickOpensGroup}} avgjør om et dobbeltklikk på en gruppe eller en bunt åpner den for redigering. {{ui:workspace.doubleClickCentersView}} avgjør om et dobbeltklikk på tomt arbeidsplan flytter visningen til det stedet.
 
 {{ui:workspace.objectSnap}} lar kantene og midten av en form feste seg til andre former mens du drar den; rutenettmenyen nederst til høyre har den samme bryteren. {{ui:workspace.cruise}} gjør at en ny form henger på musepekeren og lander på flaten under den, som Cruise i Tinkercad; slått av dukker en ny form opp midt på platen. Mer i [Velge og ordne](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (i rutenettmenyen: {{ui:inspector.snapHighlight}}) lar en tynn, gjennomsiktig plate stå på hver linje en form fanges av mens du drar eller endrer størrelsen, kraftigere der en hel flate flukter. Det er av til du slår det på.
 
 ### Kontroller: mus og kamera
 

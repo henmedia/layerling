@@ -170,8 +170,15 @@ const listeners = new Set<() => void>();
  */
 export function subscribeToLanguage(listener: () => void) {
   listeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== LANGUAGE_STORAGE_KEY && event.key !== null) return;
+    const next = detectLanguage();
+    if (next !== requested) void setLanguage(next, false);
+  };
+  if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
+    if (typeof window !== "undefined") window.removeEventListener("storage", onStorage);
   };
 }
 

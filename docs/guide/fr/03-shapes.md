@@ -219,7 +219,7 @@ Des rainures, un moletage, un nid d'abeille ou des picots sur un corps, pour une
 
 Des copies empilées en couches selon Z, comme un treillis ou une pile d'anneaux, ne sont pas une texture de surface : le {{ui:editor.tool.array}} les fait avec {{ui:array.layers}}.
 
-1. Choisissez le {{ui:inspector.surfacePattern}}, son {{ui:inspector.surfaceSpacing}} et sa {{ui:inspector.surfaceDepth}}. Le {{ui:inspector.surfaceDirection}} indique s'il entre dans le corps ou en ressort. Pour les {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} propose {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} et {{ui:surfaceTexture.bumpFlat}}. Sous {{ui:inspector.surfaceBumpGrid}}, ils sont {{ui:surfaceTexture.bumpGridStaggered}}, une rangée sur deux décalée d'un demi-espacement, ou en {{ui:surfaceTexture.bumpGridStraight}}.
+1. Choisissez le {{ui:inspector.surfacePattern}}, son {{ui:inspector.surfaceSpacing}} et sa {{ui:inspector.surfaceDepth}}. Le {{ui:inspector.surfaceDirection}} indique s'il entre dans le corps ou en ressort. Pour les {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} propose {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} et {{ui:surfaceTexture.bumpFlat}}. Sous {{ui:inspector.surfaceBumpGrid}}, ils sont {{ui:surfaceTexture.bumpGridStaggered}}, une rangée sur deux décalée d'un demi-espacement, ou en {{ui:surfaceTexture.bumpGridStraight}}. La liste présente les motifs par groupes : {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} et {{ui:inspector.surfacePatternGroupOwn}}.
 2. Sous {{ui:inspector.surfaceProjection}}, prenez {{ui:surfaceTexture.cylinder}} pour les corps ronds comme une tasse, un bouton ou une poignée. Le motif fait le tour de l'{{ui:inspector.surfaceAxis}}, et le pas est un peu arrondi pour qu'un nombre entier de rainures ou de cellules fasse le tour : le motif se referme sans jointure. {{ui:surfaceTexture.allRound}} convient aux corps qui ne sont pas ronds, {{ui:surfaceTexture.flatProjection}} à un couvercle ou une plaque vus de dessus. Laissez {{ui:surfaceTexture.auto}} et Layerling choisit pour vous : {{ui:surfaceTexture.cylinder}} sur les corps ronds et sur les corps anguleux debout comme une boîte – le motif suit alors le contour et fait le tour des arêtes sans jointure, un motif en relief s'y arrondit –, {{ui:surfaceTexture.allRound}} sur les autres corps anguleux. Sur une sphère ou un autre corps arrondi de tous côtés, un motif posé autour de l'axe se resserre vers le haut et s'y rejoint en étoile. Pour {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} et {{ui:surfaceTexture.topographic}}, il y a {{ui:surfaceTexture.even}}, que {{ui:surfaceTexture.auto}} choisit déjà sur une sphère et les corps bombés semblables : le motif est réparti uniformément sur la surface elle-même, aussi grand en haut qu'au milieu. Avec {{ui:inspector.surfaceTopFree}} à 0, il va jusqu'au sommet.
 3. Cliquez sur {{ui:inspector.surfaceApply}}. Un grand corps demande quelques secondes ; vous pouvez continuer à travailler pendant ce temps.
 
@@ -338,7 +338,7 @@ Avec {{ui:patties.group.figures}}, une seule figure est répétée : un cœur, u
 
 {{ui:inspector.pattiesSvg}}, sous les réglages, enregistre le bord de la plaque et chaque figure sous forme de dessin en millimètres, pour une découpeuse laser ou un plotter de découpe.
 
-Une plaque à motif est un maillage, comme un modèle importé : elle se groupe, se coupe et s'exporte en STL ou 3MF ; un export STEP la laisse de côté.
+Une plaque à motif est un corps exact : elle accepte congés, chanfreins et perçages et passe dans l'export STEP. Les motifs très grands restent un maillage, qui se groupe, se coupe et s'exporte en STL ou 3MF.
 
 ## Un cadre photo
 
@@ -355,13 +355,14 @@ Une plaque à motif est un maillage, comme un modèle importé : elle se groupe,
 
 La ligne sous les réglages indique la taille maximale de la vitre, du passe-partout et du fond, la partie visible de l'image et la profondeur de la feuillure. Quand la feuillure demande plus de place que la moulure n'en a, la moulure est construite plus haute ou plus large, et la ligne le signale aussi.
 
-Pour l'instant, un cadre plus grand que le plateau d'impression peut être coupé avec {{ui:editor.tool.split}}. Un cadre photo est un maillage, comme un modèle importé : il se groupe, se coupe et s'exporte en STL ou 3MF ; un export STEP le laisse de côté.
+Pour l'instant, un cadre plus grand que le plateau d'impression peut être coupé avec {{ui:editor.tool.split}}. Un cadre photo au bord extérieur lisse est un corps exact : il accepte congés, chanfreins et perçages et passe dans l'export STEP. Les cadres à bord extérieur décoré restent un maillage, qui se groupe, se coupe et s'exporte en STL ou 3MF.
 
 ## Éléments pour maisons miniatures
 
 Portes, fenêtres, devantures, lucarnes, cheminées, gargouilles et enseignes pour une maison miniature ou un réseau de train : la bibliothèque les range sous {{ui:library.section.architecture}}, une tuile par style. Une tuile ajoute un élément de son style ; dans la carte de l'élément, tu choisis l'un des 62 éléments sous {{ui:archPart.model}}, en filtrant avec {{ui:archPart.style}} ou avec un mot dans {{ui:archPart.search}}. L'élément est construit à partir de ses réglages, tout peut donc être modifié à tout moment :
 
 - {{ui:archPart.width}} et {{ui:archPart.height}} reconstruisent l'élément à cette taille : les arcs et les briques gardent leur forme. Tirer sur les poignées ne fait que l'étirer.
+- {{ui:archPart.scale}} fixe l'échelle de modélisme ferroviaire dans laquelle l'élément est construit : O, H0, TT, N, ou {{ui:archPart.scaleOwn}} pour toute autre, par exemple 1:100. Le catalogue est dessiné à l'échelle O (1:45) ; à une autre échelle, {{ui:archPart.width}}, {{ui:archPart.height}} et {{ui:archPart.relief}} diminuent ou augmentent ensemble, et le prochain élément pris dans la bibliothèque commence à la même échelle. Avec {{ui:inspector.keepProportions}} activé, une nouvelle valeur de {{ui:archPart.width}} entraîne {{ui:archPart.height}} et {{ui:archPart.relief}}, et inversement ; [[Maj]]+[[Enter]] dans le champ fait de même pour une seule modification.
 - Les lignes en dessous montrent ce que cet élément possède : {{ui:archPart.relief}}, ses divisions (petits-bois, panneaux, planches), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pour une lucarne, {{ui:archPart.text}} pour une enseigne, {{ui:archPart.hollow}} avec {{ui:archPart.smokeDia}} pour un générateur de fumée, et {{ui:archPart.openPanes}} pour glisser un film transparent par l'arrière.
 - {{ui:archPart.bevel}} : les appuis et corniches sont inclinés en dessous, l'élément s'imprime donc sans supports.
 - {{ui:archPart.barWidth}} (fenêtres et portes à petits-bois) : la largeur des petits-bois. Sans valeur propre, ils suivent la taille et deviennent fins sur une petite fenêtre. Pour une buse de 0,4 mm, mets 0,8 à 1 mm : ils s'impriment même sur une fenêtre de 12 × 8 mm. Réduis la fenêtre avec {{ui:archPart.width}} et {{ui:archPart.height}} : tirer sur le cadre étire aussi les petits-bois.
@@ -453,3 +454,9 @@ La ligne sous {{ui:pipeClamp.parts}} indique la vis (ISO 4762) et l'écrou à ac
 Vue de dessus, la fente pointe à l'opposé de vous : tournez la forme pour qu'elle pointe vers le haut de la pièce une fois accrochée. Le plafond plat de la chambre est un petit pont, qui s'imprime sans supports.
 
 ![Une encoche en trou de serrure en perçage, avec trou de tête, longueur de fente, fente de tige et lèvre dans les propriétés.](shot:keyhole)
+
+## Briques de construction
+
+Sous {{ui:library.section.bricks}}, la bibliothèque propose des briques à emboîter qui tiennent sur les tenons des briques que vous avez déjà : plaques, briques, plaques lisses, plaques de base, pentes, briques rondes, cônes, plaques d'angle, arches et briques avec trous. Dans les propriétés, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} et {{ui:brick.plates}} en font n'importe quelle taille, et {{ui:brick.play}} règle l'ajustement à votre imprimante. Seules des pièces simples sont créées, sans inscription sur les tenons ni nom de fabricant. Imprimez les briques tenons vers le haut, sans supports.
+
+S'adapte aux tenons des briques LEGO® que vous avez déjà. LEGO est une marque du groupe LEGO, qui ne sponsorise, n'autorise ni ne soutient layerling.
