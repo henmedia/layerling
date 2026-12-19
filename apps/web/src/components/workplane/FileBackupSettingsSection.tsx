@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { formatFileSize } from "@/lib/formatFileSize";
 import { t } from "@/lib/i18n";
+import { localizedError } from "@/lib/userErrors";
 import {
   REMINDER_DAY_OPTIONS,
   SNAPSHOT_COUNT,
@@ -68,7 +69,7 @@ export function FileBackupSettingsSection({ canShowBackups = true }: { canShowBa
     try {
       await chooseBackupFolder();
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : String(error));
+      setProblem(localizedError(error instanceof Error ? error.message : String(error)));
     }
     refresh();
   };
