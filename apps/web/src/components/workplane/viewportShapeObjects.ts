@@ -64,6 +64,7 @@ import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
+import { createBrickGeometry } from "@/lib/brickGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
 import { buildGroupDisplayMesh, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
@@ -625,6 +626,16 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     platformOpeningWidth: shape.platformOpeningWidth,
     platformOpeningOffset: shape.platformOpeningOffset,
     platformKernel: shape.kind === "gratingPlatform" ? manifoldRevision() : undefined,
+    brickType: shape.brickType,
+    brickLength: shape.brickLength,
+    brickWidth: shape.brickWidth,
+    brickPlates: shape.brickPlates,
+    brickStuds: shape.brickStuds,
+    brickHollow: shape.brickHollow,
+    brickScale: shape.brickScale,
+    brickPlay: shape.brickPlay,
+    brickArm: shape.brickArm,
+    brickKernel: shape.kind === "brick" ? manifoldRevision() : undefined,
     hingeKnuckles: shape.hingeKnuckles,
     hingeKnuckleWidth: shape.hingeKnuckleWidth,
     hingeConeSize: shape.hingeConeSize,
@@ -1399,6 +1410,16 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     platformOpeningWidth: shape.platformOpeningWidth,
     platformOpeningOffset: shape.platformOpeningOffset,
     platformKernel: shape.kind === "gratingPlatform" ? manifoldRevision() : undefined,
+    brickType: shape.brickType,
+    brickLength: shape.brickLength,
+    brickWidth: shape.brickWidth,
+    brickPlates: shape.brickPlates,
+    brickStuds: shape.brickStuds,
+    brickHollow: shape.brickHollow,
+    brickScale: shape.brickScale,
+    brickPlay: shape.brickPlay,
+    brickArm: shape.brickArm,
+    brickKernel: shape.kind === "brick" ? manifoldRevision() : undefined,
     hingeKnuckles: shape.hingeKnuckles,
     hingeKnuckleWidth: shape.hingeKnuckleWidth,
     hingeConeSize: shape.hingeConeSize,
@@ -3559,6 +3580,9 @@ export function createShapeObject(
     case "gratingPlatform":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createGratingPlatformGeometry({ ...shape, width, depth, height })), material, shape);
       break;
+    case "brick":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createBrickGeometry({ ...shape, width, depth, height })), material, shape);
+      break;
     case "icosahedron":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => new THREE.IcosahedronGeometry(size / 2, 1)), material, shape);
       break;
@@ -4138,7 +4162,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;

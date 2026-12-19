@@ -451,3 +451,7 @@ La ligne sous {{ui:pipeClamp.parts}} indique la vis (ISO 4762) et l'écrou à ac
 Vue de dessus, la fente pointe à l'opposé de vous : tournez la forme pour qu'elle pointe vers le haut de la pièce une fois accrochée. Le plafond plat de la chambre est un petit pont, qui s'imprime sans supports.
 
 ![Une encoche en trou de serrure en perçage, avec trou de tête, longueur de fente, fente de tige et lèvre dans les propriétés.](shot:keyhole)
+
+## Briques de construction
+
+Sous {{ui:library.section.bricks}}, la bibliothèque propose des briques à emboîter qui tiennent sur les tenons des briques que vous avez déjà : plaques, briques, plaques lisses, plaques de base, pentes, briques rondes, cônes, plaques d'angle, arches et briques avec trous. Dans les propriétés, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} et {{ui:brick.plates}} en font n'importe quelle taille, et {{ui:brick.play}} règle l'ajustement à votre imprimante. Seules des pièces simples sont créées, sans inscription sur les tenons ni nom de fabricant. Imprimez les briques tenons vers le haut, sans supports.

@@ -451,3 +451,7 @@ Raden under {{ui:pipeClamp.parts}} visar vilken skruv (ISO 4762) och mutter som 
 Sett uppifrån pekar spåret bort från dig: vrid formen så att det pekar mot delens ovansida som den hänger. Kammarens platta tak är en kort brygga, som skrivs ut utan stöd.
 
 ![En nyckelhålsupphängning som hål, med huvudhål, spårlängd, skaftspår och läpp i egenskaperna.](shot:keyhole)
+
+## Byggklossar
+
+Under {{ui:library.section.bricks}} har biblioteket byggklossar som passar på knopparna på de klossar du redan har: plattor, klossar, släta plattor, basplattor, takpannor, runda klossar, koner, hörnplattor, valv och klossar med hål. I egenskaperna ger {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} och {{ui:brick.plates}} vilken storlek som helst, och {{ui:brick.play}} anpassar passningen till din skrivare. Bara enkla delar görs, utan text på knopparna och utan märkesnamn. Skriv ut klossarna med knopparna uppåt, utan stöd.

@@ -33,6 +33,7 @@ Wat de bibliotheek te bieden heeft:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, de {{ui:shape.knurl}} voor handgrepen, {{ui:shape.patties}}, een plaat met een patroon voor sjablonen en stempels, en de {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** de {{ui:shape.ruler}}, die alleen een meetinstrument is en nooit in een export terechtkomt.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in negen stijlen voor ramen, deuren, daken en uithangborden), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} en {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** klembouwstenen met de gangbare noppenmaat in elke grootte: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, dakpannen, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}}, en grote en ministenen.
 
 Een driehoek krijg je op twee manieren: de {{ui:shape.polygon}} met drie zijden is een gelijkbenige driehoek, het "Roof" van Tinkercad, en de {{ui:shape.wedge}} is een rechthoekige driehoek. Beide zijn echte driehoekige prisma's. Voor een driehoekig gat kopieer je de vorm, maak je de kopie kleiner, markeer je hem als gat en lijn je hem uit met {{ui:editor.tool.centerOnWorkplane}} of {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centreert een driezijdige {{ui:shape.polygon}} op zijn eigen geometrische middelpunt in plaats van de omhullende doos, terwijl {{ui:editor.tool.centerOnWorkplane}} en {{ui:shape.wedge}} de omhullende doos gebruiken, de kleinste doos waar de vorm in past, dus een gehalveerd vierkant telt nog steeds als een heel vierkant. Opdrachten zoeken ([[Ctrl]]+[[K]]) vindt beide vormen ook onder "driehoek", en de veelhoek onder "dak". In de eigenschappen van de wig staat ook {{ui:prop.wedgeAngle}}, de hoek van de schuine kant ten opzichte van de plaat. Typ een hoek en de hoogte past zich aan bij dezelfde breedte, handig om een werkvlak op een vlak schuin te zetten.
 
@@ -451,3 +452,15 @@ De regel onder {{ui:pipeClamp.parts}} zegt welke bout (ISO 4762) en moer passen.
 Van boven gezien wijst de sleuf van je af: draai de vorm zo dat hij naar de bovenkant van het onderdeel wijst zoals het hangt. Het vlakke plafond van de kamer is een korte brug, die zonder ondersteuning print.
 
 ![Een sleutelgat-ophanging als gat, met kopgat, sleuflengte, schachtsleuf en lip in de eigenschappen.](shot:keyhole)
+
+## Bouwstenen
+
+Onder {{ui:library.section.bricks}} heeft de bibliotheek klembouwstenen die op de noppen passen van de stenen die je al hebt: platen, stenen, tegels, grondplaten, dakpannen, ronde stenen, kegels, hoekplaten, bogen en stenen met pengaten. Elk item is een begin; in de eigenschappen maak je er elke maat van. Ze worden gebouwd naar de maten die het systeem al tientallen jaren heeft: 8 mm van nop tot nop, een plaat 3,2 mm hoog en een steen drie platen hoog. Er ontstaan alleen eenvoudige onderdelen, zonder letters op de noppen, zonder poppetjes en zonder merknaam.
+
+- {{ui:brick.type}} wisselt de soort onderdeel. Plaat, steen, tegel en grondplaat zijn allemaal {{ui:brick.type.block}}: ze verschillen alleen in hoogte, noppen en onderkant.
+- {{ui:brick.commonSize}} kiest meteen een gangbare maat. {{ui:brick.length}} en {{ui:brick.width}} tellen noppen, {{ui:brick.plates}} telt platen: 1 is een plaat, 3 een steen. De regel eronder geeft de maat in mm en bij een dakpan de helling.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} geeft een tegel, {{ui:brick.studs.center}} een verspringplaat. {{ui:brick.hollow}} geeft de buisjes die de noppen eronder vasthouden; uitgeschakeld is de onderkant dicht, zoals bij een grondplaat.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} verdubbelt alles, {{ui:brick.scale.mini}} halveert het.
+- {{ui:brick.play}} stelt de passing af op je printer: print eerst een steen van 2 × 2 en probeer hem op stenen die je hebt. Te vast: 0,05 hoger; te los: lager.
+
+Het kader volgt de instellingen. Aan het kader trekken rekt het onderdeel alleen uit, en dan past het niet meer op andere stenen. Print stenen met de noppen omhoog, zonder ondersteuning.

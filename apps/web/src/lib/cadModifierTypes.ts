@@ -11,6 +11,7 @@ import type { PattiesSolidFields } from "@/lib/pattiesSolid";
 import type { SkadisCadHook } from "@/lib/skadisGeometry";
 import type { ArchSolidPlan } from "@/lib/archPartSolid";
 import type { LatchFields } from "@/lib/latchShape";
+import type { BrickSettings } from "@/lib/brick";
 import type { CagedLadderSolidFields, EntryStairsSolidFields, GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityLabelOutside, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, ShellEdges, ShellOpenings } from "@/types/layerling";
 
@@ -555,6 +556,7 @@ export type CadModifierEnclosurePart = (
   | { kind: "gratingPlatform"; fields: GratingPlatformSolidFields }
   | { kind: "entryStairs"; fields: EntryStairsSolidFields }
   | { kind: "cagedLadder"; fields: CagedLadderSolidFields }
+  | { kind: "brick"; fields: BrickSettings }
   | { kind: "rib"; fields: RibFields }
   | { kind: "pipeClamp"; fields: PipeClampFields }
 ) & {

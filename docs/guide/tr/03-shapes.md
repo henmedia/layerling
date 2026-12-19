@@ -451,3 +451,7 @@ Her kenarın kendi korkuluk anahtarı vardır. {{ui:gratingPlatform.postSpacing}
 Üstten bakıldığında yuva sizden uzağa bakar: şekli, parça asılıyken üst tarafına bakacak biçimde döndürün. Odanın düz tavanı kısa bir köprüdür ve desteksiz basılır.
 
 ![Delik olarak anahtar deliği askısı; özelliklerde baş deliği, yarık uzunluğu, gövde yarığı ve dudak yer alır.](shot:keyhole)
+
+## Yapı blokları
+
+{{ui:library.section.bricks}} bölümünde kütüphane, elinizdeki blokların çıkıntılarına oturan geçmeli bloklar sunar: plakalar, bloklar, düz plakalar, taban plakaları, eğimli bloklar, yuvarlak bloklar, koniler, köşe plakaları, kemerler ve delikli bloklar. Özelliklerde {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} ve {{ui:brick.plates}} istenen her boyutu verir; {{ui:brick.play}} geçmeyi yazıcınıza göre ayarlar. Yalnızca basit parçalar yapılır; çıkıntılarda yazı ve üretici adı yoktur. Blokları çıkıntılar yukarıda, desteksiz yazdırın.

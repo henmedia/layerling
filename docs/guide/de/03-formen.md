@@ -33,6 +33,7 @@ Was die Bibliothek bietet:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, die {{ui:shape.knurl}} für Griffe, {{ui:shape.patties}}, eine Platte mit Muster für Schablonen und Stempel, und der {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** das {{ui:shape.ruler}}, das nur ein Messwerkzeug ist und in keinem Export auftaucht.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in neun Stilen für Fenster, Türen, Dächer und Schilder), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} und {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** Klemmbausteine im üblichen Noppenmaß in jeder Größe: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, Dachsteine, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} sowie große und Mini-Steine.
 
 Ein Dreieck bekommst du auf zwei Wegen: Der {{ui:shape.polygon}} mit drei Seiten ist ein gleichschenkliges Dreieck, das „Dach“ aus Tinkercad, der {{ui:shape.wedge}} ein rechtwinkliges. Beide sind echte Dreiecksprismen. Für ein dreieckiges Loch kopierst du die Form, machst die Kopie kleiner, markierst sie als Aussparung und richtest sie mit {{ui:editor.tool.centerOnWorkplane}} oder {{ui:editor.tool.align}} aus. {{ui:editor.tool.align}} zentriert ein dreiseitiges {{ui:shape.polygon}} auf seinen eigenen geometrischen Mittelpunkt statt auf den Umgrenzungskasten, während {{ui:editor.tool.centerOnWorkplane}} und der {{ui:shape.wedge}} den Umgrenzungskasten nutzen, also den kleinsten Quader, der die Form umschließt; ein halbiertes Quadrat gilt deshalb weiter als ganzes Quadrat. Mit der Befehlssuche ([[Strg]]+[[K]]) findest du beide Formen auch unter „Dreieck“ und das Vieleck unter „Dach“. In den Eigenschaften des Keils steht außerdem {{ui:prop.wedgeAngle}}, der Winkel seiner Schräge zur Platte. Tippst du einen Winkel ein, ändert sich die Höhe passend bei gleicher Breite. Das hilft, wenn du eine Arbeitsebene auf einer Fläche schräg stellen willst.
 
@@ -451,3 +452,15 @@ Die Zeile unter {{ui:pipeClamp.parts}} nennt dir die passende Schraube (ISO 4762
 Von oben gesehen zeigt der Schlitz von dir weg: Dreh die Form so, dass er zur Oberseite des Teils zeigt, wie es hängt. Die flache Decke der Kammer ist eine kurze Brücke, die ohne Stützen druckt.
 
 ![Ein Schlüsselloch-Aufhänger als Aussparung, mit Kopfloch, Schlitzlänge, Schaftschlitz und Lippe in den Eigenschaften.](shot:keyhole)
+
+## Bausteine
+
+Unter {{ui:library.section.bricks}} hat die Bibliothek Klemmbausteine, die auf die Noppen der Steine passen, die du schon hast: Platten, Steine, Fliesen, Grundplatten, Dachsteine, Rundsteine, Kegel, Eckplatten, Bögen und Steine mit Steckloch. Jeder Eintrag ist ein Anfang; in den Eigenschaften machst du jede Größe daraus. Gebaut wird nach den Maßen, die das System seit Jahrzehnten hat: 8 mm von Noppe zu Noppe, eine Platte 3,2 mm hoch, ein Stein drei Platten hoch. Es entstehen nur schlichte Teile, ohne Schrift auf den Noppen, ohne Figuren und ohne Herstellernamen.
+
+- {{ui:brick.type}} wechselt die Art des Teils. Platte, Stein, Fliese und Grundplatte sind alle {{ui:brick.type.block}}: sie unterscheiden sich nur in Höhe, Noppen und Unterseite.
+- {{ui:brick.commonSize}} wählt sofort eine gängige Größe. {{ui:brick.length}} und {{ui:brick.width}} zählen Noppen, {{ui:brick.plates}} zählt Platten: 1 ist eine Platte, 3 ein Stein. Die Zeile darunter nennt die Größe in mm und bei einem Dachstein die Neigung.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} ergibt eine Fliese, {{ui:brick.studs.center}} eine Versatzplatte. {{ui:brick.hollow}} gibt die Röhren, die die Noppen darunter halten; ausgeschaltet ist die Unterseite voll wie bei einer Grundplatte.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} verdoppelt alles, {{ui:brick.scale.mini}} halbiert es.
+- {{ui:brick.play}} stellt die Passung auf deinen Drucker ein: Drucke zuerst einen 2 × 2-Stein und probiere ihn an Steinen, die du hast. Zu fest: um 0,05 erhöhen; zu locker: senken.
+
+Der Rahmen folgt den Einstellungen. Ziehen am Rahmen streckt das Teil nur, dann passt es nicht mehr auf andere Steine. Steine mit den Noppen nach oben drucken, ohne Stützen.

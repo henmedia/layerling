@@ -453,3 +453,7 @@ Linjen under {{ui:pipeClamp.parts}} viser hvilken skrue (ISO 4762) og møtrik de
 Set oppefra peger slidsen væk fra dig: drej formen, så den peger mod toppen af delen, som den hænger. Kammerets flade loft er en kort bro, der printes uden støtte.
 
 ![Et nøglehulsbeslag som hul, med hovedhul, slidslængde, skaftslids og læbe i egenskaberne.](shot:keyhole)
+
+## Byggeklodser
+
+Under {{ui:library.section.bricks}} har biblioteket byggeklodser, der passer på knopperne på de klodser, du allerede har: plader, klodser, fliser, grundplader, taghældninger, runde klodser, kegler, hjørneplader, buer og klodser med huller. I egenskaberne giver {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} og {{ui:brick.plates}} enhver størrelse, og {{ui:brick.play}} tilpasser pasningen til din printer. Der laves kun enkle dele uden skrift på knopperne og uden et mærkenavn. Print klodser med knopperne opad, uden støtte.

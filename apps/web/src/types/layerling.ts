@@ -63,6 +63,7 @@ export type ShapeKind =
   | "cagedLadder"
   | "entryStairs"
   | "gratingPlatform"
+  | "brick"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -455,6 +456,19 @@ export type ShapeCustomization = {
   platformOpening?: "none" | "front" | "back" | "left" | "right";
   platformOpeningWidth?: number;
   platformOpeningOffset?: number;
+  /**
+   * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
+   * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
+   */
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch";
+  brickLength?: number;
+  brickWidth?: number;
+  brickPlates?: number;
+  brickStuds?: "all" | "none" | "center";
+  brickHollow?: boolean;
+  brickScale?: "normal" | "large" | "mini";
+  brickPlay?: number;
+  brickArm?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /**
@@ -1935,6 +1949,19 @@ export type WorkplaneShape = {
   platformOpening?: "none" | "front" | "back" | "left" | "right";
   platformOpeningWidth?: number;
   platformOpeningOffset?: number;
+  /**
+   * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
+   * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
+   */
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch";
+  brickLength?: number;
+  brickWidth?: number;
+  brickPlates?: number;
+  brickStuds?: "all" | "none" | "center";
+  brickHollow?: boolean;
+  brickScale?: "normal" | "large" | "mini";
+  brickPlay?: number;
+  brickArm?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /**
