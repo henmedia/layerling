@@ -14,6 +14,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **View cube: a side view holds until you let it go:** A click on a side of the view cube, or the keys 1 to 6, now also holds the view to that side, for lining parts up: the side is shown flat, without perspective, the mouse and a 3D mouse no longer turn it, and panning and zooming still work. A lock on the corner of the cube shows it. Esc (after any open tool, keeping the selection), a click on the lock or the same side once more go back to the view from before, projection and zoom included; Home, a corner or edge of the cube, a drag on the cube, the arrow keys and the turntable of the presentation let it go where the view is. Switching the projection by hand while it holds is kept when it ends.
 
+- **Whole-project check, nineteenth pass, part 16 (export):** Export: SVG, section and drawing exports no longer fail on a name with the rare characters U+FFFE or U+FFFF, and exporting one file per plate twice gives byte-identical ZIP files.
+
 - **Whole-project check, nineteenth pass, part 1 (tool chains):** Tool chains: a body's own rotation point now stays where you put it when you add a surface texture or pattern, stretch or shorten the body or a part of a group, or take back an edge treatment after moving the point.
 
 - **Whole-project check, nineteenth pass, part 14 (text):** Text: Hebrew and Arabic text over several lines kept its lines in the right order only in one direction; each line is now laid out on its own, so the first line stays on top and a line that starts with Hebrew or Arabic reads right to left (designs with such text show it right when they open).
