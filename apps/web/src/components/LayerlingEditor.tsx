@@ -20662,9 +20662,13 @@ export function LayerlingEditor({
         const requestedIds = explicitEmptyIds ? [] : mcpObjectIds(rawIds);
         // Named selections (Discussion #1472).
         const setResult = () => ({ selectionSets: readSelectionSets(projectInfoRef.current.projectId ?? undefined).map((set) => ({ name: set.name, ids: set.ids })) });
+        // Every name is checked before removeSet deletes anything, so a refused call changes nothing.
+        for (const key of ["removeSet", "set", "saveAs"] as const) {
+          const value = params[key];
+          if (value !== undefined && value !== null && (typeof value !== "string" || !value.trim())) throw new Error(`${key} must be a non-empty name`);
+        }
         if (params.removeSet !== undefined && params.removeSet !== null) {
-          if (typeof params.removeSet !== "string" || !params.removeSet.trim()) throw new Error("removeSet must be a non-empty name");
-          if (!selectionSets.remove(params.removeSet)) throw new Error(`No selection is kept under the name ${params.removeSet}`);
+          if (!selectionSets.remove(String(params.removeSet))) throw new Error(`No selection is kept under the name ${params.removeSet}`);
           if (params.set === undefined && params.saveAs === undefined && params.ids === undefined && params.id === undefined) return { selectedIds: selectedIdsRef.current, ...setResult() };
         }
         if (params.set !== undefined && params.set !== null) {
@@ -21107,7 +21111,7 @@ export function LayerlingEditor({
         mcpCheckFiniteNumbers(params, ["width", "depth", "height", "x", "z", "elevation", "rotation", "rotationX", "rotationZ"]);
         (["width", "depth", "height"] as const).forEach((key) => {
           const value = params[key];
-          if (typeof value === "number" && value <= 0) throw new Error(`${key} must be greater than 0`);
+          if (typeof value === "number" && value < 0) throw new Error(`${key} must be 0 or greater`);
         });
         const positions = mcpFiniteNumberArray(params.positions);
         const normals = mcpFiniteNumberArray(params.normals);
@@ -22255,7 +22259,8 @@ export function LayerlingEditor({
         mcpCheckFiniteNumbers(params, ["size", "height", "depth", "spacing", "rowSpacing", "margin", "holeAngle", "holeTilt", "headSize", "headDepth", "border", "topLayer", "start"]);
         for (const key of ["size", "height", "depth", "spacing", "rowSpacing", "headSize", "headDepth", "topLayer"] as const) {
           const value = params[key];
-          if (typeof value === "number" && value <= 0) throw new Error(`${key} must be greater than 0`);
+          // depth 0 stays "right through", as before.
+          if (typeof value === "number" && (key === "depth" ? value < 0 : value <= 0)) throw new Error(key === "depth" ? "depth must be 0 (right through) or greater" : `${key} must be greater than 0`);
         }
         for (const key of ["margin", "border"] as const) {
           const value = params[key];
@@ -26017,7 +26022,7 @@ export function LayerlingEditor({
           : workspaceSettingsRef.current;
         const platesNow = buildPlateCount(plateSettings);
         if (params.plate !== undefined && params.plate !== null && (typeof params.plate !== "number" || !Number.isInteger(params.plate) || params.plate < 1 || params.plate > platesNow)) throw new Error(`plate must be a plate number from 1 to ${platesNow}`);
-        const all = params.plate !== undefined ? shapesOnPlateFrame(plateSettings, viewedShapes(), Number(params.plate) - 1) : viewedShapes();
+        const all = params.plate !== undefined && params.plate !== null ? shapesOnPlateFrame(plateSettings, viewedShapes(), Number(params.plate) - 1) : viewedShapes();
         const chosen = ids.length ? all.filter((shape) => ids.includes(shape.id)) : all;
         if (ids.length && chosen.length === 0) throw new Error("None of the ids is an object in this design");
         // ids are a selection, written as the export window writes one: only the loose holes that reach it, and the lot

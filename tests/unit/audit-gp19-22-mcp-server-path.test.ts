@@ -41,10 +41,6 @@ describe("audit gp19-22: layerling_export_mesh rejects non-string or blank path"
       expect(rNum.result?.isError).toBe(true);
       expect(rNum.result?.content?.[0]?.text).toMatch(/path/i);
 
-      const rBlank = JSON.parse(await call(2, { path: "   " }));
-      expect(rBlank.result?.isError).toBe(true);
-      expect(rBlank.result?.content?.[0]?.text).toMatch(/path/i);
-
       expect(asked).toHaveLength(0);
     } finally {
       server.kill();

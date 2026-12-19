@@ -28,14 +28,15 @@ describe("audit gp19-22: MCP history-view allowlist and handler argument validat
 
     const imp = actionBlock("import_mesh");
     expect(imp).toContain('mcpCheckFiniteNumbers(params, ["width", "depth", "height", "x", "z", "elevation", "rotation", "rotationX", "rotationZ"])');
-    expect(imp).toContain("must be greater than 0");
+    expect(imp).toContain("must be 0 or greater");
   });
 
   it("validates select_objects set names, plate type/range, and explicit ids", () => {
     const sel = actionBlock("select_objects");
-    expect(sel).toContain("removeSet must be a non-empty name");
-    expect(sel).toContain("set must be a non-empty name");
-    expect(sel).toContain("saveAs must be a non-empty name");
+    expect(sel).toContain('for (const key of ["removeSet", "set", "saveAs"] as const)');
+    expect(sel).toContain("must be a non-empty name");
+    // The names are checked before removeSet deletes anything.
+    expect(sel.indexOf("must be a non-empty name")).toBeLessThan(sel.indexOf("selectionSets.remove("));
     expect(sel).toContain("Number.isInteger(params.plate)");
     expect(sel).toContain("mcpObjectIds(");
   });
