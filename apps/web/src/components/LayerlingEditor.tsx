@@ -422,7 +422,7 @@ import { debugShapeSummary, mcpFacePoint, mcpPivotRequest, mcpPushFaceTargets, c
 import { sweepAnchorFromParams, sweepEndSizeFromParams, sweepPathFromParams, sweepSectionFromParams, sweepSketchProfile } from "@/lib/sweepSketch";
 import { emptySketchProfile, cadShapeFromSketchProfile, cadShapeFromSketchSweep, revolveBuildProfile, shapeFromRevolvedSketchProfile, shapeFromCadMesh, sketchBodyAsOperation, sketchBodyOperation, sketchProfileLeftOfAxis, sketchReferenceShapeOnWorkplane, defaultMcpSketchProfile, type SketchMirrorAbout } from "@/lib/editorSketchCad";
 import { parseMcpSketchProfile } from "@/lib/mcpSketchProfile";
-import { drawingInfoFor, drawingPrintPaper, normalizeDrawingDimensions, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
+import { DRAWING_PRINT_PAPERS, drawingInfoFor, drawingPrintPaper, normalizeDrawingDimensions, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import { DEFAULT_TEXT_BLOCK_GAP, offersTextBlock, TEXT_BLOCK_ALIGNS, textBlockFor, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, nameTagsFor, offersIconLayers, iconLayerStack, iconTagArea, layeredIconShape, iconTagCopies, svgIconArea, iconTagFromSvg, recoloredTagLayers, keyringTabShape, keyringTabTag, keyringTabAt, keyringTabPlace, textFreeKeyring, textFreeKeyringPlace, iconFreeKeyring, iconFreeKeyringPlace } from "@/lib/editorTextTags";
@@ -507,6 +507,7 @@ const HISTORY_VIEW_MCP_ACTIONS = new Set([
   "check_print",
   "check_layers",
   "list_reference_points",
+  "list_guide_lines",
   "list_notes",
   "show_overhangs",
   "measure_section",
@@ -20643,6 +20644,7 @@ export function LayerlingEditor({
 
       if (command.action === "list_objects") {
         // sort "name" gives the object list's A to Z order: named shapes first, the rest as added (#1046).
+        if (params.sort !== undefined && params.sort !== null && !isObjectListOrder(params.sort)) throw new Error("sort must be added or name");
         const order = isObjectListOrder(params.sort) ? params.sort : "added";
         const listed = sortObjectList(viewedShapes(), order, hasOwnShapeName, displayShapeName, getLanguage());
         const workspace = viewedWorkspace();
@@ -20654,21 +20656,27 @@ export function LayerlingEditor({
       }
 
       if (command.action === "select_objects") {
-        const requestedIds = mcpStringArray(params.ids ?? params.id);
+        const rawIds = params.ids ?? params.id;
+        // [] explicitly clears selection when used alone; non-empty lists validate every entry and reject unknown ids.
+        const explicitEmptyIds = Array.isArray(rawIds) && rawIds.length === 0;
+        const requestedIds = explicitEmptyIds ? [] : mcpObjectIds(rawIds);
         // Named selections (Discussion #1472).
         const setResult = () => ({ selectionSets: readSelectionSets(projectInfoRef.current.projectId ?? undefined).map((set) => ({ name: set.name, ids: set.ids })) });
-        if (typeof params.removeSet === "string") {
+        if (params.removeSet !== undefined && params.removeSet !== null) {
+          if (typeof params.removeSet !== "string" || !params.removeSet.trim()) throw new Error("removeSet must be a non-empty name");
           if (!selectionSets.remove(params.removeSet)) throw new Error(`No selection is kept under the name ${params.removeSet}`);
           if (params.set === undefined && params.saveAs === undefined && params.ids === undefined && params.id === undefined) return { selectedIds: selectedIdsRef.current, ...setResult() };
         }
-        if (typeof params.set === "string") {
+        if (params.set !== undefined && params.set !== null) {
+          if (typeof params.set !== "string" || !params.set.trim()) throw new Error("set must be a non-empty name");
           const nextIds = pickSelectionSet(params.set);
           if (!nextIds) throw new Error(`No selection is kept under the name ${params.set}`);
           if (nextIds.length === 0) throw new Error(t("selectionSets.nothing", { name: params.set }));
           return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary), ...setResult() };
         }
-        if (typeof params.saveAs === "string") {
-          const explicitIds = mcpObjectIds(params.ids ?? params.id);
+        if (params.saveAs !== undefined && params.saveAs !== null) {
+          if (typeof params.saveAs !== "string" || !params.saveAs.trim()) throw new Error("saveAs must be a non-empty name");
+          const explicitIds = explicitEmptyIds ? [] : requestedIds;
           const ids = params.ids === undefined && params.id === undefined ? selectedIdsRef.current : explicitIds;
           if (ids.length === 0) throw new Error("saveAs needs ids or a selection");
           if (!saveSelectionSet(params.saveAs, ids)) throw new Error("The selection could not be kept");
@@ -20677,30 +20685,28 @@ export function LayerlingEditor({
         }
         if (params.invert === true) {
           // Invert selection (Discussion #1472), the editor's own command: every visible object but these.
-          const unknownId = requestedIds.find((id) => !currentShapes().some((shape) => shape.id === id));
-          if (unknownId) throw new Error(`No object with the id ${unknownId}`);
           const nextIds = invertSelection(params.ids === undefined && params.id === undefined ? undefined : requestedIds);
           return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
         }
-        if (params.plate !== undefined) {
+        if (params.plate !== undefined && params.plate !== null) {
           // Every visible body on one build plate (Discussion #2133), as the plate bar's button selects them.
-          const plate = Math.round(mcpNumber(params.plate, 1));
           const count = buildPlateCount(workspaceSettingsRef.current);
-          if (!(plate >= 1 && plate <= count)) throw new Error(`plate must be a number from 1 to ${count}`);
+          if (typeof params.plate !== "number" || !Number.isInteger(params.plate) || params.plate < 1 || params.plate > count) {
+            throw new Error(`plate must be a number from 1 to ${count}`);
+          }
+          const plate = params.plate;
           const nextIds = selectPlateBodies(plate - 1);
           return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
         }
         if (params.sameColor === true) {
           // Select same colour (Discussion #1839), the editor's own command: every visible object in the colour of these.
-          const unknownId = requestedIds.find((id) => !currentShapes().some((shape) => shape.id === id));
-          if (unknownId) throw new Error(`No object with the id ${unknownId}`);
           const fromIds = params.ids === undefined && params.id === undefined ? selectedIdsRef.current : requestedIds;
           if (fromIds.length === 0) throw new Error("sameColor needs ids or a selection to take the colour from");
           const nextIds = selectSameColor(fromIds);
           if (nextIds.length === 0) throw new Error("No visible object has this colour");
           return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
         }
-        const validIds = requestedIds.filter((id) => currentShapes().some((shape) => shape.id === id));
+        const validIds = requestedIds;
         setSelectedIds(validIds);
         selectedIdsRef.current = validIds;
         setNotice(validIds.length === 0
@@ -20786,8 +20792,10 @@ export function LayerlingEditor({
       }
 
       if (command.action === "move_object") {
-        const id = mcpString(params.id, "");
-        const before = mcpString(params.before, "");
+        if (typeof params.id !== "string" || !params.id) throw new Error("No object with this id");
+        if (params.before !== undefined && params.before !== null && typeof params.before !== "string") throw new Error("before must be an object id");
+        const id = params.id;
+        const before = typeof params.before === "string" ? params.before : "";
         const current = currentShapes();
         if (!current.some((shape) => shape.id === id)) throw new Error("No object with this id");
         if (before && !current.some((shape) => shape.id === before)) throw new Error("No object with the id given as before");
@@ -21096,6 +21104,11 @@ export function LayerlingEditor({
       }
 
       if (command.action === "import_mesh") {
+        mcpCheckFiniteNumbers(params, ["width", "depth", "height", "x", "z", "elevation", "rotation", "rotationX", "rotationZ"]);
+        (["width", "depth", "height"] as const).forEach((key) => {
+          const value = params[key];
+          if (typeof value === "number" && value <= 0) throw new Error(`${key} must be greater than 0`);
+        });
         const positions = mcpFiniteNumberArray(params.positions);
         const normals = mcpFiniteNumberArray(params.normals);
         if (positions.length < 9 || positions.length % 9 !== 0) {
@@ -22076,6 +22089,10 @@ export function LayerlingEditor({
       }
 
       if (command.action === "scale_objects") {
+        mcpCheckFiniteNumbers(params, ["percent", "scale", "realSize"]);
+        if (params.mode !== undefined && params.mode !== null && params.mode !== "together" && params.mode !== "each") {
+          throw new Error('mode must be "together" or "each"');
+        }
         const requestedIds = mcpObjectIds(params.ids ?? params.id);
         const ids = requestedIds.length ? requestedIds : selectedIdsRef.current;
         const mode = params.mode === "each" ? "each" : "together";
@@ -22234,6 +22251,15 @@ export function LayerlingEditor({
           const sizes = holePatternScrewSizes(holeType);
           if (!sizes.includes(params.screwSize as ScrewHoleSize)) throw new Error(`perforate_face screwSize for a ${holeType} must be one of ${sizes.join(", ")}`);
           screw = holePatternScrewPatch(holeType, params.screwSize as ScrewHoleSize);
+        }
+        mcpCheckFiniteNumbers(params, ["size", "height", "depth", "spacing", "rowSpacing", "margin", "holeAngle", "holeTilt", "headSize", "headDepth", "border", "topLayer", "start"]);
+        for (const key of ["size", "height", "depth", "spacing", "rowSpacing", "headSize", "headDepth", "topLayer"] as const) {
+          const value = params[key];
+          if (typeof value === "number" && value <= 0) throw new Error(`${key} must be greater than 0`);
+        }
+        for (const key of ["margin", "border"] as const) {
+          const value = params[key];
+          if (typeof value === "number" && value < 0) throw new Error(`${key} must be 0 or greater`);
         }
         const depth = mcpOptionalNumber(params.depth);
         const size = mcpNumber(params.size, screw?.size ?? DEFAULT_HOLE_PATTERN.size);
@@ -25050,6 +25076,7 @@ export function LayerlingEditor({
         const requestedIds = mcpObjectIds(params.ids ?? params.id, "ids", viewedShapes());
         if (params.angle !== undefined) {
           if (historyViewStateRef.current) throw new Error("The history view is open. Close it with layerling_set_history_view (open: false) before changing the design.");
+          mcpCheckFiniteNumbers(params, ["angle"]);
           const angle = normalizeOverhangAngle(mcpNumber(params.angle, DEFAULT_OVERHANG_ANGLE));
           updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, overhangAngle: angle }, snap: snapGridRef.current });
         }
@@ -25753,6 +25780,7 @@ export function LayerlingEditor({
       if (command.action === "export_section_svg") {
         // Ohne Angaben der Schnitt, wie er gerade eingestellt ist; die
         // Schnittansicht selbst bleibt dabei unberuehrt.
+        mcpCheckFiniteNumbers(params, ["offset"]);
         const axisParam = params.axis === undefined ? undefined : mcpString(params.axis, "x").toLowerCase();
         if (axisParam !== undefined && axisParam !== "x" && axisParam !== "y" && axisParam !== "z") throw new Error("axis must be x, y or z");
         const current = window.layerlingSectionView?.({}).settings;
@@ -25784,6 +25812,7 @@ export function LayerlingEditor({
         const target = shapesRef.current.find((shape) => shape.id === params.id);
         if (!target) throw new Error(`No object with id ${params.id}`);
         if (target.hidden) throw new Error("Show the object before making a sketch from its face");
+        mcpCheckFiniteNumbers(params, ["height"]);
         const height = params.height === undefined ? null : mcpNumber(params.height, 0);
         if (height !== null && !(height > 0 && height <= 1000)) throw new Error("height must be more than 0 and at most 1000 mm");
         if (height === null && sketchActiveRef.current) throw new Error("A sketch is open in the editor: finish or cancel it first");
@@ -25823,6 +25852,7 @@ export function LayerlingEditor({
         if (ids.length === 0) throw new Error("ids is required when nothing is selected");
         const missing = ids.find((id) => !shapesRef.current.some((shape) => shape.id === id));
         if (missing) throw new Error(`No object with id ${missing}`);
+        mcpCheckFiniteNumbers(params, ["height"]);
         const height = params.height === undefined ? null : mcpNumber(params.height, 0);
         if (height !== null && !(height > 0 && height <= 1000)) throw new Error("height must be more than 0 and at most 1000 mm");
         if (height === null && sketchActiveRef.current) throw new Error("A sketch is open in the editor: finish or cancel it first");
@@ -25857,6 +25887,7 @@ export function LayerlingEditor({
 
       if (command.action === "sketch_from_section") {
         // The cut's outlines as a sketch on the cut (#1022), the plane resolved as for the section SVG.
+        mcpCheckFiniteNumbers(params, ["offset", "height"]);
         const axisParam = params.axis === undefined ? undefined : mcpString(params.axis, "x").toLowerCase();
         if (axisParam !== undefined && axisParam !== "x" && axisParam !== "y" && axisParam !== "z") throw new Error("axis must be x, y or z");
         const current = window.layerlingSectionView?.({}).settings;
@@ -25919,6 +25950,9 @@ export function LayerlingEditor({
           given.dimensions = normalizeDrawingDimensions(params.dimensions);
           if (given.dimensions.length !== params.dimensions.length) throw new Error("Each dimension needs view F, T or R, kind horizontal, vertical, aligned or diameter, points a and b as [x, y] in mm and at as a number");
         }
+        if (params.paper !== undefined && params.paper !== null && !DRAWING_PRINT_PAPERS.includes(params.paper as DrawingPrintPaper)) {
+          throw new Error(`paper must be ${DRAWING_PRINT_PAPERS.join(", ")}`);
+        }
         const printPaper: DrawingPrintPaper = drawingPrintPaper(params.paper);
         const { drawing, hiddenNote } = await buildDrawing({ shapes: chosen, selection: ids.length > 0 }, all, projectInfoRef.current.projectName, given, printPaper);
         if (!drawing) throw new Error(t(hiddenNote ? "status.exportOnlyHidden" : "status.addSolidBeforeExport"));
@@ -25974,7 +26008,7 @@ export function LayerlingEditor({
           ? workspaceAcrossHistory(historyRef.current, historyIndexRef.current, exportView.index, workspaceSettingsRef.current)
           : workspaceSettingsRef.current;
         const platesNow = buildPlateCount(plateSettings);
-        if (params.plate !== undefined && (!Number.isInteger(Number(params.plate)) || Number(params.plate) < 1 || Number(params.plate) > platesNow)) throw new Error(`plate must be a plate number from 1 to ${platesNow}`);
+        if (params.plate !== undefined && params.plate !== null && (typeof params.plate !== "number" || !Number.isInteger(params.plate) || params.plate < 1 || params.plate > platesNow)) throw new Error(`plate must be a plate number from 1 to ${platesNow}`);
         const all = params.plate !== undefined ? shapesOnPlateFrame(plateSettings, viewedShapes(), Number(params.plate) - 1) : viewedShapes();
         const chosen = ids.length ? all.filter((shape) => ids.includes(shape.id)) : all;
         if (ids.length && chosen.length === 0) throw new Error("None of the ids is an object in this design");
