@@ -101,3 +101,19 @@ describe("Audit gp16-02: small-pitch threads (M1.4-M2.5) sew into valid exact ST
     }
   });
 });
+
+describe("Audit gp16-02: the editor keeps small-pitch threads on their mesh", () => {
+  it("builds no exact body for M2x0.4 outside the STEP export, so stored edge numbers stay on the mesh", async () => {
+    const { threadPartSolid } = await import("@/lib/threadSolid");
+    const { cadModifierThreadForShape } = await import("@/lib/cadProfileExtrusion");
+    const part = cadModifierThreadForShape(makeThread({ threadRole: "rod", threadDiameter: 2, threadPitch: 0.4, threadProfile: "v", height: 3 }))!;
+    expect(part).not.toBeNull();
+    expect(() => threadPartSolid(kernel, part)).toThrow();
+    const solid = threadPartSolid(kernel, part, { retrySew: true });
+    try {
+      expect(kernel.isValid(solid)).toBe(true);
+    } finally {
+      kernel.release(solid);
+    }
+  });
+});
