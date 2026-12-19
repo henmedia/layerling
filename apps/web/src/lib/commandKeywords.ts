@@ -1,4 +1,5 @@
 import { archPartEntryPartNames } from "@/lib/archPartShape";
+import { BRICK_LIBRARY_ENTRIES } from "@/lib/brick";
 
 /**
  * Extra words the command search finds a command by, in both languages whatever
@@ -120,6 +121,9 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "sketch-redo": ["redo", "wiederholen", "wiederherstellen", "vor"],
 };
 
+/** What people type for the building bricks: the toy they know them from, and the German names. */
+const BRICK_SHAPE_KEYWORDS: readonly string[] = ["lego", "duplo", "building brick", "building bricks", "toy brick", "studs", "baustein", "bausteine", "klemmbaustein", "klemmbausteine", "noppen", "noppenstein", "steckbaustein"];
+
 /** The words of a shape, beyond its name: what people call it elsewhere. */
 const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   threadInsert: ["thread insert", "threaded insert", "heat set", "heat-set", "heat set insert", "brass insert", "insert nut", "screw insert", "m3 insert", "hole for insert", "gewindeeinsatz", "gewindeeinsätze", "gewindebuchse", "einpressmutter", "einschmelzmutter", "messingeinsatz", "schraubeneinsatz", "bohrung für einsatz"],
@@ -239,9 +243,13 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
  * The words of a shape, beyond its name. A building part's tile is also found by the names of the parts in its style
  * (archPartShape.ts, Issue #2510): the tile stands for all of them.
  */
-export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
-  Object.entries(OWN_SHAPE_KEYWORDS).map(([id, words]) => [id, id.startsWith("archPart") ? [...words, ...archPartEntryPartNames(id)] : words]),
-);
+export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
+  ...Object.fromEntries(
+    Object.entries(OWN_SHAPE_KEYWORDS).map(([id, words]) => [id, id.startsWith("archPart") ? [...words, ...archPartEntryPartNames(id)] : words]),
+  ),
+  // The building bricks: what people type who know them from the toy ("lego").
+  ...Object.fromEntries(BRICK_LIBRARY_ENTRIES.map((entry) => [entry.id, BRICK_SHAPE_KEYWORDS])),
+};
 
 /** The keys that do what a toolbar button does, shown beside it in the command search. */
 export const COMMAND_SHORTCUTS: Readonly<Record<string, string>> = {

@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Command search: "Lego" finds the building bricks (forum):** Typing lego, duplo, Baustein or Klemmbaustein into Ctrl+K (or the shapes search) now lists the building bricks and all their types.
+
 ## 1.208.0
 
 > [!IMPORTANT]
