@@ -253,6 +253,7 @@ Paparan lakaran mempunyai warnanya sendiri: {{ui:workspace.sketchBackground}} un
 {{ui:workspace.doubleClickOpensSketch}} menentukan sama ada klik dua kali pada lakaran tersemperit membuka lakaran itu semula, seperti dalam Tinkercad, dan {{ui:workspace.doubleClickOpensGroup}} sama ada klik dua kali pada kumpulan atau berkas membukanya untuk penyuntingan. {{ui:workspace.doubleClickCentersView}} menentukan sama ada klik dua kali pada satah kerja yang kosong mengalihkan paparan ke titik tersebut.
 
 {{ui:workspace.objectSnap}} membolehkan tepi dan pusat sesuatu bentuk melekap pada bentuk lain semasa anda menyeretnya; menu grid di bahagian kanan bawah mempunyai suis yang sama. {{ui:workspace.cruise}} menjadikan bentuk baharu bergantung pada penunjuk tetikus dan mendarat pada muka di bawahnya, seperti Cruise dalam Tinkercad; jika dimatikan, bentuk baharu muncul di tengah plat. Maklumat lanjut dalam [Memilih dan menyusun](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (dalam menu grid: {{ui:inspector.snapHighlight}}) menegakkan panel nipis lut sinar pada setiap garisan yang dilekati bentuk semasa anda menyeret atau mengubah saiznya, lebih kuat di mana satu muka penuh sejajar. Ia dimatikan sehingga anda menghidupkannya.
 
 ### Kawalan: tetikus dan kamera
 

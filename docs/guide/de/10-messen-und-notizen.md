@@ -128,6 +128,8 @@ Ein Bezugspunkt ist eine bloße Markierung im Raum, wie ein Bleistiftstrich oder
 - Punkte werden im Entwurf gespeichert, tauchen in keinem Export auf und werden zusammen mit den Notizen über {{ui:visibility.notes}} ([[Umschalt]]+[[N]]) ein- und ausgeblendet.
 - Eine KI kann sie mit `layerling_add_reference_points`, `layerling_list_reference_points` und `layerling_remove_reference_points` setzen, auflisten und entfernen.
 
+**Hilfslinien:** Klicke mit der rechten Maustaste auf einen Körper und wähle {{ui:contextMenu.guideLine}}, um gestrichelte Hilfslinien parallel zu einer oder mehreren Kanten seiner Oberseite zu setzen – mit einem Abstand in mm (positiv = nach innen, negativ = nach außen, 0 = auf der Kante). Jede Linie läuft bis an die Ränder der aktiven Druckplatte, wird nie gedruckt und zusammen mit den Bezugspunkten ein- oder ausgeblendet ({{ui:visibility.notes}}). Beim Verschieben und Skalieren rasten Kanten und Mitte anderer Formen an Hilfslinien ein; kreuzen sich zwei Hilfslinien, dient der Schnittpunkt ebenfalls als Fangpunkt. Klicke auf den orangefarbenen Griff einer Hilfslinie, um sie zu prüfen oder zu löschen, oder nutze {{ui:contextMenu.removeAllGuideLines}}. Eine KI kann sie mit `layerling_add_guide_lines`, `layerling_list_guide_lines` und `layerling_remove_guide_lines` setzen, auflisten und löschen.
+
 ## Referenzbilder
 
 Ein Referenzbild ist ein Bild, an dem du Teile ausrichtest: Leg das Foto einer Platine auf den Boden ihres Gehäuses und setz die Abstandshalter, Löcher und Ausschnitte für die Anschlüsse genau darauf. Es ist eine Hilfe, kein Körper: Es wird nie gedruckt, nie exportiert (STL, 3MF, OBJ, STEP, SVG), gehört nie zu einer Gruppe, einem Bündel oder einem Schnitt, und die Druckschätzung lässt es weg.

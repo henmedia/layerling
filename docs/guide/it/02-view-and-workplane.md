@@ -253,6 +253,7 @@ Con {{ui:workspace.frameByDirection}}, trascinando un riquadro verso destra sele
 {{ui:workspace.doubleClickOpensSketch}} decide se un doppio clic su uno schizzo estruso lo riapre per modificarlo, come in Tinkercad; {{ui:workspace.doubleClickOpensGroup}} decide se un doppio clic su un gruppo o un insieme lo apre per la modifica. {{ui:workspace.doubleClickCentersView}} decide se un doppio clic su un punto vuoto del piano di lavoro sposta lì la vista.
 
 {{ui:workspace.objectSnap}} permette agli spigoli e al centro di una forma di agganciarsi ad altre forme durante il trascinamento; lo stesso interruttore si trova nel menu della griglia in basso a destra. {{ui:workspace.cruise}} fa sì che una nuova forma segua il puntatore e si appoggi alla faccia sottostante, come la funzione Cruise di Tinkercad; se è disattivato, la nuova forma compare al centro della piastra. Altre informazioni in [Selezionare e disporre](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (nel menu della griglia: {{ui:inspector.snapHighlight}}) fa alzare un sottile pannello trasparente su ogni linea a cui una forma si aggancia mentre la trascini o ne cambi la dimensione, più marcato dove si allinea un'intera faccia. Resta disattivato finché non lo attivi.
 
 ### Comandi: mouse e telecamera
 

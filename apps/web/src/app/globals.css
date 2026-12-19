@@ -11123,6 +11123,27 @@ html[data-theme="dark"] .rotation-angle-badge {
   cursor: grabbing;
 }
 
+.unselected-pivots-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Own pivots of bodies that are not selected (Discussion #140): smaller and faint, never taking clicks. */
+.rotation-pivot-marker.faint {
+  width: 11px;
+  height: 11px;
+  border-width: 1.5px;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+  opacity: 0.45;
+  pointer-events: none;
+  background:
+    linear-gradient(#dc3f36, #dc3f36) center / 1.5px 100% no-repeat,
+    linear-gradient(#dc3f36, #dc3f36) center / 100% 1.5px no-repeat;
+}
+
 .workplane-wrap.pivot-pick-mode .three-workplane-host {
   cursor: crosshair;
 }

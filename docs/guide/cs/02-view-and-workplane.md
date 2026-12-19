@@ -253,6 +253,7 @@ Pohled náčrtu má vlastní barvy: {{ui:workspace.sketchBackground}} pro okno k
 {{ui:workspace.doubleClickOpensSketch}} určuje, zda dvojklik na vysunutý náčrt znovu otevře náčrt jako v Tinkercadu, a {{ui:workspace.doubleClickOpensGroup}}, zda dvojklik na skupinu nebo svazek otevře úpravy. {{ui:workspace.doubleClickCentersView}} určuje, zda dvojklik na prázdnou pracovní rovinu posune pohled na toto místo.
 
 {{ui:workspace.objectSnap}} nechá okraje a střed tvaru při tažení přichytávat k jiným tvarům; nabídka mřížky vpravo dole má stejný přepínač. {{ui:workspace.cruise}} nechá nový tvar viset na ukazateli myši a položí ho na plochu pod ním, jako Cruise v Tinkercadu; vypnuté znamená, že se nový tvar objeví uprostřed podložky. Více v kapitole [Výběr a uspořádání](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (v nabídce mřížky: {{ui:inspector.snapHighlight}}) postaví při tažení nebo změně velikosti na každou čáru, ke které se tvar přichytí, tenkou průhlednou desku, výraznější tam, kde je zarovnaná celá stěna. Dokud ji nezapnete, je vypnuté.
 
 ### Ovládání: myš a kamera
 

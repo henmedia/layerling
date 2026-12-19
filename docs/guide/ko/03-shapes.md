@@ -360,6 +360,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 모형 집이나 철도 모형 레이아웃에 쓸 문, 창문, 상점 전면, 지붕창, 굴뚝, 가고일, 간판은 라이브러리의 {{ui:library.section.architecture}} 섹션에 있으며, 스타일마다 타일이 하나씩 있습니다. 타일은 그 스타일의 부품을 하나 넣습니다. 그다음 부품 카드의 {{ui:archPart.model}}에서 62개 부품 중 아무거나 고를 수 있고, {{ui:archPart.style}}이나 {{ui:archPart.search}}에 입력한 단어로 범위를 좁힐 수 있습니다. 부품은 설정에서 만들어지므로 언제든지 모든 것을 바꿀 수 있습니다.
 
 - {{ui:archPart.width}}와 {{ui:archPart.height}}는 부품을 그 크기로 새로 만들기 때문에 아치와 벽돌의 모양이 유지됩니다. 핸들을 끌면 늘어나기만 합니다.
+- {{ui:archPart.scale}}은(는) 부품을 만드는 철도 모형 축척을 정합니다. O, H0, TT, N 또는 1:100 같은 다른 축척은 {{ui:archPart.scaleOwn}}(으)로 입력합니다. 카탈로그는 O(1:45)로 그려져 있습니다. 다른 축척에서는 {{ui:archPart.width}}, {{ui:archPart.height}}, {{ui:archPart.relief}}이(가) 함께 작아지거나 커지고, 라이브러리에서 꺼내는 다음 부품도 같은 축척으로 시작합니다. {{ui:inspector.keepProportions}}을(를) 켜면 {{ui:archPart.width}}을(를) 바꿀 때 {{ui:archPart.height}}와(과) {{ui:archPart.relief}}도 함께 바뀌고, 그 반대도 같습니다. 입력란에서 [[Shift]]+[[Enter]]를 누르면 그 한 번의 변경에만 똑같이 적용됩니다.
 - 그 아래 줄에는 이 부품에 있는 항목이 표시됩니다: {{ui:archPart.relief}}, 분할(창살, 판넬, 판자), {{ui:archPart.arch}}, 지붕창의 {{ui:archPart.roofAngle}}, 간판의 {{ui:archPart.text}}, 연기 발생기를 위한 {{ui:archPart.hollow}}와 {{ui:archPart.smokeDia}}, 그리고 뒤에서 투명 필름을 끼우기 위한 {{ui:archPart.openPanes}}.
 - {{ui:archPart.bevel}}: 창턱과 돌림띠의 아래쪽이 경사져 있어 부품을 서포트 없이 출력할 수 있습니다.
 - {{ui:archPart.barWidth}}(창살이 있는 창문과 문): 창살의 너비입니다. 따로 정하지 않으면 크기를 따라가서 작은 창에서는 가늘어집니다. 0.4 mm 노즐이면 0.8~1 mm로 하세요. 12 × 8 mm 창에서도 출력됩니다. 창을 줄일 때는 {{ui:archPart.width}}와 {{ui:archPart.height}}를 쓰세요. 상자를 끌면 창살도 함께 늘어나고 줄어듭니다.
@@ -460,3 +461,4 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 축, 핀, 기어, 바퀴는 핀 구멍과 다른 부품의 십자 구멍에 맞습니다. 기어는 크기 1스터드당 이가 8개라서, 스터드 정수 간격의 핀 구멍에 꽂은 기어끼리 맞물립니다. 기어와 바퀴는 눕혀서, 핀은 세워서, 축은 옆으로 눕혀 출력하세요.
 
 {{ui:brick.type.beam}}과 {{ui:brick.type.crank}}도 핀과 축을 받습니다. 구멍 빔은 돌기마다 핀 구멍이 있고 높이가 폭과 같아서, 길이 2돌기 핀 하나로 빔 두 개를 고정합니다. 크랭크는 한쪽 끝에 십자 구멍, 다른 끝에 손잡이가 있습니다. {{ui:brick.type.axleHole}}: 돌기 네 개가 만나는 곳에서 축이 플레이트를 수직으로 통과합니다. {{ui:brick.type.gutter}}은 돌기 대신 길게 홈이 있고, {{ui:brick.type.steps}}은 뒤로 갈수록 한 줄씩 높아집니다.
+이미 가지고 있는 LEGO® 블록의 스터드에 맞습니다. LEGO는 LEGO 그룹의 상표이며, LEGO 그룹은 layerling을 후원, 승인 또는 보증하지 않습니다.

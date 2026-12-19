@@ -128,6 +128,8 @@ Referenční bod je samostatná značka v prostoru, podobná rysce při práci v
 - Body se ukládají do projektu, neexportují se a zobrazují či skrývají se společně s poznámkami přes {{ui:visibility.notes}} ([[Shift]]+[[N]]).
 - AI je může vytvářet, vypisovat a odstraňovat pomocí `layerling_add_reference_points`, `layerling_list_reference_points` a `layerling_remove_reference_points`.
 
+**Vodicí čáry:** Klikněte pravým tlačítkem na těleso a zvolte {{ui:contextMenu.guideLine}}, abyste umístili přerušované konstrukční čáry rovnoběžné s jednou nebo více hranami horní plochy, s odsazením v mm (kladné = dovnitř, záporné = ven, 0 = na hraně). Každá čára sahá k okrajům aktivní podložky, nikdy se netiskne a zobrazuje či skrývá se společně s referenčními body ({{ui:visibility.notes}}). Přetahované a škálované tvary se okraji i středem přichytávají k vodicím čarám a křížení dvou čar funguje rovněž jako záchytný bod. Kliknutím na oranžový úchyt čáry ji zobrazíte nebo smažete, případně použijte {{ui:contextMenu.removeAllGuideLines}}. AI je umí přidávat, vypisovat a mazat pomocí `layerling_add_guide_lines`, `layerling_list_guide_lines` a `layerling_remove_guide_lines`.
+
 ## Referenční obrázky
 
 Referenční obrázek je obrázek, podle kterého zarovnáte díly: položte fotku desky plošných spojů na dno její krabičky a usaďte distanční sloupky, otvory a výřezy pro konektory přesně na ni. Je to pomůcka, ne těleso: nikdy se netiskne, nikdy neexportuje (STL, 3MF, OBJ, STEP, SVG), nikdy není součástí skupiny, svazku ani řezu a odhad tisku ho vynechává.

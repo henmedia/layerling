@@ -543,6 +543,7 @@ export const shapeSettingSchema = {
   archPartWidth: { type: "number", description: "Building part only: the width the part is built at, in mm (2 to 400; for a hanging sign how far its bracket reaches out). It builds the part anew, so arches and bricks keep their shape; width/depth/height of the box only stretch it." },
   archPartHeight: { type: "number", description: "Building part only: the height the part is built at, in mm (2 to 400)." },
   archPartRelief: { type: "number", description: "Building part only: how far the frame, sill and ornament stand out, in mm (0.4 to 12)." },
+  archPartScale: { type: "number", description: "Building part only: the model scale it is built in, as the number behind 1: (10 to 500; O 45, H0 87, TT 120, N 160). Without it the part is at 1:45, the scale the catalogue is drawn at. Width, height and relief start from the scale; on a part that has sizes of its own they are scaled along unless given in the same call." },
   archPartPanes: { type: "number", description: "Building part only: the part's divisions, 0 to 5: muntins, panels, planks or rays, as the part has them." },
   archPartArch: { type: "number", description: "Building part with an arch only: how high the arch rises, in per cent (12 to 100: up to 50 a flat segmental arch rising to a round arch at 50, above 50 a pointed arch, at 100 a steep Gothic one)." },
   archPartOpenPanes: { type: "boolean", description: "Building part with glass only: true leaves the panes open (no glass plate), to put in clear film from behind." },
@@ -2865,6 +2866,54 @@ export const tools = [
       properties: {
         ...editorTargetSchema.properties,
         ids: { type: "array", items: { type: "string" }, description: "Points to delete. Left out: all reference points." },
+      },
+    },
+  },
+  {
+    name: "layerling_add_guide_lines",
+    description: "Add dashed construction guide lines in space that dragged and resized shapes snap to (and whose crossings act as snap points). They are never printed or exported and travel with the design. Either choose edges (left, right, front, back) of objects' top face box with an offset in mm (positive = inwards, negative = outwards, 0 = on the edge), or pass exact segments with `lines`.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        ids: { type: "array", items: { type: "string" }, description: "Objects whose top face box to measure from. Left out: the selection." },
+        edges: {
+          type: "array",
+          items: { type: "string", enum: ["left", "right", "front", "back"] },
+          description: "Edges of the top face box to draw guide lines parallel to.",
+        },
+        offset: { type: "number", description: "Offset from each chosen edge in mm (positive = inwards, negative = outwards, 0 = on the edge). Default 0." },
+        lines: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              x: { type: "number", description: "Start X on the plate, in mm." },
+              z: { type: "number", description: "Start Z on the plate, in mm (positive towards the front)." },
+              x2: { type: "number", description: "End X on the plate, in mm." },
+              z2: { type: "number", description: "End Z on the plate, in mm." },
+              elevation: { type: "number", description: "Height in mm, default 0." },
+            },
+            required: ["x", "z", "x2", "z2"],
+          },
+          description: "Exact guide line segments instead of deriving from object edges.",
+        },
+      },
+    },
+  },
+  {
+    name: "layerling_list_guide_lines",
+    description: "List the guide lines of the design: id, x, z, x2, z2 and elevation in mm.",
+    inputSchema: { ...editorTargetSchema, properties: { ...editorTargetSchema.properties } },
+  },
+  {
+    name: "layerling_remove_guide_lines",
+    description: "Delete guide lines by id, or all of them when no ids are given.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        ids: { type: "array", items: { type: "string" }, description: "Guide lines to delete. Left out: all guide lines." },
       },
     },
   },

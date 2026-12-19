@@ -253,6 +253,7 @@ Die Skizzenansicht hat eigene Farben: {{ui:workspace.sketchBackground}} für das
 {{ui:workspace.doubleClickOpensSketch}} bestimmt, ob ein Doppelklick auf eine extrudierte Skizze die Skizze wieder öffnet, wie in Tinkercad, und {{ui:workspace.doubleClickOpensGroup}}, ob ein Doppelklick auf eine Gruppe oder ein Bündel sie zum Bearbeiten öffnet. {{ui:workspace.doubleClickCentersView}} bestimmt, ob ein Doppelklick auf eine leere Stelle der Arbeitsebene die Ansicht dorthin verschiebt.
 
 {{ui:workspace.objectSnap}} lässt die Kanten und die Mitte einer Form beim Ziehen an anderen Formen einrasten; das Rastermenü unten rechts hat denselben Schalter. {{ui:workspace.cruise}} lässt eine neue Form am Mauszeiger hängen und auf der Fläche darunter landen, wie Cruise in Tinkercad; ausgeschaltet erscheint eine neue Form in der Mitte der Platte. Mehr unter [Auswählen und Anordnen](chapter:auswaehlen-und-anordnen).
+{{ui:workspace.snapHighlight}} (im Rastermenü: {{ui:inspector.snapHighlight}}) lässt beim Ziehen oder Größenändern auf jeder Linie, an der eine Form einrastet, eine dünne, durchsichtige Scheibe stehen, kräftiger dort, wo eine ganze Fläche fluchtet. Es ist aus, bis du es einschaltest.
 
 ### Bedienung: Maus und Kamera
 

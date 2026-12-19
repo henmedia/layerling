@@ -9,11 +9,11 @@ import { pipeClampBoreSegments, pipeClampEarOutline, pipeClampHexPoints, pipeCla
 import { latchCheekOutline, latchPlan, type LatchFields } from "@/lib/latchShape";
 import type { LidLatchMeasures } from "@/lib/lidLatch";
 import { cagedLadderSolid, entryStairsSolid, gratingPlatformSolid } from "@/lib/modelPartSolid";
-import { brickSolid } from "@/lib/brickSolid";
 import { pictureFrameSolid } from "@/lib/pictureFrame/frameSolid";
 import { pattiesSolid } from "@/lib/pattiesSolid";
 import { skadisHookSolid, skadisRailSolid } from "@/lib/skadisSolid";
 import { archPartSolid } from "@/lib/archPartSolid";
+import { brickSolid } from "@/lib/brickSolid";
 
 /*
  * The exact bodies of the enclosure parts (#1246), from the same plans and outlines as their display meshes

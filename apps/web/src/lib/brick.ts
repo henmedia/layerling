@@ -283,8 +283,10 @@ export function brickPinSpots(cells: [number, number][]): [number, number][] {
  */
 export function brickPinHoles(settings: BrickSettings, m: BrickMeasures): { centre: number; xs: number[] } {
   const height = brickBodyHeight(settings);
-  const centre = Math.min(m.holeHeight, height / 2);
-  if (settings.brickType !== "pinHole" || height / 2 - m.hole / 2 < 0.4 * m.scale) return { centre, xs: [] };
+  // The usual height where the collar seat still leaves a little skin above it, else the middle.
+  const centre = m.holeHeight + m.holeSeat / 2 + 0.2 * m.scale <= height ? m.holeHeight : height / 2;
+  // The wider collar seat, not the bore, decides whether the wall is thick enough (the seat must not break through).
+  if (settings.brickType !== "pinHole" || height / 2 - m.holeSeat / 2 < 0.4 * m.scale) return { centre, xs: [] };
   const xs = settings.brickLength === 1 ? [0] : Array.from({ length: settings.brickLength - 1 }, (_, k) => brickGridX(settings, m, k + 1));
   return { centre, xs };
 }

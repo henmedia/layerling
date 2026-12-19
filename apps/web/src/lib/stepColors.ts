@@ -73,17 +73,17 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
   // Uncolored STEP files have no STYLED_ITEM / OVER_RIDING_STYLED_ITEM at all: skip parsing every entity in the file.
   if (!/STYLED_ITEM\s*\(/i.test(text)) return result;
 
-  const cleaned = withoutComments(text);
+  // The header goes first: programs write a name like 'Bob's part' into it with its apostrophe not doubled, which would
+  // turn strings and statements round for the whole file (including comment stripping).
+  const data = /ENDSEC\s*;\s*DATA\b[^;]*;/i.exec(text);
+  const cleaned = withoutComments(data ? text.slice(data.index + data[0].length) : text);
   const entities = new Map<number, string>();
   const styledBodies: string[] = [];
   const overridingStyledBodies: string[] = [];
   const products: Array<[number, string]> = [];
   // Linear O(N) scan of `#id = body;` statements (skipping single-quoted strings) to avoid quadratic regex backtracking
   // on malformed STEP files with many `#id=` headers and missing semicolons.
-  // The header goes first: programs write a name like 'Bob's part' into it with its apostrophe not doubled, which would
-  // turn strings and statements round for the whole file.
-  const data = /ENDSEC\s*;\s*DATA\b[^;]*;/i.exec(cleaned);
-  let pos = data ? data.index + data[0].length : 0;
+  let pos = 0;
   const len = cleaned.length;
   let outerInQuote = false;
   while (pos < len) {

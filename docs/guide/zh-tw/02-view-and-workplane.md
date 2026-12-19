@@ -253,6 +253,7 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 {{ui:workspace.doubleClickOpensSketch}} 決定雙擊擠出的草圖是否會重新開啟草圖，與 Tinkercad 相同；{{ui:workspace.doubleClickOpensGroup}} 則決定雙擊群組或綁定是否會開啟它進行編輯。{{ui:workspace.doubleClickCentersView}} 決定按兩下工作平面上的空白處是否會把檢視移到該處。
 
 {{ui:workspace.objectSnap}} 讓形狀的邊與中心在拖曳時吸附到其他形狀；右下角的網格選單有同樣的開關。{{ui:workspace.cruise}} 讓新形狀掛在滑鼠指標上，並落在其下方的面，類似 Tinkercad 的 Cruise；關閉時，新形狀會出現在平台中央。更多內容見[選取與排列](chapter:select-and-arrange)。
+{{ui:workspace.snapHighlight}}（格線選單中為{{ui:inspector.snapHighlight}}）開啟後，拖曳或調整形狀大小時，形狀吸附到的每條線上會立起一塊薄薄的透明板，整個面對齊的地方顏色更深。開啟前預設為關閉。
 
 ### 操作：滑鼠與相機
 

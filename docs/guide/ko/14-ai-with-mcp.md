@@ -164,6 +164,9 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_add_reference_points` | 개체의 중심, 꼭짓점, 모서리 중앙 또는 정확한 좌표에 도형이 스냅할 수 있는 참조점을 표시합니다 |
 | `layerling_list_reference_points` | 참조점 목록을 ID 및 위치와 함께 조회합니다 |
 | `layerling_remove_reference_points` | ID를 지정해 참조점을 삭제하거나 전체 참조점을 삭제합니다 |
+| `layerling_add_guide_lines` | 윗면 모서리에 평행(mm 오프셋 포함)하거나 지정한 좌표 사이에 점선 안내선을 추가합니다 |
+| `layerling_list_guide_lines` | 안내선의 ID와 끝점을 목록으로 표시합니다 |
+| `layerling_remove_guide_lines` | ID로 또는 한꺼번에 안내선을 삭제합니다 |
 | `layerling_list_notes` | 사용자의 메모 내용, 고정된 바디, AI 요청 여부를 함께 조회합니다 |
 | `layerling_wait_for_notes` | 사용자가 메모에서 {{ui:note.forAi}} 항목을 체크할 때까지 대기했다가 요청을 즉시 전달합니다 |
 | `layerling_add_note` | 모델의 특정 개체에 고정하거나 플레이트 위에 자유롭게 메모를 추가합니다 |

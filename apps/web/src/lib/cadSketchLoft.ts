@@ -1,4 +1,5 @@
 import { JoinType, type OcctKernel, type ShapeHandle } from "occt-wasm";
+import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import { fuzzyCut } from "@/lib/cadFuzzyCut";
 import { cadSketchRegions, orderedCadSketchPaths, type OrderedCadSketchPath } from "@/lib/sketchCadProfile";
 import { pathWire } from "@/lib/sketchCadWire";
@@ -67,14 +68,14 @@ function pathMiddle(path: OrderedCadSketchPath) {
 }
 
 /** The outline moved out by `delta` (in by a negative one), exactly, or null where the kernel cannot. */
-function movedWire(cad: OcctKernel, wire: ShapeHandle, delta: number, join: number): ShapeHandle | null {
+function movedWire(cad: OcctKernel, wire: ShapeHandle, delta: number, join: number, own: OwnShape): ShapeHandle | null {
   if (delta === 0) return wire;
-  const area = cad.getSurfaceArea(cad.makeFace(wire));
+  const area = cad.getSurfaceArea(own(cad.makeFace(wire)));
   // Which way the kernel moves depends on the way the outline runs: the side that grows or shrinks as asked is the one.
   for (const sign of [1, -1]) {
     try {
-      const moved = cad.offsetWire2D(wire, sign * delta, join);
-      const movedArea = cad.getSurfaceArea(cad.makeFace(moved));
+      const moved = own(cad.offsetWire2D(wire, sign * delta, join));
+      const movedArea = cad.getSurfaceArea(own(cad.makeFace(moved)));
       if (movedArea > 1e-9 && (delta > 0 ? movedArea > area : movedArea < area)) return moved;
     } catch (error) {
       if (isKernelMemoryFault(error)) throw error;
@@ -85,31 +86,31 @@ function movedWire(cad: OcctKernel, wire: ShapeHandle, delta: number, join: numb
 }
 
 /** The loops of one end in the sketch's plane: its outline and holes, or the two sides of its line. */
-function sectionLoops(cad: OcctKernel, profile: SketchProfile, stroke?: SketchStroke): Section {
+function sectionLoops(cad: OcctKernel, profile: SketchProfile, stroke: SketchStroke | undefined, own: OwnShape): Section {
   if (stroke) {
     const paths = orderedCadSketchPaths(profile).filter((path) => path.closed);
     if (paths.length !== 1 || stroke.join === "bevel" || !(stroke.align === "outside" || stroke.align === "inside" || stroke.align === "center")) {
       throw new Error(SKETCH_LOFT_STROKE_UNSUPPORTED);
     }
-    const base = pathWire(cad, paths[0]);
+    const base = own(pathWire(cad, paths[0]));
     const join = stroke.join === "round" ? JoinType.Arc : JoinType.Intersection;
     const out = stroke.align === "outside" ? stroke.width : stroke.align === "center" ? stroke.width / 2 : 0;
-    const outer = movedWire(cad, base, out, join);
-    const inner = movedWire(cad, base, out - stroke.width, join);
+    const outer = movedWire(cad, base, out, join, own);
+    const inner = movedWire(cad, base, out - stroke.width, join, own);
     if (!outer || !inner) throw new Error(SKETCH_LOFT_STROKE_UNSUPPORTED);
     const middle = pathMiddle(paths[0]);
     return { outer: { wire: outer, middle }, holes: [{ wire: inner, middle }] };
   }
   const regions = cadSketchRegions(profile);
   if (regions.length !== 1) throw new Error(SKETCH_LOFT_OUTLINES);
-  const loop = (path: OrderedCadSketchPath): Loop => ({ wire: pathWire(cad, path), middle: pathMiddle(path), path });
+  const loop = (path: OrderedCadSketchPath): Loop => ({ wire: own(pathWire(cad, path)), middle: pathMiddle(path), path });
   return { outer: loop(regions[0].outer), holes: regions[0].holes.map(loop) };
 }
 
-function placed(cad: OcctKernel, loop: Loop, matrix: number[]): Loop {
+function placed(cad: OcctKernel, loop: Loop, matrix: number[], own: OwnShape): Loop {
   return {
     path: loop.path,
-    wire: cad.transform(loop.wire, matrix),
+    wire: own(cad.transform(loop.wire, matrix)),
     middle: { x: matrix[0] * loop.middle.x + matrix[2] * loop.middle.z + matrix[3], z: matrix[8] * loop.middle.x + matrix[10] * loop.middle.z + matrix[11] },
   };
 }
@@ -346,9 +347,9 @@ function keptStart(lower: readonly Corner[], upper: readonly Corner[]) {
 }
 
 /** The directions, seen from the middle of a wire, in which its corners (the ends of its pieces) lie, in radians. */
-function cornerAngles(cad: OcctKernel, wire: ShapeHandle) {
+function cornerAngles(cad: OcctKernel, wire: ShapeHandle, own: OwnShape) {
   const middle = cad.getLinearCenterOfMass(wire);
-  return cad.getSubShapes(wire, "vertex").map((vertex) => {
+  return cad.getSubShapes(wire, "vertex").map(own).map((vertex) => {
     const point = cad.vertexPosition(vertex);
     return Math.atan2(point.z - middle.z, point.x - middle.x);
   });
@@ -369,9 +370,9 @@ function missingAngles(angles: readonly number[], own: readonly number[]) {
 }
 
 /** The pieces of a split wire put back in the order they run, end to start. */
-function chainedWire(cad: OcctKernel, edges: ShapeHandle[]) {
+function chainedWire(cad: OcctKernel, edges: ShapeHandle[], own: OwnShape) {
   if (edges.length === 0) return null;
-  const ends = edges.map((edge) => cad.getSubShapes(edge, "vertex").map((vertex) => cad.vertexPosition(vertex)));
+  const ends = edges.map((edge) => cad.getSubShapes(edge, "vertex").map(own).map((vertex) => cad.vertexPosition(vertex)));
   if (ends[0].length === 0) return null;
   const same = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < 1e-5;
   const order = [0];
@@ -384,11 +385,11 @@ function chainedWire(cad: OcctKernel, edges: ShapeHandle[]) {
     used.add(next);
     tip = same(ends[next][0], tip) ? ends[next][ends[next].length - 1] : ends[next][0];
   }
-  return cad.makeWire(order.map((index) => edges[index]));
+  return own(cad.makeWire(order.map((index) => edges[index])));
 }
 
 /** The wire with a corner added in each of `angles`, seen from its middle: cut there by a half plane standing on it. */
-function wireWithCorners(cad: OcctKernel, wire: ShapeHandle, angles: readonly number[]) {
+function wireWithCorners(cad: OcctKernel, wire: ShapeHandle, angles: readonly number[], own: OwnShape) {
   if (!angles.length) return wire;
   const middle = cad.getLinearCenterOfMass(wire);
   const box = cad.getBoundingBox(wire, true);
@@ -401,10 +402,10 @@ function wireWithCorners(cad: OcctKernel, wire: ShapeHandle, angles: readonly nu
       { x: out.x, y: middle.y + 1, z: out.z },
       { x: middle.x, y: middle.y + 1, z: middle.z },
     ];
-    return cad.makeFace(cad.makeWire(corners.map((corner, index) => cad.makeLineEdge(corner, corners[(index + 1) % corners.length]))));
+    return own(cad.makeFace(own(cad.makeWire(corners.map((corner, index) => own(cad.makeLineEdge(corner, corners[(index + 1) % corners.length])))))));
   });
-  const pieces = cad.getSubShapes(cad.split(wire, tools), "edge");
-  return chainedWire(cad, pieces) ?? wire;
+  const pieces = cad.getSubShapes(own(cad.split(wire, tools)), "edge").map(own);
+  return chainedWire(cad, pieces, own) ?? wire;
 }
 
 /**
@@ -416,13 +417,13 @@ function wireWithCorners(cad: OcctKernel, wire: ShapeHandle, angles: readonly nu
  * outer side straight and its inner side turned, and the inner wall came out through the outer one as a hole. With
  * corners in the same directions on both, every pair of outlines is lofted straight up.
  */
-function matchedByDirection(cad: OcctKernel, lower: ShapeHandle, upper: ShapeHandle): [ShapeHandle, ShapeHandle] {
-  const lowerAngles = cornerAngles(cad, lower);
-  const upperAngles = cornerAngles(cad, upper);
+function matchedByDirection(cad: OcctKernel, lower: ShapeHandle, upper: ShapeHandle, own: OwnShape): [ShapeHandle, ShapeHandle] {
+  const lowerAngles = cornerAngles(cad, lower, own);
+  const upperAngles = cornerAngles(cad, upper, own);
   // With a different number of pieces the kernel matches by direction itself, and where each corner's nearest
   // corner on the other outline has it as its own nearest too (two rounded rectangles, say), piece goes to piece.
   if (lowerAngles.length !== upperAngles.length || pairedOneToOne(lowerAngles, upperAngles)) return [lower, upper];
-  return [wireWithCorners(cad, lower, missingAngles(upperAngles, lowerAngles)), wireWithCorners(cad, upper, missingAngles(lowerAngles, upperAngles))];
+  return [wireWithCorners(cad, lower, missingAngles(upperAngles, lowerAngles), own), wireWithCorners(cad, upper, missingAngles(lowerAngles, upperAngles), own)];
 }
 
 /** Whether the corners of two outlines pair up one to one, each with the corner nearest to it in direction. */
@@ -432,59 +433,56 @@ function pairedOneToOne(a: readonly number[], b: readonly number[]) {
   return a.every((angle, index) => nearest(b[nearest(angle, b)], a) === index);
 }
 
-function loftedSolid(cad: OcctKernel, lower: ShapeHandle, upper: ShapeHandle) {
-  const lofted = cad.loft([lower, upper], true, true);
-  const solids = cad.isSolid(lofted) ? [lofted] : cad.getSubShapes(lofted, "solid");
+function loftedSolid(cad: OcctKernel, lower: ShapeHandle, upper: ShapeHandle, own: OwnShape) {
+  const lofted = own(cad.loft([lower, upper], true, true));
+  const solids = cad.isSolid(lofted) ? [lofted] : cad.getSubShapes(lofted, "solid").map(own);
   if (solids.length !== 1) throw new Error(SKETCH_LOFT_FAILED);
   // An outline running clockwise lofts inside out; turned the right way it is the same body.
-  return cad.getVolume(solids[0]) < 0 ? cad.reverseShape(solids[0]) : solids[0];
+  return cad.getVolume(solids[0]) < 0 ? own(cad.reverseShape(solids[0])) : solids[0];
 }
 
-function singleValidSolid(cad: OcctKernel, shape: ShapeHandle): ShapeHandle | null {
-  const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid");
+function singleValidSolid(cad: OcctKernel, shape: ShapeHandle, own: OwnShape): ShapeHandle | null {
+  const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid").map(own);
   if (solids.length !== 1) return null;
   const solid = solids[0];
   return cad.isValid(solid) && cad.getVolume(solid) > 1e-9 ? solid : null;
 }
 
-function cutHoleLoft(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle): ShapeHandle {
+function cutHoleLoft(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, own: OwnShape): ShapeHandle {
   let plain: ShapeHandle | null = null;
   try {
-    plain = cad.cut(body, hole);
-    const valid = singleValidSolid(cad, plain);
+    plain = own(cad.cut(body, hole));
+    const valid = singleValidSolid(cad, plain, own);
     if (valid) return valid;
   } catch (error) {
     if (isKernelMemoryFault(error)) throw error;
   }
-  if (plain !== null) {
-    try {
-      cad.release(plain);
-    } catch (error) {
-      if (isKernelMemoryFault(error)) throw error;
-    }
-  }
-  return fuzzyCut(cad, body, hole);
+  return own(fuzzyCut(cad, body, hole));
 }
 
 /** The loft from the outline of the bottom sketch to the outline of the top one, each placed where its body stands. */
 export function buildSketchLoftSolid(cad: OcctKernel, bottom: SketchLoftSection, top: SketchLoftSection): ShapeHandle {
-  const lowerMatrix = sketchLoftMatrix(bottom.place);
-  const upperMatrix = sketchLoftMatrix(top.place);
-  const lowerLoops = sectionLoops(cad, bottom.profile, bottom.stroke);
-  const upperLoops = sectionLoops(cad, top.profile, top.stroke);
-  if (lowerLoops.holes.length !== upperLoops.holes.length) throw new Error(SKETCH_LOFT_HOLES);
-  const lower = { outer: placed(cad, lowerLoops.outer, lowerMatrix), holes: lowerLoops.holes.map((hole) => placed(cad, hole, lowerMatrix)) };
-  const upper = { outer: placed(cad, upperLoops.outer, upperMatrix), holes: upperLoops.holes.map((hole) => placed(cad, hole, upperMatrix)) };
-  // Outlines with a different number of corners get partners for each other's corners first.
-  const wiresOf = (a: Loop, b: Loop): [ShapeHandle, ShapeHandle] => {
-    // Built where the bodies stand, so these need no placing.
-    return matchedWires(cad, a.path, lowerMatrix, b.path, upperMatrix) ?? matchedByDirection(cad, a.wire, b.wire);
-  };
-  let result = loftedSolid(cad, ...wiresOf(lower.outer, upper.outer));
-  for (const [hole, partner] of pairedHoles(lower.holes, upper.holes)) {
-    result = cutHoleLoft(cad, result, loftedSolid(cad, ...wiresOf(hole, partner)));
-  }
-  const solid = singleValidSolid(cad, result);
-  if (!solid) throw new Error(SKETCH_LOFT_FAILED);
-  return solid;
+  return withSolidHandles(cad, (own) => {
+    const lowerMatrix = sketchLoftMatrix(bottom.place);
+    const upperMatrix = sketchLoftMatrix(top.place);
+    const lowerLoops = sectionLoops(cad, bottom.profile, bottom.stroke, own);
+    const upperLoops = sectionLoops(cad, top.profile, top.stroke, own);
+    if (lowerLoops.holes.length !== upperLoops.holes.length) throw new Error(SKETCH_LOFT_HOLES);
+    const lower = { outer: placed(cad, lowerLoops.outer, lowerMatrix, own), holes: lowerLoops.holes.map((hole) => placed(cad, hole, lowerMatrix, own)) };
+    const upper = { outer: placed(cad, upperLoops.outer, upperMatrix, own), holes: upperLoops.holes.map((hole) => placed(cad, hole, upperMatrix, own)) };
+    // Outlines with a different number of corners get partners for each other's corners first.
+    const wiresOf = (a: Loop, b: Loop): [ShapeHandle, ShapeHandle] => {
+      // Built where the bodies stand, so these need no placing.
+      const matched = matchedWires(cad, a.path, lowerMatrix, b.path, upperMatrix);
+      if (matched) return [own(matched[0]), own(matched[1])];
+      return matchedByDirection(cad, a.wire, b.wire, own);
+    };
+    let result = loftedSolid(cad, ...wiresOf(lower.outer, upper.outer), own);
+    for (const [hole, partner] of pairedHoles(lower.holes, upper.holes)) {
+      result = cutHoleLoft(cad, result, loftedSolid(cad, ...wiresOf(hole, partner), own), own);
+    }
+    const solid = singleValidSolid(cad, result, own);
+    if (!solid) throw new Error(SKETCH_LOFT_FAILED);
+    return solid;
+  });
 }

@@ -253,6 +253,7 @@ Altındaki {{ui:workspace.holeOpacity}}, deliklerin yüzde 10 ile 90 arasında n
 {{ui:workspace.doubleClickOpensSketch}} ekstrüze edilmiş bir çizime çift tıklandığında Tinkercad'de olduğu gibi çizimin yeniden açılıp açılmayacağını, {{ui:workspace.doubleClickOpensGroup}} ise bir gruba veya pakete çift tıklandığında düzenleme için açılıp açılmayacağını belirler. {{ui:workspace.doubleClickCentersView}} boş çalışma düzlemine çift tıklandığında görünümün o noktaya taşınıp taşınmayacağına karar verir.
 
 {{ui:workspace.objectSnap}}, bir şekli sürüklerken kenarlarının ve merkezinin diğer şekillere yakalanmasını sağlar; sağ alttaki ızgara menüsünde de aynı anahtar bulunur. {{ui:workspace.cruise}}, Tinkercad'deki Cruise gibi yeni bir şeklin fare imlecine takılıp altındaki yüzeye konmasını sağlar; kapatıldığında yeni şekil tablanın ortasında belirir. Ayrıntılar için [Seçme ve düzenleme](chapter:select-and-arrange) bölümüne bakın.
+{{ui:workspace.snapHighlight}} (ızgara menüsünde: {{ui:inspector.snapHighlight}}) bir şekli sürüklerken veya yeniden boyutlandırırken yapıştığı her çizgiye ince, saydam bir panel diker; bütün bir yüzün hizalandığı yerde daha belirgindir. Siz açana kadar kapalıdır.
 
 ### Kontroller: fare ve kamera
 

@@ -164,6 +164,9 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_add_reference_points` | nesnelerin merkezine, köşelerine, kenar ortalarına veya tam konumlara şekillerin yapışacağı referans noktaları işaretler |
 | `layerling_list_reference_points` | referans noktalarını kimlikleri ve konumlarıyla listeler |
 | `layerling_remove_reference_points` | referans noktalarını kimliğe göre veya tümünü siler |
+| `layerling_add_guide_lines` | üst yüz kenarlarına paralel (mm uzaklıkla) veya tam koordinatlar arasında kesikli kılavuz çizgiler ekler |
+| `layerling_list_guide_lines` | kılavuz çizgileri kimlikleri ve uç noktalarıyla listeler |
+| `layerling_remove_guide_lines` | kılavuz çizgileri kimliğe göre veya tümünü birden siler |
 | `layerling_list_notes` | kullanıcının notlarını metinleriyle, her birinin sabitlendiği gövdeyle ve yapay zekâya yönelik bir istek olup olmadığıyla birlikte okur |
 | `layerling_wait_for_notes` | bir notta {{ui:note.forAi}} kutusunu işaretleyene kadar bekler ve isteği hemen iletir |
 | `layerling_add_note` | modele, bir nesneye sabitlenmiş veya tabla üzerinde serbest bir not ekler |

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { isLetterPressed } from "@/lib/keyPressed";
 import { FOCUS_MODE_CHANGE_EVENT } from "@/lib/focusMode";
+import type { PickOnlySelection } from "@/components/workplane/viewportPicking";
 
 /**
  * Preview and presentation (Discussion #2858): two views that give the screen to the model for a while.
@@ -56,6 +57,18 @@ const OTHER_SCRIPT = /^(?=.*[\p{L}\p{M}])[^\p{Script=Latin}]+$/u;
 export function nextViewMode(current: ViewMode | null, asked: ViewMode | null): ViewMode | null {
   if (asked === null) return null;
   return current === asked ? null : asked;
+}
+
+/** The presentation's pick: nothing is picked, and a click or a drag on the model only turns the view. */
+const PRESENTATION_PICK: PickOnlySelection = { ids: [], onPick: () => undefined };
+
+/**
+ * What the view picks with (the History view's picking, else the editor's own): the presentation shows the model
+ * without selection, so there a click selects nothing and a drag on the model turns the view instead of moving it,
+ * as in the History view (audit gp17-08).
+ */
+export function viewPickOnly(mode: ViewMode | null, pickOnly: PickOnlySelection | null): PickOnlySelection | null {
+  return pickOnly ?? (mode === "presentation" ? PRESENTATION_PICK : null);
 }
 
 type FullScreenDocument = {

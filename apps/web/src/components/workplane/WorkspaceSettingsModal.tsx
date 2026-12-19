@@ -1554,6 +1554,12 @@ export function WorkspaceSettingsModal({
                     onChange={(objectSnap) => patchWorkspace({ objectSnap })}
                   />
                   <WorkspaceToggle
+                    label={t("workspace.snapHighlight")}
+                    checked={workspace.snapHighlight}
+                    disabled={!workspace.objectSnap}
+                    onChange={(snapHighlight) => patchWorkspace({ snapHighlight })}
+                  />
+                  <WorkspaceToggle
                     label={t("workspace.cruise")}
                     checked={workspace.clickToPlaceShapes}
                     onChange={(clickToPlaceShapes) => patchWorkspace({ clickToPlaceShapes })}

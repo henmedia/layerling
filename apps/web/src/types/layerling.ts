@@ -138,6 +138,8 @@ export type MeasurementAccuracy = 1 | 2 | 3;
 export type HistoryRetentionLimit = "unlimited" | number;
 
 export type ShapeCustomization = {
+  /** Building part: the model scale a new one starts in, as the number behind "1:" (lib/archPartScaleMemory.ts). */
+  archPartScale?: number;
   /** The colour a new shape of this kind starts with ("#rrggbb"); the app's own colour of the kind when absent. */
   color?: string;
   width?: number;
@@ -1023,6 +1025,8 @@ export type WorkplaneWorkspaceSettings = {
   doubleClickCentersView: boolean;
   /** Moving a shape snaps its edges and centre to other shapes, with guide lines. */
   objectSnap: boolean;
+  /** While snapping to other shapes, the faces that line up are tinted and a thin pane stands on each aligned line (Discussion: forum 3D-Novize). */
+  snapHighlight: boolean;
   /** An STL leaves as a plain download each time, which the browser numbers (name (1).stl), instead of writing into one linked file (#731). */
   stlAsDownload: boolean;
   /** Export > LYL, Ctrl+S and Save as leave as a plain download, without the browser's save dialog (Discussion #1449). */
@@ -2360,6 +2364,11 @@ export type WorkplaneShape = {
   archPartHeight?: number;
   /** How far the frame stands out of the wall, mm. */
   archPartRelief?: number;
+  /**
+   * The model scale the part is at, as the number behind "1:" (87 for H0; Discussion #2855). Missing for the scale the
+   * catalogue is drawn at, 1:45. The part's own sizes start from it; a size set by hand is in mm as it stands.
+   */
+  archPartScale?: number;
   /** Panes, planks, stones or tracery: how many divisions (0 to 5; what they divide depends on the model). */
   archPartPanes?: number;
   /** The arch: 12 to 34 a flat segmental arch, 50 a round arch, 75 to 100 a pointed Gothic arch. */
@@ -2863,6 +2872,10 @@ export type WorkplaneNote = {
   x: number;
   y: number;
   z: number;
+  /** Second end of a guide line (`kind: "line"`), in world coordinates. */
+  x2?: number;
+  y2?: number;
+  z2?: number;
   anchor?: WorkplaneNoteAnchor;
   /** Zugeklappt zeigt die Notiz nur ihre Nadel mit der Nummer. */
   collapsed?: boolean;
@@ -2872,10 +2885,11 @@ export type WorkplaneNote = {
   reply?: string;
   /**
    * "point" makes this a reference point instead of a note: a mark in space
-   * that other shapes snap to. It has no text and no anchor, is not counted as
-   * a note, and travels with the design exactly like one (history, file, server).
+   * that other shapes snap to. "line" makes it a guide line between (x, y, z)
+   * and (x2, y2, z2). Both have no text and no anchor, are not counted as
+   * notes, and travel with the design exactly like one (history, file, server).
    */
-  kind?: "point";
+  kind?: "point" | "line";
 };
 
 export type QrErrorCorrection = "L" | "M" | "Q" | "H";

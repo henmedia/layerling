@@ -1,7 +1,7 @@
 import manifoldModule from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, BRICK_TYPES, brickAxleHoleSpots, brickBarPlan, brickGridX, brickGridZ, brickGutterGroove, brickStepHeights, brickHingePlan, brickFencePlan, brickFrameOpening, brickGearPlan, brickEntrySettings, brickMeasures, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber } from "@/lib/brick";
+import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, BRICK_TYPES, brickAxleHoleSpots, brickBarPlan, brickGridX, brickGridZ, brickGutterGroove, brickStepHeights, brickHingePlan, brickFencePlan, brickFrameOpening, brickGearPlan, brickEntrySettings, brickMeasures, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber, brickPinHoles } from "@/lib/brick";
 import { brickManifold, brickTriangles } from "@/lib/brickGeometry";
 import { brickSettingsPatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { transformMesh } from "@/lib/editorMeshCore";
@@ -371,5 +371,20 @@ describe("building bricks", () => {
     expect(wide).not.toHaveProperty("x");
     // A setting alone: the box follows it.
     expect(brickUpdatePatch(shape(), { brickPlates: 1 })).toMatchObject({ brickPlates: 1, height: brickNaturalSize({ brickPlates: 1 }).height, x: 0, z: 0, elevation: 0 });
+  });
+});
+
+describe("pin holes of a pin-hole brick (review of #2863)", () => {
+  const holes = (plates: number, play = 0) => {
+    const settings = brickSettings({ brickType: "pinHole", brickLength: 4, brickWidth: 2, brickPlates: plates, brickPlay: play });
+    return brickPinHoles(settings, brickMeasures(settings));
+  };
+  it("puts the holes of a three-plate brick at the usual 5.8 mm", () => {
+    expect(holes(3).centre).toBeCloseTo(5.8, 6);
+    expect(holes(3).xs.length).toBe(3);
+  });
+  it("leaves a two-plate brick without holes, as the wider collar seat would break through the walls", () => {
+    expect(holes(2).xs).toEqual([]);
+    expect(holes(2, 0.5).xs).toEqual([]);
   });
 });

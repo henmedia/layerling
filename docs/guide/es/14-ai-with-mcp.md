@@ -164,6 +164,9 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_add_reference_points` | marca puntos de referencia (en el centro, las esquinas o los puntos medios de las aristas de los objetos, o en posiciones exactas) a los que se ajustan las formas |
 | `layerling_list_reference_points` | lista los puntos de referencia con sus id y posiciones |
 | `layerling_remove_reference_points` | elimina puntos de referencia por id, o todos |
+| `layerling_add_guide_lines` | añade líneas guía discontinuas paralelas a las aristas de la cara superior (con desplazamiento en mm) o entre coordenadas exactas |
+| `layerling_list_guide_lines` | lista las líneas guía con sus identificadores y extremos |
+| `layerling_remove_guide_lines` | elimina líneas guía por identificador o todas a la vez |
 | `layerling_list_notes` | lee las notas del usuario con su texto, el cuerpo al que está fijada cada una y si es un encargo para la IA |
 | `layerling_wait_for_notes` | espera hasta que marques {{ui:note.forAi}} en una nota y entrega la petición al momento |
 | `layerling_add_note` | pone una nota en el modelo, fijada a un objeto o libre en la placa |
