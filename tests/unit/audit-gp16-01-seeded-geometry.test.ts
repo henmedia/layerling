@@ -129,7 +129,9 @@ describe("Audit gp16-01: seeded geometry laws (holePattern, flexiJoints, cookieC
       const solid = runtime.Manifold.cube([c.length, c.height, c.width], true).translate([0, c.height / 2, 0]);
       try {
         const res = articulateSolid(runtime, solid, normalizeFlexiOptions(c.opts));
-        if (!("error" in res)) {
+        if ("error" in res) {
+          expect(res.error.code).toBe("tooShort");
+        } else {
           try {
             res.links.forEach((link) => {
               expect(link.status()).toBe("NoError");
@@ -146,6 +148,35 @@ describe("Audit gp16-01: seeded geometry laws (holePattern, flexiJoints, cookieC
       } finally {
         solid.delete();
       }
+    }
+
+    // Borderline sound case: neck still joins the wings at start 8.75, so knuckle must stay at 6.0.
+    const bar24 = runtime.Manifold.cube([60, 8, 24], true).translate([0, 4, 0]);
+    try {
+      const sound = articulateSolid(runtime, bar24, normalizeFlexiOptions({ joints: 1, start: 8.75 }));
+      expect("error" in sound).toBe(false);
+      if (!("error" in sound)) {
+        try {
+          expect(sound.plans[0].knuckle).toBe(6);
+          for (const link of sound.links) {
+            const pieces = link.decompose();
+            const count = pieces.length;
+            pieces.forEach((p) => p.delete());
+            expect(count).toBe(1);
+          }
+        } finally {
+          sound.links.forEach((l) => l.delete());
+        }
+      }
+
+      // Unavoidable link-0 split at start 4 on a 24 mm wide bar must refuse with tooShort (not tooThin).
+      const refused = articulateSolid(runtime, bar24, normalizeFlexiOptions({ joints: 1, start: 4 }));
+      expect("error" in refused).toBe(true);
+      if ("error" in refused) {
+        expect(refused.error.code).toBe("tooShort");
+      }
+    } finally {
+      bar24.delete();
     }
   });
 

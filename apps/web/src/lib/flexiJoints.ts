@@ -284,10 +284,18 @@ function jointSite(runtime: ManifoldToplevel, alongUp: ManifoldSolid, u: number,
  * The joints for a body in the joint frame, sized to its cross-section at each cut and checked that the socket's ring
  * lies in the body there; or why they do not fit (joints counted from 1).
  */
-function planJoints(runtime: ManifoldToplevel, body: ManifoldSolid, positions: readonly number[], options: FlexiOptions, created: { delete?: () => void }[]): FlexiJointPlan[] | FlexiError {
+function planJoints(
+  runtime: ManifoldToplevel,
+  body: ManifoldSolid,
+  positions: readonly number[],
+  options: FlexiOptions,
+  low: number,
+  high: number,
+  far: number,
+  created: { delete?: () => void }[],
+): FlexiJointPlan[] | FlexiError {
   const alongUp = body.transform(ALONG_UP);
   created.push(alongUp);
-  const startU = body.boundingBox().min[0];
   const plans: FlexiJointPlan[] = [];
   for (const [index, u] of positions.entries()) {
     const site = jointSite(runtime, alongUp, u, created);
@@ -300,33 +308,44 @@ function planJoints(runtime: ManifoldToplevel, body: ManifoldSolid, positions: r
     let knuckle = Math.min(options.size !== undefined ? options.size / 2 : AUTO_KNUCKLE, fits);
     if (knuckle < MIN_KNUCKLE) return { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
     let plan: FlexiJointPlan | null = null;
+    let splitLink0 = false;
     while (knuckle >= MIN_KNUCKLE) {
       const { bulge, foot } = flexiKnuckleProfile(knuckle, height);
       if (bulge < MIN_BULGE) return { code: "tooFlat", joint: index + 1, value: height };
       const ring = flexiRingRadius(knuckle, options.clearance);
-      // For the first joint, the clearance cutout round the socket reaches `ring + clearance` back into link 0.
-      // If that reaches past the body's start, link 0 is sliced into three detached pieces (the knuckle+neck in the
-      // middle and two loose wings). Try a smaller knuckle so the neck stays anchored to link 0.
-      if (index > 0 || u - startU > ring + options.clearance + 0.05) {
-        // The ring round the socket must lie in the body all round, or the socket breaks open at the side.
-        // Each is listed as it is made, so a failure in the next step leaves none behind.
-        const disc = runtime.CrossSection.circle(ring, 48);
-        created.push(disc);
-        const column = disc.extrude(height - 2 * KNUCKLE_FOOT);
-        created.push(column);
-        const probe = column.translate([u, site.v, site.bottom + KNUCKLE_FOOT]);
-        created.push(probe);
-        const inside = body.intersect(probe);
-        created.push(inside);
-        const neck = flexiNeck(knuckle, foot, options.clearance, options.swing);
-        if (inside.volume() >= 0.97 * probe.volume() && neck) {
-          plan = { u, v: site.v, bottom: site.bottom, top: site.top, knuckle, foot, bulge, ring, neck: neck.neck, opening: neck.opening, swing: neck.swing, halfWidth: site.halfWidth };
-          break;
+      // The ring round the socket must lie in the body all round, or the socket breaks open at the side.
+      // Each is listed as it is made, so a failure in the next step leaves none behind.
+      const disc = runtime.CrossSection.circle(ring, 48);
+      created.push(disc);
+      const column = disc.extrude(height - 2 * KNUCKLE_FOOT);
+      created.push(column);
+      const probe = column.translate([u, site.v, site.bottom + KNUCKLE_FOOT]);
+      created.push(probe);
+      const inside = body.intersect(probe);
+      created.push(inside);
+      const neck = flexiNeck(knuckle, foot, options.clearance, options.swing);
+      if (inside.volume() >= 0.97 * probe.volume() && neck) {
+        const candidate: FlexiJointPlan = { u, v: site.v, bottom: site.bottom, top: site.top, knuckle, foot, bulge, ring, neck: neck.neck, opening: neck.opening, swing: neck.swing, halfWidth: site.halfWidth };
+        // For the first joint, verify the actual cut keeps link 0 in one piece: if the socket's clearance circle slices
+        // past the start of link 0 and disconnects the neck from its side wings, try a smaller knuckle.
+        if (index === 0) {
+          const sideA = jointSideA(runtime, candidate, options.clearance, low, high, far, created);
+          const link0 = body.intersect(sideA);
+          created.push(link0);
+          const pieces = link0.decompose();
+          created.push(...pieces);
+          if (pieces.length > 1) {
+            splitLink0 = true;
+            knuckle *= 0.85;
+            continue;
+          }
         }
+        plan = candidate;
+        break;
       }
       knuckle *= 0.85;
     }
-    if (!plan) return { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
+    if (!plan) return splitLink0 ? { code: "tooShort" } : { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
     const previous = plans[plans.length - 1];
     if (previous && plan.u - previous.u < flexiMinimumSpacing(previous, plan, options.clearance)) {
       return { code: "tooClose", joint: index + 1, value: flexiMinimumSpacing(previous, plan, options.clearance) };
@@ -372,6 +391,29 @@ function knuckleColumn(runtime: ManifoldToplevel, plan: FlexiJointPlan, grow: nu
   return solid;
 }
 
+/** The A side of a joint (towards -u): its side of the V beyond the socket's ring, the knuckle and the neck. */
+function jointSideA(runtime: ManifoldToplevel, plan: FlexiJointPlan, clearance: number, low: number, high: number, far: number, created: { delete?: () => void }[]) {
+  const track = <T extends { delete?: () => void }>(value: T) => {
+    created.push(value);
+    return value;
+  };
+  const half = Math.PI / 2 - plan.swing / 2;
+  // Each side's edges lie half the clearance off the V's rays, so the apex moves along the axis.
+  const shift = clearance / 2 / Math.sin(half);
+  const ray = (from: [number, number], angle: number, length: number): [number, number] => [from[0] + length * Math.cos(angle), from[1] + length * Math.sin(angle)];
+  const sector = (apex: [number, number], middle: number, spread: number, length: number) => prism(runtime, [apex, ray(apex, middle - spread, length), ray(apex, middle, length), ray(apex, middle + spread, length)], low, high, created);
+
+  const sideA = sector([plan.u - shift, plan.v], Math.PI, half, far);
+  const clear = track(runtime.CrossSection.circle(plan.ring + clearance, 96));
+  const clearRaised = track(clear.extrude(high - low));
+  const clearColumn = track(clearRaised.translate([plan.u, plan.v, low]));
+  const outerA = track(sideA.subtract(clearColumn));
+  const knuckle = knuckleColumn(runtime, plan, 0, low, high, created);
+  const reach = plan.ring + clearance + 0.5;
+  const neck = prism(runtime, [[plan.u - reach, plan.v - plan.neck], [plan.u, plan.v - plan.neck], [plan.u, plan.v + plan.neck], [plan.u - reach, plan.v + plan.neck]], low, high, created);
+  return track(runtime.Manifold.union([outerA, knuckle, neck]));
+}
+
 /**
  * The two sides of a joint: what the link before it (A, towards -u) and the link after it (B) may have there. A has its
  * side of the V beyond the socket's ring, the knuckle and the neck; B its side of the V, the ring round the socket open
@@ -384,21 +426,12 @@ function jointSides(runtime: ManifoldToplevel, plan: FlexiJointPlan, clearance: 
     return value;
   };
   const half = Math.PI / 2 - plan.swing / 2;
-  // Each side's edges lie half the clearance off the V's rays, so the apex moves along the axis.
   const shift = clearance / 2 / Math.sin(half);
   const ray = (from: [number, number], angle: number, length: number): [number, number] => [from[0] + length * Math.cos(angle), from[1] + length * Math.sin(angle)];
   const sector = (apex: [number, number], middle: number, spread: number, length: number) => prism(runtime, [apex, ray(apex, middle - spread, length), ray(apex, middle, length), ray(apex, middle + spread, length)], low, high, created);
   const pivot: [number, number] = [plan.u, plan.v];
 
-  const sideA = sector([plan.u - shift, plan.v], Math.PI, half, far);
-  const clear = track(runtime.CrossSection.circle(plan.ring + clearance, 96));
-  const clearRaised = track(clear.extrude(high - low));
-  const clearColumn = track(clearRaised.translate([plan.u, plan.v, low]));
-  const outerA = track(sideA.subtract(clearColumn));
-  const knuckle = knuckleColumn(runtime, plan, 0, low, high, created);
-  const reach = plan.ring + clearance + 0.5;
-  const neck = prism(runtime, [[plan.u - reach, plan.v - plan.neck], [plan.u, plan.v - plan.neck], [plan.u, plan.v + plan.neck], [plan.u - reach, plan.v + plan.neck]], low, high, created);
-  const a = track(runtime.Manifold.union([outerA, knuckle, neck]));
+  const a = jointSideA(runtime, plan, clearance, low, high, far, created);
 
   const sideB = sector([plan.u + shift, plan.v], 0, half, far);
   const disc = track(runtime.CrossSection.circle(plan.ring, 96));
@@ -654,7 +687,7 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
       if (positions.some((u) => u <= bounds.min[0] + 1 || u >= bounds.max[0] - 1) || positions.some((u, index) => index > 0 && u <= positions[index - 1])) {
         return { error: { code: "tooShort" } };
       }
-      plans = fold ? planFolds(runtime, local, positions, options, created) : planJoints(runtime, local, positions, options, created);
+      plans = fold ? planFolds(runtime, local, positions, options, created) : planJoints(runtime, local, positions, options, low, high, far, created);
       if (!("code" in plans) || plans.code !== "tooClose" || options.joints !== undefined || count <= 1) break;
       count -= 1;
     }
