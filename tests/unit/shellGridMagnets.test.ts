@@ -15,6 +15,11 @@ describe("magnets in the corners of a box with a Gridfinity floor", () => {
     expect(shellGridCellsOf(130.5, 88.5, 2, 999)).toHaveLength(6);
     expect(shellGridCellsOf(130.5, 88.5, 2, 4)).toHaveLength(4);
     expect(shellGridCellsOf(10, 10, 2, 999)).toHaveLength(0);
+    // A box 804 mm square has room for 19 cells a row; the floor keeps 12 each way.
+    const large = shellGridCellsOf(804, 804, 2, 1e6);
+    expect(large).toHaveLength(144);
+    expect(new Set(large.map((cell) => cell.x)).size).toBe(12);
+    expect(new Set(large.map((cell) => cell.z)).size).toBe(12);
   });
 
   it("meets a cell when the box is just as large as the cells need, and none when it has room", () => {

@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "Gridfinity: large baseplates up to 16 × 16 units",
+      "da": "Gridfinity: store bundplader op til 16 × 16 enheder",
+      "de": "Gridfinity: große Bodenplatten bis 16 × 16 Einheiten"
+    },
+    "body": {
+      "en": "With Large plate a baseplate now takes up to 16 × 16 units (672 mm) instead of 12 × 12, and fits a drawer of up to 754.5 mm, so a drawer 13 units deep needs only one plate. Working out the edges of a 16 × 16 plate takes about 20 seconds on a fast computer, about 35 with Half cells; on a computer three times slower, or twice as slow with Half cells, use Split to fit the printer first.",
+      "da": "Med \"Stor bundplade\" rummer en bundplade nu op til 16 × 16 enheder (672 mm) i stedet for 12 × 12 og passer til en skuffe på op til 754,5 mm, så en skuffe på 13 enheder i dybden kun skal have én plade. Det tager omkring 20 sekunder på en hurtig computer at beregne kanterne på en plade på 16 × 16, omkring 35 med \"Halve celler i striben\"; på en computer, der er tre gange langsommere, med \"Halve celler i striben\" allerede på en, der er dobbelt så langsom, skal du først bruge \"Del til printeren\".",
+      "de": "Mit „Große Bodenplatte“ fasst eine Bodenplatte jetzt bis zu 16 × 16 Einheiten (672 mm) statt 12 × 12 und passt in eine Schublade bis 754,5 mm, sodass eine Schublade von 13 Einheiten Tiefe nur noch eine Platte braucht. Die Kanten einer Platte von 16 × 16 zu ermitteln dauert auf einem schnellen Rechner etwa 20 Sekunden, mit „Halbe Zellen im Ausgleich“ etwa 35; auf einem dreimal langsameren Rechner, mit „Halbe Zellen im Ausgleich“ schon auf einem halb so schnellen, teile sie zuerst mit „Passend zum Drucker teilen“."
+    },
+    "guide": {
+      "section": "gridfinity"
+    },
+    "topic": {
+      "en": "Gridfinity",
+      "da": "Gridfinity",
+      "de": "Gridfinity"
+    }
+  },
+  {
+    "title": {
       "en": "The unit switch shows your scale and bricks",
       "de": "Der Einheiten-Schalter zeigt den Maßstab und Bausteine"
     },

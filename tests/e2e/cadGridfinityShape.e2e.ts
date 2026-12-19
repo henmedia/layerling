@@ -16,8 +16,8 @@ import { cad, runtime, bin, plate, meshVolume, trianglesVolume, meshBounds, over
  */
 
 describe("exact Gridfinity bodies", () => {
-  it("builds bins and baseplates up to a large plate of 12 x 12 units as one valid solid with the mesh's volume and box", () => {
-    for (const part of [bin(), bin({ gridfinityLip: false }), bin({ gridfinityMagnets: true }), bin({ width: 41.5, depth: 41.5, height: 7 + GRIDFINITY_LIP_HEIGHT }), bin({ width: 125.5, depth: 125.5, height: 42 + GRIDFINITY_LIP_HEIGHT, gridfinityMagnets: true }), plate(), plate({ width: 126, depth: 126 }), plate({ width: 504, depth: 504, gridfinityLargePlate: true })]) {
+  it("builds bins and baseplates up to a large plate of 16 x 16 units as one valid solid with the mesh's volume and box", () => {
+    for (const part of [bin(), bin({ gridfinityLip: false }), bin({ gridfinityMagnets: true }), bin({ width: 41.5, depth: 41.5, height: 7 + GRIDFINITY_LIP_HEIGHT }), bin({ width: 125.5, depth: 125.5, height: 42 + GRIDFINITY_LIP_HEIGHT, gridfinityMagnets: true }), plate(), plate({ width: 126, depth: 126 }), plate({ width: 672, depth: 672, gridfinityLargePlate: true })]) {
       const solid = gridfinityPartSolid(cad, part);
       expect(cad.isValid(solid)).toBe(true);
       const exact = Math.abs(cad.getVolume(solid));
@@ -58,8 +58,8 @@ describe("exact Gridfinity bodies", () => {
     expect(added).toBeCloseTo((84 * 42 - (4 - Math.PI) * 16) * 3.6 - 8 * Math.PI * 3.25 ** 2 * 2.4, 1);
   });
 
-  it("builds a plate of 12 x 12 units with its 576 magnet holes in the same cut as its sockets", () => {
-    expectBuilt(plate({ width: 504, depth: 504, height: 8.6, gridfinityLargePlate: true, gridfinityMagnets: true }));
+  it("builds a plate of 16 x 16 units with its 1024 magnet holes in the same cut as its sockets", () => {
+    expectBuilt(plate({ width: 672, depth: 672, height: 8.6, gridfinityLargePlate: true, gridfinityMagnets: true }));
   });
 
   it("seats a bin with magnets in a plate with magnets as in a plain one, 0.25 mm up on its floor", () => {
