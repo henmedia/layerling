@@ -169,12 +169,17 @@ type NoteOverlayItem = {
   attached: boolean;
   /** A reference point, not a note: shown as a mark with its coordinates. */
   point: boolean;
+  /** A guide line (#128): shown as a dashed 3D line with a small handle pin to inspect or delete it. */
+  line?: boolean;
   /** A request for the AI agent (#1191), and the answer it left. */
   forAi?: boolean;
   reply?: string;
   x: number;
   y: number;
   z: number;
+  x2?: number;
+  y2?: number;
+  z2?: number;
   screenX: number;
   screenY: number;
   behind: boolean;
@@ -1052,27 +1057,47 @@ export function syncNoteOverlay(
   }
   const rect = viewScreenSize(state);
   state.camera.updateMatrixWorld();
-  // Only notes are numbered; the reference points among them are not.
+  // Only notes are numbered; the reference points and guide lines among them are not.
   let noteNumber = 0;
   const next: NoteOverlayState = {
     notes: notes.map((note) => {
-      const world = noteWorldPosition(state, note);
-      const behind = !(depthInFrontOfCamera(world, state) > 0);
-      const projected = behind ? null : world.project(state.camera);
-      const screenX = projected && Number.isFinite(projected.x) ? ((projected.x + 1) / 2) * rect.width : 0;
-      const screenY = projected && Number.isFinite(projected.y) ? ((1 - projected.y) / 2) * rect.height : 0;
+      const isLine = note.kind === "line" && typeof note.x2 === "number" && typeof note.y2 === "number" && typeof note.z2 === "number";
+      let screenX = 0;
+      let screenY = 0;
+      let behind = false;
+      if (isLine) {
+        const start = new THREE.Vector3(note.x, note.y, note.z);
+        const end = new THREE.Vector3(note.x2 as number, note.y2 as number, note.z2 as number);
+        const clipped = projectSegmentToScreen(start, end, state);
+        if (clipped) {
+          screenX = (clipped.x1 + clipped.x2) / 2;
+          screenY = (clipped.y1 + clipped.y2) / 2;
+        } else {
+          behind = true;
+        }
+      } else {
+        const world = noteWorldPosition(state, note);
+        behind = !(depthInFrontOfCamera(world, state) > 0);
+        const projected = behind ? null : world.project(state.camera);
+        screenX = projected && Number.isFinite(projected.x) ? ((projected.x + 1) / 2) * rect.width : 0;
+        screenY = projected && Number.isFinite(projected.y) ? ((1 - projected.y) / 2) * rect.height : 0;
+      }
       return {
         id: note.id,
-        index: note.kind === "point" ? 0 : ++noteNumber,
+        index: note.kind === "point" || isLine ? 0 : ++noteNumber,
         text: note.text,
         collapsed: Boolean(note.collapsed),
         attached: Boolean(note.anchor),
         point: note.kind === "point",
+        line: isLine,
         forAi: Boolean(note.forAi),
         reply: note.reply ?? "",
         x: note.x,
         y: note.y,
         z: note.z,
+        x2: isLine ? note.x2 : undefined,
+        y2: isLine ? note.y2 : undefined,
+        z2: isLine ? note.z2 : undefined,
         screenX,
         screenY,
         behind,
@@ -1091,11 +1116,15 @@ export function syncNoteOverlay(
         && note.collapsed === candidate.collapsed
         && note.attached === candidate.attached
         && note.point === candidate.point
+        && note.line === candidate.line
         && note.forAi === candidate.forAi
         && note.reply === candidate.reply
         && note.x === candidate.x
         && note.y === candidate.y
         && note.z === candidate.z
+        && note.x2 === candidate.x2
+        && note.y2 === candidate.y2
+        && note.z2 === candidate.z2
         && note.behind === candidate.behind
         && note.flipped === candidate.flipped
         && Math.abs(note.screenX - candidate.screenX) < 0.2
@@ -1278,6 +1307,7 @@ export function NoteOverlay({
   pointCardOffsets,
   onPointCardOffsetChange,
   onRemoveAllPoints,
+  onRemoveAllGuideLines,
   coveredPivot,
 }: {
   overlay: NoteOverlayState;
@@ -1289,6 +1319,7 @@ export function NoteOverlay({
   pointCardOffsets: Record<string, PointCardOffset>;
   onPointCardOffsetChange: (noteId: string, offset: PointCardOffset, final: boolean) => void;
   onRemoveAllPoints?: () => void;
+  onRemoveAllGuideLines?: () => void;
   workspace: WorkplaneWorkspaceSettings;
   onPointChange: (noteId: string, patch: { x?: number; y?: number; z?: number }) => void;
   editingId: string | null;
@@ -1309,6 +1340,7 @@ export function NoteOverlay({
   // The card or pin touched last stands in front of the others, whatever its place in the list (#329).
   const [frontId, setFrontId] = useState<string | null>(null);
   const pointCount = overlay.notes.filter((note) => note.point).length;
+  const lineCount = overlay.notes.filter((note) => note.line).length;
   return (
     <div className="note-overlay" aria-label={t("editor.tool.note")}>
       {overlay.notes.map((note) => {
@@ -1323,20 +1355,95 @@ export function NoteOverlay({
           >
             <button
               type="button"
-              className={`note-pin ${note.attached ? "attached" : ""} ${note.point ? "point-pin" : ""} ${note.point && coveredPivot && sameReferencePoint(note, coveredPivot) ? "under-pivot" : ""}`}
-              title={note.point ? t("point.move") : t("note.move")}
-              aria-label={note.point ? t("point.title") : `${t("editor.tool.note")} ${note.index}`}
-              onPointerDown={(event) => onPinPointerDown(event, note.id)}
-              onPointerMove={(event) => onPinPointerMove(event, note.id)}
-              onPointerUp={(event) => onPinPointerUp(event, note.id)}
+              className={`note-pin ${note.attached ? "attached" : ""} ${note.point || note.line ? "point-pin" : ""} ${note.line ? "guide-line-pin" : ""} ${note.point && coveredPivot && sameReferencePoint(note, coveredPivot) ? "under-pivot" : ""}`}
+              title={note.line ? t("guideLine.pinHint") : note.point ? t("point.move") : t("note.move")}
+              aria-label={note.line ? t("guideLine.cardTitle") : note.point ? t("point.title") : `${t("editor.tool.note")} ${note.index}`}
+              onPointerDown={(event) => {
+                if (note.line) {
+                  event.stopPropagation();
+                  return;
+                }
+                onPinPointerDown(event, note.id);
+              }}
+              onPointerMove={(event) => { if (!note.line) onPinPointerMove(event, note.id); }}
+              onPointerUp={(event) => { if (!note.line) onPinPointerUp(event, note.id); }}
               // A drag the system calls off (a gesture, a palm, a pen out of range) ends as one let go: the move becomes one step.
-              onPointerCancel={(event) => onPinPointerUp(event, note.id)}
-              onLostPointerCapture={(event) => onPinPointerUp(event, note.id)}
+              onPointerCancel={(event) => { if (!note.line) onPinPointerUp(event, note.id); }}
+              onLostPointerCapture={(event) => { if (!note.line) onPinPointerUp(event, note.id); }}
               onClick={() => onToggle(note.id)}
             >
-              {note.point ? <Crosshair size={15} strokeWidth={2.6} aria-hidden="true" /> : note.index}
+              {note.line ? (
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                  <line x1="2" y1="12" x2="12" y2="2" stroke="currentColor" strokeWidth="2.4" strokeDasharray="3 2" strokeLinecap="round" />
+                </svg>
+              ) : note.point ? <Crosshair size={15} strokeWidth={2.6} aria-hidden="true" /> : note.index}
             </button>
-            {open && note.point ? (() => {
+            {open && note.line ? (() => {
+              const offset = pointCardOffsets[note.id] ?? pointCardOffset;
+              const alongX = typeof note.z2 === "number" && Math.abs(note.z2 - note.z) < 1e-4;
+              const alongZ = typeof note.x2 === "number" && Math.abs(note.x2 - note.x) < 1e-4;
+              const fmt = (value: number) => formatLengthMm(value, workspace.accuracy);
+              return (
+              <div
+                className="note-card point-card guide-line-card"
+                style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
+                onPointerDown={(event) => event.stopPropagation()}
+              >
+                <strong
+                  className="point-card-handle"
+                  title={t("panel.moveHint")}
+                  onPointerDown={(event) => {
+                    if (event.button !== 0) return;
+                    capturePointer(event.currentTarget, event.pointerId);
+                    pointCardDrag.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, origin: offset };
+                  }}
+                  onPointerMove={(event) => {
+                    const drag = pointCardDrag.current;
+                    if (!drag || drag.pointerId !== event.pointerId) return;
+                    onPointCardOffsetChange(note.id, { x: drag.origin.x + event.clientX - drag.startX, y: drag.origin.y + event.clientY - drag.startY }, false);
+                  }}
+                  onPointerUp={(event) => {
+                    const drag = pointCardDrag.current;
+                    if (!drag || drag.pointerId !== event.pointerId) return;
+                    pointCardDrag.current = null;
+                    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+                    onPointCardOffsetChange(note.id, { x: drag.origin.x + event.clientX - drag.startX, y: drag.origin.y + event.clientY - drag.startY }, true);
+                  }}
+                  onPointerCancel={(event) => {
+                    const drag = pointCardDrag.current;
+                    if (!drag || drag.pointerId !== event.pointerId) return;
+                    pointCardDrag.current = null;
+                    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+                    onPointCardOffsetChange(note.id, { x: drag.origin.x + event.clientX - drag.startX, y: drag.origin.y + event.clientY - drag.startY }, true);
+                  }}
+                  onLostPointerCapture={(event) => {
+                    const drag = pointCardDrag.current;
+                    if (!drag || drag.pointerId !== event.pointerId) return;
+                    pointCardDrag.current = null;
+                    onPointCardOffsetChange(note.id, { x: drag.origin.x + event.clientX - drag.startX, y: drag.origin.y + event.clientY - drag.startY }, true);
+                  }}
+                  onDoubleClick={() => onPointCardOffsetChange(note.id, { x: 0, y: 0 }, true)}
+                >
+                  {t("guideLine.cardTitle")}
+                </strong>
+                <div className="guide-line-coords">
+                  {alongZ ? <span>{t("prop.positionX")}: {fmt(note.x)}</span> : null}
+                  {alongX ? <span>{t("prop.positionY")}: {fmt(displayY(note.z))}</span> : null}
+                  <span>{t("prop.positionZ")}: {fmt(note.y)}</span>
+                </div>
+                <div className="note-card-actions">
+                  <span className="note-hint">{t("point.hint")}</span>
+                  <span className="note-card-end">
+                    <GuideHelpLink section="referencePoints" className="note-help-link" iconSize={16} />
+                    <button type="button" className="note-action danger" onClick={() => onRemove(note.id)}>{t("common.delete")}</button>
+                  </span>
+                </div>
+                {lineCount > 1 && onRemoveAllGuideLines ? (
+                  <button type="button" className="note-action danger point-delete-all" onClick={onRemoveAllGuideLines}>{t("guideLine.deleteAll", { count: lineCount })}</button>
+                ) : null}
+              </div>
+              );
+            })() : open && note.point ? (() => {
               const offset = pointCardOffsets[note.id] ?? pointCardOffset;
               return (
               <div

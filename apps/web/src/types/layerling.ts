@@ -2870,6 +2870,10 @@ export type WorkplaneNote = {
   x: number;
   y: number;
   z: number;
+  /** Second end of a guide line (`kind: "line"`), in world coordinates. */
+  x2?: number;
+  y2?: number;
+  z2?: number;
   anchor?: WorkplaneNoteAnchor;
   /** Zugeklappt zeigt die Notiz nur ihre Nadel mit der Nummer. */
   collapsed?: boolean;
@@ -2879,10 +2883,11 @@ export type WorkplaneNote = {
   reply?: string;
   /**
    * "point" makes this a reference point instead of a note: a mark in space
-   * that other shapes snap to. It has no text and no anchor, is not counted as
-   * a note, and travels with the design exactly like one (history, file, server).
+   * that other shapes snap to. "line" makes it a guide line between (x, y, z)
+   * and (x2, y2, z2). Both have no text and no anchor, are not counted as
+   * notes, and travel with the design exactly like one (history, file, server).
    */
-  kind?: "point";
+  kind?: "point" | "line";
 };
 
 export type QrErrorCorrection = "L" | "M" | "Q" | "H";

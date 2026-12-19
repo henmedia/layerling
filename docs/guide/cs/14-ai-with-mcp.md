@@ -164,6 +164,9 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_add_reference_points` | vytvoří referenční body na středech, rozích, středech hran nebo zadaných souřadnicích |
 | `layerling_list_reference_points` | vypíše referenční body s identifikátory a polohami |
 | `layerling_remove_reference_points` | odstraní vybrané nebo všechny referenční body |
+| `layerling_add_guide_lines` | přidá přerušované vodicí čáry rovnoběžné s hranami horní plochy (s odsazením v mm) nebo mezi přesnými souřadnicemi |
+| `layerling_list_guide_lines` | vypíše vodicí čáry s jejich id a koncovými body |
+| `layerling_remove_guide_lines` | smaže vodicí čáry podle id nebo všechny najednou |
 | `layerling_list_notes` | čte poznámky uživatele s textem, tělesem, ke kterému je každá připnutá, a zda jde o zadání pro AI |
 | `layerling_wait_for_notes` | čeká, až u poznámky zaškrtnete {{ui:note.forAi}}, a požadavek hned předá |
 | `layerling_add_note` | dá na model poznámku, připnutou k objektu nebo volnou na desce |

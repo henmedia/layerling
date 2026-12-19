@@ -164,6 +164,9 @@ AI は、あなたがエディターで操作するときと同じ仕組み・�
 | `layerling_add_reference_points` | シェイプがスナップする基準点（オブジェクトの中心、角、エッジの中点、または正確な位置）に印を付けます |
 | `layerling_list_reference_points` | 基準点を id と位置といっしょに一覧で出します |
 | `layerling_remove_reference_points` | 指定した id の基準点、またはすべての基準点を消します |
+| `layerling_add_guide_lines` | 上面の辺に平行（mm 単位のオフセット付き）または指定座標間に破線のガイドラインを追加します |
+| `layerling_list_guide_lines` | ガイドラインの ID と端点を一覧表示します |
+| `layerling_remove_guide_lines` | ID 指定または一括でガイドラインを削除します |
 | `layerling_list_notes` | ユーザーのメモを、書かれた文章・くっついているボディ・AI へのお願いかどうかといっしょに読みとります |
 | `layerling_wait_for_notes` | あなたがメモの {{ui:note.forAi}} にチェックを入れるまで待ち、チェックが入ったらすぐそのお願いを受けとります |
 | `layerling_add_note` | モデルにメモを置きます（オブジェクトにくっつけることも、プレートの上に自由に置くこともできます） |

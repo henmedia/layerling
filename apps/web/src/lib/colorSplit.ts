@@ -335,22 +335,31 @@ export function splitSolidByColors(runtime: ManifoldToplevel, input: ColorSplitM
   created.push(...restIslands);
   if (restIslands.length > 1) {
     const largest = Math.max(...restIslands.map((island) => island.volume()));
+    const pieceBoxes = pieces.map((piece) => {
+      const other = piece.solid.boundingBox();
+      return new THREE.Box3(new THREE.Vector3(...other.min), new THREE.Vector3(...other.max));
+    });
+    const extras = new Map<number, Solid[]>();
     const keep: Solid[] = [];
     for (const island of restIslands) {
       const volume = island.volume();
       const box = island.boundingBox();
       const islandBox = new THREE.Box3(new THREE.Vector3(...box.min), new THREE.Vector3(...box.max)).expandByScalar(1e-3);
-      const touched = volume < largest * 0.01 ? pieces.find((piece) => {
-        const other = piece.solid.boundingBox();
-        return islandBox.intersectsBox(new THREE.Box3(new THREE.Vector3(...other.min), new THREE.Vector3(...other.max)));
-      }) : undefined;
-      if (touched) {
-        const joined = touched.solid.add(island);
-        created.push(joined);
-        touched.solid = joined;
+      const touchedIndex = volume < largest * 0.01 ? pieceBoxes.findIndex((otherBox) => islandBox.intersectsBox(otherBox)) : -1;
+      if (touchedIndex >= 0) {
+        const list = extras.get(touchedIndex);
+        if (list) list.push(island);
+        else extras.set(touchedIndex, [island]);
+        pieceBoxes[touchedIndex].expandByPoint(new THREE.Vector3(...box.min)).expandByPoint(new THREE.Vector3(...box.max));
       } else {
         keep.push(island);
       }
+    }
+    for (const [index, islands] of extras) {
+      const piece = pieces[index];
+      const joined = islands.length === 1 ? piece.solid.add(islands[0]) : runtime.Manifold.union([piece.solid, ...islands]);
+      created.push(joined);
+      piece.solid = joined;
     }
     // All islands kept: `rest` stays the very handle it was, which is in `created` already (a second push would let it go twice).
     if (keep.length !== restIslands.length) {
@@ -407,15 +416,20 @@ export function splitBodiesByColors(runtime: ManifoldToplevel, inputs: readonly 
   const order = ranked.slice(1, MAX_COLOR_SPLIT_COLORS);
   ranked.slice(MAX_COLOR_SPLIT_COLORS).forEach((color) => fine.add(color));
   const colorOf = (color: string) => (order.includes(color) ? color : base);
-  const joined = new Map<string, Solid>();
+  const grouped = new Map<string, Solid[]>();
   for (const region of regions) {
     const color = colorOf(region.color);
-    const before = joined.get(color);
-    if (!before) {
-      joined.set(color, region.solid);
+    const list = grouped.get(color);
+    if (list) list.push(region.solid);
+    else grouped.set(color, [region.solid]);
+  }
+  const joined = new Map<string, Solid>();
+  for (const [color, list] of grouped) {
+    if (list.length === 1) {
+      joined.set(color, list[0]);
       continue;
     }
-    const both = before.add(region.solid);
+    const both = runtime.Manifold.union(list);
     created.push(both);
     joined.set(color, both);
   }

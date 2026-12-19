@@ -164,6 +164,9 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_add_reference_points` | markerar referenspunkter – på objekts mittpunkt, hörn eller kanters mittpunkter, eller vid exakta koordinater – som former fäster mot |
 | `layerling_list_reference_points` | listar referenspunkterna med sina id:n och positioner |
 | `layerling_remove_reference_points` | tar bort referenspunkter efter id, eller alla tillsammans |
+| `layerling_add_guide_lines` | lägger till streckade hjälplinjer parallellt med ovansidans kanter (med avstånd i mm) eller mellan exakta koordinater |
+| `layerling_list_guide_lines` | listar hjälplinjerna med id och ändpunkter |
+| `layerling_remove_guide_lines` | tar bort hjälplinjer via id eller alla på en gång |
 | `layerling_list_notes` | läser användarens anteckningar med deras text, kroppen var och en är fäst vid och om den är en förfrågan till AI:n |
 | `layerling_wait_for_notes` | väntar tills du kryssar i {{ui:note.forAi}} på en anteckning, och lämnar över förfrågan direkt |
 | `layerling_add_note` | sätter en anteckning på modellen, fäst vid ett objekt eller fritt på plattan |
