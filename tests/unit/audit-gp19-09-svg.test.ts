@@ -179,4 +179,104 @@ describe("audit gp19-09: foreign SVG files", () => {
     const reopenedOld3 = await reopen(parNone, oldShape3);
     expect(reopenedOld3.importedMesh?.positions).toEqual(oldShape3.importedMesh?.positions);
   });
+
+  it("reopens saved rotated-arc SVGs identically while storing new modern-reading imports as json", async () => {
+    const reopenSource = async (svg: string, read: WorkplaneShape) => {
+      const asset = await projectAssetFromBytes("arc.svg", "svg", new TextEncoder().encode(svg));
+      const shape: WorkplaneShape = { ...read, id: "arc", importedMesh: { ...read.importedMesh!, assetId: asset.id } };
+      const restored = await importLylProject(await exportLylProject({
+        projectId: "p-arc",
+        projectName: "Rotated arc SVG",
+        createdAt: 1,
+        modifiedAt: 2,
+        shapes: [shape],
+        history: [editorHistoryEntry([shape], [])],
+        historyIndex: 0,
+        assets: [asset],
+        workspace: DEFAULT_WORKPLANE_WORKSPACE,
+        snapGrid: DEFAULT_SNAP_GRID,
+        placementElevation: 0,
+      }));
+      return restored.shapes[0];
+    };
+    const reopenImported = async (svg: string, fileName: string) => {
+      const imported = await importModelFiles([new File([svg], fileName, { type: "image/svg+xml" })]);
+      expect(imported?.failures, fileName).toEqual([]);
+      const restored = await importLylProject(await exportLylProject({
+        projectId: `p-${fileName}`,
+        projectName: fileName,
+        createdAt: 1,
+        modifiedAt: 2,
+        shapes: imported!.shapes,
+        history: [editorHistoryEntry(imported!.shapes, [])],
+        historyIndex: 0,
+        assets: imported!.assets,
+        workspace: DEFAULT_WORKPLANE_WORKSPACE,
+        snapGrid: DEFAULT_SNAP_GRID,
+        placementElevation: 0,
+      }));
+      return { imported: imported!, restored: restored.shapes[0] };
+    };
+
+    // legacyRotatedArcs leaves flip/non-uniform rotated arcs untouched while still converting true skews.
+    const flipped = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200"><g transform="scale(-1,1)"><path d="M 0 0 A 20 10 30 0 1 30 15 L 0 25 Z" fill="#000"/></g></svg>`;
+    expect(resolveSvgStylesAndRects(flipped, { legacyRotatedArcs: true })).toBe(flipped);
+    const skewed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200"><g transform="skewX(30)"><path d="M 0 0 A 20 10 30 0 1 30 15 L 0 25 Z" fill="#000"/></g></svg>`;
+    expect(resolveSvgStylesAndRects(skewed, { legacyRotatedArcs: true })).toContain(" C ");
+
+    // Case 1: flip + rotated arc (saved on legacy path and reopened; also modern saved as sourceAssetId and new import).
+    const oldFlip = importedShapeFromSvg("flip.svg", flipped, { legacyNestedSvg: true, legacyRotatedArcs: true });
+    const newFlip = importedShapeFromSvg("flip.svg", flipped);
+    expect(oldFlip.importedMesh?.baseWidth).not.toBeCloseTo(newFlip.importedMesh!.baseWidth, 1);
+    expect(newFlip.importedMesh?.baseWidth).toBeCloseTo(30, 1);
+    const reopenedOldFlip = await reopenSource(flipped, oldFlip);
+    expect(reopenedOldFlip.importedMesh?.baseWidth).toBe(oldFlip.importedMesh?.baseWidth);
+    expect(reopenedOldFlip.importedMesh?.baseDepth).toBe(oldFlip.importedMesh?.baseDepth);
+    expect(reopenedOldFlip.importedMesh?.triangleCount).toBe(oldFlip.importedMesh?.triangleCount);
+    expect(reopenedOldFlip.importedMesh?.positions).toEqual(oldFlip.importedMesh?.positions);
+    const reopenedNewFlipSource = await reopenSource(flipped, newFlip);
+    expect(reopenedNewFlipSource.importedMesh?.baseWidth).toBeCloseTo(30, 1);
+    expect(reopenedNewFlipSource.importedMesh?.positions).toEqual(newFlip.importedMesh?.positions);
+    const { imported: impFlip, restored: resFlip } = await reopenImported(flipped, "flip.svg");
+    expect(impFlip.shapes[0].importedMesh?.sourceFormat).toBe("json");
+    expect(impFlip.assets).toEqual([]);
+    expect(resFlip.importedMesh?.baseWidth).toBeCloseTo(30, 1);
+    expect(resFlip.importedMesh?.positions).toEqual(impFlip.shapes[0].importedMesh?.positions);
+
+    // Case 2: Inkscape matrix(1.333,0,0,-1.333,0,100) with relative rotated arcs.
+    const inkscape = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g transform="matrix(1.333,0,0,-1.333,0,100)"><path d="M 10 10 a 5 5 30 0 1 10 0 L 15 20 Z" fill="#000"/></g></svg>`;
+    const oldInk = importedShapeFromSvg("ink.svg", inkscape, { legacyNestedSvg: true, legacyRotatedArcs: true });
+    const reopenedOldInk = await reopenSource(inkscape, oldInk);
+    expect(reopenedOldInk.importedMesh?.triangleCount).toBe(oldInk.importedMesh?.triangleCount);
+    expect(reopenedOldInk.importedMesh?.positions).toEqual(oldInk.importedMesh?.positions);
+    const { imported: impInk, restored: resInk } = await reopenImported(inkscape, "ink.svg");
+    expect(impInk.shapes[0].importedMesh?.sourceFormat).toBe("json");
+    expect(resInk.importedMesh?.positions).toEqual(impInk.shapes[0].importedMesh?.positions);
+
+    // Case 3: non-uniform scale + rotated arc (verify legacy succeeds on a valid shape and reopens identically,
+    // and modern import succeeds as "json" and reopens identically).
+    const nonUniform = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200"><g transform="scale(2,1)"><path d="M 0 0 A 20 10 30 0 1 30 15 L 0 25 Z" fill="#000"/></g></svg>`;
+    const { imported: impNu, restored: resNu } = await reopenImported(nonUniform, "nu.svg");
+    expect(impNu.shapes[0].importedMesh?.sourceFormat).toBe("json");
+    expect(resNu.importedMesh?.baseWidth).toBeCloseTo(60, 1);
+    expect(resNu.importedMesh?.positions).toEqual(impNu.shapes[0].importedMesh?.positions);
+
+    // Case 4: enclosed rotated arc where outer rect hides bbox differences (json preserves modern positions).
+    const enclosed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200"><rect x="-80" y="-80" width="160" height="160" fill="#000"/><g transform="scale(-1,1)"><path d="M 0 0 A 20 10 30 0 1 30 15 L 0 25 Z" fill="#000"/></g></svg>`;
+    const oldEnclosed = importedShapeFromSvg("enc.svg", enclosed, { legacyNestedSvg: true, legacyRotatedArcs: true });
+    const newEnclosed = importedShapeFromSvg("enc.svg", enclosed);
+    expect(newEnclosed.importedMesh?.positions).not.toEqual(oldEnclosed.importedMesh?.positions);
+    const reopenedOldEnc = await reopenSource(enclosed, oldEnclosed);
+    expect(reopenedOldEnc.importedMesh?.positions).toEqual(oldEnclosed.importedMesh?.positions);
+    const { imported: impEnc, restored: resEnc } = await reopenImported(enclosed, "enc.svg");
+    expect(impEnc.shapes[0].importedMesh?.sourceFormat).toBe("json");
+    expect(resEnc.importedMesh?.positions).toEqual(impEnc.shapes[0].importedMesh?.positions);
+
+    // Case 5: rotation-0 arc under flip stays source-backed ("svg") with its stored asset.
+    const rotZero = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200"><g transform="scale(-1,1)"><path d="M 20 0 A 20 20 0 1 0 -20 0 A 20 20 0 1 0 20 0 Z" fill="#000"/></g></svg>`;
+    const { imported: impZero, restored: resZero } = await reopenImported(rotZero, "zero.svg");
+    expect(impZero.shapes[0].importedMesh?.sourceFormat).toBe("svg");
+    expect(impZero.assets).toHaveLength(1);
+    expect(resZero.importedMesh?.positions).toEqual(impZero.shapes[0].importedMesh?.positions);
+  });
 });

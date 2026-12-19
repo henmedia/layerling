@@ -268,7 +268,7 @@ function useTarget(use: Element) {
  * nested too deep or more elements than the import takes are refused as too complex. Returns the source unchanged
  * when it has no `<use>` or `<symbol>`, or is not well-formed XML (the parse then says so).
  */
-export type SvgReadOptions = { legacyNestedSvg?: boolean };
+export type SvgReadOptions = { legacyNestedSvg?: boolean; legacyRotatedArcs?: boolean };
 
 /** Whether the SVG contains a nested `<svg>` element outside XML comments. */
 export function svgHasNestedSvg(source: string) {
@@ -297,13 +297,22 @@ function svgViewportGroup(element: Element, boxSource: Element, document: Docume
 }
 
 export function expandSvgUseElements(source: string, options: SvgReadOptions = {}) {
+  return expandSvgUseElementsInternal(source, options).source;
+}
+
+function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = {}): { source: string; unwrappedNestedSvg: boolean } {
   const legacyNestedSvg = Boolean(options.legacyNestedSvg);
   const hasNestedSvg = !legacyNestedSvg && svgHasNestedSvg(source);
-  if ((!/(?:<(?:use|symbol)\b)/i.test(source) && !hasNestedSvg) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") return source;
+  if ((!/(?:<(?:use|symbol)\b)/i.test(source) && !hasNestedSvg) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") {
+    return { source, unwrappedNestedSvg: false };
+  }
   const document = new DOMParser().parseFromString(source, "image/svg+xml");
   const root = document.documentElement;
-  if (!root || root.localName !== "svg" || document.getElementsByTagName("parsererror").length > 0) return source;
+  if (!root || root.localName !== "svg" || document.getElementsByTagName("parsererror").length > 0) {
+    return { source, unwrappedNestedSvg: false };
+  }
   let changed = false;
+  let unwrappedNestedSvg = false;
 
   const byId = new Map<string, Element>();
   for (const element of Array.from(root.getElementsByTagName("*"))) {
@@ -346,6 +355,7 @@ export function expandSvgUseElements(source: string, options: SvgReadOptions = {
       let placed: Element = copy;
       if (copy.localName === "symbol" || (!legacyNestedSvg && copy.localName === "svg")) {
         // A symbol or nested svg referenced by <use> is drawn as a group with its viewBox fitted into the use's box.
+        if (copy.localName === "svg") unwrappedNestedSvg = true;
         placed = svgViewportGroup(copy, use, document, root.namespaceURI, false);
       }
       group.appendChild(placed);
@@ -372,9 +382,10 @@ export function expandSvgUseElements(source: string, options: SvgReadOptions = {
       const group = svgViewportGroup(nested, nested, document, root.namespaceURI, true);
       nested.parentNode.replaceChild(group, nested);
       changed = true;
+      unwrappedNestedSvg = true;
     }
   }
-  if (!changed) return source;
+  if (!changed) return { source, unwrappedNestedSvg };
   const geometryCount = Array.from(root.getElementsByTagName("*")).filter((element) =>
     /^(?:path|rect|polygon|polyline|circle|ellipse|line)$/.test(element.localName),
   ).length;
@@ -385,7 +396,7 @@ export function expandSvgUseElements(source: string, options: SvgReadOptions = {
   if (pathCommandsOver(root, MAX_SVG_PATH_COMMANDS)) {
     throw new Error(`SVG has too many path commands (maximum ${MAX_SVG_PATH_COMMANDS})`);
   }
-  return new XMLSerializer().serializeToString(document);
+  return { source: new XMLSerializer().serializeToString(document), unwrappedNestedSvg };
 }
 
 /** The style properties the import reads, which a `<style>` rule may set. */
@@ -457,16 +468,25 @@ function svgCssRules(root: Element): SvgCssRule[] {
  *   `rx="999"` as a loop crossing itself, nearly two metres across.
  * Returns the source unchanged when it has neither or is not well-formed XML (the parse then says so).
  */
-export function resolveSvgStylesAndRects(source: string) {
+export function resolveSvgStylesAndRects(source: string, options: SvgReadOptions = {}) {
+  return resolveSvgStylesAndRectsInternal(source, options).source;
+}
+
+function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOptions = {}): { source: string; convertedRotatedArc: boolean } {
   const hasStyle = /<style\b/i.test(source);
   const hasRect = /<rect\b/i.test(source);
   const hasPoly = /<poly(?:gon|line)\b/i.test(source);
   const hasSkewableArc = /\btransform\s*=/i.test(source) && /<path\b[^>]*\bd\s*=\s*(["'])[^"']*[Aa]/i.test(source);
-  if ((!hasStyle && !hasRect && !hasPoly && !hasSkewableArc) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") return source;
+  if ((!hasStyle && !hasRect && !hasPoly && !hasSkewableArc) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") {
+    return { source, convertedRotatedArc: false };
+  }
   const document = new DOMParser().parseFromString(source, "image/svg+xml");
   const root = document.documentElement;
-  if (!root || root.localName !== "svg" || document.getElementsByTagName("parsererror").length > 0) return source;
+  if (!root || root.localName !== "svg" || document.getElementsByTagName("parsererror").length > 0) {
+    return { source, convertedRotatedArc: false };
+  }
   let changed = false;
+  let convertedRotatedArc = false;
 
   const rules = hasStyle ? svgCssRules(root) : [];
   if (rules.length) {
@@ -539,19 +559,21 @@ export function resolveSvgStylesAndRects(source: string) {
   // were, so the arc came out in the wrong place and the outline crossed itself (Antigravity round 39). Such an arc
   // is given to it as Bézier curves, which it transforms point by point. Arcs under any other transform stay arcs.
   if (hasSkewableArc) {
+    const legacyRotatedArcs = Boolean(options.legacyRotatedArcs);
     for (const path of Array.from(root.getElementsByTagName("*")).filter((element) => element.localName === "path")) {
       const d = path.getAttribute("d");
       if (!d || !/[Aa]/.test(d)) continue;
       const linear = cumulativeSvgTransform(path);
       const skews = svgTransformSkews(linear);
-      if (!skews && !svgTransformBreaksRotatedArc(linear)) continue;
+      if (!skews && (legacyRotatedArcs || !svgTransformBreaksRotatedArc(linear))) continue;
       const curved = svgPathArcsAsCurves(d, !skews);
       if (curved === null || curved === d) continue;
       path.setAttribute("d", curved);
       changed = true;
+      if (!skews) convertedRotatedArc = true;
     }
   }
-  return changed ? new XMLSerializer().serializeToString(document) : source;
+  return { source: changed ? new XMLSerializer().serializeToString(document) : source, convertedRotatedArc };
 }
 
 /** Whether `points` holds a pair of numbers as SVGLoader reads them: a digit, one comma or blank, the next number. Told without a capture it stays linear. */
@@ -1534,12 +1556,17 @@ export function svgSketchPaths(paths: readonly THREE.ShapePath[]): SvgSketchSubP
 
 /** The checked and parsed drawing, as both the mesh and the sketch import read it. */
 export function parseSvgForImport(raw: string, options: SvgReadOptions = {}) {
+  return parseSvgForImportInternal(raw, options).parsed;
+}
+
+function parseSvgForImportInternal(raw: string, options: SvgReadOptions = {}) {
   const source = resolveSvgTextEntities(raw);
   validateSvgSourcePreflight(source);
-  const prepared = resolveSvgStylesAndRects(expandSvgUseElements(normalizeSvgUseReferences(withSvgNamespace(normalizeSvgDocumentType(source))), options));
+  const expanded = expandSvgUseElementsInternal(normalizeSvgUseReferences(withSvgNamespace(normalizeSvgDocumentType(source))), options);
+  const resolved = resolveSvgStylesAndRectsInternal(expanded.source, options);
   let parsed: ReturnType<typeof svgLoader.parse>;
   try {
-    parsed = svgLoader.parse(prepared);
+    parsed = svgLoader.parse(resolved.source);
   } catch {
     throw new Error("SVG has no readable visible filled or closed-stroke paths");
   }
@@ -1548,7 +1575,7 @@ export function parseSvgForImport(raw: string, options: SvgReadOptions = {}) {
   if (root.localName !== "svg" || root.querySelector("parsererror")) {
     throw new Error("SVG is not valid XML");
   }
-  return parsed;
+  return { parsed, usedModernReading: expanded.unwrappedNestedSvg || resolved.convertedRotatedArc };
 }
 
 /**
@@ -2011,9 +2038,9 @@ export function svgPageOfDrawing(source: string): SvgPage | null {
 export function importedShapeFromSvgWithReport(
   fileName: string,
   source: string,
-  options: { keepPagePosition?: boolean; legacyNestedSvg?: boolean } = {},
-): { shape: WorkplaneShape; skippedShapes: number; pageKept: boolean | null; middle: { x: number; y: number } } {
-  const parsed = parseSvgForImport(source, options);
+  options: ({ keepPagePosition?: boolean } & SvgReadOptions) = {},
+): { shape: WorkplaneShape; skippedShapes: number; pageKept: boolean | null; middle: { x: number; y: number }; usedModernReading: boolean } {
+  const { parsed, usedModernReading } = parseSvgForImportInternal(source, options);
   const { shape, skippedShapes, middle } = svgMeshShape(fileName, buildSvgExtrusionFromPaths(parsed.paths));
   let pageKept: boolean | null = null;
   if (options.keepPagePosition) {
@@ -2036,7 +2063,7 @@ export function importedShapeFromSvgWithReport(
       pageKept = false;
     }
   }
-  return { shape, skippedShapes, pageKept, middle };
+  return { shape, skippedShapes, pageKept, middle, usedModernReading };
 }
 
 /** More colours than this and a drawing is not split by colour (#818): a traced or shaded picture has a colour for every shade. */

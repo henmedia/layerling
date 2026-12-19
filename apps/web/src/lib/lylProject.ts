@@ -3354,7 +3354,11 @@ async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlRe
   // Read as on import: CorelDRAW and some Windows tools save UTF-16 (#317), and the design keeps the file as it came.
   if (asset.sourceFormat === "svg") {
     const { decodeSvgBytes, importedShapeFromSvg } = await import("@/lib/svgImport");
-    return importedShapeFromSvg(asset.name, decodeSvgBytes(asset.bytes), { legacyNestedSvg: true, ...options.svg }).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
+    return importedShapeFromSvg(asset.name, decodeSvgBytes(asset.bytes), {
+      legacyNestedSvg: true,
+      legacyRotatedArcs: true,
+      ...options.svg,
+    }).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
   }
   if (asset.sourceFormat === "3mf") {
     const { importedShapeFrom3mf } = await import("@/lib/threemfImport");
@@ -3457,19 +3461,19 @@ async function restoreShapeFromNode(
         meshKey = unitlessKey;
       }
     }
-    // Stored SVGs reopen with legacyNestedSvg above so older designs open identically; a source-backed design saved
-    // with nested <svg> viewports whose size or triangle count differs falls back to the viewport reading.
+    // Stored SVGs reopen with legacyNestedSvg and legacyRotatedArcs above so older designs open identically; a
+    // source-backed design saved with the modern reading whose size or triangle count differs falls back to it.
     if (sourceAsset.sourceFormat === "svg" && (!sameMeshBase(regenerated, node.importedMesh) || regenerated.triangleCount !== node.importedMesh.triangleCount)) {
-      const viewportKey = `${sourceAsset.id}#nested-svg`;
-      let viewport = sourceMeshCache.get(viewportKey);
-      if (!viewport) {
-        viewport = sourceImporter(sourceAsset, { svg: { legacyNestedSvg: false } });
-        sourceMeshCache.set(viewportKey, viewport);
+      const modernKey = `${sourceAsset.id}#modern-svg`;
+      let modern = sourceMeshCache.get(modernKey);
+      if (!modern) {
+        modern = sourceImporter(sourceAsset, { svg: { legacyNestedSvg: false, legacyRotatedArcs: false } });
+        sourceMeshCache.set(modernKey, modern);
       }
-      const modernMesh = await viewport;
+      const modernMesh = await modern;
       if (sameMeshBase(modernMesh, node.importedMesh) && (!sameMeshBase(regenerated, node.importedMesh) || modernMesh.triangleCount === node.importedMesh.triangleCount)) {
         regenerated = modernMesh;
-        meshKey = viewportKey;
+        meshKey = modernKey;
       }
     }
     const mesh = regenerated;
