@@ -4863,7 +4863,9 @@ export function restoreGroupedChildrenForEdges(group: WorkplaneShape, scope: num
     // Inside a bundle scope, cadModifier.worker.ts cuts bundleHoles into outer solids only and fuses bundleSolids afterwards,
     // so keeping the hollow tube as the solid (as stepExport.ts withGroupBoresSplit does) leaves its own bore open.
     const split = splitBoreTube(child);
-    if (split.length > 1 && scope.some(isBundleScopeKey)) {
+    // Only directly in the bundle's own scope: a tube in a plain group nested inside a bundle opens in a scope of its own,
+    // where the worker already cuts the bore, and changing it there renumbered sound bodies' edges (cross-read gp19-02).
+    if (split.length > 1 && scope.length > 0 && isBundleScopeKey(scope[scope.length - 1])) {
       return [{ shape: { ...child, tubeBoreHole: undefined }, scope }, ...split.slice(1).map((bore) => ({ shape: bore, scope }))];
     }
     return split.map((shape) => ({ shape, scope }));
