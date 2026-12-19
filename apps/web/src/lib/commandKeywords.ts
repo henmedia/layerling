@@ -119,6 +119,27 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "sketch-delete": ["delete", "remove", "loeschen", "löschen", "entfernen", "weg"],
   "sketch-undo": ["undo", "back", "rueckgaengig", "zurueck", "zurück"],
   "sketch-redo": ["redo", "wiederholen", "wiederherstellen", "vor"],
+  // View bar commands exposed in the command palette (viewBarHidden.ts).
+  "view-bar-secondView": ["second view", "second window", "popup", "window", "zweite ansicht", "zweites fenster", "fenster"],
+  "view-bar-scrollbars": ["scrollbars", "scroll", "pan", "bildlaufleisten", "scrollbalken", "verschieben"],
+  "view-bar-faceSketch": ["face sketch", "sketch from face", "face outline", "skizze aus flaeche", "skizze aus fläche", "flaechenumriss", "flächenumriss"],
+  "view-bar-outlineSketch": ["outline sketch", "sketch from outline", "silhouette", "skizze aus umriss", "umriss", "silhouette"],
+  "view-bar-workplaneVisible": ["hide face workplane", "show face workplane", "workplane", "arbeitsebene ausblenden", "arbeitsebene einblenden", "arbeitsebene"],
+  "view-bar-section": ["section", "section view", "cross section", "slice", "cutaway", "inside", "schnitt", "schnittansicht", "querschnitt", "aufschneiden", "innen"],
+  "view-bar-tape": ["tape", "tape measure", "measure", "distance", "massband", "maßband", "messen", "abstand", "entfernung"],
+  "view-bar-cornerRuler": ["framing square", "corner ruler", "square", "ruler", "measure", "anschlagwinkel", "winkel", "lineal", "messen"],
+  "view-bar-protractor": ["protractor", "angle", "degrees", "measure", "winkelmesser", "winkel", "grad", "messen"],
+  // Sketch primitive shapes in sketch mode.
+  "sketch-shape-rectangle": ["rectangle", "rect", "square", "box", "rechteck", "quadrat"],
+  "sketch-shape-circle": ["circle", "round", "ring", "kreis", "rund"],
+  "sketch-shape-ellipse": ["ellipse", "oval", "elliptic", "elliptisch"],
+  "sketch-shape-halfCircle": ["half circle", "semicircle", "semi circle", "arch", "halbkreis", "bogen"],
+  "sketch-shape-pieSlice": ["pie slice", "sector", "wedge", "arc", "kreissektor", "tortenstueck", "tortenstück", "sektor"],
+  "sketch-shape-triangle": ["triangle", "dreieck"],
+  "sketch-shape-hexagon": ["hexagon", "hex", "sechseck", "sechskant"],
+  "sketch-shape-polygon": ["polygon", "ngon", "n-gon", "vieleck", "mehrkant"],
+  "sketch-shape-star": ["star", "stern"],
+  "sketch-shape-boltCircle": ["bolt circle", "hole circle", "flange", "holes", "lochkreis", "bohrkreis", "flansch", "loecher", "löcher"],
 };
 
 /** What people type for the building bricks: the toy they know them from, and the German names. */

@@ -16,6 +16,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **View cube: a side view holds until you let it go:** A click on a side of the view cube, or the keys 1 to 6, now also holds the view to that side, for lining parts up: the side is shown flat, without perspective, the mouse and a 3D mouse no longer turn it, and panning and zooming still work. A lock on the corner of the cube shows it. Esc (after any open tool, keeping the selection), a click on the lock or the same side once more go back to the view from before, projection and zoom included; Home, a corner or edge of the cube, a drag on the cube, the arrow keys and the turntable of the presentation let it go where the view is. Switching the projection by hand while it holds is kept when it ends.
 
+- **Whole-project check, nineteenth pass, part 26 (command search):** Command search: the view-bar switches (second view, scroll bars, section, tape, rulers, protractor and others) and the sketch shapes are now found in English and German.
+
+- **Whole-project check, nineteenth pass, part 19 (speed):** Speed: moving the section view's slider on big meshes is 2.4-3.4x faster (500,000-triangle sphere 9.5 -> 4.0 ms a step), and the overhang check over several plates 4.8-6.5x faster (200 turned bodies on 4 plates 632-852 -> 132 ms for 20 checks), with the same results.
+
 - **Whole-project check, nineteenth pass, part 24 (sketch and walls):** Sketch and walls: joining two open outline ends across a construction line no longer leaves a zero-length line behind, and building an inset or stroked sketch body no longer leaves kernel memory behind.
 
 - **Whole-project check, nineteenth pass, part 21 (keys and focus):** Keys and focus: closing a question window that puts the cursor in a field (clear tape, height colours, layer steps) gives the focus back to where it was instead of dropping it, and Escape in the sketch's rounding/chamfer corner window closes only that window instead of also clearing the sketch selection.
