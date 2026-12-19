@@ -1331,6 +1331,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisNotchLeft === b.skadisNotchLeft &&
     a.skadisNotchFront === b.skadisNotchFront &&
     a.skadisNotchRight === b.skadisNotchRight &&
+    a.skadisHookEveryRow === b.skadisHookEveryRow &&
     a.skadisNotchWidth === b.skadisNotchWidth &&
     a.skadisNotchDepth === b.skadisNotchDepth &&
     a.skadisSlotChamfer === b.skadisSlotChamfer &&

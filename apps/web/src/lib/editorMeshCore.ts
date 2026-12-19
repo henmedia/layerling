@@ -818,6 +818,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         skadisNotchLeft: shape.skadisNotchLeft,
         skadisNotchFront: shape.skadisNotchFront,
         skadisNotchRight: shape.skadisNotchRight,
+        skadisHookEveryRow: shape.skadisHookEveryRow,
         skadisNotchWidth: shape.skadisNotchWidth,
         skadisNotchDepth: shape.skadisNotchDepth,
         skadisSlotChamfer: shape.skadisSlotChamfer,
