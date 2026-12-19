@@ -24,6 +24,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Grating platform, entry stairs and caged ladder are exact bodies:** They used to be left out of STEP files without a word, as parts and as holes, and fillets and chamfers had to rebuild them from their triangles first. Now they go into STEP files with the volume and size the editor shows, cut as holes, and take the edge tools directly; the hoops of the ladder's cage are true half ellipses. Hollowing the platform or the ladder, bars with nothing inside, is declined at once instead of after seconds. A new check makes sure every shape in the library comes in as an exact body.
 
+- **Whole-project check, fifteenth pass, part 6 (sketch and patterns):** A text along a curve of its own no longer turns its curve round when its sketch is opened and finished without a change, so that leaves no empty step in the undo history.
+
 - **Whole-project check, fifteenth pass, part 5 (build plates):** Adding or renaming a build plate is now kept when you undo past an earlier plate change and redo it again: before, the added plate vanished, a part made on it fell onto the plate before, and the new name was lost. An AI assistant's circle pattern of a part on plate 2 now turns round the middle of that plate, as the editor's Pattern tool does, instead of landing its copies on plate 1; and the AI bridge now says correctly that removing or moving a plate can be undone.
 
 - **Whole-project check, fifteenth pass, part 2 (slot back over the AI bridge):** The AI bridge left a SKÅDIS slot back's slot shape on a part that was changed to something else; it is cleared now, as the panel does.
