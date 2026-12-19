@@ -2723,9 +2723,24 @@ export function skadisCadRail(shape: SkadisGeometryOptions) {
 
 export type SkadisCadRail = NonNullable<ReturnType<typeof skadisCadRail>>;
 
-/** A Wall-System part that has an exact body: the plain hook, or the slot back. The other accessories keep their mesh. */
-export type SkadisCadPart = SkadisCadHook | SkadisCadRail;
+/**
+ * The slot peg's measures for its exact body (skadisSolid.ts), the same as skadisRailPegSolid turns its mesh from: half
+ * its cross-section as (radius, height above the wall), and the screw hole with its countersink at the head. The peg
+ * has one fixed size, so there is nothing else to take from the shape.
+ */
+export function skadisCadRailPeg(shape: SkadisGeometryOptions) {
+  if (normalizeSkadisPart(shape.skadisPart) !== "railPeg") return null;
+  return { part: "railPeg" as const, profile: railPegHalfProfile(), height: SKADIS_RAIL_PEG_HEIGHT, hole: SKADIS_SCREW_HOLE, head: SKADIS_SCREW_HEAD };
+}
+
+export type SkadisCadRailPeg = NonNullable<ReturnType<typeof skadisCadRailPeg>>;
+
+/**
+ * A Wall-System part that has an exact body: the plain hook, the slot back or the slot peg. The other accessories keep
+ * their mesh.
+ */
+export type SkadisCadPart = SkadisCadHook | SkadisCadRail | SkadisCadRailPeg;
 
 export function skadisCadPart(shape: SkadisGeometryOptions & { skadisRound?: number }): SkadisCadPart | null {
-  return skadisCadRail(shape) ?? skadisCadHook(shape);
+  return skadisCadRail(shape) ?? skadisCadRailPeg(shape) ?? skadisCadHook(shape);
 }

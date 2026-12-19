@@ -2618,7 +2618,7 @@ export function cadModifierHirthForShape(shape: WorkplaneShape): CadModifierHirt
 
 /**
  * Shapes the edge tool once took as their mesh and now takes as their exact body (18–19.12.2026: grating platform,
- * entry stairs, caged ladder, picture frame, patties, SKÅDIS hook, model house part; then the slot back). An edge treatment stored before
+ * entry stairs, caged ladder, picture frame, patties, SKÅDIS hook, model house part; then the slot back and the slot peg). An edge treatment stored before
  * numbered the mesh body's edges; the same numbers name other edges on the exact one, so such an entry is found again
  * by where its edges lie (`meshNumberedEdgeEntry`).
  */
@@ -2634,7 +2634,7 @@ export const EXACT_SINCE_MESH_NUMBERED: ReadonlySet<WorkplaneShape["kind"]> = ne
 
 /**
  * Whether the body, or a part of its group, is one of `EXACT_SINCE_MESH_NUMBERED` that now goes as its exact body. One
- * that still goes as its mesh (a patterned frame edge, a SKÅDIS accessory other than the slot back, a pattern or building over the limits), and
+ * that still goes as its mesh (a patterned frame edge, a SKÅDIS accessory other than the slot back and its peg, a pattern or building over the limits), and
  * a part inside a hull, intersection or loft (sent as that group's mesh), keeps the numbers it always had.
  */
 export function hasExactSinceMeshNumberedPart(shape: WorkplaneShape): boolean {
