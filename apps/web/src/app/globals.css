@@ -11404,9 +11404,11 @@ html[data-theme="dark"] .rotation-angle-badge {
 .shape-state-card {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 28px;
+  /* The buttons carry their own padding (#2874), so the hover background has room; the gaps and the card's padding give up the same room. */
+  column-gap: 4px;
+  row-gap: 18px;
   margin: 10px 10px 12px;
-  padding: 19px 28px 22px;
+  padding: 9px 16px 22px;
   background: rgba(255, 255, 255, 0.98);
   border-radius: 8px;
 }
@@ -11427,6 +11429,8 @@ html[data-theme="dark"] .rotation-angle-badge {
   min-width: 0;
   place-items: center;
   gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
   color: #74614e;
   background: transparent;
   cursor: pointer;
