@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 // #2876: in the presentation (Ctrl+Alt+F) and the History view the camera's left button is off, so the view has to
 // start the turn by hand on a plain left press, whatever the mouse scheme (Bambu Studio steering did nothing).
 describe("pick-only view: a left drag turns the view", () => {
-  const source = readFileSync(resolve(__dirname, "../../src/components/WorkplaneViewport.tsx"), "utf8");
+  const source = readFileSync(resolve(__dirname, "../../apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
 
   it("starts the turn on a plain left press of the pick-only handlers", () => {
     const start = source.indexOf("const pickOnlyPointer = useMemo");
