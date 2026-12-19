@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BookmarkPlus, Pencil, Trash2 } from "lucide-react";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
-import { MAX_SELECTION_SET_NAME, MAX_SELECTION_SETS, selectionSetIds, type SelectionSet } from "@/lib/selectionSets";
+import { MAX_SELECTION_SET_NAME, MAX_SELECTION_SETS, selectionSetCounts, type SelectionSet } from "@/lib/selectionSets";
 
 /** The named selections of the design at the top of the object list (Discussion #1472). */
 export function SelectionSetsSection({
@@ -118,12 +118,13 @@ export function SelectionSetsSection({
     document.addEventListener("pointerdown", onOutsidePointerDown, true);
     return () => document.removeEventListener("pointerdown", onOutsidePointerDown, true);
   }, [editing]);
+  const counts = useMemo(() => selectionSetCounts(sets, shapes), [sets, shapes]);
   if (sets.length === 0 && selectedIds.length === 0) return null;
   const full = sets.length >= MAX_SELECTION_SETS;
   return (
     <div ref={containerRef} className="outliner-sets" data-testid="selection-sets">
       {sets.map((set, index) => {
-        const count = selectionSetIds(set, shapes).length;
+        const count = counts[index] ?? 0;
         return (
           <div key={set.name} className={`outliner-set ${count === 0 ? "empty" : ""}`}>
             {editing === set.name ? (

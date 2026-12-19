@@ -546,9 +546,24 @@ export function ObjectListPanel({
       ...list.filter((entry) => entry.folder === undefined),
     ];
   }, [listedShapes, foldersOn, order, language]);
-  const folderOpen = (folder: string) => Boolean(query) || !closedFolders.includes(folder);
+  const closedFolderSet = useMemo(() => new Set(closedFolders), [closedFolders]);
+  const folderOpen = (folder: string) => Boolean(query) || !closedFolderSet.has(folder);
+  const allByFolder = useMemo(() => {
+    const map = new Map<string, WorkplaneShape[]>();
+    for (const shape of shapes) {
+      const folder = shape.listFolder;
+      if (!folder) continue;
+      const list = map.get(folder);
+      if (list) list.push(shape);
+      else map.set(folder, [shape]);
+    }
+    return map;
+  }, [shapes]);
   /** The objects with a row of their own on screen, top to bottom: what a Shift-click runs over. */
-  const shownIds = entries.flatMap((entry) => (entry.folder === undefined ? [entry.shape.id] : folderOpen(entry.folder) ? entry.shapes.map((shape) => shape.id) : []));
+  const shownIds = useMemo(
+    () => entries.flatMap((entry) => (entry.folder === undefined ? [entry.shape.id] : Boolean(query) || !closedFolderSet.has(entry.folder) ? entry.shapes.map((shape) => shape.id) : [])),
+    [entries, query, closedFolderSet],
+  );
 
   // The handle on each row puts a shape elsewhere in the design's own order; a sorted or filtered list has no such order to change.
   const canReorder = Boolean(onMoveShape) && order === "added" && !query && !plateFilter
@@ -868,7 +883,7 @@ export function ObjectListPanel({
     const open = folderOpen(folder);
     // Everything in it, also what a search or the plate filter leaves out: the buttons act on the whole folder.
     // A click on the row selects only what is listed, so Delete takes nothing that is out of sight.
-    const all = shapes.filter((shape) => shape.listFolder === folder);
+    const all = allByFolder.get(folder) ?? members;
     const allSelected = members.every((shape) => selectedSet.has(shape.id));
     const allHidden = all.every((shape) => shape.hidden);
     const allLocked = all.every((shape) => shape.locked);
@@ -896,7 +911,8 @@ export function ObjectListPanel({
           // The folder's row selects what it lists; Ctrl, Cmd, Shift or Select multiple adds them, or takes them out again.
           const ids = members.map((shape) => shape.id);
           const adding = e.ctrlKey || e.metaKey || e.shiftKey || multiSelect;
-          const next = !adding ? ids : allSelected ? selectedIds.filter((id) => !ids.includes(id)) : [...selectedIds.filter((id) => !ids.includes(id)), ...ids];
+          const idSet = adding ? new Set(ids) : null;
+          const next = !idSet ? ids : allSelected ? selectedIds.filter((id) => !idSet.has(id)) : [...selectedIds.filter((id) => !idSet.has(id)), ...ids];
           onSelectShape(next, "replace");
         }}
       >
