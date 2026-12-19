@@ -424,7 +424,7 @@ import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, name
 import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
 import { blocksToolEnter, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
-import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, type ViewMode } from "@/lib/viewMode";
+import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, viewPickOnly, type ViewMode } from "@/lib/viewMode";
 import { ViewModeExit } from "@/components/workplane/ViewModeExit";
 import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
@@ -29693,7 +29693,7 @@ export function LayerlingEditor({
           projectId={editorOpen ? projectId ?? null : null}
           shapes={historyView.shapes ?? viewportShapes}
           selectedIds={historyViewState ? [] : selectedIds}
-          pickOnly={historyView.pickOnly}
+          pickOnly={viewPickOnly(viewMode.mode, historyView.pickOnly)}
           alignMode={alignMode}
           multiSelect={multiSelect}
           onMultiSelectEnd={endMultiSelect}
