@@ -12,6 +12,7 @@ import {
   plateName,
   plateOfShape,
   platesMoved,
+  platesPerRow,
   platesRemoved,
   platesRenamed,
   platesWithAdded,
@@ -24,6 +25,7 @@ import {
   historyPlateChange,
   historyPlateLayoutChange,
   historyStateAt,
+  historyWithPlateLayoutWritten,
   historyWithPlatesWritten,
   jumpEditorHistoryState,
   platesAcrossHistory,
@@ -89,16 +91,22 @@ type Op =
 
 type Snapshot = {
   plates: string[] | undefined;
-  platesPerRow: number | undefined;
+  effectivePerRow: number;
   width: number;
   depth: number;
   positions: Array<{ id: string; x: number; z: number }>;
 };
 
+function effectivePerRow(workspace: WorkplaneWorkspaceSettings): number {
+  const count = plateCount(workspace);
+  const perRow = platesPerRow(workspace);
+  return perRow < count ? perRow : 0;
+}
+
 function takeSnapshot(workspace: WorkplaneWorkspaceSettings, shapes: readonly WorkplaneShape[]): Snapshot {
   return {
     plates: normalizePlateNames(workspace.plates),
-    platesPerRow: workspace.platesPerRow,
+    effectivePerRow: effectivePerRow(workspace),
     width: workspace.width,
     depth: workspace.depth,
     positions: shapes.map((s) => ({ id: s.id, x: s.x, z: s.z })),
@@ -111,8 +119,8 @@ function snapshotsEqual(a: Snapshot, b: Snapshot): string | null {
   if (pa.length !== pb.length || pa.some((n, i) => n !== pb[i])) {
     return `plates mismatch: ${JSON.stringify(a.plates)} vs ${JSON.stringify(b.plates)}`;
   }
-  if (a.platesPerRow !== b.platesPerRow) {
-    return `platesPerRow mismatch: ${a.platesPerRow} vs ${b.platesPerRow}`;
+  if (a.effectivePerRow !== b.effectivePerRow) {
+    return `effectivePerRow mismatch: ${a.effectivePerRow} vs ${b.effectivePerRow}`;
   }
   if (a.width !== b.width || a.depth !== b.depth) {
     return `size mismatch: ${a.width}x${a.depth} vs ${b.width}x${b.depth}`;
@@ -165,9 +173,13 @@ class HeadlessPlatesModel {
   updateWorkspace(nextWorkspace: WorkplaneWorkspaceSettings, options?: { bodiesAlreadyPlaced?: boolean }) {
     const normalized = normalizeWorkspaceSettings(nextWorkspace);
     const before = this.workspace;
-    if (!options?.bodiesAlreadyPlaced && plateLayoutChangesHistory(before, normalized)) {
-      const moved = shapesAfterPlateResize(before, normalized, this.shapes);
-      if (!this.commitShapes(moved, this.selectedIds, historyPlateLayoutChange(before, normalized))) return;
+    if (!options?.bodiesAlreadyPlaced) {
+      if (plateLayoutChangesHistory(before, normalized)) {
+        const moved = shapesAfterPlateResize(before, normalized, this.shapes);
+        if (!this.commitShapes(moved, this.selectedIds, historyPlateLayoutChange(before, normalized))) return;
+      } else {
+        this.history = historyWithPlateLayoutWritten(this.history, this.historyIndex, before, normalized);
+      }
     }
     this.workspace = normalized;
     this.clampActive();
@@ -519,17 +531,19 @@ async function runSeededSequence(seed: number): Promise<string | null> {
 }
 
 describe("audit gp15-19: build plates layout history & random operation sequences", () => {
-  it("records a history step for platesPerRow changes even when current plates lie alike (shrunk from seed 187)", async () => {
+  it("does not record an empty step for no-op platesPerRow changes while keeping undo/redo aligned (shrunk from seed 187)", async () => {
     const model = new HeadlessPlatesModel();
     await model.apply({ kind: "move_objects", ids: ["s0"], target: "new" });
     await model.apply({ kind: "layout", perRow: 1 });
     await model.apply({ kind: "layout", perRow: 3 });
+    const historyIndexBeforeNoop = model.historyIndex;
     await model.apply({ kind: "layout", perRow: 4 });
     expect(model.workspace.platesPerRow).toBe(4);
+    expect(model.historyIndex).toBe(historyIndexBeforeNoop);
 
-    // Undo back to perRow 3, then Redo back to perRow 4.
+    // Undo goes straight back to the visible change (perRow: 1), Redo restores perRow: 4.
     await model.apply({ kind: "undo" });
-    expect(model.workspace.platesPerRow).toBe(3);
+    expect(model.workspace.platesPerRow).toBe(1);
     await model.apply({ kind: "redo" });
     expect(model.workspace.platesPerRow).toBe(4);
   });
@@ -544,26 +558,27 @@ describe("audit gp15-19: build plates layout history & random operation sequence
 
     await model.apply({ kind: "remove", index: 1 });
     expect(plateCount(model.workspace)).toBe(1);
+    const historyIndexBeforeNoop = model.historyIndex;
 
-    // Changing platesPerRow while on 1 plate must record a history step so Undo restores perRow: 1 with plate 2.
+    // Changing platesPerRow while on 1 plate must not record an empty history step, yet Undo of remove(1) must still restore perRow: 1.
     await model.apply({ kind: "layout", perRow: 2 });
     expect(model.workspace.platesPerRow).toBe(2);
+    expect(model.historyIndex).toBe(historyIndexBeforeNoop);
 
-    // Undo layout(perRow: 2), then Undo remove(1): s0 must still be on plate 2 (index 1) at (0, 220).
-    await model.apply({ kind: "undo" });
-    expect(model.workspace.platesPerRow).toBe(1);
+    // One Undo undoes remove(1): s0 must still be on plate 2 (index 1) at (0, 220) with perRow: 1.
     await model.apply({ kind: "undo" });
     expect(plateCount(model.workspace)).toBe(2);
     expect(model.workspace.platesPerRow).toBe(1);
     expect(plateOfShape(model.workspace, model.shapes[0])).toBe(1);
   });
 
-  it("does not record a layout history step when platesPerRow is unchanged on 1 plate or resized with same size", () => {
+  it("records a layout history step only when multiple plates have centres that move", () => {
     const one = { width: 200, depth: 200 };
     expect(plateLayoutChangesHistory(one, { width: 250, depth: 250 })).toBe(false);
     expect(plateLayoutChangesHistory({ ...one, platesPerRow: 2 }, { ...one, platesPerRow: 2 })).toBe(false);
-    expect(plateLayoutChangesHistory(one, { ...one, platesPerRow: 2 })).toBe(true);
-    expect(plateLayoutChangesHistory({ ...one, plates: ["", ""], platesPerRow: 3 }, { ...one, plates: ["", ""], platesPerRow: 4 })).toBe(true);
+    expect(plateLayoutChangesHistory(one, { ...one, platesPerRow: 2 })).toBe(false);
+    expect(plateLayoutChangesHistory({ ...one, plates: ["", ""], platesPerRow: 3 }, { ...one, plates: ["", ""], platesPerRow: 4 })).toBe(false);
+    expect(plateLayoutChangesHistory({ ...one, plates: ["", ""], platesPerRow: 3 }, { ...one, plates: ["", ""], platesPerRow: 1 })).toBe(true);
     expect(plateLayoutChangesHistory({ ...one, plates: ["", ""] }, { width: 250, depth: 200, plates: ["", ""] })).toBe(true);
   });
 

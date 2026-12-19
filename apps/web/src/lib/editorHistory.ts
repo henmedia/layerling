@@ -272,6 +272,48 @@ export function historyWithPlatesWritten(entries: EditorHistoryEntry[], index: n
   return result ?? entries;
 }
 
+/**
+ * A plate layout change written outside the history (e.g. changing `platesPerRow` on one plate or between
+ * values that lay the current plates identically): amend the nearest plate-changing step before and after `index`
+ * so Undo still puts back the layout earlier steps depended on and Redo keeps the written layout.
+ */
+export function historyWithPlateLayoutWritten(
+  entries: EditorHistoryEntry[],
+  index: number,
+  before: PlateLayoutWorkspace,
+  after: PlateLayoutWorkspace,
+): EditorHistoryEntry[] {
+  const layoutBefore = historyPlateLayout(before);
+  const layoutAfter = historyPlateLayout(after);
+  if (sameLayout(layoutBefore, layoutAfter)) return entries;
+  let result: EditorHistoryEntry[] | null = null;
+  const amend = (at: number, change: HistoryPlateChange) => {
+    result ??= entries.slice();
+    const amended: EditorHistoryEntry = { ...result[at] };
+    delete amended.plateChange;
+    result[at] = withHistoryPlateChange(amended, change);
+  };
+  for (let at = Math.min(index, entries.length - 1); at >= 0; at -= 1) {
+    const change = normalizeHistoryPlateChange(entries[at]?.plateChange);
+    if (!change) continue;
+    const prevBefore = change.layoutBefore ?? layoutBefore;
+    if (!change.layoutAfter || !sameLayout(change.layoutAfter, layoutAfter)) {
+      amend(at, { ...change, layoutBefore: prevBefore, layoutAfter });
+    }
+    break;
+  }
+  for (let at = Math.max(0, index + 1); at < entries.length; at += 1) {
+    const change = normalizeHistoryPlateChange(entries[at]?.plateChange);
+    if (!change) continue;
+    const nextAfter = change.layoutAfter ?? layoutBefore;
+    if (!change.layoutBefore || !sameLayout(change.layoutBefore, layoutAfter)) {
+      amend(at, { ...change, layoutBefore: layoutAfter, layoutAfter: nextAfter });
+    }
+    break;
+  }
+  return result ?? entries;
+}
+
 export function serializedSceneSignature(shapes: WorkplaneShape[]) {
   const countedObjects = new Set<object>();
   const countedStrings = new Set<string>();
