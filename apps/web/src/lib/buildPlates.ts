@@ -635,9 +635,32 @@ export function packBackOntoPlates(
   const width = options.round ? workspace.width * Math.SQRT1_2 : workspace.width;
   const depth = options.round ? workspace.width * Math.SQRT1_2 : workspace.depth;
   const chosen = shapes.filter((shape) => ids.has(shape.id) && packedOnItsOwn(shape));
+  const looseHoles = shapes.filter((shape) => ids.has(shape.id) && !isNonSolidShape(shape) && shape.hole && !shape.locked && !shape.hidden);
+  const overlap = (a: BedFootprint, b: BedFootprint) => Math.max(0, Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX)) * Math.max(0, Math.min(a.maxZ, b.maxZ) - Math.max(a.minZ, b.minZ));
+  const bodyFootprints = new Map(chosen.map((shape) => [shape.id, shapeBedFootprint(shape)]));
+  const hostFootprints = new Map(chosen.map((shape) => [shape.id, { ...bodyFootprints.get(shape.id)! }]));
+  const holesOfHost = new Map<string, string[]>();
+  for (const hole of looseHoles) {
+    const holeFootprint = shapeBedFootprint(hole);
+    let best: { id: string; area: number } | null = null;
+    for (const shape of chosen) {
+      const area = overlap(holeFootprint, bodyFootprints.get(shape.id)!);
+      if (area > 0 && (!best || area > best.area)) best = { id: shape.id, area };
+    }
+    if (best) {
+      const list = holesOfHost.get(best.id);
+      if (list) list.push(hole.id);
+      else holesOfHost.set(best.id, [hole.id]);
+      const combined = hostFootprints.get(best.id)!;
+      combined.minX = Math.min(combined.minX, holeFootprint.minX);
+      combined.maxX = Math.max(combined.maxX, holeFootprint.maxX);
+      combined.minZ = Math.min(combined.minZ, holeFootprint.minZ);
+      combined.maxZ = Math.max(combined.maxZ, holeFootprint.maxZ);
+    }
+  }
   // The widest gap a body can keep to the plate's edges: the usual one, less for one that only just fits.
   const gapFor = (shape: WorkplaneShape) => {
-    const footprint = shapeBedFootprint(shape);
+    const footprint = hostFootprints.get(shape.id) ?? shapeBedFootprint(shape);
     return Math.max(0, Math.min(PLATE_PACK_MARGIN, (width - (footprint.maxX - footprint.minX)) / 2, (depth - (footprint.maxZ - footprint.minZ)) / 2));
   };
   const home = new Map(chosen.map((shape) => [shape.id, plateOfShape(workspace, shape)]));
@@ -650,7 +673,8 @@ export function packBackOntoPlates(
     for (const batch of batches) {
       if (!batch.length) continue;
       const grown = { ...workspace, plates: Array.from({ length: result.plateCount }, (_, index) => workspace.plates?.[index] ?? "") };
-      const packed = packOntoPlates(grown, result.shapes, new Set(batch.map((shape) => shape.id)), { round: options.round, onto, margin: gapFor(batch[0]) });
+      const batchIds = new Set(batch.flatMap((shape) => [shape.id, ...(holesOfHost.get(shape.id) ?? [])]));
+      const packed = packOntoPlates(grown, result.shapes, batchIds, { round: options.round, onto, margin: gapFor(batch[0]) });
       result = {
         shapes: packed.shapes,
         plateCount: Math.max(result.plateCount, packed.plateCount),
