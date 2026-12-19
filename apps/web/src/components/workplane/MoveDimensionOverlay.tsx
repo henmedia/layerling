@@ -20,9 +20,11 @@ export function MoveDimensionOverlay({
   const [editing, setEditing] = useState<{ axis: MoveDimensionAxis; value: string } | null>(null);
   const nextEditingAxisRef = useRef<MoveDimensionAxis | null>(null);
   const cancelEditRef = useRef(false);
+  const editedRef = useRef(false);
 
   useEffect(() => {
     if (active) {
+      editedRef.current = false;
       setEditing(null);
     }
   }, [active]);
@@ -74,14 +76,19 @@ export function MoveDimensionOverlay({
               spellCheck={false}
               style={styleForLine(line)}
               onFocus={(event) => selectWholeValue(event.currentTarget)}
-              onChange={(event) => setEditing({ axis: line.axis, value: event.target.value })}
+              onInput={() => { editedRef.current = true; }}
+              onChange={(event) => {
+                editedRef.current = true;
+                setEditing((current) => current ? { ...current, value: event.target.value } : null);
+              }}
               onBlur={() => {
                 const nextAxis = nextEditingAxisRef.current;
                 nextEditingAxisRef.current = null;
-                if (!cancelEditRef.current) {
+                if (!cancelEditRef.current && editedRef.current) {
                   onCommit(line.axis, editing.value);
                 }
                 cancelEditRef.current = false;
+                editedRef.current = false;
                 const nextLine = nextAxis ? overlay.lines.find((candidate) => candidate.axis === nextAxis) : null;
                 setEditing(nextLine ? { axis: nextLine.axis, value: nextLine.label } : null);
               }}
@@ -112,7 +119,7 @@ export function MoveDimensionOverlay({
             type="button"
             aria-label={t("aria.axisMovement", { axis: moveDimensionAxisName(line.axis) })}
             style={styleForLine(line)}
-            onClick={() => { if (accept(line.axis)) setEditing({ axis: line.axis, value: line.label }); }}
+            onClick={() => { if (accept(line.axis)) { editedRef.current = false; setEditing({ axis: line.axis, value: line.label }); } }}
             onPointerDown={stopPointerPropagation}
             onContextMenu={(event) => {
               event.preventDefault();

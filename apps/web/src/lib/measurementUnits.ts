@@ -529,9 +529,13 @@ export function currentZeroThresholdMm(accuracy: number) {
 }
 
 /** Millimetres printed in the workspace unit; inches as fractions (1⅝) like similar tools, or as decimals. */
-export function formatLengthMm(value: number, accuracy: number) {
-  const shown = millimetersToDisplay(value, lengthUnit);
-  if (lengthDisplayUnit(lengthUnit).label === "in" && showsInchFractions(lengthUnit)) return formatFractionalInches(shown);
+export function formatLengthMm(
+  value: number,
+  accuracy: number,
+  workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] } = lengthUnit,
+) {
+  const shown = millimetersToDisplay(value, workspace);
+  if (lengthDisplayUnit(workspace).label === "in" && showsInchFractions(workspace)) return formatFractionalInches(shown);
   const zeroThreshold = 0.5 * 10 ** -accuracy;
   const normalized = Math.abs(shown) < zeroThreshold ? 0 : shown;
   return normalized.toFixed(accuracy);

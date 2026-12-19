@@ -1322,12 +1322,19 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
   // Escape leaves the field: its blur runs at once, with the text typed still in this render's draft, and must not hand
   // it on (it set the value Escape was meant to cancel; Antigravity, round 21).
   const cancelledRef = useRef(false);
+  const editedRef = useRef(false);
   const commit = () => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
+      editedRef.current = false;
       setDraft(null);
       return;
     }
+    if (!editedRef.current) {
+      setDraft(null);
+      return;
+    }
+    editedRef.current = false;
     const parsed = parseLengthInput(draft ?? shown, workspace);
     if (Number.isFinite(parsed)) onCommit(displayToMillimeters(parsed, workspace));
     setDraft(null);
@@ -1343,10 +1350,15 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
         value={draft ?? shown}
         onFocus={(event) => {
           cancelledRef.current = false;
+          editedRef.current = false;
           setDraft(shown);
           event.currentTarget.select();
         }}
-        onChange={(event) => setDraft(event.currentTarget.value)}
+        onInput={() => { editedRef.current = true; }}
+        onChange={(event) => {
+          editedRef.current = true;
+          setDraft(event.currentTarget.value);
+        }}
         onBlur={commit}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return;
@@ -1359,6 +1371,7 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
             event.stopPropagation();
             markEscapeHandled(event.nativeEvent);
             cancelledRef.current = true;
+            editedRef.current = false;
             setDraft(null);
             event.currentTarget.blur();
           }
@@ -1468,7 +1481,7 @@ export function NoteOverlay({
               const offset = pointCardOffsets[note.id] ?? pointCardOffset;
               const alongX = typeof note.z2 === "number" && Math.abs(note.z2 - note.z) < 1e-4;
               const alongZ = typeof note.x2 === "number" && Math.abs(note.x2 - note.x) < 1e-4;
-              const fmt = (value: number) => formatLengthMm(value, workspace.accuracy);
+              const fmt = (value: number) => formatLengthMm(value, workspace.accuracy, workspace);
               return (
               <div
                 className="note-card point-card guide-line-card"
