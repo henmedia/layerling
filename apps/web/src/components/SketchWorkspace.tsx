@@ -1476,6 +1476,20 @@ export function SketchWorkspace({
   useEffect(() => {
     setCornerDialog(null);
   }, [selectedPoint?.id, setCornerDialog]);
+  useEffect(() => {
+    if (!activeCornerDialog) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
+      // The interactive help takes the keys while it is open (Antigravity, round 28).
+      if (document.body.classList.contains("help-mode")) return;
+      if (event.key !== "Escape" || editorKeysHeld()) return;
+      event.preventDefault();
+      markEscapeHandled(event);
+      setCornerDialog(null);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [activeCornerDialog, setCornerDialog]);
   // Fresh each time the dialog opens or changes tool, whether from the bar at the point or from the toolbar - and when
   // the units change: a typed "4" meant 4 mm, and Enter after switching to inches applied 101.6 mm (Antigravity round 33).
   useLayoutEffect(() => {
@@ -1524,8 +1538,14 @@ export function SketchWorkspace({
         value={cornerDraft ?? (activeCornerDialog ? formatLengthMm(readSketchCornerSize(activeCornerDialog), 2, workspace) : "")}
         onChange={(e) => setCornerDraft(e.target.value)}
         onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
           if (e.key === "Enter") handleApplyCorner();
-          if (e.key === "Escape") setCornerDialog(null);
+          if (e.key === "Escape") {
+            e.preventDefault();
+            e.stopPropagation();
+            markEscapeHandled(e.nativeEvent);
+            setCornerDialog(null);
+          }
         }}
         autoFocus
       />
