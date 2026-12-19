@@ -33,6 +33,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Grating platform, entry stairs and caged ladder are exact bodies:** They used to be left out of STEP files without a word, as parts and as holes, and fillets and chamfers had to rebuild them from their triangles first. Now they go into STEP files with the volume and size the editor shows, cut as holes, and take the edge tools directly; the hoops of the ladder's cage are true half ellipses. Hollowing the platform or the ladder, bars with nothing inside, is declined at once instead of after seconds. A new check makes sure every shape in the library comes in as an exact body.
 
+- **Whole-project check, sixteenth pass, part 4 (intermediate CAD bodies):** Threads, gears, Gridfinity, model parts, enclosure parts, Hirth joints, springs and shaft bores now let go of their intermediate CAD bodies as soon as they are built: in a design of 50 such parts the edge tool keeps 54 % fewer of them (24 MB less memory) and is 9 % faster, the STEP export 12 % faster; the bodies themselves are unchanged.
+
 - **Whole-project check, sixteenth pass, part 1 (hole patterns, flexi joints, cookie cutters, tool inserts):** Flexible joints: with the first joint placed close to the start of a body, its first link could fall apart into three loose pieces; it now stays one piece, or the tool asks to move the first joint further in.
 
 - **Whole-project check, sixteenth pass, part 6 (server store and imports):** On a self-hosted server folder (store.php), the check of exported drawings now refuses a few more kinds of markup that do not belong in a plain drawing, as the built-in server already did, and a small broken upload is answered as broken (400) instead of too large (413).
