@@ -41,6 +41,8 @@ Kostka w lewym górnym rogu pokazuje, skąd patrzysz. Kliknięcie jednej z jej �
 
 Przeciągnij kostkę, aby obrócić widok, tak samo jak przeciąganiem prawym przyciskiem myszy. Gdy nic nie jest zaznaczone, widok obracają też klawisze strzałek: 15° na naciśnięcie, 90° z [[Shift]]. Obracają model w stronę, w którą wskazują: [[→]] obraca jego przód w prawo, [[↑]] przechyla jego przód w górę. Z wciśniętym [[Ctrl]] strzałki zamiast tego przesuwają widok po ekranie: o jedną dziesiątą obrazu na naciśnięcie, o połowę z dodatkowym [[Shift]]. Model przesuwa się w stronę, w którą wskazują. Gdy coś jest zaznaczone, strzałki to przesuwają, więc aby obrócić widok, najpierw kliknij puste miejsce. Na ekranie dotykowym działa to jednym palcem, bez włączania {{ui:camera.touchRotate}}.
 
+Kliknięcie boku kostki lub jeden z klawiszy od [[1]] do [[6]] także blokuje widok na tej stronie, aby wyrównać części: strona jest pokazana płasko, bez perspektywy, a widok przestaje się obracać; przesuwanie i powiększanie nadal działają. Pokazuje to kłódka w rogu kostki. [[Esc]], kliknięcie kłódki lub tej samej strony jeszcze raz wraca do widoku, który był wcześniej. {{ui:camera.home}}, róg lub krawędź kostki, przeciągnięcie kostki i klawisze strzałek też kończą blokadę, ale bez powrotu.
+
 ### Pasek widoku
 
 Przy lewej krawędzi jest wąski pasek. Wszystkie jego przyciski od góry na jednym obrazku; przycisk nad tabelą drukuje ją na jednej kartce do położenia obok komputera albo zapisuje jako PDF:

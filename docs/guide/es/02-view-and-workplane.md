@@ -41,6 +41,8 @@ El cubo de arriba a la izquierda muestra hacia dónde miras. Un clic en una de s
 
 Si arrastras el cubo, giras la vista, igual que al arrastrar con el botón derecho del ratón. Sin nada seleccionado, las flechas del teclado también giran la vista: 15° por pulsación, 90° con [[Mayús]]. Giran el modelo hacia donde apuntan: [[→]] gira su parte delantera hacia la derecha y [[↑]] inclina su parte delantera hacia arriba. Manteniendo pulsado [[Ctrl]], las flechas desplazan en cambio la vista por la pantalla: una décima parte de la imagen por pulsación, o la mitad si además pulsas [[Mayús]]. El modelo se mueve hacia donde apuntan. Si hay algo seleccionado, las flechas mueven la selección; para girar la vista, haz antes clic en un espacio vacío. En una pantalla táctil, esto se hace con un dedo, sin activar {{ui:camera.touchRotate}}.
 
+Un clic en un lado del cubo, o una de las teclas [[1]] a [[6]], también fija la vista en ese lado, para alinear piezas: el lado se muestra plano, sin perspectiva, y la vista deja de girar; desplazar y hacer zoom siguen funcionando. Un candado en la esquina del cubo lo indica. [[Esc]], un clic en el candado o el mismo lado otra vez vuelven a la vista que tenías antes. {{ui:camera.home}}, una esquina o arista del cubo, arrastrar el cubo y las teclas de flecha también lo terminan, sin volver atrás.
+
 ### La barra de vista
 
 En el borde izquierdo hay una barra estrecha. Todos sus botones, de arriba abajo, de un vistazo; el botón sobre la tabla la imprime en una hoja para tenerla junto al ordenador, o la guarda como PDF:

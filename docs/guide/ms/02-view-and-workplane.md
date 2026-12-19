@@ -41,6 +41,8 @@ Kiub di bahagian kiri atas menunjukkan arah pandangan anda. Klik pada salah satu
 
 Seret kiub untuk memutar paparan mengelilingi, sama seperti menyeret dengan butang tetikus kanan. Tanpa apa-apa dipilih, kekunci anak panah turut memutar paparan: 15° setiap tekanan, 90° dengan [[Shift]]. Ia memutar model mengikut arah ia menunjuk - [[→]] memutar bahagian depannya ke kanan, [[↑]] mencondongkan bahagian depannya ke atas. Dengan [[Ctrl]] ditahan, anak panah sebaliknya menggelongsorkan paparan merentasi skrin: sepersepuluh gambar setiap tekanan, separuh daripadanya jika bersama [[Shift]] juga. Model bergerak mengikut arah ia menunjuk. Jika sesuatu dipilih, anak panah menggerakkannya; klik pada ruang kosong dahulu untuk memutar paparan. Pada skrin sentuh ini berfungsi dengan satu jari, tanpa menghidupkan {{ui:camera.touchRotate}}.
 
+Klik pada satu sisi kiub, atau salah satu kekunci [[1]] hingga [[6]], juga mengunci paparan pada sisi itu untuk menjajarkan bahagian: sisi itu ditunjukkan rata, tanpa perspektif, dan paparan tidak lagi berpusing; menggelongsor dan zum masih berfungsi. Ikon kunci di penjuru kiub menunjukkannya. [[Esc]], klik pada ikon kunci atau sisi yang sama sekali lagi kembali ke paparan yang anda ada sebelum itu. {{ui:camera.home}}, penjuru atau tepi kiub, menyeret kiub dan kekunci anak panah juga melepaskannya, tanpa kembali.
+
 ### Bar paparan
 
 Di pinggir kiri terdapat bar yang sempit. Setiap butang, dari atas, sepintas lalu; butang di atas jadual mencetak jadual pada satu helaian untuk disimpan di sebelah komputer, atau menyimpannya sebagai PDF:

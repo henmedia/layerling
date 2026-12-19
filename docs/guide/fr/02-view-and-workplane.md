@@ -41,6 +41,8 @@ Le cube en haut à gauche indique où vous regardez. Un clic sur l'un de ses cô
 
 Faites glisser le cube pour inverser la vue, tout comme en le faisant glisser avec le bouton droit de la souris. Sans rien sélectionné, les touches fléchées font également pivoter la vue : 15° en appuyant, 90° avec [[Shift]]. Ils tournent le modèle dans la direction où ils pointent - [[→]] tourne son avant vers la droite, [[↑]] incline son avant vers le haut. Avec [[Ctrl]] enfoncée, les flèches font plutôt glisser la vue à travers l'écran : un dixième de l'image par appui, la moitié avec [[Shift]] en plus. Le modèle se déplace dans la direction où elles pointent. Si quelque chose est sélectionné, les flèches le déplacent ; cliquez d'abord sur un espace vide pour faire tourner la vue. Sur un écran tactile, cela fonctionne avec un seul doigt, sans activer {{ui:camera.touchRotate}}.
 
+Un clic sur un côté du cube, ou l'une des touches [[1]] à [[6]], bloque aussi la vue sur ce côté, pour aligner des pièces : le côté s'affiche à plat, sans perspective, et la vue ne tourne plus ; le déplacement et le zoom fonctionnent toujours. Un cadenas dans le coin du cube l'indique. [[Esc]], un clic sur le cadenas ou le même côté une seconde fois ramènent à la vue que vous aviez avant. {{ui:camera.home}}, un coin ou une arête du cube, un glissement du cube et les touches fléchées y mettent fin aussi, sans revenir en arrière.
+
 ### La barre de vue
 
 Sur le bord gauche se trouve une barre étroite. Tous ses boutons, de haut en bas, d'un coup d'œil ; le bouton au-dessus du tableau imprime le tableau sur une feuille à garder près de l'ordinateur, ou l'enregistre en PDF :

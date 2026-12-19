@@ -157,6 +157,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
     shortcuts: [
       { combos: ["1 – 6"], label: "shortcuts.views" },
       { combos: ["Shift+1 – 6"], label: "shortcuts.viewsFocus" },
+      { combos: ["Esc"], label: "shortcuts.viewUnlock" },
       { combos: ["7 / 8 / 9 / 0"], label: "shortcuts.savedViews" },
       { combos: ["Shift+7 / 8 / 9 / 0"], label: "shortcuts.saveView" },
       { combos: ["← / → / ↑ / ↓"], label: "shortcuts.orbit" },

@@ -41,6 +41,8 @@ Krychle vlevo nahoře ukazuje směr pohledu. Kliknutí na její stranu přepne n
 
 Tažením krychle otáčíte pohledem jako pravým tlačítkem myši. Není-li nic vybráno, otáčejí pohledem i šipky: o 15° na stisknutí, se [[Shift]] o 90°. Model se otáčí ve směru šipky, tedy [[→]] obrací přední stranu doprava a [[↑]] ji naklání vzhůru. S podrženou klávesou [[Ctrl]] šipky místo toho posouvají pohled po obrazovce: o desetinu obrazu na stisknutí, se [[Shift]] navíc o polovinu. Model se posouvá ve směru šipky. Při aktivním výběru šipky přesouvají objekty; pro otáčení nejprve klikněte na prázdné místo. Dotykem lze krychli otáčet jedním prstem i bez {{ui:camera.touchRotate}}.
 
+Kliknutí na stranu krychle nebo jedna z kláves [[1]] až [[6]] také uzamkne pohled na tuto stranu, aby šly díly zarovnat: strana se zobrazí naplocho, bez perspektivy, a pohled se už neotáčí; posouvání a zoom fungují dál. Ukazuje to zámek v rohu krychle. [[Esc]], kliknutí na zámek nebo na stejnou stranu znovu vrátí předchozí pohled. {{ui:camera.home}}, roh nebo hrana krychle, tažení krychle a šipky zámek také zruší, ale bez návratu.
+
 ### Lišta pohledu
 
 U levého okraje je úzká lišta. Všechna její tlačítka shora dolů na jeden pohled; tlačítko nad tabulkou ji vytiskne na jeden list k počítači, nebo ji uloží jako PDF:

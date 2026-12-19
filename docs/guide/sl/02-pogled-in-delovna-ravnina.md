@@ -41,6 +41,8 @@ Kocka zgoraj levo kaže, kam trenutno gledaš. Klik na eno od njenih stranic sko
 
 Če kocko vlečeš, vrtiš pogled, popolnoma enako kot pri vlečenju z desnim gumbom. Če ni nič izbrano, pogled vrtijo tudi smerne tipke: 15° na pritisk, 90° s [[Shift]]. Model zavrtijo v svojo smer – [[→]] zavrti njegovo sprednjo stran v desno, [[↑]] nagne njegovo sprednjo stran navzgor. Ob pridržani tipki [[Ctrl]] puščice namesto tega premikajo pogled po zaslonu: za desetino slike na pritisk, s [[Shift]] povrhu za polovico. Model se premakne v smer puščice. Če je nekaj izbrano, najprej klikni v prazno; sicer puščice premaknejo izbor. Na zaslonu na dotik to gre z enim prstom, tudi brez vklopa {{ui:camera.touchRotate}}.
 
+Klik na stranico kocke ali ena od tipk od [[1]] do [[6]] pogled tudi zaklene na to stran, za poravnavanje delov: stran je prikazana ploska, brez perspektive, pogled pa se ne vrti več; premikanje in povečava še delujeta. To pokaže ključavnica v kotu kocke. [[Esc]], klik na ključavnico ali ista stranica še enkrat te vrnejo na pogled, ki si ga imel prej. {{ui:camera.home}}, kot ali rob kocke, vlečenje kocke in puščične tipke zaklep prav tako sprostijo, a brez vrnitve.
+
 ### Vrstica pogleda
 
 Ob levem robu je ozka vrstica. Vsi njeni gumbi od zgoraj navzdol na en pogled; gumb nad tabelo jo natisne na en list, ki ga imate ob računalniku, ali jo shrani kot PDF:

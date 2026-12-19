@@ -16,6 +16,7 @@ import {
   type SpaceMouseWay,
 } from "@/lib/spaceMouse";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
+import { stopCameraTurn } from "@/components/workplane/cameraRig";
 import { spaceMouseHeld } from "@/lib/editorKeyTargets";
 
 /** The parts of WebHID used here; TypeScript's own library does not describe it yet. */
@@ -156,7 +157,11 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
         return;
       }
       smoothed = smoothSpaceMouseAxes(smoothed, axes, seconds);
-      if (moveCameraBySpaceMouse(state.camera, state.controls.target, smoothed, seconds, invert[way], speed)) {
+      // A view held to one side (viewLock.ts) only slides and zooms: the cap's turns are left out.
+      const held = state.controls.enableRotate === false;
+      const moving = held ? { ...smoothed, rx: 0, ry: 0, rz: 0 } : smoothed;
+      if (held && spaceMouseMoving(moving)) stopCameraTurn(state);
+      if (moveCameraBySpaceMouse(state.camera, state.controls.target, moving, seconds, invert[way], speed)) {
         state.cameraTurn = null;
         state.controls.update();
         state.needsRender = true;

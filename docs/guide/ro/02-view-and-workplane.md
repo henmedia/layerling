@@ -41,6 +41,8 @@ Cubul din stânga sus arată încotro privești. Un clic pe una dintre fețele l
 
 Trage cubul pentru a roti vizualizarea, exact ca la tragerea cu butonul din dreapta al mouse-ului. Când nu este nimic selectat, tastele săgeți rotesc și ele vizualizarea: 15° la o apăsare, 90° cu [[Shift]]. Ele rotesc modelul în direcția în care arată - [[→]] întoarce fața din față spre dreapta, [[↑]] înclină fața din față în sus. Cu [[Ctrl]] apăsat, săgețile alunecă în schimb vizualizarea pe ecran: o zecime din imagine la o apăsare, jumătate din ea și cu [[Shift]]. Modelul se mișcă în direcția în care arată ele. Dacă ceva este selectat, săgețile îl mută; fă mai întâi clic pe spațiu gol pentru a roti vizualizarea. Pe un ecran tactil, aceasta funcționează cu un deget, fără a porni {{ui:camera.touchRotate}}.
 
+Un clic pe o față a cubului, sau una dintre tastele [[1]] – [[6]], fixează totodată vederea pe acea parte, pentru alinierea pieselor: partea apare plată, fără perspectivă, iar vederea nu se mai rotește; deplasarea și zoomul funcționează în continuare. Un lacăt în colțul cubului arată asta. [[Esc]], un clic pe lacăt sau aceeași față încă o dată revin la vederea pe care o aveai înainte. {{ui:camera.home}}, un colț sau o muchie a cubului, tragerea cubului și tastele săgeți o eliberează și ele, fără a reveni.
+
 ### Bara de vizualizare
 
 La marginea din stânga se află o bară îngustă. Fiecare buton, de sus în jos, dintr-o privire; butonul de deasupra tabelului tipărește tabelul pe o singură foaie, ca să-l ții lângă calculator, sau îl salvează ca PDF:

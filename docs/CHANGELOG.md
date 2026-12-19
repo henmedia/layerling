@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **View cube: a side view holds until you let it go:** A click on a side of the view cube, or the keys 1 to 6, now also holds the view to that side, for lining parts up: the side is shown flat, without perspective, the mouse and a 3D mouse no longer turn it, and panning and zooming still work. A lock on the corner of the cube shows it. Esc (after any open tool, keeping the selection), a click on the lock or the same side once more go back to the view from before, projection and zoom included; Home, a corner or edge of the cube, a drag on the cube, the arrow keys and the turntable of the presentation let it go where the view is. Switching the projection by hand while it holds is kept when it ends.
+
 - **Whole-project check, nineteenth pass, part 10 (fits):** Fits: the clearance check and the print check measured "touching" between turned parts with nearly parallel faces (two boxes turned 15-45 degrees 0.2-2 mm apart) and took a plug lid hovering over a turned box as resting on it; they now measure the real gap, as fast as before.
 
 - **Whole-project check, nineteenth pass, part 2 (groups and holes):** Groups and holes: making a lid, a mould or flexible joints from a selection with bundles now leaves hidden parts out, cuts the holes inside a bundle and keeps the bore of a tube whose bore cuts as a hole open (the result was up to 3 % off before). Rounding or hollowing a group in which such a tube sits directly in a bundle keeps its bore open, and a bundle of only holes that is set to solid cuts as it is drawn; such groups that were already rounded get their true shape back when they open, so a rounding on them may need picking again.

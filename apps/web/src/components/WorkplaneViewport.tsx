@@ -11,7 +11,7 @@ import type { SurfaceTextureFace, SurfaceTextureRegion, SurfaceTextureSettings }
 import { blurActiveTextField } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { shouldOpenRightClickMenu, startRightPress, trackRightPressMove, type RightPress } from "@/lib/rightClick";
-import { ArrowDownToLine, Axis3d, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Download, Eye, EyeOff, FlipHorizontal, FoldHorizontal, GripVertical, Home, Layers, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
+import { ArrowDownToLine, Axis3d, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Download, Eye, EyeOff, FlipHorizontal, FoldHorizontal, GripVertical, Home, Layers, Lock, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
 import { loadTouchHandleMode, nextTouchHandleMode, saveTouchHandleMode, touchModeMovesBody, type TouchHandleMode, type TransformHandleMode } from "@/lib/touchHandleMode";
 import { gridfinitySizeLabelArrows } from "@/lib/gridfinitySizeLabel";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type DragEvent, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type SetStateAction, type WheelEvent as ReactWheelEvent } from "react";
@@ -77,7 +77,8 @@ import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
-import { fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, pictureBounds, resetCamera, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
+import { fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, panCameraTo, pictureBounds, resetCamera, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
+import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
 import { currentZeroThresholdMm, displayToMillimeters, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit, parseLengthInput } from "@/lib/measurementUnits";
@@ -3134,6 +3135,34 @@ export function WorkplaneViewport({
   const pendingWorkspaceHydrationFingerprintRef = useRef<string | null>(null);
   const viewCubeRef = useRef<HTMLDivElement | null>(null);
   const getViewCubeRig = useCallback(() => threeRef.current, []);
+  // A view button holds the view to its side, flat, for lining parts up (viewLock.ts): the view does not turn until it
+  // is let go, panning and zooming still work. A badge on the view cube shows it.
+  const heldViewRef = useRef<HeldView | null>(null);
+  const [viewHeld, setViewHeld] = useState(false);
+  /** Lets a held view go where it is now: the house button, a corner, edge or drag of the cube, the arrow keys, a saved view. */
+  const letGoOfHeldView = useCallback(() => {
+    const held = heldViewRef.current;
+    if (!held) return;
+    heldViewRef.current = null;
+    setViewHeld(false);
+    const state = threeRef.current;
+    if (!state) return;
+    letGoOfView(state, held);
+    setOrthographicView(state.camera instanceof THREE.OrthographicCamera);
+  }, []);
+  /** Lets a held view go and turns back to the view from before it: Esc, the badge, the same view button again. */
+  const goBackFromHold = useCallback(() => {
+    const held = heldViewRef.current;
+    if (!held) return false;
+    heldViewRef.current = null;
+    setViewHeld(false);
+    const state = threeRef.current;
+    if (!state) return true;
+    goBackFromHeldView(state, held);
+    syncViewCube(state, viewCubeRef.current);
+    setOrthographicView(state.camera instanceof THREE.OrthographicCamera);
+    return true;
+  }, []);
   // Der Umschalter fuer das Drehen mit einem Finger steht nur dort, wo er
   // gebraucht wird. Anfangs falsch, damit das ausgelieferte HTML passt.
   const [touchDevice, setTouchDevice] = useState(false);
@@ -4970,7 +4999,9 @@ export function WorkplaneViewport({
     state.controls.addEventListener("start", holdTurntable);
     state.controls.addEventListener("end", releaseTurntable);
     window.layerlingTurntable = (on) => {
+      // The turntable turns the view, so it lets a view held to one side go where it is (viewLock.ts).
       if (on === true && !turntableRef.current) {
+        letGoOfHeldView();
         turntableRef.current = { at: performance.now(), held: false };
         // It turns round the middle of what is drawn: the view slides there first, then the turn begins.
         const bounds = pictureBounds(state);
@@ -4981,9 +5012,10 @@ export function WorkplaneViewport({
       }
       return { on: Boolean(turntableRef.current) };
     };
-    window.layerlingOrbitView = (azimuthDegrees, polarDegrees) => { state.cameraTurn = null; orbitViewBy(state, azimuthDegrees, polarDegrees); state.needsRender = true; };
-    window.layerlingPanView = (rightFraction, upFraction) => { state.cameraTurn = null; panViewBy(state, rightFraction, upFraction); state.needsRender = true; };
+    window.layerlingOrbitView = (azimuthDegrees, polarDegrees) => { letGoOfHeldView(); state.cameraTurn = null; orbitViewBy(state, azimuthDegrees, polarDegrees); state.needsRender = true; };
+    window.layerlingPanView = (rightFraction, upFraction) => { stopCameraTurn(state); panViewBy(state, rightFraction, upFraction); state.needsRender = true; };
     window.layerlingCaptureView = (face = "current") => {
+      if (face !== "current") letGoOfHeldView();
       if (face === "home") {
         resetCamera(state);
       } else if (face !== "current") {
@@ -5310,11 +5342,12 @@ export function WorkplaneViewport({
   const lookOntoWorkplane = useCallback(() => {
     const state = threeRef.current;
     if (!state) return false;
+    letGoOfHeldView();
     const { origin, normal } = placementWorkplaneRef.current;
     setCameraOntoPlane(state, new THREE.Vector3(origin.x, origin.y, origin.z), new THREE.Vector3(normal.x, normal.y, normal.z));
     syncViewCube(state, viewCubeRef.current);
     return true;
-  }, []);
+  }, [letGoOfHeldView]);
 
   useEffect(() => {
     const look = () => lookOntoWorkplane();
@@ -5342,7 +5375,7 @@ export function WorkplaneViewport({
   }, []);
 
   const { saveView, showSavedView } = useDesignViews({
-    threeRef, projectIdRef, viewCubeRef, designViewRestoredRef, orthographicView, setOrthographicView, onNotice,
+    threeRef, projectIdRef, viewCubeRef, designViewRestoredRef, orthographicView, setOrthographicView, onNotice, onShowView: letGoOfHeldView,
   });
 
   // The view new designs open in and Home goes back to (#853), for every design of this browser.
@@ -10980,7 +11013,7 @@ export function WorkplaneViewport({
   const focusSelection = useCallback((): boolean => {
     const state = threeRef.current;
     if (!state) return false;
-    state.cameraTurn = null;
+    stopCameraTurn(state);
     // The real selection, not renderSelectionIds: the workplane and edge tools hide
     // the outline while they are open, but the objects are still what to look at.
     const bounds = selectionBounds(state, selectedIdsRef.current);
@@ -10991,12 +11024,13 @@ export function WorkplaneViewport({
   }, []);
 
   const resetView = useCallback(() => {
+    letGoOfHeldView();
     const state = threeRef.current;
     if (state) {
       resetCamera(state);
       state.needsRender = true;
     }
-  }, []);
+  }, [letGoOfHeldView]);
 
   // A tag card's Back (tagBack.ts) shows the selected tag turned over, as a page of a book is turned, about its own
   // middle; its Front shows it as it is again. Only the tag turns: the plate and the camera stay, and so does the tag.
@@ -11004,21 +11038,28 @@ export function WorkplaneViewport({
     turnTagsShown(threeRef.current, side === "back" ? selectedIdsRef.current : []);
   }, []);
 
+  // A view button holds the view to its side (viewLock.ts); pressed again on the side it holds, it goes back.
   const setViewCubeFace = useCallback((face: ViewCubeFace) => {
     const state = threeRef.current;
     if (!state) {
       return;
     }
-    setCameraToViewFace(state, face);
+    if (heldViewRef.current?.face === face) {
+      goBackFromHold();
+      return;
+    }
+    heldViewRef.current = holdView(state, heldViewRef.current, face);
+    setViewHeld(true);
     syncViewCube(state, viewCubeRef.current);
-  }, []);
+    setOrthographicView(state.camera instanceof THREE.OrthographicCamera);
+  }, [goBackFromHold]);
 
   const zoomCamera = useCallback((scale: number) => {
     const state = threeRef.current;
     if (!state) {
       return;
     }
-    state.cameraTurn = null;
+    stopCameraTurn(state);
 
     if (zoomDistanceScale(scale) < 1) movePivotToDepthUnder(state, 0, 0);
     zoomCameraBy(state, scale);
@@ -11064,6 +11105,8 @@ export function WorkplaneViewport({
       return;
     }
     toggleCameraProjection(state);
+    // Switched by hand while a view is held: letting go leaves the projection as it is then.
+    if (heldViewRef.current) heldViewRef.current = { ...heldViewRef.current, flattened: false };
     // The button reads its state from the camera that is actually in the
     // scene, so the keyboard shortcut and the button can never disagree.
     setOrthographicView(state.camera instanceof THREE.OrthographicCamera);
@@ -11666,6 +11709,9 @@ export function WorkplaneViewport({
       setSectionMeasureMode(false);
     } else if (sectionViewOpenRef.current) {
       setSectionViewOpen(false);
+    } else if (heldViewRef.current) {
+      // Last before the selection, which stays: a held view goes back to the view from before it.
+      goBackFromHold();
     } else {
       return false;
     }
@@ -11713,7 +11759,8 @@ export function WorkplaneViewport({
         cancelActiveDragRef.current();
       } else if (shortcutView) {
         event.preventDefault();
-        setViewCubeFace(shortcutView);
+        // With Shift on the side the view is held to already, it only frames the selection; the key alone goes back.
+        if (!(event.shiftKey && heldViewRef.current?.face === shortcutView)) setViewCubeFace(shortcutView);
         // With Shift, frame the selection from the new side, as Shift+F does;
         // with nothing selected focusSelection does nothing.
         if (event.shiftKey) focusSelection();
@@ -12289,7 +12336,21 @@ export function WorkplaneViewport({
   const transformOverlayShown = !workplaneMode && !splitActive && !pivotPickMode && !layFlatPickMode && !mateFacePick && !matePointPick?.picking && !cadFacePick && !paintPick && !surfaceRegionDrawing && Boolean(transformOverlay) && !alignMode && !mirrorMode && !tapeMode && !tapeDeleteMode && !tapeMoveMode && !modifierActive;
   return (
     <main className="workplane-stage">
-      <ViewCube getRig={getViewCubeRig} cubeRef={viewCubeRef} />
+      <ViewCube getRig={getViewCubeRig} cubeRef={viewCubeRef} onFace={setViewCubeFace} onTurn={letGoOfHeldView}>
+        {viewHeld ? (
+          <button
+            type="button"
+            className="view-lock-badge"
+            aria-label={t("view.unlock")}
+            aria-keyshortcuts="Escape"
+            title={t("view.unlock")}
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={goBackFromHold}
+          >
+            <Lock size={13} strokeWidth={2.4} aria-hidden="true" />
+          </button>
+        ) : null}
+      </ViewCube>
       {/* Scrollbars that slide the view, switched in the view bar (Discussion #1241). */}
       {viewScrollbarsOn && !pickOnly ? <ViewScrollbars threeRef={threeRef} /> : null}
       {/* An empty design says where to start, and that a tool can be found by its name (31.10.2026). */}
