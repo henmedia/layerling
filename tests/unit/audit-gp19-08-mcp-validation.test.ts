@@ -63,4 +63,35 @@ describe("Audit gp19-08: MCP parameter validation helpers and hollow/offset/edge
     expect(block).toContain("mcpCheckFiniteNumbers(params,");
     expect(block).toContain('amount must be a non-zero finite number or "largest"');
   });
+
+  it("validates make_lid type and numeric parameters before creating or updating a lid", () => {
+    const block = actionBlock("make_lid");
+    expect(block).toContain('mcpCheckEnum(params.type, LID_TYPES, "type", { caseInsensitive: true })');
+    expect(block).toContain("mcpCheckFiniteNumbers(params,");
+    expect(block).toContain('mcpCheckPositiveNumbers(params, ["thickness", "depth", "wall"])');
+    expect(block).toContain('mcpCheckPositiveNumbers(params, ["gap"], { allowZero: true })');
+  });
+
+  it("validates split_objects position and rotation numbers before splitting", () => {
+    const block = actionBlock("split_objects");
+    expect(block).toContain('mcpCheckFiniteNumbers(params, ["position", "rotationX", "rotationY", "rotationZ"])');
+  });
+
+  it("validates array_objects mode, direction, fitAxis, counts, and numeric spacings", () => {
+    const block = actionBlock("array_objects");
+    expect(block).toContain('mcpCheckEnum(params.mode, ["row", "circle", "grid"], "mode")');
+    expect(block).toContain('mcpCheckEnum(params.direction, ["x", "y", "z"], "direction")');
+    expect(block).toContain('mcpCheckEnum(params.fitAxis, ["x", "y"], "fitAxis")');
+    expect(block).toContain("mcpCheckFiniteNumbers(params,");
+    expect(block).toContain("must be at least 1");
+  });
+
+  it("validates check_layers and set_section_view numeric parameters", () => {
+    const layersBlock = actionBlock("check_layers");
+    expect(layersBlock).toContain('mcpCheckPositiveNumbers(params, ["layerHeight", "nozzle", "bridgeSpan", "minWall"])');
+    expect(layersBlock).toContain('mcpCheckFiniteNumbers(params, ["overhangHint", "overhangProblem"])');
+
+    const sectionBlock = actionBlock("set_section_view");
+    expect(sectionBlock).toContain('mcpCheckFiniteNumbers(params, ["offset"])');
+  });
 });
