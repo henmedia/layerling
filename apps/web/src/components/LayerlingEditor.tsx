@@ -22468,7 +22468,15 @@ export function LayerlingEditor({
           point = center.clone().addScaledVector(normal, reach - center.dot(normal));
         }
         for (const field of ["diameter", "height", "gap"] as const) {
-          if (params[field] !== undefined && !(typeof params[field] === "number" && Number.isFinite(params[field]))) throw new Error(`magnet_pocket ${field} must be a number of millimetres`);
+          if (params[field] !== undefined && params[field] !== null && !(typeof params[field] === "number" && Number.isFinite(params[field]))) {
+            throw new Error(`magnet_pocket ${field} must be a number of millimetres`);
+          }
+          if (field !== "gap" && typeof params[field] === "number" && params[field] <= 0) {
+            throw new Error(`magnet_pocket ${field} must be greater than 0`);
+          }
+          if (field === "gap" && typeof params[field] === "number" && params[field] < 0) {
+            throw new Error(`magnet_pocket ${field} must be 0 or greater`);
+          }
         }
         if (params.well !== undefined && typeof params.well !== "boolean") throw new Error("magnet_pocket well must be true or false");
         if (params.partner !== undefined && typeof params.partner !== "boolean") throw new Error("magnet_pocket partner must be true or false");

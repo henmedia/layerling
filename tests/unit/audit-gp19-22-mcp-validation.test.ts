@@ -69,5 +69,9 @@ describe("audit gp19-22: MCP history-view allowlist and handler argument validat
 
     const exp = actionBlock("export_mesh");
     expect(exp).toContain('typeof params.plate !== "number"');
+
+    const mag = actionBlock("magnet_pocket");
+    expect(mag).toContain("params[field] <= 0");
+    expect(mag).toContain("params[field] < 0");
   });
 });
