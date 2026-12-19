@@ -33,6 +33,7 @@ Dette tilbyr biblioteket:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} for grep, {{ui:shape.patties}}, en plate med mønster til sjablonger og stempler, og {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, som bare er et måleverktøy og aldri kommer med i en eksport.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i ni stiler for vinduer, dører, tak og skilt), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} og {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** byggeklosser med de vanlige knottene i alle størrelser: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, takstein, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} samt store og mini-klosser.
 
 Du får en trekant på to måter: {{ui:shape.polygon}} med tre sider er en likebeint trekant, Tinkercads «Roof», og {{ui:shape.wedge}} er en rettvinklet trekant. Begge er ekte trekantede prismer. For å lage et trekantet hull kopierer du formen, gjør kopien mindre, merker den som et hull og justerer den med {{ui:editor.tool.centerOnWorkplane}} eller {{ui:editor.tool.align}}. {{ui:editor.tool.align}} sentrerer et tresidet {{ui:shape.polygon}} på sitt eget geometriske sentrum i stedet for den omsluttende boksen, mens {{ui:editor.tool.centerOnWorkplane}} og {{ui:shape.wedge}} bruker den omsluttende boksen, den minste boksen som omslutter formen, slik at et halvert kvadrat fortsatt teller som et helt kvadrat. Kommandosøket ([[Ctrl]]+[[K]]) finner også begge formene under «triangle», og polygonet under «roof». Egenskapene til kilen viser også {{ui:prop.wedgeAngle}}, vinkelen skråflaten danner mot platen. Skriv inn en vinkel, så endrer høyden seg til å passe ved samme bredde, noe som er praktisk når du vil sette et flatearbeidsplan i en bestemt vinkel.
 
@@ -455,10 +456,18 @@ Sett ovenfra peker sporet bort fra deg: drei formen så den peker mot toppen av 
 
 ## Byggeklosser
 
-Under {{ui:library.section.bricks}} har biblioteket byggeklosser som passer på knottene på klossene du allerede har: plater, klosser, fliser, grunnplater, takstein, runde klosser, kjegler, hjørneplater, buer og klosser med hull. I egenskapene gir {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} og {{ui:brick.plates}} hvilken som helst størrelse, og {{ui:brick.play}} tilpasser pasningen til skriveren din. Bare enkle deler lages, uten tekst på knottene og uten merkenavn. Skriv ut klossene med knottene opp, uten støtte.
+Under {{ui:library.section.bricks}} har biblioteket byggeklosser som passer på knottene på klossene du allerede har: plater, klosser, fliser, grunnplater, takstein, runde klosser, kjegler, hjørneplater, buer og klosser med hull. Hver oppføring er et utgangspunkt; i egenskapene lager du hvilken som helst størrelse av den. Delene bygges etter målene systemet har brukt i flere tiår: 8 mm fra knott til knott, en plate 3,2 mm høy og en kloss tre plater høy. Bare enkle deler lages, uten tekst på knottene og uten merkenavn.
 
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Aksel, stift, tannhjul og hjul passer i stifthullene og i de andre delenes krysshull; et tannhjul har 8 tenner per knott av størrelsen sin, så tannhjul på hull med et helt antall knotter imellom griper i hverandre. Skriv ut tannhjul og hjul liggende, stiften stående og akselen på siden.
 
 {{ui:brick.type.beam}} og {{ui:brick.type.crank}} tar også stifter og aksler: en bjelke har et pinnehull ved hver knott og er like høy som den er bred, så en stift på 2 knotter holder to bjelker; en sveiv har et krysshull i den ene enden og et håndtak i den andre. {{ui:brick.type.axleHole}}: en aksel går loddrett gjennom platen der fire knotter møtes. {{ui:brick.type.gutter}} har en renne på langs i stedet for knotter, {{ui:brick.type.steps}} stiger bakover én rad om gangen.
 Passer på knottene til LEGO®-klossene du allerede har. LEGO er et varemerke tilhørende LEGO-gruppen, som verken sponser, godkjenner eller støtter layerling.
+
+- {{ui:brick.type}} bytter hva slags del det er. En plate, en kloss, en flis og en grunnplate er alle {{ui:brick.type.block}}: de skiller seg bare i høyde, knotter og underside.
+- {{ui:brick.commonSize}} velger straks en vanlig størrelse. {{ui:brick.length}} og {{ui:brick.width}} teller knotter, {{ui:brick.plates}} teller plater: 1 er en plate, 3 en kloss. Linjen under oppgir størrelsen i mm og, for takstein, vinkelen.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} gir en flis, {{ui:brick.studs.center}} en forskjøvet plate. {{ui:brick.hollow}} gir rørene som griper knottene under; slått av er undersiden massiv som på en grunnplate.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} dobler alt, {{ui:brick.scale.mini}} halverer det.
+- {{ui:brick.play}} tilpasser pasningen til skriveren din: Skriv først ut en 2 × 2-kloss og prøv den på klosser du har. For stram: øk med 0,05; for løs: senk.
+
+Rammen følger innstillingene. Drar du i rammen, strekkes delen bare, og da passer den ikke lenger på andre klosser. Skriv ut klosser med knottene opp og uten støtter.

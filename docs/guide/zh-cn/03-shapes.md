@@ -33,6 +33,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、用于握持的 {{ui:shape.knurl}}、{{ui:shape.patties}}（一块用于镂空模板和印章的图案板），以及 {{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}，它只是测量工具，永远不会出现在导出文件中。
 - **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（提供九种风格，用于窗户、门、屋顶和招牌）、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}} 和 {{ui:shape.gratingPlatform}}。
+- **{{ui:library.section.bricks}}：** 采用常见凸点间距的扣合积木，各种尺寸都有： {{ui:brick.entry.plate}}、{{ui:brick.entry.tile}}、{{ui:brick.entry.jumper}}、{{ui:brick.entry.corner}}、{{ui:brick.entry.baseplate}}、{{ui:shape.brick}}、斜坡、{{ui:brick.entry.ridge}}、{{ui:brick.entry.round}}、{{ui:brick.entry.cone}}、{{ui:brick.entry.arch}}、{{ui:brick.entry.pinHole}}，以及大号和迷你积木。
 
 有两种方式可以得到三角形：三边的 {{ui:shape.polygon}} 是等腰三角形，也就是 Tinkercad 的“Roof”；{{ui:shape.wedge}} 是直角三角形。两者都是真正的三棱柱。要挖出三角形孔，复制该形状，把副本缩小，标记为孔，然后用 {{ui:editor.tool.centerOnWorkplane}} 或 {{ui:editor.tool.align}} 对齐。{{ui:editor.tool.align}} 会按三边 {{ui:shape.polygon}} 自身的几何中心而不是边界框来居中，而 {{ui:editor.tool.centerOnWorkplane}} 和 {{ui:shape.wedge}} 则使用边界框，也就是包围形状的最小方框，所以被切掉一半的正方形仍按完整正方形计算。命令搜索（[[Ctrl]]+[[K]]）在“triangle”下也能找到这两种形状，在“roof”下则能找到多边形。楔形的属性里还有{{ui:prop.wedgeAngle}}，即其斜面与平台的夹角。输入一个角度，高度会在宽度不变的情况下随之改变，便于把面上的工作平面设成一定的倾角。
 
@@ -455,10 +456,18 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ## 积木
 
-{{ui:library.section.bricks}} 里有能扣在你已有积木凸点上的积木：薄板、砖、光面板、底板、斜坡、圆砖、圆锥、转角板、拱和带孔砖。在属性中用 {{ui:brick.type}}、{{ui:brick.length}}、{{ui:brick.width}} 和 {{ui:brick.plates}} 可做出任意尺寸，{{ui:brick.play}} 让配合适应你的打印机。只生成简单的零件，凸点上没有文字，也没有厂商名称。打印时凸点朝上，无需支撑。
+{{ui:library.section.bricks}} 里有能扣在你已有积木凸点上的积木：薄板、砖、光面板、底板、斜坡、圆砖、圆锥、转角板、拱和带孔砖。每个条目都是一个起点，在属性中可以做出任意尺寸。零件按该系统沿用数十年的尺寸制作：凸点之间 8 mm，一块薄板高 3.2 mm，一块砖高三块薄板。只生成简单的零件，凸点上没有文字，也没有厂商名称。
 
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 轴、销、齿轮和车轮可插入销孔和其他零件的十字孔;齿轮每颗凸点大小有 8 个齿,所以装在相隔整数颗凸点的销孔上的齿轮能互相啮合。齿轮和车轮平放打印,销竖着打印,轴侧放打印。
 
 {{ui:brick.type.beam}}和{{ui:brick.type.crank}}同样可以装销和轴：带孔梁每个凸点处都有销孔，高度等于宽度，所以一根长 2 个凸点的销能固定两根梁；曲柄一端有十字孔，另一端有手柄。{{ui:brick.type.axleHole}}：在四个凸点交汇处，轴可以垂直穿过薄板。{{ui:brick.type.gutter}}没有凸点，而是有一道纵向的槽；{{ui:brick.type.steps}}向后逐排升高。
 适配你已有的 LEGO® 积木的凸点。LEGO 是 LEGO 集团的商标，该集团未赞助、授权或认可 layerling。
+
+- {{ui:brick.type}} 改变零件的种类。薄板、砖、光面板和底板都是 {{ui:brick.type.block}}，只在高度、凸点和底面上不同。
+- {{ui:brick.commonSize}} 立即选择常用尺寸。{{ui:brick.length}} 和 {{ui:brick.width}} 数凸点，{{ui:brick.plates}} 数薄板：1 是薄板，3 是砖。下面一行给出以 mm 为单位的尺寸，斜坡还给出其角度。
+- {{ui:brick.studs}}：{{ui:brick.studs.none}} 得到光面板，{{ui:brick.studs.center}} 得到错位板。{{ui:brick.hollow}} 生成抓住下方凸点的圆管；关闭后底面是实心的，和底板一样。
+- {{ui:brick.scale}}：{{ui:brick.scale.large}} 把一切放大一倍，{{ui:brick.scale.mini}} 缩小一半。
+- {{ui:brick.play}} 让配合适应你的打印机：先打印一块 2 × 2 的砖，在你已有的积木上试一试。太紧就增加 0.05，太松就减小。
+
+外框跟随设置。拖动外框只会拉伸零件，之后它就不再适配其他积木。打印时凸点朝上，无需支撑。

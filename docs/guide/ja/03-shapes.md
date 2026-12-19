@@ -33,6 +33,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、持ち手用の{{ui:shape.knurl}}、ステンシルやスタンプ用の模様入りプレート{{ui:shape.patties}}、{{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}。測るためだけの道具で、エクスポートしたファイルには入りません。
 - **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（窓、ドア、屋根、看板用の 9 つのスタイル）、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}}、{{ui:shape.gratingPlatform}}。
+- **{{ui:library.section.bricks}}：** 一般的なポッチ間隔のはめ込みブロックを、あらゆるサイズで： {{ui:brick.entry.plate}}、{{ui:brick.entry.tile}}、{{ui:brick.entry.jumper}}、{{ui:brick.entry.corner}}、{{ui:brick.entry.baseplate}}、{{ui:shape.brick}}、スロープ、{{ui:brick.entry.ridge}}、{{ui:brick.entry.round}}、{{ui:brick.entry.cone}}、{{ui:brick.entry.arch}}、{{ui:brick.entry.pinHole}}、大型ブロックとミニブロック。
 
 三角形を作るには 2 つの方法があります。辺が 3 つの{{ui:shape.polygon}}は二等辺三角形（Tinkercad の「屋根」にあたります）で、{{ui:shape.wedge}}は直角三角形です。どちらも本物の三角柱です。三角形の穴をあけたいときは、シェイプをコピーして少し小さくし、「穴」にしてから{{ui:editor.tool.centerOnWorkplane}}か{{ui:editor.tool.align}}で位置を合わせます。{{ui:editor.tool.align}}は辺が 3 つの{{ui:shape.polygon}}をバウンディングボックスではなく幾何学的な中心にそろえますが、{{ui:editor.tool.centerOnWorkplane}}と{{ui:shape.wedge}}はバウンディングボックス（シェイプをぴったり囲むいちばん小さい四角い箱）を基準にするので、正方形を半分に切った形でも 1 つの正方形として計算されます。コマンド検索（[[Ctrl]]+[[K]]）では、「triangle」と打つと両方見つかり、「roof」と打つと多角形が見つかります。くさびのプロパティには、プレートに対する坂の角度を示す{{ui:prop.wedgeAngle}}もあります。角度を入力すると幅はそのままで高さが変わるので、面の作業平面を決まった角度にかたむけて置きたいときに便利です。
 
@@ -455,10 +456,18 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 ## ブロック
 
-{{ui:library.section.bricks}} には、手持ちのブロックのポッチにはまるブロックがあります。プレート、ブロック、タイル、基礎板、スロープ、丸ブロック、コーン、コーナープレート、アーチ、穴あきブロックです。プロパティの {{ui:brick.type}}、{{ui:brick.length}}、{{ui:brick.width}}、{{ui:brick.plates}} でどんなサイズにもでき、{{ui:brick.play}} でお使いのプリンターに合わせてはめ合いを調整します。作られるのはシンプルな部品だけで、ポッチの文字やメーカー名はありません。ブロックはポッチを上にして、サポートなしで印刷してください。
+{{ui:library.section.bricks}} には、手持ちのブロックのポッチにはまるブロックがあります。プレート、ブロック、タイル、基礎板、スロープ、丸ブロック、コーン、コーナープレート、アーチ、穴あきブロックです。各項目は出発点で、プロパティからどんなサイズにもできます。パーツは、このシステムが数十年使ってきた寸法で作られます。ポッチ間隔は 8 mm、プレートの高さは 3.2 mm、ブロックの高さはプレート 3 枚分です。作られるのはシンプルな部品だけで、ポッチの文字やメーカー名はありません。
 
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 軸、ピン、歯車、車輪はピン穴やほかの部品の十字穴にはまります。歯車は大きさ1ポッチあたり8歯なので、整数ポッチ離れたピン穴に付けた歯車はかみ合います。歯車と車輪は寝かせて、ピンは立てて、軸は横にして印刷します。
 
 {{ui:brick.type.beam}}と{{ui:brick.type.crank}}もピンと軸を受けます。穴あきビームは各ポッチにピン穴があり、幅と同じ高さなので、長さ2ポッチのピンでビーム2本を留められます。クランクは一端に十字穴、もう一端に取っ手があります。{{ui:brick.type.axleHole}}: 4つのポッチが集まる所で、軸がプレートを垂直に貫きます。{{ui:brick.type.gutter}}はポッチの代わりに縦の溝があり、{{ui:brick.type.steps}}は後ろへ1列ずつ高くなります。
 お持ちのLEGO®ブロックのスタッドに合います。LEGOはLEGOグループの商標であり、同グループはlayerlingを後援・承認・支持していません。
+
+- {{ui:brick.type}} はパーツの種類を切り替えます。プレート、ブロック、タイル、基礎板はどれも {{ui:brick.type.block}} で、高さ、ポッチ、裏面だけが違います。
+- {{ui:brick.commonSize}} はよく使うサイズをすぐに選びます。{{ui:brick.length}} と {{ui:brick.width}} はポッチの数、{{ui:brick.plates}} はプレートの枚数を数えます。1 がプレート、3 がブロックです。その下の行にはサイズが mm で表示され、スロープでは角度も表示されます。
+- {{ui:brick.studs}}：{{ui:brick.studs.none}} はタイル、{{ui:brick.studs.center}} はずらしプレートになります。{{ui:brick.hollow}} は下のポッチをつかむチューブを付けます。オフにすると、基礎板のように裏面が詰まります。
+- {{ui:brick.scale}}：{{ui:brick.scale.large}} はすべてを 2 倍に、{{ui:brick.scale.mini}} は半分にします。
+- {{ui:brick.play}} はお使いのプリンターに合わせてはめ合いを調整します。まず 2 × 2 のブロックを印刷し、お持ちのブロックに試してください。きつい場合は 0.05 上げ、ゆるい場合は下げます。
+
+枠は設定に従います。枠をドラッグするとパーツが引き伸ばされるだけで、他のブロックにははまらなくなります。ブロックはポッチを上にして、サポートなしで印刷してください。

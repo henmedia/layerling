@@ -33,6 +33,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, ה-{{ui:shape.knurl}} לאחיזה, {{ui:shape.patties}}, לוח עם דגם לסטנסילים ולחותמות, ו-{{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** ה-{{ui:shape.ruler}}, שהוא כלי מדידה בלבד ואינו מופיע לעולם בייצוא.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (בתשעה סגנונות לחלונות, דלתות, גגות ושלטים), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ו-{{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** לבני הרכבה בפסיעת הבליטות המקובלת בכל גודל: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, שיפועים, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} וכן לבנים גדולות ומיני.
 
 אפשר לקבל משולש בשתי דרכים: ה-{{ui:shape.polygon}} עם שלוש צלעות הוא משולש שווה שוקיים, ה-«Roof» של Tinkercad, וה-{{ui:shape.wedge}} הוא משולש ישר זווית. שניהם מנסרות משולשות אמיתיות. לחור משולש, שכפלו את הצורה, הקטינו את העותק, סמנו אותו כחור ויישרו אותו עם {{ui:editor.tool.centerOnWorkplane}} או {{ui:editor.tool.align}}. {{ui:editor.tool.align}} ממרכז {{ui:shape.polygon}} תלת-צלעי על המרכז הגאומטרי שלו ולא על תיבת התוחמת, בעוד {{ui:editor.tool.centerOnWorkplane}} ו-{{ui:shape.wedge}} משתמשים בתיבת התוחמת, התיבה הקטנה ביותר שמקיפה את הצורה, ולכן ריבוע שחצוי עדיין נחשב לריבוע שלם. חיפוש הפקודות ([[Ctrl]]+[[K]]) מוצא את שתי הצורות גם תחת «triangle», ואת המצולע תחת «roof». מאפייני הטריז מציגים גם את {{ui:prop.wedgeAngle}}, זווית השיפוע שלו ביחס למשטח. הקלידו זווית והגובה משתנה בהתאם באותו רוחב, וזה שימושי להגדרת מישור עבודה של פאה בזווית.
 
@@ -455,10 +456,18 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ## לבני בנייה
 
-תחת {{ui:library.section.bricks}} יש בספרייה לבני הרכבה שמתאימות לבליטות של הלבנים שכבר יש לכם: לוחות, לבנים, אריחים, לוחות בסיס, שיפועים, לבנים עגולות, חרוטים, לוחות פינה, קשתות ולבנים עם חורים. במאפיינים {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} ו-{{ui:brick.plates}} נותנים כל גודל, ו-{{ui:brick.play}} מתאים את ההתאמה למדפסת שלכם. נוצרים רק חלקים פשוטים, בלי כיתוב על הבליטות ובלי שם יצרן. הדפיסו את הלבנים כשהבליטות למעלה, בלי תמיכות.
+תחת {{ui:library.section.bricks}} יש בספרייה לבני הרכבה שמתאימות לבליטות של הלבנים שכבר יש לכם: לוחות, לבנים, אריחים, לוחות בסיס, שיפועים, לבנים עגולות, חרוטים, לוחות פינה, קשתות ולבנים עם חורים. כל פריט הוא נקודת התחלה; במאפיינים עושים ממנו כל גודל. הלבנים נבנות לפי המידות שהמערכת משתמשת בהן כבר עשורים: 8 מ"מ מבליטה לבליטה, לוח בגובה 3.2 מ"מ ולבנה בגובה שלושה לוחות. נוצרים רק חלקים פשוטים, בלי כיתוב על הבליטות ובלי שם יצרן.
 
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} הציר, הפין, גלגל השיניים והגלגל נכנסים לחורי הפינים ולחורי הצלב של החלקים האחרים; לגלגל שיניים יש 8 שיניים לכל בליטה בגודלו, כך שגלגלי שיניים על חורים במרחק של מספר שלם של בליטות משתלבים. הדפיסו גלגלי שיניים וגלגלים בשכיבה, את הפין בעמידה ואת הציר על צדו.
 
 גם {{ui:brick.type.beam}} ו{{ui:brick.type.crank}} מקבלים פינים וצירים: לקורה יש חור לפין ליד כל בליטה, וגובהה כרוחבה, כך שפין באורך 2 בליטות מחזיק שתי קורות; לארכובה יש חור צלב בקצה אחד וידית בקצה השני. {{ui:brick.type.axleHole}}: ציר עובר אנכית דרך הלוח במקום שבו נפגשות ארבע בליטות. ל{{ui:brick.type.gutter}} יש תעלה לאורכו במקום בליטות, ו{{ui:brick.type.steps}} עולות לאחור שורה אחר שורה.
 מתאים לפינים של קוביות LEGO®‎ שכבר יש לך. LEGO הוא סימן מסחרי של קבוצת LEGO, שאינה מממנת, מאשרת או תומכת ב-layerling.
+
+- {{ui:brick.type}} משנה את סוג החלק. לוח, לבנה, אריח ולוח בסיס הם כולם {{ui:brick.type.block}}: הם נבדלים רק בגובה, בבליטות ובצד התחתון.
+- {{ui:brick.commonSize}} בוחר מיד גודל מקובל. {{ui:brick.length}} ו-{{ui:brick.width}} סופרים בליטות, {{ui:brick.plates}} סופר לוחות: 1 הוא לוח, 3 לבנה. השורה שמתחתיו נותנת את הגודל במ"מ, ובשיפוע גם את הזווית שלו.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} נותן אריח, {{ui:brick.studs.center}} לוח מוסט. {{ui:brick.hollow}} נותן את הצינורות שאוחזים בבליטות שמתחת; כשהוא כבוי, הצד התחתון מלא כמו בלוח בסיס.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} מכפיל הכול, {{ui:brick.scale.mini}} מחצה אותו.
+- {{ui:brick.play}} מתאים את ההתאמה למדפסת שלכם: הדפיסו קודם לבנה של 2 × 2 ונסו אותה על לבנים שיש לכם. הדוק מדי: העלו ב-0.05; רופף מדי: הורידו.
+
+המסגרת עוקבת אחר ההגדרות. גרירת המסגרת רק מותחת את החלק, ואז הוא כבר לא מתאים ללבנים אחרות. הדפיסו את הלבנים כשהבליטות למעלה, בלי תמיכות.

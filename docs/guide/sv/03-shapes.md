@@ -33,6 +33,7 @@ Vad biblioteket erbjuder:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} för grepp, {{ui:shape.patties}}, en platta med mönster för schabloner och stämplar, och {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, som bara är ett mätverktyg och aldrig kommer med i en export.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i nio stilar för fönster, dörrar, tak och skyltar), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} och {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** byggklossar med vanligt knoppavstånd i alla storlekar: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, takpannor, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} samt stora klossar och miniklossar.
 
 En triangel får du på två sätt: {{ui:shape.polygon}} med tre sidor är en likbent triangel – Tinkercads ”Roof” – och {{ui:shape.wedge}} är en rätvinklig triangel. Båda är riktiga triangulära prismor. För ett triangulärt hål kopierar du formen, gör kopian mindre, gör den till ett hål och riktar in den med {{ui:editor.tool.centerOnWorkplane}} eller {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrerar en tresidig {{ui:shape.polygon}} på sin egen geometriska mittpunkt i stället för den omslutande lådan, medan {{ui:editor.tool.centerOnWorkplane}} och {{ui:shape.wedge}} använder den omslutande lådan, den minsta box som omsluter formen, så en halverad kvadrat räknas fortfarande som en hel kvadrat. Kommandosökningen ([[Ctrl]]+[[K]]) hittar också båda formerna under ”triangle”, och polygonen under ”roof”. Kilens egenskaper visar också {{ui:prop.wedgeAngle}}, vinkeln på dess sluttning mot plattan. Skriv en vinkel så ändras höjden så att den passar vid samma bredd, praktiskt för att ställa ett arbetsplan på en yta snett.
 
@@ -455,10 +456,18 @@ Sett uppifrån pekar spåret bort från dig: vrid formen så att det pekar mot d
 
 ## Byggklossar
 
-Under {{ui:library.section.bricks}} har biblioteket byggklossar som passar på knopparna på de klossar du redan har: plattor, klossar, släta plattor, basplattor, takpannor, runda klossar, koner, hörnplattor, valv och klossar med hål. I egenskaperna ger {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} och {{ui:brick.plates}} vilken storlek som helst, och {{ui:brick.play}} anpassar passningen till din skrivare. Bara enkla delar görs, utan text på knopparna och utan märkesnamn. Skriv ut klossarna med knopparna uppåt, utan stöd.
+Under {{ui:library.section.bricks}} har biblioteket byggklossar som passar på knopparna på de klossar du redan har: plattor, klossar, släta plattor, basplattor, takpannor, runda klossar, koner, hörnplattor, valv och klossar med hål. Varje post är en startpunkt; i egenskaperna gör du vilken storlek som helst av den. Delarna byggs efter de mått som systemet använt i decennier: 8 mm från knopp till knopp, en platta 3,2 mm hög och en kloss tre plattor hög. Bara enkla delar görs, utan text på knopparna och utan märkesnamn.
 
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Axel, stift, kugghjul och hjul passar i stifthålen och i de andra delarnas krysshål; ett kugghjul har 8 kuggar per knopp av sin storlek, så kugghjul på hål ett helt antal knoppar isär griper i varandra. Skriv ut kugghjul och hjul liggande, stiftet stående och axeln på sidan.
 
 {{ui:brick.type.beam}} och {{ui:brick.type.crank}} tar också stift och axlar: en balk har ett pinnhål vid varje knopp och är lika hög som bred, så ett stift på 2 knoppar håller två balkar; en vev har ett krysshål i ena änden och ett handtag i den andra. {{ui:brick.type.axleHole}}: en axel går lodrätt genom plattan där fyra knoppar möts. {{ui:brick.type.gutter}} har en ränna på längden i stället för knoppar, {{ui:brick.type.steps}} stiger bakåt en rad i taget.
 Passar på knopparna på de LEGO®-klossar du redan har. LEGO är ett varumärke som tillhör LEGO-koncernen, som varken sponsrar, godkänner eller stöder layerling.
+
+- {{ui:brick.type}} byter typ av del. En platta, en kloss, en slät platta och en basplatta är alla {{ui:brick.type.block}}: de skiljer sig bara i höjd, knoppar och undersida.
+- {{ui:brick.commonSize}} väljer genast en vanlig storlek. {{ui:brick.length}} och {{ui:brick.width}} räknar knoppar, {{ui:brick.plates}} räknar plattor: 1 är en platta, 3 en kloss. Raden under anger storleken i mm och, för en takpanna, dess vinkel.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} ger en slät platta, {{ui:brick.studs.center}} en förskjuten platta. {{ui:brick.hollow}} ger rören som greppar knopparna under; avstängt är undersidan massiv som på en basplatta.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} fördubblar allt, {{ui:brick.scale.mini}} halverar det.
+- {{ui:brick.play}} anpassar passningen till din skrivare: skriv först ut en 2 × 2-kloss och prova den på klossar du har. För trång: höj med 0,05; för lös: sänk.
+
+Ramen följer inställningarna. Drar du i ramen sträcks delen bara, och då passar den inte längre på andra klossar. Skriv ut klossar med knopparna uppåt och utan stöd.

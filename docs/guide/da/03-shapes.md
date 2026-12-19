@@ -33,6 +33,7 @@ Hvad biblioteket tilbyder:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} til greb, {{ui:shape.patties}}, en plade med mønster til skabeloner og stempler, og {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, som kun er et måleværktøj og aldrig vises i en eksport.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i ni stilarter til vinduer, døre, tage og skilte), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} og {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** byggeklodser med de almindelige knopper i alle størrelser: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, taghældninger, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} samt store og mini-klodser.
 
 Du får en trekant på to måder: {{ui:shape.polygon}} med tre sider er en ligebenet trekant, Tinkercads "Roof", og {{ui:shape.wedge}} er en retvinklet trekant. Begge er ægte trekantede prismer. For et trekantet hul, kopier formen, gør kopien mindre, markér den som et hul og justér den med {{ui:editor.tool.centerOnWorkplane}} eller {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrerer et tresidet {{ui:shape.polygon}} omkring dets eget geometriske centrum i stedet for begrænsningsboksen, mens {{ui:editor.tool.centerOnWorkplane}} og {{ui:shape.wedge}} bruger begrænsningsboksen, den mindste kasse der omslutter formen, så en halveret firkant stadig tæller som en hel firkant. Kommandosøgningen ([[Ctrl]]+[[K]]) finder også begge former under "triangle", og polygonet under "roof". Kilens egenskaber viser også {{ui:prop.wedgeAngle}}, vinklen på dens skrå side i forhold til pladen. Skriv en vinkel, så ændres højden til at passe ved samme bredde; det er praktisk, når et arbejdsplan på en flade skal stå skråt.
 
@@ -457,10 +458,18 @@ Set oppefra peger slidsen væk fra dig: drej formen, så den peger mod toppen af
 
 ## Byggeklodser
 
-Under {{ui:library.section.bricks}} har biblioteket byggeklodser, der passer på knopperne på de klodser, du allerede har: plader, klodser, fliser, grundplader, taghældninger, runde klodser, kegler, hjørneplader, buer og klodser med huller. I egenskaberne giver {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} og {{ui:brick.plates}} enhver størrelse, og {{ui:brick.play}} tilpasser pasningen til din printer. Der laves kun enkle dele uden skrift på knopperne og uden et mærkenavn. Print klodser med knopperne opad, uden støtte.
+Under {{ui:library.section.bricks}} har biblioteket byggeklodser, der passer på knopperne på de klodser, du allerede har: plader, klodser, fliser, grundplader, taghældninger, runde klodser, kegler, hjørneplader, buer og klodser med huller. Hver post er et udgangspunkt; i egenskaberne laver du enhver størrelse ud af den. Klodserne bygges efter de mål, systemet har haft i årtier: 8 mm fra knop til knop, en plade 3,2 mm høj og en klods tre plader høj. Der laves kun enkle dele uden skrift på knopperne og uden et mærkenavn.
 
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Aksel, stift, tandhjul og hjul passer i stifthullerne og i de andre deles krydshuller; et tandhjul har 8 tænder pr. knop af sin størrelse, så tandhjul på huller med et helt antal knopper imellem griber i hinanden. Print tandhjul og hjul liggende, stiften stående og akslen på siden.
 
 {{ui:brick.type.beam}} og {{ui:brick.type.crank}} tager også stifter og aksler: en bjælke har et pindehul ved hver knop og er lige så høj som bred, så en stift på 2 knopper holder to bjælker; en krumtap har et krydshul i den ene ende og et håndtag i den anden. {{ui:brick.type.axleHole}}: en aksel går lodret ned gennem pladen, hvor fire knopper mødes. {{ui:brick.type.gutter}} har en rende på langs i stedet for knopper, {{ui:brick.type.steps}} stiger bagud en række ad gangen.
 Passer på knopperne på de LEGO®-klodser, du allerede har. LEGO er et varemærke tilhørende LEGO Gruppen, som hverken sponsorerer, godkender eller støtter layerling.
+
+- {{ui:brick.type}} skifter delens art. En plade, en klods, en flise og en grundplade er alle {{ui:brick.type.block}}: de adskiller sig kun i højde, knopper og underside.
+- {{ui:brick.commonSize}} vælger straks en gængs størrelse. {{ui:brick.length}} og {{ui:brick.width}} tæller knopper, {{ui:brick.plates}} tæller plader: 1 er en plade, 3 en klods. Linjen under angiver størrelsen i mm og for en taghældning dens vinkel.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} giver en flise, {{ui:brick.studs.center}} en forskudt plade. {{ui:brick.hollow}} giver rørene, der griber om knopperne nedenunder; slået fra er undersiden massiv som på en grundplade.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} fordobler alt, {{ui:brick.scale.mini}} halverer det.
+- {{ui:brick.play}} tilpasser pasningen til din printer: Print først en 2 × 2-klods og prøv den på klodser, du har. For stram: hæv den med 0,05; for løs: sænk den.
+
+Rammen følger indstillingerne. Trækker du i rammen, strækkes delen kun, og så passer den ikke længere på andre klodser. Print klodser med knopperne opad og uden støtter.

@@ -33,6 +33,7 @@ Kaj ponuja knjižnica:
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} za ročaje, {{ui:shape.patties}}, plošča z vzorcem za šablone in žige, ter {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, ki je samo merilno orodje in se v nobenem izvozu ne pojavi.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devetih slogih za okna, vrata, strehe in izveske), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} in {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.bricks}}:** gradniki z običajnimi čepki v vseh velikostih: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, strešniki, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} ter veliki in mini gradniki.
 
 Trikotnik dobiš na dva načina: {{ui:shape.polygon}} s tremi stranicami je enakokraki trikotnik, »streha« iz Tinkercada, {{ui:shape.wedge}} pa pravokotni. Oba sta prava trikotna prizma. Za trikotno luknjo oblike kopiraš, kopijo narediš manjšo, jo označiš kot luknjo in jo poravnaš z {{ui:editor.tool.centerOnWorkplane}} ali {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrira tristrani {{ui:shape.polygon}} na njegovo lastno geometrijsko središče namesto na obdajajočo škatlo, medtem ko {{ui:editor.tool.centerOnWorkplane}} in {{ui:shape.wedge}} uporabljata obdajajočo škatlo, torej najmanjši kvader, ki obdaja obliko; razpolovljen kvadrat zato še vedno velja kot cel kvadrat. Z iskanjem ukazov ([[Ctrl]]+[[K]]) najdeš obe obliki tudi pod »trikotnik«, mnogokotnik pa pod »streha«. Lastnosti klina kažejo tudi {{ui:prop.wedgeAngle}}, kot njegove poševnine glede na ploščo. Vpišite kot in višina se pri enaki širini ustrezno spremeni, kar je priročno za nagib delovne ravnine na ploskvi.
 
@@ -455,10 +456,18 @@ Gledano od zgoraj reža kaže stran od vas: obrnite obliko tako, da kaže proti 
 
 ## Gradniki
 
-V razdelku {{ui:library.section.bricks}} ima knjižnica gradnike, ki se prilegajo na čepke gradnikov, ki jih že imaš: ploščice, gradnike, gladke ploščice, osnovne plošče, strešnike, okrogle gradnike, stožce, kotne ploščice, loke in gradnike z luknjami. V lastnostih {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} in {{ui:brick.plates}} dajo katerokoli velikost, {{ui:brick.play}} pa prilagodi ujem tvojemu tiskalniku. Nastanejo le preprosti deli, brez napisov na čepkih in brez imena proizvajalca. Gradnike tiskaj s čepki navzgor, brez podpor.
+V razdelku {{ui:library.section.bricks}} ima knjižnica gradnike, ki se prilegajo na čepke gradnikov, ki jih že imaš: ploščice, gradnike, gladke ploščice, osnovne plošče, strešnike, okrogle gradnike, stožce, kotne ploščice, loke in gradnike z luknjami. Vsak vnos je izhodišče; v lastnostih iz njega narediš katerokoli velikost. Deli so zgrajeni po merah, ki jih sistem uporablja že desetletja: 8 mm od čepka do čepka, ploščica visoka 3,2 mm in gradnik visok tri ploščice. Nastanejo le preprosti deli, brez napisov na čepkih in brez imena proizvajalca.
 
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Os, zatič, zobnik in kolo se prilegajo luknjam za zatiče in križnim luknjam drugih delov; zobnik ima 8 zob na čepek svoje velikosti, zato se zobniki na luknjah, ki so cele čepke narazen, ujemajo. Zobnike in kolesa tiskajte leže, zatič pokonci, os na boku.
 
 {{ui:brick.type.beam}} in {{ui:brick.type.crank}} prav tako sprejmeta zatiče in osi: nosilec ima pri vsakem čepku luknjo za zatič in je enako visok kot širok, zato zatič dolžine 2 čepkov drži dva nosilca; ročica ima na enem koncu križno luknjo, na drugem ročaj. {{ui:brick.type.axleHole}}: os gre navpično skozi ploščico tam, kjer se srečajo štirje čepki. {{ui:brick.type.gutter}} ima namesto čepkov vzdolžni žleb, {{ui:brick.type.steps}} se proti zadnji strani dvigajo vrsto za vrsto.
 Ustreza zatičem kock LEGO®, ki jih že imaš. LEGO je blagovna znamka skupine LEGO, ki layerlinga ne sponzorira, ne odobrava in ne podpira.
+
+- {{ui:brick.type}} spremeni vrsto dela. Ploščica, gradnik, gladka ploščica in osnovna plošča so vse {{ui:brick.type.block}}: razlikujejo se le po višini, čepkih in spodnji strani.
+- {{ui:brick.commonSize}} takoj izbere običajno velikost. {{ui:brick.length}} in {{ui:brick.width}} štejeta čepke, {{ui:brick.plates}} šteje ploščice: 1 je ploščica, 3 gradnik. Vrstica pod tem navaja velikost v mm in pri strešniku njegov naklon.
+- {{ui:brick.studs}}: {{ui:brick.studs.none}} naredi gladko ploščico, {{ui:brick.studs.center}} zamaknjeno ploščico. {{ui:brick.hollow}} da cevke, ki primejo čepke spodaj; ko je izklopljeno, je spodnja stran polna kot pri osnovni plošči.
+- {{ui:brick.scale}}: {{ui:brick.scale.large}} podvoji vse, {{ui:brick.scale.mini}} prepolovi.
+- {{ui:brick.play}} prilagodi ujem tvojemu tiskalniku: najprej natisni gradnik 2 × 2 in ga preizkusi na gradnikih, ki jih imaš. Pretesno: povečaj za 0,05; preohlapno: zmanjšaj.
+
+Okvir sledi nastavitvam. Vlečenje okvirja del le raztegne in potem ne ustreza več drugim gradnikom. Gradnike tiskaj s čepki navzgor in brez podpor.
