@@ -20,11 +20,15 @@ function insetMoves(inset: SketchInset): Move[] {
   return moves;
 }
 
+/** An offset wire edge shorter than this, in mm, is a degenerate sliver from offsetWire2D that cracks the tessellated mesh. */
+const MIN_OFFSET_EDGE = 1e-4;
+
 /** One outline moved by each step in turn; a hole's outline moves the other way, so the material does the same. Null when the kernel cannot. */
 function movedLoop(cad: OcctKernel, path: OrderedCadSketchPath, moves: Move[], sign: 1 | -1): ShapeHandle | null {
   let wire = pathWire(cad, path);
   const base = cad.getSurfaceArea(cad.makeFace(wire));
   for (const move of moves) wire = cad.offsetWire2D(wire, move.delta * sign, move.join);
+  if (moves.length > 0 && cad.getSubShapes(wire, "edge").some((edge) => cad.curveLength(edge) < MIN_OFFSET_EDGE)) return null;
   const face = cad.makeFace(wire);
   const area = cad.getSurfaceArea(face);
   // An outline set in shrinks and an opening grows; a collapsed or turned-inside-out offset is no result.

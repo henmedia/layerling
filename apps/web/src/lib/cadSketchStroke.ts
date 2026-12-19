@@ -35,6 +35,9 @@ function hasSpikeCorner(path: OrderedCadSketchPath): boolean {
   return false;
 }
 
+/** An offset wire edge shorter than this, in mm, is a degenerate sliver from offsetWire2D that cracks the tessellated mesh. */
+const MIN_OFFSET_EDGE = 1e-4;
+
 /**
  * The area inside an outline as a flat prism `height` tall, the outline moved out by `delta` (in by a negative one). Null when
  * the kernel cannot move it. An outline with a neck thinner than twice the way in comes back as several wires, one for each
@@ -54,6 +57,9 @@ function filledLoop(cad: OcctKernel, path: OrderedCadSketchPath, delta: number, 
     const pieces = cad.isWire(offset) ? [offset] : cad.getSubShapes(offset, "wire").map(keep);
     // Moved in so far that nothing is left: the kernel gives an empty compound. The caller decides what that means.
     if (pieces.length === 0) return delta < 0 ? "closed" : null;
+    // offsetWire2D on a smooth spline with a slight kink can emit a 0–1e-5 mm degenerate edge whose extruded sliver cracks
+    // the mesh (boundary / non-manifold edges); let the polygon stroke handle those outlines.
+    if (pieces.some((piece) => cad.getSubShapes(piece, "edge").map(keep).some((edge) => cad.curveLength(edge) < MIN_OFFSET_EDGE))) return null;
     let faces = pieces.map((piece) => keep(cad.makeFace(piece)));
     // A long outline that runs close past itself, as a traced QR code does, can come out crossing itself: the fuse then drops
     // the piece without a word and the rest is still a valid solid (#1195). The polygon stroke does it then.

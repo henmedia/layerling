@@ -13,6 +13,7 @@ describe("audit gp4-11: sketch inset single pathWire", () => {
       makeFace: () => (++nextHandle) as unknown as ShapeHandle,
       getSurfaceArea: vi.fn().mockReturnValueOnce(400).mockReturnValueOnce(300),
       offsetWire2D: () => (++nextHandle) as unknown as ShapeHandle,
+      getSubShapes: () => [],
       extrude: () => (++nextHandle) as unknown as ShapeHandle,
       isValid: () => true,
       getVolume: () => 3000,
