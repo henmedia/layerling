@@ -141,8 +141,12 @@ function slopeBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Mani
         if (grips.length) body = rt.Manifold.union([body, rt.Manifold.union(grips).intersect(outer)]);
         // Under an inverted slope the sloped wall would close the tubes from below into hollows no printer can make:
         // their bores go on through it.
-        const bores = tubeSpots(settings, brickCells(settings)).map(([gx, gz]) => roundPiece(rt, gridX(settings, m, gx), gridZ(settings, m, gz), m.tubeInner / 2, -1, height - m.top, STUD_SEGMENTS));
-        if (settings.brickType === "invertedSlope" && bores.length) body = body.subtract(rt.Manifold.union(bores));
+        if (settings.brickType === "invertedSlope") {
+          const spots = tubeSpots(settings, brickCells(settings));
+          const segments = spots.length > MANY_ROUND_PIECES ? FEW_STUD_SEGMENTS : STUD_SEGMENTS;
+          const bores = spots.map(([gx, gz]) => roundPiece(rt, gridX(settings, m, gx), gridZ(settings, m, gz), m.tubeInner / 2, -1, height - m.top, segments));
+          if (bores.length) body = body.subtract(rt.Manifold.union(bores));
+        }
       }
     }
   }
