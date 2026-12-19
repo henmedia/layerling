@@ -433,7 +433,7 @@ export function mcpCheckEnum(
  */
 export function mcpEdgeTreatmentUnchanged(
   feature: {
-    kind: "fillet" | "chamfer" | "chamfillet";
+    kind: string;
     amount: number;
     chamferAngle?: number;
     endAmount?: number;
@@ -443,6 +443,7 @@ export function mcpEdgeTreatmentUnchanged(
   params: Record<string, unknown>,
   minAmount = 0.05,
 ): boolean {
+  if (feature.kind !== "fillet" && feature.kind !== "chamfer" && feature.kind !== "chamfillet") return false;
   if (params.amount === "largest") return false;
   const rawAmount = params.amount === undefined || params.amount === null
     ? (feature.outward ? -feature.amount : feature.amount)

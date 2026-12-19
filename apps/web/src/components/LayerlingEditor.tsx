@@ -14221,19 +14221,8 @@ export function LayerlingEditor({
       || Math.abs(shapeDepth(restored) - shapeDepth(entry.before)) > 1e-4
       || Math.abs(restored.height - entry.before.height) > 1e-4;
     if (newer.length === 0 && !resizedSinceEntry && !meshNumberedEdgeEntry(entry) && mcpEdgeTreatmentUnchanged(feature, params)) {
-      return {
-        object: mcpShapeSummary(target),
-        changed: {
-          index,
-          kind: feature.kind,
-          amount: feature.amount,
-          ...(feature.chamferAngle !== undefined ? { chamferAngle: feature.chamferAngle } : {}),
-          ...(feature.endAmount !== undefined ? { endAmount: feature.endAmount } : {}),
-          ...(feature.outward ? { outward: true } : {}),
-        },
-        relaid: 0,
-        skipped: 0,
-      };
+      const unchanged = { index, kind: feature.kind, amount: feature.amount, ...(feature.chamferAngle !== undefined ? { chamferAngle: feature.chamferAngle } : {}), ...(feature.endAmount !== undefined ? { endAmount: feature.endAmount } : {}), ...(feature.outward ? { outward: true } : {}) };
+      return { object: mcpShapeSummary(target), changed: unchanged, relaid: 0, skipped: 0 };
     }
     const fingerprint = projectShapesFingerprint([target]);
     const projectId = projectInfoRef.current.projectId;
