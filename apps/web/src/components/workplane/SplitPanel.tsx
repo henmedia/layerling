@@ -195,7 +195,7 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
       setEditing(false);
       return;
     }
-    if (openedWithRef.current !== null && draft === openedWithRef.current) {
+    if (openedWithRef.current !== null && draft.trim() === openedWithRef.current.trim()) {
       openedWithRef.current = null;
       setEditing(false);
       return;
@@ -223,7 +223,6 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
             selectWholeValue(event.currentTarget);
           }}
           onChange={(event) => {
-            openedWithRef.current = null;
             setDraft(event.currentTarget.value);
           }}
           onBlur={commit}
@@ -417,12 +416,14 @@ export function SplitPanel({
   // The mouse wheel in the clicked field (#536); what it wrote stays as it is when the field is left.
   const positionInputRef = useRef<HTMLInputElement>(null);
   const positionWheelShownRef = useRef<string | null>(null);
+  const positionOpenedWithRef = useRef<string | null>(null);
   useWheelField(positionInputRef, positionEditing && !busy, ({ direction, keys }) => {
     const parsed = parseLengthInput(positionDraft, workspace);
     const current = Number.isFinite(parsed) ? parsed : displayPosition;
     const next = Math.min(displayMax, Math.max(displayMin, wheelNextValue(current, direction, wheelBaseStep(displayMin, displayMax, displayStep, unit === "in"), keys)));
     const shown = formatMeasurementNumber(next, workspace.accuracy, displayStep);
     positionWheelShownRef.current = shown;
+    positionOpenedWithRef.current = null;
     setPositionDraft(shown);
     applyDisplayPosition(next);
   });
@@ -431,15 +432,21 @@ export function SplitPanel({
     if (positionCancelledRef.current) {
       positionCancelledRef.current = false;
       positionWheelShownRef.current = null;
+      positionOpenedWithRef.current = null;
       setPositionEditing(false);
       return;
     }
-    if (positionWheelShownRef.current !== null && positionDraft === positionWheelShownRef.current) {
+    if (
+      (positionWheelShownRef.current !== null && positionDraft === positionWheelShownRef.current)
+      || (positionOpenedWithRef.current !== null && positionDraft.trim() === positionOpenedWithRef.current.trim())
+    ) {
       positionWheelShownRef.current = null;
+      positionOpenedWithRef.current = null;
       setPositionEditing(false);
       return;
     }
     positionWheelShownRef.current = null;
+    positionOpenedWithRef.current = null;
     const value = parseLengthInput(positionDraft, workspace);
     if (Number.isFinite(value)) applyDisplayPosition(value);
     setPositionEditing(false);
@@ -549,7 +556,8 @@ export function SplitPanel({
               aria-describedby="split-position-unit"
               disabled={positionLocked}
               onFocus={(event) => {
-                positionWheelShownRef.current = formattedPosition;
+                positionWheelShownRef.current = null;
+                positionOpenedWithRef.current = formattedPosition;
                 setPositionDraft(formattedPosition);
                 setPositionEditing(true);
                 selectWholeValue(event.currentTarget);

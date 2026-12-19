@@ -1322,13 +1322,22 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
   // Escape leaves the field: its blur runs at once, with the text typed still in this render's draft, and must not hand
   // it on (it set the value Escape was meant to cancel; Antigravity, round 21).
   const cancelledRef = useRef(false);
+  const openedWithRef = useRef<string | null>(null);
   const commit = () => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
+      openedWithRef.current = null;
       setDraft(null);
       return;
     }
-    const parsed = parseLengthInput(draft ?? shown, workspace);
+    const raw = draft ?? shown;
+    if (openedWithRef.current !== null && raw.trim() === openedWithRef.current.trim()) {
+      openedWithRef.current = null;
+      setDraft(null);
+      return;
+    }
+    openedWithRef.current = null;
+    const parsed = parseLengthInput(raw, workspace);
     if (Number.isFinite(parsed)) onCommit(displayToMillimeters(parsed, workspace));
     setDraft(null);
   };
@@ -1342,6 +1351,7 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
         value={draft ?? shown}
         onFocus={(event) => {
           cancelledRef.current = false;
+          openedWithRef.current = shown;
           setDraft(shown);
           event.currentTarget.select();
         }}
@@ -1358,6 +1368,7 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
             event.stopPropagation();
             markEscapeHandled(event.nativeEvent);
             cancelledRef.current = true;
+            openedWithRef.current = null;
             setDraft(null);
             event.currentTarget.blur();
           }
