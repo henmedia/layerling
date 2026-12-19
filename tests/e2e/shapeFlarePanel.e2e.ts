@@ -44,7 +44,7 @@ const field = (panel: HTMLElement, name: string) => rowNamed(panel, name)!.query
 const selectNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLLabelElement>("label.select-property")].find((row) => row.querySelector("span")?.textContent === name)?.querySelector("select");
 
 const switchNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLLabelElement>("label.check-property")].find((row) => row.textContent === name)?.querySelector<HTMLInputElement>("input");
-const FLARE = "Flare at foot or top";
+const FLARE = "Flare at bottom or top";
 
 function type(input: HTMLInputElement, value: string) {
   act(() => input.focus());
@@ -66,7 +66,7 @@ describe("the flare at the foot and top in the settings panel", () => {
   it("shows only a switch on a shape without a flare, which starts one at the foot", () => {
     const patches: Partial<WorkplaneShape>[] = [];
     const panel = mount("cylinder", { height: 20 }, (patch) => patches.push(patch));
-    expect(rowNamed(panel, "Foot flare")).toBeUndefined();
+    expect(rowNamed(panel, "Bottom flare")).toBeUndefined();
     expect(rowNamed(panel, "Top flare")).toBeUndefined();
     expect(selectNamed(panel, "Flare style")).toBeUndefined();
     expect(switchNamed(panel, FLARE)!.checked).toBe(false);
@@ -91,15 +91,15 @@ describe("the flare at the foot and top in the settings panel", () => {
     const reset = (panel: HTMLElement, name: string) => rowNamed(panel, name)!.querySelector<HTMLElement>(".property-reset");
     expect(reset(mount("box", { flareTop: 1 }), "Top flare")).toBeNull();
     act(() => root?.unmount());
-    expect(reset(mount("box", { height: 1, flareBottom: 0.5 }), "Foot flare")).toBeNull();
+    expect(reset(mount("box", { height: 1, flareBottom: 0.5 }), "Bottom flare")).toBeNull();
     act(() => root?.unmount());
     const patches: Partial<WorkplaneShape>[] = [];
     const panel = mount("box", { height: 1, flareBottom: 0.7 }, (patch) => patches.push(patch));
-    act(() => reset(panel, "Foot flare")!.click());
+    act(() => reset(panel, "Bottom flare")!.click());
     expect(patches.at(-1)).toEqual({ flareBottom: 0.5 });
     act(() => root?.unmount());
     const low = mount("box", { height: 1, flareBottom: 0.5 }, (patch) => patches.push(patch), { flareBottom: 3 });
-    act(() => reset(low, "Foot flare")!.click());
+    act(() => reset(low, "Bottom flare")!.click());
     expect(patches.at(-1)).toEqual({ flareBottom: 1 });
   });
 
@@ -121,7 +121,7 @@ describe("the flare at the foot and top in the settings panel", () => {
   it("chooses a fillet or a chamfer once a flare is set; one of two goes at 0, the last one only with the switch", () => {
     const patches: Partial<WorkplaneShape>[] = [];
     const panel = mount("box", { flareBottom: 2 }, (patch) => patches.push(patch));
-    expect(field(panel, "Foot flare").value).toBe("2.00");
+    expect(field(panel, "Bottom flare").value).toBe("2.00");
     const style = selectNamed(panel, "Flare style")!;
     expect(style.value).toBe("fillet");
     expect([...style.options].map((option) => option.textContent)).toEqual(["Rounded", "Chamfer (45°)"]);
@@ -131,10 +131,10 @@ describe("the flare at the foot and top in the settings panel", () => {
     expect(patches.at(-1)).toEqual({ flareChamfer: undefined });
     type(field(panel, "Top flare"), "0.5");
     expect(patches.at(-1)).toEqual({ flareTop: 0.5 });
-    type(field(panel, "Foot flare"), "0");
+    type(field(panel, "Bottom flare"), "0");
     expect(patches.at(-1)).toEqual({ flareBottom: 0.1 });
     act(() => root?.unmount());
-    type(field(mount("box", { flareBottom: 2, flareTop: 1 }, (patch) => patches.push(patch)), "Foot flare"), "0");
+    type(field(mount("box", { flareBottom: 2, flareTop: 1 }, (patch) => patches.push(patch)), "Bottom flare"), "0");
     expect(patches.at(-1)).toEqual({ flareBottom: undefined });
     act(() => root?.unmount());
     expect(selectNamed(mount("box", { flareTop: 1, flareChamfer: true }), "Flare style")!.value).toBe("chamfer");

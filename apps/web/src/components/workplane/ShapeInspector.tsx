@@ -1530,8 +1530,8 @@ function flareProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate, 
   });
   return [
     toggle,
-    size("flareBottom", bottom),
     size("flareTop", top),
+    size("flareBottom", bottom),
     {
       type: "select",
       id: "flareStyle",
