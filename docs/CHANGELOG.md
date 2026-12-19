@@ -16,6 +16,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **View cube: a side view holds until you let it go:** A click on a side of the view cube, or the keys 1 to 6, now also holds the view to that side, for lining parts up: the side is shown flat, without perspective, the mouse and a 3D mouse no longer turn it, and panning and zooming still work. A lock on the corner of the cube shows it. Esc (after any open tool, keeping the selection), a click on the lock or the same side once more go back to the view from before, projection and zoom included; Home, a corner or edge of the cube, a drag on the cube, the arrow keys and the turntable of the presentation let it go where the view is. Switching the projection by hand while it holds is kept when it ends.
 
+- **Whole-project check, nineteenth pass, part 31 (shell inserts):** Shell inserts: a knob or bar on a box with an open side that is turned by an odd angle (15°, 30°, 45° and so on) is now placed on the open side instead of failing with "closed".
+
 - **Whole-project check, nineteenth pass, part 22 (AI bridge):** AI bridge: a call that names two different tabs is refused instead of going to one of them silently, a non-text export path is refused, wrong arguments in about twenty tools (unknown ids, unknown sort order, plate as text and others) give a clear error instead of being accepted silently, and a magnet pocket with a negative size is refused.
 
 - **Whole-project check, nineteenth pass, part 26 (command search):** Command search: the view-bar switches (second view, scroll bars, section, tape, rulers, protractor and others) and the sketch shapes are now found in English and German.
