@@ -174,6 +174,15 @@ export function plateOfShapes(workspace: PlateWorkspace, shapes: readonly Workpl
   return plateIndexAt(workspace, (minX + maxX) / 2, (minZ + maxZ) / 2);
 }
 
+/**
+ * The middle of the plate the bodies stand on, on X and Z: where a circle pattern turns round when no centre is given,
+ * as the Pattern window starts (the origin, the first plate's middle, with one plate).
+ */
+export function plateMiddleOfShapes(workspace: PlateWorkspace, shapes: readonly WorkplaneShape[]): { x: number; z: number } {
+  const index = plateOfShapes(workspace, shapes);
+  return { x: plateCenterX(workspace, index), z: plateCenterZ(workspace, index) };
+}
+
 /** What the plates `from` to `to` cover together, on X and Z. */
 export function platesBounds(workspace: PlateWorkspace, from: number, to: number) {
   const bounds = { minX: Number.POSITIVE_INFINITY, maxX: Number.NEGATIVE_INFINITY, minZ: Number.POSITIVE_INFINITY, maxZ: Number.NEGATIVE_INFINITY };
