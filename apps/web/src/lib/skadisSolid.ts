@@ -1,6 +1,12 @@
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
-import { railSlotHalfProfile, type SkadisCadHook, type SkadisCadRail } from "@/lib/skadisGeometry";
+import { railSlotHalfProfile, type SkadisCadHook, type SkadisCadPart, type SkadisCadRail, type SkadisCadRailPeg } from "@/lib/skadisGeometry";
+
+/** The exact body of a Wall-System part: the slot back, the slot peg or the plain hook, by its fields. */
+export function skadisPartSolid(cad: OcctKernel, fields: SkadisCadPart): ShapeHandle {
+  if (!("part" in fields)) return skadisHookSolid(cad, fields);
+  return fields.part === "railPeg" ? skadisRailPegSolid(cad, fields) : skadisRailSolid(cad, fields);
+}
 
 /** A wall hook, standing on y = 0. A tab meets the plate with an actual quarter cylinder. */
 export function skadisHookSolid(cad: OcctKernel, fields: SkadisCadHook) {
@@ -142,4 +148,36 @@ function buildSkadisRailSolid(cad: OcctKernel, own: OwnShape, { width, height, d
   const cutter = slot === "octagon" ? octagonCutter() : roundCutter();
   if (!cad.isValid(cutter) || !(cad.getVolume(cutter) > 0)) throw new Error("The slot back's slot is not a valid solid");
   return oneSolid(own(cad.unifySameDomain(own(cad.cutAll(plate, slots.map((x) => own(cad.translate(cutter, x, 0, 0))))))), "slot back");
+}
+
+/**
+ * The slot peg (Discussion #2449; asked for in #2853) as an exact body: its cross-section with the screw hole and the
+ * countersink at the head, turned once round its axis, from the same profile and measures as its display mesh
+ * (skadisRailPegSolid in skadisGeometry.ts). So the neck and the head are true cylinders, the 45° step between them and
+ * the countersink true cones, where the mesh has 64 and 32 chords.
+ *
+ * Built in the shape's own frame: standing on its neck at y = 0, its axis along y through x = z = 0, the head on top.
+ */
+export function skadisRailPegSolid(cad: OcctKernel, fields: SkadisCadRailPeg): ShapeHandle {
+  return withSolidHandles(cad, (own) => buildSkadisRailPegSolid(cad, own, fields));
+}
+
+function buildSkadisRailPegSolid(cad: OcctKernel, own: OwnShape, { profile, height, hole, head }: SkadisCadRailPeg): ShapeHandle {
+  const bore = hole / 2;
+  const sink = (head - hole) / 2;
+  // The profile runs from its axis outwards; the hole takes the part nearer the axis than the bore, all the way up,
+  // and the countersink widens it 45° to the screw head's width at the top.
+  const outline: Array<[number, number]> = [
+    [bore, 0],
+    ...profile.filter(([radius]) => radius > bore),
+    [head / 2, height],
+    [bore, height - sink],
+  ];
+  const points = outline.map(([radius, y]) => ({ x: radius, y, z: 0 }));
+  const edges = points.map((point, index) => own(cad.makeLineEdge(point, points[(index + 1) % points.length])));
+  const face = own(cad.makeFace(own(cad.makeWire(edges))));
+  const turned = own(cad.revolve(face, { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 1, z: 0 } }, 2 * Math.PI));
+  const solids = cad.isSolid(turned) ? [turned] : cad.getSubShapes(turned, "solid").map(own);
+  if (solids.length !== 1) throw new Error(`The slot peg came out as ${solids.length} solids`);
+  return solids[0];
 }

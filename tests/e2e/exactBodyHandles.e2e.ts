@@ -55,6 +55,26 @@ describe("Lifetime of exact CAD construction handles", () => {
     }
   });
 
+  it("keeps just the result of the slot peg, including on repeated builds", () => {
+    const mark = cad.checkpoint();
+    try {
+      const asset = libraryShapeAssets.find((entry) => entry.id === "skadisRailPeg")!;
+      const input = cadModifierEnclosureForShape({ ...makeShapeFromAsset(asset), hole: false });
+      if (!input) throw new Error("Missing exact body for the slot peg");
+      const before = cad.shapeCount;
+      const first = enclosurePartSolid(cad, input);
+      expect(cad.shapeCount - before).toBe(1);
+      const second = enclosurePartSolid(cad, input);
+      expect(cad.shapeCount - before).toBe(2);
+      cad.release(first);
+      expect(cad.isValid(second)).toBe(true);
+      cad.release(second);
+      expect(cad.shapeCount).toBe(before);
+    } finally {
+      cad.releaseSince(mark);
+    }
+  });
+
   it("releases the bay window's nested polyhedra and the drill of a transformed chimney", () => {
     const mark = cad.checkpoint();
     try {
