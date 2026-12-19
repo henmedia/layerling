@@ -56,6 +56,7 @@ import { holdsShapeLock } from "@/lib/shapeLock";
 import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
+import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import type { EdgeTreatmentHistoryEntry, ShapeKind, WorkplaneShape } from "@/types/layerling";
 
@@ -665,7 +666,7 @@ export function surfaceTexturedShape(shape: WorkplaneShape, positions: ArrayLike
   // The body under the relief is kept as a fillet keeps the body before it, with the frame the
   // textured body stands in: moved, turned or scaled later, the body comes back the same way. Built again under its own
   // id, it keeps its folder in the object list, its look and its links (Antigravity round 33).
-  return carryPreservedShapeMetadata(shape, canonicalizeShape({
+  return carryPreservedShapeMetadata(shape, canonicalizeShape(carryShapePivot(shape, {
     ...textured,
     edgeTreatmentHistory: [
       ...compactEdgeTreatmentHistory(shape.edgeTreatmentHistory),
@@ -677,7 +678,7 @@ export function surfaceTexturedShape(shape: WorkplaneShape, positions: ArrayLike
         appliedFrame: edgeTreatmentAppliedFrame(textured),
       },
     ],
-  }));
+  })));
 }
 
 /**
@@ -703,7 +704,15 @@ export function surfacePatternBundle(
   if (!way || shape.hole || positions.length < 9 || part.length < 9) return null;
   // The body: raised, the very body as it was (still a box, still its own settings); cut in, the textured mesh.
   const body = way === "outward"
-    ? canonicalizeShape({ ...shape, id: createLocalId(shape.kind), locked: false, hidden: false, pinnedSizes: undefined, pinnedSelections: undefined })
+    ? canonicalizeShape({
+      ...shape,
+      id: createLocalId(shape.kind),
+      locked: false,
+      hidden: false,
+      pinnedSizes: undefined,
+      pinnedSelections: undefined,
+      ...(shape.rotationPivot !== undefined ? { rotationPivot: undefined } : {}),
+    })
     : canonicalizeShape({ id: createLocalId("mesh"), name: shape.name, kind: "mesh", color: shape.color, rotation: 0, rotationX: 0, rotationZ: 0, ...placedMesh(positions), locked: false, hidden: false });
   const pattern = canonicalizeShape({ id: createLocalId("mesh"), name: look.patternName, kind: "mesh", color: look.color, rotation: 0, rotationX: 0, rotationZ: 0, ...placedMesh(part), locked: false, hidden: false });
   const group = groupedShape([body, pattern]);
@@ -721,7 +730,7 @@ export function surfacePatternBundle(
     pinnedSizes: shape.pinnedSizes,
     pinnedSelections: shape.pinnedSelections,
   });
-  return carryPreservedShapeMetadata(shape, canonicalizeShape({
+  return carryPreservedShapeMetadata(shape, canonicalizeShape(carryShapePivot(shape, {
     ...bundle,
     edgeTreatmentHistory: [
       ...compactEdgeTreatmentHistory(shape.edgeTreatmentHistory),
@@ -733,7 +742,7 @@ export function surfacePatternBundle(
         appliedFrame: edgeTreatmentAppliedFrame(bundle),
       },
     ],
-  }));
+  })));
 }
 
 /** The pattern part of such a bundle (its second part), or null. */
