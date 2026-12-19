@@ -5526,7 +5526,8 @@ export function LayerlingEditor({
       setNotice(t("status.sameColorOne"));
       return [];
     }
-    const kept = add ? selectedIdsRef.current.filter((id) => !matches.includes(id)) : [];
+    const matchSet = add ? new Set(matches) : null;
+    const kept = matchSet ? selectedIdsRef.current.filter((id) => !matchSet.has(id)) : [];
     const next = [...kept, ...matches];
     setSelectedIds(next);
     selectedIdsRef.current = next;
@@ -14805,7 +14806,7 @@ export function LayerlingEditor({
     const current = shapesRef.current;
     const next = arrangeInList(current, ids, beforeId, folder);
     if (next === current) return;
-    const first = next.find((shape) => ids.includes(shape.id));
+    const first = ids.length === 1 ? next.find((shape) => shape.id === ids[0]) : undefined;
     commitShapes([...next], selectedIdsRef.current, ids.length === 1 && first ? t("status.shapeMoved", { name: displayShapeName(first) }) : undefined, undefined, joinPreviousStep);
   }, [commitShapes]);
 
@@ -28152,8 +28153,11 @@ export function LayerlingEditor({
   const selectShape = useCallback((id: string | string[] | null, mode: "replace" | "toggle" = "replace") => {
     setSelectedIds((current) => {
       if (Array.isArray(id)) {
-        const unique = id.filter((entry, index) => id.indexOf(entry) === index);
-        return mode === "toggle" ? unique.reduce((next, entry) => (next.includes(entry) ? next.filter((selected) => selected !== entry) : [...next, entry]), current) : unique;
+        const unique = [...new Set(id)];
+        if (mode !== "toggle") return unique;
+        const toggled = new Set(unique);
+        const currentSet = new Set(current);
+        return [...current.filter((entry) => !toggled.has(entry)), ...unique.filter((entry) => !currentSet.has(entry))];
       }
       if (!id) {
         return mode === "toggle" ? current : [];
