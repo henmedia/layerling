@@ -29,7 +29,8 @@ describe("Wall hook as a CAD body", () => {
     exact(hook("fork", { skadisArm: 30, skadisForkGap: 11 }));
   });
   it("does not export an accessory as an ordinary hook", () => {
-    for (const skadisPart of SKADIS_PARTS.filter((id) => id !== "hook"))
+    // The slot back has an exact body of its own (skadisRailExact.e2e.ts).
+    for (const skadisPart of SKADIS_PARTS.filter((id) => id !== "hook" && id !== "rail"))
       expect(cadModifierEnclosureForShape(hook("standard", { skadisPart }))).toBeNull();
     expect(cadModifierEnclosureForShape(hook("standard", { skadisRound: 0.5 }))).toBeNull();
   });

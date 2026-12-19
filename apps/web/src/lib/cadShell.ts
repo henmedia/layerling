@@ -1064,6 +1064,9 @@ export function pulleyShellPlanOf(parts: readonly CadModifierMeshPart[]): Pulley
   // A grating platform or a caged ladder is bars, rails and hoops: there is nothing to hollow, and the kernel would
   // spend seconds finding that out (twelfth pass).
   if (!part.hole && (part.enclosure?.kind === "gratingPlatform" || part.enclosure?.kind === "cagedLadder")) return { kind: "refuse" };
+  // A slot back is a plate hardly thicker than its slots are deep: the kernel finds no wall that clears them, after
+  // seconds of trying, so the editor says so at once.
+  if (!part.hole && part.enclosure?.kind === "skadis" && "part" in part.enclosure.fields) return { kind: "refuse" };
   const profile = part.profile;
   const pulley = profile?.pulley;
   if (!profile || !pulley || part.hole) return null;
