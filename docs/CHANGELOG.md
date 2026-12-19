@@ -39,6 +39,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Grating platform, entry stairs and caged ladder are exact bodies:** They used to be left out of STEP files without a word, as parts and as holes, and fillets and chamfers had to rebuild them from their triangles first. Now they go into STEP files with the volume and size the editor shows, cut as holes, and take the edge tools directly; the hoops of the ladder's cage are true half ellipses. Hollowing the platform or the ladder, bars with nothing inside, is declined at once instead of after seconds. A new check makes sure every shape in the library comes in as an exact body.
 
+- **Whole-project check, seventeenth pass, part 1 (sketches):** A freehand sketch with a slight kink could turn into a leaky body as a stroke or an inset outline; it is now built the other way round in exactly those cases (93 of 846 checked), while every sketch that was sound stays as it was.
+
 - **Whole-project check, seventeenth pass, part 7 (undo and redo):** A design that was too large to save after undoing a few steps could not be saved at all; it is saved now, and only the undone steps that no longer fit are left out.
 
 - **Whole-project check, seventeenth pass, part 4 (drawings, sections, DXF and SVG):** An SVG exported from stacked bodies (a body standing on another) can be imported again before the 3D kernel has loaded, instead of ending in "no filled contours".
