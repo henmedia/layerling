@@ -6459,7 +6459,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.referenceImageCalibrated": "Image de référence calibrée à {mm} mm.",
   "status.mcpReferenceImageChanged": "Image de référence modifiée.",
   "import.divider": "ou ajouter de la géométrie",
-  "import.dropZone": "Déposez les fichiers STL, OBJ (avec son .mtl ou au format ZIP), 3MF, STEP, SVG ou DXF",
+  "import.dropZone": "Déposez les fichiers STL, OBJ (avec son .mtl ou au format ZIP), 3MF, STEP, SVG, DXF, PNG ou JPG",
   "import.dropZoneHint": "ou cliquez pour choisir depuis votre ordinateur",
   "import.keepSvgPage": "SVG : garder la place sur la page de dessin",
   "import.keepSvgPageHint": "Les dessins réalisés sur une page, tels que les calques d'un document exportés sous forme de fichiers séparés, s'alignent à nouveau lorsque vous les importez les uns après les autres. Sans cela, chaque dessin est centré sur lui-même.",

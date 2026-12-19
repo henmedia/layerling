@@ -1325,7 +1325,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.lidOpenThrough": "Este deschis de la un capăt la altul: un inel filetat cu o gaură de {diameter} mm.",
   "status.lidTether": "O legătură cu o curea de {length} mm stă lângă dop: fixează inelul ei mai mare pe dop, sub guler, iar pe cel mai mic pe corp, sub dop.",
   "status.lidFlipTop": "Dopul este un capac rabatabil: o deschidere de {opening} mm lățime, închisă de o clapă pe o bandă-balama.",
-  "status.lidGrip": "{count} adâncituri pentru degete în jurul capacului, late de {width} mm și adânci de {depth} mm.",
+  "status.lidGrip": "Adâncituri pentru degete în jurul capacului ({count}), late de {width} mm și adânci de {depth} mm.",
   "status.lidRimRounded": "Marginea este rotunjită sau teșită pe {depth} mm în jos: dopul trece peste ea până la peretele drept de dedesubt.",
   "editor.tool.intersectPreview": "Arată partea comună",
   "status.intersectPreviewOn": "Se arată ce au în comun formele selectate. Mută o formă ca să vezi cum se schimbă; fă din nou clic pe {tool} ca să aplici, Esc închide previzualizarea.",

@@ -1570,7 +1570,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "status.lidOpenThrough": "Je průchozí: závitový kroužek s otvorem {diameter} mm.",
   "status.lidTether": "Vedle víka leží poutko s páskem dlouhým {length} mm: nacvakni jeho větší kroužek na víko pod límec a menší na těleso pod víkem.",
   "status.lidFlipTop": "Víko má odklápěcí klapku: otvor o průměru {opening} mm uzavřený klapkou na ohebném pásku.",
-  "status.lidGrip": "{count} prohlubní pro prsty kolem víčka, {width} mm široké a {depth} mm hluboké.",
+  "status.lidGrip": "Prohlubně pro prsty kolem víčka ({count}), {width} mm široké a {depth} mm hluboké.",
   "status.lidRimRounded": "Okraj je zaoblený nebo zkosený {depth} mm dolů: víko přes něj sahá až k rovné stěně pod ním.",
   "editor.tool.intersectPreview": "Zobrazit společnou část",
   "status.intersectPreviewOn": "Zobrazuje, co mají vybrané tvary společné. Posuňte tvar a uvidíte změnu; druhé kliknutí na {tool} ji použije, Esc náhled zavře.",

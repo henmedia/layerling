@@ -4606,7 +4606,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "iconTag.cardHint": "El icono arriba; cada fila de debajo es una capa con su propio color. Cada cambio se ve al momento.",
   "iconTag.icon": "Icono",
   "iconTag.iconWidth": "Anchura final",
-  "iconTag.iconWidthHint": "Anchura de la placa terminada en su punto más ancho, sin la pestaña del llavero. El icono y las capas por encima de la inferior se ajustan.",
+  "iconTag.iconWidthHint": "Anchura de la placa terminada en su punto más ancho, sin la pestaña del llavero. El icono y las capas por encima de la inferior se ajustan; una capa más ancha hace el icono más pequeño, no la placa más ancha.",
   "iconTag.makeLayersHint": "Convierte el contorno en una placa con icono: el icono arriba y, debajo, capas de colores, cada una un poco más ancha.",
   "iconTag.finishedSize": "Tamaño final (an × la × al)",
   "iconTag.finishedSizeValue": "{width} × {length} × {height} {unit}",

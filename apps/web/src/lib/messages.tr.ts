@@ -4509,7 +4509,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "iconTag.cardHint": "Simge üstte, alttaki her satır kendi renginde bir katman. Her değişiklik hemen görünür.",
   "iconTag.icon": "Simge",
   "iconTag.iconWidth": "Bitmiş genişlik",
-  "iconTag.iconWidthHint": "Bitmiş etiketin, anahtarlık kulakçığı hariç en geniş yerindeki genişliği. Simge ve en alttakinin üstündeki katmanlar buna uyar.",
+  "iconTag.iconWidthHint": "Bitmiş etiketin, anahtarlık kulakçığı hariç en geniş yerindeki genişliği. Simge ve en alttakinin üstündeki katmanlar buna uyar; daha geniş bir katman etiketi genişletmez, simgeyi küçültür.",
   "iconTag.makeLayersHint": "Dış hattı bir simge etiketine çevirir: simge üstte, altında her biri biraz daha geniş renkli katmanlar.",
   "iconTag.finishedSize": "Bitmiş boyut (G × U × Y)",
   "iconTag.finishedSizeValue": "{width} × {length} × {height} {unit}",

@@ -4477,7 +4477,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "iconTag.cardHint": "图标在上，下方每一行是一层，各有自己的颜色。每次更改都会立即显示。",
   "iconTag.icon": "图标",
   "iconTag.iconWidth": "成品宽度",
-  "iconTag.iconWidthHint": "成品图标牌最宽处的宽度（不含钥匙环耳片）。图标和最底层以上的各层随之调整。",
+  "iconTag.iconWidthHint": "成品图标牌最宽处的宽度（不含钥匙环耳片）。图标和最底层以上的各层随之调整；更宽的层会让图标变得更小，而不会让图标牌变宽。",
   "iconTag.makeLayersHint": "将轮廓变成图标牌：图标在上，下方是彩色分层，每层稍宽。",
   "iconTag.finishedSize": "成品尺寸（宽 × 长 × 高）",
   "iconTag.finishedSizeValue": "{width} × {length} × {height} {unit}",

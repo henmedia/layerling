@@ -4509,7 +4509,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "iconTag.cardHint": "O ícone fica por cima; cada linha abaixo corresponde a uma camada com a sua própria cor. As alterações são apresentadas de imediato.",
   "iconTag.icon": "Ícone",
   "iconTag.iconWidth": "Largura final",
-  "iconTag.iconWidthHint": "Largura da etiqueta acabada no ponto mais largo, sem a patilha do porta-chaves. O ícone e as camadas acima da inferior ajustam-se.",
+  "iconTag.iconWidthHint": "Largura da etiqueta acabada no ponto mais largo, sem a patilha do porta-chaves. O ícone e as camadas acima da inferior ajustam-se; uma camada mais larga deixa o ícone mais pequeno, não a etiqueta mais larga.",
   "iconTag.makeLayersHint": "Transforma o contorno numa placa com ícone: o ícone fica por cima e as camadas coloridas por baixo, cada uma um pouco mais larga.",
   "iconTag.finishedSize": "Tamanho final (L × C × A)",
   "iconTag.finishedSizeValue": "{width} × {length} × {height} {unit}",

@@ -4517,7 +4517,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "iconTag.cardHint": "アイコンが一番上で、下の各行がそれぞれ独自の色を持つ1つのレイヤーです。変更はすぐに反映されます。",
   "iconTag.icon": "アイコン",
   "iconTag.iconWidth": "仕上がり幅",
-  "iconTag.iconWidthHint": "キーリング用のタブを除いた、完成したタグの最も広い部分の幅です。アイコンと最下層より上のレイヤーはそれに合わせて変わります。",
+  "iconTag.iconWidthHint": "キーリング用のタブを除いた、完成したタグの最も広い部分の幅です。アイコンと最下層より上のレイヤーはそれに合わせて変わります。上のレイヤーを広げるとタグは広がらず、アイコンが小さくなります。",
   "iconTag.makeLayersHint": "輪郭をアイコンタグにします。アイコンが一番上、その下に色付きのレイヤーが少しずつ広がって重なります。",
   "iconTag.finishedSize": "仕上がりサイズ（幅 × 長さ × 高さ）",
   "iconTag.finishedSizeValue": "{width} × {length} × {height} {unit}",

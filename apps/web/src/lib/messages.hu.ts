@@ -3752,7 +3752,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "thread.hint.G": "Pl. zuhanytömlő G1/2, mosógép G3/4, kerti csap gyorscsatlakozóhoz G3/4 (kicsi: G1/2).",
   "thread.hint.NPT": "Amerikai kúpos csőmenet (ASME B1.20.1), például idomokon, szelepeken, nyomásmérőkön és pneumatikus szerszámokon; a kúpon tömít. Az átmérő a csőé, a széles végen.",
   "thread.group.bottle": "PCO – Palackok",
-  "thread.hint.bottle": "PCO 1881: a legtöbb víz- és üdítős palack 28 mm-es nyaka. Rúd a nyakhoz, anya vagy menetes furat a kupakhoz.",
+  "thread.hint.bottle": "PCO 1881: a legtöbb víz- és üdítős palack 28 mm-es nyaka. S60x6 (IBC): az IBC-tartályok kifolyónyílása. Rúd a nyakhoz, anya vagy menetes furat a kupakhoz.",
   "shape.box": "Doboz",
   "shape.roundedBox": "Lekerekített doboz",
   "shape.cylinder": "Henger",
