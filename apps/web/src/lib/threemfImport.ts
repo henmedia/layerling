@@ -40,7 +40,7 @@ const MILLIMETRES_PER_UNIT = new Map([["micron", 0.001], ["millimeter", 1], ["ce
 
 function modelUnitScale(doc: Document) {
   // No unit, or one the specification does not know, is millimetres: as the file was read so far.
-  return MILLIMETRES_PER_UNIT.get(doc.documentElement?.getAttribute("unit") ?? "") ?? 1;
+  return MILLIMETRES_PER_UNIT.get((doc.documentElement?.getAttribute("unit") ?? "").trim().toLowerCase()) ?? 1;
 }
 
 /**
@@ -112,8 +112,8 @@ const MAX_COMPONENT_DEPTH = 16;
  */
 const MAX_COMPONENT_VISITS = 20_000;
 const MAX_GATHERED_TRIANGLES = 10_000_000;
-/** The files of a package that are read: model files (in any folder, as p:path names them) and the slicers' notes. */
-const THREE_MF_READ_ENTRY = /(\.model$)|(^metadata\/[^/]+\.(config|xml)$)/i;
+/** The files of a package that are read: model files (in any folder, as p:path names them), package rels, and the slicers' notes. */
+const THREE_MF_READ_ENTRY = /(\.model$)|(^metadata\/[^/]+\.(config|xml)$)|(^_rels\/\.rels$)/i;
 /** What the files read may unpack to together, as their directory claims it. */
 const THREE_MF_UNPACKED_BYTES = 1024 * 1024 * 1024;
 const tooManyParts = () => new Error("3MF file repeats its parts more often than can be read");
@@ -474,9 +474,53 @@ function normalizePackagePath(path: string) {
   return path.replace(/\\/g, "/").replace(/^\/+/, "").toLowerCase();
 }
 
+function collapsePackagePath(path: string) {
+  const parts: string[] = [];
+  for (const segment of path.split("/")) {
+    if (!segment || segment === ".") continue;
+    if (segment === "..") {
+      if (!parts.length) return null;
+      parts.pop();
+      continue;
+    }
+    parts.push(segment);
+  }
+  return parts.join("/").toLowerCase();
+}
+
+function decodePackagePath(path: string) {
+  if (!path.includes("%")) return path;
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
+
+/** Resolves an internal 3MF path (absolute, relative to `fromPartPath`, or percent-encoded) against the package entries. */
+function resolvePackagePath(rawPath: string, fromPartPath: string, keyByLowerCase: ReadonlyMap<string, string>): string | null {
+  const slashPath = rawPath.replace(/\\/g, "/");
+  const isAbsolute = slashPath.startsWith("/");
+  const baseDir = !isAbsolute && fromPartPath.includes("/") ? fromPartPath.slice(0, fromPartPath.lastIndexOf("/") + 1) : "";
+  for (const candidate of [slashPath, decodePackagePath(slashPath)]) {
+    const direct = normalizePackagePath(candidate);
+    if (keyByLowerCase.has(direct)) return direct;
+    const collapsed = collapsePackagePath(isAbsolute ? candidate : `${baseDir}${candidate}`);
+    if (collapsed && keyByLowerCase.has(collapsed)) return collapsed;
+  }
+  return null;
+}
+
+/** The raw production extension p:path attribute on a <component> or <item>. */
+function rawComponentPath(element: Element): string | null {
+  return element.getAttribute("p:path")
+    ?? element.getAttributeNS("http://schemas.microsoft.com/3dmanufacturing/production/2015/06", "path")
+    ?? null;
+}
+
 /** The production extension's p:path, which names another model file of the package. */
 function componentPath(component: Element): string | null {
-  const path = component.getAttribute("p:path") ?? component.getAttributeNS("http://schemas.microsoft.com/3dmanufacturing/production/2015/06", "path");
+  const path = rawComponentPath(component);
   return path ? normalizePackagePath(path) : null;
 }
 
@@ -894,7 +938,9 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     objectEl.querySelectorAll(":scope > components > component").forEach((comp) => {
       const compId = comp.getAttribute("objectid");
       if (!compId) return;
-      const externalPath = componentPath(comp);
+      const rawPath = rawComponentPath(comp);
+      const externalPath = rawPath ? resolvePackagePath(rawPath, partPath, keyByLowerCase) : null;
+      if (rawPath && !externalPath) return;
       const targetPath = externalPath ?? partPath;
       const targetPart = externalPath ? partFor(externalPath) : part;
       const compObj = targetPart?.objects.get(compId);
@@ -937,13 +983,18 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     if (!objectId) continue;
     const transform = transformInMillimetres(parseMatrix(item.getAttribute("transform")), main.unitScale);
 
-    const objectEl = main.objects.get(objectId);
-    if (!objectEl) continue;
+    const rawPath = rawComponentPath(item);
+    const externalPath = rawPath ? resolvePackagePath(rawPath, mainPath, keyByLowerCase) : null;
+    if (rawPath && !externalPath) continue;
+    const targetPath = externalPath ?? mainPath;
+    const targetPart = externalPath ? partFor(externalPath) : main;
+    const objectEl = targetPart?.objects.get(objectId);
+    if (!targetPart || !objectEl) continue;
 
     // Skip support / other structural types
     if (!printable(objectEl)) continue;
 
-    addObject(main, mainPath, objectEl, transform, 0, { buildObjectId: objectId, item: startItem(objectId, objectEl) });
+    addObject(targetPart, targetPath, objectEl, transform, 0, { buildObjectId: objectId, item: startItem(objectId, objectEl) });
   }
 
   return out;
@@ -999,10 +1050,29 @@ function readPackage(buffer: ArrayBuffer, options: ThreeMfReadOptions = {}) {
     throw new Error("3MF file could not be unzipped — is the file corrupt?");
   }
 
-  // 2. Find the model file (case-insensitive; may be in a subdirectory)
-  const modelKey = Object.keys(files).find(
-    (k) => normalizePackagePath(k) === "3d/3dmodel.model",
-  );
+  // 2. Find the model file (case-insensitive; fall back to OPC _rels/.rels start part if the default path is absent)
+  const keyByLowerCase = new Map(Object.keys(files).map((k) => [normalizePackagePath(k), k]));
+  let modelKey = keyByLowerCase.get("3d/3dmodel.model");
+  if (!modelKey) {
+    const relsKey = keyByLowerCase.get("_rels/.rels");
+    if (relsKey) {
+      try {
+        const relsDoc = parseXml(files[relsKey], "_rels/.rels");
+        for (const rel of elementsByLocalName(relsDoc, "Relationship")) {
+          const type = (rel.getAttribute("Type") ?? "").trim().toLowerCase();
+          if (type !== "http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel") continue;
+          const target = rel.getAttribute("Target");
+          const resolved = target ? resolvePackagePath(target, "", keyByLowerCase) : null;
+          if (resolved) {
+            modelKey = keyByLowerCase.get(resolved);
+            break;
+          }
+        }
+      } catch {
+        // Invalid _rels/.rels falls through to the existing missing-model error below.
+      }
+    }
+  }
   if (!modelKey) throw new Error("3MF file does not contain 3D/3dmodel.model");
 
   // 3. Parse XML and gather all triangles with their colours
