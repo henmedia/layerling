@@ -83,7 +83,15 @@ function sendCommands() {
   session.update({ commands: { activeSet: activeSet ?? sets[0].id, tree: navlibCommandTree(sets) } }).catch(() => { sentCommands = ""; });
 }
 
+/** Takes back what 3DxWare switched on in a view (the pivot ball, the paused turntable) when it can no longer switch it off. */
+function releaseView(model: NavlibModel | null) {
+  if (!model) return;
+  model.write("pivot.visible", false);
+  model.write("motion", false);
+}
+
 function closeConnection() {
+  releaseView(models[models.length - 1] ?? null);
   session?.close();
   session = null;
   sentCommands = "";
@@ -172,6 +180,8 @@ export function retrySpaceMouseDriver() {
 
 /** Makes a view the one 3DxWare moves, until the returned function takes it back. */
 export function registerSpaceMouseDriverView(model: NavlibModel): () => void {
+  // The view moved so far gives back its pivot ball and turntable: 3DxWare now talks to the new one.
+  releaseView(models[models.length - 1] ?? null);
   models.push(model);
   return () => {
     const index = models.lastIndexOf(model);

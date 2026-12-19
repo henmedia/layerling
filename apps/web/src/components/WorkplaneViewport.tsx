@@ -11980,6 +11980,8 @@ export function WorkplaneViewport({
           const next = toggleAxisLock(drag.axisKey === "x" ? "x" : drag.axisKey === "z" ? "y" : null, axis);
           drag.axisKey = next === "x" ? "x" : next === "y" ? "z" : undefined;
           setBodyDragAxisLock(next);
+          // The body moves to the axis now, not with the next pointer move (Antigravity, round 1).
+          if (drag.lastMove) wheelDragMoveRef.current.handlePointerMove(drag.lastMove);
         }
         return true;
       }
