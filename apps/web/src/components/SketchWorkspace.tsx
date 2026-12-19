@@ -1654,20 +1654,29 @@ export function SketchWorkspace({
   }, [editingBoxSize, onTransformPoints, profile.points, profile.segments, selected]);
 
   const angleEditDoneRef = useRef(false);
+  const angleEditedRef = useRef(false);
   const startAngleEdit = useCallback((pointId: string, value: string, sketchPos: { x: number; z: number }) => {
     angleEditDoneRef.current = false;
+    angleEditedRef.current = false;
     // The line that turns is the one whose far end is free (#629), and it is shown while typing.
     const corner = sketchCornerAt(profile, pointId);
     setEditingAngle({ pointId, value, turn: corner ? lockedCornerTurn(corner, "after") : "after", sketchPos });
   }, [profile]);
   const cancelAngleEdit = useCallback(() => {
     angleEditDoneRef.current = true;
+    angleEditedRef.current = false;
     setEditingAngle(null);
   }, []);
   // The typed angle turns one of the corner's two lines about the corner; the other stays.
   const commitAngleEdit = useCallback((turnOverride?: CornerTurn) => {
     if (!editingAngle || angleEditDoneRef.current) return;
     angleEditDoneRef.current = true;
+    const edited = angleEditedRef.current;
+    angleEditedRef.current = false;
+    if (!edited) {
+      setEditingAngle(null);
+      return;
+    }
     const degrees = parseMeasurementInput(editingAngle.value);
     const corner = sketchCornerAt(profile, editingAngle.pointId);
     if (corner && Number.isFinite(degrees)) {
@@ -4658,7 +4667,11 @@ export function SketchWorkspace({
               aria-label={t("sketch.angleEditHint")}
               onPointerDown={(event) => event.stopPropagation()}
               onFocus={(event) => event.currentTarget.select()}
-              onChange={(event) => setEditingAngle((prev) => prev ? { ...prev, value: event.target.value } : null)}
+              onInput={() => { angleEditedRef.current = true; }}
+              onChange={(event) => {
+                angleEditedRef.current = true;
+                setEditingAngle((prev) => prev ? { ...prev, value: event.target.value } : null);
+              }}
               onBlur={() => commitAngleEdit()}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
