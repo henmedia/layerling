@@ -474,7 +474,11 @@ export function closestPointsBetweenGeometries(
       }
       return false;
     },
-    intersectsRange: (offsetA, countA) => {
+    intersectsRange: (offsetA, countA, _contained, _depth, _nodeIndex, leafBox) => {
+      // A root that is itself a leaf (10 triangles or fewer: a pyramid, a wedge) never passes intersectsBounds,
+      // so the leaf's box comes from here (cross-read gp19-10: a pyramid first found no contact at all).
+      if (leafBox) leafBoxA.copy(leafBox);
+      else if (geoA.boundingBox) leafBoxA.copy(geoA.boundingBox);
       let stop = false;
       bvhB.shapecast({
         boundsTraverseOrder: (box) => boxDistance(leafBoxA, box),

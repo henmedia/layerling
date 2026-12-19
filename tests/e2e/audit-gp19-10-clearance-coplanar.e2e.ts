@@ -111,6 +111,21 @@ describe("Audit gp19-10: rotated coplanar faces in clearance and print checks", 
     expect(measured[0].gapMm).toBeCloseTo(0.25, 3);
   });
 
+  it("measures a small mesh listed first (a 6-triangle pyramid, the BVH root is a leaf)", async () => {
+    for (const gap of [0, 0.2, 1]) {
+      const cube = meshObject("cube", runtime.Manifold.cube([30, 10, 30], true));
+      const pyramid = meshObject("pyramid", runtime.Manifold.cylinder(8, 5, 0, 4).rotate([-90, 0, 0]).translate([0, 5 + gap, 0]));
+      const result = await checkClearance([pyramid, cube], { threshold: 3, searchLength: 5, splitParts: false });
+      if (gap === 0) {
+        expect(result.touching).toHaveLength(1);
+      } else {
+        const measured = [...result.tight, ...result.fine];
+        expect(measured).toHaveLength(1);
+        expect(measured[0].gapMm).toBeCloseTo(gap, 3);
+      }
+    }
+  });
+
   it("detects a hovering rotated plug lid as floating in checkPrint", async () => {
     const shapes = makeRotatedBoxAndHoveringPlugLid(37, 0.25, 0.5);
     const printed = await checkPrint(shapes);
