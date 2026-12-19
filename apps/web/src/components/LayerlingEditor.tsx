@@ -6257,7 +6257,7 @@ export function LayerlingEditor({
         return;
       }
       if (projectInteractionActiveRef.current) {
-        pendingProjectShapesRef.current = nextShapes.map(canonicalizeShape);
+        pendingProjectShapesRef.current = canonicalShapeList(nextShapes);
         if (projectSyncTimerRef.current !== null) {
           window.clearTimeout(projectSyncTimerRef.current);
           projectSyncTimerRef.current = null;
@@ -6320,7 +6320,7 @@ export function LayerlingEditor({
     if (projectSyncTimerRef.current !== null) {
       window.clearTimeout(projectSyncTimerRef.current);
       projectSyncTimerRef.current = null;
-      const canonicalNext = shapesRef.current.map(canonicalizeShape);
+      const canonicalNext = canonicalShapeList(shapesRef.current);
       emitProjectShapes(canonicalNext, projectShapesFingerprint(canonicalNext));
     }
     flushHeldProjectShapes();

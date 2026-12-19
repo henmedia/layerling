@@ -510,16 +510,48 @@ const SETTING_PICTURE_KEYS = new Set(["imageOwn", "patternImage"]);
 const SETTING_PICTURE_MIN_CHARS = 2048;
 
 /**
+ * Synchronous pre-check for `withSettingPicturesStored`: avoids creating millions of Promises and
+ * object copies when a shape definition (for example dense `paint` stroke arrays) contains no
+ * inline setting picture waiting to be extracted into a package asset.
+ */
+function hasSettingPicture(value: unknown): boolean {
+  if (!value || typeof value !== "object" || ArrayBuffer.isView(value)) return false;
+  if (Array.isArray(value)) {
+    for (let index = 0; index < value.length; index += 1) {
+      if (hasSettingPicture(value[index])) return true;
+    }
+    return false;
+  }
+  const record = value as Record<string, unknown>;
+  for (const key in record) {
+    if (!Object.prototype.hasOwnProperty.call(record, key)) continue;
+    const entry = record[key];
+    if (!entry || typeof entry !== "object") continue;
+    if (SETTING_PICTURE_KEYS.has(key) && !Array.isArray(entry)) {
+      const picture = entry as Record<string, unknown>;
+      if (typeof picture.data === "string" && picture.data.length >= SETTING_PICTURE_MIN_CHARS && picture.dataAssetId === undefined) return true;
+    }
+    if (hasSettingPicture(entry)) return true;
+  }
+  return false;
+}
+
+/**
  * `value` with the text of every picture of a setting taken out into a file of the package (`dataAssetId` names it).
  * What holds no such picture comes back as it is, the very object; nothing given is changed.
  */
 async function withSettingPicturesStored<T>(value: T, builder: LylArchiveBuilder): Promise<T> {
+  if (!hasSettingPicture(value)) return value;
+  return storeSettingPictures(value, builder);
+}
+
+async function storeSettingPictures<T>(value: T, builder: LylArchiveBuilder): Promise<T> {
   if (!value || typeof value !== "object") return value;
   if (Array.isArray(value)) {
     let changed = false;
     const items: unknown[] = [];
     for (const item of value) {
-      const next = await withSettingPicturesStored(item, builder);
+      const next = await storeSettingPictures(item, builder);
       if (next !== item) changed = true;
       items.push(next);
     }
@@ -532,8 +564,10 @@ async function withSettingPicturesStored<T>(value: T, builder: LylArchiveBuilder
     if (picture && typeof picture.data === "string" && picture.data.length >= SETTING_PICTURE_MIN_CHARS && picture.dataAssetId === undefined) {
       const { data, ...rest } = picture;
       next = { ...rest, dataAssetId: (await builder.addTextAsset("image", data as string, SETTING_PICTURE_MEDIA_TYPE)).id };
+    } else if (!hasSettingPicture(entry)) {
+      next = entry;
     } else {
-      next = await withSettingPicturesStored(entry, builder);
+      next = await storeSettingPictures(entry, builder);
     }
     if (next !== entry) (copy ??= { ...(value as Record<string, unknown>) })[key] = next;
   }
@@ -864,6 +898,9 @@ const PROJECT_TOO_LARGE_TEXT = "Project data exceeds the 64 MB project file limi
  * text as before.
  */
 const STATE_ID_PLACEHOLDER = "@@layerling-state-id-5b9e2d@@";
+
+/** Immutable history shape arrays already verified to have unique root and grouped object IDs. */
+const cleanGroupedObjectIds = new WeakSet<readonly WorkplaneShape[]>();
 
 /** The serialized text of a history state and the assets it used, remembered per history entry. */
 const serializedStateCache = new WeakMap<object, {
@@ -1487,11 +1524,16 @@ export async function exportLylProject(input: LylProjectExportInput) {
   const hydrated = hydrateEditorHistoryState(input.shapes, input.history, input.historyIndex, "unlimited", normalizeNotes(input.notes), placementWorkplane);
   if (hydrated.entries.length > LYL_LIMITS.states) throw new Error("Project has too many undo states for the project format");
   const exportEntries = hydrated.entries.map((entry) => {
+    if (cleanGroupedObjectIds.has(entry.shapes)) return entry;
     const repaired = repairDuplicateGroupedObjectIds(entry.shapes);
     // `hydrated` entries are already canonical and fingerprinted; only a state that
     // needed an ID repair has to be measured again.
     const idsWereRepaired = repaired.some((shape, index) => shape !== entry.shapes[index]);
-    return idsWereRepaired ? withHistoryPlateChange(editorHistoryEntry(repaired, entry.selectedIds, normalizeNotes(entry.notes), entry.placementWorkplane, entry.at), entry.plateChange) : entry;
+    if (!idsWereRepaired) {
+      cleanGroupedObjectIds.add(entry.shapes);
+      return entry;
+    }
+    return withHistoryPlateChange(editorHistoryEntry(repaired, entry.selectedIds, normalizeNotes(entry.notes), entry.placementWorkplane, entry.at), entry.plateChange);
   });
   const builder = new LylArchiveBuilder();
   const stateShapes = exportEntries.map((entry) => entry.shapes);
@@ -1628,7 +1670,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
   // result is the same text JSON.stringify would give for the whole document.
   const projectJson = strToU8(JSON.stringify(document).replace(`"states":${JSON.stringify(STATES_PLACEHOLDER)}`, () => `"states":[${stateTexts.join(",")}]`));
   if (projectJson.byteLength > LYL_LIMITS.projectJsonBytes) throw new Error(PROJECT_TOO_LARGE_TEXT);
-  builder.files["project.json"] = projectJson;
+  builder.files["project.json"] = { byteLength: projectJson.byteLength, read: () => projectJson };
   for (const [path, bytes] of Object.entries(input.extraFiles ?? {})) {
     if (path in builder.files || !safeArchivePath(path)) throw new Error(`Cannot add '${path}' to the project package`);
     builder.files[path] = bytes;
