@@ -244,18 +244,32 @@ export function historyWithPlateChangesFolded(entries: EditorHistoryEntry[], rem
  */
 export function historyWithPlatesWritten(entries: EditorHistoryEntry[], index: number, plates: readonly string[] | undefined): EditorHistoryEntry[] {
   const names = normalizePlateNames(plates ? [...plates] : []) ?? [];
+  const sameNames = (list: readonly string[] | undefined) => {
+    const normalized = normalizePlateNames(list ? [...list] : []) ?? [];
+    return normalized.length === names.length && normalized.every((name, i) => name === names[i]);
+  };
+  let result: EditorHistoryEntry[] | null = null;
+  const amend = (at: number, change: HistoryPlateChange) => {
+    result ??= entries.slice();
+    const amended: EditorHistoryEntry = { ...result[at] };
+    delete amended.plateChange;
+    result[at] = withHistoryPlateChange(amended, change);
+  };
   for (let at = Math.min(index, entries.length - 1); at >= 0; at -= 1) {
     const change = normalizeHistoryPlateChange(entries[at]?.plateChange);
     if (!change) continue;
-    const after = normalizePlateNames(change.after) ?? [];
-    if (after.length === names.length && after.every((name, i) => name === names[i])) return entries;
-    const result = entries.slice();
-    const amended: EditorHistoryEntry = { ...entries[at] };
-    delete amended.plateChange;
-    result[at] = withHistoryPlateChange(amended, { ...change, after: [...names] });
-    return result;
+    if (!sameNames(change.after)) amend(at, { ...change, after: [...names] });
+    break;
   }
-  return entries;
+  // When written at an undone state, the earliest later plate step starts from these plates too, so Redo and Undo back
+  // does not put the older names back.
+  for (let at = Math.max(0, index + 1); at < entries.length; at += 1) {
+    const change = normalizeHistoryPlateChange(entries[at]?.plateChange);
+    if (!change) continue;
+    if (!sameNames(change.before)) amend(at, { ...change, before: [...names] });
+    break;
+  }
+  return result ?? entries;
 }
 
 export function serializedSceneSignature(shapes: WorkplaneShape[]) {
