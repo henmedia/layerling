@@ -130,11 +130,15 @@ export function drawingOutlines(grey: ArrayLike<number>, width: number, height: 
   let tolerance = 0.12;
   let out: number[][] = [];
   for (let round = 0; round < 12; round += 1) {
-    out = rings.map((ring) => simplifyRing(ring, tolerance)).filter((ring) => ring.length >= 3).map((ring) => toUnits(ring, width, height));
+    out = rings
+      .map((ring) => simplifyRing(ring, tolerance))
+      .filter((ring) => ring.length >= 3)
+      .map((ring) => toUnits(ring, width, height))
+      .filter((ring) => ring.length >= 6 && hasUnitArea(ring));
     if (out.reduce((sum, ring) => sum + ring.length / 2, 0) <= maxPoints) break;
     tolerance *= 1.6;
   }
-  return out.filter((ring) => ring.length >= 6);
+  return out;
 }
 
 /** A ring's area in points of the raster, signed by its turn (the shoelace formula). */
@@ -163,13 +167,29 @@ export function ownImageOutline(rgba: ArrayLike<number>, width: number, height: 
   return drawingOutlines(grey, width, height, SURFACE_IMAGE_OUTLINE_MAX_POINTS, bitmap ? SURFACE_IMAGE_OUTLINE_BITMAP_MIN_AREA : 0);
 }
 
-/** The points of a ring in whole parts of the image (v up). */
+/** The points of a ring in whole parts of the image (v up), without consecutive duplicate integer corners. */
 function toUnits(ring: Array<[number, number]>, width: number, height: number) {
   const out: number[] = [];
   for (const [x, y] of ring) {
-    out.push(Math.round((x / width) * SURFACE_IMAGE_OUTLINE_UNITS), Math.round((1 - y / height) * SURFACE_IMAGE_OUTLINE_UNITS));
+    const u = Math.round((x / width) * SURFACE_IMAGE_OUTLINE_UNITS);
+    const v = Math.round((1 - y / height) * SURFACE_IMAGE_OUTLINE_UNITS);
+    const len = out.length;
+    if (len >= 2 && out[len - 2] === u && out[len - 1] === v) continue;
+    out.push(u, v);
+  }
+  while (out.length >= 4 && out[out.length - 2] === out[0] && out[out.length - 1] === out[1]) {
+    out.length -= 2;
   }
   return out;
+}
+
+/** Whether a quantized ring encloses a non-zero area. */
+function hasUnitArea(ring: readonly number[]) {
+  let twiceArea = 0;
+  for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+    twiceArea += ring[j] * ring[i + 1] - ring[i] * ring[j + 1];
+  }
+  return twiceArea !== 0;
 }
 
 /** A closed ring with the points that lie within `tolerance` of a straight line between their neighbours dropped (Douglas-Peucker). */
