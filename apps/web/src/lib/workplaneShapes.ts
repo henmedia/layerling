@@ -845,6 +845,9 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   if (next.brickV2 !== undefined) {
     next.brickV2 = shape.kind === "brick" && next.brickV2 === true ? true : undefined;
   }
+  if (next.platformV2 !== undefined) {
+    next.platformV2 = shape.kind === "gratingPlatform" && next.platformV2 === true ? true : undefined;
+  }
   if (shape.kind === "thread") {
     const footprint = threadFootprintPatch(next);
     Object.assign(next, footprint);
@@ -1476,6 +1479,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.platformOpening === b.platformOpening &&
     a.platformOpeningWidth === b.platformOpeningWidth &&
     a.platformOpeningOffset === b.platformOpeningOffset &&
+    a.platformV2 === b.platformV2 &&
     a.brickType === b.brickType &&
     a.brickLength === b.brickLength &&
     a.brickWidth === b.brickWidth &&

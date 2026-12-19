@@ -1964,6 +1964,8 @@ export type WorkplaneShape = {
   platformOpening?: "none" | "front" | "back" | "left" | "right";
   platformOpeningWidth?: number;
   platformOpeningOffset?: number;
+  /** Version gate for grating platforms created since 1.209.0 (2D CrossSection extrusion for fast dense builds); missing on older saved designs so released platforms keep bit-identical meshes and edge order. */
+  platformV2?: true;
   /**
    * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
    * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.

@@ -2798,6 +2798,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
         if (typeof value !== "boolean") throw new Error(`${label}.${key} must be a boolean`);
       } else if (finiteNumber(value, `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
     }
+    if (definition.platformV2 !== undefined && typeof definition.platformV2 !== "boolean") {
+      throw new Error(`${label}.platformV2 must be true or false`);
+    }
   }
   if (kind === "brick") {
     // A building brick (lib/brick): the numbers are brought within their limits when it is built; what is no number, a
