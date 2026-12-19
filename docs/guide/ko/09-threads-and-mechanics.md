@@ -354,6 +354,8 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 뚜껑 경첩과 같이 {{ui:prop.hingeTeardrop}}는 구멍 위쪽에 45° 뾰족한 끝을 만들어, 경첩을 눕혀 출력할 때 처지지 않게 합니다. 끝은 앞쪽 날개를 {{ui:prop.hingeAngle}}로 접어도 항상 위를 향하고, 위로 너클을 최소 0.8 mm 남깁니다. 작은 너클에 굵은 핀이면 조금 더 낮게 시작합니다. 구멍이 없는 {{ui:hinge.styleCone}}과 클립 위가 열린 {{ui:hinge.styleSnap}}를 뺀 모든 스타일에서 됩니다. 필라멘트 조각을 핀으로 쓰려면 {{ui:prop.hingePinless}}를 고르고, {{ui:prop.hingePinDiameter}}를 필라멘트에 맞추고(1.75 mm), {{ui:prop.hingePinTight}}를 켜세요. 그러면 뒤쪽 날개의 구멍은 핀보다 한쪽당 간격의 절반(최소 0.05 mm)만 커서 핀이 꽉 끼어 빠지지 않고, 앞쪽 날개는 간격 전체로 핀 위에서 돕니다. 뚜껑 경첩과 같은 규칙입니다. 필라멘트가 들어가지 않으면 {{ui:prop.hingeClearance}}를 늘리세요.
 
+{{ui:inspector.keepProportions}}을 켠 상태로 경첩 크기를 조절하면 핀, 날개 두께, 원뿔, 모서리 둥글기, 너클 너비도 함께 비례하여 변하며 유격은 그대로 유지됩니다.
+
 ## 접이식 손잡이
 
 {{ui:library.section.connections}} 분류의 {{ui:shape.foldingHandle}} 도형은 한 번에 일체형(print-in-place)으로 출력되어 평평하게 접히는 운반 손잡이입니다. 막대 양 끝에 팔이 달리고 각 팔 끝의 둥근 고리 구멍이 옆에 서 있는 러그(지지대)에서 나온 핀에 끼워져 회전하는 구조입니다. 기본 상태는 접힌 모양입니다. 러그와 핀은 부착면 위에 서 있고 손잡이는 그 위에서 슬라이서가 부품과 서포트 사이에 남기는 간격인 {{ui:foldingHandle.play}}만큼 띄워져 있으므로, 출력 후 한 번 위로 젖혀 주면 떨어져 나와 자유롭게 회전합니다. 속성 카드에서 {{ui:foldingHandle.span}}(양쪽 팔 사이 간격), {{ui:foldingHandle.reach}}(핀에서 손잡이 막대 바깥쪽까지의 길이), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}}, {{ui:foldingHandle.pin}} 값을 설정할 수 있으며, 고리 둘레에 최소 1.2 mm 살 두께가 남도록 핀 지름 상한이 유지됩니다. {{ui:foldingHandle.play}} 값은 각 핀 둘레, 각 고리 옆면, 접힌 손잡이 아래쪽의 간격으로 기본 0.3 mm입니다(프린터 유격을 측정해 등록해 둔 경우 그 값으로 시작합니다).

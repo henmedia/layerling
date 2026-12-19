@@ -346,6 +346,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 和盖子的铰链一样，{{ui:prop.hingeTeardrop}} 让孔顶部带一个 45° 的尖角，铰链平躺打印时孔不会下垂。尖角总是朝上，即使前片用 {{ui:prop.hingeAngle}} 折起也一样，并在上方至少留 0.8 mm 的铰节；小铰节里的粗销子会让尖角从稍低处开始。除了没有孔的 {{ui:hinge.styleCone}} 和卡夹顶部开口的 {{ui:hinge.styleSnap}}，其他样式都可以用。用一段耗材当销子时，选择 {{ui:prop.hingePinless}}，把 {{ui:prop.hingePinDiameter}} 设为你的耗材（1.75 mm），并打开 {{ui:prop.hingePinTight}}：后片的孔每侧只比销子大一半的间隙（至少 0.05 mm），销子在里面卡紧不会滑出，前片则以完整的间隙绕它转动，规则与盖子的铰链相同。耗材插不进去时，加大 {{ui:prop.hingeClearance}}。
 
+开启 {{ui:inspector.keepProportions}} 缩放铰链时，销子、叶片厚度、圆锥、圆角半径和铰节宽度会随之一起缩放，同时保持间隙不变。
+
 {{ui:prop.hingeStyle}}有五个选项：{{ui:hinge.stylePin}}、{{ui:prop.hingePinless}}（为自备销留的孔）、{{ui:hinge.styleCone}}、{{ui:hinge.styleLiftOff}}和{{ui:hinge.styleSnap}}。选圆锥时，{{ui:prop.hingeConeSize}}决定圆锥从关节长出处的大小；圆锥越大越牢固，默认取能放下的最大值。带圆锥的铰链没有销也没有孔，所以它的翼板可以和整个关节一样厚：把{{ui:prop.hingeLeafThickness}}设为关节直径，翼板就与关节齐平；这样的铰链最多打开约 90°，因为厚翼板会相碰。
 
 要用螺钉固定铰链，设置 {{ui:prop.hingeScrewHoles}}：沿轴最多六个孔，孔径为你选择的 {{ui:prop.hingeScrewDiameter}}。在 {{ui:prop.hingeScrewHead}} 下，它们默认为 {{ui:hinge.screwCountersunk}}，90° 用于沉头螺钉，位于铰链合上时朝向另一片的那一面，因此螺钉头齐平；{{ui:hinge.screwStraight}} 则保持直孔。不设其他数值时，孔平均分配长度并位于每片的中间；{{ui:prop.hingeScrewSpacing}} 和 {{ui:prop.hingeScrewAcross}} 按中心距设定它们，例如为了对上你要替换的购买铰链。每个孔到边缘、铰节和下一个孔之间都至少保留半毫米的片；放不下那么多时就少放，字段会说明。{{ui:prop.hingeCornerRadius}} 会把两片的四个外角倒圆。无论有无销轴，孔和圆角在 STEP 导出和边工具中都保持精确。
