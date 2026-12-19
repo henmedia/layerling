@@ -86,11 +86,36 @@ const BOTH = [PROJECT_SHAPES_STORE_NAME, PROJECT_SHAPE_RESOURCES_STORE_NAME];
 afterEach(() => vi.useRealTimers());
 
 describe("opening the designs kept in the browser", () => {
-  it("creates both stores and the index in a new browser, at version 4 at once", async () => {
+  it("keeps a new database usable by an old tab until the raise is allowed", async () => {
+    const browser = browserWith(0, []);
+    const gate = { ...openGate(), raiseAllowed: () => false, start: vi.fn() };
+    const first = await openProjectShapesDatabase(browser.factory, gate);
+    expect(browser.state).toMatchObject({ version: 3, stores: BOTH, index: false });
+    expect(gate.start).toHaveBeenCalledOnce();
+    first.close();
+    gate.raiseAllowed = () => true;
+    await openProjectShapesDatabase(browser.factory, gate);
+    expect(browser.state).toMatchObject({ version: 4, stores: BOTH, index: true });
+    expect(gate.proceed).toHaveBeenCalledOnce();
+  });
+
+  it("does not create version 4 without a gate", async () => {
     const browser = browserWith(0, []);
     await openProjectShapesDatabase(browser.factory);
-    expect(browser.state).toMatchObject({ version: PROJECT_SHAPES_DB_VERSION, stores: BOTH, index: true });
-    expect(browser.asked).toEqual([undefined, PROJECT_SHAPES_DB_VERSION]);
+    expect(browser.asked).toEqual([undefined, PROJECT_SHAPES_LEGACY_DB_VERSION]);
+    expect(browser.state.index).toBe(false);
+  });
+
+  it("reopens as it stands if another tab reached version 4 before creation at version 3", async () => {
+    const browser = browserWith(0, []);
+    const open = browser.factory.open.bind(browser.factory);
+    browser.factory.open = ((name: string, version?: number) => {
+      if (version === 3) Object.assign(browser.state, { version: 4, stores: BOTH, index: true });
+      return open(name, version);
+    }) as IDBFactory["open"];
+    const db = await openProjectShapesDatabase(browser.factory);
+    expect(db.version).toBe(4);
+    expect(browser.asked).toEqual([undefined, 3, undefined]);
   });
 
   it("leaves a database at version 3 alone when nobody has allowed the raise", async () => {
@@ -166,8 +191,6 @@ describe("opening the designs kept in the browser", () => {
     const start = vi.fn();
     const gate = { ...openGate(), raiseAllowed: () => false, start };
     await openProjectShapesDatabase(browserWith(PROJECT_SHAPES_DB_VERSION, BOTH).factory, gate);
-    expect(start).not.toHaveBeenCalled();
-    await openProjectShapesDatabase(browserWith(0, []).factory, gate);
     expect(start).not.toHaveBeenCalled();
     await openProjectShapesDatabase(browserWith(PROJECT_SHAPES_LEGACY_DB_VERSION, BOTH).factory, gate);
     expect(start).toHaveBeenCalledTimes(1);

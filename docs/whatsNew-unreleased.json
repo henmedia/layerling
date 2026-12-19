@@ -1,6 +1,23 @@
 [
   {
     "title": {
+      "en": "Please save and reload all open layerling tabs",
+      "da": "Gem og genindlæs alle åbne layerling-faner",
+      "de": "Bitte alle offenen layerling-Tabs speichern und neu laden"
+    },
+    "body": {
+      "en": "This version changes how designs are stored in your browser, so that large designs save faster. A tab that still runs version 1.205.0 or older cannot cope with the change and may then no longer be able to save. Designs that are already saved are not affected. To be safe, save your work, close all layerling tabs and windows and open layerling again. Tabs from version 1.206.0 on cope with the change.",
+      "da": "Denne version ændrer, hvordan design gemmes i din browser, så store design gemmes hurtigere. En fane, der stadig kører version 1.205.0 eller ældre, kan ikke håndtere ændringen og kan så måske ikke længere gemme. Design, der allerede er gemt, påvirkes ikke. For en sikkerheds skyld: Gem dit arbejde, luk alle layerling-faner og -vinduer, og åbn layerling igen. Faner fra og med version 1.206.0 kan håndtere ændringen.",
+      "de": "Diese Version ändert, wie Entwürfe in deinem Browser gespeichert werden, damit große Entwürfe schneller gespeichert sind. Ein Tab, in dem noch Version 1.205.0 oder älter läuft, kommt mit der Umstellung nicht zurecht und kann dann womöglich nicht mehr speichern. Bereits gespeicherte Entwürfe sind nicht betroffen. Geh auf Nummer sicher: Speichere deine Arbeit, schließe alle Tabs und Fenster mit layerling und öffne layerling neu. Tabs ab Version 1.206.0 kommen mit der Umstellung zurecht."
+    },
+    "topic": {
+      "en": "Saving",
+      "da": "Gemning",
+      "de": "Speichern"
+    }
+  },
+  {
+    "title": {
       "en": "A body's pivot stays visible while not selected",
       "da": "Et legemes rotationspunkt forbliver synligt uden markering",
       "de": "Eigener Drehpunkt bleibt auch ohne Auswahl sichtbar"
@@ -39,23 +56,6 @@
     "guide": {
       "chapter": "measuring",
       "section": "referencePoints"
-    }
-  },
-  {
-    "title": {
-      "en": "Please save and reload all open layerling tabs",
-      "da": "Gem og genindlæs alle åbne layerling-faner",
-      "de": "Bitte alle offenen layerling-Tabs speichern und neu laden"
-    },
-    "body": {
-      "en": "This version changes how designs are stored in your browser, so that large designs save faster. A tab that still runs version 1.205.0 or older cannot cope with the change and may then no longer be able to save. Designs that are already saved are not affected. To be safe, save your work, close all layerling tabs and windows and open layerling again. Tabs from version 1.206.0 on cope with the change.",
-      "da": "Denne version ændrer, hvordan design gemmes i din browser, så store design gemmes hurtigere. En fane, der stadig kører version 1.205.0 eller ældre, kan ikke håndtere ændringen og kan så måske ikke længere gemme. Design, der allerede er gemt, påvirkes ikke. For en sikkerheds skyld: Gem dit arbejde, luk alle layerling-faner og -vinduer, og åbn layerling igen. Faner fra og med version 1.206.0 kan håndtere ændringen.",
-      "de": "Diese Version ändert, wie Entwürfe in deinem Browser gespeichert werden, damit große Entwürfe schneller gespeichert sind. Ein Tab, in dem noch Version 1.205.0 oder älter läuft, kommt mit der Umstellung nicht zurecht und kann dann womöglich nicht mehr speichern. Bereits gespeicherte Entwürfe sind nicht betroffen. Geh auf Nummer sicher: Speichere deine Arbeit, schließe alle Tabs und Fenster mit layerling und öffne layerling neu. Tabs ab Version 1.206.0 kommen mit der Umstellung zurecht."
-    },
-    "topic": {
-      "en": "Saving",
-      "da": "Gemning",
-      "de": "Speichern"
     }
   },
   {
