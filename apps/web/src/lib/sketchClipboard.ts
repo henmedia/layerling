@@ -209,14 +209,16 @@ export function freeSketchPasteOffset(profile: SketchProfile, clipboard: SketchC
   const roundUp = (value: number) => Math.max(gap, Math.ceil((value - 1e-9) / gap) * gap);
   const stepX = roundUp(extent.maxX - extent.minX + gap);
   const stepZ = roundUp(extent.maxZ - extent.minZ + gap);
-  const existingEdges = outlineEdges(profile.points, profile.segments);
+  // Sort both edge lists once by minX so each candidate checks touching pairs in a sweep instead of O(n * m).
+  const sortedPasted = [...pastedEdges].sort((a, b) => a.minX - b.minX);
+  const existingEdges = outlineEdges(profile.points, profile.segments).sort((a, b) => a.minX - b.minX);
 
   const fits = (offset: Vec) => {
     if (plate && (
       extent.minX + offset.x < plate.minX || extent.maxX + offset.x > plate.maxX ||
       extent.minZ + offset.z < plate.minZ || extent.maxZ + offset.z > plate.maxZ
     )) return false;
-    const moved = pastedEdges.map((entry) => edge(
+    const moved = sortedPasted.map((entry) => edge(
       { x: entry.from.x + offset.x, z: entry.from.z + offset.z },
       { x: entry.to.x + offset.x, z: entry.to.z + offset.z },
     ));
@@ -225,7 +227,25 @@ export function freeSketchPasteOffset(profile: SketchProfile, clipboard: SketchC
     const nearby = existingEdges.filter((entry) =>
       entry.maxX + PASTE_CLEARANCE >= movedBounds.minX && entry.minX - PASTE_CLEARANCE <= movedBounds.maxX &&
       entry.maxZ + PASTE_CLEARANCE >= movedBounds.minZ && entry.minZ - PASTE_CLEARANCE <= movedBounds.maxZ);
-    return !moved.some((pasted) => nearby.some((existing) => edgesTouch(pasted, existing, PASTE_CLEARANCE)));
+    const active: Edge[] = [];
+    let cursor = 0;
+    for (const pasted of moved) {
+      const limitX = pasted.maxX + PASTE_CLEARANCE;
+      while (cursor < nearby.length && nearby[cursor].minX <= limitX) {
+        active.push(nearby[cursor]);
+        cursor += 1;
+      }
+      let write = 0;
+      for (let index = 0; index < active.length; index += 1) {
+        const existing = active[index];
+        if (existing.maxX + PASTE_CLEARANCE < pasted.minX) continue;
+        active[write] = existing;
+        write += 1;
+        if (edgesTouch(pasted, existing, PASTE_CLEARANCE)) return false;
+      }
+      active.length = write;
+    }
+    return true;
   };
 
   for (let ring = 1; ring <= PASTE_SEARCH_RINGS; ring += 1) {

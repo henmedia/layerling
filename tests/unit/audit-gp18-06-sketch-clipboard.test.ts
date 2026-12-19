@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { copySketchSelection, pasteSketchClipboard } from "@/lib/sketchClipboard";
+import { copySketchSelection, freeSketchPasteOffset, pasteSketchClipboard } from "@/lib/sketchClipboard";
 import type { SketchProfile } from "@/types/layerling";
 
 function idFactory() {
@@ -60,5 +60,36 @@ describe("audit gp18-06: sketchClipboard selection on pre-existing crossings", (
       const pt = pasted.profile.points.find((p) => p.id === id)!;
       expect(pt.x).toBeCloseTo(15, 9);
     }
+  });
+
+  it("finds a free paste offset across blockers with curved and straight segments", () => {
+    const ring = (prefix: string, ox: number, oz: number): SketchProfile => ({
+      points: [
+        { id: `${prefix}a`, x: ox, z: oz, handleIn: { x: ox - 2, z: oz + 2 }, handleOut: { x: ox + 2, z: oz - 2 }, mode: "smooth" },
+        { id: `${prefix}b`, x: ox + 20, z: oz, handleIn: { x: ox + 18, z: oz - 2 }, handleOut: { x: ox + 22, z: oz + 2 }, mode: "smooth" },
+        { id: `${prefix}c`, x: ox + 20, z: oz + 20 },
+        { id: `${prefix}d`, x: ox, z: oz + 20 },
+      ],
+      segments: [
+        { id: `${prefix}ab`, startId: `${prefix}a`, endId: `${prefix}b`, kind: "bezier" },
+        { id: `${prefix}bc`, startId: `${prefix}b`, endId: `${prefix}c`, kind: "line" },
+        { id: `${prefix}cd`, startId: `${prefix}c`, endId: `${prefix}d`, kind: "line" },
+        { id: `${prefix}da`, startId: `${prefix}d`, endId: `${prefix}a`, kind: "line" },
+      ],
+    });
+    const base = ring("", 0, 0);
+    const rightBlocker = ring("r", 30, 0);
+    const belowBlocker = ring("b", 0, 40);
+    const profile: SketchProfile = {
+      points: [...base.points, ...rightBlocker.points, ...belowBlocker.points],
+      segments: [...base.segments, ...rightBlocker.segments, ...belowBlocker.segments],
+    };
+    const copied = copySketchSelection(profile, {
+      kind: "multiple",
+      pointIds: base.points.map((p) => p.id),
+      segmentIds: base.segments.map((s) => s.id),
+    })!;
+    const offset = freeSketchPasteOffset(profile, copied, { minX: -100, maxX: 100, minZ: -100, maxZ: 100 });
+    expect(offset).toEqual({ x: 30, z: 40 });
   });
 });
