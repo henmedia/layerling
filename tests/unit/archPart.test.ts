@@ -555,4 +555,29 @@ describe("building parts (archPart)", () => {
       }
     }
   }, 30_000);
+  it("keeps released v1.207.0 mesh triangle counts and volumes unchanged for saved designs", () => {
+    const meshVolume = (positions: Float32Array) => {
+      let vol6 = 0;
+      for (let i = 0; i < positions.length; i += 9) {
+        const x0 = positions[i], y0 = positions[i + 1], z0 = positions[i + 2];
+        const x1 = positions[i + 3], y1 = positions[i + 4], z1 = positions[i + 5];
+        const x2 = positions[i + 6], y2 = positions[i + 7], z2 = positions[i + 8];
+        vol6 += x0 * (y1 * z2 - z1 * y2) + y0 * (z1 * x2 - x1 * z2) + z0 * (x1 * y2 - y1 * x2);
+      }
+      return Math.abs(vol6) / 6;
+    };
+    const cases: readonly [string, Partial<WorkplaneShape>, number, number][] = [
+      ["erker", { archPartHeight: 20, archPartRelief: 3 }, 724, 2837.97],
+      ["cottage_reetgaube_eyebrow", { archPartWidth: 30, archPartHeight: 6 }, 1172, 514.44],
+      ["cottage_aussenkamin", { archPartHollow: true }, 1718, 9180.62],
+      ["cottage_aussenkamin", { archPartHollow: false }, 236, 8687.03],
+      ["blumenkastenfenster", { archPartHeight: 20 }, 414, 1163.61],
+    ];
+    for (const [model, extra, expectedTris, expectedVol] of cases) {
+      const shape = part({ archPartModel: model, ...extra });
+      const tris = archPartTriangles({ ...shape, ...archPartNaturalSize(shape) });
+      expect(tris.length / 9, `${model} ${JSON.stringify(extra)}`).toBe(expectedTris);
+      expect(meshVolume(tris), `${model} ${JSON.stringify(extra)}`).toBeCloseTo(expectedVol, 1);
+    }
+  });
 });

@@ -891,6 +891,59 @@ export function archPartOutlines(shape: ArchPartFields & Sized): Vec3[][] {
 
 /** Maximum distinct prism ids sent to `archPartSolid` so exact prepare stays under ~4 s and faster than mesh sewing. */
 export const ARCH_SOLID_MAX_IDS = 250;
+function polygonArea2D(pts: readonly [number, number][]) {
+  let a = 0;
+  for (let i = 0; i < pts.length; i += 1) {
+    const j = (i + 1) % pts.length;
+    a += pts[i][0] * pts[j][1] - pts[j][0] * pts[i][1];
+  }
+  return a * 0.5;
+}
+
+/** 0 = disjoint, 1 = strict interior crossing, 2 = touch or collinear overlap. */
+function segCross2D(a: readonly [number, number], b: readonly [number, number], c: readonly [number, number], d: readonly [number, number]) {
+  const rx = b[0] - a[0], ry = b[1] - a[1];
+  const sx = d[0] - c[0], sy = d[1] - c[1];
+  const denom = rx * sy - ry * sx;
+  const qpx = c[0] - a[0], qpy = c[1] - a[1];
+  if (Math.abs(denom) < 1e-12) {
+    if (Math.abs(qpx * ry - qpy * rx) > 1e-9) return 0;
+    const r2 = rx * rx + ry * ry;
+    if (r2 < 1e-14) return 0;
+    const t0 = (qpx * rx + qpy * ry) / r2;
+    const t1 = ((d[0] - a[0]) * rx + (d[1] - a[1]) * ry) / r2;
+    return Math.max(t0, t1) > 1e-7 && Math.min(t0, t1) < 1 - 1e-7 ? 2 : 0;
+  }
+  const t = (qpx * sy - qpy * sx) / denom;
+  const u = (qpx * ry - qpy * rx) / denom;
+  if (t > 1e-7 && t < 1 - 1e-7 && u > 1e-7 && u < 1 - 1e-7) return 1;
+  if (t >= -1e-7 && t <= 1 + 1e-7 && u >= -1e-7 && u <= 1 + 1e-7) return 2;
+  return 0;
+}
+
+/** Whether a 2D prism outline has non-zero area and no self-intersections other than a splittable bowtie quad. */
+function isUsableOutline2D(raw: readonly (readonly number[])[], allowBowtieQuad: boolean): boolean {
+  const pts: [number, number][] = [];
+  for (const p of raw) {
+    if (p.length < 2 || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) return false;
+    const prev = pts[pts.length - 1];
+    if (!prev || Math.hypot(p[0] - prev[0], p[1] - prev[1]) > 1e-7) pts.push([p[0], p[1]]);
+  }
+  while (pts.length > 1 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) <= 1e-7) pts.pop();
+  if (pts.length < 3 || Math.abs(polygonArea2D(pts)) < 1e-7) return false;
+  let strictCrossings = 0;
+  for (let i = 0; i < pts.length; i += 1) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    for (let j = i + 2; j < pts.length; j += 1) {
+      if (i === 0 && j === pts.length - 1) continue;
+      const hit = segCross2D(a, b, pts[j], pts[(j + 1) % pts.length]);
+      if (hit === 2) return false;
+      if (hit === 1) strictCrossings += 1;
+    }
+  }
+  if (strictCrossings === 0) return true;
+  return allowBowtieQuad && raw.length === 4 && pts.length === 4 && strictCrossings === 1;
+}
 
 /** Send only closed prisms in the editor's frame. If even one piece has no profile the entire part keeps its mesh. */
 export function archSolidPlan(shape: WorkplaneShape): ArchSolidPlan | null {
@@ -920,6 +973,15 @@ export function archSolidPlan(shape: WorkplaneShape): ArchSolidPlan | null {
   for (const piece of recipe) {
     if (!piece) return null;
     const { points: outline, axis, from, to } = piece;
+    if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from + 1e-7) return null;
+    if (!isUsableOutline2D(outline, !piece.top && !piece.bore)) return null;
+    if (piece.top) {
+      if (piece.top.length === 1) {
+        if (piece.top[0].length < 2 || !Number.isFinite(piece.top[0][0]) || !Number.isFinite(piece.top[0][1])) return null;
+      } else if (piece.top.length !== outline.length || !isUsableOutline2D(piece.top, false)) {
+        return null;
+      }
+    }
     points += outline.length;
     if (points > 1100) return null;
     const at = ([a, b]: number[], h: number) => (axis === "z" ? local(a, b, h) : axis === "y" ? local(a, h, b) : local(h, b, a));
@@ -929,14 +991,17 @@ export function archSolidPlan(shape: WorkplaneShape): ArchSolidPlan | null {
     if (!cut && build.toLocal && base.some((p) => Math.min(p.y, p.y + vector.y) < -1e-6)) trim = true;
     if (piece.bore) {
       const { x, z, radius } = piece.bore;
+      if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(radius) || radius <= 1e-7) return null;
       const ys = axis === "y" ? [from, to] : outline.map((p) => p[1]);
       const y = Math.min(...ys) - 1;
+      const height = Math.max(...ys) + 1 - y;
+      if (!Number.isFinite(height) || height <= 1e-7) return null;
       const origin = local(x, y, z),
         i = local(x + 1, y, z),
         j = local(x, y, z - 1),
         k = local(x, y + 1, z);
       const matrix = (["x", "y", "z"] as const).flatMap((a) => [i[a] - origin[a], j[a] - origin[a], k[a] - origin[a], origin[a]]);
-      prisms.push({ base, vector, bore: { radius, height: Math.max(...ys) + 1 - y, matrix } });
+      prisms.push({ base, vector, bore: { radius, height, matrix } });
     } else prisms.push({ base, vector, top: piece.top?.map((p) => at(p, to)) });
   }
   return { prisms, trim };
