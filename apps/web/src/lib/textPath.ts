@@ -271,6 +271,19 @@ export function textPathFromSketch(profile: SketchProfile, upright: boolean): { 
       if (curved) points[0].in = { x: into.x, z: into.z };
     } else points.push({ x: to.x, z: to.z, ...(curved ? { in: { x: into.x, z: into.z } } : {}) });
   });
+  // The walk may start an open line at either end. Read the way its sides were drawn, an unchanged curve comes back as
+  // it went in: read from its far end, Finish without a change made an undo step, and each visit turned it round again.
+  const forward = chain.steps.filter(({ segment, from }) => segment.startId === from.id).length;
+  if (!chain.closed && forward * 2 < chain.steps.length) {
+    points.reverse();
+    points.forEach((point) => {
+      const { in: before, out: after } = point;
+      delete point.in;
+      delete point.out;
+      if (after) point.in = after;
+      if (before) point.out = before;
+    });
+  }
   const path = normalizeTextPath({ points, closed: chain.closed, upright });
   return path ? { path } : { problem: "none" };
 }
