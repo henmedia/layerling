@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, nineteenth pass, part 14 (text):** Text: Hebrew and Arabic text over several lines kept its lines in the right order only in one direction; each line is now laid out on its own, so the first line stays on top and a line that starts with Hebrew or Arabic reads right to left (designs with such text show it right when they open).
+
 - **Whole-project check, nineteenth pass, part 4 (print and layer check):** Print and layer check: the print check no longer flags walls as too thin or stacked parts as floating far from the centre of the plate (a 0.8 mm wall measured 0.7998 mm at 2,500 mm), and the layer check is about 2x faster with the same findings (a cone of 1,000 layers 4.1 s -> 1.7 s, a tall cone of 4,000 layers 11.8 s -> 5.5 s).
 
 - **Whole-project check, nineteenth pass, part 12 (make exact):** Make exact: a mesh that cannot be made exact in time (a noisy torus, a box with a noisy torus) now stops after about 3 s instead of running on for more than 15-60 s, with the time message; flat low-poly bodies with many faces (terrains, faceted blocks) still build as before.
