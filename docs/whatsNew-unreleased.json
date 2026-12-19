@@ -277,6 +277,43 @@
   },
   {
     "title": {
+      "en": "Wall-System: slots open at the bottom, and eight-sided if you need them",
+      "da": "Vægsystem: slidser åbne forneden, og ottekantede hvis du har brug for det",
+      "de": "Wall-System: Schlitze unten offen, und achteckig, wenn du sie brauchst"
+    },
+    "body": {
+      "en": "A part with a Slot Back is set on a grid wall's pegs from above and hangs on its slots' stops. The slots used to open at the top, so such a part slid off again. They now open at the bottom, with the stop 12.5 mm below the top edge.\n\nFor walls whose own pegs are eight-sided, a new setting makes the slots eight-sided too.",
+      "da": "En del med Slot Back sættes ovenfra på et gittervægs tapper og hænger på slidsernes stop. Slidserne var før åbne foroven, så en sådan del gled af igen. Nu er de åbne forneden, med stoppet 12,5 mm under overkanten.\n\nTil vægge, hvis egne tapper er ottekantede, gør en ny indstilling også slidserne ottekantede.",
+      "de": "Ein Teil mit Schlitzrücken wird von oben auf die Zapfen einer Rasterwand gesetzt und hängt an den Anschlägen der Schlitze. Die Schlitze waren früher oben offen, sodass ein solches Teil wieder abrutschte. Jetzt sind sie unten offen, mit dem Anschlag 12,5 mm unter der Oberkante.\n\nFür Wände mit achteckigen Zapfen macht eine neue Einstellung auch die Schlitze achteckig."
+    },
+    "guide": {
+      "section": "skadis"
+    },
+    "topic": {
+      "en": "Shapes",
+      "da": "Former",
+      "de": "Formen"
+    }
+  },
+  {
+    "title": {
+      "en": "Surface texture: the patterns in groups",
+      "da": "Overfladetekstur: mønstrene i grupper",
+      "de": "Oberflächentextur: die Muster in Gruppen"
+    },
+    "body": {
+      "en": "The pattern list now stands in six groups under their headings: grip, geometric, fabric and rope, nature and materials, buildings, your own. The search keeps the headings of the groups it finds something in, and the arrow keys go on across a heading.",
+      "da": "Mønsterlisten står nu i seks grupper under deres overskrifter: greb, geometrisk, stof og reb, natur og materialer, bygninger, dine egne. Søgningen beholder overskrifterne på de grupper, den finder noget i, og piletasterne fortsætter hen over en overskrift.",
+      "de": "Die Musterliste steht jetzt in sechs Gruppen unter ihren Überschriften: Griff, Geometrisch, Stoff und Seil, Natur und Materialien, Gebäude, Eigene. Die Suche behält die Überschriften der Gruppen, in denen sie etwas findet, und die Pfeiltasten laufen über eine Überschrift hinweg."
+    },
+    "topic": {
+      "en": "Shapes",
+      "da": "Former",
+      "de": "Formen"
+    }
+  },
+  {
+    "title": {
       "en": "Gridfinity: a note for a whole unit in a drawer's padding",
       "da": "Gridfinity: en note om en hel enhed i en skuffes stribe",
       "de": "Gridfinity: ein Hinweis auf eine ganze Einheit im Ausgleich einer Schublade"
