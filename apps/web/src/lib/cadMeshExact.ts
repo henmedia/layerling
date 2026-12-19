@@ -156,12 +156,9 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   let gap = chordGap(seg);
   const ball = wholeSphere(cad, seg, meshVolume, meshArea, gap, options.debug);
   if (ball && meshesWhole(cad, ball, overdue, options.debug)) return { solid: ball, report: { ...summarizeSegmentation(seg), faces: cad.subShapeCount(ball, "face"), triangles: welded.triangles.length } };
-  if (welded.triangles.length > FACETED_MESH_TRIANGLES && seg.regions.length > welded.triangles.length / 2) {
+  if ((freeform || found.seg.timedOut) && welded.triangles.length > FACETED_MESH_TRIANGLES && seg.regions.length > welded.triangles.length / 2) {
     options.debug?.(`${seg.regions.length} faces for ${welded.triangles.length} triangles: not built`);
-    if (options.refuseFreeform) {
-      if (searchCut) throw new Error(EXACT_MESH_TIME_MESSAGE);
-      throw new Error(`${EXACT_MESH_FREEFORM_MESSAGE} (${Math.floor(100 * (1 - doubtful))} %)`);
-    }
+    if (options.refuseFreeform) throw new Error(EXACT_MESH_TIME_MESSAGE);
     return null;
   }
   for (let attempt = 0; attempt < (freeform ? 1 : 4); attempt += 1) {
