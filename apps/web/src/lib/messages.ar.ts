@@ -4396,7 +4396,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.plates": "الارتفاع (ألواح)",
   "brick.summary": "{width} × {depth} مم، وارتفاعها {height} مم مع النتوءات. اللوح ثلث القطعة.",
   "brick.angle": "الميل نحو {angle}°.",
-  "brick.compatHint": "يناسب نتوءات مكعبات LEGO® التي تملكها بالفعل. LEGO علامة تجارية لمجموعة LEGO التي لا ترعى layerling ولا تأذن به ولا تؤيده.",
+  "brick.compatHint": "يناسب نتوءات مكعبات LEGO®‎ التي تملكها بالفعل. LEGO علامة تجارية لمجموعة LEGO التي لا ترعى layerling ولا تأذن به ولا تؤيده.",
   "brick.warning.archTooShort": "يحتاج القوس إلى 3 نتوءات طولًا على الأقل؛ هذه قطعة عادية.",
   "brick.warning.pinHoleTooLow": "تحت 3 ألواح لا تتسع الثقوب جيدًا في القطعة.",
   "brick.warning.miniThin": "في المقاس الصغير جدًا سُمك الجدران 0.6 مم فقط: اطبع بفوهة دقيقة.",
