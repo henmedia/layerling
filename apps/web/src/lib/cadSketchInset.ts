@@ -1,4 +1,5 @@
 import { JoinType, type OcctKernel, type ShapeHandle } from "occt-wasm";
+import { hasCrackedOffsetMesh, MIN_OFFSET_EDGE } from "@/lib/cadSketchStroke";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { cadSketchRegions, type OrderedCadSketchPath } from "@/lib/sketchCadProfile";
 import { pathWire } from "@/lib/sketchCadWire";
@@ -20,15 +21,14 @@ function insetMoves(inset: SketchInset): Move[] {
   return moves;
 }
 
-/** An offset wire edge shorter than this, in mm, is a degenerate sliver from offsetWire2D that cracks the tessellated mesh. */
-const MIN_OFFSET_EDGE = 1e-4;
-
 /** One outline moved by each step in turn; a hole's outline moves the other way, so the material does the same. Null when the kernel cannot. */
-function movedLoop(cad: OcctKernel, path: OrderedCadSketchPath, moves: Move[], sign: 1 | -1): ShapeHandle | null {
+function movedLoop(cad: OcctKernel, path: OrderedCadSketchPath, moves: Move[], sign: 1 | -1, state: { microEdge: boolean }): ShapeHandle | null {
   let wire = pathWire(cad, path);
   const base = cad.getSurfaceArea(cad.makeFace(wire));
   for (const move of moves) wire = cad.offsetWire2D(wire, move.delta * sign, move.join);
-  if (moves.length > 0 && cad.getSubShapes(wire, "edge").some((edge) => cad.curveLength(edge) < MIN_OFFSET_EDGE)) return null;
+  if (moves.length > 0 && !state.microEdge && cad.getSubShapes(wire, "edge").some((edge) => cad.curveLength(edge) < MIN_OFFSET_EDGE)) {
+    state.microEdge = true;
+  }
   const face = cad.makeFace(wire);
   const area = cad.getSurfaceArea(face);
   // An outline set in shrinks and an opening grows; a collapsed or turned-inside-out offset is no result.
@@ -53,19 +53,28 @@ export function buildInsetSketchSolid(cad: OcctKernel, profile: SketchProfile, i
   if (inset.radius > 0 && (regions.length > 1 || regions.some((region) => region.holes.length > 0))) return null;
   const moves = insetMoves(inset);
   try {
+    const state = { microEdge: false };
     let result: ShapeHandle | null = null;
     for (const region of regions) {
-      const outer = movedLoop(cad, region.outer, moves, 1);
+      const outer = movedLoop(cad, region.outer, moves, 1, state);
       if (!outer) return null;
       let piece = cad.extrude(outer, 0, height, 0);
       for (const hole of region.holes) {
-        const opening = movedLoop(cad, hole, moves, -1);
+        const opening = movedLoop(cad, hole, moves, -1, state);
         if (!opening) return null;
         piece = cad.cut(piece, cad.translate(cad.extrude(opening, 0, height + 2, 0), 0, -1, 0));
       }
       result = result ? cad.fuse(result, piece) : piece;
     }
     if (!result || !cad.isValid(result) || !(cad.getVolume(result) > 1e-9)) return null;
+    if (state.microEdge && hasCrackedOffsetMesh(cad, result, profile)) {
+      try {
+        cad.release(result);
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
+      }
+      return null;
+    }
     return result;
   } catch (error) {
     // A kernel that has crashed is for the caller to reset; any other failure is the polygon route's to handle.

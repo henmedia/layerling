@@ -338,4 +338,50 @@ describe("Audit gp17-01: Seeded sketch pipeline (2D edits -> 3D CAD -> STEP -> r
 
     expect(leakedHandles).toEqual([]);
   });
+
+  it("keeps exact stroke/inset solids when an offset micro-edge tessellates soundly, and falls back only when it cracks", async () => {
+    // Seeded freehand spline whose round offset emits a < 1e-4 mm wire edge:
+    // at w=1.2 (stroke) and d=2, r=1.5 (inset) it tessellates soundly and must keep its exact body;
+    // at w=0.4 (stroke) the sliver cracks the mesh and must fall back.
+    const rng = makeRng(20261219);
+    const genId = makeIdGen("micro");
+    const n = 24 + Math.floor(rng() * 18);
+    const freq1 = 2 + Math.floor(rng() * 4);
+    const freq2 = 3 + Math.floor(rng() * 5);
+    const amp1 = 0.08 + rng() * 0.22;
+    const amp2 = 0.04 + rng() * 0.12;
+    const phase = rng() * Math.PI * 2;
+    const rBase = 16 + rng() * 12;
+    const samples: FreehandSample[] = Array.from({ length: n }, (_, k) => {
+      const a = (k / n) * Math.PI * 2;
+      const r = rBase * (1 + amp1 * Math.sin(freq1 * a + phase) + amp2 * Math.cos(freq2 * a));
+      return { x: Math.cos(a) * r, z: Math.sin(a) * r };
+    });
+    samples.push({ ...samples[0] });
+    const fh = freehandStroke(samples, { tolerance: 0.4 + rng() * 0.6, closeReach: 4 }, genId)!;
+    const profile = addFreehandStroke({ points: [], segments: [] }, fh, 2).profile;
+
+    const soundStrokeSpec: SketchStroke = { width: 1.2, align: "center", join: "round", cap: "flat" };
+    const soundInsetSpec: SketchInset = { distance: 2, radius: 1.5 };
+    const crackedStrokeSpec: SketchStroke = { width: 0.4, align: "center", join: "round", cap: "flat" };
+
+    kernel.releaseAll();
+    expect(buildStrokedSketchSolid(kernel, profile, soundStrokeSpec, 6)).not.toBeNull();
+    kernel.releaseAll();
+    expect(buildInsetSketchSolid(kernel, profile, soundInsetSpec, 6)).not.toBeNull();
+    kernel.releaseAll();
+    expect(buildStrokedSketchSolid(kernel, profile, crackedStrokeSpec, 6)).toBeNull();
+    kernel.releaseAll();
+
+    const soundStroke = await cadShapeFromSketchProfile({ ...profile, stroke: soundStrokeSpec }, 6);
+    assertShapeLaws(soundStroke, false);
+
+    const soundInset = await cadShapeFromSketchProfile({ ...profile, inset: soundInsetSpec }, 6);
+    assertShapeLaws(soundInset, false);
+
+    const crackedStroke = await cadShapeFromSketchProfile({ ...profile, stroke: crackedStrokeSpec }, 6);
+    assertShapeLaws(crackedStroke, false);
+
+    expect(leakedHandles).toEqual([]);
+  });
 });
