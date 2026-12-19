@@ -53,7 +53,15 @@ export function getViewCubePosition(): ViewCubePosition {
 
 export function subscribeToViewCubePosition(listener: () => void) {
   listeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== VIEW_CUBE_POSITION_STORAGE_KEY && event.key !== null) return;
+    currentViewCubePosition = readStoredViewCubePosition();
+    applyViewCubePosition(currentViewCubePosition);
+    listener();
+  };
+  if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
+    if (typeof window !== "undefined") window.removeEventListener("storage", onStorage);
   };
 }

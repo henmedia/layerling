@@ -217,7 +217,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ![שני גלילים עם מרקם משטח: חלת דבש וחירוץ.](shot:surface-texture)
 
-1. בחרו את {{ui:inspector.surfacePattern}}, את {{ui:inspector.surfaceSpacing}} ואת {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} קובע אם הדגם חודר לתוך הגוף או בולט ממנו. עבור {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} בוחר בין {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} ו-{{ui:surfaceTexture.bumpFlat}}. תחת {{ui:inspector.surfaceBumpGrid}} הן ממוקמות {{ui:surfaceTexture.bumpGridStaggered}}, כשכל שורה שנייה מוזזת בחצי מרווח, או ב-{{ui:surfaceTexture.bumpGridStraight}}.
+1. בחרו את {{ui:inspector.surfacePattern}}, את {{ui:inspector.surfaceSpacing}} ואת {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} קובע אם הדגם חודר לתוך הגוף או בולט ממנו. עבור {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} בוחר בין {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} ו-{{ui:surfaceTexture.bumpFlat}}. תחת {{ui:inspector.surfaceBumpGrid}} הן ממוקמות {{ui:surfaceTexture.bumpGridStaggered}}, כשכל שורה שנייה מוזזת בחצי מרווח, או ב-{{ui:surfaceTexture.bumpGridStraight}}. הרשימה מציגה את הדוגמאות בקבוצות: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} ו{{ui:inspector.surfacePatternGroupOwn}}.
 2. תחת {{ui:inspector.surfaceProjection}}, בחרו {{ui:surfaceTexture.cylinder}} עבור גופים עגולים כמו כוס, ידית סיבובית או ידית. הדגם עובר סביב ה-{{ui:inspector.surfaceAxis}}, והמרווח מעוגל מעט כך שמספר שלם של חריצים או תאים מקיף את הגוף: הדגם נסגר ללא תפר. {{ui:surfaceTexture.allRound}} מתאים לגופים שאינם עגולים, {{ui:surfaceTexture.flatProjection}} למכסה או ללוח הנראים מלמעלה. השאירו על {{ui:surfaceTexture.auto}} ו-layerling יבחר עבורכם: {{ui:surfaceTexture.cylinder}} בגופים עגולים ובגופים זוויתיים העומדים זקופים, כמו קופסה - הדגם עוקב אז אחרי המתאר ועובר סביב הקצוות ללא תפר, ודגם בולט מתכופף סביבם -, {{ui:surfaceTexture.allRound}} בגופים זוויתיים אחרים. על כדור או על גוף אחר שעגול מכל הצדדים, דוגמה שמונחת סביב הציר נדחסת כלפי מעלה ונפגשת שם בצורת כוכב. עבור {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} ו-{{ui:surfaceTexture.topographic}} יש לכן {{ui:surfaceTexture.even}}, ש-{{ui:surfaceTexture.auto}} כבר בוחר על כדור ועל גופים כיפתיים דומים: הדוגמה מתפזרת באופן אחיד על פני המשטח עצמו, גדולה למעלה כמו באמצע. כשהערך של {{ui:inspector.surfaceTopFree}} הוא 0, היא מגיעה עד לראש.
 3. לחצו על {{ui:inspector.surfaceApply}}. גוף גדול לוקח כמה שניות; אפשר להמשיך לעבוד בינתיים.
 
@@ -336,7 +336,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 {{ui:inspector.pattiesSvg}}, מתחת להגדרות, שומר את קצה הלוח ואת כל דמות כציור במילימטרים, למכונת חיתוך בלייזר או לפלוטר חיתוך.
 
-לוח דגם הוא רשת משולשים, כמו דגם מיובא: אפשר לקבץ אותו, לחתוך אותו ולייצא אותו כ-STL או 3MF, וייצוא STEP משמיט אותו.
+לוח דגם הוא גוף מדויק: הוא מקבל עיגולי קצה, פאזות וחורים ונכנס לייצוא STEP. דגמים גדולים מאוד נשארים רשת משולשים, שאפשר עדיין לקבץ, לחתוך ולייצא כ-STL או 3MF.
 
 ## מסגרת לתמונה
 
@@ -353,13 +353,14 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 השורה שמתחת להגדרות אומרת מה הגודל המרבי של הזכוכית, הפספרטו והגב, כמה מהתמונה נראה וכמה עמוק השקע. כשהשקע צריך יותר מקום ממה שיש בסרגל, הסרגל נבנה גבוה או רחב יותר, וגם את זה השורה אומרת.
 
-בינתיים אפשר לחתוך מסגרת גדולה ממשטח ההדפסה בעזרת {{ui:editor.tool.split}}. מסגרת לתמונה היא רשת משולשים, כמו דגם מיובא: אפשר לקבץ אותה, לחתוך אותה ולייצא אותה כ-STL או 3MF, וייצוא STEP משמיט אותה.
+בינתיים אפשר לחתוך מסגרת גדולה ממשטח ההדפסה בעזרת {{ui:editor.tool.split}}. מסגרת לתמונה עם שפה חיצונית חלקה היא גוף מדויק: היא מקבלת עיגולי קצה, פאזות וחורים ונכנסת לייצוא STEP. מסגרות עם שפה חיצונית מעוטרת נשארות רשת משולשים, שאפשר עדיין לקבץ, לחתוך ולייצא כ-STL או 3MF.
 
 ## רכיבי בניין לדגמי בתים
 
 דלתות, חלונות, חזיתות חנויות, חלונות גג, ארובות, גרגוילים ושלטים לדגם של בית או למסילת רכבת דגם: בספרייה הם נמצאים תחת {{ui:library.section.architecture}}, אריח אחד לכל סגנון. אריח מכניס רכיב בסגנון שלו; בכרטיס של הרכיב אפשר לבחור תחת {{ui:archPart.model}} כל אחד מ-62 הרכיבים, ולצמצם את הבחירה עם {{ui:archPart.style}} או עם מילה ב-{{ui:archPart.search}}. הרכיב נבנה מההגדרות שלו, כך שאפשר לשנות הכול בכל רגע:
 
 - {{ui:archPart.width}} ו-{{ui:archPart.height}} בונים את הרכיב מחדש בגודל הזה, כך שקשתות ולבנים שומרות על צורתן. משיכה בידיות רק מותחת אותו.
+- {{ui:archPart.scale}} קובע את קנה המידה של רכבות הדגם שבו החלק נבנה: O,‏ H0,‏ TT,‏ N, או {{ui:archPart.scaleOwn}} לכל קנה מידה אחר, למשל 1:100. הקטלוג משורטט בקנה מידה O ‏(1:45); בקנה מידה אחר {{ui:archPart.width}}, {{ui:archPart.height}} ו{{ui:archPart.relief}} קטנים או גדלים יחד, והחלק הבא שתיקחו מהספרייה יתחיל באותו קנה מידה. כאשר {{ui:inspector.keepProportions}} מופעל, ערך חדש ב{{ui:archPart.width}} לוקח איתו את {{ui:archPart.height}} ואת {{ui:archPart.relief}}, וגם להפך; [[Shift]]+[[Enter]] בשדה עושה את אותו הדבר לשינוי אחד.
 - השורות שמתחת מראות מה יש לרכיב הזה: {{ui:archPart.relief}}, החלוקה שלו (שפרוסים, לוחות, קרשים), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} לחלון גג, {{ui:archPart.text}} לשלט, {{ui:archPart.hollow}} עם {{ui:archPart.smokeDia}} למחולל עשן, ו-{{ui:archPart.openPanes}} כדי להכניס מאחור יריעה שקופה.
 - {{ui:archPart.bevel}}: אדני החלונות והכרכובים משופעים מלמטה, כך שהרכיב מודפס בלי תמיכות.
 - {{ui:archPart.barWidth}} (חלונות ודלתות עם שפרוסים): כמה רחבים השפרוסים. בלי ערך משלהם הם הולכים לפי הגודל ונעשים דקים בחלון קטן. לפיה של 0.4 מ"מ הגדר 0.8 עד 1 מ"מ, והם יודפסו גם בחלון של 12 × 8 מ"מ. הקטן את החלון דרך {{ui:archPart.width}} ו-{{ui:archPart.height}}: משיכה במסגרת מותחת גם את השפרוסים.
@@ -451,3 +452,9 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 במבט מלמעלה החריץ מצביע הרחק ממכם: סובבו את הצורה כך שיצביע לראש החלק כפי שהוא ייתלה. התקרה השטוחה של התא היא גשר קצר, שמודפס בלי תמיכות.
 
 ![תליית חור מנעול כחור, עם חור לראש, אורך חריץ, חריץ לקנה ושפה במאפיינים.](shot:keyhole)
+
+## לבני בנייה
+
+תחת {{ui:library.section.bricks}} יש בספרייה לבני הרכבה שמתאימות לבליטות של הלבנים שכבר יש לכם: לוחות, לבנים, אריחים, לוחות בסיס, שיפועים, לבנים עגולות, חרוטים, לוחות פינה, קשתות ולבנים עם חורים. במאפיינים {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} ו-{{ui:brick.plates}} נותנים כל גודל, ו-{{ui:brick.play}} מתאים את ההתאמה למדפסת שלכם. נוצרים רק חלקים פשוטים, בלי כיתוב על הבליטות ובלי שם יצרן. הדפיסו את הלבנים כשהבליטות למעלה, בלי תמיכות.
+
+מתאים לפינים של קוביות LEGO®‎ שכבר יש לך. LEGO הוא סימן מסחרי של קבוצת LEGO, שאינה מממנת, מאשרת או תומכת ב-layerling.

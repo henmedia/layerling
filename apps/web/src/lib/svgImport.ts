@@ -22,6 +22,7 @@ const svgLoader = new SVGLoader();
 type SvgPathStyle = {
   fill?: string;
   fillOpacity?: number;
+  fillRule?: string;
   opacity?: number;
   stroke?: string;
   strokeOpacity?: number;
@@ -885,7 +886,13 @@ function extrusionProfileFromPath(path: THREE.ShapePath) {
   profile.color.copy(path.color);
   profile.subPaths.push(...closedSubPaths);
   const userData = (path as THREE.ShapePath & { userData?: { style?: SvgPathStyle; node?: Element } }).userData;
-  (profile as THREE.ShapePath & { userData?: { style?: SvgPathStyle; node?: Element } }).userData = userData;
+  // A closed-stroke path has fill="none", so fill-rule was never visually relevant in the drawing; ShapePath.toShapes
+  // defaults to "nonzero" and would drop a same-winding inner hole unless we default stroke profiles to "evenodd"
+  // (matching pre-r185 SVGLoader.createShapes and separate closed-stroke elements).
+  (profile as THREE.ShapePath & { userData?: { style?: SvgPathStyle; node?: Element } }).userData = {
+    ...userData,
+    style: { ...userData?.style, fillRule: userData?.style?.fillRule ?? "evenodd" },
+  };
   return profile;
 }
 
@@ -1754,19 +1761,33 @@ function holeRingKey(hole: THREE.Path): string {
 }
 
 /**
- * Checks whether a shape carries exact coincident holes before passing it to Three.js ExtrudeGeometry (Earcut).
- * A shape with duplicate identical holes always fails solid validation and gets skipped, but repeated identical
- * paths in an SVG stack many coincident holes onto the same parent where Earcut hangs (>20 s on 4x repeats).
+ * Resolves exact coincident holes under EvenOdd parity before passing a shape to Three.js ExtrudeGeometry (Earcut).
+ * Repeated identical holes otherwise hang Earcut (>20 s on 4x repeats) and fail solid validation; cancelling even
+ * multiplicities and deduplicating odd ones matches Manifold's EvenOdd CrossSection (e.g. stacked bodies exported by
+ * toSvgTopEdges where the base's cutout coincides with the boss's outer ring). Shapes without duplicate holes are
+ * returned unchanged.
  */
-function hasDuplicateHoles(shape: THREE.Shape): boolean {
-  if (shape.holes.length <= 1) return false;
-  const seen = new Set<string>();
+function shapeWithEvenOddHoles(shape: THREE.Shape): THREE.Shape | null {
+  if (shape.holes.length <= 1) return null;
+  const counts = new Map<string, { hole: THREE.Path; count: number }>();
+  let hasDuplicates = false;
   for (const hole of shape.holes) {
     const key = holeRingKey(hole);
-    if (seen.has(key)) return true;
-    seen.add(key);
+    const entry = counts.get(key);
+    if (entry) {
+      entry.count += 1;
+      hasDuplicates = true;
+    } else {
+      counts.set(key, { hole, count: 1 });
+    }
   }
-  return false;
+  if (!hasDuplicates) return null;
+  const resolved = shape.clone();
+  resolved.holes = [];
+  for (const { hole, count } of counts.values()) {
+    if (count % 2 === 1) resolved.holes.push(hole);
+  }
+  return resolved;
 }
 
 export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
@@ -1778,11 +1799,15 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
     throw new Error("SVG has no readable visible filled or closed-stroke paths");
   }
 
-  // A damaged path that cannot be read is left out and counted with the others below.
+  // A damaged path that cannot be read is left out and counted with the others below. three.js before r185 threw on
+  // one whose numbers run out of range (a radius of 1e400); ShapePath.toShapes gives it back with points at infinity.
   let unreadablePaths = 0;
+  const finite = (outline: THREE.Path) => outline.getPoints().every((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
   const sourceShapes = profilePaths.flatMap((path) => {
     try {
-      return SVGLoader.createShapes(path);
+      const pathShapes = path.toShapes();
+      if (!pathShapes.every((shape) => finite(shape) && shape.holes.every(finite))) throw new Error("The path has points out of range");
+      return pathShapes;
     } catch {
       unreadablePaths += 1;
       return [];
@@ -1810,11 +1835,7 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
     skippedShapes = kernelBuild.skippedShapes;
   }
 
-  for (const shape of kernelAnalysis ? [] : shapes) {
-    if (hasDuplicateHoles(shape)) {
-      skippedShapes += 1;
-      continue;
-    }
+  const extrudeFallbackShape = (shape: THREE.Shape): boolean => {
     const rawGeometry = new THREE.ExtrudeGeometry(shape, {
       depth: SVG_EXTRUSION_DEPTH,
       bevelEnabled: false,
@@ -1843,11 +1864,28 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
       // A loop, not push(...list): a detailed outline has more numbers than a call can take (#340).
       for (let index = 0; index < candidatePositions.length; index += 1) rawPositions.push(candidatePositions[index]);
       acceptedAnalyses.push(candidateAnalysis);
-    } else {
-      skippedShapes += 1;
     }
     if (geometry !== rawGeometry) geometry.dispose();
     rawGeometry.dispose();
+    return Boolean(candidateAnalysis);
+  };
+
+  const duplicateHoleShapes: THREE.Shape[] = [];
+  for (const shape of kernelAnalysis ? [] : shapes) {
+    const resolved = shapeWithEvenOddHoles(shape);
+    if (resolved) {
+      duplicateHoleShapes.push(resolved);
+      skippedShapes += 1;
+      continue;
+    }
+    if (!extrudeFallbackShape(shape)) skippedShapes += 1;
+  }
+  // Only when skipping duplicate-hole shapes left nothing at all (e.g. stacked bodies exported by toSvgTopEdges where
+  // the base's cutout coincides with the boss's outer ring), retry them with EvenOdd-resolved holes as Manifold does.
+  if (!rawPositions.length && duplicateHoleShapes.length) {
+    for (const resolved of duplicateHoleShapes) {
+      if (extrudeFallbackShape(resolved)) skippedShapes -= 1;
+    }
   }
 
   if (!rawPositions.length) throw new Error("SVG has no filled contours that can be converted into a solid");

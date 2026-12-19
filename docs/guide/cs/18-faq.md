@@ -136,6 +136,12 @@ Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
 
 Více: [Úroveň detailů](chapter:view-and-workplane#uroven-detailu)
 
+### Mohu přesunout panely nástrojů nebo nabídky na druhý monitor?
+
+Ne. Protože layerling běží v prohlížeči a ne jako nativní desktopová aplikace, prohlížeče nedovolují přetahovat panely mimo okno prohlížeče na jinou obrazovku a omezují vyskakovací i samostatná okna, protože bývají zneužívána – navíc se každý prohlížeč chová jinak. Přesunutí interaktivních nabídek do samostatných oken prohlížeče by také narušilo přetahování tvarů na pracovní plochu, odvádělo by fokus klávesnice od klávesových zkratek a přinášelo chyby závislé na prohlížeči. Pro dva monitory použijte {{ui:camera.secondView}} na liště pohledu, které otevře druhý 3D pohled na návrh ve vlastním okně; uvnitř hlavního okna lze panely nástrojů libovolně přesouvat nebo sbalit, aby zůstalo místo pro pracovní plochu.
+
+Více: [Druhý pohled ve vlastním okně](chapter:view-and-workplane#druhy-pohled-ve-vlastnim-okne)
+
 ## AI
 
 ### Jak AI nastavím nejsnáze?
@@ -454,7 +460,7 @@ Více: [Export](chapter:files-and-saving#export)
 
 ### Proč je moje STL desetkrát větší nebo menší?
 
-Soubor STL nenese žádnou jednotku, jen holá čísla. layerling je zapisuje v milimetrech. Program, který je čte jako centimetry, ukáže model desetkrát větší. Zvolte v něm při importu milimetry, nebo exportujte 3MF, který jednotku uvádí. Je-li velký i 3MF, zkontrolujte jednotku v layerlingu: při {{ui:scale.centimeters}} v {{ui:workspace.title}} znamená 10 tedy 100 mm.
+Soubor STL nenese žádnou jednotku, jen holá čísla. layerling je zapisuje v milimetrech. Program, který je čte jako centimetry, ukáže model desetkrát větší. Zvolte v něm při importu milimetry, nebo exportujte 3MF, který jednotku uvádí. Je-li velký i 3MF, zkontrolujte jednotku v layerlingu: při {{ui:scale.centimeters}} v {{ui:workspace.title}} znamená 10 tedy 100 mm. Pokud program čte čísla jako palce, model se zobrazí 25,4krát větší: díl vysoký 3,5 palce (88,9 mm) přijde jako asi 90 palců. Zvolte tam také milimetry.
 
 Více: [Export](chapter:files-and-saving#export)
 

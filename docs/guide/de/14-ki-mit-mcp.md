@@ -164,6 +164,9 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_add_reference_points` | setzt Bezugspunkte - auf Mitte, Ecken oder Kantenmitten von Objekten oder an genauen Stellen -, an denen Formen einrasten |
 | `layerling_list_reference_points` | listet die Bezugspunkte mit Kennung und Lage auf |
 | `layerling_remove_reference_points` | löscht Bezugspunkte nach Kennung oder alle |
+| `layerling_add_guide_lines` | setzt gestrichelte Hilfslinien parallel zu Kanten der Oberseite (mit Abstand in mm) oder zwischen genauen Koordinaten, an denen Formen einrasten |
+| `layerling_list_guide_lines` | listet die Hilfslinien mit ihren Kennungen und Endpunkten auf |
+| `layerling_remove_guide_lines` | löscht Hilfslinien anhand ihrer Kennung oder alle auf einmal |
 | `layerling_list_notes` | liest die Notizen des Nutzers mit Text, dem Körper, an dem jede hängt, und ob sie ein Auftrag für die KI ist |
 | `layerling_wait_for_notes` | wartet, bis du an einer Notiz {{ui:note.forAi}} ankreuzt, und gibt den Auftrag sofort weiter |
 | `layerling_add_note` | setzt eine Notiz ans Modell, an einen Körper geheftet oder frei auf der Arbeitsebene |
@@ -182,6 +185,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_delete_custom_shape` | entfernt eine eigene Form; eingesetzte Körper bleiben |
 | `layerling_show_workplane` | blendet die Platte mit ihrem Gitter aus und wieder ein, etwa für ein Bild der Unterseite (nur die Ansicht) |
 | `layerling_focus_mode` | schaltet den Fokusmodus ein und aus: blendet Titel- und Fußzeile für mehr Platz aus (nur der Rahmen des Editors) |
+| `layerling_view_mode` | schaltet die Vorschau (Leisten und Fenster weg, Arbeitsebene bleibt) oder die Präsentation (nur das Modell, Vollbild) ein und aus |
 | `layerling_detail_level` | liest oder setzt den Detailgrad von Editor oder Skizze: wie viele Hilfsanzeigen rund um das Modell gezeichnet werden (nur die Ansicht) |
 | `layerling_set_section_view` | schneidet die Ansicht entlang einer Ebene auf, um ins Innere zu sehen (nur die Ansicht, nichts wird zerteilt) |
 | `layerling_measurements` | blendet die Messungen des Maßbands ein oder aus und listet sie mit ihren Längen auf; dazu die Maße um die Auswahl, wie [[Q]]; tippt auch eine Länge für eine Messung ein, die den Körper an ihrem Ende verschiebt wie ein Klick auf ihre Zahl |

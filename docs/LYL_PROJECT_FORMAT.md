@@ -28,7 +28,7 @@ project.lyl
 - `metadata`: project name, source project ID, units, timestamps, and the design's description from the start page when it has one (`description`, optional; older readers pass over it)
 - `assets`: path, type, byte length, SHA-256, source format, and media type
 - `fonts`: embedded custom font glyph subsets (up to 64 fonts, optional; see below)
-- `states`: explicit root node IDs, editable object graphs, and per-state notes (`notes`, optional) for the active scene and undo/redo states
+- `states`: explicit root node IDs, editable object graphs, and per-state notes (`notes`, optional) for the active scene and undo/redo states. Entries in `notes` may carry `kind: "point"` for a reference point at `(x, y, z)`, or `kind: "line"` with a second endpoint (`x2`, `y2`, `z2`) for a guide line (Discussion #128); both have no text or anchor, travel with the undo history and state fingerprint, and older readers pass over the unknown fields safely.
 - `history`: ordered state references, selection and workplane (`workplane`, optional) per state, the time each state was recorded (`recordedAt`, ISO 8601, optional - older packages carry none), for a step that changed the build plates or their layout together with the bodies the plate state before and after it (`plates: { before, after, layoutBefore?, layoutAfter? }`, optional - a step without it leaves the plates, as in older packages), and current undo/redo index
 - `sketches`: sketch/extrusion indexes
 - `features`: supported group, subtraction, intersection, mirror, sketch-extrusion, sketch-revolve, sketch-sweep, fillet, chamfer, chamfillet, shell, offset, and delete-face operations used by the active project

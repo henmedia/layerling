@@ -960,9 +960,13 @@ export function gridfinityDrawerMax(shape: Pick<GridfinityShapeFields, "gridfini
   return gridfinityMaxUnits(shape) * GRIDFINITY_GRID + 2 * MAX_GRIDFINITY_PADDING + GRIDFINITY_DRAWER_CLEARANCE;
 }
 
-/** The drawer a baseplate fills (#455): its size and the 0.5 mm it leaves. */
+/** The drawer a baseplate fills (#455): its size less any GridFlock puzzle reach, plus the 0.5 mm it leaves. */
 export function gridfinityDrawerSize(shape: GridfinityShapeFields) {
-  return { width: Math.round((shape.width + GRIDFINITY_DRAWER_CLEARANCE) * 100) / 100, depth: Math.round(((shape.depth ?? shape.width) + GRIDFINITY_DRAWER_CLEARANCE) * 100) / 100 };
+  const reach = gridfinityPuzzleReach(shape);
+  return {
+    width: Math.round((shape.width - reach.left - reach.right + GRIDFINITY_DRAWER_CLEARANCE) * 100) / 100,
+    depth: Math.round(((shape.depth ?? shape.width) - reach.back - reach.front + GRIDFINITY_DRAWER_CLEARANCE) * 100) / 100,
+  };
 }
 
 /**
@@ -984,6 +988,29 @@ export function gridfinityDrawerPatch(shape: GridfinityShapeFields, axis: "x" | 
   const sides = { [GRIDFINITY_PADDING_KEYS[first]]: Math.min(most, half) / 100, [GRIDFINITY_PADDING_KEYS[second]]: Math.min(most, rest - half) / 100 } as Partial<Record<(typeof GRIDFINITY_PADDING_KEYS)[GridfinityWall], number>>;
   const { width, depth } = gridfinitySize("baseplate", { ...gridfinityUnits(shape), [axis]: count }, false, GRIDFINITY_GRID, gridfinityGrowth({ ...shape, ...sides }));
   return { ...sides, width, depth };
+}
+
+/**
+ * A whole unit of a drawer in a baseplate's padding (Discussion #2663): filling a drawer gives the plate at most 6 units, or
+ * 12 with Large plate, and the rest as padding. For each axis: the units the drawer has room for, the most the plate takes,
+ * the two paddings, whether the drawer may hold more and the drawer of a plate with the most units, or none. Counted from
+ * the units and the padding, not the box, as a puzzle's tabs reach past the drawer's wall.
+ */
+export function gridfinityDrawerRoom(shape: GridfinityShapeFields) {
+  // An outline plate keeps the padding it had but fills its outline.
+  const padding = normalizeGridfinityOutline(shape.gridfinityOutline) ? NO_GRIDFINITY_PADDING : gridfinityPadding(shape);
+  const count = gridfinityUnits(shape);
+  const takes = gridfinityMaxUnits(shape);
+  const drawer = takes * GRIDFINITY_GRID + GRIDFINITY_DRAWER_CLEARANCE;
+  const axis = (units: number, first: number, second: number) => {
+    // 41 mm on both sides, the most a drawer typed in leaves: the drawer may be larger than shown. Otherwise a whole unit of
+    // padding puts 21 mm or more on one side, which takes a row of half cells.
+    const clamped = first === MAX_GRIDFINITY_PADDING && second === MAX_GRIDFINITY_PADDING;
+    if (first + second < GRIDFINITY_GRID || (shape.gridfinityHalfCells === true && !clamped)) return null;
+    // A plate of 6 units may be one of 12 with Large plate switched off, which keeps the padding, and perhaps on again.
+    return { units: units + 1, takes, first, second, atLeast: clamped || units === MAX_GRIDFINITY_UNITS, drawer };
+  };
+  return { x: axis(count.x, padding.left, padding.right), z: axis(count.z, padding.back, padding.front) };
 }
 
 /** An inside narrower than this (mm) would not print: the bin is solid instead. */

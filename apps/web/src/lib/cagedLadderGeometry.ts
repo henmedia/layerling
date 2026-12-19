@@ -12,6 +12,11 @@ import { cagedLadderLayout, type CagedLadderFields, type CagedLadderLayout } fro
  */
 
 type Plan = { x: number; z: number }[];
+/**
+ * One piece of the ladder standing from y0 to y1: an outline in the plan pushed up, or a hoop's band, whose round front
+ * the mesh draws in chords and the exact body (cagedLadderSolid) as true half ellipses.
+ */
+export type CagedLadderPrism = { y0: number; y1: number } & ({ outline: Plan } | { hoop: NonNullable<CagedLadderLayout["cage"]>; thickness: number });
 /** A closed piece: its corners and its triangles (three corner numbers each), facing out. */
 type Piece = { points: number[]; triangles: number[] };
 
@@ -53,12 +58,12 @@ function prism(outline: Plan, y0: number, y1: number): Piece {
   return { points, triangles };
 }
 
-function box(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): Piece {
-  return prism([{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }], y0, y1);
+function box(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): CagedLadderPrism {
+  return { outline: [{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }], y0, y1 };
 }
 
 /** A square bar standing from y0 to y1, its middle at (x, z), turned by `angle` about y. */
-function bar(x: number, z: number, side: number, angle: number, y0: number, y1: number): Piece {
+function bar(x: number, z: number, side: number, angle: number, y0: number, y1: number): CagedLadderPrism {
   const h = side / 2;
   const c = Math.cos(angle);
   const s = Math.sin(angle);
@@ -73,11 +78,11 @@ function bar(x: number, z: number, side: number, angle: number, y0: number, y1: 
       clipped.push({ x: from.x + (to.x - from.x) * t, z: 0 });
     }
   });
-  return prism(clipped.length >= 3 ? clipped : corners, y0, y1);
+  return { outline: clipped.length >= 3 ? clipped : corners, y0, y1 };
 }
 
 /** One hoop's band in the plan: the centre line's legs and round front, made as wide as the hoop. */
-function hoopOutline(cage: NonNullable<CagedLadderLayout["cage"]>, hoop: number): Plan {
+export function hoopOutline(cage: NonNullable<CagedLadderLayout["cage"]>, hoop: number): Plan {
   const half = hoop / 2;
   const steps = 48;
   const side = (grow: number) => {
@@ -96,9 +101,9 @@ function hoopOutline(cage: NonNullable<CagedLadderLayout["cage"]>, hoop: number)
 }
 
 /** The ladder's pieces in its own frame: the wall at z = 0, the foot at y = 0, x from the middle. */
-function ladderPieces(layout: CagedLadderLayout): Piece[] {
+export function cagedLadderPrisms(layout: CagedLadderLayout): CagedLadderPrism[] {
   const s = layout.settings;
-  const pieces: Piece[] = [];
+  const pieces: CagedLadderPrism[] = [];
   const outer = s.ladderWidth / 2;
   // A rail wider than the ladder stays inside its width.
   const rail = Math.min(s.ladderRail, s.ladderWidth);
@@ -134,9 +139,8 @@ function ladderPieces(layout: CagedLadderLayout): Piece[] {
   const cage = layout.cage;
   if (cage) {
     const hoop = s.ladderHoopThickness / 2;
-    const outline = hoopOutline(cage, s.ladderHoopThickness);
     for (const y of cage.hoops) {
-      pieces.push(prism(outline, y - hoop, y + hoop));
+      pieces.push({ hoop: cage, thickness: s.ladderHoopThickness, y0: y - hoop, y1: y + hoop });
       // Arms from the rails' middles out to the legs hold the hoop on the ladder.
       for (const sign of [-1, 1]) {
         const a = sign * railMiddle;
@@ -149,6 +153,10 @@ function ladderPieces(layout: CagedLadderLayout): Piece[] {
     for (const at of cage.bars) pieces.push(bar(at.x, at.z, s.ladderBarThickness, at.angle, low, high));
   }
   return pieces;
+}
+
+function ladderPieces(layout: CagedLadderLayout): Piece[] {
+  return cagedLadderPrisms(layout).map((piece) => prism("outline" in piece ? piece.outline : hoopOutline(piece.hoop, piece.thickness), piece.y0, piece.y1));
 }
 
 /** The pieces joined into one body by the kernel, nine numbers per triangle; null when it refuses them. */
@@ -202,6 +210,12 @@ function ladderCacheKey(layout: CagedLadderLayout) {
 
 type Sized = CagedLadderFields & { width?: number; depth?: number; height: number; size?: number };
 
+/** How the pieces' own frame goes into the shape's: x * sx, y as it is, (z - shift) * sz. */
+export function cagedLadderPlacement(layout: CagedLadderLayout, shape: { width?: number; depth?: number; size?: number }) {
+  const ratio = (box: number | undefined, own: number) => (finite(box) && box > 0 && own > 0 ? box / own : 1);
+  return { sx: ratio(shape.width ?? shape.size, layout.width), sz: ratio(shape.depth ?? shape.size, layout.depth), shift: layout.depth / 2 };
+}
+
 /**
  * The ladder's triangles in the shape's frame, nine numbers each: standing on y = 0, centred in x and z, the wall
  * towards -z. Its height is the box's; a box wider or deeper than the settings give stretches it.
@@ -238,10 +252,7 @@ export function cagedLadderTriangles(shape: Sized): Float32Array {
   } else {
     base = loose(ladderPieces(layout));
   }
-  const ratio = (box: number | undefined, own: number) => (finite(box) && box > 0 && own > 0 ? box / own : 1);
-  const sx = ratio(shape.width ?? shape.size, layout.width);
-  const sz = ratio(shape.depth ?? shape.size, layout.depth);
-  const shift = layout.depth / 2;
+  const { sx, sz, shift } = cagedLadderPlacement(layout, shape);
   const positions = new Float32Array(base.length);
   for (let i = 0; i < base.length; i += 3) {
     positions[i] = base[i] * sx;

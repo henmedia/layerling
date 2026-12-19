@@ -73,6 +73,15 @@ export function editorKeysHeld() {
 }
 
 /**
+ * The keys that change the design are held as well while the presentation is on (Discussion #2858): it keeps the
+ * selection and an open tool for afterwards but does not show them, so nothing may delete, move or apply them unseen
+ * (audit gp17-08). The view's own keys (Esc, its shortcuts, T, the camera's) stay free.
+ */
+export function editorEditKeysHeld() {
+  return editorKeysHeld() || (typeof document !== "undefined" && document.documentElement.getAttribute("data-view-mode") === "presentation");
+}
+
+/**
  * Whether the 3D mouse must leave the view alone: on the start page, or behind a blocking dialog.
  * The editor's workspace settings (`data-allow-spacemouse="true"`) stay open over the 3D view on
  * purpose so direction checkboxes and the 3D mouse speed slider can be tried out live (#2257).

@@ -17,6 +17,8 @@ Med musen:
 | dobbeltklik på et tomt sted på arbejdsplanet eller ved siden af pladen | flytter visningen, så stedet kommer i midten; visningen drejer derefter om det |
 | højreklik, derefter {{ui:contextMenu.centreView}} | flytter visningen, så stedet under markøren, på et legeme eller på arbejdsplanet, kommer i midten; visningen drejer derefter om det |
 
+Det er layerlings egne museknapper; med {{ui:workspace.mouseScheme}} i indstillingerne skifter du dem til samme måde som Fusion, SolidWorks eller din slicer (se nedenfor).
+
 Hvor hurtigt musehjulet zoomer sættes med {{ui:workspace.zoomSpeed}} i indstillingerne, under {{ui:workspace.controls}}: en skyder fra 1 til 14, 5 til at begynde med. Den gælder kun musehjulet og trackpad'en: knapperne og tasterne [[+]] og [[−]] zoomer altid i de samme små trin. Et hak på et musehjul zoomer ens i alle browsere, en trackpad zoomer efter hvor langt du stryger. {{ui:workspace.panSpeed}} lige under sætter, hvor hurtigt visningen følger musen, når du flytter den, en skyder fra 1 til 9: ved 5, hvor den starter, bliver det punkt, du griber, under markøren.
 
 **Musknapper som i din slicer.** Er du vant til Bambu Studio eller OrcaSlicer, sætter du {{ui:workspace.mouseScheme}} i indstillingerne, under {{ui:workspace.controls}}, til {{ui:workspace.mouseSchemeSlicer}}. Et træk med venstreknap på tom plads drejer så visningen, højreknappen flytter den som midterknappen gør, og Shift med et træk med venstreknap tegner en markering. Et træk på en form flytter den stadig, og et kort højreklik åbner stadig menuen. I en skitse flytter højreknappen også visningen.
@@ -152,10 +154,10 @@ Når et design rummer mere, end én plade kan printe, for eksempel en æske med 
 ![To byggeplader ved siden af hinanden, med ét legeme på hver.](shot:build-plates)
 
 - Hver plade er lige så stor som arbejdsfladen, og pladerne ligger side om side til højre for den første, 20 mm fra hinanden. Et legeme hører til den plade, midten af dets grundflade står på, så trækker man det over, står det på den anden plade. Et design har op til 12 plader.
-- Et klik på en plade i linjen viser den, og nye former, importerede filer og indsatte dele lander så på den. {{ui:plates.showAll}} viser dem alle. Et dobbeltklik på en plade eller {{ui:plates.rename}} giver den et navn som "Låg", der står skrevet på pladen.
+- Et klik på en plade i linjen viser den, og nye former, importerede filer og indsatte dele lander så på den. {{ui:plates.showAll}} viser dem alle. Et dobbeltklik på en plade eller {{ui:plates.rename}} giver den et navn som "Låg", der står skrevet på pladen. Et dobbeltklik på en anden plade i 3D-visningen eller {{ui:contextMenu.centreView}} gør den til den aktive plade.
 - {{ui:plates.selectBodies}}, knappen efter {{ui:plates.remove}}, vælger alle synlige legemer på den aktive plade. Sådan kommer en hel plade over i et andet design: vælg den, tryk [[Ctrl]]+[[C]] for at kopiere eller [[Ctrl]]+[[X]] for at tage den ud, åbn det andet design, klik på pladen, den skal på, og tryk [[Ctrl]]+[[V]]. Delene lander på den plade, lagt ud som før. [[Delete]] tømmer pladen i stedet.
 - En ny skitse på pladen begynder også på den aktive plade: skitsefladen viser den plade med legemerne på den, og det færdige legeme står der.
-- {{ui:plates.moveLeft}} og {{ui:plates.moveRight}} ændrer rækkefølgen, og legemerne følger med deres plade. {{ui:plates.remove}} fjerner den aktive plade; dens legemer kommer på den første plade samme sted.
+- {{ui:plates.moveLeft}} og {{ui:plates.moveRight}} ændrer rækkefølgen, og legemerne følger med deres plade. {{ui:plates.remove}} fjerner den aktive plade; dens legemer kommer på den første plade samme sted. Den næste plade bliver aktiv, og visningen drejer hen til den.
 - {{ui:plates.arrange}} lægger de markerede legemer, eller alle, ud række for række på pladerne, de største først, 5 mm fra hinanden, og tilføjer plader, så længe der er brug for dem. Et legeme, der er større end en plade, bliver stående.
   En markering starter på den plade, den står på, eller på den aktive plade, når den ligger på flere, og fortsætter på de følgende plader, aldrig tilbage på tidligere; hvad der ikke finder plads, bliver stående.
 - {{ui:plates.perRow}}, listen ved siden af, bestemmer, hvor mange plader der står i en række: otte plader kan stå som to rækker med fire. Næste række ligger foran, og legemerne flytter med deres plade; Fortryd gendanner rækkerne og legemerne samlet.
@@ -250,6 +252,7 @@ Skitsevisningen har sine egne farver: {{ui:workspace.sketchBackground}} for vind
 {{ui:workspace.doubleClickOpensSketch}} afgør, om et dobbeltklik på en presset skitse åbner skitsen igen, som i Tinkercad, og {{ui:workspace.doubleClickOpensGroup}} om et dobbeltklik på en gruppe eller et bundt åbner det til redigering. {{ui:workspace.doubleClickCentersView}} afgør, om et dobbeltklik på et tomt sted på arbejdsplanet flytter visningen derhen.
 
 {{ui:workspace.objectSnap}} lader kantene og centrum af en form snappe til andre former, mens du trækker den; gittermenuen nederst til højre har den samme kontakt. {{ui:workspace.cruise}} får en ny form til at hænge ved musepegeren og lande på fladen under den, som Cruise i Tinkercad; slået fra dukker en ny form op i midten af pladen. Mere i [Valg og arrangering](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (i gittermenuen: {{ui:inspector.snapHighlight}}) lader en tynd, gennemsigtig rude stå på hver linje, en form fanges af, mens du trækker eller ændrer størrelsen, kraftigere hvor en hel flade flugter. Det er slået fra, indtil du slår det til.
 
 ### Betjening: mus og kamera
 

@@ -217,7 +217,7 @@ Alur, lorek, sarang lebah atau bonjol pada sesuatu badan, untuk cengkaman yang l
 
 ![Dua silinder dengan tekstur permukaan: sarang lebah dan lorek.](shot:surface-texture)
 
-1. Pilih {{ui:inspector.surfacePattern}}, {{ui:inspector.surfaceSpacing}} dan {{ui:inspector.surfaceDepth}} corak tersebut. {{ui:inspector.surfaceDirection}} menentukan sama ada corak masuk ke dalam badan atau timbul keluar daripadanya. Bagi {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} memilih antara {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} dan {{ui:surfaceTexture.bumpFlat}}. Di bawah {{ui:inspector.surfaceBumpGrid}}, ia disusun secara {{ui:surfaceTexture.bumpGridStaggered}}, setiap baris berselang-seli dianjak separuh jarak, atau secara {{ui:surfaceTexture.bumpGridStraight}}.
+1. Pilih {{ui:inspector.surfacePattern}}, {{ui:inspector.surfaceSpacing}} dan {{ui:inspector.surfaceDepth}} corak tersebut. {{ui:inspector.surfaceDirection}} menentukan sama ada corak masuk ke dalam badan atau timbul keluar daripadanya. Bagi {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} memilih antara {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} dan {{ui:surfaceTexture.bumpFlat}}. Di bawah {{ui:inspector.surfaceBumpGrid}}, ia disusun secara {{ui:surfaceTexture.bumpGridStaggered}}, setiap baris berselang-seli dianjak separuh jarak, atau secara {{ui:surfaceTexture.bumpGridStraight}}. Senarai menunjukkan corak dalam kumpulan: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} dan {{ui:inspector.surfacePatternGroupOwn}}.
 2. Di bawah {{ui:inspector.surfaceProjection}}, gunakan {{ui:surfaceTexture.cylinder}} untuk badan bulat seperti cawan, tombol atau pemegang. Corak mengelilingi {{ui:inspector.surfaceAxis}}, dan jaraknya dibundarkan sedikit supaya bilangan alur atau sel yang genap dapat melilitinya: corak bertemu tanpa kesan sambungan. {{ui:surfaceTexture.allRound}} sesuai untuk badan yang tidak bulat, manakala {{ui:surfaceTexture.flatProjection}} pula untuk penutup atau pinggan yang dilihat dari atas. Biarkan pada {{ui:surfaceTexture.auto}} dan Layerling akan memilih untuk anda: {{ui:surfaceTexture.cylinder}} pada badan bulat dan pada badan bersudut yang berdiri tegak seperti kotak - corak kemudian mengikut garis luar dan mengelilingi tepi tanpa kesan sambungan, dengan corak yang timbul membengkok mengelilinginya -, dan {{ui:surfaceTexture.allRound}} pada badan bersudut yang lain. Pada sfera atau jasad lain yang bulat dari semua arah, corak yang mengelilingi paksi menjadi sempit ke arah atas dan bertemu di situ dalam bentuk bintang. Untuk {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} dan {{ui:surfaceTexture.topographic}} ada {{ui:surfaceTexture.even}}, yang sudah dipilih oleh {{ui:surfaceTexture.auto}} pada sfera dan jasad berkubah yang serupa: corak diagihkan sama rata pada permukaan itu sendiri, sama besar di bahagian atas seperti di tengah. Dengan {{ui:inspector.surfaceTopFree}} pada 0, corak sampai ke puncak.
 3. Klik {{ui:inspector.surfaceApply}}. Badan yang besar mengambil masa beberapa saat; anda boleh terus bekerja sementara itu.
 
@@ -336,7 +336,7 @@ Di bawah {{ui:patties.group.figures}}, satu bentuk diulangi - salah satu daripad
 
 {{ui:inspector.pattiesSvg}}, di bawah tetapan, menyimpan pinggir plat dan setiap bentuk sebagai lukisan dalam milimeter, untuk pemotong laser atau pemplot pemotong.
 
-Plat corak ialah mesh, seperti model yang diimport: ia boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF, manakala eksport STEP mengabaikannya.
+Plat corak ialah jasad tepat: ia menerima fillet, serong dan lubang serta disertakan dalam eksport STEP. Corak yang sangat besar kekal sebagai mesh yang masih boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF.
 
 ## Bingkai gambar
 
@@ -353,13 +353,14 @@ Plat corak ialah mesh, seperti model yang diimport: ia boleh dikumpulkan, dipoto
 
 Baris di bawah tetapan menyatakan saiz maksimum kaca, mat dan papan belakang, berapa banyak gambar yang kelihatan, dan kedalaman rabet. Jika rabet memerlukan lebih banyak ruang daripada yang ada pada bilah, bilah dibina lebih tinggi atau lebih lebar, dan baris itu juga menyatakannya.
 
-Buat masa ini, bingkai yang lebih besar daripada katil cetak boleh dipotong dengan {{ui:editor.tool.split}}. Bingkai gambar ialah mesh, seperti model yang diimport: ia boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF, manakala eksport STEP mengabaikannya.
+Buat masa ini, bingkai yang lebih besar daripada katil cetak boleh dipotong dengan {{ui:editor.tool.split}}. Bingkai gambar dengan tepi luar rata ialah jasad tepat: ia menerima fillet, serong dan lubang serta disertakan dalam eksport STEP. Bingkai dengan tepi luar bercorak kekal sebagai mesh yang masih boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF.
 
 ## Bahagian bangunan untuk rumah model
 
 Pintu, tingkap, muka kedai, tingkap loteng, cerobong, gargoyle dan papan tanda untuk rumah model atau susun atur kereta api model: pustaka menyimpannya di bawah {{ui:library.section.architecture}}, satu jubin bagi setiap gaya. Jubin memasukkan satu bahagian dalam gayanya; dalam kad bahagian itu anda boleh memilih mana-mana daripada 62 bahagian di bawah {{ui:archPart.model}}, disaring dengan {{ui:archPart.style}} atau dengan satu perkataan dalam {{ui:archPart.search}}. Bahagian dibina daripada tetapannya, jadi semuanya boleh diubah pada bila-bila masa:
 
 - {{ui:archPart.width}} dan {{ui:archPart.height}} membina semula bahagian pada saiz itu, jadi gerbang dan bata mengekalkan bentuknya. Menarik pemegang hanya meregangkannya.
+- {{ui:archPart.scale}} menetapkan skala model kereta api untuk membina bahagian itu: O, H0, TT, N, atau {{ui:archPart.scaleOwn}} untuk skala lain seperti 1:100. Katalog dilukis pada skala O (1:45); pada skala lain {{ui:archPart.width}}, {{ui:archPart.height}} dan {{ui:archPart.relief}} menjadi lebih kecil atau lebih besar bersama-sama, dan bahagian seterusnya yang anda ambil dari pustaka bermula pada skala yang sama. Apabila {{ui:inspector.keepProportions}} dihidupkan, nilai {{ui:archPart.width}} yang baharu turut mengubah {{ui:archPart.height}} dan {{ui:archPart.relief}}, dan begitu juga sebaliknya; [[Shift]]+[[Enter]] dalam medan melakukan perkara yang sama untuk satu perubahan.
 - Baris di bawahnya menunjukkan apa yang ada pada bahagian ini: {{ui:archPart.relief}}, pembahagiannya (jeriji, panel, papan), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} untuk tingkap loteng, {{ui:archPart.text}} untuk papan tanda, {{ui:archPart.hollow}} dengan {{ui:archPart.smokeDia}} untuk penjana asap, dan {{ui:archPart.openPanes}} untuk memasang filem lut sinar dari belakang.
 - {{ui:archPart.bevel}}: ambang tingkap dan bendul condong di sebelah bawah, jadi bahagian itu dicetak tanpa penyokong.
 - {{ui:archPart.barWidth}} (tingkap dan pintu berjejari): selebar mana jejarinya. Tanpa nilai sendiri ia mengikut saiz dan menjadi nipis pada tingkap kecil. Untuk muncung 0.4 mm tetapkan 0.8 hingga 1 mm, dan ia boleh dicetak walaupun pada tingkap 12 × 8 mm. Kecilkan tingkap dengan {{ui:archPart.width}} dan {{ui:archPart.height}}: menarik kotak juga meregangkan jejari.
@@ -451,3 +452,9 @@ Baris di bawah {{ui:pipeClamp.parts}} menyatakan skru (ISO 4762) dan nat yang se
 Dilihat dari atas, alur menghala menjauhi anda: putar bentuk itu supaya ia menghala ke bahagian atas komponen semasa digantung. Siling rata ruang itu ialah jambatan pendek, yang dicetak tanpa sokongan.
 
 ![Penyangkut lubang kunci sebagai lubang, dengan lubang kepala, panjang slot, slot batang dan bibir dalam sifat.](shot:keyhole)
+
+## Blok binaan
+
+Di bawah {{ui:library.section.bricks}} pustaka mempunyai blok sambung yang muat pada tonjolan blok yang sudah anda miliki: plat, blok, jubin, plat asas, cerun, blok bulat, kon, plat sudut, gerbang dan blok berlubang. Dalam sifat, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} dan {{ui:brick.plates}} memberi apa-apa saiz, dan {{ui:brick.play}} melaraskan kesesuaian kepada pencetak anda. Hanya bahagian ringkas dibuat, tanpa tulisan pada tonjolan dan tanpa nama pengeluar. Cetak blok dengan tonjolan ke atas, tanpa sokongan.
+
+Muat pada bonjolan blok LEGO® yang anda sudah ada. LEGO ialah tanda dagangan Kumpulan LEGO, yang tidak menaja, membenarkan atau menyokong layerling.

@@ -217,7 +217,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 ![表面テクスチャを付けた 2 つの円柱。ハニカムとローレットです。](shot:surface-texture)
 
-1. {{ui:inspector.surfacePattern}}、{{ui:inspector.surfaceSpacing}}、{{ui:inspector.surfaceDepth}}を選びます。{{ui:inspector.surfaceDirection}}ではボディの内側へへこませるか、外側へ出っ張らせるかを決めます。{{ui:surfaceTexture.bumps}}を選んだときは、{{ui:inspector.surfaceBumpShape}}で{{ui:surfaceTexture.bumpDome}}、{{ui:surfaceTexture.bumpCone}}、{{ui:surfaceTexture.bumpSoft}}、{{ui:surfaceTexture.bumpFlat}}から選べます。{{ui:inspector.surfaceBumpGrid}}では、1 行おきに半ぶんずらす{{ui:surfaceTexture.bumpGridStaggered}}か、そろえて並べる{{ui:surfaceTexture.bumpGridStraight}}を選べます。
+1. {{ui:inspector.surfacePattern}}、{{ui:inspector.surfaceSpacing}}、{{ui:inspector.surfaceDepth}}を選びます。{{ui:inspector.surfaceDirection}}ではボディの内側へへこませるか、外側へ出っ張らせるかを決めます。{{ui:surfaceTexture.bumps}}を選んだときは、{{ui:inspector.surfaceBumpShape}}で{{ui:surfaceTexture.bumpDome}}、{{ui:surfaceTexture.bumpCone}}、{{ui:surfaceTexture.bumpSoft}}、{{ui:surfaceTexture.bumpFlat}}から選べます。{{ui:inspector.surfaceBumpGrid}}では、1 行おきに半ぶんずらす{{ui:surfaceTexture.bumpGridStaggered}}か、そろえて並べる{{ui:surfaceTexture.bumpGridStraight}}を選べます。 一覧では模様がグループに分かれています：{{ui:inspector.surfacePatternGroupGrip}}、{{ui:inspector.surfacePatternGroupGeometric}}、{{ui:inspector.surfacePatternGroupFabric}}、{{ui:inspector.surfacePatternGroupMaterial}}、{{ui:inspector.surfacePatternGroupBuilding}}、{{ui:inspector.surfacePatternGroupOwn}}。
 2. {{ui:inspector.surfaceProjection}}では、コップやツマミ、持ち手のような丸いボディには{{ui:surfaceTexture.cylinder}}を選びます。模様が{{ui:inspector.surfaceAxis}}のまわりを一周し、1 周にぴったり整数個のみぞやセルが並ぶように間かくが少しだけ調整されるので、つなぎ目なくきれいにつながります。丸くないボディには{{ui:surfaceTexture.allRound}}が合い、上から見るふたやプレートには{{ui:surfaceTexture.flatProjection}}が合います。{{ui:surfaceTexture.auto}}のままにしておくと layerling が自動で選びます。丸いボディや直方体のようにまっすぐ立った角ばったボディには{{ui:surfaceTexture.cylinder}}（模様が輪郭に沿って角を切れ目なく回り、出っ張る模様も角に合わせて曲がります）を、そのほかの角ばったボディには{{ui:surfaceTexture.allRound}}を使います。球や、どの方向にも丸い立体では、軸のまわりに巻いた模様は上に行くほど押しつぶされ、頂上で星形に集まります。{{ui:surfaceTexture.honeycomb}}、{{ui:surfaceTexture.bumps}}、{{ui:surfaceTexture.cells}}、{{ui:surfaceTexture.hammered}}、{{ui:surfaceTexture.topographic}} には {{ui:surfaceTexture.even}} があり、球や同様のドーム状の立体では {{ui:surfaceTexture.auto}} がこれを自動で選びます。模様を表面そのものに均等に配置するので、上でも中央と同じ大きさになります。{{ui:inspector.surfaceTopFree}} を 0 にすると、いちばん上まで届きます。
 3. {{ui:inspector.surfaceApply}}をクリックします。大きなボディでは数秒かかりますが、そのあいだも作業を続けられます。
 
@@ -336,7 +336,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 設定の下にある{{ui:inspector.pattiesSvg}}を押すと、プレートの外側とすべての図形をレーザーカッターやカッティングプロッター向けのミリメートル単位の図面ファイルとして保存できます。
 
-模様プレートは読みこんだモデルと同じメッシュなので、グループ化したり切り抜いたりして STL や 3MF でエクスポートできますが、STEP エクスポートでは省かれます。
+模様プレートは精密な立体です。フィレット、面取り、穴あけに対応し、STEP エクスポートにも入ります。とても大きな模様はメッシュのまま残り、グループ化や切り抜き、STL・3MF へのエクスポートができます。
 
 ## フォトフレーム
 
@@ -353,13 +353,14 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 設定の下の行には、ガラス・マット・裏板の最大サイズ、写真の見える範囲、欠き込みの深さが表示されます。欠き込みに枠より大きな場所が必要なときは、枠が高く、または広く作られ、そのこともこの行に表示されます。
 
-造形台より大きなフレームは、今のところ{{ui:editor.tool.split}}で分けられます。フォトフレームは読みこんだモデルと同じメッシュなので、グループ化したり切り抜いたりして STL や 3MF でエクスポートできますが、STEP エクスポートでは省かれます。
+造形台より大きなフレームは、今のところ{{ui:editor.tool.split}}で分けられます。外縁がプレーンなフォトフレームは精密な立体です。フィレット、面取り、穴あけに対応し、STEP エクスポートにも入ります。外縁に模様のあるフレームはメッシュのまま残り、グループ化や切り抜き、STL・3MF へのエクスポートができます。
 
 ## 模型の家のための建物パーツ
 
 模型の家や鉄道模型のレイアウトに使うドア、窓、お店の正面、屋根窓、えんとつ、ガーゴイル、看板は、ライブラリの{{ui:library.section.architecture}}にあり、スタイルごとにタイルが 1 つあります。タイルはそのスタイルのパーツを 1 つ入れます。パーツのカードの{{ui:archPart.model}}で 62 個のパーツのどれでも選べ、{{ui:archPart.style}}や{{ui:archPart.search}}に入れたことばでしぼりこめます。パーツは設定から作られるので、いつでもすべてを変えられます。
 
 - {{ui:archPart.width}}と{{ui:archPart.height}}は、パーツをその大きさで作り直すので、アーチやレンガの形はくずれません。ハンドルを引っぱると、のびるだけです。
+- {{ui:archPart.scale}}は、パーツを作る鉄道模型の縮尺を決めます。O、H0、TT、N のほか、{{ui:archPart.scaleOwn}}で 1:100 などの縮尺も入力できます。カタログは O（1:45）でかかれています。ほかの縮尺では{{ui:archPart.width}}、{{ui:archPart.height}}、{{ui:archPart.relief}}がいっしょに小さく、または大きくなり、次にライブラリから取り出すパーツも同じ縮尺で始まります。{{ui:inspector.keepProportions}}をオンにすると、{{ui:archPart.width}}を変えたときに{{ui:archPart.height}}と{{ui:archPart.relief}}もいっしょに変わり、逆も同じです。入力欄で [[Shift]]+[[Enter]] を押すと、その1回の変更だけ同じようになります。
 - その下の行には、このパーツにあるものが出ます。{{ui:archPart.relief}}、分け方（格子、パネル、板）、{{ui:archPart.arch}}、屋根窓の{{ui:archPart.roofAngle}}、看板の{{ui:archPart.text}}、スモークジェネレーター用の{{ui:archPart.hollow}}と{{ui:archPart.smokeDia}}、うしろから透明なフィルムを入れるための{{ui:archPart.openPanes}}です。
 - {{ui:archPart.bevel}}：窓台や出っぱりの下がななめになっているので、パーツはサポートなしで印刷できます。
 - {{ui:archPart.barWidth}}（桟のある窓とドア）：桟の太さです。自分で値を決めないとサイズに合わせて決まり、小さな窓では細くなります。0.4 mm ノズルなら 0.8〜1 mm にすると、12 × 8 mm の窓でも印刷できます。窓を小さくするときは {{ui:archPart.width}} と {{ui:archPart.height}} を使ってください。枠を引っぱると桟も一緒に伸び縮みします。
@@ -451,3 +452,9 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 上から見ると溝は手前から奥へ向いています：部品を吊るしたときの上側に溝が向くよう、形を回してください。空洞の平らな天井は短いブリッジなので、サポートなしで印刷できます。
 
 ![穴としての鍵穴ハンガー。プロパティに頭穴、スロット長、軸スロット、リップが並びます。](shot:keyhole)
+
+## ブロック
+
+{{ui:library.section.bricks}} には、手持ちのブロックのポッチにはまるブロックがあります。プレート、ブロック、タイル、基礎板、スロープ、丸ブロック、コーン、コーナープレート、アーチ、穴あきブロックです。プロパティの {{ui:brick.type}}、{{ui:brick.length}}、{{ui:brick.width}}、{{ui:brick.plates}} でどんなサイズにもでき、{{ui:brick.play}} でお使いのプリンターに合わせてはめ合いを調整します。作られるのはシンプルな部品だけで、ポッチの文字やメーカー名はありません。ブロックはポッチを上にして、サポートなしで印刷してください。
+
+お持ちのLEGO®ブロックのスタッドに合います。LEGOはLEGOグループの商標であり、同グループはlayerlingを後援・承認・支持していません。

@@ -2,6 +2,7 @@ import type { ManifoldToplevel, Mat4 } from "manifold-3d";
 import { shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { numberLocale, t } from "@/lib/i18n";
+import { localizedErrorDetail } from "@/lib/userErrors";
 import { HINGE_PIN_GRIP, HINGE_PIN_GRIP_SHARE } from "@/lib/lidTool";
 import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
@@ -456,7 +457,7 @@ export async function splitBoltForShape(shape: WorkplaneShape, given?: Partial<B
     }
     return { parts, pins: split.pins.length, pinDiameter: split.pinDiameter, pinLength: split.pinLength, headPinLength: split.headPinLength, placed: split.placed, filament: split.filament };
   } catch (error) {
-    return { parts: null, error: t("boltSplit.error.kernel", { message: error instanceof Error ? error.message : String(error ?? "") }) };
+    return { parts: null, error: t("boltSplit.error.kernel", { message: localizedErrorDetail(error instanceof Error ? error.message : String(error ?? "")) }) };
   } finally {
     Array.from(new Set(created)).forEach((value) => {
       try {

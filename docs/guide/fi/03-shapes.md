@@ -217,7 +217,7 @@ Urat, uurteitus, hunajakenno tai kohoumat kappaleessa parempaa otetta tai ulkon�
 
 ![Kaksi sylinteriä pintakuvioinnilla: hunajakenno ja uurteitus.](shot:surface-texture)
 
-1. Valitse {{ui:inspector.surfacePattern}}, sen {{ui:inspector.surfaceSpacing}} ja {{ui:inspector.surfaceDepth}}. Asetus {{ui:inspector.surfaceDirection}} määrää, uppoaako kuvio kappaleeseen vai nouseeko se siitä ulos. Kuviolla {{ui:surfaceTexture.bumps}} asetus {{ui:inspector.surfaceBumpShape}} valitsee vaihtoehdoista {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} ja {{ui:surfaceTexture.bumpFlat}}. Kohdassa {{ui:inspector.surfaceBumpGrid}} ne asettuvat tilaan {{ui:surfaceTexture.bumpGridStaggered}}, jossa joka toinen rivi on puolen välin verran sivussa, tai tilaan {{ui:surfaceTexture.bumpGridStraight}}.
+1. Valitse {{ui:inspector.surfacePattern}}, sen {{ui:inspector.surfaceSpacing}} ja {{ui:inspector.surfaceDepth}}. Asetus {{ui:inspector.surfaceDirection}} määrää, uppoaako kuvio kappaleeseen vai nouseeko se siitä ulos. Kuviolla {{ui:surfaceTexture.bumps}} asetus {{ui:inspector.surfaceBumpShape}} valitsee vaihtoehdoista {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} ja {{ui:surfaceTexture.bumpFlat}}. Kohdassa {{ui:inspector.surfaceBumpGrid}} ne asettuvat tilaan {{ui:surfaceTexture.bumpGridStaggered}}, jossa joka toinen rivi on puolen välin verran sivussa, tai tilaan {{ui:surfaceTexture.bumpGridStraight}}. Luettelo näyttää kuviot ryhmissä: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} ja {{ui:inspector.surfacePatternGroupOwn}}.
 2. Valitse kohdasta {{ui:inspector.surfaceProjection}} vaihtoehto {{ui:surfaceTexture.cylinder}} pyöreille kappaleille, kuten kupille, nupille tai kahvalle. Kuvio kiertää valittua akselia ({{ui:inspector.surfaceAxis}}), ja väli pyöristyy hieman niin, että ympäri kulkee kokonainen määrä uria tai soluja: kuvio sulkeutuu ilman saumaa. Vaihtoehto {{ui:surfaceTexture.allRound}} sopii kappaleille, jotka eivät ole pyöreitä, ja {{ui:surfaceTexture.flatProjection}} ylhäältä katsottuna kannelle tai levylle. Jätä asetukseksi {{ui:surfaceTexture.auto}}, niin layerling valitsee puolestasi: pyöreillä kappaleilla ja pystyssä seisovilla kulmikkailla kappaleilla kuten laatikolla käytetään tilaa {{ui:surfaceTexture.cylinder}} – kuvio seuraa tällöin ääriviivaa ja kulkee saumattomasti särmien yli, ja kohokuvio taipuu niiden ympäri –, muilla kulmikkailla kappaleilla tilaa {{ui:surfaceTexture.allRound}}. Pallolla tai muulla joka suuntaan pyöreällä kappaleella akselin ympäri kulkeva kuvio puristuu ylöspäin kokoon ja kohtaa huipulla tähtenä. Kuvioille {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} ja {{ui:surfaceTexture.topographic}} on siksi {{ui:surfaceTexture.even}}, jonka {{ui:surfaceTexture.auto}} valitsee jo pallolla ja muilla kupumaisilla kappaleilla: kuvio jaetaan tasaisesti itse pinnalle, ylhäällä yhtä suurena kuin keskellä. Kun {{ui:inspector.surfaceTopFree}} on 0, kuvio ulottuu aivan ylös asti.
 3. Napsauta {{ui:inspector.surfaceApply}}. Suuri kappale vie muutaman sekunnin; voit jatkaa työskentelyä sillä välin.
 
@@ -336,7 +336,7 @@ Vaihtoehto {{ui:patties.outline.fan}} kohdassa {{ui:prop.pattiesOutline}} tekee 
 
 Asetusten alapuolella oleva {{ui:inspector.pattiesSvg}} tallentaa levyn reunan ja jokaisen hahmon piirroksena millimetreinä laserleikkuria tai leikkuupiirturia varten.
 
-Kuviolevy on kolmioverkko kuten tuotu malli: sen voi ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona, ja STEP-vienti jättää sen pois.
+Kuviolevy on tarkka kappale: siihen toimivat pyöristykset, viisteet ja aukot, ja se tulee mukaan STEP-vientiin. Hyvin suuret kuviot pysyvät kolmioverkkona, jonka voi edelleen ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona.
 
 ## Kuvakehys
 
@@ -353,13 +353,14 @@ Kuviolevy on kolmioverkko kuten tuotu malli: sen voi ryhmitellä, leikata ja vie
 
 Asetusten alla oleva rivi kertoo, kuinka suuria lasi, paspatuuri ja taustalevy saavat enintään olla, kuinka paljon kuvasta näkyy ja kuinka syvä falsi on. Jos falsi tarvitsee enemmän tilaa kuin listassa on, lista rakennetaan korkeammaksi tai leveämmäksi, ja rivi kertoo senkin.
 
-Tulostusalustaa suuremman kehyksen voi toistaiseksi jakaa työkalulla {{ui:editor.tool.split}}. Kuvakehys on kolmioverkko kuten tuotu malli: sen voi ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona, ja STEP-vienti jättää sen pois.
+Tulostusalustaa suuremman kehyksen voi toistaiseksi jakaa työkalulla {{ui:editor.tool.split}}. Sileäreunainen kuvakehys on tarkka kappale: siihen toimivat pyöristykset, viisteet ja aukot, ja se tulee mukaan STEP-vientiin. Kuvioreunaiset kehykset pysyvät kolmioverkkona, jonka voi edelleen ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona.
 
 ## Rakennusosia pienoistaloihin
 
 Ovet, ikkunat, liikkeiden julkisivut, kattolyhdyt, savupiiput, vesisylkijät ja kyltit pienoistaloon tai pienoisrautatielle: kirjastossa ne ovat kohdassa {{ui:library.section.architecture}}, yksi ruutu kutakin tyyliä kohti. Ruutu lisää tyylinsä osan; osan kortissa voit sitten valita kohdasta {{ui:archPart.model}} minkä tahansa 62 osasta ja rajata valintaa asetuksella {{ui:archPart.style}} tai sanalla kohdassa {{ui:archPart.search}}. Osa rakennetaan asetuksistaan, joten kaikkea voi muuttaa milloin tahansa:
 
 - {{ui:archPart.width}} ja {{ui:archPart.height}} rakentavat osan uudelleen siinä koossa, joten kaaret ja tiilet säilyttävät muotonsa. Kahvoista vetäminen vain venyttää sitä.
+- {{ui:archPart.scale}} määrää pienoisrautatien mittakaavan, jossa osa rakennetaan: O, H0, TT, N tai {{ui:archPart.scaleOwn}} mille tahansa muulle, esimerkiksi 1:100. Luettelo on piirretty mittakaavaan O (1:45); muussa mittakaavassa {{ui:archPart.width}}, {{ui:archPart.height}} ja {{ui:archPart.relief}} pienenevät tai suurenevat yhdessä, ja seuraava kirjastosta otettu osa alkaa samassa mittakaavassa. Kun {{ui:inspector.keepProportions}} on päällä, uusi {{ui:archPart.width}} vie mukanaan arvot {{ui:archPart.height}} ja {{ui:archPart.relief}}, ja päinvastoin; [[Shift]]+[[Enter]] kentässä tekee saman yhdelle muutokselle.
 - Alla olevat rivit näyttävät, mitä tässä osassa on: {{ui:archPart.relief}}, sen jako (ikkunapuitteet, peilit, laudat), {{ui:archPart.arch}}, kattolyhdyn {{ui:archPart.roofAngle}}, kyltin {{ui:archPart.text}}, savugeneraattoria varten {{ui:archPart.hollow}} ja {{ui:archPart.smokeDia}} sekä {{ui:archPart.openPanes}}, jotta voit asettaa kirkkaan kalvon paikalleen takaa.
 - {{ui:archPart.bevel}}: ikkunalaudat ja listat ovat alta viistoja, joten osa tulostuu ilman tukia.
 - {{ui:archPart.barWidth}} (puitteelliset ikkunat ja ovet): kuinka leveitä puitteet ovat. Ilman omaa arvoa ne seuraavat kokoa ja ohenevat pienessä ikkunassa. 0,4 mm:n suuttimelle aseta 0,8–1 mm, niin ne tulostuvat 12 × 8 mm:n ikkunassakin. Pienennä ikkunaa kentillä {{ui:archPart.width}} ja {{ui:archPart.height}}: kehyksestä vetäminen venyttää myös puitteita.
@@ -451,3 +452,9 @@ Rivi kohdan {{ui:pipeClamp.parts}} alla kertoo sopivan ruuvin (ISO 4762) ja mutt
 Ylhäältä katsottuna ura osoittaa sinusta poispäin: käännä muotoa niin, että se osoittaa osan yläreunaan sellaisena kuin osa roikkuu. Kammion tasainen katto on lyhyt silta, joka tulostuu ilman tukia.
 
 ![Avaimenreikäripustin reikänä, jossa kannan reikä, uran pituus, varren ura ja huuli asetuksissa.](shot:keyhole)
+
+## Rakennuspalikat
+
+Kohdassa {{ui:library.section.bricks}} kirjastossa on rakennuspalikoita, jotka sopivat jo omistamiesi palikoiden nuppeihin: levyjä, palikoita, sileitä levyjä, pohjalevyjä, kattopalikoita, pyöreitä palikoita, kartioita, kulmalevyjä, kaaria ja reiällisiä palikoita. Ominaisuuksissa {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} ja {{ui:brick.plates}} antavat minkä tahansa koon, ja {{ui:brick.play}} sovittaa sovitteen tulostimellesi. Syntyy vain yksinkertaisia osia ilman tekstejä nupeissa ja ilman valmistajan nimeä. Tulosta palikat nupit ylöspäin ilman tukia.
+
+Sopii jo omistamiesi LEGO®-palikoiden nappeihin. LEGO on LEGO-konsernin tavaramerkki, joka ei sponsoroi, hyväksy tai tue layerlingiä.

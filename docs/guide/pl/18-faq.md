@@ -136,6 +136,12 @@ Więcej: [Wygląd: widok](chapter:view-and-workplane#appearance-the-view)
 
 Więcej: [Poziom szczegółów](chapter:view-and-workplane#poziom-szczegolow)
 
+### Czy mogę przenieść panele narzędzi lub menu na drugi monitor?
+
+Nie. Ponieważ layerling działa w przeglądarce, a nie jako natywna aplikacja komputerowa, przeglądarki nie pozwalają przeciągać paneli poza okno przeglądarki na inny ekran i ograniczają wyskakujące oraz osobne okna, bo bywają nadużywane — a każda przeglądarka obsługuje je inaczej. Przeniesienie interaktywnych menu do osobnych okien przeglądarki utrudniłoby też przeciąganie kształtów na płaszczyznę roboczą, odbierało fokus klawiatury skrótom i wprowadzało błędy zależne od przeglądarki. Przy dwóch monitorach użyj {{ui:camera.secondView}} na pasku widoku, aby otworzyć drugi widok 3D projektu we własnym oknie; w głównym oknie panele narzędzi można swobodnie przesuwać lub zwijać, aby zostawić miejsce na płaszczyznę roboczą.
+
+Więcej: [Drugi widok we własnym oknie](chapter:view-and-workplane#drugi-widok-we-wlasnym-oknie)
+
 ## AI
 
 ### Jak najprościej skonfigurować AI?
@@ -454,7 +460,7 @@ Więcej: [Eksport](chapter:files-and-saving#eksport)
 
 ### Dlaczego mój STL jest dziesięć razy za duży lub za mały?
 
-Plik STL nie zawiera jednostki, tylko same liczby. layerling zapisuje je w milimetrach. Program, który odczytuje je jako centymetry, pokazuje model dziesięć razy za duży. Wybierz tam milimetry przy imporcie albo wyeksportuj 3MF, który podaje swoją jednostkę. Jeśli 3MF też jest za duży, sprawdź jednostkę w layerlingu: przy {{ui:scale.centimeters}} w {{ui:workspace.title}} liczba 10 oznacza 100 mm.
+Plik STL nie zawiera jednostki, tylko same liczby. layerling zapisuje je w milimetrach. Program, który odczytuje je jako centymetry, pokazuje model dziesięć razy za duży. Wybierz tam milimetry przy imporcie albo wyeksportuj 3MF, który podaje swoją jednostkę. Jeśli 3MF też jest za duży, sprawdź jednostkę w layerlingu: przy {{ui:scale.centimeters}} w {{ui:workspace.title}} liczba 10 oznacza 100 mm. Jeśli program odczytuje liczby jako cale, model wygląda na 25,4 razy za duży: część o wysokości 3,5 cala (88,9 mm) wchodzi jako około 90 cali. Wybierz tam również milimetry.
 
 Więcej: [Eksport](chapter:files-and-saving#eksport)
 

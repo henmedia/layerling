@@ -27,7 +27,7 @@ export function protractorPointCount(kind: ProtractorKind) {
  * when it was clicked: most bodies are built at their size, not scaled, so a wedge made taller keeps its frame and only
  * its sizes tell how far its slope turned (Antigravity, round 31).
  */
-export type ProtractorFace = { point: TapePoint; normal: [number, number, number]; sizes?: [number, number, number] };
+export type ProtractorFace = { point: TapePoint; normal: [number, number, number]; worldNormal?: [number, number, number]; sizes?: [number, number, number] };
 
 export type ProtractorModel = {
   kind: ProtractorKind;
@@ -164,19 +164,18 @@ const vectorOf = ([x, y, z]: [number, number, number]) => new THREE.Vector3(x, y
 /** The factor a normal's part along one side takes when that side went from `then` to `now`: 1 if either is not usable. */
 const stretchBack = (then: number, now: number) => (then > 0 && now > 0 && Number.isFinite(then / now) ? then / now : 1);
 
-/** A face's normal in the world, turned with its body. */
+/** A face's normal in the world, turned with its body; falls back to its stored world normal if the body is gone. */
 export function protractorFaceNormalWorld(state: ThreeState, face: ProtractorFace) {
-  const normal = vectorOf(face.normal);
   const object = face.point.attachment ? findShapeObject(state, face.point.attachment.shapeId) : null;
-  if (object) {
-    // Stretched along its sides since the click, a face turns as the inverse of the stretch (as normals do).
-    if (face.sizes) {
-      const now = tapeShapeDimensions(object);
-      normal.set(normal.x * stretchBack(face.sizes[0], now[0]), normal.y * stretchBack(face.sizes[1], now[1]), normal.z * stretchBack(face.sizes[2], now[2]));
-    }
-    object.updateWorldMatrix(true, false);
-    normal.applyMatrix3(new THREE.Matrix3().getNormalMatrix(object.matrixWorld));
+  if (!object) return vectorOf(face.worldNormal ?? face.normal).normalize();
+  const normal = vectorOf(face.normal);
+  // Stretched along its sides since the click, a face turns as the inverse of the stretch (as normals do).
+  if (face.sizes) {
+    const now = tapeShapeDimensions(object);
+    normal.set(normal.x * stretchBack(face.sizes[0], now[0]), normal.y * stretchBack(face.sizes[1], now[1]), normal.z * stretchBack(face.sizes[2], now[2]));
   }
+  object.updateWorldMatrix(true, false);
+  normal.applyMatrix3(new THREE.Matrix3().getNormalMatrix(object.matrixWorld));
   return normal.normalize();
 }
 
@@ -184,13 +183,46 @@ export function protractorFaceNormalWorld(state: ThreeState, face: ProtractorFac
 export function protractorFaceFromWorld(state: ThreeState, shapeId: string | null, point: THREE.Vector3, normal: THREE.Vector3, id: string): ProtractorFace {
   const attachment = shapeId ? tapeAttachmentFromWorld(state, shapeId, point, "surface") : null;
   const object = attachment ? findShapeObject(state, attachment.shapeId) : null;
-  const stored = normal.clone().normalize();
+  const world = normal.clone().normalize();
+  const stored = world.clone();
   if (object) {
     object.updateWorldMatrix(true, false);
     stored.applyMatrix3(new THREE.Matrix3().getNormalMatrix(object.matrixWorld).invert()).normalize();
   }
   const sizes = object?.userData.tapeDimensions ? ([...tapeShapeDimensions(object)] as [number, number, number]) : undefined;
-  return { point: { id, x: point.x, y: point.y, z: point.z, ...(attachment ? { attachment } : {}) }, normal: [stored.x, stored.y, stored.z], ...(sizes ? { sizes } : {}) };
+  return {
+    point: { id, x: point.x, y: point.y, z: point.z, ...(attachment ? { attachment } : {}) },
+    normal: [stored.x, stored.y, stored.z],
+    ...(object ? { worldNormal: [world.x, world.y, world.z] as [number, number, number] } : {}),
+    ...(sizes ? { sizes } : {}),
+  };
+}
+
+/** Drops protractor points/faces attached to bodies that were removed, and hover previews on removed or hidden bodies. */
+export function pruneProtractorModel(model: ProtractorModel, shapes: readonly { id: string; hidden?: boolean }[]): ProtractorModel {
+  if (model.points.length === 0 && model.faces.length === 0 && !model.hoverPoint && !model.hoverFace) return model;
+  const byId = new Map(shapes.map((shape) => [shape.id, shape]));
+  const pointAlive = (point: TapePoint) => !point.attachment || byId.has(point.attachment.shapeId);
+  const hoverAlive = (point: TapePoint | null) => {
+    if (!point?.attachment) return true;
+    const shape = byId.get(point.attachment.shapeId);
+    return Boolean(shape && !shape.hidden);
+  };
+  const points = model.points.filter(pointAlive);
+  const faces = model.faces.filter((face) => pointAlive(face.point));
+  const hoverPoint = model.hoverPoint && hoverAlive(model.hoverPoint) ? model.hoverPoint : null;
+  const hoverFace = model.hoverFace && hoverAlive(model.hoverFace.point) ? model.hoverFace : null;
+  if (points.length === model.points.length && faces.length === model.faces.length && hoverPoint === model.hoverPoint && hoverFace === model.hoverFace) {
+    return model;
+  }
+  return {
+    ...model,
+    points,
+    faces,
+    hoverPoint,
+    hoverFace,
+    view: points.length === 0 ? null : model.view,
+  };
 }
 
 /** Whether a triangle of a mesh lies in a flat face: one found in its plane that is no facet of a curved surface. */

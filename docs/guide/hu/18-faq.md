@@ -136,6 +136,12 @@ A [[Q]] elrejti a méreteket, a [[Shift+Q]] a kijelölés körüli fogantyúkat;
 
 Bővebben: [Részletesség](chapter:view-and-workplane#reszletesseg)
 
+### Áthelyezhetem az eszközpaneleket vagy a menüket egy második monitorra?
+
+Nem. Mivel a layerling böngészőben fut, nem pedig natív asztali alkalmazásként, a böngészők nem engedik a panelek kihúzását a böngészőablakon kívülre egy másik képernyőre, és a visszaélések miatt korlátozzák a felugró és külön ablakokat – ráadásul minden böngésző másképp kezeli ezeket. Az interaktív menük külön böngészőablakba helyezése megakadályozná az alakzatok munkasíkra húzását is, elvenné a billentyűzetfókuszt a gyorsbillentyűktől, és böngészőfüggő hibákat okozna. Két monitorhoz használd a nézetsávon a {{ui:camera.secondView}} gombot, amely a terv második 3D-s nézetét nyitja meg saját ablakban; a főablakon belül az eszközpanelek szabadon mozgathatók vagy összecsukhatók, hogy hely maradjon a munkasíknak.
+
+Bővebben: [Második nézet saját ablakban](chapter:view-and-workplane#masodik-nezet-sajat-ablakban)
+
 ## MI
 
 ### Hogyan állíthatok be egy MI-t a legegyszerűbben?
@@ -454,7 +460,7 @@ Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 
 ### Miért tízszer nagyobb vagy kisebb az STL-em?
 
-Az STL fájlban nincs mértékegység, csak számok. A layerling milliméterben írja őket. Az a program, amely centiméternek olvassa, tízszer nagyobbnak mutatja a modellt. Importáláskor ott válaszd a millimétert, vagy exportálj 3MF-et, amely megadja az egységét. Ha a 3MF is túl nagy, ellenőrizd a mértékegységet a layerlingben: {{ui:scale.centimeters}} beállítással a {{ui:workspace.title}} alatt a 10 valójában 100 mm.
+Az STL fájlban nincs mértékegység, csak számok. A layerling milliméterben írja őket. Az a program, amely centiméternek olvassa, tízszer nagyobbnak mutatja a modellt. Importáláskor ott válaszd a millimétert, vagy exportálj 3MF-et, amely megadja az egységét. Ha a 3MF is túl nagy, ellenőrizd a mértékegységet a layerlingben: {{ui:scale.centimeters}} beállítással a {{ui:workspace.title}} alatt a 10 valójában 100 mm. Ha egy program a számokat hüvelykként olvassa, a modell 25,4-szer túl nagy lesz: egy 3,5 hüvelyk (88,9 mm) magas alkatrész kb. 90 hüvelykesként érkezik. Ott is millimétert válassz.
 
 Bővebben: [Exportálás](chapter:files-and-saving#exportalas)
 

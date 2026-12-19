@@ -38,6 +38,7 @@ import {
   type SurfaceTextureMask,
   type SurfaceTextureMaskMode,
   type SurfaceTexturePattern,
+  type SurfaceTexturePatternGroup,
   type SurfaceTextureProfile,
   type SurfaceTextureProjection,
   type SurfaceTextureSettings,
@@ -140,6 +141,7 @@ export function isSurfacePatternBundle(shape: WorkplaneShape | null | undefined)
 /** The words for every choice, as the panel and the status line show them. */
 export const SURFACE_TEXTURE_LABELS: {
   pattern: Record<SurfaceTexturePattern, MessageKey>;
+  patternGroup: Record<SurfaceTexturePatternGroup, MessageKey>;
   profile: Record<SurfaceTextureProfile, MessageKey>;
   /** The same profiles as the shape of a bump. */
   bumpShape: Record<SurfaceTextureProfile, MessageKey>;
@@ -198,6 +200,14 @@ export const SURFACE_TEXTURE_LABELS: {
     image: "surfaceTexture.image",
     cracks: "surfaceTexture.cracks",
     text: "surfaceTexture.text",
+  },
+  patternGroup: {
+    grip: "inspector.surfacePatternGroupGrip",
+    geometric: "inspector.surfacePatternGroupGeometric",
+    fabric: "inspector.surfacePatternGroupFabric",
+    material: "inspector.surfacePatternGroupMaterial",
+    building: "inspector.surfacePatternGroupBuilding",
+    own: "inspector.surfacePatternGroupOwn",
   },
   profile: { round: "surfaceTexture.round", pointed: "surfaceTexture.pointed", flat: "surfaceTexture.flat", dome: "surfaceTexture.dome" },
   bumpShape: { dome: "surfaceTexture.bumpDome", pointed: "surfaceTexture.bumpCone", round: "surfaceTexture.bumpSoft", flat: "surfaceTexture.bumpFlat" },

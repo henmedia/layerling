@@ -136,6 +136,12 @@ Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellu
 
 Mehr dazu: [Detailgrad](chapter:ansicht-und-arbeitsebene#detailgrad)
 
+### Kann ich Werkzeugfenster oder Menüs auf einen zweiten Monitor verschieben?
+
+Nein. Weil layerling im Browser statt als reine Desktop-Anwendung läuft, erlauben Browser es nicht, Bedienfelder aus dem Browserfenster auf einen anderen Bildschirm zu ziehen, und blockieren oder begrenzen Pop-ups und neue Fenster, da diese oft missbraucht werden – zudem verhält sich jeder Browser dabei anders. Interaktive Menüs in eigene Browserfenster auszulagern, würde außerdem das Ziehen von Formen auf die Arbeitsebene stören, den Tastaturfokus von den Kurzbefehlen abziehen und viele browserspezifische Fehler erzeugen. Für zwei Monitore gibt es stattdessen {{ui:camera.secondView}} in der Ansichtsleiste, das eine zweite 3D-Ansicht des Entwurfs in einem eigenen Fenster öffnet; im Hauptfenster lassen sich die Werkzeugfenster frei verschieben oder einklappen, damit die Arbeitsebene frei bleibt.
+
+Mehr dazu: [Eine zweite Ansicht im eigenen Fenster](chapter:ansicht-und-arbeitsebene#eine-zweite-ansicht-im-eigenen-fenster)
+
 ## KI
 
 ### Wie richte ich eine KI am einfachsten ein?
@@ -454,7 +460,7 @@ Mehr dazu: [Exportieren](chapter:dateien-und-speichern#exportieren)
 
 ### Warum ist meine STL zehnmal zu groß oder zu klein?
 
-Eine STL-Datei kennt keine Einheit, nur nackte Zahlen. layerling schreibt sie in Millimetern. Ein Programm, das sie als Zentimeter liest, zeigt das Modell zehnmal zu groß. Wähle dort beim Import Millimeter, oder exportiere 3MF, denn darin steht die Einheit. Ist auch das 3MF zu groß, sieh nach der Einheit in layerling: Mit {{ui:scale.centimeters}} unter {{ui:workspace.title}} bedeutet 10 also 100 mm.
+Eine STL-Datei kennt keine Einheit, nur nackte Zahlen. layerling schreibt sie in Millimetern. Ein Programm, das sie als Zentimeter liest, zeigt das Modell zehnmal zu groß. Wähle dort beim Import Millimeter, oder exportiere 3MF, denn darin steht die Einheit. Ist auch das 3MF zu groß, sieh nach der Einheit in layerling: Mit {{ui:scale.centimeters}} unter {{ui:workspace.title}} bedeutet 10 also 100 mm. Liest ein Programm die Zahlen als Zoll, erscheint das Modell 25,4-mal zu groß: Ein Teil von 3,5 Zoll (88,9 mm) Höhe kommt mit etwa 90 Zoll an. Wählen Sie auch dort Millimeter.
 
 Mehr dazu: [Exportieren](chapter:dateien-und-speichern#exportieren)
 

@@ -217,7 +217,7 @@ Scanalature, zigrinatura, nido d'ape o rilievi su un corpo, per una presa miglio
 
 ![Due cilindri con una texture della superficie: nido d'ape e zigrinatura.](shot:surface-texture)
 
-1. Scegli il {{ui:inspector.surfacePattern}}, la sua {{ui:inspector.surfaceSpacing}} e la sua {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} dice se entra nel corpo o ne sporge. Per {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} sceglie tra {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} e {{ui:surfaceTexture.bumpFlat}}. In {{ui:inspector.surfaceBumpGrid}} stanno {{ui:surfaceTexture.bumpGridStaggered}}, ogni seconda fila spostata di mezza spaziatura, oppure in {{ui:surfaceTexture.bumpGridStraight}}.
+1. Scegli il {{ui:inspector.surfacePattern}}, la sua {{ui:inspector.surfaceSpacing}} e la sua {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} dice se entra nel corpo o ne sporge. Per {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} sceglie tra {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} e {{ui:surfaceTexture.bumpFlat}}. In {{ui:inspector.surfaceBumpGrid}} stanno {{ui:surfaceTexture.bumpGridStaggered}}, ogni seconda fila spostata di mezza spaziatura, oppure in {{ui:surfaceTexture.bumpGridStraight}}. L'elenco mostra i motivi in gruppi: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} e {{ui:inspector.surfacePatternGroupOwn}}.
 2. In {{ui:inspector.surfaceProjection}}, prendi {{ui:surfaceTexture.cylinder}} per corpi rotondi come una tazza, una manopola o un manico. Il motivo gira attorno all'{{ui:inspector.surfaceAxis}}, e la spaziatura viene arrotondata un poco perché ci stia un numero intero di scanalature o celle: il motivo si chiude senza giunzione. {{ui:surfaceTexture.allRound}} va bene per corpi non rotondi, {{ui:surfaceTexture.flatProjection}} per un coperchio o una piastra visti dall'alto. Lascialo su {{ui:surfaceTexture.auto}} e Layerling sceglie per te: {{ui:surfaceTexture.cylinder}} sui corpi rotondi e su quelli spigolosi in piedi come una scatola (il motivo segue allora il contorno e gira attorno agli spigoli senza giunzione; un motivo in rilievo vi si piega attorno), {{ui:surfaceTexture.allRound}} sugli altri corpi spigolosi. Su una sfera o un altro corpo tondo da ogni lato, un motivo disposto attorno all'asse si stringe verso l'alto e lì si incontra in una stella. Per {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} e {{ui:surfaceTexture.topographic}} c'è {{ui:surfaceTexture.even}}, che {{ui:surfaceTexture.auto}} sceglie già su una sfera e su corpi a cupola simili: il motivo viene distribuito uniformemente sulla superficie stessa, grande in alto quanto al centro. Con {{ui:inspector.surfaceTopFree}} su 0 arriva fino in cima.
 3. Fai clic su {{ui:inspector.surfaceApply}}. Un corpo grande richiede qualche secondo; nel frattempo puoi continuare a lavorare.
 
@@ -336,7 +336,7 @@ Con {{ui:patties.group.figures}} viene ripetuta una sola figura: un cuore, una g
 
 {{ui:inspector.pattiesSvg}}, sotto le impostazioni, salva il bordo della piastra e ogni figura come disegno in millimetri, per un taglio laser o un plotter da taglio.
 
-Una piastra a motivo è una mesh, come un modello importato: si può raggruppare, tagliare ed esportare come STL o 3MF; un'esportazione STEP la tralascia.
+Una piastra a motivo è un corpo esatto: accetta raccordi, smussi e fori ed entra nell'esportazione STEP. I motivi molto grandi restano una mesh, che si può comunque raggruppare, tagliare ed esportare come STL o 3MF.
 
 ## Una cornice
 
@@ -353,13 +353,14 @@ Una piastra a motivo è una mesh, come un modello importato: si può raggruppare
 
 La riga sotto le impostazioni dice quanto possono essere grandi al massimo vetro, passe-partout e retro, quanto si vede dell'immagine e quanto è profonda la battuta. Se la battuta richiede più spazio di quello che l'asta ha, l'asta viene costruita più alta o più larga, e anche questo è indicato nella riga.
 
-Per ora una cornice più grande del piano di stampa si può tagliare con {{ui:editor.tool.split}}. Una cornice è una mesh, come un modello importato: si può raggruppare, tagliare ed esportare come STL o 3MF; un'esportazione STEP la tralascia.
+Per ora una cornice più grande del piano di stampa si può tagliare con {{ui:editor.tool.split}}. Una cornice con bordo esterno liscio è un corpo esatto: accetta raccordi, smussi e fori ed entra nell'esportazione STEP. Le cornici con bordo esterno decorato restano una mesh, che si può comunque raggruppare, tagliare ed esportare come STL o 3MF.
 
 ## Elementi per case in miniatura
 
 Porte, finestre, vetrine, abbaini, camini, doccioni e insegne per una casa in miniatura o un plastico ferroviario: la libreria li ha in {{ui:library.section.architecture}}, una tessera per ogni stile. Una tessera inserisce un elemento del suo stile; nella scheda dell'elemento scegli uno qualsiasi dei 62 elementi in {{ui:archPart.model}}, filtrando con {{ui:archPart.style}} o con una parola in {{ui:archPart.search}}. L'elemento è costruito dalle sue impostazioni, quindi tutto si può cambiare in qualsiasi momento:
 
 - {{ui:archPart.width}} e {{ui:archPart.height}} ricostruiscono l'elemento a quella misura, così archi e mattoni mantengono la forma. Trascinare le maniglie lo stira soltanto.
+- {{ui:archPart.scale}} stabilisce la scala di modellismo ferroviario in cui viene costruito il pezzo: O, H0, TT, N, oppure {{ui:archPart.scaleOwn}} per qualsiasi altra, ad esempio 1:100. Il catalogo è disegnato in scala O (1:45); in un'altra scala {{ui:archPart.width}}, {{ui:archPart.height}} e {{ui:archPart.relief}} diventano insieme più piccoli o più grandi, e il prossimo pezzo preso dalla libreria parte nella stessa scala. Con {{ui:inspector.keepProportions}} attivo, un nuovo valore di {{ui:archPart.width}} porta con sé {{ui:archPart.height}} e {{ui:archPart.relief}}, e viceversa; [[Shift]]+[[Enter]] nel campo fa lo stesso per una sola modifica.
 - Le righe sotto mostrano ciò che ha questo elemento: {{ui:archPart.relief}}, le suddivisioni (traversini, pannelli, assi), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} per un abbaino, {{ui:archPart.text}} per un'insegna, {{ui:archPart.hollow}} con {{ui:archPart.smokeDia}} per un generatore di fumo, e {{ui:archPart.openPanes}} per inserire da dietro una pellicola trasparente.
 - {{ui:archPart.bevel}}: davanzali e cornici sono inclinati sotto, così l'elemento si stampa senza supporti.
 - {{ui:archPart.barWidth}} (finestre e porte con traversine): quanto sono larghe le traversine. Senza un valore proprio seguono la dimensione e diventano sottili su una finestra piccola. Per un ugello da 0,4 mm imposta da 0,8 a 1 mm: si stampano anche su una finestra di 12 × 8 mm. Rimpicciolisci la finestra con {{ui:archPart.width}} e {{ui:archPart.height}}: tirare il riquadro allunga anche le traversine.
@@ -451,3 +452,9 @@ La riga sotto {{ui:pipeClamp.parts}} indica la vite (ISO 4762) e il dado da acqu
 Vista dall'alto, la fessura punta lontano da te: ruota la forma in modo che punti verso l'alto del pezzo appeso. Il soffitto piatto della camera è un ponte corto, che si stampa senza supporti.
 
 ![Un gancio a buco di serratura come foro, con foro testa, lunghezza fessura, fessura gambo e labbro nelle proprietà.](shot:keyhole)
+
+## Mattoncini
+
+In {{ui:library.section.bricks}} la libreria offre mattoncini a incastro che si montano sui bottoncini dei mattoncini che hai già: piastre, mattoncini, piastrelle, piastre di base, spioventi, mattoncini tondi, coni, piastre ad angolo, archi e mattoncini con fori. Nelle proprietà, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} e {{ui:brick.plates}} danno qualsiasi misura e {{ui:brick.play}} regola l'incastro sulla tua stampante. Si creano solo pezzi semplici, senza scritte sui bottoncini né nomi di produttori. Stampa i mattoncini con i bottoncini in alto, senza supporti.
+
+Si incastra sui bottoncini dei mattoncini LEGO® che hai già. LEGO è un marchio del gruppo LEGO, che non sponsorizza, non autorizza e non sostiene layerling.

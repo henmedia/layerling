@@ -2,6 +2,7 @@ import type { CrossSection, ManifoldToplevel, Mat4 } from "manifold-3d";
 import { paddedCutterShape, shapeToManifoldSolid, disposeManifold, restoreGroupedChildren, type GroupBuildResult, type RebuildStretchedGroup } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { numberLocale, t } from "@/lib/i18n";
+import { localizedErrorDetail } from "@/lib/userErrors";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { DEFAULT_SNAP_FIT_THICKNESS } from "@/lib/snapFit";
 import { DEFAULT_LID_DRAW_CLAMP, DRAW_LATCH_EMBED, MAX_LID_DRAW_CLAMP, MIN_LID_DRAW_CLAMP, lidDrawLatchMeasures, lidDrawLatchSections } from "@/lib/lidDrawLatch";
@@ -6738,8 +6739,11 @@ export function lidErrorMessage(error: LidError) {
       return t("lid.error.flipTopTooLarge", { opening: error.opening.toLocaleString(numberLocale()) });
     case "flipTopNoRoom":
       return t("lid.error.flipTopNoRoom", { opening: MIN_FLIP_TOP_OPENING.toLocaleString(numberLocale()) });
-    default:
-      return error.message ? t("lid.error.kernel", { message: error.message }) : t("lid.error.kernelUnknown");
+    default: {
+      if (!error.message) return t("lid.error.kernelUnknown");
+      const detail = localizedErrorDetail(error.message);
+      return detail === t("lid.error.kernelUnknown") ? detail : t("lid.error.kernel", { message: detail });
+    }
   }
 }
 

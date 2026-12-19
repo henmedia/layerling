@@ -163,6 +163,14 @@ describe("text on its own curve (Discussion #1853)", () => {
     }
   });
 
+  it("comes back from the sketch view point for point, so Finish without a change makes no undo step (gp15-06)", () => {
+    // An open curve came back read from its far end: the same letters, but another curve to the undo history.
+    for (const path of [waveTextPath(60), arc(20, 0, 2), { points: [{ x: 0, z: 0 }, { x: 20, z: 5 }, { x: 40, z: 0 }], upright: true }] as TextPath[]) {
+      const back = textPathFromSketch(textPathSketch(path, makeId), Boolean(path.upright));
+      expect(back).toEqual({ path });
+    }
+  });
+
   it("says what is wrong with a sketch that is not one line", () => {
     const empty: SketchProfile = { points: [], segments: [], images: [] };
     expect(textPathFromSketch(empty, false)).toEqual({ problem: "none" });

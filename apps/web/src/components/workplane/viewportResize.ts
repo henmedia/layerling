@@ -10,6 +10,7 @@ import { pipeClampPlan } from "@/lib/pipeClamp";
 import { type SelectionFrame } from "@/lib/liftGeometry";
 import { type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { edgeSnapGuide, snapResizeEdge, type EdgeSnapTarget, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
+import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { footprintFollowerPatch, scaledHorizontalShapePatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
@@ -469,6 +470,8 @@ export function patchWithUniformHeightScale(
   if (!Number.isFinite(scale) || Math.abs(scale - 1) < 1e-6) {
     return patch;
   }
+  const wantedWidth = patch.width;
+  const wantedDepth = patch.depth;
   // A GT2 pulley takes a new size as teeth: without them the height step below set the old width back.
   patch = pulleySizedPatch(shape, patch);
   const base = { ...shape, ...patch } as WorkplaneShape;
@@ -477,10 +480,20 @@ export function patchWithUniformHeightScale(
     return patch;
   }
   const startBottom = fromBottom ?? selectionWorldYBounds(frame).min;
-  const merged: Partial<WorkplaneShape> = {
+  let merged: Partial<WorkplaneShape> = {
     ...patch,
     ...resizeShapeAlongFrameNormal(base, frame, Math.max(MIN_SHAPE_SIZE, frame.height * scale), false),
   };
+  // On a round-rope pulley, changing height (rope diameter) also changes flangeRadius; sizing width and height
+  // together against the original target keeps the requested outer diameter instead of inflating it by the new rim.
+  if (shape.kind === "pulley" && merged.height !== undefined && (wantedWidth !== undefined || wantedDepth !== undefined)) {
+    merged = pulleySizedPatch(shape, {
+      ...merged,
+      ...(wantedWidth !== undefined ? { width: wantedWidth } : {}),
+      ...(wantedDepth !== undefined ? { depth: wantedDepth } : {}),
+      height: merged.height,
+    });
+  }
   const scaledFrame = selectionFrameForShapes([{ ...shape, ...merged } as WorkplaneShape], [shape.id]);
   if (!scaledFrame) {
     return merged;
@@ -779,7 +792,7 @@ export function resizeKeepingProportionsFromHeight(
       patch.z = cleanNearZero((patch.z ?? item.startShape.z) + across.z, 0.0005);
       patch.elevation = cleanNearZero(clamp((patch.elevation ?? 0) + across.y, MIN_ELEVATION, MAX_ELEVATION), 0.0005);
     }
-    return { id: item.id, patch };
+    return { id: item.id, patch: hingeScaledPatch(item.startShape, patch) };
   });
 }
 
@@ -1171,7 +1184,8 @@ export function scaleSelectionItems(
     });
     return {
       id: item.id,
-      patch: patchWithUniformHeightScale(item.startShape, patch, itemUniformScale, heightAnchorY),
+      // From the shape the drag began with, not step by step on the shape as it is (a pin held at its least size would stay small).
+      patch: hingeScaledPatch(item.startShape, patchWithUniformHeightScale(item.startShape, patch, itemUniformScale, heightAnchorY)),
     };
   });
 }

@@ -137,7 +137,7 @@ export function cloneWorkplaneShapeTreeWithFreshIds(shape: WorkplaneShape, suffi
  * without its bin by Duplicate, paste or an array (`copy`, `paste`) stays the bin's, in the same slot, so each copy can
  * take a text of its own (Discussion #2509); one a tool copies, as an offset or a cut, does not.
  */
-export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape[], suffix: string): WorkplaneShape[] {
+export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape[], suffix: string, existingIds?: ReadonlySet<string>): WorkplaneShape[] {
   const bases = new Map<string, string>();
   const ids = new Map<string, string>();
   // Old base -> the copy's id, for pinned selections, which find their bodies by base (pinnedSizes.ts).
@@ -191,7 +191,9 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
       if (owner) next[key] = owner;
       else delete next[key];
     }
-    if (next.gridfinityLabelOf === undefined && shape.gridfinityLabelShelf && (suffix === "copy" || suffix === "paste")) next.gridfinityLabelOf = shape.gridfinityLabelOf;
+    if (next.gridfinityLabelOf === undefined && shape.gridfinityLabelOf && shape.gridfinityLabelShelf && (suffix === "copy" || suffix === "paste") && (!existingIds || existingIds.has(shape.gridfinityLabelOf))) {
+      next.gridfinityLabelOf = shape.gridfinityLabelOf;
+    }
     if (next.gridfinityLabelOf === undefined) {
       delete next.gridfinityLabelShelf;
       delete next.gridfinityLabelOwnText;
@@ -270,7 +272,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "brick"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -837,6 +839,9 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   } else if (next.polygonRoof !== undefined) {
     next.polygonRoof = undefined;
   }
+  if (next.archPartPotUpright !== undefined) {
+    next.archPartPotUpright = shape.kind === "archPart" && next.archPartPotUpright === true ? true : undefined;
+  }
   if (shape.kind === "thread") {
     const footprint = threadFootprintPatch(next);
     Object.assign(next, footprint);
@@ -1338,6 +1343,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisDividerHeight === b.skadisDividerHeight &&
     a.skadisDividerInsert === b.skadisDividerInsert &&
     a.skadisOpenEdges === b.skadisOpenEdges &&
+    a.skadisRailSlot === b.skadisRailSlot &&
     JSON.stringify(a.lidFor ?? null) === JSON.stringify(b.lidFor ?? null) &&
     (a.insertFor?.body ?? null) === (b.insertFor?.body ?? null) &&
     a.loftBottomOutline === b.loftBottomOutline &&
@@ -1368,11 +1374,13 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.archPartWidth === b.archPartWidth &&
     a.archPartHeight === b.archPartHeight &&
     a.archPartRelief === b.archPartRelief &&
+    a.archPartScale === b.archPartScale &&
     a.archPartPanes === b.archPartPanes &&
     a.archPartArch === b.archPartArch &&
     a.archPartOpenPanes === b.archPartOpenPanes &&
     a.archPartLightHole === b.archPartLightHole &&
     a.archPartHollow === b.archPartHollow &&
+    a.archPartPotUpright === b.archPartPotUpright &&
     a.archPartSmokeDia === b.archPartSmokeDia &&
     a.archPartBarWidth === b.archPartBarWidth &&
     a.archPartText === b.archPartText &&
@@ -1464,6 +1472,15 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.platformOpening === b.platformOpening &&
     a.platformOpeningWidth === b.platformOpeningWidth &&
     a.platformOpeningOffset === b.platformOpeningOffset &&
+    a.brickType === b.brickType &&
+    a.brickLength === b.brickLength &&
+    a.brickWidth === b.brickWidth &&
+    a.brickPlates === b.brickPlates &&
+    a.brickStuds === b.brickStuds &&
+    a.brickHollow === b.brickHollow &&
+    a.brickScale === b.brickScale &&
+    a.brickPlay === b.brickPlay &&
+    a.brickArm === b.brickArm &&
     a.torusTubeRatio === b.torusTubeRatio &&
     a.torusAngle === b.torusAngle &&
     a.torusRingAngle === b.torusRingAngle &&

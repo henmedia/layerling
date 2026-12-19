@@ -1,0 +1,226 @@
+import manifoldModule from "manifold-3d";
+import { beforeAll, describe, expect, it } from "vitest";
+import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, brickEntrySettings, brickMeasures, brickPinHoles, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber } from "@/lib/brick";
+import { brickManifold, brickTriangles } from "@/lib/brickGeometry";
+import { brickSettingsPatch, brickUpdatePatch } from "@/lib/brickEdit";
+import { transformMesh } from "@/lib/editorMeshCore";
+import { editorHistoryEntry } from "@/lib/editorHistory";
+import { exportLylProject, importLylProject } from "@/lib/lylProject";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import { workplaneShapesEqual } from "@/lib/workplaneShapes";
+import { guideHref, guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
+import type { BrickFields } from "@/lib/brick";
+import type { WorkplaneShape } from "@/types/layerling";
+
+const TYPES = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch"] as const;
+
+function shape(extra: BrickFields & Partial<WorkplaneShape> = {}): WorkplaneShape {
+  const natural = brickNaturalSize(extra);
+  return { id: "brick-1", name: "Brick", kind: "brick", x: 0, z: 0, elevation: 0, size: natural.width, width: natural.width, depth: natural.depth, height: natural.height, rotation: 0, color: "#c9302c", ...brickSettings(extra), ...extra } as WorkplaneShape;
+}
+
+/** One closed body that fills the box the settings give, standing on the table. */
+function expectWhole(fields: BrickFields, label: string) {
+  const settings = brickSettings(fields);
+  const body = brickManifold(runtime, settings);
+  expect(body.status(), label).toBe("NoError");
+  expect(body.isEmpty(), label).toBe(false);
+  expect(body.decompose().length, label).toBe(1);
+  const size = brickNaturalSize(settings);
+  const box = bounds(brickTriangles(settings));
+  expect(box.max[0] - box.min[0], label).toBeCloseTo(size.width, 3);
+  expect(box.max[1] - box.min[1], label).toBeCloseTo(size.height, 3);
+  expect(box.max[2] - box.min[2], label).toBeCloseTo(size.depth, 3);
+  expect(box.min[1], label).toBeCloseTo(0, 6);
+}
+
+let runtime: Awaited<ReturnType<typeof manifoldModule>>;
+
+beforeAll(async () => {
+  runtime = await manifoldModule();
+  runtime.setup();
+  rememberManifoldRuntime(runtime);
+});
+
+function bounds(positions: Float32Array) {
+  const min = [Infinity, Infinity, Infinity];
+  const max = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < positions.length; i += 3) {
+    for (let a = 0; a < 3; a += 1) {
+      min[a] = Math.min(min[a], positions[i + a]);
+      max[a] = Math.max(max[a], positions[i + a]);
+    }
+  }
+  return { min, max };
+}
+
+describe("building bricks", () => {
+  it("measures a 2 × 4 brick as the system does", () => {
+    const size = brickNaturalSize({});
+    expect(size.width).toBeCloseTo(31.8, 6);
+    expect(size.depth).toBeCloseTo(15.8, 6);
+    expect(size.height).toBeCloseTo(9.6 + 1.8, 6);
+    expect(brickStudCentres(brickSettings({}))).toHaveLength(8);
+  });
+
+  it("builds every library entry as one closed body that fills its box", () => {
+    for (const entry of BRICK_LIBRARY_ENTRIES) {
+      const settings = brickEntrySettings(entry.id);
+      const body = brickManifold(runtime, settings);
+      expect(body.status(), entry.id).toBe("NoError");
+      expect(body.isEmpty(), entry.id).toBe(false);
+      expect(body.decompose().length, entry.id).toBe(1);
+      const size = brickNaturalSize(settings);
+      const box = bounds(brickTriangles(settings));
+      expect(box.max[0] - box.min[0], entry.id).toBeCloseTo(size.width, 3);
+      expect(box.max[1] - box.min[1], entry.id).toBeCloseTo(size.height, 3);
+      expect(box.max[2] - box.min[2], entry.id).toBeCloseTo(size.depth, 3);
+      expect(box.min[1], entry.id).toBeCloseTo(0, 6);
+    }
+  });
+
+  it("is hollow underneath with tubes, and solid when asked", () => {
+    const hollow = brickManifold(runtime, { brickLength: 2, brickWidth: 2 });
+    const solid = brickManifold(runtime, { brickLength: 2, brickWidth: 2, brickHollow: false });
+    expect(hollow.volume()).toBeLessThan(solid.volume() * 0.6);
+    // A stud of the part below fits between the walls and the tube: the tube's middle is 4 mm in from each wall's inside.
+    const m = brickMeasures(brickSettings({}));
+    expect(m.tubeOuter / 2 + m.stud / 2).toBeLessThan(Math.SQRT2 * 4 + 1e-9);
+  });
+
+  it("puts studs only on the flat row of a slope and none on a tile", () => {
+    expect(brickStudCentres(brickSettings({ brickType: "slope", brickLength: 2, brickWidth: 3 }))).toHaveLength(2);
+    expect(brickStudCentres(brickSettings({ brickType: "slope", brickLength: 2, brickWidth: 1 }))).toHaveLength(0);
+    expect(brickStudCentres(brickSettings({ brickStuds: "none" }))).toHaveLength(0);
+    expect(brickStudCentres(brickSettings({ brickStuds: "center" }))).toEqual([{ x: 0, z: 0 }]);
+    expect(brickNaturalSize({ brickStuds: "none", brickPlates: 1 }).height).toBeCloseTo(3.2, 6);
+  });
+
+  it("gives a 2 × 2 slope about 45 degrees and a steep one more", () => {
+    expect(brickSlopeAngle(brickSettings({ brickType: "slope", brickWidth: 2 }))).toBeGreaterThan(40);
+    expect(brickSlopeAngle(brickSettings({ brickType: "slope", brickWidth: 2 }))).toBeLessThan(50);
+    expect(brickSlopeAngle(brickSettings({ brickType: "slope", brickWidth: 2, brickPlates: 6 }))).toBeGreaterThan(60);
+    expect(brickSlopeAngle(brickSettings({}))).toBe(0);
+  });
+
+  it("keeps numbers within their limits, whole where they count studs", () => {
+    expect(normalizeBrickNumber("brickLength", 0)).toBe(BRICK_LIMITS.brickLength.min);
+    expect(normalizeBrickNumber("brickLength", 99)).toBe(BRICK_LIMITS.brickLength.max);
+    expect(normalizeBrickNumber("brickLength", 2.6)).toBe(3);
+    expect(normalizeBrickNumber("brickPlay", 0.123)).toBe(0.12);
+    expect(normalizeBrickNumber("brickPlates", Number.NaN)).toBe(3);
+    // A round brick is as wide as long; a corner keeps a corner to cut away.
+    expect(brickSettings({ brickType: "round", brickLength: 3, brickWidth: 1 }).brickWidth).toBe(3);
+    expect(brickSettings({ brickType: "corner", brickLength: 2, brickWidth: 4, brickArm: 9 }).brickArm).toBe(1);
+  });
+
+  it("builds the extremes: 1 × 1 at every scale and type, and the largest baseplate", () => {
+    for (const brickType of TYPES) {
+      for (const brickScale of ["normal", "large", "mini"] as const) {
+        for (const brickPlates of [1, 36]) {
+          expectWhole({ brickType, brickScale, brickLength: 1, brickWidth: 1, brickPlates, brickPlay: 0.5 }, `${brickType} ${brickScale} ${brickPlates}`);
+        }
+      }
+    }
+    const started = Date.now();
+    const plate = brickManifold(runtime, { brickLength: 48, brickWidth: 48, brickPlates: 1, brickHollow: false });
+    expect(plate.status()).toBe("NoError");
+    expect(Date.now() - started).toBeLessThan(20000);
+  }, 60000);
+
+  it("warns about an arch too short and a low pin-hole brick", () => {
+    expect(brickWarnings({ brickType: "arch", brickLength: 2 })).toContain("archTooShort");
+    expect(brickWarnings({ brickType: "pinHole", brickPlates: 1 })).toContain("pinHoleTooLow");
+    expect(brickWarnings({})).toEqual([]);
+  });
+
+  it("puts the one middle stud on the flat top of every type, never over a slope or a cut-away corner", () => {
+    for (const brickType of TYPES) {
+      for (const [brickLength, brickWidth] of [[1, 1], [2, 2], [3, 3], [4, 2], [2, 4], [4, 4]]) {
+        for (const brickArm of [1, 2]) {
+          expectWhole({ brickType, brickLength, brickWidth, brickArm, brickStuds: "center" }, `${brickType} ${brickLength}x${brickWidth} arm ${brickArm}`);
+        }
+      }
+    }
+    // The slope's stud sits on its flat back row, the corner's where the arms meet; without a flat row there is none.
+    const slope = brickSettings({ brickType: "slope", brickLength: 2, brickWidth: 3, brickStuds: "center" });
+    expect(brickStudCentres(slope)).toEqual([{ x: 0, z: -8 }]);
+    expect(brickStudCentres(brickSettings({ brickType: "slope", brickWidth: 1, brickStuds: "center" }))).toEqual([]);
+    expect(brickStudCentres(brickSettings({ brickType: "ridge", brickWidth: 2, brickStuds: "center" }))).toEqual([]);
+    expect(brickStudCentres(brickSettings({ brickType: "corner", brickLength: 4, brickWidth: 4, brickArm: 1, brickStuds: "center" }))).toEqual([{ x: -12, z: -12 }]);
+  });
+
+  it("gives a ridge one stud wide no flat middle row, so it stays within its box", () => {
+    for (const brickPlates of [1, 3, 6]) expectWhole({ brickType: "ridge", brickWidth: 1, brickPlates }, `ridge 1 wide ${brickPlates}`);
+    const angle = brickSlopeAngle(brickSettings({ brickType: "ridge", brickWidth: 1 }));
+    expect(angle).toBeGreaterThan(0);
+    expect(angle).toBeLessThan(90);
+    expect(brickStudCentres(brickSettings({ brickType: "ridge", brickWidth: 1 }))).toEqual([]);
+  });
+
+  it("keeps the middle of the underside in place when a setting changes the box, also turned, tilted and stretched", () => {
+    const foot = (s: WorkplaneShape) => transformMesh({ name: "p", vertices: [[0, 0, 0]], faces: [] }, s).vertices[0];
+    const stretched = shape({ x: 10, z: 5, elevation: 3, rotation: 90, rotationX: 30, rotationZ: 15 } as never);
+    stretched.width *= 2;
+    stretched.size = stretched.width;
+    const patch = brickSettingsPatch(stretched, { brickLength: 6, brickPlates: 1 });
+    const after = { ...stretched, ...patch } as WorkplaneShape;
+    expect(after.brickLength).toBe(6);
+    // The old box stretched the part to twice its length; the new one keeps that.
+    expect(after.width).toBeCloseTo(2 * brickNaturalSize({ brickLength: 6 }).width, 6);
+    expect(after.height).toBeCloseTo(brickNaturalSize({ brickPlates: 1 }).height, 6);
+    foot(after).forEach((value, i) => expect(value).toBeCloseTo(foot(stretched)[i], 6));
+    // Out of range comes back within its limits.
+    expect(brickSettingsPatch(shape(), { brickLength: 99, brickPlay: 2 })).toMatchObject({ brickLength: BRICK_LIMITS.brickLength.max, brickPlay: BRICK_LIMITS.brickPlay.max });
+  });
+
+  it("is told apart by every setting, saved and refused with nonsense", async () => {
+    expect(workplaneShapesEqual(shape(), shape())).toBe(true);
+    // The question mark opens the bricks' section of the shapes chapter.
+    expect(guideHref("de", guideChapterForShape(shape()), guideSectionForShape(shape()))).toBe("/anleitung/formen.html#bausteine");
+    for (const change of [{ brickType: "pinHole" }, { brickHollow: false }, { brickPlay: 0.1 }, { brickScale: "mini" }, { brickStuds: "center" }, { brickLength: 6 }, { brickWidth: 1 }, { brickPlates: 1 }] as BrickFields[]) {
+      const other = { ...shape(), ...change } as WorkplaneShape;
+      expect(workplaneShapesEqual(shape(), other), JSON.stringify(change)).toBe(false);
+    }
+    expect(workplaneShapesEqual(shape({ brickType: "corner", brickLength: 4, brickWidth: 4 }), shape({ brickType: "corner", brickLength: 4, brickWidth: 4, brickArm: 2 }))).toBe(false);
+    const pack = (shapes: WorkplaneShape[]) => exportLylProject({
+      projectId: "p", projectName: "Bricks", createdAt: 1, modifiedAt: 2, shapes,
+      history: [editorHistoryEntry(shapes, [])], historyIndex: 0, assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+    });
+    const restored = await importLylProject(await pack([shape({ brickType: "corner", brickLength: 4, brickWidth: 3, brickArm: 2, brickStuds: "center", brickHollow: false, brickScale: "large", brickPlay: -0.1, brickPlates: 6 })]));
+    expect(restored.shapes[0]).toMatchObject({ kind: "brick", brickType: "corner", brickLength: 4, brickWidth: 3, brickArm: 2, brickStuds: "center", brickHollow: false, brickScale: "large", brickPlay: -0.1, brickPlates: 6 });
+    await expect(pack([{ ...shape(), brickPlay: 1 } as WorkplaneShape]).then(importLylProject)).rejects.toThrow(/brickPlay/);
+    await expect(pack([{ ...shape(), brickType: "figure" } as never]).then(importLylProject)).rejects.toThrow(/brickType/);
+    await expect(pack([{ ...shape(), brickHollow: "yes" } as never]).then(importLylProject)).rejects.toThrow(/brickHollow/);
+    await expect(pack([{ ...shape(), brickLength: 0 } as WorkplaneShape]).then(importLylProject)).rejects.toThrow(/brickLength/);
+  });
+
+  it("takes a size asked for through MCP together with a setting as it is asked, and fits the box without one", () => {
+    const stretched = { ...shape({ x: 4 } as never), depth: 40, height: 30 } as WorkplaneShape;
+    // A size and a setting: the setting is taken (within its limits), the box and the place stay as asked.
+    expect(brickUpdatePatch(stretched, { size: 50, brickLength: 6 })).toEqual({ size: 50, ...brickSettings({ ...stretched, brickLength: 6 }) });
+    const wide = brickUpdatePatch(stretched, { width: 120, brickLength: 99 });
+    expect(wide).toMatchObject({ width: 120, brickLength: BRICK_LIMITS.brickLength.max });
+    expect(wide).not.toHaveProperty("depth");
+    expect(wide).not.toHaveProperty("height");
+    expect(wide).not.toHaveProperty("x");
+    // A setting alone: the box follows it.
+    expect(brickUpdatePatch(shape(), { brickPlates: 1 })).toMatchObject({ brickPlates: 1, height: brickNaturalSize({ brickPlates: 1 }).height, x: 0, z: 0, elevation: 0 });
+  });
+});
+
+describe("pin holes of a pin-hole brick (review of #2863)", () => {
+  const holes = (plates: number, play = 0) => {
+    const settings = brickSettings({ brickType: "pinHole", brickLength: 4, brickWidth: 2, brickPlates: plates, brickPlay: play });
+    return brickPinHoles(settings, brickMeasures(settings));
+  };
+  it("puts the holes of a three-plate brick at the usual 5.8 mm", () => {
+    expect(holes(3).centre).toBeCloseTo(5.8, 6);
+    expect(holes(3).xs.length).toBe(3);
+  });
+  it("leaves a two-plate brick without holes, as the wider collar seat would break through the walls", () => {
+    expect(holes(2).xs).toEqual([]);
+    expect(holes(2, 0.5).xs).toEqual([]);
+  });
+});

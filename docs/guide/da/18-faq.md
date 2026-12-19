@@ -136,6 +136,12 @@ Mere: [Udseende: visningen](chapter:view-and-workplane#appearance-the-view)
 
 Mere: [Detaljeniveau](chapter:view-and-workplane#detaljeniveau)
 
+### Kan jeg flytte værktøjspaneler eller menuer over på en anden skærm?
+
+Nej. Fordi layerling kører i browseren i stedet for som et indbygget skrivebordsprogram, tillader browsere ikke at trække paneler uden for browservinduet over på en anden skærm, og de begrænser pop op-vinduer og separate vinduer, fordi de ofte misbruges – og hver browser håndterer dem forskelligt. At lægge interaktive menuer i egne browservinduer ville også ødelægge træk-og-slip af former til arbejdsplanet, fjerne tastaturfokus fra genveje og skabe browserspecifikke fejl. Til to skærme kan du bruge {{ui:camera.secondView}} i visningsbjælken til at åbne en ekstra 3D-visning af dit design i sit eget vindue; i hovedvinduet kan værktøjspanelerne flyttes frit eller foldes sammen, så der er plads til arbejdsplanet.
+
+Mere: [En anden visning i sit eget vindue](chapter:view-and-workplane#en-anden-visning-i-sit-eget-vindue)
+
 ## AI
 
 ### Hvad er den nemmeste måde at sætte en AI op på?
@@ -454,7 +460,7 @@ Mere: [Eksport](chapter:files-and-saving#eksport)
 
 ### Hvorfor er min STL ti gange for stor eller for lille?
 
-En STL-fil har ingen enhed, kun rene tal. layerling skriver dem i millimeter. Et program, der læser dem som centimeter, viser modellen ti gange for stor. Vælg millimeter, når du importerer filen dér, eller eksportér 3MF, som angiver sin enhed. Er 3MF-filen også for stor, så tjek enheden i layerling: med {{ui:scale.centimeters}} under {{ui:workspace.title}} betyder 10 altså 100 mm.
+En STL-fil har ingen enhed, kun rene tal. layerling skriver dem i millimeter. Et program, der læser dem som centimeter, viser modellen ti gange for stor. Vælg millimeter, når du importerer filen dér, eller eksportér 3MF, som angiver sin enhed. Er 3MF-filen også for stor, så tjek enheden i layerling: med {{ui:scale.centimeters}} under {{ui:workspace.title}} betyder 10 altså 100 mm. Læser et program tallene som tommer, vises modellen 25,4 gange for stor: en del på 3,5 tommer (88,9 mm) i højden kommer ind som cirka 90 tommer. Vælg også millimeter dér.
 
 Mere: [Eksport](chapter:files-and-saving#eksport)
 

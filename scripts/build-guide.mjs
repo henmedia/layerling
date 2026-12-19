@@ -593,9 +593,13 @@ export function ownIconSvg(source, name) {
 
 /** A Lucide icon as SVG, from the shapes lucide-react draws it with. */
 export async function lucideIconSvg(name) {
-  const file = join(root, "node_modules", "lucide-react", "dist", "esm", "icons", `${name}.js`);
-  if (!existsSync(file)) throw new Error(`Unknown icon {{icon:${name}}}: no Lucide icon of that name`);
-  const { __iconNode: nodes } = await import(pathToFileURL(file).href);
+  // lucide-react 1.x ships .mjs modules with the shapes in __iconData.node; 0.x had .js and __iconNode.
+  const folder = join(root, "node_modules", "lucide-react", "dist", "esm", "icons");
+  const file = [`${name}.mjs`, `${name}.js`].map((leaf) => join(folder, leaf)).find((path) => existsSync(path));
+  if (!file) throw new Error(`Unknown icon {{icon:${name}}}: no Lucide icon of that name`);
+  const icon = await import(pathToFileURL(file).href);
+  const nodes = icon.__iconData?.node ?? icon.__iconNode;
+  if (!Array.isArray(nodes)) throw new Error(`Icon {{icon:${name}}}: lucide-react no longer says how it is drawn`);
   const shapes = nodes.map(([tag, attributes]) => `<${tag}${Object.entries(attributes).filter(([key]) => key !== "key").map(([key, value]) => ` ${key}="${escapeHtml(String(value))}"`).join("")} />`);
   return `${SVG_OPEN} viewBox="0 0 24 24" stroke-width="2">${shapes.join("")}</svg>`;
 }

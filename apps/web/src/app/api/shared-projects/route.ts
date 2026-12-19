@@ -1172,7 +1172,7 @@ function svgIsPlainDrawing(bytes: Uint8Array) {
     return false;
   }
   if (svg.includes("\0")) return false;
-  if (/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet|javascript\s*:|(?:^|[\s/"'>])on[a-z]+\s*=|href\s*=|url\s*\(/i.test(svg)) return false;
+  if (/<!DOCTYPE|<!ENTITY|<\?(?!xml[\s?])|javascript\s*:|(?:^|[\s/"'>])on[a-z]+\s*=|href\s*=|url\s*\(/i.test(svg)) return false;
   const allowed = new Set(["svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "title", "desc", "metadata"]);
   const tags = Array.from(svg.matchAll(/<\s*([A-Za-z_][\w:.\-]*)/g), (match) => match[1].toLowerCase());
   return tags.every((tag) => allowed.has(tag)) && tags.includes("svg");

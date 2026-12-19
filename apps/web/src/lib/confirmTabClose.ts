@@ -44,8 +44,8 @@ export function confirmTabCloseOn(stored: boolean | null, designValue: boolean |
 export function subscribeToConfirmTabClose(listener: () => void) {
   listeners.add(listener);
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== CONFIRM_TAB_CLOSE_STORAGE_KEY) return;
-    current = normalizeConfirmTabClose(event.newValue);
+    if (event.key !== CONFIRM_TAB_CLOSE_STORAGE_KEY && event.key !== null) return;
+    current = event.key === null ? readStoredConfirmTabClose() : normalizeConfirmTabClose(event.newValue);
     listener();
   };
   if (typeof window !== "undefined") window.addEventListener("storage", onStorage);

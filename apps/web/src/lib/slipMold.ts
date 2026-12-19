@@ -202,11 +202,12 @@ function visibility(solid: ManifoldSolid) {
 type Seen = ReturnType<typeof visibility>;
 
 /** How a configuration does: what of the vessel each piece would lock on, and where. */
-function rate(seen: Seen, config: SlipConfig, centre: [number, number], bottom: number) {
+function rate(seen: Seen, config: SlipConfig, centre: [number, number], bottom: number, seamCap = Infinity) {
   const { faces, free } = seen;
   const span = (2 * Math.PI) / config.sides;
   const turn = (config.turn * Math.PI) / 180;
-  const seam = config.base ? bottom + config.baseSeam : -Infinity;
+  // The mould keeps its base seam 4 mm under the top of the block (seamZ below); the report counts the same seam.
+  const seam = config.base ? Math.min(bottom + config.baseSeam, seamCap) : -Infinity;
   const down = free([0, 0, -1], false);
   const dropOut = config.sides === 1 ? free([0, 0, -1], true) : null;
   const sides = config.sides > 1 ? Array.from({ length: config.sides }, (_, index) => {
@@ -401,7 +402,7 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   let optimal: SlipConfig | null;
   let optimalOnRidges = false;
   try {
-    stuck = rate(seen, config, centre, bottom);
+    stuck = rate(seen, config, centre, bottom, top + (options.spout ?? false ? 0 : options.spare) - 4);
     optimal = bestConfig(seen, centre, bottom, tall, foot);
     // Of the turns that come off as well, the one that lays the seams on the vessel's ridges, if it has any.
     if (optimal && optimal.sides > 1) {
@@ -421,27 +422,36 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   // The spare: the rim carried up, flared 5 degrees, the reservoir the mold is filled through and topped up from. It
   // stands 1 mm past the plaster's top, so the cut leaves the top open, not closed by a skin as thin as nothing.
   const rimCut = keep(created, vessel.slice(top - Math.min(0.5, tall / 4)));
-  const rimBounds = rimCut.bounds();
-  const rimRadius = Math.max(rimBounds.max[0] - centre[0], centre[0] - rimBounds.min[0], rimBounds.max[1] - centre[1], centre[1] - rimBounds.min[1]);
+  const topCut = keep(created, vessel.slice(top - Math.min(0.02, tall / 4)));
+  const radiusOf = (cut: CrossSection) => {
+    if (cut.isEmpty()) return 0;
+    const bounds = cut.bounds();
+    return Math.max(bounds.max[0] - centre[0], centre[0] - bounds.min[0], bounds.max[1] - centre[1], centre[1] - bounds.min[1]);
+  };
+  const rimRadius = Math.max(radiusOf(rimCut), radiusOf(topCut));
   // With a printed spout instead (or no spare at all), the plaster ends at the rim: the rim's outline carried 1 mm past
   // it opens the top as cleanly.
   const spout = options.spout ?? false;
   const spare = spout ? 0 : options.spare;
+  // Clear the vessel's rim polygon (chord sagitta of a 96-gon + 0.05 mm) so the spare cylinder never grazes the wall.
+  const spareRadius = rimRadius / Math.cos(Math.PI / 96) + 0.05;
   const cavity = spare > 0
-    ? keep(created, vessel.add(keep(created, keep(created, runtime.Manifold.cylinder(spare + 1.5, rimRadius, rimRadius + Math.tan((5 * Math.PI) / 180) * (spare + 1), 96)).translate([centre[0], centre[1], top - 0.5]))))
+    ? keep(created, vessel.add(keep(created, keep(created, runtime.Manifold.cylinder(spare + 1.5, spareRadius, spareRadius + Math.tan((5 * Math.PI) / 180) * (spare + 1), 96)).translate([centre[0], centre[1], top - 0.5]))))
     : keep(created, vessel.add(keep(created, keep(created, keep(created, rimCut.offset(0.02, "Round", 2, 64)).extrude(1.5)).translate([0, 0, top - 0.5]))));
   let reach = 0;
   const mesh = vessel.getMesh();
   for (let index = 0; index < mesh.vertProperties.length; index += mesh.numProp) {
     reach = Math.max(reach, Math.hypot(mesh.vertProperties[index] - centre[0], mesh.vertProperties[index + 1] - centre[1]));
   }
-  reach = Math.max(reach, rimRadius + Math.tan((5 * Math.PI) / 180) * spare);
+  reach = Math.max(reach, (spare > 0 ? spareRadius : rimRadius) + Math.tan((5 * Math.PI) / 180) * spare);
   const outer = reach + options.plaster;
   const low = bottom - options.plaster;
   const high = top + spare;
   const block = keep(created, keep(created, keep(created, runtime.Manifold.cylinder(high - low, outer, outer, 128)).translate([centre[0], centre[1], low])).subtract(cavity));
 
-  const seamZ = bottom + config.baseSeam;
+  // A seam set above the vessel (the slider goes to 200 mm and the setting is kept across projects) would leave nothing
+  // above it, and no mould at all; it stays 4 mm under the top of the block (Antigravity, GP13-01).
+  const seamZ = Math.min(bottom + config.baseSeam, high - 4);
   const upper = config.base ? keep(created, block.trimByPlane([0, 0, 1], seamZ)) : block;
   const span = (2 * Math.PI) / config.sides;
   const turn = (config.turn * Math.PI) / 180;
@@ -499,10 +509,26 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   if (options.keys && options.plaster >= options.keySize + KEY_ROOM) {
     const from = config.base ? seamZ : bottom;
     if (config.sides > 1) {
+      // Keep side-seam ridge keys clear of the base seam below and the block's top above (normal vessels fit unchanged).
+      const floorZ = (config.base ? seamZ : low) + r + options.keyFit + 0.5;
+      const ceilZ = high - r - options.keyFit - 0.5;
+      const lowDefault = from + (top - from) / 3;
+      const highDefault = from + (2 * (top - from)) / 3;
+      const pairGap = 2 * (r + options.keyFit) + 0.5;
+      const levelsFor = (index: number): readonly [number, number][] => {
+        if (lowDefault >= floorZ && highDefault <= ceilZ && highDefault - lowDefault >= pairGap) {
+          return [[lowDefault, 1], [highDefault, index === 0 ? 0.7 : 1]];
+        }
+        if (ceilZ < floorZ) return [];
+        if (ceilZ - floorZ >= pairGap) {
+          return [[floorZ + (ceilZ - floorZ) / 3, 1], [floorZ + (2 * (ceilZ - floorZ)) / 3, index === 0 ? 0.7 : 1]];
+        }
+        return [[(floorZ + ceilZ) / 2, index === 0 ? 0.7 : 1]];
+      };
       for (let index = 0; index < config.sides; index += 1) {
         const angle = turn + index * span;
         const before = (index - 1 + config.sides) % config.sides;
-        for (const [level, size] of [[from + (top - from) / 3, 1], [from + (2 * (top - from)) / 3, index === 0 ? 0.7 : 1]] as const) {
+        for (const [level, size] of levelsFor(index)) {
           const knob = ridge(angle, level, size, 0);
           const socket = ridge(angle, level, size, options.keyFit);
           sides[before] = clear(sides[before], knob);
@@ -514,19 +540,23 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
     }
     if (base) {
       // One under the middle of each side piece (three for a one piece side), never on a seam between them.
-      const around = config.sides > 1 ? config.sides : 3;
-      for (let index = 0; index < around; index += 1) {
-        const angle = turn + ((index + 0.5) * 2 * Math.PI) / around;
-        const x = centre[0] + ringMiddle * Math.cos(angle);
-        const y = centre[1] + ringMiddle * Math.sin(angle);
-        const knob = ball(x, y, seamZ, r);
-        const socket = ball(x, y, seamZ, r + options.keyFit);
-        base = clear(base, knob);
-        for (let side = 0; side < sides.length; side += 1) sides[side] = keep(created, sides[side].subtract(socket));
-        // Under the middle of a side piece: its sockets are in that piece (all of them in a one piece side).
-        const under = config.sides > 1 ? Math.min(config.sides - 1, Math.floor(((((angle - turn) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / span)) : 0;
-        caseKeys.push({ knob, socket, knobOn: -1, socketOn: under });
-        keyCount += 1;
+      // Keep base key balls below the block's top when the base seam sits close to it.
+      const br = Math.min(r, high - seamZ - options.keyFit - 0.5);
+      if (br >= 1.5) {
+        const around = config.sides > 1 ? config.sides : 3;
+        for (let index = 0; index < around; index += 1) {
+          const angle = turn + ((index + 0.5) * 2 * Math.PI) / around;
+          const x = centre[0] + ringMiddle * Math.cos(angle);
+          const y = centre[1] + ringMiddle * Math.sin(angle);
+          const knob = ball(x, y, seamZ, br);
+          const socket = ball(x, y, seamZ, br + options.keyFit);
+          base = clear(base, knob);
+          for (let side = 0; side < sides.length; side += 1) sides[side] = keep(created, sides[side].subtract(socket));
+          // Under the middle of a side piece: its sockets are in that piece (all of them in a one piece side).
+          const under = config.sides > 1 ? Math.min(config.sides - 1, Math.floor(((((angle - turn) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / span)) : 0;
+          caseKeys.push({ knob, socket, knobOn: -1, socketOn: under });
+          keyCount += 1;
+        }
       }
     }
   }
@@ -589,14 +619,19 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   if (base) fills.push({ piece: config.sides, panel: "plate", solid: ringBevel(seamZ, false), cut: ringBevel(seamZ, false, 0.5) });
   // The names: S1, S2 ... (S for a piece all round), B for the base, and an arrow pointing up, cut into the outside
   // across the middle of the piece, reading from outside; raised on the inside of the outer wall or the ring.
-  const name = (text: string, angle: number, middle: number, room: number) => {
+  const name = (text: string, angle: number, middle: number, room: number, arcSpan: number) => {
     const height = Math.min(LABEL_HIGH, room * 0.4);
     if (height < 4) return null;
     const unit = height / 6;
     const radius = unit * 0.45;
     const glyphs = [...text, "^"];
     const wide = (glyphs.length * 6 - 2) * unit;
-    const sag = outer - Math.sqrt(Math.max(0, outer * outer - (wide / 2 + radius) ** 2));
+    const halfWide = wide / 2 + radius;
+    const maxArc = outer * Math.sin(Math.min(Math.PI / 3, arcSpan * 0.4));
+    const sag = halfWide < outer ? outer - Math.sqrt(outer * outer - halfWide * halfWide) : outer;
+    const deep = LABEL_DEEP + sag;
+    // Skip the label when the flat text's chord sag would cut deep into (or through) thin plaster.
+    if (halfWide > maxArc || deep > Math.min(options.plaster * 0.4, options.plaster - 1)) return null;
     const strokes: CrossSection[] = [];
     glyphs.forEach((glyph, k) => {
       for (const line of GLYPHS[glyph] ?? []) {
@@ -618,7 +653,6 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
       }
     });
     const outline = keep(created, runtime.CrossSection.union(strokes));
-    const deep = LABEL_DEEP + sag;
     const er = [Math.cos(angle), Math.sin(angle), 0];
     const et = [-Math.sin(angle), Math.cos(angle), 0];
     const origin = [centre[0] + (outer - deep) * er[0], centre[1] + (outer - deep) * er[1], 0];
@@ -628,12 +662,12 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   };
   for (let index = 0; index < sides.length; index += 1) {
     const solid = config.sides > 1
-      ? name(`S${index + 1}`, turn + (index + 0.5) * span, (zFloor + high) / 2, high - zFloor)
-      : name("S", Math.PI / 2, (zFloor + high) / 2, high - zFloor);
+      ? name(`S${index + 1}`, turn + (index + 0.5) * span, (zFloor + high) / 2, high - zFloor, span)
+      : name("S", Math.PI / 2, (zFloor + high) / 2, high - zFloor, Math.PI);
     if (solid) fills.push({ piece: index, panel: config.sides > 1 ? "arc" : "ring", solid });
   }
   if (base) {
-    const solid = name("B", Math.PI / 2, (low + seamZ) / 2, seamZ - low);
+    const solid = name("B", Math.PI / 2, (low + seamZ) / 2, seamZ - low, Math.PI);
     if (solid) fills.push({ piece: config.sides, panel: "ring", solid });
   }
   // Grooves for straps round the outside of the side pieces (a ridge inside the outer wall makes each), a quarter and
@@ -1042,21 +1076,27 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
         // the wall's own ends kept clear of the joint there and what stands into it.
         const flangeFrom = j > 0 ? from : from + 3 / reach;
         const flangeTo = j < across - 1 ? to : to - 3 / reach;
+        const addBrackets = (z: number, away: [number, number, number]) => {
+          const edge = (w + 2) / reach;
+          if (flangeTo - flangeFrom <= 2 * edge) return;
+          const gaps = Math.max(1, Math.ceil(((flangeTo - flangeFrom) * reach) / BRACKET_EVERY));
+          for (let k = 0; k <= gaps; k += 1) {
+            const at = flangeFrom + edge + (k * (flangeTo - flangeFrom - 2 * edge)) / gaps;
+            add.push(bracket([reach * Math.cos(at), reach * Math.sin(at), z], dirOf(at), away));
+          }
+        };
         if (i < up - 1) {
           add.push(ringFlange(top - w, top, flangeFrom, flangeTo - flangeFrom));
           add.push(roundTongue(0, mid, top, true, from + 0.02, to - from - 0.04));
-          // This flange is up as the piece prints.
-          const gaps = Math.max(1, Math.ceil(((flangeTo - flangeFrom) * reach) / BRACKET_EVERY));
-          const edge = (w + 2) / reach;
-          for (let k = 0; k <= gaps; k += 1) {
-            const at = flangeFrom + edge + (k * (flangeTo - flangeFrom - 2 * edge)) / gaps;
-            add.push(bracket([reach * Math.cos(at), reach * Math.sin(at), top - w], dirOf(at), [0, 0, -1]));
-          }
+          // Upright: this flange is up as the piece prints. Turned over: it lies on the bed.
+          if (!over) addBrackets(top - w, [0, 0, -1]);
           pairs += clipsAlong((to - from) * reach);
         }
         if (i > 0) {
           add.push(ringFlange(bottom, bottom + w, flangeFrom, flangeTo - flangeFrom));
           cut.push(roundTongue(TONGUE_PLAY, mid, bottom, true, from, to - from));
+          // Turned over: this flange is up as the piece prints.
+          if (over) addBrackets(bottom + w, [0, 0, 1]);
         }
         let made = union(add);
         if (cut.length) made = keep(created, made.subtract(union(cut)));

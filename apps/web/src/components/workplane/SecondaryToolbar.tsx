@@ -10,15 +10,16 @@ import { ProjectNameField } from "@/components/workplane/ProjectNameField";
 import { comboLabel } from "@/lib/keyNames";
 import { pressedKey } from "@/lib/keyPressed";
 import { copiedSurfaceTexture } from "@/lib/surfaceTextureMemory";
-import { editorKeysHeld, modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { editorEditKeysHeld, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { parseMeasurementInput } from "@/lib/measurementUnits";
 import { FOCUS_MODE_CHANGE_EVENT, FOCUS_MODE_SHORTCUT } from "@/lib/focusMode";
+import type { ViewMode } from "@/lib/viewMode";
 import { ShapeMenuPanel } from "@/components/workplane/ShapeMenuPanel";
 import { MyShapeTileButton } from "@/components/workplane/MyShapesSection";
 import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
 import { LIBRARY_TOOL_IDS, storeRecentShape } from "@/lib/shapeLibrarySections";
-import { AlertTriangle, ClipboardPaste, Copy, Eraser, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, FilePlus2, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Split, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
+import { AlertTriangle, ClipboardPaste, Copy, Eraser, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, FilePlus2, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Presentation, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Split, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
@@ -268,7 +269,10 @@ export function missingForTool(tool: { id: string; enabled: boolean; needs?: Too
   if (historyViewActive && tool.id !== "history") return t("editor.needs.historyView");
   if (!tool.needs) return null;
   if (facts.locked && onlyLockMissing(tool.needs, facts)) return t("editor.needs.locked");
-  if (facts.bodyLocked && onlyLockMissing(tool.needs, facts)) return t("status.shapeLockRefused");
+  // One group of separate parts is no "hole": Paint says it takes single bodies and where the parts are (Discussion #1198).
+  if (tool.id === "paint" && facts.count === 1 && facts.hasGroup) return t("status.paintNeedsSolid");
+  // Paint takes shape-locked bodies, so unlocking the shape would not enable it.
+  if (facts.bodyLocked && tool.id !== "paint" && onlyLockMissing(tool.needs, facts)) return t("status.shapeLockRefused");
   return needText(tool.needs);
 }
 
@@ -366,6 +370,8 @@ export function SecondaryToolbar({
   onHome,
   focusMode = false,
   onFocusModeChange,
+  viewMode = null,
+  onViewModeChange,
   onAlign,
   onChamfer,
   onCopy,
@@ -584,6 +590,9 @@ export function SecondaryToolbar({
   /** Focus mode (Discussion #1554): the title row gives way to a small bar over the view. */
   focusMode?: boolean;
   onFocusModeChange?: (on: boolean) => void;
+  /** The preview or the presentation (Discussion #2858), null in the usual editor. */
+  viewMode?: ViewMode | null;
+  onViewModeChange?: (mode: ViewMode | null) => void;
   onAlign: () => void;
   onChamfer: () => void;
   onCopy: () => void;
@@ -1024,8 +1033,9 @@ export function SecondaryToolbar({
     const openOnShortcut = (event: KeyboardEvent) => {
       if (event.isComposing || event.keyCode === 229) return;
       if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || pressedKey(event) !== "k") return;
-      // Not over a dialog that holds the keys, nor behind the start page (Antigravity, round 20).
-      if (editorKeysHeld()) return;
+      // Not over a dialog that holds the keys, nor behind the start page (Antigravity, round 20), nor in the presentation,
+      // which keeps a hidden selection that a command could change unseen (audit gp17-08).
+      if (editorEditKeysHeld()) return;
       // Nor while a body is split or a drag changes the design, as the keys of your own below (Antigravity, round 32).
       if (splitActiveRef.current || interactionActiveRefRef.current?.current) return;
       event.preventDefault();
@@ -1055,6 +1065,8 @@ export function SecondaryToolbar({
       runCustomShortcutKey(event, () => buildPaletteCommandsRef.current(), {
         blocked: splitActiveRef.current || interactiveHelpActiveRef.current || Boolean(interactionActiveRefRef.current?.current),
         unavailable: (command) => onNoticeRef.current?.(command.reason || t("customKeys.unavailable", { command: command.label })),
+        // In the presentation only the views' own keys: everything else would work on a selection nobody sees (audit gp17-08).
+        allowed: (id) => id === "view-preview" || id === "view-presentation" || !editorEditKeysHeld(),
       });
     };
     window.addEventListener("keydown", runOwnKey, true);
@@ -1596,6 +1608,8 @@ export function SecondaryToolbar({
       plain("attachments", t("editor.attachments"), fileGroup, true, () => onTopPanel("attachments"), { icon: ToolbarAttachmentsIcon, keywords: ["attachment", "file", "notes", "instructions", "readme", "anhang", "datei"] }),
       settingsCommand,
       plain("focus-mode", focusMode ? t("focusMode.leave") : t("focusMode.enter"), t("shortcuts.group.view"), Boolean(onFocusModeChange), () => onFocusModeChange?.(!focusMode), { icon: focusMode ? Minimize2 : Maximize2, active: focusMode }),
+      plain("view-preview", viewMode === "preview" ? t("viewMode.leavePreview") : t("viewMode.preview"), t("shortcuts.group.view"), Boolean(onViewModeChange) && toolbarMode === "geometry", () => onViewModeChange?.(viewMode === "preview" ? null : "preview"), { icon: Eye, active: viewMode === "preview" }),
+      plain("view-presentation", viewMode === "presentation" ? t("viewMode.leavePresentation") : t("viewMode.presentation"), t("shortcuts.group.view"), Boolean(onViewModeChange) && toolbarMode === "geometry", () => onViewModeChange?.(viewMode === "presentation" ? null : "presentation"), { icon: Presentation, active: viewMode === "presentation" }),
       plain("mode-sketch", t("palette.switchSketch"), t("palette.group.mode"), true, () => selectToolbarMode("sketch")),
       ...helpCommands,
       ...objects.map((object) => plain(

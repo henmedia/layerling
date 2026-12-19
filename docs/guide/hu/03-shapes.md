@@ -217,7 +217,7 @@ Hornyok, recézés, méhsejt vagy dudorok egy testen, a jobb fogásért vagy a l
 
 ![Két henger felületi textúrával: méhsejt és recézés.](shot:surface-texture)
 
-1. Válaszd ki a {{ui:inspector.surfacePattern}}, a {{ui:inspector.surfaceSpacing}} és a {{ui:inspector.surfaceDepth}} értékét. A {{ui:inspector.surfaceDirection}} megmondja, hogy a minta a testbe mélyed vagy kiemelkedik belőle. A {{ui:surfaceTexture.bumps}} esetén a {{ui:inspector.surfaceBumpShape}} választ a {{ui:surfaceTexture.bumpDome}}, a {{ui:surfaceTexture.bumpCone}}, a {{ui:surfaceTexture.bumpSoft}} és a {{ui:surfaceTexture.bumpFlat}} között. A {{ui:inspector.surfaceBumpGrid}} alatt {{ui:surfaceTexture.bumpGridStaggered}} állnak, minden második sor fél osztással eltolva, vagy {{ui:surfaceTexture.bumpGridStraight}}.
+1. Válaszd ki a {{ui:inspector.surfacePattern}}, a {{ui:inspector.surfaceSpacing}} és a {{ui:inspector.surfaceDepth}} értékét. A {{ui:inspector.surfaceDirection}} megmondja, hogy a minta a testbe mélyed vagy kiemelkedik belőle. A {{ui:surfaceTexture.bumps}} esetén a {{ui:inspector.surfaceBumpShape}} választ a {{ui:surfaceTexture.bumpDome}}, a {{ui:surfaceTexture.bumpCone}}, a {{ui:surfaceTexture.bumpSoft}} és a {{ui:surfaceTexture.bumpFlat}} között. A {{ui:inspector.surfaceBumpGrid}} alatt {{ui:surfaceTexture.bumpGridStaggered}} állnak, minden második sor fél osztással eltolva, vagy {{ui:surfaceTexture.bumpGridStraight}}. A lista csoportokban mutatja a mintákat: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} és {{ui:inspector.surfacePatternGroupOwn}}.
 2. A {{ui:inspector.surfaceProjection}} alatt kerek testekhez, például bögréhez, gombhoz vagy fogantyúhoz, válaszd a {{ui:surfaceTexture.cylinder}} lehetőséget. A minta a {{ui:inspector.surfaceAxis}} körül fut, az osztás pedig kissé kerekül, hogy egész számú horony vagy cella férjen körbe: a minta varrat nélkül záródik. A {{ui:surfaceTexture.allRound}} a nem kerek testekhez illik, a {{ui:surfaceTexture.flatProjection}} egy felülről nézett fedélhez vagy lemezhez. Hagyd {{ui:surfaceTexture.auto}} állásban, és a Layerling választ helyetted: kerek testeken és az álló szögletes testeken, például egy dobozon, {{ui:surfaceTexture.cylinder}} (a minta ilyenkor a körvonalat követi, és varrat nélkül fut körbe az éleken; a kiemelkedő minta meghajlik körülöttük), más szögletes testeken {{ui:surfaceTexture.allRound}}. Gömbön vagy más, minden irányban kerek testen a tengely körül futó minta felfelé összenyomódik, és ott csillag alakban találkozik. Az {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} és {{ui:surfaceTexture.topographic}} mintához ezért van {{ui:surfaceTexture.even}}, amelyet a {{ui:surfaceTexture.auto}} gömbön és hasonló kupolás testeken magától is választ: a minta egyenletesen oszlik el magán a felületen, felül ugyanakkora, mint középen. Ha a {{ui:inspector.surfaceTopFree}} értéke 0, egészen a tetejéig ér.
 3. Kattints a {{ui:inspector.surfaceApply}} gombra. Egy nagy test néhány másodpercig tart; közben tovább dolgozhatsz.
 
@@ -336,7 +336,7 @@ A {{ui:patties.outline.fan}} a {{ui:prop.pattiesOutline}} alatt sablont készít
 
 A beállítások alatti {{ui:inspector.pattiesSvg}} a lap szélét és minden alakzatot milliméteres rajzként menti, lézervágóhoz vagy vágóplotterhez.
 
-A mintás lap háló, akár egy importált modell: csoportosítható, vágható, és STL- vagy 3MF-fájlként exportálható; a STEP-export kihagyja.
+A mintás lap pontos test: lekerekítés, letörés és kivágás is működik rajta, és a STEP-exportba is bekerül. A nagyon nagy minták hálók maradnak, amelyek továbbra is csoportosíthatók, vághatók és STL- vagy 3MF-fájlként exportálhatók.
 
 ## Egy képkeret
 
@@ -353,13 +353,14 @@ A {{ui:shape.pictureFrame}} keret egy fényképhez vagy nyomathoz, hátul falcca
 
 A beállítások alatti sor megmondja, legfeljebb mekkora lehet az üveg, a paszpartu és a hátlap, mennyi látszik a képből, és milyen mély a falc. Ahol a falcnak több hely kell, mint amennyi a lécben van, a léc magasabb vagy szélesebb lesz, és ezt is jelzi a sor.
 
-A nyomtatóasztalnál nagyobb keretet egyelőre a {{ui:editor.tool.split}} eszközzel vághatod szét. A képkeret háló, akár egy importált modell: csoportosítható, vágható, és STL- vagy 3MF-fájlként exportálható; a STEP-export kihagyja.
+A nyomtatóasztalnál nagyobb keretet egyelőre a {{ui:editor.tool.split}} eszközzel vághatod szét. A sima külső szélű képkeret pontos test: lekerekítés, letörés és kivágás is működik rajta, és a STEP-exportba is bekerül. A mintás külső szélű keretek hálók maradnak, amelyek továbbra is csoportosíthatók, vághatók és STL- vagy 3MF-fájlként exportálhatók.
 
 ## Épületelemek makettházakhoz
 
 Ajtók, ablakok, kirakatok, tetőablakok, kémények, vízköpők és cégérek makettházhoz vagy vasútmodellhez: a könyvtárban a {{ui:library.section.architecture}} részben vannak, minden stílushoz egy csempe. Egy csempe a saját stílusának egy elemét teszi be; az elem kártyáján a {{ui:archPart.model}} mezőben aztán a 62 elem bármelyikét választhatod, a {{ui:archPart.style}} mezővel vagy egy szóval a {{ui:archPart.search}} mezőben szűkítve. Az elem a saját beállításaiból épül fel, így bármikor minden módosítható:
 
 - Az {{ui:archPart.width}} és a {{ui:archPart.height}} újraépíti az elemet abban a méretben, így az ívek és a téglák megtartják alakjukat. A fogantyúk húzása csak megnyújtja.
+- A {{ui:archPart.scale}} adja meg azt a vasútmodell-méretarányt, amelyben az elem készül: O, H0, TT, N, vagy {{ui:archPart.scaleOwn}} bármely máshoz, például 1:100. A katalógus O méretarányban (1:45) készült; más méretarányban a {{ui:archPart.width}}, a {{ui:archPart.height}} és a {{ui:archPart.relief}} együtt lesz kisebb vagy nagyobb, és a könyvtárból vett következő elem ugyanabban a méretarányban indul. Ha a {{ui:inspector.keepProportions}} be van kapcsolva, az új {{ui:archPart.width}} magával viszi a {{ui:archPart.height}} és a {{ui:archPart.relief}} értékét is, és fordítva; a mezőben a [[Shift]]+[[Enter]] ugyanezt teszi egyetlen változtatásra.
 - Az alatta lévő sorok azt mutatják, mi van ennél az elemnél: {{ui:archPart.relief}}, a felosztása (osztók, betétek, deszkák), {{ui:archPart.arch}}, tetőablaknál {{ui:archPart.roofAngle}}, cégérnél {{ui:archPart.text}}, füstgenerátorhoz {{ui:archPart.hollow}} és {{ui:archPart.smokeDia}}, valamint {{ui:archPart.openPanes}}, hogy hátulról átlátszó fóliát tehess bele.
 - {{ui:archPart.bevel}}: az ablakpárkányok és a párkányok alul ferdék, így az elem támasz nélkül nyomtatható.
 - {{ui:archPart.barWidth}} (osztólécekkel rendelkező ablakok és ajtók): milyen szélesek a lécek. Saját érték nélkül a mérethez igazodnak, és kis ablakon vékonyak lesznek. 0,4 mm-es fúvókához állíts 0,8–1 mm-t, így egy 12 × 8 mm-es ablakon is kinyomtathatók. Az ablakot a {{ui:archPart.width}} és a {{ui:archPart.height}} mezővel kicsinyítsd: a keret húzása a léceket is megnyújtja.
@@ -451,3 +452,9 @@ A {{ui:pipeClamp.parts}} alatti sor megmondja, milyen csavart (ISO 4762) és any
 Felülről nézve a horony tőled elfelé mutat: forgasd úgy a formát, hogy az alkatrész teteje felé mutasson, ahogy lógni fog. A kamra lapos mennyezete rövid híd, amely támasz nélkül nyomtatható.
 
 ![Kulcslyuk-akasztó kivágásként, a fejfurattal, rés-hosszal, szár-réssel és peremmel a tulajdonságokban.](shot:keyhole)
+
+## Építőkockák
+
+A {{ui:library.section.bricks}} részben a könyvtár olyan építőkockákat kínál, amelyek ráillenek a meglévő kockáid bütykeire: lapok, kockák, sima lapok, alaplapok, tetőelemek, kerek kockák, kúpok, saroklapok, ívek és lyukas kockák. A tulajdonságokban a {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} és {{ui:brick.plates}} bármilyen méretet ad, a {{ui:brick.play}} pedig a nyomtatódhoz igazítja az illesztést. Csak egyszerű alkatrészek készülnek, felirat és gyártónév nélkül. A kockákat bütykökkel felfelé, támasz nélkül nyomtasd.
+
+Illeszkedik a már meglévő LEGO®-kockáid bütykeire. A LEGO a LEGO Csoport védjegye, amely a layerlinget nem szponzorálja, nem engedélyezi és nem támogatja.

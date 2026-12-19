@@ -136,6 +136,12 @@ Saiba mais: [Appearance: the view](chapter:view-and-workplane#appearance-the-vie
 
 Saiba mais: [Nível de detalhe](chapter:view-and-workplane#nivel-de-detalhe)
 
+### Posso mover painéis de ferramentas ou menus para um segundo monitor?
+
+Não. Como o layerling roda no navegador em vez de ser um aplicativo nativo de desktop, os navegadores não permitem arrastar painéis para fora da janela do navegador para outra tela e restringem pop-ups e janelas separadas porque esses recursos costumam ser abusados — além de cada navegador tratá-los de forma diferente. Colocar menus interativos em janelas separadas também quebraria o arrastar formas para o plano de trabalho, tiraria o foco do teclado dos atalhos e traria erros específicos de cada navegador. Para dois monitores, use {{ui:camera.secondView}} na barra de visualização para abrir uma segunda vista 3D do seu projeto em janela própria; na janela principal, os painéis de ferramentas podem ser movidos livremente ou recolhidos para deixar espaço para o plano de trabalho.
+
+Saiba mais: [Uma segunda vista em janela própria](chapter:view-and-workplane#uma-segunda-vista-em-janela-propria)
+
 ## IA
 
 ### Qual é o jeito mais fácil de configurar uma IA?
@@ -454,7 +460,7 @@ Saiba mais: [Exportando](chapter:files-and-saving#exporting)
 
 ### Por que meu STL fica dez vezes maior ou menor?
 
-Um arquivo STL não tem unidade, só números. O layerling os grava em milímetros. Um programa que os leia como centímetros mostra o modelo dez vezes maior. Escolha milímetros ao importar nele, ou exporte 3MF, que informa a unidade. Se o 3MF também ficar grande, verifique a unidade no layerling: com {{ui:scale.centimeters}} em {{ui:workspace.title}}, 10 significa 100 mm.
+Um arquivo STL não tem unidade, só números. O layerling os grava em milímetros. Um programa que os leia como centímetros mostra o modelo dez vezes maior. Escolha milímetros ao importar nele, ou exporte 3MF, que informa a unidade. Se o 3MF também ficar grande, verifique a unidade no layerling: com {{ui:scale.centimeters}} em {{ui:workspace.title}}, 10 significa 100 mm. Se um programa lê os números como polegadas, o modelo aparece 25,4 vezes maior: uma peça com 3,5 polegadas (88,9 mm) de altura chega com cerca de 90 polegadas. Escolha milímetros lá também.
 
 Saiba mais: [Exportando](chapter:files-and-saving#exporting)
 

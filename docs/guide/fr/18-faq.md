@@ -136,6 +136,12 @@ Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance
 
 Pour en savoir plus : [Niveau de détail](chapter:view-and-workplane#niveau-de-detail)
 
+### Puis-je déplacer les panneaux d'outils ou les menus sur un deuxième écran ?
+
+Non. Comme layerling fonctionne dans le navigateur plutôt que comme une application de bureau native, les navigateurs n'autorisent pas à faire glisser des panneaux hors de la fenêtre du navigateur vers un autre écran et limitent les fenêtres contextuelles ou séparées parce qu'elles sont souvent utilisées de façon abusive — et chaque navigateur les gère différemment. Placer les menus interactifs dans des fenêtres séparées empêcherait aussi de glisser des formes sur le plan de travail, ferait perdre le focus clavier aux raccourcis et introduirait des bogues propres à chaque navigateur. Pour travailler sur deux écrans, utilisez {{ui:camera.secondView}} dans la barre de vue afin d'ouvrir une deuxième vue 3D du modèle dans sa propre fenêtre ; dans la fenêtre principale, les panneaux d'outils peuvent être déplacés librement ou repliés pour dégager le plan de travail.
+
+Pour en savoir plus : [Une deuxième vue dans sa propre fenêtre](chapter:view-and-workplane#une-deuxieme-vue-dans-sa-propre-fenetre)
+
 ## IA
 
 ### Quelle est la façon la plus simple de mettre en place une IA ?
@@ -454,7 +460,7 @@ Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 
 ### Pourquoi mon STL est-il dix fois trop grand ou trop petit ?
 
-Un fichier STL ne porte aucune unité, seulement des nombres. layerling les écrit en millimètres. Un programme qui les lit comme des centimètres affiche le modèle dix fois trop grand. Choisissez les millimètres à l'import dans ce programme, ou exportez en 3MF, qui indique son unité. Si le 3MF est lui aussi trop grand, vérifiez l'unité dans layerling : avec {{ui:scale.centimeters}} dans {{ui:workspace.title}}, 10 signifie 100 mm.
+Un fichier STL ne porte aucune unité, seulement des nombres. layerling les écrit en millimètres. Un programme qui les lit comme des centimètres affiche le modèle dix fois trop grand. Choisissez les millimètres à l'import dans ce programme, ou exportez en 3MF, qui indique son unité. Si le 3MF est lui aussi trop grand, vérifiez l'unité dans layerling : avec {{ui:scale.centimeters}} dans {{ui:workspace.title}}, 10 signifie 100 mm. Si un programme lit les nombres comme des pouces, le modèle apparaît 25,4 fois trop grand : une pièce haute de 3,5 pouces (88,9 mm) arrive à environ 90 pouces. Choisissez aussi les millimètres là-bas.
 
 Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 

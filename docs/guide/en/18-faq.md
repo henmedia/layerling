@@ -136,6 +136,12 @@ More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
 
 More: [Detail level](chapter:view-and-workplane#detail-level)
 
+### Can I move tool panels or menus onto a second monitor?
+
+No. Because layerling runs in the browser rather than as a native desktop app, browsers do not allow dragging panels outside the browser window onto another screen, and they restrict pop-ups and separate windows because those mechanisms are often abused — with each browser handling them differently. Putting interactive menus into separate browser windows would also break dragging shapes onto the workplane, take keyboard focus away from shortcuts and introduce browser-specific bugs. For two monitors, use {{ui:camera.secondView}} in the view bar to open a second 3D view of your design in its own window; inside the main window, the tool panels can be moved freely or collapsed to leave room for the workplane.
+
+More: [A second view in its own window](chapter:view-and-workplane#a-second-view-in-its-own-window)
+
 ## AI
 
 ### What is the easiest way to set up an AI?
@@ -454,7 +460,7 @@ More: [Exporting](chapter:files-and-saving#exporting)
 
 ### Why is my STL ten times too big or too small?
 
-An STL file carries no unit, only plain numbers. layerling writes them in millimetres. A program that reads them as centimetres shows the model ten times too big. Choose millimetres when you import the file there, or export 3MF, which says its unit. If the 3MF is too big as well, check the unit in layerling: with {{ui:scale.centimeters}} under {{ui:workspace.title}}, 10 means 100 mm.
+An STL file carries no unit, only plain numbers. layerling writes them in millimetres. A program that reads them as centimetres shows the model ten times too big. Choose millimetres when you import the file there, or export 3MF, which says its unit. If the 3MF is too big as well, check the unit in layerling: with {{ui:scale.centimeters}} under {{ui:workspace.title}}, 10 means 100 mm. A program that reads the numbers as inches shows the model 25.4 times too big: a part 3.5 inches (88.9 mm) high comes in at about 90 inches. Choose millimetres there too.
 
 More: [Exporting](chapter:files-and-saving#exporting)
 

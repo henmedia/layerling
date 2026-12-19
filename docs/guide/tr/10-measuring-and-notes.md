@@ -128,6 +128,8 @@ Referans noktası, atölyedeki bir kurşun kalem işareti veya yerleşim noktas�
 - Noktalar tasarıma kaydedilir, hiçbir dışa aktarımda yer almaz ve {{ui:visibility.notes}} ([[Shift]]+[[N]]) ile notlarla birlikte gösterilir veya gizlenir.
 - Bir yapay zekâ `layerling_add_reference_points`, `layerling_list_reference_points` ve `layerling_remove_reference_points` ile bunları işaretleyebilir, listeleyebilir ve kaldırabilir.
 
+**Kılavuz çizgiler:** Bir gövdeye sağ tıklayıp {{ui:contextMenu.guideLine}} seçeneğini seçerek üst yüzün bir veya daha fazla kenarına paralel kesikli çizgiler yerleştirin; mm cinsinden uzaklık girin (pozitif = içe doğru, negatif = dışa doğru, 0 = kenar üzerinde). Her çizgi etkin tablanın kenarlarına kadar uzanır, asla yazdırılmaz ve referans noktalarıyla birlikte gösterilir veya gizlenir ({{ui:visibility.notes}}). Sürüklenen ve boyutlandırılan şekiller kenarları ve ortalarıyla kılavuz çizgilere yapışır; iki kılavuz çizginin kesişimi de yapışma noktası olur. Çizgiyi incelemek veya silmek için turuncu tutamacına tıklayın ya da {{ui:contextMenu.removeAllGuideLines}} komutunu kullanın. Yapay zeka bunları `layerling_add_guide_lines`, `layerling_list_guide_lines` ve `layerling_remove_guide_lines` ile ekleyebilir, listeleyebilir ve silebilir.
+
 ## Referans görselleri
 
 Referans görseli, parçaları üzerine hizalamak için kullanılan bir resimdir: örneğin bir devre kartının fotoğrafını kutusunun tabanına yerleştirip yükseltici ayakları, delikleri ve konektör açıklıklarını doğrudan üzerine konumlandırabilirsiniz. Bu bir kılavuzdur, gövde değildir: hiçbir zaman yazdırılmaz, hiçbir zaman dışa aktarılmaz (STL, 3MF, OBJ, STEP, SVG), hiçbir zaman bir grubun, paketin veya kesimin parçası olmaz ve baskı tahmini onu hesaba katmaz.

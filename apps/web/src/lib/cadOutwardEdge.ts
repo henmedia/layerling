@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle, Vec3 } from "occt-wasm";
+import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 export const OUTWARD_EDGE_FLAT_FACE_MESSAGE = "An outward fillet or chamfer needs a flat face beside each picked edge";
@@ -35,15 +36,49 @@ function samePlane(a: Plane, b: Plane, tolerance: number) {
 }
 
 /**
+ * Whether `face` is flat: either an analytic plane, or a B-spline/Bezier surface whose control net lies in one plane
+ * (as on the ruled bottom strips of a sectioned loft, #2764). Because a NURBS surface with positive weights stays
+ * inside the convex hull of its poles, coplanar poles guarantee the whole surface is planar.
+ */
+export function isPlanarFace(cad: OcctKernel, face: ShapeHandle): boolean {
+  const kind = cad.surfaceType(face);
+  if (kind === "plane") return true;
+  if (kind !== "bspline" && kind !== "bezier") return false;
+  try {
+    const data = cad.surfaceData(face);
+    const bspline = data.kind === "bspline" ? data.bspline : data.kind === "bezier" ? data.bspline : undefined;
+    if (!bspline || bspline.poles.length === 0) return false;
+    const { uMin, uMax, vMin, vMax } = cad.uvBounds(face);
+    const u = (uMin + uMax) / 2;
+    const v = (vMin + vMax) / 2;
+    const origin = cad.pointOnSurface(face, u, v);
+    const normal = unit(cad.surfaceNormal(face, u, v));
+    if (dot(normal, normal) < 0.5) return false;
+    const box = cad.getBoundingBox(face, false);
+    const extent = Math.max(box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin, 1);
+    const tolerance = 1e-6 * extent;
+    for (const row of bspline.poles) {
+      for (const pole of row) {
+        if (Math.abs(dot(add(pole, origin, -1), normal)) > tolerance) return false;
+      }
+    }
+    return true;
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return false;
+  }
+}
+
+/**
  * The flat face each picked edge runs out along: of the two faces that meet at the edge, the flat one, and where both
  * are flat the one lying flattest (its normal nearest straight up or down), the bottom of a body on the plate or its
  * top. So the bottom edges of a box flare out into a foot over the plate, and its top edges into a brim, the way the
  * shape's Foot and Top Flare do (Discussion #2753); a wall's upright edge runs out along the first of its two walls.
  */
-function runOutPlane(cad: OcctKernel, faces: ShapeHandle[], edge: ShapeHandle): Plane {
-  const touching = faces.filter((face) => cad.getSubShapes(face, "edge").some((candidate) => cad.isSame(candidate, edge)));
+function runOutPlane(cad: OcctKernel, faces: ShapeHandle[], edge: ShapeHandle, own: OwnShape): Plane {
+  const touching = faces.filter((face) => cad.getSubShapes(face, "edge").map(own).some((candidate) => cad.isSame(candidate, edge)));
   const middle = edgeMiddle(cad, edge);
-  const flat = touching.filter((face) => cad.surfaceType(face) === "plane").map((face) => outwardPlane(cad, face, middle));
+  const flat = touching.filter((face) => isPlanarFace(cad, face)).map((face) => outwardPlane(cad, face, middle));
   if (flat.length === 0) throw new Error(OUTWARD_EDGE_FLAT_FACE_MESSAGE);
   return flat.reduce((best, plane) => (Math.abs(plane.normal.y) > Math.abs(best.normal.y) + 1e-9 ? plane : best), flat[0]);
 }
@@ -66,7 +101,7 @@ const CHAIN_BEND = Math.cos(0.11);
  * chain with the picked edge, and the run-out would follow it under the step. The chain is walked from the picked edges
  * along the edges on the plane, through the body's own ones too. `original` are those.
  */
-function runsOnAlongWall(cad: OcctKernel, plane: Plane, targets: ShapeHandle[], others: ShapeHandle[], original: ShapeHandle[], tolerance: number) {
+function runsOnAlongWall(cad: OcctKernel, plane: Plane, targets: ShapeHandle[], others: ShapeHandle[], original: ShapeHandle[], tolerance: number, own: OwnShape) {
   const onPlane = others
     .filter((edge) => Math.abs(dot(add(edgeMiddle(cad, edge), plane.point, -1), plane.normal)) <= tolerance * 10)
     .map((edge) => ({ edge, ends: edgeEnds(cad, edge) }));
@@ -82,7 +117,7 @@ function runsOnAlongWall(cad: OcctKernel, plane: Plane, targets: ShapeHandle[], 
         && dot(end.direction, from.direction) < -CHAIN_BEND);
       if (!carriesOn) continue;
       const middle = edgeMiddle(cad, next.edge);
-      const vertex = cad.makeVertex(middle.x, middle.y, middle.z);
+      const vertex = own(cad.makeVertex(middle.x, middle.y, middle.z));
       if (!original.some((candidate) => cad.distanceBetween(candidate, vertex) < tolerance * 10)) return true;
       reached.add(next.edge);
       ends.push(...next.ends);
@@ -95,7 +130,7 @@ function runsOnAlongWall(cad: OcctKernel, plane: Plane, targets: ShapeHandle[], 
  * A slab laid against the body beyond `plane`: a square far wider than the body, in the plane, pushed out along the
  * plane's outward normal.
  */
-function slabBeyond(cad: OcctKernel, plane: Plane, centre: Vec3, half: number, thickness: number) {
+function slabBeyond(cad: OcctKernel, plane: Plane, centre: Vec3, half: number, thickness: number, own: OwnShape) {
   const n = plane.normal;
   const helper = Math.abs(n.y) < 0.9 ? { x: 0, y: 1, z: 0 } : { x: 1, y: 0, z: 0 };
   const u = unit(cross(n, helper));
@@ -104,12 +139,12 @@ function slabBeyond(cad: OcctKernel, plane: Plane, centre: Vec3, half: number, t
   const origin = add(centre, n, dot(add(plane.point, centre, -1), n));
   const corner = (a: number, b: number) => add(add(origin, u, a * half), v, b * half);
   const points = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
-  const wire = cad.makeWire(points.map((point, index) => cad.makeLineEdge(point, points[(index + 1) % points.length])));
-  return cad.extrude(cad.makeFace(wire), n.x * thickness, n.y * thickness, n.z * thickness);
+  const wire = own(cad.makeWire(points.map((point, index) => own(cad.makeLineEdge(point, points[(index + 1) % points.length])))));
+  return own(cad.extrude(own(cad.makeFace(wire)), n.x * thickness, n.y * thickness, n.z * thickness));
 }
 
-function onlySolid(cad: OcctKernel, shape: ShapeHandle) {
-  const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid");
+function onlySolid(cad: OcctKernel, shape: ShapeHandle, own: OwnShape) {
+  const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid").map(own);
   if (solids.length !== 1) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
   return solids[0];
 }
@@ -127,55 +162,57 @@ function onlySolid(cad: OcctKernel, shape: ShapeHandle) {
  */
 export function outwardEdgeSolid(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], size: number, chamfer: boolean): ShapeHandle {
   if (!(size > 0) || edges.length === 0) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
-  const box = cad.getBoundingBox(solid);
-  const extent = Math.max(box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin, size);
-  const tolerance = 1e-6 * Math.max(1, extent);
-  const centre = { x: (box.xmin + box.xmax) / 2, y: (box.ymin + box.ymax) / 2, z: (box.zmin + box.zmax) / 2 };
-  // As with the flare, the slab reaches far past the body: at a sharp tip the mitred run-out goes many times its size
-  // beyond it.
-  const half = extent + size * 400 + 1;
-  const thickness = Math.max(1, size);
-  const faces = cad.getSubShapes(solid, "face");
-  const groups: { plane: Plane; middles: Vec3[] }[] = [];
-  for (const edge of edges) {
-    const plane = runOutPlane(cad, faces, edge);
-    const middle = edgeMiddle(cad, edge);
-    const group = groups.find((candidate) => samePlane(candidate.plane, plane, tolerance));
-    if (group) group.middles.push(middle);
-    else groups.push({ plane, middles: [middle] });
-  }
-  let body = solid;
-  for (const { plane, middles } of groups) {
-    const slab = slabBeyond(cad, plane, centre, half, thickness);
-    const fused = onlySolid(cad, cad.fuse(body, slab));
-    // The picked edges, found again on the fused body by their middles: the fuse keeps them where they were.
-    const vertexAt = (point: Vec3) => cad.makeVertex(point.x, point.y, point.z);
-    const probes = middles.map(vertexAt);
-    const fusedEdges = cad.getSubShapes(fused, "edge");
-    const targets = fusedEdges.filter((edge) => {
+  return withSolidHandles(cad, (own) => {
+    const box = cad.getBoundingBox(solid);
+    const extent = Math.max(box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin, size);
+    const tolerance = 1e-6 * Math.max(1, extent);
+    const centre = { x: (box.xmin + box.xmax) / 2, y: (box.ymin + box.ymax) / 2, z: (box.zmin + box.zmax) / 2 };
+    // As with the flare, the slab reaches far past the body: at a sharp tip the mitred run-out goes many times its size
+    // beyond it.
+    const half = extent + size * 400 + 1;
+    const thickness = Math.max(1, size);
+    const faces = cad.getSubShapes(solid, "face").map(own);
+    const groups: { plane: Plane; middles: Vec3[] }[] = [];
+    for (const edge of edges) {
+      const plane = runOutPlane(cad, faces, edge, own);
       const middle = edgeMiddle(cad, edge);
-      if (Math.abs(dot(add(middle, plane.point, -1), plane.normal)) > tolerance * 10) return false;
-      return probes.some((probe) => cad.distanceBetween(edge, probe) < tolerance * 10);
-    });
-    if (targets.length === 0) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
-    const others = fusedEdges.filter((edge) => !targets.includes(edge));
-    if (runsOnAlongWall(cad, plane, targets, others, cad.getSubShapes(body, "edge"), tolerance)) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
-    let filled: ShapeHandle;
-    try {
-      filled = onlySolid(cad, chamfer ? cad.chamfer(fused, targets, size) : cad.fillet(fused, targets, size));
-    } catch (error) {
-      if (isKernelMemoryFault(error)) throw error;
-      throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
+      const group = groups.find((candidate) => samePlane(candidate.plane, plane, tolerance));
+      if (group) group.middles.push(middle);
+      else groups.push({ plane, middles: [middle] });
     }
-    // Cut the slab away again: a slab a little larger on every side.
-    // Where the body itself stands beyond the plane (a boss beside the picked edge), that part is not the slab's to take.
-    let cutter = slabBeyond(cad, plane, centre, half + 1, thickness + 1);
-    // However small beside a large body: a shared volume there is a part of the body, never just the touching face.
-    const overlap = cad.common(body, cutter);
-    if (cad.getSubShapes(overlap, "solid").length > 0 && cad.getVolume(overlap) > 1e-6) cutter = cad.cut(cutter, body);
-    const cut = onlySolid(cad, cad.cut(filled, cutter));
-    if (!cad.isValid(cut) || !(cad.getVolume(cut) > cad.getVolume(body))) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
-    body = cut;
-  }
-  return body;
+    let body = solid;
+    for (const { plane, middles } of groups) {
+      const slab = slabBeyond(cad, plane, centre, half, thickness, own);
+      const fused = onlySolid(cad, own(cad.fuse(body, slab)), own);
+      // The picked edges, found again on the fused body by their middles: the fuse keeps them where they were.
+      const vertexAt = (point: Vec3) => own(cad.makeVertex(point.x, point.y, point.z));
+      const probes = middles.map(vertexAt);
+      const fusedEdges = cad.getSubShapes(fused, "edge").map(own);
+      const targets = fusedEdges.filter((edge) => {
+        const middle = edgeMiddle(cad, edge);
+        if (Math.abs(dot(add(middle, plane.point, -1), plane.normal)) > tolerance * 10) return false;
+        return probes.some((probe) => cad.distanceBetween(edge, probe) < tolerance * 10);
+      });
+      if (targets.length === 0) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
+      const others = fusedEdges.filter((edge) => !targets.includes(edge));
+      if (runsOnAlongWall(cad, plane, targets, others, cad.getSubShapes(body, "edge").map(own), tolerance, own)) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
+      let filled: ShapeHandle;
+      try {
+        filled = onlySolid(cad, own(chamfer ? cad.chamfer(fused, targets, size) : cad.fillet(fused, targets, size)), own);
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
+        throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
+      }
+      // Cut the slab away again: a slab a little larger on every side.
+      // Where the body itself stands beyond the plane (a boss beside the picked edge), that part is not the slab's to take.
+      let cutter = slabBeyond(cad, plane, centre, half + 1, thickness + 1, own);
+      // However small beside a large body: a shared volume there is a part of the body, never just the touching face.
+      const overlap = own(cad.common(body, cutter));
+      if (cad.getSubShapes(overlap, "solid").map(own).length > 0 && cad.getVolume(overlap) > 1e-6) cutter = own(cad.cut(cutter, body));
+      const cut = onlySolid(cad, own(cad.cut(filled, cutter)), own);
+      if (!cad.isValid(cut) || !(cad.getVolume(cut) > cad.getVolume(body))) throw new Error(OUTWARD_EDGE_FAILED_MESSAGE);
+      body = cut;
+    }
+    return body;
+  });
 }

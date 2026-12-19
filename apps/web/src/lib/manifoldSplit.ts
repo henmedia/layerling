@@ -21,6 +21,7 @@ import {
   MAX_LIP_WIDTH,
   MIN_CONNECTOR_DEPTH,
   MIN_LIP_WIDTH,
+  MIN_TEETH_THICKNESS,
   fromTongues,
   orderedPieces,
   placeConnectorsAtSpots,
@@ -1303,9 +1304,15 @@ function applySplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid,
   const toWorld = fromSplitFrame(plan.frame);
   const cutPositive = grooved.transform(toWorld);
   created.push(cutPositive);
-  const movedTongues = tongues.transform(toWorld);
-  created.push(movedTongues);
-  const joined = negative.add(movedTongues);
+  // Join in the plane's frame where `tongues` was trimmed against `framedNegative`: transforming `tongues` back to
+  // world space first introduces floating-point drift on angled cuts, turning the trimmed foot into zero-volume sliver
+  // shells and non-manifold edges on `negative.add(movedTongues)`. Drop any remaining zero-thickness skin from
+  // coplanar trimmed faces on angled walls.
+  const joinedFramed = framedNegative.add(tongues);
+  created.push(joinedFramed);
+  const cleaned = dropSplitSlivers(runtime, joinedFramed);
+  created.push(...cleaned.created);
+  const joined = (cleaned.solid ?? joinedFramed).transform(toWorld);
   created.push(joined);
   return { positive: cutPositive, negative: joined, pins: null };
 }
@@ -1515,25 +1522,67 @@ function planSplitTeeth(
   let tooThin = 0;
   for (let faceIndex = 0; faceIndex < ordered.length; faceIndex += 1) {
     const rings = ordered[faceIndex];
-    const piece = placeTeethOnPiece(rings, options);
-    if (!piece) {
+    // The row on the whole face, without straight ends: what the halves' height is measured against.
+    const bare = placeTeethOnPiece(rings, { ...options, teethEdge: 0 });
+    let piece = placeTeethOnPiece(rings, options);
+    if (!bare || !piece) {
       tooSmall += 1;
       continue;
     }
-    const pitch = (piece.sMax - piece.sMin) / piece.count;
-    const dz = teethClearanceShift(pitch, piece.depth, piece.clearance, piece.shape);
-    const need = piece.depth / 2 + dz + CONNECTOR_FLOOR_SKIN;
+    const needFor = (placed: SplitTeethPiece) => {
+      const pitch = (placed.sMax - placed.sMin) / placed.count;
+      return placed.depth / 2 + teethClearanceShift(pitch, placed.depth, placed.clearance, placed.shape) + CONNECTOR_FLOOR_SKIN;
+    };
+    // Both halves must stand a tooth's height above and below the plane where a tooth goes: at the rim of a round part
+    // they do not, so the row stops where they are tall enough and the ends stay straight (Discussion #2800).
+    const sectionOf = (placed: SplitTeethPiece, need: number) => {
+      const pieceSection = new runtime.CrossSection(placed.rings as [number, number][][], "EvenOdd");
+      created.push(pieceSection);
+      const above = pieceSection.intersect(sliceAt("pos", position + need));
+      created.push(above);
+      const below = pieceSection.intersect(sliceAt("neg", position - need));
+      created.push(below);
+      return { above, below };
+    };
+    let need = needFor(piece);
+    const bareNeed = needFor(bare);
+    // ... and keep at least a wall's thickness beyond the tooth floor, so no thin wedge of a half is left at the rim.
+    // When both halves do not share the extra rim margin (e.g. a tilted thin body), fall back to the bare tooth height
+    // so teeth still stop where either half runs out.
+    const overlapSpanAt = (at: number): [number, number] | null => {
+      if (posReach < at - 1e-3 || negReach < at - 1e-3) return null;
+      const { above, below } = sectionOf(bare, at);
+      const inner = above.intersect(below);
+      created.push(inner);
+      let lo = Number.POSITIVE_INFINITY;
+      let hi = Number.NEGATIVE_INFINITY;
+      for (const ring of inner.toPolygons()) {
+        for (const point of ring) {
+          const s = alongTongues(bare.angle, point as [number, number])[0];
+          if (s < lo) lo = s;
+          if (s > hi) hi = s;
+        }
+      }
+      return hi > lo ? [lo, hi] : null;
+    };
+    const span = overlapSpanAt(bareNeed + MIN_TEETH_THICKNESS) ?? overlapSpanAt(bareNeed);
+    if (span && (span[0] > bare.sMin + 0.05 || span[1] < bare.sMax - 0.05)) {
+      const trimmed = placeTeethOnPiece(rings, options, span);
+      if (!trimmed) {
+        tooSmall += 1;
+        continue;
+      }
+      piece = trimmed;
+      need = needFor(piece);
+    }
     if (posReach < need - 1e-3 || negReach < need - 1e-3) {
       tooThin += 1;
       continue;
     }
-    const pieceSection = new runtime.CrossSection(piece.rings as [number, number][][], "EvenOdd");
-    created.push(pieceSection);
-    const above = pieceSection.intersect(sliceAt("pos", position + need));
-    created.push(above);
-    const below = pieceSection.intersect(sliceAt("neg", position - need));
-    created.push(below);
-    if (above.area() <= 1e-3 || below.area() <= 1e-3) {
+    const { above, below } = sectionOf(piece, need);
+    const both = above.intersect(below);
+    created.push(both);
+    if (both.area() <= 1e-3) {
       tooThin += 1;
       continue;
     }
@@ -1589,7 +1638,15 @@ function teethHalfSpace(
     const hc = clearance / 2;
     const high = position + half + (side === "positive" ? hc : -hc);
     const low = position - half + (side === "positive" ? hc : -hc);
-    wave.push([sLeft, high]);
+    // A row that stops short of the face's own end (rim of a round part, straight ends) steps back to the flat plane
+    // there, each half's wall inset by half the clearance like the inner ones (Discussion #2800).
+    const flat = position + (side === "positive" ? hc : -hc);
+    if (piece.flatStart) {
+      const sAt = side === "positive" ? sMin - hc : sMin + hc;
+      wave.push([sLeft, flat], [sAt, flat], [sAt, high]);
+    } else {
+      wave.push([sLeft, high]);
+    }
     for (let step = 1; step < count * 2; step += 1) {
       const sEdge = sMin + step * finger;
       const goingDown = step % 2 === 1;
@@ -1599,7 +1656,12 @@ function teethHalfSpace(
         : (goingDown ? sEdge - hc : sEdge + hc);
       wave.push([sAt, goingDown ? high : low], [sAt, goingDown ? low : high]);
     }
-    wave.push([sRight, low]);
+    if (piece.flatEnd) {
+      const sAt = side === "positive" ? sMax - hc : sMax + hc;
+      wave.push([sAt, low], [sAt, flat], [sRight, flat]);
+    } else {
+      wave.push([sRight, low]);
+    }
   }
   // Counter-clockwise polygon in (s, z) so the extrusion has positive volume.
   const polygon: FramePoint[] = keepAbove

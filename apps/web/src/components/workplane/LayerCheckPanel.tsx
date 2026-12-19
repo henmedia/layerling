@@ -15,6 +15,7 @@ import { t } from "@/lib/i18n";
 import { LAYER_CHECK_LIMITS, layerCheckMinimumWall, type LayerCheckOptions, type LayerCheckResult } from "@/lib/layerCheck";
 import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
+import { capturePointer } from "@/lib/pointerCapture";
 
 /** The settings the panel offers: everything of the check but the printer's volume, which comes from the workspace. */
 export type LayerCheckSettings = Omit<LayerCheckOptions, "buildVolume">;
@@ -45,6 +46,7 @@ export type LayerCheckToolState = {
   stopped: boolean;
   error: string | null;
   checked: ReadonlyMap<string, unknown> | null;
+  checkedWorkspace?: string | null;
   scopeIds: readonly string[] | null;
   activeId: string | null;
   /** Counts the jumps to a finding: each brings the camera there. */
@@ -121,7 +123,7 @@ function LayerSlider({
         style={{ height }}
         onKeyDown={onKey}
         onPointerDown={(event) => {
-          event.currentTarget.setPointerCapture(event.pointerId);
+          capturePointer(event.currentTarget, event.pointerId);
           pick(event);
         }}
         onPointerMove={(event) => {
@@ -217,14 +219,14 @@ export function LayerCheckPanel({
   const active = all.find((finding) => finding.id === state.activeId) ?? null;
   const length = (mm: number) => formatClearanceLength(mm, workspace);
 
-  // Playing: a layer up at the speed chosen, until the top.
+  // Playing: a layer up at the speed chosen, until the top (paused when stale and the 3D layer view is closed).
   useEffect(() => {
-    if (!view.playing || !count) return;
+    if (!view.playing || !count || stale) return;
     const timer = window.setInterval(() => {
       onView({ layer: Math.min(count, view.layer + 1), ...(view.layer + 1 >= count ? { playing: false } : {}) });
     }, 1000 / Math.max(1, view.speed));
     return () => window.clearInterval(timer);
-  }, [count, onView, view.layer, view.playing, view.speed]);
+  }, [count, onView, stale, view.layer, view.playing, view.speed]);
 
   const key = (event: KeyboardEvent<HTMLElement>) => {
     // With Ctrl, Cmd or Alt the keys are the browser's (Ctrl+N, Ctrl+Page Up), not the layers'.

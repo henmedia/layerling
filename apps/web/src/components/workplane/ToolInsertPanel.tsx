@@ -64,6 +64,7 @@ import { useLanguage } from "@/lib/useLanguage";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { localizedError } from "@/lib/userErrors";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
+import { capturePointer } from "@/lib/pointerCapture";
 
 const BASES: readonly ToolInsertBase[] = ["box", "gridfinity"];
 type View = "sheet" | "pockets";
@@ -445,7 +446,7 @@ export function ToolInsertPanel({ workspace, editing = null, onClose, onCreate }
           r={handle}
           onPointerDown={(event) => {
             if (busy) return;
-            event.currentTarget.setPointerCapture?.(event.pointerId);
+            capturePointer(event.currentTarget, event.pointerId);
             setDragged({ index, corners: shownCorners });
           }}
         />
@@ -491,7 +492,7 @@ export function ToolInsertPanel({ workspace, editing = null, onClose, onCreate }
             onPointerDown={(event) => {
               if (busy) return;
               event.stopPropagation();
-              event.currentTarget.setPointerCapture?.(event.pointerId);
+              capturePointer(event.currentTarget, event.pointerId);
               setHover(null);
               setGripDrag({ id: grip.id, startX: event.clientX, startY: event.clientY, moved: false });
             }}

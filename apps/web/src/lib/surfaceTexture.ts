@@ -117,6 +117,22 @@ import {
 
 export const SURFACE_TEXTURE_PATTERNS = ["grooves", "knurl", "honeycomb", "bumps", "cells", "hammered", "wrinkle", "topographic", "bricks", "siding", "timber", "stones", "roof", "squares", "triangles", "knit", "rope", "weave", "bark", "wood", "carbon", "grain", "image", "cracks", "text"] as const;
 export type SurfaceTexturePattern = (typeof SURFACE_TEXTURE_PATTERNS)[number];
+/**
+ * The patterns as the picker lists them, in groups by what they look like and what they are for (Discussion #2842):
+ * the patterns for a grip, the geometric ones, cloth and rope, nature and materials, the walls and roofs of model
+ * buildings, and what is one's own. Sorted by name they would stand at another place in every language. Every pattern
+ * is in exactly one group. SURFACE_TEXTURE_PATTERNS keeps the order the patterns were built in: that is what the MCP
+ * tool lists, and it must not change.
+ */
+export const SURFACE_TEXTURE_PATTERN_GROUPS = [
+  { id: "grip", patterns: ["grooves", "knurl", "bumps"] },
+  { id: "geometric", patterns: ["honeycomb", "squares", "triangles", "cells", "topographic"] },
+  { id: "fabric", patterns: ["knit", "rope", "weave", "carbon"] },
+  { id: "material", patterns: ["bark", "wood", "grain", "hammered", "wrinkle", "cracks"] },
+  { id: "building", patterns: ["bricks", "stones", "siding", "timber", "roof"] },
+  { id: "own", patterns: ["image", "text"] },
+] as const satisfies readonly { id: string; patterns: readonly SurfaceTexturePattern[] }[];
+export type SurfaceTexturePatternGroup = (typeof SURFACE_TEXTURE_PATTERN_GROUPS)[number]["id"];
 /** Cross-section of a groove or joint: round (cosine), pointed (V) or flat (a flat floor with steep flanks). */
 /** round: a soft bell; pointed: a V (a cone on a bump); flat: a flat floor or top; dome: a half circle (half a ball on a bump). */
 export const SURFACE_TEXTURE_PROFILES = ["round", "pointed", "flat", "dome"] as const;
@@ -7281,6 +7297,10 @@ function edgeRounding(layout: SurfaceTextureLayout, s: SurfaceTextureSettings, k
 
 /** At most this many triangles in a leaf of the tree rays across a body go through (see bodyAcross). */
 const ACROSS_LEAF = 8;
+/** Minimum wall thickness, mm, that an inward texture or sunk text should leave behind (see stats.tooDeep). */
+const SURFACE_MIN_WALL = 0.4;
+/** At most this many inward-moved points are sampled against the body's inner surface when checking wall thickness. */
+const WALL_CHECK_SAMPLES = 256;
 
 /**
  * Whether the body stands across from a point: a ray from it across the axis (direction `d`, nothing along the axis)
@@ -7350,6 +7370,7 @@ function bodyAcross(base: SurfaceBase) {
   };
   // A hit this close is the point's own face (or a neighbour touching it), not a wall across.
   const near = 1e-5 * Math.max(base.size[0], base.size[1], base.size[2], 1e-3);
+  const wallGap = Math.max(near, 1e-3);
   /** Whether the ray from p along d meets triangle t further than `near` (Moller-Trumbore, its edges counted in). */
   const meets = (p: number[], d: [number, number, number], t: number) => {
     const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3;
@@ -7367,7 +7388,7 @@ function bodyAcross(base: SurfaceBase) {
     if (w < -1e-9 || u + w > 1 + 1e-9) return false;
     return f * (e2x * qx + e2y * qy + e2z * qz) > near;
   };
-  return (px: number, py: number, pz: number, d: [number, number, number]) => {
+  const across = (px: number, py: number, pz: number, d: [number, number, number]) => {
     if (!count) return false;
     tree ??= build();
     const { box, first, size, order } = tree;
@@ -7394,6 +7415,71 @@ function bodyAcross(base: SurfaceBase) {
     }
     return false;
   };
+  /**
+   * Distance along the inward normal (-nx, -ny, -nz) to the opposite face of a wall on a hollowed body, mm, or
+   * Infinity on a solid body (where the ray leaves the body and never re-enters it, and nothing stands across +n).
+   */
+  const wallAt = (px: number, py: number, pz: number, nx: number, ny: number, nz: number) => {
+    if (!count) return Infinity;
+    const nl = Math.hypot(nx, ny, nz);
+    if (nl < 1e-12) return Infinity;
+    const d: [number, number, number] = [-nx / nl, -ny / nl, -nz / nl];
+    tree ??= build();
+    const { box, first, size, order } = tree;
+    const p = [px, py, pz];
+    const stack = [0];
+    let minExit = Infinity;
+    let maxEnter = -1;
+    while (stack.length) {
+      const node = stack.pop()!;
+      let lo = 0, hi = Infinity;
+      for (let k = 0; k < 3 && lo <= hi; k += 1) {
+        const min = box[node * 6 + k] - near, max = box[node * 6 + k + 3] + near;
+        if (Math.abs(d[k]) < 1e-12) {
+          if (p[k] < min || p[k] > max) hi = -1;
+        } else {
+          const t1 = (min - p[k]) / d[k], t2 = (max - p[k]) / d[k];
+          lo = Math.max(lo, Math.min(t1, t2));
+          hi = Math.min(hi, Math.max(t1, t2));
+        }
+      }
+      if (lo > hi) continue;
+      if (size[node]) {
+        for (let i = first[node]; i < first[node] + size[node]; i += 1) {
+          const tri = order[i];
+          const a = I[tri * 3] * 3, b = I[tri * 3 + 1] * 3, c = I[tri * 3 + 2] * 3;
+          const e1x = v[b] - v[a], e1y = v[b + 1] - v[a + 1], e1z = v[b + 2] - v[a + 2];
+          const e2x = v[c] - v[a], e2y = v[c + 1] - v[a + 1], e2z = v[c + 2] - v[a + 2];
+          const hx = d[1] * e2z - d[2] * e2y, hy = d[2] * e2x - d[0] * e2z, hz = d[0] * e2y - d[1] * e2x;
+          const det = e1x * hx + e1y * hy + e1z * hz;
+          if (Math.abs(det) < 1e-12) continue;
+          const f = 1 / det;
+          const sx = px - v[a], sy = py - v[a + 1], sz = pz - v[a + 2];
+          const u = f * (sx * hx + sy * hy + sz * hz);
+          if (u < -1e-9 || u > 1 + 1e-9) continue;
+          const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x;
+          const w = f * (d[0] * qx + d[1] * qy + d[2] * qz);
+          if (w < -1e-9 || u + w > 1 + 1e-9) continue;
+          const dist = f * (e2x * qx + e2y * qy + e2z * qz);
+          if (dist <= wallGap) continue;
+          // det = -dot(d, e1 x e2): negative exits the solid into a cavity or open air, positive enters it again.
+          if (det < 0) {
+            const cnx = e1y * e2z - e1z * e2y, cny = e1z * e2x - e1x * e2z, cnz = e1x * e2y - e1y * e2x;
+            if (-det > 0.1 * Math.hypot(cnx, cny, cnz) && dist < minExit) minExit = dist;
+          } else if (dist > maxEnter) {
+            maxEnter = dist;
+          }
+        }
+      } else stack.push(node * 2 + 1, node * 2 + 2);
+    }
+    if (!Number.isFinite(minExit)) return Infinity;
+    // Outer wall of a hollowed body: exiting into the cavity at minExit is followed by re-entering the opposite wall.
+    if (maxEnter > minExit + wallGap) return minExit;
+    // Inner wall of a hollowed body: the outward normal (+n) looks across the cavity at the opposite inner wall.
+    if (across(px, py, pz, [nx / nl, ny / nl, nz / nl])) return minExit;
+    return Infinity;
+  };
+  return { across, wallAt };
 }
 
 /**
@@ -7403,7 +7489,7 @@ function bodyAcross(base: SurfaceBase) {
  */
 export function createSurfaceTextureSession(positions: ArrayLike<number>) {
   const base = prepareSurfaceBase(insideToScreenPositions(positions));
-  const across = bodyAcross(base);
+  const { across, wallAt } = bodyAcross(base);
   /**
    * Whether a wall facing the axis at (x, y, z), its normal across the axis (h1, h2) along `i1` and `i2`, is an inner
    * one: the body stands across from it (see bodyAcross).
@@ -9344,6 +9430,10 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     // body's colour (Discussion #2683: with every brick a little deeper, the part was a skin over the whole roof).
     const jointShare = s.patternPart && !gold && s.pattern === "bricks" && s.brickVary > 0 && !textValue && !smoothedValue ? new Float64Array(n).fill(1) : null;
     const evenBricks = jointShare ? { ...s, brickVary: 0 } : s;
+    const inwardDepth = s.direction === "inward" ? s.depth : s.direction === "both" ? s.depth / 2 : 0;
+    const smallest = Math.min(...base.size.filter((size) => size > 0));
+    const checkWall = inwardDepth > 0 && 2 * inwardDepth <= smallest;
+    const inwardMoved: number[] = [];
     for (let i = 0; i < n; i += 1) {
       const x = v[i * 3], y = v[i * 3 + 1], z = v[i * 3 + 2];
       const nx = directions[i * 3], ny = directions[i * 3 + 1], nz = directions[i * 3 + 2];
@@ -9362,6 +9452,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
               : surfaceTextureValueAt(x, y, z, nx, ny, nz, s, layout);
         if (textValue && (onceInside ? onceInside[i] : value > 0.5)) lettered += used[i];
         d = wi * moveFor(value);
+        if (checkWall && used[i] && d <= -0.25 * inwardDepth) inwardMoved.push(i);
         if (notch) notch[i] = wi * s.depth * value;
         if (jointShare && value > 1e-9) jointShare[i] = clamp(surfaceTextureValueAt(x, y, z, nx, ny, nz, evenBricks, layout) / value, 0, 1);
       }
@@ -9423,8 +9514,18 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const part = partBody && partBody.indices.length ? { vertices: screenToInsidePositions(partBody.vertices), indices: partBody.indices } : null;
     // Flat pieces (faces kept smooth, the flats between bumps) need no fine grid: their inner points are merged away.
     indices = mergeFlatPoints(out, indices).indices;
-    const inwardDepth = s.direction === "inward" ? s.depth : s.direction === "both" ? s.depth / 2 : 0;
-    const smallest = Math.min(...base.size.filter((size) => size > 0));
+    let tooDeep = 2 * inwardDepth > smallest;
+    if (!tooDeep && inwardMoved.length) {
+      const step = Math.max(1, Math.floor(inwardMoved.length / WALL_CHECK_SAMPLES));
+      for (let k = 0; k < inwardMoved.length; k += step) {
+        const i = inwardMoved[k];
+        const thickness = wallAt(v[i * 3], v[i * 3 + 1], v[i * 3 + 2], directions[i * 3], directions[i * 3 + 1], directions[i * 3 + 2]);
+        if (inwardDepth >= thickness - SURFACE_MIN_WALL) {
+          tooDeep = true;
+          break;
+        }
+      }
+    }
     // Squares and triangles keep their size round a body too; their gap is rounded instead (see stats.tiles).
     // Laid evenly the points come as a whole number over the body's surface: the spacing they have (see sitesFor).
     const spacing = s.projection === "even" && layout.sites ? layout.cell : s.projection === "cylinder" && !tilePattern(s) ? (CELL_PATTERNS.includes(s.pattern) ? layout.cell : layout.period) : s.spacing;
@@ -9439,7 +9540,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         spacingMin: goesRound && layout.around ? (spacing * layout.rMin) / layout.radius : null,
         spacingMax: goesRound && layout.around ? (spacing * layout.rMax) / layout.radius : null,
         nothing: textured === 0,
-        tooDeep: 2 * inwardDepth > smallest,
+        tooDeep,
         bedClamped,
         removed: base.removed,
         cracks: layout.crack ? { lines: layout.crack.lines.length, length: layout.crack.length } : null,

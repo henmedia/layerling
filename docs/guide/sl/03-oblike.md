@@ -217,7 +217,7 @@ Utori, narebričenje, satovje ali izbokline na telesu, za boljši oprijem ali za
 
 ![Dva valja s površinsko teksturo: satovje in narebričenje.](shot:surface-texture)
 
-1. Izberite {{ui:inspector.surfacePattern}}, njegov {{ui:inspector.surfaceSpacing}} in {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} pove, ali gre vzorec v telo ali iz njega izstopa. Pri vzorcu {{ui:surfaceTexture.bumps}} pri {{ui:inspector.surfaceBumpShape}} izberete med {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} in {{ui:surfaceTexture.bumpFlat}}. Pod {{ui:inspector.surfaceBumpGrid}} so {{ui:surfaceTexture.bumpGridStaggered}}, vsaka druga vrsta za pol razmika zamaknjena, ali v {{ui:surfaceTexture.bumpGridStraight}}.
+1. Izberite {{ui:inspector.surfacePattern}}, njegov {{ui:inspector.surfaceSpacing}} in {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} pove, ali gre vzorec v telo ali iz njega izstopa. Pri vzorcu {{ui:surfaceTexture.bumps}} pri {{ui:inspector.surfaceBumpShape}} izberete med {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} in {{ui:surfaceTexture.bumpFlat}}. Pod {{ui:inspector.surfaceBumpGrid}} so {{ui:surfaceTexture.bumpGridStaggered}}, vsaka druga vrsta za pol razmika zamaknjena, ali v {{ui:surfaceTexture.bumpGridStraight}}. Seznam prikazuje vzorce v skupinah: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} in {{ui:inspector.surfacePatternGroupOwn}}.
 2. Pri {{ui:inspector.surfaceProjection}} vzemite {{ui:surfaceTexture.cylinder}} za okrogla telesa, kot so lonček, gumb ali ročaj. Vzorec teče okoli izbrane {{ui:inspector.surfaceAxis}}, razmik pa se nekoliko zaokroži, da gre naokoli celo število utorov ali celic: vzorec se sklene brez šiva. {{ui:surfaceTexture.allRound}} je primeren za telesa, ki niso okrogla, {{ui:surfaceTexture.flatProjection}} za pokrov ali ploščo, gledano od zgoraj. Če pustite {{ui:surfaceTexture.auto}}, Layerling izbere sam: {{ui:surfaceTexture.cylinder}} pri okroglih telesih in pri pokončnih oglatih, kot je škatla – vzorec tedaj sledi obrisu in brez šiva teče okoli robov, dvignjen vzorec se okoli njih zaobli –, {{ui:surfaceTexture.allRound}} pri drugih oglatih. Na krogli ali drugem telesu, okroglem z vseh strani, se vzorec okoli osi proti vrhu stisne in se tam stakne v zvezdo. Za {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} in {{ui:surfaceTexture.topographic}} je zato na voljo {{ui:surfaceTexture.even}}, ki ga {{ui:surfaceTexture.auto}} na krogli in podobnih kupolastih telesih že izbere samo: vzorec se enakomerno razporedi po sami površini, zgoraj enako velik kot na sredini. Z {{ui:inspector.surfaceTopFree}} na 0 seže čisto do vrha.
 3. Kliknite {{ui:inspector.surfaceApply}}. Veliko telo potrebuje nekaj sekund; medtem lahko delate naprej.
 
@@ -336,7 +336,7 @@ Pri vzorcu {{ui:patties.group.figures}} se ponavlja en lik: srce, kaplja, luna, 
 
 {{ui:inspector.pattiesSvg}} pod nastavitvami shrani rob plošče in vsak lik kot risbo v milimetrih, za laserski rezalnik ali rezalni ploter.
 
-Plošča z vzorcem je mreža kot uvožen model: mogoče jo je združiti, rezati in izvoziti kot STL ali 3MF; izvoz STEP jo izpusti.
+Plošča z vzorcem je natančno telo: sprejme zaokrožitve, posnetja in izreze ter gre v izvoz STEP. Zelo veliki vzorci ostanejo mreža, ki jo je še vedno mogoče združiti, rezati in izvoziti kot STL ali 3MF.
 
 ## Okvir za sliko
 
@@ -353,13 +353,14 @@ Plošča z vzorcem je mreža kot uvožen model: mogoče jo je združiti, rezati 
 
 Vrstica pod nastavitvami pove, kako veliki smejo biti največ steklo, paspartu in hrbtna plošča, koliko slike se vidi in kako globok je utor. Kjer utor potrebuje več prostora, kot ga ima letev, se letev zgradi višja ali širša, in tudi to piše v vrstici.
 
-Okvir, ki je večji od tiskalne podlage, lahko zaenkrat razrežete z orodjem {{ui:editor.tool.split}}. Okvir za sliko je mreža kot uvožen model: mogoče ga je združiti, rezati in izvoziti kot STL ali 3MF; izvoz STEP ga izpusti.
+Okvir, ki je večji od tiskalne podlage, lahko zaenkrat razrežete z orodjem {{ui:editor.tool.split}}. Okvir za sliko z gladkim zunanjim robom je natančno telo: sprejme zaokrožitve, posnetja in izreze ter gre v izvoz STEP. Okvirji z okrašenim zunanjim robom ostanejo mreža, ki jo je še vedno mogoče združiti, rezati in izvoziti kot STL ali 3MF.
 
 ## Gradbeni deli za modelne hiše
 
 Vrata, okna, izložbe, strešne frčade, dimniki, bruhalniki in izveski za modelno hišo ali železniško maketo: knjižnica jih ima pod {{ui:library.section.architecture}}, eno ploščico za vsak slog. Ploščica vstavi del svojega sloga; v kartici dela pod {{ui:archPart.model}} izbereš katerega koli od 62 delov, zožiš pa z {{ui:archPart.style}} ali z besedo pod {{ui:archPart.search}}. Del se gradi iz svojih nastavitev, zato je vse mogoče spremeniti kadar koli:
 
 - {{ui:archPart.width}} in {{ui:archPart.height}} zgradita del na novo v tej velikosti, zato loki in opeke ohranijo obliko. Vlečenje ročic ga le raztegne.
+- {{ui:archPart.scale}} določa merilo modelne železnice, v katerem je del zgrajen: O, H0, TT, N ali {{ui:archPart.scaleOwn}} za katero koli drugo, na primer 1:100. Katalog je narisan v merilu O (1:45); v drugem merilu se {{ui:archPart.width}}, {{ui:archPart.height}} in {{ui:archPart.relief}} skupaj zmanjšajo ali povečajo, naslednji del iz knjižnice pa se začne v istem merilu. Ko je vklopljeno {{ui:inspector.keepProportions}}, nova vrednost {{ui:archPart.width}} potegne s seboj {{ui:archPart.height}} in {{ui:archPart.relief}} ter obratno; [[Shift]]+[[Enter]] v polju naredi enako za eno spremembo.
 - Vrstice spodaj kažejo, kaj ima ta del: {{ui:archPart.relief}}, njegovo razdelitev (prečke, polnila, deske), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} pri frčadi, {{ui:archPart.text}} pri izvesku, {{ui:archPart.hollow}} z {{ui:archPart.smokeDia}} za generator dima in {{ui:archPart.openPanes}}, da od zadaj vstaviš prozorno folijo.
 - {{ui:archPart.bevel}}: okenske police in venci so spodaj poševni, zato se del natisne brez podpor.
 - {{ui:archPart.barWidth}} (okna in vrata s prečkami): kako široke so prečke. Brez lastne vrednosti sledijo velikosti in so na majhnem oknu tanke. Za šobo 0,4 mm nastavi 0,8 do 1 mm, pa se natisnejo tudi na oknu 12 × 8 mm. Okno pomanjšaj z {{ui:archPart.width}} in {{ui:archPart.height}}: vlečenje za okvir raztegne tudi prečke.
@@ -451,3 +452,9 @@ Vrstica pod {{ui:pipeClamp.parts}} pove, kateri vijak (ISO 4762) in matico kupit
 Gledano od zgoraj reža kaže stran od vas: obrnite obliko tako, da kaže proti vrhu dela, kot bo visel. Raven strop komore je kratek most, ki se natisne brez podpor.
 
 ![Obešalo ključavnica kot luknja, z luknjo za glavo, dolžino reže, režo za steblo in robom v lastnostih.](shot:keyhole)
+
+## Gradniki
+
+V razdelku {{ui:library.section.bricks}} ima knjižnica gradnike, ki se prilegajo na čepke gradnikov, ki jih že imaš: ploščice, gradnike, gladke ploščice, osnovne plošče, strešnike, okrogle gradnike, stožce, kotne ploščice, loke in gradnike z luknjami. V lastnostih {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} in {{ui:brick.plates}} dajo katerokoli velikost, {{ui:brick.play}} pa prilagodi ujem tvojemu tiskalniku. Nastanejo le preprosti deli, brez napisov na čepkih in brez imena proizvajalca. Gradnike tiskaj s čepki navzgor, brez podpor.
+
+Ustreza zatičem kock LEGO®, ki jih že imaš. LEGO je blagovna znamka skupine LEGO, ki layerlinga ne sponzorira, ne odobrava in ne podpira.
