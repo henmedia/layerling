@@ -37,7 +37,7 @@ import { importedStepBody } from "@/lib/cadImportedStep";
 import { threadPartSolid } from "@/lib/threadSolid";
 import { springPartSolid } from "@/lib/springSolid";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
-import { boxesReachInto, checkedHoleCut, fuzzyFuse, holeMissedBelow, holeTookNothing, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CutMerges } from "@/lib/cadFuzzyCut";
+import { boxesReachIntoAny, checkedHoleCut, fuzzyFuse, holeMissedBelow, holeTookNothing, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CadBoundingBox, type CutMerges } from "@/lib/cadFuzzyCut";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
 import { ENCLOSURE_PART_NAMES, enclosurePartSolid } from "@/lib/enclosureSolid";
@@ -941,10 +941,10 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
   const merges: CutMerges = {};
   // How much less the rebuilt level has to hold to be taken: the least a hole that went through untouched would cut.
   let missed: number | null = null;
-  const cut = (body: ShapeHandle, hole: ShapeHandle) => {
-    const reaches = !fuzzyOnCopy && boxesReachInto(cad, body, hole);
+  const cut = (body: ShapeHandle, hole: ShapeHandle, activeBoxes?: readonly CadBoundingBox[]) => {
+    const reaches = !fuzzyOnCopy && boxesReachIntoAny(cad, body, hole, activeBoxes);
     const before = reaches ? Math.abs(cad.getVolume(body)) : 0;
-    const after = checkedHoleCut(cad, body, hole, cadShapeIsValid, merges, fuzzyOnCopy);
+    const after = checkedHoleCut(cad, body, hole, cadShapeIsValid, merges, fuzzyOnCopy, activeBoxes);
     if (reaches) {
       const holeVolume = Math.abs(cad.getVolume(hole));
       if (holeTookNothing(before, Math.abs(cad.getVolume(after)), holeVolume)) {
@@ -955,11 +955,20 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
     return after;
   };
   let result: ShapeHandle | null = solids.length ? fused(solids) : null;
-  if (result !== null) {
-    for (const hole of bundleHoles) result = cut(result, hole);
+  let solidBoxes: CadBoundingBox[] | undefined;
+  if (result !== null && bundleHoles.length) {
+    if (solids.length > 1) solidBoxes = solids.map((solid) => cad.getBoundingBox(solid));
+    for (const hole of bundleHoles) result = cut(result, hole, solidBoxes);
   }
   if (bundleSolids.length) result = fused(result === null ? bundleSolids : [result, ...bundleSolids]);
-  for (const hole of holes) result = cut(result as ShapeHandle, hole);
+  if (holes.length) {
+    const allCount = solids.length + bundleSolids.length;
+    if (allCount > 1) {
+      if (!solidBoxes) solidBoxes = solids.map((solid) => cad.getBoundingBox(solid));
+      if (bundleSolids.length) solidBoxes = [...solidBoxes, ...bundleSolids.map((solid) => cad.getBoundingBox(solid))];
+    }
+    for (const hole of holes) result = cut(result as ShapeHandle, hole, solidBoxes);
+  }
   if (missed === null || result === null) return result;
   // A hole whose box reaches into the body took nothing away. It may lie beside the body, and then nothing is lost; or the
   // fuzzy cut widened the body's tolerances and missed it, and every way after it missed it too (Issue #2847: two boxes of a
