@@ -457,4 +457,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 {{ui:library.section.bricks}} 里有能扣在你已有积木凸点上的积木：薄板、砖、光面板、底板、斜坡、圆砖、圆锥、转角板、拱和带孔砖。在属性中用 {{ui:brick.type}}、{{ui:brick.length}}、{{ui:brick.width}} 和 {{ui:brick.plates}} 可做出任意尺寸，{{ui:brick.play}} 让配合适应你的打印机。只生成简单的零件，凸点上没有文字，也没有厂商名称。打印时凸点朝上，无需支撑。
 
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 轴、销、齿轮和车轮可插入销孔和其他零件的十字孔;齿轮每颗凸点大小有 8 个齿,所以装在相隔整数颗凸点的销孔上的齿轮能互相啮合。齿轮和车轮平放打印,销竖着打印,轴侧放打印。
+
+{{ui:brick.type.beam}}和{{ui:brick.type.crank}}同样可以装销和轴：带孔梁每个凸点处都有销孔，高度等于宽度，所以一根长 2 个凸点的销能固定两根梁；曲柄一端有十字孔，另一端有手柄。{{ui:brick.type.axleHole}}：在四个凸点交汇处，轴可以垂直穿过薄板。{{ui:brick.type.gutter}}没有凸点，而是有一道纵向的槽；{{ui:brick.type.steps}}向后逐排升高。
 适配你已有的 LEGO® 积木的凸点。LEGO 是 LEGO 集团的商标，该集团未赞助、授权或认可 layerling。

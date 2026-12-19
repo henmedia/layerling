@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
-import { brickArchOpening, brickBodyHeight, brickCells, brickGridX as gridX, brickGridZ as gridZ, brickMeasures, brickNaturalSize, brickPinHoles, brickPinSpots, brickRoundPlan, brickSettings, brickSlopeProfile, brickStudCentres, brickTubeSpots as tubeSpots, type BrickFields, type BrickMeasures, type BrickSettings } from "@/lib/brick";
+import { brickAxleHoleSpots, brickBarPlan, brickGutterGroove, brickStepHeights, brickHingePlan, brickHollowGroups, brickWheelGroove, brickArchOpening, brickCrossOutline, brickFencePlan, brickFrameOpening, brickGearOutline, brickIsMotionPart, brickBodyHeight, brickCells, brickGridX as gridX, brickGridZ as gridZ, brickMeasures, brickNaturalSize, brickPinHoles, brickPinSpots, brickRoundPlan, brickSettings, brickSlopeProfile, brickStudCentres, brickTubeSpots as tubeSpots, type BrickFields, type BrickMeasures, type BrickSettings } from "@/lib/brick";
 
 /**
  * The building brick's body (brick.ts). It is built by the kernel (Manifold) from plain solids: the outline of the cells
@@ -22,6 +22,9 @@ const FEW_STUD_SEGMENTS = 16;
 /** Past this many studs, tubes or pins each is drawn with fewer sides, so a 48 × 48 baseplate stays quick to build. */
 const MANY_ROUND_PIECES = 400;
 const EPS = 1e-6;
+/** A pin's and a wheel's sides. */
+const ROUND_SEGMENTS = 48;
+const WHEEL_SEGMENTS = 96;
 
 function planRect(rt: Runtime, x0: number, x1: number, z0: number, z1: number): CrossSection {
   // The plan's z (towards the front) is the kernel's -y.
@@ -49,7 +52,9 @@ function supports(rt: Runtime, settings: BrickSettings, m: BrickMeasures, cells:
   for (const [gx, gz] of tubes) {
     const x = gridX(settings, m, gx);
     const z = gridZ(settings, m, gz);
-    out.push(roundPiece(rt, x, z, m.tubeOuter / 2, 0, top, segments).subtract(roundPiece(rt, x, z, m.tubeInner / 2, -1, top + 1, segments)));
+    // A brick with axle holes has solid tubes: the cross hole goes through them (cellBody).
+    const tube = roundPiece(rt, x, z, m.tubeOuter / 2, 0, top, segments);
+    out.push(settings.brickType === "axleHole" ? tube : tube.subtract(roundPiece(rt, x, z, m.tubeInner / 2, -1, top + 1, segments)));
   }
   for (const [gx, gz] of pins) out.push(roundPiece(rt, gridX(settings, m, gx), gridZ(settings, m, gz), m.pin / 2, 0, top, segments));
   return out;
@@ -65,17 +70,12 @@ function cellBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Manif
   const height = brickBodyHeight(settings);
   const cells = brickCells(settings);
   let body = raise(rt, cellFootprint(rt, settings, m, cells), 0, height);
-  const arch = settings.brickType === "arch" && settings.brickLength >= 3;
+  const frame = brickFrameOpening(settings, m);
   if (settings.brickHollow) {
-    // An arch is hollow only in its two legs: the deck over the opening is too thin for a hollow and tubes.
-    const groups = arch
-      ? [cells.filter(([i]) => i === 0), cells.filter(([i]) => i === settings.brickLength - 1)]
-      : [cells];
-    const top = height - m.top;
-    for (const group of groups) {
+    for (const { cells: group, top } of brickHollowGroups(settings, m, cells, height)) {
       const inner = cellFootprint(rt, settings, m, group).offset(-m.wall, "Miter");
       if (inner.area() > EPS && top > EPS) body = body.subtract(raise(rt, inner, -1, top));
-      const grips = supports(rt, settings, m, group, top);
+      const grips = top > EPS ? supports(rt, settings, m, group, top) : [];
       if (grips.length) body = rt.Manifold.union([body, ...grips]);
     }
   }
@@ -114,8 +114,102 @@ function cellBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Manif
     const cutter = rt.Manifold.extrude(outline, 2 * half + 2, 0, 0, [1, 1], true).rotate([90, 0, 0]);
     body = body.subtract(cutter);
   }
+  if (frame) {
+    // A window's or door's opening between its posts, straight through the width.
+    body = body.subtract(rt.Manifold.cube([frame.x1 - frame.x0, 2 * half + 2, frame.y1 - frame.y0]).translate([frame.x0, -half - 1, frame.y0]));
+  }
+  const axleHoles = brickAxleHoleSpots(settings);
+  if (axleHoles.length) {
+    // The cross holes straight down through the top and the solid tubes.
+    const cross = new rt.CrossSection([brickCrossOutline(m.crossSpan, m.crossArm)], "NonZero");
+    body = body.subtract(rt.Manifold.union(axleHoles.map(([gx, gz]) => rt.Manifold.extrude(cross, height + 2).translate([gridX(settings, m, gx), -gridZ(settings, m, gz), -1]))));
+  }
+  const groove = brickGutterGroove(settings, m);
+  if (groove) {
+    // The gutter's channel along the length, its axis at the top.
+    const length = settings.brickLength * m.pitch + 2;
+    body = body.subtract(rt.Manifold.cylinder(length, groove.radius, groove.radius, ROUND_SEGMENTS, true).rotate([0, 90, 0]).translate([0, 0, groove.top]));
+  }
+  const steps = brickStepHeights(settings, m);
+  if (steps) {
+    // Each row in front of the back one cut down to its step; the front row's cut reaches out past the front.
+    const cuts = steps.flatMap((top, j) => (top >= height - EPS ? [] : [planRect(rt, -settings.brickLength * m.pitch, settings.brickLength * m.pitch, gridZ(settings, m, j), j === steps.length - 1 ? half + 1 : gridZ(settings, m, j + 1))].map((section) => raise(rt, section, top, height + 1))));
+    if (cuts.length) body = body.subtract(rt.Manifold.union(cuts));
+  }
   return body;
 }
+
+/** A fence: a plate as its foot, a panel of pickets under a rail on it. Too low for one, it is a plain block. */
+function fenceBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Manifold {
+  const plan = brickFencePlan(settings, m);
+  if (!plan) return cellBody(rt, { ...settings, brickType: "block" }, m);
+  const foot = cellBody(rt, { ...settings, brickType: "block", brickPlates: 1 }, m);
+  const height = brickBodyHeight(settings);
+  // The panel reaches a hair into the foot, so it is joined to it.
+  const panel = rt.Manifold.cube([plan.length, plan.thickness, height - plan.bottom + 0.01]).translate([-plan.length / 2, -plan.thickness / 2, plan.bottom - 0.01]);
+  const gaps = plan.gaps.map(([a, b]) => rt.Manifold.cube([b - a, plan.thickness + 2, plan.top - plan.bottom]).translate([a, -plan.thickness / 2 - 1, plan.bottom]));
+  return rt.Manifold.union([foot, gaps.length ? panel.subtract(rt.Manifold.union(gaps)) : panel]);
+}
+
+/** The cross hole of a gear or wheel, through a part this high. */
+function crossHole(rt: Runtime, m: BrickMeasures, height: number): Manifold {
+  return rt.Manifold.extrude(new rt.CrossSection([brickCrossOutline(m.crossSpan, m.crossArm)], "NonZero"), height + 2).translate([0, 0, -1]);
+}
+
+/** An axle, a pin, a gear or a wheel. */
+function motionBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Manifold {
+  const height = brickBodyHeight(settings);
+  if (settings.brickType === "axle") {
+    // The cross drawn across and pushed along the length, lying on one arm.
+    const length = settings.brickLength * m.pitch - 2 * m.gap;
+    const cross = brickCrossOutline(m.axleSpan, m.axleArm).map(([u, v]) => [u, v + m.axleSpan / 2] as [number, number]);
+    return rt.Manifold.extrude(new rt.CrossSection([cross], "NonZero"), length).rotate([90, 0, 90]).translate([-length / 2, 0, 0]);
+  }
+  if (settings.brickType === "pin") {
+    // Standing: the shaft, and the collar in its middle that sits in the seats of two bricks side by side.
+    const shaft = rt.Manifold.cylinder(height, m.pinShaft / 2, m.pinShaft / 2, ROUND_SEGMENTS);
+    const collar = rt.Manifold.cylinder(m.collarHeight, m.collar / 2, m.collar / 2, ROUND_SEGMENTS).translate([0, 0, height / 2 - m.collarHeight / 2]);
+    return rt.Manifold.union([shaft, collar]);
+  }
+  if (settings.brickType === "gear") {
+    return rt.Manifold.extrude(new rt.CrossSection([brickGearOutline(settings, m)], "NonZero"), height).subtract(crossHole(rt, m, height));
+  }
+  const bar = brickBarPlan(settings, m);
+  if (bar) {
+    // A beam or a crank: one stud wide, round at both ends.
+    const reach = bar.length / 2 - bar.radius;
+    const outline = rt.CrossSection.union([
+      rt.CrossSection.square([2 * reach, 2 * bar.radius]).translate([-reach, -bar.radius]),
+      rt.CrossSection.circle(bar.radius, ROUND_SEGMENTS).translate([-reach, 0]),
+      rt.CrossSection.circle(bar.radius, ROUND_SEGMENTS).translate([reach, 0]),
+    ]);
+    const arm = rt.Manifold.extrude(outline, height);
+    if (settings.brickType === "beam") {
+      // A pin hole at every stud, with a seat at each face for a pin's collar, as a pin-hole brick's.
+      const holes = bar.centres.flatMap((x) => [
+        rt.Manifold.cylinder(height + 2, m.hole / 2, m.hole / 2, STUD_SEGMENTS).translate([x, 0, -1]),
+        rt.Manifold.cylinder(m.holeSeatDepth + 1, m.holeSeat / 2, m.holeSeat / 2, STUD_SEGMENTS).translate([x, 0, -1]),
+        rt.Manifold.cylinder(m.holeSeatDepth + 1, m.holeSeat / 2, m.holeSeat / 2, STUD_SEGMENTS).translate([x, 0, height - m.holeSeatDepth]),
+      ]);
+      return arm.subtract(rt.Manifold.union(holes));
+    }
+    // A crank: the axle's cross hole at the first stud, a handle standing on the last one (a hair into the arm).
+    const first = bar.centres[0];
+    const last = bar.centres[bar.centres.length - 1];
+    const handle = rt.Manifold.cylinder(m.handle + 0.01, m.pinShaft / 2, m.pinShaft / 2, ROUND_SEGMENTS).translate([last, 0, height - 0.01]);
+    return rt.Manifold.union([arm.subtract(crossHole(rt, m, height).translate([first, 0, 0])), handle]);
+  }
+  // A wheel: a disc on the cross, with a groove round it for a rubber ring where it is thick enough.
+  const radius = (settings.brickLength * m.pitch) / 2 - m.gap;
+  let wheel = rt.Manifold.cylinder(height, radius, radius, WHEEL_SEGMENTS).subtract(crossHole(rt, m, height));
+  const groove = brickWheelGroove(settings, m, height);
+  if (groove) {
+    const ring = rt.Manifold.cylinder(groove.width, radius + 1, radius + 1, WHEEL_SEGMENTS).subtract(rt.Manifold.cylinder(groove.width + 2, radius - m.groove, radius - m.groove, WHEEL_SEGMENTS).translate([0, 0, -1]));
+    wheel = wheel.subtract(ring.translate([0, 0, groove.z0]));
+  }
+  return wheel;
+}
+
 
 /** A slope, inverted slope or ridge: its profile drawn along the length, hollowed parallel to its faces, grips inside. */
 function slopeBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Manifold {
@@ -194,9 +288,29 @@ export function brickManifold(rt: Runtime, fields: BrickFields): Manifold {
 }
 
 function brickPart(rt: Runtime, settings: BrickSettings): Manifold {
+  const plan = brickHingePlan(settings, brickMeasures(settings));
+  if (!plan) return brickPiece(rt, settings);
+  // A hinge: the plate, its knuckles in front on webs, the pin's hole through them; moved back to keep its box centred.
+  const segments = STUD_SEGMENTS;
+  const along = (radius: number, x0: number, x1: number) =>
+    rt.Manifold.cylinder(x1 - x0, radius, radius, segments).rotate([0, 90, 0]).translate([x0, -plan.axisZ, plan.radius]);
+  const pieces = plan.knuckles.flatMap(([x0, x1]) => [
+    along(plan.radius, x0, x1),
+    // The web reaches a hair into the plate, so it is joined to it.
+    rt.Manifold.cube([x1 - x0, plan.radius + 0.01, Math.min(2 * plan.radius, brickBodyHeight(settings))]).translate([x0, -plan.axisZ, 0]),
+  ]);
+  const length = settings.brickLength * brickMeasures(settings).pitch;
+  return rt.Manifold.union([brickPiece(rt, settings), ...pieces]).subtract(along(plan.hole / 2, -length, length)).translate([0, plan.shift, 0]);
+}
+
+function brickPiece(rt: Runtime, settings: BrickSettings): Manifold {
   const m = brickMeasures(settings);
   const type = settings.brickType;
-  const body = type === "slope" || type === "invertedSlope" || type === "ridge"
+  const body = brickIsMotionPart(type)
+    ? motionBody(rt, settings, m)
+    : type === "fence"
+      ? fenceBody(rt, settings, m)
+      : type === "slope" || type === "invertedSlope" || type === "ridge"
     ? slopeBody(rt, settings, m)
     : type === "round" || type === "cone"
       ? roundBody(rt, settings, m)

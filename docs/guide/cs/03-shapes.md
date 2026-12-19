@@ -458,6 +458,9 @@ Při pohledu shora drážka míří od vás: otočte tvar tak, aby mířila k ho
 
 V oddílu {{ui:library.section.bricks}} má knihovna kostky, které pasují na výstupky kostek, které už máš: destičky, kostky, hladké destičky, základní desky, střechy, kulaté kostky, kužely, rohové destičky, oblouky a kostky s otvory. Každá položka je jen začátek; ve vlastnostech z ní uděláš jakoukoli velikost. Staví se podle rozměrů, které systém používá desítky let: 8 mm od výstupku k výstupku, destička vysoká 3,2 mm a kostka vysoká tři destičky. Vznikají jen jednoduché díly, bez nápisů na výstupcích, bez figurek a bez jména výrobce.
 
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Osa, kolík, ozubené kolo a kolo pasují do otvorů pro kolíky a do křížových otvorů ostatních dílů; ozubené kolo má 8 zubů na výstupek své velikosti, takže kola na otvorech vzdálených o celé výstupky do sebe zapadají. Ozubená kola a kola tiskněte naležato, kolík nastojato, osu na boku.
+
+{{ui:brick.type.beam}} a {{ui:brick.type.crank}} také berou kolíky a osy: nosník má u každého výstupku otvor pro kolík a je stejně vysoký jako široký, takže kolík dlouhý 2 výstupky drží dva nosníky; klika má na jednom konci křížový otvor a na druhém držadlo. {{ui:brick.type.axleHole}}: osa prochází destičkou svisle tam, kde se setkávají čtyři výstupky. {{ui:brick.type.gutter}} má místo výstupků podélný žlábek, {{ui:brick.type.steps}} stoupají dozadu po řadách.
 Pasuje na čepy kostek LEGO®, které už máš. LEGO je ochranná známka skupiny LEGO, která layerling nesponzoruje, neschvaluje ani nepodporuje.
 
 - {{ui:brick.type}} mění druh dílu. Destička, kostka, hladká destička i základní deska jsou {{ui:brick.type.block}}: liší se jen výškou, výstupky a spodkem.

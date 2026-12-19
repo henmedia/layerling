@@ -79,7 +79,8 @@ describe("the shape library in sections (#1170)", () => {
     // The names in their order, each with the number of shapes its row in SHAPE_LIBRARY_SECTIONS names: a new shape
     // changes a number there, not here.
     const names = ["Basic shapes", "Vessels, tubes & transitions", "Holes & cut-outs", "Connections", "Enclosure parts", "Mechanics & moving parts",
-      "Systems & templates", "Wall-System", "Lettering & signs", "Decorative outlines", "Helpers", "Houses & building parts", "Building bricks"];
+      "Systems & templates", "Wall-System", "Lettering & signs", "Decorative outlines", "Helpers", "Houses & building parts", "Building bricks",
+      "Bricks: windows, doors, fences", "Bricks: axles, gears, wheels", "Bricks: hinges"];
     expect(SHAPE_LIBRARY_SECTIONS).toHaveLength(names.length);
     expect(headings).toEqual(names.map((name, index) => `${name}${SHAPE_LIBRARY_SECTIONS[index].shapes.length}`));
     expect([...panel.querySelectorAll(".shape-library-toggle")].every((button) => button.getAttribute("aria-expanded") === "true")).toBe(true);
