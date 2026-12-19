@@ -2034,7 +2034,7 @@
           "en": "Gear now has a Ratchet type: saw teeth with a radial steep flank on one side and a sloped ramp on the other, for use with a pawl. Set the outer diameter, number of teeth, tooth depth as a share of the pitch, direction (clockwise or anticlockwise), and any centre hole or motor-shaft bore.",
           "da": "Tandhjulet kender nu typen \"Skraldehjul\": savtænder med en radial stejl flanke på den ene side og en skrånende rampe på den anden, til brug sammen med en spærhage. Sæt \"Udvendig diameter\", \"Tænder\", \"Tanddybde\" som en andel af delingen, \"Retning\" (\"Med uret\" eller \"Mod uret\") og eventuelt \"Centerhul\" eller \"Motoraksel\".",
           "de": "Das Zahnrad kennt jetzt die Art Sperrrad: Sägezähne mit einer radialen steilen Flanke und einer flachen Rampe für eine Sperrklinke. Außendurchmesser, Zähnezahl, Zahntiefe als Anteil der Zahnteilung, Richtung (im oder gegen den Uhrzeigersinn) sowie Mittel- oder Motorwellenbohrung lassen sich direkt einstellen.",
-          "ar": "في الترس نوع جديد هو «سقاطة»: أسنان منشارية بجانب شعاعي حاد من جهة ومنحدر مائل من الأخرى، للاستخدام مع مزلاج. اضبط القطر الخارجي وعدد الأسنان وعمق السن كنسبة من الخطوة والاتجاه (مع عقارب الساعة أو عكسها) وأي ثقب مركزي أو ثقب لعمود محرك."
+          "ar": "في الترس نوع جديد هو «سقاطة»: أسنان منشارية بجانب شعاعي حاد من جهة ومنحدر مائل من الأخرى، للاستخدام مع مخلب. اضبط القطر الخارجي وعدد الأسنان وعمق السن كنسبة من الخطوة والاتجاه (مع عقارب الساعة أو عكسها) وأي ثقب مركزي أو ثقب لعمود محرك."
         },
         "guide": {
           "section": "gears"
