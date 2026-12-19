@@ -8245,7 +8245,6 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.snapStrainHigh": "تنثني الزعانف بنحو {strain} % أثناء الإدخال، أكثر مما تتحمله معظم الخيوط. الزعانف الأطول أو الأرق، أو إمساك أقل، تنثني أقل.",
   "split.snapsLying": "وجه القطع هذا مسطح، لذا تُطبع الزعانف قائمة وتنكسر بسهولة أكبر على امتداد الطبقات. وتكون أقوى على وجه قطع قائم.",
   "split.snapsNoRoom": "لا يتسع وجه القطع لأي زعانف إطباق، لذا ستُقسم القطع بدونها. تحتاج إلى وجه ارتفاعه نحو 15 mm؛ وقد تتسع زعانف أقصر.",
-  "split.snapsMadeShorter": "قُصِّرت لتتسع: بطول {depth} mm.",
   "split.snapsTooSmallOne": "وجه قطع واحد أصغر من أن يتسع لزعانف الإطباق.",
   "split.snapsTooSmallMany": "عدد أوجه القطع الأصغر من أن تتسع لزعانف الإطباق: {count}.",
   "split.snapsTooSmallMany.many": "{count} وجه قطع أصغر من أن يتسع لزعانف الإطباق.",

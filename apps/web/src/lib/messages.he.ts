@@ -7815,7 +7815,6 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.snapStrainHigh": "הסנפירים מתכופפים בכ-{strain} % בהכנסה, יותר ממה שרוב החוטים עומדים בו. סנפירים ארוכים או דקים יותר, או אחיזה חלשה יותר, מתכופפים פחות.",
   "split.snapsLying": "פאת החיתוך הזו שוכבת, ולכן הסנפירים מודפסים בעמידה ונשברים בקלות רבה יותר לאורך השכבות. הם חזקים ביותר על פאת חיתוך עומדת.",
   "split.snapsNoRoom": "סנפירי נעילה לא נכנסים בפאת החיתוך, ולכן החלקים יפוצלו בלעדיהם. הם דורשים פאה בגובה של כ-15 מ״מ; סנפירים קצרים יותר עשויים להתאים.",
-  "split.snapsMadeShorter": "קוצרו כדי להתאים: אורך {depth} מ״מ.",
   "split.snapsTooSmallOne": "פאת חיתוך אחת קטנה מדי לסנפירי נעילה.",
   "split.snapsTooSmallMany": "{count} פאות חיתוך קטנות מדי לסנפירי נעילה.",
   "split.snapsTooSmallMany.two": "שתי פאות חיתוך ({count}) קטנות מדי לסנפירי נעילה.",

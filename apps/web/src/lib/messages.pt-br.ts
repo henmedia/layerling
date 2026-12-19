@@ -7637,7 +7637,6 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "split.snapStrainHigh": "As aletas se dobram cerca de {strain} % na entrada, mais do que a maioria dos filamentos aguenta. Aletas mais longas ou mais finas, ou menos retenção, dobram menos.",
   "split.snapsLying": "Esta face de corte fica deitada, então as aletas são impressas em pé e quebram mais fácil ao longo das camadas. Elas ficam mais fortes em uma face de corte em pé.",
   "split.snapsNoRoom": "Nenhuma aleta de encaixe cabe na face de corte, então as peças serão divididas sem elas. Elas precisam de uma face com cerca de 15 mm de altura; aletas mais curtas podem caber.",
-  "split.snapsMadeShorter": "Encurtadas para caber: {depth} mm de comprimento.",
   "split.snapsTooSmallOne": "Uma face de corte é pequena demais para aletas de encaixe.",
   "split.snapsTooSmallMany": "{count} faces de corte são pequenas demais para aletas de encaixe.",
   "split.connectors.magnets": "Ímãs",

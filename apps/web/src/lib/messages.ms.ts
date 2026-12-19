@@ -7631,7 +7631,6 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "split.snapStrainHigh": "Sirip melentur kira-kira {strain} % semasa dimasukkan, lebih daripada yang mampu ditahan kebanyakan filamen. Sirip yang lebih panjang atau lebih nipis, atau cengkaman yang lebih kecil, melentur kurang.",
   "split.snapsLying": "Permukaan potongan ini terbaring rata, jadi sirip dicetak berdiri dan lebih mudah patah mengikut lapisannya. Sirip paling kuat pada permukaan potongan yang tegak.",
   "split.snapsNoRoom": "Tiada sirip snap yang muat pada permukaan potongan, jadi bahagian akan dipisahkan tanpanya. Ia memerlukan permukaan setinggi kira-kira 15 mm; sirip yang lebih pendek mungkin muat.",
-  "split.snapsMadeShorter": "Dipendekkan agar muat: panjang {depth} mm.",
   "split.snapsTooSmallOne": "Satu permukaan potongan terlalu kecil untuk sirip snap.",
   "split.snapsTooSmallMany": "{count} permukaan potongan terlalu kecil untuk sirip snap.",
   "split.connectors.magnets": "Magnet",

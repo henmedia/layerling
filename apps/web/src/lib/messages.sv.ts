@@ -7728,7 +7728,6 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "split.snapStrainHigh": "Fenorna böjs ungefär {strain} % när de förs in, mer än de flesta filament tål. Längre eller tunnare fenor, eller mindre hållkraft, böjs mindre.",
   "split.snapsLying": "Den här snittytan ligger platt, så fenorna skrivs ut stående och går lättare av längs lagren. De är starkast på en stående snittyta.",
   "split.snapsNoRoom": "Inga snäppfenor får plats på snittytan, så delarna delas utan. De kräver en yta som är cirka 15 mm hög; kortare fenor kan få plats.",
-  "split.snapsMadeShorter": "Förkortade så att de får plats: {depth} mm långa.",
   "split.snapsTooSmallOne": "En snittyta är för liten för snäppfenor.",
   "split.snapsTooSmallMany": "{count} snittytor är för små för snäppfenor.",
   "split.connectors.magnets": "Magneter",

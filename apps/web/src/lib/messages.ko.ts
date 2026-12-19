@@ -7631,7 +7631,6 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "split.snapStrainHigh": "끼울 때 날개가 약 {strain} % 휘어지며, 대부분의 필라멘트가 견디는 수준을 넘습니다. 날개를 더 길게 또는 얇게 하거나 고정력을 낮추면 덜 휘어집니다.",
   "split.snapsLying": "이 절단면은 눕혀져 있어 날개가 세워진 채로 출력되며, 적층 방향을 따라 더 쉽게 부러집니다. 세워진 절단면에서 가장 튼튼합니다.",
   "split.snapsNoRoom": "절단면에 스냅 날개가 들어갈 자리가 없어 날개 없이 분할됩니다. 높이 약 15 mm의 면이 필요하며, 날개를 더 짧게 하면 들어갈 수 있습니다.",
-  "split.snapsMadeShorter": "공간에 맞게 짧아졌습니다: 길이 {depth} mm.",
   "split.snapsTooSmallOne": "절단면 1개가 스냅 날개를 놓기에 너무 작습니다.",
   "split.snapsTooSmallMany": "절단면 {count}개가 스냅 날개를 놓기에 너무 작습니다.",
   "split.connectors.magnets": "자석",

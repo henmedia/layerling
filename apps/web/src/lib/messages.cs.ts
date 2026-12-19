@@ -7803,7 +7803,6 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "split.snapStrainHigh": "Žebra se při zasouvání protáhnou asi o {strain} %, více, než většina filamentů vydrží. Delší nebo tenčí žebra či menší přidržení se ohýbají méně.",
   "split.snapsLying": "Tato plocha řezu leží naplocho, žebra se tedy tisknou nastojato a snáze se lámou podél vrstev. Nejpevnější jsou na stojící ploše řezu.",
   "split.snapsNoRoom": "Na plochu řezu se nevejdou žádná zacvakávací žebra, díly se proto rozdělí bez nich. Potřebují plochu vysokou asi 15 mm; kratší žebra se možná vejdou.",
-  "split.snapsMadeShorter": "Zkráceno, aby se vešla: délka {depth} mm.",
   "split.snapsTooSmallOne": "Jedna plocha řezu je pro zacvakávací žebra příliš malá.",
   "split.snapsTooSmallMany": "Ploch řezu příliš malých pro zacvakávací žebra: {count}.",
   "split.snapsTooSmallMany.few": "{count} plochy řezu jsou příliš malé pro zacvakávací žebra.",

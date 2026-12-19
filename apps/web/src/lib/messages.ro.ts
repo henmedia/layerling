@@ -7831,7 +7831,6 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.snapStrainHigh": "Lamelele se îndoaie cu aproximativ {strain} % la introducere, mai mult decât suportă majoritatea filamentelor. Lamele mai lungi sau mai subțiri, sau mai puțină priză, se îndoaie mai puțin.",
   "split.snapsLying": "Această față de tăiere stă culcată, deci lamelele se imprimă în picioare și se rup mai ușor de-a lungul straturilor. Sunt cele mai rezistente pe o față de tăiere în picioare.",
   "split.snapsNoRoom": "Nicio lamelă cu clic nu încape pe fața de tăiere, deci piesele vor fi împărțite fără. Au nevoie de o față de aproximativ 15 mm înălțime; lamele mai scurte ar putea încăpea.",
-  "split.snapsMadeShorter": "Scurtate ca să încapă: {depth} mm lungime.",
   "split.snapsTooSmallOne": "O față de tăiere este prea mică pentru lamele cu clic.",
   "split.snapsTooSmallMany": "{count} de fețe de tăiere sunt prea mici pentru lamele cu clic.",
   "split.snapsTooSmallMany.few": "{count} fețe de tăiere sunt prea mici pentru lamele cu clic.",

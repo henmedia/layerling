@@ -7634,7 +7634,6 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "split.snapStrainHigh": "Les ailettes fléchissent d'environ {strain} % à l'entrée, plus que ce que la plupart des filaments supportent. Des ailettes plus longues ou plus fines, ou moins de retenue, fléchissent moins.",
   "split.snapsLying": "Cette face de coupe est à plat : les ailettes s'impriment debout et cassent plus facilement le long des couches. Elles sont plus solides sur une face de coupe verticale.",
   "split.snapsNoRoom": "Aucune ailette à clipser ne tient sur la face de coupe : les pièces seront divisées sans. Il leur faut une face d'environ 15 mm de haut ; des ailettes plus courtes pourraient tenir.",
-  "split.snapsMadeShorter": "Raccourcies pour tenir : {depth} mm de long.",
   "split.snapsTooSmallOne": "Une face de coupe est trop petite pour des ailettes à clipser.",
   "split.snapsTooSmallMany": "{count} faces de coupe sont trop petites pour des ailettes à clipser.",
   "split.connectors.magnets": "Aimants",

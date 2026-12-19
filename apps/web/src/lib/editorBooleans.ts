@@ -1418,8 +1418,8 @@ export type SplitConnectorPreview = {
   holes: number;
   tongues?: SplitTongueOutline[];
   dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
-  /** Snap fins: how far they stand out of the face, less than set where it had no room, and whether they run up a standing face. Their outlines are in `tongues`. */
-  snaps?: { snapDepth: number; upright: boolean };
+  /** Snap fins: whether they run up a standing face, on every cut face. Their outlines are in `tongues`. */
+  snaps?: { upright: boolean };
   /** The outlines of the lips on the plane, in the world. */
   lips?: Array<Array<[number, number, number]>>;
   /** The 3D wave ribbons of interlocking teeth along the cut seam. */
@@ -1462,9 +1462,9 @@ export async function previewSplitConnectors(targets: readonly WorkplaneShape[],
       if (plan.teeth?.length) teeth.push(...plan.teeth.map((piece) => teethRibbon(plan.frame, plan.position, piece)));
       const planSnaps = plan.snaps;
       if (planSnaps && plan.points.length) {
-        tongues.push(...plan.points.map((point) => snapOutlines(plan.frame, plan.position, point, planSnaps.angle, { ...connectors, snapDepth: planSnaps.snapDepth })));
-        // The shortest fins of all the bodies, and lying as soon as one cut face lies.
-        snaps = { snapDepth: Math.min(snaps?.snapDepth ?? Infinity, planSnaps.snapDepth), upright: (snaps?.upright ?? true) && planSnaps.upright };
+        tongues.push(...plan.points.map((point) => snapOutlines(plan.frame, plan.position, point, planSnaps.angle, connectors)));
+        // Lying as soon as one cut face lies.
+        snaps = { upright: (snaps?.upright ?? true) && planSnaps.upright };
       }
     } catch {
       // The split will say what went wrong with this body.
@@ -1491,7 +1491,7 @@ export function mergeSplitConnectorPreviews(previews: readonly SplitConnectorPre
     holes: Math.max(merged.holes, next.holes),
     ...(merged.tongues || next.tongues ? { tongues: [...(merged.tongues ?? []), ...(next.tongues ?? [])] } : {}),
     ...(merged.dovetail ?? next.dovetail ? { dovetail: merged.dovetail ?? next.dovetail } : {}),
-    ...(merged.snaps || next.snaps ? { snaps: { snapDepth: Math.min(merged.snaps?.snapDepth ?? Infinity, next.snaps?.snapDepth ?? Infinity), upright: (merged.snaps?.upright ?? true) && (next.snaps?.upright ?? true) } } : {}),
+    ...(merged.snaps || next.snaps ? { snaps: { upright: (merged.snaps?.upright ?? true) && (next.snaps?.upright ?? true) } } : {}),
     ...(merged.lips || next.lips ? { lips: [...(merged.lips ?? []), ...(next.lips ?? [])] } : {}),
     ...(merged.teeth || next.teeth ? { teeth: [...(merged.teeth ?? []), ...(next.teeth ?? [])] } : {}),
   }), first);

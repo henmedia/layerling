@@ -7713,7 +7713,6 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "split.snapStrainHigh": "Le alette si piegano di circa il {strain} % all'ingresso, più di quanto reggano la maggior parte dei filamenti. Alette più lunghe o più sottili, o meno tenuta, si piegano meno.",
   "split.snapsLying": "Questa faccia di taglio è distesa, quindi le alette vengono stampate in piedi e si rompono più facilmente lungo gli strati. Sono più resistenti su una faccia di taglio verticale.",
   "split.snapsNoRoom": "Sulla faccia di taglio non entrano alette a scatto, quindi le parti verranno divise senza. Servono una faccia alta circa 15 mm; alette più corte potrebbero entrare.",
-  "split.snapsMadeShorter": "Accorciate per starci: {depth} mm di lunghezza.",
   "split.snapsTooSmallOne": "Una faccia di taglio è troppo piccola per le alette a scatto.",
   "split.snapsTooSmallMany": "{count} facce di taglio sono troppo piccole per le alette a scatto.",
   "split.connectors.magnets": "Magneti",

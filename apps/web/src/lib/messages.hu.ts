@@ -7637,7 +7637,6 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "split.snapStrainHigh": "Az uszonyok beletolásnál nagyjából {strain} %-ot hajlanak, többet, mint amennyit a legtöbb filament bír. Hosszabb vagy vékonyabb uszonyok, illetve kisebb tartóerő kevésbé hajlik.",
   "split.snapsLying": "Ez a vágott lap fekszik, ezért az uszonyok állva nyomtatódnak, és a rétegek mentén könnyebben törnek. Álló vágott lapon a legerősebbek.",
   "split.snapsNoRoom": "A vágott lapon nem férnek el pattintós uszonyok, ezért a részek nélkülük válnak ketté. Körülbelül 15 mm magas lap kell nekik; rövidebb uszonyok elférhetnek.",
-  "split.snapsMadeShorter": "Rövidebbre véve, hogy elférjen: {depth} mm hosszú.",
   "split.snapsTooSmallOne": "Egy vágott lap túl kicsi pattintós uszonyokhoz.",
   "split.snapsTooSmallMany": "{count} vágott lap túl kicsi pattintós uszonyokhoz.",
   "split.connectors.magnets": "Mágnesek",

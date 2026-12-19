@@ -7631,7 +7631,6 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "split.snapStrainHigh": "Kanatçıklar girerken yaklaşık %{strain} bükülür; bu, çoğu filamentin dayanabileceğinden fazladır. Daha uzun veya ince kanatçıklar ya da daha az tutuş daha az bükülmeye yol açar.",
   "split.snapsLying": "Bu kesim yüzeyi yatık durduğundan kanatçıklar dik basılır ve katmanları boyunca daha kolay kırılır. En sağlam hâlleri dik duran kesim yüzeyindedir.",
   "split.snapsNoRoom": "Kesim yüzeyine geçmeli kanatçık sığmadığı için parçalar onlarsız bölünecek. Yaklaşık 15 mm yüksekliğinde bir yüzey gerekir; daha kısa kanatçıklar sığabilir.",
-  "split.snapsMadeShorter": "Sığması için kısaltıldı: {depth} mm uzunluk.",
   "split.snapsTooSmallOne": "Bir kesim yüzeyi geçmeli kanatçıklar için çok küçük.",
   "split.snapsTooSmallMany": "{count} kesim yüzeyi geçmeli kanatçıklar için çok küçük.",
   "split.connectors.magnets": "Mıknatıslar",

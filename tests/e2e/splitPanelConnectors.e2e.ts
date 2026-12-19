@@ -169,18 +169,23 @@ describe("the Split panel's connectors", () => {
     expect(summary(panel)).toEqual(["Room for 2 on the cut face."]);
     act(() => root?.unmount());
     container?.remove();
-    // Short, thick fins with a strong hold bend more than PLA takes, then more than anything takes.
+    // Short fins with a strong hold bend more than PLA takes; the shortest, thickest and strongest more than anything takes.
     const tough = mount({ kind: "snaps", snapDepth: 7, snapHold: 0.4 });
     expect(text(tough.panel)).toContain("PETG and ABS take that");
     act(() => root?.unmount());
     container?.remove();
-    const high = mount({ kind: "snaps", snapDepth: 5, snapThickness: 2, snapHold: 0.6 });
+    const high = mount({ kind: "snaps", snapDepth: 7, snapThickness: 1.6, snapHold: 0.5 });
     expect(text(high.panel)).toContain("more than most filaments take");
     act(() => root?.unmount());
     container?.remove();
-    // Made shorter to fit, on a face that lies.
-    const lying = mount({ kind: "snaps" }, { ...done({ placed: 1, faces: 1 }), snaps: { snapDepth: 6, upright: false } });
-    expect(summary(lying.panel)).toEqual(["Room for 1 on the cut face.", "Made shorter to fit: 6.0 mm long.", "This cut face lies flat, so the fins print standing up and break more easily along their layers. They are strongest on a standing cut face."]);
+    // On a face that lies or leans the panel says how to print the fins; they are never made shorter to fit.
+    const lying = mount({ kind: "snaps" }, { ...done({ placed: 1, faces: 1 }), snaps: { upright: false } });
+    expect(summary(lying.panel)).toHaveLength(2);
+    expect(summary(lying.panel)[1]).toContain("Print the half with the fins with its cut face up");
+    act(() => root?.unmount());
+    container?.remove();
+    const none = mount({ kind: "snaps" }, done({ placed: 0, faces: 1, tooSmall: 1 }));
+    expect(text(none.panel)).toContain("a little over twice the fin length");
   });
 
   it("shows the teeth settings and lets the tooth shape be switched (Discussion #2800)", () => {

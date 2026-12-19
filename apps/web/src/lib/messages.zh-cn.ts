@@ -7639,7 +7639,6 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "split.snapStrainHigh": "插入时卡扣片弯曲约 {strain} %，超过大多数耗材的承受能力。更长或更薄的卡扣片，或更小的卡紧力，弯曲更少。",
   "split.snapsLying": "这个切面是平放的，卡扣片会立着打印，更容易沿层间断裂。在立着的切面上它们最结实。",
   "split.snapsNoRoom": "切面上放不下任何卡扣片，因此将不带卡扣片分割。它们需要约 15 mm 高的切面；更短的卡扣片也许放得下。",
-  "split.snapsMadeShorter": "已缩短以便放下：长 {depth} mm。",
   "split.snapsTooSmallOne": "有一个切面太小，放不下卡扣片。",
   "split.snapsTooSmallMany": "有 {count} 个切面太小，放不下卡扣片。",
   "split.connectors.magnets": "磁铁",

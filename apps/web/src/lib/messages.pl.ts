@@ -8004,7 +8004,6 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.snapStrainHigh": "Zatrzaski uginają się o około {strain} % przy wsuwaniu, więcej niż wytrzymuje większość filamentów. Dłuższe lub cieńsze zatrzaski albo mniejsze trzymanie uginają się mniej.",
   "split.snapsLying": "Ta powierzchnia cięcia leży płasko, więc zatrzaski drukują się na stojąco i łatwiej łamią się wzdłuż warstw. Najmocniejsze są na stojącej powierzchni cięcia.",
   "split.snapsNoRoom": "Na powierzchni cięcia nie mieszczą się zatrzaski, więc części zostaną podzielone bez nich. Potrzebują powierzchni o wysokości około 15 mm; krótsze mogą się zmieścić.",
-  "split.snapsMadeShorter": "Skrócone, żeby się zmieściły: długość {depth} mm.",
   "split.snapsTooSmallOne": "Jedna powierzchnia cięcia jest za mała na zatrzaski.",
   "split.snapsTooSmallMany": "Powierzchnie cięcia za małe na zatrzaski: {count}.",
   "split.snapsTooSmallMany.many": "{count} powierzchni cięcia jest za małych na zatrzaski.",

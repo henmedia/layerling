@@ -1269,7 +1269,7 @@ export type SplitConnectorMarks = {
   pin?: { radius: number; above: number; below: number } | null;
   /** A lip's two edges on the plane, each a closed outline. */
   lips?: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>>;
-  tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]>; rise: readonly [number, number, number] }>;
+  tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]>; rise: readonly [number, number, number]; pressed?: boolean }>;
   /** Interlocking teeth as 3D wave ribbons along the cut seam. */
   teeth?: ReadonlyArray<{ front: ReadonlyArray<readonly [number, number, number]>; back: ReadonlyArray<readonly [number, number, number]> }>;
   /** The spots set by hand (Discussion #2695), on the plane: each a small cross, also where it got no connector. */
@@ -1621,7 +1621,8 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   /*
    * A dovetail's tongues as their outlines on the plane: the foot filled faintly like a dowel's ring, the wide top a
    * fainter line about it. Each also stands out of the plane as the see-through body it will be, and an arrow at each end
-   * shows the way the halves slide together along it (Discussion #2129).
+   * shows the way the halves slide together along it (Discussion #2129). Snap fins are shown the same way, without the
+   * arrows: their halves are pressed straight together.
    */
   if (connectorMarks?.tongues?.length) {
     const footMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 1, depthTest: false });
@@ -1633,7 +1634,7 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
     const bodyMaterial = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthTest: false, depthWrite: false });
     const bodyEdgeMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.85, depthTest: false });
     const arrowColor = new THREE.Color("#ffffff");
-    connectorMarks.tongues.forEach(({ foot, top, rise }) => {
+    connectorMarks.tongues.forEach(({ foot, top, rise, pressed }) => {
       const fill = new THREE.BufferGeometry().setFromPoints(corners(foot));
       fill.setIndex([0, 1, 2, 0, 2, 3]);
       // The body: its foot on the plane, its wide top lifted out of it by the tongue's depth.
@@ -1644,7 +1645,8 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
       const marksOfTongue: THREE.Object3D[] = [
         new THREE.Mesh(fill, fillMaterial),
         new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners(foot)), footMaterial),
-        new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners(top)), topMaterial),
+        // Snap fins are pressed straight in: their tip is shown where it is, on the body, not as an outline on the plane.
+        ...(pressed ? [] : [new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners(top)), topMaterial)]),
         new THREE.Mesh(body, bodyMaterial),
         bodyEdges,
       ];
@@ -1652,7 +1654,7 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
       const [start, end] = [corners([foot[0], foot[3]]), corners([foot[1], foot[2]])].map(([a, b]) => a.add(b).multiplyScalar(0.5));
       const along = end.clone().sub(start);
       const length = along.length();
-      if (length > 1e-6) {
+      if (length > 1e-6 && !pressed) {
         along.normalize();
         const lift = new THREE.Vector3(rise[0], rise[1], rise[2]).multiplyScalar(0.5);
         const arrowLength = Math.min(20, Math.max(5, length / 4));

@@ -6419,7 +6419,6 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "split.snapStrainHigh": "Rebra se pri vstavljanju upogneta za približno {strain} %, kar je več, kot zdrži večina filamentov. Daljša ali tanjša rebra ali manjši oprijem pomenijo manj upogiba.",
   "split.snapsLying": "Ta ploskev reza leži ravno, zato se rebra tiskajo stoje in se lažje zlomijo vzdolž plasti. Najmočnejša so na stoječi ploskvi reza.",
   "split.snapsNoRoom": "Na ploskev reza ne gre nobeno zaskočno rebro, zato bodo deli razdeljeni brez njih. Potrebujejo ploskev visoko približno 15 mm; krajša rebra morda gredo.",
-  "split.snapsMadeShorter": "Skrajšano, da se prilega: dolžina {depth} mm.",
   "split.snapsTooSmallOne": "Ena ploskev reza je premajhna za zaskočna rebra.",
   "split.snapsTooSmallMany": "Ploskev reza, premajhnih za zaskočna rebra: {count}.",
   "split.snapsTooSmallMany.few": "{count} ploskve reza so premajhne za zaskočna rebra.",

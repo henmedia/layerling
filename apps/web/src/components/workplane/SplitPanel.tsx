@@ -111,8 +111,8 @@ export type SplitConnectorPreviewState =
     teeth?: SplitTeethRibbon[];
     /** The size a dovetail's tongues were given and whether they turned across, where the face had no room as set. */
     dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
-    /** Snap fins: the length they were given, shorter than set where the face had no room, and whether they run up a standing face. */
-    snaps?: { snapDepth: number; upright: boolean };
+    /** Snap fins: whether they run up a standing face. */
+    snaps?: { upright: boolean };
     /** The normal of the plane each point lies on, where the planes face different ways (mergeSplitConnectorPreviews). */
     normals?: Array<[number, number, number]>;
   };
@@ -126,7 +126,7 @@ export function splitConnectorSummary(
   preview: SplitConnectorPreviewState,
   kind: SplitConnectorKind = "dowels",
   filamentTip = false,
-  asSet?: { dovetailWidth: number; dovetailDepth: number; snapDepth?: number; spots?: readonly unknown[] },
+  asSet?: { dovetailWidth: number; dovetailDepth: number; spots?: readonly unknown[] },
   workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] } = { units: "Metric (Default)", scale: "1:1 (millimeters)", accuracy: 1 },
 ): string[] {
   if (preview.state === "working") return [t("split.connectorsFinding")];
@@ -149,10 +149,7 @@ export function splitConnectorSummary(
     if (chosen && asSet && (chosen.dovetailWidth < asSet.dovetailWidth - 1e-6 || chosen.dovetailDepth < asSet.dovetailDepth - 1e-6)) {
       lines.push(t("split.dovetailMadeSmaller", { width: formatLengthWithUnit(chosen.dovetailWidth, workspace), depth: formatLengthWithUnit(chosen.dovetailDepth, workspace) }));
     }
-    // Snap fins made shorter to fit the face, and the note for a face that lies.
-    if (snaps && preview.snaps && asSet?.snapDepth !== undefined && preview.snaps.snapDepth < asSet.snapDepth - 1e-6) {
-      lines.push(t("split.snapsMadeShorter", { depth: preview.snaps.snapDepth.toFixed(1) }));
-    }
+    // Snap fins on a face that lies or leans: they print standing and break along the layers.
     if (snaps && preview.snaps && !preview.snaps.upright) lines.push(t("split.snapsLying"));
     if (kind === "lip" && tally.lipDepth !== undefined) {
       lines.push(t("split.lipMadeShallower", { depth: formatLengthWithUnit(tally.lipDepth, workspace) }));

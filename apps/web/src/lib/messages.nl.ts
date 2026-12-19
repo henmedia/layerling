@@ -7656,7 +7656,6 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "split.snapStrainHigh": "De vinnen rekken bij het insteken ongeveer {strain} %, meer dan de meeste filamenten kunnen hebben. Langere of dunnere vinnen, of minder houvast, buigen minder.",
   "split.snapsLying": "Dit snijvlak ligt plat, dus de vinnen worden staand geprint en breken makkelijker langs hun lagen. Ze zijn het sterkst op een staand snijvlak.",
   "split.snapsNoRoom": "Er passen geen klikvinnen op het snijvlak, dus de delen worden zonder gesplitst. Ze hebben een vlak van ongeveer 15 mm hoog nodig; kortere vinnen passen misschien.",
-  "split.snapsMadeShorter": "Korter gemaakt zodat ze passen: {depth} mm lang.",
   "split.snapsTooSmallOne": "Eén snijvlak is te klein voor klikvinnen.",
   "split.snapsTooSmallMany": "{count} snijvlakken zijn te klein voor klikvinnen.",
   "split.connectors.magnets": "Magneten",

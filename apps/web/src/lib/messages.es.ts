@@ -7736,7 +7736,6 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "split.snapStrainHigh": "Las aletas se doblan un {strain} % al entrar, más de lo que aguantan la mayoría de los filamentos. Aletas más largas o más finas, o menos sujeción, se doblan menos.",
   "split.snapsLying": "Esta cara de corte está tumbada, así que las aletas se imprimen de pie y se rompen más fácilmente por las capas. Son más resistentes en una cara de corte vertical.",
   "split.snapsNoRoom": "No caben aletas de encaje en la cara de corte, así que las piezas se dividirán sin ellas. Necesitan una cara de unos 15 mm de alto; unas aletas más cortas pueden caber.",
-  "split.snapsMadeShorter": "Acortadas para que quepan: {depth} mm de largo.",
   "split.snapsTooSmallOne": "Una cara de corte es demasiado pequeña para aletas de encaje.",
   "split.snapsTooSmallMany": "{count} caras de corte son demasiado pequeñas para aletas de encaje.",
   "split.connectors.magnets": "Imanes",

@@ -7655,7 +7655,6 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "split.snapStrainHigh": "Die Finnen dehnen sich beim Einstecken um etwa {strain} %, mehr als die meisten Filamente aushalten. Längere oder dünnere Finnen oder weniger Halt biegen sich weniger.",
   "split.snapsLying": "Diese Schnittfläche liegt flach, die Finnen werden also stehend gedruckt und brechen leichter entlang ihrer Schichten. Am stabilsten sind sie auf einer stehenden Schnittfläche.",
   "split.snapsNoRoom": "Auf der Schnittfläche passen keine Schnappfinnen, die Teile werden ohne geteilt. Sie brauchen eine etwa 15 mm hohe Fläche; kürzere Finnen passen vielleicht.",
-  "split.snapsMadeShorter": "Gekürzt, damit sie passen: {depth} mm lang.",
   "split.snapsTooSmallOne": "Eine Schnittfläche ist zu klein für Schnappfinnen.",
   "split.snapsTooSmallMany": "{count} Schnittflächen sind zu klein für Schnappfinnen.",
   "split.connectors.magnets": "Magnete",

@@ -7631,7 +7631,6 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "split.snapStrainHigh": "Evät taipuvat sisään mentäessä noin {strain} %, enemmän kuin useimmat filamentit kestävät. Pidemmät tai ohuemmat evät tai pienempi pito taipuvat vähemmän.",
   "split.snapsLying": "Tämä leikkauspinta on tasainen, joten evät tulostuvat pystyssä ja katkeavat helpommin kerrosten suunnassa. Ne ovat vahvimmat pystyssä olevalla leikkauspinnalla.",
   "split.snapsNoRoom": "Napsahdusevät eivät mahdu leikkauspinnalle, joten osat jaetaan ilman niitä. Ne tarvitsevat noin 15 mm korkean pinnan; lyhyemmät evät voivat mahtua.",
-  "split.snapsMadeShorter": "Lyhennetty mahtumaan: pituus {depth} mm.",
   "split.snapsTooSmallOne": "Yksi leikkauspinta on liian pieni napsahduseville.",
   "split.snapsTooSmallMany": "{count} leikkauspintaa on liian pientä napsahduseville.",
   "split.connectors.magnets": "Magneetit",

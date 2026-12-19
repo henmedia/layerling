@@ -7631,7 +7631,6 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "split.snapStrainHigh": "Finnene bøyer seg omtrent {strain} % på vei inn, mer enn de fleste filamenter tåler. Lengre eller tynnere finner, eller mindre grep, bøyer seg mindre.",
   "split.snapsLying": "Denne snittflaten ligger flatt, så finnene skrives ut stående og brekker lettere langs lagene. De er sterkest på en stående snittflate.",
   "split.snapsNoRoom": "Ingen snapfinner får plass på snittflaten, så delene deles uten. De trenger en flate på omtrent 15 mm i høyden; kortere finner kan få plass.",
-  "split.snapsMadeShorter": "Gjort kortere for å få plass: {depth} mm lange.",
   "split.snapsTooSmallOne": "Én snittflate er for liten for snapfinner.",
   "split.snapsTooSmallMany": "{count} snittflater er for små for snapfinner.",
   "split.connectors.magnets": "Magneter",

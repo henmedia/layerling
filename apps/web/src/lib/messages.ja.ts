@@ -7639,7 +7639,6 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "split.snapStrainHigh": "差しこむとき、フィンは約{strain} %たわみます。ほとんどのフィラメントが耐えられる量を超えています。フィンを長くするか薄くするか、保持力を下げると、たわみが小さくなります。",
   "split.snapsLying": "この切り口は寝ているので、フィンは立てた向きで造形され、積層の方向に沿って折れやすくなります。フィンは立っている切り口でいちばん丈夫です。",
   "split.snapsNoRoom": "切り口にスナップフィンが入らないので、フィンなしで分割します。高さ約15 mmの面が必要です。フィンを短くすれば入るかもしれません。",
-  "split.snapsMadeShorter": "収まるように短くしました：長さ {depth} mm。",
   "split.snapsTooSmallOne": "切り口の1つが、スナップフィンには小さすぎます。",
   "split.snapsTooSmallMany": "{count}個の切り口が、スナップフィンには小さすぎます。",
   "split.connectors.magnets": "磁石",
