@@ -18085,7 +18085,7 @@ export function LayerlingEditor({
     const childIds = parts.map((shape) => shape.id);
     const message = t("status.groupOpened", { name: displayShapeName(group) });
     commitOpenGroupTransition(
-      [...levels, { original: group, childIds, notes: notesPinnedTo(notesRef.current, group) }],
+      [...levels, { original: group, childIds, openedIds: childIds, notes: notesPinnedTo(notesRef.current, group) }],
       [...shapesRef.current.filter((shape) => shape.id !== group.id), ...parts],
       selectPart !== undefined && childIds[selectPart] ? [childIds[selectPart]] : childIds,
       message,
@@ -18191,7 +18191,7 @@ export function LayerlingEditor({
     const byId = new Map(shapesRef.current.map((shape) => [shape.id, shape]));
     // In their order in the object list (a part dragged there keeps its place, Antigravity round 39), unlocked - a part
     // locked while the group was open still belongs in it.
-    const openedIds = new Set((original.groupedShapes ?? []).map((part) => part.id));
+    const openedIds = new Set(session.openedIds ?? childIds);
     const parts = openGroupPartOrder(childIds, openedIds, shapesRef.current.map((shape) => shape.id)).flatMap((id) => {
       const shape = byId.get(id);
       return shape ? [{ ...shape, locked: false }] : [];
