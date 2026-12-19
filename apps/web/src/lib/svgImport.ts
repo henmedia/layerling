@@ -1767,8 +1767,8 @@ function holeRingKey(hole: THREE.Path): string {
  * toSvgTopEdges where the base's cutout coincides with the boss's outer ring). Shapes without duplicate holes are
  * returned unchanged.
  */
-function shapeWithEvenOddHoles(shape: THREE.Shape): THREE.Shape {
-  if (shape.holes.length <= 1) return shape;
+function shapeWithEvenOddHoles(shape: THREE.Shape): THREE.Shape | null {
+  if (shape.holes.length <= 1) return null;
   const counts = new Map<string, { hole: THREE.Path; count: number }>();
   let hasDuplicates = false;
   for (const hole of shape.holes) {
@@ -1781,7 +1781,7 @@ function shapeWithEvenOddHoles(shape: THREE.Shape): THREE.Shape {
       counts.set(key, { hole, count: 1 });
     }
   }
-  if (!hasDuplicates) return shape;
+  if (!hasDuplicates) return null;
   const resolved = shape.clone();
   resolved.holes = [];
   for (const { hole, count } of counts.values()) {
@@ -1835,8 +1835,7 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
     skippedShapes = kernelBuild.skippedShapes;
   }
 
-  for (const rawShape of kernelAnalysis ? [] : shapes) {
-    const shape = shapeWithEvenOddHoles(rawShape);
+  const extrudeFallbackShape = (shape: THREE.Shape): boolean => {
     const rawGeometry = new THREE.ExtrudeGeometry(shape, {
       depth: SVG_EXTRUSION_DEPTH,
       bevelEnabled: false,
@@ -1865,11 +1864,28 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
       // A loop, not push(...list): a detailed outline has more numbers than a call can take (#340).
       for (let index = 0; index < candidatePositions.length; index += 1) rawPositions.push(candidatePositions[index]);
       acceptedAnalyses.push(candidateAnalysis);
-    } else {
-      skippedShapes += 1;
     }
     if (geometry !== rawGeometry) geometry.dispose();
     rawGeometry.dispose();
+    return Boolean(candidateAnalysis);
+  };
+
+  const duplicateHoleShapes: THREE.Shape[] = [];
+  for (const shape of kernelAnalysis ? [] : shapes) {
+    const resolved = shapeWithEvenOddHoles(shape);
+    if (resolved) {
+      duplicateHoleShapes.push(resolved);
+      skippedShapes += 1;
+      continue;
+    }
+    if (!extrudeFallbackShape(shape)) skippedShapes += 1;
+  }
+  // Only when skipping duplicate-hole shapes left nothing at all (e.g. stacked bodies exported by toSvgTopEdges where
+  // the base's cutout coincides with the boss's outer ring), retry them with EvenOdd-resolved holes as Manifold does.
+  if (!rawPositions.length && duplicateHoleShapes.length) {
+    for (const resolved of duplicateHoleShapes) {
+      if (extrudeFallbackShape(resolved)) skippedShapes -= 1;
+    }
   }
 
   if (!rawPositions.length) throw new Error("SVG has no filled contours that can be converted into a solid");
