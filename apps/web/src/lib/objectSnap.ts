@@ -195,7 +195,9 @@ export function snapResizeEdge(
   let best: { size: number; target: EdgeSnapTarget; distance: number } | null = null;
   for (const target of targets) {
     const distance = Math.abs(target.value - side);
-    if (distance > threshold || (best && distance >= best.distance - SAME_LINE)) continue;
+    // On the same line a face (side or wall) wins over a centre line found first, so the highlight shows the face.
+    const faceOnSameLine = Boolean(best && best.target.middle && !target.middle && Math.abs(target.value - best.target.value) < SAME_LINE);
+    if (distance > threshold || (best && distance >= best.distance - SAME_LINE && !faceOnSameLine)) continue;
     const towards = (target.value - edge.anchor) * edge.direction;
     // Rounded to a millionth, so a side snapped to 45.2 from -35.2 gives 80.4 and not 80.40000000000001.
     const size = Math.round((edge.symmetric ? towards * 2 : towards) * 1e6) / 1e6;

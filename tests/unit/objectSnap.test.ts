@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boxEdgeTargets, edgeSnapGuide, objectSnapOffset, snapResizeEdge, wallTargetsFromHits, wallsInBand, type SideWalls, type SnapBox } from "@/lib/objectSnap";
+import { boxEdgeTargets, edgeSnapGuide, objectSnapOffset, snapResizeEdge, wallLines, wallTargetsFromHits, wallsInBand, type SideWalls, type SnapBox } from "@/lib/objectSnap";
 
 const box = (minX: number, maxX: number, minZ: number, maxZ: number): SnapBox => ({ minX, maxX, minZ, maxZ });
 
@@ -221,6 +221,13 @@ describe("which guides mean a whole face lines up (forum 3D-Novize)", () => {
     expect(sideToSide.guides.find((guide) => guide.axis === "x" && guide.value === 20)?.face).toBe(true);
     const middleToMiddle = objectSnapOffset({ minX: 4.1, maxX: 16.1, minZ: 40, maxZ: 50 }, [target], 1);
     expect(middleToMiddle.guides.find((guide) => guide.axis === "x" && guide.value === 10)?.face).toBeUndefined();
+  });
+
+  it("lets a wall on the line of an earlier centre line win the resize snap, so it shows as a face", () => {
+    const targets = [...boxEdgeTargets([{ minX: 0, maxX: 20, minZ: -5, maxZ: 5 }], "x"), ...wallLines([{ x: 10, z: -5 }, { x: 10, z: 5 }], "x")];
+    const hit = snapResizeEdge({ anchor: -10, direction: 1, size: 19.8, symmetric: false }, targets, 1, 1);
+    expect(hit?.target.middle).toBeUndefined();
+    expect(edgeSnapGuide("x", hit!.target, 0, 4).face).toBe(true);
   });
 
   it("takes no face for a target without width, such as the workplane's centre", () => {
