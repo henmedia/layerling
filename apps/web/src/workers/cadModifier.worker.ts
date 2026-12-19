@@ -942,12 +942,15 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
   // How much less the rebuilt level has to hold to be taken: the least a hole that went through untouched would cut.
   let missed: number | null = null;
   const cut = (body: ShapeHandle, hole: ShapeHandle) => {
-    const reaches = !fuzzyOnCopy && missed === null && boxesReachInto(cad, body, hole);
+    const reaches = !fuzzyOnCopy && boxesReachInto(cad, body, hole);
     const before = reaches ? Math.abs(cad.getVolume(body)) : 0;
     const after = checkedHoleCut(cad, body, hole, cadShapeIsValid, merges, fuzzyOnCopy);
     if (reaches) {
       const holeVolume = Math.abs(cad.getVolume(hole));
-      if (holeTookNothing(before, Math.abs(cad.getVolume(after)), holeVolume)) missed = holeMissedBelow(before, holeVolume);
+      if (holeTookNothing(before, Math.abs(cad.getVolume(after)), holeVolume)) {
+        const threshold = holeMissedBelow(before, holeVolume);
+        missed = missed === null ? threshold : Math.min(missed, threshold);
+      }
     }
     return after;
   };
@@ -966,11 +969,16 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
   const reports = exactReports.length;
   const faceted = facetedMeshSolids;
   const meshRebuilt = meshRebuiltSolids;
+  const retryMark = cad.checkpoint();
   const kept = combinedScope(cad, parts, depth, guardedFuse, true);
   exactReports.length = reports;
   facetedMeshSolids = faceted;
   meshRebuiltSolids = meshRebuilt;
-  if (kept === null || Math.abs(cad.getVolume(result)) - Math.abs(cad.getVolume(kept)) <= missed) return result;
+  if (kept === null || Math.abs(cad.getVolume(result)) - Math.abs(cad.getVolume(kept)) <= missed) {
+    releaseSince(cad, retryMark);
+    return result;
+  }
+  releaseHandles(cad, [result]);
   return kept;
 }
 
