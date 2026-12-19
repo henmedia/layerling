@@ -1340,14 +1340,9 @@ export function tClipStemLength(board: number) {
   return board + T_CLIP_SEAT_SLOT_DEPTH - T_CLIP_PRELOAD;
 }
 
-/** Combined fixed length of a T-Clip outside the board thickness, rounded to avoid ULP drift across canonicalize/save cycles. */
-function tClipFixedLength(flush: boolean) {
-  return Math.round((T_CLIP_FOOT_HEIGHT + T_CLIP_SEAT_SLOT_DEPTH - T_CLIP_PRELOAD + tClipHeadLength(flush)) * 1e6) / 1e6;
-}
-
 /** The clip's whole length, foot to head, for a board this thick: the shape's depth. */
 export function tClipLength(flush: boolean, board: number) {
-  return Math.round((tClipFixedLength(flush) + normalizeSkadisBoard(board)) * 1e6) / 1e6;
+  return T_CLIP_FOOT_HEIGHT + tClipStemLength(normalizeSkadisBoard(board)) + tClipHeadLength(flush);
 }
 
 /**
@@ -1356,7 +1351,7 @@ export function tClipLength(flush: boolean, board: number) {
  */
 export function tClipBoard(flush: boolean, depth?: number) {
   if (!Number.isFinite(depth)) return DEFAULT_SKADIS_BOARD;
-  return normalizeSkadisBoard(Math.round(((depth as number) - tClipFixedLength(flush)) * 1e6) / 1e6);
+  return normalizeSkadisBoard((depth as number) - T_CLIP_FOOT_HEIGHT - tClipHeadLength(flush) - T_CLIP_SEAT_SLOT_DEPTH + T_CLIP_PRELOAD);
 }
 
 /**
