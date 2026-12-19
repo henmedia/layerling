@@ -4820,9 +4820,11 @@ export default function Home() {
   const renameProject = (projectId: string, name: string) => {
     const nextName = name.trim().slice(0, PROJECT_NAME_LIMIT);
     if (!nextName) return;
+    const existing = projectsRef.current.find((project) => project.id === projectId);
+    if (!existing || existing.name === nextName) return;
     // At once into the list a queued save reads (Antigravity round 35).
     updateProjectsNow((current) =>
-      current.map((project) => (project.id === projectId ? { ...project, name: nextName, updatedAt: Date.now() } : project)),
+      current.map((project) => (project.id === projectId && project.name !== nextName ? { ...project, name: nextName, updatedAt: Date.now() } : project)),
     );
     if (projectsRef.current.find((project) => project.id === projectId)?.sharedProject) void renameSharedProjectFile(projectId, nextName);
   };
