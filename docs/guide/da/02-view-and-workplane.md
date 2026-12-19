@@ -252,6 +252,7 @@ Skitsevisningen har sine egne farver: {{ui:workspace.sketchBackground}} for vind
 {{ui:workspace.doubleClickOpensSketch}} afgør, om et dobbeltklik på en presset skitse åbner skitsen igen, som i Tinkercad, og {{ui:workspace.doubleClickOpensGroup}} om et dobbeltklik på en gruppe eller et bundt åbner det til redigering. {{ui:workspace.doubleClickCentersView}} afgør, om et dobbeltklik på et tomt sted på arbejdsplanet flytter visningen derhen.
 
 {{ui:workspace.objectSnap}} lader kantene og centrum af en form snappe til andre former, mens du trækker den; gittermenuen nederst til højre har den samme kontakt. {{ui:workspace.cruise}} får en ny form til at hænge ved musepegeren og lande på fladen under den, som Cruise i Tinkercad; slået fra dukker en ny form op i midten af pladen. Mere i [Valg og arrangering](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (i gittermenuen: {{ui:inspector.snapHighlight}}) lader en tynd, gennemsigtig rude stå på hver linje, en form fanges af, mens du trækker eller ændrer størrelsen, kraftigere hvor en hel flade flugter. Det er slået fra, indtil du slår det til.
 
 ### Betjening: mus og kamera
 

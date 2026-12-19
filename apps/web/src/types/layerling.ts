@@ -1009,6 +1009,8 @@ export type WorkplaneWorkspaceSettings = {
   doubleClickCentersView: boolean;
   /** Moving a shape snaps its edges and centre to other shapes, with guide lines. */
   objectSnap: boolean;
+  /** While snapping to other shapes, the faces that line up are tinted and a thin pane stands on each aligned line (Discussion: forum 3D-Novize). */
+  snapHighlight: boolean;
   /** An STL leaves as a plain download each time, which the browser numbers (name (1).stl), instead of writing into one linked file (#731). */
   stlAsDownload: boolean;
   /** Export > LYL, Ctrl+S and Save as leave as a plain download, without the browser's save dialog (Discussion #1449). */

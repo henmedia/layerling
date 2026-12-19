@@ -8,7 +8,7 @@ describe("objectSnapOffset", () => {
     const result = objectSnapOffset(box(21.2, 41.2, 50, 70), [box(0, 20, 0, 20)], 2);
     expect(result.dx).toBeCloseTo(-1.2);
     expect(result.dz).toBeNull();
-    expect(result.guides).toEqual([{ axis: "x", value: 20, from: 0, to: 70 }]);
+    expect(result.guides).toEqual([{ axis: "x", value: 20, from: 0, to: 70, face: true }]);
   });
 
   it("snaps centres onto centres", () => {
@@ -37,7 +37,7 @@ describe("objectSnapOffset", () => {
   it("merges guides for the same line from several targets", () => {
     const result = objectSnapOffset(box(10.5, 20.5, 0, 10), [box(0, 10, 20, 30), box(0, 10, -30, -20)], 1);
     const xGuides = result.guides.filter((guide) => guide.axis === "x");
-    expect(xGuides).toEqual([{ axis: "x", value: 10, from: -30, to: 30 }]);
+    expect(xGuides).toEqual([{ axis: "x", value: 10, from: -30, to: 30, face: true }]);
   });
   it("snaps the centre, and each edge, to a reference point, which is a box with no size", () => {
     const point = box(40, 40, 15, 15);
@@ -104,7 +104,7 @@ describe("moving snaps to the wall it runs into", () => {
     const result = objectSnapOffset(box(27.1, 37.4, -5, 5), [], 1, right);
     expect(result.dx).toBeCloseTo(0.6, 9);
     expect(result.dz).toBeNull();
-    expect(result.guides).toEqual([{ axis: "x", value: 38, from: -28, to: 28 }]);
+    expect(result.guides).toEqual([{ axis: "x", value: 38, from: -28, to: 28, face: true }]);
   });
 
   it("pulls a side that went a little into the wall back out onto it", () => {
@@ -148,14 +148,14 @@ describe("moving snaps to the wall it runs into", () => {
 
   it("draws one guide along a wall the part already sits against, over both stretches", () => {
     const short = walls({ x: { min: [], max: [{ value: 38, from: 2, to: 6 }] } });
-    expect(objectSnapOffset(box(27.7, 38, -5, 5), [], 1e-4, short).guides).toEqual([{ axis: "x", value: 38, from: -5, to: 6 }]);
+    expect(objectSnapOffset(box(27.7, 38, -5, 5), [], 1e-4, short).guides).toEqual([{ axis: "x", value: 38, from: -5, to: 6, face: true }]);
     const low = walls({ x: { min: [], max: [{ value: 38, from: -8, to: 4 }] } });
-    expect(objectSnapOffset(box(27.7, 38, -5, 5), [], 1e-4, low).guides).toEqual([{ axis: "x", value: 38, from: -8, to: 5 }]);
+    expect(objectSnapOffset(box(27.7, 38, -5, 5), [], 1e-4, low).guides).toEqual([{ axis: "x", value: 38, from: -8, to: 5, face: true }]);
   });
 
   it("draws one guide where a wall and another body's edge lie on the same line", () => {
     const result = objectSnapOffset(box(27.7, 37.6, -5, 5), [box(38, 50, -20, 20)], 1, right);
-    expect(result.guides.filter((guide) => guide.axis === "x")).toEqual([{ axis: "x", value: 38, from: -28, to: 28 }]);
+    expect(result.guides.filter((guide) => guide.axis === "x")).toEqual([{ axis: "x", value: 38, from: -28, to: 28, face: true }]);
   });
 
   it("snaps to other bodies as before when there are no walls", () => {
@@ -210,5 +210,22 @@ describe("walls from the rays that crossed the scene", () => {
   it("works along Z with the stretch across X", () => {
     const walls = wallTargetsFromHits([hit(-2, 28, 0, -1), hit(6, 28.003, 0, -1)], "z");
     expect(walls.max).toEqual([{ value: 28, from: -2, to: 6 }]);
+  });
+});
+
+describe("which guides mean a whole face lines up (forum 3D-Novize)", () => {
+  const target = { minX: 0, maxX: 20, minZ: 0, maxZ: 10 };
+
+  it("marks a side meeting a side as a face and a middle meeting a middle as a plain line", () => {
+    const sideToSide = objectSnapOffset({ minX: 20.2, maxX: 30, minZ: 40, maxZ: 50 }, [target], 1);
+    expect(sideToSide.guides.find((guide) => guide.axis === "x" && guide.value === 20)?.face).toBe(true);
+    const middleToMiddle = objectSnapOffset({ minX: 4.1, maxX: 16.1, minZ: 40, maxZ: 50 }, [target], 1);
+    expect(middleToMiddle.guides.find((guide) => guide.axis === "x" && guide.value === 10)?.face).toBeUndefined();
+  });
+
+  it("marks a wall the side runs into as a face", () => {
+    const walls = { x: { min: [], max: [{ value: 30, from: -5, to: 15 }] }, z: { min: [], max: [] } };
+    const result = objectSnapOffset({ minX: 18, maxX: 29.8, minZ: 0, maxZ: 5 }, [], 1, walls);
+    expect(result.guides.find((guide) => guide.axis === "x" && guide.value === 30)?.face).toBe(true);
   });
 });

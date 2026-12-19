@@ -1580,15 +1580,17 @@ function workspaceAtDetail(workspace: WorkspaceSettings, detail: DetailFlags<Edi
  * Draws (or clears, with an empty list) the guide lines of a snap on the plane at height `y`. With `frame` (a drag
  * along a shape's own axes) the guides' X and Z are the frame's and `y` is the height along its up.
  */
-function syncObjectSnapGuides(state: ThreeState, guides: ObjectSnapGuide[], y: number, frame?: PlacementWorkplane) {
+function syncObjectSnapGuides(state: ThreeState, guides: ObjectSnapGuide[], y: number, frame?: PlacementWorkplane, highlight = false) {
   let lines = state.scene.getObjectByName("ObjectSnapGuides") as THREE.LineSegments | undefined;
   if (guides.length === 0) {
     if (lines?.visible) {
       lines.visible = false;
       state.needsRender = true;
     }
+    syncObjectSnapPanes(state, [], y, frame);
     return;
   }
+  syncObjectSnapPanes(state, highlight ? guides : [], y, frame);
   if (!lines) {
     lines = new THREE.LineSegments(
       new THREE.BufferGeometry(),
@@ -1619,6 +1621,76 @@ function syncObjectSnapGuides(state: ThreeState, guides: ObjectSnapGuide[], y: n
   lines.geometry = new THREE.BufferGeometry();
   lines.geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   lines.visible = true;
+  state.needsRender = true;
+}
+
+/**
+ * The panes of the snap highlight (forum, 3D-Novize): on each aligned line a thin see-through pane stands up to the
+ * top of the tallest shape, stronger where a whole face lines up (the side of a body with a side or wall), softer
+ * for a middle. An empty list takes them away. They are rebuilt only when the alignment changes.
+ */
+function syncObjectSnapPanes(state: ThreeState, guides: ObjectSnapGuide[], y: number, frame?: PlacementWorkplane) {
+  const name = "ObjectSnapPanes";
+  let group = state.scene.getObjectByName(name) as THREE.Group | undefined;
+  if (guides.length === 0) {
+    if (group?.visible) {
+      group.visible = false;
+      state.needsRender = true;
+    }
+    return;
+  }
+  const signature = `${y.toFixed(3)}|${frame ? "f" : "w"}|${guides.map((guide) => `${guide.axis}${guide.value.toFixed(4)}:${guide.from.toFixed(2)}:${guide.to.toFixed(2)}:${guide.face ? 1 : 0}`).join(",")}`;
+  if (group?.visible && group.userData.signature === signature) return;
+  if (!group) {
+    group = new THREE.Group();
+    group.name = name;
+    group.renderOrder = 999;
+    state.scene.add(group);
+  }
+  group.userData.signature = signature;
+  group.children.forEach((child) => {
+    if (child instanceof THREE.Mesh) {
+      child.geometry.dispose();
+      (child.material as THREE.Material).dispose();
+    }
+  });
+  group.clear();
+  let top = y + 10;
+  state.scene.traverse((child) => {
+    if (!(child instanceof THREE.Mesh) || child.userData.cutPreview || typeof child.userData.shapeId !== "string") return;
+    const box = new THREE.Box3().setFromObject(child);
+    if (Number.isFinite(box.max.y)) top = Math.max(top, box.max.y);
+  });
+  const height = Math.max(top - y, 5);
+  const build = (face: boolean) => {
+    const positions: number[] = [];
+    guides.filter((guide) => Boolean(guide.face) === face).forEach((guide) => {
+      const from = guide.from - OBJECT_SNAP_GUIDE_OVERHANG;
+      const to = guide.to + OBJECT_SNAP_GUIDE_OVERHANG;
+      const corner = (along: number, up: number) => {
+        const x = guide.axis === "x" ? guide.value : along;
+        const z = guide.axis === "x" ? along : guide.value;
+        if (!frame) return [x, y + up, z];
+        const point = framePointInWorld(frame, x, y + up, z);
+        return [point.x, point.y, point.z];
+      };
+      const a = corner(from, 0);
+      const b = corner(to, 0);
+      const c = corner(to, height);
+      const d = corner(from, height);
+      positions.push(...a, ...b, ...c, ...a, ...c, ...d);
+    });
+    if (positions.length === 0) return;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: "#e0347c", transparent: true, opacity: face ? 0.3 : 0.12, side: THREE.DoubleSide, depthWrite: false }));
+    mesh.renderOrder = 998;
+    mesh.frustumCulled = false;
+    group!.add(mesh);
+  };
+  build(true);
+  build(false);
+  group.visible = true;
   state.needsRender = true;
 }
 
@@ -3846,6 +3918,10 @@ export function WorkplaneViewport({
   const changeObjectSnap = useCallback((objectSnap: boolean) => {
     pendingWorkspaceHydrationFingerprintRef.current = null;
     setWorkspace((current) => ({ ...current, objectSnap }));
+  }, []);
+  const changeSnapHighlight = useCallback((snapHighlight: boolean) => {
+    pendingWorkspaceHydrationFingerprintRef.current = null;
+    setWorkspace((current) => ({ ...current, snapHighlight }));
   }, []);
 
   const makeWorkspaceDefault = useCallback(() => {
@@ -6679,7 +6755,7 @@ export function WorkplaneViewport({
                 .guides.filter((guide) => guide.axis === (alongX ? "x" : "z"));
             }
           }
-          syncObjectSnapGuides(state, detailRef.current.snapGuides ? guides : [], snap.guideY + 0.06);
+          syncObjectSnapGuides(state, detailRef.current.snapGuides ? guides : [], snap.guideY + 0.06, undefined, workspaceRef.current.snapHighlight);
         }
         // On a flat workplane the height is not touched, so it does not pick up a rounding rest.
         const rises = Math.abs(axis.y) > 1e-9;
@@ -6745,7 +6821,7 @@ export function WorkplaneViewport({
             freeAxes = snapped.freeAxes;
             guides = snapped.guides;
           }
-          syncObjectSnapGuides(snapState, detailRef.current.snapGuides ? guides : [], snap.guideY + 0.06);
+          syncObjectSnapGuides(snapState, detailRef.current.snapGuides ? guides : [], snap.guideY + 0.06, undefined, workspaceRef.current.snapHighlight);
         }
         if (transform.items.length === 1) {
           const next = resizeShapeFromFrameHandle(transform, worldPoint, transform.handleKey, shiftKey || proportionLockRef.current, altKey, step, maxSize, freeAxes, proportionLockRef.current);
@@ -10025,7 +10101,7 @@ export function WorkplaneViewport({
             guides = objectSnapOffset(shiftSnapBox(drag.shapeSnap.moving, moved.x, moved.z), drag.shapeSnap.targets, 1e-4).guides;
           }
         }
-        syncObjectSnapGuides(state, detailRef.current.snapGuides ? guides : [], drag.shapeSnap.moving.minUp, frame);
+        syncObjectSnapGuides(state, detailRef.current.snapGuides ? guides : [], drag.shapeSnap.moving.minUp, frame, workspaceRef.current.snapHighlight);
       } else if (drag.snapMoving && drag.snapTargets?.length && state && !axisLock?.still) {
         let guides: ObjectSnapGuide[] = [];
         const raw = event.altKey ? null : toWorkplaneDragPoint(event.clientX, event.clientY, horizontalPlacementWorkplane(drag.workplane.origin.y));
@@ -10050,7 +10126,7 @@ export function WorkplaneViewport({
             guides = objectSnapOffset(shiftSnapBox(drag.snapMoving, deltaX, deltaZ), drag.snapTargets, 1e-4, walls).guides;
           }
         }
-        syncObjectSnapGuides(state, detailRef.current.snapGuides ? guides : [], drag.guideY + 0.06);
+        syncObjectSnapGuides(state, detailRef.current.snapGuides ? guides : [], drag.guideY + 0.06, undefined, workspaceRef.current.snapHighlight);
       }
       const moveDimensionSession = moveDimensionSessionRef.current;
       if (moveDimensionSession) {
@@ -12558,6 +12634,7 @@ export function WorkplaneViewport({
           onSnapChange={chooseSnapGrid}
           onSnapOpenChange={setSnapOpen}
           onObjectSnapChange={changeObjectSnap}
+          onSnapHighlightChange={changeSnapHighlight}
           onEditSketch={selectedShape.sketchProfile || selectedShape.textPath ? onEditSketch : undefined}
           onOpenGroup={selectedShape.groupedShapes?.length && onOpenGroup ? () => onOpenGroup(selectedShape.id) : undefined}
           boxActions={boxActions}
@@ -12642,6 +12719,7 @@ export function WorkplaneViewport({
           onSnapOpenChange={setSnapOpen}
           onUnitsChange={changeUnits}
           onObjectSnapChange={changeObjectSnap}
+          onSnapHighlightChange={changeSnapHighlight}
           onSnapDockedChange={setSelectionSnapDocked}
         />
       ) : null}
@@ -12658,6 +12736,8 @@ export function WorkplaneViewport({
             onSnapOpenChange={setSnapOpen}
             objectSnap={workspace.objectSnap}
             onObjectSnapChange={changeObjectSnap}
+          snapHighlight={workspace.snapHighlight}
+          onSnapHighlightChange={changeSnapHighlight}
           />
         </div>
       ) : null}
@@ -12672,6 +12752,8 @@ export function WorkplaneViewport({
           onSnapChange={chooseSnapGrid}
           objectSnap={workspace.objectSnap}
           onObjectSnapChange={changeObjectSnap}
+          snapHighlight={workspace.snapHighlight}
+          onSnapHighlightChange={changeSnapHighlight}
           onUnitsChange={changeUnits}
           onClose={closeSnapMenuAt}
         />

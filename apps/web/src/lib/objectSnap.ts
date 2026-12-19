@@ -9,7 +9,8 @@
 export type SnapBox = { minX: number; maxX: number; minZ: number; maxZ: number };
 
 /** A guide line at `value` on `axis`, drawn across the other axis from `from` to `to`. */
-export type ObjectSnapGuide = { axis: "x" | "z"; value: number; from: number; to: number };
+/** `face`: an outer side (not a middle) lines up with a side or wall, so a whole face is aligned, not just a line. */
+export type ObjectSnapGuide = { axis: "x" | "z"; value: number; from: number; to: number; face?: boolean };
 
 export type ObjectSnapResult = { dx: number | null; dz: number | null; guides: ObjectSnapGuide[] };
 
@@ -61,24 +62,27 @@ export function objectSnapOffset(moving: SnapBox, targets: SnapBox[], threshold:
   }
   const snapped = shiftSnapBox(moving, dx ?? 0, dz ?? 0);
   const guides: ObjectSnapGuide[] = [];
-  const addGuide = (axis: "x" | "z", value: number, from: number, to: number) => {
+  const addGuide = (axis: "x" | "z", value: number, from: number, to: number, face = false) => {
     const existing = guides.find((guide) => guide.axis === axis && Math.abs(guide.value - value) < SAME_LINE);
     if (existing) {
       existing.from = Math.min(existing.from, from);
       existing.to = Math.max(existing.to, to);
+      if (face) existing.face = true;
     } else {
-      guides.push({ axis, value, from, to });
+      guides.push({ axis, value, from, to, ...(face ? { face: true } : {}) });
     }
   };
   const addGuides = (axis: "x" | "z") => {
     const own = axis === "x" ? lines(snapped.minX, snapped.maxX) : lines(snapped.minZ, snapped.maxZ);
     targets.forEach((target) => {
       const theirs = axis === "x" ? lines(target.minX, target.maxX) : lines(target.minZ, target.maxZ);
-      theirs.forEach((line) => {
+      theirs.forEach((line, theirIndex) => {
         if (!own.some((value) => Math.abs(value - line) < SAME_LINE)) return;
+        // Index 1 is the middle: only a side meeting a side (0 and 2) makes a face line up.
+        const face = theirIndex !== 1 && own.some((value, ownIndex) => ownIndex !== 1 && Math.abs(value - line) < SAME_LINE);
         const from = axis === "x" ? Math.min(snapped.minZ, target.minZ) : Math.min(snapped.minX, target.minX);
         const to = axis === "x" ? Math.max(snapped.maxZ, target.maxZ) : Math.max(snapped.maxX, target.maxX);
-        addGuide(axis, line, from, to);
+        addGuide(axis, line, from, to, face);
       });
     });
     if (!walls) return;
@@ -87,7 +91,7 @@ export function objectSnapOffset(moving: SnapBox, targets: SnapBox[], threshold:
     const [crossMin, crossMax] = axis === "x" ? [snapped.minZ, snapped.maxZ] : [snapped.minX, snapped.maxX];
     const touching = (side: number) => (wall: EdgeSnapTarget) => Math.abs(wall.value - side) < SAME_LINE;
     [...walls[axis].min.filter(touching(min)), ...walls[axis].max.filter(touching(max))].forEach((wall) => {
-      addGuide(axis, wall.value, Math.min(wall.from, crossMin), Math.max(wall.to, crossMax));
+      addGuide(axis, wall.value, Math.min(wall.from, crossMin), Math.max(wall.to, crossMax), true);
     });
   };
   if (dx !== null) addGuides("x");

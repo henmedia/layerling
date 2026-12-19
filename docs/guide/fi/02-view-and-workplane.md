@@ -253,6 +253,7 @@ Sen alla oleva {{ui:workspace.holeOpacity}} määrittää, kuinka peittävinä r
 {{ui:workspace.doubleClickOpensSketch}} määrittää, avaako pursotetun luonnoksen kaksoisnapsautus luonnoksen uudelleen kuten Tinkercadissa, ja {{ui:workspace.doubleClickOpensGroup}} määrittää, avaako ryhmän tai nipun kaksoisnapsautus sen muokkausta varten. {{ui:workspace.doubleClickCentersView}} päättää, siirtääkö tyhjän työtason kaksoisnapsautus näkymän kyseiseen kohtaan.
 
 {{ui:workspace.objectSnap}} antaa muodon särmien ja keskipisteen tarttua muihin muotoihin vetäessäsi sitä; alaoikealla olevassa ruudukkovalikossa on sama kytkin. {{ui:workspace.cruise}} saa uuden muodon kulkemaan hiiren osoittimen mukana ja laskeutumaan alla olevalle pinnalle, kuten Tinkercadin Cruise; pois kytkettynä uusi muoto ilmestyy alustan keskelle. Lisää luvussa [Valitseminen ja järjestäminen](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (ruudukkovalikossa: {{ui:inspector.snapHighlight}}) nostaa vedettäessä tai kokoa muutettaessa jokaiselle viivalle, johon muoto tarttuu, ohuen läpinäkyvän levyn, voimakkaamman siellä, missä koko pinta on kohdakkain. Se on pois päältä, kunnes kytket sen päälle.
 
 ### Ohjaus: hiiri ja kamera
 

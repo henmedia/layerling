@@ -253,6 +253,7 @@ La vue d'esquisse a ses propres couleurs : {{ui:workspace.sketchBackground}} pou
 {{ui:workspace.doubleClickOpensSketch}} décide si un double-clic sur une esquisse extrudée rouvre l'esquisse, comme dans Tinkercad, et {{ui:workspace.doubleClickOpensGroup}} si un double-clic sur un groupe ou un lot l'ouvre pour l'édition. {{ui:workspace.doubleClickCentersView}} décide si un double-clic sur le plan de travail vide déplace la vue vers cet endroit.
 
 {{ui:workspace.objectSnap}} laisse les bords et le centre d'une forme s'accrocher à d'autres formes pendant que vous la faites glisser ; le menu de la grille en bas à droite a le même commutateur. {{ui:workspace.cruise}} fait pendre une nouvelle forme au pointeur de la souris et la pose sur la face en dessous, comme Cruise dans Tinkercad ; désactivé, une nouvelle forme apparaît au milieu du plateau. Plus dans [Sélectionner et disposer](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (dans le menu de la grille : {{ui:inspector.snapHighlight}}) fait dresser un mince panneau transparent sur chaque ligne où une forme s'accroche pendant que vous la déplacez ou la redimensionnez, plus marqué là où toute une face s'aligne. C'est désactivé tant que vous ne l'activez pas.
 
 ### Commandes : souris et caméra
 

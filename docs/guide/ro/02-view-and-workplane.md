@@ -253,6 +253,7 @@ Vederea schiței are culorile ei proprii: {{ui:workspace.sketchBackground}} pent
 {{ui:workspace.doubleClickOpensSketch}} stabilește dacă un dublu clic pe o schiță extrudată deschide din nou schița, ca în Tinkercad, iar {{ui:workspace.doubleClickOpensGroup}} dacă un dublu clic pe un grup sau pe un pachet îl deschide pentru editare. {{ui:workspace.doubleClickCentersView}} stabilește dacă un dublu clic pe planul de lucru gol mută vederea în acel loc.
 
 {{ui:workspace.objectSnap}} lasă muchiile și centrul unei forme să se fixeze pe alte forme în timp ce o tragi; meniul grilei din dreapta jos are același comutator. {{ui:workspace.cruise}} face ca o formă nouă să atârne de indicatorul mouse-ului și să aterizeze pe fața de sub el, ca Cruise în Tinkercad; oprit, o formă nouă apare în mijlocul platformei. Mai multe în [Selectarea și aranjarea](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (în meniul grilei: {{ui:inspector.snapHighlight}}) ridică, în timp ce tragi sau redimensionezi, un panou subțire și transparent pe fiecare linie de care se prinde o formă, mai puternic unde se aliniază o față întreagă. Este oprit până îl pornești.
 
 ### Comenzi: mouse și cameră
 

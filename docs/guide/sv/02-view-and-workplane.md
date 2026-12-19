@@ -253,6 +253,7 @@ Skissläget har sina egna färger: {{ui:workspace.sketchBackground}} för områd
 {{ui:workspace.doubleClickOpensSketch}} styr om ett dubbelklick på en extruderad skiss öppnar skissen igen som i Tinkercad, och {{ui:workspace.doubleClickOpensGroup}} styr om ett dubbelklick på en grupp eller bunt öppnar den för redigering. {{ui:workspace.doubleClickCentersView}} bestämmer om ett dubbelklick på tom arbetsyta flyttar vyn dit.
 
 {{ui:workspace.objectSnap}} låter kanter och centrum på en form fästa mot andra former medan du drar den; rutnätsmenyn nere till höger har samma brytare. {{ui:workspace.cruise}} gör att en ny form följer muspekaren och landar på den yta den pekar på, som Cruise i Tinkercad; avslaget hamnar en ny form mitt på plattan. Mer i [Markera och ordna](chapter:select-and-arrange).
+{{ui:workspace.snapHighlight}} (i rutnätsmenyn: {{ui:inspector.snapHighlight}}) låter en tunn, genomskinlig skiva stå på varje linje som en form fastnar mot medan du drar eller ändrar storlek, kraftigare där en hel yta ligger i linje. Det är avstängt tills du slår på det.
 
 ### Styrning: mus och kamera
 
