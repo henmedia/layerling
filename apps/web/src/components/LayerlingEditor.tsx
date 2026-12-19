@@ -224,7 +224,7 @@ import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhang";
 import { bodyOverhang, overhangBodies, overhangCover, overhangFiguresText, plateEdgeOverhang, type OverhangFigures } from "@/lib/overhangFigures";
 import { sectionMeasurement, sectionPointToWorld, snapSectionPoint } from "@/lib/sectionMeasure";
 import { DEFAULT_INFILL_PERCENT, DEFAULT_WALLS, PRINT_MATERIAL_DENSITY, PRINT_MATERIALS, FILAMENT_DIAMETER_MM, normalizePrintMaterial, printEstimate, printEstimateWithInfill } from "@/lib/printEstimate";
-import { edgesCarriedByPose, matchingEdgeIds, sameNumberedEdgeIds } from "@/lib/edgeMatching";
+import { edgesCarriedByPose, matchingEdgeIds, sameNumberedEdgeIds, sharpAngleForEdges } from "@/lib/edgeMatching";
 import { readEdgeModifierSettings, rememberEdgeModifierSetting, startingEdgeModifierAmount, type EdgeModifierSettings } from "@/lib/edgeModifierMemory";
 import { getEditorProfile, profileBooleanValue, profileToolVisible } from "@/lib/editorProfile";
 import { simpleModeKeepsTool } from "@/lib/simpleMode";
@@ -11411,16 +11411,18 @@ export function LayerlingEditor({
     // Compare `old` (prepared from `entry.before`) against `fresh` (prepared from `restored`): using `entry.appliedFrame` -> `target`
     // lost any turn or mirror baked into the mesh by a later treatment that `restoreShapeBeforeEdgeTreatment` already unwound onto `restored`.
     const oldEdges = edgesCarriedByPose(old.edges, poseChangeMatrix(entry.before, restored));
-    const selectable = (edges: typeof fresh.edges) => edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id);
+    const oldAngle = sharpAngleForEdges(oldEdges, storedIds, sharpAngle);
+    const freshAngle = oldAngle < sharpAngle ? 1 : sharpAngle;
+    const selectable = (edges: typeof fresh.edges, angle: number) => edges.filter((edge) => selectableCadModifierEdge(edge, angle)).map((edge) => edge.id);
     // The numbers first: as long as they name edges of the same kind they hold, where a place can mistake two edges that
     // lie close together (the tips of a stretched crescent).
     if (meshNumbered) {
-      const found = matchingEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges));
+      const found = matchingEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges, freshAngle));
       if (!found) throw new Error("The edges of the stored treatment were not found again on the exact body");
       return found;
     }
-    return sameNumberedEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges), selectable(oldEdges))
-      ?? matchingEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges)) ?? storedIds;
+    return sameNumberedEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges, freshAngle), selectable(oldEdges, oldAngle))
+      ?? matchingEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges, freshAngle)) ?? storedIds;
   }, [prepareCadModifierForMcp]);
   resolveEditedEdgeIdsRef.current = resolveEditedEdgeIds;
 
@@ -11440,11 +11442,14 @@ export function LayerlingEditor({
       await prepareCadModifierForMcp(shape, sharpAngle),
     ];
     if (sameEdges && old.edges.length !== fresh.edges.length) throw new Error("The rebuilt body has other edges than the body the fillet was laid on");
-    const selectable = (edges: typeof fresh.edges) => edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id);
+    const storedIds = feature.edgeIds ?? [];
     const oldEdges = edgesCarriedByPose(old.edges, poseChangeMatrix(entry.appliedFrame, poseTarget));
+    const oldAngle = sharpAngleForEdges(oldEdges, storedIds, sharpAngle);
+    const freshAngle = oldAngle < sharpAngle ? 1 : sharpAngle;
+    const selectable = (edges: typeof fresh.edges, angle: number) => edges.filter((edge) => selectableCadModifierEdge(edge, angle)).map((edge) => edge.id);
     // Built anew from a changed sketch, the edges are taken by their numbers: a corner dragged elsewhere took its edges along.
-    const edgeIds = (sameEdges ? sameNumberedEdgeIds(oldEdges, feature.edgeIds ?? [], fresh.edges, selectable(fresh.edges), selectable(oldEdges)) : null)
-      ?? matchingEdgeIds(oldEdges, feature.edgeIds ?? [], fresh.edges, selectable(fresh.edges), along);
+    const edgeIds = (sameEdges ? sameNumberedEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges, freshAngle), selectable(oldEdges, oldAngle)) : null)
+      ?? matchingEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges, freshAngle), along);
     if (!edgeIds) throw new Error("The edges of the fillet were not found again on the rebuilt body");
     let laid: WorkplaneShape | null = null;
     await edgeTreatedShape(shape, {
@@ -11452,6 +11457,7 @@ export function LayerlingEditor({
       amount: feature.amount,
       edgeIds,
       preserveEdgeSize: true,
+      ...(freshAngle < sharpAngle ? { sharpAngle: freshAngle } : {}),
       ...(feature.chamferAngle !== undefined ? { chamferAngle: feature.chamferAngle } : {}),
       ...(feature.endAmount !== undefined ? { endAmount: feature.endAmount } : {}),
       ...(feature.concave ? { concave: true } : {}),
