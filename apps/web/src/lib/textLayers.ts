@@ -263,7 +263,7 @@ export function layerTextLayersError(value: unknown): string | null {
   return badEdge >= 0 ? `layers[${badEdge}].edge must be a round or chamfer edge with a size` : null;
 }
 
-/** A shape's own (x, y, z) offset in the world: its turn applied, as the scene turns it. */
+/** A shape's own (x, y, z) offset in the world: mirrored and turned, as the scene draws it. */
 function turned(shape: WorkplaneShape, offset: { x: number; z: number }) {
   const euler = new THREE.Euler(
     THREE.MathUtils.degToRad(shape.rotationX ?? 0),
@@ -271,12 +271,12 @@ function turned(shape: WorkplaneShape, offset: { x: number; z: number }) {
     THREE.MathUtils.degToRad(shape.rotationZ ?? 0),
     "XYZ",
   );
-  return new THREE.Vector3(offset.x, 0, offset.z).applyEuler(euler);
+  return new THREE.Vector3(offset.x * (shape.mirrorX ? -1 : 1), 0, offset.z * (shape.mirrorZ ? -1 : 1)).applyEuler(euler);
 }
 
 /** Which way a shape's own up points: the stack grows that way, on a side face too (#696). */
 function upOf(shape: WorkplaneShape) {
-  return new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(
+  return new THREE.Vector3(0, shape.mirrorY ? -1 : 1, 0).applyEuler(new THREE.Euler(
     THREE.MathUtils.degToRad(shape.rotationX ?? 0),
     THREE.MathUtils.degToRad(shape.rotation ?? 0),
     THREE.MathUtils.degToRad(shape.rotationZ ?? 0),
