@@ -270,6 +270,7 @@ export type HeightSnapGuide = { value: number; face: boolean; minX: number; maxX
  * top of a target, and the horizontal alignments the moved body then has.
  */
 export function heightSnapOffset(moving: HeightSnapBox, targets: readonly HeightSnapBox[], threshold: number): { dy: number | null; guides: HeightSnapGuide[] } {
+  if (targets.length === 0 || !(threshold > 0)) return { dy: null, guides: [] };
   const own = lines(moving.minY, moving.maxY);
   let dy: number | null = null;
   targets.forEach((target) => {
