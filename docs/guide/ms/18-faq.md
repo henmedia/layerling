@@ -136,6 +136,12 @@ Lagi: [Penampilan: paparan](chapter:view-and-workplane#appearance-the-view)
 
 Lagi: [Tahap perincian](chapter:view-and-workplane#tahap-perincian)
 
+### Bolehkah saya memindahkan panel alat atau menu ke monitor kedua?
+
+Tidak. Oleh sebab layerling berjalan di dalam pelayar dan bukannya sebagai aplikasi desktop asli, pelayar tidak membenarkan panel diseret keluar dari tetingkap pelayar ke skrin lain, serta mengehadkan tetingkap timbul dan tetingkap berasingan kerana sering disalahgunakan — dan setiap pelayar mengendalikannya secara berbeza. Memisahkan menu interaktif ke tetingkap pelayar lain juga akan mengganggu seretan bentuk ke satah kerja, mengalihkan fokus papan kekunci daripada pintasan dan menimbulkan pepijat khusus pelayar. Untuk dua monitor, gunakan {{ui:camera.secondView}} pada bar paparan untuk membuka paparan 3D kedua reka bentuk anda dalam tetingkapnya sendiri; di dalam tetingkap utama, panel alat boleh digerakkan secara bebas atau dilipat untuk memberi ruang kepada satah kerja.
+
+Lagi: [Paparan kedua dalam tetingkapnya sendiri](chapter:view-and-workplane#paparan-kedua-dalam-tetingkapnya-sendiri)
+
 ## AI
 
 ### Apakah cara paling mudah untuk menyediakan AI?

@@ -9,7 +9,7 @@ import {
   placementWorkplaneIsBase,
   type PlacementWorkplane,
 } from "@/lib/placementWorkplane";
-import { normalizePlateNames, normalizePlatesPerRow } from "@/lib/buildPlateNames";
+import { MAX_BUILD_PLATES, normalizePlateNames, normalizePlatesPerRow } from "@/lib/buildPlateNames";
 import {
   COMPACT_RESOURCE_KEYS,
   COMPACT_STRING_KEYS,
@@ -181,6 +181,23 @@ export function workspaceAcrossHistory<W extends PlateLayoutWorkspace>(
 }
 
 /**
+ * Undo and Redo across `from` to `to`: the workspace they put back, or null when no step on the way changed the plates,
+ * and whether the view is to follow the active plate. It follows only when plates go away (#2849): the plate it looked
+ * at may be gone, while a step that keeps or adds plates leaves the view where it is.
+ */
+export function workspaceAcrossHistoryFollow<W extends PlateLayoutWorkspace>(
+  entries: readonly Pick<EditorHistoryEntry, "plateChange">[],
+  from: number,
+  to: number,
+  workspace: W,
+): { workspace: W; viewFollows: boolean } | null {
+  if (!platesAcrossHistory(entries, from, to, workspace.plates).changed) return null;
+  const restored = workspaceAcrossHistory(entries, from, to, workspace);
+  const count = (plates: readonly unknown[] | undefined) => Math.max(1, Math.min(MAX_BUILD_PLATES, plates?.length ?? 1));
+  return { workspace: restored, viewFollows: count(restored.plates) < count(workspace.plates) };
+}
+
+/**
  * Before states are deleted from the history: the plate change of a deleted step goes to the next step that stays, so
  * Undo over the gap still puts the plates back (a step that stays and changed them too keeps its own `after`). A
  * deleted step with no step after it that stays takes its change along. The list given is not changed.
@@ -216,6 +233,84 @@ export function historyWithPlateChangesFolded(entries: EditorHistoryEntry[], rem
     else delete next.plateChange;
     result[index] = next;
   });
+  return result ?? entries;
+}
+
+/**
+ * Plates written outside the history (a plate added, a plate renamed): the latest step up to `index` that changed the
+ * plates now leaves them as they are written. Otherwise Redo across that step put back its own older names: the added
+ * plate was gone, a body on it fell onto the plate before, and a new name was lost (Discussion #2849). Undo is as
+ * before, as it goes back to the step's `before`. Without such a step nothing changes: Undo and Redo leave the plates.
+ */
+export function historyWithPlatesWritten(entries: EditorHistoryEntry[], index: number, plates: readonly string[] | undefined): EditorHistoryEntry[] {
+  const names = normalizePlateNames(plates ? [...plates] : []) ?? [];
+  const sameNames = (list: readonly string[] | undefined) => {
+    const normalized = normalizePlateNames(list ? [...list] : []) ?? [];
+    return normalized.length === names.length && normalized.every((name, i) => name === names[i]);
+  };
+  let result: EditorHistoryEntry[] | null = null;
+  const amend = (at: number, change: HistoryPlateChange) => {
+    result ??= entries.slice();
+    const amended: EditorHistoryEntry = { ...result[at] };
+    delete amended.plateChange;
+    result[at] = withHistoryPlateChange(amended, change);
+  };
+  for (let at = Math.min(index, entries.length - 1); at >= 0; at -= 1) {
+    const change = normalizeHistoryPlateChange(entries[at]?.plateChange);
+    if (!change) continue;
+    if (!sameNames(change.after)) amend(at, { ...change, after: [...names] });
+    break;
+  }
+  // When written at an undone state, the earliest later plate step starts from these plates too, so Redo and Undo back
+  // does not put the older names back.
+  for (let at = Math.max(0, index + 1); at < entries.length; at += 1) {
+    const change = normalizeHistoryPlateChange(entries[at]?.plateChange);
+    if (!change) continue;
+    if (!sameNames(change.before)) amend(at, { ...change, before: [...names] });
+    break;
+  }
+  return result ?? entries;
+}
+
+/**
+ * A plate layout change written outside the history (e.g. changing `platesPerRow` on one plate or between
+ * values that lay the current plates identically): amend the nearest plate-changing step before and after `index`
+ * so Undo still puts back the layout earlier steps depended on and Redo keeps the written layout.
+ */
+export function historyWithPlateLayoutWritten(
+  entries: EditorHistoryEntry[],
+  index: number,
+  before: PlateLayoutWorkspace,
+  after: PlateLayoutWorkspace,
+): EditorHistoryEntry[] {
+  const layoutBefore = historyPlateLayout(before);
+  const layoutAfter = historyPlateLayout(after);
+  if (sameLayout(layoutBefore, layoutAfter)) return entries;
+  let result: EditorHistoryEntry[] | null = null;
+  const amend = (at: number, change: HistoryPlateChange) => {
+    result ??= entries.slice();
+    const amended: EditorHistoryEntry = { ...result[at] };
+    delete amended.plateChange;
+    result[at] = withHistoryPlateChange(amended, change);
+  };
+  for (let at = Math.min(index, entries.length - 1); at >= 0; at -= 1) {
+    const change = normalizeHistoryPlateChange(entries[at]?.plateChange);
+    if (!change) continue;
+    const prevBefore = change.layoutBefore ?? layoutBefore;
+    if (!change.layoutAfter || !sameLayout(change.layoutAfter, layoutAfter)) {
+      amend(at, { ...change, layoutBefore: prevBefore, layoutAfter });
+    }
+    break;
+  }
+  for (let at = Math.max(0, index + 1); at < entries.length; at += 1) {
+    const change = normalizeHistoryPlateChange(entries[at]?.plateChange);
+    if (!change) continue;
+    const nextAfter = change.layoutAfter ?? layoutBefore;
+    if (!change.layoutBefore || !sameLayout(change.layoutBefore, layoutAfter)) {
+      amend(at, { ...change, layoutBefore: layoutAfter, layoutAfter: nextAfter });
+    }
+    break;
+  }
   return result ?? entries;
 }
 

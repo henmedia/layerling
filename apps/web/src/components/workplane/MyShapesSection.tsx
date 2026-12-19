@@ -117,6 +117,17 @@ export function MyShapesSection(props: MyShapesSectionProps) {
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [moving, setMoving] = useState<string | null>(null);
   const saveInputRef = useRef<HTMLInputElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const restoreFocusRef = useRef(false);
+
+  useEffect(() => {
+    if (!restoreFocusRef.current) return;
+    restoreFocusRef.current = false;
+    const now = document.activeElement;
+    if (now && now !== document.body && sectionRef.current?.contains(now)) return;
+    const fallback = sectionRef.current?.querySelector<HTMLButtonElement>(".my-shape-tile-actions button, .my-shapes-toggle");
+    fallback?.focus({ preventScroll: true });
+  }, [confirmDelete, shapes.length, folders.length]);
 
   useEffect(() => {
     try {
@@ -359,16 +370,18 @@ export function MyShapesSection(props: MyShapesSectionProps) {
               {moving === shape.id ? renderMovePicker(shape) : confirmDelete === shape.id ? (
                 <>
                   <button
+                    key="delete-confirm"
                     type="button"
                     className="my-shape-tile-action danger"
                     onClick={() => {
+                      restoreFocusRef.current = true;
                       setConfirmDelete(null);
                       onDelete(shape.id);
                     }}
                   >
                     {t("myShapes.deleteConfirm")}
                   </button>
-                  <button type="button" className="my-shape-tile-action" aria-label={t("common.cancel")} title={t("common.cancel")} onClick={() => setConfirmDelete(null)}>
+                  <button key="delete-cancel" type="button" className="my-shape-tile-action" autoFocus aria-label={t("common.cancel")} title={t("common.cancel")} onClick={() => { restoreFocusRef.current = true; setConfirmDelete(null); }}>
                     <X aria-hidden="true" />
                   </button>
                 </>
@@ -491,16 +504,18 @@ export function MyShapesSection(props: MyShapesSectionProps) {
                 {confirmDelete === deleteKey ? (
                   <>
                     <button
+                      key="folder-delete-confirm"
                       type="button"
                       className="my-shape-tile-action danger"
                       onClick={() => {
+                        restoreFocusRef.current = true;
                         setConfirmDelete(null);
                         onDeleteFolder(folder.id);
                       }}
                     >
                       {contents ? t("myShapes.deleteFolderConfirm", { count: contents }) : t("myShapes.deleteConfirm")}
                     </button>
-                    <button type="button" className="my-shape-tile-action" aria-label={t("common.cancel")} title={t("common.cancel")} onClick={() => setConfirmDelete(null)}>
+                    <button key="folder-delete-cancel" type="button" className="my-shape-tile-action" autoFocus aria-label={t("common.cancel")} title={t("common.cancel")} onClick={() => { restoreFocusRef.current = true; setConfirmDelete(null); }}>
                       <X aria-hidden="true" />
                     </button>
                   </>
@@ -592,7 +607,7 @@ export function MyShapesSection(props: MyShapesSectionProps) {
   const formLocation = serverAvailable ? saveLocation : "browser";
 
   return (
-    <section className="my-shapes-section" aria-label={t("myShapes.title")}>
+    <section ref={sectionRef} className="my-shapes-section" aria-label={t("myShapes.title")}>
       <div className="my-shapes-header">
         <button className="my-shapes-toggle" type="button" aria-expanded={!collapsed} title={collapsed && empty ? t("myShapes.empty") : undefined} onClick={toggleCollapsed}>
           {collapsed ? <ChevronRight aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}

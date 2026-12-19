@@ -85,6 +85,8 @@ export type SplitConnectorOptions = {
   teethShape: SplitTeethShape;
   teethDepth: number;
   teethTurn: number;
+  /** Straight, toothless stretch at each end of the tooth row in mm; 0 = automatic (Discussion #2800). */
+  teethEdge: number;
   spots: Vec3[];
 };
 
@@ -111,6 +113,7 @@ export const SPLIT_CONNECTOR_DEFAULTS: SplitConnectorOptions = {
   teethShape: "triangle",
   teethDepth: 4,
   teethTurn: 0,
+  teethEdge: 0,
   spots: [],
 };
 /** A lip thinner than this snaps off, and a wall left thinner than this beside its recess splits, in mm: two lines of a 0.4 mm nozzle. */
@@ -121,6 +124,8 @@ export const MAX_AUTO_LIP_WIDTH = 3;
 /** Peak-to-valley tooth height for interlocking teeth, in mm (Discussion #2800). */
 export const MIN_TEETH_DEPTH = 1.5;
 export const MAX_TEETH_DEPTH = 20;
+/** The longest straight stretch left at each end of a tooth row, in mm (Discussion #2800). */
+export const MAX_TEETH_EDGE = 30;
 /** Minimum printable width of a single tooth/finger after clearance, in mm (about three lines of a 0.4 mm nozzle). */
 export const MIN_TOOTH_WIDTH = 1.2;
 /** Minimum thickness across the cut face for interlocking teeth to be placed on a piece, in mm. */
@@ -284,6 +289,8 @@ export function normalizeSplitConnectorOptions(value?: Partial<Record<keyof Spli
   if (teethDepth !== null) result.teethDepth = clamp(teethDepth, MIN_TEETH_DEPTH, MAX_TEETH_DEPTH);
   const teethTurn = finiteNumber(value?.teethTurn);
   if (teethTurn !== null) result.teethTurn = clamp(teethTurn, -MAX_DOVETAIL_TURN, MAX_DOVETAIL_TURN);
+  const teethEdge = finiteNumber(value?.teethEdge);
+  if (teethEdge !== null) result.teethEdge = teethEdge <= 0 ? 0 : clamp(teethEdge, 0.5, MAX_TEETH_EDGE);
   if (Array.isArray(value?.spots)) result.spots = normalizeConnectorSpots(value.spots);
   return result;
 }
@@ -1537,6 +1544,9 @@ export type SplitTeethPiece = {
   sMax: number;
   tMin: number;
   tMax: number;
+  /** The row starts / ends short of the face's own end, so the wave steps back to the flat cut plane there (Discussion #2800). */
+  flatStart?: boolean;
+  flatEnd?: boolean;
   /** Number of full tooth cycles (each cycle has one tooth per half). */
   count: number;
   shape: SplitTeethShape;
@@ -1580,11 +1590,14 @@ export function minTeethPitch(depth: number, clearance: number, shape: SplitTeet
 
 /**
  * Lays out interlocking teeth along one piece of the cut face, running along its long way turned by `teethTurn`.
- * Returns null when the piece is too narrow or too short for even one tooth cycle.
+ * Returns null when the piece is too narrow or too short for even one tooth cycle. `teethEdge` leaves a straight stretch
+ * at each end of the row, and `sLimit` keeps the teeth between two positions along the row (the part of the face where
+ * both halves are tall enough for a tooth).
  */
 export function placeTeethOnPiece(
   rings: readonly SectionRing[],
-  options: Pick<SplitConnectorOptions, "count" | "clearance" | "teethShape" | "teethDepth" | "teethTurn">,
+  options: Pick<SplitConnectorOptions, "count" | "clearance" | "teethShape" | "teethDepth" | "teethTurn"> & Partial<Pick<SplitConnectorOptions, "teethEdge">>,
+  sLimit?: readonly [number, number],
 ): SplitTeethPiece | null {
   const usable = rings.filter((ring) => ring.length >= 3);
   if (!usable.length || !(options.teethDepth > 0)) return null;
@@ -1602,11 +1615,23 @@ export function placeTeethOnPiece(
       if (t > tMax) tMax = t;
     }
   }
-  const length = sMax - sMin;
   const width = tMax - tMin;
   if (!(width >= MIN_TEETH_THICKNESS - 1e-6)) return null;
   const minPitch = minTeethPitch(options.teethDepth, options.clearance, options.teethShape);
-  if (!Number.isFinite(minPitch) || !(length >= minPitch - 1e-6)) return null;
+  if (!Number.isFinite(minPitch) || !(sMax - sMin >= minPitch - 1e-6)) return null;
+  // Straight ends (Discussion #2800): the teeth start only after a toothless stretch at each end of the row - as asked
+  // for, and where `sLimit` says the halves are too low for a tooth (the rim of a round part) - never leaving less than
+  // one tooth cycle in between.
+  const rawMin = sMin;
+  const rawMax = sMax;
+  const lo = sLimit ? Math.max(rawMin, sLimit[0]) : rawMin;
+  const hi = sLimit ? Math.min(rawMax, sLimit[1]) : rawMax;
+  if (!(hi - lo >= minPitch - 1e-6)) return null;
+  // `teethEdge` counts from the face's own ends; where the limit already cuts deeper, the limit rules.
+  const edge = options.teethEdge && options.teethEdge > 0 ? round3(Math.min(options.teethEdge, Math.max(0, Math.min((rawMax - rawMin - minPitch) / 2, hi - rawMin - minPitch, rawMax - lo - minPitch)))) : 0;
+  sMin = Math.max(rawMin + edge, lo);
+  sMax = Math.min(rawMax - edge, hi);
+  const length = sMax - sMin;
   const maxCount = Math.max(1, Math.floor((length + 1e-6) / minPitch));
   let count: number;
   if (options.count > 0) {
@@ -1622,6 +1647,8 @@ export function placeTeethOnPiece(
     sMax: round3(sMax),
     tMin: round3(tMin),
     tMax: round3(tMax),
+    ...(sMin > rawMin + 1e-3 ? { flatStart: true } : {}),
+    ...(sMax < rawMax - 1e-3 ? { flatEnd: true } : {}),
     count,
     shape: options.teethShape,
     depth: options.teethDepth,
@@ -1631,11 +1658,12 @@ export function placeTeethOnPiece(
 }
 
 /** Nominal 2D (s, z) dividing wave points for a toothed piece, centered at z = 0 with peak-to-valley = depth. */
-export function teethWavePoints(piece: Pick<SplitTeethPiece, "sMin" | "sMax" | "count" | "shape" | "depth">): Vec2[] {
+export function teethWavePoints(piece: Pick<SplitTeethPiece, "sMin" | "sMax" | "count" | "shape" | "depth" | "flatStart" | "flatEnd">): Vec2[] {
   const { sMin, sMax, count, shape, depth } = piece;
   const pitch = (sMax - sMin) / count;
   const half = depth / 2;
   const points: Vec2[] = [];
+  if (shape === "square" && piece.flatStart) points.push([sMin, 0]);
   if (shape === "triangle") {
     points.push([sMin, 0]);
     for (let index = 0; index < count; index += 1) {
@@ -1653,11 +1681,12 @@ export function teethWavePoints(piece: Pick<SplitTeethPiece, "sMin" | "sMax" | "
     points.push([nextS, z]);
     if (index + 1 < count * 2) points.push([nextS, -z]);
   }
+  if (piece.flatEnd) points.push([sMax, 0]);
   return points;
 }
 
 /** World-space 3D wave ribbon for previewing a piece's interlocking teeth on the split plane. */
-export function teethRibbon(frame: SplitPlaneFrame, position: number, piece: Pick<SplitTeethPiece, "angle" | "sMin" | "sMax" | "tMin" | "tMax" | "count" | "shape" | "depth">): SplitTeethRibbon {
+export function teethRibbon(frame: SplitPlaneFrame, position: number, piece: Pick<SplitTeethPiece, "angle" | "sMin" | "sMax" | "tMin" | "tMax" | "count" | "shape" | "depth" | "flatStart" | "flatEnd">): SplitTeethRibbon {
   const wave = teethWavePoints(piece);
   const atT = (t: number) => wave.map(([s, z]) => splitFramePoint(frame, fromTongues(piece.angle, s, t), position + z));
   return { front: atT(piece.tMin), back: atT(piece.tMax) };

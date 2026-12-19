@@ -93,6 +93,10 @@ En bas de la fenêtre : {{ui:dashboard.sponsor}} mène à la page où vous pouve
 Sur un petit écran, le {{ui:focusMode.enter}} laisse la ligne de titre et le pied de page au travail : le bouton aux deux flèches tournées vers l’extérieur en haut à droite, [[Ctrl]]+[[Shift]]+[[F]] ou la recherche de commandes l’activent. Le ruban remonte et la vue descend jusqu’au bord de la fenêtre. Une petite barre sous le ruban garde la maison vers la page d’accueil, les onglets {{ui:editor.modeGeometry}} et {{ui:editor.modeSketch}}, la loupe, les réglages et le bouton aux deux flèches tournées vers l’intérieur, qui quitte le mode ; faites glisser la barre par sa poignée ailleurs, un double-clic sur la poignée la remet en place. layerling retient ce choix dans ce navigateur et, tant que le navigateur remplit tout l’écran (F11), passe de lui-même en mode concentration.
 La barre affiche aussi le nom du motif ; un clic dessus permet de le renommer sans quitter le mode concentration.
 
+### Aperçu et présentation
+
+Pour regarder le modèle sans l'éditeur autour, [[Ctrl]]+[[Alt]]+[[P]] active l'{{ui:viewMode.preview}} : le ruban, la ligne de titre, le pied de page, la liste des objets, les propriétés et la barre de caméra disparaissent, le plan de travail avec sa grille et le cube de vue restent. [[Ctrl]]+[[Alt]]+[[F]] active la {{ui:viewMode.presentation}} : il ne reste que le modèle, sans plan de travail ni sélection, et le navigateur remplit l'écran, pour montrer un modèle ou pour une capture d'écran propre. La même touche, [[Esc]] ou le bouton en haut à droite remet tout comme avant ; les deux se trouvent aussi dans la recherche de commandes. Ils fonctionnent dans l'éditeur 3D, pas dans une esquisse.
+
 ## Votre première pièce
 
 À titre d'exemple, nous allons créer un cube percé d'un trou.

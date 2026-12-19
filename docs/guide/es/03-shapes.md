@@ -217,7 +217,7 @@ Estrías, moleteado, panal o bultos en un cuerpo, para agarrarlo mejor o por est
 
 ![Dos cilindros con textura de superficie: panal y moleteado.](shot:surface-texture)
 
-1. Elige el {{ui:inspector.surfacePattern}}, su {{ui:inspector.surfaceSpacing}} y su {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} indica si se hunde en el cuerpo o sobresale de él. Para {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} elige entre {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} y {{ui:surfaceTexture.bumpFlat}}. En {{ui:inspector.surfaceBumpGrid}} quedan {{ui:surfaceTexture.bumpGridStaggered}}, cada segunda fila desplazada medio espaciado, o en {{ui:surfaceTexture.bumpGridStraight}}.
+1. Elige el {{ui:inspector.surfacePattern}}, su {{ui:inspector.surfaceSpacing}} y su {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} indica si se hunde en el cuerpo o sobresale de él. Para {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} elige entre {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} y {{ui:surfaceTexture.bumpFlat}}. En {{ui:inspector.surfaceBumpGrid}} quedan {{ui:surfaceTexture.bumpGridStaggered}}, cada segunda fila desplazada medio espaciado, o en {{ui:surfaceTexture.bumpGridStraight}}. La lista muestra los dibujos en grupos: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} y {{ui:inspector.surfacePatternGroupOwn}}.
 2. En {{ui:inspector.surfaceProjection}}, toma {{ui:surfaceTexture.cylinder}} para cuerpos redondos como una taza, un pomo o un mango. El dibujo gira alrededor del {{ui:inspector.surfaceAxis}}, y el espaciado se redondea un poco para que dé la vuelta un número entero de estrías o celdas: el dibujo se cierra sin costura. {{ui:surfaceTexture.allRound}} va bien con cuerpos que no son redondos, {{ui:surfaceTexture.flatProjection}} con una tapa o una placa vista desde arriba. Déjalo en {{ui:surfaceTexture.auto}} y layerling elige por ti: {{ui:surfaceTexture.cylinder}} en cuerpos redondos y en los angulosos que están de pie, como una caja (el dibujo sigue entonces el contorno y rodea las aristas sin costura; un dibujo en relieve se dobla alrededor de ellas), y {{ui:surfaceTexture.allRound}} en los demás cuerpos angulosos. En una esfera u otro cuerpo redondo por todos los lados, un patrón alrededor del eje se aprieta hacia arriba y se junta allí en una estrella. Para {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} y {{ui:surfaceTexture.topographic}} existe {{ui:surfaceTexture.even}}, que {{ui:surfaceTexture.auto}} ya elige en una esfera y cuerpos abombados similares: el patrón se reparte uniformemente sobre la propia superficie, igual de grande arriba que en el centro. Con {{ui:inspector.surfaceTopFree}} en 0 llega hasta lo más alto.
 3. Haz clic en {{ui:inspector.surfaceApply}}. Un cuerpo grande tarda unos segundos; mientras tanto puedes seguir trabajando.
 
@@ -336,7 +336,7 @@ Con {{ui:patties.group.figures}} se repite una sola figura: un corazón, una got
 
 {{ui:inspector.pattiesSvg}}, debajo de los ajustes, guarda el borde de la placa y cada figura como dibujo en milímetros, para una cortadora láser o un plóter de corte.
 
-Una placa con patrón es una malla, como un modelo importado: se puede agrupar, cortar y exportar como STL o 3MF; una exportación STEP la deja fuera.
+Una placa con patrón es un cuerpo exacto: admite redondeos, chaflanes y huecos y entra en la exportación STEP. Los patrones muy grandes siguen siendo una malla, que se puede agrupar, cortar y exportar como STL o 3MF.
 
 ## Un marco de fotos
 
@@ -353,7 +353,7 @@ Una placa con patrón es una malla, como un modelo importado: se puede agrupar, 
 
 La línea bajo los ajustes indica el tamaño máximo del vidrio, el paspartú y la trasera, cuánto se ve de la imagen y la profundidad del galce. Si el galce necesita más espacio del que tiene la moldura, la moldura se construye más alta o más ancha, y la línea también lo indica.
 
-Por ahora, un marco más grande que la cama de impresión se puede cortar con {{ui:editor.tool.split}}. Un marco de fotos es una malla, como un modelo importado: se puede agrupar, cortar y exportar como STL o 3MF; una exportación STEP lo deja fuera.
+Por ahora, un marco más grande que la cama de impresión se puede cortar con {{ui:editor.tool.split}}. Un marco de fotos con borde exterior liso es un cuerpo exacto: admite redondeos, chaflanes y huecos y entra en la exportación STEP. Los marcos con borde exterior decorado siguen siendo una malla, que se puede agrupar, cortar y exportar como STL o 3MF.
 
 ## Piezas para casas en miniatura
 

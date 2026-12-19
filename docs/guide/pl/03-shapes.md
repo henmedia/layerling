@@ -217,7 +217,7 @@ Rowki, radełko, plaster miodu albo wypukłości na bryle, dla lepszego chwytu a
 
 ![Dwa walce z teksturą powierzchni: plaster miodu i radełko.](shot:surface-texture)
 
-1. Wybierz {{ui:inspector.surfacePattern}}, jego {{ui:inspector.surfaceSpacing}} i {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} mówi, czy wzór wchodzi w bryłę, czy z niej wystaje. Dla wzoru {{ui:surfaceTexture.bumps}} {{ui:inspector.surfaceBumpShape}} wybiera między {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} i {{ui:surfaceTexture.bumpFlat}}. W polu {{ui:inspector.surfaceBumpGrid}} są {{ui:surfaceTexture.bumpGridStaggered}}, co drugi rząd przesunięty o pół odstępu, albo w układzie {{ui:surfaceTexture.bumpGridStraight}}.
+1. Wybierz {{ui:inspector.surfacePattern}}, jego {{ui:inspector.surfaceSpacing}} i {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} mówi, czy wzór wchodzi w bryłę, czy z niej wystaje. Dla wzoru {{ui:surfaceTexture.bumps}} {{ui:inspector.surfaceBumpShape}} wybiera między {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} i {{ui:surfaceTexture.bumpFlat}}. W polu {{ui:inspector.surfaceBumpGrid}} są {{ui:surfaceTexture.bumpGridStaggered}}, co drugi rząd przesunięty o pół odstępu, albo w układzie {{ui:surfaceTexture.bumpGridStraight}}. Lista pokazuje wzory w grupach: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} i {{ui:inspector.surfacePatternGroupOwn}}.
 2. W {{ui:inspector.surfaceProjection}} weź {{ui:surfaceTexture.cylinder}} dla brył okrągłych, takich jak kubek, pokrętło albo rękojeść. Wzór biegnie wokół osi ({{ui:inspector.surfaceAxis}}), a rozstaw jest trochę zaokrąglany, żeby dookoła mieściła się całkowita liczba rowków albo komórek: wzór zamyka się bez szwu. {{ui:surfaceTexture.allRound}} pasuje do brył, które nie są okrągłe, a {{ui:surfaceTexture.flatProjection}} do pokrywki albo płytki widzianej z góry. Zostaw {{ui:surfaceTexture.auto}}, a layerling wybierze za Ciebie: {{ui:surfaceTexture.cylinder}} na bryłach okrągłych i na stojących kanciastych, takich jak prostopadłościan (wzór podąża wtedy za konturem i biegnie wokół krawędzi bez szwu, a wystający wzór się wokół nich zagina), oraz {{ui:surfaceTexture.allRound}} na pozostałych kanciastych. Na kuli lub innej bryle okrągłej ze wszystkich stron wzór prowadzony wokół osi ściska się ku górze i schodzi się tam w gwiazdę. Dla {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} i {{ui:surfaceTexture.topographic}} jest dlatego {{ui:surfaceTexture.even}}, które {{ui:surfaceTexture.auto}} samo wybiera na kuli i podobnych kopulastych bryłach: wzór jest równomiernie rozkładany na samej powierzchni, u góry tak samo duży jak pośrodku. Przy {{ui:inspector.surfaceTopFree}} ustawionym na 0 sięga aż na samą górę.
 3. Kliknij {{ui:inspector.surfaceApply}}. Duża bryła zajmuje kilka sekund. W tym czasie możesz pracować dalej.
 
@@ -336,7 +336,7 @@ We wzorze {{ui:patties.group.figures}} powtarzana jest jedna figura: serce, krop
 
 {{ui:inspector.pattiesSvg}}, pod ustawieniami, zapisuje brzeg płytki i każdą figurę jako rysunek w milimetrach, dla wycinarki laserowej lub plotera tnącego.
 
-Płytka ze wzorem to siatka, tak jak zaimportowany model: można ją grupować, ciąć i eksportować jako STL lub 3MF; eksport STEP ją pomija.
+Płytka ze wzorem jest bryłą dokładną: działają na niej zaokrąglenia, fazy i otwory, a eksport STEP ją uwzględnia. Bardzo duże wzory pozostają siatką, którą nadal można grupować, ciąć i eksportować jako STL lub 3MF.
 
 ## Ramka na zdjęcie
 
@@ -353,7 +353,7 @@ Płytka ze wzorem to siatka, tak jak zaimportowany model: można ją grupować, 
 
 Wiersz pod ustawieniami mówi, jak duże mogą być najwyżej szyba, passe-partout i plecki, ile obrazka widać i jak głęboki jest wrąb. Gdy wrąb potrzebuje więcej miejsca, niż ma listwa, listwa jest budowana wyższa lub szersza, i to też podaje ten wiersz.
 
-Ramkę większą niż stół drukarki można na razie przeciąć narzędziem {{ui:editor.tool.split}}. Ramka na zdjęcie to siatka, tak jak zaimportowany model: można ją grupować, ciąć i eksportować jako STL lub 3MF; eksport STEP ją pomija.
+Ramkę większą niż stół drukarki można na razie przeciąć narzędziem {{ui:editor.tool.split}}. Ramka na zdjęcie z gładką krawędzią zewnętrzną jest bryłą dokładną: działają na niej zaokrąglenia, fazy i otwory, a eksport STEP ją uwzględnia. Ramki ze zdobioną krawędzią zewnętrzną pozostają siatką, którą nadal można grupować, ciąć i eksportować jako STL lub 3MF.
 
 ## Elementy budynków do makiet domów
 

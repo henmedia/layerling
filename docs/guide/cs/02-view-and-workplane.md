@@ -17,6 +17,8 @@ Ovládání myší:
 | dvojklik na prázdné místo pracovní roviny nebo mimo podložku | posune pohled tak, aby to místo bylo uprostřed; pohled se pak otáčí kolem něj |
 | pravé tlačítko, pak {{ui:contextMenu.centreView}} | posune pohled tak, aby místo pod ukazatelem, na tělese nebo na pracovní rovině, bylo uprostřed; pohled se pak otáčí kolem něj |
 
+Toto je výchozí rozložení tlačítek layerlingu; pomocí {{ui:workspace.mouseScheme}} v nastavení je přepnete na styl Fusion, SolidWorks nebo vašeho sliceru (viz níže).
+
 Rychlost přiblížení nastavuje {{ui:workspace.zoomSpeed}} v části {{ui:workspace.controls}}: posuvník má rozsah 1 až 14, výchozí je 5. Ovlivňuje jen kolečko a trackpad: tlačítka a klávesy [[+]] a [[−]] přibližují vždy stejnými malými kroky. Jeden zub kolečka myši přibližuje stejně v každém prohlížeči, trackpad přibližuje podle délky tahu. Hned pod ním {{ui:workspace.panSpeed}} nastavuje, jak rychle pohled při posouvání sleduje myš: posuvník od 1 do 9; na výchozí hodnotě 5 zůstává uchopený bod pod kurzorem.
 
 **Tlačítka myši jako ve sliceru.** Pokud jste zvyklí na Bambu Studio nebo OrcaSlicer, nastavte v nastavení, v {{ui:workspace.controls}}, {{ui:workspace.mouseScheme}} na {{ui:workspace.mouseSchemeSlicer}}. Tažení levým tlačítkem po prázdném místě pak otáčí pohled, pravé tlačítko ho posouvá jako prostřední a Shift s tažením levým kreslí výběrový rámeček. Tažení tělesa ho stále posouvá a krátké kliknutí pravým stále otevře nabídku. V náčrtu posouvá pohled i pravé tlačítko.
@@ -152,10 +154,10 @@ Když se návrh nevejde na jednu podložku, třeba krabička s víkem a vložkam
 ![Dvě tiskové podložky vedle sebe, na každé jedno těleso.](shot:build-plates)
 
 - Každá podložka je velká jako pracovní plocha a podložky leží vedle sebe vpravo od první, 20 mm od sebe. Těleso patří k podložce, na které stojí střed jeho půdorysu, takže přetažením na druhou stranu se dostane na jinou podložku. Návrh má nejvýše 12 podložek.
-- Kliknutí na podložku v liště ji ukáže a nové tvary, importované soubory i vložené díly pak přistanou na ní. {{ui:plates.showAll}} ukáže všechny. Dvojklik na podložku nebo {{ui:plates.rename}} jí dá název, třeba „Víko“, který je na podložce napsán.
+- Kliknutí na podložku v liště ji ukáže a nové tvary, importované soubory i vložené díly pak přistanou na ní. {{ui:plates.showAll}} ukáže všechny. Dvojklik na podložku nebo {{ui:plates.rename}} jí dá název, třeba „Víko“, který je na podložce napsán. Dvojklik na jinou podložku ve 3D pohledu nebo {{ui:contextMenu.centreView}} z ní udělá aktivní podložku.
 - {{ui:plates.selectBodies}}, tlačítko za {{ui:plates.remove}}, vybere všechna viditelná tělesa na aktivní desce. Tak se celá deska dostane do jiného návrhu: vyberte ji, stiskněte [[Ctrl]]+[[C]] pro kopírování nebo [[Ctrl]]+[[X]] pro vyjmutí, otevřete druhý návrh, klikněte na desku, kam má jít, a stiskněte [[Ctrl]]+[[V]]. Díly přistanou na té desce rozložené jako předtím. [[Delete]] desku místo toho vyprázdní.
 - I nový náčrt na podložce začíná na aktivní podložce: plocha náčrtu ukazuje tuto podložku s tělesy na ní a hotové těleso stojí tam.
-- {{ui:plates.moveLeft}} a {{ui:plates.moveRight}} mění pořadí, tělesa se posouvají se svou podložkou. {{ui:plates.remove}} odebere aktivní podložku; její tělesa přejdou na první podložku na stejné místo.
+- {{ui:plates.moveLeft}} a {{ui:plates.moveRight}} mění pořadí, tělesa se posouvají se svou podložkou. {{ui:plates.remove}} odebere aktivní podložku; její tělesa přejdou na první podložku na stejné místo. Další podložka se stane aktivní a pohled se na ni natočí.
 - {{ui:plates.arrange}} rozloží vybraná tělesa, nebo všechna, řadu po řadě na podložky, největší první, 5 mm od sebe, a přidává podložky, dokud jsou potřeba. Těleso větší než podložka zůstane na místě.
   Výběr začíná na podložce, na které stojí, nebo na aktivní podložce, když leží na několika, a pokračuje na dalších podložkách, nikdy zpět na dřívější; co tam nenajde místo, zůstane na místě.
 - {{ui:plates.perRow}}, seznam vedle, určuje, kolik podložek stojí v řadě: osm podložek může stát ve dvou řadách po čtyřech. Další řada leží před ní a tělesa se posouvají se svou podložkou; Zpět vrátí řady i tělesa dohromady.

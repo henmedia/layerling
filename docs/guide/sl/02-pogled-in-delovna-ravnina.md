@@ -17,6 +17,8 @@ Z miško:
 | dvojni klik na prazno mesto delovne ravnine ali ob ploščo | premakne pogled, da je to mesto na sredini; pogled se nato vrti okoli njega |
 | desni klik, nato {{ui:contextMenu.centreView}} | premakne pogled tako, da pride mesto pod kazalcem, na telesu ali na delovni ravnini, na sredino; pogled se nato vrti okoli njega |
 
+To so layerlingovi lastni gumbi miške; z {{ui:workspace.mouseScheme}} v nastavitvah jih preklopiš na način Fusion, SolidWorks ali svojega rezalnika (glej spodaj).
+
 Hitrost zumiranja s kolescem nastaviš z {{ui:workspace.zoomSpeed}} v nastavitvah, pod {{ui:workspace.controls}}: drsnik od 1 do 14, na začetku 5. Velja le za kolesce in sledilno ploščico: gumbi in tipki [[+]] ter [[−]] vedno povečujejo in pomanjšujejo v istih majhnih korakih. En obrat kolesca miške poveča enako v vsakem brskalniku, sledilna ploščica pa glede na dolžino potega. Tik pod njim {{ui:workspace.panSpeed}} nastavi, kako hitro pogled sledi miški, ko ga premikaš: drsnik od 1 do 9; pri 5, kjer začne, ostane točka, ki jo primeš, pod kazalcem.
 
 **Gumbi miške kot v rezalniku.** Če si vajen Bambu Studia ali OrcaSlicerja, v nastavitvah, pod {{ui:workspace.controls}}, nastavi {{ui:workspace.mouseScheme}} na {{ui:workspace.mouseSchemeSlicer}}. Vlečenje z levim gumbom po praznem mestu potem vrti pogled, desni gumb ga premika kot srednji, Shift z vlečenjem z levim pa riše izbirni okvir. Vlečenje telesa ga še vedno premakne in kratek desni klik še vedno odpre meni. V skici pogled premika tudi desni gumb.
@@ -152,10 +154,10 @@ Ko načrt vsebuje več, kot se natisne na eno ploščo, na primer škatlo s pokr
 ![Dve tiskalni plošči druga ob drugi, na vsaki po eno telo.](shot:build-plates)
 
 - Vsaka plošča je velika kot delovna ravnina, plošče pa ležijo druga ob drugi desno od prve, 20 mm narazen. Telo spada k plošči, na kateri stoji sredina njegovega tlorisa, zato ga z vlečenjem na drugo stran postavite na drugo ploščo. Načrt ima do 12 plošč.
-- Klik na ploščo v vrstici jo pokaže in nove oblike, uvožene datoteke in prilepljeni deli nato pristanejo na njej. {{ui:plates.showAll}} pokaže vse. Dvojni klik na ploščo ali {{ui:plates.rename}} ji da ime, na primer »Pokrov«, ki je napisano na plošči.
+- Klik na ploščo v vrstici jo pokaže in nove oblike, uvožene datoteke in prilepljeni deli nato pristanejo na njej. {{ui:plates.showAll}} pokaže vse. Dvojni klik na ploščo ali {{ui:plates.rename}} ji da ime, na primer »Pokrov«, ki je napisano na plošči. Dvojni klik na drugo ploščo v 3D-pogledu ali {{ui:contextMenu.centreView}} jo naredi dejavno.
 - {{ui:plates.selectBodies}}, gumb za {{ui:plates.remove}}, izbere vsa vidna telesa na aktivni plošči. Tako cela plošča pride v drug načrt: izberi jo, pritisni [[Ctrl]]+[[C]] za kopiranje ali [[Ctrl]]+[[X]] za izrez, odpri drugi načrt, klikni ploščo, na katero naj gre, in pritisni [[Ctrl]]+[[V]]. Deli pristanejo na tej plošči razporejeni kot prej. [[Delete]] ploščo namesto tega izprazni.
 - Tudi nova skica na plošči se začne na aktivni plošči: površina skice pokaže to ploščo s telesi na njej, in končano telo stoji tam.
-- {{ui:plates.moveLeft}} in {{ui:plates.moveRight}} spremenita vrstni red, telesa se premikajo s svojo ploščo. {{ui:plates.remove}} odstrani dejavno ploščo; njena telesa gredo na prvo ploščo na isto mesto.
+- {{ui:plates.moveLeft}} in {{ui:plates.moveRight}} spremenita vrstni red, telesa se premikajo s svojo ploščo. {{ui:plates.remove}} odstrani dejavno ploščo; njena telesa gredo na prvo ploščo na isto mesto. Naslednja plošča postane dejavna in pogled se obrne nanjo.
 - {{ui:plates.arrange}} razporedi izbrana telesa, ali vsa, vrsto za vrsto po ploščah, največja najprej, 5 mm narazen, in dodaja plošče, dokler so potrebne. Telo, večje od plošče, ostane na mestu.
   Izbor začne na plošči, na kateri stoji, ali na aktivni plošči, če leži na več ploščah, in nadaljuje na naslednjih ploščah, nikoli nazaj na prejšnje; kar tam ne najde prostora, ostane na mestu.
 - {{ui:plates.perRow}}, seznam zraven, določi, koliko plošč stoji v vrsti: osem plošč lahko stoji v dveh vrstah po štiri. Naslednja vrsta leži spredaj, telesa se premaknejo s svojo ploščo; Razveljavi vrne vrste in telesa skupaj.

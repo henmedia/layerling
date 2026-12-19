@@ -27,12 +27,26 @@ export function rememberedColors(current: readonly string[], color: string, pale
   return [normalized, ...current.filter((entry) => entry !== normalized)].slice(0, RECENT_COLOR_LIMIT);
 }
 
+let unsavedRecent: string[] | null = null;
+let unsavedKept: string[] | null = null;
+
+function uniqueColors(parsed: unknown, limit: number): string[] {
+  if (!Array.isArray(parsed)) return [];
+  const seen = new Set<string>();
+  for (const entry of parsed) {
+    const color = normalizeColor(entry);
+    if (!color || seen.has(color)) continue;
+    seen.add(color);
+    if (seen.size >= limit) break;
+  }
+  return [...seen];
+}
+
 export function readRecentColors(): string[] {
+  if (unsavedRecent !== null) return [...unsavedRecent];
   try {
     const parsed: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]");
-    if (!Array.isArray(parsed)) return [];
-    const colors = parsed.map(normalizeColor).filter((color): color is string => Boolean(color));
-    return colors.filter((color, index) => colors.indexOf(color) === index).slice(0, RECENT_COLOR_LIMIT);
+    return uniqueColors(parsed, RECENT_COLOR_LIMIT);
   } catch {
     return [];
   }
@@ -44,7 +58,11 @@ export function useRecentColors(palette: readonly string[]) {
     const refresh = () => setColors(readRecentColors());
     refresh();
     // Another tab, or another inspector on this page, may have added one.
-    const onStorage = (event: StorageEvent) => { if (event.key === STORAGE_KEY) refresh(); };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY && event.key !== null) return;
+      unsavedRecent = null;
+      refresh();
+    };
     window.addEventListener("storage", onStorage);
     window.addEventListener(CHANGE_EVENT, refresh);
     return () => {
@@ -57,10 +75,12 @@ export function useRecentColors(palette: readonly string[]) {
     setColors(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      window.dispatchEvent(new Event(CHANGE_EVENT));
+      unsavedRecent = null;
     } catch {
       // Without storage the list lasts as long as the page.
+      unsavedRecent = next;
     }
+    window.dispatchEvent(new Event(CHANGE_EVENT));
   }, [palette]);
   return { colors, remember };
 }
@@ -84,11 +104,10 @@ export function toggledKeptColors(current: readonly string[], color: string) {
 }
 
 export function readKeptColors(): string[] {
+  if (unsavedKept !== null) return [...unsavedKept];
   try {
     const parsed: unknown = JSON.parse(window.localStorage.getItem(KEPT_STORAGE_KEY) ?? "[]");
-    if (!Array.isArray(parsed)) return [];
-    const colors = parsed.map(normalizeColor).filter((color): color is string => Boolean(color));
-    return colors.filter((color, index) => colors.indexOf(color) === index).slice(0, KEPT_COLOR_LIMIT);
+    return uniqueColors(parsed, KEPT_COLOR_LIMIT);
   } catch {
     return [];
   }
@@ -99,7 +118,11 @@ export function useKeptColors() {
   useEffect(() => {
     const refresh = () => setColors(readKeptColors());
     refresh();
-    const onStorage = (event: StorageEvent) => { if (event.key === KEPT_STORAGE_KEY) refresh(); };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== KEPT_STORAGE_KEY && event.key !== null) return;
+      unsavedKept = null;
+      refresh();
+    };
     window.addEventListener("storage", onStorage);
     window.addEventListener(KEPT_CHANGE_EVENT, refresh);
     return () => {
@@ -112,10 +135,12 @@ export function useKeptColors() {
     setColors(next);
     try {
       window.localStorage.setItem(KEPT_STORAGE_KEY, JSON.stringify(next));
-      window.dispatchEvent(new Event(KEPT_CHANGE_EVENT));
+      unsavedKept = null;
     } catch {
       // Without storage the colours last as long as the page.
+      unsavedKept = next;
     }
+    window.dispatchEvent(new Event(KEPT_CHANGE_EVENT));
   }, []);
   return { colors, toggle };
 }

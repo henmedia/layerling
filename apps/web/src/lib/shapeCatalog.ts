@@ -174,7 +174,7 @@ import {
   normalizeDovetailClearance,
   normalizeDovetailNeckWidth,
 } from "@/lib/dovetailGeometry";
-import { normalizeSkadisDividers, normalizeSkadisDividerThickness, MIN_SKADIS_DIVIDER_HEIGHT, normalizeTClipSeatWall, DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_JOINER_PLATE, skadisEdgeJoinerDepth, skadisPartWithoutHooks, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisHookStyle, skadisArmReach, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, normalizeSkadisScrewSpacing, normalizeSkadisScrewSize, DEFAULT_SKADIS_SCREW_SIZE, normalizeSkadisOpenEdges, skadisOpenEdgesValue, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, type SkadisPart } from "@/lib/skadisGeometry";
+import { normalizeSkadisRailSlot, normalizeSkadisDividers, normalizeSkadisDividerThickness, MIN_SKADIS_DIVIDER_HEIGHT, normalizeTClipSeatWall, DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_JOINER_PLATE, skadisEdgeJoinerDepth, skadisPartWithoutHooks, normalizeSkadisArm, normalizeSkadisArmThickness, normalizeSkadisForkGap, normalizeSkadisOpening, normalizeSkadisTip, normalizeSkadisFillet, normalizeSkadisRound, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisBoard, normalizeSkadisClearance, normalizeSkadisCornerRadius, normalizeSkadisFloor, normalizeSkadisPart, normalizeSkadisHookStyle, skadisArmReach, normalizeSkadisWall, normalizeSkadisNotchWidth, normalizeSkadisNotchDepth, normalizeSkadisSlotChamfer, normalizeSkadisSplitBed, normalizeSkadisScrewSpacing, normalizeSkadisScrewSize, DEFAULT_SKADIS_SCREW_SIZE, normalizeSkadisOpenEdges, skadisOpenEdgesValue, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, SKADIS_PART_START, skadisDepthForHolder, skadisDepthForPlate, type SkadisPart } from "@/lib/skadisGeometry";
 import {
   DEFAULT_HINGE_CLEARANCE,
   DEFAULT_HINGE_DEPTH,
@@ -1747,6 +1747,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     skadisDividerHeight: shape.skadisDividerHeight,
     skadisDividerInsert: shape.skadisDividerInsert,
     skadisOpenEdges: shape.skadisOpenEdges,
+    skadisRailSlot: shape.skadisRailSlot,
     loftBottomOutline: shape.loftBottomOutline,
     loftTopOutline: shape.loftTopOutline,
     loftBottomWidth: shape.loftBottomWidth,
@@ -1778,6 +1779,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     archPartOpenPanes: shape.archPartOpenPanes,
     archPartLightHole: shape.archPartLightHole,
     archPartHollow: shape.archPartHollow,
+    archPartPotUpright: shape.archPartPotUpright === true ? true : undefined,
     archPartSmokeDia: shape.archPartSmokeDia,
     archPartBarWidth: shape.archPartBarWidth,
     archPartText: shape.archPartText,
@@ -2241,6 +2243,7 @@ export function makeShapeFromAsset(
     // Saved as default: a capsule's smaller end (two equal ends are no setting), a cove's edge thickness and radius.
     slotEndRatio: asset.kind === "slot" && customization.slotEndRatio !== undefined && normalizeSlotEndRatio(customization.slotEndRatio) < 1 ? normalizeSlotEndRatio(customization.slotEndRatio) : undefined,
     archPartModel: asset.kind === "archPart" ? archPartEntryModel(asset.id) : undefined,
+    archPartPotUpright: asset.kind === "archPart" ? true : undefined,
     pictureFrame: asset.kind === "pictureFrame" ? normalizePictureFrameSettings(undefined) : undefined,
     coveLand: asset.kind === "cove" ? normalizeCoveLand(width, height, customization.coveLand) : undefined,
     coveRadius: asset.kind === "cove" ? normalizeCoveRadius(width, height, customization.coveRadius, normalizeCoveLand(width, height, customization.coveLand) ?? 0) : undefined,
@@ -2572,6 +2575,8 @@ export function makeShapeFromAsset(
     skadisScrewSize: skadisPart === "board" && customization.skadisScrewHoles !== false && normalizeSkadisScrewSize(customization.skadisScrewSize) !== DEFAULT_SKADIS_SCREW_SIZE ? normalizeSkadisScrewSize(customization.skadisScrewSize) : undefined,
     // The board's open edges (Discussion #1427), closed all round unless asked for.
     skadisOpenEdges: skadisPart === "board" ? skadisOpenEdgesValue(normalizeSkadisOpenEdges(customization.skadisOpenEdges)) : undefined,
+    // The slot back's eight-sided slots (Discussion #2844); the round ones are left out.
+    skadisRailSlot: skadisPart === "rail" && normalizeSkadisRailSlot(customization.skadisRailSlot) !== "round" ? normalizeSkadisRailSlot(customization.skadisRailSlot) : undefined,
     screwHoleShaft: asset.kind === "counterbore" || asset.kind === "countersink" || asset.kind === "doubleCountersink" ? normalizeScrewHoleShaft(customization.screwHoleShaft ?? DEFAULT_SCREW_HOLE_SHAFT, width)
       : asset.kind === "finishingWasher" ? customization.screwHoleShaft ?? DEFAULT_FINISHING_WASHER_SHAFT : undefined,
     screwHoleHeadDepth: asset.kind === "counterbore" ? normalizeScrewHoleHeadDepth(customization.screwHoleHeadDepth ?? DEFAULT_SCREW_HOLE_HEAD_DEPTH, height)
@@ -2724,6 +2729,32 @@ function generatedNameLabel(name: string, partsToo = true, language: Language = 
   return undefined;
 }
 
+let shapeAssetIndexCache: {
+  byKindAndName: Map<string, ShapeAsset>;
+  byKind: Map<string, ShapeAsset[]>;
+  archPartAssets: ShapeAsset[];
+} | null = null;
+
+function shapeAssetIndex() {
+  if (shapeAssetIndexCache) return shapeAssetIndexCache;
+  const byKindAndName = new Map<string, ShapeAsset>();
+  const byKind = new Map<string, ShapeAsset[]>();
+  const add = (list: readonly ShapeAsset[]) => {
+    for (const entry of list) {
+      const key = `${entry.kind}\0${entry.name}`;
+      if (!byKindAndName.has(key)) byKindAndName.set(key, entry);
+      const bucket = byKind.get(entry.kind);
+      if (bucket) bucket.push(entry);
+      else byKind.set(entry.kind, [entry]);
+    }
+  };
+  add(toolbarShapeAssets);
+  add(libraryShapeAssets);
+  const archPartAssets = [...toolbarShapeAssets, ...archPartLibraryAssets].filter((entry) => entry.kind === "archPart");
+  shapeAssetIndexCache = { byKindAndName, byKind, archPartAssets };
+  return shapeAssetIndexCache;
+}
+
 /**
  * The name a person reads in a given language. A name somebody typed is theirs and stays as it
  * is; one of the English names the editor hands out itself ("Box", "Group",
@@ -2737,10 +2768,11 @@ export function displayShapeNameIn(
   const name = shape.name?.trim() ?? "";
   const generated = generatedNameLabel(name, true, language);
   if (generated) return generated;
+  const index = shapeAssetIndex();
   // A building part is called after its part of the catalogue, in German or English (archPartModelText).
-  if (shape.kind === "archPart" && (!name || name === "Building part" || [...toolbarShapeAssets, ...archPartLibraryAssets].some((entry) => entry.kind === "archPart" && (shapeAssetLabel(entry, language) === name || shapeAssetLabel(entry) === name)))) return archPartModelText(archPartModelOf(shape.archPartModel), language).name;
+  if (shape.kind === "archPart" && (!name || name === "Building part" || index.archPartAssets.some((entry) => shapeAssetLabel(entry, language) === name || shapeAssetLabel(entry) === name))) return archPartModelText(archPartModelOf(shape.archPartModel), language).name;
   // The library has entries the toolbar does not: the plant pot and the lampshade are vases under their own name.
-  const asset = toolbarShapeAssets.find((entry) => entry.kind === shape.kind && entry.name === name) ?? libraryShapeAssets.find((entry) => entry.kind === shape.kind && entry.name === name);
+  const asset = index.byKindAndName.get(`${shape.kind}\0${name}`);
   if (asset) return shapeAssetLabel(asset, language);
   if (!name && shape.kind === "polygon" && shape.polygonRoof) return shapeAssetLabel(roofAsset, language);
   // A washer is a tube underneath (#2556): without a name it is still called a washer.
@@ -2762,7 +2794,10 @@ export function displayShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "
 export function hasOwnShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "washer">): boolean {
   const name = shape.name?.trim() ?? "";
   if (!name || generatedNameLabel(name, false) !== undefined) return false;
-  return ![...toolbarShapeAssets, ...libraryShapeAssets].some((entry) => entry.kind === shape.kind && (entry.name === name || shapeAssetLabel(entry) === name));
+  const index = shapeAssetIndex();
+  if (index.byKindAndName.has(`${shape.kind}\0${name}`)) return false;
+  const ofKind = index.byKind.get(shape.kind);
+  return !ofKind || !ofKind.some((entry) => shapeAssetLabel(entry) === name);
 }
 
 /**

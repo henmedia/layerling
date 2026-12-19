@@ -217,7 +217,7 @@ Ranhuras, serrilhado, colmeia ou saliências em um sólido, para dar mais aderê
 
 ![Dois cilindros com textura de superfície: colmeia e serrilhado.](shot:surface-texture)
 
-1. Escolha o {{ui:inspector.surfacePattern}}, o {{ui:inspector.surfaceSpacing}} e a {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} diz se entra no sólido ou se sai dele. Para {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} escolhe entre {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} e {{ui:surfaceTexture.bumpFlat}}. Em {{ui:inspector.surfaceBumpGrid}}, elas ficam {{ui:surfaceTexture.bumpGridStaggered}}, a cada segunda fileira deslocada por meio espaçamento, ou em {{ui:surfaceTexture.bumpGridStraight}}.
+1. Escolha o {{ui:inspector.surfacePattern}}, o {{ui:inspector.surfaceSpacing}} e a {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} diz se entra no sólido ou se sai dele. Para {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} escolhe entre {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} e {{ui:surfaceTexture.bumpFlat}}. Em {{ui:inspector.surfaceBumpGrid}}, elas ficam {{ui:surfaceTexture.bumpGridStaggered}}, a cada segunda fileira deslocada por meio espaçamento, ou em {{ui:surfaceTexture.bumpGridStraight}}. A lista mostra os padrões em grupos: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} e {{ui:inspector.surfacePatternGroupOwn}}.
 2. Em {{ui:inspector.surfaceProjection}}, escolha {{ui:surfaceTexture.cylinder}} para sólidos redondos como um copo, um botão giratório ou um cabo. O padrão gira em torno do {{ui:inspector.surfaceAxis}}, e o espaçamento é arredondado um pouco para que um número inteiro de ranhuras ou células dê a volta completa: o padrão fecha sem emenda. {{ui:surfaceTexture.allRound}} serve para sólidos que não são redondos, {{ui:surfaceTexture.flatProjection}} para uma tampa ou placa vista de cima. Deixe em {{ui:surfaceTexture.auto}} e o layerling escolhe para você: {{ui:surfaceTexture.cylinder}} em sólidos redondos e em sólidos com cantos que ficam em pé, como uma caixa - o padrão então acompanha o contorno e contorna as arestas sem emenda, com um padrão em relevo dobrando ao redor delas -, {{ui:surfaceTexture.allRound}} nos outros sólidos com cantos. Em uma esfera ou outro corpo redondo por todos os lados, um padrão em volta do eixo é espremido em direção ao topo e se encontra ali em uma estrela. Para {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} e {{ui:surfaceTexture.topographic}} existe {{ui:surfaceTexture.even}}, que {{ui:surfaceTexture.auto}} já escolhe em uma esfera e corpos abaulados semelhantes: o padrão é distribuído por igual sobre a própria superfície, do mesmo tamanho no topo e no meio. Com {{ui:inspector.surfaceTopFree}} em 0, ele chega até o topo.
 3. Clique em {{ui:inspector.surfaceApply}}. Um sólido grande leva alguns segundos; você pode continuar trabalhando enquanto isso.
 
@@ -336,7 +336,7 @@ Com {{ui:patties.group.figures}}, uma única figura se repete: um coração, uma
 
 {{ui:inspector.pattiesSvg}}, abaixo das configurações, salva a borda da placa e cada figura como um desenho em milímetros, para uma cortadora a laser ou plotter de recorte.
 
-Uma placa com padrão é uma malha, como um modelo importado: pode ser agrupada, recortada e exportada como STL ou 3MF, e uma exportação STEP a deixa de fora.
+Uma placa com padrão é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Padrões muito grandes continuam como malha, que ainda pode ser agrupada, recortada e exportada como STL ou 3MF.
 
 ## Um porta-retrato
 
@@ -353,7 +353,7 @@ Uma placa com padrão é uma malha, como um modelo importado: pode ser agrupada,
 
 A linha abaixo dos ajustes diz o tamanho máximo do vidro, do passe-partout e do fundo, quanto da imagem aparece e qual a profundidade do rebaixo. Quando o rebaixo precisa de mais espaço do que o perfil tem, o perfil é feito mais alto ou mais largo, e a linha também avisa isso.
 
-Por enquanto, uma moldura maior que a mesa de impressão pode ser cortada com {{ui:editor.tool.split}}. Um porta-retrato é uma malha, como um modelo importado: pode ser agrupado, recortado e exportado como STL ou 3MF, e uma exportação STEP o deixa de fora.
+Por enquanto, uma moldura maior que a mesa de impressão pode ser cortada com {{ui:editor.tool.split}}. Um porta-retrato com borda externa lisa é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Molduras com borda externa decorada continuam como malha, que ainda pode ser agrupada, recortada e exportada como STL ou 3MF.
 
 ## Peças de construção para casas em miniatura
 

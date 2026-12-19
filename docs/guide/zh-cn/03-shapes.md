@@ -217,7 +217,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ![带有表面纹理的两个圆柱体：蜂巢和滚花。](shot:surface-texture)
 
-1. 选择 {{ui:inspector.surfacePattern}}、它的 {{ui:inspector.surfaceSpacing}} 和 {{ui:inspector.surfaceDepth}}。{{ui:inspector.surfaceDirection}} 决定纹理是压进实体还是凸出实体。对于 {{ui:surfaceTexture.bumps}}，{{ui:inspector.surfaceBumpShape}} 可在 {{ui:surfaceTexture.bumpDome}}、{{ui:surfaceTexture.bumpCone}}、{{ui:surfaceTexture.bumpSoft}} 和 {{ui:surfaceTexture.bumpFlat}} 之间选择。在 {{ui:inspector.surfaceBumpGrid}} 下，它们可以 {{ui:surfaceTexture.bumpGridStaggered}}（每隔一行错开半个间距），或排成 {{ui:surfaceTexture.bumpGridStraight}}。
+1. 选择 {{ui:inspector.surfacePattern}}、它的 {{ui:inspector.surfaceSpacing}} 和 {{ui:inspector.surfaceDepth}}。{{ui:inspector.surfaceDirection}} 决定纹理是压进实体还是凸出实体。对于 {{ui:surfaceTexture.bumps}}，{{ui:inspector.surfaceBumpShape}} 可在 {{ui:surfaceTexture.bumpDome}}、{{ui:surfaceTexture.bumpCone}}、{{ui:surfaceTexture.bumpSoft}} 和 {{ui:surfaceTexture.bumpFlat}} 之间选择。在 {{ui:inspector.surfaceBumpGrid}} 下，它们可以 {{ui:surfaceTexture.bumpGridStaggered}}（每隔一行错开半个间距），或排成 {{ui:surfaceTexture.bumpGridStraight}}。 列表按分组显示图案：{{ui:inspector.surfacePatternGroupGrip}}、{{ui:inspector.surfacePatternGroupGeometric}}、{{ui:inspector.surfacePatternGroupFabric}}、{{ui:inspector.surfacePatternGroupMaterial}}、{{ui:inspector.surfacePatternGroupBuilding}}和{{ui:inspector.surfacePatternGroupOwn}}。
 2. 在 {{ui:inspector.surfaceProjection}} 下，杯子、旋钮或把手等圆形实体选 {{ui:surfaceTexture.cylinder}}。图案绕 {{ui:inspector.surfaceAxis}} 一圈，间距会略作取整，使一圈正好是整数个凹槽或单元：图案闭合，没有接缝。{{ui:surfaceTexture.allRound}} 适合不是圆形的实体，{{ui:surfaceTexture.flatProjection}} 适合从上方看的盖子或平板。保持 {{ui:surfaceTexture.auto}}，Layerling 会替你选择：圆形实体以及像盒子这样直立的棱角实体用 {{ui:surfaceTexture.cylinder}}（图案随外轮廓走，无接缝地绕过棱边，凸起的图案会顺着棱边弯过去），其他棱角实体用 {{ui:surfaceTexture.allRound}}。在球体或其他各个方向都圆的物体上，绕轴铺设的图案越往上越被挤压，并在顶部汇成星形。对于 {{ui:surfaceTexture.honeycomb}}、{{ui:surfaceTexture.bumps}}、{{ui:surfaceTexture.cells}}、{{ui:surfaceTexture.hammered}} 和 {{ui:surfaceTexture.topographic}}，可以改用 {{ui:surfaceTexture.even}}，在球体和类似的穹顶状物体上 {{ui:surfaceTexture.auto}} 也会自动选用它：图案均匀分布在表面本身，顶部与中间一样大。将 {{ui:inspector.surfaceTopFree}} 设为 0，图案就能一直铺到顶端。
 3. 单击 {{ui:inspector.surfaceApply}}。大的实体需要几秒钟，期间可以继续工作。
 
@@ -336,7 +336,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 设置下方的 {{ui:inspector.pattiesSvg}} 会把板的边缘和每个图形保存为以毫米为单位的图纸，用于激光切割机或刻字机。
 
-图案板是网格，和导入的模型一样：可以成组、切割，并导出为 STL 或 3MF；STEP 导出会略过它。
+图案板是精确实体：支持倒圆、倒角和开孔，并可随 STEP 导出。非常大的图案会保持为网格，仍可成组、切割并导出为 STL 或 3MF。
 
 ## 相框
 
@@ -353,7 +353,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 设置下方的一行说明玻璃、卡纸和背板最大能有多大、图片能露出多少，以及裁口有多深。如果裁口需要的空间比框条多，框条会做得更高或更宽，这一行也会说明。
 
-比打印平台大的相框，目前可以用 {{ui:editor.tool.split}} 切开。相框是网格，和导入的模型一样：可以成组、切割，并导出为 STL 或 3MF；STEP 导出会略过它。
+比打印平台大的相框，目前可以用 {{ui:editor.tool.split}} 切开。外缘平滑的相框是精确实体：支持倒圆、倒角和开孔，并可随 STEP 导出。带花纹外缘的相框会保持为网格，仍可成组、切割并导出为 STL 或 3MF。
 
 ## 模型房屋的建筑部件
 

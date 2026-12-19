@@ -336,6 +336,9 @@ export function ObjectListPanel({
     if (shape.name?.trim()) return displayShapeName(shape);
     if (shape.groupedShapes?.length) return t("shape.group");
     if (shape.importedMesh) return t("shape.importedMesh");
+    if (shape.kind === "archPart" || (shape.kind === "polygon" && shape.polygonRoof) || ((shape.kind === "tube" || shape.kind === "ring") && shape.washer)) {
+      return displayShapeName(shape);
+    }
     const key = `shape.${shape.kind}` as MessageKey;
     const translated = t(key);
     return translated || shape.kind;

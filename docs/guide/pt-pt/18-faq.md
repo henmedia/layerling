@@ -136,6 +136,12 @@ Mais informações: [Aspeto: a vista](chapter:view-and-workplane#appearance-the-
 
 Mais informações: [Nível de detalhe](chapter:view-and-workplane#nivel-de-detalhe)
 
+### Posso mover os painéis de ferramentas ou os menus para um segundo monitor?
+
+Não. Como o layerling corre no navegador em vez de ser uma aplicação nativa de ambiente de trabalho, os navegadores não permitem arrastar painéis para fora da janela do navegador para outro ecrã e restringem janelas emergentes e janelas separadas porque esses mecanismos são frequentemente abusados — além de cada navegador os tratar de forma diferente. Colocar menus interativos em janelas separadas também impediria arrastar formas para o plano de trabalho, retiraria o foco do teclado aos atalhos e introduziria erros próprios de cada navegador. Para dois monitores, utilize {{ui:camera.secondView}} na barra de vistas para abrir uma segunda vista 3D do desenho numa janela própria; na janela principal, os painéis de ferramentas podem ser movidos livremente ou recolhidos para deixar espaço para o plano de trabalho.
+
+Mais informações: [Uma segunda vista numa janela própria](chapter:view-and-workplane#uma-segunda-vista-numa-janela-propria)
+
 ## IA
 
 ### Qual é a forma mais fácil de configurar uma IA?

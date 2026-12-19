@@ -136,6 +136,12 @@ Lisätietoja: [Ulkoasu: näkymä](chapter:view-and-workplane#appearance-the-view
 
 Lisätietoja: [Yksityiskohtaisuus](chapter:view-and-workplane#yksityiskohtaisuus)
 
+### Voinko siirtää työkalupaneelit tai valikot toiselle näytölle?
+
+Et. Koska layerling toimii selaimessa eikä erillisenä työpöytäsovelluksena, selaimet eivät salli paneelien vetämistä selainikkunan ulkopuolelle toiselle näytölle ja rajoittavat ponnahdus- ja lisäikkunoita väärinkäytösten vuoksi – lisäksi jokainen selain käsittelee niitä eri tavalla. Interaktiivisten valikoiden siirtäminen erillisiin selainikkunoihin rikkoisi myös muotojen vetämisen työtasolle, veisi näppäimistöfokuksen pikanäppäimiltä ja aiheuttaisi selainkohtaisia virheitä. Kahdella näytöllä voit käyttää näkymäpalkin {{ui:camera.secondView}}-painiketta, joka avaa mallistasi toisen 3D-näkymän omaan ikkunaansa; pääikkunan sisällä työkalupaneeleja voi siirtää vapaasti tai pienentää, jotta työtasolle jää tilaa.
+
+Lisätietoja: [Toinen näkymä omassa ikkunassaan](chapter:view-and-workplane#toinen-naekymae-omassa-ikkunassaan)
+
 ## Tekoäly
 
 ### Mikä on helpoin tapa ottaa tekoäly käyttöön?

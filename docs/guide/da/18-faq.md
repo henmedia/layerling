@@ -136,6 +136,12 @@ Mere: [Udseende: visningen](chapter:view-and-workplane#appearance-the-view)
 
 Mere: [Detaljeniveau](chapter:view-and-workplane#detaljeniveau)
 
+### Kan jeg flytte værktøjspaneler eller menuer over på en anden skærm?
+
+Nej. Fordi layerling kører i browseren i stedet for som et indbygget skrivebordsprogram, tillader browsere ikke at trække paneler uden for browservinduet over på en anden skærm, og de begrænser pop op-vinduer og separate vinduer, fordi de ofte misbruges – og hver browser håndterer dem forskelligt. At lægge interaktive menuer i egne browservinduer ville også ødelægge træk-og-slip af former til arbejdsplanet, fjerne tastaturfokus fra genveje og skabe browserspecifikke fejl. Til to skærme kan du bruge {{ui:camera.secondView}} i visningsbjælken til at åbne en ekstra 3D-visning af dit design i sit eget vindue; i hovedvinduet kan værktøjspanelerne flyttes frit eller foldes sammen, så der er plads til arbejdsplanet.
+
+Mere: [En anden visning i sit eget vindue](chapter:view-and-workplane#en-anden-visning-i-sit-eget-vindue)
+
 ## AI
 
 ### Hvad er den nemmeste måde at sætte en AI op på?

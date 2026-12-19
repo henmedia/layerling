@@ -218,7 +218,7 @@ summary: Библиотека фигур, размеры числами и ма�
 
 ![Два цилиндра с текстурой поверхности: соты и накатка.](shot:surface-texture)
 
-1. Выберите {{ui:inspector.surfacePattern}}, его {{ui:inspector.surfaceSpacing}} и {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} задаёт, уходит ли узор в тело или выступает из него. Для узора {{ui:surfaceTexture.bumps}} в пункте {{ui:inspector.surfaceBumpShape}} можно выбрать {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} или {{ui:surfaceTexture.bumpFlat}}. В поле {{ui:inspector.surfaceBumpGrid}} они стоят {{ui:surfaceTexture.bumpGridStaggered}}, каждый второй ряд сдвинут на половину шага, или {{ui:surfaceTexture.bumpGridStraight}}.
+1. Выберите {{ui:inspector.surfacePattern}}, его {{ui:inspector.surfaceSpacing}} и {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} задаёт, уходит ли узор в тело или выступает из него. Для узора {{ui:surfaceTexture.bumps}} в пункте {{ui:inspector.surfaceBumpShape}} можно выбрать {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} или {{ui:surfaceTexture.bumpFlat}}. В поле {{ui:inspector.surfaceBumpGrid}} они стоят {{ui:surfaceTexture.bumpGridStaggered}}, каждый второй ряд сдвинут на половину шага, или {{ui:surfaceTexture.bumpGridStraight}}. В списке узоры стоят по группам: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} и {{ui:inspector.surfacePatternGroupOwn}}.
 2. В пункте {{ui:inspector.surfaceProjection}} выберите {{ui:surfaceTexture.cylinder}} для круглых тел — чашки, ручки, рукоятки. Узор идёт вокруг выбранной {{ui:inspector.surfaceAxis}}, а шаг немного округляется, чтобы по окружности уложилось целое число канавок или ячеек: узор смыкается без шва. {{ui:surfaceTexture.allRound}} подходит для некруглых тел, {{ui:surfaceTexture.flatProjection}} — для крышки или пластины, если смотреть сверху. Если оставить {{ui:surfaceTexture.auto}}, Layerling выберет сам: {{ui:surfaceTexture.cylinder}} для круглых тел и для стоящих угловатых, как коробка, — тогда узор идёт вдоль контура и без шва огибает рёбра, а выпуклый узор плавно их обходит, — {{ui:surfaceTexture.allRound}} для прочих угловатых. На шаре или другом теле, круглом со всех сторон, узор вокруг оси сжимается кверху и сходится там звездой. Для {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} и {{ui:surfaceTexture.topographic}} есть {{ui:surfaceTexture.even}}, которое {{ui:surfaceTexture.auto}} уже само выбирает на шаре и похожих куполообразных телах: узор равномерно распределяется по самой поверхности, сверху такой же крупный, как посередине. Если {{ui:inspector.surfaceTopFree}} равно 0, он доходит до самого верха.
 3. Нажмите {{ui:inspector.surfaceApply}}. Большому телу нужно несколько секунд; тем временем можно продолжать работать.
 
@@ -337,7 +337,7 @@ summary: Библиотека фигур, размеры числами и ма�
 
 {{ui:inspector.pattiesSvg}}, под настройками, сохраняет край пластины и каждую фигуру как чертёж в миллиметрах — для лазерного резака или режущего плоттера.
 
-Пластина с узором — это сетка, как импортированная модель: её можно группировать, резать и экспортировать в STL или 3MF; экспорт в STEP её пропускает.
+Пластина с узором — это точное тело: на ней работают скругления, фаски и отверстия, и она попадает в экспорт STEP. Очень большие узоры остаются сеткой, которую по-прежнему можно группировать, резать и экспортировать в STL или 3MF.
 
 ## Рамка для фото
 
@@ -354,7 +354,7 @@ summary: Библиотека фигур, размеры числами и ма�
 
 Строка под настройками говорит, какого размера могут быть стекло, паспарту и задник, сколько видно от картинки и какой глубины фальц. Если фальцу нужно больше места, чем есть у багета, багет строится выше или шире, и строка сообщает и об этом.
 
-Рамку больше стола принтера пока можно разрезать инструментом {{ui:editor.tool.split}}. Рамка для фото — это сетка, как импортированная модель: её можно группировать, резать и экспортировать в STL или 3MF; экспорт в STEP её пропускает.
+Рамку больше стола принтера пока можно разрезать инструментом {{ui:editor.tool.split}}. Рамка для фото с ровным внешним краем — это точное тело: на ней работают скругления, фаски и отверстия, и она попадает в экспорт STEP. Рамки с фигурным внешним краем остаются сеткой, которую по-прежнему можно группировать, резать и экспортировать в STL или 3MF.
 
 ## Детали для моделей домов
 

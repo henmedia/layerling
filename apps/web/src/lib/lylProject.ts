@@ -2810,7 +2810,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       if (definition[key] !== undefined && (typeof definition[key] !== "string" || (definition[key] as string).length > 200)) throw new Error(`${label}.${key} must be a short text`);
     }
     if (definition.archPartPose !== undefined && definition.archPartPose !== "mount" && definition.archPartPose !== "print") throw new Error(`${label}.archPartPose must be mount or print`);
-    for (const key of ["archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartBevel", "archPartCutout", "archPartSmoothTexture", "archPartTextBothSides"]) {
+    for (const key of ["archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartPotUpright", "archPartBevel", "archPartCutout", "archPartSmoothTexture", "archPartTextBothSides"]) {
       if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
     }
   }
@@ -2898,6 +2898,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     // Read as normalizeSkadisOpenEdges reads it: words split at commas or spaces, any case; empty is a closed board.
     if (definition.skadisOpenEdges !== undefined && (typeof definition.skadisOpenEdges !== "string" || definition.skadisOpenEdges.split(/[\s,]+/).filter(Boolean).some((edge) => !["left", "right", "top", "bottom"].includes(edge.toLowerCase())))) {
       throw new Error(`${label}.skadisOpenEdges must list left, right, top or bottom, comma-separated`);
+    }
+    // The slot back's slots (Discussion #2844): round or eight-sided.
+    if (definition.skadisRailSlot !== undefined && !["round", "octagon"].includes(definition.skadisRailSlot as string)) {
+      throw new Error(`${label}.skadisRailSlot must be round or octagon`);
     }
     if (definition.skadisScrewHoles !== undefined && typeof definition.skadisScrewHoles !== "boolean") throw new Error(`${label}.skadisScrewHoles must be true or false`);
     // The label holder and the grip notches: a design saved before them has none, off as it was.

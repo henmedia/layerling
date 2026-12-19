@@ -22,7 +22,7 @@ import { DEFAULT_SHELL_SHELF_HEIGHT, clampShellShelfHeight, shellShelfEntry, she
 import { shellOpenSides } from "@/lib/shellLimits";
 import { offsetTorusRadii, torusSolid } from "@/lib/cadTorus";
 import { boxFrameSolid } from "@/lib/cadBoxFrame";
-import { CANNOT_HOLLOW_MESSAGE, CANNOT_OFFSET_MESSAGE, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, pulleyShellPlanOf, shellLoftByCavity, shellSolid, shellSolidOutward, shellThreadByCore, threadShellCoreOf, type PulleyShellPlan, type ThreadShellCore } from "@/lib/cadShell";
+import { CANNOT_HOLLOW_MESSAGE, CANNOT_OFFSET_MESSAGE, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, pulleyShellPlanOf, shellFrame, shellLoftByCavity, shellSolid, shellSolidOutward, shellThreadByCore, threadShellCoreOf, type PulleyShellPlan, type ThreadShellCore } from "@/lib/cadShell";
 import { chamfilletSolid } from "@/lib/cadChamfillet";
 import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
 import { outwardEdgeSolid } from "@/lib/cadOutwardEdge";
@@ -37,7 +37,7 @@ import { importedStepBody } from "@/lib/cadImportedStep";
 import { threadPartSolid } from "@/lib/threadSolid";
 import { springPartSolid } from "@/lib/springSolid";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
-import { checkedHoleCut, fuzzyFuse, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CutMerges } from "@/lib/cadFuzzyCut";
+import { boxesReachIntoAny, checkedHoleCut, fuzzyFuse, holeMissedBelow, holeTookNothing, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CadBoundingBox, type CutMerges } from "@/lib/cadFuzzyCut";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
 import { ENCLOSURE_PART_NAMES, enclosurePartSolid } from "@/lib/enclosureSolid";
@@ -456,7 +456,7 @@ function reconstructSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   }
   if (part.enclosure) {
     try {
-      const placed = applyCadTransform(cad, enclosurePartSolid(cad, part.enclosure), part.enclosure.transform);
+      const placed = applyCadTransform(cad, enclosureBody(cad, part.enclosure), part.enclosure.transform);
       if (!cadShapeIsValid(cad, placed)) throw new Error(`The exact ${ENCLOSURE_PART_NAMES[part.enclosure.kind]} is not valid after placing it`);
       const mismatch = cadProfileSolidMismatch(cad, placed, part.enclosure.expected);
       if (mismatch) throw new Error(`The exact ${ENCLOSURE_PART_NAMES[part.enclosure.kind]} does not match the shape (${mismatch})`);
@@ -514,6 +514,32 @@ function reconstructSolid(cad: OcctKernel, part: CadModifierMeshPart) {
     return restoredExactSolid(cad, fromBrepSafe(cad, part.brep), part.brepTransform);
   }
   return reconstructMeshSolid(cad, part);
+}
+
+// Reopening the edge tool should not repeat the construction. Keep only one unplaced body per kernel.
+// releaseSession frees all shape handles, so retain independent bytes and reapply the current transform.
+const lastConstruction = new WeakMap<OcctKernel, { key: string; bytes: Uint8Array }>();
+
+function enclosureBody(cad: OcctKernel, part: NonNullable<CadModifierMeshPart["enclosure"]>) {
+  if (part.kind !== "pictureFrame" && part.kind !== "patties" && part.kind !== "skadis" && part.kind !== "archPart") return enclosurePartSolid(cad, part);
+  const key = JSON.stringify([part.kind, part.fields]);
+  const kept = lastConstruction.get(cad);
+  if (kept?.key === key) {
+    try {
+      return cad.fromBREPBinary(kept.bytes);
+    } catch (error) {
+      if (isFatalKernelFault(error)) throw error;
+      lastConstruction.delete(cad);
+    }
+  }
+  const solid = enclosurePartSolid(cad, part);
+  try {
+    const bytes = cad.toBREPBinary(solid);
+    if (bytes.length <= 2 * 1024 * 1024) lastConstruction.set(cad, { key, bytes });
+  } catch (error) {
+    if (isFatalKernelFault(error)) throw error;
+  }
+  return solid;
 }
 
 /** Meshes of more triangles than this are curved bodies: no use looking for flat faces in them. */
@@ -879,8 +905,10 @@ function combinedScopeSolids(cad: OcctKernel, parts: CadModifierMeshPart[], dept
 /**
  * guardedFuse: a union whose faces cannot be merged without breaking it is kept as it is (#1425). Only on a second
  * try, when the group did not come through the plain way: a group that did keeps the body, and the edges, it had.
+ * fuzzyOnCopy: this level is built again and its holes cut with the fuzzy cut on a copy, for a level a hole went through
+ * without cutting it (Issue #2847).
  */
-function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: number, guardedFuse = false): ShapeHandle | null {
+function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: number, guardedFuse = false, fuzzyOnCopy = false): ShapeHandle | null {
   const here = parts.filter((part) => (part.scope?.length ?? 0) === depth);
   const inner = new Map<number, CadModifierMeshPart[]>();
   for (const part of parts) {
@@ -910,14 +938,57 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
     }
     return joined;
   };
-  let result: ShapeHandle | null = solids.length ? fused(solids) : null;
   const merges: CutMerges = {};
-  if (result !== null) {
-    for (const hole of bundleHoles) result = checkedHoleCut(cad, result, hole, cadShapeIsValid, merges);
+  // How much less the rebuilt level has to hold to be taken: the least a hole that went through untouched would cut.
+  let missed: number | null = null;
+  const cut = (body: ShapeHandle, hole: ShapeHandle, activeBoxes?: readonly CadBoundingBox[]) => {
+    const reaches = !fuzzyOnCopy && boxesReachIntoAny(cad, body, hole, activeBoxes);
+    const before = reaches ? Math.abs(cad.getVolume(body)) : 0;
+    const after = checkedHoleCut(cad, body, hole, cadShapeIsValid, merges, fuzzyOnCopy, activeBoxes);
+    if (reaches) {
+      const holeVolume = Math.abs(cad.getVolume(hole));
+      if (holeTookNothing(before, Math.abs(cad.getVolume(after)), holeVolume)) {
+        const threshold = holeMissedBelow(before, holeVolume);
+        missed = missed === null ? threshold : Math.min(missed, threshold);
+      }
+    }
+    return after;
+  };
+  let result: ShapeHandle | null = solids.length ? fused(solids) : null;
+  let solidBoxes: CadBoundingBox[] | undefined;
+  if (result !== null && bundleHoles.length) {
+    if (solids.length > 1) solidBoxes = solids.map((solid) => cad.getBoundingBox(solid));
+    for (const hole of bundleHoles) result = cut(result, hole, solidBoxes);
   }
   if (bundleSolids.length) result = fused(result === null ? bundleSolids : [result, ...bundleSolids]);
-  for (const hole of holes) result = checkedHoleCut(cad, result as ShapeHandle, hole, cadShapeIsValid, merges);
-  return result;
+  if (holes.length) {
+    const allCount = solids.length + bundleSolids.length;
+    if (allCount > 1) {
+      if (!solidBoxes) solidBoxes = solids.map((solid) => cad.getBoundingBox(solid));
+      if (bundleSolids.length) solidBoxes = [...solidBoxes, ...bundleSolids.map((solid) => cad.getBoundingBox(solid))];
+    }
+    for (const hole of holes) result = cut(result as ShapeHandle, hole, solidBoxes);
+  }
+  if (missed === null || result === null) return result;
+  // A hole whose box reaches into the body took nothing away. It may lie beside the body, and then nothing is lost; or the
+  // fuzzy cut widened the body's tolerances and missed it, and every way after it missed it too (Issue #2847: two boxes of a
+  // grouped gate lay 0.0000003 mm apart where a capsule hole went through them, and the fillet after it filled the hole in
+  // without a word). The level is built once more from its parts, the fuzzy cut on a copy, and taken when it holds less.
+  // The parts are built a second time; what they report is counted once, as it was after the first time.
+  const reports = exactReports.length;
+  const faceted = facetedMeshSolids;
+  const meshRebuilt = meshRebuiltSolids;
+  const retryMark = cad.checkpoint();
+  const kept = combinedScope(cad, parts, depth, guardedFuse, true);
+  exactReports.length = reports;
+  facetedMeshSolids = faceted;
+  meshRebuiltSolids = meshRebuilt;
+  if (kept === null || Math.abs(cad.getVolume(result)) - Math.abs(cad.getVolume(kept)) <= missed) {
+    releaseSince(cad, retryMark);
+    return result;
+  }
+  releaseHandles(cad, [result]);
+  return kept;
 }
 
 /** The faces of a body merged (simplify, unifySameDomain), the body as it was if the merge opened its mesh (#2646). */
@@ -1680,7 +1751,9 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
             ? (thickness) => shellThreadByCore(activeCad, solid, core, thickness, request.shellOpenings ?? "none", request.shellEdges)
             : pulleyPlan?.kind === "core"
               ? (thickness) => shellThreadByCore(activeCad, solid, pulleyPlan.core, thickness, request.shellOpenings ?? "none", request.shellEdges)
-              : loftCavity ? (thickness) => shellLoftByCavity(activeCad, solid, loftCavity, thickness, request.shellOpenings ?? "none") : undefined;
+              : pulleyPlan?.kind === "frame"
+                ? (thickness) => shellFrame(activeCad, solid, pulleyPlan.frame, thickness, request.shellOpenings ?? "none")
+                : loftCavity ? (thickness) => shellLoftByCavity(activeCad, solid, loftCavity, thickness, request.shellOpenings ?? "none") : undefined;
         component = ownHollow?.(request.amount) ?? shellSolid(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges, meshRebuiltSolids > 0 ? { meshRebuilt: true } : undefined);
         // A floor of its own (#2466) goes in before everything that stands on the floor. A stacking foot or a Gridfinity
         // floor sets the floor itself.

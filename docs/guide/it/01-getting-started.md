@@ -93,6 +93,10 @@ In fondo alla finestra trovi {{ui:dashboard.sponsor}}, che porta alla pagina per
 Su uno schermo piccolo la {{ui:focusMode.enter}} lascia al lavoro la riga del titolo e il piè di pagina: la attivano il pulsante con le due frecce verso l’esterno in alto a destra, [[Ctrl]]+[[Shift]]+[[F]] o la ricerca dei comandi. La barra multifunzione sale e la vista arriva fino al bordo della finestra. Una piccola barra sotto la barra multifunzione conserva la casetta per la pagina iniziale, le schede {{ui:editor.modeGeometry}} e {{ui:editor.modeSketch}}, la lente, le impostazioni e il pulsante con le due frecce verso l’interno, che chiude la modalità; trascina la barra dalla sua maniglia in un altro punto, un doppio clic sulla maniglia la rimette a posto. layerling ricorda la scelta in questo browser e, finché il browser riempie tutto lo schermo (F11), passa da solo alla modalità concentrazione.
 La barra mostra anche il nome del progetto; un clic sopra lo rinomina senza uscire dalla modalità concentrazione.
 
+### Anteprima e presentazione
+
+Per guardare il modello senza l'editor intorno, [[Ctrl]]+[[Alt]]+[[P]] attiva l'{{ui:viewMode.preview}}: spariscono la barra multifunzione, la riga del titolo, il piè di pagina, l'elenco degli oggetti, le proprietà e la barra della fotocamera, restano il piano di lavoro con la sua griglia e il cubo di vista. [[Ctrl]]+[[Alt]]+[[F]] attiva la {{ui:viewMode.presentation}}: resta solo il modello, senza piano di lavoro né selezione, e il browser riempie lo schermo, per mostrare un progetto o per uno screenshot pulito. Lo stesso tasto, [[Esc]] o il pulsante in alto a destra riporta tutto com'era; entrambe sono anche nella ricerca comandi. Funzionano nell'editor 3D, non in uno schizzo.
+
 ## Il tuo primo pezzo
 
 Come esempio, creiamo un cubo con un foro.

@@ -6,6 +6,10 @@ import type { ScrewBossFields } from "@/lib/screwBoss";
 import type { SnapFitFields } from "@/lib/snapFit";
 import type { RibFields } from "@/lib/rib";
 import type { PipeClampFields } from "@/lib/pipeClamp";
+import type { FrameSolidFields } from "@/lib/pictureFrame/frameSolid";
+import type { PattiesSolidFields } from "@/lib/pattiesSolid";
+import type { SkadisCadPart } from "@/lib/skadisGeometry";
+import type { ArchSolidPlan } from "@/lib/archPartSolid";
 import type { LatchFields } from "@/lib/latchShape";
 import type { BrickSettings } from "@/lib/brick";
 import type { CagedLadderSolidFields, EntryStairsSolidFields, GratingPlatformSolidFields } from "@/lib/modelPartSolid";
@@ -545,6 +549,10 @@ export type CadModifierEnclosurePart = (
   | { kind: "screwBoss"; fields: ScrewBossFields }
   | { kind: "snapFit"; fields: SnapFitFields }
   | { kind: "latch"; fields: LatchFields }
+  | { kind: "pictureFrame"; fields: FrameSolidFields }
+  | { kind: "patties"; fields: PattiesSolidFields }
+  | { kind: "skadis"; fields: SkadisCadPart }
+  | { kind: "archPart"; fields: ArchSolidPlan }
   | { kind: "gratingPlatform"; fields: GratingPlatformSolidFields }
   | { kind: "entryStairs"; fields: EntryStairsSolidFields }
   | { kind: "cagedLadder"; fields: CagedLadderSolidFields }

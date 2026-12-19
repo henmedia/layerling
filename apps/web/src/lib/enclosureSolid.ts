@@ -9,6 +9,10 @@ import { latchCheekOutline, latchPlan, type LatchFields } from "@/lib/latchShape
 import type { LidLatchMeasures } from "@/lib/lidLatch";
 import { cagedLadderSolid, entryStairsSolid, gratingPlatformSolid } from "@/lib/modelPartSolid";
 import { brickSolid } from "@/lib/brickSolid";
+import { pictureFrameSolid } from "@/lib/pictureFrame/frameSolid";
+import { pattiesSolid } from "@/lib/pattiesSolid";
+import { skadisHookSolid, skadisRailSolid } from "@/lib/skadisSolid";
+import { archPartSolid } from "@/lib/archPartSolid";
 
 /*
  * The exact bodies of the enclosure parts (#1246), from the same plans and outlines as their display meshes
@@ -37,27 +41,40 @@ const UP = { x: 0, y: 1, z: 0 };
 const CUTTER_REACH = 1;
 
 /** What the messages call each part. */
-export const ENCLOSURE_PART_NAMES: Record<CadModifierEnclosurePart["kind"], string> = { screwBoss: "screw boss", snapFit: "snap-fit", latch: "latch", rib: "rib", pipeClamp: "pipe clamp", gratingPlatform: "grating platform", entryStairs: "entry stairs", cagedLadder: "caged ladder", brick: "building brick" };
+export const ENCLOSURE_PART_NAMES: Record<CadModifierEnclosurePart["kind"], string> = {
+  screwBoss: "screw boss",
+  snapFit: "snap-fit",
+  latch: "latch",
+  rib: "rib",
+  pipeClamp: "pipe clamp",
+  gratingPlatform: "grating platform",
+  entryStairs: "entry stairs",
+  cagedLadder: "caged ladder",
+  pictureFrame: "picture frame",
+  patties: "pattern plate",
+  skadis: "wall hook or slot back",
+  archPart: "building part",
+  brick: "building brick",
+};
 
 /** The enclosure part's exact solid (two for a snap-fit's hook and catch, or a two-halves pipe clamp) in the shape's own frame, y up. Throws when the kernel cannot build it. */
 export function enclosurePartSolid(cad: OcctKernel, part: CadModifierEnclosurePart): ShapeHandle {
-  const solid = part.kind === "screwBoss"
-    ? screwBossSolid(cad, part.fields)
-    : part.kind === "snapFit"
-      ? snapFitSolid(cad, part.fields)
-      : part.kind === "latch"
-        ? latchSolid(cad, part.fields)
-        : part.kind === "pipeClamp"
-          ? pipeClampSolid(cad, part.fields)
-          : part.kind === "gratingPlatform"
-            ? gratingPlatformSolid(cad, part.fields)
-            : part.kind === "entryStairs"
-              ? entryStairsSolid(cad, part.fields)
-              : part.kind === "cagedLadder"
-                ? cagedLadderSolid(cad, part.fields)
-                : part.kind === "brick"
-                  ? brickSolid(cad, part.fields)
-                  : ribSolid(cad, part.fields);
+  let solid: ShapeHandle;
+  switch (part.kind) {
+    case "screwBoss": solid = screwBossSolid(cad, part.fields); break;
+    case "snapFit": solid = snapFitSolid(cad, part.fields); break;
+    case "latch": solid = latchSolid(cad, part.fields); break;
+    case "rib": solid = ribSolid(cad, part.fields); break;
+    case "pipeClamp": solid = pipeClampSolid(cad, part.fields); break;
+    case "gratingPlatform": solid = gratingPlatformSolid(cad, part.fields); break;
+    case "entryStairs": solid = entryStairsSolid(cad, part.fields); break;
+    case "cagedLadder": solid = cagedLadderSolid(cad, part.fields); break;
+    case "pictureFrame": solid = pictureFrameSolid(cad, part.fields); break;
+    case "patties": solid = pattiesSolid(cad, part.fields); break;
+    case "skadis": solid = "part" in part.fields ? skadisRailSolid(cad, part.fields) : skadisHookSolid(cad, part.fields); break;
+    case "archPart": solid = archPartSolid(cad, part.fields); break;
+    case "brick": solid = brickSolid(cad, part.fields); break;
+  }
   if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error(`The ${ENCLOSURE_PART_NAMES[part.kind]} is not a valid solid`);
   return solid;
 }
@@ -666,7 +683,10 @@ function latchSolid(cad: OcctKernel, fields: LatchFields): ShapeHandle {
     const pinCyl = cylinderAlongX(cad, -inside - overlap, inside + overlap, pin, measures.reach + zShift, measures.pin);
     return oneSolid(cad, cad.unifySameDomain(cad.fuseAll([left, right, pinCyl])), "latch pin mount");
   };
-  const solids = [pinMount(plan.bodyPin, -1), pinMount(plan.lidPin, 1)];
+  // Legacy pins without latchPinsFitBox leave room for the omitted clip tab below the lower cheek;
+  // both putGeometryOnBase (viewport) and bufferGeometryToMeshData (STL/booleans) shift minY to 0.
+  const yShift = part === "pins" ? Math.max(0, plan.bodyPin - plan.cheekRun) : 0;
+  const solids = [pinMount(plan.bodyPin - yShift, -1), pinMount(plan.lidPin - yShift, 1)];
   if (part === "both") {
     const clipFace = latchClipFace(cad, measures, (v, n) => ({
       x: -measures.width / 2,

@@ -218,7 +218,7 @@ Groeven, kartel, honingraat of noppen op een lichaam, voor meer grip of voor het
 
 ![Twee cilinders met een oppervlaktestructuur: honingraat en kartel.](shot:surface-texture)
 
-1. Kies het {{ui:inspector.surfacePattern}}, de {{ui:inspector.surfaceSpacing}} en de {{ui:inspector.surfaceDepth}}. De {{ui:inspector.surfaceDirection}} zegt of het het lichaam in gaat of eruit steekt. Bij {{ui:surfaceTexture.bumps}} kies je onder {{ui:inspector.surfaceBumpShape}} tussen {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} en {{ui:surfaceTexture.bumpFlat}}. Onder {{ui:inspector.surfaceBumpGrid}} staan ze {{ui:surfaceTexture.bumpGridStaggered}}, elke tweede rij een halve afstand opgeschoven, of in {{ui:surfaceTexture.bumpGridStraight}}.
+1. Kies het {{ui:inspector.surfacePattern}}, de {{ui:inspector.surfaceSpacing}} en de {{ui:inspector.surfaceDepth}}. De {{ui:inspector.surfaceDirection}} zegt of het het lichaam in gaat of eruit steekt. Bij {{ui:surfaceTexture.bumps}} kies je onder {{ui:inspector.surfaceBumpShape}} tussen {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} en {{ui:surfaceTexture.bumpFlat}}. Onder {{ui:inspector.surfaceBumpGrid}} staan ze {{ui:surfaceTexture.bumpGridStaggered}}, elke tweede rij een halve afstand opgeschoven, of in {{ui:surfaceTexture.bumpGridStraight}}. De lijst toont de patronen in groepen: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} en {{ui:inspector.surfacePatternGroupOwn}}.
 2. Bij {{ui:inspector.surfaceProjection}} neem je {{ui:surfaceTexture.cylinder}} voor ronde lichamen zoals een beker, een knop of een handvat. Het patroon loopt rond de {{ui:inspector.surfaceAxis}}, en de afstand wordt een beetje afgerond zodat er een heel aantal groeven of cellen rondgaat: het patroon sluit zonder naad. {{ui:surfaceTexture.allRound}} past bij lichamen die niet rond zijn, {{ui:surfaceTexture.flatProjection}} bij een deksel of een plaat, van boven gezien. Laat je {{ui:surfaceTexture.auto}} staan, dan kiest Layerling zelf: {{ui:surfaceTexture.cylinder}} bij ronde lichamen en bij rechtopstaande hoekige zoals een doos – dan volgt het patroon de omtrek en loopt het zonder naad om de randen, een verhoogd patroon buigt er rond omheen –, {{ui:surfaceTexture.allRound}} bij andere hoekige lichamen. Op een bol of een ander lichaam dat rondom rond is, wordt een patroon rond de as naar boven toe samengedrukt en komt het daar in een ster samen. Voor {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} en {{ui:surfaceTexture.topographic}} is er daarom {{ui:surfaceTexture.even}}, dat {{ui:surfaceTexture.auto}} op een bol en soortgelijke koepelvormige lichamen al vanzelf kiest: het patroon wordt gelijkmatig over het oppervlak zelf verdeeld, bovenaan even groot als in het midden. Met {{ui:inspector.surfaceTopFree}} op 0 loopt het door tot helemaal bovenaan.
 3. Klik op {{ui:inspector.surfaceApply}}. Een groot lichaam heeft een paar seconden nodig; je kunt intussen doorwerken.
 
@@ -337,7 +337,7 @@ Bij {{ui:patties.group.figures}} wordt één figuur herhaald: een hart, een drup
 
 {{ui:inspector.pattiesSvg}}, onder de instellingen, slaat de rand van de plaat en elke figuur op als tekening in millimeters, voor een lasersnijder of een snijplotter.
 
-Een patroonplaat is een mesh, net als een geïmporteerd model: hij is te groeperen, te snijden en te exporteren als STL of 3MF; een STEP-export laat hem weg.
+Een patroonplaat is een exact lichaam: afrondingen, afschuiningen en gaten werken erop en hij gaat mee in de STEP-export. Zeer grote patronen blijven een mesh, die je gewoon kunt groeperen, snijden en als STL of 3MF kunt exporteren.
 
 ## Een fotolijst
 
@@ -354,7 +354,7 @@ Een patroonplaat is een mesh, net als een geïmporteerd model: hij is te groeper
 
 De regel onder de instellingen zegt hoe groot glas, passe-partout en achterwand hoogstens mogen zijn, hoeveel van de afbeelding te zien is en hoe diep de sponning is. Als de sponning meer ruimte nodig heeft dan de lijst heeft, wordt de lijst hoger of breder gebouwd, en ook dat staat in de regel.
 
-Een lijst die groter is dan het printbed kun je voorlopig met {{ui:editor.tool.split}} snijden. Een fotolijst is een mesh, net als een geïmporteerd model: hij is te groeperen, te snijden en te exporteren als STL of 3MF; een STEP-export laat hem weg.
+Een lijst die groter is dan het printbed kun je voorlopig met {{ui:editor.tool.split}} snijden. Een fotolijst met een gladde buitenrand is een exact lichaam: afrondingen, afschuiningen en gaten werken erop en hij gaat mee in de STEP-export. Lijsten met een bewerkte buitenrand blijven een mesh, die je gewoon kunt groeperen, snijden en als STL of 3MF kunt exporteren.
 
 ## Bouwdelen voor modelhuizen
 

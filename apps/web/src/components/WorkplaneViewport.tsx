@@ -3,7 +3,7 @@ import { onTextFontPreview } from "@/lib/fontPreviewEvents";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { useViewBarHidden, VIEW_BAR_COMMAND_EVENT } from "@/lib/viewBarHidden";
 import { useViewBarTwoColumns } from "@/lib/viewBarLayout";
-import { pressedKey } from "@/lib/keyPressed";
+import { isLetterPressed, pressedKey } from "@/lib/keyPressed";
 import { polygonCornerDragPatch } from "@/lib/roundedPolygonGeometry";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import type { TextBlockOptions } from "@/lib/textBlock";
@@ -23,7 +23,7 @@ import { useViewBars } from "@/lib/viewBars";
 import { computeSectionPlaneVector, DEFAULT_SECTION_SETTINGS, getSectionBounds, SECTION_AXES_SHOWN, sectionAxisLetter, sectionAxisVector, sectionFineWindow, sectionFrameFromView, sectionFrameFromWorkplane, sectionOffsetAtEnd, sectionOffsetInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
 import { projectSectionPoint, type SectionBody, type SectionLoop, type SectionPoint } from "@/lib/sectionSvg";
 import { normalizeSectionCutFace, SECTION_CUT_FACES, sectionCapMesh, sectionHatchSpacing, sectionHatchTexture, sectionHatchTurned, sectionHatchUvs, type SectionCutFace } from "@/lib/sectionCaps";
-import { sectionMeasurement, sectionPointToWorld, snapSectionPoint, type SectionSnap } from "@/lib/sectionMeasure";
+import { sectionMeasurement, sectionMeasureShapesChanged, sectionPointToWorld, snapSectionPoint, type SectionSnap } from "@/lib/sectionMeasure";
 import * as THREE from "three";
 import { triangleTouchesRect, type ScreenRect } from "@/lib/screenRectHit";
 import { FramingSquareIcon } from "@/components/FramingSquareIcon";
@@ -101,7 +101,7 @@ import { footprintFollowerPatch, scaledHorizontalShapePatch } from "@/lib/scaleB
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { displayYTurn, insideZ } from "@/lib/displayAxes";
 import { boundsInsideRect, marqueeMode } from "@/lib/marqueeSelection";
-import { slicerLeftTurn } from "@/lib/cameraMouseButtons";
+import { dragButtonBit, dragButtonReleased, slicerLeftTurn } from "@/lib/cameraMouseButtons";
 import { noteForwardedWheel } from "@/lib/wheelZoom";
 import { useSpaceMouse } from "@/components/workplane/useSpaceMouse";
 import { canBeginShapeDrag, handleDimensionLimit, heightHandleLimit, typedDimensionLimit, DEFAULT_SNAP_GRID, effectiveViewSettings, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveShapeDefaultsForNewDesigns, saveWorkspaceDefault, customSnapGridLabel, snapGridForShortcut, snapGridForUnits, snapGridOptions, snapGridStep as snapStep, workplaneSettingsFingerprint, workspaceForUnits, workspaceHydrationSyncDecision, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
@@ -163,7 +163,7 @@ import { followCurvedTextCircleObject, followCurvedTextCircleOverlay, showsCurve
 import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./workplane/CylinderWrapPreviewOverlay";
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
-import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
+import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, pruneProtractorModel, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
 import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
 import { MIN_ELEVATION, MAX_ELEVATION, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, heightPatchesKeepingCenter, patchKeepingFaceAcrossHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
@@ -2548,6 +2548,9 @@ export function WorkplaneViewport({
   const [tapeLengthEditing, setTapeLengthEditing] = useState<{ segmentId: string; x: number; y: number; length: string; axes: Array<{ axis: TapeAxis; text: string }> } | null>(null);
   const [noteOverlay, setNoteOverlay] = useState<NoteOverlayState | null>(null);
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  useEffect(() => {
+    if (editingNoteId && !notes.some((note) => note.id === editingNoteId)) setEditingNoteId(null);
+  }, [editingNoteId, notes]);
   // The note being written and, with the note tool, all of them show at any detail level.
   const shownNotes = useMemo(() => noteOverlay && {
     notes: noteOverlay.notes.filter((note) => noteMode || note.id === editingNoteId || (note.point ? detail.referencePoints : detail.notes)),
@@ -3339,7 +3342,10 @@ export function WorkplaneViewport({
   const [splitPickOverFace, setSplitPickOverFace] = useState(false);
   const splitDragRef = useRef<SplitPlaneDragState | null>(null);
   // The knob of the free mold direction while it is dragged, and the newest preview and callback for the pointer handlers.
-  const moldDragRef = useRef<{ pointerId: number } | null>(null);
+  const moldDragRef = useRef<{ pointerId: number; startDirection: [number, number, number]; moved?: boolean } | null>(null);
+  // The `buttons` bit each pointer's drag began with (dragButtonBit): a drag whose pointerdown reported no button (a Mac
+  // trackpad, Discussion #2838) is not ended by a move with buttons 0, one that did is (#1540).
+  const dragButtonBitsRef = useRef<Map<number, number>>(new Map());
   const moldPreviewRef = useRef(moldPreview);
   moldPreviewRef.current = moldPreview;
   const onMoldDirectionDragRef = useRef(onMoldDirectionDrag);
@@ -4132,12 +4138,15 @@ export function WorkplaneViewport({
     if (!sectionSettings.enabled) setSectionMeasureMode(false);
   }, [sectionSettings.enabled]);
 
+  const sectionMeasureShapesRef = useRef(shapes);
   useEffect(() => {
     const { axis, offset } = sectionSettings;
     const frame = sectionSettings.frame ?? null;
     const current = sectionMeasureRef.current;
-    if (current.axis !== axis || current.offset !== offset || current.frame !== frame) {
-      // A measurement belongs to its plane.
+    const shapesChanged = sectionMeasureShapesChanged(sectionMeasureShapesRef.current, shapes);
+    sectionMeasureShapesRef.current = shapes;
+    if (current.axis !== axis || current.offset !== offset || current.frame !== frame || shapesChanged) {
+      // A measurement belongs to its plane and the bodies cut by it.
       sectionMeasureRef.current = { ...EMPTY_SECTION_MEASURE, axis, offset, frame, loops: [] };
       setSectionMeasureResult(null);
     }
@@ -5526,6 +5535,12 @@ export function WorkplaneViewport({
     state.needsRender = true;
   }, []);
 
+  useEffect(() => {
+    const current = protractorModelRef.current;
+    const next = pruneProtractorModel(current, shapes);
+    if (next !== current) storeProtractorModel(next);
+  }, [shapes, storeProtractorModel]);
+
   /** Opens or puts away the protractor; put away, its measurement goes with it, as nothing of it is saved. */
   const setProtractorActive = useCallback((active: boolean) => {
     protractorOpenRef.current = active;
@@ -6174,6 +6189,7 @@ export function WorkplaneViewport({
       } else {
         setPinnedRotationWheelView(null);
       }
+      dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
       transformRef.current = {
         id: shape.id,
         ids: frame.ids,
@@ -6299,6 +6315,7 @@ export function WorkplaneViewport({
     pivotDragCleanupRef.current?.();
     const marker = event.currentTarget;
     const view = marker.ownerDocument.defaultView ?? window;
+    const expectedButtonBit = dragButtonBit(event);
     capturePointer(marker, event.pointerId);
     marker.classList.add("dragging");
     let latest: THREE.Vector3 | null = null;
@@ -6345,8 +6362,8 @@ export function WorkplaneViewport({
     };
     const move = (moveEvent: PointerEvent) => {
       if (moveEvent.pointerId !== event.pointerId) return;
-      // A mouse or pen moving with no button held cannot be dragging: its release never came (a lost capture is not the end any more, #2838).
-      if ((moveEvent.pointerType === "mouse" || moveEvent.pointerType === "pen") && moveEvent.buttons === 0) { cleanup(true); return; }
+      // A mouse or pen moving with the started button no longer held cannot be dragging (when pointerdown reported the button, #2838).
+      if (dragButtonReleased(moveEvent, expectedButtonBit)) { cleanup(true); return; }
       const point = pivotReferenceAt(moveEvent.clientX, moveEvent.clientY, moveEvent.shiftKey)
         ?? resolvePivotDragPoint(state, moveEvent.clientX, moveEvent.clientY, latest ?? start, moveEvent.shiftKey);
       if (!point) return;
@@ -7703,6 +7720,8 @@ export function WorkplaneViewport({
   }, []);
   // The right-click menu offers a reference point in the middle of the flat face it lands on (#881), and
   // "Centre the view here" on the spot under the pointer, a body's surface or the workplane (Discussion #2198).
+  const onViewCentredAtRef = useRef(onViewCentredAt);
+  onViewCentredAtRef.current = onViewCentredAt;
   const menuPointsAt = useCallback((clientX: number, clientY: number, shapeId: string | null) => {
     const state = threeRef.current;
     if (!state) return {};
@@ -7713,7 +7732,12 @@ export function WorkplaneViewport({
     return {
       ...(facePoint ? { facePoint } : {}),
       ...(pasteAt ? { pasteAt } : {}),
-      ...(centre ? { centreView: () => { if (threeRef.current === state) panCameraTo(state, centre); } } : {}),
+      ...(centre ? { centreView: () => {
+        if (threeRef.current !== state) return;
+        panCameraTo(state, centre);
+        // The plate bar follows, as after a double click (Antigravity, #2849).
+        onViewCentredAtRef.current?.(centre.x, centre.z);
+      } } : {}),
     };
   }, []);
   const highlightKey = highlightIds?.join("\0") ?? "";
@@ -8751,6 +8775,7 @@ export function WorkplaneViewport({
       slicerEmptyPressRef.current = null;
       rightPressRef.current = null;
       tapePointDragRef.current = null;
+      pivotDragCleanupRef.current?.();
       cancelActiveDragRef.current();
       if (rulerDuplicateDragRef.current) {
         rulerDuplicateDragRef.current = null;
@@ -8875,7 +8900,9 @@ export function WorkplaneViewport({
       if (moldPreviewRef.current?.handle && onMoldDirectionDragRef.current && pickMoldHandle(state, event.clientX, event.clientY)) {
         event.preventDefault();
         capturePointer(event.currentTarget, event.pointerId);
-        moldDragRef.current = { pointerId: event.pointerId };
+        const moldUp = moldPreviewRef.current.up;
+        dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
+        moldDragRef.current = { pointerId: event.pointerId, startDirection: [moldUp[0], moldUp[1], moldUp[2]] };
         state.controls.enabled = false;
         onInteractionActiveChange?.(true);
         return;
@@ -8935,6 +8962,7 @@ export function WorkplaneViewport({
         }
         event.preventDefault();
         capturePointer(event.currentTarget, event.pointerId);
+        dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
         splitDragRef.current = { pointerId: event.pointerId, axisOrigin, axisNormal, startParameter, startPosition: plane.position };
         setSplitHandleState("drag");
         state.controls.enabled = false;
@@ -9068,6 +9096,7 @@ export function WorkplaneViewport({
         }
         event.preventDefault();
         capturePointer(event.currentTarget, event.pointerId);
+        dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
         paintLassoRef.current = { pointerId: event.pointerId, points: [[event.clientX - rect.left, event.clientY - rect.top]], region: start };
         setPaintLassoPoints(null);
         state.controls.enabled = false;
@@ -9088,6 +9117,7 @@ export function WorkplaneViewport({
           }
           capturePointer(event.currentTarget, event.pointerId);
           const pressure = event.pointerType === "pen" ? event.pressure : null;
+          dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
           paintBrushRef.current = {
             pointerId: event.pointerId,
             samples: [{ point: pick.point, normal: pick.normal, pressure }],
@@ -9139,6 +9169,7 @@ export function WorkplaneViewport({
         if (paint.mode === "lasso") {
           // The shape is drawn while the button is held; the view stays where it is meanwhile.
           capturePointer(event.currentTarget, event.pointerId);
+          dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
           paintLassoRef.current = { pointerId: event.pointerId, points: [[event.clientX - rect.left, event.clientY - rect.top]] };
           setPaintLassoPoints(null);
           state.controls.enabled = false;
@@ -9309,6 +9340,7 @@ export function WorkplaneViewport({
         } else {
           setPinnedRotationWheelView(null);
         }
+        dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
         transformRef.current = {
           id: handle.id,
           ids: frame.ids,
@@ -9415,6 +9447,7 @@ export function WorkplaneViewport({
         event.preventDefault();
         capturePointer(event.currentTarget, event.pointerId);
         emptyPressRef.current = { x: event.clientX, y: event.clientY };
+        dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
         marqueeRef.current = {
           pointerId: event.pointerId,
           startX,
@@ -9520,6 +9553,7 @@ export function WorkplaneViewport({
         : null;
       const shapeFrame = axisShape ? shapeDragFrameAtGrab(state, event.clientX, event.clientY, id, axisShape, activeWorkplane, toRawPlanePoint) : null;
       setSegmentPaused(true);
+      dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
       dragRef.current = {
         primaryId: id,
         offsetX: shape.x - point.x,
@@ -9693,13 +9727,13 @@ export function WorkplaneViewport({
       // Gehoert die Flaeche gerade der Kamera, hat hier niemand etwas zu
       // schweben oder zu ziehen - die Finger bewegen die Ansicht.
       if (cameraTouchRef.current) return;
-      // A mouse that moves with no button held cannot be dragging: its release never reached us (a Magic Mouse
-      // does that now and then, #1540). End the move, handle drag, box or lasso where it is, as the release would.
+      // A mouse that moves without the button its drag began with cannot be dragging: its release never reached us (a Magic
+      // Mouse does that now and then, #1540). End the move, handle drag, box or lasso where it is, as the release would.
       // Only the mouse's own drag: a pen or finger dragging is not ended by the mouse moving about (Antigravity, round 29).
+      // A drag whose pointerdown reported no button (a Mac trackpad) goes on through moves with buttons 0 (Discussion #2838).
       const mouseOwns = (active: { pointerId: number } | null) => active !== null && active.pointerId === event.pointerId;
       if (
-        (event.pointerType === "mouse" || event.pointerType === "pen") &&
-        event.buttons === 0 &&
+        dragButtonReleased(event, dragButtonBitsRef.current.get(event.pointerId) ?? 1) &&
         // The split plane and the mold's direction too: their lost release left the camera off (Antigravity, round 31).
         (mouseOwns(dragRef.current) || mouseOwns(transformRef.current) || mouseOwns(marqueeRef.current) || mouseOwns(paintLassoRef.current) || mouseOwns(paintBrushRef.current) || mouseOwns(splitDragRef.current) || mouseOwns(moldDragRef.current))
       ) {
@@ -9718,7 +9752,10 @@ export function WorkplaneViewport({
       if (moldDrag && moldHandle && threeRef.current) {
         if (moldDrag.pointerId !== event.pointerId) return;
         const direction = moldHandleDirection(threeRef.current, event.clientX, event.clientY, moldHandle);
-        if (direction) onMoldDirectionDragRef.current?.([direction.x, direction.y, direction.z]);
+        if (direction) {
+          moldDrag.moved = true;
+          onMoldDirectionDragRef.current?.([direction.x, direction.y, direction.z]);
+        }
         return;
       }
       if (splitActiveRef.current) {
@@ -10157,14 +10194,24 @@ export function WorkplaneViewport({
       onInteractionActiveChange?.(false);
       return true;
     }
-    if (moldDragRef.current) {
+    const moldDrag = moldDragRef.current;
+    if (moldDrag) {
       moldDragRef.current = null;
+      // The direction goes back to where it was before the drag, as a handle drag goes back (#440).
+      if (moldDrag.moved) onMoldDirectionDragRef.current?.(moldDrag.startDirection);
       if (state) state.controls.enabled = true;
       onInteractionActiveChange?.(false);
       return true;
     }
-    if (splitDragRef.current) {
+    if (pivotDragCleanupRef.current) {
+      pivotDragCleanupRef.current();
+      return true;
+    }
+    const splitDrag = splitDragRef.current;
+    if (splitDrag) {
       splitDragRef.current = null;
+      // The plane goes back to where it was before the drag, as a handle drag goes back (#440).
+      if (splitDrag.lastPosition !== undefined && splitDrag.lastPosition !== splitDrag.startPosition) onSplitPositionChangeRef.current?.(splitDrag.startPosition);
       setSplitDragReadout(null);
       setSplitHandleState(null);
       if (state) state.controls.enabled = true;
@@ -11249,7 +11296,7 @@ export function WorkplaneViewport({
     if (!viewEscapeRef) return;
     viewEscapeRef.current = () => {
       // A drag in progress keeps the key for the handler below, which cancels the drag.
-      if (transformRef.current || dragRef.current || marqueeRef.current || gridfinityDividerDragRef.current || paintBrushRef.current || paintLassoRef.current) return false;
+      if (transformRef.current || dragRef.current || marqueeRef.current || gridfinityDividerDragRef.current || paintBrushRef.current || paintLassoRef.current || moldDragRef.current || splitDragRef.current || pivotDragCleanupRef.current) return false;
       return escapeViewToolRef.current();
     };
     return () => {
@@ -11278,7 +11325,7 @@ export function WorkplaneViewport({
 
       const key = pressedKey(event);
       let nextSnap: GridSize | null;
-      if (event.key === "Escape" && (transformRef.current || dragRef.current || marqueeRef.current || paintBrushRef.current || paintLassoRef.current || gridfinityDividerDragRef.current)) {
+      if (event.key === "Escape" && (transformRef.current || dragRef.current || marqueeRef.current || moldDragRef.current || splitDragRef.current || pivotDragCleanupRef.current || paintBrushRef.current || paintLassoRef.current || gridfinityDividerDragRef.current)) {
         event.preventDefault();
         markEscapeHandled(event);
         cancelActiveDragRef.current();
@@ -11297,7 +11344,7 @@ export function WorkplaneViewport({
         event.preventDefault();
         chooseSnapGrid(nextSnap);
         onNotice?.(`${t("workspace.snapGrid")}: ${customSnapGridLabel(nextSnap, workspaceRef.current.customSnapGrids) ?? measurementOptionLabel(nextSnap)}`);
-      } else if (event.altKey && !event.ctrlKey && !event.metaKey && (key === "w" || event.code === "KeyW")) {
+      } else if (event.altKey && !event.ctrlKey && !event.metaKey && isLetterPressed(event, "w")) {
         // Ctrl+W would close the tab. Option+W types a sign on the Mac, so the key's position counts too.
         event.preventDefault();
         resetPlacementWorkplane();
@@ -11320,7 +11367,7 @@ export function WorkplaneViewport({
       } else if (key === "p" && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
         event.preventDefault();
         lookOntoWorkplane();
-      } else if (key === "o" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      } else if (key === "o" && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
         event.preventDefault();
         toggleProjection();
       } else if (key === "q" && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {

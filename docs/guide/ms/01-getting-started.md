@@ -93,6 +93,10 @@ Di bahagian bawah tetingkap: {{ui:dashboard.sponsor}} membawa ke halaman tempat 
 Pada skrin kecil, {{ui:focusMode.enter}} memberikan ruang baris tajuk dan pengaki kepada kerja anda: butang dengan dua anak panah yang menghala keluar di penjuru kanan atas, [[Ctrl]]+[[Shift]]+[[F]] atau carian arahan menghidupkannya. Reben bergerak ke atas dan paparan memanjang hingga ke pinggir tetingkap. Satu bar kecil di bawah reben mengekalkan ikon rumah untuk halaman permulaan, tab {{ui:editor.modeGeometry}} dan {{ui:editor.modeSketch}}, kanta pembesar, tetapan dan butang dengan dua anak panah yang menghala ke dalam untuk menamatkan mod fokus; seret bar tersebut pada pemegangnya ke tempat lain, dan klik dua kali pada pemegangnya mengembalikannya ke tempat asal. layerling mengingati pilihan ini dalam pelayar ini, dan apabila pelayar memenuhi keseluruhan skrin (F11), ia bertukar ke mod fokus secara automatik.
 Bar itu juga memaparkan nama reka bentuk; klik padanya untuk menamakan semula reka bentuk tanpa meninggalkan mod fokus.
 
+### Pratonton dan persembahan
+
+Untuk melihat model tanpa editor di sekelilingnya, [[Ctrl]]+[[Alt]]+[[P]] menghidupkan {{ui:viewMode.preview}}: reben, baris tajuk, pengaki, senarai objek, sifat dan bar kamera hilang, manakala satah kerja dengan gridnya dan kiub pandangan kekal. [[Ctrl]]+[[Alt]]+[[F]] menghidupkan {{ui:viewMode.presentation}}: hanya model yang tinggal, tanpa satah kerja dan pilihan, dan pelayar memenuhi skrin, untuk menunjukkan reka bentuk atau untuk tangkapan skrin yang bersih. Kekunci yang sama, [[Esc]] atau butang di kanan atas mengembalikan semuanya seperti asal; kedua-duanya juga ada dalam carian perintah. Ia berfungsi dalam editor 3D, bukan dalam lakaran.
+
 ## Bahagian pertama anda
 
 Sebagai contoh, kita bina sebuah kiub berlubang.

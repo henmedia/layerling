@@ -218,7 +218,7 @@ Grooves, knurling, honeycomb or bumps on a body, for a better grip or for looks:
 
 ![Two cylinders with a surface texture: honeycomb and knurling.](shot:surface-texture)
 
-1. Choose the {{ui:inspector.surfacePattern}}, its {{ui:inspector.surfaceSpacing}} and its {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} says whether it goes into the body or stands out of it. For {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} chooses between {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} and {{ui:surfaceTexture.bumpFlat}}. Under {{ui:inspector.surfaceBumpGrid}} they sit {{ui:surfaceTexture.bumpGridStaggered}}, every other row half a spacing along, or in {{ui:surfaceTexture.bumpGridStraight}}.
+1. Choose the {{ui:inspector.surfacePattern}}, its {{ui:inspector.surfaceSpacing}} and its {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} says whether it goes into the body or stands out of it. For {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} chooses between {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} and {{ui:surfaceTexture.bumpFlat}}. Under {{ui:inspector.surfaceBumpGrid}} they sit {{ui:surfaceTexture.bumpGridStaggered}}, every other row half a spacing along, or in {{ui:surfaceTexture.bumpGridStraight}}. The list shows the patterns in groups: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} and {{ui:inspector.surfacePatternGroupOwn}}.
 2. Under {{ui:inspector.surfaceProjection}}, take {{ui:surfaceTexture.cylinder}} for round bodies such as a cup, a knob or a handle. The pattern runs round the {{ui:inspector.surfaceAxis}}, and the spacing is rounded a little so that a whole number of grooves or cells goes round: the pattern closes without a seam. {{ui:surfaceTexture.allRound}} suits bodies that are not round, {{ui:surfaceTexture.flatProjection}} a lid or a plate seen from above. Leave it at {{ui:surfaceTexture.auto}} and Layerling chooses for you: {{ui:surfaceTexture.cylinder}} on round bodies and on angular ones standing upright such as a box - the pattern then follows the outline and runs round the edges without a seam, a pattern standing out bending round them -, {{ui:surfaceTexture.allRound}} on other angular ones. On a ball, or another body round every way, a pattern laid round the axis is squeezed towards the top and meets there in a star. For {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} and {{ui:surfaceTexture.topographic}} there is {{ui:surfaceTexture.even}} instead, which {{ui:surfaceTexture.auto}} already chooses on a ball and similar domed bodies: the pattern is spread evenly over the surface itself, as large at the top as round the middle. Set {{ui:inspector.surfaceTopFree}} to 0 and it reaches the very top.
 3. Click {{ui:inspector.surfaceApply}}. A large body takes a few seconds; you can keep working meanwhile.
 
@@ -337,7 +337,7 @@ Under {{ui:patties.group.figures}} one figure is repeated - one of the ready one
 
 {{ui:inspector.pattiesSvg}}, below the settings, saves the plate's edge and every figure as a drawing in millimetres, for a laser cutter or a cutting plotter.
 
-A pattern plate is a mesh, like an imported model: it can be grouped, cut and exported as STL or 3MF, and a STEP export leaves it out.
+A pattern plate is an exact body: it takes fillets, chamfers and holes and goes into STEP exports. Very large patterns stay a mesh, which can still be grouped, cut and exported as STL or 3MF.
 
 ## A picture frame
 
@@ -354,7 +354,7 @@ A pattern plate is a mesh, like an imported model: it can be grouped, cut and ex
 
 The line under the settings says what size glass, mat and backing may be at most, how much of the picture shows, and how deep the rabbet is. Where the rabbet needs more room than the moulding has, the moulding is built higher or wider, and the line says so too.
 
-A frame larger than the print bed can be cut with {{ui:editor.tool.split}} for now. A picture frame is a mesh, like an imported model: it can be grouped, cut and exported as STL or 3MF, and a STEP export leaves it out.
+A frame larger than the print bed can be cut with {{ui:editor.tool.split}} for now. A picture frame with a plain outer edge is an exact body: it takes fillets, chamfers and holes and goes into STEP exports. Frames with a patterned outer edge stay a mesh, which can still be grouped, cut and exported as STL or 3MF.
 
 ## Building parts for model houses
 

@@ -219,7 +219,7 @@ Riller, riflinger, bikager eller knopper på et legeme, for bedre greb eller for
 
 ![To cylindre med overfladestruktur: bikube og rifling.](shot:surface-texture)
 
-1. Vælg {{ui:inspector.surfacePattern}}, dets {{ui:inspector.surfaceSpacing}} og dets {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} siger, om mønsteret går ind i legemet eller ud af det. For {{ui:surfaceTexture.bumps}} vælger {{ui:inspector.surfaceBumpShape}} mellem {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} og {{ui:surfaceTexture.bumpFlat}}. Under {{ui:inspector.surfaceBumpGrid}} sidder de {{ui:surfaceTexture.bumpGridStaggered}}, hver anden række en halv afstand forskudt, eller på {{ui:surfaceTexture.bumpGridStraight}}.
+1. Vælg {{ui:inspector.surfacePattern}}, dets {{ui:inspector.surfaceSpacing}} og dets {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} siger, om mønsteret går ind i legemet eller ud af det. For {{ui:surfaceTexture.bumps}} vælger {{ui:inspector.surfaceBumpShape}} mellem {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} og {{ui:surfaceTexture.bumpFlat}}. Under {{ui:inspector.surfaceBumpGrid}} sidder de {{ui:surfaceTexture.bumpGridStaggered}}, hver anden række en halv afstand forskudt, eller på {{ui:surfaceTexture.bumpGridStraight}}. Listen viser mønstrene i grupper: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} og {{ui:inspector.surfacePatternGroupOwn}}.
 2. Under {{ui:inspector.surfaceProjection}} vælger du {{ui:surfaceTexture.cylinder}} til runde legemer som en kop, en knob eller et håndtag. Mønsteret løber omkring {{ui:inspector.surfaceAxis}}, og afstanden rundes en smule, så et helt antal riller eller celler går rundt: mønsteret lukkes uden en søm. {{ui:surfaceTexture.allRound}} passer til legemer, der ikke er runde, {{ui:surfaceTexture.flatProjection}} til et låg eller en plade set fra oven. Lad den stå på {{ui:surfaceTexture.auto}}, så vælger layerling for dig: {{ui:surfaceTexture.cylinder}} på runde legemer og på oprejste kantede som en kasse – så følger mønsteret omridset og løber uden søm rundt om kanterne, og et hævet mønster lægger sig rundet om dem –, {{ui:surfaceTexture.allRound}} på andre kantede. På en kugle eller et andet legeme, der er rundt hele vejen rundt, presses et mønster rundt om aksen sammen mod toppen og mødes dér i en stjerne. Til {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} og {{ui:surfaceTexture.topographic}} findes derfor {{ui:surfaceTexture.even}}, som {{ui:surfaceTexture.auto}} allerede vælger på en kugle og lignende kuplede legemer: mønsteret fordeles jævnt over selve overfladen, lige så stort øverst som på midten. Med {{ui:inspector.surfaceTopFree}} på 0 når det helt til tops.
 3. Klik på {{ui:inspector.surfaceApply}}. Et stort legeme tager nogle få sekunder; du kan fortsætte med at arbejde imens.
 
@@ -338,7 +338,7 @@ Med {{ui:patties.group.figures}} gentages én figur: et hjerte, en dråbe, en m�
 
 {{ui:inspector.pattiesSvg}}, under indstillingerne, gemmer pladens kant og hver figur som en tegning i millimeter, til en laserskærer eller en skæreplotter.
 
-En mønsterplade er et mesh ligesom en importeret model: den kan grupperes, skæres og eksporteres som STL eller 3MF; en STEP-eksport springer den over.
+En mønsterplade er et præcist legeme: den tager afrundinger, affasninger og huller og kommer med i STEP-eksporten. Meget store mønstre forbliver et mesh, som stadig kan grupperes, skæres og eksporteres som STL eller 3MF.
 
 ## En billedramme
 
@@ -355,7 +355,7 @@ En mønsterplade er et mesh ligesom en importeret model: den kan grupperes, skæ
 
 Linjen under indstillingerne fortæller, hvor store glas, passepartout og bagplade højst må være, hvor meget af billedet der ses, og hvor dyb falsen er. Hvis falsen skal bruge mere plads, end listen har, bygges listen højere eller bredere, og det står også i linjen.
 
-En ramme, der er større end printpladen, kan indtil videre skæres med {{ui:editor.tool.split}}. En billedramme er et mesh ligesom en importeret model: den kan grupperes, skæres og eksporteres som STL eller 3MF; en STEP-eksport springer den over.
+En ramme, der er større end printpladen, kan indtil videre skæres med {{ui:editor.tool.split}}. En billedramme med glat yderkant er et præcist legeme: den tager afrundinger, affasninger og huller og kommer med i STEP-eksporten. Rammer med mønstret yderkant forbliver et mesh, som stadig kan grupperes, skæres og eksporteres som STL eller 3MF.
 
 ## Bygningsdele til modelhuse
 

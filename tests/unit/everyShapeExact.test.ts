@@ -9,11 +9,7 @@ import type { ShapeKind } from "@/types/layerling";
  * shape without its exact body fails here; the few below are known and waiting for theirs.
  */
 const WAITING_FOR_AN_EXACT_BODY: ReadonlySet<ShapeKind> = new Set<ShapeKind>([
-  // Asked of their module's author (twelfth pass): each needs a builder of its own.
-  "pictureFrame",
-  "archPart",
-  "patties",
-  "skadis",
+  // None now: picture frame, model house parts, patties and the SKÅDIS hook got theirs from their module's author (19.12.2026).
 ]);
 
 /** Shapes that are no body to export: the ruler measures, a scribble and a sketch are drawn freely. */

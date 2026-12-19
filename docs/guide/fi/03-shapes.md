@@ -217,7 +217,7 @@ Urat, uurteitus, hunajakenno tai kohoumat kappaleessa parempaa otetta tai ulkon�
 
 ![Kaksi sylinteriä pintakuvioinnilla: hunajakenno ja uurteitus.](shot:surface-texture)
 
-1. Valitse {{ui:inspector.surfacePattern}}, sen {{ui:inspector.surfaceSpacing}} ja {{ui:inspector.surfaceDepth}}. Asetus {{ui:inspector.surfaceDirection}} määrää, uppoaako kuvio kappaleeseen vai nouseeko se siitä ulos. Kuviolla {{ui:surfaceTexture.bumps}} asetus {{ui:inspector.surfaceBumpShape}} valitsee vaihtoehdoista {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} ja {{ui:surfaceTexture.bumpFlat}}. Kohdassa {{ui:inspector.surfaceBumpGrid}} ne asettuvat tilaan {{ui:surfaceTexture.bumpGridStaggered}}, jossa joka toinen rivi on puolen välin verran sivussa, tai tilaan {{ui:surfaceTexture.bumpGridStraight}}.
+1. Valitse {{ui:inspector.surfacePattern}}, sen {{ui:inspector.surfaceSpacing}} ja {{ui:inspector.surfaceDepth}}. Asetus {{ui:inspector.surfaceDirection}} määrää, uppoaako kuvio kappaleeseen vai nouseeko se siitä ulos. Kuviolla {{ui:surfaceTexture.bumps}} asetus {{ui:inspector.surfaceBumpShape}} valitsee vaihtoehdoista {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} ja {{ui:surfaceTexture.bumpFlat}}. Kohdassa {{ui:inspector.surfaceBumpGrid}} ne asettuvat tilaan {{ui:surfaceTexture.bumpGridStaggered}}, jossa joka toinen rivi on puolen välin verran sivussa, tai tilaan {{ui:surfaceTexture.bumpGridStraight}}. Luettelo näyttää kuviot ryhmissä: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} ja {{ui:inspector.surfacePatternGroupOwn}}.
 2. Valitse kohdasta {{ui:inspector.surfaceProjection}} vaihtoehto {{ui:surfaceTexture.cylinder}} pyöreille kappaleille, kuten kupille, nupille tai kahvalle. Kuvio kiertää valittua akselia ({{ui:inspector.surfaceAxis}}), ja väli pyöristyy hieman niin, että ympäri kulkee kokonainen määrä uria tai soluja: kuvio sulkeutuu ilman saumaa. Vaihtoehto {{ui:surfaceTexture.allRound}} sopii kappaleille, jotka eivät ole pyöreitä, ja {{ui:surfaceTexture.flatProjection}} ylhäältä katsottuna kannelle tai levylle. Jätä asetukseksi {{ui:surfaceTexture.auto}}, niin layerling valitsee puolestasi: pyöreillä kappaleilla ja pystyssä seisovilla kulmikkailla kappaleilla kuten laatikolla käytetään tilaa {{ui:surfaceTexture.cylinder}} – kuvio seuraa tällöin ääriviivaa ja kulkee saumattomasti särmien yli, ja kohokuvio taipuu niiden ympäri –, muilla kulmikkailla kappaleilla tilaa {{ui:surfaceTexture.allRound}}. Pallolla tai muulla joka suuntaan pyöreällä kappaleella akselin ympäri kulkeva kuvio puristuu ylöspäin kokoon ja kohtaa huipulla tähtenä. Kuvioille {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} ja {{ui:surfaceTexture.topographic}} on siksi {{ui:surfaceTexture.even}}, jonka {{ui:surfaceTexture.auto}} valitsee jo pallolla ja muilla kupumaisilla kappaleilla: kuvio jaetaan tasaisesti itse pinnalle, ylhäällä yhtä suurena kuin keskellä. Kun {{ui:inspector.surfaceTopFree}} on 0, kuvio ulottuu aivan ylös asti.
 3. Napsauta {{ui:inspector.surfaceApply}}. Suuri kappale vie muutaman sekunnin; voit jatkaa työskentelyä sillä välin.
 
@@ -336,7 +336,7 @@ Vaihtoehto {{ui:patties.outline.fan}} kohdassa {{ui:prop.pattiesOutline}} tekee 
 
 Asetusten alapuolella oleva {{ui:inspector.pattiesSvg}} tallentaa levyn reunan ja jokaisen hahmon piirroksena millimetreinä laserleikkuria tai leikkuupiirturia varten.
 
-Kuviolevy on kolmioverkko kuten tuotu malli: sen voi ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona, ja STEP-vienti jättää sen pois.
+Kuviolevy on tarkka kappale: siihen toimivat pyöristykset, viisteet ja aukot, ja se tulee mukaan STEP-vientiin. Hyvin suuret kuviot pysyvät kolmioverkkona, jonka voi edelleen ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona.
 
 ## Kuvakehys
 
@@ -353,7 +353,7 @@ Kuviolevy on kolmioverkko kuten tuotu malli: sen voi ryhmitellä, leikata ja vie
 
 Asetusten alla oleva rivi kertoo, kuinka suuria lasi, paspatuuri ja taustalevy saavat enintään olla, kuinka paljon kuvasta näkyy ja kuinka syvä falsi on. Jos falsi tarvitsee enemmän tilaa kuin listassa on, lista rakennetaan korkeammaksi tai leveämmäksi, ja rivi kertoo senkin.
 
-Tulostusalustaa suuremman kehyksen voi toistaiseksi jakaa työkalulla {{ui:editor.tool.split}}. Kuvakehys on kolmioverkko kuten tuotu malli: sen voi ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona, ja STEP-vienti jättää sen pois.
+Tulostusalustaa suuremman kehyksen voi toistaiseksi jakaa työkalulla {{ui:editor.tool.split}}. Sileäreunainen kuvakehys on tarkka kappale: siihen toimivat pyöristykset, viisteet ja aukot, ja se tulee mukaan STEP-vientiin. Kuvioreunaiset kehykset pysyvät kolmioverkkona, jonka voi edelleen ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona.
 
 ## Rakennusosia pienoistaloihin
 

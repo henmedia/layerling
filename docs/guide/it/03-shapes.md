@@ -217,7 +217,7 @@ Scanalature, zigrinatura, nido d'ape o rilievi su un corpo, per una presa miglio
 
 ![Due cilindri con una texture della superficie: nido d'ape e zigrinatura.](shot:surface-texture)
 
-1. Scegli il {{ui:inspector.surfacePattern}}, la sua {{ui:inspector.surfaceSpacing}} e la sua {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} dice se entra nel corpo o ne sporge. Per {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} sceglie tra {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} e {{ui:surfaceTexture.bumpFlat}}. In {{ui:inspector.surfaceBumpGrid}} stanno {{ui:surfaceTexture.bumpGridStaggered}}, ogni seconda fila spostata di mezza spaziatura, oppure in {{ui:surfaceTexture.bumpGridStraight}}.
+1. Scegli il {{ui:inspector.surfacePattern}}, la sua {{ui:inspector.surfaceSpacing}} e la sua {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} dice se entra nel corpo o ne sporge. Per {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} sceglie tra {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} e {{ui:surfaceTexture.bumpFlat}}. In {{ui:inspector.surfaceBumpGrid}} stanno {{ui:surfaceTexture.bumpGridStaggered}}, ogni seconda fila spostata di mezza spaziatura, oppure in {{ui:surfaceTexture.bumpGridStraight}}. L'elenco mostra i motivi in gruppi: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} e {{ui:inspector.surfacePatternGroupOwn}}.
 2. In {{ui:inspector.surfaceProjection}}, prendi {{ui:surfaceTexture.cylinder}} per corpi rotondi come una tazza, una manopola o un manico. Il motivo gira attorno all'{{ui:inspector.surfaceAxis}}, e la spaziatura viene arrotondata un poco perché ci stia un numero intero di scanalature o celle: il motivo si chiude senza giunzione. {{ui:surfaceTexture.allRound}} va bene per corpi non rotondi, {{ui:surfaceTexture.flatProjection}} per un coperchio o una piastra visti dall'alto. Lascialo su {{ui:surfaceTexture.auto}} e Layerling sceglie per te: {{ui:surfaceTexture.cylinder}} sui corpi rotondi e su quelli spigolosi in piedi come una scatola (il motivo segue allora il contorno e gira attorno agli spigoli senza giunzione; un motivo in rilievo vi si piega attorno), {{ui:surfaceTexture.allRound}} sugli altri corpi spigolosi. Su una sfera o un altro corpo tondo da ogni lato, un motivo disposto attorno all'asse si stringe verso l'alto e lì si incontra in una stella. Per {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} e {{ui:surfaceTexture.topographic}} c'è {{ui:surfaceTexture.even}}, che {{ui:surfaceTexture.auto}} sceglie già su una sfera e su corpi a cupola simili: il motivo viene distribuito uniformemente sulla superficie stessa, grande in alto quanto al centro. Con {{ui:inspector.surfaceTopFree}} su 0 arriva fino in cima.
 3. Fai clic su {{ui:inspector.surfaceApply}}. Un corpo grande richiede qualche secondo; nel frattempo puoi continuare a lavorare.
 
@@ -336,7 +336,7 @@ Con {{ui:patties.group.figures}} viene ripetuta una sola figura: un cuore, una g
 
 {{ui:inspector.pattiesSvg}}, sotto le impostazioni, salva il bordo della piastra e ogni figura come disegno in millimetri, per un taglio laser o un plotter da taglio.
 
-Una piastra a motivo è una mesh, come un modello importato: si può raggruppare, tagliare ed esportare come STL o 3MF; un'esportazione STEP la tralascia.
+Una piastra a motivo è un corpo esatto: accetta raccordi, smussi e fori ed entra nell'esportazione STEP. I motivi molto grandi restano una mesh, che si può comunque raggruppare, tagliare ed esportare come STL o 3MF.
 
 ## Una cornice
 
@@ -353,7 +353,7 @@ Una piastra a motivo è una mesh, come un modello importato: si può raggruppare
 
 La riga sotto le impostazioni dice quanto possono essere grandi al massimo vetro, passe-partout e retro, quanto si vede dell'immagine e quanto è profonda la battuta. Se la battuta richiede più spazio di quello che l'asta ha, l'asta viene costruita più alta o più larga, e anche questo è indicato nella riga.
 
-Per ora una cornice più grande del piano di stampa si può tagliare con {{ui:editor.tool.split}}. Una cornice è una mesh, come un modello importato: si può raggruppare, tagliare ed esportare come STL o 3MF; un'esportazione STEP la tralascia.
+Per ora una cornice più grande del piano di stampa si può tagliare con {{ui:editor.tool.split}}. Una cornice con bordo esterno liscio è un corpo esatto: accetta raccordi, smussi e fori ed entra nell'esportazione STEP. Le cornici con bordo esterno decorato restano una mesh, che si può comunque raggruppare, tagliare ed esportare come STL o 3MF.
 
 ## Elementi per case in miniatura
 

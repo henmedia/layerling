@@ -37,10 +37,11 @@ describe("a prism stretched along its height, with the real OCCT kernel", () => 
     const faces = kernel.getSubShapes(exact!, "face");
     const top = shellOpeningFacesBySide(kernel, exact!, faces, ["top"]);
     expect(top.get("top")?.length).toBe(1);
-    // What it was before: the scaled body's planes are splines.
+    expect(kernel.surfaceType(top.get("top")![0])).toBe("plane");
+    // What it was before: the scaled body's planes are splines, not analytic planes.
     const general = applyCadTransform(kernel, solid, transform);
     const generalFaces = kernel.getSubShapes(general, "face");
-    expect(shellOpeningFacesBySide(kernel, general, generalFaces, ["top"]).get("top")?.length).toBe(0);
+    expect(generalFaces.filter((face) => kernel.surfaceType(face) === "plane")).toHaveLength(0);
   });
 
   it("follows the stretch's lift when the body does not stand on y = 0", () => {

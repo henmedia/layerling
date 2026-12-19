@@ -182,6 +182,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_delete_custom_shape` | remove uma forma personalizada; os corpos já inseridos permanecem |
 | `layerling_show_workplane` | oculta e mostra o plano de trabalho com a grade, para uma foto do lado de baixo por exemplo (somente a vista) |
 | `layerling_focus_mode` | liga e desliga o modo foco: esconde a barra de título e o rodapé para dar mais espaço (somente a moldura do editor) |
+| `layerling_view_mode` | liga e desliga a pré-visualização (barras e painéis somem, o plano de trabalho fica) ou a apresentação (só o modelo, tela cheia) |
 | `layerling_detail_level` | lê ou define o nível de detalhe do editor ou do esboço: quantos guias visuais são desenhados ao redor do modelo (somente a vista) |
 | `layerling_set_section_view` | corta a vista ao longo de um plano para olhar por dentro (somente a vista, nada é cortado de verdade) |
 | `layerling_measurements` | mostra ou oculta as medidas da trena e as lista com os comprimentos, oculta ou mostra as medidas ao redor da seleção como [[Q]], e digita um comprimento para uma delas, o que move o corpo na ponta como um clique no número dela |

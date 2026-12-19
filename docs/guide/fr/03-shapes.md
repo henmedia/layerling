@@ -217,7 +217,7 @@ Des rainures, un moletage, un nid d'abeille ou des picots sur un corps, pour une
 
 ![Deux cylindres avec une texture de surface : nid d'abeille et moletage.](shot:surface-texture)
 
-1. Choisissez le {{ui:inspector.surfacePattern}}, son {{ui:inspector.surfaceSpacing}} et sa {{ui:inspector.surfaceDepth}}. Le {{ui:inspector.surfaceDirection}} indique s'il entre dans le corps ou en ressort. Pour les {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} propose {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} et {{ui:surfaceTexture.bumpFlat}}. Sous {{ui:inspector.surfaceBumpGrid}}, ils sont {{ui:surfaceTexture.bumpGridStaggered}}, une rangée sur deux décalée d'un demi-espacement, ou en {{ui:surfaceTexture.bumpGridStraight}}.
+1. Choisissez le {{ui:inspector.surfacePattern}}, son {{ui:inspector.surfaceSpacing}} et sa {{ui:inspector.surfaceDepth}}. Le {{ui:inspector.surfaceDirection}} indique s'il entre dans le corps ou en ressort. Pour les {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} propose {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} et {{ui:surfaceTexture.bumpFlat}}. Sous {{ui:inspector.surfaceBumpGrid}}, ils sont {{ui:surfaceTexture.bumpGridStaggered}}, une rangée sur deux décalée d'un demi-espacement, ou en {{ui:surfaceTexture.bumpGridStraight}}. La liste présente les motifs par groupes : {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} et {{ui:inspector.surfacePatternGroupOwn}}.
 2. Sous {{ui:inspector.surfaceProjection}}, prenez {{ui:surfaceTexture.cylinder}} pour les corps ronds comme une tasse, un bouton ou une poignée. Le motif fait le tour de l'{{ui:inspector.surfaceAxis}}, et le pas est un peu arrondi pour qu'un nombre entier de rainures ou de cellules fasse le tour : le motif se referme sans jointure. {{ui:surfaceTexture.allRound}} convient aux corps qui ne sont pas ronds, {{ui:surfaceTexture.flatProjection}} à un couvercle ou une plaque vus de dessus. Laissez {{ui:surfaceTexture.auto}} et Layerling choisit pour vous : {{ui:surfaceTexture.cylinder}} sur les corps ronds et sur les corps anguleux debout comme une boîte – le motif suit alors le contour et fait le tour des arêtes sans jointure, un motif en relief s'y arrondit –, {{ui:surfaceTexture.allRound}} sur les autres corps anguleux. Sur une sphère ou un autre corps arrondi de tous côtés, un motif posé autour de l'axe se resserre vers le haut et s'y rejoint en étoile. Pour {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} et {{ui:surfaceTexture.topographic}}, il y a {{ui:surfaceTexture.even}}, que {{ui:surfaceTexture.auto}} choisit déjà sur une sphère et les corps bombés semblables : le motif est réparti uniformément sur la surface elle-même, aussi grand en haut qu'au milieu. Avec {{ui:inspector.surfaceTopFree}} à 0, il va jusqu'au sommet.
 3. Cliquez sur {{ui:inspector.surfaceApply}}. Un grand corps demande quelques secondes ; vous pouvez continuer à travailler pendant ce temps.
 
@@ -336,7 +336,7 @@ Avec {{ui:patties.group.figures}}, une seule figure est répétée : un cœur, u
 
 {{ui:inspector.pattiesSvg}}, sous les réglages, enregistre le bord de la plaque et chaque figure sous forme de dessin en millimètres, pour une découpeuse laser ou un plotter de découpe.
 
-Une plaque à motif est un maillage, comme un modèle importé : elle se groupe, se coupe et s'exporte en STL ou 3MF ; un export STEP la laisse de côté.
+Une plaque à motif est un corps exact : elle accepte congés, chanfreins et perçages et passe dans l'export STEP. Les motifs très grands restent un maillage, qui se groupe, se coupe et s'exporte en STL ou 3MF.
 
 ## Un cadre photo
 
@@ -353,7 +353,7 @@ Une plaque à motif est un maillage, comme un modèle importé : elle se groupe,
 
 La ligne sous les réglages indique la taille maximale de la vitre, du passe-partout et du fond, la partie visible de l'image et la profondeur de la feuillure. Quand la feuillure demande plus de place que la moulure n'en a, la moulure est construite plus haute ou plus large, et la ligne le signale aussi.
 
-Pour l'instant, un cadre plus grand que le plateau d'impression peut être coupé avec {{ui:editor.tool.split}}. Un cadre photo est un maillage, comme un modèle importé : il se groupe, se coupe et s'exporte en STL ou 3MF ; un export STEP le laisse de côté.
+Pour l'instant, un cadre plus grand que le plateau d'impression peut être coupé avec {{ui:editor.tool.split}}. Un cadre photo au bord extérieur lisse est un corps exact : il accepte congés, chanfreins et perçages et passe dans l'export STEP. Les cadres à bord extérieur décoré restent un maillage, qui se groupe, se coupe et s'exporte en STL ou 3MF.
 
 ## Éléments pour maisons miniatures
 

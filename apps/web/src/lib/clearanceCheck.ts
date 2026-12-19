@@ -47,6 +47,11 @@ export type ClearanceOptions = {
   searchLength: number;
   /** At most this many triangles in a pair; a pair above it is not checked (see ClearanceResult.unchecked). */
   triangleLimit: number;
+  /**
+   * The middles of the build plates in the scene (x, z) when the design has more than one: parts on different plates
+   * print separately and are never compared against each other. Null or one: the design is one plate.
+   */
+  plateCenters?: Array<[number, number]> | null;
 };
 
 export type ClearancePart = {
@@ -98,6 +103,9 @@ export function normalizeClearanceOptions(given: Partial<ClearanceOptions> = {})
     splitParts: given.splitParts !== false,
     searchLength: number(given.searchLength, CLEARANCE_SEARCH_MM, [0.1, 100]),
     triangleLimit: Math.round(number(given.triangleLimit, 250_000, [1_000, 10_000_000])),
+    plateCenters: Array.isArray(given.plateCenters) && given.plateCenters.length > 1
+      && given.plateCenters.every((center) => Array.isArray(center) && center.length === 2 && center.every((value) => typeof value === "number" && Number.isFinite(value)))
+      ? (given.plateCenters as Array<[number, number]>) : null,
   };
 }
 
@@ -216,7 +224,7 @@ function cutBodyShape(shape: WorkplaneShape, mesh: MeshData): WorkplaneShape | n
 }
 
 /** `geometry` is built the first time a pair near enough needs it: parts far from every other never get their tree. */
-type Part = ClearancePart & { solid: ManifoldSolid; geometry: THREE.BufferGeometry | null };
+type Part = ClearancePart & { solid: ManifoldSolid; geometry: THREE.BufferGeometry | null; plate: number };
 
 function partGeometry(part: Part) {
   return (part.geometry ??= closestPointGeometry(part.solid));
@@ -395,6 +403,16 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
       if (!solid) continue;
       created.push(solid);
       if (solid.status() !== "NoError" || solid.numTri() === 0) continue;
+      const centers = options.plateCenters;
+      let plate = 0;
+      if (centers && centers.length > 1) {
+        const wholeBox = boxOf(solid);
+        const x = (wholeBox.min[0] + wholeBox.max[0]) / 2;
+        const z = (wholeBox.min[2] + wholeBox.max[2]) / 2;
+        centers.forEach(([cx, cz], index) => {
+          if (Math.hypot(x - cx, z - cz) < Math.hypot(x - centers[plate][0], z - centers[plate][1])) plate = index;
+        });
+      }
       const pieces = options.splitParts ? separateParts(runtime, solid, created) : [solid];
       pieces.forEach((piece, index) => {
         const part = pieces.length > 1 ? index + 1 : null;
@@ -407,15 +425,20 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
           triangles: piece.numTri(),
           solid: piece,
           geometry: null,
+          plate,
         });
       });
     }
-    const result: ClearanceResult = { ...empty, parts: parts.map(({ solid: _solid, geometry: _geometry, ...part }) => part), tooFew: parts.length < 2 };
+    const perPlate = new Map<number, number>();
+    for (const part of parts) perPlate.set(part.plate, (perPlate.get(part.plate) ?? 0) + 1);
+    const hasSamePlatePair = [...perPlate.values()].some((count) => count >= 2);
+    const result: ClearanceResult = { ...empty, parts: parts.map(({ solid: _solid, geometry: _geometry, plate: _plate, ...part }) => part), tooFew: !hasSamePlatePair };
     const identity = new THREE.Matrix4();
     const shapeOf = new Map(shapes.map((shape) => [shape.id, shape]));
     for (let i = 0; i < parts.length; i += 1) {
       for (let j = i + 1; j < parts.length; j += 1) {
         const a = parts[i], b = parts[j];
+        if (a.plate !== b.plate) continue;
         // A support rib and the part it holds (Discussion #1385): its bridges reach into the part on purpose.
         const shapeA = shapeOf.get(a.id), shapeB = shapeOf.get(b.id);
         if (shapeA && shapeB && supportRibHolds(shapeA, shapeB)) continue;

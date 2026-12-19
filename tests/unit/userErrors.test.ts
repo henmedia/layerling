@@ -26,6 +26,9 @@ describe("error messages for people", () => {
     const cases: Array<[string, keyof typeof MESSAGES_DE]> = [
       ["The exact Hirth joint is not valid after placing it", "error.exactBodyInvalid"],
       ["The exact Gridfinity body does not match the shape (width)", "error.exactBodyInvalid"],
+      ["The exact picture frame does not match the shape (volume)", "error.exactBodyInvalid"],
+      ["The exact building part is not valid after placing it", "error.exactBodyInvalid"],
+      ["The exact latch is not valid after placing it", "error.exactBodyInvalid"],
       ["The imported STEP body does not match the shape (depth)", "error.exactBodyInvalid"],
       ["The Hirth joint is not a valid solid", "error.solidNotValid"],
       ["The grating platform has no pieces", "error.solidNotValid"],

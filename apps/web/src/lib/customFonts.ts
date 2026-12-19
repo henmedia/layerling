@@ -676,8 +676,15 @@ export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string,
   const nonBlank = (value: string | undefined) => (value?.replace(/[\u0000-\u001f]/g, "").trim() ? value : undefined);
   const englishOrFirst = (record: Record<string, string> | undefined) =>
     nonBlank(record?.en) ?? (record ? Object.values(record).find((value) => nonBlank(value)) : undefined);
+  // opentype.js 2 keeps the names per platform; 1.x merged them by language, so an English name on any platform came
+  // first. Look for English on every platform before taking the first name of any language.
   const fontNameField = (key: string) => {
-    for (const platform of [font.names?.windows, font.names?.macintosh, font.names?.unicode]) {
+    const platforms = [font.names?.windows, font.names?.macintosh, font.names?.unicode];
+    for (const platform of platforms) {
+      const value = nonBlank(platform?.[key]?.en);
+      if (value) return value;
+    }
+    for (const platform of platforms) {
       const value = englishOrFirst(platform?.[key]);
       if (value) return value;
     }

@@ -93,6 +93,10 @@ No rodapé você encontra: {{ui:dashboard.sponsor}}, que leva à página onde vo
 Em uma tela pequena, o {{ui:focusMode.enter}} deixa a linha do título e o rodapé para o trabalho: o botão com as duas setas para fora no canto superior direito, [[Ctrl]]+[[Shift]]+[[F]] ou a busca de comandos o ativam. A faixa de opções sobe e a vista chega até a borda da janela. Uma pequena barra abaixo da faixa mantém a casinha para a página inicial, as abas {{ui:editor.modeGeometry}} e {{ui:editor.modeSketch}}, a lupa, as configurações e o botão com as duas setas para dentro, que encerra o modo; arraste a barra pela alça para outro lugar, e um clique duplo na alça a devolve. O layerling lembra a escolha neste navegador e, enquanto o navegador ocupa a tela inteira (F11), passa sozinho para o modo foco.
 A barra também mostra o nome do design; clique nele para renomeá-lo sem sair do modo foco.
 
+### Pré-visualização e apresentação
+
+Para olhar o modelo sem o editor em volta, [[Ctrl]]+[[Alt]]+[[P]] liga a {{ui:viewMode.preview}}: a faixa de opções, a linha do título, o rodapé, a lista de objetos, as propriedades e a barra da câmera somem, e o plano de trabalho com sua grade e o cubo de visualização ficam. [[Ctrl]]+[[Alt]]+[[F]] liga a {{ui:viewMode.presentation}}: só o modelo fica, sem plano de trabalho nem seleção, e o navegador ocupa a tela, para mostrar um projeto ou para uma captura de tela limpa. A mesma tecla, [[Esc]] ou o botão no canto superior direito devolve tudo como estava; os dois também estão na busca de comandos. Funcionam no editor 3D, não em um esboço.
+
 ## Sua primeira peça
 
 Por exemplo, vamos montar um cubo com um furo.

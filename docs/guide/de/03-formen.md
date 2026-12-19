@@ -218,7 +218,7 @@ Rillen, Rändel, Waben oder Noppen auf einem Körper, für besseren Halt oder f�
 
 ![Zwei Zylinder mit aufgebrachter Oberfläche: Waben und Rändel.](shot:surface-texture)
 
-1. Wähle das {{ui:inspector.surfacePattern}}, seinen {{ui:inspector.surfaceSpacing}} und seine {{ui:inspector.surfaceDepth}}. Die {{ui:inspector.surfaceDirection}} sagt, ob es in den Körper hineingeht oder aus ihm heraussteht. Bei {{ui:surfaceTexture.bumps}} wählst du unter {{ui:inspector.surfaceBumpShape}} zwischen {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} und {{ui:surfaceTexture.bumpFlat}}. Unter {{ui:inspector.surfaceBumpGrid}} sitzen sie {{ui:surfaceTexture.bumpGridStaggered}}, jede zweite Reihe um einen halben Abstand verschoben, oder in {{ui:surfaceTexture.bumpGridStraight}}.
+1. Wähle das {{ui:inspector.surfacePattern}}, seinen {{ui:inspector.surfaceSpacing}} und seine {{ui:inspector.surfaceDepth}}. Die {{ui:inspector.surfaceDirection}} sagt, ob es in den Körper hineingeht oder aus ihm heraussteht. Bei {{ui:surfaceTexture.bumps}} wählst du unter {{ui:inspector.surfaceBumpShape}} zwischen {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} und {{ui:surfaceTexture.bumpFlat}}. Unter {{ui:inspector.surfaceBumpGrid}} sitzen sie {{ui:surfaceTexture.bumpGridStaggered}}, jede zweite Reihe um einen halben Abstand verschoben, oder in {{ui:surfaceTexture.bumpGridStraight}}. Die Liste zeigt die Muster in Gruppen: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} und {{ui:inspector.surfacePatternGroupOwn}}.
 2. Unter {{ui:inspector.surfaceProjection}} nimmst du {{ui:surfaceTexture.cylinder}} für runde Körper wie einen Becher, einen Drehknopf oder einen Griff. Das Muster läuft um die {{ui:inspector.surfaceAxis}}, und der Abstand wird ein wenig gerundet, damit eine ganze Zahl Rillen oder Zellen herumgeht: Das Muster schließt ohne Naht. {{ui:surfaceTexture.allRound}} passt für Körper, die nicht rund sind, {{ui:surfaceTexture.flatProjection}} für einen Deckel oder eine Platte, von oben gesehen. Lässt du {{ui:surfaceTexture.auto}} stehen, wählt Layerling selbst: {{ui:surfaceTexture.cylinder}} bei runden Körpern und bei eckigen, die aufrecht stehen, wie einem Quader – dann folgt das Muster dem Umriss und läuft ohne Naht um die Kanten herum, ein erhabenes Muster legt sich gerundet um sie –, {{ui:surfaceTexture.allRound}} bei anderen eckigen Körpern. Auf einer Kugel oder einem anderen rundum runden Körper wird ein Muster, das um die Achse läuft, nach oben hin zusammengedrückt und trifft sich dort in einem Stern. Für {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} und {{ui:surfaceTexture.topographic}} gibt es dafür {{ui:surfaceTexture.even}}, das {{ui:surfaceTexture.auto}} auf einer Kugel und ähnlichen gewölbten Körpern bereits selbst wählt: Das Muster wird gleichmäßig über die Oberfläche selbst verteilt, oben so groß wie in der Mitte. Mit {{ui:inspector.surfaceTopFree}} auf 0 reicht es bis ganz nach oben.
 3. Klicke auf {{ui:inspector.surfaceApply}}. Ein großer Körper braucht ein paar Sekunden; du kannst währenddessen weiterarbeiten.
 
@@ -337,7 +337,7 @@ Unter {{ui:patties.group.figures}} wird eine Figur wiederholt – eine der ferti
 
 {{ui:inspector.pattiesSvg}}, unter den Einstellungen, speichert den Rand der Platte und jede Figur als Zeichnung in Millimetern, für Laser oder Schneidplotter.
 
-Eine Musterplatte ist ein Netz wie ein importiertes Modell: Sie lässt sich gruppieren, schneiden und als STL oder 3MF exportieren; ein STEP-Export lässt sie aus.
+Eine Musterplatte ist ein exakter Körper: Sie nimmt Rundungen, Fasen und Aussparungen an und geht in den STEP-Export. Sehr große Muster bleiben ein Netz, das sich wie gewohnt gruppieren, schneiden und als STL oder 3MF exportieren lässt.
 
 ## Ein Bilderrahmen
 
@@ -354,7 +354,7 @@ Eine Musterplatte ist ein Netz wie ein importiertes Modell: Sie lässt sich grup
 
 Die Zeile unter den Einstellungen sagt, wie groß Glas, Passepartout und Rückwand höchstens sein dürfen, wie viel vom Bild zu sehen ist und wie tief der Falz ist. Braucht der Falz mehr Platz, als die Leiste hat, wird die Leiste höher oder breiter gebaut, und auch das steht in der Zeile.
 
-Einen Rahmen, der größer als das Druckbett ist, kannst du vorerst mit {{ui:editor.tool.split}} teilen. Ein Bilderrahmen ist ein Netz wie ein importiertes Modell: Er lässt sich gruppieren, schneiden und als STL oder 3MF exportieren; ein STEP-Export lässt ihn aus.
+Einen Rahmen, der größer als das Druckbett ist, kannst du vorerst mit {{ui:editor.tool.split}} teilen. Ein Bilderrahmen mit glattem Außenrand ist ein exakter Körper: Er nimmt Rundungen, Fasen und Aussparungen an und geht in den STEP-Export. Rahmen mit verziertem Außenrand bleiben ein Netz, das sich wie gewohnt gruppieren, schneiden und als STL oder 3MF exportieren lässt.
 
 ## Bauteile für Modellhäuser
 

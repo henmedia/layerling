@@ -217,7 +217,7 @@ Daha iyi bir tutuş veya görünüm için bir gövde üzerinde oluklar, tırtıl
 
 ![Yüzey dokulu iki silindir: bal peteği ve tırtıl.](shot:surface-texture)
 
-1. {{ui:inspector.surfacePattern}}, {{ui:inspector.surfaceSpacing}} ve {{ui:inspector.surfaceDepth}} ayarlarını seçin. {{ui:inspector.surfaceDirection}}, desenin gövdenin içine doğru mu yoksa dışına doğru mu işleneceğini belirler. {{ui:surfaceTexture.bumps}} deseninde {{ui:inspector.surfaceBumpShape}} ayarı; {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} ve {{ui:surfaceTexture.bumpFlat}} seçenekleri arasında seçim yapmanızı sağlar. {{ui:inspector.surfaceBumpGrid}} altında ise kabartmalar her iki satırda bir yarım aralık kaydırılmış {{ui:surfaceTexture.bumpGridStaggered}} düzende veya {{ui:surfaceTexture.bumpGridStraight}} düzende sıralanabilir.
+1. {{ui:inspector.surfacePattern}}, {{ui:inspector.surfaceSpacing}} ve {{ui:inspector.surfaceDepth}} ayarlarını seçin. {{ui:inspector.surfaceDirection}}, desenin gövdenin içine doğru mu yoksa dışına doğru mu işleneceğini belirler. {{ui:surfaceTexture.bumps}} deseninde {{ui:inspector.surfaceBumpShape}} ayarı; {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} ve {{ui:surfaceTexture.bumpFlat}} seçenekleri arasında seçim yapmanızı sağlar. {{ui:inspector.surfaceBumpGrid}} altında ise kabartmalar her iki satırda bir yarım aralık kaydırılmış {{ui:surfaceTexture.bumpGridStaggered}} düzende veya {{ui:surfaceTexture.bumpGridStraight}} düzende sıralanabilir. Liste desenleri gruplar hâlinde gösterir: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} ve {{ui:inspector.surfacePatternGroupOwn}}.
 2. {{ui:inspector.surfaceProjection}} altında, kupa, düğme veya kulp gibi yuvarlak gövdeler için {{ui:surfaceTexture.cylinder}} seçeneğini kullanın. Desen, {{ui:inspector.surfaceAxis}} ekseni etrafında dolanır ve çevre boyunca tam sayıda oluk ya da hücre sığması için aralık hafifçe yuvarlanır; böylece desen ek yeri olmadan birleşir. {{ui:surfaceTexture.allRound}} yuvarlak olmayan gövdeler için, {{ui:surfaceTexture.flatProjection}} ise üstten bakıldığında bir kapak veya plaka gibi düz yüzeyler için uygundur. Ayarı {{ui:surfaceTexture.auto}} konumunda bırakırsanız Layerling sizin yerinize seçim yapar: yuvarlak gövdelerde ve kutu gibi dik duran köşeli gövdelerde {{ui:surfaceTexture.cylinder}} kullanılır (desen bu durumda dış hattı izler ve kenarlar boyunca ek yeri olmadan dolanır, dışa taşan desenler kenarların etrafından kıvrılır), diğer köşeli gövdelerde ise {{ui:surfaceTexture.allRound}} seçilir. Kürede veya her yönden yuvarlak başka bir gövdede, eksen çevresine sarılan desen yukarı doğru sıkışır ve tepede yıldız biçiminde birleşir. {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} ve {{ui:surfaceTexture.topographic}} için bunun yerine {{ui:surfaceTexture.even}} vardır ve {{ui:surfaceTexture.auto}} küre ile benzer kubbeli gövdelerde bunu kendiliğinden seçer: desen yüzeyin kendisine eşit dağıtılır, üstte de ortadaki kadar büyük olur. {{ui:inspector.surfaceTopFree}} 0 yapıldığında en tepeye kadar ulaşır.
 3. {{ui:inspector.surfaceApply}} düğmesine tıklayın. Büyük bir gövdede işlem birkaç saniye sürebilir; bu sırada çalışmaya devam edebilirsiniz.
 
@@ -336,7 +336,7 @@ Düz, yuvarlak bir vazo, döndürülmüş bir eskiz gibi tam bir katı gövdedir
 
 Ayarların altındaki {{ui:inspector.pattiesSvg}}, lazer kesici veya kesim plotteri için plakanın kenarını ve her figürü milimetre cinsinden bir çizim olarak kaydeder.
 
-Desen plakası, içe aktarılmış bir model gibi bir ağdır: gruplandırılabilir, kesilebilir ve STL veya 3MF olarak dışa aktarılabilir; STEP dışa aktarımı ise onu dışarıda bırakır.
+Desen plakası tam bir gövdedir: yuvarlatma, pah ve delikler doğrudan uygulanır ve STEP dışa aktarımına dahil edilir. Çok büyük desenler ağ olarak kalır; yine de gruplandırılabilir, kesilebilir ve STL veya 3MF olarak dışa aktarılabilir.
 
 ## Bir resim çerçevesi
 
@@ -353,7 +353,7 @@ Desen plakası, içe aktarılmış bir model gibi bir ağdır: gruplandırılabi
 
 Ayarların altındaki satır camın, paspartunun ve arka panelin en fazla ne büyüklükte olabileceğini, resmin ne kadarının göründüğünü ve lambanın ne kadar derin olduğunu söyler. Lambanın çıtadakinden daha fazla yere ihtiyacı olduğunda çıta daha yüksek veya daha geniş yapılır ve satır bunu da belirtir.
 
-Baskı tablasından büyük bir çerçeve şimdilik {{ui:editor.tool.split}} ile kesilebilir. Resim çerçevesi, içe aktarılmış bir model gibi bir ağdır: gruplandırılabilir, kesilebilir ve STL veya 3MF olarak dışa aktarılabilir; STEP dışa aktarımı ise onu dışarıda bırakır.
+Baskı tablasından büyük bir çerçeve şimdilik {{ui:editor.tool.split}} ile kesilebilir. Düz dış kenarlı bir resim çerçevesi tam bir gövdedir: yuvarlatma, pah ve delikler doğrudan uygulanır ve STEP dışa aktarımına dahil edilir. Desenli dış kenarlı çerçeveler ağ olarak kalır; yine de gruplandırılabilir, kesilebilir ve STL veya 3MF olarak dışa aktarılabilir.
 
 ## Maket evler için yapı parçaları
 

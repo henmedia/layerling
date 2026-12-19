@@ -136,6 +136,12 @@ Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
 
 Mer: [Detaljnivå](chapter:view-and-workplane#detaljniva)
 
+### Kan jag flytta verktygspaneler eller menyer till en andra bildskärm?
+
+Nej. Eftersom layerling körs i webbläsaren i stället för som ett fristående skrivbordsprogram tillåter webbläsare inte att paneler dras utanför webbläsarfönstret till en annan skärm, och de begränsar popup-fönster och separata fönster eftersom de ofta missbrukas – dessutom hanterar varje webbläsare dem olika. Att lägga interaktiva menyer i egna webbläsarfönster skulle också förstöra dra-och-släpp av former till arbetsplanet, ta bort tangentbordsfokus från kortkommandon och orsaka webbläsarspecifika fel. För två bildskärmar kan du använda {{ui:camera.secondView}} i vyfältet för att öppna en andra 3D-vy av din design i ett eget fönster; i huvudfönstret kan verktygspanelerna flyttas fritt eller fällas ihop för att ge plats åt arbetsplanet.
+
+Mer: [En andra vy i ett eget fönster](chapter:view-and-workplane#en-andra-vy-i-ett-eget-foenster)
+
 ## AI
 
 ### Vad är det enklaste sättet att ställa in en AI?

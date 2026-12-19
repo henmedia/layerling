@@ -209,7 +209,8 @@ export function archPartModelPatch(shape: WorkplaneShape, model: string): Partia
  */
 function archPartModelReset(model: string): Partial<WorkplaneShape> {
   const reset: Partial<WorkplaneShape> = Object.fromEntries(ARCH_PART_FIELD_KEYS.filter((key) => key !== "archPartModel" && key !== "archPartPose" && key !== "archPartSmoothTexture" && key !== "archPartBarWidth" && key !== "archPartCutout").map((key) => [key, undefined]));
-  return { ...reset, ...(archPartOffers(archPartModelOf(model)).printPose ? {} : { archPartPose: undefined }), archPartModel: model };
+  // Another part is built anew, so it takes the chimney pot the right way out (only designs left as saved keep the old one).
+  return { ...reset, ...(archPartOffers(archPartModelOf(model)).printPose ? {} : { archPartPose: undefined }), archPartModel: model, archPartPotUpright: true };
 }
 
 /**
@@ -281,5 +282,5 @@ export function mcpArchPartFields(params: Record<string, unknown>): Partial<Work
 
 /** Whether an assistant's call names any of a building part's settings. */
 export function mcpNamesArchPartFields(params: Record<string, unknown>) {
-  return ARCH_PART_FIELD_KEYS.some((key) => key !== "archPartCutout" && params[key] !== undefined);
+  return ARCH_PART_FIELD_KEYS.some((key) => key !== "archPartCutout" && key !== "archPartPotUpright" && params[key] !== undefined);
 }

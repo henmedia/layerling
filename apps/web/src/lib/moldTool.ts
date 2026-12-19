@@ -6,6 +6,7 @@ import { boxAround, type Finding, type FindingLevel } from "@/lib/findings";
 import { paddedCutterShape, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { numberLocale, t, tPlural } from "@/lib/i18n";
+import { localizedErrorDetail } from "@/lib/userErrors";
 import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canonicalizeShape, isNonSolidShape } from "@/lib/workplaneShapes";
@@ -951,6 +952,8 @@ function contourHalf(
     if (Math.min(Math.abs(near - zp), Math.abs(far - zp)) < flange) area = keep(area.add(flangeRect));
     if (previous) area = keep(area.add(keep(previous.offset(-(length / count), "Round", 2, 32))));
     if (bosses && (up ? far > box.max[2] - 1 : false)) area = keep(area.add(bosses));
+    // Simplify each layer's outline so iterative round offsets do not multiply micro-segments across layers.
+    area = keep(area.simplify(0.02));
     if (area.area() > 1e-3) bands.push(keep(keep(area.extrude(length / count + 0.01)).translate([0, 0, Math.min(near, far) - (up ? 0.005 : 0.005)])));
     previous = area;
   }
@@ -2690,11 +2693,11 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       let made: ReturnType<typeof reliefField> | null = null;
       const fieldOf = () => (made ??= reliefField(master, cell, bx0 - c - 2 * cell, by0 - c - 2 * cell, bx1 + c + 2 * cell, by1 + c + 2 * cell, bz0));
       if (asItIs) {
-        // The master's bottom on the plate's top, welded to it by a thin slice of its own footprint.
-        const foot = Math.min(0.05, height / 4);
+        // The master's bottom on the plate's top, welded to it across its full projected footprint so tapered walls do
+        // not leave a coplanar annular rim grazing the plate's top face.
+        const weld = Math.min(0.002, height / 4);
         punchParts.push(keep(created, master.translate([0, 0, b - bz0])));
-        const footprint = keep(created, master.slice(bz0 + foot));
-        if (footprint.area() > 1e-3) punchParts.push(prismOf(created, footprint, b - 0.01, b + foot));
+        if (outline.area() > 1e-3) punchParts.push(prismOf(created, outline, b - 0.01, b + weld));
       } else if (relief) {
         const field = fieldOf();
         punchParts.push(terrain(runtime, field.x0, field.y0, cell, field.nx, field.ny, () => b - 0.01, (i, j) => b + field.node(i, j), created));
@@ -2856,7 +2859,7 @@ export function moldPartName(role: MoldPartRole, name: string, number?: number, 
 
 /** The message for why no mold could be made. */
 export function moldErrorMessage(error: "notClosed" | "tooSmall" | "empty" | "kernel" | "noHollow", message?: string) {
-  if (error === "kernel") return t("mold.error.kernel", { message: message ?? "" });
+  if (error === "kernel") return t("mold.error.kernel", { message: localizedErrorDetail(message ?? "") });
   return t(`mold.error.${error}`);
 }
 

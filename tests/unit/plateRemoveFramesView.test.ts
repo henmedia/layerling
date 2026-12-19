@@ -24,7 +24,7 @@ afterEach(() => {
 
 type Plates = ReturnType<typeof useBuildPlates>;
 
-function mount() {
+function mount(historyPlatesRef?: { current: boolean }) {
   let workspace: WorkplaneWorkspaceSettings = { ...DEFAULT_WORKPLANE_WORKSPACE, plates: ["A", "B", "C"] };
   const hook: { current: Plates | null } = { current: null };
   let rerender = () => {};
@@ -50,6 +50,7 @@ function mount() {
         rerender();
       },
       setNotice: () => {},
+      historyPlatesRef,
     });
     return null;
   }
@@ -58,7 +59,20 @@ function mount() {
   root = createRoot(container);
   rerender = () => root!.render(createElement(Harness));
   act(() => rerender());
-  return hook;
+  return { hook, setPlates: (plates: string[]) => {
+    workspace = { ...workspace, plates };
+    rerender();
+  } };
+}
+
+function watchFrames() {
+  vi.useFakeTimers();
+  const framed: Array<[number, number]> = [];
+  (window as { layerlingFramePlates?: (from: number, to: number) => boolean }).layerlingFramePlates = (from, to) => {
+    framed.push([from, to]);
+    return true;
+  };
+  return framed;
 }
 
 describe("the view and the plate bar follow the active plate (#2849)", () => {
@@ -69,7 +83,7 @@ describe("the view and the plate bar follow the active plate (#2849)", () => {
       framed.push([from, to]);
       return true;
     };
-    const hook = mount();
+    const { hook } = mount();
     act(() => hook.current!.select(2));
     act(() => vi.runAllTimers());
     framed.length = 0;
@@ -90,12 +104,49 @@ describe("the view and the plate bar follow the active plate (#2849)", () => {
       framed.push([from, to]);
       return true;
     };
-    const hook = mount();
+    const { hook } = mount();
     act(() => hook.current!.follow(2));
     act(() => vi.runAllTimers());
     expect(hook.current!.active).toBe(2);
     act(() => hook.current!.follow(7));
     expect(hook.current!.active).toBe(2);
+    expect(framed).toEqual([]);
+  });
+
+  it("removing another plate keeps the active one and moves the view only when that plate moved", () => {
+    const framed = watchFrames();
+    const { hook } = mount();
+    act(() => hook.current!.remove(2));
+    act(() => vi.runAllTimers());
+    expect(hook.current!.active).toBe(0);
+    expect(framed).toEqual([]);
+    const second = mount();
+    act(() => second.hook.current!.select(2));
+    act(() => vi.runAllTimers());
+    framed.length = 0;
+    act(() => second.hook.current!.remove(0));
+    act(() => vi.runAllTimers());
+    expect(second.hook.current!.active).toBe(1);
+    expect(framed).toEqual([[1, 1]]);
+  });
+
+  it("Undo or Redo that takes the active plate away takes the view along; another design with fewer plates does not", () => {
+    const framed = watchFrames();
+    const history = { current: false };
+    const { hook, setPlates } = mount(history);
+    act(() => hook.current!.select(2));
+    act(() => vi.runAllTimers());
+    framed.length = 0;
+    history.current = true;
+    act(() => setPlates(["A", "B"]));
+    act(() => vi.runAllTimers());
+    expect(hook.current!.active).toBe(1);
+    expect(framed).toEqual([[1, 1]]);
+    expect(history.current).toBe(false);
+    framed.length = 0;
+    act(() => setPlates(["A"]));
+    act(() => vi.runAllTimers());
+    expect(hook.current!.active).toBe(0);
     expect(framed).toEqual([]);
   });
 });

@@ -93,6 +93,10 @@ Onderaan het venster: {{ui:dashboard.sponsor}} leidt naar de pagina waar je het 
 Op een klein scherm geeft de {{ui:focusMode.enter}} de titelregel en de voettekst aan het werk: de knop met de twee naar buiten wijzende pijlen rechtsboven, [[Ctrl]]+[[Shift]]+[[F]] of het zoeken naar opdrachten zet hem aan. Het lint schuift omhoog en de weergave reikt tot de rand van het venster. Een kleine balk onder het lint houdt het huisje naar de startpagina, de tabbladen {{ui:editor.modeGeometry}} en {{ui:editor.modeSketch}}, het vergrootglas, de instellingen en de knop met de twee naar binnen wijzende pijlen, die de modus beëindigt; sleep de balk aan zijn greep naar een andere plek, een dubbelklik op de greep zet hem terug. layerling onthoudt de keuze in deze browser, en zolang de browser het hele scherm vult (F11), schakelt het vanzelf naar de focusmodus.
 De balk toont ook de naam van het ontwerp; klik erop om het te hernoemen zonder de focusmodus te verlaten.
 
+### Voorbeeld en presentatie
+
+Om het model te bekijken zonder de editor eromheen, zet [[Ctrl]]+[[Alt]]+[[P]] het {{ui:viewMode.preview}} aan: het lint, de titelregel, de voettekst, de objectlijst, de eigenschappen en de camerabalk verdwijnen, het werkvlak met zijn raster en de weergavekubus blijven. [[Ctrl]]+[[Alt]]+[[F]] zet de {{ui:viewMode.presentation}} aan: alleen het model blijft over, zonder werkvlak en selectie, en de browser vult het scherm, om een ontwerp te laten zien of voor een schone schermafbeelding. Dezelfde toets, [[Esc]] of de knop rechtsboven zet alles terug zoals het was; beide staan ook in het zoeken naar opdrachten. Ze werken in de 3D-editor, niet in een schets.
+
 ## Je eerste onderdeel
 
 Als voorbeeld bouwen we een blok met een gat.

@@ -218,7 +218,7 @@ Drážky, vroubkování, plástev nebo výstupky na tělese, pro lepší úchop 
 
 ![Dva válce s povrchovou texturou: plástev a vroubkování.](shot:surface-texture)
 
-1. Zvolte {{ui:inspector.surfacePattern}}, jeho {{ui:inspector.surfaceSpacing}} a {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} určuje, zda vzor jde do tělesa, nebo z něj vystupuje. U vzoru {{ui:surfaceTexture.bumps}} zvolíte v položce {{ui:inspector.surfaceBumpShape}} mezi {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} a {{ui:surfaceTexture.bumpFlat}}. V poli {{ui:inspector.surfaceBumpGrid}} jsou {{ui:surfaceTexture.bumpGridStaggered}}, každá druhá řada o polovinu rozestupu dál, nebo {{ui:surfaceTexture.bumpGridStraight}}.
+1. Zvolte {{ui:inspector.surfacePattern}}, jeho {{ui:inspector.surfaceSpacing}} a {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} určuje, zda vzor jde do tělesa, nebo z něj vystupuje. U vzoru {{ui:surfaceTexture.bumps}} zvolíte v položce {{ui:inspector.surfaceBumpShape}} mezi {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} a {{ui:surfaceTexture.bumpFlat}}. V poli {{ui:inspector.surfaceBumpGrid}} jsou {{ui:surfaceTexture.bumpGridStaggered}}, každá druhá řada o polovinu rozestupu dál, nebo {{ui:surfaceTexture.bumpGridStraight}}. Seznam ukazuje vzory ve skupinách: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} a {{ui:inspector.surfacePatternGroupOwn}}.
 2. V položce {{ui:inspector.surfaceProjection}} zvolte {{ui:surfaceTexture.cylinder}} pro kulatá tělesa, jako je hrnek, knoflík nebo rukojeť. Vzor obíhá kolem zvolené {{ui:inspector.surfaceAxis}} a rozteč se mírně zaokrouhlí, aby se po obvodu vešel celý počet drážek nebo buněk: vzor se uzavře bez švu. {{ui:surfaceTexture.allRound}} se hodí pro tělesa, která nejsou kulatá, {{ui:surfaceTexture.flatProjection}} pro víčko nebo desku při pohledu shora. Když ponecháte {{ui:surfaceTexture.auto}}, Layerling zvolí sám: {{ui:surfaceTexture.cylinder}} u kulatých těles a u stojících hranatých, jako je krabice – vzor pak sleduje obrys a bez švu obíhá hrany, vystouplý vzor se kolem nich zaoblí –, {{ui:surfaceTexture.allRound}} u ostatních hranatých. Na kouli nebo jiném tělese oblém ze všech stran se vzor vedený kolem osy směrem nahoru stlačuje a sbíhá se tam do hvězdy. Pro {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} a {{ui:surfaceTexture.topographic}} je proto k dispozici {{ui:surfaceTexture.even}}, které {{ui:surfaceTexture.auto}} na kouli a podobných klenutých tělesech zvolí samo: vzor se rovnoměrně rozloží po samotném povrchu, nahoře stejně velký jako uprostřed. S {{ui:inspector.surfaceTopFree}} na 0 dosáhne až úplně nahoru.
 3. Klikněte na {{ui:inspector.surfaceApply}}. Velké těleso potřebuje několik sekund; mezitím můžete pracovat dál.
 
@@ -337,7 +337,7 @@ U vzoru {{ui:patties.group.figures}} se opakuje jeden tvar: srdce, kapka, měsí
 
 {{ui:inspector.pattiesSvg}} pod nastavením uloží okraj desky a každý tvar jako výkres v milimetrech pro laserovou řezačku nebo řezací plotr.
 
-Deska se vzorem je síť jako importovaný model: dá se seskupit, řezat a exportovat jako STL nebo 3MF; export do STEP ji vynechá.
+Deska se vzorem je přesné těleso: přijímá zaoblení, sražení i otvory a jde do exportu STEP. Velmi velké vzory zůstávají sítí, kterou lze dál seskupovat, řezat a exportovat jako STL nebo 3MF.
 
 ## Rámeček na obrázky
 
@@ -354,7 +354,7 @@ Deska se vzorem je síť jako importovaný model: dá se seskupit, řezat a expo
 
 Řádek pod nastavením říká, jak velké smí být nejvýš sklo, pasparta a zadní deska, kolik z obrázku je vidět a jak hluboká je polodrážka. Když polodrážka potřebuje víc místa, než lišta má, postaví se lišta vyšší nebo širší, a i to řádek uvede.
 
-Rámeček větší než tisková podložka zatím můžete rozdělit nástrojem {{ui:editor.tool.split}}. Rámeček na obrázky je síť jako importovaný model: dá se seskupit, řezat a exportovat jako STL nebo 3MF; export do STEP ho vynechá.
+Rámeček větší než tisková podložka zatím můžete rozdělit nástrojem {{ui:editor.tool.split}}. Rámeček na obrázky s hladkým vnějším okrajem je přesné těleso: přijímá zaoblení, sražení i otvory a jde do exportu STEP. Rámečky se vzorovaným vnějším okrajem zůstávají sítí, kterou lze dál seskupovat, řezat a exportovat jako STL nebo 3MF.
 
 ## Stavební díly pro modely domů
 

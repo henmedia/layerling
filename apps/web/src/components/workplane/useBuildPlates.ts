@@ -50,6 +50,8 @@ export function useBuildPlates({
   commitShapes,
   updateWorkspace,
   setNotice,
+  historyPlatesRef,
+  platesWrittenOutsideHistory,
 }: {
   workspace: WorkplaneWorkspaceSettings;
   workspaceRef: MutableRefObject<WorkplaneWorkspaceSettings>;
@@ -67,6 +69,13 @@ export function useBuildPlates({
   commitShapes: (next: WorkplaneShape[], selection?: string | string[] | null, message?: string, plateChange?: HistoryPlateChange) => boolean | void;
   updateWorkspace: (settings: { workspace: WorkplaneWorkspaceSettings; snap: GridSize }) => void;
   setNotice: (message: string, warn?: boolean) => void;
+  /** Set by Undo and Redo when they put other plates back: a plate the view looked at that went away takes the view along (#2849). */
+  historyPlatesRef?: MutableRefObject<boolean>;
+  /**
+   * A plate added or renamed, which is no step of its own: the history keeps the plates as now written, so Redo does not
+   * put back older ones (#2849).
+   */
+  platesWrittenOutsideHistory?: (plates: string[] | undefined) => void;
 }) {
   const count = plateCount(workspace);
   const [active, setActive] = useState(0);
@@ -104,11 +113,16 @@ export function useBuildPlates({
 
   // A plate removed under the active one: the last remaining one is active.
   useEffect(() => {
+    const fromHistory = historyPlatesRef?.current ?? false;
+    if (historyPlatesRef) historyPlatesRef.current = false;
     if (active >= count) {
       activeRef.current = count - 1;
       setActive(count - 1);
+      // Undo or Redo took the plate away: the view goes to the one active now (Antigravity, #2849). Not when another
+      // design opens with fewer plates: it keeps the view it was saved with.
+      if (fromHistory) frame(count - 1);
     }
-  }, [active, count]);
+  }, [active, count, frame, historyPlatesRef]);
 
   const select = useCallback((index: number) => {
     activeRef.current = index;
@@ -123,6 +137,7 @@ export function useBuildPlates({
       return null;
     }
     writePlates(names);
+    platesWrittenOutsideHistory?.(normalizePlateNames(names));
     const index = names.length - 1;
     activeRef.current = index;
     setActive(index);
@@ -131,11 +146,13 @@ export function useBuildPlates({
     frame(index);
     setNotice(t("status.plateAdded", { plate: plateDisplayLabel({ ...workspaceRef.current, plates: names }, index) }));
     return index;
-  }, [frame, setNotice, workspaceRef, writePlates]);
+  }, [frame, platesWrittenOutsideHistory, setNotice, workspaceRef, writePlates]);
 
   const rename = useCallback((index: number, name: string) => {
-    writePlates(platesRenamed(workspaceRef.current, index, name));
-  }, [workspaceRef, writePlates]);
+    const names = platesRenamed(workspaceRef.current, index, name);
+    writePlates(names);
+    platesWrittenOutsideHistory?.(normalizePlateNames(names));
+  }, [platesWrittenOutsideHistory, workspaceRef, writePlates]);
 
   const move = useCallback((index: number, to: number) => {
     // Named before the plates are written: afterwards another plate stands at `index`.
@@ -153,7 +170,7 @@ export function useBuildPlates({
 
   const remove = useCallback((index: number) => {
     const before = workspaceRef.current;
-    if (plateCount(before) <= 1) return;
+    if (plateCount(before) <= 1 || index < 0 || index >= plateCount(before)) return;
     const label = plateDisplayLabel(before, index);
     const onIt = shapesRef.current.filter((shape) => plateOfShape(before, shape) === index).length;
     const result = platesRemoved(before, shapesRef.current, index, "move");
@@ -161,11 +178,13 @@ export function useBuildPlates({
       ? t("status.plateRemovedMoved", { plate: label, count: onIt, target: plateDisplayLabel({ ...before, plates: result.plates }, 0) })
       : t("status.plateRemoved", { plate: label }), historyPlateChange(before.plates, normalizePlateNames(result.plates))) === false) return;
     writePlates(result.plates);
-    const next = Math.max(0, Math.min(index, plateCount({ ...before, plates: result.plates }) - 1));
+    // The active plate stays the one it was; removing a plate before it moves it one place on (Antigravity, #2849).
+    const current = activeRef.current;
+    const next = current > index ? current - 1 : Math.max(0, Math.min(current, plateCount({ ...before, plates: result.plates }) - 1));
     activeRef.current = next;
     setActive(next);
-    // The view goes along to the plate that is active now: it still looked at where the removed one stood (#2849).
-    frame(next);
+    // The view goes along when the plate it looked at was removed or moved: it still looked at where that stood (#2849).
+    if (current >= index) frame(next);
   }, [commitShapes, frame, selectedIdsRef, shapesRef, workspaceRef, writePlates]);
 
   /** The view was centred on plate `index` (a double click on it): it becomes the active one, the view stays (#2849). */
