@@ -85,9 +85,9 @@ export function ThreadInsertPanel({
   const unit = lengthDisplayUnit(workspace);
   const formatCoordinate = (mm: number) => {
     const display = millimetersToDisplay(mm, workspace);
-    const decimals = unit.millimetersPerUnit > 1 ? 3 : 2;
+    const decimals = unit.millimetersPerUnit >= 100 ? 5 : unit.millimetersPerUnit > 1 ? 3 : 2;
     const factor = 10 ** decimals;
-    return (Math.round(display * factor) / factor).toLocaleString(numberLocale(), { maximumFractionDigits: decimals });
+    return (Math.round(display * factor) / factor).toLocaleString(numberLocale(), { useGrouping: false, maximumFractionDigits: decimals });
   };
   const focusedRef = useRef<"x" | "y" | null>(null);
   const entryCoordinateRef = useRef<number | null>(null);
