@@ -185,7 +185,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
    * The most a mesher lets a triangle stand off a curved surface it divides: 0.4 mm on a part of 50 mm, as two fused
    * spheres of 10 mm meshed in 662 triangles have them 0.3 mm off (PR #2048).
    */
-  const chordLimit = Math.max(tolerance * 5, Math.min(0.5, diagonal * 0.008));
+  const chordLimit = Math.max(tolerance * 5, diagonal * 0.008);
   const crease = (t: number, k: number) => {
     const o = neighbors[t * 3 + k];
     return Math.acos(Math.max(-1, Math.min(1, dot(normals[t], normals[o]))));
