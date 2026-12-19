@@ -6357,6 +6357,7 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
 
 .export-setting-section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   padding: 12px 14px;
   background: #fff;
@@ -9570,7 +9571,7 @@ html[data-theme="dark"] .inspector-bundle-note {
 .touch-multi-select {
   position: absolute;
   left: 16px;
-  bottom: 16px;
+  bottom: calc(16px + var(--plate-bar-room, 0px));
   z-index: 30;
   display: grid;
   width: 56px;
@@ -14908,6 +14909,11 @@ html[data-theme="dark"] .pattern-picker-empty {
   color: #d86a00;
 }
 
+.bed-overhang-warning > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .bed-overhang-move {
   flex: none;
   padding: 3px 10px;
@@ -16057,6 +16063,11 @@ html[data-theme="dark"] .workspace-reset-row button {
 }
 
 @media (max-width: 640px) {
+  .bed-overhang-warning {
+    flex-wrap: wrap;
+    border-radius: 16px;
+  }
+
   /* The longer name of the default button breaks inside a narrow window instead of being cut off (Discussion #2382). */
   .make-default-button {
     white-space: normal;
@@ -21064,6 +21075,19 @@ html[data-theme="dark"] .plate-bar-per-row {
   height: 22px;
   margin: 0 3px;
   background: rgba(90, 57, 23, 0.18);
+}
+
+.export-plate-scope label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.export-plate-scope select {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .export-plate-scope-hint {
