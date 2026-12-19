@@ -952,6 +952,8 @@ function contourHalf(
     if (Math.min(Math.abs(near - zp), Math.abs(far - zp)) < flange) area = keep(area.add(flangeRect));
     if (previous) area = keep(area.add(keep(previous.offset(-(length / count), "Round", 2, 32))));
     if (bosses && (up ? far > box.max[2] - 1 : false)) area = keep(area.add(bosses));
+    // Simplify each layer's outline so iterative round offsets do not multiply micro-segments across layers.
+    area = keep(area.simplify(0.02));
     if (area.area() > 1e-3) bands.push(keep(keep(area.extrude(length / count + 0.01)).translate([0, 0, Math.min(near, far) - (up ? 0.005 : 0.005)])));
     previous = area;
   }

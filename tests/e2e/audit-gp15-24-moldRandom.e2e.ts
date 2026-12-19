@@ -134,4 +134,46 @@ describe("audit gp15-24: mold and slip mold regressions", () => {
       created.forEach((s) => s.delete?.());
     }
   });
+
+  it("builds a two-part contour shell with free direction without exponential vertex blowup", async () => {
+    const k = await loadKernel();
+    const created: Solid[] = [];
+    try {
+      const box = k.Manifold.cube([33, 25, 34], true).translate([292, 44, 17]);
+      created.push(box);
+      const master = toScene(box, created);
+      const opts = normalizeMoldOptions({
+        ...MOLD_DEFAULTS,
+        kind: "twoPart",
+        wall: 4.8,
+        shrinkage: 10,
+        keys: true,
+        keySize: 6,
+        keyFit: 0.41,
+        sprue: false,
+        vents: true,
+        direction: "free",
+        openTilt: 51,
+        openTurn: -122,
+        outer: "shell",
+        prySlots: true,
+        screws: true,
+      });
+      const t0 = performance.now();
+      const res = moldForSolid(k, master, opts, false);
+      const elapsed = performance.now() - t0;
+      if ("error" in res) throw new Error(res.error);
+      res.parts.forEach((p) => created.push(p.solid));
+      // Before simplifying contourHalf layers, this case took ~70 s and produced >200,000 triangles.
+      expect(elapsed).toBeLessThan(10_000);
+      expect(res.parts).toHaveLength(2);
+      for (const p of res.parts) {
+        expect(p.solid.numTri()).toBeLessThan(20_000);
+        expect(badEdges(p.solid)).toBe(0);
+      }
+      expect(overlap(res.parts[0].solid, res.parts[1].solid)).toBeLessThan(0.01);
+    } finally {
+      created.forEach((s) => s.delete?.());
+    }
+  });
 });
