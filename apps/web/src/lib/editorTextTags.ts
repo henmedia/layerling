@@ -270,7 +270,7 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
       rotationZ: place.rotationZ,
     });
   }));
-  if (backText?.fill) {
+  if (backText?.fill && backText.depth > 0 && backInfo && !backInfo.empty) {
     // The fill: the back text alone in its own colour, from the underside up as deep as the text is sunk in. Its
     // body is the letters' block, which is centred on the icon's middle, so it stands on the place itself.
     const height = backText.depth;
