@@ -15,7 +15,7 @@ import { ArrowDownToLine, Axis3d, Check, SquareDashedMousePointer, ChevronLeft, 
 import { loadTouchHandleMode, nextTouchHandleMode, saveTouchHandleMode, touchModeMovesBody, type TouchHandleMode, type TransformHandleMode } from "@/lib/touchHandleMode";
 import { gridfinitySizeLabelArrows } from "@/lib/gridfinitySizeLabel";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type DragEvent, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type SetStateAction, type WheelEvent as ReactWheelEvent } from "react";
-import { boxEdgeTargets, objectSnapOffset, shiftSnapBox, wallLines, type EdgeSnapTarget, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
+import { boxEdgeTargets, heightSnapOffset, objectSnapOffset, shiftSnapBox, wallLines, type EdgeSnapTarget, type HeightSnapBox, type HeightSnapGuide, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
 import { dragReach } from "@/lib/dragReach";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 import { useModalDialog } from "@/lib/useModalDialog";
@@ -1614,6 +1614,92 @@ function objectSnapThreshold(state: ThreeState, at: THREE.Vector3) {
 
 const OBJECT_SNAP_GUIDE_OVERHANG = 6;
 
+/** A body's height range and footprint in the world, for the lift arrow's snap. */
+function worldHeightBox(shape: WorkplaneShape): HeightSnapBox {
+  const { min, max } = projectShapeExtent(shape, WORLD_X_AXIS, WORLD_Y_AXIS, WORLD_Z_AXIS, new THREE.Vector3());
+  return { minY: min.y, maxY: max.y, minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z };
+}
+
+/**
+ * The heights the lift arrow snaps to (forum, Kanal-Nautiker): the bottom, middle and top of the other visible bodies
+ * against those of the lifted selection, as the arrows on the plate snap to edges and middles. Null with no body to snap to.
+ */
+function liftHeightSnapFor(shapes: WorkplaneShape[], ids: readonly string[]): { moving: HeightSnapBox; targets: HeightSnapBox[] } | null {
+  const moved = new Set(ids);
+  const boxes = shapes.filter((entry) => moved.has(entry.id)).map(worldHeightBox);
+  const targets = shapes.filter((entry) => !moved.has(entry.id) && !entry.hidden && !entry.previewOnly).map(worldHeightBox);
+  if (boxes.length === 0 || targets.length === 0) return null;
+  const moving = boxes.reduce((all, box) => ({
+    minY: Math.min(all.minY, box.minY), maxY: Math.max(all.maxY, box.maxY),
+    minX: Math.min(all.minX, box.minX), maxX: Math.max(all.maxX, box.maxX),
+    minZ: Math.min(all.minZ, box.minZ), maxZ: Math.max(all.maxZ, box.maxZ),
+  }));
+  return { moving, targets };
+}
+
+/**
+ * Draws (or clears, with an empty list) the horizontal alignments of a lift: an outline at each height where the lifted
+ * body lines up with another, and with the highlight on a see-through pane over it, stronger where a top or bottom meets one.
+ */
+function syncHeightSnapGuides(state: ThreeState, guides: HeightSnapGuide[], highlight: boolean) {
+  const name = "HeightSnapGuides";
+  let group = state.scene.getObjectByName(name) as THREE.Group | undefined;
+  if (guides.length === 0) {
+    if (group?.visible) {
+      group.visible = false;
+      state.needsRender = true;
+    }
+    return;
+  }
+  const signature = `${highlight ? "h" : "l"}|${guides.map((guide) => `${guide.value.toFixed(4)}:${guide.face ? 1 : 0}:${guide.minX.toFixed(2)}:${guide.maxX.toFixed(2)}:${guide.minZ.toFixed(2)}:${guide.maxZ.toFixed(2)}`).join(",")}`;
+  if (group?.visible && group.userData.signature === signature) return;
+  if (!group) {
+    group = new THREE.Group();
+    group.name = name;
+    group.renderOrder = 999;
+    state.scene.add(group);
+  }
+  group.userData.signature = signature;
+  group.children.forEach((child) => {
+    if (child instanceof THREE.Mesh || child instanceof THREE.LineSegments) {
+      child.geometry.dispose();
+      (child.material as THREE.Material).dispose();
+    }
+  });
+  group.clear();
+  const outline: number[] = [];
+  const panes = { face: [] as number[], middle: [] as number[] };
+  guides.forEach((guide) => {
+    const x0 = guide.minX - OBJECT_SNAP_GUIDE_OVERHANG;
+    const x1 = guide.maxX + OBJECT_SNAP_GUIDE_OVERHANG;
+    const z0 = guide.minZ - OBJECT_SNAP_GUIDE_OVERHANG;
+    const z1 = guide.maxZ + OBJECT_SNAP_GUIDE_OVERHANG;
+    const y = guide.value;
+    outline.push(x0, y, z0, x1, y, z0, x1, y, z0, x1, y, z1, x1, y, z1, x0, y, z1, x0, y, z1, x0, y, z0);
+    const into = guide.face ? panes.face : panes.middle;
+    into.push(x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z0, x1, y, z1, x0, y, z1);
+  });
+  const lineGeometry = new THREE.BufferGeometry();
+  lineGeometry.setAttribute("position", new THREE.Float32BufferAttribute(outline, 3));
+  const lines = new THREE.LineSegments(lineGeometry, new THREE.LineBasicMaterial({ color: "#e0347c", depthTest: false, transparent: true, opacity: 0.95 }));
+  lines.renderOrder = 1000;
+  lines.frustumCulled = false;
+  group.add(lines);
+  if (highlight) {
+    ([[panes.face, 0.3], [panes.middle, 0.12]] as const).forEach(([positions, opacity]) => {
+      if (positions.length === 0) return;
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: "#e0347c", transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false, depthTest: false }));
+      mesh.renderOrder = 998;
+      mesh.frustumCulled = false;
+      group!.add(mesh);
+    });
+  }
+  group.visible = true;
+  state.needsRender = true;
+}
+
 /** The settings as the plate is drawn: what the detail level puts away is left out, and the settings stay as they are. */
 function workspaceAtDetail(workspace: WorkspaceSettings, detail: DetailFlags<EditorDetail>): WorkspaceSettings {
   return {
@@ -1636,6 +1722,7 @@ function syncObjectSnapGuides(state: ThreeState, guides: ObjectSnapGuide[], y: n
       state.needsRender = true;
     }
     syncObjectSnapPanes(state, [], y, frame);
+    syncHeightSnapGuides(state, [], false);
     return;
   }
   syncObjectSnapPanes(state, highlight ? guides : [], y, frame);
@@ -6827,9 +6914,26 @@ export function WorkplaneViewport({
           : 0;
         // The bottom lands on the grid of the workplane, not a step from where it stood.
         // Along the shape's own up: whole grid steps from where it started.
-        const delta = transform.alongShape
+        let delta = transform.alongShape
           ? snapValue(rawDelta, step)
           : liftDeltaOnGrid(liftGeometryForFrame(transform.selectionFrame, placementWorkplaneRef.current).low, rawDelta, step);
+        // On the flat workplane the bottom, middle or top that comes near one of another body is pulled onto it (forum,
+        // Kanal-Nautiker); Alt lets the selection go free.
+        if (state && !transform.alongShape && Math.abs(axis.y) > 0.999 && workspaceRef.current.objectSnap) {
+          if (transform.liftHeightSnap === undefined) transform.liftHeightSnap = isWorldHorizontalWorkplane(placementWorkplaneRef.current) ? liftHeightSnapFor(shapesRef.current, transform.ids) : null;
+          const snapBox = transform.liftHeightSnap;
+          let guides: HeightSnapGuide[] = [];
+          if (snapBox && !altKey) {
+            const rise = rawDelta * Math.sign(axis.y);
+            const raised = { ...snapBox.moving, minY: snapBox.moving.minY + rise, maxY: snapBox.moving.maxY + rise };
+            const pull = heightSnapOffset(raised, snapBox.targets, objectSnapThreshold(state, transform.liftHandlePoint ?? transform.selectionFrame.center));
+            if (pull.dy !== null) {
+              delta = (rise + pull.dy) * Math.sign(axis.y);
+              guides = pull.guides;
+            }
+          }
+          syncHeightSnapGuides(state, detailRef.current.snapGuides ? guides : [], workspaceRef.current.snapHighlight);
+        }
         updateShapeBatch(transform.items.map((item, index) => {
           const nextCenter = item.startCenter.clone().addScaledVector(axis, delta);
           const place = {
@@ -7222,7 +7326,7 @@ export function WorkplaneViewport({
     if (transform.kind === "scale" && transform.hasMoved) {
       suppressCornerEditAfterDrag();
     }
-    if (transform.resizeSnap && threeRef.current) {
+    if ((transform.resizeSnap || transform.kind === "lift") && threeRef.current) {
       syncObjectSnapGuides(threeRef.current, [], 0);
     }
     if (transform.kind === "rotate" && transform.hasMoved) {
@@ -10684,7 +10788,7 @@ export function WorkplaneViewport({
         if (transform.kind === "scale" && transform.hasMoved) {
           suppressCornerEditAfterDrag();
         }
-        if (transform.resizeSnap && state) syncObjectSnapGuides(state, [], 0);
+        if ((transform.resizeSnap || transform.kind === "lift") && state) syncObjectSnapGuides(state, [], 0);
         transformRef.current = null;
         setActiveRotationWheel(false);
         setActiveTransformKind(null);
