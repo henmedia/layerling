@@ -53,25 +53,64 @@ describe("audit gp19-09: foreign DXF files", () => {
 
   it("rejects non-finite coordinates used for geometry instead of turning them into 0", () => {
     const nanCircle = dxf([], [...rect(0, 0, 10, 10), "0", "CIRCLE", "8", "0", "10", "NaN", "20", "0", "40", "5"]);
-    expect(() => sketchProfileFromDxf(nanCircle)).toThrow(DxfImportError);
+    try {
+      sketchProfileFromDxf(nanCircle);
+      throw new Error("expected throw");
+    } catch (error) {
+      expect(error).toBeInstanceOf(DxfImportError);
+      expect((error as DxfImportError).reason).toBe("unreadable");
+    }
 
     const infPoly = dxf([], [
       "0", "LWPOLYLINE", "8", "0", "70", "1",
       "10", "Infinity", "20", "0", "10", "10", "20", "0", "10", "10", "20", "10", "10", "0", "20", "10",
     ]);
     expect(() => sketchProfileFromDxf(infPoly)).toThrow(DxfImportError);
+  });
 
-    const usedBadBlock = dxf(
-      ["0", "BLOCK", "2", "BAD", "10", "nan", "20", "0", ...rect(0, 0, 10, 10), "0", "ENDBLK"],
+  it("reads nan in used bulges, block bases, and INSERT spacing as 0 as before", () => {
+    const lwBulge = (b: string) => dxf([], [
+      "0", "LWPOLYLINE", "8", "0", "70", "1",
+      "10", "0", "20", "0", "42", b,
+      "10", "10", "20", "0",
+      "10", "10", "20", "10",
+      "10", "0", "20", "10",
+    ]);
+    const lwNan = sketchProfileFromDxf(lwBulge("nan"));
+    const lwZero = sketchProfileFromDxf(lwBulge("0"));
+    expect(lwNan.outlines).toBe(1);
+    expect(lwNan).toEqual(lwZero);
+
+    const heavyBulge = (b: string) => dxf([], [
+      "0", "POLYLINE", "8", "0", "70", "1",
+      "0", "VERTEX", "10", "0", "20", "0", "42", b,
+      "0", "VERTEX", "10", "10", "20", "0",
+      "0", "VERTEX", "10", "10", "20", "10",
+      "0", "VERTEX", "10", "0", "20", "10",
+      "0", "SEQEND",
+    ]);
+    const heavyNan = sketchProfileFromDxf(heavyBulge("nan"));
+    const heavyZero = sketchProfileFromDxf(heavyBulge("0"));
+    expect(heavyNan.outlines).toBe(1);
+    expect(heavyNan).toEqual(heavyZero);
+
+    const usedBlock = (bx: string, by: string) => dxf(
+      ["0", "BLOCK", "2", "BAD", "10", bx, "20", by, ...rect(0, 0, 10, 10), "0", "ENDBLK"],
       ["0", "INSERT", "8", "0", "2", "BAD", "10", "0", "20", "0"],
     );
-    try {
-      sketchProfileFromDxf(usedBadBlock);
-      throw new Error("expected throw");
-    } catch (error) {
-      expect(error).toBeInstanceOf(DxfImportError);
-      expect((error as DxfImportError).reason).toBe("unreadable");
-    }
+    const blockNan = sketchProfileFromDxf(usedBlock("nan", "nan"));
+    const blockZero = sketchProfileFromDxf(usedBlock("0", "0"));
+    expect(blockNan.outlines).toBe(1);
+    expect(blockNan).toEqual(blockZero);
+
+    const insertArray = (colSp: string, rowSp: string) => dxf(
+      ["0", "BLOCK", "2", "TILE", "10", "0", "20", "0", ...rect(0, 0, 10, 10), "0", "ENDBLK"],
+      ["0", "INSERT", "8", "0", "2", "TILE", "10", "0", "20", "0", "70", "2", "71", "2", "44", colSp, "45", rowSp],
+    );
+    const arrayNan = sketchProfileFromDxf(insertArray("nan", "nan"));
+    const arrayZero = sketchProfileFromDxf(insertArray("0", "0"));
+    expect(arrayNan.outlines).toBe(4);
+    expect(arrayNan).toEqual(arrayZero);
   });
 
   it("falls back for non-finite values in unused or non-geometry groups", () => {

@@ -171,7 +171,7 @@ function entitiesOf(pairs: readonly Pair[], from: number, to: number): Entity[] 
 type Drawing = {
   units: number | null;
   layersOff: Set<string>;
-  blocks: Map<string, { baseX: string | undefined; baseY: string | undefined; entities: Entity[] }>;
+  blocks: Map<string, { base: DxfImportPoint; entities: Entity[] }>;
   entities: Entity[];
 };
 
@@ -201,8 +201,7 @@ function readDrawing(text: string): Drawing {
       });
     } else if (name === "BLOCKS") {
       let blockName: string | null = null;
-      let baseX: string | undefined;
-      let baseY: string | undefined;
+      let base: DxfImportPoint = { x: 0, y: 0 };
       let start = index + 2;
       for (let at = index + 2; at < end; at += 1) {
         if (pairs[at][0] !== 0) continue;
@@ -211,12 +210,11 @@ function readDrawing(text: string): Drawing {
           const header: Entity = { type: "BLOCK", pairs: [] };
           while (next < end && pairs[next][0] !== 0) header.pairs.push(pairs[next++]);
           blockName = first(header, 2) ?? null;
-          baseX = first(header, 10);
-          baseY = first(header, 20);
+          base = { x: num(first(header, 10)), y: num(first(header, 20)) };
           start = next;
           at = next - 1;
         } else if (pairs[at][1] === "ENDBLK" && blockName !== null) {
-          drawing.blocks.set(blockName.toUpperCase(), { baseX, baseY, entities: entitiesOf(pairs, start, at) });
+          drawing.blocks.set(blockName.toUpperCase(), { base, entities: entitiesOf(pairs, start, at) });
           blockName = null;
         }
       }
@@ -497,28 +495,28 @@ function collect(
           skip("POLYLINE (3D)");
           break;
         }
-        const vertices: Array<{ at: DxfImportPoint; bulge?: string }> = [];
+        const vertices: Array<{ at: DxfImportPoint; bulge: number }> = [];
         if (entity.type === "LWPOLYLINE") {
-          let current: { at: DxfImportPoint; bulge?: string } | null = null;
+          let current: { at: DxfImportPoint; bulge: number } | null = null;
           entity.pairs.forEach(([code, value]) => {
             if (code === 10) {
-              current = { at: { x: coord(value), y: 0 } };
+              current = { at: { x: coord(value), y: 0 }, bulge: 0 };
               vertices.push(current);
             } else if (code === 20 && current) current.at.y = coord(value);
-            else if (code === 42 && current) current.bulge = value;
+            else if (code === 42 && current) current.bulge = num(value);
           });
         } else {
           (entity.vertices ?? []).forEach((vertex) => {
             // Spline frame control points are not on the curve.
             if ((Math.round(num(first(vertex, 70))) & 16) !== 0) return;
-            vertices.push({ at: { x: coord(first(vertex, 10)), y: coord(first(vertex, 20)) }, bulge: first(vertex, 42) });
+            vertices.push({ at: { x: coord(first(vertex, 10)), y: coord(first(vertex, 20)) }, bulge: num(first(vertex, 42)) });
           });
         }
         const closed = (flags & 1) === 1;
         const pieces: Piece[] = [];
         const last = closed ? vertices.length : vertices.length - 1;
         for (let index = 0; index < last; index += 1) {
-          pieces.push(...bulgePieces(vertices[index].at, vertices[(index + 1) % vertices.length].at, coord(vertices[index].bulge)));
+          pieces.push(...bulgePieces(vertices[index].at, vertices[(index + 1) % vertices.length].at, vertices[index].bulge));
         }
         add(pieces, closed && pieces.length > 0);
         break;
@@ -541,13 +539,11 @@ function collect(
         const angle = (coord(first(entity, 50)) * Math.PI) / 180;
         const columns = Math.max(1, Math.round(num(first(entity, 70), 1)));
         const rows = Math.max(1, Math.round(num(first(entity, 71), 1)));
-        const columnSpacing = columns > 1 ? coord(first(entity, 44)) : 0;
-        const rowSpacing = rows > 1 ? coord(first(entity, 45)) : 0;
+        const columnSpacing = num(first(entity, 44));
+        const rowSpacing = num(first(entity, 45));
         // Every copy looks at one entity at least: more copies than that are refused before the first is made.
         if (rows * columns > MAX_DXF_ENTITY_VISITS) throw tooComplex();
-        const baseX = coord(block.baseX);
-        const baseY = coord(block.baseY);
-        const toBase: Matrix = [1, 0, 0, 1, -baseX, -baseY];
+        const toBase: Matrix = [1, 0, 0, 1, -block.base.x, -block.base.y];
         const cos = Math.cos(angle);
         const sin = Math.sin(angle);
         const nextActive = new Set(activeBlocks).add(blockName);
