@@ -171,10 +171,21 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
   if (!itemColors.size) return result;
 
   // Who refers to whom for the product-to-representation chain only, skipping geometry entities (>99% of large files).
+  const ownedReps = new Set<number>();
+  const assemblyLinks = new Set<number>();
   const referredBy = new Map<number, number[]>();
   for (const [id, body] of entities) {
+    if (/^CONTEXT_DEPENDENT_SHAPE_REPRESENTATION\s*\(/i.test(body)) {
+      const firstRef = references(body)[0];
+      if (firstRef !== undefined) assemblyLinks.add(firstRef);
+      continue;
+    }
     if (!LINK_KINDS.test(body) && !(body.charCodeAt(0) === 40 && COMPLEX_SRR.test(withoutStrings(body)))) continue;
-    for (const reference of references(body)) {
+    const refs = references(body);
+    if (/^SHAPE_DEFINITION_REPRESENTATION\s*\(/i.test(body) && refs.length) {
+      ownedReps.add(refs[refs.length - 1]);
+    }
+    for (const reference of refs) {
       const list = referredBy.get(reference);
       if (list) list.push(id);
       else referredBy.set(reference, [id]);
@@ -203,10 +214,13 @@ export function stepBodyColors(text: string): Map<string, Array<string | undefin
       }
     }
     // The bodies often sit in a second representation tied to the first without a placement of its own.
+    // Assembly placements (CONTEXT_DEPENDENT_SHAPE_REPRESENTATION) and representations owned by another
+    // product's SHAPE_DEFINITION_REPRESENTATION are never pulled into this product.
     for (const representation of [...representations]) {
       for (const link of referring(representation, SRR_KIND)) {
+        if (assemblyLinks.has(link)) continue;
         references(entities.get(link)!).forEach((other) => {
-          if (/REPRESENTATION\s*\(/i.test(entities.get(other) ?? "")) representations.add(other);
+          if (!ownedReps.has(other) && /REPRESENTATION\s*\(/i.test(entities.get(other) ?? "")) representations.add(other);
         });
       }
     }
