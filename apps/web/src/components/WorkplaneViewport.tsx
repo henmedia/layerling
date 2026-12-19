@@ -1234,16 +1234,17 @@ const SECTION_MEASURE_DOUBLE_PRESS_PX = 6;
 const EMPTY_SECTION_MEASURE: SectionMeasureModel = { axis: "x", offset: 0, frame: null, loops: [], a: null, b: null, hover: null };
 
 /** The parts of a measurement that lie in the cutting plane, named like the position fields. */
-function sectionMeasureDeltas(
+export function sectionMeasureDeltas(
   result: ReturnType<typeof sectionMeasurement>,
   axis: SectionPlaneAxis,
   accuracy: MeasurementAccuracy,
   hasFrame = false,
+  workspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] },
 ) {
   let parts: Array<[string, number]>;
   if (hasFrame) {
     const all: Array<[string, number]> = [["X", result.deltaX], ["Y", result.deltaDepth], ["Z", result.deltaHeight]];
-    const zero = currentZeroThresholdMm(accuracy);
+    const zero = currentZeroThresholdMm(accuracy, workspace);
     const active = all.filter(([, value]) => Math.abs(value) >= zero);
     parts = active.length >= 2
       ? active
@@ -1255,7 +1256,7 @@ function sectionMeasureDeltas(
         ? [["X", result.deltaX], ["Y", result.deltaDepth]]
         : [["X", result.deltaX], ["Z", result.deltaHeight]];
   }
-  return parts.map(([name, value]) => `Δ${name} ${formatMeasure(Math.abs(value), accuracy)}`).join(" · ");
+  return parts.map(([name, value]) => `Δ${name} ${formatLengthMm(Math.abs(value), accuracy, workspace)}`).join(" · ");
 }
 
 function SectionMeasureOverlay({ overlay }: { overlay: SectionMeasureOverlayState }) {
@@ -12444,8 +12445,8 @@ export function WorkplaneViewport({
                 {sectionMeasureMode ? (
                   sectionMeasureResult ? (
                     <div className="section-measure-readout" aria-live="polite">
-                      <strong>{sectionMeasureResult.circle === "diameter" ? "Ø " : sectionMeasureResult.circle === "radius" ? "R " : ""}{formatMeasure(sectionMeasureResult.distance, workspace.accuracy)} {lengthDisplayUnit(workspace).label}</strong>
-                      <span>{sectionMeasureDeltas(sectionMeasureResult, sectionSettings.axis, workspace.accuracy, Boolean(sectionSettings.frame))}</span>
+                      <strong>{sectionMeasureResult.circle === "diameter" ? "Ø " : sectionMeasureResult.circle === "radius" ? "R " : ""}{formatLengthMm(sectionMeasureResult.distance, workspace.accuracy, workspace)} {lengthDisplayUnit(workspace).label}</strong>
+                      <span>{sectionMeasureDeltas(sectionMeasureResult, sectionSettings.axis, workspace.accuracy, Boolean(sectionSettings.frame), workspace)}</span>
                     </div>
                   ) : (
                     <span className="section-measure-help">{t("camera.sectionMeasureHelp")}</span>

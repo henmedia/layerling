@@ -522,9 +522,12 @@ export function showsInchFractions(workspace: { inchFormat?: WorkplaneWorkspaceS
 }
 
 /** Smallest positive distance (in mm) that does not format as zero in the active workspace length unit at `accuracy`. */
-export function currentZeroThresholdMm(accuracy: number) {
-  const unit = lengthDisplayUnit(lengthUnit);
-  const displayZero = unit.label === "in" && showsInchFractions(lengthUnit) ? 0.5 / 64 : 0.5 * 10 ** -accuracy;
+export function currentZeroThresholdMm(
+  accuracy: number,
+  workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] } = lengthUnit,
+) {
+  const unit = lengthDisplayUnit(workspace);
+  const displayZero = unit.label === "in" && showsInchFractions(workspace) ? 0.5 / 64 : 0.5 * 10 ** -accuracy;
   return displayZero * unit.millimetersPerUnit;
 }
 
