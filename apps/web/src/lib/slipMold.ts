@@ -451,7 +451,7 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
 
   // A seam set above the vessel (the slider goes to 200 mm and the setting is kept across projects) would leave nothing
   // above it, and no mould at all; it stays 4 mm under the top of the block (Antigravity, GP13-01).
-  const seamZ = Math.min(bottom + config.baseSeam, high - 4);
+  const seamZ = Math.min(bottom + config.baseSeam, Math.max(low + Math.min(2, (high - low) / 2), high - 4));
   const upper = config.base ? keep(created, block.trimByPlane([0, 0, 1], seamZ)) : block;
   const span = (2 * Math.PI) / config.sides;
   const turn = (config.turn * Math.PI) / 180;
@@ -1065,12 +1065,12 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
         const tongueTo = openTop ? top : top - 2;
         if (j < across - 1) {
           add.push(slab([0, 0, 0], dirOf(to), zAxis, [reach - 0.3, far], [bottom, top], [0, w]));
-          add.push(straightTongue(60, 0, [mid * Math.cos(to), mid * Math.sin(to), tongueFrom], dirOf(to), normalOf(to), zAxis, tongueTo - tongueFrom));
+          if (tongueTo > tongueFrom) add.push(straightTongue(60, 0, [mid * Math.cos(to), mid * Math.sin(to), tongueFrom], dirOf(to), normalOf(to), zAxis, tongueTo - tongueFrom));
           pairs += clipsAlong(top - bottom);
         }
         if (j > 0) {
           add.push(slab([0, 0, 0], dirOf(from), zAxis, [reach - 0.3, far], [bottom, top], [-w, 0]));
-          cut.push(straightTongue(60, TONGUE_PLAY, [mid * Math.cos(from), mid * Math.sin(from), tongueFrom - 0.2], dirOf(from), normalOf(from), zAxis, tongueTo - tongueFrom + (openTop ? 1.2 : 0.4)));
+          if (tongueTo > tongueFrom) cut.push(straightTongue(60, TONGUE_PLAY, [mid * Math.cos(from), mid * Math.sin(from), tongueFrom - 0.2], dirOf(from), normalOf(from), zAxis, tongueTo - tongueFrom + (openTop ? 1.2 : 0.4)));
         }
         // Across the level at the top of this piece: a flange round on each, the tongue standing up from the lower; at
         // the wall's own ends kept clear of the joint there and what stands into it.
@@ -1226,13 +1226,17 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
       const mid = outer + w / 2;
       for (const [dir, n] of [[dirA, nA], [dirB, nB]] as const) {
         const tall = high - zBot;
-        arcAdd.push(straightTongue(leanSeam, 0, [dir[0] * mid, dir[1] * mid, zBot + 2], dir, n, up, tall - 2));
-        frameCut.push(straightTongue(leanSeam, TONGUE_PLAY, [dir[0] * mid, dir[1] * mid, zBot + 1.8], dir, n, up, tall - 0.8));
+        if (tall > 2) {
+          arcAdd.push(straightTongue(leanSeam, 0, [dir[0] * mid, dir[1] * mid, zBot + 2], dir, n, up, tall - 2));
+          frameCut.push(straightTongue(leanSeam, TONGUE_PLAY, [dir[0] * mid, dir[1] * mid, zBot + 1.8], dir, n, up, tall - 0.8));
+        }
         // Along the foot of the seam wall, into it from the floor.
         const foot = [dir[0] * w + n[0] * (w / 2), dir[1] * w + n[1] * (w / 2), zBot];
         const length = reach - 1 - w;
-        floorAdd.push(straightTongue(60, 0, foot, n, up, dir, length));
-        frameCut.push(straightTongue(60, TONGUE_PLAY, [foot[0] - dir[0] * 0.2, foot[1] - dir[1] * 0.2, zBot], n, up, dir, length + 0.4));
+        if (length > 0) {
+          floorAdd.push(straightTongue(60, 0, foot, n, up, dir, length));
+          frameCut.push(straightTongue(60, TONGUE_PLAY, [foot[0] - dir[0] * 0.2, foot[1] - dir[1] * 0.2, zBot], n, up, dir, length + 0.4));
+        }
       }
       // Round the foot of the outer wall, into it from the floor.
       floorAdd.push(roundTongue(0, mid, zBot, true, a0, input.span));
@@ -1361,9 +1365,11 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     halfCuts[1].push(ringGroove);
     const startZ = plateOnTop ? z0 : z0 + 2;
     const endZ = plateOnTop ? z1 - 2 : z1;
-    for (const x of [mid, -mid]) {
-      halfTabs[0].push(straightTongue(60, 0, [x, 0, startZ], [1, 0, 0], [0, -1, 0], up, endZ - startZ));
-      halfCuts[1].push(straightTongue(60, TONGUE_PLAY, [x, 0, startZ - (plateOnTop ? 1 : 0.2)], [1, 0, 0], [0, -1, 0], up, endZ - startZ + 1.2));
+    if (endZ > startZ) {
+      for (const x of [mid, -mid]) {
+        halfTabs[0].push(straightTongue(60, 0, [x, 0, startZ], [1, 0, 0], [0, -1, 0], up, endZ - startZ));
+        halfCuts[1].push(straightTongue(60, TONGUE_PLAY, [x, 0, startZ - (plateOnTop ? 1 : 0.2)], [1, 0, 0], [0, -1, 0], up, endZ - startZ + 1.2));
+      }
     }
     const piece = ringName === "dropRing" ? 0 : input.sides > 1 ? input.sides : 1;
     for (const fill of input.fills) {
