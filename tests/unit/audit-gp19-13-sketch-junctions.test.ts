@@ -10,6 +10,13 @@ function mk(pts: Record<string, [number, number]>, lines: string[]): SketchProfi
   };
 }
 
+function mkPairs(pts: Record<string, [number, number]>, pairs: ReadonlyArray<[string, string]>): SketchProfile {
+  return {
+    points: Object.entries(pts).map(([id, [x, z]]) => ({ id, x, z })),
+    segments: pairs.map(([startId, endId], index) => ({ id: `s${index}`, startId, endId, kind: "line" })),
+  };
+}
+
 describe("Audit gp19-13: non-simple closed Eulerian walks", () => {
   it("splits a figure-8 given in continuous Eulerian segment order into two simple closed loops", () => {
     const fig8 = mk(
@@ -99,5 +106,90 @@ describe("Audit gp19-13: non-simple closed Eulerian walks", () => {
 
     const dispPaths = orderedPaths(fig8Hole);
     expect(dispPaths).toHaveLength(2);
+  });
+
+  it("keeps a figure-8 intact when a separate triangle hole shares an outer corner of one lobe", () => {
+    const profile = mkPairs(
+      {
+        a1: [0, 0],
+        a2: [50, 0],
+        a3: [50, 50],
+        a4: [0, 50],
+        b1: [100, 50],
+        b2: [100, 100],
+        b3: [50, 100],
+        h1: [66.199, 68.627],
+        h2: [87.506, 87.876],
+      },
+      [
+        ["a2", "a1"],
+        ["a3", "b1"],
+        ["a2", "a3"],
+        ["a1", "a4"],
+        ["b1", "b2"],
+        ["h2", "b1"],
+        ["a3", "a4"],
+        ["b2", "b3"],
+        ["b1", "h1"],
+        ["a3", "b3"],
+        ["h1", "h2"],
+      ],
+    );
+    expect(sketchFinishProblems(profile)).toEqual({ ambiguous: [], leftOut: 0 });
+    const cadPaths = orderedCadSketchPaths(profile);
+    expect(cadPaths).toHaveLength(2);
+    expect(cadPaths.map((p) => p.steps.length).sort((a, b) => a - b)).toEqual([3, 8]);
+    const regions = cadSketchRegions(profile);
+    expect(regions).toHaveLength(1);
+    expect(regions[0].holes).toEqual([]);
+
+    const dispPaths = orderedPaths(profile);
+    expect(dispPaths).toHaveLength(2);
+    const dispRegions = closedPathRegions(dispPaths);
+    expect(dispRegions).toHaveLength(1);
+    expect(dispRegions[0].holes).toEqual([]);
+  });
+
+  it("keeps a figure-8 intact when a separate hole geometrically touches a lobe corner without sharing a point id", () => {
+    const profile = mkPairs(
+      {
+        a1: [0, 0],
+        a2: [50, 0],
+        a3: [50, 50],
+        a4: [0, 50],
+        b1: [100, 50],
+        b2: [100, 100],
+        b3: [50, 100],
+        h0: [100, 50],
+        h1: [66.199, 68.627],
+        h2: [87.506, 87.876],
+      },
+      [
+        ["a2", "a1"],
+        ["a3", "b1"],
+        ["a2", "a3"],
+        ["a1", "a4"],
+        ["b1", "b2"],
+        ["h2", "h0"],
+        ["a3", "a4"],
+        ["b2", "b3"],
+        ["h0", "h1"],
+        ["a3", "b3"],
+        ["h1", "h2"],
+      ],
+    );
+    expect(sketchFinishProblems(profile)).toEqual({ ambiguous: [], leftOut: 0 });
+    const cadPaths = orderedCadSketchPaths(profile);
+    expect(cadPaths).toHaveLength(2);
+    expect(cadPaths.map((p) => p.steps.length).sort((a, b) => a - b)).toEqual([3, 8]);
+    const regions = cadSketchRegions(profile);
+    expect(regions).toHaveLength(1);
+    expect(regions[0].holes).toEqual([]);
+
+    const dispPaths = orderedPaths(profile);
+    expect(dispPaths).toHaveLength(2);
+    const dispRegions = closedPathRegions(dispPaths);
+    expect(dispRegions).toHaveLength(1);
+    expect(dispRegions[0].holes).toEqual([]);
   });
 });

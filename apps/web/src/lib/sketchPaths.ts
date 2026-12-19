@@ -1,4 +1,4 @@
-import { sketchJunctions } from "@/lib/sketchCadProfile";
+import { polygonsTouchOrCross, sketchJunctions } from "@/lib/sketchCadProfile";
 import { isConstructionSegment } from "@/lib/sketchConstruction";
 import { nestOutlines, polygonInside } from "@/lib/sketchContainment";
 import { walkClosesRing } from "@/lib/sketchRingClosed";
@@ -89,24 +89,38 @@ function displayPathPoly(path: DisplayPath): DisplayPathPoly {
   return { path, polygon, area, box: { minX, maxX, minZ, maxZ } };
 }
 
-function displayPolyContains(outer: DisplayPathPoly, inner: DisplayPathPoly) {
+function displayBoxWithin(inner: DisplayBox, outer: DisplayBox) {
   const slack = 1e-4;
+  return inner.minX >= outer.minX - slack && inner.maxX <= outer.maxX + slack
+    && inner.minZ >= outer.minZ - slack && inner.maxZ <= outer.maxZ + slack;
+}
+
+function displayPolyContains(outer: DisplayPathPoly, inner: DisplayPathPoly) {
   return outer.area > inner.area
-    && inner.box.minX >= outer.box.minX - slack && inner.box.maxX <= outer.box.maxX + slack
-    && inner.box.minZ >= outer.box.minZ - slack && inner.box.maxZ <= outer.box.maxZ + slack
+    && displayBoxWithin(inner.box, outer.box)
     && polygonInside(inner.polygon, outer.polygon);
+}
+
+function displayPathsShareVertex(a: DisplayPath, b: DisplayPath) {
+  const ids = new Set(a.points.map((point) => point.id));
+  return b.points.some((point) => ids.has(point.id));
 }
 
 export function orderedPaths(profile: SketchProfile): DisplayPath[] {
   const pointById = new Map(profile.points.map((point) => [point.id, point]));
   const plain = walkDisplayPaths(profile, profile.segments, pointById);
   // Keep open/spur walks unchanged (ag22SketchPathOrder) and simple closed outlines as walked;
-  // only split non-nested closed walks that pinch through a shared vertex at even depth (figure-8, bow-tie).
+  // only split non-nested closed walks that pinch through a shared vertex at even depth (figure-8, bow-tie)
+  // when no other closed path shares a vertex with them or forms a touching, crossing, or pinched hole inside a ring.
   if (!plain.every((path) => path.closed) || plain.every(isSimpleDisplayPath)) return plain;
   let otherPolys: DisplayPathPoly[] | null = null;
-  const polysOfPlain = () => (otherPolys ??= plain.map(displayPathPoly).filter((entry) => entry.polygon.length >= 3 && entry.area > 1e-8));
+  const polysOfPlain = () => (otherPolys ??= plain.map(displayPathPoly).filter((entry) => entry.polygon.length >= 3));
   return plain.flatMap((path) => {
     if (isSimpleDisplayPath(path)) return [path];
+    if (plain.length > 1) {
+      const pathPointIds = new Set(path.points.map((point) => point.id));
+      if (plain.some((other) => other !== path && other.points.some((point) => pathPointIds.has(point.id)))) return [path];
+    }
     const sides = path.steps.map((step) => step.segment).filter((segment) => segment.startId !== segment.endId);
     const { loops, ambiguous } = sketchJunctions(sides);
     if (ambiguous.length > 0 || loops.length < 2) return [path];
@@ -124,11 +138,27 @@ export function orderedPaths(profile: SketchProfile): DisplayPath[] {
     }
     if (plain.length > 1) {
       const others = polysOfPlain().filter((entry) => entry.path !== path);
-      if (others.length > 0 && ringPolys.some((ring) => {
+      if (others.some((other) => other.area > 1e-8) && ringPolys.some((ring) => {
         let depth = 0;
-        for (const other of others) if (displayPolyContains(other, ring)) depth += 1;
+        for (const other of others) if (other.area > 1e-8 && displayPolyContains(other, ring)) depth += 1;
         return depth % 2 === 1;
       })) return [path];
+      for (const ring of ringPolys) {
+        const inside = others.filter((other) => (other.area > 1e-8 || !isSimpleDisplayPath(other.path))
+          && displayBoxWithin(other.box, ring.box)
+          && (other.area <= 1e-8 || ring.area > other.area)
+          && polygonInside(other.polygon, ring.polygon));
+        for (let i = 0; i < inside.length; i += 1) {
+          const inner = inside[i];
+          if (!isSimpleDisplayPath(inner.path) || polygonsTouchOrCross(ring, inner)) return [path];
+          for (let j = i + 1; j < inside.length; j += 1) {
+            const sibling = inside[j];
+            if (!isSimpleDisplayPath(sibling.path)) return [path];
+            if (displayPolyContains(inner, sibling) || displayPolyContains(sibling, inner)) continue;
+            if (displayPathsShareVertex(inner.path, sibling.path) || polygonsTouchOrCross(inner, sibling)) return [path];
+          }
+        }
+      }
     }
     return rings;
   });

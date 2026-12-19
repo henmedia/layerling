@@ -268,4 +268,66 @@ describe("Audit gp19-13: sketch mode fixes on real OCCT and Manifold kernels", (
       cad.releaseAll();
     }
   });
+
+  it("keeps a figure-8 with a hole touching an outer lobe corner valid in OCCT (matching main)", () => {
+    const sharedCorner: SketchProfile = {
+      points: [
+        { id: "a1", x: 0, z: 0 },
+        { id: "a2", x: 50, z: 0 },
+        { id: "a3", x: 50, z: 50 },
+        { id: "a4", x: 0, z: 50 },
+        { id: "b1", x: 100, z: 50 },
+        { id: "b2", x: 100, z: 100 },
+        { id: "b3", x: 50, z: 100 },
+        { id: "h1", x: 66.199, z: 68.627 },
+        { id: "h2", x: 87.506, z: 87.876 },
+      ],
+      segments: [
+        ["a2", "a1"],
+        ["a3", "b1"],
+        ["a2", "a3"],
+        ["a1", "a4"],
+        ["b1", "b2"],
+        ["h2", "b1"],
+        ["a3", "a4"],
+        ["b2", "b3"],
+        ["b1", "h1"],
+        ["a3", "b3"],
+        ["h1", "h2"],
+      ].map(([startId, endId], i) => ({ id: `lc${i}`, startId, endId, kind: "line" as const })),
+    };
+
+    const dupCorner: SketchProfile = {
+      points: [
+        ...sharedCorner.points,
+        { id: "h0", x: 100, z: 50 },
+      ],
+      segments: sharedCorner.segments.map((segment) => ({
+        ...segment,
+        startId: segment.id === "lc8" ? "h0" : segment.startId,
+        endId: segment.id === "lc5" ? "h0" : segment.endId,
+      })),
+    };
+
+    for (const profile of [sharedCorner, dupCorner]) {
+      expect(sketchFinishProblems(profile)).toEqual({ ambiguous: [], leftOut: 0 });
+      cad.releaseAll();
+      try {
+        const regions = cadSketchRegions(profile);
+        expect(regions).toHaveLength(1);
+        expect(regions[0].holes).toHaveLength(0);
+        const solids = regions.map((region) => {
+          let face = cad.makeFace(pathWire(cad, region.outer));
+          if (region.holes.length > 0) face = cad.addHolesInFace(face, region.holes.map((hole) => pathWire(cad, hole)));
+          return cad.extrude(face, 0, 10, 0);
+        });
+        const result = solids.length === 1 ? solids[0] : cad.makeCompound(solids);
+        expect(cad.isValid(result)).toBe(true);
+        // Triangle (100,50)-(66.199,68.627)-(87.506,87.876) area = 523.760469; extruded height 10 -> 5237.605.
+        expect(cad.getVolume(result)).toBeCloseTo(5237.605, 1);
+      } finally {
+        cad.releaseAll();
+      }
+    }
+  });
 });
