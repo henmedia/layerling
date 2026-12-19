@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, eighteenth pass, part 8 (surface patterns and AI bridge):** Surface patterns: spreading the cells of a pattern over a dense surface is 1.1 to 1.6 times faster (sphere 239 ms -> 147 ms, vase 2.2 s -> 2.1 s), with the same result; renaming an attachment through the AI bridge to the name it already has no longer saves the design again.
+
 - **Whole-project check, eighteenth pass, part 7 (edge steps and sketch handles):** Edge steps: changing an earlier rounding or chamfer finds its edges again after a later step has baked a turn or mirror into the body (before, matching by place could pick no edge or the wrong one); revolving and sweeping a sketch frees its intermediate kernel shapes as it goes (79 and 185 down to 8, the bodies unchanged).
 
 - **Whole-project check, eighteenth pass, part 6 (back to a sketch):** Sketches: tracing a picture onto a surface no longer leaves empty rings from single grey specks; pasting into a sketch no longer also selects a crossing point of lines that were already there; pasting a large curved sketch next to other outlines is 5.6 times faster (334 ms -> 59 ms for 1,000 curves).
