@@ -355,13 +355,14 @@ En mønsterplade er et præcist legeme: den tager afrundinger, affasninger og hu
 
 Linjen under indstillingerne fortæller, hvor store glas, passepartout og bagplade højst må være, hvor meget af billedet der ses, og hvor dyb falsen er. Hvis falsen skal bruge mere plads, end listen har, bygges listen højere eller bredere, og det står også i linjen.
 
-En ramme, der er større end printpladen, kan indtil videre skæres med {{ui:editor.tool.split}}. En billedramme med glat yderkant er et præcist legeme: den tager afrundinger, affasninger og huller og kommer med i STEP-eksporten. Rammer med mønstret yderkant forbliver et mesh, som stadig kan grupperes, skæres og eksporteres som STL eller 3MF.
+En ramme, der er større end printpladen: {{ui:pictureFrame.split}} under rammens indstillinger åbner {{ui:editor.tool.split}} med {{ui:split.modeFit}}, som skærer den i stykker, der passer på pladen og samles med samlestykker. Linjen over knappen siger, om rammen passer hel, eller hvor mange stykker den skæres i. En billedramme med glat yderkant er et præcist legeme: den tager afrundinger, affasninger og huller og kommer med i STEP-eksporten. Rammer med mønstret yderkant forbliver et mesh, som stadig kan grupperes, skæres og eksporteres som STL eller 3MF.
 
 ## Bygningsdele til modelhuse
 
 Døre, vinduer, butiksfacader, kviste, skorstene, gargoiler og skilte til et modelhus eller en modeljernbane: biblioteket har dem under {{ui:library.section.architecture}}, én flise for hver stil. En flise sætter en del i sin stil ind; i delens kort vælger du derefter en hvilken som helst af de 62 dele under {{ui:archPart.model}}, afgrænset med {{ui:archPart.style}} eller med et ord i {{ui:archPart.search}}. Delen bygges ud fra sine indstillinger, så alt kan ændres når som helst:
 
 - {{ui:archPart.width}} og {{ui:archPart.height}} bygger delen igen i den størrelse, så buer og mursten beholder deres form. At trække i håndtagene strækker den kun.
+- {{ui:archPart.scale}} bestemmer den modelbaneskala, delen bygges i: O, H0, TT, N eller {{ui:archPart.scaleOwn}} for enhver anden, for eksempel 1:100. Kataloget er tegnet i O (1:45); i en anden målestok bliver {{ui:archPart.width}}, {{ui:archPart.height}} og {{ui:archPart.relief}} mindre eller større sammen, og den næste del fra biblioteket begynder i samme målestok. Når {{ui:inspector.keepProportions}} er slået til, tager en ny {{ui:archPart.width}} både {{ui:archPart.height}} og {{ui:archPart.relief}} med, og omvendt; [[Shift]]+[[Enter]] i feltet gør det samme for en enkelt ændring.
 - Rækkerne nedenunder viser, hvad netop denne del har: {{ui:archPart.relief}}, dens inddeling (sprosser, fyldinger, brædder), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} for en kvist, {{ui:archPart.text}} for et skilt, {{ui:archPart.hollow}} med {{ui:archPart.smokeDia}} til en røggenerator og {{ui:archPart.openPanes}} til at sætte klar folie i bagfra.
 - {{ui:archPart.bevel}}: vindueskarme og gesimser er skrå forneden, så delen printes uden støtte.
 - {{ui:archPart.barWidth}} (vinduer og døre med sprosser): hvor brede sprosserne er. Uden egen værdi følger de størrelsen og bliver tynde på et lille vindue. Til en 0,4 mm dyse sætter du 0,8 til 1 mm, så kan de printes selv på et vindue på 12 × 8 mm. Gør vinduet mindre med {{ui:archPart.width}} og {{ui:archPart.height}}: træk i rammen strækker også sprosserne.
@@ -453,3 +454,13 @@ Linjen under {{ui:pipeClamp.parts}} viser hvilken skrue (ISO 4762) og møtrik de
 Set oppefra peger slidsen væk fra dig: drej formen, så den peger mod toppen af delen, som den hænger. Kammerets flade loft er en kort bro, der printes uden støtte.
 
 ![Et nøglehulsbeslag som hul, med hovedhul, slidslængde, skaftslids og læbe i egenskaberne.](shot:keyhole)
+
+## Byggeklodser
+
+Under {{ui:library.section.bricks}} har biblioteket byggeklodser, der passer på knopperne på de klodser, du allerede har: plader, klodser, fliser, grundplader, taghældninger, runde klodser, kegler, hjørneplader, buer og klodser med huller. I egenskaberne giver {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} og {{ui:brick.plates}} enhver størrelse, og {{ui:brick.play}} tilpasser pasningen til din printer. Der laves kun enkle dele uden skrift på knopperne og uden et mærkenavn. Print klodser med knopperne opad, uden støtte.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Aksel, stift, tandhjul og hjul passer i stifthullerne og i de andre deles krydshuller; et tandhjul har 8 tænder pr. knop af sin størrelse, så tandhjul på huller med et helt antal knopper imellem griber i hinanden. Print tandhjul og hjul liggende, stiften stående og akslen på siden.
+
+{{ui:brick.type.beam}} og {{ui:brick.type.crank}} tager også stifter og aksler: en bjælke har et pindehul ved hver knop og er lige så høj som bred, så en stift på 2 knopper holder to bjælker; en krumtap har et krydshul i den ene ende og et håndtag i den anden. {{ui:brick.type.axleHole}}: en aksel går lodret ned gennem pladen, hvor fire knopper mødes. {{ui:brick.type.gutter}} har en rende på langs i stedet for knopper, {{ui:brick.type.steps}} stiger bagud en række ad gangen.
+Passer på knopperne på de LEGO®-klodser, du allerede har. LEGO er et varemærke tilhørende LEGO Gruppen, som hverken sponsorerer, godkender eller støtter layerling.

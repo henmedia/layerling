@@ -24,7 +24,7 @@ export const editorTargetSchema = {
  */
 export const creatableShapeKinds = [
   "box", "roundedBox", "cube", "cylinder", "slot", "ellipse", "polygon", "roof", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "cove", "archPart",
-  "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "loft", "vase", "tube", "bentTube", "star", "heart", "crescent", "sector", "text", "thread", "spring", "gridfinity", "gear", "hirth", "pulley", "patties", "pictureFrame", "windowFrame", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "pipeClamp",
+  "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "torus", "loft", "vase", "tube", "bentTube", "star", "heart", "crescent", "sector", "text", "thread", "spring", "gridfinity", "gear", "hirth", "pulley", "patties", "pictureFrame", "windowFrame", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "pipeClamp",
   "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "port", "ruler", "sketch",
 ];
 
@@ -107,13 +107,13 @@ export const shapeSettingSchema = {
   headTop: { type: "number", description: "Head only: the diameter of a flat top as a share of the width, 0 to 0.9; 0 is a round dome (an egg), higher values give a straighter, tube-like helmet. Default 0." },
   topWidth: { type: "number", description: "Pyramid only: width of the flat top. 0 runs to a point." },
   topDepth: { type: "number", description: "Pyramid only: depth of the flat top. 0 runs to a point." },
-  taperTopWidth: { type: "number", description: "Taper, on every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, trapezohedron, bentTube, loft, vase, teardrop, keyhole, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, pipeClamp, patties, skadis, vesaPlate, cagedLadder, entryStairs, gratingPlatform and ruler: width of the top face. Setting one value of a face pins the other." },
-  taperTopDepth: { type: "number", description: "Taper, on every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, trapezohedron, bentTube, loft, vase, teardrop, keyhole, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, pipeClamp, patties, skadis, vesaPlate, cagedLadder, entryStairs, gratingPlatform and ruler: depth of the top face." },
-  taperBottomWidth: { type: "number", description: "Taper, on every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, trapezohedron, bentTube, loft, vase, teardrop, keyhole, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, pipeClamp, patties, skadis, vesaPlate, cagedLadder, entryStairs, gratingPlatform and ruler: width of the bottom face." },
-  taperBottomDepth: { type: "number", description: "Taper, on every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, trapezohedron, bentTube, loft, vase, teardrop, keyhole, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, pipeClamp, patties, skadis, vesaPlate, cagedLadder, entryStairs, gratingPlatform and ruler: depth of the bottom face." },
-  extrudeTwist: { type: "number", description: "On every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, trapezohedron, bentTube, loft, vase, teardrop, keyhole, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, pipeClamp, patties, skadis, vesaPlate, cagedLadder, entryStairs, gratingPlatform and ruler: rotates the top face relative to the base, in degrees, for a twisted extrusion." },
-  extrudeTopOffsetX: { type: "number", description: "On every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, trapezohedron, bentTube, loft, vase, teardrop, keyhole, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, pipeClamp, patties, skadis, vesaPlate, cagedLadder, entryStairs, gratingPlatform and ruler: shifts the top face along the shape's own X axis, in mm, for a leaning extrusion." },
-  extrudeTopOffsetZ: { type: "number", description: "On every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, trapezohedron, bentTube, loft, vase, teardrop, keyhole, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, pipeClamp, patties, skadis, vesaPlate, cagedLadder, entryStairs, gratingPlatform and ruler: shifts the top face along the shape's own Z axis, in mm, for a leaning extrusion." },
+  taperTopWidth: { type: "number", description: "Taper, on every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, trapezohedron, bentTube, loft, vase, teardrop, keyhole, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, pipeClamp, patties, skadis, vesaPlate, cagedLadder, entryStairs, gratingPlatform, brick and ruler: width of the top face. Setting one value of a face pins the other." },
+  taperTopDepth: { type: "number", description: "Taper, on every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, trapezohedron, bentTube, loft, vase, teardrop, keyhole, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, pipeClamp, patties, skadis, vesaPlate, cagedLadder, entryStairs, gratingPlatform, brick and ruler: depth of the top face." },
+  taperBottomWidth: { type: "number", description: "Taper, on every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, trapezohedron, bentTube, loft, vase, teardrop, keyhole, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, pipeClamp, patties, skadis, vesaPlate, cagedLadder, entryStairs, gratingPlatform, brick and ruler: width of the bottom face." },
+  taperBottomDepth: { type: "number", description: "Taper, on every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, trapezohedron, bentTube, loft, vase, teardrop, keyhole, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, pipeClamp, patties, skadis, vesaPlate, cagedLadder, entryStairs, gratingPlatform, brick and ruler: depth of the bottom face." },
+  extrudeTwist: { type: "number", description: "On every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, trapezohedron, bentTube, loft, vase, teardrop, keyhole, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, pipeClamp, patties, skadis, vesaPlate, cagedLadder, entryStairs, gratingPlatform, brick and ruler: rotates the top face relative to the base, in degrees, for a twisted extrusion." },
+  extrudeTopOffsetX: { type: "number", description: "On every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, trapezohedron, bentTube, loft, vase, teardrop, keyhole, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, pipeClamp, patties, skadis, vesaPlate, cagedLadder, entryStairs, gratingPlatform, brick and ruler: shifts the top face along the shape's own X axis, in mm, for a leaning extrusion." },
+  extrudeTopOffsetZ: { type: "number", description: "On every shape except gear, hirth, pulley, thread, spring, gridfinity, hinge, pyramid, trapezohedron, bentTube, loft, vase, teardrop, keyhole, counterbore, countersink, doubleCountersink, finishingWasher, port, screwBoss, snapFit, latch, rib, pipeClamp, patties, skadis, vesaPlate, cagedLadder, entryStairs, gratingPlatform, brick and ruler: shifts the top face along the shape's own Z axis, in mm, for a leaning extrusion." },
   slopeEnd: { type: "number", description: "Box, roundedBox, cylinder, ellipse, polygon, tube, ring, wedge and roundRoof only: slope along - the height of the top at the lower end, in mm (0.2 up to the body's height); the other end keeps the body's height. Equal to the height means no slope." },
   slopeSide: { type: "string", enum: ["back", "front", "left", "right"], description: "Where slopeEnd applies: which end goes down (a round roof or a wedge slopes front or back only)." },
   slopeCurve: { type: "number", description: "Slope along only, where slopeEnd applies: how the top runs down to slopeEnd, -1 to 1: 0 straight, above 0 bulging up (level at the high end), below 0 sagging (level at the low end)." },
@@ -506,6 +506,15 @@ export const shapeSettingSchema = {
   platformOpening: { type: "string", enum: ["none", "front", "back", "left", "right"], description: "Grating platform only: the edge with an opening in its railing for a ladder or stairs, or \"none\"; default \"left\". The railing stops at the opening with a post on each side." },
   platformOpeningWidth: { type: "number", description: "Grating platform only: the opening's width in mm (default 4); one wider than its edge is cut to the edge and warns." },
   platformOpeningOffset: { type: "number", description: "Grating platform only: where the opening starts, in mm from the edge's start: the left end of the front and back edges, the back end of the left and right edges (default 2, which centres a 4 mm opening on the 8 mm edge)." },
+  brickType: { type: "string", enum: ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "axle", "pin", "gear", "wheel", "hinge", "axleHole", "beam", "crank", "gutter", "steps"], description: "Building brick (kind brick) only: a clamping brick of the common stud system (8 mm between studs, a plate 3.2 mm high, a brick three plates), standing as it prints with the studs up, its length along x and its width along z. \"block\" (default) is a plate, brick, tile or baseplate by its height and studs; \"slope\" falls towards the front (+z) with studs on the flat back row; \"invertedSlope\" has the slope underneath; \"ridge\" falls to both sides; \"round\" is a round brick or plate (width follows the length); \"cone\" tapers to one stud; \"corner\" is an L of arms brickArm studs wide; \"pinHole\" has pin holes across, between the studs; \"arch\" has an opening under it between two legs one stud wide (needs a length of 3 or more); \"window\" and \"door\" are frames with an opening between two posts one stud wide, from one plate up or from the floor to one plate under the top (length 3 or more); \"fence\" is a plate with a panel of pickets under a rail on it (2 plates or more, no studs). For the pin-hole bricks, without studs or hollow: \"axle\" a cross axle brickLength studs long lying along x; \"pin\" a connector pin standing up, brickLength studs long (1 to 4) with a collar in its middle; \"gear\" a spur gear with 8 teeth per stud of brickLength (2 to 6, module 1), brickPlates thick, on a cross hole; \"wheel\" a wheel brickLength studs across, brickPlates thick, on a cross hole with a groove for a rubber ring; \"beam\" a beam one stud wide and as high, round at both ends, with a pin hole at every stud; \"crank\" an arm brickPlates thick with a cross hole at its first stud and a handle on its last (2 studs or more). \"axleHole\" is a plate or brick with a cross hole straight down wherever four studs meet (2 by 2 studs or more). \"gutter\" has a half-round channel along its length instead of studs (2 plates or more); \"steps\" rise from the front to the back, a row a step, the back row brickPlates high (2 rows or more, no studs). \"hinge\" is a plate with knuckles along its front edge: two of them, one turned round, take each other's gaps, with a piece of 1.75 mm filament through as the pin. The box follows the settings; a size asked for as well only stretches the part, which then no longer fits other bricks." },
+  brickLength: { type: "number", description: "Building brick only: studs along x, a whole number 1 to 48 (default 4)." },
+  brickWidth: { type: "number", description: "Building brick only: studs along z, a whole number 1 to 48 (default 2); a round brick and a cone take their length instead." },
+  brickPlates: { type: "number", description: "Building brick only: the height in plates of 3.2 mm (at the normal scale), a whole number 1 to 36 (default 3, one brick); 1 is a plate, tile or baseplate. The studs come on top of this." },
+  brickStuds: { type: "string", enum: ["all", "none", "center"], description: "Building brick only: \"all\" studs (default; a slope keeps them on its flat row, a ridge on its middle row, a cone one), \"none\" for a smooth tile, \"center\" for one stud in the middle (a jumper plate)." },
+  brickHollow: { type: "boolean", description: "Building brick only: hollow underneath with tubes (or pins in a row one stud wide) that grip the studs below, default true; false gives a solid underside, as on a baseplate." },
+  brickScale: { type: "string", enum: ["normal", "large", "mini"], description: "Building brick only: \"normal\" (default, 8 mm between studs), \"large\" (everything twice as large, 16 mm, for small hands) or \"mini\" (half, 4 mm)." },
+  brickPlay: { type: "number", description: "Building brick only: the fit for the printer in mm, -0.3 to 0.5 (default 0): taken off the studs, tubes and pins and added to the pin holes. Larger makes the bricks part more easily; smaller holds tighter." },
+  brickArm: { type: "number", description: "Building brick only, corner: how many studs wide each arm of the L is, a whole number from 1 to one less than the shorter side (default 1)." },
   windowFrameColumns: { type: "number", description: "Window frame (kind windowFrame) only: how many openings side by side, 1 to 30 (default 3). The frame's box is the window: width its outside width, depth its outside height (the window's top towards -z), height the frame's depth; it lies on its back as it prints. All openings are the same size and share what border and dividers leave." },
   vesaSpacing: { type: "number", enum: [75, 100], description: "VESA plate (kind vesaPlate) only: the hole pattern of the VESA MIS-D (FDMI) mount in mm, centre to centre, 75 (default) or 100; the four holes sit on that square about the plate's middle, whatever the plate's size. The plate lies flat as it prints: width and depth are the plate, height its thickness (default 5 mm); a new plate is the pattern plus 20 mm each way (95 x 95 or 120 x 120). A plate smaller than pattern + hole + 4 mm each way is built closed, without holes." },
   vesaHole: { type: "number", description: "VESA plate only: the holes' diameter in mm, 2 to 10 (default 4.5, M4 with room for the print; M3 3.4, M5 5.5). Measure it afterwards: printers differ." },
@@ -534,6 +543,7 @@ export const shapeSettingSchema = {
   archPartWidth: { type: "number", description: "Building part only: the width the part is built at, in mm (2 to 400; for a hanging sign how far its bracket reaches out). It builds the part anew, so arches and bricks keep their shape; width/depth/height of the box only stretch it." },
   archPartHeight: { type: "number", description: "Building part only: the height the part is built at, in mm (2 to 400)." },
   archPartRelief: { type: "number", description: "Building part only: how far the frame, sill and ornament stand out, in mm (0.4 to 12)." },
+  archPartScale: { type: "number", description: "Building part only: the model scale it is built in, as the number behind 1: (10 to 500; O 45, H0 87, TT 120, N 160). Without it the part is at 1:45, the scale the catalogue is drawn at. Width, height and relief start from the scale; on a part that has sizes of its own they are scaled along unless given in the same call." },
   archPartPanes: { type: "number", description: "Building part only: the part's divisions, 0 to 5: muntins, panels, planks or rays, as the part has them." },
   archPartArch: { type: "number", description: "Building part with an arch only: how high the arch rises, in per cent (12 to 100: up to 50 a flat segmental arch rising to a round arch at 50, above 50 a pointed arch, at 100 a steep Gothic one)." },
   archPartOpenPanes: { type: "boolean", description: "Building part with glass only: true leaves the panes open (no glass plate), to put in clear film from behind." },
@@ -601,6 +611,7 @@ export const shapeSettingSchema = {
   skadisNotchLeft: { type: "boolean", description: "Nordic Box or Nordic Cup (skadisPart bin or cup) only: a grip notch in the middle of the left wall (default false): a U-shaped cut down from the rim with a round bottom, to reach in for paper and small parts. See skadisNotchWidth and skadisNotchDepth." },
   skadisNotchFront: { type: "boolean", description: "Nordic Box or Nordic Cup only: a grip notch in the middle of the front (default false); none on a box with skadisLabel." },
   skadisNotchRight: { type: "boolean", description: "Nordic Box or Nordic Cup only: a grip notch in the middle of the right wall (default false)." },
+  skadisHookEveryRow: { type: "boolean", description: "Nordic Box or Nordic Cup (skadisPart bin or cup) only: a hook with its lip behind the board in every row instead of plain pegs below the top row (default false), so a big but light box or cup holds at every row and does not lift off at the bottom." },
   skadisNotchWidth: { type: "number", description: "Nordic Box or Nordic Cup grip notches only: their width in mm (default 20), held to the straight part of each wall." },
   skadisNotchDepth: { type: "number", description: "Nordic Box or Nordic Cup grip notches only: how far they reach down from the rim in mm (default 15), held to 1 mm above the floor." },
   portProfile: { type: "string", enum: ["rounded", "hdmi", "miniHdmi", "microHdmi", "displayPort", "miniDisplayPort", "xt60", "xt30", "mt60", "dsub9"], description: "Port opening only: rounded corners (default), or the lower corners cut off at a slant as on an HDMI, Mini HDMI, Micro HDMI or Mini DisplayPort socket, or only the lower left one as on DisplayPort; xt60 and xt30 a lying outline with one end narrowed by two cut corners, mt60 a rounded triangle, dsub9 the D-Sub's trapezoid - these four have every corner rounded by cornerFillet. The cut grows with width and height." },
@@ -853,7 +864,7 @@ export const tools = [
   },
   {
     name: "layerling_create_shape",
-    description: "Create any of Layerling's shapes: boxes, cylinders, slots, polygons, spheres, cones, pyramids, wedges, coves (a strip with a hollow side for an inside corner), roofs, tori, tubes, stars, hearts, crescents, print-in-place hinges, Gridfinity bins and baseplates, knurled grips, raised text, threads (rod, screw, nut, tapped hole), springs, gears, Hirth joints (face teeth that lock two parts at any multiple of one tooth), GT2, V-groove and round rope pulleys (groove kind, teeth or diameter, flanges, hub, thrust rings, shaft bore or ball bearing seat), pattern plates (kind patties: a stencil, stamp or mould with one of thirteen patterns - dots, flowers, scales, waves, cells, bricks, a weave, rays, or a figure of one's own from an SVG - flat or as the unrolled side of a pot), port openings for USB, HDMI, DisplayPort and RJ45 sockets, or an extruded sketch (a rectangle by width/depth, or any custom 2D outline via sketchProfile with lines, Bezier curves, three-point arcs and circles). Width, depth and height default to what the editor uses for that shape; everything a shape has beyond its size is optional and falls back to the same defaults as a shape placed by hand. With a workplane set on a face (layerling_set_workplane), the shape stands on that face and x and z count on it (0, 0 is where the workplane sits) - unless elevation or a rotation is given, which mean the base plate.",
+    description: "Create any of Layerling's shapes: boxes, cylinders, slots, polygons, spheres, cones, pyramids, wedges, coves (a strip with a hollow side for an inside corner), roofs, tori, tubes, stars, hearts, crescents, print-in-place hinges, Gridfinity bins and baseplates, knurled grips, raised text, threads (rod, screw, nut, tapped hole), springs, gears, Hirth joints (face teeth that lock two parts at any multiple of one tooth), GT2, V-groove and round rope pulleys (groove kind, teeth or diameter, flanges, hub, thrust rings, shaft bore or ball bearing seat), pattern plates (kind patties: a stencil, stamp or mould with one of thirteen patterns - dots, flowers, scales, waves, cells, bricks, a weave, rays, or a figure of one's own from an SVG - flat or as the unrolled side of a pot), port openings for USB, HDMI, DisplayPort and RJ45 sockets, building bricks of the common stud system (kind brick: plates, bricks, tiles, baseplates, slopes, round bricks, cones, corners, bricks with pin holes and arches, in any size in studs), or an extruded sketch (a rectangle by width/depth, or any custom 2D outline via sketchProfile with lines, Bezier curves, three-point arcs and circles). Width, depth and height default to what the editor uses for that shape; everything a shape has beyond its size is optional and falls back to the same defaults as a shape placed by hand. With a workplane set on a face (layerling_set_workplane), the shape stands on that face and x and z count on it (0, 0 is where the workplane sits) - unless elevation or a rotation is given, which mean the base plate.",
     inputSchema: {
       ...editorTargetSchema,
       required: ["kind"],
@@ -2856,6 +2867,54 @@ export const tools = [
       properties: {
         ...editorTargetSchema.properties,
         ids: { type: "array", items: { type: "string" }, description: "Points to delete. Left out: all reference points." },
+      },
+    },
+  },
+  {
+    name: "layerling_add_guide_lines",
+    description: "Add dashed construction guide lines in space that dragged and resized shapes snap to (and whose crossings act as snap points). They are never printed or exported and travel with the design. Either choose edges (left, right, front, back) of objects' top face box with an offset in mm (positive = inwards, negative = outwards, 0 = on the edge), or pass exact segments with `lines`.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        ids: { type: "array", items: { type: "string" }, description: "Objects whose top face box to measure from. Left out: the selection." },
+        edges: {
+          type: "array",
+          items: { type: "string", enum: ["left", "right", "front", "back"] },
+          description: "Edges of the top face box to draw guide lines parallel to.",
+        },
+        offset: { type: "number", description: "Offset from each chosen edge in mm (positive = inwards, negative = outwards, 0 = on the edge). Default 0." },
+        lines: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              x: { type: "number", description: "Start X on the plate, in mm." },
+              z: { type: "number", description: "Start Z on the plate, in mm (positive towards the front)." },
+              x2: { type: "number", description: "End X on the plate, in mm." },
+              z2: { type: "number", description: "End Z on the plate, in mm." },
+              elevation: { type: "number", description: "Height in mm, default 0." },
+            },
+            required: ["x", "z", "x2", "z2"],
+          },
+          description: "Exact guide line segments instead of deriving from object edges.",
+        },
+      },
+    },
+  },
+  {
+    name: "layerling_list_guide_lines",
+    description: "List the guide lines of the design: id, x, z, x2, z2 and elevation in mm.",
+    inputSchema: { ...editorTargetSchema, properties: { ...editorTargetSchema.properties } },
+  },
+  {
+    name: "layerling_remove_guide_lines",
+    description: "Delete guide lines by id, or all of them when no ids are given.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        ids: { type: "array", items: { type: "string" }, description: "Guide lines to delete. Left out: all guide lines." },
       },
     },
   },

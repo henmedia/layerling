@@ -1,6 +1,85 @@
 [
   {
     "title": {
+      "en": "Please save and reload all open layerling tabs",
+      "da": "Gem og genindlæs alle åbne layerling-faner",
+      "de": "Bitte alle offenen layerling-Tabs speichern und neu laden"
+    },
+    "body": {
+      "en": "This version changes how designs are stored in your browser, so that large designs save faster. A tab that still runs version 1.205.0 or older cannot cope with the change and may then no longer be able to save. Designs that are already saved are not affected. To be safe, save your work, close all layerling tabs and windows and open layerling again. Tabs from version 1.206.0 on cope with the change.",
+      "da": "Denne version ændrer, hvordan design gemmes i din browser, så store design gemmes hurtigere. En fane, der stadig kører version 1.205.0 eller ældre, kan ikke håndtere ændringen og kan så måske ikke længere gemme. Design, der allerede er gemt, påvirkes ikke. For en sikkerheds skyld: Gem dit arbejde, luk alle layerling-faner og -vinduer, og åbn layerling igen. Faner fra og med version 1.206.0 kan håndtere ændringen.",
+      "de": "Diese Version ändert, wie Entwürfe in deinem Browser gespeichert werden, damit große Entwürfe schneller gespeichert sind. Ein Tab, in dem noch Version 1.205.0 oder älter läuft, kommt mit der Umstellung nicht zurecht und kann dann womöglich nicht mehr speichern. Bereits gespeicherte Entwürfe sind nicht betroffen. Geh auf Nummer sicher: Speichere deine Arbeit, schließe alle Tabs und Fenster mit layerling und öffne layerling neu. Tabs ab Version 1.206.0 kommen mit der Umstellung zurecht."
+    },
+    "topic": {
+      "en": "Saving",
+      "da": "Gemning",
+      "de": "Speichern"
+    }
+  },
+  {
+    "title": {
+      "en": "A body's pivot stays visible while not selected",
+      "da": "Et legemes rotationspunkt forbliver synligt uden markering",
+      "de": "Eigener Drehpunkt bleibt auch ohne Auswahl sichtbar"
+    },
+    "body": {
+      "en": "When a body has its own rotation pivot, a small faint red marker now shows where that pivot sits even while the body is not selected — handy for checking hinges or axes across several parts.\n\nThe faint marker never catches clicks, switches to the full draggable marker once you select the body, and hides together with the reference points.",
+      "da": "Når et legeme har sit eget rotationspunkt, viser en lille svag rød markør nu, hvor punktet ligger, også når legemet ikke er valgt — praktisk til at tjekke hængsler eller akser på tværs af flere dele.\n\nDen svage markør fanger aldrig klik, skifter til den fulde flytbare markør når du vælger legemet, og skjules sammen med referencepunkterne.",
+      "de": "Hat ein Körper einen eigenen Drehpunkt, zeigt nun ein kleiner, blasser roter Punkt an, wo er liegt – auch wenn der Körper gerade nicht gewählt ist. So lassen sich Scharniere oder Achsen auf einen Blick prüfen.\n\nDer blasse Punkt fängt keine Klicks ab, weicht bei Auswahl dem vollen verschiebbaren Drehpunkt und wird zusammen mit den Bezugspunkten ein- und ausgeblendet."
+    },
+    "topic": {
+      "en": "Transforming",
+      "da": "Transformering",
+      "de": "Bearbeiten"
+    },
+    "guide": {
+      "chapter": "select",
+      "section": "rotating"
+    }
+  },
+  {
+    "title": {
+      "en": "Snap highlight: see what a shape lines up with",
+      "da": "Fanghighlight: se, hvad en form flugter med",
+      "de": "Fang hervorheben: sieh, woran eine Form ausgerichtet ist"
+    },
+    "body": {
+      "en": "While you move or resize a shape and it snaps to others, a thin see-through pane can now stand on every aligned line, stronger where a whole face lines up, a side with a side or a wall.\n\nSwitch it on with Highlight aligned faces in the grid menu under Snap to shapes, or in the settings. It is off to begin with and needs Snap to shapes.",
+      "da": "Mens du flytter eller ændrer størrelsen på en form, og den fanger til andre, kan en tynd, gennemsigtig rude nu stå på hver linje, der flugter, kraftigere hvor en hel flade flugter, en side med en side eller en væg.\n\nTænd den med Fremhæv flugtende flader i gittermenuen under Fang til former, eller i indstillingerne. Den er slået fra til at begynde med og kræver Fang til former.",
+      "de": "Während du eine Form verschiebst oder ihre Größe änderst und sie an anderen einrastet, kann jetzt auf jeder ausgerichteten Linie eine dünne, durchsichtige Scheibe stehen, kräftiger dort, wo eine ganze Fläche fluchtet, eine Seite mit einer Seite oder einer Wand.\n\nSchalte sie mit Ausgerichtete Flächen hervorheben im Rastermenü unter An Formen fangen ein, oder in den Einstellungen. Sie ist zunächst aus und braucht An Formen fangen."
+    },
+    "guide": {
+      "section": "gridAndSnapping"
+    },
+    "topic": {
+      "en": "Transforming",
+      "da": "Transformering",
+      "de": "Transformieren"
+    }
+  },
+  {
+    "title": {
+      "en": "Guide lines along edges: construction geometry that shapes snap to",
+      "da": "Hjælpelinjer langs kanter: konstruktionslinjer som former fanger på",
+      "de": "Hilfslinien an Kanten: Konstruktionslinien zum Einrasten"
+    },
+    "body": {
+      "en": "Right-click a body and choose Guide line along an edge to place dashed construction lines parallel to one or more edges of its top face, with an offset in mm (positive = inwards, negative = outwards, 0 = on the edge). Each line stretches across the active plate, is never printed, and is shown or hidden together with reference points.\n\nDragged and resized shapes snap with their edges and middle onto guide lines, and where two guide lines cross, that crossing acts as a snap point too. Click a line's orange handle to inspect or delete it, or remove all guide lines from the context menu.",
+      "da": "Højreklik på et legeme og vælg Hjælpelinje langs en kant for at lægge stiplede hjælpelinjer parallelt med en eller flere kanter på oversiden med en afstand i mm (positiv = indad, negativ = udad, 0 = på kanten). Hver linje rækker over den aktive byggeplade, printes aldrig og vises eller skjules sammen med referencepunkterne.\n\nFormer, der trækkes eller skaleres, fanger med kanter og midte på hjælpelinjerne, og krydsningspunkter mellem to hjælpelinjer virker også som fangpunkter. Klik på linjens orange håndtag for at se eller slette den, eller slet alle hjælpelinjer i højrekliksmenuen.",
+      "de": "Klicke mit der rechten Maustaste auf einen Körper und wähle Hilfslinie an einer Kante, um gestrichelte Hilfslinien parallel zu einer oder mehreren Kanten seiner Oberseite zu setzen – mit Abstand in mm (positiv = nach innen, negativ = nach außen, 0 = auf der Kante). Jede Linie läuft über die aktive Druckplatte, wird nie gedruckt und zusammen mit den Bezugspunkten ein- oder ausgeblendet.\n\nBeim Verschieben und Skalieren rasten Kanten und Mitte anderer Formen an Hilfslinien ein; Schnittpunkte zweier Hilfslinien dienen ebenfalls als Fangpunkte. Klicke auf den orangefarbenen Griff einer Linie zum Prüfen oder Löschen, oder entferne alle Hilfslinien über das Kontextmenü."
+    },
+    "topic": {
+      "en": "Measuring",
+      "da": "Måling",
+      "de": "Messen"
+    },
+    "guide": {
+      "chapter": "measuring",
+      "section": "referencePoints"
+    }
+  },
+  {
+    "title": {
       "en": "Preview and presentation: the screen for your model",
       "da": "Eksempel og præsentation: skærmen til din model",
       "de": "Vorschau und Präsentation: der Bildschirm für dein Modell"
@@ -89,6 +168,106 @@
       "en": "Fillets and chamfers on a picture frame are ready about 7 times faster the first time (0.4 s instead of 3 s), on patties about 5 times faster (1.5 s instead of 7 s). STEP files used to leave these four shapes out without a word; now they go in with the volume and size the editor shows, and holes, hollowing and the edge tools work on them directly. Fillets and chamfers laid on them before stay on their edges. Frames with a patterned outer edge, the SKÅDIS accessories and very large patterns stay as they were.",
       "da": "Afrunding og affasning på en billedramme er klar cirka 7 gange hurtigere første gang (0,4 s i stedet for 3 s), på patties cirka 5 gange hurtigere (1,5 s i stedet for 7 s). STEP-filer udelod hidtil disse fire former uden et ord; nu kommer de med, med det volumen og den størrelse, editoren viser, og huller, udhuling og kantværktøjerne virker direkte på dem. Afrundinger og affasninger, der allerede er lagt på dem, bliver på deres kanter. Rammer med mønstret yderkant, SKÅDIS-tilbehøret og meget store mønstre forbliver som før.",
       "de": "Abrunden und Fasen an einem Bilderrahmen sind beim ersten Mal etwa 7-mal schneller bereit (0,4 s statt 3 s), an Patties etwa 5-mal schneller (1,5 s statt 7 s). STEP-Dateien ließen diese vier Formen bisher ohne Hinweis weg; jetzt kommen sie hinein, mit dem Volumen und der Größe, die der Editor zeigt, und Aussparungen, Aushöhlen und die Kantenwerkzeuge wirken direkt auf sie. Schon gelegte Rundungen und Fasen bleiben an ihren Kanten. Rahmen mit verziertem Außenrand, das SKÅDIS-Zubehör und sehr große Muster bleiben wie bisher."
+    },
+    "topic": {
+      "en": "Shapes",
+      "da": "Former",
+      "de": "Formen"
+    }
+  },
+  {
+    "title": {
+      "en": "Building bricks: a clamping brick of the common stud system",
+      "da": "Byggeklodser: en klemmeklods i det gængse knopsystem",
+      "de": "Bausteine: ein Klemmbaustein des gängigen Noppensystems"
+    },
+    "body": {
+      "en": "A new library section Building bricks with one parametric brick. Choose plate, brick, tile, jumper plate, baseplate, corner plate, slope, inverted slope, ridge, round brick, cone, arch or a brick with pin holes, and size it in studs and plates. Three scales: normal, large (for small hands) and mini. A Fit setting from -0.3 to 0.5 mm tunes the clamping to your printer, so print a small test brick first. Every brick is an exact CAD body: STEP export, holes and the edge tools work on it.\nAlso: a stair-step part, a gutter, window and door frames, a fence, hinge plates, and parts that turn: cross axles, pins, gears that mesh on the stud grid, wheels, beams and a crank.",
+      "da": "Ny biblioteksafdeling Byggeklodser med én parametrisk klods. Vælg plade, klods, flise, jumperplade, grundplade, hjørneplade, skråning, omvendt skråning, tagryg, rund klods, kegle, bue eller en klods med stifthuller, og angiv størrelsen i knopper og plader. Tre størrelser: normal, stor (til små hænder) og mini. Indstillingen Pasform fra -0,3 til 0,5 mm tilpasser klemmen til din printer, så print først en lille testklods. Hver klods er et eksakt CAD-legeme: STEP-eksport, huller og kantværktøjerne virker på den.\nOgså: en trappetrinsdel, en tagrende, vindues- og dørkarme, et hegn, hængselsplader og dele, der drejer: krydsaksler, stifter, tandhjul, der griber ind i knopgitteret, hjul, bjælker og en krank.",
+      "de": "Neuer Bibliotheksabschnitt Bausteine mit einem parametrischen Stein. Wähle Platte, Stein, Fliese, Jumper, Grundplatte, Eckplatte, Schrägstein, umgekehrten Schrägstein, Dachfirst, Rundstein, Kegel, Bogen oder einen Stein mit Stiftlöchern und gib die Größe in Noppen und Platten an. Drei Maßstäbe: normal, groß (für kleine Hände) und mini. Die Passung von -0,3 bis 0,5 mm stimmt die Klemmung auf deinen Drucker ab; drucke am besten zuerst einen kleinen Teststein. Jeder Stein ist ein exakter CAD-Körper: STEP-Export, Löcher und Kantenwerkzeuge gehen damit.\nDazu: ein Stufenteil, eine Rinne, Fenster- und Türrahmen, ein Zaun, Scharnierplatten und Teile, die sich drehen: Kreuzachsen, Stifte, Zahnräder, die im Noppenraster ineinandergreifen, Räder, Balken und eine Kurbel."
+    },
+    "guide": {
+      "section": "brick"
+    },
+    "topic": {
+      "en": "Shapes",
+      "da": "Former",
+      "de": "Formen"
+    }
+  },
+  {
+    "title": {
+      "en": "Picture frame: Split to fit the printer from its own panel",
+      "da": "Billedramme: Del til printeren direkte i rammens panel",
+      "de": "Bilderrahmen: Für den Drucker aufteilen direkt im Rahmen-Panel"
+    },
+    "body": {
+      "en": "A large picture frame is no longer looked for in the wrong place: its panel now says whether the frame fits your printer's plate whole or into how many pieces it is cut, and a button Split to fit the printer opens Split already set to Fit printer.",
+      "da": "En stor billedramme skal ikke længere søges det forkerte sted: dens panel siger nu, om rammen passer helt på din printers plade, eller i hvor mange stykker den deles, og knappen Del til printeren åbner Opdel, allerede indstillet til printeren.",
+      "de": "Einen großen Bilderrahmen musst du nicht mehr an der falschen Stelle suchen: Sein Panel sagt jetzt, ob der Rahmen ganz auf die Platte deines Druckers passt oder in wie viele Teile er geteilt wird, und der Knopf „Für den Drucker aufteilen“ öffnet Teilen schon auf „Zum Drucker“."
+    },
+    "guide": {
+      "section": "pictureFrame"
+    },
+    "topic": {
+      "en": "Shapes",
+      "da": "Former",
+      "de": "Formen"
+    }
+  },
+  {
+    "title": {
+      "en": "Model house parts: model scale and Keep proportions",
+      "da": "Modelhusdele: modelmålestok og Behold proportioner",
+      "de": "Gebäudeteile: Modellmaßstab und Proportionen beibehalten"
+    },
+    "body": {
+      "en": "Building parts get a model scale: O (1:45), H0 (1:87), TT (1:120), N (1:160) or your own, typed as the number behind 1: (10 to 500). Width, height and relief follow the scale. Wall thickness, glue gap and muntin width stay as they are, since they belong to the print. The scale is remembered, so the next part starts in the same scale. Keep proportions now works for Part width and Part height too.",
+      "da": "Bygningsdele får en modelmålestok: O (1:45), H0 (1:87), TT (1:120), N (1:160) eller din egen, skrevet som tallet efter 1: (10 til 500). Bredde, højde og relief følger målestokken. Vægtykkelse, limspalte og sprossebredde forbliver, som de er, da de hører til udskriften. Målestokken huskes, så den næste del starter i samme målestok. Behold proportioner virker nu også for delens bredde og højde.",
+      "de": "Gebäudeteile haben jetzt einen Modellmaßstab: O (1:45), H0 (1:87), TT (1:120), N (1:160) oder einen eigenen, als Zahl hinter 1: (10 bis 500). Breite, Höhe und Relief folgen dem Maßstab. Wanddicke, Klebespalt und Sprossenbreite bleiben, denn sie gehören zum Druck. Der Maßstab wird gemerkt, das nächste Teil beginnt im selben Maßstab. Proportionen beibehalten gilt jetzt auch für Teilbreite und Teilhöhe."
+    },
+    "guide": {
+      "section": "modelHouses"
+    },
+    "topic": {
+      "en": "Shapes",
+      "da": "Former",
+      "de": "Formen"
+    }
+  },
+  {
+    "title": {
+      "en": "Split teeth: straight ends, no thin teeth at the rim",
+      "da": "Delingstænder: lige ender, ingen tynde tænder ved kanten",
+      "de": "Zähne beim Teilen: gerade Enden, keine dünnen Zähne am Rand"
+    },
+    "body": {
+      "en": "Where a round part is split through its axis, the teeth now stop short of the rim by themselves, where the halves are too low for a tooth, so no thin tooth is left there.\n\nThe new Straight ends slider under Teeth leaves a toothless stretch at each end of the row (0 means only at the rim).",
+      "da": "Hvor en rund del deles gennem sin akse, stopper tænderne nu selv før kanten, hvor halvdelene er for lave til en tand, så der ikke bliver en tynd tand tilbage.\n\nDen nye skyder Lige ender under Tænder lader et tandløst stykke stå i hver ende af rækken (0 betyder kun ved kanten).",
+      "de": "Wird ein rundes Teil durch seine Achse geteilt, hören die Zähne jetzt von selbst vor dem Rand auf, wo die Hälften für einen Zahn zu niedrig sind, sodass dort kein dünner Zahn übrig bleibt.\n\nDer neue Regler Gerade Enden unter Zähne lässt an jedem Ende der Reihe ein zahnloses Stück (0 heißt nur am Rand)."
+    },
+    "guide": {
+      "section": "splitting"
+    },
+    "topic": {
+      "en": "Shapes",
+      "da": "Former",
+      "de": "Formen"
+    }
+  },
+  {
+    "title": {
+      "en": "Nordic Box and Cup: a hook in every row",
+      "da": "Nordic Box og Cup: en krog i hver række",
+      "de": "Nordic Box und Becher: ein Haken in jeder Reihe"
+    },
+    "body": {
+      "en": "A big but light Nordic Box hung on its top row of hooks alone can tip away from the wall, because the plain pegs below can lift out of the board. The new Hooks in every row setting gives every row on the back a hook with its lip behind the board.\n\nIt is off to begin with, so existing boxes and cups stay as they were, and it works for the box and the cup.",
+      "da": "En stor, men let Nordic Box, der kun hænger på sin øverste række kroge, kan vippe væk fra væggen, fordi de almindelige tapper nedenunder kan løfte sig ud af pladen. Den nye indstilling Kroge i hver række giver hver række på bagsiden en krog med læben bag pladen.\n\nDen er slået fra til at begynde med, så eksisterende bokse og kopper forbliver, som de var, og den virker for både boksen og koppen.",
+      "de": "Eine große, aber leichte Nordic Box, die nur an ihrer obersten Hakenreihe hängt, kann von der Wand wegkippen, weil die glatten Zapfen darunter aus dem Board rutschen können. Die neue Einstellung Haken in jeder Reihe gibt jeder Reihe auf der Rückseite einen Haken mit der Lippe hinter dem Board.\n\nSie ist zunächst aus, bestehende Boxen und Becher bleiben also, wie sie waren, und sie gilt für die Box und den Becher."
+    },
+    "guide": {
+      "section": "skadis"
     },
     "topic": {
       "en": "Shapes",

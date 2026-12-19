@@ -63,6 +63,7 @@ export type ShapeKind =
   | "cagedLadder"
   | "entryStairs"
   | "gratingPlatform"
+  | "brick"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -137,6 +138,8 @@ export type MeasurementAccuracy = 1 | 2 | 3;
 export type HistoryRetentionLimit = "unlimited" | number;
 
 export type ShapeCustomization = {
+  /** Building part: the model scale a new one starts in, as the number behind "1:" (lib/archPartScaleMemory.ts). */
+  archPartScale?: number;
   /** The colour a new shape of this kind starts with ("#rrggbb"); the app's own colour of the kind when absent. */
   color?: string;
   width?: number;
@@ -455,6 +458,19 @@ export type ShapeCustomization = {
   platformOpening?: "none" | "front" | "back" | "left" | "right";
   platformOpeningWidth?: number;
   platformOpeningOffset?: number;
+  /**
+   * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
+   * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
+   */
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
+  brickLength?: number;
+  brickWidth?: number;
+  brickPlates?: number;
+  brickStuds?: "all" | "none" | "center";
+  brickHollow?: boolean;
+  brickScale?: "normal" | "large" | "mini";
+  brickPlay?: number;
+  brickArm?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /**
@@ -717,6 +733,11 @@ export type ShapeCustomization = {
   skadisNotchLeft?: boolean;
   skadisNotchFront?: boolean;
   skadisNotchRight?: boolean;
+  /**
+   * Skådis bin and cup: a hook with its lip in every row instead of plain pegs below the top one (Discussion #2533), so
+   * that a big, light part holds at every row; off unless true.
+   */
+  skadisHookEveryRow?: boolean;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
@@ -1937,6 +1958,19 @@ export type WorkplaneShape = {
   platformOpening?: "none" | "front" | "back" | "left" | "right";
   platformOpeningWidth?: number;
   platformOpeningOffset?: number;
+  /**
+   * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
+   * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
+   */
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
+  brickLength?: number;
+  brickWidth?: number;
+  brickPlates?: number;
+  brickStuds?: "all" | "none" | "center";
+  brickHollow?: boolean;
+  brickScale?: "normal" | "large" | "mini";
+  brickPlay?: number;
+  brickArm?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /**
@@ -2224,6 +2258,11 @@ export type WorkplaneShape = {
   skadisNotchLeft?: boolean;
   skadisNotchFront?: boolean;
   skadisNotchRight?: boolean;
+  /**
+   * Skådis bin and cup: a hook with its lip in every row instead of plain pegs below the top one (Discussion #2533), so
+   * that a big, light part holds at every row; off unless true.
+   */
+  skadisHookEveryRow?: boolean;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
@@ -2335,6 +2374,11 @@ export type WorkplaneShape = {
   archPartHeight?: number;
   /** How far the frame stands out of the wall, mm. */
   archPartRelief?: number;
+  /**
+   * The model scale the part is at, as the number behind "1:" (87 for H0; Discussion #2855). Missing for the scale the
+   * catalogue is drawn at, 1:45. The part's own sizes start from it; a size set by hand is in mm as it stands.
+   */
+  archPartScale?: number;
   /** Panes, planks, stones or tracery: how many divisions (0 to 5; what they divide depends on the model). */
   archPartPanes?: number;
   /** The arch: 12 to 34 a flat segmental arch, 50 a round arch, 75 to 100 a pointed Gothic arch. */
@@ -2838,6 +2882,10 @@ export type WorkplaneNote = {
   x: number;
   y: number;
   z: number;
+  /** Second end of a guide line (`kind: "line"`), in world coordinates. */
+  x2?: number;
+  y2?: number;
+  z2?: number;
   anchor?: WorkplaneNoteAnchor;
   /** Zugeklappt zeigt die Notiz nur ihre Nadel mit der Nummer. */
   collapsed?: boolean;
@@ -2847,10 +2895,11 @@ export type WorkplaneNote = {
   reply?: string;
   /**
    * "point" makes this a reference point instead of a note: a mark in space
-   * that other shapes snap to. It has no text and no anchor, is not counted as
-   * a note, and travels with the design exactly like one (history, file, server).
+   * that other shapes snap to. "line" makes it a guide line between (x, y, z)
+   * and (x2, y2, z2). Both have no text and no anchor, are not counted as
+   * notes, and travel with the design exactly like one (history, file, server).
    */
-  kind?: "point";
+  kind?: "point" | "line";
 };
 
 export type QrErrorCorrection = "L" | "M" | "Q" | "H";

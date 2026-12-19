@@ -1556,6 +1556,7 @@ export function WorkspaceSettingsModal({
                   <WorkspaceToggle
                     label={t("workspace.snapHighlight")}
                     checked={workspace.snapHighlight}
+                    disabled={!workspace.objectSnap}
                     onChange={(snapHighlight) => patchWorkspace({ snapHighlight })}
                   />
                   <WorkspaceToggle

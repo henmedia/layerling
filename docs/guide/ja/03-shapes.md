@@ -353,13 +353,14 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 設定の下の行には、ガラス・マット・裏板の最大サイズ、写真の見える範囲、欠き込みの深さが表示されます。欠き込みに枠より大きな場所が必要なときは、枠が高く、または広く作られ、そのこともこの行に表示されます。
 
-造形台より大きなフレームは、今のところ{{ui:editor.tool.split}}で分けられます。外縁がプレーンなフォトフレームは精密な立体です。フィレット、面取り、穴あけに対応し、STEP エクスポートにも入ります。外縁に模様のあるフレームはメッシュのまま残り、グループ化や切り抜き、STL・3MF へのエクスポートができます。
+造形台より大きなフレームは、フレームの設定の下にある{{ui:pictureFrame.split}}で、{{ui:editor.tool.split}}が{{ui:split.modeFit}}で開きます。造形台に収まるピースに切り、コネクターでつなぎます。ボタンの上の行に、フレームがそのまま収まるか、いくつのピースに切るかが表示されます。外縁がプレーンなフォトフレームは精密な立体です。フィレット、面取り、穴あけに対応し、STEP エクスポートにも入ります。外縁に模様のあるフレームはメッシュのまま残り、グループ化や切り抜き、STL・3MF へのエクスポートができます。
 
 ## 模型の家のための建物パーツ
 
 模型の家や鉄道模型のレイアウトに使うドア、窓、お店の正面、屋根窓、えんとつ、ガーゴイル、看板は、ライブラリの{{ui:library.section.architecture}}にあり、スタイルごとにタイルが 1 つあります。タイルはそのスタイルのパーツを 1 つ入れます。パーツのカードの{{ui:archPart.model}}で 62 個のパーツのどれでも選べ、{{ui:archPart.style}}や{{ui:archPart.search}}に入れたことばでしぼりこめます。パーツは設定から作られるので、いつでもすべてを変えられます。
 
 - {{ui:archPart.width}}と{{ui:archPart.height}}は、パーツをその大きさで作り直すので、アーチやレンガの形はくずれません。ハンドルを引っぱると、のびるだけです。
+- {{ui:archPart.scale}}は、パーツを作る鉄道模型の縮尺を決めます。O、H0、TT、N のほか、{{ui:archPart.scaleOwn}}で 1:100 などの縮尺も入力できます。カタログは O（1:45）でかかれています。ほかの縮尺では{{ui:archPart.width}}、{{ui:archPart.height}}、{{ui:archPart.relief}}がいっしょに小さく、または大きくなり、次にライブラリから取り出すパーツも同じ縮尺で始まります。{{ui:inspector.keepProportions}}をオンにすると、{{ui:archPart.width}}を変えたときに{{ui:archPart.height}}と{{ui:archPart.relief}}もいっしょに変わり、逆も同じです。入力欄で [[Shift]]+[[Enter]] を押すと、その1回の変更だけ同じようになります。
 - その下の行には、このパーツにあるものが出ます。{{ui:archPart.relief}}、分け方（格子、パネル、板）、{{ui:archPart.arch}}、屋根窓の{{ui:archPart.roofAngle}}、看板の{{ui:archPart.text}}、スモークジェネレーター用の{{ui:archPart.hollow}}と{{ui:archPart.smokeDia}}、うしろから透明なフィルムを入れるための{{ui:archPart.openPanes}}です。
 - {{ui:archPart.bevel}}：窓台や出っぱりの下がななめになっているので、パーツはサポートなしで印刷できます。
 - {{ui:archPart.barWidth}}（桟のある窓とドア）：桟の太さです。自分で値を決めないとサイズに合わせて決まり、小さな窓では細くなります。0.4 mm ノズルなら 0.8〜1 mm にすると、12 × 8 mm の窓でも印刷できます。窓を小さくするときは {{ui:archPart.width}} と {{ui:archPart.height}} を使ってください。枠を引っぱると桟も一緒に伸び縮みします。
@@ -451,3 +452,13 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 上から見ると溝は手前から奥へ向いています：部品を吊るしたときの上側に溝が向くよう、形を回してください。空洞の平らな天井は短いブリッジなので、サポートなしで印刷できます。
 
 ![穴としての鍵穴ハンガー。プロパティに頭穴、スロット長、軸スロット、リップが並びます。](shot:keyhole)
+
+## ブロック
+
+{{ui:library.section.bricks}} には、手持ちのブロックのポッチにはまるブロックがあります。プレート、ブロック、タイル、基礎板、スロープ、丸ブロック、コーン、コーナープレート、アーチ、穴あきブロックです。プロパティの {{ui:brick.type}}、{{ui:brick.length}}、{{ui:brick.width}}、{{ui:brick.plates}} でどんなサイズにもでき、{{ui:brick.play}} でお使いのプリンターに合わせてはめ合いを調整します。作られるのはシンプルな部品だけで、ポッチの文字やメーカー名はありません。ブロックはポッチを上にして、サポートなしで印刷してください。
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 軸、ピン、歯車、車輪はピン穴やほかの部品の十字穴にはまります。歯車は大きさ1ポッチあたり8歯なので、整数ポッチ離れたピン穴に付けた歯車はかみ合います。歯車と車輪は寝かせて、ピンは立てて、軸は横にして印刷します。
+
+{{ui:brick.type.beam}}と{{ui:brick.type.crank}}もピンと軸を受けます。穴あきビームは各ポッチにピン穴があり、幅と同じ高さなので、長さ2ポッチのピンでビーム2本を留められます。クランクは一端に十字穴、もう一端に取っ手があります。{{ui:brick.type.axleHole}}: 4つのポッチが集まる所で、軸がプレートを垂直に貫きます。{{ui:brick.type.gutter}}はポッチの代わりに縦の溝があり、{{ui:brick.type.steps}}は後ろへ1列ずつ高くなります。
+お持ちのLEGO®ブロックのスタッドに合います。LEGOはLEGOグループの商標であり、同グループはlayerlingを後援・承認・支持していません。

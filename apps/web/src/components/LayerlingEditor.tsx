@@ -58,6 +58,7 @@ import { MOLD_CAST_MATERIAL_DATA, MOLD_DEFAULTS, MOLD_SHEET_SETTINGS, moldSheetF
 import { readMoldSettings, writeMoldSettings } from "@/lib/moldSettings";
 import { slipReportForMcp } from "@/lib/slipMold";
 import type { MoldOpeningPick, MoldPreview } from "./workplane/MoldPreviewOverlay";
+import { withArchPartScale } from "@/lib/archPartScaleMemory";
 import { FIT_TEST_CLEARANCES, getPrinterPlay, MAX_PRINTER_PLAY, MIN_PRINTER_PLAY, normalizePrinterPlay, PRINTER_PLAY_SETTINGS, printerPlayPrinter, printerPlaySource, printerPlayStart, setPrinterPlay, setPrinterPlayPrinter, withPrinterPlay } from "@/lib/printerPlay";
 import { FIT_TEST_PIN_DIAMETER, fitTestHoles, fitTestShape, fitTestSpot } from "@/lib/fitTest";
 import { fitTestPinBaseChosen } from "@/lib/breakawayBase";
@@ -198,7 +199,7 @@ import { PATTERN_PERIOD_MAX, PATTERN_PERIOD_MIN, type StretchFill, type StretchO
 import type { SplitConnectorPreviewState, SplitMode, SplitWorkplaneDirection } from "./workplane/SplitPanel";
 import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, nudgeSplitPosition, snapSplitPositionToVertices, splitArrowDirection, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, swapSplitPlane, type SplitRotation } from "@/lib/modelSplit";
 import { rememberSplitConnectors, splitConnectorStart } from "@/lib/splitConnectorMemory";
-import { clampSplitFitBedHeight, clampSplitFitBedSide, clampSplitFitMargin, MAX_SPLIT_FIT_PIECES, SPLIT_FIT_BED_MAX, SPLIT_FIT_BED_MIN, SPLIT_FIT_MARGIN_MAX, splitFitBedOf, splitFitConnectorNeedsOneDirection, splitFitConnectorOverhang, splitFitConnectorReach, splitFitDirections, splitFitPlan, splitSessionWithMode, SPLIT_FIT_MARGIN_DEFAULT, type SplitFitBed, type SplitFitPlan } from "@/lib/splitFit";
+import { clampSplitFitBedHeight, clampSplitFitBedSide, clampSplitFitMargin, MAX_SPLIT_FIT_PIECES, SPLIT_FIT_BED_MAX, SPLIT_FIT_BED_MIN, SPLIT_FIT_MARGIN_MAX, splitFitBedOf, splitFitConnectorNeedsOneDirection, splitFitConnectorOverhang, splitFitConnectorReach, splitFitDirections, splitFitPieceCount, splitFitPlan, splitSessionWithMode, SPLIT_FIT_MARGIN_DEFAULT, type SplitFitBed, type SplitFitPlan } from "@/lib/splitFit";
 import { connectorHoleRadius, connectorKindTakesSpots, connectorPinGhost, connectorSpotsOnPlanes, connectorSpotsWithout, MAX_CONNECTOR_SPOTS, toggleConnectorSpot, filamentDowelLength, filamentDowels, normalizeSplitConnectorOptions, splitConnectorDefaults, splitMagnetPocket, DOWEL_FILAMENT_DIAMETER, SPLIT_CONNECTOR_KINDS, type SplitConnectorOptions, type SplitConnectorTally } from "@/lib/splitConnectors";
 import { fileBackupName } from "@/lib/fileBackupRules";
 import { historyStateNameSuffix, requestHistoryStepList } from "./workplane/historyViewNames";
@@ -316,7 +317,9 @@ import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
 import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpKeyholeSettingsPatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
-import { createNoteId, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
+import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
+import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
+import { DEFAULT_GUIDE_LINE_SETTINGS, GuideLinePanel, type GuideLineSettings } from "@/components/workplane/GuideLinePanel";
 import { findShapeInHistoryState } from "@/lib/historyRestore";
 import { noteAnchorFromWorld, notesAfterShapeChange, notesPinnedTo, notesPutBack } from "@/lib/noteAnchoring";
 import { noticeReportsLastChange, showsNotice } from "@/lib/noticeTiming";
@@ -361,13 +364,15 @@ import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline
 import { surfaceTextureCardStaysOpen } from "@/lib/inspectorCards";
 import { mcpPictureFrameSettings, pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
-import { CAGED_LADDER_KEYS, type CagedLadderFields } from "@/lib/cagedLadder";
-import { cagedLadderSettingsPatch } from "@/lib/cagedLadderEdit";
+import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
+import { cagedLadderUpdatePatch } from "@/lib/cagedLadderEdit";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
-import { ENTRY_STAIRS_KEYS, type EntryStairsFields } from "@/lib/entryStairs";
-import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
-import { GRATING_PLATFORM_KEYS, type GratingPlatformFields } from "@/lib/gratingPlatform";
-import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
+import { BRICK_KEYS } from "@/lib/brick";
+import { brickUpdatePatch } from "@/lib/brickEdit";
+import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
+import { entryStairsUpdatePatch } from "@/lib/entryStairsEdit";
+import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
+import { gratingPlatformUpdatePatch } from "@/lib/gratingPlatformEdit";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
@@ -420,9 +425,9 @@ import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import { DEFAULT_TEXT_BLOCK_GAP, offersTextBlock, TEXT_BLOCK_ALIGNS, textBlockFor, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, nameTagsFor, offersIconLayers, iconLayerStack, iconTagArea, layeredIconShape, iconTagCopies, svgIconArea, iconTagFromSvg, recoloredTagLayers, keyringTabShape, keyringTabTag, keyringTabAt, keyringTabPlace, textFreeKeyring, textFreeKeyringPlace, iconFreeKeyring, iconFreeKeyringPlace } from "@/lib/editorTextTags";
 import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
-import { blocksToolEnter, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
+import { blocksToolEnter, editorEditKeysHeld, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
-import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, type ViewMode } from "@/lib/viewMode";
+import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, viewPickOnly, type ViewMode } from "@/lib/viewMode";
 import { ViewModeExit } from "@/components/workplane/ViewModeExit";
 import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
@@ -3433,6 +3438,19 @@ function mcpPointInfo(note: WorkplaneNote) {
   return { id: note.id, x: round(note.x), z: round(note.z), elevation: round(note.y) };
 }
 
+/** A guide line as an AI sees it (#128): endpoints on the plate and elevation as the height. */
+function mcpGuideLineInfo(note: WorkplaneNote) {
+  const round = (value: number) => Number(value.toFixed(4));
+  return {
+    id: note.id,
+    x: round(note.x),
+    z: round(note.z),
+    x2: round(note.x2 ?? note.x),
+    z2: round(note.z2 ?? note.z),
+    elevation: round(note.y),
+  };
+}
+
 /** A note as the AI agent reads it (#1191): its text, whether it is a request for the agent, the agent's answer, and the body it is pinned to. */
 function mcpNoteInfo(note: WorkplaneNote, shapes: readonly WorkplaneShape[]) {
   const round = (value: number) => Number(value.toFixed(4));
@@ -4146,6 +4164,7 @@ export function LayerlingEditor({
   const [arrayTool, setArrayTool] = useState<ArraySettings | null>(null);
   const [scalePercentTool, setScalePercentTool] = useState<ScalePercentSettings | null>(null);
   const [scalePercentError, setScalePercentError] = useState<string | null>(null);
+  const [guideLineTool, setGuideLineTool] = useState<GuideLineSettings | null>(null);
   // The model scale chosen last stays for the next time the window opens: a model railway builder keeps to one gauge.
   const lastModelScaleRef = useRef<Pick<ScalePercentSettings, "by" | "ratio" | "useRealSize" | "realSize" | "axis"> | null>(null);
   const editorLanguage = useLanguage();
@@ -4409,11 +4428,15 @@ export function LayerlingEditor({
   // A sketch that starts ends the view: its tools sit in the bars the view takes away. So does the way to the start
   // page, where the editor stays behind it and its keys and button are out of reach (Antigravity, review of #2858).
   const setViewMode = viewMode.set;
+  /** The presentation hides what the editor keeps for afterwards: the selection, an open tool's picks and previews. */
+  const presentationOn = viewMode.mode === "presentation";
   useEffect(() => {
     if (!viewModeAllowedRef.current && viewModeRef.current) setViewMode(null);
   }, [editorOpen, toolbarMode, sketchActive, setViewMode]);
   // The presentation shows the model alone: no workplane, no selection. The workplane comes back as it was; one on a face
   // is hidden where the viewport is given it, so placing or changing it meanwhile keeps it hidden (Antigravity, round 2).
+  // The selection stays, only the viewport is not given it, so it and an open tool come back afterwards; the editing keys
+  // are held meanwhile (editorEditKeysHeld), so the hidden selection is neither deleted nor moved (audit gp17-08).
   useEffect(() => {
     if (viewMode.mode !== "presentation") setTurntable(false);
   }, [viewMode.mode]);
@@ -4429,7 +4452,6 @@ export function LayerlingEditor({
     const display = window.layerlingWorkplaneDisplay;
     const shown = display?.().visible ?? true;
     display?.(false);
-    setSelectedIds([]);
     return () => {
       if (shown) window.layerlingWorkplaneDisplay?.(true);
     };
@@ -4627,6 +4649,10 @@ export function LayerlingEditor({
       cadModifierWorkerRef.current?.terminate();
       cadModifierWorkerRef.current = null;
       cadPreviewQueueRef.current.reset();
+      const invalidationId = cadModifierRequestRef.current + 1;
+      cadModifierRequestRef.current = invalidationId;
+      cadModifierPrepareRef.current = invalidationId;
+      cadModifierLatestPreviewRef.current = invalidationId;
       cadModifierWorkerRestartRef.current();
       const message = cadModifierTimeoutMessage(phase);
       setEdgeModifier((current) => current ? {
@@ -4636,7 +4662,7 @@ export function LayerlingEditor({
         preview: null,
         error: message,
       } : current);
-      setNotice(message);
+      setNotice(cadModifierUserErrorMessage(message) ?? message);
     }, timeoutMs);
     cadModifierWatchdogRef.current = { requestId, phase, cancelTimer };
   }, [cadModifierTimeout, clearCadModifierWatchdog]);
@@ -4658,6 +4684,8 @@ export function LayerlingEditor({
       clearCadModifierWatchdog();
       worker?.terminate();
       cadModifierWorkerRef.current = null;
+      cadModifierKernelGateRef.current?.dispose();
+      cadModifierKernelGateRef.current = null;
       cadPreviewQueueRef.current.reset();
       rejectPendingRequests("The CAD worker could not start");
       const requestId = cadModifierRequestRef.current + 1;
@@ -4667,7 +4695,7 @@ export function LayerlingEditor({
       if (cadModifierBaseShapeRef.current) {
         const message = cadModifierWorkerFailureMessage();
         setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, error: message } : current);
-        setNotice(message);
+        setNotice(cadModifierUserErrorMessage(message) ?? message);
       }
     };
     const createWorker = (warm: boolean) => {
@@ -4684,6 +4712,7 @@ export function LayerlingEditor({
         cadModifierWorkerRef.current = worker;
         cadModifierKernelGateRef.current = gate;
         worker.onmessage = (event: MessageEvent<CadModifierWorkerResponse>) => {
+          if (cadModifierWorkerRef.current !== worker) return;
           if (isKernelStatusMessage(event.data)) gate.open();
           else handleWorkerMessage(event);
         };
@@ -6684,6 +6713,16 @@ export function LayerlingEditor({
     if (!plate || !bedPrinter || openGroups.length || !gridfinityPlateSplit({ ...plate, depth: shapeDepth(plate) }, bedPrinter)) return null;
     return freePlates(workspaceSettings, gridfinitySceneWithPieces(shapes, plate.id, [], []), bedPrinter);
   }, [bedPrinter, historyViewState, openGroups.length, selectedShape, selectedShapes.length, shapes, workspaceSettings]);
+  // A picture frame against the plate Split's Fit printer cuts for (asked for in the Facebook group: large frames are
+  // looked for in the frame's own panel, not in Split): how many pieces that mode would make of it, with the margin and
+  // the connectors it starts with, so the frame's panel can say so and open Split in that mode. None for anything else,
+  // the history view, or a frame Split would refuse (locked, hidden); a frame set to be a hole is split as holes are.
+  const pictureFrameSplit = useMemo(() => {
+    const frame = selectedShapes.length === 1 && !historyViewState && selectedShape?.kind === "pictureFrame" && !bodyLocked(selectedShape) && canSplitSelection ? selectedShape : null;
+    if (!frame) return null;
+    const bed = splitFitBedOf(bedPrinter, workspaceSettings);
+    return { pieces: splitFitPieceCount(meshForShape(frame).vertices, bed, SPLIT_FIT_MARGIN_DEFAULT, splitFitConnectorOverhang(splitConnectorStart(splitConnectorDefaults(getPrinterPlay())))) };
+  }, [bedPrinter, canSplitSelection, historyViewState, selectedShape, selectedShapes.length, workspaceSettings]);
   // Im Verlaufsblick wird der gezeigte Stand exportiert, ganz und ohne Auswahl.
   const exportSelectionScoped = hasSelection && !historyViewState;
   // One build plate chosen in the export window: the estimate, the count, the colours and the warnings are about
@@ -6768,7 +6807,7 @@ export function LayerlingEditor({
     () => (historyIndexRef.current === historyRef.current.length - 1 ? historyRef.current[historyIndexRef.current] ?? null : null),
     [],
   );
-  const { addNote, addReferencePoints, removeAllReferencePoints, updateNote, removeNote, flushPendingNoteCommit, cancelPendingNoteCommit, pendingNotesRef } = useEditorNotes({ notesRef, setNotes, commitNotes, setNotice, setNotesVisible: showNotes, getLatestHistoryEntry: getLatestEditorHistoryEntry });
+  const { addNote, addReferencePoints, removeAllReferencePoints, addGuideLines, removeAllGuideLines, updateNote, removeNote, flushPendingNoteCommit, cancelPendingNoteCommit, pendingNotesRef } = useEditorNotes({ notesRef, setNotes, commitNotes, setNotice, setNotesVisible: showNotes, getLatestHistoryEntry: getLatestEditorHistoryEntry });
   flushPendingNoteCommitRef.current = flushPendingNoteCommit;
   cancelPendingNoteCommitRef.current = cancelPendingNoteCommit;
   pendingNoteValueRef.current = pendingNotesRef;
@@ -6779,6 +6818,19 @@ export function LayerlingEditor({
       if (box) addReferencePoints(referencePointsForBox(box, spot));
     },
     [addReferencePoints, selectedShapes],
+  );
+
+  const applyGuideLineTool = useCallback(
+    (offsetOverride?: number) => {
+      if (!guideLineTool || guideLineTool.edges.length === 0) return;
+      const box = unionReferenceBoxes(selectedShapes.filter((shape) => !shape.hole).map(meshAabb));
+      if (!box) return;
+      const offset = typeof offsetOverride === "number" && Number.isFinite(offsetOverride) ? offsetOverride : guideLineTool.offset;
+      const plate = activePlateSpan(workspaceSettings, buildPlates.active);
+      addGuideLines(guideLinesForBox(box, guideLineTool.edges, offset, plate));
+      setGuideLineTool(null);
+    },
+    [addGuideLines, buildPlates.active, guideLineTool, selectedShapes, workspaceSettings],
   );
 
   /**
@@ -8842,7 +8894,7 @@ export function LayerlingEditor({
       }
       // The saved defaults of the kind, and where they say nothing, the printer's play (printerPlay.ts).
       // The roof (#1931) takes the polygon's defaults with three sides and is set down lying on one flat side.
-      const shape = makeShapeFromAsset(asset, undefined, libraryAssetCustomization(asset, withPrinterPlay(asset.kind, workspaceSettingsRef.current.shapeCustomizations[asset.kind], getPrinterPlay())));
+      const shape = makeShapeFromAsset(asset, undefined, withArchPartScale(asset.kind, libraryAssetCustomization(asset, withPrinterPlay(asset.kind, workspaceSettingsRef.current.shapeCustomizations[asset.kind], getPrinterPlay()))));
       // Dropped on a body's face, the shape lies on that face; otherwise on the current workplane.
       const workplane = onFace ?? placementWorkplane;
       const nextShape = prepareNewShape(asset, {
@@ -10219,9 +10271,14 @@ export function LayerlingEditor({
     setNotice(t("status.splitCancelled"));
   }, []);
 
-  const toggleSplitMode = useCallback(() => {
+  /**
+   * Opens Split on the selection in `mode`. The toolbar's button opens it in Split and closes it again; a picture frame's
+   * "Split to fit the printer" opens it in Fit printer, or turns an open Split to that mode.
+   */
+  const openSplit = useCallback((mode: SplitMode) => {
     if (splitSession) {
-      cancelSplit();
+      if (mode === "split") cancelSplit();
+      else setSplitSession((current) => current && !current.busy ? { ...splitSessionWithMode(current, mode), spotPicking: false } : current);
       return;
     }
     if (refuseBodyLockedSelection()) return;
@@ -10264,7 +10321,7 @@ export function LayerlingEditor({
       error: null,
       picking: false,
       connectors: splitConnectorStart(splitConnectorDefaults(getPrinterPlay())),
-      mode: "split",
+      mode,
       stretch: DEFAULT_STRETCH_LENGTH,
       stretchFlipped: false,
       stretchFill: "cut",
@@ -10277,6 +10334,7 @@ export function LayerlingEditor({
     });
     setNotice(t("status.splitReady"));
   }, [refuseLockedSelection, cancelSplit, canSplitSelection, invalidateCadModifierSession, selectedShapes, splitSession, refuseBodyLockedSelection]);
+  const toggleSplitMode = useCallback(() => openSplit("split"), [openSplit]);
 
   const changeSplitAxis = useCallback((axis: AlignAxis) => {
     const plane = modelSplitPlane(splitTargetPoints, axis);
@@ -10680,7 +10738,7 @@ export function LayerlingEditor({
   useEffect(() => {
     if (!splitSession) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (editorKeysHeld()) return;
+      if (editorEditKeysHeld()) return;
       if (event.key === "Escape") {
         // An Escape a field, a menu or another tool already used (or one ending an input method's word) is not
         // this one's (Antigravity round 32).
@@ -10714,7 +10772,16 @@ export function LayerlingEditor({
       worker.postMessage({ ...request, requestId } as CadModifierWorkerRequest, transfer);
     } catch {
       worker.terminate();
-      if (cadModifierWorkerRef.current === worker) cadModifierWorkerRef.current = null;
+      if (cadModifierWorkerRef.current === worker) {
+        cadModifierWorkerRef.current = null;
+        cadModifierKernelGateRef.current?.dispose();
+        cadModifierKernelGateRef.current = null;
+        cadModifierPendingRef.current.forEach((pending) => {
+          pending.cancelTimer();
+          pending.reject(new Error("The CAD worker rejected the request"));
+        });
+        cadModifierPendingRef.current.clear();
+      }
       return null;
     }
     return requestId;
@@ -10751,12 +10818,15 @@ export function LayerlingEditor({
         if (foreignPanel) {
           const message = cadModifierTimeoutMessage("preview");
           setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, searchingLargest: false, error: message } : current);
-          setNotice(message);
+          setNotice(cadModifierUserErrorMessage(message) ?? message);
         } else {
+          const hadPanel = cadModifierBaseShapeRef.current !== null;
           cadModifierBaseShapeRef.current = null;
           cadModifierBaseFingerprintRef.current = "";
           cadModifierSourcePartsRef.current = [];
           setEdgeModifier(null);
+          // The panel is closed already: "cancel the tool and try again" would point at a tool that is gone.
+          if (hadPanel) setNotice(t("status.computeTimedOut"));
         }
         cadModifierWorkerRestartRef.current();
         pendingRequests.forEach((pending) => pending.reject(new Error("Timed out waiting for the CAD worker; the worker was restarted")));
@@ -10962,7 +11032,7 @@ export function LayerlingEditor({
     if (prepareRequestId === null) {
       const message = cadModifierWorkerFailureMessage();
       setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, error: message } : current);
-      setNotice(message);
+      setNotice(cadModifierUserErrorMessage(message) ?? message);
       return;
     }
     cadModifierPrepareRef.current = prepareRequestId;
@@ -14385,7 +14455,7 @@ export function LayerlingEditor({
   useEffect(() => {
     if (!edgeModifier) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (editorKeysHeld()) return;
+      if (editorEditKeysHeld()) return;
       if (event.key === "Escape") {
         // As for the split above (Antigravity round 32).
         if (event.defaultPrevented || event.isComposing || escapeWasHandled(event)) return;
@@ -14419,7 +14489,7 @@ export function LayerlingEditor({
     if (requestId === null) {
       const message = cadModifierWorkerFailureMessage();
       setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, error: message } : current);
-      setNotice(message);
+      setNotice(cadModifierUserErrorMessage(message) ?? message);
       return null;
     }
     cadModifierLatestPreviewRef.current = requestId;
@@ -21410,34 +21480,20 @@ export function LayerlingEditor({
         }
         if (target.kind === "cagedLadder" && CAGED_LADDER_KEYS.some((key) => params[key] !== undefined)) {
           // Discussion #2571: the ladder's box follows its settings, as in the panel, unless a size is asked for as well.
-          const change = Object.fromEntries(CAGED_LADDER_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as CagedLadderFields;
-          const fitted = cagedLadderSettingsPatch(target, change);
-          // A box size asked for is kept as asked: the wall anchor fitted for the settings' own box would not fit it.
-          const sizeAsked = "width" in patch || "depth" in patch || "size" in patch;
-          Object.entries(fitted).forEach(([key, value]) => {
-            if (sizeAsked && (key === "x" || key === "z" || key === "elevation")) return;
-            if (!(key in patch)) Object.assign(patch, { [key]: value });
-          });
+          Object.assign(patch, cagedLadderUpdatePatch(target, patch));
         }
         if (target.kind === "entryStairs" && ENTRY_STAIRS_KEYS.some((key) => params[key] !== undefined)) {
           // Discussion #2602: the stairs' box follows their settings, as in the panel, unless a size is asked for as well.
-          const change = Object.fromEntries(ENTRY_STAIRS_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as EntryStairsFields;
-          const fitted = entryStairsSettingsPatch(target, change);
-          const sizeAsked = "width" in patch || "depth" in patch || "height" in patch || "size" in patch;
-          Object.entries(fitted).forEach(([key, value]) => {
-            if (sizeAsked && (key === "x" || key === "z" || key === "elevation")) return;
-            if (!(key in patch)) Object.assign(patch, { [key]: value });
-          });
+          Object.assign(patch, entryStairsUpdatePatch(target, patch));
         }
         if (target.kind === "gratingPlatform" && GRATING_PLATFORM_KEYS.some((key) => params[key] !== undefined)) {
           // Discussion #2637: the platform's box follows its settings, as in the panel, unless a size is asked for as well.
-          const change = Object.fromEntries(GRATING_PLATFORM_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as GratingPlatformFields;
-          const fitted = gratingPlatformSettingsPatch(target, change);
-          const sizeAsked = "width" in patch || "depth" in patch || "height" in patch || "size" in patch;
-          Object.entries(fitted).forEach(([key, value]) => {
-            if (sizeAsked && (key === "x" || key === "z" || key === "elevation")) return;
-            if (!(key in patch)) Object.assign(patch, { [key]: value });
-          });
+          Object.assign(patch, gratingPlatformUpdatePatch(target, patch));
+        }
+        if (target.kind === "brick" && BRICK_KEYS.some((key) => params[key] !== undefined)) {
+          // A building brick: its settings are brought within their limits and its box follows them, as in the panel, unless
+          // a size is asked for as well (then the part is stretched as asked and stays where it is).
+          Object.assign(patch, brickUpdatePatch(target, patch));
         }
         if (target.kind === "vase" && params.vase !== undefined) {
           const requested = parseVaseSettingsInput(params.vase);
@@ -25034,7 +25090,7 @@ export function LayerlingEditor({
           added: created.length,
           points: created,
           note: created.length === 0
-            ? "Nothing added: these points are already marked, or the design holds as many notes and points as it can."
+            ? "Nothing added: these points are already marked, or the design holds as many notes, points and lines as it can."
             : "Points on the top face of the objects (elevation is the height). Shapes snap to them when dragged, and the corner ruler snaps to them.",
         };
       }
@@ -25054,9 +25110,66 @@ export function LayerlingEditor({
         return { removed: targets.length };
       }
 
+      if (command.action === "add_guide_lines") {
+        let segments: GuideLineSegment[];
+        if (Array.isArray(params.lines)) {
+          segments = params.lines.map((entry) => {
+            const line = (entry ?? {}) as Record<string, unknown>;
+            const x = Number(line.x);
+            const z = Number(line.z);
+            const x2 = Number(line.x2);
+            const z2 = Number(line.z2);
+            const y = Number(line.elevation ?? 0);
+            if (![x, y, z, x2, z2].every(Number.isFinite)) throw new Error("Each guide line needs numbers for x, z, x2 and z2, and optionally for elevation");
+            if (Math.hypot(x2 - x, z2 - z) < 1e-6) throw new Error("A guide line needs two different ends");
+            return { x, y, z, x2, y2: y, z2 };
+          });
+        } else {
+          const rawEdges = Array.isArray(params.edges) ? params.edges : typeof params.edge === "string" ? [params.edge] : [];
+          const edges = rawEdges.filter((edge): edge is GuideLineEdge => typeof edge === "string" && (GUIDE_LINE_EDGES as readonly string[]).includes(edge));
+          if (edges.length === 0 || edges.length !== rawEdges.length) {
+            throw new Error("edges must be an array of left, right, front or back");
+          }
+          const offset = params.offset === undefined ? 0 : Number(params.offset);
+          if (!Number.isFinite(offset)) throw new Error("offset must be a finite number in mm");
+          const requestedIds = mcpObjectIds(params.ids ?? params.id);
+          const pickIds = requestedIds.length ? requestedIds : selectedIdsRef.current;
+          const targets = currentShapes().filter((shape) => pickIds.includes(shape.id) && !shape.hole);
+          if (targets.length === 0) throw new Error("Name the objects with ids, or select some, or pass lines");
+          const box = unionReferenceBoxes(targets.map(meshAabb));
+          if (!box) throw new Error("The objects have no size");
+          const plate = activePlateSpan(workspaceSettingsRef.current, buildPlates.active);
+          segments = guideLinesForBox(box, edges, offset, plate);
+        }
+        if (segments.length === 0) throw new Error("No guide lines given");
+        const createdIds = addGuideLines(segments);
+        const created = guideLines(notesRef.current).filter((line) => createdIds.includes(line.id)).map(mcpGuideLineInfo);
+        return {
+          added: created.length,
+          lines: created,
+          note: created.length === 0
+            ? "Nothing added: these guide lines already exist, or the design holds as many notes, points and lines as it can."
+            : "Dashed guide lines in space (elevation is the height). Dragged and resized shapes snap to them and to their crossings.",
+        };
+      }
+
+      if (command.action === "list_guide_lines") {
+        return { lines: guideLines(historyViewStateRef.current?.notes ?? notesRef.current).map(mcpGuideLineInfo) };
+      }
+
+      if (command.action === "remove_guide_lines") {
+        const removeAll = params.ids === undefined && params.id === undefined;
+        const ids = removeAll ? [] : mcpExplicitIds(params.ids ?? params.id, "guide line ids");
+        const current = notesRef.current;
+        const targets = guideLines(current).filter((line) => removeAll || ids.includes(line.id));
+        if (!removeAll && targets.length === 0) throw new Error("No guide line has these ids");
+        if (targets.length > 0) commitNotes(current.filter((note) => !targets.includes(note)), t("status.guideLineRemoved"));
+        return { removed: targets.length };
+      }
+
       if (command.action === "list_notes") {
         // In the History view the notes of the state shown, on its bodies (Antigravity round 27).
-        const notes = normalizeNotes(historyViewStateRef.current?.notes ?? notesRef.current).filter((note) => note.kind !== "point");
+        const notes = normalizeNotes(historyViewStateRef.current?.notes ?? notesRef.current).filter((note) => !isConstructionNote(note));
         const wanted = params.onlyForAi === true ? notes.filter((note) => note.forAi) : notes;
         return { notes: wanted.map((note) => mcpNoteInfo(note, viewedShapes())) };
       }
@@ -25064,7 +25177,7 @@ export function LayerlingEditor({
       if (command.action === "add_note") {
         const text = typeof params.text === "string" ? params.text.trim() : "";
         if (!text) throw new Error("text must be the note's words");
-        if (notesRef.current.length >= NOTE_COUNT_LIMIT) throw new Error(`The design holds as many notes and points as it can (${NOTE_COUNT_LIMIT})`);
+        if (notesRef.current.length >= NOTE_COUNT_LIMIT) throw new Error(`The design holds as many notes, points and lines as it can (${NOTE_COUNT_LIMIT})`);
         const objectId = typeof params.objectId === "string" ? params.objectId : "";
         const target = objectId ? currentShapes().find((shape) => shape.id === objectId) : undefined;
         if (objectId && !target) throw new Error("No top-level object has this objectId");
@@ -25089,7 +25202,7 @@ export function LayerlingEditor({
 
       if (command.action === "update_note") {
         const id = typeof params.id === "string" ? params.id : "";
-        const existing = notesRef.current.find((note) => note.id === id && note.kind !== "point");
+        const existing = notesRef.current.find((note) => note.id === id && !isConstructionNote(note));
         if (!existing) throw new Error("No note has this id; layerling_list_notes lists them");
         const patch: Partial<WorkplaneNote> = {};
         if (typeof params.text === "string") patch.text = params.text;
@@ -25107,7 +25220,7 @@ export function LayerlingEditor({
         const ids = mcpStringArray(params.ids ?? params.id);
         if (ids.length === 0) throw new Error("Name the notes to delete with ids");
         const current = notesRef.current;
-        const targets = current.filter((note) => note.kind !== "point" && ids.includes(note.id));
+        const targets = current.filter((note) => !isConstructionNote(note) && ids.includes(note.id));
         if (targets.length === 0) throw new Error("No note has these ids");
         commitNotes(current.filter((note) => !targets.includes(note)), t("status.noteRemoved"));
         return { removed: targets.length };
@@ -26062,6 +26175,7 @@ export function LayerlingEditor({
     rebuildSketchBodyFill,
     revolvedShapeWithSettings,
     applyCustomFontToSelection,
+    addGuideLines,
     addReferencePoints,
     commitNotes,
     applyCadModifierForMcp,
@@ -28141,7 +28255,7 @@ export function LayerlingEditor({
 
       // An open dialog holds every other key: the design behind it is not worked on (saving above still goes). Nor is
       // the design behind the start page, where the editor waits mounted (Antigravity, round 20).
-      if (editorKeysHeld()) return;
+      if (editorEditKeysHeld()) return;
 
       // A slider in a tool window keeps no Escape of its own: the cascade below closes the window (Antigravity, round 20).
       // Nor does a checkbox or an option button there (round 21); a button was never held here.
@@ -28369,6 +28483,10 @@ export function LayerlingEditor({
         if (scalePercentTool) {
           setScalePercentTool(null);
           setScalePercentError(null);
+          return;
+        }
+        if (guideLineTool) {
+          setGuideLineTool(null);
           return;
         }
         // The tool windows with a Cancel button go down as with it, and Align, Mirror and Select multiple end, before
@@ -28758,6 +28876,7 @@ export function LayerlingEditor({
     applyDeleteFaceTool,
     surfaceFacePick,
     surfaceRegionDraw,
+    guideLineTool,
     scalePercentTool,
     selectedIds,
     selectedShapes,
@@ -28905,6 +29024,7 @@ export function LayerlingEditor({
       ];
       if (shapes.some((shape) => shape.hidden)) items.push({ key: "showHidden", label: t("contextMenu.showHidden"), shortcut: "Ctrl+Shift+H", onSelect: showHidden });
       if (referencePoints(notes).length > 0) items.push({ key: "removePoints", label: t("contextMenu.removeAllPoints", { count: referencePoints(notes).length }), danger: true, separated: true, onSelect: removeAllReferencePoints });
+      if (guideLines(notes).length > 0) items.push({ key: "removeGuideLines", label: t("contextMenu.removeAllGuideLines", { count: guideLines(notes).length }), danger: true, separated: referencePoints(notes).length === 0, onSelect: removeAllGuideLines });
       return items;
     }
     const allHoles = selectedShapes.every((shape) => shape.hole);
@@ -28997,7 +29117,9 @@ export function LayerlingEditor({
         ...(activeRotationPivot ? [{ key: "markPivot", label: t("contextMenu.markPivot"), onSelect: () => addReferencePoints([activeRotationPivot]) }] : []),
         { key: "markCorners", label: t("contextMenu.markCorners"), onSelect: () => markSelectionPoints("corners") },
         { key: "markMidpoints", label: t("contextMenu.markMidpoints"), onSelect: () => markSelectionPoints("midpoints") },
+        { key: "guideLine", label: t("contextMenu.guideLine"), onSelect: () => setGuideLineTool({ ...DEFAULT_GUIDE_LINE_SETTINGS }) },
         ...(referencePoints(notes).length > 0 ? [{ key: "removePoints", label: t("contextMenu.removeAllPoints", { count: referencePoints(notes).length }), danger: true, onSelect: removeAllReferencePoints }] : []),
+        ...(guideLines(notes).length > 0 ? [{ key: "removeGuideLines", label: t("contextMenu.removeAllGuideLines", { count: guideLines(notes).length }), danger: true, onSelect: removeAllGuideLines }] : []),
       );
     }
     items.push(
@@ -29577,9 +29699,9 @@ export function LayerlingEditor({
           onThreadInsertDragPick={threadInsertFaceCurrent && threadInsertTool?.face ? moveThreadInsertFace : undefined}
           projectName={projectName}
           projectId={editorOpen ? projectId ?? null : null}
-          shapes={historyView.shapes ?? viewportShapes}
-          selectedIds={historyViewState ? [] : selectedIds}
-          pickOnly={historyView.pickOnly}
+          shapes={historyView.shapes ?? (presentationOn ? shapes : viewportShapes)}
+          selectedIds={historyViewState || presentationOn ? [] : selectedIds}
+          pickOnly={viewPickOnly(viewMode.mode, historyView.pickOnly)}
           alignMode={alignMode}
           multiSelect={multiSelect}
           onMultiSelectEnd={endMultiSelect}
@@ -29605,6 +29727,7 @@ export function LayerlingEditor({
           onSplitSpotPick={pickSplitSpot}
           placementWorkplane={historyViewState ? historyViewState.placementWorkplane : placementWorkplane}
           workplaneHidden={workplaneHidden || viewMode.mode === "presentation"}
+          presentationMode={viewMode.mode === "presentation"}
           onToggleWorkplaneHidden={() => {
             const next = !workplaneHiddenRef.current;
             workplaneHiddenRef.current = next;
@@ -29695,6 +29818,8 @@ export function LayerlingEditor({
           onBoltSplit={selectedShapes.length === 1 && selectedShape && boltSplitFits(selectedShape) && !historyViewState ? (pins, filament) => void splitBoltForPrint(selectedShape.id, { pins, filament }) : undefined}
           onGridfinitySplit={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && !historyViewState ? (staggered, strips, ownPlates) => void splitGridfinityPlate(selectedShape.id, staggered, strips, ownPlates) : undefined}
           gridfinityFreePlates={gridfinityFreePlates}
+          pictureFrameSplit={pictureFrameSplit}
+          onPictureFrameSplit={pictureFrameSplit ? () => openSplit("fit") : undefined}
           onGridfinityClips={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && selectedShape.gridfinityClipNotches === true && !historyViewState ? (count: number) => void makeGridfinityClips(selectedShape.id, count) : undefined}
           onGridfinityLabels={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && (selectedShape.gridfinityLabelSwap === true || gridfinityLabelOutsideSet(selectedShape)) && !historyViewState ? () => void makeGridfinityLabels(selectedShape.id) : undefined}
           onLayerText={selectedShapes.length === 1 && offersTextLayers(selectedShape) ? layerSelectedText : undefined}
@@ -29791,6 +29916,7 @@ export function LayerlingEditor({
           onNoteAdd={addNote}
           onAddReferencePoints={addReferencePoints}
           onRemoveAllReferencePoints={removeAllReferencePoints}
+          onRemoveAllGuideLines={removeAllGuideLines}
           onNoteUpdate={updateNote}
           onNoteRemove={removeNote}
           onNoteModeChange={setNoteMode}
@@ -29818,12 +29944,12 @@ export function LayerlingEditor({
           ) : null}
           onWorkplaneModeChange={closeViewportWorkplaneMode}
           onNotice={setNotice}
-          modifierActive={Boolean(edgeModifier)}
-          modifierPreviewActive={Boolean(edgeModifier?.preview)}
-          modifierEdges={modifierDisplayEdges}
+          modifierActive={Boolean(edgeModifier) && !presentationOn}
+          modifierPreviewActive={Boolean(edgeModifier?.preview) && !presentationOn}
+          modifierEdges={presentationOn ? NO_MODIFIER_EDGES : modifierDisplayEdges}
           modifierHighlightedEdgeIds={modifierAvailableEdgeIds}
-          selectedModifierEdgeIds={edgeModifier?.selectedEdgeIds ?? NO_EDGE_IDS}
-          failedModifierEdgeIds={edgeModifier?.error ? edgeModifier.failedEdgeIds ?? NO_EDGE_IDS : NO_EDGE_IDS}
+          selectedModifierEdgeIds={presentationOn ? NO_EDGE_IDS : edgeModifier?.selectedEdgeIds ?? NO_EDGE_IDS}
+          failedModifierEdgeIds={edgeModifier?.error && !presentationOn ? edgeModifier.failedEdgeIds ?? NO_EDGE_IDS : NO_EDGE_IDS}
           modifierOnlyVisibleEdges={edgeModifier?.onlyVisibleEdges ?? false}
           onModifierEdgeToggle={toggleModifierEdge}
           themePreference={themePreference}
@@ -30010,6 +30136,16 @@ export function LayerlingEditor({
           onFilter={(patch: { filterKind?: FindingKind | ""; filterPart?: string }) => setLayerCheckTool((current) => current ? { ...current, ...patch } : current)}
           onView={changeLayerView}
           onClose={closeLayerCheck}
+        />
+      ) : null}
+      {guideLineTool && selectedShapes.some((shape) => !shape.hole) ? (
+        <GuideLinePanel
+          targetName={selectedShapes.length === 1 ? displayShapeName(selectedShapes[0]) : tPlural(selectedShapes.length, "array.targetMany", "array.targetMany")}
+          settings={guideLineTool}
+          workspace={workspaceSettings}
+          onChange={(patch) => setGuideLineTool((current) => current ? { ...current, ...patch } : current)}
+          onApply={applyGuideLineTool}
+          onCancel={() => setGuideLineTool(null)}
         />
       ) : null}
       {scalePercentTool && selectedShapes.length > 0 ? (

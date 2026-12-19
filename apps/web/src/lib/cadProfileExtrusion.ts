@@ -9,6 +9,8 @@ import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
 import { CAGED_LADDER_EXACT_MAX_PIECES, GRATING_EXACT_MAX_CELLS, cagedLadderPieceCount, gratingPlatformCellCount, type CagedLadderSolidFields, type GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
+import { brickNaturalSize, brickSettings } from "@/lib/brick";
+import { BRICK_EXACT_MAX_PIECES, brickPieceCount } from "@/lib/brickSolid";
 import * as THREE from "three";
 import { taperedSlotOutline } from "@/lib/slotGeometry";
 import { weldOnGrid } from "@/lib/gridWeld";
@@ -2616,7 +2618,7 @@ export function cadModifierHirthForShape(shape: WorkplaneShape): CadModifierHirt
 
 /**
  * Shapes the edge tool once took as their mesh and now takes as their exact body (18–19.12.2026: grating platform,
- * entry stairs, caged ladder, picture frame, patties, SKÅDIS hook, model house part; then the slot back). An edge treatment stored before
+ * entry stairs, caged ladder, picture frame, patties, SKÅDIS hook, model house part; then the slot back and the slot peg). An edge treatment stored before
  * numbered the mesh body's edges; the same numbers name other edges on the exact one, so such an entry is found again
  * by where its edges lie (`meshNumberedEdgeEntry`).
  */
@@ -2632,7 +2634,7 @@ export const EXACT_SINCE_MESH_NUMBERED: ReadonlySet<WorkplaneShape["kind"]> = ne
 
 /**
  * Whether the body, or a part of its group, is one of `EXACT_SINCE_MESH_NUMBERED` that now goes as its exact body. One
- * that still goes as its mesh (a patterned frame edge, a SKÅDIS accessory other than the slot back, a pattern or building over the limits), and
+ * that still goes as its mesh (a patterned frame edge, a SKÅDIS accessory other than the slot back and its peg, a pattern or building over the limits), and
  * a part inside a hull, intersection or loft (sent as that group's mesh), keeps the numbers it always had.
  */
 export function hasExactSinceMeshNumberedPart(shape: WorkplaneShape): boolean {
@@ -2657,7 +2659,7 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
   if (
     shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" &&
     shape.kind !== "pipeClamp" && shape.kind !== "gratingPlatform" && shape.kind !== "entryStairs" && shape.kind !== "cagedLadder" &&
-    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart"
+    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick"
   ) return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   const width = shapeWidth(shape);
@@ -2741,6 +2743,20 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
       fields,
       transform: profileTransformForShape(shape, local),
     };
+  }
+  if (shape.kind === "brick") {
+    // Built at the size its settings give, as its mesh; a box stretched past that stretches it (brickTriangles).
+    const fields = brickSettings(shape);
+    // A brick with very many studs and tubes (a large baseplate) keeps its mesh (BRICK_EXACT_MAX_PIECES).
+    if (brickPieceCount(fields) > BRICK_EXACT_MAX_PIECES) return null;
+    const natural = brickNaturalSize(fields);
+    const sx = width / natural.width;
+    const sy = height / natural.height;
+    const sz = depth / natural.depth;
+    const local = Math.abs(sx - 1) > 1e-6 || Math.abs(sy - 1) > 1e-6 || Math.abs(sz - 1) > 1e-6
+      ? new THREE.Matrix4().makeScale(sx, sy, sz)
+      : undefined;
+    return { kind: "brick", fields, transform: profileTransformForShape(shape, local) };
   }
   // The grating platform, the entry stairs and the caged ladder: their settings and their box, as their meshes take them.
   if (shape.kind === "gratingPlatform" || shape.kind === "entryStairs" || shape.kind === "cagedLadder") {

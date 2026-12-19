@@ -164,6 +164,9 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_add_reference_points` | 標記參考點——可落在物件的中心、角落或邊中點，也可指定精確位置——形狀會吸附到這些點 |
 | `layerling_list_reference_points` | 列出參考點及其 id 與位置 |
 | `layerling_remove_reference_points` | 依 id 刪除參考點，或全部刪除 |
+| `layerling_add_guide_lines` | 平行於頂面各邊（可設毫米偏移）或在精確座標之間新增虛線輔助線，供形狀吸附 |
+| `layerling_list_guide_lines` | 列出輔助線及其 ID 與端點 |
+| `layerling_remove_guide_lines` | 依 ID 或全部刪除輔助線 |
 | `layerling_list_notes` | 讀取使用者的備註，包括文字、每則所附著的實體，以及它是否是給 AI 的請求 |
 | `layerling_wait_for_notes` | 等待你在註記上勾選 {{ui:note.forAi}}，並立即轉交該請求 |
 | `layerling_add_note` | 在模型上放一則備註，附著在物件上或自由放在工作板上 |

@@ -164,6 +164,9 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_add_reference_points` | referenciapontokat jelöl meg – objektumok középpontján, sarkain vagy élfelezőin, vagy pontos helyeken –, amelyekhez az alakzatok illeszkednek |
 | `layerling_list_reference_points` | felsorolja a referenciapontokat az azonosítójukkal és a helyzetükkel |
 | `layerling_remove_reference_points` | azonosító alapján vagy mindet törli a referenciapontokat |
+| `layerling_add_guide_lines` | szaggatott segédvonalakat ad a felső lap éleivel párhuzamosan (mm-es eltolással) vagy pontos koordináták közé |
+| `layerling_list_guide_lines` | kilistázza a segédvonalakat az azonosítóikkal és végpontjaikkal |
+| `layerling_remove_guide_lines` | törli a segédvonalakat azonosító alapján vagy az összeset egyszerre |
 | `layerling_list_notes` | kiolvassa a felhasználó jegyzeteit a szövegükkel, azzal a testtel, amelyhez tartoznak, és hogy kérés-e az MI-nek |
 | `layerling_wait_for_notes` | megvárja, amíg egy jegyzeten bejelölöd a(z) {{ui:note.forAi}} lehetőséget, és azonnal továbbadja a kérést |
 | `layerling_add_note` | jegyzetet tesz a modellre, objektumhoz rögzítve vagy szabadon a lapon |

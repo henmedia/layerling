@@ -353,13 +353,14 @@ Desen plakası tam bir gövdedir: yuvarlatma, pah ve delikler doğrudan uygulan�
 
 Ayarların altındaki satır camın, paspartunun ve arka panelin en fazla ne büyüklükte olabileceğini, resmin ne kadarının göründüğünü ve lambanın ne kadar derin olduğunu söyler. Lambanın çıtadakinden daha fazla yere ihtiyacı olduğunda çıta daha yüksek veya daha geniş yapılır ve satır bunu da belirtir.
 
-Baskı tablasından büyük bir çerçeve şimdilik {{ui:editor.tool.split}} ile kesilebilir. Düz dış kenarlı bir resim çerçevesi tam bir gövdedir: yuvarlatma, pah ve delikler doğrudan uygulanır ve STEP dışa aktarımına dahil edilir. Desenli dış kenarlı çerçeveler ağ olarak kalır; yine de gruplandırılabilir, kesilebilir ve STL veya 3MF olarak dışa aktarılabilir.
+Baskı tablasından büyük bir çerçeve: çerçevenin ayarları altındaki {{ui:pictureFrame.split}}, {{ui:editor.tool.split}} aracını {{ui:split.modeFit}} ile açar; bu, çerçeveyi tablaya sığan ve bağlantı parçalarıyla birleşen parçalara keser. Düğmenin üstündeki satır, çerçevenin bütün olarak sığıp sığmadığını ya da kaç parçaya kesileceğini söyler. Düz dış kenarlı bir resim çerçevesi tam bir gövdedir: yuvarlatma, pah ve delikler doğrudan uygulanır ve STEP dışa aktarımına dahil edilir. Desenli dış kenarlı çerçeveler ağ olarak kalır; yine de gruplandırılabilir, kesilebilir ve STL veya 3MF olarak dışa aktarılabilir.
 
 ## Maket evler için yapı parçaları
 
 Bir maket ev veya model demiryolu düzeni için kapılar, pencereler, dükkân cepheleri, çatı pencereleri, bacalar, gargoyller ve tabelalar: kütüphanede {{ui:library.section.architecture}} altında bulunurlar, her stil için bir kutucuk. Bir kutucuk kendi stilinde bir parça ekler; parçanın kartında {{ui:archPart.model}} altında 62 parçadan herhangi birini seçebilir, listeyi {{ui:archPart.style}} ile veya {{ui:archPart.search}} alanına bir kelime yazarak daraltabilirsiniz. Parça kendi ayarlarından oluşturulur, bu yüzden her şeyi her an değiştirebilirsiniz:
 
 - {{ui:archPart.width}} ve {{ui:archPart.height}} parçayı o boyutta yeniden oluşturur, böylece kemerler ve tuğlalar biçimlerini korur. Tutamaçlardan çekmek onu yalnızca uzatır.
+- {{ui:archPart.scale}}, parçanın yapıldığı model demiryolu ölçeğini belirler: O, H0, TT, N veya 1:100 gibi başka bir ölçek için {{ui:archPart.scaleOwn}}. Katalog O ölçeğinde (1:45) çizilmiştir; başka bir ölçekte {{ui:archPart.width}}, {{ui:archPart.height}} ve {{ui:archPart.relief}} birlikte küçülür veya büyür, kitaplıktan aldığınız bir sonraki parça da aynı ölçekte başlar. {{ui:inspector.keepProportions}} açıkken yeni bir {{ui:archPart.width}} değeri {{ui:archPart.height}} ile {{ui:archPart.relief}} değerini de birlikte değiştirir, tersi de geçerlidir; alanda [[Shift]]+[[Enter]] aynı şeyi tek bir değişiklik için yapar.
 - Alttaki satırlar bu parçada nelerin olduğunu gösterir: {{ui:archPart.relief}}, bölmeleri (kayıtlar, tablalar, tahtalar), {{ui:archPart.arch}}, çatı penceresi için {{ui:archPart.roofAngle}}, tabela için {{ui:archPart.text}}, duman jeneratörü için {{ui:archPart.hollow}} ile {{ui:archPart.smokeDia}} ve arkadan şeffaf film yerleştirmek için {{ui:archPart.openPanes}}.
 - {{ui:archPart.bevel}}: pencere denizlikleri ve silmeler alttan eğimlidir, böylece parça desteksiz yazdırılır.
 - {{ui:archPart.barWidth}} (kayıtlı pencere ve kapılar): kayıtların ne kadar geniş olduğu. Kendi değeri yoksa boyuta uyarlar ve küçük bir pencerede incelirler. 0,4 mm nozul için 0,8 ile 1 mm ayarla; 12 × 8 mm'lik bir pencerede bile basılırlar. Pencereyi {{ui:archPart.width}} ve {{ui:archPart.height}} ile küçült: çerçeveden çekmek kayıtları da uzatır.
@@ -451,3 +452,13 @@ Her kenarın kendi korkuluk anahtarı vardır. {{ui:gratingPlatform.postSpacing}
 Üstten bakıldığında yuva sizden uzağa bakar: şekli, parça asılıyken üst tarafına bakacak biçimde döndürün. Odanın düz tavanı kısa bir köprüdür ve desteksiz basılır.
 
 ![Delik olarak anahtar deliği askısı; özelliklerde baş deliği, yarık uzunluğu, gövde yarığı ve dudak yer alır.](shot:keyhole)
+
+## Yapı blokları
+
+{{ui:library.section.bricks}} bölümünde kütüphane, elinizdeki blokların çıkıntılarına oturan geçmeli bloklar sunar: plakalar, bloklar, düz plakalar, taban plakaları, eğimli bloklar, yuvarlak bloklar, koniler, köşe plakaları, kemerler ve delikli bloklar. Özelliklerde {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} ve {{ui:brick.plates}} istenen her boyutu verir; {{ui:brick.play}} geçmeyi yazıcınıza göre ayarlar. Yalnızca basit parçalar yapılır; çıkıntılarda yazı ve üretici adı yoktur. Blokları çıkıntılar yukarıda, desteksiz yazdırın.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Aks, pim, dişli ve tekerlek pim deliklerine ve diğer parçaların artı deliklerine oturur; bir dişlinin boyutunun her çıkıntısı için 8 dişi vardır, böylece tam sayıda çıkıntı aralıklı deliklerdeki dişliler birbirine geçer. Dişlileri ve tekerlekleri yatık, pimi dik, aksı yan yatırarak bas.
+
+{{ui:brick.type.beam}} ve {{ui:brick.type.crank}} da pim ve aks alır: kirişin her çıkıntıda bir pim deliği vardır ve genişliği kadar yüksektir, böylece 2 çıkıntı uzunluğundaki bir pim iki kirişi tutar; krankın bir ucunda artı delik, diğer ucunda tutamak vardır. {{ui:brick.type.axleHole}}: aks, dört çıkıntının buluştuğu yerde plakadan dikey geçer. {{ui:brick.type.gutter}} çıkıntılar yerine boylamasına bir kanala sahiptir, {{ui:brick.type.steps}} geriye doğru sıra sıra yükselir.
+Zaten sahip olduğun LEGO® parçalarının çıkıntılarına uyar. LEGO, LEGO Grubu'nun ticari markasıdır; grup layerling'e sponsor olmaz, onay vermez ve desteklemez.

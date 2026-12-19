@@ -353,13 +353,14 @@ Una placa con patrón es un cuerpo exacto: admite redondeos, chaflanes y huecos 
 
 La línea bajo los ajustes indica el tamaño máximo del vidrio, el paspartú y la trasera, cuánto se ve de la imagen y la profundidad del galce. Si el galce necesita más espacio del que tiene la moldura, la moldura se construye más alta o más ancha, y la línea también lo indica.
 
-Por ahora, un marco más grande que la cama de impresión se puede cortar con {{ui:editor.tool.split}}. Un marco de fotos con borde exterior liso es un cuerpo exacto: admite redondeos, chaflanes y huecos y entra en la exportación STEP. Los marcos con borde exterior decorado siguen siendo una malla, que se puede agrupar, cortar y exportar como STL o 3MF.
+Un marco más grande que la cama de impresión: {{ui:pictureFrame.split}}, en los ajustes del marco, abre {{ui:editor.tool.split}} en {{ui:split.modeFit}}, que lo corta en piezas que caben en la cama y se unen con conectores. La línea sobre el botón dice si el marco cabe entero o en cuántas piezas se corta. Un marco de fotos con borde exterior liso es un cuerpo exacto: admite redondeos, chaflanes y huecos y entra en la exportación STEP. Los marcos con borde exterior decorado siguen siendo una malla, que se puede agrupar, cortar y exportar como STL o 3MF.
 
 ## Piezas para casas en miniatura
 
 Puertas, ventanas, escaparates, buhardillas, chimeneas, gárgolas y letreros para una casa en miniatura o una maqueta de tren: la biblioteca los tiene en {{ui:library.section.architecture}}, una ficha por estilo. Una ficha añade una pieza de su estilo; en la tarjeta de la pieza eliges cualquiera de las 62 piezas en {{ui:archPart.model}}, filtrando con {{ui:archPart.style}} o con una palabra en {{ui:archPart.search}}. La pieza se construye a partir de sus ajustes, así que todo se puede cambiar en cualquier momento:
 
 - {{ui:archPart.width}} y {{ui:archPart.height}} construyen la pieza de nuevo con ese tamaño, así los arcos y los ladrillos mantienen su forma. Tirar de los tiradores solo la estira.
+- {{ui:archPart.scale}} fija la escala de modelismo ferroviario en la que se construye la pieza: O, H0, TT, N, o {{ui:archPart.scaleOwn}} para cualquier otra, por ejemplo 1:100. El catálogo está dibujado en O (1:45); en otra escala, {{ui:archPart.width}}, {{ui:archPart.height}} y {{ui:archPart.relief}} se hacen más pequeños o más grandes a la vez, y la siguiente pieza que tomes de la biblioteca empieza en la misma escala. Con {{ui:inspector.keepProportions}} activado, un nuevo valor de {{ui:archPart.width}} arrastra {{ui:archPart.height}} y {{ui:archPart.relief}}, y al revés; [[Mayús]]+[[Intro]] en el campo hace lo mismo para un solo cambio.
 - Las filas de debajo muestran lo que tiene esta pieza: {{ui:archPart.relief}}, sus divisiones (parteluces, cuarterones, tablas), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} en una buhardilla, {{ui:archPart.text}} en un letrero, {{ui:archPart.hollow}} con {{ui:archPart.smokeDia}} para un generador de humo, y {{ui:archPart.openPanes}} para poner lámina transparente por detrás.
 - {{ui:archPart.bevel}}: los alféizares y cornisas están inclinados por debajo, así la pieza se imprime sin soportes.
 - {{ui:archPart.barWidth}} (ventanas y puertas con parteluces): el ancho de los parteluces. Sin un valor propio siguen el tamaño y quedan finos en una ventana pequeña. Para una boquilla de 0,4 mm pon de 0,8 a 1 mm y se imprimen incluso en una ventana de 12 × 8 mm. Reduce la ventana con {{ui:archPart.width}} y {{ui:archPart.height}}: tirar del marco también estira los parteluces.
@@ -451,3 +452,13 @@ La línea bajo {{ui:pipeClamp.parts}} indica el tornillo (ISO 4762) y la tuerca 
 Visto desde arriba, la ranura apunta lejos de ti: gira la forma para que apunte hacia la parte de arriba de la pieza tal como cuelga. El techo plano de la cámara es un puente corto, que se imprime sin soportes.
 
 ![Un colgador de ojo de cerradura como hueco, con orificio de cabeza, longitud de ranura, ranura de vástago y labio en las propiedades.](shot:keyhole)
+
+## Bloques de construcción
+
+En {{ui:library.section.bricks}} la biblioteca ofrece bloques que encajan en las espigas de los bloques que ya tienes: placas, bloques, placas lisas, placas base, inclinados, bloques redondos, conos, placas de esquina, arcos y bloques con agujeros. En las propiedades, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} y {{ui:brick.plates}} dan cualquier tamaño, y {{ui:brick.play}} ajusta el encaje a tu impresora. Solo se crean piezas sencillas, sin letras en las espigas ni nombre de fabricante. Imprime los bloques con las espigas hacia arriba, sin soportes.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} El eje, el pasador, el engranaje y la rueda encajan en los agujeros y en los agujeros en cruz de las otras piezas; un engranaje tiene 8 dientes por tetón de su tamaño, así que los engranajes en agujeros separados por tetones enteros engranan. Imprime engranajes y ruedas tumbados, el pasador de pie y el eje de lado.
+
+{{ui:brick.type.beam}} y {{ui:brick.type.crank}} también admiten pasadores y ejes: una viga tiene un agujero en cada espiga y es tan alta como ancha, así que un pasador de 2 espigas sujeta dos vigas; una manivela tiene un agujero en cruz en un extremo y un mango en el otro. {{ui:brick.type.axleHole}}: un eje atraviesa la placa en vertical donde se juntan cuatro espigas. {{ui:brick.type.gutter}} tiene un canal a lo largo en lugar de espigas, {{ui:brick.type.steps}} suben hacia atrás fila a fila.
+Encaja en los tetones de las piezas LEGO® que ya tienes. LEGO es una marca registrada del Grupo LEGO, que no patrocina, autoriza ni respalda layerling.

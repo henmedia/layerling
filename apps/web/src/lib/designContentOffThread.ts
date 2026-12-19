@@ -43,7 +43,7 @@ export function designContentOffThread(bytes: Uint8Array): Promise<Uint8Array> {
         if (buildsDiffer(BUILD_ID, message.build)) finish(null);
         return;
       }
-      const content = (message as { content?: unknown }).content;
+      const content = message && typeof message === "object" ? (message as { content?: unknown }).content : null;
       finish(content instanceof Uint8Array ? content : null);
     };
     worker.onerror = () => finish(null);

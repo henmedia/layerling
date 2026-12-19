@@ -353,13 +353,14 @@ En mönsterplatta är en exakt kropp: den tar avrundningar, fasningar och hål o
 
 Raden under inställningarna säger hur stora glas, passepartout och bakskiva får vara som mest, hur mycket av bilden som syns och hur djup falsen är. Där falsen behöver mer plats än listen har byggs listen högre eller bredare, och det står också på raden.
 
-En ram som är större än byggplattan kan tills vidare delas med {{ui:editor.tool.split}}. En tavelram med slät ytterkant är en exakt kropp: den tar avrundningar, fasningar och hål och följer med i STEP-exporten. Ramar med mönstrad ytterkant förblir ett nät som fortfarande går att gruppera, skära och exportera som STL eller 3MF.
+En ram som är större än byggplattan: {{ui:pictureFrame.split}} under ramens inställningar öppnar {{ui:editor.tool.split}} med {{ui:split.modeFit}}, som skär den i delar som får plats på plattan och fogas ihop med kopplingar. Raden ovanför knappen säger om ramen får plats hel eller i hur många delar den skärs. En tavelram med slät ytterkant är en exakt kropp: den tar avrundningar, fasningar och hål och följer med i STEP-exporten. Ramar med mönstrad ytterkant förblir ett nät som fortfarande går att gruppera, skära och exportera som STL eller 3MF.
 
 ## Husdelar för modellhus
 
 Dörrar, fönster, butiksfasader, takkupor, skorstenar, vattenkastare och skyltar för ett modellhus eller en modelljärnväg: biblioteket har dem under {{ui:library.section.architecture}}, en ruta för varje stil. En ruta lägger in en del i sin stil; i delens kort väljer du vilken som helst av de 62 delarna under {{ui:archPart.model}}, avgränsat med {{ui:archPart.style}} eller med ett ord i {{ui:archPart.search}}. Delen byggs av sina inställningar, så allt kan ändras när som helst:
 
 - {{ui:archPart.width}} och {{ui:archPart.height}} bygger delen på nytt i den storleken, så valv och tegel behåller sin form. Att dra i handtagen sträcker den bara.
+- {{ui:archPart.scale}} bestämmer modelljärnvägsskalan som delen byggs i: O, H0, TT, N eller {{ui:archPart.scaleOwn}} för vilken annan som helst, till exempel 1:100. Katalogen är ritad i O (1:45); i en annan skala blir {{ui:archPart.width}}, {{ui:archPart.height}} och {{ui:archPart.relief}} mindre eller större tillsammans, och nästa del du tar från biblioteket börjar i samma skala. Med {{ui:inspector.keepProportions}} påslaget tar en ny {{ui:archPart.width}} med sig {{ui:archPart.height}} och {{ui:archPart.relief}}, och tvärtom; [[Shift]]+[[Enter]] i fältet gör samma sak för en enda ändring.
 - Raderna under visar vad den här delen har: {{ui:archPart.relief}}, dess indelning (spröjsar, speglar, brädor), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} för en takkupa, {{ui:archPart.text}} för en skylt, {{ui:archPart.hollow}} med {{ui:archPart.smokeDia}} för en rökgenerator, och {{ui:archPart.openPanes}} för att sätta in klar plastfilm bakifrån.
 - {{ui:archPart.bevel}}: fönsterbänkar och lister är sneda undertill, så delen skrivs ut utan stöd.
 - {{ui:archPart.barWidth}} (fönster och dörrar med spröjs): hur breda spröjsen är. Utan eget värde följer de storleken och blir tunna på ett litet fönster. För ett 0,4 mm munstycke ställer du in 0,8 till 1 mm, så går de att skriva ut även på ett fönster på 12 × 8 mm. Gör fönstret mindre med {{ui:archPart.width}} och {{ui:archPart.height}}: att dra i ramen sträcker även spröjsen.
@@ -451,3 +452,13 @@ Raden under {{ui:pipeClamp.parts}} visar vilken skruv (ISO 4762) och mutter som 
 Sett uppifrån pekar spåret bort från dig: vrid formen så att det pekar mot delens ovansida som den hänger. Kammarens platta tak är en kort brygga, som skrivs ut utan stöd.
 
 ![En nyckelhålsupphängning som hål, med huvudhål, spårlängd, skaftspår och läpp i egenskaperna.](shot:keyhole)
+
+## Byggklossar
+
+Under {{ui:library.section.bricks}} har biblioteket byggklossar som passar på knopparna på de klossar du redan har: plattor, klossar, släta plattor, basplattor, takpannor, runda klossar, koner, hörnplattor, valv och klossar med hål. I egenskaperna ger {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} och {{ui:brick.plates}} vilken storlek som helst, och {{ui:brick.play}} anpassar passningen till din skrivare. Bara enkla delar görs, utan text på knopparna och utan märkesnamn. Skriv ut klossarna med knopparna uppåt, utan stöd.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Axel, stift, kugghjul och hjul passar i stifthålen och i de andra delarnas krysshål; ett kugghjul har 8 kuggar per knopp av sin storlek, så kugghjul på hål ett helt antal knoppar isär griper i varandra. Skriv ut kugghjul och hjul liggande, stiftet stående och axeln på sidan.
+
+{{ui:brick.type.beam}} och {{ui:brick.type.crank}} tar också stift och axlar: en balk har ett pinnhål vid varje knopp och är lika hög som bred, så ett stift på 2 knoppar håller två balkar; en vev har ett krysshål i ena änden och ett handtag i den andra. {{ui:brick.type.axleHole}}: en axel går lodrätt genom plattan där fyra knoppar möts. {{ui:brick.type.gutter}} har en ränna på längden i stället för knoppar, {{ui:brick.type.steps}} stiger bakåt en rad i taget.
+Passar på knopparna på de LEGO®-klossar du redan har. LEGO är ett varumärke som tillhör LEGO-koncernen, som varken sponsrar, godkänner eller stöder layerling.

@@ -353,13 +353,14 @@ Uma placa com padrão é um corpo exato: aceita arredondamentos, chanfros e furo
 
 A linha abaixo dos ajustes diz o tamanho máximo do vidro, do passe-partout e do fundo, quanto da imagem aparece e qual a profundidade do rebaixo. Quando o rebaixo precisa de mais espaço do que o perfil tem, o perfil é feito mais alto ou mais largo, e a linha também avisa isso.
 
-Por enquanto, uma moldura maior que a mesa de impressão pode ser cortada com {{ui:editor.tool.split}}. Um porta-retrato com borda externa lisa é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Molduras com borda externa decorada continuam como malha, que ainda pode ser agrupada, recortada e exportada como STL ou 3MF.
+Uma moldura maior que a mesa de impressão: {{ui:pictureFrame.split}}, nos ajustes da moldura, abre {{ui:editor.tool.split}} em {{ui:split.modeFit}}, que a corta em peças que cabem na mesa e se unem por conectores. A linha acima do botão diz se a moldura cabe inteira ou em quantas peças é cortada. Um porta-retrato com borda externa lisa é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Molduras com borda externa decorada continuam como malha, que ainda pode ser agrupada, recortada e exportada como STL ou 3MF.
 
 ## Peças de construção para casas em miniatura
 
 Portas, janelas, fachadas de loja, águas-furtadas, chaminés, gárgulas e placas para uma casa em miniatura ou uma maquete de ferrovia: a biblioteca as tem em {{ui:library.section.architecture}}, um bloco para cada estilo. Um bloco insere uma peça do seu estilo; no cartão da peça você escolhe qualquer uma das 62 peças em {{ui:archPart.model}}, filtrando com {{ui:archPart.style}} ou com uma palavra em {{ui:archPart.search}}. A peça é construída a partir das suas configurações, então tudo pode ser mudado a qualquer momento:
 
 - {{ui:archPart.width}} e {{ui:archPart.height}} constroem a peça de novo nesse tamanho, então arcos e tijolos mantêm a forma. Puxar as alças só a estica.
+- {{ui:archPart.scale}} define a escala de ferromodelismo em que a peça é construída: O, H0, TT, N ou {{ui:archPart.scaleOwn}} para qualquer outra, como 1:100. O catálogo é desenhado em O (1:45); em outra escala, {{ui:archPart.width}}, {{ui:archPart.height}} e {{ui:archPart.relief}} ficam menores ou maiores juntos, e a próxima peça que você pegar da biblioteca começa na mesma escala. Com {{ui:inspector.keepProportions}} ligado, um novo valor de {{ui:archPart.width}} leva junto {{ui:archPart.height}} e {{ui:archPart.relief}}, e vice-versa; [[Shift]]+[[Enter]] no campo faz o mesmo para uma única alteração.
 - As linhas abaixo mostram o que esta peça tem: {{ui:archPart.relief}}, suas divisões (travessas, almofadas, tábuas), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} para uma água-furtada, {{ui:archPart.text}} para uma placa, {{ui:archPart.hollow}} com {{ui:archPart.smokeDia}} para um gerador de fumaça, e {{ui:archPart.openPanes}} para colocar filme transparente por trás.
 - {{ui:archPart.bevel}}: peitoris e cornijas são inclinados por baixo, então a peça imprime sem suportes.
 - {{ui:archPart.barWidth}} (janelas e portas com caixilhos): a largura dos caixilhos. Sem um valor próprio, eles seguem o tamanho e ficam finos numa janela pequena. Para um bico de 0,4 mm, use 0,8 a 1 mm, e eles imprimem até numa janela de 12 × 8 mm. Diminua a janela com {{ui:archPart.width}} e {{ui:archPart.height}}: puxar a caixa também estica os caixilhos.
@@ -451,3 +452,13 @@ A linha sob {{ui:pipeClamp.parts}} informa qual parafuso (ISO 4762) e porca comp
 Visto de cima, a fenda aponta para longe de você: gire a forma para que aponte para o topo da peça como ela vai ficar pendurada. O teto plano da câmara é uma ponte curta, que imprime sem suportes.
 
 ![Um suporte furo de fechadura como furo, com furo da cabeça, comprimento da ranhura, ranhura da haste e aba nas propriedades.](shot:keyhole)
+
+## Blocos de montar
+
+Em {{ui:library.section.bricks}} a biblioteca tem blocos de encaixe que servem nos pinos dos blocos que você já tem: placas, blocos, placas lisas, placas base, inclinados, blocos redondos, cones, placas de canto, arcos e blocos com furos. Nas propriedades, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} e {{ui:brick.plates}} criam qualquer tamanho, e {{ui:brick.play}} ajusta o encaixe à sua impressora. Só são criadas peças simples, sem letras nos pinos nem nome de fabricante. Imprima os blocos com os pinos para cima, sem suportes.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} O eixo, o pino, a engrenagem e a roda encaixam nos furos e nos furos em cruz das outras peças; uma engrenagem tem 8 dentes por pino do seu tamanho, então engrenagens em furos separados por pinos inteiros se encaixam. Imprima engrenagens e rodas deitadas, o pino em pé e o eixo de lado.
+
+{{ui:brick.type.beam}} e {{ui:brick.type.crank}} também recebem pinos e eixos: uma viga tem um furo em cada pino e é tão alta quanto larga, então um pino de 2 pinos de comprimento segura duas vigas; uma manivela tem um furo em cruz numa ponta e um cabo na outra. {{ui:brick.type.axleHole}}: um eixo atravessa a placa na vertical onde quatro pinos se encontram. {{ui:brick.type.gutter}} tem um canal ao comprido em vez de pinos, {{ui:brick.type.steps}} sobem para trás uma fileira de cada vez.
+Encaixa nos pinos das peças LEGO® que você já tem. LEGO é uma marca do Grupo LEGO, que não patrocina, autoriza nem endossa o layerling.

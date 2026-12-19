@@ -353,13 +353,14 @@ Plat corak ialah jasad tepat: ia menerima fillet, serong dan lubang serta disert
 
 Baris di bawah tetapan menyatakan saiz maksimum kaca, mat dan papan belakang, berapa banyak gambar yang kelihatan, dan kedalaman rabet. Jika rabet memerlukan lebih banyak ruang daripada yang ada pada bilah, bilah dibina lebih tinggi atau lebih lebar, dan baris itu juga menyatakannya.
 
-Buat masa ini, bingkai yang lebih besar daripada katil cetak boleh dipotong dengan {{ui:editor.tool.split}}. Bingkai gambar dengan tepi luar rata ialah jasad tepat: ia menerima fillet, serong dan lubang serta disertakan dalam eksport STEP. Bingkai dengan tepi luar bercorak kekal sebagai mesh yang masih boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF.
+Bingkai yang lebih besar daripada katil cetak: {{ui:pictureFrame.split}}, di bawah tetapan bingkai, membuka {{ui:editor.tool.split}} dalam {{ui:split.modeFit}}, yang memotongnya kepada kepingan yang muat di atas katil dan disambung dengan penyambung. Baris di atas butang memberitahu sama ada bingkai muat secara utuh atau kepada berapa kepingan ia dipotong. Bingkai gambar dengan tepi luar rata ialah jasad tepat: ia menerima fillet, serong dan lubang serta disertakan dalam eksport STEP. Bingkai dengan tepi luar bercorak kekal sebagai mesh yang masih boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF.
 
 ## Bahagian bangunan untuk rumah model
 
 Pintu, tingkap, muka kedai, tingkap loteng, cerobong, gargoyle dan papan tanda untuk rumah model atau susun atur kereta api model: pustaka menyimpannya di bawah {{ui:library.section.architecture}}, satu jubin bagi setiap gaya. Jubin memasukkan satu bahagian dalam gayanya; dalam kad bahagian itu anda boleh memilih mana-mana daripada 62 bahagian di bawah {{ui:archPart.model}}, disaring dengan {{ui:archPart.style}} atau dengan satu perkataan dalam {{ui:archPart.search}}. Bahagian dibina daripada tetapannya, jadi semuanya boleh diubah pada bila-bila masa:
 
 - {{ui:archPart.width}} dan {{ui:archPart.height}} membina semula bahagian pada saiz itu, jadi gerbang dan bata mengekalkan bentuknya. Menarik pemegang hanya meregangkannya.
+- {{ui:archPart.scale}} menetapkan skala model kereta api untuk membina bahagian itu: O, H0, TT, N, atau {{ui:archPart.scaleOwn}} untuk skala lain seperti 1:100. Katalog dilukis pada skala O (1:45); pada skala lain {{ui:archPart.width}}, {{ui:archPart.height}} dan {{ui:archPart.relief}} menjadi lebih kecil atau lebih besar bersama-sama, dan bahagian seterusnya yang anda ambil dari pustaka bermula pada skala yang sama. Apabila {{ui:inspector.keepProportions}} dihidupkan, nilai {{ui:archPart.width}} yang baharu turut mengubah {{ui:archPart.height}} dan {{ui:archPart.relief}}, dan begitu juga sebaliknya; [[Shift]]+[[Enter]] dalam medan melakukan perkara yang sama untuk satu perubahan.
 - Baris di bawahnya menunjukkan apa yang ada pada bahagian ini: {{ui:archPart.relief}}, pembahagiannya (jeriji, panel, papan), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} untuk tingkap loteng, {{ui:archPart.text}} untuk papan tanda, {{ui:archPart.hollow}} dengan {{ui:archPart.smokeDia}} untuk penjana asap, dan {{ui:archPart.openPanes}} untuk memasang filem lut sinar dari belakang.
 - {{ui:archPart.bevel}}: ambang tingkap dan bendul condong di sebelah bawah, jadi bahagian itu dicetak tanpa penyokong.
 - {{ui:archPart.barWidth}} (tingkap dan pintu berjejari): selebar mana jejarinya. Tanpa nilai sendiri ia mengikut saiz dan menjadi nipis pada tingkap kecil. Untuk muncung 0.4 mm tetapkan 0.8 hingga 1 mm, dan ia boleh dicetak walaupun pada tingkap 12 × 8 mm. Kecilkan tingkap dengan {{ui:archPart.width}} dan {{ui:archPart.height}}: menarik kotak juga meregangkan jejari.
@@ -451,3 +452,13 @@ Baris di bawah {{ui:pipeClamp.parts}} menyatakan skru (ISO 4762) dan nat yang se
 Dilihat dari atas, alur menghala menjauhi anda: putar bentuk itu supaya ia menghala ke bahagian atas komponen semasa digantung. Siling rata ruang itu ialah jambatan pendek, yang dicetak tanpa sokongan.
 
 ![Penyangkut lubang kunci sebagai lubang, dengan lubang kepala, panjang slot, slot batang dan bibir dalam sifat.](shot:keyhole)
+
+## Blok binaan
+
+Di bawah {{ui:library.section.bricks}} pustaka mempunyai blok sambung yang muat pada tonjolan blok yang sudah anda miliki: plat, blok, jubin, plat asas, cerun, blok bulat, kon, plat sudut, gerbang dan blok berlubang. Dalam sifat, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} dan {{ui:brick.plates}} memberi apa-apa saiz, dan {{ui:brick.play}} melaraskan kesesuaian kepada pencetak anda. Hanya bahagian ringkas dibuat, tanpa tulisan pada tonjolan dan tanpa nama pengeluar. Cetak blok dengan tonjolan ke atas, tanpa sokongan.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Gandar, pin, gear dan roda muat dalam lubang pin dan lubang silang bahagian lain; gear mempunyai 8 gigi bagi setiap stud saiznya, jadi gear pada lubang yang berjarak bilangan stud yang genap saling bertaut. Cetak gear dan roda secara mendatar, pin secara tegak, gandar pada sisinya.
+
+{{ui:brick.type.beam}} dan {{ui:brick.type.crank}} juga menerima pin dan gandar: rasuk mempunyai lubang pin pada setiap tonjolan dan setinggi lebarnya, jadi pin sepanjang 2 tonjolan memegang dua rasuk; engkol mempunyai lubang silang di satu hujung dan pemegang di hujung lain. {{ui:brick.type.axleHole}}: gandar menembusi plat secara menegak di tempat empat tonjolan bertemu. {{ui:brick.type.gutter}} mempunyai alur memanjang dan bukan tonjolan, {{ui:brick.type.steps}} naik ke belakang sebaris demi sebaris.
+Muat pada bonjolan blok LEGO® yang anda sudah ada. LEGO ialah tanda dagangan Kumpulan LEGO, yang tidak menaja, membenarkan atau menyokong layerling.

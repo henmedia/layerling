@@ -284,6 +284,8 @@ IKEA Skådis の有孔ボードに合います。5 × 15 mm のスロットが 4
 
 {{ui:prop.skadisNotchLeft}}、{{ui:prop.skadisNotchFront}}、{{ui:prop.skadisNotchRight}} はボックスやカップに指掛けの切り欠きを入れます（オンにしない限りオフ）。縁から下へ伸びる底の丸い U 字形で、壁の中央にあり、紙や小物を取り出しやすくします。{{ui:prop.skadisNotchWidth}}（20 mm）と {{ui:prop.skadisNotchDepth}}（15 mm）はすべてに共通で、壁の中と底より上に収まります。ラベルホルダー付きのボックスには前面の切り欠きはなく、そこにポケットがあります。
 
+{{ui:prop.skadisHookEveryRow}}: 背面のすべての列に、ただのピンではなくリップ付きのフックが付きます。大きくて軽いボックスやカップもすべての列で固定され、下側が浮きません。掛けるときはすべてのリップが一緒にボードの裏に入ります。
+
 {{ui:prop.skadisDividersAcross}} と {{ui:prop.skadisDividersAlong}} は、{{ui:editor.tool.hollow}} で中空にした箱と同じように箱を仕切ります。底に各方向最大 30 枚の壁が等間隔に立ち、横方向は後ろから前へ、縦方向は横から横へ通ります。丸い前の角やラベルホルダーのポケットに沿い、下の行に仕切りの数と大きさが表示されます。{{ui:prop.skadisDividerThickness}} は変更しない限り 1.2 mm、{{ui:prop.skadisDividerHeight}} は下げない限り縁まで届きます。{{ui:prop.skadisDividerInsert}} を有効にすると、仕切りは薄い底と壁を持つ取り出せる別のトレイになり、内側より周囲が 0.25 mm 小さくなります。箱の中に置かれ、{{ui:inspector.separateParts}} で印刷用に並べられます。指掛けの切り欠きはトレイの壁も通ります。
 
 ボードには 5 × 15 mm の穴が、20 mm 間隔の列に並んでいます。列は 1 つおきに 20 mm 高くずれ、1 つの列の穴は 40 mm 間隔です。これは一般的な有孔ボードと同じなので、それに合うお店のフックもライブラリのフックも掛けられます。幅と高さはボードの大きさで、穴はふちから 7.5 mm 以上離れた範囲を中央そろえで埋めます。{{ui:prop.skadisBoard}}は一般的な有孔ボードと同じ 5 mm です。{{ui:prop.skadisScrewHoles}}をオンにすると、四隅の、列に穴のない位置に 4 mm ねじ用の皿穴が開き、その裏にはボードを壁から離す丸いスペーサーが付きます。{{ui:prop.skadisSpacer}}は変えなければ 8 mm です。フックはボードのうしろに約 4 mm 入りこむので、そこにすき間が必要です。{{ui:prop.skadisClearance}}は、プリントした穴が少し小さくなるぶん、穴を片側ごとにその値だけ大きくします。プリンターのプレートより大きいボードは、{{ui:editor.tool.split}}ツールで分割できます。ボードは正面を下にして寝かせ、スペーサーを上にしてプリントしてください。

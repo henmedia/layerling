@@ -152,6 +152,7 @@ function startWorker(): Promise<Worker | null> {
         resolve(created);
         return;
       }
+      if (worker !== created) return;
       const response = event.data;
       if ("progress" in response) {
         pending.get(response.requestId)?.progress?.(response.progress);
@@ -539,7 +540,11 @@ export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShap
  * worker fails on, so an export never goes wrong only because it was moved.
  */
 export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array, options: MeshExportOptions = {}): Promise<MeshExportFile> {
-  const onPage = async () => (await import("@/lib/meshExportFile")).meshExportFile([...shapes], format, title, thumbnail, options);
+  let ranOnPage = false;
+  const onPage = async () => {
+    ranOnPage = true;
+    return (await import("@/lib/meshExportFile")).meshExportFile([...shapes], format, title, thumbnail, options);
+  };
   if (containsText(shapes)) return onPage();
   const timedOut = new Error(t("status.computeTimedOut"));
   try {
@@ -547,7 +552,7 @@ export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[],
       throw timedOut;
     });
   } catch (error) {
-    if (error === timedOut) throw error;
+    if (error === timedOut || ranOnPage) throw error;
     return onPage();
   }
 }

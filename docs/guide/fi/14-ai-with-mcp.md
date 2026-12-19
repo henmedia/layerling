@@ -164,6 +164,9 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_add_reference_points` | merkitsee vertailupisteitä – kohteiden keskikohtaan, kulmiin tai särmien keskikohtiin tai tarkkoihin paikkoihin – joihin muodot tarttuvat |
 | `layerling_list_reference_points` | luettelee vertailupisteet tunnisteineen ja sijainteineen |
 | `layerling_remove_reference_points` | poistaa vertailupisteitä tunnisteen mukaan tai kaikki kerralla |
+| `layerling_add_guide_lines` | lisää katkoviivaisia apuviivoja yläpinnan reunojen suuntaisesti (etäisyydellä mm) tai tarkkojen koordinaattien välille |
+| `layerling_list_guide_lines` | listaa apuviivat tunnuksineen ja päätepisteineen |
+| `layerling_remove_guide_lines` | poistaa apuviivoja tunnuksen mukaan tai kaikki kerralla |
 | `layerling_list_notes` | lukee käyttäjän muistiinpanot teksteineen, kappaleineen, johon kukin on kiinnitetty, ja tietoineen siitä, onko se pyyntö tekoälylle |
 | `layerling_wait_for_notes` | odottaa, kunnes rastitat muistiinpanossa valinnan {{ui:note.forAi}}, ja välittää pyynnön heti eteenpäin |
 | `layerling_add_note` | lisää malliin muistiinpanon joko kappaleeseen kiinnitettynä tai vapaasti tulostusalustalle |

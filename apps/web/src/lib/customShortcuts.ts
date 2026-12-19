@@ -255,7 +255,7 @@ function isTextEntry(target: EventTarget | null) {
 export function runCustomShortcutKey<T extends RunnableCommand>(
   event: KeyboardEvent,
   commands: () => readonly T[],
-  options: { blocked?: boolean; unavailable?: (command: T) => void } = {},
+  options: { blocked?: boolean; unavailable?: (command: T) => void; allowed?: (id: string) => boolean } = {},
 ): boolean {
   if (event.repeat || event.isComposing || recording || options.blocked) return false;
   if (isTextEntry(event.target)) return false;
@@ -266,7 +266,7 @@ export function runCustomShortcutKey<T extends RunnableCommand>(
   }
   const combo = comboFromKeyPress(event);
   const id = combo ? commandForCombo(readCustomShortcuts(), combo) : null;
-  if (!id) return false;
+  if (!id || (options.allowed && !options.allowed(id))) return false;
   const command = commands().find((entry) => entry.id === id);
   if (!command) return false;
   event.preventDefault();

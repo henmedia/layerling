@@ -353,13 +353,14 @@ Una piastra a motivo è un corpo esatto: accetta raccordi, smussi e fori ed entr
 
 La riga sotto le impostazioni dice quanto possono essere grandi al massimo vetro, passe-partout e retro, quanto si vede dell'immagine e quanto è profonda la battuta. Se la battuta richiede più spazio di quello che l'asta ha, l'asta viene costruita più alta o più larga, e anche questo è indicato nella riga.
 
-Per ora una cornice più grande del piano di stampa si può tagliare con {{ui:editor.tool.split}}. Una cornice con bordo esterno liscio è un corpo esatto: accetta raccordi, smussi e fori ed entra nell'esportazione STEP. Le cornici con bordo esterno decorato restano una mesh, che si può comunque raggruppare, tagliare ed esportare come STL o 3MF.
+Una cornice più grande del piano di stampa: {{ui:pictureFrame.split}}, sotto le impostazioni della cornice, apre {{ui:editor.tool.split}} in {{ui:split.modeFit}}, che la taglia in pezzi che stanno sul piano e si uniscono con connettori. La riga sopra il pulsante dice se la cornice sta intera o in quanti pezzi viene tagliata. Una cornice con bordo esterno liscio è un corpo esatto: accetta raccordi, smussi e fori ed entra nell'esportazione STEP. Le cornici con bordo esterno decorato restano una mesh, che si può comunque raggruppare, tagliare ed esportare come STL o 3MF.
 
 ## Elementi per case in miniatura
 
 Porte, finestre, vetrine, abbaini, camini, doccioni e insegne per una casa in miniatura o un plastico ferroviario: la libreria li ha in {{ui:library.section.architecture}}, una tessera per ogni stile. Una tessera inserisce un elemento del suo stile; nella scheda dell'elemento scegli uno qualsiasi dei 62 elementi in {{ui:archPart.model}}, filtrando con {{ui:archPart.style}} o con una parola in {{ui:archPart.search}}. L'elemento è costruito dalle sue impostazioni, quindi tutto si può cambiare in qualsiasi momento:
 
 - {{ui:archPart.width}} e {{ui:archPart.height}} ricostruiscono l'elemento a quella misura, così archi e mattoni mantengono la forma. Trascinare le maniglie lo stira soltanto.
+- {{ui:archPart.scale}} stabilisce la scala di modellismo ferroviario in cui viene costruito il pezzo: O, H0, TT, N, oppure {{ui:archPart.scaleOwn}} per qualsiasi altra, ad esempio 1:100. Il catalogo è disegnato in scala O (1:45); in un'altra scala {{ui:archPart.width}}, {{ui:archPart.height}} e {{ui:archPart.relief}} diventano insieme più piccoli o più grandi, e il prossimo pezzo preso dalla libreria parte nella stessa scala. Con {{ui:inspector.keepProportions}} attivo, un nuovo valore di {{ui:archPart.width}} porta con sé {{ui:archPart.height}} e {{ui:archPart.relief}}, e viceversa; [[Shift]]+[[Enter]] nel campo fa lo stesso per una sola modifica.
 - Le righe sotto mostrano ciò che ha questo elemento: {{ui:archPart.relief}}, le suddivisioni (traversini, pannelli, assi), {{ui:archPart.arch}}, {{ui:archPart.roofAngle}} per un abbaino, {{ui:archPart.text}} per un'insegna, {{ui:archPart.hollow}} con {{ui:archPart.smokeDia}} per un generatore di fumo, e {{ui:archPart.openPanes}} per inserire da dietro una pellicola trasparente.
 - {{ui:archPart.bevel}}: davanzali e cornici sono inclinati sotto, così l'elemento si stampa senza supporti.
 - {{ui:archPart.barWidth}} (finestre e porte con traversine): quanto sono larghe le traversine. Senza un valore proprio seguono la dimensione e diventano sottili su una finestra piccola. Per un ugello da 0,4 mm imposta da 0,8 a 1 mm: si stampano anche su una finestra di 12 × 8 mm. Rimpicciolisci la finestra con {{ui:archPart.width}} e {{ui:archPart.height}}: tirare il riquadro allunga anche le traversine.
@@ -451,3 +452,13 @@ La riga sotto {{ui:pipeClamp.parts}} indica la vite (ISO 4762) e il dado da acqu
 Vista dall'alto, la fessura punta lontano da te: ruota la forma in modo che punti verso l'alto del pezzo appeso. Il soffitto piatto della camera è un ponte corto, che si stampa senza supporti.
 
 ![Un gancio a buco di serratura come foro, con foro testa, lunghezza fessura, fessura gambo e labbro nelle proprietà.](shot:keyhole)
+
+## Mattoncini
+
+In {{ui:library.section.bricks}} la libreria offre mattoncini a incastro che si montano sui bottoncini dei mattoncini che hai già: piastre, mattoncini, piastrelle, piastre di base, spioventi, mattoncini tondi, coni, piastre ad angolo, archi e mattoncini con fori. Nelle proprietà, {{ui:brick.type}}, {{ui:brick.length}}, {{ui:brick.width}} e {{ui:brick.plates}} danno qualsiasi misura e {{ui:brick.play}} regola l'incastro sulla tua stampante. Si creano solo pezzi semplici, senza scritte sui bottoncini né nomi di produttori. Stampa i mattoncini con i bottoncini in alto, senza supporti.
+
+
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Asse, perno, ingranaggio e ruota si inseriscono nei fori e nei fori a croce degli altri pezzi; un ingranaggio ha 8 denti per bottoncino della sua dimensione, così ingranaggi su fori distanti un numero intero di bottoncini ingranano. Stampa ingranaggi e ruote distesi, il perno in piedi e l'asse sul fianco.
+
+{{ui:brick.type.beam}} e {{ui:brick.type.crank}} accolgono anche perni e assi: una trave ha un foro a ogni bottoncino ed è alta quanto larga, così un perno di 2 bottoncini tiene due travi; una manovella ha un foro a croce a un'estremità e un'impugnatura all'altra. {{ui:brick.type.axleHole}}: un asse attraversa la piastra in verticale dove si incontrano quattro bottoncini. {{ui:brick.type.gutter}} ha un canale nel senso della lunghezza al posto dei bottoncini, {{ui:brick.type.steps}} salgono verso il retro una fila alla volta.
+Si incastra sui bottoncini dei mattoncini LEGO® che hai già. LEGO è un marchio del gruppo LEGO, che non sponsorizza, non autorizza e non sostiene layerling.
