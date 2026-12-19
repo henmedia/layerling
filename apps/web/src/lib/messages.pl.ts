@@ -7637,6 +7637,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.meshNotWatertight": "Siatka nie jest szczelna (otwarte lub nierozmaitościowe krawędzie). Napraw ją i spróbuj ponownie.",
   "error.meshNoVolume": "Siatka nie zamyka żadnej objętości.",
   "error.svgProjectionEmpty": "Rzut nie zawiera czytelnych konturów ani widocznej powierzchni.",
+  "error.svgProjectionBodyEmpty": "Widok z góry bryły „{name}” nie ma powierzchni do wyeksportowania.",
   "error.exportBodyOpen": "„{name}” nie jest zamknięte, więc nie można wyznaczyć jego obrysu. Jeśli pochodzi z pliku SVG, zaimportuj plik ponownie; w przeciwnym razie napraw bryłę lub wykonaj ją od nowa.",
   "error.objEmpty": "Plik OBJ nie zawiera czytelnej geometrii.",
   "error.objBroken": "Plik OBJ zawiera błędną geometrię (niepoprawne wierzchołki, ściany lub indeksy).",

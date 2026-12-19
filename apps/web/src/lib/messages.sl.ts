@@ -6064,6 +6064,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.meshNotWatertight": "Mreža ni vodotesna (odprti ali nemnogoterni robovi). Popravi jo in poskusi znova.",
   "error.meshNoVolume": "Mreža ne zapira nobene prostornine.",
   "error.svgProjectionEmpty": "Projekcija ne vsebuje berljivih kontur ali vidne površine.",
+  "error.svgProjectionBodyEmpty": "Pogled od zgoraj za »{name}« nima površine, ki bi jo bilo mogoče izvoziti.",
   "error.exportBodyOpen": "»{name}« ni zaprto, zato obrisa ni mogoče določiti. Če izvira iz datoteke SVG, jo uvozite znova; sicer telo popravite ali naredite znova.",
   "error.objEmpty": "Datoteka OBJ ne vsebuje berljive geometrije.",
   "error.objBroken": "Datoteka OBJ vsebuje napačno geometrijo (neveljavna oglišča, ploskve ali indeksi).",

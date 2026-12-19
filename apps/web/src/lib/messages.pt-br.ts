@@ -7283,6 +7283,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "error.meshNotWatertight": "A malha não é fechada (arestas abertas ou não manifold). Repare-a e tente de novo.",
   "error.meshNoVolume": "A malha não envolve nenhum volume.",
   "error.svgProjectionEmpty": "A projeção não contém contornos legíveis ou não tem área visível.",
+  "error.svgProjectionBodyEmpty": "A vista superior de \"{name}\" não tem nenhuma área exportável.",
   "error.exportBodyOpen": "\"{name}\" não é fechado, então não é possível calcular o contorno dele. Se veio de um SVG, importe o arquivo de novo; caso contrário, repare-o ou crie-o novamente.",
   "error.objEmpty": "O arquivo OBJ não contém geometria legível.",
   "error.objBroken": "O arquivo OBJ contém geometria com defeito (vértices, faces ou índices inválidos).",

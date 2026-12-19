@@ -7455,6 +7455,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.meshNotWatertight": "הרשת אינה אטומה (קצוות פתוחים או non-manifold). יש לתקן אותה ולנסות שוב.",
   "error.meshNoVolume": "הרשת לא סוגרת שום נפח.",
   "error.svgProjectionEmpty": "ההטלה לא מכילה קווי מתאר קריאים או שטח גלוי.",
+  "error.svgProjectionBodyEmpty": "למבט העליון של «{name}» אין שטח שניתן לייצא.",
   "error.exportBodyOpen": "«{name}» אינו סגור, ולכן אי אפשר לחשב את המתאר שלו. אם הוא הגיע מ-SVG, ייבאו את הקובץ שוב; אחרת תקנו אותו או צרו אותו מחדש.",
   "error.objEmpty": "קובץ ה-OBJ לא מכיל גאומטריה קריאה.",
   "error.objBroken": "קובץ ה-OBJ מכיל גאומטריה פגומה (קודקודים, פאות או אינדקסים לא תקינים).",

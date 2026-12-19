@@ -159,7 +159,8 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /contains \d+ zero-area triangle/i, key: "error.meshDegenerate" },
   { pattern: /is not a watertight manifold/i, key: "error.meshNotWatertight" },
   { pattern: /does not enclose a non-zero volume/i, key: "error.meshNoVolume" },
-  { pattern: /SVG projection (contains no readable contours|does not enclose)|DXF export contains no readable contours|SVG top view contains no visible edges|Top view of .+ has no exportable area/i, key: "error.svgProjectionEmpty" },
+  { pattern: /SVG projection (contains no readable contours|does not enclose)|DXF export contains no readable contours|SVG top view contains no visible edges/i, key: "error.svgProjectionEmpty" },
+  { pattern: /Top view of (.+) has no exportable area/i, key: "error.svgProjectionBodyEmpty", values: (m) => ({ name: m[1] }) },
   // OBJ, STL, 3MF, STEP import
   { pattern: /^OBJ (has no readable mesh geometry|geometry is empty)/i, key: "error.objEmpty" },
   { pattern: /^OBJ /i, key: "error.objBroken" },

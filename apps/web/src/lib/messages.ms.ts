@@ -7277,6 +7277,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "error.meshNotWatertight": "Mesh tidak kedap air (terdapat tepi terbuka atau bukan manifold). Baiki mesh dan cuba lagi.",
   "error.meshNoVolume": "Mesh tidak mengandungi sebarang isipadu.",
   "error.svgProjectionEmpty": "Unjuran ini tidak mengandungi kontur yang boleh dibaca atau kawasan yang kelihatan.",
+  "error.svgProjectionBodyEmpty": "Pandangan atas bagi \"{name}\" tidak mempunyai kawasan yang boleh dieksport.",
   "error.exportBodyOpen": "\"{name}\" tidak tertutup, jadi konturnya tidak dapat ditentukan. Jika berasal daripada SVG, import semula fail tersebut; jika tidak, baiki atau bina semula objek itu.",
   "error.objEmpty": "Fail OBJ tidak mengandungi geometri yang boleh dibaca.",
   "error.objBroken": "Fail OBJ mengandungi geometri yang rosak (bucu, permukaan atau indeks tidak sah).",

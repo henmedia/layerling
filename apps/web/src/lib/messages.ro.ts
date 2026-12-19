@@ -7471,6 +7471,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.meshNotWatertight": "Plasa (mesh) nu este etanșă (muchii deschise sau non-manifold). Repară-o și încearcă din nou.",
   "error.meshNoVolume": "Plasa (mesh) nu închide niciun volum.",
   "error.svgProjectionEmpty": "Proiecția nu conține contururi lizibile sau nicio suprafață vizibilă.",
+  "error.svgProjectionBodyEmpty": "Vederea de sus a „{name}” nu are nicio suprafață exportabilă.",
   "error.exportBodyOpen": "„{name}” nu este închis, deci conturul lui nu poate fi calculat. Dacă provine dintr-un SVG, importă din nou fișierul; altfel repară-l sau fă-l din nou.",
   "error.objEmpty": "Fișierul OBJ nu conține nicio geometrie lizibilă.",
   "error.objBroken": "Fișierul OBJ conține geometrie defectă (vârfuri, fețe sau indici invalizi).",

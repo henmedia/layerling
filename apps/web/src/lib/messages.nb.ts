@@ -7277,6 +7277,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "error.meshNotWatertight": "Nettet er ikke vanntett (åpne eller ikke-mangfoldige kanter). Reparer det og prøv igjen.",
   "error.meshNoVolume": "Nettet omslutter ikke noe volum.",
   "error.svgProjectionEmpty": "Projeksjonen inneholder ingen lesbare konturer eller noe synlig areal.",
+  "error.svgProjectionBodyEmpty": "Visningen ovenfra av «{name}» har ikke noe areal som kan eksporteres.",
   "error.exportBodyOpen": "«{name}» er ikke lukket, så omrisset kan ikke beregnes. Hvis delen kom fra en SVG, importer filen på nytt; ellers bør du reparere den eller lage den på nytt.",
   "error.objEmpty": "OBJ-filen inneholder ingen lesbar geometri.",
   "error.objBroken": "OBJ-filen inneholder feilaktig geometri (ugyldige hjørnepunkter, flater eller indekser).",

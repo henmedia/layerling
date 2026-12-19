@@ -7283,6 +7283,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "error.meshNotWatertight": "A háló nem zárt (nyitott vagy nem sokaság élek). Javítsd ki, és próbáld újra.",
   "error.meshNoVolume": "A háló nem zár körül térfogatot.",
   "error.svgProjectionEmpty": "A vetület nem tartalmaz olvasható kontúrt vagy látható felületet.",
+  "error.svgProjectionBodyEmpty": "A(z) „{name}” felülnézete nem tartalmaz exportálható felületet.",
   "error.exportBodyOpen": "„{name}” nem zárt, ezért nem számítható ki a körvonala. Ha SVG-ből származik, importáld újra a fájlt; különben javítsd ki, vagy készítsd el újra.",
   "error.objEmpty": "Az OBJ-fájl nem tartalmaz olvasható geometriát.",
   "error.objBroken": "Az OBJ-fájl hibás geometriát tartalmaz (érvénytelen csúcspontok, lapok vagy indexek).",

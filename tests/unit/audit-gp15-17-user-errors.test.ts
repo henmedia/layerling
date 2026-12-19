@@ -9,10 +9,11 @@ describe("audit gp15-17: userErrors covers SVG top-view empty area, polyhedron, 
     setLanguage("en");
   });
 
-  it("translates SVG top-view empty area error in German", () => {
+  it("translates SVG top-view empty area error in German and preserves body name", () => {
     setLanguage("de");
     const msg = localizedError("Top view of Box has no exportable area");
-    expect(msg).toBe(t("error.svgProjectionEmpty"));
+    expect(msg).toBe(t("error.svgProjectionBodyEmpty", { name: "Box" }));
+    expect(msg).toContain("Box");
     expect(msg).not.toContain("Top view of");
   });
 

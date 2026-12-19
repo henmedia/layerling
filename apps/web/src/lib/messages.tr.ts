@@ -7277,6 +7277,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "error.meshNotWatertight": "Ağ su geçirmez değil (açık veya manifold olmayan kenarlar). Onarıp tekrar dene.",
   "error.meshNoVolume": "Ağ herhangi bir hacmi çevrelemiyor.",
   "error.svgProjectionEmpty": "İzdüşüm okunabilir kontur veya görünür alan içermiyor.",
+  "error.svgProjectionBodyEmpty": "\"{name}\" üst görünümünde dışa aktarılabilir alan yok.",
   "error.exportBodyOpen": "\"{name}\" kapalı değil, bu nedenle dış hattı çıkarılamıyor. Bir SVG dosyasından geldiyse dosyayı yeniden içe aktarın; aksi hâlde onarın veya yeniden oluşturun.",
   "error.objEmpty": "OBJ dosyası okunabilir geometri içermiyor.",
   "error.objBroken": "OBJ dosyası hatalı geometri içeriyor (geçersiz köşe noktaları, yüzeyler veya indeksler).",

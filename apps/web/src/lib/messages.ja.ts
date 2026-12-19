@@ -7285,6 +7285,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "error.meshNotWatertight": "メッシュが水密ではありません（開いたエッジまたは非多様体のエッジ）。修復して、もう一度試してください。",
   "error.meshNoVolume": "メッシュが体積を囲んでいません。",
   "error.svgProjectionEmpty": "投影に読み取れる輪郭または見える領域がありません。",
+  "error.svgProjectionBodyEmpty": "「{name}」の上面図に書き出せる領域がありません。",
   "error.exportBodyOpen": "「{name}」が閉じていないため、輪郭を計算できません。SVG から読みこんだものならもう一度読みこみ、それ以外なら修復するか作り直してください。",
   "error.objEmpty": "OBJファイルに読み取れるシェイプがありません。",
   "error.objBroken": "OBJファイルに不正なシェイプが含まれています（正しくない頂点、面、またはインデックス）。",

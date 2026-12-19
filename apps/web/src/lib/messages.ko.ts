@@ -7277,6 +7277,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "error.meshNotWatertight": "메시가 빈틈없이 닫혀 있지 않습니다 (열린 모서리 또는 비다양체 모서리). 복구한 후 다시 시도하세요.",
   "error.meshNoVolume": "메시가 둘러싸는 부피가 없습니다.",
   "error.svgProjectionEmpty": "투영에 읽을 수 있는 윤곽선이나 보이는 영역이 없습니다.",
+  "error.svgProjectionBodyEmpty": "“{name}”의 평면도에 내보낼 수 있는 영역이 없습니다.",
   "error.exportBodyOpen": "“{name}” 개체가 닫혀 있지 않아 윤곽선을 계산할 수 없습니다. SVG에서 가져온 경우 파일을 다시 가져오고, 그렇지 않다면 복구하거나 새로 만드세요.",
   "error.objEmpty": "OBJ 파일에 읽을 수 있는 형상이 없습니다.",
   "error.objBroken": "OBJ 파일에 잘못된 형상(유효하지 않은 꼭짓점, 면 또는 인덱스)이 포함되어 있습니다.",

@@ -7277,6 +7277,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "error.meshNotWatertight": "Verkko ei ole vesitiivis (avoimia tai virheellisiä särmiä). Korjaa se ja yritä uudelleen.",
   "error.meshNoVolume": "Verkko ei sulje sisäänsä tilavuutta.",
   "error.svgProjectionEmpty": "Projektio ei sisällä luettavia ääriviivoja tai näkyvää pinta-alaa.",
+  "error.svgProjectionBodyEmpty": "Kohteen ”{name}” ylänäkymässä ei ole vietävää pinta-alaa.",
   "error.exportBodyOpen": "”{name}” ei ole suljettu, joten sen ääriviivaa ei voida laskea. Jos se on peräisin SVG-tiedostosta, tuo tiedosto uudelleen; muussa tapauksessa korjaa se tai tee se uudelleen.",
   "error.objEmpty": "OBJ-tiedosto ei sisällä luettavaa geometriaa.",
   "error.objBroken": "OBJ-tiedosto sisältää virheellistä geometriaa (virheellisiä kärkiä, pintoja tai indeksejä).",

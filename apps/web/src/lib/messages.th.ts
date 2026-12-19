@@ -7277,6 +7277,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "error.meshNotWatertight": "เมชไม่ปิดสนิท (มีขอบเปิดหรือ non-manifold) ซ่อมแล้วลองอีกครั้ง",
   "error.meshNoVolume": "เมชไม่ได้ล้อมปริมาตรใด ๆ",
   "error.svgProjectionEmpty": "การฉายภาพไม่มีเส้นขอบที่อ่านได้ หรือไม่มีพื้นที่ที่มองเห็น",
+  "error.svgProjectionBodyEmpty": "มุมมองด้านบนของ “{name}” ไม่มีพื้นที่ที่ส่งออกได้",
   "error.exportBodyOpen": "“{name}” ไม่ปิด จึงคำนวณเส้นขอบไม่ได้ ถ้ามาจาก SVG ให้นำเข้าไฟล์ใหม่ ไม่เช่นนั้นให้ซ่อมหรือสร้างใหม่",
   "error.objEmpty": "ไฟล์ OBJ ไม่มีรูปทรงที่อ่านได้",
   "error.objBroken": "ไฟล์ OBJ มีรูปทรงที่ผิดพลาด (จุดยอด ผิวหน้า หรือดัชนีไม่ถูกต้อง)",
