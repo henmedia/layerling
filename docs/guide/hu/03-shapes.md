@@ -353,7 +353,7 @@ A {{ui:shape.pictureFrame}} keret egy fényképhez vagy nyomathoz, hátul falcca
 
 A beállítások alatti sor megmondja, legfeljebb mekkora lehet az üveg, a paszpartu és a hátlap, mennyi látszik a képből, és milyen mély a falc. Ahol a falcnak több hely kell, mint amennyi a lécben van, a léc magasabb vagy szélesebb lesz, és ezt is jelzi a sor.
 
-A nyomtatóasztalnál nagyobb keretet egyelőre a {{ui:editor.tool.split}} eszközzel vághatod szét. A sima külső szélű képkeret pontos test: lekerekítés, letörés és kivágás is működik rajta, és a STEP-exportba is bekerül. A mintás külső szélű keretek hálók maradnak, amelyek továbbra is csoportosíthatók, vághatók és STL- vagy 3MF-fájlként exportálhatók.
+A nyomtatóasztalnál nagyobb keret: a keret beállításai alatti {{ui:pictureFrame.split}} a {{ui:editor.tool.split}} eszközt a {{ui:split.modeFit}} módban nyitja meg, amely az asztalra férő, csatlakozókkal összeköthető darabokra vágja. A gomb feletti sor megmondja, hogy a keret egyben ráfér-e, vagy hány darabra vágja. A sima külső szélű képkeret pontos test: lekerekítés, letörés és kivágás is működik rajta, és a STEP-exportba is bekerül. A mintás külső szélű keretek hálók maradnak, amelyek továbbra is csoportosíthatók, vághatók és STL- vagy 3MF-fájlként exportálhatók.
 
 ## Épületelemek makettházakhoz
 

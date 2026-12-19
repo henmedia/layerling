@@ -354,7 +354,7 @@ Deska se vzorem je přesné těleso: přijímá zaoblení, sražení i otvory a 
 
 Řádek pod nastavením říká, jak velké smí být nejvýš sklo, pasparta a zadní deska, kolik z obrázku je vidět a jak hluboká je polodrážka. Když polodrážka potřebuje víc místa, než lišta má, postaví se lišta vyšší nebo širší, a i to řádek uvede.
 
-Rámeček větší než tisková podložka zatím můžete rozdělit nástrojem {{ui:editor.tool.split}}. Rámeček na obrázky s hladkým vnějším okrajem je přesné těleso: přijímá zaoblení, sražení i otvory a jde do exportu STEP. Rámečky se vzorovaným vnějším okrajem zůstávají sítí, kterou lze dál seskupovat, řezat a exportovat jako STL nebo 3MF.
+Rámeček větší než tisková podložka: {{ui:pictureFrame.split}} v nastavení rámečku otevře {{ui:editor.tool.split}} v režimu {{ui:split.modeFit}}, který ho rozřízne na díly, jež se vejdou na podložku a spojí se spojkami. Řádek nad tlačítkem říká, jestli se rámeček vejde celý, nebo na kolik dílů se rozřízne. Rámeček na obrázky s hladkým vnějším okrajem je přesné těleso: přijímá zaoblení, sražení i otvory a jde do exportu STEP. Rámečky se vzorovaným vnějším okrajem zůstávají sítí, kterou lze dál seskupovat, řezat a exportovat jako STL nebo 3MF.
 
 ## Stavební díly pro modely domů
 

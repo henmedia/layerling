@@ -354,7 +354,7 @@ A pattern plate is an exact body: it takes fillets, chamfers and holes and goes 
 
 The line under the settings says what size glass, mat and backing may be at most, how much of the picture shows, and how deep the rabbet is. Where the rabbet needs more room than the moulding has, the moulding is built higher or wider, and the line says so too.
 
-A frame larger than the print bed can be cut with {{ui:editor.tool.split}} for now. A picture frame with a plain outer edge is an exact body: it takes fillets, chamfers and holes and goes into STEP exports. Frames with a patterned outer edge stay a mesh, which can still be grouped, cut and exported as STL or 3MF.
+A frame larger than the print bed: {{ui:pictureFrame.split}}, under the frame's settings, opens {{ui:editor.tool.split}} in {{ui:split.modeFit}}, which cuts it into pieces that fit the bed and are joined with connectors. The line above the button says whether the frame fits whole or into how many pieces it is cut. A picture frame with a plain outer edge is an exact body: it takes fillets, chamfers and holes and goes into STEP exports. Frames with a patterned outer edge stay a mesh, which can still be grouped, cut and exported as STL or 3MF.
 
 ## Building parts for model houses
 

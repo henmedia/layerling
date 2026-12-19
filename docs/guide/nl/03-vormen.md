@@ -354,7 +354,7 @@ Een patroonplaat is een exact lichaam: afrondingen, afschuiningen en gaten werke
 
 De regel onder de instellingen zegt hoe groot glas, passe-partout en achterwand hoogstens mogen zijn, hoeveel van de afbeelding te zien is en hoe diep de sponning is. Als de sponning meer ruimte nodig heeft dan de lijst heeft, wordt de lijst hoger of breder gebouwd, en ook dat staat in de regel.
 
-Een lijst die groter is dan het printbed kun je voorlopig met {{ui:editor.tool.split}} snijden. Een fotolijst met een gladde buitenrand is een exact lichaam: afrondingen, afschuiningen en gaten werken erop en hij gaat mee in de STEP-export. Lijsten met een bewerkte buitenrand blijven een mesh, die je gewoon kunt groeperen, snijden en als STL of 3MF kunt exporteren.
+Een lijst die groter is dan het printbed: {{ui:pictureFrame.split}} onder de instellingen van de lijst opent {{ui:editor.tool.split}} in {{ui:split.modeFit}}, dat hem in stukken snijdt die op het bed passen en met verbinders aan elkaar gaan. De regel boven de knop zegt of de lijst in zijn geheel past of in hoeveel stukken hij wordt gesneden. Een fotolijst met een gladde buitenrand is een exact lichaam: afrondingen, afschuiningen en gaten werken erop en hij gaat mee in de STEP-export. Lijsten met een bewerkte buitenrand blijven een mesh, die je gewoon kunt groeperen, snijden en als STL of 3MF kunt exporteren.
 
 ## Bouwdelen voor modelhuizen
 

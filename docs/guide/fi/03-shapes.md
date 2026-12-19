@@ -353,7 +353,7 @@ Kuviolevy on tarkka kappale: siihen toimivat pyöristykset, viisteet ja aukot, j
 
 Asetusten alla oleva rivi kertoo, kuinka suuria lasi, paspatuuri ja taustalevy saavat enintään olla, kuinka paljon kuvasta näkyy ja kuinka syvä falsi on. Jos falsi tarvitsee enemmän tilaa kuin listassa on, lista rakennetaan korkeammaksi tai leveämmäksi, ja rivi kertoo senkin.
 
-Tulostusalustaa suuremman kehyksen voi toistaiseksi jakaa työkalulla {{ui:editor.tool.split}}. Sileäreunainen kuvakehys on tarkka kappale: siihen toimivat pyöristykset, viisteet ja aukot, ja se tulee mukaan STEP-vientiin. Kuvioreunaiset kehykset pysyvät kolmioverkkona, jonka voi edelleen ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona.
+Tulostusalustaa suurempi kehys: kehyksen asetuksissa oleva {{ui:pictureFrame.split}} avaa työkalun {{ui:editor.tool.split}} tilassa {{ui:split.modeFit}}, joka leikkaa kehyksen alustalle mahtuviin osiin, jotka liitetään liittimillä. Painikkeen yläpuolella oleva rivi kertoo, mahtuuko kehys kokonaisena vai moneenko osaan se leikataan. Sileäreunainen kuvakehys on tarkka kappale: siihen toimivat pyöristykset, viisteet ja aukot, ja se tulee mukaan STEP-vientiin. Kuvioreunaiset kehykset pysyvät kolmioverkkona, jonka voi edelleen ryhmitellä, leikata ja viedä STL- tai 3MF-tiedostona.
 
 ## Rakennusosia pienoistaloihin
 

@@ -353,7 +353,7 @@ En mønsterplate er en eksakt kropp: den tar avrundinger, faser og hull og blir 
 
 Linjen under innstillingene sier hvor store glass, passepartout og bakplate kan være som mest, hvor mye av bildet som synes, og hvor dyp falsen er. Der falsen trenger mer plass enn listen har, bygges listen høyere eller bredere, og det står også i linjen.
 
-En ramme som er større enn byggeplaten, kan foreløpig deles med {{ui:editor.tool.split}}. En bilderamme med glatt ytterkant er en eksakt kropp: den tar avrundinger, faser og hull og blir med i STEP-eksporten. Rammer med mønstret ytterkant forblir et nett, som fortsatt kan grupperes, kuttes og eksporteres som STL eller 3MF.
+En ramme som er større enn byggeplaten: {{ui:pictureFrame.split}} under rammens innstillinger åpner {{ui:editor.tool.split}} med {{ui:split.modeFit}}, som kutter den i deler som får plass på platen og settes sammen med koblinger. Linjen over knappen sier om rammen får plass hel, eller hvor mange deler den kuttes i. En bilderamme med glatt ytterkant er en eksakt kropp: den tar avrundinger, faser og hull og blir med i STEP-eksporten. Rammer med mønstret ytterkant forblir et nett, som fortsatt kan grupperes, kuttes og eksporteres som STL eller 3MF.
 
 ## Bygningsdeler til modellhus
 

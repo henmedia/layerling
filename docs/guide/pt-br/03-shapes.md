@@ -353,7 +353,7 @@ Uma placa com padrão é um corpo exato: aceita arredondamentos, chanfros e furo
 
 A linha abaixo dos ajustes diz o tamanho máximo do vidro, do passe-partout e do fundo, quanto da imagem aparece e qual a profundidade do rebaixo. Quando o rebaixo precisa de mais espaço do que o perfil tem, o perfil é feito mais alto ou mais largo, e a linha também avisa isso.
 
-Por enquanto, uma moldura maior que a mesa de impressão pode ser cortada com {{ui:editor.tool.split}}. Um porta-retrato com borda externa lisa é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Molduras com borda externa decorada continuam como malha, que ainda pode ser agrupada, recortada e exportada como STL ou 3MF.
+Uma moldura maior que a mesa de impressão: {{ui:pictureFrame.split}}, nos ajustes da moldura, abre {{ui:editor.tool.split}} em {{ui:split.modeFit}}, que a corta em peças que cabem na mesa e se unem por conectores. A linha acima do botão diz se a moldura cabe inteira ou em quantas peças é cortada. Um porta-retrato com borda externa lisa é um corpo exato: aceita arredondamentos, chanfros e furos e entra na exportação STEP. Molduras com borda externa decorada continuam como malha, que ainda pode ser agrupada, recortada e exportada como STL ou 3MF.
 
 ## Peças de construção para casas em miniatura
 

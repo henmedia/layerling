@@ -353,7 +353,7 @@ Plat corak ialah jasad tepat: ia menerima fillet, serong dan lubang serta disert
 
 Baris di bawah tetapan menyatakan saiz maksimum kaca, mat dan papan belakang, berapa banyak gambar yang kelihatan, dan kedalaman rabet. Jika rabet memerlukan lebih banyak ruang daripada yang ada pada bilah, bilah dibina lebih tinggi atau lebih lebar, dan baris itu juga menyatakannya.
 
-Buat masa ini, bingkai yang lebih besar daripada katil cetak boleh dipotong dengan {{ui:editor.tool.split}}. Bingkai gambar dengan tepi luar rata ialah jasad tepat: ia menerima fillet, serong dan lubang serta disertakan dalam eksport STEP. Bingkai dengan tepi luar bercorak kekal sebagai mesh yang masih boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF.
+Bingkai yang lebih besar daripada katil cetak: {{ui:pictureFrame.split}}, di bawah tetapan bingkai, membuka {{ui:editor.tool.split}} dalam {{ui:split.modeFit}}, yang memotongnya kepada kepingan yang muat di atas katil dan disambung dengan penyambung. Baris di atas butang memberitahu sama ada bingkai muat secara utuh atau kepada berapa kepingan ia dipotong. Bingkai gambar dengan tepi luar rata ialah jasad tepat: ia menerima fillet, serong dan lubang serta disertakan dalam eksport STEP. Bingkai dengan tepi luar bercorak kekal sebagai mesh yang masih boleh dikumpulkan, dipotong dan dieksport sebagai STL atau 3MF.
 
 ## Bahagian bangunan untuk rumah model
 
