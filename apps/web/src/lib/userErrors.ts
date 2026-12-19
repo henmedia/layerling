@@ -107,6 +107,8 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /A concave fillet works on straight edges only/i, key: "edge.concaveStraightOnly" },
   { pattern: /The CAD worker was restarted; try again/i, key: "edge.errorWorkerRestarted" },
   { pattern: /The CAD worker could not start|The CAD worker was closed|CAD worker could not start/i, key: "edge.errorWorkerFailed" },
+  { pattern: /The surface texture took too long/i, key: "status.computeTimedOut" },
+  { pattern: /The surface texture worker stopped/i, key: "edge.errorWorkerRestarted" },
   { pattern: /^The selected edges bend tighter than the fillet radius:.*radius of ([\d.]+) mm/, key: "edge.errorTightBend", values: (m) => ({ bend: `${Number(m[1])} mm` }) },
   { pattern: /cannot be filleted together/i, key: "edge.errorFilletTogether" },
   { pattern: /cannot be chamfered together/i, key: "edge.errorChamferTogether" },
