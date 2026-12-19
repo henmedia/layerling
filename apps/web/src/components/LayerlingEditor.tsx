@@ -361,8 +361,8 @@ import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline
 import { surfaceTextureCardStaysOpen } from "@/lib/inspectorCards";
 import { mcpPictureFrameSettings, pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
-import { CAGED_LADDER_KEYS, type CagedLadderFields } from "@/lib/cagedLadder";
-import { cagedLadderSettingsPatch } from "@/lib/cagedLadderEdit";
+import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
+import { cagedLadderUpdatePatch } from "@/lib/cagedLadderEdit";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
 import { entryStairsUpdatePatch } from "@/lib/entryStairsEdit";
@@ -21335,14 +21335,7 @@ export function LayerlingEditor({
         }
         if (target.kind === "cagedLadder" && CAGED_LADDER_KEYS.some((key) => params[key] !== undefined)) {
           // Discussion #2571: the ladder's box follows its settings, as in the panel, unless a size is asked for as well.
-          const change = Object.fromEntries(CAGED_LADDER_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as CagedLadderFields;
-          const fitted = cagedLadderSettingsPatch(target, change);
-          // A box size asked for is kept as asked: the wall anchor fitted for the settings' own box would not fit it.
-          const sizeAsked = "width" in patch || "depth" in patch || "size" in patch;
-          Object.entries(fitted).forEach(([key, value]) => {
-            if (sizeAsked && (key === "x" || key === "z" || key === "elevation")) return;
-            if (!(key in patch)) Object.assign(patch, { [key]: value });
-          });
+          Object.assign(patch, cagedLadderUpdatePatch(target, patch));
         }
         if (target.kind === "entryStairs" && ENTRY_STAIRS_KEYS.some((key) => params[key] !== undefined)) {
           // Discussion #2602: the stairs' box follows their settings, as in the panel, unless a size is asked for as well.
