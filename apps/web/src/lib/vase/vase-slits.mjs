@@ -40,6 +40,17 @@ export function slitBody({ p, segments, rows, bottom, outer, inner, tris, addVer
   const byCol = new Map(slits.map((s) => [s.col, s]))
   const at = (r, th, z) => addVertex(r * Math.cos(th), r * Math.sin(th), z)
   const maxShift = Math.min(0.9, 0.45 * ((2 * Math.PI) / J))
+  const dthHalf = Math.PI / J
+  const cosH = Math.cos(dthHalf), sinH = Math.sin(dthHalf)
+  // Distance from the axis along ray phi to the chord between column col and col + 1 at sideways offset `side`.
+  const chordX = (r0, r1, side) => {
+    const x0 = r0 * cosH, y0 = -r0 * sinH
+    const x1 = r1 * cosH, y1 = r1 * sinH
+    const dy = y1 - y0
+    if (Math.abs(dy) < 1e-12) return Math.min(x0, x1)
+    const u = Math.max(0, Math.min(1, (side - y0) / dy))
+    return x0 + u * (x1 - x0)
+  }
   // Point on the line at distance `side` (mm, sideways) beside the ray phi, at distance rho from the axis.
   const onLine = (rho, phi, side, z) => {
     const cap = Math.max(1e-4, rho * Math.sin(maxShift))
@@ -88,7 +99,15 @@ export function slitBody({ p, segments, rows, bottom, outer, inner, tris, addVer
             const ro = outer(t.phi, z)
             const ri = inner(t.phi, z)
             const cap = ro > 0.45 ? ro - 0.4 : ro * 0.5
-            const rho = Math.max(ri + (ro - ri) * 0.25, Math.min(cap, ro - bond))
+            let rho = Math.max(ri + (ro - ri) * 0.25, Math.min(cap, ro - bond))
+            // Keep the tip behind the outer chord between adjacent columns (sharp dips such as deep Voronoi joints).
+            const sEff = Math.min(w / 2, Math.max(1e-4, rho * Math.sin(maxShift)))
+            const r0 = outer((2 * Math.PI * t.col) / J, z)
+            const r1 = outer((2 * Math.PI * ((t.col + 1) % J)) / J, z)
+            const safeOuter = Math.min(chordX(r0, r1, -sEff), chordX(r0, r1, sEff)) - 0.15
+            if (rho > safeOuter) {
+              rho = Math.max(ri + Math.min(0.1, Math.max(0, (safeOuter - ri) * 0.5)), safeOuter)
+            }
             push(onContour(inner, t.phi, w / 2, z), 'I')
             push(onLine(rho, t.phi, w / 2, z), 'T')
             push(onLine(rho, t.phi, -w / 2, z), 'T')
@@ -100,7 +119,18 @@ export function slitBody({ p, segments, rows, bottom, outer, inner, tris, addVer
       }
       push(onContour(outer, s.phi, -w / 2, z), 'M')
       if (full) {
-        const rho = tipDepth(s)
+        let rho = tipDepth(s)
+        const sEff = Math.min(w / 2, Math.max(1e-4, rho * Math.sin(maxShift)))
+        const r0 = outer((2 * Math.PI * s.col) / J, z)
+        const r1 = outer((2 * Math.PI * ((s.col + 1) % J)) / J, z)
+        const safeOuter = Math.min(chordX(r0, r1, -sEff), chordX(r0, r1, sEff)) - 0.15
+        if (rho > safeOuter) rho = Math.max(mode === 'doppelwand' ? inner(s.phi, z) + 0.05 : outer(s.phi, z) * 0.2, safeOuter)
+        if (mode === 'doppelwand') {
+          const ir0 = inner((2 * Math.PI * s.col) / J, z)
+          const ir1 = inner((2 * Math.PI * ((s.col + 1) % J)) / J, z)
+          const safeInner = Math.max(chordX(ir0, ir1, -sEff), chordX(ir0, ir1, sEff)) + 0.15
+          if (rho < safeInner && safeInner <= safeOuter) rho = safeInner
+        }
         push(onLine(rho, s.phi, -w / 2, z), 'T')
         push(onLine(rho, s.phi, w / 2, z), 'T')
       }
