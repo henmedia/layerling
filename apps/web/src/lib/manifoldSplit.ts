@@ -27,7 +27,15 @@ import {
   placeConnectorsAtSpots,
   placeConnectorsOnPiece,
   placeSplitDovetails,
+  placeSnapsAtSpots,
+  placeSnapsOnPiece,
   placeTeethOnPiece,
+  snapDepthsToTry,
+  snapFinAngle,
+  snapFinMeasures,
+  SNAP_MOUTH_CHAMFER,
+  SNAP_ROOT_GUSSET,
+  SNAP_TIP,
   closeSplitTongues,
   teethClearanceShift,
   uprightTongueAngle,
@@ -256,6 +264,8 @@ export type SplitConnectorPlan = {
   teethFaces?: ReadonlyArray<readonly SectionRing[]>;
   /** Index of each `teeth` entry into `teethFaces` (parallel to `teeth`), so `applySplitTeeth` never subtracts a piece from its own territory. */
   teethFaceIndices?: number[];
+  /** Snap fins instead (splitConnectors.ts): `points` are their middles, the fins run `angle` degrees from u towards v, `snapDepth` out of the face - less than set where the face had no room - and `upright` says they run up a standing face. */
+  snaps?: { angle: number; snapDepth: number; upright: boolean };
   tally: SplitConnectorTally;
 };
 
@@ -439,7 +449,7 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
   const pieces = splitCutFacePieces(runtime, wholePositive, wholeNegative, frame, position, created, dividers);
   // Plugs, dovetails and lips go into the half above only: the neighbouring cut's peg, tongue or lip stands out of
   // the same slice instead of into it, so this cut's recess may take the slice all the way, not half (round 31).
-  const oneSided = options.kind === "plugs" || options.kind === "dovetail" || options.kind === "lip";
+  const oneSided = options.kind === "plugs" || options.kind === "dovetail" || options.kind === "lip" || options.kind === "snaps";
   const positive = room ? halfWithinRoom(wholePositive, normal, position, oneSided ? room.above * 2 : room.above, 1, created) : wholePositive;
   const negative = room ? halfWithinRoom(wholeNegative, normal, position, room.below, -1, created) : wholeNegative;
   const handSpots = dividers?.length ? [] : splitSpotsOnPlane(options.spots ?? [], frame, position, room);
@@ -453,9 +463,18 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
   const pocket = magnets ? splitMagnetPocket(options) : null;
   // A filament dowel keeps less: the room it was placed with on the cut face, all the way down (Discussion #1986).
   const probeRadius = filamentDowels(options) ? filamentDowelEdgeMargin() : (pocket ? pocket.pocketDiameter / 2 : connectorHoleRadius(options)) + HOLE_SIDE_WALL;
-  const probeLength = (pocket ? pocket.pocketDepth : options.depth) + CONNECTOR_FLOOR_SKIN;
-  const probe = runtime.Manifold.cylinder(probeLength, probeRadius, probeRadius, CONNECTOR_SIDES);
-  created.push(probe);
+  // Snap fins run one way on the whole face, and are made shorter where no piece has room for them as set.
+  const snaps = options.kind === "snaps" ? snapPlanStart(pieces, frame, options, handSpots) : null;
+  const snapOptions = snaps ? { ...options, snapDepth: snaps.snapDepth } : options;
+  const probeLength = (snaps ? snapFinMeasures(snapOptions).slotDepth : pocket ? pocket.pocketDepth : options.depth) + CONNECTOR_FLOOR_SKIN;
+  const probe = snaps ? snapSlotProbe(runtime, snapOptions, snaps.angle, probeLength, created) : runtime.Manifold.cylinder(probeLength, probeRadius, probeRadius, CONNECTOR_SIDES);
+  if (!snaps) created.push(probe);
+  const placeOn = (rings: readonly SectionRing[], avoid?: Array<{ x: number; y: number }>) => snaps
+    ? placeSnapsOnPiece(rings, { ...snapOptions, ...(avoid ? { avoid } : {}) }, snaps.angle)
+    : placeConnectorsOnPiece(rings, avoid ? { ...basePlacement, avoid, avoidRadius: probeRadius * 3 } : basePlacement);
+  const placeAt = (rings: readonly SectionRing[], own: ReadonlyArray<[number, number]>) => snaps
+    ? placeSnapsAtSpots(rings, own, snapOptions, snaps.angle)
+    : placeConnectorsAtSpots(rings, own, basePlacement);
   const framedPositive = positive.transform(toFrame);
   created.push(framedPositive);
   const framedNegative = negative.transform(toFrame);
@@ -497,7 +516,7 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
     const own = spotsOnPiece(rings, handSpots);
     if (own.length) {
       // Set by hand: only where they were set, each kept where its half has room for it (Discussion #2695).
-      const asked = placeConnectorsAtSpots(rings, own, basePlacement);
+      const asked = placeAt(rings, own);
       spotsOnFace += own.length;
       spotsWithoutRoom += own.length - asked.length;
       if (!asked.length) continue;
@@ -512,7 +531,7 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
       tooThin += asked.length - kept.length;
       continue;
     }
-    let spots = placeConnectorsOnPiece(rings, basePlacement);
+    let spots = placeOn(rings);
     if (!spots.length) {
       tooSmall += 1;
       continue;
@@ -533,7 +552,7 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
       spots.forEach(([x, y], index) => {
         if (!(above[index] && below[index])) avoid.push({ x, y });
       });
-      spots = placeConnectorsOnPiece(rings, { ...basePlacement, avoid, avoidRadius: probeRadius * 3 });
+      spots = placeOn(rings, avoid);
     }
     points.push(...best);
     tooThin += asked - best.length;
@@ -543,8 +562,131 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
     position,
     points,
     tongues: [],
+    ...(snaps ? { snaps } : {}),
     tally: { placed: points.length, faces: ordered.length, tooSmall, tooThin, ...(options.spots?.length ? { spotsOnFace, spotsWithoutRoom } : {}) },
   };
+}
+
+/**
+ * The way the snap fins of a cut face run and how far they stand out of it: as set where every piece has room for one,
+ * otherwise - with the number left to the face - the first shorter depth that gives every piece one, or the one that
+ * gives the most pieces one (snapDepthsToTry). A piece with spots set by hand is asked for those.
+ */
+function snapPlanStart(pieces: SectionRing[][], frame: SplitPlaneFrame, options: SplitConnectorOptions, handSpots: ReadonlyArray<[number, number]>) {
+  const angle = snapFinAngle(frame, pieces);
+  const ordered = orderedPieces(pieces);
+  let best = { snapDepth: options.snapDepth, served: -1 };
+  for (const snapDepth of snapDepthsToTry(options)) {
+    const sized = { ...options, snapDepth };
+    const served = ordered.filter((rings) => {
+      const own = spotsOnPiece(rings, handSpots);
+      return (own.length ? placeSnapsAtSpots(rings, own, sized, angle) : placeSnapsOnPiece(rings, sized, angle)).length > 0;
+    }).length;
+    if (served > best.served) best = { snapDepth, served };
+    if (served === ordered.length) break;
+  }
+  return { angle, snapDepth: best.snapDepth, upright: uprightTongueAngle(frame) !== null };
+}
+
+/** How far a bump's cap reaches into its fin, and a dimple's into the slot, so no skin is left between them, in mm. */
+const SNAP_BUMP_SINK = 0.05;
+
+/** A point `s` along and `t` across snap fins running `angle`, `z` above the frame's origin plane, about the frame's origin. */
+function snapPoint(angle: number, s: number, t: number, z: number): [number, number, number] {
+  const [a, b] = fromTongues(angle, s, t);
+  return [a, b, z];
+}
+
+/**
+ * The room a snap's slot needs in its half, about the origin, from z 0 up: the slot with half a wall beside it and a
+ * skin over its floor, narrowing along the fins as the slot does.
+ */
+function snapSlotProbe(runtime: ManifoldToplevel, options: SplitConnectorOptions, angle: number, length: number, created: Disposable[]) {
+  const measures = snapFinMeasures(options);
+  const halfT = measures.slotWidth / 2 + HOLE_SIDE_WALL;
+  const foot = measures.slotLength / 2 + HOLE_SIDE_WALL;
+  const top = Math.max(SNAP_TIP / 2, foot - length);
+  const probe = runtime.Manifold.hull([foot, -foot].flatMap((s) => [halfT, -halfT].map((t) => snapPoint(angle, s, t, 0)))
+    .concat([top, -top].flatMap((s) => [halfT, -halfT].map((t) => snapPoint(angle, s, t, length)))));
+  created.push(probe);
+  return probe;
+}
+
+/**
+ * One snap's two fins about the origin, standing up from z 0 with their foot in the half below: each a trapezoid along
+ * the fins, a gusset at its root on both sides, and a bump on its outer side - the cap of a ball that stands out of it.
+ */
+function snapFins(runtime: ManifoldToplevel, options: SplitConnectorOptions, angle: number, created: Disposable[]) {
+  const measures = snapFinMeasures(options);
+  const footHalf = measures.foot / 2;
+  const [acrossA, acrossB] = fromTongues(angle, 0, 1);
+  const parts: ManifoldSolid[] = [];
+  for (const side of [1, -1]) {
+    const outer = (side * measures.width) / 2;
+    const inner = outer - side * measures.thickness;
+    // The fin: its foot carries the slopes on down into its own half, so the hull stays the trapezoid.
+    const fin = runtime.Manifold.hull([outer, inner].flatMap((t) => [
+      snapPoint(angle, footHalf + CONNECTOR_OVERLAP, t, -CONNECTOR_OVERLAP), snapPoint(angle, -footHalf - CONNECTOR_OVERLAP, t, -CONNECTOR_OVERLAP),
+      snapPoint(angle, SNAP_TIP / 2, t, measures.depth), snapPoint(angle, -SNAP_TIP / 2, t, measures.depth),
+    ]));
+    created.push(fin);
+    parts.push(fin);
+    // The gussets at the root, where a fin breaks first: within the slot's mouth chamfer outside, in the gap inside.
+    const gusset = Math.min(SNAP_ROOT_GUSSET, (measures.gap - 0.2) / 2);
+    const wide = [outer + side * gusset, inner - side * gusset];
+    const root = runtime.Manifold.hull([
+      ...wide.flatMap((t) => [snapPoint(angle, footHalf + CONNECTOR_OVERLAP, t, -CONNECTOR_OVERLAP), snapPoint(angle, -footHalf - CONNECTOR_OVERLAP, t, -CONNECTOR_OVERLAP), snapPoint(angle, footHalf, t, 0), snapPoint(angle, -footHalf, t, 0)]),
+      ...[outer, inner].flatMap((t) => [snapPoint(angle, footHalf - gusset, t, gusset), snapPoint(angle, -footHalf + gusset, t, gusset)]),
+    ]);
+    created.push(root);
+    parts.push(root);
+    // The bump: a ball whose cap stands the bump's height out of the fin's outer side, the rest of it cut away.
+    const ball = runtime.Manifold.sphere(measures.bumpSphere, CONNECTOR_SIDES);
+    created.push(ball);
+    const placed = ball.translate(snapPoint(angle, 0, outer + side * (measures.bumpHeight - measures.bumpSphere), measures.bumpAt));
+    created.push(placed);
+    const cap = placed.trimByPlane([side * acrossA, side * acrossB, 0], Math.abs(outer) - SNAP_BUMP_SINK);
+    created.push(cap);
+    parts.push(cap);
+  }
+  return unionOf(runtime, parts, created);
+}
+
+/**
+ * One snap's slot about the origin, from the plane (z 0) into the half above: as long as the fins' foot at the mouth and
+ * narrowing with them, a chamfer along its mouth that leads the fins in, and a dimple in each wall for a fin's bump.
+ */
+function snapSlotCutter(runtime: ManifoldToplevel, options: SplitConnectorOptions, angle: number, created: Disposable[]) {
+  const measures = snapFinMeasures(options);
+  const halfT = measures.slotWidth / 2;
+  const mouth = measures.slotLength / 2;
+  const floor = mouth - measures.slotDepth;
+  const [acrossA, acrossB] = fromTongues(angle, 0, 1);
+  const slot = runtime.Manifold.hull([halfT, -halfT].flatMap((t) => [
+    snapPoint(angle, mouth + CONNECTOR_OVERLAP, t, -CONNECTOR_OVERLAP), snapPoint(angle, -mouth - CONNECTOR_OVERLAP, t, -CONNECTOR_OVERLAP),
+    snapPoint(angle, floor, t, measures.slotDepth), snapPoint(angle, -floor, t, measures.slotDepth),
+  ]));
+  created.push(slot);
+  const wideT = halfT + SNAP_MOUTH_CHAMFER + CONNECTOR_OVERLAP;
+  const lead = runtime.Manifold.hull([
+    ...[wideT, -wideT].flatMap((t) => [snapPoint(angle, mouth + CONNECTOR_OVERLAP, t, -CONNECTOR_OVERLAP), snapPoint(angle, -mouth - CONNECTOR_OVERLAP, t, -CONNECTOR_OVERLAP)]),
+    ...[halfT, -halfT].flatMap((t) => [snapPoint(angle, mouth - SNAP_MOUTH_CHAMFER, t, SNAP_MOUTH_CHAMFER), snapPoint(angle, -mouth + SNAP_MOUTH_CHAMFER, t, SNAP_MOUTH_CHAMFER)]),
+  ]);
+  created.push(lead);
+  const parts: ManifoldSolid[] = [slot, lead];
+  // The dimples: the bumps' balls, larger by half the clearance, where they reach past the slot's walls.
+  const play = options.clearance / 2;
+  for (const side of [1, -1]) {
+    const outer = (side * measures.width) / 2;
+    const ball = runtime.Manifold.sphere(measures.bumpSphere + play, CONNECTOR_SIDES);
+    created.push(ball);
+    const placed = ball.translate(snapPoint(angle, 0, outer + side * (measures.bumpHeight - measures.bumpSphere), measures.bumpAt));
+    created.push(placed);
+    const cap = placed.trimByPlane([side * acrossA, side * acrossB, 0], Math.abs(outer) - SNAP_BUMP_SINK);
+    created.push(cap);
+    parts.push(cap);
+  }
+  return unionOf(runtime, parts, created);
 }
 
 /*
@@ -1390,6 +1532,21 @@ export function applySplitConnectors(
     created.push(moved);
     return moved;
   };
+  if (options.kind === "snaps") {
+    // The fins stand on the half on the minus side and their slots go into the other, as a plug's peg and hole do.
+    const sized = { ...options, snapDepth: plan.snaps?.snapDepth ?? options.snapDepth };
+    const angle = plan.snaps?.angle ?? 0;
+    const place = (solid: ManifoldSolid) => world(plan.points.map(([a, b]) => {
+      const placed = solid.translate([a, b, plan.position]);
+      created.push(placed);
+      return placed;
+    }));
+    const slotted = positive.subtract(place(snapSlotCutter(runtime, sized, angle, created)));
+    created.push(slotted);
+    const finned = negative.add(place(snapFins(runtime, sized, angle, created)));
+    created.push(finned);
+    return { positive: slotted, negative: finned, pins: null };
+  }
   const cutter = options.kind === "magnets" ? magnetCutter(runtime, options, created) : holeCutter(runtime, options, created);
   const placedAbove = plan.points.map(([a, b]) => {
     const placed = cutter.translate([a, b, plan.position]);

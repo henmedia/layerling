@@ -16,6 +16,9 @@ import { printerPlayStart } from "@/lib/printerPlay";
  * - magnets: a round pocket for a magnet in each half, face to face across the cut, with a narrower well below it for
  *   the glue (an inverted top hat, as figure painters set magnets into the joints of a multi-part figure), so the halves
  *   hold together and still come apart (magnetPocket.ts).
+ - snap fins: two thin fins side by side that stand on one half and go into a slot in the other. They bend towards each
+ *   other on the way in, and a small bump on each snaps into a dimple in the slot's wall, so the halves hold without glue
+ *   and the fit does not hang on the printer's play (see "The snap fins" below).
  * None, the default, splits as the tool always did.
  *
  * What is worked out here is plain arithmetic, the same on the page and in the worker: the settings and their limits,
@@ -31,9 +34,9 @@ import { printerPlayStart } from "@/lib/printerPlay";
  * The tongues of a dovetail are laid out across the piece instead, see placeDovetailsOnPiece.
  */
 
-export type SplitConnectorKind = "none" | "dowels" | "plugs" | "lip" | "dovetail" | "teeth" | "magnets";
+export type SplitConnectorKind = "none" | "dowels" | "plugs" | "lip" | "dovetail" | "teeth" | "magnets" | "snaps";
 
-export const SPLIT_CONNECTOR_KINDS: readonly SplitConnectorKind[] = ["none", "dowels", "plugs", "lip", "dovetail", "teeth", "magnets"];
+export const SPLIT_CONNECTOR_KINDS: readonly SplitConnectorKind[] = ["none", "dowels", "plugs", "lip", "dovetail", "teeth", "magnets", "snaps"];
 
 /** Shape of interlocking teeth along the cut seam (Discussion #2800): sawtooth triangles or square finger joints. */
 export type SplitTeethShape = "triangle" | "square";
@@ -57,7 +60,9 @@ export type SplitTeethShape = "triangle" | "square";
  * goes into its half, `clearance`, and `lipWidth`, how thick the ring is, in mm (0: half of the thinnest wall).
  * `spots` are places set by hand (Discussion #2695), world points on or near the plane: a piece of the cut face with a
  * spot on it gets its dowels, plugs, magnets or dovetail tongues there instead of spread by `count` (placeConnectorsAtSpots,
- * placeSplitDovetails); a piece without one keeps them spread. A lip has none.
+ * placeSplitDovetails); a piece without one keeps them spread. A lip has none. Snap fins take `count`, `clearance`,
+ * `spots` and their own measures (snapFinMeasures): `snapDepth` how far the fins stand out of the cut face,
+ * `snapThickness` how thick each fin is, and `snapHold` how far each bump catches behind the slot's wall, all in mm.
  */
 /** Which end of a dovetail's tongues is closed: the one towards the plus or the minus side of the world axis they run most along. */
 export type DovetailStopEnd = "plus" | "minus";
@@ -87,6 +92,9 @@ export type SplitConnectorOptions = {
   teethTurn: number;
   /** Straight, toothless stretch at each end of the tooth row in mm; 0 = automatic (Discussion #2800). */
   teethEdge: number;
+  snapDepth: number;
+  snapThickness: number;
+  snapHold: number;
   spots: Vec3[];
 };
 
@@ -114,8 +122,20 @@ export const SPLIT_CONNECTOR_DEFAULTS: SplitConnectorOptions = {
   teethDepth: 4,
   teethTurn: 0,
   teethEdge: 0,
+  snapDepth: 8,
+  snapThickness: 1.2,
+  snapHold: 0.3,
   spots: [],
 };
+/** How far snap fins stand out of the cut face, in mm: shorter ones are too stiff to bend, longer ones need a very tall face. */
+export const MIN_SNAP_DEPTH = 5;
+export const MAX_SNAP_DEPTH = 20;
+/** A fin's thickness, in mm: from two lines of a 0.4 mm nozzle. */
+export const MIN_SNAP_THICKNESS = 0.8;
+export const MAX_SNAP_THICKNESS = 3;
+/** How far a fin's bump catches behind the slot's wall, in mm. */
+export const MIN_SNAP_HOLD = 0.1;
+export const MAX_SNAP_HOLD = 0.8;
 /** A lip thinner than this snaps off, and a wall left thinner than this beside its recess splits, in mm: two lines of a 0.4 mm nozzle. */
 export const MIN_LIP_WIDTH = 0.8;
 export const MAX_LIP_WIDTH = 10;
@@ -291,13 +311,19 @@ export function normalizeSplitConnectorOptions(value?: Partial<Record<keyof Spli
   if (teethTurn !== null) result.teethTurn = clamp(teethTurn, -MAX_DOVETAIL_TURN, MAX_DOVETAIL_TURN);
   const teethEdge = finiteNumber(value?.teethEdge);
   if (teethEdge !== null) result.teethEdge = teethEdge <= 0 ? 0 : clamp(teethEdge, 0.5, MAX_TEETH_EDGE);
+  const snapDepth = finiteNumber(value?.snapDepth);
+  if (snapDepth !== null) result.snapDepth = clamp(snapDepth, MIN_SNAP_DEPTH, MAX_SNAP_DEPTH);
+  const snapThickness = finiteNumber(value?.snapThickness);
+  if (snapThickness !== null) result.snapThickness = clamp(snapThickness, MIN_SNAP_THICKNESS, MAX_SNAP_THICKNESS);
+  const snapHold = finiteNumber(value?.snapHold);
+  if (snapHold !== null) result.snapHold = clamp(snapHold, MIN_SNAP_HOLD, MAX_SNAP_HOLD);
   if (Array.isArray(value?.spots)) result.spots = normalizeConnectorSpots(value.spots);
   return result;
 }
 
 /** The connectors that can be set by hand (Discussion #2695): a lip and interlocking teeth run along the whole cut. */
 export function connectorKindTakesSpots(kind: SplitConnectorKind) {
-  return kind === "dowels" || kind === "plugs" || kind === "dovetail" || kind === "magnets";
+  return kind === "dowels" || kind === "plugs" || kind === "dovetail" || kind === "magnets" || kind === "snaps";
 }
 
 /**
@@ -364,8 +390,10 @@ export function splitMagnetPocket(options: Pick<SplitConnectorOptions, "magnetDi
  * The diameter connectors are spread by on the cut face: a pin's or peg's, or - magnets - the pocket's, so each pocket
  * keeps its wall to the edges and to the next one.
  */
-export function connectorFootprint(options: Pick<SplitConnectorOptions, "kind" | "diameter" | "magnetDiameter" | "magnetHeight" | "magnetWell" | "clearance"> & Partial<Pick<SplitConnectorOptions, "dowelFilament">>) {
+export function connectorFootprint(options: Pick<SplitConnectorOptions, "kind" | "diameter" | "magnetDiameter" | "magnetHeight" | "magnetWell" | "clearance"> & Partial<Pick<SplitConnectorOptions, "dowelFilament" | "snapDepth" | "snapThickness" | "snapHold">>) {
   if (filamentDowels(options)) return DOWEL_FILAMENT_DIAMETER;
+  // Snap fins: the slot's width across the fins, what a click on a spot's cross is measured by.
+  if (options.kind === "snaps") return snapFinMeasures({ ...SPLIT_CONNECTOR_DEFAULTS, ...options }).mouthWidth;
   return options.kind === "magnets" ? splitMagnetPocket(options).pocketDiameter : options.diameter;
 }
 
@@ -863,7 +891,7 @@ export function splitSpotsOnPlane(spots: readonly (readonly [number, number, num
  * draws them, each on the plane nearest it (connectorSpotsOnPlanes): a spot set before the plane was moved is still taken
  * away by a click on its cross (Antigravity round 1).
  */
-export function toggleConnectorSpot(options: Pick<SplitConnectorOptions, "kind" | "spots" | "diameter" | "dovetailWidth" | "magnetDiameter" | "magnetHeight" | "magnetWell" | "clearance" | "dowelFilament">, point: readonly [number, number, number], planes: ReadonlyArray<{ normal: readonly [number, number, number]; position: number }> = []): Vec3[] | null {
+export function toggleConnectorSpot(options: Pick<SplitConnectorOptions, "kind" | "spots" | "diameter" | "dovetailWidth" | "magnetDiameter" | "magnetHeight" | "magnetWell" | "clearance" | "dowelFilament"> & Partial<Pick<SplitConnectorOptions, "snapDepth" | "snapThickness" | "snapHold">>, point: readonly [number, number, number], planes: ReadonlyArray<{ normal: readonly [number, number, number]; position: number }> = []): Vec3[] | null {
   if (!point.every(Number.isFinite)) return null;
   const radius = options.kind === "dovetail" ? options.dovetailWidth / 2 : connectorFootprint(options) / 2;
   const reach = Math.max(2, radius + 1);
@@ -1526,6 +1554,194 @@ export function tongueOutlines(frame: SplitPlaneFrame, position: number, tongue:
     top: corners(start, end, dovetailTopWidth(options) / 2),
     rise,
   }));
+}
+
+/*
+ * The snap fins. Two thin fins stand side by side on the half on the minus side of the plane, a gap between them, and go
+ * into one slot in the other half. Seen from the side a fin is a trapezoid: as long as the slot at the cut face and
+ * narrowing at 45 degrees to a short tip, so on a standing cut face - the fins then run up the face - neither the fin
+ * nor the slot's roof needs supports. Each fin carries a low round bump on its outer side, and the slot's walls have a
+ * dimple for it: on the way in the fins bend towards each other, into the gap, and the bumps snap into the dimples. The
+ * bend of the fins takes up what a printer makes too tight or too loose, so the joint fits without tuning the clearance,
+ * and the bumps hold the halves together without glue; pulled hard, they let go again.
+ *
+ * The fins run the way up a standing cut face (uprightTongueAngle), and the long way of one that lies (cutFaceLongWay).
+ * Each snap needs its slot's mouth and a wall round it on the cut face; they are spread as the dowels are, on the face
+ * seen with the fins' long way pressed together until a snap's room is round (placeSnapsOnPiece).
+ */
+
+/** The flat tip of a snap fin along it, in mm. */
+export const SNAP_TIP = 2;
+/** How far from a fin's tip its bump's middle lies, and the radius of the bump's foot on the fin, in mm. */
+const SNAP_BUMP_FROM_TIP = 2.5;
+const SNAP_BUMP_RADIUS = 1.2;
+/** The chamfer round the slot's mouth across the fins, and the gusset at each fin's root that lies in it, in mm. */
+export const SNAP_MOUTH_CHAMFER = 0.5;
+export const SNAP_ROOT_GUSSET = 0.4;
+/** The room between the two fins beyond what both bend into it, in mm. */
+const SNAP_GAP_SPARE = 0.4;
+/** Area of the cut face per snap, in mm², when the number is left to its size; at least two, so the halves cannot turn. */
+const AREA_PER_SNAP = 1500;
+/** How many smaller depths are tried when the face has no room for the fins as set. */
+const SNAP_SHRINK_STEPS = 3;
+
+type SnapMeasureOptions = Pick<SplitConnectorOptions, "snapDepth" | "snapThickness" | "snapHold" | "clearance">;
+
+/**
+ * The measures of one snap, in mm, from its settings. s runs along the fins, t across them, z out of the cut face.
+ * `width` is across both fins and the `gap` between them, `foot` a fin's length at the cut face. A bump stands
+ * `bumpHeight` out of its fin - the clearance to the slot's wall and the hold behind it - with its middle `bumpAt` from
+ * the cut face; `bumpRadius` is its foot's on the fin and `bumpSphere` that of the ball it is a cap of. The slot is
+ * `slotWidth` across, `slotLength` long at the cut face and `slotDepth` deep; `mouthWidth` is its chamfered mouth across.
+ * `strain` is what a fin's root takes while the bump passes the wall, about 1.5 * thickness * hold / bumpAt² (a
+ * cantilever of even thickness, as snapFit.ts reckons): PLA takes about 2 %, PETG and ABS about 4 %.
+ */
+export function snapFinMeasures(options: SnapMeasureOptions) {
+  const depth = options.snapDepth;
+  const thickness = options.snapThickness;
+  const hold = options.snapHold;
+  const gap = Math.max(thickness, 2 * hold + SNAP_GAP_SPARE);
+  const width = 2 * thickness + gap;
+  const foot = 2 * depth + SNAP_TIP;
+  const bumpHeight = options.clearance + hold;
+  const bumpAt = depth - SNAP_BUMP_FROM_TIP;
+  const bumpRadius = SNAP_BUMP_RADIUS;
+  const bumpSphere = (bumpRadius * bumpRadius + bumpHeight * bumpHeight) / (2 * bumpHeight);
+  const endPlay = connectorEndPlay(options.clearance);
+  const slotWidth = width + 2 * options.clearance;
+  const slotLength = foot + 2 * endPlay;
+  const slotDepth = depth + endPlay;
+  const mouthWidth = slotWidth + 2 * SNAP_MOUTH_CHAMFER;
+  const strain = (1.5 * thickness * hold) / (bumpAt * bumpAt);
+  return { depth, thickness, hold, gap, width, foot, bumpHeight, bumpAt, bumpRadius, bumpSphere, endPlay, slotWidth, slotLength, slotDepth, mouthWidth, strain };
+}
+
+export type SnapFinMeasures = ReturnType<typeof snapFinMeasures>;
+
+/** How far a snap's middle stays from the face's edges along the fins and across them, in mm: half its slot's mouth and a wall. */
+export function snapEdgeMargins(measures: Pick<SnapFinMeasures, "slotLength" | "mouthWidth">) {
+  return { along: measures.slotLength / 2 + CONNECTOR_WALL, across: measures.mouthWidth / 2 + CONNECTOR_WALL };
+}
+
+/**
+ * The depths snap fins are tried in: as set, and - when the number is left to the face (count 0) - shorter in steps
+ * down to the shortest the panel allows, as a dovetail's tongue is made smaller (dovetailSizesToTry).
+ */
+export function snapDepthsToTry(options: Pick<SplitConnectorOptions, "count" | "snapDepth">): number[] {
+  const depths = [options.snapDepth];
+  if (options.count > 0) return depths;
+  for (let step = 1; step <= SNAP_SHRINK_STEPS; step += 1) {
+    const next = Math.round((options.snapDepth - ((options.snapDepth - MIN_SNAP_DEPTH) * step) / SNAP_SHRINK_STEPS) * 10) / 10;
+    if (next < depths[depths.length - 1]) depths.push(next);
+  }
+  return depths;
+}
+
+/** How many snaps a piece of the cut face of this area (mm²) gets when the number is left to its size. */
+export function autoSnapCount(area: number) {
+  if (!(area > 0)) return 0;
+  return Math.round(clamp(area / AREA_PER_SNAP, 2, MAX_AUTO_COUNT));
+}
+
+/** The way snap fins run on a cut face, in degrees from u towards v: up a standing face, the long way of one that lies. */
+export function snapFinAngle(frame: SplitPlaneFrame, pieces: ReadonlyArray<readonly SectionRing[]>) {
+  return uprightTongueAngle(frame) ?? cutFaceLongWay(pieces);
+}
+
+/** The piece as the snaps are spread on it: seen along the fins, their long way pressed together by `squeeze`. */
+function squeezedAlong(rings: readonly SectionRing[], angle: number, squeeze: number): SectionRing[] {
+  return rings.map((ring) => ring.map((point) => {
+    const [s, t] = alongTongues(angle, point);
+    return [s * squeeze, t] as const;
+  }));
+}
+
+/** Whether a snap's slot mouth at `middle`, and half a wall round it, lies wholly on the piece: its corners and the middles of its sides. */
+function snapOnPiece(rings: readonly SectionRing[], angle: number, middle: Vec2, measures: Pick<SnapFinMeasures, "slotLength" | "mouthWidth">) {
+  const halfS = measures.slotLength / 2 + CONNECTOR_WALL / 2;
+  const halfT = measures.mouthWidth / 2 + CONNECTOR_WALL / 2;
+  const [s0, t0] = alongTongues(angle, middle);
+  for (const ds of [-1, 0, 1]) {
+    for (const dt of [-1, 0, 1]) {
+      const [a, b] = fromTongues(angle, s0 + ds * halfS, t0 + dt * halfT);
+      if (!insideRings(rings, a, b)) return false;
+    }
+  }
+  return true;
+}
+
+export type SnapPlacement = Pick<SplitConnectorOptions, "count"> & SnapMeasureOptions & {
+  /** Spots where a snap was tried and its slot did not fit the other half: none is put near them again. */
+  avoid?: ReadonlyArray<Readonly<{ x: number; y: number }>>;
+};
+
+/**
+ * Where the snaps go on one piece of the cut face, fins running `angle` degrees from u towards v: up to `count` middles
+ * (0: as many as its size suits), each with its slot's mouth and a wall inside the piece, and as far from the others. An
+ * empty list when the piece has no room for one. The piece is pressed together along the fins until a snap's room is as
+ * long as it is wide, and the snaps are spread on that as round connectors are (placeConnectorsOnPiece).
+ */
+export function placeSnapsOnPiece(rings: readonly SectionRing[], options: SnapPlacement, angle: number): Vec2[] {
+  const usable = rings.filter((ring) => ring.length >= 3);
+  if (!usable.length) return [];
+  const measures = snapFinMeasures(options);
+  const margins = snapEdgeMargins(measures);
+  const squeeze = margins.across / margins.along;
+  const count = options.count > 0 ? Math.round(options.count) : autoSnapCount(sectionArea(usable));
+  const avoid = options.avoid?.map(({ x, y }) => {
+    const [s, t] = alongTongues(angle, [x, y]);
+    return { x: s * squeeze, y: t };
+  });
+  const placed = placeConnectorsOnPiece(squeezedAlong(usable, angle, squeeze), {
+    diameter: measures.mouthWidth,
+    count: Math.max(1, count),
+    edgeMargin: margins.across,
+    ...(avoid?.length ? { avoid, avoidRadius: 2 * margins.across } : {}),
+  });
+  return placed
+    .map(([x, y]) => fromTongues(angle, x / squeeze, y))
+    .filter((middle) => snapOnPiece(usable, angle, middle, measures))
+    .map(([a, b]): Vec2 => [round3(a), round3(b)]);
+}
+
+/**
+ * Where the snaps go on a piece when their spots are set by hand (Discussion #2695): at each spot whose slot's mouth and
+ * wall lie inside the piece and clear of the spot kept before, in the order the spots were set. A spot without that
+ * room is left out, never moved.
+ */
+export function placeSnapsAtSpots(rings: readonly SectionRing[], spots: readonly Vec2[], options: SnapMeasureOptions, angle: number): Vec2[] {
+  const usable = rings.filter((ring) => ring.length >= 3);
+  if (!usable.length) return [];
+  const measures = snapFinMeasures(options);
+  const margins = snapEdgeMargins(measures);
+  const kept: Vec2[] = [];
+  for (const spot of spots) {
+    const middle: Vec2 = [round3(spot[0]), round3(spot[1])];
+    if (!snapOnPiece(usable, angle, middle, measures)) continue;
+    const [s, t] = alongTongues(angle, middle);
+    const clear = kept.every((other) => {
+      const [otherS, otherT] = alongTongues(angle, other);
+      return Math.abs(s - otherS) >= 2 * margins.along - 1e-9 || Math.abs(t - otherT) >= 2 * margins.across - 1e-9;
+    });
+    if (clear) kept.push(middle);
+  }
+  return kept;
+}
+
+/**
+ * The outline of a snap on the plane, in the world, for the preview, as a dovetail's tongue is shown (tongueOutlines):
+ * the fins' foot at the cut face and their tip above it, `rise` how far and which way they stand out of the plane.
+ */
+export function snapOutlines(frame: SplitPlaneFrame, position: number, middle: readonly [number, number], angle: number, options: SnapMeasureOptions): SplitTongueOutline {
+  const measures = snapFinMeasures(options);
+  const [s0, t0] = alongTongues(angle, middle);
+  const corners = (halfS: number) => ([[-halfS, -measures.width / 2], [halfS, -measures.width / 2], [halfS, measures.width / 2], [-halfS, measures.width / 2]] as const)
+    .map(([s, t]) => splitFramePoint(frame, fromTongues(angle, s0 + s, t0 + t), position));
+  return {
+    foot: corners(measures.foot / 2),
+    top: corners(SNAP_TIP / 2),
+    rise: [frame.n[0] * measures.depth, frame.n[1] * measures.depth, frame.n[2] * measures.depth],
+  };
 }
 
 /*

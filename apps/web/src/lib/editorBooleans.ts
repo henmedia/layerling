@@ -27,7 +27,7 @@ import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill,
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
 import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, splitConnectorRoom, unionSplitManifoldComponents, type SplitConnectorRoom } from "@/lib/manifoldSplit";
 import { cutMeshAlongPaint, paintedWorldMesh } from "@/lib/paintMesh";
-import { addConnectorTallies, filamentDowelLength, filamentDowels, NO_CONNECTORS, splitFramePoint, teethRibbon, tongueOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTeethRibbon, type SplitTongueOutline } from "@/lib/splitConnectors";
+import { addConnectorTallies, filamentDowelLength, filamentDowels, NO_CONNECTORS, splitFramePoint, teethRibbon, tongueOutlines, snapOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTeethRibbon, type SplitTongueOutline } from "@/lib/splitConnectors";
 import { shapeBedFootprint, shapeVerticalExtent } from "@/lib/printBed";
 import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNeedsOneDirection, splitFitDirections, splitFitDividers, splitFitPieceAcross, splitFitPieceFits, splitFitPieceName, splitFitPieceSize, type SplitFitAxisPlan, type SplitFitBed, type SplitFitDivider, type SplitFitPlan } from "@/lib/splitFit";
 import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
@@ -1418,6 +1418,8 @@ export type SplitConnectorPreview = {
   holes: number;
   tongues?: SplitTongueOutline[];
   dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
+  /** Snap fins: how far they stand out of the face, less than set where it had no room, and whether they run up a standing face. Their outlines are in `tongues`. */
+  snaps?: { snapDepth: number; upright: boolean };
   /** The outlines of the lips on the plane, in the world. */
   lips?: Array<Array<[number, number, number]>>;
   /** The 3D wave ribbons of interlocking teeth along the cut seam. */
@@ -1439,6 +1441,7 @@ export async function previewSplitConnectors(targets: readonly WorkplaneShape[],
   let dovetail: SplitConnectorPreview["dovetail"];
   const lips: NonNullable<SplitConnectorPreview["lips"]> = [];
   const teeth: SplitTeethRibbon[] = [];
+  let snaps: SplitConnectorPreview["snaps"];
   if (connectors.kind === "none") return { tally, points, holes };
   for (const shape of targets) {
     if (!splitPlaneIntersectsPoints(meshForShape(shape).vertices, plane.normal, plane.position)) continue;
@@ -1457,13 +1460,19 @@ export async function previewSplitConnectors(targets: readonly WorkplaneShape[],
       if (!dovetail && plan.dovetail && plan.tongues.length) dovetail = plan.dovetail;
       lips.push(...lipOutlines(halves.runtime, plan, created).map((ring) => ring.map(([a, b]) => splitFramePoint(plan.frame, [a, b], plan.position))));
       if (plan.teeth?.length) teeth.push(...plan.teeth.map((piece) => teethRibbon(plan.frame, plan.position, piece)));
+      const planSnaps = plan.snaps;
+      if (planSnaps && plan.points.length) {
+        tongues.push(...plan.points.map((point) => snapOutlines(plan.frame, plan.position, point, planSnaps.angle, { ...connectors, snapDepth: planSnaps.snapDepth })));
+        // The shortest fins of all the bodies, and lying as soon as one cut face lies.
+        snaps = { snapDepth: Math.min(snaps?.snapDepth ?? Infinity, planSnaps.snapDepth), upright: (snaps?.upright ?? true) && planSnaps.upright };
+      }
     } catch {
       // The split will say what went wrong with this body.
     } finally {
       Array.from(new Set(created)).forEach(disposeManifold);
     }
   }
-  return { tally, points, holes, ...(connectors.kind === "dovetail" ? { tongues, ...(dovetail ? { dovetail } : {}) } : {}), ...(connectors.kind === "lip" ? { lips } : {}), ...(connectors.kind === "teeth" ? { teeth } : {}) };
+  return { tally, points, holes, ...(connectors.kind === "dovetail" ? { tongues, ...(dovetail ? { dovetail } : {}) } : {}), ...(connectors.kind === "lip" ? { lips } : {}), ...(connectors.kind === "teeth" ? { teeth } : {}), ...(connectors.kind === "snaps" ? { tongues, ...(snaps ? { snaps } : {}) } : {}) };
 }
 
 /**
@@ -1482,6 +1491,7 @@ export function mergeSplitConnectorPreviews(previews: readonly SplitConnectorPre
     holes: Math.max(merged.holes, next.holes),
     ...(merged.tongues || next.tongues ? { tongues: [...(merged.tongues ?? []), ...(next.tongues ?? [])] } : {}),
     ...(merged.dovetail ?? next.dovetail ? { dovetail: merged.dovetail ?? next.dovetail } : {}),
+    ...(merged.snaps || next.snaps ? { snaps: { snapDepth: Math.min(merged.snaps?.snapDepth ?? Infinity, next.snaps?.snapDepth ?? Infinity), upright: (merged.snaps?.upright ?? true) && (next.snaps?.upright ?? true) } } : {}),
     ...(merged.lips || next.lips ? { lips: [...(merged.lips ?? []), ...(next.lips ?? [])] } : {}),
     ...(merged.teeth || next.teeth ? { teeth: [...(merged.teeth ?? []), ...(next.teeth ?? [])] } : {}),
   }), first);
@@ -1519,8 +1529,12 @@ export function withConnectorsNote(
   const count = tally.placed;
   const note = count === 0
     ? (pieces
-      ? t(kind === "dovetail" ? "status.splitNoDovetailPieces" : kind === "lip" ? "status.splitNoLipPieces" : kind === "teeth" ? "status.splitNoTeethPieces" : "status.splitNoConnectorsPieces")
-      : t(kind === "dovetail" ? "status.splitNoDovetail" : kind === "lip" ? "status.splitNoLip" : kind === "teeth" ? "status.splitNoTeeth" : "status.splitNoConnectors"))
+      ? t(kind === "dovetail" ? "status.splitNoDovetailPieces" : kind === "lip" ? "status.splitNoLipPieces" : kind === "teeth" ? "status.splitNoTeethPieces" : kind === "snaps" ? "status.splitNoSnapsPieces" : "status.splitNoConnectorsPieces")
+      : t(kind === "dovetail" ? "status.splitNoDovetail" : kind === "lip" ? "status.splitNoLip" : kind === "teeth" ? "status.splitNoTeeth" : kind === "snaps" ? "status.splitNoSnaps" : "status.splitNoConnectors"))
+    : kind === "snaps"
+      ? (pieces
+        ? tPlural(count, "status.splitSnapsOnePieces", "status.splitSnapsManyPieces")
+        : tPlural(count, "status.splitSnapsOne", "status.splitSnapsMany"))
     : kind === "lip"
       ? (() => {
         const base = pieces

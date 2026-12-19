@@ -11,6 +11,7 @@ import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { t, tPlural } from "@/lib/i18n";
 import { fromPrinterPlay } from "@/lib/printerPlay";
+import { SNAP_FIT_STRAIN_PLA, SNAP_FIT_STRAIN_TOUGH } from "@/lib/snapFit";
 import { CUSTOM_MAGNET_SIZE, MAGNET_POCKET_SIZES, magnetPocketSummary, magnetSizeFromId, magnetSizeId, magnetSizeName, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_HEIGHT } from "@/lib/magnetPocket";
 import {
   MAX_CONNECTOR_CLEARANCE,
@@ -33,6 +34,13 @@ import {
   MIN_DOVETAIL_WIDTH,
   MIN_LIP_WIDTH,
   MIN_TEETH_DEPTH,
+  MAX_SNAP_DEPTH,
+  MAX_SNAP_HOLD,
+  MAX_SNAP_THICKNESS,
+  MIN_SNAP_DEPTH,
+  MIN_SNAP_HOLD,
+  MIN_SNAP_THICKNESS,
+  snapFinMeasures,
   SPLIT_CONNECTOR_KINDS,
   connectorKindTakesSpots,
   connectorSpotsWithout,
@@ -103,6 +111,8 @@ export type SplitConnectorPreviewState =
     teeth?: SplitTeethRibbon[];
     /** The size a dovetail's tongues were given and whether they turned across, where the face had no room as set. */
     dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
+    /** Snap fins: the length they were given, shorter than set where the face had no room, and whether they run up a standing face. */
+    snaps?: { snapDepth: number; upright: boolean };
     /** The normal of the plane each point lies on, where the planes face different ways (mergeSplitConnectorPreviews). */
     normals?: Array<[number, number, number]>;
   };
@@ -116,7 +126,7 @@ export function splitConnectorSummary(
   preview: SplitConnectorPreviewState,
   kind: SplitConnectorKind = "dowels",
   filamentTip = false,
-  asSet?: { dovetailWidth: number; dovetailDepth: number; spots?: readonly unknown[] },
+  asSet?: { dovetailWidth: number; dovetailDepth: number; snapDepth?: number; spots?: readonly unknown[] },
   workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] } = { units: "Metric (Default)", scale: "1:1 (millimeters)", accuracy: 1 },
 ): string[] {
   if (preview.state === "working") return [t("split.connectorsFinding")];
@@ -124,10 +134,11 @@ export function splitConnectorSummary(
   const { tally, holes } = preview;
   const dovetail = kind === "dovetail";
   const teeth = kind === "teeth";
+  const snaps = kind === "snaps";
   const lipNoDepth = kind === "lip" && tally.faces > 0 && tally.placed === 0 && tally.tooSmall === 0 && tally.tooThin > 0;
   const lines: string[] = [];
   if (tally.faces > 0 && tally.placed === 0) {
-    lines.push(t(dovetail ? "split.dovetailNoRoom" : lipNoDepth ? "split.lipNoDepth" : kind === "lip" ? "split.lipNoRoom" : teeth ? "split.teethNoRoom" : "split.connectorsNoRoom"));
+    lines.push(t(dovetail ? "split.dovetailNoRoom" : lipNoDepth ? "split.lipNoDepth" : kind === "lip" ? "split.lipNoRoom" : teeth ? "split.teethNoRoom" : snaps ? "split.snapsNoRoom" : "split.connectorsNoRoom"));
     if (filamentTip && kind === "dowels") lines.push(t("split.dowelFilamentTip", { label: t("split.dowelFilament") }));
   } else if (tally.placed > 0) {
     lines.push(tally.faces === 1 ? t("split.connectorsFitOne", { count: tally.placed }) : tPlural(tally.faces, "split.connectorsFitOne", "split.connectorsFitMany", { count: tally.placed, faces: tally.faces }));
@@ -138,6 +149,11 @@ export function splitConnectorSummary(
     if (chosen && asSet && (chosen.dovetailWidth < asSet.dovetailWidth - 1e-6 || chosen.dovetailDepth < asSet.dovetailDepth - 1e-6)) {
       lines.push(t("split.dovetailMadeSmaller", { width: formatLengthWithUnit(chosen.dovetailWidth, workspace), depth: formatLengthWithUnit(chosen.dovetailDepth, workspace) }));
     }
+    // Snap fins made shorter to fit the face, and the note for a face that lies.
+    if (snaps && preview.snaps && asSet?.snapDepth !== undefined && preview.snaps.snapDepth < asSet.snapDepth - 1e-6) {
+      lines.push(t("split.snapsMadeShorter", { depth: preview.snaps.snapDepth.toFixed(1) }));
+    }
+    if (snaps && preview.snaps && !preview.snaps.upright) lines.push(t("split.snapsLying"));
     if (kind === "lip" && tally.lipDepth !== undefined) {
       lines.push(t("split.lipMadeShallower", { depth: formatLengthWithUnit(tally.lipDepth, workspace) }));
     }
@@ -148,6 +164,8 @@ export function splitConnectorSummary(
           ? tPlural(tally.tooSmall, "split.lipTooSmallOne", "split.lipTooSmallMany")
           : teeth
             ? tPlural(tally.tooSmall, "split.teethTooSmallOne", "split.teethTooSmallMany")
+          : snaps
+            ? tPlural(tally.tooSmall, "split.snapsTooSmallOne", "split.snapsTooSmallMany")
             : tPlural(tally.tooSmall, "split.connectorsTooSmallOne", "split.connectorsTooSmallMany"));
     }
   }
@@ -1008,6 +1026,47 @@ export function SplitPanel({
             <span>{t("magnetPocket.well")}</span>
           </label>
           <span className="shell-openings-summary">{magnetPocketSummary(splitMagnetPocket(connectors), workspace)}</span>
+        </>) : connectors.kind === "snaps" ? (<>
+          <EdgeModifierSlider
+            label={t("split.snapDepth")}
+            value={connectors.snapDepth}
+            min={MIN_SNAP_DEPTH}
+            max={MAX_SNAP_DEPTH}
+            step={0.5}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ snapDepth: value })}
+          />
+          <EdgeModifierSlider
+            label={t("split.snapThickness")}
+            value={connectors.snapThickness}
+            min={MIN_SNAP_THICKNESS}
+            max={MAX_SNAP_THICKNESS}
+            step={0.1}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ snapThickness: value })}
+          />
+          <EdgeModifierSlider
+            label={t("split.snapHold")}
+            value={connectors.snapHold}
+            min={MIN_SNAP_HOLD}
+            max={MAX_SNAP_HOLD}
+            step={0.05}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onConnectorsChange({ snapHold: value })}
+          />
+          <span className="shell-openings-summary">{t("split.snapHoldHint")}</span>
+          {/* How far the fins bend on the way in, where that is more than PLA takes (snapFit.ts has the same limits). */}
+          {(() => {
+            const strain = snapFinMeasures(connectors).strain;
+            if (strain <= SNAP_FIT_STRAIN_PLA) return null;
+            return <span className="shell-openings-summary">{t(strain > SNAP_FIT_STRAIN_TOUGH ? "split.snapStrainHigh" : "split.snapStrainTough", { strain: (strain * 100).toFixed(1) })}</span>;
+          })()}
         </>) : (<>
           {connectors.kind === "dowels" ? (
             // Pieces of filament as the dowels, for a plate too thin for a printed one (Discussion #1986).
