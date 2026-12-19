@@ -2628,8 +2628,10 @@ export const EXACT_SINCE_MESH_NUMBERED: ReadonlySet<WorkplaneShape["kind"]> = ne
  */
 export function hasExactSinceMeshNumberedPart(shape: WorkplaneShape): boolean {
   if (EXACT_SINCE_MESH_NUMBERED.has(shape.kind)) return cadModifierEnclosureForShape(shape) !== null;
-  const opened = shape.groupOperation !== "hull" && shape.groupOperation !== "intersection" && shape.groupOperation !== "loft";
-  return opened && Boolean(shape.groupedShapes?.some(hasExactSinceMeshNumberedPart));
+  if (!shape.groupedShapes?.length) return false;
+  if (shape.groupOperation === "hull" || shape.groupOperation === "intersection" || shape.groupOperation === "loft") return false;
+  if ((shape.importedMesh && shape.edgeTreatments?.length) || shape.cadBrep || shapeHasShapeDeform(shape) || shape.surfaceTexture || shape.cylinderWrap || shape.vase) return false;
+  return shape.groupedShapes.some((child) => !child.hidden && hasExactSinceMeshNumberedPart(child));
 }
 
 /** A stored edge treatment whose edge numbers belong to the mesh body these shapes had before. */
