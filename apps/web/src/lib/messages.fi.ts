@@ -7455,6 +7455,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "error.stepExport": "STEP-vienti epäonnistui.",
   "error.stlExportLimit": "Suunnitelmassa on liikaa kolmioita binääriseen STL-tiedostoon.",
   "error.threemfExportEmpty": "3MF-vienti vaatii vähintään yhden kolmioita sisältävän kappaleen.",
+  "error.meshExportEmpty": "{format}-vienti vaatii vähintään yhden kolmioita sisältävän kappaleen.",
   "error.notOneBody": "Muotoa ei voitu rakentaa yhtenä kappaleena näillä arvoilla. Muuta arvoja hieman ja yritä uudelleen.",
   "error.projectAssetType": "Tätä tiedostotyyppiä ei tueta suunnitelmassa.",
   "error.noLocalDatabase": "Tämä selain ei säilytä paikallista tietokantaa.",

@@ -7458,6 +7458,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "error.stepExport": "L'exportation STEP a échoué.",
   "error.stlExportLimit": "Le dessin comporte trop de triangles pour un fichier STL binaire.",
   "error.threemfExportEmpty": "Une exportation 3MF nécessite au moins un corps avec des triangles.",
+  "error.meshExportEmpty": "Une exportation {format} nécessite au moins un corps avec des triangles.",
   "error.notOneBody": "La forme n'a pas pu être construite en un seul corps avec ces valeurs. Modifiez un peu les valeurs et réessayez.",
   "error.projectAssetType": "Ce type de fichier n'est pas pris en charge dans une conception.",
   "error.noLocalDatabase": "Ce navigateur ne conserve aucune base de données locale.",

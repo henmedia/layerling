@@ -7463,6 +7463,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "error.stepExport": "STEP 导出失败。",
   "error.stlExportLimit": "设计的三角面过多，无法写入二进制 STL 文件。",
   "error.threemfExportEmpty": "导出 3MF 至少需要一个带三角面的实体。",
+  "error.meshExportEmpty": "导出 {format} 至少需要一个带三角面的实体。",
   "error.notOneBody": "用这些数值无法把该形状构建成一个整体。请稍微调整数值后再试。",
   "error.projectAssetType": "设计不支持这种文件。",
   "error.noLocalDatabase": "此浏览器没有本地数据库。",

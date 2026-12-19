@@ -273,9 +273,11 @@ function writeObj(meshes: readonly ObjExportBody[], line: (text: string) => void
   line("# Layerling OBJ export");
   line("# Z-up, millimetres");
   let offset = 1;
+  let faceCount = 0;
 
   meshes.forEach((mesh) => {
     const welded = weldExportBody(mesh);
+    faceCount += welded.faceCount;
     const color = objVertexColor(mesh.color);
     const faceColors = "faceColors" in mesh ? mesh.faceColors : undefined;
     // OBJ has colours per point only: with colours per face, a point takes the colour of the
@@ -299,6 +301,10 @@ function writeObj(meshes: readonly ObjExportBody[], line: (text: string) => void
     }
     offset += welded.vertexCount;
   });
+
+  if (faceCount === 0) {
+    throw new Error("OBJ export needs at least one body with triangles");
+  }
 }
 
 export function exportMeshesToObj(meshes: readonly ObjExportBody[]) {

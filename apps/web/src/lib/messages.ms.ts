@@ -7455,6 +7455,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "error.stepExport": "Eksport STEP gagal.",
   "error.stlExportLimit": "Reka bentuk ini mempunyai terlalu banyak segi tiga untuk fail STL binari.",
   "error.threemfExportEmpty": "Eksport 3MF memerlukan sekurang-kurangnya satu badan yang mempunyai segi tiga.",
+  "error.meshExportEmpty": "Eksport {format} memerlukan sekurang-kurangnya satu badan yang mempunyai segi tiga.",
   "error.notOneBody": "Bentuk ini tidak dapat dibina sebagai satu badan dengan nilai-nilai ini. Ubah nilai sedikit dan cuba lagi.",
   "error.projectAssetType": "Jenis fail ini tidak disokong dalam reka bentuk.",
   "error.noLocalDatabase": "Pelayar ini tidak menyimpan pangkalan data setempat.",

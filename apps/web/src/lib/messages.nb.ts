@@ -7455,6 +7455,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "error.stepExport": "STEP-eksporten mislyktes.",
   "error.stlExportLimit": "Designet har for mange trekanter for en binær STL-fil.",
   "error.threemfExportEmpty": "En 3MF-eksport krever minst ett legeme med trekanter.",
+  "error.meshExportEmpty": "En {format}-eksport krever minst ett legeme med trekanter.",
   "error.notOneBody": "Formen kunne ikke bygges som ett legeme med disse verdiene. Endre verdiene litt og prøv igjen.",
   "error.projectAssetType": "Denne filtypen støttes ikke i et design.",
   "error.noLocalDatabase": "Denne nettleseren har ingen lokal database.",

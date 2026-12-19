@@ -7133,6 +7133,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "error.stepExport": "STEP-eksporten fejlede.",
   "error.stlExportLimit": "Designet har for mange trekanter til en binær STL-fil.",
   "error.threemfExportEmpty": "En 3MF-eksport kræver mindst én form med trekanter.",
+  "error.meshExportEmpty": "En {format}-eksport kræver mindst én form med trekanter.",
   "error.notOneBody": "Formen kunne ikke bygges som ét legeme med disse værdier. Ændr værdierne lidt, og prøv igen.",
   "error.projectAssetType": "Denne type fil understøttes ikke i et design.",
   "error.noLocalDatabase": "Denne browser har ingen lokal database.",

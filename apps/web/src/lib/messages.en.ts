@@ -7479,6 +7479,7 @@ export const MESSAGES_EN = {
   "error.stepExport": "The STEP export failed.",
   "error.stlExportLimit": "The design has too many triangles for a binary STL file.",
   "error.threemfExportEmpty": "A 3MF export needs at least one body with triangles.",
+  "error.meshExportEmpty": "{format} export needs at least one body with triangles.",
   "error.notOneBody": "This shape could not be built as one body with these values. Change the values a little and try again.",
   "error.projectAssetType": "This kind of file is not supported in a design.",
   "error.noLocalDatabase": "This browser keeps no local database.",

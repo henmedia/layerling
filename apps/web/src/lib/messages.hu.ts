@@ -7461,6 +7461,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "error.stepExport": "A STEP-exportálás nem sikerült.",
   "error.stlExportLimit": "A tervben túl sok háromszög van egy bináris STL-fájlhoz.",
   "error.threemfExportEmpty": "Egy 3MF-exporthoz legalább egy háromszögekből álló test kell.",
+  "error.meshExportEmpty": "Egy {format}-exporthoz legalább egy háromszögekből álló test kell.",
   "error.notOneBody": "Ezekkel az értékekkel ez az alakzat nem építhető fel egyetlen testként. Módosítsd kissé az értékeket, és próbáld újra.",
   "error.projectAssetType": "Ez a fájlfajta nem támogatott egy tervben.",
   "error.noLocalDatabase": "Ez a böngésző nem tart fenn helyi adatbázist.",

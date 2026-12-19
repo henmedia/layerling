@@ -7463,6 +7463,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "error.stepExport": "STEPのエクスポートに失敗しました。",
   "error.stlExportLimit": "このデザインはバイナリSTLファイルには三角形が多すぎます。",
   "error.threemfExportEmpty": "3MFのエクスポートには、三角形を持つボディが少なくとも1つ必要です。",
+  "error.meshExportEmpty": "{format}のエクスポートには、三角形を持つボディが少なくとも1つ必要です。",
   "error.notOneBody": "この値では、図形を1つの立体として作れませんでした。値を少し変えて、もう一度試してください。",
   "error.projectAssetType": "この種類のファイルは、デザインでは使えません。",
   "error.noLocalDatabase": "このブラウザーにはローカルデータベースがありません。",

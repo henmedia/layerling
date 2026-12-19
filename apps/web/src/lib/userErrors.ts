@@ -166,7 +166,9 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /does not enclose a non-zero volume/i, key: "error.meshNoVolume" },
   { pattern: /SVG projection (contains no readable contours|does not enclose)|DXF export contains no readable contours|SVG top view contains no visible edges/i, key: "error.svgProjectionEmpty" },
   { pattern: /Top view of (.+) has no exportable area/i, key: "error.svgProjectionBodyEmpty", values: (m) => ({ name: m[1] }) },
-  // OBJ, STL, 3MF, STEP import
+  // OBJ, STL, 3MF, STEP export & import
+  { pattern: /(STL|OBJ) export needs at least one body/i, key: "error.meshExportEmpty", values: (m) => ({ format: m[1].toUpperCase() }) },
+  { pattern: /3MF export needs at least one body/i, key: "error.threemfExportEmpty" },
   { pattern: /^OBJ (has no readable mesh geometry|geometry is empty)/i, key: "error.objEmpty" },
   { pattern: /^OBJ /i, key: "error.objBroken" },
   { pattern: /^STL (has no readable geometry|geometry is empty)/i, key: "error.stlEmpty" },
@@ -180,7 +182,6 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /STEP file has no solid geometry/i, key: "error.stepNoSolid" },
   { pattern: /STEP export failed/i, key: "error.stepExport" },
   { pattern: /STL export exceeds/i, key: "error.stlExportLimit" },
-  { pattern: /3MF export needs at least one body/i, key: "error.threemfExportEmpty" },
   { pattern: /could not be built as one body/i, key: "error.notOneBody" },
   { pattern: /Unsupported project asset type/i, key: "error.projectAssetType" },
   // my shapes and storage

@@ -7651,6 +7651,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.stepExport": "Exportul STEP a eșuat.",
   "error.stlExportLimit": "Proiectul are prea multe triunghiuri pentru un fișier STL binar.",
   "error.threemfExportEmpty": "Un export 3MF are nevoie de cel puțin un corp cu triunghiuri.",
+  "error.meshExportEmpty": "Un export {format} are nevoie de cel puțin un corp cu triunghiuri.",
   "error.notOneBody": "Cu aceste valori, forma nu a putut fi construită ca un singur corp. Schimbă puțin valorile și încearcă din nou.",
   "error.projectAssetType": "Acest tip de fișier nu este acceptat într-un proiect.",
   "error.noLocalDatabase": "Acest browser nu păstrează nicio bază de date locală.",

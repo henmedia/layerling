@@ -7635,6 +7635,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.stepExport": "ייצוא ה-STEP נכשל.",
   "error.stlExportLimit": "לעיצוב יש יותר מדי משולשים לקובץ STL בינארי.",
   "error.threemfExportEmpty": "ייצוא 3MF צריך לפחות גוף אחד עם משולשים.",
+  "error.meshExportEmpty": "ייצוא {format} צריך לפחות גוף אחד עם משולשים.",
   "error.notOneBody": "לא ניתן היה לבנות את הצורה כגוף אחד עם הערכים האלה. שנה מעט את הערכים ונסה שוב.",
   "error.projectAssetType": "סוג הקובץ הזה לא נתמך בעיצוב.",
   "error.noLocalDatabase": "הדפדפן הזה לא שומר מסד נתונים מקומי.",

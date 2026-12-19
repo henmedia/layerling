@@ -7622,6 +7622,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "error.stepExport": "Export STEP se nezdařil.",
   "error.stlExportLimit": "Projekt má příliš mnoho trojúhelníků pro binární STL.",
   "error.threemfExportEmpty": "Export 3MF vyžaduje alespoň jedno těleso s trojúhelníky.",
+  "error.meshExportEmpty": "Export {format} vyžaduje alespoň jedno těleso s trojúhelníky.",
   "error.notOneBody": "Tvar se s těmito hodnotami nepodařilo sestavit jako jedno těleso. Změňte hodnoty trochu a zkuste to znovu.",
   "error.projectAssetType": "Tento typ souboru není v projektu podporován.",
   "error.noLocalDatabase": "Tento prohlížeč nemá místní databázi.",

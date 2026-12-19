@@ -7479,6 +7479,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "error.stepExport": "De STEP-export is mislukt.",
   "error.stlExportLimit": "Het ontwerp heeft te veel driehoeken voor een binair STL-bestand.",
   "error.threemfExportEmpty": "Een 3MF-export heeft minstens één lichaam met driehoeken nodig.",
+  "error.meshExportEmpty": "Een {format}-export heeft minstens één lichaam met driehoeken nodig.",
   "error.notOneBody": "Met deze waarden kon de vorm niet als één lichaam worden gebouwd. Pas de waarden een beetje aan en probeer het opnieuw.",
   "error.projectAssetType": "Dit soort bestand wordt niet ondersteund in een ontwerp.",
   "error.noLocalDatabase": "Deze browser heeft geen lokale database.",

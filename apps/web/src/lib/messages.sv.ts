@@ -7551,6 +7551,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "error.stepExport": "STEP-exporten misslyckades.",
   "error.stlExportLimit": "Designen har för många trianglar för en binär STL-fil.",
   "error.threemfExportEmpty": "En 3MF-export kräver minst en kropp med trianglar.",
+  "error.meshExportEmpty": "En {format}-export kräver minst en kropp med trianglar.",
   "error.notOneBody": "Formen kunde inte byggas som en kropp med de här värdena. Ändra värdena lite och försök igen.",
   "error.projectAssetType": "Den här typen av fil stöds inte i en design.",
   "error.noLocalDatabase": "Den här webbläsaren har ingen lokal databas.",

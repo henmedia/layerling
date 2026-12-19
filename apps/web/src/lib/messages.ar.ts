@@ -8056,6 +8056,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.stepExport": "فشل تصدير STEP.",
   "error.stlExportLimit": "التصميم يحتوي على مثلثات كثيرة جدًا لملف STL ثنائي.",
   "error.threemfExportEmpty": "تصدير 3MF يحتاج إلى جسم واحد على الأقل فيه مثلثات.",
+  "error.meshExportEmpty": "تصدير {format} يحتاج إلى جسم واحد على الأقل فيه مثلثات.",
   "error.notOneBody": "تعذّر بناء هذا الشكل كجسم واحد بهذه القيم. غيّر القيم قليلًا وحاول مرة أخرى.",
   "error.projectAssetType": "هذا النوع من الملفات غير مدعوم في التصميم.",
   "error.noLocalDatabase": "هذا المتصفح لا يحتفظ بقاعدة بيانات محلية.",

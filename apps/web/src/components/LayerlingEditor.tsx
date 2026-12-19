@@ -2167,6 +2167,7 @@ async function silhouetteLoops(shapes: WorkplaneShape[], cutMeshes: ReadonlyArra
       created.push(projection);
       sections.push(projection);
     }
+    if (sections.length === 0) return { loops: [], bridgeCount: 0, unheldCount: 0 };
     const joined = runtime.CrossSection.union(sections);
     created.push(joined);
     const bridged = withStencilBridges(runtime, joined, bridges, created);
@@ -26838,7 +26839,8 @@ export function LayerlingEditor({
       }
       const count = Object.keys(files).length;
       if (count === 0) {
-        setNotice(t("status.addSolidBeforeExport"));
+        const { hiddenNote } = visibleExportShapes(shapesRef.current);
+        setNotice(hiddenNote ? t("status.exportOnlyHidden") : t("status.addSolidBeforeExport"));
         return;
       }
       // Pinned mtime (as in threemfExport.ts) so exporting the same plates twice gives byte-identical ZIP files.

@@ -7537,6 +7537,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "error.stepExport": "Esportazione STEP non riuscita.",
   "error.stlExportLimit": "Il progetto contiene troppi triangoli per un file STL binario.",
   "error.threemfExportEmpty": "Per esportare in 3MF è necessario almeno un corpo contenente triangoli.",
+  "error.meshExportEmpty": "Per esportare in {format} è necessario almeno un corpo contenente triangoli.",
   "error.notOneBody": "Con questi valori la forma non si è potuta costruire come un unico corpo. Cambia un poco i valori e riprova.",
   "error.projectAssetType": "Questo tipo di file non è supportato in un progetto.",
   "error.noLocalDatabase": "Questo browser non dispone di un database locale.",

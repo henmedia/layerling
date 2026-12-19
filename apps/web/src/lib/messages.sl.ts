@@ -6247,6 +6247,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.stepExport": "Izvoz STEP ni uspel.",
   "error.stlExportLimit": "Projekt ima preveč trikotnikov za dvojiško datoteko STL.",
   "error.threemfExportEmpty": "Izvoz 3MF potrebuje vsaj eno telo s trikotniki.",
+  "error.meshExportEmpty": "Izvoz {format} potrebuje vsaj eno telo s trikotniki.",
   "error.notOneBody": "S temi vrednostmi oblike ni bilo mogoče zgraditi kot enega telesa. Malo spremeni vrednosti in poskusi znova.",
   "error.projectAssetType": "Ta vrsta datoteke v projektu ni podprta.",
   "error.noLocalDatabase": "Program nima lokalne zbirke podatkov.",

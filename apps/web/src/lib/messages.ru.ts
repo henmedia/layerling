@@ -8167,6 +8167,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.stepExport": "Экспорт в STEP не удался.",
   "error.stlExportLimit": "В проекте слишком много треугольников для двоичного файла STL.",
   "error.threemfExportEmpty": "Для экспорта в 3MF нужно хотя бы одно тело с треугольниками.",
+  "error.meshExportEmpty": "Для экспорта в {format} нужно хотя бы одно тело с треугольниками.",
   "error.notOneBody": "С этими значениями форму не удалось построить как одно тело. Немного измените значения и попробуйте снова.",
   "error.projectAssetType": "Такой тип файлов в проекте не поддерживается.",
   "error.noLocalDatabase": "Этот браузер не хранит локальную базу данных.",

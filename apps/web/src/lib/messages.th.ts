@@ -7455,6 +7455,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "error.stepExport": "ส่งออก STEP ไม่สำเร็จ",
   "error.stlExportLimit": "ดีไซน์มีสามเหลี่ยมมากเกินไปสำหรับไฟล์ STL แบบไบนารี",
   "error.threemfExportEmpty": "การส่งออก 3MF ต้องมีชิ้นงานที่มีสามเหลี่ยมอย่างน้อยหนึ่งชิ้น",
+  "error.meshExportEmpty": "การส่งออก {format} ต้องมีชิ้นงานที่มีสามเหลี่ยมอย่างน้อยหนึ่งชิ้น",
   "error.notOneBody": "ไม่สามารถสร้างรูปทรงนี้เป็นชิ้นเดียวด้วยค่าเหล่านี้ได้ ลองปรับค่าเล็กน้อยแล้วลองอีกครั้ง",
   "error.projectAssetType": "ดีไซน์ไม่รองรับไฟล์ชนิดนี้",
   "error.noLocalDatabase": "เบราว์เซอร์นี้ไม่มีฐานข้อมูลในเครื่อง",

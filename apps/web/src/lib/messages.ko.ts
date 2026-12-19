@@ -7455,6 +7455,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "error.stepExport": "STEP 내보내기에 실패했습니다.",
   "error.stlExportLimit": "바이너리 STL 파일로 내보내기에 디자인의 삼각형 수가 너무 많습니다.",
   "error.threemfExportEmpty": "3MF 내보내기에는 삼각형이 있는 바디가 하나 이상 필요합니다.",
+  "error.meshExportEmpty": "{format} 내보내기에는 삼각형이 있는 바디가 하나 이상 필요합니다.",
   "error.notOneBody": "이 값으로는 도형을 하나의 입체로 만들 수 없었습니다. 값을 조금 바꿔 다시 시도하세요.",
   "error.projectAssetType": "이 파일 형식은 디자인에서 지원되지 않습니다.",
   "error.noLocalDatabase": "이 브라우저는 로컬 데이터베이스를 지원하지 않습니다.",

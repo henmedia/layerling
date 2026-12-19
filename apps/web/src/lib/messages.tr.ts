@@ -7455,6 +7455,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "error.stepExport": "STEP dışa aktarımı başarısız oldu.",
   "error.stlExportLimit": "Tasarımda ikili bir STL dosyası için çok fazla üçgen var.",
   "error.threemfExportEmpty": "3MF dışa aktarımı için üçgenleri olan en az bir gövde gerekir.",
+  "error.meshExportEmpty": "{format} dışa aktarımı için üçgenleri olan en az bir gövde gerekir.",
   "error.notOneBody": "Bu şekil bu değerlerle tek bir gövde olarak oluşturulamadı. Değerleri biraz değiştirip tekrar deneyin.",
   "error.projectAssetType": "Bu tür dosya bir tasarımda desteklenmiyor.",
   "error.noLocalDatabase": "Bu tarayıcı yerel veritabanı tutmuyor.",

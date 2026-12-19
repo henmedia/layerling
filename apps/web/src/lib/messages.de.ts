@@ -7478,6 +7478,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "error.stepExport": "Der STEP-Export ist fehlgeschlagen.",
   "error.stlExportLimit": "Der Entwurf hat zu viele Dreiecke für eine binäre STL-Datei.",
   "error.threemfExportEmpty": "Für den 3MF-Export braucht es mindestens einen Körper mit Dreiecken.",
+  "error.meshExportEmpty": "Für den {format}-Export braucht es mindestens einen Körper mit Dreiecken.",
   "error.notOneBody": "Mit diesen Werten ließ sich die Form nicht als ein Körper bauen. Ändere die Werte ein wenig und versuche es noch einmal.",
   "error.projectAssetType": "Dieser Dateityp wird im Entwurf nicht unterstützt.",
   "error.noLocalDatabase": "Dieser Browser bietet keine lokale Datenbank.",

@@ -7819,6 +7819,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.stepExport": "Eksport STEP się nie powiódł.",
   "error.stlExportLimit": "Projekt ma za dużo trójkątów jak na binarny plik STL.",
   "error.threemfExportEmpty": "Eksport 3MF wymaga co najmniej jednej bryły z trójkątami.",
+  "error.meshExportEmpty": "Eksport {format} wymaga co najmniej jednej bryły z trójkątami.",
   "error.notOneBody": "Przy tych wartościach nie udało się zbudować kształtu jako jednej bryły. Zmień nieco wartości i spróbuj ponownie.",
   "error.projectAssetType": "Ten rodzaj pliku nie jest obsługiwany w projekcie.",
   "error.noLocalDatabase": "Ta przeglądarka nie przechowuje lokalnej bazy danych.",
