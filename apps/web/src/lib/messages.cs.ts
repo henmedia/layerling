@@ -6350,6 +6350,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "vaseCheck.slopeLimited": "Spád omezen na {slope} mm (dno {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Odtokové otvory jsou jen u duté vázy.",
   "vaseCheck.notchFoot": "Štěrbina pro kabel ({height} mm vysoká) potřebuje dutou patku nejméně {foot} mm.",
+  "vaseCheck.notchHeight": "Štěrbina pro kabel ({height} mm vysoká) potřebuje výšku nejméně {min} mm.",
+  "vaseCheck.teapotTooShort": "Nad dnem nezbývá dost výšky pro víko konvice.",
   "vaseCheck.cutoutNeedsHollow": "Prolamovaná stěna je jen u duté vázy (provedení „{hollow}“).",
   "vaseCheck.cutoutLowpoly": "Prolamovaná stěna nejde dohromady s fasetami.",
   "vaseCheck.cutoutZoneSmall": "Oblast pro otvory je příliš malá – „{from}“ a „{to}“ dejte dál od sebe.",

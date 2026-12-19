@@ -6100,6 +6100,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "vaseCheck.slopeLimited": "Helning begrenset til {slope} mm (bunn {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Dreneringshull er bare for en hul vase.",
   "vaseCheck.notchFoot": "Kabelsporet ({height} mm høyt) krever en hul fot på minst {foot} mm.",
+  "vaseCheck.notchHeight": "Kabelsporet ({height} mm høyt) krever en høyde på minst {min} mm.",
+  "vaseCheck.teapotTooShort": "Det er ikke nok høyde over bunnen til tekannelokket.",
   "vaseCheck.cutoutNeedsHollow": "Åpen vegg er bare for en hul vase (legeme «{hollow}»).",
   "vaseCheck.cutoutLowpoly": "Åpen vegg passer ikke sammen med fasetter.",
   "vaseCheck.cutoutZoneSmall": "Båndet for åpningene er for smalt – sett «{from}» og «{to}» lenger fra hverandre.",

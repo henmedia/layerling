@@ -6197,6 +6197,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "vaseCheck.slopeLimited": "Pendiente limitada a {slope} mm (fondo de {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Los orificios de drenaje solo son para un jarrón hueco.",
   "vaseCheck.notchFoot": "La ranura para el cable ({height} mm de alto) necesita un pie hueco de al menos {foot} mm.",
+  "vaseCheck.notchHeight": "La ranura para el cable ({height} mm de alto) necesita una altura de al menos {min} mm.",
+  "vaseCheck.teapotTooShort": "No queda suficiente altura sobre el fondo para la tapa de tetera.",
   "vaseCheck.cutoutNeedsHollow": "La pared calada solo es para un jarrón hueco (cuerpo «{hollow}»).",
   "vaseCheck.cutoutLowpoly": "La pared calada no es compatible con las facetas.",
   "vaseCheck.cutoutZoneSmall": "La franja de las aberturas es demasiado pequeña: separa más «{from}» y «{to}».",

@@ -6261,6 +6261,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vaseCheck.slopeLimited": "השיפוע הוגבל ל-{slope} מ״מ (תחתית {floor} מ״מ).",
   "vaseCheck.drainsNeedHollow": "חורי ניקוז מיועדים רק לאגרטל חלול.",
   "vaseCheck.notchFoot": "חריץ הכבל (בגובה {height} מ״מ) צריך בסיס חלול של {foot} מ״מ לפחות.",
+  "vaseCheck.notchHeight": "חריץ הכבל (בגובה {height} מ״מ) צריך גובה של {min} מ״מ לפחות.",
+  "vaseCheck.teapotTooShort": "אין מספיק גובה מעל התחתית למכסה הקנקן.",
   "vaseCheck.cutoutNeedsHollow": "דופן פתוחה מיועדת רק לאגרטל חלול (גוף «{hollow}»).",
   "vaseCheck.cutoutLowpoly": "דופן פתוחה לא מתאימה לפאות.",
   "vaseCheck.cutoutZoneSmall": "הרצועה לפתחים קטנה מדי – יש להרחיק את «{from}» ו«{to}» זה מזה.",

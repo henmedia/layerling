@@ -6100,6 +6100,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "vaseCheck.slopeLimited": "Eğim {slope} mm ile sınırlandırıldı (taban {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Tahliye delikleri yalnızca içi boş bir vazo içindir.",
   "vaseCheck.notchFoot": "Kablo yuvası ({height} mm yüksekliğinde) için en az {foot} mm'lik içi boş bir ayak gerekir.",
+  "vaseCheck.notchHeight": "Kablo yuvası ({height} mm yüksekliğinde) için en az {min} mm yükseklik gerekir.",
+  "vaseCheck.teapotTooShort": "Tabanın üzerinde çaydanlık kapağı için yeterli yükseklik kalmıyor.",
   "vaseCheck.cutoutNeedsHollow": "Açık duvar yalnızca içi boş bir vazo içindir (gövde \"{hollow}\").",
   "vaseCheck.cutoutLowpoly": "Açık duvar fasetlerle birlikte kullanılamaz.",
   "vaseCheck.cutoutZoneSmall": "Açıklıklar için ayrılan bant çok dar – \"{from}\" ve \"{to}\" değerlerini birbirinden uzaklaştırın.",

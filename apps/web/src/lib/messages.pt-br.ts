@@ -6106,6 +6106,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "vaseCheck.slopeLimited": "Inclinação limitada a {slope} mm (fundo de {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Furos de drenagem são só para vasos ocos.",
   "vaseCheck.notchFoot": "O rasgo para o cabo ({height} mm de altura) precisa de um pé oco de pelo menos {foot} mm.",
+  "vaseCheck.notchHeight": "O rasgo para o cabo ({height} mm de altura) precisa de uma altura de pelo menos {min} mm.",
+  "vaseCheck.teapotTooShort": "Não sobra altura suficiente acima do fundo para a tampa de bule.",
   "vaseCheck.cutoutNeedsHollow": "A parede perfurada é só para vasos ocos (construção \"{hollow}\").",
   "vaseCheck.cutoutLowpoly": "A parede perfurada não funciona com facetas.",
   "vaseCheck.cutoutZoneSmall": "A faixa das aberturas é pequena demais – afaste mais os valores de \"{from}\" e \"{to}\".",

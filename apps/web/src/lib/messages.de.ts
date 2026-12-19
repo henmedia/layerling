@@ -6116,6 +6116,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "vaseCheck.slopeLimited": "Gefälle auf {slope} mm begrenzt (Boden {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Ablauflöcher gibt es nur bei einer hohlen Vase.",
   "vaseCheck.notchFoot": "Für den Kabelschlitz ({height} mm hoch) braucht es einen hohlen Fuß von mindestens {foot} mm.",
+  "vaseCheck.notchHeight": "Für den Kabelschlitz ({height} mm hoch) braucht es eine Höhe von mindestens {min} mm.",
+  "vaseCheck.teapotTooShort": "Für den Teekannendeckel bleibt über dem Boden nicht genug Höhe.",
   "vaseCheck.cutoutNeedsHollow": "Eine durchbrochene Wand gibt es nur bei einer hohlen Vase (Bauart „{hollow}“).",
   "vaseCheck.cutoutLowpoly": "Eine durchbrochene Wand geht nicht zusammen mit Facetten.",
   "vaseCheck.cutoutZoneSmall": "Der Bereich für die Durchbrüche ist zu klein – „{from}“ und „{to}“ weiter auseinanderstellen.",

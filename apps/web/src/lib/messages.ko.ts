@@ -6100,6 +6100,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "vaseCheck.slopeLimited": "경사가 {slope} mm로 제한되었습니다(바닥 두께 {floor} mm).",
   "vaseCheck.drainsNeedHollow": "배수 구멍은 속이 빈 꽃병에만 사용할 수 있습니다.",
   "vaseCheck.notchFoot": "케이블 슬롯(높이 {height} mm)을 만들려면 최소 {foot} mm 이상의 속이 빈 받침(풋)이 필요합니다.",
+  "vaseCheck.notchHeight": "케이블 슬롯(높이 {height} mm)을 만들려면 최소 {min} mm 이상의 높이가 필요합니다.",
+  "vaseCheck.teapotTooShort": "바닥 위에 찻주전자 뚜껑을 둘 높이가 충분하지 않습니다.",
   "vaseCheck.cutoutNeedsHollow": "열린 벽 기능은 속이 빈 꽃병(바디 “{hollow}”)에만 사용할 수 있습니다.",
   "vaseCheck.cutoutLowpoly": "열린 벽 기능은 패싯(로우폴리) 옵션과 함께 사용할 수 없습니다.",
   "vaseCheck.cutoutZoneSmall": "개구부 영역이 너무 좁습니다. “{from}”와(과) “{to}” 간격을 더 넓게 설정하세요.",

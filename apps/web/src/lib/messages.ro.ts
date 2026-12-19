@@ -6276,6 +6276,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vaseCheck.slopeLimited": "Înclinare limitată la {slope} mm (fund {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Găurile de scurgere sunt doar pentru o vază scobită.",
   "vaseCheck.notchFoot": "Fanta pentru cablu ({height} mm înălțime) are nevoie de un picior scobit de cel puțin {foot} mm.",
+  "vaseCheck.notchHeight": "Fanta pentru cablu ({height} mm înălțime) are nevoie de o înălțime de cel puțin {min} mm.",
+  "vaseCheck.teapotTooShort": "Nu rămâne destulă înălțime deasupra fundului pentru capacul de ceainic.",
   "vaseCheck.cutoutNeedsHollow": "Un perete deschis este doar pentru o vază scobită (corp \"{hollow}\").",
   "vaseCheck.cutoutLowpoly": "Un perete deschis nu merge împreună cu fațetele.",
   "vaseCheck.cutoutZoneSmall": "Banda pentru deschideri este prea mică – setează \"{from}\" și \"{to}\" mai depărtate.",

@@ -6106,6 +6106,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "vaseCheck.slopeLimited": "A lejtés {slope} mm-re korlátozva (alj: {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Vízelvezető lyukak csak üreges vázához valók.",
   "vaseCheck.notchFoot": "A kábelréshez ({height} mm magas) legalább {foot} mm-es üreges talp kell.",
+  "vaseCheck.notchHeight": "A kábelréshez ({height} mm magas) legalább {min} mm magasság kell.",
+  "vaseCheck.teapotTooShort": "Nem marad elég magasság az alj felett a teáskannafedélhez.",
   "vaseCheck.cutoutNeedsHollow": "Áttört fal csak üreges vázához való (test: „{hollow}”).",
   "vaseCheck.cutoutLowpoly": "Az áttört fal nem fér össze a lapokkal (low poly).",
   "vaseCheck.cutoutZoneSmall": "A nyílások sávja túl kicsi – állítsd távolabbra egymástól ezeket: „{from}” és „{to}”.",

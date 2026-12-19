@@ -6117,6 +6117,8 @@ export const MESSAGES_EN = {
   "vaseCheck.slopeLimited": "Slope limited to {slope} mm (bottom {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Drain holes are only for a hollow vase.",
   "vaseCheck.notchFoot": "The cable slot ({height} mm high) needs a hollow foot of at least {foot} mm.",
+  "vaseCheck.notchHeight": "The cable slot ({height} mm high) needs a height of at least {min} mm.",
+  "vaseCheck.teapotTooShort": "There is not enough height above the bottom for the teapot lid.",
   "vaseCheck.cutoutNeedsHollow": "An open wall is only for a hollow vase (body \"{hollow}\").",
   "vaseCheck.cutoutLowpoly": "An open wall does not go together with facets.",
   "vaseCheck.cutoutZoneSmall": "The band for the openings is too small – set \"{from}\" and \"{to}\" further apart.",

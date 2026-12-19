@@ -6108,6 +6108,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "vaseCheck.slopeLimited": "かたむきを{slope} mmまでにしました（底{floor} mm）。",
   "vaseCheck.drainsNeedHollow": "水ぬきの穴は、中空の花びんだけに付けられます。",
   "vaseCheck.notchFoot": "コードのみぞ（高さ{height} mm）には、少なくとも{foot} mmの中空の足が必要です。",
+  "vaseCheck.notchHeight": "コードのみぞ（高さ{height} mm）には、少なくとも{min} mmの高さが必要です。",
+  "vaseCheck.teapotTooShort": "底の上にティーポット風のふたのための十分な高さがありません。",
   "vaseCheck.cutoutNeedsHollow": "すかしの壁は、中空の花びんだけに付けられます（作り「{hollow}」）。",
   "vaseCheck.cutoutLowpoly": "すかしの壁は、多面体といっしょには使えません。",
   "vaseCheck.cutoutZoneSmall": "穴をあける範囲がせますぎます。「{from}」と「{to}」をもっとはなしてください。",

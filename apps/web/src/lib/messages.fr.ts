@@ -6103,6 +6103,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "vaseCheck.slopeLimited": "Pente limitée à {slope} mm (fond {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Les trous d'écoulement n'existent que pour un vase creux.",
   "vaseCheck.notchFoot": "La fente pour le câble ({height} mm de haut) demande un pied creux d'au moins {foot} mm.",
+  "vaseCheck.notchHeight": "La fente pour le câble ({height} mm de haut) demande une hauteur d'au moins {min} mm.",
+  "vaseCheck.teapotTooShort": "Il ne reste pas assez de hauteur au-dessus du fond pour le couvercle de théière.",
   "vaseCheck.cutoutNeedsHollow": "Une paroi ajourée n'existe que pour un vase creux (construction « {hollow} »).",
   "vaseCheck.cutoutLowpoly": "Une paroi ajourée ne va pas avec les facettes.",
   "vaseCheck.cutoutZoneSmall": "La zone des ouvertures est trop petite – écartez davantage « {from} » et « {to} ».",

@@ -1530,6 +1530,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "vaseCheck.slopeLimited": "Hældningen i bunden er begrænset til {slope} mm (bund {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Drænhuller er kun til en hul vase.",
   "vaseCheck.notchFoot": "Kabelslidsen ({height} mm høj) kræver en hul fod på mindst {foot} mm.",
+  "vaseCheck.notchHeight": "Kabelslidsen ({height} mm høj) kræver en højde på mindst {min} mm.",
+  "vaseCheck.teapotTooShort": "Der er ikke nok højde over bunden til tekandelåget.",
   "vaseCheck.cutoutNeedsHollow": "En åben væg findes kun på en hul vase (krop „{hollow}“).",
   "vaseCheck.cutoutLowpoly": "En åben væg går ikke sammen med facetter.",
   "vaseCheck.cutoutZoneSmall": "Området til åbningerne er for lille – sæt „{from}“ og „{to}“ længere fra hinanden.",

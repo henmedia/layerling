@@ -6100,6 +6100,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "vaseCheck.slopeLimited": "จำกัดความชันที่ {slope} mm (ก้น {floor} mm)",
   "vaseCheck.drainsNeedHollow": "รูระบายน้ำใช้ได้กับแจกันกลวงเท่านั้น",
   "vaseCheck.notchFoot": "ร่องสายไฟ (สูง {height} mm) ต้องใช้ฐานกลวงอย่างน้อย {foot} mm",
+  "vaseCheck.notchHeight": "ร่องสายไฟ (สูง {height} mm) ต้องใช้ความสูงอย่างน้อย {min} mm",
+  "vaseCheck.teapotTooShort": "ความสูงเหนือพื้นไม่พอสำหรับฝากาน้ำชา",
   "vaseCheck.cutoutNeedsHollow": "ผนังเปิดใช้ได้กับแจกันกลวงเท่านั้น (ชิ้นงาน “{hollow}”)",
   "vaseCheck.cutoutLowpoly": "ผนังเปิดใช้ร่วมกับหน้าเหลี่ยมไม่ได้",
   "vaseCheck.cutoutZoneSmall": "แถบสำหรับช่องเปิดเล็กเกินไป ตั้ง “{from}” และ “{to}” ให้ห่างกันมากขึ้น",

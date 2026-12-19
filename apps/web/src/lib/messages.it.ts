@@ -6182,6 +6182,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "vaseCheck.slopeLimited": "Inclinazione limitata a {slope} mm (fondo {floor} mm).",
   "vaseCheck.drainsNeedHollow": "I fori di drenaggio sono disponibili solo per un vaso cavo.",
   "vaseCheck.notchFoot": "La fessura per il cavo (alta {height} mm) richiede un piede cavo di almeno {foot} mm.",
+  "vaseCheck.notchHeight": "La fessura per il cavo (alta {height} mm) richiede un'altezza di almeno {min} mm.",
+  "vaseCheck.teapotTooShort": "Non resta abbastanza altezza sopra il fondo per il coperchio a teiera.",
   "vaseCheck.cutoutNeedsHollow": "La parete aperta è disponibile solo per un vaso cavo (struttura \"{hollow}\").",
   "vaseCheck.cutoutLowpoly": "La parete aperta non è compatibile con le faccette.",
   "vaseCheck.cutoutZoneSmall": "La fascia destinata alle aperture è troppo piccola: aumenta la distanza tra \"{from}\" e \"{to}\".",

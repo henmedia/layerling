@@ -6100,6 +6100,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "vaseCheck.slopeLimited": "Kecerunan dihadkan kepada {slope} mm (dasar {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Lubang saliran hanya untuk pasu berongga.",
   "vaseCheck.notchFoot": "Slot kabel (tinggi {height} mm) memerlukan tapak berongga sekurang-kurangnya {foot} mm.",
+  "vaseCheck.notchHeight": "Slot kabel (tinggi {height} mm) memerlukan ketinggian sekurang-kurangnya {min} mm.",
+  "vaseCheck.teapotTooShort": "Ketinggian di atas dasar tidak mencukupi untuk penutup teko.",
   "vaseCheck.cutoutNeedsHollow": "Dinding terbuka hanya untuk pasu berongga (badan “{hollow}”).",
   "vaseCheck.cutoutLowpoly": "Dinding terbuka tidak sesuai digabungkan dengan permukaan berfaset.",
   "vaseCheck.cutoutZoneSmall": "Jalur untuk bukaan terlalu kecil – jarakkan tetapan “{from}” dan “{to}” lebih jauh.",

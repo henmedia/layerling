@@ -6189,6 +6189,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "vaseCheck.slopeLimited": "Lutningen begränsad till {slope} mm (botten {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Dräneringshål finns bara för en ihålig vas.",
   "vaseCheck.notchFoot": "Kabelurtaget ({height} mm högt) kräver en ihålig fot på minst {foot} mm.",
+  "vaseCheck.notchHeight": "Kabelurtaget ({height} mm högt) kräver en höjd på minst {min} mm.",
+  "vaseCheck.teapotTooShort": "Det finns inte tillräcklig höjd ovanför botten för tekannelocket.",
   "vaseCheck.cutoutNeedsHollow": "En öppen vägg fungerar bara för en ihålig vas (uppbyggnad \"{hollow}\").",
   "vaseCheck.cutoutLowpoly": "En öppen vägg går inte att kombinera med fasetter.",
   "vaseCheck.cutoutZoneSmall": "Zonen för öppningarna är för smal – sätt \"{from}\" och \"{to}\" längre ifrån varandra.",

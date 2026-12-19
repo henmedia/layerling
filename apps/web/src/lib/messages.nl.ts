@@ -6117,6 +6117,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "vaseCheck.slopeLimited": "Afschot beperkt tot {slope} mm (bodem {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Afvoergaten zijn er alleen bij een holle vaas.",
   "vaseCheck.notchFoot": "Voor de kabelsleuf ({height} mm hoog) is een holle voet van minstens {foot} mm nodig.",
+  "vaseCheck.notchHeight": "Voor de kabelsleuf ({height} mm hoog) is een hoogte van minstens {min} mm nodig.",
+  "vaseCheck.teapotTooShort": "Boven de bodem blijft niet genoeg hoogte over voor het theepotdeksel.",
   "vaseCheck.cutoutNeedsHollow": "Een opengewerkte wand is er alleen bij een holle vaas (bouwwijze „{hollow}”).",
   "vaseCheck.cutoutLowpoly": "Een opengewerkte wand gaat niet samen met facetten.",
   "vaseCheck.cutoutZoneSmall": "Het gebied voor de openingen is te klein – zet „{from}” en „{to}” verder uit elkaar.",

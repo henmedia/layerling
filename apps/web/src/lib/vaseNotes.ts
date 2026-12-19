@@ -164,6 +164,8 @@ const CHECKS: Note[] = [
   { pattern: new RegExp(`^Gefälle auf ${NUMBER} mm begrenzt \\(Boden ${NUMBER} mm\\)\\.$`), key: "vaseCheck.slopeLimited", params: (m) => ({ slope: number(m[1]), floor: number(m[2]) }) },
   { pattern: /^Ablauflöcher gibt es nur bei einer hohlen Vase\.$/, key: "vaseCheck.drainsNeedHollow" },
   { pattern: new RegExp(`^Für den Kabelschlitz \\(${NUMBER} mm hoch\\) braucht es einen hohlen Fuß von mindestens ${NUMBER} mm\\.$`), key: "vaseCheck.notchFoot", params: (m) => ({ height: number(m[1]), foot: number(m[2]) }) },
+  { pattern: new RegExp(`^Für den Kabelschlitz \\(${NUMBER} mm hoch\\) braucht es eine Höhe von mindestens ${NUMBER} mm\\.$`), key: "vaseCheck.notchHeight", params: (m) => ({ height: number(m[1]), min: number(m[2]) }) },
+  { pattern: /^Für den Teekannendeckel bleibt über dem Boden nicht genug Höhe\.$/, key: "vaseCheck.teapotTooShort" },
   { pattern: /^Eine durchbrochene Wand gibt es nur bei einer hohlen Vase/, key: "vaseCheck.cutoutNeedsHollow", params: () => ({ hollow: t("vase.bodyHollow") }) },
   { pattern: /^Eine durchbrochene Wand geht nicht zusammen mit Facetten\.$/, key: "vaseCheck.cutoutLowpoly" },
   { pattern: /^Der Bereich für die Durchbrüche ist zu klein/, key: "vaseCheck.cutoutZoneSmall", params: () => ({ from: t("prop.vaseCutoutFrom"), to: t("prop.vaseCutoutTo") }) },

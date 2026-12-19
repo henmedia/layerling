@@ -6545,6 +6545,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vaseCheck.slopeLimited": "Уклон ограничен {slope} мм (дно {floor} мм).",
   "vaseCheck.drainsNeedHollow": "Дренажные отверстия бывают только у полой вазы.",
   "vaseCheck.notchFoot": "Для прорези под кабель ({height} мм высотой) нужна полая ножка не меньше {foot} мм.",
+  "vaseCheck.notchHeight": "Для прорези под кабель ({height} мм высотой) нужна высота не меньше {min} мм.",
+  "vaseCheck.teapotTooShort": "Над дном не хватает высоты для крышки чайника.",
   "vaseCheck.cutoutNeedsHollow": "Ажурная стенка бывает только у полой вазы (конструкция «{hollow}»).",
   "vaseCheck.cutoutLowpoly": "Ажурная стенка не сочетается с гранями.",
   "vaseCheck.cutoutZoneSmall": "Область для отверстий слишком мала — разведите «{from}» и «{to}» дальше.",

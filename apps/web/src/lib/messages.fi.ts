@@ -6100,6 +6100,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "vaseCheck.slopeLimited": "Kaltevuus rajoitettu arvoon {slope} mm (pohja {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Vedenpoistoreiät ovat vain ontolle maljakolle.",
   "vaseCheck.notchFoot": "Johdon lovi (korkeus {height} mm) vaatii vähintään {foot} mm korkean onton jalan.",
+  "vaseCheck.notchHeight": "Johdon lovi (korkeus {height} mm) vaatii vähintään {min} mm korkeuden.",
+  "vaseCheck.teapotTooShort": "Pohjan yläpuolella ei ole tarpeeksi korkeutta teekannun kannelle.",
   "vaseCheck.cutoutNeedsHollow": "Avoin seinämä on vain ontolle maljakolle (rakenne ”{hollow}”).",
   "vaseCheck.cutoutLowpoly": "Avoin seinämä ei sovi yhteen tahkojen kanssa.",
   "vaseCheck.cutoutZoneSmall": "Aukkojen vyöhyke on liian kapea – aseta ”{from}” ja ”{to}” kauemmas toisistaan.",

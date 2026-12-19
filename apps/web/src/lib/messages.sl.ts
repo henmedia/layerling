@@ -5028,6 +5028,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vaseCheck.slopeLimited": "Naklon omejen na {slope} mm (dno {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Odtočne luknje so le pri votli vazi.",
   "vaseCheck.notchFoot": "Reža za kabel ({height} mm visoka) potrebuje votlo nogo vsaj {foot} mm.",
+  "vaseCheck.notchHeight": "Reža za kabel ({height} mm visoka) potrebuje višino vsaj {min} mm.",
+  "vaseCheck.teapotTooShort": "Nad dnom ne ostane dovolj višine za pokrov čajnika.",
   "vaseCheck.cutoutNeedsHollow": "Predrta stena je le pri votli vazi (izvedba »{hollow}«).",
   "vaseCheck.cutoutLowpoly": "Predrta stena ne gre skupaj s fasetami.",
   "vaseCheck.cutoutZoneSmall": "Območje za odprtine je premajhno – »{from}« in »{to}« postavi dlje narazen.",

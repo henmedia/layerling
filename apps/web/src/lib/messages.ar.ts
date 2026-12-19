@@ -7095,6 +7095,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vaseCheck.slopeLimited": "حُدّ الانحدار إلى {slope} مم (القاع {floor} مم).",
   "vaseCheck.drainsNeedHollow": "ثقوب التصريف للمزهرية المجوفة فقط.",
   "vaseCheck.notchFoot": "شق الكابل (بارتفاع {height} مم) يحتاج إلى قاعدة مجوفة لا تقل عن {foot} مم.",
+  "vaseCheck.notchHeight": "شق الكابل (بارتفاع {height} مم) يحتاج إلى ارتفاع لا يقل عن {min} مم.",
+  "vaseCheck.teapotTooShort": "لا يوجد ارتفاع كافٍ فوق القاعدة لغطاء إبريق الشاي.",
   "vaseCheck.cutoutNeedsHollow": "الجدار المفتوح للمزهرية المجوفة فقط (البنية \"{hollow}\").",
   "vaseCheck.cutoutLowpoly": "الجدار المفتوح لا يجتمع مع الأوجه.",
   "vaseCheck.cutoutZoneSmall": "نطاق الفتحات صغير جدًا – باعد بين \"{from}\" و\"{to}\".",

@@ -6033,6 +6033,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "vaseCheck.slopeLimited": "斜面限制為 {slope} mm（底部 {floor} mm）。",
   "vaseCheck.drainsNeedHollow": "排水孔只適用於空心花瓶。",
   "vaseCheck.notchFoot": "線纜槽（高 {height} mm）需要至少 {foot} mm 的空心底腳。",
+  "vaseCheck.notchHeight": "線纜槽（高 {height} mm）需要至少 {min} mm 的高度。",
+  "vaseCheck.teapotTooShort": "底部上方沒有足夠的高度放置茶壺蓋。",
   "vaseCheck.cutoutNeedsHollow": "開口壁只適用於空心花瓶（建構方式「{hollow}」）。",
   "vaseCheck.cutoutLowpoly": "開口壁不能與面片同時使用。",
   "vaseCheck.cutoutZoneSmall": "開口所在的區域太小——請把「{from}」和「{to}」拉開一些。",

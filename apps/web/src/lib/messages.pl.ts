@@ -6344,6 +6344,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vaseCheck.slopeLimited": "Spadek ograniczony do {slope} mm (dno {floor} mm).",
   "vaseCheck.drainsNeedHollow": "Otwory odpływowe są tylko dla pustego wazonu.",
   "vaseCheck.notchFoot": "Wycięcie na kabel (wysokość {height} mm) wymaga pustej stopki o wysokości co najmniej {foot} mm.",
+  "vaseCheck.notchHeight": "Wycięcie na kabel (wysokość {height} mm) wymaga wysokości co najmniej {min} mm.",
+  "vaseCheck.teapotTooShort": "Nad dnem nie zostaje dość wysokości na pokrywkę do dzbanka.",
   "vaseCheck.cutoutNeedsHollow": "Ażurowa ścianka jest tylko dla pustego wazonu (budowa „{hollow}”).",
   "vaseCheck.cutoutLowpoly": "Ażurowa ścianka nie łączy się z fasetami.",
   "vaseCheck.cutoutZoneSmall": "Pas na otwory jest za mały: ustaw „{from}” i „{to}” dalej od siebie.",
