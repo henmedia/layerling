@@ -248,10 +248,10 @@ export function plateOverhangs(
   }
   const result: BedOverhang[] = [];
   for (const [index, onPlate] of [...byPlate.entries()].sort((a, b) => a[0] - b[0])) {
-    const originals = new Map(onPlate.map((shape) => [shape.id, shape]));
-    const moved = onPlate.map((shape) => shapeMovedBetweenPlates(workspace, shape, index, 0));
-    for (const overhang of bedOverhangs(moved, printer.width, printer.depth, printer.height, printer.round)) {
-      result.push({ ...overhang, shape: originals.get(overhang.shape.id) ?? overhang.shape });
+    const ox = plateCenterX(workspace, index);
+    const oz = plateCenterZ(workspace, index);
+    for (const overhang of bedOverhangs(onPlate, printer.width, printer.depth, printer.height, printer.round, ox, oz)) {
+      result.push(overhang);
     }
   }
   return result;
