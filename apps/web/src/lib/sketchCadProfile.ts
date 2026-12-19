@@ -211,16 +211,69 @@ function isSimplePath(path: OrderedCadSketchPath) {
   return true;
 }
 
-/** Whether the plain walk put every line on a simple closed outline, so nothing goes missing or pinches. */
+/** Whether the plain walk put every line on a closed outline, so nothing goes missing. */
 function takesEverySide(paths: OrderedCadSketchPath[]) {
-  return paths.every((path) => path.closed && isSimplePath(path));
+  return paths.every((path) => path.closed);
+}
+
+type PathPoly = { path: OrderedCadSketchPath; polygon: Array<{ x: number; z: number }>; area: number; box: OutlineBox };
+
+function pathPoly(path: OrderedCadSketchPath): PathPoly {
+  const polygon = sampledPath(path);
+  return { path, polygon, area: Math.abs(signedArea(polygon)), box: outlineBox(polygon) };
+}
+
+function polyContains(outer: PathPoly, inner: PathPoly) {
+  return outer.area > inner.area && boxWithin(inner.box, outer.box) && polygonInside(inner.polygon, outer.polygon);
+}
+
+/**
+ * Splits a closed walk that pinches at a shared vertex (figure-8, bow-tie) only when its loops are plain,
+ * non-nested rings at even nesting depth. A hole touching its outline or a figure-8 hole inside another outline
+ * stays one wire (matching main), since OCCT rejects coincident vertices across separate hole wires.
+ */
+function splitNonNestedPinchedPaths(profile: SketchProfile, plain: OrderedCadSketchPath[]): OrderedCadSketchPath[] {
+  if (plain.every(isSimplePath)) return plain;
+  const pointById = sketchPointsById(profile);
+  let otherPolys: PathPoly[] | null = null;
+  const polysOfPlain = () => (otherPolys ??= plain.map(pathPoly).filter((entry) => entry.polygon.length >= 3 && entry.area > 1e-8));
+  return plain.flatMap((path) => {
+    if (isSimplePath(path)) return [path];
+    const sides = path.steps.map((step) => step.segment);
+    const { loops, ambiguous } = sketchJunctions(sides);
+    if (ambiguous.length > 0 || loops.length < 2) return [path];
+    const rings = loops.flatMap((loop) => {
+      const own = new Set(loop);
+      return walkSketchPaths(profile, sides.filter((segment) => own.has(segment.id)), pointById);
+    });
+    if (rings.length < 2 || !rings.every((ring) => ring.closed)) return [path];
+    const ringPolys = rings.map(pathPoly);
+    if (ringPolys.some((entry) => entry.polygon.length < 3 || entry.area <= 1e-8)) return [path];
+    // Keep nested touching loops (e.g. a hole touching its outline at a vertex) as one pinched wire.
+    for (let outerIndex = 0; outerIndex < ringPolys.length; outerIndex += 1) {
+      for (let innerIndex = 0; innerIndex < ringPolys.length; innerIndex += 1) {
+        if (outerIndex !== innerIndex && polyContains(ringPolys[outerIndex], ringPolys[innerIndex])) return [path];
+      }
+    }
+    // Keep a pinched hole inside a separate outer outline as one pinched hole wire.
+    if (plain.length > 1) {
+      const others = polysOfPlain().filter((entry) => entry.path !== path);
+      if (others.length > 0 && ringPolys.some((ring) => {
+        let depth = 0;
+        for (const other of others) if (polyContains(other, ring)) depth += 1;
+        return depth % 2 === 1;
+      })) return [path];
+    }
+    return rings;
+  });
 }
 
 export function orderedCadSketchPaths(drawn: SketchProfile): OrderedCadSketchPath[] {
   const profile = withoutEmptySides(drawn);
-  // Where the plain walk loses nothing - outlines pushed over each other, say - it stays as it always was.
+  // Where the plain walk loses nothing - outlines pushed over each other, say - it stays as it always was,
+  // splitting only non-nested pinched walks (figure-8, bow-tie) at even depth.
   const plain = walkSketchPaths(profile, profile.segments);
-  if (takesEverySide(plain)) return plain;
+  if (takesEverySide(plain)) return splitNonNestedPinchedPaths(profile, plain);
   const sides = outlineSides(profile);
   const degree = new Map<string, number>();
   for (const side of sides) for (const end of [side.startId, side.endId]) degree.set(end, (degree.get(end) ?? 0) + 1);

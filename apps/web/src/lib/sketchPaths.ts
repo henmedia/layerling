@@ -1,6 +1,6 @@
 import { sketchJunctions } from "@/lib/sketchCadProfile";
 import { isConstructionSegment } from "@/lib/sketchConstruction";
-import { nestOutlines } from "@/lib/sketchContainment";
+import { nestOutlines, polygonInside } from "@/lib/sketchContainment";
 import { walkClosesRing } from "@/lib/sketchRingClosed";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
@@ -70,25 +70,68 @@ function walkDisplayPaths(
   return paths;
 }
 
+type DisplayBox = { minX: number; maxX: number; minZ: number; maxZ: number };
+type DisplayPathPoly = { path: DisplayPath; polygon: Array<{ x: number; z: number }>; area: number; box: DisplayBox };
+
+function displayPathPoly(path: DisplayPath): DisplayPathPoly {
+  const polygon = pathEdges([path]).map((edge) => edge.from);
+  const area = Math.abs(polygon.reduce((sum, point, index) => {
+    const next = polygon[(index + 1) % polygon.length];
+    return sum + point.x * next.z - next.x * point.z;
+  }, 0)) / 2;
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const point of polygon) {
+    if (point.x < minX) minX = point.x;
+    if (point.x > maxX) maxX = point.x;
+    if (point.z < minZ) minZ = point.z;
+    if (point.z > maxZ) maxZ = point.z;
+  }
+  return { path, polygon, area, box: { minX, maxX, minZ, maxZ } };
+}
+
+function displayPolyContains(outer: DisplayPathPoly, inner: DisplayPathPoly) {
+  const slack = 1e-4;
+  return outer.area > inner.area
+    && inner.box.minX >= outer.box.minX - slack && inner.box.maxX <= outer.box.maxX + slack
+    && inner.box.minZ >= outer.box.minZ - slack && inner.box.maxZ <= outer.box.maxZ + slack
+    && polygonInside(inner.polygon, outer.polygon);
+}
+
 export function orderedPaths(profile: SketchProfile): DisplayPath[] {
   const pointById = new Map(profile.points.map((point) => [point.id, point]));
   const plain = walkDisplayPaths(profile, profile.segments, pointById);
   // Keep open/spur walks unchanged (ag22SketchPathOrder) and simple closed outlines as walked;
-  // only split closed walks that pinch through a shared vertex (figure-8, bow-tie).
+  // only split non-nested closed walks that pinch through a shared vertex at even depth (figure-8, bow-tie).
   if (!plain.every((path) => path.closed) || plain.every(isSimpleDisplayPath)) return plain;
-  const sides = profile.segments.filter((segment) =>
-    !isConstructionSegment(segment) && segment.startId !== segment.endId && pointById.has(segment.startId) && pointById.has(segment.endId));
-  const degree = new Map<string, number>();
-  for (const side of sides) for (const end of [side.startId, side.endId]) degree.set(end, (degree.get(end) ?? 0) + 1);
-  if (![...degree.values()].some((count) => count > 2)) return plain;
-  const { loops } = sketchJunctions(sides);
-  if (!loops.length) return plain;
-  const inLoop = new Set(loops.flat());
-  const rings = loops.flatMap((loop) => {
-    const own = new Set(loop);
-    return walkDisplayPaths(profile, profile.segments.filter((segment) => own.has(segment.id)), pointById);
+  let otherPolys: DisplayPathPoly[] | null = null;
+  const polysOfPlain = () => (otherPolys ??= plain.map(displayPathPoly).filter((entry) => entry.polygon.length >= 3 && entry.area > 1e-8));
+  return plain.flatMap((path) => {
+    if (isSimpleDisplayPath(path)) return [path];
+    const sides = path.steps.map((step) => step.segment).filter((segment) => segment.startId !== segment.endId);
+    const { loops, ambiguous } = sketchJunctions(sides);
+    if (ambiguous.length > 0 || loops.length < 2) return [path];
+    const rings = loops.flatMap((loop) => {
+      const own = new Set(loop);
+      return walkDisplayPaths(profile, sides.filter((segment) => own.has(segment.id)), pointById);
+    });
+    if (rings.length < 2 || !rings.every((ring) => ring.closed)) return [path];
+    const ringPolys = rings.map(displayPathPoly);
+    if (ringPolys.some((entry) => entry.polygon.length < 3 || entry.area <= 1e-8)) return [path];
+    for (let outerIndex = 0; outerIndex < ringPolys.length; outerIndex += 1) {
+      for (let innerIndex = 0; innerIndex < ringPolys.length; innerIndex += 1) {
+        if (outerIndex !== innerIndex && displayPolyContains(ringPolys[outerIndex], ringPolys[innerIndex])) return [path];
+      }
+    }
+    if (plain.length > 1) {
+      const others = polysOfPlain().filter((entry) => entry.path !== path);
+      if (others.length > 0 && ringPolys.some((ring) => {
+        let depth = 0;
+        for (const other of others) if (displayPolyContains(other, ring)) depth += 1;
+        return depth % 2 === 1;
+      })) return [path];
+    }
+    return rings;
   });
-  return [...rings, ...walkDisplayPaths(profile, profile.segments.filter((segment) => !inLoop.has(segment.id)), pointById)];
 }
 
 export function curveControls(step: PathStep) {

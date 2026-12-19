@@ -47,4 +47,57 @@ describe("Audit gp19-13: non-simple closed Eulerian walks", () => {
     expect(cadSketchRegions(crossing)).toHaveLength(2);
     expect(closedPathRegions(orderedPaths(crossing))).toHaveLength(2);
   });
+
+  it("keeps a hole touching the outer outline at one vertex as a single pinched wire", () => {
+    const touchingHole = mk(
+      { A: [0, 0], B: [20, 0], T: [20, 10], C: [20, 20], D: [0, 20], E: [12, 6], F: [12, 14] },
+      ["AB", "BT", "TE", "EF", "FT", "TC", "CD", "DA"],
+    );
+    expect(sketchFinishProblems(touchingHole)).toEqual({ ambiguous: [], leftOut: 0 });
+    const cadPaths = orderedCadSketchPaths(touchingHole);
+    expect(cadPaths).toHaveLength(1);
+    expect(cadPaths[0].closed).toBe(true);
+    const regions = cadSketchRegions(touchingHole);
+    expect(regions).toHaveLength(1);
+    expect(regions[0].holes).toEqual([]);
+
+    const dispPaths = orderedPaths(touchingHole);
+    expect(dispPaths).toHaveLength(1);
+    expect(dispPaths[0].closed).toBe(true);
+    const dispRegions = closedPathRegions(dispPaths);
+    expect(dispRegions).toHaveLength(1);
+    expect(dispRegions[0].holes).toEqual([]);
+  });
+
+  it("allows a single closed walk formed by four paths between two points", () => {
+    const fourPaths = mk(
+      { u: [0, 0], v: [20, 0], a: [10, 12], b: [10, 4], c: [10, -4], d: [10, -12] },
+      ["dv", "va", "au", "uc", "cv", "vb", "bu", "ud"],
+    );
+    expect(sketchFinishProblems(fourPaths)).toEqual({ ambiguous: [], leftOut: 0 });
+    const cadPaths = orderedCadSketchPaths(fourPaths);
+    expect(cadPaths).toHaveLength(1);
+    expect(cadPaths[0].closed).toBe(true);
+    expect(cadSketchRegions(fourPaths)).toHaveLength(1);
+
+    const dispPaths = orderedPaths(fourPaths);
+    expect(dispPaths).toHaveLength(1);
+    expect(dispPaths[0].closed).toBe(true);
+  });
+
+  it("keeps a figure-8 hole inside a separate outer outline as a single pinched hole wire", () => {
+    const fig8Hole = mk(
+      { A: [0, 0], B: [50, 0], C: [50, 50], D: [0, 50], p: [25, 25], a: [15, 20], b: [20, 35], c: [35, 30], d: [30, 15] },
+      ["AB", "BC", "CD", "DA", "ab", "bp", "pc", "cd", "dp", "pa"],
+    );
+    expect(sketchFinishProblems(fig8Hole)).toEqual({ ambiguous: [], leftOut: 0 });
+    const cadPaths = orderedCadSketchPaths(fig8Hole);
+    expect(cadPaths).toHaveLength(2);
+    const regions = cadSketchRegions(fig8Hole);
+    expect(regions).toHaveLength(1);
+    expect(regions[0].holes).toHaveLength(1);
+
+    const dispPaths = orderedPaths(fig8Hole);
+    expect(dispPaths).toHaveLength(2);
+  });
 });

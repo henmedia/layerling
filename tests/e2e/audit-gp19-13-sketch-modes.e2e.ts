@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { OcctKernel } from "occt-wasm";
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
-import { cadSketchRegions } from "@/lib/sketchCadProfile";
+import { cadSketchRegions, sketchFinishProblems } from "@/lib/sketchCadProfile";
 import { pathWire } from "@/lib/sketchCadWire";
 import { sketchProfileWithoutPoint } from "@/lib/sketchPointRemoval";
 import { sketchPrimitiveGeometry } from "@/lib/sketchPrimitives";
@@ -148,5 +148,124 @@ describe("Audit gp19-13: sketch mode fixes on real OCCT and Manifold kernels", (
       mv += (p[i] * (p[i + 4] * p[i + 8] - p[i + 5] * p[i + 7]) - p[i + 1] * (p[i + 3] * p[i + 8] - p[i + 5] * p[i + 6]) + p[i + 2] * (p[i + 3] * p[i + 7] - p[i + 4] * p[i + 6])) / 6;
     }
     expect(Math.abs(Math.abs(mv) - occtVol) / occtVol).toBeLessThan(0.01);
+  });
+
+  it("extrudes a touching hole as one valid pinched wire and revolves it cleanly in Manifold", () => {
+    const touchingHole: SketchProfile = {
+      points: [
+        { id: "A", x: 0, z: 0 },
+        { id: "B", x: 20, z: 0 },
+        { id: "T", x: 20, z: 10 },
+        { id: "C", x: 20, z: 20 },
+        { id: "D", x: 0, z: 20 },
+        { id: "E", x: 12, z: 6 },
+        { id: "F", x: 12, z: 14 },
+      ],
+      segments: ["AB", "BT", "TE", "EF", "FT", "TC", "CD", "DA"].map((l, i) => ({
+        id: `t${i}`,
+        startId: l[0],
+        endId: l[1],
+        kind: "line" as const,
+      })),
+    };
+    expect(sketchFinishProblems(touchingHole)).toEqual({ ambiguous: [], leftOut: 0 });
+    cad.releaseAll();
+    try {
+      const regions = cadSketchRegions(touchingHole);
+      expect(regions).toHaveLength(1);
+      expect(regions[0].holes).toHaveLength(0);
+      const face = cad.makeFace(pathWire(cad, regions[0].outer));
+      const solid = cad.extrude(face, 0, 5, 0);
+      expect(cad.isValid(solid)).toBe(true);
+      expect(cad.getVolume(solid)).toBeCloseTo(1840, 1);
+      expect(cad.getSubShapes(solid, "face")).toHaveLength(10);
+      expect(cad.getSubShapes(solid, "edge")).toHaveLength(23);
+      const solidMesh = tessellateCappingFlatGaps(cad, solid, { linearDeflection: 0.05, angularDeflection: 0.35 });
+      const solidSoup = analyzeTriangleSoup(unindex(solidMesh.positions, solidMesh.indices));
+      expect(solidSoup.boundaryEdges).toBe(0);
+      // A pinched single-wire hole touches the outer wall along one vertical seam edge at T (4 faces share that edge, matching main).
+      expect(solidSoup.nonManifoldEdges).toBe(1);
+    } finally {
+      cad.releaseAll();
+    }
+
+    const shifted: SketchProfile = {
+      ...touchingHole,
+      points: touchingHole.points.map((point) => ({ ...point, x: point.x - 25 })),
+    };
+    const revMesh = buildSketchRevolveMesh(mf, shifted, { sweepAngle: 360, sides: 64, quality: 6 });
+    expect(revMesh.triangleCount).toBeGreaterThan(0);
+  });
+
+  it("allows and validly extrudes a single closed walk formed by four paths between two points", () => {
+    const fourPaths: SketchProfile = {
+      points: [
+        { id: "u", x: 0, z: 0 },
+        { id: "v", x: 20, z: 0 },
+        { id: "a", x: 10, z: 12 },
+        { id: "b", x: 10, z: 4 },
+        { id: "c", x: 10, z: -4 },
+        { id: "d", x: 10, z: -12 },
+      ],
+      segments: ["dv", "va", "au", "uc", "cv", "vb", "bu", "ud"].map((l, i) => ({
+        id: `fp${i}`,
+        startId: l[0],
+        endId: l[1],
+        kind: "line" as const,
+      })),
+    };
+    expect(sketchFinishProblems(fourPaths)).toEqual({ ambiguous: [], leftOut: 0 });
+    cad.releaseAll();
+    try {
+      const regions = cadSketchRegions(fourPaths);
+      expect(regions).toHaveLength(1);
+      const face = cad.makeFace(pathWire(cad, regions[0].outer));
+      const solid = cad.extrude(face, 0, 5, 0);
+      expect(cad.isValid(solid)).toBe(true);
+      expect(cad.getVolume(solid)).toBeCloseTo(1600, 1);
+      expect(cad.getSubShapes(solid, "face")).toHaveLength(10);
+      expect(cad.getSubShapes(solid, "edge")).toHaveLength(22);
+    } finally {
+      cad.releaseAll();
+    }
+  });
+
+  it("extrudes a figure-8 hole inside a separate outer outline as one valid pinched hole wire", () => {
+    // Geometry where OCCT accepts a single pinched hole wire (main / round 2) but rejects split touching hole wires (round 1).
+    const fig8Hole: SketchProfile = {
+      points: [
+        { id: "A", x: 0, z: 0 },
+        { id: "B", x: 50, z: 0 },
+        { id: "C", x: 50, z: 50 },
+        { id: "D", x: 0, z: 50 },
+        { id: "p", x: 22.75985872838646, z: 26.210547203663737 },
+        { id: "a", x: 16.692943862639368, z: 22.288336857687682 },
+        { id: "b", x: 20.639451044611633, z: 34.02670798636973 },
+        { id: "c", x: 31.20310025755316, z: 28.225709894206375 },
+        { id: "d", x: 28.381606104783714, z: 19.21659291256219 },
+      ],
+      segments: ["AB", "BC", "CD", "DA", "ab", "bp", "pc", "cd", "dp", "pa"].map((l, i) => ({
+        id: `fh${i}`,
+        startId: l[0],
+        endId: l[1],
+        kind: "line" as const,
+      })),
+    };
+    expect(sketchFinishProblems(fig8Hole)).toEqual({ ambiguous: [], leftOut: 0 });
+    cad.releaseAll();
+    try {
+      const regions = cadSketchRegions(fig8Hole);
+      expect(regions).toHaveLength(1);
+      expect(regions[0].holes).toHaveLength(1);
+      let face = cad.makeFace(pathWire(cad, regions[0].outer));
+      face = cad.addHolesInFace(face, regions[0].holes.map((hole) => pathWire(cad, hole)));
+      const solid = cad.extrude(face, 0, 5, 0);
+      expect(cad.isValid(solid)).toBe(true);
+      expect(cad.getVolume(solid)).toBeCloseTo(12184.71, 1);
+      expect(cad.getSubShapes(solid, "face")).toHaveLength(12);
+      expect(cad.getSubShapes(solid, "edge")).toHaveLength(29);
+    } finally {
+      cad.releaseAll();
+    }
   });
 });
